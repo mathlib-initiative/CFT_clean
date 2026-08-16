@@ -145,6 +145,7 @@ degree lower than `negSeamLift`. -/
 noncomputable def negTwoSeamLift (z : cycles₁ S.X₃) : G →₀ S.X₂ :=
   z.1.sum fun g x => single g (negSeamSection hS x)
 
+omit [Finite G] in
 /-- Pushing `negTwoSeamLift` back down along `S.g` (termwise) recovers `z`, since
 the section splits `S.g`. -/
 lemma negTwoSeamLift_mapRange_g (z : cycles₁ S.X₃) :
@@ -156,6 +157,7 @@ lemma negTwoSeamLift_mapRange_g (z : cycles₁ S.X₃) :
   congr 1
   exact negSeamSection_spec hS _
 
+omit [Finite G] hS in
 /-- **`S.g` intertwines the chain differential `d₁₀` with its termwise pushout.**
 For any `c ∈ (G →₀ S.X₂)`, `S.g (d₁₀ c) = d₁₀ (S.g ∘ c)`, the naturality of the
 seam differential `∂` across the mono/epi at degree `-2 → -1`. -/
@@ -178,12 +180,13 @@ recipe. -/
 noncomputable def negTwoSeamDiff (z : cycles₁ S.X₃) : S.X₂ :=
   (d₁₀ S.X₂).hom (negTwoSeamLift hS z)
 
+omit [Finite G] in
 /-- The differential of the lift maps to `0` under `S.g`, i.e. `S.g (d₁₀ c) = 0`,
 because `z` is a `1`-cycle (`d₁₀ z = 0`) and `S.g` commutes with `d₁₀`. This is the
 fact that unlocks the pull-back along `S.f` in step 3. -/
 lemma negTwoSeamDiff_g_eq_zero (z : cycles₁ S.X₃) :
     S.g.hom (negTwoSeamDiff hS z) = 0 := by
-  rw [negTwoSeamDiff, negTwoSeam_g_d₁₀ hS, negTwoSeamLift_mapRange_g hS z]
+  rw [negTwoSeamDiff, negTwoSeam_g_d₁₀, negTwoSeamLift_mapRange_g hS z]
   exact (LinearMap.mem_ker.1 z.2)
 
 /-- **Pull-back along `S.f`.** Since `d₁₀ c` is killed by `S.g` it lies in the
@@ -193,6 +196,7 @@ image of the mono `S.f` (`negSeam_exact`); a `Classical`-chosen preimage gives
 noncomputable def negTwoSeamPullback (z : cycles₁ S.X₃) : S.X₁ :=
   (negSeam_exact hS (negTwoSeamDiff_g_eq_zero hS z)).choose
 
+omit [Finite G] in
 @[simp]
 lemma negTwoSeamPullback_spec (z : cycles₁ S.X₃) :
     S.f.hom (negTwoSeamPullback hS z) = negTwoSeamDiff hS z :=
@@ -237,7 +241,7 @@ lemma negTwoSeamPullback_mk_mem_ker (z : cycles₁ S.X₃) :
   change S.X₁.ρ.norm (negTwoSeamPullback hS z) = 0
   exact negTwoSeamPullback_norm_eq_zero hS z
 
-omit hS in
+omit hS [Finite G] in
 /-- **Naturality of the chain differential `d₁₀` under a `Rep` morphism.** For any
 `φ : A ⟶ B` and `c ∈ (G →₀ A)`, `φ (d₁₀ c) = d₁₀ (φ ∘ c)`. Generalises
 `negTwoSeam_g_d₁₀` to an arbitrary equivariant map. -/
@@ -253,7 +257,7 @@ lemma hom_d₁₀ {A B : Rep k G} (φ : A ⟶ B) (c : G →₀ A) :
     congr 1
     exact (Rep.hom_comm_apply φ g⁻¹ x)
 
-omit hS in
+omit hS [Finite G] in
 /-- **Naturality of the chain differential `d₂₁` under a `Rep` morphism.** For any
 `φ : A ⟶ B` and `c ∈ (G × G →₀ A)`, applying `φ` termwise commutes with `d₂₁`. -/
 lemma mapRange_d₂₁ {A B : Rep k G} (φ : A ⟶ B) (c : G × G →₀ A) :
@@ -270,7 +274,7 @@ lemma mapRange_d₂₁ {A B : Rep k G} (φ : A ⟶ B) (c : G × G →₀ A) :
     rw [show (Rep.Hom.hom φ).toLinearMap ((A.ρ g.1⁻¹) x)
         = (B.ρ g.1⁻¹) ((Rep.Hom.hom φ).toLinearMap x) from Rep.hom_comm_apply φ g.1⁻¹ x]
 
-omit hS in
+omit hS [Finite G] in
 /-- **The image of `d₁₀` is the augmentation submodule.** Every `d₁₀`-boundary
 maps to `0` in the coinvariants `A_G`, since `d₁₀ (single g x) = ρ g⁻¹ x - x` is a
 basic augmentation element. -/
@@ -290,6 +294,7 @@ lemma d₁₀_mk_eq_zero {A : Rep k G} (b : G →₀ A) :
 noncomputable def seamSectionLift {ι : Type u} (c : ι →₀ S.X₃) : ι →₀ S.X₂ :=
   c.sum fun g x => single g (negSeamSection hS x)
 
+omit [Finite G] in
 lemma seamSectionLift_mapRange_g {ι : Type u} (c : ι →₀ S.X₃) :
     Finsupp.mapRange.linearMap S.g.hom.toLinearMap (seamSectionLift hS c) = c := by
   rw [seamSectionLift, map_finsuppSum]
@@ -299,6 +304,7 @@ lemma seamSectionLift_mapRange_g {ι : Type u} (c : ι →₀ S.X₃) :
   congr 1
   exact negSeamSection_spec hS _
 
+omit [Finite G] in
 /-- **Core well-definedness diagram-chase.** If `d ∈ S.X₁` and `c ∈ (G →₀ S.X₂)`
 satisfy `S.f d = d₁₀ c` and `S.g ∘ c = 0` (termwise), then `d` lies in the
 augmentation submodule, i.e. `mk d = 0` in `(S.X₁)_G`.
@@ -341,6 +347,7 @@ lemma negTwoSeam_diff_mem_coinvKer {d : S.X₁} {c : G →₀ S.X₂}
   rw [hd]
   exact d₁₀_mk_eq_zero b
 
+omit [Finite G] in
 /-- **Value of the seam recipe depends only on the class data.** For a `1`-cycle
 `z`, any `c ∈ (G →₀ S.X₂)` lifting `z` (`S.g ∘ c = z`) together with any pull-back
 `d` (`S.f d = d₁₀ c`) computes the same coinvariant class as the canonical recipe.

@@ -121,14 +121,15 @@ lemma edge_comm (φ : E ⟶ D.total (ComplexShape.up ℕ))
   have hp0 : D.ιTotal (ComplexShape.up ℕ) 0 (q + 1) (q + 1) (by simp) ≫ proj
       = 𝟙 _ := by
     simp [proj, HomologicalComplex₂.ι_totalDesc]
-  have hp1 : D.ιTotal (ComplexShape.up ℕ) 1 q (q + 1) (by show (1:ℕ)+q=q+1; omega) ≫ proj = 0 := by
+  have hp1 :
+      D.ιTotal (ComplexShape.up ℕ) 1 q (q + 1) (by change (1:ℕ)+q=q+1; omega) ≫ proj = 0 := by
     simp [proj, HomologicalComplex₂.ι_totalDesc]
   -- The `d₁` (outer) contribution is killed by `proj` (lands in the `i₁ = 1` summand).
   have e1 : D.ιTotal (ComplexShape.up ℕ) 0 q q (by simp) ≫
       (D.D₁ (ComplexShape.up ℕ) q (q + 1) ≫ proj) = 0 := by
     rw [← Category.assoc, HomologicalComplex₂.ι_D₁,
       D.d₁_eq (ComplexShape.up ℕ) (show (ComplexShape.up ℕ).Rel 0 1 from rfl) q (q + 1)
-        (by show (1:ℕ) + q = q + 1; omega)]
+        (by change (1:ℕ) + q = q + 1; omega)]
     simp only [show (ComplexShape.up ℕ).ε₁ (ComplexShape.up ℕ) (ComplexShape.up ℕ) (0, q) = 1
         from rfl, one_smul, Category.assoc, hp1, comp_zero]
   -- The `d₂` (inner) contribution survives with trivial sign `ε₂ (0, q) = 1`.
@@ -138,8 +139,8 @@ lemma edge_comm (φ : E ⟶ D.total (ComplexShape.up ℕ))
       D.d₂_eq (ComplexShape.up ℕ) 0 (show (ComplexShape.up ℕ).Rel q (q + 1) from rfl)
         (q + 1) (by simp)]
     have hε : (ComplexShape.up ℕ).ε₂ (ComplexShape.up ℕ) (ComplexShape.up ℕ) (0, q) = 1 := by
-      show (ComplexShape.up ℕ).ε 0 = 1
-      simp [CFT.TotalComplexAssembly.upNat_ε]
+      change (ComplexShape.up ℕ).ε 0 = 1
+      simp
     simp only [hε, one_smul, Category.assoc, hp0, Category.comp_id]
   -- Total chain-map identity, post-composed with `proj`, then use `e1`, `e2`, `hp0`.
   have key := φ.comm q (q + 1)
@@ -371,10 +372,10 @@ lemma augBicplxd_comp
   · -- `edgeChainMap ≫ D.d 0 1 = 0`, checked degreewise via the edge cocycle.
     apply HomologicalComplex.hom_ext
     intro q
-    show (edgeChainMap D E e φ hφ).f q ≫ (D.d 0 1).f q = 0
+    change (edgeChainMap D E e φ hφ).f q ≫ (D.d 0 1).f q = 0
     rw [edgeChainMap_f]
     exact edge_cocycle D E e augCol haug q
-  · show D.d p (p + 1) ≫ D.d (p + 1) (p + 2) = 0
+  · change D.d p (p + 1) ≫ D.d (p + 1) (p + 2) = 0
     exact D.d_comp_d p (p + 1) (p + 2)
 
 /-- **Augmented bicomplex `augBicplx`.**  The `(up ℕ, up ℕ)`-bicomplex whose
@@ -435,17 +436,18 @@ noncomputable def augColColumnd (q : ℕ) :
   | 0 => (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (E.X q)).inv ≫ (augCol q).f 0
   | (p + 1) => (column D q).d p (p + 1)
 
+omit [D.HasTotal (ComplexShape.up ℕ)] in
 /-- The augmented column differentials square to zero: from `augCol q` being a
 chain map out of `single 0` (whose differential vanishes) in degree `0`, and from
 `d_comp_d` of `column D q` in positive degrees. -/
 lemma augColColumnd_comp (q : ℕ) :
     ∀ n, augColColumnd D E augCol q n ≫ augColColumnd D E augCol q (n + 1) = 0 := by
   rintro (_ | p)
-  · show ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (E.X q)).inv ≫
+  · change ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (E.X q)).inv ≫
         (augCol q).f 0) ≫ (column D q).d 0 1 = 0
     rw [Category.assoc, (augCol q).comm 0 1, HomologicalComplex.single_obj_d,
       zero_comp, comp_zero]
-  · show (column D q).d p (p + 1) ≫ (column D q).d (p + 1) (p + 2) = 0
+  · change (column D q).d p (p + 1) ≫ (column D q).d (p + 1) (p + 2) = 0
     exact (column D q).d_comp_d p (p + 1) (p + 2)
 
 /-- **Augmented column complex.**  `E.X q → (D.X 0).X q → (D.X 1).X q → ⋯`, the
@@ -456,9 +458,11 @@ noncomputable def augColColumn (q : ℕ) : CochainComplex C ℕ :=
   CochainComplex.of (augColColumnX D E q) (augColColumnd D E augCol q)
     (augColColumnd_comp D E augCol q)
 
+omit [D.HasTotal (ComplexShape.up ℕ)] in
 @[simp] lemma augColColumn_X (q : ℕ) (n : ℕ) :
     (augColColumn D E augCol q).X n = augColColumnX D E q n := rfl
 
+omit [D.HasTotal (ComplexShape.up ℕ)] in
 lemma augColColumn_d_succ (q : ℕ) (n : ℕ) :
     (augColColumn D E augCol q).d n (n + 1) = augColColumnd D E augCol q n :=
   CochainComplex.of_d _ _ n
@@ -513,6 +517,7 @@ phrased for a general abelian `C` (the proofs use only general abelian homology
 API: `cyclesMap`, `homologyMap`, `liftCycles`, `ShortComplex`).  It is the input
 feeding column-acyclicity of `augBicplx` below. -/
 
+omit [D.HasTotal (ComplexShape.up ℕ)] in
 -- blueprint.tex foundations:acyclic-resolution (augmented column exact at degree 0)
 /-- Degree-`0` exactness of the augmented column: the augmentation is a
 monomorphism onto cycles (`H⁰ = 0`), from `augCol q` being a quasi-iso. -/
@@ -523,7 +528,7 @@ lemma augColColumn_exactAt_zero (q : ℕ) [QuasiIso (augCol q)] :
     ShortComplex.exact_iff_mono _ (by
       simp only [HomologicalComplex.shortComplexFunctor'_obj_f]
       exact (augColColumn D E augCol q).shape 0 0 (by simp))]
-  show Mono ((augColColumn D E augCol q).d 0 1)
+  change Mono ((augColColumn D E augCol q).d 0 1)
   have hd : (augColColumn D E augCol q).d 0 1 =
       (HomologicalComplex.singleObjCyclesSelfIso (ComplexShape.up ℕ) 0 (E.X q)).inv ≫
         HomologicalComplex.cyclesMap (augCol q) 0 ≫ (column D q).iCycles 0 := by
@@ -542,6 +547,7 @@ lemma augColColumn_exactAt_zero (q : ℕ) [QuasiIso (augCol q)] :
     exact mono_of_mono _ ((column D q).homologyπ 0)
   exact mono_comp' inferInstance (mono_comp' hmono hiCyc)
 
+omit [D.HasTotal (ComplexShape.up ℕ)] in
 -- blueprint.tex foundations:acyclic-resolution (augmented column exact at degree 1)
 /-- Degree-`1` exactness of the augmented column: the augmentation surjects onto
 `H⁰(column D q)`, from `augCol q` being a quasi-iso. -/
@@ -576,11 +582,12 @@ lemma augColColumn_exactAt_one (q : ℕ) [QuasiIso (augCol q)] :
   rw [HomologicalComplex.exactAt_iff' _ 0 1 2 (by simp) (by simp)]
   refine ShortComplex.exact_of_iso ?_ hExact
   refine ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_
-  · show 𝟙 _ ≫ (augColColumn D E augCol q).d 0 1 = ψ ≫ 𝟙 _
+  · change 𝟙 _ ≫ (augColColumn D E augCol q).d 0 1 = ψ ≫ 𝟙 _
     rw [Category.id_comp, Category.comp_id, augColColumn_d_succ, hψ_def]; rfl
-  · show 𝟙 _ ≫ (augColColumn D E augCol q).d 1 2 = (column D q).d 0 1 ≫ 𝟙 _
+  · change 𝟙 _ ≫ (augColColumn D E augCol q).d 1 2 = (column D q).d 0 1 ≫ 𝟙 _
     rw [Category.id_comp, Category.comp_id, augColColumn_d_succ]; rfl
 
+omit [D.HasTotal (ComplexShape.up ℕ)] in
 -- blueprint.tex foundations:acyclic-resolution (augmented column exact in degrees ≥ 2)
 /-- Positive-degree (`≥ 2`) exactness of the augmented column: `H^{p+2} =
 H^{p+1}(column D q) = 0`, from `augCol q` being a quasi-iso (so `column D q` is
@@ -604,14 +611,17 @@ lemma augColColumn_exactAt_add_two (q : ℕ) [QuasiIso (augCol q)] (p : ℕ) :
       (augColColumn D E augCol q).sc' (p + 1) (p + 2) (p + 3) :=
     ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
       (by
-        show 𝟙 _ ≫ (augColColumn D E augCol q).d (p + 1) (p + 2) = (column D q).d p (p + 1) ≫ 𝟙 _
+        change 𝟙 _ ≫ (augColColumn D E augCol q).d (p + 1) (p + 2) = (column D q).d p (p + 1) ≫ 𝟙 _
         rw [Category.id_comp, Category.comp_id, augColColumn_d_succ]; rfl)
       (by
-        show 𝟙 _ ≫ (augColColumn D E augCol q).d (p + 2) (p + 3) = (column D q).d (p + 1) (p + 2) ≫ 𝟙 _
+        change 𝟙 _ ≫ (augColColumn D E augCol q).d (p + 2) (p + 3) =
+          (column D q).d (p + 1) (p + 2) ≫ 𝟙 _
         rw [Category.id_comp, Category.comp_id, augColColumn_d_succ]; rfl)
   exact ShortComplex.exact_of_iso e' hDX
 
--- blueprint.tex foundations:acyclic-resolution (augmented column acyclic from quasi-iso augmentation)
+-- blueprint.tex foundations:acyclic-resolution
+-- (augmented column acyclic from quasi-iso augmentation)
+omit [D.HasTotal (ComplexShape.up ℕ)] in
 /-- **Acyclicity of the augmented column from a quasi-iso augmentation.**  If
 `augCol q : single 0 (E.X q) ⟶ column D q` is a quasi-iso, then the augmented
 column `augColColumn D E augCol q` is acyclic.  Reduced degreewise to the three
@@ -804,7 +814,7 @@ lemma isIso_singleColumnTotalHom_f
           omega
         subst hip
         simp only [singleColumnTotalHom, HomologicalComplex₂.ι_totalDesc_assoc, dif_pos,
-          HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, id_comp, comp_id, assoc,
+          HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, id_comp, comp_id,
           Iso.inv_hom_id_assoc]
       · exact (hS i₁ i₂ hq).eq_of_src _ _
     · -- `inv ≫ hom.f = 𝟙` on the extended column
@@ -1940,7 +1950,7 @@ noncomputable def singleOuterTotalHom :
         HomologicalComplex₂.ι_totalDesc]
       subst hn'
       simp only [singleOuter, dif_pos, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
-        HomologicalComplex.id_f, id_comp, comp_id, assoc]
+        HomologicalComplex.id_f, id_comp, comp_id]
       -- naturality of `singleObjXSelf.hom`
       exact (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).hom.comm i₂ (i₂ + 1)
     · -- vanishing summand: source object is zero
@@ -1960,7 +1970,7 @@ lemma isIso_singleOuterTotalHom_f (n : ℕ) :
       have hi' : i₂ = n := by have h2 : (0 : ℕ) + i₂ = n := hi; omega
       subst hi'
       simp only [singleOuterTotalHom, singleOuter, HomologicalComplex₂.ι_totalDesc_assoc, dif_pos,
-        HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, id_comp, comp_id, assoc]
+        HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, comp_id, assoc]
       rw [← assoc ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).hom.f i₂)]
       rw [← HomologicalComplex.comp_f, Iso.hom_inv_id, HomologicalComplex.id_f]
       simp only [id_comp]
@@ -1968,8 +1978,7 @@ lemma isIso_singleOuterTotalHom_f (n : ℕ) :
         (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℕ) 0 E i₁ h)).eq_of_src _ _
   · -- `inv ≫ hom.f = 𝟙` on `E`
     simp only [singleOuterTotalHom, singleOuter, assoc, HomologicalComplex₂.ι_totalDesc, dif_pos,
-      HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, HomologicalComplex.comp_f,
-      HomologicalComplex.id_f, id_comp, comp_id]
+      HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, HomologicalComplex.id_f, id_comp, comp_id]
     rw [← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f]
 
 -- blueprint.tex foundations:acyclic-resolution
@@ -2040,7 +2049,7 @@ noncomputable def outerTrunc1TotalHom :
             obtain ⟨m, rfl⟩ : ∃ m, i₁ = m + 1 := ⟨i₁ - 1, by omega⟩
             rfl) ≫
           D.ιTotal (ComplexShape.up ℕ) (i₁ - 1) i₂ (n - 1)
-            (by have hi' : i₁ + i₂ = n := hi; show (i₁ - 1) + i₂ = n - 1; omega) ≫
+            (by have hi' : i₁ + i₂ = n := hi; change (i₁ - 1) + i₂ = n - 1; omega) ≫
           ((D.total (ComplexShape.up ℕ)).extendXIso (shiftEmb 1)
             (i := n - 1) (i' := n)
             (by have hi' : i₁ + i₂ = n := hi; rw [shiftEmb_f]; omega)).inv)
@@ -2066,7 +2075,8 @@ noncomputable def outerTrunc1TotalHom :
         (D.total (ComplexShape.up ℕ)).extend_d_eq (shiftEmb 1) hfi hfj]
       simp only [Linear.units_smul_comp, assoc, Iso.inv_hom_id_assoc]
       rw [← Category.assoc (D.ιTotal (ComplexShape.up ℕ) (m + 1 - 1) i₂ (n - 1)
-            (by show (m + 1 - 1) + i₂ = n - 1; omega)) ((D.total (ComplexShape.up ℕ)).d (n - 1) n),
+            (by change (m + 1 - 1) + i₂ = n - 1; omega))
+          ((D.total (ComplexShape.up ℕ)).d (n - 1) n),
         ιTotal_comp_total_d D (show (m + 1 - 1) + i₂ = n - 1 by omega) n,
         D.d₁_eq (ComplexShape.up ℕ)
           (show (ComplexShape.up ℕ).Rel (m + 1 - 1) (m + 1) from ComplexShape.up_mk _ _ rfl)
@@ -2125,10 +2135,12 @@ noncomputable def outerTrunc1TotalHom :
             = ((outerTrunc1 D E e φ hφ augCol haug).X (m + 1)).d i₂ (i₂ + 1) ≫
               (stupidTruncXIso (augBicplx D E e φ hφ augCol haug) (shiftEmb 1)
                 (i := m + 1 - 1) (i' := m + 1)
-                (show (shiftEmb 1).f (m + 1 - 1) = m + 1 by rw [shiftEmb_f]; omega)).hom.f (i₂ + 1) :=
+                (show (shiftEmb 1).f (m + 1 - 1) = m + 1 by rw [shiftEmb_f]; omega)).hom.f
+                  (i₂ + 1) :=
           (stupidTruncXIso (augBicplx D E e φ hφ augCol haug) (shiftEmb 1)
             (i := m + 1 - 1) (i' := m + 1)
-            (show (shiftEmb 1).f (m + 1 - 1) = m + 1 by rw [shiftEmb_f]; omega)).hom.comm i₂ (i₂ + 1)
+            (show (shiftEmb 1).f (m + 1 - 1) = m + 1 by rw [shiftEmb_f]; omega)).hom.comm
+              i₂ (i₂ + 1)
         simp only [eqToHom_refl, id_comp]
         rw [← assoc, hc, assoc]
         rfl
@@ -2154,7 +2166,8 @@ lemma isIso_outerTrunc1TotalHom_f (n : ℕ) :
             ((augBicplx D E e φ hφ augCol haug).stupidTruncXIso (shiftEmb 1)
                 (i := j₁) (i' := j₁ + 1) (by rw [shiftEmb_f])).inv.f i₂ ≫
             (outerTrunc1 D E e φ hφ augCol haug).ιTotal (ComplexShape.up ℕ)
-              (j₁ + 1) i₂ n (by have hj' : j₁ + i₂ = n - 1 := hj; show (j₁ + 1) + i₂ = n; omega))),
+              (j₁ + 1) i₂ n
+                (by have hj' : j₁ + i₂ = n - 1 := hj; change (j₁ + 1) + i₂ = n; omega))),
         ?_, ?_⟩
     · -- `F.f n ≫ inv = 𝟙`
       apply HomologicalComplex₂.total.hom_ext
@@ -2183,7 +2196,8 @@ lemma isIso_outerTrunc1TotalHom_f (n : ℕ) :
             ((augBicplx D E e φ hφ augCol haug).stupidTruncXIso (shiftEmb 1)
                 (i := j₁) (i' := j₁ + 1) (by rw [shiftEmb_f])).inv.f i₂ ≫
             (outerTrunc1 D E e φ hφ augCol haug).ιTotal (ComplexShape.up ℕ)
-              (j₁ + 1) i₂ n (by have hj' : j₁ + i₂ = n - 1 := hj; show (j₁ + 1) + i₂ = n; omega)))
+              (j₁ + 1) i₂ n
+                (by have hj' : j₁ + i₂ = n - 1 := hj; change (j₁ + 1) + i₂ = n; omega)))
             ≫ (outerTrunc1TotalHom D E e φ hφ augCol haug).f n
           = ((D.total (ComplexShape.up ℕ)).extendXIso (shiftEmb 1)
               (i := n - 1) (i' := n) (by rw [shiftEmb_f]; omega)).inv := by
@@ -2317,7 +2331,7 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
   rw [← cancel_epi (E.homologyπ n), HomologicalComplex.homologyπ_naturality_assoc,
     Linear.comp_units_smul, HomologicalComplex.homologyπ_naturality]
   -- Restate the goal in `S.X₃` form (definitional) so `key2` matches syntactically.
-  show HomologicalComplex.cyclesMap (singleOuterTotalIso E).inv n ≫
+  change HomologicalComplex.cyclesMap (singleOuterTotalIso E).inv n ≫
       S.X₃.homologyπ n ≫
         hS.δ n (n + 1) rel ≫
           HomologicalComplex.homologyMap
@@ -2369,7 +2383,7 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
         have hi' : i₂ = n := by have h2 : (0 : ℕ) + i₂ = n := hi; omega
         subst hi'
         simp only [singleOuterTotalHom, singleOuter, HomologicalComplex₂.ι_totalDesc_assoc, dif_pos,
-          HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, id_comp, comp_id, assoc]
+          HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, comp_id, assoc]
         rw [← assoc ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).hom.f i₂)]
         rw [← HomologicalComplex.comp_f, Iso.hom_inv_id, HomologicalComplex.id_f]
         simp only [id_comp]
@@ -2405,7 +2419,8 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
       rfl
     -- The differential `d` pushes `x2` into bidegree `(1, n)` (the inner `d₂` dies on cycles).
     have hy1 : y = E.iCycles n ≫ e n ≫
-        (augBicplx D E e φ hφ augCol haug).ιTotal (ComplexShape.up ℕ) 1 n (n + 1) (Nat.add_comm 1 n) := by
+        (augBicplx D E e φ hφ augCol haug).ιTotal (ComplexShape.up ℕ) 1 n (n + 1)
+          (Nat.add_comm 1 n) := by
       rw [hye, hx2i, Category.assoc]
       erw [ιTotal_comp_total_d (augBicplx D E e φ hφ augCol haug)
         (show (0 : ℕ) + n = n by omega) (n + 1)]
@@ -2423,7 +2438,7 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
       rw [show (augBicplx D E e φ hφ augCol haug).d 0 1 = augBicplxd D E e φ hφ 0 from
           augBicplx_d_succ D E e φ hφ augCol haug 0]
       have hcyc0 : E.iCycles n ≫ ((augBicplx D E e φ hφ augCol haug).X 0).d n (n + 1) = 0 := by
-        show E.iCycles n ≫ E.d n (n + 1) = 0
+        change E.iCycles n ≫ E.d n (n + 1) = 0
         rw [HomologicalComplex.iCycles_d]
       rw [← Category.assoc (E.iCycles n) (((augBicplx D E e φ hφ augCol haug).X 0).d n (n + 1)),
         hcyc0, zero_comp, add_zero]
@@ -2432,7 +2447,8 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
     -- Retract `y` into the truncation subcomplex `outerTrunc1.total`.
     have hx1val : x1 = E.iCycles n ≫ e n ≫
         outerBidegR D E e φ hφ augCol haug 1 n ≫
-        (outerTrunc1 D E e φ hφ augCol haug).ιTotal (ComplexShape.up ℕ) 1 n (n + 1) (Nat.add_comm 1 n) := by
+        (outerTrunc1 D E e φ hφ augCol haug).ιTotal (ComplexShape.up ℕ) 1 n (n + 1)
+          (Nat.add_comm 1 n) := by
       rw [hx1e, hy1, hspl, Category.assoc, Category.assoc]
       congr 2
       simp only [outerTotalStepSC_splitting]
@@ -2468,12 +2484,14 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
             D.ιTotal (ComplexShape.up ℕ) 0 n n (by simp) ≫
             ((D.total (ComplexShape.up ℕ)).extendXIso (shiftEmb 1)
               (i := n) (i' := n + 1) (by rw [shiftEmb_f])).inv) := by
-      change (outerTrunc1 D E e φ hφ augCol haug).ιTotal (ComplexShape.up ℕ) 1 n (n + 1) (Nat.add_comm 1 n)
+      change (outerTrunc1 D E e φ hφ augCol haug).ιTotal (ComplexShape.up ℕ) 1 n (n + 1)
+            (Nat.add_comm 1 n)
           ≫ (outerTrunc1TotalHom D E e φ hφ augCol haug).f (n + 1) = _
       rw [outerTrunc1TotalHom, HomologicalComplex₂.ι_totalDesc, dif_pos (by omega : (1 : ℕ) ≤ 1)]
-      simp only [Nat.add_sub_cancel, eqToHom_refl, id_comp, Nat.add_sub_cancel]
+      simp only [eqToHom_refl, id_comp]
       rfl
-    -- Reassociate so `ιTotal ≫ hom.f (n+1)` is exposed, then cancel `extendXIso` and the retraction.
+    -- Reassociate so `ιTotal ≫ hom.f (n+1)` is exposed, then cancel `extendXIso` and the
+    -- retraction.
     simp only [Category.assoc]
     rw [reassoc_of% hHom, Linear.units_smul_comp]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -2481,7 +2499,7 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
       ← Category.assoc (outerBidegR D E e φ hφ augCol haug 1 n), hrhom, Category.id_comp]
     -- Read off `φ.f n = e n ≫ D.ιTotal 0 n n`.
     rw [hφ n]
-    simp only [Linear.comp_units_smul, Category.assoc]
+    simp only [Linear.comp_units_smul]
   rw [reassoc_of% hcyc, Linear.units_smul_comp]
 
 end OuterTrunc
@@ -2517,7 +2535,7 @@ theorem quasiIso_of_total_augBicplx_acyclic
     (haug : ∀ q,
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (E.X q)).inv ≫
         (augCol q).f 0 = e q)
-    [hqi : ∀ q, QuasiIso (augCol q)]
+    [∀ q, QuasiIso (augCol q)]
     (hac : ∀ n,
       IsZero (((augBicplx D E e φ hφ augCol haug).total (ComplexShape.up ℕ)).homology n)) :
     QuasiIso φ := by
@@ -2536,7 +2554,8 @@ theorem quasiIso_of_total_augBicplx_acyclic
     (HomologicalComplex.homologyMapIso (singleOuterTotalIso E) n).isIso_inv
   haveI h2 : IsIso (HomologicalComplex.homologyMap
       (outerTrunc1TotalIso D E e φ hφ augCol haug).hom (n + 1)) :=
-    (HomologicalComplex.homologyMapIso (outerTrunc1TotalIso D E e φ hφ augCol haug) (n + 1)).isIso_hom
+    (HomologicalComplex.homologyMapIso (outerTrunc1TotalIso D E e φ hφ augCol haug)
+      (n + 1)).isIso_hom
   haveI h3 : IsIso (((D.total (ComplexShape.up ℕ)).extendHomologyIso (shiftEmb 1)
       (show (shiftEmb 1).f n = n + 1 from by simp)).hom) := Iso.isIso_hom _
   -- The composite of these isomorphisms equals `ε n • homologyMap φ n` by

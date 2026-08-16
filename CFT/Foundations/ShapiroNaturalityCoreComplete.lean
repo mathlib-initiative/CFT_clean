@@ -92,6 +92,7 @@ section Naturality
 
 variable {H : Subgroup G} (C : Rep.{u, u, u} k ↥H)
 
+omit [Finite G] [DecidableEq G] in
 /-- **The `ℤ`-graded cross-resolution naturality square of `resCoindYonedaIso C`.**
 The naturality of the coefficient natural isomorphism `resCoindYonedaIso C`, lifted
 to homological complexes over the op-shape `(down ℤ).symm` and evaluated at an
@@ -115,6 +116,7 @@ theorem resCoindYonedaIso_completeStd_naturality
               (ComplexShape.down ℤ).symm).map φ :=
   (NatIso.mapHomologicalComplex (resCoindYonedaIso C) (ComplexShape.down ℤ).symm).hom.naturality φ
 
+omit [Finite G] [DecidableEq G] in
 /-- **The `ℤ`-graded cross-resolution naturality square, at the homology level.**  The
 homology-functor image (in degree `n`) of the chain-level naturality square
 `resCoindYonedaIso_completeStd_naturality`, obtained by pure functoriality
@@ -157,7 +159,8 @@ transported into the opposite homological-complex category
 `HomologicalComplex (Rep k ↥H)ᵒᵖ (down ℤ).symm` so that the coefficient functor
 `(linearYoneda k (Rep k ↥H)).obj C` (which acts on `(Rep k ↥H)ᵒᵖ` complexes) can be
 applied to it.  This is the `ℤ`/complete-standard analog of `barStdComparisonOpMap`. -/
--- blueprint.tex foundations:restr-complete (Lemma 1.19) — forward complete-standard comparison, op-lifted
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) — forward complete-standard
+-- comparison, op-lifted
 noncomputable def completeStdComparisonOpMap :
     (completeStandardResolution k ↥H).complex.op ⟶
       (completeStandardResolutionRestricted (k := k) H).complex.op :=
@@ -167,7 +170,8 @@ noncomputable def completeStdComparisonOpMap :
 explicit identity-covering reverse comparison `g : completeStandardResolution k ↥H →
 completeStandardResolutionRestricted H` (`ShapiroHomologyIsoOpCancel.lean`,
 `= barCmpLift`), op-lifted analogously to `completeStdComparisonOpMap`. -/
--- blueprint.tex foundations:restr-complete (Lemma 1.19) — reverse complete-standard comparison, op-lifted
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) — reverse complete-standard
+-- comparison, op-lifted
 noncomputable def completeStdComparisonOpMapRev :
     (completeStandardResolutionRestricted (k := k) H).complex.op ⟶
       (completeStandardResolution k ↥H).complex.op :=
@@ -190,6 +194,7 @@ theorem homologyMap_completeStdComparisonOpMap_eq_homologyIsoOp_inv (C : Rep k �
           (completeStandardResolution k ↥H) n).inv :=
   homologyIsoOp_inv_eq_f_general (k := k) (H := H) C n
 
+omit [DecidableEq G] in
 /-- **De-opacified homology handle for the reverse comparison transport.**  Dual to
 `homologyMap_completeStdComparisonOpMap_eq_homologyIsoOp_inv`: the homology-functor
 image (in degree `n`) of the coefficient-functor image of `completeStdComparisonOpMapRev`
@@ -240,6 +245,7 @@ noncomputable def crossResolutionBridge :=
     ≫ (((linearYoneda k (Rep k ↥H)).obj C).mapHomologicalComplex (ComplexShape.down ℤ).symm).map
         (completeStdComparisonOpMapRev (k := k) (H := H))
 
+omit [DecidableEq G] in
 /-- **Homology-level `homologyMap_comp` split of the cross-resolution bridge.**  The
 homology-functor image (degree `n`) of `crossResolutionBridge` factors as the
 composite of the homology maps of its two factors.  Combined with

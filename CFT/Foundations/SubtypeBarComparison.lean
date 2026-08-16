@@ -61,7 +61,8 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] (H : Subgroup G)
 /-- The degree-`n` component of the subgroup-inclusion comparison chain map:
 `(standardComplex k ↥H).X n ⟶ (restrictedStandardComplex H).X n`, the `↥H`-equivariant `k`-linear
 map `Finsupp.mapDomain (fun c => H.subtype ∘ c)` postcomposing each index tuple with the inclusion
-`H.subtype : ↥H → G`.  It is `↥H`-equivariant because the restricted target acts through `H.subtype`.
+`H.subtype : ↥H → G`.  It is `↥H`-equivariant because the restricted target acts through
+`H.subtype`.
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
 noncomputable def barCmpComponent (n : ℕ) :
@@ -77,6 +78,7 @@ noncomputable def barCmpComponent (n : ℕ) :
       Finsupp.lmapDomain_apply, Finsupp.mapDomain_single, Representation.ofMulAction_single]
     congr 1⟩
 
+omit [Finite G] in
 /-- The defining degreewise formula on generators: the degree-`n` component sends the standard
 generator `single c r` to `single (H.subtype ∘ c) r`. -/
 @[simp] lemma barCmpComponent_hom_single (n : ℕ) (c : Fin (n + 1) → ↥H) (r : k) :
@@ -115,22 +117,26 @@ noncomputable def barCmp :
     erw [barCmpComponent_hom_single]
     congr 1
 
+omit [Finite G] in
 /-- The degree-`n` component of `barCmp` is `barCmpComponent`. -/
 @[simp] lemma barCmp_f (n : ℕ) :
     (barCmp (k := k) H).f n = barCmpComponent H n := rfl
 
+omit [Finite G] in
 /-- Read-off of `barCmp` on the degree-0 generators: `(barCmp).f 0` sends `single c r`
 to `single (H.subtype ∘ c) r`. -/
 @[simp] lemma barCmp_f_zero_single (c : Fin 1 → ↥H) (r : k) :
     ((barCmp (k := k) H).f 0).hom (single c r) = single (H.subtype ∘ c) r := by
   rw [barCmp_f, barCmpComponent_hom_single]
 
+omit [Finite G] in
 /-- Read-off of `barCmp` on the degree-1 generators: `(barCmp).f 1` sends `single c r`
 to `single (H.subtype ∘ c) r`. -/
 @[simp] lemma barCmp_f_one_single (c : Fin 2 → ↥H) (r : k) :
     ((barCmp (k := k) H).f 1).hom (single c r) = single (H.subtype ∘ c) r := by
   rw [barCmp_f, barCmpComponent_hom_single]
 
+omit [Finite G] in
 /-- **Augmentation compatibility of `barCmp`.** The degree-0 component followed by the restricted
 `G`-augmentation `res (standardComplex.ε k G)` equals the `↥H`-augmentation
 `standardComplex.ε k ↥H`.  Both send the generator `single c 1 ↦ 1` (counit

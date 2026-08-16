@@ -176,7 +176,8 @@ noncomputable def colimitMapShortComplexIso :
     (fun S =>
       IsColimit.coconePointUniqueUpToIso
         (colimit.isColimit (ShortComplex.FunctorEquivalence.functor J _ |>.obj S))
-        (ShortComplex.isColimitColimitCocone (ShortComplex.FunctorEquivalence.functor J _ |>.obj S)))
+        (ShortComplex.isColimitColimitCocone
+          (ShortComplex.FunctorEquivalence.functor J _ |>.obj S)))
     (by
       intro S S' φ
       apply colimit.hom_ext
@@ -207,11 +208,15 @@ noncomputable def homologyColimitIso :
   let θ'' :
       E.functor ⋙ (colim (J := J) (C := ShortComplex (ModuleCat.{u} k)) ⋙
           ShortComplex.homologyFunctor (ModuleCat.{u} k)) ≅
-        E.functor ⋙ ((Functor.whiskeringRight J (ShortComplex (ModuleCat.{u} k)) (ModuleCat.{u} k)).obj
-            (ShortComplex.homologyFunctor (ModuleCat.{u} k)) ⋙ colim (J := J) (C := ModuleCat.{u} k)) :=
-    Functor.isoWhiskerRight (colimitMapShortComplexIso J) (ShortComplex.homologyFunctor (ModuleCat.{u} k)) ≪≫
+        E.functor ⋙ ((Functor.whiskeringRight J (ShortComplex (ModuleCat.{u} k))
+              (ModuleCat.{u} k)).obj
+            (ShortComplex.homologyFunctor (ModuleCat.{u} k)) ⋙
+              colim (J := J) (C := ModuleCat.{u} k)) :=
+    Functor.isoWhiskerRight (colimitMapShortComplexIso J)
+        (ShortComplex.homologyFunctor (ModuleCat.{u} k)) ≪≫
       ShortComplex.homologyFunctorIso (colim (J := J) (C := ModuleCat.{u} k)) ≪≫
-      (Functor.isoWhiskerRight (homologyPointwiseIso J) (colim (J := J) (C := ModuleCat.{u} k))).symm
+      (Functor.isoWhiskerRight (homologyPointwiseIso J)
+        (colim (J := J) (C := ModuleCat.{u} k))).symm
   (E.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft E.inverse θ'' ≪≫ E.invFunIdAssoc _
 
 -- blueprint.tex profinite-cohom:colim (object-level AB5 core, before transport)

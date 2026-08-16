@@ -136,7 +136,7 @@ theorem groupHomologyδ_π_reduceCycle
     (reduce S.X₁ n (negDegSeamPullback hS n x hx)) hx_f
   -- Identify the ad-hoc `cyclesMk` representatives with the explicit `reduceCycle` cycles.
   have hsrc : reduceCycle S.X₃ (n + 1) x hx
-      = groupHomology.cyclesMk (n + 1) n (by simpa using hnext)
+      = groupHomology.cyclesMk (n + 1) n (by simp)
           (reduce S.X₃ (n + 1) x) (by simpa using hz) := by
     apply (ModuleCat.mono_iff_injective (groupHomology.iCycles S.X₃ (n + 1))).1 inferInstance
     rw [iCycles_reduceCycle, groupHomology.iCycles_mk]
@@ -171,7 +171,7 @@ theorem tateδ_tateNegClass [NeZero n]
   set e₃ := tateCohomologyIsoGroupHomology S.X₃ (Int.negSucc (n + 1)) (n + 1)
     (by rw [hi]; push_cast; ring) with he₃
   set e₁ := tateCohomologyIsoGroupHomology S.X₁ (Int.negSucc (n + 1) + 1) n
-    (by rw [hi]; push_cast; ring) with he₁
+    (by rw [hi]; ring) with he₁
   -- apply the square to the source class `tateNegClass S.X₃ (n+1) x hx`
   have happ := congrArg
     (fun m : (tateCohomology S.X₃ (Int.negSucc (n + 1))) ⟶ (groupHomology S.X₁ n) =>
@@ -180,7 +180,7 @@ theorem tateδ_tateNegClass [NeZero n]
   -- source column: `e₃.hom (tateNegClass S.X₃ (n+1) x hx) = π (reduceCycle …)`
   have hsrc : e₃.hom.hom (tateNegClass S.X₃ (n + 1) x hx)
       = (groupHomology.π S.X₃ (n + 1)).hom (reduceCycle S.X₃ (n + 1) x hx) := by
-    show e₃.hom.hom (e₃.inv.hom ((groupHomology.π S.X₃ (n + 1)).hom
+    change e₃.hom.hom (e₃.inv.hom ((groupHomology.π S.X₃ (n + 1)).hom
         (reduceCycle S.X₃ (n + 1) x hx))) = _
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.inv_hom_id, ModuleCat.hom_id,
       LinearMap.id_apply]
@@ -192,7 +192,7 @@ theorem tateδ_tateNegClass [NeZero n]
       = (groupHomology.π S.X₁ n).hom
           (reduceCycle S.X₁ n (negDegSeamPullback hS n x hx)
             (negDegSeamPullback_isCocycle hS n x hx)) := by
-    show e₁.hom.hom (e₁.inv.hom ((groupHomology.π S.X₁ n).hom
+    change e₁.hom.hom (e₁.inv.hom ((groupHomology.π S.X₁ n).hom
         (reduceCycle S.X₁ n (negDegSeamPullback hS n x hx)
           (negDegSeamPullback_isCocycle hS n x hx)))) = _
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.inv_hom_id, ModuleCat.hom_id,
@@ -295,7 +295,7 @@ theorem groupHomologyδ_π_reduceCycle_canon (A : Rep k G) (n : ℕ)
     (reduce (shiftDownShortComplex A).X₂ (n + 1) xLift) hy
     (reduce (shiftDownShortComplex A).X₁ n (negDegSeamPullbackCanon A n x hx)) hx_f
   have hsrc : reduceCycle (shiftDownShortComplex A).X₃ (n + 1) x hx
-      = groupHomology.cyclesMk (n + 1) n (by simpa using hnext)
+      = groupHomology.cyclesMk (n + 1) n (by simp)
           (reduce (shiftDownShortComplex A).X₃ (n + 1) x) (by simpa using hz) := by
     apply (ModuleCat.mono_iff_injective
       (groupHomology.iCycles (shiftDownShortComplex A).X₃ (n + 1))).1 inferInstance
@@ -333,7 +333,7 @@ theorem tateδ_tateNegClass_canon (A : Rep k G) (n : ℕ) [NeZero n]
   set e₃ := tateCohomologyIsoGroupHomology (shiftDownShortComplex A).X₃ (Int.negSucc (n + 1))
     (n + 1) (by rw [hi]; push_cast; ring) with he₃
   set e₁ := tateCohomologyIsoGroupHomology (shiftDownShortComplex A).X₁ (Int.negSucc (n + 1) + 1) n
-    (by rw [hi]; push_cast; ring) with he₁
+    (by rw [hi]; ring) with he₁
   have happ := congrArg
     (fun m : (tateCohomology (shiftDownShortComplex A).X₃ (Int.negSucc (n + 1))) ⟶
         (groupHomology (shiftDownShortComplex A).X₁ n) =>
@@ -342,7 +342,7 @@ theorem tateδ_tateNegClass_canon (A : Rep k G) (n : ℕ) [NeZero n]
   have hsrc : e₃.hom.hom (tateNegClass A (n + 1) x hx)
       = (groupHomology.π (shiftDownShortComplex A).X₃ (n + 1)).hom
           (reduceCycle (shiftDownShortComplex A).X₃ (n + 1) x hx) := by
-    show e₃.hom.hom (e₃.inv.hom ((groupHomology.π (shiftDownShortComplex A).X₃ (n + 1)).hom
+    change e₃.hom.hom (e₃.inv.hom ((groupHomology.π (shiftDownShortComplex A).X₃ (n + 1)).hom
         (reduceCycle (shiftDownShortComplex A).X₃ (n + 1) x hx))) = _
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.inv_hom_id, ModuleCat.hom_id,
       LinearMap.id_apply]
@@ -353,7 +353,7 @@ theorem tateδ_tateNegClass_canon (A : Rep k G) (n : ℕ) [NeZero n]
       = (groupHomology.π (shiftDownShortComplex A).X₁ n).hom
           (reduceCycle (shiftDownShortComplex A).X₁ n (negDegSeamPullbackCanon A n x hx)
             (negDegSeamPullbackCanon_isCocycle A n x hx)) := by
-    show e₁.hom.hom (e₁.inv.hom ((groupHomology.π (shiftDownShortComplex A).X₁ n).hom
+    change e₁.hom.hom (e₁.inv.hom ((groupHomology.π (shiftDownShortComplex A).X₁ n).hom
         (reduceCycle (shiftDownShortComplex A).X₁ n (negDegSeamPullbackCanon A n x hx)
           (negDegSeamPullbackCanon_isCocycle A n x hx)))) = _
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.inv_hom_id, ModuleCat.hom_id,

@@ -78,8 +78,6 @@ namespace CFT.Foundations
 variable {k G : Type u} [CommRing k] [Group G]
 variable (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
-open scoped Classical
-
 /-- **Per-term finite self-duality pairing (linear form).**  The `k`-module of
 `⊗`-coinvariants `(B ⊗ k[K^n])_K = (B ⊗ Rep.free k ↥K (Fin n → ↥K))_K` is
 `k`-linearly equivalent to the `H`-Hom out of the negative complete-standard

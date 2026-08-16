@@ -54,6 +54,7 @@ universe u
 
 variable (k : Type u) [CommRing k] (H : Type u) [Group H] [Finite H] [DecidableEq H]
 
+omit [Finite H] in
 /-- **`groupHomologyIso` comparison between the bar and standard resolutions of
 `k` over `H`.**  The composite of the two resolution-independence isomorphisms
 `groupHomologyIso` — one built on `Rep.barResolution k H`, one on

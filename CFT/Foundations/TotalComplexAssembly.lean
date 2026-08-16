@@ -64,8 +64,8 @@ instance : (ComplexShape.up ℕ).TensorSigns where
   ε' := (MonoidHom.mk' Int.negOnePow Int.negOnePow_add :
       Multiplicative ℤ →* ℤˣ).comp
     (AddMonoidHom.toMultiplicative (Nat.castAddMonoidHom ℤ))
-  rel_add p q r (hpq : p + 1 = q) := by show p + r + 1 = q + r; omega
-  add_rel p q r (hpq : p + 1 = q) := by show r + p + 1 = r + q; omega
+  rel_add p q r (hpq : p + 1 = q) := by change p + r + 1 = q + r; omega
+  add_rel p q r (hpq : p + 1 = q) := by change r + p + 1 = r + q; omega
   ε'_succ := by
     rintro p _ rfl
     change Int.negOnePow ((p + 1 : ℕ) : ℤ) = -Int.negOnePow ((p : ℕ) : ℤ)
@@ -480,7 +480,7 @@ lemma colTruncQuotientMap_comm (m i j : ℕ) (hij : (ComplexShape.up ℕ).Rel i 
       (HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℕ) q).map_isZero
         (isZero_colTruncGE_X B hpm)
     exact hz.eq_of_src _ _
-  · push_neg at hpm
+  · push Not at hpm
     rw [HomologicalComplex₂.total_d]
     simp only [Preadditive.add_comp, Preadditive.comp_add,
       HomologicalComplex₂.ι_D₁_assoc, HomologicalComplex₂.ι_D₂_assoc]
@@ -497,7 +497,7 @@ lemma colTruncQuotientMap_comm (m i j : ℕ) (hij : (ComplexShape.up ℕ).Rel i 
       have hqi : q = i - m := by omega
       subst hqi
       have hrel₂ : (ComplexShape.up ℕ).Rel (i - m) ((i + 1) - m) := by
-        show (i - m) + 1 = (i + 1) - m; omega
+        change (i - m) + 1 = (i + 1) - m; omega
       have hπ₂ : ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ)
           (ComplexShape.up ℕ) (m, (i + 1) - m) = i + 1 := by
         change m + ((i + 1) - m) = i + 1; omega
@@ -509,7 +509,7 @@ lemma colTruncQuotientMap_comm (m i j : ℕ) (hij : (ComplexShape.up ℕ).Rel i 
       rw [Linear.units_smul_comp, Category.assoc, Iso.inv_hom_id_assoc,
         Linear.comp_units_smul, ← HomologicalComplex.Hom.comm_assoc, smul_smul]
       congr 1
-      show (ComplexShape.up ℕ).ε (m * i) =
+      change (ComplexShape.up ℕ).ε (m * i) =
         (ComplexShape.up ℕ).ε m * (ComplexShape.up ℕ).ε (m * (i + 1))
       simp only [upNat_ε]
       rw [← Int.negOnePow_add, Int.negOnePow_eq_iff]
@@ -654,7 +654,7 @@ lemma colTruncSES_split_id (m n : ℕ) :
       (HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℕ) q).map_isZero
         (isZero_colTruncGE_X B hpm)
     exact hz.eq_of_src _ _
-  · push_neg at hpm
+  · push Not at hpm
     rw [← Category.assoc, ιTotal_colTruncRetrTotf, Category.assoc,
       ιTotal_colTruncInclTot, ← HomologicalComplex.comp_f_assoc]
     by_cases hpe : p = m
@@ -863,11 +863,11 @@ lemma augmentedRowd_comp (p : ℕ)
     (νp : (HomologicalComplex.single (ModuleCat k) (ComplexShape.up ℕ) 0).obj (K.X p) ⟶ D.X p) :
     ∀ n, augmentedRowd D K p νp n ≫ augmentedRowd D K p νp (n + 1) = 0 := by
   rintro (_ | q)
-  · show ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (K.X p)).inv ≫ νp.f 0) ≫
+  · change ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (K.X p)).inv ≫ νp.f 0) ≫
         (D.X p).d 0 1 = 0
     rw [Category.assoc, νp.comm 0 1, HomologicalComplex.single_obj_d,
       Limits.zero_comp, Limits.comp_zero]
-  · show (D.X p).d q (q + 1) ≫ (D.X p).d (q + 1) (q + 2) = 0
+  · change (D.X p).d q (q + 1) ≫ (D.X p).d (q + 1) (q + 2) = 0
     exact (D.X p).d_comp_d q (q + 1) (q + 2)
 
 /-- **Augmented row complex `A_p`.**  `A_p.X 0 = K.X p`,
@@ -924,7 +924,7 @@ lemma augmentedRow_exactAt_zero (p : ℕ)
       simp only [HomologicalComplex.shortComplexFunctor'_obj_f]
       exact (augmentedRow D K p νp).shape 0 0 (by simp))]
   -- `sc'.g = d 0 1`; rewrite the goal to `Mono` of the augmentation differential.
-  show Mono ((augmentedRow D K p νp).d 0 1)
+  change Mono ((augmentedRow D K p νp).d 0 1)
   -- The augmentation differential factors as an iso, then `cyclesMap νp 0`,
   -- then the (mono) cycles inclusion of `D.X p`.
   have hd : (augmentedRow D K p νp).d 0 1 =
@@ -991,10 +991,10 @@ lemma augmentedRow_exactAt_one (p : ℕ)
   rw [HomologicalComplex.exactAt_iff' _ 0 1 2 (by simp) (by simp)]
   refine ShortComplex.exact_of_iso ?_ hExact
   refine ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_
-  · show φ ≫ 𝟙 _ = (augmentedRow D K p νp).d 0 1 ≫ 𝟙 _
+  · change φ ≫ 𝟙 _ = (augmentedRow D K p νp).d 0 1 ≫ 𝟙 _
     rw [Category.comp_id, Category.comp_id, augmentedRow_d_succ, hφ_def]
     rfl
-  · show (D.X p).d 0 1 ≫ 𝟙 _ = (augmentedRow D K p νp).d 1 2 ≫ 𝟙 _
+  · change (D.X p).d 0 1 ≫ 𝟙 _ = (augmentedRow D K p νp).d 1 2 ≫ 𝟙 _
     rw [Category.comp_id, Category.comp_id, augmentedRow_d_succ]
     rfl
 
@@ -1056,7 +1056,8 @@ lemma augmentedRow_acyclic_of_quasiIso (p : ℕ)
   · exact augmentedRow_exactAt_add_two D K p νp q
 
 variable
-  (νp : ∀ p, (HomologicalComplex.single (ModuleCat.{v} k) (ComplexShape.up ℕ) 0).obj (K.X p) ⟶ D.X p)
+  (νp : ∀ p, (HomologicalComplex.single (ModuleCat.{v} k) (ComplexShape.up ℕ) 0).obj (K.X p) ⟶
+    D.X p)
 
 /-- Degreewise components of the outer differential `A_p ⟶ A_{p+1}` of `D⁺`:
 `K.d p (p+1)` in degree `0`, and `(D.d p (p+1)).f q` in degree `q+1`. -/
@@ -1079,7 +1080,7 @@ lemma augmentedBicomplexf_comm
   rintro (_ | q)
   · -- degree 0 : coherence square
     rw [augmentedRow_d_succ, augmentedRow_d_succ]
-    show K.d p (p + 1) ≫
+    change K.d p (p + 1) ≫
         (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (K.X (p + 1))).inv ≫
           (νp (p + 1)).f 0 =
       ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (K.X p)).inv ≫ (νp p).f 0) ≫
@@ -1092,7 +1093,7 @@ lemma augmentedBicomplexf_comm
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   · -- positive degree : naturality of `D.d p (p+1)`
     rw [augmentedRow_d_succ, augmentedRow_d_succ]
-    show (D.d p (p + 1)).f q ≫ (D.X (p + 1)).d q (q + 1) =
+    change (D.d p (p + 1)).f q ≫ (D.X (p + 1)).d q (q + 1) =
       (D.X p).d q (q + 1) ≫ (D.d p (p + 1)).f (q + 1)
     exact (D.d p (p + 1)).comm q (q + 1)
 
@@ -1128,10 +1129,10 @@ lemma augmentedBicomplex_dcomp
     HomologicalComplex.zero_f]
   cases n with
   | zero =>
-    show K.d p (p + 1) ≫ K.d (p + 1) (p + 2) = 0
+    change K.d p (p + 1) ≫ K.d (p + 1) (p + 2) = 0
     exact K.d_comp_d p (p + 1) (p + 2)
   | succ q =>
-    show (D.d p (p + 1)).f q ≫ (D.d (p + 1) (p + 2)).f q = 0
+    change (D.d p (p + 1)).f q ≫ (D.d (p + 1) (p + 2)).f q = 0
     rw [← HomologicalComplex.comp_f, D.d_comp_d p (p + 1) (p + 2), HomologicalComplex.zero_f]
 
 /-- **Augmented bicomplex `D⁺`.**  A first-quadrant `(up ℕ, up ℕ)`-bicomplex
@@ -1340,32 +1341,32 @@ noncomputable def augmentedTotalπK [D.HasTotal (ComplexShape.up ℕ)]
       cases p with
       | zero =>
         simp only [augmentedTotalXIsoSucc, augmentedTotalXIsoZero,
-          HomologicalComplex₂.ι_totalDesc, HomologicalComplex₂.ι_totalDesc_assoc,
+          HomologicalComplex₂.ι_totalDesc_assoc,
           Linear.units_smul_comp, hε, one_smul,
-          Category.assoc, Limits.biprod.inl_fst, Limits.biprod.inl_fst_assoc,
-          Limits.biprod.inr_fst, Limits.biprod.inr_fst_assoc,
-          Category.comp_id, Category.id_comp, comp_zero, smul_zero,
-          zero_comp, add_zero]
+          Category.assoc, Limits.biprod.inl_fst,
+          Limits.biprod.inr_fst,
+          Category.comp_id, comp_zero, smul_zero,
+          add_zero]
         rfl
       | succ n =>
-        simp only [augmentedTotalXIsoSucc, augmentedTotalXIsoZero,
-          HomologicalComplex₂.ι_totalDesc, HomologicalComplex₂.ι_totalDesc_assoc,
+        simp only [augmentedTotalXIsoSucc,
+          HomologicalComplex₂.ι_totalDesc_assoc,
           Linear.units_smul_comp, hε, one_smul,
           Category.assoc, Limits.biprod.inl_fst, Limits.biprod.inl_fst_assoc,
-          Limits.biprod.inr_fst, Limits.biprod.inr_fst_assoc,
-          Category.comp_id, Category.id_comp, comp_zero, smul_zero,
-          zero_comp, add_zero]
+          Limits.biprod.inr_fst,
+          Category.comp_id, comp_zero, smul_zero,
+          add_zero]
         rw [hbf (n + 1)]
         simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
     · -- vertical index `q+1 ≥ 1`: both differential pieces land in the
       -- `D`-summand (`biprod.inr`), which `biprod.fst` kills, so both sides are `0`.
       obtain rfl : i = p + q + 1 := by omega
       simp only [augmentedTotalXIsoSucc,
-        HomologicalComplex₂.ι_totalDesc, HomologicalComplex₂.ι_totalDesc_assoc,
+        HomologicalComplex₂.ι_totalDesc_assoc,
         Linear.units_smul_comp, hε, one_smul,
         Category.assoc, Limits.biprod.inr_fst, Limits.biprod.inr_fst_assoc,
-        Category.comp_id, eqToHom_refl,
-        Category.id_comp, comp_zero, smul_zero, zero_comp, add_zero, zero_add]
+        eqToHom_refl,
+        Category.id_comp, comp_zero, smul_zero, zero_comp, add_zero]
 
 /-- **Augmented edge short complex.**
 The short complex `(D.total)⟦1⟧ ≅ ker(πK) → D⁺.total → K` built from the edge
@@ -1403,10 +1404,10 @@ lemma augmentedTotalSES_shortExact [D.HasTotal (ComplexShape.up ℕ)]
     intro n
     cases n with
     | zero =>
-      show Epi (augmentedTotalXIsoZero D K νp hcoh).hom
+      change Epi (augmentedTotalXIsoZero D K νp hcoh).hom
       infer_instance
     | succ m =>
-      show Epi ((augmentedTotalXIsoSucc D K νp hcoh m).hom ≫ Limits.biprod.fst)
+      change Epi ((augmentedTotalXIsoSucc D K νp hcoh m).hom ≫ Limits.biprod.fst)
       -- `biprod.fst` is a split epi (section `biprod.inl`), and the iso is epi.
       haveI : IsSplitEpi (Limits.biprod.fst :
           K.X (m + 1) ⊞ (D.total (ComplexShape.up ℕ)).X m ⟶ K.X (m + 1)) :=
@@ -1679,7 +1680,8 @@ private lemma augmentedTotalSES_X₁_extendComponent_comm
         (Limits.PreservesKernel.iso
               (HomologicalComplex.eval (ModuleCat.{v} k) (ComplexShape.up ℕ) (m + 1))
               (augmentedTotalπK D K ν hcoh)).hom ≫
-            (Limits.kernelIsIsoComp (augmentedTotalXIsoSucc D K ν hcoh m).hom Limits.biprod.fst).hom ≫
+            (Limits.kernelIsIsoComp (augmentedTotalXIsoSucc D K ν hcoh m).hom
+                Limits.biprod.fst).hom ≫
               kernelBiprodFstIso.hom ≫ (D.total (ComplexShape.up ℕ)).d m (m + 1)
           = (augmentedTotalSES D K ν hcoh).X₁.d (m + 1) (m + 1 + 1) ≫
             (Limits.PreservesKernel.iso
@@ -2131,11 +2133,11 @@ of `augmentedTotalπK` in each degree. -/
       = 𝟙 (K.X n) := by
   cases n with
   | zero =>
-    show (augmentedTotalXIsoZero D K ν hcoh).inv ≫ (augmentedTotalXIsoZero D K ν hcoh).hom
+    change (augmentedTotalXIsoZero D K ν hcoh).inv ≫ (augmentedTotalXIsoZero D K ν hcoh).hom
       = 𝟙 (K.X 0)
     exact (augmentedTotalXIsoZero D K ν hcoh).inv_hom_id
   | succ m =>
-    show (Limits.biprod.inl ≫ (augmentedTotalXIsoSucc D K ν hcoh m).inv) ≫
+    change (Limits.biprod.inl ≫ (augmentedTotalXIsoSucc D K ν hcoh m).inv) ≫
         ((augmentedTotalXIsoSucc D K ν hcoh m).hom ≫ Limits.biprod.fst) = 𝟙 (K.X (m + 1))
     rw [Category.assoc, Iso.inv_hom_id_assoc, Limits.biprod.inl_fst]
 
@@ -2180,7 +2182,7 @@ lemma augmentedTotalπKSection_comp_total_d_snd
     cases n with
     | zero => rfl
     | succ m =>
-      show Limits.biprod.inl ≫ (augmentedTotalXIsoSucc D K ν hcoh m).inv = _
+      change Limits.biprod.inl ≫ (augmentedTotalXIsoSucc D K ν hcoh m).inv = _
       simp only [augmentedTotalXIsoSucc, Limits.biprod.inl_desc]
       exact rfl
   have relq : (ComplexShape.up ℕ).Rel 0 1 := rfl
@@ -2190,7 +2192,7 @@ lemma augmentedTotalπKSection_comp_total_d_snd
   -- The surviving vertical piece is `augmentedRowd n (ν n) 0 = ν`-augmentation.
   have hrow : ((augmentedBicomplex D K ν hcoh).X n).d 0 1 =
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (K.X n)).inv ≫ (ν n).f 0 := by
-    show (augmentedRow D K n (ν n)).d 0 1 = _
+    change (augmentedRow D K n (ν n)).d 0 1 = _
     rw [augmentedRow_d_succ]
     rfl
   -- Core computation, stated on the genuinely-typed `ιTotal` (domain
@@ -2217,7 +2219,7 @@ lemma augmentedTotalπKSection_comp_total_d_snd
         (show n + (0 + 1) = n + 1 by omega)]
     -- Distribute the scalars (mirrors `outerTrunc1` chain-map reduction in
     -- `TotalComplexQuasiIso`).
-    simp only [Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc]
+    simp only [Linear.units_smul_comp, Category.assoc]
     -- The horizontal `d₁` piece hits the `K`-summand (`biprod.inl`) and is killed
     -- by `biprod.snd`; the vertical `d₂` piece hits the `D`-summand (`biprod.inr`)
     -- and survives, giving `D.ιTotal n 0 n`.
@@ -2225,7 +2227,7 @@ lemma augmentedTotalπKSection_comp_total_d_snd
             (by simp)
           ≫ (augmentedTotalXIsoSucc D K ν hcoh n).hom ≫ Limits.biprod.snd = 0 := by
       simp only [augmentedTotalXIsoSucc, HomologicalComplex₂.ι_totalDesc_assoc,
-        Category.assoc, Limits.biprod.inl_snd, Category.comp_id, comp_zero]
+        Category.assoc, Limits.biprod.inl_snd, comp_zero]
     have hB : (augmentedBicomplex D K ν hcoh).ιTotal (ComplexShape.up ℕ) n 1 (n + 1)
             (by simp)
           ≫ (augmentedTotalXIsoSucc D K ν hcoh n).hom ≫ Limits.biprod.snd =
@@ -2233,8 +2235,7 @@ lemma augmentedTotalπKSection_comp_total_d_snd
       simp only [augmentedTotalXIsoSucc, HomologicalComplex₂.ι_totalDesc_assoc,
         Category.assoc, Limits.biprod.inr_snd, Category.comp_id]
       exact rfl
-    simp only [Linear.units_smul_comp, Category.assoc, hA, hB, hε1, one_smul,
-      comp_zero, smul_zero, zero_add]
+    simp only [hA, hB, hε1, comp_zero, smul_zero, zero_add]
     rw [hrow, hedge n]
     have hε2 : (ComplexShape.ε₂ (ComplexShape.up ℕ) (ComplexShape.up ℕ) (ComplexShape.up ℕ)
         ⟨n, 0⟩) = (ComplexShape.up ℕ).ε n := rfl
@@ -2271,7 +2272,7 @@ noncomputable def augmentedEdgeBoundaryLift
         ((augmentedBicomplex D K ν hcoh).total (ComplexShape.up ℕ)).d n (n + 1))
       (by
         -- `x₂ ≫ d ≫ πK.f (n+1) = x₂ ≫ πK.f n ≫ K.d = iCycles ≫ K.d = 0`.
-        show (K.iCycles n ≫ augmentedTotalπKSection D K ν hcoh n ≫
+        change (K.iCycles n ≫ augmentedTotalπKSection D K ν hcoh n ≫
             ((augmentedBicomplex D K ν hcoh).total (ComplexShape.up ℕ)).d n (n + 1)) ≫
             (augmentedTotalπK D K ν hcoh).f (n + 1) = 0
         rw [Category.assoc, Category.assoc,
@@ -2354,7 +2355,7 @@ lemma augmentedTotalSES_homologyπ_comp_δ
     (K.iCycles n) (K.iCycles_d n (n + 1))
     (K.iCycles n ≫ augmentedTotalπKSection D K ν hcoh n)
     (by
-      show K.iCycles n ≫ augmentedTotalπKSection D K ν hcoh n ≫
+      change K.iCycles n ≫ augmentedTotalπKSection D K ν hcoh n ≫
           (augmentedTotalπK D K ν hcoh).f n = K.iCycles n
       rw [augmentedTotalπKSection_comp, Category.comp_id])
     (augmentedEdgeBoundaryLift D K ν hcoh n)
@@ -2369,11 +2370,11 @@ lemma augmentedTotalSES_homologyπ_comp_δ
         ((ComplexShape.up ℕ).next_eq' (rfl : (ComplexShape.up ℕ).Rel n (n + 1)))
         (K.iCycles_d n (n + 1))
       = 𝟙 ((augmentedTotalSES D K ν hcoh).X₃.cycles n) := by
-    show (augmentedTotalSES D K ν hcoh).X₃.liftCycles
+    change (augmentedTotalSES D K ν hcoh).X₃.liftCycles
         ((augmentedTotalSES D K ν hcoh).X₃.iCycles n) (n + 1) _ _ = 𝟙 _
     refine (cancel_mono ((augmentedTotalSES D K ν hcoh).X₃.iCycles n)).1 ?_
     rw [Category.id_comp, HomologicalComplex.liftCycles_i]
-  simp only [heq, Category.id_comp] at hδ
+  simp only [heq] at hδ
   exact hδ
 
 set_option backward.isDefEq.respectTransparency false in

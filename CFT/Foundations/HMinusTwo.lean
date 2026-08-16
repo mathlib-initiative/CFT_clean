@@ -94,14 +94,14 @@ injective, `ℚ ↠ ℚ/ℤ` is surjective, and `ker(ℚ → ℚ/ℤ) = ℤ·1 =
 lemma qSESModule_shortExact : qSESModule.ShortExact where
   mono_f := by
     rw [ModuleCat.mono_iff_injective]
-    show Function.Injective (Algebra.linearMap ℤ ℚ)
+    change Function.Injective (Algebra.linearMap ℤ ℚ)
     intro a b h
     exact Int.cast_injective (α := ℚ) (by simpa [Algebra.linearMap_apply] using h)
   epi_g := by
     rw [ModuleCat.epi_iff_surjective]
     exact Submodule.mkQ_surjective _
   exact := (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mpr (by
-    show Function.Exact (Algebra.linearMap ℤ ℚ) (Submodule.mkQ (Submodule.span ℤ {(1 : ℚ)}))
+    change Function.Exact (Algebra.linearMap ℤ ℚ) (Submodule.mkQ (Submodule.span ℤ {(1 : ℚ)}))
     intro y
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, Submodule.mem_span_singleton,
       Set.mem_range]
@@ -124,8 +124,11 @@ are defeq to `Rep.trivial ℤ G ℤ`, `Rep.trivial ℤ G ℚ`, and `QZMod`.
 noncomputable def qSES : ShortComplex (Rep ℤ G) :=
   (Rep.trivialFunctor ℤ G).mapShortComplex.obj qSESModule
 
+omit [Finite G] in
 @[simp] lemma qSES_X₁ : (qSES G).X₁ = Rep.trivial ℤ G ℤ := rfl
+omit [Finite G] in
 @[simp] lemma qSES_X₂ : (qSES G).X₂ = Rep.trivial ℤ G ℚ := rfl
+omit [Finite G] in
 @[simp] lemma qSES_X₃ : (qSES G).X₃ = QZMod (G := G) := rfl
 
 omit [Finite G] in
@@ -259,7 +262,7 @@ noncomputable def qModAddCircleEquiv :
         (Submodule.mkQ (Submodule.span ℤ {(1 : ℚ)})).toAddMonoidHom
         (by
           rintro _ ⟨n, rfl⟩
-          show (Submodule.mkQ (Submodule.span ℤ {(1 : ℚ)})) (n • (1 : ℚ)) = 0
+          change (Submodule.mkQ (Submodule.span ℤ {(1 : ℚ)})) (n • (1 : ℚ)) = 0
           rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
           exact Submodule.smul_mem _ n (Submodule.mem_span_singleton_self _))).toIntLinearMap)
     (by
@@ -446,7 +449,7 @@ noncomputable def hTwoZDualIsoAbelianization :
   eqToIso (show ModuleCat.of ℤ (CharacterModule (groupCohomology (Rep.trivial ℤ G ℤ) 2)) =
       @ModuleCat.of ℤ _ (CharacterModule (groupCohomology (Rep.trivial ℤ G ℤ) 2)) _
         (CharacterModule.instModule ℤ (groupCohomology (Rep.trivial ℤ G ℤ) 2)) from by
-    congr 1 <;> exact Subsingleton.elim _ _) ≪≫
+    congr 1; exact Subsingleton.elim _ _) ≪≫
   ((CharacterModule.congr (chain.trans toChar)).trans
     (characterModuleReflexive (Additive (Abelianization G))).symm).toModuleIso
 

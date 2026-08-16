@@ -499,7 +499,7 @@ theorem corCochain_one_apply
           A.ρ (corRep H q)⁻¹
             (y (fun _ => ⟨corRep H q * σ 0 * (corRep H (Quotient.mk _ (corRep H q * σ 0)))⁻¹,
                 corRep_mul_mem H q (σ 0)⟩)) := by
-  show Finset.univ.sum (fun q : Quotient (QuotientGroup.rightRel H) =>
+  change Finset.univ.sum (fun q : Quotient (QuotientGroup.rightRel H) =>
       A.ρ (corRep H q)⁻¹ (y (corArgs H 1 q σ))) = _
   refine Finset.sum_congr rfl (fun q _ => ?_)
   congr 1
@@ -990,7 +990,8 @@ noncomputable def corResProdCosetF (hFH : F ≤ H) :
                 (Quotient.exact (corRep_spec H (Quotient.mk (QuotientGroup.rightRel H) b)))⟩ : H)
             * (⟨a * (corRep H (Quotient.mk (QuotientGroup.rightRel H) a))⁻¹,
               QuotientGroup.rightRel_apply.mp
-                (Quotient.exact (corRep_spec H (Quotient.mk (QuotientGroup.rightRel H) a)))⟩ : H)⁻¹ :
+                (Quotient.exact
+                  (corRep_spec H (Quotient.mk (QuotientGroup.rightRel H) a)))⟩ : H)⁻¹ :
               H) : G) = b * a⁻¹ := by
         push_cast
         rw [hcH]
@@ -1037,7 +1038,7 @@ theorem corResProdSection_spec (q : Quotient (QuotientGroup.rightRel F)) :
     rw [Subgroup.mem_subgroupOf] at hrel
     simpa using hrel
   refine Quotient.sound (QuotientGroup.rightRel_apply.mpr ?_)
-  show g * ((d : G) * cH)⁻¹ ∈ F
+  change g * ((d : G) * cH)⁻¹ ∈ F
   have hgoal : g * ((d : G) * cH)⁻¹ = (h : G) * (d : G)⁻¹ := by
     have hhg : (h : G) = g * cH⁻¹ := rfl
     rw [hhg]
@@ -1157,7 +1158,7 @@ theorem corArgs'_map {G₁ G₂ : Type u} [Group G₁] [Group G₂] (f : G₁ �
         rw [hcoset, map_mul, hsec]
       refine Fin.cases ?_ ?_ i
       · rw [corArgs'_succ, corArgs'_succ, Fin.cons_zero, Fin.cons_zero]
-        show rep₂ (e q) * f (σ 0) * (rep₂ (Quotient.mk _ (rep₂ (e q) * f (σ 0))))⁻¹
+        change rep₂ (e q) * f (σ 0) * (rep₂ (Quotient.mk _ (rep₂ (e q) * f (σ 0))))⁻¹
             = f (rep₁ q * σ 0 * (rep₁ (Quotient.mk _ (rep₁ q * σ 0)))⁻¹)
         rw [← hstep, hsec, hsec, map_mul, map_mul, map_inv]
       · intro j
@@ -1336,6 +1337,7 @@ noncomputable def corCochainMap' :
       rw [Finset.smul_sum]
 
 -- blueprint.tex foundations:cor (remark: `corRep H` is a section)
+omit [Fintype (G ⧸ H)] in
 /-- The fixed-transversal running-coset argument tuple `corArgs H` is the
 `rep = corRep H` instance of the general-section tuple `corArgs'`.  The two agree
 pointwise: the `H`-values coincide and their membership witnesses are identified
@@ -1378,6 +1380,7 @@ variable (A : Rep k G) {F H : Subgroup G} (hFH : F ≤ H)
   [Fintype (G ⧸ H)] [Fintype (H ⧸ F.subgroupOf H)] [Fintype (G ⧸ F)]
 
 -- blueprint.tex foundations:cor (transitivity: left `H`-multiplication fixes the right coset)
+omit [Fintype (G ⧸ H)] in
 /-- Left multiplication by an element of `H` preserves the right coset in `H \ G`. -/
 theorem mk_rightRel_left_mul (h : G) (hh : h ∈ H) (x : G) :
     Quotient.mk (QuotientGroup.rightRel H) (h * x) = Quotient.mk _ x :=
@@ -1386,6 +1389,7 @@ theorem mk_rightRel_left_mul (h : G) (hh : h ∈ H) (x : G) :
     rw [hx]; exact H.inv_mem hh))
 
 -- blueprint.tex foundations:cor (transitivity: `corResProdCosetH` on a representative)
+omit [Fintype (G ⧸ H)] [Fintype (↥H ⧸ F.subgroupOf H)] [Fintype (G ⧸ F)] in
 /-- Definitional value of `corResProdCosetH` on `Quotient.mk _ g`: it is the
 `H`-coset of `g`. -/
 theorem corResProdCosetH_mk (g : G) :
@@ -1393,6 +1397,7 @@ theorem corResProdCosetH_mk (g : G) :
       = Quotient.mk (QuotientGroup.rightRel H) g := rfl
 
 -- blueprint.tex foundations:cor (transitivity: outer running coset advances like `corRep H`)
+omit [Fintype (G ⧸ H)] [Fintype (↥H ⧸ F.subgroupOf H)] [Fintype (G ⧸ F)] in
 /-- **Advance of the outer coordinate.**  Passing one inhomogeneous coordinate
 `σ0` advances the outer coset `corResProdCosetH hFH q` exactly like the running
 coset of `corArgs H`: the outer coset of the coset of `corResProdSection hFH q * σ0`
@@ -1413,6 +1418,7 @@ theorem corResProdCosetH_advance (q : Quotient (QuotientGroup.rightRel F)) (σ0 
     (corRep (F.subgroupOf H) (corResProdCosetF hFH q)).2 _
 
 -- blueprint.tex foundations:cor (transitivity: inner running coset advances like `corRep (F∩H)`)
+omit [Fintype (G ⧸ H)] [Fintype (↥H ⧸ F.subgroupOf H)] [Fintype (G ⧸ F)] in
 /-- **Advance of the inner coordinate.**  Passing one inhomogeneous coordinate
 `σ0` advances the inner coset `corResProdCosetF hFH q` exactly like the running
 coset of `corArgs (F.subgroupOf H)` on the outer running-coset argument
@@ -1434,7 +1440,9 @@ theorem corResProdCosetF_advance (q : Quotient (QuotientGroup.rightRel F)) (σ0 
   simp only [Subgroup.coe_subtype]
   group
 
--- blueprint.tex foundations:cor (transitivity: iterated running-coset tuple = product-section tuple)
+-- blueprint.tex foundations:cor (transitivity: iterated running-coset tuple
+-- = product-section tuple)
+omit [Fintype (G ⧸ H)] [Fintype (↥H ⧸ F.subgroupOf H)] [Fintype (G ⧸ F)] in
 /-- **The iterated running-coset argument tuple equals the product-section tuple.**
 For the running cosets of the product transversal, the two-step tuple (running
 cosets in `H`, then in `F.subgroupOf H` inside `H`) coincides with the
@@ -1476,7 +1484,7 @@ theorem corArgs_prod_eq :
         apply Subtype.ext
         simp only [← hcF]
         rw [Subgroup.subgroupOfEquivOfLe_symm_apply_coe_coe]
-        simp only [hq2, Subgroup.coe_mk]
+        simp only [hq2]
         set X := Quotient.mk (QuotientGroup.rightRel F) (corResProdSection hFH q * σ 0) with hX
         rw [corResProdSection, corArgs_succ]
         push_cast [Fin.cons_zero]
@@ -1530,7 +1538,7 @@ noncomputable def corResProdCosetEquiv :
               (corRep_spec H (Quotient.mk (QuotientGroup.rightRel H) s)))⟩ : H)
         = corRep (F.subgroupOf H) d := by
       apply Subtype.ext
-      show s * (corRep H (Quotient.mk (QuotientGroup.rightRel H) s))⁻¹
+      change s * (corRep H (Quotient.mk (QuotientGroup.rightRel H) s))⁻¹
           = ((corRep (F.subgroupOf H) d : H) : G)
       rw [hmkHs, hs]
       simp only [Subgroup.coe_subtype]
@@ -1579,7 +1587,7 @@ theorem corResComp_eq_corCochainMap' :
     refine Finset.sum_congr rfl fun d _ => ?_
     have hz : (Rep.res H.subtype A).ρ (corRep (F.subgroupOf H) d)⁻¹
         = A.ρ (H.subtype (corRep (F.subgroupOf H) d))⁻¹ := by
-      show A.ρ (H.subtype ((corRep (F.subgroupOf H) d)⁻¹)) = _
+      change A.ρ (H.subtype ((corRep (F.subgroupOf H) d)⁻¹)) = _
       rw [map_inv]
     rw [hz, ← Module.End.mul_apply, ← map_mul,
       show (corRep H c)⁻¹ * (H.subtype (corRep (F.subgroupOf H) d))⁻¹

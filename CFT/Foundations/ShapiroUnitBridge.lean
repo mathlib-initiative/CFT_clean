@@ -65,7 +65,7 @@ lemma resCoindHomEquiv_symm_comp_unit {P B : Rep k G} (H : Subgroup G) (g : P �
     (Rep.resCoindHomEquiv H.subtype P (Rep.res H.subtype B)).symm
         (g ≫ (resCoindAdjunction k H.subtype).unit.app B)
       = (resFunctor H.subtype).map g := by
-  show ((resCoindAdjunction k H.subtype).homEquiv P (Rep.res H.subtype B)).symm
+  change ((resCoindAdjunction k H.subtype).homEquiv P (Rep.res H.subtype B)).symm
       (g ≫ (resCoindAdjunction k H.subtype).unit.app B) = (resFunctor H.subtype).map g
   rw [(resCoindAdjunction k H.subtype).homEquiv_naturality_left_symm]
   simp
@@ -88,8 +88,7 @@ theorem linYonedaMap_unit_comp_iso_inv (B : Rep k G) (H : Subgroup G) :
   simp only [HomologicalComplex.comp_f, linYonedaMap, resHomChainMap,
     groupCohomology.linearYonedaObjResProjectiveResolutionIso,
     HomologicalComplex.Hom.isoOfComponents_inv_f, LinearEquiv.toModuleIso_inv,
-    ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply, ModuleCat.ofHom_apply,
-    LinearMap.coe_mk, AddHom.coe_mk, LinearEquiv.coe_coe]
+    ModuleCat.hom_comp, LinearMap.comp_apply]
   exact resCoindHomEquiv_symm_comp_unit H g
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — chain-level res correspondence

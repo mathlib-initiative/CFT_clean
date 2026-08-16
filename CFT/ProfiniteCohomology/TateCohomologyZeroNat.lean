@@ -63,6 +63,7 @@ noncomputable def compatibleInvariantsMap (e : H₁ ≃* H₂) {A : Rep k H₁}
       rw [show ((Rep.res e.toMonoidHom B).ρ g) c = c from hc (e g)] at h
       exact h.symm)
 
+omit [Finite H₁] [Finite H₂] in
 @[simp]
 lemma compatibleInvariantsMap_coe (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
     (φ : Rep.res e.toMonoidHom B ≅ A) (x : B.ρ.invariants) :
@@ -75,7 +76,7 @@ use that `φ` intertwines the two actions through `e`). -/
 lemma compatible_hom_norm (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
     (φ : Rep.res e.toMonoidHom B ≅ A) (y : B.V) :
     φ.hom.hom (Representation.norm B.ρ y) = Representation.norm A.ρ (φ.hom.hom y) := by
-  simp only [Representation.norm, LinearMap.coeFn_sum, Finset.sum_apply, map_sum]
+  simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum]
   rw [← Fintype.sum_bijective e e.bijective _ _ (fun h₁ => rfl)]
   refine Finset.sum_congr rfl (fun h₁ _ => ?_)
   have h := Rep.hom_comm_apply φ.hom h₁ y
@@ -341,6 +342,7 @@ noncomputable def coeffInvariantsMap (f : A ⟶ B) :
     A.ρ.invariants →ₗ[k] B.ρ.invariants :=
   ((Rep.invariantsFunctor k G).map f).hom
 
+omit [Finite G] in
 @[simp]
 lemma coeffInvariantsMap_coe (f : A ⟶ B) (x : A.ρ.invariants) :
     (coeffInvariantsMap f x : B.V) = f.hom (x : A.V) := rfl
@@ -349,7 +351,7 @@ lemma coeffInvariantsMap_coe (f : A ⟶ B) (x : A.ρ.invariants) :
 `f (N_G y) = N_G (f y)`. -/
 lemma coeff_hom_norm (f : A ⟶ B) (y : A.V) :
     f.hom (Representation.norm A.ρ y) = Representation.norm B.ρ (f.hom y) := by
-  simp only [Representation.norm, LinearMap.coeFn_sum, Finset.sum_apply, map_sum]
+  simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum]
   refine Finset.sum_congr rfl (fun g _ => ?_)
   exact Rep.hom_comm_apply f g y
 

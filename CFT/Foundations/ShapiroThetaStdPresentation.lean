@@ -325,7 +325,7 @@ lemma ThetaStdCoef_eq_naturalityEndpoint_inv (H : Subgroup G) [Finite ↥H] [Dec
   simp only [HomologicalComplex.comp_f, stdLinearYonedaIsoNaturalityEndpointCoind,
     restrictedStdLinearYonedaIsoNaturalityEndpoint,
     HomologicalComplex.Hom.isoOfComponents_hom_f, HomologicalComplex.Hom.isoOfComponents_inv_f,
-    Iso.refl_hom, Iso.refl_inv, Category.id_comp, Category.comp_id]
+    Iso.refl_hom, Iso.refl_inv]
   rfl
 
 /-- **Homology-level bridge to the naturality-core std endpoint.**  The degree-`n`

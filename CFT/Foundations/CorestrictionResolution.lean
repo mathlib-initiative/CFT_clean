@@ -78,8 +78,7 @@ theorem corNorm_naturality {A B : Rep k G} (φ : A ⟶ B) :
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun a => ?_
   apply Subtype.ext
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
-    Rep.invariantsFunctor_map_hom]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   -- Both sides, forgetting invariants, are `Σ_c ρ(c̄)⁻¹` applied to `φ a` resp. `φ` of the sum.
   change corNormRaw B H (φ.hom a.1) = φ.hom (corNormRaw A H a.1)
   simp only [corNormRaw, LinearMap.sum_apply, map_sum]
@@ -406,25 +405,25 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
       (by
         refine LinearMap.ext fun y => ?_
         funext σ w
-        show (Finsupp.llift A.V k k (Fin (m + 1) → G) (Ymap y))
+        change (Finsupp.llift A.V k k (Fin (m + 1) → G) (Ymap y))
               (Finsupp.single (pk σ w) 1) = y σ w
         rw [Finsupp.llift_apply, Finsupp.lift_apply,
           Finsupp.sum_single_index (by simp), one_smul]
-        show y ((pk σ w) 0) (fun i => ((pk σ w) 0)⁻¹ * (pk σ w) i.succ) = y σ w
+        change y ((pk σ w) 0) (fun i => ((pk σ w) 0)⁻¹ * (pk σ w) i.succ) = y σ w
         rw [hpk]
         simp only [Fin.cons_zero, Fin.cons_succ, inv_mul_cancel_left])
       (by
         refine LinearMap.ext fun φ => ?_
         have hY : Ymap (toF φ) = fun v => φ (Finsupp.single v 1) := by
           funext v
-          show φ (Finsupp.single (pk (v 0) (fun i => (v 0)⁻¹ * v i.succ)) 1)
+          change φ (Finsupp.single (pk (v 0) (fun i => (v 0)⁻¹ * v i.succ)) 1)
               = φ (Finsupp.single v 1)
           congr 2
           funext j
           refine Fin.cases ?_ (fun i => ?_) j
           · rw [hpk]; simp [Fin.cons_zero]
           · rw [hpk]; simp [Fin.cons_succ, mul_inv_cancel_left]
-        show (Finsupp.llift A.V k k (Fin (m + 1) → G)) (Ymap (toF φ)) = φ
+        change (Finsupp.llift A.V k k (Fin (m + 1) → G)) (Ymap (toF φ)) = φ
         rw [hY]
         have hsymm : (fun v => φ (Finsupp.single v 1))
             = (Finsupp.llift A.V k k (Fin (m + 1) → G)).symm φ := by
@@ -440,23 +439,23 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
   -- The `G`-set identity `g⁻¹ • pk σ w = pk (g⁻¹σ) w`.
   have hidx : (g⁻¹ • pk σ w : Fin (m + 1) → G) = pk (g⁻¹ * σ) w := by
     funext j
-    show g⁻¹ • (pk σ w j) = pk (g⁻¹ * σ) w j
+    change g⁻¹ • (pk σ w j) = pk (g⁻¹ * σ) w j
     rw [smul_eq_mul, hpk]
     refine Fin.cases ?_ (fun i => ?_) j
     · simp [Fin.cons_zero]
     · simp [Fin.cons_succ, mul_assoc]
-  show (E (((Rep.ihom X).obj A).ρ g φ)) σ w = (indRep W g (E φ)) σ w
+  change (E (((Rep.ihom X).obj A).ρ g φ)) σ w = (indRep W g (E φ)) σ w
   rw [hE]
   change A.ρ g (φ (X.ρ g⁻¹ (Finsupp.single (pk σ w) 1))) = _
   have hXρ : X.ρ g⁻¹ (Finsupp.single (pk σ w) 1)
       = Finsupp.single (pk (g⁻¹ * σ) w) 1 := by
-    show (Representation.ofMulAction k G (Fin (m + 1) → G)) g⁻¹
+    change (Representation.ofMulAction k G (Fin (m + 1) → G)) g⁻¹
         (Finsupp.single (pk σ w) 1) = _
     rw [Representation.ofMulAction_single, hidx]
   rw [hXρ]
   -- RHS: `indRep W g (E φ) σ w = A.ρ g ((E φ) (g⁻¹σ) w) = A.ρ g (φ (single (pk (g⁻¹σ) w) 1))`.
   rw [indRep_apply]
-  show A.ρ g (φ (Finsupp.single (pk (g⁻¹ * σ) w) 1)) = A.ρ g ((E φ) (g⁻¹ * σ) w)
+  change A.ρ g (φ (Finsupp.single (pk (g⁻¹ * σ) w) 1)) = A.ρ g ((E φ) (g⁻¹ * σ) w)
   rw [hE]
 
 -- blueprint.tex foundations:cor ("Build" remark) / foundations:ind-acyclic (Prop. 1.10)
@@ -1099,6 +1098,7 @@ section CohomologyIsoBridge
 attribute [local irreducible] resHAcyclicResolution
 
 -- blueprint.tex foundations:cor ("Build" remark) / foundations:acyclic-resolution
+omit [Finite (G ⧸ H)] in
 /-- Bridge: the `R₁`-branch native iso of `resHShiftUpAcyclicResolutionSES` equals
 `resHAcyclicResolutionCohomologyIso A H`. -/
 theorem resHShiftUpAcyclicResolutionSES_R₁_cohomologyIso_hom (m : ℕ) :
@@ -1106,6 +1106,7 @@ theorem resHShiftUpAcyclicResolutionSES_R₁_cohomologyIso_hom (m : ℕ) :
       = (resHAcyclicResolutionCohomologyIso A H m).hom := rfl
 
 -- blueprint.tex foundations:cor ("Build" remark) / foundations:acyclic-resolution
+omit [Finite (G ⧸ H)] in
 /-- Bridge: the `R₃`-branch native iso of `resHShiftUpAcyclicResolutionSES` equals
 `resHAcyclicResolutionCohomologyIso (shiftUp A) H`. -/
 theorem resHShiftUpAcyclicResolutionSES_R₃_cohomologyIso_hom (m : ℕ) :
@@ -1122,6 +1123,7 @@ end CohomologyIsoBridge
 -- unfolding the full `AcyclicResolution` structure.  They are extracted as lemmas so
 -- the main paste can keep the resolutions *reducible*, which it needs to identify
 -- `δ_fp`'s codomain (`Rᵢ.fixedPoints`) with `standardFixedPointsH`/`G`.
+omit [Finite (G ⧸ H)] in
 attribute [local irreducible] resHAcyclicResolution in
 /-- H-side δ-naturality (`resHShiftUp_δ_naturality`), with the native SES branch isos
 bridged to `resHAcyclicResolutionCohomologyIso`. -/

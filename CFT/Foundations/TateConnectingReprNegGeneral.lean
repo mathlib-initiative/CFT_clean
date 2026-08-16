@@ -76,7 +76,7 @@ lemma dualStandardComplexValueEquiv_comp_apply (A B : Rep k G) (n : ℕ)
     (F : (dualStandardComplex k G).X n ⟶ A) (φ : A ⟶ B) (c : Fin (n + 1) → G) :
     (dualStandardComplexValueEquiv B n (F ≫ φ) : (Fin (n + 1) → G) → B) c
       = φ.hom ((dualStandardComplexValueEquiv A n F : (Fin (n + 1) → G) → A) c) := by
-  show (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl B) (F ≫ φ)).hom
+  change (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl B) (F ≫ φ)).hom
         (Finsupp.single c 1)
       = φ.hom ((Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A) F).hom
         (Finsupp.single c 1))
@@ -105,7 +105,7 @@ lemma dualStandardComplexValueEquiv_d_apply (A : Rep k G) (n : ℕ)
     rw [dualStandardComplexValueEquiv, LinearEquiv.symm_trans_apply,
       Linear.homCongr_symm_apply]
     simp [hg₀]
-  show (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A)
+  change (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A)
         ((dualStandardComplex k G).d n (n + 1) ≫
           (dualStandardComplexValueEquiv A (n + 1)).symm y)).hom (Finsupp.single c 1)
       = _
@@ -146,6 +146,7 @@ noncomputable def negDegSeamLift (τ : Fin (n + 2) → G) : S.X₂ :=
   S.X₂.ρ (τ 0)
     (negSeamSection hS ((x : (Fin (n + 2) → G) → S.X₃) ((τ 0)⁻¹ • τ)))
 
+omit [Finite G] [DecidableEq G] in
 /-- The lift covers `x`: `S.g (xLift τ) = x τ` (blueprint.tex `foundations:dim-shift`).
 Analogue of `negSeamSection_spec`. -/
 lemma negDegSeamLift_g (τ : Fin (n + 2) → G) :
@@ -155,6 +156,7 @@ lemma negDegSeamLift_g (τ : Fin (n + 2) → G) :
         = S.X₃.ρ (τ 0)⁻¹ ((x : (Fin (n + 2) → G) → S.X₃) τ) from x.2 (τ 0)⁻¹ τ,
     ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
 
+omit [Finite G] [DecidableEq G] in
 /-- The lift is `G`-equivariant (blueprint.tex `foundations:dim-shift`). -/
 lemma negDegSeamLift_equivariant (g : G) (τ : Fin (n + 2) → G) :
     negDegSeamLift hS n x (g • τ) = S.X₂.ρ g (negDegSeamLift hS n x τ) := by
@@ -188,6 +190,7 @@ lemma negDegSeamDiff_g_eq_zero
   simp_rw [map_sum, map_smul, negDegSeamLift_g]
   exact IsCompleteResolutionCocycle.insertNth_sum S.X₃ (n + 1) x hx c
 
+omit [DecidableEq G] in
 /-- The seam differential is `G`-equivariant (blueprint.tex `foundations:dim-shift`). -/
 lemma negDegSeamDiff_equivariant (g : G) (c : Fin (n + 1) → G) :
     negDegSeamDiff hS n x (g • c) = S.X₂.ρ g (negDegSeamDiff hS n x c) := by
@@ -450,6 +453,7 @@ lemma normHom_negSeamCanonSingle (a : A.V) :
     Finset.sum_pi_single', if_pos (Finset.mem_univ (1 : G))]
 
 -- blueprint.tex foundations:dim-shift ; cup:tate-explicit (Prop. 2.14, case p ≤ -2)
+omit [DecidableEq G] in
 /-- The canonical `ν`-image piece of the section-carrying lift covers `x τ`:
 `ν (negDegSeamLift τ) = x τ` (this is `negDegSeamLift_g` read through the
 definitional identity `(shiftDownShortComplex A).g = normHom A`). -/
@@ -460,6 +464,7 @@ lemma normHom_negDegSeamLift (τ : Fin (n + 2) → G) :
   negDegSeamLift_g (shiftDownShortComplex_shortExact A) n x τ
 
 -- blueprint.tex foundations:dim-shift ; cup:tate-explicit (Prop. 2.14, case p ≤ -2)
+omit [DecidableEq G] in
 /-- **Explicit induced-action form of the section-carrying lift on a `cons` tuple.**
 For `τ = Fin.cons s0 τ'` the seam head is `s0`, the orbit representative is
 `Fin.cons 1 (s0⁻¹ • τ')`, and — since `(shiftDownShortComplex A).X₂ = Ind_G A`

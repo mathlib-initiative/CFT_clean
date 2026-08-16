@@ -195,7 +195,11 @@ theorem barResolution_π_f_zero_single {G : Type u} [Group G]
       = single (fun _ : Fin 1 => g) r := by
     simp only [Rep.diagonalSuccIsoFree, Iso.trans_inv, Rep.hom_comp,
       Representation.IntertwiningMap.comp_apply]
-    simp [Rep.μ_hom, Representation.linearizeTrivialIso_symm_apply]
+    simp only [Nat.reduceAdd, mkIso_inv, Action.tensorObj_V, Functor.mapIso_inv, tensor_V,
+      tensor_ρ, Iso.symm_inv, Functor.Monoidal.μIso_hom, μ_hom, MonoidalCategory.tensorIso_inv,
+      hom_tensorHom, ConcreteCategory.hom_ofHom, Representation.Equiv.coe_toIntertwiningMap,
+      Representation.leftRegularTensorTrivialIsoFree_symm_apply_single_single,
+      Representation.IntertwiningMap.tensor_apply, Representation.linearizeTrivialIso_symm_apply]
     erw [Representation.LinearizeMonoidal.μ_apply_single_single]
     rw [one_mul]
     erw [Representation.linearizeMap_single]
@@ -242,7 +246,8 @@ theorem corBarComponent_zero_comp_π :
   have hz : corArgs' rep hrep 0 q a = Fin.elim0 := rfl
   rw [hz]
   erw [barResolution_π_f_zero_single]
-  -- right-hand side: restricted `G`-augmentation on the coset basis element `single a (single (rep q) 1)`
+  -- right-hand side: restricted `G`-augmentation on the coset basis element
+  -- `single a (single (rep q) 1)`
   erw [barResolution_π_f_zero_single]
 
 end

@@ -118,6 +118,7 @@ noncomputable def crossConnectFK :
         (ComplexShape.embeddingUpIntLE (-1))
     ≫ (csHomConnectData (Rep.res K.subtype A)).restrictionLEIso.hom
 
+omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **Seam commutation of the two cross-group `ConnectData.map` legs.**  The
 compatibility of `crossConnectFK`/`crossConnectFL` at the ℤ→ℕ connect seam
 (`fK.f 0 ≫ (csHomConnectData C).d₀ = (csHomConnectData (Coind C)).d₀ ≫ fL.f 0`),
@@ -167,29 +168,31 @@ private lemma eqToHom_conj_f {C D : CochainComplex (ModuleCat.{u} k) ℤ} (φ : 
       = φ.f i := by
   subst h; simp
 
+omit [DecidableEq G] [DecidableEq ↥K] in
 lemma crossConnectMap_eq_cochainMap :
     crossConnectMap A K = crossConnectCochainMap A K := by
   refine HomologicalComplex.hom_ext _ _ (fun i => ?_)
   match i with
   | Int.ofNat n =>
-    show (crossConnectFL A K).f n = (crossConnectCochainMap A K).f (Int.ofNat n)
+    change (crossConnectFL A K).f n = (crossConnectCochainMap A K).f (Int.ofNat n)
     simp only [crossConnectFL, HomologicalComplex.comp_f, HomologicalComplex.restrictionMap_f,
       CochainComplex.ConnectData.restrictionGEIso_inv_f,
       CochainComplex.ConnectData.restrictionGEIso_hom_f,
-      HomologicalComplex.restrictionXIso, eqToIso.inv, eqToIso.hom, Category.assoc]
+      HomologicalComplex.restrictionXIso, eqToIso.inv, eqToIso.hom]
     exact eqToHom_conj_f (crossConnectCochainMap A K)
       (i := Int.ofNat n) (j := (ComplexShape.embeddingUpIntGE 0).f n)
       (by simp [ComplexShape.embeddingUpIntGE])
   | Int.negSucc n =>
-    show (crossConnectFK A K).f n = (crossConnectCochainMap A K).f (Int.negSucc n)
+    change (crossConnectFK A K).f n = (crossConnectCochainMap A K).f (Int.negSucc n)
     simp only [crossConnectFK, HomologicalComplex.comp_f, HomologicalComplex.restrictionMap_f,
       CochainComplex.ConnectData.restrictionLEIso_inv_f,
       CochainComplex.ConnectData.restrictionLEIso_hom_f,
-      HomologicalComplex.restrictionXIso, eqToIso.inv, eqToIso.hom, Category.assoc]
+      HomologicalComplex.restrictionXIso, eqToIso.inv, eqToIso.hom]
     exact eqToHom_conj_f (crossConnectCochainMap A K)
       (i := Int.negSucc n) (j := (ComplexShape.embeddingUpIntLE (-1)).f n)
       (by simp [ComplexShape.embeddingUpIntLE]; omega)
 
+omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **Concrete form of the negative leg `crossConnectFK` in `ℕ`-degree `n`.**
 The restriction-packaged negative leg's degree-`n` component is exactly the
 transported packaged bridge `crossConnectCochainMap` at ℤ-degree `Int.negSucc n`
@@ -204,11 +207,12 @@ lemma crossConnectFK_f (n : ℕ) :
   simp only [crossConnectFK, HomologicalComplex.comp_f, HomologicalComplex.restrictionMap_f,
     CochainComplex.ConnectData.restrictionLEIso_inv_f,
     CochainComplex.ConnectData.restrictionLEIso_hom_f,
-    HomologicalComplex.restrictionXIso, eqToIso.inv, eqToIso.hom, Category.assoc]
+    HomologicalComplex.restrictionXIso, eqToIso.inv, eqToIso.hom]
   exact eqToHom_conj_f (crossConnectCochainMap A K)
     (i := Int.negSucc n) (j := (ComplexShape.embeddingUpIntLE (-1)).f n)
     (by simp [ComplexShape.embeddingUpIntLE]; omega)
 
+omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **The degree-`1` negative leg `crossConnectFK` is the packaged bridge at
 ℤ-degree `-2`.**  Specialization of `crossConnectFK_f` at `n = 1`
 (`Int.negSucc 1 = -2`).  This is the RHS substrate the degree-`1` coind

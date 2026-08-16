@@ -73,7 +73,7 @@ noncomputable def Ipull (X : Action (TopModuleCat k) G₂) :
     intro φ
     apply ContinuousMap.ext
     intro y
-    show (X.ρ (f g)).hom (DFunLike.coe (F := C(G₂, _)) φ ((f g)⁻¹ * f y))
+    change (X.ρ (f g)).hom (DFunLike.coe (F := C(G₂, _)) φ ((f g)⁻¹ * f y))
         = (X.ρ (f g)).hom (DFunLike.coe (F := C(G₂, _)) φ (f (g⁻¹ * y)))
     rw [map_mul f, map_inv f]
 
@@ -159,6 +159,8 @@ lemma Ipull_naturality {X Y : Action (TopModuleCat k) G₂} (ψ : X ⟶ Y) :
   intro y
   rfl
 
+omit [TopologicalSpace G₁] [IsTopologicalGroup G₁] [TopologicalSpace G₂]
+  [IsTopologicalGroup G₂] in
 /-- Naturality of the invariants-inflation `invRes` in the coefficient: it is a
 natural transformation `invariants k G₂ ⟶ res f ⋙ invariants k G₁`. -/
 -- blueprint.tex profinite-cohom:colim (naturality of `invRes`)
@@ -339,6 +341,8 @@ lemma pull_comp (B : Action (TopModuleCat k) G₂) : ∀ n : ℕ,
       rw [ih, CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp,
         Category.assoc, Category.assoc, Ipull_naturality_assoc]
 
+omit [TopologicalSpace G₁] [IsTopologicalGroup G₁] [TopologicalSpace G₂]
+  [IsTopologicalGroup G₂] [TopologicalSpace G₀] [IsTopologicalGroup G₀] in
 /-- **Composition law for the invariants-inflation `invRes`.** -/
 -- blueprint.tex profinite-cohom:colim (functoriality of the group-pullback)
 lemma invRes_comp (X : Action (TopModuleCat k) G₂) :
@@ -463,6 +467,7 @@ lemma pull_id (B : Action (TopModuleCat k) G) : ∀ n : ℕ,
       rw [pull_succ, Ipull_id, ih]
       rfl
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] in
 /-- **Identity law for the invariants-inflation `invRes`.** -/
 -- blueprint.tex profinite-cohom:colim (functoriality of the group-pullback)
 lemma invRes_id (X : Action (TopModuleCat k) G) :
@@ -540,6 +545,7 @@ group homomorphism. -/
     (h : V ≤ U) : G ⧸ V →* G ⧸ U :=
   QuotientGroup.map V U (MonoidHom.id G) (by simpa using h)
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] in
 /-- Transitivity of the quotient projections: for `W ≤ V ≤ U` (all normal),
 `quotQuotMap (h₂.trans h₁) = (quotQuotMap h₁).comp (quotQuotMap h₂)`. -/
 -- blueprint.tex profinite-cohom:colim (the quotient projections compose)
@@ -579,6 +585,7 @@ noncomputable def coeffInfl (A : Rep k G) {V U : OpenNormalSubgroup G}
     rfl
 
 -- blueprint.tex profinite-cohom:colim (coefficient inclusions compose)
+omit [IsTopologicalGroup G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Transitivity of the coefficient inclusions.** For `W ≤ V ≤ U` open normal,
 the pullback along `G ⧸ W ↠ G ⧸ V` of the inclusion `A^U ↪ A^V`, followed by
@@ -657,6 +664,7 @@ noncomputable def continuousInflationMap {V U : OpenNormalSubgroup G}
         (fixedRepTop A U) ≫
       (homogeneousCochains k (G ⧸ (V : Subgroup G))).map (coeffInfl A h))
 
+omit [IsTopologicalGroup G] in
 /-- **Compatibility of the coefficient inclusions.** The composite
 `A^U ↪ A^V ↪ A` (the finite-layer inclusion `coeffInfl` restricted along
 `G ↠ G ⧸ V`, then `coeffInf A V`) equals the direct inclusion `A^U ↪ A`
@@ -715,6 +723,7 @@ lemma action_eqToHom_hom {V : Type*} [CategoryTheory.Category V] {Grp : Type*} [
     (eqToHom h).hom = eqToHom (congrArg (fun X : Action V Grp => X.V) h) := by
   subst h; rfl
 
+omit [DiscreteTopology k] in
 /-- The group-pullback of homogeneous cochains along a group hom equal to the
 identity is the coherence isomorphism `eqToHom`. Proved by substituting the
 equality with the identity and invoking `continuousGroupPullbackCochains_id`. -/
@@ -731,6 +740,7 @@ lemma continuousGroupPullbackCochains_refl_eqToHom
     continuousGroupPullbackCochains_id B]
   exact (eqToHom_refl _ _).symm
 
+omit [IsTopologicalGroup G] in
 /-- The coefficient inclusion `A^U ↪ A^U` used by the identity inflation is the
 coherence isomorphism `eqToHom`: its underlying map is the identity inclusion of
 `A^U` into itself. -/

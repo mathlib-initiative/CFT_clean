@@ -156,12 +156,14 @@ theorem quotientProj_surjective {U V : OpenNormalSubgroup G} (h : V ≤ U) :
   QuotientGroup.map_surjective_of_surjective _ _ (MonoidHom.id G)
     (by simpa using QuotientGroup.mk_surjective (s := (U : Subgroup G))) _
 
+omit [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- `quotientProj` along a reflexive inclusion is the identity. -/
 theorem quotientProj_refl {U : OpenNormalSubgroup G} (h : U ≤ U) :
     quotientProj (G := G) h = MonoidHom.id _ := by
   unfold quotientProj
   exact QuotientGroup.map_id _
 
+omit [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- The transition maps compose: `G ⧸ W ↠ G ⧸ V ↠ G ⧸ U` equals `G ⧸ W ↠ G ⧸ U`. -/
 theorem quotientProj_comp {W V U : OpenNormalSubgroup G} (h1 : W ≤ V) (h2 : V ≤ U) :
     (quotientProj (G := G) h2).comp (quotientProj h1) = quotientProj (h1.trans h2) := by
@@ -181,6 +183,7 @@ lemma layerImage_quotientProj {U V : OpenNormalSubgroup G} (h : V ≤ U)
     ext x; exact quotientProj_mk h x
   rw [layerImage, layerImage, Subgroup.map_map, hcomp]
 
+omit [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Nonempty projective limit of finite layer-data** (`foundations-13-1-4`,
 deliverable 2).  Given, for every open normal `U`, a nonempty set `P U` of
 subgroups of the finite quotient `G ⧸ U`, stable under the transition maps,
@@ -205,7 +208,10 @@ theorem nonempty_compatibleThread
   -- with a morphism `U ⟶ V` for `U ≤ V` and transition map `S ↦ S.map (quotientProj h)`.
   let F : OpenNormalSubgroup G ⥤ Type u :=
     { obj := fun U => { S : Subgroup (G ⧸ (U : Subgroup G)) // S ∈ P U }
-      map := fun {U V} f => ↾(fun S : { S : Subgroup (G ⧸ (U : Subgroup G)) // S ∈ P U } => (⟨(S : Subgroup _).map (quotientProj (leOfHom f)), hcompat (leOfHom f) S.2⟩ : { S : Subgroup (G ⧸ (V : Subgroup G)) // S ∈ P V }))
+      map := fun {U V} f =>
+        ↾(fun S : { S : Subgroup (G ⧸ (U : Subgroup G)) // S ∈ P U } =>
+          (⟨(S : Subgroup _).map (quotientProj (leOfHom f)), hcompat (leOfHom f) S.2⟩ :
+            { S : Subgroup (G ⧸ (V : Subgroup G)) // S ∈ P V }))
       map_id := by
         intro U
         refine ConcreteCategory.hom_ext _ _ (fun S => ?_)
@@ -226,7 +232,7 @@ theorem nonempty_compatibleThread
   refine ⟨fun U => (s U).1, fun U => (s U).2, ?_⟩
   intro U V h
   have hsUV := hs (homOfLE h)
-  simp only [F, TypeCat.ofHom_apply, TypeCat.Fun.mk_apply] at hsUV
+  simp only [F, TypeCat.ofHom_apply] at hsUV
   exact congrArg Subtype.val hsUV
 
 /-- The subgroup of `G` reconstructed from a thread `S` of layer subgroups:
@@ -236,6 +242,7 @@ def threadSubgroup (S : ∀ U : OpenNormalSubgroup G, Subgroup (G ⧸ (U : Subgr
     Subgroup G :=
   ⨅ U, (S U).comap (QuotientGroup.mk' (U : Subgroup G))
 
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- The reconstructed subgroup `threadSubgroup S` is closed (an intersection of
 preimages of subgroups of discrete finite quotients under continuous maps). -/
 -- blueprint.tex foundations:profinite-sylow (Prop): `K` is closed.
@@ -249,6 +256,7 @@ theorem isClosed_threadSubgroup
   rw [Subgroup.coe_comap]
   exact (isClosed_discrete _).preimage QuotientGroup.continuous_mk
 
+omit [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Reconstruction on each finite layer** (`foundations-13-1-4`, deliverable
 3).  For a thread `S` compatible under the transition maps, the reconstructed
 subgroup `threadSubgroup S` has layer image exactly `S U` in every finite
@@ -337,6 +345,7 @@ noncomputable def threadClosedSubgroup
   toSubgroup := threadSubgroup S
   isClosed' := isClosed_threadSubgroup S
 
+omit [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Compatible Sylow thread (compactness step).** For a profinite group `G`
 and prime `p` there is a family `S` assigning to every open normal subgroup `U` a
 Sylow `p`-subgroup of the finite quotient `G ⧸ U`, compatible with the projection
@@ -378,6 +387,7 @@ theorem exists_compatibleSylowThread :
   refine ⟨S, fun {U V} h => ?_⟩
   simpa [F, TypeCat.ofHom_apply] using hS (homOfLE h)
 
+omit [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Profinite Sylow — existence.** A profinite group `G` has a `p`-Sylow
 subgroup for every prime `p`.
 
@@ -493,6 +503,7 @@ theorem exists_isProSylow : ∃ H : ClosedSubgroup G, IsProSylow p H := by
     rw [show layerImage Gp U = (S U : Subgroup _) from hlayer U]
     exact (S U).not_dvd_index
 
+omit [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Profinite Sylow — containment.** Every pro-`p` closed subgroup of a
 profinite group `G` is contained in some `p`-Sylow subgroup.
 
@@ -591,6 +602,7 @@ theorem map_conj_comm {A B : Type*} [Group A] [Group B] (f : A →* B) (T : Subg
   ext x
   simp [MulAut.conj_apply, map_mul, map_inv]
 
+omit [T2Space G] in
 /-- **A closed subgroup of a profinite group is determined by its finite-layer
 images.**  If two closed subgroups have the same image in every finite quotient
 `G ⧸ U` (`U` open normal), they are equal.  Proof: equality of layer images gives
@@ -707,6 +719,7 @@ theorem isProSylow_conjugate (H K : ClosedSubgroup G)
     exact hg U
   exact toSubgroup_eq_of_layerImage ⟨_, hclosed⟩ K hlayer
 
+omit [T2Space G] [Fact (Nat.Prime p)] in
 /-- **The coefficient-trace order `m = [V : Gₚ ∩ V]` is prime to `p`**
 (`foundations:res-sylow`, res-sylow bridge crux (a-i)).
 
@@ -749,8 +762,7 @@ theorem coeffTraceOrder_primeToP (Gₚ : ClosedSubgroup G) (hGp : IsProSylow p G
   -- `W` (open) has finite index in `G`
   haveI : Finite (G ⧸ W) := instFiniteQuotientOpenNormal V
   have hWidx : W.index ≠ 0 := by
-    simpa [Subgroup.index] using
-      (Nat.card_ne_zero.mpr ⟨inferInstance, inferInstance⟩ : Nat.card (G ⧸ W) ≠ 0)
+    simp [Subgroup.index]
   -- `m ≠ 0` from the finiteness hypothesis
   have hm0 : m ≠ 0 := by
     rw [hmdef]
@@ -824,6 +836,8 @@ variable {k : Type u} [CommRing k]
 variable [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
 variable (A : Rep.{u} k G) (p : ℕ) [Fact p.Prime]
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+  [TotallyDisconnectedSpace G] in
 /-- Pointwise form of the index identity `cor ∘ res = [G : H]` for an open
 subgroup `H`, as a statement about the underlying additive maps: applying `res`
 and then `cor` to a cohomology class multiplies it by the finite index. -/
@@ -835,6 +849,8 @@ theorem cor_res_apply_of_open (H : Subgroup G) [Finite (G ⧸ H)] (n : ℕ)
   have := congrArg (fun φ : cohomology A n ⟶ cohomology A n => φ.hom x) h
   simpa using this
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+  [TotallyDisconnectedSpace G] in
 /-- **`foundations:res-sylow`, open case — restriction is injective on the
 `p`-part.** For a profinite group `G`, discrete `G`-module `A`, and an *open*
 subgroup `H ⊆ G` whose index `[G : H]` is prime to `p`, restriction
@@ -855,6 +871,8 @@ theorem res_injOn_primaryComponent_of_open (H : Subgroup G) [Finite (G ⧸ H)]
     (res A H n).hom.toAddMonoidHom (cor A H n).hom.toAddMonoidHom
     (cor_res_apply_of_open A H n) hp
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+  [TotallyDisconnectedSpace G] in
 /-- **`foundations:res-sylow`, open case — corestriction is onto the `p`-part.**
 For a profinite group `G`, discrete `G`-module `A`, and an *open* subgroup
 `H ⊆ G` whose index `[G : H]` is prime to `p`, corestriction

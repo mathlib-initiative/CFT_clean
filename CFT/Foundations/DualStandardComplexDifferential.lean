@@ -121,6 +121,7 @@ lemma dualStandardComplex_xIso_hom_hom_apply (n : ℕ) (y) :
       = (Finsupp.basisSingleOne :
           Module.Basis (Fin (n + 1) → H) k ((Fin (n + 1) → H) →₀ k)).toDualEquiv.symm y := rfl
 
+omit [Fintype H] [DecidableEq H] in
 /-- Underlying-map description of the dual-complex differential: `d n (n+1)`
 sends a functional `φ` to its precomposition with the (raw) standard-resolution
 differential `Rep.standardComplex.d k H (n+1)`, i.e. the `k`-linear transpose of
@@ -159,7 +160,7 @@ theorem dualStandardComplex_xIso_conj_d (n : ℕ) (c : Fin (n + 1) → H) :
     dualStandardComplex_xIso_hom_hom_apply, LinearEquiv.symm_apply_eq]
   rw [Module.Basis.toDualEquiv_apply]
   refine (Finsupp.basisSingleOne (ι := Fin (n + 1 + 1) → H) (R := k)).ext fun c' => ?_
-  simp only [Finsupp.coe_basisSingleOne, LinearMap.comp_apply, LinearMap.sum_apply]
+  simp only [Finsupp.coe_basisSingleOne, LinearMap.comp_apply]
   erw [standardComplex.d_of, map_sum]
   -- LHS: reduce the transpose faces `e_c^* ∘ standardComplex.d` on the basis
   rw [Finset.sum_congr rfl (g := fun p : Fin (n + 1 + 1) =>
@@ -174,6 +175,6 @@ theorem dualStandardComplex_xIso_conj_d (n : ℕ) (c : Fin (n + 1) → H) :
   rw [hrm]
   by_cases hc : c = c' ∘ p.succAbove
   · simp only [hc, and_true, Finset.sum_ite_eq', Finset.mem_univ, if_true]
-  · simp only [hc, and_false, if_false, Finset.sum_const_zero, if_neg hc]
+  · simp only [hc, and_false, if_false, Finset.sum_const_zero]
 
 end CFT.Foundations

@@ -37,7 +37,7 @@ namespace CFT.Foundations
 
 universe u
 
-variable {k G : Type u} [CommRing k] [Group G] [Fintype G]
+variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
 /-- **Representative interface for `tateδ` at the degree-`0` seam** (`Ĥ⁰ → Ĥ¹`).
 

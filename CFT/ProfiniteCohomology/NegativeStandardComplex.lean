@@ -216,6 +216,7 @@ theorem neg_one_pow_swap {i : ℕ} (a : Fin (i + 1)) (b : Fin (i + 2)) :
     simp only [Fin.val_succ, Fin.coe_castPred]
     rw [pow_succ]; ring
 
+omit [Group G] in
 /-- `∂_{-(i+1)} ∘ ∂_{-i} = 0`: the negative part of the complete standard
 resolution is a complex (`\label{foundations:tate-def}`).  This is the dual of
 `∂_{i-1} ∘ ∂_i = 0` for the positive standard differential; the double insertion
@@ -268,6 +269,7 @@ theorem negD_comp_negD (i : ℕ) : (negD (k := k) (G := G) (i + 1)).comp (negD i
     exact Prod.ext (Fin.predAbove_predAbove_succAbove b a)
       (Fin.succAbove_succAbove_predAbove b a)
 
+omit [Group G] in
 @[simp]
 theorem negD_comp_negD_apply (i : ℕ) (x : (Fin i → G) →₀ k) :
     negD (i + 1) (negD i x) = 0 :=

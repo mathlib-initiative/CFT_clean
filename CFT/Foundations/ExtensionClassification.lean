@@ -197,7 +197,7 @@ noncomputable def cocycleOfSection : cocycles₂ A := by
   simp only [ofAdd_add, map_mul, inl_cocycleFun]
   rw [inl_rho_sec cns g (cocycleFun cns (h, j)), inl_cocycleFun]
   -- Now a pure identity in `Ĝ`; both sides equal `s g · s h · s j · s(g(hj))⁻¹`.
-  simp only [cocycleElt, secFun_rightHom, mul_assoc g h j]
+  simp only [cocycleElt, mul_assoc g h j]
   group
 
 @[simp]
@@ -336,7 +336,7 @@ theorem cocycleOfSection_change_section (cns' : S.ContinuousNormalizedSection)
         + (cocycleOfSection cns : G × G → A) (σ, τ)
         - aOf cns (cns'.toSection.toFun (σ * τ)) := by
   -- Rephrase with the private section abbreviation `secFun cns' = cns'.toSection.toFun`.
-  show (cocycleOfSection cns' : G × G → A) (σ, τ)
+  change (cocycleOfSection cns' : G × G → A) (σ, τ)
       = aOf cns (secFun cns' σ) + A.ρ σ (aOf cns (secFun cns' τ))
         + (cocycleOfSection cns : G × G → A) (σ, τ) - aOf cns (secFun cns' (σ * τ))
   -- Expand `aOf` of the product `s'(σ) · s'(τ)` via `aOf_mul` (`rightHom s'(·) = ·`).
@@ -405,9 +405,8 @@ theorem inl_conj {N : Type u} [CommGroup N] {H : Type u} [Group H]
     e * SemidirectProduct.inl n * e⁻¹ = SemidirectProduct.inl (ψ e.right n) := by
   apply SemidirectProduct.ext
   · simp only [SemidirectProduct.mul_left, SemidirectProduct.mul_right,
-      SemidirectProduct.inv_left, SemidirectProduct.inv_right,
-      SemidirectProduct.left_inl, SemidirectProduct.right_inl, map_one,
-      map_mul, MulAut.one_apply, mul_one, one_mul]
+      SemidirectProduct.inv_left, SemidirectProduct.left_inl, SemidirectProduct.right_inl,
+      mul_one]
     simp only [map_inv, MulAut.inv_apply, MulEquiv.apply_symm_apply]
     rw [mul_comm e.left ((ψ e.right) n), mul_assoc, mul_inv_cancel, mul_one]
   · simp [SemidirectProduct.mul_right, SemidirectProduct.inv_right,
@@ -473,10 +472,13 @@ def ρMulAut : G →* MulAut (Multiplicative A) where
       MulAut.mul_apply]
     rfl
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [T1Space G] [TopologicalSpace A]
+  [IsTopologicalAddGroup A] in
 @[simp]
 theorem ρMulAut_ofAdd (g : G) (a : A) :
     ρMulAut A g (Multiplicative.ofAdd a) = Multiplicative.ofAdd (A.ρ g a) := rfl
 
+omit [IsTopologicalGroup G] [T1Space G] [IsTopologicalAddGroup A] in
 /-- Continuity of the assembled action `(g, x) ↦ ρMulAut A g x` on
 `G × Multiplicative A`, given the blueprint's joint-continuity hypothesis on
 `A.ρ`. (`Multiplicative A` shares `A`'s topology.) -/
@@ -531,12 +533,12 @@ def semidirect (hcont : Continuous fun p : G × A => A.ρ p.1 p.2) :
   letI := semidirectIsTopologicalGroup A hcont
   { toGroupExtension := SemidirectProduct.toGroupExtension (ρMulAut A)
     continuous_inl := by
-      show Continuous (SemidirectProduct.inl : Multiplicative A → _)
+      change Continuous (SemidirectProduct.inl : Multiplicative A → _)
       refine continuous_induced_rng.2 (Continuous.prodMk ?_ ?_)
       · simp only [SemidirectProduct.left_inl]; exact continuous_id
       · simp only [SemidirectProduct.right_inl]; exact continuous_const
     continuous_rightHom := by
-      show Continuous (SemidirectProduct.rightHom : Multiplicative A ⋊[ρMulAut A] G → G)
+      change Continuous (SemidirectProduct.rightHom : Multiplicative A ⋊[ρMulAut A] G → G)
       simpa [SemidirectProduct.rightHom_eq_right] using SemidirectProduct.continuous_right
     isClosed_range_inl := by
       -- range inl = ker rightHom = preimage of {1} under the continuous rightHom,
@@ -555,7 +557,7 @@ def semidirect (hcont : Continuous fun p : G × A => A.ρ p.1 p.2) :
       rw [hrange]
       exact (isClosed_singleton).preimage SemidirectProduct.continuous_right
     isInducing_inl := by
-      show Topology.IsInducing (SemidirectProduct.inl : Multiplicative A → _)
+      change Topology.IsInducing (SemidirectProduct.inl : Multiplicative A → _)
       have hlr : Topology.IsInducing
           (fun x : Multiplicative A ⋊[ρMulAut A] G => (x.left, x.right)) := ⟨rfl⟩
       rw [← hlr.of_comp_iff]
@@ -570,7 +572,7 @@ def semidirect (hcont : Continuous fun p : G × A => A.ρ p.1 p.2) :
       intro e a
       apply (SemidirectProduct.toGroupExtension (ρMulAut A)).inl_injective
       rw [GroupExtension.inl_conjAct_comm]
-      show e * SemidirectProduct.inl (Multiplicative.ofAdd a) * e⁻¹
+      change e * SemidirectProduct.inl (Multiplicative.ofAdd a) * e⁻¹
         = SemidirectProduct.inl _
       rw [SemidirectProduct.inl_conj]
       rfl }
@@ -584,12 +586,12 @@ def semidirectSection (hcont : Continuous fun p : G × A => A.ρ p.1 p.2) :
   letI := semidirectIsTopologicalGroup A hcont
   { toSection := (SemidirectProduct.inr_splitting (ρMulAut A)).toSection
     continuous_toFun := by
-      show Continuous (SemidirectProduct.inr : G → Multiplicative A ⋊[ρMulAut A] G)
+      change Continuous (SemidirectProduct.inr : G → Multiplicative A ⋊[ρMulAut A] G)
       refine continuous_induced_rng.2 (Continuous.prodMk ?_ ?_)
       · simp only [SemidirectProduct.left_inr]; exact continuous_const
       · simp only [SemidirectProduct.right_inr]; exact continuous_id
     map_one := by
-      show (SemidirectProduct.inr : G → Multiplicative A ⋊[ρMulAut A] G) 1 = 1
+      change (SemidirectProduct.inr : G → Multiplicative A ⋊[ρMulAut A] G) 1 = 1
       exact map_one _ }
 
 end SemidirectModel
@@ -681,10 +683,12 @@ instance : Group x.Extension :=
         linear_combination (norm := abel) hc
       · simp only [mul_snd, inv_snd, one_snd, inv_mul_cancel])
 
+omit [TopologicalSpace G] [TopologicalSpace A] in
 /-- The action `A.ρ` is a two-sided involution across `σ, σ⁻¹`. -/
 private theorem rho_inv_apply (σ : G) (y : A) : A.ρ σ (A.ρ σ⁻¹ y) = y := by
   rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
 
+omit [TopologicalSpace G] [TopologicalSpace A] in
 private theorem rho_inv_apply' (σ : G) (y : A) : A.ρ σ⁻¹ (A.ρ σ y) = y := by
   rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
 
@@ -745,15 +749,19 @@ variable [IsTopologicalGroup G] [IsTopologicalAddGroup A]
 instance : TopologicalSpace x.Extension :=
   TopologicalSpace.induced (fun p => (p.fst, p.snd)) inferInstance
 
+omit [IsTopologicalGroup G] [IsTopologicalAddGroup A] in
 theorem continuous_toProd : Continuous (fun p : x.Extension => (p.fst, p.snd)) :=
   continuous_induced_dom
 
+omit [IsTopologicalGroup G] [IsTopologicalAddGroup A] in
 theorem continuous_projFst : Continuous (Extension.fst : x.Extension → A) :=
   continuous_fst.comp (continuous_toProd x)
 
+omit [IsTopologicalGroup G] [IsTopologicalAddGroup A] in
 theorem continuous_projSnd : Continuous (Extension.snd : x.Extension → G) :=
   continuous_snd.comp (continuous_toProd x)
 
+omit [IsTopologicalGroup G] [IsTopologicalAddGroup A] in
 theorem continuous_into {X : Type*} [TopologicalSpace X] {f : X → x.Extension}
     (h1 : Continuous fun a => (f a).fst) (h2 : Continuous fun a => (f a).snd) :
     Continuous f :=
@@ -820,7 +828,7 @@ def extensionOfCocycle [T2Space G] (hact : Continuous fun q : G × A => A.ρ q.1
       rw [this]
       exact (isClosed_singleton).preimage (continuous_projSnd x)
     isInducing_inl := by
-      show Topology.IsInducing (inlHom x)
+      change Topology.IsInducing (inlHom x)
       have htp : Topology.IsInducing (fun p : x.Extension => (p.fst, p.snd)) := ⟨rfl⟩
       rw [← htp.of_comp_iff]
       have hcomp : (fun p : x.Extension => (p.fst, p.snd)) ∘ (inlHom x)
@@ -833,7 +841,7 @@ def extensionOfCocycle [T2Space G] (hact : Continuous fun q : G × A => A.ρ q.1
     conjAct_compat := fun e a => by
       refine (groupExtension x).inl_injective ?_
       rw [(groupExtension x).inl_conjAct_comm]
-      show e * inlHom x (Multiplicative.ofAdd a) * e⁻¹
+      change e * inlHom x (Multiplicative.ofAdd a) * e⁻¹
           = inlHom x (Multiplicative.ofAdd (A.ρ (rightHomHom x e) a))
       ext
       · simp only [mul_fst, inv_fst, inv_snd, mul_snd, mul_one, inlHom_apply, rightHomHom_apply,
@@ -850,7 +858,7 @@ def sectionOfCocycle [T2Space G] (hact : Continuous fun q : G × A => A.ρ q.1 q
   letI := isTopologicalGroup x hact
   { toSection :=
       { toFun := fun σ => ⟨0, σ⟩
-        rightInverse_rightHom := fun σ => rfl }
+        rightInverse_rightHom := fun _ => rfl }
     continuous_toFun := continuous_into x continuous_const continuous_id
     map_one := rfl }
 
@@ -947,7 +955,7 @@ theorem cohomologyClass_eq {S : TopologicalGroupExtension A E}
     apply Multiplicative.ofAdd.injective
     apply S.toGroupExtension.inl_injective
     rw [inl_cocycleOfSection cns' (σ, τ)]
-    simp only [ofAdd_add, ofAdd_sub, map_mul, map_div, div_eq_mul_inv, map_inv,
+    simp only [ofAdd_add, ofAdd_sub, map_mul, div_eq_mul_inv, map_inv,
       inl_rho_sec cns σ (t τ), inl_cocycleOfSection cns (σ, τ)]
     rw [hs' σ, hs' τ, hs' (σ * τ)]
     group
@@ -1238,7 +1246,7 @@ noncomputable def prodHomeomorph : (A × G) ≃ₜ E where
     · exact hr
   right_inv := by
     intro e
-    show ofProd cns (aOf cns e, S.toGroupExtension.rightHom e) = e
+    change ofProd cns (aOf cns e, S.toGroupExtension.rightHom e) = e
     rw [ofProd, inl_aOf cns e]
     group
   continuous_toFun := by
@@ -1289,7 +1297,7 @@ theorem nonempty_equiv_of_continuous_coboundary {E' : Type u} [Group E']
                 (Multiplicative.ofAdd (t (S.toGroupExtension.rightHom e))))
           * secFun cns' (S.toGroupExtension.rightHom e) := by
       funext e
-      show S'.toGroupExtension.inl
+      change S'.toGroupExtension.inl
             (Multiplicative.ofAdd (aOf cns e + t (S.toGroupExtension.rightHom e)))
             * secFun cns' (S.toGroupExtension.rightHom e) = _
       rw [ofAdd_add, map_mul]
@@ -1308,7 +1316,7 @@ theorem nonempty_equiv_of_continuous_coboundary {E' : Type u} [Group E']
                 (Multiplicative.ofAdd (t (S'.toGroupExtension.rightHom e'))))⁻¹)
           * secFun cns (S'.toGroupExtension.rightHom e') := by
       funext e'
-      show S.toGroupExtension.inl
+      change S.toGroupExtension.inl
             (Multiplicative.ofAdd (aOf cns' e' + (-t) (S'.toGroupExtension.rightHom e')))
             * secFun cns (S'.toGroupExtension.rightHom e') = _
       rw [ofAdd_add, map_mul, show ((-t) (S'.toGroupExtension.rightHom e'))
@@ -1360,7 +1368,8 @@ theorem cocycleOfSection_sectionOfCocycle [IsTopologicalGroup G] [IsTopologicalA
   -- product element of `x.Extension`, so `inl` and `ofAdd` injectivity finish it.
   have key : (NormalizedCocycle.Extension.extensionOfCocycle x hact).toGroupExtension.inl
         (Multiplicative.ofAdd
-          ((cocycleOfSection (NormalizedCocycle.Extension.sectionOfCocycle x hact) : G × G → A) (σ, τ)))
+          ((cocycleOfSection (NormalizedCocycle.Extension.sectionOfCocycle x hact) : G × G → A)
+            (σ, τ)))
       = (⟨0, σ⟩ : x.Extension) * ⟨0, τ⟩ * (⟨0, σ * τ⟩ : x.Extension)⁻¹ := by
     rw [inl_cocycleOfSection (NormalizedCocycle.Extension.sectionOfCocycle x hact) (σ, τ)]
     rfl
@@ -1368,13 +1377,13 @@ theorem cocycleOfSection_sectionOfCocycle [IsTopologicalGroup G] [IsTopologicalA
         (Multiplicative.ofAdd ((x.val : G × G → A) (σ, τ)))
       = (⟨0, σ⟩ : x.Extension) * ⟨0, τ⟩ * (⟨0, σ * τ⟩ : x.Extension)⁻¹ := by
     apply NormalizedCocycle.Extension.ext
-    · show (x.val : G × G → A) (σ, τ) = _
+    · change (x.val : G × G → A) (σ, τ) = _
       simp only [NormalizedCocycle.Extension.mul_fst, NormalizedCocycle.Extension.mul_snd,
         NormalizedCocycle.Extension.inv_fst, NormalizedCocycle.Extension.inv_snd,
-        map_zero, map_neg, map_add, add_zero, zero_add]
+        map_zero, map_neg, add_zero]
       rw [NormalizedCocycle.Extension.rho_inv_apply]
       abel
-    · show (1 : G) = _
+    · change (1 : G) = _
       simp only [NormalizedCocycle.Extension.mul_snd, NormalizedCocycle.Extension.inv_snd,
         mul_inv_cancel]
   exact Multiplicative.ofAdd.injective
@@ -1392,7 +1401,8 @@ theorem cohomologyClass_extensionOfCocycle [IsTopologicalGroup G] [IsTopological
     cohomologyClass (NormalizedCocycle.Extension.sectionOfCocycle x hact)
       = H2π A x.val := by
   letI := NormalizedCocycle.Extension.isTopologicalGroup x hact
-  show H2π A (cocycleOfSection (NormalizedCocycle.Extension.sectionOfCocycle x hact)) = H2π A x.val
+  change H2π A (cocycleOfSection (NormalizedCocycle.Extension.sectionOfCocycle x hact))
+      = H2π A x.val
   rw [cocycleOfSection_sectionOfCocycle x hact]
 
 open NormalizedCocycle.Extension in
@@ -1445,10 +1455,10 @@ theorem nonempty_equiv_extensionOfCocycle_cocycleOfSection [IsTopologicalGroup G
   let φ : x.Extension →* E :=
     { toFun := fun p => S.toGroupExtension.inl (Multiplicative.ofAdd p.fst) * secFun cns p.snd
       map_one' := by
-        show S.toGroupExtension.inl (Multiplicative.ofAdd (0 : A)) * secFun cns (1 : G) = 1
+        change S.toGroupExtension.inl (Multiplicative.ofAdd (0 : A)) * secFun cns (1 : G) = 1
         rw [ofAdd_zero, map_one, hs1, mul_one]
       map_mul' := fun p q => by
-        show S.toGroupExtension.inl (Multiplicative.ofAdd (p * q).fst) * secFun cns (p * q).snd
+        change S.toGroupExtension.inl (Multiplicative.ofAdd (p * q).fst) * secFun cns (p * q).snd
             = (S.toGroupExtension.inl (Multiplicative.ofAdd p.fst) * secFun cns p.snd)
               * (S.toGroupExtension.inl (Multiplicative.ofAdd q.fst) * secFun cns q.snd)
         have hB : secFun cns p.snd * S.toGroupExtension.inl (Multiplicative.ofAdd q.fst)
@@ -1495,7 +1505,7 @@ theorem nonempty_equiv_extensionOfCocycle_cocycleOfSection [IsTopologicalGroup G
   -- `rightHom (φ p) = p.snd`.
   have hrφ : ∀ p : x.Extension, S.toGroupExtension.rightHom (φ p) = p.snd := by
     intro p
-    show S.toGroupExtension.rightHom
+    change S.toGroupExtension.rightHom
         (S.toGroupExtension.inl (Multiplicative.ofAdd p.fst) * secFun cns p.snd) = p.snd
     rw [map_mul, S.toGroupExtension.rightHom_inl, secFun_rightHom cns, one_mul]
   -- The inverse map `e ↦ (ι⁻¹(e·s(π e)⁻¹), π e)`.
@@ -1512,7 +1522,7 @@ theorem nonempty_equiv_extensionOfCocycle_cocycleOfSection [IsTopologicalGroup G
   have hψinl : ∀ e : E, S.toGroupExtension.inl (Multiplicative.ofAdd (ψ e).fst)
       = e * (secFun cns (S.toGroupExtension.rightHom e))⁻¹ := by
     intro e
-    show S.toGroupExtension.inl (Multiplicative.ofAdd (Multiplicative.toAdd
+    change S.toGroupExtension.inl (Multiplicative.ofAdd (Multiplicative.toAdd
         ((MonoidHom.ofInjective S.toGroupExtension.inl_injective).symm ⟨_, hmem e⟩)))
         = e * (secFun cns (S.toGroupExtension.rightHom e))⁻¹
     rw [ofAdd_toAdd]
@@ -1528,17 +1538,17 @@ theorem nonempty_equiv_extensionOfCocycle_cocycleOfSection [IsTopologicalGroup G
           rw [hrφ p] at h1
           have h2 : φ p * (secFun cns p.snd)⁻¹
               = S.toGroupExtension.inl (Multiplicative.ofAdd p.fst) := by
-            show (S.toGroupExtension.inl (Multiplicative.ofAdd p.fst) * secFun cns p.snd)
+            change (S.toGroupExtension.inl (Multiplicative.ofAdd p.fst) * secFun cns p.snd)
                 * (secFun cns p.snd)⁻¹ = _
             group
           rw [h2] at h1
           exact Multiplicative.ofAdd.injective (S.toGroupExtension.inl_injective h1)
-        · show S.toGroupExtension.rightHom (φ p) = p.snd
+        · change S.toGroupExtension.rightHom (φ p) = p.snd
           exact hrφ p
       right_inv := fun e => by
-        show S.toGroupExtension.inl (Multiplicative.ofAdd (ψ e).fst) * secFun cns (ψ e).snd = e
+        change S.toGroupExtension.inl (Multiplicative.ofAdd (ψ e).fst) * secFun cns (ψ e).snd = e
         rw [hψinl e]
-        show e * (secFun cns (S.toGroupExtension.rightHom e))⁻¹
+        change e * (secFun cns (S.toGroupExtension.rightHom e))⁻¹
             * secFun cns (S.toGroupExtension.rightHom e) = e
         group }
   -- The underlying equivalence of algebraic extensions.
@@ -1547,12 +1557,12 @@ theorem nonempty_equiv_extensionOfCocycle_cocycleOfSection [IsTopologicalGroup G
     { toMulEquiv := e0
       inl_comm := by
         funext m
-        show S.toGroupExtension.inl (Multiplicative.ofAdd (Multiplicative.toAdd m))
+        change S.toGroupExtension.inl (Multiplicative.ofAdd (Multiplicative.toAdd m))
             * secFun cns (1 : G) = S.toGroupExtension.inl m
         rw [ofAdd_toAdd, hs1, mul_one]
       rightHom_comm := by
         funext p
-        show S.toGroupExtension.rightHom (φ p) = p.snd
+        change S.toGroupExtension.rightHom (φ p) = p.snd
         exact hrφ p }
   -- Continuity of the equivalence and its inverse.
   have hcontφ : Continuous (fun p : x.Extension => φ p) :=
@@ -1594,14 +1604,14 @@ theorem cohomologyClass_semidirect
     have key : (semidirect A hcont).toGroupExtension.inl (Multiplicative.ofAdd
           ((cocycleOfSection (semidirectSection A hcont) : G × G → A) (σ, τ))) = 1 := by
       rw [inl_cocycleOfSection (semidirectSection A hcont) (σ, τ)]
-      show SemidirectProduct.inr σ * SemidirectProduct.inr τ
+      change SemidirectProduct.inr σ * SemidirectProduct.inr τ
           * (SemidirectProduct.inr (σ * τ))⁻¹ = 1
       rw [← map_mul, mul_inv_cancel]
     have h1 : (semidirect A hcont).toGroupExtension.inl (Multiplicative.ofAdd (0 : A)) = 1 := by
       rw [ofAdd_zero, map_one]
     exact Multiplicative.ofAdd.injective
       ((semidirect A hcont).toGroupExtension.inl_injective (key.trans h1.symm))
-  show H2π A (cocycleOfSection (semidirectSection A hcont)) = 0
+  change H2π A (cocycleOfSection (semidirectSection A hcont)) = 0
   rw [hzero, map_zero]
 
 end Pointed

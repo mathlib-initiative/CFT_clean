@@ -361,6 +361,7 @@ theorem tateCohomologyIsoOfCompatiblePair_δ_naturality (e : H₁ ≃* H₂)
 /-! ### Agreement with `groupCohomology.map` in the ordinary range `n ≥ 1` -/
 
 open groupCohomology in
+omit [Finite H₁] [Finite H₂] in
 /-- The cochain-level composite `relabelCochains e B ≫ cochainsMap (id) φ.hom` is the ordinary
 cochain functoriality map `cochainsMap e.toMonoidHom φ.hom`: relabeling the group by `e` and then
 applying the coefficient morphism `φ` is the same as the single `cochainsMap` for the compatible
@@ -373,10 +374,10 @@ lemma relabelCochains_comp (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂
   ext i : 1
   apply ModuleCat.hom_ext
   simp only [relabelCochains, HomologicalComplex.comp_f, groupCohomology.cochainsMap_f,
-    ModuleCat.hom_comp, ModuleCat.hom_ofHom, Rep.hom_id, LinearMap.id_coe, id_eq]
+    ModuleCat.hom_comp, ModuleCat.hom_ofHom, Rep.hom_id]
   ext x g
   simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.compLeft_apply,
-    LinearMap.funLeft_apply, LinearMap.id_coe, id_eq]
+    LinearMap.funLeft_apply]
   rfl
 
 /-- The Tate/group-cohomology comparison isomorphism (for `n ≥ 1`) is precisely the positive-degree
@@ -471,6 +472,7 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology (e : H₁ 
 /-! ### Agreement with `groupHomology.map` in the negative range `n ≤ -2` -/
 
 open groupHomology in
+omit [Finite H₁] [Finite H₂] in
 /-- The chain-level composite `relabelChains e B ≫ chainsMap (id) φ.hom` is the ordinary chain
 functoriality map `chainsMap e.symm.toMonoidHom ψ` for the composite coefficient morphism
 `ψ = resSymmResHom e B ≫ (resFunctor e.symm.toMonoidHom).map φ.hom : B ⟶ Res_{e.symm} A`:
@@ -486,7 +488,7 @@ lemma relabelChains_comp (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
   ext i : 1
   apply ModuleCat.hom_ext
   refine Finsupp.lhom_ext' fun x => LinearMap.ext fun a => ?_
-  show (groupHomology.chainsMap (MonoidHom.id H₁) φ.hom).f i
+  change (groupHomology.chainsMap (MonoidHom.id H₁) φ.hom).f i
         ((relabelChains e B).f i (Finsupp.single x a))
       = (groupHomology.chainsMap e.symm.toMonoidHom
           (resSymmResHom e B ≫ (Rep.resFunctor e.symm.toMonoidHom).map φ.hom)).f i

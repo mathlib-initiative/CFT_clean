@@ -1446,7 +1446,8 @@ Along a quotient surjection `q : G₂ →* G₁` carrying `H₂` into `H₁`
   Hᵐ(G₁/H₁, H¹(H₁,A)) --kerInfShiftLeftEpi A H₁ m--> ker (kerInfShiftPcat A H₁ m)
    | map q̄ (invSESbChange.τ₃)                        | kerInfShiftKerPcatFunctorChange
    v                                                v
-  Hᵐ(G₂/H₂, H¹(H₂,Res q A)) --kerInfShiftLeftEpi (Res q A) H₂ m--> ker (kerInfShiftPcat (Res q A) H₂ m)
+  Hᵐ(G₂/H₂, H¹(H₂,Res q A)) --kerInfShiftLeftEpi (Res q A) H₂ m-->
+      ker (kerInfShiftPcat (Res q A) H₂ m)
 ```
 This is the LEFT/`(b)`-δ analogue of `kerInflationRecMono_change_square` (the MIDDLE-leg
 recursion-mono change square).  It is proved by `cancel_mono (kernel.ι …)`: both δ-epis

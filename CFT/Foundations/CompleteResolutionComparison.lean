@@ -51,7 +51,7 @@ namespace CFT.Foundations
 
 universe u
 
-variable {k : Type u} [CommRing k] {H : Type u} [Group H] [Fintype H]
+variable {k : Type u} [CommRing k] {H : Type u} [Group H]
 
 /-- A chain map `f : P.complex ⟶ Q.complex` **covers** the augmentation map
 `φ : k ⟶ k` when it is compatible with the norm-seam data on both ends: the
@@ -68,6 +68,7 @@ def CompleteResolution.Covers (P Q : CompleteResolution k H)
   f.f 0 ≫ Q.augmentation = P.augmentation ≫ φ ∧
     P.coaugmentation ≫ f.f (-1) = φ ≫ Q.coaugmentation
 
+-- omit [Finite H] in
 /-- **Fundamental lemma / degreewise-lifting engine.**  Given a representation
 `F` whose underlying `k[H]`-module is free, and a `k[H]`-linear cycle-valued map
 `g : F ⟶ Q_{n-1}` (i.e. `g ≫ ∂ = 0`) into a complete resolution `Q`, the map
@@ -130,7 +131,7 @@ theorem CompleteResolution.liftStep (Q : CompleteResolution k H) (F : Rep k H)
     have h : (g ≫ Q.complex.d (n - 1) (n - 2)) (b i) = 0 := by rw [hg]; rfl
     rwa [Rep.comp_apply] at h
   have hval := key (g (b i)) hcyc
-  show (Rep.toModuleMonoidAlgebra.map (Q.complex.d n (n - 1))).hom (L (b i))
+  change (Rep.toModuleMonoidAlgebra.map (Q.complex.d n (n - 1))).hom (L (b i))
       = (Rep.toModuleMonoidAlgebra.map g).hom (b i)
   rw [hTmap, hTmap,
     show L (b i) = (s.hom (n - 1) n) (g (b i)) from b.constr_basis ℕ _ i]
@@ -153,6 +154,7 @@ The two ends are proved separately: the augmentation end `liftBaseAug` (the
 coaugmentation end `liftBaseCoaug` (the `fm1` square) is the dual extension
 problem along the mono `μ_P`, deferred to `foundations-10-1-3-1-1-1-2-1-3-2`. -/
 
+-- omit [Finite H] in
 /-- **Augmentation end of the base construction.**  There is an equivariant
 lift `f0 : P₀ ⟶ Q₀` of `ε_P ≫ φ` through the augmentation `ε_Q`, i.e.
 `f0 ≫ ε_Q = ε_P ≫ φ`.  Since `P₀` is `k[H]`-free and `ε_Q` is an epimorphism
@@ -180,13 +182,14 @@ theorem CompleteResolution.liftBaseAug (P Q : CompleteResolution k H)
   rw [Functor.map_comp, Functor.map_preimage]
   apply ModuleCat.hom_ext
   refine b.ext (fun i => ?_)
-  show (Rep.toModuleMonoidAlgebra.map Q.augmentation).hom (L (b i))
+  change (Rep.toModuleMonoidAlgebra.map Q.augmentation).hom (L (b i))
       = (Rep.toModuleMonoidAlgebra.map (P.augmentation ≫ φ)).hom (b i)
   rw [hTmap, hTmap,
     show L (b i) = Function.surjInv hsurj ((P.augmentation ≫ φ).hom (b i))
       from b.constr_basis ℕ _ i]
   exact Function.surjInv_eq hsurj _
 
+-- omit [Finite H] in
 /-- **`k`-split of the coaugmentation.**  The underlying `k`-linear map of the
 coaugmentation `μ_P : k → P₋₁` admits a `k`-linear retraction `r : P₋₁ → k`,
 i.e. `r (μ_P 1) = 1` (equivalently `r ∘ μ_P = id`).
@@ -275,6 +278,7 @@ statement of this file's homological core is `nullHomotopyOfCoversZero` below; i
 is assembled from the two `private` halves `nullHomotopyPos` / `nullHomotopyNeg`
 introduced next, glued across the norm seam. -/
 
+-- omit [Finite H] in
 /-- **Non-negative half of the null-homotopy.**  Given a chain map `h` covering
 the zero augmentation together with the seam value `sm1 : P₋₁ ⟶ Q₀` produced by
 the negative construction, there is a full degreewise family
@@ -356,7 +360,7 @@ private theorem CompleteResolution.nullHomotopyPos (P Q : CompleteResolution k H
     | succ m ih =>
         obtain ⟨⟨prev, s⟩, rel⟩ := ih
         -- Rephrase the goal in the `↑m + 1` shape (defeq to the `↑(m+1)` shape).
-        show { p : (P.complex.X ((m : ℤ) + 1 - 1) ⟶ Q.complex.X ((m : ℤ) + 1)) ×
+        change { p : (P.complex.X ((m : ℤ) + 1 - 1) ⟶ Q.complex.X ((m : ℤ) + 1)) ×
               (P.complex.X ((m : ℤ) + 1) ⟶ Q.complex.X ((m : ℤ) + 1 + 1)) //
             p.2 ≫ Q.complex.d ((m : ℤ) + 1 + 1) ((m : ℤ) + 1)
               = h.f ((m : ℤ) + 1)
@@ -448,6 +452,7 @@ private theorem CompleteResolution.nullHomotopyPos (P Q : CompleteResolution k H
   rw [hd m, hp m, (S m).2]
   abel
 
+-- attribute [local instance] Fintype.ofFinite
 
 /-- The **group norm element** `N = ∑_{h : H} h` of the group algebra `k[H]`,
 i.e. the sum of all the group elements (each with coefficient `1`).  This is the
@@ -463,7 +468,7 @@ left translations (`single h 1 * a = a` for every `h`), then every coefficient
 `a g` equals `a 1`, hence `a` is the `k`-multiple `(a 1) • N` of the group norm
 `N = ∑_h h`.  This is the Mathlib-absent algebra fact `(k[H])^H = k · N`. -/
 -- blueprint.tex foundations:tate-def (Lemma 1.19) — `(k[H])^H = k·N`
-theorem MonoidAlgebra.invariant_eq_smul_groupNorm (a : MonoidAlgebra k H)
+theorem MonoidAlgebra.invariant_eq_smul_groupNorm [Fintype H] (a : MonoidAlgebra k H)
     (hinv : ∀ h : H, MonoidAlgebra.single h (1 : k) * a = a) :
     a = (a (1 : H)) • groupNorm k H := by
   classical
@@ -503,7 +508,7 @@ the `Rep`-action `ρ_F(h)` is left multiplication by `single h 1` on `ρ.asModul
 The equivalent sum form `x = ∑ i, ((c i) • N) • b i` follows from
 `Basis.linearCombination_repr`. -/
 -- blueprint.tex foundations:tate-def (Lemma 1.19) — norm coordinates of free invariants
-theorem invariant_repr_eq_smul_groupNorm {F : Rep k H}
+theorem invariant_repr_eq_smul_groupNorm [Fintype H] {F : Rep k H}
     (hF : Module.Free (MonoidAlgebra k H) F.ρ.asModule)
     (x : F.ρ.asModule) (hx : ∀ h : H, F.ρ h x = x) :
     ∃ c : Module.Free.ChooseBasisIndex (MonoidAlgebra k H) F.ρ.asModule → k,
@@ -546,7 +551,7 @@ is unavailable over a general base such as `k = ℤ`): the sum `∑_h ρ_F(h) �
 ρ_F(h⁻¹)` reconstructs the identity exactly, encoding that a free `k[H]`-module
 is coinduced (`k[H] ≅ coind₁^H k` for finite `H`). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) — relative-injectivity route
-theorem CompleteResolution.freeAvgProjection {F : Rep k H}
+theorem CompleteResolution.freeAvgProjection [Fintype H] {F : Rep k H}
     (hF : Module.Free (MonoidAlgebra k H) F.ρ.asModule) :
     ∃ P : F.ρ.asModule →ₗ[k] F.ρ.asModule,
       ∀ y : F.ρ.asModule, ∑ h : H, F.ρ h (P (F.ρ h⁻¹ y)) = y := by
@@ -642,14 +647,15 @@ Equivariance follows by re-indexing the sum by `h ↦ g·h`, and `i ≫ Φ = φ0
 follows from `r ∘ i = id`, the `k[H]`-linearity of `i` and `φ0`, and the
 reconstruction identity for `P`. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) — relative-injectivity route
-theorem CompleteResolution.freeCoextend {M N F : Rep k H}
+theorem CompleteResolution.freeCoextend [Finite H] {M N F : Rep k H}
     (hF : Module.Free (MonoidAlgebra k H) F.ρ.asModule)
-    (i : M ⟶ N) (hi_mono : Function.Injective i.hom)
+    (i : M ⟶ N) (_ : Function.Injective i.hom)
     (r : N.ρ.asModule →ₗ[k] M.ρ.asModule)
     (hr : r ∘ₗ i.hom.toLinearMap = LinearMap.id)
     (φ0 : M ⟶ F) :
     ∃ Φ : N ⟶ F, i ≫ Φ = φ0 := by
   classical
+  have := Fintype.ofFinite H
   obtain ⟨P, hP⟩ := CompleteResolution.freeAvgProjection hF
   -- The underlying `k`-linear extension `Φlin`.
   let Φlin : N.ρ.asModule →ₗ[k] F.ρ.asModule :=
@@ -707,7 +713,7 @@ an extension problem for the mono `μ_P` (`P.coaugmentation_mono`): `μ_P` is a
 relative-injective coextension engine `CompleteResolution.freeCoextend` extends
 `φ ≫ μ_Q : k ⟶ Q₋₁` along it. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
-theorem CompleteResolution.liftBaseCoaug (P Q : CompleteResolution k H)
+theorem CompleteResolution.liftBaseCoaug [Finite H] (P Q : CompleteResolution k H)
     (φ : Rep.trivial k H k ⟶ Rep.trivial k H k) :
     ∃ fm1 : P.complex.X (-1) ⟶ Q.complex.X (-1),
       P.coaugmentation ≫ fm1 = φ ≫ Q.coaugmentation := by
@@ -728,6 +734,7 @@ theorem CompleteResolution.liftBaseCoaug (P Q : CompleteResolution k H)
     have hx : P.coaugmentation.hom x = x • P.coaugmentation.hom (1 : k) := by
       rw [← map_smul]; congr 1; rw [smul_eq_mul, mul_one]
     rw [hx, map_smul, hr1, smul_eq_mul, mul_one]
+  have := Fintype.ofFinite H
   -- The map to extend: `φ ≫ μ_Q : k ⟶ Q₋₁`, into the `k[H]`-free `Q₋₁`.
   obtain ⟨Φ, hΦ⟩ := CompleteResolution.freeCoextend (Q.free (-1)).1
     P.coaugmentation hi_mono rlin
@@ -738,7 +745,7 @@ theorem CompleteResolution.liftBaseCoaug (P Q : CompleteResolution k H)
     (φ ≫ Q.coaugmentation)
   exact ⟨Φ, hΦ⟩
 
-theorem CompleteResolution.liftBase (P Q : CompleteResolution k H)
+theorem CompleteResolution.liftBase [Finite H] (P Q : CompleteResolution k H)
     (φ : Rep.trivial k H k ⟶ Rep.trivial k H k) :
     ∃ (f0 : P.complex.X 0 ⟶ Q.complex.X 0)
       (fm1 : P.complex.X (-1) ⟶ Q.complex.X (-1)),
@@ -829,7 +836,7 @@ theorem CompleteResolution.sourceFactor (P : CompleteResolution k H) (n : ℤ) :
     rw [← Rep.hom_comp_toLinearMap, hfac]
   -- `i ∘ r = D ∘ s` as `k`-linear maps.
   have hir : ∀ x, i.hom.toLinearMap (r x) = D.hom.toLinearMap (sL x) := fun x => by
-    show i.hom.toLinearMap (e.hom.toLinearMap (sL x)) = D.hom.toLinearMap (sL x)
+    change i.hom.toLinearMap (e.hom.toLinearMap (sL x)) = D.hom.toLinearMap (sL x)
     rw [hDfac, LinearMap.comp_apply]
   refine ⟨{
     M := M, i := i, hi := hi, e := e, fac := hfac, esurj := esurj, r := r
@@ -838,7 +845,7 @@ theorem CompleteResolution.sourceFactor (P : CompleteResolution k H) (n : ℤ) :
   · -- `r ∘ i = id`.
     apply LinearMap.ext
     intro m
-    simp only [LinearMap.comp_apply, LinearMap.id_coe, id_eq]
+    simp only [LinearMap.comp_apply]
     apply hi
     -- `i m` lies in `im dP`, hence is killed by the next differential.
     have hcyc : P.complex.d (n - 1) (n - 1 - 1) (i.hom.toLinearMap m) = 0 := by
@@ -885,7 +892,7 @@ Together with `liftStep` (rungs `n ≥ 1`) and `liftBase` (the seam anchors
 `f 0`, `f (-1)`), this discharges the commuting square for every rung `(n, n-1)`
 with `n ≤ -1` in the assembly of `CompleteResolution.lift`. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) — relative-injectivity route
-theorem CompleteResolution.liftStepDown (P Q : CompleteResolution k H) (n : ℤ)
+theorem CompleteResolution.liftStepDown [Finite H] (P Q : CompleteResolution k H) (n : ℤ)
     (fn : P.complex.X n ⟶ Q.complex.X n)
     (fn1 : P.complex.X (n + 1) ⟶ Q.complex.X (n + 1))
     (hsq : P.complex.d (n + 1) n ≫ fn = fn1 ≫ Q.complex.d (n + 1) n) :
@@ -905,7 +912,7 @@ theorem CompleteResolution.liftStepDown (P Q : CompleteResolution k H) (n : ℤ)
     have hez : sf.e z = 0 := by
       have := Rep.comp_apply (Limits.kernel.ι sf.e) sf.e a
       rw [Limits.kernel.condition sf.e] at this
-      simpa [hz] using this.symm
+      simp [hz]
     have hDz : P.complex.d n (n - 1) z = 0 := by
       have := Rep.comp_apply sf.e sf.i z
       rw [sf.fac] at this
@@ -970,7 +977,7 @@ coextend `φ0` along the `k`-split mono `i` into the free target `T` via
 the same Cartan–Eilenberg / Brown machinery used by `liftStepDown`, run with the
 general free target `T` in place of `Q_{n-1}`. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
-theorem CompleteResolution.liftStepDual (P : CompleteResolution k H) (T : Rep k H)
+theorem CompleteResolution.liftStepDual [Finite H] (P : CompleteResolution k H) (T : Rep k H)
     (hT : Module.Free (MonoidAlgebra k H) T.ρ.asModule) (n : ℤ)
     (g : P.complex.X n ⟶ T) (hg : P.complex.d (n + 1) n ≫ g = 0) :
     ∃ s : P.complex.X (n - 1) ⟶ T, P.complex.d n (n - 1) ≫ s = g := by
@@ -987,7 +994,7 @@ theorem CompleteResolution.liftStepDual (P : CompleteResolution k H) (T : Rep k 
     have hez : sf.e z = 0 := by
       have := Rep.comp_apply (Limits.kernel.ι sf.e) sf.e a
       rw [Limits.kernel.condition sf.e] at this
-      simpa [hz] using this.symm
+      simp [hz]
     have hDz : P.complex.d n (n - 1) z = 0 := by
       have := Rep.comp_apply sf.e sf.i z
       rw [sf.fac] at this
@@ -1016,7 +1023,7 @@ This is the dual (co-resolution) recursion, built downward from the norm seam
 `Q.d 0 (-1) = augmentation ≫ coaugmentation` using the `k`-split contracting
 homotopy of `Q`.  Its seam value `hom (-1) 0` is the one fed to
 `nullHomotopyPos` when the two halves are glued. -/
-private theorem CompleteResolution.nullHomotopyNeg (P Q : CompleteResolution k H)
+private theorem CompleteResolution.nullHomotopyNeg [Finite H] (P Q : CompleteResolution k H)
     (h : P.complex ⟶ Q.complex)
     (_hh : P.Covers Q (0 : Rep.trivial k H k ⟶ Rep.trivial k H k) h) :
     ∃ hom : ∀ i j : ℤ, P.complex.X i ⟶ Q.complex.X j,
@@ -1037,7 +1044,7 @@ private theorem CompleteResolution.nullHomotopyNeg (P Q : CompleteResolution k H
       (h.f (Int.negSucc 0)
         - (0 : P.complex.X (Int.negSucc 0) ⟶ Q.complex.X (Int.negSucc 0 + 1))
           ≫ Q.complex.d (Int.negSucc 0 + 1) (Int.negSucc 0)) = 0 := by
-    show P.complex.d 0 (-1) ≫
+    change P.complex.d 0 (-1) ≫
         (h.f (-1) - (0 : P.complex.X (-1) ⟶ Q.complex.X 0) ≫ Q.complex.d 0 (-1)) = 0
     rw [Limits.zero_comp, sub_zero, ← h.comm 0 (-1), Q.seam, ← Category.assoc, _hh.1]
     simp
@@ -1072,7 +1079,7 @@ private theorem CompleteResolution.nullHomotopyNeg (P Q : CompleteResolution k H
             (h.f (Int.negSucc (m + 1))
               - up_new ≫ Q.complex.d (Int.negSucc (m + 1) + 1) (Int.negSucc (m + 1)))
             (by
-              show P.complex.d (Int.negSucc m) (Int.negSucc m - 1) ≫
+              change P.complex.d (Int.negSucc m) (Int.negSucc m - 1) ≫
                   (h.f (Int.negSucc m - 1)
                     - prev.1.2 ≫ Q.complex.d (Int.negSucc m) (Int.negSucc m - 1)) = 0
               rw [Preadditive.comp_sub, ← h.comm (Int.negSucc m) (Int.negSucc m - 1),
@@ -1142,7 +1149,7 @@ the *zero* augmentation map `0 : k ⟶ k` is `k[H]`-linearly null-homotopic.
 Assembled from `nullHomotopyPos` (degrees `≥ 0`) and `nullHomotopyNeg`
 (degrees `≤ -1`), glued across the norm seam. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
-theorem CompleteResolution.nullHomotopyOfCoversZero (P Q : CompleteResolution k H)
+theorem CompleteResolution.nullHomotopyOfCoversZero [Finite H] (P Q : CompleteResolution k H)
     (h : P.complex ⟶ Q.complex)
     (hh : P.Covers Q (0 : Rep.trivial k H k ⟶ Rep.trivial k H k) h) :
     Nonempty (Homotopy h 0) := by
@@ -1223,7 +1230,7 @@ standard: the difference `f - g` covers the zero augmentation map, so it is
 null-homotopic (`CompleteResolution.nullHomotopyOfCoversZero`), and
 `Homotopy.equivSubZero` transports `Homotopy (f - g) 0` to `Homotopy f g`. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
-theorem CompleteResolution.liftHomotopy (P Q : CompleteResolution k H)
+theorem CompleteResolution.liftHomotopy [Finite H] (P Q : CompleteResolution k H)
     (φ : Rep.trivial k H k ⟶ Rep.trivial k H k) (f g : P.complex ⟶ Q.complex)
     (hf : P.Covers Q φ f) (hg : P.Covers Q φ g) :
     Nonempty (Homotopy f g) := by
@@ -1313,7 +1320,7 @@ private noncomputable def CompleteResolution.liftUp (P Q : CompleteResolution k 
 /-- Negative half of the comparison chain-map family, together with the
 commuting square with the rung above, built downward from the seam anchors by
 `liftStepDown`. -/
-private noncomputable def CompleteResolution.liftDown (P Q : CompleteResolution k H)
+private noncomputable def CompleteResolution.liftDown [Finite H] (P Q : CompleteResolution k H)
     (f0 : P.complex.X 0 ⟶ Q.complex.X 0) (fm1 : P.complex.X (-1) ⟶ Q.complex.X (-1))
     (hseam0 : f0 ≫ Q.complex.d 0 (-1) = P.complex.d 0 (-1) ≫ fm1) :
     ∀ m : ℕ, Σ' (a : P.complex.X (Int.negSucc m) ⟶ Q.complex.X (Int.negSucc m))
@@ -1339,7 +1346,7 @@ upward by `liftStepUp`/`liftStep`, and the negative rungs downward by
 `ℤ`-indexed complex), and the `Covers` data is read off the two `liftBase`
 squares.  Two-sided analogue of `ProjectiveResolution.lift`. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
-theorem CompleteResolution.lift (P Q : CompleteResolution k H)
+theorem CompleteResolution.lift [Finite H] (P Q : CompleteResolution k H)
     (φ : Rep.trivial k H k ⟶ Rep.trivial k H k) :
     ∃ f : P.complex ⟶ Q.complex, P.Covers Q φ f := by
   classical

@@ -1076,7 +1076,7 @@ noncomputable def ihomIndLeftIso [Finite G] (A B : Rep.{u} k G) :
         refine funext fun τ => ?_
         refine LinearMap.ext fun a => ?_
         simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq]
-        show (bwd y) (LinearMap.single k (fun _ : G => A.V) τ a) = y τ a
+        change (bwd y) (LinearMap.single k (fun _ : G => A.V) τ a) = y τ a
         rw [hbwd]
         rw [Finset.sum_eq_single τ]
         · simp [LinearMap.single_apply, Pi.single_eq_same]
@@ -1089,7 +1089,7 @@ noncomputable def ihomIndLeftIso [Finite G] (A B : Rep.{u} k G) :
         refine LinearMap.ext fun x => ?_
         simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq]
         rw [hbwd]
-        show ∑ τ : G, φ (LinearMap.single k (fun _ : G => A.V) τ (x τ)) = φ x
+        change ∑ τ : G, φ (LinearMap.single k (fun _ : G => A.V) τ (x τ)) = φ x
         rw [← map_sum]
         congr 1
         simp only [LinearMap.single_apply]
@@ -1103,7 +1103,7 @@ noncomputable def ihomIndLeftIso [Finite G] (A B : Rep.{u} k G) :
     simp only [ind_ρ_apply, LinearMap.single_apply, Pi.single_apply]
     by_cases h : g * ν = τ
     · have hν : ν = g⁻¹ * τ := by rw [← h]; group
-      simp [h, hν]
+      simp [hν]
     · have hν : ¬ ν = g⁻¹ * τ := fun hh => h (by rw [hh]; group)
       simp [h, hν]
   refine Rep.mkIso (Representation.Equiv.mk e ?_)
@@ -1112,7 +1112,7 @@ noncomputable def ihomIndLeftIso [Finite G] (A B : Rep.{u} k G) :
   refine funext fun τ => ?_
   refine LinearMap.ext fun a => ?_
   -- Both sides reduce (definitionally) to the following, using `fwd`/`indRep`/`linHom`.
-  show B.ρ g (φ ((ind A).ρ g⁻¹ (LinearMap.single k (fun _ : G => A.V) τ a)))
+  change B.ρ g (φ ((ind A).ρ g⁻¹ (LinearMap.single k (fun _ : G => A.V) τ a)))
       = B.ρ g (φ (LinearMap.single k (fun _ : G => A.V) (g⁻¹ * τ) (A.ρ g⁻¹ a)))
   rw [key]
 

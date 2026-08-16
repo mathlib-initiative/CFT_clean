@@ -138,7 +138,7 @@ noncomputable def relabelDualStandardComplexHom (e : G₁ ≃* G₂) :
   comm' i j hij := by
     simp only [ComplexShape.up_Rel] at hij
     subst hij
-    show (resDualDiagCongr e i).hom ≫ (dualStandardComplex k G₁).d i (i + 1)
+    change (resDualDiagCongr e i).hom ≫ (dualStandardComplex k G₁).d i (i + 1)
         = (Rep.resFunctor e.toMonoidHom).map ((dualStandardComplex k G₂).d i (i + 1))
           ≫ (resDualDiagCongr e (i + 1)).hom
     -- rewrite both differentials through the `dualStandardComplex_xIso` conjugation

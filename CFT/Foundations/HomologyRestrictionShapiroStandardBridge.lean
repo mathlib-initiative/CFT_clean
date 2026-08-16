@@ -12,7 +12,7 @@ import CFT.Foundations.GroupHomologyIsoComparison
 attribute [local instance] Fintype.ofFinite
 
 /-!
-# STANDARD-side deg-1 bridge: restricted complete standard resolution vs intrinsic `standardResolution k ↥K`
+# STANDARD-side deg-1 bridge: restricted complete standard vs intrinsic `standardResolution k ↥K`
 
 The STANDARD/complete route in `HomologyRestrictionShapiroStandardResolution.lean`
 exposes the positive (chain) half of `completeStandardResolutionRestricted K` as
@@ -80,6 +80,7 @@ noncomputable abbrev completeStandardRestrictedComparisonMapDegOne :
     ((((Rep.coinvariantsTensor k ↥K).obj (Rep.res K.subtype A)).mapHomologicalComplex
         (ComplexShape.down ℕ)).map (completeStandardRestrictedComparison K)) 1
 
+omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 restricted-complete-standard vs intrinsic-standard agreement on
 `H₁(K, C)` (categorical form).**
 
@@ -112,6 +113,7 @@ theorem groupHomologyIso_completeStandardRestricted_standardResolution_eq_homolo
     (Rep.standardResolution k ↥K)
   simpa using h
 
+omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 restricted-complete-standard vs intrinsic-standard agreement on
 `H₁(K, C)` (class level).**
 

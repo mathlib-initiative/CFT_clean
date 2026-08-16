@@ -73,7 +73,8 @@ to a continuous 2-cochain `σ ↦ φ (σ 0, σ 1)` in the sense of
 `IsContinuousCochain`. There is a single open normal `U` with `φ` constant on
 `U²`-cosets (local constancy + a compactness/finite-subcover argument) and all
 values fixed by `U` (finitely many values, each with open stabiliser). -/
--- blueprint.tex foundations:Hn / profinite-cohom:colim (continuous cochains factor through `(G/U)^n`)
+-- blueprint.tex foundations:Hn / profinite-cohom:colim
+-- (continuous cochains factor through `(G/U)^n`)
 theorem isContinuousCochain_two_of_continuous (hA : IsDiscrete A) (φ : G × G → A)
     (hφ : Continuous φ) :
     IsContinuousCochain A (fun σ : Fin 2 → G => φ (σ 0, σ 1)) := by
@@ -139,7 +140,7 @@ theorem isContinuousCochain_two_of_continuous (hA : IsDiscrete A) (φ : G × G �
   refine ⟨V, ?_, ?_⟩
   · -- constancy on `V²`-cosets
     intro σ u hu
-    show φ ((σ * u) 0, (σ * u) 1) = φ (σ 0, σ 1)
+    change φ ((σ * u) 0, (σ * u) 1) = φ (σ 0, σ 1)
     have hmemq : (σ 0, σ 1) ∈ ⋃ p ∈ s, O p := hs (Set.mem_univ _)
     rw [Set.mem_iUnion₂] at hmemq
     obtain ⟨p, hps, ha, hb⟩ := hmemq
@@ -157,7 +158,7 @@ theorem isContinuousCochain_two_of_continuous (hA : IsDiscrete A) (φ : G × G �
     rw [show (σ * u) 0 = σ 0 * u 0 from rfl, show (σ * u) 1 = σ 1 * u 1 from rfl, key2, key1]
   · -- values fixed by `V`
     intro σ g hg
-    show A.ρ g (φ (σ 0, σ 1)) = φ (σ 0, σ 1)
+    change A.ρ g (φ (σ 0, σ 1)) = φ (σ 0, σ 1)
     have hmemq : (σ 0, σ 1) ∈ ⋃ p ∈ s, O p := hs (Set.mem_univ _)
     rw [Set.mem_iUnion₂] at hmemq
     obtain ⟨p, hps, ha, hb⟩ := hmemq
@@ -176,7 +177,8 @@ degree-1 analogue of `isContinuousCochain_two_of_continuous`: a continuous
 `φ : (Fin 1 → G) → A` into a discrete module over a profinite group is a
 continuous 1-cochain. We reduce to the single coordinate `ψ g = φ (fun _ => g)`
 and run the same local-constancy + finite-subcover argument on `G`. -/
--- blueprint.tex foundations:Hn / profinite-cohom:colim (continuous cochains factor through `(G/U)^n`)
+-- blueprint.tex foundations:Hn / profinite-cohom:colim
+-- (continuous cochains factor through `(G/U)^n`)
 theorem isContinuousCochain_one_of_continuous (hA : IsDiscrete A) (φ : (Fin 1 → G) → A)
     (hφ : Continuous φ) : IsContinuousCochain A φ := by
   classical
@@ -184,16 +186,15 @@ theorem isContinuousCochain_one_of_continuous (hA : IsDiscrete A) (φ : (Fin 1 �
   have hψc : Continuous ψ := hφ.comp (continuous_pi fun _ => continuous_id)
   have hφψ : ∀ σ : Fin 1 → G, φ σ = ψ (σ 0) := by
     intro σ
-    show φ σ = φ (fun _ => σ 0)
+    change φ σ = φ (fun _ => σ 0)
     congr 1; funext i; fin_cases i; rfl
   have pointwise : ∀ x : G, ∃ U : OpenNormalSubgroup G,
       ∀ u : G, u ∈ U → ψ (x * u) = ψ x := by
     intro x
     have hop : IsOpen (ψ ⁻¹' {ψ x}) := hψc.isOpen_preimage _ (isOpen_discrete _)
-    have hmem : x ∈ ψ ⁻¹' {ψ x} := rfl
     have hox : IsOpen ((fun a => x * a) ⁻¹' (ψ ⁻¹' {ψ x})) :=
       hop.preimage (continuous_const.mul continuous_id)
-    have h1 : (1 : G) ∈ (fun a => x * a) ⁻¹' (ψ ⁻¹' {ψ x}) := by simpa using hmem
+    have h1 : (1 : G) ∈ (fun a => x * a) ⁻¹' (ψ ⁻¹' {ψ x}) := by simp
     obtain ⟨U, hU⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hox h1
     exact ⟨U, fun u hu => hU (SetLike.mem_coe.mpr hu)⟩
   choose U hU using pointwise
@@ -224,7 +225,7 @@ theorem isContinuousCochain_one_of_continuous (hA : IsDiscrete A) (φ : (Fin 1 �
   refine ⟨V, ?_, ?_⟩
   · intro σ u hu
     rw [hφψ (σ * u), hφψ σ]
-    show ψ (σ 0 * u 0) = ψ (σ 0)
+    change ψ (σ 0 * u 0) = ψ (σ 0)
     have hmemq : σ 0 ∈ ⋃ x ∈ s, O x := hs (Set.mem_univ _)
     rw [Set.mem_iUnion₂] at hmemq
     obtain ⟨x, hxs, hx⟩ := hmemq
@@ -301,7 +302,7 @@ theorem contCochainElt_val_eq (hA : IsDiscrete A) :
     (contCochainElt cns hA : (Fin 2 → G) → A)
       = (cochainsIso₂ A).inv.hom (cocycleOfSection cns : cocycles₂ A).1 := by
   funext σ
-  show (cocycleOfSection cns : G × G → A) (σ 0, σ 1)
+  change (cocycleOfSection cns : G × G → A) (σ 0, σ 1)
       = (cochainsIso₂ A).inv.hom (cocycleOfSection cns : cocycles₂ A).1 σ
   rfl
 
@@ -320,7 +321,7 @@ noncomputable def contCocycleOfSection (hA : IsDiscrete A) : contCocycle A 2 :=
     rw [LinearMap.mem_ker]
     apply Subtype.ext
     -- reduce to `(inhomogeneousCochains.d A 2).hom F = 0`
-    show (inhomogeneousCochains.d A 2).hom
+    change (inhomogeneousCochains.d A 2).hom
         ((contCochainElt cns hA : (Fin 2 → G) → A)) = 0
     rw [contCochainElt_val_eq cns hA]
     -- `comp_inv_d₂₃_eq`: `iso₂.inv ≫ d = d₂₃ ≫ iso₃.inv`
@@ -437,7 +438,7 @@ theorem contCohomologyClass_eq (hA : IsDiscrete A) :
   refine ⟨⟨fun σ : Fin 1 → G => - t (σ 0), hu_mem⟩, ?_⟩
   apply Subtype.ext
   -- Reduce to an equality of underlying functions `(Fin 2 → G) → A`.
-  show (inhomogeneousCochains.d A 1).hom (fun σ : Fin 1 → G => - t (σ 0))
+  change (inhomogeneousCochains.d A 1).hom (fun σ : Fin 1 → G => - t (σ 0))
       = (fun σ : Fin 2 → G => (cocycleOfSection cns : G × G → A) (σ 0, σ 1))
         - (fun σ : Fin 2 → G => (cocycleOfSection cns' : G × G → A) (σ 0, σ 1))
   -- Bridge `inhomogeneous d¹` to the low-degree coboundary `d₁₂` via `cochainsIso`.
@@ -445,7 +446,7 @@ theorem contCohomologyClass_eq (hA : IsDiscrete A) :
       = (cochainsIso₁ A).inv.hom (fun g : G => - t g) := rfl
   rw [hx, ← inhomogeneousCochains.d_def, eq_d₁₂_comp_inv_apply]
   funext σ
-  show (d₁₂ A).hom (fun g : G => - t g) (σ 0, σ 1)
+  change (d₁₂ A).hom (fun g : G => - t g) (σ 0, σ 1)
       = (cocycleOfSection cns : G × G → A) (σ 0, σ 1)
         - (cocycleOfSection cns' : G × G → A) (σ 0, σ 1)
   rw [d₁₂_hom_apply]
@@ -497,7 +498,7 @@ theorem contCohomologyClass_congr {E' : Type u} [Group E'] [TopologicalSpace E']
   -- Hence equal continuous classes on `S'`, then compare with `cnsE'`.
   have hcont : contCocycleOfSection cnst hA = contCocycleOfSection cnsE hA := by
     apply Subtype.ext; apply Subtype.ext; funext σ
-    show (cocycleOfSection cnst : G × G → A) (σ 0, σ 1)
+    change (cocycleOfSection cnst : G × G → A) (σ 0, σ 1)
         = (cocycleOfSection cnsE : G × G → A) (σ 0, σ 1)
     rw [hcoc]
   have h1 : contCohomologyClass cnst hA = contCohomologyClass cnsE hA := by
@@ -573,7 +574,7 @@ theorem exists_continuous_coboundary_of_contCohomologyClass_eq (hA : IsDiscrete 
       funext ρ
       have hfin : (fun _ : Fin 1 => ρ 0) = ρ := by
         funext i; exact congrArg ρ (Subsingleton.elim 0 i)
-      show (u : (Fin 1 → G) → A) ρ = t (ρ 0)
+      change (u : (Fin 1 → G) → A) ρ = t (ρ 0)
       simp only [ht]
       rw [hfin]
     rw [show ((contCoboundaryMap A 1 u : contCochainSubmodule A 2) : (Fin 2 → G) → A)

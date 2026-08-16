@@ -186,6 +186,7 @@ section Vanishing
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+omit [Finite G] in
 /-- Auxiliary: if multiplication by every prime factor of `n` is bijective on `A`,
 then multiplication by `n` itself is bijective (for `n ≠ 0`). Proof by strong
 induction on `n`, splitting off a prime factor `n = p * q`. -/
@@ -328,7 +329,7 @@ theorem finite_tateCohomology (A : Rep ℤ G) [Module.Finite ℤ A] (n : ℤ) :
   -- unique, so the diamond is harmless), then combine with `#G`-torsion.
   haveI hfg : AddGroup.FG (tateCohomology A n) :=
     Module.Finite.iff_addGroup_fg.mp
-      (by convert hfin using 2 <;> first | rfl | exact Subsingleton.elim _ _)
+      (by convert hfin using 2; first | rfl | exact Subsingleton.elim _ _)
   -- It is `#G`-torsion by `card_smul_tateCohomology`, and a finitely generated
   -- torsion `ℤ`-module is finite.
   exact finite_of_fg_of_nsmul_eq_zero (Fintype.card_pos (α := G))

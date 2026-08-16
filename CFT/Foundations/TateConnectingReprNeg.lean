@@ -66,10 +66,12 @@ section `S.X₃ → S.X₂` of `S.g`. This realises step 1 of the `δ₃` recipe
 noncomputable def negSeamSection (x : S.X₃) : S.X₂ :=
   (((Rep.epi_iff_surjective S.g).1 hS.epi_g) x).choose
 
+omit [Finite G] in
 @[simp]
 lemma negSeamSection_spec (x : S.X₃) : S.g.hom (negSeamSection hS x) = x :=
   (((Rep.epi_iff_surjective S.g).1 hS.epi_g) x).choose_spec
 
+omit [Finite G] in
 /-- Underlying-module exactness of `hS`: for `y ∈ S.X₂` with `S.g y = 0` there is
 a preimage `x ∈ S.X₁` with `S.f x = y`. Used to pull `N_G c` back along the mono
 `S.f` in step 3 of the recipe. -/
@@ -158,6 +160,7 @@ noncomputable def negSeamPullbackH0
   (groupCohomology.H0Iso S.X₁).inv.hom
     ⟨negSeamPullback hS ā, negSeamPullback_mem_invariants hS ā⟩
 
+omit [Finite G] in
 /-- **The lift recovers the class.** `mk (S.g c) = ā` where `c = negSeamLift ā`,
 since the section `negSeamSection` splits `S.g` and the chosen representative has
 class `ā`. This is the compatibility of steps 1–2 of the recipe with the
@@ -216,6 +219,7 @@ lemma negSeam_pullback_diff_mem_norm_range {d₁ : S.X₁} {c : S.X₂}
   refine ⟨w, hinj ?_⟩
   rw [hf, ← hfnorm, hw, map_sub, hnorm_e, sub_zero]
 
+omit hS in
 /-- **The bottom-map class kills norms.** For `p ∈ (S.X₁)ᴳ` of the form
 `p = N_G w`, the class `cokernel.π (tateH0Norm S.X₁) [p]` vanishes, because
 `[p]` is the image of `tateH0Norm S.X₁` (transported along the representative
@@ -270,7 +274,7 @@ noncomputable def negSeamBottomMap :
         - negSeamPullback hS y) ∈ S.X₁.ρ.invariants :=
       sub_mem (sub_mem (negSeamPullback_mem_invariants hS _)
         (negSeamPullback_mem_invariants hS _)) (negSeamPullback_mem_invariants hS _)
-    have hkey := negSeam_cokernel_pi_norm_range hS _ hmem hw
+    have hkey := negSeam_cokernel_pi_norm_range _ hmem hw
     have hlin : (cokernel.π (tateH0Norm S.X₁)).hom (negSeamPullbackH0 hS (x + y))
         - (cokernel.π (tateH0Norm S.X₁)).hom (negSeamPullbackH0 hS x)
         - (cokernel.π (tateH0Norm S.X₁)).hom (negSeamPullbackH0 hS y)
@@ -296,7 +300,7 @@ noncomputable def negSeamBottomMap :
         ∈ S.X₁.ρ.invariants :=
       sub_mem (negSeamPullback_mem_invariants hS _)
         (Submodule.smul_mem _ _ (negSeamPullback_mem_invariants hS _))
-    have hkey := negSeam_cokernel_pi_norm_range hS _ hmem hw
+    have hkey := negSeam_cokernel_pi_norm_range _ hmem hw
     have hlin : (cokernel.π (tateH0Norm S.X₁)).hom (negSeamPullbackH0 hS (r • x))
         - r • (cokernel.π (tateH0Norm S.X₁)).hom (negSeamPullbackH0 hS x)
         = (cokernel.π (tateH0Norm S.X₁)).hom
@@ -647,9 +651,7 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
   -- `hx₁' : x₁ ≫ ∂⁰ = 0` (invariant cocycle): invariants are killed by `d₀₁`.
   have hsub0 : ModuleCat.ofHom S.X₁.ρ.invariants.subtype ≫ groupCohomology.d₀₁ S.X₁ = 0 := by
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro x
-    have hxk : x.1 ∈ LinearMap.ker (groupCohomology.d₀₁ S.X₁).hom := by
-      rw [groupCohomology.d₀₁_ker_eq_invariants]; exact x.2
-    simpa using LinearMap.mem_ker.1 hxk
+    simp
   have hd01 : (cochainsIso₀ S.X₁).inv ≫ (tateComplex S.X₁).d 0 1
       = groupCohomology.d₀₁ S.X₁ ≫ (cochainsIso₁ S.X₁).inv :=
     groupCohomology.eq_d₀₁_comp_inv S.X₁
@@ -745,7 +747,7 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
       rw [map_sub, map_sub, negSeamLift_g_mk, hc₂mk, sub_self])
   have hmem : (negSeamPullback hS ā - a₁val) ∈ S.X₁.ρ.invariants :=
     sub_mem (negSeamPullback_mem_invariants hS ā) ha₁inv
-  have hkey := negSeam_cokernel_pi_norm_range hS _ hmem hw
+  have hkey := negSeam_cokernel_pi_norm_range _ hmem hw
   have hpb : negSeamPullbackH0 hS ā = (groupCohomology.H0Iso S.X₁).inv.hom
       ⟨negSeamPullback hS ā, negSeamPullback_mem_invariants hS ā⟩ := rfl
   rw [hpb, ← sub_eq_zero, ← map_sub]

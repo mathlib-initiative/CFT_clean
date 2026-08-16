@@ -120,7 +120,7 @@ lemma shiftUpHom_naturality {A B : Rep k G} (f : A ⟶ B) :
   apply Rep.hom_ext
   ext a
   funext τ
-  simp only [Rep.hom_comp, LinearMap.comp_apply, indFunctor_map, indMap_hom_apply]
+  simp only [Rep.hom_comp, indFunctor_map]
   rfl
 
 /-- **Functoriality of the positive dimension shift on isomorphisms.** An iso
@@ -209,7 +209,7 @@ lemma normHom_naturality {A B : Rep k G} (f : A ⟶ B) :
       = normHom A ≫ f := by
   apply Rep.hom_ext
   ext x
-  show ∑ σ : G, f.hom (x σ) = f.hom (∑ σ : G, x σ)
+  change ∑ σ : G, f.hom (x σ) = f.hom (∑ σ : G, x σ)
   rw [map_sum]
 
 /-- **Functoriality of the negative dimension shift on isomorphisms.** An iso
@@ -854,9 +854,7 @@ theorem indTensorIso_hom_augmentation {k : Type} [CommRing k] (B : Rep k G) :
       simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
         LinearMap.comp_apply, Rep.hom_whiskerLeft, Rep.hom_hom_rightUnitor,
         Representation.IntertwiningMap.coe_toLinearMap,
-        Representation.IntertwiningMap.lTensor_apply, Representation.TensorProduct.rid_apply,
-        augmentationHom, Rep.hom_ofHom, LinearMap.toIntertwiningMap,
-        Finsupp.linearCombination_single, mul_one, normHom_hom_apply]
+        augmentationHom, Rep.hom_ofHom, normHom_hom_apply]
       rw [Finset.sum_congr rfl fun τ _ =>
         indTensorIso_inv_hom_tmul B b (Finsupp.single σ r) τ]
       simp [Finsupp.single_apply, ite_smul, Finset.sum_ite_eq]
@@ -888,6 +886,7 @@ diagonal action `σ•(b⊗q) = (σ·b) ⊗ (σ•q)` with the `ind` action
 across `σ` is exactly matched by the diagonal `B.ρ σ` on the first tensor factor.
 -- blueprint.tex foundations:dim-shift (Prop.), base iso (tex line 665) -/
 
+omit [Finite G] in
 /-- **Base dimension-shift tensor iso** `A₁ ≅ A ⊗ J_G` (finite `G`): the first
 positive shift of `A` is `A` tensored with the norm cokernel `J_G = normQuotient`.
 
@@ -984,6 +983,7 @@ splitting lemma (`binaryBiconeOfIsSplitEpiOfKernel`) exhibits `ker f ⊕ Y ≅ X
 a binary biproduct with `ker f → X` as its inclusion and `f` as its projection;
 any additive functor preserves finite biproducts, so it sends this biproduct to a
 biproduct whose corresponding inclusion `F(ker f → X)` is a kernel of `F f`. -/
+@[reducible]
 noncomputable def preservesLimit_parallelPair_of_isSplitEpi
     {C D : Type*} [Category C] [Category D] [Preadditive C] [Preadditive D]
     [HasBinaryBiproducts C] [HasBinaryBiproducts D]
@@ -1011,7 +1011,7 @@ instance isSplitEpi_forget_augmentationHom {k : Type} [CommRing k] :
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro n
-    show (augmentationHom k G).hom.toLinearMap (Finsupp.single (1 : G) n) = n
+    change (augmentationHom k G).hom.toLinearMap (Finsupp.single (1 : G) n) = n
     simp [augmentationHom, LinearMap.toIntertwiningMap,
       Finsupp.linearCombination_single]⟩
 
@@ -1032,7 +1032,7 @@ noncomputable instance tensorLeft_preservesKernel_augmentationHom {k : Type} [Co
       forget₂ (Rep k G) (ModuleCat k) ⋙ MonoidalCategory.tensorLeft (ModuleCat.of k B) :=
     NatIso.ofComponents (fun X => Iso.refl _) (by
       intro X Y f
-      simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]
+      simp only [Iso.refl_hom]
       rfl)
   -- Underlying augmentation is split epi ⇒ additive `tensorLeft B.V` preserves its kernel.
   haveI hmod : PreservesLimit
@@ -1116,6 +1116,7 @@ section IhomElementApply
 -- `ihomIndIso` / the `AugmentationIdealFinFree` section below).
 attribute [-instance] AddCommGroup.toIntModule
 
+omit [Finite G] in
 /-- **Element-apply for `MonoidalClosed.curry` in `Rep ℤ G`.** Currying a morphism
 `g : A ⊗ Y ⟶ X` gives, evaluated on an element `y : Y`, the `ℤ`-linear map
 `a ↦ g (a ⊗ₜ y)`. This is `Rep.tensorHomEquiv` (`Rep.homEquiv_def`) read off on
@@ -1132,6 +1133,7 @@ lemma curry_hom_apply {A Y X : Rep ℤ G} (g : A ⊗ Y ⟶ X) (y : Y) (a : A) :
     rw [← Rep.homEquiv_def]; rfl
   rw [h]; rfl
 
+omit [Finite G] in
 /-- **Element-apply for `MonoidalClosed.ihomCurryIso` in `Rep ℤ G`.** The internal
 currying iso `Hom(X ⊗ Y, Z) ≅ Hom(Y, Hom(X, Z))` sends a functional `w` to
 `b ↦ (a ↦ w (a ⊗ₜ b))`, i.e. on elements
@@ -1147,6 +1149,7 @@ lemma ihomCurryIso_hom_apply (X Y Z : Rep ℤ G)
       = (show ↑(X ⊗ Y) →ₗ[ℤ] ↑Z from w) (a ⊗ₜ[ℤ] b) :=
   rfl
 
+omit [Finite G] in
 /-- **Step B element-apply for `ihomIndIso_normHom_compat`** (blueprint
 `foundations:dim-shift`, dual clause). The composite
 `g₁ := D(ε-side collapse) ≫ ihomCurryIso.hom`, where the first factor is the
@@ -1255,7 +1258,7 @@ lemma zdualLeftRegular_iso_inv_hom_apply (v w : (Rep.leftRegular ℤ G).V) :
     (id (α := Module.Dual ℤ (Rep.leftRegular ℤ G).V)
         (zdualLeftRegular_iso.inv.hom v)) w
       = Finsupp.sum w (fun h c => c * v h) := by
-  show (((Finsupp.linearEquivFunOnFinite ℤ ℤ G) ≪≫ₗ
+  change (((Finsupp.linearEquivFunOnFinite ℤ ℤ G) ≪≫ₗ
           (LinearEquiv.piCongrRight
             (fun _ : G => (LinearMap.ringLmapEquivSelf ℤ ℤ ℤ).symm)) ≪≫ₗ
           (Finsupp.lsum ℤ)) v) w = _
@@ -1289,11 +1292,11 @@ lemma zdualLeftRegular_iso_hom_augmentation :
   ext g
   rw [zdualLeftRegular_iso_hom_apply]
   have hε : (augmentationHom ℤ G).hom.toLinearMap (Finsupp.single g (1 : ℤ)) = 1 := by
-    show (Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)))
+    change (Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)))
         (Finsupp.single g 1) = 1
     rw [Finsupp.linearCombination_single]; simp
   rw [hε]
-  simp [Finsupp.finset_sum_apply, Finsupp.single_apply]
+  simp [Finsupp.finsetSum_apply]
 
 /-- **Unit self-duality**: `Hom_ℤ(ℤ, ℤ) ≅ ℤ` as a `G`-module isomorphism,
 i.e. `ZDual (Rep.trivial ℤ G ℤ) ≅ Rep.trivial ℤ G ℤ`.
@@ -1367,18 +1370,19 @@ theorem zdualAugmentation_shortExact_generic {k : Type} [CommRing k] {G : Type} 
     ShortComplex.Splitting.ofExactOfSection _ hSaugM.exact
       (ModuleCat.ofHom (Finsupp.lsingle (1 : G)))
       (by
-        show ModuleCat.ofHom (Finsupp.lsingle (1 : G)) ≫
+        change ModuleCat.ofHom (Finsupp.lsingle (1 : G)) ≫
           (forget₂ (Rep k G) (ModuleCat k)).map (augmentationHom k G) = 𝟙 _
         rw [Rep.forget₂_moduleCat_map]
         apply ModuleCat.hom_ext
         apply LinearMap.ext
         intro n
-        show (augmentationHom k G).hom.toLinearMap (Finsupp.single (1 : G) n) = n
+        change (augmentationHom k G).hom.toLinearMap (Finsupp.single (1 : G) n) = n
         simp [augmentationHom, LinearMap.toIntertwiningMap,
           Finsupp.linearCombination_single])
       hSaugM.mono_f
   exact zdual_shortExact_of_forgetSplitting sM
 
+omit [Finite G] in
 /-- **Dual of the augmentation short exact sequence** (finite `G`).
 
 Note: the contravariant `ℤ`-linear dual functor `internalHom.flip.obj (trivial ℤ G ℤ)`
@@ -1420,6 +1424,7 @@ section ZDualNorm
 -- the monoidal/internal-hom instances on `Rep ℤ G`.
 attribute [-instance] AddCommGroup.toIntModule
 
+omit [Finite G] in
 /-- Underlying-map description of `MonoidalClosed.pre f` in `Rep ℤ G`:
 precomposition with `f`. For `f : B ⟶ A` and `φ : Hom_ℤ(A, X)`,
 `(pre f).app X` sends `φ` to `φ ∘ f`. -/
@@ -1432,8 +1437,7 @@ lemma pre_app_hom_apply {A B X : Rep ℤ G} (f : B ⟶ A)
   have h := congrArg
     (fun m => (Rep.Hom.hom m).toLinearMap (TensorProduct.tmul ℤ b φ)) key
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply,
-    Rep.hom_whiskerLeft, Rep.hom_whiskerRight,
-    Representation.IntertwiningMap.lTensor_apply, Representation.IntertwiningMap.rTensor_apply] at h
+    Rep.hom_whiskerLeft, Rep.hom_whiskerRight] at h
   -- Evaluate the two evaluation pairings: `ev(a ⊗ ψ) = ψ a`.
   erw [Rep.ihom_ev_app_hom, Rep.ihom_ev_app_hom] at h
   exact h
@@ -1470,7 +1474,7 @@ lemma zdualAugmentationHom_eq_normElementHom :
     rw [e1, conjugateEquiv_apply_app]
     simp only [ihom.ihom_adjunction_unit, leftUnitorNatIso_hom_app, Adjunction.id_counit,
       NatTrans.id_app, Functor.id_obj]
-    show (ihom.coev (𝟙_ (Rep ℤ G))).app (Rep.trivial ℤ G ℤ) ≫
+    change (ihom.coev (𝟙_ (Rep ℤ G))).app (Rep.trivial ℤ G ℤ) ≫
         (ihom (𝟙_ (Rep ℤ G))).map (λ_ (Rep.trivial ℤ G ℤ)).hom ≫
           (ihom (𝟙_ (Rep ℤ G))).map (𝟙 (Rep.trivial ℤ G ℤ)) =
       (ihom.coev (𝟙_ (Rep ℤ G))).app (Rep.trivial ℤ G ℤ) ≫
@@ -1483,10 +1487,8 @@ lemma zdualAugmentationHom_eq_normElementHom :
   have hunit : (zdualUnit_iso (G := G)).inv.hom.toLinearMap (1 : ℤ) = LinearMap.id := by
     rw [hcurry, ← MonoidalClosed.homEquiv_apply_eq, Rep.homEquiv_def]
     refine LinearMap.ext fun u => ?_
-    simp only [Rep.tensorHomEquiv_apply, Rep.hom_ofHom,
-      Representation.IntertwiningMap.toLinearMap_mk, LinearMap.flip_apply,
-      TensorProduct.curry_apply, Rep.hom_hom_leftUnitor, LinearMap.id_coe, id_eq]
-    show (Representation.TensorProduct.lid ℤ (Rep.trivial ℤ G ℤ).ρ) (u ⊗ₜ[ℤ] (1 : ℤ)) = u
+    simp only [LinearMap.id_coe, id_eq]
+    change (Representation.TensorProduct.lid ℤ (Rep.trivial ℤ G ℤ).ρ) (u ⊗ₜ[ℤ] (1 : ℤ)) = u
     rw [Representation.TensorProduct.lid_apply]; simp
   -- Step 2: move the outer self-duality to the right, and rewrite the dual functor.
   rw [← Category.assoc, ← Iso.eq_comp_inv, Rep.kLinearDualFunctor_map, Quiver.Hom.unop_op]
@@ -1515,11 +1517,9 @@ lemma zdualAugmentationHom_eq_normElementHom :
   -- Unfold both explicit maps and evaluate: both sides are the total coefficient sum of `w`.
   simp only [LinearEquiv.trans_apply, Finsupp.lsum_apply, LinearEquiv.piCongrRight_apply,
     LinearMap.ringLmapEquivSelf_symm_apply, Finsupp.linearEquivFunOnFinite_apply,
-    normElementHom, Rep.hom_ofHom, LinearMap.toIntertwiningMap,
-    Finsupp.linearCombination_apply]
-  simp [augmentationHom, Rep.hom_ofHom, LinearMap.toIntertwiningMap,
-    Finsupp.linearCombination_apply, Finsupp.sum, Finsupp.single_apply, Finset.sum_ite_eq',
-    smul_eq_mul, mul_comm]
+    normElementHom, Rep.hom_ofHom]
+  simp [augmentationHom, LinearMap.toIntertwiningMap, Finsupp.linearCombination_apply,
+    Finsupp.sum, mul_comm]
 
 /-- **ℤ-linear self-duality, first pairing**: `Hom_ℤ(I_G, ℤ) ≅ J_G` as a
 `G`-module isomorphism (finite `G`), where `I_G = augmentationIdeal ℤ G`,
@@ -1574,7 +1574,7 @@ theorem zdualNorm_shortExact_aux :
   have hfr : F.map (normElementHom ℤ G) ≫ r = 𝟙 _ := by
     apply ModuleCat.hom_ext
     refine LinearMap.ext fun c => ?_
-    show (Finsupp.lapply (1 : G) : (G →₀ ℤ) →ₗ[ℤ] ℤ) ((F.map (normElementHom ℤ G)).hom c) = c
+    change (Finsupp.lapply (1 : G) : (G →₀ ℤ) →ₗ[ℤ] ℤ) ((F.map (normElementHom ℤ G)).hom c) = c
     have hval : (F.map (normElementHom ℤ G)).hom c = ∑ g : G, Finsupp.single g c := by
       simp [F, Rep.forget₂_moduleCat_map, normElementHom,
         LinearMap.intertwiningMap_of_isIntertwiningMap]
@@ -1667,8 +1667,9 @@ lemma zdualNormElementHom_eq_augmentationHom :
         -- `w ↦ ∑_h w_h · (single a r)_h = w a · r`.
         generalize (normElementHom ℤ G).hom.toLinearMap 1 = w
         simp only [zdualLeftRegular_iso, Iso.symm_inv]
-        show (((Finsupp.linearEquivFunOnFinite ℤ ℤ G ≪≫ₗ
-                  LinearEquiv.piCongrRight fun _ : G => (LinearMap.ringLmapEquivSelf ℤ ℤ ℤ).symm) ≪≫ₗ
+        change (((Finsupp.linearEquivFunOnFinite ℤ ℤ G ≪≫ₗ
+                  LinearEquiv.piCongrRight fun _ : G =>
+                    (LinearMap.ringLmapEquivSelf ℤ ℤ ℤ).symm) ≪≫ₗ
                 Finsupp.lsum ℤ) (Finsupp.single a r)) w = w a * r
         simp only [LinearEquiv.trans_apply, Finsupp.lsum_apply, LinearEquiv.piCongrRight_apply,
           LinearMap.ringLmapEquivSelf_symm_apply, Finsupp.linearEquivFunOnFinite_apply]
@@ -1681,7 +1682,7 @@ lemma zdualNormElementHom_eq_augmentationHom :
       rw [Finset.sum_ite_eq' Finset.univ a (fun _ => (1:ℤ))]
       simp only [Finset.mem_univ, if_true, one_mul]
       -- RHS: augmentation of `single a r` is `r`.
-      simp [augmentationHom, Rep.hom_ofHom, LinearMap.toIntertwiningMap,
+      simp [augmentationHom, LinearMap.toIntertwiningMap,
         Finsupp.linearCombination_single]
 
 /-- **ℤ-linear self-duality, second pairing**: `Hom_ℤ(J_G, ℤ) ≅ I_G` as a
@@ -1733,7 +1734,7 @@ noncomputable def zdualTensorIhom_iso {k : Type} [CommRing k]
     (Rep.ihom N).obj (Rep.trivial k G k) ⊗ M ≅ (Rep.ihom N).obj M :=
   Rep.mkIso <| Representation.Equiv.mk (dualTensorHomEquiv k N.V M.V)
     (fun g => by
-      simp only [LinearEquiv.coe_coe, dualTensorHomEquiv, dualTensorHomEquivOfBasis_toLinearMap,
+      simp only [dualTensorHomEquiv, dualTensorHomEquivOfBasis_toLinearMap,
         Representation.tprod_apply]
       exact Representation.dualTensorHom_comm N.ρ M.ρ g)
 
@@ -1791,6 +1792,7 @@ noncomputable def augmentationIdealIncl :
     (augmentationIdeal ℤ G).V →ₗ[ℤ] (Rep.leftRegular ℤ G).V :=
   (kernel.ι (augmentationHom ℤ G)).hom.toLinearMap
 
+omit [Finite G] in
 /-- The inclusion `I_G ↪ ℤ[G]` is injective (`kernel.ι` is a monomorphism, and a
 monomorphism of `G`-modules is an injective underlying map). -/
 lemma augmentationIdealIncl_injective :
@@ -1824,7 +1826,8 @@ Since `I_G` is a finite free ℤ-module (rank `|G|-1`) it is a dualizable object
 the monoidal-closed category `Rep ℤ G`, so the canonical map
 `M ⊗ ZDual I_G → (Rep.ihom I_G).obj M` is an isomorphism. This is what lets the
 dual clause move the dualizing module `ℚ/ℤ` across the tensor in
-`shiftUpIter_ihom_iso` (foundations-6-4-4-3). This is a direct instance of the reusable finite-free dualizability engine
+`shiftUpIter_ihom_iso` (foundations-6-4-4-3). This is a direct instance of the
+reusable finite-free dualizability engine
 `tensorIhomTrivialFiniteFree_iso M (augmentationIdeal ℤ G)` (which already braids
 and identifies `ZDual N = (Rep.ihom N).obj (Rep.trivial ℤ G ℤ)`); it applies since
 `I_G` is a finite free ℤ-module (the instances proved just above).
@@ -2005,12 +2008,12 @@ lemma ihomIndIso_normHom_compat (B : Rep ℤ G) :
   -- `Functor.map_comp`, op-reversal, braiding cancellation, and
   -- `indTensorIso_hom_augmentation`.
   simp only [ihomIndIso, ihomTensorIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
-    Functor.mapIso_inv, whiskerLeftIso_hom, Iso.op_hom, Iso.op_inv, Category.assoc]
+    Functor.mapIso_inv, whiskerLeftIso_hom, Iso.op_hom, Iso.op_inv]
   -- Re-elaborate the unfolded goal so every intermediate object is spelled with the
   -- contravariant `internalHom` functor `F` (defeq to `Rep.ihom` but not syntactically
   -- equal); this repairs the `CategoryStruct.comp` middle-type args so the
   -- `Functor.map_comp` / `op_comp` collapse below can fire.
-  show (MonoidalClosed.internalHom.flip.obj QZMod).map (normHom B).op
+  change (MonoidalClosed.internalHom.flip.obj QZMod).map (normHom B).op
         ≫ (MonoidalClosed.internalHom.flip.obj QZMod).map (indTensorIso B).inv.op
         ≫ (MonoidalClosed.internalHom.flip.obj QZMod).map (β_ (Rep.leftRegular ℤ G) B).hom.op
         ≫ ((MonoidalClosed.internalHom.flip.obj QZMod).map (β_ (Rep.leftRegular ℤ G) B).inv.op
@@ -2072,8 +2075,7 @@ lemma ihomIndIso_normHom_compat (B : Rep ℤ G) :
         = (tensorIhomTrivialFiniteFree_iso (B.ihom.obj QZMod)
             (Rep.leftRegular ℤ G)).hom.hom.toLinearMap (ψ ⊗ₜ[ℤ] εZ) from rfl,
       tensorIhomTrivialFiniteFree_iso_hom_hom_toLinearMap]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.comm_tmul,
-      dualTensorHom_apply, LinearMap.smul_apply, hεZ]
+    simp only [hεZ]
     -- RHS is `g1 ψ q b = ε(q) • ψ b` (Step B helper); defeq handles the internalHom/ihom junction.
     exact (ihomCurryIso_precomp_apply B ψ q b).symm
   -- STEP C.2: `i4.inv (g1 ψ) = ψ ⊗ εZ`, proved off-junction via `congrArg`/`inv_hom_apply`.
@@ -2092,7 +2094,7 @@ lemma ihomIndIso_normHom_compat (B : Rep ℤ G) :
   refine (congrArg (fun x => (Rep.Hom.hom
     (B.ihom.obj QZMod ◁ zdualLeftRegular_iso.hom)) x) key).trans ?_
   -- Ascribe `ψ ⊗ εZ` to the `Rep.ihom` tensor spelling so the whiskering lemmas fire.
-  show (Rep.Hom.hom (B.ihom.obj QZMod ◁ zdualLeftRegular_iso.hom))
+  change (Rep.Hom.hom (B.ihom.obj QZMod ◁ zdualLeftRegular_iso.hom))
       ((ψ : (B.ihom.obj QZMod : Rep ℤ G)) ⊗ₜ[ℤ] εZ) = _
   rw [Rep.hom_whiskerLeft,
     Representation.IntertwiningMap.lTensor_apply, hεZ,
@@ -2106,7 +2108,7 @@ lemma ihomIndIso_normHom_compat (B : Rep ℤ G) :
     rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, Iso.symm_hom,
       Rep.hom_inv_rightUnitor, Rep.hom_whiskerLeft]
     -- `lTensor`/`rid.symm` are `rfl`, so `show` collapses the junction at default transparency.
-    show (ψ : ↑(B.ihom.obj QZMod)) ⊗ₜ[ℤ] (normElementHom ℤ G).hom (1 : ℤ)
+    change (ψ : ↑(B.ihom.obj QZMod)) ⊗ₜ[ℤ] (normElementHom ℤ G).hom (1 : ℤ)
         = (ψ : ↑(B.ihom.obj QZMod)) ⊗ₜ[ℤ] (∑ g : G, Finsupp.single g (1 : ℤ))
     congr 1
   exact hR.symm
@@ -2148,7 +2150,7 @@ lemma ihomIndIso_hom_eq (A : Rep ℤ G) :
     Functor.mapIso_inv, whiskerLeftIso_hom, Iso.op_hom, Iso.op_inv]
   -- Re-elaborate with every intermediate spelled via the contravariant `internalHom`
   -- functor `F` (defeq to `Rep.ihom`), so the braiding cancellation `slice`/`hb` fires.
-  show (MonoidalClosed.internalHom.flip.obj QZMod).map (indTensorIso A).inv.op
+  change (MonoidalClosed.internalHom.flip.obj QZMod).map (indTensorIso A).inv.op
         ≫ (MonoidalClosed.internalHom.flip.obj QZMod).map (β_ (Rep.leftRegular ℤ G) A).hom.op
         ≫ (MonoidalClosed.internalHom.flip.obj QZMod).map (β_ (Rep.leftRegular ℤ G) A).inv.op
         ≫ (MonoidalClosed.ihomCurryIso A (Rep.leftRegular ℤ G) QZMod).hom
@@ -2275,7 +2277,7 @@ lemma ihomIndIso_eq_ihomIndLeftIso (A : Rep ℤ G) :
     -- `erw` to cross the section's `Module ℤ` diamond on the LinearMap smul); then both
     -- sides reduce to `q g • φL (single g a)` by `ℤ`-linearity of `single`/`φL`.
     erw [LinearMap.smul_apply, LinearMap.comp_apply]
-    simp only [map_smul, map_zsmul, int_smul_eq_zsmul]
+    simp only [map_zsmul]
     exact (map_zsmul φL (q g) _).symm
   have hkey : (Rep.Hom.hom
         (tensorIhomTrivialFiniteFree_iso ((Rep.ihom A).obj QZMod)
@@ -2343,7 +2345,7 @@ lemma ihomIndIso_eq_ihomIndLeftIso (A : Rep ℤ G) :
     rw [indTensorIso_inv_hom_tmul, zdualLeftRegular_iso_hom_apply, Finsupp.lapply_apply]
     have hcoef : (Finsupp.single τ (1 : ℤ)) τ • m τ
         = φL ∘ₗ LinearMap.single ℤ (fun _ : G => (A : Rep ℤ G).V) τ := by
-      simp [Finsupp.single_apply, hm]
+      simp [hm]
     exact hcoef.trans (ihomIndLeftIso_hom_hom_apply A QZMod φL τ).symm
   · intro g _ hg
     simp only [Rep.hom_whiskerLeft]
@@ -2439,6 +2441,7 @@ section CharacterFunctorExactness
 -- the monoidal/internal-hom instances on `Rep ℤ G` (mirrors `ZDualNorm`).
 attribute [-instance] AddCommGroup.toIntModule
 
+omit [Finite G] in
 /-- **Exactness of the character functor `D`** (blueprint `foundations:dim-shift`,
 dual clause, tex ~695). The contravariant character functor
 `D = MonoidalClosed.internalHom.flip.obj QZMod : (Rep ℤ G)ᵒᵖ ⥤ Rep ℤ G` into
@@ -2712,7 +2715,7 @@ lemma ihomIndIso_shiftUpHom_compat (B : Rep ℤ G) :
   -- Re-elaborate the unfolded goal with every intermediate object spelled through the
   -- contravariant `internalHom` functor `F` (defeq to `Rep.ihom` but not syntactically
   -- equal); repairs the `CategoryStruct.comp` middle-type args so the collapse below fires.
-  show (MonoidalClosed.internalHom.flip.obj QZMod).map (shiftUpHom B).op
+  change (MonoidalClosed.internalHom.flip.obj QZMod).map (shiftUpHom B).op
       = (MonoidalClosed.internalHom.flip.obj QZMod).map (indTensorIso B).inv.op
         ≫ (MonoidalClosed.internalHom.flip.obj QZMod).map (β_ (Rep.leftRegular ℤ G) B).hom.op
         ≫ ((MonoidalClosed.internalHom.flip.obj QZMod).map (β_ (Rep.leftRegular ℤ G) B).inv.op
@@ -2771,7 +2774,7 @@ lemma ihomIndIso_shiftUpHom_compat (B : Rep ℤ G) :
   have haugsum : ∀ x : (Rep.leftRegular ℤ G),
       (Rep.Hom.hom (augmentationHom ℤ G)) x = ∑ g : G, x g := by
     intro x
-    show Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)) x = ∑ g : G, x g
+    change Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)) x = ∑ g : G, x g
     rw [Finsupp.linearCombination_apply, Finsupp.sum_fintype _ _ (by intro; simp)]
     simp
   -- RHS as a `DB`-element: `(∑_g φ(single g 1)) • ψ`.
@@ -2821,7 +2824,7 @@ lemma ihomIndIso_shiftUpHom_compat (B : Rep ℤ G) :
     intro x
     rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, Iso.symm_hom,
       Rep.hom_inv_rightUnitor, Rep.hom_whiskerLeft]
-    show x ⊗ₜ[ℤ] (normElementHom ℤ G).hom (1 : ℤ)
+    change x ⊗ₜ[ℤ] (normElementHom ℤ G).hom (1 : ℤ)
         = x ⊗ₜ[ℤ] (∑ g : G, Finsupp.single g (1 : ℤ))
     congr 1
   -- `pre` action: `D(m').hom u = u ∘ m'` (`pre_app_hom_apply`); the `↑(B ⊗ ℤ[G]) →ₗ ℚ/ℤ`
@@ -2841,7 +2844,7 @@ lemma ihomIndIso_shiftUpHom_compat (B : Rep ℤ G) :
           (ψ ⊗ₜ[ℤ] φ) := by
     -- Decompose `C` and re-spell `D(m') = pre m'` at default transparency, so the goal has
     -- consistent `MonoidalClosed.ihom` spelling and `rw [hpre]` fires (no `b` applied here).
-    show ((MonoidalClosed.pre
+    change ((MonoidalClosed.pre
         ((ρ_ B).symm.hom ≫ B ◁ normElementHom ℤ G)).app QZMod).hom.toLinearMap
         ((MonoidalClosed.ihomCurryIso B (Rep.leftRegular ℤ G) QZMod).inv.hom w0) = _
     rw [hpre, hRHSelt]
@@ -2896,6 +2899,7 @@ noncomputable def ihomShiftUpKernelIso (B : Rep ℤ G) :
     (limit.isLimit (parallelPair
       ((MonoidalClosed.internalHom.flip.obj QZMod).map (shiftUpHom B).op) 0))
 
+omit [Finite G] in
 /-- **Characterizing property of `ihomShiftUpKernelIso`** (blueprint
 `foundations:dim-shift`, dual clause, tex line ~695). Dual of
 `ihomShiftDownCokernelIso_hom`. Under the kernel comparison iso
@@ -3218,7 +3222,7 @@ noncomputable def indTensorRightIso (A B : Rep.{v} k G) : ind A ⊗ B ≅ ind (A
     (τ : G) :
     ((indTensorRightIso A B).hom.hom (x ⊗ₜ[k] b)) τ = x τ ⊗ₜ[k] b := by
   classical
-  show (TensorProduct.piLeft k B.V (fun _ : G => A.V) (x ⊗ₜ[k] b)) τ = x τ ⊗ₜ[k] b
+  change (TensorProduct.piLeft k B.V (fun _ : G => A.V) (x ⊗ₜ[k] b)) τ = x τ ⊗ₜ[k] b
   exact piLeft_tmul_apply A B x b τ
 
 /-- **Norm naturality**: `Ind_G(f) ≫ ν = ν ≫ f`. The norm map `ν` sums a

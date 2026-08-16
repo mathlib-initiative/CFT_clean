@@ -60,7 +60,7 @@ universe u
 
 namespace CFT.Foundations
 
-variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Fintype G] (H : Subgroup G)
+variable {k : Type u} [CommRing k] {G : Type u} [Group G] (H : Subgroup G)
 
 /-- The **restricted complete standard resolution** `Res^G_H X_•(G)` as a
 two-sided `ℤ`-indexed chain complex of `↥H`-representations, obtained by
@@ -133,12 +133,13 @@ H.subtype`:
 blueprint.tex `foundations:restr-complete` (Lemma 1.19),
 `foundations:tate-def` (Def. 1.11). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
-theorem free_finite (n : ℤ) :
+theorem free_finite [Finite G] (n : ℤ) :
     Module.Free (MonoidAlgebra k ↥H)
         ((completeStandardComplexRestricted (k := k) H).X n).ρ.asModule ∧
       Module.Finite (MonoidAlgebra k ↥H)
         ((completeStandardComplexRestricted (k := k) H).X n).ρ.asModule := by
   classical
+  have := Fintype.ofFinite G
   -- The free-`↥H`-set hypothesis for `Fin (m+1) → G` (translation on the first
   -- coordinate is free), reused in both branches.
   have hfree : ∀ (m : ℕ) (g : ↥H) (y : Fin (m + 1) → G), g • y = y → g = 1 := by
@@ -186,7 +187,7 @@ proof children of `foundations-10-1-3-1-1-1-1-1-3`:
 * `augmentation_epi` / `coaugmentation_mono` — seam exactness at `k`
   (`foundations-10-1-3-1-1-1-1-1-3-3`). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
-noncomputable def completeStandardResolutionRestricted : CompleteResolution k ↥H where
+noncomputable def completeStandardResolutionRestricted [Finite G] : CompleteResolution k ↥H where
   complex := completeStandardComplexRestricted H
   augmentation := completeStandardComplexRestricted.augmentation H
   coaugmentation := completeStandardComplexRestricted.coaugmentation H

@@ -193,6 +193,7 @@ theorem hTwoZIsoHOneQModZ_naturality :
   exact key.symm
 
 open groupCohomology in
+omit [Finite A] [Finite B] in
 /-- **Degree-1 bridge for inflation along `φ`.**  The induced map
 `hOneQZInduced φ = groupCohomology.map φ (trivialResHom φ ℚ/ℤ) 1` acts on a 1-cocycle
 class `H1π f` of the trivial `B`-module `ℚ/ℤ`, read off through `H1IsoOfIsTrivial`,
@@ -207,13 +208,14 @@ theorem map_apply_H1IsoOfIsTrivial
     (H1IsoOfIsTrivial (QZMod (G := A))).hom
         (hOneQZInduced φ (H1π (QZMod (G := B)) f)) (Additive.ofMul g)
       = (f : B → (QZMod (G := B)).V) (φ g) := by
-  show (H1IsoOfIsTrivial (QZMod (G := A))).hom
+  change (H1IsoOfIsTrivial (QZMod (G := A))).hom
       (groupCohomology.map φ (trivialResHom φ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) 1
         (H1π (QZMod (G := B)) f)) (Additive.ofMul g) = _
   rw [H1π_comp_map_apply]
   exact H1IsoOfIsTrivial_H1π_apply_apply (A := QZMod (G := A))
     (mapCocycles₁ φ (trivialResHom φ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) f) (Additive.ofMul g)
 
+omit [Finite A] [Finite B] in
 /-- `abMapLin φ` on a generator: the class of `g` maps to the class of `φ g`
 (`Abelianization.map_of` under the additive type-tag). -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — abelianization on generators
@@ -224,6 +226,7 @@ theorem abMapLin_ofMul_of (g : A) :
   rw [Abelianization.map_of]
 
 open groupCohomology in
+omit [Finite A] [Finite B] in
 /-- **Naturality of `hOneQModZIsoHom` in the group.** The identification
 `H¹(-,ℚ/ℤ) ≅ Hom(Ab -, ℚ/ℤ)` commutes with inflation along `φ` and precomposition
 with `abMapLin φ`. -/
@@ -240,14 +243,14 @@ theorem hOneQModZIsoHom_naturality :
   -- Both sides are characters of `Aᵃᵇ`; compare them on generators `of g`.
   refine LinearMap.toAddMonoidHom_injective
     (additive_abelianization_hom_ext A _ _ fun g => ?_)
-  show (homQZInduced φ).hom
+  change (homQZInduced φ).hom
         ((hOneQModZIsoHom B).toLinearEquiv.toLinearMap (H1π (QZMod (G := B)) f))
         (Additive.ofMul (Abelianization.of g))
       = (hOneQModZIsoHom A).toLinearEquiv.toLinearMap
           (hOneQZInduced φ (H1π (QZMod (G := B)) f))
           (Additive.ofMul (Abelianization.of g))
   -- LHS: `homQZInduced` is precomposition with `abMapLin φ`; evaluate on the generator.
-  show (hOneQModZIsoHom B).toLinearEquiv.toLinearMap (H1π (QZMod (G := B)) f)
+  change (hOneQModZIsoHom B).toLinearEquiv.toLinearMap (H1π (QZMod (G := B)) f)
         (abMapLin φ (Additive.ofMul (Abelianization.of g)))
       = _
   rw [abMapLin_ofMul_of, hOneQModZIsoHom_apply, homAbelianizationAddEquiv_apply_of,

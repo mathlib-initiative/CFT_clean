@@ -102,7 +102,7 @@ theorem tateδ_comp_isoGroupHomology {S : ShortComplex (Rep k G)} (hS : S.ShortE
     (tateCohomologyIsoGroupHomology S.X₃ i (n + 1) (by rw [hi]; push_cast; ring)).hom
         ≫ groupHomology.δ hS (n + 1) n rfl =
       tateδ hS i ≫
-        (tateCohomologyIsoGroupHomology S.X₁ (i + 1) n (by rw [hi]; push_cast; ring)).hom := by
+        (tateCohomologyIsoGroupHomology S.X₁ (i + 1) n (by rw [hi]; ring)).hom := by
   subst hi
   have h1n : 1 ≤ n := Nat.one_le_iff_ne_zero.2 (NeZero.ne n)
   set e : (ComplexShape.down ℕ).Embedding (ComplexShape.up ℤ) :=
@@ -130,10 +130,10 @@ theorem tateδ_comp_isoGroupHomology {S : ShortComplex (Rep k G)} (hS : S.ShortE
     (p₀' := -((n : ℤ) + 3)) (s₁' := -(n : ℤ))
     (hp₀ := by simp) (hs₁ := by cases n <;> simp)
     (h₀ := by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
-    (h₁ := by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
+    (h₁ := by simp only [he, ComplexShape.embeddingUpIntLE_f]; ring)
     (hp₀' := by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
     (hs₁' := by simp only [he, ComplexShape.embeddingUpIntLE_f]; omega)
-    (hn' := rfl) (hp₀'' := by simp <;> ring) (hs₁'' := by simp <;> ring)
+    (hn' := rfl) (hp₀'' := by simp; ring) (hs₁'' := by simp; ring)
   have nat := HomologicalComplex.HomologySequence.δ_naturality Φ
     hR (groupHomology.map_chainsFunctor_shortExact hS) (n + 1) n rfl
   have nat' : hR.δ (n + 1) n rfl ≫ HomologicalComplex.homologyMap
@@ -145,15 +145,15 @@ theorem tateδ_comp_isoGroupHomology {S : ShortComplex (Rep k G)} (hS : S.ShortE
       (k' := -((n : ℤ) + 2) + 1)
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
-      (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
-      (by simp <;> ring) (by simp <;> ring)
+      (by simp only [he, ComplexShape.embeddingUpIntLE_f]; ring)
+      (by simp; ring) (by simp)
   let R1 := ((S.map (tateComplexFunctor k G)).X₁).restrictionHomologyIso e (n + 1) n (n - 1)
       (by simp) (by cases n <;> simp) (i' := -((n : ℤ) + 2)) (j' := -((n : ℤ) + 2) + 1)
       (k' := -(n : ℤ))
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
-      (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
+      (by simp only [he, ComplexShape.embeddingUpIntLE_f]; ring)
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; omega)
-      (by simp <;> ring) (by simp <;> ring)
+      (by simp) (by simp; ring)
   have hstep : hR.δ (n + 1) n rfl ≫ R1.hom =
       R3.hom ≫ (TateCohomology.map_tateComplexFunctor_shortExact hS).δ
         (-((n : ℤ) + 2)) (-((n : ℤ) + 2) + 1) rfl := step
@@ -170,13 +170,13 @@ theorem tateδ_comp_isoGroupHomology {S : ShortComplex (Rep k G)} (hS : S.ShortE
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
-      (by simp <;> ring) (by simp <;> ring)
+      (by simp) (by simp)
       (by simp) (by simp)
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
-      (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
-      (by simp <;> ring) (by simp <;> ring)
+      (by simp only [he, ComplexShape.embeddingUpIntLE_f]; ring)
+      (by simp; ring) (by simp)
   have tc1 : (tateCohomologyIsoGroupHomology S.X₁ (-((n : ℤ) + 2) + 1) n
-        (by push_cast; ring)).hom
+        (by ring)).hom
       = R1.inv ≫ HomologicalComplex.homologyMap
           (tateComplexConnectData S.X₁).restrictionLEIso.hom n := by
     simp only [tateCohomologyIsoGroupHomology, TateCohomology.isoGroupHomology,
@@ -186,13 +186,13 @@ theorem tateδ_comp_isoGroupHomology {S : ShortComplex (Rep k G)} (hS : S.ShortE
     exact restrictionHomologyIso_congr e (tateComplex S.X₁) n
       (by simp) (by cases n <;> simp)
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
-      (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
+      (by simp only [he, ComplexShape.embeddingUpIntLE_f]; ring)
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; omega)
-      (by simp <;> ring) (by simp <;> ring)
+      (by simp) (by simp)
       (by simp) (by cases n <;> simp)
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; push_cast; ring)
       (by simp only [he, ComplexShape.embeddingUpIntLE_f]; omega)
-      (by simp <;> ring) (by simp <;> ring)
+      (by simp) (by simp; ring)
   have hRδ : hR.δ (n + 1) n rfl
       = R3.hom ≫ (TateCohomology.map_tateComplexFunctor_shortExact hS).δ
           (-((n : ℤ) + 2)) (-((n : ℤ) + 2) + 1) rfl ≫ R1.inv :=
@@ -473,7 +473,7 @@ theorem tateδ_boundary_factor {S : ShortComplex (Rep k G)} (hS : S.ShortExact) 
         (by simp [ComplexShape.embeddingUpIntLE_f])
         (by simp [ComplexShape.embeddingUpIntLE_f])
         (by simp [ComplexShape.embeddingUpIntLE_f])
-        (by simp <;> ring) (by simp <;> ring)).hom ≫
+        (by simp) (by simp)).hom ≫
       tateδ hS (-2) ≫ tateNegOneRestrictionIncl S.X₁ =
     (HomologicalComplex.shortExact_of_degreewise_shortExact
         ((S.map (tateComplexFunctor k G)).map
@@ -513,7 +513,7 @@ theorem tateδ_boundary_factor {S : ShortComplex (Rep k G)} (hS : S.ShortExact) 
       (by simp [ComplexShape.embeddingUpIntLE_f])
       (by simp [ComplexShape.embeddingUpIntLE_f])
       (by simp [ComplexShape.embeddingUpIntLE_f])
-      (by simp <;> ring) (by simp <;> ring)
+      (by simp) (by simp)
   -- Opcycles column (chain-degree 1 / tate-degree -2), a genuine iso per object.
   let O : ∀ X : Rep k G,
       (((tateComplexFunctor k G).obj X).restriction
@@ -535,14 +535,14 @@ theorem tateδ_boundary_factor {S : ShortComplex (Rep k G)} (hS : S.ShortExact) 
             (by simp [ComplexShape.embeddingUpIntLE_f])
             (by simp [ComplexShape.embeddingUpIntLE_f])
             (by simp [ComplexShape.embeddingUpIntLE_f])
-            (by simp <;> ring) (by simp <;> ring)).symm
+            (by simp) (by simp)).symm
           comm₂₃ := (restrictionHomologyIso_inv_homologyMap
             (ComplexShape.embeddingUpIntLE (-1)) ((tateComplexFunctor k G).map S.g)
             2 1 0 (by simp) (by simp)
             (by simp [ComplexShape.embeddingUpIntLE_f])
             (by simp [ComplexShape.embeddingUpIntLE_f])
             (by simp [ComplexShape.embeddingUpIntLE_f])
-            (by simp <;> ring) (by simp <;> ring)).symm }
+            (by simp) (by simp)).symm }
       f₁ :=
         { τ₁ := (O S.X₁).inv
           τ₂ := (O S.X₂).inv
@@ -674,7 +674,7 @@ theorem tateδ_comp_tateNegOneToH0 {S : ShortComplex (Rep k G)} (hS : S.ShortExa
       (by simp [he, ComplexShape.embeddingUpIntLE_f])
       (by simp [he, ComplexShape.embeddingUpIntLE_f])
       (by simp [he, ComplexShape.embeddingUpIntLE_f])
-      (by simp <;> ring) (by simp <;> ring)
+      (by simp) (by simp)
   have tc3 : (tateCohomologyIsoGroupHomology S.X₃ (-2) 1 (by norm_num)).hom
       = R3.inv ≫ HomologicalComplex.homologyMap
           (tateComplexConnectData S.X₃).restrictionLEIso.hom 1 := by
@@ -687,11 +687,11 @@ theorem tateδ_comp_tateNegOneToH0 {S : ShortComplex (Rep k G)} (hS : S.ShortExa
       (by simp [he, ComplexShape.embeddingUpIntLE_f])
       (by simp [he, ComplexShape.embeddingUpIntLE_f])
       (by simp [he, ComplexShape.embeddingUpIntLE_f])
-      (by simp <;> ring) (by simp <;> ring)
+      (by simp) (by simp)
       (by simp) (by simp)
       (by simp [he, ComplexShape.embeddingUpIntLE_f])
       (by simp [he, ComplexShape.embeddingUpIntLE_f])
-      (by simp <;> ring) (by simp <;> ring)
+      (by simp) (by simp)
   have nat' : hR.δ 1 0 rfl ≫ HomologicalComplex.homologyMap
         (tateComplexConnectData S.X₁).restrictionLEIso.hom 0 =
       HomologicalComplex.homologyMap (tateComplexConnectData S.X₃).restrictionLEIso.hom 1 ≫

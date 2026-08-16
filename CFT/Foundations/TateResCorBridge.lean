@@ -100,6 +100,7 @@ noncomputable def coindBarShapiroCochainMap {H : Subgroup G} [Finite ↥H]
         (barChangeOfGroupChainMap H) B ≫
       (groupCohomology.inhomogeneousCochainsIso B).inv
 
+omit [Finite G] in
 /-- **The degree-`0` ordinary Shapiro transport realises `coindIso B 0` on
 homology** (`foundations:shapiro`, Prop. 1.13).  Mathlib's `groupCohomology.coindIso
 B 0`, which is defined via `Ext`/`groupCohomologyIso`, equals the `homologyMap` of
@@ -273,6 +274,7 @@ theorem tateCoindStd_transport_f_zero_default [DecidableEq G] {H : Subgroup G}
   rw [h2] at h1
   simpa using h1.symm
 
+omit [Finite G] in
 /-- **Degree-`0` `H`-hom underlying the bar-resolution Shapiro transport.**
 Collapsing the outer `(inhomogeneousCochainsIso B)` leg of
 `coindBarShapiroCochainMap B` at degree `0`, the value on a `0`-cochain `φ` of the
@@ -333,6 +335,7 @@ theorem inhomogeneousCochainsIso_hom_f_zero_coindBarShapiroCochainMap
           (Rep.coind H.subtype B : Rep.{u, u, u} k G)).symm φ := rfl
   rw [hforward]
 
+omit [Finite G] in
 /-- **Degree-`0` bar-resolution Shapiro transport on a standard generator.**  The
 degree-`0` `H`-hom of `inhomogeneousCochainsIso_hom_f_zero_coindBarShapiroCochainMap`,
 evaluated on the standard generator `Finsupp.single g a` of the degree-`0` bar
@@ -362,6 +365,7 @@ theorem coindBarShapiroCochainMap_hom_f_zero_single
   -- Evaluate the composite `H`-hom on the generator; `resCoindHomEquiv.symm` is eval-at-`1`.
   rfl
 
+omit [Finite G] in
 /-- **Value-at-`default` of the bar-resolution Shapiro transport at degree `0`**
 (`foundations:tate-cor-res`, Prop. 1.20; `foundations:shapiro`, Prop. 1.13).  A
 degree-`0` cochain of `B` is a function `(Fin 0 → ↥H) → B`, hence determined by its
@@ -519,7 +523,7 @@ theorem tateCoindStd_barShapiro_opcyclesSeam_component [DecidableEq G]
   refine LinearMap.ext (fun φ => ?_)
   -- Both transports agree only by defeq at `X 0`; `show` normalizes the goal so both sides
   -- are `p` applied to a degree-`0` cochain of `B`.
-  show p.hom ((κ.f 0).hom φ) = p.hom ((g.f 0).hom φ)
+  change p.hom ((κ.f 0).hom φ) = p.hom ((g.f 0).hom φ)
   -- Route `pOpcycles` through `cochainsIso₀`, so the two degree-`0` cochains are compared
   -- as their values in `↥B` (a degree-`0` cochain of `B` is determined by its value at
   -- `default`, which is exactly `cochainsIso₀.hom`).
@@ -554,12 +558,14 @@ theorem tateCoindStd_barShapiro_opcyclesSeam_component [DecidableEq G]
   have hci : (groupHomology.chainsIso₀ B).hom.hom w = -b := by
     rw [hw, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
       (groupHomology.chainsIso₀ B).inv_hom_id, ModuleCat.hom_id, LinearMap.id_apply]
-  have hpre : (Rep.tateNorm B).hom w = (groupCohomology.cochainsIso₀ B).inv.hom (B.ρ.norm (-b)) := by
+  have hpre : (Rep.tateNorm B).hom w
+      = (groupCohomology.cochainsIso₀ B).inv.hom (B.ρ.norm (-b)) := by
     simp only [Rep.tateNorm, ModuleCat.hom_comp, LinearMap.comp_apply, hci]
     rfl
   rw [hq, ModuleCat.hom_comp, LinearMap.comp_apply, ← hpre,
     show (Rep.tateNorm B) = (tateComplex B).d (-1) 0 from (tateComplex_d_neg_one B).symm]
-  have hz : ((tateComplex B).d (-1) 0 ≫ HomologicalComplex.pOpcycles (tateComplex B) 0).hom w = 0 := by
+  have hz : ((tateComplex B).d (-1) 0 ≫
+      HomologicalComplex.pOpcycles (tateComplex B) 0).hom w = 0 := by
     rw [HomologicalComplex.d_pOpcycles]; simp
   rw [hp, ← LinearMap.comp_apply, ← ModuleCat.hom_comp]
   exact hz
@@ -606,7 +612,6 @@ theorem tateCoindStd_barShapiro_opcyclesSeam [DecidableEq G] {H : Subgroup G}
   -- these are defeq, so `erw` bridges the spelling gap.
   erw [pOpcycles_tateSnakeSeamOpcycles]
   rw [HomologicalComplex.p_opcyclesMap]
-  simp only [tateComplexFunctor_obj]
   -- Remaining pure degree-`0` chain-map component identity mod `tateNorm`:
   --   `κ.f 0 ≫ pOpcycles(tateComplex B) 0
   --      = (coindBarShapiroCochainMap B).f 0 ≫ pOpcycles(tateComplex B) 0`
@@ -762,7 +767,7 @@ theorem tateRes_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
     rw [h2a, ← Category.assoc]
     -- Restate the coinduced object in `resFunctor ⋙ coindFunctor` functor form (defeq)
     -- so the naturality square `hnat` matches syntactically.
-    show ((tateCohomologyFunctor (n : ℤ)).map
+    change ((tateCohomologyFunctor (n : ℤ)).map
             ((Rep.resCoindAdjunction k H.subtype).unit.app A)
           ≫ (tateCohomologyIsoGroupCohomology
               ((resFunctor H.subtype ⋙ coindFunctor k H.subtype).obj A) n).hom)
@@ -876,7 +881,7 @@ theorem tateCor_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
         = (tateCohomologyIsoGroupCohomology (Rep.res H.subtype A) n).hom
             ≫ CFT.Foundations.cor A H n := by
     rw [hnat]
-    simp only [reassoc_of% hti, h2b, Category.assoc]
+    simp only [reassoc_of% hti, h2b]
   -- Transport back across the two defeq bridges `hmap`, `hiso`.
   rw [hmap, hiso]
   exact key

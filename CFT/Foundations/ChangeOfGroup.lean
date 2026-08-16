@@ -335,7 +335,7 @@ noncomputable def infCoinvForward :
     (Coinvariants.mk _ ∘ₗ Coinvariants.mk (A.ρ.comp W.subtype))
     (fun v => by
       refine LinearMap.ext fun x => ?_
-      show Coinvariants.mk _ (Coinvariants.mk (A.ρ.comp W.subtype) (A.ρ v.1 x))
+      change Coinvariants.mk _ (Coinvariants.mk (A.ρ.comp W.subtype) (A.ρ v.1 x))
         = Coinvariants.mk _ (Coinvariants.mk (A.ρ.comp W.subtype) x)
       have hmem : (QuotientGroup.mk' W v.1) ∈ quotOfQuot W V :=
         Subgroup.mem_map_of_mem _ v.2
@@ -351,7 +351,7 @@ noncomputable def infCoinvWLift :
   Coinvariants.lift (A.ρ.comp W.subtype) (Coinvariants.mk (A.ρ.comp V.subtype))
     (fun w => by
       refine LinearMap.ext fun x => ?_
-      show Coinvariants.mk (A.ρ.comp V.subtype) (A.ρ w.1 x)
+      change Coinvariants.mk (A.ρ.comp V.subtype) (A.ρ w.1 x)
         = Coinvariants.mk (A.ρ.comp V.subtype) x
       exact Coinvariants.mk_self_apply (A.ρ.comp V.subtype) ⟨w.1, h w.2⟩ x)
 
@@ -368,20 +368,22 @@ noncomputable def infCoinvInverse :
       refine LinearMap.ext fun y => ?_
       refine Coinvariants.induction_on y fun x => ?_
       obtain ⟨v, hvV, hv⟩ := s.2
-      show infCoinvWLift A W V h
+      change infCoinvWLift A W V h
             ((A.quotientToCoinvariants W).ρ (s : G ⧸ W)
               (Coinvariants.mk (A.ρ.comp W.subtype) x))
           = infCoinvWLift A W V h (Coinvariants.mk (A.ρ.comp W.subtype) x)
       rw [← hv, quotientToCoinvariants_mk_apply A W v x]
-      show Coinvariants.mk (A.ρ.comp V.subtype) (A.ρ v x)
+      change Coinvariants.mk (A.ρ.comp V.subtype) (A.ρ v x)
         = Coinvariants.mk (A.ρ.comp V.subtype) x
       exact Coinvariants.mk_self_apply (A.ρ.comp V.subtype) ⟨v, hvV⟩ x)
 
+omit [V.Normal] in
 @[simp]
 lemma infCoinvForward_mk (x : A.V) :
     infCoinvForward A W V (Coinvariants.mk (A.ρ.comp V.subtype) x)
       = Coinvariants.mk _ (Coinvariants.mk (A.ρ.comp W.subtype) x) := rfl
 
+omit [V.Normal] in
 @[simp]
 lemma infCoinvInverse_mk_mk (x : A.V) :
     infCoinvInverse A W V h
@@ -406,10 +408,12 @@ noncomputable def infCoinvCoeffLinearEquiv :
     refine Coinvariants.induction_on yw fun x => ?_
     rfl
 
+omit [V.Normal] in
 @[simp]
 lemma infCoinvCoeffLinearEquiv_apply (z : Coinvariants (A.ρ.comp V.subtype)) :
     infCoinvCoeffLinearEquiv A W V h z = infCoinvForward A W V z := rfl
 
+omit [V.Normal] in
 @[simp]
 lemma infCoinvCoeffLinearEquiv_symm_apply
     (y : Coinvariants ((A.quotientToCoinvariants W).ρ.comp (quotOfQuot W V).subtype)) :
@@ -443,11 +447,10 @@ noncomputable def infCoinvCoeffIso :
     have he : (infTransEquiv W V h)
         ((QuotientGroup.mk' W a : G ⧸ W) : (G ⧸ W) ⧸ quotOfQuot W V)
         = (QuotientGroup.mk' V a : G ⧸ V) := by
-      have := QuotientGroup.quotientQuotientEquivQuotientAux_mk_mk W V h a
-      simpa [infTransEquiv, QuotientGroup.quotientQuotientEquivQuotient,
-        QuotientGroup.mk'_apply] using this
+      simp [infTransEquiv, QuotientGroup.quotientQuotientEquivQuotient,
+        QuotientGroup.mk'_apply]
     -- LHS: forward of the `A_V`-action; RHS: the `V/W`-action of the forward.
-    show infCoinvForward A W V
+    change infCoinvForward A W V
           ((A.quotientToCoinvariants V).ρ
             ((infTransEquiv W V h)
               ((QuotientGroup.mk' W a : G ⧸ W) : (G ⧸ W) ⧸ quotOfQuot W V))
@@ -794,7 +797,11 @@ theorem conj_mul (A : Rep k G) (H : Subgroup G) (σ τ : G) (n : ℕ) :
   congr 1
   rw [res_transport]
   ext x
-  simp [conjCoeff, LinearMap.intertwiningMap_of_isIntertwiningMap]
+  simp only [MulEquiv.toMonoidHom_eq_coe, res_obj_ρ, conjCoeff,
+    LinearMap.intertwiningMap_of_isIntertwiningMap, ConcreteCategory.hom_ofHom,
+    IntertwiningMap.coe_eq_toLinearMap, Rep.hom_comp, IntertwiningMap.comp_toLinearMap,
+    LinearMap.coe_comp, IntertwiningMap.coe_toLinearMap, Function.comp_apply, map_mul,
+    Module.End.mul_apply]
   erw [hom_eqToHom_res_apply, hom_eqToHom_incl_apply]
   exact conjSubgroup_conjSubgroup H σ τ
 
@@ -910,6 +917,7 @@ theorem conjQuotHom_coe (g : G) :
   congr 1
   change σ⁻¹ * g * σ⁻¹⁻¹ = σ⁻¹ * g * σ; group
 
+omit [H.Normal] in
 /-- `a ↦ σ·a` carries `Aᴴ` into `A^{σHσ⁻¹}`: if `a` is `H`-invariant then, for
 `s = σhσ⁻¹ ∈ σHσ⁻¹`, `ρ(s)(σ·a) = ρ(σhσ⁻¹σ)a = ρ(σh)a = σ·(ρ(h)a) = σ·a`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18)
@@ -933,6 +941,7 @@ noncomputable def conjQuotCoeffLinear :
       (Representation.invariants (A.ρ.comp (conjSubgroup H σ).subtype)) :=
   ((A.ρ σ).comp (Submodule.subtype _)).codRestrict _ (conjQuot_smul_mem A H σ)
 
+omit [H.Normal] in
 @[simp]
 theorem conjQuotCoeffLinear_val
     (x : Representation.invariants (A.ρ.comp H.subtype)) :

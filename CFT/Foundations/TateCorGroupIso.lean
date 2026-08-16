@@ -136,19 +136,19 @@ noncomputable def coindRelabelEquiv :
         have hx := (Representation.mem_coindV H₂.subtype (Rep.res H₂.subtype B).ρ x.1).1 x.2
           ⟨e (s : G₁), hmem⟩ (e g₁)
         have hφ := Rep.hom_comm_apply φ.hom (s : G₁) (x.1 (e g₁))
-        simp only [MonoidHom.coe_coe, MonoidHom.comp_apply, Subgroup.coe_subtype,
-          MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] at hx hφ ⊢
+        simp only [MonoidHom.comp_apply, Subgroup.coe_subtype,
+          MulEquiv.coe_toMonoidHom] at hx hφ ⊢
         rw [map_mul, hx]
         exact hφ⟩
       invFun := fun y => ⟨fun g₂ => φ.inv.hom (y.1 (e.symm g₂)), by
         intro t g₂
         have hmem : (e.symm (t : G₂)) ∈ H₂.comap e.toMonoidHom := by
-          rw [Subgroup.mem_comap]; simpa using t.2
+          rw [Subgroup.mem_comap]; simp
         have hy := (Representation.mem_coindV (H₂.comap e.toMonoidHom).subtype
           (Rep.res (H₂.comap e.toMonoidHom).subtype A).ρ y.1).1 y.2
           ⟨e.symm (t : G₂), hmem⟩ (e.symm g₂)
         have hφ := Rep.hom_comm_apply φ.inv (e.symm (t : G₂)) (y.1 (e.symm g₂))
-        simp only [MonoidHom.coe_coe, MonoidHom.comp_apply, Subgroup.coe_subtype,
+        simp only [MonoidHom.comp_apply, Subgroup.coe_subtype,
           MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] at hy hφ ⊢
         rw [map_mul, hy]
         exact hφ⟩
@@ -169,7 +169,7 @@ noncomputable def coindRelabelEquiv :
     (by
       intro g₁
       refine LinearMap.ext fun x => Subtype.ext (funext fun g₁' => ?_)
-      show φ.hom.hom (x.1 (e g₁' * e g₁)) = φ.hom.hom (x.1 (e (g₁' * g₁)))
+      change φ.hom.hom (x.1 (e g₁' * e g₁)) = φ.hom.hom (x.1 (e (g₁' * g₁)))
       rw [map_mul])
 
 /-- **The coind-level relabeling coefficient isomorphism**, packaged as an iso in
@@ -247,7 +247,7 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
   simp only [LinearMap.coe_comp, Function.comp_apply]
   -- LHS: coset sum over `H₁\G₁`; RHS: `φ` of the `H₂\G₂` coset sum.
   rw [htraceA, htraceB, map_sum]
-  simp only [coindRelabelIso_hom_apply, Representation.IntertwiningMap.toLinearMap_apply]
+  simp only [Representation.IntertwiningMap.toLinearMap_apply]
   -- Reindex the RHS sum along `δ`.
   rw [← Equiv.sum_comp δ
     (fun p : Quotient (QuotientGroup.rightRel H₂) =>
@@ -269,7 +269,7 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
     simpa [Rep.coe_res_obj_ρ'] using this
   -- The φ-intertwining moves `B.ρ (e ·)` to `A.ρ ·`.
   have hφ := Rep.hom_comm_apply φ.hom ((q.out)⁻¹) (x.1 (e q.out))
-  simp only [MonoidHom.coe_coe, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at hφ
+  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at hφ
   rw [hxeq, ← Module.End.mul_apply, ← map_mul]
   have hcoe : ((δ q).out)⁻¹ * (hh : G₂)⁻¹ = (e q.out)⁻¹ := by
     have : (hh : G₂) * (δ q).out = e q.out := by
@@ -306,6 +306,7 @@ theorem restrictedCor_comp_tateComplexIsoOfCompatiblePair [Finite ↥H₂]
     relabelTate_naturality e (coindResTrace B H₂)]
   exact Category.assoc _ _ _
 
+omit [Finite G₁] [Finite G₂] in
 /-- **The res-analog of `coindResTrace_comp_coindRelabelIso`: the adjunction unit
 commutes with relabeling.**  The unit `η_B : B ⟶ Coind^{↥H₂}_{G₂}(Res_{H₂} B)` of
 the `Res ⊣ Coind` adjunction, relabeled along `e`, intertwines through the
@@ -324,9 +325,8 @@ lemma unit_comp_coindRelabelIso :
   refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun x => ?_))
   refine Subtype.ext (funext fun g₁ => ?_)
   simp only [Rep.hom_comp_toLinearMap, LinearMap.coe_comp, Function.comp_apply,
-    Representation.IntertwiningMap.toLinearMap_apply, coindRelabelIso_hom_apply,
-    Rep.resCoindAdjunction, Adjunction.mkOfHomEquiv_unit_app,
-    Rep.resCoindToHom_hom_apply_coe, Rep.hom_id]
+    Representation.IntertwiningMap.toLinearMap_apply,
+    Rep.resCoindAdjunction, Adjunction.mkOfHomEquiv_unit_app]
   -- Goal reduces to `A.ρ g₁ (φ x) = φ (B.ρ (e g₁) x)`, the `φ`-intertwining.
   have hφ := Rep.hom_comm_apply φ.hom g₁ x
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at hφ
@@ -400,7 +400,7 @@ noncomputable def coeffRelabelHomEquiv (Q : Rep k ↥H₂) :
           rw [← compatiblePairSubEquiv_coe_apply e H₂ t, hs]
         have hg := Rep.hom_comm_apply g t v
         have hφ := Rep.hom_comm_apply φ.inv (t : G₁) (g.hom v)
-        simp only [Rep.coe_res_obj_ρ', MonoidHom.comp_apply, MonoidHom.coe_coe,
+        simp only [MonoidHom.comp_apply,
           MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype, hs, hes,
           LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply] at hg hφ ⊢
         rw [hg, hφ] }
@@ -412,17 +412,17 @@ noncomputable def coeffRelabelHomEquiv (Q : Rep k ↥H₂) :
           (compatiblePairSubEquiv_coe_apply e H₂ t).symm
         have hh := Rep.hom_comm_apply h (compatiblePairSubEquiv e H₂ t) v
         have hφ := Rep.hom_comm_apply φ.hom (t : G₁) (h.hom v)
-        simp only [Rep.coe_res_obj_ρ', MonoidHom.comp_apply, MonoidHom.coe_coe,
+        simp only [MonoidHom.comp_apply,
           MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype, hes,
           LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply] at hh hφ ⊢
         rw [hh, hφ] }
   map_add' g₁ g₂ := by
     refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun v => ?_))
-    show φ.inv.hom (g₁.hom v + g₂.hom v) = φ.inv.hom (g₁.hom v) + φ.inv.hom (g₂.hom v)
+    change φ.inv.hom (g₁.hom v + g₂.hom v) = φ.inv.hom (g₁.hom v) + φ.inv.hom (g₂.hom v)
     rw [map_add]
   map_smul' r g := by
     refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun v => ?_))
-    show φ.inv.hom (r • g.hom v) = r • φ.inv.hom (g.hom v)
+    change φ.inv.hom (r • g.hom v) = r • φ.inv.hom (g.hom v)
     rw [map_smul]
   left_inv g := by
     refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun v => ?_))
@@ -500,6 +500,7 @@ with. -/
               ((completeStandardComplexRestricted (k := k) H₂).X n)).symm g :=
   rfl
 
+omit [Finite G₁] [Finite G₂] [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Crux correspondence: `coindRelabelIso` corresponds to the subgroup relabel
 `(e', φ')` under the `Res ⊣ Coind` Yoneda iso `resCoindYonedaIso`.**
 
@@ -536,6 +537,7 @@ theorem resCoindYonedaIso_coindRelabelIso_app (P : Rep k G₂)
   change φ.hom.hom (f.hom (P.ρ (e (1 : G₁)) c)) = φ.hom.hom (f.hom c)
   simp only [map_one, Module.End.one_apply]
 
+omit [Finite G₁] [Finite G₂] [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Coefficient (Hom-side) square of the coind Tate/restricted-Hom relabel, degreewise.**
 For any `G₂`-representation `P`, `G₁`-representation `Q`, resolution-relabel iso
 `resΦ : Res_e P ≅ Q`, and restricted cochain `fe : P ⟶ coind_{H₂}(Res B)`: transporting
@@ -708,6 +710,7 @@ attribute [local instance 10000] Fintype.ofFinite
 -- The many cross-shape (`up ℤ` / `(down ℤ).symm`) defeq checks in the three-factor
 -- transport splice are expensive; raise the heartbeat limit for this assembly.
 set_option maxHeartbeats 400000 in
+-- large cross-shape defeq checks across the three-factor transport splice
 set_option backward.isDefEq.respectTransparency true in
 /-- **Group-relabel naturality of the Tate-Shapiro / resolution-independence
 bridge `tateCohomologyCoindIso`.**  The homology-level content underlying

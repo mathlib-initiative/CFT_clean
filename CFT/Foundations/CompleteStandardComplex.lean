@@ -59,17 +59,21 @@ noncomputable def completeStandardComplex : ChainComplex (Rep k H) ℤ :=
 
 namespace completeStandardComplex
 
+omit [Fintype H] in
 /-- In non-negative degrees the glued complex is the positive half. -/
 @[simp] lemma X_ofNat (n : ℕ) :
     (completeStandardComplex k H).X (n : ℤ) = (Rep.standardComplex k H).X n := rfl
 
+omit [Fintype H] in
 /-- In strictly-negative degrees `-1-n` the glued complex is the negative half. -/
 @[simp] lemma X_negSucc (n : ℕ) :
     (completeStandardComplex k H).X (Int.negSucc n) = (dualStandardComplex k H).X n := rfl
 
+omit [Fintype H] in
 @[simp] lemma X_zero :
     (completeStandardComplex k H).X 0 = (Rep.standardComplex k H).X 0 := rfl
 
+omit [Fintype H] in
 @[simp] lemma X_negOne :
     (completeStandardComplex k H).X (-1) = (dualStandardComplex k H).X 0 := rfl
 
@@ -85,18 +89,22 @@ noncomputable def coaugmentation :
     Rep.trivial k H k ⟶ (completeStandardComplex k H).X (-1) :=
   completeCoseam k H
 
+omit [Fintype H] in
 /-- The **norm seam** differential `∂₀ = ε ≫ μ : X₀ ⟶ X₋₁`. -/
 @[simp] lemma d_zero_negOne :
     (completeStandardComplex k H).d 0 (-1) = completeSeam k H := rfl
 
+omit [Fintype H] in
 /-- The seam identity `∂₀ = ε ≫ μ` at the level of the assembled complex. -/
 lemma d_zero_negOne_eq :
     (completeStandardComplex k H).d 0 (-1) = augmentation k H ≫ coaugmentation k H := rfl
 
+omit [Fintype H] in
 /-- The differentials in the positive half agree with `Rep.standardComplex`. -/
 @[simp] lemma d_ofNat (n m : ℕ) :
     (completeStandardComplex k H).d (n : ℤ) (m : ℤ) = (Rep.standardComplex k H).d n m := rfl
 
+omit [Fintype H] in
 /-- The differentials in the negative half agree with `dualStandardComplex`. -/
 @[simp] lemma d_negSucc (n m : ℕ) :
     (completeStandardComplex k H).d (Int.negSucc n) (Int.negSucc m)

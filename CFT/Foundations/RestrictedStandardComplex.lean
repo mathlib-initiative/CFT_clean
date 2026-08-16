@@ -28,7 +28,7 @@ namespace CFT.Foundations
 
 universe u
 
-variable {k G : Type u} [CommRing k] [Group G] [Fintype G]
+variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
 /-- The **restricted standard resolution** `Res^G_H X_.(G)` -- the positive part
 `X_n = Z[G^{n+1}]` of the complete standard resolution
@@ -49,13 +49,12 @@ representatives) and `G` is finite.  Freeness is expressed through the
 representation `X_n` restricted to `H`. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) -- free Gamma-set gives free module
 theorem ofMulAction_asModule_free_finite {Γ Y : Type u} [Group Γ] [MulAction Γ Y]
-    [Fintype Y] (hfree : ∀ (g : Γ) (y : Y), g • y = y → g = 1) :
+    [Finite Y] (hfree : ∀ (g : Γ) (y : Y), g • y = y → g = 1) :
     Module.Free (MonoidAlgebra k Γ) (Representation.ofMulAction k Γ Y).asModule ∧
       Module.Finite (MonoidAlgebra k Γ) (Representation.ofMulAction k Γ Y).asModule := by
   classical
   -- `Ω` is the set of `Γ`-orbits on `Y`.
   let Ω := MulAction.orbitRel.Quotient Γ Y
-  haveI : Finite Y := Finite.of_fintype Y
   haveI : Finite Ω :=
     Finite.of_surjective _ (Quotient.mk''_surjective (s₁ := MulAction.orbitRel Γ Y))
   haveI : Fintype Ω := Fintype.ofFinite Ω
@@ -91,7 +90,7 @@ theorem ofMulAction_asModule_free_finite {Γ Y : Type u} [Group Γ] [MulAction �
       rw [MulAction.orbitRel_apply, MulAction.mem_orbit_iff] at hrel
       obtain ⟨h, hh⟩ := hrel
       refine ⟨(Quotient.mk'' y, h⁻¹), ?_⟩
-      show h⁻¹ • (Quotient.mk'' y : Ω).out = y
+      change h⁻¹ • (Quotient.mk'' y : Ω).out = y
       rw [← hh, ← mul_smul, inv_mul_cancel, one_smul]
   let e : Ω × Γ ≃ Y := Equiv.ofBijective f hbij
   -- Underlying `k`-linear equivalence `(Ω →₀ Γ →₀ k) ≃ₗ[k] (Y →₀ k)`.

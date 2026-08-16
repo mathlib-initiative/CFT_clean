@@ -82,6 +82,7 @@ noncomputable def completeStandardRestrictedPosResolution :
     ProjectiveResolution (Rep.trivial k ↥K k) :=
   (Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.standardResolution k G)
 
+omit [Finite G] [Finite ↥K] [DecidableEq ↥K] in
 /-- The complex of `completeStandardRestrictedPosResolution K` at a nonnegative
 degree `n : ℕ` is definitionally the degree-`(n : ℤ)` object of
 `completeStandardComplexRestricted K`. -/
@@ -89,12 +90,14 @@ lemma completeStandardRestrictedPosResolution_complex_X_ofNat (n : ℕ) :
     (completeStandardRestrictedPosResolution (k := k) (G := G) K).complex.X n
       = (CFT.Foundations.completeStandardComplexRestricted K).X (n : ℤ) := rfl
 
+omit [Finite G] [Finite ↥K] [DecidableEq ↥K] in
 /-- The differentials of `completeStandardRestrictedPosResolution K` in
 nonnegative degrees are definitionally those of `completeStandardComplexRestricted K`. -/
 lemma completeStandardRestrictedPosResolution_complex_d_ofNat (n m : ℕ) :
     (completeStandardRestrictedPosResolution (k := k) (G := G) K).complex.d n m
       = (CFT.Foundations.completeStandardComplexRestricted K).d (n : ℤ) (m : ℤ) := rfl
 
+omit [Finite G] [Finite ↥K] [DecidableEq ↥K] in
 /-- The `coinvariantsTensorObj` over `C := Rep.res K.subtype A` of the positive
 resolution complex agrees, in each nonnegative degree `n : ℕ`, with the
 `coinvariantsTensorObj` of the nonnegative-degree part of

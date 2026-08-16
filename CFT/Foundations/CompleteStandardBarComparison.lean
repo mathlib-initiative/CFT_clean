@@ -83,6 +83,7 @@ noncomputable def completeStandardBarIsoPos (n : ℕ) :
   HomologicalComplex.Hom.isoApp (completeStandardBarIso k H) n
     ≪≫ eqToIso (completeStandardComplex.X_ofNat k H n).symm
 
+omit [Finite H] in
 -- blueprint.tex foundations:tate-def (Def. 1.11)
 /-- **Mathlib's packaging of the bar-resolution augmentation.**  By definition of
 `Rep.barResolution`, its augmentation `π` factors through the comparison
@@ -94,6 +95,7 @@ theorem barResolution_π_eq :
   rfl
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
+omit [Finite H] in
 /-- **Augmentation commutation at degree `0`.**  The degree-`0` component of the
 explicit comparison map, followed by the complete standard resolution's
 augmentation `ε : X₀ ⟶ k` (`completeStandardComplex.augmentation`, definitionally

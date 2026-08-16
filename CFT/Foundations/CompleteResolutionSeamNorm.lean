@@ -55,6 +55,7 @@ private lemma sum_ite_smul_eq (c d : Fin 1 → H) :
   rw [Finset.sum_ite_eq' Finset.univ (d 0 * (c 0)⁻¹) (fun _ => (1 : k))]
   simp
 
+omit [Group H] [Fintype H] in
 /-- Value of the dual-basis map on standard basis vectors. -/
 private lemma toDual_single (s t : Fin 1 → H) :
     (Finsupp.basisSingleOne (ι := Fin 1 → H) (R := k)).toDual
@@ -78,6 +79,7 @@ standard basis; see the final theorem for the coefficient comparison.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
 
+omit [Fintype H] [DecidableEq H] in
 /-- The underlying `k`-linear map of `completeCoseam` is the flipped curry of the
 tensor-level seam.  This rewrites the (internal-hom carrier) value
 `μ(a)` into a genuine `k`-linear functional `X₀.V →ₗ[k] k`. -/
@@ -87,6 +89,7 @@ private lemma completeCoseam_toLinearMap (a : k) :
   rw [completeCoseam, MonoidalClosed.curry, homEquiv_def]
   rfl
 
+omit [Fintype H] [DecidableEq H] in
 /-- The underlying `k`-linear map of the norm seam factors as `μ ∘ ε`.  Stated as an
 equality of `k`-linear maps into the (defeq) internal-hom carrier; proved by `rfl`
 to bridge `(dualStandardComplex k H).X 0 = (ihom X₀).obj (trivial)`. -/
@@ -95,6 +98,7 @@ private lemma completeSeam_hom_apply (v : (Rep.standardComplex k H).X 0) :
       = (completeCoseam k H).hom.toLinearMap ((Rep.standardComplex.ε k H).hom.toLinearMap v) :=
   rfl
 
+omit [Fintype H] [DecidableEq H] in
 /-- The coaugmentation functional `μ(1)` is the augmentation functional `ε`:
 `((curry φ).flip 1) = ε`, since `φ(y ⊗ 1) = ε(y)`. -/
 private lemma completeSeam_functional :
@@ -104,6 +108,7 @@ private lemma completeSeam_functional :
   rw [LinearMap.flip_apply, TensorProduct.curry_apply, completeSeamTensor_hom_tmul]
   exact mul_one _
 
+omit [Fintype H] [DecidableEq H] in
 /-- The augmentation `ε` sends each basis vector `single d 1` to `1`. -/
 private lemma augmentation_single (d : Fin 1 → H) :
     (Rep.standardComplex.ε k H).hom.toLinearMap (Finsupp.single d 1) = 1 := by

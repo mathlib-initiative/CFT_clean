@@ -106,11 +106,11 @@ lemma freeLift_hom_comp {α : Type u} {M N : Rep k G} (ψ : M ⟶ N) (x : α →
   apply LinearMap.ext
   intro c
   induction c using Finsupp.induction_linear with
-  | zero => simp only [map_zero, LinearMap.comp_apply]
+  | zero => simp only [map_zero]
   | add u v hu hv => simp only [map_add, LinearMap.comp_apply] at hu hv ⊢; rw [hu, hv]
   | single a b =>
     induction b using Finsupp.induction_linear with
-    | zero => simp only [Finsupp.single_zero, map_zero, LinearMap.comp_apply]
+    | zero => simp only [Finsupp.single_zero, map_zero]
     | add u v hu hv =>
       simp only [Finsupp.single_add, map_add, LinearMap.comp_apply] at hu hv ⊢; rw [hu, hv]
     | single g r =>
@@ -161,12 +161,12 @@ theorem shPhi_naturality (H : Subgroup G) {A B : Rep k H} (f : A ⟶ B) :
     HomologicalComplex.Hom.isoOfComponents_inv_f,
     linYonedaMap, ModuleCat.hom_comp, LinearMap.comp_apply,
     groupCohomology.cochainsMap_id_f_hom_eq_compLeft,
-    LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+    LinearEquiv.toModuleIso_inv]
   erw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
     ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom]
   -- Both sides are now `Rep.Hom`s (elements of the linear-Yoneda hom-modules). Restate in
   -- clean categorical form and discharge by the two constituent naturalities.
-  show (Rep.resCoindHomEquiv H.subtype (free k G (Fin i → G)) B).symm
+  change (Rep.resCoindHomEquiv H.subtype (free k G (Fin i → G)) B).symm
         ((Rep.freeLiftLEquiv k G (Fin i → G) ((coindFunctor k H.subtype).obj B)).symm
           (fun j => ((coindFunctor k H.subtype).map f).hom (x j)))
       = (Rep.resCoindHomEquiv H.subtype (free k G (Fin i → G)) A).symm
@@ -254,7 +254,8 @@ and replacing the two naturality squares with the two δ-squares:
     `HomologicalComplex.HomologySequence.δ_naturality` for the `linYonedaPrecomp`
     morphism of the two linearYoneda short exact sequences to rewrite
     `δ_shRes` into `δ_barLinYoneda`, cancelling the `isoExt` round-trip.
--- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison δ-compatibility (isoExt-Ext square) -/
+-- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison δ-compatibility
+-- (isoExt-Ext square) -/
 theorem groupCohomologyIsoExt_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep k ↥H)}
     (hY : Y.ShortExact) (n : ℕ) :
     (groupCohomologyIsoExt Y.X₃ n).inv ≫ groupCohomology.δ hY n (n + 1) rfl =
@@ -262,7 +263,7 @@ theorem groupCohomologyIsoExt_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep 
   -- Expose `groupCohomology.δ` as the homology connecting map of the cochains SES
   -- (definitionally equal), so it is typed in `homology (inhomogeneousCochains _)`
   -- and matches the `inhomogeneousCochainsIso` comparison isos below.
-  show (groupCohomologyIsoExt Y.X₃ n).inv ≫
+  change (groupCohomologyIsoExt Y.X₃ n).inv ≫
       (groupCohomology.map_cochainsFunctor_shortExact hY).δ n (n + 1) rfl =
     extδ H hY n ≫ (groupCohomologyIsoExt Y.X₁ (n + 1)).inv
   -- Ext-computation comparison isos on the bar resolution of `↥H`.
@@ -324,10 +325,10 @@ theorem groupCohomologyIsoExt_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep 
     rfl
   -- Assemble exactly as `groupCohomologyIsoExt_inv_naturality'`.
   have hgA : (groupCohomologyIsoExt Y.X₃ n).inv = eA.hom ≫ qA.inv := by
-    show (qA ≪≫ eA.symm).inv = eA.hom ≫ qA.inv
+    change (qA ≪≫ eA.symm).inv = eA.hom ≫ qA.inv
     simp
   have hgB : (groupCohomologyIsoExt Y.X₁ (n + 1)).inv = eB.hom ≫ qB.inv := by
-    show (qB ≪≫ eB.symm).inv = eB.hom ≫ qB.inv
+    change (qB ≪≫ eB.symm).inv = eB.hom ≫ qB.inv
     simp
   have step : qA.inv ≫ Hcm = HLY ≫ qB.inv := by
     erw [Iso.inv_comp_eq, ← Category.assoc, ← sqa, Category.assoc, Iso.hom_inv_id,
@@ -367,7 +368,8 @@ restricted bar resolution is natural in the coefficient `H`-module `A`: the
 postcomposition map `linYonedaMap` on `Hom(Res(H)(bar), -)` corresponds, across
 the inverse isomorphisms, to the coefficient-functorial map `cochainsMap (id) f`
 on `Hⁿ(H, -)`. Assembled from the two constituent squares `isoExt_inv_naturality`
-and `groupCohomologyIsoExt_inv_naturality` via `groupCohomologyIso = groupCohomologyIsoExt ≪≫ isoExt`.
+and `groupCohomologyIsoExt_inv_naturality` via
+`groupCohomologyIso = groupCohomologyIsoExt ≪≫ isoExt`.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison naturality -/
 theorem groupCohomologyIso_inv_naturality (H : Subgroup G) {A B : Rep k H}
     (f : A ⟶ B) (n : ℕ) :
@@ -746,7 +748,7 @@ induced-of-restricted functor. Naturality is the direct coset-sum computation
 noncomputable def shCounitNatTrans :
     (Rep.resFunctor H.subtype ⋙ Rep.coindFunctor k H.subtype) ⟶ 𝟭 (Rep k G) where
   app B := shCounit H B
-  naturality A A' φ := shCounit_naturality H φ
+  naturality _ _ φ := shCounit_naturality H φ
 
 @[simp]
 lemma shCounitNatTrans_app (B : Rep k G) :
@@ -1126,7 +1128,8 @@ dimension-shift step `tateCor_tateSh_eq_succ_of`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — acyclicity of the shift-up middle
 theorem isZero_tateCohomology_coindRes_ind (B : Rep k G) (H : Subgroup G)
     [Finite G] [Finite ↥H] (m : ℤ) :
-    Limits.IsZero (tateCohomology (indH (k := k) (G := G) H (Rep.res H.subtype (CFT.Foundations.ind B))) m) := by
+    Limits.IsZero (tateCohomology
+      (indH (k := k) (G := G) H (Rep.res H.subtype (CFT.Foundations.ind B))) m) := by
   refine Limits.IsZero.of_iso ?_ (tateSh H (Rep.res H.subtype (CFT.Foundations.ind B)) m)
   exact isZero_tateCohomology_ind B H m
 
@@ -1376,8 +1379,7 @@ theorem sh_zero :
           (Rep.freeLiftLEquiv k ↥H (Fin 0 → ↥H) A)
           (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w)) default
       rw [hround] at hevalA
-      simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
-        LinearEquiv.funUnique_apply]
+      simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom]
       exact hevalA.symm
     -- `evalG` : the forward `inhomogeneousCochainsIso` reads a cochain at its generators.
     have evalG : ∀ (c : (Fin 0 → G) → (Rep.coind H.subtype A)) (j : Fin 0 → G),
@@ -1391,12 +1393,12 @@ theorem sh_zero :
     -- Unfold `Θ.f 0` as the composite of its three degree-0 components applied to `c`.
     have hshphi : ((shPhi H A).f 0).hom c
         = (Rep.resCoindHomEquiv H.subtype (Rep.free k G (Fin 0 → G)) A).symm
-            (((groupCohomology.inhomogeneousCochainsIso (Rep.coind H.subtype A)).hom.f 0).hom c) := by
+            (((groupCohomology.inhomogeneousCochainsIso
+              (Rep.coind H.subtype A)).hom.f 0).hom c) := by
       simp only [shPhi, Iso.trans_hom, Iso.symm_hom, HomologicalComplex.comp_f,
         groupCohomology.linearYonedaObjResProjectiveResolutionIso,
         HomologicalComplex.Hom.isoOfComponents_inv_f,
-        ModuleCat.hom_comp, LinearMap.comp_apply,
-        LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+        LinearEquiv.toModuleIso_inv]
       rfl
     -- LHS
     simp only [hΘ, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
@@ -1444,7 +1446,7 @@ theorem sh_zero :
   have hglue := homologyπ_comp_groupCohomologyIso_inv_H0Iso A (shRes H) φ
     (by rw [hφ]; exact barChangeOfGroupChainMap_lifts_id H)
   -- Normalise `coind H.subtype A` to the functor form used by `shPhi`.
-  show (groupCohomology.H0Iso ((coindFunctor k H.subtype).obj A)).inv ≫ (sh H A 0).hom ≫
+  change (groupCohomology.H0Iso ((coindFunctor k H.subtype).obj A)).inv ≫ (sh H A 0).hom ≫
       (groupCohomology.H0Iso A).hom = ModuleCat.ofHom (shEval1 H A)
   rw [Iso.inv_comp_eq, sh_hom]
   haveI : Epi ((inhomogeneousCochains ((coindFunctor k H.subtype).obj A)).homologyπ 0) :=

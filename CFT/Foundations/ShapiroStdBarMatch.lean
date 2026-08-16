@@ -94,6 +94,7 @@ lemma gci_barRes_inv {G : Type u} [Group G] (B : Rep k G) (n : ℕ) :
     rw [groupCohomologyIso_barResolution_hom, HomologicalComplex.homologyMapIso_hom]
   rw [this, HomologicalComplex.homologyMapIso_inv]
 
+omit [Finite G] in
 /-- `homologyMap` of `shPhi`, factored through `inhomogeneousCochainsIso (coind B)` and
 the Shapiro coefficient iso `linearYonedaObjResProjectiveResolutionIso`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13)
@@ -106,6 +107,7 @@ lemma homologyMap_shPhi_expand (H : Subgroup G) (B : Rep k ↥H) (n : ℕ) :
               (Rep.barResolution k G) B).inv n :=
   HomologicalComplex.homologyMap_comp _ _ n
 
+omit [Finite G] in
 /-- The coind-side `groupCohomologyIso` inverse followed by `homologyMap (shPhi)`
 collapses to `homologyMap` of the Shapiro coefficient iso inverse: the
 `inhomogeneousCochainsIso (coind B)` round-trip cancels. -/
@@ -121,6 +123,7 @@ lemma gci_coind_comp_shPhi (H : Subgroup G) (B : Rep k ↥H) (n : ℕ) :
     ← HomologicalComplex.homologyMapIso_inv, ← HomologicalComplex.homologyMapIso_hom]
   erw [Iso.inv_hom_id_assoc]
 
+omit [Finite G] in
 /-- Reassociated form of `gci_coind_comp_shPhi`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13)
 lemma gci_coind_comp_shPhi_assoc (H : Subgroup G) (B : Rep k ↥H) (n : ℕ)
@@ -209,7 +212,8 @@ theorem homologyMap_ThetaStd_transport_naturality_residual
             ((NatIso.mapHomologicalComplex (resCoindYonedaIso B)
               (ComplexShape.down ℕ).symm).inv.app ((Rep.standardComplex k G).op)) n
           ≫ HomologicalComplex.homologyMap
-              ((((Rep.resFunctor H.subtype).op ⋙ (linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex
+              ((((Rep.resFunctor H.subtype).op ⋙
+                (linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex
                 (ComplexShape.down ℕ).symm).map barStdComparisonOpMap) n
             ≫ HomologicalComplex.homologyMap
                 ((NatIso.mapHomologicalComplex (resCoindYonedaIso B)
@@ -223,7 +227,8 @@ theorem homologyMap_ThetaStd_transport_naturality_residual
           ((NatIso.mapHomologicalComplex (resCoindYonedaIso B)
             (ComplexShape.down ℕ).symm).inv.app ((Rep.standardComplex k G).op)) n
         ≫ HomologicalComplex.homologyMap
-            ((((Rep.resFunctor H.subtype).op ⋙ (linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex
+            ((((Rep.resFunctor H.subtype).op ⋙
+              (linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex
               (ComplexShape.down ℕ).symm).map barStdComparisonOpMap) n
       = HomologicalComplex.homologyMap
             (linYonedaObjMapIso (Rep.barComplex.isoStandardComplex k G)
@@ -242,7 +247,8 @@ theorem homologyMap_ThetaStd_transport_naturality_residual
     -- reduce under `instances` transparency — the documented elaboration wall).
     exact (Category.assoc _ _ _).trans
       ((congrArg (fun x => HomologicalComplex.homologyMap
-          ((((Rep.resFunctor H.subtype).op ⋙ (linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex
+          ((((Rep.resFunctor H.subtype).op ⋙
+            (linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex
             (ComplexShape.down ℕ).symm).map barStdComparisonOpMap) n ≫ x) cancelBar).trans
         (Category.comp_id _))
   -- **H-side change-of-resolution square** (genuine cross-resolution content):
@@ -254,7 +260,8 @@ theorem homologyMap_ThetaStd_transport_naturality_residual
             ≫ HomologicalComplex.homologyMap
                 (linYonedaObjMapIso (Rep.barComplex.isoStandardComplex k ↥H) B).hom n
       = HomologicalComplex.homologyMap
-            ((((Rep.resFunctor H.subtype).op ⋙ (linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex
+            ((((Rep.resFunctor H.subtype).op ⋙
+              (linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex
               (ComplexShape.down ℕ).symm).map barStdComparisonOpMap) n
           ≫ HomologicalComplex.homologyMap
               (linYonedaPrecomp (Rep.barResolution k ↥H) (shRes H)

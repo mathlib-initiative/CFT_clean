@@ -275,7 +275,7 @@ lemma diagonalSuccIsoFree_hom_single_gen {H : Type u} [Group H] (n : ℕ)
   rw [show (Finsupp.single c a : (Fin (n + 1) → H) →₀ k) = a • Finsupp.single c (1 : k) by simp]
   rw [Rep.diagonalSuccIsoFree]
   simp only [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply, map_smul]
-  show a • (Representation.leftRegularTensorTrivialIsoFree (Fin n → H))
+  change a • (Representation.leftRegularTensorTrivialIsoFree (Fin n → H))
       (((Representation.linearizeOfMulActionIso k H H).toIntertwiningMap.tensor
           (Representation.linearizeTrivialIso k H (Fin n → H)).toIntertwiningMap)
         ((Representation.LinearizeMonoidal.δ (Action.leftRegular H) (Action.trivial H (Fin n → H)))
@@ -291,7 +291,7 @@ lemma diagonalSuccIsoFree_hom_single_gen {H : Type u} [Group H] (n : ℕ)
       = (fun i : Fin n => (c i.castSucc)⁻¹ * c i.succ) :=
     congrArg Prod.snd (Action.diagonalSuccIsoTensorTrivial_hom_hom_apply c)
   rw [h1, h2]
-  show a • (Representation.leftRegularTensorTrivialIsoFree (Fin n → H))
+  change a • (Representation.leftRegularTensorTrivialIsoFree (Fin n → H))
       (Finsupp.single (c 0) (1 : k) ⊗ₜ[k]
         Finsupp.single (fun i : Fin n => (c i.castSucc)⁻¹ * c i.succ) (1 : k))
       = Finsupp.single (fun i : Fin n => (c i.castSucc)⁻¹ * c i.succ) (Finsupp.single (c 0) a)

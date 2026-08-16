@@ -94,6 +94,7 @@ noncomputable def tateComplexScZeroIso (A : Rep k G) :
         = (inhomogeneousCochains A).d 0 1 ≫ (cochainsIso₁ A).hom
       exact comp_d₀₁_eq A)
 
+omit [Fintype G] in
 /-- The invariants `A^G` are exactly `ker(d₀₁)`: the degree-`0` cohomology short
 complex `A^G ↪ A --d₀₁--> (G → A)` is exact (`shortComplexH0_exact`) with mono
 first map. -/

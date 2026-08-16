@@ -199,6 +199,7 @@ theorem corTransversalSectionLin_single (a : A.V) (i : Fin 0 → G) (g : G) (r :
       = r • A.ρ (g * (rep (Quotient.mk _ g))⁻¹) a := by
   simp only [corTransversalSectionLin, Finsupp.lsum_single, LinearMap.toSpanSingleton_apply]
 
+set_option linter.unusedSectionVars false in
 include hrep in
 omit [Fintype (G ⧸ H)] in
 /-- The coinduced diagonal section is `H`-equivariant, hence a morphism `res k[G] ⟶ res A`.
@@ -322,7 +323,8 @@ theorem corHomNorm_precomp {P Q : Rep k G} (d : Q ⟶ P)
   rw [← hcomm]
 
 include hrep in
--- blueprint.tex foundations:cor (remark: ingredient (b) assembled into a chain map of Hom-complexes)
+-- blueprint.tex foundations:cor (remark: ingredient (b) assembled into a chain map of
+-- Hom-complexes)
 /-- The transfer norm as a chain map of Hom-complexes: the degreewise transfer
 norms bundled into a morphism of cochain complexes of `ModuleCat k`
 `(res barComplex).linearYonedaObj k (res A) ⟶ barComplex.linearYonedaObj k A`.

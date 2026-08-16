@@ -200,11 +200,11 @@ private lemma freeLift_hom_comp' {α : Type u} {M N : Rep k G} (ψ : M ⟶ N) (x
   apply LinearMap.ext
   intro c
   induction c using Finsupp.induction_linear with
-  | zero => simp only [map_zero, LinearMap.comp_apply]
+  | zero => simp only [map_zero]
   | add u v hu hv => simp only [map_add, LinearMap.comp_apply] at hu hv ⊢; rw [hu, hv]
   | single a b =>
     induction b using Finsupp.induction_linear with
-    | zero => simp only [Finsupp.single_zero, map_zero, LinearMap.comp_apply]
+    | zero => simp only [Finsupp.single_zero, map_zero]
     | add u v hu hv =>
       simp only [Finsupp.single_add, map_add, LinearMap.comp_apply] at hu hv ⊢; rw [hu, hv]
     | single g r =>
@@ -258,7 +258,7 @@ Consumed by `foundations-10-1-3-1-1-2-1-2-2`.
 
 section Negative
 
-variable {H : Type u} [Group H] [Fintype H] [DecidableEq H]
+variable {H : Type u} [Group H] [Fintype H]
 
 set_option backward.isDefEq.respectTransparency false in
 set_option synthInstance.maxHeartbeats 400000 in
@@ -266,6 +266,7 @@ set_option synthInstance.maxHeartbeats 400000 in
 -- `set_option maxHeartbeats 800000` was unnecessary -- this degree-0 `single`
 -- computation builds green at the 200000 default (measured by full-module
 -- rebuild).  The `synthInstance.maxHeartbeats 400000` override is out of scope.
+omit [Fintype H] in
 /-- Degree-0 `single`-computation for `Rep.diagonalSuccIsoFree`.  For `g : Fin 1 → H`
 and `a : k`, the forward map of the isomorphism `k[H¹] ≅ (Fin 0 → H) →₀ k[H]` sends
 `single g a ↦ single default (single (g 0) a)`.  This is the `n = 0` instance of the
@@ -282,12 +283,8 @@ lemma diagonalSuccIsoFree_hom_single (g : Fin 1 → H) (a : k) :
   simp only [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
     Rep.mkIso_hom_hom, Functor.mapIso_hom, Iso.symm_hom, Functor.Monoidal.μIso_inv,
     Rep.δ_def, MonoidalCategory.tensorIso_hom, Rep.hom_ofHom, Rep.hom_tensorHom,
-    map_smul, Representation.linearizeOfMulActionIso_apply, Representation.linearizeMap_single,
-    Action.diagonalSuccIsoTensorTrivial_hom_hom_apply,
-    Representation.LinearizeMonoidal.δ_apply_single,
-    Representation.IntertwiningMap.tensor_apply, Representation.linearizeTrivialIso_apply,
-    Representation.leftRegularTensorTrivialIsoFree_apply_single_tmul_single]
-  show a • (Representation.leftRegularTensorTrivialIsoFree (Fin 0 → H))
+    map_smul]
+  change a • (Representation.leftRegularTensorTrivialIsoFree (Fin 0 → H))
       (((Representation.linearizeOfMulActionIso k H H).toIntertwiningMap.tensor
           (Representation.linearizeTrivialIso k H (Fin 0 → H)).toIntertwiningMap)
         ((Representation.LinearizeMonoidal.δ (Action.leftRegular H) (Action.trivial H (Fin 0 → H)))
@@ -299,7 +296,7 @@ lemma diagonalSuccIsoFree_hom_single (g : Fin 1 → H) (a : k) :
     Representation.IntertwiningMap.tensor_apply]
   -- `linearizeOfMulActionIso`/`linearizeTrivialIso` are `refl`-based identities, and the first
   -- component of `diagonalSuccIsoTensorTrivial.hom.hom g` is defeq `g 0`; replace by `show`.
-  show a • (Representation.leftRegularTensorTrivialIsoFree (Fin 0 → H))
+  change a • (Representation.leftRegularTensorTrivialIsoFree (Fin 0 → H))
       (Finsupp.single (g 0) (1 : k) ⊗ₜ[k]
         Finsupp.single
           ((ConcreteCategory.hom (Action.diagonalSuccIsoTensorTrivial H 0).hom.hom) g).2 (1 : k))
@@ -319,7 +316,7 @@ Assembled from `dualStandardComplex_xIso` (self-duality `Hom_k(X_n,k) ≅ X_n`),
 `Rep.diagonalHomEquiv` (finite-free Hom adjunction `(k[H^{n+1}] ⟶ B) ≃ₗ H^n → B`),
 and `Finsupp.linearEquivFunOnFinite` (finite support ↔ functions).
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degreewise negative bridge -/
-noncomputable def dualHomChainsXEquiv (B : Rep k H) (n : ℕ) :
+noncomputable def dualHomChainsXEquiv [DecidableEq H] (B : Rep k H) (n : ℕ) :
     ((dualStandardComplex k H).X n ⟶ B) ≃ₗ[k] ((Fin n → H) →₀ B) :=
   Linear.homCongr k (dualStandardComplex_xIso k H n) (Iso.refl B) ≪≫ₗ
     Rep.diagonalHomEquiv k H n B ≪≫ₗ
@@ -336,7 +333,7 @@ This is the degreewise heart of the negative-degree Tate bridge; the chain-level
 assembly (naturality with the differentials) is
 `foundations-10-1-3-1-1-2-1-2-2`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degreewise negative bridge -/
-noncomputable def dualHomChainsXIso (B : Rep k H) (n : ℕ) :
+noncomputable def dualHomChainsXIso [DecidableEq H] (B : Rep k H) (n : ℕ) :
     ((linearYoneda k (Rep k H)).obj B).obj (Opposite.op ((dualStandardComplex k H).X n)) ≅
       (groupHomology.inhomogeneousChains B).X n :=
   (dualHomChainsXEquiv B n).toModuleIso
@@ -360,7 +357,7 @@ noncomputable def dualStandardComplexHomComplex (B : Rep k H) :
   (((((linearYoneda k (Rep k H)).obj B).rightOp.mapHomologicalComplex
       (ComplexShape.up ℕ)).obj (dualStandardComplex k H))).unop
 
-omit [Fintype H] [DecidableEq H] in
+omit [Fintype H] in
 /-- Degree `n` of `dualStandardComplexHomComplex B` is defeq to the source of the
 degreewise iso `dualHomChainsXIso B n`, namely `Hom_H(Hom_k(X_n,k), B)`. -/
 lemma dualStandardComplexHomComplex_X (B : Rep k H) (n : ℕ) :
@@ -370,14 +367,14 @@ lemma dualStandardComplexHomComplex_X (B : Rep k H) (n : ℕ) :
 
 /-- The underlying linear map of `(dualHomChainsXIso B n).symm.hom` is the inverse
 tate duality equivalence `(dualHomChainsXEquiv B n).symm`. -/
-lemma dualHomChainsXIso_symm_hom_apply (B : Rep k H) (n : ℕ) (F) :
+lemma dualHomChainsXIso_symm_hom_apply [DecidableEq H] (B : Rep k H) (n : ℕ) (F) :
     (ModuleCat.Hom.hom (dualHomChainsXIso B n).symm.hom) F
       = (dualHomChainsXEquiv B n).symm F := rfl
 
 /-- Explicit description of the inverse degreewise Tate duality equivalence: it is
 the self-duality `dualStandardComplex_xIso` (as `X_n ⟶ dualX_n`) followed by the
 inverse finite-free Hom adjunction applied to the underlying function `⇑F`. -/
-lemma dualHomChainsXEquiv_symm_apply (B : Rep k H) (n : ℕ) (F : (Fin n → H) →₀ B) :
+lemma dualHomChainsXEquiv_symm_apply [DecidableEq H] (B : Rep k H) (n : ℕ) (F : (Fin n → H) →₀ B) :
     (dualHomChainsXEquiv B n).symm F =
       (dualStandardComplex_xIso k H n).hom ≫
         (Rep.diagonalHomEquiv k H n B).symm (fun x => F x) := by
@@ -386,6 +383,7 @@ lemma dualHomChainsXEquiv_symm_apply (B : Rep k H) (n : ℕ) (F : (Fin n → H) 
     Iso.refl_inv, Category.comp_id]
   rfl
 
+omit [Fintype H] in
 /-- The differential of the contravariant Hom-complex `dualStandardComplexHomComplex B`
 is precomposition by the (cochain) differential `dualStandardComplex.d n (n+1)`. -/
 lemma dualStandardComplexHomComplex_d_apply (B : Rep k H) (n : ℕ)
@@ -451,7 +449,8 @@ lemma dualHomChainsXIso_symm_comm_combinatorial (B : Rep k H) (n : ℕ)
     intro j h
     have h0 : (0 : Fin (n + 1 + 1)) = (Fin.succ j).succAbove 0 :=
       (Fin.succ_succAbove_zero j).symm
-    have hsa : ((Fin.insertNth (Fin.succ j) h c : Fin (n + 1 + 1) → H)) ((Fin.succ j).succAbove 0) = c 0 := by
+    have hsa : ((Fin.insertNth (Fin.succ j) h c : Fin (n + 1 + 1) → H))
+        ((Fin.succ j).succAbove 0) = c 0 := by
       simp only [Fin.insertNth_apply_succAbove]
     rw [h0, hsa, hc0]
   -- Quotient tuple of the `p = 0` face is `cons h⁻¹ y`.
@@ -551,7 +550,7 @@ proof (unfolding `inhomogeneousChains.d_eq`/`d_def`, `dualStandardComplex_d`, an
 the `diagonalHomEquiv`/`ofMulActionDualIso` transport in `dualHomChainsXEquiv`)
 is deferred to its own proof task.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — negative bridge naturality -/
-lemma dualHomChainsXIso_symm_comm (B : Rep k H) (n : ℕ) :
+lemma dualHomChainsXIso_symm_comm [DecidableEq H] (B : Rep k H) (n : ℕ) :
     (dualHomChainsXIso B (n + 1)).symm.hom ≫
         (dualStandardComplexHomComplex B).d (n + 1) n =
       (groupHomology.inhomogeneousChains B).d (n + 1) n ≫
@@ -595,7 +594,7 @@ Degreewise this is the Tate duality iso `dualHomChainsXIso B n`
 `dualHomChainsXIso_symm_comm`.  Consumed by `foundations-10-1-3-1-1-2-1-3` (the
 full ℤ-graded seam assembly).
 -- blueprint.tex foundations:tate-def (Def. 1.11) — negative bridge chain iso -/
-noncomputable def inhomogeneousChainsDualHomIso (B : Rep k H) :
+noncomputable def inhomogeneousChainsDualHomIso [DecidableEq H] (B : Rep k H) :
     groupHomology.inhomogeneousChains B ≅ dualStandardComplexHomComplex B :=
   HomologicalComplex.Hom.isoOfComponents (fun n => (dualHomChainsXIso B n).symm)
     (fun i j hij => by
@@ -630,7 +629,7 @@ The grading splits into three pieces:
 
 section Assembly
 
-variable {H : Type u} [Group H] [Fintype H] [DecidableEq H]
+variable {H : Type u} [Group H] [Fintype H]
 
 /-- The contravariant `Hom_H(-, B)` complex over the complete standard
 resolution, in the exact shape consumed by `CompleteResolution.homologyIsoOp`:
@@ -657,7 +656,7 @@ strictly-negative degrees `i = -[n+1]` use the negative bridge
 `inhomogeneousChainsDualHomIso` (`tateComplex B` defeq `inhomogeneousChains B`,
 `completeStandardComplex.X (negSucc n) = dualStandardComplex.X n`).
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degreewise assembly -/
-noncomputable def tateComplexStandardXIso (B : Rep k H) : (i : ℤ) →
+noncomputable def tateComplexStandardXIso [DecidableEq H] (B : Rep k H) : (i : ℤ) →
     (tateComplex B).X i ≅ (completeStandardHomComplex B).X i
   | (n : ℕ) =>
       (HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℕ) n).mapIso
@@ -672,7 +671,7 @@ differential of `completeStandardHomComplex B` for `n ⟶ n+1`.  This is the
 differential-commutation of `inhomogeneousCochainsStandardHomIso`, transported
 across the defeqs `tateComplex.evalNonneg` and `completeStandardComplex.X_ofNat`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — nonneg commutation -/
-lemma tateComplexStandardXIso_comm_nonneg (B : Rep k H) (n : ℕ) :
+lemma tateComplexStandardXIso_comm_nonneg [DecidableEq H] (B : Rep k H) (n : ℕ) :
     (tateComplexStandardXIso B (n : ℤ)).hom ≫
         (completeStandardHomComplex B).d (n : ℤ) ((n : ℤ) + 1) =
       (tateComplex B).d (n : ℤ) ((n : ℤ) + 1) ≫
@@ -684,13 +683,14 @@ intertwine the chain differential of `tateComplex B` (= `inhomogeneousChains B`)
 with the Hom differential of `completeStandardHomComplex B` across the negative
 half.  This is the differential-commutation of `inhomogeneousChainsDualHomIso`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — negative commutation -/
-lemma tateComplexStandardXIso_comm_neg (B : Rep k H) (n : ℕ) :
+lemma tateComplexStandardXIso_comm_neg [DecidableEq H] (B : Rep k H) (n : ℕ) :
     (tateComplexStandardXIso B (Int.negSucc (n + 1))).hom ≫
         (completeStandardHomComplex B).d (Int.negSucc (n + 1)) (Int.negSucc n) =
       (tateComplex B).d (Int.negSucc (n + 1)) (Int.negSucc n) ≫
         (tateComplexStandardXIso B (Int.negSucc n)).hom := by
   exact (inhomogeneousChainsDualHomIso B).hom.comm (n + 1) n
 
+omit [Fintype H] in
 /-- Degree-0 evaluation of the positive bridge on a `single`.  For a 0-cochain
 `φ : (Fin 0 → H) → B` and basis vector `single g a ∈ X₀`, the transported map
 `(inhomogeneousCochainsStandardHomIso B).hom.f 0 φ` (an `H`-map `X₀ ⟶ B`) sends
@@ -709,8 +709,8 @@ lemma inhomogeneousCochainsStandardHomIso_hom_f_zero_single (B : Rep k H)
   -- `(standardComplex k H).X 0 ≅ diagonal k H (0+1)` instance-transparency defeq.
   simp only [inhomogeneousCochainsStandardHomIso, linYonedaObjMapIso_symm_hom_f,
     Iso.trans_hom, HomologicalComplex.comp_f, groupCohomology.inhomogeneousCochainsIso,
-    HomologicalComplex.Hom.isoOfComponents_hom_f, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
-    LinearMap.comp_apply, ConcreteCategory.hom_ofHom, Linear.leftComp_apply]
+    HomologicalComplex.Hom.isoOfComponents_hom_f, ModuleCat.hom_comp,
+    LinearMap.comp_apply]
   erw [ModuleCat.hom_ofHom, Linear.leftComp_apply, Rep.hom_comp,
     Representation.IntertwiningMap.comp_apply]
   have hs : (Rep.Hom.hom ((Rep.barComplex.isoStandardComplex k H).inv.f 0)) (Finsupp.single g a)
@@ -737,7 +737,7 @@ This is the LHS half of the norm-seam square.  It uses
 generator formula `diagonalHomEquiv_symm_apply`, and reindexing the norm sum by
 `Equiv.mulRight (g 0)`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — negative-bridge seam degree-0 eval -/
-lemma dualHomChainsXIso_symm_hom_seam_single (B : Rep k H) (F : (Fin 0 → H) →₀ B)
+lemma dualHomChainsXIso_symm_hom_seam_single [DecidableEq H] (B : Rep k H) (F : (Fin 0 → H) →₀ B)
     (g : Fin 1 → H) (a : k) :
     (Rep.Hom.hom (completeSeam k H ≫
         (ModuleCat.Hom.hom (dualHomChainsXIso B 0).symm.hom) F)).toLinearMap
@@ -772,7 +772,7 @@ set_option maxRecDepth 8000 in
 (`completeStandardComplex.d_zero_negOne`).  This is the single nontrivial
 compatibility square of the assembly.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — norm seam commutation -/
-lemma tateComplexStandardXIso_comm_seam (B : Rep k H) :
+lemma tateComplexStandardXIso_comm_seam [DecidableEq H] (B : Rep k H) :
     (tateComplexStandardXIso B (-1)).hom ≫
         (completeStandardHomComplex B).d (-1) 0 =
       (tateComplex B).d (-1) 0 ≫ (tateComplexStandardXIso B 0).hom := by
@@ -817,7 +817,7 @@ Assembled degreewise from `tateComplexStandardXIso` with commutation supplied by
 the norm-seam square `tateComplexStandardXIso_comm_seam`.  Closes
 `foundations-10-1-3-1-1-2-1`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — full assembly -/
-noncomputable def tateComplexStandardHomIso (B : Rep k H) :
+noncomputable def tateComplexStandardHomIso [DecidableEq H] (B : Rep k H) :
     tateComplex B ≅ completeStandardHomComplex B :=
   HomologicalComplex.Hom.isoOfComponents (tateComplexStandardXIso B)
     (fun i j hij => by
@@ -835,12 +835,14 @@ directly and the middle-pair cancellation `Iso.inv_hom_id` on
 `(homologyFunctor … (up ℤ) n).mapIso (tateComplexStandardHomIso B)` succeeds
 (the goal is type-correct under the `instances` transparency level).  This is the
 normalisation demanded by the CRUX2-core discharge in `tateSh_hom_comp_iso`. -/
-example (B : Rep k H) (n : ℤ) :
+example [DecidableEq H] (B : Rep k H) (n : ℤ) :
     ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) n).mapIso
         (tateComplexStandardHomIso B)).inv ≫
       ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) n).mapIso
         (tateComplexStandardHomIso B)).hom = 𝟙 _ := by
   rw [Iso.inv_hom_id]
+
+variable [DecidableEq H]
 
 /-- **Degreewise naturality square (non-negative degrees).**  The naturality of
 `tateComplexStandardHomIso` in the coefficient `H`-module at degree `n : ℕ`.
@@ -879,7 +881,8 @@ lemma tateComplexStandardHomIso_naturality_f_negSucc {B C : Rep k H} (f : B ⟶ 
       (tateComplexStandardHomIso B).hom.f (Int.negSucc n) ≫
         ((NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k H)).map f)
               (ComplexShape.down ℤ).symm).app
-            (HomologicalComplex.op (completeStandardResolution k H).complex)).f (Int.negSucc n) := by
+            (HomologicalComplex.op (completeStandardResolution k H).complex)).f
+              (Int.negSucc n) := by
   -- At strictly-negative degree the isos reduce to the degreewise negative bridge
   -- `(dualHomChainsXIso _ n).symm`, `(tateComplexFunctor).map f` to `chainsMap (.id H) f`,
   -- and the Hom-complex map to postcomposition by `f`.
@@ -944,12 +947,14 @@ noncomputable def standardHomEvalZeroEquiv (B : Rep k H) :
     ((completeStandardComplex k H).X 0 ⟶ B) ≃ₗ[k] B :=
   Rep.diagonalHomEquiv k H 0 B ≪≫ₗ LinearEquiv.funUnique (Fin 0 → H) k B
 
+omit [DecidableEq H] [Fintype H] in
 /-- The forward evaluation equivalence on a map `φ` is its value at the unique
 point of `Fin 0 → H`, i.e. `Rep.diagonalHomEquiv k H 0 B φ default`. -/
 lemma standardHomEvalZeroEquiv_apply (B : Rep k H)
     (φ : (completeStandardComplex k H).X 0 ⟶ B) :
     standardHomEvalZeroEquiv B φ = Rep.diagonalHomEquiv k H 0 B φ default := rfl
 
+omit [DecidableEq H] [Fintype H] in
 /-- The inverse evaluation equivalence on `b : B` is the finite-free adjunction
 inverse applied to the constant function at `b`. -/
 lemma standardHomEvalZeroEquiv_symm_apply (B : Rep k H) (b : B) :
@@ -967,11 +972,13 @@ noncomputable def standardHomEvalZeroIso (B : Rep k H) :
         (Opposite.op ((completeStandardComplex k H).X 0)) ≅ ModuleCat.of k B.V :=
   (standardHomEvalZeroEquiv B).toModuleIso
 
+omit [DecidableEq H] [Fintype H] in
 @[simp] lemma standardHomEvalZeroIso_hom_apply (B : Rep k H)
     (φ : (completeStandardComplex k H).X 0 ⟶ B) :
     (ModuleCat.Hom.hom (standardHomEvalZeroIso B).hom) φ
       = Rep.diagonalHomEquiv k H 0 B φ default := rfl
 
+omit [DecidableEq H] [Fintype H] in
 @[simp] lemma standardHomEvalZeroIso_inv_apply (B : Rep k H) (b : B) :
     (ModuleCat.Hom.hom (standardHomEvalZeroIso B).inv) b
       = (Rep.diagonalHomEquiv k H 0 B).symm (fun _ : Fin 0 → H => b) := rfl
@@ -987,6 +994,7 @@ noncomputable def completeStandardHomComplexMap {B C : Rep k H} (f : B ⟶ C) :
   (NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k H)).map f) _).app
     ((completeStandardResolution k H).complex.op)
 
+omit [DecidableEq H] in
 lemma completeStandardHomComplexMap_comp {B C D : Rep k H} (f : B ⟶ C) (g : C ⟶ D) :
     completeStandardHomComplexMap (f ≫ g) =
       completeStandardHomComplexMap f ≫ completeStandardHomComplexMap g := by
@@ -995,6 +1003,7 @@ lemma completeStandardHomComplexMap_comp {B C D : Rep k H} (f : B ⟶ C) (g : C 
     NatTrans.mapHomologicalComplex_comp]
   rfl
 
+omit [DecidableEq H] in
 lemma completeStandardHomComplexMap_zero {B C : Rep k H} :
     completeStandardHomComplexMap (0 : B ⟶ C) = 0 := by
   rw [completeStandardHomComplexMap, CategoryTheory.Functor.map_zero]
@@ -1019,12 +1028,14 @@ noncomputable def completeStandardHomShortComplexIso (S : ShortComplex (Rep k H)
     (by exact (tateComplexStandardHomIso_naturality S.f).symm)
     (by exact (tateComplexStandardHomIso_naturality S.g).symm)
 
+omit [DecidableEq H]  in
 /-- **The Hom-side short complex of a short exact sequence is short exact.**
 Transported from the Tate short exact sequence
 `TateCohomology.map_tateComplexFunctor_shortExact` across the bridge iso. -/
 -- blueprint.tex foundations:tate-les (Thm. 1.12) — Hom-side SES exactness
 lemma completeStandardHomShortComplex_shortExact {S : ShortComplex (Rep k H)}
     (hS : S.ShortExact) : (completeStandardHomShortComplex S).ShortExact :=
+  open scoped Classical in
   ShortComplex.shortExact_of_iso (completeStandardHomShortComplexIso S)
     (TateCohomology.map_tateComplexFunctor_shortExact hS)
 
@@ -1111,6 +1122,7 @@ The fix is to route through the up-ℤ-typed functorial map
 map but lives syntactically over `ComplexShape.up ℤ`, so it composes cleanly with
 the bridge factors. -/
 
+omit [DecidableEq H] in
 /-- The `homologyMap` of the up-ℤ-typed functorial map `completeStandardHomComplexMap`
 (defined above with codomain `completeStandardHomComplex B ⟶ completeStandardHomComplex C`
 over `ComplexShape.up ℤ`) equals the `homologyMap` of the un-reshaped

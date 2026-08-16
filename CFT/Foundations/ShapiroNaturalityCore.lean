@@ -84,6 +84,7 @@ noncomputable def barStdComparisonOpMap :
   (HomologicalComplex.opFunctor (Rep k G) (ComplexShape.down ℕ)).map
     (Rep.barComplex.isoStandardComplex k G).hom.op
 
+omit [Finite G] [DecidableEq G] in
 /-- **The coind-side vertical is `linYonedaObjMapIso` of the comparison.**  The
 `(linearYoneda (coind B))`-image of the op-lifted comparison `barStdComparisonOpMap`
 is, on the nose, the comparison map `linYonedaObjMapIso (barComplex.isoStandardComplex
@@ -98,6 +99,7 @@ lemma linearYoneda_coind_mapHomologicalComplex_map_eq_linYonedaObjMapIso
           (Rep.coind H.subtype B)).hom :=
   rfl
 
+omit [Finite G] [DecidableEq G] in
 /-- **CRUX2 cross-resolution naturality core (Tate-free, chain level).**  The
 naturality square of the coefficient natural isomorphism `resCoindYonedaIso B`,
 lifted to homological complexes and evaluated at the identity-covering
@@ -129,6 +131,7 @@ theorem resCoindYonedaIso_barStdComparison_naturality
   (NatIso.mapHomologicalComplex (resCoindYonedaIso B) (ComplexShape.down ℕ).symm).hom.naturality
     barStdComparisonOpMap
 
+omit [Finite G] [DecidableEq G] in
 /-- **CRUX2 cross-resolution naturality core, coind-side in `linYonedaObjMapIso`
 form.**  Same square as `resCoindYonedaIso_barStdComparison_naturality`, with the
 coind-side (right) vertical rewritten as the residual's
@@ -149,6 +152,7 @@ theorem resCoindYonedaIso_barStdComparison_naturality_linYoneda
   rw [← linearYoneda_coind_mapHomologicalComplex_map_eq_linYonedaObjMapIso B]
   exact resCoindYonedaIso_barStdComparison_naturality B
 
+omit [Finite G] [DecidableEq G] in
 /-- **CRUX2 cross-resolution naturality core, at the ℕ-homology level.**  The
 homology-functor image (in degree `n`) of the chain-level naturality square
 `resCoindYonedaIso_barStdComparison_naturality_linYoneda`.
@@ -209,6 +213,7 @@ ComplexShape.up ℕ` on the nose (`down' 1` has `Rel i j := j + 1 = i`, so
 `(down ℕ).symm.Rel i j = (i + 1 = j) = (up ℕ).Rel i j`), together with
 `(barResolution k G).complex = barComplex k G` definitionally. -/
 
+omit [Finite G] [DecidableEq G] in
 /-- **(b1) Coind-side reshape bridge, at homology.**  The homology-functor image
 in degree `n` of the coind-side vertical of the naturality core equals the
 homology-functor image of the residual's coind-side comparison factor
@@ -229,6 +234,7 @@ lemma homologyMap_coindVertical_eq_linYonedaObjMapIso
   congrArg (fun f => HomologicalComplex.homologyMap f n)
     (linearYoneda_coind_mapHomologicalComplex_map_eq_linYonedaObjMapIso B)
 
+omit [Finite G] [DecidableEq G] in
 /-- **The op-lifted `resCoindYonedaIso` transport at the bar resolution equals the
 Shapiro iso-builder over `G`.**  The forward (`.hom`) component of
 `NatIso.mapHomologicalComplex (resCoindYonedaIso B) (down ℕ).symm` evaluated at
@@ -250,6 +256,7 @@ lemma resCoindYonedaIso_barTransport_eq_shapiroBuilder
   intro n
   rfl
 
+omit [Finite G] [DecidableEq G] in
 /-- **(b2) bar-resolution proj-side reshape bridge, at homology (forward).**  The
 homology-functor image in degree `n` of the op-shape transport
 `(NatIso.mapHomologicalComplex (resCoindYonedaIso B) (down ℕ).symm).hom.app
@@ -269,6 +276,7 @@ lemma homologyMap_barTransport_eq_shapiroBuilder
   congrArg (fun f => HomologicalComplex.homologyMap f n)
     (resCoindYonedaIso_barTransport_eq_shapiroBuilder B)
 
+omit [Finite G] [DecidableEq G] in
 /-- **(b2, inverse form) bar-resolution proj-side reshape bridge, at homology.**
 The `.inv`-direction version required by the residual: the homology-functor image
 in degree `n` of the *inverse* op-shape transport

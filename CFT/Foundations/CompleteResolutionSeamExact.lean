@@ -39,6 +39,7 @@ open Rep
 
 variable (k : Type u) [CommRing k] (H : Type u) [Group H] [Finite H]
 
+omit [Finite H] in
 /-- **Seam exactness at `k`, part 1**: the augmentation `ε : X₀ ⟶ k` of the
 complete standard resolution is an epimorphism (surjective onto `k`).
 
@@ -48,10 +49,11 @@ theorem completeStandardComplex.augmentation_epi :
   rw [Rep.epi_iff_surjective]
   intro r
   refine ⟨Finsupp.single (fun _ : Fin 1 => (1 : H)) r, ?_⟩
-  show (Finsupp.linearCombination k (fun _ => (1 : k)))
+  change (Finsupp.linearCombination k (fun _ => (1 : k)))
       (Finsupp.single (fun _ : Fin 1 => (1 : H)) r) = r
   simp
 
+omit [Finite H] in
 /-- **Seam exactness at `k`, part 2**: the coaugmentation `μ : k ⟶ X₋₁` (the
 `H`-norm transpose `ε^*`) of the complete standard resolution is a monomorphism
 (injective).
@@ -59,7 +61,7 @@ theorem completeStandardComplex.augmentation_epi :
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
 theorem completeStandardComplex.coaugmentation_mono :
     Mono (completeStandardComplex.coaugmentation k H) := by
-  show Mono (completeCoseam k H)
+  change Mono (completeCoseam k H)
   rw [Rep.mono_iff_injective]
   set x₀ : ((Rep.standardComplex k H).X 0 : Rep k H).V :=
     Finsupp.single (fun _ : Fin 1 => (1 : H)) (1 : k) with hx₀
@@ -74,13 +76,13 @@ theorem completeStandardComplex.coaugmentation_mono :
     intro r
     -- `μ.hom.toLinearMap = (curry φ).flip` (definitional, via `linearHomEquiv_hom`);
     -- evaluating the flipped-curried tensor seam at `x₀ ⊗ r` gives `ε(x₀) • r = r`.
-    show ((TensorProduct.curry (completeSeamTensor k H).hom.toLinearMap).flip r) x₀ = r
+    change ((TensorProduct.curry (completeSeamTensor k H).hom.toLinearMap).flip r) x₀ = r
     rw [LinearMap.flip_apply, TensorProduct.curry_apply]
-    show (completeSeamTensor k H) (TensorProduct.tmul k x₀ r) = r
+    change (completeSeamTensor k H) (TensorProduct.tmul k x₀ r) = r
     rw [completeSeamTensor, Rep.comp_apply]
-    show (completeAugmentation k H) x₀ • r = r
+    change (completeAugmentation k H) x₀ • r = r
     have h1 : (completeAugmentation k H) x₀ = (1 : k) := by
-      show (Finsupp.linearCombination k (fun _ => (1 : k))) x₀ = 1
+      change (Finsupp.linearCombination k (fun _ => (1 : k))) x₀ = 1
       rw [hx₀]; simp
     rw [h1, one_smul]
   exact Function.LeftInverse.injective (g := ev) hx

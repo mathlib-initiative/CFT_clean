@@ -121,6 +121,7 @@ noncomputable def completeStandardHomComplexRestrictedMap {H : Subgroup G}
   (NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k ↥H)).map f) _).app
     ((completeStandardResolutionRestricted (k := k) H).complex.op)
 
+omit [DecidableEq G] in
 lemma completeStandardHomComplexRestrictedMap_comp {H : Subgroup G}
     {B C D : Rep k ↥H} (f : B ⟶ C) (g : C ⟶ D) :
     completeStandardHomComplexRestrictedMap (f ≫ g) =
@@ -131,12 +132,14 @@ lemma completeStandardHomComplexRestrictedMap_comp {H : Subgroup G}
     NatTrans.mapHomologicalComplex_comp]
   rfl
 
+omit [DecidableEq G] in
 lemma completeStandardHomComplexRestrictedMap_zero {H : Subgroup G} {B C : Rep k ↥H} :
     completeStandardHomComplexRestrictedMap (0 : B ⟶ C) = 0 := by
   rw [completeStandardHomComplexRestrictedMap, CategoryTheory.Functor.map_zero]
   ext n : 2
   rfl
 
+omit [Fintype G] [DecidableEq G] in
 /-- **Naturality of `resCoindYonedaIso` in the coefficient `H`-module.**  For
 `f : B ⟶ C` in `Rep k ↥H`, the coefficient natural isomorphisms
 `resCoindYonedaIso B`, `resCoindYonedaIso C` intertwine postcomposition by `f`
@@ -154,7 +157,7 @@ lemma resCoindYonedaIso_naturality {H : Subgroup G} {B C : Rep k ↥H} (f : B �
   -- `φ : Res P.unop ⟶ B`; both sides land in `P.unop ⟶ coind C`.
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, resCoindYonedaIso,
     NatIso.ofComponents_hom_app, LinearEquiv.toModuleIso_hom, linearYoneda_map_app,
-    Functor.op_obj, ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
+    ModuleCat.hom_comp, LinearMap.comp_apply]
   -- Reduce to `homEquiv_naturality_right` of `resCoindAdjunction`.
   exact ((Rep.resCoindAdjunction k H.subtype).homEquiv_naturality_right φ f).symm
 
@@ -517,13 +520,14 @@ noncomputable def completeStandardHomShortComplexRestrictedIso {H : Subgroup G}
     (by exact (tateComplexCoindHomIso_naturality S.f).symm)
     (by exact (tateComplexCoindHomIso_naturality S.g).symm)
 
+omit [DecidableEq G] in
 /-- **The coind Hom-side short complex of a short exact sequence is short exact.**
 `Coind^{↥H}_G` is exact at finite index (right adjoint of `Res` ⇒ preserves
 monos, left adjoint of `Res` ⇒ preserves epis), so `S.map Coind` is short exact;
 transport the Tate short exact sequence across the coinduced bridge iso.
 -- blueprint.tex foundations:tate-les (Thm. 1.12) — coind Hom-side SES exactness -/
 lemma completeStandardHomShortComplexRestricted_shortExact {H : Subgroup G}
-    [Fintype ↥H] {S : ShortComplex (Rep k ↥H)} (hS : S.ShortExact) :
+    {S : ShortComplex (Rep k ↥H)} (hS : S.ShortExact) :
     (completeStandardHomShortComplexRestricted S).ShortExact := by
   classical
   haveI : H.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient

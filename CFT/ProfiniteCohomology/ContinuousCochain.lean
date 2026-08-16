@@ -399,7 +399,7 @@ theorem contCochainPost_surjective (π : M ⟶ N)
     refine ⟨V, ?_, ?_⟩
     · -- constancy on `Vⁿ`-cosets (uses `V ≤ U`)
       intro σ u hu
-      show w (fun i => QuotientGroup.mk ((σ * u) i)) = w (fun i => QuotientGroup.mk (σ i))
+      change w (fun i => QuotientGroup.mk ((σ * u) i)) = w (fun i => QuotientGroup.mk (σ i))
       congr 1
       funext i
       have huU : u i ∈ (U : Set G) := (hV (SetLike.mem_coe.mpr (hu i))).1
@@ -414,7 +414,7 @@ theorem contCochainPost_surjective (π : M ⟶ N)
   refine ⟨⟨z, hzmem⟩, ?_⟩
   apply Subtype.ext
   funext σ
-  show π.hom.toLinearMap (z σ) = Y.1 σ
+  change π.hom.toLinearMap (z σ) = Y.1 σ
   simp only [hz, hw]
   rw [hg₀π]
   exact hcell σ
@@ -865,6 +865,7 @@ complexes.
 variable [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
 variable (M : Rep.{u} k G)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Degreewise injectivity of the pullback legs** (`Θⁿ` injective, first half of
 `profinite-cohom:colim`): a nonzero finite-layer `n`-cochain on `(G ⧸ U)^n` with
 values in `M^U` pulls back to a nonzero continuous cochain on `G^n`, because
@@ -886,6 +887,7 @@ theorem contCochainInflation_f_injective (U : OpenNormalSubgroup G) (n : ℕ) :
   -- `quotientToInvariants_lift` is the inclusion `M^U ↪ M`, i.e. `Subtype.val`.
   exact Subtype.ext h1
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Degreewise surjectivity onto continuous cochains** (`Θⁿ` surjective, second
 half of `profinite-cohom:colim`): every continuous `n`-cochain `f` on `G^n`
 (witnessed by some open normal `U₀` via `contCochainSubmodule`) lies in the image
@@ -918,6 +920,7 @@ theorem contCochain_mem_range_contCochainInflation (n : ℕ)
     funext i; simp [mul_inv_cancel_left]
   rw [hrw, hc σ _ hu]
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Degreewise colimit of the finite-layer cochain legs** (`profinite-cohom:colim`
 at a fixed cohomological degree `n`): for every `n : ℕ`, the degree-`n` cocone of
 the finite-layer cochain diagram — i.e. the cocone obtained by evaluating
@@ -951,6 +954,7 @@ theorem isColimit_finiteLayerCochainCocone_eval (n : ℕ) :
     simp only [CategoryTheory.Functor.map_id]
     exact this
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Chain-level colimit description** (`profinite-cohom:colim` at the level of
 cochain complexes): for a profinite group `G` and a discrete `G`-module `M`, the
 pullback cocone `finiteLayerCochainCocone M` (with apex `contCochainComplex M`)
@@ -959,7 +963,7 @@ is a colimit cocone. Equivalently the natural map
 is the chain-level input from which the cohomology-level
 `isColimit_finiteLayerCocone` follows by filtered exactness. -/
 -- blueprint.tex profinite-cohom:colim (chain level: Θ is an isomorphism of complexes)
-theorem isColimit_finiteLayerCochainCocone (hM : IsDiscrete M) :
+theorem isColimit_finiteLayerCochainCocone (_ : IsDiscrete M) :
     Nonempty (IsColimit (finiteLayerCochainCocone M)) :=
   -- Colimits in `CochainComplex (ModuleCat k) ℕ` are computed and reflected
   -- degreewise via evaluation (`HomologicalComplex.isColimitOfEval`); the

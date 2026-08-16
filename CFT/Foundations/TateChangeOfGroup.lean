@@ -283,6 +283,7 @@ chain-complex object `Rep.standardComplex k G : ChainComplex (Rep k G) N`; its
 restriction along `H.subtype` is the object we prove the ingredients for.
 -/
 
+omit [Finite G] in
 /-- **Ingredient 2 -- acyclic with a `Z`-split contracting homotopy.**  As a
 complex of `k`-modules (forgetting the group action), `Res^G_H X_.(G)` is
 homotopy equivalent to `k` concentrated in degree `0`; the contracting homotopy
@@ -844,7 +845,7 @@ noncomputable def corInvariants (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
   have hval : ((∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹) ∘ₗ
       (Rep.res H.subtype A).ρ.invariants.subtype) x
         = ∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹ xv := by
-    simp [LinearMap.sum_apply, hxv]
+    simp [hxv]
   rw [hval, map_sum]
   -- coset permutation `e : ⟦x⟧ ↦ ⟦x * g⁻¹⟧` on `H\G`.
   let e : Quotient (QuotientGroup.rightRel H) ≃ Quotient (QuotientGroup.rightRel H) :=
@@ -1011,6 +1012,7 @@ theorem tateCor_comp_tateRes (A : Rep k G) (H : Subgroup G) [Finite ↥H] (n : �
     Iso.hom_inv_id, Category.id_comp]
   exact hcomb
 
+omit [Finite G] in
 /-- **The adjunction unit realizes ordinary restriction under Shapiro**
 (`foundations:res`, Def. 1.14; `foundations:shapiro`, Prop. 1.13).  For `A` a
 `G`-module and `n : ℕ`, the ordinary restriction `res^G_H = groupCohomology.map
@@ -1090,7 +1092,9 @@ bridges composed with the complete-resolution homotopy-equivalence transport
 homology connecting-map naturality applied to each chain-level factor
 (components delivered by `foundations-10-1-3-1-1-3-1` / `-2`; assembled in
 `foundations-10-1-3-1-1-3-3`). -/
--- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:tate-cor-res (Prop. 1.20); foundations:shapiro (Prop. 1.13) — the bridge commutes with δ (single source of truth)
+-- blueprint.tex foundations:restr-complete (Lemma 1.19);
+-- foundations:tate-cor-res (Prop. 1.20); foundations:shapiro (Prop. 1.13)
+-- — the bridge commutes with δ (single source of truth)
 theorem tateCohomologyCoindIso_naturality_δ {H : Subgroup G} [Finite ↥H]
     {T : ShortComplex (Rep k ↥H)} (hT : T.ShortExact)
     (hcoind : (T.map (Rep.coindFunctor k H.subtype)).ShortExact) (n : ℤ) :
@@ -1101,7 +1105,7 @@ theorem tateCohomologyCoindIso_naturality_δ {H : Subgroup G} [Finite ↥H]
   -- `tateCohomologyCoindIso_hom_factors` pins via `letI` (`DecidableEq ↥H` derived).
   letI : DecidableEq G := Classical.decEq G
   -- Restate the two `tateδ`s as the underlying Tate homology connecting maps.
-  show (TateCohomology.map_tateComplexFunctor_shortExact hcoind).δ n (n + 1) rfl ≫
+  change (TateCohomology.map_tateComplexFunctor_shortExact hcoind).δ n (n + 1) rfl ≫
         (tateCohomologyCoindIso T.X₁ (n + 1)).hom =
       (tateCohomologyCoindIso T.X₃ n).hom ≫
         (TateCohomology.map_tateComplexFunctor_shortExact hT).δ n (n + 1) rfl
@@ -1222,7 +1226,8 @@ avoiding a redundant named short-exactness declaration.
 This is the δ-compatibility API required to prove the δ-commuting clauses
 `tateRes_comp_tateδ` (`foundations-10-2-6-1`) and `tateδ_comp_tateCor`
 (`foundations-10-2-6-2`). -/
--- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:tate-cor-res (Prop. 1.20) — iso commutes with δ
+-- blueprint.tex foundations:restr-complete (Lemma 1.19);
+-- foundations:tate-cor-res (Prop. 1.20) — iso commutes with δ
 theorem restrictedTateComplexHomologyIso_comp_tateδ {S : ShortComplex (Rep k G)}
     (hS : S.ShortExact) (H : Subgroup G) [Finite ↥H]
     (hcoind : ((restrictedShortComplex S H).map (Rep.coindFunctor k H.subtype)).ShortExact)
@@ -1420,6 +1425,7 @@ noncomputable def rhoLinearEquiv (σ : G) : A.V ≃ₗ[k] A.V :=
     (by ext v; simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq,
         ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
 
+omit [Finite G] in
 @[simp] lemma rhoLinearEquiv_apply (σ : G) (v : A.V) :
     rhoLinearEquiv A σ v = A.ρ σ v := rfl
 
@@ -1438,7 +1444,7 @@ noncomputable def conjNormalCoeff [H.Normal] (σ : G) :
     ext v
     simp only [LinearMap.coe_comp,
       Function.comp_apply, MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom,
-      Subgroup.coe_subtype, res_obj_ρ]
+      Subgroup.coe_subtype]
     rw [LinearEquiv.coe_coe, rhoLinearEquiv_apply, rhoLinearEquiv_apply,
       show ((MulAut.conjNormal σ).symm τ : G) = σ⁻¹ * (τ : G) * σ from
         MulAut.conjNormal_symm_apply σ τ,
@@ -1460,6 +1466,7 @@ noncomputable def tateConj [Finite ↥H] [H.Normal] (σ : G) (n : ℤ) :
       _root_.tateCohomology (Rep.res H.subtype A) n :=
   tateCohomologyIsoOfCompatiblePair (MulAut.conjNormal σ).symm (conjNormalCoeff A H σ) n
 
+omit [Finite G] in
 /-- Definitional bridge: the conjugation Tate iso `tateConj` is `homologyMap` of
 the compatible-pair Tate *chain* iso.  It lets the δ-naturality squares be
 assembled in cheap `homologyMap` language and converted to `tateConj` by a
@@ -1527,6 +1534,7 @@ noncomputable def tateConjGeneral [Finite ↥H] (σ : G) (n : ℤ) :
   tateCohomologyIsoOfCompatiblePair ((MulAut.conj σ).subgroupMap H).symm
     (conjCoeffIso A H σ) n
 
+omit [Finite G] in
 /-- **Naturality of the conjugation coefficient morphism `conjNormalCoeff` in the
 module.**  A `G`-morphism `ψ : A ⟶ A'` commutes with the conjugation coefficient
 automorphisms (whose underlying map is `ρ σ`), because `ψ` is `G`-equivariant
@@ -1542,6 +1550,7 @@ lemma conjNormalCoeff_naturality [H.Normal] (σ : G) {A A' : Rep k G} (ψ : A �
   ext x
   exact (hom_comm_apply ψ σ x).symm
 
+omit [Finite G] in
 /-- **Module-naturality of the compatible-pair Tate CHAIN iso for conjugation**
 (`foundations:conj`, Prop. 1.18).  For a NORMAL subgroup `H ◁ G`, `σ : G` and a
 `G`-morphism `ψ : A ⟶ A'`, the conjugation compatible-pair Tate chain iso
@@ -1573,6 +1582,7 @@ theorem tateComplexIsoOfCompatiblePair_conjNormalCoeff_naturality
   rw [Category.assoc, mapcomp, ← conjNormalCoeff_naturality, ← mapcomp,
     ← Category.assoc, relabelTate_naturality, Category.assoc]
 
+omit [Finite G] in
 /-- **Positive-degree anchor for inner-conjugation triviality on Tate cohomology**
 (`foundations:conj`, Prop. 1.18): for a normal `H ◁ G`, `η ∈ H`, and every
 `n ≥ 1`, the conjugation endomorphism `tateConj A H η` is the identity on
@@ -1608,7 +1618,7 @@ lemma tateConj_mem_eq_refl_pos [Finite ↥H] [H.Normal] (η : G) (hη : η ∈ H
         = ((Rep.resFunctor (Subgroup.inclusion (conjSubgroup_eq_self H η).ge)).map
               (conjCoeff A H η) ≫ (eqToHom e0)).hom.toLinearMap := by
       ext v
-      show ((conjNormalCoeff A H η).hom).hom v
+      change ((conjNormalCoeff A H η).hom).hom v
           = (Hom.hom (eqToHom e0)) (((conjCoeff A H η)).hom v)
       rw [hom_eqToHom_incl_apply hHeq A]
       simp only [conjNormalCoeff, conjCoeff, Rep.mkIso, Representation.Equiv.mk,
@@ -1623,12 +1633,13 @@ lemma tateConj_mem_eq_refl_pos [Finite ↥H] [H.Normal] (η : G) (hη : η ∈ H
   rw [hmap, Category.comp_id] at hcmp
   apply Iso.ext
   simp only [Iso.refl_hom]
-  show (tateCohomologyIsoOfCompatiblePair (MulAut.conjNormal η).symm
+  change (tateCohomologyIsoOfCompatiblePair (MulAut.conjNormal η).symm
     (conjNormalCoeff A H η) (n : ℤ)).hom = _
   rw [← cancel_mono (tateCohomologyIsoGroupCohomology (Rep.res H.subtype A) n).hom,
     Category.id_comp]
   exact hcmp
 
+omit [Finite G] in
 /-- Compatibility of `tateConj` with the transport `eqToHom` induced by an
 equality of coefficient modules and of degrees.  Both sides are the conjugation
 endomorphism transported along the identification of the two Tate groups, so the
@@ -1679,7 +1690,8 @@ theorem tateConj_tateShiftUpStep_naturality [Finite ↥H] [H.Normal] (σ : G) (n
   -- `tateShiftUpStepIso` (`DimensionShift.lean`).
   have hz1 : CategoryTheory.Limits.IsZero (tateCohomology (Rep.res H.subtype (ind A)) (n - 1)) :=
     isZero_tateCohomology_ind A H (n - 1)
-  have hz2 : CategoryTheory.Limits.IsZero (tateCohomology (Rep.res H.subtype (ind A)) (n - 1 + 1)) :=
+  have hz2 :
+      CategoryTheory.Limits.IsZero (tateCohomology (Rep.res H.subtype (ind A)) (n - 1 + 1)) :=
     isZero_tateCohomology_ind A H (n - 1 + 1)
   have hmono : Mono (tateδ hSE (n - 1)) :=
     (tate_exact₃ hSE (n - 1)).mono_g (hz1.eq_of_src _ _)
@@ -1933,6 +1945,7 @@ noncomputable def tateNormGH [H.Normal] (n : ℤ) :
 -- Shapiro resolution-comparison machinery and therefore live in that module
 -- (they cannot be closed in `TateChangeOfGroup` without a circular import).
 
+omit [Finite G] [Finite (G ⧸ H)] in
 /-- **Per-summand ordinary-range bridge for conjugation** (`foundations:conj`,
 Prop. 1.18; `foundations:tate-cor-res`, Prop. 1.20).  For a normal subgroup
 `H ◁ G`, `σ ∈ G` and `n ≥ 1`, the Tate conjugation endomorphism `tateConj A H σ`
@@ -1972,7 +1985,7 @@ lemma tateConj_hom_comp_isoGroupCohomology [H.Normal] (σ : G) (n : ℕ) [NeZero
         = ((Rep.resFunctor (Subgroup.inclusion (conjSubgroup_eq_self H σ).ge)).map
               (conjCoeff A H σ) ≫ (eqToHom e0)).hom.toLinearMap := by
       ext v
-      show ((conjNormalCoeff A H σ).hom).hom v
+      change ((conjNormalCoeff A H σ).hom).hom v
           = (Hom.hom (eqToHom e0)) (((conjCoeff A H σ)).hom v)
       rw [hom_eqToHom_incl_apply hHeq A]
       simp only [conjNormalCoeff, conjCoeff, Rep.mkIso, Representation.Equiv.mk,
@@ -1986,6 +1999,7 @@ lemma tateConj_hom_comp_isoGroupCohomology [H.Normal] (σ : G) (n : ℕ) [NeZero
   rw [hmap] at hcmp
   exact hcmp
 
+omit [Finite G] in
 /-- **`tateNormGH` agrees with the ordinary `G/H`-norm `quotNorm`** in the
 ordinary range `n ≥ 1` (`foundations:cor-res`, Cor. 1.21;
 `foundations:tate-cor-res`, Prop. 1.20).  Transported along the comparison

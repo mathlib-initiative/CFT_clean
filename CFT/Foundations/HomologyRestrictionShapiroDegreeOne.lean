@@ -75,6 +75,7 @@ noncomputable abbrev standardBarComparisonMapDegOne :
     ((((Rep.coinvariantsTensor k ↥K).obj (Rep.res K.subtype A)).mapHomologicalComplex
         (ComplexShape.down ℕ)).map (CFT.Foundations.completeStandardBarIso k ↥K).hom) 1
 
+omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 standard-vs-bar agreement on `H₁(K, C)` (categorical form).**
 
 The resolution-independence isomorphism `groupHomologyIso C 1` built on the *bar*
@@ -95,6 +96,7 @@ theorem groupHomologyIso_standardResolution_barResolution_hom_deg_one :
   -- `h : (iso bar).inv ≫ (iso standard).hom = comparisonMap`
   rw [standardBarComparisonMapDegOne, ← h, Iso.hom_inv_id_assoc]
 
+omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 standard-vs-bar agreement on `H₁(K, C)` (class/cycles₁ level).**
 
 A homology class `c : groupHomology C 1` presented over the bar resolution — its

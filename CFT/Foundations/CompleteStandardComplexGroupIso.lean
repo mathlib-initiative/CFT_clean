@@ -185,12 +185,12 @@ noncomputable def allOnes (k G : Type u) [CommRing k] [Group G] [Finite G]
     [DecidableEq G] : (Fin 1 → G) →₀ k :=
   ∑ c : (Fin 1 → G), Finsupp.single c 1
 
+omit [Finite G₁] [DecidableEq G₁] in
 /-- Applying a `Rep`-isomorphism's inverse to the image of a vector under its
 forward map returns the vector. -/
 private theorem iso_inv_hom_apply {A B : Rep k G₁} (i : A ≅ B) (v : A) :
     i.inv.hom (i.hom.hom v) = v := by
-  have h : Rep.Hom.hom (i.hom ≫ i.inv) v = Rep.Hom.hom (𝟙 A) v := by rw [i.hom_inv_id]
-  simpa using h
+  simp
 
 /-- **The dual of the all-ones vector is the augmentation covector.**  Under the
 self-duality `Rep.ofMulActionDualIso` (`Module.Basis.toDual` for the standard
@@ -225,6 +225,7 @@ theorem lmapDomain_allOnes (e : G₁ ≃* G₂) :
   simp only [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
   exact Equiv.sum_comp (relabelPi e 1) (fun t => Finsupp.single t (1 : k))
 
+omit [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Augmentation covering square.**  The degree-`0` component
 `(relabelStandardComplexHom e).f 0 = (resDiagCongr e 1).hom` of the relabel chain
 iso carries the `G₁`-augmentation onto the `e`-transport of the `G₂`-augmentation,
@@ -240,6 +241,7 @@ theorem relabelCompleteAugmentationSquare (e : G₁ ≃* G₂) :
     (resDiagCongr e 1).hom ≫ completeAugmentation k G₁
       = (Rep.resFunctor e.toMonoidHom).map (completeAugmentation k G₂)
           ≫ (resTrivialIso e).hom := by
+  classical
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
   refine Finsupp.lhom_ext' fun (c : Fin 1 → G₂) => LinearMap.ext_ring ?_
@@ -285,7 +287,7 @@ theorem resDualDiagCongr_augmentation (e : G₁ ≃* G₂) :
   rw [Rep.ofMulActionDualIso_hom_hom_apply, toDual_allOnes]
 
 /-- The coaugmentation `μ = ε^*` sends `1 ∈ k` to the augmentation covector. -/
-private theorem completeCoseam_one {G : Type u} [Group G] [Finite G] [DecidableEq G] :
+private theorem completeCoseam_one {G : Type u} [Group G] [Finite G] :
     (completeCoseam k G).hom.toLinearMap (1 : k) = (completeAugmentation k G).hom.toLinearMap := by
   rw [completeCoseam_hom_smul_augmentation, one_smul]
 
@@ -351,8 +353,8 @@ noncomputable def relabelCompleteStandardComplexHom (e : G₁ ≃* G₂) :
 instance relabelCompleteStandardComplexHom_f_isIso (e : G₁ ≃* G₂) (i : ℤ) :
     IsIso ((relabelCompleteStandardComplexHom (k := k) e).f i) := by
   rcases i with (n | n)
-  · show IsIso ((relabelStandardComplexHom e).f n); infer_instance
-  · show IsIso ((relabelDualStandardComplexHom e).f n); infer_instance
+  · change IsIso ((relabelStandardComplexHom e).f n); infer_instance
+  · change IsIso ((relabelDualStandardComplexHom e).f n); infer_instance
 
 instance relabelCompleteStandardComplexHom_isIso (e : G₁ ≃* G₂) :
     IsIso (relabelCompleteStandardComplexHom (k := k) e) :=

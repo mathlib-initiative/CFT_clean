@@ -184,7 +184,7 @@ theorem tateδ_comp_isoGroupCohomology {S : ShortComplex (Rep k G)} (hS : S.Shor
     (p₀' := ((n - 1 : ℕ) : ℤ)) (s₁' := ((n + 2 : ℕ) : ℤ))
     (hp₀ := by cases n <;> simp) (hs₁ := by simp)
     (h₀ := by simp [he]) (h₁ := by simp [he]) (hp₀' := by simp [he]) (hs₁' := by simp [he])
-    (hn' := hn') (hp₀'' := by simp [he]; omega) (hs₁'' := by simp [he]; push_cast; ring)
+    (hn' := hn') (hp₀'' := by simp; omega) (hs₁'' := by simp; ring)
   have nat := HomologicalComplex.HomologySequence.δ_naturality Φ
     hR (groupCohomology.map_cochainsFunctor_shortExact hS) n (n + 1) rfl
   -- naturality in the clean form (`Φ.τ` unfolds to `restrictionGEIso.hom` definitionally)
@@ -196,10 +196,10 @@ theorem tateδ_comp_isoGroupCohomology {S : ShortComplex (Rep k G)} (hS : S.Shor
   let R3 := ((S.map (tateComplexFunctor k G)).X₃).restrictionHomologyIso e (n - 1) n (n + 1)
       (by cases n <;> simp) (by simp) (i' := ((n - 1 : ℕ) : ℤ)) (j' := (n : ℤ))
       (k' := ((n + 1 : ℕ) : ℤ))
-      (by simp [he]) (by simp [he]) (by simp [he]) (by simp [he] <;> omega) (by simp [he] <;> omega)
+      (by simp [he]) (by simp [he]) (by simp [he]) (by simp; omega) (by simp)
   let R1 := ((S.map (tateComplexFunctor k G)).X₁).restrictionHomologyIso e n (n + 1) (n + 2)
       (by simp) (by simp) (i' := (n : ℤ)) (j' := ((n + 1 : ℕ) : ℤ)) (k' := ((n + 2 : ℕ) : ℤ))
-      (by simp [he]) (by simp [he]) (by simp [he]) (by simp [he] <;> omega) (by simp [he] <;> omega)
+      (by simp [he]) (by simp [he]) (by simp [he]) (by simp) (by simp; omega)
   -- Step 1, transported to our witness `hR` and the isos `R3`, `R1` (all defeq)
   have hstep : hR.δ n (n + 1) rfl ≫ R1.hom =
       R3.hom ≫ (TateCohomology.map_tateComplexFunctor_shortExact hS).δ (↑n) (↑(n + 1)) hn' := step
@@ -208,26 +208,24 @@ theorem tateδ_comp_isoGroupCohomology {S : ShortComplex (Rep k G)} (hS : S.Shor
       = R3.inv ≫ HomologicalComplex.homologyMap
           (tateComplexConnectData S.X₃).restrictionGEIso.hom n := by
     simp only [tateCohomologyIsoGroupCohomology, TateCohomology.isoGroupCohomology,
-      NatIso.ofComponents_hom_app, CochainComplex.ConnectData.homologyIsoPos, Iso.trans_hom,
-      Iso.symm_hom, HomologicalComplex.homologyMapIso_hom]
+      CochainComplex.ConnectData.homologyIsoPos]
     refine congrArg (· ≫ _) (congrArg Iso.inv ?_)
     exact restrictionHomologyIso_congr e (tateComplex S.X₃) n
-      (by cases n <;> simp) (by simp) (by simp [he] <;> omega) (by simp [he]) (by simp [he] <;> omega)
+      (by cases n <;> simp) (by simp) (by simp [he]; omega) (by simp [he]) (by simp [he])
       (by simp) (by simp)
-      (by cases n <;> simp) (by simp) (by simp [he]) (by simp [he]) (by simp [he] <;> omega)
-      (by simp [he] <;> omega)
+      (by cases n <;> simp) (by simp) (by simp [he]) (by simp [he]) (by simp; omega)
+      (by simp)
   have tc1 : (tateCohomologyIsoGroupCohomology S.X₁ (n + 1)).hom
       = R1.inv ≫ HomologicalComplex.homologyMap
           (tateComplexConnectData S.X₁).restrictionGEIso.hom (n + 1) := by
     simp only [tateCohomologyIsoGroupCohomology, TateCohomology.isoGroupCohomology,
-      NatIso.ofComponents_hom_app, CochainComplex.ConnectData.homologyIsoPos, Iso.trans_hom,
-      Iso.symm_hom, HomologicalComplex.homologyMapIso_hom]
+      CochainComplex.ConnectData.homologyIsoPos]
     refine congrArg (· ≫ _) (congrArg Iso.inv ?_)
     exact restrictionHomologyIso_congr e (tateComplex S.X₁) (n + 1)
-      (by simp) (by simp) (by simp [he] <;> omega) (by simp [he]) (by simp [he] <;> omega)
+      (by simp) (by simp) (by simp [he]) (by simp [he]) (by simp [he])
       (by simp) (by simp)
-      (by simp) (by simp) (by simp [he]) (by simp [he] <;> omega) (by simp [he])
-      (by simp [he] <;> omega)
+      (by simp) (by simp) (by simp [he]) (by simp [he]) (by simp)
+      (by simp; omega)
   have hcast : (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ) := by push_cast; ring
   -- `↑n + 1 = ↑(n+1)` is definitional, so this codomain `eqToHom` is the identity
   have hEq : eqToHom (congrArg (tateCohomology S.X₁) hcast)

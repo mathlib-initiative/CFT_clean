@@ -190,10 +190,9 @@ theorem tateZeroπ_comp_homologyMap_tateComplexStandardHomIso (B : Rep k H) :
       (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).map
           (tateComplexStandardHomIso B).hom ≫
         ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1
-            standardHomZeroIso._proof_3 standardHomZeroIso._proof_4).hom
+            (by simp) (by simp)).hom
       = ((tateComplex B).homologyIsoSc' (-1) 0 1
-            CFT.ProfiniteCohomology.tateCohomologyZeroIso._proof_2
-            CFT.ProfiniteCohomology.tateCohomologyZeroIso._proof_3).hom ≫
+            (by simp) (by simp)).hom ≫
           ShortComplex.homologyMap
             ((HomologicalComplex.shortComplexFunctor' (ModuleCat k)
                 (ComplexShape.up ℤ) (-1) 0 1).map (tateComplexStandardHomIso B).hom) := by

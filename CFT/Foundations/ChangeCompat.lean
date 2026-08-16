@@ -363,6 +363,7 @@ section CorRes
 
 variable (A : Rep k G) (H : Subgroup G) [Fintype (G ⧸ H)]
 
+omit [Fintype (G ⧸ H)] in
 /-- For a normal subgroup `H ◁ G`, conjugation `σ_*` maps `Hⁿ(H, A)` to itself:
 `conjSubgroup H σ = H.map (MulAut.conj σ) = H`. This lets the norm `N_{G/H}`
 (the sum of the `σ_*` over the finite quotient `G/H`) be an endomorphism of
@@ -370,14 +371,14 @@ variable (A : Rep k G) (H : Subgroup G) [Fintype (G ⧸ H)]
 -- blueprint.tex foundations:cor-res (Cor. 1.21); foundations:conj (Prop. 1.18)
 theorem conjSubgroup_of_normal [H.Normal] (σ : G) : conjSubgroup H σ = H := by
   ext x
-  simp only [conjSubgroup, Subgroup.mem_map, MulEquiv.coe_toMonoidHom]
+  simp only [conjSubgroup, Subgroup.mem_map]
   constructor
   · rintro ⟨h, hh, rfl⟩
     simpa [MulAut.conj_apply] using ‹H.Normal›.conj_mem h hh σ
   · intro hx
     refine ⟨σ⁻¹ * x * σ, ?_, ?_⟩
     · simpa using ‹H.Normal›.conj_mem x hx σ⁻¹
-    · show (MulAut.conj σ) (σ⁻¹ * x * σ) = x
+    · change (MulAut.conj σ) (σ⁻¹ * x * σ) = x
       rw [MulAut.conj_apply]; group
 
 /-- **The norm `N_{G/H} : Hⁿ(H, A) → Hⁿ(H, A)`** for a normal open subgroup
@@ -427,6 +428,7 @@ theorem corNorm_comp_resInv :
   rw [corNormRaw_apply_of_invariants]
   rfl
 
+omit [Fintype (G ⧸ H)] in
 /-- **Degree-0 restriction transported through `H0Iso` is `Aᴳ ↪ Aᴴ`.** The
 composite `res A H 0 ≫ (H0Iso Aᴴ).hom` equals `(H0Iso Aᴳ).hom ≫ (Aᴳ ↪ Aᴴ)`,
 identifying `res` in degree 0 with the inclusion `resInv` of invariants. -/
@@ -554,7 +556,9 @@ theorem dcTerm_self_normal [H.Normal] (σ : G) (n : ℕ) :
     refine Eq.trans (map_hom_congr ?_ _ _ ?_ n) (map_subgroupCongr_eqToHom A hL n)
     · ext x; simp
     · ext x
-      simp
+      simp only [MulEquiv.toMonoidHom_eq_coe, res_obj_ρ, IntertwiningMap.coe_eq_toLinearMap,
+        Rep.hom_comp, ConcreteCategory.hom_ofHom, IntertwiningMap.comp_toLinearMap,
+        LinearMap.coe_comp, IntertwiningMap.coe_toLinearMap, Function.comp_apply]
       apply eq_of_heq
       refine (hom_eqToHom_apply _ _).trans
         ((hom_eqToHom_apply _ _).trans ((hom_eqToHom_apply _ _).trans ?_))
@@ -697,6 +701,7 @@ theorem conj_shiftUp_δ_naturality (A : Rep k G) (H : Subgroup G) (σ : G) (n : 
 -- (`Rep.res`) boundary forces expensive `whnf` defeq checks, so the default
 -- heartbeat budget is raised for this declaration.
 set_option maxHeartbeats 300000 in
+-- Induction on p chains les_δ steps with degree eqToHom's, forcing repeated whnf defeq checks.
 /-- **Naturality of the iterated dimension-shift connecting map under
 conjugation** (blueprint `foundations:conj`, Prop. 1.18, tex line 795; proof at
 tex line 816; dimension shift `foundations:dim-shift`, tex line 665).
@@ -802,7 +807,7 @@ theorem cor_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G)
   have hcoch :
       corCochainMap A H ≫ groupCohomology.cochainsMap (MonoidHom.id G) φ =
         cmH ≫ corCochainMap A' H := by
-    show corCochainMap A H ≫ groupCohomology.cochainsMap (MonoidHom.id G) φ =
+    change corCochainMap A H ≫ groupCohomology.cochainsMap (MonoidHom.id G) φ =
         groupCohomology.cochainsMap (MonoidHom.id H) ((Rep.resFunctor H.subtype).map φ)
           ≫ corCochainMap A' H
     ext m x σ
@@ -810,7 +815,7 @@ theorem cor_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G)
     -- to the coset-transfer sum, RHS is the coset-transfer sum of the
     -- pointwise-`φ` cochain. They agree by `φ`-linearity (`map_sum`) and the
     -- `G`-equivariance `hom_comm_apply φ` moving `φ` past each `A.ρ (corRep q)⁻¹`.
-    show φ.hom (Finset.univ.sum fun q : Quotient (QuotientGroup.rightRel H) =>
+    change φ.hom (Finset.univ.sum fun q : Quotient (QuotientGroup.rightRel H) =>
           A.ρ (corRep H q)⁻¹ (x (corArgs H m q σ)))
         = Finset.univ.sum fun q : Quotient (QuotientGroup.rightRel H) =>
           A'.ρ (corRep H q)⁻¹ (φ.hom (x (corArgs H m q σ)))
@@ -915,20 +920,18 @@ theorem map_comm_δ {G' : Type u} [Group G'] (f : G' →* G)
       τ₂ := groupCohomology.cochainsMap f φ₂
       τ₃ := groupCohomology.cochainsMap f φ₃
       comm₁₂ := by
-        show groupCohomology.cochainsMap f φ₁
+        change groupCohomology.cochainsMap f φ₁
               ≫ groupCohomology.cochainsMap (MonoidHom.id G') Y.f
             = groupCohomology.cochainsMap (MonoidHom.id G) X.f
               ≫ groupCohomology.cochainsMap f φ₂
         rw [← groupCohomology.cochainsMap_comp, ← groupCohomology.cochainsMap_comp]
-        simp only [MonoidHom.id_comp, MonoidHom.comp_id]
         exact (congrArg (groupCohomology.cochainsMap f) h₁₂).symm
       comm₂₃ := by
-        show groupCohomology.cochainsMap f φ₂
+        change groupCohomology.cochainsMap f φ₂
               ≫ groupCohomology.cochainsMap (MonoidHom.id G') Y.g
             = groupCohomology.cochainsMap (MonoidHom.id G) X.g
               ≫ groupCohomology.cochainsMap f φ₃
         rw [← groupCohomology.cochainsMap_comp, ← groupCohomology.cochainsMap_comp]
-        simp only [MonoidHom.id_comp, MonoidHom.comp_id]
         exact (congrArg (groupCohomology.cochainsMap f) h₂₃).symm }
   exact (HomologicalComplex.HomologySequence.δ_naturality Φ
     (groupCohomology.map_cochainsFunctor_shortExact hX)
@@ -1136,6 +1139,7 @@ theorem dcTerm_sum_shiftUpIter_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G
     (fun q _ => dcTerm_shiftUpIter_δ_naturality U V A (dcRep U V q) n p)
 
 set_option maxHeartbeats 300000 in
+-- Term-mode congrArg chain must defeq-check two syntactically different les_δ presentations.
 /-- **Single-step δ-naturality of `cor^V_G ∘ res^G_U`** (the LHS of the
 double-coset formula). The composite `cor^V_G ≫ res^G_U : Hⁿ(V,A) → Hⁿ(U,A)`
 commutes with the single-step connecting map `δ`, at `V` on the source and `U` on
@@ -1262,6 +1266,7 @@ This is the `res`/`cor` analogue of `conj_shiftUp_δ_naturality` /
 -- defeq boundary repeatedly, forcing costly `whnf` checks; measured to need a
 -- small budget bump above the 200000 default (fails at 200000, passes at 300000).
 set_option maxHeartbeats 300000 in
+-- Term-mode congrArg chain forces repeated whnf across the X₁/X₃ vs A/shiftUp A defeq boundary.
 /-- **Single-step `δ`-naturality of `res ∘ cor`** for the whole-group defining
 sequence `0 → A → Ind_G(A) → A₁ → 0`. The endomorphism `res^G_H ≫ cor^H_G`
 commutes with the single-step connecting map `δ : Hⁿ(G, A₁) → Hⁿ⁺¹(G, A)`:
@@ -1398,7 +1403,8 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
     conj A H σ n ≫ cor A (conjSubgroup H σ) n = cor A H n := by
   -- The right-coset bijection `ψ : K \ G ≃ H \ G`, `[x]_K ↦ [σ⁻¹ x]_H`.
   -- (`Kx = σHσ⁻¹ x`, so `σ⁻¹ Kx = H σ⁻¹ x`.)
-  let ψ : Quotient (QuotientGroup.rightRel (conjSubgroup H σ)) → Quotient (QuotientGroup.rightRel H) :=
+  let ψ : Quotient (QuotientGroup.rightRel (conjSubgroup H σ)) →
+      Quotient (QuotientGroup.rightRel H) :=
     fun q => Quotient.liftOn q
       (fun x => Quotient.mk (QuotientGroup.rightRel H) (σ⁻¹ * x))
       (by
@@ -1426,7 +1432,7 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
     intro q
     induction q using Quotient.inductionOn with
     | h z =>
-      show Quotient.mk (QuotientGroup.rightRel (conjSubgroup H σ))
+      change Quotient.mk (QuotientGroup.rightRel (conjSubgroup H σ))
           (σ * corRep H (ψ (Quotient.mk _ z))) = Quotient.mk _ z
       rw [hψ z]
       apply Quotient.sound
@@ -1439,7 +1445,7 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
         QuotientGroup.rightRel_apply.mp (Quotient.exact hspec)
       rw [conjSubgroup, Subgroup.mem_map]
       refine ⟨(σ⁻¹ * z) * w⁻¹, hmemH, ?_⟩
-      show σ * ((σ⁻¹ * z) * w⁻¹) * σ⁻¹ = z * (σ * w)⁻¹
+      change σ * ((σ⁻¹ * z) * w⁻¹) * σ⁻¹ = z * (σ * w)⁻¹
       group
   -- Coset-stepping compatibility: `ψ [rep q · g]_K = [c̄_{ψ q} · g]_H`.
   have hstepψ : ∀ (q : Quotient (QuotientGroup.rightRel (conjSubgroup H σ))) (g : G),
@@ -1448,7 +1454,7 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
     intro q g
     rw [hψ]
     congr 1
-    show σ⁻¹ * (σ * corRep H (ψ q) * g) = corRep H (ψ q) * g
+    change σ⁻¹ * (σ * corRep H (ψ q) * g) = corRep H (ψ q) * g
     group
   -- The running-coset tuples match under `conjHom H σ` and `ψ`.
   have hargs : ∀ (m : ℕ) (q : Quotient (QuotientGroup.rightRel (conjSubgroup H σ))) (τ : Fin m → G),
@@ -1466,12 +1472,12 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
         simp only [Fin.cons_zero]
         apply Subtype.ext
         rw [coe_conjHom_apply]
-        show σ⁻¹ * (rep q * τ 0 * (rep (Quotient.mk _ (rep q * τ 0)))⁻¹) * σ
+        change σ⁻¹ * (rep q * τ 0 * (rep (Quotient.mk _ (rep q * τ 0)))⁻¹) * σ
             = (corRep H (ψ q) * τ 0 *
                 (corRep H (Quotient.mk _ (corRep H (ψ q) * τ 0)))⁻¹ : G)
         rw [show rep (Quotient.mk _ (rep q * τ 0))
               = σ * corRep H (ψ (Quotient.mk _ (rep q * τ 0))) from rfl, hstepψ q (τ 0)]
-        show σ⁻¹ * (σ * corRep H (ψ q) * τ 0 *
+        change σ⁻¹ * (σ * corRep H (ψ q) * τ 0 *
               (σ * corRep H (Quotient.mk _ (corRep H (ψ q) * τ 0)))⁻¹) * σ = _
         group
       · intro i'
@@ -1480,12 +1486,13 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
               = ψ (Quotient.mk _ (rep q * τ 0)) from (hstepψ q (τ 0)).symm]
         exact congrFun (ih (Quotient.mk _ (rep q * τ 0)) (fun i => τ i.succ)) i'
   -- The coset bijection as an `Equiv`, used to reindex the corestriction sum.
-  let ψe : Quotient (QuotientGroup.rightRel (conjSubgroup H σ)) ≃ Quotient (QuotientGroup.rightRel H) :=
+  let ψe : Quotient (QuotientGroup.rightRel (conjSubgroup H σ)) ≃
+      Quotient (QuotientGroup.rightRel H) :=
     { toFun := ψ
       invFun := fun w => Quotient.mk (QuotientGroup.rightRel (conjSubgroup H σ)) (σ * corRep H w)
       left_inv := fun q => hrep q
       right_inv := fun w => by
-        show ψ (Quotient.mk _ (σ * corRep H w)) = w
+        change ψ (Quotient.mk _ (σ * corRep H w)) = w
         rw [hψ, show σ⁻¹ * (σ * corRep H w) = corRep H w from by group]
         exact corRep_spec H w }
   -- The cochain-level identity: `σ_*` followed by corestriction over the pushed
@@ -1497,11 +1504,11 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
     ext m : 1
     apply ModuleCat.hom_ext
     ext y τ
-    show (corCochain' A rep hrep m).hom
+    change (corCochain' A rep hrep m).hom
           (fun κ => (conjCoeff A H σ).hom (y (fun i => conjHom H σ (κ i)))) τ
         = (corCochain A H m).hom y τ
     rw [corCochain_hom_apply]
-    show (Finset.univ.sum fun q : Quotient (QuotientGroup.rightRel (conjSubgroup H σ)) =>
+    change (Finset.univ.sum fun q : Quotient (QuotientGroup.rightRel (conjSubgroup H σ)) =>
           A.ρ (rep q)⁻¹
             ((conjCoeff A H σ).hom (y (fun i => conjHom H σ (corArgs' rep hrep m q τ i)))))
         = Finset.univ.sum fun c : Quotient (QuotientGroup.rightRel H) =>
@@ -1513,11 +1520,12 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
       intro q
       rw [show (fun i => conjHom H σ (corArgs' rep hrep m q τ i)) = corArgs H m (ψ q) τ from
           hargs m q τ,
-        show (conjCoeff A H σ).hom (y (corArgs H m (ψ q) τ)) = A.ρ σ (y (corArgs H m (ψ q) τ)) from by
+        show (conjCoeff A H σ).hom (y (corArgs H m (ψ q) τ))
+            = A.ρ σ (y (corArgs H m (ψ q) τ)) from by
           simp only [conjCoeff, LinearMap.intertwiningMap_of_isIntertwiningMap]; rfl,
         ← Module.End.mul_apply, ← map_mul,
         show (rep q)⁻¹ * σ = (corRep H (ψ q))⁻¹ from by
-          show (σ * corRep H (ψ q))⁻¹ * σ = (corRep H (ψ q))⁻¹; group]
+          change (σ * corRep H (ψ q))⁻¹ * σ = (corRep H (ψ q))⁻¹; group]
     rw [Finset.sum_congr rfl fun q _ => step q]
     exact Fintype.sum_equiv ψe
       (fun q => A.ρ (corRep H (ψe q))⁻¹ (y (corArgs H m (ψe q) τ)))
@@ -1527,7 +1535,7 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
   rw [show cor A (conjSubgroup H σ) n
         = HomologicalComplex.homologyMap (corCochainMap' A rep hrep) n from
       (homologyMap_corCochainMap' A rep hrep n).symm]
-  show HomologicalComplex.homologyMap
+  change HomologicalComplex.homologyMap
         (groupCohomology.cochainsMap (conjHom H σ) (conjCoeff A H σ)) n
       ≫ HomologicalComplex.homologyMap (corCochainMap' A rep hrep) n = cor A H n
   rw [← HomologicalComplex.homologyMap_comp, hcochain]
@@ -1728,6 +1736,7 @@ private theorem corCochainMap'_hom_apply (A : Rep k G) {H : Subgroup G} [Fintype
           A.ρ (rep q)⁻¹ (y (corArgs' rep hrep m q σ)) := rfl
 
 include hVU in
+omit [V.Normal] [Fintype (G ⧸ U)] in
 /-- The inclusion `(A|_U)^V ⊆ A^V` inside `A` (needs `V ≤ U`). -/
 -- blueprint.tex foundations:change-compat (Prop. 1.20), clause (4) — A^V common to both layers
 theorem invariants_subgroupOf_le :
@@ -1767,6 +1776,7 @@ noncomputable def infCorRepBar (rep : Quotient (QuotientGroup.rightRel U) → G)
   QuotientGroup.mk' V (rep ((cosetEquiv V U hVU).symm q))
 
 include hVU in
+omit [Fintype (G ⧸ U)] in
 /-- `infCorRepBar` is a section of `Q \ (G/V)`. -/
 theorem infCorHrepBar (rep : Quotient (QuotientGroup.rightRel U) → G)
     (hrep : ∀ q, Quotient.mk _ (rep q) = q)
@@ -1776,16 +1786,19 @@ theorem infCorHrepBar (rep : Quotient (QuotientGroup.rightRel U) → G)
   rw [← cosetEquiv_mk V U hVU, hrep, Equiv.apply_symm_apply]
 
 include hVU in
+omit [Fintype (G ⧸ U)] in
 /-- **Running-coset compatibility** (analog of profinite `corArgs'_repBar_eq`):
 under `mk' V`, the running-coset tuple for `rep` maps to that for `infCorRepBar`
 along `cosetEquiv`. -/
--- blueprint.tex foundations:change-compat (Prop. 1.20), clause (4) — running-coset tuples under mk' V
+-- blueprint.tex foundations:change-compat (Prop. 1.20), clause (4) — running-coset
+-- tuples under mk' V
 theorem infCorArgs_eq (rep : Quotient (QuotientGroup.rightRel U) → G)
     (hrep : ∀ q, Quotient.mk _ (rep q) = q) (m : ℕ)
     (q : Quotient (QuotientGroup.rightRel U)) (τ : Fin m → G) (i : Fin m) :
     corArgs' (infCorRepBar V U hVU rep) (infCorHrepBar V U hVU rep hrep) m
         (cosetEquiv V U hVU q) (fun s => QuotientGroup.mk' V (τ s)) i
-      = quotEquivQuotOfQuot V U (QuotientGroup.mk' (V.subgroupOf U) (corArgs' rep hrep m q τ i)) := by
+      = quotEquivQuotOfQuot V U
+          (QuotientGroup.mk' (V.subgroupOf U) (corArgs' rep hrep m q τ i)) := by
   apply Subtype.ext
   have hval := corArgs'_map (QuotientGroup.mk' V) rep hrep
       (infCorRepBar V U hVU rep) (infCorHrepBar V U hVU rep hrep) (cosetEquiv V U hVU)
@@ -1879,7 +1892,8 @@ coefficients pushed along `mk' V`) agrees with the corestriction over
 `infCorCochainMap_comp_inf` via the transversal-independence tool
 `homologyMap_corCochainMap'` (`foundations-9-1-4-4-1-1-4-1`).  For the final
 `inf_cor` (`foundations-9-1-4-4-1-1-4-3`), instantiate `rep := corRep U`. -/
--- blueprint.tex foundations:change-compat (Prop. 1.20), clause (4) — cor commutes with inf (cohomology)
+-- blueprint.tex foundations:change-compat (Prop. 1.20), clause (4) — cor commutes
+-- with inf (cohomology)
 theorem cor_comp_inf (rep : Quotient (QuotientGroup.rightRel U) → G)
     (hrep : ∀ q, Quotient.mk _ (rep q) = q) (n : ℕ) :
     (groupCohomology.map (quotEquivQuotOfQuot V U).symm.toMonoidHom (infCorCoeff A V U hVU) n
@@ -1933,6 +1947,7 @@ cohomology), `foundations-9-1-4-4-1-1-4-2` (coset-reindexing of `cor` under
 `mk' V` on cohomology) and `foundations-9-1-4-4-1-1-4-3` (assembly). -/
 
 include hVU in
+omit [Fintype (G ⧸ U)] in
 /-- The forward transport iso `map (quotEquivQuotOfQuot V U) (resInfCoeffIso).hom`
 and the inverse transport iso `map (quotEquivQuotOfQuot V U).symm (infCorCoeff)`
 used in building block (2) are mutually inverse: their composite is the identity.
@@ -2120,7 +2135,7 @@ theorem conj_zero_eq_id_of_mem (τ : G) (hτ : τ ∈ H) :
     (groupCohomology.shortComplexH0 (Rep.res (conjSubgroup H τ).subtype A)).f)]
   rw [key (conjSubgroup H τ) (conjSubgroup_eq_self H τ)]
   -- `conj = groupCohomology.map`; use Mathlib's `map_H0Iso_hom_f` naturality.
-  show groupCohomology.map (conjHom H τ) (conjCoeff A H τ) 0 ≫ _ = _
+  change groupCohomology.map (conjHom H τ) (conjCoeff A H τ) 0 ≫ _ = _
   rw [groupCohomology.map_H0Iso_hom_f]
   -- Cancel the isomorphism `H0Iso.hom` over `H`; reduces to: the conjugation
   -- coefficient `a ↦ τ · a` is the identity on `(A|_H)^H` (since `τ ∈ H`).
@@ -2251,7 +2266,7 @@ noncomputable def conjRepresentation (n : ℕ) :
   toFun σ := (conjEndo A H σ n).hom
   map_one' := by rw [conjEndo_one]; rfl
   map_mul' σ τ := by
-    show (conjEndo A H (σ * τ) n).hom = (conjEndo A H σ n).hom * (conjEndo A H τ n).hom
+    change (conjEndo A H (σ * τ) n).hom = (conjEndo A H σ n).hom * (conjEndo A H τ n).hom
     rw [conjEndo_mul]; rfl
 
 /-- **The `G/H`-module structure on `Hⁿ(H, A)`** (blueprint `foundations:conj`,
@@ -2263,7 +2278,7 @@ factoring through the quotient (`QuotientGroup.lift`). -/
 noncomputable def conjQuotientRepresentation (n : ℕ) :
     Representation k (G ⧸ H) (cohomology (Rep.res H.subtype A) n) :=
   QuotientGroup.lift H (conjRepresentation A H n) (fun τ hτ => by
-    show (conjEndo A H τ n).hom = 1
+    change (conjEndo A H τ n).hom = 1
     rw [conjEndo_eq_id_of_mem A H τ hτ n]; rfl)
 
 /-- The `G/H`-action of a class `⟦σ⟧` on `Hⁿ(H, A)` is the conjugation
@@ -2338,7 +2353,7 @@ theorem res_comp_cor (n : ℕ) :
     show (QuotientGroup.mk (dcRep H H q) : G ⧸ H) = dcQuotEquiv H q
     conv_rhs => rw [← DoubleCoset.out_eq' H H q]
     rfl
-  show conjEndo A H (dcRep H H q) n = conjEndo A H (Quotient.out (dcQuotEquiv H q)) n
+  change conjEndo A H (dcRep H H q) n = conjEndo A H (Quotient.out (dcQuotEquiv H q)) n
   exact conjEndo_coset_eq A H _ _ hcos n
 
 end ResCorNorm

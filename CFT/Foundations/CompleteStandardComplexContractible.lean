@@ -149,6 +149,7 @@ noncomputable def forget₂ChainComplexIso :
       · -- negSucc n, negSucc m
         simp only [Iso.refl_hom]; erw [Category.id_comp])
 
+omit [Finite H] in
 /-- **Completeness ingredient 2 for `completeStandardComplex k H`: the underlying
 `k`-module complex is null-homotopic.**  Instantiation of the abstract
 glue-contractibility lemma at the norm-seam glue.

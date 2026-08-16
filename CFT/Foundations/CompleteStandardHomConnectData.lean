@@ -79,9 +79,9 @@ noncomputable def csHomComplexIso (M : Rep k Γ) :
       rw [ComplexShape.up_Rel] at hij
       subst hij
       match i with
-      | (n : ℕ) => simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]; rfl
-      | Int.negSucc 0 => simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]; rfl
-      | Int.negSucc (n + 1) => simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]; rfl)
+      | (n : ℕ) => simp only [Iso.refl_hom]; rfl
+      | Int.negSucc 0 => simp only [Iso.refl_hom]; rfl
+      | Int.negSucc (n + 1) => simp only [Iso.refl_hom]; rfl)
 
 /-- **`tateComplexStandardHomIso` as a `ConnectData.map`.**  Composed with the
 reshape iso `(csHomComplexIso M).symm`, the full Tate/complete-standard chain
@@ -101,11 +101,11 @@ lemma tateComplexStandardHomIso_symm_eq_connectMap (M : Rep k Γ) :
   match i with
   | (n : ℕ) =>
       simp only [csHomComplexIso, HomologicalComplex.Hom.isoOfComponents_inv_f,
-        Iso.refl_inv, Category.comp_id]
+        Iso.refl_inv]
       rfl
   | Int.negSucc n =>
       simp only [csHomComplexIso, HomologicalComplex.Hom.isoOfComponents_inv_f,
-        Iso.refl_inv, Category.comp_id]
+        Iso.refl_inv]
       rfl
 
 end CFT.Foundations

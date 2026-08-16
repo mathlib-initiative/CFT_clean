@@ -331,10 +331,10 @@ theorem groupCohomologyIsoExt_inv_naturality' {H : Type u} [Group H] {A B : Rep 
       eA.hom ≫ HLY :=
     barResolution_extIso_hom_naturality (k := k) (H := H) f n
   have hgA : (groupCohomologyIsoExt A n).inv = eA.hom ≫ qA.inv := by
-    show (qA ≪≫ eA.symm).inv = eA.hom ≫ qA.inv
+    change (qA ≪≫ eA.symm).inv = eA.hom ≫ qA.inv
     simp
   have hgB : (groupCohomologyIsoExt B n).inv = eB.hom ≫ qB.inv := by
-    show (qB ≪≫ eB.symm).inv = eB.hom ≫ qB.inv
+    change (qB ≪≫ eB.symm).inv = eB.hom ≫ qB.inv
     simp
   have step : qA.inv ≫ Hcm = HLY ≫ qB.inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, ← sqa, Category.assoc, Iso.hom_inv_id,
@@ -539,7 +539,7 @@ lemma barChangeOfGroupComp_comm (H : Subgroup G) (j : ℕ) :
     Representation.IntertwiningMap.comp_apply,
     barChangeOfGroupComp_gen]
   -- `((resFunctor H.subtype).map d).hom z = d.hom z` definitionally.
-  show (Rep.barComplex.d k G j).hom (single (⇑H.subtype ∘ x) (single 1 1))
+  change (Rep.barComplex.d k G j).hom (single (⇑H.subtype ∘ x) (single 1 1))
       = (barChangeOfGroupComp H j).hom
           ((Rep.barComplex.d k ↥H j).hom (single x (single 1 1)))
   rw [Rep.barComplex.d_single, Rep.barComplex.d_single, map_add, map_sum,
@@ -597,7 +597,11 @@ theorem diagonalSuccIsoFree_inv_single_gen (c : Fin 0 → G') :
       = single (fun _ : Fin 1 => (1 : G')) (1 : k) := by
   simp only [diagonalSuccIsoFree, Iso.trans_inv, Rep.hom_comp,
     Representation.IntertwiningMap.comp_apply]
-  simp [Rep.μ_hom, Representation.linearizeTrivialIso_symm_apply]
+  simp only [Nat.reduceAdd, mkIso_inv, ConcreteCategory.hom_ofHom, Action.tensorObj_V,
+    Functor.mapIso_inv, tensor_V, tensor_ρ, Iso.symm_inv, Functor.Monoidal.μIso_hom, μ_hom,
+    MonoidalCategory.tensorIso_inv, hom_tensorHom, Representation.Equiv.coe_toIntertwiningMap,
+    Representation.leftRegularTensorTrivialIsoFree_symm_apply_single_single,
+    Representation.IntertwiningMap.tensor_apply, Representation.linearizeTrivialIso_symm_apply]
   erw [Representation.LinearizeMonoidal.μ_apply_single_single]
   rw [one_mul]
   erw [Representation.linearizeMap_single]
@@ -646,7 +650,7 @@ theorem barChangeOfGroupChainMap_lifts_id (H : Subgroup G) :
       = (Rep.barResolution k ↥H).π.f 0 := by
   apply Rep.free_ext
   intro x
-  show ((shRes H).π.f 0).hom
+  change ((shRes H).π.f 0).hom
         ((barChangeOfGroupComp H 0).hom (single x (single 1 1)))
       = ((Rep.barResolution k ↥H).π.f 0).hom (single x (single 1 1))
   rw [barChangeOfGroupComp_gen]
@@ -826,7 +830,7 @@ theorem map_subtype_eq_glue (B : Rep k G) (H : Subgroup G) (n : ℕ) :
     ← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
     ← HomologicalComplex.homologyMap_comp]
   -- LHS is `homologyMap (cochainsMap H.subtype 𝟙) n`; close with the chain identity.
-  show HomologicalComplex.homologyMap
+  change HomologicalComplex.homologyMap
       (groupCohomology.cochainsMap H.subtype (𝟙 ResB)) n = _
   congr 1
   have hchain := cochainsMap_subtype_chainId B H

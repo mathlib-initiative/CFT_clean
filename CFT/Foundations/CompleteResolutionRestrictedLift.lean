@@ -65,9 +65,11 @@ noncomputable local instance instFintypeSubgroupCRRLift : Fintype ↥H := Fintyp
 def inclCoord (n : ℕ) : (Fin (n + 1) → ↥H) → (Fin (n + 1) → G) :=
   fun c => H.subtype ∘ c
 
+omit [Finite G] in
 @[simp] lemma inclCoord_apply (n : ℕ) (c : Fin (n + 1) → ↥H) (i : Fin (n + 1)) :
     inclCoord H n c i = (c i : G) := rfl
 
+omit [Finite G] in
 /-- The coordinate inclusion intertwines the two `↥H`-actions: on `↥H^{n+1}` it is
 translation `h • c = fun i => h * c i`, and `↥H` acts on `G^{n+1}` through
 `H.subtype`. -/
@@ -103,6 +105,7 @@ noncomputable def inclOfMulAction (n : ℕ) :
             simp only [Representation.ofMulAction_single, Finsupp.lmapDomain_apply,
               Finsupp.mapDomain_single, MonoidHom.comp_apply, inclCoord_smul])
 
+omit [Finite G] in
 @[simp] lemma inclOfMulAction_hom_single (n : ℕ) (c : Fin (n + 1) → ↥H) (r : k) :
     (inclOfMulAction H n).hom (Finsupp.single c r)
       = Finsupp.single (inclCoord H n c) r := by
@@ -140,6 +143,7 @@ lemma eqToHom_hom_apply {Γ : Type u} [Group Γ] {A B : Rep k Γ} (h : A = B) (x
   subst h
   simp
 
+omit [Finite G] in
 /-- The **raw augmentation square** on the permutation modules: the inclusion-
 induced map is compatible with the standard augmentations `ε`.  Both composites
 send `single c 1 ↦ 1`.
@@ -370,11 +374,7 @@ theorem hCoaug :
   have hinvhom : ∀ x, (dualStandardComplex_xIso k G 0).inv.hom.toLinearMap
         ((dualStandardComplex_xIso k G 0).hom.hom.toLinearMap x) = x := by
     intro x
-    have h2 := congrArg
-      (fun m : (dualStandardComplex k G).X 0 ⟶ (dualStandardComplex k G).X 0 =>
-        m.hom.toLinearMap x)
-      (dualStandardComplex_xIso k G 0).hom_inv_id
-    simpa [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap] using h2
+    simp
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]
   -- LHS: `↥H`-coaug ↦ `↥H`-norm ↦ (transfer) `G`-norm ↦ (dualXIso_G).inv; RHS: `G`-coaug.
   erw [coaugXIso_one ↥H, transferOfMulAction_zero_norm H, ← coaugXIso_one G]
@@ -428,7 +428,7 @@ lemma insertNth_cosetFiber_sum (p : Fin (0 + 1 + 1)) (c : Fin (0 + 1) → ↥H) 
     · rintro ⟨c', g⟩ _
       simp [Fin.removeNth_insertNth, Fin.insertNth_apply_same]
     · intro d' _
-      simp [Fin.insertNth_self_removeNth]
+      simp
     · rintro ⟨c', g⟩ _; rfl
   -- Claim B: RHS = ∑_{d'∈S} single d' coef, via fibre partition by `cosetRep (d' p)`.
   have hB : (∑ h : ↥H, ∑ d' ∈ cosetFiber H 1 (Fin.insertNth p h c),
@@ -550,7 +550,7 @@ theorem hSquare1 :
   -- fold `res(GX0.inv) ≫ res(dG.d)` via `hG`, then apply `hcore`
   rw [← Functor.map_comp, hG, Functor.map_comp, reassoc_of% hcore]
   -- cancel the residual `QX0H.hom ≫ QX0H.inv = 𝟙`
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  simp only [Iso.hom_inv_id_assoc]
 
 /-! ## Assembly of the full identity-covering comparison lift `g`
 
@@ -574,7 +574,8 @@ private noncomputable def liftUpAux :
                 ⟶ (completeStandardResolutionRestricted (k := k) H).complex.X (Int.ofNat m))
          (_b : (completeStandardResolution k ↥H).complex.X (Int.ofNat m - 1)
                 ⟶ (completeStandardResolutionRestricted (k := k) H).complex.X (Int.ofNat m - 1)),
-        a ≫ (completeStandardResolutionRestricted (k := k) H).complex.d (Int.ofNat m) (Int.ofNat m - 1)
+        a ≫ (completeStandardResolutionRestricted (k := k) H).complex.d
+              (Int.ofNat m) (Int.ofNat m - 1)
           = (completeStandardResolution k ↥H).complex.d (Int.ofNat m) (Int.ofNat m - 1) ≫ _b :=
   fun m => Nat.rec ⟨gZero H, gNegOne H, hSquare0 H⟩
     (fun m prev =>
@@ -672,13 +673,15 @@ private lemma liftFamily_negSucc_succ (m : ℕ) :
 
 /-- The commuting square between every pair of consecutive degrees. -/
 private lemma liftFamily_comm (i : ℤ) :
-    liftFamily (k := k) H (i + 1) ≫ (completeStandardResolutionRestricted (k := k) H).complex.d (i + 1) i
+    liftFamily (k := k) H (i + 1)
+        ≫ (completeStandardResolutionRestricted (k := k) H).complex.d (i + 1) i
       = (completeStandardResolution k ↥H).complex.d (i + 1) i ≫ liftFamily H i := by
   cases i with
   | ofNat m =>
     exact ((completeStandardResolution k ↥H).liftStepUp
       (completeStandardResolutionRestricted (k := k) H) (Int.ofNat m)
-      (liftUpAux (k := k) H m).1 (liftUpAux (k := k) H m).2.1 (liftUpAux (k := k) H m).2.2).choose_spec
+      (liftUpAux (k := k) H m).1 (liftUpAux (k := k) H m).2.1
+      (liftUpAux (k := k) H m).2.2).choose_spec
   | negSucc m =>
     rw [liftFamily_negSucc_succ (k := k) H m]
     exact (liftDownAux (k := k) H m).2.2.symm

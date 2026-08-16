@@ -215,7 +215,7 @@ lemma normCoinvariantsToInvariants_naturality {A B : Rep k G} (φ : A ⟶ B) :
   apply Rep.coinvariantsFunctor_hom_ext
   ext x
   change B.ρ.norm (φ.hom x) = φ.hom (A.ρ.norm x)
-  simp only [Representation.norm, LinearMap.coeFn_sum, Finset.sum_apply, map_sum]
+  simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum]
   exact Finset.sum_congr rfl fun σ _ => (Rep.hom_comm_apply φ σ x).symm
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): the norm on group (co)homology.
@@ -272,10 +272,10 @@ noncomputable abbrev tateSC0 : ShortComplex (ModuleCat k) :=
   (tateComplex A).sc' (-1) 0 1
 
 lemma tateSC0_f : (tateSC0 A).f = Rep.tateNorm A := by
-  simpa using tateComplex_d_neg_one A
+  simp
 
 lemma tateSC0_g : (tateSC0 A).g = (inhomogeneousCochains A).d 0 1 := by
-  simpa using tateComplex_d_ofNat A 0
+  simp
 
 /-- The bridge isomorphism `ker d₀₁ ≅ Aᴳ` identifying the categorical kernel of the
 degree-`(0→1)` differential of the Tate complex with the invariants. -/
@@ -370,10 +370,10 @@ private noncomputable abbrev tateSC1 : ShortComplex (ModuleCat k) :=
   (tateComplex A).sc' (-2) (-1) 0
 
 private lemma tateSC1_f : (tateSC1 A).f = (inhomogeneousChains A).d 1 0 := by
-  simpa using tateComplex_d_neg A 0
+  simp
 
 private lemma tateSC1_g : (tateSC1 A).g = Rep.tateNorm A := by
-  simpa using tateComplex_d_neg_one A
+  simp
 
 /-- The bridge isomorphism `coker d₁₀ ≅ A_G` identifying the categorical cokernel of
 the degree-`(-2→-1)` differential of the Tate complex with the coinvariants. -/
@@ -384,12 +384,14 @@ private noncomputable def tateCoker0Iso :
     ModuleCat.cokernelIsoRangeQuotient (d₁₀ A) ≪≫
     (Submodule.quotEquivOfEq _ _ (range_d₁₀_eq_coinvariantsKer A)).toModuleIso
 
+omit [Finite G] in
 private lemma rangeMkQ_quotEquiv :
     ModuleCat.ofHom (LinearMap.range (d₁₀ A).hom).mkQ ≫
       (Submodule.quotEquivOfEq _ _ (range_d₁₀_eq_coinvariantsKer A)).toModuleIso.hom =
       (Rep.coinvariantsMk k G).app A := by
   ext x; rfl
 
+omit [Finite G] in
 private lemma piD10_coinv :
     cokernel.π (d₁₀ A) ≫ (ModuleCat.cokernelIsoRangeQuotient (d₁₀ A)).hom ≫
       (Submodule.quotEquivOfEq _ _ (range_d₁₀_eq_coinvariantsKer A)).toModuleIso.hom =
@@ -469,6 +471,7 @@ lemma tateKer0Iso_naturality {A B : Rep k G} (φ : A ⟶ B) :
   exact hrhs.symm
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the `tateAlpha0` bridge epi.
+omit [Finite G] in
 /-- **Naturality of `tateAlpha0`.** The canonical epi `K.X 0 ↠ A_G` is natural in
 `A`: for `φ : A ⟶ B` the square with `(chainsMap (.id G) φ).f 0` and
 `(coinvariantsFunctor k G).map φ` commutes. Assembled from naturality of
@@ -777,7 +780,7 @@ theorem natCard_ker_normCoinvariants_eq (A : Rep k G) (N D : A.V →+ A.V)
   have hmem : ∀ x : N.ker,
       Representation.Coinvariants.mk A.ρ (x : A.V) ∈ LinearMap.ker nrm := by
     intro x
-    show nrm (Representation.Coinvariants.mk A.ρ (x : A.V)) = 0
+    change nrm (Representation.Coinvariants.mk A.ρ (x : A.V)) = 0
     apply Subtype.ext
     rw [hval, ZeroMemClass.coe_zero, ← hN]
     exact AddMonoidHom.mem_ker.1 x.2
@@ -885,7 +888,7 @@ lemma tateNegOneToH0_moduleCatHomologyClass (A : Rep k G) (a : A.V)
   -- Proved in isolation so the `HasKernel` instances stay coherent.
   have hk5 : (kernelTateToNorm1 A).symm.hom ≫ kernel.ι (tateH0Norm A)
       = kernel.ι (normCoinvariantsToInvariants A) ≫ (groupHomology.H0Iso A).inv := by
-    simp only [kernelTateToNorm1, Iso.trans_symm, Iso.symm_hom, Iso.symm_inv, Iso.trans_hom,
+    simp only [kernelTateToNorm1, Iso.trans_symm, Iso.symm_hom, Iso.trans_hom,
       kernelIsIsoComp_inv, kernelCompMono_inv, Category.assoc, tateH0Norm, kernel.lift_ι,
       kernel.lift_ι_assoc, IsIso.Iso.inv_hom]
   have hk4 : (kernelCompMono (normCoinvariantsToInvariants A)
@@ -1014,7 +1017,7 @@ private lemma tateNegOneToH0_eq (A : Rep k G) :
     mono_comp _ _
   have hk5 : (kernelTateToNorm1 A).symm.hom ≫ kernel.ι (tateH0Norm A)
       = kernel.ι (normCoinvariantsToInvariants A) ≫ (groupHomology.H0Iso A).inv := by
-    simp only [kernelTateToNorm1, Iso.trans_symm, Iso.symm_hom, Iso.symm_inv, Iso.trans_hom,
+    simp only [kernelTateToNorm1, Iso.trans_symm, Iso.symm_hom, Iso.trans_hom,
       kernelIsIsoComp_inv, kernelCompMono_inv, Category.assoc, tateH0Norm, kernel.lift_ι,
       kernel.lift_ι_assoc, IsIso.Iso.inv_hom]
   have hk4 : (kernelCompMono (normCoinvariantsToInvariants A)
@@ -1360,10 +1363,9 @@ lemma tateCyclesIsoPosOne_inv_iCycles (A : Rep k G) :
   change (tateCyclesIsoPosOne A).inv ≫ (tateComplex A).iCycles 1
       = (inhomogeneousCochains A).iCycles 1
   simp only [tateCyclesIsoPosOne, Iso.trans_inv, Iso.symm_inv, Category.assoc,
-    HomologicalComplex.cyclesMapIso_inv, HomologicalComplex.cyclesMap_i,
+    HomologicalComplex.cyclesMapIso_inv,
     HomologicalComplex.restrictionCyclesIso_hom_iCycles]
-  simp only [HomologicalComplex.cyclesMap_i_assoc,
-    HomologicalComplex.restrictionCyclesIso_hom_iCycles_assoc]
+  simp only [HomologicalComplex.cyclesMap_i_assoc]
   simp
 
 -- blueprint.tex foundations:tate-les (Thm. 1.12): snake column f₂ (cycles at 1).
@@ -1649,10 +1651,10 @@ lemma tateH0ToTateZero_comp_homologyι (A : Rep k G) :
   rw [(by rfl : HomologicalComplex.pOpcycles ((tateComplexFunctor k G).obj A) 0
       = (tateComplex A).pOpcycles 0),
     ← HomologicalComplex.pOpcycles_opcyclesIsoSc'_inv (tateComplex A) (-1) 0 1
-      tateCohomologyIsoNormQuotient._proof_2 tateCohomologyIsoNormQuotient._proof_3]
+      (by simp) (by simp)]
   simp only [← Category.assoc]
   refine (cancel_mono (HomologicalComplex.opcyclesIsoSc' (tateComplex A) (-1) 0 1
-      tateCohomologyIsoNormQuotient._proof_2 tateCohomologyIsoNormQuotient._proof_3).inv).2 ?_
+    (by simp) (by simp)).inv).2 ?_
   -- Remaining goal (fully re-associated):
   --   (homologyπ_C 0 ≫ cokernel.π (tateH0Norm A) ≫ (cokernelTateToNorm0 A).hom
   --      ≫ (cokernelEpiComp (tateAlpha0 A) N).inv ≫ (cokernel.mapIso …).inv
@@ -1784,14 +1786,14 @@ noncomputable def cokernelTateH0NormTrivialIsoZMod (G : Type) [Group G] [Finite 
   -- `A_G = ℤ`: the coinvariants of the trivial module are the module itself.
   let hcoinv : A.ρ.Coinvariants ≃ₗ[ℤ] ℤ :=
     LinearEquiv.ofLinear
-      (Representation.Coinvariants.lift A.ρ LinearMap.id (fun g => by ext x; simp [hA]))
+      (Representation.Coinvariants.lift A.ρ LinearMap.id (fun g => by ext; simp))
       (Representation.Coinvariants.mk A.ρ)
-      (by ext x; rfl)
-      (by ext x; rfl)
+      (by ext; rfl)
+      (by ext; rfl)
   -- `Aᴳ = ℤ`: every element of the trivial module is invariant.
   have hinvtop : A.ρ.invariants = ⊤ :=
     Submodule.eq_top_iff'.2 fun v => by
-      rw [Representation.mem_invariants]; intro g; simp [hA]
+      rw [Representation.mem_invariants]; intro g; simp
   let hinv : A.ρ.invariants ≃ₗ[ℤ] ℤ :=
     (LinearEquiv.ofEq _ _ hinvtop).trans Submodule.topEquiv
   -- The norm `N_G` on the trivial module is multiplication by `n = #G`.
@@ -1805,11 +1807,11 @@ noncomputable def cokernelTateH0NormTrivialIsoZMod (G : Type) [Group G] [Finite 
     apply ModuleCat.hom_ext
     apply LinearMap.ext_ring
     have hnorm : A.ρ.norm (1 : ℤ) = (Fintype.card G : ℤ) := by
-      show (Rep.trivial ℤ G ℤ).ρ.norm (1 : ℤ) = (Fintype.card G : ℤ)
+      change (Rep.trivial ℤ G ℤ).ρ.norm (1 : ℤ) = (Fintype.card G : ℤ)
       simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply,
-        Rep.trivial_ρ_apply, Representation.trivial_apply, Finset.sum_const,
-        Finset.card_univ, nsmul_eq_mul, mul_one, Nat.cast_id]
-    show A.ρ.norm (1 : ℤ) = (n : ℤ) • (1 : ℤ)
+        Representation.trivial_apply, Finset.sum_const,
+        Finset.card_univ, nsmul_eq_mul, mul_one]
+    change A.ρ.norm (1 : ℤ) = (n : ℤ) • (1 : ℤ)
     rw [hnorm, zsmul_eq_mul, mul_one, hn]
     simp [Nat.card_eq_fintype_card]
   -- `cokernel N_G ≅ cokernel (n • ·)`.
@@ -1852,10 +1854,10 @@ theorem cokernelTateH0NormTrivialIsoZMod_apply (G : Type) [Group G] [Finite G]
   let hcoinv : (Rep.trivial ℤ G ℤ).ρ.Coinvariants ≃ₗ[ℤ] ℤ :=
     LinearEquiv.ofLinear
       (Representation.Coinvariants.lift (Rep.trivial ℤ G ℤ).ρ LinearMap.id
-        (fun g => by ext y; simp))
+        (fun g => by ext; simp))
       (Representation.Coinvariants.mk (Rep.trivial ℤ G ℤ).ρ)
-      (by ext y; rfl)
-      (by ext y; rfl)
+      (by ext; rfl)
+      (by ext; rfl)
   have hinvtop : (Rep.trivial ℤ G ℤ).ρ.invariants = ⊤ :=
     Submodule.eq_top_iff'.2 fun v => by
       rw [Representation.mem_invariants]; intro g; simp
@@ -1868,9 +1870,9 @@ theorem cokernelTateH0NormTrivialIsoZMod_apply (G : Type) [Group G] [Finite G]
     apply LinearMap.ext_ring
     have hnorm : (Rep.trivial ℤ G ℤ).ρ.norm (1 : ℤ) = (Fintype.card G : ℤ) := by
       simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply,
-        Rep.trivial_ρ_apply, Representation.trivial_apply, Finset.sum_const,
-        Finset.card_univ, nsmul_eq_mul, mul_one, Nat.cast_id]
-    show (Rep.trivial ℤ G ℤ).ρ.norm (1 : ℤ) = (Nat.card G : ℤ) • (1 : ℤ)
+        Representation.trivial_apply, Finset.sum_const,
+        Finset.card_univ, nsmul_eq_mul, mul_one]
+    change (Rep.trivial ℤ G ℤ).ρ.norm (1 : ℤ) = (Nat.card G : ℤ) • (1 : ℤ)
     rw [hnorm, zsmul_eq_mul, mul_one]
     simp [Nat.card_eq_fintype_card]
   have hrange : LinearMap.range ((ModuleCat.ofHom ((Nat.card G : ℤ) • LinearMap.id)).hom)
@@ -1895,15 +1897,14 @@ theorem cokernelTateH0NormTrivialIsoZMod_apply (G : Type) [Group G] [Finite G]
     unfold cokernelTateH0NormTrivialIsoZMod tateH0Norm
     simp only [eq_mpr_eq_cast, cast_eq, Iso.trans_hom, Category.assoc,
       Limits.cokernelEpiComp_hom, Limits.cokernel.mapIso_hom, Limits.cokernel.map,
-      Limits.cokernel.π_desc, Limits.cokernel.π_desc_assoc,
-      Iso.refl_hom, Category.id_comp]
+      Limits.cokernel.π_desc_assoc]
     rfl
   rw [← ModuleCat.comp_apply, hcomp]
   -- Evaluate the explicit composite on `H0Iso.inv x`.
   simp only [CategoryTheory.comp_apply, Iso.inv_hom_id_apply]
   rw [ModuleCat.cokernel_π_cokernelIsoRangeQuotient_hom_apply]
   -- `hinv ⟨x, _⟩ = (x:ℤ)` (defeq); `hzmod ⟦(x:ℤ)⟧ = ((x:ℤ) : ZMod (#G))`.
-  show hzmod (Submodule.Quotient.mk (x : ℤ)) = _
+  change hzmod (Submodule.Quotient.mk (x : ℤ)) = _
   simp only [hzmod, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
   rfl
 
@@ -1945,7 +1946,8 @@ the kernel of the norm and the degree-`0` opcycles are its cokernel; these are t
 homology of the two-term norm complex `[A_G →N A^G]` at degrees `-1` and `0`.
 -/
 
--- blueprint.tex foundations:tate-les (Thm. 1.12) / profinite-cohom:tate-les: cycles-at-(-1) seam iso.
+-- blueprint.tex foundations:tate-les (Thm. 1.12) / profinite-cohom:tate-les:
+-- cycles-at-(-1) seam iso.
 /-- **Cycles seam iso at degree `-1`.** The Tate complex's degree-`(-1)` cycles are
 the kernel of the connecting differential `d (-1) 0 = Rep.tateNorm A`
 (`tateComplex_d_neg_one`), i.e. `kernel (Rep.tateNorm A)` — the cycles of the
@@ -1992,7 +1994,8 @@ lemma tateCyclesIsoNegOne_hom_naturality {A B : Rep k G} (φ : A ⟶ B) :
     HomologicalComplex.cyclesMap_i, kernel.lift_ι, ← Category.assoc,
     tateCyclesIsoNegOne_hom_ι_d]
 
--- blueprint.tex foundations:tate-les (Thm. 1.12) / profinite-cohom:tate-les: opcycles-at-0 seam iso.
+-- blueprint.tex foundations:tate-les (Thm. 1.12) / profinite-cohom:tate-les:
+-- opcycles-at-0 seam iso.
 /-- **Opcycles seam iso at degree `0`.** The Tate complex's degree-`0` opcycles are
 the cokernel of the connecting differential `d (-1) 0 = Rep.tateNorm A`
 (`tateComplex_d_neg_one`), i.e. `cokernel (Rep.tateNorm A)` — the opcycles of the

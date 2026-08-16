@@ -75,6 +75,7 @@ noncomputable def stdChangeOfGroupChainMap (H : Subgroup G) :
     ((Rep.resFunctor H.subtype).mapHomologicalComplex _).map
       (Rep.barComplex.isoStandardComplex k G).inv
 
+omit [Finite G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- The degree-`0` component of `stdChangeOfGroupChainMap` unfolds to the composite
 of the three degree-`0` comparison components. -/
@@ -110,6 +111,7 @@ lemma barResolution_augmentation_isoInv (z : (Rep.standardComplex k G).X 0) :
       ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _]
   rfl
 
+omit [Finite G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **The std-side change-of-group chain map lifts the identity.**  In degree `0`
 the augmentations are compatible:

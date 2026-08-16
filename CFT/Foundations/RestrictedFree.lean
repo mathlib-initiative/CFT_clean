@@ -152,7 +152,7 @@ lemma resFreeLinearEquiv_comm (h : H) :
       = (Representation.free k H (α × Quotient (QuotientGroup.rightRel H))) h ∘ₗ
         (resFreeLinearEquiv k H rep hrep α).toLinearMap := by
   refine Finsupp.lhom_ext' fun a => Finsupp.lhom_ext fun g r => ?_
-  show (resFreeLinearEquiv k H rep hrep α)
+  change (resFreeLinearEquiv k H rep hrep α)
         ((Rep.res H.subtype (Rep.free k G α)).ρ h (single a (single g r)))
       = (Representation.free k H (α × Quotient (QuotientGroup.rightRel H))) h
           ((resFreeLinearEquiv k H rep hrep α) (single a (single g r)))
@@ -191,7 +191,7 @@ noncomputable def resFreeIso :
 @[simp] lemma resFreeIso_hom_single (a : α) (q : Quotient (QuotientGroup.rightRel H)) :
     (resFreeIso k H rep hrep α).hom.hom (single a (single (rep q) 1))
       = single (a, q) (single 1 1) := by
-  show (resFreeLinearEquiv k H rep hrep α) (single a (single (rep q) 1)) = _
+  change (resFreeLinearEquiv k H rep hrep α) (single a (single (rep q) 1)) = _
   rw [resFreeLinearEquiv_single_single]
   have hqq : Quotient.mk (QuotientGroup.rightRel H) (rep q) = q := hrep q
   have hx : (⟨rep q * (rep (Quotient.mk _ (rep q)))⁻¹, resFree_mem H rep hrep (rep q)⟩ : H)
@@ -217,7 +217,7 @@ noncomputable def resFreeLift
       ((resFreeIso k H rep hrep α).hom.hom (single a (single (rep q) 1))) = f (a, q)
   rw [resFreeIso_hom_single]
   change (Representation.freeLift B.ρ f).toLinearMap (single (a, q) (single 1 1)) = f (a, q)
-  simp [Representation.freeLift_single_single]
+  simp
 
 /-- Extensionality for morphisms out of the restricted `G`-free module: two `k[H]`-linear
 maps that agree on the coset-basis elements `single a (single (rep q) 1)` are equal. -/
@@ -229,7 +229,7 @@ lemma res_free_ext {f g : Rep.res H.subtype (Rep.free k G α) ⟶ B}
     apply Rep.free_ext k H B
     intro i
     obtain ⟨a, q⟩ := i
-    show f.hom ((resFreeIso k H rep hrep α).inv.hom (single (a, q) (single 1 1)))
+    change f.hom ((resFreeIso k H rep hrep α).inv.hom (single (a, q) (single 1 1)))
       = g.hom ((resFreeIso k H rep hrep α).inv.hom (single (a, q) (single 1 1)))
     have hinv : (resFreeIso k H rep hrep α).inv.hom (single (a, q) (single 1 1))
         = single a (single (rep q) 1) := by

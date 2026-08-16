@@ -218,7 +218,8 @@ theorem relabelTransportLift_covers (e : G₁ ≃* G₂) (H₂ : Subgroup G₂)
           (completeStandardComplexRestricted.coaugmentation H₂)
         ≫ (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom.f (-1)
       = completeStandardComplexRestricted.coaugmentation (H₂.comap e.toMonoidHom) := by
-    rw [← completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_negOne (k := k) e H₂]
+    rw [← completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_negOne
+      (k := k) e H₂]
     erw [Category.assoc, ← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f,
       Category.comp_id]
   -- The transported covering squares of `g`, unfolded to the complex-level names.

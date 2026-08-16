@@ -139,8 +139,7 @@ open groupCohomology in
 lemma cochainsMap_id_f_apply {A B : Rep k G} (φ : A ⟶ B) (i : ℕ)
     (w : (Fin i → G) → A) :
     (cochainsMap (MonoidHom.id G) φ).f i w = φ.hom ∘ w := by
-  have h := congr($(cochainsMap_id_f_hom_eq_compLeft φ i) w)
-  simpa [LinearMap.compLeft] using h
+  simp [LinearMap.compLeft]
 
 open groupCohomology in
 /-- General-degree cochain-representative interface for `groupCohomology.δ`.
@@ -354,7 +353,7 @@ iterate `δ_{col 𝒮.map π₃} ≫ δ_{row 𝒮.X₁}`, both maps
 -- blueprint.tex foundations:les (Thm. 1.7): iterated δ anticommute for a 3×3 diagram
 theorem les_δ_δ_anticomm
     (𝒮 : ShortComplex (ShortComplex (Rep k G)))
-    (hrow₁ : 𝒮.X₁.ShortExact) (hrow₂ : 𝒮.X₂.ShortExact) (hrow₃ : 𝒮.X₃.ShortExact)
+    (hrow₁ : 𝒮.X₁.ShortExact) (_ : 𝒮.X₂.ShortExact) (hrow₃ : 𝒮.X₃.ShortExact)
     (hcol₁ : (𝒮.map ShortComplex.π₁).ShortExact)
     (hcol₂ : (𝒮.map ShortComplex.π₂).ShortExact)
     (hcol₃ : (𝒮.map ShortComplex.π₃).ShortExact)

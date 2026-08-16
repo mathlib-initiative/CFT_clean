@@ -116,12 +116,14 @@ noncomputable def completeSeam :
     (Rep.standardComplex k H).X 0 ⟶ (dualStandardComplex k H).X 0 :=
   completeAugmentation k H ≫ completeCoseam k H
 
+omit [Fintype H] in
 /-- **Seam-vanishing condition 1**: `∂₁ ≫ ∂₀ = 0`.  Immediate from `∂₁ ≫ ε = 0`. -/
 lemma standardComplex_d_comp_completeSeam :
     (Rep.standardComplex k H).d 1 0 ≫ completeSeam k H = 0 := by
   rw [completeSeam, ← Category.assoc, standardComplex_d_comp_completeAugmentation,
     zero_comp]
 
+omit [Fintype H] in
 /-- **Seam-vanishing condition 2**: `∂₀ ≫ ∂₋₁ = 0`, where `∂₋₁ = (dualStandardComplex).d 0 1`
 is the `k[H]`-transpose of `∂₁`.  Since `μ` is curried from a map factoring
 through `ε`, `μ ≫ pre ∂₁ = 0` by `MonoidalClosed.uncurry_pre_app`,
@@ -152,6 +154,7 @@ rewrite rather than fight `MonoidalClosed.curry`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
 
+omit [Fintype H] in
 /-- The tensor-level seam map on a pure tensor: `φ(y ⊗ a) = ε(y) · a`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
@@ -165,6 +168,7 @@ lemma completeSeamTensor_hom_tmul
     Representation.IntertwiningMap.coe_toLinearMap]
   rfl
 
+omit [Fintype H] in
 /-- **The coaugmentation on a scalar `c` is `c · ε`.**  `μ(c) ∈ Hom_k(X₀, k)` is
 the functional `v ↦ c · ε(v)`, i.e. `c` times the augmentation covector
 `ε = ∑_s δ_s` (sum of coordinates).  This is the curry-unfolding of
@@ -178,6 +182,7 @@ lemma completeCoseam_hom_smul_augmentation (c : k) :
   rw [completeCoseam, MonoidalClosed.curry, Rep.homEquiv_def]
   rfl
 
+omit [Fintype H] in
 /-- **`single`-level characterization of the norm seam.**  For `g : Fin 1 → H`
 and `a : k`, the norm seam `∂₀ = ε ≫ μ` sends the basis vector `single g a` to
 the dual functional `a · ε ∈ Hom_k(X₀, k)`, where `ε` is the augmentation

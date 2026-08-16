@@ -78,7 +78,7 @@ variable (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 -- `Classical.propDecidable`-derived ones so they match the classical instances
 -- baked into `homologyCoindIso_hom` and the ProfiniteCohomology consumer's
 -- classical peels (making the intertwiner directly consumable there).
-open scoped Classical
+
 
 /-- Read-off: the inverse of the negative bridge chain iso `inhomogeneousChainsDualHomIso B`
 is, degreewise, the Tate duality iso `(dualHomChainsXIso B n).hom` (the `.inv` of the
@@ -92,6 +92,7 @@ lemma inhomogeneousChainsDualHomIso_inv_f {H : Type u} [Group H] [Fintype H] [De
     (inhomogeneousChainsDualHomIso B).inv.f n = (dualHomChainsXIso B n).hom :=
   rfl
 
+omit [Finite G] [DecidableEq G] [Finite ↥K] [DecidableEq ↥K] in
 /-- Degree-`1` component read-off of the `⊗`-coinvariants Shapiro comparison iso's
 inverse over the bar resolution: it is exactly Mathlib's coinvariants Shapiro map
 `Rep.coinvariantsTensorIndHom` at the resolution's degree-`1` object.  (Proved locally
@@ -133,6 +134,7 @@ lemma inhomogeneousChainsIso_hom_f {H : Type u} [Group H] [DecidableEq H]
       = (Rep.coinvariantsTensorFreeLEquiv B (Fin n → H)).toModuleIso.inv :=
   rfl
 
+omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **Seam-dissolution helper for the residual's `resCoindYonedaIso` transport.**
 
 The RHS of the residual opens with `homologyMap (resCompletionRcyInvG C) (-2) ≫
@@ -204,8 +206,10 @@ out in the single strictly-smaller Hom ↔ tensor-coinvariants generator duality
 -- `maxHeartbeats 800000`: whnf on the giant `Ind C` induced object is a genuine cost, not a loop
 -- (ELABORATION.md meta-rule: passes at 800000, TRANSPORT-API has no packaged form for this seam).
 set_option maxHeartbeats 800000 in
+-- Naming `(tateComplexConnectData (Ind C)).homologyIsoNeg` forces `whnf` on `Ind C`.
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
+omit [Finite ↥K] [DecidableEq ↥K] in
 /-- **Ind-side `csC` normalization (session 7 seam lemma, ELABORATION.md technique 1).**
 
 The `hom` component of `completeStandardHomComplexIsoGroupHomology (Ind C)` expressed
@@ -238,8 +242,10 @@ theorem completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg :
 -- loop (ELABORATION.md meta-rule: mirrors the Ind-side seam lemma above; TRANSPORT-API has no
 -- packaged form for this seam).
 set_option maxHeartbeats 800000 in
+-- Naming `(tateComplexConnectData (Coind C)).homologyIsoNeg` forces `whnf` on `Coind C`.
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
+omit [Finite ↥K] [DecidableEq ↥K] in
 /-- **Coind-side `csC` normalization (session 10 seam lemma, ELABORATION.md technique 1).**
 
 The Coind-side analogue of `completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg`:
@@ -369,15 +375,18 @@ theorem tateStdHomInv_homologyIsoNeg_eq_chains
   rw [Iso.inv_hom_id_assoc, ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id,
     HomologicalComplex.homologyMap_id, Category.comp_id]
 
--- `maxHeartbeats 800000`: elaborating the giant `Coind C = coind K.subtype (res K.subtype A)` object
+-- `maxHeartbeats 800000`: elaborating the giant
+-- `Coind C = coind K.subtype (res K.subtype A)` object
 -- inside `crossConnectFK`/`csHomComplexHomologyIsoNeg` triggers a genuine (non-loop) `whnf` cost on
 -- the coinduced carrier (ELABORATION.md meta-rule; TRANSPORT-API has no packaged form for this
 -- seam).  The cost is paid ONCE here and quarantined, so the residual theorem below consumes this
 -- bridge by a single `rw` against already-elaborated goal terms (no fresh storm) — the
 -- `midPush'`/`outerPush'` precedent.
 set_option maxHeartbeats 800000 in
+-- Naming `crossConnectFK` forces `whnf` on the giant coinduced object `Coind C`.
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
+omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **ConnectData collapse + reindex-cancellation bridge (intertwiner Step-5 reduction core).**
 
 The degree-`(-2)` cross-resolution coind Hom-duality bridge `crossResolutionBridge C`,
@@ -457,13 +466,17 @@ theorem crossResolutionBridge_homologyIsoNeg_bridge (hm : (-2 : ℤ) = -(1 + 1 :
     hXQ]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
--- `maxHeartbeats 800000`: the Step-5 residual consumes `crossResolutionBridge_homologyIsoNeg_bridge`
+-- `maxHeartbeats 800000`: the Step-5 residual consumes
+-- `crossResolutionBridge_homologyIsoNeg_bridge`
 -- by a `rw`/`refine` whose unification touches the giant `Coind C` coinduced object; this `isDefEq`
--- is a genuine (non-loop) cost on the coinduced carrier (ELABORATION.md meta-rule; TRANSPORT-API has
+-- is a genuine (non-loop) cost on the coinduced carrier (ELABORATION.md meta-rule;
+-- TRANSPORT-API has
 -- no packaged form for this seam), paid once here.
 set_option maxHeartbeats 800000 in
+-- The Step-5 `rw`/`refine` unification runs `isDefEq` against the giant `Coind C` object.
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
+open scoped Classical in
 /-- **Hom ↔ tensor duality core (residual after eliminating factor `a`).**
 
 With factor `a` (the `Coind ≅ Ind` transport `groupHomology.map (id)
@@ -670,15 +683,18 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- `CochainComplex.ConnectData.homologyMap_map_of_eq_neg_succ`) re-presents that head DIRECTLY as
   --   `csHomComplexHomologyIsoNeg (Coind C) 1 (-2) ≫
   --      homologyMap (inhomogeneousChainsDualHomIso (Coind C)).inv 1`,
-  -- i.e. it PEELS the giant `homologyIsoNeg (tate Coind C)` / `homologyMap (tateStdHom Coind C).inv`
+  -- i.e. it PEELS the giant `homologyIsoNeg (tate Coind C)` /
+  -- `homologyMap (tateStdHom Coind C).inv`
   -- Tate factors and lands the LHS head entirely at Hom-complex homology plus a genuine degree-`1`
   -- group-homology CHAINS map (recall `(inhomogeneousChains (Coind C)).homology 1 =
   -- groupHomology (Coind C) 1`, matching the domain of the following `groupHomology.map (id)
   -- (indCoindIso C).inv 1`).  So the whole LHS now lives at the degree-`1` group-homology chains
-  -- level the generator match requires — strictly better than the session-10 homologyIsoNeg reshape.
+  -- level the generator match requires — strictly better than the session-10 homologyIsoNeg
+  -- reshape.
   -- FENCE-CLEAN: `csC(Coind C)` is Coind-side (unfold-allowed); the `C`-side Tate iso stays folded.
   -- The peel lemma is generic (no giant object), so it carries no whnf cost and fires at DEFAULT
-  -- heartbeats by a single syntactic `rw` (ELABORATION.md technique 1 — cost quarantined generically).
+  -- heartbeats by a single syntactic `rw` (ELABORATION.md technique 1 — cost quarantined
+  -- generically).
   --
   -- NEXT WORKER: mirror this peel on the RHS.  The RHS deg-`(-2)` prefix
   -- `homologyMap (resCompletionRcyInvG C) (-2) ≫ homologyMap (…completeStdComparisonOpMapRev) (-2)
@@ -711,7 +727,8 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- change-of-resolution factor `c` (`pos ← barRes'`).  The S6 unfold of
   -- `restrictedOpHomDualityDegNegTwo.hom` re-introduced a trailing
   -- `(groupHomologyIso C 1 pos).hom` on the RHS (regressing the Step-4 cancellation), while the
-  -- LHS still ends in the comparison map `homologyMap (coinvariantsTensor.map (lift barRes' pos)) 1`.
+  -- LHS still ends in the comparison map
+  -- `homologyMap (coinvariantsTensor.map (lift barRes' pos)) 1`.
   -- The sorry-free, resolution-independence lemma `groupHomologyIso_comparison_eq_homologyMap`
   -- (GroupHomologyIsoComparison.lean, = `torIso`/`isoLeftDerivedObj` naturality for `𝟙`) states
   --   `(groupHomologyIso C 1 barRes').inv ≫ (groupHomologyIso C 1 pos).hom
@@ -739,11 +756,13 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
     (@groupHomologyIso k ↥K _ _ _ (Rep.res K.subtype A) 1
       (CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution (k := k) (G := G) K))).mpr ?_
   -- Remaining obligation (over `barRes'`, at `groupHomology C 1`; NEXT WORKER, the genuine heart):
-  --   csHomIsoNeg(Coind C).hom ≫ chainsDual(Coind C).inv 1 ≫ groupHomology.map (id) indCoindIso.inv 1
+  --   csHomIsoNeg(Coind C).hom ≫ chainsDual(Coind C).inv 1
+  --     ≫ groupHomology.map (id) indCoindIso.inv 1
   --     ≫ homologyMap (inhomogeneousChainsIso (Ind C)).hom 1
   --     ≫ homologyMap (coinvariantsTensorResProjectiveResolutionIso K C barRes).inv 1
   --     ≫ (groupHomologyIso C 1 barRes').inv
-  --   = homologyMap (resCompletionRcyInvG C) (-2) ≫ homologyMap (completeStdComparisonOpMapRev) (-2)
+  --   = homologyMap (resCompletionRcyInvG C) (-2)
+  --     ≫ homologyMap (completeStdComparisonOpMapRev) (-2)
   --     ≫ csHomIsoNeg(C).hom ≫ homologyMap (inhomogeneousChainsDualHomIso C).inv 1
   -- i.e. the pure degree-1 group-homology CHAINS Shapiro (LHS, `indIso`/tensor over `barRes'`) ↔
   -- coind Hom-duality (RHS, `resCoindYoneda`/`crossResolutionBridge`) generator match, matched by
@@ -828,10 +847,12 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   --   = cyclesMap (crossConnectFK A K) 1
   --     ≫ cyclesMap (chainsDualHomIso C).inv 1
   --     ≫ homologyπ (inhomogeneousChains C) 1
-  -- The RHS lands directly at `homologyπ (inhomogeneousChains C) 1` (= `groupHomology C 1`); the LHS
+  -- The RHS lands directly at `homologyπ (inhomogeneousChains C) 1`
+  -- (= `groupHomology C 1`); the LHS
   -- routes through the tensor-coinvariants Shapiro complex + `groupHomologyIso.inv` change-of-
   -- resolution.  NEXT: (i) reconcile the LHS `homologyπ (coinvariantsTensorObj ..) ≫
-  -- groupHomologyIso.inv` with `homologyπ (inhomogeneousChains C)` (a `groupHomologyIso`/`homologyπ`
+  -- groupHomologyIso.inv` with `homologyπ (inhomogeneousChains C)` (a
+  -- `groupHomologyIso`/`homologyπ`
   -- naturality), then (ii) match the two `cyclesMap` composites on GENERATORS via
   -- `coinvariantsTensorIndHom_mk_tmul_indVMk` ↔ `resCompletionRcyInvG_f`/`resCoindHomEquiv`
   -- intertwined by `resIndAdjunction_homEquiv_apply`, reindexed by `resFreeIso`.  FENCE: `csC(C)`
@@ -840,7 +861,8 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
     (dualStandardComplexHomComplex (Rep.coind K.subtype (Rep.res K.subtype A))) 1)).1 ?_
   -- Session 5 (route (B), step (i), operator CHECKPOINT-MODE): descend the derived change-of-
   -- resolution iso `(groupHomologyIso C 1 P).inv` to the chains level.  By the generic sorry-free
-  -- `groupHomologyIso_inv_eq` (`CFT/Foundations/GroupHomologyIsoChangeOfResolution.lean`), it equals
+  -- `groupHomologyIso_inv_eq`
+  -- (`CFT/Foundations/GroupHomologyIsoChangeOfResolution.lean`), it equals
   -- `homologyMap (φ_c) 1 ≫ homologyMap (inhomogeneousChainsIso C).inv 1`, where `φ_c` is the
   -- coinvariants-tensor image of the projective-resolution comparison chain map
   -- `resolutionToBar P : P.complex ⟶ (barResolution k K).complex` (the two `torIso =
@@ -871,7 +893,8 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   --     ≫ (chainsDualHomIso (Coind C)).inv.f 1 ≫ (chainsMap (id) indCoindIso.inv).f 1
   --        ≫ (inhomogeneousChainsIso (Ind C)).hom.f 1
   --        ≫ (coinvariantsTensorResProjectiveResolutionIso K C barRes).inv.f 1
-  --        ≫ ((coinvariantsTensor k K).obj C).mapHomologicalComplex _ |>.map (resolutionToBar P) |>.f 1
+  --        ≫ ((coinvariantsTensor k K).obj C).mapHomologicalComplex _
+  --             |>.map (resolutionToBar P) |>.f 1
   --        ≫ (inhomogeneousChainsIso C).inv.f 1
   --   = iCycles (csHom (Coind C)) 1 ≫ (crossConnectFK A K).f 1 ≫ (chainsDualHomIso C).inv.f 1
   -- NEXT: `ModuleCat.hom_ext`/`LinearMap.ext` to an element `x : cycles (csHom (Coind C)) 1`, then
@@ -952,6 +975,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- `CFT.Foundations.resFreeIso` (RestrictedFree.lean:181, readoff :191-192).
   sorry -- proof: p15-degree-one-anchor-1-4-1-4-1
 
+open scoped Classical in
 /-- **The ℤ Hom ↔ tensor-coinvariants duality intertwiner (item ii).**
 
 The negative-degree reduction `csC = completeStandardHomComplexIsoGroupHomology`

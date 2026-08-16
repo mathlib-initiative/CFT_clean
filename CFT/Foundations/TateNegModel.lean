@@ -147,7 +147,7 @@ def mapValueFun {A B : Rep k G} {S : Type u} [MulAction G S] (φ : A ⟶ B) :
     EquivariantValueFun A S →ₗ[k] EquivariantValueFun B S where
   toFun x :=
     ⟨fun s => φ.hom ((x : S → A) s), fun g s => by
-      show φ.hom ((x : S → A) (g • s)) = B.ρ g (φ.hom ((x : S → A) s))
+      change φ.hom ((x : S → A) (g • s)) = B.ρ g (φ.hom ((x : S → A) s))
       rw [x.2 g s]
       exact Representation.IntertwiningMap.isIntertwining
         (ρ := A.ρ) (σ := B.ρ) φ.hom g ((x : S → A) s)⟩
@@ -273,6 +273,7 @@ the homology iso: they tie the `reduce` map both to the negative-degree bookkeep
 isos of the glued complete complex (`isoNeg`/`X_negSucc`) and to the underlying
 duality/finsupp identification of `reduce`'s definition. -/
 
+omit [DecidableEq G] in
 /-- **(b) reduce-from-value-function agrees with the duality identification.**  The
 self-duality coinvariants map `dualityCoinvMap` computed on the morphism recovered
 from an equivariant value function `x` is the duality sum `∑_τ ⟦ x(τ) ⊗ e_τ ⟧`
@@ -311,6 +312,7 @@ lemma reduce_apply (A : Rep k G) (n : ℕ)
     dualityCoinvMap_ofMulActionValueEquiv_symm]
   rfl
 
+omit [Finite G] [DecidableEq G] in
 /-- **Functor-map of `coinvariantsTensor` on a duality generator.**  The image of a
 tensor-coinvariants class `⟦ a ⊗ b ⟧` under `((coinvariantsTensor k G).obj A).map φ`
 (for a `Rep`-morphism `φ : B ⟶ B'`) is `⟦ a ⊗ φ(b) ⟧`.  This is the concrete action
@@ -400,7 +402,7 @@ noncomputable def normEquivariantLift (A : Rep k G) (m : ℕ)
   have hst : (g • t) 0 = g * t 0 := by rw [Pi.smul_apply, smul_eq_mul]
   have hiff : (g⁻¹ * τ = t 0) ↔ (τ = g * t 0) := inv_mul_eq_iff_eq_mul
   rw [ind_ρ_apply]
-  show (if τ = (g • t) 0 then (x : (Fin (m + 1) → G) → A) (g • t) else 0)
+  change (if τ = (g • t) 0 then (x : (Fin (m + 1) → G) → A) (g • t) else 0)
       = A.ρ g (if g⁻¹ * τ = t 0 then (x : (Fin (m + 1) → G) → A) t else 0)
   rw [hst]
   by_cases h : τ = g * t 0
@@ -408,6 +410,7 @@ noncomputable def normEquivariantLift (A : Rep k G) (m : ℕ)
     exact x.2 g t
   · rw [if_neg h, if_neg (fun hc => h (hiff.mp hc)), map_zero]
 
+omit [Finite G] in
 @[simp] lemma normEquivariantLift_apply (A : Rep k G) (m : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (m + 1) → G)) (t : Fin (m + 1) → G) (τ : G) :
     ((normEquivariantLift A m x : (Fin (m + 1) → G) → ind A) t) τ
@@ -426,6 +429,7 @@ blueprint.tex `foundations:dim-shift` (Prop.). -/
   rw [Finset.sum_ite_eq' Finset.univ (t 0) (fun _ => (x : (Fin (m + 1) → G) → A) t)]
   simp
 
+omit [DecidableEq G] in
 /-- **Injectivity of the self-duality coinvariants map** (blueprint.tex
 `foundations:tate-def`, Def. 1.11).  `dualityCoinvMap` is the inner factor of
 `reduce` between the two `LinearEquiv`s and the (injective) image of the diagonal
@@ -433,6 +437,7 @@ isomorphism; since `reduce` is injective and the outer equivalences are injectiv
 `dualityCoinvMap` is injective. -/
 lemma dualityCoinvMap_injective (A : Rep k G) (n : ℕ) :
     Function.Injective (dualityCoinvMap A n) := by
+  classical
   -- `reduce A n ∘ ofMulActionValueEquiv.symm.symm = (LEquiv ∘ F) ∘ dualityCoinvMap`,
   -- i.e. `(LEquiv ∘ F) ∘ dualityCoinvMap = reduce A n ∘ ofMulActionValueEquiv`.
   have hcomp :
@@ -538,6 +543,7 @@ def IsCompleteResolutionCocycle (A : Rep k G) (n : ℕ)
   (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
       (dualStandardComplexValueEquiv A n).symm x = 0
 
+omit [Finite G] in
 /-- **Naturality helper for `reduce_chainMap`: transport of a duality basis tensor
 through `diagonalSuccIsoFree` and `coinvariantsTensorFreeLEquiv`.**
 
@@ -600,7 +606,7 @@ lemma reduce_dualStandardComplexValueEquiv (A : Rep k G) (n : ℕ)
           (Fin.partialProd y0) := by
     simp [Finset.sum_apply', Finsupp.single_apply, Finset.sum_ite_eq']
   rw [hL]
-  show (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A) f).hom
+  change (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A) f).hom
         (single (Fin.partialProd y0) (1 : k)) = _
   rw [dualHomChainsXEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     Finsupp.linearEquivFunOnFinite_symm_apply, diagonalHomEquiv_apply]
@@ -841,7 +847,7 @@ lemma dualDiffLift_hom_comp_normHom (A : Rep k G) (n : ℕ) [NeZero n]
       = (normHom A).hom (((Rep.ofMulActionValueEquiv (ind A) (Fin (n + 1) → G)).symm
           (dualDiffLift A n x)).hom (Finsupp.single c (1 : k))) := by
     rw [Rep.hom_comp]; rfl
-  show (((Rep.ofMulActionValueEquiv (ind A) (Fin (n + 1) → G)).symm
+  change (((Rep.ofMulActionValueEquiv (ind A) (Fin (n + 1) → G)).symm
         (dualDiffLift A n x) ≫ normHom A).hom (Finsupp.single c (1 : k))) = 0
   rw [hlhs, Rep.ofMulActionValueEquiv_symm_hom_single, normHom_hom_dualDiffLift A n x hx]
 
@@ -1095,7 +1101,7 @@ lemma reduceCycle_π_eq_zero_iff_boundary (A : Rep k G) (n : ℕ)
     -- `i.hom c` is definitionally the `Subtype.val` of `c`.
     exact h
   -- Move through the homology iso and the mkQ description.
-  show S.homologyπ.hom z = 0 ↔ _
+  change S.homologyπ.hom z = 0 ↔ _
   rw [← map_eq_zero_iff _ hmono, ShortComplex.π_moduleCatCyclesIso_hom_apply]
   have hmk : (ConcreteCategory.hom S.moduleCatLeftHomologyData.π)
         (S.moduleCatCyclesIso.hom.hom z) = 0
@@ -1182,7 +1188,7 @@ theorem IsCompleteResolutionCocycle.map {A B : Rep k G} {n : ℕ}
     IsCompleteResolutionCocycle B n (Rep.mapValueFun φ x) := by
   have hx' : (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
       (dualStandardComplexValueEquiv A n).symm x = 0 := hx
-  show (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
+  change (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
       (dualStandardComplexValueEquiv B n).symm (Rep.mapValueFun φ x) = 0
   rw [dualStandardComplexValueEquiv_symm_mapValueFun, ← Category.assoc, hx',
     Limits.zero_comp]
@@ -1269,7 +1275,7 @@ theorem tateNegClass_map {A B : Rep k G} (φ : A ⟶ B) (n : ℕ) [NeZero n]
   have hnat := N.inv.naturality φ
   -- Unfold both `tateNegClass` occurrences and the iso wrapper.
   rw [tateNegClass, tateNegClass]
-  show ((CFT.Foundations.tateCohomologyFunctor (Int.negSucc n)).map φ).hom
+  change ((CFT.Foundations.tateCohomologyFunctor (Int.negSucc n)).map φ).hom
       ((N.app A).inv.hom ((groupHomology.π A n).hom (reduceCycle A n x hx)))
     = (N.app B).inv.hom ((groupHomology.π B n).hom
         (reduceCycle B n (Rep.mapValueFun φ x) (hx.map φ)))
@@ -1283,7 +1289,7 @@ theorem tateNegClass_map {A B : Rep k G} (φ : A ⟶ B) (n : ℕ) [NeZero n]
   rw [← hstep]
   congr 1
   -- Reduce to naturality of `π` and of the reduce-cycle.
-  show (groupHomology.map (MonoidHom.id G) φ n).hom ((groupHomology.π A n).hom
+  change (groupHomology.map (MonoidHom.id G) φ n).hom ((groupHomology.π A n).hom
       (reduceCycle A n x hx))
     = (groupHomology.π B n).hom (reduceCycle B n (Rep.mapValueFun φ x) (hx.map φ))
   rw [groupHomology.π_map_apply, cyclesMap_reduceCycle]

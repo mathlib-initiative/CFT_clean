@@ -106,6 +106,7 @@ open groupCohomology CategoryTheory
 
 variable (A : Rep k G) (H : Subgroup G) [H.Normal] (σ : G) (n : ℕ)
 
+omit [H.Normal] in
 /-- Restriction `res^G_H` factors through the top subgroup: it is the map
 `Hⁿ(G, A) → Hⁿ(⊤, A|_⊤)` followed by the internal restriction `⊤ ⊇ H`. This is
 `groupCohomology.map_comp` for `H.subtype = ⊤.subtype ∘ (H ↪ ⊤)`. -/
@@ -371,7 +372,7 @@ theorem conjEndo_one_H1π (σ : G) (x : cocycles₁ (Rep.res H.subtype A)) :
   refine H1π_eqToHom_transport (conjSubgroup_eq_self H σ) _ _ ?_
   intro τ'
   rw [coe_mapCocycles₁]
-  show (conjCoeff A H σ).hom (x (conjHom H σ τ')) = _
+  change (conjCoeff A H σ).hom (x (conjHom H σ τ')) = _
   rw [show (conjCoeff A H σ).hom (x (conjHom H σ τ'))
         = A.ρ σ (x (conjHom H σ τ')) from rfl]
   rw [conjCocycle_apply]
@@ -832,7 +833,7 @@ theorem rawTransgression_repr_indep
   have hxx : ∀ τ : H, A.ρ (τ : G) a - a = x τ - x' τ := by
     intro τ
     have hτ := congrFun ha τ
-    simp only [d₀₁_hom_apply, Rep.coe_res_obj_ρ', MonoidHom.comp_apply, Pi.sub_apply] at hτ
+    simp only [d₀₁_hom_apply, MonoidHom.comp_apply, Pi.sub_apply] at hτ
     exact hτ
   have hx' : ∀ τ : H, (x' τ : A.V) = x τ - (A.ρ (τ : G) a - a) := by
     intro τ; rw [hxx τ]; abel
@@ -864,7 +865,7 @@ theorem rawTransgression_repr_indep
     abel
   -- `d₁₂ ∘ d₀₁ = 0`, so `∂y` is literally unchanged.
   have hpc : partialCoboundary s hs x' y2 = partialCoboundary s hs x y₀ := by
-    show (d₁₂ A).hom (extendedCochain s hs x' y2) = (d₁₂ A).hom (extendedCochain s hs x y₀)
+    change (d₁₂ A).hom (extendedCochain s hs x' y2) = (d₁₂ A).hom (extendedCochain s hs x y₀)
     rw [hext, map_sub, d₀₁_comp_d₁₂_apply, sub_zero]
   -- Hence the transgression classes for `(s, x', y2)` and `(s, x, y₀)` agree.
   have step3 : rawTransgression s hs x' y2 hrel'' = rawTransgression s hs x y₀ hrel := by
@@ -1324,7 +1325,7 @@ theorem exists_transgression_preimage
   refine ⟨⟨H1π (Rep.res H.subtype A) x₀, hinv⟩, ?_⟩
   set ξ : (conjQuotientRepresentation A H 1).invariants :=
     ⟨H1π (Rep.res H.subtype A) x₀, hinv⟩ with hξdef
-  show transgression A H ξ = ξ'
+  change transgression A H ξ = ξ'
   set hd := exists_transgression_datum s hs hs1 ξ with hddef
   change rawTransgression s hs hd.choose hd.choose_spec.choose
     hd.choose_spec.choose_spec.2.2 = ξ'
@@ -1664,7 +1665,8 @@ lemma shiftUpInvariantsShortComplex_mono_f_and_exact :
     rw [ShortComplex.map_f] at hMmono
     exact F.mono_of_mono_map hMmono
   · -- Reflect exactness through the faithful functor `F`.
-    rw [← ShortComplex.exact_map_iff_of_faithful (shiftUpInvariantsShortComplex.{u, u} A H) F, hmapeq]
+    rw [← ShortComplex.exact_map_iff_of_faithful (shiftUpInvariantsShortComplex.{u, u} A H) F,
+      hmapeq]
     exact ShortComplex.exact_of_iso e hexact0
 
 /-- **The `G/H` connecting map of the `H`-invariants dimension-shift SES.**
@@ -1881,7 +1883,7 @@ theorem transgression_resToInvariants (x : cohomology A 1) :
       ∈ cocycles₁ (Rep.res H.subtype A) := by
     rw [mem_cocycles₁_iff]
     intro a b
-    show (X : G → A.V) ((a : G) * (b : G))
+    change (X : G → A.V) ((a : G) * (b : G))
         = (Rep.res H.subtype A).ρ a ((X : G → A.V) (b : G)) + (X : G → A.V) (a : G)
     rw [(mem_cocycles₁_iff (X : G → A.V)).1 X.2 (a : G) (b : G)]
     rfl
@@ -1902,7 +1904,7 @@ theorem transgression_resToInvariants (x : cohomology A 1) :
   have hrel : DefiningRelation s xH y₀ := by
     intro σ τ
     set sγ := s (QuotientGroup.mk' H σ) with hsγ
-    show A.ρ sγ ((X : G → A.V) ((sγ)⁻¹ * (τ : G) * sγ)) - (X : G → A.V) (τ : G)
+    change A.ρ sγ ((X : G → A.V) ((sγ)⁻¹ * (τ : G) * sγ)) - (X : G → A.V) (τ : G)
         = A.ρ (τ : G) ((X : G → A.V) sγ) - (X : G → A.V) sγ
     have hc := (mem_cocycles₁_iff (X : G → A.V)).1 X.2
     have key : (X : G → A.V) ((τ : G) * sγ)
@@ -1919,7 +1921,7 @@ theorem transgression_resToInvariants (x : cohomology A 1) :
     intro σ
     rw [extendedCochain_apply]
     set sγ := s (QuotientGroup.mk' H σ) with hsγ
-    show (X : G → A.V) sγ + A.ρ sγ ((X : G → A.V) ((sγ)⁻¹ * σ)) = (X : G → A.V) σ
+    change (X : G → A.V) sγ + A.ρ sγ ((X : G → A.V) ((sγ)⁻¹ * σ)) = (X : G → A.V) σ
     have hcyc := (mem_cocycles₁_iff (X : G → A.V)).1 X.2 sγ ((sγ)⁻¹ * σ)
     rw [show sγ * ((sγ)⁻¹ * σ) = σ from by group] at hcyc
     rw [hcyc]; abel
@@ -1934,9 +1936,9 @@ theorem transgression_resToInvariants (x : cohomology A 1) :
       quotientCocycle_mem s hs xH y₀ hrel⟩ : cocycles₂ (A.quotientToInvariants H)) = 0 := by
     apply Subtype.ext
     funext p
-    show quotientCocycle s hs xH y₀ hrel p = 0
+    change quotientCocycle s hs xH y₀ hrel p = 0
     apply Subtype.ext
-    show partialCoboundary s hs xH y₀ (s p.1, s p.2) = 0
+    change partialCoboundary s hs xH y₀ (s p.1, s p.2) = 0
     exact hpc _
   rw [rawTransgression, hqc, map_zero]
 
@@ -2019,7 +2021,7 @@ theorem resTgComplex_exact : (resTgComplex A H).Exact := by
     have hP := partialCoboundary_apply s hs hdatum.choose hdatum.choose_spec.choose a b
     have hI := hinfz a b
     have key := hI.trans hP
-    show extendedCochain s hs hdatum.choose hdatum.choose_spec.choose (a * b)
+    change extendedCochain s hs hdatum.choose hdatum.choose_spec.choose (a * b)
         - (↑(z (mk' H (a * b))) : A.V)
       = A.ρ a (extendedCochain s hs hdatum.choose hdatum.choose_spec.choose b
           - (↑(z (mk' H b)) : A.V))
@@ -2035,7 +2037,7 @@ theorem resTgComplex_exact : (resTgComplex A H).Exact := by
       ∈ cocycles₁ (Rep.res H.subtype A) := by
     rw [mem_cocycles₁_iff]
     intro a b
-    show (X : G → A.V) ((a : G) * (b : G))
+    change (X : G → A.V) ((a : G) * (b : G))
         = (Rep.res H.subtype A).ρ a ((X : G → A.V) (b : G)) + (X : G → A.V) (a : G)
     rw [(mem_cocycles₁_iff (X : G → A.V)).1 X.2 (a : G) (b : G)]
     rfl
@@ -2043,7 +2045,7 @@ theorem resTgComplex_exact : (resTgComplex A H).Exact := by
   have hxXeq : xX = hdatum.choose := by
     apply Subtype.ext
     funext τ
-    show extendedCochain s hs hdatum.choose hdatum.choose_spec.choose (τ : G)
+    change extendedCochain s hs hdatum.choose hdatum.choose_spec.choose (τ : G)
         - (↑(z (mk' H (τ : G))) : A.V) = hdatum.choose τ
     rw [extendedCochain_coe_mem s hs hdatum.choose hdatum.choose_spec.choose hs1
         hdatum.choose_spec.choose_spec.2.1 τ,
@@ -2055,7 +2057,7 @@ theorem resTgComplex_exact : (resTgComplex A H).Exact := by
     congr 1
   refine ⟨H1π A X, ?_⟩
   apply Subtype.ext
-  show (res A H 1).hom (H1π A X) = (ξ : (conjQuotientRepresentation A H 1).invariants).val
+  change (res A H 1).hom (H1π A X) = (ξ : (conjQuotientRepresentation A H 1).invariants).val
   rw [hres, hxXeq]
   exact hdatum.choose_spec.choose_spec.1
 
@@ -2214,7 +2216,7 @@ noncomputable def infResComplexHigher (n : ℕ) (hn : 1 ≤ n)
           map_one_succ_eq_zero]
       refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
       apply Subtype.ext
-      show (res A H (m + 1)).hom ((inf A H (m + 1)).hom x) = (0 : cohomology _ _)
+      change (res A H (m + 1)).hom ((inf A H (m + 1)).hom x) = (0 : cohomology _ _)
       have hx : (inf A H (m + 1) ≫ res A H (m + 1)).hom x
           = (0 : cohomology _ _ ⟶ cohomology _ _).hom x := by rw [hz]
       simpa using hx)
@@ -2338,7 +2340,7 @@ theorem transgressionHigher_resToInvariantsHigher (H : Subgroup G) [H.Normal] :
         (fun t => (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom t)
         ?_) (map_zero _)
       exact transgressionHigher_resToInvariantsHigher H (shiftUp A) (m + 1) (by omega) _ _
-  termination_by A n => n
+  termination_by _ n => n
 
 /-- The short complex
 ```
@@ -2586,6 +2588,7 @@ theorem tgInfComplexHigher_exact_one (hn : 1 ≤ 1)
     simp only [tgInfComplexHigher, tgInfComplex, transgressionHigher_one]
   rw [heq]; exact tgInfComplex_exact A H
 
+omit [H.Normal] in
 /-- **Shifted vanishing hypothesis for the dimension-shift induction.** From
 `Hⁱ(H, A) = 0` for `1 ≤ i ≤ n` deduce `Hⁱ(H, shiftUp A) = 0` for `1 ≤ i ≤ n-1`
 via the `H`-level dimension-shift iso `shiftUp_δ_iso`. This is the exact
@@ -2652,7 +2655,7 @@ theorem transgressionHigher_dimShift_square (m : ℕ) (hn : 1 ≤ m + 2)
         ((transgressionHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)) x)
   rw [transgressionHigher_succ A H m hn hvanish]
-  show (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
+  change (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
         ((transgressionHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
             (shiftUp_hvanish_of A H (m + 1) hvanish))
           ((conjInvariantsDimShiftEquiv A H (m + 1) (by omega))
@@ -3291,7 +3294,7 @@ noncomputable def invSESb (A : Rep k G) (H : Subgroup G) [H.Normal] :
     have hFinv : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (invConnecting A H)
         = M ≫ D := by
       rw [hMdef, hDdef]
-      simp only [Rep.forget₂_moduleCat_map, invConnecting, Rep.hom_ofHom]
+      simp only [Rep.forget₂_moduleCat_map, invConnecting]
       rfl
     rw [hFinv]
     -- `resH0NatIso` naturality applied to `g : Ind_G A → A₁`: the invariants map `g`
@@ -3502,7 +3505,7 @@ theorem finite_ker_inflation_shift_step (A : Rep k G) [Finite G]
     refine Function.LeftInverse.injective (g := (CategoryTheory.inv φ).hom) ?_
     intro x
     have := congrArg (fun t : _ →ₗ[k] _ => t x) h
-    simpa using this
+    simp
   -- Local helper: finite kernels are closed under categorical composition (`ModuleCat k`).
   have fin_ker_comp_cat : ∀ {M N O : ModuleCat.{u} k} (α : M ⟶ N) (β : N ⟶ O),
       Finite (LinearMap.ker α.hom) → Finite (LinearMap.ker β.hom) →
@@ -3617,7 +3620,7 @@ theorem finite_ker_inflation (A : Rep k G) [Finite G]
     refine Function.LeftInverse.injective (g := (CategoryTheory.inv φ).hom) ?_
     intro x
     have := congrArg (fun t : _ →ₗ[k] _ => t x) h
-    simpa using this
+    simp
   -- Reduce to a clean statement at degree `m + 1` (`m = n - 1`), generalising the
   -- coefficient module `A` (and its finiteness hypothesis) so the induction can
   -- recurse over `shiftUp A`.

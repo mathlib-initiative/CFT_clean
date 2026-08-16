@@ -88,10 +88,12 @@ noncomputable def cosetRep (g : G) : ↥H :=
   ⟨g * (Quotient.out (Quotient.mk (QuotientGroup.rightRel H) g))⁻¹,
     resFree_mem H Quotient.out (fun q => Quotient.out_eq q) g⟩
 
+omit [Finite G] in
 @[simp] lemma cosetRep_coe (g : G) :
     ((cosetRep H g : ↥H) : G) = g * (Quotient.out (Quotient.mk (QuotientGroup.rightRel H) g))⁻¹ :=
   rfl
 
+omit [Finite G] in
 /-- **`H`-equivariance of the coset-representative map.** For `h : ↥H` and `g : G`,
 `cosetRep H (↑h * g) = h * cosetRep H g`.  This is what makes the induced degreewise `mapDomain`
 map an `↥H`-representation morphism. -/
@@ -134,6 +136,7 @@ noncomputable def fPosComponent (n : ℕ) :
     simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul, H.subtype_apply]
     exact cosetRep_smul H g (c i)⟩
 
+omit [Finite G] in
 /-- The defining degreewise formula on generators: the degree-`n` component sends the standard
 generator `single c r` to `single (cosetRep H ∘ c) r`. -/
 @[simp] lemma fPosComponent_hom_single (n : ℕ) (c : Fin (n + 1) → G) (r : k) :
@@ -172,6 +175,7 @@ noncomputable def fPos :
     erw [fPosComponent_hom_single]
     congr 1
 
+omit [Finite G] in
 /-- The degree-`n` component of `fPos` is `fPosComponent`. -/
 @[simp] lemma fPos_f (n : ℕ) :
     (fPos (k := k) H).f n = fPosComponent H n := rfl
@@ -198,6 +202,7 @@ theorem fPos_comm_complex (n : ℕ) :
   -- differentials on the complete complexes agree with these by `d_ofNat` (definitionally).
   exact h
 
+omit [Finite G] in
 /-- **Augmentation compatibility at the bottom.** The degree-0 comparison component followed by
 `Q`'s augmentation equals `P`'s augmentation:
 `fPos 0 ≫ Q.augmentation = P.augmentation`.  Both send `single c r ↦ r` (the counit
@@ -236,6 +241,7 @@ of `↥H` (the identity coset) and forgets the rest.  This is dual to the coset-
 
 variable [DecidableEq G]
 
+omit [Finite G] [DecidableEq G] in
 /-- Coordinatewise inclusion `↥H ↪ G` on index tuples, `(d : Fin 1 → ↥H) ↦ (fun i => (d i : G))`;
 injective because `H.subtype` is. -/
 private lemma subCoe_inj :
@@ -274,12 +280,14 @@ noncomputable def fNegMid :
     funext i
     simp only [Pi.smul_apply, smul_eq_mul, H.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv]⟩
 
+omit [Finite G] [DecidableEq G] in
 /-- The underlying `k`-linear map of `fNegMid` is `lcomapDomain` along the inclusion. -/
 lemma fNegMid_hom :
     (fNegMid H).hom.toLinearMap
       = Finsupp.lcomapDomain (R := k) (M := k)
           (fun (d : Fin 1 → ↥H) => fun (i : Fin 1) => ((d i : G))) (subCoe_inj H) := rfl
 
+omit [Finite G] [DecidableEq G] in
 /-- Value of `fNegMid` on a basis tuple `single c 1` whose (unique) coordinate lies
 in `H`: the identity-coset evaluation returns `single` of the `↥H`-preimage tuple. -/
 lemma fNegMid_hom_single_mem (c : Fin 1 → G) (h : c 0 ∈ H) :
@@ -288,15 +296,16 @@ lemma fNegMid_hom_single_mem (c : Fin 1 → G) (h : c 0 ∈ H) :
   set a : Fin 1 → ↥H := fun _ => ⟨c 0, h⟩ with ha
   have hc : (fun (i : Fin 1) => ((a i : G))) = c := by
     funext i; fin_cases i; simp [ha]
-  show (fNegMid H).hom.toLinearMap (Finsupp.single c 1) = _
+  change (fNegMid H).hom.toLinearMap (Finsupp.single c 1) = _
   rw [fNegMid_hom, Finsupp.lcomapDomain_apply, ← hc]
   exact Finsupp.comapDomain_single (fun (d : Fin 1 → ↥H) => fun (i : Fin 1) => ((d i : G))) a 1 _
 
+omit [Finite G] [DecidableEq G] in
 /-- Value of `fNegMid` on a basis tuple `single c 1` whose (unique) coordinate lies
 outside `H`: the identity-coset evaluation returns `0`. -/
 lemma fNegMid_hom_single_not_mem (c : Fin 1 → G) (h : c 0 ∉ H) :
     (fNegMid H).hom (Finsupp.single c (1 : k)) = 0 := by
-  show (fNegMid H).hom.toLinearMap (Finsupp.single c 1) = _
+  change (fNegMid H).hom.toLinearMap (Finsupp.single c 1) = _
   rw [fNegMid_hom, Finsupp.lcomapDomain_apply]
   apply Finsupp.comapDomain_single_of_not_mem_range
   rintro ⟨d, hd⟩
@@ -409,6 +418,7 @@ private lemma sum_ite_const_eq (Γ : Type u) [Group Γ] [Finite Γ] [DecidableEq
   rw [Finset.sum_ite_eq' Finset.univ (t 0) (fun _ => (1 : k))]
   simp
 
+omit [DecidableEq G] in
 /-- The identity-coset evaluation carries the `G`-norm element to the `↥H`-norm element: this is
 the computational core of coaugmentation compatibility. -/
 private lemma fNegMid_norm :
@@ -424,7 +434,8 @@ private lemma fNegMid_norm :
   simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum,
     Finsupp.finsetSum_apply, Representation.ofMulAction_single, Finsupp.lcomapDomain_apply,
     Finsupp.comapDomain_apply, Finsupp.single_apply]
-  -- LHS: `∑_{g:G} [ g•c₀ = ι d ]`; RHS: `∑_{h:↥H} [ h•c₀ = d ]`; each is a single-element count `= 1`.
+  -- LHS: `∑_{g:G} [ g•c₀ = ι d ]`; RHS: `∑_{h:↥H} [ h•c₀ = d ]`; each is a
+  -- single-element count `= 1`.
   rw [sum_ite_const_eq (k := k) G (fun i => ((d i : ↥H) : G)), sum_ite_const_eq (k := k) ↥H d]
 
 /-- **Coaugmentation compatibility** (the `𝟙 k` case): the restricted coaugmentation (`G`-norm)
@@ -440,8 +451,7 @@ theorem coaugmentation_comp_fNegNegOne :
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
   refine LinearMap.ext_ring ?_
-  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply,
-    Rep.hom_ofHom]
+  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]
   erw [coaug_dualXIso_one G, coaug_dualXIso_one ↥H]
   rw [fNegMid_norm H]
 
@@ -454,7 +464,7 @@ compatibilities via the seam factorisation `∂₀ = ε ≫ μ`.
 theorem fPos_zero_comp_seam :
     (fPos (k := k) H).f 0 ≫ (completeStandardResolution k ↥H).complex.d 0 (-1)
       = (completeStandardResolutionRestricted H).complex.d 0 (-1) ≫ fNegNegOne H := by
-  show (fPos (k := k) H).f 0 ≫ (completeStandardComplex k ↥H).d 0 (-1)
+  change (fPos (k := k) H).f 0 ≫ (completeStandardComplex k ↥H).d 0 (-1)
       = (completeStandardComplexRestricted H).d 0 (-1) ≫ fNegNegOne H
   -- `fPos 0 ≫ (ε ≫ μ) = (fPos 0 ≫ ε) ≫ μ = P.ε ≫ μ`, and `(P.ε ≫ P.μ) ≫ fNeg = P.ε ≫ (P.μ ≫ fNeg)`.
   -- The reassociations are supplied as `Category.assoc` *terms* (default transparency) to sidestep
@@ -586,7 +596,7 @@ theorem fNeg_comm (i : ℤ) :
       -- Strictly-negative range: `i + 1 = negSucc m < 0`.
       refine fNeg_comm_neg H (Int.negSucc (m + 1) + 1) (Int.negSucc (m + 1))
         ?_ (by simp [ComplexShape.down_Rel])
-      show Int.negSucc m < 0
+      change Int.negSucc m < 0
       exact Int.negSucc_lt_zero m
 
 /-- **The explicit comparison chain map** `f : P.complex ⟶ Q.complex`, assembled from

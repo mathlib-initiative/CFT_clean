@@ -141,6 +141,7 @@ noncomputable def barCmpLiftHomComplexMapUp (B : Rep k ↥H) :
     ((((linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex (ComplexShape.down ℤ).symm).map
       ((HomologicalComplex.opFunctor (Rep k ↥H) (ComplexShape.down ℤ)).map (barCmpLift H).op))
 
+omit [DecidableEq G] [DecidableEq ↥H] in
 /-- **WALL-2 handle: the restricted-op-complex `homologyIsoOp` factor in folded
 `up ℤ` form.**  The abstract homology transport
 `CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj B)
@@ -191,6 +192,7 @@ noncomputable def tateComplexCoindHomComplexMapUp (B : Rep k ↥H) :
   f i := (tateComplexCoindHomIso B).hom.f i
   comm' i j hij := (tateComplexCoindHomIso B).hom.comm' i j hij
 
+omit [Finite ↥H] [DecidableEq ↥H] in
 /-- **WALL-2 handle: the coind leading factor in folded `up ℤ` form.**
 
 The wrapped coind leading factor `(homologyMapIso (tateComplexCoindHomIso B)

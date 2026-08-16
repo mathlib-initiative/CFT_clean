@@ -83,6 +83,7 @@ noncomputable def corBarTauPrecomp :
     ((((linearYoneda k (Rep k H)).obj (Rep.res H.subtype A)).rightOp.mapHomologicalComplex
         (ComplexShape.down ℕ)).map (corBarTau H rep hrep)).op
 
+omit [Fintype (G ⧸ H)] in
 /-- The degree-`i` component of `corBarTauPrecomp` is precomposition by the coset
 comparison component `corBarComponent`. -/
 @[simp] theorem corBarTauPrecomp_f (i : ℕ) (g : (Rep.barComplex k H).X i ⟶ Rep.res H.subtype A) :
@@ -198,6 +199,7 @@ theorem corResolutionMap_eq_corCochainMap' :
 section SectionIndependenceHomotopy
 
 -- blueprint.tex foundations:cor (remark: independence of the choice of coset representatives)
+omit [Fintype (G ⧸ H)] in
 /-- **`corBarTau` lifts `𝟙` on the trivial module `k`.**  The full comparison-map
 condition of `ProjectiveResolution.liftHomotopy` (with `P = shRes H`,
 `Q = barResolution k H`, and coefficient map `𝟙 (Rep.trivial k H k)`), namely
@@ -217,8 +219,7 @@ theorem corBarTau_comp_π :
   rw [hL, hR, corBarComponent_zero_comp_π]
   simp only [shRes, Functor.mapProjectiveResolution_π, HomologicalComplex.comp_f,
     Functor.mapHomologicalComplex_map_f,
-    HomologicalComplex.singleMapHomologicalComplex_hom_app_self, Rep.hom_comp,
-    Category.comp_id]
+    HomologicalComplex.singleMapHomologicalComplex_hom_app_self]
   rfl
 
 variable (rep' : Quotient (QuotientGroup.rightRel H) → G)
@@ -258,6 +259,7 @@ section GroupCohomologyIsoComparison
 open groupCohomology
 
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) / foundations:shapiro (Prop. 1.13)
+omit [Fintype (G ⧸ H)] in
 /-- **The comparison half of the Route-A corestriction identity.**  For the
 restricted bar resolution `shRes H` and the `H`-module `B := Rep.res H.subtype A`,
 the forward comparison isomorphism `groupCohomologyIso B n (shRes H)` (identifying

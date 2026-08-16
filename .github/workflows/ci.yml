@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A superseded run is never interesting, and once the source is ported each run
+# is a Mathlib-scale build. Cancel rather than pay for it twice.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build
+        uses: leanprover/lean-action@v1
+        with:
+          # Detects the Mathlib dependency and runs `lake exe cache get` before
+          # `lake build`, so only this package's own modules get compiled.
+          use-mathlib-cache: "true"
+          # `--wfail` (warnings become errors) is deliberately left off for now.
+          # The ported baseline is not expected to be warning-clean, and a red
+          # baseline would defeat its purpose as a reference point for the bump.
+          # Turn it on once the `set_option linter.*` overrides have been
+          # retired — at that point it is what stops them creeping back.
+          # build-args: --wfail
+
+      # Bumping Mathlib without bumping `lean-toolchain` (or the reverse) is the
+      # characteristic failure of this repository's purpose, and it surfaces as a
+      # confusing olean load error rather than an obvious version complaint.
+      # `always()` so this still reports when the build above has already failed.
+      - name: Toolchain / Mathlib consistency
+        if: always()
+        run: |
+          if [ ! -f .lake/packages/mathlib/lean-toolchain ]; then
+            echo "::warning::Mathlib not fetched; skipping toolchain consistency check"
+            exit 0
+          fi
+          ours=$(cat lean-toolchain)
+          theirs=$(cat .lake/packages/mathlib/lean-toolchain)
+          echo "repo:    $ours"
+          echo "mathlib: $theirs"
+          if [ "$ours" != "$theirs" ]; then
+            echo "::error::lean-toolchain ($ours) does not match Mathlib's ($theirs)"
+            exit 1
+          fi
+          echo "toolchains agree"

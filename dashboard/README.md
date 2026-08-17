@@ -2,8 +2,10 @@
 
 Interactive tracker for the debt this repo exists to remove: `set_option` scaffolding, the two
 deliberate `sorry`s, and defeq-bridging `erw` sites. Open [`index.html`](index.html) in a
-browser — it is fully self-contained (no server, no network). Doctrine, history, and the
-removal playbook live in [`../TechDebt.md`](../TechDebt.md).
+browser — it is fully self-contained (no server, no network). [`SUMMARY.md`](SUMMARY.md) is its
+GitHub-rendered twin: viewable in the GitHub UI by everyone with read access to the repo, no
+checkout needed. Doctrine, history, and the removal playbook live in
+[`../TechDebt.md`](../TechDebt.md).
 
 ## What it shows
 

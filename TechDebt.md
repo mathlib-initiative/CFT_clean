@@ -211,7 +211,9 @@ Rules:
 
 - After removing/adding any debt item: `python3 dashboard/generate.py` (the tracker re-scans;
   resolved annotations are pruned on the next annotation pass; new un-annotated items surface
-  as *needs triage*).
+  as *needs triage*). This regenerates **both** `dashboard/index.html` (interactive, open
+  locally) and `dashboard/SUMMARY.md` — the GitHub-rendered twin that anyone with repo read
+  access can view in the browser (linked from the README).
 - Record new *techniques and traps* here, in the matching section; keep item-level analysis in
   `dashboard/annotations.json` (keyed `module::option=value::decl`, robust to line drift).
 - Debt counts in § 0 are refreshed from the dashboard's tiles after each cleanup round.

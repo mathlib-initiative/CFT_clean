@@ -342,6 +342,118 @@ def build_data() -> dict:
     }
 
 
+SUMMARY = Path(__file__).resolve().parent / "SUMMARY.md"
+
+
+def render_summary(data: dict) -> str:
+    """GitHub-rendered Markdown twin of the dashboard: anyone with repo read
+    access can view it in the GitHub UI (the interactive index.html cannot be
+    rendered there)."""
+    p = build_payload(data)
+    items = p["items"]
+    graph = p["graph"]
+    meta = p["meta"]
+    url = meta["repoUrl"]
+
+    def link(it):
+        return f"[{it['path'].split('/')[-1]}:{it['line']}]({url}/{it['path']}#L{it['line']})"
+
+    from collections import Counter
+    groups = Counter(i["group"] for i in items)
+    gfiles = {g: len({i["module"] for i in items if i["group"] == g}) for g in groups}
+    sev = Counter(i["sev"] for i in items)
+
+    out = [
+        "# Technical debt — live summary",
+        "",
+        f"Generated **{meta['generated']}** at `{meta['head']}` · interactive dashboard: "
+        "`dashboard/index.html` in your checkout (self-contained — just open it in a browser) · "
+        "doctrine & playbook: [`TechDebt.md`](../TechDebt.md)",
+        "",
+        "> This file is regenerated together with the dashboard "
+        "(`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.",
+        "",
+        "## Totals",
+        "",
+        "| class | open | files |",
+        "|---|---:|---:|",
+    ]
+    for g, n in groups.most_common():
+        out.append(f"| {g} | {n} | {gfiles[g]} |")
+    out += [
+        f"| **total** | **{len(items)}** | "
+        f"**{len({i['module'] for i in items})}** |",
+        "",
+        "Severity: " + " · ".join(f"{sev.get(s, 0)} {s}" for s in
+                                  ("critical", "high", "medium", "low") if sev.get(s)),
+        "",
+        "## Deliberate sorries",
+        "",
+    ]
+    for it in (i for i in items if i["group"] == "sorry"):
+        reason = (it.get("ann") or {}).get("reason", "")
+        out.append(f"- {link(it)} `{it['decl']}` — {reason[:160]}")
+    qws = [i for i in items if i.get("ann") and i["ann"].get("test_now")]
+    out += [
+        "",
+        f"## Quick wins — {len(qws)} items worth a plain removal test",
+        "",
+        "| site | option | declaration |",
+        "|---|---|---|",
+    ]
+    for it in sorted(qws, key=lambda i: (i["level"] if i["level"] is not None else 99,
+                                         -i["blast"]))[:12]:
+        out.append(f"| {link(it)} | `{it['option'].split('.')[-1]} {it['value']}` "
+                   f"| `{(it['decl'] or 'file')[:60]}` |")
+    if len(qws) > 12:
+        out.append(f"\n…and {len(qws) - 12} more (⚡ filter in the dashboard).")
+
+    core = [i for i in items if i["group"] not in ("sorry", "erw", "linter")]
+    by_mod = {}
+    for i in core:
+        by_mod.setdefault(i["module"], []).append(i)
+    mods = sorted(by_mod, key=lambda m: (graph[m]["level"] if graph.get(m, {}).get("level")
+                                         is not None else 99, -graph.get(m, {}).get("blast", 0)))
+    out += [
+        "",
+        "## Fix order — set_option debt, bottom-up by dependency level",
+        "",
+        "Level 0 imports no debt-carrying file; fix those first (blast = transitive importers).",
+        "",
+        "| L | module | open | blast | after |",
+        "|---:|---|---:|---:|---|",
+    ]
+    open_mods = set(by_mod)
+    for m in mods[:25]:
+        g = graph[m]
+        blockers = [b for b in g.get("upstream", []) if b in open_mods]
+        after = ", ".join(b.split(".")[-1] for b in blockers[:3])
+        if len(blockers) > 3:
+            after += f" +{len(blockers) - 3}"
+        lvl = g["level"] if g["level"] is not None else "–"
+        out.append(f"| {lvl} | `{m.removeprefix('CFT.')}` | {len(by_mod[m])} "
+                   f"| {g['blast']} | {after or '—'} |")
+    if len(mods) > 25:
+        out.append(f"\n…and {len(mods) - 25} more modules (see the dashboard).")
+
+    erws = [i for i in items if i["group"] == "erw"]
+    erw_files = Counter(i["module"].removeprefix("CFT.") for i in erws)
+    out += [
+        "",
+        f"## erw defeq bridges — {len(erws)} sites in {len(erw_files)} files",
+        "",
+        "Each `erw` marks statements that differ up to defeq; removal recipe in "
+        "[`TechDebt.md`](../TechDebt.md) § erw. Densest files:",
+        "",
+        "| module | erw sites |",
+        "|---|---:|",
+    ]
+    for mname, n in erw_files.most_common(10):
+        out.append(f"| `{mname}` | {n} |")
+    out.append("")
+    return "\n".join(out)
+
+
 def main() -> None:
     data = build_data()
     if "--json" in sys.argv:
@@ -349,6 +461,7 @@ def main() -> None:
         return
     html = render_html(data)  # defined in the second half of this file
     OUTPUT.write_text(html, encoding="utf-8")
+    SUMMARY.write_text(render_summary(data), encoding="utf-8")
     n_erw = sum(1 for o in data["occurrences"] if o["option"] == "erw")
     n_opt = len(data["occurrences"]) - n_erw
     print(f"wrote {OUTPUT.relative_to(REPO)}: {n_opt} set_options, {n_erw} erw sites, "

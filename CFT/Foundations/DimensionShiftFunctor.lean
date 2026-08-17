@@ -5,6 +5,8 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.DimensionShift
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # The positive dimension-shift functor
 
@@ -44,9 +46,8 @@ variable {k G : Type*} [CommRing k] [Group G]
   apply (cancel_epi (cokernel.π (shiftUpHom A))).1
   have h : indMap (f ≫ g) = indMap f ≫ indMap g := by
     apply Rep.hom_ext; ext x; funext τ; simp
-  rw [cokernelπ_shiftUpMap, h, Category.assoc]
-  erw [cokernelπ_shiftUpMap_assoc, Category.assoc, cokernelπ_shiftUpMap]
-  rfl
+  rw [cokernelπ_shiftUpMap, h, Category.assoc, cokernelπ_shiftUpMap_assoc,
+    cokernelπ_shiftUpMap]
 
 /-- **The positive dimension-shift functor** `A ↦ shiftUp A = coker(A ↪ Ind_G A)`
 on `Rep k G`, packaging `shiftUp` on objects and `shiftUpMap` on morphisms. This

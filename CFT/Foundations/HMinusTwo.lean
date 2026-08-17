@@ -15,6 +15,8 @@ import Mathlib.Data.Nat.Totient
 import Mathlib.RepresentationTheory.Coinvariants
 import Mathlib.RepresentationTheory.Invariants
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: `Ĥ⁻²(G, ℤ) ≅ Gᵃᵇ` and the duality `H²(G, ℤ)* ≅ Gᵃᵇ`
 
@@ -250,7 +252,7 @@ coincide. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), ℚ/ℤ coefficient bookkeeping
 noncomputable def qModAddCircleEquiv :
     (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) ≃ₗ[ℤ] AddCircle (1 : ℚ) :=
-  LinearEquiv.ofLinear
+  LinearEquiv.ofLinearMap
     (Submodule.liftQ _ (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℚ))).toIntLinearMap
       (by
         rw [Submodule.span_le]
@@ -303,10 +305,10 @@ This follows from `∑_{d ∣ n} φ(d) = n` together with the count of points of
 private theorem card_torsion_addCircle (n : ℕ) (hn : 0 < n) :
     Nat.card {x : AddCircle (1 : ℚ) // n • x = 0} = n := by
   classical
-  haveI : ∀ d : n.divisors, Finite {x : AddCircle (1 : ℚ) // addOrderOf x = (d : ℕ)} := by
+  have : ∀ d : n.divisors, Finite {x : AddCircle (1 : ℚ) // addOrderOf x = (d : ℕ)} := by
     intro d
     have hd : 0 < (d : ℕ) := Nat.pos_of_mem_divisors d.2
-    exact (AddCircle.finite_setOf_addOrderOf_eq _ hd).to_subtype
+    exact (AddCircle.finite_setOfPred_addOrderOf_eq _ hd).to_subtype
   -- Partition the torsion by exact additive order (which ranges over the divisors of `n`).
   let e : {x : AddCircle (1 : ℚ) // n • x = 0} ≃
       Σ d : n.divisors, {x : AddCircle (1 : ℚ) // addOrderOf x = (d : ℕ)} :=
@@ -350,7 +352,7 @@ theorem card_characterModule (A : Type) [AddCommGroup A] [Finite A] :
     Nat.card (CharacterModule A) = Nat.card A := by
   classical
   obtain ⟨ι, hι, n, hn, ⟨e⟩⟩ := AddCommGroup.equiv_directSum_zmod_of_finite' A
-  haveI := hι
+  have := hι
   -- Transport the character module along `e : A ≃+ ⨁ i, ZMod (n i)`.
   rw [Nat.card_congr (CharacterModule.congr e.toIntLinearEquiv).toEquiv]
   rw [Nat.card_congr (charModuleDirectSumEquiv (fun i => ZMod (n i)))]

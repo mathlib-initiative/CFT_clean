@@ -9,6 +9,8 @@ import CFT.Foundations.ChangeCompat
 import Mathlib.GroupTheory.Transfer
 import Mathlib.GroupTheory.GroupAction.ConjAct
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: transfer via the corestriction dual (`foundations:transfer`)
 
@@ -317,7 +319,7 @@ theorem corCosetSum_eq_comp_ver {M : Type*} [CommGroup M] (H : Subgroup G)
   -- proof body to the ambient `Fintype.ofFinite (G ⧸ H)` (matching the instance
   -- baked into the statement), so `Fintype.prod_equiv` and the transfer product
   -- share one enumeration rather than diverging onto `QuotientGroup.fintype`.
-  letI : Fintype (G ⧸ H) := Fintype.ofFinite (G ⧸ H)
+  let : Fintype (G ⧸ H) := Fintype.ofFinite (G ⧸ H)
   set e := QuotientGroup.quotientRightRelEquivQuotientLeftRel H with he
   -- The right↔left coset bijection sends `[g]_R ↦ mk g⁻¹` (and inversely).
   have he_mk : ∀ g : G, e (Quotient.mk _ g) = (QuotientGroup.mk g⁻¹ : G ⧸ H) := fun g => rfl
@@ -648,10 +650,10 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
   -- Assembly of helpers (a) `cor_dual_delta_descent`, (b) `cor_hOne_eq_precomp_ver`,
   -- (c) `dual_precomp_ver_eq_ver` against the factorization of
   -- `hTwoZDualIsoAbelianization`.
-  haveI : Finite (Abelianization G) := Quotient.finite _
-  haveI : Finite (Abelianization ↑H) := Quotient.finite _
-  haveI : Finite (Additive (Abelianization G)) := ‹Finite (Abelianization G)›
-  haveI : Finite (Additive (Abelianization ↑H)) := ‹Finite (Abelianization ↑H)›
+  have : Finite (Abelianization G) := Quotient.finite _
+  have : Finite (Abelianization ↑H) := Quotient.finite _
+  have : Finite (Additive (Abelianization G)) := ‹Finite (Abelianization G)›
+  have : Finite (Additive (Abelianization ↑H)) := ‹Finite (Abelianization ↑H)›
   -- Helper (b) rearranged: degree-1 corestriction on `ℚ/ℤ` is `O_G⁻¹ ∘ (·∘Ver) ∘ O_H`.
   have hb : (cor (QZMod (G := G)) H 1).hom
       = (hOneQModZIsoHom G).toLinearEquiv.symm.toLinearMap ∘ₗ
@@ -933,10 +935,10 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
   -- `hTwoZDualIsoAbelianization`, exactly mirroring `cor_dual_eq_transfer` with
   -- the source/target transports swapped (H→source via `.symm`, G→target) and
   -- `Ver`→`π`.
-  haveI : Finite (Abelianization G) := Quotient.finite _
-  haveI : Finite (Abelianization ↑H) := Quotient.finite _
-  haveI : Finite (Additive (Abelianization G)) := ‹Finite (Abelianization G)›
-  haveI : Finite (Additive (Abelianization ↑H)) := ‹Finite (Abelianization ↑H)›
+  have : Finite (Abelianization G) := Quotient.finite _
+  have : Finite (Abelianization ↑H) := Quotient.finite _
+  have : Finite (Additive (Abelianization G)) := ‹Finite (Abelianization G)›
+  have : Finite (Additive (Abelianization ↑H)) := ‹Finite (Abelianization ↑H)›
   -- Helper (b) rearranged: degree-1 restriction on `ℚ/ℤ` is `O_H⁻¹ ∘ (·∘π) ∘ O_G`.
   have hb : (res (QZMod (G := G)) H 1).hom
       = (hOneQModZIsoHom H).toLinearEquiv.symm.toLinearMap ∘ₗ

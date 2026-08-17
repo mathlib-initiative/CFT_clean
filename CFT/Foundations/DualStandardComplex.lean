@@ -123,10 +123,10 @@ noncomputable def ofMulActionDualIso (S : Type u) [MulAction H S] [Fintype S]
     [DecidableEq S] :
     Rep.ofMulAction k H S ≅ (ihom (Rep.ofMulAction k H S)).obj (Rep.trivial k H k) := by
   classical
-  set b : Module.Basis S k (S →₀ k) := Finsupp.basisSingleOne with hb_def
+  set b : Module.Basis S k (MonoidAlgebra k S) := MonoidAlgebra.basis S k with hb_def
   have hb : ∀ (g : H) (i : S), (Representation.ofMulAction k H S) g (b i) = b (g • i) := by
     intro g i
-    simp [hb_def, Finsupp.coe_basisSingleOne, Representation.ofMulAction_single]
+    simp [hb_def, MonoidAlgebra.basis, Representation.ofMulAction_single]
   refine Rep.mkIso (Representation.Equiv.mk b.toDualEquiv (fun g => ?_))
   refine b.ext fun i => b.ext fun j => ?_
   simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
@@ -137,9 +137,9 @@ noncomputable def ofMulActionDualIso (S : Type u) [MulAction H S] [Fintype S]
 standard dual-basis map `Module.Basis.toDual` for `Finsupp.basisSingleOne`. -/
 @[simp]
 lemma ofMulActionDualIso_hom_hom_apply (S : Type u) [MulAction H S] [Fintype S]
-    [DecidableEq S] (v : S →₀ k) :
+    [DecidableEq S] (v : MonoidAlgebra k S) :
     (ofMulActionDualIso (k := k) (H := H) S).hom.hom v
-      = (Finsupp.basisSingleOne (ι := S) (R := k)).toDual v := rfl
+      = (MonoidAlgebra.basis S k).toDual v := rfl
 
 end Rep
 

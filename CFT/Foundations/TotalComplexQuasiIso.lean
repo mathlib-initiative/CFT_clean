@@ -14,6 +14,8 @@ import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import Mathlib.CategoryTheory.Abelian.Basic
 import CFT.Foundations.TotalComplexAssembly
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Reusable infrastructure: column-acyclic bicomplex ⇒ total-complex quasi-iso
 
@@ -537,12 +539,12 @@ lemma augColColumn_exactAt_zero (q : ℕ) [QuasiIso (augCol q)] :
       augColColumn_d_succ]
     rfl
   rw [hd]
-  haveI hπL : IsIso ((column D q).homologyπ 0) :=
+  have hπL : IsIso ((column D q).homologyπ 0) :=
     (column D q).isIso_homologyπ 0 0 (by simp) (by simp)
-  haveI hhom : IsIso (HomologicalComplex.homologyMap (augCol q) 0) := inferInstance
+  have hhom : IsIso (HomologicalComplex.homologyMap (augCol q) 0) := inferInstance
   have hmono : Mono (HomologicalComplex.cyclesMap (augCol q) 0) := by
     have hnat := HomologicalComplex.homologyπ_naturality (augCol q) 0
-    haveI : Mono (HomologicalComplex.cyclesMap (augCol q) 0 ≫ (column D q).homologyπ 0) := by
+    have : Mono (HomologicalComplex.cyclesMap (augCol q) 0 ≫ (column D q).homologyπ 0) := by
       rw [← hnat]; infer_instance
     exact mono_of_mono _ ((column D q).homologyπ 0)
   exact mono_comp' inferInstance (mono_comp' hmono hiCyc)
@@ -787,7 +789,7 @@ noncomputable def singleColumnTotalHom
         (column S i₂).extend_d_eq (shiftEmb i₂) hfi hfj]
       conv_rhs => rw [← assoc, hιd, hd₂, add_zero, hd₁, assoc,
         HomologicalComplex₂.ι_totalDesc]
-      simp only [dif_pos, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, id_comp,
+      simp only [dite_eq_left, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, id_comp,
         Iso.inv_hom_id_assoc]
       rfl
     · -- vanishing summand: source object is zero
@@ -813,12 +815,12 @@ lemma isIso_singleColumnTotalHom_f
           have : i₁ + i₂ = p + i₂ := hi
           omega
         subst hip
-        simp only [singleColumnTotalHom, HomologicalComplex₂.ι_totalDesc_assoc, dif_pos,
+        simp only [singleColumnTotalHom, HomologicalComplex₂.ι_totalDesc_assoc, dite_eq_left,
           HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, id_comp, comp_id,
           Iso.inv_hom_id_assoc]
       · exact (hS i₁ i₂ hq).eq_of_src _ _
     · -- `inv ≫ hom.f = 𝟙` on the extended column
-      simp only [singleColumnTotalHom, assoc, HomologicalComplex₂.ι_totalDesc, dif_pos,
+      simp only [singleColumnTotalHom, assoc, HomologicalComplex₂.ι_totalDesc, dite_eq_left,
         HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, id_comp, Iso.hom_inv_id]
   · -- both objects are zero
     have hz2 : IsZero (((column S q₀).extend (shiftEmb q₀)).X n) :=
@@ -912,7 +914,6 @@ lemma stupidTrunc_d_eq {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape
     HomologicalComplex.restriction_d_eq K e (i := i) (j := j) rfl rfl]
   simp only [HomologicalComplex.stupidTruncXIso, HomologicalComplex.restrictionXIso,
     Iso.trans_hom, Iso.trans_inv, Category.assoc]
-  rfl
 
 /-- The inner-truncation **projection**
 `K.stupidTrunc (embLE (N+1)) ⟶ K.stupidTrunc (embLE N)`: identity on inner
@@ -929,14 +930,14 @@ noncomputable def innerTruncProjMap (K : HomologicalComplex C (ComplexShape.up �
     by_cases hq : q ≤ N
     · by_cases hqN : q' ≤ N
       · -- both degrees survive: identity-on-both, conjugated `K.d`
-        rw [dif_pos hq, dif_pos hqN,
+        rw [dite_eq_left hq, dite_eq_left hqN,
           stupidTrunc_d_eq K (embLE N) (i := ⟨q, by omega⟩) (j := ⟨q', by omega⟩)
             (i' := q) (j' := q') rfl rfl,
           stupidTrunc_d_eq K (embLE (N + 1)) (i := ⟨q, by omega⟩) (j := ⟨q', by omega⟩)
             (i' := q) (j' := q') rfl rfl]
         simp only [Category.assoc, Iso.inv_hom_id_assoc]
       · -- q' = N+1 leaves the truncation ≤N: target zero, both sides vanish
-        rw [dif_neg hqN]
+        rw [dite_eq_right hqN]
         have hz : IsZero ((K.stupidTrunc (embLE N)).X q') :=
           K.isZero_stupidTrunc_X (embLE N) q' (by
             intro i hi
@@ -945,7 +946,7 @@ noncomputable def innerTruncProjMap (K : HomologicalComplex C (ComplexShape.up �
             have := i.2; omega)
         rw [hz.eq_of_tgt ((K.stupidTrunc (embLE N)).d q q') 0, comp_zero, comp_zero]
     · -- q > N: source zero already at degree q
-      rw [dif_neg hq, dif_neg (by omega : ¬ q' ≤ N), zero_comp, comp_zero]
+      rw [dite_eq_right hq, dite_eq_right (by omega : ¬ q' ≤ N), zero_comp, comp_zero]
 
 /-- Naturality of the inner-truncation projection: it is a natural transformation
 `innerTruncFunctor (N+1) ⟶ innerTruncFunctor N`. -/
@@ -962,7 +963,7 @@ noncomputable def innerTruncProj (N : ℕ) :
           (i := ⟨q, by omega⟩) (i' := q) rfl
       have keyN := HomologicalComplex.stupidTruncMap_stupidTruncXIso_hom φ (embLE N)
           (i := ⟨q, by omega⟩) (i' := q) rfl
-      simp only [innerTruncProjMap, dif_pos hq]
+      simp only [innerTruncProjMap, dite_eq_left hq]
       rw [← Category.assoc, keyN1, Category.assoc, Category.assoc]
       congr 1
       rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq]
@@ -1164,7 +1165,7 @@ lemma singleColumnKerIncl_comp_truncLEProj
   change _ ≫ (innerTruncProjMap (D.X p) N).f (N + 1) = 0
   rw [innerTruncProjMap]
   dsimp only
-  rw [dif_neg (by omega : ¬ N + 1 ≤ N), comp_zero]
+  rw [dite_eq_right (by omega : ¬ N + 1 ≤ N), comp_zero]
 
 /-- **Truncation-step short exact sequence of bicomplexes** `0 → S → truncLE D
 (N+1) → truncLE D N → 0` with `S = singleColumnKer D (N+1)`.  Kernel inclusion
@@ -1217,7 +1218,7 @@ noncomputable def truncStepBidegreeSplitting
       change (innerTruncProjMap (D.X p) N).f q = _
       rw [innerTruncProjMap]
       dsimp only
-      rw [dif_pos hqN]
+      rw [dite_eq_left hqN]
     rw [hg]
     infer_instance
   by_cases heq : q = N + 1
@@ -1668,13 +1669,13 @@ noncomputable def outerTrunc1Incl :
   comm' n n' hnn' := by
     have hn' : n + 1 = n' := hnn'
     by_cases hn : 1 ≤ n
-    · rw [dif_pos hn, dif_pos (show 1 ≤ n' by omega)]
+    · rw [dite_eq_left hn, dite_eq_left (show 1 ≤ n' by omega)]
       exact stupidTruncXIso_hom_d_gen (augBicplx D E e φ hφ augCol haug) (shiftEmb 1)
         (i := n - 1) (j := n' - 1) (i' := n) (j' := n')
         (by rw [shiftEmb_f]; omega) (by rw [shiftEmb_f]; omega)
     · have hn0 : n = 0 := by omega
       subst hn0
-      rw [dif_neg hn, zero_comp,
+      rw [dite_eq_right hn, zero_comp,
         (isZero_outerTrunc1_X_zero D E e φ hφ augCol haug).eq_of_src
           ((outerTrunc1 D E e φ hφ augCol haug).d 0 n') 0, zero_comp]
 
@@ -1699,7 +1700,7 @@ lemma outerTrunc1Incl_comp_outerProj :
   rcases n with _ | n
   · rw [outerTrunc1Incl]
     dsimp only
-    rw [dif_neg (by omega : ¬ (1 : ℕ) ≤ 0), zero_comp]
+    rw [dite_eq_right (by omega : ¬ (1 : ℕ) ≤ 0), zero_comp]
   · exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℕ) 0 E (n + 1)
       (by omega)).eq_of_tgt _ _
 
@@ -1767,7 +1768,7 @@ noncomputable def outerBidegreeSplitting (p q : ℕ) :
       change ((outerTrunc1Incl D E e φ hφ augCol haug).f (m + 1)).f q = _
       rw [outerTrunc1Incl]
       dsimp only
-      rw [dif_pos (Nat.le_add_left 1 m)]
+      rw [dite_eq_left (Nat.le_add_left 1 m)]
     rw [hf]
     infer_instance
 
@@ -1949,7 +1950,7 @@ noncomputable def singleOuterTotalHom :
       conv_rhs => rw [← assoc, hιd, hd₁, zero_add, hd₂, assoc,
         HomologicalComplex₂.ι_totalDesc]
       subst hn'
-      simp only [singleOuter, dif_pos, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
+      simp only [singleOuter, dite_eq_left, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
         HomologicalComplex.id_f, id_comp, comp_id]
       -- naturality of `singleObjXSelf.hom`
       exact (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).hom.comm i₂ (i₂ + 1)
@@ -1969,7 +1970,8 @@ lemma isIso_singleOuterTotalHom_f (n : ℕ) :
     · subst h
       have hi' : i₂ = n := by have h2 : (0 : ℕ) + i₂ = n := hi; omega
       subst hi'
-      simp only [singleOuterTotalHom, singleOuter, HomologicalComplex₂.ι_totalDesc_assoc, dif_pos,
+      simp only [singleOuterTotalHom, singleOuter, HomologicalComplex₂.ι_totalDesc_assoc,
+        dite_eq_left,
         HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, comp_id, assoc]
       rw [← assoc ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).hom.f i₂)]
       rw [← HomologicalComplex.comp_f, Iso.hom_inv_id, HomologicalComplex.id_f]
@@ -1977,7 +1979,8 @@ lemma isIso_singleOuterTotalHom_f (n : ℕ) :
     · exact ((HomologicalComplex.eval C (ComplexShape.up ℕ) i₂).map_isZero
         (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℕ) 0 E i₁ h)).eq_of_src _ _
   · -- `inv ≫ hom.f = 𝟙` on `E`
-    simp only [singleOuterTotalHom, singleOuter, assoc, HomologicalComplex₂.ι_totalDesc, dif_pos,
+    simp only [singleOuterTotalHom, singleOuter, assoc, HomologicalComplex₂.ι_totalDesc,
+      dite_eq_left,
       HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, HomologicalComplex.id_f, id_comp, comp_id]
     rw [← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f]
 
@@ -2071,7 +2074,7 @@ noncomputable def outerTrunc1TotalHom :
       -- === reduce the LHS: `ιTotal ≫ f n ≫ (extend d)` ===
       rw [← assoc ((outerTrunc1 D E e φ hφ augCol haug).ιTotal (ComplexShape.up ℕ)
           (m + 1) i₂ n hi), HomologicalComplex₂.ι_totalDesc,
-        dif_pos (show 1 ≤ m + 1 by omega),
+        dite_eq_left (show 1 ≤ m + 1 by omega),
         (D.total (ComplexShape.up ℕ)).extend_d_eq (shiftEmb 1) hfi hfj]
       simp only [Linear.units_smul_comp, assoc, Iso.inv_hom_id_assoc]
       rw [← Category.assoc (D.ιTotal (ComplexShape.up ℕ) (m + 1 - 1) i₂ (n - 1)
@@ -2094,8 +2097,8 @@ noncomputable def outerTrunc1TotalHom :
       -- distribute sums/scalars, and unfold `f (n+1)` on the two target summands
       simp only [Nat.add_sub_cancel, Preadditive.comp_add, Preadditive.add_comp,
         Linear.comp_units_smul, Linear.units_smul_comp, smul_add, assoc,
-        HomologicalComplex₂.ι_totalDesc, dif_pos (show 1 ≤ m + 2 by omega),
-        dif_pos (show 1 ≤ m + 1 by omega), smul_smul]
+        HomologicalComplex₂.ι_totalDesc, dite_eq_left (show 1 ≤ m + 2 by omega),
+        dite_eq_left (show 1 ≤ m + 1 by omega), smul_smul]
       -- `ε₁ = 1` on both outer differentials; `ε₂ = ε (outer degree)` on inner ones
       have hε1 : (ComplexShape.up ℕ).ε₁ (ComplexShape.up ℕ) (ComplexShape.up ℕ)
           (m, i₂) = 1 := by simp [ComplexShape.ε₁]
@@ -2176,7 +2179,7 @@ lemma isIso_outerTrunc1TotalHom_f (n : ℕ) :
       by_cases h1 : 1 ≤ i₁
       · obtain ⟨k, rfl⟩ : ∃ k, i₁ = k + 1 := ⟨i₁ - 1, by omega⟩
         simp only [outerTrunc1TotalHom]
-        rw [HomologicalComplex₂.ι_totalDesc_assoc, dif_pos h1]
+        rw [HomologicalComplex₂.ι_totalDesc_assoc, dite_eq_left h1]
         simp only [Linear.units_smul_comp, assoc,
           Iso.inv_hom_id_assoc, HomologicalComplex₂.ι_totalDesc,
           Linear.comp_units_smul, smul_smul, Int.units_mul_self, one_smul]
@@ -2207,7 +2210,7 @@ lemma isIso_outerTrunc1TotalHom_f (n : ℕ) :
         have hjn : (j₁ + 1) + i₂ = n := by omega
         rw [HomologicalComplex₂.ι_totalDesc_assoc]
         simp only [outerTrunc1TotalHom, Linear.units_smul_comp, assoc]
-        rw [HomologicalComplex₂.ι_totalDesc, dif_pos (show 1 ≤ j₁ + 1 by omega)]
+        rw [HomologicalComplex₂.ι_totalDesc, dite_eq_left (show 1 ≤ j₁ + 1 by omega)]
         simp only [Linear.comp_units_smul, smul_smul,
           Int.units_mul_self, one_smul, eqToHom_refl, id_comp]
         rw [← assoc, ← HomologicalComplex.comp_f, Iso.inv_hom_id,
@@ -2373,7 +2376,7 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
     have hinv : (singleOuterTotalIso E).inv.f n =
         (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).inv.f n ≫
           (singleOuter E).ιTotal (ComplexShape.up ℕ) 0 n n (by simp) := by
-      haveI := isIso_singleOuterTotalHom_f E n
+      have := isIso_singleOuterTotalHom_f E n
       simp only [singleOuterTotalIso, HomologicalComplex.Hom.isoOfComponents_inv_f, asIso_inv]
       refine IsIso.inv_eq_of_hom_inv_id ?_
       apply HomologicalComplex₂.total.hom_ext
@@ -2382,7 +2385,8 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
       · subst h
         have hi' : i₂ = n := by have h2 : (0 : ℕ) + i₂ = n := hi; omega
         subst hi'
-        simp only [singleOuterTotalHom, singleOuter, HomologicalComplex₂.ι_totalDesc_assoc, dif_pos,
+        simp only [singleOuterTotalHom, singleOuter, HomologicalComplex₂.ι_totalDesc_assoc,
+          dite_eq_left,
           HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, comp_id, assoc]
         rw [← assoc ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).hom.f i₂)]
         rw [← HomologicalComplex.comp_f, Iso.hom_inv_id, HomologicalComplex.id_f]
@@ -2401,7 +2405,7 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
         rw [outerProj, HomologicalComplex.mkHomToSingle_f, Category.id_comp]
       have hsg := outerBideg_s_g D E e φ hφ augCol haug 0 n
       rw [hg] at hsg
-      haveI : IsIso ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).inv.f n) :=
+      have : IsIso ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).inv.f n) :=
         inferInstance
       rw [← cancel_mono ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).inv.f n),
         Category.assoc, hsg, Category.id_comp]
@@ -2471,7 +2475,7 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
         change ((outerTrunc1Incl D E e φ hφ augCol haug).f 1).f n = _
         rw [outerTrunc1Incl]
         dsimp only
-        rw [dif_pos (by omega : (1 : ℕ) ≤ 1)]
+        rw [dite_eq_left (by omega : (1 : ℕ) ≤ 1)]
       rw [← hf]
       exact hidr
     -- Final: expand `hom.f (n+1)` at bidegree `(1, n)`, cancel the isos, read off `ε n • e n`.
@@ -2487,7 +2491,8 @@ theorem outerTruncStepTotalSES_δ_eq_homologyMap_φ (n : ℕ) :
       change (outerTrunc1 D E e φ hφ augCol haug).ιTotal (ComplexShape.up ℕ) 1 n (n + 1)
             (Nat.add_comm 1 n)
           ≫ (outerTrunc1TotalHom D E e φ hφ augCol haug).f (n + 1) = _
-      rw [outerTrunc1TotalHom, HomologicalComplex₂.ι_totalDesc, dif_pos (by omega : (1 : ℕ) ≤ 1)]
+      rw [outerTrunc1TotalHom, HomologicalComplex₂.ι_totalDesc,
+        dite_eq_left (by omega : (1 : ℕ) ≤ 1)]
       simp only [eqToHom_refl, id_comp]
       rfl
     -- Reassociate so `ιTotal ≫ hom.f (n+1)` is exposed, then cancel `extendXIso` and the
@@ -2545,18 +2550,18 @@ theorem quasiIso_of_total_augBicplx_acyclic
   rw [quasiIsoAt_iff_isIso_homologyMap]
   -- The outer truncation total SES; its middle term is `augBicplx.total`, acyclic by `hac`,
   -- so the connecting map `δ n (n+1)` is an isomorphism.
-  haveI hδ : IsIso ((outerTruncStepTotalSES_shortExact D E e φ hφ augCol haug).δ
+  have hδ : IsIso ((outerTruncStepTotalSES_shortExact D E e φ hφ augCol haug).δ
       n (n + 1) (ComplexShape.up_mk n (n + 1) rfl)) :=
     (outerTruncStepTotalSES_shortExact D E e φ hφ augCol haug).isIso_δ
       n (n + 1) (ComplexShape.up_mk n (n + 1) rfl) (hac n) (hac (n + 1))
   -- The two outer-term identifications and the `extend` homology shift are isomorphisms.
-  haveI h1 : IsIso (HomologicalComplex.homologyMap (singleOuterTotalIso E).inv n) :=
+  have h1 : IsIso (HomologicalComplex.homologyMap (singleOuterTotalIso E).inv n) :=
     (HomologicalComplex.homologyMapIso (singleOuterTotalIso E) n).isIso_inv
-  haveI h2 : IsIso (HomologicalComplex.homologyMap
+  have h2 : IsIso (HomologicalComplex.homologyMap
       (outerTrunc1TotalIso D E e φ hφ augCol haug).hom (n + 1)) :=
     (HomologicalComplex.homologyMapIso (outerTrunc1TotalIso D E e φ hφ augCol haug)
       (n + 1)).isIso_hom
-  haveI h3 : IsIso (((D.total (ComplexShape.up ℕ)).extendHomologyIso (shiftEmb 1)
+  have h3 : IsIso (((D.total (ComplexShape.up ℕ)).extendHomologyIso (shiftEmb 1)
       (show (shiftEmb 1).f n = n + 1 from by simp)).hom) := Iso.isIso_hom _
   -- The composite of these isomorphisms equals `ε n • homologyMap φ n` by
   -- `outerTruncStepTotalSES_δ_eq_homologyMap_φ`; hence `homologyMap φ n` is an isomorphism.
@@ -2566,7 +2571,7 @@ theorem quasiIso_of_total_augBicplx_acyclic
       HomologicalComplex.homologyMap (outerTrunc1TotalIso D E e φ hφ augCol haug).hom (n + 1) ≫
       ((D.total (ComplexShape.up ℕ)).extendHomologyIso (shiftEmb 1)
         (show (shiftEmb 1).f n = n + 1 from by simp)).hom with hcpst
-  haveI hcomp : IsIso cpst := IsIso.comp_isIso' h1 (IsIso.comp_isIso' hδ (IsIso.comp_isIso' h2 h3))
+  have hcomp : IsIso cpst := IsIso.comp_isIso' h1 (IsIso.comp_isIso' hδ (IsIso.comp_isIso' h2 h3))
   have hEq2 : HomologicalComplex.homologyMap φ n = (ComplexShape.up ℕ).ε n • cpst := by
     rw [hcpst, outerTruncStepTotalSES_δ_eq_homologyMap_φ D E e φ hφ augCol haug n, smul_smul,
       Int.units_mul_self, one_smul]

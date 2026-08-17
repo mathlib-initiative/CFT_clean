@@ -13,6 +13,8 @@ import Mathlib.Algebra.Homology.Additive
 import Mathlib.RepresentationTheory.Homological.Resolution
 import Mathlib.CategoryTheory.Linear.Basic
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the standard resolution `X^•(G, A)` as a cochain complex of `Rep k G`
 
@@ -468,7 +470,7 @@ concentrated in degree 0.
 theorem standardCochain_forget₂_exactAt (A : Rep k G) (n : ℕ) (hn : 1 ≤ n) :
     (((forget₂ (Rep k G) (ModuleCat k)).mapHomologicalComplex _).obj
       (standardCochain A)).ExactAt n := by
-  haveI := (standardCochain_forget₂_homotopyEquiv A).quasiIsoAt_hom n
+  have := (standardCochain_forget₂_homotopyEquiv A).quasiIsoAt_hom n
   rw [exactAt_iff_of_quasiIsoAt (standardCochain_forget₂_homotopyEquiv A).hom n]
   exact HomologicalComplex.exactAt_single_obj _ 0 _ n (by omega)
 

@@ -7,6 +7,8 @@ Authors: CFT contributors
 import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexDifferential
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: group-relabel chain iso of the negative half `dualStandardComplex`
 
@@ -101,14 +103,14 @@ lemma resDualDiag_core (e : G₁ ≃* G₂) (n : ℕ) :
           ≫ (dualStandardComplex_xIso k G₁ (n + 1)).hom) := by
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
-  refine Finsupp.lhom_ext' fun (c : Fin (n + 1) → G₂) => LinearMap.ext_ring ?_
+  refine MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → G₂) => LinearMap.ext_ring ?_
   -- reduce both sides to linear-map applications on the generator `single c 1`
   change (resDiagCongr e (n + 2)).hom.hom
       (((dualStandardComplex_xIso k G₂ n).inv ≫ (dualStandardComplex k G₂).d n (n + 1)
-          ≫ (dualStandardComplex_xIso k G₂ (n + 1)).hom).hom (Finsupp.single c (1 : k)))
+          ≫ (dualStandardComplex_xIso k G₂ (n + 1)).hom).hom (MonoidAlgebra.single c (1 : k)))
     = ((dualStandardComplex_xIso k G₁ n).inv ≫ (dualStandardComplex k G₁).d n (n + 1)
           ≫ (dualStandardComplex_xIso k G₁ (n + 1)).hom).hom
-        ((resDiagCongr e (n + 1)).hom.hom (Finsupp.single c (1 : k)))
+        ((resDiagCongr e (n + 1)).hom.hom (MonoidAlgebra.single c (1 : k)))
   rw [dualStandardComplex_xIso_conj_d, resDiagCongr_hom_single,
     dualStandardComplex_xIso_conj_d]
   -- LHS: apply the reindexing to the `G₂`-coface sum; RHS: `G₁`-coface sum of the
@@ -120,8 +122,9 @@ lemma resDualDiag_core (e : G₁ ≃* G₂) (n : ℕ) :
   -- `relabelPi_insertNth`
   refine Fintype.sum_equiv e.symm.toEquiv
     (fun x : G₂ => (resDiagCongr e (n + 2)).hom.hom
-      (Finsupp.single (Fin.insertNth p x c) ((-1 : k) ^ (p : ℕ))))
-    (fun h : G₁ => Finsupp.single (Fin.insertNth p h (relabelPi e (n + 1) c)) ((-1 : k) ^ (p : ℕ)))
+      (MonoidAlgebra.single (Fin.insertNth p x c) ((-1 : k) ^ (p : ℕ))))
+    (fun h : G₁ => MonoidAlgebra.single (Fin.insertNth p h (relabelPi e (n + 1) c)) ((-1 : k) ^ (p
+      : ℕ)))
     fun x => ?_
   rw [resDiagCongr_hom_single, relabelPi_insertNth]
   rfl

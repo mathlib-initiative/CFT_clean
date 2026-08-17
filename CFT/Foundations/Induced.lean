@@ -22,6 +22,8 @@ import Mathlib.LinearAlgebra.TensorProduct.Pi
 import CFT.Foundations.CochainComplex
 import CFT.Foundations.Tate
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -393,7 +395,7 @@ theorem isInduced_res_ind (A : Rep.{u} k G) (H : Subgroup G) :
         funext η t
         change y ⟨((e ((η : G) * (t : G))).1 : G), _⟩ (e ((η : G) * (t : G))).2 = y η t
         have hs : e ((η : G) * (t : G)) = (⟨(η : G), η.2⟩, t) := by
-          rw [Equiv.apply_eq_iff_eq_symm_apply, hT.equiv_symm_apply]
+          rw [← Equiv.eq_symm_apply, hT.equiv_symm_apply]
         rw [hs] }
   -- `Φ` intertwines the restricted `G`-action with the induced `H`-action on `B`.
   have he : ∀ h : H, (Φ : (G → A.V) →ₗ[k] _).comp ((ind A).ρ.comp H.subtype h)
@@ -820,15 +822,15 @@ theorem isIso_tateH0Norm_of_isInduced [Finite G] {M : Rep.{u} k G} (hM : IsInduc
     IsIso (tateH0Norm M) := by
   classical
   obtain ⟨A, ⟨e⟩⟩ := hM
-  haveI hind : IsIso (normCoinvariantsToInvariants (ind A)) :=
+  have hind : IsIso (normCoinvariantsToInvariants (ind A)) :=
     isIso_normCoinvariantsToInvariants_ind A
   have hnat := normCoinvariantsToInvariants_naturality e.hom
-  haveI hcoiso : IsIso ((Rep.coinvariantsFunctor k G).map e.hom) := inferInstance
-  haveI hiniso : IsIso ((Rep.invariantsFunctor k G).map e.hom) := inferInstance
-  haveI hprod : IsIso (normCoinvariantsToInvariants M
+  have hcoiso : IsIso ((Rep.coinvariantsFunctor k G).map e.hom) := inferInstance
+  have hiniso : IsIso ((Rep.invariantsFunctor k G).map e.hom) := inferInstance
+  have hprod : IsIso (normCoinvariantsToInvariants M
       ≫ (Rep.invariantsFunctor k G).map e.hom) := by
     rw [← hnat]; exact CategoryTheory.IsIso.comp_isIso' hcoiso hind
-  haveI hM' : IsIso (normCoinvariantsToInvariants M) :=
+  have hM' : IsIso (normCoinvariantsToInvariants M) :=
     @IsIso.of_isIso_comp_right _ _ _ _ _ (normCoinvariantsToInvariants M)
       ((Rep.invariantsFunctor k G).map e.hom) hiniso hprod
   have hT : tateH0Norm M = (groupHomology.H0Iso M).hom ≫ normCoinvariantsToInvariants M ≫
@@ -905,7 +907,7 @@ group-homology vanishing (`isZero_groupCohomology_ind_top`,
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
 theorem isZero_tateCohomology_ind_full [Finite G] (A : Rep.{u} k G) (n : ℤ) :
     IsZero (tateCohomology (ind A) n) := by
-  haveI hnorm : IsIso (tateH0Norm (ind A)) :=
+  have hnorm : IsIso (tateH0Norm (ind A)) :=
     isIso_tateH0Norm_of_isInduced (isInduced_ind A)
   rcases lt_trichotomy n 0 with hneg | hzero | hpos
   · rcases eq_or_lt_of_le (show n ≤ -1 by omega) with hone | hlt
@@ -1006,10 +1008,18 @@ noncomputable def indTensorFirstIso [Finite G] (A B : Rep.{u} k G) :
     refine TensorProduct.ext' fun x b => ?_
     funext τ
     -- Both sides reduce to `A.ρ g (x (g⁻¹τ)) ⊗ B.ρ g b`.
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-    rw [Representation.tprod_apply, TensorProduct.map_tmul,
-      hE (indRep A g x) (B.ρ g b) τ, indRep_apply, indRep_apply, hE x b (g⁻¹ * τ),
-      Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
+    -- The ascription `(E : … →ₗ[k] _)` above has a metavariable codomain, so the
+    -- `CoeHead` path (`LinearMap.instCoeToLinearMap`, needing `LinearMapClass F R M₁ ?M₂`)
+    -- is not taken and Lean falls back to `LinearEquiv.instCoe = ⟨toLinearMap⟩`.
+    -- `LinearEquiv.coe_coe` is stated for the `SemilinearMapClass.semilinearMap` spelling
+    -- and so does not fire; `LinearEquiv.coe_toLinearMap` is the one that reaches `⇑E`.
+    -- Unfold `E` the same way `hE` is proved, so the coercion spelling in the goal
+    -- does not matter; both sides then reduce to `A.ρ g (x (g⁻¹ τ)) ⊗ₜ B.ρ g b`.
+    simp [E, TensorProduct.piLeft, LinearEquiv.trans_apply, TensorProduct.comm_tmul,
+      TensorProduct.piRight_apply, TensorProduct.piRightHom_tmul,
+      LinearEquiv.piCongrRight_apply, LinearMap.comp_apply,
+      Representation.tprod_apply, TensorProduct.map_tmul, indRep_apply]
+    rfl
   -- Assemble into a `Rep k G`-isomorphism `ind A ⊗ B ≅ ind (A ⊗ B)`.
   exact Rep.mkIso (Representation.Equiv.mk E he)
 
@@ -1034,6 +1044,10 @@ set_option linter.unusedFintypeInType false in
 theorem isInduced_tensor_ind [Finite G] (A B : Rep.{u} k G) : IsInduced (B ⊗ ind A) :=
   (isInduced_ind_tensor A B).of_iso (β_ B (ind A))
 
+-- `bwd` below is ascribed with codomain `(ind A).V`, while `LinearMap.proj τ` has domain
+-- `G → A.V`; these agree only by unfolding `ind`/`Rep.of`/`ModuleCat.of` (semireducible),
+-- so the body is not type-correct at `implicit` transparency and `simp` refuses to run.
+set_option backward.isDefEq.respectTransparency false in
 set_option linter.unusedFintypeInType false in
 /-- **Named concrete Hom-out-of-induced iso.** For finite `G`, the explicit
 `G`-module isomorphism `Hom(Ind_G(A), B) ≅ Ind_G(Hom(A, B))` underlying
@@ -1059,7 +1073,10 @@ noncomputable def ihomIndLeftIso [Finite G] (A B : Rep.{u} k G) :
   let bwd : (G → (A.V →ₗ[k] B.V)) →ₗ[k] ((ind A).V →ₗ[k] B.V) :=
     { toFun := fun y => ∑ τ : G, (y τ) ∘ₗ LinearMap.proj τ
       map_add' := by
-        intro y z; simp [LinearMap.add_comp, Finset.sum_add_distrib]
+        intro y z
+        -- Same proof as Mathlib's `LinearMap.lsum.map_add'`: `Pi.add_apply` first exposes
+        -- the sum `y τ + z τ` that `LinearMap.add_comp` needs.
+        simp only [Pi.add_apply, LinearMap.add_comp, Finset.sum_add_distrib]
       map_smul' := by
         intro c y; simp [LinearMap.smul_comp, Finset.smul_sum] }
   have hbwd : ∀ (y : G → (A.V →ₗ[k] B.V)) (x : (ind A).V),
@@ -1069,7 +1086,7 @@ noncomputable def ihomIndLeftIso [Finite G] (A B : Rep.{u} k G) :
       LinearMap.comp_apply]
     rfl
   let e : ((ind A).V →ₗ[k] B.V) ≃ₗ[k] (G → (A.V →ₗ[k] B.V)) :=
-    LinearEquiv.ofLinear fwd bwd
+    LinearEquiv.ofLinearMap fwd bwd
       (by
         -- `fwd ∘ bwd = id`
         refine LinearMap.ext fun y => ?_
@@ -1339,12 +1356,12 @@ theorem isInduced_of_coprod [Finite G] {ι : Type u} {M : ι → Rep.{u} k G}
   choose A hA using hM
   -- `⊥ ≤ G` has finite index (finite group), making `Coind_⊥^G` a left adjoint,
   -- so the composite `Res^G_⊥ ⋙ Coind_⊥^G` preserves colimits.
-  haveI : (⊥ : Subgroup G).FiniteIndex := inferInstance
-  haveI : PreservesColimitsOfShape (Discrete ι)
+  have : (⊥ : Subgroup G).FiniteIndex := inferInstance
+  have : PreservesColimitsOfShape (Discrete ι)
       (Rep.resFunctor (⊥ : Subgroup G).subtype ⋙
         Rep.coindFunctor k (⊥ : Subgroup G).subtype) := inferInstance
   -- Transport preservation along the untwisting natural iso to `indFunctor`.
-  haveI : PreservesColimitsOfShape (Discrete ι) (indFunctor.{u} (k := k) (G := G)) :=
+  have : PreservesColimitsOfShape (Discrete ι) (indFunctor.{u} (k := k) (G := G)) :=
     preservesColimitsOfShape_of_natIso indFunctorIsoResCoindBot.symm
   -- `ind (∐ A) ≅ ∐ i, ind (A i)`.
   have hpre : (indFunctor.{u} (k := k) (G := G)).obj (∐ A) ≅
@@ -1445,14 +1462,14 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
         rw [← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl (fun τ _ => ?_)
         by_cases h : (↑τ : G ⧸ H) = q
-        · simp only [h, if_true, indDescent, Pi.add_apply, map_add]
+        · simp only [h, ite_true, indDescent, Pi.add_apply, map_add]
         · simp [h]
       map_smul' := fun c x => by
         funext q
         simp only [RingHom.id_apply, Pi.smul_apply, Finset.smul_sum]
         refine Finset.sum_congr rfl (fun τ _ => ?_)
         by_cases h : (↑τ : G ⧸ H) = q
-        · simp only [h, if_true, indDescent, Pi.smul_apply, map_smul]
+        · simp only [h, ite_true, indDescent, Pi.smul_apply, map_smul]
         · simp [h] }
   have hφ_apply : ∀ (x : G → A) (q : G ⧸ H),
       φ x q = ∑ τ : G, if (↑τ : G ⧸ H) = q then indDescent A x τ else 0 := fun _ _ => rfl
@@ -1480,15 +1497,15 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
         congr 1
         funext τ
         by_cases h : τ = (↑τ : G ⧸ H).out
-        · simp only [Pi.add_apply]; rw [if_pos h, if_pos h, if_pos h, map_add]
-        · simp only [Pi.add_apply, if_neg h, add_zero]
+        · simp only [Pi.add_apply]; rw [ite_eq_left h, ite_eq_left h, ite_eq_left h, map_add]
+        · simp only [Pi.add_apply, ite_eq_right h, add_zero]
       map_smul' := fun c y => by
         rw [RingHom.id_apply, ← map_smul]
         congr 1
         funext τ
         by_cases h : τ = (↑τ : G ⧸ H).out
-        · simp only [Pi.smul_apply]; rw [if_pos h, if_pos h, map_smul]
-        · simp only [Pi.smul_apply, if_neg h, smul_zero] }
+        · simp only [Pi.smul_apply]; rw [ite_eq_left h, ite_eq_left h, map_smul]
+        · simp only [Pi.smul_apply, ite_eq_right h, smul_zero] }
   -- `Lφ ∘ ψ = id`: the section splits the descent.
   have hLψ : Lφ.comp ψ = LinearMap.id := by
     refine LinearMap.ext fun y => ?_
@@ -1502,15 +1519,15 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
           (fun σ => if σ = (↑σ : G ⧸ H).out then A.ρ σ (y ↑σ) else 0) q.out = y q := by
         change A.ρ (q.out)⁻¹
             (if q.out = (↑(q.out) : G ⧸ H).out then A.ρ (q.out) (y ↑(q.out)) else 0) = y q
-        rw [hq, if_pos rfl, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
+        rw [hq, ite_eq_left rfl, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
           Module.End.one_apply]
-      rw [if_pos hq, hmain]
+      rw [ite_eq_left hq, hmain]
     · intro τ _ hτ
       by_cases hτq : (↑τ : G ⧸ H) = q
-      · rw [if_pos hτq]
+      · rw [ite_eq_left hτq]
         change A.ρ τ⁻¹ (if τ = (↑τ : G ⧸ H).out then A.ρ τ (y ↑τ) else 0) = 0
-        rw [if_neg (show τ ≠ (↑τ : G ⧸ H).out by rw [hτq]; exact hτ), map_zero]
-      · rw [if_neg hτq]
+        rw [ite_eq_right (show τ ≠ (↑τ : G ⧸ H).out by rw [hτq]; exact hτ), map_zero]
+      · rw [ite_eq_right hτq]
     · intro h; exact absurd (Finset.mem_univ q.out) h
   -- `ψ ∘ Lφ = id`: every coinvariant class equals its single-representative form.
   have hψL : ψ.comp Lφ = LinearMap.id := by
@@ -1559,10 +1576,10 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
         funext σ
         rw [Finset.sum_apply, Finset.sum_eq_single (↑σ : G ⧸ H)]
         · by_cases h : σ = (↑σ : G ⧸ H).out
-          · rw [if_pos h, Pi.single_apply, if_pos h, ← h]
-          · rw [if_neg h, Pi.single_apply, if_neg h]
+          · rw [ite_eq_left h, Pi.single_apply, ite_eq_left h, ← h]
+          · rw [ite_eq_right h, Pi.single_apply, ite_eq_right h]
         · intro q _ hq
-          rw [Pi.single_apply, if_neg]
+          rw [Pi.single_apply, ite_eq_right]
           intro he
           exact hq (by rw [he]; exact (Quotient.out_eq' q).symm)
         · intro h; exact absurd (Finset.mem_univ _) h
@@ -1588,7 +1605,7 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
       rw [ha.2]
       exact (hTa (indDescent A v a)).symm
   -- Assemble the linear equivalence and check `G ⧸ H`-equivariance.
-  let L : Coinvariants ρc ≃ₗ[k] (G ⧸ H → A) := LinearEquiv.ofLinear Lφ ψ hLψ hψL
+  let L : Coinvariants ρc ≃ₗ[k] (G ⧸ H → A) := LinearEquiv.ofLinearMap Lφ ψ hLψ hψL
   refine ⟨Rep.trivial k (G ⧸ H) A, ⟨Rep.mkIso (Representation.Equiv.mk L ?_)⟩⟩
   intro g
   refine LinearMap.ext fun c => ?_
@@ -1609,8 +1626,8 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
         show ((σ⁻¹ * τ : G) : G ⧸ H) = (↑σ : G ⧸ H)⁻¹ * ↑τ from by
           rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv]]
       by_cases h : (↑τ : G ⧸ H) = q
-      · rw [if_pos h, if_pos (by rw [h])]
-      · rw [if_neg h, if_neg (fun he => h (mul_left_cancel he))]
+      · rw [ite_eq_left h, ite_eq_left (by rw [h])]
+      · rw [ite_eq_right h, ite_eq_right (fun he => h (mul_left_cancel he))]
 
 end QuotientStabilityCoinvariants
 

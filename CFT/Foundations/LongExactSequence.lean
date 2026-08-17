@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.CochainComplex
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the long exact cohomology sequence
 

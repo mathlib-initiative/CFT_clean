@@ -7,6 +7,8 @@ import CFT.Foundations.ChainComplexConnect
 import Mathlib.Algebra.Homology.Homotopy
 import Mathlib.Algebra.Homology.Single
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: contractibility of a `ChainComplex.ConnectData` glued from two
 resolutions across an isomorphism seam

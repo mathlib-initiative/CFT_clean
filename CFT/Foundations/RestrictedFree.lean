@@ -9,6 +9,8 @@ import Mathlib.RepresentationTheory.Basic
 import Mathlib.RepresentationTheory.Equiv
 import Mathlib.GroupTheory.Coset.Basic
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the restricted `G`-free representation is a free `k[H]`-module
 
@@ -29,7 +31,7 @@ every `g : G` factors uniquely as `g = h · rep ⟦g⟧` with `h ∈ H`; this is
 
 From the iso we derive, for any `B : Rep k H`, the `freeLift`-style universal map
 `resFreeLift` out of the restricted free module, together with its defining computation on
-the `k[H]`-basis elements `single a (single (rep q) 1)` and an extensionality lemma
+the `k[H]`-basis elements `single a (MonoidAlgebra.single (rep q) 1)` and an extensionality lemma
 `res_free_ext`.
 
 -- blueprint.tex foundations:cor (remark: independence of the choice of coset representatives)
@@ -112,16 +114,21 @@ lemma resFreeProdEquiv_apply (a : α) (g : G) :
 /-- The underlying `k`-linear equivalence of the coset presentation:
 `(α →₀ k[G]) ≃ₗ[k] ((α × H\G) →₀ k[H])`. -/
 noncomputable def resFreeLinearEquiv :
-    (α →₀ G →₀ k) ≃ₗ[k]
-      (α × Quotient (QuotientGroup.rightRel H)) →₀ H →₀ k :=
-  (Finsupp.curryLinearEquiv k).symm.trans
-    ((Finsupp.domLCongr (resFreeProdEquiv H rep hrep α)).trans (Finsupp.curryLinearEquiv k))
+    (α →₀ MonoidAlgebra k G) ≃ₗ[k]
+      (α × Quotient (QuotientGroup.rightRel H)) →₀ MonoidAlgebra k H :=
+  (Finsupp.mapRange.linearEquiv (MonoidAlgebra.coeffLinearEquiv k)).trans
+    (((Finsupp.curryLinearEquiv k).symm.trans
+      ((Finsupp.domLCongr (resFreeProdEquiv H rep hrep α)).trans
+        (Finsupp.curryLinearEquiv k))).trans
+      (Finsupp.mapRange.linearEquiv (MonoidAlgebra.coeffLinearEquiv k).symm))
 
 @[simp] lemma resFreeLinearEquiv_single_single (a : α) (g : G) (r : k) :
-    resFreeLinearEquiv k H rep hrep α (single a (single g r))
+    resFreeLinearEquiv k H rep hrep α (single a (MonoidAlgebra.single g r))
       = single (a, Quotient.mk _ g)
-          (single ⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ r) := by
-  simp only [resFreeLinearEquiv, LinearEquiv.trans_apply]
+          (MonoidAlgebra.single ⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ r) := by
+  simp only [resFreeLinearEquiv, LinearEquiv.trans_apply,
+    Finsupp.mapRange.linearEquiv_apply, Finsupp.mapRange_single,
+      MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single]
   rw [show (Finsupp.curryLinearEquiv k).symm (single a (single g r))
         = single (a, g) r from by
       rw [← Finsupp.uncurry_single]; rfl]
@@ -135,13 +142,15 @@ noncomputable def resFreeLinearEquiv :
         = single (a, Quotient.mk _ g)
             (single ⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ r) from by
       change Finsupp.curry _ = _; rw [Finsupp.curry_single]]
+  rw [Finsupp.mapRange_single]
+  rfl
 
 omit hrep in
 /-- Action of the restricted `G`-free representation on a basis element (left regular,
 restricted to `H`). -/
 lemma res_free_rho_single (h : H) (a : α) (g : G) (r : k) :
-    (Rep.res H.subtype (Rep.free k G α)).ρ h (single a (single g r))
-      = single a (single ((h : G) * g) r) := by
+    (Rep.res H.subtype (Rep.free k G α)).ρ h (single a (MonoidAlgebra.single g r))
+      = single a (MonoidAlgebra.single ((h : G) * g) r) := by
   simp
 
 /-- The `k[H]`-equivariance of the coset presentation `resFreeLinearEquiv`:
@@ -151,11 +160,11 @@ lemma resFreeLinearEquiv_comm (h : H) :
         (Rep.res H.subtype (Rep.free k G α)).ρ h
       = (Representation.free k H (α × Quotient (QuotientGroup.rightRel H))) h ∘ₗ
         (resFreeLinearEquiv k H rep hrep α).toLinearMap := by
-  refine Finsupp.lhom_ext' fun a => Finsupp.lhom_ext fun g r => ?_
+  refine Finsupp.lhom_ext' fun a => MonoidAlgebra.lhom_ext' fun g => LinearMap.ext_ring ?_
   change (resFreeLinearEquiv k H rep hrep α)
-        ((Rep.res H.subtype (Rep.free k G α)).ρ h (single a (single g r)))
+        ((Rep.res H.subtype (Rep.free k G α)).ρ h (single a (MonoidAlgebra.single g 1)))
       = (Representation.free k H (α × Quotient (QuotientGroup.rightRel H))) h
-          ((resFreeLinearEquiv k H rep hrep α) (single a (single g r)))
+          ((resFreeLinearEquiv k H rep hrep α) (single a (MonoidAlgebra.single g 1)))
   rw [res_free_rho_single, resFreeLinearEquiv_single_single,
     resFreeLinearEquiv_single_single, Representation.free_single_single]
   -- both sides are `single (a, •) (single ⟨•⟩ r)`; reconcile via `⟦h*g⟧ = ⟦g⟧`.
@@ -186,12 +195,13 @@ noncomputable def resFreeIso :
       (fun h => resFreeLinearEquiv_comm k H rep hrep α h))
 
 /-- The defining computation: `resFreeIso.hom` sends the `k[H]`-basis element
-`single a (single (rep q) 1)` of the restricted free module to the free `k[H]`-generator
-`single (a, q) (single 1 1)`. -/
+`single a (MonoidAlgebra.single (rep q) 1)` of the restricted free module to the free
+`k[H]`-generator
+`single (a, q) (MonoidAlgebra.single 1 1)`. -/
 @[simp] lemma resFreeIso_hom_single (a : α) (q : Quotient (QuotientGroup.rightRel H)) :
-    (resFreeIso k H rep hrep α).hom.hom (single a (single (rep q) 1))
-      = single (a, q) (single 1 1) := by
-  change (resFreeLinearEquiv k H rep hrep α) (single a (single (rep q) 1)) = _
+    (resFreeIso k H rep hrep α).hom.hom (single a (MonoidAlgebra.single (rep q) 1))
+      = single (a, q) (MonoidAlgebra.single 1 1) := by
+  change (resFreeLinearEquiv k H rep hrep α) (single a (MonoidAlgebra.single (rep q) 1)) = _
   rw [resFreeLinearEquiv_single_single]
   have hqq : Quotient.mk (QuotientGroup.rightRel H) (rep q) = q := hrep q
   have hx : (⟨rep q * (rep (Quotient.mk _ (rep q)))⁻¹, resFree_mem H rep hrep (rep q)⟩ : H)
@@ -203,7 +213,7 @@ noncomputable def resFreeIso :
 /-- `freeLift`-style universal map out of the restricted `G`-free module: given
 `f : α × (H\G) → B`, the `k[H]`-linear morphism
 `Rep.res H.subtype (Rep.free k G α) ⟶ B` obtained by transporting `Rep.freeLift` along
-`resFreeIso`. Its value on `single a (single (rep q) 1)` is `f (a, q)`. -/
+`resFreeIso`. Its value on `single a (MonoidAlgebra.single (rep q) 1)` is `f (a, q)`. -/
 noncomputable def resFreeLift
     (f : α × Quotient (QuotientGroup.rightRel H) → B) :
     Rep.res H.subtype (Rep.free k G α) ⟶ B :=
@@ -212,27 +222,30 @@ noncomputable def resFreeLift
 @[simp] lemma resFreeLift_hom_single
     (f : α × Quotient (QuotientGroup.rightRel H) → B)
     (a : α) (q : Quotient (QuotientGroup.rightRel H)) :
-    (resFreeLift k H rep hrep α f).hom (single a (single (rep q) 1)) = f (a, q) := by
+    (resFreeLift k H rep hrep α f).hom (single a (MonoidAlgebra.single (rep q) 1)) = f (a, q) := by
   change (Rep.freeLift k H B f).hom
-      ((resFreeIso k H rep hrep α).hom.hom (single a (single (rep q) 1))) = f (a, q)
+      ((resFreeIso k H rep hrep α).hom.hom (single a (MonoidAlgebra.single (rep q) 1))) = f (a, q)
   rw [resFreeIso_hom_single]
-  change (Representation.freeLift B.ρ f).toLinearMap (single (a, q) (single 1 1)) = f (a, q)
+  change (Representation.freeLift B.ρ f).toLinearMap (single (a,
+    q) (MonoidAlgebra.single 1 1)) = f (a, q)
   simp
 
 /-- Extensionality for morphisms out of the restricted `G`-free module: two `k[H]`-linear
-maps that agree on the coset-basis elements `single a (single (rep q) 1)` are equal. -/
+maps that agree on the coset-basis elements `single a (MonoidAlgebra.single (rep q) 1)` are equal.
+-/
 lemma res_free_ext {f g : Rep.res H.subtype (Rep.free k G α) ⟶ B}
     (h : ∀ (a : α) (q : Quotient (QuotientGroup.rightRel H)),
-      f.hom (single a (single (rep q) 1)) = g.hom (single a (single (rep q) 1))) :
+      f.hom (single a (MonoidAlgebra.single (rep q) 1)) = g.hom (single a (MonoidAlgebra.single
+        (rep q) 1))) :
     f = g := by
   have hcomp : (resFreeIso k H rep hrep α).inv ≫ f = (resFreeIso k H rep hrep α).inv ≫ g := by
     apply Rep.free_ext k H B
     intro i
     obtain ⟨a, q⟩ := i
-    change f.hom ((resFreeIso k H rep hrep α).inv.hom (single (a, q) (single 1 1)))
-      = g.hom ((resFreeIso k H rep hrep α).inv.hom (single (a, q) (single 1 1)))
-    have hinv : (resFreeIso k H rep hrep α).inv.hom (single (a, q) (single 1 1))
-        = single a (single (rep q) 1) := by
+    change f.hom ((resFreeIso k H rep hrep α).inv.hom (single (a, q) (MonoidAlgebra.single 1 1)))
+      = g.hom ((resFreeIso k H rep hrep α).inv.hom (single (a, q) (MonoidAlgebra.single 1 1)))
+    have hinv : (resFreeIso k H rep hrep α).inv.hom (single (a, q) (MonoidAlgebra.single 1 1))
+        = single a (MonoidAlgebra.single (rep q) 1) := by
       rw [← resFreeIso_hom_single k H rep hrep α a q]
       simp
     rw [hinv]; exact h a q

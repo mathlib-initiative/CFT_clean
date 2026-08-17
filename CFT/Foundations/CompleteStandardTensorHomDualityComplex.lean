@@ -95,7 +95,7 @@ lemma completeStandardTensorHomDualityIso_hom_f (B : Rep k ↥K) (n : ℕ) :
       = (completeStandardTermHomTensorDualityIso K B n).hom := by
   simp only [completeStandardTensorHomDualityIso, Iso.trans_hom, Iso.symm_hom,
     HomologicalComplex.comp_f, inhomogeneousChainsDualHomIso,
-    HomologicalComplex.Hom.isoOfComponents_hom_f, groupHomology.inhomogeneousChainsIso,
+    groupHomology.inhomogeneousChainsIso,
     HomologicalComplex.Hom.isoOfComponents_inv_f, Iso.symm_inv]
   rfl
 

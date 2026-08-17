@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.ShapiroThetaStdReindex
 import CFT.Foundations.ShapiroStdBarMatch
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -159,8 +161,8 @@ theorem tateSh_hom_comp_iso (H : Subgroup G) [Finite ↥H] (B : Rep k ↥H)
   -- up-ℤ leading-factor relabels fail with "synthesized this✝ inferred
   -- Classical.decEq G"; with `letI` the motive re-synthesises the local instance
   -- but it is defeq (zeta) to the goal's baked-in `Classical.decEq G`.
-  letI : DecidableEq G := Classical.decEq G
-  letI : DecidableEq (↥H) := Classical.decEq _
+  let : DecidableEq G := Classical.decEq G
+  let : DecidableEq (↥H) := Classical.decEq _
   rw [sh_hom, tateSh, tateCohomologyCoindIso,
     tateCohomologyIsoGroupCohomology_eq B n,
     tateCohomologyIsoGroupCohomology_eq (Rep.coind H.subtype B) n,

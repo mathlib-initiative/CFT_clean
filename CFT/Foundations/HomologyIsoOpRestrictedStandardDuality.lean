@@ -9,6 +9,8 @@ import CFT.Foundations.TateGroupIso
 import CFT.Foundations.HomologyRestrictionShapiroStandardBridge
 import CFT.Foundations.HomologyIsoOpRestrictedStandardSeam
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!

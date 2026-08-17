@@ -13,6 +13,8 @@ import Mathlib.Algebra.Homology.Additive
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import Mathlib.CategoryTheory.Preadditive.Projective.Internal
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -156,7 +158,7 @@ theorem standardCochainMap_comp {A B C : Rep k G} (φ : A ⟶ B) (ψ : B ⟶ C) 
     standardCochainMap (0 : A ⟶ B) = 0 := by
   refine HomologicalComplex.hom_ext _ _ fun n => ?_
   rw [standardCochainMap_f, HomologicalComplex.zero_f, Functor.flip_map_app]
-  haveI : ((MonoidalClosed.internalHom (C := Rep k G)).obj
+  have : ((MonoidalClosed.internalHom (C := Rep k G)).obj
       ((Rep.standardComplex k G).op.X n)).Additive :=
     Adjunction.right_adjoint_additive (CategoryTheory.ihom.adjunction _)
   exact Functor.map_zero _ _ _
@@ -309,25 +311,25 @@ theorem standardCochain_termwise_shortExact (hT : T.ShortExact) (m : ℕ) :
   -- The degree-`m` term `X = k[G^{m+1}]` of the bar resolution.
   set X : Rep k G := (Rep.standardComplex k G).X m with hX
   -- `X.V ≅ (Fin (m+1) → G) →₀ k` (via `Rep.standardComplex.xIso`) is free, hence projective.
-  haveI : Module.Projective k X.V :=
+  have : Module.Projective k X.V :=
     Module.Projective.of_equiv'
       (((forget₂ (Rep k G) (ModuleCat k)).mapIso
         (Rep.standardComplex.xIso k G m)).toLinearEquiv.symm)
   -- so `X` is internally projective.
-  haveI : CategoryTheory.InternallyProjective X := internallyProjective_of_projective X
+  have : CategoryTheory.InternallyProjective X := internallyProjective_of_projective X
   -- `Rep.ihom X` is a right adjoint, so it preserves all limits (hence monos and kernels)…
-  haveI : PreservesLimitsOfSize.{u, u} (Rep.ihom X) :=
+  have : PreservesLimitsOfSize.{u, u} (Rep.ihom X) :=
     (CategoryTheory.ihom.adjunction X).rightAdjoint_preservesLimits
   -- …is additive (preserves zero morphisms)…
-  haveI : (Rep.ihom X).Additive :=
+  have : (Rep.ihom X).Additive :=
     Adjunction.right_adjoint_additive (CategoryTheory.ihom.adjunction X)
   -- …and preserves epimorphisms by internal projectivity, hence preserves homology.
-  haveI : (Rep.ihom X).PreservesEpimorphisms :=
+  have : (Rep.ihom X).PreservesEpimorphisms :=
     CategoryTheory.InternallyProjective.preserves_epi X
-  haveI : (Rep.ihom X).PreservesHomology :=
+  have : (Rep.ihom X).PreservesHomology :=
     Functor.preservesHomology_of_preservesEpis_and_kernels _
-  haveI := hT.mono_f
-  haveI := hT.epi_g
+  have := hT.mono_f
+  have := hT.epi_g
   -- The given short complex is defeq to `T.map (Rep.ihom X)`, closed by `ShortExact.map`.
   exact hT.map (Rep.ihom X)
 
@@ -389,7 +391,7 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
     fun σ w => Fin.cons σ (fun i => σ * w i) with hpk
   -- Forward `k`-linear map `Hom_k(k[G^{m+1}], A) → Map(G, Map(G^m, A))`.
   let toF : (X.V →ₗ[k] A.V) →ₗ[k] (G → (Fin m → G) → A.V) :=
-    { toFun := fun φ σ w => φ (Finsupp.single (pk σ w) 1)
+    { toFun := fun φ σ w => φ (MonoidAlgebra.single (pk σ w) 1)
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   -- Backward map, via `Finsupp.llift` (evaluate a hom on the free basis).
@@ -398,10 +400,11 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   let invF : (G → (Fin m → G) → A.V) →ₗ[k] (X.V →ₗ[k] A.V) :=
-    (Finsupp.llift A.V k k (Fin (m + 1) → G)).toLinearMap ∘ₗ Ymap
+    LinearMap.lcomp k A.V (MonoidAlgebra.coeffLinearEquiv k).toLinearMap ∘ₗ
+      (Finsupp.llift A.V k k (Fin (m + 1) → G)).toLinearMap ∘ₗ Ymap
   -- The underlying `k`-linear equivalence.
   let E : (X.V →ₗ[k] A.V) ≃ₗ[k] (G → (Fin m → G) → A.V) :=
-    LinearEquiv.ofLinear toF invF
+    LinearEquiv.ofLinearMap toF invF
       (by
         refine LinearMap.ext fun y => ?_
         funext σ w
@@ -414,28 +417,31 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
         simp only [Fin.cons_zero, Fin.cons_succ, inv_mul_cancel_left])
       (by
         refine LinearMap.ext fun φ => ?_
-        have hY : Ymap (toF φ) = fun v => φ (Finsupp.single v 1) := by
+        have hY : Ymap (toF φ) = fun v => φ (MonoidAlgebra.single v 1) := by
           funext v
-          change φ (Finsupp.single (pk (v 0) (fun i => (v 0)⁻¹ * v i.succ)) 1)
-              = φ (Finsupp.single v 1)
+          change φ (MonoidAlgebra.single (pk (v 0) (fun i => (v 0)⁻¹ * v i.succ)) 1)
+              = φ (MonoidAlgebra.single v 1)
           congr 2
           funext j
           refine Fin.cases ?_ (fun i => ?_) j
           · rw [hpk]; simp [Fin.cons_zero]
           · rw [hpk]; simp [Fin.cons_succ, mul_inv_cancel_left]
-        change (Finsupp.llift A.V k k (Fin (m + 1) → G)) (Ymap (toF φ)) = φ
+        change ((Finsupp.llift A.V k k (Fin (m + 1) → G)) (Ymap (toF φ))).comp
+            (MonoidAlgebra.coeffLinearEquiv k).toLinearMap = φ
         rw [hY]
-        have hsymm : (fun v => φ (Finsupp.single v 1))
-            = (Finsupp.llift A.V k k (Fin (m + 1) → G)).symm φ := by
-          funext v; rw [Finsupp.llift_symm_apply]
-        rw [hsymm, LinearEquiv.apply_symm_apply])
+        have hsymm : (fun v => φ (MonoidAlgebra.single v 1))
+            = (Finsupp.llift A.V k k (Fin (m + 1) → G)).symm
+                (φ.comp (MonoidAlgebra.coeffLinearEquiv k).symm.toLinearMap) := by
+          funext v; rw [Finsupp.llift_symm_apply]; rfl
+        rw [hsymm, LinearEquiv.apply_symm_apply]
+        exact LinearMap.ext fun a => rfl)
   refine Rep.mkIso (Representation.Equiv.mk E ?_)
   intro g
   refine LinearMap.ext fun φ => ?_
   funext σ w
   -- Reduce both sides to `A.ρ g (φ (single (pk (g⁻¹σ) w) 1))`.
   have hE : ∀ (x : X.V →ₗ[k] A.V) (s : G) (u : Fin m → G),
-      E x s u = x (Finsupp.single (pk s u) 1) := fun _ _ _ => rfl
+      E x s u = x (MonoidAlgebra.single (pk s u) 1) := fun _ _ _ => rfl
   -- The `G`-set identity `g⁻¹ • pk σ w = pk (g⁻¹σ) w`.
   have hidx : (g⁻¹ • pk σ w : Fin (m + 1) → G) = pk (g⁻¹ * σ) w := by
     funext j
@@ -446,16 +452,16 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
     · simp [Fin.cons_succ, mul_assoc]
   change (E (((Rep.ihom X).obj A).ρ g φ)) σ w = (indRep W g (E φ)) σ w
   rw [hE]
-  change A.ρ g (φ (X.ρ g⁻¹ (Finsupp.single (pk σ w) 1))) = _
-  have hXρ : X.ρ g⁻¹ (Finsupp.single (pk σ w) 1)
-      = Finsupp.single (pk (g⁻¹ * σ) w) 1 := by
+  change A.ρ g (φ (X.ρ g⁻¹ (MonoidAlgebra.single (pk σ w) 1))) = _
+  have hXρ : X.ρ g⁻¹ (MonoidAlgebra.single (pk σ w) 1)
+      = MonoidAlgebra.single (pk (g⁻¹ * σ) w) 1 := by
     change (Representation.ofMulAction k G (Fin (m + 1) → G)) g⁻¹
-        (Finsupp.single (pk σ w) 1) = _
+        (MonoidAlgebra.single (pk σ w) 1) = _
     rw [Representation.ofMulAction_single, hidx]
   rw [hXρ]
   -- RHS: `indRep W g (E φ) σ w = A.ρ g ((E φ) (g⁻¹σ) w) = A.ρ g (φ (single (pk (g⁻¹σ) w) 1))`.
   rw [indRep_apply]
-  change A.ρ g (φ (Finsupp.single (pk (g⁻¹ * σ) w) 1)) = A.ρ g ((E φ) (g⁻¹ * σ) w)
+  change A.ρ g (φ (MonoidAlgebra.single (pk (g⁻¹ * σ) w) 1)) = A.ρ g ((E φ) (g⁻¹ * σ) w)
   rw [hE]
 
 -- blueprint.tex foundations:cor ("Build" remark) / foundations:ind-acyclic (Prop. 1.10)
@@ -598,9 +604,7 @@ noncomputable def resHAcyclicResolution : AcyclicResolution (Rep.res H.subtype A
   aug := (Rep.resFunctor H.subtype).map (standardAug A)
   aug_comp := ((standardAugShortComplex A).map (Rep.resFunctor H.subtype)).zero
   aug_mono := by
-    haveI := standardAug_mono A
-    haveI : Limits.PreservesLimitsOfShape Limits.WalkingCospan
-        (Rep.resFunctor (k := k) H.subtype) := inferInstance
+    have := standardAug_mono A
     exact (Rep.resFunctor H.subtype).map_mono (standardAug A)
   exact_zero := standardAugShortComplex_exact A |>.map (Rep.resFunctor H.subtype)
   exact_succ := fun m =>
@@ -721,7 +725,7 @@ private lemma homologyπ_fixedPointsHomologyZeroIso_hom_aug :
   have hgd : (R.fixedPoints.sc' 0 0 1).g
       = (Rep.invariantsFunctor k G).map (R.Y.d 0 1) := rfl
   have haug : R.augKernelIso.hom ≫ R.aug = kernel.ι (R.Y.d 0 1) := by
-    haveI := R.aug_mono
+    have := R.aug_mono
     have h := IsLimit.conePointUniqueUpToIso_hom_comp
         (kernelIsKernel (R.Y.d 0 1)) R.exact_zero.fIsKernel WalkingParallelPair.zero
     simp only [Fork.app_zero_eq_ι, Fork.ι_ofι] at h
@@ -788,9 +792,9 @@ theorem standardNormHomologyMap_zero_eq_corNorm :
     standardNormChainMap H A
   -- The invariants image of the `G`-augmentation `standardAug A`; it is a mono
   -- because `standardAug A` is mono and `invariantsFunctor k G` preserves limits.
-  haveI : Mono (stdAcyclicResolution A).aug := standardAug_mono A
+  have : Mono (stdAcyclicResolution A).aug := standardAug_mono A
   set m := (Rep.invariantsFunctor k G).map (stdAcyclicResolution A).aug with hm
-  haveI : Mono m := by
+  have : Mono m := by
     rw [hm]; exact (Rep.invariantsFunctor k G).map_mono _
   -- Degree-0 base-iso identities for the two resolutions.
   have keyG := homologyπ_fixedPointsHomologyZeroIso_hom_aug (stdAcyclicResolution A)
@@ -1360,10 +1364,10 @@ theorem cor_eq_standardNormHomologyMap (n : ℕ) :
     intro B
     -- δ-compatibility of both maps (`standardNormCohomologyMap_comm_δ`,
     -- `cor_les_δ_shiftUp`) plus the induction hypothesis at `shiftUp B` in degree `m`.
-    haveI : Epi (les_δ (shiftUpShortComplex_res_shortExact B H) m (m + 1) rfl) := by
+    have : Epi (les_δ (shiftUpShortComplex_res_shortExact B H) m (m + 1) rfl) := by
       rcases m with _ | m
       · exact shiftUp_δ_surjective B H
-      · haveI := shiftUp_δ_iso B H (m + 1) (Nat.succ_pos m); infer_instance
+      · have := shiftUp_δ_iso B H (m + 1) (Nat.succ_pos m); infer_instance
     apply (cancel_epi (les_δ (shiftUpShortComplex_res_shortExact B H) m (m + 1) rfl)).1
     rw [standardNormCohomologyMap_comm_δ B H m, cor_les_δ_shiftUp B H m, ih (shiftUp B)]
 end Agreement

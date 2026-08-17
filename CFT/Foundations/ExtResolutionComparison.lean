@@ -7,6 +7,8 @@ import Mathlib.CategoryTheory.Abelian.Ext
 import Mathlib.CategoryTheory.Abelian.LeftDerived
 import Mathlib.Algebra.Homology.Opposite
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Ext resolution-comparison helper
 
@@ -136,7 +138,7 @@ theorem isoExt_comparison_eq_homologyMap (φ : P.complex ⟶ Q.complex)
       (F.mapHomologicalComplex (ComplexShape.down ℕ) ⋙
         HomologicalComplex.homologyFunctor _ _ n).map φ := by
     have h := ProjectiveResolution.isoLeftDerivedObj_hom_naturality (𝟙 X) P Q φ
-      (by simpa using comm) F n
+      (comm.trans (Category.comp_id _).symm) F n
     rw [CategoryTheory.Functor.map_id, Category.id_comp] at h
     rw [Iso.inv_comp_eq]
     exact h

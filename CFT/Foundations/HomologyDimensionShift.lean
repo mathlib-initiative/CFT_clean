@@ -116,8 +116,8 @@ lemma shiftDownIter_δ_G_iso (A : Rep.{u} k G) (n p : ℕ) (hn : 0 < n) :
   | zero => rw [shiftDownIter_δ_G]; infer_instance
   | succ p ih =>
     rw [shiftDownIter_δ_G]
-    haveI h1 : IsIso (shiftDownIter_δ_G A (n + 1) p) := ih (n + 1) (Nat.succ_pos n)
-    haveI h2 : IsIso (groupHomology.δ (shiftDownShortComplex_shortExact (shiftDownIter A p))
+    have h1 : IsIso (shiftDownIter_δ_G A (n + 1) p) := ih (n + 1) (Nat.succ_pos n)
+    have h2 : IsIso (groupHomology.δ (shiftDownShortComplex_shortExact (shiftDownIter A p))
         (n + 1) n rfl) := shiftDown_δ_G_iso _ n hn
     exact IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' h1 h2)
 
@@ -136,11 +136,11 @@ lemma shiftDownIter_δ_G_mono (A : Rep.{u} k G) (p : ℕ) :
   | zero => rw [shiftDownIter_δ_G]; infer_instance
   | succ p _ =>
     rw [shiftDownIter_δ_G]
-    haveI h1 : IsIso (shiftDownIter_δ_G A (0 + 1) p) :=
+    have h1 : IsIso (shiftDownIter_δ_G A (0 + 1) p) :=
       shiftDownIter_δ_G_iso A 1 p Nat.one_pos
-    haveI h2 : Mono (groupHomology.δ (shiftDownShortComplex_shortExact (shiftDownIter A p))
+    have h2 : Mono (groupHomology.δ (shiftDownShortComplex_shortExact (shiftDownIter A p))
         (0 + 1) 0 rfl) := shiftDown_δ_G_mono _ 0
-    haveI hrec : Mono (shiftDownIter_δ_G A (0 + 1) p) := inferInstance
+    have hrec : Mono (shiftDownIter_δ_G A (0 + 1) p) := inferInstance
     exact mono_comp' inferInstance (mono_comp' hrec h2)
 
 end HomologyDeltaShift

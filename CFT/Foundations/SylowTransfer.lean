@@ -62,7 +62,7 @@ theorem exists_smul_eq_of_mem_primaryComponent {y : M}
   set k := addOrderOf y with hk
   obtain ⟨n, hn⟩ := (mem_primaryComponent_iff_addOrderOf).1 hy
   have hkpos : 0 < k := by rw [hk, hn]; exact pow_pos (Fact.out : p.Prime).pos n
-  haveI : NeZero k := ⟨hkpos.ne'⟩
+  have : NeZero k := ⟨hkpos.ne'⟩
   -- `m` is coprime to `k = p ^ n`, hence a unit in `ZMod k`.
   have hcop : Nat.Coprime m k := by
     rw [hk, hn]
@@ -151,7 +151,7 @@ theorem eq_zero_of_smul_eq_zero_of_primaryComponent_trivial :
       have hN2 : 2 ≤ N := by omega
       set p := N.minFac with hp
       have hpp : p.Prime := Nat.minFac_prime h1
-      haveI : Fact p.Prime := ⟨hpp⟩
+      have : Fact p.Prime := ⟨hpp⟩
       have hpdvd : p ∣ N := Nat.minFac_dvd N
       set e := N.factorization p with he
       have hepos : 0 < e := by

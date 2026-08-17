@@ -8,6 +8,8 @@ import CFT.Foundations.CorestrictionBar
 import CFT.Foundations.CorestrictionTransfer
 import CFT.Foundations.ShapiroGlue
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the resolution-level corestriction `corResolutionMap = N ∘ (- ∘ τ)`
 
@@ -149,14 +151,14 @@ theorem corResolutionMap_eq_corCochainMap' :
     have evalH : ∀ (w : (Fin i → H) → (Rep.res H.subtype A)) (j : Fin i → H),
         Rep.Hom.hom (ModuleCat.Hom.hom
             ((groupCohomology.inhomogeneousCochainsIso (Rep.res H.subtype A)).hom.f i) w)
-            (Finsupp.single j (Finsupp.single 1 1)) = w j :=
+            (Finsupp.single j (MonoidAlgebra.single 1 1)) = w j :=
       fun w j =>
         congrFun (LinearEquiv.apply_symm_apply
           (Rep.freeLiftLEquiv k H (Fin i → H) (Rep.res H.subtype A)) w) j
     have evalG : ∀ (w : (Fin i → G) → A) (τ : Fin i → G),
         Rep.Hom.hom (ModuleCat.Hom.hom
             ((groupCohomology.inhomogeneousCochainsIso A).hom.f i) w)
-            (Finsupp.single τ (Finsupp.single 1 1)) = w τ :=
+            (Finsupp.single τ (MonoidAlgebra.single 1 1)) = w τ :=
       fun w τ =>
         congrFun (LinearEquiv.apply_symm_apply
           (Rep.freeLiftLEquiv k G (Fin i → G) A) w) τ
@@ -176,10 +178,10 @@ theorem corResolutionMap_eq_corCochainMap' :
     congr 1
     -- `P.ρ (rep q) (single τ (single 1 1)) = single τ (single (rep q) 1)`
     have hρ : ((Rep.barComplex k G).X i).ρ (rep q)
-            (Finsupp.single τ (Finsupp.single 1 1))
-          = Finsupp.single τ (Finsupp.single (rep q) 1) := by
+            (Finsupp.single τ (MonoidAlgebra.single 1 1))
+          = Finsupp.single τ (MonoidAlgebra.single (rep q) 1) := by
       change (Rep.free k G (Fin i → G)).ρ (rep q)
-          (Finsupp.single τ (Finsupp.single 1 1)) = _
+          (Finsupp.single τ (MonoidAlgebra.single 1 1)) = _
       rw [Representation.free_single_single]; simp
     rw [hρ, Rep.comp_apply, corBarComponent_hom_single, hw, evalH]
   calc

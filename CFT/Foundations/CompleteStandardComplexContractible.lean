@@ -11,6 +11,8 @@ import CFT.Foundations.StandardResolution
 import CFT.Foundations.CompleteResolution
 import Mathlib.RepresentationTheory.Homological.Resolution
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -74,7 +76,9 @@ lemma uncurry_unitIsoSelf_inv {C : Type*} [Category C] [MonoidalCategory C]
     simp only [Adjunction.id_unit, Functor.id_obj, NatTrans.id_app] at key
     convert key using 2
     · exact (Category.id_comp _).symm
-    · rfl
+    -- The remaining `congr!` leaves are all definitional: `ihom.coev = adjunction.unit`
+    -- and `(leftUnitorNatIso C).hom.app A = (λ_ A).hom`.
+    all_goals rfl
   rw [h, uncurry_curry]
 
 omit [Finite H] in
@@ -168,7 +172,9 @@ theorem completeStandardComplex.contractible :
     change (forget₂ (Rep k H) (ModuleCat k)).map (completeSeam k H) = _
     rw [Rep.standardComplex.forget₂ToModuleCatHomotopyEquiv_f_0_eq,
       standardCochain_forget₂_homotopyEquiv_inv_f_zero,
-      completeSeam, ← completeCoseam_eq_standardAug, Functor.map_comp]
+      completeSeam, ← completeCoseam_eq_standardAug]
+    simp only [Functor.map_comp]
+    -- `completeAugmentation k H` is by definition `Rep.standardComplex.ε k H`.
     rfl
   obtain ⟨hgen⟩ := ChainComplex.ConnectData.contractible_of_homotopyEquiv
     (forget₂ConnectData k H)

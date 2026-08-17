@@ -7,6 +7,8 @@ import CFT.ProfiniteCohomology.ModifiedHomologyZero
 import CFT.ProfiniteCohomology.TateCohomologyZeroNat
 import CFT.Foundations.TateGroupIso
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -302,7 +304,6 @@ theorem tateCohomologyIsoOfCompatiblePair_negOne_conj (e : H₁ ≃* H₂) {A : 
             (compatibleNormKerMap e φ) (compatibleNormKerMap_augmentation_le e φ)) := by
     rw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% sq1, reassoc_of% sq2,
       reassoc_of% sq3, sq4]
-    rfl
   -- Unfold the two presentation isos; the seam types are defeq to `key`'s.
   simp only [modifiedHomologyZeroIsoTateNegOne, Iso.trans_inv, Iso.symm_inv, Category.assoc]
   exact key

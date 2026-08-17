@@ -7,6 +7,8 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionSeam
 import CFT.Foundations.DualStandardComplex
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the norm seam is the norm endomorphism of `k[H]`
 
@@ -58,12 +60,11 @@ private lemma sum_ite_smul_eq (c d : Fin 1 → H) :
 omit [Group H] [Fintype H] in
 /-- Value of the dual-basis map on standard basis vectors. -/
 private lemma toDual_single (s t : Fin 1 → H) :
-    (Finsupp.basisSingleOne (ι := Fin 1 → H) (R := k)).toDual
-        (Finsupp.single s 1) (Finsupp.single t 1)
+    (MonoidAlgebra.basis (Fin 1 → H) k).toDual
+        (MonoidAlgebra.single s 1) (MonoidAlgebra.single t 1)
       = if s = t then 1 else 0 := by
   have e : ∀ x : Fin 1 → H,
-      (Finsupp.basisSingleOne (ι := Fin 1 → H) (R := k)) x = Finsupp.single x 1 := by
-    intro x; rw [Finsupp.coe_basisSingleOne]
+      (MonoidAlgebra.basis (Fin 1 → H) k) x = MonoidAlgebra.single x 1 := fun _ => rfl
   rw [← e s, ← e t, Module.Basis.toDual_apply]
 
 /- **The norm seam equals the norm endomorphism of `k[H]`.**
@@ -105,14 +106,15 @@ private lemma completeSeam_functional :
     (TensorProduct.curry (completeSeamTensor k H).hom.toLinearMap).flip 1
       = (Rep.standardComplex.ε k H).hom.toLinearMap := by
   ext y
-  rw [LinearMap.flip_apply, TensorProduct.curry_apply, completeSeamTensor_hom_tmul]
-  exact mul_one _
+  rw [LinearMap.flip_apply, TensorProduct.curry_apply]
+  exact (completeSeamTensor_hom_tmul k H y 1).trans (mul_one _)
 
 omit [Fintype H] [DecidableEq H] in
 /-- The augmentation `ε` sends each basis vector `single d 1` to `1`. -/
 private lemma augmentation_single (d : Fin 1 → H) :
-    (Rep.standardComplex.ε k H).hom.toLinearMap (Finsupp.single d 1) = 1 := by
-  simp [Rep.standardComplex.ε, Finsupp.linearCombination_single]
+    (Rep.standardComplex.ε k H).hom.toLinearMap (MonoidAlgebra.single d 1) = 1 := by
+  simp [Rep.standardComplex.ε, MonoidAlgebra.coeff_single,
+    Finsupp.linearCombination_single]
 
 /-- **The norm seam equals the norm endomorphism of `k[H]`.**
 
@@ -123,38 +125,42 @@ The mathematics is fully reduced by the private lemmas above (`completeSeam_hom_
 `completeSeamTensor_hom_tmul`, `toDual_single`, `sum_ite_smul_eq`, and
 `Rep.ofMulActionDualIso_hom_hom_apply`): on `single c 1`, the seam produces the
 augmentation functional `ε`, the self-duality is the dual-basis map
-`basisSingleOne.toDual`, and `Rep.norm (single c 1) = ∑_g single (g • c) 1`; comparing the
-coefficient at `single d 1` reduces to `1 = ∑_g [g • c = d]` (`sum_ite_smul_eq`).
+`(MonoidAlgebra.basis _ k).toDual`, and `Rep.norm (single c 1) = ∑_g single (g • c) 1`;
+comparing the coefficient at `single d 1` reduces to `1 = ∑_g [g • c = d]`
+(`sum_ite_smul_eq`).
 
 Implementation note on the Lean plumbing: the carrier of `(Rep.standardComplex k H).X 0`
-is *definitionally* `(Fin 1 → H) →₀ k` (`xIso 0 = Iso.refl`) but displays opaquely as
-`((classifyingSpaceUniversalCover H).obj ⟨0⟩).V →₀ k`, and the `dualStandardComplex_xIso`
+is *definitionally* `k[Fin 1 → H]` (`xIso 0 = Iso.refl`) but displays opaquely as
+`k[((classifyingSpaceUniversalCover H).obj ⟨0⟩).V]`, and the `dualStandardComplex_xIso`
 introduces the carrier `Fin (0 + 1) → H`.  The proof therefore reduces the left-hand side
 to the genuine `k`-linear functional `(curry φ).flip 1 = ε` via `completeSeam_functional`
 (dodging the internal-hom carrier), and then bridges the right-hand side to the clean
-`(Fin 1 → H) →₀ k` dual-basis functional with a single `change` (a `defeq` step justified
+`k[Fin 1 → H]` dual-basis functional with a single `change` (a `defeq` step justified
 by the `rfl`-lemmas `Rep.norm_apply`, `Rep.ofMulActionDualIso_hom_hom_apply` and
 `xIso 0 = Iso.refl`), avoiding any fragile `erw` through the opaque carrier. -/
 theorem completeSeam_comp_dualXIso_eq_norm :
     completeSeam k H ≫ (dualStandardComplex_xIso k H 0).hom
       = (Rep.standardComplex.xIso k H 0).hom
         ≫ Rep.norm (Rep.ofMulAction k H (Fin 1 → H)) := by
-  rw [dualStandardComplex_xIso_hom, Iso.comp_inv_eq]
+  rw [dualStandardComplex_xIso_hom]
+  simp only [Nat.reduceAdd]
+  rw [Iso.comp_inv_eq]
   refine Rep.hom_ext (Representation.IntertwiningMap.ext
-    (Finsupp.lhom_ext' fun (c : Fin 1 → H) => LinearMap.ext_ring ?_))
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
+    (MonoidAlgebra.lhom_ext' fun (c : Fin 1 → H) => LinearMap.ext_ring ?_))
+  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply]
   erw [completeSeam_hom_apply, augmentation_single, completeCoseam_toLinearMap]
   rw [completeSeam_functional]
-  refine Finsupp.lhom_ext' fun (d : Fin 1 → H) => LinearMap.ext_ring ?_
-  rw [LinearMap.comp_apply, Finsupp.lsingle_apply, augmentation_single]
-  rw [LinearMap.comp_apply, Finsupp.lsingle_apply]
+  refine MonoidAlgebra.lhom_ext' fun (d : Fin 1 → H) => LinearMap.ext_ring ?_
+  rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, augmentation_single]
+  rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply]
   -- The composite `((xIso.hom ≫ norm) ≫ ofMulActionDualIso.hom)` applied to `single c 1`
   -- and evaluated at `single d 1` is *definitionally* the dual-basis functional of the norm
   -- (`xIso = Iso.refl`, `norm_apply`/`ofMulActionDualIso_hom_hom_apply` are `rfl`); the
   -- `Fin (0 + 1)` and `Fin 1` carriers agree up to `defeq`.
-  change (1 : k) = (Finsupp.basisSingleOne (ι := Fin 1 → H) (R := k)).toDual
-      (Representation.norm (Representation.ofMulAction k H (Fin 1 → H)) (Finsupp.single c 1))
-      (Finsupp.single d 1)
+  change (1 : k) = (MonoidAlgebra.basis (Fin 1 → H) k).toDual
+      (Representation.norm (Representation.ofMulAction k H (Fin 1 → H))
+        (MonoidAlgebra.single c 1))
+      (MonoidAlgebra.single d 1)
   rw [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum,
     LinearMap.coe_sum, Finset.sum_apply]
   simp only [Representation.ofMulAction_single, toDual_single]

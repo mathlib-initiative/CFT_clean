@@ -492,9 +492,9 @@ theorem res_cor_eq_sum_dcTerm_zero [Fintype (G ⧸ V)] :
     cor A V 0 ≫ res A U 0
       = ∑ q : DoubleCoset.Quotient (U : Set G) V,
           dcTerm U V A (dcRep U V q) 0 := by
-  haveI hmono : Mono ((groupCohomology.H0Iso (Rep.res U.subtype A)).hom
+  have hmono : Mono ((groupCohomology.H0Iso (Rep.res U.subtype A)).hom
       ≫ (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f) := by
-    haveI : Mono (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f := inferInstance
+    have : Mono (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f := inferInstance
     exact mono_comp _ _
   rw [← cancel_mono ((groupCohomology.H0Iso (Rep.res U.subtype A)).hom
       ≫ (groupCohomology.shortComplexH0 (Rep.res U.subtype A)).f)]

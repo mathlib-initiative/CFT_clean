@@ -5,6 +5,8 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.CompleteStandardComplex
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -107,7 +109,7 @@ theorem completeStandardBarIso_hom_f_zero_comp_augmentation :
       = (Rep.barResolution k H).π.f 0 := by
   rw [barResolution_π_eq, HomologicalComplex.comp_f]
   have h0 : (Rep.standardComplex.εToSingle₀ k H).f 0 = Rep.standardComplex.ε k H := by
-    rw [Rep.standardComplex.εToSingle₀, ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
+    simp [Rep.standardComplex.εToSingle₀, ChainComplex.toSingle₀Equiv]
   rw [h0]
   rfl
 

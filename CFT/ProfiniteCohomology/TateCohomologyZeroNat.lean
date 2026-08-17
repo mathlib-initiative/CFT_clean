@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.ProfiniteCohomology.TateCohomologyZero
 import CFT.Foundations.TateGroupIso
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!

@@ -9,6 +9,8 @@ import Mathlib.RepresentationTheory.Homological.Resolution
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
 import Mathlib.Algebra.Homology.Additive
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the section-dependent coset comparison chain map `corBarTau` on bar resolutions
 
@@ -71,15 +73,15 @@ restricted-free `k[H]` presentation `resFreeLift`.  On the `k[H]`-basis element
 noncomputable def corBarComponent (n : ℕ) :
     Rep.res H.subtype (Rep.free k G (Fin n → G)) ⟶ Rep.free k H (Fin n → H) :=
   resFreeLift k H rep hrep (Fin n → G)
-    (fun p => single (corArgs' rep hrep n p.2 p.1) (single (1 : H) (1 : k)))
+    (fun p => single (corArgs' rep hrep n p.2 p.1) (MonoidAlgebra.single (1 : H) (1 : k)))
 
 /-- The defining degree-wise formula on bar generators (the running-coset rewrite matching
 `corArgs'`): the degree-`n` component sends the `k[H]`-basis element `single σ (single (rep q) 1)`
 to `single (corArgs' rep hrep n q σ) (single 1 1)`. -/
 @[simp] lemma corBarComponent_hom_single (n : ℕ) (σ : Fin n → G)
     (q : Quotient (QuotientGroup.rightRel H)) :
-    (corBarComponent H rep hrep n).hom (single σ (single (rep q) 1))
-      = single (corArgs' rep hrep n q σ) (single (1 : H) (1 : k)) := by
+    (corBarComponent H rep hrep n).hom (single σ (MonoidAlgebra.single (rep q) 1))
+      = single (corArgs' rep hrep n q σ) (MonoidAlgebra.single (1 : H) (1 : k)) := by
   rw [corBarComponent, resFreeLift_hom_single]
 
 /-- The value of the degree-`n` component on a *general* free generator
@@ -87,20 +89,24 @@ to `single (corArgs' rep hrep n q σ) (single 1 1)`. -/
 Obtained from the `resFreeLift` presentation: `single τ (single g r)` decomposes on the
 `k[H]`-basis with coset `⟦g⟧` and `H`-part `⟨g·(rep ⟦g⟧)⁻¹⟩`. -/
 lemma corBarComponent_hom_single' (n : ℕ) (τ : Fin n → G) (g : G) (r : k) :
-    (corBarComponent H rep hrep n).hom (single τ (single g r))
+    (corBarComponent H rep hrep n).hom (single τ (MonoidAlgebra.single g r))
       = single (corArgs' rep hrep n (Quotient.mk _ g) τ)
-          (single (⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ : H) r) := by
+          (MonoidAlgebra.single
+            (⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ : H) r) := by
   change (Rep.freeLift k H (Rep.free k H (Fin n → H))
-      (fun p => single (corArgs' rep hrep n p.2 p.1) (single (1 : H) (1 : k)))).hom
-      ((resFreeIso k H rep hrep (Fin n → G)).hom.hom (single τ (single g r))) = _
-  rw [show (resFreeIso k H rep hrep (Fin n → G)).hom.hom (single τ (single g r))
+      (fun p => single (corArgs' rep hrep n p.2 p.1) (MonoidAlgebra.single (1 : H) (1 : k)))).hom
+      ((resFreeIso k H rep hrep (Fin n → G)).hom.hom (single τ (MonoidAlgebra.single g r))) = _
+  rw [show (resFreeIso k H rep hrep (Fin n → G)).hom.hom (single τ (MonoidAlgebra.single g r))
         = single (τ, Quotient.mk _ g)
-            (single (⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ : H) r) from
+            (MonoidAlgebra.single
+              (⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ : H) r) from
       resFreeLinearEquiv_single_single k H rep hrep (Fin n → G) τ g r]
   change (Representation.freeLift (Rep.free k H (Fin n → H)).ρ
-      (fun p => single (corArgs' rep hrep n p.2 p.1) (single (1 : H) (1 : k)))).toLinearMap
+      (fun p =>
+        single (corArgs' rep hrep n p.2 p.1) (MonoidAlgebra.single (1 : H) (1 : k)))).toLinearMap
       (single (τ, Quotient.mk _ g)
-        (single (⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ : H) r)) = _
+        (MonoidAlgebra.single
+          (⟨g * (rep (Quotient.mk _ g))⁻¹, resFree_mem H rep hrep g⟩ : H) r)) = _
   rw [Representation.IntertwiningMap.toLinearMap_apply, Representation.freeLift_single_single,
     Representation.free_single_single]
   simp
@@ -129,17 +135,21 @@ noncomputable def corBarTau :
     -- Expose both composites as nested `.hom` applications (defeq for the restricted
     -- differential via `res_map_hom_toLinearMap`).
     change ((Rep.barComplex k H).d (j + 1) j).hom
-          ((corBarComponent H rep hrep (j + 1)).hom (single σ (single (rep q) (1 : k))))
+          ((corBarComponent H rep hrep (j + 1)).hom
+            (single σ (MonoidAlgebra.single (rep q) (1 : k))))
         = (corBarComponent H rep hrep j).hom
-            (((Rep.barComplex k G).d (j + 1) j).hom (single σ (single (rep q) (1 : k))))
+            (((Rep.barComplex k G).d (j + 1) j).hom
+              (single σ (MonoidAlgebra.single (rep q) (1 : k))))
     -- RHS: differential of the `H`-bar generator `corArgs' rep hrep (j+1) q σ`
     rw [corBarComponent_hom_single]
     rw [show (Rep.barComplex k H).d (j + 1) j = Rep.barComplex.d k H j from
       Rep.barComplex.d_def (k := k) (G := H) (n := j)]
     rw [Rep.barComplex.d_single (n := j) (corArgs' rep hrep (j + 1) q σ)]
     -- LHS: use equivariance to move the `rep q` prefactor across `d`.
-    rw [show (single σ (single (rep q) (1 : k)) : (Fin (j + 1) → G) →₀ G →₀ k)
-        = (Rep.free k G (Fin (j + 1) → G)).ρ (rep q) (single σ (single (1 : G) (1 : k))) from by
+    rw [show (single σ (MonoidAlgebra.single (rep q) (1 : k)) :
+          (Fin (j + 1) → G) →₀ MonoidAlgebra k G)
+        = (Rep.free k G (Fin (j + 1) → G)).ρ (rep q)
+            (single σ (MonoidAlgebra.single (1 : G) (1 : k))) from by
       rw [Representation.free_single_single]; simp]
     rw [show (Rep.barComplex k G).d (j + 1) j = Rep.barComplex.d k G j from
       Rep.barComplex.d_def (k := k) (G := G) (n := j)]
@@ -161,7 +171,7 @@ noncomputable def corBarTau :
         rw [mul_one]; exact hrep q
       refine congr_arg₂ single ?_ ?_
       · rw [hq1]
-      · refine congr_arg (single · ((-1 : k) ^ ((p : ℕ) + 1))) ?_
+      · refine congr_arg (MonoidAlgebra.single · ((-1 : k) ^ ((p : ℕ) + 1))) ?_
         apply Subtype.ext
         simp only [Subgroup.coe_one]
         rw [mul_one, hrep q, mul_inv_cancel]
@@ -174,6 +184,9 @@ end
 
 section Augmentation
 
+-- Mathlib scopes the same option to `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`, whose
+-- `have H` block the `hgen` step below ports at `m = 0`.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 augmentation on the bar resolution (general coefficient).** The augmentation
 `(barResolution k G').π.f 0` sends the bar generator `single x (single g r)` to `r : k`
 (the counit `∑ nᵢgᵢ ↦ ∑ nᵢ`, here a single term with coefficient `r`).  Both the running
@@ -182,7 +195,7 @@ coset representative `g` and the coefficient `r` are arbitrary.
 -- blueprint.tex foundations:cor (remark: the coset comparison lifts `id` on the trivial module) -/
 theorem barResolution_π_f_zero_single {G : Type u} [Group G]
     (x : Fin 0 → G) (g : G) (r : k) :
-    ((Rep.barResolution k G).π.f 0).hom (single x (single g r)) = r := by
+    ((Rep.barResolution k G).π.f 0).hom (single x (MonoidAlgebra.single g r)) = r := by
   have h0 : (Rep.barResolution k G).π.f 0
       = (Rep.barComplex.isoStandardComplex k G).hom.f 0
           ≫ (Rep.standardComplex.εToSingle₀ k G).f 0 := rfl
@@ -190,27 +203,40 @@ theorem barResolution_π_f_zero_single {G : Type u} [Group G]
     apply ChainComplex.toSingle₀Equiv_symm_apply_f_zero
   rw [h0, h1]
   change (Rep.standardComplex.ε k G).hom
-      ((Rep.diagonalSuccIsoFree k G 0).inv.hom (single x (single g r))) = r
-  have inv_gen : (Rep.diagonalSuccIsoFree k G 0).inv.hom (single x (single g r))
-      = single (fun _ : Fin 1 => g) r := by
-    simp only [Rep.diagonalSuccIsoFree, Iso.trans_inv, Rep.hom_comp,
-      Representation.IntertwiningMap.comp_apply]
-    simp only [Nat.reduceAdd, mkIso_inv, Action.tensorObj_V, Functor.mapIso_inv, tensor_V,
-      tensor_ρ, Iso.symm_inv, Functor.Monoidal.μIso_hom, μ_hom, MonoidalCategory.tensorIso_inv,
-      hom_tensorHom, ConcreteCategory.hom_ofHom, Representation.Equiv.coe_toIntertwiningMap,
-      Representation.leftRegularTensorTrivialIsoFree_symm_apply_single_single,
-      Representation.IntertwiningMap.tensor_apply, Representation.linearizeTrivialIso_symm_apply]
-    erw [Representation.LinearizeMonoidal.μ_apply_single_single]
-    rw [one_mul]
-    erw [Representation.linearizeMap_single]
-    erw [Action.diagonalSuccIsoTensorTrivial_inv_hom_apply]
+      ((Rep.diagonalSuccIsoFree k G 0).inv.hom (single x (MonoidAlgebra.single g r))) = r
+  have inv_gen : (Rep.diagonalSuccIsoFree k G 0).inv.hom (single x (MonoidAlgebra.single g r))
+      = MonoidAlgebra.single (fun _ : Fin 1 => g) r := by
+    -- the general shape of this computation is Mathlib's in-context `have H` inside
+    -- `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`; reproduce it for `n = 0`.
+    have hgen : (Rep.diagonalSuccIsoFree k G 0).inv.hom (single x (MonoidAlgebra.single g r))
+        = MonoidAlgebra.single (g • Fin.partialProd x) r := by
+      simp only [Rep.diagonalSuccIsoFree, Rep.diagonalSuccIsoTensorTrivial, Iso.trans_inv,
+        Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+      have step1 : (Rep.leftRegularTensorTrivialIsoFree k G (Fin 0 → G)).inv.hom
+          (single x (MonoidAlgebra.single g r))
+            = MonoidAlgebra.single g 1 ⊗ₜ[k] MonoidAlgebra.single x r :=
+        Representation.leftRegularTensorTrivialIsoFree_symm_apply_single_single x g r
+      rw [step1]
+      simp only [mkIso_inv, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm,
+        LinearEquiv.refl_symm, ConcreteCategory.hom_ofHom, Action.tensorObj_V, 
+        Functor.mapIso_inv, tensor_V, tensor_ρ, Iso.symm_inv, Functor.Monoidal.μIso_hom, μ_hom,
+        MonoidalCategory.tensorIso_inv, Representation.linearizeTrivialIso, hom_tensorHom,
+        Representation.IntertwiningMap.tensor_apply, Representation.Equiv.coe_toIntertwiningMap,
+        Representation.Equiv.mk_apply, LinearEquiv.refl_apply]
+      have key₁ := Representation.linearizeMap_single (k := k)
+        (Action.diagonalSuccIsoTensorTrivial G 0).inv (g, x) ((1 : k) * r)
+      have key₂ := Representation.LinearizeMonoidal.μ_apply_single_single (k := k)
+        (X := Action.leftRegular G) (Y := Action.trivial G (Fin 0 → G)) g x 1 r
+      have hinv := Action.diagonalSuccIsoTensorTrivial_inv_hom_apply (G := G) (n := 0) g x
+      exact ((congrArg (fun z => (Representation.linearizeMap
+        (Action.diagonalSuccIsoTensorTrivial G 0).inv) z) key₂).trans key₁).trans (by simp [hinv])
+    rw [hgen]
     congr 1
     funext i
     fin_cases i
     simp [Fin.partialProd]
-  rw [inv_gen, Rep.standardComplex.ε]
-  erw [Finsupp.linearCombination_single]
-  simp
+  rw [inv_gen]
+  simp [Rep.standardComplex.ε]
 
 section
 

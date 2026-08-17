@@ -24,6 +24,8 @@ import Mathlib.CategoryTheory.Linear.Basic
 import Mathlib.Algebra.Homology.HomologicalComplex
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -388,7 +390,7 @@ everything, since `Coinvariants.ker (A.ρ ∘ ⊥.subtype) = 0` (the only elemen
 -- blueprint.tex profinite-cohom:deflation (clause (i): ⊥-coinvariants ≃ everything)
 noncomputable def botLayerCoinvCoeffLinearEquiv :
     (Representation.Coinvariants (A.ρ.comp (⊥ : Subgroup G).subtype)) ≃ₗ[k] A.V :=
-  LinearEquiv.ofLinear
+  LinearEquiv.ofLinearMap
     (Representation.Coinvariants.lift _ LinearMap.id (fun s => by
       obtain ⟨s, hs⟩ := s
       rw [Subgroup.mem_bot] at hs
@@ -581,7 +583,7 @@ theorem normToInvariants_mem_normKer (c : normKer A) :
   -- `((fixedRep).ρ q (N_U c) : A) = A.ρ g₀ (N_U c) = ∑_{τ ∈ U} A.ρ (g₀ τ) c`.
   rw [fixedRep_rho_coe, normToInvariants_coe, normEndo_apply, map_sum]
   -- bijection `U ≃ {h // h ≡ g₀}`, `τ ↦ g₀ τ`.
-  letI : Fintype (↥U) := Fintype.ofFinite _
+  let : Fintype (↥U) := Fintype.ofFinite _
   refine Fintype.sum_bijective
     (fun τ : U => (⟨g₀ * (τ : G), by
       show ((g₀ * (τ : G) : G) : G ⧸ U) = (g₀ : G ⧸ U)
@@ -740,20 +742,26 @@ cosets `∏ⱼ σⱼU`, so the value is the blueprint's `∑_{τ ∈ Uⁱ}(σ·�
 manifestly independent of the chosen representatives `σ`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (the G-map α_{-i}, fibre-sum form)
 noncomputable def alphaNegD (i : ℕ) :
-    ((Fin i → G ⧸ U) →₀ k) →ₗ[k] ((Fin i → G) →₀ k) :=
-  Finsupp.lift ((Fin i → G) →₀ k) k (Fin i → G ⧸ U) fun q =>
-    ∑ g : Fin i → G,
-      if (fun j => (QuotientGroup.mk (g j) : G ⧸ U)) = q then Finsupp.single g (1 : k) else 0
+    MonoidAlgebra k (Fin i → G ⧸ U) →ₗ[k] MonoidAlgebra k (Fin i → G) :=
+  Finsupp.lift (MonoidAlgebra k (Fin i → G)) k (Fin i → G ⧸ U) (fun q =>
+      ∑ g : Fin i → G,
+        if (fun j => (QuotientGroup.mk (g j) : G ⧸ U)) = q then
+          MonoidAlgebra.single g (1 : k) else 0) ∘ₗ
+    (MonoidAlgebra.coeffLinearEquiv k).toLinearMap
 
 omit [U.Normal] in
 theorem alphaNegD_single (i : ℕ) (q : Fin i → G ⧸ U) (r : k) :
-    alphaNegD U i (Finsupp.single q r) =
+    alphaNegD U i (MonoidAlgebra.single q r) =
       ∑ g : Fin i → G,
-        if (fun j => (QuotientGroup.mk (g j) : G ⧸ U)) = q then Finsupp.single g r else 0 := by
-  rw [alphaNegD, Finsupp.lift_apply, Finsupp.sum_single_index]
+        if (fun j => (QuotientGroup.mk (g j) : G ⧸ U)) = q then
+          MonoidAlgebra.single g r else 0 := by
+  rw [alphaNegD]
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+  rw [show (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single q r)
+      = Finsupp.single q r from rfl, Finsupp.lift_apply, Finsupp.sum_single_index]
   · rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun g _ => ?_
-    rw [smul_ite, smul_zero, Finsupp.smul_single, smul_eq_mul, mul_one]
+    rw [smul_ite, smul_zero, MonoidAlgebra.smul_single', mul_one]
   · simp
 
 /-- The blueprint's coset-representative formula for `α_{-i}`: choosing any
@@ -762,8 +770,8 @@ representatives `σ` of a coset tuple, `α_{-i}(σ₀U,…,σ_{i-1}U) =
 `\label{profinite-cohom:deflation-chain}`.) -/
 -- blueprint.tex profinite-cohom:deflation-chain (α_{-i} on representatives, ∑ over Uⁱ)
 theorem alphaNegD_single_eq_coset (i : ℕ) (σ : Fin i → G) (r : k) :
-    alphaNegD U i (Finsupp.single (fun j => (QuotientGroup.mk (σ j) : G ⧸ U)) r) =
-      ∑ τ : Fin i → U, Finsupp.single (fun j => σ j * (τ j : G)) r := by
+    alphaNegD U i (MonoidAlgebra.single (fun j => (QuotientGroup.mk (σ j) : G ⧸ U)) r) =
+      ∑ τ : Fin i → U, MonoidAlgebra.single (fun j => σ j * (τ j : G)) r := by
   rw [alphaNegD_single, ← Finset.sum_filter]
   refine (Finset.sum_bij (fun (τ : Fin i → U) _ => fun j => σ j * (τ j : G)) ?_ ?_ ?_ ?_).symm
   · -- lands in the fibre of `π σ`
@@ -787,11 +795,11 @@ theorem alphaNegD_single_eq_coset (i : ℕ) (σ : Fin i → G) (r : k) :
 /-- Equivariance of `α_{-i}` for the restricted `G`-action: it intertwines the
 diagonal `G`-action on `k[(G/U)ⁱ]` (via `G ↠ G/U`) with that on `k[Gⁱ]`.  The
 fibre sum makes this immediate: translating `g ↦ g₀·g` matches `q ↦ (g₀U)·q`. -/
-theorem alphaNegD_comm (i : ℕ) (g₀ : G) (x : (Fin i → G ⧸ U) →₀ k) :
+theorem alphaNegD_comm (i : ℕ) (g₀ : G) (x : MonoidAlgebra k (Fin i → G ⧸ U)) :
     alphaNegD U i
         ((Representation.ofMulAction k (G ⧸ U) (Fin i → G ⧸ U)) (QuotientGroup.mk g₀) x)
       = (Representation.ofMulAction k G (Fin i → G)) g₀ (alphaNegD U i x) := by
-  refine Finsupp.induction_linear x ?_ ?_ ?_
+  refine MonoidAlgebra.induction_linear x ?_ ?_ ?_
   · simp
   · intro a b h₁ h₂; simp only [map_add, h₁, h₂]
   · intro q r
@@ -816,8 +824,8 @@ theorem alphaNegD_comm (i : ℕ) (g₀ : G) (x : (Fin i → G ⧸ U) →₀ k) :
         rw [Pi.smul_apply, smul_eq_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, this,
           ← mul_assoc, inv_mul_cancel, one_mul]
     by_cases h : (fun j => (QuotientGroup.mk (g j) : G ⧸ U)) = (QuotientGroup.mk g₀ : G ⧸ U) • q
-    · rw [if_pos h, if_pos (hiff.mpr h)]
-    · rw [if_neg h, if_neg (fun hc => h (hiff.mp hc))]
+    · rw [ite_eq_left h, ite_eq_left (hiff.mpr h)]
+    · rw [ite_eq_right h, ite_eq_right (fun hc => h (hiff.mp hc))]
 
 /-- The `G`-map `α_{-i} : X_{-i}^{(G/U)} ⟶ X_{-i}^{(G)}` of
 `\label{profinite-cohom:deflation-chain}`, delivered as a morphism of `Rep k G`
@@ -834,7 +842,7 @@ noncomputable def alphaNeg (i : ℕ) :
         exact alphaNegD_comm U i g x }
 
 @[simp]
-theorem alphaNeg_hom_apply (i : ℕ) (x : (Fin i → G ⧸ U) →₀ k) :
+theorem alphaNeg_hom_apply (i : ℕ) (x : MonoidAlgebra k (Fin i → G ⧸ U)) :
     (alphaNeg U i).hom x = alphaNegD U i x := rfl
 
 omit [U.Normal] in
@@ -850,16 +858,16 @@ theorem alphaNegD_comp_negD (i : ℕ) :
     (negD (k := k) (G := G) i).comp (alphaNegD U i)
       = (alphaNegD U (i + 1)).comp (negD (k := k) (G := G ⧸ U) i) := by
   -- Check the equality of `k`-linear maps on the basis `single q 1`.
-  refine Finsupp.lhom_ext' fun q => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
+  refine MonoidAlgebra.lhom_ext' fun q => LinearMap.ext_ring ?_
+  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply]
   -- Goal: `∂_{-i}^{(G)}(α_{-i}(q)) = α_{-(i+1)}(∂_{-i}^{(G/U)}(q))`.
   -- Both composites reduce to the common middle term `M`: a double sum over the
   -- insertion position `p : Fin (i+1)` and over all `Gⁱ⁺¹`-tuples `h` lying over
   -- `q` after deleting the `p`-th coordinate (`removeNth p (π h) = q`).
-  set M : (Fin (i + 1) → G) →₀ k :=
+  set M : MonoidAlgebra k (Fin (i + 1) → G) :=
     ∑ p : Fin (i + 1), ∑ h : Fin (i + 1) → G,
       (if (fun j => (QuotientGroup.mk (h (p.succAbove j)) : G ⧸ U)) = q
-        then Finsupp.single h ((-1 : k) ^ (p : ℕ)) else 0) with hM
+        then MonoidAlgebra.single h ((-1 : k) ^ (p : ℕ)) else 0) with hM
   trans M
   · -- LHS = M : expand `α_{-i}` as a fibre sum, apply `∂_{-i}^{(G)}`, then reindex
     -- `(g, τ) ↦ insertNth p τ g` bijectively onto `Gⁱ⁺¹`.
@@ -867,10 +875,11 @@ theorem alphaNegD_comp_negD (i : ℕ) :
     have step : ∀ g : Fin i → G,
         negD (k := k) (G := G) i
             (if (fun j => (QuotientGroup.mk (g j) : G ⧸ U)) = q
-              then Finsupp.single g (1 : k) else 0)
+              then MonoidAlgebra.single g (1 : k) else 0)
           = ∑ p : Fin (i + 1), ∑ τ : G,
               (if (fun j => (QuotientGroup.mk (g j) : G ⧸ U)) = q
-                then Finsupp.single (Fin.insertNth p τ g) ((-1 : k) ^ (p : ℕ)) else 0) := by
+                then MonoidAlgebra.single (Fin.insertNth p τ g) ((-1 : k) ^ (p : ℕ))
+                else 0) := by
       intro g
       split_ifs with hg
       · rw [negD_single]; simp only [one_mul]
@@ -898,7 +907,7 @@ theorem alphaNegD_comp_negD (i : ℕ) :
       · rintro ⟨-, h2⟩; exact h2
       · intro hC; exact ⟨rfl, hC⟩
     · intro ρ _ hρ
-      refine if_neg ?_
+      refine ite_eq_right ?_
       rw [Fin.eq_insertNth_iff]
       rintro ⟨h1, -⟩
       exact hρ h1.symm
@@ -913,10 +922,11 @@ theorem alphaNeg_chain_map (i : ℕ) :
       = (Rep.resFunctor (QuotientGroup.mk' U)).map (negDiff (k := k) (G := G ⧸ U) i) ≫
           alphaNeg U (i + 1) := by
   apply Rep.hom_ext
-  ext x j
-  change (negD i (alphaNegD U i (Finsupp.single x (1 : k)))) j
-      = (alphaNegD U (i + 1) (negD i (Finsupp.single x (1 : k)))) j
-  have h := LinearMap.congr_fun (alphaNegD_comp_negD U i) (Finsupp.single x (1 : k))
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  refine MonoidAlgebra.lhom_ext' fun x => LinearMap.ext_ring ?_
+  change negD i (alphaNegD U i (MonoidAlgebra.single x (1 : k)))
+      = alphaNegD U (i + 1) (negD i (MonoidAlgebra.single x (1 : k)))
+  have h := LinearMap.congr_fun (alphaNegD_comp_negD U i) (MonoidAlgebra.single x (1 : k))
   simp only [LinearMap.comp_apply] at h
   rw [h]
 
@@ -1063,7 +1073,7 @@ omit [Finite ↥U] in
 `u ∈ U`, left translation by `u` fixes `alphaNegD U i x`, because `u·(-)`
 permutes each fibre of `G ↠ G/U` inside the sum defining `α`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (α_{-i} lands in the U-invariants)
-lemma alphaNegD_mem_invariants (i : ℕ) (u : U) (x : (Fin i → G ⧸ U) →₀ k) :
+lemma alphaNegD_mem_invariants (i : ℕ) (u : U) (x : MonoidAlgebra k (Fin i → G ⧸ U)) :
     (negTerm k G i).ρ (u : G) (alphaNegD U i x) = alphaNegD U i x := by
   have h := alphaNegD_comm U i (u : G) x
   have hu : (QuotientGroup.mk (u : G) : G ⧸ U) = 1 := (QuotientGroup.eq_one_iff _).2 u.2
@@ -1078,7 +1088,7 @@ is `G`-equivariant, so `ρ(u)(f(α x)) = f(ρ(u)(α x)) = f(α x)`.  This is wha
 the corestriction-only chain-level deflation well-defined. -/
 -- blueprint.tex profinite-cohom:deflation-chain (f(α x) is U-invariant)
 lemma alphaComp_mem_invariants (i : ℕ) (f : negTerm k G i ⟶ A)
-    (x : (Fin i → G ⧸ U) →₀ k) :
+    (x : MonoidAlgebra k (Fin i → G ⧸ U)) :
     f.hom.toLinearMap (alphaNegD U i x) ∈ invariants (A.ρ.comp U.subtype) := by
   refine (mem_invariants _ _).2 fun u => ?_
   have hcomm := hom_comm_apply f (u : G) (alphaNegD U i x)
@@ -1112,7 +1122,7 @@ noncomputable def alphaCompMor (i : ℕ) (f : negTerm k G i ⟶ A) :
 
 omit [Finite ↥U] in
 @[simp]
-lemma alphaCompMor_coe (i : ℕ) (f : negTerm k G i ⟶ A) (x : (Fin i → G ⧸ U) →₀ k) :
+lemma alphaCompMor_coe (i : ℕ) (f : negTerm k G i ⟶ A) (x : MonoidAlgebra k (Fin i → G ⧸ U)) :
     ((alphaCompMor A U i f).hom.toLinearMap x : A.V) = f.hom.toLinearMap (alphaNegD U i x) :=
   rfl
 
@@ -1357,7 +1367,7 @@ theorem deflHomDeg_homNorm (i : ℕ) (z : (negTerm k G i).V →ₗ[k] A.V) :
     exact alphaNegD_comm U i g₀⁻¹ x
   rw [hα, normEndo_apply, map_sum]
   -- Bijection `U ≃ {h // h ≡ g₀}` via `u ↦ g₀·u`; match the summands.
-  letI : Fintype (↥U) := Fintype.ofFinite _
+  let : Fintype (↥U) := Fintype.ofFinite _
   refine (Fintype.sum_bijective
     (fun u : U => (⟨g₀ * (u : G), by
       show ((g₀ * (u : G) : G) : G ⧸ U) = (g₀ : G ⧸ U)
@@ -1467,7 +1477,7 @@ lemma norm_fixedRep_normToInvariants (x : A.V) :
   refine Finset.sum_congr rfl fun q _ => ?_
   obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective q
   rw [fixedRep_rho_coe, normToInvariants_coe, normEndo_apply, map_sum]
-  letI : Fintype (↥U) := Fintype.ofFinite _
+  let : Fintype (↥U) := Fintype.ofFinite _
   refine Fintype.sum_bijective
     (fun τ : U => (⟨g₀ * (τ : G), by
       show ((g₀ * (τ : G) : G) : G ⧸ U) = (g₀ : G ⧸ U)
@@ -1626,14 +1636,14 @@ noncomputable def deflation (i : ℤ) (hi : i ≤ 0) :
 -- blueprint.tex profinite-cohom:deflation (unified family at i = 0)
 theorem deflation_apply_zero (hi : (0 : ℤ) ≤ 0) :
     deflation A U 0 hi = deflationTateZero A U := by
-  rw [deflation, dif_pos rfl]
+  rw [deflation, dite_eq_left rfl]
 
 /-- Evaluation of the unified deflation family at degree `-1`: it is
 `deflationTateNegOne`. -/
 -- blueprint.tex profinite-cohom:deflation (unified family at i = -1)
 theorem deflation_apply_negOne (hi : (-1 : ℤ) ≤ 0) :
     deflation A U (-1) hi = deflationTateNegOne A U := by
-  rw [deflation, dif_neg (show ¬ (-1 : ℤ) = 0 by decide), dif_pos rfl]
+  rw [deflation, dite_eq_right (show ¬ (-1 : ℤ) = 0 by decide), dite_eq_left rfl]
 
 /-- **Conjugated `mapQ` form of degree-`(-1)` deflation.**  Conjugated through the
 modified-homology presentations `modifiedHomologyZeroIsoTateNegOne`, the
@@ -1661,7 +1671,7 @@ theorem deflation_apply_neg (i : ℤ) (hi : i ≤ 0) (n : ℕ) (hmn : i = -(n + 
   have hn0 : n ≠ 0 := NeZero.ne n
   have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
   have hn : (-i - 1).toNat = n := by omega
-  rw [deflation, dif_neg (show ¬ i = 0 by omega), dif_neg (show ¬ i = -1 by omega)]
+  rw [deflation, dite_eq_right (show ¬ i = 0 by omega), dite_eq_right (show ¬ i = -1 by omega)]
   subst hn
   rfl
 
@@ -1725,7 +1735,7 @@ theorem normEndo_of_le (H K : Subgroup G) (hHK : H ≤ K) [(H.subgroupOf K).Norm
     normEndo A K x
       = ∑ q : K ⧸ H.subgroupOf K, A.ρ ((Quotient.out q : K) : G) (normEndo A H x) := by
   classical
-  letI : Fintype (K ⧸ H.subgroupOf K) := Fintype.ofFinite _
+  let : Fintype (K ⧸ H.subgroupOf K) := Fintype.ofFinite _
   -- Expand `N_H x = ∑_{τ ∈ H} ρ(τ) x` and push `ρ(q.out)` through the sum.
   simp only [normEndo_apply, map_sum]
   -- The inclusion `H → K` (valid since `H ≤ K`).
@@ -1873,9 +1883,9 @@ theorem normToInvariants_layer_mul (x : (fixedRep A W).V) :
       = infTransCoeffLinearEquiv A W U (hWV.trans hVU)
           (normToInvariants (fixedRep A W) (quotOfQuot W U) x) := by
   classical
-  letI : Fintype (U ⧸ V.subgroupOf U) := Fintype.ofFinite _
-  letI : Fintype (V ⧸ W.subgroupOf V) := Fintype.ofFinite _
-  letI : Fintype (U ⧸ W.subgroupOf U) := Fintype.ofFinite _
+  let : Fintype (U ⧸ V.subgroupOf U) := Fintype.ofFinite _
+  let : Fintype (V ⧸ W.subgroupOf V) := Fintype.ofFinite _
+  let : Fintype (U ⧸ W.subgroupOf U) := Fintype.ofFinite _
   -- `x` is fixed by `W`.
   have hxW : ∀ (g : G), g ∈ W → A.ρ g (x : A.V) = (x : A.V) :=
     fun g hg => (Representation.mem_invariants _ _).1 x.2 ⟨g, hg⟩
@@ -2047,13 +2057,13 @@ theorem normToInvariants_layer_shift
           (normToInvariants (fixedRep A U) (quotOfQuot U W)
             (infTransCoeffLinearEquiv A V U hVU y)) := by
   classical
-  letI : Fintype (G ⧸ V) := Fintype.ofFinite _
-  letI : Fintype ↥(quotOfQuot V U) := Fintype.ofFinite _
-  letI : Fintype ↥(quotOfQuot V W) := Fintype.ofFinite _
-  letI : Fintype ↥(quotOfQuot U W) := Fintype.ofFinite _
-  letI : Fintype ↥(quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) := Fintype.ofFinite _
-  letI : Fintype (W ⧸ U.subgroupOf W) := Fintype.ofFinite _
-  letI : Fintype ((quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :=
+  let : Fintype (G ⧸ V) := Fintype.ofFinite _
+  let : Fintype ↥(quotOfQuot V U) := Fintype.ofFinite _
+  let : Fintype ↥(quotOfQuot V W) := Fintype.ofFinite _
+  let : Fintype ↥(quotOfQuot U W) := Fintype.ofFinite _
+  let : Fintype ↥(quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) := Fintype.ofFinite _
+  let : Fintype (W ⧸ U.subgroupOf W) := Fintype.ofFinite _
+  let : Fintype ((quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :=
     Fintype.ofFinite _
   -- `↑y` is invariant under `U/V = quotOfQuot V U`.
   have hyP : ∀ p : quotOfQuot V U,
@@ -2331,9 +2341,9 @@ from the multiplicativity `N_{G/W} = N_{G/V} ∘ N_{V/W}`, so
 theorem normSubmodule_layer_le_WV :
     (normSubmodule (fixedRep A W)).comap (invariantsInclToFixed A W)
       ≤ (normSubmodule (fixedRep A V)).comap (invariantsInclToFixed A V) := by
-  letI : Fintype (G ⧸ W) := Fintype.ofFinite _
-  letI : Fintype (G ⧸ V) := Fintype.ofFinite _
-  letI : Fintype (V ⧸ W.subgroupOf V) := Fintype.ofFinite _
+  let : Fintype (G ⧸ W) := Fintype.ofFinite _
+  let : Fintype (G ⧸ V) := Fintype.ofFinite _
+  let : Fintype (V ⧸ W.subgroupOf V) := Fintype.ofFinite _
   exact normSubmodule_layer_le_step A W V hWV
 
 include hVU in
@@ -2346,9 +2356,9 @@ nested chain `N_{G/W} A^W ⊆ N_{G/V} A^V ⊆ N_{G/U} A^U`. -/
 theorem normSubmodule_layer_le_VU :
     (normSubmodule (fixedRep A V)).comap (invariantsInclToFixed A V)
       ≤ (normSubmodule (fixedRep A U)).comap (invariantsInclToFixed A U) := by
-  letI : Fintype (G ⧸ V) := Fintype.ofFinite _
-  letI : Fintype (G ⧸ U) := Fintype.ofFinite _
-  letI : Fintype (U ⧸ V.subgroupOf U) := Fintype.ofFinite _
+  let : Fintype (G ⧸ V) := Fintype.ofFinite _
+  let : Fintype (G ⧸ U) := Fintype.ofFinite _
+  let : Fintype (U ⧸ V.subgroupOf U) := Fintype.ofFinite _
   exact normSubmodule_layer_le_step A V U hVU
 
 end NormLayerMultiplicativity
@@ -2553,7 +2563,7 @@ theorem deflation_comp_deflation_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   simp only [deflation_apply_zero, deflationTransportIso]
   -- It suffices to check the equality after precomposing with the canonical
   -- surjection `tateZeroπ (fixedRep A W)`, which is an epimorphism.
-  haveI : Epi (tateZeroπ (fixedRep A W)) :=
+  have : Epi (tateZeroπ (fixedRep A W)) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective _)
   rw [← cancel_epi (tateZeroπ (fixedRep A W))]
   -- Push `tateZeroπ` through each deflation and each transport iso.
@@ -2708,7 +2718,7 @@ theorem deflation_comp_deflation_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
     ⟨(-i - 1).toNat, by
       have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
       push_cast [hcast]; omega⟩
-  haveI : NeZero n := ⟨by omega⟩
+  have : NeZero n := ⟨by omega⟩
   unfold DeflationComp
   -- Replace each `deflation` factor by the homology-duality `deflationTateNeg`
   -- and expand it as `tateNegIsoHomology.hom ≫ deflationHomology ≫ tateNegIsoHomology.inv`.
@@ -2806,7 +2816,7 @@ theorem deflation_naturality_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   -- Reduce each deflation at degree `0` to `deflationTateZero`.
   simp only [deflation_apply_zero]
   -- It suffices to check after precomposing with the epimorphism `tateZeroπ A`.
-  haveI : Epi (tateZeroπ A) :=
+  have : Epi (tateZeroπ A) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective _)
   rw [← cancel_epi (tateZeroπ A)]
   -- Push `tateZeroπ` through each deflation and each functor map, using the
@@ -3030,11 +3040,11 @@ theorem deflation_naturality_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
     DeflationNaturalitySquare f U i hi := by
   have h0 : ¬ i = 0 := by omega
   have h1 : ¬ i = -1 := by omega
-  haveI : NeZero ((-i - 1).toNat) := ⟨by omega⟩
+  have : NeZero ((-i - 1).toNat) := ⟨by omega⟩
   unfold DeflationNaturalitySquare
   -- Reduce both deflations at `i ≤ -2` to `deflationTateNeg` (the def's branch),
   -- then invoke the generic coefficient naturality of `deflationTateNeg`.
-  simp only [deflation, dif_neg h0, dif_neg h1]
+  simp only [deflation, dite_eq_right h0, dite_eq_right h1]
   exact deflationTateNeg_naturality f U i _ _
 
 /-- **Coefficient naturality of deflation** (`\label{profinite-cohom:deflation}`):
@@ -3290,9 +3300,9 @@ theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
   set φ' := botLayerSourceCoeffIso A with hφ'
   -- Pin canonical `Fintype` instances so the presentation isos coming from
   -- `deflationTateNegOne` and from the compatible-pair conjugation agree.
-  letI : Fintype (G ⧸ (⊥ : Subgroup G)) := Fintype.ofFinite _
-  letI : Fintype (G ⧸ X) := Fintype.ofFinite _
-  letI : Fintype ((G ⧸ (⊥ : Subgroup G)) ⧸ quotOfQuot (⊥ : Subgroup G) X) :=
+  let : Fintype (G ⧸ (⊥ : Subgroup G)) := Fintype.ofFinite _
+  let : Fintype (G ⧸ X) := Fintype.ofFinite _
+  let : Fintype ((G ⧸ (⊥ : Subgroup G)) ⧸ quotOfQuot (⊥ : Subgroup G) X) :=
     Fintype.ofFinite _
   -- The two deflations at degree `-1` are `deflationTateNegOne`.
   rw [deflation_apply_negOne, deflation_apply_negOne]
@@ -3330,8 +3340,8 @@ theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
         = coeffNormNormKer A X (compatibleNormKerMap e' φ' x) := by
     intro x
     refine Subtype.ext (Subtype.ext ?_)
-    letI : Fintype ((⊥ : Subgroup G)) := Fintype.ofFinite _
-    letI : Fintype (X ⧸ (⊥ : Subgroup G).subgroupOf X) := Fintype.ofFinite _
+    let : Fintype ((⊥ : Subgroup G)) := Fintype.ofFinite _
+    let : Fintype (X ⧸ (⊥ : Subgroup G).subgroupOf X) := Fintype.ofFinite _
     -- Both coefficient isos are the identity on underlying `A`-vectors, so the
     -- residual identity is `N_{X/⊥} = N_X`.
     change (((normToInvariants (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X)
@@ -3382,7 +3392,7 @@ theorem deflation_bot_layer_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
   set n := (-i - 1).toNat with hn
   have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
   have hmn : i = -((n : ℤ) + 1) := by rw [hn]; push_cast [hcast]; omega
-  haveI : NeZero n := ⟨by rw [hn]; omega⟩
+  have : NeZero n := ⟨by rw [hn]; omega⟩
   change deflation (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) i hi
         ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le i).hom
       = (botLayerSourceIso A i).hom ≫ deflation A X i hi
@@ -3510,8 +3520,8 @@ theorem deflationHomology_comp :
             (infTransCoeffIso A W V h) n).inv
       = deflationHomology A V n := by
   classical
-  haveI : (W.subgroupOf V).Normal := Subgroup.normal_subgroupOf
-  letI : Fintype (V ⧸ W.subgroupOf V) := Fintype.ofFinite _
+  have : (W.subgroupOf V).Normal := Subgroup.normal_subgroupOf
+  let : Fintype (V ⧸ W.subgroupOf V) := Fintype.ofFinite _
   rw [← Category.assoc, Iso.comp_inv_eq, groupHomologyIsoOfCompatiblePair_hom,
     deflationHomology_as_map, deflationHomology_as_map, deflationHomology_as_map,
     ← groupHomology.map_comp, ← groupHomology.map_comp]
@@ -3808,7 +3818,7 @@ theorem deflation_thirdIso_naturality_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0)
   simp only [deflation_apply_zero, deflationTransportIso]
   -- It suffices to check the equality after precomposing with the canonical
   -- surjection `tateZeroπ` of the shared domain object, which is an epimorphism.
-  haveI : Epi (tateZeroπ ((fixedRep A V).quotientToInvariants (quotOfQuot V U))) :=
+  have : Epi (tateZeroπ ((fixedRep A V).quotientToInvariants (quotOfQuot V U))) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective _)
   rw [← cancel_epi (tateZeroπ ((fixedRep A V).quotientToInvariants (quotOfQuot V U)))]
   -- Push `tateZeroπ` through each transport iso and each degree-`0` deflation.
@@ -3940,7 +3950,7 @@ theorem deflation_thirdIso_naturality_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -
     ⟨(-i - 1).toNat, by
       have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
       push_cast [hcast]; omega⟩
-  haveI : NeZero n := ⟨by omega⟩
+  have : NeZero n := ⟨by omega⟩
   unfold ThirdIsoNat
   -- Replace each `deflation` factor by the homology-duality `deflationTateNeg`
   -- and expand it as `tateNegIsoHomology.hom ≫ deflationHomology ≫ tateNegIsoHomology.inv`.
@@ -4034,7 +4044,7 @@ lemma normEndo_quotOfQuot_self (C : Rep k (G ⧸ U)) (x : C.V) :
     have hmem := τ.2
     simp only [quotOfQuot_self, Subgroup.mem_bot] at hmem
     exact hmem
-  haveI : Subsingleton ↥(quotOfQuot (U : Subgroup G) (U : Subgroup G)) :=
+  have : Subsingleton ↥(quotOfQuot (U : Subgroup G) (U : Subgroup G)) :=
     ⟨fun a b => Subtype.ext (by rw [hone a, hone b])⟩
   rw [Fintype.sum_subsingleton _ (1 : ↥(quotOfQuot (U : Subgroup G) (U : Subgroup G)))]
   simp
@@ -4194,22 +4204,22 @@ theorem normToInvariants_layer_shift_profinite
   -- The one genuinely new finiteness input: `W ⧸ U.subgroupOf W` is finite because
   -- `U` has finite index in `G` (`Finite (G ⧸ U)`), hence `U.subgroupOf W` has
   -- finite index in `W`.
-  haveI : U.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
-  haveI : (U.subgroupOf W).FiniteIndex := inferInstance
-  haveI : Finite (W ⧸ U.subgroupOf W) := Subgroup.finite_quotient_of_finiteIndex
+  have : U.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
+  have : (U.subgroupOf W).FiniteIndex := inferInstance
+  have : Finite (W ⧸ U.subgroupOf W) := Subgroup.finite_quotient_of_finiteIndex
   -- The body below mirrors the finite `normToInvariants_layer_shift` verbatim:
   -- reduce both routes to underlying-vector sums via `normToInvariants_coe`/
   -- `normEndo_layer_coe` (now `[Finite G]`-free) and reindex by the coset
   -- bijection `W/U ≅ (W/V)/(U/V)`.  The `letI`s resolve against the profinite
   -- finiteness hypotheses instead of `[Finite G]`.
   classical
-  letI : Fintype (G ⧸ V) := Fintype.ofFinite _
-  letI : Fintype ↥(quotOfQuot V U) := Fintype.ofFinite _
-  letI : Fintype ↥(quotOfQuot V W) := Fintype.ofFinite _
-  letI : Fintype ↥(quotOfQuot U W) := Fintype.ofFinite _
-  letI : Fintype ↥(quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) := Fintype.ofFinite _
-  letI : Fintype (W ⧸ U.subgroupOf W) := Fintype.ofFinite _
-  letI : Fintype ((quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :=
+  let : Fintype (G ⧸ V) := Fintype.ofFinite _
+  let : Fintype ↥(quotOfQuot V U) := Fintype.ofFinite _
+  let : Fintype ↥(quotOfQuot V W) := Fintype.ofFinite _
+  let : Fintype ↥(quotOfQuot U W) := Fintype.ofFinite _
+  let : Fintype ↥(quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) := Fintype.ofFinite _
+  let : Fintype (W ⧸ U.subgroupOf W) := Fintype.ofFinite _
+  let : Fintype ((quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :=
     Fintype.ofFinite _
   -- `↑y` is invariant under `U/V = quotOfQuot V U`.
   have hyP : ∀ p : quotOfQuot V U,
@@ -4388,7 +4398,7 @@ theorem deflation_thirdIso_naturality_profinite_zero (i : ℤ) (hi : i ≤ 0) (h
   rw [deflation_apply_zero, deflation_apply_zero]
   -- Both routes are checked after precomposing with the epi `tateZeroπ` of the
   -- source object, reducing to an identity of identity-induced invariants maps.
-  haveI : Epi (tateZeroπ (fixedRep (fixedRep A V) (quotOfQuot V U))) :=
+  have : Epi (tateZeroπ (fixedRep (fixedRep A V) (quotOfQuot V U))) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective _)
   rw [← cancel_epi (tateZeroπ (fixedRep (fixedRep A V) (quotOfQuot V U)))]
   -- LHS route.
@@ -4593,7 +4603,7 @@ theorem deflation_thirdIso_naturality_profinite_neg (i : ℤ) (hi : i ≤ 0) (h2
     ⟨(-i - 1).toNat, by
       have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
       push_cast [hcast]; omega⟩
-  haveI : NeZero n := ⟨by omega⟩
+  have : NeZero n := ⟨by omega⟩
   unfold ThirdIsoNatProfinite
   -- Replace each `deflation` factor by the homology-duality `deflationTateNeg`
   -- and expand it via `tateNegIsoHomology`.
@@ -5109,7 +5119,6 @@ theorem modifiedHomologyZeroIsoTateNegOne_inv_comp_modifiedHomologyZeroToHomolog
           ≫ normShortComplexHomologyToHomologyZero A := by
   rw [normShortComplexHomologyToHomologyZero, modifiedHomologyZeroIsoTateNegOne]
   simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc]
-  rfl
 
 /-! ### Target-row seam maps of the negative-seam `SnakeInput.Hom`
 
@@ -5202,7 +5211,6 @@ theorem tateCyclesSeamTarget_target_pres (A : Rep k G) :
     ShortComplex.moduleCatCyclesIso_hom_i,
     ShortComplex.cyclesMap_i,
     HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc]
-  rfl
 
 open ComplexShape in
 /-- **Seam boundary vanishing at the snake target.**  The incoming full-tate
@@ -5544,7 +5552,7 @@ construction inside `CFT.Foundations.restrictionShortExact_δ_restrictionHomolog
 each degree `i` reduces to `map_tateComplexFunctor_shortExact hT` evaluated at
 `e.f i`.  This is the SES that names `snakeInput hR 1 0` in the assembly. -/
 -- blueprint.tex profinite-cohom:tate-les (restricted-tate degreewise SES hR)
-noncomputable def restrictedTateShortExact {T : ShortComplex (Rep k G)} (hT : T.ShortExact) :
+theorem restrictedTateShortExact {T : ShortComplex (Rep k G)} (hT : T.ShortExact) :
     (T.map (tateComplexFunctor k G ⋙
         (ComplexShape.embeddingUpIntLE (-1)).restrictionFunctor (ModuleCat k))).ShortExact :=
   HomologicalComplex.shortExact_of_degreewise_shortExact _
@@ -6263,8 +6271,8 @@ theorem tateδ_comp_deflation_neg (i : ℤ) (hi : i ≤ -1) (h3 : i ≤ -3) :
   set n := (-i - 1).toNat with hn_def
   have hnc : (n : ℤ) = -i - 1 := hin
   have hn2 : 2 ≤ n := by omega
-  haveI : NeZero n := ⟨by omega⟩
-  haveI : NeZero (n - 1) := ⟨by omega⟩
+  have : NeZero n := ⟨by omega⟩
+  have : NeZero (n - 1) := ⟨by omega⟩
   have hmn : i = -((n : ℤ) + 1) := by omega
   have hmn' : i + 1 = -(((n - 1 : ℕ) : ℤ) + 1) := by
     rw [Nat.cast_sub (by omega : 1 ≤ n)]; push_cast; omega
@@ -6517,7 +6525,7 @@ theorem deflationTateZero_eq_cokernelMap :
           (ModuleCat.ofHom (invariantsInclToFixed A U))
           (normCoinvariantsToInvariants_comp_invariantsInclToFixed A U) ≫
         (tateZeroCokernelIso (fixedRep A U)).hom := by
-  haveI hepi : Epi (tateZeroπ A) :=
+  have hepi : Epi (tateZeroπ A) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective A)
   rw [← cancel_epi (tateZeroπ A), tateZeroπ_comp_deflationTateZero,
     ← Category.assoc, tateZeroπ_comp_tateZeroCokernelIso_inv, ← Category.assoc,
@@ -6673,7 +6681,7 @@ theorem deflationTateNegOne_kernelMap :
           (h0CoeffNorm A U) (ModuleCat.ofHom (invariantsInclToFixed A U))
           (normCoinvariantsToInvariants_comp_invariantsInclToFixed A U) := by
   -- Precompose with the iso `K(A) = P(A).hom ≫ kernelBridge(A).hom` (epi).
-  haveI : IsIso ((modifiedHomologyZeroIsoTateNegOne A).hom
+  have : IsIso ((modifiedHomologyZeroIsoTateNegOne A).hom
       ≫ (kernelBridgeNegOne A).hom) := inferInstance
   refine (cancel_epi ((modifiedHomologyZeroIsoTateNegOne A).hom
       ≫ (kernelBridgeNegOne A).hom)).1 ?_

@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.Tate
 import CFT.Foundations.TateConnectingRepr
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!

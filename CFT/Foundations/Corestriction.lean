@@ -77,15 +77,15 @@ theorem corRep_spec (H : Subgroup G) (q : Quotient (QuotientGroup.rightRel H)) :
     Quotient.mk _ (corRep H q) = q := by
   unfold corRep
   by_cases h : q = Quotient.mk _ 1
-  · rw [if_pos h]; exact h.symm
-  · rw [if_neg h]; exact Quotient.out_eq q
+  · rw [ite_eq_left h]; exact h.symm
+  · rw [ite_eq_right h]; exact Quotient.out_eq q
 
 /-- The identity coset `1̄` is represented by `1`. -/
 -- blueprint.tex foundations:cor (following remark: `1̄ = 1`)
 @[simp]
 theorem corRep_one (H : Subgroup G) :
     corRep H (Quotient.mk _ 1) = 1 := by
-  unfold corRep; rw [if_pos rfl]
+  unfold corRep; rw [ite_eq_left rfl]
 
 /-- The blueprint "cocycle correction" `c̄ σ overline{cσ}⁻¹` genuinely lies in `H`:
 for every `σ : G` and every right coset `q`, writing `q · σ` for the coset of
@@ -749,7 +749,7 @@ theorem cor_zero :
   have hfB : (cocyclesIso₀ B).hom ≫ ModuleCat.ofHom B.ρ.invariants.subtype
       = iCocycles B 0 ≫ (cochainsIso₀ B).hom := by
     rw [← shortComplexH0_f]; exact cocyclesIso₀_hom_comp_f B
-  haveI hmono : Mono (ModuleCat.ofHom A.ρ.invariants.subtype) :=
+  have hmono : Mono (ModuleCat.ofHom A.ρ.invariants.subtype) :=
     (ModuleCat.mono_iff_injective _).2 (Submodule.injective_subtype _)
   -- The norm-into-invariants map, followed by the inclusion `Aᴳ ↪ A`, is the raw norm
   -- endomorphism precomposed with the inclusion `Aᴴ ↪ A` (using `B.V = A.V`).
@@ -774,7 +774,7 @@ theorem cor_zero :
     have hnat : π B 0 ≫ cor A H 0
         = HomologicalComplex.cyclesMap (corCochainMap A H) 0 ≫ π A 0 :=
       HomologicalComplex.homologyπ_naturality (corCochainMap A H) 0
-    haveI : Epi (π B 0) := inferInstanceAs (Epi ((inhomogeneousCochains B).homologyπ 0))
+    have : Epi (π B 0) := inferInstanceAs (Epi ((inhomogeneousCochains B).homologyπ 0))
     apply (cancel_epi (π B 0)).1
     rw [← Category.assoc, hnat, Category.assoc, π_comp_H0Iso_hom,
       ← Category.assoc, π_comp_H0Iso_hom]

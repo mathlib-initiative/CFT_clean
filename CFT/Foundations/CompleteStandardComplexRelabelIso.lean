@@ -8,6 +8,8 @@ import CFT.Foundations.CompleteStandardComplexGroupIso
 import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexRelabelIso
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: assembled complete-resolution relabel iso
 

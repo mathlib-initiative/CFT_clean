@@ -149,11 +149,11 @@ theorem isZero_homology_restrictScalars_iff
       ↔ IsZero (C.homology n) := by
   -- `restrictScalars` preserves finite limits and colimits (it commutes with the
   -- forgetful functor to `AddCommGrpCat`), hence preserves homology.
-  haveI : PreservesFiniteLimits (ModuleCat.restrictScalars.{v} f) :=
+  have : PreservesFiniteLimits (ModuleCat.restrictScalars.{v} f) :=
     ⟨fun _ _ _ => { preservesLimit := inferInstance }⟩
-  haveI : PreservesFiniteColimits (ModuleCat.restrictScalars.{v} f) :=
+  have : PreservesFiniteColimits (ModuleCat.restrictScalars.{v} f) :=
     ⟨fun _ _ _ => { preservesColimit := inferInstance }⟩
-  haveI : (ModuleCat.restrictScalars.{v} f).PreservesHomology := inferInstance
+  have : (ModuleCat.restrictScalars.{v} f).PreservesHomology := inferInstance
   set F := ModuleCat.restrictScalars.{v} f with hF
   -- The short complex at `n` of the mapped complex is the `F`-image of `C.sc n`.
   calc IsZero ((((F).mapHomologicalComplex c).obj C).homology n)

@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.FiniteRepZeroModel
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: cross-universe cochain `LinearEquiv` and group-cohomology transfer
 for the Type-0 `ℤ`-model (Deliverables B (cochain) + C (group cohomology))
@@ -90,7 +92,8 @@ noncomputable def cochainEquiv (n : ℕ) :
     simp only [MulEquiv.symm_apply_apply, LinearEquiv.apply_symm_apply]
   right_inv F := by
     funext g₀
-    simp only [MulEquiv.apply_symm_apply, LinearEquiv.symm_apply_apply]
+    simp only [MulEquiv.apply_symm_apply, LinearEquiv.symm_apply_apply,
+      ]
 
 @[simp] lemma cochainEquiv_apply (n : ℕ) (f) (g₀) :
     cochainEquiv A H n f g₀ =

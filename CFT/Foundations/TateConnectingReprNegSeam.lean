@@ -177,7 +177,7 @@ theorem shiftDown_tateδ_negOne_seam_inversion (A : Rep k G)
     (tate_exact₃ hSE (-1)).mono_g (hmidn.eq_zero_of_src _)
   have hepi : Epi (tateδ hSE (-1)) :=
     (tate_exact₁ hSE (-1)).epi_f (hmidn1.eq_zero_of_tgt _)
-  haveI hiso : IsIso (tateδ hSE (-1)) :=
+  have hiso : IsIso (tateδ hSE (-1)) :=
     @isIso_of_mono_of_epi (ModuleCat k) _ _ _ _ (tateδ hSE (-1)) hmono hepi
   -- The preimage `x = δ⁻¹ ā ∈ Ĥ⁻¹(G, A)`.
   set x := (inv (tateδ hSE (-1))).hom ā with hx

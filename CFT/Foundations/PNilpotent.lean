@@ -181,7 +181,7 @@ theorem subsingleton_fixedPoints_iff
       | add x y _ _ ihx ihy => simpa [smul_add] using B.add_mem ihx ihy
       | neg x _ ihx => simpa [smul_neg] using B.neg_mem ihx
     -- The restricted `G`-action on the submodule `B`.
-    letI actB : DistribMulAction G ↥B :=
+    let actB : DistribMulAction G ↥B :=
       { smul := fun g b => ⟨g • b.1, hBinv g b.1 b.2⟩
         one_smul := fun b => Subtype.ext (one_smul G b.1)
         mul_smul := fun g h b => Subtype.ext (mul_smul g h b.1)
@@ -196,15 +196,15 @@ theorem subsingleton_fixedPoints_iff
       obtain ⟨n, hn⟩ := hA b.1
       exact ⟨n, Subtype.ext (by simpa using hn)⟩
     -- `B` is finite: finitely generated (finite orbit) and torsion (`p`-primary).
-    haveI : Finite S := hSfin.to_subtype
-    haveI hFG : AddGroup.FG ↥B := by
+    have : Finite S := hSfin.to_subtype
+    have hFG : AddGroup.FG ↥B := by
       rw [hBdef]; exact AddGroup.closure_finite_fg S
-    have hBtors : AddMonoid.IsTorsion ↥B := by
+    have hBtors : IsAddTorsion ↥B := by
       intro b
       obtain ⟨n, hn⟩ := hBprim b
       rw [isOfFinAddOrder_iff_nsmul_eq_zero]
       exact ⟨p ^ n, pow_pos (Fact.out (p := p.Prime)).pos n, hn⟩
-    haveI : Finite ↥B := AddCommGroup.finite_of_fg_torsion ↥B hBtors
+    have : Finite ↥B := AddCommGroup.finite_of_fg_isAddTorsion ↥B hBtors
     -- A `G`-fixed vector of `B` is a `G`-fixed vector of `A`, hence `0`; so `Bᴳ = 0`.
     have hBfix : Subsingleton (MulAction.fixedPoints G ↥B) := by
       refine ⟨fun x y => ?_⟩
@@ -448,7 +448,7 @@ theorem subsingleton_coinvariants_iff
       have h := hfixsub.elim (⟨x.1, x.2⟩ : Dual.fixedAddSubgroup G A) ⟨y.1, y.2⟩
       exact Subtype.ext (congrArg Subtype.val h)
     -- `A^*` is finite and `p`-primary, so the finite invariant form applies.
-    haveI : Finite (Dual A) := Dual.finite A
+    have : Finite (Dual A) := Dual.finite A
     have hDsub : Subsingleton (Dual A) :=
       subsingleton_of_subsingleton_fixedPoints_of_finite hG (Dual.isPPrimary A hA) hfix
     -- finite abelian duality is faithful: `A^* = 0` forces `A = 0`.

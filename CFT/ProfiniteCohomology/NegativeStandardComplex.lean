@@ -10,6 +10,8 @@ Authors: CFT contributors
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
 import Mathlib.RepresentationTheory.Homological.Resolution
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Part 7: the negative part of the complete standard resolution
 
@@ -93,22 +95,27 @@ transpose of the positive standard differential: insert a new coordinate at each
 position `p`, summed over the whole group, with sign `(-1)ᵖ`:
 `(σ₀,…,σ_{i-1}) ↦ ∑_p (-1)ᵖ ∑_{τ ∈ G} (σ₀,…,τ,…,σ_{i-1})`. -/
 -- blueprint.tex foundations:tate-def / profinite-cohom:deflation-chain (the norm-dual ∂₋ᵢ)
-noncomputable def negD (i : ℕ) : ((Fin i → G) →₀ k) →ₗ[k] ((Fin (i + 1) → G) →₀ k) :=
-  Finsupp.lift ((Fin (i + 1) → G) →₀ k) k (Fin i → G) fun σ =>
-    ∑ p : Fin (i + 1), ∑ τ : G, Finsupp.single (Fin.insertNth p τ σ) ((-1 : k) ^ (p : ℕ))
+noncomputable def negD (i : ℕ) :
+    MonoidAlgebra k (Fin i → G) →ₗ[k] MonoidAlgebra k (Fin (i + 1) → G) :=
+  (Finsupp.lift (MonoidAlgebra k (Fin (i + 1) → G)) k (Fin i → G) fun σ =>
+      ∑ p : Fin (i + 1), ∑ τ : G,
+        MonoidAlgebra.single (Fin.insertNth p τ σ) ((-1 : k) ^ (p : ℕ))).comp
+    (MonoidAlgebra.coeffLinearEquiv k).toLinearMap
 
 omit [Group G] in
 @[simp]
 theorem negD_single (i : ℕ) (σ : Fin i → G) (r : k) :
-    negD i (Finsupp.single σ r) =
+    negD i (MonoidAlgebra.single σ r) =
       ∑ p : Fin (i + 1), ∑ τ : G,
-        Finsupp.single (Fin.insertNth p τ σ) (r * (-1 : k) ^ (p : ℕ)) := by
-  rw [negD, Finsupp.lift_apply, Finsupp.sum_single_index]
+        MonoidAlgebra.single (Fin.insertNth p τ σ) (r * (-1 : k) ^ (p : ℕ)) := by
+  rw [negD]
+  change (Finsupp.lift _ k _ _) (Finsupp.single σ r) = _
+  rw [Finsupp.lift_apply, Finsupp.sum_single_index]
   · rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun p _ => ?_
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun τ _ => ?_
-    rw [Finsupp.smul_single, smul_eq_mul]
+    rw [MonoidAlgebra.smul_single, smul_eq_mul]
   · simp
 
 omit [CommRing k] [Group G] [Fintype G] in
@@ -136,10 +143,10 @@ theorem smul_insertNth {i : ℕ} (g : G) (p : Fin (i + 1)) (τ : G) (σ : Fin i 
 /-- Equivariance of the negative differential: `∂_{-i}` intertwines the diagonal
 `G`-actions on `k[Gⁱ]` and `k[G^{i+1}]`.  The inner sum over the whole group `G`
 is what makes the map `G`-equivariant. -/
-theorem negD_comm (i : ℕ) (g : G) (x : (Fin i → G) →₀ k) :
+theorem negD_comm (i : ℕ) (g : G) (x : MonoidAlgebra k (Fin i → G)) :
     negD i ((Representation.ofMulAction k G (Fin i → G)) g x)
       = (Representation.ofMulAction k G (Fin (i + 1) → G)) g (negD i x) := by
-  refine Finsupp.induction_linear x ?_ ?_ ?_
+  refine MonoidAlgebra.induction_linear x ?_ ?_ ?_
   · simp
   · intro f₁ f₂ h₁ h₂; simp only [map_add, h₁, h₂]
   · intro σ r
@@ -165,7 +172,7 @@ noncomputable def negDiff (i : ℕ) : negTerm k G i ⟶ negTerm k G (i + 1) :=
         exact negD_comm i g x }
 
 @[simp]
-theorem negDiff_hom_apply (i : ℕ) (x : (Fin i → G) →₀ k) :
+theorem negDiff_hom_apply (i : ℕ) (x : MonoidAlgebra k (Fin i → G)) :
     (negDiff (k := k) (G := G) i).hom x = negD i x := rfl
 
 omit [CommRing k] [Group G] [Fintype G] in
@@ -224,20 +231,19 @@ sum cancels in signs as in the simplicial identities.  Needed on the truncated
 range `i ≥ 2` (`τ_{≤-2}`) downstream. -/
 -- blueprint.tex foundations:tate-def (∂₋₍ᵢ₊₁₎ ∘ ∂₋ᵢ = 0 for the negative complex)
 theorem negD_comp_negD (i : ℕ) : (negD (k := k) (G := G) (i + 1)).comp (negD i) = 0 := by
-  apply Finsupp.lhom_ext
-  intro σ r
-  simp only [LinearMap.comp_apply, LinearMap.zero_apply]
+  refine MonoidAlgebra.lhom_ext' fun σ => LinearMap.ext_ring ?_
+  simp only [LinearMap.comp_apply, LinearMap.zero_apply, MonoidAlgebra.lsingle_apply]
   rw [negD_single, map_sum]
   simp only [map_sum, negD_single]
   -- The composite is a four-fold sum over `p, τ, q, υ`.  Group it as a sum over
   -- the pair `(p, q) : Fin (i+1) × Fin (i+2)` with the inner group sums intact.
   have hcollect :
       (∑ p : Fin (i + 1), ∑ τ : G, ∑ q : Fin (i + 2), ∑ υ : G,
-          Finsupp.single (Fin.insertNth q υ (Fin.insertNth p τ σ))
-            (r * (-1 : k) ^ (p : ℕ) * (-1 : k) ^ (q : ℕ)))
+          MonoidAlgebra.single (Fin.insertNth q υ (Fin.insertNth p τ σ))
+            ((1 : k) * (-1 : k) ^ (p : ℕ) * (-1 : k) ^ (q : ℕ)))
         = ∑ x : Fin (i + 1) × Fin (i + 2), ∑ τ : G, ∑ υ : G,
-            Finsupp.single (Fin.insertNth x.2 υ (Fin.insertNth x.1 τ σ))
-              (r * (-1 : k) ^ (x.1 : ℕ) * (-1 : k) ^ (x.2 : ℕ)) := by
+            MonoidAlgebra.single (Fin.insertNth x.2 υ (Fin.insertNth x.1 τ σ))
+              ((1 : k) * (-1 : k) ^ (x.1 : ℕ) * (-1 : k) ^ (x.2 : ℕ)) := by
     rw [Fintype.sum_prod_type]
     exact Finset.sum_congr rfl fun p _ => Finset.sum_comm
   rw [hcollect]
@@ -248,30 +254,29 @@ theorem negD_comp_negD (i : ℕ) : (negD (k := k) (G := G) (i + 1)).comp (negD i
     -- Rewrite the `(a, b)` term into the same insertion pattern as its image.
     have hA :
         (∑ τ : G, ∑ υ : G,
-            Finsupp.single (Fin.insertNth b υ (Fin.insertNth a τ σ))
-              (r * (-1 : k) ^ (a : ℕ) * (-1 : k) ^ (b : ℕ)))
+            MonoidAlgebra.single (Fin.insertNth b υ (Fin.insertNth a τ σ))
+              ((1 : k) * (-1 : k) ^ (a : ℕ) * (-1 : k) ^ (b : ℕ)))
           = ∑ τ : G, ∑ υ : G,
-              Finsupp.single
+              MonoidAlgebra.single
                 (Fin.insertNth (b.succAbove a) υ (Fin.insertNth (a.predAbove b) τ σ) :
                   Fin (i + 2) → G)
-                (r * (-1 : k) ^ (a : ℕ) * (-1 : k) ^ (b : ℕ)) :=
+                ((1 : k) * (-1 : k) ^ (a : ℕ) * (-1 : k) ^ (b : ℕ)) :=
       (Finset.sum_congr rfl fun τ _ => Finset.sum_congr rfl fun υ _ => by
         rw [insertNth_swap a b τ υ σ]).trans Finset.sum_comm
     -- The image term has coefficient `-(r·(-1)^a·(-1)^b)` on the same basis element.
-    have hcoef : r * (-1 : k) ^ ((a.predAbove b : ℕ)) * (-1 : k) ^ ((b.succAbove a : ℕ))
-        = -(r * (-1 : k) ^ (a : ℕ) * (-1 : k) ^ (b : ℕ)) := by
+    have hcoef : (1 : k) * (-1 : k) ^ ((a.predAbove b : ℕ)) * (-1 : k) ^ ((b.succAbove a : ℕ))
+        = -((1 : k) * (-1 : k) ^ (a : ℕ) * (-1 : k) ^ (b : ℕ)) := by
       rw [mul_assoc, neg_one_pow_swap]; ring
     rw [hA, hcoef]
-    simp only [Finsupp.single_neg, Finset.sum_neg_distrib, add_neg_cancel]
+    simp only [MonoidAlgebra.single_neg, Finset.sum_neg_distrib, add_neg_cancel]
   · rintro ⟨a, b⟩ _ h
     exact absurd (congrArg Prod.snd h) (Fin.succAbove_ne b a)
   · rintro ⟨a, b⟩
     exact Prod.ext (Fin.predAbove_predAbove_succAbove b a)
       (Fin.succAbove_succAbove_predAbove b a)
 
-omit [Group G] in
 @[simp]
-theorem negD_comp_negD_apply (i : ℕ) (x : (Fin i → G) →₀ k) :
+theorem negD_comp_negD_apply (i : ℕ) (x : MonoidAlgebra k (Fin i → G)) :
     negD (i + 1) (negD i x) = 0 :=
   LinearMap.congr_fun (negD_comp_negD i) x
 
@@ -280,7 +285,7 @@ theorem negDiff_comp_negDiff (i : ℕ) :
     negDiff (k := k) (G := G) i ≫ negDiff (i + 1) = 0 := by
   apply Rep.hom_ext
   ext x j
-  change (negD (i + 1) (negD i (Finsupp.single x 1))) j = 0
+  change ((negD (i + 1) (negD i (MonoidAlgebra.single x 1))).coeff) j = 0
   rw [negD_comp_negD_apply]
   simp
 

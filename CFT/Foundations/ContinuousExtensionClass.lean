@@ -7,6 +7,8 @@ import CFT.Foundations.ExtensionClassification
 import CFT.ProfiniteCohomology.ContinuousCochain
 import Mathlib.Topology.LocallyConstant.Basic
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the section 2-cocycle as a continuous 2-cocycle (case (3))
 
@@ -111,13 +113,13 @@ theorem isContinuousCochain_two_of_continuous (hA : IsDiscrete A) (φ : G × G �
     have hrw : O p =
         (fun q : G × G => (p.1⁻¹ * q.1, p.2⁻¹ * q.2)) ⁻¹'
           ((U p : Set G) ×ˢ (U p : Set G)) := by
-      ext q; simp only [hO, Set.mem_setOf_eq, Set.mem_preimage, Set.mem_prod, SetLike.mem_coe]
+      ext q; simp only [hO, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_prod, SetLike.mem_coe]
     rw [hrw]
     exact (((continuous_const.mul continuous_fst).prodMk
       (continuous_const.mul continuous_snd)).isOpen_preimage _
       ((U p).isOpen.prod (U p).isOpen))
   have hOmem : ∀ p, p ∈ O p := by
-    intro p; simp only [hO, Set.mem_setOf_eq, inv_mul_cancel]; exact ⟨one_mem _, one_mem _⟩
+    intro p; simp only [hO, Set.mem_ofPred_eq, inv_mul_cancel]; exact ⟨one_mem _, one_mem _⟩
   have hcover : (Set.univ : Set (G × G)) ⊆ ⋃ p, O p :=
     fun q _ => Set.mem_iUnion.2 ⟨q, hOmem q⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover O hOopen hcover
@@ -129,7 +131,7 @@ theorem isContinuousCochain_two_of_continuous (hA : IsDiscrete A) (φ : G × G �
   have hP1 : (1 : G) ∈ P := by
     refine ⟨?_, ?_⟩
     · simp only [Set.mem_iInter]; intro p _; exact SetLike.mem_coe.mpr (one_mem _)
-    · simp only [Set.mem_iInter, Set.mem_setOf_eq]; intro p _; simp
+    · simp only [Set.mem_iInter, Set.mem_ofPred_eq]; intro p _; simp
   obtain ⟨V, hV⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hPopen hP1
   -- Helper: elements of `V` lie in every `U p` for `p ∈ s`.
   have hVU : ∀ (p : G × G), p ∈ s → ∀ g ∈ V, g ∈ U p := by
@@ -202,10 +204,10 @@ theorem isContinuousCochain_one_of_continuous (hA : IsDiscrete A) (φ : (Fin 1 �
   have hOopen : ∀ x, IsOpen (O x) := by
     intro x
     have hrw : O x = (fun q => x⁻¹ * q) ⁻¹' (U x : Set G) := by
-      ext q; simp only [hO, Set.mem_setOf_eq, Set.mem_preimage, SetLike.mem_coe]
+      ext q; simp only [hO, Set.mem_ofPred_eq, Set.mem_preimage, SetLike.mem_coe]
     rw [hrw]; exact (U x).isOpen.preimage (continuous_const.mul continuous_id)
   have hOmem : ∀ x, x ∈ O x := by
-    intro x; simp only [hO, Set.mem_setOf_eq, inv_mul_cancel]; exact one_mem _
+    intro x; simp only [hO, Set.mem_ofPred_eq, inv_mul_cancel]; exact one_mem _
   have hcover : (Set.univ : Set G) ⊆ ⋃ x, O x :=
     fun q _ => Set.mem_iUnion.2 ⟨q, hOmem q⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover O hOopen hcover
@@ -216,7 +218,7 @@ theorem isContinuousCochain_one_of_continuous (hA : IsDiscrete A) (φ : (Fin 1 �
   have hP1 : (1 : G) ∈ P := by
     refine ⟨?_, ?_⟩
     · simp only [Set.mem_iInter]; intro x _; exact SetLike.mem_coe.mpr (one_mem _)
-    · simp only [Set.mem_iInter, Set.mem_setOf_eq]; intro x _; simp
+    · simp only [Set.mem_iInter, Set.mem_ofPred_eq]; intro x _; simp
   obtain ⟨V, hV⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hPopen hP1
   have hVU : ∀ x, x ∈ s → ∀ g ∈ V, g ∈ U x := by
     intro x hx g hg

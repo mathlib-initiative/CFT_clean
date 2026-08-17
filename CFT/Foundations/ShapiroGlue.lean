@@ -12,6 +12,8 @@ import CFT.Foundations.Induced
 import CFT.Foundations.ChangeOfGroup
 import CFT.Foundations.ExtResolutionComparison
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: Shapiro glue
 
@@ -209,7 +211,7 @@ theorem cochainsMap_comp_inhomogeneousCochainsIso_hom {H : Type u} [Group H]
   have eval : ∀ (C : Rep k H) (y : (Fin i → H) → C) (j : Fin i → H),
       Rep.Hom.hom
           (ModuleCat.Hom.hom ((groupCohomology.inhomogeneousCochainsIso C).hom.f i) y)
-          (Finsupp.single j (Finsupp.single 1 1)) = y j :=
+          (Finsupp.single j (MonoidAlgebra.single 1 1)) = y j :=
     fun C y j =>
       congrFun (LinearEquiv.apply_symm_apply (Rep.freeLiftLEquiv k H (Fin i → H) C) y) j
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply, linYonedaMap]
@@ -220,7 +222,7 @@ theorem cochainsMap_comp_inhomogeneousCochainsIso_hom {H : Type u} [Group H]
     Function.comp_apply]
   change _ =
     ((groupCohomology.inhomogeneousCochainsIso A).hom.f i x ≫ f)
-      (Finsupp.single j (Finsupp.single 1 1))
+      (Finsupp.single j (MonoidAlgebra.single 1 1))
   rw [Rep.comp_apply, eval A x j]
   rfl
 
@@ -342,14 +344,14 @@ theorem groupCohomologyIsoExt_inv_naturality' {H : Type u} [Group H] {A B : Rep 
   calc ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫
           (groupCohomologyIsoExt B n).inv
       = ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫ eB.hom ≫ qB.inv := by
-        rw [hgB]; rfl
+        rw [hgB]
     _ = (((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f ≫ eB.hom) ≫ qB.inv := by
         rw [Category.assoc]
     _ = (eA.hom ≫ HLY) ≫ qB.inv := by rw [sqb]
     _ = eA.hom ≫ HLY ≫ qB.inv := by rw [Category.assoc]
     _ = eA.hom ≫ qA.inv ≫ Hcm := by rw [step]
     _ = (eA.hom ≫ qA.inv) ≫ Hcm := by rw [Category.assoc]
-    _ = (groupCohomologyIsoExt A n).inv ≫ Hcm := by rw [hgA]; rfl
+    _ = (groupCohomologyIsoExt A n).inv ≫ Hcm := by rw [hgA]
 /-- **Sub-square (groupCohomologyIsoExt naturality).** The comparison
 `groupCohomologyIsoExt : Hⁿ(G, -) ≅ Extⁿ(k, -)` is natural in the coefficient
 module: the `Ext`-bifunctor action in its second variable corresponds, across
@@ -384,7 +386,6 @@ theorem groupCohomologyIso_inv_naturality_general
   simp only [groupCohomologyIso, Iso.trans_inv, Category.assoc]
   rw [reassoc_of% hii]
   rw [hi]
-  rfl
 
 /-- **G-side glue (identity group map), general resolution.** For any group `G`,
 any projective resolution `P` of the trivial representation, coefficient
@@ -402,7 +403,6 @@ theorem map_eq_groupCohomologyIso (P : ProjectiveResolution (Rep.trivial k G k))
   have h := groupCohomologyIso_inv_naturality_general P f n
   -- `groupCohomology.map (id) f n = homologyMap (cochainsMap (id) f) n` definitionally.
   rw [← Iso.inv_comp_eq, h]
-  rfl
 
 /-- The coefficient functor `A ↦ (shRes H).complex.linearYonedaObj k A` packaged as a
 genuine functor `Rep k H ⥤ CochainComplex (ModuleCat k) ℕ`. Its action on morphisms is
@@ -443,9 +443,9 @@ theorem shRes_linearYonedaObj_map_shortExact (H : Subgroup G)
   apply HomologicalComplex.shortExact_of_degreewise_shortExact
   intro i
   rw [← ShortComplex.map_comp]
-  haveI := hY.mono_f
-  haveI := hY.epi_g
-  haveI : Projective ((shRes (k := k) H).complex.X i) := (shRes (k := k) H).projective i
+  have := hY.mono_f
+  have := hY.epi_g
+  have : Projective ((shRes (k := k) H).complex.X i) := (shRes (k := k) H).projective i
   apply ModuleCat.shortComplex_shortExact
   · -- exactness in the middle: `φ ≫ Y.g = 0 ↔ φ` factors through `Y.f`
     intro φ
@@ -473,18 +473,18 @@ noncomputable def barChangeOfGroupComp (H : Subgroup G) (i : ℕ) :
     Rep.free k ↥H (Fin i → ↥H) ⟶ Rep.res H.subtype (Rep.free k G (Fin i → G)) :=
   (Rep.freeLiftLEquiv k ↥H (Fin i → ↥H)
       (Rep.res H.subtype (Rep.free k G (Fin i → G)))).symm
-    (fun g : Fin i → ↥H => single (⇑H.subtype ∘ g) (single (1 : G) (1 : k)))
+    (fun g : Fin i → ↥H => single (⇑H.subtype ∘ g) (MonoidAlgebra.single (1 : G) (1 : k)))
 
 open Finsupp in
 set_option backward.isDefEq.respectTransparency false in
 /-- Value of `barChangeOfGroupComp` on a general generator `single c (single h r)`.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) -/
 lemma barChangeOfGroupComp_gen (H : Subgroup G) (i : ℕ) (g : Fin i → ↥H) :
-    (barChangeOfGroupComp H i).hom (single g (single (1 : ↥H) (1 : k))) =
-      single (⇑H.subtype ∘ g) (single (1 : G) (1 : k)) := by
+    (barChangeOfGroupComp H i).hom (single g (MonoidAlgebra.single (1 : ↥H) (1 : k))) =
+      single (⇑H.subtype ∘ g) (MonoidAlgebra.single (1 : G) (1 : k)) := by
   have key : Rep.freeLiftLEquiv k ↥H (Fin i → ↥H)
       (Rep.res H.subtype (Rep.free k G (Fin i → G))) (barChangeOfGroupComp H i) g
-      = single (⇑H.subtype ∘ g) (single (1 : G) (1 : k)) :=
+      = single (⇑H.subtype ∘ g) (MonoidAlgebra.single (1 : G) (1 : k)) :=
     congrFun ((Rep.freeLiftLEquiv k ↥H (Fin i → ↥H)
       (Rep.res H.subtype (Rep.free k G (Fin i → G)))).apply_symm_apply _) g
   simp only [Rep.freeLiftLEquiv, LinearEquiv.trans_apply,
@@ -498,18 +498,20 @@ derived from the generator formula via `H`-equivariance (`hom_comm_apply`).
 -- blueprint.tex foundations:shapiro (Prop. 1.13) -/
 lemma barChangeOfGroupComp_apply (H : Subgroup G) (i : ℕ) (c : Fin i → ↥H)
     (h : ↥H) (r : k) :
-    (barChangeOfGroupComp H i).hom (single c (single h r)) =
-      single (⇑H.subtype ∘ c) (single (H.subtype h) r) := by
-  have hsplit : (single c (single h r) : (Fin i → ↥H) →₀ ↥H →₀ k)
-      = r • (Rep.free k ↥H (Fin i → ↥H)).ρ h (single c (single 1 1)) := by
+    (barChangeOfGroupComp H i).hom (single c (MonoidAlgebra.single h r)) =
+      single (⇑H.subtype ∘ c) (MonoidAlgebra.single (H.subtype h) r) := by
+  have hsplit : (single c (MonoidAlgebra.single h r) :
+        (Fin i → ↥H) →₀ MonoidAlgebra k ↥H)
+      = r • (Rep.free k ↥H (Fin i → ↥H)).ρ h
+          (single c (MonoidAlgebra.single (1 : ↥H) (1 : k))) := by
     rw [show (Rep.free k ↥H (Fin i → ↥H)).ρ = Representation.free k ↥H (Fin i → ↥H) from rfl,
       Representation.free_single_single, mul_one, Finsupp.smul_single,
-      Finsupp.smul_single, smul_eq_mul, mul_one]
+      MonoidAlgebra.smul_single, smul_eq_mul, mul_one]
   rw [hsplit, map_smul, hom_comm_apply, barChangeOfGroupComp_gen,
     Rep.coe_res_obj_ρ',
     show (Rep.free k G (Fin i → G)).ρ = Representation.free k G (Fin i → G) from rfl,
     Representation.free_single_single, mul_one, Finsupp.smul_single,
-    Finsupp.smul_single, smul_eq_mul, mul_one]
+    MonoidAlgebra.smul_single, smul_eq_mul, mul_one]
 
 open Finsupp in
 set_option backward.isDefEq.respectTransparency false in
@@ -539,9 +541,10 @@ lemma barChangeOfGroupComp_comm (H : Subgroup G) (j : ℕ) :
     Representation.IntertwiningMap.comp_apply,
     barChangeOfGroupComp_gen]
   -- `((resFunctor H.subtype).map d).hom z = d.hom z` definitionally.
-  change (Rep.barComplex.d k G j).hom (single (⇑H.subtype ∘ x) (single 1 1))
+  change (Rep.barComplex.d k G j).hom
+        (single (⇑H.subtype ∘ x) (MonoidAlgebra.single 1 1))
       = (barChangeOfGroupComp H j).hom
-          ((Rep.barComplex.d k ↥H j).hom (single x (single 1 1)))
+          ((Rep.barComplex.d k ↥H j).hom (single x (MonoidAlgebra.single 1 1)))
   rw [Rep.barComplex.d_single, Rep.barComplex.d_single, map_add, map_sum,
     barChangeOfGroupComp_apply]
   congr 1
@@ -576,8 +579,8 @@ element `g : Fin i → ↥H` of the bar resolution it returns the generator
 -- blueprint.tex foundations:shapiro (Prop. 1.13) -/
 theorem barChangeOfGroupChainMap_gen (H : Subgroup G) (i : ℕ) (g : Fin i → ↥H) :
     ((barChangeOfGroupChainMap H).f i).hom
-        (Finsupp.single g (Finsupp.single (1 : ↥H) (1 : k)))
-      = Finsupp.single (H.subtype ∘ g) (Finsupp.single (1 : G) (1 : k)) := by
+        (Finsupp.single g (MonoidAlgebra.single (1 : ↥H) (1 : k)))
+      = Finsupp.single (H.subtype ∘ g) (MonoidAlgebra.single (1 : G) (1 : k)) := by
   exact barChangeOfGroupComp_gen H i g
 
 section Augmentation
@@ -593,19 +596,37 @@ generator `single (fun _ => 1) 1`. This unfolds the monoidal linearization blob
 `LaxMonoidal.μ`) underlying `diagonalSuccIsoFree`.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) -/
 theorem diagonalSuccIsoFree_inv_single_gen (c : Fin 0 → G') :
-    (Rep.diagonalSuccIsoFree k G' 0).inv.hom (single c (single (1 : G') 1))
-      = single (fun _ : Fin 1 => (1 : G')) (1 : k) := by
-  simp only [diagonalSuccIsoFree, Iso.trans_inv, Rep.hom_comp,
-    Representation.IntertwiningMap.comp_apply]
-  simp only [Nat.reduceAdd, mkIso_inv, ConcreteCategory.hom_ofHom, Action.tensorObj_V,
-    Functor.mapIso_inv, tensor_V, tensor_ρ, Iso.symm_inv, Functor.Monoidal.μIso_hom, μ_hom,
-    MonoidalCategory.tensorIso_inv, hom_tensorHom, Representation.Equiv.coe_toIntertwiningMap,
-    Representation.leftRegularTensorTrivialIsoFree_symm_apply_single_single,
-    Representation.IntertwiningMap.tensor_apply, Representation.linearizeTrivialIso_symm_apply]
-  erw [Representation.LinearizeMonoidal.μ_apply_single_single]
-  rw [one_mul]
-  erw [Representation.linearizeMap_single]
-  erw [Action.diagonalSuccIsoTensorTrivial_inv_hom_apply]
+    (Rep.diagonalSuccIsoFree k G' 0).inv.hom
+        (single c (MonoidAlgebra.single (1 : G') (1 : k)))
+      = MonoidAlgebra.single (fun _ : Fin 1 => (1 : G')) (1 : k) := by
+  -- The generator formula for `(diagonalSuccIsoFree _ _ m).inv`; this is the argument Mathlib
+  -- runs inline (as the local `have H`) in `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`
+  -- (`Mathlib/RepresentationTheory/Homological/Resolution.lean`), specialized to `m = 0`.
+  have key : (Rep.diagonalSuccIsoFree k G' 0).inv.hom
+        (single c (MonoidAlgebra.single (1 : G') (1 : k)))
+      = MonoidAlgebra.single ((1 : G') • Fin.partialProd c) (1 : k) := by
+    simp only [diagonalSuccIsoFree, diagonalSuccIsoTensorTrivial, Iso.trans_inv, Rep.hom_comp,
+      Representation.IntertwiningMap.comp_apply]
+    -- in-context `have`: at `Action` carriers, only locally re-elaborated statements key-match
+    have step1 : (Rep.Hom.hom (Rep.leftRegularTensorTrivialIsoFree k G' (Fin 0 → G')).inv)
+          (single c (MonoidAlgebra.single (1 : G') (1 : k)))
+        = MonoidAlgebra.single (1 : G') (1 : k) ⊗ₜ[k] MonoidAlgebra.single c (1 : k) :=
+      Representation.leftRegularTensorTrivialIsoFree_symm_apply_single_single c 1 1
+    rw [step1]
+    simp only [mkIso_inv, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm,
+      LinearEquiv.refl_symm, ConcreteCategory.hom_ofHom, Action.tensorObj_V, 
+      Functor.mapIso_inv, tensor_V, tensor_ρ, Iso.symm_inv, Functor.Monoidal.μIso_hom, μ_hom,
+      MonoidalCategory.tensorIso_inv, Representation.linearizeTrivialIso, hom_tensorHom,
+      Representation.IntertwiningMap.tensor_apply, Representation.Equiv.coe_toIntertwiningMap,
+      Representation.Equiv.mk_apply, LinearEquiv.refl_apply]
+    have key₁ := Representation.linearizeMap_single (k := k)
+      (Action.diagonalSuccIsoTensorTrivial G' 0).inv ((1 : G'), c) ((1 : k) * 1)
+    have key₂ := Representation.LinearizeMonoidal.μ_apply_single_single (k := k)
+      (X := Action.leftRegular G') (Y := Action.trivial G' (Fin 0 → G')) (1 : G') c 1 1
+    have hinv := Action.diagonalSuccIsoTensorTrivial_inv_hom_apply (G := G') (n := 0) (1 : G') c
+    exact ((congrArg (fun z => (Representation.linearizeMap
+      (Action.diagonalSuccIsoTensorTrivial G' 0).inv) z) key₂).trans key₁).trans (by simp [hinv])
+  rw [key]
   congr 1
   funext i
   fin_cases i
@@ -620,7 +641,8 @@ set_option backward.isDefEq.respectTransparency false in
 `εToSingle₀.f 0 = standardComplex.ε = Finsupp.linearCombination k (fun _ => 1)`.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) -/
 theorem barResolution_augmentation_single (c : Fin 0 → G') :
-    ((Rep.barResolution k G').π.f 0).hom (single c (single (1 : G') 1)) = (1 : k) := by
+    ((Rep.barResolution k G').π.f 0).hom
+        (single c (MonoidAlgebra.single (1 : G') (1 : k))) = (1 : k) := by
   rw [show (Rep.barResolution k G').π.f 0
       = (Rep.barComplex.isoStandardComplex k G').hom.f 0
           ≫ (Rep.standardComplex.εToSingle₀ k G').f 0 from rfl,
@@ -630,6 +652,8 @@ theorem barResolution_augmentation_single (c : Fin 0 → G') :
   erw [diagonalSuccIsoFree_inv_single_gen]
   have hεf : (Rep.standardComplex.εToSingle₀ k G').f 0 = Rep.standardComplex.ε k G' :=
     ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
+  -- `ε` now factors through `MonoidAlgebra.coeffLinearEquiv`, so `linearCombination_single`
+  -- only fires after `coeff_single`; `simp` with `ε` unfolded does both.
   rw [hεf, Rep.standardComplex.ε]
   erw [Finsupp.linearCombination_single]
   simp
@@ -651,17 +675,18 @@ theorem barChangeOfGroupChainMap_lifts_id (H : Subgroup G) :
   apply Rep.free_ext
   intro x
   change ((shRes H).π.f 0).hom
-        ((barChangeOfGroupComp H 0).hom (single x (single 1 1)))
-      = ((Rep.barResolution k ↥H).π.f 0).hom (single x (single 1 1))
+        ((barChangeOfGroupComp H 0).hom (single x (MonoidAlgebra.single 1 1)))
+      = ((Rep.barResolution k ↥H).π.f 0).hom (single x (MonoidAlgebra.single 1 1))
   rw [barChangeOfGroupComp_gen]
   simp only [shRes, Functor.mapProjectiveResolution_π, HomologicalComplex.comp_f,
     Functor.mapHomologicalComplex_map_f, Rep.hom_comp,
     Representation.IntertwiningMap.comp_apply]
-  simp only [Rep.hom_ofHom, HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
+  simp only [HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
     Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   -- the `resFunctor`/`singleObjXSelf` wrappers are identities up to defeq
-  change ((Rep.barResolution k G).π.f 0).hom (single (⇑H.subtype ∘ x) (single 1 1))
-      = ((Rep.barResolution k ↥H).π.f 0).hom (single x (single 1 1))
+  change ((Rep.barResolution k G).π.f 0).hom
+        (single (⇑H.subtype ∘ x) (MonoidAlgebra.single 1 1))
+      = ((Rep.barResolution k ↥H).π.f 0).hom (single x (MonoidAlgebra.single 1 1))
   rw [barResolution_augmentation_single, barResolution_augmentation_single]
 
 /-- **The covariant `Ext`-level connecting map `δ^Ext`.** For a short exact
@@ -702,7 +727,6 @@ theorem isoExt_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep k ↥H)}
       (shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1) rfl ≫
         ((shRes H).isoExt (n + 1) Y.X₁).inv := by
   rw [extδ, Iso.inv_hom_id_assoc]
-  rfl
 
 /-- Application formula for `linYonedaPrecomp`: on a degree-`i` element (a hom
 `g : Q.complex.X i ⟶ Y` out of the resolution) it is precomposition with `φ.f i`.
@@ -734,13 +758,13 @@ theorem cochainsMap_subtype_chainId (B : Rep k G) (H : Subgroup G) :
   have eval : ∀ (C : Rep k ↥H) (y : (Fin i → ↥H) → C) (j : Fin i → ↥H),
       Rep.Hom.hom (ModuleCat.Hom.hom
           ((groupCohomology.inhomogeneousCochainsIso C).hom.f i) y)
-        (Finsupp.single j (Finsupp.single 1 1)) = y j :=
+        (Finsupp.single j (MonoidAlgebra.single 1 1)) = y j :=
     fun C y j => congrFun (LinearEquiv.apply_symm_apply
       (Rep.freeLiftLEquiv k ↥H (Fin i → ↥H) C) y) j
   have evalG : ∀ (y : (Fin i → G) → B) (j : Fin i → G),
       Rep.Hom.hom (ModuleCat.Hom.hom
           ((groupCohomology.inhomogeneousCochainsIso B).hom.f i) y)
-        (Finsupp.single j (Finsupp.single 1 1)) = y j :=
+        (Finsupp.single j (MonoidAlgebra.single 1 1)) = y j :=
     fun y j => congrFun (LinearEquiv.apply_symm_apply
       (Rep.freeLiftLEquiv k G (Fin i → G) B) y) j
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
@@ -983,9 +1007,9 @@ theorem resLinYonedaFunctor_map_shortExact (P : ProjectiveResolution (Rep.trivia
   apply HomologicalComplex.shortExact_of_degreewise_shortExact
   intro i
   rw [← ShortComplex.map_comp]
-  haveI := hY.mono_f
-  haveI := hY.epi_g
-  haveI : Projective (P.complex.X i) := P.projective i
+  have := hY.mono_f
+  have := hY.epi_g
+  have : Projective (P.complex.X i) := P.projective i
   apply ModuleCat.shortComplex_shortExact
   · intro φ
     constructor
@@ -1059,8 +1083,7 @@ theorem shRes_homologyπ_comp_groupCohomologyIso_inv_H0Iso (H : Subgroup G)
   refine homologyπ_comp_groupCohomologyIso_inv_H0Iso A (shRes H)
     (ProjectiveResolution.lift (𝟙 (Rep.trivial k ↥H k))
       (Rep.barResolution k ↥H) (shRes H)) ?_
-  simpa using ProjectiveResolution.lift_commutes_zero (𝟙 (Rep.trivial k ↥H k))
-    (Rep.barResolution k ↥H) (shRes H)
+  simp
 
 end CFT.Foundations
 

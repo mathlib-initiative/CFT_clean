@@ -362,7 +362,7 @@ theorem contCochainPost_surjective (π : M ⟶ N)
   intro Y
   obtain ⟨U, hc, hv⟩ := Y.2
   -- `Q = G/U` is finite because `U` is open in the compact group `G`.
-  haveI hQfin : Finite (G ⧸ (U : Subgroup G)) :=
+  have hQfin : Finite (G ⧸ (U : Subgroup G)) :=
     Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.isOpen
   -- a set-theoretic section of the surjection `π` on the level of elements
   set g₀ : N → M := Function.surjInv hπ with hg₀
@@ -392,7 +392,7 @@ theorem contCochainPost_surjective (π : M ⟶ N)
     U.isOpen.inter (isOpen_iInter_of_finite fun c => hM (w c))
   have hP1 : (1 : G) ∈ P := by
     refine ⟨U.one_mem, ?_⟩
-    simp only [Set.mem_iInter, Set.mem_setOf_eq, map_one, Module.End.one_apply, imp_true_iff]
+    simp only [Set.mem_iInter, Set.mem_ofPred_eq, map_one, Module.End.one_apply, imp_true_iff]
   obtain ⟨V, hV⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hPopen hP1
   -- `z` is a continuous cochain with witness `V`.
   have hzmem : z ∈ contCochainSubmodule M n := by
@@ -408,7 +408,7 @@ theorem contCochainPost_surjective (π : M ⟶ N)
       intro σ g hg
       have hgP := hV (SetLike.mem_coe.mpr hg)
       have := hgP.2
-      simp only [Set.mem_iInter, Set.mem_setOf_eq] at this
+      simp only [Set.mem_iInter, Set.mem_ofPred_eq] at this
       exact this (fun i => QuotientGroup.mk (σ i))
   -- `z` is a lift of `z''`.
   refine ⟨⟨z, hzmem⟩, ?_⟩
@@ -630,8 +630,8 @@ theorem cochainInflationMap_comp_contCochainInflation {V U : OpenNormalSubgroup 
       (cochainInflationMap_comp_canonicalChainInf (M := M) h))
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.coe_comp,
     Function.comp_apply] at hg
-  simp only [HomologicalComplex.comp_f, contCochainInflation, ModuleCat.hom_comp,
-    LinearMap.coe_comp, Function.comp_apply]
+  simp only [HomologicalComplex.comp_f, contCochainInflation, 
+    ]
   exact hg
 
 variable (M)
@@ -773,7 +773,7 @@ noncomputable def contCochainsMap {A' : Rep k H} {B' : Rep k G}
     have hkey := congrArg (fun ψ => (ModuleCat.Hom.hom ψ) x.val) key
     simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at hkey
     -- Unfold both restricted maps.
-    simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply,
+    simp only [
       contCoboundary, contCoboundaryMap, contCochainsMapMap]
     exact hkey
 

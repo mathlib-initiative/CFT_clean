@@ -11,6 +11,8 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.ProfiniteCohomology.TateCohomologyZero
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: degree-`0` module presentation of the standard Hom bridge
 
@@ -224,7 +226,6 @@ theorem tateZeroπ_comp_homologyMap_tateComplexStandardHomIso (B : Rep k H) :
     simp only [standardHomScZeroIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv,
       ShortComplex.homologyMapIso_hom, ShortComplex.homologyMap_comp, Category.assoc]
     erw [reassoc_of% hnat, Category.assoc, reassoc_of% hc]
-    rfl
   -- Rearranged: `homologyMap f = (tateCohomologyZeroIso B).hom ≫ (standardHomZeroIso B).inv`.
   have hmap :
       (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).map
@@ -233,6 +234,5 @@ theorem tateZeroπ_comp_homologyMap_tateComplexStandardHomIso (B : Rep k H) :
     exact (Iso.eq_comp_inv _).mpr hkey
   rw [CFT.ProfiniteCohomology.tateZeroπ, standardHomZeroπ, Category.assoc]
   erw [hmap, Iso.inv_hom_id_assoc]
-  rfl
 
 end CFT.Foundations

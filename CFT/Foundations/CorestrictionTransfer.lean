@@ -6,6 +6,8 @@ Authors: CFT contributors
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
 import CFT.Foundations.Corestriction
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the transfer norm `N` on Hom-modules (corestriction, ingredient (b))
 
@@ -180,7 +182,7 @@ noncomputable abbrev barZero : Rep k G := Rep.free k G (Fin 0 → G)
 the image of `1 ∈ k[G]` under `free k G (Fin 0 → G) ≅ k[G]`.  The `k[G]`-Hom evaluation
 isomorphism `Hom_{k[G]}(k[G], A) ≅ A` is `φ ↦ φ.hom barGen`. -/
 noncomputable def barGen : (barZero (k := k) (G := G)).V :=
-  Finsupp.single Fin.elim0 (Finsupp.single 1 1)
+  Finsupp.single Fin.elim0 (MonoidAlgebra.single 1 1)
 
 -- blueprint.tex foundations:cor (degree-0: the coinduced diagonal section `A → Hom_H(k[G], res A)`)
 /-- The underlying `k`-linear map of the coinduced diagonal section: for `a ∈ A`,
@@ -190,14 +192,20 @@ noncomputable def barGen : (barZero (k := k) (G := G)).V :=
 `Hom_{k[H]}(k[G], res A) ≅ A` used in the degree-0 recovery. -/
 noncomputable def corTransversalSectionLin (a : A.V) : (barZero (k := k) (G := G)).V →ₗ[k] A.V :=
   Finsupp.lsum k fun _ : (Fin 0 → G) =>
-    Finsupp.lsum k fun g : G =>
-      LinearMap.toSpanSingleton k A.V (A.ρ (g * (rep (Quotient.mk _ g))⁻¹) a)
+    (Finsupp.lsum k fun g : G =>
+      LinearMap.toSpanSingleton k A.V (A.ρ (g * (rep (Quotient.mk _ g))⁻¹) a)) ∘ₗ
+        (MonoidAlgebra.coeffLinearEquiv k).toLinearMap
 
 omit [Fintype (G ⧸ H)] in
 theorem corTransversalSectionLin_single (a : A.V) (i : Fin 0 → G) (g : G) (r : k) :
-    corTransversalSectionLin A H rep a (Finsupp.single i (Finsupp.single g r))
+    corTransversalSectionLin A H rep a (Finsupp.single i (MonoidAlgebra.single g r))
       = r • A.ρ (g * (rep (Quotient.mk _ g))⁻¹) a := by
-  simp only [corTransversalSectionLin, Finsupp.lsum_single, LinearMap.toSpanSingleton_apply]
+  simp only [corTransversalSectionLin, Finsupp.lsum_single]
+  -- `(MonoidAlgebra.single g r).coeff` is `Finsupp.single g r` definitionally.
+  change (Finsupp.lsum k fun x : G =>
+      LinearMap.toSpanSingleton k A.V (A.ρ (x * (rep (Quotient.mk _ x))⁻¹) a))
+        (Finsupp.single g r) = _
+  simp only [Finsupp.lsum_single, LinearMap.toSpanSingleton_apply]
 
 set_option linter.unusedSectionVars false in
 include hrep in
@@ -212,14 +220,14 @@ theorem corTransversalSectionLin_intertwine (a : A.V) (h : H) (v : (barZero (k :
   suffices hmap : (corTransversalSectionLin A H rep a) ∘ₗ (Rep.res H.subtype barZero).ρ h
       = (Rep.res H.subtype A).ρ h ∘ₗ (corTransversalSectionLin A H rep a) by
     exact congr($hmap v)
-  refine Finsupp.lhom_ext' (fun i => Finsupp.lhom_ext (fun g r => ?_))
+  refine Finsupp.lhom_ext' (fun i => MonoidAlgebra.lhom_ext' (fun g => LinearMap.ext_ring ?_))
   -- `mk (h * g) = mk g` since `h ∈ H`.
   have hcoset : Quotient.mk (QuotientGroup.rightRel H) ((h : G) * g)
       = Quotient.mk _ g := by
     refine Quotient.sound (QuotientGroup.rightRel_apply.mpr ?_)
     simp
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, MonoidHom.comp_apply,
-    Subgroup.coe_subtype, Representation.free_single_single]
+  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Finsupp.lsingle_apply,
+    MonoidHom.comp_apply, Subgroup.coe_subtype, Representation.free_single_single]
   rw [corTransversalSectionLin_single, corTransversalSectionLin_single, map_smul]
   congr 1
   rw [hcoset, ← Module.End.mul_apply, ← map_mul]
@@ -246,7 +254,7 @@ omit [Fintype (G ⧸ H)] in
 theorem corTransversalSection_apply_repGen (a : A.V)
     (q : Quotient (QuotientGroup.rightRel H)) :
     (corTransversalSection A H rep hrep a).hom
-        (Finsupp.single Fin.elim0 (Finsupp.single (rep q) 1)) = a := by
+        (Finsupp.single Fin.elim0 (MonoidAlgebra.single (rep q) 1)) = a := by
   rw [corTransversalSection_hom, corTransversalSectionLin_single, one_smul, hrep]
   simp
 
@@ -258,7 +266,7 @@ transfer norm `corHomNorm f` at the `k[G]`-generator `barGen` is the coset sum
 theorem corHomNorm_barGen (f : Rep.res H.subtype barZero ⟶ Rep.res H.subtype A) :
     (corHomNorm A H rep hrep barZero f).hom barGen
       = Finset.univ.sum fun q : Quotient (QuotientGroup.rightRel H) =>
-          A.ρ (rep q)⁻¹ (f.hom (Finsupp.single Fin.elim0 (Finsupp.single (rep q) 1))) := by
+          A.ρ (rep q)⁻¹ (f.hom (Finsupp.single Fin.elim0 (MonoidAlgebra.single (rep q) 1))) := by
   rw [corHomNorm_hom_apply, corHomNormLin_apply]
   refine Finset.sum_congr rfl fun q _ => ?_
   congr 2

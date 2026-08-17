@@ -5,6 +5,8 @@ Authors: CFT contributors
 -/
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the Shapiro `indIso` degree-`n` fold lemma
 

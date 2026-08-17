@@ -12,6 +12,8 @@ import Mathlib.Algebra.Module.Injective
 import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.CategoryTheory.Abelian.ShortExact
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Contravariant internal-hom `Hom(-, V)` of a short complex (`triviality:p-elementary`)
 
@@ -78,7 +80,7 @@ lemma ihomPrecomp_hom {N M : Rep k G} (i : N ⟶ M) (V : Rep k G) (φ : M.V →�
     Representation.IntertwiningMap.toLinearMap_lTensor,
     Representation.IntertwiningMap.toLinearMap_rTensor,
     LinearMap.coe_comp, Function.comp_apply] at h2
-  rw [LinearMap.lTensor_tmul, LinearMap.rTensor_tmul] at h2
+  -- `lTensor_tmul`/`rTensor_tmul` are `rfl`; `exact` absorbs them definitionally.
   simp only [ihomPrecomp]
   exact h2
 
@@ -107,7 +109,6 @@ lemma ihomPrecomp_add {N M : Rep k G} (i i' : N ⟶ M) (V : Rep k G) :
   rw [ihomPrecomp_hom, Rep.add_hom, Representation.IntertwiningMap.add_toLinearMap,
     LinearMap.comp_add, Rep.add_hom, Representation.IntertwiningMap.add_toLinearMap,
     LinearMap.add_apply, ihomPrecomp_hom, ihomPrecomp_hom]
-  rfl
 
 /-- **Additivity: finite sum of morphisms.** `ihomPrecomp` commutes with finite
 sums in its morphism argument. -/

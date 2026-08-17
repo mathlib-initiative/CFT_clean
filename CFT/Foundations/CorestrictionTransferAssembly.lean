@@ -89,9 +89,9 @@ theorem coindResTrace_realizes_cor_chain (A : Rep k G) (H : Subgroup G)
       = HomologicalComplex.homologyMap (CFT.Foundations.corCochainMap A H) n := by
   -- `coindResShapiroCochain`/H2core need `Fintype G`; derive it from `Fintype ↥H`
   -- and the finite index `Fintype (G ⧸ H)`.
-  haveI : Finite G :=
+  have : Finite G :=
     Finite.of_equiv _ (Subgroup.groupEquivQuotientProdSubgroup (s := H)).symm
-  haveI : Fintype G := Fintype.ofFinite G
+  have : Fintype G := Fintype.ofFinite G
   -- **H1**, restated at the unfolded resolution `(resFunctor).mapProjectiveResolution`
   -- (defeq to `shRes H`) so it matches the goal syntactically.
   have H1 :
@@ -189,9 +189,9 @@ theorem coindResTrace_realizes_cor (A : Rep k G) (H : Subgroup G)
   -- `coindResTrace_realizes_cor_chain`.  Unfold `cor`, `functor.map`, and
   -- `coindIso.inv`, then the goal is definitionally the chain identity.
   rw [CFT.Foundations.cor, ← coindResTrace_realizes_cor_chain A H n]
-  simp only [groupCohomology.coindIso, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv,
-    HomologicalComplex.homologyFunctor_map, groupCohomology.functor_map, groupCohomology.map,
-    Category.assoc]
+  simp only [groupCohomology.coindIso, 
+    groupCohomology.functor_map, groupCohomology.map,
+    ]
   rfl
 
 end CFT.Foundations

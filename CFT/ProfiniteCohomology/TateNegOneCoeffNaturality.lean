@@ -5,6 +5,8 @@ Authors: CFT contributors
 -/
 import CFT.ProfiniteCohomology.TateNegOneNaturality
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -260,7 +262,6 @@ theorem tateNegOne_coeffMap_conj {A B : Rep k G} (f : A ⟶ B) :
             (coeffMapNormKer f) (coeffMapNormKer_augmentation_le f)) := by
     rw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% sq1, reassoc_of% sq2,
       reassoc_of% sq3, sq4]
-    rfl
   -- Unfold the two presentation isos; the seam types are defeq to `key`'s.
   simp only [modifiedHomologyZeroIsoTateNegOne, Iso.trans_inv, Iso.symm_inv, Category.assoc]
   exact key

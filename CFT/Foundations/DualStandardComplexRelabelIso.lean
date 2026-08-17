@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.DualStandardComplexGroupIso
 import CFT.Foundations.CompleteResolutionSeam
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -101,34 +103,38 @@ lemma completeCoseam_one_eq (k : Type u) [CommRing k] (G : Type u) [Group G]
     [Finite G] [DecidableEq G] :
     (completeCoseam k G).hom (1 : k)
       = (Rep.ofMulActionDualIso (k := k) (H := G) (Fin (0 + 1) → G)).hom.hom
-          (∑ d : (Fin (0 + 1) → G), Finsupp.single d (1 : k)) := by
+          (∑ d : (Fin (0 + 1) → G), MonoidAlgebra.single d (1 : k)) := by
   classical
-  apply (Finsupp.basisSingleOne (ι := Fin (0 + 1) → G) (R := k)).ext
+  apply (MonoidAlgebra.basis (Fin (0 + 1) → G) k).ext
   intro e
   rw [Rep.ofMulActionDualIso_hom_hom_apply]
   -- LHS: `μ(1)` evaluated at the basis vector `single e 1` is `ε(single e 1) = 1`.
   change ((TensorProduct.curry (completeSeamTensor k G).hom.toLinearMap).flip (1 : k))
-      (Finsupp.single e (1 : k)) = _
+      (MonoidAlgebra.single e (1 : k)) = _
   rw [LinearMap.flip_apply, TensorProduct.curry_apply]
-  change (completeSeamTensor k G) (TensorProduct.tmul k (Finsupp.single e (1 : k)) (1 : k))
-      = (Finsupp.basisSingleOne (ι := Fin (0 + 1) → G) (R := k)).toDual
-          (∑ d : (Fin (0 + 1) → G), Finsupp.single d (1 : k)) (Finsupp.single e (1 : k))
+  change (completeSeamTensor k G) (TensorProduct.tmul k (MonoidAlgebra.single e (1 : k)) (1 : k))
+      = (MonoidAlgebra.basis (Fin (0 + 1) → G) k).toDual
+          (∑ d : (Fin (0 + 1) → G), MonoidAlgebra.single d (1 : k))
+          (MonoidAlgebra.single e (1 : k))
   rw [completeSeamTensor, Rep.comp_apply]
-  change (completeAugmentation k G) (Finsupp.single e (1 : k)) • (1 : k) = _
-  have h1 : (completeAugmentation k G) (Finsupp.single e (1 : k)) = (1 : k) := by
-    change (Finsupp.linearCombination k (fun _ => (1 : k))) (Finsupp.single e 1) = 1
-    simp
+  change (completeAugmentation k G) (MonoidAlgebra.single e (1 : k)) • (1 : k) = _
+  have h1 : (completeAugmentation k G) (MonoidAlgebra.single e (1 : k)) = (1 : k) := by
+    simp only [completeAugmentation]
+    change (Finsupp.linearCombination k (fun _ => (1 : k)))
+      ((MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single e (1 : k))) = 1
+    simp [MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
   rw [h1, smul_eq_mul, mul_one]
   -- RHS: `toDual(∑_d single d 1)` at `single e 1` is `∑_d [d = e] = 1`.
   have hcoord : ∀ d : Fin (0 + 1) → G,
-      (Finsupp.basisSingleOne (ι := Fin (0 + 1) → G) (R := k)).toDual
-          (Finsupp.single d (1 : k)) (Finsupp.single e (1 : k))
+      (MonoidAlgebra.basis (Fin (0 + 1) → G) k).toDual
+          (MonoidAlgebra.single d (1 : k)) (MonoidAlgebra.single e (1 : k))
         = if d = e then (1 : k) else 0 := by
     intro d
-    change (Finsupp.basisSingleOne (ι := Fin (0 + 1) → G) (R := k)).toDual
-        (Finsupp.basisSingleOne d) (Finsupp.basisSingleOne e) = if d = e then (1 : k) else 0
+    change (MonoidAlgebra.basis (Fin (0 + 1) → G) k).toDual
+        (MonoidAlgebra.basis (Fin (0 + 1) → G) k d)
+        (MonoidAlgebra.basis (Fin (0 + 1) → G) k e) = if d = e then (1 : k) else 0
     rw [Module.Basis.toDual_apply]
-  simp only [map_sum, LinearMap.sum_apply, hcoord, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+  simp only [map_sum, LinearMap.sum_apply, hcoord, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 omit [DecidableEq G₁] [DecidableEq G₂] in
 /-- **`resDiagCongr` carries the degree-`0` norm element to the norm element.**
@@ -139,12 +145,12 @@ reindexing a full sum over the group along the bijection `e.symm` leaves it
 unchanged. -/
 lemma resDiagCongr_one_norm (e : G₁ ≃* G₂) :
     (resDiagCongr e (0 + 1)).hom.hom
-        (∑ d : (Fin (0 + 1) → G₂), Finsupp.single d (1 : k))
-      = ∑ d : (Fin (0 + 1) → G₁), Finsupp.single d (1 : k) := by
+        (∑ d : (Fin (0 + 1) → G₂), MonoidAlgebra.single d (1 : k))
+      = ∑ d : (Fin (0 + 1) → G₁), MonoidAlgebra.single d (1 : k) := by
   rw [map_sum]
   refine Fintype.sum_equiv (relabelPi e (0 + 1))
-    (fun d => (resDiagCongr e (0 + 1)).hom.hom (Finsupp.single d (1 : k)))
-    (fun d => Finsupp.single d (1 : k)) ?_
+    (fun d => (resDiagCongr e (0 + 1)).hom.hom (MonoidAlgebra.single d (1 : k)))
+    (fun d => MonoidAlgebra.single d (1 : k)) ?_
   intro d
   rw [resDiagCongr_hom_single]
 

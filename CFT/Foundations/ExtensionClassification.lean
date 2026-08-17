@@ -489,13 +489,13 @@ theorem continuous_ρMulAut
     (hcont.comp (continuous_fst.prodMk
       (continuous_toAdd.comp continuous_snd)))
 
+omit [T1Space G] in
 /-- The semidirect product `Multiplicative A ⋊[ρMulAut A] G` with the product
 topology is a topological group, provided the action is jointly continuous.
 The hypothesis is exactly the blueprint's (holds for `A` discrete or `G`/`A`
 finite). -/
 -- blueprint.tex foundations:H2 (Prop. 1.8, extension-classification remark, cases (1),(2))
-@[reducible]
-def semidirectIsTopologicalGroup
+theorem semidirectIsTopologicalGroup
     (hcont : Continuous fun p : G × A => A.ρ p.1 p.2) :
     IsTopologicalGroup (Multiplicative A ⋊[ρMulAut A] G) :=
   have hact := continuous_ρMulAut A hcont
@@ -1360,7 +1360,7 @@ theorem cocycleOfSection_sectionOfCocycle [IsTopologicalGroup G] [IsTopologicalA
     letI := NormalizedCocycle.Extension.isTopologicalGroup x hact
     cocycleOfSection (NormalizedCocycle.Extension.sectionOfCocycle x hact)
       = x.val := by
-  letI := NormalizedCocycle.Extension.isTopologicalGroup x hact
+  let := NormalizedCocycle.Extension.isTopologicalGroup x hact
   apply Subtype.ext
   funext p
   obtain ⟨σ, τ⟩ := p
@@ -1400,7 +1400,7 @@ theorem cohomologyClass_extensionOfCocycle [IsTopologicalGroup G] [IsTopological
     letI := NormalizedCocycle.Extension.isTopologicalGroup x hact
     cohomologyClass (NormalizedCocycle.Extension.sectionOfCocycle x hact)
       = H2π A x.val := by
-  letI := NormalizedCocycle.Extension.isTopologicalGroup x hact
+  let := NormalizedCocycle.Extension.isTopologicalGroup x hact
   change H2π A (cocycleOfSection (NormalizedCocycle.Extension.sectionOfCocycle x hact))
       = H2π A x.val
   rw [cocycleOfSection_sectionOfCocycle x hact]
@@ -1445,7 +1445,7 @@ theorem nonempty_equiv_extensionOfCocycle_cocycleOfSection [IsTopologicalGroup G
   let x : NormalizedCocycle A :=
     { val := cocycleOfSection cns, normalized := hnorm, continuous_val := hcv }
   refine ⟨x, ?_⟩
-  letI := NormalizedCocycle.Extension.isTopologicalGroup x hact
+  let := NormalizedCocycle.Extension.isTopologicalGroup x hact
   -- Defining property of `x.val`, restated on `x`.
   have hxval : ∀ p : G × G,
       S.toGroupExtension.inl (Multiplicative.ofAdd ((x.val : G × G → A) p))
@@ -1595,7 +1595,7 @@ theorem cohomologyClass_semidirect
     (hcont : Continuous fun p : G × A => A.ρ p.1 p.2) :
     letI := semidirectIsTopologicalGroup A hcont
     cohomologyClass (semidirectSection A hcont) = 0 := by
-  letI := semidirectIsTopologicalGroup A hcont
+  let := semidirectIsTopologicalGroup A hcont
   have hzero : cocycleOfSection (semidirectSection A hcont) = 0 := by
     apply Subtype.ext
     funext p
@@ -1632,11 +1632,11 @@ theorem nonempty_continuousNormalizedSection_of_finite_group
   have hsec : ∀ g, S.toGroupExtension.rightHom (s g) = g := by
     intro g
     by_cases h : g = 1
-    · simp only [hs, h, if_pos, map_one]
-    · simp only [hs, if_neg h]; exact Function.surjInv_eq surj g
+    · simp only [hs, h, ite_eq_left, map_one]
+    · simp only [hs, ite_eq_right h]; exact Function.surjInv_eq surj g
   exact ⟨{ toSection := { toFun := s, rightInverse_rightHom := hsec }
            continuous_toFun := continuous_of_discreteTopology
-           map_one := by simp only [hs, if_pos rfl] }⟩
+           map_one := by simp only [hs, ite_eq_left rfl] }⟩
 
 /-- **Case (2): `A` finite.** A continuous surjection of profinite groups with
 finite kernel admits a continuous section; hence when `A` (the kernel) is finite

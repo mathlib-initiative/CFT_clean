@@ -10,6 +10,8 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.ProfiniteCohomology.ModifiedHomologyZero
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: degree-`(-1)` module presentation of the standard Hom bridge
 

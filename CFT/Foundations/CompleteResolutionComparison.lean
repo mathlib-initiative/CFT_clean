@@ -8,6 +8,8 @@ import CFT.Foundations.CompleteResolution
 import Mathlib.RepresentationTheory.Rep.Iso
 import Mathlib.LinearAlgebra.FreeModule.Basic
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the comparison theorem for complete `k[H]`-resolutions
 
@@ -89,7 +91,7 @@ theorem CompleteResolution.liftStep (Q : CompleteResolution k H) (F : Rep k H)
     (g : F ⟶ Q.complex.X (n - 1)) (hg : g ≫ Q.complex.d (n - 1) (n - 2) = 0) :
     ∃ h : F ⟶ Q.complex.X n, h ≫ Q.complex.d n (n - 1) = g := by
   classical
-  haveI := hF
+  have := hF
   obtain ⟨s⟩ := Q.contractible
   set C := ((forget₂ (Rep k H) (ModuleCat k)).mapHomologicalComplex (ComplexShape.down ℤ)).obj
     Q.complex with hCdef
@@ -168,7 +170,7 @@ theorem CompleteResolution.liftBaseAug (P Q : CompleteResolution k H)
     ∃ f0 : P.complex.X 0 ⟶ Q.complex.X 0,
       f0 ≫ Q.augmentation = P.augmentation ≫ φ := by
   classical
-  haveI := (P.free 0).1
+  have := (P.free 0).1
   have hsurj : Function.Surjective Q.augmentation.hom :=
     (Rep.epi_iff_surjective _).mp Q.augmentation_epi
   set R := MonoidAlgebra k H with hR
@@ -409,19 +411,19 @@ private theorem CompleteResolution.nullHomotopyPos (P Q : CompleteResolution k H
     intro i j hij
     rw [ComplexShape.down_Rel] at hij
     dsimp only [hom]
-    rw [dif_neg (Ne.symm hij)]
+    rw [dite_eq_right (Ne.symm hij)]
   -- Seam value.
   have hseam : hom (-1) 0 = sm1 := by
     dsimp only [hom]
-    rw [dif_pos (show (0 : ℤ) = -1 + 1 from by ring),
-      dif_neg (show ¬ (0 : ℤ) ≤ -1 from by norm_num),
-      dif_pos (show (-1 : ℤ) = -1 from rfl)]
+    rw [dite_eq_left (show (0 : ℤ) = -1 + 1 from by ring),
+      dite_eq_right (show ¬ (0 : ℤ) ≤ -1 from by norm_num),
+      dite_eq_left (show (-1 : ℤ) = -1 from rfl)]
     simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
   -- `prevD` slot value `hom m (m+1) = s_m`.
   have hd : ∀ m : ℕ, hom (m : ℤ) ((m : ℤ) + 1) = (S m).1.2 := by
     intro m
     dsimp only [hom]
-    rw [dif_pos rfl, dif_pos (Int.natCast_nonneg m)]
+    rw [dite_eq_left rfl, dite_eq_left (Int.natCast_nonneg m)]
     simp only [Int.toNat_natCast, eqToHom_refl, Category.id_comp, Category.comp_id]
   -- `dNext` slot value `hom (m-1) m = prev_m`.
   have hp : ∀ m : ℕ, hom ((m : ℤ) - 1) (m : ℤ) = (S m).1.1 := by
@@ -433,7 +435,7 @@ private theorem CompleteResolution.nullHomotopyPos (P Q : CompleteResolution k H
         have hj : ((k + 1 : ℕ) : ℤ) = ((k + 1 : ℕ) : ℤ) - 1 + 1 := by ring
         have htn : (((k + 1 : ℕ) : ℤ) - 1).toNat = k := by omega
         dsimp only [hom]
-        rw [dif_pos hj, dif_pos hik]
+        rw [dite_eq_left hj, dite_eq_left hik]
         -- The `succ` branch of `S` builds `prev' = eqToHom _ ≫ s_k`; drop the
         -- reindexing `eqToHom`s (heterogeneously) and identify the recursion
         -- index `(↑(k+1) - 1).toNat` with `k`.
@@ -470,28 +472,29 @@ left translations (`single h 1 * a = a` for every `h`), then every coefficient
 -- blueprint.tex foundations:tate-def (Lemma 1.19) — `(k[H])^H = k·N`
 theorem MonoidAlgebra.invariant_eq_smul_groupNorm [Fintype H] (a : MonoidAlgebra k H)
     (hinv : ∀ h : H, MonoidAlgebra.single h (1 : k) * a = a) :
-    a = (a (1 : H)) • groupNorm k H := by
+    a = (a.coeff (1 : H)) • groupNorm k H := by
   classical
   -- Left-translation invariance forces all coefficients to agree with `a 1`.
-  have hcoeff : ∀ g : H, a g = a 1 := by
+  have hcoeff : ∀ g : H, a.coeff g = a.coeff 1 := by
     intro g
-    have h1 := congrArg (fun f : MonoidAlgebra k H => f g) (hinv g)
-    simp only [MonoidAlgebra.single_mul_apply, one_mul, inv_mul_cancel] at h1
+    have h1 := congrArg (fun f : MonoidAlgebra k H => f.coeff g) (hinv g)
+    simp only [MonoidAlgebra.coeff_single_mul_apply, one_mul, inv_mul_cancel] at h1
     exact h1.symm
   -- Reconstruction of a finitely-supported function over the finite group `H`.
-  have recon : ∑ h : H, MonoidAlgebra.single h (a h) = a := by
-    conv_rhs => rw [← Finsupp.sum_single a]
-    rw [Finsupp.sum]
+  have recon : ∑ h : H, MonoidAlgebra.single h (a.coeff h) = a := by
+    apply MonoidAlgebra.coeff_injective
+    conv_rhs => rw [← Finsupp.sum_single a.coeff]
+    rw [Finsupp.sum, MonoidAlgebra.coeff_sum]
     refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
     intro h _ hns
     rw [Finsupp.notMem_support_iff.mp hns]
-    exact Finsupp.single_zero h
+    simp
   calc
-    a = ∑ h : H, MonoidAlgebra.single h (a h) := recon.symm
-    _ = ∑ h : H, (a 1) • MonoidAlgebra.single h (1 : k) := by
+    a = ∑ h : H, MonoidAlgebra.single h (a.coeff h) := recon.symm
+    _ = ∑ h : H, (a.coeff 1) • MonoidAlgebra.single h (1 : k) := by
           refine Finset.sum_congr rfl fun h _ => ?_
           rw [hcoeff h, MonoidAlgebra.smul_single, smul_eq_mul, mul_one]
-    _ = (a 1) • groupNorm k H := by
+    _ = (a.coeff 1) • groupNorm k H := by
           rw [groupNorm, Finset.smul_sum]
 
 /-- **Norm-coordinate lemma for a free `k[H]`-module.**  Let `F` be a
@@ -515,7 +518,7 @@ theorem invariant_repr_eq_smul_groupNorm [Fintype H] {F : Rep k H}
       ∀ i, (Module.Free.chooseBasis (MonoidAlgebra k H) F.ρ.asModule).repr x i
             = (c i) • groupNorm k H := by
   classical
-  haveI := hF
+  have := hF
   set b := Module.Free.chooseBasis (MonoidAlgebra k H) F.ρ.asModule with hb
   -- `F.ρ h` is multiplication by `single h 1` on the `k[H]`-module `asModule`.
   have hρ : ∀ (h : H) (v : F.ρ.asModule),
@@ -523,7 +526,7 @@ theorem invariant_repr_eq_smul_groupNorm [Fintype H] {F : Rep k H}
     intro h v
     rw [Representation.single_smul, one_smul]
     rfl
-  refine ⟨fun i => (b.repr x i) (1 : H), fun i => ?_⟩
+  refine ⟨fun i => (b.repr x i).coeff (1 : H), fun i => ?_⟩
   apply MonoidAlgebra.invariant_eq_smul_groupNorm
   intro h
   -- `H`-invariance of `x`, rewritten as `single h 1 • x = x`.
@@ -556,7 +559,7 @@ theorem CompleteResolution.freeAvgProjection [Fintype H] {F : Rep k H}
     ∃ P : F.ρ.asModule →ₗ[k] F.ρ.asModule,
       ∀ y : F.ρ.asModule, ∑ h : H, F.ρ h (P (F.ρ h⁻¹ y)) = y := by
   classical
-  haveI := hF
+  have := hF
   -- A choose-basis of `F` as a free `k[H]`-module.
   set b := Module.Free.chooseBasis (MonoidAlgebra k H) F.ρ.asModule with hb
   -- The `k`-linear "identity-coefficient projection": in each free coordinate keep
@@ -564,10 +567,11 @@ theorem CompleteResolution.freeAvgProjection [Fintype H] {F : Rep k H}
   let P : F.ρ.asModule →ₗ[k] F.ρ.asModule :=
     (Finsupp.lsum k fun i =>
         (LinearMap.toSpanSingleton k F.ρ.asModule (b i)).comp
-          (Finsupp.lapply (1 : H))).comp
+          ((Finsupp.lapply (1 : H)).comp
+            (MonoidAlgebra.coeffLinearEquiv k).toLinearMap)).comp
       (b.repr.restrictScalars k).toLinearMap
   have P_apply : ∀ x : F.ρ.asModule,
-      P x = (b.repr x).sum fun i s => (s (1 : H)) • b i := by
+      P x = (b.repr x).sum fun i s => (s.coeff (1 : H)) • b i := by
     intro x
     rfl
   refine ⟨P, fun y => ?_⟩
@@ -579,42 +583,43 @@ theorem CompleteResolution.freeAvgProjection [Fintype H] {F : Rep k H}
     rfl
   -- Reconstruction of a finitely-supported function over the (finite) group `H`.
   have recon : ∀ f : MonoidAlgebra k H,
-      ∑ h : H, MonoidAlgebra.single h (f h) = f := by
+      ∑ h : H, MonoidAlgebra.single h (f.coeff h) = f := by
     intro f
-    conv_rhs => rw [← Finsupp.sum_single f]
-    rw [Finsupp.sum]
+    apply MonoidAlgebra.coeff_injective
+    conv_rhs => rw [← Finsupp.sum_single f.coeff]
+    rw [Finsupp.sum, MonoidAlgebra.coeff_sum]
     refine (Finset.sum_subset (Finset.subset_univ _) ?_).symm
     intro h _ hns
     rw [Finsupp.notMem_support_iff.mp hns]
-    exact Finsupp.single_zero h
+    simp
   set c := b.repr y with hc
   -- Coordinate expansion of a single summand.
   have key : ∀ h : H,
       F.ρ h (P (F.ρ h⁻¹ y))
-        = ∑ i ∈ c.support, (c i h) • (MonoidAlgebra.single h (1 : k) • b i) := by
+        = ∑ i ∈ c.support, ((c i).coeff h) • (MonoidAlgebra.single h (1 : k) • b i) := by
     intro h
     rw [hρ h, hρ h⁻¹, P_apply, map_smul, ← hc,
       Finsupp.sum_of_support_subset _ Finsupp.support_smul _
         (fun i _ => by
-          rw [show ((0 : MonoidAlgebra k H) (1 : H)) = 0 from rfl, zero_smul]),
+          rw [show ((0 : MonoidAlgebra k H).coeff (1 : H)) = 0 from rfl, zero_smul]),
       Finset.smul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [smul_comm]
     congr 1
-    rw [Finsupp.smul_apply, smul_eq_mul, MonoidAlgebra.single_mul_apply]
+    rw [Finsupp.smul_apply, smul_eq_mul, MonoidAlgebra.coeff_single_mul_apply]
     simp
   calc
     ∑ h : H, F.ρ h (P (F.ρ h⁻¹ y))
         = ∑ h : H, ∑ i ∈ c.support,
-            (c i h) • (MonoidAlgebra.single h (1 : k) • b i) :=
+            ((c i).coeff h) • (MonoidAlgebra.single h (1 : k) • b i) :=
           Finset.sum_congr rfl (fun h _ => key h)
     _ = ∑ i ∈ c.support, ∑ h : H,
-            (c i h) • (MonoidAlgebra.single h (1 : k) • b i) := Finset.sum_comm
+            ((c i).coeff h) • (MonoidAlgebra.single h (1 : k) • b i) := Finset.sum_comm
     _ = ∑ i ∈ c.support, c i • b i := by
           refine Finset.sum_congr rfl fun i _ => ?_
           have step : ∀ h : H,
-              (c i h) • (MonoidAlgebra.single h (1 : k) • b i)
-                = MonoidAlgebra.single h (c i h) • b i := by
+              ((c i).coeff h) • (MonoidAlgebra.single h (1 : k) • b i)
+                = MonoidAlgebra.single h ((c i).coeff h) • b i := by
             intro h
             rw [← smul_assoc]
             congr 1
@@ -902,7 +907,7 @@ theorem CompleteResolution.liftStepDown [Finite H] (P Q : CompleteResolution k H
   -- Source-side image factorization `dP_{n,n-1} = e ≫ i` with `i` a `k`-split
   -- `k[H]`-mono, plus exactness `ker dP_{n,n-1} ⊆ im dP_{n+1,n}`.
   obtain ⟨sf⟩ := P.sourceFactor n
-  haveI : Epi sf.e := (Rep.epi_iff_surjective sf.e).2 sf.esurj
+  have : Epi sf.e := (Rep.epi_iff_surjective sf.e).2 sf.esurj
   -- Step 2: `fn ≫ dQ` kills `ker sf.e = ker dP_{n,n-1}`, so it factors through
   -- the epi `sf.e` to give `φ0 : M ⟶ Q_(n-1)` with `sf.e ≫ φ0 = fn ≫ dQ`.
   have hg : Limits.kernel.ι sf.e ≫ (fn ≫ Q.complex.d n (n - 1)) = 0 := by
@@ -985,7 +990,7 @@ theorem CompleteResolution.liftStepDual [Finite H] (P : CompleteResolution k H) 
   -- Source-side image factorization `dP_{n,n-1} = e ≫ i` with `i` a `k`-split
   -- `k[H]`-mono, plus exactness `ker dP_{n,n-1} ⊆ im dP_{n+1,n}`.
   obtain ⟨sf⟩ := P.sourceFactor n
-  haveI : Epi sf.e := (Rep.epi_iff_surjective sf.e).2 sf.esurj
+  have : Epi sf.e := (Rep.epi_iff_surjective sf.e).2 sf.esurj
   -- The cocycle `g` kills `ker sf.e = ker dP_{n,n-1}`, so it factors through the
   -- epi `sf.e` to give `φ0 : M ⟶ T` with `sf.e ≫ φ0 = g`.
   have hk : Limits.kernel.ι sf.e ≫ g = 0 := by
@@ -1104,7 +1109,7 @@ private theorem CompleteResolution.nullHomotopyNeg [Finite H] (P Q : CompleteRes
     intro i j hij
     rw [ComplexShape.down_Rel] at hij
     dsimp only [hom]
-    rw [dif_neg (fun hj => hij hj.symm)]
+    rw [dite_eq_right (fun hj => hij hj.symm)]
   -- `prevD` slot: the seam-side value `up_m`.
   have hd : ∀ m : ℕ, hom (Int.negSucc m) (Int.negSucc m + 1) = (S m).1.1 := by
     intro m
@@ -1112,7 +1117,7 @@ private theorem CompleteResolution.nullHomotopyNeg [Finite H] (P Q : CompleteRes
       rw [show (-1 : ℤ) - Int.negSucc m = (m : ℤ) from by rw [Int.negSucc_eq]; ring]
       exact Int.toNat_natCast m
     dsimp only [hom]
-    rw [dif_pos rfl, dif_pos (show Int.negSucc m ≤ -1 from by omega)]
+    rw [dite_eq_left rfl, dite_eq_left (show Int.negSucc m ≤ -1 from by omega)]
     apply eq_of_heq
     refine ((eqToHom_comp_heq _ _).trans (comp_eqToHom_heq _ _)).trans ?_
     rw [hm]
@@ -1125,12 +1130,11 @@ private theorem CompleteResolution.nullHomotopyNeg [Finite H] (P Q : CompleteRes
         rw [Int.negSucc_eq]; push_cast; ring]
       exact Int.toNat_natCast (m + 1)
     dsimp only [hom]
-    rw [dif_pos (show Int.negSucc m = Int.negSucc m - 1 + 1 from by ring),
-      dif_pos (show Int.negSucc m - 1 ≤ -1 from by omega)]
+    rw [dite_eq_left (show Int.negSucc m = Int.negSucc m - 1 + 1 from by ring),
+      dite_eq_left (show Int.negSucc m - 1 ≤ -1 from by omega)]
     apply eq_of_heq
     refine ((eqToHom_comp_heq _ _).trans (comp_eqToHom_heq _ _)).trans ?_
     rw [hm']
-    exact HEq.rfl
   -- The null-homotopy relation on the negative range.
   refine ⟨hom, hzero, ?_⟩
   intro n _hn
@@ -1185,9 +1189,9 @@ theorem CompleteResolution.nullHomotopyOfCoversZero [Finite H] (P Q : CompleteRe
     fun i j => if 0 ≤ i then homP i j else homN i j
   -- Rewriting lemmas for the two seam-adjacent slots used by `dNext`/`prevD`.
   have hHomP : ∀ i j : ℤ, 0 ≤ i → Hom i j = homP i j := by
-    intro i j hi; simp only [Hom, if_pos hi]
+    intro i j hi; simp only [Hom, ite_eq_left hi]
   have hHomN : ∀ i j : ℤ, ¬ 0 ≤ i → Hom i j = homN i j := by
-    intro i j hi; simp only [Hom, if_neg hi]
+    intro i j hi; simp only [Hom, ite_eq_right hi]
   refine ⟨{ hom := Hom, zero := ?_, comm := ?_ }⟩
   · -- Off-diagonal vanishing, inherited from each half.
     intro i j hij

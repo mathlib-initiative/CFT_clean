@@ -108,6 +108,7 @@ lemma coinvariantsTensorResProjectiveResolutionIso_inv_f_one (B : Rep k K) :
         (barResolution k G)).inv.f 1
       = Rep.coinvariantsTensorIndHom K.subtype B ((barResolution k G).complex.X 1) := by
   simp [groupHomology.coinvariantsTensorResProjectiveResolutionIso]
+  rfl
 
 /-- Degreewise component read-off of the inhomogeneous-chains ↔ bar-resolution
 tensor-coinvariants comparison iso `groupHomology.inhomogeneousChainsIso`.  Mathlib builds it
@@ -307,7 +308,7 @@ theorem completeStandardHomComplexIsoGroupHomology_hom_eq_chains
   -- `P := homologyMap (tateComplexStandardHomIso M).hom (-2)` is an iso (hence epi).
   have hP : IsIso (HomologicalComplex.homologyMap (tateComplexStandardHomIso M).hom (-2)) := by
     rw [← HomologicalComplex.homologyMapIso_hom]; infer_instance
-  haveI := hP
+  have := hP
   -- Cancel the leading iso `P` in the identity obtained by substituting `ehn` into `reind`.
   have key : (𝟙 ((completeStandardHomComplex M).homology (-2)))
       = (completeStandardHomComplexIsoGroupHomology M).hom

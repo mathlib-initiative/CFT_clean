@@ -35,13 +35,13 @@ apex to be the discrete/abstract-group `groupCohomology A n` would state a
 `colim_U H¹(Ẑ/U,(ℚ/ℤ)^U) = Hom_cont(Ẑ,ℚ/ℤ) = ℚ/ℤ`, strictly smaller than
 `H¹(Ẑ_abstract, ℚ/ℤ) = Hom(Ẑ_abstract, ℚ/ℤ)`, so the canonical map is not
 surjective. Accordingly the apex here is Mathlib's continuous cohomology
-`(continuousCohomology k G n).obj (discreteModel A)`
-(`Mathlib/Algebra/Category/ContinuousCohomology/Basic.lean`), with `A` given the
+`continuousCohomology n (discreteModel A)`
+(`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`), with `A` given the
 discrete topology (`discreteModel`).
 
 Each finite layer `G ⧸ U` is finite (hence discrete), so continuous cohomology
 there is the ordinary group cohomology; the topological model is `fixedRepTop A U`
-and the layer object is `(continuousCohomology k (G ⧸ U) n).obj (fixedRepTop A U)`.
+and the layer object is `continuousCohomology n (fixedRepTop A U)`.
 
 The finite-layer direct system `finiteLayerSystemCont A n`, its transition maps
 `continuousInflationMap` and its cocone legs `continuousInf` (with the cocone
@@ -81,7 +81,7 @@ ordinary cohomology since `G ⧸ U` is finite) with the continuous inflation map
 `continuousInflationMap_comp_continuousInf`). -/
 noncomputable def finiteLayerSystemCont (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ TopModuleCat k where
-  obj U := (continuousCohomology k (G ⧸ (U.unop : Subgroup G)) n).obj (fixedRepTop A U.unop)
+  obj U := continuousCohomology n (fixedRepTop A U.unop)
   map {U V} f := continuousInflationMap A n
     (show (V.unop : Subgroup G) ≤ U.unop from fun _ hx => (leOfHom f.unop) hx)
   map_id U := continuousInflationMap_refl A n U.unop
@@ -93,7 +93,7 @@ noncomputable def finiteLayerSystemCont (n : ℕ) :
 and structure maps the canonical inflations `continuousInf`. Cocone compatibility
 is `continuousInflationMap_comp_continuousInf`. -/
 noncomputable def finiteLayerCocone (n : ℕ) : Cocone (finiteLayerSystemCont A n) where
-  pt := (continuousCohomology k G n).obj (discreteModel A)
+  pt := continuousCohomology n (discreteModel A)
   ι :=
     { app := fun U => continuousInf A n U.unop
       naturality := fun U V f => by
@@ -105,7 +105,7 @@ noncomputable def finiteLayerCocone (n : ℕ) : Cocone (finiteLayerSystemCont A 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem finiteLayerCocone_pt (n : ℕ) :
-    (finiteLayerCocone A n).pt = (continuousCohomology k G n).obj (discreteModel A) := rfl
+    (finiteLayerCocone A n).pt = continuousCohomology n (discreteModel A) := rfl
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]

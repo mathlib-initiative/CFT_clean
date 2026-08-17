@@ -6,6 +6,8 @@ Authors: CFT contributors
 import Mathlib.RepresentationTheory.Homological.Resolution
 import Mathlib.RepresentationTheory.Rep.Res
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: group-relabel chain iso of the positive half `Rep.standardComplex`
 
@@ -64,27 +66,27 @@ homomorphism. -/
 noncomputable def resDiagCongr (e : G₁ ≃* G₂) (m : ℕ) :
     Rep.res e.toMonoidHom (Rep.ofMulAction k G₂ (Fin m → G₂)) ≅
       Rep.ofMulAction k G₁ (Fin m → G₁) where
-  hom := Rep.ofHom ⟨Finsupp.lmapDomain k k (relabelPi e m), fun g => by
-    change (Finsupp.lmapDomain k k (relabelPi e m)) ∘ₗ
+  hom := Rep.ofHom ⟨MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m), fun g => by
+    change (MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m)) ∘ₗ
         (Representation.ofMulAction k G₂ (Fin m → G₂) (e.toMonoidHom g))
       = (Representation.ofMulAction k G₁ (Fin m → G₁) g) ∘ₗ
-        (Finsupp.lmapDomain k k (relabelPi e m))
-    refine Finsupp.lhom_ext' fun (c : Fin m → G₂) => LinearMap.ext_ring ?_
-    simp only [LinearMap.coe_comp, Function.comp_apply, Finsupp.lsingle_apply,
-      Representation.ofMulAction_single, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+        (MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m))
+    refine MonoidAlgebra.lhom_ext' fun (c : Fin m → G₂) => LinearMap.ext_ring ?_
+    simp only [LinearMap.coe_comp, Function.comp_apply, MonoidAlgebra.lsingle_apply,
+      Representation.ofMulAction_single, MonoidAlgebra.mapDomainLinearMap_single]
     have : relabelPi e m (e.toMonoidHom g • c) = g • relabelPi e m c := by
       funext i
       change e.symm (e g * c i) = g * e.symm (c i)
       rw [map_mul, MulEquiv.symm_apply_apply]
     rw [this]⟩
-  inv := Rep.ofHom ⟨Finsupp.lmapDomain k k (relabelPi e m).symm, fun g => by
-    change (Finsupp.lmapDomain k k (relabelPi e m).symm) ∘ₗ
+  inv := Rep.ofHom ⟨MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m).symm, fun g => by
+    change (MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m).symm) ∘ₗ
         (Representation.ofMulAction k G₁ (Fin m → G₁) g)
       = (Representation.ofMulAction k G₂ (Fin m → G₂) (e.toMonoidHom g)) ∘ₗ
-        (Finsupp.lmapDomain k k (relabelPi e m).symm)
-    refine Finsupp.lhom_ext' fun (c : Fin m → G₁) => LinearMap.ext_ring ?_
-    simp only [LinearMap.coe_comp, Function.comp_apply, Finsupp.lsingle_apply,
-      Representation.ofMulAction_single, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+        (MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m).symm)
+    refine MonoidAlgebra.lhom_ext' fun (c : Fin m → G₁) => LinearMap.ext_ring ?_
+    simp only [LinearMap.coe_comp, Function.comp_apply, MonoidAlgebra.lsingle_apply,
+      Representation.ofMulAction_single, MonoidAlgebra.mapDomainLinearMap_single]
     have : (relabelPi e m).symm (g • c) = e.toMonoidHom g • (relabelPi e m).symm c := by
       funext i
       change e (g * c i) = e g * e (c i)
@@ -93,17 +95,19 @@ noncomputable def resDiagCongr (e : G₁ ≃* G₂) (m : ℕ) :
   hom_inv_id := by
     apply Rep.hom_ext
     apply Representation.IntertwiningMap.toLinearMap_injective
-    refine Finsupp.lhom_ext' fun (c : Fin m → G₂) => LinearMap.ext_ring ?_
-    change Finsupp.lmapDomain k k (relabelPi e m).symm
-        (Finsupp.lmapDomain k k (relabelPi e m) (Finsupp.single c 1)) = Finsupp.single c 1
-    simp only [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single, Equiv.symm_apply_apply]
+    refine MonoidAlgebra.lhom_ext' fun (c : Fin m → G₂) => LinearMap.ext_ring ?_
+    change MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m).symm
+        (MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m) (MonoidAlgebra.single c 1)) =
+          MonoidAlgebra.single c 1
+    simp only [MonoidAlgebra.mapDomainLinearMap_single, Equiv.symm_apply_apply]
   inv_hom_id := by
     apply Rep.hom_ext
     apply Representation.IntertwiningMap.toLinearMap_injective
-    refine Finsupp.lhom_ext' fun (c : Fin m → G₁) => LinearMap.ext_ring ?_
-    change Finsupp.lmapDomain k k (relabelPi e m)
-        (Finsupp.lmapDomain k k (relabelPi e m).symm (Finsupp.single c 1)) = Finsupp.single c 1
-    simp only [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single, Equiv.apply_symm_apply]
+    refine MonoidAlgebra.lhom_ext' fun (c : Fin m → G₁) => LinearMap.ext_ring ?_
+    change MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m)
+        (MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m).symm (MonoidAlgebra.single c 1)) =
+          MonoidAlgebra.single c 1
+    simp only [MonoidAlgebra.mapDomainLinearMap_single, Equiv.apply_symm_apply]
 
 @[simp] lemma relabelPi_comp_succAbove (e : G₁ ≃* G₂) {n : ℕ} (c : Fin (n + 1) → G₂)
     (p : Fin (n + 1)) :
@@ -112,10 +116,10 @@ noncomputable def resDiagCongr (e : G₁ ≃* G₂) (m : ℕ) :
 /-- The `k`-linear map underlying `resDiagCongr` sends a `Finsupp.single` basis
 vector to the reindexed basis vector. -/
 @[simp] lemma resDiagCongr_hom_single (e : G₁ ≃* G₂) (m : ℕ) (c : Fin m → G₂) (r : k) :
-    (resDiagCongr e m).hom.hom (Finsupp.single c r) =
-      Finsupp.single (relabelPi e m c) r := by
-  change Finsupp.lmapDomain k k (relabelPi e m) (Finsupp.single c r) = _
-  rw [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+    (resDiagCongr e m).hom.hom (MonoidAlgebra.single c r) =
+      MonoidAlgebra.single (relabelPi e m c) r := by
+  change MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m) (MonoidAlgebra.single c r) = _
+  rw [MonoidAlgebra.mapDomainLinearMap_single]
 
 open Rep.standardComplex in
 /-- **The group-relabeling chain map of the positive standard complex.**  For a
@@ -134,11 +138,11 @@ noncomputable def relabelStandardComplexHom (e : G₁ ≃* G₂) :
     -- reduce to a linear-map identity on `Finsupp` generators
     apply Rep.hom_ext
     apply Representation.IntertwiningMap.toLinearMap_injective
-    refine Finsupp.lhom_ext' fun (c : Fin (j + 1 + 1) → G₂) => LinearMap.ext_ring ?_
+    refine MonoidAlgebra.lhom_ext' fun (c : Fin (j + 1 + 1) → G₂) => LinearMap.ext_ring ?_
     change ((standardComplex k G₁).d (j + 1) j).hom
-        ((resDiagCongr e (j + 1 + 1)).hom.hom (Finsupp.single c (1 : k)))
+        ((resDiagCongr e (j + 1 + 1)).hom.hom (MonoidAlgebra.single c (1 : k)))
       = (resDiagCongr e (j + 1)).hom.hom
-          (((standardComplex k G₂).d (j + 1) j).hom (Finsupp.single c (1 : k)))
+          (((standardComplex k G₂).d (j + 1) j).hom (MonoidAlgebra.single c (1 : k)))
     rw [resDiagCongr_hom_single]
     erw [Rep.standardComplex.d_apply, Rep.standardComplex.d_apply]
     erw [Rep.standardComplex.d_of, Rep.standardComplex.d_of, map_sum]
@@ -175,10 +179,10 @@ noncomputable def relabelStandardComplex (e : G₁ ≃* G₂) :
 /-- The `k`-linear map underlying `(resDiagCongr e m).inv` sends a `Finsupp.single`
 basis vector to the reindexed basis vector along `e.symm.symm = e`. -/
 @[simp] lemma resDiagCongr_inv_single (e : G₁ ≃* G₂) (m : ℕ) (c : Fin m → G₁) (r : k) :
-    (resDiagCongr e m).inv.hom (Finsupp.single c r) =
-      Finsupp.single ((relabelPi e m).symm c) r := by
-  change Finsupp.lmapDomain k k (relabelPi e m).symm (Finsupp.single c r) = _
-  rw [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+    (resDiagCongr e m).inv.hom (MonoidAlgebra.single c r) =
+      MonoidAlgebra.single ((relabelPi e m).symm c) r := by
+  change MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m).symm (MonoidAlgebra.single c r) = _
+  rw [MonoidAlgebra.mapDomainLinearMap_single]
 
 /-- **The positive-half group-relabel chain isomorphism**, in the direction
 requested by the ambient relabel machinery: an isomorphism of
@@ -219,13 +223,13 @@ lemma standardComplexRelabelIso_hom_f_zero_comp_ε (e : G₁ ≃* G₂) :
   rw [standardComplexRelabelIso_hom_f]
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
-  refine Finsupp.lhom_ext' fun (c : Fin 1 → G₁) => LinearMap.ext_ring ?_
+  refine MonoidAlgebra.lhom_ext' fun (c : Fin 1 → G₁) => LinearMap.ext_ring ?_
   change (Rep.standardComplex.ε k G₂).hom
-      ((resDiagCongr e 1).inv.hom (Finsupp.single c (1 : k)))
-    = (Rep.standardComplex.ε k G₁).hom (Finsupp.single c (1 : k))
+      ((resDiagCongr e 1).inv.hom (MonoidAlgebra.single c (1 : k)))
+    = (Rep.standardComplex.ε k G₁).hom (MonoidAlgebra.single c (1 : k))
   rw [resDiagCongr_inv_single]
   change Finsupp.linearCombination k (fun _ => (1 : k)) _
     = Finsupp.linearCombination k (fun _ => (1 : k)) _
-  rw [Finsupp.linearCombination_single, Finsupp.linearCombination_single]
+  simp [MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
 
 end CFT.Foundations

@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.ShapiroNaturalityCoreComplete
 import CFT.Foundations.CompleteStandardHomConnectData
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: cross-group `ConnectData.map` for the coind Hom-duality bridge
 

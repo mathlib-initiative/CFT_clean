@@ -7,6 +7,8 @@ import CFT.Foundations.TateGroupCohomologyDelta
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -66,7 +68,6 @@ lemma connectData_restrictionMap_map_comp_restrictionLEIso
     CochainComplex.ConnectData.map, HomologicalComplex.Hom.isoOfComponents_hom_f,
     HomologicalComplex.Hom.isoOfComponents_inv_f, HomologicalComplex.restrictionXIso,
     eqToIso.hom, eqToIso.inv, Category.assoc]
-  rfl
 
 /-- Naturality of `CochainComplex.ConnectData.restrictionLEIso` for the Tate complex:
 the restriction (to degrees `≤ -1`) of the Tate chain map `tateComplex.map φ` is identified,
@@ -260,7 +261,6 @@ lemma tateNegOneRestrictionIncl_comp_homologyι (A : Rep k G) :
           (by simp [ComplexShape.embeddingUpIntLE_f]) (by simp)).inv := by
   simp only [tateNegOneRestrictionIncl, Category.assoc,
     HomologicalComplex.isoHomologyι_inv_hom_id, Category.comp_id]
-  rfl
 
 /-- **Naturality of `tateNegOneRestrictionIncl` against `homologyMap`** (the boundary
 target-column morphism `f₃` of the `n = 0` restricted Tate snake).
@@ -396,7 +396,7 @@ lemma tateNegOneRestrictionCyclesMap_naturality {A B : Rep k G} (φ : A ⟶ B) :
     HomologicalComplex.liftCycles_i, HomologicalComplex.liftCycles_i_assoc,
     HomologicalComplex.cyclesMap_i, HomologicalComplex.cyclesMap_i_assoc,
     HomologicalComplex.restrictionMap_f' _ (ComplexShape.embeddingUpIntLE (-1)) he0]
-  simp [HomologicalComplex.restrictionXIso]
+  simp [Iso.inv_hom_id_assoc]
 
 /-- **Boundary inter-row square `comm₂₃` (`homologyπ`) at position `0`.** The seam cycles
 comparison `tateNegOneRestrictionCyclesMap` followed by the restricted `homologyπ` at `0`

@@ -18,6 +18,8 @@ import CFT.Foundations.DimensionShift
 import CFT.Foundations.ChangeCompat
 import CFT.Foundations.CompleteStandardHomBarComparison
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -109,7 +111,7 @@ lemma freeLift_hom_comp {α : Type u} {M N : Rep k G} (ψ : M ⟶ N) (x : α →
   | zero => simp only [map_zero]
   | add u v hu hv => simp only [map_add, LinearMap.comp_apply] at hu hv ⊢; rw [hu, hv]
   | single a b =>
-    induction b using Finsupp.induction_linear with
+    induction b using MonoidAlgebra.induction_linear with
     | zero => simp only [Finsupp.single_zero, map_zero]
     | add u v hu hv =>
       simp only [Finsupp.single_add, map_add, LinearMap.comp_apply] at hu hv ⊢; rw [hu, hv]
@@ -162,7 +164,7 @@ theorem shPhi_naturality (H : Subgroup G) {A B : Rep k H} (f : A ⟶ B) :
     linYonedaMap, ModuleCat.hom_comp, LinearMap.comp_apply,
     groupCohomology.cochainsMap_id_f_hom_eq_compLeft,
     LinearEquiv.toModuleIso_inv]
-  erw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+  erw [ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
     ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom]
   -- Both sides are now `Rep.Hom`s (elements of the linear-Yoneda hom-modules). Restate in
   -- clean categorical form and discharge by the two constituent naturalities.
@@ -322,7 +324,6 @@ theorem groupCohomologyIsoExt_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep 
     simp only [Category.assoc]
     erw [hcompB, δnat]
     erw [reassoc_of% hA2]
-    rfl
   -- Assemble exactly as `groupCohomologyIsoExt_inv_naturality'`.
   have hgA : (groupCohomologyIsoExt Y.X₃ n).inv = eA.hom ≫ qA.inv := by
     change (qA ≪≫ eA.symm).inv = eA.hom ≫ qA.inv
@@ -335,7 +336,6 @@ theorem groupCohomologyIsoExt_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep 
       Category.comp_id]
   rw [hgA, hgB]
   erw [Category.assoc, step, reassoc_of% sqb]
-  rfl
 
 /-- **δ-compatibility of `groupCohomologyIso` for the restricted bar resolution.**
 The comparison isomorphism `groupCohomologyIso A n (shRes H)` (identifying
@@ -361,7 +361,6 @@ theorem groupCohomologyIso_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep k �
   have hi := groupCohomologyIsoExt_inv_extδ H hY n
   simp only [groupCohomologyIso, Iso.trans_inv, Category.assoc]
   rw [hi, reassoc_of% isoExt_inv_extδ]
-  exact Category.assoc _ _ _
 
 /-- **Constituent (groupCohomologyIso) naturality.** `groupCohomologyIso` for the
 restricted bar resolution is natural in the coefficient `H`-module `A`: the
@@ -382,7 +381,6 @@ theorem groupCohomologyIso_inv_naturality (H : Subgroup G) {A B : Rep k H}
   simp only [groupCohomologyIso, Iso.trans_inv, Category.assoc]
   rw [reassoc_of% hii]
   rw [hi]
-  rfl
 
 /-- Naturality of Shapiro's lemma in the coefficient module `A`: for a morphism
 `f : A ⟶ B` of `H`-modules, `sh` intertwines the coinduced map on
@@ -767,9 +765,9 @@ theorem coindFunctor_map_shortExact {Y : ShortComplex (Rep.{u} k H)}
     (hY : Y.ShortExact) :
     (Y.map (Rep.coindFunctor k H.subtype)).ShortExact := by
   classical
-  haveI : H.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
-  haveI := (Rep.resCoindAdjunction.{u} k H.subtype).rightAdjoint_preservesLimits
-  haveI := (Rep.coindResAdjunction.{u} k H).leftAdjoint_preservesColimits
+  have : H.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
+  have := (Rep.resCoindAdjunction.{u} k H.subtype).rightAdjoint_preservesLimits
+  have := (Rep.coindResAdjunction.{u} k H).leftAdjoint_preservesColimits
   exact hY.map_of_exact (Rep.coindFunctor.{u} k H.subtype)
 
 /-- **Chain-level δ-square for the Shapiro map `shPhi`** (blueprint
@@ -817,13 +815,13 @@ theorem shortExact_map_indResFunctor {X : ShortComplex (Rep.{u} k G)}
     (hX : X.ShortExact) :
     (X.map (Rep.resFunctor H.subtype ⋙ Rep.coindFunctor k H.subtype)).ShortExact := by
   classical
-  haveI : H.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
-  haveI := (Rep.resCoindAdjunction.{u} k H.subtype).rightAdjoint_preservesLimits
-  haveI := (Rep.coindResAdjunction.{u} k H).leftAdjoint_preservesColimits
-  haveI : Limits.PreservesFiniteLimits
+  have : H.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
+  have := (Rep.resCoindAdjunction.{u} k H.subtype).rightAdjoint_preservesLimits
+  have := (Rep.coindResAdjunction.{u} k H).leftAdjoint_preservesColimits
+  have : Limits.PreservesFiniteLimits
       (Rep.resFunctor.{u} (k := k) H.subtype ⋙ Rep.coindFunctor k H.subtype) :=
     Limits.comp_preservesFiniteLimits _ _
-  haveI : Limits.PreservesFiniteColimits
+  have : Limits.PreservesFiniteColimits
       (Rep.resFunctor.{u} (k := k) H.subtype ⋙ Rep.coindFunctor k H.subtype) :=
     Limits.comp_preservesFiniteColimits _ _
   exact hX.map_of_exact (Rep.resFunctor.{u} (k := k) H.subtype ⋙ Rep.coindFunctor k H.subtype)
@@ -929,7 +927,7 @@ as a citable lemma for the strict cochain-level corestriction/Shapiro identity. 
 theorem coindResTrace_eq_shCounit (B : Rep k G) (H : Subgroup G) [Finite G]
     [Finite (G ⧸ H)] : coindResTrace B H = shCounit H B := by
   classical
-  letI : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
+  let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   set σ := (Rep.res H.subtype B).ρ with hσ
   refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun w => ?_))
   -- value of `coindResTrace` on `w`
@@ -996,8 +994,8 @@ theorem tateCor_tateSh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite G]
     (tateSh H (Rep.res H.subtype B) 0).hom ≫ tateCor B H 0 =
       (tateCohomologyFunctor 0).map (shCounit H B) := by
   classical
-  letI : Fintype (G ⧸ H) := Fintype.ofFinite _
-  letI : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
+  let : Fintype (G ⧸ H) := Fintype.ofFinite _
+  let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   -- **Step A.** The chain-level coset-sum corestriction `coindResTrace` and the
   -- counit `shCounit` are the *same* morphism `Coind (Res B) ⟶ B`: the right-coset
   -- sum `f ↦ Σ_{c ∈ H\G} c̄⁻¹·f(c̄)` and the left-coset sum `x ↦ Σ_{σ ∈ G/H} σ·x(σ⁻¹)`
@@ -1165,7 +1163,7 @@ theorem tateCor_tateSh_eq_succ_of (B : Rep k G) (H : Subgroup G)
   -- iso: `Ĥⁿ⁺¹(mid) = 0` makes it epi via `tate_exact₁.epi_f`.  Registering just the
   -- `Epi` instance (`haveI`) drops the `Mono` proof and the `isIso_of_mono_of_epi`
   -- whnf, cutting the cost of this step under the 400000 budget.
-  haveI hepi : Epi (tateδ (coindRes_shortExact hS H) n) :=
+  have hepi : Epi (tateδ (coindRes_shortExact hS H) n) :=
     (tate_exact₁ (coindRes_shortExact hS H) n).epi_f
       ((isZero_tateCohomology_coindRes_ind B H (n + 1)).eq_of_tgt _ _)
   -- The two δ-squares over `S`; their right-hand sides agree by the degree-`n`
@@ -1209,7 +1207,7 @@ theorem tateCor_tateSh_eq_pred_aux {S : ShortComplex (Rep k G)} (hS : S.ShortExa
   have hcor := corTateSh_comp_tateδ hS H n
   -- `tateδ hS n` is mono: its left neighbour `Ĥⁿ(X₂) → Ĥⁿ(X₃)` vanishes since
   -- `Ĥⁿ(X₂) = 0`.
-  haveI : Mono (tateδ hS n) := (tate_exact₃ hS n).mono_g (hmid.eq_zero_of_src _)
+  have : Mono (tateδ hS n) := (tate_exact₃ hS n).mono_g (hmid.eq_zero_of_src _)
   -- Right-cancel `tateδ hS n`; rewrite the target side by the `cor ∘ tateSh` δ-square
   -- (`hcor`), then chain `hstep` (via `congrArg`, to avoid the defeq boundary
   -- between `indH H (Res S.X₁)` and `((restrictedShortComplex S H).map coind).X₁`)
@@ -1269,7 +1267,7 @@ theorem tateCor_tateSh_eq (B : Rep k G) (H : Subgroup G) [Finite G] [Finite ↥H
   -- Integer induction over `n`, quantified over the coefficient module `C`, so
   -- the shift steps (which change `C` to `shiftUp C` / `shiftDown C`) can invoke
   -- the inductive hypothesis on the shifted module.
-  letI : Fintype (G ⧸ H) := Fintype.ofFinite _
+  let : Fintype (G ⧸ H) := Fintype.ofFinite _
   suffices h : ∀ (m : ℤ) (C : Rep k G),
       (tateSh H (Rep.res H.subtype C) m).hom ≫ tateCor C H m =
         (tateCohomologyFunctor m).map (shCounit H C) from h n B
@@ -1359,7 +1357,7 @@ theorem sh_zero :
     have hcoev : ∀ (w : (Rep.barResolution k ↥H).complex.X 0 ⟶ A),
         (groupCohomology.cochainsIso₀ A).hom.hom
             (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w)
-          = w.hom (Finsupp.single (default : Fin 0 → ↥H) (Finsupp.single (1 : ↥H) 1)) := by
+          = w.hom (Finsupp.single (default : Fin 0 → ↥H) (MonoidAlgebra.single (1 : ↥H) 1)) := by
       intro w
       -- `hom.f 0 ∘ inv.f 0 = id`, and the forward iso reads a cochain at its generators.
       have hround : ((groupCohomology.inhomogeneousCochainsIso A).hom.f 0).hom
@@ -1373,7 +1371,7 @@ theorem sh_zero :
       have hevalA :
           (((groupCohomology.inhomogeneousCochainsIso A).hom.f 0).hom
               (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w)).hom
-            (Finsupp.single (default : Fin 0 → ↥H) (Finsupp.single (1 : ↥H) 1))
+            (Finsupp.single (default : Fin 0 → ↥H) (MonoidAlgebra.single (1 : ↥H) 1))
           = (((groupCohomology.inhomogeneousCochainsIso A).inv.f 0).hom w) default :=
         congrFun (LinearEquiv.apply_symm_apply
           (Rep.freeLiftLEquiv k ↥H (Fin 0 → ↥H) A)
@@ -1384,7 +1382,7 @@ theorem sh_zero :
     -- `evalG` : the forward `inhomogeneousCochainsIso` reads a cochain at its generators.
     have evalG : ∀ (c : (Fin 0 → G) → (Rep.coind H.subtype A)) (j : Fin 0 → G),
         (((groupCohomology.inhomogeneousCochainsIso (Rep.coind H.subtype A)).hom.f 0).hom c).hom
-            (Finsupp.single j (Finsupp.single (1 : G) 1)) = c j :=
+            (Finsupp.single j (MonoidAlgebra.single (1 : G) 1)) = c j :=
       fun c j => congrFun (LinearEquiv.apply_symm_apply
         (Rep.freeLiftLEquiv k G (Fin 0 → G) (Rep.coind H.subtype A)) c) j
     apply ModuleCat.hom_ext
@@ -1425,7 +1423,7 @@ theorem sh_zero :
         ≫ ModuleCat.ofHom (Rep.coind H.subtype A).ρ.invariants.subtype
       = iCocycles (Rep.coind H.subtype A) 0 ≫ (cochainsIso₀ (Rep.coind H.subtype A)).hom := by
     rw [← shortComplexH0_f]; exact cocyclesIso₀_hom_comp_f (Rep.coind H.subtype A)
-  haveI hmono : Mono (ModuleCat.ofHom A.ρ.invariants.subtype) :=
+  have hmono : Mono (ModuleCat.ofHom A.ρ.invariants.subtype) :=
     (ModuleCat.mono_iff_injective _).2 (Submodule.injective_subtype _)
   have hnorm : ModuleCat.ofHom (shEval1 H A) ≫ ModuleCat.ofHom A.ρ.invariants.subtype
       = ModuleCat.ofHom (Rep.coind H.subtype A).ρ.invariants.subtype ≫ ModuleCat.ofHom e1 := by
@@ -1449,7 +1447,7 @@ theorem sh_zero :
   change (groupCohomology.H0Iso ((coindFunctor k H.subtype).obj A)).inv ≫ (sh H A 0).hom ≫
       (groupCohomology.H0Iso A).hom = ModuleCat.ofHom (shEval1 H A)
   rw [Iso.inv_comp_eq, sh_hom]
-  haveI : Epi ((inhomogeneousCochains ((coindFunctor k H.subtype).obj A)).homologyπ 0) :=
+  have : Epi ((inhomogeneousCochains ((coindFunctor k H.subtype).obj A)).homologyπ 0) :=
     inferInstance
   refine (cancel_epi ((inhomogeneousCochains ((coindFunctor k H.subtype).obj A)).homologyπ 0)).1 ?_
   erw [Category.assoc (HomologicalComplex.homologyMap (shPhi H A) 0)]
@@ -1549,7 +1547,6 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
   -- Postcompose with the iso `H0Iso B` and rewrite through the three squares.
   rw [← cancel_mono (groupCohomology.H0Iso B).hom, Category.assoc, e2',
     ← Category.assoc, e1', Category.assoc, hinv, groupCohomology.functor_map, e3]
-  rfl
 
 end DegreeZeroCounit
 
@@ -1646,7 +1643,7 @@ theorem cor_comp_sh_eq_succ_of (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)]
       ((shiftUpShortComplex B).map
         (Rep.resFunctor H.subtype ⋙ Rep.coindFunctor k H.subtype)).X₂ (n + 1)) :=
     isZero_groupCohomology_coindRes_ind B H n
-  haveI hepi : Epi (les_δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl) :=
+  have hepi : Epi (les_δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl) :=
     (les_exact_at_X₁ (shortExact_map_indResFunctor H hS) rfl).epi_f (hz.eq_of_tgt _ _)
   have hCor := corSh_comm_δ hS H n
   have hNu := shCounit_δ H hS n (n + 1) rfl

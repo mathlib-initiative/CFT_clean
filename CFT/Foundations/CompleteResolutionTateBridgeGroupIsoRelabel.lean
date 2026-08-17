@@ -9,6 +9,8 @@ import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexGroupIso
 import CFT.Foundations.CompleteStandardComplexGroupIso
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -269,10 +271,11 @@ handles `n = 0`); the same unfolding through `diagonalSuccIsoTensorTrivial` and
 -- blueprint.tex foundations:tate-def (Def. 1.11) — diagonal↔free single, general degree -/
 lemma diagonalSuccIsoFree_hom_single_gen {H : Type u} [Group H] (n : ℕ)
     (c : Fin (n + 1) → H) (a : k) :
-    (Rep.diagonalSuccIsoFree k H n).hom.hom (Finsupp.single c a)
+    (Rep.diagonalSuccIsoFree k H n).hom.hom (MonoidAlgebra.single c a)
       = Finsupp.single (fun i : Fin n => (c i.castSucc)⁻¹ * c i.succ)
-          (Finsupp.single (c 0) a) := by
-  rw [show (Finsupp.single c a : (Fin (n + 1) → H) →₀ k) = a • Finsupp.single c (1 : k) by simp]
+          (MonoidAlgebra.single (c 0) a) := by
+  rw [show (MonoidAlgebra.single c a : MonoidAlgebra k (Fin (n + 1) → H))
+      = a • MonoidAlgebra.single c (1 : k) by simp]
   rw [Rep.diagonalSuccIsoFree]
   simp only [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply, map_smul]
   change a • (Representation.leftRegularTensorTrivialIsoFree (Fin n → H))
@@ -280,8 +283,8 @@ lemma diagonalSuccIsoFree_hom_single_gen {H : Type u} [Group H] (n : ℕ)
           (Representation.linearizeTrivialIso k H (Fin n → H)).toIntertwiningMap)
         ((Representation.LinearizeMonoidal.δ (Action.leftRegular H) (Action.trivial H (Fin n → H)))
           ((Representation.linearizeMap (Action.diagonalSuccIsoTensorTrivial H n).hom)
-            (Finsupp.single c (1 : k))))) =
-      Finsupp.single (fun i : Fin n => (c i.castSucc)⁻¹ * c i.succ) (Finsupp.single (c 0) a)
+            (MonoidAlgebra.single c (1 : k))))) =
+      Finsupp.single (fun i : Fin n => (c i.castSucc)⁻¹ * c i.succ) (MonoidAlgebra.single (c 0) a)
   simp only [Representation.linearizeMap_single,
     Representation.LinearizeMonoidal.δ_apply_single,
     Representation.IntertwiningMap.tensor_apply]
@@ -292,9 +295,9 @@ lemma diagonalSuccIsoFree_hom_single_gen {H : Type u} [Group H] (n : ℕ)
     congrArg Prod.snd (Action.diagonalSuccIsoTensorTrivial_hom_hom_apply c)
   rw [h1, h2]
   change a • (Representation.leftRegularTensorTrivialIsoFree (Fin n → H))
-      (Finsupp.single (c 0) (1 : k) ⊗ₜ[k]
-        Finsupp.single (fun i : Fin n => (c i.castSucc)⁻¹ * c i.succ) (1 : k))
-      = Finsupp.single (fun i : Fin n => (c i.castSucc)⁻¹ * c i.succ) (Finsupp.single (c 0) a)
+      (MonoidAlgebra.single (c 0) (1 : k) ⊗ₜ[k]
+        MonoidAlgebra.single (fun i : Fin n => (c i.castSucc)⁻¹ * c i.succ) (1 : k))
+      = Finsupp.single (fun i : Fin n => (c i.castSucc)⁻¹ * c i.succ) (MonoidAlgebra.single (c 0) a)
   rw [Representation.leftRegularTensorTrivialIsoFree_apply_single_tmul_single]
   simp [Finsupp.smul_single]
 
@@ -318,8 +321,8 @@ lemma relabelCochains_f_hom_apply (e : H₁ ≃* H₂) (B : Rep k H₂) (n : ℕ
 lemma freeLiftLEquiv_symm_apply_single {G : Type u} [Group G] {α : Type u} (A : Rep k G)
     (x : α → A) (i : α) (g : G) (r : k) :
     (ConcreteCategory.hom ((Rep.freeLiftLEquiv k G α A).symm x))
-        (Finsupp.single i (Finsupp.single g r)) = r • A.ρ g (x i) := by
-  change (Representation.freeLift A.ρ x) (Finsupp.single i (Finsupp.single g r)) = _
+        (Finsupp.single i (MonoidAlgebra.single g r)) = r • A.ρ g (x i) := by
+  change (Representation.freeLift A.ρ x) (Finsupp.single i (MonoidAlgebra.single g r)) = _
   rw [Representation.freeLift_single_single]
 
 omit [Finite H₁] [Finite H₂] [DecidableEq H₁] [DecidableEq H₂] in
@@ -345,7 +348,7 @@ theorem tateComplexStandardHomIso_relabel_square_nonneg (e : H₁ ≃* H₂) (B 
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
-  refine Finsupp.lhom_ext' fun (c : Fin (n + 1) → H₁) => LinearMap.ext_ring ?_
+  refine MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → H₁) => LinearMap.ext_ring ?_
   rw [show (tateComplexStandardXIso B (Int.ofNat n)).hom
         = (inhomogeneousCochainsStandardHomIso B).hom.f n from rfl,
      show (tateComplexStandardXIso (Rep.res e.toMonoidHom B) (Int.ofNat n)).hom
@@ -353,7 +356,7 @@ theorem tateComplexStandardHomIso_relabel_square_nonneg (e : H₁ ≃* H₂) (B 
      show (relabelStandardHomComplexXIso e B (Int.ofNat n)).hom
         = (homRelabelEquiv e (resDiagCongr e (n + 1)) B).toModuleIso.hom from rfl,
      show (relabelTate e B).f (Int.ofNat n) = (relabelCochains e B).f n from rfl]
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearEquiv.toModuleIso_hom]
+  simp only [LinearMap.comp_apply, LinearEquiv.toModuleIso_hom]
   erw [homRelabelEquiv_apply, inhomogeneousCochainsStandardHomIso_hom_f,
     inhomogeneousCochainsStandardHomIso_hom_f]
   rw [barIsoStd_inv_f, barIsoStd_inv_f]
@@ -411,8 +414,8 @@ theorem tateComplexStandardHomIso_relabel_square_neg (e : H₁ ≃* H₂) (B : R
   -- Core identity on the permutation modules `ofMulAction k H₁ (Fin (n+1) → H₁)`.
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
-  refine Finsupp.lhom_ext' fun (d : Fin (n + 1) → H₂) => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Rep.hom_ofHom,
+  refine MonoidAlgebra.lhom_ext' fun (d : Fin (n + 1) → H₂) => LinearMap.ext_ring ?_
+  simp only [LinearMap.comp_apply, 
     Rep.hom_comp_toLinearMap]
   erw [resDiagCongr_hom_single, diagonalHomEquiv_symm_apply, diagonalHomEquiv_symm_apply]
   simp only [relabelPi_apply]

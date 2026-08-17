@@ -101,21 +101,24 @@ def d : ∀ (n m : ℤ), X L K n ⟶ X L K m
 @[simp] lemma d_one_zero : h.d 1 0 = L.d 1 0 := rfl
 @[simp] lemma d_negOne_negTwo : h.d (-1) (-2) = K.d 0 1 := rfl
 
-lemma shape (n m : ℤ) (hnm : ¬ (ComplexShape.down ℤ).Rel n m) : h.d n m = 0 :=
-  match n, m with
-  | .ofNat n, .ofNat m => by
-      refine L.shape n m fun hr => hnm ?_
+lemma shape (n m : ℤ) (hnm : ¬ (ComplexShape.down ℤ).Rel n m) : h.d n m = 0 := by
+  rcases n with n | n
+  · rcases m with m | m
+    · refine L.shape n m fun hr => hnm ?_
       simp only [ComplexShape.down_Rel, Int.ofNat_eq_natCast] at hr ⊢
       omega
-  | .negSucc n, .negSucc m => by
-      refine K.shape n m ?_
+    · -- `.ofNat n, .negSucc m`: split `n` so the matcher on `d` can reduce.
+      cases n with
+      | zero =>
+          cases m with
+          | zero => exact absurd (by simp only [ComplexShape.down_Rel]; rfl) hnm
+          | succ m => rfl
+      | succ n => cases m <;> rfl
+  · rcases m with m | m
+    · rfl
+    · refine K.shape n m ?_
       simp only [ComplexShape.down_Rel, ComplexShape.up_Rel] at hnm ⊢
       omega
-  | .ofNat 0, .negSucc 0 => by
-      exfalso; apply hnm; simp only [ComplexShape.down_Rel]; rfl
-  | .ofNat (_ + 1), .negSucc _ => by simp only [ConnectData.d]
-  | .ofNat 0, .negSucc (_ + 1) => by simp only [ConnectData.d]
-  | .negSucc _, .ofNat _ => by simp only [ConnectData.d]
 
 @[reassoc (attr := simp)]
 lemma d_comp_d (n m p : ℤ) : h.d n m ≫ h.d m p = 0 := by

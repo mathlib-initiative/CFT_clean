@@ -13,6 +13,8 @@ import CFT.Foundations.DoubleCoset
 import Mathlib.RepresentationTheory.Induced
 import Mathlib.RepresentationTheory.Coinduced
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: compatibilities of the change-of-group maps
 
@@ -210,8 +212,8 @@ turn restriction into a map of short exact sequences of complexes. -/
 -- blueprint.tex foundations:change-compat (Prop. 1.20) — restriction is exact
 theorem shortExact_map_resFunctor {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact)
     (H : Subgroup G) : (X.map (Rep.resFunctor H.subtype)).ShortExact := by
-  haveI := (Rep.indResAdjunction.{u} k H.subtype).rightAdjoint_preservesLimits
-  haveI := (Rep.resCoindAdjunction.{u} k H.subtype).leftAdjoint_preservesColimits
+  have := (Rep.indResAdjunction.{u} k H.subtype).rightAdjoint_preservesLimits.{u, u}
+  have := (Rep.resCoindAdjunction.{u} k H.subtype).leftAdjoint_preservesColimits.{u, u}
   exact hX.map_of_exact (Rep.resFunctor.{u} (k := k) H.subtype)
 
 /-- The morphism of short exact sequences of cochain complexes underlying
@@ -436,7 +438,7 @@ identifying `res` in degree 0 with the inclusion `resInv` of invariants. -/
 theorem res_zero_H0Iso :
     res A H 0 ≫ (groupCohomology.H0Iso (Rep.res H.subtype A)).hom
       = (groupCohomology.H0Iso A).hom ≫ ModuleCat.ofHom (resInv A H) := by
-  haveI hmono : Mono (ModuleCat.ofHom (Rep.res H.subtype A).ρ.invariants.subtype) :=
+  have hmono : Mono (ModuleCat.ofHom (Rep.res H.subtype A).ρ.invariants.subtype) :=
     (ModuleCat.mono_iff_injective _).2 (Submodule.injective_subtype _)
   -- `map_H0Iso_hom_f`, with `(shortComplexH0 _).f` unfolded to the plain inclusion
   -- `Aᴳ ↪ A` (avoids the `(shortComplexH0 _).X₁` retyping that blocks reassociation).
@@ -500,6 +502,8 @@ theorem cor_congr_subgroup {W : Type u} [Group W] (C : Rep k W) {S S' : Subgroup
   congr 1
   exact Subsingleton.elim _ _
 
+set_option maxHeartbeats 1600000 in
+-- large cross-shape defeq over the three-factor transport splice; measured >200000
 /-- The change-of-group map along `MulEquiv.subgroupCongr` (for equal subgroups
 `S = S'`) with the canonical coefficient identification is the corresponding
 `eqToHom`. This is the `subgroupCongr` analogue of `map_inclusion_eqToHom`. -/
@@ -513,10 +517,16 @@ theorem map_subgroupCongr_eqToHom {W : Type u} [Group W] (C : Rep k W)
       = eqToHom (show cohomology (Rep.res S.subtype C) n
           = cohomology (Rep.res S'.subtype C) n by rw [h]) := by
   subst h
+  have hid : (eqToHom (congrArg (fun φ => Rep.res φ C)
+      (show S.subtype.comp (MulEquiv.subgroupCongr (rfl : S = S)).symm.toMonoidHom = S.subtype by
+        ext x; simp))) = 𝟙 (Rep.res S.subtype C) := by
+    apply Rep.hom_ext; ext x; rfl
+  -- quantify over the proof so `simp` matches whatever proof term the goal carries
+  have hmh : ∀ hp : S = S, (MulEquiv.subgroupCongr hp).symm.toMonoidHom = MonoidHom.id ↥S := by
+    intro hp; ext x; rfl
+  simp only [hid, eqToHom_refl]
   convert groupCohomology.map_id (B := Rep.res S.subtype C) n using 2
-  · ext x; rfl
-  · exact eqToHom_heq_id_cod _ _ _
-  · exact eqToHom_refl _ rfl
+  ext x; rfl
 
 /-- **Per-term specialization of the double-coset formula for `U = V = H`
 normal.** For a normal open subgroup `H ◁ G` and `σ : G`, the double-coset
@@ -548,7 +558,7 @@ theorem dcTerm_self_normal [H.Normal] (σ : G) (n : ℕ) :
       = eqToHom (congrArg (fun K : Subgroup G => cohomology (Rep.res K.subtype A) n) hL) := by
     have hStop : (Lsub H H σ).subgroupOf H = ⊤ := by
       rw [hL]; exact Subgroup.subgroupOf_self H
-    haveI hfin : Fintype (↑↑H ⧸ (⊤ : Subgroup ↑↑H)) :=
+    have hfin : Fintype (↑↑H ⧸ (⊤ : Subgroup ↑↑H)) :=
       hStop ▸ (inferInstance : Fintype (↑↑H ⧸ (Lsub H H σ).subgroupOf H))
     rw [cor_congr_subgroup (Rep.res H.subtype A) hStop n, cor_top (Rep.res H.subtype A) n,
       ← map_subgroupCongr_eqToHom (Rep.res H.subtype A) hStop n, dcTransport,
@@ -556,13 +566,13 @@ theorem dcTerm_self_normal [H.Normal] (σ : G) (n : ℕ) :
     refine Eq.trans (map_hom_congr ?_ _ _ ?_ n) (map_subgroupCongr_eqToHom A hL n)
     · ext x; simp
     · ext x
-      simp only [MulEquiv.toMonoidHom_eq_coe, res_obj_ρ, IntertwiningMap.coe_eq_toLinearMap,
-        Rep.hom_comp, ConcreteCategory.hom_ofHom, IntertwiningMap.comp_toLinearMap,
+      simp only [MulEquiv.toMonoidHom_eq_coe, res_obj_ρ, 
+        Rep.hom_comp, IntertwiningMap.comp_toLinearMap,
         LinearMap.coe_comp, IntertwiningMap.coe_toLinearMap, Function.comp_apply]
       apply eq_of_heq
-      refine (hom_eqToHom_apply _ _).trans
-        ((hom_eqToHom_apply _ _).trans ((hom_eqToHom_apply _ _).trans ?_))
-      exact (hom_eqToHom_apply _ x).symm
+      simp []
+      -- both transports have collapsed to `resMap _ (𝟙 _)`, which is the identity map
+      rfl
   -- conjugation subgroup-transport for equal subgroups (local, since
   -- `conj_eqToHom_transport` is only defined later in the file).
   have hct : ∀ {K K' : Subgroup G} (h : K = K'),
@@ -1242,7 +1252,7 @@ theorem res_cor_eq_sum_dcTerm (U V : Subgroup G) (A : Rep.{u} k G) [Fintype (G �
     (n : ℕ) :
     cor A V n ≫ res A U n
       = ∑ q : DoubleCoset.Quotient (U : Set G) V, dcTerm U V A (dcRep U V q) n := by
-  haveI : Epi (shiftUpIter_δ A V 0 n) := shiftUpIter_δ_surjective A V n
+  have : Epi (shiftUpIter_δ A V 0 n) := shiftUpIter_δ_surjective A V n
   have natL := corRes_shiftUpIter_δ_naturality A U V 0 n
   have natR := dcTerm_sum_shiftUpIter_δ_naturality U V A 0 n
   simp only [corRes] at natL
@@ -1368,7 +1378,7 @@ theorem cor_comp_res (A : Rep.{u} k G) (H : Subgroup G) [Fintype (G ⧸ H)] (n :
     res A H n ≫ cor A H n = (H.index) • 𝟙 (cohomology A n) := by
   -- The iterated whole-group shift `δ^n : H⁰(G, A_n) → Hⁿ(G, A)` is surjective,
   -- so it suffices to check the identity after precomposing with it.
-  haveI : Epi (shiftUpIter_δ_G A 0 n) := shiftUpIter_δ_G_surjective A n
+  have : Epi (shiftUpIter_δ_G A 0 n) := shiftUpIter_δ_G_surjective A n
   -- δ^n-naturality of `res ≫ cor`, at source degree `0`, `p = n`:
   --   `δ^n ≫ (res∘cor)(A) = (res∘cor)(A_n) ≫ δ^n`.
   have nat := resCor_shiftUpIter_δ_naturality A H 0 n
@@ -2126,9 +2136,9 @@ theorem conj_zero_eq_id_of_mem (τ : G) (hτ : τ ∈ H) :
     rintro K rfl p
     simp
   -- Cancel the monomorphism `H0Iso.hom ≫ shortComplexH0.f` over `τHτ⁻¹`.
-  haveI hmf : Mono (groupCohomology.shortComplexH0 (Rep.res (conjSubgroup H τ).subtype A)).f :=
+  have hmf : Mono (groupCohomology.shortComplexH0 (Rep.res (conjSubgroup H τ).subtype A)).f :=
     inferInstance
-  haveI : Mono ((groupCohomology.H0Iso (Rep.res (conjSubgroup H τ).subtype A)).hom ≫
+  have : Mono ((groupCohomology.H0Iso (Rep.res (conjSubgroup H τ).subtype A)).hom ≫
       (groupCohomology.shortComplexH0 (Rep.res (conjSubgroup H τ).subtype A)).f) :=
     mono_comp' inferInstance hmf
   rw [← cancel_mono ((groupCohomology.H0Iso (Rep.res (conjSubgroup H τ).subtype A)).hom ≫
@@ -2157,7 +2167,7 @@ theorem conj_eq_id_of_mem (τ : G) (hτ : τ ∈ H) (n : ℕ) :
     conj A H τ n = eqToHom (by rw [conjSubgroup_eq_self H τ]) := by
   -- The iterated shift `δ^n : H⁰(H, A_n) → Hⁿ(H, A)` is surjective, so it
   -- suffices to check the identity after precomposing with it.
-  haveI : Epi (shiftUpIter_δ A H 0 n) := shiftUpIter_δ_surjective A H n
+  have : Epi (shiftUpIter_δ A H 0 n) := shiftUpIter_δ_surjective A H n
   -- Naturality of `δ^n` under conjugation, at source degree `0`, `p = n`:
   --   `δ^n ≫ σ_*(A) = σ_*(A_n) ≫ δ^n`.
   have nat := conj_shiftUpIter_δ_naturality A H τ 0 n

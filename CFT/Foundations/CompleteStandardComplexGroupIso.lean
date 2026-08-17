@@ -7,6 +7,8 @@ import CFT.Foundations.CompleteStandardComplex
 import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexGroupIso
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -65,24 +67,25 @@ self-duality `dualStandardComplex_xIso`) can be computed on it. -/
 lemma completeAugmentation_toLinearMap_eq_toDual
     (G : Type u) [Group G] [Finite G] [DecidableEq G] :
     (completeAugmentation k G).hom.toLinearMap
-      = (Finsupp.basisSingleOne (ι := Fin 1 → G) (R := k)).toDual
-          (∑ s : Fin 1 → G, Finsupp.single s 1) := by
-  refine Finsupp.lhom_ext' fun (j : Fin 1 → G) => LinearMap.ext_ring ?_
-  have hL : (completeAugmentation k G).hom.toLinearMap (Finsupp.single j (1 : k)) = 1 := by
+      = (MonoidAlgebra.basis (Fin 1 → G) k).toDual
+          (∑ s : Fin 1 → G, MonoidAlgebra.single s 1) := by
+  refine MonoidAlgebra.lhom_ext' fun (j : Fin 1 → G) => LinearMap.ext_ring ?_
+  have hL : (completeAugmentation k G).hom.toLinearMap (MonoidAlgebra.single j (1 : k)) = 1 := by
     simp only [completeAugmentation]
-    change Finsupp.linearCombination k (fun _ => (1 : k)) (Finsupp.single j 1) = 1
-    rw [Finsupp.linearCombination_single, smul_eq_mul, mul_one]
-  have hR : (Finsupp.basisSingleOne (ι := Fin 1 → G) (R := k)).toDual
-        (∑ s : Fin 1 → G, Finsupp.single s 1) (Finsupp.single j 1) = 1 := by
+    change Finsupp.linearCombination k (fun _ => (1 : k))
+      ((MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single j 1)) = 1
+    simp [MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
+  have hR : (MonoidAlgebra.basis (Fin 1 → G) k).toDual
+        (∑ s : Fin 1 → G, MonoidAlgebra.single s 1) (MonoidAlgebra.single j 1) = 1 := by
     rw [map_sum, LinearMap.sum_apply]
     simp only [toDual_single_single]
     rw [Finset.sum_ite_eq' Finset.univ j (fun _ => (1 : k))]
     simp
   -- Compare the two functionals on the basis vector `single j 1` (using `X₀.V`
-  -- ≡ `(Fin 1 → G) →₀ k` definitionally).
-  change (completeAugmentation k G).hom.toLinearMap (Finsupp.single j 1)
-      = (Finsupp.basisSingleOne (ι := Fin 1 → G) (R := k)).toDual
-          (∑ s : Fin 1 → G, Finsupp.single s 1) (Finsupp.single j 1)
+  -- ≡ `k[Fin 1 → G]` definitionally).
+  change (completeAugmentation k G).hom.toLinearMap (MonoidAlgebra.single j 1)
+      = (MonoidAlgebra.basis (Fin 1 → G) k).toDual
+          (∑ s : Fin 1 → G, MonoidAlgebra.single s 1) (MonoidAlgebra.single j 1)
   rw [hL, hR]
 
 /-- **Norm-covector transport.**  The negative-half degree-`0` reindexing
@@ -95,7 +98,7 @@ lemma relabelCompleteSeamSquare_norm_covector (e : G₁ ≃* G₂) :
     (resDualDiagCongr e 0).hom.hom.toLinearMap ((completeAugmentation k G₂).hom.toLinearMap)
       = (completeAugmentation k G₁).hom.toLinearMap := by
   rw [resDualDiagCongr_hom, Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap,
-    Rep.res_map_hom_toLinearMap]
+    Rep.resMap_hom_toLinearMap]
   simp only [LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply]
   -- Step 1: the forward `xIso` for `G₂` sends the covector to `toDualEquiv.symm`
   -- of it, whereupon the covector can be safely expanded to `toDual N₂`.
@@ -105,8 +108,8 @@ lemma relabelCompleteSeamSquare_norm_covector (e : G₁ ≃* G₂) :
   -- Step 2: reindex the norm element along `e` (`relabelPi e 1` is a bijection).
   rw [map_sum,
     Fintype.sum_equiv (relabelPi e (0 + 1))
-      (fun s => (resDiagCongr e (0 + 1)).hom.hom (Finsupp.single s (1 : k)))
-      (fun t => Finsupp.single t (1 : k))
+      (fun s => (resDiagCongr e (0 + 1)).hom.hom (MonoidAlgebra.single s (1 : k)))
+      (fun t => MonoidAlgebra.single t (1 : k))
       (fun s => resDiagCongr_hom_single e (0 + 1) s 1)]
   -- Step 3: the inverse `xIso` for `G₁` sends `N₁` to `toDual N₁`.
   erw [dualStandardComplex_xIso_inv_hom_apply]
@@ -132,16 +135,16 @@ theorem relabelCompleteSeamSquare (e : G₁ ≃* G₂) :
           ≫ (resDualDiagCongr e 0).hom := by
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
-  refine Finsupp.lhom_ext' fun (c : Fin 1 → G₂) => LinearMap.ext_ring ?_
+  refine MonoidAlgebra.lhom_ext' fun (c : Fin 1 → G₂) => LinearMap.ext_ring ?_
   -- Both sides applied to the generator `single c 1` (using `standardComplex.X 0`
   -- ≡ `ofMulAction` and `res` ≡ identity on underlying maps, all definitional).
   change (completeSeam k G₁).hom.toLinearMap
-      ((resDiagCongr e 1).hom.hom.toLinearMap (Finsupp.single c (1 : k)))
+      ((resDiagCongr e 1).hom.hom.toLinearMap (MonoidAlgebra.single c (1 : k)))
     = (resDualDiagCongr e 0).hom.hom.toLinearMap
-        ((completeSeam k G₂).hom.toLinearMap (Finsupp.single c (1 : k)))
+        ((completeSeam k G₂).hom.toLinearMap (MonoidAlgebra.single c (1 : k)))
   -- Rewrite the positive-half reindexing on the generator `single c 1`.
-  have hres : (resDiagCongr e 1).hom.hom.toLinearMap (Finsupp.single c (1 : k))
-      = (Finsupp.single (relabelPi e 1 c) 1 : ((Rep.standardComplex k G₁).X 0)) := by
+  have hres : (resDiagCongr e 1).hom.hom.toLinearMap (MonoidAlgebra.single c (1 : k))
+      = (MonoidAlgebra.single (relabelPi e 1 c) 1 : ((Rep.standardComplex k G₁).X 0)) := by
     rw [Representation.IntertwiningMap.toLinearMap_apply]
     exact resDiagCongr_hom_single e 1 c 1
   rw [hres, completeSeam_hom_single, completeSeam_hom_single, one_smul, one_smul]
@@ -182,8 +185,8 @@ noncomputable def resTrivialIso (e : G₁ ≃* G₂) :
 standard basis vectors), the self-dual counterpart of the augmentation covector
 `ε = ∑_s δ_s` under `Rep.ofMulActionDualIso`. -/
 noncomputable def allOnes (k G : Type u) [CommRing k] [Group G] [Finite G]
-    [DecidableEq G] : (Fin 1 → G) →₀ k :=
-  ∑ c : (Fin 1 → G), Finsupp.single c 1
+    [DecidableEq G] : MonoidAlgebra k (Fin 1 → G) :=
+  ∑ c : (Fin 1 → G), MonoidAlgebra.single c 1
 
 omit [Finite G₁] [DecidableEq G₁] in
 /-- Applying a `Rep`-isomorphism's inverse to the image of a vector under its
@@ -197,33 +200,19 @@ self-duality `Rep.ofMulActionDualIso` (`Module.Basis.toDual` for the standard
 basis), the all-ones vector `∑_c single c 1` maps to the augmentation
 (sum-of-coordinates) covector `ε`. -/
 theorem toDual_allOnes {G : Type u} [Group G] [Finite G] [DecidableEq G] :
-    (Finsupp.basisSingleOne (ι := Fin 1 → G) (R := k)).toDual (allOnes k G)
+    (MonoidAlgebra.basis (Fin 1 → G) k).toDual (allOnes k G)
       = (completeAugmentation k G).hom.toLinearMap := by
-  rw [allOnes, map_sum]
-  refine LinearMap.ext fun x => ?_
-  simp only [LinearMap.coe_sum, Finset.sum_apply]
-  have hc : ∀ c : Fin 1 → G, (Finsupp.basisSingleOne (ι := Fin 1 → G) (R := k)).toDual
-      (Finsupp.single c 1) x = x c := by
-    intro c
-    have := (Finsupp.basisSingleOne (ι := Fin 1 → G) (R := k)).toDual_apply_right c x
-    simpa [Finsupp.coe_basisSingleOne] using this
-  simp only [hc]
-  have haug : (completeAugmentation k G).hom.toLinearMap x = ∑ c, x c := by
-    simp only [completeAugmentation]
-    change Finsupp.linearCombination k (fun _ => (1 : k)) x = _
-    rw [Finsupp.linearCombination_apply, Finsupp.sum_fintype]
-    · simp
-    · intro; simp
-  exact haug.symm
+  rw [allOnes]
+  exact (completeAugmentation_toLinearMap_eq_toDual G).symm
 
 /-- The degree-`0` reindexing `resDiagCongr e 1` (i.e. `lmapDomain (relabelPi e 1)`)
 carries the all-ones vector for `G₂` onto the all-ones vector for `G₁`, since it
 reindexes the standard basis along the bijection `relabelPi e 1`. -/
 theorem lmapDomain_allOnes (e : G₁ ≃* G₂) :
-    Finsupp.lmapDomain k k (relabelPi e 1) (allOnes k G₂) = allOnes k G₁ := by
+    MonoidAlgebra.mapDomainLinearMap k k (relabelPi e 1) (allOnes k G₂) = allOnes k G₁ := by
   rw [allOnes, map_sum, allOnes]
-  simp only [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
-  exact Equiv.sum_comp (relabelPi e 1) (fun t => Finsupp.single t (1 : k))
+  simp only [MonoidAlgebra.mapDomainLinearMap_single]
+  exact Equiv.sum_comp (relabelPi e 1) (fun t => MonoidAlgebra.single t (1 : k))
 
 omit [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Augmentation covering square.**  The degree-`0` component
@@ -244,20 +233,24 @@ theorem relabelCompleteAugmentationSquare (e : G₁ ≃* G₂) :
   classical
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
-  refine Finsupp.lhom_ext' fun (c : Fin 1 → G₂) => LinearMap.ext_ring ?_
+  refine MonoidAlgebra.lhom_ext' fun (c : Fin 1 → G₂) => LinearMap.ext_ring ?_
   have haug : ∀ {G : Type u} [Group G] [Finite G] [DecidableEq G] (d : Fin 1 → G) (a : k),
-      (completeAugmentation k G).hom.toLinearMap (Finsupp.single d a) = a := by
+      (completeAugmentation k G).hom.toLinearMap (MonoidAlgebra.single d a) = a := by
     intro G _ _ _ d a
     simp only [completeAugmentation]
-    change Finsupp.linearCombination k (fun _ => (1 : k)) (Finsupp.single d a) = a
-    rw [Finsupp.linearCombination_single, smul_eq_mul, mul_one]
-  rw [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.comp_apply, Finsupp.lsingle_apply]
-  change (completeAugmentation k G₁).hom ((resDiagCongr e 1).hom.hom (Finsupp.single c (1 : k)))
-      = (resTrivialIso e).hom.hom ((completeAugmentation k G₂).hom (Finsupp.single c (1 : k)))
+    change Finsupp.linearCombination k (fun _ => (1 : k))
+      ((MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single d a)) = a
+    simp [MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
+  rw [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, LinearMap.comp_apply,
+    MonoidAlgebra.lsingle_apply]
+  change (completeAugmentation k G₁).hom
+        ((resDiagCongr e 1).hom.hom (MonoidAlgebra.single c (1 : k)))
+      = (resTrivialIso e).hom.hom
+          ((completeAugmentation k G₂).hom (MonoidAlgebra.single c (1 : k)))
   rw [resDiagCongr_hom_single]
-  change (completeAugmentation k G₁).hom.toLinearMap (Finsupp.single (relabelPi e 1 c) 1)
+  change (completeAugmentation k G₁).hom.toLinearMap (MonoidAlgebra.single (relabelPi e 1 c) 1)
       = (resTrivialIso e).hom.hom.toLinearMap
-          ((completeAugmentation k G₂).hom.toLinearMap (Finsupp.single c (1 : k)))
+          ((completeAugmentation k G₂).hom.toLinearMap (MonoidAlgebra.single c (1 : k)))
   rw [haug, haug]
   rfl
 
@@ -279,9 +272,9 @@ theorem resDualDiagCongr_augmentation (e : G₁ ≃* G₂) :
       ((resDiagCongr e 1).hom.hom.toLinearMap
         (((Rep.resFunctor e.toMonoidHom).map (dualStandardComplex_xIso k G₂ 0).hom).hom.toLinearMap
           ((completeAugmentation k G₂).hom.toLinearMap))) = _
-  rw [Rep.res_map_hom_toLinearMap, hsymm,
+  rw [Rep.resMap_hom_toLinearMap, hsymm,
     show (resDiagCongr e 1).hom.hom.toLinearMap (allOnes k G₂)
-      = Finsupp.lmapDomain k k (relabelPi e 1) (allOnes k G₂) from rfl,
+      = MonoidAlgebra.mapDomainLinearMap k k (relabelPi e 1) (allOnes k G₂) from rfl,
     lmapDomain_allOnes, dualStandardComplex_xIso_inv]
   change (Rep.ofMulActionDualIso (Fin 1 → G₁)).hom.hom (allOnes k G₁) = _
   rw [Rep.ofMulActionDualIso_hom_hom_apply, toDual_allOnes]
@@ -313,7 +306,7 @@ theorem relabelCompleteCoaugmentationSquare (e : G₁ ≃* G₂) :
   change (completeCoseam k G₁).hom.toLinearMap ((resTrivialIso e).hom.hom.toLinearMap (1 : k))
     = (resDualDiagCongr e 0).hom.hom.toLinearMap
         (((Rep.resFunctor e.toMonoidHom).map (completeCoseam k G₂)).hom.toLinearMap (1 : k))
-  rw [Rep.res_map_hom_toLinearMap]
+  rw [Rep.resMap_hom_toLinearMap]
   change (completeCoseam k G₁).hom.toLinearMap (1 : k)
     = (resDualDiagCongr e 0).hom.hom.toLinearMap ((completeCoseam k G₂).hom.toLinearMap (1 : k))
   rw [completeCoseam_one, completeCoseam_one, resDualDiagCongr_augmentation]

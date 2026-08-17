@@ -84,8 +84,8 @@ lemma connectData_restrictionMap_map_comp_restrictionGEIso
     simp [ComplexShape.embeddingUpIntGE]
   rw [HomologicalComplex.restrictionMap_f' _ _ hf]
   simp only [HomologicalComplex.comp_f, CochainComplex.ConnectData.restrictionGEIso,
-    CochainComplex.ConnectData.map, HomologicalComplex.Hom.isoOfComponents_hom_f,
-    HomologicalComplex.Hom.isoOfComponents_inv_f, HomologicalComplex.restrictionXIso,
+    CochainComplex.ConnectData.map, 
+    HomologicalComplex.restrictionXIso,
     eqToIso.hom, eqToIso.inv, Category.assoc]
   rfl
 

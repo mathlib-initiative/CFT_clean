@@ -7,6 +7,8 @@ import CFT.Foundations.CochainComplex
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.RepresentationTheory.Coinvariants
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: change-of-group maps — restriction and inflation
 
@@ -728,10 +730,12 @@ theorem map_inclusion_eqToHom {K₁ K₂ : Subgroup G} (h : K₁ = K₂) (A : Re
           Rep.res (Subgroup.inclusion h.le) (Rep.res K₂.subtype A) ⟶ Rep.res K₁.subtype A) n
       = eqToHom (by subst h; rfl) := by
   subst h
-  convert groupCohomology.map_id (B := Rep.res K₁.subtype A) n using 2
+  refine Eq.trans (groupCohomology.map_congr (A := Rep.res K₁.subtype A)
+    (B := Rep.res K₁.subtype A) (g := MonoidHom.id _)
+    (ψ := 𝟙 (Rep.res K₁.subtype A)) ?_ ?_ n) ?_
   · ext x; rfl
-  · exact eqToHom_heq_id_cod _ _ _
-  · exact eqToHom_refl _ rfl
+  · rfl
+  · simp
 
 /-- Underlying-map computation: an `eqToHom` of representations acts as the
 identity (up to `HEq`) on carriers. -/
@@ -785,6 +789,8 @@ theorem conj_one (A : Rep k G) (H : Subgroup G) (n : ℕ) :
   congr 1
   rw [res_transport, conjCoeff_one, eqToHom_trans]
 
+set_option maxHeartbeats 1600000 in
+-- heavy `whnf` on the three-fold conjugation-transport composite; measured >200000
 /-- **Composition law** `(στ)_* = σ_* ∘ τ_*` for conjugation, transported along
 the subgroup identity `σ(τHτ⁻¹)σ⁻¹ = (στ)H(στ)⁻¹`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18)
@@ -798,12 +804,17 @@ theorem conj_mul (A : Rep k G) (H : Subgroup G) (σ τ : G) (n : ℕ) :
   rw [res_transport]
   ext x
   simp only [MulEquiv.toMonoidHom_eq_coe, res_obj_ρ, conjCoeff,
-    LinearMap.intertwiningMap_of_isIntertwiningMap, ConcreteCategory.hom_ofHom,
-    IntertwiningMap.coe_eq_toLinearMap, Rep.hom_comp, IntertwiningMap.comp_toLinearMap,
+    ConcreteCategory.hom_ofHom, Rep.hom_comp, IntertwiningMap.comp_toLinearMap,
     LinearMap.coe_comp, IntertwiningMap.coe_toLinearMap, Function.comp_apply, map_mul,
-    Module.End.mul_apply]
+    ]
   erw [hom_eqToHom_res_apply, hom_eqToHom_incl_apply]
-  exact conjSubgroup_conjSubgroup H σ τ
+  -- `resFunctor.map` is now the named `Rep.resMap`, so the composite no longer closes by `rfl`;
+  -- `Rep.resMap_hom_apply` (new upstream `@[simp]` lemma) sends it back to `A.ρ σ (A.ρ τ x)`.
+  · -- `resMap` leaves the underlying map alone; both sides are `A.ρ σ (A.ρ τ x)`.
+    change (A.ρ σ) ((A.ρ τ) x) = (A.ρ σ * A.ρ τ) x
+    rw [Module.End.mul_apply]
+  -- side goal left by the `hom_eqToHom_incl_apply` rewrite: the subgroup equality itself
+  · exact conjSubgroup_conjSubgroup H σ τ
 
 /-! ### Conjugation is an isomorphism on cohomology (`foundations:conj`, Prop. 1.18)
 
@@ -848,14 +859,14 @@ instance isIso_conj (A : Rep k G) (H : Subgroup G) (σ : G) (n : ℕ) :
   set g' := conj A (conjSubgroup (conjSubgroup H σ) σ⁻¹) σ⁻¹⁻¹ n with hg'
   have h1 : f ≫ g = _ := conj_conj_inv A H σ n
   have h2 : g ≫ g' = _ := conj_conj_inv A (conjSubgroup H σ) σ⁻¹ n
-  haveI hfg : IsIso (f ≫ g) := by rw [h1]; infer_instance
-  haveI hgg : IsIso (g ≫ g') := by rw [h2]; infer_instance
-  haveI : IsSplitEpi g :=
+  have hfg : IsIso (f ≫ g) := by rw [h1]; infer_instance
+  have hgg : IsIso (g ≫ g') := by rw [h2]; infer_instance
+  have : IsSplitEpi g :=
     IsSplitEpi.mk' ⟨inv (f ≫ g) ≫ f, by rw [Category.assoc, IsIso.inv_hom_id]⟩
-  haveI : IsSplitMono g :=
+  have : IsSplitMono g :=
     IsSplitMono.mk' ⟨g' ≫ inv (g ≫ g'), by rw [← Category.assoc, IsIso.hom_inv_id]⟩
-  haveI : Mono g := inferInstance
-  haveI : IsIso g := isIso_of_mono_of_isSplitEpi g
+  have : Mono g := inferInstance
+  have : IsIso g := isIso_of_mono_of_isSplitEpi g
   have hfe : f = (f ≫ g) ≫ inv g := by
     rw [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
   rw [hfe]; infer_instance
@@ -1014,8 +1025,8 @@ theorem isIso_groupCohomology_map_of_mulEquiv
   let φE : (Rep.res e.toMonoidHom A) ≃ₗ[k] B :=
     ((forget₂ (Rep k G) (ModuleCat k)).mapIso (asIso φ)).toLinearEquiv
   -- The cochain map is a degreewise isomorphism, hence a complex isomorphism.
-  haveI hcm : IsIso (groupCohomology.cochainsMap e.toMonoidHom φ) := by
-    haveI : ∀ i, IsIso ((groupCohomology.cochainsMap e.toMonoidHom φ).f i) := by
+  have hcm : IsIso (groupCohomology.cochainsMap e.toMonoidHom φ) := by
+    have : ∀ i, IsIso ((groupCohomology.cochainsMap e.toMonoidHom φ).f i) := by
       intro i
       -- reindexing `(Fin i → G) ≃ (Fin i → H)` induced by `e`
       let ε : (Fin i → G) ≃ (Fin i → H) := Equiv.piCongrRight (fun _ => e.toEquiv)

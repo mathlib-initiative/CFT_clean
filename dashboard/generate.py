@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""set_option debt dashboard generator for CFT_clean.
+"""Technical-debt dashboard generator for CFT_clean.
 
-Scans the CFT tree for set_option occurrences (and deliberate `sorry`s),
-computes the import-dependency structure (levels, blast radius, upstream debt),
-classifies each occurrence against the pre-bump baseline, merges the curated
-annotations in dashboard/annotations.json, and emits a self-contained
-interactive dashboard at dashboard/index.html.
+Scans the CFT tree for set_option occurrences, deliberate `sorry`s, and
+defeq-bridging `erw` tactic sites, computes the import-dependency structure
+(levels, blast radius, upstream debt), classifies each occurrence against the
+pre-bump baseline, merges the curated annotations in dashboard/annotations.json,
+and emits a self-contained interactive dashboard at dashboard/index.html.
+Doctrine and history: TechDebt.md.
 
 Usage:
     python3 dashboard/generate.py            # regenerate index.html
@@ -114,11 +115,12 @@ def find_covered_decl(lines: list[str], idx: int) -> str | None:
     return None
 
 
-def scan_files() -> tuple[dict, list[dict], list[dict]]:
-    """Return (imports per module, set_option occurrences, sorry occurrences)."""
+def scan_files() -> tuple[dict, list[dict], list[dict], list[dict]]:
+    """Return (imports per module, set_option occurrences, sorries, erw sites)."""
     imports: dict[str, list[str]] = {}
     occurrences: list[dict] = []
     sorries: list[dict] = []
+    erws: list[dict] = []
     for path in sorted(CFT.rglob("*.lean")):
         mod = module_of(path)
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -164,7 +166,9 @@ def scan_files() -> tuple[dict, list[dict], list[dict]]:
                 })
                 continue
             code = line.split("--")[0]
-            if re.search(r"\bsorry\b", code):
+            hit_sorry = re.search(r"\bsorry\b", code)
+            hit_erw = re.search(r"(?<![\w_'])erw\b", code)
+            if hit_sorry or hit_erw:
                 decl = None
                 for j in range(i, -1, -1):
                     dm = DECL_RE.match(lines[j])
@@ -172,14 +176,18 @@ def scan_files() -> tuple[dict, list[dict], list[dict]]:
                         decl = dm.group(2) or f"<anonymous {dm.group(1)}>"
                         break
                 lo, hi = max(0, i - 2), min(len(lines), i + 3)
-                sorries.append({
+                site = {
                     "module": mod,
                     "path": str(path.relative_to(REPO)),
                     "line": i + 1,
                     "decl": decl,
                     "context": "\n".join(lines[lo:hi]),
-                })
-    return imports, occurrences, sorries
+                }
+                if hit_sorry:
+                    sorries.append(site)
+                else:
+                    erws.append({**site, "stmt": code.strip()})
+    return imports, occurrences, sorries, erws
 
 
 def added_lines_since_baseline() -> dict[str, set[int]]:
@@ -270,8 +278,29 @@ def occurrence_key(o: dict, seen: dict) -> str:
 
 
 def build_data() -> dict:
-    imports, occurrences, sorries = scan_files()
+    imports, occurrences, sorries, erws = scan_files()
     added = added_lines_since_baseline()
+    # erw sites are debt occurrences too: default-transparency rewrites that
+    # bridge statements which do not align syntactically. Auto-annotated here
+    # (not stored in annotations.json) since the story is uniform.
+    for e in erws:
+        occurrences.append({
+            "module": e["module"], "path": e["path"], "line": e["line"],
+            "option": "erw", "value": "", "scope": "tactic",
+            "decl": e["decl"], "indent": 0, "core": False, "severity": "low",
+            "context": e["context"],
+            "annotation": {
+                "cause": "erw-defeq-bridge",
+                "reason": ("`erw` rewrites with default-transparency kabstract: the goal "
+                           "and the lemma's statement differ up to defeq (instance paths, "
+                           "reducible unfoldings, reshape junctions), so plain `rw` cannot "
+                           f"match. Site: `{e['stmt'][:140]}`"),
+                "fix": ("Respell so plain `rw` fires: install a `show` of the reduced form, "
+                        "restate the source lemma at the spelling the goal carries, or add "
+                        "a @[simp] seam lemma. See TechDebt.md § erw."),
+                "difficulty": "M", "test_now": False, "depends_on": [],
+            },
+        })
     seen: dict[str, int] = {}
     for o in occurrences:
         o["key"] = occurrence_key(o, seen)
@@ -320,8 +349,9 @@ def main() -> None:
         return
     html = render_html(data)  # defined in the second half of this file
     OUTPUT.write_text(html, encoding="utf-8")
-    n = len(data["occurrences"])
-    print(f"wrote {OUTPUT.relative_to(REPO)}: {n} set_options, "
+    n_erw = sum(1 for o in data["occurrences"] if o["option"] == "erw")
+    n_opt = len(data["occurrences"]) - n_erw
+    print(f"wrote {OUTPUT.relative_to(REPO)}: {n_opt} set_options, {n_erw} erw sites, "
           f"{len(data['sorries'])} sorries, "
           f"{len(data['unannotated'])} unannotated, "
           f"{len(data['resolved'])} resolved")
@@ -338,6 +368,7 @@ OPTION_GROUPS = [
     ("backward.defeqAttrib.useBackward", "defeqAttrib"),
     ("linter.", "linter"),
     ("sorry", "sorry"),
+    ("erw", "erw"),
 ]
 
 
@@ -415,7 +446,7 @@ TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>set_option Debt — CFT_clean</title>
+<title>CFT Technical Debt</title>
 <style>
 :root {
   color-scheme: light;
@@ -586,9 +617,10 @@ footer code { font-size: 11.5px; }
 </head>
 <body>
 <main>
-  <h1>set_option debt — CFT_clean</h1>
+  <h1>Technical debt — CFT_clean</h1>
   <div class="sub">
-    Scaffolding options to unwind after the v4.34.0-rc1 / Mathlib-master bump.
+    set_option scaffolding, deliberate sorries, and defeq-bridging <code>erw</code>s to unwind.
+    Playbook and history: <code>TechDebt.md</code>.
     Generated <b>%%GENERATED%%</b> at <code>%%HEAD%%</code> · regenerate with
     <code>python3 dashboard/generate.py</code>
   </div>
@@ -659,7 +691,8 @@ const CAUSE_LABEL = {
   "monoidalgebra-refactor": "MonoidAlgebra refactor", "transparency-drift": "transparency drift",
   "port-defeq-debt": "port defeq debt", "perf-timeout": "perf timeout", "elab-depth": "elab depth",
   "linter-suppression": "linter suppression", "trap-strict-optin": "TRAP: strict opt-in",
-  "deliberate-sorry": "deliberate sorry", "unknown": "unknown",
+  "deliberate-sorry": "deliberate sorry", "erw-defeq-bridge": "erw defeq bridge",
+  "unknown": "unknown",
 };
 const state = { q: "", group: "", sev: "", scope: "", origin: "", level: "", qw: false,
                 module: "", sortKey: "priority", sortDir: 1, open: new Set() };
@@ -726,8 +759,9 @@ function hideTip() { tip.style.display = "none"; }
 function renderTiles() {
   const t = document.getElementById("tiles");
   t.textContent = "";
-  const opts = ITEMS.filter(i => i.group !== "sorry");
+  const opts = ITEMS.filter(i => i.group !== "sorry" && i.group !== "erw");
   const sorries = ITEMS.filter(i => i.group === "sorry");
+  const erws = ITEMS.filter(i => i.group === "erw");
   const delta = opts.length - DATA.meta.baselineTotal;
   const mk = (lbl, val, note, hero, dotColor) => {
     const c = el("div", "card tile" + (hero ? " hero" : ""));
@@ -743,6 +777,8 @@ function renderTiles() {
   mk("respectTransparency", opts.filter(i => i.group === "respectTransparency").length,
      new Set(opts.filter(i => i.group === "respectTransparency").map(i => i.module)).size + " modules");
   mk("Quick wins", ITEMS.filter(isQuickWin).length, "test plain removal now");
+  mk("erw rewrites", erws.length,
+     new Set(erws.map(i => i.module)).size + " files bridge defeq in proofs");
   mk("Deliberate sorries", sorries.length, "unproven mathematics", false, "var(--sev-critical)");
   mk("Files with debt", new Set(ITEMS.map(i => i.module)).size,
      "of " + DATA.meta.totalModules + " CFT modules");
@@ -853,7 +889,7 @@ function renderFixOrder(items) {
     const modsL = byLevel[l].sort((a, b) => (DATA.graph[b] ? DATA.graph[b].blast : 0) - (DATA.graph[a] ? DATA.graph[a].blast : 0));
     const sec = el("div", "lvl");
     const nItems = modsL.reduce((s, m) => s + byMod[m].length, 0);
-    const h = el("h3", "", l === "–" ? "No dependency level (linter-only files) " : "Level " + l + (l === "0" ? " — fix first " : " "));
+    const h = el("h3", "", l === "–" ? "No set_option dependency (linter/erw-only files) " : "Level " + l + (l === "0" ? " — fix first " : " "));
     h.appendChild(el("span", "n", modsL.length + " files · " + nItems + " items"));
     sec.appendChild(h);
     const grid = el("div", "fcards");
@@ -1033,7 +1069,8 @@ function initFilters() {
   fillSelect("fgroup", "option: all",
     [...new Set(ITEMS.map(i => i.group))].sort());
   fillSelect("fsev", "severity: all", SEV);
-  fillSelect("fscope", "scope: all", ["file", "scoped"], v => v === "file" ? "file-level" : "scoped (in)");
+  fillSelect("fscope", "scope: all", ["file", "scoped", "tactic"],
+    v => v === "file" ? "file-level" : v === "scoped" ? "scoped (in)" : "tactic (erw)");
   fillSelect("forigin", "origin: all", ["bump", "port"], v => v === "bump" ? "bump-added" : "pre-existing (port)");
   fillSelect("flevel", "level: all",
     [...new Set(ITEMS.map(i => lvlLabel(i.level)))]
@@ -1076,7 +1113,8 @@ document.getElementById("foot").textContent =
   + "set_option does not propagate through imports — the ordering matters because the defeq pathology "
   + "originates in upstream definitions. Baseline " + DATA.meta.baseline + " = pre-bump merge. "
   + "Severity: critical = sorry, high = file-level respectTransparency (+ the strict-opt-in trap), "
-  + "medium = scoped transparency / large heartbeats, low = small heartbeats, recursion depth, linter suppressions.";
+  + "medium = scoped transparency / large heartbeats, low = small heartbeats, recursion depth, "
+  + "linter suppressions, and erw defeq bridges (tracked per tactic site).";
 </script>
 </body>
 </html>

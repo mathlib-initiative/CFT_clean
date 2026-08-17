@@ -1,8 +1,9 @@
-# set_option debt dashboard
+# Technical debt dashboard
 
-Interactive tracker for the `set_option` scaffolding (and the two deliberate `sorry`s) that
-this repo exists to remove. Open [`index.html`](index.html) in a browser — it is fully
-self-contained (no server, no network).
+Interactive tracker for the debt this repo exists to remove: `set_option` scaffolding, the two
+deliberate `sorry`s, and defeq-bridging `erw` sites. Open [`index.html`](index.html) in a
+browser — it is fully self-contained (no server, no network). Doctrine, history, and the
+removal playbook live in [`../TechDebt.md`](../TechDebt.md).
 
 ## What it shows
 
@@ -16,7 +17,9 @@ self-contained (no server, no network).
   (level 0 = imports no debt-carrying file), blast radius (transitive importers), and
   per-file "after:" blockers. `set_option` does not propagate through imports; the ordering
   matters because the defeq pathology originates in upstream *definitions*
-  (see `BUMP_SET_OPTIONS.md` for history).
+  (see `TechDebt.md` for doctrine and history).
+- **`erw` sites** — every default-transparency rewrite is tracked as a tactic-level debt item
+  with an auto-generated annotation (`TechDebt.md` § erw has the removal recipe).
 
 ## Regenerating
 

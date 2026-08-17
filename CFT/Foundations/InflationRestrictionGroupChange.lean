@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.InflationRestriction
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: group-functoriality of inflation and the recursive inflation kernel
 
@@ -378,9 +380,9 @@ map `shiftUpChange` is the identity.  Cancel the cokernel epi
 `indChange_id`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — identity law for shiftUpChange
 theorem shiftUpChange_id (A : Rep k G₁) : shiftUpChange (MonoidHom.id G₁) A = 𝟙 (shiftUp A) := by
-  haveI : (Rep.resFunctor (k := k) (MonoidHom.id G₁)).PreservesEpimorphisms :=
+  have : (Rep.resFunctor (k := k) (MonoidHom.id G₁)).PreservesEpimorphisms :=
     preservesEpimorphisms_of_preservesColimitsOfShape _
-  haveI : Epi ((Rep.resFunctor (MonoidHom.id G₁)).map (cokernel.π (shiftUpHom A))) :=
+  have : Epi ((Rep.resFunctor (MonoidHom.id G₁)).map (cokernel.π (shiftUpHom A))) :=
     (Rep.resFunctor (MonoidHom.id G₁)).map_epi _
   refine (cancel_epi ((Rep.resFunctor (MonoidHom.id G₁)).map (cokernel.π (shiftUpHom A)))).1 ?_
   rw [cokernelπ_shiftUpChange, indChange_id]
@@ -396,9 +398,9 @@ theorem shiftUpChange_comp {G₃ : Type u} [Group G₃] (q₂ : G₂ →* G₁) 
     shiftUpChange (q₂.comp q₁) A
       = (Rep.resFunctor q₁).map (shiftUpChange q₂ A) ≫ shiftUpChange q₁ (Rep.res q₂ A) := by
   -- Cancel the cokernel epi `(Res (q₂∘q₁)) (cokernel.π (shiftUpHom A))`, as in `shiftUpChange_id`.
-  haveI : (Rep.resFunctor (k := k) (q₂.comp q₁)).PreservesEpimorphisms :=
+  have : (Rep.resFunctor (k := k) (q₂.comp q₁)).PreservesEpimorphisms :=
     preservesEpimorphisms_of_preservesColimitsOfShape _
-  haveI : Epi ((Rep.resFunctor (q₂.comp q₁)).map (cokernel.π (shiftUpHom A))) :=
+  have : Epi ((Rep.resFunctor (q₂.comp q₁)).map (cokernel.π (shiftUpHom A))) :=
     (Rep.resFunctor (q₂.comp q₁)).map_epi _
   refine (cancel_epi ((Rep.resFunctor (q₂.comp q₁)).map (cokernel.π (shiftUpHom A)))).1 ?_
   -- LHS: `π ≫ shiftUpChange (q₂∘q₁)` collapses via `cokernelπ_shiftUpChange` + `indChange_comp`.
@@ -452,9 +454,9 @@ together with `indChange_naturality`. -/
 theorem shiftUpChange_naturality (q : G₂ →* G₁) {M N : Rep k G₁} (φ : M ⟶ N) :
     (Rep.resFunctor q).map (shiftUpMap φ) ≫ shiftUpChange q N
       = shiftUpChange q M ≫ shiftUpMap ((Rep.resFunctor q).map φ) := by
-  haveI : (Rep.resFunctor (k := k) q).PreservesEpimorphisms :=
+  have : (Rep.resFunctor (k := k) q).PreservesEpimorphisms :=
     preservesEpimorphisms_of_preservesColimitsOfShape _
-  haveI : Epi ((Rep.resFunctor q).map (cokernel.π (shiftUpHom M))) :=
+  have : Epi ((Rep.resFunctor q).map (cokernel.π (shiftUpHom M))) :=
     (Rep.resFunctor q).map_epi _
   refine (cancel_epi ((Rep.resFunctor q).map (cokernel.π (shiftUpHom M)))).1 ?_
   have hLM := cokernelπ_shiftUpMap (A := M) (B := N) φ
@@ -877,9 +879,10 @@ deferred. -/
     simp only [conjCoeff, conjH1ChangeCoeff, LinearMap.intertwiningMap_of_isIntertwiningMap,
       Rep.ofHom, Rep.hom_comp, ConcreteCategory.hom_ofHom,
       IntertwiningMap.coe_toLinearMap, IntertwiningMap.comp_apply, IntertwiningMap.coe_mk,
-      IntertwiningMap.coe_eq_toLinearMap, LinearMap.id_coe, id_eq]
+      LinearMap.id_coe, id_eq]
     apply eq_of_heq
-    exact HEq.trans (hom_eqToHom_apply _ _) (HEq.symm (hom_eqToHom_apply _ _))
+    simp []
+    rfl
 
 /-- **Right (`τ₃`) leg of the change-of-group morphism of the non-vanishing
 dimension-shift invariants SES `(b)`.**
@@ -1124,6 +1127,8 @@ noncomputable def invSESbChange (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H�
     [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) (A : Rep k G₁) :
     (invSESbChange q H₂ H₁ h A).τ₃ = invSESbChangeτ₃ q H₂ H₁ h A := rfl
 
+set_option maxHeartbeats 1600000 in
+-- heavy `whnf` on the dimension-shift invariants transport; measured >200000
 /-- **Identity law (underlying linear map) for the middle (`τ₂`) leg of the SES `(b)`
 change morphism.**  At `q = 𝟙 G` the underlying `k`-linear map of the middle change map
 is the identity.  Note the source `Res (quotMap 𝟙) (…)` and target reps are only
@@ -1168,7 +1173,7 @@ theorem invSESbChangeτ₁_id_hom (H : Subgroup G₁) [H.Normal]
     (Rep.mono_iff_injective _).1 hmono
   have key := invSESbChangeτ₁_comp_f (MonoidHom.id G₁) H H h A
   apply_fun (fun m => m.hom.toLinearMap) at key
-  rw [hom_comp_toLinearMap, hom_comp_toLinearMap, Rep.res_map_hom_toLinearMap,
+  rw [hom_comp_toLinearMap, hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap,
     invSESbChangeτ₂_id_hom, LinearMap.id_comp] at key
   -- key : image.ι.toLin ∘ₗ τ₁.toLin = image.ι.toLin
   refine LinearMap.ext fun x => hinj ?_
@@ -1196,7 +1201,7 @@ theorem invSESbChangeτ₂_comp_hom {G₃ : Type u} [Group G₃]
           ≫ invSESbChangeτ₂ q₁ H₃ H₂ h₁₂ (Rep.res q₂ A)).hom.toLinearMap := by
   have hsh := shiftUpChange_comp q₂ q₁ A
   apply_fun (fun m => m.hom.toLinearMap) at hsh
-  rw [hom_comp_toLinearMap, Rep.res_map_hom_toLinearMap] at hsh
+  rw [hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap] at hsh
   -- hsh : (shiftUpChange (q₂∘q₁) A).hom.toLin
   --        = (shiftUpChange q₁ (Res q₂ A)).hom.toLin ∘ₗ (shiftUpChange q₂ A).hom.toLin
   refine LinearMap.ext fun x => Subtype.ext ?_
@@ -1226,17 +1231,17 @@ theorem invSESbChangeτ₁_comp_hom {G₃ : Type u} [Group G₃]
   -- LHS ≫ ι₃, on underlying linear maps.
   have keyL := invSESbChangeτ₁_comp_f (q₂.comp q₁) H₃ H₁ h₁₃ A
   apply_fun (fun m => m.hom.toLinearMap) at keyL
-  rw [hom_comp_toLinearMap, hom_comp_toLinearMap, Rep.res_map_hom_toLinearMap] at keyL
+  rw [hom_comp_toLinearMap, hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap] at keyL
   -- RHS ≫ ι₃, on underlying linear maps: peel with the two lower `_comp_f` squares.
   have keyR2 := invSESbChangeτ₁_comp_f q₂ H₂ H₁ h₂₃ A
   apply_fun (fun m => m.hom.toLinearMap) at keyR2
-  rw [hom_comp_toLinearMap, hom_comp_toLinearMap, Rep.res_map_hom_toLinearMap] at keyR2
+  rw [hom_comp_toLinearMap, hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap] at keyR2
   have keyR1 := invSESbChangeτ₁_comp_f q₁ H₃ H₂ h₁₂ (Rep.res q₂ A)
   apply_fun (fun m => m.hom.toLinearMap) at keyR1
-  rw [hom_comp_toLinearMap, hom_comp_toLinearMap, Rep.res_map_hom_toLinearMap] at keyR1
+  rw [hom_comp_toLinearMap, hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap] at keyR1
   -- middle-leg composition law
   have hτ₂ := invSESbChangeτ₂_comp_hom q₂ q₁ H₃ H₂ H₁ h₂₃ h₁₂ h₁₃ A
-  rw [hom_comp_toLinearMap, Rep.res_map_hom_toLinearMap] at hτ₂
+  rw [hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap] at hτ₂
   refine LinearMap.ext fun x => hinj ?_
   -- Chain the four square identities pointwise; `.trans`/`congrArg` match up to defeq so no
   -- `rw` on the goal (whose composites are still folded) is needed.
@@ -1782,7 +1787,6 @@ theorem kerInfShiftKerCompMono_change_square (q : G₂ →* G₁) (H₂ : Subgro
     rw [Category.assoc]
     erw [hComp]
     erw [reassoc_of% hMono_A]
-    rfl
   -- Both composites are morphisms into `kernel (Pcat_R ≫ Q_R)`; cancel `kernel.ι`.
   refine (cancel_mono (kernel.ι (kerInfShiftPcat (Rep.res q A) H₂ m
       ≫ inf (shiftUp.{u, u} (Rep.res q A)) H₂ (m + 1)))).1 ?_
@@ -1894,12 +1898,12 @@ theorem kerInflationShiftIso_change_square (q : G₂ →* G₁) (H₂ : Subgroup
     (H₁ : Subgroup G₁) [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) (A : Rep k G₁) (m : ℕ) :
     kerInflationFunctorChange q H₂ H₁ h A (m + 2) ≫ (kerInflationShiftIso (Rep.res q A) H₂ m).hom
       = (kerInflationShiftIso A H₁ m).hom ≫ kerInfShiftKerCompFunctorChange q H₂ H₁ h A m := by
-  haveI hE' : CategoryTheory.IsIso (invSESa_δ (Rep.res q A) H₂ (m + 1)) :=
+  have hE' : CategoryTheory.IsIso (invSESa_δ (Rep.res q A) H₂ (m + 1)) :=
     isIso_invSESa_δ (Rep.res q A) H₂ (m + 1) (Nat.succ_pos m)
-  haveI hm1 : Mono (kernel.ι (kerInfShiftPcat (Rep.res q A) H₂ m
+  have hm1 : Mono (kernel.ι (kerInfShiftPcat (Rep.res q A) H₂ m
       ≫ inf (shiftUp.{u, u} (Rep.res q A)) H₂ (m + 1))) := inferInstance
-  haveI hm2 : Mono (invSESa_δ (Rep.res q A) H₂ (m + 1)) := inferInstance
-  haveI : Mono (kernel.ι (kerInfShiftPcat (Rep.res q A) H₂ m
+  have hm2 : Mono (invSESa_δ (Rep.res q A) H₂ (m + 1)) := inferInstance
+  have : Mono (kernel.ι (kerInfShiftPcat (Rep.res q A) H₂ m
       ≫ inf (shiftUp.{u, u} (Rep.res q A)) H₂ (m + 1)) ≫ invSESa_δ (Rep.res q A) H₂ (m + 1)) :=
     CategoryTheory.mono_comp' hm1 hm2
   refine (cancel_mono (kernel.ι (kerInfShiftPcat (Rep.res q A) H₂ m

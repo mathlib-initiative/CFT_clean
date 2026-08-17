@@ -18,6 +18,8 @@ import Mathlib.RepresentationTheory.Rep.Res
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
 import CFT.ProfiniteCohomology.TateCohomologyZero
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -250,7 +252,7 @@ lemma coindResTrace_naturality {A B : Rep k G} (ψ : A ⟶ B) (H : Subgroup G) :
         ≫ coindResTrace B H
       = coindResTrace A H ≫ ψ := by
   classical
-  letI : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
+  let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   have htrace : ∀ (X : Rep k G) (v : (Rep.coind H.subtype (Rep.res H.subtype X)).V),
       (coindResTrace X H).hom.toLinearMap v
         = ∑ q : Quotient (QuotientGroup.rightRel H), X.ρ (q.out)⁻¹ (v.1 q.out) := by
@@ -423,7 +425,6 @@ theorem tateCohomologyCoindIso_hom_factors {H : Subgroup G} [Finite ↥H]
   unfold tateCohomologyCoindIso
   simp only [Iso.trans_hom, Iso.symm_hom, HomologicalComplex.homologyMapIso_hom,
     HomologicalComplex.homologyMapIso_inv]
-  rfl
 
 /-- **Naturality of the Tate-Shapiro / resolution-independence bridge**
 (`foundations:restr-complete`, Lemma 1.19; `foundations:shapiro`, Prop. 1.13).
@@ -451,7 +452,7 @@ theorem tateCohomologyCoindIso_naturality {H : Subgroup G} [Finite ↥H]
   by
     -- Match the `Classical.decEq` instances that `tateCohomologyCoindIso` (and hence
     -- `tateCohomologyCoindIso_hom_factors`) uses, via delta-transparent `letI`.
-    letI : DecidableEq G := Classical.decEq G
+    let : DecidableEq G := Classical.decEq G
     rw [tateCohomologyCoindIso_hom_factors, tateCohomologyCoindIso_hom_factors]
     exact tateCohomologyCoindIso_naturality_aux f n
 
@@ -503,7 +504,7 @@ theorem tateCohomology_isZero_of_subsingleton {H : Type u} [Group H] [Finite H]
     [Subsingleton H] (M : Rep k H) (n : ℤ) :
     Limits.IsZero (_root_.tateCohomology M n) := by
   classical
-  haveI : Unique H := ⟨⟨1⟩, fun a => Subsingleton.elim a 1⟩
+  have : Unique H := ⟨⟨1⟩, fun a => Subsingleton.elim a 1⟩
   -- For a subsingleton group the algebraic norm `∑_{g} ρ g` is `ρ 1 = id`.
   have hnorm : Representation.norm M.ρ = LinearMap.id := by
     ext x
@@ -527,9 +528,9 @@ theorem tateCohomology_isZero_of_subsingleton {H : Type u} [Group H] [Finite H]
       have h1 : (normCoinvariantsToInvariants M
           (Representation.Coinvariants.mk M.ρ (y : M))).val = M.ρ.norm (y : M) := rfl
       rw [h1, hnorm]; rfl
-  haveI := hIso
+  have := hIso
   -- Therefore the norm on `H₀ → H⁰` is an isomorphism too.
-  haveI hIso2 : IsIso (tateH0Norm M) := by
+  have hIso2 : IsIso (tateH0Norm M) := by
     rw [tateH0Norm]; infer_instance
   -- Case split on the degree `n`.
   rcases lt_or_ge n 0 with hn | hn
@@ -542,7 +543,7 @@ theorem tateCohomology_isZero_of_subsingleton {H : Type u} [Group H] [Finite H]
       obtain ⟨p, hp1, hpn⟩ : ∃ p : ℕ, p ≠ 0 ∧ n = -((p : ℤ) + 1) :=
         ⟨(-n - 1).toNat, by omega, by omega⟩
       obtain ⟨q, hq⟩ : ∃ q : ℕ, p = q + 1 := ⟨p - 1, by omega⟩
-      haveI : NeZero p := ⟨hp1⟩
+      have : NeZero p := ⟨hp1⟩
       have iso := tateCohomologyIsoGroupHomology M n p hpn
       rw [hq] at iso
       exact (isZero_groupHomology_succ_of_subsingleton (A := M) q).of_iso iso
@@ -553,7 +554,7 @@ theorem tateCohomology_isZero_of_subsingleton {H : Type u} [Group H] [Finite H]
     · -- n ≥ 1 : `Ĥⁿ ≅ Hⁿ`, which vanishes.
       obtain ⟨p, hp⟩ : ∃ p : ℕ, n.toNat = p + 1 := ⟨n.toNat - 1, by omega⟩
       have hm : (n.toNat : ℤ) = n := Int.toNat_of_nonneg (le_of_lt hn')
-      haveI : NeZero n.toNat := ⟨by omega⟩
+      have : NeZero n.toNat := ⟨by omega⟩
       have iso := tateCohomologyIsoGroupCohomology M n.toNat
       rw [hm, hp] at iso
       exact (isZero_groupCohomology_succ_of_subsingleton (A := M) p).of_iso iso
@@ -931,7 +932,7 @@ lemma coindResTrace_comp_unit (A : Rep k G) (H : Subgroup G) :
       (Rep.resCoindAdjunction k H.subtype).unit.app A) ≫ coindResTrace A H
       = H.index • 𝟙 A := by
   classical
-  letI : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
+  let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   -- The index equals the number of right cosets `H\G`.
   have hidx : H.index = Nat.card (Quotient (QuotientGroup.rightRel H)) :=
     (Nat.card_congr (QuotientGroup.quotientRightRelEquivQuotientLeftRel H)).symm
@@ -1103,7 +1104,7 @@ theorem tateCohomologyCoindIso_naturality_δ {H : Subgroup G} [Finite ↥H]
   -- blueprint.tex foundations:restr-complete (Lemma 1.19) — δ-square assembly
   -- `letI` (delta-transparent) so this `Classical.decEq G` instance matches the one
   -- `tateCohomologyCoindIso_hom_factors` pins via `letI` (`DecidableEq ↥H` derived).
-  letI : DecidableEq G := Classical.decEq G
+  let : DecidableEq G := Classical.decEq G
   -- Restate the two `tateδ`s as the underlying Tate homology connecting maps.
   change (TateCohomology.map_tateComplexFunctor_shortExact hcoind).δ n (n + 1) rfl ≫
         (tateCohomologyCoindIso T.X₁ (n + 1)).hom =
@@ -1419,7 +1420,7 @@ variable (A : Rep k G) (H : Subgroup G)
 of `A.V` with inverse `a ↦ σ⁻¹·a`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18)
 noncomputable def rhoLinearEquiv (σ : G) : A.V ≃ₗ[k] A.V :=
-  LinearEquiv.ofLinear (A.ρ σ) (A.ρ σ⁻¹)
+  LinearEquiv.ofLinearMap (A.ρ σ) (A.ρ σ⁻¹)
     (by ext v; simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq,
         ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply])
     (by ext v; simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq,
@@ -1697,7 +1698,7 @@ theorem tateConj_tateShiftUpStep_naturality [Finite ↥H] [H.Normal] (σ : G) (n
     (tate_exact₃ hSE (n - 1)).mono_g (hz1.eq_of_src _ _)
   have hepi : Epi (tateδ hSE (n - 1)) :=
     (tate_exact₁ hSE (n - 1)).epi_f (hz2.eq_of_tgt _ _)
-  haveI hdiso : IsIso (tateδ hSE (n - 1)) := isIso_of_mono_of_epi _
+  have hdiso : IsIso (tateδ hSE (n - 1)) := isIso_of_mono_of_epi _
   -- Package the connecting map as an explicit iso whose endpoints are spelled as
   -- `Rep.res`-typed Tate groups (definitionally the SES's `X₃`/`X₁`) so that the
   -- later `rw`s composing it with `tateConj` are type-correct on the nose.  The
@@ -1856,7 +1857,7 @@ lemma tateConj_mem_eq_refl [Finite ↥H] [H.Normal] (η : G) (hη : η ∈ H) (n
     omega
   set m : ℕ := (n + (p : ℤ)).toNat with hmdef
   have hmcast : (m : ℤ) = n + (p : ℤ) := Int.toNat_of_nonneg (by omega)
-  haveI : NeZero m := ⟨by omega⟩
+  have : NeZero m := ⟨by omega⟩
   have anchor := tateConj_mem_eq_refl_pos (A := (shiftDownIter A p : Rep.{u} k G)) H η hη m
   rw [hmcast] at anchor
   have nat := tateConj_tateShiftDownIso_naturality A H η n p

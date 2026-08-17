@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.TateConnectingReprNegGeneral
 import CFT.Foundations.TateGroupHomologyDelta
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Class-level Tate connecting-map identity at general negative degree
 
@@ -90,7 +92,7 @@ theorem groupHomologyδ_π_reduceCycle
           (reduceCycle S.X₁ n (negDegSeamPullback hS n x hx)
             (negDegSeamPullback_isCocycle hS n x hx)) := by
   classical
-  haveI : Mono S.f := hS.mono_f
+  have : Mono S.f := hS.mono_f
   -- `(down ℕ).next (n+1) = n`, matching the snake indices with the chain-map lemmas.
   have hnext : (ComplexShape.down ℕ).next (n + 1) = n :=
     ComplexShape.next_eq' (ComplexShape.down ℕ) rfl
@@ -254,7 +256,7 @@ theorem groupHomologyδ_π_reduceCycle_canon (A : Rep k G) (n : ℕ)
             (negDegSeamPullbackCanon A n x hx)
             (negDegSeamPullbackCanon_isCocycle A n x hx)) := by
   classical
-  haveI : Mono (shiftDownShortComplex A).f := (shiftDownShortComplex_shortExact A).mono_f
+  have : Mono (shiftDownShortComplex A).f := (shiftDownShortComplex_shortExact A).mono_f
   have hnext : (ComplexShape.down ℕ).next (n + 1) = n :=
     ComplexShape.next_eq' (ComplexShape.down ℕ) rfl
   set xLift : Rep.EquivariantValueFun (shiftDownShortComplex A).X₂ (Fin (n + 2) → G) :=
@@ -282,7 +284,6 @@ theorem groupHomologyδ_π_reduceCycle_canon (A : Rep k G) (n : ℕ)
     refine Subtype.ext (funext fun c => ?_)
     rw [mapValueFun_coe, dualStandardComplexValueEquiv_d_apply, negDegSeamPullbackCanon_spec,
       negDegSeamDiffCanon]
-    rfl
   have hd := reduce_chainMap (shiftDownShortComplex A).X₂ (n + 1) xLift
   rw [hnext] at hd
   have hx_f : Finsupp.mapRange.linearMap (shiftDownShortComplex A).f.hom.toLinearMap

@@ -8,6 +8,8 @@ import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
 import Mathlib.RepresentationTheory.Rep.Res
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -463,11 +465,8 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology (e : H₁ 
         from rfl]
   rw [hmap, hrel, hcoeff]
   -- associativity and the `inv ≫ hom` cancellations go through; then combine.
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  rw [← Iso.eq_comp_inv]
-  simp only [Category.assoc]
-  rw [reassoc_of% hcomb]
-  rfl
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [hcomb]
 
 /-! ### Agreement with `groupHomology.map` in the negative range `n ≤ -2` -/
 
@@ -559,11 +558,8 @@ theorem tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology (e : H₁ �
   -- convert the goal's comparison isos to the negative-degree identifications.
   simp only [tateCohomologyIsoGroupHomology_eq]
   rw [hmap, hrel, hcoeff]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  rw [← Iso.eq_comp_inv]
-  simp only [Category.assoc]
-  rw [reassoc_of% hcomb]
-  rfl
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [hcomb]
 
 /-!
 ## Functoriality of the compatible-pair Tate isomorphism

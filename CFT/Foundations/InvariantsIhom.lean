@@ -7,6 +7,8 @@ import Mathlib.RepresentationTheory.Invariants
 import Mathlib.RepresentationTheory.Rep.Basic
 import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Invariants of the internal hom = `G`-homs
 
@@ -91,8 +93,10 @@ private theorem pre_app_hom_apply {N M : Rep k G} (i : N ⟶ M) (V : Rep k G)
     intro x ψ
     rw [LinearMap.comp_apply, LinearMap.comp_apply, Rep.hom_whiskerRight,
       Rep.hom_whiskerLeft, Representation.IntertwiningMap.toLinearMap_rTensor,
-      Representation.IntertwiningMap.toLinearMap_lTensor,
-      LinearMap.rTensor_tmul, LinearMap.lTensor_tmul]
+      Representation.IntertwiningMap.toLinearMap_lTensor]
+    -- `LinearMap.rTensor_tmul` / `LinearMap.lTensor_tmul` are `rfl`, so the closing `rfl`
+    -- reduces both evaluations directly; rewriting with them first no longer fires because
+    -- the target carries a `Rep.ofHom` proof field that blocks `rw`'s matching.
     rfl
   rw [h]
   rfl

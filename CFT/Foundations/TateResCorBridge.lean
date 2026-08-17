@@ -7,6 +7,8 @@ import CFT.Foundations.ShapiroResidual
 import CFT.Foundations.TateChangeOfGroup
 import CFT.Foundations.CorestrictionTransferAssembly
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -156,9 +158,7 @@ theorem coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap {H : Subgroup G}
                 (barChangeOfGroupChainMap H) B) 0 ≫
             HomologicalComplex.homologyMap (groupCohomology.inhomogeneousCochainsIso B).inv 0 := by
     simp only [coindBarShapiroCochainMap, HomologicalComplex.homologyMap_comp]
-    rfl
   rw [hinv, hbar, hsplit]
-  rfl
 
 /-- **Explicit degree-`0` evaluation of the coinduced Tate transport `κ`**
 (`foundations:tate-cor-res`, Prop. 1.20; `foundations:restr-complete`, Lemma 1.19).
@@ -199,7 +199,7 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
     (g : Fin 1 → ↥H) (a : k) :
     (Rep.Hom.hom ((inhomogeneousCochainsStandardHomIso B).hom.f 0
         ((tateComplexCoindHomComplexMapUp H B ≫ barCmpLiftHomComplexMapUp H B
-          ≫ (tateComplexStandardHomIso B).inv).f 0 φ))).toLinearMap (Finsupp.single g a)
+          ≫ (tateComplexStandardHomIso B).inv).f 0 φ))).toLinearMap (MonoidAlgebra.single g a)
       = a • (((φ (default : Fin 0 → G)).val) ((g 0 : G))) := by
   have hpos : (inhomogeneousCochainsStandardHomIso B).hom.f 0
       = (tateComplexStandardHomIso B).hom.f 0 := rfl
@@ -227,7 +227,7 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
     Representation.IntertwiningMap.toLinearMap_apply, barCmpComponent_hom_single]
   -- `resCoindHomEquiv.symm` is evaluation of the coinduced function at `1`.
   change (((((tateComplexStandardHomIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).hom.f 0 φ).hom
-          (Finsupp.single (⇑H.subtype ∘ g) a) :
+          (MonoidAlgebra.single (⇑H.subtype ∘ g) a) :
             (Rep.coind H.subtype B : Rep.{u, u, u} k G).V) : G → B) 1)
       = a • (((φ (default : Fin 0 → G)).val) ((g 0 : G)))
   have hval := inhomogeneousCochainsStandardHomIso_hom_f_zero_single
@@ -356,11 +356,12 @@ theorem coindBarShapiroCochainMap_hom_f_zero_single
     (x : Fin 0 → ↥H) (h : ↥H) (a : k) :
     (Rep.Hom.hom (((groupCohomology.inhomogeneousCochainsIso B).hom.f 0).hom
         (((coindBarShapiroCochainMap B).f 0).hom φ))).toLinearMap
-        (Finsupp.single x (Finsupp.single h a))
+        (Finsupp.single x (MonoidAlgebra.single h a))
       = ((((Rep.freeLiftLEquiv k G (Fin 0 → G)
               (Rep.coind H.subtype B : Rep.{u, u, u} k G)).symm φ).hom
             ((Rep.Hom.hom ((barChangeOfGroupChainMap H).f 0)).toLinearMap
-              (Finsupp.single x (Finsupp.single h a))) : Rep.coind H.subtype B) : G → B) 1 := by
+              (Finsupp.single x (MonoidAlgebra.single h a))) : Rep.coind H.subtype B) : G → B) 1 :=
+                by
   rw [inhomogeneousCochainsIso_hom_f_zero_coindBarShapiroCochainMap]
   -- Evaluate the composite `H`-hom on the generator; `resCoindHomEquiv.symm` is eval-at-`1`.
   rfl
@@ -402,13 +403,13 @@ theorem coindBarShapiroCochainMap_f_zero_default {H : Subgroup G} [Finite ↥H]
       = ((((Rep.freeLiftLEquiv k G (Fin 0 → G)
               (Rep.coind H.subtype B : Rep.{u, u, u} k G)).symm φ).hom
             ((Rep.Hom.hom ((barChangeOfGroupChainMap H).f 0)).toLinearMap
-              (Finsupp.single (default : Fin 0 → ↥H) (Finsupp.single (1 : ↥H) 1)))
+              (Finsupp.single (default : Fin 0 → ↥H) (MonoidAlgebra.single (1 : ↥H) 1)))
                 : Rep.coind H.subtype B) : G → B) 1 := by
   -- A degree-`0` cochain is recovered from its bar hom by evaluation at the generator.
   have hgen : (((coindBarShapiroCochainMap B).f 0).hom φ) (default : Fin 0 → ↥H)
       = (Rep.Hom.hom (((groupCohomology.inhomogeneousCochainsIso B).hom.f 0).hom
           (((coindBarShapiroCochainMap B).f 0).hom φ))).toLinearMap
-          (Finsupp.single (default : Fin 0 → ↥H) (Finsupp.single (1 : ↥H) 1)) :=
+          (Finsupp.single (default : Fin 0 → ↥H) (MonoidAlgebra.single (1 : ↥H) 1)) :=
     (congrFun (LinearEquiv.apply_symm_apply (Rep.freeLiftLEquiv k ↥H (Fin 0 → ↥H) B)
       (((coindBarShapiroCochainMap B).f 0).hom φ)) (default : Fin 0 → ↥H)).symm
   rw [hgen, coindBarShapiroCochainMap_hom_f_zero_single B φ (default : Fin 0 → ↥H) (1 : ↥H) (1 : k)]
@@ -454,12 +455,12 @@ theorem coindBarShapiroCochainMap_f_zero_default_sub_mem {H : Subgroup G} [Finit
   -- difference of the two free-lift evaluations (comparison lift vs. identity).
   have hgenG : ((((Rep.freeLiftLEquiv k G (Fin 0 → G)
           (Rep.coind H.subtype B : Rep.{u, u, u} k G)).symm φ).hom
-        (Finsupp.single (default : Fin 0 → G) (Finsupp.single (1 : G) 1))
+        (Finsupp.single (default : Fin 0 → G) (MonoidAlgebra.single (1 : G) 1))
           : Rep.coind H.subtype B) : G → B) 1
       = ((φ (default : Fin 0 → G)).val) (1 : G) := by
     have h : (Rep.Hom.hom ((Rep.freeLiftLEquiv k G (Fin 0 → G)
           (Rep.coind H.subtype B : Rep.{u, u, u} k G)).symm φ))
-        (Finsupp.single (default : Fin 0 → G) (Finsupp.single (1 : G) 1))
+        (Finsupp.single (default : Fin 0 → G) (MonoidAlgebra.single (1 : G) 1))
         = φ (default : Fin 0 → G) :=
       congrFun (LinearEquiv.apply_symm_apply
         (Rep.freeLiftLEquiv k G (Fin 0 → G) (Rep.coind H.subtype B : Rep.{u, u, u} k G)) φ)
@@ -475,14 +476,15 @@ theorem coindBarShapiroCochainMap_f_zero_default_sub_mem {H : Subgroup G} [Finit
   have hsub : (H.subtype ∘ (default : Fin 0 → ↥H)) = (default : Fin 0 → G) :=
     Subsingleton.elim _ _
   have harg : (Rep.Hom.hom ((barChangeOfGroupChainMap H).f 0)).toLinearMap
-        (Finsupp.single (default : Fin 0 → ↥H) (Finsupp.single (1 : ↥H) (1 : k)))
-      = Finsupp.single (default : Fin 0 → G) (Finsupp.single (1 : G) (1 : k)) := by
+        (Finsupp.single (default : Fin 0 → ↥H) (MonoidAlgebra.single (1 : ↥H) (1 : k)))
+      = Finsupp.single (default : Fin 0 → G) (MonoidAlgebra.single (1 : G) (1 : k)) := by
     have h := barChangeOfGroupChainMap_gen (k := k) H 0 (default : Fin 0 → ↥H)
     rw [hsub] at h
     exact h
   rw [harg, sub_self]
   exact ⟨0, map_zero B.ρ.norm⟩
 
+set_option maxRecDepth 4000 in
 /-- **Degree-`0` chain-map component identity of the two Shapiro transports (mod
 the Tate norm image)** (`foundations:tate-cor-res`, Prop. 1.20; degree-`0` seam
 residual).  This is the pure mathematical content extracted from
@@ -690,7 +692,7 @@ theorem tateH0ToTateZero_comp_tateCohomologyCoindIso_zero {H : Subgroup G} [Fini
     (B : Rep k ↥H) :
     tateH0ToTateZero (Rep.coind H.subtype B) ≫ (tateCohomologyCoindIso B 0).hom
       = (groupCohomology.coindIso B 0).hom ≫ tateH0ToTateZero B := by
-  letI : DecidableEq G := Classical.decEq G
+  let : DecidableEq G := Classical.decEq G
   refine (cancel_mono ((tateComplex B).homologyι 0)).1 ?_
   rw [Category.assoc, Category.assoc, tateH0ToTateZero_comp_homologyι B,
     tateCohomologyCoindIso_hom_factors,
@@ -971,7 +973,6 @@ theorem tateResCor_comp_tateδ {S : ShortComplex (Rep.{u} k G)} (hS : S.ShortExa
   have hres := tateRes_comp_tateδ hS H n
   have hcor := tateδ_comp_tateCor hS H n
   rw [Category.assoc, hres, reassoc_of% hcor]
-  exact (Category.assoc _ _ _).symm
 
 /-- The composite endomorphism `cor^H_G ∘ res^G_H` of `Ĥⁿ(H, Res^G_H A)`, kept as
 an opaque definition so it threads through the dimension-shift naturality
@@ -1109,7 +1110,7 @@ theorem tateRes_comp_tateCor_normal (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   by_cases hn : 1 ≤ n
   · -- Positive Tate range `n ≥ 1`: lift `n` to `ℕ` and apply the agreement half.
     obtain ⟨m, rfl⟩ : ∃ m : ℕ, (m : ℤ) = n := ⟨n.toNat, by omega⟩
-    haveI : NeZero m := ⟨by omega⟩
+    have : NeZero m := ⟨by omega⟩
     exact tateRes_comp_tateCor_normal_pos A H m
   · -- Non-positive range `n ≤ 0`: dimension shifting.  Pick `p : ℕ` large enough
     -- that `n + p ≥ 1`; on the shifted module `A₋ₚ = shiftDownIter A p` the
@@ -1121,7 +1122,7 @@ theorem tateRes_comp_tateCor_normal (A : Rep k G) (H : Subgroup G) [Finite ↥H]
       have := Int.self_le_toNat (1 - n); omega
     set m : ℕ := (n + (p : ℤ)).toNat with hmdef
     have hmcast : (m : ℤ) = n + (p : ℤ) := Int.toNat_of_nonneg (by omega)
-    haveI : NeZero m := ⟨by omega⟩
+    have : NeZero m := ⟨by omega⟩
     -- Base identity on the shifted module in degree `m = n + p ≥ 1`
     -- (`tateResCorComp` unfolds to `cor ≫ res`, so the positive base has this type).
     -- Pin `shiftDownIter`'s free representation universe `u_3` to `u` (its signature

@@ -276,7 +276,7 @@ lemma post_functorObj_isIso (S : ShortComplex (J ⥤ ModuleCat.{u} k)) :
       ShortComplex.homologyMap_mapNatTrans, Category.assoc, Category.assoc,
       Iso.inv_hom_id_assoc, colim.ι_app, colimit.ι_map, hφ, Iso.hom_inv_id_assoc]
     rfl
-  haveI : IsIso (colimit.post F₀ (ShortComplex.homologyFunctor (ModuleCat.{u} k)) ≫ gIso.hom) := by
+  have : IsIso (colimit.post F₀ (ShortComplex.homologyFunctor (ModuleCat.{u} k)) ≫ gIso.hom) := by
     rw [hpost]; infer_instance
   exact IsIso.of_isIso_comp_right
     (colimit.post F₀ (ShortComplex.homologyFunctor (ModuleCat.{u} k))) gIso.hom
@@ -296,12 +296,12 @@ noncomputable instance shortComplex_homologyFunctor_preservesFilteredColimits :
     PreservesColimitsOfShape J (ShortComplex.homologyFunctor (ModuleCat.{u} k)) := by
   constructor
   intro F
-  haveI : IsIso (colimit.post
+  have : IsIso (colimit.post
       ((ShortComplex.FunctorEquivalence.inverse J (ModuleCat.{u} k) ⋙
         ShortComplex.FunctorEquivalence.functor J (ModuleCat.{u} k)).obj F)
       (ShortComplex.homologyFunctor (ModuleCat.{u} k))) :=
     post_functorObj_isIso J _
-  haveI : PreservesColimit
+  have : PreservesColimit
       ((ShortComplex.FunctorEquivalence.inverse J (ModuleCat.{u} k) ⋙
         ShortComplex.FunctorEquivalence.functor J (ModuleCat.{u} k)).obj F)
       (ShortComplex.homologyFunctor (ModuleCat.{u} k)) :=

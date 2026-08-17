@@ -95,7 +95,7 @@ theorem tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg
     ((tateComplexConnectData M).homologyIsoNeg 1 (-2) (by norm_num)).hom
       = HomologicalComplex.homologyMap (tateComplexStandardHomIso M).hom (-2 : ℤ)
           ≫ (completeStandardHomComplexIsoGroupHomology M).hom := by
-  simp only [completeStandardHomComplexIsoGroupHomology, Iso.trans_hom, Iso.symm_hom,
+  simp only [completeStandardHomComplexIsoGroupHomology, 
     ← HomologicalComplex.homologyFunctor_map (ModuleCat k) (ComplexShape.up ℤ) (-2 : ℤ),
     ← Functor.mapIso_hom, tateCohomologyIsoGroupHomology_eq]
   exact (Iso.hom_inv_id_assoc _ _).symm

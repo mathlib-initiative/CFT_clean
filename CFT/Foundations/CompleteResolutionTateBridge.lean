@@ -19,6 +19,8 @@ import CFT.Foundations.CompleteResolutionInstances
 import CFT.Foundations.CompleteResolutionUniqueness
 import CFT.Foundations.CompleteResolutionSeamNorm
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: positive-degree half of the tate/complete-standard bridge
 
@@ -203,7 +205,7 @@ private lemma freeLift_hom_comp' {α : Type u} {M N : Rep k G} (ψ : M ⟶ N) (x
   | zero => simp only [map_zero]
   | add u v hu hv => simp only [map_add, LinearMap.comp_apply] at hu hv ⊢; rw [hu, hv]
   | single a b =>
-    induction b using Finsupp.induction_linear with
+    induction b using MonoidAlgebra.induction_linear with
     | zero => simp only [Finsupp.single_zero, map_zero]
     | add u v hu hv =>
       simp only [Finsupp.single_add, map_add, LinearMap.comp_apply] at hu hv ⊢; rw [hu, hv]
@@ -276,9 +278,10 @@ there is no `_apply` simp lemma for it in this Mathlib, so we unfold through
 `Rep.diagonalSuccIsoTensorTrivial`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — helper for the negative bridge -/
 lemma diagonalSuccIsoFree_hom_single (g : Fin 1 → H) (a : k) :
-    (Rep.diagonalSuccIsoFree k H 0).hom.hom (Finsupp.single g a)
-      = Finsupp.single (default : Fin 0 → H) (Finsupp.single (g 0) a) := by
-  rw [show (Finsupp.single g a : (Fin 1 → H) →₀ k) = a • Finsupp.single g (1 : k) by simp]
+    (Rep.diagonalSuccIsoFree k H 0).hom.hom (MonoidAlgebra.single g a)
+      = Finsupp.single (default : Fin 0 → H) (MonoidAlgebra.single (g 0) a) := by
+  rw [show (MonoidAlgebra.single g a : MonoidAlgebra k (Fin 1 → H))
+        = a • MonoidAlgebra.single g (1 : k) by simp]
   rw [Rep.diagonalSuccIsoFree]
   simp only [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
     Rep.mkIso_hom_hom, Functor.mapIso_hom, Iso.symm_hom, Functor.Monoidal.μIso_inv,
@@ -289,18 +292,18 @@ lemma diagonalSuccIsoFree_hom_single (g : Fin 1 → H) (a : k) :
           (Representation.linearizeTrivialIso k H (Fin 0 → H)).toIntertwiningMap)
         ((Representation.LinearizeMonoidal.δ (Action.leftRegular H) (Action.trivial H (Fin 0 → H)))
           ((Representation.linearizeMap (Action.diagonalSuccIsoTensorTrivial H 0).hom)
-            (Finsupp.single g (1 : k))))) =
-      Finsupp.single (default : Fin 0 → H) (Finsupp.single (g 0) a)
+            (MonoidAlgebra.single g (1 : k))))) =
+      Finsupp.single (default : Fin 0 → H) (MonoidAlgebra.single (g 0) a)
   simp only [Representation.linearizeMap_single,
     Representation.LinearizeMonoidal.δ_apply_single,
     Representation.IntertwiningMap.tensor_apply]
   -- `linearizeOfMulActionIso`/`linearizeTrivialIso` are `refl`-based identities, and the first
   -- component of `diagonalSuccIsoTensorTrivial.hom.hom g` is defeq `g 0`; replace by `show`.
   change a • (Representation.leftRegularTensorTrivialIsoFree (Fin 0 → H))
-      (Finsupp.single (g 0) (1 : k) ⊗ₜ[k]
-        Finsupp.single
+      (MonoidAlgebra.single (g 0) (1 : k) ⊗ₜ[k]
+        MonoidAlgebra.single
           ((ConcreteCategory.hom (Action.diagonalSuccIsoTensorTrivial H 0).hom.hom) g).2 (1 : k))
-      = Finsupp.single (default : Fin 0 → H) (Finsupp.single (g 0) a)
+      = Finsupp.single (default : Fin 0 → H) (MonoidAlgebra.single (g 0) a)
   rw [Representation.leftRegularTensorTrivialIsoFree_apply_single_tmul_single]
   have h2 : ((ConcreteCategory.hom (Action.diagonalSuccIsoTensorTrivial H 0).hom.hom) g).2
       = (default : Fin 0 → H) := funext (fun i => i.elim0)
@@ -503,15 +506,15 @@ lemma dualHomChainsXIso_symm_comm_combinatorial (B : Rep k H) (n : ℕ)
         · intro h; rw [h]; exact funext fun i => Fin.cons_succ _ _ _
         · intro h; subst h; exact (Fin.cons_self_tail g).symm
       by_cases hy : (fun i : Fin n => g (Fin.succ i)) = y
-      · rw [Finsupp.single_apply, Finsupp.single_apply, if_pos (hval.2 hy), if_pos hy]
-      · rw [Finsupp.single_apply, Finsupp.single_apply, if_neg (fun h => hy (hval.1 h)),
-          if_neg hy, map_zero]
+      · rw [Finsupp.single_apply, Finsupp.single_apply, ite_eq_left (hval.2 hy), ite_eq_left hy]
+      · rw [Finsupp.single_apply, Finsupp.single_apply, ite_eq_right (fun h => hy (hval.1 h)),
+          ite_eq_right hy, map_zero]
     · -- other `h` give zero
       intro b hb
       have hne : ¬ (g = Fin.cons b⁻¹ y) := by
         intro hg
         exact hb (by rw [hg, Fin.cons_zero, inv_inv])
-      rw [Finsupp.single_apply, if_neg hne, map_zero]
+      rw [Finsupp.single_apply, ite_eq_right hne, map_zero]
   · -- `p = j.succ` faces match the `contractNth` faces.
     refine Finset.sum_congr rfl (fun j _ => ?_)
     rw [Finsupp.smul_apply]
@@ -530,12 +533,12 @@ lemma dualHomChainsXIso_symm_comm_combinatorial (B : Rep k H) (n : ℕ)
         rw [eq_comm, hcond j _, and_iff_right rfl]
         exact eq_comm
       by_cases hy : Fin.contractNth j (· * ·) g = y
-      · rw [Finsupp.single_apply, Finsupp.single_apply, if_pos (hkey.2 hy), if_pos hy]
-      · rw [Finsupp.single_apply, Finsupp.single_apply, if_neg (fun h => hy (hkey.1 h)),
-          if_neg hy]
+      · rw [Finsupp.single_apply, Finsupp.single_apply, ite_eq_left (hkey.2 hy), ite_eq_left hy]
+      · rw [Finsupp.single_apply, Finsupp.single_apply, ite_eq_right (fun h => hy (hkey.1 h)),
+          ite_eq_right hy]
     · -- other `h` give zero
       intro b hb
-      rw [hins0 j _, map_one, Module.End.one_apply, Finsupp.single_apply, if_neg]
+      rw [hins0 j _, map_one, Module.End.one_apply, Finsupp.single_apply, ite_eq_right]
       intro hg
       exact hb ((hcond j b).1 hg.symm).1
 
@@ -577,10 +580,12 @@ lemma dualHomChainsXIso_symm_comm [DecidableEq H] (B : Rep k H) (n : ℕ) :
   rw [hc]
   have hD : ∀ (z : Fin (n + 1 + 1) → H) (r : k),
       (Rep.Hom.hom ((Rep.diagonalHomEquiv k H (n + 1) B).symm (fun x => (Finsupp.single g a) x)))
-          (Finsupp.single z r)
+          (MonoidAlgebra.single z r)
         = r • (B.ρ (z 0)) ((Finsupp.single g a) (fun i => (z i.castSucc)⁻¹ * z i.succ)) := by
     intro z r
-    rw [← Finsupp.smul_single_one z r, map_smul, diagonalHomEquiv_symm_apply]
+    rw [show MonoidAlgebra.single z r = r • MonoidAlgebra.single z (1 : k) by
+          rw [MonoidAlgebra.smul_single', mul_one], map_smul,
+      diagonalHomEquiv_symm_apply]
   simp only [map_sum, hD]
   exact dualHomChainsXIso_symm_comm_combinatorial (k := k) (H := H) B n g y a
 
@@ -702,7 +707,7 @@ the `op`/`unop`/`≫` coercions reduce without the `tateComplex` ℤ-graded ambi
 lemma inhomogeneousCochainsStandardHomIso_hom_f_zero_single (B : Rep k H)
     (φ : (groupCohomology.inhomogeneousCochains B).X 0) (g : Fin 1 → H) (a : k) :
     (Rep.Hom.hom ((inhomogeneousCochainsStandardHomIso B).hom.f 0 φ)).toLinearMap
-        (Finsupp.single g a) = a • B.ρ (g 0) (φ (default : Fin 0 → H)) := by
+        (MonoidAlgebra.single g a) = a • B.ρ (g 0) (φ (default : Fin 0 → H)) := by
   -- Reduce the positive bridge to `leftComp (isoStandardComplex.inv.f 0) ∘ freeLiftLEquiv.symm`.
   -- Remaining: `(diagonalSuccIsoFree.hom ≫ freeLift φ)` evaluated on `single g a`, via
   -- `diagonalSuccIsoFree_hom_single` + `freeLift_single_single`.  Blocked on the
@@ -713,8 +718,9 @@ lemma inhomogeneousCochainsStandardHomIso_hom_f_zero_single (B : Rep k H)
     LinearMap.comp_apply]
   erw [ModuleCat.hom_ofHom, Linear.leftComp_apply, Rep.hom_comp,
     Representation.IntertwiningMap.comp_apply]
-  have hs : (Rep.Hom.hom ((Rep.barComplex.isoStandardComplex k H).inv.f 0)) (Finsupp.single g a)
-      = Finsupp.single (default : Fin 0 → H) (Finsupp.single (g 0) a) := by
+  have hs : (Rep.Hom.hom ((Rep.barComplex.isoStandardComplex k H).inv.f 0)) (MonoidAlgebra.single g
+    a)
+      = Finsupp.single (default : Fin 0 → H) (MonoidAlgebra.single (g 0) a) := by
     have hinv : (Rep.barComplex.isoStandardComplex k H).inv.f 0
         = (Rep.diagonalSuccIsoFree k H 0).hom := by
       simp [Rep.barComplex.isoStandardComplex]
@@ -741,7 +747,7 @@ lemma dualHomChainsXIso_symm_hom_seam_single [DecidableEq H] (B : Rep k H) (F : 
     (g : Fin 1 → H) (a : k) :
     (Rep.Hom.hom (completeSeam k H ≫
         (ModuleCat.Hom.hom (dualHomChainsXIso B 0).symm.hom) F)).toLinearMap
-        (Finsupp.single g a) = a • B.ρ.norm (F default) := by
+        (MonoidAlgebra.single g a) = a • B.ρ.norm (F default) := by
   rw [dualHomChainsXIso_symm_hom_apply, dualHomChainsXEquiv_symm_apply,
     ← Category.assoc, completeSeam_comp_dualXIso_eq_norm k H,
     Rep.hom_comp, Rep.hom_comp,
@@ -750,14 +756,16 @@ lemma dualHomChainsXIso_symm_hom_seam_single [DecidableEq H] (B : Rep k H) (F : 
     Representation.IntertwiningMap.comp_apply]
   have hD : ∀ z : Fin 1 → H,
       (Rep.Hom.hom ((Rep.diagonalHomEquiv k H 0 B).symm (fun j : Fin 0 → H => F j)))
-        (Finsupp.single z a) = a • B.ρ (z 0) (F default) := by
+        (MonoidAlgebra.single z a) = a • B.ρ (z 0) (F default) := by
     intro z
-    rw [← Finsupp.smul_single_one z a, map_smul, diagonalHomEquiv_symm_apply]
+    rw [show MonoidAlgebra.single z a = a • MonoidAlgebra.single z (1 : k) by
+          rw [MonoidAlgebra.smul_single', mul_one], map_smul,
+      diagonalHomEquiv_symm_apply]
     have harg : (fun i : Fin 0 => (z i.castSucc)⁻¹ * z i.succ) = (default : Fin 0 → H) :=
       funext (fun i => i.elim0)
     rw [harg]
-  rw [show (Rep.Hom.hom (Rep.standardComplex.xIso k H 0).hom) (Finsupp.single g a)
-      = Finsupp.single g a from rfl, Rep.norm_apply, Representation.norm,
+  rw [show (Rep.Hom.hom (Rep.standardComplex.xIso k H 0).hom) (MonoidAlgebra.single g a)
+      = MonoidAlgebra.single g a from rfl, Rep.norm_apply, Representation.norm,
     LinearMap.coe_sum, Finset.sum_apply, map_sum]
   simp only [Representation.ofMulAction_single, hD]
   rw [← Finset.smul_sum]
@@ -783,18 +791,20 @@ lemma tateComplexStandardXIso_comm_seam [DecidableEq H] (B : Rep k H) :
   rw [hneg, hpos, tateComplex_d_neg_one]
   -- Compare the two `H`-equivariant maps `X₀ ⟶ B` on a basis vector `single g a`.
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  refine Rep.hom_ext (Representation.IntertwiningMap.ext (Finsupp.lhom_ext fun g a => ?_))
+  refine Rep.hom_ext (Representation.IntertwiningMap.ext (MonoidAlgebra.lhom_ext' fun g =>
+    LinearMap.ext_ring ?_))
   set v : B := (show (Fin 0 → H) →₀ B from x) default with hv
-  trans (a • (Representation.norm B.ρ) v)
+  trans ((1 : k) • (Representation.norm B.ρ) v)
   · -- LHS (negative bridge + seam)
     change (Rep.Hom.hom (completeSeam k H ≫
         (ModuleCat.Hom.hom (dualHomChainsXIso B 0).symm.hom) x)).toLinearMap
-        (Finsupp.single g a) = a • B.ρ.norm v
-    exact dualHomChainsXIso_symm_hom_seam_single B x g a
+        (MonoidAlgebra.single g (1 : k)) = (1 : k) • B.ρ.norm v
+    exact dualHomChainsXIso_symm_hom_seam_single B x g (1 : k)
   · -- RHS (positive bridge)
     symm
     change (Rep.Hom.hom ((inhomogeneousCochainsStandardHomIso B).hom.f 0
-        (B.tateNorm x))).toLinearMap (Finsupp.single g a) = a • B.ρ.norm v
+        (B.tateNorm x))).toLinearMap (MonoidAlgebra.single g (1 : k))
+      = (1 : k) • B.ρ.norm v
     rw [inhomogeneousCochainsStandardHomIso_hom_f_zero_single]
     have htn : (B.tateNorm x) (default : Fin 0 → H) = B.ρ.norm v := by
       rw [Rep.tateNorm_eq]

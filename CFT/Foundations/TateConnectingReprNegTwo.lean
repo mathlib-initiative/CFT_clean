@@ -7,6 +7,8 @@ import CFT.Foundations.Tate
 import CFT.Foundations.TateConnectingReprNeg
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -105,7 +107,6 @@ lemma tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass (A : Rep k G) (a
     simp only [Iso.trans_hom]
     rw [Category.assoc, Category.assoc, ModuleCat.kernelIsoKer_hom_ker_subtype]
     simp only [kernelCompMono_hom, kernelIsIsoComp_hom, kernel.lift_ι]
-    erw [kernel.lift_ι]
     rfl
   -- Master morphism identity: `kerNorm.hom ≫ subtype = tateNegOneToH0 A ≫ H0Iso.hom`.
   have hcomp : (tateCohomologyNegOneIsoKerNorm A).hom
@@ -328,7 +329,7 @@ lemma negTwoSeam_diff_mem_coinvKer {d : S.X₁} {c : G →₀ S.X₂}
     fun y => if h : S.g.hom y = 0 then (negSeam_exact hS h).choose else 0 with hP
   have hPspec : ∀ y, S.g.hom y = 0 → S.f.hom (P y) = y := by
     intro y hy
-    simp only [hP, dif_pos hy]
+    simp only [hP, dite_eq_left hy]
     exact (negSeam_exact hS hy).choose_spec
   -- Termwise lift `b ∈ (G →₀ S.X₁)` with `S.f ∘ b = c`.
   set b : G →₀ S.X₁ := c.sum fun g x => single g (P x) with hb

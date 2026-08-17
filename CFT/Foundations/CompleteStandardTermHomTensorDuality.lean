@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridge
 import Mathlib.RepresentationTheory.Coinvariants
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -113,7 +115,7 @@ self-duality bookkeeping that `dualHomChainsXEquiv.symm` then re-Hom-ifies). -/
 lemma completeStandardTermHomTensorDualityEquiv_mk_tmul_single
     (B : Rep k ↥K) (n : ℕ) (x : B) (i : Fin n → ↥K) (g : ↥K) (r : k) :
     completeStandardTermHomTensorDualityEquiv K B n
-        (Coinvariants.mk _ (x ⊗ₜ Finsupp.single i (Finsupp.single g r))) =
+        (Coinvariants.mk _ (x ⊗ₜ Finsupp.single i (MonoidAlgebra.single g r))) =
       (dualHomChainsXEquiv B n).symm (Finsupp.single i (r • B.ρ g⁻¹ x)) := by
   simp only [completeStandardTermHomTensorDualityEquiv, LinearEquiv.trans_apply]
   congr 1

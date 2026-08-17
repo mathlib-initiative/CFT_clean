@@ -15,6 +15,8 @@ import Mathlib.RepresentationTheory.Coinduced
 import Mathlib.RepresentationTheory.Rep.Res
 import Mathlib.RepresentationTheory.FiniteIndex
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the coinduced Tate/restricted-Hom-complex bridge
 
@@ -462,7 +464,6 @@ theorem tateCohomologyCoindIso_homologyMap_naturality {H : Subgroup G} [Fintype 
             HomologicalComplex.homologyMap (tateComplexCoindHomIso B).hom n ≫ x) mid).trans
           ?_)))
   rw [Category.assoc, Category.assoc]
-  rfl
 
 /-- **Caller-typed repackaging of the assembled Tate-Shapiro bridge naturality.**
 This is `tateCohomologyCoindIso_homologyMap_naturality` restated with the two
@@ -530,9 +531,9 @@ lemma completeStandardHomShortComplexRestricted_shortExact {H : Subgroup G}
     {S : ShortComplex (Rep k ↥H)} (hS : S.ShortExact) :
     (completeStandardHomShortComplexRestricted S).ShortExact := by
   classical
-  haveI : H.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
-  haveI := (Rep.resCoindAdjunction k H.subtype).rightAdjoint_preservesLimits
-  haveI := (Rep.coindResAdjunction k H).leftAdjoint_preservesColimits
+  have : H.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
+  have := (Rep.resCoindAdjunction k H.subtype).rightAdjoint_preservesLimits
+  have := (Rep.coindResAdjunction k H).leftAdjoint_preservesColimits
   have hcoind : (S.map (Rep.coindFunctor k H.subtype)).ShortExact :=
     hS.map_of_exact (Rep.coindFunctor k H.subtype)
   exact ShortComplex.shortExact_of_iso (completeStandardHomShortComplexRestrictedIso S)

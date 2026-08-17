@@ -55,7 +55,7 @@ variable (A : Rep k G)
 identity, since `G = {1}` and `ρ 1 = id`. -/
 -- blueprint.tex foundations:annihilation (Prop. 1.15): "take U = 1", `N = 𝟙`.
 private lemma norm_apply_self (A : Rep k G) (x : A) : A.ρ.norm x = x := by
-  haveI : Unique G := uniqueOfSubsingleton (1 : G)
+  have : Unique G := uniqueOfSubsingleton (1 : G)
   change (∑ g : G, A.ρ g) x = x
   rw [LinearMap.sum_apply, Fintype.sum_unique]
   simp [show (default : G) = 1 from Subsingleton.elim _ _]
@@ -166,7 +166,7 @@ cohomology. -/
 -- blueprint.tex foundations:annihilation (Prop. 1.15)
 theorem exists_pos_smul_eq_zero_groupCohomology (A : Rep k G) {n : ℕ} (hn : 0 < n)
     (x : groupCohomology A n) : ∃ m : ℕ, 0 < m ∧ m • x = 0 := by
-  haveI : NeZero n := ⟨hn.ne'⟩
+  have : NeZero n := ⟨hn.ne'⟩
   -- transport the `#G`-annihilation of Tate cohomology along `Ĥⁿ ≅ Hⁿ` (`n ≥ 1`).
   refine ⟨Fintype.card G, Fintype.card_pos, ?_⟩
   set iso := tateCohomologyIsoGroupCohomology A n with hiso
@@ -235,7 +235,7 @@ theorem isZero_tateCohomology_of_primeToOrder_bijective (A : Rep k G)
   have hbij : Function.Bijective (fun a : A => m • a) :=
     bijective_nsmul_of_prime_factors A m hm0 (by simpa [hm] using h)
   -- The endomorphism `m • 𝟙 A` of `A` in `Rep k G` is therefore an isomorphism.
-  haveI : IsIso (m • 𝟙 A : A ⟶ A) := by
+  have : IsIso (m • 𝟙 A : A ⟶ A) := by
     rw [ConcreteCategory.isIso_iff_bijective]
     have hfun : (⇑(m • 𝟙 A : A ⟶ A) : A → A) = fun a => m • a := by
       funext a
@@ -245,10 +245,10 @@ theorem isZero_tateCohomology_of_primeToOrder_bijective (A : Rep k G)
       simp
     rw [hfun]; exact hbij
   -- Apply the (additive) `n`-th Tate cohomology functor.
-  haveI : (tateCohomologyFunctor (k := k) (G := G) i).Additive := by
+  have : (tateCohomologyFunctor (k := k) (G := G) i).Additive := by
     unfold tateCohomologyFunctor _root_.tateCohomologyFunctor
     infer_instance
-  haveI : IsIso ((tateCohomologyFunctor i).map (m • 𝟙 A : A ⟶ A)) := inferInstance
+  have : IsIso ((tateCohomologyFunctor i).map (m • 𝟙 A : A ⟶ A)) := inferInstance
   have hmap : (tateCohomologyFunctor i).map (m • 𝟙 A : A ⟶ A)
       = m • 𝟙 (tateCohomology A i) := by
     rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
@@ -298,7 +298,7 @@ generic module so that its (compiled) proof does not force expensive unfolding o
 the `ModuleCat` carrier at the application site. -/
 private theorem finite_of_fg_of_nsmul_eq_zero {M : Type*} [AddCommGroup M] [AddGroup.FG M]
     {c : ℕ} (hc : 0 < c) (h : ∀ x : M, c • x = 0) : Finite M :=
-  AddCommGroup.finite_of_fg_torsion M fun x =>
+  AddCommGroup.finite_of_fg_isAddTorsion M fun x =>
     isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨c, hc, h x⟩
 
 /-- **Finiteness of Tate cohomology** (finite `G`, finitely generated
@@ -313,21 +313,21 @@ subquotient `Ĥⁿ(G, A)` is finitely generated; being also `#G`-torsion
 -- blueprint.tex foundations:annihilation (Prop. 1.15)
 theorem finite_tateCohomology (A : Rep ℤ G) [Module.Finite ℤ A] (n : ℤ) :
     Finite (tateCohomology A n) := by
-  haveI : ∀ m : ℤ, Module.Finite ℤ ((tateComplex A).X m) := finite_tateComplex_X A
+  have : ∀ m : ℤ, Module.Finite ℤ ((tateComplex A).X m) := finite_tateComplex_X A
   -- The `n`-cycles form a submodule (via the mono `iCycles`) of the f.g. term
   -- `(tateComplex A).X n`; over the Noetherian ring `ℤ` they are again f.g.
-  haveI hcyc : Module.Finite ℤ ((tateComplex A).cycles n) :=
+  have hcyc : Module.Finite ℤ ((tateComplex A).cycles n) :=
     Module.Finite.of_injective ((tateComplex A).iCycles n).hom
       ((ModuleCat.mono_iff_injective _).1 inferInstance)
   -- Tate cohomology `Ĥⁿ(G, A) = homology n` is a quotient (via the epi
   -- `homologyπ`) of those cycles, hence finitely generated over `ℤ`.
-  haveI hfin : Module.Finite ℤ (tateCohomology A n) := by
+  have hfin : Module.Finite ℤ (tateCohomology A n) := by
     rw [tateCohomology_def]
     exact Module.Finite.of_surjective ((tateComplex A).homologyπ n).hom
       ((ModuleCat.epi_iff_surjective _).1 inferInstance)
   -- Pass to the module-free statement `AddGroup.FG` (the `ℤ`-module structure is
   -- unique, so the diamond is harmless), then combine with `#G`-torsion.
-  haveI hfg : AddGroup.FG (tateCohomology A n) :=
+  have hfg : AddGroup.FG (tateCohomology A n) :=
     Module.Finite.iff_addGroup_fg.mp
       (by convert hfin using 2; first | rfl | exact Subsingleton.elim _ _)
   -- It is `#G`-torsion by `card_smul_tateCohomology`, and a finitely generated

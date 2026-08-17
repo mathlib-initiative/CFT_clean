@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.HomologyRestrictionShapiroStandardResolution
 import CFT.Foundations.GroupHomologyIsoComparison
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -111,7 +113,7 @@ theorem groupHomologyIso_completeStandardRestricted_standardResolution_eq_homolo
   have h := ProjectiveResolution.lift_commutes_zero (𝟙 (Rep.trivial k ↥K k))
     (completeStandardRestrictedPosResolution (k := k) (G := G) K)
     (Rep.standardResolution k ↥K)
-  simpa using h
+  simp
 
 omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 restricted-complete-standard vs intrinsic-standard agreement on

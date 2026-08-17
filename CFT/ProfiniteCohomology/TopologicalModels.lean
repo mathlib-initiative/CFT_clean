@@ -4,14 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.ProfiniteCohomology.FiniteLayers
-import Mathlib.Algebra.Category.ContinuousCohomology.Basic
+import Mathlib.RepresentationTheory.Homological.ContCohomology.Basic
 import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
 # Part 7: topological coefficient models for continuous cohomology
 
 Mathlib's continuous cohomology
-(`Mathlib/Algebra/Category/ContinuousCohomology/Basic.lean`) is a functor
+(`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`) is a functor
 `continuousCohomology R G n : Action (TopModuleCat R) G ⥤ TopModuleCat R`. To
 re-base Part 7's profinite-cohomology colimit (`profinite-cohom:colim`) onto it,
 we first need the *coefficient objects* in the topological world: a discrete
@@ -46,7 +46,7 @@ are continuous for free, which is what makes `TopModuleCat.of k M` typecheck on 
 discretely-topologised module.
 -/
 
-open CategoryTheory Rep Representation ContinuousLinearMap
+open CategoryTheory Rep Representation ContinuousLinearMap TopRep
 
 namespace CFT.ProfiniteCohomology
 
@@ -68,24 +68,27 @@ the `G`-action lands in the endomorphisms of the topological module and the
 `Action (TopModuleCat k) G` data typechecks. This is the topological model of a
 discrete `G`-module. -/
 -- blueprint.tex sec:profinite-cohom (discrete `G`-modules) / profinite-cohom:colim
-noncomputable def discreteModel (A : Rep k G) : Action (TopModuleCat k) G :=
+noncomputable def discreteModel (A : Rep k G) : TopRep k G :=
   letI : TopologicalSpace A := ⊥
   haveI : DiscreteTopology A := ⟨rfl⟩
   haveI : ContinuousAdd A := ⟨continuous_of_discreteTopology⟩
+  haveI : ContinuousNeg A := ⟨continuous_of_discreteTopology⟩
+  haveI : IsTopologicalAddGroup A := ⟨⟩
   haveI : ContinuousSMul k A := ⟨continuous_of_discreteTopology⟩
-  { V := TopModuleCat.of k A
-    ρ :=
-    { toFun := fun g => TopModuleCat.ofHom ⟨A.ρ g, continuous_of_discreteTopology⟩
+  TopRep.of (ContRepresentation.ofMonoidHom
+    { toFun := fun g => ⟨A.ρ g, continuous_of_discreteTopology⟩
       map_one' := by
-        apply ConcreteCategory.ext
         refine ContinuousLinearMap.ext fun a => ?_
         change A.ρ 1 a = a
         rw [map_one]; rfl
       map_mul' := fun g h => by
-        apply ConcreteCategory.ext
         refine ContinuousLinearMap.ext fun a => ?_
         change A.ρ (g * h) a = A.ρ g (A.ρ h a)
-        rw [map_mul]; rfl } }
+        rw [map_mul]; rfl })
+
+/-- The carrier of `discreteModel A` is discrete by construction. -/
+instance discreteModel_discreteTopology (A : Rep k G) :
+    DiscreteTopology ↑(discreteModel A) := ⟨rfl⟩
 
 end DiscreteModel
 
@@ -100,8 +103,12 @@ layer `A^U` used by continuous cohomology; the discrete `Rep k (G ⧸ U)`
 `fixedRep A (U : Subgroup G)` is fed through `discreteModel`. -/
 -- blueprint.tex profinite-cohom:colim (the modules `A^U` over `G/U`)
 noncomputable def fixedRepTop (A : Rep k G) (U : OpenNormalSubgroup G) :
-    Action (TopModuleCat k) (G ⧸ (U : Subgroup G)) :=
+    TopRep k (G ⧸ (U : Subgroup G)) :=
   discreteModel (fixedRep A (U : Subgroup G))
+
+/-- The carrier of `fixedRepTop A U` is discrete by construction. -/
+instance fixedRepTop_discreteTopology (A : Rep k G) (U : OpenNormalSubgroup G) :
+    DiscreteTopology ↑(fixedRepTop A U) := ⟨rfl⟩
 
 end FixedLayers
 

@@ -7,6 +7,8 @@ import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
 import Mathlib.CategoryTheory.Abelian.LeftDerived
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: Shapiro glue (homology side)
 

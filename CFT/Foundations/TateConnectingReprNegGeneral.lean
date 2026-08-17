@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.TateConnectingReprNeg
 import CFT.Foundations.TateNegModel
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -77,9 +79,9 @@ lemma dualStandardComplexValueEquiv_comp_apply (A B : Rep k G) (n : ℕ)
     (dualStandardComplexValueEquiv B n (F ≫ φ) : (Fin (n + 1) → G) → B) c
       = φ.hom ((dualStandardComplexValueEquiv A n F : (Fin (n + 1) → G) → A) c) := by
   change (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl B) (F ≫ φ)).hom
-        (Finsupp.single c 1)
+        (MonoidAlgebra.single c 1)
       = φ.hom ((Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A) F).hom
-        (Finsupp.single c 1))
+        (MonoidAlgebra.single c 1))
   rw [Linear.homCongr_apply, Linear.homCongr_apply]
   simp only [Iso.refl_hom, Category.comp_id]
   rw [← Category.assoc, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
@@ -107,25 +109,25 @@ lemma dualStandardComplexValueEquiv_d_apply (A : Rep k G) (n : ℕ)
     simp [hg₀]
   change (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A)
         ((dualStandardComplex k G).d n (n + 1) ≫
-          (dualStandardComplexValueEquiv A (n + 1)).symm y)).hom (Finsupp.single c 1)
+          (dualStandardComplexValueEquiv A (n + 1)).symm y)).hom (MonoidAlgebra.single c 1)
       = _
   rw [hf, Linear.homCongr_apply, Iso.refl_hom, Category.comp_id]
   have hcompose : ((dualStandardComplex_xIso k G n).inv ≫
         (dualStandardComplex k G).d n (n + 1) ≫
           (dualStandardComplex_xIso k G (n + 1)).hom ≫ g₀).hom
-        (Finsupp.single c 1)
+        (MonoidAlgebra.single c 1)
       = g₀.hom (((dualStandardComplex_xIso k G n).inv ≫
           (dualStandardComplex k G).d n (n + 1) ≫
-          (dualStandardComplex_xIso k G (n + 1)).hom).hom (Finsupp.single c 1)) := by
+          (dualStandardComplex_xIso k G (n + 1)).hom).hom (MonoidAlgebra.single c 1)) := by
     simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   rw [hcompose, dualStandardComplex_xIso_conj_d, map_sum]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [map_sum]
   refine Finset.sum_congr rfl fun h _ => ?_
   set s : Fin (n + 2) → G := Fin.insertNth p h c with hs_def
-  have hs : Finsupp.single s ((-1 : k) ^ (p : ℕ))
-      = (-1 : k) ^ (p : ℕ) • Finsupp.single s (1 : k) := by
-    rw [Finsupp.smul_single, smul_eq_mul, mul_one]
+  have hs : MonoidAlgebra.single s ((-1 : k) ^ (p : ℕ))
+      = (-1 : k) ^ (p : ℕ) • MonoidAlgebra.single s (1 : k) := by
+    rw [MonoidAlgebra.smul_single', mul_one]
   rw [hs, map_smul, hg₀, Rep.ofMulActionValueEquiv_symm_hom_single]
 section NegDegSeam
 
@@ -185,7 +187,7 @@ alternating `insertNth` sum of the cocycle `x` vanishes
 lemma negDegSeamDiff_g_eq_zero
     (hx : IsCompleteResolutionCocycle S.X₃ (n + 1) x) (c : Fin (n + 1) → G) :
     S.g.hom (negDegSeamDiff hS n x c) = 0 := by
-  haveI : NeZero (n + 1) := ⟨n.succ_ne_zero⟩
+  have : NeZero (n + 1) := ⟨n.succ_ne_zero⟩
   rw [negDegSeamDiff]
   simp_rw [map_sum, map_smul, negDegSeamLift_g]
   exact IsCompleteResolutionCocycle.insertNth_sum S.X₃ (n + 1) x hx c
@@ -268,7 +270,7 @@ of `S.f` then yields the cocycle condition on `S.X₁`. -/
 lemma negDegSeamPullback_isCocycle
     (hx : IsCompleteResolutionCocycle S.X₃ (n + 1) x) :
     IsCompleteResolutionCocycle S.X₁ n (negDegSeamPullback hS n x hx) := by
-  haveI : Mono S.f := hS.mono_f
+  have : Mono S.f := hS.mono_f
   -- the equivariant lift packaged as a degree-`(n+1)` value function on `S.X₂`
   set xLift : Rep.EquivariantValueFun S.X₂ (Fin (n + 2) → G) :=
     ⟨negDegSeamLift hS n x, fun g τ => negDegSeamLift_equivariant hS n x g τ⟩ with hxLift
@@ -306,7 +308,7 @@ theorem dualDiffShiftLift_isCocycle (A : Rep k G) (n : ℕ) [NeZero n]
     (x : Rep.EquivariantValueFun A (Fin ((n + 1) + 1) → G))
     (hx : IsCompleteResolutionCocycle A (n + 1) x) :
     IsCompleteResolutionCocycle (shiftDown A) n (dualDiffShiftLift A n x hx) := by
-  haveI : Mono (Limits.kernel.ι (normHom A)) := inferInstance
+  have : Mono (Limits.kernel.ι (normHom A)) := inferInstance
   -- Work with the definitional identity `shiftDown A = kernel (normHom A)` so that
   -- the mono `kernel.ι (normHom A)` composes without a semireducible-defeq gap.
   change (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
@@ -450,7 +452,7 @@ noncomputable def negSeamCanonSingle (a : A.V) :
 lemma normHom_negSeamCanonSingle (a : A.V) :
     (normHom A).hom (negSeamCanonSingle A a) = a := by
   rw [negSeamCanonSingle, negSeamCanonSingleHom_apply, normHom_hom_apply,
-    Finset.sum_pi_single', if_pos (Finset.mem_univ (1 : G))]
+    Finset.sum_pi_single', ite_eq_left (Finset.mem_univ (1 : G))]
 
 -- blueprint.tex foundations:dim-shift ; cup:tate-explicit (Prop. 2.14, case p ≤ -2)
 omit [DecidableEq G] in
@@ -635,7 +637,7 @@ noncomputable def negDegSeamDiffCanon (c : Fin (n + 1) → G) : (ind A) :=
 lemma negDegSeamDiffCanon_normHom_eq_zero
     (hx : IsCompleteResolutionCocycle A (n + 1) x) (c : Fin (n + 1) → G) :
     (normHom A).hom (negDegSeamDiffCanon A n x c) = 0 := by
-  haveI : NeZero (n + 1) := ⟨n.succ_ne_zero⟩
+  have : NeZero (n + 1) := ⟨n.succ_ne_zero⟩
   rw [negDegSeamDiffCanon]
   simp_rw [map_sum, map_smul, normHom_negDegSeamLiftCanon]
   exact IsCompleteResolutionCocycle.insertNth_sum A (n + 1) x hx c
@@ -720,7 +722,7 @@ lemma negDegSeamPullbackCanon_isCocycle
     (hx : IsCompleteResolutionCocycle A (n + 1) x) :
     IsCompleteResolutionCocycle (shiftDownShortComplex A).X₁ n
       (negDegSeamPullbackCanon A n x hx) := by
-  haveI : Mono (shiftDownShortComplex A).f := (shiftDownShortComplex_shortExact A).mono_f
+  have : Mono (shiftDownShortComplex A).f := (shiftDownShortComplex_shortExact A).mono_f
   set xLift : Rep.EquivariantValueFun (shiftDownShortComplex A).X₂ (Fin (n + 2) → G) :=
     ⟨negDegSeamLiftCanon A n x, fun g τ => negDegSeamLiftCanon_equivariant A n x g τ⟩
     with hxLift

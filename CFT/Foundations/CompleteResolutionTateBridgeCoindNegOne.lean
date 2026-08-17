@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridgeCoind
 import CFT.Foundations.CompleteResolutionTateBridgeNegOne
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: degree-`(-1)` module presentation of the coinduced Hom bridge
 

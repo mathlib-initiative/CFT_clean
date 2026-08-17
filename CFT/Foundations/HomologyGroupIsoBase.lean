@@ -5,6 +5,8 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.HomologyGroupIso
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Base-degree (`n = 0`) `H0Iso` characterization of `groupHomologyIsoOfCompatiblePair`
 
@@ -77,10 +79,12 @@ lemma groupHomologyIsoOfCompatiblePair_H0Iso_hom_coinvariantsMk
         ((groupHomologyIsoOfCompatiblePair e φ 0).hom.hom
           ((groupHomology.H0Iso A).inv.hom (Representation.Coinvariants.mk A.ρ x)))
       = Representation.Coinvariants.mk B.ρ (φ.inv.hom x) := by
+  -- `coinvariantsMk_comp_H0Iso_inv_apply` is now stated with `Coinvariants.mk A.ρ x` directly
+  -- (`elementwise` normalizes `((coinvariantsMk k H₁).app A).hom x` away), so no `show` bridge.
   rw [groupHomologyIsoOfCompatiblePair_hom,
-    show Representation.Coinvariants.mk A.ρ x = ((coinvariantsMk k H₁).app A).hom x from rfl,
-    coinvariantsMk_comp_H0Iso_inv_apply, H0π_comp_map_apply, H0π_comp_H0Iso_hom_apply]
-  rfl
+    show Representation.Coinvariants.mk A.ρ x = ((coinvariantsMk k H₁).app A).hom x from rfl]
+  simp [coinvariantsMk_comp_H0Iso_inv_apply, H0π_comp_map_apply,
+    H0π_comp_H0Iso_hom_apply]
 
 /-- **Base-degree (`n = 0`) `H0Iso` characterization of
 `groupHomologyIsoOfCompatiblePair` — inverse (`.inv`) direction.**  Transporting

@@ -9,6 +9,8 @@ import CFT.Foundations.CompleteResolutionComparisonExplicit
 import CFT.Foundations.CompleteResolutionSeamNorm
 import CFT.Foundations.DualStandardComplexDifferential
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -84,7 +86,7 @@ lemma inclCoord_smul (n : ℕ) (h : ↥H) (c : Fin (n + 1) → ↥H) :
     (Rep.resFunctor H.subtype).obj (Rep.ofMulAction k G (Fin (n+1) → G))`,
 
 built from the `↥H`-equivariant coordinate inclusion `inclCoord`.  On the
-underlying `k`-modules it is `Finsupp.lmapDomain k k (inclCoord H n)`; the
+underlying `k`-modules it is `MonoidAlgebra.mapDomainLinearMap k k (inclCoord H n)`; the
 `↥H`-equivariance is automatic since `↥H` acts on `G` through `H.subtype`.
 
 blueprint.tex `foundations:restr-complete` (Lemma 1.19). -/
@@ -94,22 +96,21 @@ noncomputable def inclOfMulAction (n : ℕ) :
       (Rep.resFunctor H.subtype).obj (Rep.ofMulAction k G (Fin (n + 1) → G)) :=
   Rep.ofHom <|
     LinearMap.intertwiningMap_of_isIntertwiningMap _ _
-      (f := Finsupp.lmapDomain k k (inclCoord H n))
+      (f := MonoidAlgebra.mapDomainLinearMap k k (inclCoord H n))
       (fun h v => by
         -- `f (ρ h v) = σ h (f v)`; both sides are linear in `v`, so check on `single`.
-        induction v using Finsupp.induction with
+        induction v using MonoidAlgebra.induction_linear with
         | zero => simp
-        | single_add x r s _ _ ih =>
-            simp only [map_add, ih]
-            congr 1
-            simp only [Representation.ofMulAction_single, Finsupp.lmapDomain_apply,
-              Finsupp.mapDomain_single, MonoidHom.comp_apply, inclCoord_smul])
+        | add a b ha hb => simp only [map_add, ha, hb]
+        | single x r =>
+            simp only [Representation.ofMulAction_single,
+              MonoidAlgebra.mapDomainLinearMap_single, MonoidHom.comp_apply, inclCoord_smul])
 
 omit [Finite G] in
 @[simp] lemma inclOfMulAction_hom_single (n : ℕ) (c : Fin (n + 1) → ↥H) (r : k) :
-    (inclOfMulAction H n).hom (Finsupp.single c r)
-      = Finsupp.single (inclCoord H n c) r := by
-  simp [inclOfMulAction, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+    (inclOfMulAction H n).hom (MonoidAlgebra.single c r)
+      = MonoidAlgebra.single (inclCoord H n c) r := by
+  simp [inclOfMulAction, MonoidAlgebra.mapDomainLinearMap_single]
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
 -- The two endpoints are definitionally the permutation modules identified by
@@ -161,16 +162,15 @@ lemma hAugRaw :
   apply Rep.hom_injective
   apply Representation.IntertwiningMap.ext
   rw [Rep.hom_comp_toLinearMap]
-  refine Finsupp.lhom_ext' fun c => LinearMap.ext_ring ?_
+  refine MonoidAlgebra.lhom_ext' fun c => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply,
-    Representation.IntertwiningMap.coe_toLinearMap, Finsupp.lsingle_apply]
+    Representation.IntertwiningMap.coe_toLinearMap, MonoidAlgebra.lsingle_apply]
   rw [inclOfMulAction_hom_single]
-  simp only [Rep.hom_ofHom, Rep.standardComplex.ε,
-    Representation.IntertwiningMap.coe_mk,
-    Representation.IntertwiningMap.coe_eq_toLinearMap,
-    Finsupp.linearCombination_single, smul_eq_mul, mul_one]
-  change (1 : k) = Finsupp.linearCombination k (fun _ => (1 : k)) (Finsupp.single c 1)
-  simp [Finsupp.linearCombination_single]
+  -- `ε` now factors through `coeffLinearEquiv`; cross that layer with `show` (it is `rfl`).
+  change Finsupp.linearCombination k (fun _ => (1 : k))
+      (Finsupp.single (inclCoord H 0 c) (1 : k))
+    = Finsupp.linearCombination k (fun _ => (1 : k)) (Finsupp.single c (1 : k))
+  rw [Finsupp.linearCombination_single, Finsupp.linearCombination_single]
 
 /-- The **transported augmentation square** of `CompleteResolution.Covers` for the
 identity `φ`: the degree-`0` inclusion-induced component `gZero` is compatible
@@ -205,23 +205,28 @@ lemma mem_cosetFiber (n : ℕ) (d : Fin (n + 1) → ↥H) (c : Fin (n + 1) → G
 open scoped Classical in
 /-- The transfer (preimage-sum) `k`-linear map, transpose of the coset map. -/
 noncomputable def transferLinear (n : ℕ) :
-    ((Fin (n + 1) → ↥H) →₀ k) →ₗ[k] ((Fin (n + 1) → G) →₀ k) :=
-  Finsupp.linearCombination k (fun d => ∑ c ∈ cosetFiber H n d, Finsupp.single c (1 : k))
+    MonoidAlgebra k (Fin (n + 1) → ↥H) →ₗ[k] MonoidAlgebra k (Fin (n + 1) → G) :=
+  Finsupp.linearCombination k
+      (fun d => ∑ c ∈ cosetFiber H n d, MonoidAlgebra.single c (1 : k)) ∘ₗ
+    (MonoidAlgebra.coeffLinearEquiv k).toLinearMap
 
 open scoped Classical in
 lemma transferLinear_single (n : ℕ) (d : Fin (n + 1) → ↥H) (r : k) :
-    transferLinear H n (Finsupp.single d r)
-      = ∑ c ∈ cosetFiber H n d, Finsupp.single c r := by
-  rw [transferLinear, Finsupp.linearCombination_single, Finset.smul_sum]
+    transferLinear H n (MonoidAlgebra.single d r)
+      = ∑ c ∈ cosetFiber H n d, MonoidAlgebra.single c r := by
+  rw [transferLinear]
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+  rw [show (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single d r)
+      = Finsupp.single d r from rfl, Finsupp.linearCombination_single, Finset.smul_sum]
   refine Finset.sum_congr rfl fun c _ => ?_
-  rw [Finsupp.smul_single, smul_eq_mul, mul_one]
+  rw [MonoidAlgebra.smul_single', mul_one]
 
 open scoped Classical in
 lemma transferLinear_ofMulAction_single (n : ℕ) (h : ↥H) (d : Fin (n + 1) → ↥H) (r : k) :
     transferLinear H n
-        ((Representation.ofMulAction k ↥H (Fin (n + 1) → ↥H) h) (Finsupp.single d r))
+        ((Representation.ofMulAction k ↥H (Fin (n + 1) → ↥H) h) (MonoidAlgebra.single d r))
       = (Representation.ofMulAction k G (Fin (n + 1) → G) (H.subtype h))
-          (transferLinear H n (Finsupp.single d r)) := by
+          (transferLinear H n (MonoidAlgebra.single d r)) := by
   classical
   rw [Representation.ofMulAction_single, transferLinear_single, transferLinear_single, map_sum]
   simp only [Representation.ofMulAction_single]
@@ -252,18 +257,16 @@ noncomputable def transferOfMulAction (n : ℕ) :
     LinearMap.intertwiningMap_of_isIntertwiningMap _ _
       (f := transferLinear H n)
       (fun h v => by
-        induction v using Finsupp.induction with
+        induction v using MonoidAlgebra.induction_linear with
         | zero => simp
-        | single_add x r s _ _ ih =>
-            simp only [map_add, ih]
-            congr 1
-            exact transferLinear_ofMulAction_single H n h x r)
+        | add a b ha hb => simp only [map_add, ha, hb]
+        | single x r => exact transferLinear_ofMulAction_single H n h x r)
 
 open scoped Classical in
 @[simp] lemma transferOfMulAction_hom_single (n : ℕ) (d : Fin (n + 1) → ↥H) (r : k) :
-    (transferOfMulAction H n).hom (Finsupp.single d r)
-      = ∑ c ∈ cosetFiber H n d, Finsupp.single c r := by
-  change transferLinear H n (Finsupp.single d r) = _
+    (transferOfMulAction H n).hom (MonoidAlgebra.single d r)
+      = ∑ c ∈ cosetFiber H n d, MonoidAlgebra.single c r := by
+  change transferLinear H n (MonoidAlgebra.single d r) = _
   rw [transferLinear_single]
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
@@ -290,17 +293,17 @@ private lemma coaugXIso_one (Γ : Type u) [Group Γ] [Finite Γ] [DecidableEq Γ
     (dualStandardComplex_xIso k Γ 0).hom.hom.toLinearMap
         ((completeStandardComplex.coaugmentation k Γ).hom.toLinearMap (1 : k))
       = Representation.norm (Representation.ofMulAction k Γ (Fin (0 + 1) → Γ))
-          (Finsupp.single (fun _ => (1 : Γ)) 1) := by
+          (MonoidAlgebra.single (fun _ => (1 : Γ)) 1) := by
   have haug : (completeAugmentation k Γ).hom.toLinearMap
-        (Finsupp.single (fun _ => (1 : Γ)) (1 : k)) = 1 := by
+        (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k)) = 1 := by
     change Finsupp.linearCombination k (fun _ => (1 : k))
         (Finsupp.single (fun _ => (1 : Γ)) (1 : k)) = 1
     rw [Finsupp.linearCombination_single, smul_eq_mul, mul_one]
   have key : (completeSeam k Γ ≫ (dualStandardComplex_xIso k Γ 0).hom).hom.toLinearMap
-        (Finsupp.single (fun _ => (1 : Γ)) (1 : k))
+        (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k))
       = ((Rep.standardComplex.xIso k Γ 0).hom
           ≫ Rep.norm (Rep.ofMulAction k Γ (Fin 1 → Γ))).hom.toLinearMap
-          (Finsupp.single (fun _ => (1 : Γ)) (1 : k)) := by
+          (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k)) := by
     rw [completeSeam_comp_dualXIso_eq_norm]
   simp only [completeSeam, Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
     LinearMap.comp_apply] at key
@@ -312,14 +315,14 @@ open scoped Classical in
 lemma transferOfMulAction_zero_norm :
     (transferOfMulAction H 0).hom.toLinearMap
         (Representation.norm (Representation.ofMulAction k ↥H (Fin (0 + 1) → ↥H))
-          (Finsupp.single (fun _ => (1 : ↥H)) 1))
+          (MonoidAlgebra.single (fun _ => (1 : ↥H)) 1))
       = Representation.norm (Representation.ofMulAction k G (Fin (0 + 1) → G))
-          (Finsupp.single (fun _ => (1 : G)) 1) := by
+          (MonoidAlgebra.single (fun _ => (1 : G)) 1) := by
   classical
-  haveI : Unique (Fin (0 + 1)) := inferInstanceAs (Unique (Fin 1))
+  have : Unique (Fin (0 + 1)) := inferInstanceAs (Unique (Fin 1))
   change transferLinear H 0
       (Representation.norm (Representation.ofMulAction k ↥H (Fin (0 + 1) → ↥H))
-        (Finsupp.single (fun _ => (1 : ↥H)) 1)) = _
+        (MonoidAlgebra.single (fun _ => (1 : ↥H)) 1)) = _
   rw [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum]
   simp only [Representation.ofMulAction_single, transferLinear_single]
   rw [Representation.norm, LinearMap.coe_sum, Finset.sum_apply]
@@ -336,20 +339,20 @@ lemma transferOfMulAction_zero_norm :
     rw [Equiv.eq_symm_apply]
     change (g • (fun _ => (1 : G)) : Fin (0 + 1) → G) default = g
     rw [Pi.smul_apply, smul_eq_mul, mul_one]
-  calc ∑ h : ↥H, ∑ c ∈ cosetFiber H 0 (h • (fun _ => (1 : ↥H))), Finsupp.single c (1 : k)
+  calc ∑ h : ↥H, ∑ c ∈ cosetFiber H 0 (h • (fun _ => (1 : ↥H))), MonoidAlgebra.single c (1 : k)
       = ∑ h : ↥H, ∑ c ∈ cosetFiber H 0 ((Equiv.funUnique (Fin (0 + 1)) ↥H).symm h),
-          Finsupp.single c (1 : k) := by
+          MonoidAlgebra.single c (1 : k) := by
         refine Finset.sum_congr rfl fun h _ => by rw [hLHS h]
-    _ = ∑ d : Fin (0 + 1) → ↥H, ∑ c ∈ cosetFiber H 0 d, Finsupp.single c (1 : k) :=
+    _ = ∑ d : Fin (0 + 1) → ↥H, ∑ c ∈ cosetFiber H 0 d, MonoidAlgebra.single c (1 : k) :=
         Equiv.sum_comp (Equiv.funUnique (Fin (0 + 1)) ↥H).symm
-          (fun d => ∑ c ∈ cosetFiber H 0 d, Finsupp.single c (1 : k))
-    _ = ∑ c : Fin (0 + 1) → G, Finsupp.single c (1 : k) := by
+          (fun d => ∑ c ∈ cosetFiber H 0 d, MonoidAlgebra.single c (1 : k))
+    _ = ∑ c : Fin (0 + 1) → G, MonoidAlgebra.single c (1 : k) := by
         rw [← Finset.sum_fiberwise Finset.univ (fun c => (fun i => cosetRep H (c i)))
-          (fun c => Finsupp.single c (1 : k))]
+          (fun c => MonoidAlgebra.single c (1 : k))]
         rfl
-    _ = ∑ g : G, Finsupp.single (g • (fun _ => (1 : G))) (1 : k) := by
+    _ = ∑ g : G, MonoidAlgebra.single (g • (fun _ => (1 : G))) (1 : k) := by
         refine (Equiv.sum_comp (Equiv.funUnique (Fin (0 + 1)) G).symm
-          (fun c => Finsupp.single c (1 : k))).symm.trans ?_
+          (fun c => MonoidAlgebra.single c (1 : k))).symm.trans ?_
         refine Finset.sum_congr rfl fun g _ => by rw [hRHS g]
 
 open scoped Classical in
@@ -401,16 +404,16 @@ inserting `h` at `p`.  Both sides enumerate the `G`-tuples `d'` whose `p`-delete
 coset image is `c`. -/
 lemma insertNth_cosetFiber_sum (p : Fin (0 + 1 + 1)) (c : Fin (0 + 1) → ↥H) :
     (∑ c' ∈ cosetFiber H 0 c, ∑ g : G,
-        Finsupp.single (Fin.insertNth p g c') ((-1 : k) ^ (p : ℕ)))
+        MonoidAlgebra.single (Fin.insertNth p g c') ((-1 : k) ^ (p : ℕ)))
       = ∑ h : ↥H, ∑ d' ∈ cosetFiber H 1 (Fin.insertNth p h c),
-          Finsupp.single d' ((-1 : k) ^ (p : ℕ)) := by
+          MonoidAlgebra.single d' ((-1 : k) ^ (p : ℕ)) := by
   classical
   set S : Finset (Fin (0 + 1 + 1) → G) :=
     Finset.univ.filter (fun d' => (fun i => cosetRep H (Fin.removeNth p d' i)) = c) with hS
   -- Claim A: LHS = ∑_{d'∈S} single d' coef, via the bijection (c', g) ↦ insertNth p g c'.
   have hA : (∑ c' ∈ cosetFiber H 0 c, ∑ g : G,
-        Finsupp.single (Fin.insertNth p g c') ((-1 : k) ^ (p : ℕ)))
-      = ∑ d' ∈ S, Finsupp.single d' ((-1 : k) ^ (p : ℕ)) := by
+        MonoidAlgebra.single (Fin.insertNth p g c') ((-1 : k) ^ (p : ℕ)))
+      = ∑ d' ∈ S, MonoidAlgebra.single d' ((-1 : k) ^ (p : ℕ)) := by
     rw [← Finset.sum_product']
     refine Finset.sum_bij' (fun x _ => Fin.insertNth p x.2 x.1)
       (fun d' _ => (Fin.removeNth p d', d' p)) ?_ ?_ ?_ ?_ ?_
@@ -432,10 +435,10 @@ lemma insertNth_cosetFiber_sum (p : Fin (0 + 1 + 1)) (c : Fin (0 + 1) → ↥H) 
     · rintro ⟨c', g⟩ _; rfl
   -- Claim B: RHS = ∑_{d'∈S} single d' coef, via fibre partition by `cosetRep (d' p)`.
   have hB : (∑ h : ↥H, ∑ d' ∈ cosetFiber H 1 (Fin.insertNth p h c),
-          Finsupp.single d' ((-1 : k) ^ (p : ℕ)))
-      = ∑ d' ∈ S, Finsupp.single d' ((-1 : k) ^ (p : ℕ)) := by
+          MonoidAlgebra.single d' ((-1 : k) ^ (p : ℕ)))
+      = ∑ d' ∈ S, MonoidAlgebra.single d' ((-1 : k) ^ (p : ℕ)) := by
     rw [← Finset.sum_fiberwise S (fun d' => cosetRep H (d' p))
-      (fun d' => Finsupp.single d' ((-1 : k) ^ (p : ℕ)))]
+      (fun d' => MonoidAlgebra.single d' ((-1 : k) ^ (p : ℕ)))]
     refine Finset.sum_congr rfl fun h _ => ?_
     congr 1
     ext d'
@@ -475,35 +478,36 @@ lemma transfer_coface_core :
   classical
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
-  refine Finsupp.lhom_ext' fun c => LinearMap.ext_ring ?_
+  refine MonoidAlgebra.lhom_ext' fun c => LinearMap.ext_ring ?_
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]
   -- LHS: transfer then G-coface; RHS: ↥H-coface then transfer.
   change ((dualStandardComplex_xIso k G 0).inv ≫ (dualStandardComplex k G).d 0 1
             ≫ (dualStandardComplex_xIso k G 1).hom).hom.toLinearMap
-        ((transferOfMulAction H 0).hom.toLinearMap (Finsupp.single c (1 : k)))
+        ((transferOfMulAction H 0).hom.toLinearMap (MonoidAlgebra.single c (1 : k)))
       = (transferOfMulAction H 1).hom.toLinearMap
         (((dualStandardComplex_xIso k ↥H 0).inv ≫ (dualStandardComplex k ↥H).d 0 1
-            ≫ (dualStandardComplex_xIso k ↥H 1).hom).hom.toLinearMap (Finsupp.single c (1 : k)))
+            ≫ (dualStandardComplex_xIso k ↥H 1).hom).hom.toLinearMap (MonoidAlgebra.single c (1 :
+              k)))
   -- toLinearMap-form restatements of the coface formula and the transfer generator lemma
   have hcofaceG : ∀ c' : Fin (0 + 1) → G,
       ((dualStandardComplex_xIso k G 0).inv ≫ (dualStandardComplex k G).d 0 1
-          ≫ (dualStandardComplex_xIso k G 1).hom).hom.toLinearMap (Finsupp.single c' (1 : k))
+          ≫ (dualStandardComplex_xIso k G 1).hom).hom.toLinearMap (MonoidAlgebra.single c' (1 : k))
         = ∑ p : Fin (0 + 2), ∑ g : G,
-            Finsupp.single (Fin.insertNth p g c') ((-1 : k) ^ (p : ℕ)) :=
+            MonoidAlgebra.single (Fin.insertNth p g c') ((-1 : k) ^ (p : ℕ)) :=
     fun c' => dualStandardComplex_xIso_conj_d 0 c'
   have hcofaceH :
       ((dualStandardComplex_xIso k ↥H 0).inv ≫ (dualStandardComplex k ↥H).d 0 1
-          ≫ (dualStandardComplex_xIso k ↥H 1).hom).hom.toLinearMap (Finsupp.single c (1 : k))
+          ≫ (dualStandardComplex_xIso k ↥H 1).hom).hom.toLinearMap (MonoidAlgebra.single c (1 : k))
         = ∑ p : Fin (0 + 2), ∑ h : ↥H,
-            Finsupp.single (Fin.insertNth p h c) ((-1 : k) ^ (p : ℕ)) :=
+            MonoidAlgebra.single (Fin.insertNth p h c) ((-1 : k) ^ (p : ℕ)) :=
     dualStandardComplex_xIso_conj_d 0 c
   have htr1 : ∀ (d : Fin (0 + 1 + 1) → ↥H) (r : k),
-      (transferOfMulAction H 1).hom.toLinearMap (Finsupp.single d r)
-        = ∑ d' ∈ cosetFiber H 1 d, Finsupp.single d' r :=
+      (transferOfMulAction H 1).hom.toLinearMap (MonoidAlgebra.single d r)
+        = ∑ d' ∈ cosetFiber H 1 d, MonoidAlgebra.single d' r :=
     fun d r => transferOfMulAction_hom_single H 1 d r
   -- reduce transfer 0 on the generator, then expand the G-coface on each fibre element
-  rw [show (transferOfMulAction H 0).hom.toLinearMap (Finsupp.single c (1 : k))
-        = ∑ c' ∈ cosetFiber H 0 c, Finsupp.single c' (1 : k) from
+  rw [show (transferOfMulAction H 0).hom.toLinearMap (MonoidAlgebra.single c (1 : k))
+        = ∑ c' ∈ cosetFiber H 0 c, MonoidAlgebra.single c' (1 : k) from
       transferOfMulAction_hom_single H 0 c 1]
   rw [map_sum]
   simp only [hcofaceG]

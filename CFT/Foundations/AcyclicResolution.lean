@@ -21,6 +21,8 @@ import Mathlib.Algebra.Homology.QuasiIso
 import Mathlib.RepresentationTheory.Homological.Resolution
 import CFT.Foundations.TotalComplexAssembly
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -494,7 +496,8 @@ used in `fixedPointsAugCol_quasiIso`. -/
 -- degree-0 free generator `single default (single 1 1)` to `1 ∈ k`.
 lemma barAug_apply :
     (barAug (k := k) (G := G)).hom
-        (Finsupp.single (default : Fin 0 → G) (Finsupp.single (1 : G) (1 : k))) = (1 : k) := by
+        (Finsupp.single (default : Fin 0 → G) (MonoidAlgebra.single (1 : G) (1 : k))) = (1 : k) :=
+          by
   -- `barAug = (barResolution k G).π.f 0`; its value on the degree-0 bar generator is `1`,
   -- proved (as the monoidal linearization-blob computation) in `ShapiroGlue`.
   rw [barAug]
@@ -513,7 +516,7 @@ lemma fixedPointsToRow_comp_inhomIso (q : ℕ) :
   have hinv : ((groupCohomology.inhomogeneousCochainsIso (R.Y.X q)).inv.f 0).hom
         (barAug ≫ R.invariantToTrivialHom q w)
       = fun (_ : Fin 0 → G) => (barAug ≫ R.invariantToTrivialHom q w).hom
-          (Finsupp.single (default : Fin 0 → G) (Finsupp.single (1 : G) (1 : k))) := by
+          (Finsupp.single (default : Fin 0 → G) (MonoidAlgebra.single (1 : G) (1 : k))) := by
     funext i
     rw [Subsingleton.elim i (default : Fin 0 → G)]
     rfl
@@ -522,7 +525,7 @@ lemma fixedPointsToRow_comp_inhomIso (q : ℕ) :
         ((R.fixedPointsToRow q).hom w)) = ((R.Y.X q).ρ.invariants.subtype w)
   rw [hrow, hinv]
   change (R.invariantToTrivialHom q w).hom (barAug.hom
-      (Finsupp.single (default : Fin 0 → G) (Finsupp.single (1 : G) (1 : k))))
+      (Finsupp.single (default : Fin 0 → G) (MonoidAlgebra.single (1 : G) (1 : k))))
       = ((R.Y.X q).ρ.invariants.subtype w)
   rw [barAug_apply]
   change LinearMap.toSpanSingleton k (R.Y.X q) w.1 (1 : k) = ((R.Y.X q).ρ.invariants.subtype w)
@@ -705,7 +708,7 @@ lemma homologyπ_augHomologyZeroIso_hom_aug :
     change R.Y.d 0 0 = 0
     rw [R.Y.shape 0 0 (by simp)]
   have haug : R.augKernelIso.hom ≫ R.aug = kernel.ι (R.Y.d 0 1) := by
-    haveI := R.aug_mono
+    have := R.aug_mono
     have h := IsLimit.conePointUniqueUpToIso_hom_comp
         (kernelIsKernel (R.Y.d 0 1)) R.exact_zero.fIsKernel WalkingParallelPair.zero
     simp only [Fork.app_zero_eq_ι, Fork.ι_ofι] at h
@@ -742,35 +745,35 @@ instance cochainsRow_quasiIso (p : ℕ) : QuasiIso (R.cochainsRow p) := by
   set F : Rep k G ⥤ ModuleCat k :=
     (linearCoyoneda k (Rep k G)).obj (Opposite.op P) with hFdef
   -- `P` is projective, so `F` is exact and preserves homology (deferred).
-  haveI : F.Additive := by rw [hFdef]; infer_instance
+  have : F.Additive := by rw [hFdef]; infer_instance
   -- `P` is projective, so `F = Hom_G(P, -)` is exact and preserves homology.
   -- `F ⋙ forget = coyoneda.obj (op P)` (preserves limits, hence kernels) and
   -- `F ⋙ forget₂ .. AddCommGrp = preadditiveCoyoneda.obj (op P)` (preserves epis by
   -- projectivity, `whiskering_linearCoyoneda₂`); combine via
   -- `preservesHomology_of_preservesEpis_and_kernels`.
-  haveI hProj : Projective P := by
+  have hProj : Projective P := by
     rw [hP]; exact (Rep.barResolution k G).projective p
   have hPH : ((linearCoyoneda k (Rep k G)).obj (Opposite.op P)).PreservesHomology := by
     have hlim : Limits.PreservesLimits
         ((linearCoyoneda k (Rep k G)).obj (Opposite.op P) ⋙ forget (ModuleCat k)) :=
       (inferInstance : Limits.PreservesLimits (coyoneda.obj (Opposite.op P)))
-    haveI : Limits.PreservesLimits ((linearCoyoneda k (Rep k G)).obj (Opposite.op P)) :=
+    have : Limits.PreservesLimits ((linearCoyoneda k (Rep k G)).obj (Opposite.op P)) :=
       Limits.preservesLimits_of_reflects_of_preserves _ (forget (ModuleCat k))
-    haveI hepiComp : ((linearCoyoneda k (Rep k G)).obj (Opposite.op P) ⋙
+    have hepiComp : ((linearCoyoneda k (Rep k G)).obj (Opposite.op P) ⋙
         forget₂ (ModuleCat k) AddCommGrpCat).PreservesEpimorphisms :=
       (Projective.projective_iff_preservesEpimorphisms_preadditiveCoyoneda_obj P).mp hProj
-    haveI : ((linearCoyoneda k (Rep k G)).obj (Opposite.op P)).PreservesEpimorphisms :=
+    have : ((linearCoyoneda k (Rep k G)).obj (Opposite.op P)).PreservesEpimorphisms :=
       Functor.preservesEpimorphisms_of_preserves_of_reflects _
         (forget₂ (ModuleCat k) AddCommGrpCat)
     exact Functor.preservesHomology_of_preservesEpis_and_kernels _
-  haveI : F.PreservesHomology := hPH
+  have : F.PreservesHomology := hPH
   -- The augmentation `A → Y⁰` realises `(single 0).obj A ⟶ Y•`; its exactness
   -- (`R.aug_mono`, `R.exact_zero`, `R.exact_succ`) makes it a quasi-iso (deferred).
   let augMap : (HomologicalComplex.single (Rep k G) (ComplexShape.up ℕ) 0).obj A ⟶ R.Y :=
     HomologicalComplex.mkHomFromSingle R.aug (fun j hj => by
       obtain rfl : (1 : ℕ) = j := by simpa using hj
       exact R.aug_comp)
-  haveI : QuasiIso augMap := by
+  have : QuasiIso augMap := by
     rw [_root_.quasiIso_iff]
     intro n
     match n with
@@ -791,7 +794,7 @@ instance cochainsRow_quasiIso (p : ℕ) : QuasiIso (R.cochainsRow p) := by
         -- reduce to a statement about cycles, then use monomorphism of `aug`
         rw [← cancel_mono R.augHomologyZeroIso.hom]
         simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-        haveI := R.aug_mono
+        have := R.aug_mono
         rw [← cancel_mono R.aug]
         simp only [Category.assoc]
         rw [R.homologyπ_augHomologyZeroIso_hom_aug, HomologicalComplex.cyclesMap_i, hf0,
@@ -804,7 +807,7 @@ instance cochainsRow_quasiIso (p : ℕ) : QuasiIso (R.cochainsRow p) := by
         (HomologicalComplex.exactAt_single_obj (ComplexShape.up ℕ) 0 A (m + 1) (by simp))]
       exact R.exact_succ m
   -- Applying the exact functor `F` to the resolution quasi-iso gives a quasi-iso.
-  haveI hmap : QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map augMap) :=
+  have hmap : QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map augMap) :=
     HomologicalComplex.quasiIso_map_of_preservesHomology (F := F) (φ := augMap)
   -- Source comparison iso: `cochains(A)_p ≅ Hom_G(P_p, A) = F.obj A`.
   let e1 : ((groupCohomology.cochainsFunctor k G).obj A).X p ≅ F.obj A :=
@@ -828,8 +831,8 @@ instance cochainsRow_quasiIso (p : ℕ) : QuasiIso (R.cochainsRow p) := by
       augMap, Category.assoc]
     rfl
   rw [hfact]
-  haveI : IsIso α.hom := α.isIso_hom
-  haveI : QuasiIso α.hom := quasiIso_of_isIso α.hom
+  have : IsIso α.hom := α.isIso_hom
+  have : QuasiIso α.hom := quasiIso_of_isIso α.hom
   exact quasiIso_comp α.hom ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map augMap)
 
 /-- **Edge quasi-iso, `q`-direction.** The augmentation edge
@@ -978,7 +981,7 @@ lemma augSeamShortComplex_shortExact : R.augSeamShortComplex.ShortExact := by
   -- kernel of `d⁰` (`Exact.fIsKernel`), and `ker(augCorestriction) = ker(d⁰)`
   -- since `augCorestriction ≫ kernel.ι = d⁰` with `kernel.ι` mono. Hence the short
   -- complex is exact by `exact_of_f_is_kernel`.
-  haveI := R.aug_mono
+  have := R.aug_mono
   apply ShortComplex.exact_of_f_is_kernel
   exact isKernelOfComp (f := R.augCorestriction) (kernel.ι (R.Y.d 1 2))
     (R.Y.d 0 1) R.exact_zero.fIsKernel
@@ -1298,7 +1301,7 @@ instance pOne_isIso : IsIso R.pOne := by
   refine ⟨q, ?_, ?_⟩
   · apply (cancel_mono (R.fixedPoints.iCycles 1)).1
     rw [Category.assoc, hq, HomologicalComplex.liftCycles_i, pOne_comp, Category.id_comp]
-  · haveI : Mono (F.map (kernel.ι (R.Y.d 1 2))) := F.map_mono _
+  · have : Mono (F.map (kernel.ι (R.Y.d 1 2))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (R.Y.d 1 2)))).1
     rw [Category.assoc, pOne_comp, hq, HomologicalComplex.liftCycles_i, Category.id_comp]
 
@@ -1400,7 +1403,7 @@ lemma homologyπ_fixedPointsHomologyZeroIso_hom_aug :
     change (Rep.invariantsFunctor k G).map (R.Y.d 0 0) = 0
     rw [R.Y.shape 0 0 (by simp), Functor.map_zero]
   have haug : R.augKernelIso.hom ≫ R.aug = kernel.ι (R.Y.d 0 1) := by
-    haveI := R.aug_mono
+    have := R.aug_mono
     have h := IsLimit.conePointUniqueUpToIso_hom_comp
         (kernelIsKernel (R.Y.d 0 1)) R.exact_zero.fIsKernel WalkingParallelPair.zero
     simp only [Fork.app_zero_eq_ι, Fork.ι_ofι] at h
@@ -1486,7 +1489,7 @@ lemma les_delta_comp_h1CokerIso_hom {X : ShortComplex (Rep k G)} (hX : X.ShortEx
     les_δ hX 0 1 rfl ≫ (h1CokerIso hX h1).hom
       = (groupCohomology.H0Iso X.X₃).hom
           ≫ cokernel.π ((Rep.invariantsFunctor k G).map X.g) := by
-  haveI : Epi (groupCohomology.mapShortComplex₃ hX (i := 0) (j := 1) rfl).g :=
+  have : Epi (groupCohomology.mapShortComplex₃ hX (i := 0) (j := 1) rfl).g :=
     groupCohomology.epi_δ_of_isZero hX 0 h1
   unfold h1CokerIso
   rw [Iso.trans_hom, ← Category.assoc]
@@ -1547,7 +1550,7 @@ lemma h1CokerIso_naturality {X X' : ShortComplex (Rep k G)}
             ((Rep.invariantsFunctor k G).map φ.τ₂)
             ((Rep.invariantsFunctor k G).map φ.τ₃)
             (by simp only [← Functor.map_comp, φ.comm₂₃]) := by
-  haveI : Epi (les_δ hX 0 1 rfl) := groupCohomology.epi_δ_of_isZero hX 0 h1
+  have : Epi (les_δ hX 0 1 rfl) := groupCohomology.epi_δ_of_isZero hX 0 h1
   rw [← cancel_epi (les_δ hX 0 1 rfl)]
   rw [← Category.assoc (les_δ hX 0 1 rfl), les_δ_naturality hX hX' φ 0 1 rfl,
     Category.assoc, les_delta_comp_h1CokerIso_hom hX' h1',
@@ -1659,7 +1662,7 @@ this to `gᴳ`. -/
 lemma invariantsShortExact_of_h1_isZero {T : ShortComplex (Rep k G)}
     (hT : T.ShortExact) (h1 : IsZero (groupCohomology T.X₁ 1)) :
     (T.map (Rep.invariantsFunctor k G)).ShortExact := by
-  haveI := hT.mono_f
+  have := hT.mono_f
   -- The H⁰ short complex `H⁰(X₁) → H⁰(X₂) → H⁰(X₃)` is isomorphic to the invariants
   -- short complex via `groupCohomology.H0Iso` (naturality `map_id_comp_H0Iso_hom`).
   let e : groupCohomology.mapShortComplex₂ T 0 ≅ T.map (Rep.invariantsFunctor k G) :=
@@ -1678,7 +1681,7 @@ lemma invariantsShortExact_of_h1_isZero {T : ShortComplex (Rep k G)}
   · -- `F` preserves monos (right adjoint).
     exact (Rep.invariantsFunctor k G).map_mono T.f
   · -- Transport epi of `g*` to `gᴳ` along `H0Iso` naturality.
-    haveI := hepi0
+    have := hepi0
     change Epi ((Rep.invariantsFunctor k G).map T.g)
     have h2 : Epi ((groupCohomology.H0Iso T.X₂).hom ≫
         (Rep.invariantsFunctor k G).map T.g) := by
@@ -1852,8 +1855,8 @@ to its own child task. -/
 lemma seamShortComplex_shortExact (m : ℕ) : (S.seamShortComplex m).ShortExact := by
   have hmono : Mono (S.seamMapF m) := by
     -- Mono of `seamMapF` from termwise mono of `S.f`.
-    haveI h1 : Mono (S.f.f (m + 1)) := (S.termwise_shortExact (m + 1)).mono_f
-    haveI hcomp : Mono (S.seamMapF m ≫ kernel.ι (S.R₂.Y.d (m + 1) (m + 2))) := by
+    have h1 : Mono (S.f.f (m + 1)) := (S.termwise_shortExact (m + 1)).mono_f
+    have hcomp : Mono (S.seamMapF m ≫ kernel.ι (S.R₂.Y.d (m + 1) (m + 2))) := by
       rw [seamMapF_comp_kernelι]; exact mono_comp _ _
     exact mono_of_mono (S.seamMapF m) (kernel.ι (S.R₂.Y.d (m + 1) (m + 2)))
   -- Middle exactness at `seam₂ m` and epi of `seamMapG` by a refinement
@@ -1876,7 +1879,7 @@ lemma seamShortComplex_shortExact (m : ℕ) : (S.seamShortComplex m).ShortExact 
         = x₁' ≫ S.f.f (m + 1) := hx₁'
     -- `x₁'` is a cocycle: `x₁' ≫ d₁ = 0` (using `f (m+2)` mono).
     have hx₁d : x₁' ≫ S.R₁.Y.d (m + 1) (m + 2) = 0 := by
-      haveI : Mono (S.f.f (m + 2)) := (S.termwise_shortExact (m + 2)).mono_f
+      have : Mono (S.f.f (m + 2)) := (S.termwise_shortExact (m + 2)).mono_f
       apply (cancel_mono (S.f.f (m + 2))).1
       rw [Category.assoc, ← S.f.comm (m + 1) (m + 2), ← Category.assoc, ← hx₁'']
       simp [kernel.condition]
@@ -1889,7 +1892,7 @@ lemma seamShortComplex_shortExact (m : ℕ) : (S.seamShortComplex m).ShortExact 
   have hepi : Epi (S.seamMapG m) := by
     rw [epi_iff_surjective_up_to_refinements]
     intro A z
-    haveI : Epi (S.g.f (m + 1)) := (S.termwise_shortExact (m + 1)).epi_g
+    have : Epi (S.g.f (m + 1)) := (S.termwise_shortExact (m + 1)).epi_g
     obtain ⟨A₁, π₁, hπ₁, y, hy⟩ :=
       surjective_up_to_refinements_of_epi (S.g.f (m + 1))
         (z ≫ kernel.ι (S.R₃.Y.d (m + 1) (m + 2)))
@@ -1904,7 +1907,7 @@ lemma seamShortComplex_shortExact (m : ℕ) : (S.seamShortComplex m).ShortExact 
     have hw' : π₂ ≫ (y ≫ S.R₂.Y.d (m + 1) (m + 2)) = w ≫ S.f.f (m + 2) := hw
     -- `w` is a cocycle in degree `m+2` of `R₁` (using `f (m+3)` mono).
     have hwd : w ≫ S.R₁.Y.d (m + 2) (m + 3) = 0 := by
-      haveI : Mono (S.f.f (m + 3)) := (S.termwise_shortExact (m + 3)).mono_f
+      have : Mono (S.f.f (m + 3)) := (S.termwise_shortExact (m + 3)).mono_f
       apply (cancel_mono (S.f.f (m + 3))).1
       rw [Category.assoc, ← S.f.comm (m + 2) (m + 3), ← Category.assoc, ← hw']
       simp [HomologicalComplex.d_comp_d]
@@ -1929,9 +1932,9 @@ lemma seamShortComplex_shortExact (m : ℕ) : (S.seamShortComplex m).ShortExact 
                 rw [← S.f.comm (m + 1) (m + 2)]
           _ = (u ≫ S.f.f (m + 1)) ≫ S.R₂.Y.d (m + 1) (m + 2) := by rw [Category.assoc]
       rw [Preadditive.sub_comp, lhs, sub_self]
-    haveI : Epi π₁ := hπ₁
-    haveI : Epi π₂ := hπ₂
-    haveI : Epi π₃ := hπ₃
+    have : Epi π₁ := hπ₁
+    have : Epi π₂ := hπ₂
+    have : Epi π₃ := hπ₃
     have hfg1 : S.f.f (m + 1) ≫ S.g.f (m + 1) = 0 := by
       rw [← HomologicalComplex.comp_f, S.fg]; simp
     refine ⟨A₃, π₃ ≫ π₂ ≫ π₁, inferInstance,
@@ -1989,8 +1992,8 @@ theorem fixedPointsHomologyZeroIso_naturality :
         ≫ S.R₃.fixedPointsHomologyZeroIso.hom
       = S.R₂.fixedPointsHomologyZeroIso.hom
         ≫ (Rep.invariantsFunctor k G).map S.X.g := by
-  haveI := S.R₃.aug_mono
-  haveI : Mono ((Rep.invariantsFunctor k G).map S.R₃.aug) := inferInstance
+  have := S.R₃.aug_mono
+  have : Mono ((Rep.invariantsFunctor k G).map S.R₃.aug) := inferInstance
   refine (cancel_mono ((Rep.invariantsFunctor k G).map S.R₃.aug)).mp ?_
   refine (cancel_epi (S.fixedPointsShortComplex.X₂.homologyπ 0)).mp ?_
   simp only [Category.assoc, HomologicalComplex.homologyπ_naturality_assoc]
@@ -2051,7 +2054,7 @@ theorem fixedPointsHomologyOneIso_naturality :
           (kernel.lift (S.R₃.Y.d 1 2) (kernel.ι (S.R₂.Y.d 1 2) ≫ S.g.f 1)
             (by rw [Category.assoc, HomologicalComplex.Hom.comm, ← Category.assoc,
               kernel.condition, zero_comp])) := by
-    haveI : Mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₃.Y.d 1 2))) :=
+    have : Mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₃.Y.d 1 2))) :=
       (Rep.invariantsFunctor k G).map_mono _
     apply (cancel_mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₃.Y.d 1 2)))).1
     rw [Category.assoc, S.R₃.pOne_comp, Category.assoc, ← Functor.map_comp, kernel.lift_ι,
@@ -2118,8 +2121,8 @@ lemma seamZZ_condition (n : ℕ) :
 instance epi_seamZZSnd (n : ℕ) : Epi (S.seamZZSnd n) := by
   have hT1 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact (n + 1)) (S.R₁.acyclic (n + 1) 0)
-  haveI := hT1.mono_f
-  haveI : Epi ((Rep.invariantsFunctor k G).map (S.g.f (n + 1))) := hT1.epi_g
+  have := hT1.mono_f
+  have : Epi ((Rep.invariantsFunctor k G).map (S.g.f (n + 1))) := hT1.epi_g
   unfold seamZZSnd
   exact CategoryTheory.Abelian.epi_pullback_of_epi_f _ _
 
@@ -2165,7 +2168,7 @@ lemma seamZZH_f (n : ℕ) :
       = S.seamZZFst n ≫ (Rep.invariantsFunctor k G).map (S.R₂.Y.d (n + 1) (n + 2)) := by
   have hT2 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact (n + 2)) (S.R₁.acyclic (n + 2) 0)
-  haveI := hT2.mono_f
+  have := hT2.mono_f
   have hcomm : S.R₂.Y.d (n + 1) (n + 2) ≫ S.g.f (n + 2)
       = S.g.f (n + 1) ≫ S.R₃.Y.d (n + 1) (n + 2) := (S.g.comm (n + 1) (n + 2)).symm
   have hq : (S.seamZZFst n ≫ (Rep.invariantsFunctor k G).map (S.R₂.Y.d (n + 1) (n + 2)))
@@ -2204,7 +2207,7 @@ noncomputable def seamZZToSeam (n : ℕ) :
     ≫ (PreservesKernel.iso (Rep.invariantsFunctor k G) (S.R₁.Y.d (n + 2) (n + 3))).inv
   have hT3 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact (n + 3)) (S.R₁.acyclic (n + 3) 0)
-  haveI : Mono ((Rep.invariantsFunctor k G).map (S.f.f (n + 3))) := hT3.mono_f
+  have : Mono ((Rep.invariantsFunctor k G).map (S.f.f (n + 3))) := hT3.mono_f
   apply (cancel_mono ((Rep.invariantsFunctor k G).map (S.f.f (n + 3)))).1
   rw [zero_comp]
   calc (S.seamZZH n ≫ (Rep.invariantsFunctor k G).map (S.R₁.Y.d (n + 2) (n + 3)))
@@ -2259,7 +2262,7 @@ lemma seamZZW_f (n : ℕ) :
       = kernel.ι (S.seamZZSnd n) ≫ S.seamZZFst n := by
   have hT1 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact (n + 1)) (S.R₁.acyclic (n + 1) 0)
-  haveI := hT1.mono_f
+  have := hT1.mono_f
   have hwcond : (kernel.ι (S.seamZZSnd n) ≫ S.seamZZFst n)
         ≫ (Rep.invariantsFunctor k G).map (S.g.f (n + 1)) = 0 := by
     rw [Category.assoc, S.seamZZ_condition n, ← Category.assoc, kernel.condition, zero_comp]
@@ -2274,9 +2277,9 @@ lemma seamZZ_key (n : ℕ) :
       = S.seamZZW n ≫ (Rep.invariantsFunctor k G).map (S.R₁.seamCorestriction n) := by
   have hT2 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact (n + 2)) (S.R₁.acyclic (n + 2) 0)
-  haveI : Mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d (n + 2) (n + 3)))) :=
+  have : Mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d (n + 2) (n + 3)))) :=
     (Rep.invariantsFunctor k G).map_mono _
-  haveI : Mono ((Rep.invariantsFunctor k G).map (S.f.f (n + 2))) := hT2.mono_f
+  have : Mono ((Rep.invariantsFunctor k G).map (S.f.f (n + 2))) := hT2.mono_f
   apply (cancel_mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d (n + 2) (n + 3))))).1
   rw [Category.assoc, S.seamZZToSeam_ι n, Category.assoc, ← Functor.map_comp,
     show S.R₁.seamCorestriction n ≫ kernel.ι (S.R₁.Y.d (n + 2) (n + 3))
@@ -2689,8 +2692,8 @@ lemma augZZ_condition :
 instance epi_augZZSnd : Epi S.augZZSnd := by
   have hT0 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact 0) (S.R₁.acyclic 0 0)
-  haveI := hT0.mono_f
-  haveI : Epi ((Rep.invariantsFunctor k G).map (S.g.f 0)) := hT0.epi_g
+  have := hT0.mono_f
+  have : Epi ((Rep.invariantsFunctor k G).map (S.g.f 0)) := hT0.epi_g
   unfold augZZSnd
   exact CategoryTheory.Abelian.epi_pullback_of_epi_f _ _
 
@@ -2734,7 +2737,7 @@ lemma augZZH_f :
       = S.augZZFst ≫ (Rep.invariantsFunctor k G).map (S.R₂.Y.d 0 1) := by
   have hT1 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
-  haveI := hT1.mono_f
+  have := hT1.mono_f
   have hcomm : S.R₂.Y.d 0 1 ≫ S.g.f 1 = S.g.f 0 ≫ S.R₃.Y.d 0 1 := (S.g.comm 0 1).symm
   have hq : (S.augZZFst ≫ (Rep.invariantsFunctor k G).map (S.R₂.Y.d 0 1))
         ≫ (Rep.invariantsFunctor k G).map (S.g.f 1) = 0 := by
@@ -2771,7 +2774,7 @@ noncomputable def augZZToSeam :
     ≫ (PreservesKernel.iso (Rep.invariantsFunctor k G) (S.R₁.Y.d 1 2)).inv
   have hT2 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact 2) (S.R₁.acyclic 2 0)
-  haveI : Mono ((Rep.invariantsFunctor k G).map (S.f.f 2)) := hT2.mono_f
+  have : Mono ((Rep.invariantsFunctor k G).map (S.f.f 2)) := hT2.mono_f
   apply (cancel_mono ((Rep.invariantsFunctor k G).map (S.f.f 2))).1
   rw [zero_comp]
   calc (S.augZZH ≫ (Rep.invariantsFunctor k G).map (S.R₁.Y.d 1 2))
@@ -3190,7 +3193,7 @@ noncomputable def seamZigZagOne :
   have hw : w ≫ F.map (S.f.f 1) = kernel.ι snd ≫ fst := hT1.exact.lift_f _ hwcond
   -- the crux: on `ker(snd)`, `toSeam` is the coboundary `F(seamCorestriction₁ 0) ∘ w`
   have hkey : kernel.ι snd ≫ toSeam = w ≫ F.map (S.R₁.seamCorestriction 0) := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d 2 3))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d 2 3))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d 2 3)))).1
     rw [Category.assoc, htoSeam_ι, Category.assoc, ← F.map_comp,
       show S.R₁.seamCorestriction 0 ≫ kernel.ι (S.R₁.Y.d 2 3) = S.R₁.Y.d 1 2 from
@@ -3233,19 +3236,19 @@ lemma pOne_seamZigZagOne :
   have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
   have hT2 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 2) (S.R₁.acyclic 2 0)
   have hT3 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 3) (S.R₁.acyclic 3 0)
-  haveI := hT1.mono_f
-  haveI := hT2.mono_f
-  haveI : Epi (F.map (S.g.f 1)) := hT1.epi_g
-  haveI : Mono (F.map (S.f.f 1)) := hT1.mono_f
-  haveI : Mono (F.map (S.f.f 2)) := hT2.mono_f
-  haveI : Mono (F.map (S.f.f 3)) := hT3.mono_f
+  have := hT1.mono_f
+  have := hT2.mono_f
+  have : Epi (F.map (S.g.f 1)) := hT1.epi_g
+  have : Mono (F.map (S.f.f 1)) := hT1.mono_f
+  have : Mono (F.map (S.f.f 2)) := hT2.mono_f
+  have : Mono (F.map (S.f.f 3)) := hT3.mono_f
   set ι₃ : F.obj (S.R₃.seam 0) ⟶ F.obj (S.R₃.Y.X 1) :=
     F.map (kernel.ι (S.R₃.Y.d 1 2)) with hι₃
   set P := pullback (F.map (S.g.f 1)) ι₃ with hP
   set fst : P ⟶ F.obj (S.R₂.Y.X 1) := pullback.fst (F.map (S.g.f 1)) ι₃ with hfst
   set snd : P ⟶ F.obj (S.R₃.seam 0) := pullback.snd (F.map (S.g.f 1)) ι₃ with hsnd
   have hpc : fst ≫ F.map (S.g.f 1) = snd ≫ ι₃ := pullback.condition
-  haveI : Epi snd := by rw [hsnd]; infer_instance
+  have : Epi snd := by rw [hsnd]; infer_instance
   set q : P ⟶ F.obj (S.R₂.Y.X 2) := fst ≫ F.map (S.R₂.Y.d 1 2) with hq_def
   have hq : q ≫ F.map (S.g.f 2) = 0 := by
     have hcomm : S.R₂.Y.d 1 2 ≫ S.g.f 2 = S.g.f 1 ≫ S.R₃.Y.d 1 2 := (S.g.comm 1 2).symm
@@ -3294,7 +3297,7 @@ lemma pOne_seamZigZagOne :
     with hw_def
   have hw : w ≫ F.map (S.f.f 1) = kernel.ι snd ≫ fst := hT1.exact.lift_f _ hwcond
   have hkey : kernel.ι snd ≫ toSeam = w ≫ F.map (S.R₁.seamCorestriction 0) := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d 2 3))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d 2 3))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d 2 3)))).1
     rw [Category.assoc, htoSeam_ι, Category.assoc, ← F.map_comp,
       show S.R₁.seamCorestriction 0 ≫ kernel.ι (S.R₁.Y.d 2 3) = S.R₁.Y.d 1 2 from
@@ -3310,7 +3313,7 @@ lemma pOne_seamZigZagOne :
       _ = (w ≫ F.map (S.R₁.Y.d 1 2)) ≫ F.map (S.f.f 2) := by rw [F.map_comp, Category.assoc]
   have hkill : kernel.ι snd ≫ φ = 0 := by
     rw [hφ_def, ← Category.assoc, hkey, Category.assoc, cokernel.condition, comp_zero]
-  haveI : Epi (kernelSequence snd).g := ‹Epi snd›
+  have : Epi (kernelSequence snd).g := ‹Epi snd›
   -- the defining descent of `seamZigZagOne`
   have hdesc : snd ≫ S.seamZigZagOne = φ := by
     have h1 : S.seamZigZagOne = (kernelSequence_exact snd).desc φ hkill := by
@@ -3382,12 +3385,12 @@ lemma augCorestriction_comp_seamZigZagOne :
   have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
   have hT2 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 2) (S.R₁.acyclic 2 0)
   have hT3 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 3) (S.R₁.acyclic 3 0)
-  haveI := hT1.mono_f
-  haveI := hT2.mono_f
-  haveI : Epi (F.map (S.g.f 1)) := hT1.epi_g
-  haveI : Mono (F.map (S.f.f 1)) := hT1.mono_f
-  haveI : Mono (F.map (S.f.f 2)) := hT2.mono_f
-  haveI : Mono (F.map (S.f.f 3)) := hT3.mono_f
+  have := hT1.mono_f
+  have := hT2.mono_f
+  have : Epi (F.map (S.g.f 1)) := hT1.epi_g
+  have : Mono (F.map (S.f.f 1)) := hT1.mono_f
+  have : Mono (F.map (S.f.f 2)) := hT2.mono_f
+  have : Mono (F.map (S.f.f 3)) := hT3.mono_f
   -- the pullback square (reconstructed identically to `seamZigZagOne`)
   set ι₃ : F.obj (S.R₃.seam 0) ⟶ F.obj (S.R₃.Y.X 1) :=
     F.map (kernel.ι (S.R₃.Y.d 1 2)) with hι₃
@@ -3395,7 +3398,7 @@ lemma augCorestriction_comp_seamZigZagOne :
   set fst : P ⟶ F.obj (S.R₂.Y.X 1) := pullback.fst (F.map (S.g.f 1)) ι₃ with hfst
   set snd : P ⟶ F.obj (S.R₃.seam 0) := pullback.snd (F.map (S.g.f 1)) ι₃ with hsnd
   have hpc : fst ≫ F.map (S.g.f 1) = snd ≫ ι₃ := pullback.condition
-  haveI : Epi snd := by rw [hsnd]; infer_instance
+  have : Epi snd := by rw [hsnd]; infer_instance
   set q : P ⟶ F.obj (S.R₂.Y.X 2) := fst ≫ F.map (S.R₂.Y.d 1 2) with hq_def
   have hq : q ≫ F.map (S.g.f 2) = 0 := by
     have hcomm : S.R₂.Y.d 1 2 ≫ S.g.f 2 = S.g.f 1 ≫ S.R₃.Y.d 1 2 := (S.g.comm 1 2).symm
@@ -3444,7 +3447,7 @@ lemma augCorestriction_comp_seamZigZagOne :
     with hw_def
   have hw : w ≫ F.map (S.f.f 1) = kernel.ι snd ≫ fst := hT1.exact.lift_f _ hwcond
   have hkey : kernel.ι snd ≫ toSeam = w ≫ F.map (S.R₁.seamCorestriction 0) := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d 2 3))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d 2 3))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d 2 3)))).1
     rw [Category.assoc, htoSeam_ι, Category.assoc, ← F.map_comp,
       show S.R₁.seamCorestriction 0 ≫ kernel.ι (S.R₁.Y.d 2 3) = S.R₁.Y.d 1 2 from
@@ -3460,14 +3463,14 @@ lemma augCorestriction_comp_seamZigZagOne :
       _ = (w ≫ F.map (S.R₁.Y.d 1 2)) ≫ F.map (S.f.f 2) := by rw [F.map_comp, Category.assoc]
   have hkill : kernel.ι snd ≫ φ = 0 := by
     rw [hφ_def, ← Category.assoc, hkey, Category.assoc, cokernel.condition, comp_zero]
-  haveI : Epi (kernelSequence snd).g := ‹Epi snd›
+  have : Epi (kernelSequence snd).g := ‹Epi snd›
   -- `snd` descends `seamZigZagOne` to `φ` (universal property of the desc)
   have key : snd ≫ S.seamZigZagOne = φ := by
     unfold seamZigZagOne
     exact (kernelSequence_exact snd).g_desc φ hkill
   -- reduce along the epi `F(g.f 0)` (level-0 termwise invariants SES)
   have hT0 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 0) (S.R₁.acyclic 0 0)
-  haveI : Epi (F.map (S.g.f 0)) := hT0.epi_g
+  have : Epi (F.map (S.g.f 0)) := hT0.epi_g
   apply (cancel_epi (F.map (S.g.f 0))).1
   rw [comp_zero, ← Category.assoc, ← F.map_comp]
   -- goal: `F(g.f 0 ≫ augCorestriction₃) ≫ seamZigZagOne = 0`
@@ -3491,7 +3494,7 @@ lemma augCorestriction_comp_seamZigZagOne :
     rw [zero_comp, Category.assoc, hh, hq_def, ← Category.assoc, htfst,
       ← F.map_comp, HomologicalComplex.d_comp_d, F.map_zero]
   have htts : t ≫ toSeam = 0 := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d 2 3))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d 2 3))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d 2 3)))).1
     rw [zero_comp, Category.assoc, htoSeam_ι, hth]
   rw [← htsnd, Category.assoc, key, hφ_def, ← Category.assoc, htts, zero_comp]
@@ -3608,7 +3611,7 @@ noncomputable def seamZigZagZero :
   have hw : w ≫ F.map (S.f.f 0) = kernel.ι snd ≫ fst := hT0.exact.lift_f _ hwcond
   -- the crux: on `ker(snd)`, `toSeam` is the coboundary `F(augCorestriction₁) ∘ w`
   have hkey : kernel.ι snd ≫ toSeam = w ≫ F.map S.R₁.augCorestriction := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d 1 2))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d 1 2))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d 1 2)))).1
     rw [Category.assoc, htoSeam_ι, Category.assoc, ← F.map_comp,
       show S.R₁.augCorestriction ≫ kernel.ι (S.R₁.Y.d 1 2) = S.R₁.Y.d 0 1 from
@@ -3729,19 +3732,19 @@ theorem les_δ_zero_comp_augH1CokerIso :
   have hT0 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 0) (S.R₁.acyclic 0 0)
   have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
   have hT2 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 2) (S.R₁.acyclic 2 0)
-  haveI := hT0.mono_f
-  haveI := hT1.mono_f
-  haveI : Epi (F.map (S.g.f 0)) := hT0.epi_g
-  haveI : Mono (F.map (S.f.f 0)) := hT0.mono_f
-  haveI : Mono (F.map (S.f.f 1)) := hT1.mono_f
-  haveI : Mono (F.map (S.f.f 2)) := hT2.mono_f
+  have := hT0.mono_f
+  have := hT1.mono_f
+  have : Epi (F.map (S.g.f 0)) := hT0.epi_g
+  have : Mono (F.map (S.f.f 0)) := hT0.mono_f
+  have : Mono (F.map (S.f.f 1)) := hT1.mono_f
+  have : Mono (F.map (S.f.f 2)) := hT2.mono_f
   -- the pullback square (augmentation `ι₃ := F(aug₃)`)
   set ι₃ : F.obj S.X.X₃ ⟶ F.obj (S.R₃.Y.X 0) := F.map S.R₃.aug with hι₃
   set P := pullback (F.map (S.g.f 0)) ι₃ with hP
   set fst : P ⟶ F.obj (S.R₂.Y.X 0) := pullback.fst (F.map (S.g.f 0)) ι₃ with hfst
   set snd : P ⟶ F.obj S.X.X₃ := pullback.snd (F.map (S.g.f 0)) ι₃ with hsnd
   have hpc : fst ≫ F.map (S.g.f 0) = snd ≫ ι₃ := pullback.condition
-  haveI : Epi snd := by rw [hsnd]; infer_instance
+  have : Epi snd := by rw [hsnd]; infer_instance
   -- `q := fst ≫ F(d₂ 0 1)` lands in `ker(F(g.f 1))`
   set q : P ⟶ F.obj (S.R₂.Y.X 1) := fst ≫ F.map (S.R₂.Y.d 0 1) with hq_def
   have hq : q ≫ F.map (S.g.f 1) = 0 := by
@@ -3795,7 +3798,7 @@ theorem les_δ_zero_comp_augH1CokerIso :
   have hw : w ≫ F.map (S.f.f 0) = kernel.ι snd ≫ fst := hT0.exact.lift_f _ hwcond
   -- the crux: on `ker(snd)`, `toSeam` is the coboundary `F(augCorestriction₁) ∘ w`
   have hkey : kernel.ι snd ≫ toSeam = w ≫ F.map S.R₁.augCorestriction := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d 1 2))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d 1 2))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d 1 2)))).1
     rw [Category.assoc, htoSeam_ι, Category.assoc, ← F.map_comp,
       show S.R₁.augCorestriction ≫ kernel.ι (S.R₁.Y.d 1 2) = S.R₁.Y.d 0 1 from
@@ -3811,7 +3814,7 @@ theorem les_δ_zero_comp_augH1CokerIso :
       _ = (w ≫ F.map (S.R₁.Y.d 0 1)) ≫ F.map (S.f.f 1) := by rw [F.map_comp, Category.assoc]
   have hkill : kernel.ι snd ≫ φ = 0 := by
     rw [hφ_def, ← Category.assoc, hkey, Category.assoc, cokernel.condition, comp_zero]
-  haveI : Epi (kernelSequence snd).g := ‹Epi snd›
+  have : Epi (kernelSequence snd).g := ‹Epi snd›
   -- Defining descent of `inducedZeroMap = seamZigZagZero` through the epi `snd`.
   have hdesc : snd ≫ S.inducedZeroMap = φ := by
     have h1 : S.inducedZeroMap = (kernelSequence_exact snd).desc φ hkill := by
@@ -3878,19 +3881,19 @@ lemma pZero_seamZigZagZero :
   have hT0 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 0) (S.R₁.acyclic 0 0)
   have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
   have hT2 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 2) (S.R₁.acyclic 2 0)
-  haveI := hT0.mono_f
-  haveI := hT1.mono_f
-  haveI : Epi (F.map (S.g.f 0)) := hT0.epi_g
-  haveI : Mono (F.map (S.f.f 0)) := hT0.mono_f
-  haveI : Mono (F.map (S.f.f 1)) := hT1.mono_f
-  haveI : Mono (F.map (S.f.f 2)) := hT2.mono_f
+  have := hT0.mono_f
+  have := hT1.mono_f
+  have : Epi (F.map (S.g.f 0)) := hT0.epi_g
+  have : Mono (F.map (S.f.f 0)) := hT0.mono_f
+  have : Mono (F.map (S.f.f 1)) := hT1.mono_f
+  have : Mono (F.map (S.f.f 2)) := hT2.mono_f
   -- the pullback square (augmentation `ι₃ := F(aug₃)`)
   set ι₃ : F.obj S.X.X₃ ⟶ F.obj (S.R₃.Y.X 0) := F.map S.R₃.aug with hι₃
   set P := pullback (F.map (S.g.f 0)) ι₃ with hP
   set fst : P ⟶ F.obj (S.R₂.Y.X 0) := pullback.fst (F.map (S.g.f 0)) ι₃ with hfst
   set snd : P ⟶ F.obj S.X.X₃ := pullback.snd (F.map (S.g.f 0)) ι₃ with hsnd
   have hpc : fst ≫ F.map (S.g.f 0) = snd ≫ ι₃ := pullback.condition
-  haveI : Epi snd := by rw [hsnd]; infer_instance
+  have : Epi snd := by rw [hsnd]; infer_instance
   -- `q := fst ≫ F(d₂ 0 1)` lands in `ker(F(g.f 1))`
   set q : P ⟶ F.obj (S.R₂.Y.X 1) := fst ≫ F.map (S.R₂.Y.d 0 1) with hq_def
   have hq : q ≫ F.map (S.g.f 1) = 0 := by
@@ -3944,7 +3947,7 @@ lemma pZero_seamZigZagZero :
   have hw : w ≫ F.map (S.f.f 0) = kernel.ι snd ≫ fst := hT0.exact.lift_f _ hwcond
   -- the crux: on `ker(snd)`, `toSeam` is the coboundary `F(augCorestriction₁) ∘ w`
   have hkey : kernel.ι snd ≫ toSeam = w ≫ F.map S.R₁.augCorestriction := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d 1 2))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d 1 2))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d 1 2)))).1
     rw [Category.assoc, htoSeam_ι, Category.assoc, ← F.map_comp,
       show S.R₁.augCorestriction ≫ kernel.ι (S.R₁.Y.d 1 2) = S.R₁.Y.d 0 1 from
@@ -3960,7 +3963,7 @@ lemma pZero_seamZigZagZero :
       _ = (w ≫ F.map (S.R₁.Y.d 0 1)) ≫ F.map (S.f.f 1) := by rw [F.map_comp, Category.assoc]
   have hkill : kernel.ι snd ≫ φ = 0 := by
     rw [hφ_def, ← Category.assoc, hkey, Category.assoc, cokernel.condition, comp_zero]
-  haveI : Epi (kernelSequence snd).g := ‹Epi snd›
+  have : Epi (kernelSequence snd).g := ‹Epi snd›
   -- the defining descent of `seamZigZagZero`
   have hdesc : snd ≫ S.seamZigZagZero = φ := by
     have h1 : S.seamZigZagZero = (kernelSequence_exact snd).desc φ hkill := by
@@ -3973,9 +3976,9 @@ lemma pZero_seamZigZagZero :
   have hp0aug : p0 ≫ ι₃ = S.R₃.fixedPoints.iCycles 0 := by
     rw [hp0, hι₃, Category.assoc]
     exact S.R₃.homologyπ_fixedPointsHomologyZeroIso_hom_aug
-  haveI : Mono p0 := mono_of_mono_fac hp0aug
-  haveI : Epi p0 := by rw [hp0]; exact epi_comp _ _
-  haveI : IsIso p0 := isIso_of_mono_of_epi p0
+  have : Mono p0 := mono_of_mono_fac hp0aug
+  have : Epi p0 := by rw [hp0]; exact epi_comp _ _
+  have : IsIso p0 := isIso_of_mono_of_epi p0
   -- degree-0 cocycle `snd ≫ ι₃`
   have hx₃ : (snd ≫ ι₃) ≫ S.R₃.fixedPoints.d 0 1 = 0 := by
     change (snd ≫ F.map S.R₃.aug) ≫ F.map (S.R₃.Y.d 0 1) = 0
@@ -4149,19 +4152,19 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
   have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
   have hT2 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 2) (S.R₁.acyclic 2 0)
   have hT3 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 3) (S.R₁.acyclic 3 0)
-  haveI := hT1.mono_f
-  haveI := hT2.mono_f
-  haveI : Epi (F.map (S.g.f 1)) := hT1.epi_g
-  haveI : Mono (F.map (S.f.f 1)) := hT1.mono_f
-  haveI : Mono (F.map (S.f.f 2)) := hT2.mono_f
-  haveI : Mono (F.map (S.f.f 3)) := hT3.mono_f
+  have := hT1.mono_f
+  have := hT2.mono_f
+  have : Epi (F.map (S.g.f 1)) := hT1.epi_g
+  have : Mono (F.map (S.f.f 1)) := hT1.mono_f
+  have : Mono (F.map (S.f.f 2)) := hT2.mono_f
+  have : Mono (F.map (S.f.f 3)) := hT3.mono_f
   set ι₃ : F.obj (S.R₃.seam 0) ⟶ F.obj (S.R₃.Y.X 1) :=
     F.map (kernel.ι (S.R₃.Y.d 1 2)) with hι₃
   set P := pullback (F.map (S.g.f 1)) ι₃ with hP
   set fst : P ⟶ F.obj (S.R₂.Y.X 1) := pullback.fst (F.map (S.g.f 1)) ι₃ with hfst
   set snd : P ⟶ F.obj (S.R₃.seam 0) := pullback.snd (F.map (S.g.f 1)) ι₃ with hsnd
   have hpc : fst ≫ F.map (S.g.f 1) = snd ≫ ι₃ := pullback.condition
-  haveI : Epi snd := by rw [hsnd]; infer_instance
+  have : Epi snd := by rw [hsnd]; infer_instance
   set q : P ⟶ F.obj (S.R₂.Y.X 2) := fst ≫ F.map (S.R₂.Y.d 1 2) with hq_def
   have hq : q ≫ F.map (S.g.f 2) = 0 := by
     have hcomm : S.R₂.Y.d 1 2 ≫ S.g.f 2 = S.g.f 1 ≫ S.R₃.Y.d 1 2 := (S.g.comm 1 2).symm
@@ -4210,7 +4213,7 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
     with hw_def
   have hw : w ≫ F.map (S.f.f 1) = kernel.ι snd ≫ fst := hT1.exact.lift_f _ hwcond
   have hkey : kernel.ι snd ≫ toSeam = w ≫ F.map (S.R₁.seamCorestriction 0) := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d 2 3))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d 2 3))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d 2 3)))).1
     rw [Category.assoc, htoSeam_ι, Category.assoc, ← F.map_comp,
       show S.R₁.seamCorestriction 0 ≫ kernel.ι (S.R₁.Y.d 2 3) = S.R₁.Y.d 1 2 from
@@ -4226,7 +4229,7 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
       _ = (w ≫ F.map (S.R₁.Y.d 1 2)) ≫ F.map (S.f.f 2) := by rw [F.map_comp, Category.assoc]
   have hkill : kernel.ι snd ≫ φ = 0 := by
     rw [hφ_def, ← Category.assoc, hkey, Category.assoc, cokernel.condition, comp_zero]
-  haveI : Epi (kernelSequence snd).g := ‹Epi snd›
+  have : Epi (kernelSequence snd).g := ‹Epi snd›
   -- the defining descent of `seamZigZagOne`
   have hdesc : snd ≫ S.seamZigZagOne = φ := by
     have h1 : S.seamZigZagOne = (kernelSequence_exact snd).desc φ hkill := by
@@ -4321,7 +4324,7 @@ lemma les_δ_one_comp_augSeamδIso_inv_interiorH1CokerIso :
       = S.R₃.augH1CokerIso.hom ≫ S.inducedCokerMapOne := by
   -- Precompose with the epi `δ` of the `R₃` augmentation-seam SES (epi since
   -- `H¹(G, Y₃⁰) = 0`), then match both sides through `H0Iso (seam₃ 0) ≫ seamZigZagOne`.
-  haveI : Epi (groupCohomology.δ S.R₃.augSeamShortComplex_shortExact 0 1 rfl) :=
+  have : Epi (groupCohomology.δ S.R₃.augSeamShortComplex_shortExact 0 1 rfl) :=
     groupCohomology.epi_δ_of_isZero S.R₃.augSeamShortComplex_shortExact 0
       (S.R₃.acyclic 0 0)
   apply (cancel_epi (groupCohomology.δ S.R₃.augSeamShortComplex_shortExact 0 1 rfl)).1
@@ -4962,7 +4965,7 @@ lemma cokerIso_naturality_f (m : ℕ) :
             (S.R₂.fixedPoints.iCycles (m + 2)) (S.R₂.fixedPoints.iCycles_d (m + 2) (m + 3))
           ≫ (PreservesKernel.iso (Rep.invariantsFunctor k G)
               (S.R₂.Y.d (m + 2) (m + 3))).inv) := by
-    haveI : Mono ((Rep.invariantsFunctor k G).map
+    have : Mono ((Rep.invariantsFunctor k G).map
         (kernel.ι (S.R₂.Y.d (m + 2) (m + 3)))) :=
       (Rep.invariantsFunctor k G).map_mono _
     apply (cancel_mono ((Rep.invariantsFunctor k G).map
@@ -5010,7 +5013,7 @@ lemma cokerIso_naturality_g (m : ℕ) :
             (S.R₃.fixedPoints.iCycles (m + 2)) (S.R₃.fixedPoints.iCycles_d (m + 2) (m + 3))
           ≫ (PreservesKernel.iso (Rep.invariantsFunctor k G)
               (S.R₃.Y.d (m + 2) (m + 3))).inv) := by
-    haveI : Mono ((Rep.invariantsFunctor k G).map
+    have : Mono ((Rep.invariantsFunctor k G).map
         (kernel.ι (S.R₃.Y.d (m + 2) (m + 3)))) :=
       (Rep.invariantsFunctor k G).map_mono _
     apply (cancel_mono ((Rep.invariantsFunctor k G).map
@@ -5203,7 +5206,7 @@ noncomputable def seamZigZag (m : ℕ) :
   have hw : w ≫ F.map (S.f.f (m + 2)) = kernel.ι snd ≫ fst := hT1.exact.lift_f _ hwcond
   -- the crux: on `ker(snd)`, `toSeam` is the coboundary `F(seamCorestriction₁ 0) ∘ w`
   have hkey : kernel.ι snd ≫ toSeam = w ≫ F.map (S.R₁.seamCorestriction (m + 1)) := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d (m + 3) (m + 4)))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d (m + 3) (m + 4)))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d (m + 3) (m + 4))))).1
     rw [Category.assoc, htoSeam_ι, Category.assoc, ← F.map_comp,
       show S.R₁.seamCorestriction (m + 1) ≫ kernel.ι (S.R₁.Y.d (m + 3) (m + 4))
@@ -5248,12 +5251,12 @@ lemma π_seamCorestriction_comp_δ_coker (m : ℕ) :
     (S.termwise_shortExact (m + 3)) (S.R₁.acyclic (m + 3) 0)
   have hT3 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact (m + 4)) (S.R₁.acyclic (m + 4) 0)
-  haveI := hT1.mono_f
-  haveI := hT2.mono_f
-  haveI : Epi (F.map (S.g.f (m + 2))) := hT1.epi_g
-  haveI : Mono (F.map (S.f.f (m + 2))) := hT1.mono_f
-  haveI : Mono (F.map (S.f.f (m + 3))) := hT2.mono_f
-  haveI : Mono (F.map (S.f.f (m + 4))) := hT3.mono_f
+  have := hT1.mono_f
+  have := hT2.mono_f
+  have : Epi (F.map (S.g.f (m + 2))) := hT1.epi_g
+  have : Mono (F.map (S.f.f (m + 2))) := hT1.mono_f
+  have : Mono (F.map (S.f.f (m + 3))) := hT2.mono_f
+  have : Mono (F.map (S.f.f (m + 4))) := hT3.mono_f
   -- the pullback square
   set ι₃ : F.obj (S.R₃.seam (m + 1)) ⟶ F.obj (S.R₃.Y.X (m + 2)) :=
     F.map (kernel.ι (S.R₃.Y.d (m + 2) (m + 3))) with hι₃
@@ -5261,7 +5264,7 @@ lemma π_seamCorestriction_comp_δ_coker (m : ℕ) :
   set fst : P ⟶ F.obj (S.R₂.Y.X (m + 2)) := pullback.fst (F.map (S.g.f (m + 2))) ι₃ with hfst
   set snd : P ⟶ F.obj (S.R₃.seam (m + 1)) := pullback.snd (F.map (S.g.f (m + 2))) ι₃ with hsnd
   have hpc : fst ≫ F.map (S.g.f (m + 2)) = snd ≫ ι₃ := pullback.condition
-  haveI : Epi snd := by rw [hsnd]; infer_instance
+  have : Epi snd := by rw [hsnd]; infer_instance
   -- `q := fst ≫ F(d₂ 1 2)` lands in `ker(F(g.f 2))`
   set q : P ⟶ F.obj (S.R₂.Y.X (m + 3)) := fst ≫ F.map (S.R₂.Y.d (m + 2) (m + 3)) with hq_def
   have hq : q ≫ F.map (S.g.f (m + 3)) = 0 := by
@@ -5323,7 +5326,7 @@ lemma π_seamCorestriction_comp_δ_coker (m : ℕ) :
   have hw : w ≫ F.map (S.f.f (m + 2)) = kernel.ι snd ≫ fst := hT1.exact.lift_f _ hwcond
   -- the crux: on `ker(snd)`, `toSeam` is the coboundary `F(seamCorestriction₁ 0) ∘ w`
   have hkey : kernel.ι snd ≫ toSeam = w ≫ F.map (S.R₁.seamCorestriction (m + 1)) := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d (m + 3) (m + 4)))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d (m + 3) (m + 4)))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d (m + 3) (m + 4))))).1
     rw [Category.assoc, htoSeam_ι, Category.assoc, ← F.map_comp,
       show S.R₁.seamCorestriction (m + 1) ≫ kernel.ι (S.R₁.Y.d (m + 3) (m + 4))
@@ -5342,7 +5345,7 @@ lemma π_seamCorestriction_comp_δ_coker (m : ℕ) :
             rw [F.map_comp, Category.assoc]
   have hkill : kernel.ι snd ≫ φ = 0 := by
     rw [hφ_def, ← Category.assoc, hkey, Category.assoc, cokernel.condition, comp_zero]
-  haveI : Epi (kernelSequence snd).g := ‹Epi snd›
+  have : Epi (kernelSequence snd).g := ‹Epi snd›
   -- defining descent of `seamZigZag m`
   have hdesc : snd ≫ S.seamZigZag m = φ := by
     have h1 : S.seamZigZag m = (kernelSequence_exact snd).desc φ hkill := by
@@ -5354,7 +5357,7 @@ lemma π_seamCorestriction_comp_δ_coker (m : ℕ) :
     change (snd ≫ F.map (kernel.ι (S.R₃.Y.d (m + 2) (m + 3))))
         ≫ F.map (S.R₃.Y.d (m + 2) (m + 3)) = 0
     rw [Category.assoc, ← F.map_comp, kernel.condition, F.map_zero, comp_zero]
-  haveI : Mono ι₃ := by rw [hι₃]; exact F.map_mono _
+  have : Mono ι₃ := by rw [hι₃]; exact F.map_mono _
   have hinv₃ : (PreservesKernel.iso F (S.R₃.Y.d (m + 2) (m + 3))).inv
         ≫ F.map (kernel.ι (S.R₃.Y.d (m + 2) (m + 3)))
       = kernel.ι (F.map (S.R₃.Y.d (m + 2) (m + 3))) := by
@@ -5373,7 +5376,7 @@ lemma π_seamCorestriction_comp_δ_coker (m : ℕ) :
         ≫ (S.R₃.fixedPointsHomologyCokerIso m).hom := by
     rw [hπcomp₃, ← Category.assoc]
     congr 1
-    haveI : Mono (F.map (kernel.ι (S.R₃.Y.d (m + 2) (m + 3)))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₃.Y.d (m + 2) (m + 3)))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₃.Y.d (m + 2) (m + 3))))).1
     simp only [Category.assoc, hinv₃]
     rw [kernel.lift_ι, HomologicalComplex.liftCycles_i, ← hι₃]
@@ -5533,19 +5536,19 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
     (S.termwise_shortExact (m + 3)) (S.R₁.acyclic (m + 3) 0)
   have hT3 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact (m + 4)) (S.R₁.acyclic (m + 4) 0)
-  haveI := hT1.mono_f
-  haveI := hT2.mono_f
-  haveI : Epi (F.map (S.g.f (m + 2))) := hT1.epi_g
-  haveI : Mono (F.map (S.f.f (m + 2))) := hT1.mono_f
-  haveI : Mono (F.map (S.f.f (m + 3))) := hT2.mono_f
-  haveI : Mono (F.map (S.f.f (m + 4))) := hT3.mono_f
+  have := hT1.mono_f
+  have := hT2.mono_f
+  have : Epi (F.map (S.g.f (m + 2))) := hT1.epi_g
+  have : Mono (F.map (S.f.f (m + 2))) := hT1.mono_f
+  have : Mono (F.map (S.f.f (m + 3))) := hT2.mono_f
+  have : Mono (F.map (S.f.f (m + 4))) := hT3.mono_f
   set ι₃ : F.obj (S.R₃.seam (m + 1)) ⟶ F.obj (S.R₃.Y.X (m + 2)) :=
     F.map (kernel.ι (S.R₃.Y.d (m + 2) (m + 3))) with hι₃
   set P := pullback (F.map (S.g.f (m + 2))) ι₃ with hP
   set fst : P ⟶ F.obj (S.R₂.Y.X (m + 2)) := pullback.fst (F.map (S.g.f (m + 2))) ι₃ with hfst
   set snd : P ⟶ F.obj (S.R₃.seam (m + 1)) := pullback.snd (F.map (S.g.f (m + 2))) ι₃ with hsnd
   have hpc : fst ≫ F.map (S.g.f (m + 2)) = snd ≫ ι₃ := pullback.condition
-  haveI : Epi snd := by rw [hsnd]; infer_instance
+  have : Epi snd := by rw [hsnd]; infer_instance
   set q : P ⟶ F.obj (S.R₂.Y.X (m + 3)) := fst ≫ F.map (S.R₂.Y.d (m + 2) (m + 3)) with hq_def
   have hq : q ≫ F.map (S.g.f (m + 3)) = 0 := by
     have hcomm : S.R₂.Y.d (m + 2) (m + 3) ≫ S.g.f (m + 3)
@@ -5601,7 +5604,7 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
     with hw_def
   have hw : w ≫ F.map (S.f.f (m + 2)) = kernel.ι snd ≫ fst := hT1.exact.lift_f _ hwcond
   have hkey : kernel.ι snd ≫ toSeam = w ≫ F.map (S.R₁.seamCorestriction (m + 1)) := by
-    haveI : Mono (F.map (kernel.ι (S.R₁.Y.d (m + 3) (m + 4)))) := F.map_mono _
+    have : Mono (F.map (kernel.ι (S.R₁.Y.d (m + 3) (m + 4)))) := F.map_mono _
     apply (cancel_mono (F.map (kernel.ι (S.R₁.Y.d (m + 3) (m + 4))))).1
     rw [Category.assoc, htoSeam_ι, Category.assoc, ← F.map_comp,
       show S.R₁.seamCorestriction (m + 1) ≫ kernel.ι (S.R₁.Y.d (m + 3) (m + 4))
@@ -5620,7 +5623,7 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
             rw [F.map_comp, Category.assoc]
   have hkill : kernel.ι snd ≫ φ = 0 := by
     rw [hφ_def, ← Category.assoc, hkey, Category.assoc, cokernel.condition, comp_zero]
-  haveI : Epi (kernelSequence snd).g := ‹Epi snd›
+  have : Epi (kernelSequence snd).g := ‹Epi snd›
   -- the defining descent of `seamZigZag m`
   have hdesc : snd ≫ S.seamZigZag m = φ := by
     have h1 : S.seamZigZag m = (kernelSequence_exact snd).desc φ hkill := by
@@ -5723,7 +5726,7 @@ theorem δ_naturality_succ_succ_interiorH1Coker (m : ℕ) :
   -- `les_delta_comp_h1CokerIso_hom` and rewrite `cokernel.π ≫ δ_coker` to the
   -- concrete zig-zag `seamZigZag m` (`π_seamCorestriction_comp_δ_coker`).  The
   -- residual group-cohomology-side identity is `forwardInteriorSnakeIdentity`.
-  haveI : Epi (les_δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl) :=
+  have : Epi (les_δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl) :=
     groupCohomology.epi_δ_of_isZero (S.R₃.interiorSeamShortComplex_shortExact m) 0
       (S.R₃.acyclic (m + 1) 0)
   refine (cancel_epi (les_δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl)).1 ?_
@@ -5956,7 +5959,7 @@ corestriction). -/
 -- blueprint.tex foundations:acyclic-resolution (finite-`G` variant): seam SES exact
 lemma seamSES_shortExact (m : ℤ) : (R.seamSES m).ShortExact where
   exact := by
-    haveI : Mono (R.seamSES m).f := by dsimp [seamSES]; infer_instance
+    have : Mono (R.seamSES m).f := by dsimp [seamSES]; infer_instance
     refine ShortComplex.exact_of_f_is_kernel _ ?_
     refine KernelFork.IsLimit.ofι' _ (R.seamSES m).zero
       (fun {A} k hk => ⟨kernel.lift (R.Y.d m (m + 1)) k ?_, kernel.lift_ι _ _ _⟩)
@@ -6078,13 +6081,12 @@ noncomputable def cokernelIsoOfImageSubobjectEq
       hom_inv_id := by rw [Subobject.ofLE_comp_ofLE, Subobject.ofLE_refl]
       inv_hom_id := by rw [Subobject.ofLE_comp_ofLE, Subobject.ofLE_refl] }
   haveI : IsIso arrowIso.hom := arrowIso.isIso_hom
-  exact cokernel.congr f _ (imageSubobject_arrow_comp f).symm ≪≫
+  exact cokernelIsoOfEq (imageSubobject_arrow_comp f).symm ≪≫
     cokernelEpiComp (factorThruImageSubobject f) (imageSubobject f).arrow ≪≫
-    cokernel.congr (imageSubobject f).arrow (arrowIso.hom ≫ (imageSubobject g).arrow)
-      (Subobject.ofLE_arrow h.le).symm ≪≫
+    cokernelIsoOfEq (Subobject.ofLE_arrow h.le).symm ≪≫
     cokernelEpiComp arrowIso.hom (imageSubobject g).arrow ≪≫
     (cokernelEpiComp (factorThruImageSubobject g) (imageSubobject g).arrow).symm ≪≫
-    cokernel.congr _ g (imageSubobject_arrow_comp g)
+    cokernelIsoOfEq (imageSubobject_arrow_comp g)
 
 /-- **Image-equality crux of the norm gluing** (general index form). Working in the
 invariants `F Kᵐ⁺¹ = (Rep.invariantsFunctor k G).obj Kᵐ⁺¹`, the image of the
@@ -6107,11 +6109,11 @@ theorem imageSubobject_map_seamCorestriction_eq_norm' (m : ℤ) :
           (groupCohomology.H0Iso (R.kernelObj (m + 1))).hom) := by
   set Kn := R.kernelObj (m + 1) with hKn
   set Ym := R.Y.X m with hYm
-  haveI hg_epi : Epi (R.seamCorestriction m) := (R.seamSES_shortExact m).epi_g
+  have hg_epi : Epi (R.seamCorestriction m) := (R.seamSES_shortExact m).epi_g
   set g := R.seamCorestriction m with hg
   set Fg := (Rep.invariantsFunctor k G).map g with hFg
   set coinvg := (Rep.coinvariantsFunctor k G).map g with hcoinvg
-  haveI : Epi coinvg := by rw [hcoinvg]; infer_instance
+  have : Epi coinvg := by rw [hcoinvg]; infer_instance
   -- Norm naturality square.
   have star : coinvg ≫ normCoinvariantsToInvariants Kn
       = normCoinvariantsToInvariants Ym ≫ Fg := by
@@ -6119,10 +6121,10 @@ theorem imageSubobject_map_seamCorestriction_eq_norm' (m : ℤ) :
     rw [← hcoinvg, ← hFg] at h
     exact h
   -- `N_{Yᵐ}` is epi: its cokernel is `Ĥ⁰(Yᵐ) = 0`.
-  haveI hNormYm_epi : Epi (normCoinvariantsToInvariants Ym) := by
+  have hNormYm_epi : Epi (normCoinvariantsToInvariants Ym) := by
     have hz : IsZero (cokernel (tateH0Norm Ym)) :=
       (R.acyclic m 0).of_iso (tateCohomologyIsoNormQuotient Ym).symm
-    haveI : Epi (tateH0Norm Ym) := Preadditive.epi_of_isZero_cokernel _ hz
+    have : Epi (tateH0Norm Ym) := Preadditive.epi_of_isZero_cokernel _ hz
     have hrw : normCoinvariantsToInvariants Ym
         = (groupHomology.H0Iso Ym).inv ≫ tateH0Norm Ym ≫ (groupCohomology.H0Iso Ym).hom := by
       simp only [tateH0Norm, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,

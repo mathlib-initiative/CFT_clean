@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.HMinusTwo
 import CFT.Foundations.Transfer
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: naturality of the finite-level duality `H²(G, ℤ)* ≅ Gᵃᵇ`
 
@@ -377,8 +379,8 @@ commutes. -/
 theorem hTwoZDualIsoAbelianization_naturality :
     (hTwoZDualIsoAbelianization A).hom ≫ abMap φ =
       charDualInduced φ ≫ (hTwoZDualIsoAbelianization B).hom := by
-  haveI hFinA : Finite (Abelianization A) := Quotient.finite _
-  haveI hFinB : Finite (Abelianization B) := Quotient.finite _
+  have hFinA : Finite (Abelianization A) := Quotient.finite _
+  have hFinB : Finite (Abelianization B) := Quotient.finite _
   ext x
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
   -- Reduce the two induced ModuleCat morphisms to their underlying linear maps.

@@ -84,7 +84,7 @@ theorem tateComplexStandardHomIso_homologyMap_eq_homologyIsoPos
     ((tateComplexConnectData M).homologyIsoPos n (n : ℤ) rfl).hom
       = HomologicalComplex.homologyMap (tateComplexStandardHomIso M).hom (n : ℤ)
           ≫ (completeStandardHomComplexIsoGroupCohomology M n).hom := by
-  simp only [completeStandardHomComplexIsoGroupCohomology, Iso.trans_hom, Iso.symm_hom,
+  simp only [completeStandardHomComplexIsoGroupCohomology, 
     ← HomologicalComplex.homologyFunctor_map (ModuleCat k) (ComplexShape.up ℤ) (n : ℤ),
     ← Functor.mapIso_hom, tateCohomologyIsoGroupCohomology_eq]
   exact (Iso.hom_inv_id_assoc _ _).symm

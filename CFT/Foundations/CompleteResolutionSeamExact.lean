@@ -48,9 +48,10 @@ theorem completeStandardComplex.augmentation_epi :
     Epi (completeStandardComplex.augmentation k H) := by
   rw [Rep.epi_iff_surjective]
   intro r
-  refine ⟨Finsupp.single (fun _ : Fin 1 => (1 : H)) r, ?_⟩
+  refine ⟨MonoidAlgebra.single (fun _ : Fin 1 => (1 : H)) r, ?_⟩
   change (Finsupp.linearCombination k (fun _ => (1 : k)))
-      (Finsupp.single (fun _ : Fin 1 => (1 : H)) r) = r
+      ((MonoidAlgebra.coeffLinearEquiv k)
+        (MonoidAlgebra.single (fun _ : Fin 1 => (1 : H)) r)) = r
   simp
 
 omit [Finite H] in
@@ -64,7 +65,7 @@ theorem completeStandardComplex.coaugmentation_mono :
   change Mono (completeCoseam k H)
   rw [Rep.mono_iff_injective]
   set x₀ : ((Rep.standardComplex k H).X 0 : Rep k H).V :=
-    Finsupp.single (fun _ : Fin 1 => (1 : H)) (1 : k) with hx₀
+    MonoidAlgebra.single (fun _ : Fin 1 => (1 : H)) (1 : k) with hx₀
   -- `μ.hom r` is the `k`-linear functional `x ↦ ε(x) • r`; evaluating at `x₀`
   -- (with `ε x₀ = 1`) recovers `r`, hence `μ.hom` is injective.
   let ev : ((ihom ((Rep.standardComplex k H).X 0)).obj (Rep.trivial k H k) : Rep k H).V →
@@ -82,8 +83,12 @@ theorem completeStandardComplex.coaugmentation_mono :
     rw [completeSeamTensor, Rep.comp_apply]
     change (completeAugmentation k H) x₀ • r = r
     have h1 : (completeAugmentation k H) x₀ = (1 : k) := by
-      change (Finsupp.linearCombination k (fun _ => (1 : k))) x₀ = 1
-      rw [hx₀]; simp
+      change (Finsupp.linearCombination k (fun _ => (1 : k)))
+        ((MonoidAlgebra.coeffLinearEquiv k) x₀) = 1
+      rw [hx₀]
+      change (Finsupp.linearCombination k fun _ => (1:k))
+        (Finsupp.single (fun _ : Fin 1 => (1:H)) (1:k)) = 1
+      simp
     rw [h1, one_smul]
   exact Function.LeftInverse.injective (g := ev) hx
 

@@ -5,6 +5,8 @@ Authors: CFT contributors
 -/
 import Mathlib.RepresentationTheory.Rep.Iso
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: explicit generator formulas for `Rep.diagonalHomEquiv`
 
@@ -54,11 +56,11 @@ set_option backward.isDefEq.respectTransparency false in
 module: `single x (single 1 1) ↦ single (Fin.partialProd x) 1`.  Auxiliary computation for
 `diagonalHomEquiv_apply`. -/
 private lemma diagonalSuccIsoFree_inv_hom_single (n : ℕ) (x : Fin n → G) :
-    (Rep.diagonalSuccIsoFree k G n).inv.hom (Finsupp.single x (Finsupp.single 1 1))
-      = Finsupp.single (Fin.partialProd x) (1 : k) := by
+    (Rep.diagonalSuccIsoFree k G n).inv.hom (Finsupp.single x (MonoidAlgebra.single 1 1))
+      = MonoidAlgebra.single (Fin.partialProd x) (1 : k) := by
   simp only [Rep.diagonalSuccIsoFree, Rep.diagonalSuccIsoTensorTrivial, Iso.trans_inv]
-  simp only [Rep.μ_hom, Representation.linearizeOfMulActionIso_symm_apply,
-    Representation.linearizeTrivialIso_symm_apply, Rep.mkIso_inv,
+  simp only [Rep.μ_hom, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm,
+    LinearEquiv.refl_symm, Representation.linearizeTrivialIso_symm_apply, Rep.mkIso_inv,
     MonoidalCategory.tensorIso_inv, Iso.symm_inv, Functor.Monoidal.μIso_hom, Functor.mapIso_inv,
     Category.assoc, Rep.hom_comp, Rep.tensor_V, Rep.tensor_ρ, ConcreteCategory.hom_ofHom,
     Rep.hom_tensorHom, Representation.IntertwiningMap.comp_apply,
@@ -78,8 +80,9 @@ module: `single x 1 ↦ single (fun i => (x i.castSucc)⁻¹ * x i.succ) (single
 Auxiliary computation for `diagonalHomEquiv_symm_apply`.  Also reused by the
 negative-degree reduce/duality injectivity proof in `TateNegModel.lean`. -/
 theorem diagonalSuccIsoFree_hom_hom_single (n : ℕ) (x : Fin (n + 1) → G) :
-    (Rep.diagonalSuccIsoFree k G n).hom.hom (Finsupp.single x (1 : k))
-      = Finsupp.single (fun i => (x i.castSucc)⁻¹ * x i.succ) (Finsupp.single (x 0) (1 : k)) := by
+    (Rep.diagonalSuccIsoFree k G n).hom.hom (MonoidAlgebra.single x (1 : k))
+      = Finsupp.single (fun i => (x i.castSucc)⁻¹ * x i.succ) (MonoidAlgebra.single (x 0) (1 : k))
+        := by
   simp only [Rep.diagonalSuccIsoFree, Rep.diagonalSuccIsoTensorTrivial, Iso.trans_hom]
   simp only [Rep.mkIso_hom, Functor.mapIso_hom, Category.assoc, Rep.hom_comp, Rep.tensor_V,
     Rep.tensor_ρ, ConcreteCategory.hom_ofHom,
@@ -100,8 +103,9 @@ Replaces the upstream `Rep.diagonalHomEquiv_apply` removed from Mathlib. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — Rep.diagonalHomEquiv generator formula
 theorem diagonalHomEquiv_apply {A : Rep k G} (n : ℕ) (f : Rep.diagonal k G (n + 1) ⟶ A)
     (x : Fin n → G) :
-    Rep.diagonalHomEquiv k G n A f x = f.hom (Finsupp.single (Fin.partialProd x) 1) := by
-  change ((Rep.diagonalSuccIsoFree k G n).inv ≫ f).hom (Finsupp.single x (Finsupp.single 1 1)) = _
+    Rep.diagonalHomEquiv k G n A f x = f.hom (MonoidAlgebra.single (Fin.partialProd x) 1) := by
+  change ((Rep.diagonalSuccIsoFree k G n).inv ≫ f).hom (Finsupp.single x (MonoidAlgebra.single 1
+    1)) = _
   rw [Rep.hom_comp]
   exact congrArg f.hom (diagonalSuccIsoFree_inv_hom_single n x)
 
@@ -114,12 +118,13 @@ Replaces the upstream `Rep.diagonalHomEquiv_symm_apply` removed from Mathlib. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — Rep.diagonalHomEquiv generator formula
 theorem diagonalHomEquiv_symm_apply {A : Rep k G} (n : ℕ) (f : (Fin n → G) → A)
     (x : Fin (n + 1) → G) :
-    ((Rep.diagonalHomEquiv k G n A).symm f).hom (Finsupp.single x 1)
+    ((Rep.diagonalHomEquiv k G n A).symm f).hom (MonoidAlgebra.single x 1)
       = A.ρ (x 0) (f fun i => (x i.castSucc)⁻¹ * x i.succ) := by
-  change ((Rep.diagonalSuccIsoFree k G n).hom ≫ Rep.freeLift k G A f).hom (Finsupp.single x 1) = _
+  change ((Rep.diagonalSuccIsoFree k G n).hom ≫ Rep.freeLift k G A f).hom (MonoidAlgebra.single x
+    1) = _
   rw [Rep.hom_comp]
   change (Rep.freeLift k G A f).hom
-    ((Rep.diagonalSuccIsoFree k G n).hom.hom (Finsupp.single x 1)) = _
+    ((Rep.diagonalSuccIsoFree k G n).hom.hom (MonoidAlgebra.single x 1)) = _
   rw [diagonalSuccIsoFree_hom_hom_single]
   change (Representation.freeLift A.ρ f) _ = _
   rw [Representation.freeLift_single_single, one_smul]

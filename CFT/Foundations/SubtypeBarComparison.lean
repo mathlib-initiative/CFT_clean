@@ -9,6 +9,8 @@ import CFT.Foundations.CompleteResolutionInstancesRestricted
 import CFT.Foundations.CompleteResolutionComparison
 import Mathlib.Algebra.Homology.Additive
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -67,29 +69,34 @@ map `Finsupp.mapDomain (fun c => H.subtype ∘ c)` postcomposing each index tupl
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
 noncomputable def barCmpComponent (n : ℕ) :
     (Rep.standardComplex k ↥H).X n ⟶ (restrictedStandardComplex (k := k) H).X n :=
-  Rep.ofHom ⟨Finsupp.lmapDomain k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c), fun g => by
+  Rep.ofHom ⟨MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c),
+    fun g => by
     ext c
-    simp only [LinearMap.coe_comp, Function.comp_apply, Finsupp.lsingle_apply]
-    change Finsupp.lmapDomain k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c)
-        ((Representation.ofMulAction k ↥H (Fin (n + 1) → ↥H) g) (single c 1))
+    simp only [LinearMap.coe_comp, Function.comp_apply]
+    change MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c)
+        ((Representation.ofMulAction k ↥H (Fin (n + 1) → ↥H) g) (MonoidAlgebra.single c 1))
       = (Representation.ofMulAction k G (Fin (n + 1) → G) (H.subtype g))
-          (Finsupp.lmapDomain k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c) (single c 1))
-    rw [Representation.ofMulAction_single, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single,
-      Finsupp.lmapDomain_apply, Finsupp.mapDomain_single, Representation.ofMulAction_single]
+          (MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c)
+            (MonoidAlgebra.single c 1))
+    rw [Representation.ofMulAction_single, MonoidAlgebra.mapDomainLinearMap_single,
+      MonoidAlgebra.mapDomainLinearMap_single, Representation.ofMulAction_single]
     congr 1⟩
 
 omit [Finite G] in
 /-- The defining degreewise formula on generators: the degree-`n` component sends the standard
-generator `single c r` to `single (H.subtype ∘ c) r`. -/
+generator `MonoidAlgebra.single c r` to `MonoidAlgebra.single (H.subtype ∘ c) r`. -/
 @[simp] lemma barCmpComponent_hom_single (n : ℕ) (c : Fin (n + 1) → ↥H) (r : k) :
-    (barCmpComponent H n).hom (single c r) = single (H.subtype ∘ c) r := by
-  change Finsupp.lmapDomain k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c) (single c r) = _
-  rw [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+    (barCmpComponent H n).hom (MonoidAlgebra.single c r) = MonoidAlgebra.single (H.subtype ∘ c) r
+      := by
+  change MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → ↥H => H.subtype ∘ c)
+    (MonoidAlgebra.single c r) = _
+  rw [MonoidAlgebra.mapDomainLinearMap_single]
 
 /-- The **subgroup-inclusion comparison chain map** on the standard resolutions,
 `Rep.standardComplex k ↥H ⟶ restrictedStandardComplex H`, assembled from the components
 `barCmpComponent`.  The chain-map square against the standard differentials is proved by reducing
-to the generator `single c 1`, rewriting both sides with `standardComplex.d_single`, and observing
+to the generator `MonoidAlgebra.single c 1`, rewriting both sides with `standardComplex.d_single`,
+and observing
 that `mapDomain` of `H.subtype` commutes with the alternating-face differential because the face
 maps are precomposition with `succAbove`, which commutes with postcomposition by `H.subtype`.
 
@@ -101,16 +108,17 @@ noncomputable def barCmp :
     obtain rfl : j + 1 = i := hij
     apply Rep.hom_ext
     apply Representation.IntertwiningMap.toLinearMap_injective
-    refine Finsupp.lhom_ext' fun (c : Fin (j + 1 + 1) → ↥H) => LinearMap.ext_ring ?_
+    refine MonoidAlgebra.lhom_ext' fun (c : Fin (j + 1 + 1) → ↥H) => LinearMap.ext_ring ?_
     change ((restrictedStandardComplex (k := k) H).d (j + 1) j).hom
-          ((barCmpComponent H (j + 1)).hom (single c (1 : k)))
+          ((barCmpComponent H (j + 1)).hom (MonoidAlgebra.single c (1 : k)))
       = (barCmpComponent H j).hom
-          (((Rep.standardComplex k ↥H).d (j + 1) j).hom (single c (1 : k)))
+          (((Rep.standardComplex k ↥H).d (j + 1) j).hom (MonoidAlgebra.single c (1 : k)))
     rw [barCmpComponent_hom_single]
     -- The restricted `G`-differential agrees with the `G`-differential on underlying maps.
-    change ((Rep.standardComplex k G).d (j + 1) j).hom (single (H.subtype ∘ c) (1 : k))
+    change ((Rep.standardComplex k G).d (j + 1) j).hom (MonoidAlgebra.single (H.subtype ∘ c) (1 :
+      k))
       = (barCmpComponent H j).hom
-          (((Rep.standardComplex k ↥H).d (j + 1) j).hom (single c (1 : k)))
+          (((Rep.standardComplex k ↥H).d (j + 1) j).hom (MonoidAlgebra.single c (1 : k)))
     erw [Rep.standardComplex.d_apply, Rep.standardComplex.d_apply]
     erw [Rep.standardComplex.d_of, Rep.standardComplex.d_of, map_sum]
     refine Finset.sum_congr rfl fun p _ => ?_
@@ -123,23 +131,25 @@ omit [Finite G] in
     (barCmp (k := k) H).f n = barCmpComponent H n := rfl
 
 omit [Finite G] in
-/-- Read-off of `barCmp` on the degree-0 generators: `(barCmp).f 0` sends `single c r`
-to `single (H.subtype ∘ c) r`. -/
+/-- Read-off of `barCmp` on the degree-0 generators: `(barCmp).f 0` sends `MonoidAlgebra.single c r`
+to `MonoidAlgebra.single (H.subtype ∘ c) r`. -/
 @[simp] lemma barCmp_f_zero_single (c : Fin 1 → ↥H) (r : k) :
-    ((barCmp (k := k) H).f 0).hom (single c r) = single (H.subtype ∘ c) r := by
+    ((barCmp (k := k) H).f 0).hom (MonoidAlgebra.single c r) = MonoidAlgebra.single (H.subtype ∘ c)
+      r := by
   rw [barCmp_f, barCmpComponent_hom_single]
 
 omit [Finite G] in
-/-- Read-off of `barCmp` on the degree-1 generators: `(barCmp).f 1` sends `single c r`
-to `single (H.subtype ∘ c) r`. -/
+/-- Read-off of `barCmp` on the degree-1 generators: `(barCmp).f 1` sends `MonoidAlgebra.single c r`
+to `MonoidAlgebra.single (H.subtype ∘ c) r`. -/
 @[simp] lemma barCmp_f_one_single (c : Fin 2 → ↥H) (r : k) :
-    ((barCmp (k := k) H).f 1).hom (single c r) = single (H.subtype ∘ c) r := by
+    ((barCmp (k := k) H).f 1).hom (MonoidAlgebra.single c r) = MonoidAlgebra.single (H.subtype ∘ c)
+      r := by
   rw [barCmp_f, barCmpComponent_hom_single]
 
 omit [Finite G] in
 /-- **Augmentation compatibility of `barCmp`.** The degree-0 component followed by the restricted
 `G`-augmentation `res (standardComplex.ε k G)` equals the `↥H`-augmentation
-`standardComplex.ε k ↥H`.  Both send the generator `single c 1 ↦ 1` (counit
+`standardComplex.ε k ↥H`.  Both send the generator `MonoidAlgebra.single c 1 ↦ 1` (counit
 `∑ nᵢ gᵢ ↦ ∑ nᵢ`), so `barCmp` intertwines the augmentations of the two standard resolutions.
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
@@ -148,17 +158,17 @@ theorem barCmpComponent_zero_comp_ε :
       = Rep.standardComplex.ε k ↥H := by
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
-  refine Finsupp.lhom_ext' fun (c : Fin 1 → ↥H) => LinearMap.ext_ring ?_
+  refine MonoidAlgebra.lhom_ext' fun (c : Fin 1 → ↥H) => LinearMap.ext_ring ?_
   change ((Rep.resFunctor H.subtype).map (Rep.standardComplex.ε k G)).hom
-      ((barCmpComponent H 0).hom (single c (1 : k)))
-    = (Rep.standardComplex.ε k ↥H).hom (single c (1 : k))
+      ((barCmpComponent H 0).hom (MonoidAlgebra.single c (1 : k)))
+    = (Rep.standardComplex.ε k ↥H).hom (MonoidAlgebra.single c (1 : k))
   rw [barCmpComponent_hom_single]
   have hres : ((Rep.resFunctor H.subtype).map (Rep.standardComplex.ε k G)).hom
-      (single (H.subtype ∘ c) (1 : k))
-      = (Rep.standardComplex.ε k G).hom (single (H.subtype ∘ c) (1 : k)) := rfl
+      (MonoidAlgebra.single (H.subtype ∘ c) (1 : k))
+      = (Rep.standardComplex.ε k G).hom (MonoidAlgebra.single (H.subtype ∘ c) (1 : k)) := rfl
   rw [hres, Rep.standardComplex.ε, Rep.standardComplex.ε]
-  change Finsupp.linearCombination k (fun _ => (1 : k)) (single (H.subtype ∘ c) (1 : k))
-    = Finsupp.linearCombination k (fun _ => (1 : k)) (single c (1 : k))
+  change Finsupp.linearCombination k (fun _ => (1 : k)) (Finsupp.single (H.subtype ∘ c) (1 : k))
+    = Finsupp.linearCombination k (fun _ => (1 : k)) (Finsupp.single c (1 : k))
   rw [Finsupp.linearCombination_single, Finsupp.linearCombination_single]
 
 /-! ## Negative seam anchor `g₋₁` and the seam squares

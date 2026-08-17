@@ -48,7 +48,7 @@ coefficient isomorphism `φ : Rep.res e.toMonoidHom B ≅ A`: the forward map is
 `Rep.res` leaves unchanged). -/
 noncomputable def compatLinearEquivCohom (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
     (φ : Rep.res e.toMonoidHom B ≅ A) : A.V ≃ₗ[k] B.V :=
-  LinearEquiv.ofLinear φ.inv.hom.toLinearMap φ.hom.hom.toLinearMap
+  LinearEquiv.ofLinearMap φ.inv.hom.toLinearMap φ.hom.hom.toLinearMap
     (by rw [← Rep.hom_comp_toLinearMap, φ.hom_inv_id]; rfl)
     (by rw [← Rep.hom_comp_toLinearMap, φ.inv_hom_id]; rfl)
 

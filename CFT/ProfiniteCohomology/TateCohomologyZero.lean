@@ -12,6 +12,8 @@ import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
 import Mathlib.RepresentationTheory.Invariants
 import CFT.ProfiniteCohomology.Homology
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Part 7: Degree-0 Tate cohomology presentation `Ĥ⁰(G, A) ≅ A^G / N_G A`
 

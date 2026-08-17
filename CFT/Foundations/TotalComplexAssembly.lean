@@ -17,6 +17,8 @@ import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Acyclic assembly: degreewise quasi-iso ⇒ total-complex edge quasi-iso
 
@@ -205,11 +207,11 @@ noncomputable def colTruncInclX (m p : ℕ) :
 lemma colTruncInclX_eq_of_le {m p : ℕ} (h : m + 1 ≤ p) :
     colTruncInclX B m p =
       (colTruncGEXIso B h).hom ≫ (colTruncGEXIso B (Nat.le_of_succ_le h)).inv := by
-  rw [colTruncInclX, dif_pos h]
+  rw [colTruncInclX, dite_eq_left h]
 
 lemma colTruncInclX_eq_zero {m p : ℕ} (h : p < m + 1) :
     colTruncInclX B m p = 0 := by
-  rw [colTruncInclX, dif_neg (by omega)]
+  rw [colTruncInclX, dite_eq_right (by omega)]
 
 /-- **Column-truncation inclusion.** The sub-bicomplex inclusion
 `colTruncGE B (m+1) ⟶ colTruncGE B m` of `(up ℕ, up ℕ)`-bicomplexes: degreewise
@@ -302,7 +304,7 @@ noncomputable def colTruncRetrX (m p : ℕ) :
 lemma colTruncInclX_comp_colTruncRetrX (m p : ℕ) :
     colTruncInclX B m p ≫ colTruncRetrX B m p = 𝟙 _ := by
   by_cases h : m + 1 ≤ p
-  · rw [colTruncInclX_eq_of_le B h, colTruncRetrX, dif_pos h]
+  · rw [colTruncInclX_eq_of_le B h, colTruncRetrX, dite_eq_left h]
     simp
   · rw [colTruncInclX_eq_zero B (by omega), Limits.zero_comp]
     have hz : Limits.IsZero ((colTruncGE B (m + 1)).X p) :=
@@ -404,7 +406,7 @@ lemma ιTotal_colTruncQuotientMapf {m n : ℕ} (h : m ≤ n)
         (((colTruncGEXIso B (le_refl m)).hom).f (n - m) ≫
           (colTruncQuotientXIso B h).inv) := by
   rw [colTruncQuotientMapf, (colTruncGE B m).ι_totalDesc]
-  rw [dif_pos rfl]
+  rw [dite_eq_left rfl]
   -- the two `eqToHom` factors are on `refl`-equal indices (`q = n - m`)
   simp only [eqToHom_refl, Category.id_comp]
 
@@ -428,7 +430,7 @@ lemma colTruncQuotientSectionf_comp (m n : ℕ) :
   by_cases h : m ≤ n
   · have hpi : ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ)
         (ComplexShape.up ℕ) (m, n - m) = n := by change m + (n - m) = n; omega
-    rw [colTruncQuotientSectionf, dif_pos h]
+    rw [colTruncQuotientSectionf, dite_eq_left h]
     simp only [Linear.units_smul_comp, Category.assoc]
     rw [ιTotal_colTruncQuotientMapf B h hpi]
     simp only [Linear.comp_units_smul, smul_smul, Int.units_mul_self, one_smul]
@@ -449,7 +451,7 @@ lemma ιTotal_colTruncQuotientMapf_ne {m n p q : ℕ} (hp : p ≠ m)
     (hpi : ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ) (ComplexShape.up ℕ)
       (p, q) = n) :
     (colTruncGE B m).ιTotal (ComplexShape.up ℕ) p q n hpi ≫ colTruncQuotientMapf B m n = 0 := by
-  rw [colTruncQuotientMapf, (colTruncGE B m).ι_totalDesc, dif_neg hp, smul_zero]
+  rw [colTruncQuotientMapf, (colTruncGE B m).ι_totalDesc, dite_eq_right hp, smul_zero]
 
 /-- The reindexed-row differential, transported to `B.X m` via `colTruncQuotientXIso`. -/
 -- acyclic assembly infra (column filtration)
@@ -587,7 +589,7 @@ noncomputable def colTruncSES (m : ℕ) :
 -- acyclic assembly infra (column filtration)
 instance mono_colTruncInclTot_f (m n : ℕ) :
     Mono ((colTruncInclTot B m).f n) := by
-  haveI := mono_colTruncInclTot B m
+  have := mono_colTruncInclTot B m
   exact (HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℕ) n).map_mono
     (colTruncInclTot B m)
 
@@ -603,7 +605,7 @@ there), so `retr ≫ incl = 𝟙` on the `p`-column of `colTruncGE B m`. -/
 -- acyclic assembly infra (column filtration)
 lemma colTruncRetrX_comp_colTruncInclX {m p : ℕ} (h : m + 1 ≤ p) :
     colTruncRetrX B m p ≫ colTruncInclX B m p = 𝟙 ((colTruncGE B m).X p) := by
-  rw [colTruncRetrX, dif_pos h, colTruncInclX_eq_of_le B h]
+  rw [colTruncRetrX, dite_eq_left h, colTruncInclX_eq_of_le B h]
   simp
 
 /-- **Degreewise total retraction** of `colTruncInclTot`. -/
@@ -659,7 +661,7 @@ lemma colTruncSES_split_id (m n : ℕ) :
       ιTotal_colTruncInclTot, ← HomologicalComplex.comp_f_assoc]
     by_cases hpe : p = m
     · subst hpe
-      rw [colTruncRetrX, dif_neg (by omega), zero_comp, HomologicalComplex.zero_f,
+      rw [colTruncRetrX, dite_eq_right (by omega), zero_comp, HomologicalComplex.zero_f,
         zero_comp, zero_add]
       have hmn : p ≤ n := by omega
       have hq : q = n - p := by omega
@@ -667,7 +669,7 @@ lemma colTruncSES_split_id (m n : ℕ) :
       have hpi : ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ)
           (ComplexShape.up ℕ) (p, n - p) = n := h
       rw [colTruncQuotientMap_f, ← Category.assoc, ιTotal_colTruncQuotientMapf B hmn hpi,
-        colTruncQuotientSectionf, dif_pos hmn]
+        colTruncQuotientSectionf, dite_eq_left hmn]
       simp only [Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc,
         smul_smul, Int.units_mul_self, one_smul]
       rw [Iso.inv_hom_id_assoc, ← HomologicalComplex.comp_f_assoc, Iso.hom_inv_id,
@@ -937,11 +939,11 @@ lemma augmentedRow_exactAt_zero (p : ℕ)
   rw [hd]
   -- `cyclesMap νp 0` is mono because `homologyMap νp 0` is iso (`QuasiIso`) and
   -- both `homologyπ`'s are iso (no incoming differentials at degree `0`).
-  haveI hπL : IsIso ((D.X p).homologyπ 0) := (D.X p).isIso_homologyπ 0 0 (by simp) (by simp)
-  haveI hhom : IsIso (HomologicalComplex.homologyMap νp 0) := inferInstance
+  have hπL : IsIso ((D.X p).homologyπ 0) := (D.X p).isIso_homologyπ 0 0 (by simp) (by simp)
+  have hhom : IsIso (HomologicalComplex.homologyMap νp 0) := inferInstance
   have hmono : Mono (HomologicalComplex.cyclesMap νp 0) := by
     have hnat := HomologicalComplex.homologyπ_naturality νp 0
-    haveI : Mono (HomologicalComplex.cyclesMap νp 0 ≫ (D.X p).homologyπ 0) := by
+    have : Mono (HomologicalComplex.cyclesMap νp 0 ≫ (D.X p).homologyπ 0) := by
       rw [← hnat]; infer_instance
     exact mono_of_mono _ ((D.X p).homologyπ 0)
   exact mono_comp' inferInstance (mono_comp' hmono hiCyc)
@@ -1216,24 +1218,24 @@ noncomputable def augmentedTotalXIsoSucc [D.HasTotal (ComplexShape.up ℕ)]
     apply HomologicalComplex₂.total.hom_ext
     rintro p (_ | q) hpi
     · obtain rfl : p = m + 1 := by simpa using hpi
-      simp only [Category.assoc, HomologicalComplex₂.ι_totalDesc_assoc,
+      simp only [HomologicalComplex₂.ι_totalDesc_assoc,
         Limits.biprod.inl_desc, Category.comp_id,
-        eqToHom_refl, Category.id_comp, eqToHom_trans_assoc]
+        eqToHom_refl, Category.id_comp]
     · have hpq : p + q = m := by have h : p + (q + 1) = m + 1 := hpi; omega
       simp only [Category.assoc, HomologicalComplex₂.ι_totalDesc_assoc,
         Limits.biprod.inr_desc, Category.comp_id,
         HomologicalComplex₂.ι_totalDesc, eqToHom_refl, Category.id_comp,
-        eqToHom_trans_assoc]
+        ]
   inv_hom_id := by
     apply Limits.biprod.hom_ext'
-    · simp only [Category.assoc, Limits.biprod.inl_desc_assoc,
+    · simp only [Limits.biprod.inl_desc_assoc,
         HomologicalComplex₂.ι_totalDesc, Category.comp_id, eqToHom_refl,
-        Category.id_comp, eqToHom_trans_assoc]
+        Category.id_comp]
     · apply HomologicalComplex₂.total.hom_ext
       intro p q hpq
-      simp only [Category.assoc, Limits.biprod.inr_desc_assoc,
+      simp only [Limits.biprod.inr_desc_assoc,
         HomologicalComplex₂.ι_totalDesc_assoc, HomologicalComplex₂.ι_totalDesc,
-        Category.comp_id, eqToHom_refl, Category.id_comp, eqToHom_trans_assoc]
+        Category.comp_id, eqToHom_refl, Category.id_comp]
 
 /-- **Degreewise summand iso for the augmented total, boundary degree `0`.**
 In total degree `0` only the `i = 0`, `p = 0` slot survives, so the augmented
@@ -1261,10 +1263,12 @@ noncomputable def augmentedTotalXIsoZero
     · obtain rfl : p = 0 := by have h : p + 0 = 0 := hpi; omega
       simp only [HomologicalComplex₂.ι_totalDesc_assoc,
         Category.comp_id, eqToHom_refl,
-        Category.id_comp, eqToHom_trans_assoc]
+        Category.id_comp]
     · have h : p + (q + 1) = 0 := hpi; omega
   inv_hom_id := by
-    simp only [Category.assoc, HomologicalComplex₂.ι_totalDesc, eqToHom_trans, eqToHom_refl]
+    simp only [HomologicalComplex₂.ι_totalDesc, eqToHom_refl,
+      Category.id_comp]
+    rfl
 
 /-! ### Complex-level identification: the augmented edge short exact sequence
 
@@ -1409,7 +1413,7 @@ lemma augmentedTotalSES_shortExact [D.HasTotal (ComplexShape.up ℕ)]
     | succ m =>
       change Epi ((augmentedTotalXIsoSucc D K νp hcoh m).hom ≫ Limits.biprod.fst)
       -- `biprod.fst` is a split epi (section `biprod.inl`), and the iso is epi.
-      haveI : IsSplitEpi (Limits.biprod.fst :
+      have : IsSplitEpi (Limits.biprod.fst :
           K.X (m + 1) ⊞ (D.total (ComplexShape.up ℕ)).X m ⟶ K.X (m + 1)) :=
         ⟨⟨⟨Limits.biprod.inl, Limits.biprod.inl_fst⟩⟩⟩
       infer_instance
@@ -1602,7 +1606,7 @@ private lemma isZero_augmentedTotalSES_X₁_zero
       (HomologicalComplex.single (ModuleCat.{v} k) (ComplexShape.up ℕ) 0).map (K.d p (p + 1)) ≫
         ν (p + 1)) :
     Limits.IsZero ((augmentedTotalSES D K ν hcoh).X₁.X 0) := by
-  haveI : IsIso ((augmentedTotalπK D K ν hcoh).f 0) := by
+  have : IsIso ((augmentedTotalπK D K ν hcoh).f 0) := by
     change IsIso (augmentedTotalXIsoZero D K ν hcoh).hom
     infer_instance
   exact (Limits.isZero_kernel_of_mono ((augmentedTotalπK D K ν hcoh).f 0)).of_iso
@@ -2331,7 +2335,7 @@ lemma augmentedTotalSES_homologyπ_comp_δ
           (augmentedEdgeBoundaryLift D K ν hcoh n) (n + 2)
             ((ComplexShape.up ℕ).next_eq' (rfl : (ComplexShape.up ℕ).Rel (n + 1) (n + 2)))
             (by
-              haveI : Mono ((augmentedTotalSES D K ν hcoh).f.f (n + 2)) := by
+              have : Mono ((augmentedTotalSES D K ν hcoh).f.f (n + 2)) := by
                 have heq : (augmentedTotalSES D K ν hcoh).f.f (n + 2)
                     = (Limits.PreservesKernel.iso
                         (HomologicalComplex.eval (ModuleCat.{v} k) (ComplexShape.up ℕ) (n + 2))
@@ -2433,7 +2437,7 @@ lemma augmentedEdgeBoundaryLift_comp_d
     (n : ℕ) :
     augmentedEdgeBoundaryLift D K ν hcoh n
         ≫ (augmentedTotalSES D K ν hcoh).X₁.d (n + 1) (n + 2) = 0 := by
-  haveI : Mono ((augmentedTotalSES D K ν hcoh).f.f (n + 2)) := by
+  have : Mono ((augmentedTotalSES D K ν hcoh).f.f (n + 2)) := by
     have heq : (augmentedTotalSES D K ν hcoh).f.f (n + 2)
         = (Limits.PreservesKernel.iso
             (HomologicalComplex.eval (ModuleCat.{v} k) (ComplexShape.up ℕ) (n + 2))
@@ -2776,12 +2780,12 @@ lemma quasiIso_of_augmentedBicomplex_total_acyclic
     (hac n).isZero_homology
   have h2 : Limits.IsZero ((augmentedTotalSES D K ν hcoh).X₂.homology (n + 1)) :=
     (hac (n + 1)).isZero_homology
-  haveI hδ : IsIso ((augmentedTotalSES_shortExact D K ν hcoh).δ n (n + 1)
+  have hδ : IsIso ((augmentedTotalSES_shortExact D K ν hcoh).δ n (n + 1)
       (show (ComplexShape.up ℕ).Rel n (n + 1) from rfl)) :=
     hSE.isIso_δ n (n + 1) _ h1 h2
   -- `H(e) n = ε n • (δ ≫ φ.hom)`; `δ ≫ φ.hom` is iso and scaling by the unit
   -- `ε n : ℤˣ` preserves `IsIso`.
-  haveI : IsIso ((augmentedTotalSES_shortExact D K ν hcoh).δ n (n + 1)
+  have : IsIso ((augmentedTotalSES_shortExact D K ν hcoh).δ n (n + 1)
       (show (ComplexShape.up ℕ).Rel n (n + 1) from rfl) ≫ φ.hom) :=
     IsIso.comp_isIso' hδ inferInstance
   exact isIso_units_smul ((ComplexShape.up ℕ).ε n)
@@ -2864,8 +2868,7 @@ theorem quasiIso_of_columnwise_quasiIso
     have key := D.ιTotal_totalFlipIso_f_inv (ComplexShape.up ℕ) 0 p p (by simp)
     rw [hσ, one_smul] at key
     rw [Category.assoc, Category.assoc, ← key]
-    rfl
-  -- Now `e = e' ≫ (D.totalFlipIso _).hom`, a quasi-iso composed with an iso.
+      -- Now `e = e' ≫ (D.totalFlipIso _).hom`, a quasi-iso composed with an iso.
   have hcomp : e = (e ≫ (D.totalFlipIso (ComplexShape.up ℕ)).inv) ≫
       (D.totalFlipIso (ComplexShape.up ℕ)).hom := by
     rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]

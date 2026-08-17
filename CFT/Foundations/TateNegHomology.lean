@@ -7,6 +7,8 @@ import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.Foundations.Tate
 import CFT.Foundations.TateNegModel
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!

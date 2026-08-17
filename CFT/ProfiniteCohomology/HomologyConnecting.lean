@@ -58,7 +58,7 @@ theorem tateNegIsoHomology_intertwines_δ {S : ShortComplex (Rep k G)} (hS : S.S
         ≫ (tateNegIsoHomology S.X₁ (i + 1) (n - 1) hmn').hom =
       groupHomology.δ hS n (n - 1) (by have := NeZero.ne n; omega) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := NeZero.ne n; omega⟩
-  haveI : NeZero m := inferInstanceAs (NeZero (m + 1 - 1))
+  have : NeZero m := inferInstanceAs (NeZero (m + 1 - 1))
   -- `tateNegIsoHomology _ _ _ = tateCohomologyIsoGroupHomology _ _ _` definitionally,
   -- and `m + 1 - 1 = m`; the Foundations lemma is stated for a free degree `i`.
   have H := CFT.Foundations.tateδ_comp_isoGroupHomology hS m i (by rw [hmn]; push_cast; ring)

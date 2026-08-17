@@ -202,7 +202,7 @@ theorem nonempty_compatibleThread
       (∀ U, S U ∈ P U) ∧
       ∀ ⦃U V : OpenNormalSubgroup G⦄ (h : U ≤ V), (S U).map (quotientProj h) = S V := by
   classical
-  haveI hfin : ∀ U : OpenNormalSubgroup G, Finite (G ⧸ (U : Subgroup G)) := fun U =>
+  have hfin : ∀ U : OpenNormalSubgroup G, Finite (G ⧸ (U : Subgroup G)) := fun U =>
     Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.toOpenSubgroup.isOpen
   -- The inverse system of nonempty finite layer-data over `OpenNormalSubgroup G`,
   -- with a morphism `U ⟶ V` for `U ≤ V` and transition map `S ↦ S.map (quotientProj h)`.
@@ -225,9 +225,9 @@ theorem nonempty_compatibleThread
         apply Subtype.ext
         simp only [ConcreteCategory.hom_ofHom, TypeCat.Fun.mk_apply,
           Subgroup.map_map, quotientProj_comp] }
-  haveI : ∀ U, Finite (F.obj U) := fun U => by
+  have : ∀ U, Finite (F.obj U) := fun U => by
     dsimp only [F]; infer_instance
-  haveI : ∀ U, Nonempty (F.obj U) := fun U => (hne U).to_subtype
+  have : ∀ U, Nonempty (F.obj U) := fun U => (hne U).to_subtype
   obtain ⟨s, hs⟩ := nonempty_sections_of_finite_cofiltered_system F
   refine ⟨fun U => (s U).1, fun U => (s U).2, ?_⟩
   intro U V h
@@ -251,7 +251,7 @@ theorem isClosed_threadSubgroup
     IsClosed (threadSubgroup S : Set G) := by
   rw [threadSubgroup, Subgroup.coe_iInf]
   refine isClosed_iInter (fun U => ?_)
-  haveI : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
+  have : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
     QuotientGroup.discreteTopology U.toOpenSubgroup.isOpen
   rw [Subgroup.coe_comap]
   exact (isClosed_discrete _).preimage QuotientGroup.continuous_mk
@@ -269,9 +269,9 @@ theorem layerImage_threadSubgroup
     (U₀ : OpenNormalSubgroup G) :
     layerImage (threadSubgroup S) U₀ = S U₀ := by
   classical
-  haveI hfin : ∀ U : OpenNormalSubgroup G, Finite (G ⧸ (U : Subgroup G)) := fun U =>
+  have hfin : ∀ U : OpenNormalSubgroup G, Finite (G ⧸ (U : Subgroup G)) := fun U =>
     Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.toOpenSubgroup.isOpen
-  haveI hdisc : ∀ U : OpenNormalSubgroup G, DiscreteTopology (G ⧸ (U : Subgroup G)) := fun U =>
+  have hdisc : ∀ U : OpenNormalSubgroup G, DiscreteTopology (G ⧸ (U : Subgroup G)) := fun U =>
     QuotientGroup.discreteTopology U.toOpenSubgroup.isOpen
   -- The transition maps interact with the projections `G ↠ G ⧸ U` as expected.
   have hproj : ∀ {U V : OpenNormalSubgroup G} (h : V ≤ U) (g : G),
@@ -308,7 +308,7 @@ theorem layerImage_threadSubgroup
     let t : ι → Set G := fun i =>
       (QuotientGroup.mk' (i.1 : Subgroup G)) ⁻¹' (S i.1 : Set (G ⧸ (i.1 : Subgroup G)))
         ∩ (QuotientGroup.mk' (U₀ : Subgroup G)) ⁻¹' {x}
-    haveI : Nonempty ι := ⟨⟨U₀, le_refl _⟩⟩
+    have : Nonempty ι := ⟨⟨U₀, le_refl _⟩⟩
     have htcl : ∀ i, IsClosed (t i) := by
       intro i
       exact ((isClosed_discrete _).preimage QuotientGroup.continuous_mk).inter
@@ -361,7 +361,7 @@ theorem exists_compatibleSylowThread :
         (S V).mapSurjective (quotientProj_surjective h) = S U := by
   classical
   -- Each finite quotient `G ⧸ U` is finite, hence has a nonempty finite set of Sylows.
-  haveI : ∀ U : OpenNormalSubgroup G, Finite (G ⧸ (U : Subgroup G)) := fun U =>
+  have : ∀ U : OpenNormalSubgroup G, Finite (G ⧸ (U : Subgroup G)) := fun U =>
     Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.toOpenSubgroup.isOpen
   -- The projective system of finite nonempty Sylow sets over `OpenNormalSubgroup G`
   -- (with a morphism `V ⟶ U` for `V ≤ U`), transition maps given by `Sylow.mapSurjective`.
@@ -433,7 +433,7 @@ theorem exists_isProSylow : ∃ H : ClosedSubgroup G, IsProSylow p H := by
   have hclosed : IsClosed (Gp : Set G) := by
     rw [hGp, Subgroup.coe_iInf]
     refine isClosed_iInter (fun U => ?_)
-    haveI : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
+    have : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
       QuotientGroup.discreteTopology U.toOpenSubgroup.isOpen
     rw [Subgroup.coe_comap]
     exact (isClosed_discrete _).preimage QuotientGroup.continuous_mk
@@ -441,9 +441,9 @@ theorem exists_isProSylow : ∃ H : ClosedSubgroup G, IsProSylow p H := by
   have hlayer : ∀ U₀ : OpenNormalSubgroup G,
       Gp.map (QuotientGroup.mk' (U₀ : Subgroup G)) = (S U₀ : Subgroup _) := by
     intro U₀
-    haveI hfin : ∀ U : OpenNormalSubgroup G, Finite (G ⧸ (U : Subgroup G)) := fun U =>
+    have hfin : ∀ U : OpenNormalSubgroup G, Finite (G ⧸ (U : Subgroup G)) := fun U =>
       Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.toOpenSubgroup.isOpen
-    haveI hdisc : ∀ U : OpenNormalSubgroup G, DiscreteTopology (G ⧸ (U : Subgroup G)) := fun U =>
+    have hdisc : ∀ U : OpenNormalSubgroup G, DiscreteTopology (G ⧸ (U : Subgroup G)) := fun U =>
       QuotientGroup.discreteTopology U.toOpenSubgroup.isOpen
     apply le_antisymm
     · -- `≤`: immediate from the definition of `Gₚ`.
@@ -459,7 +459,7 @@ theorem exists_isProSylow : ∃ H : ClosedSubgroup G, IsProSylow p H := by
       let t : ι → Set G := fun i =>
         (QuotientGroup.mk' (i.1 : Subgroup G)) ⁻¹' (S i.1 : Set (G ⧸ (i.1 : Subgroup G)))
           ∩ (QuotientGroup.mk' (U₀ : Subgroup G)) ⁻¹' {x}
-      haveI : Nonempty ι := ⟨⟨U₀, le_refl _⟩⟩
+      have : Nonempty ι := ⟨⟨U₀, le_refl _⟩⟩
       have htcl : ∀ i, IsClosed (t i) := by
         intro i
         exact ((isClosed_discrete _).preimage QuotientGroup.continuous_mk).inter
@@ -492,13 +492,13 @@ theorem exists_isProSylow : ∃ H : ClosedSubgroup G, IsProSylow p H := by
   refine ⟨⟨Gp, hclosed⟩, ?_, ?_⟩
   · -- pro-`p`: each layer image `S U` is a `p`-group.
     intro U
-    haveI : Finite (G ⧸ (U : Subgroup G)) :=
+    have : Finite (G ⧸ (U : Subgroup G)) :=
       Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.toOpenSubgroup.isOpen
     rw [show layerImage Gp U = (S U : Subgroup _) from hlayer U]
     exact (S U).isPGroup'
   · -- index prime to `p`: each layer index `[G ⧸ U : S U]` is prime to `p`.
     intro U
-    haveI : Finite (G ⧸ (U : Subgroup G)) :=
+    have : Finite (G ⧸ (U : Subgroup G)) :=
       Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.toOpenSubgroup.isOpen
     rw [show layerImage Gp U = (S U : Subgroup _) from hlayer U]
     exact (S U).not_dvd_index
@@ -522,7 +522,7 @@ theorem exists_isProSylow_ge (H : ClosedSubgroup G) (hH : IsProP p H.toSubgroup)
   -- Sylow existence, `IsPGroup.exists_le_sylow`).
   have hne : ∀ U, (P U).Nonempty := by
     intro U
-    haveI : Finite (G ⧸ (U : Subgroup G)) :=
+    have : Finite (G ⧸ (U : Subgroup G)) :=
       Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.toOpenSubgroup.isOpen
     obtain ⟨Q, hQ⟩ := (hH U).exists_le_sylow
     exact ⟨(Q : Subgroup _), Q, rfl, hQ⟩
@@ -555,7 +555,7 @@ theorem exists_isProSylow_ge (H : ClosedSubgroup G) (hH : IsProP p H.toSubgroup)
     exact Q.isPGroup'
   · -- index prime to `p`: the Sylow index `[G ⧸ U : S U]` is prime to `p`.
     intro U
-    haveI : Finite (G ⧸ (U : Subgroup G)) :=
+    have : Finite (G ⧸ (U : Subgroup G)) :=
       Subgroup.quotient_finite_of_isOpen (U : Subgroup G) U.toOpenSubgroup.isOpen
     obtain ⟨Q, hQeq, _⟩ := hSmem U
     rw [show layerImage (threadClosedSubgroup S).toSubgroup U = (Q : Subgroup _) from by
@@ -579,7 +579,7 @@ theorem finite_sylow_conj {Q : Type*} [Group Q] [Finite Q] {q : ℕ} [Fact q.Pri
     {A B : Subgroup Q} (hA : IsPGroup q A) (hAi : ¬ q ∣ A.index)
     (hB : IsPGroup q B) (hBi : ¬ q ∣ B.index) :
     ∃ g : Q, A.map (MulAut.conj g).toMonoidHom = B := by
-  haveI : Finite (Sylow q Q) :=
+  have : Finite (Sylow q Q) :=
     Finite.of_injective (fun P : Sylow q Q => (P : Subgroup Q))
       (fun _ _ hPP' => Sylow.ext hPP')
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Q (hA.toSylow hAi) (hB.toSylow hBi)
@@ -670,14 +670,14 @@ theorem isProSylow_conjugate (H K : ClosedSubgroup G)
     rw [← layerImage_quotientProj h H.toSubgroup, ← layerImage_quotientProj h K.toSubgroup,
         ← map_conj_comm (quotientProj h) (layerImage H.toSubgroup V) σ, hσ']
   -- Reconstruct a global conjugator `g ∈ G` by compactness (finite-intersection property).
-  haveI : Nonempty (OpenNormalSubgroup G) :=
+  have : Nonempty (OpenNormalSubgroup G) :=
     ⟨{ toSubgroup := ⊤
        isOpen' := isOpen_univ
        isNormal' := inferInstance }⟩
   let t : OpenNormalSubgroup G → Set G := fun U => (QuotientGroup.mk' (U : Subgroup G)) ⁻¹' C U
   have htcl : ∀ U, IsClosed (t U) := by
     intro U
-    haveI : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
+    have : DiscreteTopology (G ⧸ (U : Subgroup G)) :=
       QuotientGroup.discreteTopology U.toOpenSubgroup.isOpen
     exact (isClosed_discrete _).preimage QuotientGroup.continuous_mk
   have htc : ∀ U, IsCompact (t U) := fun U => (htcl U).isCompact
@@ -753,14 +753,14 @@ theorem coeffTraceOrder_primeToP (Gₚ : ClosedSubgroup G) (hGp : IsProSylow p G
       ((Gₚ.toSubgroup ⊓ (V : Subgroup G)).subgroupOf (V : Subgroup G))) := by
   set H := Gₚ.toSubgroup with hHdef
   set W := (V : Subgroup G) with hWdef
-  haveI : W.Normal := inferInstanceAs ((V : Subgroup G).Normal)
+  have : W.Normal := inferInstanceAs ((V : Subgroup G).Normal)
   -- goal in `relIndex` form (definitional)
   change ¬ p ∣ (H ⊓ W).relIndex W
   -- abbreviations for the two indices in the diamond
   set m := (H ⊓ W).relIndex W with hmdef
   set r := W.relIndex H with hrdef
   -- `W` (open) has finite index in `G`
-  haveI : Finite (G ⧸ W) := instFiniteQuotientOpenNormal V
+  have : Finite (G ⧸ W) := instFiniteQuotientOpenNormal V
   have hWidx : W.index ≠ 0 := by
     simp [Subgroup.index]
   -- `m ≠ 0` from the finiteness hypothesis
@@ -787,7 +787,7 @@ theorem coeffTraceOrder_primeToP (Gₚ : ClosedSubgroup G) (hGp : IsProSylow p G
     exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hr) hc
   have hdvd : m ∣ H.index := ⟨(H ⊔ W).index, key.symm⟩
   -- `Gₚ ∩ V` is closed of finite index, hence open, and contains an open normal `U`
-  haveI : (H ⊓ W).FiniteIndex := ⟨by rw [← e1]; exact mul_ne_zero hm0 hWidx⟩
+  have : (H ⊓ W).FiniteIndex := ⟨by rw [← e1]; exact mul_ne_zero hm0 hWidx⟩
   have hclosed : IsClosed ((H ⊓ W : Subgroup G) : Set G) :=
     Gₚ.isClosed'.inter V.toOpenSubgroup.isClosed
   have hopen : IsOpen ((H ⊓ W : Subgroup G) : Set G) :=
@@ -988,9 +988,9 @@ theorem isZero_tateCohomology_of_sylow_vanish (A : Rep k G) (n : ℤ)
     (M := _root_.tateCohomology A n) (Fintype.card G) Fintype.card_ne_zero ?_
     (card_smul_tateCohomology A n z)
   intro q hq _ y hy
-  haveI : Fact q.Prime := ⟨hq⟩
+  have : Fact q.Prime := ⟨hq⟩
   obtain ⟨P⟩ : Nonempty (Sylow q G) := inferInstance
-  haveI : Fintype ↥(P : Subgroup G) := Fintype.ofFinite _
+  have : Fintype ↥(P : Subgroup G) := Fintype.ofFinite _
   have hqi : ¬ q ∣ (P : Subgroup G).index := P.not_dvd_index
   have hres0 : (tateRes A (P : Subgroup G) n).hom y = 0 := by
     have hz := hSylow q hq P

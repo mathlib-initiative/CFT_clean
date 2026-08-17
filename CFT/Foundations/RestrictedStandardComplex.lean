@@ -55,9 +55,9 @@ theorem ofMulAction_asModule_free_finite {Γ Y : Type u} [Group Γ] [MulAction �
   classical
   -- `Ω` is the set of `Γ`-orbits on `Y`.
   let Ω := MulAction.orbitRel.Quotient Γ Y
-  haveI : Finite Ω :=
+  have : Finite Ω :=
     Finite.of_surjective _ (Quotient.mk''_surjective (s₁ := MulAction.orbitRel Γ Y))
-  haveI : Fintype Ω := Fintype.ofFinite Ω
+  have : Fintype Ω := Fintype.ofFinite Ω
   -- The equivariant bijection `Ω × Γ ≃ Y`, `(ω, g) ↦ g • ω.out`, coming from the
   -- fact that a free `Γ`-set is `Γ`-isomorphic to `Ω × Γ` (translation on `Γ`).
   let f : Ω × Γ → Y := fun p => p.2 • (p.1 : Ω).out
@@ -94,8 +94,10 @@ theorem ofMulAction_asModule_free_finite {Γ Y : Type u} [Group Γ] [MulAction �
       rw [← hh, ← mul_smul, inv_mul_cancel, one_smul]
   let e : Ω × Γ ≃ Y := Equiv.ofBijective f hbij
   -- Underlying `k`-linear equivalence `(Ω →₀ Γ →₀ k) ≃ₗ[k] (Y →₀ k)`.
-  let E₀ : (Ω →₀ Γ →₀ k) ≃ₗ[k] (Y →₀ k) :=
-    (Finsupp.curryLinearEquiv k).symm.trans (Finsupp.domLCongr e)
+  let E₀ : (Ω →₀ MonoidAlgebra k Γ) ≃ₗ[k] MonoidAlgebra k Y :=
+    (Finsupp.mapRange.linearEquiv (MonoidAlgebra.coeffLinearEquiv k)).trans
+      (((Finsupp.curryLinearEquiv k).symm.trans (Finsupp.domLCongr e)).trans
+        (MonoidAlgebra.coeffLinearEquiv k).symm)
   have hcurry : ∀ (ω : Ω) (h : Γ) (r : k),
       (Finsupp.curryLinearEquiv k).symm (Finsupp.single ω (Finsupp.single h r))
         = Finsupp.single (ω, h) r := by
@@ -104,25 +106,31 @@ theorem ofMulAction_asModule_free_finite {Γ Y : Type u} [Group Γ] [MulAction �
     rw [LinearEquiv.apply_symm_apply]
     simp [Finsupp.curryLinearEquiv, Finsupp.curry_single]
   have key : ∀ (ω : Ω) (h : Γ) (r : k),
-      E₀ (Finsupp.single ω (Finsupp.single h r)) = Finsupp.single (h • (ω : Ω).out) r := by
+      E₀ (Finsupp.single ω (MonoidAlgebra.single h r))
+        = MonoidAlgebra.single (h • (ω : Ω).out) r := by
     intro ω h r
     have he : e (ω, h) = h • (ω : Ω).out := rfl
-    simp only [E₀, LinearEquiv.trans_apply, hcurry, Finsupp.domLCongr_single, he]
+    apply (MonoidAlgebra.coeffLinearEquiv k).injective
+    simp only [E₀, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
+      Finsupp.mapRange.linearEquiv_apply, 
+      Finsupp.mapRange_single, MonoidAlgebra.coeffLinearEquiv_apply,
+      MonoidAlgebra.coeff_single, hcurry, Finsupp.domLCongr_single, he]
   -- The equivariance of `E₀`, hence a representation isomorphism `free k Γ Ω ≅ ofMulAction`.
   let φ : (Representation.free k Γ Ω).Equiv (Representation.ofMulAction k Γ Y) :=
     Representation.Equiv.mk E₀ <| by
       intro g
-      refine Finsupp.lhom_ext' fun ω => Finsupp.lhom_ext fun h r => ?_
+      refine Finsupp.lhom_ext' fun ω => MonoidAlgebra.lhom_ext' fun h => LinearMap.ext_ring ?_
       simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearEquiv.coe_coe,
-        Representation.free_single_single, key, Representation.ofMulAction_single, mul_smul]
+        MonoidAlgebra.lsingle_apply, Representation.free_single_single, key,
+        Representation.ofMulAction_single, mul_smul]
   let iso : Rep.of (Representation.free k Γ Ω) ≅ Rep.of (Representation.ofMulAction k Γ Y) :=
     Rep.mkIso φ
   let LE : (Representation.free k Γ Ω).asModule ≃ₗ[MonoidAlgebra k Γ]
       (Representation.ofMulAction k Γ Y).asModule :=
     (Rep.toModuleMonoidAlgebra.mapIso iso).toLinearEquiv
-  haveI : Module.Free (MonoidAlgebra k Γ) (Representation.free k Γ Ω).asModule :=
+  have : Module.Free (MonoidAlgebra k Γ) (Representation.free k Γ Ω).asModule :=
     Representation.free_asModule_free k Γ Ω
-  haveI : Module.Finite (MonoidAlgebra k Γ) (Representation.free k Γ Ω).asModule :=
+  have : Module.Finite (MonoidAlgebra k Γ) (Representation.free k Γ Ω).asModule :=
     Module.Finite.of_basis (Representation.freeAsModuleBasis k Γ Ω)
   exact ⟨Module.Free.of_equiv LE, Module.Finite.equiv LE⟩
 

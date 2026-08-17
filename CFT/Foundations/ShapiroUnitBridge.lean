@@ -87,8 +87,8 @@ theorem linYonedaMap_unit_comp_iso_inv (B : Rep k G) (H : Subgroup G) :
   intro g
   simp only [HomologicalComplex.comp_f, linYonedaMap, resHomChainMap,
     groupCohomology.linearYonedaObjResProjectiveResolutionIso,
-    HomologicalComplex.Hom.isoOfComponents_inv_f, LinearEquiv.toModuleIso_inv,
-    ModuleCat.hom_comp, LinearMap.comp_apply]
+    
+    ]
   exact resCoindHomEquiv_symm_comp_unit H g
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — chain-level res correspondence

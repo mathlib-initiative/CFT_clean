@@ -7,6 +7,8 @@ Authors: CFT contributors
 import CFT.Foundations.DualStandardComplex
 import CFT.Foundations.IhomShortExact
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the self-dual transpose of `standardComplex.d` under `ofMulActionDualIso`
 
@@ -62,7 +64,7 @@ variable {k : Type u} [CommRing k] {H : Type u} [Group H]
 lemma ofMulActionDualIso_inv_hom_apply (S : Type u) [MulAction H S] [Fintype S] [DecidableEq S]
     (f) :
     (ofMulActionDualIso (k := k) (H := H) S).inv.hom f
-      = (Finsupp.basisSingleOne : Module.Basis S k (S →₀ k)).toDualEquiv.symm f := rfl
+      = (MonoidAlgebra.basis S k).toDualEquiv.symm f := rfl
 
 end Rep
 
@@ -84,21 +86,21 @@ lemma pre_app_hom_apply' {A B X : Rep k H} (i : B ⟶ A) (φ) :
 /-- Value of the standard dual-basis functional on standard basis vectors:
 `e_i^*(e_j) = δ_{ij}`. -/
 lemma toDual_single_single {ι : Type u} [DecidableEq ι] (i j : ι) :
-    (Finsupp.basisSingleOne : Module.Basis ι k (ι →₀ k)).toDual (Finsupp.single i 1)
-        (Finsupp.single j 1) = if i = j then 1 else 0 := by
-  have h : ∀ x : ι, (Finsupp.single x (1 : k)) = Finsupp.basisSingleOne x := by
-    intro x; rw [Finsupp.coe_basisSingleOne]
+    (MonoidAlgebra.basis ι k).toDual (MonoidAlgebra.single i 1)
+        (MonoidAlgebra.single j 1) = if i = j then 1 else 0 := by
+  have h : ∀ x : ι, (MonoidAlgebra.single x (1 : k)) = MonoidAlgebra.basis ι k x := by
+    intro x; rw [MonoidAlgebra.basis_apply]
   rw [h, h, Module.Basis.toDual_apply]
 
 /-- Bilinear version of `toDual_single_single`:
 `(r • e_i)^*(s • e_j) = δ_{ij} r s`. -/
 lemma toDual_single_single₂ {ι : Type u} [DecidableEq ι] (i j : ι) (r s : k) :
-    (Finsupp.basisSingleOne : Module.Basis ι k (ι →₀ k)).toDual (Finsupp.single i r)
-        (Finsupp.single j s) = if i = j then r * s else 0 := by
-  rw [show Finsupp.single i r = r • Finsupp.single i (1 : k) by
-        rw [Finsupp.smul_single, smul_eq_mul, mul_one],
-    show Finsupp.single j s = s • Finsupp.single j (1 : k) by
-        rw [Finsupp.smul_single, smul_eq_mul, mul_one]]
+    (MonoidAlgebra.basis ι k).toDual (MonoidAlgebra.single i r)
+        (MonoidAlgebra.single j s) = if i = j then r * s else 0 := by
+  rw [show MonoidAlgebra.single i r = r • MonoidAlgebra.single i (1 : k) by
+        rw [MonoidAlgebra.smul_single, smul_eq_mul, mul_one],
+    show MonoidAlgebra.single j s = s • MonoidAlgebra.single j (1 : k) by
+        rw [MonoidAlgebra.smul_single, smul_eq_mul, mul_one]]
   simp only [map_smul, LinearMap.smul_apply, toDual_single_single, smul_eq_mul, mul_ite,
     mul_zero]
   split_ifs <;> ring
@@ -110,16 +112,14 @@ dual-basis map `Finsupp.basisSingleOne.toDual` on `k[H^{n+1}]`.  (The `mapIso` o
 `standardComplex.xIso = Iso.refl` is the identity, so `dualStandardComplex_xIso n`
 reduces to the self-duality `ofMulActionDualIso`.) -/
 lemma dualStandardComplex_xIso_inv_hom_apply (n : ℕ) (x) :
-    ((dualStandardComplex_xIso k H n).inv.hom x : ((Fin (n + 1) → H) →₀ k) →ₗ[k] k)
-      = (Finsupp.basisSingleOne :
-          Module.Basis (Fin (n + 1) → H) k ((Fin (n + 1) → H) →₀ k)).toDual x := rfl
+    ((dualStandardComplex_xIso k H n).inv.hom x : MonoidAlgebra k (Fin (n + 1) → H) →ₗ[k] k)
+      = (MonoidAlgebra.basis (Fin (n + 1) → H) k).toDual x := rfl
 
 /-- The forward map of `dualStandardComplex_xIso n` is, on underlying `k`-modules,
 the inverse dual-basis equivalence `Finsupp.basisSingleOne.toDualEquiv.symm`. -/
 lemma dualStandardComplex_xIso_hom_hom_apply (n : ℕ) (y) :
     (dualStandardComplex_xIso k H n).hom.hom y
-      = (Finsupp.basisSingleOne :
-          Module.Basis (Fin (n + 1) → H) k ((Fin (n + 1) → H) →₀ k)).toDualEquiv.symm y := rfl
+      = (MonoidAlgebra.basis (Fin (n + 1) → H) k).toDualEquiv.symm y := rfl
 
 omit [Fintype H] [DecidableEq H] in
 /-- Underlying-map description of the dual-complex differential: `d n (n+1)`
@@ -128,12 +128,12 @@ differential `Rep.standardComplex.d k H (n+1)`, i.e. the `k`-linear transpose of
 `standardComplex.d`.  Combines `dualStandardComplex_d`, `pre_app_hom_apply'` and
 `Rep.standardComplex.d_eq`. -/
 lemma dualStandardComplex_d_hom_apply (n : ℕ) (φ) :
-    (((dualStandardComplex k H).d n (n + 1)).hom φ : ((Fin (n + 1 + 1) → H) →₀ k) →ₗ[k] k)
-      = LinearMap.comp (φ : ((Fin (n + 1) → H) →₀ k) →ₗ[k] k)
+    (((dualStandardComplex k H).d n (n + 1)).hom φ : MonoidAlgebra k (Fin (n + 1 + 1) → H) →ₗ[k] k)
+      = LinearMap.comp (φ : MonoidAlgebra k (Fin (n + 1) → H) →ₗ[k] k)
           (standardComplex.d k H (n + 1)) :=
   (pre_app_hom_apply' ((standardComplex k H).d (n + 1) n) φ).trans
     (congrArg (fun g => LinearMap.comp
-      (φ : ((Fin (n + 1) → H) →₀ k) →ₗ[k] k) g)
+      (φ : MonoidAlgebra k (Fin (n + 1) → H) →ₗ[k] k) g)
       (standardComplex.d_eq k H n))
 
 /-- **Self-dual transpose of `standardComplex.d`** (blueprint.tex `foundations:tate-def`,
@@ -151,16 +151,16 @@ arbitrary `h ∈ H` at coordinate `p`, summed over `H`, with the same signs
 (`dualHomChainsXIso_symm_comm`, task `foundations-10-1-3-1-1-2-1-2-2-1`). -/
 theorem dualStandardComplex_xIso_conj_d (n : ℕ) (c : Fin (n + 1) → H) :
     ((dualStandardComplex_xIso k H n).inv ≫ (dualStandardComplex k H).d n (n + 1)
-        ≫ (dualStandardComplex_xIso k H (n + 1)).hom).hom (Finsupp.single c (1 : k))
+        ≫ (dualStandardComplex_xIso k H (n + 1)).hom).hom (MonoidAlgebra.single c (1 : k))
       = Finset.univ.sum fun p : Fin (n + 2) =>
           Finset.univ.sum fun h : H =>
-            Finsupp.single (Fin.insertNth p h c) ((-1 : k) ^ (p : ℕ)) := by
+            MonoidAlgebra.single (Fin.insertNth p h c) ((-1 : k) ^ (p : ℕ)) := by
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   rw [dualStandardComplex_xIso_inv_hom_apply, dualStandardComplex_d_hom_apply,
     dualStandardComplex_xIso_hom_hom_apply, LinearEquiv.symm_apply_eq]
   rw [Module.Basis.toDualEquiv_apply]
-  refine (Finsupp.basisSingleOne (ι := Fin (n + 1 + 1) → H) (R := k)).ext fun c' => ?_
-  simp only [Finsupp.coe_basisSingleOne, LinearMap.comp_apply]
+  refine (MonoidAlgebra.basis (Fin (n + 1 + 1) → H) k).ext fun c' => ?_
+  simp only [MonoidAlgebra.basis_apply, LinearMap.comp_apply]
   erw [standardComplex.d_of, map_sum]
   -- LHS: reduce the transpose faces `e_c^* ∘ standardComplex.d` on the basis
   rw [Finset.sum_congr rfl (g := fun p : Fin (n + 1 + 1) =>
@@ -174,7 +174,7 @@ theorem dualStandardComplex_xIso_conj_d (n : ℕ) (c : Fin (n + 1) → H) :
   have hrm : Fin.removeNth p c' = c' ∘ p.succAbove := rfl
   rw [hrm]
   by_cases hc : c = c' ∘ p.succAbove
-  · simp only [hc, and_true, Finset.sum_ite_eq', Finset.mem_univ, if_true]
-  · simp only [hc, and_false, if_false, Finset.sum_const_zero]
+  · simp only [hc, and_true, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  · simp only [hc, and_false, ite_false, Finset.sum_const_zero]
 
 end CFT.Foundations

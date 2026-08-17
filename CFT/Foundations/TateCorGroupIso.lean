@@ -12,6 +12,8 @@ import CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel
 import CFT.Foundations.TateCorRestrictedRelabel
 import CFT.Foundations.TateCorHomComplexRelabel
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -200,8 +202,8 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
       = (Rep.resFunctor e.toMonoidHom).map (coindResTrace B H₂) ≫ φ.hom := by
   classical
   set H₁ := H₂.comap e.toMonoidHom with hH₁
-  letI : Fintype (Quotient (QuotientGroup.rightRel H₁)) := Fintype.ofFinite _
-  letI : Fintype (Quotient (QuotientGroup.rightRel H₂)) := Fintype.ofFinite _
+  let : Fintype (Quotient (QuotientGroup.rightRel H₁)) := Fintype.ofFinite _
+  let : Fintype (Quotient (QuotientGroup.rightRel H₂)) := Fintype.ofFinite _
   -- Underlying coset-sum value of `coindResTrace` on a coinduced element.
   have htraceA : ∀ w : (Rep.coind H₁.subtype (Rep.res H₁.subtype A)).V,
       (coindResTrace A H₁).hom.toLinearMap w
@@ -243,7 +245,7 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
     conv_lhs => rw [← q.out_eq]
     rfl
   refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun x => ?_))
-  rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap, Rep.res_map_hom_toLinearMap]
+  rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap]
   simp only [LinearMap.coe_comp, Function.comp_apply]
   -- LHS: coset sum over `H₁\G₁`; RHS: `φ` of the `H₂\G₂` coset sum.
   rw [htraceA, htraceB, map_sum]
@@ -711,7 +713,6 @@ attribute [local instance 10000] Fintype.ofFinite
 -- transport splice are expensive; raise the heartbeat limit for this assembly.
 set_option maxHeartbeats 400000 in
 -- large cross-shape defeq checks across the three-factor transport splice
-set_option backward.isDefEq.respectTransparency true in
 /-- **Group-relabel naturality of the Tate-Shapiro / resolution-independence
 bridge `tateCohomologyCoindIso`.**  The homology-level content underlying
 `tateCohomologyIsoOfCompatiblePair_bridge`: the coinduced-complex-level
@@ -816,8 +817,8 @@ theorem tateCohomologyCoindIso_relabel_naturality (e : G₁ ≃* G₂) {A : Rep 
       rw [hp, hu, ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id,
         HomologicalComplex.homologyMap_id]
     have e1 : q = q ≫ v ≫ t := by rw [idA, Category.comp_id]
-    have e2 : q ≫ v = u ≫ r ≫ s :=
-      (HomologicalComplex.homologyMap_comp _ _ i).symm.trans factorIII_H.symm
+    -- `factorIII_H` is already folded into the `set` aliases by the `simp only` above.
+    have e2 : q ≫ v = u ≫ r ≫ s := factorIII_H.symm
     calc p ≫ q
         = p ≫ (q ≫ v ≫ t) := congrArg (p ≫ ·) e1
       _ = p ≫ ((q ≫ v) ≫ t) := congrArg (p ≫ ·) (Category.assoc q v t).symm

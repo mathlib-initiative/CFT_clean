@@ -8,6 +8,8 @@ import CFT.Foundations.ChainComplexConnect
 import CFT.Foundations.DualStandardComplex
 import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Foundations: the norm seam of the complete standard resolution
 
@@ -192,14 +194,15 @@ Mathematically: `ε(single g a) = a`, so `∂₀(single g a) = μ(a) = a · ε`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
 lemma completeSeam_hom_single (g : Fin 1 → H) (a : k) :
-    (completeSeam k H).hom.toLinearMap (Finsupp.single g a)
+    (completeSeam k H).hom.toLinearMap (MonoidAlgebra.single g a)
       = a • (completeAugmentation k H).hom.toLinearMap := by
   rw [completeSeam, Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
     LinearMap.comp_apply]
-  have haug : (completeAugmentation k H).hom.toLinearMap (Finsupp.single g a) = a := by
+  have haug : (completeAugmentation k H).hom.toLinearMap (MonoidAlgebra.single g a) = a := by
     simp only [completeAugmentation]
-    change Finsupp.linearCombination k (fun _ => (1 : k)) (Finsupp.single g a) = a
-    rw [Finsupp.linearCombination_single, smul_eq_mul, mul_one]
+    change Finsupp.linearCombination k (fun _ => (1 : k))
+      ((MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single g a)) = a
+    simp [MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
   rw [haug]
   exact completeCoseam_hom_smul_augmentation k H a
 

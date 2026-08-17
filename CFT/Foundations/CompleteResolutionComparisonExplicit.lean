@@ -13,6 +13,8 @@ import CFT.Foundations.CompleteResolutionUniqueness
 import Mathlib.Algebra.Homology.Additive
 import Mathlib.LinearAlgebra.Finsupp.Defs
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -42,7 +44,8 @@ This is the **opposite direction** to `CFT/Foundations/SubtypeBarComparison.lean
 `cosetRep H g = ⟨g * (rep ⟦g⟧)⁻¹, _⟩ ∈ ↥H` (with `rep := Quotient.out` a fixed set of right
 coset representatives), which realises the free-`↥H`-set structure of `G` underlying
 `ofMulAction_asModule_free_finite` (`RestrictedStandardComplex.lean`).  The map is EXPLICIT (a
-written formula on generators, `single c r ↦ single (cosetRep H ∘ c) r`), not `.choose`.
+written formula on generators,
+`MonoidAlgebra.single c r ↦ MonoidAlgebra.single (cosetRep H ∘ c) r`), not `.choose`.
 
 ## Main results
 
@@ -122,15 +125,18 @@ the coset-representative map `cosetRep H : G → ↥H`.  It is `↥H`-equivarian
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
 noncomputable def fPosComponent (n : ℕ) :
     (restrictedStandardComplex (k := k) H).X n ⟶ (Rep.standardComplex k ↥H).X n :=
-  Rep.ofHom ⟨Finsupp.lmapDomain k k (fun c : Fin (n + 1) → G => cosetRep H ∘ c), fun g => by
-    refine Finsupp.lhom_ext' fun (c : Fin (n + 1) → G) => LinearMap.ext_ring ?_
-    simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
-    change Finsupp.lmapDomain k k (fun c : Fin (n + 1) → G => cosetRep H ∘ c)
-        ((Representation.ofMulAction k G (Fin (n + 1) → G) (H.subtype g)) (single c 1))
+  Rep.ofHom ⟨MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → G => cosetRep H ∘ c),
+    fun g => by
+    refine MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → G) => LinearMap.ext_ring ?_
+    simp only [LinearMap.comp_apply]
+    change MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → G => cosetRep H ∘ c)
+        ((Representation.ofMulAction k G (Fin (n + 1) → G) (H.subtype g)) (MonoidAlgebra.single c
+          1))
       = (Representation.ofMulAction k ↥H (Fin (n + 1) → ↥H) g)
-          (Finsupp.lmapDomain k k (fun c : Fin (n + 1) → G => cosetRep H ∘ c) (single c 1))
-    rw [Representation.ofMulAction_single, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single,
-      Finsupp.lmapDomain_apply, Finsupp.mapDomain_single, Representation.ofMulAction_single]
+          (MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → G => cosetRep H ∘ c)
+            (MonoidAlgebra.single c 1))
+    rw [Representation.ofMulAction_single, MonoidAlgebra.mapDomainLinearMap_single,
+      MonoidAlgebra.mapDomainLinearMap_single, Representation.ofMulAction_single]
     congr 1
     funext i
     simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul, H.subtype_apply]
@@ -138,16 +144,19 @@ noncomputable def fPosComponent (n : ℕ) :
 
 omit [Finite G] in
 /-- The defining degreewise formula on generators: the degree-`n` component sends the standard
-generator `single c r` to `single (cosetRep H ∘ c) r`. -/
+generator `MonoidAlgebra.single c r` to `MonoidAlgebra.single (cosetRep H ∘ c) r`. -/
 @[simp] lemma fPosComponent_hom_single (n : ℕ) (c : Fin (n + 1) → G) (r : k) :
-    (fPosComponent H n).hom (single c r) = single (cosetRep H ∘ c) r := by
-  change Finsupp.lmapDomain k k (fun c : Fin (n + 1) → G => cosetRep H ∘ c) (single c r) = _
-  rw [Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
+    (fPosComponent H n).hom (MonoidAlgebra.single c r) = MonoidAlgebra.single (cosetRep H ∘ c) r :=
+      by
+  change MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → G => cosetRep H ∘ c)
+    (MonoidAlgebra.single c r) = _
+  rw [MonoidAlgebra.mapDomainLinearMap_single]
 
 /-- The **positive-half comparison chain map** on the standard resolutions,
 `restrictedStandardComplex H ⟶ Rep.standardComplex k ↥H`, assembled from the components
 `fPosComponent`.  The chain-map square against the standard differentials is proved by reducing
-to the generator `single c 1`, rewriting both sides with `standardComplex.d_of`, and observing
+to the generator `MonoidAlgebra.single c 1`, rewriting both sides with `standardComplex.d_of`,
+and observing
 that `mapDomain` of `cosetRep H` commutes with the alternating-face differential because the face
 maps are precomposition with `succAbove`, which commutes with postcomposition by `cosetRep H`.
 
@@ -159,16 +168,18 @@ noncomputable def fPos :
     obtain rfl : j + 1 = i := hij
     apply Rep.hom_ext
     apply Representation.IntertwiningMap.toLinearMap_injective
-    refine Finsupp.lhom_ext' fun (c : Fin (j + 1 + 1) → G) => LinearMap.ext_ring ?_
+    refine MonoidAlgebra.lhom_ext' fun (c : Fin (j + 1 + 1) → G) => LinearMap.ext_ring ?_
     change ((Rep.standardComplex k ↥H).d (j + 1) j).hom
-          ((fPosComponent H (j + 1)).hom (single c (1 : k)))
+          ((fPosComponent H (j + 1)).hom (MonoidAlgebra.single c (1 : k)))
       = (fPosComponent H j).hom
-          (((restrictedStandardComplex (k := k) H).d (j + 1) j).hom (single c (1 : k)))
+          (((restrictedStandardComplex (k := k) H).d (j + 1) j).hom (MonoidAlgebra.single c (1 :
+            k)))
     rw [fPosComponent_hom_single]
     -- The restricted `G`-differential agrees with the `G`-differential on underlying maps.
-    change ((Rep.standardComplex k ↥H).d (j + 1) j).hom (single (cosetRep H ∘ c) (1 : k))
+    change ((Rep.standardComplex k ↥H).d (j + 1) j).hom (MonoidAlgebra.single (cosetRep H ∘ c) (1 :
+      k))
       = (fPosComponent H j).hom
-          (((Rep.standardComplex k G).d (j + 1) j).hom (single c (1 : k)))
+          (((Rep.standardComplex k G).d (j + 1) j).hom (MonoidAlgebra.single c (1 : k)))
     erw [Rep.standardComplex.d_apply, Rep.standardComplex.d_apply]
     erw [Rep.standardComplex.d_of, Rep.standardComplex.d_of, map_sum]
     refine Finset.sum_congr rfl fun p _ => ?_
@@ -205,7 +216,7 @@ theorem fPos_comm_complex (n : ℕ) :
 omit [Finite G] in
 /-- **Augmentation compatibility at the bottom.** The degree-0 comparison component followed by
 `Q`'s augmentation equals `P`'s augmentation:
-`fPos 0 ≫ Q.augmentation = P.augmentation`.  Both send `single c r ↦ r` (the counit
+`fPos 0 ≫ Q.augmentation = P.augmentation`.  Both send `MonoidAlgebra.single c r ↦ r` (the counit
 `∑ nᵢ gᵢ ↦ ∑ nᵢ`), independently of the coset representatives.
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
@@ -214,14 +225,14 @@ theorem fPos_zero_comp_augmentation :
       = completeStandardComplexRestricted.augmentation H := by
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
-  refine Finsupp.lhom_ext' fun (c : Fin 1 → G) => LinearMap.ext_ring ?_
+  refine MonoidAlgebra.lhom_ext' fun (c : Fin 1 → G) => LinearMap.ext_ring ?_
   change (completeStandardComplex.augmentation k ↥H).hom
-      ((fPosComponent H 0).hom (single c (1 : k)))
-    = (completeStandardComplexRestricted.augmentation H).hom (single c (1 : k))
+      ((fPosComponent H 0).hom (MonoidAlgebra.single c (1 : k)))
+    = (completeStandardComplexRestricted.augmentation H).hom (MonoidAlgebra.single c (1 : k))
   rw [fPosComponent_hom_single]
   -- `Q`'s augmentation in degree 0 is `standardComplex.ε k ↥H`; `P`'s is `res (ε k G)`.
-  change Finsupp.linearCombination k (fun _ => (1 : k)) (single (cosetRep H ∘ c) (1 : k))
-    = Finsupp.linearCombination k (fun _ => (1 : k)) (single c (1 : k))
+  change Finsupp.linearCombination k (fun _ => (1 : k)) (Finsupp.single (cosetRep H ∘ c) (1 : k))
+    = Finsupp.linearCombination k (fun _ => (1 : k)) (Finsupp.single c (1 : k))
   rw [Finsupp.linearCombination_single, Finsupp.linearCombination_single]
 
 /-! ### The degree `-1` (dual/norm seam) component `fNeg (-1)`
@@ -250,10 +261,31 @@ private lemma subCoe_inj :
   funext i
   exact Subtype.ext (congrFun hdd i)
 
+/-- The underlying `k`-linear map of `fNegMid`: `Finsupp.lcomapDomain` along the inclusion
+`↥H → G`, transported to the `MonoidAlgebra` carriers along `MonoidAlgebra.coeffLinearEquiv`. -/
+noncomputable def fNegMidMap :
+    MonoidAlgebra k (Fin 1 → G) →ₗ[k] MonoidAlgebra k (Fin 1 → ↥H) :=
+  (MonoidAlgebra.coeffLinearEquiv k).symm.toLinearMap ∘ₗ
+      Finsupp.lcomapDomain (fun (d : Fin 1 → ↥H) => fun (i : Fin 1) => ((d i : G)))
+        (subCoe_inj H) ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap
+
+omit [Finite G] [DecidableEq G] in
+@[simp] lemma fNegMidMap_coeff (x : MonoidAlgebra k (Fin 1 → G)) (d : Fin 1 → ↥H) :
+    (fNegMidMap H x).coeff d = x.coeff (fun i => ((d i : G))) := rfl
+
+omit [Finite G] [DecidableEq G] in
+/-- The `↥H`-equivariance index identity behind `fNegMid`. -/
+lemma subCoe_smul (g : ↥H) (d : Fin 1 → ↥H) :
+    ((H.subtype g)⁻¹ • (fun i => ((d i : G))) : Fin 1 → G)
+      = (fun i => (((g⁻¹ • d) i : G))) := by
+  funext i
+  simp [Pi.smul_apply, smul_eq_mul, H.subtype_apply, Subgroup.coe_mul]
+
 /-- The **identity-coset evaluation** map on the dual/norm presentation:
 `(resFunctor H.subtype).obj (ofMulAction k G (Fin 1 → G)) ⟶ ofMulAction k ↥H (Fin 1 → ↥H)`, the
 `↥H`-equivariant `k`-linear `comapDomain` along the coordinatewise inclusion `↥H ↪ G`.  It sends
-a basis tuple `single c 1` (with `c : Fin 1 → G`) to `single d 1` when `c = (fun i => (d i : G))`
+a basis tuple `MonoidAlgebra.single c 1` (with `c : Fin 1 → G`) to `MonoidAlgebra.single d 1` when
+`c = (fun i => (d i : G))`
 lies in the image of `↥H`, and to `0` otherwise.  This is the `k`-linear transpose of the
 inclusion, dual to the coset-representative map `cosetRep` used by `fPos`.
 
@@ -261,55 +293,50 @@ inclusion, dual to the coset-representative map `cosetRep` used by `fPos`.
 noncomputable def fNegMid :
     (Rep.resFunctor H.subtype).obj (Rep.ofMulAction k G (Fin 1 → G))
       ⟶ Rep.ofMulAction k ↥H (Fin 1 → ↥H) :=
-  Rep.ofHom ⟨Finsupp.lcomapDomain (fun (d : Fin 1 → ↥H) => fun (i : Fin 1) => ((d i : G)))
-      (subCoe_inj H), fun g => by
-    refine Finsupp.lhom_ext' fun (c : Fin 1 → G) => LinearMap.ext_ring ?_
-    simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
-    change Finsupp.lcomapDomain (fun (d : Fin 1 → ↥H) => fun (i : Fin 1) => ((d i : G)))
-          (subCoe_inj H)
-          ((Representation.ofMulAction k G (Fin 1 → G) (H.subtype g)) (single c 1))
-      = (Representation.ofMulAction k ↥H (Fin 1 → ↥H) g)
-          (Finsupp.lcomapDomain (fun (d : Fin 1 → ↥H) => fun (i : Fin 1) => ((d i : G)))
-            (subCoe_inj H) (single c 1))
+  Rep.ofHom ⟨fNegMidMap H, fun g => by
+    refine MonoidAlgebra.lhom_ext' fun (c : Fin 1 → G) => LinearMap.ext_ring ?_
+    simp only [LinearMap.comp_apply]
+    apply MonoidAlgebra.coeff_injective
     refine Finsupp.ext fun (d : Fin 1 → ↥H) => ?_
-    rw [Finsupp.lcomapDomain_apply, Finsupp.comapDomain_apply,
-      Representation.ofMulAction_apply, Representation.ofMulAction_apply,
-      Finsupp.lcomapDomain_apply, Finsupp.comapDomain_apply]
-    -- Both sides evaluate `single c 1` at index tuples that agree: `(g:G)⁻¹ • ι d = ι (g⁻¹ • d)`.
-    refine congrArg (⇑(Finsupp.single c (1 : k))) ?_
-    funext i
-    simp only [Pi.smul_apply, smul_eq_mul, H.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv]⟩
+    simp only [fNegMidMap_coeff, MonoidHom.comp_apply, Representation.coeff_ofMulAction,
+      MonoidAlgebra.lsingle_apply]
+    rw [subCoe_smul]⟩
 
 omit [Finite G] [DecidableEq G] in
 /-- The underlying `k`-linear map of `fNegMid` is `lcomapDomain` along the inclusion. -/
 lemma fNegMid_hom :
     (fNegMid H).hom.toLinearMap
-      = Finsupp.lcomapDomain (R := k) (M := k)
-          (fun (d : Fin 1 → ↥H) => fun (i : Fin 1) => ((d i : G))) (subCoe_inj H) := rfl
+      = fNegMidMap (k := k) H := rfl
 
 omit [Finite G] [DecidableEq G] in
-/-- Value of `fNegMid` on a basis tuple `single c 1` whose (unique) coordinate lies
+/-- Value of `fNegMid` on a basis tuple `MonoidAlgebra.single c 1` whose (unique) coordinate lies
 in `H`: the identity-coset evaluation returns `single` of the `↥H`-preimage tuple. -/
 lemma fNegMid_hom_single_mem (c : Fin 1 → G) (h : c 0 ∈ H) :
-    (fNegMid H).hom (Finsupp.single c (1 : k))
-      = Finsupp.single (fun _ : Fin 1 => (⟨c 0, h⟩ : ↥H)) (1 : k) := by
+    (fNegMid H).hom (MonoidAlgebra.single c (1 : k))
+      = MonoidAlgebra.single (fun _ : Fin 1 => (⟨c 0, h⟩ : ↥H)) (1 : k) := by
   set a : Fin 1 → ↥H := fun _ => ⟨c 0, h⟩ with ha
   have hc : (fun (i : Fin 1) => ((a i : G))) = c := by
     funext i; fin_cases i; simp [ha]
-  change (fNegMid H).hom.toLinearMap (Finsupp.single c 1) = _
-  rw [fNegMid_hom, Finsupp.lcomapDomain_apply, ← hc]
-  exact Finsupp.comapDomain_single (fun (d : Fin 1 → ↥H) => fun (i : Fin 1) => ((d i : G))) a 1 _
+  apply MonoidAlgebra.coeff_injective
+  refine Finsupp.ext fun (e : Fin 1 → ↥H) => ?_
+  change (fNegMidMap (k := k) H (MonoidAlgebra.single c 1)).coeff e = _
+  rw [fNegMidMap_coeff, ← hc]
+  simp only [MonoidAlgebra.coeff_single]
+  exact Finsupp.single_apply_left (subCoe_inj H) a e 1
 
 omit [Finite G] [DecidableEq G] in
-/-- Value of `fNegMid` on a basis tuple `single c 1` whose (unique) coordinate lies
+/-- Value of `fNegMid` on a basis tuple `MonoidAlgebra.single c 1` whose (unique) coordinate lies
 outside `H`: the identity-coset evaluation returns `0`. -/
 lemma fNegMid_hom_single_not_mem (c : Fin 1 → G) (h : c 0 ∉ H) :
-    (fNegMid H).hom (Finsupp.single c (1 : k)) = 0 := by
-  change (fNegMid H).hom.toLinearMap (Finsupp.single c 1) = _
-  rw [fNegMid_hom, Finsupp.lcomapDomain_apply]
-  apply Finsupp.comapDomain_single_of_not_mem_range
-  rintro ⟨d, hd⟩
-  exact h (by have := congrFun hd 0; rw [← this]; exact (d 0).2)
+    (fNegMid H).hom (MonoidAlgebra.single c (1 : k)) = 0 := by
+  apply MonoidAlgebra.coeff_injective
+  refine Finsupp.ext fun (e : Fin 1 → ↥H) => ?_
+  change (fNegMidMap (k := k) H (MonoidAlgebra.single c 1)).coeff e = _
+  rw [fNegMidMap_coeff]
+  simp only [MonoidAlgebra.coeff_single, MonoidAlgebra.coeff_zero, Finsupp.coe_zero,
+    Pi.zero_apply]
+  refine Finsupp.single_eq_of_ne fun hEq => ?_
+  exact h (by rw [← congrFun hEq 0]; exact (e 0).2)
 
 /-- The **degree `-1` comparison component** `fNeg (-1) : P.complex.X (-1) ⟶ Q.complex.X (-1)` on
 the dual/norm presentation, the identity-coset evaluation transported through the self-duality
@@ -379,25 +406,26 @@ lemma fNegNegOne_comp_gen {W : Rep k ↥H} (q : (dualStandardComplex k ↥H).X 0
 
 /-- Norm-element characterization of the coaugmentation on the dual presentation: the
 coaugmentation `μ : k ⟶ X₋₁` followed by the self-duality `dualStandardComplex_xIso` sends
-`1` to the norm element `∑_{s} single s 1` of the permutation module `k[Γ]` — i.e. to
+`1` to the norm element `∑_{s} MonoidAlgebra.single s 1` of the permutation module `k[Γ]` — i.e. to
 `Representation.norm` of the identity basis tuple.  Reuses the seam-equals-norm identity
 `completeSeam_comp_dualXIso_eq_norm`. -/
 private lemma coaug_dualXIso_one (Γ : Type u) [Group Γ] [Finite Γ] [DecidableEq Γ] :
     (dualStandardComplex_xIso k Γ 0).hom.hom.toLinearMap
         ((completeStandardComplex.coaugmentation k Γ).hom.toLinearMap (1 : k))
       = Representation.norm (Representation.ofMulAction k Γ (Fin (0 + 1) → Γ))
-          (Finsupp.single (fun _ => (1 : Γ)) 1) := by
+          (MonoidAlgebra.single (fun _ => (1 : Γ)) 1) := by
   have haug : (completeAugmentation k Γ).hom.toLinearMap
-        (Finsupp.single (fun _ => (1 : Γ)) (1 : k)) = 1 := by
+        (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k)) = 1 := by
     change Finsupp.linearCombination k (fun _ => (1 : k))
         (Finsupp.single (fun _ => (1 : Γ)) (1 : k)) = 1
     rw [Finsupp.linearCombination_single, smul_eq_mul, mul_one]
-  -- Apply the seam-equals-norm identity `completeSeam ≫ dualXIso = xIso' ≫ norm` to `single c₀`.
+  -- Apply the seam-equals-norm identity `completeSeam ≫ dualXIso = xIso' ≫ norm` to
+  -- `MonoidAlgebra.single c₀`.
   have key : (completeSeam k Γ ≫ (dualStandardComplex_xIso k Γ 0).hom).hom.toLinearMap
-        (Finsupp.single (fun _ => (1 : Γ)) (1 : k))
+        (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k))
       = ((Rep.standardComplex.xIso k Γ 0).hom
           ≫ Rep.norm (Rep.ofMulAction k Γ (Fin 1 → Γ))).hom.toLinearMap
-          (Finsupp.single (fun _ => (1 : Γ)) (1 : k)) := by
+          (MonoidAlgebra.single (fun _ => (1 : Γ)) (1 : k)) := by
     rw [completeSeam_comp_dualXIso_eq_norm]
   simp only [completeSeam, Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
     LinearMap.comp_apply] at key
@@ -424,16 +452,18 @@ the computational core of coaugmentation compatibility. -/
 private lemma fNegMid_norm :
     (fNegMid H).hom.toLinearMap
         (Representation.norm (Representation.ofMulAction k G (Fin (0 + 1) → G))
-          (Finsupp.single (fun _ => (1 : G)) 1))
+          (MonoidAlgebra.single (fun _ => (1 : G)) 1))
       = Representation.norm (Representation.ofMulAction k ↥H (Fin (0 + 1) → ↥H))
-          (Finsupp.single (fun _ => (1 : ↥H)) 1) := by
+          (MonoidAlgebra.single (fun _ => (1 : ↥H)) 1) := by
   classical
-  rw [fNegMid_hom]
+  apply MonoidAlgebra.coeff_injective
   refine Finsupp.ext fun (d : Fin (0 + 1) → ↥H) => ?_
+  change (Representation.norm (Representation.ofMulAction k G (Fin (0 + 1) → G))
+      (MonoidAlgebra.single (fun _ => (1 : G)) 1)).coeff (fun i => ((d i : G))) = _
   -- Expand both norms into sums, push the linear `lcomapDomain` through, and evaluate at `d`.
-  simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum,
-    Finsupp.finsetSum_apply, Representation.ofMulAction_single, Finsupp.lcomapDomain_apply,
-    Finsupp.comapDomain_apply, Finsupp.single_apply]
+  simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, 
+    Finsupp.finsetSum_apply, Representation.ofMulAction_single, MonoidAlgebra.coeff_sum,
+    MonoidAlgebra.coeff_single, Finsupp.single_apply]
   -- LHS: `∑_{g:G} [ g•c₀ = ι d ]`; RHS: `∑_{h:↥H} [ h•c₀ = d ]`; each is a
   -- single-element count `= 1`.
   rw [sum_ite_const_eq (k := k) G (fun i => ((d i : ↥H) : G)), sum_ite_const_eq (k := k) ↥H d]

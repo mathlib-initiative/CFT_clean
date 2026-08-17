@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.FiniteRepZeroModelCochain
 import CFT.Foundations.Tate
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -181,7 +183,7 @@ lemma tateNorm_comm (x : (inhomogeneousChains (Rep.res H.subtype A)).X 0) :
   induction x using Finsupp.induction_linear with
   | zero =>
     rw [map_zero, map_zero, map_zero]
-    exact map_zero (cochainEquiv A H 0)
+    exact (map_zero _).symm
   | add p q hp hq =>
     rw [map_add]
     erw [map_add]

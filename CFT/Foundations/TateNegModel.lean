@@ -15,6 +15,8 @@ import Mathlib.RepresentationTheory.Coinvariants
 import Mathlib.RepresentationTheory.Rep.Iso
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -35,7 +37,7 @@ of `((dualStandardComplex k G).X n ⟶ A) ≅ (ofMulAction k G (Fin (n+1) → G)
 
 A `Rep`-morphism out of a permutation module `Rep.ofMulAction k G S` is freely
 determined by its *equivariant value function* on the basis tuples: the map
-`s ↦ f (single s 1)` is an element of
+`s ↦ f (MonoidAlgebra.single s 1)` is an element of
 
   `{ x : S → A // ∀ g s, x (g • s) = A.ρ g (x s) }`,
 
@@ -85,53 +87,59 @@ lemma mem_equivariantValueFun {x : S → A} :
 
 /-- **Permutation-module universal property (value-function form).**  A
 `Rep`-morphism out of the permutation module `k[S] = Rep.ofMulAction k G S` is
-`k`-linearly equivalent to its equivariant value function `s ↦ f (single s 1)`;
+`k`-linearly equivalent to its equivariant value function `s ↦ f (MonoidAlgebra.single s 1)`;
 the inverse extends a value function by `Finsupp.linearCombination`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
 noncomputable def ofMulActionValueEquiv :
     (ofMulAction k G S ⟶ A) ≃ₗ[k] EquivariantValueFun A S where
   toFun f :=
-    ⟨fun s => f.hom (Finsupp.single s (1 : k)), by
+    ⟨fun s => f.hom (MonoidAlgebra.single s (1 : k)), by
       intro g s
-      change f.hom (Finsupp.single (g • s) (1 : k)) = A.ρ g (f.hom (Finsupp.single s (1 : k)))
+      change f.hom (MonoidAlgebra.single (g • s) (1 : k)) = A.ρ g (f.hom (MonoidAlgebra.single s (1
+        : k)))
       have h := Representation.IntertwiningMap.isIntertwining
-        (ρ := (ofMulAction k G S).ρ) (σ := A.ρ) f.hom g (Finsupp.single s (1 : k))
+        (ρ := (ofMulAction k G S).ρ) (σ := A.ρ) f.hom g (MonoidAlgebra.single s (1 : k))
       rwa [Representation.ofMulAction_single] at h⟩
   map_add' f₁ f₂ := by ext s; simp [Rep.add_hom]
   map_smul' c f := by ext s; simp [Rep.smul_hom]
   invFun x := homEquiv.symm <|
-    (Finsupp.linearCombination k (x : S → A)).intertwiningMap_of_isIntertwiningMap
+    (Finsupp.linearCombination k (x : S → A) ∘ₗ
+        (MonoidAlgebra.coeffLinearEquiv k).toLinearMap).intertwiningMap_of_isIntertwiningMap
       (Representation.ofMulAction k G S) A.ρ (by
         intro g v
-        induction v using Finsupp.induction_linear with
+        induction v using MonoidAlgebra.induction_linear with
         | zero => simp
-        | add a b ha hb => simp [ha, hb]
+        | add a b ha hb => simp only [map_add, ha, hb]
         | single s r =>
-          simp only [Representation.ofMulAction_single,
-            Finsupp.linearCombination_single, map_smul, x.2 g s])
+          simp only [Representation.ofMulAction_single]
+          -- `coeffLinearEquiv` of a `single` is a `Finsupp.single` by `rfl`; cross it with `show`
+          change Finsupp.linearCombination k (x : S → A) (Finsupp.single (g • s) r)
+            = A.ρ g (Finsupp.linearCombination k (x : S → A) (Finsupp.single s r))
+          rw [Finsupp.linearCombination_single, Finsupp.linearCombination_single,
+            map_smul, x.2 g s])
   left_inv f := by
     refine homEquiv.injective ?_
     rw [Equiv.apply_symm_apply]
     refine Representation.IntertwiningMap.ext ?_
-    refine Finsupp.lhom_ext (fun s r => ?_)
-    change Finsupp.linearCombination k (fun s => f.hom (Finsupp.single s (1 : k))) _ = _
-    rw [Finsupp.linearCombination_single]
-    change r • f.hom (Finsupp.single s (1 : k)) = f.hom (Finsupp.single s r)
-    rw [← map_smul, Finsupp.smul_single, smul_eq_mul, mul_one]
+    refine MonoidAlgebra.lhom_ext' (fun s => LinearMap.ext_ring ?_)
+    change Finsupp.linearCombination k (fun s => f.hom (MonoidAlgebra.single s (1 : k)))
+      (Finsupp.single s (1 : k)) = _
+    rw [Finsupp.linearCombination_single, one_smul]
+    rfl
   right_inv x := by
     refine Subtype.ext (funext (fun s => ?_))
     change Finsupp.linearCombination k (x : S → A) (Finsupp.single s (1 : k)) = (x : S → A) s
     rw [Finsupp.linearCombination_single, one_smul]
 
 /-- The morphism recovered from an equivariant value function `x` by
-`Rep.ofMulActionValueEquiv A S`'s inverse takes the basis tuple `single s 1` back to
+`Rep.ofMulActionValueEquiv A S`'s inverse takes the basis tuple `MonoidAlgebra.single s 1` back to
 the value `x s`.  This is the pointwise interface used by the reduce compatibility
 lemmas.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
 lemma ofMulActionValueEquiv_symm_hom_single (x : EquivariantValueFun A S) (s : S) :
-    ((ofMulActionValueEquiv A S).symm x).hom (Finsupp.single s (1 : k)) = (x : S → A) s :=
+    ((ofMulActionValueEquiv A S).symm x).hom (MonoidAlgebra.single s (1 : k)) = (x : S → A) s :=
   congrArg (fun (y : EquivariantValueFun A S) => (y : S → A) s)
     ((ofMulActionValueEquiv A S).apply_symm_apply x)
 
@@ -175,7 +183,7 @@ lemma ofMulActionValueEquiv_symm_mapValueFun {A B : Rep k G} {S : Type u} [MulAc
   rw [LinearEquiv.apply_symm_apply]
   refine Subtype.ext (funext fun s => ?_)
   change φ.hom ((x : S → A) s)
-    = ((ofMulActionValueEquiv A S).symm x ≫ φ).hom (Finsupp.single s (1 : k))
+    = ((ofMulActionValueEquiv A S).symm x ≫ φ).hom (MonoidAlgebra.single s (1 : k))
   rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
     ofMulActionValueEquiv_symm_hom_single]
 
@@ -220,13 +228,14 @@ blueprint.tex `foundations:tate-def` (Def. 1.11). -/
 noncomputable def dualityCoinvMap (A : Rep k G) (n : ℕ) :
     (diagonal k G (n + 1) ⟶ A) →ₗ[k]
       ((coinvariantsTensor k G).obj A).obj (diagonal k G (n + 1)) where
-  -- Sum over a single representative per `G`-orbit: the section `{ τ : τ 0 = 1 }`,
+  -- Sum over a MonoidAlgebra.single representative per `G`-orbit: the section `{ τ : τ 0 = 1 }`,
   -- parameterized by `y : Fin n → G` via `Fin.partialProd y` (note
   -- `(Fin.partialProd y) 0 = 1`).  Summing over ALL `τ` overcounts each orbit `|G|`
   -- times, inserting a spurious `|G|` factor and destroying injectivity over general `k`.
   toFun f := ∑ y : Fin n → G,
     coinvariantsTensorMk A (diagonal k G (n + 1))
-      (f.hom (single (Fin.partialProd y) (1 : k))) (single (Fin.partialProd y) (1 : k))
+      (f.hom (MonoidAlgebra.single (Fin.partialProd y) (1 : k))) (MonoidAlgebra.single
+        (Fin.partialProd y) (1 : k))
   map_add' f g := by
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun y _ => ?_
@@ -287,7 +296,7 @@ lemma dualityCoinvMap_ofMulActionValueEquiv_symm (A : Rep k G) (n : ℕ)
       = ∑ y : Fin n → G,
           coinvariantsTensorMk A (diagonal k G (n + 1))
             ((x : (Fin (n + 1) → G) → A) (Fin.partialProd y))
-            (single (Fin.partialProd y) (1 : k)) := by
+            (MonoidAlgebra.single (Fin.partialProd y) (1 : k)) := by
   simp only [dualityCoinvMap, LinearMap.coe_mk, AddHom.coe_mk]
   refine Finset.sum_congr rfl fun y _ => ?_
   rw [Rep.ofMulActionValueEquiv_symm_hom_single]
@@ -306,7 +315,7 @@ lemma reduce_apply (A : Rep k G) (n : ℕ)
             (∑ y : Fin n → G,
               coinvariantsTensorMk A (diagonal k G (n + 1))
                 ((x : (Fin (n + 1) → G) → A) (Fin.partialProd y))
-                (single (Fin.partialProd y) (1 : k)))) := by
+                (MonoidAlgebra.single (Fin.partialProd y) (1 : k)))) := by
   rw [reduce]
   simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
     dualityCoinvMap_ofMulActionValueEquiv_symm]
@@ -329,14 +338,14 @@ lemma coinvariantsTensor_obj_map_hom_coinvariantsTensorMk
 Def. 1.11).  After collapsing each `G`-orbit to its section representative
 `Fin.partialProd y`, the duality reduction is the genuine inhomogeneous chain
 `∑_y ⟦y⟧ ↦ x(Fin.partialProd y)`:
-`reduce A n x = ∑_{y : Fin n → G} single y (x (Fin.partialProd y))`.
+`reduce A n x = ∑_{y : Fin n → G} MonoidAlgebra.single y (x (Fin.partialProd y))`.
 
 This is the perfect self-duality pairing of `k[G^{n+1}]` written down explicitly;
 in particular it exhibits `reduce` as injective. -/
 lemma reduce_apply_single_sum (A : Rep k G) (n : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G)) :
     reduce A n x
-      = ∑ y : Fin n → G, single y ((x : (Fin (n + 1) → G) → A) (Fin.partialProd y)) := by
+      = ∑ y : Fin n → G, Finsupp.single y ((x : (Fin (n + 1) → G) → A) (Fin.partialProd y)) := by
   rw [reduce_apply]
   rw [map_sum]
   erw [map_sum]
@@ -345,14 +354,14 @@ lemma reduce_apply_single_sum (A : Rep k G) (n : ℕ)
   have hd : (fun i => ((Fin.partialProd y) i.castSucc)⁻¹ * (Fin.partialProd y) i.succ) = y :=
     funext fun i => Fin.partialProd_right_inv y i
   rw [coinvariantsTensor_obj_map_hom_coinvariantsTensorMk, diagonalSuccIsoFree_hom_hom_single,
-    h0, hd, coinvariantsTensorMk_apply, coinvariantsTensorFreeLEquiv, LinearEquiv.ofLinear_apply]
+    h0, hd, coinvariantsTensorMk_apply, coinvariantsTensorFreeLEquiv, LinearEquiv.coe_ofLinearMap]
   erw [coinvariantsTensorFreeToFinsupp_mk_tmul_single]
   rw [inv_one, map_one]
   simp
 
 /-- **Injectivity of `reduce`** (blueprint.tex `foundations:tate-def`, Def. 1.11).
 The `k`-linear duality reduction is injective: it is the clean inhomogeneous chain
-`∑_y single y (x (Fin.partialProd y))`, whose `y`-coefficient recovers
+`∑_y MonoidAlgebra.single y (x (Fin.partialProd y))`, whose `y`-coefficient recovers
 `x (Fin.partialProd y)`; since every tuple `τ` lies in the `G`-orbit of some
 `Fin.partialProd y` and `x` is equivariant, these section values determine `x`. -/
 lemma reduce_injective (A : Rep k G) (n : ℕ) :
@@ -406,9 +415,9 @@ noncomputable def normEquivariantLift (A : Rep k G) (m : ℕ)
       = A.ρ g (if g⁻¹ * τ = t 0 then (x : (Fin (m + 1) → G) → A) t else 0)
   rw [hst]
   by_cases h : τ = g * t 0
-  · rw [if_pos h, if_pos (hiff.mpr h)]
+  · rw [ite_eq_left h, ite_eq_left (hiff.mpr h)]
     exact x.2 g t
-  · rw [if_neg h, if_neg (fun hc => h (hiff.mp hc)), map_zero]
+  · rw [ite_eq_right h, ite_eq_right (fun hc => h (hiff.mp hc)), map_zero]
 
 omit [Finite G] in
 @[simp] lemma normEquivariantLift_apply (A : Rep k G) (m : ℕ)
@@ -548,16 +557,16 @@ omit [Finite G] in
 through `diagonalSuccIsoFree` and `coinvariantsTensorFreeLEquiv`.**
 
 The image of a duality basis tensor
-`coinvariantsTensorMk A (diagonal k G (n+1)) a (single τ 1)` (a class in the tensor
+`coinvariantsTensorMk A (diagonal k G (n+1)) a (MonoidAlgebra.single τ 1)` (a class in the tensor
 coinvariants `(A ⊗ k[G^{n+1}])_G`) under the functorial transport
 `((coinvariantsTensor k G).obj A).map (diagonalSuccIsoFree k G n).hom` followed by
 the free-coinvariants identification `coinvariantsTensorFreeLEquiv A (Fin n → G)`
 is the explicit finsupp basis element
-`single (fun i => (τ i.castSucc)⁻¹ * τ i.succ) (A.ρ (τ 0)⁻¹ a)`.
+`MonoidAlgebra.single (fun i => (τ i.castSucc)⁻¹ * τ i.succ) (A.ρ (τ 0)⁻¹ a)`.
 
 This is the termwise bridge invoked by `reduce_chainMap`: it computes
 `reduce`'s transport of one duality summand `⟦ a ⊗ e_τ ⟧` into the inhomogeneous
-chains model, reproducing the `A.ρ (g 0)⁻¹ • single (contract/reindex) …` shape of
+chains model, reproducing the `A.ρ (g 0)⁻¹ • MonoidAlgebra.single (contract/reindex) …` shape of
 `groupHomology.inhomogeneousChains.d_single`.  The reindexing
 `fun i => (τ i.castSucc)⁻¹ * τ i.succ` is exactly the one produced by
 `Rep.diagonalSuccIsoFree` on a basis tuple (see
@@ -568,19 +577,20 @@ lemma coinvariantsTensorFreeLEquiv_map_diagonalSuccIsoFree_coinvariantsTensorMk
     (A : Rep k G) (n : ℕ) (a : A) (τ : Fin (n + 1) → G) :
     Rep.coinvariantsTensorFreeLEquiv A (Fin n → G)
         ((((coinvariantsTensor k G).obj A).map (Rep.diagonalSuccIsoFree k G n).hom).hom
-          (coinvariantsTensorMk A (diagonal k G (n + 1)) a (single τ 1)))
-      = single (fun i => (τ i.castSucc)⁻¹ * τ i.succ) (A.ρ (τ 0)⁻¹ a) := by
+          (coinvariantsTensorMk A (diagonal k G (n + 1)) a (MonoidAlgebra.single τ 1)))
+      = Finsupp.single (fun i => (τ i.castSucc)⁻¹ * τ i.succ) (A.ρ (τ 0)⁻¹ a) := by
   -- Step 1: the functorial transport `((coinvariantsTensor k G).obj A).map φ` pushes the
   -- right tensor factor through `φ.hom`, sending the basis tensor `⟦ a ⊗ e_τ ⟧` to
   -- `⟦ a ⊗ φ.hom (e_τ) ⟧`.
   have hmap :
       (((coinvariantsTensor k G).obj A).map (Rep.diagonalSuccIsoFree k G n).hom).hom
-          (coinvariantsTensorMk A (diagonal k G (n + 1)) a (single τ (1 : k)))
+          (coinvariantsTensorMk A (diagonal k G (n + 1)) a (MonoidAlgebra.single τ (1 : k)))
         = coinvariantsTensorMk A (free k G (Fin n → G)) a
-            ((Rep.diagonalSuccIsoFree k G n).hom.hom (single τ (1 : k))) := rfl
-  -- Step 2: compute `φ.hom (single τ 1)` on the basis tuple.
+            ((Rep.diagonalSuccIsoFree k G n).hom.hom (MonoidAlgebra.single τ (1 : k))) := rfl
+  -- Step 2: compute `φ.hom (MonoidAlgebra.single τ 1)` on the basis tuple.
   rw [hmap, diagonalSuccIsoFree_hom_hom_single]
-  -- Step 3: apply the free-coinvariants identification on a `single _ (single _ _)` tensor.
+  -- Step 3: apply the free-coinvariants identification on a `MonoidAlgebra.single _
+  -- (MonoidAlgebra.single _ _)` tensor.
   erw [coinvariantsTensorFreeToFinsupp_mk_tmul_single, one_smul]
 
 /-- **`reduce` agrees with the degreewise Tate-duality equivalence.**  Composing
@@ -588,7 +598,7 @@ lemma coinvariantsTensorFreeLEquiv_map_diagonalSuccIsoFree_coinvariantsTensorMk
 recovers exactly the negative-bridge Tate duality map `dualHomChainsXEquiv`
 (`CFT/Foundations/CompleteResolutionTateBridge.lean`).  Both compute the same
 finitely-supported chain: the `y`-coefficient is `f`'s value on the section basis
-tuple `single (Fin.partialProd y) 1` (via `diagonalHomEquiv_apply` on one side and
+tuple `MonoidAlgebra.single (Fin.partialProd y) 1` (via `diagonalHomEquiv_apply` on one side and
 the permutation-module value function on the other).  This lets `reduce_chainMap`
 reuse the already-proved chain-map naturality `dualHomChainsXIso_symm_comm`.
 
@@ -600,14 +610,14 @@ lemma reduce_dualStandardComplexValueEquiv (A : Rep k G) (n : ℕ)
   rw [reduce_apply_single_sum]
   refine Finsupp.ext (fun y0 => ?_)
   have hL : (∑ y : Fin n → G,
-        single y ((dualStandardComplexValueEquiv A n f : (Fin (n + 1) → G) → A)
+        Finsupp.single y ((dualStandardComplexValueEquiv A n f : (Fin (n + 1) → G) → A)
           (Fin.partialProd y))) y0
       = (dualStandardComplexValueEquiv A n f : (Fin (n + 1) → G) → A)
           (Fin.partialProd y0) := by
     simp [Finset.sum_apply', Finsupp.single_apply, Finset.sum_ite_eq']
   rw [hL]
   change (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A) f).hom
-        (single (Fin.partialProd y0) (1 : k)) = _
+        (MonoidAlgebra.single (Fin.partialProd y0) (1 : k)) = _
   rw [dualHomChainsXEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     Finsupp.linearEquivFunOnFinite_symm_apply, diagonalHomEquiv_apply]
 
@@ -708,7 +718,7 @@ function vanishes:
 
   `∑ p, ∑ h, (-1)^p • x (Fin.insertNth p h c) = 0`  for every `c : Fin n → G`.
 
-This is the general-`j` replacement for the single norm-kernel identity
+This is the general-`j` replacement for the MonoidAlgebra.single norm-kernel identity
 `∑ τ · x = 0` (`CFT.Cup.sum_rho_eq_zero_of_normCoinvariants_eq_zero`, the `j = 1`
 case) and is consumed by `tateNegCupCochain_isCocycle`.
 
@@ -726,7 +736,8 @@ theorem IsCompleteResolutionCocycle.insertNth_sum (A : Rep k G) (n : ℕ) [NeZer
         (-1 : k) ^ (p : ℕ) • (x : (Fin (n + 1) → G) → A) (Fin.insertNth p h c)) = 0 := by
   classical
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
-  -- the `Rep`-morphism `g₀ : k[G^{m+2}] ⟶ A` recovered from `x` (value `x s` on `single s 1`)
+  -- the `Rep`-morphism `g₀ : k[G^{m+2}] ⟶ A` recovered from `x` (value `x s` on
+  -- `MonoidAlgebra.single s 1`)
   set g₀ := (Rep.ofMulActionValueEquiv A (Fin (m + 1 + 1) → G)).symm x with hg₀
   -- the cochain morphism `(valueEquiv).symm x` factors as `xIso.hom ≫ g₀`
   have hf : (dualStandardComplexValueEquiv A (m + 1)).symm x
@@ -740,21 +751,21 @@ theorem IsCompleteResolutionCocycle.insertNth_sum (A : Rep k G) (n : ℕ) [NeZer
   rw [IsCompleteResolutionCocycle, hprev, hf] at hx
   -- rewrite each value `x s` back through `g₀`
   have hval : ∀ s : Fin (m + 1 + 1) → G, (x : (Fin (m + 1 + 1) → G) → A) s
-      = g₀.hom (Finsupp.single s (1 : k)) := fun s => by
+      = g₀.hom (MonoidAlgebra.single s (1 : k)) := fun s => by
     rw [hg₀, Rep.ofMulActionValueEquiv_symm_hom_single]
   simp_rw [hval]
   -- pull the finite sum and the signs inside the `k`-linear map `g₀.hom`
   rw [show (∑ p : Fin (m + 1 + 1), ∑ h : G,
-        (-1 : k) ^ (p : ℕ) • g₀.hom (Finsupp.single (Fin.insertNth p h c) (1 : k)))
+        (-1 : k) ^ (p : ℕ) • g₀.hom (MonoidAlgebra.single (Fin.insertNth p h c) (1 : k)))
       = g₀.hom (∑ p : Fin (m + 1 + 1), ∑ h : G,
-          Finsupp.single (Fin.insertNth p h c) ((-1 : k) ^ (p : ℕ))) from ?_]
-  · -- the inner sum is exactly the conjugated transpose differential on `single c 1`
+          MonoidAlgebra.single (Fin.insertNth p h c) ((-1 : k) ^ (p : ℕ))) from ?_]
+  · -- the inner sum is exactly the conjugated transpose differential on `MonoidAlgebra.single c 1`
     rw [← dualStandardComplex_xIso_conj_d m c]
     -- fold `g₀` into the composite and use the cocycle relation
     have hz : ((((dualStandardComplex_xIso k G m).inv ≫
           (dualStandardComplex k G).d m (m + 1) ≫
             (dualStandardComplex_xIso k G (m + 1)).hom) ≫ g₀).hom)
-          (Finsupp.single c (1 : k)) = 0 := by
+          (MonoidAlgebra.single c (1 : k)) = 0 := by
       simp only [Category.assoc, hx, Limits.comp_zero, Rep.zero_hom]
       rfl
     simpa only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] using hz
@@ -762,7 +773,8 @@ theorem IsCompleteResolutionCocycle.insertNth_sum (A : Rep k G) (n : ℕ) [NeZer
     refine Finset.sum_congr rfl fun p _ => ?_
     rw [map_sum]
     refine Finset.sum_congr rfl fun h _ => ?_
-    rw [← map_smul, Finsupp.smul_single, smul_eq_mul, mul_one]
+    rw [← map_smul]
+    simp []
 
 /-- **The dual complete-resolution differential `d*` applied to the lift `F`.**
 Starting from a cocycle value function `x` at negative degree `-((n+1)+1)` and its
@@ -843,12 +855,12 @@ lemma dualDiffLift_hom_comp_normHom (A : Rep k G) (n : ℕ) [NeZero n]
   apply Subtype.ext
   funext c
   have hlhs : (((Rep.ofMulActionValueEquiv (ind A) (Fin (n + 1) → G)).symm
-        (dualDiffLift A n x) ≫ normHom A).hom (Finsupp.single c (1 : k)))
+        (dualDiffLift A n x) ≫ normHom A).hom (MonoidAlgebra.single c (1 : k)))
       = (normHom A).hom (((Rep.ofMulActionValueEquiv (ind A) (Fin (n + 1) → G)).symm
-          (dualDiffLift A n x)).hom (Finsupp.single c (1 : k))) := by
+          (dualDiffLift A n x)).hom (MonoidAlgebra.single c (1 : k))) := by
     rw [Rep.hom_comp]; rfl
   change (((Rep.ofMulActionValueEquiv (ind A) (Fin (n + 1) → G)).symm
-        (dualDiffLift A n x) ≫ normHom A).hom (Finsupp.single c (1 : k))) = 0
+        (dualDiffLift A n x) ≫ normHom A).hom (MonoidAlgebra.single c (1 : k))) = 0
   rw [hlhs, Rep.ofMulActionValueEquiv_symm_hom_single, normHom_hom_dualDiffLift A n x hx]
 
 /-- **The seam-shifted value function `x' = d* F` on `shiftDown A = ker ν`.**
@@ -888,7 +900,7 @@ lemma kernel_ι_dualDiffShiftLift (A : Rep k G) (n : ℕ) [NeZero n]
   have key := Limits.kernel.lift_ι (normHom A)
       ((Rep.ofMulActionValueEquiv (ind A) (Fin (n + 1) → G)).symm (dualDiffLift A n x))
       (dualDiffLift_hom_comp_normHom A n x hx)
-  have hcomp := congrArg (fun f : _ ⟶ ind A => f.hom (Finsupp.single c (1 : k))) key
+  have hcomp := congrArg (fun f : _ ⟶ ind A => f.hom (MonoidAlgebra.single c (1 : k))) key
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at hcomp
   rw [Rep.ofMulActionValueEquiv_symm_hom_single] at hcomp
   exact hcomp
@@ -1210,7 +1222,8 @@ theorem IsCompleteResolutionCoboundary.map {A B : Rep k G} {n : ℕ}
 Def. 1.11).  The duality reduction commutes with coefficient change: reducing the
 transported value function `mapValueFun φ x` equals applying the coefficient map
 `φ.hom` termwise (`Finsupp.mapRange`) to `reduce A n x`.  Via
-`reduce_apply_single_sum` both sides are `∑_y single y (φ.hom (x (partialProd y)))`. -/
+`reduce_apply_single_sum` both sides are `∑_y MonoidAlgebra.single y (φ.hom (x (partialProd y)))`.
+-/
 lemma reduce_mapValueFun {A B : Rep k G} (φ : A ⟶ B) (n : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G)) :
     reduce B n (Rep.mapValueFun φ x)

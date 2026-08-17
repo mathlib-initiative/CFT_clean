@@ -5,6 +5,8 @@ Authors: CFT contributors
 -/
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Projective-resolution comparison handle for `groupHomologyIso`
 

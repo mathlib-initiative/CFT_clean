@@ -8,6 +8,8 @@ import CFT.Foundations.ShapiroHomologyIsoOpCancelUp
 import CFT.Foundations.ShapiroNaturalityCore
 import CFT.Foundations.ShapiroRestrictedHomConnectData
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -346,7 +348,6 @@ theorem homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv (H : Subgroup G) [Fin
               (restrictedStdLinearYonedaIsoNaturalityEndpoint H B).inv n := by
   rw [ThetaStdCoef_eq_naturalityEndpoint_inv, HomologicalComplex.homologyMap_comp,
     HomologicalComplex.homologyMap_comp]
-  rfl
 
 /-- **The residual reconciliation on homology (deliverable of piece (3)).**  For
 `n ≥ 1`, the ratio the parent residual assembly must substitute: the ℤ
@@ -375,7 +376,6 @@ theorem homologyMap_coefTransport_reindex_eq_naturalityEndpoint_inv (H : Subgrou
           ≫ HomologicalComplex.homologyMap
               (restrictedStdLinearYonedaIsoNaturalityEndpoint H B).inv n := by
   rw [homologyMap_coefTransport_reindex, homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv]
-  rfl
 
 /-! ## The `barCmpLift` H-side leg as a `ConnectData.map`, and its ℤ→ℕ positive reindex
 

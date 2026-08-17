@@ -7,6 +7,8 @@ import CFT.Foundations.ShapiroGlue
 import CFT.Foundations.SubtypeBarComparison
 import CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel
 
+set_option backward.isDefEq.respectTransparency false
+
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -113,6 +115,7 @@ lemma barResolution_augmentation_isoInv (z : (Rep.standardComplex k G).X 0) :
 
 omit [Finite G] in
 set_option backward.isDefEq.respectTransparency false in
+set_option maxRecDepth 4000 in
 /-- **The std-side change-of-group chain map lifts the identity.**  In degree `0`
 the augmentations are compatible:
 `(stdChangeOfGroupChainMap H).f 0 ≫ (shRes H).π.f 0 = (barResolution k ↥H).π.f 0`.
@@ -135,8 +138,8 @@ theorem stdChangeOfGroupChainMap_lifts_id (H : Subgroup G) :
   -- factor 1: ↥H bar↔standard comparison sends the bar generator to the standard
   -- generator `single (fun _ => 1) 1`.
   have hf1 : ((Rep.barComplex.isoStandardComplex k ↥H).hom.f 0).hom
-        (single x (single (1 : ↥H) 1))
-      = single (fun _ : Fin 1 => (1 : ↥H)) (1 : k) := by
+        (single x (MonoidAlgebra.single (1 : ↥H) 1))
+      = MonoidAlgebra.single (fun _ : Fin 1 => (1 : ↥H)) (1 : k) := by
     simp only [Rep.barComplex.isoStandardComplex,
       HomologicalComplex.Hom.isoOfComponents_hom_f, Iso.symm_hom]
     exact diagonalSuccIsoFree_inv_single_gen x
@@ -148,12 +151,12 @@ theorem stdChangeOfGroupChainMap_lifts_id (H : Subgroup G) :
   simp only [shRes, Functor.mapProjectiveResolution_π, HomologicalComplex.comp_f,
     Functor.mapHomologicalComplex_map_f, Rep.hom_comp,
     Representation.IntertwiningMap.comp_apply]
-  simp only [Rep.hom_ofHom, HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
+  simp only [HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
     Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   change ((Rep.barResolution k G).π.f 0).hom
       (((Rep.barComplex.isoStandardComplex k G).inv.f 0).hom
-        (single (⇑H.subtype ∘ (fun _ : Fin 1 => (1 : ↥H))) (1 : k)))
-    = ((Rep.barResolution k ↥H).π.f 0).hom (single x (single (1 : ↥H) 1))
+        (MonoidAlgebra.single (⇑H.subtype ∘ (fun _ : Fin 1 => (1 : ↥H))) (1 : k)))
+    = ((Rep.barResolution k ↥H).π.f 0).hom (single x (MonoidAlgebra.single (1 : ↥H) 1))
   -- factor 3 + G augmentation collapses to the G-standard counit.
   rw [barResolution_augmentation_isoInv, barResolution_augmentation_single]
   -- LHS: `ε (single _ 1) = 1`.

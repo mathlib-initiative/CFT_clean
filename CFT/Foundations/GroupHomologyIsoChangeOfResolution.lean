@@ -6,6 +6,8 @@ Authors: CFT contributors
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 import CFT.Foundations.ShapiroGlueHomology
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # `groupHomologyIso` change-of-resolution at the chains/cycles level
 
@@ -76,11 +78,10 @@ lemma groupHomologyIso_inv_eq (A : Rep k H) (n : ℕ)
         ≫ HomologicalComplex.homologyMap (inhomogeneousChainsIso A).inv n := by
   have comm : (resolutionToBar (H := H) P).f 0 ≫ (barResolution k H).π.f 0 = P.π.f 0 := by
     simp only [resolutionToBar]
-    simpa using ProjectiveResolution.lift_commutes_zero (𝟙 _) P (barResolution k H)
+    simp
   rw [groupHomologyIso_inv_eq_barResolution A P (resolutionToBar P) comm n,
     groupHomologyIso_barResolution_inv]
   -- Both sides are identical up to the defeq (barResolution k H).complex = barComplex k H
   -- middle-object seam; close it at default transparency.
-  rfl
 
 end CFT.Foundations

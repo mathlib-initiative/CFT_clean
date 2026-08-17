@@ -6,6 +6,8 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel
 import CFT.Foundations.TateCorRestrictedRelabel
 
+set_option backward.isDefEq.respectTransparency false
+
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -110,8 +112,8 @@ theorem restrRelabelHomComplexXIso_comm (e : G₁ ≃* G₂) (H₂ : Subgroup G�
       = ((((linearYoneda k (Rep k ↥H₂)).obj B).mapHomologicalComplex _).obj
             ((completeStandardResolutionRestricted (k := k) H₂).complex.op)).d i j
         ≫ (restrRelabelHomComplexXIso e H₂ B j).hom := by
-  letI : Fintype ↥H₂ := Fintype.ofFinite _
-  letI : Fintype ↥(H₂.comap e.toMonoidHom) := Fintype.ofFinite _
+  let : Fintype ↥H₂ := Fintype.ofFinite _
+  let : Fintype ↥(H₂.comap e.toMonoidHom) := Fintype.ofFinite _
   set φi := restrRelabelResX (k := k) e H₂ i with hφi
   set φj := restrRelabelResX (k := k) e H₂ j with hφj
   have h : (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
@@ -260,7 +262,6 @@ theorem relabelTransportLift_covers (e : G₁ ≃* G₂) (H₂ : Subgroup G₂)
     erw [← Category.assoc, hStdCoaug, ← Category.assoc, hgCoaugRes]
     exact hRestrCoaug
 
-set_option backward.isDefEq.respectTransparency true in
 /-- **The relabel Hom-complex square for the transported lift.**  Obligation split
 to child `profinite-cohom-18-5-2-1-2-2-1-2-1-1-2-5`.  Both Hom-complex relabel isos
 are built via the same engine `homRelabelEquiv e'` (`.hom f = φ.inv ≫

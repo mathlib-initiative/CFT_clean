@@ -40,9 +40,9 @@ lemma homologyMap_comp_homologyIsoSc'_hom (f : K ⟶ L)
     intro M
     dsimp only [HomologicalComplex.homologyIsoSc', HomologicalComplex.isoSc',
       HomologicalComplex.homologyFunctorIso']
-    simp only [ShortComplex.homologyMapIso_hom, Iso.app_hom, Iso.trans_hom, NatTrans.comp_app,
-      HomologicalComplex.homologyFunctorIso, Iso.refl_hom, NatTrans.id_app,
-      Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, ShortComplex.homologyFunctor_map]
+    simp only [ShortComplex.homologyMapIso_hom, Iso.app_hom, 
+      HomologicalComplex.homologyFunctorIso, 
+      ]
     exact (Category.id_comp _).symm
   have hnat := (HomologicalComplex.homologyFunctorIso' C c i j l hi hl).hom.naturality f
   simp only [Functor.comp_map, HomologicalComplex.homologyFunctor_map,

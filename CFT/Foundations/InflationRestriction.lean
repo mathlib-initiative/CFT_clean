@@ -125,8 +125,8 @@ theorem res_eq_top_comp :
 transport `eqToHom` reconciles `res A K` and `res A K'`. -/
 theorem res_eqToHom_transport {K K' : Subgroup G} (h : K = K') :
     res A K n ≫
-        eqToHom (show cohomology (Rep.res K.subtype A) n
-          = cohomology (Rep.res K'.subtype A) n by rw [h])
+        eqToHom (show groupCohomology (Rep.res K.subtype A) n
+          = groupCohomology (Rep.res K'.subtype A) n by rw [h])
       = res A K' n := by
   subst h; simp
 
@@ -135,8 +135,8 @@ subgroup: `eqToHom (K₁ = K₂) ≫ res^{K₂}_J = res^{K₁}_J` (both realised
 `groupCohomology.map` of the inclusion of `J`). -/
 theorem eqToHom_comp_map_inclusion {J K₁ K₂ : Subgroup G} (hK : K₁ = K₂)
     (h₁ : J ≤ K₁) (h₂ : J ≤ K₂) :
-    eqToHom (show cohomology (Rep.res K₁.subtype A) n
-          = cohomology (Rep.res K₂.subtype A) n by rw [hK]) ≫
+    eqToHom (show groupCohomology (Rep.res K₁.subtype A) n
+          = groupCohomology (Rep.res K₂.subtype A) n by rw [hK]) ≫
         groupCohomology.map (Subgroup.inclusion h₂) (𝟙 (Rep.res J.subtype A)) n
       = groupCohomology.map (Subgroup.inclusion h₁) (𝟙 (Rep.res J.subtype A)) n := by
   subst hK; simp
@@ -173,7 +173,7 @@ class `res^G_H x` is fixed by the `G/H`-action `σ_*`, i.e. it lies in
 `(conjQuotientRepresentation A H 1).invariants`. Elementwise form of
 `res_comp_conjEndo`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); foundations:conj (Prop. 1.18)
-theorem res_mem_invariants (x : cohomology A 1) :
+theorem res_mem_invariants (x : groupCohomology A 1) :
     (res A H 1).hom x ∈ (conjQuotientRepresentation A H 1).invariants := by
   rw [Representation.mem_invariants]
   intro g
@@ -181,7 +181,7 @@ theorem res_mem_invariants (x : cohomology A 1) :
   | H σ =>
     rw [conjQuotientRepresentation_mk]
     have h := congrArg
-      (fun m : cohomology A 1 ⟶ cohomology (Rep.res H.subtype A) 1 => m.hom x)
+      (fun m : groupCohomology A 1 ⟶ groupCohomology (Rep.res H.subtype A) 1 => m.hom x)
       (res_comp_conjEndo A H σ 1)
     simpa using h
 
@@ -192,7 +192,7 @@ five-term inflation–restriction sequence, now landing in its true target, the
 `G/H`-invariants domain. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
 noncomputable def resToInvariants (A : Rep k G) (H : Subgroup G) [H.Normal] :
-    cohomology A 1 →ₗ[k] (conjQuotientRepresentation A H 1).invariants where
+    groupCohomology A 1 →ₗ[k] (conjQuotientRepresentation A H 1).invariants where
   toFun x := ⟨(res A H 1).hom x, res_mem_invariants A H x⟩
   map_add' x y := by
     apply Subtype.ext
@@ -339,15 +339,16 @@ theorem conjCocycle_one (x : cocycles₁ (Rep.res H.subtype A)) :
 
 open groupCohomology in
 /-- Transport of a degree-`1` cohomology class along an equality of subgroups
-`K = H`: the `eqToHom` (from `cohomology (A|_K) 1 = cohomology (A|_H) 1`) sends
+`K = H`: the `eqToHom` (from `groupCohomology (A|_K) 1 = groupCohomology (A|_H) 1`)
+sends
 the class of a cocycle `w` over `K` to the class of any cocycle `v` over `H` that
 agrees with `w` pointwise (under the coercions `K → G ← H`). -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — subgroup transport of a degree-1 class
 private theorem H1π_eqToHom_transport {K : Subgroup G} (hK : K = H)
     (w : cocycles₁ (Rep.res K.subtype A)) (v : cocycles₁ (Rep.res H.subtype A))
     (hwv : ∀ τ : K, (w : K → A.V) τ = (v : H → A.V) ⟨(τ : G), hK ▸ τ.2⟩) :
-    (eqToHom (show cohomology (Rep.res K.subtype A) 1
-        = cohomology (Rep.res H.subtype A) 1 by rw [hK])).hom
+    (eqToHom (show groupCohomology (Rep.res K.subtype A) 1
+        = groupCohomology (Rep.res H.subtype A) 1 by rw [hK])).hom
         (H1π (Rep.res K.subtype A) w)
       = H1π (Rep.res H.subtype A) v := by
   subst hK
@@ -1133,7 +1134,7 @@ i.e. `im(tg) = ker(inf₂)`.
 Note on the coefficient bridge: the codomain of `transgression` is
 `groupCohomology.H2 (A.quotientToInvariants H)`, which is by definition
 (`groupCohomology.H2` is an abbreviation for `groupCohomology _ 2`) the same
-object as `cohomology (A.quotientToInvariants H) 2 = groupCohomology _ 2` that is
+object as `groupCohomology (A.quotientToInvariants H) 2`, which is
 the source of `inf A H 2`; so the composite is well-typed without an extra
 isomorphism transport (the `H2Iso` mentioned in the task refers to a different
 left-homology presentation and is not needed here). -/
@@ -1156,7 +1157,7 @@ noncomputable def tgInfComplex : ShortComplex (ModuleCat k) :=
   ShortComplex.mk
     (ModuleCat.ofHom (transgression A H) :
       ModuleCat.of k (conjQuotientRepresentation A H 1).invariants ⟶
-        cohomology (A.quotientToInvariants H) 2)
+        groupCohomology (A.quotientToInvariants H) 2)
     (inf A H 2)
     (by
       -- `im(tg) ⊆ ker(inf₂)`: applied to any class `ξ`, `tg ξ` is a raw
@@ -1180,7 +1181,7 @@ let `v := c₀(1, 1)` and subtract the coboundary `∂e` of the constant
 `c₀`, so it represents the same class. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29, degree 2) — normalized 2-cocycle
 theorem exists_normalized_representative {Q : Type u} [Group Q] (M : Rep k Q)
-    (ξ' : cohomology M 2) :
+    (ξ' : groupCohomology M 2) :
     ∃ c : cocycles₂ M, H2π M c = ξ' ∧ (c : Q × Q → M.V) (1, 1) = 0 := by
   obtain ⟨c₀, hc₀⟩ := (ModuleCat.epi_iff_surjective (H2π M)).1 inferInstance ξ'
   -- the constant 1-cochain `e ≡ v`, `v := c₀(1,1)`
@@ -1454,12 +1455,12 @@ noncomputable def conjInvariantsDimShiftEquiv (n : ℕ) (hn : 0 < n) :
   -- The connecting iso as a `k`-linear equivalence `Hⁿ(H, A₁) ≃ₗ Hⁿ⁺¹(H, A)`,
   -- built directly from the categorical inverse so that `apply`/`symm` unfold to
   -- `les_δ.hom` / `(inv les_δ).hom` definitionally.
-  let d : (cohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n ⟶
-      cohomology (Rep.res H.subtype A) (n + 1)) :=
+  let d : (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n ⟶
+      groupCohomology (Rep.res H.subtype A) (n + 1)) :=
     les_δ (shiftUpShortComplex_res_shortExact.{u, u} A H) n (n + 1) rfl
   haveI hiso : IsIso d := shiftUp_δ_iso A H n hn
-  let e0 : (cohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n) ≃ₗ[k]
-      (cohomology (Rep.res H.subtype A) (n + 1)) :=
+  let e0 : (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n) ≃ₗ[k]
+      (groupCohomology (Rep.res H.subtype A) (n + 1)) :=
     LinearEquiv.ofLinearMap d.hom (inv d).hom
       (by rw [← ModuleCat.hom_comp, IsIso.inv_hom_id]; rfl)
       (by rw [← ModuleCat.hom_comp, IsIso.hom_inv_id]; rfl)
@@ -1485,8 +1486,8 @@ noncomputable def conjInvariantsDimShiftEquiv (n : ℕ) (hn : 0 < n) :
   -- `e0.symm` is definitionally `(inv d).hom`, so `key` applied at `x` is exactly
   -- the required equivariance of `e0.symm`.
   have hx := congrArg
-    (fun φ : cohomology (Rep.res H.subtype A) (n + 1) ⟶
-        cohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n => φ.hom x) key
+    (fun φ : groupCohomology (Rep.res H.subtype A) (n + 1) ⟶
+        groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n => φ.hom x) key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hx
   exact hx
 
@@ -1867,7 +1868,7 @@ cocycle identity of `X`), the extended cochain `y` equals `X` itself, so
 `∂y = ∂X = 0`; hence the `G/H`-`2`-cocycle `c` is identically zero and its class
 `tg (resToInvariants x)` vanishes. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — tg ∘ res = 0
-theorem transgression_resToInvariants (x : cohomology A 1) :
+theorem transgression_resToInvariants (x : groupCohomology A 1) :
     transgression A H (resToInvariants A H x) = 0 := by
   -- a genuine `G`-cocycle `X` representing `x`
   obtain ⟨X, hX⟩ := (ModuleCat.epi_iff_surjective (H1π A)).1 inferInstance x
@@ -1955,11 +1956,11 @@ transgression `CFT.Foundations.transgression`. -/
 noncomputable def resTgComplex : ShortComplex (ModuleCat k) :=
   ShortComplex.mk
     (ModuleCat.ofHom (resToInvariants A H) :
-      cohomology A 1 ⟶
+      groupCohomology A 1 ⟶
         ModuleCat.of k (conjQuotientRepresentation A H 1).invariants)
     (ModuleCat.ofHom (transgression A H) :
       ModuleCat.of k (conjQuotientRepresentation A H 1).invariants ⟶
-        cohomology (A.quotientToInvariants H) 2)
+        groupCohomology (A.quotientToInvariants H) 2)
     (by
       refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
       simp only [ModuleCat.hom_comp, ModuleCat.hom_zero,
@@ -2137,7 +2138,7 @@ for every class `x : Hⁿ(G, A)` the restricted class `resⁿ x` is fixed by the
 `G/H`-action, i.e. it lies in `(conjQuotientRepresentation A H n).invariants`.
 Elementwise form of `res_comp_conjEndo` (which is already general in `n`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); foundations:conj (Prop. 1.18)
-theorem res_mem_invariantsHigher (n : ℕ) (x : cohomology A n) :
+theorem res_mem_invariantsHigher (n : ℕ) (x : groupCohomology A n) :
     (res A H n).hom x ∈ (conjQuotientRepresentation A H n).invariants := by
   -- Degree-`n` copy of `res_mem_invariants`: `res_comp_conjEndo` is already
   -- general in `n`, so the same elementwise argument works verbatim.
@@ -2147,7 +2148,7 @@ theorem res_mem_invariantsHigher (n : ℕ) (x : cohomology A n) :
   | H σ =>
     rw [conjQuotientRepresentation_mk]
     have h := congrArg
-      (fun m : cohomology A n ⟶ cohomology (Rep.res H.subtype A) n => m.hom x)
+      (fun m : groupCohomology A n ⟶ groupCohomology (Rep.res H.subtype A) n => m.hom x)
       (res_comp_conjEndo A H σ n)
     simpa using h
 
@@ -2159,7 +2160,7 @@ five-term inflation–restriction sequence, landing in its true target, the
 `G/H`-invariants domain `(conjQuotientRepresentation A H n).invariants`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
 noncomputable def resToInvariantsHigher (n : ℕ) :
-    cohomology A n →ₗ[k] (conjQuotientRepresentation A H n).invariants where
+    groupCohomology A n →ₗ[k] (conjQuotientRepresentation A H n).invariants where
   toFun x := ⟨(res A H n).hom x, res_mem_invariantsHigher A H n x⟩
   map_add' x y := by
     apply Subtype.ext
@@ -2201,9 +2202,9 @@ noncomputable def infResComplexHigher (n : ℕ) (hn : 1 ≤ n)
     ShortComplex (ModuleCat k) :=
   ShortComplex.mk
     (inf A H n :
-      cohomology (A.quotientToInvariants H) n ⟶ cohomology A n)
+      groupCohomology (A.quotientToInvariants H) n ⟶ groupCohomology A n)
     (ModuleCat.ofHom (resToInvariantsHigher A H n) :
-      cohomology A n ⟶
+      groupCohomology A n ⟶
         ModuleCat.of k (conjQuotientRepresentation A H n).invariants)
     (by
       -- `res ∘ inf = 0`: since `inf ≡ map (mk' H)` and `res ≡ map H.subtype`, the
@@ -2217,9 +2218,9 @@ noncomputable def infResComplexHigher (n : ℕ) (hn : 1 ≤ n)
           map_one_succ_eq_zero]
       refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
       apply Subtype.ext
-      change (res A H (m + 1)).hom ((inf A H (m + 1)).hom x) = (0 : cohomology _ _)
+      change (res A H (m + 1)).hom ((inf A H (m + 1)).hom x) = (0 : groupCohomology _ _)
       have hx : (inf A H (m + 1) ≫ res A H (m + 1)).hom x
-          = (0 : cohomology _ _ ⟶ cohomology _ _).hom x := by rw [hz]
+          = (0 : groupCohomology _ _ ⟶ groupCohomology _ _).hom x := by rw [hz]
       simpa using hx)
 
 /-- **Restriction/δ dimension-shift compatibility square** (blueprint.tex
@@ -2247,16 +2248,16 @@ taking underlying values through the invariants inclusion reduces the claim to
 the `res`/`δ_H` square. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — res/δ dimension-shift square
 theorem conjInvariantsDimShiftEquiv_resToInvariantsHigher (n : ℕ) (hn : 0 < n)
-    (y : cohomology (shiftUp.{u, u} A) n) :
+    (y : groupCohomology (shiftUp.{u, u} A) n) :
     (conjInvariantsDimShiftEquiv A H n hn) (resToInvariantsHigher A H (n + 1)
         ((les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl).hom y))
       = resToInvariantsHigher (shiftUp.{u, u} A) H n y := by
   -- Single-step dimension-shift connecting maps as clean-typed `let`s so their
   -- `IsIso` witnesses (and `inv d`) resolve by exact match.
-  let d : cohomology (Rep.res H.subtype (shiftUp A)) n
-        ⟶ cohomology (Rep.res H.subtype A) (n + 1) :=
+  let d : groupCohomology (Rep.res H.subtype (shiftUp A)) n
+        ⟶ groupCohomology (Rep.res H.subtype A) (n + 1) :=
     les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
-  let dG : cohomology (shiftUp A) n ⟶ cohomology A (n + 1) :=
+  let dG : groupCohomology (shiftUp A) n ⟶ groupCohomology A (n + 1) :=
     les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
   have hd : IsIso d := shiftUp_δ_iso A H n hn
   have hdG : IsIso dG := shiftUp_δ_G_iso A n hn
@@ -2297,7 +2298,7 @@ theorem transgressionHigher_resToInvariantsHigher (H : Subgroup G) [H.Normal] :
     (A : Rep k G) → (n : ℕ) → (hn : 1 ≤ n) →
     (hvanish : ∀ i, 1 ≤ i → i ≤ n - 1 →
       CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i)) →
-    (x : cohomology A n) →
+    (x : groupCohomology A n) →
     transgressionHigher A H n hn hvanish (resToInvariantsHigher A H n x) = 0
   | _, 0, hn, _, _ => absurd hn (by omega)
   | A, 1, hn, hvanish, x => by
@@ -2314,10 +2315,10 @@ theorem transgressionHigher_resToInvariantsHigher (H : Subgroup G) [H.Normal] :
       -- Single-step dimension-shift connecting maps as clean-typed `let`s (as in
       -- `conjInvariantsDimShiftEquiv`), so that `inv d` / `inv dG` resolve their
       -- `IsIso` witnesses reliably.
-      let d : cohomology (Rep.res H.subtype (shiftUp A)) (m + 1)
-            ⟶ cohomology (Rep.res H.subtype A) (m + 2) :=
+      let d : groupCohomology (Rep.res H.subtype (shiftUp A)) (m + 1)
+            ⟶ groupCohomology (Rep.res H.subtype A) (m + 2) :=
         les_δ (shiftUpShortComplex_res_shortExact A H) (m + 1) (m + 2) rfl
-      let dG : cohomology (shiftUp A) (m + 1) ⟶ cohomology A (m + 2) :=
+      let dG : groupCohomology (shiftUp A) (m + 1) ⟶ groupCohomology A (m + 2) :=
         les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl
       have hd : IsIso d := shiftUp_δ_iso A H (m + 1) (by omega)
       have hdG : IsIso dG := shiftUp_δ_G_iso A (m + 1) (by omega)
@@ -2359,11 +2360,11 @@ noncomputable def resTgComplexHigher (n : ℕ) (hn : 1 ≤ n)
     ShortComplex (ModuleCat k) :=
   ShortComplex.mk
     (ModuleCat.ofHom (resToInvariantsHigher A H n) :
-      cohomology A n ⟶
+      groupCohomology A n ⟶
         ModuleCat.of k (conjQuotientRepresentation A H n).invariants)
     (ModuleCat.ofHom (transgressionHigher A H n hn hvanish) :
       ModuleCat.of k (conjQuotientRepresentation A H n).invariants ⟶
-        cohomology (A.quotientToInvariants H) (n + 1))
+        groupCohomology (A.quotientToInvariants H) (n + 1))
     (by
       refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
       exact transgressionHigher_resToInvariantsHigher H A n hn hvanish x)
@@ -2445,9 +2446,9 @@ noncomputable def tgInfComplexHigher (n : ℕ) (hn : 1 ≤ n)
   ShortComplex.mk
     (ModuleCat.ofHom (transgressionHigher A H n hn hvanish) :
       ModuleCat.of k (conjQuotientRepresentation A H n).invariants ⟶
-        cohomology (A.quotientToInvariants H) (n + 1))
+        groupCohomology (A.quotientToInvariants H) (n + 1))
     (inf A H (n + 1) :
-      cohomology (A.quotientToInvariants H) (n + 1) ⟶ cohomology A (n + 1))
+      groupCohomology (A.quotientToInvariants H) (n + 1) ⟶ groupCohomology A (n + 1))
     (by
       refine ModuleCat.hom_ext (LinearMap.ext fun ξ => ?_)
       exact transgressionHigher_inf_apply_eq_zero H A n hn hvanish ξ)
@@ -3148,7 +3149,7 @@ theorem resH0NatIso_hom_conjEndo_comm (X : Rep k G) (H : Subgroup G) [H.Normal]
   simp only [conjEndo, Category.assoc]
   -- Transport the `eqToHom` of `conjSubgroup H σ = H` across `H0Iso.hom ≫ subtype`.
   have key : ∀ (K : Subgroup G) (_ : K = H)
-      (p : cohomology (Rep.res K.subtype X) 0 = cohomology (Rep.res H.subtype X) 0),
+      (p : groupCohomology (Rep.res K.subtype X) 0 = groupCohomology (Rep.res H.subtype X) 0),
       eqToHom p ≫ (groupCohomology.H0Iso (Rep.res H.subtype X)).hom
             ≫ ModuleCat.ofHom (Rep.res H.subtype X).ρ.invariants.subtype
         = (groupCohomology.H0Iso (Rep.res K.subtype X)).hom
@@ -3181,7 +3182,7 @@ precomposed with the identification `A₁ᴴ ≅ H⁰(H, A₁)` (`resH0NatIso`, 
 `groupCohomology.H0Iso` applied termwise), a morphism of the underlying
 `k`-modules
 ```
-A₁ᴴ = (shiftUpInvariantsShortComplex A H).X₃  ⟶  H¹(H, A) = cohomology (Res_H A) 1.
+A₁ᴴ = (shiftUpInvariantsShortComplex A H).X₃  ⟶  H¹(H, A) = groupCohomology (Res_H A) 1.
 ```
 Both `A₁ᴴ` (with its residual `G ⧸ H`-action from `quotientToInvariantsFunctor`)
 and `H¹(H, A)` (with its `conjQuotientRepresentation A H 1` structure) are
@@ -3209,15 +3210,15 @@ noncomputable def invConnecting (A : Rep k G) (H : Subgroup G) [H.Normal] :
           = (conjEndo A H σ 1).hom
             ∘ₗ ((resH0NatIso H).inv.app (shiftUp A)
               ≫ les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom
-        set D : cohomology (Rep.res H.subtype (shiftUp A)) 0 ⟶
-            cohomology (Rep.res H.subtype A) 1 :=
+        set D : groupCohomology (Rep.res H.subtype (shiftUp A)) 0 ⟶
+            groupCohomology (Rep.res H.subtype A) 1 :=
           les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl with hD
-        -- `M` and `H0h` are typed with the `cohomology _ 0` (co)domain so that the
+        -- `M` and `H0h` are typed with the `groupCohomology _ 0` (co)domain so that the
         -- categorical rewrites below stay type-correct at `instances` transparency.
         set M : ModuleCat.of k ((shiftUp A).quotientToInvariants H).V ⟶
-            cohomology (Rep.res H.subtype (shiftUp A)) 0 :=
+            groupCohomology (Rep.res H.subtype (shiftUp A)) 0 :=
           (resH0NatIso H).inv.app (shiftUp A) with hM
-        set H0h : cohomology (Rep.res H.subtype (shiftUp A)) 0 ⟶
+        set H0h : groupCohomology (Rep.res H.subtype (shiftUp A)) 0 ⟶
             ModuleCat.of k ((shiftUp A).quotientToInvariants H).V :=
           (resH0NatIso H).hom.app (shiftUp A) with hH0h
         set ρσ := ModuleCat.ofHom (((shiftUp A).quotientToInvariants H).ρ (σ : G ⧸ H))
@@ -4409,10 +4410,10 @@ naturality companion of `conj_eqToHom_transport`. -/
 theorem groupCohomology_map_res_eqToHom_transport {A A' : Rep k G} (φ : A ⟶ A')
     {K K' : Subgroup G} (h : K = K') (n : ℕ) :
     groupCohomology.map (MonoidHom.id K) ((Rep.resFunctor K.subtype).map φ) n
-        ≫ eqToHom (show cohomology (Rep.res K.subtype A') n
-            = cohomology (Rep.res K'.subtype A') n by rw [h])
-      = eqToHom (show cohomology (Rep.res K.subtype A) n
-            = cohomology (Rep.res K'.subtype A) n by rw [h])
+        ≫ eqToHom (show groupCohomology (Rep.res K.subtype A') n
+            = groupCohomology (Rep.res K'.subtype A') n by rw [h])
+      = eqToHom (show groupCohomology (Rep.res K.subtype A) n
+            = groupCohomology (Rep.res K'.subtype A) n by rw [h])
         ≫ groupCohomology.map (MonoidHom.id K') ((Rep.resFunctor K'.subtype).map φ) n := by
   subst h; simp
 

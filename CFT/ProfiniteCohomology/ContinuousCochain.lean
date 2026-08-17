@@ -58,8 +58,8 @@ phrased faithfully. Part 7 owns this notion; later parts consume it.
 
 ## Reuse
 
-Discrete cochain objects come from `CFT.Foundations.cochainComplex`
-(`groupCohomology.inhomogeneousCochains`); the finite-image / factoring-through
+Discrete cochain objects come from `groupCohomology.inhomogeneousCochains`
+(Mathlib); the finite-image / factoring-through
 `(G/U)^n` description reuses `OpenNormalSubgroup`, `IsDiscrete` and `fixedRep`
 from `CFT.ProfiniteCohomology.FiniteLayers`. We do **not** reprove
 `profinite-cohom:colim`; the continuous chain-level colimit description is

@@ -76,11 +76,10 @@ set_option backward.isDefEq.respectTransparency false in
 `H`-module `A`, the canonical isomorphism
 `sh : Hⁿ(G, Ind^H_G(A)) ≅ Hⁿ(H, A)`, natural in `A`.
 
-Thin wrapper over `groupCohomology.coindIso`, using `indH H A = coind H.subtype A`
-and `cohomology X n = groupCohomology X n`. -/
+Thin wrapper over `groupCohomology.coindIso`, using `indH H A = coind H.subtype A`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13)
 noncomputable def sh (H : Subgroup G) (A : Rep k H) (n : ℕ) :
-    cohomology (indH H A) n ≅ cohomology A n :=
+    groupCohomology (indH H A) n ≅ groupCohomology A n :=
   groupCohomology.coindIso A n
 
 -- `linYonedaMap` (coefficient-functoriality of `linearYonedaObj`) and `shRes`
@@ -881,7 +880,7 @@ theorem sh_comm_δ {Y : ShortComplex (Rep.{u} k H)} (hY : Y.ShortExact)
   have e2 := groupCohomologyIso_inv_extδ H hY n
   -- Assemble the two squares working entirely with `homologyMap`/`groupCohomologyIso`
   -- terms, so the associativity rewrites do not trip over the
-  -- `cohomology (indH …)`/`homology (inhomogeneousCochains …)` definitional gap in
+  -- `groupCohomology (indH …)`/`homology (inhomogeneousCochains …)` definitional gap in
   -- the ambient goal (mirroring the `sh_naturality` assembly).
   have goal2 :
       (HomologicalComplex.homologyMap (shPhi H Y.X₃) n ≫ (groupCohomologyIso Y.X₃ n (shRes H)).inv)

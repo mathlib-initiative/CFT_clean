@@ -12,7 +12,8 @@ import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 This module records the blueprint's explicit descriptions of the low-degree
 cohomology groups `Hⁿ(G, A)` (`n = 0, 1, 2`) as a thin, well-namespaced
 (`CFT.Foundations`) API over the Mathlib declarations that already establish
-them. It builds on `CFT.Foundations.CochainComplex` (the `foundations:Hn` base).
+them. It builds directly on Mathlib's `groupCohomology` (the `foundations:Hn`
+base).
 
 * `CFT.Foundations.H0Iso` — `H⁰(G, A) ≅ Aᴳ`, the `G`-invariants.
   -- blueprint.tex foundations:H0 (Prop. 1.6)

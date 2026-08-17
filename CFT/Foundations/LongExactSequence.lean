@@ -54,7 +54,7 @@ associated to a short exact sequence `0 → A → B → C → 0` of `G`-modules
 Thin re-export of `groupCohomology.δ`. -/
 -- blueprint.tex foundations:les (Thm. 1.7): the connecting map δ
 noncomputable abbrev les_δ (i j : ℕ) (hij : i + 1 = j) :
-    cohomology X.X₃ i ⟶ cohomology X.X₁ j :=
+    groupCohomology X.X₃ i ⟶ groupCohomology X.X₁ j :=
   groupCohomology.δ hX i j hij
 
 /-- Exactness of the long exact sequence at `Hⁱ(G, C)`, i.e. of

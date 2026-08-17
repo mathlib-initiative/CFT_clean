@@ -535,7 +535,7 @@ the `H = G` analogue of `shiftUpIter_δ`. Same recursion: `δ^0` is the identity
 `(n+1)+p = n+(p+1)`).
 -- blueprint.tex foundations:dim-shift (Prop.) -/
 noncomputable def shiftUpIter_δ_G (A : Rep.{u} k G) :
-    (n p : ℕ) → (@cohomology k G _ _ (shiftUpIter A p) n ⟶ @cohomology k G _ _ A (n + p))
+    (n p : ℕ) → (@groupCohomology k G _ _ (shiftUpIter A p) n ⟶ @groupCohomology k G _ _ A (n + p))
   | n, 0 => eqToHom (by rw [shiftUpIter_zero, Nat.add_zero])
   | n, (p + 1) =>
       les_δ (X := shiftUpShortComplex (shiftUpIter A p))

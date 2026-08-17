@@ -189,7 +189,77 @@ module, re-add the flag only where the compiler objects, iterate to convergence,
 | hard cases needing drift-source analysis | 11 files, all resolved; see § 4 statement drift |
 | verification | cold build, 0 errors, 2 sorry warnings |
 
-## 8. Incidents & safety rules for bulk edits
+## 8. Deleting thin aliases over Mathlib (started 2026-08-17)
+
+A declaration that merely renames a Mathlib declaration — no added hypotheses, no bundled data,
+nothing proved — is debt: it hides the upstream name, forces readers to chase one more
+indirection, and drifts when Mathlib moves. Delete it and repoint users at the Mathlib spelling.
+
+**Round 1 — `CFT/Foundations/CochainComplex.lean`.** Removed:
+
+| deleted | was | users |
+|---|---|---|
+| `cochainComplex A` | `abbrev` over `groupCohomology.inhomogeneousCochains A` | **0** |
+| `cohomology A n` | `abbrev` over `groupCohomology A n` | 154 code sites in 10 files |
+| `cohomology_def` | `cohomology A n = (cochainComplex A).homology n := rfl` | 0 |
+
+`cohomology_def` went too: `groupCohomology` is *defined* in Mathlib as
+`(inhomogeneousCochains A).homology n`, so the lemma restated a definitional unfolding.
+**Kept** `finite_groupCohomology` (finiteness of `Hⁱ(G, M)` for finite `G` and finite `M`) — it
+is genuine content Mathlib does not have. Result: 13 files, +152/−186 (net −34 lines), cold
+build 0 errors / 2 warnings (the deliberate sorries).
+
+Method, reusable for the next alias:
+
+1. **Census with comments stripped.** `cochainComplex` looked like it had ~25 users; every one
+   was `.cochainComplex`, the field of Mathlib's `CochainComplex.ConnectData` — unrelated. A
+   naive grep would have found "users" that do not exist.
+2. **Rename in code only, from a frozen copy** (§ 9 rule 1). Regex
+   `(?<![.\w])name(?![\w])` keeps `groupCohomology`, `tateCohomology`, `.cohomology`,
+   `cohomology_def` untouched.
+3. **Docstrings need judgement, not a regex.** Prose that *contrasted* the alias with the Mathlib
+   name goes vacuous under mechanical rename ("thin wrapper over X, using `X n = X n`"); reword
+   those by hand. Backticked identifier references can be renamed mechanically.
+4. **Expect line-length fallout** when the Mathlib name is longer (here +5 chars → 4 lines over
+   the 100-column limit).
+5. No import changes were needed: any file that could elaborate the alias already reached
+   Mathlib's `GroupCohomology.Basic` transitively, so the underlying name was in scope.
+
+Open question deliberately left to the owner: `CochainComplex.lean` now holds only the finiteness
+lemma, so its filename no longer describes it; renaming costs churn in 8 importers. Its 8 importers
+also no longer *need* it (only `InflationRestriction` uses `finite_groupCohomology`); they are
+currently relying on it as an implicit route to Mathlib's `GroupCohomology.Basic`, which would be
+better made explicit.
+
+### Inventory of remaining pure aliases (surveyed 2026-08-17)
+
+Candidates for the same treatment, cheapest first. **Pure alias** = same binders, same arguments,
+body is the Mathlib term, defeq by `rfl`/`abbrev`. User counts are code occurrences, comments
+excluded.
+
+| where | alias | wraps | users | note |
+|---|---|---|---:|---|
+| `Tate.lean:98` | `tateCohomology_def` | Mathlib's own unfolding | 0 | exact twin of the deleted `cohomology_def` |
+| `LowDegree.lean` | `H0Iso`, `H1Iso`, `H2Iso`, + 1 | `groupCohomology.H*Iso` | 3 of 4 have **0** | whole module is deletable |
+| `Homology.lean:64,70` | `homology`, `homologyZeroIso` | `groupHomology`, `groupHomology.H0Iso` | 2 each | direct analogue of this round |
+| `Tate.lean:86` | `tateCohomology`, `tateCohomologyFunctor` | `_root_.tateCohomology(F)` | few | name is *identical* to Mathlib's — the alias only shadows it |
+| `PNilpotent.lean:89` | `card_modEq_card_fixedPoints` | `IsPGroup.card_modEq_card_fixedPoints` | 1 | its own docstring calls it "a thin re-export" |
+| `ChangeOfGroup.lean:165` | `infTransEquiv` | `QuotientGroup.quotientQuotientEquivQuotient` | — | |
+| `FiniteRepZeroModel.lean:49` | `ModelGroup`, `modelMulEquiv`, `modelCarrierEquiv` | `Shrink.*` | — | |
+| `InflationRestriction.lean:72` | `infResH1`, `infResH1_exact`, `infResH1_mono` | `groupCohomology.H1InfRes*` | file-local | |
+| `Tate.lean:123` | `tateδ`, `tate_exact₁`, `tate_exact₃` | `TateCohomology.δ`/`.exact₁`/`.exact₃` | ~112 / 9 / — | pure but expensive to repoint |
+| `LongExactSequence.lean:56` | `les_δ` + 4 more | `groupCohomology.δ` etc. | **~235** | pure but the most expensive |
+| `FiniteLayers.lean:84` | `fixedRep` | `Rep.quotientToInvariants` | **~430** | pure; prefix vs dot-notation only |
+
+**Do NOT sweep these up — they are not aliases.** `res`, `cor` (`ChangeOfGroup.lean:78`, …) are
+*partial applications* that fix project-specific arguments (`groupCohomology.map H.subtype (𝟙 _) n`):
+the choice of homomorphism **is** the definition, so the name carries meaning. Likewise
+`tate_exact₂` (real content, not a re-export) and `PNilpotent.Dual` (a type alias that is not safely
+deletable). Anything that adds a hypothesis, bundles data, or proves something is not a pure alias.
+
+---
+
+## 9. Incidents & safety rules for bulk edits
 
 **The self-feeding rewrite (2026-08-17).** A global pass fixing 3 wrapped-comment
 continuations used its own output as the next line's context and commented out ~7,300 lines
@@ -207,7 +277,7 @@ Rules:
    applying it broadly.
 5. After any repair, verify with a declaration census, not just a green build.
 
-## 9. Maintenance protocol
+## 10. Maintenance protocol
 
 - After removing/adding any debt item: `python3 dashboard/generate.py` (the tracker re-scans;
   resolved annotations are pruned on the next annotation pass; new un-annotated items surface

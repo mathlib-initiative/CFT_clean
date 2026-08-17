@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.ShapiroThetaStdReindex
 import CFT.Foundations.ShapiroStdBarMatch
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -46,6 +44,7 @@ namespace CFT.Foundations
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **CRUX2 bar-level residual.**  The genuine cross-group / yoneda-transport core
 of `homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology` *after*
 the Tate machinery has been eliminated on both sides via the single-group
@@ -90,6 +89,7 @@ theorem homologyMap_Theta_comp_barComparison_residual
     homologyMap_ThetaStd_comp_barComparison_matching]
   simp only [Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
 theorem homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology
     (H : Subgroup G) [Finite ↥H] [DecidableEq G] [DecidableEq ↥H] (B : Rep k ↥H)
@@ -120,6 +120,7 @@ consumes helpers that import `Shapiro`), the assembly cannot be closed in place
 in `Shapiro.lean` without a circular import; it is relocated to this module (the
 only one in the chain that sees both identities).  This is a pure move: nothing
 upstream consumes `tateSh_hom_comp_iso` in Lean code. -/
+set_option backward.isDefEq.respectTransparency false in
 /-- **Positive-degree Tate/ordinary Shapiro bridge** (`foundations:shapiro`,
 Prop. 1.13; `foundations:tate-def`, Def. 1.11).  For `n ≥ 1`, the finite-`G` Tate
 Shapiro isomorphism `tateSh` is compatible with the ordinary Shapiro isomorphism

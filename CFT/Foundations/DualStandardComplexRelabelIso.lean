@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.DualStandardComplexGroupIso
 import CFT.Foundations.CompleteResolutionSeam
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -88,6 +86,7 @@ noncomputable def dualStandardComplexRelabelIso (e : G₁ ≃* G₂) :
 @[simp] lemma dualStandardComplexRelabelIso_inv_f (e : G₁ ≃* G₂) (n : ℕ) :
     (dualStandardComplexRelabelIso (k := k) e).inv.f n = (resDualDiagCongr e n).hom := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The coaugmentation `μ`, on `1`, is the dual of the norm element.**  The
 coaugmentation `completeCoseam k G : k ⟶ Hom_k(X₀, k)` sends `1 ∈ k` to the image
 under the self-duality `Rep.ofMulActionDualIso` of the **norm element**

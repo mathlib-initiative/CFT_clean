@@ -7,8 +7,6 @@ import CFT.Foundations.TateGroupCohomologyDelta
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -40,7 +38,6 @@ open CategoryTheory CategoryTheory.Limits groupHomology
 
 -- The `homologyIsoNeg` unfolding needs slightly different `simp` sets at `X₁`/`X₃`;
 -- keep a uniform set and silence the (harmless) unused-argument linter.
-set_option linter.unusedSimpArgs false
 
 namespace CFT.Foundations
 
@@ -48,6 +45,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of `CochainComplex.ConnectData.restrictionLEIso` with respect to
 `CochainComplex.ConnectData.map`: the restriction to degrees `≤ -1` of the connecting chain map
 `h.map h' fK fL` is identified, through `restrictionLEIso`, with the chain map `fK`. -/
@@ -78,6 +76,7 @@ lemma restrictionMap_tateComplexMap_comp_restrictionLEIso {X Y : Rep k G} (φ : 
       (tateComplexConnectData X).restrictionLEIso.hom ≫ chainsMap (MonoidHom.id G) φ :=
   connectData_restrictionMap_map_comp_restrictionLEIso _ _ _ _ _
 
+set_option linter.unusedSimpArgs false in
 /-- **Chain interface for `tateδ` in the negative range** (`Ĥ^{-(n+2)} → Ĥ^{-(n+1)}`, `n ≥ 0`).
 
 The Tate connecting homomorphism `tateδ hS (-(n+2))` agrees, through the negative-degree
@@ -243,6 +242,7 @@ noncomputable def tateNegOneRestrictionIncl (A : Rep k G) :
       ((K.restriction e).shape 0 _ (by simp [ComplexShape.next, ComplexShape.down_Rel]))
   K.homologyι (-1) ≫ iso1.inv ≫ iso2.inv
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The defining property of `tateNegOneRestrictionIncl`: post-composed with the (iso)
 `homologyι` at position `0` of the restricted complex, the inclusion is exactly the
 canonical map `homologyι (-1)` of the full Tate complex transported through
@@ -262,6 +262,7 @@ lemma tateNegOneRestrictionIncl_comp_homologyι (A : Rep k G) :
   simp only [tateNegOneRestrictionIncl, Category.assoc,
     HomologicalComplex.isoHomologyι_inv_hom_id, Category.comp_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `tateNegOneRestrictionIncl` against `homologyMap`** (the boundary
 target-column morphism `f₃` of the `n = 0` restricted Tate snake).
 
@@ -398,6 +399,7 @@ lemma tateNegOneRestrictionCyclesMap_naturality {A B : Rep k G} (φ : A ⟶ B) :
     HomologicalComplex.restrictionMap_f' _ (ComplexShape.embeddingUpIntLE (-1)) he0]
   simp [Iso.inv_hom_id_assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Boundary inter-row square `comm₂₃` (`homologyπ`) at position `0`.** The seam cycles
 comparison `tateNegOneRestrictionCyclesMap` followed by the restricted `homologyπ` at `0`
 equals the full-complex `homologyπ (-1)` followed by the boundary inclusion
@@ -632,6 +634,7 @@ lemma tateNegOneRestrictionIncl_comp_restrictionLEIso (A : Rep k G) :
     HomologicalComplex.p_opcyclesMap_assoc,
     groupHomology.pOpcycles_comp_opcyclesIso_hom]
 
+set_option linter.unusedSimpArgs false in
 /-- **Boundary seam square at the `-2 → -1` seam** (`n = 0` replacement for
 `tateδ_comp_isoGroupHomology`, which requires `[NeZero n]`).
 

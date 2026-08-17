@@ -9,8 +9,6 @@ import CFT.Foundations.DimensionShiftFunctor
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.CategoryTheory.Abelian.DiagramLemmas.KernelCokernelComp
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -108,6 +106,7 @@ open groupCohomology CategoryTheory
 
 variable (A : Rep k G) (H : Subgroup G) [H.Normal] (σ : G) (n : ℕ)
 
+set_option backward.isDefEq.respectTransparency false in
 omit [H.Normal] in
 /-- Restriction `res^G_H` factors through the top subgroup: it is the map
 `Hⁿ(G, A) → Hⁿ(⊤, A|_⊤)` followed by the internal restriction `⊤ ⊇ H`. This is
@@ -1428,7 +1427,7 @@ theorem conjEndo_comm_shiftUp_δ (σ : G) (n : ℕ) :
   --  • `conj_shiftUp_δ_naturality`: `δ_H ≫ σ_*(A) = σ_*(shiftUp A) ≫ δ_{conjSubgroup H σ}`;
   --  • `shiftUp_δ_eqToHom_subgroup`: `δ_{conjSubgroup H σ} ≫ eqToHom = eqToHom ≫ δ_H`,
   --    the subgroup-transport of `δ` across `conjSubgroup H σ = H` (`H` normal).
-  simp only [conjEndo, Category.assoc]
+  simp only [conjEndo]
   have whisk : ∀ {P Q R S W : ModuleCat k} {u : P ⟶ Q} {v : Q ⟶ R} {w : P ⟶ S}
       {x : S ⟶ R} (t : R ⟶ W), u ≫ v = w ≫ x → u ≫ v ≫ t = w ≫ x ≫ t :=
     fun t s => (Category.assoc _ _ t).symm.trans
@@ -1963,7 +1962,7 @@ noncomputable def resTgComplex : ShortComplex (ModuleCat k) :=
         cohomology (A.quotientToInvariants H) 2)
     (by
       refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_zero,
+      simp only [ModuleCat.hom_comp, ModuleCat.hom_zero,
         LinearMap.comp_apply, LinearMap.zero_apply]
       exact transgression_resToInvariants A H x)
 
@@ -2274,6 +2273,7 @@ theorem conjInvariantsDimShiftEquiv_resToInvariantsHigher (n : ℕ) (hn : 0 < n)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hval
   exact hval
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The easy inclusion `im(resⁿ) ⊆ ker(tgⁿ)`** (blueprint.tex
 `\label{foundations:inf-res}`, Prop. 1.29): for every class `x : Hⁿ(G, A)`, the
 degree-`n` transgression of its corestricted restriction vanishes,
@@ -2524,6 +2524,7 @@ theorem infResComplexHigher_exact_one (hn : 1 ≤ 1)
   obtain ⟨x₁, hx₁⟩ := hE x₂ hres
   exact ⟨x₁, hx₁⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Recursion equation for `transgressionHigher` at `n = m + 2`.**
 Unfolds the `noncomputable def CFT.Foundations.transgressionHigher` on its
 `m + 2` branch, exposing the degree-`(m+2)` transgression for `A` as the
@@ -3048,6 +3049,7 @@ lemma isIso_invSESa_δ (A : Rep k G) (H : Subgroup G) [H.Normal]
     (isZero_groupCohomology_of_isInduced hind m)
     (isZero_groupCohomology_of_isInduced hind (m + 1))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Inflation compatibility square for SES `(a)`.**
 The non-vanishing SES `(a) 0 → Aᴴ → Iᴴ → B → 0` (`invSESa`) at the `G ⧸ H`-level
 maps, along `f = QuotientGroup.mk' H : G ↠ G/H` via the coefficient lifts
@@ -3130,7 +3132,7 @@ theorem resH0NatIso_hom_conjEndo_comm (X : Rep k G) (H : Subgroup G) [H.Normal]
     conjEndo X H σ 0 ≫ (resH0NatIso H).hom.app X
       = (resH0NatIso H).hom.app X
           ≫ ModuleCat.ofHom ((X.quotientToInvariants H).ρ (σ : G ⧸ H)) := by
-  simp only [resH0NatIso, NatIso.ofComponents_hom_app]
+  simp only [resH0NatIso]
   -- Present both `H0Iso.hom` occurrences at their native codomain
   -- `ModuleCat.of k (Res_H X)ᴴ` (defeq to the `quotientToInvariants` object), so the
   -- invariants inclusion `shortComplexH0.f` is composable for the mono cancellation.
@@ -3259,6 +3261,7 @@ lemma invConnecting_epi (A : Rep k G) (H : Subgroup G) [H.Normal] :
     exact (ModuleCat.epi_iff_surjective _).mp inferInstance
   exact h1.comp h2
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Short complex `(b) 0 → B → A₁ᴴ → H¹(H,A) → 0` of `G ⧸ H`-modules.**
 `X₁ = B = invSESaB A H` (the image of `g : Iᴴ → A₁ᴴ`), `X₂ = A₁ᴴ =
 (shiftUpInvariantsShortComplex A H).X₃`, `X₃ = Rep.of (conjQuotientRepresentation
@@ -3364,7 +3367,7 @@ lemma invMidComplex_exact (A : Rep k G) (H : Subgroup G) [H.Normal] :
   set D := les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl with hDdef
   have hFinv : F.map (invConnecting A H) = M ≫ D := by
     rw [hMdef, hDdef]
-    simp only [F, Rep.forget₂_moduleCat_map, invConnecting]
+    simp only [F, invConnecting]
     rfl
   -- Iso `(invMidComplex A H).map F ≅ mapShortComplex₃ hSE (0)(1)`.
   let e : (invMidComplex A H).map F ≅
@@ -3381,6 +3384,7 @@ lemma invMidComplex_exact (A : Rep k G) (H : Subgroup G) [H.Normal] :
   exact ShortComplex.exact_of_iso e.symm
     (groupCohomology.mapShortComplex₃_exact hSE (i := 0) (j := 1) rfl)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Short-exactness of `(b) 0 → B → A₁ᴴ → H¹(H,A) → 0`.**
 `mono_f` is `image.ι` being a monomorphism; `epi_g` is `invConnecting_epi`;
 exactness in the middle (`im(B ↪ A₁ᴴ) = ker(invConnecting)`) transfers from
@@ -3684,6 +3688,7 @@ the remaining part of this deliverable (task
 categorical upgrade of `finite_ker_inflation_shift_step`.
 -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The natural-in-`A` kernel-of-inflation functor.**
 
 `A ↦ ker (inf A H n)`, packaged as a functor `Rep k G ⥤ ModuleCat k` (the
@@ -3954,6 +3959,7 @@ lemma kerInfShiftKerCompπ_codomain (A : Rep k G) (H : Subgroup G) [H.Normal] (m
     kernel (inf (shiftUp.{u, u} A) H (m + 1))
       = (kerInflationFunctor H (m + 1)).obj (shiftUp.{u, u} A) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The composite `kerInfShiftKerCompMono ≫ kerInfShiftKerCompπ = 0`. -/
 lemma kerInfShiftKerComp_comp_zero (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInfShiftKerCompMono A H m ≫ kerInfShiftKerCompπ A H m = 0 := by
@@ -4080,6 +4086,7 @@ noncomputable def invSESaHom (H : Subgroup G) [H.Normal] {A A' : Rep k G} (φ : 
 @[simp] lemma invSESaHom_τ₃ (H : Subgroup G) [H.Normal] {A A' : Rep k G} (φ : A ⟶ A') :
     (invSESaHom H φ).τ₃ = image.map (invSESaArrow H φ) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The `(a)`-SES as a functor** `A ↦ invSESa A H`,
 `Rep k G ⥤ ShortComplex (Rep k (G ⧸ H))`, packaging `invSESaHom` on morphisms.
 The functor laws on `X₁`, `X₂` are those of `shiftUpInvariantsSCFunctor`; on the
@@ -4136,6 +4143,7 @@ noncomputable def invSESaδTargetFunctor (H : Subgroup G) [H.Normal] (n : ℕ) :
     Rep k G ⥤ ModuleCat k :=
   invSESaFunctor H ⋙ ShortComplex.π₁ ⋙ groupCohomology.functor k (G ⧸ H) (n + 1)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The `(a)`-SES connecting map `invSESa_δ` as a natural transformation.**
 The natural transformation `invSESaδSourceFunctor H n ⟶ invSESaδTargetFunctor H n`
 of functors `Rep k G ⥤ ModuleCat k` whose component at `A` is (definitionally)
@@ -4362,6 +4370,7 @@ noncomputable def kerInfShiftKeyRHSNatTrans (H : Subgroup G) [H.Normal] (m : ℕ
       = kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)
         ≫ les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The compatibility square of the dimension-shift reduction, natural in `A`.**
 
 The categorical upgrade of `kerInfShift_key A H m` from a per-`A` identity to an
@@ -4485,6 +4494,7 @@ noncomputable def conjQuotientFunctor (H : Subgroup G) [H.Normal] (n : ℕ) :
     (n : ℕ) :
     (conjQuotientFunctor H n).map φ = conjQuotientHom φ H n := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality in `A` of the degree-`0` connecting morphism `invConnecting`.**
 
 The degree-`0` `G ⧸ H`-equivariant connecting map `A₁ᴴ ⟶ H¹(H, A)` is natural in
@@ -4608,6 +4618,7 @@ lemma kerInflationFunctor_map_comp_ι (H : Subgroup G) [H.Normal] (n : ℕ)
             ⋙ groupCohomology.functor k (G ⧸ H) n).map φ :=
   kernel.lift_ι _ _ _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The natural-in-`A` target (pointwise) kernel functor of the dim-shift
 reduction.** `A ↦ kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))`,
 the pointwise kernel of the composite natural transformation
@@ -4651,6 +4662,7 @@ lemma kerInfShiftCompFunctor_map_comp_ι (H : Subgroup G) [H.Normal] (m : ℕ)
         ≫ (invSESbX₁Functor (k := k) H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ :=
   kernel.lift_ι _ _ _
 
+set_option backward.isDefEq.respectTransparency false in
 set_option maxSynthPendingDepth 8 in
 /-- The forward map of `kerInflationShiftIso`, postcomposed with the kernel
 inclusion of the RHS composite and then with the `(a)`-connecting iso
@@ -4877,6 +4889,7 @@ noncomputable def kerInfShiftCompNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) 
     (kerInfShiftCompNatTrans (k := k) H m).app A
       = kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The natural-in-`A` kernel functor of `Pcat`:** `A ↦ kernel (kerInfShiftPcat A H m)`.
 Mirrors `kerInflationFunctor`: the morphism part is `kernel.map …` using the
 naturality square of `kerInfShiftPcatNatTrans`.  No `[Finite G]`. -/
@@ -4914,6 +4927,7 @@ lemma kerInfShiftKerPcatFunctor_map_comp_ι (H : Subgroup G) [H.Normal] (m : ℕ
         ≫ (invSESbX₁Functor (k := k) H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ :=
   kernel.lift_ι _ _ _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The natural-in-`A` kernel functor of the composite `Pcat ≫ Q`:**
 `A ↦ kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m+1))` — the middle term of
 the kernel-of-composite SES.  Its morphism part is `kernel.map …` using the
@@ -4949,6 +4963,7 @@ lemma kerInfShiftKerCompCodomainFunctor_obj (H : Subgroup G) [H.Normal] (m : ℕ
     (shiftUpFunctor ⋙ kerInflationFunctor H (m + 1)).obj A
       = kernel (inf (shiftUp.{u, u} A) H (m + 1)) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The natural-in-`A` codomain kernel functor `A ↦ kernel (Q A)`:**
 `A ↦ kernel (inf (shiftUp A) H (m+1))`, packaged as a functor `Rep k G ⥤ ModuleCat k`
 with morphism part `kernel.map …` using the naturality square of the `Q` natural
@@ -4985,6 +5000,7 @@ lemma kerInfShiftKerQFunctor_eq (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInfShiftKerQFunctor (k := k) H m = shiftUpFunctor ⋙ kerInflationFunctor (k := k) H (m + 1) :=
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The natural mono `A ↦ (kerInfShiftKerCompMono A H m)`.**  The per-`A` mono
 `kernel (Pcat A) → kernel (Pcat A ≫ Q A)` lifted to a natural transformation
 `kerInfShiftKerPcatFunctor H m ⟶ kerInfShiftKerCompFunctor H m`; naturality is the
@@ -5004,6 +5020,7 @@ noncomputable def kerInfShiftKerCompMonoNatTrans (H : Subgroup G) [H.Normal] (m 
     (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :
     (kerInfShiftKerCompMonoNatTrans H m).app A = kerInfShiftKerCompMono A H m := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The natural induced map `A ↦ (kerInfShiftKerCompπ A H m)`.**  The per-`A` map
 `kernel (Pcat A ≫ Q A) → kernel (Q A)` lifted to a natural transformation
 `kerInfShiftKerCompFunctor H m ⟶ kerInfShiftKerQFunctor H m` (codomain

@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.FiniteRepZeroModelCochain
 import CFT.Foundations.Tate
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -156,6 +154,7 @@ lemma chainCarrierEquiv_comm_d (n : ℕ)
 
 /-! ### The norm-seam commutation -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The pointwise norm-reindexing identity underlying the seam commutation:
 `φ.symm (norm_src a) = norm_mod (φ.symm a)`, where the norm `∑_σ σ • a` reindexes
 over `↥H₀` back to `↥H` along `e.subgroupMap : ↥H ≃* ↥H₀`. -/
@@ -174,6 +173,7 @@ lemma norm_comm (a : A.V) :
   congr 3
   exact (MulEquiv.apply_symm_apply (modelMulEquiv Γ) (H.subtype h)).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Commutation of the reindex `LinearEquiv`s with the Tate norm seam
 `Rep.tateNorm` (the connecting differential of the Tate complex at `-1 → 0`). -/
 lemma tateNorm_comm (x : (inhomogeneousChains (Rep.res H.subtype A)).X 0) :
@@ -211,6 +211,7 @@ noncomputable def tateEquiv (i : ℤ) :
 
 /-! ### The Tate-cohomology `IsZero` transfer -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Deliverable C (Tate).**  Two-way `IsZero` transfer of Tate cohomology across
 the Type-0 `ℤ`-model, for every subgroup `H ≤ Γ` and degree `n : ℤ`. -/
 theorem isZero_tateCohomology_model_iff (n : ℤ) :

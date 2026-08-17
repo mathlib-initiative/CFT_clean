@@ -35,8 +35,6 @@ import Mathlib.CategoryTheory.Abelian.Injective.Basic
 import Mathlib.CategoryTheory.Abelian.Exact
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -88,6 +86,7 @@ noncomputable def constLinearMap (A : Rep k G) : A →ₗ[k] (G → A) where
   map_add' a b := by ext; simp
   map_smul' c a := by ext; simp
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The inclusion of constants `A ↪ Ind_G(A)`, `a ↦ (σ ↦ a)`, as a morphism of
 `G`-modules. It is `G`-equivariant: `(g • const a)(τ) = g · a = const (g·a)(τ)`.
 -- blueprint.tex foundations:dim-shift (Prop.) -/
@@ -98,6 +97,7 @@ noncomputable def shiftUpHom (A : Rep k G) : A ⟶ ind A :=
       ext τ
       simp [constLinearMap])
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `A₁ = coker(A ↪ Ind_G(A))`, the first (positive) dimension shift of `A`.
 -- blueprint.tex foundations:dim-shift (Prop.) -/
 noncomputable def shiftUp (A : Rep k G) : Rep k G := cokernel (shiftUpHom A)
@@ -122,7 +122,7 @@ lemma shiftUpHom_naturality {A B : Rep k G} (f : A ⟶ B) :
   apply Rep.hom_ext
   ext a
   funext τ
-  simp only [Rep.hom_comp, indFunctor_map]
+  simp only [indFunctor_map]
   rfl
 
 /-- **Functoriality of the positive dimension shift on isomorphisms.** An iso
@@ -183,7 +183,7 @@ lemma normHom_comp_single (A : Rep k G) (τ : G) :
     (normHom A).hom.toLinearMap ∘ₗ LinearMap.single k (fun _ : G => A.V) τ
       = LinearMap.id := by
   ext a
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_apply]
+  simp only [LinearMap.id_apply]
   exact normHom_hom_single A τ a
 
 /-- `A₋₁ = ker(Ind_G(A) →[ν] A)`, the first negative dimension shift of `A`
@@ -203,6 +203,7 @@ noncomputable def shiftDownIter (A : Rep k G) : ℕ → Rep k G
 @[simp] lemma shiftDownIter_succ (A : Rep k G) (p : ℕ) :
     shiftDownIter A (p + 1) = shiftDown (shiftDownIter A p) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of the norm map** on morphisms: for `f : A ⟶ B`, the square
 `Ind_G(f) ≫ ν_B = ν_A ≫ f` commutes, since both send `x` to `f(Σ_σ x(σ))`. This
 is the dual analogue of `shiftUpHom_naturality`. -/
@@ -325,6 +326,7 @@ already-fixed objects, avoiding the ModuleCat/cokernel `whnf` defeq blowup that
 arises when the same specialisation of `tateδ_naturality` is elaborated inline
 against the associator-transported objects. -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Functoriality of the positive dimension shift.** A `G`-module map
 `f : A ⟶ B` induces `shiftUp A ⟶ shiftUp B` on the cokernels of the
 constant-inclusions, using naturality of `shiftUpHom` (`shiftUpHom_naturality`).
@@ -333,6 +335,7 @@ Generalises `shiftUpMapIso` (which handles isomorphisms) to arbitrary maps. -/
 noncomputable def shiftUpMap {A B : Rep k G} (f : A ⟶ B) : shiftUp A ⟶ shiftUp B :=
   cokernel.map (shiftUpHom A) (shiftUpHom B) f (indMap f) (shiftUpHom_naturality f)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The `shiftUp`-projection ladder for `shiftUpMap f`:
 `cokernel.π (shiftUpHom A) ≫ shiftUpMap f = Ind_G(f) ≫ cokernel.π (shiftUpHom B)`. -/
 -- blueprint.tex foundations:dim-shift (Prop.)
@@ -862,7 +865,7 @@ theorem indTensorIso_hom_augmentation {k : Type} [CommRing k] (B : Rep k G) :
       simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
         LinearMap.comp_apply, Rep.hom_whiskerLeft, Rep.hom_hom_rightUnitor,
         Representation.IntertwiningMap.coe_toLinearMap,
-        augmentationHom, Rep.hom_ofHom, normHom_hom_apply]
+        augmentationHom, Rep.hom_ofHom]
       refine Eq.trans ?_ (Finset.sum_congr rfl fun x _ =>
         indTensorIso_inv_hom_tmul B b (MonoidAlgebra.single σ r) x).symm
       simp [MonoidAlgebra.coeff_single, Finsupp.single_apply, ite_smul, Finset.sum_ite_eq]
@@ -1283,6 +1286,7 @@ lemma zdualLeftRegular_iso_inv_hom_apply (v w : (Rep.leftRegular ℤ G).V) :
     Finsupp.linearEquivFunOnFinite_apply]
   simp [Finsupp.sum, mul_comm]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Element-apply for `zdualLeftRegular_iso`** (Step C helper for `ihomIndIso`).
 The forward map `Hom_ℤ(ℤ[G], ℤ) → ℤ[G]` (the dual basis identification) sends a
 functional `x` to `Σ_g x(single g 1) · single g 1`; pointwise, its coefficient
@@ -1460,6 +1464,7 @@ lemma pre_app_hom_apply {A B X : Rep ℤ G} (f : B ⟶ A)
   erw [Rep.ihom_ev_app_hom, Rep.ihom_ev_app_hom] at h
   exact h
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Norm identification of the dualized augmentation** (finite `G`).
 Under the self-dualities `zdualUnit_iso` (`ZDual ℤ ≅ ℤ`) and
 `zdualLeftRegular_iso` (`ZDual ℤ[G] ≅ ℤ[G]`), the dualized augmentation map
@@ -1637,6 +1642,7 @@ lemma zdualNorm_shortExact :
         )).ShortExact :=
   zdualNorm_shortExact_aux (G := G)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Augmentation identification of the dualized norm map** (finite `G`).
 Under the self-dualities `zdualLeftRegular_iso` (`ZDual ℤ[G] ≅ ℤ[G]`) and
 `zdualUnit_iso` (`ZDual ℤ ≅ ℤ`), the dualized norm map
@@ -1788,6 +1794,7 @@ lemma zdualTensorIhom_iso_hom_hom_toLinearMap {k : Type} [CommRing k]
     (zdualTensorIhom_iso M N).hom.hom.toLinearMap = dualTensorHom k N.V M.V :=
   dualTensorHomEquivOfBasis_toLinearMap (Module.Free.chooseBasis k N.V)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Underlying linear map of `tensorIhomTrivialFiniteFree_iso`** (Step C helper
 for `ihomIndIso`). Braiding `zdualTensorIhom_iso`, the forward map sends
 `m ⊗ φ ↦ (n ↦ φ(n) • m)`, i.e. it is `dualTensorHom` precomposed with the
@@ -1887,6 +1894,7 @@ noncomputable instance normQuotientV_finite :
   Module.Finite.of_surjective (cokernel.π (normElementHom ℤ G)).hom.toLinearMap
     ((Rep.epi_iff_surjective (cokernel.π (normElementHom ℤ G))).mp inferInstance)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`J_G` is a free ℤ-module.** The norm element `N_G = ∑_g single g 1` is a
 *unimodular* vector of `ℤ[G]` (its coefficient at `1` is `1`), so the coefficient
 functional `r = coeff at 1` is a retraction `r ∘ N_G = id`. Hence the
@@ -2011,6 +2019,7 @@ section IhomIndIsoNormHom
 -- etc.) fire (same reconciliation as the `IhomElementApply` section).
 attribute [-instance] AddCommGroup.toIntModule
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Compatibility of `ihomIndIso` with the norm map** (blueprint
 `foundations:dim-shift`, dual clause). Under the stability iso `ihomIndIso B`,
 the dual of the norm map `ν = normHom B : ind B ⟶ B` corresponds to the
@@ -2153,6 +2162,7 @@ section IhomIndIsoReconcile
 -- reconciliation (same diamond reconciliation as the `IhomIndIsoNormHom` section).
 attribute [-instance] AddCommGroup.toIntModule
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Braiding-collapse of `(ihomIndIso A).hom`** (Step A of the reconciliation
 task foundations-6-4-4-3-4-1). The two braidings in the definition of
 `ihomIndIso` (the explicit `F.map (β).hom.op` factor and the `F.map (β).inv.op`
@@ -2194,6 +2204,7 @@ lemma ihomIndIso_hom_eq (A : Rep ℤ G) :
   rw [Category.id_comp]
   simp only [Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Reconciliation of the two `D(ind A) ≅ ind (D A)` isomorphisms** (task
 foundations-6-4-4-3-4-1).  The abstractly-built `ihomIndIso A` (via
 `indTensorIso`, braiding, `ihomTensorIso`, finite-free dualizability of `ℤ[G]`)
@@ -2726,6 +2737,7 @@ lemma shiftUpIter_ihom_iso_one_cokernel_comm (A : Rep ℤ G) :
   rfl
 
 attribute [-instance] AddCommGroup.toIntModule in
+set_option backward.isDefEq.respectTransparency false in
 set_option maxRecDepth 4000 in
 /-- **Compatibility of `ihomIndIso` with the constant-inclusion `shiftUpHom`**
 (blueprint `foundations:dim-shift`, dual clause, tex line ~695). Dual analogue of
@@ -3270,6 +3282,7 @@ noncomputable def indTensorRightIso (A B : Rep.{v} k G) : ind A ⊗ B ≅ ind (A
   change (TensorProduct.piLeft k B.V (fun _ : G => A.V) (x ⊗ₜ[k] b)) τ = x τ ⊗ₜ[k] b
   exact piLeft_tmul_apply A B x b τ
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Norm naturality**: `Ind_G(f) ≫ ν = ν ≫ f`. The norm map `ν` sums a
 function's values, and `Ind_G(f)` post-composes with `f`, so both sides send
 `x` to `∑_σ f(x σ) = f(∑_σ x σ)` (`map_sum`).
@@ -3283,6 +3296,7 @@ lemma indMap_comp_normHom {A B : Rep.{v} k G} (f : A ⟶ B) :
     LinearMap.comp_apply, Representation.IntertwiningMap.coe_toLinearMap,
     normHom_hom_apply, indMap_hom_apply, map_sum]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Strength/norm square**: descending the norm along the strength iso gives the
 whiskered norm, `(indTensorRightIso A B).hom ≫ ν_{A⊗B} = ν_A ▷ B`. On `x ⊗ b`
 both sides are `(∑_σ x σ) ⊗ b`.

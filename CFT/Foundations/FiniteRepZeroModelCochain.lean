@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.FiniteRepZeroModel
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: cross-universe cochain `LinearEquiv` and group-cohomology transfer
 for the Type-0 `ℤ`-model (Deliverables B (cochain) + C (group cohomology))
@@ -63,6 +61,7 @@ lemma coe_subgroupMap_symm (h₀ : ↥(modelSubgroup H)) :
   change (modelGroupEquiv Γ).symm (h₀ : ModelGroup Γ) = modelMulEquiv Γ (h₀ : ModelGroup Γ)
   rw [show (modelGroupEquiv Γ) = (modelMulEquiv Γ).symm from rfl, MulEquiv.symm_symm]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Deliverable B (cochain).**  The degreewise `ℤ`-`LinearEquiv` between the
 scalar-restricted inhomogeneous-cochain complex of `Rep.res H.subtype A` and the
 inhomogeneous-cochain complex of the model `Rep.res H₀.subtype (ModelRep A)`,
@@ -109,6 +108,7 @@ lemma res_ModelRep_ρ_apply (g₀ : ↥(modelSubgroup H)) (z : Shrink.{0} A.V) :
   rw [Rep.coe_res_obj_ρ', ModelRep_ρ]
   exact modelρ_apply A _ z
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Raw commutation of the reindex `LinearEquiv` with the inhomogeneous-cochain
 differential. -/
 lemma cochainEquiv_comm_d (n : ℕ)
@@ -142,6 +142,7 @@ lemma cochainEquiv_comm_d (n : ℕ)
           rw [← Int.cast_smul_eq_zsmul k]; norm_cast]
     exact map_zsmul _ _ _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Deliverable C (group cohomology).**  Two-way `IsZero` transfer of group
 cohomology across the Type-0 `ℤ`-model, for every subgroup `H ≤ Γ` and degree
 `n : ℕ`. -/

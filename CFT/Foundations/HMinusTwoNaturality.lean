@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.HMinusTwo
 import CFT.Foundations.Transfer
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: naturality of the finite-level duality `H²(G, ℤ)* ≅ Gᵃᵇ`
 
@@ -271,6 +269,7 @@ theorem toCharEquiv_naturality :
   ext f a
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of Pontryagin reflexivity on finite abelian groups.** For a
 `ℤ`-linear map `g : M →ₗ N` between finite abelian groups, evaluation into the
 double character module is natural: the double dual of `g` intertwines the

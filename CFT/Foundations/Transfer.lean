@@ -9,8 +9,6 @@ import CFT.Foundations.ChangeCompat
 import Mathlib.GroupTheory.Transfer
 import Mathlib.GroupTheory.GroupAction.ConjAct
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: transfer via the corestriction dual (`foundations:transfer`)
 
@@ -158,6 +156,7 @@ theorem cor_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
     CategoryTheory.Iso.toLinearMap_toLinearEquiv]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`foundations:transfer` helper (a): δ-descent of the corestriction dual.**
 The degree-2 corestriction dual `corDual` is intertwined, via the character-module
 `congr` of the connecting isomorphisms `δ : H²(·, ℤ) ≅ H¹(·, ℚ/ℤ)`
@@ -418,6 +417,7 @@ theorem hOneQModZIsoHom_apply
       = homAbelianizationAddEquiv G (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})
           ((H1IsoOfIsTrivial (QZMod (G := G))).hom w) a := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 open groupCohomology in
 omit [Finite G] in
 /-- **`foundations:transfer` helper (b) (`foundations-9-4-1-3`).**  Under the
@@ -631,6 +631,7 @@ private theorem hom_eqToIso_hom_apply {A : Type} [AddCommGroup A]
   subst hm
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`foundations:transfer` (main clause).**  Under the isomorphisms
 `(H²(·, ℤ))^∨ ≅ (·)ᵃᵇ` of `foundations:H-2-ab` (`hTwoZDualIsoAbelianization`), the
 corestriction dual `cor^∨` becomes the transfer `Ver : Gᵃᵇ → Hᵃᵇ`.
@@ -789,6 +790,7 @@ theorem res_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
     CategoryTheory.Iso.toLinearMap_toLinearEquiv]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`res^∨ = π` helper (a): δ-descent of the restriction dual.**  Mirror of
 `cor_dual_delta_descent`: `res^∨` in degree 2 is intertwined, via the character
 duals of the connecting isomorphisms `hTwoZIsoHOneQModZ`, with the H¹-level
@@ -827,6 +829,7 @@ theorem res_apply_H1IsoOfIsTrivial (H : Subgroup G) [Finite H] [Finite (G ⧸ H)
   exact H1IsoOfIsTrivial_H1π_apply_apply (A := QZMod (G := H))
     (mapCocycles₁ H.subtype (𝟙 _) f) (Additive.ofMul s)
 
+set_option backward.isDefEq.respectTransparency false in
 open groupCohomology in
 omit [Finite G] in
 /-- **`res^∨ = π` helper (b) (`finrec-4-5-2-1-1`).**  Under the presentation
@@ -912,6 +915,7 @@ theorem dual_precomp_incl_eq_pi (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
   rw [reflAbInv_reflAb]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **restriction-dual = `π` (main clause, `finrec-4-5-2-1`).**  Under the
 isomorphisms `(H²(·, ℤ))^∨ ≅ (·)ᵃᵇ` of `foundations:H-2-ab`
 (`hTwoZDualIsoAbelianization`), the restriction dual `res^∨` becomes the

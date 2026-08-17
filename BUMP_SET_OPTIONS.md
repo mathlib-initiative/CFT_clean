@@ -1,5 +1,9 @@
 # Bump scaffolding: `set_option`s added during the v4.34.0-rc1 / Mathlib-master bump
 
+> **Tracking has moved to [`dashboard/index.html`](dashboard/index.html)**
+> (`python3 dashboard/generate.py` to refresh). This file remains the narrative history
+> of the bump; the dashboard is the live per-occurrence tracker.
+
 **Status: living document — regenerate after every build round.**
 Last updated: 2026-08-16, against Mathlib master `e0c7e5b5`, Lean `v4.34.0-rc1`.
 
@@ -373,6 +377,48 @@ deprecation renames in bulk, then let the build find the ones whose statement mo
 
 `have :=` cannot infer universe levels for `Adjunction.rightAdjoint_preservesLimits` /
 `leftAdjoint_preservesColimits`; pin them with `.{u, u}` to use `have`.
+
+---
+
+## Scoping conversion — no file-level `set_option` remains (2026-08-17)
+
+All **94** file-level `set_option`s (92 known + 2 the scanner had missed, see below) were
+converted to per-declaration `set_option … in`, compiler-driven: delete the file-level line,
+rebuild the module, re-add the scoped flag only where the compiler objects, iterate to
+convergence, bottom-up by dependency level. Cold build afterwards:
+`Build completed successfully (2876 jobs)`, 0 errors, 2 warnings (the deliberate `sorry`s).
+
+| | |
+|---|---|
+| file-level flags converted | 94 (82 `respectTransparency`, 10 linter, 2 scanner-missed) |
+| flags deleted outright (no decl needed them) | 5 modules — `DiagonalHomEquivComp`, `RestrictedFree`, `CompleteStandardTermHomTensorDuality`, `ShapiroStdChangeOfGroup`, `NormKernelChangeOfGroup` |
+| scoped sites the compiler confirmed | ~370 new (596 total scoped options in the tree) |
+| stray `respectTransparency true in` trap | **removed** (`TateCorHomComplexRelabel`) — its decl elaborates fine under the default |
+| unused simp args exposed by strict elaboration | 80, all dropped |
+
+### The drift mechanism — why naive scoping breaks downstream
+
+A declaration that compiles *without* the flag can still **elaborate differently** than it did
+under the file-level flag (different instance paths inside its statement). Any later proof whose
+`rw`/`simp` pattern must match that statement syntactically then fails, in the same file or a
+downstream one, and no flag on the *failing* decl helps — the flag must go on the **drift
+source** (the def/lemma whose statement the pattern mentions). Diagnosed case study:
+`DimensionShift`'s `shiftUp` family vs `DimensionShiftFunctor`. When a consumer file that
+*never had* the flag re-elaborates against drifted imports, per-decl restoration cannot
+reproduce the old world and the consumer proof needs a (small) respelling instead —
+one case: `ShapiroResidual.tateSh_hom_comp_iso`.
+
+### Three parser traps for automated `set_option … in` insertion
+
+1. Docstrings here often close on a line like `-- blueprint.tex … -/`. Naive walkers treat it
+   as a line comment and insert *inside* the docstring (silently inert prose) or below it
+   (hard parse error).
+2. `set_option … in` above a `/-! … -/` module-doc block binds to the **doc block**, which is
+   its own command — the following theorem elaborates bare. Silent no-op.
+3. Docstring prose containing `/-` as a substring (e.g. "degrees -2/-1") breaks naive
+   block-comment tracking; two file-level flags were invisible to the scanner because of this
+   (`NegativeStandardComplex`, `TateCohomologyZero`). Comment openers must be matched at token
+   boundaries only.
 
 ---
 

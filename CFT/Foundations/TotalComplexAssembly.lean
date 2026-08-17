@@ -17,8 +17,6 @@ import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Acyclic assembly: degreewise quasi-iso ⇒ total-complex edge quasi-iso
 
@@ -906,6 +904,7 @@ The forward direction (`QuasiIso (ν p) ⇒ Acyclic`) is the one consumed by the
 parent endgame `quasiIso_of_rowwise_quasiIso`.  It is reduced here to the three
 strictly-smaller degreewise exactness obligations. -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Degree-0 exactness of the augmented row: the augmentation is a monomorphism
 onto cycles (`H⁰(A_p) = 0`), a consequence of `ν p` being a quasi-iso. -/
 -- blueprint.tex foundations (augmented-row resolution, endgame of
@@ -1181,6 +1180,7 @@ These isos are the degreewise input to the complex-level identification child
 (`...-4-2`), which glues them into `D⁺.total ≅ cone(e)`-style comparison.
 -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise summand iso for the augmented total, positive degree.**
 In total degree `m+1`, the augmented total complex splits as the augmentation
 object `K.X (m+1)` (the `i = 0`, `p = m+1` slot) biproduct the corresponding
@@ -1237,6 +1237,7 @@ noncomputable def augmentedTotalXIsoSucc [D.HasTotal (ComplexShape.up ℕ)]
         HomologicalComplex₂.ι_totalDesc_assoc, HomologicalComplex₂.ι_totalDesc,
         Category.comp_id, eqToHom_refl, Category.id_comp]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise summand iso for the augmented total, boundary degree `0`.**
 In total degree `0` only the `i = 0`, `p = 0` slot survives, so the augmented
 total complex is just the augmentation object `K.X 0`. -/
@@ -2832,6 +2833,7 @@ theorem quasiIso_of_rowwise_quasiIso
       exact augmentedRow_acyclic_of_quasiIso D K p (ν p))
   exact quasiIso_of_augmentedBicomplex_total_acyclic D K e ν hcoh hedge hac
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Acyclic assembly (columnwise).**
 The transpose of `quasiIso_of_rowwise_quasiIso`: if for each inner index `q` the
 augmented column `K.X q → D^{0,q} → D^{1,q} → ⋯` (i.e. the `q`-th row of the

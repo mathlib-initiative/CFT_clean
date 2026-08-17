@@ -9,8 +9,6 @@ import CFT.Foundations.CompleteResolutionInstancesRestricted
 import CFT.Foundations.CompleteResolutionComparison
 import Mathlib.Algebra.Homology.Additive
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -60,6 +58,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] (H : Subgroup G)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The degree-`n` component of the subgroup-inclusion comparison chain map:
 `(standardComplex k ↥H).X n ⟶ (restrictedStandardComplex H).X n`, the `↥H`-equivariant `k`-linear
 map `Finsupp.mapDomain (fun c => H.subtype ∘ c)` postcomposing each index tuple with the inclusion

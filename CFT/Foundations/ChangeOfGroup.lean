@@ -7,8 +7,6 @@ import CFT.Foundations.CochainComplex
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.RepresentationTheory.Coinvariants
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: change-of-group maps — restriction and inflation
 
@@ -433,6 +431,7 @@ lemma infCoinvCoeffLinearEquiv_symm_apply
 set_option synthInstance.maxHeartbeats 800000 in
 -- maxHeartbeats override retired (hygiene-heartbeats-27-3): builds green at the
 -- 200000 default; only the synthInstance override (out of scope) is retained.
+set_option backward.isDefEq.respectTransparency false in
 /-- The coefficient identification as an isomorphism of `(G/W)/(V/W)`-representations:
 `res e.toMonoidHom (A_V) ≅ (A_W)_{V/W}`, where `e = infTransEquiv W V h`. Its
 underlying linear map is `infCoinvCoeffLinearEquiv`. Coinvariants analogue of

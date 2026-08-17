@@ -13,8 +13,6 @@ import CFT.Foundations.DoubleCoset
 import Mathlib.RepresentationTheory.Induced
 import Mathlib.RepresentationTheory.Coinduced
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: compatibilities of the change-of-group maps
 
@@ -72,6 +70,7 @@ theorem res_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G) (n : �
   rw [res, res, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
   exact map_hom_congr (by ext x; rfl) _ _ (by ext x; rfl) n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of inflation in `A`.** A morphism `φ : A ⟶ A'` of `G`-modules
 induces a commuting square with `inf^{G/H}_G`, where the coefficient side uses the
 functor `quotientToInvariantsFunctor H : Rep k G ⥤ Rep k (G/H)` sending `φ` to the
@@ -318,6 +317,7 @@ part of clause (5) needs a conjugation map on *quotient*-group cohomology — th
 subgroup-based `conj` cannot act on `Hⁿ(U/V, -)` — and is handled in the follow-up
 `foundations-9-1-1-2-1`; the `cor` part lives in `foundations-9-1-4`.) -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Conjugation commutes with restriction** (blueprint clause (5)).
 For subgroups `V ⊆ H ⊆ G` and `σ : G`, conjugation by `σ` sends the pair
 `V ⊆ H` to `σVσ⁻¹ ⊆ σHσ⁻¹`, and the induced square
@@ -707,6 +707,7 @@ theorem conj_shiftUp_δ_naturality (A : Rep k G) (H : Subgroup G) (σ : G) (n : 
           les_δ (shiftUpShortComplex_res_shortExact A (conjSubgroup H σ)) n (n + 1) rfl :=
   (conj_comm_δ (shiftUpShortComplex_shortExact A) H σ n (n + 1) rfl).symm
 
+set_option backward.isDefEq.respectTransparency false in
 -- The term-mode whiskering across the `les_δ` (`ShortComplex.X₁/X₃`) / `conj`
 -- (`Rep.res`) boundary forces expensive `whnf` defeq checks, so the default
 -- heartbeat budget is raised for this declaration.
@@ -1075,7 +1076,7 @@ theorem dcTerm_shiftUp_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G) (σ : 
         ≫ dcTerm U V A σ (n + 1)
       = dcTerm U V (shiftUp A) σ n
         ≫ les_δ (shiftUpShortComplex_res_shortExact A U) n (n + 1) rfl := by
-  simp only [dcTerm, Category.assoc]
+  simp only [dcTerm]
   have whisk : ∀ {P Q R S W : ModuleCat k} {u : P ⟶ Q} {v : Q ⟶ R} {w : P ⟶ S}
       {x : S ⟶ R} (t : R ⟶ W), u ≫ v = w ≫ x → u ≫ v ≫ t = w ≫ x ≫ t :=
     fun t s => (Category.assoc _ _ t).symm.trans
@@ -1091,6 +1092,7 @@ theorem dcTerm_shiftUp_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G) (σ : 
   exact (whisk _ (dcRes_shiftUp_δ_naturality U V A σ n)).trans
     (congrArg (fun m => _ ≫ m) e1)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated δ-naturality of `dcTerm`.** The iterate `δ^p` commutes with
 `dcTerm`: `δ^p_V ≫ dcTerm(A)_{n+p} = dcTerm(A_p)_n ≫ δ^p_U`, where `A_p =
 shiftUpIter A p`. Proved by induction on `p` from the single step
@@ -1192,6 +1194,7 @@ noncomputable def corRes (A : Rep.{u} k G) (U V : Subgroup G) [Fintype (G ⧸ V)
     (n : ℕ) : cohomology (Rep.res V.subtype A) n ⟶ cohomology (Rep.res U.subtype A) n :=
   cor A V n ≫ res A U n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated δ-naturality of `cor^V_G ∘ res^G_U`.** `δ^p_V ≫ corRes(A)_{n+p} =
 corRes(A_p)_n ≫ δ^p_U`, by induction on `p` from `corRes_shiftUp_δ_naturality`,
 mirroring `dcTerm_shiftUpIter_δ_naturality`. -/
@@ -1315,6 +1318,7 @@ theorem resCor_shiftUp_δ_naturality (A : Rep.{u} k G) (H : Subgroup G)
             (Category.assoc (res (shiftUp A) H n) (cor (shiftUp A) H n)
               (les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl)).symm)))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated `δ`-naturality of `res ∘ cor`** (blueprint `foundations:cor-res`,
 Cor. 1.21; dimension shift `foundations:dim-shift`). The endomorphism
 `res^G_H ≫ cor^H_G` commutes with the whole-group iterated dimension-shift

@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.ProfiniteCohomology.TateCohomologyZero
 import CFT.Foundations.TateGroupIso
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -94,9 +92,10 @@ lemma compatibleInvariantsMap_norm_le (e : H₁ ≃* H₂) {A : Rep k H₁} {B :
   rintro x ⟨y, rfl⟩
   refine ⟨φ.hom.hom y, ?_⟩
   apply Subtype.ext
-  simp only [tateNormToInvariants, LinearMap.codRestrict_apply, compatibleInvariantsMap_coe]
+  simp only [tateNormToInvariants, compatibleInvariantsMap_coe]
   exact (compatible_hom_norm e φ y).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Reverse inclusion: `φ` *reflects* the norm submodule.**  Since `(e, φ)` is a
 compatible pair with `φ` an *isomorphism*, `compatibleInvariantsMap e φ` is a
 norm-submodule-reflecting map: if `compatibleInvariantsMap e φ u` lands in
@@ -126,6 +125,7 @@ lemma compatibleInvariantsMap_comap_norm_le (e : H₁ ≃* H₂) {A : Rep k H₁
   rw [compatible_hom_norm e φ, Rep.hom_inv_apply]
   simpa only [tateNormToInvariants, LinearMap.codRestrict_apply] using hval
 
+set_option backward.isDefEq.respectTransparency false in
 open groupCohomology in
 /-- **Degree-0 component of the compatible-pair Tate chain map.**  Through
 `cochainsIso₀`, the degree-`0` component of `(tateComplexIsoOfCompatiblePair e φ).hom`
@@ -364,7 +364,7 @@ lemma coeffInvariantsMap_norm_le (f : A ⟶ B) :
   rintro x ⟨y, rfl⟩
   refine ⟨f.hom y, ?_⟩
   apply Subtype.ext
-  simp only [tateNormToInvariants, LinearMap.codRestrict_apply, coeffInvariantsMap_coe]
+  simp only [tateNormToInvariants, coeffInvariantsMap_coe]
   exact (coeff_hom_norm f y).symm
 
 open groupCohomology in

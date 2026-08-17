@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.DimensionShift
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # The positive dimension-shift functor
 
@@ -29,6 +27,7 @@ namespace CFT.Foundations
 
 variable {k G : Type*} [CommRing k] [Group G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `shiftUpMap` preserves identities. -/
 -- blueprint.tex foundations:dim-shift (Prop.)
 @[simp] theorem shiftUpMap_id (A : Rep k G) :
@@ -39,6 +38,7 @@ variable {k G : Type*} [CommRing k] [Group G]
   rw [cokernelπ_shiftUpMap, h, Category.id_comp]
   exact (Category.comp_id _).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `shiftUpMap` preserves composition. -/
 -- blueprint.tex foundations:dim-shift (Prop.)
 @[simp] theorem shiftUpMap_comp {A B C : Rep k G} (f : A ⟶ B) (g : B ⟶ C) :

@@ -7,8 +7,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionSeam
 import CFT.Foundations.DualStandardComplex
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the norm seam is the norm endomorphism of `k[H]`
 
@@ -116,6 +114,7 @@ private lemma augmentation_single (d : Fin 1 → H) :
   simp [Rep.standardComplex.ε, MonoidAlgebra.coeff_single,
     Finsupp.linearCombination_single]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The norm seam equals the norm endomorphism of `k[H]`.**
 
 blueprint.tex `foundations:tate-def` (Def. 1.11).

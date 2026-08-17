@@ -12,8 +12,6 @@ import CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel
 import CFT.Foundations.TateCorRestrictedRelabel
 import CFT.Foundations.TateCorHomComplexRelabel
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -280,6 +278,7 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
   rw [hcoe, ← map_inv e, hφ]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-level naturality square for `restrictedCor` under group relabeling.**
 The finite Tate corestriction chain map `restrictedCor` (`= N_{G/H}`) commutes
 with the group-relabeling Tate chain isomorphism `tateComplexIsoOfCompatiblePair`
@@ -539,6 +538,7 @@ theorem resCoindYonedaIso_coindRelabelIso_app (P : Rep k G₂)
   change φ.hom.hom (f.hom (P.ρ (e (1 : G₁)) c)) = φ.hom.hom (f.hom c)
   simp only [map_one, Module.End.one_apply]
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite G₁] [Finite G₂] [DecidableEq G₁] [DecidableEq G₂] in
 /-- **Coefficient (Hom-side) square of the coind Tate/restricted-Hom relabel, degreewise.**
 For any `G₂`-representation `P`, `G₁`-representation `Q`, resolution-relabel iso
@@ -589,6 +589,7 @@ theorem resCoindYonedaIso_coindRelabelIso_relabelComponent (P : Rep k G₂) (Q :
   rw [natβ, hcrux]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **First-factor chain square of the coind Tate/restricted-Hom bridge under
 group relabeling.**  The group-relabel Tate chain iso induced by the compatible
 pair `(e, coindRelabelIso e φ H₂)` intertwines, through the coinduced
@@ -692,11 +693,11 @@ theorem restrictedHomComplexRelabelIso_factor [DecidableEq G₁] [DecidableEq G�
     exact Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun v => rfl))
   refine HomologicalComplex.hom_ext _ _ (fun n => ?_)
   refine ModuleCat.hom_ext (LinearMap.ext fun g => ?_)
-  simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
+  simp only [HomologicalComplex.comp_f, 
     NatTrans.mapHomologicalComplex_app_f, relabelStandardHomComplexRestrictedIso,
     HomologicalComplex.Hom.isoOfComponents_hom_f, restrRelabelHomComplexXIso,
     LinearEquiv.toModuleIso_hom, linearYoneda_map_app,
-    restrictedHomComplexRelabelIso_hom_f_apply, hcoeff]
+    ]
   -- Both sides are `comp.inv.f n ≫ (res e').map g ≫ φ'.hom`; at the underlying
   -- `k`-linear level composition is associative definitionally and
   -- `restrRelabelResX.inv` is `comp.inv.f n`, so this is `rfl`.
@@ -709,6 +710,7 @@ theorem restrictedHomComplexRelabelIso_factor [DecidableEq G₁] [DecidableEq G�
 -- synthesizes two non-defeq (data) Fintype terms across the transport splice. Section-scoped.
 section
 attribute [local instance 10000] Fintype.ofFinite
+set_option backward.isDefEq.respectTransparency false in
 -- The many cross-shape (`up ℤ` / `(down ℤ).symm`) defeq checks in the three-factor
 -- transport splice are expensive; raise the heartbeat limit for this assembly.
 set_option maxHeartbeats 400000 in
@@ -932,6 +934,7 @@ theorem tateCohomologyIsoOfCompatiblePair_bridge (e : G₁ ≃* G₂) {A : Rep k
   rw [Iso.eq_inv_comp]
   exact tateCohomologyCoindIso_relabel_naturality e φ H₂ i
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of the finite Tate corestriction under group relabeling.**  For a
 group isomorphism `e : G₁ ≃* G₂`, a subgroup `H₂ : Subgroup G₂` with pullback
 `H₁ := H₂.comap e.toMonoidHom`, restricted group iso `e' := compatiblePairSubEquiv`,
@@ -978,6 +981,7 @@ theorem tateCor_comp_tateCohomologyIsoOfCompatiblePair (e : G₁ ≃* G₂) {A :
         ≫ HomologicalComplex.homologyMap (tateComplexIsoOfCompatiblePair e φ).hom i :=
         HomologicalComplex.homologyMap_comp _ _ i
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of the finite Tate restriction under group relabeling.**  For a
 group isomorphism `e : G₁ ≅* G₂`, a subgroup `H₂ : Subgroup G₂` with pullback
 `H₁ := H₂.comap e.toMonoidHom`, restricted group iso `e' := compatiblePairSubEquiv`,

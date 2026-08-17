@@ -7,8 +7,6 @@ import Mathlib.RepresentationTheory.Invariants
 import Mathlib.RepresentationTheory.Rep.Basic
 import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Invariants of the internal hom = `G`-homs
 
@@ -70,6 +68,7 @@ theorem homEquivInvariantsIhom_symm_hom (M V : Rep k G)
     ((homEquivInvariantsIhom M V).symm x).hom.toLinearMap = x.val :=
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Underlying-map description of `MonoidalClosed.pre i` in `Rep k G`:
 precomposition with `i`. For `i : N ⟶ M` and `φ : Hom_k(M, V)`,
 `(pre i).app V` sends `φ` to `φ ∘ i`.

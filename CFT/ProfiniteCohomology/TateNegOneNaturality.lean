@@ -7,8 +7,6 @@ import CFT.ProfiniteCohomology.ModifiedHomologyZero
 import CFT.ProfiniteCohomology.TateCohomologyZeroNat
 import CFT.Foundations.TateGroupIso
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -51,6 +49,7 @@ section GeneralGroup
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The augmentation quotient submodule `(I_G A).comap {}_{N_G}A` equals the
 boundary submodule `range (moduleCatToCycles)` of `normShortComplex A`.  This is
 the defining equality behind `modifiedHomologyZeroIsoNormShortComplexH`; naming it
@@ -132,6 +131,7 @@ lemma compatibleNormKerMap_augmentation_le (e : H₁ ≃* H₂) {A : Rep k H₁}
     compatibleNormKerMap_coe]
   exact compatible_hom_coinvariantsKer_le e φ hx
 
+set_option backward.isDefEq.respectTransparency false in
 open groupHomology in
 /-- **Degree-`(-1)` component of the compatible-pair Tate chain map.**  Through
 `chainsIso₀`, the degree-`(-1)` component of `(tateComplexIsoOfCompatiblePair e φ).hom`
@@ -160,6 +160,7 @@ lemma tateComplexIsoOfCompatiblePair_hom_f_negOne (e : H₁ ≃* H₂) {A : Rep 
   erw [groupHomology.chainsMap_f_0_comp_chainsIso₀]
   congr 1
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`(-1)` naturality bridge (conjugated `mapQ` form).**  For a group
 isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`, `B : Rep k H₂`, and a compatible
 coefficient iso `φ : Rep.res e B ≅ A`, the degree-`(-1)` compatible-pair Tate map

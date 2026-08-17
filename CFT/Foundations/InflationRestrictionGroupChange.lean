@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.InflationRestriction
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: group-functoriality of inflation and the recursive inflation kernel
 
@@ -120,6 +118,7 @@ section GroupChangeKerInflation
 
 variable {k : Type u} [CommRing k] {G₁ G₂ : Type u} [Group G₁] [Group G₂]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Group-functorial change-of-group map on the inflation kernel.**
 
 For `q : G₂ →* G₁` carrying `H₂` into `H₁` (`h : H₂ ≤ H₁.comap q`), the naturality
@@ -145,6 +144,7 @@ noncomputable def kerInflationFunctorChange (q : G₂ →* G₁) (H₂ : Subgrou
     (groupCohomology.map q (𝟙 (Rep.res q A)) n)
     (inf_change_of_group q H₂ H₁ h A n).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The change-of-group map on `ker(inf)` is compatible with the kernel
 inclusions `kernel.ι` (which land in the invariants cohomology `Hⁿ(G/H, Aᴴ)`):
 composing with the codomain inclusion recovers the domain inclusion followed by
@@ -160,6 +160,7 @@ cohomology.  This is `kernel.lift_ι` for the `kernel.map` defining
         ≫ groupCohomology.map (quotMap q H₂ H₁ h) (quotInvariantsChange q H₂ H₁ h A) n := by
   simp [kerInflationFunctorChange, kernel.map]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Identity law (group-functoriality) for the inflation-kernel change map.**
 
 At the identity quotient surjection `q = 𝟙 G` (so `Res (𝟙) A = A` definitionally) the
@@ -183,6 +184,7 @@ theorem kerInflationFunctorChange_change_id (H : Subgroup G₁) [H.Normal]
   rw [hmap, groupCohomology.map_id, Category.comp_id]
   exact (Category.id_comp _).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Composition law (contravariant group-functoriality) for the inflation-kernel change
 map.**  For a composable pair `q₁ : G₃ →* G₂`, `q₂ : G₂ →* G₁` carrying
 `H₃ ≤ H₂ ≤ H₁` (`h₂₃ : H₂ ≤ H₁.comap q₂`, `h₁₂ : H₃ ≤ H₂.comap q₁`) the change map at
@@ -306,6 +308,7 @@ noncomputable def indChange (q : G₂ →* G₁) (A : Rep k G₁) :
 @[simp] lemma indChange_hom_apply (q : G₂ →* G₁) (A : Rep k G₁) (x : G₁ → A) (τ : G₂) :
     (indChange q A).hom x τ = x (q τ) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Compatibility of the constant-inclusion with the `Ind` pullback along `q`.**
 
 Restricting the `G₁`-constant-inclusion `shiftUpHom_{G₁} A : A ↪ Ind_{G₁}(A)` to
@@ -321,6 +324,7 @@ lemma shiftUpHom_indChange (q : G₂ →* G₁) (A : Rep k G₁) :
   funext τ
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Group-functorial change-of-group map on the positive dimension shift.**
 
 For `q : G₂ →* G₁`, the `Ind`-pullback `indChange q A` and the
@@ -345,6 +349,7 @@ noncomputable def shiftUpChange (q : G₂ →* G₁) (A : Rep k G₁) :
     cokernel.map ((Rep.resFunctor q).map (shiftUpHom A)) (shiftUpHom (Rep.res q A))
       (𝟙 _) (indChange q A) (by rw [Category.id_comp]; exact shiftUpHom_indChange q A)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The `shiftUp` change-of-group map is compatible with the cokernel projections
 `cokernel.π (shiftUpHom ·)` (`= shiftUpMap`-style ladder): restricting the
 `G₁`-projection and following with `shiftUpChange` equals the `Ind`-pullback
@@ -357,6 +362,7 @@ followed by the `G₂`-projection.  Proved from `PreservesCokernel.π_iso_hom` a
   rw [shiftUpChange]
   erw [PreservesCokernel.π_iso_hom_assoc, cokernel.π_desc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Identity law for the `Ind` change-of-group pullback.**  At `q = 𝟙 G` (so
 `Res (𝟙) (Ind A) = Ind A` and `Ind (Res (𝟙) A) = Ind A` definitionally) the pullback
 `indChange` is the identity: `x ↦ (τ ↦ x (𝟙 τ)) = x`. -/
@@ -364,6 +370,7 @@ followed by the `G₂`-projection.  Proved from `PreservesCokernel.π_iso_hom` a
 theorem indChange_id (A : Rep k G₁) : indChange (MonoidHom.id G₁) A = 𝟙 (ind A) := by
   apply Rep.hom_ext; ext x; funext τ; rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Composition law for the `Ind` change-of-group pullback.**  For `q₂ : G₂ →* G₁`,
 `q₁ : G₃ →* G₂` the pullback at `q₂ ∘ q₁` factors as the `Res q₁`-image of the pullback at
 `q₂` followed by the pullback at `q₁`; both send `x` to `τ ↦ x (q₂ (q₁ τ))`.  (Contravariant
@@ -374,6 +381,7 @@ theorem indChange_comp {G₃ : Type u} [Group G₃] (q₂ : G₂ →* G₁) (q�
       = (Rep.resFunctor q₁).map (indChange q₂ A) ≫ indChange q₁ (Rep.res q₂ A) := by
   apply Rep.hom_ext; ext x; funext τ; rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Identity law for the dimension-shift change-of-group map.**  At `q = 𝟙 G` the
 map `shiftUpChange` is the identity.  Cancel the cokernel epi
 `(Res (𝟙)) (cokernel.π (shiftUpHom A))` and use `cokernelπ_shiftUpChange` together with
@@ -388,6 +396,7 @@ theorem shiftUpChange_id (A : Rep k G₁) : shiftUpChange (MonoidHom.id G₁) A 
   rw [cokernelπ_shiftUpChange, indChange_id]
   exact (Category.id_comp _).trans (Category.comp_id _).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Composition law for the dimension-shift change-of-group map.**  For `q₂ : G₂ →* G₁`,
 `q₁ : G₃ →* G₂` the map at `q₂ ∘ q₁` factors as the `Res q₁`-image of the map at `q₂`
 followed by the map at `q₁` (at coefficient `Res q₂ A`).  Both are the induced maps on the
@@ -443,6 +452,7 @@ lemma indChange_naturality (q : G₂ →* G₁) {M N : Rep k G₁} (φ : M ⟶ N
   funext τ
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient-naturality of the dimension-shift change map `shiftUpChange`.**
 For `φ : M ⟶ N` over `G₁`, restricting the `shiftUp`-functoriality image of `φ`
 along `q` and following with `shiftUpChange q N` equals `shiftUpChange q M`
@@ -521,6 +531,7 @@ section GroupChangeKerInflationShift
 
 variable {k : Type u} [CommRing k] {G₁ G₂ : Type u} [Group G₁] [Group G₂]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Group-functorial change-of-group map on the shifted (right-leg) inflation
 kernel of the recursion SES.**
 
@@ -563,6 +574,7 @@ noncomputable def kerInflationShiftFunctorChange (q : G₂ →* G₁) (H₂ : Su
 -- reduced-transparency setting.  It is not needed for the transition map itself and
 -- is left to the commuting-square deliverable (see task notes).
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Identity law for the shifted (right-leg) inflation-kernel change map.**  At `q = 𝟙 G`
 the two-step composite `kerInflationShiftFunctorChange` is the identity: the first factor
 vanishes to `𝟙` by `kerInflationFunctorChange_change_id` and the `shiftUpChange (𝟙)` factor
@@ -643,6 +655,7 @@ noncomputable def invSESbChangeτ₂ (q : G₂ →* G₁) (H₂ : Subgroup G₂)
   quotInvariantsChange q H₂ H₁ h (shiftUp A)
     ≫ (Rep.quotientToInvariantsFunctor k H₂).map (shiftUpChange q A)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `invSESbChangeτ₂` unfolds to the two-step composite of `quotInvariantsChange`
 and the `H₂`-invariants image of `shiftUpChange`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
@@ -652,6 +665,7 @@ lemma invSESbChangeτ₂_eq (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : 
       = quotInvariantsChange q H₂ H₁ h (shiftUp A)
         ≫ (Rep.quotientToInvariantsFunctor k H₂).map (shiftUpChange q A) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of the invariants change-of-group map `quotInvariantsChange` in
 the coefficient module.**  For `ψ : A ⟶ B` in `Rep k G₁` the square
 ```
@@ -678,6 +692,7 @@ lemma quotInvariantsChange_naturality (q : G₂ →* G₁) (H₂ : Subgroup G₂
   ext x
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The `g`-map of the `H`-invariants dimension-shift short complex is the
 `H`-invariants image of the cokernel projection `Ind_G A ↠ shiftUp A`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
@@ -718,6 +733,7 @@ noncomputable def invSESbChangeτ₁Arrow (q : G₂ →* G₁) (H₂ : Subgroup 
     -- `shiftUp A` is definitionally `cokernel (shiftUpHom A)`.
     rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Left (`τ₁`) leg of the change-of-group morphism of the non-vanishing
 dimension-shift invariants SES `(b)`.**
 
@@ -745,6 +761,7 @@ noncomputable def invSESbChangeτ₁ImageMap (q : G₂ →* G₁) (H₂ : Subgro
       image (shiftUpInvariantsShortComplex (Rep.res q A) H₂).g :=
   image.map (invSESbChangeτ₁Arrow q H₂ H₁ h A)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `invSESbChangeτ₁ImageMap` is compatible with the image inclusions:
 `image.map`-`ι` functoriality for the `g`-square `invSESbChangeτ₁Arrow`, whose
 right leg is `invSESbChangeτ₂`. -/
@@ -878,8 +895,8 @@ deferred. -/
     ext x
     simp only [conjCoeff, conjH1ChangeCoeff, LinearMap.intertwiningMap_of_isIntertwiningMap,
       Rep.ofHom, Rep.hom_comp, ConcreteCategory.hom_ofHom,
-      IntertwiningMap.coe_toLinearMap, IntertwiningMap.comp_apply, IntertwiningMap.coe_mk,
-      LinearMap.id_coe, id_eq]
+      IntertwiningMap.coe_toLinearMap, IntertwiningMap.comp_apply, 
+      ]
     apply eq_of_heq
     simp []
     rfl
@@ -929,6 +946,7 @@ noncomputable def shiftUpChangeResH0Coeff (q : G₂ →* G₁) (H₂ : Subgroup 
       Rep.res H₂.subtype ((shiftUpShortComplex (Rep.res q A)).X₃) :=
   (Rep.resFunctor H₂.subtype).map (shiftUpChange q A)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Middle (`H⁰`) change-of-group map of the SES `(b)` `comm₂₃` factorisation.**
 
 The restriction-type change-of-group map on degree-`0` cohomology of the shifted
@@ -996,6 +1014,7 @@ the invariants-inclusion compatibility `hfib` of `τ₂` with the coefficient ma
   simp only [Category.assoc]
   rw [hfib, groupCohomology.map_H0Iso_hom_f]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **(b) `δ`-leg (cross-group) naturality of the `comm₂₃` factorisation.**
 
 The `H⁰` change map `invSESbChangeH0` is compatible with the degree-`0`
@@ -1063,7 +1082,7 @@ intermediate `H⁰` change map `invSESbChangeH0` as `(a) M-leg naturality`
   have hcRqA : (forget₂ (Rep k (G₂ ⧸ H₂)) (ModuleCat k)).map ((invSESb (Rep.res q A) H₂).g)
       = (resH0NatIso H₂).inv.app ((shiftUpShortComplex (Rep.res q A)).X₃)
         ≫ les_δ (shiftUpShortComplex_res_shortExact (Rep.res q A) H₂) 0 1 rfl := by
-    simp only [Rep.forget₂_moduleCat_map, invSESb, invConnecting]; rfl
+    simp only [invSESb, invConnecting]; rfl
   have hcResA : (forget₂ (Rep k (G₂ ⧸ H₂)) (ModuleCat k)).map
         ((Rep.resFunctor (quotMap q H₂ H₁ h)).map ((invSESb A H₁).g))
       = (resH0NatIso H₁).inv.app ((shiftUpShortComplex A).X₃)
@@ -1071,7 +1090,7 @@ intermediate `H⁰` change map `invSESbChangeH0` as `(a) M-leg naturality`
     simp only [Rep.forget₂_moduleCat_map, invSESb, invConnecting]; rfl
   have hcτ₃ : (forget₂ (Rep k (G₂ ⧸ H₂)) (ModuleCat k)).map (invSESbChangeτ₃ q H₂ H₁ h A)
       = conjH1Change q H₂ H₁ h A := by
-    simp only [Rep.forget₂_moduleCat_map, invSESbChangeτ₃]; rfl
+    simp only [invSESbChangeτ₃]; rfl
   rw [hcRqA, hcResA, hcτ₃]
   -- Abbreviate the two `M`-legs, two `δ`-legs, the `H⁰` change map and `conjH1Change`,
   -- then chain the two factorisation squares (a)/(b) with term-mode associativity
@@ -1115,10 +1134,12 @@ noncomputable def invSESbChange (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H�
   comm₁₂ := invSESbChangeτ₁_comp_f q H₂ H₁ h A
   comm₂₃ := invSESbChangeτ₂_comp_g q H₂ H₁ h A
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma invSESbChange_τ₁ (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : Subgroup G₁)
     [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) (A : Rep k G₁) :
     (invSESbChange q H₂ H₁ h A).τ₁ = invSESbChangeτ₁ q H₂ H₁ h A := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma invSESbChange_τ₂ (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : Subgroup G₁)
     [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) (A : Rep k G₁) :
     (invSESbChange q H₂ H₁ h A).τ₂ = invSESbChangeτ₂ q H₂ H₁ h A := rfl
@@ -1277,6 +1298,7 @@ theorem invSESbChangeτ₂_naturality (q : G₂ →* G₁) (H₂ : Subgroup G₂
       quotInvariantsChange_naturality q H₂ H₁ h (shiftUpMap φ), Category.assoc,
       ← Functor.map_comp, shiftUpChange_naturality q φ, Functor.map_comp, ← Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient-naturality (underlying linear map) of the left (`τ₁`, image `B`) leg of
 the SES `(b)` change morphism.**  For `φ : M ⟶ N` in `Rep k G₁` the left change map
 `invSESbChangeτ₁ q H₂ H₁ h` is natural in the coefficient.  Because `invSESbChangeτ₁` is
@@ -1331,6 +1353,7 @@ section GroupChangeKerInflationPcat
 
 variable {k : Type u} [CommRing k] {G H : Type u} [Group G] [Group H]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Cross-group functoriality of `groupCohomology.map`, right factor over the source
 group.**  For `f : G →* H`, `φ : Res f A ⟶ B` (with `A` over `H`, `B, C` over `G`) and a
 same-(source-)group morphism `ψ : B ⟶ C`, the change-of-group map `map f φ` postcomposed
@@ -1362,6 +1385,7 @@ theorem map_id_comp' (g : G →* H) {A B : Rep k H} {C : Rep k G}
 
 variable {G₁ G₂ : Type u} [Group G₁] [Group G₂]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Change-of-group naturality square for the recursion factor `kerInfShiftPcat`.**
 
 Along a quotient surjection `q : G₂ →* G₁` carrying `H₂` into `H₁` (`h : H₂ ≤ H₁.comap q`),
@@ -1395,6 +1419,7 @@ theorem kerInfShiftPcat_change_square (q : G₂ →* G₁) (H₂ : Subgroup G₂
   exact e1.trans ((congrArg (fun φ => groupCohomology.map (quotMap q H₂ H₁ h) φ (m + 1))
     (invSESbChange q H₂ H₁ h A).comm₁₂).trans e2.symm)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Left-term (`kerInfShiftKerPcatFunctor`) transition map of the recursion SES under
 change of group.**
 
@@ -1422,6 +1447,7 @@ noncomputable def kerInfShiftKerPcatFunctorChange (q : G₂ →* G₁) (H₂ : S
     (groupCohomology.map (quotMap q H₂ H₁ h) ((invSESbChange q H₂ H₁ h A).τ₂) (m + 1))
     (kerInfShiftPcat_change_square q H₂ H₁ h A m).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The left-term transition map is compatible with the kernel inclusions `kernel.ι`
 (which land in the source cohomology `Hᵐ⁺¹(G/H, B)`): composing with the codomain inclusion
 `kernel.ι (kerInfShiftPcat (Res q A) H₂ m)` recovers the domain inclusion
@@ -1509,6 +1535,7 @@ theorem kerInfShiftKerPcatFunctorChange_change_id (H : Subgroup G₁) [H.Normal]
   refine (congrArg (kernel.ι (kerInfShiftPcat A H m) ≫ ·) hid).trans ?_
   exact (Category.comp_id _).trans (Category.id_comp _).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Composition law for the left-leg (`kerInfShiftKerPcat`) inflation-kernel change map.**
 For `q₂ : G₂ →* G₁`, `q₁ : G₃ →* G₂` carrying `H₃ ≤ H₂ ≤ H₁` the change map at `q₂ ∘ q₁`
 factors as the change map at `q₂` followed by the change map at `q₁` (at coefficient
@@ -1685,6 +1712,7 @@ theorem kerInfShiftKerComp_change_square (q : G₂ →* G₁) (H₂ : Subgroup G
   refine (congrArg (kerInfShiftPcat A H₁ m ≫ ·) sq2).trans ?_
   exact (Category.assoc _ _ _).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Intermediate change-of-group map on the kernel-of-composite term `kernel (Pcat ≫ Q)`.**
 
 Along a quotient surjection `q : G₂ →* G₁` carrying `H₂` into `H₁`
@@ -1711,6 +1739,7 @@ noncomputable def kerInfShiftKerCompFunctorChange (q : G₂ →* G₁) (H₂ : S
     (groupCohomology.map q (shiftUpChange q A) (m + 1))
     (kerInfShiftKerComp_change_square q H₂ H₁ h A m).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The intermediate kernel-of-composite change map `kerInfShiftKerCompFunctorChange` is
 compatible with the kernel inclusions `kernel.ι (Pcat ≫ Q)`: composing with the codomain
 inclusion recovers the domain inclusion followed by the source leg
@@ -1727,6 +1756,7 @@ inclusion recovers the domain inclusion followed by the source leg
   rw [kerInfShiftKerCompFunctorChange]
   exact kernel.lift_ι _ _ _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **(i) Compatibility of `kerInfShiftKerCompMono` with the LEFT transition map and the
 intermediate change-of-group map.**
 
@@ -1873,6 +1903,7 @@ three coefficient legs are `quotInvariantsChange` (on `Aᴴ`), the `Ind`-invaria
     -- with `arrow.left` the X₂ = Iᴴ leg `φ₂` (defeq via `Arrow.homMk'`).
     exact CategoryTheory.Limits.image.factor_map (invSESbChangeτ₁Arrow q H₂ H₁ h A)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The `.hom`-oriented change-of-group square of the dimension-shift kernel iso
 `kerInflationShiftIso`.**
 
@@ -1939,6 +1970,7 @@ theorem kerInflationShiftIso_change_square (q : G₂ →* G₁) (H₂ : Subgroup
           (kerInflationShiftIso_hom_comp_ι_δ_assoc A H₁ m _)
   exact factL.trans factR.symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `(kerInflationRecMiddleIso H m).inv.app A` is the inverse of the pointwise dimension-shift
 kernel iso `kerInflationShiftIso A H m` (the `eqToIso rfl` bridge is the identity). -/
 lemma kerInflationRecMiddleIso_inv_app {G : Type u} [Group G] (H : Subgroup G) [H.Normal]

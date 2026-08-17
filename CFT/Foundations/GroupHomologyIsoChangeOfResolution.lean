@@ -6,8 +6,6 @@ Authors: CFT contributors
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 import CFT.Foundations.ShapiroGlueHomology
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # `groupHomologyIso` change-of-resolution at the chains/cycles level
 
@@ -60,6 +58,7 @@ private lemma groupHomologyIso_barResolution_inv (A : Rep k H) (n : ℕ) :
     rw [groupHomologyIso_barResolution_hom, HomologicalComplex.homologyMapIso_hom]
   rw [h, HomologicalComplex.homologyMapIso_inv]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Change-of-resolution descent for `groupHomologyIso.inv`.**
 `(groupHomologyIso A n P).inv` equals the composite of two `homologyMap`s of chain maps: the
 homology of the projective-resolution comparison `P ⟶ barResolution` (`resolutionToBar P`), followed

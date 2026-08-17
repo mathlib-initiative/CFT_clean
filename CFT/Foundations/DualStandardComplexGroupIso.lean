@@ -7,8 +7,6 @@ Authors: CFT contributors
 import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexDifferential
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: group-relabel chain iso of the negative half `dualStandardComplex`
 
@@ -129,6 +127,7 @@ lemma resDualDiag_core (e : G₁ ≃* G₂) (n : ℕ) :
   rw [resDiagCongr_hom_single, relabelPi_insertNth]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The group-relabeling chain map of the negative (dual) standard complex.**
 For a group isomorphism `e : G₁ ≃* G₂`, the conjugated reindexing maps in each
 degree assemble into a chain map from the `e`-restriction of

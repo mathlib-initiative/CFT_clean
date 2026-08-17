@@ -8,8 +8,6 @@ import CFT.Foundations.CompleteResolution
 import Mathlib.RepresentationTheory.Rep.Iso
 import Mathlib.LinearAlgebra.FreeModule.Basic
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the comparison theorem for complete `k[H]`-resolutions
 
@@ -70,6 +68,7 @@ def CompleteResolution.Covers (P Q : CompleteResolution k H)
   f.f 0 ≫ Q.augmentation = P.augmentation ≫ φ ∧
     P.coaugmentation ≫ f.f (-1) = φ ≫ Q.coaugmentation
 
+set_option backward.isDefEq.respectTransparency false in
 -- omit [Finite H] in
 /-- **Fundamental lemma / degreewise-lifting engine.**  Given a representation
 `F` whose underlying `k[H]`-module is free, and a `k[H]`-linear cycle-valued map
@@ -156,6 +155,7 @@ The two ends are proved separately: the augmentation end `liftBaseAug` (the
 coaugmentation end `liftBaseCoaug` (the `fm1` square) is the dual extension
 problem along the mono `μ_P`, deferred to `foundations-10-1-3-1-1-1-2-1-3-2`. -/
 
+set_option backward.isDefEq.respectTransparency false in
 -- omit [Finite H] in
 /-- **Augmentation end of the base construction.**  There is an equivariant
 lift `f0 : P₀ ⟶ Q₀` of `ε_P ≫ φ` through the augmentation `ε_Q`, i.e.
@@ -539,6 +539,7 @@ theorem invariant_repr_eq_smul_groupNorm [Fintype H] {F : Rep k H}
   simp only [Finsupp.smul_apply, smul_eq_mul] at hi
   exact hi.symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Averaging projection of a free `k[H]`-module.**  For a representation `F`
 whose underlying `k[H]`-module is free there is a `k`-linear endomorphism `P` of
 `F` (the "identity-coefficient projection" in each free coordinate) satisfying
@@ -630,6 +631,7 @@ theorem CompleteResolution.freeAvgProjection [Fintype H] {F : Rep k H}
           rw [Finsupp.linearCombination_apply, Finsupp.sum] at hrepr
           rw [hc]; exact hrepr
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Relative-injective coextension along a `k`-split mono.**  A free
 `k[H]`-module `F` is relatively injective with respect to `k`-split
 monomorphisms: given a `k[H]`-mono `i : M ⟶ N` that admits a `k`-linear
@@ -793,6 +795,7 @@ structure CompleteResolution.SourceFactor (P : CompleteResolution k H) (n : ℤ)
   exact : ∀ z : P.complex.X n, P.complex.d n (n - 1) z = 0 →
     ∃ w : P.complex.X (n + 1), P.complex.d (n + 1) n w = z
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Construction of the source-side factorization.**  Fully proved (no
 `sorry`): the image factorization is the abelian-category image of `dP`, its
 `k`-linear splitting is `e ∘ s^P` (`s^P` the contracting homotopy of `P`), and

@@ -18,8 +18,6 @@ import Mathlib.RepresentationTheory.Rep.Res
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
 import CFT.ProfiniteCohomology.TateCohomologyZero
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -338,6 +336,7 @@ complete `Z[H]`-resolution of `Z`, it is chain-homotopy-equivalent (over
 cohomology and both compute `Th n H A`.  The `H = 1` case recovers the vanishing
 `Th n 1 A = 0` (the F1 fact). -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Tate cohomology Shapiro / resolution-independence core**
 (`foundations:restr-complete`, Lemma 1.19, abstract core).  For finite `G`, a
 subgroup `H ⊆ G` (with `↥H` finite), an `H`-module `B` and `n : ℤ`, the Tate
@@ -393,6 +392,7 @@ noncomputable def tateCohomologyCoindIso {H : Subgroup G} [Finite ↥H]
             (completeStandardResolution k ↥H) n ≪≫
         (HomologicalComplex.homologyMapIso (tateComplexStandardHomIso B) n).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Three-factor form of the Tate-Shapiro / resolution-independence bridge**
 (`foundations:restr-complete`, Lemma 1.19).  `tateCohomologyCoindIso` is, by
 construction, `homologyMap` of the coinduced Tate/restricted-Hom bridge, then the
@@ -973,6 +973,7 @@ lemma coindResTrace_comp_unit (A : Rep k G) (H : Subgroup G) :
   simp only [Rep.hom_id, Representation.IntertwiningMap.coe_nsmul, Pi.smul_apply,
     Representation.IntertwiningMap.id_apply]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`cor ∘ res = [G:H]`** on `Ĥⁿ(G, A)` for all `n ∈ ℤ`
 (`foundations:tate-cor-res`, Prop. 1.20).  Composing the chain-level restriction
 inclusion with the coset-sum operator `N_{G/H}` recovers multiplication by the
@@ -1064,6 +1065,7 @@ private theorem homologyFunctor_map_eq' {c : ComplexShape ℤ}
     (HomologicalComplex.homologyFunctor (ModuleCat k) c i).map f =
       HomologicalComplex.homologyMap f i := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **δ-naturality of the Tate-Shapiro / resolution-independence bridge**
 (`foundations:restr-complete`, Lemma 1.19; δ-clause of `foundations:tate-les`,
 `foundations:tate-cor-res` Prop. 1.20; `foundations:shapiro`, Prop. 1.13).
@@ -1239,6 +1241,7 @@ theorem restrictedTateComplexHomologyIso_comp_tateδ {S : ShortComplex (Rep k G)
         tateδ (restrictedShortComplex_shortExact hS H) n :=
   tateCohomologyCoindIso_naturality_δ (restrictedShortComplex_shortExact hS H) hcoind n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Tate `res` commutes with the connecting map `δ`** (`foundations:tate-cor-res`,
 Prop. 1.20; δ-clause of `foundations:tate-les`).  For a short exact sequence
 `S : 0 → A → B → C → 0` of `G`-modules, restriction to `H` forms a morphism of the
@@ -1551,6 +1554,7 @@ lemma conjNormalCoeff_naturality [H.Normal] (σ : G) {A A' : Rep k G} (ψ : A �
   ext x
   exact (hom_comm_apply ψ σ x).symm
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite G] in
 /-- **Module-naturality of the compatible-pair Tate CHAIN iso for conjugation**
 (`foundations:conj`, Prop. 1.18).  For a NORMAL subgroup `H ◁ G`, `σ : G` and a
@@ -1906,11 +1910,11 @@ lemma tateConj_mul_mem [Finite ↥H] [H.Normal] (σ : G) (η : G) (hη : η ∈ 
           refine tateCohomologyIsoOfCompatiblePair_congr_group
             (conjNormalCoeff A H (σ * η)) _ n hg ?_
           -- Underlying-map identity `ρ(ση) = ρ(σ) ∘ ρ(η)`.
-          simp only [conjNormalCoeff, Iso.trans_hom, Iso.refl_hom, Functor.mapIso_hom,
-            Category.id_comp, Rep.hom_comp_toLinearMap,
+          simp only [conjNormalCoeff, Iso.trans_hom, Iso.refl_hom, 
+            Category.id_comp, 
             Rep.mkIso_hom_hom_toLinearMap, Equiv.toLinearMap_mk']
           ext v
-          simp only [LinearMap.comp_apply,
+          simp only [
             Representation.IntertwiningMap.coe_toLinearMap, LinearEquiv.coe_coe,
             rhoLinearEquiv_apply, map_mul, Module.End.mul_apply]
           rfl

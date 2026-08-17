@@ -7,8 +7,6 @@ Authors: CFT contributors
 import CFT.Foundations.DualStandardComplex
 import CFT.Foundations.IhomShortExact
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the self-dual transpose of `standardComplex.d` under `ofMulActionDualIso`
 
@@ -74,6 +72,7 @@ open Rep
 
 variable {k : Type u} [CommRing k] {H : Type u} [Group H]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Underlying-map description of the contravariant precomposition
 `MonoidalClosed.pre i` in `Rep k H`: for `i : B ⟶ A` and a functional
 `φ ∈ (ihom A).obj X`, `(pre i).app X` sends `φ` to `φ ∘ₗ i`.  Thin wrapper over
@@ -136,6 +135,7 @@ lemma dualStandardComplex_d_hom_apply (n : ℕ) (φ) :
       (φ : MonoidAlgebra k (Fin (n + 1) → H) →ₗ[k] k) g)
       (standardComplex.d_eq k H n))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Self-dual transpose of `standardComplex.d`** (blueprint.tex `foundations:tate-def`,
 Def. 1.11).  The differential of the `k`-linear dual standard complex, transported
 through the degreewise permutation-module identification `dualStandardComplex_xIso`

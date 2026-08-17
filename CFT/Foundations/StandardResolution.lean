@@ -13,8 +13,6 @@ import Mathlib.Algebra.Homology.Additive
 import Mathlib.RepresentationTheory.Homological.Resolution
 import Mathlib.CategoryTheory.Linear.Basic
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the standard resolution `X^•(G, A)` as a cochain complex of `Rep k G`
 
@@ -94,7 +92,7 @@ theorem invariantsEquivRepHom_naturality {k G : Type u} [CommRing k] [Group G]
         (((Rep.invariantsFunctor k G).map ((MonoidalClosed.pre f).app A)).hom v)
       = f ≫ invariantsEquivRepHom X A v := by
   ext z
-  simp only [invariantsEquivRepHom_apply, ConcreteCategory.hom_ofHom]
+  simp only [invariantsEquivRepHom_apply]
   rfl
 
 variable {k G : Type u} [CommRing k] [Group G]
@@ -143,6 +141,7 @@ The data is honest (no `sorry`).
 noncomputable def standardAug (A : Rep k G) : A ⟶ (standardCochain A).X 0 :=
   (MonoidalClosed.unitIsoSelf A).inv ≫ (ihomInto A).map (Rep.standardComplex.ε k G).op
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The augmentation composed with the first coboundary vanishes: this is the
 transpose of `Rep.standardComplex.d_comp_ε` (`d 1 0 ≫ ε = 0`) under the
 contravariant internal-hom functor.
@@ -374,6 +373,7 @@ noncomputable def standardCochain_forget₂_homotopyEquiv (A : Rep k G) :
   (standardCochain_forget₂_homotopyEquivRaw A).trans
     (HomotopyEquiv.ofIso (transportedSingleIso A))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Degree-0 compatibility: the degree-0 component of the transported homotopy
 equivalence's inverse (the single-complex-into-complex direction) is `forget₂` of
 the augmentation `standardAug A`. This is the ModuleCat transpose of Mathlib's

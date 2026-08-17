@@ -7,8 +7,6 @@ import CFT.Foundations.CompleteStandardComplex
 import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexGroupIso
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -88,6 +86,7 @@ lemma completeAugmentation_toLinearMap_eq_toDual
           (∑ s : Fin 1 → G, MonoidAlgebra.single s 1) (MonoidAlgebra.single j 1)
   rw [hL, hR]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Norm-covector transport.**  The negative-half degree-`0` reindexing
 `resDualDiagCongr e 0` carries the `G₂`-augmentation covector `ε_{G₂}` onto the
 `G₁`-augmentation covector `ε_{G₁}`.  Expressing each covector as `toDual` of the

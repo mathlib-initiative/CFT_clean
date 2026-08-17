@@ -12,8 +12,6 @@ import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
 import Mathlib.RepresentationTheory.Invariants
 import CFT.ProfiniteCohomology.Homology
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Part 7: Degree-0 Tate cohomology presentation `Ĥ⁰(G, A) ≅ A^G / N_G A`
 
@@ -114,6 +112,7 @@ theorem normSubmodule_map_ofEq (A : Rep k G) :
   rw [normSubmodule, ← LinearMap.range_comp]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The degree-`0` Tate presentation `A^G / N_G A ≅ Ĥ⁰(G, A) = H^0(tateComplex A)`
 of `profinite-cohom:deflation` (ii): `Ĥ⁰(G, A)` is `ker(d₀₁)/im(tateNorm)`, which
 under `A^G = ker(d₀₁)` (`invariants_eq_ker_d₀₁`) and `N_G A = im(tateNorm)`

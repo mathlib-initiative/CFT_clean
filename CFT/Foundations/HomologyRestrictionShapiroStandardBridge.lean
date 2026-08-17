@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.HomologyRestrictionShapiroStandardResolution
 import CFT.Foundations.GroupHomologyIsoComparison
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -82,6 +80,7 @@ noncomputable abbrev completeStandardRestrictedComparisonMapDegOne :
     ((((Rep.coinvariantsTensor k ↥K).obj (Rep.res K.subtype A)).mapHomologicalComplex
         (ComplexShape.down ℕ)).map (completeStandardRestrictedComparison K)) 1
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite G] [Finite ↥K] in
 /-- **Degree-1 restricted-complete-standard vs intrinsic-standard agreement on
 `H₁(K, C)` (categorical form).**

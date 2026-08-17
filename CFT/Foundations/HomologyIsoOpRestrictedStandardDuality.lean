@@ -9,8 +9,6 @@ import CFT.Foundations.TateGroupIso
 import CFT.Foundations.HomologyRestrictionShapiroStandardBridge
 import CFT.Foundations.HomologyIsoOpRestrictedStandardSeam
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -125,6 +123,7 @@ noncomputable def restrictedOpHomDualityDegNegTwo :
     ≪≫ groupHomologyIso (Rep.res K.subtype A) 1 (Rep.standardResolution k ↥K)
     ≪≫ (completeStandardRestrictedComparisonDegOneIso A K).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Assembly of the restricted crux (deliverable of `…-p1-1-1-2`).**
 
 The peel RHS composite `homologyIsoOp REST STD (-2) ≫ completeStandardHomComplexIsoGroupHomology`

@@ -24,8 +24,6 @@ import Mathlib.CategoryTheory.Linear.Basic
 import Mathlib.Algebra.Homology.HomologicalComplex
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -199,6 +197,7 @@ lemma coinflationHomology_naturality {A B : Rep k G} (f : A ⟶ B) :
       = groupHomology.map (MonoidHom.id G) f n ≫ coinflationHomology B U n :=
   ((groupHomology.coinfNatTrans (k := k) U n).naturality f).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Endofunctor-form naturality of coinflation on homology.**  The same square as
 `coinflationHomology_naturality` but with the coinvariants image expressed through the
 degree-`n` group-homology endofunctor `groupHomology.functor k (G ⧸ U) n` rather than the
@@ -283,6 +282,7 @@ open CFT.Foundations
 variable {k G : Type u} [CommRing k] [Group G] (A : Rep k G)
   (W V : Subgroup G) [W.Normal] [V.Normal] (h : W ≤ V) (n : ℕ)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Two-step composition of coinflation on homology across a nested normal
 chain `W ≤ V`.** The two successive layer coinflations
 
@@ -974,6 +974,7 @@ noncomputable def truncHomD (n : ℕ) : truncHomTerm A (n + 1) ⟶ truncHomTerm 
 lemma truncHomD_hom_apply (n : ℕ) (f : negTerm k G (n + 1 + 2) ⟶ A) :
     (truncHomD A n).hom f = negDiff (k := k) (G := G) (n + 2) ≫ f := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The **truncated Hom-cochain complex** `τ_{≤-2} Hom_G(X•^{(G)}, A)` of
 `\label{profinite-cohom:deflation-chain}`, delivered as a genuine complex object
 `ChainComplex (ModuleCat k) ℕ` (index `n ↔` cohomological degree `-(n+2)`).
@@ -1645,6 +1646,7 @@ theorem deflation_apply_negOne (hi : (-1 : ℤ) ≤ 0) :
     deflation A U (-1) hi = deflationTateNegOne A U := by
   rw [deflation, dite_eq_right (show ¬ (-1 : ℤ) = 0 by decide), dite_eq_left rfl]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Conjugated `mapQ` form of degree-`(-1)` deflation.**  Conjugated through the
 modified-homology presentations `modifiedHomologyZeroIsoTateNegOne`, the
 degree-`(-1)` deflation `deflationTateNegOne` is the `Submodule.mapQ` induced by
@@ -2585,6 +2587,7 @@ theorem deflation_comp_deflation_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_comp, LinearMap.comp_apply]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree `-1` clause** of deflation transitivity: the composite of the
 coefficient norms `N_{U/V} ∘ N_{V/W} = N_{U/W}` (`normToInvariants_layer_mul`),
 with the transport isos matched via `tateCohomologyIsoOfCompatiblePair`
@@ -2872,7 +2875,7 @@ lemma coeffNormNormKer_naturality :
       = coeffNormNormKer B U ∘ₗ coeffMapNormKer f := by
   apply LinearMap.ext
   intro x
-  simp only [LinearMap.comp_apply]
+  simp only
   apply Subtype.ext
   apply Subtype.ext
   -- Reduce both sides to underlying vectors in `B.V` and use
@@ -2900,7 +2903,7 @@ lemma coeffNormNormKer_mapQ_naturality :
   apply LinearMap.ext
   intro z
   obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z
-  simp only [LinearMap.comp_apply, Submodule.mapQ_apply]
+  simp only [LinearMap.comp_apply]
   exact congrArg Submodule.Quotient.mk
     (LinearMap.congr_fun (coeffNormNormKer_naturality f U) w)
 
@@ -3285,6 +3288,7 @@ theorem deflation_bot_layer_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   -- The underlying linear maps agree: both are the identity on underlying `A.V` vectors.
   congr 1
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree `-1` clause** of the ⊥-layer collapse. -/
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer collapse, degree -1 clause)
 theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
@@ -3585,6 +3589,7 @@ noncomputable instance :
     Fintype (((G ⧸ V) ⧸ quotOfQuot V U) ⧸
       quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) := Fintype.ofFinite _
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite G] in
 /-- **Coinflation-layer third-isomorphism naturality** (building block for
 `deflationHomology_thirdIso_naturality`, `profinite-cohom-4-1-1-2-2-1-3-1-1`).
@@ -3689,6 +3694,7 @@ theorem coeffNorm_thirdIso_naturality (hUW : U ≤ W)
   exact (congrArg (fun t : (fixedRep A W).V => (t : A.V))
     (normToInvariants_layer_shift A V U W hVU hUW z)).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Homology-level third-isomorphism naturality of `deflationHomology`**
 (prerequisite for the degrees `i ≤ -2` clause `deflation_thirdIso_naturality_neg`,
 `profinite-cohom-4-1-1-2-2-1-3`).
@@ -3871,6 +3877,7 @@ theorem normToInvariants_thirdIso_single
   -- nested normal chain `V ≤ U ≤ W`.
   (normToInvariants_layer_shift A V U W hVU hUW x).symm
 
+set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 400000 in
 -- The nested `fixedRep`/`quotientToInvariants` layers and the presentation-iso
 -- telescoping make defeq checking heavy; measured need is between 200000 and
@@ -4421,6 +4428,7 @@ theorem deflation_thirdIso_naturality_profinite_zero (i : ℤ) (hi : i ≤ 0) (h
   simp only [← Category.assoc]
   congr 1
 
+set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 600000 in
 -- The conjugation/telescoping through the modified-homology presentations at the
 -- five profinite layer objects makes `whnf` defeq checking heavy. MEASURED
@@ -4500,6 +4508,7 @@ theorem deflation_thirdIso_naturality_profinite_negOne (i : ℤ) (hi : i ≤ 0) 
   exact (normToInvariants_layer_shift_profinite A V U W hVU hUW
       (x : (fixedRep (fixedRep A V) (quotOfQuot V U)).V)).symm
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite (G ⧸ W)] in
 /-- **Homology-level third-isomorphism naturality of `deflationHomology` at a
 profinite ambient** (`profinite-cohom-4-1-1-2-3-3-1`).
@@ -4878,7 +4887,7 @@ noncomputable def deflCoeff : A ⟶ Rep.res (QuotientGroup.mk' U) (fixedRep A U)
 @[simp]
 lemma deflCoeff_hom_apply (a : A.V) :
     (((deflCoeff A U).hom.toLinearMap a : (fixedRep A U).V) : A.V) = normEndo A U a := by
-  simp only [deflCoeff, Rep.hom_comp]
+  simp only [deflCoeff]
   rfl
 
 variable [Finite G]
@@ -4947,9 +4956,10 @@ vector in `H₀(G, A)` under Mathlib's quotient map `groupHomology.H0π`.  (Here
 lemma modifiedHomologyZeroToHomologyZero_mk (A : Rep k G) (c : normKer A) :
     (modifiedHomologyZeroToHomologyZero A).hom (Submodule.Quotient.mk c)
       = (groupHomology.H0π A).hom (c : A.V) := by
-  simp only [modifiedHomologyZeroToHomologyZero, ModuleCat.hom_comp, LinearMap.comp_apply]
+  simp only [modifiedHomologyZeroToHomologyZero]
   exact groupHomology.coinvariantsMk_comp_H0Iso_inv_apply A (c : A.V)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The natural map `Ĥ₀(G, A) = {}_{N_G}A / I_G A ↪ A_G = H₀(G, A)` is a
 monomorphism: it is the isomorphism `homologyZeroIso.inv` precomposed with the
 descent of the norm-kernel inclusion, which is injective because the submodule
@@ -5096,6 +5106,7 @@ theorem normShortComplexHomologyToHomologyZero_homologyπ (A : Rep k G) (x : nor
         = Submodule.Quotient.mk x from rfl]
   exact modifiedHomologyZeroToHomologyZero_mk A x
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Seam factorization of the negative Tate-δ target composite.**
 
 The composite `(modifiedHomologyZeroIsoTateNegOne A).inv ≫
@@ -5172,6 +5183,7 @@ instance tateCyclesSeamTarget_mono (A : Rep k G) : Mono (tateCyclesSeamTarget A)
   rw [tateCyclesSeamTarget]
   infer_instance
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Cycles X₁-identification of the seam target map.**
 
 The cycles seam map `tateCyclesSeamTarget A`, followed by the *target*
@@ -5717,6 +5729,7 @@ noncomputable def tateSnakeHom {T : ShortComplex (Rep k G)} (hT : T.ShortExact) 
     refine ShortComplex.hom_ext _ _ ?_ ?_ ?_ <;>
       exact tateSnakeComm₂₃Component _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Seam δ transport equation** (deliverable of task
 `profinite-cohom-5-2-1-1-1-2-2-1-3-1`).
 
@@ -5780,6 +5793,7 @@ theorem tateSnake_seam_δ_transport {T : ShortComplex (Rep k G)} (hT : T.ShortEx
     simp only [Category.assoc]
   exact step1.trans (step2.trans (key =≫ hm))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Bridge: `tateδ` at degrees `-2 / -1` is the homology connecting map**
 (`\label{profinite-cohom:tate-les}`, `\label{profinite-cohom:homology-duality}`).
 
@@ -5897,6 +5911,7 @@ instance quotientToCoinvariantsFunctor_preservesZeroMorphisms
     induction x using Representation.Coinvariants.induction_on with
     | h v => rfl
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite ↥P] in
 /-- **The homology connecting map commutes with `coinflationHomology`**
 (`\label{profinite-cohom:tate-les}`, coinflation δ-naturality half): the
@@ -6161,6 +6176,7 @@ def TateδDeflationSquare (i : ℤ) (hi : i ≤ -1) : Prop :=
     CFT.Foundations.tateδ hT i ≫ deflation T.X₁ P (i + 1) (by omega)
       = deflation T.X₃ P i (by omega) ≫ CFT.Foundations.tateδ hT' i
 
+set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 400000 in
 -- The homology-duality identity plus coinflation/coefficient-norm δ-compatibility
 -- rewrites make defeq checking heavy; measured need is between 200000 and 400000
@@ -6545,6 +6561,7 @@ noncomputable def kernelBridgeNegOne :
   tateCohomologyNegOneIsoKerNorm A ≪≫
     (ModuleCat.kernelIsoKer (normCoinvariantsToInvariants A)).symm
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite G] in
 /-- The kernel-of-norm presentation `tateCohomologyNegOneIsoKerNorm`, followed by
 the underlying-submodule inclusion `ker N_G ↪ A_G`, equals the tying map
@@ -6570,6 +6587,7 @@ private lemma kernelBridgeNegOne_hom_ι (A : Rep k G) [Finite G] :
     ModuleCat.kernelIsoKer_inv_kernel_ι]
   exact tateCohomologyNegOneIsoKerNorm_hom_ker_ι A
 
+set_option backward.isDefEq.respectTransparency false in
 open groupHomology groupCohomology in
 omit [Finite G] in
 /-- On the concrete modified-homology quotient, the composite
@@ -6697,7 +6715,7 @@ theorem deflationTateNegOne_kernelMap :
   apply LinearMap.ext
   intro z
   obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ z
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  simp only [ModuleCat.hom_comp]
   change (groupHomology.H0Iso (fixedRep A U)).hom.hom
       ((tateNegOneToH0 (fixedRep A U)).hom
         ((modifiedHomologyZeroIsoTateNegOne (fixedRep A U)).hom.hom

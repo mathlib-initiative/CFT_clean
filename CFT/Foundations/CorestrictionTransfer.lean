@@ -6,8 +6,6 @@ Authors: CFT contributors
 -- Route-P-justified [Fintype] residual: see gate p15-finite-refactor-1-2-gate (2026-07-25).
 import CFT.Foundations.Corestriction
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the transfer norm `N` on Hom-modules (corestriction, ingredient (b))
 
@@ -333,6 +331,7 @@ theorem corHomNorm_precomp {P Q : Rep k G} (d : Q ⟶ P)
 include hrep in
 -- blueprint.tex foundations:cor (remark: ingredient (b) assembled into a chain map of
 -- Hom-complexes)
+set_option backward.isDefEq.respectTransparency false in
 /-- The transfer norm as a chain map of Hom-complexes: the degreewise transfer
 norms bundled into a morphism of cochain complexes of `ModuleCat k`
 `(res barComplex).linearYonedaObj k (res A) ⟶ barComplex.linearYonedaObj k A`.

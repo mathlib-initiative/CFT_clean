@@ -8,8 +8,6 @@ import CFT.Foundations.CorestrictionBar
 import CFT.Foundations.CorestrictionTransfer
 import CFT.Foundations.ShapiroGlue
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the resolution-level corestriction `corResolutionMap = N ∘ (- ∘ τ)`
 
@@ -117,10 +115,11 @@ the coset comparison, `N_{G/H} (corBarComponent i ≫ g)`. -/
       = corHomNorm A H rep hrep ((Rep.barComplex k G).X i)
           (corBarComponent H rep hrep i ≫ g) := by
   simp only [corResolutionMap, HomologicalComplex.comp_f, ModuleCat.hom_comp,
-    LinearMap.comp_apply, corBarTauPrecomp_f]
+    ]
   rfl
 
 -- blueprint.tex foundations:cor (remark: the coset formula does not depend on the resolution model)
+set_option backward.isDefEq.respectTransparency false in
 /-- **Identification of the resolution-level corestriction with the inhomogeneous
 coset-transfer cochain map.**  Transported across
 `groupCohomology.inhomogeneousCochainsIso` on both ends — the `H`-side with
@@ -201,6 +200,7 @@ theorem corResolutionMap_eq_corCochainMap' :
 section SectionIndependenceHomotopy
 
 -- blueprint.tex foundations:cor (remark: independence of the choice of coset representatives)
+set_option backward.isDefEq.respectTransparency false in
 omit [Fintype (G ⧸ H)] in
 /-- **`corBarTau` lifts `𝟙` on the trivial module `k`.**  The full comparison-map
 condition of `ProjectiveResolution.liftHomotopy` (with `P = shRes H`,
@@ -300,8 +300,8 @@ theorem groupCohomologyIso_hom_eq_corBarTauPrecomp (n : ℕ) :
   have hcomp := isoExt_comparison_eq_homologyMap (R := k)
     (shRes H) (Rep.barResolution k ↥H) (corBarTau H (corRep H) (corRep_spec H)) comm B n
   rw [HomologicalComplex.homologyMap_comp]
-  simp only [groupCohomologyIso, groupCohomologyIsoExt, Iso.trans_hom, Iso.symm_hom,
-    isoOfQuasiIsoAt_hom, Category.assoc]
+  simp only [groupCohomologyIso, groupCohomologyIsoExt, Iso.trans_hom, 
+    ]
   exact congr_arg₂ (· ≫ ·) rfl hcomp
 
 end GroupCohomologyIsoComparison

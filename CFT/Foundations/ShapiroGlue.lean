@@ -12,8 +12,6 @@ import CFT.Foundations.Induced
 import CFT.Foundations.ChangeOfGroup
 import CFT.Foundations.ExtResolutionComparison
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: Shapiro glue
 
@@ -108,7 +106,7 @@ lemma homologyUnop_hom_naturality {V : Type*} [Category V] [Preadditive V]
       ((HomologicalComplex.unopFunctor V c).map μ.op) n
   rw [hψμ] at H
   have H2 := congrArg Quiver.Hom.unop H
-  simp only [unop_comp] at H2
+  simp only at H2
   simp only [HomologicalComplex.homologyUnop, Iso.unop_hom]
   exact H2.symm
 
@@ -143,6 +141,7 @@ noncomputable def resHomChainMap (H : Subgroup G) (B : Rep k G) :
     ext g
     exact ((resFunctor H.subtype).map_comp _ _).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **G-side cancellation.** For the *bar* resolution the two comparison isos to
 `Ext` (`groupCohomologyIsoExt`'s `barResolution.extIso` and
 `groupCohomologyIso`'s `ProjectiveResolution.isoExt`) coincide, so
@@ -192,6 +191,7 @@ theorem isoExt_inv_naturality_general (P : ProjectiveResolution (Rep.trivial k G
   rw [hL, ← Category.assoc, homologyUnop_hom_naturality, Category.assoc]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-level naturality square (a).** The complex isomorphism
 `inhomogeneousCochainsIso A : inhomogeneousCochains A ≅ (barComplex).linearYonedaObj A`
 is natural in the coefficient module `A`: the coefficient-functorial cochain map
@@ -226,6 +226,7 @@ theorem cochainsMap_comp_inhomogeneousCochainsIso_hom {H : Type u} [Group H]
   rw [Rep.comp_apply, eval A x j]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`isoExt` naturality for an arbitrary projective resolution.**
 `ProjectiveResolution.isoExt` computing `Extⁿ(k, -)` from a fixed projective
 resolution `P` of the trivial module is natural in the coefficient object: the
@@ -300,6 +301,7 @@ theorem barResolution_extIso_hom_naturality {H : Type u} [Group H]
           HomologicalComplex.homologyMap (linYonedaMap (Rep.barComplex k H) f) n := by
         rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **General Ext-comparison naturality (isoExt-Ext square) over the bar resolution.**
 The comparison `groupCohomologyIsoExt : Hⁿ(H, -) ≅ Extⁿ(k, -)` is natural in the
 coefficient module. Stated for a plain group `H`. Assembled from the chain-level
@@ -368,6 +370,7 @@ theorem groupCohomologyIsoExt_inv_naturality_general {A B : Rep k G} (f : A ⟶ 
         HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n :=
   groupCohomologyIsoExt_inv_naturality' f n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **General `groupCohomologyIso` naturality.** `groupCohomologyIso` for an
 arbitrary projective resolution `P` is natural in the coefficient module `A`: the
 postcomposition map `linYonedaMap` on `Hom(P, -)` corresponds, across the inverse
@@ -387,6 +390,7 @@ theorem groupCohomologyIso_inv_naturality_general
   rw [reassoc_of% hii]
   rw [hi]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **G-side glue (identity group map), general resolution.** For any group `G`,
 any projective resolution `P` of the trivial representation, coefficient
 representations `A B : Rep k G` and `f : A ⟶ B`, the coefficient functoriality
@@ -404,6 +408,7 @@ theorem map_eq_groupCohomologyIso (P : ProjectiveResolution (Rep.trivial k G k))
   -- `groupCohomology.map (id) f n = homologyMap (cochainsMap (id) f) n` definitionally.
   rw [← Iso.inv_comp_eq, h]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The coefficient functor `A ↦ (shRes H).complex.linearYonedaObj k A` packaged as a
 genuine functor `Rep k H ⥤ CochainComplex (ModuleCat k) ℕ`. Its action on morphisms is
 `linYonedaMap (shRes H).complex` (postcomposition `g ↦ g ≫ f`). The functor laws are the
@@ -417,12 +422,14 @@ noncomputable def shResLinYonedaFunctor (H : Subgroup G) :
   map_id A := by ext i g; change g ≫ 𝟙 A = g; simp
   map_comp f g := by ext i h; change h ≫ (f ≫ g) = (h ≫ f) ≫ g; simp
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `shResLinYonedaFunctor H` is additive (postcomposition is additive), hence preserves
 zero morphisms; this is what lets us `map` short complexes through it. -/
 instance shResLinYonedaFunctor_additive (H : Subgroup G) :
     (shResLinYonedaFunctor (k := k) H).Additive where
   map_add := by intro A B f g; ext i h; change h ≫ (f + g) = h ≫ f + h ≫ g; simp
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Restricted-resolution `linearYonedaObj` preserves short exactness.** For a short
 exact sequence `Y` of `H`-modules, applying the coefficient functor
 `A ↦ (shRes H).complex.linearYonedaObj k A` degreewise yields a short exact sequence of
@@ -714,6 +721,7 @@ noncomputable def extδ (H : Subgroup G) {Y : ShortComplex (Rep k ↥H)}
     (shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1) rfl ≫
       ((shRes H).isoExt (n + 1) Y.X₁).inv
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Homology-LES compatibility of `δ^Ext`.** Transported back across the
 resolution-comparison isomorphisms, `extδ` is the homology connecting map
 `HomologySequence.δ` of the short exact sequence of `linearYonedaObj` complexes.
@@ -861,6 +869,7 @@ theorem map_subtype_eq_glue (B : Rep k G) (H : Subgroup G) (n : ℕ) :
   rw [← Iso.eq_comp_inv] at hchain
   rw [hchain, Category.assoc, Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 comparison glue for the bar resolution.** The transported
 comparison map
 `(groupCohomologyIso A 0 (barResolution k G)).inv ≫ (H0Iso A).hom`, precomposed
@@ -981,6 +990,7 @@ section ProjResLinYoneda
 
 variable {H : Type u} [Group H]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The coefficient functor `A ↦ P.complex.linearYonedaObj k A` for an arbitrary
 projective resolution `P` of the trivial representation, packaged as a functor
 `Rep k H ⥤ CochainComplex (ModuleCat k) ℕ`. Generalisation of
@@ -993,10 +1003,12 @@ noncomputable def resLinYonedaFunctor (P : ProjectiveResolution (Rep.trivial k H
   map_id A := by ext i g; change g ≫ 𝟙 A = g; simp
   map_comp f g := by ext i h; change h ≫ (f ≫ g) = (h ≫ f) ≫ g; simp
 
+set_option backward.isDefEq.respectTransparency false in
 instance resLinYonedaFunctor_additive (P : ProjectiveResolution (Rep.trivial k H k)) :
     (resLinYonedaFunctor (k := k) P).Additive where
   map_add := by intro A B f g; ext i h; change h ≫ (f + g) = h ≫ f + h ≫ g; simp
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`linearYonedaObj` of a projective resolution preserves short exactness.**
 Generalisation of `shRes_linearYonedaObj_map_shortExact` to any projective
 resolution `P`; identical proof (each `P.complex.X i` is projective).
@@ -1036,6 +1048,7 @@ noncomputable def cochainsToBarLinYonedaNatTrans (H : Type u) [Group H] :
 
 end ProjResLinYoneda
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Natural transformation `shRes-`linearYonedaObj `⟶ bar-`linearYonedaObj.**
 The precomposition transformation induced by the change-of-group chain map
 `barChangeOfGroupChainMap H : bar ⟶ shRes`, i.e. `linYonedaPrecomp` in the
@@ -1051,6 +1064,7 @@ noncomputable def shResToBarLinYonedaNatTrans (H : Subgroup G) :
       = ((barChangeOfGroupChainMap H).f i ≫ g) ≫ f
     rw [Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **H-side degree-0 Shapiro glue (restricted bar resolution).** Specialization
 of the general degree-0 comparison lemma
 `homologyπ_comp_groupCohomologyIso_inv_H0Iso` at the *restricted* bar resolution

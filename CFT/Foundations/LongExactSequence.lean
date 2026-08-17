@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CochainComplex
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the long exact cohomology sequence
 
@@ -341,6 +339,7 @@ private lemma cocyclesMk_add {A : Rep k G} {n : ℕ} {a b : (Fin n → G) → A}
   apply hinj
   rw [map_add, iCocycles_mk, iCocycles_mk, iCocycles_mk]
 
+set_option backward.isDefEq.respectTransparency false in
 open groupCohomology in
 /-- Anticommutativity of the two iterated connecting homomorphisms of a `3 × 3`
 commutative diagram of `G`-modules with exact rows and columns (encoded as a

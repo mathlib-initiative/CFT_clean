@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.HomologyGroupIso
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Base-degree (`n = 0`) `H0Iso` characterization of `groupHomologyIsoOfCompatiblePair`
 
@@ -65,6 +63,7 @@ lemma coinvariantsMk_comp_groupHomologyIsoOfCompatiblePair_H0Iso
   rw [groupHomologyIsoOfCompatiblePair_hom, coinvariantsMk_comp_H0Iso_inv_assoc,
     H0π_comp_map_assoc, H0π_comp_H0Iso_hom]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Base-degree (`n = 0`) `H0Iso` characterization of
 `groupHomologyIsoOfCompatiblePair` — forward (`.hom`) direction.**  For a group
 isomorphism `e : H₁ ≃* H₂` and a compatible coefficient iso

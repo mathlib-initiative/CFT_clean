@@ -9,8 +9,6 @@ import Mathlib.RepresentationTheory.Basic
 import Mathlib.RepresentationTheory.Equiv
 import Mathlib.GroupTheory.Coset.Basic
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the restricted `G`-free representation is a free `k[H]`-module
 

@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.TateConnectingReprNeg
 import CFT.Foundations.TateNegModel
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -288,6 +286,7 @@ lemma negDegSeamPullback_isCocycle
     ← Category.assoc, HomologicalComplex.d_comp_d, zero_comp]
 end NegDegSeam
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The seam-shifted value function `x' = d* F` on `shiftDown A` is a
 complete-resolution cocycle** (blueprint.tex `foundations:dim-shift`;
 `cup:tate-explicit` Prop. 2.14, case `p ≤ -2`).  Final piece of the seam-shift
@@ -517,6 +516,7 @@ lemma negDegSeamLift_sub_single_mem_kerNorm (τ : Fin (n + 2) → G) :
     map_sub _ _ _
   rw [hsub, normHom_negDegSeamLift, normHom_negSeamCanonSingle, sub_self]
 
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:dim-shift ; cup:tate-explicit (Prop. 2.14, case p ≤ -2)
 /-- **Section split of the seam differential.**  The alternating `insertNth` sum
 `negDegSeamDiff` equals the alternating sum of the pure `ker ν` residuals: the
@@ -601,6 +601,7 @@ noncomputable def negDegSeamLiftCanon (τ : Fin (n + 2) → G) : (ind A) :=
   (ind A).ρ (τ 0)
     (negSeamCanonSingle A ((x : (Fin (n + 2) → G) → A) ((τ 0)⁻¹ • τ)))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The canonical lift covers `x`: `ν (negDegSeamLiftCanon τ) = x τ`.
 Analogue of `normHom_negDegSeamLift`, section-free (via `normHom_negSeamCanonSingle`). -/
 lemma normHom_negDegSeamLiftCanon (τ : Fin (n + 2) → G) :
@@ -611,6 +612,7 @@ lemma normHom_negDegSeamLiftCanon (τ : Fin (n + 2) → G) :
         = A.ρ (τ 0)⁻¹ ((x : (Fin (n + 2) → G) → A) τ) from x.2 (τ 0)⁻¹ τ,
     ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The canonical lift is `G`-equivariant.  Same proof as
 `negDegSeamLift_equivariant`: the `τ 0`-normalisation carries the equivariance,
 independently of the (here canonical) section. -/

@@ -10,8 +10,6 @@ Authors: CFT contributors
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
 import Mathlib.RepresentationTheory.Homological.Resolution
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Part 7: the negative part of the complete standard resolution
 

@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.ProfiniteCohomology.TateNegOneNaturality
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -123,6 +121,7 @@ lemma tateComplex_map_f_negOne {A B : Rep k G} (f : A ⟶ B) :
   rw [hf]
   erw [groupHomology.chainsMap_f_0_comp_chainsIso₀]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`(-1)` coefficient-naturality bridge (conjugated `mapQ` form).**  For
 `A B : Rep k G` and `f : A ⟶ B`, the degree-`(-1)` Tate map
 `(_root_.tateCohomologyFunctor (-1)).map f`, conjugated through the modified-homology

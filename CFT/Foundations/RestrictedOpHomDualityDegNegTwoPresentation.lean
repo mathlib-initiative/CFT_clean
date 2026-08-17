@@ -68,8 +68,6 @@ open CategoryTheory
 
 -- `DecidableEq G` is consumed only inside the proofs (through the standard-resolution
 -- comparison lemmas), not in the statement types; keep it as a section variable.
-set_option linter.unusedSectionVars false
-set_option linter.unusedDecidableInType false
 
 namespace CFT.ProfiniteCohomology
 
@@ -80,6 +78,8 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
     (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
+set_option linter.unusedDecidableInType false in
+set_option linter.unusedSectionVars false in
 /-- **`homologyMap` + reindex presentation of the peel composite (deliverable
 `…-3-1-5`, item (ii)).**
 
@@ -120,6 +120,7 @@ theorem restrictedOpHomDualityDegNegTwo_hom_comp_posInv_eq_homologyMap_reindex :
     tateCohomologyIsoGroupHomology_eq]
   rfl
 
+set_option linter.unusedDecidableInType false in
 /-- **`homologyMap` + reindex presentation of `restrictedOpHomDualityDegNegTwo.hom`
 itself.**
 

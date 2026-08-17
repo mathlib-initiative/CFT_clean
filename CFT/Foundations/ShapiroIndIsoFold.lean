@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the Shapiro `indIso` degree-`n` fold lemma
 
@@ -39,6 +37,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Route (A) fold (generic Shapiro `indIso` re-assembly, ELABORATION.md technique 1).**
 
 The three Shapiro `groupHomology.indIso` homology factors —

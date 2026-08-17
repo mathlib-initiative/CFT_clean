@@ -7,8 +7,6 @@ import CFT.Foundations.Shapiro
 import CFT.Foundations.TateChangeOfGroup
 import CFT.Foundations.Corestriction
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -75,6 +73,7 @@ noncomputable def coindResShapiroCochain (A : Rep k G) (H : Subgroup G) [Finite 
         (barResolution k G) (Rep.res H.subtype A)).symm).inv
     ≫ groupCohomology.cochainsMap (MonoidHom.id G) (coindResTrace A H)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Strict degreewise pointwise value of `M1` — left-coset form**
 (`foundations:tate-cor-res`, Prop. 1.20).
 

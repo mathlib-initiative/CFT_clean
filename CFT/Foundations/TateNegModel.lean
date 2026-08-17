@@ -15,8 +15,6 @@ import Mathlib.RepresentationTheory.Coinvariants
 import Mathlib.RepresentationTheory.Rep.Iso
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -301,6 +299,7 @@ lemma dualityCoinvMap_ofMulActionValueEquiv_symm (A : Rep k G) (n : ℕ)
   refine Finset.sum_congr rfl fun y _ => ?_
   rw [Rep.ofMulActionValueEquiv_symm_hom_single]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **reduce written from the value function.**  Unfolding `reduce` and applying the
 duality identity above, `reduce A n x` is the duality sum `∑_τ ⟦ x(τ) ⊗ e_τ ⟧`,
 transported through the diagonal iso and the free-coinvariants identification into
@@ -425,6 +424,7 @@ omit [Finite G] in
     ((normEquivariantLift A m x : (Fin (m + 1) → G) → ind A) t) τ
       = if τ = t 0 then (x : (Fin (m + 1) → G) → A) t else 0 := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The lift `F` splits `ν` pointwise:** `ν (F t) = x t` for every tuple `t`.
 Only the `σ = t 0` summand of `ν(F t) = Σ_σ F(t) σ` survives.
 
@@ -438,6 +438,7 @@ blueprint.tex `foundations:dim-shift` (Prop.). -/
   rw [Finset.sum_ite_eq' Finset.univ (t 0) (fun _ => (x : (Fin (m + 1) → G) → A) t)]
   simp
 
+set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] in
 /-- **Injectivity of the self-duality coinvariants map** (blueprint.tex
 `foundations:tate-def`, Def. 1.11).  `dualityCoinvMap` is the inner factor of
@@ -621,6 +622,7 @@ lemma reduce_dualStandardComplexValueEquiv (A : Rep k G) (n : ℕ)
   rw [dualHomChainsXEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     Finsupp.linearEquivFunOnFinite_symm_apply, diagonalHomEquiv_apply]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Forward chain-map naturality of the Tate duality equivalence.**  The
 inhomogeneous chain differential applied to `dualHomChainsXEquiv A (j+1) g` agrees
 with `dualHomChainsXEquiv A j` of the transpose (dual) differential precomposed
@@ -1077,6 +1079,7 @@ lemma reduce_surjective (A : Rep k G) (n : ℕ) :
     simp_rw [hval]
     exact Finsupp.univ_sum_single w
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Kernel of the homology projection on `reduceCycle` is the inhomogeneous
 boundary** (blueprint.tex `foundations:tate-def`, Def. 1.11).  The homology class
 of `reduceCycle A n x hx` vanishes precisely when its underlying chain
@@ -1268,6 +1271,7 @@ lemma tateNegClass_eq_zero_iff (A : Rep k G) (n : ℕ) [NeZero n]
   rw [tateNegClass]
   exact map_eq_zero_iff _ ((ModuleCat.mono_iff_injective _).1 inferInstance)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient naturality of `tateNegClass`** (blueprint.tex
 `foundations:tate-def`, Def. 1.11).  The Tate class builder is natural in the
 coefficient: applying the Tate cohomology functor's action on `φ : A ⟶ B` to

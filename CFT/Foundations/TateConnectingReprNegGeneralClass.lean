@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.TateConnectingReprNegGeneral
 import CFT.Foundations.TateGroupHomologyDelta
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Class-level Tate connecting-map identity at general negative degree
 
@@ -230,6 +228,7 @@ section-independent `tateδ …`, giving the bridge equality downstream. -/
 
 section NegDegSeamCanonClass
 
+set_option backward.isDefEq.respectTransparency false in
 omit hS in
 /-- **Section-FREE homology-level connecting map on the explicit cycle**
 (blueprint.tex `foundations:dim-shift`; `cup:tate-explicit` Prop. 2.14 case
@@ -310,6 +309,7 @@ theorem groupHomologyδ_π_reduceCycle_canon (A : Rep k G) (n : ℕ)
   rw [hsrc, htgt]
   exact hδ
 
+set_option backward.isDefEq.respectTransparency false in
 omit hS in
 /-- **Section-FREE class-level Tate connecting-map identity at general negative
 degree** (blueprint.tex `cup:tate-explicit` Prop. 2.14 case `p ≤ -2`;

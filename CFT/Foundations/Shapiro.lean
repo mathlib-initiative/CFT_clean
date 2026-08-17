@@ -18,8 +18,6 @@ import CFT.Foundations.DimensionShift
 import CFT.Foundations.ChangeCompat
 import CFT.Foundations.CompleteStandardHomBarComparison
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -73,6 +71,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Shapiro's lemma** (ordinary cohomology). For a subgroup `H ⊆ G` and an
 `H`-module `A`, the canonical isomorphism
 `sh : Hⁿ(G, Ind^H_G(A)) ≅ Hⁿ(H, A)`, natural in `A`.
@@ -89,6 +88,7 @@ noncomputable def sh (H : Subgroup G) (A : Rep k H) (n : ℕ) :
 -- this file imports.
 
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Unfolding of `sh` in terms of its two constituents: the homology of `shPhi`
 followed by the inverse of `groupCohomologyIso` for the restricted bar
 resolution. Definitional repackaging of `groupCohomology.coindIso`. -/
@@ -141,6 +141,7 @@ lemma freeLiftLEquiv_symm_naturality {α : Type u} {M N : Rep k G} (ψ : M ⟶ N
   apply Representation.IntertwiningMap.ext
   exact (freeLift_hom_comp ψ x).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Constituent (Φ) naturality.** The cochain-level Shapiro isomorphism `shPhi`
 is natural in the coefficient `H`-module `A`: precomposition by
 `cochainsMap (id) (Coind f)` corresponds, across `shPhi`, to postcomposition by
@@ -225,6 +226,7 @@ theorem groupCohomologyIsoExt_inv_naturality (H : Subgroup G) {A B : Rep k H}
         HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n :=
   groupCohomologyIsoExt_inv_naturality' f n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Sub-square (groupCohomologyIsoExt δ-compatibility).** The comparison
 `groupCohomologyIsoExt : Hⁿ(H, -) ≅ Extⁿ(k, -)` intertwines the group-cohomology
 connecting map `groupCohomology.δ hY` (`= les_δ hY`, the connecting map of the
@@ -337,6 +339,7 @@ theorem groupCohomologyIsoExt_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep 
   rw [hgA, hgB]
   erw [Category.assoc, step, reassoc_of% sqb]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **δ-compatibility of `groupCohomologyIso` for the restricted bar resolution.**
 The comparison isomorphism `groupCohomologyIso A n (shRes H)` (identifying
 `Hⁿ(H, -)` with the homology of `Hom(Res(H)(bar), -)`) intertwines the group-
@@ -362,6 +365,7 @@ theorem groupCohomologyIso_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep k �
   simp only [groupCohomologyIso, Iso.trans_inv, Category.assoc]
   rw [hi, reassoc_of% isoExt_inv_extδ]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Constituent (groupCohomologyIso) naturality.** `groupCohomologyIso` for the
 restricted bar resolution is natural in the coefficient `H`-module `A`: the
 postcomposition map `linYonedaMap` on `Hom(Res(H)(bar), -)` corresponds, across
@@ -382,6 +386,7 @@ theorem groupCohomologyIso_inv_naturality (H : Subgroup G) {A B : Rep k H}
   rw [reassoc_of% hii]
   rw [hi]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of Shapiro's lemma in the coefficient module `A`: for a morphism
 `f : A ⟶ B` of `H`-modules, `sh` intertwines the coinduced map on
 `Hⁿ(G, Ind^H_G(-))` with the direct map on `Hⁿ(H, -)`.
@@ -454,6 +459,7 @@ section TateShapiro
 
 variable [Finite G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Tate-Shapiro isomorphism** (`foundations:shapiro`, Prop. 1.13, finite-`G`
 Tate variant).  For finite `G`, a subgroup `H ⊆ G` (with `↥H` finite) and an
 `H`-module `B`, the canonical isomorphism
@@ -530,6 +536,7 @@ private lemma homologyMapIso_tateComplexStandardHomIso_inv_hom_id
   rw [Subsingleton.elim inst inst']
   exact Iso.inv_hom_id _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `homologyMap`-form of `homologyMapIso_tateComplexStandardHomIso_inv_hom_id`.
 After the CRUX2-core step-1 rewrite `HomologicalComplex.homologyMapIso_inv`, both
 the `.inv` (from the unfolded `tateSh`) and `.hom` (from the `homologyIsoPos`
@@ -826,6 +833,7 @@ theorem shortExact_map_indResFunctor {X : ShortComplex (Rep.{u} k G)}
     Limits.comp_preservesFiniteColimits _ _
   exact hX.map_of_exact (Rep.resFunctor.{u} (k := k) H.subtype ⋙ Rep.coindFunctor k H.subtype)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`ν_*` commutes with the connecting map `δ`** (blueprint `foundations:shapiro`,
 Prop. 1.13). Applying `F = Res^G_H ⋙ Coind^H_G` to a short exact sequence of
 `G`-modules `X` and taking the `ShortComplex` morphism `X.map F ⟶ X` whose three
@@ -850,6 +858,7 @@ theorem shCounit_δ {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact)
   rw [groupCohomology.functor_map, groupCohomology.functor_map]
   exact hnat
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **δ-commutation of Shapiro's isomorphism `sh`** (blueprint `foundations:shapiro`,
 Prop. 1.13). For a short exact sequence of `H`-modules `Y` and its
 `coindFunctor`-image short exact sequence `hcoind`, the Shapiro isomorphisms
@@ -1078,6 +1087,7 @@ theorem nuStar_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
       comm₂₃ := (shCounit_naturality H S.g).symm }
   exact tateδ_naturality (coindRes_shortExact hS H) hS Fν n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **δ-commutation of `cor ∘ tateSh`** (`foundations:shapiro`, Prop. 1.13). The
 composite `cor ∘ tateSh`, i.e. `(tateSh H (Res B) n).hom ≫ tateCor B H n`, is a
 morphism of cohomological δ-functors in the `G`-module `B`: it commutes with the
@@ -1285,6 +1295,7 @@ section DegreeZero
 
 variable (H : Subgroup G) (A : Rep k H)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Evaluation-at-1 on invariants.** For a `G`-invariant coinduced function
 `x ∈ (coind H.subtype A)ᴳ`, its value `x(1) ∈ A` is `H`-invariant, so evaluation
 at `1 : G` defines a `k`-linear map `(coind H.subtype A)ᴳ →ₗ[k] Aᴴ`.
@@ -1326,6 +1337,7 @@ lemma shEval1_coe_apply (x : (coind H.subtype A).ρ.invariants) :
 
 set_option maxHeartbeats 400000 in -- coset-sum corestriction assembly over ModuleCat coercions; measured needs 400000
 open groupCohomology in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 Shapiro isomorphism is evaluation at `1`.** Transported through the
 identifications `groupCohomology.H0Iso` of `H⁰(G, Ind^H_G A)` with `(Ind^H_G A)ᴳ`
 and of `H⁰(H, A)` with `Aᴴ`, the Shapiro isomorphism `sh H A 0` coincides with the
@@ -1463,6 +1475,7 @@ end DegreeZero
 
 section DegreeZeroCounit
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Corestriction correspondence, degree 0** (blueprint `foundations:shapiro`,
 Prop. 1.13). The `n = 0` instance of `cor_comp_sh_eq`: the ordinary Shapiro
 isomorphism `sh H (Res B) 0` followed by degree-0 corestriction `cor B H 0`
@@ -1571,6 +1584,7 @@ theorem isZero_groupCohomology_coindRes_ind (B : Rep.{u} k G) (H : Subgroup G)
   refine Limits.IsZero.of_iso ?_ (sh H (Rep.res H.subtype (ind B)) (n + 1))
   exact isZero_groupCohomology_ind B H (n + 1) n.succ_pos
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **δ-commutation of `cor ∘ sh`** (blueprint `foundations:shapiro`, Prop. 1.13).
 For a short exact sequence `S : 0 → X₁ → X₂ → X₃ → 0` of `G`-modules, the
 composite `cor ∘ sh`, i.e. `(sh H (Res Xᵢ) m).hom ≫ cor Xᵢ H m`, is a morphism of

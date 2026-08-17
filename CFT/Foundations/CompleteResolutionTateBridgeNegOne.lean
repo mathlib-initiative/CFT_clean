@@ -10,8 +10,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.ProfiniteCohomology.ModifiedHomologyZero
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: degree-`(-1)` module presentation of the standard Hom bridge
 
@@ -176,7 +174,7 @@ theorem modifiedHomologyZeroIsoTateNegOne_comp_homologyMap (B : Rep k H) :
   -- Normalise both presentation isos to right-nested composites, then close by
   -- `congrArg` on the shared prefix (defeq handles the `homologyIsoSc'` proofs).
   simp only [modifiedHomologyZeroIsoTateNegOne, modifiedHomologyZeroIsoCompleteStandardHomNegOne,
-    Iso.trans_hom, Iso.symm_hom, Category.assoc]
+    Iso.trans_hom, Iso.symm_hom]
   exact congrArg (fun x => (modifiedHomologyZeroIsoNormShortComplexH B).hom ≫
     (normShortComplex B).moduleCatHomologyIso.inv ≫ x) tail_eq
 
@@ -207,6 +205,7 @@ lemma standardHomEvalNegOneEquiv_apply (B : Rep k H)
     (φ : (completeStandardComplex k H).X (-1) ⟶ B) :
     standardHomEvalNegOneEquiv B φ = dualHomChainsXEquiv B 0 φ default := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The inverse evaluation equivalence on `b : B` is the inverse Tate duality
 equivalence applied to the `Finsupp.single` generator at the unique point. -/
 lemma standardHomEvalNegOneEquiv_symm_apply (B : Rep k H) (b : B) :

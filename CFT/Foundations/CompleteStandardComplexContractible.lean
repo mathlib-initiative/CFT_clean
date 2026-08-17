@@ -11,8 +11,6 @@ import CFT.Foundations.StandardResolution
 import CFT.Foundations.CompleteResolution
 import Mathlib.RepresentationTheory.Homological.Resolution
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -153,6 +151,7 @@ noncomputable def forget₂ChainComplexIso :
       · -- negSucc n, negSucc m
         simp only [Iso.refl_hom]; erw [Category.id_comp])
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite H] in
 /-- **Completeness ingredient 2 for `completeStandardComplex k H`: the underlying
 `k`-module complex is null-homotopic.**  Instantiation of the abstract

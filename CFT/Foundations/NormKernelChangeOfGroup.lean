@@ -38,10 +38,6 @@ iso; downstream class-formations tasks instantiate it at concrete `B` and `e`.
 
 open CategoryTheory
 
-set_option linter.unusedFintypeInType false
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-
 namespace CFT.Foundations
 
 universe u
@@ -50,6 +46,8 @@ variable {k : Type u} [CommRing k]
 variable {H₁ H₂ : Type u} [Group H₁] [Group H₂] [Finite H₁] [Finite H₂]
 variable (e : H₂ ≃* H₁) (B : Rep k H₁)
 
+set_option linter.unusedSimpArgs false in
+set_option linter.unusedSectionVars false in
 /-- The augmentation submodule of `Rep.res e B` equals that of `B`: both are
 spanned by the elements `B.ρ g x - x`, the group index `g` ranging over `H₁`
 either directly or bijectively via `e`. -/
@@ -70,6 +68,7 @@ lemma coinvariantsKer_res_eq :
           MulEquiv.apply_symm_apply]⟩
   simp only [Representation.Coinvariants.ker, hrange]
 
+set_option linter.unusedSectionVars false in
 /-- The invariants submodule of `Rep.res e B` equals that of `B` as submodules of
 `B.V`: `∀ h, B.ρ (e h) v = v` iff `∀ g, B.ρ g v = v` (via surjectivity of `e`). -/
 -- blueprint.tex foundations:tate-def (Def. 1.11): `Aᴳ` invariant under relabelling
@@ -220,6 +219,7 @@ noncomputable def coinvariantsIsoEquiv {C D : Rep k G} (φ : C ≅ D) :
       ↑((Rep.coinvariantsFunctor k G).obj D) :=
   ((Rep.coinvariantsFunctor k G).mapIso φ).toLinearEquiv
 
+set_option linter.unusedSectionVars false in
 @[simp]
 lemma coinvariantsIsoEquiv_mk {C D : Rep k G} (φ : C ≅ D) (x : C.V) :
     coinvariantsIsoEquiv φ (Representation.Coinvariants.mk C.ρ x)

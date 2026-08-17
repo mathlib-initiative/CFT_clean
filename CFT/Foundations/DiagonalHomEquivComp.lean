@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import Mathlib.RepresentationTheory.Rep.Iso
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: explicit generator formulas for `Rep.diagonalHomEquiv`
 

@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CorestrictionShapiroCochain
 import CFT.Foundations.CorestrictionTransfer
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -48,6 +46,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20)
 -- strict Shapiro-trace = transfer-norm identity
 /-- **H2core: the strict cochain identity.**  The Route-A Shapiro-inverse-then-trace

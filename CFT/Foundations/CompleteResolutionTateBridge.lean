@@ -19,8 +19,6 @@ import CFT.Foundations.CompleteResolutionInstances
 import CFT.Foundations.CompleteResolutionUniqueness
 import CFT.Foundations.CompleteResolutionSeamNorm
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: positive-degree half of the tate/complete-standard bridge
 
@@ -695,6 +693,7 @@ lemma tateComplexStandardXIso_comm_neg [DecidableEq H] (B : Rep k H) (n : ℕ) :
         (tateComplexStandardXIso B (Int.negSucc n)).hom := by
   exact (inhomogeneousChainsDualHomIso B).hom.comm (n + 1) n
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Fintype H] in
 /-- Degree-0 evaluation of the positive bridge on a `single`.  For a 0-cochain
 `φ : (Fin 0 → H) → B` and basis vector `single g a ∈ X₀`, the transported map
@@ -732,6 +731,7 @@ lemma inhomogeneousCochainsStandardHomIso_hom_f_zero_single (B : Rep k H)
   exact Representation.freeLift_single_single B.ρ (default : Fin 0 → H) (g 0) a
     (fun j : Fin 0 → H => φ j)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Degree-0 evaluation of the negative bridge composed with the norm seam on a
 `single`.  For `F : (Fin 0 → H) →₀ B` (a group-homology 0-chain) and basis vector
 `single g a ∈ X₀`, precomposing the transported map `(dualHomChainsXIso B 0).symm F`
@@ -773,6 +773,7 @@ lemma dualHomChainsXIso_symm_hom_seam_single [DecidableEq H] (B : Rep k H) (F : 
   rw [Representation.norm, LinearMap.coe_sum, Finset.sum_apply]
   exact Equiv.sum_comp (Equiv.mulRight (g 0)) (fun t : H => B.ρ t (F default))
 
+set_option backward.isDefEq.respectTransparency false in
 set_option maxRecDepth 8000 in
 /-- **Norm-seam commutation square.**  At the seam `d (-1) 0`, the Mathlib norm
 `tateComplex_d_neg_one = Rep.tateNorm B` matches `Hom_H(ε ≫ μ, B)`, where
@@ -854,6 +855,7 @@ example [DecidableEq H] (B : Rep k H) (n : ℤ) :
 
 variable [DecidableEq H]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise naturality square (non-negative degrees).**  The naturality of
 `tateComplexStandardHomIso` in the coefficient `H`-module at degree `n : ℕ`.
 Here both `tateComplex` and the Hom-complex over the complete standard resolution
@@ -879,6 +881,7 @@ lemma tateComplexStandardHomIso_naturality_f_ofNat {B C : Rep k H} (f : B ⟶ C)
   rw [inhomogeneousCochainsStandardHomIso_hom_f, inhomogeneousCochainsStandardHomIso_hom_f,
     freeLiftLEquiv_symm_naturality', Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise naturality square (strictly-negative degrees).**  The naturality
 of `tateComplexStandardHomIso` in the coefficient `H`-module at degree
 `Int.negSucc n = -1-n`, where both complexes are defeq to the negative
@@ -917,6 +920,7 @@ lemma tateComplexStandardHomIso_naturality_f_negSucc {B C : Rep k H} (f : B ⟶ 
   rw [diagonalHomEquiv_comp_apply, LinearEquiv.apply_symm_apply]
   simp [groupHomology.chainsMap_id_f_hom_eq_mapRange]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `tateComplexStandardHomIso` in the coefficient module.**
 Packages the Tate/complete-standard chain isomorphism as natural in the
 coefficient `H`-module `B`.  For `f : B ⟶ C` the square commutes at the level of

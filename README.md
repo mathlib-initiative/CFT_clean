@@ -12,46 +12,42 @@ together with its transitive dependencies is **155 modules — about 11% of the
 source tree** — and is otherwise self-contained, so it can be bumped and cleaned
 in isolation.
 
-Two pieces of work are planned here, in this order:
+Two pieces of work were planned here, in this order:
 
-1. **Bump** — move off `leanprover/lean4:v4.31.0` / Mathlib `v4.31.0`.
-2. **Cleanup** — retire the accumulated `set_option` overrides in Foundations.
+1. ~~**Bump** — move off `leanprover/lean4:v4.31.0` / Mathlib `v4.31.0`.~~
+   Done — now on `v4.34.0-rc1` / Mathlib master `e0c7e5b5`.
+2. **Cleanup** — retire the accumulated debt in Foundations. In progress; every
+   remaining item is tracked (see below).
 
-The ordering is deliberate. Of the 210 overrides across 39 modules, 143 are
-`backward.isDefEq.respectTransparency`, a Lean backward-compatibility flag whose
-necessity is defined entirely by the toolchain version, and 21 are hand-calibrated
-`maxHeartbeats` / `synthInstance.maxHeartbeats` thresholds measured against
-v4.31.0 elaboration costs. Cleaning before bumping would mean redoing most of
-that work against the new toolchain.
+The ordering was deliberate: most of the overrides were toolchain-version
+artifacts, and cleaning before bumping would have meant redoing the work
+against the new toolchain — which the bump confirmed (several flags and 6 of 7
+heartbeat budgets became removable for free).
 
-| option | count | modules |
-| --- | ---: | ---: |
-| `backward.isDefEq.respectTransparency` | 143 | 27 |
-| `linter.unusedFintypeInType` | 19 | 4 |
-| `maxHeartbeats` | 14 | 6 |
-| `linter.unusedSectionVars` | 7 | 6 |
-| `synthInstance.maxHeartbeats` | 7 | 5 |
-| `maxRecDepth` | 6 | 4 |
-| `backward.defeqAttrib.useBackward` | 6 | 1 |
-| `linter.unusedDecidableInType` | 3 | 3 |
-| `linter.unusedSimpArgs` | 3 | 3 |
-| `maxSynthPendingDepth` | 2 | 1 |
+## Technical debt tracker
+
+- **[Live summary](dashboard/SUMMARY.md)** — rendered by GitHub for everyone
+  with read access to this repository; regenerated together with the dashboard.
+- **Interactive dashboard** — open `dashboard/index.html` from your checkout in
+  any browser (fully self-contained, no server): per-item cause, fix strategy,
+  dependency-ordered fix queue, filters.
+- **[TechDebt.md](TechDebt.md)** — doctrine, history, and the removal playbook
+  (kept current as cleanup proceeds).
+
+Regenerate both after any change: `python3 dashboard/generate.py`.
 
 ## Status
 
-**Baseline ported, unmodified.** The modules below are byte-identical copies of
-the source development at commit `4306230c0`, and `CFT.lean` is
-`import CFT.Foundations`, which makes them the default build target. Neither the
-bump nor the cleanup has started — no `set_option` has been touched.
-
-The build configuration is pinned to the source development so that the baseline
-is reproducible:
+**Bumped and fully scoped.** Cold build: 0 errors, 2 warnings (the two
+deliberate `sorry`s). No file-level `set_option` remains — every override is
+scoped to the single declaration the compiler confirmed needs it, and `erw`
+tactic sites are tracked as debt alongside them.
 
 | file | pinned to |
 | --- | --- |
-| `lean-toolchain` | `leanprover/lean4:v4.31.0` |
-| `lakefile.toml` | Mathlib `v4.31.0`, `leanOptions` identical to source |
-| `lake-manifest.json` | copied verbatim from source — Mathlib `fabf563a7c95` and all transitive dependency revisions |
+| `lean-toolchain` | `leanprover/lean4:v4.34.0-rc1` |
+| `lakefile.toml` | Mathlib `master`, `leanOptions` identical to source |
+| `lake-manifest.json` | Mathlib `e0c7e5b5` and all transitive dependency revisions |
 
 ## Scope
 
@@ -77,13 +73,15 @@ stay meaningful. The `CFT/ProfiniteCohomology.lean` aggregator is deliberately
 1. ~~Port the modules verbatim and confirm `lake build` is green on v4.31.0.~~
    Done — this is the reference baseline. Without it, breakage introduced by the
    bump could not be distinguished from breakage that was already present.
-2. Bump the toolchain and Mathlib on a branch; land once green.
-3. Retire `set_option` overrides, working in dependency order — roots first, so
-   that fixing an upstream definition can relieve the downstream files that
-   inherit its elaboration cost. The import graph over the 138 Foundations
-   modules is acyclic and 8 levels deep; the six roots carrying overrides are
-   `Tate`, `StandardResolution`, `ChangeOfGroup`, `ChainComplexConnectHomotopy`,
-   `DiagonalHomEquivComp` and `TotalComplexAssembly`.
+2. ~~Bump the toolchain and Mathlib on a branch; land once green.~~
+   Done — `v4.34.0-rc1` / Mathlib master, cold build green.
+3. ~~Convert every file-level `set_option` to a per-declaration `set_option … in`,
+   compiler-driven, so the debt is precise and individually testable.~~ Done.
+4. Retire the scoped overrides, `erw` bridges, and the two `sorry`s, working in
+   dependency order — roots first, so that fixing an upstream definition can
+   relieve the downstream files that inherit its elaboration cost. The fix
+   queue, levels, and per-item strategy live in the
+   [technical debt tracker](dashboard/SUMMARY.md).
 
 ## Building
 

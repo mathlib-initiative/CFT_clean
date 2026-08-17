@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.Tate
 import CFT.Foundations.TateConnectingRepr
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -347,6 +345,7 @@ lemma tateCohomologyNegOneIso_trans_kernelTateToKerNorm (A : Rep k G) :
     (tateCohomologyNegOneIso A).hom ≫ (kernelTateToKerNorm A).hom
       = (tateCohomologyNegOneIsoKerNorm A).hom := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Concrete-kernel inclusion is the tying map.** Postcomposing
 `tateCohomologyNegOneIsoKerNorm A` with the concrete-kernel inclusion
 `ker (N_G : A_G → Aᴳ) ↪ A_G` recovers the tying map `tateNegOneToH0 A` followed by
@@ -468,6 +467,7 @@ theorem tateδ_negOne_δ_eq {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   (TateCohomology.map_tateComplexFunctor_shortExact hS).δ_eq (-1) 0 (by rfl) x₃ hx₃ x₂ hx₂ x₁ hx₁ 1
     ((ComplexShape.up ℤ).next_eq' (by rfl))
 
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex thm:finrec-explicit (δ₃, deg -1 → 0): source value lemma, liftCycles form.
 /-- **Source value lemma, `liftCycles`/`homologyπ` representative form.**
 Repackages `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` on the
@@ -528,6 +528,7 @@ lemma tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles (A : Rep k G)
   rw [hclass]
   exact tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass A a ha
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Commuting-square lemma for `tateδ (-1)` at the negative seam.**
 
 The Tate connecting map `tateδ hS (-1) : Ĥ⁻¹(S.X₃) ⟶ Ĥ⁰(S.X₁)`, read through the

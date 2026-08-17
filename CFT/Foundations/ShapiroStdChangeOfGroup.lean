@@ -7,8 +7,6 @@ import CFT.Foundations.ShapiroGlue
 import CFT.Foundations.SubtypeBarComparison
 import CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).

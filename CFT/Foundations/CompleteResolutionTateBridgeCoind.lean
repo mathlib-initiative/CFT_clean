@@ -15,8 +15,6 @@ import Mathlib.RepresentationTheory.Coinduced
 import Mathlib.RepresentationTheory.Rep.Res
 import Mathlib.RepresentationTheory.FiniteIndex
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the coinduced Tate/restricted-Hom-complex bridge
 
@@ -84,7 +82,7 @@ noncomputable def resCoindYonedaIso {H : Subgroup G} (B : Rep k ↥H) :
       intro φ
       -- Unfold both functor actions and the component equivalence.
       simp only [Functor.comp_map, Functor.op_map, linearYoneda_obj_map,
-        LinearEquiv.toModuleIso_hom, ModuleCat.hom_comp, LinearMap.comp_apply]
+        LinearEquiv.toModuleIso_hom]
       -- Left side: `resCoindHomEquiv (Res g ≫ φ)`; right side: `g ≫ resCoindHomEquiv φ`.
       exact (Rep.resCoindAdjunction k H.subtype).homEquiv_naturality_left f.unop φ)
 
@@ -158,11 +156,12 @@ lemma resCoindYonedaIso_naturality {H : Subgroup G} {B C : Rep k ↥H} (f : B �
   ext P φ
   -- `φ : Res P.unop ⟶ B`; both sides land in `P.unop ⟶ coind C`.
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, resCoindYonedaIso,
-    NatIso.ofComponents_hom_app, LinearEquiv.toModuleIso_hom, linearYoneda_map_app,
-    ModuleCat.hom_comp, LinearMap.comp_apply]
+    linearYoneda_map_app,
+    ]
   -- Reduce to `homEquiv_naturality_right` of `resCoindAdjunction`.
   exact ((Rep.resCoindAdjunction k H.subtype).homEquiv_naturality_right φ f).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `tateComplexCoindHomIso` in the coefficient `H`-module.**
 Packages the coinduced Tate/restricted-Hom chain isomorphism as natural in the
 coefficient `H`-module `B`.  For `f : B ⟶ C` the chain-level square commutes.
@@ -222,6 +221,7 @@ theorem tateComplexCoindHomIso_naturality {H : Subgroup G} [Fintype ↥H]
       ((Category.assoc _ _ _).trans
         ((congrArg (_ ≫ ·) keyinv).trans (Category.assoc _ _ _).symm)))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Invariants-level degree-`0` handle for the restricted Hom-complex.**  The
 canonical map `(coind B)^G → H⁰(Hom_H(Res^G_H X_•(G), B))`, built **independently**
 of the circular composite `tateZeroπ (coind B) ≫ homologyMap(tateComplexCoindHomIso)`:
@@ -245,6 +245,7 @@ noncomputable def restrictedHomZeroπ {H : Subgroup G} [Fintype ↥H] (B : Rep k
       ((tateComplexStandardHomIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).symm ≪≫
         tateComplexCoindHomIso B).hom
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` coinduced bridge compatibility.**  The Tate degree-`0` handle
 `tateZeroπ (coind B)`, pushed through the degree-`0` homology map of the coinduced
 chain isomorphism `tateComplexCoindHomIso B`, is exactly the restricted-Hom
@@ -289,6 +290,7 @@ theorem tateZeroπ_comp_homologyMap_tateComplexCoindHomIso {H : Subgroup G}
       (fun x => CFT.ProfiniteCohomology.tateZeroπ
         (Rep.coind H.subtype B : Rep.{u, u, u} k G) ≫ x) hbc)).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Homology-level (split) naturality of the coinduced Tate/restricted-Hom
 bridge in the coefficient module.**  Applying `HomologicalComplex.homologyMap` to
 the chain-level `tateComplexCoindHomIso_naturality` square and splitting the two
@@ -334,6 +336,7 @@ theorem tateComplexCoindHomIso_homologyMap_naturality {H : Subgroup G} [Fintype 
   exact congrArg (fun m => HomologicalComplex.homologyMap m n)
     (tateComplexCoindHomIso_naturality f)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Fully-assembled homology-level naturality of the Tate-Shapiro bridge.**
 This is the homology-level naturality square of the three-factor composite that
 `tateCohomologyCoindIso` unfolds to (coinduced bridge `tateComplexCoindHomIso`,

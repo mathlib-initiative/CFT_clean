@@ -9,8 +9,6 @@ import Mathlib.RepresentationTheory.Homological.Resolution
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
 import Mathlib.Algebra.Homology.Additive
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the section-dependent coset comparison chain map `corBarTau` on bar resolutions
 
@@ -244,6 +242,7 @@ variable (H : Subgroup G)
   (rep : Quotient (QuotientGroup.rightRel H) → G)
   (hrep : ∀ q, Quotient.mk _ (rep q) = q)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Augmentation compatibility of `corBarTau`: it lifts `id` on the trivial module `k`.**
 
 `corBarTau rep hrep` is a comparison map of `H`-projective resolutions of `Rep.trivial k H k`;

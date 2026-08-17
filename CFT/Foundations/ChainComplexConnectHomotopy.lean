@@ -7,8 +7,6 @@ import CFT.Foundations.ChainComplexConnect
 import Mathlib.Algebra.Homology.Homotopy
 import Mathlib.Algebra.Homology.Single
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: contractibility of a `ChainComplex.ConnectData` glued from two
 resolutions across an isomorphism seam
@@ -39,8 +37,6 @@ contracting homotopy of `completeStandardComplex` (completeness fact 2 of
 -/
 
 universe v u
-
-set_option linter.unusedSectionVars false
 
 open CategoryTheory Limits Homotopy
 
@@ -85,21 +81,27 @@ noncomputable def contractingHom (_h : ConnectData L K) {A : C}
     (eK : HomotopyEquiv K ((CochainComplex.single₀ C).obj A)) :
     contractingHom h eL eK (Int.negSucc 0) (Int.ofNat 0) = eK.hom.f 0 ≫ eL.inv.f 0 := rfl
 
+set_option linter.unusedSectionVars false in
 @[simp] lemma chainComplex_d_ofNat' (h : ConnectData L K) (a b : ℕ) :
     h.chainComplex.d (Int.ofNat a) (Int.ofNat b) = L.d a b := rfl
 
+set_option linter.unusedSectionVars false in
 @[simp] lemma chainComplex_d_negSucc' (h : ConnectData L K) (a b : ℕ) :
     h.chainComplex.d (Int.negSucc a) (Int.negSucc b) = K.d a b := rfl
 
+set_option linter.unusedSectionVars false in
 @[simp] lemma chainComplex_d_seam' (h : ConnectData L K) :
     h.chainComplex.d (Int.ofNat 0) (Int.negSucc 0) = h.d₀ := rfl
 
+set_option linter.unusedSectionVars false in
 @[simp] lemma chainComplex_X_ofNat' (h : ConnectData L K) (a : ℕ) :
     h.chainComplex.X (Int.ofNat a) = L.X a := rfl
 
+set_option linter.unusedSectionVars false in
 @[simp] lemma chainComplex_X_negSucc' (h : ConnectData L K) (a : ℕ) :
     h.chainComplex.X (Int.negSucc a) = K.X a := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- If both halves of a `ChainComplex.ConnectData L K` are homotopy equivalent to
 the same object `A` concentrated in the seam degree `0`, glued so that the seam
 differential factors as the composite of the two degree-0 legs

@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.CompleteStandardComplex
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -97,6 +95,7 @@ theorem barResolution_π_eq :
   rfl
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite H] in
 /-- **Augmentation commutation at degree `0`.**  The degree-`0` component of the
 explicit comparison map, followed by the complete standard resolution's

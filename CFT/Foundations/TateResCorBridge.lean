@@ -7,8 +7,6 @@ import CFT.Foundations.ShapiroResidual
 import CFT.Foundations.TateChangeOfGroup
 import CFT.Foundations.CorestrictionTransferAssembly
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -102,6 +100,7 @@ noncomputable def coindBarShapiroCochainMap {H : Subgroup G} [Finite ↥H]
         (barChangeOfGroupChainMap H) B ≫
       (groupCohomology.inhomogeneousCochainsIso B).inv
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite G] in
 /-- **The degree-`0` ordinary Shapiro transport realises `coindIso B 0` on
 homology** (`foundations:shapiro`, Prop. 1.13).  Mathlib's `groupCohomology.coindIso
@@ -160,6 +159,7 @@ theorem coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap {H : Subgroup G}
     simp only [coindBarShapiroCochainMap, HomologicalComplex.homologyMap_comp]
   rw [hinv, hbar, hsplit]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Explicit degree-`0` evaluation of the coinduced Tate transport `κ`**
 (`foundations:tate-cor-res`, Prop. 1.20; `foundations:restr-complete`, Lemma 1.19).
 The chapter-local coinduced Tate transport
@@ -274,6 +274,7 @@ theorem tateCoindStd_transport_f_zero_default [DecidableEq G] {H : Subgroup G}
   rw [h2] at h1
   simpa using h1.symm
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite G] in
 /-- **Degree-`0` `H`-hom underlying the bar-resolution Shapiro transport.**
 Collapsing the outer `(inhomogeneousCochainsIso B)` leg of
@@ -484,6 +485,7 @@ theorem coindBarShapiroCochainMap_f_zero_default_sub_mem {H : Subgroup G} [Finit
   rw [harg, sub_self]
   exact ⟨0, map_zero B.ρ.norm⟩
 
+set_option backward.isDefEq.respectTransparency false in
 set_option maxRecDepth 4000 in
 /-- **Degree-`0` chain-map component identity of the two Shapiro transports (mod
 the Tate norm image)** (`foundations:tate-cor-res`, Prop. 1.20; degree-`0` seam
@@ -781,6 +783,7 @@ theorem tateRes_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   rw [hmap, hiso]
   exact key
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Agreement of Tate restriction with ordinary restriction for `n ≥ 1`**
 (`foundations:tate-cor-res`, Prop. 1.20).  For `n ≥ 1` the Tate `res^G_H`
 (`tateRes`, defined for all `n ∈ ℤ`) agrees with the ordinary restriction
@@ -888,6 +891,7 @@ theorem tateCor_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   rw [hmap, hiso]
   exact key
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Agreement of Tate corestriction with ordinary corestriction for `n ≥ 1`**
 (`foundations:tate-cor-res`, Prop. 1.20).  For `n ≥ 1` the Tate `cor^H_G`
 (`tateCor`, defined for all `n ∈ ℤ`) agrees with the ordinary corestriction
@@ -955,6 +959,7 @@ theorem shiftDownShortComplex_X3 (A : Rep.{u} k G) : (shiftDownShortComplex A).X
 theorem shiftDownShortComplex_X1 (A : Rep.{u} k G) :
     (shiftDownShortComplex A).X₁ = shiftDown A := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Generic composite δ-commutation** for a short exact sequence `S` of
 `G`-modules (`foundations:tate-cor-res`, Prop. 1.20; δ-clause of
 `foundations:tate-les`).  The composite `cor^H_G ∘ res^G_H` commutes with the Tate

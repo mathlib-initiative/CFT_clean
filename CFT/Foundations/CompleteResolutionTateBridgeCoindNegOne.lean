@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridgeCoind
 import CFT.Foundations.CompleteResolutionTateBridgeNegOne
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: degree-`(-1)` module presentation of the coinduced Hom bridge
 
@@ -104,6 +102,7 @@ noncomputable def modifiedHomologyZeroIsoCompleteRestrictedHomNegOne
     (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) (-1)).mapIso
       (coindHomComplexIso B)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`(-1)` module presentation of the coinduced Hom bridge.**  The
 degree-`(-1)` outer factor of the coinduced Hom-complex bridge
 `tateComplexCoindHomIso B` — namely `(modifiedHomologyZeroIsoTateNegOne

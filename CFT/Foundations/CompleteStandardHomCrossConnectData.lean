@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.ShapiroNaturalityCoreComplete
 import CFT.Foundations.CompleteStandardHomConnectData
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: cross-group `ConnectData.map` for the coind Hom-duality bridge
 
@@ -142,7 +140,7 @@ lemma crossConnectSeam :
     CochainComplex.ConnectData.restrictionGEIso_inv_f,
     CochainComplex.ConnectData.restrictionGEIso_hom_f,
     HomologicalComplex.restrictionXIso, eqToIso.inv, eqToIso.hom,
-    Category.assoc]
+    ]
   exact key
 
 /-- **The cross-group `ConnectData.map` for the coind Hom-duality bridge.**
@@ -170,6 +168,7 @@ private lemma eqToHom_conj_f {C D : CochainComplex (ModuleCat.{u} k) ℤ} (φ : 
       = φ.f i := by
   subst h; simp
 
+set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] [DecidableEq ↥K] in
 lemma crossConnectMap_eq_cochainMap :
     crossConnectMap A K = crossConnectCochainMap A K := by
@@ -194,6 +193,7 @@ lemma crossConnectMap_eq_cochainMap :
       (i := Int.negSucc n) (j := (ComplexShape.embeddingUpIntLE (-1)).f n)
       (by simp [ComplexShape.embeddingUpIntLE]; omega)
 
+set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **Concrete form of the negative leg `crossConnectFK` in `ℕ`-degree `n`.**
 The restriction-packaged negative leg's degree-`n` component is exactly the

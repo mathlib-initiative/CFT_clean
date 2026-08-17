@@ -8,8 +8,6 @@ import CFT.Foundations.ChainComplexConnect
 import CFT.Foundations.DualStandardComplex
 import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the norm seam of the complete standard resolution
 
@@ -118,6 +116,7 @@ noncomputable def completeSeam :
     (Rep.standardComplex k H).X 0 ⟶ (dualStandardComplex k H).X 0 :=
   completeAugmentation k H ≫ completeCoseam k H
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Fintype H] in
 /-- **Seam-vanishing condition 1**: `∂₁ ≫ ∂₀ = 0`.  Immediate from `∂₁ ≫ ε = 0`. -/
 lemma standardComplex_d_comp_completeSeam :
@@ -125,6 +124,7 @@ lemma standardComplex_d_comp_completeSeam :
   rw [completeSeam, ← Category.assoc, standardComplex_d_comp_completeAugmentation,
     zero_comp]
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Fintype H] in
 /-- **Seam-vanishing condition 2**: `∂₀ ≫ ∂₋₁ = 0`, where `∂₋₁ = (dualStandardComplex).d 0 1`
 is the `k[H]`-transpose of `∂₁`.  Since `μ` is curried from a map factoring
@@ -184,6 +184,7 @@ lemma completeCoseam_hom_smul_augmentation (c : k) :
   rw [completeCoseam, MonoidalClosed.curry, Rep.homEquiv_def]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Fintype H] in
 /-- **`single`-level characterization of the norm seam.**  For `g : Fin 1 → H`
 and `a : k`, the norm seam `∂₀ = ε ≫ μ` sends the basis vector `single g a` to

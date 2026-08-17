@@ -22,8 +22,6 @@ import Mathlib.LinearAlgebra.TensorProduct.Pi
 import CFT.Foundations.CochainComplex
 import CFT.Foundations.Tate
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -145,6 +143,7 @@ noncomputable def indMap {A B : Rep k G} (f : A ⟶ B) : ind A ⟶ ind B :=
 lemma indMap_hom_apply {A B : Rep k G} (f : A ⟶ B) (x : G → A) (τ : G) :
     (indMap f).hom x τ = f.hom (x τ) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The induction functor `A ↦ Ind_G(A) = Map(G, A)` on `Rep k G`, with action on
 morphisms by post-composition.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
@@ -241,6 +240,7 @@ from the `G`-action (valid because `H` is normal). We exhibit the explicit
 
 variable {k : Type*} {G : Type*} [CommRing k] [Group G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Elements of the `H`-invariants of `Ind_G(A)` are left-`H`-equivariant:
 `x(h τ) = h · x(τ)` for every `h ∈ H`. -/
 lemma indInvariants_smul_apply (A : Rep k G) (H : Subgroup G)
@@ -270,6 +270,7 @@ lemma indInvariants_liftOn_wellDefined (A : Rep k G) (H : Subgroup G) [H.Normal]
   rw [hval, ← Module.End.mul_apply, ← map_mul,
     show σ'⁻¹ * (σ' * σ⁻¹) = σ⁻¹ from by group]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The comparison map `Map(G/H, A) → (Ind_G(A))^H`, `y ↦ (σ ↦ σ · y(σ̄))`,
 landing in the `H`-invariants of `Ind_G(A)`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
@@ -709,6 +710,7 @@ lemma ind_rho_single (A : Rep k G) [DecidableEq G] (i : G) (a : A.V) :
   · rw [Pi.single_eq_of_ne (fun he : i⁻¹ * τ = 1 => hτ (inv_mul_eq_one.1 he).symm), map_zero,
       Pi.single_eq_of_ne hτ]
 
+set_option backward.isDefEq.respectTransparency false in
 open Representation in
 /-- Evaluation of the norm on the induced module `Ind_G(A)` coordinatewise. -/
 lemma norm_ind_apply (A : Rep k G) [Finite G] (x : G → A.V) (τ : G) :
@@ -717,6 +719,7 @@ lemma norm_ind_apply (A : Rep k G) [Finite G] (x : G → A.V) (τ : G) :
     ind_sum_apply A Finset.univ (fun g => (ind A).ρ g x) τ]
   simp only [ind_ρ_apply]
 
+set_option backward.isDefEq.respectTransparency false in
 open Representation in
 /-- On the coinvariants of the induced module `Ind_G(A)`, every class `[x]` is
 represented by a function supported at `1 ∈ G`: `[x] = [Pi.single 1 (∑_g g·x(g⁻¹))]`.
@@ -773,6 +776,7 @@ open Representation in
 @[simp] lemma indNormLift_mk (A : Rep k G) [Finite G] (x : G → A.V) :
     (indNormLift A (Coinvariants.mk (ind A).ρ x)).1 = (ind A).ρ.norm x := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 open Representation in
 /-- **Norm is an isomorphism on `Ind_G(A)`.** The underlying map of
 `normCoinvariantsToInvariants (ind A)` is the bijection
@@ -946,6 +950,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
+set_option backward.isDefEq.respectTransparency false in
 set_option linter.unusedFintypeInType false in
 set_option linter.unusedSectionVars false in
 /-- **Tensor-stability of induced modules (finite `G`)**: for finite `G`,
@@ -1252,7 +1257,7 @@ instance indFunctor_additive : (indFunctor (k := k) (G := G)).Additive where
     apply Rep.hom_ext
     ext x
     funext τ
-    simp only [indFunctor_map, Rep.add_hom]
+    simp only [indFunctor_map]
     rfl
 
 set_option linter.unusedFintypeInType false in
@@ -1434,6 +1439,7 @@ lemma ind_rho_single' (A : Rep k G) [DecidableEq G] (g r : G) (a : A) :
   · rw [Pi.single_eq_of_ne hτ, Pi.single_eq_of_ne (fun he => hτ (by rw [← he]; group)),
       map_zero]
 
+set_option backward.isDefEq.respectTransparency false in
 set_option linter.unusedFintypeInType false in
 /-- **Quotient stability of induced modules, coinvariants clause**
 (`foundations:ind-acyclic`, Prop. 1.10): for a finite group `G`, a normal

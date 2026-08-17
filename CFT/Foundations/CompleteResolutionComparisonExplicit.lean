@@ -13,8 +13,6 @@ import CFT.Foundations.CompleteResolutionUniqueness
 import Mathlib.Algebra.Homology.Additive
 import Mathlib.LinearAlgebra.Finsupp.Defs
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -128,7 +126,7 @@ noncomputable def fPosComponent (n : ℕ) :
   Rep.ofHom ⟨MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → G => cosetRep H ∘ c),
     fun g => by
     refine MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → G) => LinearMap.ext_ring ?_
-    simp only [LinearMap.comp_apply]
+    simp only
     change MonoidAlgebra.mapDomainLinearMap k k (fun c : Fin (n + 1) → G => cosetRep H ∘ c)
         ((Representation.ofMulAction k G (Fin (n + 1) → G) (H.subtype g)) (MonoidAlgebra.single c
           1))
@@ -404,6 +402,7 @@ lemma fNegNegOne_comp_gen {W : Rep k ↥H} (q : (dualStandardComplex k ↥H).X 0
       = (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom
           ≫ (fNegMid H ≫ (dualStandardComplex_xIso k ↥H 0).inv ≫ q) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Norm-element characterization of the coaugmentation on the dual presentation: the
 coaugmentation `μ : k ⟶ X₋₁` followed by the self-duality `dualStandardComplex_xIso` sends
 `1` to the norm element `∑_{s} MonoidAlgebra.single s 1` of the permutation module `k[Γ]` — i.e. to
@@ -468,6 +467,7 @@ private lemma fNegMid_norm :
   -- single-element count `= 1`.
   rw [sum_ite_const_eq (k := k) G (fun i => ((d i : ↥H) : G)), sum_ite_const_eq (k := k) ↥H d]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Coaugmentation compatibility** (the `𝟙 k` case): the restricted coaugmentation (`G`-norm)
 followed by the degree `-1` component equals the `↥H`-norm coaugmentation.
 
@@ -485,6 +485,7 @@ theorem coaugmentation_comp_fNegNegOne :
   erw [coaug_dualXIso_one G, coaug_dualXIso_one ↥H]
   rw [fNegMid_norm H]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The norm-seam chain-map square.** In degree `0 → -1` the positive component `fPos 0`
 composed with `Q`'s seam differential equals `P`'s seam differential composed with the degree
 `-1` component `fNeg (-1)`.  It follows from the augmentation and coaugmentation

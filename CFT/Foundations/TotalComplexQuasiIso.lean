@@ -14,8 +14,6 @@ import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import Mathlib.CategoryTheory.Abelian.Basic
 import CFT.Foundations.TotalComplexAssembly
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Reusable infrastructure: column-acyclic bicomplex ⇒ total-complex quasi-iso
 
@@ -226,6 +224,7 @@ def embLE (N : ℕ) : (finShapeLE N).Embedding (ComplexShape.up ℕ) :=
   ComplexShape.Embedding.mk' _ _ (Fin.val) Fin.val_injective
     (fun _ _ => Iff.rfl)
 
+set_option backward.isDefEq.respectTransparency false in
 instance (N : ℕ) : (embLE N).IsRelIff := by
   dsimp only [embLE]; infer_instance
 
@@ -270,7 +269,7 @@ lemma isZero_truncLE_X
     IsZero (((truncLE D N).X p).X q) :=
   (D.X p).isZero_stupidTrunc_X (embLE N) q (by
     intro i hi
-    simp only [embLE, ComplexShape.Embedding.mk'_f] at hi
+    simp only [embLE] at hi
     have : (i : ℕ) = q := hi
     omega)
 
@@ -521,6 +520,7 @@ feeding column-acyclicity of `augBicplx` below. -/
 
 omit [D.HasTotal (ComplexShape.up ℕ)] in
 -- blueprint.tex foundations:acyclic-resolution (augmented column exact at degree 0)
+set_option backward.isDefEq.respectTransparency false in
 /-- Degree-`0` exactness of the augmented column: the augmentation is a
 monomorphism onto cycles (`H⁰ = 0`), from `augCol q` being a quasi-iso. -/
 lemma augColColumn_exactAt_zero (q : ℕ) [QuasiIso (augCol q)] :
@@ -900,6 +900,7 @@ is unaffected, as it only needs the two outer terms of the SES to be acyclic. -/
 -- blueprint.tex foundations:acyclic-resolution
 -- (inner truncation step: projection + single-column kernel)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Differential of a stupid truncation at image degrees: at `i', j'` in the
 image of `e`, `(K.stupidTrunc e).d i' j'` is `K.d i' j'` conjugated by the
 truncation isomorphisms. -/
@@ -941,7 +942,7 @@ noncomputable def innerTruncProjMap (K : HomologicalComplex C (ComplexShape.up �
         have hz : IsZero ((K.stupidTrunc (embLE N)).X q') :=
           K.isZero_stupidTrunc_X (embLE N) q' (by
             intro i hi
-            simp only [embLE, ComplexShape.Embedding.mk'_f] at hi
+            simp only [embLE] at hi
             have : (i : ℕ) = q' := hi
             have := i.2; omega)
         rw [hz.eq_of_tgt ((K.stupidTrunc (embLE N)).d q q') 0, comp_zero, comp_zero]
@@ -971,7 +972,7 @@ noncomputable def innerTruncProj (N : ℕ) :
     · have hz : IsZero ((L.stupidTrunc (embLE N)).X q) :=
         L.isZero_stupidTrunc_X (embLE N) q (by
           intro i hi
-          simp only [embLE, ComplexShape.Embedding.mk'_f] at hi
+          simp only [embLE] at hi
           have : (i : ℕ) = q := hi
           have := i.2; omega)
       apply hz.eq_of_tgt
@@ -1151,6 +1152,7 @@ instance totalFunctor_additive :
   map_add := total_map_add _ _
 
 -- blueprint.tex foundations:acyclic-resolution (truncation-step SES of bicomplexes)
+set_option backward.isDefEq.respectTransparency false in
 /-- The kernel-inclusion mono followed by the projection is zero: at each outer
 degree `p` the composite lands (after `from_single_hom_ext`) in inner degree
 `N+1`, which the projection kills (`innerTruncProjMap`, `dif_neg`). -/
@@ -1689,6 +1691,7 @@ noncomputable def outerProj :
   HomologicalComplex.mkHomToSingle (𝟙 _)
     (fun i hi => by simp only [ComplexShape.up_Rel] at hi; exact absurd hi (by omega))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `outerTrunc1Incl ≫ outerProj = 0`: at outer degree `0` the inclusion is `0`
 (zero object), and at every outer degree `n ≥ 1` the target `(single 0).obj E`
 is a zero object. -/

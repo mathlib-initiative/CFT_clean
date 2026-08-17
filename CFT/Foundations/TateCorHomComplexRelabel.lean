@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel
 import CFT.Foundations.TateCorRestrictedRelabel
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -58,6 +56,7 @@ lemma completeStandardHomComplexRestricted_d_apply {G : Type u} [Group G] [Finit
   rw [HomologicalComplex.op_d]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The degreewise restricted resolution relabel iso**, extracted from the
 chain-level `completeStandardComplexRestrictedRelabelIso e H₂` by evaluation at
 degree `i`.  This is the uniform component
@@ -72,6 +71,7 @@ noncomputable def restrRelabelResX (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) (
   (HomologicalComplex.eval (Rep k ↥(H₂.comap e.toMonoidHom)) (ComplexShape.down ℤ) i).mapIso
     (completeStandardComplexRestrictedRelabelIso (k := k) e H₂)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise group-relabel component isomorphism of the restricted
 complete-standard Hom complex.**  For `e : G₁ ≃* G₂`, `H₂ : Subgroup G₂`, a
 coefficient `B : Rep k ↥H₂`, and `i : ℤ`, the identification
@@ -94,6 +94,7 @@ noncomputable def restrRelabelHomComplexXIso (e : G₁ ≃* G₂) (H₂ : Subgro
   letI : Fintype ↥(H₂.comap e.toMonoidHom) := Fintype.ofFinite _
   (homRelabelEquiv (compatiblePairSubEquiv e H₂) (restrRelabelResX e H₂ i) B).toModuleIso
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Uniform differential-commutation square** for the restricted Hom-complex
 relabel.  For any degrees `i j : ℤ`, the degreewise relabel component isos
 intertwine the Hom differentials of the restricted `Hom_{↥H₂}(-, B)` complex (over
@@ -133,6 +134,7 @@ theorem restrRelabelHomComplexXIso_comm (e : G₁ ≃* G₂) (H₂ : Subgroup G�
     completeStandardHomComplexRestricted_d_apply]
   rw [Functor.map_comp, ← Category.assoc, key, Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Restricted-level group-relabel isomorphism of the complete-standard Hom
 complex** (mirror of `relabelStandardHomComplexIso`).  For `e : G₁ ≃* G₂`,
 `H₂ : Subgroup G₂` with pullback `H₁ := H₂.comap e.toMonoidHom`, restricted iso
@@ -154,6 +156,7 @@ noncomputable def relabelStandardHomComplexRestrictedIso (e : G₁ ≃* G₂) (H
   HomologicalComplex.Hom.isoOfComponents (restrRelabelHomComplexXIso e H₂ B)
     (fun i j _ => restrRelabelHomComplexXIso_comm e H₂ B i j)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The relabel-transported comparison lift.**  Given a comparison lift
 `g : X_•(↥H₂) ⟶ Res^{G₂}_{H₂} X_•(G₂)` (standard ⟶ restricted complete resolution
 of `↥H₂`), its `e'`-transport to a lift over `↥H₁`: conjugate the
@@ -173,6 +176,7 @@ noncomputable def relabelTransportLift (e : G₁ ≃* G₂) (H₂ : Subgroup G�
         (ComplexShape.down ℤ)).map g
     ≫ (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The transported lift covers the identity augmentation.**  Obligation split
 to child `profinite-cohom-18-5-2-1-2-2-1-2-1-1-2-4`.  Route: `Covers` is a pair of
 seam squares at degrees `0` and `-1`; on each the transported lift factors through
@@ -262,6 +266,7 @@ theorem relabelTransportLift_covers (e : G₁ ≃* G₂) (H₂ : Subgroup G₂)
     erw [← Category.assoc, hStdCoaug, ← Category.assoc, hgCoaugRes]
     exact hRestrCoaug
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The relabel Hom-complex square for the transported lift.**  Obligation split
 to child `profinite-cohom-18-5-2-1-2-2-1-2-1-1-2-5`.  Both Hom-complex relabel isos
 are built via the same engine `homRelabelEquiv e'` (`.hom f = φ.inv ≫
@@ -314,7 +319,6 @@ theorem relabelTransportLift_homSquare (e : G₁ ≃* G₂) (H₂ : Subgroup G�
   dsimp only [completeStandardResolution, completeStandardResolutionRestricted]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
 
-set_option backward.isDefEq.respectTransparency true in
 /-- **Group-relabel compatibility of the middle transport factor
 `CompleteResolution.homologyIsoOp` of `tateCohomologyCoindIso`.**
 

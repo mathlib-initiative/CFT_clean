@@ -11,8 +11,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.ProfiniteCohomology.TateCohomologyZero
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: degree-`0` module presentation of the standard Hom bridge
 
@@ -68,9 +66,6 @@ variable {k : Type u} [CommRing k] {H : Type u} [Group H] [Fintype H] [Decidable
 -- The re-exported degree-`0` identifications below inherit `[Fintype H]`/`[DecidableEq H]`
 -- from the section even where the underlying `TateCohomologyZero` lemma is stated more
 -- generally; silence the resulting "unused section variable" linter noise.
-set_option linter.unusedSectionVars false
-set_option linter.unusedDecidableInType false
-set_option linter.unusedFintypeInType false
 
 /-- **Degree-`0` short complex of the standard Hom-complex, on the norm slice.**
 The degree `-1 → 0 → 1` short complex of `completeStandardHomComplex B`,
@@ -94,6 +89,9 @@ noncomputable def standardHomScZeroIso (B : Rep k H) :
         (-1) 0 1).mapIso (tateComplexStandardHomIso B)).symm ≪≫
     CFT.ProfiniteCohomology.tateComplexScZeroIso B
 
+set_option linter.unusedFintypeInType false in
+set_option linter.unusedDecidableInType false in
+set_option linter.unusedSectionVars false in
 /-- **Invariants = `ker(d₀₁)` for the target of `standardHomScZeroIso`.**  The
 target `normShortComplexZero B` of `standardHomScZeroIso` is exactly the Tate
 degree-`0` norm short complex, so this is `invariants_eq_ker_d₀₁` re-exported for
@@ -103,6 +101,8 @@ theorem standardHom_invariants_eq_ker_d₀₁ (B : Rep k H) :
     B.ρ.invariants = LinearMap.ker (groupCohomology.d₀₁ B).hom :=
   CFT.ProfiniteCohomology.invariants_eq_ker_d₀₁ B
 
+set_option linter.unusedDecidableInType false in
+set_option linter.unusedSectionVars false in
 /-- **`N_H B` maps onto the boundaries of `standardHomScZeroIso`'s target.**
 Under `B^H = ker(d₀₁)` (`standardHom_invariants_eq_ker_d₀₁`) the norm submodule
 `N_H B = normSubmodule B` maps to the boundaries
@@ -118,6 +118,7 @@ theorem standardHom_normSubmodule_map_ofEq (B : Rep k H) :
         (CFT.ProfiniteCohomology.normShortComplexZero B).moduleCatToCycles :=
   CFT.ProfiniteCohomology.normSubmodule_map_ofEq B
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` invariants presentation of the standard Hom-complex.**  The
 degree-`0` homology of `completeStandardHomComplex B` is isomorphic to the Tate
 degree-`0` presentation `B^H / N_H B`.  This mirrors
@@ -167,6 +168,7 @@ theorem standardHomZeroπ_surjective (B : Rep k H) :
   exact (ConcreteCategory.bijective_of_isIso (standardHomZeroIso B).inv).2.comp
     (Submodule.mkQ_surjective _)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` bridge compatibility.**  The Tate degree-`0` handle
 `tateZeroπ B`, pushed through the degree-`0` homology map of the chain
 isomorphism `tateComplexStandardHomIso B`, is exactly the standard-Hom

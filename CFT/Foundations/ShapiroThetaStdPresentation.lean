@@ -8,8 +8,6 @@ import CFT.Foundations.ShapiroHomologyIsoOpCancelUp
 import CFT.Foundations.ShapiroNaturalityCore
 import CFT.Foundations.ShapiroRestrictedHomConnectData
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -124,6 +122,7 @@ theorem homologyMap_coefTransportUp_eq (H : Subgroup G) [Finite ↥H] [Decidable
             ((completeStandardResolution k G).complex.op)).inv n :=
   HomologicalComplex.homologyMap_reshapeMap_downSymm_up _ n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`ThetaStd`'s ℤ/complete-standard presentation on homology.**  For `n ≥ 1`,
 `homologyMap (ThetaStd H B) n` is the `csHomComplexHomologyIsoPos`-reindexed
 composite of the two legs' ℤ homology maps: the coefficient transport
@@ -248,6 +247,7 @@ lemma coefTransport_eq_connectMap (H : Subgroup G) [Finite ↥H] [DecidableEq G]
   rw [← coefConnectMap_eq_connectMap, coefConnectMap]
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **ℤ→ℕ positive-degree reindex of the coefficient leg.**  For `n ≥ 1`, the
 degree-`n` (ℤ) homology map of `ThetaCoefTransportUp H B`, post-composed with the
 restricted reindex `completeStandardHomRestrictedHomologyIsoPos H B n`, equals the
@@ -324,12 +324,13 @@ lemma ThetaStdCoef_eq_naturalityEndpoint_inv (H : Subgroup G) [Finite ↥H] [Dec
               (ComplexShape.down ℕ).symm).inv.app ((Rep.standardComplex k G).op)
           ≫ (restrictedStdLinearYonedaIsoNaturalityEndpoint H B).inv := by
   refine HomologicalComplex.hom_ext _ _ (fun n => ?_)
-  simp only [HomologicalComplex.comp_f, stdLinearYonedaIsoNaturalityEndpointCoind,
+  simp only [stdLinearYonedaIsoNaturalityEndpointCoind,
     restrictedStdLinearYonedaIsoNaturalityEndpoint,
-    HomologicalComplex.Hom.isoOfComponents_hom_f, HomologicalComplex.Hom.isoOfComponents_inv_f,
-    Iso.refl_hom, Iso.refl_inv]
+    
+    ]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Homology-level bridge to the naturality-core std endpoint.**  The degree-`n`
 homology map of the positive coefficient transport `ThetaStdCoef H B` equals the
 homology map of the `.inv` component of the naturality-core std natural iso
@@ -349,6 +350,7 @@ theorem homologyMap_ThetaStdCoef_eq_naturalityEndpoint_inv (H : Subgroup G) [Fin
   rw [ThetaStdCoef_eq_naturalityEndpoint_inv, HomologicalComplex.homologyMap_comp,
     HomologicalComplex.homologyMap_comp]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The residual reconciliation on homology (deliverable of piece (3)).**  For
 `n ≥ 1`, the ratio the parent residual assembly must substitute: the ℤ
 complete-standard coefficient transport `homologyMap (ThetaCoefTransportUp H B) (n:ℤ)`
@@ -484,6 +486,7 @@ lemma barCmpLift_eq_connectMap (H : Subgroup G) [Finite ↥H] [DecidableEq G]
   rw [← barCmpLiftConnectMap_eq_connectMap, barCmpLiftConnectMap]
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **ℤ→ℕ positive-degree reindex of the `barCmpLift` leg.**  For `n ≥ 1`, the
 degree-`n` (ℤ) homology map of `barCmpLiftHomComplexMapUp H B`, post-composed
 with the codomain reindex `csHomComplexHomologyIsoPos B n`, equals the domain
@@ -514,6 +517,7 @@ theorem homologyMap_barCmpLift_reindex (H : Subgroup G) [Finite ↥H] [Decidable
     Iso.hom_inv_id, HomologicalComplex.homologyMap_id, Category.id_comp,
     Iso.inv_hom_id, Category.comp_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Clean ℕ factorization of `homologyMap (ThetaStd H B)` into its two legs.**
 For `n ≥ 1`, the degree-`n` homology map of `ThetaStd H B` factors as the
 coefficient leg's positive part `ThetaStdCoef H B` followed by the `barCmpLift`

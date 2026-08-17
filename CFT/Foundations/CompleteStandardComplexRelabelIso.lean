@@ -8,8 +8,6 @@ import CFT.Foundations.CompleteStandardComplexGroupIso
 import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexRelabelIso
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: assembled complete-resolution relabel iso
 
@@ -135,6 +133,7 @@ theorem completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation (e : G₁
   rw [standardComplexRelabelIso_hom_f] at h
   exact h
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Coaugmentation covering square** at degree `-1`.  The degree-`(-1)`
 component of the assembled relabel iso carries the `G₁`-coaugmentation onto the
 `e`-transport of the `G₂`-coaugmentation (using that restriction fixes the

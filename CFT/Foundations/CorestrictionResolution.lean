@@ -13,8 +13,6 @@ import Mathlib.Algebra.Homology.Additive
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import Mathlib.CategoryTheory.Preadditive.Projective.Internal
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
@@ -164,6 +162,7 @@ theorem standardCochainMap_comp {A B C : Rep k G} (φ : A ⟶ B) (ψ : B ⟶ C) 
   exact Functor.map_zero _ _ _
 
 -- blueprint.tex foundations:cor ("Build" remark) — augmentation naturality.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Augmentation compatibility of `standardCochainMap`.**  The augmentation
 `standardAug` is natural in the coefficient module: `standardAug A ≫
 (standardCochainMap φ).f 0 = φ ≫ standardAug B`.  This is naturality of
@@ -362,6 +361,7 @@ This packages the standard resolution `0 → A → X^0 → X^1 → ⋯` (from
 `G`-acyclicity of each term `X^n = Map(G^{n+1}, A)` (an induced module). -/
 
 -- blueprint.tex foundations:cor ("Build" remark) / foundations:ind-acyclic (Prop. 1.10)
+set_option backward.isDefEq.respectTransparency false in
 /-- **The standard-resolution terms are induced.** The degree-`m` term
 `X^m = (Rep.ihom (k[G^{m+1}])).obj A = Map(G^{m+1}, A)` (with `k[G^{m+1}] =
 Rep.ofMulAction k G (Fin (m+1) → G)`, `X^m` defeq the internal hom into `A`) is an
@@ -706,6 +706,7 @@ open CategoryTheory.Limits
 variable {A : Rep k G} (R : AcyclicResolution A)
 
 -- blueprint.tex foundations:acyclic-resolution (degree-0 base iso through the augmentation)
+set_option backward.isDefEq.respectTransparency false in
 /-- **Key degree-0 identity for `fixedPointsHomologyZeroIso`.** Post-composing the
 degree-0 base isomorphism `fixedPointsHomologyZeroIso` with the invariants image of
 the augmentation `F(aug) : F(A) → F(Y⁰)` (`F = Rep.invariantsFunctor k G`) recovers
@@ -768,6 +769,7 @@ section Agreement
 variable (A : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)]
 
 -- blueprint.tex foundations:cor ("Build" remark: degree-0 value of the norm homology map)
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 norm homology map is the norm.** Transported through the degree-0
 acyclic-resolution base isomorphisms `fixedPointsHomologyZeroIso` (which identify
 the degree-0 homology of the fixed-point complexes `(X^•)^H`, `(X^•)^G` with the
@@ -853,6 +855,7 @@ theorem standardNormHomologyMap_zero_eq_corNorm :
   exact hfin.trans (Iso.inv_hom_id_assoc _ _)
 
 -- blueprint.tex foundations:cor ("Build" remark: agreement in degree 0, both sides = N_{G/H})
+set_option backward.isDefEq.respectTransparency false in
 /-- **Corestriction agreement in degree 0.** The `n = 0` instance of the agreement
 square `cor_eq_standardNormHomologyMap`: both sides equal the norm
 `N_{G/H} : (Res^G_H A)^H → Aᴳ` (`corNorm`).  The degree-0 acyclic-resolution isos
@@ -1141,6 +1144,7 @@ theorem standardNormCohomologyMap_comm_δ_hH (n : ℕ) :
     resHShiftUpAcyclicResolutionSES_R₃_cohomologyIso_hom] at h
   exact h
 
+set_option backward.isDefEq.respectTransparency false in
 /-- G-side δ-naturality (`stdShiftUp_δ_naturality`), rearranged to move the G-side
 connecting map `δ_fp_G` past `stdAcyclicResolutionCohomologyIso`.  The `G`-side
 `(shiftUpShortComplex A).Xᵢ ≡ A / shiftUp A` congruences are cheap enough at the
@@ -1200,6 +1204,7 @@ set_option maxHeartbeats 400000 in
 -- passes at 400000; lowered from the former 800000 to the 400000 policy threshold
 -- (no justification required at or below 400000).
 attribute [local irreducible] resHAcyclicResolution stdAcyclicResolution in
+set_option backward.isDefEq.respectTransparency false in
 /-- **δ-compatibility of the norm-induced map.** The norm-side map
 `standardNormCohomologyMap` commutes with the connecting homomorphisms `δ = les_δ`
 of the dimension-shift SES `0 → A → Ind_G(A) → A₁ → 0` (`shiftUpShortComplex`),

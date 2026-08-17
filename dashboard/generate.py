@@ -1,0 +1,1238 @@
+#!/usr/bin/env python3
+"""Technical-debt dashboard generator for CFT_clean.
+
+Scans the CFT tree for set_option occurrences, deliberate `sorry`s, and
+defeq-bridging `erw` tactic sites, computes the import-dependency structure
+(levels, blast radius, upstream debt), classifies each occurrence against the
+pre-bump baseline, merges the curated annotations in dashboard/annotations.json,
+and emits a self-contained interactive dashboard at dashboard/index.html.
+Doctrine and history: TechDebt.md.
+
+Usage:
+    python3 dashboard/generate.py            # regenerate index.html
+    python3 dashboard/generate.py --json     # dump the scan data as JSON to stdout
+
+Re-run after any cleanup lands; occurrences that disappear are reported as
+resolved, new un-annotated ones as needing triage.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+CFT = REPO / "CFT"
+BASELINE = "bc6ec4e"  # pre-bump merge (cleanup/foundations-linter-warnings)
+ANNOTATIONS = Path(__file__).resolve().parent / "annotations.json"
+OUTPUT = Path(__file__).resolve().parent / "index.html"
+
+SET_OPTION_RE = re.compile(
+    r"^(\s*)set_option\s+([\w.]+)\s+(\S+?)\s*(in)?\s*(?:--.*)?$")
+IMPORT_RE = re.compile(r"^import\s+(CFT\.[\w.]+)")
+DECL_RE = re.compile(
+    r"^\s*(?:@\[[^\]]*\]\s*)?"
+    r"(?:private\s+|protected\s+|scoped\s+|local\s+|noncomputable\s+|unsafe\s+|partial\s+)*"
+    r"(def|theorem|lemma|instance|abbrev|structure|class|inductive|opaque|example)\b\s*"
+    r"([^\s:({\[⦃]+)?"
+)
+# Linter suppressions are debt too, but they do not create the defeq pathology
+# that forces bottom-up fixing, so they are excluded from dependency levels.
+CORE_OPTIONS_PREFIXES = (
+    "backward.",
+    "maxHeartbeats",
+    "synthInstance.maxHeartbeats",
+    "maxRecDepth",
+    "maxSynthPendingDepth",
+)
+
+
+def module_of(path: Path) -> str:
+    return str(path.relative_to(REPO)).removesuffix(".lean").replace("/", ".")
+
+
+def is_core(option: str) -> bool:
+    return option.startswith(CORE_OPTIONS_PREFIXES)
+
+
+def severity_of(option: str, value: str, scope: str) -> str:
+    if option == "backward.isDefEq.respectTransparency":
+        if value == "true":
+            return "high"  # shadows a file-level `false` — the end-of-bump trap
+        return "high" if scope == "file" else "medium"
+    if option == "backward.defeqAttrib.useBackward":
+        return "medium"
+    if option == "maxHeartbeats":
+        try:
+            return "medium" if int(value) >= 800000 else "low"
+        except ValueError:
+            return "medium"
+    if option == "synthInstance.maxHeartbeats":
+        return "medium"
+    if option.startswith("linter."):
+        return "low"
+    return "low"  # maxRecDepth, maxSynthPendingDepth, pp.*, ...
+
+
+def find_covered_decl(lines: list[str], idx: int) -> str | None:
+    """For a `set_option ... in` at lines[idx], find the declaration it covers."""
+    i = idx + 1
+    in_docstring = False
+    while i < len(lines):
+        line = lines[i]
+        s = line.strip()
+        if in_docstring:
+            if "-/" in s:
+                in_docstring = False
+            i += 1
+            continue
+        if s.startswith("/--") or s.startswith("/-!"):
+            if "-/" not in s:
+                in_docstring = True
+            i += 1
+            continue
+        if (
+            not s
+            or s.startswith("--")
+            or s.startswith("set_option")
+            or s.startswith("omit")
+            or s.startswith("open")
+            or s.startswith("attribute")
+            or s.startswith("@[")
+        ):
+            i += 1
+            continue
+        m = DECL_RE.match(line)
+        if m:
+            name = m.group(2)
+            kind = m.group(1)
+            return name if name else f"<anonymous {kind}>"
+        return s.split()[0] if s else None
+    return None
+
+
+def scan_files() -> tuple[dict, list[dict], list[dict], list[dict]]:
+    """Return (imports per module, set_option occurrences, sorries, erw sites)."""
+    imports: dict[str, list[str]] = {}
+    occurrences: list[dict] = []
+    sorries: list[dict] = []
+    erws: list[dict] = []
+    for path in sorted(CFT.rglob("*.lean")):
+        mod = module_of(path)
+        lines = path.read_text(encoding="utf-8").splitlines()
+        imports[mod] = []
+        in_block_comment = 0
+        for i, line in enumerate(lines):
+            # Block-comment tracking so commented-out code is not scanned; a line
+            # that opens OR closes a block comment is itself skipped. `/-` only
+            # counts as an opener at a token boundary — docstring prose like
+            # "degrees -2/-1" contains the substring `/-` but is not a comment
+            # opener (this repo's docstrings do this, and Lean tolerates it).
+            was_in_block = in_block_comment > 0
+            for m in re.finditer(r"/-|-/", line):
+                if m.group() == "/-":
+                    if m.start() == 0 or line[m.start() - 1] in " \t([{":
+                        in_block_comment += 1
+                elif in_block_comment > 0:
+                    in_block_comment -= 1
+            m = IMPORT_RE.match(line)
+            if m:
+                imports[mod].append(m.group(1))
+                continue
+            if was_in_block or in_block_comment > 0:
+                continue
+            m = SET_OPTION_RE.match(line)
+            if m:
+                indent, option, value, scoped = m.groups()
+                scope = "scoped" if scoped else "file"
+                decl = find_covered_decl(lines, i) if scoped else None
+                lo, hi = max(0, i - 2), min(len(lines), i + 4)
+                occurrences.append({
+                    "module": mod,
+                    "path": str(path.relative_to(REPO)),
+                    "line": i + 1,
+                    "option": option,
+                    "value": value,
+                    "scope": scope,
+                    "decl": decl,
+                    "indent": len(indent),
+                    "core": is_core(option),
+                    "severity": severity_of(option, value, scope),
+                    "context": "\n".join(lines[lo:hi]),
+                })
+                continue
+            code = line.split("--")[0]
+            hit_sorry = re.search(r"\bsorry\b", code)
+            hit_erw = re.search(r"(?<![\w_'])erw\b", code)
+            if hit_sorry or hit_erw:
+                decl = None
+                for j in range(i, -1, -1):
+                    dm = DECL_RE.match(lines[j])
+                    if dm:
+                        decl = dm.group(2) or f"<anonymous {dm.group(1)}>"
+                        break
+                lo, hi = max(0, i - 2), min(len(lines), i + 3)
+                site = {
+                    "module": mod,
+                    "path": str(path.relative_to(REPO)),
+                    "line": i + 1,
+                    "decl": decl,
+                    "context": "\n".join(lines[lo:hi]),
+                }
+                if hit_sorry:
+                    sorries.append(site)
+                else:
+                    erws.append({**site, "stmt": code.strip()})
+    return imports, occurrences, sorries, erws
+
+
+def added_lines_since_baseline() -> dict[str, set[int]]:
+    """(path -> set of line numbers in HEAD) added since the baseline commit."""
+    out = subprocess.run(
+        ["git", "diff", BASELINE, "HEAD", "-U0", "--", "CFT"],
+        cwd=REPO, capture_output=True, text=True, check=True,
+    ).stdout
+    added: dict[str, set[int]] = {}
+    current = None
+    for line in out.splitlines():
+        if line.startswith("+++ b/"):
+            current = line[6:]
+            added.setdefault(current, set())
+        elif line.startswith("@@") and current:
+            m = re.search(r"\+(\d+)(?:,(\d+))?", line)
+            if m:
+                start = int(m.group(1))
+                count = int(m.group(2)) if m.group(2) is not None else 1
+                added[current].update(range(start, start + count))
+    return added
+
+
+def transitive_closure(imports: dict[str, list[str]]) -> dict[str, set[str]]:
+    """Full transitive import closure per module, computed in topological order
+    (NOT cycle-guarded memoisation, which silently truncates on this graph)."""
+    indeg = {m: 0 for m in imports}
+    rev: dict[str, list[str]] = {m: [] for m in imports}
+    for m, deps in imports.items():
+        for d in deps:
+            if d in indeg:
+                indeg[m] += 1
+                rev[d].append(m)
+    queue = [m for m, d in indeg.items() if d == 0]
+    order = []
+    while queue:
+        m = queue.pop()
+        order.append(m)
+        for n in rev[m]:
+            indeg[n] -= 1
+            if indeg[n] == 0:
+                queue.append(n)
+    if len(order) != len(imports):
+        raise RuntimeError("import graph has a cycle or unresolved module")
+    closure: dict[str, set[str]] = {}
+    for m in order:
+        c: set[str] = set()
+        for d in imports[m]:
+            if d in closure:
+                c.add(d)
+                c |= closure[d]
+        closure[m] = c
+    return closure
+
+
+def compute_graph(imports: dict[str, list[str]], debt_files: set[str]) -> dict[str, dict]:
+    closure = transitive_closure(imports)
+    blast = {m: 0 for m in imports}
+    for m, deps in closure.items():
+        for d in deps:
+            if d in blast:
+                blast[d] += 1
+    # dependency level among debt-carrying files: 0 = imports no debt file
+    level: dict[str, int] = {}
+    for m in sorted(debt_files, key=lambda x: len(closure.get(x, set()))):
+        upstream = [d for d in closure.get(m, set()) if d in debt_files]
+        level[m] = 0 if not upstream else 1 + max(level[d] for d in upstream)
+    graph = {}
+    for m in imports:
+        upstream_debt = sorted(
+            (d for d in closure.get(m, set()) if d in debt_files and d != m),
+            key=lambda d: (level.get(d, 0), -blast.get(d, 0)),
+        )
+        graph[m] = {
+            "blast": blast.get(m, 0),
+            "level": level.get(m),
+            "direct_imports": [d for d in imports[m] if d in imports],
+            "upstream_debt": upstream_debt,
+        }
+    return graph
+
+
+def occurrence_key(o: dict, seen: dict) -> str:
+    base = f"{o['module']}::{o['option']}={o['value']}::{o['decl'] or 'file'}"
+    n = seen.get(base, 0)
+    seen[base] = n + 1
+    return base if n == 0 else f"{base}::{n}"
+
+
+def build_data() -> dict:
+    imports, occurrences, sorries, erws = scan_files()
+    added = added_lines_since_baseline()
+    # erw sites are debt occurrences too: default-transparency rewrites that
+    # bridge statements which do not align syntactically. Auto-annotated here
+    # (not stored in annotations.json) since the story is uniform.
+    for e in erws:
+        occurrences.append({
+            "module": e["module"], "path": e["path"], "line": e["line"],
+            "option": "erw", "value": "", "scope": "tactic",
+            "decl": e["decl"], "indent": 0, "core": False, "severity": "low",
+            "context": e["context"],
+            "annotation": {
+                "cause": "erw-defeq-bridge",
+                "reason": ("`erw` rewrites with default-transparency kabstract: the goal "
+                           "and the lemma's statement differ up to defeq (instance paths, "
+                           "reducible unfoldings, reshape junctions), so plain `rw` cannot "
+                           f"match. Site: `{e['stmt'][:140]}`"),
+                "fix": ("Respell so plain `rw` fires: install a `show` of the reduced form, "
+                        "restate the source lemma at the spelling the goal carries, or add "
+                        "a @[simp] seam lemma. See TechDebt.md § erw."),
+                "difficulty": "M", "test_now": False, "depends_on": [],
+            },
+        })
+    seen: dict[str, int] = {}
+    for o in occurrences:
+        o["key"] = occurrence_key(o, seen)
+        o["added_by_bump"] = o["line"] in added.get(o["path"], set())
+    for s in sorries:
+        s["key"] = f"sorry::{s['module']}::{s['decl']}"
+        s["severity"] = "critical"
+    debt_files = {o["module"] for o in occurrences if o["core"]}
+    graph = compute_graph(imports, debt_files)
+
+    annotations = {}
+    if ANNOTATIONS.exists():
+        annotations = json.loads(ANNOTATIONS.read_text(encoding="utf-8"))
+    ann_map = annotations.get("occurrences", {})
+    matched = set()
+    for o in occurrences + sorries:
+        a = ann_map.get(o["key"])
+        if a:
+            matched.add(o["key"])
+            o["annotation"] = a
+            if a.get("severity"):
+                o["severity"] = a["severity"]
+    resolved = sorted(set(ann_map) - matched)
+
+    return {
+        "generated": date.today().isoformat(),
+        "head": subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=REPO, capture_output=True, text=True,
+        ).stdout.strip(),
+        "baseline": BASELINE,
+        "occurrences": occurrences,
+        "sorries": sorries,
+        "graph": graph,
+        "resolved": resolved,
+        "unannotated": sorted(
+            o["key"] for o in occurrences if "annotation" not in o
+        ),
+    }
+
+
+SUMMARY = Path(__file__).resolve().parent / "SUMMARY.md"
+
+
+def render_summary(data: dict) -> str:
+    """GitHub-rendered Markdown twin of the dashboard: anyone with repo read
+    access can view it in the GitHub UI (the interactive index.html cannot be
+    rendered there)."""
+    p = build_payload(data)
+    items = p["items"]
+    graph = p["graph"]
+    meta = p["meta"]
+    url = meta["repoUrl"]
+
+    def link(it):
+        return f"[{it['path'].split('/')[-1]}:{it['line']}]({url}/{it['path']}#L{it['line']})"
+
+    from collections import Counter
+    groups = Counter(i["group"] for i in items)
+    gfiles = {g: len({i["module"] for i in items if i["group"] == g}) for g in groups}
+    sev = Counter(i["sev"] for i in items)
+
+    out = [
+        "# Technical debt — live summary",
+        "",
+        f"Generated **{meta['generated']}** at `{meta['head']}` · interactive dashboard: "
+        "`dashboard/index.html` in your checkout (self-contained — just open it in a browser) · "
+        "doctrine & playbook: [`TechDebt.md`](../TechDebt.md)",
+        "",
+        "> This file is regenerated together with the dashboard "
+        "(`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.",
+        "",
+        "## Totals",
+        "",
+        "| class | open | files |",
+        "|---|---:|---:|",
+    ]
+    for g, n in groups.most_common():
+        out.append(f"| {g} | {n} | {gfiles[g]} |")
+    out += [
+        f"| **total** | **{len(items)}** | "
+        f"**{len({i['module'] for i in items})}** |",
+        "",
+        "Severity: " + " · ".join(f"{sev.get(s, 0)} {s}" for s in
+                                  ("critical", "high", "medium", "low") if sev.get(s)),
+        "",
+        "## Deliberate sorries",
+        "",
+    ]
+    for it in (i for i in items if i["group"] == "sorry"):
+        reason = (it.get("ann") or {}).get("reason", "")
+        out.append(f"- {link(it)} `{it['decl']}` — {reason[:160]}")
+    qws = [i for i in items if i.get("ann") and i["ann"].get("test_now")]
+    out += [
+        "",
+        f"## Quick wins — {len(qws)} items worth a plain removal test",
+        "",
+        "| site | option | declaration |",
+        "|---|---|---|",
+    ]
+    for it in sorted(qws, key=lambda i: (i["level"] if i["level"] is not None else 99,
+                                         -i["blast"]))[:12]:
+        out.append(f"| {link(it)} | `{it['option'].split('.')[-1]} {it['value']}` "
+                   f"| `{(it['decl'] or 'file')[:60]}` |")
+    if len(qws) > 12:
+        out.append(f"\n…and {len(qws) - 12} more (⚡ filter in the dashboard).")
+
+    core = [i for i in items if i["group"] not in ("sorry", "erw", "linter")]
+    by_mod = {}
+    for i in core:
+        by_mod.setdefault(i["module"], []).append(i)
+    mods = sorted(by_mod, key=lambda m: (graph[m]["level"] if graph.get(m, {}).get("level")
+                                         is not None else 99, -graph.get(m, {}).get("blast", 0)))
+    out += [
+        "",
+        "## Fix order — set_option debt, bottom-up by dependency level",
+        "",
+        "Level 0 imports no debt-carrying file; fix those first (blast = transitive importers).",
+        "",
+        "| L | module | open | blast | after |",
+        "|---:|---|---:|---:|---|",
+    ]
+    open_mods = set(by_mod)
+    for m in mods[:25]:
+        g = graph[m]
+        blockers = [b for b in g.get("upstream", []) if b in open_mods]
+        after = ", ".join(b.split(".")[-1] for b in blockers[:3])
+        if len(blockers) > 3:
+            after += f" +{len(blockers) - 3}"
+        lvl = g["level"] if g["level"] is not None else "–"
+        out.append(f"| {lvl} | `{m.removeprefix('CFT.')}` | {len(by_mod[m])} "
+                   f"| {g['blast']} | {after or '—'} |")
+    if len(mods) > 25:
+        out.append(f"\n…and {len(mods) - 25} more modules (see the dashboard).")
+
+    erws = [i for i in items if i["group"] == "erw"]
+    erw_files = Counter(i["module"].removeprefix("CFT.") for i in erws)
+    out += [
+        "",
+        f"## erw defeq bridges — {len(erws)} sites in {len(erw_files)} files",
+        "",
+        "Each `erw` marks statements that differ up to defeq; removal recipe in "
+        "[`TechDebt.md`](../TechDebt.md) § erw. Densest files:",
+        "",
+        "| module | erw sites |",
+        "|---|---:|",
+    ]
+    for mname, n in erw_files.most_common(10):
+        out.append(f"| `{mname}` | {n} |")
+    out.append("")
+    return "\n".join(out)
+
+
+def main() -> None:
+    data = build_data()
+    if "--json" in sys.argv:
+        json.dump(data, sys.stdout, indent=1, ensure_ascii=False)
+        return
+    html = render_html(data)  # defined in the second half of this file
+    OUTPUT.write_text(html, encoding="utf-8")
+    SUMMARY.write_text(render_summary(data), encoding="utf-8")
+    n_erw = sum(1 for o in data["occurrences"] if o["option"] == "erw")
+    n_opt = len(data["occurrences"]) - n_erw
+    print(f"wrote {OUTPUT.relative_to(REPO)}: {n_opt} set_options, {n_erw} erw sites, "
+          f"{len(data['sorries'])} sorries, "
+          f"{len(data['unannotated'])} unannotated, "
+          f"{len(data['resolved'])} resolved")
+
+
+REPO_URL = "https://github.com/mathlib-initiative/CFT_clean/blob/main"
+
+OPTION_GROUPS = [
+    ("backward.isDefEq.respectTransparency", "respectTransparency"),
+    ("synthInstance.maxHeartbeats", "synth maxHeartbeats"),
+    ("maxHeartbeats", "maxHeartbeats"),
+    ("maxRecDepth", "maxRecDepth"),
+    ("maxSynthPendingDepth", "maxSynthPending"),
+    ("backward.defeqAttrib.useBackward", "defeqAttrib"),
+    ("linter.", "linter"),
+    ("sorry", "sorry"),
+    ("erw", "erw"),
+]
+
+
+def option_group(option: str) -> str:
+    for prefix, group in OPTION_GROUPS:
+        if option.startswith(prefix):
+            return group
+    return "other"
+
+
+def build_payload(data: dict) -> dict:
+    items = []
+    for o in data["occurrences"]:
+        ann = o.get("annotation")
+        items.append({
+            "k": o["key"], "module": o["module"],
+            "name": o["module"].removeprefix("CFT.").replace("Foundations.", "F/")
+                .replace("ProfiniteCohomology.", "P/").replace("HomologicalAlgebra.", "H/"),
+            "path": o["path"], "line": o["line"],
+            "option": o["option"], "group": option_group(o["option"]),
+            "value": o["value"], "scope": o["scope"], "decl": o.get("decl"),
+            "sev": o["severity"],
+            "origin": "bump" if o["added_by_bump"] else "port",
+            "level": data["graph"][o["module"]]["level"],
+            "blast": data["graph"][o["module"]]["blast"],
+            "context": o["context"], "ann": ann,
+        })
+    for s in data["sorries"]:
+        g = data["graph"].get(s["module"], {})
+        items.append({
+            "k": s["key"], "module": s["module"],
+            "name": s["module"].removeprefix("CFT.").replace("Foundations.", "F/")
+                .replace("ProfiniteCohomology.", "P/").replace("HomologicalAlgebra.", "H/"),
+            "path": s["path"], "line": s["line"],
+            "option": "sorry", "group": "sorry", "value": "", "scope": "scoped",
+            "decl": s.get("decl"), "sev": "critical", "origin": "port",
+            "level": g.get("level"), "blast": g.get("blast", 0),
+            "context": s["context"], "ann": s.get("annotation"),
+        })
+    debt_modules = sorted({i["module"] for i in items})
+    graph = {
+        m: {
+            "level": data["graph"][m]["level"],
+            "blast": data["graph"][m]["blast"],
+            "upstream": data["graph"][m]["upstream_debt"],
+        }
+        for m in debt_modules if m in data["graph"]
+    }
+    return {
+        "meta": {
+            "generated": data["generated"], "head": data["head"],
+            "baseline": data["baseline"], "baselineTotal": 231,
+            "totalModules": len(data["graph"]),
+            "repoUrl": REPO_URL,
+        },
+        "items": items,
+        "graph": graph,
+        "resolved": data["resolved"],
+    }
+
+
+def render_html(data: dict) -> str:
+    payload = json.dumps(build_payload(data), ensure_ascii=False)
+    payload = payload.replace("</", "<\\/")
+    return (
+        TEMPLATE
+        .replace("%%DATA%%", payload)
+        .replace("%%GENERATED%%", data["generated"])
+        .replace("%%HEAD%%", data["head"])
+    )
+
+
+TEMPLATE = r"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFT Technical Debt</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb;
+  --ink: #0b0b0b; --ink2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --accent: #2a78d6; --accent-soft: #cde2fb;
+  --sev-critical: #d03b3b; --sev-high: #ec835a; --sev-medium: #fab219; --sev-low: #898781;
+  --good: #006300; --chip: #f0efec; --wash: rgba(11,11,11,0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19;
+    --ink: #ffffff; --ink2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --accent: #3987e5; --accent-soft: #104281;
+    --good: #0ca30c; --chip: #2c2c2a; --wash: rgba(255,255,255,0.06);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19;
+  --ink: #ffffff; --ink2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --accent: #3987e5; --accent-soft: #104281;
+  --good: #0ca30c; --chip: #2c2c2a; --wash: rgba(255,255,255,0.06);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1240px; margin: 0 auto; padding: 24px 20px 60px; }
+h1 { font-size: 20px; font-weight: 650; margin: 0 0 2px; }
+.sub { color: var(--ink2); font-size: 13px; margin-bottom: 20px; }
+.sub code { font-size: 12px; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px;
+}
+section { margin-bottom: 18px; }
+
+/* stat tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile .lbl { color: var(--ink2); font-size: 12px; }
+.tile .val { font-size: 30px; font-weight: 600; line-height: 1.2; }
+.tile .note { color: var(--muted); font-size: 12px; }
+.tile.hero .val { font-size: 42px; }
+.tile .val .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 6px; vertical-align: 14px; }
+
+/* filter row */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; }
+.filters input[type=search], .filters select {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--axis);
+  border-radius: 7px; padding: 6px 9px; font: inherit; font-size: 13px;
+}
+.filters input[type=search] { width: 220px; }
+.filters label.cb { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink2); cursor: pointer; }
+.filters .spacer { flex: 1; }
+.filters button {
+  background: none; border: 1px solid var(--axis); color: var(--ink2);
+  border-radius: 7px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.filters button:hover { background: var(--wash); }
+.fcount { color: var(--muted); font-size: 12.5px; }
+
+/* charts */
+.charts { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; }
+@media (max-width: 860px) { .charts { grid-template-columns: 1fr; } }
+.chart h3 { margin: 0 0 2px; font-size: 13.5px; font-weight: 600; }
+.chart .hint { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--ink2); }
+.legend .key { display: inline-flex; align-items: center; gap: 5px; }
+.legend .sw { width: 10px; height: 10px; border-radius: 3px; }
+.cols { display: flex; align-items: flex-end; gap: 10px; height: 190px; padding-top: 18px; }
+.col { flex: 1; max-width: 40px; display: flex; flex-direction: column; align-items: center; cursor: pointer; outline-offset: 3px; }
+.col .stack { width: 100%; max-width: 24px; display: flex; flex-direction: column-reverse; }
+.col .seg { width: 100%; }
+.col .seg + .seg { margin-bottom: 2px; }  /* surface gap between segments */
+.col .seg:last-child { border-radius: 4px 4px 0 0; }  /* rounded data-end, square baseline */
+.col .cap { font-size: 11.5px; color: var(--ink2); margin-bottom: 3px; }
+.col.dim { opacity: 0.35; }
+.xaxis { display: flex; gap: 10px; border-top: 1px solid var(--axis); margin-top: 0; padding-top: 5px; }
+.xaxis span { flex: 1; max-width: 40px; text-align: center; font-size: 11.5px; color: var(--muted); }
+.hbars { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+.hrow { display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: center; cursor: pointer; }
+.hrow .hlbl { font-size: 12.5px; color: var(--ink2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hrow .htrack { display: flex; align-items: center; gap: 6px; }
+.hrow .hbar { height: 14px; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 2px; }
+.hrow .hval { font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.hrow.dim { opacity: 0.35; }
+
+/* fix order */
+.levels { display: flex; flex-direction: column; gap: 14px; }
+.lvl h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.lvl h3 .n { color: var(--muted); font-weight: 400; }
+.fcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.fcard {
+  border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+  background: var(--surface); cursor: pointer; font-size: 12.5px;
+}
+.fcard:hover { background: var(--wash); }
+.fcard.active { outline: 2px solid var(--accent); }
+.fcard .fname { font-weight: 600; font-size: 13px; word-break: break-all; }
+.fcard .fmeta { color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+.fcard .sevdots { display: inline-flex; gap: 7px; }
+.fcard .sevdots i { font-style: normal; display: inline-flex; align-items: center; gap: 3px; }
+.fcard .sevdots .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.fcard .after { margin-top: 5px; color: var(--muted); font-size: 12px; }
+.fcard .after .chip { cursor: pointer; }
+
+/* chips */
+.chip {
+  display: inline-block; background: var(--chip); color: var(--ink2);
+  border-radius: 6px; padding: 1px 7px; font-size: 11.5px; margin: 1px 2px 1px 0;
+}
+.sevchip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px;
+  border-radius: 6px; padding: 1px 7px; background: var(--chip); color: var(--ink2); white-space: nowrap; }
+.sevchip .dot { width: 8px; height: 8px; border-radius: 50%; }
+.qw { color: var(--good); font-weight: 600; }
+
+/* table */
+.tablecard { padding: 0; overflow: hidden; }
+.tscroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th {
+  text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px;
+  color: var(--muted); font-weight: 600; padding: 9px 10px; cursor: pointer; white-space: nowrap;
+  border-bottom: 1px solid var(--axis); user-select: none; position: sticky; top: 0; background: var(--surface);
+}
+th .arr { font-size: 10px; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+tr.row { cursor: pointer; }
+tr.row:hover { background: var(--wash); }
+tr.row.open { background: var(--wash); }
+td .mod { font-weight: 600; }
+td .decl { color: var(--ink2); font-size: 12px; word-break: break-all; }
+tr.detail td { background: var(--wash); padding: 12px 16px 14px; }
+.dgrid { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; font-size: 13px; max-width: 980px; }
+.dgrid .dl { color: var(--muted); font-size: 12px; padding-top: 1px; }
+.dgrid pre {
+  margin: 4px 0 0; padding: 10px 12px; font-size: 12px; line-height: 1.45;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  overflow-x: auto; white-space: pre;
+}
+.dgrid a { color: var(--accent); text-decoration: none; }
+.dgrid a:hover { text-decoration: underline; }
+.unann { color: var(--muted); font-style: italic; }
+.empty { color: var(--muted); padding: 28px; text-align: center; }
+
+/* tooltip */
+#tip {
+  position: fixed; z-index: 10; pointer-events: none; display: none;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 11px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); min-width: 130px;
+}
+#tip .t { color: var(--ink2); margin-bottom: 4px; }
+#tip .r { display: flex; align-items: center; gap: 7px; justify-content: space-between; }
+#tip .r .k { display: inline-flex; align-items: center; gap: 6px; color: var(--ink2); }
+#tip .r .k i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+#tip .r b { font-variant-numeric: tabular-nums; }
+footer { color: var(--muted); font-size: 12px; margin-top: 26px; line-height: 1.6; }
+footer code { font-size: 11.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Technical debt — CFT_clean</h1>
+  <div class="sub">
+    set_option scaffolding, deliberate sorries, and defeq-bridging <code>erw</code>s to unwind.
+    Playbook and history: <code>TechDebt.md</code>.
+    Generated <b>%%GENERATED%%</b> at <code>%%HEAD%%</code> · regenerate with
+    <code>python3 dashboard/generate.py</code>
+  </div>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card filters" id="filters">
+    <input type="search" id="q" placeholder="Search module, decl, option, reason…">
+    <select id="fgroup"></select>
+    <select id="fsev"></select>
+    <select id="fscope"></select>
+    <select id="forigin"></select>
+    <select id="flevel"></select>
+    <label class="cb"><input type="checkbox" id="fqw"> quick wins</label>
+    <span class="spacer"></span>
+    <span class="fcount" id="fcount"></span>
+    <button id="fclear">Clear</button>
+  </section>
+
+  <section class="charts">
+    <div class="card chart">
+      <h3>Open items by dependency level</h3>
+      <div class="hint">Level 0 imports no debt-carrying file — fix those first. Click a column to filter.</div>
+      <div id="levelchart"></div>
+      <div class="legend" id="sevlegend"></div>
+    </div>
+    <div class="card chart">
+      <h3>By option</h3>
+      <div class="hint">Click a bar to filter.</div>
+      <div class="hbars" id="optchart"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3 style="margin:0 0 2px;font-size:13.5px">Suggested fix order</h3>
+    <div class="hint" style="color:var(--muted);font-size:12px;margin-bottom:12px">
+      Bottom-up by dependency level; within a level, highest blast radius first.
+      “after:” lists the nearest upstream debt files that should be cleaned before this one.
+      Click a card to focus its module.
+    </div>
+    <div class="levels" id="fixorder"></div>
+  </section>
+
+  <section class="card tablecard">
+    <div class="tscroll">
+      <table id="tbl">
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="tempty" style="display:none">No items match the current filters.</div>
+  </section>
+
+  <footer id="foot"></footer>
+</main>
+<div id="tip"></div>
+
+<script id="data" type="application/json">%%DATA%%</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const ITEMS = DATA.items;
+const SEV = ["critical", "high", "medium", "low"];
+const SEVCOLOR = { critical: "var(--sev-critical)", high: "var(--sev-high)",
+                   medium: "var(--sev-medium)", low: "var(--sev-low)" };
+const SEVRANK = { critical: 3, high: 2, medium: 1, low: 0 };
+const CAUSE_LABEL = {
+  "monoidalgebra-refactor": "MonoidAlgebra refactor", "transparency-drift": "transparency drift",
+  "port-defeq-debt": "port defeq debt", "perf-timeout": "perf timeout", "elab-depth": "elab depth",
+  "linter-suppression": "linter suppression", "trap-strict-optin": "TRAP: strict opt-in",
+  "deliberate-sorry": "deliberate sorry", "erw-defeq-bridge": "erw defeq bridge",
+  "unknown": "unknown",
+};
+const state = { q: "", group: "", sev: "", scope: "", origin: "", level: "", qw: false,
+                module: "", sortKey: "priority", sortDir: 1, open: new Set() };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function lvlLabel(l) { return l === null || l === undefined ? "–" : String(l); }
+function isQuickWin(it) { return !!(it.ann && it.ann.test_now); }
+function priority(it) {
+  return SEVRANK[it.sev] * 1000 - (it.level === null ? 900 : it.level * 30) + it.blast;
+}
+
+function filtered() {
+  const q = state.q.toLowerCase();
+  return ITEMS.filter(it => {
+    if (state.module && it.module !== state.module) return false;
+    if (state.group && it.group !== state.group) return false;
+    if (state.sev && it.sev !== state.sev) return false;
+    if (state.scope && it.scope !== state.scope) return false;
+    if (state.origin && it.origin !== state.origin) return false;
+    if (state.level !== "" && lvlLabel(it.level) !== state.level) return false;
+    if (state.qw && !isQuickWin(it)) return false;
+    if (q) {
+      const hay = (it.module + " " + (it.decl || "") + " " + it.option + " " +
+        (it.ann ? it.ann.reason + " " + it.ann.fix + " " + it.ann.cause : "")).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById("tip");
+function showTip(evt, title, rows) {
+  tip.textContent = "";
+  tip.appendChild(el("div", "t", title));
+  for (const [label, val, color] of rows) {
+    const r = el("div", "r");
+    const k = el("span", "k");
+    if (color) { const i = el("i"); i.style.background = color; k.appendChild(i); }
+    k.appendChild(document.createTextNode(label));
+    r.appendChild(k);
+    r.appendChild(el("b", "", String(val)));
+    tip.appendChild(r);
+  }
+  tip.style.display = "block";
+  moveTip(evt);
+}
+function moveTip(evt) {
+  const pad = 14;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  const r = tip.getBoundingClientRect();
+  if (x + r.width > innerWidth - 8) x = evt.clientX - r.width - pad;
+  if (y + r.height > innerHeight - 8) y = evt.clientY - r.height - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+
+/* ---------- tiles (global, above the filter row) ---------- */
+function renderTiles() {
+  const t = document.getElementById("tiles");
+  t.textContent = "";
+  const opts = ITEMS.filter(i => i.group !== "sorry" && i.group !== "erw");
+  const sorries = ITEMS.filter(i => i.group === "sorry");
+  const erws = ITEMS.filter(i => i.group === "erw");
+  const delta = opts.length - DATA.meta.baselineTotal;
+  const mk = (lbl, val, note, hero, dotColor) => {
+    const c = el("div", "card tile" + (hero ? " hero" : ""));
+    c.appendChild(el("div", "lbl", lbl));
+    const v = el("div", "val", String(val));
+    if (dotColor) { const d = el("span", "dot"); d.style.background = dotColor; v.appendChild(d); }
+    c.appendChild(v);
+    if (note) c.appendChild(el("div", "note", note));
+    t.appendChild(c);
+  };
+  mk("Open set_options", opts.length,
+     (delta >= 0 ? "+" + delta : String(delta)) + " vs pre-bump baseline " + DATA.meta.baselineTotal, true);
+  mk("respectTransparency", opts.filter(i => i.group === "respectTransparency").length,
+     new Set(opts.filter(i => i.group === "respectTransparency").map(i => i.module)).size + " modules");
+  mk("Quick wins", ITEMS.filter(isQuickWin).length, "test plain removal now");
+  mk("erw rewrites", erws.length,
+     new Set(erws.map(i => i.module)).size + " files bridge defeq in proofs");
+  mk("Deliberate sorries", sorries.length, "unproven mathematics", false, "var(--sev-critical)");
+  mk("Files with debt", new Set(ITEMS.map(i => i.module)).size,
+     "of " + DATA.meta.totalModules + " CFT modules");
+  const unann = ITEMS.filter(i => !i.ann).length;
+  mk("Needs triage", unann, unann ? "un-annotated items" : "all items annotated");
+  if (DATA.resolved.length) mk("Resolved", DATA.resolved.length, "since last annotation pass");
+}
+
+/* ---------- level chart ---------- */
+function renderLevelChart(items) {
+  const wrap = document.getElementById("levelchart");
+  wrap.textContent = "";
+  const levels = [...new Set(ITEMS.map(i => lvlLabel(i.level)))]
+    .sort((a, b) => (a === "–") - (b === "–") || Number(a) - Number(b));
+  const counts = {};
+  for (const l of levels) counts[l] = { total: 0, critical: 0, high: 0, medium: 0, low: 0 };
+  for (const it of items) { const c = counts[lvlLabel(it.level)]; c.total++; c[it.sev]++; }
+  const max = Math.max(1, ...levels.map(l => counts[l].total));
+  const H = 150;
+  const cols = el("div", "cols");
+  for (const l of levels) {
+    const c = counts[l];
+    const col = el("div", "col");
+    col.tabIndex = 0;
+    col.setAttribute("role", "img");
+    col.setAttribute("aria-label", "level " + l + ": " + c.total + " items");
+    if (state.level !== "" && state.level !== l) col.classList.add("dim");
+    col.appendChild(el("div", "cap", c.total ? String(c.total) : ""));
+    const stack = el("div", "stack");
+    for (const s of ["low", "medium", "high", "critical"]) {  // bottom → top
+      if (!c[s]) continue;
+      const seg = el("div", "seg");
+      seg.style.height = Math.max(2, Math.round((c[s] / max) * H)) + "px";
+      seg.style.background = SEVCOLOR[s];
+      stack.appendChild(seg);
+    }
+    col.appendChild(stack);
+    const rows = SEV.filter(s => c[s]).map(s => [s, c[s], SEVCOLOR[s]]);
+    col.addEventListener("pointermove", e => showTip(e, "Level " + l + " — " + c.total + " open", rows));
+    col.addEventListener("pointerleave", hideTip);
+    col.addEventListener("focus", () => showTip({ clientX: 200, clientY: 200 }, "Level " + l + " — " + c.total + " open", rows));
+    col.addEventListener("blur", hideTip);
+    const act = () => { state.level = state.level === l ? "" : l;
+      document.getElementById("flevel").value = state.level; render(); };
+    col.addEventListener("click", act);
+    col.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+    cols.appendChild(col);
+  }
+  wrap.appendChild(cols);
+  const xa = el("div", "xaxis");
+  for (const l of levels) xa.appendChild(el("span", "", l));
+  wrap.appendChild(xa);
+  const leg = document.getElementById("sevlegend");
+  leg.textContent = "";
+  const all = { critical: 0, high: 0, medium: 0, low: 0 };
+  for (const it of items) all[it.sev]++;
+  for (const s of SEV) {
+    const k = el("span", "key");
+    const sw = el("span", "sw"); sw.style.background = SEVCOLOR[s];
+    k.appendChild(sw);
+    k.appendChild(document.createTextNode(s + " " + all[s]));
+    leg.appendChild(k);
+  }
+}
+
+/* ---------- option chart ---------- */
+function renderOptChart(items) {
+  const wrap = document.getElementById("optchart");
+  wrap.textContent = "";
+  const groups = {};
+  for (const it of items) groups[it.group] = (groups[it.group] || 0) + 1;
+  const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...entries.map(e => e[1]));
+  for (const [g, n] of entries) {
+    const row = el("div", "hrow");
+    if (state.group && state.group !== g) row.classList.add("dim");
+    row.appendChild(el("div", "hlbl", g));
+    const track = el("div", "htrack");
+    const bar = el("div", "hbar");
+    bar.style.width = Math.max(2, Math.round((n / max) * 100)) + "%";
+    track.appendChild(bar);
+    track.appendChild(el("span", "hval", String(n)));
+    row.appendChild(track);
+    row.addEventListener("click", () => { state.group = state.group === g ? "" : g;
+      document.getElementById("fgroup").value = state.group; render(); });
+    row.addEventListener("pointermove", e => showTip(e, g, [["open items", n]]));
+    row.addEventListener("pointerleave", hideTip);
+    wrap.appendChild(row);
+  }
+}
+
+/* ---------- fix order ---------- */
+function renderFixOrder(items) {
+  const wrap = document.getElementById("fixorder");
+  wrap.textContent = "";
+  const byMod = {};
+  for (const it of items) (byMod[it.module] = byMod[it.module] || []).push(it);
+  const mods = Object.keys(byMod);
+  const byLevel = {};
+  for (const m of mods) {
+    const l = lvlLabel(DATA.graph[m] ? DATA.graph[m].level : null);
+    (byLevel[l] = byLevel[l] || []).push(m);
+  }
+  const levels = Object.keys(byLevel)
+    .sort((a, b) => (a === "–") - (b === "–") || Number(a) - Number(b));
+  const openMods = new Set(ITEMS.map(i => i.module));
+  for (const l of levels) {
+    const modsL = byLevel[l].sort((a, b) => (DATA.graph[b] ? DATA.graph[b].blast : 0) - (DATA.graph[a] ? DATA.graph[a].blast : 0));
+    const sec = el("div", "lvl");
+    const nItems = modsL.reduce((s, m) => s + byMod[m].length, 0);
+    const h = el("h3", "", l === "–" ? "No set_option dependency (linter/erw-only files) " : "Level " + l + (l === "0" ? " — fix first " : " "));
+    h.appendChild(el("span", "n", modsL.length + " files · " + nItems + " items"));
+    sec.appendChild(h);
+    const grid = el("div", "fcards");
+    for (const m of modsL) {
+      const g = DATA.graph[m] || { blast: 0, upstream: [] };
+      const its = byMod[m];
+      const card = el("div", "fcard");
+      if (state.module === m) card.classList.add("active");
+      card.appendChild(el("div", "fname", m.replace("CFT.", "")));
+      const meta = el("div", "fmeta");
+      const sd = el("span", "sevdots");
+      for (const s of SEV) {
+        const n = its.filter(i => i.sev === s).length;
+        if (!n) continue;
+        const i = el("i");
+        const d = el("span", "dot"); d.style.background = SEVCOLOR[s];
+        i.appendChild(d); i.appendChild(document.createTextNode(String(n)));
+        sd.appendChild(i);
+      }
+      meta.appendChild(sd);
+      meta.appendChild(el("span", "", "blast " + g.blast));
+      if (its.some(isQuickWin)) meta.appendChild(el("span", "qw", "⚡ quick win"));
+      card.appendChild(meta);
+      const blockers = (g.upstream || []).filter(u => openMods.has(u));
+      if (blockers.length) {
+        const near = [...blockers].sort((a, b) =>
+          (DATA.graph[b] ? DATA.graph[b].level : 0) - (DATA.graph[a] ? DATA.graph[a].level : 0));
+        const after = el("div", "after", "after: ");
+        for (const b of near.slice(0, 4)) {
+          const chip = el("span", "chip", b.split(".").pop());
+          chip.addEventListener("click", e => { e.stopPropagation(); state.module = b; render(); });
+          after.appendChild(chip);
+        }
+        if (near.length > 4) after.appendChild(el("span", "", " +" + (near.length - 4) + " more"));
+        card.appendChild(after);
+      }
+      card.addEventListener("click", () => { state.module = state.module === m ? "" : m; render(); });
+      grid.appendChild(card);
+    }
+    sec.appendChild(grid);
+    wrap.appendChild(sec);
+  }
+}
+
+/* ---------- table ---------- */
+const COLS = [
+  ["priority", "Sev"], ["module", "Module"], ["line", "Line"], ["option", "Option"],
+  ["scope", "Scope"], ["origin", "Origin"], ["level", "L"], ["blast", "Blast"],
+  ["difficulty", "Diff"], ["qw", "Quick win"],
+];
+function sortVal(it, key) {
+  switch (key) {
+    case "priority": return priority(it);
+    case "module": return it.module + String(it.line).padStart(6, "0");
+    case "line": return it.line;
+    case "option": return it.option + it.value;
+    case "scope": return it.scope;
+    case "origin": return it.origin;
+    case "level": return it.level === null ? 99 : it.level;
+    case "blast": return it.blast;
+    case "difficulty": return it.ann ? { S: 0, M: 1, L: 2 }[it.ann.difficulty] : 3;
+    case "qw": return isQuickWin(it) ? 0 : 1;
+    default: return 0;
+  }
+}
+function renderTable(items) {
+  const thead = document.getElementById("thead");
+  thead.textContent = "";
+  for (const [key, label] of COLS) {
+    const th = el("th", "", label + " ");
+    if (state.sortKey === key) {
+      th.appendChild(el("span", "arr", state.sortDir > 0 ? "▲" : "▼"));
+      th.setAttribute("aria-sort", state.sortDir > 0 ? "ascending" : "descending");
+    }
+    th.addEventListener("click", () => {
+      if (state.sortKey === key) state.sortDir = -state.sortDir;
+      else { state.sortKey = key; state.sortDir = key === "priority" || key === "blast" ? -1 : 1; }
+      render();
+    });
+    thead.appendChild(th);
+  }
+  const rows = [...items].sort((a, b) => {
+    const va = sortVal(a, state.sortKey), vb = sortVal(b, state.sortKey);
+    return (va < vb ? -1 : va > vb ? 1 : 0) * state.sortDir;
+  });
+  const tbody = document.getElementById("tbody");
+  tbody.textContent = "";
+  document.getElementById("tempty").style.display = rows.length ? "none" : "block";
+  for (const it of rows) {
+    const tr = el("tr", "row" + (state.open.has(it.k) ? " open" : ""));
+    const tdSev = el("td");
+    const sc = el("span", "sevchip");
+    const d = el("span", "dot"); d.style.background = SEVCOLOR[it.sev];
+    sc.appendChild(d); sc.appendChild(document.createTextNode(it.sev));
+    tdSev.appendChild(sc);
+    tr.appendChild(tdSev);
+    const tdMod = el("td");
+    tdMod.appendChild(el("div", "mod", it.name));
+    if (it.decl) tdMod.appendChild(el("div", "decl", it.decl));
+    tr.appendChild(tdMod);
+    const tdLine = el("td", "num", String(it.line)); tr.appendChild(tdLine);
+    const tdOpt = el("td");
+    const oc = el("code", "", it.option === "sorry" ? "sorry" : it.option.split(".").pop() + " " + it.value);
+    tdOpt.appendChild(oc);
+    tr.appendChild(tdOpt);
+    tr.appendChild(el("td", "", it.scope));
+    tr.appendChild(el("td", "", it.origin));
+    tr.appendChild(el("td", "num", lvlLabel(it.level)));
+    tr.appendChild(el("td", "num", String(it.blast)));
+    tr.appendChild(el("td", "", it.ann ? it.ann.difficulty : "?"));
+    tr.appendChild(el("td", it.ann && it.ann.test_now ? "qw" : "", it.ann && it.ann.test_now ? "⚡ yes" : ""));
+    tr.addEventListener("click", () => {
+      if (state.open.has(it.k)) state.open.delete(it.k); else state.open.add(it.k);
+      render();
+    });
+    tbody.appendChild(tr);
+    if (state.open.has(it.k)) tbody.appendChild(detailRow(it));
+  }
+}
+function detailRow(it) {
+  const tr = el("tr", "detail");
+  const td = el("td");
+  td.colSpan = COLS.length;
+  const g = el("div", "dgrid");
+  const add = (label, node) => { g.appendChild(el("div", "dl", label)); g.appendChild(node); };
+  const loc = el("div");
+  const a = el("a", "", it.path + ":" + it.line);
+  a.href = DATA.meta.repoUrl + "/" + it.path + "#L" + it.line;
+  a.target = "_blank"; a.rel = "noopener";
+  loc.appendChild(a);
+  add("Location", loc);
+  if (it.ann) {
+    add("Cause", el("div", "", CAUSE_LABEL[it.ann.cause] || it.ann.cause));
+    add("Why it exists", el("div", "", it.ann.reason));
+    add("How to fix", el("div", "", it.ann.fix));
+    const meta = el("div");
+    meta.appendChild(el("span", "chip", "difficulty " + it.ann.difficulty));
+    if (it.ann.test_now) meta.appendChild(el("span", "chip", "⚡ test removal now"));
+    add("Effort", meta);
+    if (it.ann.depends_on && it.ann.depends_on.length) {
+      const dep = el("div");
+      for (const m of it.ann.depends_on) {
+        const chip = el("span", "chip", m.split(".").pop());
+        chip.style.cursor = "pointer";
+        chip.addEventListener("click", e => { e.stopPropagation(); state.module = m; render(); });
+        dep.appendChild(chip);
+      }
+      add("Fix first", dep);
+    }
+  } else {
+    add("Analysis", el("div", "unann", "Not yet annotated — re-run the annotation pass."));
+  }
+  const ctx = el("div");
+  const pre = el("pre", "", it.context);
+  ctx.appendChild(pre);
+  add("Context", ctx);
+  add("Key", el("code", "", it.k));
+  td.appendChild(g);
+  tr.appendChild(td);
+  return tr;
+}
+
+/* ---------- filters ---------- */
+function fillSelect(id, label, values, fmt) {
+  const s = document.getElementById(id);
+  s.textContent = "";
+  const o0 = el("option", "", label);
+  o0.value = "";
+  s.appendChild(o0);
+  for (const v of values) {
+    const o = el("option", "", fmt ? fmt(v) : v);
+    o.value = v;
+    s.appendChild(o);
+  }
+}
+function initFilters() {
+  fillSelect("fgroup", "option: all",
+    [...new Set(ITEMS.map(i => i.group))].sort());
+  fillSelect("fsev", "severity: all", SEV);
+  fillSelect("fscope", "scope: all", ["file", "scoped", "tactic"],
+    v => v === "file" ? "file-level" : v === "scoped" ? "scoped (in)" : "tactic (erw)");
+  fillSelect("forigin", "origin: all", ["bump", "port"], v => v === "bump" ? "bump-added" : "pre-existing (port)");
+  fillSelect("flevel", "level: all",
+    [...new Set(ITEMS.map(i => lvlLabel(i.level)))]
+      .sort((a, b) => (a === "–") - (b === "–") || Number(a) - Number(b)));
+  const on = (id, ev, fn) => document.getElementById(id).addEventListener(ev, fn);
+  on("q", "input", e => { state.q = e.target.value; render(); });
+  on("fgroup", "change", e => { state.group = e.target.value; render(); });
+  on("fsev", "change", e => { state.sev = e.target.value; render(); });
+  on("fscope", "change", e => { state.scope = e.target.value; render(); });
+  on("forigin", "change", e => { state.origin = e.target.value; render(); });
+  on("flevel", "change", e => { state.level = e.target.value; render(); });
+  on("fqw", "change", e => { state.qw = e.target.checked; render(); });
+  on("fclear", "click", () => {
+    Object.assign(state, { q: "", group: "", sev: "", scope: "", origin: "", level: "", qw: false, module: "" });
+    document.getElementById("q").value = "";
+    for (const id of ["fgroup", "fsev", "fscope", "forigin", "flevel"]) document.getElementById(id).value = "";
+    document.getElementById("fqw").checked = false;
+    render();
+  });
+}
+
+function render() {
+  const items = filtered();
+  const parts = [];
+  if (state.module) parts.push("module " + state.module.replace("CFT.", ""));
+  document.getElementById("fcount").textContent =
+    items.length + " / " + ITEMS.length + " items" + (parts.length ? " · " + parts.join(", ") : "");
+  renderLevelChart(items);
+  renderOptChart(items);
+  renderFixOrder(items);
+  renderTable(items);
+}
+
+renderTiles();
+initFilters();
+render();
+document.getElementById("foot").textContent =
+  "Levels: 0 = imports no set_option-carrying file (fix first); a file's level is 1 + max level of "
+  + "its debt-carrying imports. Blast = number of CFT modules that transitively import the file. "
+  + "set_option does not propagate through imports — the ordering matters because the defeq pathology "
+  + "originates in upstream definitions. Baseline " + DATA.meta.baseline + " = pre-bump merge. "
+  + "Severity: critical = sorry, high = file-level respectTransparency (+ the strict-opt-in trap), "
+  + "medium = scoped transparency / large heartbeats, low = small heartbeats, recursion depth, "
+  + "linter suppressions, and erw defeq bridges (tracked per tactic site).";
+</script>
+</body>
+</html>
+"""
+
+
+if __name__ == "__main__":
+    main()

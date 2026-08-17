@@ -7,8 +7,6 @@ import CFT.Foundations.ExtensionClassification
 import CFT.ProfiniteCohomology.ContinuousCochain
 import Mathlib.Topology.LocallyConstant.Basic
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: the section 2-cocycle as a continuous 2-cocycle (case (3))
 
@@ -359,6 +357,7 @@ theorem contCoboundaryMap_continuousCochainOfSection (hA : IsDiscrete A) :
     contCoboundaryMap A 2 (continuousCochainOfSection cns hA) = 0 :=
   LinearMap.mem_ker.mp (contCocycleOfSection cns hA).2
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The degree-2 differential of the continuous cochain complex, applied
 (through the forgetful functor to `AddCommGrpCat`) to the section 2-cochain,
 vanishes. This is the `contCochainComplex`-level restatement of
@@ -590,6 +589,7 @@ theorem exists_continuous_coboundary_of_contCohomologyClass_eq (hA : IsDiscrete 
     -- `hval : ρ σ (t τ) - t (σ τ) + t σ = x(σ,τ) - x'(σ,τ)`.
     exact hval.symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Well-definedness / section-independence of `continuousCohomologyClass`
 (homology route).** For two continuous normalized sections `cns`, `cns'` of the
 SAME topological extension `S`, the continuous degree-2 homology classes coincide.
@@ -654,6 +654,7 @@ theorem continuousCohomologyClass_eq (hA : IsDiscrete A) :
   unfold continuousCohomologyClass
   rw [← sub_eq_zero, ← map_sub, hcyc, hzero]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`continuousCohomologyClass` is constant on topological-extension
 equivalence classes (homology route).** An equivalence `e : S.Equiv S'` of
 topological extensions gives equal continuous degree-2 homology classes for any

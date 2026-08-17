@@ -12,8 +12,6 @@ import Mathlib.Algebra.Module.Injective
 import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.CategoryTheory.Abelian.ShortExact
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Contravariant internal-hom `Hom(-, V)` of a short complex (`triviality:p-elementary`)
 
@@ -84,6 +82,7 @@ lemma ihomPrecomp_hom {N M : Rep k G} (i : N ⟶ M) (V : Rep k G) (φ : M.V →�
   simp only [ihomPrecomp]
   exact h2
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Contravariance / functoriality on composition.** Precomposition reverses
 composition: for `i : N ⟶ M` and `j : P ⟶ N`, `ihomPrecomp i V ≫ ihomPrecomp j V
 = ihomPrecomp (j ≫ i) V`. Proved by carrier extensionality using `ihomPrecomp_hom`. -/
@@ -93,6 +92,7 @@ lemma ihomPrecomp_comp {N M P : Rep k G} (i : N ⟶ M) (j : P ⟶ N) (V : Rep k 
   rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, ihomPrecomp_hom, ihomPrecomp_hom,
     ihomPrecomp_hom, Rep.hom_comp_toLinearMap, ← LinearMap.comp_assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Additivity: zero.** `ihomPrecomp` sends the zero morphism to the zero morphism. -/
 lemma ihomPrecomp_zero (N M V : Rep k G) :
     ihomPrecomp (0 : N ⟶ M) V = 0 := by
@@ -101,6 +101,7 @@ lemma ihomPrecomp_zero (N M V : Rep k G) :
     LinearMap.comp_zero]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Additivity: sum of two morphisms.** `ihomPrecomp` is additive in its morphism
 argument. -/
 lemma ihomPrecomp_add {N M : Rep k G} (i i' : N ⟶ M) (V : Rep k G) :
@@ -237,8 +238,8 @@ theorem ihomShortComplex_shortExact {X : ShortComplex (Rep k G)} (hX : X.ShortEx
       (show X.X₂.V from s0 (X.g.hom.toLinearMap w)) + X.f.hom.toLinearMap (r w) = w := by
     intro w
     have h := congrArg (fun t => t.hom w) sM.id
-    simp only [ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_id, LinearMap.add_apply,
-      LinearMap.comp_apply, LinearMap.id_apply] at h
+    simp only [ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_id, 
+      ] at h
     rw [add_comm]; exact h
   have hzero : X.g.hom.toLinearMap ∘ₗ X.f.hom.toLinearMap = 0 := by
     rw [← Rep.hom_comp_toLinearMap, X.zero]; rfl
@@ -369,6 +370,7 @@ theorem ihomShortComplex_shortExact_of_injective {X : ShortComplex (Rep k G)}
     (forget₂ (Rep k G) (ModuleCat k))
   exact ShortComplex.shortExact_of_iso e.symm hCSE
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Left-exactness of `Hom(-, V)`, mono half (unconditional in the target).**
 For `X` short exact and any target `V`, the first map of the contravariant
 internal-Hom dual `ihomShortComplex X V` is a monomorphism. This is the

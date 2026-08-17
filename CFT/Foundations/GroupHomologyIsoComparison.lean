@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Projective-resolution comparison handle for `groupHomologyIso`
 
@@ -46,6 +44,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Projective-resolution comparison handle for `groupHomologyIso`.**
 For two projective resolutions `P Q` of the trivial representation `k` over
 `Rep k G`, a chain map `φ : P.complex ⟶ Q.complex` covering the identity

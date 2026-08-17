@@ -6,8 +6,6 @@ Authors: CFT contributors
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
 import Mathlib.RepresentationTheory.Rep.Res
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: `groupHomology` change-of-group iso along a compatible pair
 
@@ -121,6 +119,7 @@ lemma groupHomologyIsoOfCompatiblePair_hom (e : H₁ ≃* H₂) {A : Rep k H₁}
 
 /-! ### `refl` / identity clause -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Identity clause.**  For the identity group isomorphism and the identity
 coefficient isomorphism, the compatible-pair homology isomorphism is the
 identity on `groupHomology B n`, for every `n : ℕ`. -/
@@ -154,6 +153,7 @@ section Composition
 
 variable {H₃ : Type u} [Group H₃]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Composition clause.**  For group isomorphisms `e₁ : H₁ ≃* H₂`,
 `e₂ : H₂ ≃* H₃` and compatible coefficient isomorphisms
 `φ₁ : Rep.res e₁.toMonoidHom B ≅ A`, `φ₂ : Rep.res e₂.toMonoidHom C ≅ B`, the

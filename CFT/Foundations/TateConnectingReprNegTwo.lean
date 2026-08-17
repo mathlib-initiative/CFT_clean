@@ -7,8 +7,6 @@ import CFT.Foundations.Tate
 import CFT.Foundations.TateConnectingReprNeg
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -60,6 +58,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): target-column transport for the
 -- `-2 → -1` seam. `Ĥ⁻¹` value of the concrete `ker N_G` model on a native cycle.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Target-column compatibility for the `-2 → -1` seam bridge.** On a native
 degree-`(-1)` Tate homology class packaged (as in `tateNegOneToH0_moduleCatHomologyClass`)
 via `homologyIsoSc' (-2) (-1) 0` and `ShortComplex.moduleCatHomologyIso` from the

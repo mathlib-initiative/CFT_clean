@@ -6,8 +6,6 @@ Authors: CFT contributors
 import Mathlib.RepresentationTheory.Homological.Resolution
 import Mathlib.RepresentationTheory.Rep.Res
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: group-relabel chain iso of the positive half `Rep.standardComplex`
 
@@ -149,6 +147,7 @@ noncomputable def relabelStandardComplexHom (e : G₁ ≃* G₂) :
     refine Finset.sum_congr rfl fun p _ => ?_
     erw [resDiagCongr_hom_single, relabelPi_comp_succAbove]
 
+set_option backward.isDefEq.respectTransparency false in
 instance relabelStandardComplexHom_f_isIso (e : G₁ ≃* G₂) (n : ℕ) :
     IsIso ((relabelStandardComplexHom (k := k) e).f n) := by
   dsimp only [relabelStandardComplexHom]
@@ -199,6 +198,7 @@ noncomputable def standardComplexRelabelIso (e : G₁ ≃* G₂) :
         (Rep.standardComplex k G₂) :=
   (relabelStandardComplex e).symm
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma standardComplexRelabelIso_hom_f (e : G₁ ≃* G₂) (n : ℕ) :
     (standardComplexRelabelIso (k := k) e).hom.f n = (resDiagCongr e (n + 1)).inv := by
   simp only [standardComplexRelabelIso, Iso.symm_hom, relabelStandardComplex, asIso_inv,

@@ -9,8 +9,6 @@ import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexGroupIso
 import CFT.Foundations.CompleteStandardComplexGroupIso
 
-set_option backward.isDefEq.respectTransparency false
-
 attribute [local instance] Fintype.ofFinite
 
 /-!
@@ -181,6 +179,7 @@ lemma relabelStandardHomComplexXIso_eq (e : H₁ ≃* H₂) (B : Rep k H₂) (i 
   | ofNat n => rw [relabelResX_ofNat]; rfl
   | negSucc n => rw [relabelResX_negSucc]; rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Uniform differential-commutation square** for the Hom-complex relabel.  For
 any degrees `i j : ℤ`, the degreewise relabel component isos intertwine the Hom
 differentials of `completeStandardHomComplex B` (over `H₂`) and
@@ -331,6 +330,7 @@ is transparent on underlying maps, `Rep.res_map_hom_toLinearMap`). -/
 lemma resFunctor_map_concrete {X Y : Rep k H₂} (e : H₁ ≃* H₂) (p : X ⟶ Y) (v : X) :
     (ConcreteCategory.hom ((resFunctor e.toMonoidHom).map p)) v = (ConcreteCategory.hom p) v := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise compatibility square, non-negative degrees.**  In degree
 `(n : ℤ)` the Tate/complete-standard bridge `tateComplexStandardXIso` intertwines
 the intrinsic Hom-complex relabel `relabelStandardHomComplexXIso` with the
@@ -371,6 +371,7 @@ theorem tateComplexStandardHomIso_relabel_square_nonneg (e : H₁ ≃* H₂) (B 
 
 -- The elementwise reduction unfolds `resDualDiagCongr`, `resDiagCongr`, and
 -- `Rep.diagonalHomEquiv` on `Finsupp` generators, which needs extra heartbeats.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise compatibility square, strictly-negative degrees.**  In degree
 `Int.negSucc n` the Tate/complete-standard bridge `tateComplexStandardXIso`
 intertwines the intrinsic Hom-complex relabel `relabelStandardHomComplexXIso`
@@ -455,6 +456,7 @@ theorem tateComplexStandardHomIso_relabel_square (e : H₁ ≃* H₂) (B : Rep k
   | ofNat n => exact tateComplexStandardHomIso_relabel_square_nonneg e B n
   | negSucc n => exact tateComplexStandardHomIso_relabel_square_neg e B n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Compatible-pair compatibility square through `tateComplexStandardHomIso`.**
 For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`, `B : Rep k H₂`, and a
 compatible coefficient isomorphism `φ : Rep.res e.toMonoidHom B ≅ A`, the

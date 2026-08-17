@@ -7,8 +7,6 @@ import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
 import Mathlib.CategoryTheory.Abelian.LeftDerived
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Foundations: Shapiro glue (homology side)
 
@@ -62,6 +60,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Bar-resolution comparison (homology side).** For the bar resolution the
 `groupHomologyIso = groupHomologyIsoTor ≪≫ torIso` factorization has its two
 `torIso (barResolution k G)` factors cancel, so `groupHomologyIso A n
@@ -76,6 +75,7 @@ theorem groupHomologyIso_barResolution_hom (A : Rep k G) (n : ℕ) :
   erw [Iso.inv_hom_id, Category.comp_id]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 comparison glue for the bar resolution (homology side).** The
 transported comparison map
 `(groupHomologyIso A 0 (barResolution k G)).inv ≫ (H0Iso A).hom`, precomposed with
@@ -116,6 +116,7 @@ theorem barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso (A : Rep k G) :
   congr 1
   exact groupHomology.π_comp_H0Iso_hom (A := A)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Resolution-independence of the degree-`n` comparison (arbitrary `P` reduces
 to the bar resolution), homology side.** For a group `H`, coefficient module
 `A : Rep k H`, an arbitrary projective resolution `P` of `Rep.trivial k H k`, and

@@ -7,8 +7,6 @@ import Mathlib.CategoryTheory.Abelian.Ext
 import Mathlib.CategoryTheory.Abelian.LeftDerived
 import Mathlib.Algebra.Homology.Opposite
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Ext resolution-comparison helper
 
@@ -45,6 +43,7 @@ variable {V : Type*} [Category V] [Abelian V]
   [K.HasHomology n] [L.HasHomology n]
   [K.unop.HasHomology n] [L.unop.HasHomology n]
 
+set_option backward.isDefEq.respectTransparency false in
 omit [K.unop.HasHomology n] [L.unop.HasHomology n] in
 /-- Naturality of `HomologicalComplex.homologyUnop`: the homology of the
 `unop`'d chain map is conjugate to the `unop` of the homology map by the
@@ -72,6 +71,7 @@ variable {V : Type*} [Category V] [Abelian V]
   {ι : Type*} {c : ComplexShape ι}
   {K L : HomologicalComplex V c} (φ : K ⟶ L) (n : ι)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of `HomologicalComplex.homologyOp`: the homology of the
 `op`'d chain map `(opFunctor V c).map φ.op` is conjugate to the `op` of the
 homology map by the `homologyOp` isomorphisms.  This is the `opFunctor`
@@ -121,6 +121,7 @@ theorem homologyMap_linYonedaPrecomp (φ : P.complex ⟶ Q.complex) (Y : C) (n :
             (ComplexShape.down ℕ)).obj P.complex).homologyUnop n).inv :=
   homologyMap_unopFunctor_map_op _ n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Ext resolution-comparison helper.** For two projective resolutions `P Q`
 of the same object `X`, a chain map `φ : P.complex ⟶ Q.complex` lifting the
 identity of `X`, an object `Y` and `n : ℕ`, the canonical comparison of the two

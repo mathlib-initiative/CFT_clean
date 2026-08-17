@@ -9,8 +9,6 @@ import CFT.Foundations.CompleteResolutionComparisonExplicit
 import CFT.Foundations.CompleteResolutionSeamNorm
 import CFT.Foundations.DualStandardComplexDifferential
 
-set_option backward.isDefEq.respectTransparency false
-
 -- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary
 -- (Fintype.ofFinite; proof-irrelevance defeq).
@@ -288,6 +286,7 @@ noncomputable def gNegTwo :
     ≫ transferOfMulAction H 1
     ≫ (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 1).inv
 
+set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
 private lemma coaugXIso_one (Γ : Type u) [Group Γ] [Finite Γ] [DecidableEq Γ] :
     (dualStandardComplex_xIso k Γ 0).hom.hom.toLinearMap
@@ -357,6 +356,7 @@ lemma transferOfMulAction_zero_norm :
 
 open scoped Classical in
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-def (Def. 1.11)
+set_option backward.isDefEq.respectTransparency false in
 /-- **Coaugmentation square** for the identity `φ`:
 `Q.coaugmentation ≫ gNegOne = P.coaugmentation`. -/
 theorem hCoaug :

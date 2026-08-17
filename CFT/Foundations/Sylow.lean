@@ -843,10 +843,10 @@ subgroup `H`, as a statement about the underlying additive maps: applying `res`
 and then `cor` to a cohomology class multiplies it by the finite index. -/
 -- blueprint.tex foundations:res-sylow (Prop): pointwise `cor ∘ res = [G:H]`.
 theorem cor_res_apply_of_open (H : Subgroup G) [Finite (G ⧸ H)] (n : ℕ)
-    (x : cohomology A n) :
+    (x : groupCohomology A n) :
     (cor A H n).hom ((res A H n).hom x) = H.index • x := by
   have h := cor_comp_res A H n
-  have := congrArg (fun φ : cohomology A n ⟶ cohomology A n => φ.hom x) h
+  have := congrArg (fun φ : groupCohomology A n ⟶ groupCohomology A n => φ.hom x) h
   simpa using this
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
@@ -859,7 +859,7 @@ subgroup `H ⊆ G` whose index `[G : H]` is prime to `p`, restriction
 -- blueprint.tex foundations:res-sylow (Prop)
 theorem res_injOn_primaryComponent_of_open (H : Subgroup G) [Finite (G ⧸ H)]
     (hp : ¬ p ∣ H.index) (n : ℕ) :
-    ∀ x ∈ AddCommGroup.primaryComponent (cohomology A n) p,
+    ∀ x ∈ AddCommGroup.primaryComponent (groupCohomology A n) p,
       (res A H n).hom x = 0 → x = 0 := by
   -- [Finite migration] do NOT add a local `haveI : Fintype (G ⧸ H)`: it creates an fvar
   -- instance that `cor A H n` in the goal picks up, while `cor_res_apply_of_open` re-synthesizes
@@ -867,7 +867,7 @@ theorem res_injOn_primaryComponent_of_open (H : Subgroup G) [Finite (G ⧸ H)]
   -- non-syntactically-equal (data) Fintype terms. Relying on the file-wide `ofFinite` attribute
   -- makes both synthesize the identical instance.
   exact injective_on_primaryComponent_of_comp p
-    (M := cohomology A n) (N := cohomology (Rep.res H.subtype A) n)
+    (M := groupCohomology A n) (N := groupCohomology (Rep.res H.subtype A) n)
     (res A H n).hom.toAddMonoidHom (cor A H n).hom.toAddMonoidHom
     (cor_res_apply_of_open A H n) hp
 
@@ -881,10 +881,10 @@ For a profinite group `G`, discrete `G`-module `A`, and an *open* subgroup
 -- blueprint.tex foundations:res-sylow (Prop)
 theorem cor_surjOn_primaryComponent_of_open (H : Subgroup G) [Finite (G ⧸ H)]
     (hp : ¬ p ∣ H.index) (n : ℕ) :
-    ∀ y ∈ AddCommGroup.primaryComponent (cohomology A n) p,
+    ∀ y ∈ AddCommGroup.primaryComponent (groupCohomology A n) p,
       ∃ z, (cor A H n).hom z = y := by
   exact surjective_onto_primaryComponent_of_comp p
-    (M := cohomology A n) (N := cohomology (Rep.res H.subtype A) n)
+    (M := groupCohomology A n) (N := groupCohomology (Rep.res H.subtype A) n)
     (res A H n).hom.toAddMonoidHom (cor A H n).hom.toAddMonoidHom
     (cor_res_apply_of_open A H n) hp
 

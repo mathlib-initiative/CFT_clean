@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-17** at `8a09304` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · doctrine & playbook: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-17** at `d69e8e5` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · doctrine & playbook: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -31,9 +31,9 @@ Severity: 2 critical · 529 medium · 237 low
 | site | option | declaration |
 |---|---|---|
 | [ChangeOfGroup.lean:243](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L243) | `maxHeartbeats 800000` | `infTransCoeffIso` |
-| [ChangeOfGroup.lean:431](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L431) | `maxHeartbeats 800000` | `infCoinvCoeffIso` |
-| [ChangeOfGroup.lean:595](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L595) | `maxHeartbeats 800000` | `resInfCoeffIso` |
-| [ChangeOfGroup.lean:791](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L791) | `maxHeartbeats 1600000` | `conj_mul` |
+| [ChangeOfGroup.lean:432](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L432) | `maxHeartbeats 800000` | `infCoinvCoeffIso` |
+| [ChangeOfGroup.lean:596](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L596) | `maxHeartbeats 800000` | `resInfCoeffIso` |
+| [ChangeOfGroup.lean:792](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L792) | `maxHeartbeats 1600000` | `conj_mul` |
 | [Induced.lean:584](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L584) | `unusedFintypeInType false` | `isZero_groupHomology_ind` |
 | [Induced.lean:628](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L628) | `unusedFintypeInType false` | `isZero_groupHomology_quotientToInvariants_res_ind` |
 | [Induced.lean:656](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L656) | `unusedFintypeInType false` | `isZero_tateCohomology_ind_neg` |

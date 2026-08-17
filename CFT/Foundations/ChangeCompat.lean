@@ -390,10 +390,10 @@ only on the coset `σH`, so summing over coset representatives `g.out` is
 well-defined and yields the `G/H`-norm the blueprint calls `N_{G/H}`. -/
 -- blueprint.tex foundations:cor-res (Cor. 1.21) — norm N_{G/H} via σ_*
 noncomputable def quotNorm [H.Normal] (n : ℕ) :
-    cohomology (Rep.res H.subtype A) n ⟶ cohomology (Rep.res H.subtype A) n :=
+    groupCohomology (Rep.res H.subtype A) n ⟶ groupCohomology (Rep.res H.subtype A) n :=
   ∑ g : G ⧸ H,
     conj A H g.out n ≫
-      eqToHom (congrArg (fun K : Subgroup G => cohomology (Rep.res K.subtype A) n)
+      eqToHom (congrArg (fun K : Subgroup G => groupCohomology (Rep.res K.subtype A) n)
         (conjSubgroup_of_normal H g.out))
 
 /-- The **degree-0 restriction on invariants** `Aᴳ ↪ Aᴴ`: a `G`-invariant of `A`
@@ -462,7 +462,7 @@ after restriction is `N_{G/H} ∘ (Aᴳ ↪ Aᴴ)`, i.e. multiplication by the i
 `foundations-9-3-1-3`. -/
 -- blueprint.tex foundations:cor-res (Cor. 1.21) — cor∘res = [G:H] in degree 0
 theorem res_comp_cor_zero :
-    res A H 0 ≫ cor A H 0 = (H.index) • 𝟙 (cohomology A 0) := by
+    res A H 0 ≫ cor A H 0 = (H.index) • 𝟙 (groupCohomology A 0) := by
   set B := Rep.res H.subtype A with hB
   -- `res` in degree 0, solved for `res` from `res_zero_H0Iso`.
   have hres : res A H 0
@@ -495,8 +495,8 @@ for equal subgroups `S = S'`, `cor` over `S` is the transport of `cor` over `S'`
 theorem cor_congr_subgroup {W : Type u} [Group W] (C : Rep k W) {S S' : Subgroup W}
     (h : S = S') [Fintype (W ⧸ S)] [Fintype (W ⧸ S')] (n : ℕ) :
     cor C S n
-      = eqToHom (show cohomology (Rep.res S.subtype C) n
-          = cohomology (Rep.res S'.subtype C) n by rw [h]) ≫ cor C S' n := by
+      = eqToHom (show groupCohomology (Rep.res S.subtype C) n
+          = groupCohomology (Rep.res S'.subtype C) n by rw [h]) ≫ cor C S' n := by
   subst h
   rw [eqToHom_refl, Category.id_comp]
   congr 1
@@ -514,8 +514,8 @@ theorem map_subgroupCongr_eqToHom {W : Type u} [Group W] (C : Rep k W)
         (eqToHom (congrArg (fun φ => Rep.res φ C)
           (show S.subtype.comp (MulEquiv.subgroupCongr h).symm.toMonoidHom = S'.subtype by
             ext x; simp))) n
-      = eqToHom (show cohomology (Rep.res S.subtype C) n
-          = cohomology (Rep.res S'.subtype C) n by rw [h]) := by
+      = eqToHom (show groupCohomology (Rep.res S.subtype C) n
+          = groupCohomology (Rep.res S'.subtype C) n by rw [h]) := by
   subst h
   have hid : (eqToHom (congrArg (fun φ => Rep.res φ C)
       (show S.subtype.comp (MulEquiv.subgroupCongr (rfl : S = S)).symm.toMonoidHom = S.subtype by
@@ -542,7 +542,7 @@ so summing over the double cosets `H\G/H ≃ G/H` (`foundations-9-3-2-2`) yields
 theorem dcTerm_self_normal [H.Normal] (σ : G) (n : ℕ) :
     dcTerm H H A σ n =
       conj A H σ n ≫
-        eqToHom (congrArg (fun K : Subgroup G => cohomology (Rep.res K.subtype A) n)
+        eqToHom (congrArg (fun K : Subgroup G => groupCohomology (Rep.res K.subtype A) n)
           (conjSubgroup_of_normal H σ)) := by
   have hK : Ksub H H σ = H := by
     rw [Ksub, conjSubgroup_of_normal H σ⁻¹, inf_idem]
@@ -555,7 +555,7 @@ theorem dcTerm_self_normal [H.Normal] (σ : G) (n : ℕ) :
   -- the corestriction tail collapses to the `eqToHom` for `Lσ = H`.
   have htail : dcTransport H H A σ n
         ≫ cor (Rep.res H.subtype A) ((Lsub H H σ).subgroupOf H) n
-      = eqToHom (congrArg (fun K : Subgroup G => cohomology (Rep.res K.subtype A) n) hL) := by
+      = eqToHom (congrArg (fun K : Subgroup G => groupCohomology (Rep.res K.subtype A) n) hL) := by
     have hStop : (Lsub H H σ).subgroupOf H = ⊤ := by
       rw [hL]; exact Subgroup.subgroupOf_self H
     have hfin : Fintype (↑↑H ⧸ (⊤ : Subgroup ↑↑H)) :=
@@ -576,8 +576,8 @@ theorem dcTerm_self_normal [H.Normal] (σ : G) (n : ℕ) :
   -- conjugation subgroup-transport for equal subgroups (local, since
   -- `conj_eqToHom_transport` is only defined later in the file).
   have hct : ∀ {K K' : Subgroup G} (h : K = K'),
-      eqToHom (show cohomology (Rep.res K.subtype A) n
-            = cohomology (Rep.res K'.subtype A) n by rw [h]) ≫ conj A K' σ n
+      eqToHom (show groupCohomology (Rep.res K.subtype A) n
+            = groupCohomology (Rep.res K'.subtype A) n by rw [h]) ≫ conj A K' σ n
         = conj A K σ n ≫ eqToHom (by rw [h]) := by
     intro K K' h; subst h; simp
   -- rewrite `conj A (Kσ) σ n` in terms of `conj A H σ n` via the transport.
@@ -631,7 +631,7 @@ target `σ_*` in the `inf` half of clause (5); it is the whole-group instance of
 same recipe as `conj` (subgroup) and `conjQuot` (quotient). -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — whole-group conjugation on Hⁿ(G, A)
 noncomputable abbrev conjWhole (A : Rep k G) (σ : G) (n : ℕ) :
-    cohomology A n ⟶ cohomology A n :=
+    groupCohomology A n ⟶ groupCohomology A n :=
   groupCohomology.map (MulAut.conj σ⁻¹ : G →* G) (conjWholeCoeff A σ) n
 
 /-- The two group homomorphisms `G →* G/H` underlying the two composites of the
@@ -729,11 +729,11 @@ theorem conj_shiftUpIter_δ_naturality (A : Rep k G) (H : Subgroup G) (σ : G) (
   -- Commuting a degree-`eqToHom` past `conj` (both sides degenerate once the
   -- degree equality is substituted).
   have hcomm : ∀ (m m' : ℕ) (hm : m = m'),
-      (eqToHom (by rw [hm]) : cohomology (Rep.res H.subtype A) m ⟶
-          cohomology (Rep.res H.subtype A) m') ≫ conj A H σ m'
+      (eqToHom (by rw [hm]) : groupCohomology (Rep.res H.subtype A) m ⟶
+          groupCohomology (Rep.res H.subtype A) m') ≫ conj A H σ m'
         = conj A H σ m ≫ (eqToHom (by rw [hm]) :
-            cohomology (Rep.res (conjSubgroup H σ).subtype A) m ⟶
-              cohomology (Rep.res (conjSubgroup H σ).subtype A) m') := by
+            groupCohomology (Rep.res (conjSubgroup H σ).subtype A) m ⟶
+              groupCohomology (Rep.res (conjSubgroup H σ).subtype A) m') := by
     intro m m' hm; subst hm; simp
   induction p generalizing n with
   | zero =>
@@ -758,7 +758,7 @@ theorem conj_shiftUpIter_δ_naturality (A : Rep k G) (H : Subgroup G) (σ : G) (
     -- boundary (`les_δ` is typed via `ShortComplex.X₁/X₃`, `conj`/`shiftUpIter_δ`
     -- via `Rep.res`).
     have hB : ∀ {Z : ModuleCat k}
-        (h : cohomology (Rep.res (conjSubgroup H σ).subtype (shiftUpIter A p)) (n + 1) ⟶ Z),
+        (h : groupCohomology (Rep.res (conjSubgroup H σ).subtype (shiftUpIter A p)) (n + 1) ⟶ Z),
         les_δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) H) n (n + 1) rfl
             ≫ conj (shiftUpIter A p) H σ (n + 1) ≫ h
           = conj (shiftUp (shiftUpIter A p)) H σ n
@@ -1051,14 +1051,15 @@ induction. -/
 theorem shiftUp_δ_eqToHom_subgroup (B : Rep.{u} k G) {K K' : Subgroup G} (h : K = K')
     (n : ℕ) :
     (les_δ (shiftUpShortComplex_res_shortExact B K) n (n + 1) rfl :
-          cohomology (Rep.res K.subtype (shiftUp B)) n ⟶ cohomology (Rep.res K.subtype B) (n + 1))
-        ≫ eqToHom (show cohomology (Rep.res K.subtype B) (n + 1)
-            = cohomology (Rep.res K'.subtype B) (n + 1) by rw [h])
-      = eqToHom (show cohomology (Rep.res K.subtype (shiftUp B)) n
-            = cohomology (Rep.res K'.subtype (shiftUp B)) n by rw [h])
+          groupCohomology (Rep.res K.subtype (shiftUp B)) n
+            ⟶ groupCohomology (Rep.res K.subtype B) (n + 1))
+        ≫ eqToHom (show groupCohomology (Rep.res K.subtype B) (n + 1)
+            = groupCohomology (Rep.res K'.subtype B) (n + 1) by rw [h])
+      = eqToHom (show groupCohomology (Rep.res K.subtype (shiftUp B)) n
+            = groupCohomology (Rep.res K'.subtype (shiftUp B)) n by rw [h])
         ≫ (les_δ (shiftUpShortComplex_res_shortExact B K') n (n + 1) rfl :
-            cohomology (Rep.res K'.subtype (shiftUp B)) n
-              ⟶ cohomology (Rep.res K'.subtype B) (n + 1)) := by
+            groupCohomology (Rep.res K'.subtype (shiftUp B)) n
+              ⟶ groupCohomology (Rep.res K'.subtype B) (n + 1)) := by
   subst h
   exact (Category.comp_id _).trans (Category.id_comp _).symm
 
@@ -1103,10 +1104,11 @@ theorem dcTerm_shiftUpIter_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G) (�
     shiftUpIter_δ A V n p ≫ dcTerm U V A σ (n + p)
       = dcTerm U V (shiftUpIter A p) σ n ≫ shiftUpIter_δ A U n p := by
   have hcomm : ∀ (m m' : ℕ) (hm : m = m'),
-      (eqToHom (by rw [hm]) : cohomology (Rep.res V.subtype A) m ⟶
-          cohomology (Rep.res V.subtype A) m') ≫ dcTerm U V A σ m'
+      (eqToHom (by rw [hm]) : groupCohomology (Rep.res V.subtype A) m ⟶
+          groupCohomology (Rep.res V.subtype A) m') ≫ dcTerm U V A σ m'
         = dcTerm U V A σ m ≫ (eqToHom (by rw [hm]) :
-            cohomology (Rep.res U.subtype A) m ⟶ cohomology (Rep.res U.subtype A) m') := by
+            groupCohomology (Rep.res U.subtype A) m
+              ⟶ groupCohomology (Rep.res U.subtype A) m') := by
     intro m m' hm; subst hm; simp
   induction p generalizing n with
   | zero =>
@@ -1123,7 +1125,7 @@ theorem dcTerm_shiftUpIter_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G) (�
     simp only [Category.assoc]
     rw [hcomm ((n + 1) + p) (n + (p + 1)) (by omega)]
     have hB : ∀ {Z : ModuleCat k}
-        (h : cohomology (Rep.res U.subtype (shiftUpIter A p)) (n + 1) ⟶ Z),
+        (h : groupCohomology (Rep.res U.subtype (shiftUpIter A p)) (n + 1) ⟶ Z),
         les_δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) V) n (n + 1) rfl
             ≫ dcTerm U V (shiftUpIter A p) σ (n + 1) ≫ h
           = dcTerm U V (shiftUp (shiftUpIter A p)) σ n
@@ -1191,7 +1193,7 @@ universe-inference friction that unfolding the `res` abbrev next to
 `shiftUpIter_δ` would trigger — exactly the packaging `dcTerm` already uses. -/
 -- blueprint.tex foundations:double-coset — the LHS `res^G_U ∘ cor^V_G`
 noncomputable def corRes (A : Rep.{u} k G) (U V : Subgroup G) [Fintype (G ⧸ V)]
-    (n : ℕ) : cohomology (Rep.res V.subtype A) n ⟶ cohomology (Rep.res U.subtype A) n :=
+    (n : ℕ) : groupCohomology (Rep.res V.subtype A) n ⟶ groupCohomology (Rep.res U.subtype A) n :=
   cor A V n ≫ res A U n
 
 set_option backward.isDefEq.respectTransparency false in
@@ -1204,11 +1206,12 @@ theorem corRes_shiftUpIter_δ_naturality (A : Rep.{u} k G) (U V : Subgroup G)
     shiftUpIter_δ A V n p ≫ corRes A U V (n + p)
       = corRes (shiftUpIter A p) U V n ≫ shiftUpIter_δ A U n p := by
   have hcomm : ∀ (m m' : ℕ) (hm : m = m'),
-      (eqToHom (by rw [hm]) : cohomology (Rep.res V.subtype A) m ⟶
-          cohomology (Rep.res V.subtype A) m') ≫ corRes A U V m'
+      (eqToHom (by rw [hm]) : groupCohomology (Rep.res V.subtype A) m ⟶
+          groupCohomology (Rep.res V.subtype A) m') ≫ corRes A U V m'
         = corRes A U V m
           ≫ (eqToHom (by rw [hm]) :
-              cohomology (Rep.res U.subtype A) m ⟶ cohomology (Rep.res U.subtype A) m') := by
+              groupCohomology (Rep.res U.subtype A) m
+                ⟶ groupCohomology (Rep.res U.subtype A) m') := by
     intro m m' hm; subst hm; simp
   induction p generalizing n with
   | zero =>
@@ -1226,7 +1229,7 @@ theorem corRes_shiftUpIter_δ_naturality (A : Rep.{u} k G) (U V : Subgroup G)
     simp only [Category.assoc]
     rw [hcomm ((n + 1) + p) (n + (p + 1)) (by omega)]
     have hB : ∀ {Z : ModuleCat k}
-        (h : cohomology (Rep.res U.subtype (shiftUpIter A p)) (n + 1) ⟶ Z),
+        (h : groupCohomology (Rep.res U.subtype (shiftUpIter A p)) (n + 1) ⟶ Z),
         les_δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) V) n (n + 1) rfl
             ≫ corRes (shiftUpIter A p) U V (n + 1) ≫ h
           = corRes (shiftUp (shiftUpIter A p)) U V n
@@ -1335,10 +1338,10 @@ theorem resCor_shiftUpIter_δ_naturality (A : Rep.{u} k G) (H : Subgroup G)
         ≫ shiftUpIter_δ_G A n p := by
   -- Commuting a degree-`eqToHom` past the endomorphism `res∘cor`.
   have hcomm : ∀ (m m' : ℕ) (hm : m = m'),
-      (eqToHom (by rw [hm]) : cohomology A m ⟶ cohomology A m')
+      (eqToHom (by rw [hm]) : groupCohomology A m ⟶ groupCohomology A m')
           ≫ (res A H m' ≫ cor A H m')
         = (res A H m ≫ cor A H m)
-          ≫ (eqToHom (by rw [hm]) : cohomology A m ⟶ cohomology A m') := by
+          ≫ (eqToHom (by rw [hm]) : groupCohomology A m ⟶ groupCohomology A m') := by
     intro m m' hm; subst hm; simp
   induction p generalizing n with
   | zero =>
@@ -1357,7 +1360,7 @@ theorem resCor_shiftUpIter_δ_naturality (A : Rep.{u} k G) (H : Subgroup G)
     -- Whisker the single-step naturality by an arbitrary tail `h` (term mode, so
     -- the `ShortComplex.X₁/X₃` vs `A`/`shiftUp A` defeq is tolerated).
     have hB : ∀ {Z : ModuleCat k}
-        (h : cohomology (shiftUpIter A p) (n + 1) ⟶ Z),
+        (h : groupCohomology (shiftUpIter A p) (n + 1) ⟶ Z),
         les_δ (shiftUpShortComplex_shortExact (shiftUpIter A p)) n (n + 1) rfl
             ≫ (res (shiftUpIter A p) H (n + 1) ≫ cor (shiftUpIter A p) H (n + 1)) ≫ h
           = res (shiftUp (shiftUpIter A p)) H n ≫ cor (shiftUp (shiftUpIter A p)) H n
@@ -1379,7 +1382,7 @@ the degree-0 base case `res_comp_cor_zero` propagates to all degrees through the
 degree-0-surjective iterated shift `shiftUpIter_δ_G`. -/
 -- blueprint.tex foundations:cor-res (Cor. 1.21) — cor∘res = [G:H]
 theorem cor_comp_res (A : Rep.{u} k G) (H : Subgroup G) [Fintype (G ⧸ H)] (n : ℕ) :
-    res A H n ≫ cor A H n = (H.index) • 𝟙 (cohomology A n) := by
+    res A H n ≫ cor A H n = (H.index) • 𝟙 (groupCohomology A n) := by
   -- The iterated whole-group shift `δ^n : H⁰(G, A_n) → Hⁿ(G, A)` is surjective,
   -- so it suffices to check the identity after precomposing with it.
   have : Epi (shiftUpIter_δ_G A 0 n) := shiftUpIter_δ_G_surjective A n
@@ -1563,10 +1566,10 @@ For a closed normal `V ◁ G` with `V ⊆ U ⊆ G` and `U` **open**,
 The two composites have *different* source objects:
 
 * LHS `cor^{U/V}_{G/V}` starts at `Hⁿ(U/V, (A^V)|_{U/V})`, i.e.
-  `cohomology (Rep.res (quotOfQuot V U).subtype (A^V)) n`, where `U/V ⊆ G/V` is the
+  `groupCohomology (Rep.res (quotOfQuot V U).subtype (A^V)) n`, where `U/V ⊆ G/V` is the
   subgroup `quotOfQuot V U = U.map (mk' V)`;
 * RHS `inf^{U/V}_U` starts at `Hⁿ(U/V, (A|_U)^V)`, i.e.
-  `cohomology ((A|_U).quotientToInvariants (V.subgroupOf U)) n`, where `U/V` is the
+  `groupCohomology ((A|_U).quotientToInvariants (V.subgroupOf U)) n`, where `U/V` is the
   *abstract* quotient `U ⧸ V.subgroupOf U`.
 
 These two are identified by exactly the same data used for clause (3) `inf∘res`:
@@ -2132,7 +2135,7 @@ theorem conj_zero_eq_id_of_mem (τ : G) (hτ : τ ∈ H) :
   -- `eqToHom` composed with the invariants inclusion over `τHτ⁻¹` equals the
   -- invariants inclusion over `H`; proved by substituting `τHτ⁻¹ = H`.
   have key : ∀ (K : Subgroup G) (_ : K = H)
-      (p : cohomology (Rep.res H.subtype A) 0 = cohomology (Rep.res K.subtype A) 0),
+      (p : groupCohomology (Rep.res H.subtype A) 0 = groupCohomology (Rep.res K.subtype A) 0),
       eqToHom p ≫ (groupCohomology.H0Iso (Rep.res K.subtype A)).hom ≫
             (groupCohomology.shortComplexH0 (Rep.res K.subtype A)).f =
         (groupCohomology.H0Iso (Rep.res H.subtype A)).hom ≫
@@ -2181,10 +2184,10 @@ theorem conj_eq_id_of_mem (τ : G) (hτ : τ ∈ H) (n : ℕ) :
   -- Transport of the `eqToHom` (from `conjSubgroup … = H`) past `δ^n`: proved by
   -- substituting `conjSubgroup H τ = H`, after which every `eqToHom` is `𝟙`.
   have key : ∀ (K : Subgroup G) (_ : K = H)
-      (e0 : cohomology (Rep.res H.subtype (shiftUpIter A n)) 0 =
-          cohomology (Rep.res K.subtype (shiftUpIter A n)) 0)
-      (e' : cohomology (Rep.res H.subtype A) (0 + n) =
-          cohomology (Rep.res K.subtype A) (0 + n)),
+      (e0 : groupCohomology (Rep.res H.subtype (shiftUpIter A n)) 0 =
+          groupCohomology (Rep.res K.subtype (shiftUpIter A n)) 0)
+      (e' : groupCohomology (Rep.res H.subtype A) (0 + n) =
+          groupCohomology (Rep.res K.subtype A) (0 + n)),
       eqToHom e0 ≫ shiftUpIter_δ A K 0 n
         = shiftUpIter_δ A H 0 n ≫ eqToHom e' := by
     rintro K rfl e0 e'
@@ -2218,8 +2221,8 @@ transports on source and target) commutes. Proved by substituting `K = K'`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — naturality of `conj` in the subgroup
 theorem conj_eqToHom_transport (B : Rep k G) {K K' : Subgroup G} (h : K = K')
     (σ : G) (n : ℕ) :
-    eqToHom (show cohomology (Rep.res K.subtype B) n
-          = cohomology (Rep.res K'.subtype B) n by rw [h]) ≫ conj B K' σ n
+    eqToHom (show groupCohomology (Rep.res K.subtype B) n
+          = groupCohomology (Rep.res K'.subtype B) n by rw [h]) ≫ conj B K' σ n
       = conj B K σ n ≫ eqToHom (by rw [h]) := by
   subst h; simp
 
@@ -2229,7 +2232,7 @@ theorem conj_eqToHom_transport (B : Rep k G) {K K' : Subgroup G} (h : K = K')
 descent to `G/H` is `conjQuotientRepresentation`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — σ_* as an endomorphism of Hⁿ(H,A)
 noncomputable def conjEndo (σ : G) (n : ℕ) :
-    cohomology (Rep.res H.subtype A) n ⟶ cohomology (Rep.res H.subtype A) n :=
+    groupCohomology (Rep.res H.subtype A) n ⟶ groupCohomology (Rep.res H.subtype A) n :=
   conj A H σ n ≫ eqToHom (by rw [conjSubgroup_eq_self H σ])
 
 /-- Identity law for the conjugation endomorphism: `1_* = id`. -/
@@ -2276,7 +2279,7 @@ multiplicativity is `conjEndo_mul` (composition of endomorphisms is `Module.End`
 multiplication). -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — the G-action on Hⁿ(H,A)
 noncomputable def conjRepresentation (n : ℕ) :
-    Representation k G (cohomology (Rep.res H.subtype A) n) where
+    Representation k G (groupCohomology (Rep.res H.subtype A) n) where
   toFun σ := (conjEndo A H σ n).hom
   map_one' := by rw [conjEndo_one]; rfl
   map_mul' σ τ := by
@@ -2290,7 +2293,7 @@ descends to a `Representation k (G ⧸ H)` on the cohomology module, obtained by
 factoring through the quotient (`QuotientGroup.lift`). -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — Hⁿ(H,A) is a G/H-module
 noncomputable def conjQuotientRepresentation (n : ℕ) :
-    Representation k (G ⧸ H) (cohomology (Rep.res H.subtype A) n) :=
+    Representation k (G ⧸ H) (groupCohomology (Rep.res H.subtype A) n) :=
   QuotientGroup.lift H (conjRepresentation A H n) (fun τ hτ => by
     change (conjEndo A H τ n).hom = 1
     rw [conjEndo_eq_id_of_mem A H τ hτ n]; rfl)

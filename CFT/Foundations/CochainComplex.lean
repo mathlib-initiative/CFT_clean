@@ -6,29 +6,22 @@ Authors: CFT contributors
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 
 /-!
-# Foundations: the inhomogeneous cochain complex and group cohomology `Hⁿ`
+# Foundations: finiteness of group cohomology
 
-This module is the base of the CFT `Foundations` part. It exposes a thin,
-well-namespaced (`CFT.Foundations`) API over the Mathlib declarations that
-already implement the two base blueprint nodes, so that every downstream
-foundations module builds on stable names.
+The two base blueprint nodes — the inhomogeneous cochain complex `C^•(G, A)`
+(`foundations:cochain-complex`, Def. 1.5) and `Hⁿ(G, A) = Zⁿ/Bⁿ`
+(`foundations:Hn`, Def. 1.6) — are **used directly from Mathlib**:
 
-* `CFT.Foundations.cochainComplex` — the inhomogeneous cochain complex
-  `C^•(G, A)` with the blueprint differentials `∂¹`, `∂²`, general `∂ⁿ⁺¹`.
-  This is a wrapper over `groupCohomology.inhomogeneousCochains`.
-  -- blueprint.tex foundations:cochain-complex (Def. 1.5)
+* `groupCohomology.inhomogeneousCochains A` — the complex, whose differentials
+  are exactly the blueprint `∂¹`, `∂²`, general `∂ⁿ⁺¹` formulas;
+* `groupCohomology A n` — its `n`-th homology, taken in `ModuleCat k`, which is
+  definitionally `(inhomogeneousCochains A).homology n`.
 
-* `CFT.Foundations.cohomology` — `Hⁿ(G, A) = Zⁿ/Bⁿ`, the `n`-th cohomology of
-  that complex. This is a wrapper over `groupCohomology`.
-  -- blueprint.tex foundations:Hn (Def. 1.6)
-
-## Reuse
-
-Per `skeleton.md`, both nodes are `reuse` over
-`Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean`:
-`groupCohomology.inhomogeneousCochains` (the complex, whose differentials are
-exactly the blueprint `∂ⁿ⁺¹` formulas) and `groupCohomology` (its homology,
-taken in `ModuleCat k`). We do **not** re-define the complex here.
+This module previously wrapped both under `CFT.Foundations` names
+(`cochainComplex`, `cohomology`, `cohomology_def`); those were pure aliases
+carrying no content and have been removed in favour of the Mathlib spellings.
+What remains here is the one genuine addition: a finiteness helper that Mathlib
+does not provide.
 
 For a profinite group the blueprint requires the cochains `Gⁿ → A` to be
 continuous; Mathlib's `inhomogeneousCochains` is the discrete-group version.
@@ -38,43 +31,9 @@ and passing to the colimit (`prop:colim-finite`); that layer/colimit machinery
 lives in later foundations modules, not here.
 -/
 
-open CategoryTheory
-
 namespace CFT.Foundations
 
 universe u
-
-variable {k G : Type u} [CommRing k] [Group G]
-
-/-- The inhomogeneous cochain complex `C^•(G, A)` of a `k`-linear
-`G`-representation `A`. Its object in degree `n` is the module of functions
-`Gⁿ → A`, and its differential `∂ⁿ⁺¹ : Cⁿ → Cⁿ⁺¹` is the blueprint coboundary
-```
-(∂¹ a)(σ)       = σ • a - a,
-(∂² y)(σ, τ)    = σ • y(τ) - y(σ τ) + y(σ),
-(∂ⁿ⁺¹ y)(σ₁,…,σₙ₊₁) = σ₁ • y(σ₂,…,σₙ₊₁)
-                     + Σᵢ (-1)ⁱ y(σ₁,…,σᵢσᵢ₊₁,…,σₙ₊₁)
-                     + (-1)ⁿ⁺¹ y(σ₁,…,σₙ).
-```
-Thin wrapper over `groupCohomology.inhomogeneousCochains`; not a new definition. -/
--- blueprint.tex foundations:cochain-complex (Def. 1.5)
-noncomputable abbrev cochainComplex (A : Rep k G) :
-    CochainComplex (ModuleCat k) ℕ :=
-  groupCohomology.inhomogeneousCochains A
-
-/-- Group cohomology `Hⁿ(G, A) = Zⁿ / Bⁿ`, defined as the `n`-th cohomology of
-the inhomogeneous cochain complex `C^•(G, A)` (`CFT.Foundations.cochainComplex`),
-taken in `ModuleCat k`. Thin wrapper over `groupCohomology`. -/
--- blueprint.tex foundations:Hn (Def. 1.6)
-noncomputable abbrev cohomology (A : Rep k G) (n : ℕ) : ModuleCat k :=
-  groupCohomology A n
-
-/-- The cohomology `CFT.Foundations.cohomology A n` is by definition the `n`-th
-homology of the cochain complex `CFT.Foundations.cochainComplex A`, matching the
-`Zⁿ/Bⁿ` description of `foundations:Hn`. -/
-theorem cohomology_def (A : Rep k G) (n : ℕ) :
-    cohomology A n = (cochainComplex A).homology n :=
-  rfl
 
 /-- **Finiteness of group cohomology for a finite group with finite coefficients.**
 

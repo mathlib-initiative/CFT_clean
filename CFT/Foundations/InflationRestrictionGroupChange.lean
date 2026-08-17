@@ -846,7 +846,8 @@ Thin wrapper over `groupCohomology.map`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — restriction map on H¹ along q|H₂
 noncomputable def conjH1Change (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : Subgroup G₁)
     (h : H₂ ≤ H₁.comap q) (A : Rep k G₁) :
-    cohomology (Rep.res H₁.subtype A) 1 ⟶ cohomology (Rep.res H₂.subtype (Rep.res q A)) 1 :=
+    groupCohomology (Rep.res H₁.subtype A) 1
+      ⟶ groupCohomology (Rep.res H₂.subtype (Rep.res q A)) 1 :=
   groupCohomology.map (qSubgroupRestrict q H₂ H₁ h) (conjH1ChangeCoeff q H₂ H₁ h A) 1
 
 /-- **Conjugation-equivariance of the degree-1 restriction map `conjH1Change`.**
@@ -960,8 +961,8 @@ the degree-1 change map `conjH1Change` (`invSESbChangeH0_comp_δ`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — H⁰ change map of comm₂₃ factorisation
 noncomputable def invSESbChangeH0 (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : Subgroup G₁)
     [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) (A : Rep k G₁) :
-    cohomology (Rep.res H₁.subtype ((shiftUpShortComplex A).X₃)) 0 ⟶
-      cohomology (Rep.res H₂.subtype ((shiftUpShortComplex (Rep.res q A)).X₃)) 0 :=
+    groupCohomology (Rep.res H₁.subtype ((shiftUpShortComplex A).X₃)) 0 ⟶
+      groupCohomology (Rep.res H₂.subtype ((shiftUpShortComplex (Rep.res q A)).X₃)) 0 :=
   groupCohomology.map (qSubgroupRestrict q H₂ H₁ h) (shiftUpChangeResH0Coeff q H₂ H₁ h A) 0
 
 -- `respectTransparency false`: the `H0Iso`/`resH0NatIso.inv.app` identification carries the

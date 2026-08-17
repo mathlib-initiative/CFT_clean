@@ -139,7 +139,7 @@ variable (A : Rep k G)
 inclusion `Kσ ↪ V`, in the `res_trans` style. -/
 -- blueprint.tex foundations:double-coset — the `res^V_{V∩σ⁻¹U}` factor.
 noncomputable def dcRes (σ : G) (n : ℕ) :
-    cohomology (Rep.res V.subtype A) n ⟶ cohomology (Rep.res (Ksub U V σ).subtype A) n :=
+    groupCohomology (Rep.res V.subtype A) n ⟶ groupCohomology (Rep.res (Ksub U V σ).subtype A) n :=
   groupCohomology.map (Subgroup.inclusion (Ksub_le_V U V σ)) (𝟙 _) n
 
 /-- Coefficient transport `Hⁿ(Lσ, A) → Hⁿ(Lσ.subgroupOf U, A|_U)` along the
@@ -148,8 +148,8 @@ with `Lσ` regarded as a subgroup of `U`, so that `cor` (which lives over the
 ambient group `↥U`) can be applied. -/
 -- blueprint.tex foundations:double-coset — `subgroupOf` identification for `cor`.
 noncomputable def dcTransport (σ : G) (n : ℕ) :
-    cohomology (Rep.res (Lsub U V σ).subtype A) n ⟶
-      cohomology (Rep.res ((Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A)) n :=
+    groupCohomology (Rep.res (Lsub U V σ).subtype A) n ⟶
+      groupCohomology (Rep.res ((Lsub U V σ).subgroupOf U).subtype (Rep.res U.subtype A)) n :=
   groupCohomology.map
     (Subgroup.subgroupOfEquivOfLe (Lsub_le_U U V σ)).toMonoidHom
     (eqToHom (by
@@ -166,7 +166,7 @@ noncomputable def dcTransport (σ : G) (n : ℕ) :
 `dcTerm A U V σ n = cor^{Lσ}_U ∘ σ_* ∘ res^V_{Kσ} : Hⁿ(V, A) → Hⁿ(U, A)`. -/
 -- blueprint.tex foundations:double-coset (Prop.) — one summand of the RHS.
 noncomputable def dcTerm [Fintype (G ⧸ V)] (σ : G) (n : ℕ) :
-    cohomology (Rep.res V.subtype A) n ⟶ cohomology (Rep.res U.subtype A) n :=
+    groupCohomology (Rep.res V.subtype A) n ⟶ groupCohomology (Rep.res U.subtype A) n :=
   dcRes U V A σ n ≫
     conj A (Ksub U V σ) σ n ≫
     eqToHom (by rw [conjSubgroup_Ksub]) ≫
@@ -425,7 +425,7 @@ theorem dcTerm_zero_transport [Fintype (G ⧸ V)] (σ : G) :
       (f := conjHom (Ksub U V σ) σ) (φ := conjCoeff A (Ksub U V σ) σ)
   -- The `eqToHom` between the equal restricted representations acts as the identity.
   have key3 : ∀ (K₁ K₂ : Subgroup G) (_ : K₁ = K₂)
-      (p : cohomology (Rep.res K₁.subtype A) 0 = cohomology (Rep.res K₂.subtype A) 0),
+      (p : groupCohomology (Rep.res K₁.subtype A) 0 = groupCohomology (Rep.res K₂.subtype A) 0),
       eqToHom p ≫ (groupCohomology.H0Iso (Rep.res K₂.subtype A)).hom
             ≫ (groupCohomology.shortComplexH0 (Rep.res K₂.subtype A)).f
         = (groupCohomology.H0Iso (Rep.res K₁.subtype A)).hom

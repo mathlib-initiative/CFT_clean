@@ -1970,7 +1970,7 @@ lemma tateConj_hom_comp_isoGroupCohomology [H.Normal] (σ : G) (n : ℕ) [NeZero
         ≫ (tateCohomologyIsoGroupCohomology (Rep.res H.subtype A) n).hom
       = (tateCohomologyIsoGroupCohomology (Rep.res H.subtype A) n).hom
         ≫ conj A H σ n
-          ≫ eqToHom (congrArg (fun K : Subgroup G => cohomology (Rep.res K.subtype A) n)
+          ≫ eqToHom (congrArg (fun K : Subgroup G => groupCohomology (Rep.res K.subtype A) n)
               (conjSubgroup_of_normal H σ)) := by
   -- Bridge: `(conjNormal σ).symm.toMonoidHom = conjHom H σ ∘ (↥H ↪ ↥(conjSubgroup H σ))`.
   have hf : (MulAut.conjNormal σ).symm.toMonoidHom
@@ -1985,7 +1985,7 @@ lemma tateConj_hom_comp_isoGroupCohomology [H.Normal] (σ : G) (n : ℕ) [NeZero
   have hmap : groupCohomology.map (MulAut.conjNormal σ).symm.toMonoidHom
       (conjNormalCoeff A H σ).hom n
       = conj A H σ n ≫ eqToHom (congrArg (fun K : Subgroup G =>
-          cohomology (Rep.res K.subtype A) n) (conjSubgroup_of_normal H σ)) := by
+          groupCohomology (Rep.res K.subtype A) n) (conjSubgroup_of_normal H σ)) := by
     have hunder : ((conjNormalCoeff A H σ).hom).hom.toLinearMap
         = ((Rep.resFunctor (Subgroup.inclusion (conjSubgroup_eq_self H σ).ge)).map
               (conjCoeff A H σ) ≫ (eqToHom e0)).hom.toLinearMap := by

@@ -956,7 +956,7 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
     rw [LinearEquiv.symm_comp, LinearMap.id_comp]
   -- Restriction dual in normal form (all pure `CharacterModule.dual` legs).
   -- The degree-2 restriction as one big well-typed composite (no `dual` wrapper,
-  -- so the `cohomology (Rep.res …)` vs `groupCohomology (Rep.trivial …)` defeq is
+  -- so the `groupCohomology (Rep.res …)` vs `groupCohomology (Rep.trivial …)` defeq is
   -- absorbed at the statement `=` exactly as in `res_hTwo_eq_conj_hOne`).
   have hcomp : (res (Rep.trivial ℤ G ℤ) H 2).hom
       = (hTwoZIsoHOneQModZ H).toLinearEquiv.symm.toLinearMap ∘ₗ

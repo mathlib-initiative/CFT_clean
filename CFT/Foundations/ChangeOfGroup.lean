@@ -76,7 +76,7 @@ induced by the compatible pair `(H ↪ G, id_A)`. The target coefficients are th
 Thin wrapper over `groupCohomology.map` for the inclusion `H.subtype : H →* G`. -/
 -- blueprint.tex foundations:res (Def. 1.14)
 noncomputable abbrev res (A : Rep k G) (H : Subgroup G) (n : ℕ) :
-    cohomology A n ⟶ cohomology (Rep.res H.subtype A) n :=
+    groupCohomology A n ⟶ groupCohomology (Rep.res H.subtype A) n :=
   groupCohomology.map H.subtype (𝟙 _) n
 
 /-- Restriction is transitive: `res^H_F ∘ res^G_H = res^G_F` for
@@ -100,7 +100,7 @@ paired with the coefficient inclusion `A^H ↪ A` (`quotientToInvariants_lift`);
 this is exactly the map underlying `groupCohomology.infNatTrans`. -/
 -- blueprint.tex foundations:inf (Def. 1.15)
 noncomputable abbrev inf (A : Rep k G) (H : Subgroup G) [H.Normal] (n : ℕ) :
-    cohomology (A.quotientToInvariants H) n ⟶ cohomology A n :=
+    groupCohomology (A.quotientToInvariants H) n ⟶ groupCohomology A n :=
   groupCohomology.map (QuotientGroup.mk' H) (ofHom <| A.ρ.quotientToInvariants_lift H) n
 
 /-!
@@ -276,7 +276,8 @@ for closed normal `H ≤ F ≤ G`,
 `inf^{G/H}_G ∘ inf^{G/F}_{G/H} = inf^{G/F}_G`, once the two sides are matched up
 through the third-isomorphism-theorem identifications of `foundations-7-2-1`.
 
-The left-hand composite has type `cohomology ((A^H)^{F/H}) n ⟶ cohomology A n`;
+The left-hand composite has type
+`groupCohomology ((A^H)^{F/H}) n ⟶ groupCohomology A n`;
 the right-hand side transports `inf A F n` along the cohomology isomorphism `ε`
 induced by the group iso `e = infTransEquiv` and the coefficient Rep iso
 `infTransCoeffIso`. -/
@@ -678,8 +679,8 @@ Thin wrapper over `groupCohomology.map`. On inhomogeneous cochains it is
 `(σ_* x)(τ₁,…,τₙ) = σ · x(σ⁻¹τ₁σ,…,σ⁻¹τₙσ)`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18)
 noncomputable abbrev conj (n : ℕ) :
-    cohomology (Rep.res H.subtype A) n ⟶
-      cohomology (Rep.res (conjSubgroup H σ).subtype A) n :=
+    groupCohomology (Rep.res H.subtype A) n ⟶
+      groupCohomology (Rep.res (conjSubgroup H σ).subtype A) n :=
   groupCohomology.map (conjHom H σ) (conjCoeff A H σ) n
 
 /-! ### Composition laws for conjugation (`foundations:conj`, Prop. 1.18)
@@ -835,8 +836,8 @@ theorem conjSubgroup_conj_inv (H : Subgroup G) (σ : G) :
 with the identity law `conj_one`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18)
 theorem conj_eq_eqToHom_of_eq_one (A : Rep k G) (H : Subgroup G) {t : G} (ht : t = 1) (n : ℕ)
-    (p : cohomology (Rep.res H.subtype A) n
-      = cohomology (Rep.res (conjSubgroup H t).subtype A) n) :
+    (p : groupCohomology (Rep.res H.subtype A) n
+      = groupCohomology (Rep.res (conjSubgroup H t).subtype A) n) :
     conj A H t n = eqToHom p := by
   subst ht; rw [conj_one]
 
@@ -875,8 +876,8 @@ for a subgroup `K ⊆ G` and `σ : G`, `Hⁿ(K, A|_K)` vanishes iff `Hⁿ(σKσ�
 vanishes, since conjugation by `σ` is an isomorphism between them. -/
 -- blueprint.tex foundations:conj (Prop. 1.18)
 theorem isZero_cohomology_conjSubgroup_iff (A : Rep k G) (K : Subgroup G) (σ : G) (n : ℕ) :
-    CategoryTheory.Limits.IsZero (cohomology (Rep.res K.subtype A) n) ↔
-      CategoryTheory.Limits.IsZero (cohomology (Rep.res (conjSubgroup K σ).subtype A) n) := by
+    CategoryTheory.Limits.IsZero (groupCohomology (Rep.res K.subtype A) n) ↔
+      CategoryTheory.Limits.IsZero (groupCohomology (Rep.res (conjSubgroup K σ).subtype A) n) := by
   constructor
   · intro h; exact h.of_iso (asIso (conj A K σ n)).symm
   · intro h; exact h.of_iso (asIso (conj A K σ n))
@@ -985,8 +986,8 @@ Thin wrapper over `groupCohomology.map`; this is the prerequisite for the `inf` 
 of clause (5) of `foundations:change-compat`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18) / foundations:inf (Def. 1.15)
 noncomputable abbrev conjQuot (n : ℕ) :
-    cohomology (A.quotientToInvariants H) n ⟶
-      cohomology (A.quotientToInvariants (conjSubgroup H σ)) n :=
+    groupCohomology (A.quotientToInvariants H) n ⟶
+      groupCohomology (A.quotientToInvariants (conjSubgroup H σ)) n :=
   groupCohomology.map (conjQuotHom H σ) (conjQuotCoeff A H σ) n
 
 end ConjQuot

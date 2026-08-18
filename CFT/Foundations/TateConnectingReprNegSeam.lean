@@ -24,7 +24,7 @@ down-shift short exact sequence
 
 For this SES the Tate connecting map at degree `-1`,
 
-    tateδ (shiftDownShortComplex_shortExact A) (-1)
+    TateCohomology.δ (shiftDownShortComplex_shortExact A) (-1)
       : Ĥ⁻¹(G, A) ⟶ Ĥ⁰(G, A₋₁),
 
 read through the representative isomorphisms
@@ -60,15 +60,15 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 Prepending `(tateCohomologyNegOneIso S.X₃).inv` to
 `tateCohomologyNegOneIso_comp_tateNegSeamBottom` exhibits the composite
 
-    (tateCohomologyNegOneIso S.X₃).inv ≫ tateδ hS (-1)
+    (tateCohomologyNegOneIso S.X₃).inv ≫ TateCohomology.δ hS (-1)
       ≫ (tateCohomologyIsoNormQuotient S.X₁).hom
 
-— i.e. the abstract Tate connecting map `tateδ hS (-1)` read through the
+— i.e. the abstract Tate connecting map `TateCohomology.δ hS (-1)` read through the
 norm-kernel description of `Ĥ⁻¹(S.X₃)` (source) and the norm-quotient description
 of `Ĥ⁰(S.X₁)` (target) — as the concrete `δ₃` recipe `tateNegSeamBottom hS`. -/
 -- blueprint.tex thm:finrec-explicit (δ₃, deg -1 → 0); foundations:tate-les (Thm. 1.12)
 theorem tateNegSeamBottom_eq {S : ShortComplex (Rep k G)} (hS : S.ShortExact) :
-    (tateCohomologyNegOneIso S.X₃).inv ≫ tateδ hS (-1)
+    (tateCohomologyNegOneIso S.X₃).inv ≫ TateCohomology.δ hS (-1)
         ≫ (tateCohomologyIsoNormQuotient S.X₁).hom
       = tateNegSeamBottom hS := by
   rw [← tateCohomologyNegOneIso_comp_tateNegSeamBottom hS,
@@ -87,7 +87,7 @@ norm-kernel/norm-quotient descriptions, with the concrete `δ₃` recipe
 `tateNegSeamBottom (shiftDownShortComplex_shortExact A)`:
 
     (tateCohomologyNegOneIso A).inv
-      ≫ tateδ (shiftDownShortComplex_shortExact A) (-1)
+      ≫ TateCohomology.δ (shiftDownShortComplex_shortExact A) (-1)
       ≫ (tateCohomologyIsoNormQuotient (shiftDownShortComplex A).X₁).hom
     = tateNegSeamBottom (shiftDownShortComplex_shortExact A).
 
@@ -99,7 +99,7 @@ description `ₙA / I_G A` of `Ĥ⁻¹(G, A)`. -/
 -- foundations:tate-les (Thm. 1.12); tn:duality-QZ Case i = 0
 theorem tateNegOneIso_tateδ_shiftDown (A : Rep k G) :
     (tateCohomologyNegOneIso (shiftDownShortComplex A).X₃).inv
-        ≫ tateδ (shiftDownShortComplex_shortExact A) (-1)
+        ≫ TateCohomology.δ (shiftDownShortComplex_shortExact A) (-1)
         ≫ (tateCohomologyIsoNormQuotient (shiftDownShortComplex A).X₁).hom
       = tateNegSeamBottom (shiftDownShortComplex_shortExact A) :=
   tateNegSeamBottom_eq (shiftDownShortComplex_shortExact A)
@@ -117,7 +117,7 @@ The target-module specialisation of `tateNegOneIso_tateδ_shiftDown` at
 -- blueprint.tex foundations:dim-shift (Prop., dual clause); tn:duality-QZ Case i = 0
 theorem tateNegOneIso_tateδ_shiftDown_QZMod :
     (tateCohomologyNegOneIso (shiftDownShortComplex (QZMod (G := G))).X₃).inv
-        ≫ tateδ (shiftDownShortComplex_shortExact (QZMod (G := G))) (-1)
+        ≫ TateCohomology.δ (shiftDownShortComplex_shortExact (QZMod (G := G))) (-1)
         ≫ (tateCohomologyIsoNormQuotient (shiftDownShortComplex (QZMod (G := G))).X₁).hom
       = tateNegSeamBottom (shiftDownShortComplex_shortExact (QZMod (G := G))) :=
   tateNegSeamBottom_eq (shiftDownShortComplex_shortExact (QZMod (G := G)))
@@ -153,12 +153,12 @@ second-slot transport, `tate-nakayama-…-2-1-1`).
 For `A : Rep k G` and any target class `ā ∈ Ĥ⁰(G, A₋₁) = tateCohomology
 (shiftDownShortComplex A).X₁ 0`, there is an element `a : A.V` with `N_G a = 0`
 whose explicit degree-`(-1)` Tate class `tateNegOneClass A a ha` is sent by the
-down-shift Tate connecting map `tateδ (shiftDownShortComplex_shortExact A) (-1) :
+down-shift Tate connecting map `TateCohomology.δ (shiftDownShortComplex_shortExact A) (-1) :
 Ĥ⁻¹(G, A) ⟶ Ĥ⁰(G, A₋₁)` exactly to `ā`.
 
 The connecting map is an isomorphism because the middle term `Ind_G(A)` is
 Tate-acyclic (`isZero_tateCohomology_ind_full`), so it is both mono and epi
-(`tate_exact₃`/`tate_exact₁`); this is the same acyclic-middle argument as
+(`TateCohomology.exact₃`/`TateCohomology.exact₁`); this is the same acyclic-middle argument as
 `tateShiftDownStepIso'`. We take `a` to be a lift of the coinvariant class
 underlying the norm-kernel image of the preimage `x = δ⁻¹ ā`, and identify
 `tateNegOneClass A a ha = x` through the injective representative iso
@@ -168,19 +168,20 @@ underlying the norm-kernel image of the preimage `x = δ⁻¹ ā`, and identify
 theorem shiftDown_tateδ_negOne_seam_inversion (A : Rep k G)
     (ā : tateCohomology (shiftDownShortComplex A).X₁ 0) :
     ∃ (a : A.V) (ha : Representation.norm A.ρ a = 0),
-      (tateδ (shiftDownShortComplex_shortExact A) (-1)).hom (tateNegOneClass A a ha) = ā := by
+      (TateCohomology.δ (shiftDownShortComplex_shortExact A) (-1)).hom (tateNegOneClass A a ha) =
+        ā := by
   set hSE := shiftDownShortComplex_shortExact A with hSE_def
   -- The seam connecting map is an iso: the middle term `Ind_G(A)` is Tate-acyclic.
   have hmidn : IsZero (tateCohomology (ind A) (-1)) := isZero_tateCohomology_ind_full A (-1)
   have hmidn1 : IsZero (tateCohomology (ind A) 0) := isZero_tateCohomology_ind_full A 0
-  have hmono : Mono (tateδ hSE (-1)) :=
-    (tate_exact₃ hSE (-1)).mono_g (hmidn.eq_zero_of_src _)
-  have hepi : Epi (tateδ hSE (-1)) :=
-    (tate_exact₁ hSE (-1)).epi_f (hmidn1.eq_zero_of_tgt _)
-  have hiso : IsIso (tateδ hSE (-1)) :=
-    @isIso_of_mono_of_epi (ModuleCat k) _ _ _ _ (tateδ hSE (-1)) hmono hepi
+  have hmono : Mono (TateCohomology.δ hSE (-1)) :=
+    (TateCohomology.exact₃ hSE (-1)).mono_g (hmidn.eq_zero_of_src _)
+  have hepi : Epi (TateCohomology.δ hSE (-1)) :=
+    (TateCohomology.exact₁ hSE (-1)).epi_f (hmidn1.eq_zero_of_tgt _)
+  have hiso : IsIso (TateCohomology.δ hSE (-1)) :=
+    @isIso_of_mono_of_epi (ModuleCat k) _ _ _ _ (TateCohomology.δ hSE (-1)) hmono hepi
   -- The preimage `x = δ⁻¹ ā ∈ Ĥ⁻¹(G, A)`.
-  set x := (inv (tateδ hSE (-1))).hom ā with hx
+  set x := (inv (TateCohomology.δ hSE (-1))).hom ā with hx
   -- Its concrete norm-kernel image and a lift of the underlying coinvariant class.
   set κ := (tateCohomologyNegOneIsoKerNorm A).hom.hom x with hκ
   obtain ⟨a, ha_mk⟩ := Representation.Coinvariants.mk_surjective A.ρ κ.1

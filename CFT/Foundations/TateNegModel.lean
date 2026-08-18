@@ -973,7 +973,7 @@ The concrete map consumed by the negative-degree (`i ≤ -2`) Tate class builder
 `profinite-cup-1-1-1-1-1-1-2`: it turns a complete-resolution cochain value
 function `x : (Fin (n+1) → G) → A` (`n ≥ 1`, i.e. Tate degree `i = -(n+1) =
 Int.negSucc n ≤ -2`) satisfying the complete-resolution cocycle condition into a
-class in `CFT.Foundations.tateCohomology A (Int.negSucc n)`.
+class in `tateCohomology A (Int.negSucc n)`.
 
 The class is built model-independently: `reduceCycle` packages `reduce x` as a
 cycle of Mathlib's inhomogeneous chains model, `groupHomology.π` takes its
@@ -986,7 +986,7 @@ cohomology. -/
 Def. 1.11).  Sends a complete-resolution cochain value function `x` (`n ≥ 1`)
 satisfying the complete-resolution cocycle condition
 `IsCompleteResolutionCocycle A n x` to the represented class in
-`CFT.Foundations.tateCohomology A (Int.negSucc n)` (`Int.negSucc n = -(n+1) ≤ -2`).
+`tateCohomology A (Int.negSucc n)` (`Int.negSucc n = -(n+1) ≤ -2`).
 
 This is the concrete interface consumed by the builder
 `profinite-cup-1-1-1-1-1-1-2`, letting it work directly with basis-tuple cochain
@@ -994,7 +994,7 @@ values `x : (Fin (n+1) → G) → A`. -/
 noncomputable def tateNegClass (A : Rep k G) (n : ℕ) [NeZero n]
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
     (hx : IsCompleteResolutionCocycle A n x) :
-    CFT.Foundations.tateCohomology A (Int.negSucc n) :=
+    _root_.tateCohomology A (Int.negSucc n) :=
   (CFT.Foundations.tateCohomologyIsoGroupHomology A (Int.negSucc n) n
       (by rw [Int.negSucc_eq])).inv.hom
     ((groupHomology.π A n).hom (reduceCycle A n x hx))
@@ -1284,7 +1284,7 @@ coefficient (`groupHomology.π_map_apply`), and the reduce-cycle naturality
 theorem tateNegClass_map {A B : Rep k G} (φ : A ⟶ B) (n : ℕ) [NeZero n]
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
     (hx : IsCompleteResolutionCocycle A n x) :
-    (CFT.Foundations.tateCohomologyFunctor (Int.negSucc n)).map φ (tateNegClass A n x hx)
+    (_root_.tateCohomologyFunctor (Int.negSucc n)).map φ (tateNegClass A n x hx)
       = tateNegClass B n (Rep.mapValueFun φ x) (hx.map φ) := by
   have hmn : (Int.negSucc n : ℤ) = -(n + 1) := by rw [Int.negSucc_eq]
   -- Naturality of the inverse of the resolution-independence natural iso.
@@ -1292,7 +1292,7 @@ theorem tateNegClass_map {A B : Rep k G} (φ : A ⟶ B) (n : ℕ) [NeZero n]
   have hnat := N.inv.naturality φ
   -- Unfold both `tateNegClass` occurrences and the iso wrapper.
   rw [tateNegClass, tateNegClass]
-  change ((CFT.Foundations.tateCohomologyFunctor (Int.negSucc n)).map φ).hom
+  change ((_root_.tateCohomologyFunctor (Int.negSucc n)).map φ).hom
       ((N.app A).inv.hom ((groupHomology.π A n).hom (reduceCycle A n x hx)))
     = (N.app B).inv.hom ((groupHomology.π B n).hom
         (reduceCycle B n (Rep.mapValueFun φ x) (hx.map φ)))

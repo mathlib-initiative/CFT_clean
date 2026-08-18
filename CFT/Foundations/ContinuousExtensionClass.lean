@@ -20,7 +20,7 @@ normalized section `cns` of a topological extension), the normalized 2-cocycle
 continuous cochain complex.
 
 This file sits **above** both `CFT.Foundations.ExtensionClassification` (which
-imports only `Foundations.LowDegree`) and
+imports only Mathlib's low-degree group cohomology) and
 `CFT.ProfiniteCohomology.ContinuousCochain`; the two do not import each other, so
 importing both here is acyclic. We do **not** add the `ContinuousCochain` import
 to `ExtensionClassification`.

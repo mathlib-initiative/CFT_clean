@@ -24,7 +24,7 @@ declarations, so that every downstream Tate-layer foundations module
 (dimension shifting, `cor`/`res`, `foundations:tate-cor-res`, Shapiro, …)
 builds on stable names.
 
-* `CFT.Foundations.tateCohomology` — the Tate cohomology `Ĥⁿ(G, A)`, `n ∈ ℤ`,
+* Mathlib's `tateCohomology` — the Tate cohomology `Ĥⁿ(G, A)`, `n ∈ ℤ`,
   defined as the `n`-th homology of the *complete standard resolution*
   (Mathlib's `tateComplex`, obtained by gluing the inhomogeneous chain and
   cochain complexes along the norm map `Rep.tateNorm`).
@@ -38,10 +38,10 @@ builds on stable names.
     *constructed isomorphism* (built in `foundations-5-1`); they are **not**
     defeq to `(tateComplex A).homology 0 / -1` (see the `Reuse` note below).
 
-* `CFT.Foundations.tateδ` and the exactness lemmas
-  `CFT.Foundations.tate_exact₁ / tate_exact₂ / tate_exact₃` assemble the **Tate long exact
-  sequence**, unbounded in both directions, with `δ` natural
-  (`CFT.Foundations.tateδ_naturality`).
+* Mathlib's `TateCohomology.δ` and the exactness lemmas
+  `TateCohomology.exact₁ / exact₃` — together with `tate_exact₂`, proved here —
+  assemble the **Tate long exact sequence**, unbounded in both directions, with
+  `δ` natural (`TateCohomology.δ_naturality`).
   -- blueprint.tex foundations:tate-les (Thm. 1.12)
 
 ## Reuse
@@ -75,25 +75,7 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
-/-- Tate cohomology `Ĥⁿ(G, A)`, `n ∈ ℤ`, of a `k`-linear representation `A` of a
-**finite** group `G`: the `n`-th homology of the complete standard resolution
-(Mathlib's `tateComplex`, gluing inhomogeneous chains and cochains along the
-norm map). In low degrees this recovers the blueprint's
-`Ĥ⁰ = Aᴳ / N_G A`, `Ĥ⁻¹ = ₙA / I_G A`; for `n ≥ 1` it is ordinary cohomology
-`Hⁿ`, and for `n ≤ -2` it is group homology `H₋ₙ₋₁`. Thin wrapper over
-`tateCohomology`; not a new definition. -/
--- blueprint.tex foundations:tate-def (Def. 1.11)
-noncomputable abbrev tateCohomology (A : Rep k G) (n : ℤ) : ModuleCat k :=
-  _root_.tateCohomology A n
-
-/-- The functorial version of `CFT.Foundations.tateCohomology`: the functor
-`Rep k G ⥤ ModuleCat k` sending `A` to `Ĥⁿ(G, A)`. Thin wrapper over
-`tateCohomologyFunctor`. -/
--- blueprint.tex foundations:tate-def (Def. 1.11)
-noncomputable abbrev tateCohomologyFunctor (n : ℤ) : Rep k G ⥤ ModuleCat k :=
-  _root_.tateCohomologyFunctor n
-
-/-- `CFT.Foundations.tateCohomology A n` is by definition the `n`-th homology of
+/-- `tateCohomology A n` is by definition the `n`-th homology of
 the complete standard resolution `tateComplex A`. -/
 theorem tateCohomology_def (A : Rep k G) (n : ℤ) :
     tateCohomology A n = (tateComplex A).homology n :=
@@ -116,30 +98,6 @@ noncomputable def tateCohomologyIsoGroupHomology (A : Rep k G) (m : ℤ) (n : �
     tateCohomology A m ≅ groupHomology A n :=
   (TateCohomology.isoGroupHomology m n hmn).app A
 
-/-- The connecting homomorphism `δ : Ĥⁿ(G, C) ⟶ Ĥⁿ⁺¹(G, A)` of the Tate long
-exact sequence attached to a short exact sequence `0 → A → B → C → 0` of
-`G`-modules. Thin wrapper over `TateCohomology.δ`. -/
--- blueprint.tex foundations:tate-les (Thm. 1.12)
-noncomputable abbrev tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact) (n : ℤ) :
-    tateCohomology S.X₃ n ⟶ tateCohomology S.X₁ (n + 1) :=
-  TateCohomology.δ hS n
-
-/-- Exactness of the Tate long exact sequence at `Ĥⁿ⁺¹(G, A)`:
-`Ĥⁿ(G, C) --δ--> Ĥⁿ⁺¹(G, A) --f--> Ĥⁿ⁺¹(G, B)` is exact. Wrapper over
-`TateCohomology.exact₁`. -/
--- blueprint.tex foundations:tate-les (Thm. 1.12)
-theorem tate_exact₁ {S : ShortComplex (Rep k G)} (hS : S.ShortExact) (n : ℤ) :
-    (ShortComplex.mk _ _ (TateCohomology.δ_map hS n)).Exact :=
-  TateCohomology.exact₁ hS n
-
-/-- Exactness of the Tate long exact sequence at `Ĥⁿ(G, C)`:
-`Ĥⁿ(G, B) --g--> Ĥⁿ(G, C) --δ--> Ĥⁿ⁺¹(G, A)` is exact. Wrapper over
-`TateCohomology.exact₃`. -/
--- blueprint.tex foundations:tate-les (Thm. 1.12)
-theorem tate_exact₃ {S : ShortComplex (Rep k G)} (hS : S.ShortExact) (n : ℤ) :
-    (ShortComplex.mk _ _ (TateCohomology.map_δ hS n)).Exact :=
-  TateCohomology.exact₃ hS n
-
 /-- Exactness of the Tate long exact sequence at `Ĥⁿ(G, B)` (the *middle*):
 `Ĥⁿ(G, A) --f--> Ĥⁿ(G, B) --g--> Ĥⁿ(G, C)` is exact. Transported from the
 general homology-sequence middle exactness `homology_exact₂` of
@@ -150,20 +108,11 @@ theorem tate_exact₂ {S : ShortComplex (Rep k G)} (hS : S.ShortExact) (n : ℤ)
     (ShortComplex.mk ((tateCohomologyFunctor n).map S.f)
       ((tateCohomologyFunctor n).map S.g)
       (by
-        have : (tateCohomologyFunctor (k := k) (G := G) n).PreservesZeroMorphisms := by
-          dsimp only [tateCohomologyFunctor, _root_.tateCohomologyFunctor]
+        have : (tateCohomologyFunctor (R := k) (G := G) n).PreservesZeroMorphisms := by
+          dsimp only [_root_.tateCohomologyFunctor]
           infer_instance
         rw [← Functor.map_comp, S.zero, Functor.map_zero])).Exact :=
   (TateCohomology.map_tateComplexFunctor_shortExact hS).homology_exact₂ n
-
-/-- Naturality of the Tate connecting homomorphism `δ` in the short exact
-sequence. Wrapper over `TateCohomology.δ_naturality`. -/
--- blueprint.tex foundations:tate-les (Thm. 1.12): `δ` is natural.
-theorem tateδ_naturality {X1 X2 : ShortComplex (Rep k G)}
-    (hX1 : X1.ShortExact) (hX2 : X2.ShortExact) (F : X1 ⟶ X2) (i : ℤ) :
-    tateδ hX1 i ≫ (tateCohomologyFunctor (i + 1)).map F.τ₁ =
-    (tateCohomologyFunctor i).map F.τ₃ ≫ tateδ hX2 i :=
-  TateCohomology.δ_naturality hX1 hX2 F i
 
 /-!
 ### Low-degree identifications and the tying exact sequence
@@ -1314,7 +1263,7 @@ theorem tateTyingExactRight (A : Rep k G) :
 Mathlib's `tateCohomologyIsoGroupCohomology` (over `TateCohomology.isoGroupCohomology`)
 identifies `Ĥⁿ ≅ Hⁿ` only for `n ≥ 1` — the *positive* range. Degree `0` is the
 seam of Tate cohomology: `tateComplex` glues the inhomogeneous chains and cochains
-along the norm `Rep.tateNorm`, and `δ₁ = tateδ hS 0 : Ĥ⁰(G,X₃) → Ĥ¹(G,X₁)` is not
+along the norm `Rep.tateNorm`, and `δ₁ = TateCohomology.δ hS 0 : Ĥ⁰(G,X₃) → Ĥ¹(G,X₁)` is not
 covered by that positive interface.
 
 The following seam-compatibility square relates the *ordinary* degree-0 connecting
@@ -1322,7 +1271,7 @@ map `groupCohomology.δ hS 0 1 rfl` to the Tate connecting map, via the tying-se
 surjection `tateH0ToTateZero X₃ : H⁰ ⟶ Ĥ⁰` and the positive-range identification
 `tateCohomologyIsoGroupCohomology X₁ 1 : Ĥ¹ ≅ H¹`. Conceptually it is naturality of
 the snake connecting map along the chain map `inhomogeneousCochains A ⟶ tateComplex A`
-that is the identity in degrees `≥ 0` and zero in negative degrees: `tateδ` is the
+that is the identity in degrees `≥ 0` and zero in negative degrees: `TateCohomology.δ` is the
 `SnakeInput.δ` of `map_tateComplexFunctor_shortExact hS`, `groupCohomology.δ` the
 snake `δ` of `map_cochainsFunctor_shortExact hS`, and in the `0→1` window the two
 complexes agree above the seam and differ only by the norm quotient at degree `0`
@@ -1757,20 +1706,20 @@ theorem tateSnakeInputHom_f3_τ₁ {S : ShortComplex (Rep k G)} (hS : S.ShortExa
 
 /-- **Degree-0 seam compatibility of the Tate connecting map.** For a short exact
 sequence `hS` in `Rep k G` with `G` finite, the Tate connecting map
-`tateδ hS 0 : Ĥ⁰(G,X₃) → Ĥ¹(G,X₁)` restricted along the tying surjection
+`TateCohomology.δ hS 0 : Ĥ⁰(G,X₃) → Ĥ¹(G,X₁)` restricted along the tying surjection
 `tateH0ToTateZero X₃ : H⁰(G,X₃) → Ĥ⁰(G,X₃)` agrees with the ordinary degree-0
 connecting map `groupCohomology.δ hS 0 1 rfl` transported into Tate cohomology by
 the positive-range identification `(tateCohomologyIsoGroupCohomology X₁ 1).inv`.
 This is the seam (degree `0 → 1`) analogue of the positive-range compatibility of
-`tateδ` with `groupCohomology.δ`. -/
+`TateCohomology.δ` with `groupCohomology.δ`. -/
 -- blueprint.tex foundations:tate-les (Thm. 1.12): seam of `δ` at `0 → 1`.
 theorem tateH0ToTateZero_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact) :
-    tateH0ToTateZero S.X₃ ≫ tateδ hS 0
+    tateH0ToTateZero S.X₃ ≫ TateCohomology.δ hS 0
       = groupCohomology.δ hS 0 1 rfl ≫ (tateCohomologyIsoGroupCohomology S.X₁ 1).inv := by
   -- Naturality of the snake connecting map `δ` along the `0→1` snake-input
   -- morphism `φ = tateSnakeInputHom hS` (Mathlib `SnakeInput.naturality_δ`):
   --   `S1.δ ≫ φ.f₃.τ₁ = φ.f₀.τ₃ ≫ S2.δ`.
-  -- Here `S1.δ = groupCohomology.δ hS 0 1 rfl` and `S2.δ = tateδ hS 0` (both `rfl`,
+  -- Here `S1.δ = groupCohomology.δ hS 0 1 rfl` and `S2.δ = TateCohomology.δ hS 0` (both `rfl`,
   -- unfolding `ShortExact.δ` to the corresponding `snakeInput.δ`), the `f₀` column
   -- gives `φ.f₀.τ₃ = tateH0ToTateZero S.X₃` (foundations-16-2) and the `f₃` column
   -- gives `φ.f₃.τ₁ = (tateCohomologyIsoGroupCohomology S.X₁ 1).inv` (foundations-16-3).

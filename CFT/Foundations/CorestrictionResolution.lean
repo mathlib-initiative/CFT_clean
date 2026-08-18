@@ -915,7 +915,7 @@ The norm-side map on group cohomology obtained by transporting
 `standardNormHomologyMap` through the two acyclic-resolution isomorphisms
 (`resHAcyclicResolutionCohomologyIso` on the `H`-side and
 `stdAcyclicResolutionCohomologyIso` on the `G`-side) is a morphism of δ-functors:
-it commutes with the connecting homomorphisms `δ = les_δ` of the dimension-shift
+it commutes with the connecting homomorphisms `δ = groupCohomology.δ` of the dimension-shift
 SES `0 → A → Ind_G(A) → A₁ → 0` (`shiftUpShortComplex`).  This is the norm-side
 counterpart of the corestriction δ-compatibility (`foundations-8-3-4-1-3-2`) and,
 together with the degree-0 agreement (`foundations-8-3-4-1-3-1`), it feeds the
@@ -1008,7 +1008,7 @@ branch isos rewritten as `stdAcyclicResolutionCohomologyIso` (definitionally the
 `acyclicResolutionCohomologyIso` of the SES's `R₁ = stdAcyclicResolution A` /
 `R₃ = stdAcyclicResolution (shiftUp A)`, per child `-3`). -/
 theorem stdShiftUp_δ_naturality (n : ℕ) :
-    les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
+    groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
         ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).hom
       = (stdAcyclicResolutionCohomologyIso (shiftUp A) n).hom
         ≫ (stdShiftUpAcyclicResolutionSES A).δ_fp n (n + 1) rfl :=
@@ -1030,7 +1030,7 @@ the `resFunctor`∘invariants tower (unfolding `resHShiftUpAcyclicResolutionSES`
 to extract `R₁`), which exceeds even 4×10⁶ heartbeats.  The definitional bridge to
 `resHAcyclicResolutionCohomologyIso` is left to the consumer (child `-5-1`). -/
 theorem resHShiftUp_δ_naturality (n : ℕ) :
-    les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
+    groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
         ≫ (acyclicResolutionCohomologyIso (resHShiftUpAcyclicResolutionSES A H).R₁
               (n + 1)).hom
       = (acyclicResolutionCohomologyIso (resHShiftUpAcyclicResolutionSES A H).R₃ n).hom
@@ -1135,7 +1135,7 @@ attribute [local irreducible] resHAcyclicResolution in
 /-- H-side δ-naturality (`resHShiftUp_δ_naturality`), with the native SES branch isos
 bridged to `resHAcyclicResolutionCohomologyIso`. -/
 theorem standardNormCohomologyMap_comm_δ_hH (n : ℕ) :
-    les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
+    groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
         ≫ (resHAcyclicResolutionCohomologyIso A H (n + 1)).hom
       = (resHAcyclicResolutionCohomologyIso (shiftUp A) H n).hom
         ≫ (resHShiftUpAcyclicResolutionSES A H).δ_fp n (n + 1) rfl := by
@@ -1154,44 +1154,44 @@ theorem standardNormCohomologyMap_comm_δ_hG (n : ℕ) :
     (stdShiftUpAcyclicResolutionSES A).δ_fp n (n + 1) rfl
         ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv
       = (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv
-        ≫ les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl := by
+        ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl := by
   have hG := stdShiftUp_δ_naturality A n
-  -- Term-mode only where `δ_fp _ _ rfl` / `les_δ _ _ _ rfl` occur (`kabstract` cannot
+  -- Term-mode only where `δ_fp _ _ rfl` / `groupCohomology.δ _ _ _ rfl` occur (`kabstract` cannot
   -- see the `rfl : Rel` proof): whisker `hG` by the isos with `≫=` / `=≫` (`congrArg`,
   -- no `kabstract`).  The final `tail` step is `δ_fp`-free, so plain `simp` is safe there.
   have e := (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv ≫= hG.symm
   rw [Iso.inv_hom_id_assoc] at e
   have e2 := e =≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv
   have tail : ((stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv
-        ≫ (les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
+        ≫ (groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
             ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).hom))
         ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv
       = (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv
-        ≫ les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
-    -- `δ_fp`/`les_δ`-carrying, so term mode only (`congrArg`, no `kabstract`).
+        ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
+    -- `δ_fp`/`groupCohomology.δ`-carrying, so term mode only (`congrArg`, no `kabstract`).
     calc ((stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv
-            ≫ (les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
+            ≫ (groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
                 ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).hom))
             ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv
         = (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv
-            ≫ ((les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
+            ≫ ((groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
                 ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).hom)
                 ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv) :=
           Category.assoc _ _ _
       _ = (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv
-            ≫ (les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
+            ≫ (groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
                 ≫ ((stdAcyclicResolutionCohomologyIso A (n + 1)).hom
                     ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv)) :=
           congrArg (fun t => (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv ≫ t)
             (Category.assoc _ _ _)
       _ = (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv
-            ≫ (les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
+            ≫ (groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
                 ≫ 𝟙 _) :=
           congrArg (fun t => (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv
-            ≫ les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl ≫ t)
+            ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl ≫ t)
             (Iso.hom_inv_id _)
       _ = (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv
-            ≫ les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
+            ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
           congrArg (fun t => (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv ≫ t)
             (Category.comp_id _)
   exact e2.trans tail
@@ -1206,7 +1206,7 @@ set_option maxHeartbeats 400000 in
 attribute [local irreducible] resHAcyclicResolution stdAcyclicResolution in
 set_option backward.isDefEq.respectTransparency false in
 /-- **δ-compatibility of the norm-induced map.** The norm-side map
-`standardNormCohomologyMap` commutes with the connecting homomorphisms `δ = les_δ`
+`standardNormCohomologyMap` commutes with the connecting homomorphisms `δ = groupCohomology.δ`
 of the dimension-shift SES `0 → A → Ind_G(A) → A₁ → 0` (`shiftUpShortComplex`),
 restricted along `H.subtype` on the `H`-side and unrestricted on the `G`-side:
 
@@ -1227,14 +1227,14 @@ sorry-free: the upstream acyclic-resolution quasi-iso obligations
 discharged, so `#print axioms standardNormCohomologyMap_comm_δ` reports only
 `[propext, Classical.choice, Quot.sound]` — no `sorryAx`. -/
 theorem standardNormCohomologyMap_comm_δ (n : ℕ) :
-    les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
+    groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
         ≫ standardNormCohomologyMap A H (n + 1)
       = standardNormCohomologyMap (shiftUp A) H n
-        ≫ les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl := by
+        ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl := by
   -- ASSEMBLY (child `foundations-8-3-4-1-3-3-1-5-1-5-2-1-1`).  Unfold
   -- `standardNormCohomologyMap` on both sides and paste the three proven bridges
   -- purely in term mode (`congrArg` motives + `Category.assoc`), NEVER `rw`/`simp` on a
-  -- subterm carrying a `les_δ _ _ _ rfl` / `δ_fp _ _ rfl` leaf (`kabstract` cannot see
+  -- subterm carrying a `groupCohomology.δ _ _ _ rfl` / `δ_fp _ _ rfl` leaf (`kabstract` cannot see
   -- the `rfl : Rel` proof).  The `N' ≫ δ_fp_G` junction is only ever introduced through
   -- `hsq`'s already-elaborated RHS (step 5 below), never written fresh, so the postponed
   -- `shiftUp A ≡ (shiftUpShortComplex A).X₃` unification and the universe wall of a
@@ -1253,7 +1253,7 @@ theorem standardNormCohomologyMap_comm_δ (n : ℕ) :
         = ((resHAcyclicResolutionCohomologyIso (shiftUp A) H n).hom
               ≫ (standardNormHomologyMap H (shiftUp A) n
                   ≫ (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv))
-            ≫ les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl := by
+            ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl := by
     conv_lhs => rw [Category.assoc]
     refine Eq.trans (congrArg (fun t : (standardFixedPointsG (shiftUp A)).homology n ⟶
           groupCohomology A (n + 1) =>
@@ -1262,17 +1262,17 @@ theorem standardNormCohomologyMap_comm_δ (n : ℕ) :
     exact (congrArg (fun t => (resHAcyclicResolutionCohomologyIso (shiftUp A) H n).hom ≫ t)
         (Category.assoc (standardNormHomologyMap H (shiftUp A) n)
           (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv
-          (les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl)).symm).trans
+          (groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl)).symm).trans
       (Category.assoc (resHAcyclicResolutionCohomologyIso (shiftUp A) H n).hom
         (standardNormHomologyMap H (shiftUp A) n
           ≫ (stdAcyclicResolutionCohomologyIso (shiftUp A) n).inv)
-        (les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl)).symm
+        (groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl)).symm
   -- H-side head: `δ_res ≫ (r1 ≫ N_A ≫ sA)` reassociated and rewritten by `hH` to
   -- `r0 ≫ ((d_H ≫ N_A) ≫ sA)`.  All morphisms here are on the H-side, whose resolution
   -- `R₁ = resHAcyclicResolution A H` is *syntactic*, so no coefficient unification is
   -- postponed and the plain `congrArg`/`Category.assoc` steps elaborate directly.
   have hhead :
-      les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
+      groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
           ≫ ((resHAcyclicResolutionCohomologyIso A H (n + 1)).hom
               ≫ (standardNormHomologyMap H A (n + 1)
                   ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv))
@@ -1280,11 +1280,11 @@ theorem standardNormCohomologyMap_comm_δ (n : ℕ) :
             ≫ (((resHShiftUpAcyclicResolutionSES A H).δ_fp n (n + 1) rfl
                   ≫ standardNormHomologyMap H A (n + 1))
                 ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv) :=
-    calc les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
+    calc groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
             ≫ ((resHAcyclicResolutionCohomologyIso A H (n + 1)).hom
                 ≫ (standardNormHomologyMap H A (n + 1)
                     ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv))
-        = (les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
+        = (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
               ≫ (resHAcyclicResolutionCohomologyIso A H (n + 1)).hom)
             ≫ (standardNormHomologyMap H A (n + 1)
                 ≫ (stdAcyclicResolutionCohomologyIso A (n + 1)).inv) :=
@@ -1369,11 +1369,11 @@ theorem cor_eq_standardNormHomologyMap (n : ℕ) :
     intro B
     -- δ-compatibility of both maps (`standardNormCohomologyMap_comm_δ`,
     -- `cor_les_δ_shiftUp`) plus the induction hypothesis at `shiftUp B` in degree `m`.
-    have : Epi (les_δ (shiftUpShortComplex_res_shortExact B H) m (m + 1) rfl) := by
+    have : Epi (groupCohomology.δ (shiftUpShortComplex_res_shortExact B H) m (m + 1) rfl) := by
       rcases m with _ | m
       · exact shiftUp_δ_surjective B H
       · have := shiftUp_δ_iso B H (m + 1) (Nat.succ_pos m); infer_instance
-    apply (cancel_epi (les_δ (shiftUpShortComplex_res_shortExact B H) m (m + 1) rfl)).1
+    apply (cancel_epi (groupCohomology.δ (shiftUpShortComplex_res_shortExact B H) m (m + 1) rfl)).1
     rw [standardNormCohomologyMap_comm_δ B H m, cor_les_δ_shiftUp B H m, ih (shiftUp B)]
 end Agreement
 

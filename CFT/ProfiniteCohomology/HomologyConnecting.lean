@@ -9,12 +9,12 @@ import CFT.Foundations.TateGroupHomologyDelta
 attribute [local instance] Fintype.ofFinite
 
 /-!
-# `tateNegIsoHomology` intertwines `tateδ` with the group-homology connecting map
+# `tateNegIsoHomology` intertwines `TateCohomology.δ` with the group-homology connecting map
 
 For a short exact sequence `S` of `Rep k G` (with `G` finite) and a degree
 `i ≤ -3`, written `i = -(n + 1)` with `n ≥ 2`, the homology-duality isomorphism
 `CFT.ProfiniteCohomology.tateNegIsoHomology` (`Θ^{-(n+1)} ≅ Hₙ`) carries the Tate
-connecting map `CFT.Foundations.tateδ hS i` (from `Ĥⁱ` to `Ĥⁱ⁺¹`) over to the
+connecting map `TateCohomology.δ hS i` (from `Ĥⁱ` to `Ĥⁱ⁺¹`) over to the
 group-homology connecting map `groupHomology.δ` of `S` (from `Hₙ(G, X₃)` to
 `H_{n-1}(G, X₁)`).
 
@@ -33,28 +33,28 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
-/-- **`tateNegIsoHomology` intertwines `tateδ` with `groupHomology.δ`.**
+/-- **`tateNegIsoHomology` intertwines `TateCohomology.δ` with `groupHomology.δ`.**
 
 For `S : ShortComplex (Rep k G)` short exact, `i ≤ -3` written `i = -(n + 1)`
 with `n ≥ 2` (so both `Hₙ` and `H_{n-1}` sit in the strictly-negative Tate range,
 whence `[NeZero n]` and `[NeZero (n - 1)]`), the commuting square
 
 ```
-Ĥⁱ(S.X₃) --tateδ--> Ĥⁱ⁺¹(S.X₁)
+Ĥⁱ(S.X₃) --TateCohomology.δ--> Ĥⁱ⁺¹(S.X₁)
    |                    |
  ≅ | tateNegIsoHomology | ≅ tateNegIsoHomology
    v                    v
 Hₙ(S.X₃) ----δ------> H_{n-1}(S.X₁)
 ```
 
-holds, i.e. conjugating `tateδ hS i` by the duality isomorphisms yields
+holds, i.e. conjugating `TateCohomology.δ hS i` by the duality isomorphisms yields
 `groupHomology.δ hS n (n - 1)`. -/
 -- blueprint.tex profinite-cohom:homology (modified homology `Ĥₙ ≅ Θ^{-n-1}`) is
 --   an iso of δ-functors, intertwining the Tate and group-homology connecting maps.
 theorem tateNegIsoHomology_intertwines_δ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     (n : ℕ) [NeZero n] [NeZero (n - 1)] (i : ℤ) (hmn : i = -((n : ℤ) + 1))
     (hmn' : i + 1 = -(((n - 1 : ℕ) : ℤ) + 1)) :
-    (tateNegIsoHomology S.X₃ i n hmn).inv ≫ CFT.Foundations.tateδ hS i
+    (tateNegIsoHomology S.X₃ i n hmn).inv ≫ TateCohomology.δ hS i
         ≫ (tateNegIsoHomology S.X₁ (i + 1) (n - 1) hmn').hom =
       groupHomology.δ hS n (n - 1) (by have := NeZero.ne n; omega) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := NeZero.ne n; omega⟩

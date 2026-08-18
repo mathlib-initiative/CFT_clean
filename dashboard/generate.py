@@ -537,9 +537,14 @@ def render_summary(data: dict) -> str:
             "tree (comments excluded); the judgement of what *is* a pure alias is curated in",
             "`dashboard/roadmap.json`. Method: [`TechDebt.md`](../TechDebt.md) §7 (retiring a thin alias).",
             "",
-            "| alias | wraps | uses elsewhere | in own file | files | note |",
-            "|---|---|---:|---:|---:|---|",
         ]
+        if aliases:
+            out += ["", "| alias | wraps | uses elsewhere | in own file | files | note |",
+                    "|---|---|---:|---:|---:|---|"]
+        if not aliases:
+            out += ["", "**None outstanding** — every declaration previously identified as a pure",
+                    "Mathlib alias has been retired. New candidates go in `dashboard/roadmap.json`;",
+                    "the look-alikes below are deliberately kept."]
         for a in aliases:
             u = a["users"]
             out.append(f"| `{a['name']}` <br><sub>{a['module'].split('/')[-1]}</sub> "

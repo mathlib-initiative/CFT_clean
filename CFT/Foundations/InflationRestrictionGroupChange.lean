@@ -1019,7 +1019,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **(b) `δ`-leg (cross-group) naturality of the `comm₂₃` factorisation.**
 
 The `H⁰` change map `invSESbChangeH0` is compatible with the degree-`0`
-long-exact-sequence connecting maps `les_δ` of the `H`-restricted defining SESs
+long-exact-sequence connecting maps `groupCohomology.δ` of the `H`-restricted defining SESs
 along `q|H₂`, matching the degree-`1` change map `conjH1Change`:
 `invSESbChangeH0 ≫ δ⁰_{H₂} = δ⁰_{H₁} ≫ conjH1Change`.  This is the cross-group
 snake-lemma naturality of `δ` (the analogue of `res_comm_δ`/`conj_comm_δ` for the
@@ -1029,8 +1029,8 @@ Deferred. -/
 lemma invSESbChangeH0_comp_δ (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : Subgroup G₁)
     [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) (A : Rep k G₁) :
     invSESbChangeH0 q H₂ H₁ h A
-        ≫ les_δ (shiftUpShortComplex_res_shortExact (Rep.res q A) H₂) 0 1 rfl
-      = les_δ (shiftUpShortComplex_res_shortExact A H₁) 0 1 rfl
+        ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact (Rep.res q A) H₂) 0 1 rfl
+      = groupCohomology.δ (shiftUpShortComplex_res_shortExact A H₁) 0 1 rfl
         ≫ conjH1Change q H₂ H₁ h A :=
   -- Cross-group snake-lemma δ-naturality via the general `map_comm_δ` along
   -- `f = q|H₂ : H₂ →* H₁`, applied to the two `H`-restricted defining SESs
@@ -1067,7 +1067,7 @@ This is the cross-group analogue of `invConnectingNaturality`
 Proof: reduce to underlying `k`-linear maps via the faithful
 `forget₂ (Rep k (G₂ ⧸ H₂)) (ModuleCat k)`.  On underlying maps both connecting
 morphisms `invConnecting` factor as `M ≫ D` with `M = resH0NatIso.inv` and
-`D = les_δ … 0 1`, and `F(τ₃) = conjH1Change`.  The square then factors through the
+`D = groupCohomology.δ … 0 1`, and `F(τ₃) = conjH1Change`.  The square then factors through the
 intermediate `H⁰` change map `invSESbChangeH0` as `(a) M-leg naturality`
 (`invSESbChangeτ₂_comp_resH0NatIso_inv`) followed by `(b) δ-leg naturality`
 (`invSESbChangeH0_comp_δ`). -/
@@ -1082,12 +1082,12 @@ intermediate `H⁰` change map `invSESbChangeH0` as `(a) M-leg naturality`
   -- Underlying maps of the two connecting morphisms `.g = invConnecting`, both `M ≫ D`.
   have hcRqA : (forget₂ (Rep k (G₂ ⧸ H₂)) (ModuleCat k)).map ((invSESb (Rep.res q A) H₂).g)
       = (resH0NatIso H₂).inv.app ((shiftUpShortComplex (Rep.res q A)).X₃)
-        ≫ les_δ (shiftUpShortComplex_res_shortExact (Rep.res q A) H₂) 0 1 rfl := by
+        ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact (Rep.res q A) H₂) 0 1 rfl := by
     simp only [invSESb, invConnecting]; rfl
   have hcResA : (forget₂ (Rep k (G₂ ⧸ H₂)) (ModuleCat k)).map
         ((Rep.resFunctor (quotMap q H₂ H₁ h)).map ((invSESb A H₁).g))
       = (resH0NatIso H₁).inv.app ((shiftUpShortComplex A).X₃)
-        ≫ les_δ (shiftUpShortComplex_res_shortExact A H₁) 0 1 rfl := by
+        ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H₁) 0 1 rfl := by
     simp only [Rep.forget₂_moduleCat_map, invSESb, invConnecting]; rfl
   have hcτ₃ : (forget₂ (Rep k (G₂ ⧸ H₂)) (ModuleCat k)).map (invSESbChangeτ₃ q H₂ H₁ h A)
       = conjH1Change q H₂ H₁ h A := by
@@ -1097,9 +1097,9 @@ intermediate `H⁰` change map `invSESbChangeH0` as `(a) M-leg naturality`
   -- then chain the two factorisation squares (a)/(b) with term-mode associativity
   -- (`rw` on these defeq-fragile composites trips the `instances`-transparency motive check).
   set M₂ := (resH0NatIso H₂).inv.app ((shiftUpShortComplex (Rep.res q A)).X₃) with hM₂
-  set D₂ := les_δ (shiftUpShortComplex_res_shortExact (Rep.res q A) H₂) 0 1 rfl with hD₂
+  set D₂ := groupCohomology.δ (shiftUpShortComplex_res_shortExact (Rep.res q A) H₂) 0 1 rfl with hD₂
   set M₁ := (resH0NatIso H₁).inv.app ((shiftUpShortComplex A).X₃) with hM₁
-  set D₁ := les_δ (shiftUpShortComplex_res_shortExact A H₁) 0 1 rfl with hD₁
+  set D₁ := groupCohomology.δ (shiftUpShortComplex_res_shortExact A H₁) 0 1 rfl with hD₁
   set F₂ := (forget₂ (Rep k (G₂ ⧸ H₂)) (ModuleCat k)).map (invSESbChangeτ₂ q H₂ H₁ h A) with hF₂
   have e1 : F₂ ≫ M₂ = M₁ ≫ invSESbChangeH0 q H₂ H₁ h A :=
     invSESbChangeτ₂_comp_resH0NatIso_inv q H₂ H₁ h A

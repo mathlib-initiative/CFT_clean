@@ -312,18 +312,18 @@ lemma shiftUpShortComplex_shortExact (A : Rep k G) :
   mono_f := mono_shiftUpHom A
   epi_g := by dsimp [shiftUpShortComplex]; infer_instance
 
-/-! ### Functoriality of `shiftUp` and the whnf-safe `tateδ` shift-up bridge
+/-! ### Functoriality of `shiftUp` and the whnf-safe `TateCohomology.δ` shift-up bridge
 (`cup-12-5-4-1-2`)
 
 These pieces expose the positive dimension shift as a functor of the coefficient
 module at the level of the defining short exact sequence, and package the
-naturality of the Tate connecting map `tateδ` across the two shift-up short exact
+naturality of the Tate connecting map `TateCohomology.δ` across the two shift-up short exact
 sequences related by a `G`-module map `f : A ⟶ B`. Keeping this bridge in the
 Foundations layer — where `shiftUp`/`shiftUpShortComplex` are fixed by the
 definitions in scope — lets downstream callers (e.g. the slot-C associativity
 shift in `CFT/Cup/Tate.lean`) close the SES bridge with a plain `rw`/`exact` on
 already-fixed objects, avoiding the ModuleCat/cokernel `whnf` defeq blowup that
-arises when the same specialisation of `tateδ_naturality` is elaborated inline
+arises when the same specialisation of `TateCohomology.δ_naturality` is elaborated inline
 against the associator-transported objects. -/
 
 set_option backward.isDefEq.respectTransparency false in
@@ -350,7 +350,8 @@ theorem cokernelπ_shiftUpMap {A B : Rep k G} (f : A ⟶ B) :
 `shiftUpShortComplex A ⟶ shiftUpShortComplex B` induced by a `G`-module map
 `f : A ⟶ B`, with `X₁`-component `f`, `X₂`-component `Ind_G(f)` and
 `X₃`-component `shiftUpMap f` (functoriality of `shiftUp`). Feeding this to
-`tateδ_naturality` transports the connecting map `tateδ` of `shiftUpShortComplex A`
+`TateCohomology.δ_naturality` transports the connecting map `TateCohomology.δ` of
+`shiftUpShortComplex A`
 to that of `shiftUpShortComplex B`. -/
 -- blueprint.tex foundations:dim-shift (Prop.); foundations:tate-les (Thm. 1.12)
 noncomputable def shiftUpShortComplexHom {A B : Rep k G} (f : A ⟶ B) :
@@ -422,7 +423,7 @@ over every subgroup `H ⊆ G`. From exactness of the long exact sequence at
 (`isZero_groupCohomology_ind`, degree `1 ≥ 1`), `δ` is epi.
 -- blueprint.tex foundations:dim-shift (Prop.) -/
 lemma shiftUp_δ_surjective (A : Rep k G) (H : Subgroup G) :
-    Epi (les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl) :=
+    Epi (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl) :=
   groupCohomology.epi_δ_of_isZero (shiftUpShortComplex_res_shortExact A H) 0
     (isZero_groupCohomology_ind A H 1 one_pos)
 
@@ -436,7 +437,7 @@ subgroup `H ⊆ G` and every `n ≥ 1`. From exactness of the long exact sequenc
 `δ` is both mono and epi, hence iso in the abelian category `Rep k H`.
 -- blueprint.tex foundations:dim-shift (Prop.) -/
 lemma shiftUp_δ_iso (A : Rep k G) (H : Subgroup G) (n : ℕ) (hn : 0 < n) :
-    IsIso (les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl) :=
+    IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl) :=
   groupCohomology.isIso_δ_of_isZero (shiftUpShortComplex_res_shortExact A H) n
     (isZero_groupCohomology_ind A H n hn)
     (isZero_groupCohomology_ind A H (n + 1) n.succ_pos)
@@ -453,7 +454,7 @@ noncomputable def shiftUpIter_δ (A : Rep k G) (H : Subgroup G) :
       groupCohomology ((Rep.resFunctor H.subtype).obj A) (n + p))
   | n, 0 => eqToHom (by rw [shiftUpIter_zero, Nat.add_zero])
   | n, (p + 1) =>
-      les_δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) H) n (n + 1) rfl ≫
+      groupCohomology.δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) H) n (n + 1) rfl ≫
         shiftUpIter_δ A H (n + 1) p ≫ eqToHom (by congr 1; omega)
 
 /-- **Iterated dimension shift, `n > 0`** (blueprint `foundations:dim-shift`, tex
@@ -470,7 +471,7 @@ lemma shiftUpIter_δ_iso (A : Rep k G) (H : Subgroup G) (n p : ℕ) (hn : 0 < n)
   | zero => rw [shiftUpIter_δ]; infer_instance
   | succ p ih =>
     rw [shiftUpIter_δ]
-    have h1 : IsIso (les_δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) H)
+    have h1 : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) H)
         n (n + 1) rfl) := shiftUp_δ_iso _ H n hn
     have h2 : IsIso (shiftUpIter_δ A H (n + 1) p) := ih (n + 1) (Nat.succ_pos n)
     exact IsIso.comp_isIso' h1 (IsIso.comp_isIso' h2 inferInstance)
@@ -487,7 +488,7 @@ lemma shiftUpIter_δ_surjective (A : Rep k G) (H : Subgroup G) (p : ℕ) :
   | zero => rw [shiftUpIter_δ]; infer_instance
   | succ p _ =>
     rw [shiftUpIter_δ]
-    have h1 : Epi (les_δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) H)
+    have h1 : Epi (groupCohomology.δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) H)
         0 (0 + 1) rfl) := shiftUp_δ_surjective _ H
     have h2 : IsIso (shiftUpIter_δ A H (0 + 1) p) := shiftUpIter_δ_iso A H 1 p Nat.one_pos
     exact epi_comp' h1 (epi_comp' (IsSplitEpi.epi (f := shiftUpIter_δ A H (0 + 1) p))
@@ -514,7 +515,7 @@ analogue of the subgroup version and shares the same recursion/degree bookkeepin
 is surjective, from `H¹(G, Ind_G A) = 0` (`isZero_groupCohomology_ind_top`).
 -- blueprint.tex foundations:dim-shift (Prop.) -/
 lemma shiftUp_δ_G_surjective (A : Rep k G) :
-    Epi (les_δ (shiftUpShortComplex_shortExact A) 0 1 rfl) :=
+    Epi (groupCohomology.δ (shiftUpShortComplex_shortExact A) 0 1 rfl) :=
   groupCohomology.epi_δ_of_isZero (shiftUpShortComplex_shortExact A) 0
     (isZero_groupCohomology_ind_top A 0)
 
@@ -523,7 +524,7 @@ lemma shiftUp_δ_G_surjective (A : Rep k G) :
 `Hⁿ(G, Ind_G A) = Hⁿ⁺¹(G, Ind_G A) = 0` (`isZero_groupCohomology_ind_top`).
 -- blueprint.tex foundations:dim-shift (Prop.) -/
 lemma shiftUp_δ_G_iso (A : Rep k G) (n : ℕ) (hn : 0 < n) :
-    IsIso (les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl) := by
+    IsIso (groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl) := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   exact groupCohomology.isIso_δ_of_isZero (shiftUpShortComplex_shortExact A) (m + 1)
     (isZero_groupCohomology_ind_top A m) (isZero_groupCohomology_ind_top A (m + 1))
@@ -538,7 +539,7 @@ noncomputable def shiftUpIter_δ_G (A : Rep.{u} k G) :
     (n p : ℕ) → (@groupCohomology k G _ _ (shiftUpIter A p) n ⟶ @groupCohomology k G _ _ A (n + p))
   | n, 0 => eqToHom (by rw [shiftUpIter_zero, Nat.add_zero])
   | n, (p + 1) =>
-      les_δ (X := shiftUpShortComplex (shiftUpIter A p))
+      groupCohomology.δ (X := shiftUpShortComplex (shiftUpIter A p))
           (shiftUpShortComplex_shortExact (shiftUpIter A p)) n (n + 1) rfl ≫
         shiftUpIter_δ_G A (n + 1) p ≫ eqToHom (by congr 1; omega)
 
@@ -551,7 +552,7 @@ lemma shiftUpIter_δ_G_iso (A : Rep k G) (n p : ℕ) (hn : 0 < n) :
   | zero => rw [shiftUpIter_δ_G]; infer_instance
   | succ p ih =>
     rw [shiftUpIter_δ_G]
-    have h1 : IsIso (les_δ (shiftUpShortComplex_shortExact (shiftUpIter A p))
+    have h1 : IsIso (groupCohomology.δ (shiftUpShortComplex_shortExact (shiftUpIter A p))
         n (n + 1) rfl) := shiftUp_δ_G_iso _ n hn
     have h2 : IsIso (shiftUpIter_δ_G A (n + 1) p) := ih (n + 1) (Nat.succ_pos n)
     exact IsIso.comp_isIso' h1 (IsIso.comp_isIso' h2 inferInstance)
@@ -566,7 +567,7 @@ lemma shiftUpIter_δ_G_surjective (A : Rep k G) (p : ℕ) :
   | zero => rw [shiftUpIter_δ_G]; infer_instance
   | succ p _ =>
     rw [shiftUpIter_δ_G]
-    have h1 : Epi (les_δ (shiftUpShortComplex_shortExact (shiftUpIter A p))
+    have h1 : Epi (groupCohomology.δ (shiftUpShortComplex_shortExact (shiftUpIter A p))
         0 (0 + 1) rfl) := shiftUp_δ_G_surjective _
     have h2 : IsIso (shiftUpIter_δ_G A (0 + 1) p) := shiftUpIter_δ_G_iso A 1 p Nat.one_pos
     exact epi_comp' h1 (epi_comp' (IsSplitEpi.epi (f := shiftUpIter_δ_G A (0 + 1) p))
@@ -584,19 +585,19 @@ variable {k G : Type u} [CommRing k] [Group G]
 
 variable [Finite G]
 
-/-- **Whnf-safe shift-up SES bridge for `tateδ` naturality** (`cup-12-5-4-1-2`).
-The Tate connecting map `tateδ` is natural across the two shift-up short exact
+/-- **Whnf-safe shift-up SES bridge for `TateCohomology.δ` naturality** (`cup-12-5-4-1-2`).
+The Tate connecting map `TateCohomology.δ` is natural across the two shift-up short exact
 sequences `0 → A → Ind_G A → shiftUp A → 0` and `0 → B → Ind_G B → shiftUp B → 0`
 related by a `G`-module map `f : A ⟶ B`. This is the specialisation of
-`tateδ_naturality` to `F := shiftUpShortComplexHom f` (whose `τ₁ = f` and
+`TateCohomology.δ_naturality` to `F := shiftUpShortComplexHom f` (whose `τ₁ = f` and
 `τ₃ = shiftUpMap f`), stated and proven here in the Foundations layer.
 
 The statement is phrased in terms of the `ShortComplex`-morphism projections
 `(shiftUpShortComplexHom f).τ₁` / `.τ₃` (rather than `f` / `shiftUpMap f`
-directly) so that BOTH `tateδ` occurrences and BOTH `tateCohomologyFunctor.map`
+directly) so that BOTH `TateCohomology.δ` occurrences and BOTH `tateCohomologyFunctor.map`
 occurrences land on the *same syntactic* `shiftUpShortComplex _` component
 objects. This keeps elaboration of the statement a syntactic match against
-`tateδ_naturality` and avoids the ModuleCat/cokernel `whnf`/`isDefEq` blowup
+`TateCohomology.δ_naturality` and avoids the ModuleCat/cokernel `whnf`/`isDefEq` blowup
 triggered when `shiftUp _ = cokernel (shiftUpHom _)` and
 `(shiftUpShortComplex _).X₃` must be reconciled by defeq (as happens for the
 inline specialisation against associator-transported objects, documented in
@@ -606,11 +607,11 @@ form via the `@[simp]` projection lemmas `shiftUpShortComplexHom_τ₁` /
 `X₁ = A` / `X₃ = shiftUp _` reductions, not the deep cokernel defeq. -/
 -- blueprint.tex foundations:tate-les (Thm. 1.12): `δ` is natural.
 theorem tateδ_shiftUpShortComplex_naturality {A B : Rep k G} (f : A ⟶ B) (n : ℤ) :
-    tateδ (shiftUpShortComplex_shortExact A) n
+    TateCohomology.δ (shiftUpShortComplex_shortExact A) n
         ≫ (tateCohomologyFunctor (n + 1)).map (shiftUpShortComplexHom f).τ₁
       = (tateCohomologyFunctor n).map (shiftUpShortComplexHom f).τ₃
-          ≫ tateδ (shiftUpShortComplex_shortExact B) n :=
-  tateδ_naturality (shiftUpShortComplex_shortExact A)
+          ≫ TateCohomology.δ (shiftUpShortComplex_shortExact B) n :=
+  TateCohomology.δ_naturality (shiftUpShortComplex_shortExact A)
     (shiftUpShortComplex_shortExact B) (shiftUpShortComplexHom f) n
 
 /-- The defining short complex `0 → A₋₁ → Ind_G(A) → A → 0` (finite `G`), with
@@ -688,13 +689,13 @@ noncomputable def tateShiftUpStepIso (A : Rep k G) (H : Subgroup G) [Finite H]
   have hz2 : IsZero (tateCohomology (Rep.res H.subtype (ind A)) (n - 1 + 1)) :=
     isZero_tateCohomology_ind A H (n - 1 + 1)
   -- With both neighbours zero the connecting map at degree `n-1` is mono+epi.
-  have hmono : Mono (tateδ hSE (n - 1)) :=
-    (tate_exact₃ hSE (n - 1)).mono_g (hz1.eq_of_src _ _)
-  have hepi : Epi (tateδ hSE (n - 1)) :=
-    (tate_exact₁ hSE (n - 1)).epi_f (hz2.eq_of_tgt _ _)
-  haveI : IsIso (tateδ hSE (n - 1)) := isIso_of_mono_of_epi _
+  have hmono : Mono (TateCohomology.δ hSE (n - 1)) :=
+    (TateCohomology.exact₃ hSE (n - 1)).mono_g (hz1.eq_of_src _ _)
+  have hepi : Epi (TateCohomology.δ hSE (n - 1)) :=
+    (TateCohomology.exact₁ hSE (n - 1)).epi_f (hz2.eq_of_tgt _ _)
+  haveI : IsIso (TateCohomology.δ hSE (n - 1)) := isIso_of_mono_of_epi _
   -- Invert the connecting iso and correct the degree `(n-1)+1 = n`.
-  refine (eqToIso ?_).trans (asIso (tateδ hSE (n - 1))).symm
+  refine (eqToIso ?_).trans (asIso (TateCohomology.δ hSE (n - 1))).symm
   congr 1
   ring
 
@@ -720,9 +721,9 @@ noncomputable def tateShiftDownStepIso (A : Rep k G) (H : Subgroup G) [Finite H]
   -- so we thread the `Mono`/`Epi`/`IsIso` witnesses explicitly rather than via
   -- typeclass synthesis (which normalises only at reducible transparency).
   have hmono : Mono (TateCohomology.δ hSE n) :=
-    (tate_exact₃ hSE n).mono_g (hmidn.eq_zero_of_src _)
+    (TateCohomology.exact₃ hSE n).mono_g (hmidn.eq_zero_of_src _)
   have hepi : Epi (TateCohomology.δ hSE n) :=
-    (tate_exact₁ hSE n).epi_f (hmidn1.eq_zero_of_tgt _)
+    (TateCohomology.exact₁ hSE n).epi_f (hmidn1.eq_zero_of_tgt _)
   have hiso : IsIso (TateCohomology.δ hSE n) :=
     @isIso_of_mono_of_epi (ModuleCat k) _ _ _ _ (TateCohomology.δ hSE n) hmono hepi
   exact @asIso _ _ _ _ (TateCohomology.δ hSE n) hiso
@@ -3109,12 +3110,12 @@ noncomputable def tateShiftUpStepIso' (A : Rep k G) (n : ℤ) :
     isZero_tateCohomology_ind_full A (n - 1)
   have hz2 : IsZero (tateCohomology (ind A) (n - 1 + 1)) :=
     isZero_tateCohomology_ind_full A (n - 1 + 1)
-  have hmono : Mono (tateδ hSE (n - 1)) :=
-    (tate_exact₃ hSE (n - 1)).mono_g (hz1.eq_of_src _ _)
-  have hepi : Epi (tateδ hSE (n - 1)) :=
-    (tate_exact₁ hSE (n - 1)).epi_f (hz2.eq_of_tgt _ _)
-  haveI : IsIso (tateδ hSE (n - 1)) := isIso_of_mono_of_epi _
-  refine (eqToIso ?_).trans (asIso (tateδ hSE (n - 1))).symm
+  have hmono : Mono (TateCohomology.δ hSE (n - 1)) :=
+    (TateCohomology.exact₃ hSE (n - 1)).mono_g (hz1.eq_of_src _ _)
+  have hepi : Epi (TateCohomology.δ hSE (n - 1)) :=
+    (TateCohomology.exact₁ hSE (n - 1)).epi_f (hz2.eq_of_tgt _ _)
+  haveI : IsIso (TateCohomology.δ hSE (n - 1)) := isIso_of_mono_of_epi _
+  refine (eqToIso ?_).trans (asIso (TateCohomology.δ hSE (n - 1))).symm
   congr 1
   ring
 
@@ -3129,9 +3130,9 @@ noncomputable def tateShiftDownStepIso' (A : Rep k G) (n : ℤ) :
   have hmidn1 : IsZero (tateCohomology (ind A) (n + 1)) :=
     isZero_tateCohomology_ind_full A (n + 1)
   have hmono : Mono (TateCohomology.δ hSE n) :=
-    (tate_exact₃ hSE n).mono_g (hmidn.eq_zero_of_src _)
+    (TateCohomology.exact₃ hSE n).mono_g (hmidn.eq_zero_of_src _)
   have hepi : Epi (TateCohomology.δ hSE n) :=
-    (tate_exact₁ hSE n).epi_f (hmidn1.eq_zero_of_tgt _)
+    (TateCohomology.exact₁ hSE n).epi_f (hmidn1.eq_zero_of_tgt _)
   have hiso : IsIso (TateCohomology.δ hSE n) :=
     @isIso_of_mono_of_epi (ModuleCat k) _ _ _ _ (TateCohomology.δ hSE n) hmono hepi
   exact @asIso _ _ _ _ (TateCohomology.δ hSE n) hiso

@@ -32,7 +32,7 @@ no cocone — those are `profinite-cohom-1-2-2-2` / `profinite-cohom-1-2-2`).
   -- blueprint.tex sec:profinite-cohom (discrete `G`-modules) / profinite-cohom:colim
 
 * `CFT.ProfiniteCohomology.fixedRepTop A U` — the fixed submodule `A^U`
-  (`fixedRep A U`) equipped with the discrete topology, as an object of
+  (`Rep.quotientToInvariants A U`) equipped with the discrete topology, as an object of
   `Action (TopModuleCat k) (G ⧸ U)`, where `U` is open normal so `G ⧸ U` is finite
   and discrete.
   -- blueprint.tex profinite-cohom:colim (the modules `A^U` over `G/U`)
@@ -100,11 +100,11 @@ variable {G : Type u} [Group G] [TopologicalSpace G]
 discrete) equipped with the discrete topology, as an object of
 `Action (TopModuleCat k) (G ⧸ U)`. This is the topological model of the finite
 layer `A^U` used by continuous cohomology; the discrete `Rep k (G ⧸ U)`
-`fixedRep A (U : Subgroup G)` is fed through `discreteModel`. -/
+`Rep.quotientToInvariants A (U : Subgroup G)` is fed through `discreteModel`. -/
 -- blueprint.tex profinite-cohom:colim (the modules `A^U` over `G/U`)
 noncomputable def fixedRepTop (A : Rep k G) (U : OpenNormalSubgroup G) :
     TopRep k (G ⧸ (U : Subgroup G)) :=
-  discreteModel (fixedRep A (U : Subgroup G))
+  discreteModel (Rep.quotientToInvariants A (U : Subgroup G))
 
 /-- The carrier of `fixedRepTop A U` is discrete by construction. -/
 instance fixedRepTop_discreteTopology (A : Rep k G) (U : OpenNormalSubgroup G) :

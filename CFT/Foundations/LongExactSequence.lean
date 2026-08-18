@@ -26,9 +26,10 @@ Per `skeleton.md`, `foundations:les` is `reuse` over
 the input short exact sequence is a `ShortComplex.ShortExact` in `Rep k G`, the
 connecting map is `groupCohomology.δ`, exactness at the three consecutive spots
 is `mapShortComplex₁_exact` / `mapShortComplex₂_exact` / `mapShortComplex₃_exact`,
-and naturality of `δ` is `groupCohomology.δ_naturality`. This module simply
-re-exports those under the stable `CFT.Foundations` namespace; we do **not**
-re-derive the snake-lemma machinery.
+and naturality of `δ` is `groupCohomology.δ_naturality`. Those Mathlib names are
+used directly — this module used to re-export them under `CFT.Foundations`
+names, and no longer does; we do **not** re-derive the snake-lemma machinery.
+  -- blueprint.tex foundations:les (Thm. 1.7)
 
 The remaining clause of the blueprint theorem — anticommutativity of the two
 iterated connecting maps for a `3 × 3` commutative diagram with exact rows and
@@ -47,50 +48,6 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
   {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
-
-/-- The connecting homomorphism `δ : Hⁱ(G, C) → Hʲ(G, A)` (with `j = i + 1`)
-associated to a short exact sequence `0 → A → B → C → 0` of `G`-modules
-(here `A = X.X₁`, `B = X.X₂`, `C = X.X₃`).
-Thin re-export of `groupCohomology.δ`. -/
--- blueprint.tex foundations:les (Thm. 1.7): the connecting map δ
-noncomputable abbrev les_δ (i j : ℕ) (hij : i + 1 = j) :
-    groupCohomology X.X₃ i ⟶ groupCohomology X.X₁ j :=
-  groupCohomology.δ hX i j hij
-
-/-- Exactness of the long exact sequence at `Hⁱ(G, C)`, i.e. of
-`Hⁱ(G, B) → Hⁱ(G, C) →[δ] Hʲ(G, A)`. Re-export of
-`groupCohomology.mapShortComplex₃_exact`. -/
--- blueprint.tex foundations:les (Thm. 1.7): exactness at Hⁱ(C)
-theorem les_exact_at_X₃ {i j : ℕ} (hij : i + 1 = j) :
-    (groupCohomology.mapShortComplex₃ hX hij).Exact :=
-  groupCohomology.mapShortComplex₃_exact hX hij
-
-/-- Exactness of the long exact sequence at `Hⁱ(G, B)`, i.e. of
-`Hⁱ(G, A) → Hⁱ(G, B) → Hⁱ(G, C)`. Re-export of
-`groupCohomology.mapShortComplex₂_exact`. -/
--- blueprint.tex foundations:les (Thm. 1.7): exactness at Hⁱ(B)
-theorem les_exact_at_X₂ (hX : X.ShortExact) (i : ℕ) :
-    (groupCohomology.mapShortComplex₂ X i).Exact :=
-  groupCohomology.mapShortComplex₂_exact hX i
-
-/-- Exactness of the long exact sequence at `Hʲ(G, A)`, i.e. of
-`Hⁱ(G, C) →[δ] Hʲ(G, A) → Hʲ(G, B)`. Re-export of
-`groupCohomology.mapShortComplex₁_exact`. -/
--- blueprint.tex foundations:les (Thm. 1.7): exactness at Hʲ(A)
-theorem les_exact_at_X₁ {i j : ℕ} (hij : i + 1 = j) :
-    (groupCohomology.mapShortComplex₁ hX hij).Exact :=
-  groupCohomology.mapShortComplex₁_exact hX hij
-
-/-- Naturality of the connecting homomorphism: a morphism `F` of short exact
-sequences induces the commuting square
-`δ_{X1} ≫ Hʲ(F.τ₁) = Hⁱ(F.τ₃) ≫ δ_{X2}`,
-so `δ` is a natural transformation. Re-export of `groupCohomology.δ_naturality`. -/
--- blueprint.tex foundations:les (Thm. 1.7): δ is natural (the ladder commutes)
-theorem les_δ_naturality {X1 X2 : ShortComplex (Rep k G)} (hX1 : X1.ShortExact)
-    (hX2 : X2.ShortExact) (F : X1 ⟶ X2) (i j : ℕ) (hij : i + 1 = j) :
-    les_δ hX1 i j hij ≫ groupCohomology.map (.id G) F.τ₁ j
-      = groupCohomology.map (.id G) F.τ₃ i ≫ les_δ hX2 i j hij :=
-  groupCohomology.δ_naturality hX1 hX2 F i j hij
 
 /-!
 ## Anticommutativity of iterated `δ` for a `3 × 3` exact diagram

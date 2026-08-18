@@ -41,7 +41,7 @@ on `S.X₁` by the standard snake chase, carried out pointwise on value function
    (`negDegSeamPullback_spec`, `negDegSeamPullback_equivariant`).
 
 The cocycle property `IsCompleteResolutionCocycle S.X₁ n x'` and the class-level
-`tateδ` identity are handled in the sibling tasks
+`TateCohomology.δ` identity are handled in the sibling tasks
 `profinite-cup-1-1-1-1-3-2-2-1-2` and `-1-3`.
 
 blueprint.tex `cup:tate-explicit` (Prop. 2.14, case `p ≤ -2`);

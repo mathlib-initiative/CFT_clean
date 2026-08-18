@@ -159,17 +159,11 @@ lemma quotOfQuot_self (N : Subgroup G) [N.Normal] : quotOfQuot N N = ⊥ := by
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact hu
 
-/-- Noether's third isomorphism theorem `(G/H)/(F/H) ≃* G/F`, reused from
-Mathlib. This is the group identification underlying inflation transitivity. -/
--- blueprint.tex foundations:inf (Def. 1.15) — group identification (G/H)/(F/H)≅G/F
-noncomputable abbrev infTransEquiv : (G ⧸ H) ⧸ quotOfQuot H F ≃* G ⧸ F :=
-  QuotientGroup.quotientQuotientEquivQuotient H F h
-
 /-- Compatibility of the iterated quotient maps with `G ↠ G/F`:
 `e ∘ (mk' (F/H) ∘ mk' H) = mk' F` as a `MonoidHom` equality. -/
 -- blueprint.tex foundations:inf (Def. 1.15) — quotient-map compatibility
 theorem infTransEquiv_comp_mk'_mk' :
-    ((infTransEquiv H F h).toMonoidHom.comp
+    ((QuotientGroup.quotientQuotientEquivQuotient H F h).toMonoidHom.comp
         ((QuotientGroup.mk' (quotOfQuot H F)).comp (QuotientGroup.mk' H))) =
       QuotientGroup.mk' F := by
   ext x
@@ -245,21 +239,23 @@ set_option synthInstance.maxHeartbeats 800000 in
 -- maxHeartbeats override retired (hygiene-heartbeats-27-3): builds green at the
 -- 200000 default; only the synthInstance override (out of scope) is retained.
 /-- The coefficient identification as an isomorphism of `G ⧸ F`-representations:
-`res e.symm ((Aᴴ)^{F/H}) ≅ A^F`, where `e = infTransEquiv`. Its underlying linear
+`res e.symm ((Aᴴ)^{F/H}) ≅ A^F`, where `e = QuotientGroup.quotientQuotientEquivQuotient`. Its
+underlying linear
 map is `infTransCoeffLinearEquiv`, i.e. the identity on underlying vectors of
 `A`. This is the coefficient input to `groupCohomology.map` for inflation
 transitivity. -/
 noncomputable def infTransCoeffIso :
-    Rep.res (infTransEquiv H F h).symm.toMonoidHom
+    Rep.res (QuotientGroup.quotientQuotientEquivQuotient H F h).symm.toMonoidHom
         ((A.quotientToInvariants H).quotientToInvariants (quotOfQuot H F)) ≅
       A.quotientToInvariants F :=
   Rep.mkIso <| Representation.Equiv.mk (infTransCoeffLinearEquiv A H F h) <| by
     intro g
     refine QuotientGroup.induction_on g fun a => ?_
     ext x
-    have he : (infTransEquiv H F h).symm (a : G ⧸ F)
+    have he : (QuotientGroup.quotientQuotientEquivQuotient H F h).symm (a : G ⧸ F)
         = ((a : G ⧸ H) : (G ⧸ H) ⧸ quotOfQuot H F) := by
-      simp [infTransEquiv, QuotientGroup.quotientQuotientEquivQuotient]
+      simp [QuotientGroup.quotientQuotientEquivQuotient,
+        QuotientGroup.quotientQuotientEquivQuotient]
     simp [infTransCoeffLinearEquiv, Rep.quotientToInvariants, he,
       Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
       LinearMap.coe_restrict_apply]
@@ -279,16 +275,18 @@ through the third-isomorphism-theorem identifications of `foundations-7-2-1`.
 The left-hand composite has type
 `groupCohomology ((A^H)^{F/H}) n ⟶ groupCohomology A n`;
 the right-hand side transports `inf A F n` along the cohomology isomorphism `ε`
-induced by the group iso `e = infTransEquiv` and the coefficient Rep iso
+induced by the group iso `e = QuotientGroup.quotientQuotientEquivQuotient` and the coefficient Rep
+iso
 `infTransCoeffIso`. -/
 -- blueprint.tex foundations:inf (Def. 1.15) — transitivity of inflation
 theorem inf_trans (n : ℕ) :
     inf (A.quotientToInvariants H) (quotOfQuot H F) n ≫ inf A H n
-      = groupCohomology.map (infTransEquiv H F h).symm.toMonoidHom
+      = groupCohomology.map (QuotientGroup.quotientQuotientEquivQuotient H F h).symm.toMonoidHom
           (infTransCoeffIso A H F h).hom n ≫ inf A F n := by
   -- Group-hom compatibility: `mk'(F/H) ∘ mk' H = e.symm ∘ mk' F`.
   have hf : (QuotientGroup.mk' (quotOfQuot H F)).comp (QuotientGroup.mk' H)
-      = (infTransEquiv H F h).symm.toMonoidHom.comp (QuotientGroup.mk' F) := by
+      = (QuotientGroup.quotientQuotientEquivQuotient H F h).symm.toMonoidHom.comp
+        (QuotientGroup.mk' F) := by
     rw [← infTransEquiv_comp_mk'_mk' H F h]
     ext x
     simp
@@ -304,7 +302,8 @@ section CoinfTransitivity
 
 The homology-level coinflation-composition helper (`profinite-cohom-3-4-3-3-1-2`)
 transports the two-step coinflation output `groupHomology ((A_W)_{V/W}) n`
-(over `(G/W)/(V/W)`) across `infTransEquiv W V h : (G/W)/(V/W) ≃* G/V` and a
+(over `(G/W)/(V/W)`) across `QuotientGroup.quotientQuotientEquivQuotient W V h : (G/W)/(V/W) ≃* G/V`
+and a
 *coefficient* identification `(A_W)_{V/W} ≅ A_V`. This is the coinvariants
 analogue of `infTransCoeffIso` above (which only exists for *invariants*).
 
@@ -425,7 +424,8 @@ lemma infCoinvCoeffLinearEquiv_symm_apply
 -- make instance search and defeq checking heavy, so we raise the heartbeat
 -- limits for this single equivariance proof (as `infTransCoeffIso` does).
 -- Direction note: we build `res e.toMonoidHom (A_V) ≅ (A_W)_{V/W}` with
--- `e = infTransEquiv W V h`, matching the `φ : res e.toMonoidHom B ≅ A`
+-- `e = QuotientGroup.quotientQuotientEquivQuotient W V h`, matching the `φ : res e.toMonoidHom B ≅
+-- A`
 -- convention of `groupHomologyIsoOfCompatiblePair` used by the consumer
 -- `coinflationHomology_comp` (`profinite-cohom-3-4-3-3-1-2`). The opposite
 -- orientation is `(infCoinvCoeffIso …).symm`.
@@ -434,11 +434,13 @@ set_option synthInstance.maxHeartbeats 800000 in
 -- 200000 default; only the synthInstance override (out of scope) is retained.
 set_option backward.isDefEq.respectTransparency false in
 /-- The coefficient identification as an isomorphism of `(G/W)/(V/W)`-representations:
-`res e.toMonoidHom (A_V) ≅ (A_W)_{V/W}`, where `e = infTransEquiv W V h`. Its
+`res e.toMonoidHom (A_V) ≅ (A_W)_{V/W}`, where `e = QuotientGroup.quotientQuotientEquivQuotient W V
+h`. Its
 underlying linear map is `infCoinvCoeffLinearEquiv`. Coinvariants analogue of
 `infTransCoeffIso`. -/
 noncomputable def infCoinvCoeffIso :
-    Rep.res (infTransEquiv W V h).toMonoidHom (A.quotientToCoinvariants V) ≅
+    Rep.res (QuotientGroup.quotientQuotientEquivQuotient W V h).toMonoidHom
+      (A.quotientToCoinvariants V) ≅
       (A.quotientToCoinvariants W).quotientToCoinvariants (quotOfQuot W V) :=
   Rep.mkIso <| Representation.Equiv.mk (infCoinvCoeffLinearEquiv A W V h) <| by
     intro g
@@ -446,15 +448,16 @@ noncomputable def infCoinvCoeffIso :
     refine QuotientGroup.induction_on b fun a => ?_
     refine LinearMap.ext fun z => ?_
     refine Coinvariants.induction_on z fun x => ?_
-    have he : (infTransEquiv W V h)
+    have he : (QuotientGroup.quotientQuotientEquivQuotient W V h)
         ((QuotientGroup.mk' W a : G ⧸ W) : (G ⧸ W) ⧸ quotOfQuot W V)
         = (QuotientGroup.mk' V a : G ⧸ V) := by
-      simp [infTransEquiv, QuotientGroup.quotientQuotientEquivQuotient,
+      simp [QuotientGroup.quotientQuotientEquivQuotient,
+        QuotientGroup.quotientQuotientEquivQuotient,
         QuotientGroup.mk'_apply]
     -- LHS: forward of the `A_V`-action; RHS: the `V/W`-action of the forward.
     change infCoinvForward A W V
           ((A.quotientToCoinvariants V).ρ
-            ((infTransEquiv W V h)
+            ((QuotientGroup.quotientQuotientEquivQuotient W V h)
               ((QuotientGroup.mk' W a : G ⧸ W) : (G ⧸ W) ⧸ quotOfQuot W V))
             (Coinvariants.mk (A.ρ.comp V.subtype) x))
         = ((A.quotientToCoinvariants W).quotientToCoinvariants (quotOfQuot W V)).ρ
@@ -483,7 +486,8 @@ needed to *state* clause (3) of `foundations:change-compat`
   of `G/V` (the target group of `res^{G/V}_{U/V}`);
 * a **coefficient** identification of `(A^V)|_{U/V}` with `(A|_U)^V`.
 
-These are the subgroup-analogues of `infTransEquiv` / `infTransCoeffIso` above:
+These are the subgroup-analogues of `QuotientGroup.quotientQuotientEquivQuotient` /
+`infTransCoeffIso` above:
 there `H ≤ F` are *both* normal and one uses Noether's third isomorphism
 theorem; here only `V` is normal and `U` is an arbitrary intermediate subgroup,
 so the group identification is Noether's *first* isomorphism theorem for
@@ -520,7 +524,7 @@ theorem quotSubgroupHom_range : (quotSubgroupHom V U).range = quotOfQuot V U := 
 /-- **Group identification** (Noether's first isomorphism theorem): the source
 group `U ⧸ V.subgroupOf U` of `inf^{U/V}_U` is canonically isomorphic to the
 subgroup `U/V = quotOfQuot V U ⊆ G/V`. This is the subgroup-analogue of
-`infTransEquiv`. -/
+`QuotientGroup.quotientQuotientEquivQuotient`. -/
 -- blueprint.tex foundations:change-compat (Prop.) — group identification U/V ≅ quotOfQuot V U
 noncomputable def quotEquivQuotOfQuot : U ⧸ V.subgroupOf U ≃* ↥(quotOfQuot V U) :=
   (QuotientGroup.quotientMulEquivOfEq (quotSubgroupHom_ker V U).symm).trans

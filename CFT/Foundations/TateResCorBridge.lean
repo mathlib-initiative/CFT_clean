@@ -757,7 +757,7 @@ theorem tateRes_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   have hmap : HomologicalComplex.homologyMap (restrictedRes A H) (n : ℤ)
       = (tateCohomologyFunctor (n : ℤ)).map
           ((Rep.resCoindAdjunction k H.subtype).unit.app A) := by
-    simp only [restrictedRes, tateCohomologyFunctor, _root_.tateCohomologyFunctor,
+    simp only [restrictedRes, _root_.tateCohomologyFunctor,
       Functor.comp_map, HomologicalComplex.homologyFunctor_map, tateComplexFunctor_map]
   -- Assemble in the coinduced-module vocabulary.  Term-mode associativity steps
   -- sidestep the `groupCohomology X n` vs `(groupCohomology.functor k G n).obj X`
@@ -873,7 +873,7 @@ theorem tateCor_iso_bridge (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   -- the trace (`restrictedCor = tateComplex.map (coindResTrace)`).
   have hmap : HomologicalComplex.homologyMap (restrictedCor A H) (n : ℤ)
       = (tateCohomologyFunctor (n : ℤ)).map (coindResTrace A H) := by
-    simp only [restrictedCor, tateCohomologyFunctor, _root_.tateCohomologyFunctor,
+    simp only [restrictedCor, _root_.tateCohomologyFunctor,
       Functor.comp_map, HomologicalComplex.homologyFunctor_map, tateComplexFunctor_map]
   -- Assemble the identity in the coinduced-module vocabulary.  Term-mode associativity
   -- steps sidestep the `groupCohomology X n` vs `(groupCohomology.functor k G n).obj X`
@@ -972,8 +972,8 @@ Stated entirely in the `S.X₃`/`S.X₁` vocabulary so the assembly is pure
 theorem tateResCor_comp_tateδ {S : ShortComplex (Rep.{u} k G)} (hS : S.ShortExact)
     (H : Subgroup G) [Finite ↥H] (n : ℤ) :
     (tateCor S.X₃ H n ≫ tateRes S.X₃ H n)
-        ≫ tateδ (restrictedShortComplex_shortExact hS H) n
-      = tateδ (restrictedShortComplex_shortExact hS H) n
+        ≫ TateCohomology.δ (restrictedShortComplex_shortExact hS H) n
+      = TateCohomology.δ (restrictedShortComplex_shortExact hS H) n
           ≫ (tateCor S.X₁ H (n + 1) ≫ tateRes S.X₁ H (n + 1)) := by
   have hres := tateRes_comp_tateδ hS H n
   have hcor := tateδ_comp_tateCor hS H n
@@ -1013,7 +1013,8 @@ theorem tateResCorComp_tateShiftDownStep_naturality (A : Rep.{u} k G) (H : Subgr
   -- The step iso's forward map is the restricted-SES δ over `H` (defeq via
   -- proof-irrelevance of `ShortComplex.ShortExact`).
   have hbridge : (tateShiftDownStepIso A H n).hom
-      = tateδ (restrictedShortComplex_shortExact (shiftDownShortComplex_shortExact A) H) n :=
+      = TateCohomology.δ (restrictedShortComplex_shortExact
+        (shiftDownShortComplex_shortExact A) H) n :=
     rfl
   -- Specialise the generic composite δ-commutation to the shift SES, then rewrite
   -- the `S.X₃`/`S.X₁` projections to `A`/`shiftDown A` STRUCTURALLY with the `rfl`

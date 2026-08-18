@@ -45,9 +45,9 @@ where `coinf` is *coinflation on homology* and `N_U : A_U → A^U` is the
 
 Everything is stated for a general finite group `G`, so the *general* transition
 map of `\label{profinite-cohom:deflation}` — over the finite group `G/V` with
-normal subgroup `U/V` and coefficients `A^V` (`fixedRep A V`) — is obtained by
-specialising `G := G/V`, `A := fixedRep A V`, `U := U/V`; the blueprint identity
-`(A^V)^{U/V} = A^U` then matches the target `fixedRep A U`. The special case
+normal subgroup `U/V` and coefficients `A^V` (`Rep.quotientToInvariants A V`) — is obtained by
+specialising `G := G/V`, `A := Rep.quotientToInvariants A V`, `U := U/V`; the blueprint identity
+`(A^V)^{U/V} = A^U` then matches the target `Rep.quotientToInvariants A U`. The special case
 `V = 1` is the displayed `G`, `U`, `A` statement.
 
 ## Main definitions
@@ -56,7 +56,7 @@ specialising `G := G/V`, `A := fixedRep A V`, `U := U/V`; the blueprint identity
   `∑_{τ ∈ U} ρ(τ) : A → A`.
 * `CFT.ProfiniteCohomology.coeffNorm A U` — the **coefficient norm**
   `N_U : A_U → A^U`, a morphism of `G/U`-representations from the `U`-coinvariants
-  `quotientToCoinvariants A U` to the `U`-invariants `A^U = fixedRep A U`.
+  `quotientToCoinvariants A U` to the `U`-invariants `A^U = Rep.quotientToInvariants A U`.
   -- blueprint.tex profinite-cohom:deflation (clause (i), the norm `N_U`)
 * `CFT.ProfiniteCohomology.coinflationHomology A U n` — **coinflation on homology**
   `Hₙ(G, A) ⟶ Hₙ(G/U, A_U)`, the thin wrapper over Mathlib's
@@ -67,7 +67,7 @@ specialising `G := G/V`, `A := fixedRep A V`, `U := U/V`; the blueprint identity
 
 * `Representation.Coinvariants`, `Rep.quotientToCoinvariants`
   (`Mathlib/RepresentationTheory/Coinvariants.lean`) for `A_U`;
-* `Representation.invariants`, `Rep.quotientToInvariants` (= `fixedRep`,
+* `Representation.invariants`, `Rep.quotientToInvariants` (= `Rep.quotientToInvariants`,
   `Mathlib/RepresentationTheory/Invariants.lean`) for `A^U`
   (`\label{foundations:H0}`);
 * `groupHomology.coinfNatTrans` / `groupHomology.map`
@@ -136,13 +136,13 @@ noncomputable def normToInvariants :
 /-- The **coefficient norm** `N_U : A_U → A^U` of `\label{profinite-cohom:deflation}`
 clause (i): it factors the multiplication `∑_{τ ∈ U} τ` through the
 `U`-coinvariants `A_U = A / I_U A` (`quotientToCoinvariants A U`) and lands in the
-`U`-invariants `A^U` (`fixedRep A U`, `\label{foundations:H0}`). Delivered as a
+`U`-invariants `A^U` (`Rep.quotientToInvariants A U`, `\label{foundations:H0}`). Delivered as a
 morphism of representations of `G/U`. The general layer form `N_{U/V} :
-(A^V)_{U/V} → A^U` is this applied to `A := fixedRep A V` (`U := U/V`), using
+(A^V)_{U/V} → A^U` is this applied to `A := Rep.quotientToInvariants A V` (`U := U/V`), using
 `(A^V)^{U/V} = A^U`. -/
 -- blueprint.tex profinite-cohom:deflation (clause (i): coefficient norm N_U : A_U → A^U)
 noncomputable def coeffNorm :
-    quotientToCoinvariants A U ⟶ fixedRep A U :=
+    quotientToCoinvariants A U ⟶ Rep.quotientToInvariants A U :=
   Rep.ofHom
     { toLinearMap :=
         Coinvariants.lift (A.ρ.comp U.subtype) (normToInvariants A U) fun u =>
@@ -172,7 +172,7 @@ induced by the projection `G ↠ G/U` together with the coinvariant projection
 `A → A_U`. Thin wrapper over Mathlib's `groupHomology.coinfNatTrans`.
 
 The general layer form `coinf : Hⱼ(G/V, A^V) → Hⱼ(G/U, (A^V)_{U/V})` is this
-applied to `A := fixedRep A V` and the normal subgroup `U/V ≤ G/V`. -/
+applied to `A := Rep.quotientToInvariants A V` and the normal subgroup `U/V ≤ G/V`. -/
 -- blueprint.tex profinite-cohom:deflation (clause (i): coinflation on homology)
 noncomputable def coinflationHomology :
     groupHomology A n ⟶ groupHomology (quotientToCoinvariants A U) n :=
@@ -290,7 +290,7 @@ chain `W ≤ V`.** The two successive layer coinflations
   `coinf : Hₙ(G/W, A_W) → Hₙ((G/W)/(V/W), (A_W)_{V/W})`,
 
 transported to `Hₙ(G/V, A_V)` through the third-isomorphism change-of-group
-identification `groupHomologyIsoOfCompatiblePair (infTransEquiv W V h)
+identification `groupHomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient W V h)
 (infCoinvCoeffIso A W V h)` (the group iso `(G/W)/(V/W) ≃* G/V` of Noether's
 third theorem together with the coinvariants coefficient identification
 `(A_W)_{V/W} ≅ A_V`), equals the single coinflation `coinf : Hₙ(G, A) →
@@ -298,7 +298,8 @@ Hₙ(G/V, A_V)`.
 
 Proof: unfold each coinflation to `groupHomology.map (mk') (toCoinvariantsMkQ)`
 (`coinflationHomology_eq`) and the change-of-group iso to
-`groupHomology.map (infTransEquiv W V h) (infCoinvCoeffIso A W V h).inv`
+`groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient W V h) (infCoinvCoeffIso A W V
+h).inv`
 (`groupHomologyIsoOfCompatiblePair_hom`), fuse the three `map`s with
 `groupHomology.map_comp`, rewrite the composite group hom
 `e ∘ (mk'_{V/W} ∘ mk'_W) = mk'_V` (`infTransEquiv_comp_mk'_mk'`), and check the
@@ -309,7 +310,7 @@ vectors (`x ↦ mk_V x`, via `infCoinvInverse_mk_mk`). -/
 theorem coinflationHomology_comp :
     coinflationHomology A W n
         ≫ coinflationHomology (A.quotientToCoinvariants W) (quotOfQuot W V) n
-        ≫ (groupHomologyIsoOfCompatiblePair (infTransEquiv W V h)
+        ≫ (groupHomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient W V h)
             (infCoinvCoeffIso A W V h) n).hom
       = coinflationHomology A V n := by
   rw [coinflationHomology_eq, coinflationHomology_eq, coinflationHomology_eq,
@@ -463,10 +464,10 @@ map on Tate cohomology is assembled (via `profinite-cohom:homology-duality`,
 `Ĥⁱ ≅ Hₙ` with `n = -i-1 ≥ 1`).
 
 The general layer form `Hₙ(G/V, A^V) ⟶ Hₙ(G/U, A^U)` with norm `N_{U/V}` is
-this applied to `A := fixedRep A V` and `U := U/V`, using `(A^V)^{U/V} = A^U`. -/
+this applied to `A := Rep.quotientToInvariants A V` and `U := U/V`, using `(A^V)^{U/V} = A^U`. -/
 -- blueprint.tex profinite-cohom:deflation (clause (i): coinf followed by (N_U)_*)
 noncomputable def deflationHomology :
-    groupHomology A n ⟶ groupHomology (fixedRep A U) n :=
+    groupHomology A n ⟶ groupHomology (Rep.quotientToInvariants A U) n :=
   coinflationHomology A U n ≫ (groupHomology.functor k (G ⧸ U) n).map (coeffNorm A U)
 
 lemma deflationHomology_eq :
@@ -491,7 +492,7 @@ lemma deflationHomology_as_map (B : Rep k G) (U : Subgroup G) [U.Normal]
   -- Providing the middle representation `quotientToCoinvariants B U` explicitly
   -- avoids an expensive `isDefEq` inversion of `res` in `map_comp`.
   exact (@groupHomology.map_comp k _ G (G ⧸ U) (G ⧸ U) _ _ _
-    B (B.quotientToCoinvariants U) (fixedRep B U) (QuotientGroup.mk' U)
+    B (B.quotientToCoinvariants U) (Rep.quotientToInvariants B U) (QuotientGroup.mk' U)
     (MonoidHom.id (G ⧸ U)) (Rep.toCoinvariantsMkQ B U) (coeffNorm B U) m).symm
 
 end DeflationHomology
@@ -513,17 +514,18 @@ for `i = -(n+1)` with `n ≥ 1`. Under the homology–duality identification
 `Ĥⁱ(G, A) ≅ Hₙ(G, A)` (`tateNegIsoHomology`, `Θ^{-n-1} ≅ Hₙ`) on both sides,
 this is the deflation on homology `deflationHomology` (coinflation followed by
 the coefficient norm). The general layer form over `G/V` with coefficients
-`A^V` is obtained by specialising `A := fixedRep A V`, `U := U/V`. -/
+`A^V` is obtained by specialising `A := Rep.quotientToInvariants A V`, `U := U/V`. -/
 -- blueprint.tex profinite-cohom:deflation (clause (i): degrees i ≤ -2)
 noncomputable def deflationTateNeg (m : ℤ) (n : ℕ) (hmn : m = -(n + 1)) [NeZero n] :
-    (tateCohomologyFunctor m).obj A ⟶ (tateCohomologyFunctor m).obj (fixedRep A U) :=
+    (tateCohomologyFunctor m).obj A ⟶
+      (tateCohomologyFunctor m).obj (Rep.quotientToInvariants A U) :=
   (tateNegIsoHomology A m n hmn).hom ≫ deflationHomology A U n ≫
-    (tateNegIsoHomology (fixedRep A U) m n hmn).inv
+    (tateNegIsoHomology (Rep.quotientToInvariants A U) m n hmn).inv
 
 lemma deflationTateNeg_eq (m : ℤ) (n : ℕ) (hmn : m = -(n + 1)) [NeZero n] :
     deflationTateNeg A U m n hmn =
       (tateNegIsoHomology A m n hmn).hom ≫ deflationHomology A U n ≫
-        (tateNegIsoHomology (fixedRep A U) m n hmn).inv :=
+        (tateNegIsoHomology (Rep.quotientToInvariants A U) m n hmn).inv :=
   rfl
 
 end DeflationTateNeg
@@ -535,7 +537,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
 
 -- `G/U` is finite because `G` is; pin the same `Fintype.ofFinite` instance used
 -- throughout the deflation development so that `modifiedHomologyZeroIsoTateNegOne
--- (fixedRep A U)` resolves to a single instance and its `hom`/`inv` cancel on
+-- (Rep.quotientToInvariants A U)` resolves to a single instance and its `hom`/`inv` cancel on
 -- the nose in the degree-`(-1)` conjugation/telescoping lemmas.
 noncomputable instance : Fintype (G ⧸ U) := Fintype.ofFinite _
 
@@ -546,8 +548,8 @@ noncomputable instance : Fintype (G ⧸ U) := Fintype.ofFinite _
 omit [Finite G] [Finite U] in
 /-- Coercion of the coefficient norm's target action: for `g : G`, the action of
 `ḡ = g mod U` on `A^U` is `A.ρ g` on underlying vectors (`ofQuotient`/`subrepresentation`). -/
-lemma fixedRep_rho_coe (g : G) (v : (fixedRep A U).V) :
-    (((fixedRep A U).ρ (g : G ⧸ U)) v : A.V) = A.ρ g (v : A.V) :=
+lemma fixedRep_rho_coe (g : G) (v : (Rep.quotientToInvariants A U).V) :
+    (((Rep.quotientToInvariants A U).ρ (g : G ⧸ U)) v : A.V) = A.ρ g (v : A.V) :=
   rfl
 
 -- `[Finite G]` `omit`-ted: this coercion identity is definitional, so it is usable
@@ -566,7 +568,7 @@ layer norm), so `N_G a = 0` implies `N_{G/U}(N_U a) = 0`.
 into `{}_{N_{G/U}}A^U`.) -/
 -- blueprint.tex profinite-cohom:deflation (clause (iii): N_U carries {}_{N_G}A → {}_{N_{G/U}}A^U)
 theorem normToInvariants_mem_normKer (c : normKer A) :
-    normToInvariants A U (c : A.V) ∈ normKer (fixedRep A U) := by
+    normToInvariants A U (c : A.V) ∈ normKer (Rep.quotientToInvariants A U) := by
   classical
   rw [normKer, LinearMap.mem_ker]
   apply Subtype.ext
@@ -580,7 +582,7 @@ theorem normToInvariants_mem_normKer (c : normKer A) :
   rw [← Fintype.sum_fiberwise (QuotientGroup.mk : G → G ⧸ U) (fun g => A.ρ g (c : A.V))]
   refine Finset.sum_congr rfl fun q _ => ?_
   obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective q
-  -- `((fixedRep).ρ q (N_U c) : A) = A.ρ g₀ (N_U c) = ∑_{τ ∈ U} A.ρ (g₀ τ) c`.
+  -- `((Rep.quotientToInvariants).ρ q (N_U c) : A) = A.ρ g₀ (N_U c) = ∑_{τ ∈ U} A.ρ (g₀ τ) c`.
   rw [fixedRep_rho_coe, normToInvariants_coe, normEndo_apply, map_sum]
   -- bijection `U ≃ {h // h ≡ g₀}`, `τ ↦ g₀ τ`.
   let : Fintype (↥U) := Fintype.ofFinite _
@@ -606,14 +608,14 @@ theorem normToInvariants_mem_normKer (c : normKer A) :
 clause (iii)). -/
 -- blueprint.tex profinite-cohom:deflation (clause (iii): N_U : {}_{N_G}A → {}_{N_{G/U}}A^U)
 noncomputable def coeffNormNormKer :
-    normKer A →ₗ[k] normKer (fixedRep A U) :=
+    normKer A →ₗ[k] normKer (Rep.quotientToInvariants A U) :=
   LinearMap.codRestrict _ ((normToInvariants A U).comp (normKer A).subtype)
     (normToInvariants_mem_normKer A U)
 
 /-- Underlying-vector value of `coeffNormNormKer`: on `A.V` it is the norm
 endomorphism `N_U = ∑_{τ ∈ U} A.ρ τ`. -/
 lemma coeffNormNormKer_coe (x : normKer A) :
-    ((coeffNormNormKer A U x : (fixedRep A U).V) : A.V) = normEndo A U (x : A.V) :=
+    ((coeffNormNormKer A U x : (Rep.quotientToInvariants A U).V) : A.V) = normEndo A U (x : A.V) :=
   rfl
 
 omit [Finite G] in
@@ -621,12 +623,14 @@ omit [Finite G] in
 `I_{G/U}(A^U)` at the level of underlying modules: `N_U(σ·a - a) = ρ̄(σ̄)(N_U a) - N_U a`. -/
 lemma normToInvariants_coinvariantsKer_le :
     Representation.Coinvariants.ker A.ρ ≤
-      (Representation.Coinvariants.ker (fixedRep A U).ρ).comap (normToInvariants A U) := by
+      (Representation.Coinvariants.ker (Rep.quotientToInvariants A U).ρ).comap
+        (normToInvariants A U) := by
   rw [Representation.Coinvariants.ker, Submodule.span_le]
   rintro _ ⟨⟨g, a⟩, rfl⟩
   rw [SetLike.mem_coe, Submodule.mem_comap]
   have key : normToInvariants A U (A.ρ g a - a)
-      = (fixedRep A U).ρ (g : G ⧸ U) (normToInvariants A U a) - normToInvariants A U a := by
+      = (Rep.quotientToInvariants A U).ρ (g : G ⧸ U)
+        (normToInvariants A U a) - normToInvariants A U a := by
     apply Subtype.ext
     rw [AddSubgroupClass.coe_sub, fixedRep_rho_coe]
     simp only [normToInvariants_coe]
@@ -641,12 +645,12 @@ I_{G/U}A^U`. Stated as the `Submodule.mapQ` compatibility condition. -/
 -- blueprint.tex profinite-cohom:deflation (clause (iii): N_U carries I_G A → I_{G/U}A^U)
 theorem coeffNormNormKer_augmentation_le :
     (Representation.Coinvariants.ker A.ρ).comap (normKer A).subtype ≤
-      ((Representation.Coinvariants.ker (fixedRep A U).ρ).comap
-          (normKer (fixedRep A U)).subtype).comap (coeffNormNormKer A U) := by
+      ((Representation.Coinvariants.ker (Rep.quotientToInvariants A U).ρ).comap
+          (normKer (Rep.quotientToInvariants A U)).subtype).comap (coeffNormNormKer A U) := by
   intro c hc
   rw [Submodule.mem_comap] at hc ⊢
   rw [Submodule.mem_comap]
-  -- `(coeffNormNormKer A U c : (fixedRep).V) = normToInvariants A U (c : A.V)`.
+  -- `(coeffNormNormKer A U c : (Rep.quotientToInvariants).V) = normToInvariants A U (c : A.V)`.
   exact normToInvariants_coinvariantsKer_le A U hc
 
 /-- **Deflation on Tate cohomology in degree `-1`**
@@ -661,14 +665,15 @@ coefficient norm `N_U : A → A^U` (`coeffNorm`/`normToInvariants`), which carri
 `{}_{N_G}A` into `{}_{N_{G/U}}A^U` (`normToInvariants_mem_normKer`) and `I_G A`
 into `I_{G/U}A^U` (`coeffNormNormKer_augmentation_le`). The load-bearing arrow
 direction is source `G`, target `G/U`. The general layer form over `G/V` with
-coefficients `A^V` is obtained by specialising `A := fixedRep A V`, `U := U/V`. -/
+coefficients `A^V` is obtained by specialising `A := Rep.quotientToInvariants A V`, `U := U/V`. -/
 -- blueprint.tex profinite-cohom:deflation (clause (iii): degree -1)
 noncomputable def deflationTateNegOne :
-    (tateCohomologyFunctor (-1)).obj A ⟶ (tateCohomologyFunctor (-1)).obj (fixedRep A U) :=
+    (tateCohomologyFunctor (-1)).obj A ⟶
+      (tateCohomologyFunctor (-1)).obj (Rep.quotientToInvariants A U) :=
   (modifiedHomologyZeroIsoTateNegOne A).inv ≫
     ModuleCat.ofHom
       (Submodule.mapQ _ _ (coeffNormNormKer A U) (coeffNormNormKer_augmentation_le A U)) ≫
-    (modifiedHomologyZeroIsoTateNegOne (fixedRep A U)).hom
+    (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U)).hom
 
 /-- Over `⊥` the coefficient norm on norm kernels
 `coeffNormNormKer A ⊥ : {}_{N_G}A → {}_{N_{G/⊥}}(A^⊥)` is, on underlying vectors,
@@ -677,7 +682,8 @@ the identity — i.e. it is exactly the canonical coefficient identification
 (Faithfulness support for `deflationTateNegOne_bot`.) -/
 -- blueprint.tex profinite-cohom:deflation (clause (iii): trivial layer, coeff norm = id)
 lemma coeffNormNormKer_bot_coe (c : normKer A) :
-    ((coeffNormNormKer A (⊥ : Subgroup G) c : (fixedRep A (⊥ : Subgroup G)).V) : A.V)
+    ((coeffNormNormKer A (⊥ : Subgroup G) c : (Rep.quotientToInvariants A
+      (⊥ : Subgroup G)).V) : A.V)
       = (c : A.V) := by
   change (normToInvariants A (⊥ : Subgroup G) (c : A.V) : A.V) = (c : A.V)
   rw [normToInvariants_coe, normEndo_bot]
@@ -704,7 +710,7 @@ theorem deflationTateNegOne_bot :
         ModuleCat.ofHom
           (Submodule.mapQ _ _ (coeffNormNormKer A (⊥ : Subgroup G))
             (coeffNormNormKer_augmentation_le A (⊥ : Subgroup G))) ≫
-        (modifiedHomologyZeroIsoTateNegOne (fixedRep A (⊥ : Subgroup G))).hom :=
+        (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A (⊥ : Subgroup G))).hom :=
   rfl
 
 end DeflationTateNegOne
@@ -1028,7 +1034,7 @@ for `h` (with the restricted action `(res M).ρ ḡ = M.ρ ḡ`) together with
 `rho_comp_normEndo`. -/
 -- blueprint.tex profinite-cohom:deflation-chain ((N_U)_* on Hom terms)
 noncomputable def normAdjMor {M : Rep k (G ⧸ U)}
-    (h : Rep.res (QuotientGroup.mk' U) M ⟶ A) : M ⟶ fixedRep A U :=
+    (h : Rep.res (QuotientGroup.mk' U) M ⟶ A) : M ⟶ Rep.quotientToInvariants A U :=
   Rep.ofHom
     { toLinearMap := (normToInvariants A U).comp h.hom.toLinearMap
       isIntertwining' := fun q => by
@@ -1050,7 +1056,7 @@ lemma normAdjMor_hom_apply {M : Rep k (G ⧸ U)}
 `Hom_G(res_{G↠G/U} M, A) →ₗ[k] Hom_{G/U}(M, A^U)`. -/
 -- blueprint.tex profinite-cohom:deflation-chain ((N_U)_* as a k-linear map on Hom)
 noncomputable def normAdj {M : Rep k (G ⧸ U)} :
-    (Rep.res (QuotientGroup.mk' U) M ⟶ A) →ₗ[k] (M ⟶ fixedRep A U) where
+    (Rep.res (QuotientGroup.mk' U) M ⟶ A) →ₗ[k] (M ⟶ Rep.quotientToInvariants A U) where
   toFun h := normAdjMor A U h
   map_add' h₁ h₂ := by
     apply Rep.hom_ext
@@ -1106,7 +1112,7 @@ factor `|U|`.  The coefficient norm belongs on the `z`/homology side, matching
 the blueprint pair `(α_{-i}^*, (N_U)_*)`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (chain-level def = corestrict(f ∘ α))
 noncomputable def alphaCompMor (i : ℕ) (f : negTerm k G i ⟶ A) :
-    negTerm k (G ⧸ U) i ⟶ fixedRep A U :=
+    negTerm k (G ⧸ U) i ⟶ Rep.quotientToInvariants A U :=
   Rep.ofHom
     { toLinearMap :=
         LinearMap.codRestrict _ (f.hom.toLinearMap ∘ₗ alphaNegD U i)
@@ -1134,7 +1140,7 @@ lemma alphaCompMor_coe (i : ℕ) (f : negTerm k G i ⟶ A) (x : MonoidAlgebra k 
 norm `N_U` is deliberately *not* applied here (see `alphaCompMor`). -/
 -- blueprint.tex profinite-cohom:deflation-chain (deflation cochain map, degree -i)
 noncomputable def deflHomDeg (i : ℕ) :
-    (negTerm k G i ⟶ A) →ₗ[k] (negTerm k (G ⧸ U) i ⟶ fixedRep A U) where
+    (negTerm k G i ⟶ A) →ₗ[k] (negTerm k (G ⧸ U) i ⟶ Rep.quotientToInvariants A U) where
   toFun f := alphaCompMor A U i f
   map_add' f g := by
     apply Rep.hom_ext
@@ -1179,12 +1185,12 @@ lemma normAdjMor_naturality {M N : Rep k (G ⧸ U)}
 omit [Finite ↥U] in
 -- blueprint.tex profinite-cohom:deflation-chain (def is a cochain map on τ_{≤-2})
 theorem deflCochain_comm (i : ℕ) :
-    ModuleCat.ofHom (deflHomDeg A U (i + 1 + 2)) ≫ truncHomD (fixedRep A U) i
+    ModuleCat.ofHom (deflHomDeg A U (i + 1 + 2)) ≫ truncHomD (Rep.quotientToInvariants A U) i
       = truncHomD A i ≫ ModuleCat.ofHom (deflHomDeg A U (i + 2)) := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro f
-  change (truncHomD (fixedRep A U) i).hom (deflHomDeg A U (i + 1 + 2) f)
+  change (truncHomD (Rep.quotientToInvariants A U) i).hom (deflHomDeg A U (i + 1 + 2) f)
       = deflHomDeg A U (i + 2) ((truncHomD A i).hom f)
   rw [truncHomD_hom_apply, truncHomD_hom_apply, deflHomDeg_apply, deflHomDeg_apply]
   -- Reduce to the chain-map identity `∂^{(G)} ∘ α = α ∘ ∂^{(G/U)}` on the fibre sums.
@@ -1206,8 +1212,8 @@ theorem deflCochain_comm (i : ℕ) :
 degree it is `deflHomDeg`; the cochain-map property is `deflCochain_comm`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (the deflation cochain map def)
 noncomputable def deflCochain :
-    truncHomComplex A ⟶ truncHomComplex (fixedRep A U) :=
-  ChainComplex.ofHom (X := truncHomComplex A) (Y := truncHomComplex (fixedRep A U))
+    truncHomComplex A ⟶ truncHomComplex (Rep.quotientToInvariants A U) :=
+  ChainComplex.ofHom (X := truncHomComplex A) (Y := truncHomComplex (Rep.quotientToInvariants A U))
     (fun i => ModuleCat.ofHom (deflHomDeg A U (i + 2)))
     (fun i => by
       rw [truncHomComplex_d, truncHomComplex_d]
@@ -1299,7 +1305,7 @@ noncomputable instance : Fintype (G ⧸ U) := Fintype.ofFinite _
 (`\label{profinite-cohom:deflation-chain}`).  This is the load-bearing identity
 of the blueprint lemma: the deflation cochain map `def = deflHomDeg` and the two
 norm isomorphisms `N_G = homNorm (negTerm k G i) A`,
-`N_{G/U} = homNorm (negTerm k (G⧸U) i) (fixedRep A U)` fit into a commuting
+`N_{G/U} = homNorm (negTerm k (G⧸U) i) (Rep.quotientToInvariants A U)` fit into a commuting
 square with the pair `(α_{-i}^*, (N_U)_*)`.  Explicitly, for every `i ≥ 2` and
 every (non-equivariant) `z : X_{-i}^{(G)} →ₗ[k] A`, writing `x = N_G z`,
 ```
@@ -1314,7 +1320,7 @@ the duality `D_i`). -/
 -- blueprint.tex profinite-cohom:deflation-chain (x = N_G z ⟹ def x = N_{G/U}(α*,(N_U)_*)z)
 theorem deflHomDeg_homNorm (i : ℕ) (z : (negTerm k G i).V →ₗ[k] A.V) :
     deflHomDeg A U i (homNorm (negTerm k G i) A z)
-      = homNorm (negTerm k (G ⧸ U) i) (fixedRep A U)
+      = homNorm (negTerm k (G ⧸ U) i) (Rep.quotientToInvariants A U)
           ((normToInvariants A U).comp (z.comp (alphaNeg U i).hom.toLinearMap)) := by
   classical
   apply Rep.hom_ext
@@ -1332,10 +1338,10 @@ theorem deflHomDeg_homNorm (i : ℕ) (z : (negTerm k G i).V →ₗ[k] A.V) :
     rw [Representation.norm]
     simp only [LinearMap.sum_apply, Representation.linHom_apply, LinearMap.comp_apply]
   have hRHS : ((Representation.norm
-        (Representation.linHom (negTerm k (G ⧸ U) i).ρ (fixedRep A U).ρ) w x :
-          (fixedRep A U).V) : A.V)
-      = ∑ q : G ⧸ U, (((fixedRep A U).ρ q
-          (w ((negTerm k (G ⧸ U) i).ρ q⁻¹ x)) : (fixedRep A U).V) : A.V) := by
+        (Representation.linHom (negTerm k (G ⧸ U) i).ρ (Rep.quotientToInvariants A U).ρ) w x :
+          (Rep.quotientToInvariants A U).V) : A.V)
+      = ∑ q : G ⧸ U, (((Rep.quotientToInvariants A U).ρ q
+          (w ((negTerm k (G ⧸ U) i).ρ q⁻¹ x)) : (Rep.quotientToInvariants A U).V) : A.V) := by
     rw [Representation.norm]
     simp only [LinearMap.sum_apply, Representation.linHom_apply, LinearMap.comp_apply]
     rw [AddSubmonoidClass.coe_finsetSum]
@@ -1422,7 +1428,7 @@ factorisation of the full-group norm `N_G = N_{G/U} ∘ N_U`).
 
 The load-bearing arrow direction is source `G`, target `G/U`. The general layer
 form over `G/V` with coefficients `A^V` is obtained by specialising
-`A := fixedRep A V`, `U := U/V`, using `(A^V)^{U/V} = A^U`.
+`A := Rep.quotientToInvariants A V`, `U := U/V`, using `(A^V)^{U/V} = A^U`.
 -/
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
@@ -1433,7 +1439,7 @@ noncomputable instance : Fintype (G ⧸ U) := Fintype.ofFinite _
 
 omit [Finite G] [Finite U] [U.Normal] in
 /-- An element of `A^G` (fixed by all of `G`), viewed inside `A`, is fixed by
-`U`; i.e. it lies in `A^U = (fixedRep A U).V`. -/
+`U`; i.e. it lies in `A^U = (Rep.quotientToInvariants A U).V`. -/
 -- blueprint.tex profinite-cohom:deflation (ii) (A^G ⊆ A^U)
 lemma invariants_mem_U (x : A.ρ.invariants) :
     (x : A.V) ∈ Representation.invariants (A.ρ.comp U.subtype) :=
@@ -1441,12 +1447,12 @@ lemma invariants_mem_U (x : A.ρ.invariants) :
 
 omit [Finite G] [Finite U] in
 /-- An element of `A^G`, viewed inside `A^U`, is fixed by the `G/U`-action; i.e.
-it lies in `(A^U)^{G/U} = (fixedRep A U).ρ.invariants`. This is the blueprint's
+it lies in `(A^U)^{G/U} = (Rep.quotientToInvariants A U).ρ.invariants`. This is the blueprint's
 identification `(A^U)^{G/U} = A^G` on underlying vectors. -/
 -- blueprint.tex profinite-cohom:deflation (ii) ((A^U)^{G/U} = A^G)
 lemma invariants_mem_GU (x : A.ρ.invariants) :
-    (⟨(x : A.V), invariants_mem_U A U x⟩ : (fixedRep A U).V)
-      ∈ Representation.invariants (fixedRep A U).ρ := by
+    (⟨(x : A.V), invariants_mem_U A U x⟩ : (Rep.quotientToInvariants A U).V)
+      ∈ Representation.invariants (Rep.quotientToInvariants A U).ρ := by
   refine (Representation.mem_invariants _ _).2 fun q => ?_
   refine QuotientGroup.induction_on q fun g => ?_
   apply Subtype.ext
@@ -1459,7 +1465,7 @@ identity, using `A^G ⊆ A^U` (`invariants_mem_U`) and
 `(A^U)^{G/U} = A^G` (`invariants_mem_GU`). -/
 -- blueprint.tex profinite-cohom:deflation (ii) (identity A^G → (A^U)^{G/U})
 noncomputable def invariantsInclToFixed :
-    A.ρ.invariants →ₗ[k] (fixedRep A U).ρ.invariants where
+    A.ρ.invariants →ₗ[k] (Rep.quotientToInvariants A U).ρ.invariants where
   toFun x := ⟨⟨(x : A.V), invariants_mem_U A U x⟩, invariants_mem_GU A U x⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -1469,8 +1475,8 @@ the `G/U`-norm of `N_U x ∈ A^U` equals the full-group norm `N_G x = ∑_{g ∈
 This is `N_G = N_{G/U} ∘ N_U` at the level of underlying vectors. -/
 -- blueprint.tex profinite-cohom:deflation (ii) (N_G = N_{G/U} ∘ N_U)
 lemma norm_fixedRep_normToInvariants (x : A.V) :
-    ((Representation.norm (fixedRep A U).ρ (normToInvariants A U x) :
-        (fixedRep A U).V) : A.V)
+    ((Representation.norm (Rep.quotientToInvariants A U).ρ (normToInvariants A U x) :
+      (Rep.quotientToInvariants A U).V) : A.V)
       = ∑ g : G, A.ρ g x := by
   classical
   rw [Representation.norm, LinearMap.sum_apply, AddSubmonoidClass.coe_finsetSum]
@@ -1502,7 +1508,7 @@ lemma norm_fixedRep_normToInvariants (x : A.V) :
 -- blueprint.tex profinite-cohom:deflation (ii) (identity carries N_G to N_{G/U}∘N_U)
 theorem invariantsInclToFixed_tateNorm (x : A.V) :
     invariantsInclToFixed A U (tateNormToInvariants A x)
-      = tateNormToInvariants (fixedRep A U) (normToInvariants A U x) := by
+      = tateNormToInvariants (Rep.quotientToInvariants A U) (normToInvariants A U x) := by
   apply Subtype.ext
   apply Subtype.ext
   change Representation.norm A.ρ x = _
@@ -1516,7 +1522,8 @@ This is the well-definedness `N_G A ⊆ N_{G/U} A^U` that lets deflation descend
 the degree-`0` quotients. -/
 -- blueprint.tex profinite-cohom:deflation (ii) (N_G A ⊆ N_{G/U} A^U)
 theorem normSubmodule_le_comap :
-    normSubmodule A ≤ (normSubmodule (fixedRep A U)).comap (invariantsInclToFixed A U) := by
+    normSubmodule A ≤ (normSubmodule (Rep.quotientToInvariants A U)).comap
+      (invariantsInclToFixed A U) := by
   intro y hy
   rw [normSubmodule, LinearMap.mem_range] at hy
   obtain ⟨x, rfl⟩ := hy
@@ -1533,23 +1540,24 @@ Under the degree-`0` Tate presentation `Ĥ⁰(G/X, A^X) ≅ A^G / N_{G/X} A^X`
 (`invariantsInclToFixed`), which is well defined on the quotients because
 `N_G A ⊆ N_{G/U} A^U` (`normSubmodule_le_comap`). The load-bearing arrow
 direction is source `G`, target `G/U`. The general layer form over `G/V` with
-coefficients `A^V` is obtained by specialising `A := fixedRep A V`, `U := U/V`. -/
+coefficients `A^V` is obtained by specialising `A := Rep.quotientToInvariants A V`, `U := U/V`. -/
 -- blueprint.tex profinite-cohom:deflation (ii): degree 0
 noncomputable def deflationTateZero :
-    (tateCohomologyFunctor 0).obj A ⟶ (tateCohomologyFunctor 0).obj (fixedRep A U) :=
+    (tateCohomologyFunctor 0).obj A ⟶
+      (tateCohomologyFunctor 0).obj (Rep.quotientToInvariants A U) :=
   (tateCohomologyZeroIso A).hom ≫
     ModuleCat.ofHom
-      (Submodule.mapQ (normSubmodule A) (normSubmodule (fixedRep A U))
+      (Submodule.mapQ (normSubmodule A) (normSubmodule (Rep.quotientToInvariants A U))
         (invariantsInclToFixed A U) (normSubmodule_le_comap A U)) ≫
-    (tateCohomologyZeroIso (fixedRep A U)).inv
+    (tateCohomologyZeroIso (Rep.quotientToInvariants A U)).inv
 
 lemma deflationTateZero_eq :
     deflationTateZero A U =
       (tateCohomologyZeroIso A).hom ≫
         ModuleCat.ofHom
-          (Submodule.mapQ (normSubmodule A) (normSubmodule (fixedRep A U))
+          (Submodule.mapQ (normSubmodule A) (normSubmodule (Rep.quotientToInvariants A U))
             (invariantsInclToFixed A U) (normSubmodule_le_comap A U)) ≫
-        (tateCohomologyZeroIso (fixedRep A U)).inv :=
+        (tateCohomologyZeroIso (Rep.quotientToInvariants A U)).inv :=
   rfl
 
 /-- **Degree-`0` naturality of deflation via `tateZeroπ`.** Precomposing the
@@ -1560,13 +1568,14 @@ the element-level form of `deflationTateZero` used in transitivity chases. -/
 -- blueprint.tex profinite-cohom:deflation (ii): degree 0 (tateZeroπ form)
 theorem tateZeroπ_comp_deflationTateZero :
     tateZeroπ A ≫ deflationTateZero A U =
-      ModuleCat.ofHom (invariantsInclToFixed A U) ≫ tateZeroπ (fixedRep A U) := by
+      ModuleCat.ofHom (invariantsInclToFixed A U) ≫ tateZeroπ (Rep.quotientToInvariants A U) := by
   have hmapQ :
       ModuleCat.ofHom (Submodule.mkQ (normSubmodule A)) ≫
-          ModuleCat.ofHom (Submodule.mapQ (normSubmodule A) (normSubmodule (fixedRep A U))
+          ModuleCat.ofHom (Submodule.mapQ (normSubmodule A) (normSubmodule
+            (Rep.quotientToInvariants A U))
             (invariantsInclToFixed A U) (normSubmodule_le_comap A U)) =
         ModuleCat.ofHom (invariantsInclToFixed A U) ≫
-          ModuleCat.ofHom (Submodule.mkQ (normSubmodule (fixedRep A U))) := by
+          ModuleCat.ofHom (Submodule.mkQ (normSubmodule (Rep.quotientToInvariants A U))) := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
@@ -1585,7 +1594,7 @@ mismatches on `deflationTateZero`. -/
 -- blueprint.tex profinite-cohom:deflation (ii): degree 0 (element/apply form)
 theorem deflationTateZero_tateZeroπ_apply (w : A.ρ.invariants) :
     (deflationTateZero A U).hom ((tateZeroπ A).hom w)
-      = (tateZeroπ (fixedRep A U)).hom (invariantsInclToFixed A U w) := by
+      = (tateZeroπ (Rep.quotientToInvariants A U)).hom (invariantsInclToFixed A U w) := by
   have h := tateZeroπ_comp_deflationTateZero A U
   have h' := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom h) w
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
@@ -1614,11 +1623,12 @@ Defined by cases on `i ≤ 0`:
 
 The load-bearing arrow direction (source `G`, target `G/U`) is carried exactly.
 The general layer form `Ĥⁱ(G/V, A^V) ⟶ Ĥⁱ(G/U, A^U)` for `V ◁ U ◁ G` is this
-specialised to `A := fixedRep A V`, `U := U/V` (used as the transition map of the
+specialised to `A := Rep.quotientToInvariants A V`, `U := U/V` (used as the transition map of the
 inverse system in `profinite-cohom:tate-profinite`). -/
 -- blueprint.tex profinite-cohom:deflation (unified family over i ≤ 0)
 noncomputable def deflation (i : ℤ) (hi : i ≤ 0) :
-    (tateCohomologyFunctor i).obj A ⟶ (tateCohomologyFunctor i).obj (fixedRep A U) := by
+    (tateCohomologyFunctor i).obj A ⟶
+      (tateCohomologyFunctor i).obj (Rep.quotientToInvariants A U) := by
   by_cases h0 : i = 0
   · -- `i = 0`
     exact h0 ▸ deflationTateZero A U
@@ -1656,7 +1666,7 @@ that telescopes when threading deflations through transport isos. -/
 -- blueprint.tex profinite-cohom:deflation (degree -1 deflation, conjugated form)
 theorem deflationTateNegOne_conj :
     (modifiedHomologyZeroIsoTateNegOne A).hom ≫ deflationTateNegOne A U
-        ≫ (modifiedHomologyZeroIsoTateNegOne (fixedRep A U)).inv =
+        ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U)).inv =
       ModuleCat.ofHom (Submodule.mapQ _ _ (coeffNormNormKer A U)
         (coeffNormNormKer_augmentation_le A U)) := by
   unfold deflationTateNegOne
@@ -1840,22 +1850,23 @@ section
 attribute [local instance 10000] Fintype.ofFinite
 omit [Finite G] in
 /-- Underlying-vector value of a layer norm `N_{Y/X}` on `A^X`: for a nested
-normal pair `X ≤ Y`, the norm endomorphism of `fixedRep A X` along
+normal pair `X ≤ Y`, the norm endomorphism of `Rep.quotientToInvariants A X` along
 `quotOfQuot X Y = Y/X`, applied to `v ∈ A^X` and coerced back into `A`, is the
 sum of `A.ρ (rep)` over coset representatives `Quotient.out t` (`t ∈ Y/X`). This
 repackages `∑_{τ ∈ Y/X}` as a sum over `Y ⧸ X.subgroupOf Y` via the group
 identification `Foundations.quotEquivQuotOfQuot`. -/
 private lemma normEndo_layer_coe {X Y : Subgroup G} [X.Normal] [Y.Normal]
     [Finite ↥(quotOfQuot X Y)] [Finite (Y ⧸ X.subgroupOf Y)]
-    (v : (fixedRep A X).V) :
-    (((normEndo (fixedRep A X) (quotOfQuot X Y) v) : (fixedRep A X).V) : A.V)
+    (v : (Rep.quotientToInvariants A X).V) :
+    (((normEndo (Rep.quotientToInvariants A X) (quotOfQuot X Y) v) :
+      (Rep.quotientToInvariants A X).V) : A.V)
       = ∑ t : Y ⧸ X.subgroupOf Y, A.ρ ((Quotient.out t : Y) : G) (v : A.V) := by
   classical
   rw [normEndo_apply, AddSubmonoidClass.coe_finsetSum]
   refine (Fintype.sum_bijective (quotEquivQuotOfQuot X Y)
     (quotEquivQuotOfQuot X Y).bijective
     (fun t => A.ρ ((Quotient.out t : Y) : G) (v : A.V))
-    (fun τ => (((fixedRep A X).ρ ((τ : quotOfQuot X Y) : G ⧸ X)) v : A.V))
+    (fun τ => (((Rep.quotientToInvariants A X).ρ ((τ : quotOfQuot X Y) : G ⧸ X)) v : A.V))
     (fun t => ?_)).symm
   have hmk : ((quotEquivQuotOfQuot X Y t : quotOfQuot X Y) : G ⧸ X)
       = (((Quotient.out t : Y) : G) : G ⧸ X) := by
@@ -1877,13 +1888,13 @@ underlying-vector content is `normEndo_of_le`. It drives the degree `-1` clause
 and the coinvariant-level factor of the degrees `≤ -2` clause of deflation
 transitivity; the special case `W = 1` recovers `N_U = N_{U/V} ∘ N_V`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (layer norm multiplicativity)
-theorem normToInvariants_layer_mul (x : (fixedRep A W).V) :
+theorem normToInvariants_layer_mul (x : (Rep.quotientToInvariants A W).V) :
     infTransCoeffLinearEquiv A V U hVU
-        (normToInvariants (fixedRep A V) (quotOfQuot V U)
+        (normToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)
           (infTransCoeffLinearEquiv A W V hWV
-            (normToInvariants (fixedRep A W) (quotOfQuot W V) x)))
+            (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W V) x)))
       = infTransCoeffLinearEquiv A W U (hWV.trans hVU)
-          (normToInvariants (fixedRep A W) (quotOfQuot W U) x) := by
+          (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W U) x) := by
   classical
   let : Fintype (U ⧸ V.subgroupOf U) := Fintype.ofFinite _
   let : Fintype (V ⧸ W.subgroupOf V) := Fintype.ofFinite _
@@ -1893,30 +1904,39 @@ theorem normToInvariants_layer_mul (x : (fixedRep A W).V) :
     fun g hg => (Representation.mem_invariants _ _).1 x.2 ⟨g, hg⟩
   -- The inner layer `N_{V/W}` on underlying vectors.
   have hy : ((infTransCoeffLinearEquiv A W V hWV
-        (normToInvariants (fixedRep A W) (quotOfQuot W V) x) : (fixedRep A V).V) : A.V)
+        (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W V) x) :
+          (Rep.quotientToInvariants A V).V) : A.V)
       = ∑ r : V ⧸ W.subgroupOf V, A.ρ ((Quotient.out r : V) : G) (x : A.V) := by
     rw [show ((infTransCoeffLinearEquiv A W V hWV
-          (normToInvariants (fixedRep A W) (quotOfQuot W V) x) : (fixedRep A V).V) : A.V)
-        = (((normToInvariants (fixedRep A W) (quotOfQuot W V) x) : (fixedRep A W).V) : A.V)
+          (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W V) x) :
+            (Rep.quotientToInvariants A V).V) : A.V)
+        = (((normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W V) x) :
+          (Rep.quotientToInvariants A W).V) : A.V)
         from rfl, normToInvariants_coe, normEndo_layer_coe]
   refine Subtype.ext ?_
   show ((infTransCoeffLinearEquiv A V U hVU
-        (normToInvariants (fixedRep A V) (quotOfQuot V U)
+        (normToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)
           (infTransCoeffLinearEquiv A W V hWV
-            (normToInvariants (fixedRep A W) (quotOfQuot W V) x))) : (fixedRep A U).V) : A.V)
+            (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W V) x))) :
+              (Rep.quotientToInvariants A U).V) : A.V)
       = ((infTransCoeffLinearEquiv A W U (hWV.trans hVU)
-          (normToInvariants (fixedRep A W) (quotOfQuot W U) x) : (fixedRep A U).V) : A.V)
+          (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W U) x) :
+            (Rep.quotientToInvariants A U).V) : A.V)
   rw [show ((infTransCoeffLinearEquiv A V U hVU
-        (normToInvariants (fixedRep A V) (quotOfQuot V U)
+        (normToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)
           (infTransCoeffLinearEquiv A W V hWV
-            (normToInvariants (fixedRep A W) (quotOfQuot W V) x))) : (fixedRep A U).V) : A.V)
-      = (((normToInvariants (fixedRep A V) (quotOfQuot V U)
+            (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W V) x))) :
+              (Rep.quotientToInvariants A U).V) : A.V)
+      = (((normToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)
             (infTransCoeffLinearEquiv A W V hWV
-              (normToInvariants (fixedRep A W) (quotOfQuot W V) x))) : (fixedRep A V).V) : A.V)
+              (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W V) x))) :
+                (Rep.quotientToInvariants A V).V) : A.V)
       from rfl, normToInvariants_coe, normEndo_layer_coe]
   rw [show ((infTransCoeffLinearEquiv A W U (hWV.trans hVU)
-        (normToInvariants (fixedRep A W) (quotOfQuot W U) x) : (fixedRep A U).V) : A.V)
-      = (((normToInvariants (fixedRep A W) (quotOfQuot W U) x) : (fixedRep A W).V) : A.V)
+        (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W U) x) :
+          (Rep.quotientToInvariants A U).V) : A.V)
+      = (((normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W U) x) :
+        (Rep.quotientToInvariants A W).V) : A.V)
       from rfl, normToInvariants_coe, normEndo_layer_coe]
   simp only [hy]
   -- Push `A.ρ` through the inner sum and combine the two group elements.
@@ -2030,12 +2050,13 @@ open CFT.Foundations in
 `\label{profinite-cohom:def-comp-def}`, the `i = -1` clause of the third-iso
 naturality of deflation): for a nested normal chain `V ≤ U ≤ W ◁ G` in the finite
 group `G`, the *second-layer* coefficient norm
-`N_{(W/V)/(U/V)} = normToInvariants (fixedRep (fixedRep A V) (quotOfQuot V U))
+`N_{(W/V)/(U/V)} = normToInvariants (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+(quotOfQuot V U))
     (quotOfQuot (quotOfQuot V U) (quotOfQuot V W))`
 over the iterated quotient `(G/V)/(U/V)` with coefficients `(A^V)^{U/V}`, matched
 through the third-isomorphism coefficient identifications
 `Foundations.infTransCoeffLinearEquiv` to the honest fixed modules `A^U`, `A^W`,
-equals the *one-layer* coefficient norm `N_{W/U} = normToInvariants (fixedRep A U)
+equals the *one-layer* coefficient norm `N_{W/U} = normToInvariants (Rep.quotientToInvariants A U)
 (quotOfQuot U W)` over `G/U` with coefficients `A^U`.
 
 The underlying mathematical content is the coset bijection `W/U ≅ (W/V)/(U/V)`;
@@ -2049,14 +2070,15 @@ coefficient-level identity behind the `i = -1` clause of both
 theorem normToInvariants_layer_shift
     (V U W : Subgroup G) [V.Normal] [U.Normal] [W.Normal]
     (hVU : V ≤ U) (hUW : U ≤ W)
-    (y : (fixedRep (fixedRep A V) (quotOfQuot V U)).V) :
+    (y : (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)).V) :
     infTransCoeffLinearEquiv A V W (hVU.trans hUW)
-        (infTransCoeffLinearEquiv (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+        (infTransCoeffLinearEquiv (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
             (Subgroup.map_mono hUW)
-          (normToInvariants (fixedRep (fixedRep A V) (quotOfQuot V U))
+          (normToInvariants (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+            (quotOfQuot V U))
               (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) y))
       = infTransCoeffLinearEquiv A U W hUW
-          (normToInvariants (fixedRep A U) (quotOfQuot U W)
+          (normToInvariants (Rep.quotientToInvariants A U) (quotOfQuot U W)
             (infTransCoeffLinearEquiv A V U hVU y)) := by
   classical
   let : Fintype (G ⧸ V) := Fintype.ofFinite _
@@ -2069,26 +2091,30 @@ theorem normToInvariants_layer_shift
     Fintype.ofFinite _
   -- `↑y` is invariant under `U/V = quotOfQuot V U`.
   have hyP : ∀ p : quotOfQuot V U,
-      (fixedRep A V).ρ (p : G ⧸ V) (y : (fixedRep A V).V) = (y : (fixedRep A V).V) :=
+      (Rep.quotientToInvariants A V).ρ (p : G ⧸ V) (y : (Rep.quotientToInvariants A V).V) =
+        (y : (Rep.quotientToInvariants A V).V) :=
     fun p => (Representation.mem_invariants _ _).1 y.2 p
   refine Subtype.ext ?_
   -- Reduce the source route to a sum over `(W/V)/(U/V)`.
   rw [show (((infTransCoeffLinearEquiv A V W (hVU.trans hUW)
-        (infTransCoeffLinearEquiv (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+        (infTransCoeffLinearEquiv (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
             (Subgroup.map_mono hUW)
-          (normToInvariants (fixedRep (fixedRep A V) (quotOfQuot V U))
+          (normToInvariants (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+            (quotOfQuot V U))
               (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) y))) :
-        (fixedRep A W).V) : A.V)
-      = (((normToInvariants (fixedRep (fixedRep A V) (quotOfQuot V U))
+        (Rep.quotientToInvariants A W).V) : A.V)
+      = (((normToInvariants (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+        (quotOfQuot V U))
               (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) y :
-            (fixedRep (fixedRep A V) (quotOfQuot V U)).V) : (fixedRep A V).V) : A.V)
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)).V) :
+              (Rep.quotientToInvariants A V).V) : A.V)
       from rfl, normToInvariants_coe, normEndo_layer_coe]
   -- Reduce the target route to a sum over `W/U`.
   rw [show (((infTransCoeffLinearEquiv A U W hUW
-          (normToInvariants (fixedRep A U) (quotOfQuot U W)
-            (infTransCoeffLinearEquiv A V U hVU y))) : (fixedRep A W).V) : A.V)
-      = (((normToInvariants (fixedRep A U) (quotOfQuot U W)
-            (infTransCoeffLinearEquiv A V U hVU y)) : (fixedRep A U).V) : A.V)
+          (normToInvariants (Rep.quotientToInvariants A U) (quotOfQuot U W)
+            (infTransCoeffLinearEquiv A V U hVU y))) : (Rep.quotientToInvariants A W).V) : A.V)
+      = (((normToInvariants (Rep.quotientToInvariants A U) (quotOfQuot U W)
+            (infTransCoeffLinearEquiv A V U hVU y)) : (Rep.quotientToInvariants A U).V) : A.V)
       from rfl, normToInvariants_coe, normEndo_layer_coe]
   -- Push the coercion into the `(W/V)/(U/V)` sum.
   rw [AddSubmonoidClass.coe_finsetSum]
@@ -2100,9 +2126,9 @@ theorem normToInvariants_layer_shift
         (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)))
     ?_
     (fun s => A.ρ ((Quotient.out s : W) : G)
-      ((infTransCoeffLinearEquiv A V U hVU y : (fixedRep A U).V) : A.V))
-    (fun t => (((fixedRep A V).ρ ((Quotient.out t : quotOfQuot V W) : G ⧸ V)
-        (y : (fixedRep A V).V)) : A.V))
+      ((infTransCoeffLinearEquiv A V U hVU y : (Rep.quotientToInvariants A U).V) : A.V))
+    (fun t => (((Rep.quotientToInvariants A V).ρ ((Quotient.out t : quotOfQuot V W) : G ⧸ V)
+        (y : (Rep.quotientToInvariants A V).V)) : A.V))
     ?_).symm
   · -- Bijectivity of the coset-tower map `W/U ≅ (W/V)/(U/V)`.
     constructor
@@ -2165,37 +2191,40 @@ theorem normToInvariants_layer_shift
         * ((Quotient.out (QuotientGroup.mk ws :
             (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)))⁻¹ * ws) := by
       rw [mul_inv_cancel_left]
-    have hrho : (fixedRep A V).ρ ((ws : quotOfQuot V W) : G ⧸ V) (y : (fixedRep A V).V)
-        = (fixedRep A V).ρ ((Quotient.out (QuotientGroup.mk ws :
-            (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
-            quotOfQuot V W) : G ⧸ V) (y : (fixedRep A V).V) := by
+    have hrho : (Rep.quotientToInvariants A V).ρ ((ws : quotOfQuot V W) : G ⧸ V) (y :
+      (Rep.quotientToInvariants A V).V)
+        = (Rep.quotientToInvariants A V).ρ ((Quotient.out (QuotientGroup.mk ws :
+          (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
+            quotOfQuot V W) : G ⧸ V) (y : (Rep.quotientToInvariants A V).V) := by
       conv_lhs => rw [hws_eq]
       rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply,
         hyP ⟨(((Quotient.out (QuotientGroup.mk ws :
               (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)))⁻¹ * ws :
             quotOfQuot V W) : G ⧸ V), Subgroup.mem_subgroupOf.1 hp⟩]
     change A.ρ ((Quotient.out s : W) : G)
-        ((infTransCoeffLinearEquiv A V U hVU y : (fixedRep A U).V) : A.V)
-      = (((fixedRep A V).ρ ((Quotient.out (QuotientGroup.mk ws :
-          (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
-          quotOfQuot V W) : G ⧸ V) (y : (fixedRep A V).V)) : A.V)
+        ((infTransCoeffLinearEquiv A V U hVU y : (Rep.quotientToInvariants A U).V) : A.V)
+      = (((Rep.quotientToInvariants A V).ρ ((Quotient.out (QuotientGroup.mk ws :
+        (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
+          quotOfQuot V W) : G ⧸ V) (y : (Rep.quotientToInvariants A V).V)) : A.V)
     rw [← hrho, show ((ws : quotOfQuot V W) : G ⧸ V)
         = (((Quotient.out s : W) : G) : G ⧸ V) from rfl, fixedRep_rho_coe]
     rfl
 
 /-- Underlying-vector value of the quotient-group norm `N_{G/X}` on `A^X`: the
-corestricted full-group norm of `fixedRep A X` (the group `G/X`), applied to
+corestricted full-group norm of `Rep.quotientToInvariants A X` (the group `G/X`), applied to
 `v ∈ A^X` and coerced back into `A`, is the sum of `A.ρ (rep)` over coset
 representatives `Quotient.out q` (`q ∈ G/X`). This is the analogue of
 `normEndo_layer_coe` for the *full* quotient-group norm rather than a layer
 norm. -/
 -- blueprint.tex profinite-cohom:def-comp-def (quotient-group norm on underlying vectors)
 private lemma tateNorm_fixedRep_coe (X : Subgroup G) [X.Normal] [Finite (G ⧸ X)]
-    (v : (fixedRep A X).V) :
-    (((tateNormToInvariants (fixedRep A X) v) : (fixedRep A X).V) : A.V)
+    (v : (Rep.quotientToInvariants A X).V) :
+    (((tateNormToInvariants (Rep.quotientToInvariants A X) v) :
+      (Rep.quotientToInvariants A X).V) : A.V)
       = ∑ q : G ⧸ X, A.ρ (Quotient.out q) (v : A.V) := by
   classical
-  change ((Representation.norm (fixedRep A X).ρ v : (fixedRep A X).V) : A.V) = _
+  change ((Representation.norm (Rep.quotientToInvariants A X).ρ v :
+    (Rep.quotientToInvariants A X).V) : A.V) = _
   rw [Representation.norm, LinearMap.sum_apply, AddSubmonoidClass.coe_finsetSum]
   refine Finset.sum_congr rfl fun q _ => ?_
   conv_lhs => rw [← Quotient.out_eq' q]
@@ -2302,32 +2331,36 @@ the one over `G/Y`. This follows from the multiplicativity
 private theorem normSubmodule_layer_le_step (X Y : Subgroup G) [X.Normal] [Y.Normal]
     [Finite (G ⧸ X)] [Finite (G ⧸ Y)] [Finite ↥(quotOfQuot X Y)]
     [Finite (Y ⧸ X.subgroupOf Y)] (hXY : X ≤ Y) :
-    (normSubmodule (fixedRep A X)).comap (invariantsInclToFixed A X)
-      ≤ (normSubmodule (fixedRep A Y)).comap (invariantsInclToFixed A Y) := by
+    (normSubmodule (Rep.quotientToInvariants A X)).comap (invariantsInclToFixed A X)
+      ≤ (normSubmodule (Rep.quotientToInvariants A Y)).comap (invariantsInclToFixed A Y) := by
   classical
   intro y hy
   rw [Submodule.mem_comap, normSubmodule, LinearMap.mem_range] at hy
   obtain ⟨v, hv⟩ := hy
   have hvcoe : ∀ g ∈ X, A.ρ g (v : A.V) = (v : A.V) :=
     fun g hg => (Representation.mem_invariants _ _).1 v.2 ⟨g, hg⟩
-  have hcoe : (((tateNormToInvariants (fixedRep A X) v) : (fixedRep A X).V) : A.V)
+  have hcoe : (((tateNormToInvariants (Rep.quotientToInvariants A X) v) :
+    (Rep.quotientToInvariants A X).V) : A.V)
       = (y : A.V) := by rw [hv]; rfl
   rw [tateNorm_fixedRep_coe] at hcoe
-  set w : (fixedRep A Y).V :=
+  set w : (Rep.quotientToInvariants A Y).V :=
     infTransCoeffLinearEquiv A X Y hXY
-      (normToInvariants (fixedRep A X) (quotOfQuot X Y) v) with hw
-  have hwcoe : ((w : (fixedRep A Y).V) : A.V)
+      (normToInvariants (Rep.quotientToInvariants A X) (quotOfQuot X Y) v) with hw
+  have hwcoe : ((w : (Rep.quotientToInvariants A Y).V) : A.V)
       = ∑ r : Y ⧸ X.subgroupOf Y, A.ρ ((Quotient.out r : Y) : G) (v : A.V) := by
     rw [hw, show (((infTransCoeffLinearEquiv A X Y hXY
-          (normToInvariants (fixedRep A X) (quotOfQuot X Y) v)) : (fixedRep A Y).V) : A.V)
-        = (((normToInvariants (fixedRep A X) (quotOfQuot X Y) v) : (fixedRep A X).V) : A.V)
+          (normToInvariants (Rep.quotientToInvariants A X) (quotOfQuot X Y) v)) :
+            (Rep.quotientToInvariants A Y).V) : A.V)
+        = (((normToInvariants (Rep.quotientToInvariants A X) (quotOfQuot X Y) v) :
+          (Rep.quotientToInvariants A X).V) : A.V)
         from rfl, normToInvariants_coe, normEndo_layer_coe]
   rw [Submodule.mem_comap, normSubmodule, LinearMap.mem_range]
   refine ⟨w, ?_⟩
   refine Subtype.ext (Subtype.ext ?_)
-  change (((tateNormToInvariants (fixedRep A Y) w) : (fixedRep A Y).V) : A.V)
-      = (((invariantsInclToFixed A Y y : (fixedRep A Y).ρ.invariants)
-      : (fixedRep A Y).V) : A.V)
+  change (((tateNormToInvariants (Rep.quotientToInvariants A Y) w) :
+    (Rep.quotientToInvariants A Y).V) : A.V)
+      = (((invariantsInclToFixed A Y y : (Rep.quotientToInvariants A Y).ρ.invariants)
+      : (Rep.quotientToInvariants A Y).V) : A.V)
   rw [tateNorm_fixedRep_coe]
   change ∑ q : G ⧸ Y, A.ρ (Quotient.out q) (w : A.V) = (y : A.V)
   rw [hwcoe, norm_quot_layer_mul A X Y hXY (v : A.V) hvcoe, hcoe]
@@ -2341,8 +2374,8 @@ from the multiplicativity `N_{G/W} = N_{G/V} ∘ N_{V/W}`, so
 `N_{G/W} A^W = N_{G/V}(N_{V/W} A^W) ⊆ N_{G/V} A^V`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (nested inclusion N_{G/W}A^W ⊆ N_{G/V}A^V)
 theorem normSubmodule_layer_le_WV :
-    (normSubmodule (fixedRep A W)).comap (invariantsInclToFixed A W)
-      ≤ (normSubmodule (fixedRep A V)).comap (invariantsInclToFixed A V) := by
+    (normSubmodule (Rep.quotientToInvariants A W)).comap (invariantsInclToFixed A W)
+      ≤ (normSubmodule (Rep.quotientToInvariants A V)).comap (invariantsInclToFixed A V) := by
   let : Fintype (G ⧸ W) := Fintype.ofFinite _
   let : Fintype (G ⧸ V) := Fintype.ofFinite _
   let : Fintype (V ⧸ W.subgroupOf V) := Fintype.ofFinite _
@@ -2356,8 +2389,8 @@ multiplicativity `N_{G/V} = N_{G/U} ∘ N_{U/V}`. Chaining the two gives the ful
 nested chain `N_{G/W} A^W ⊆ N_{G/V} A^V ⊆ N_{G/U} A^U`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (nested inclusion N_{G/V}A^V ⊆ N_{G/U}A^U)
 theorem normSubmodule_layer_le_VU :
-    (normSubmodule (fixedRep A V)).comap (invariantsInclToFixed A V)
-      ≤ (normSubmodule (fixedRep A U)).comap (invariantsInclToFixed A U) := by
+    (normSubmodule (Rep.quotientToInvariants A V)).comap (invariantsInclToFixed A V)
+      ≤ (normSubmodule (Rep.quotientToInvariants A U)).comap (invariantsInclToFixed A U) := by
   let : Fintype (G ⧸ V) := Fintype.ofFinite _
   let : Fintype (G ⧸ U) := Fintype.ofFinite _
   let : Fintype (U ⧸ V.subgroupOf U) := Fintype.ofFinite _
@@ -2396,7 +2429,8 @@ is built from `Foundations.tateCohomologyIsoOfCompatiblePair`, which *does*
 provide change-of-group transport along a group **isomorphism**
 `e : H₁ ≃* H₂` together with a compatible coefficient iso
 `φ : Rep.res e.toMonoidHom B ≅ A`. Here we take
-`e := (infTransEquiv W V h).symm : G/V ≃* (G/W)/(V/W)` (Noether's third
+`e := (QuotientGroup.quotientQuotientEquivQuotient W V h).symm : G/V ≃* (G/W)/(V/W)` (Noether's
+third
 isomorphism theorem, `Foundations.infTransEquiv`) and
 `φ := infTransCoeffIso A W V h : Rep.res e.toMonoidHom ((A^W)^{V/W}) ≅ A^V`
 (the coefficient `Rep`-iso, `Foundations.infTransCoeffIso`). The compatible-pair
@@ -2406,9 +2440,9 @@ construction is uniform in `i`, so no degreewise case split is needed. -/
 -- blueprint.tex foundations:inf (Def. 1.15) — third-isomorphism identifications.
 noncomputable def deflationTransportIso (i : ℤ) :
     (_root_.tateCohomologyFunctor i).obj
-        ((fixedRep A W).quotientToInvariants (quotOfQuot W V)) ≅
-      (_root_.tateCohomologyFunctor i).obj (fixedRep A V) :=
-  tateCohomologyIsoOfCompatiblePair (infTransEquiv W V h).symm
+        ((Rep.quotientToInvariants A W).quotientToInvariants (quotOfQuot W V)) ≅
+      (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A V) :=
+  tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient W V h).symm
     (infTransCoeffIso A W V h) i
 
 /-- **Degree-`(-1)` modified-homology characterization of `deflationTransportIso`**
@@ -2419,7 +2453,8 @@ Conjugated through the modified-homology presentation
 `modifiedHomologyZeroIsoTateNegOne`, the transport iso `deflationTransportIso`
 at degree `-1` is the `Submodule.mapQ` on the norm-kernel / augmentation
 quotients `{}_{N}·/I·` induced by the compatible-pair norm-kernel map
-`compatibleNormKerMap (infTransEquiv W V h).symm (infTransCoeffIso A W V h)`.
+`compatibleNormKerMap (QuotientGroup.quotientQuotientEquivQuotient W V h).symm (infTransCoeffIso A W
+V h)`.
 Since `infTransCoeffIso A W V h = Rep.mkIso (… infTransCoeffLinearEquiv …)`, the
 underlying linear map of this compatible-pair map is `infTransCoeffLinearEquiv`
 (the identity on underlying vectors of `A`), so this identifies the degree-`(-1)`
@@ -2428,19 +2463,21 @@ transport with the modified-homology map induced by `infTransCoeffLinearEquiv`. 
 -- blueprint.tex foundations:inf (Def. 1.15); foundations:tate-cor-res (Prop. 1.20)
 theorem deflationTransportIso_negOne_conj :
     (modifiedHomologyZeroIsoTateNegOne
-          ((fixedRep A W).quotientToInvariants (quotOfQuot W V))).hom
+          ((Rep.quotientToInvariants A W).quotientToInvariants (quotOfQuot W V))).hom
         ≫ (deflationTransportIso A W V h (-1)).hom
-        ≫ (modifiedHomologyZeroIsoTateNegOne (fixedRep A V)).inv =
+        ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A V)).inv =
       ModuleCat.ofHom (Submodule.mapQ _ _
-        (compatibleNormKerMap (infTransEquiv W V h).symm (infTransCoeffIso A W V h))
-        (compatibleNormKerMap_augmentation_le (infTransEquiv W V h).symm
+        (compatibleNormKerMap (QuotientGroup.quotientQuotientEquivQuotient W V h).symm
+          (infTransCoeffIso A W V h))
+        (compatibleNormKerMap_augmentation_le
+          (QuotientGroup.quotientQuotientEquivQuotient W V h).symm
           (infTransCoeffIso A W V h))) := by
   -- `deflationTransportIso A W V h (-1)` is by definition the compatible-pair
-  -- transport iso for `e := (infTransEquiv W V h).symm` and
+  -- transport iso for `e := (QuotientGroup.quotientQuotientEquivQuotient W V h).symm` and
   -- `φ := infTransCoeffIso A W V h`, so this is precisely the general lemma
   -- `tateCohomologyIsoOfCompatiblePair_negOne_conj` specialized.
   exact tateCohomologyIsoOfCompatiblePair_negOne_conj
-    (infTransEquiv W V h).symm (infTransCoeffIso A W V h)
+    (QuotientGroup.quotientQuotientEquivQuotient W V h).symm (infTransCoeffIso A W V h)
 
 /-- **Homology-duality compatibility of the deflation transport isomorphism**
 (support for `profinite-cohom:def-comp-def`, degrees `i = -(n+1) ≤ -2`).
@@ -2448,9 +2485,11 @@ theorem deflationTransportIso_negOne_conj :
 Under the homology-duality identification `Θ^{-(n+1)} ≅ Hₙ`
 (`tateNegIsoHomology`), the change-of-group transport isomorphism
 `deflationTransportIso A W V h i = tateCohomologyIsoOfCompatiblePair
-(infTransEquiv W V h).symm (infTransCoeffIso A W V h) i` corresponds to the
+(QuotientGroup.quotientQuotientEquivQuotient W V h).symm (infTransCoeffIso A W V h) i` corresponds
+to the
 ordinary `groupHomology` change-of-group functoriality map along the
-third-isomorphism iso `infTransEquiv W V h : (G/W)/(V/W) ≃* G/V` and the
+third-isomorphism iso `QuotientGroup.quotientQuotientEquivQuotient W V h : (G/W)/(V/W) ≃* G/V` and
+the
 coefficient iso `infTransCoeffIso A W V h`.  Concretely, the square
 
   Θ^{-(n+1)}((G/W)/(V/W), (A^W)^{V/W}) --ε--> Θ^{-(n+1)}(G/V, A^V)
@@ -2464,22 +2503,25 @@ commutes, where the bottom map is `groupHomology.map` for the compatible pair.
 This is the negative-degree bridge that transports the homology-level identity
 (`profinite-cohom-3-4-3-3-1`) up to Tate cohomology in degrees `≤ -2`; it is the
 specialisation of `Foundations.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology`
-to `e := (infTransEquiv W V h).symm`, `φ := infTransCoeffIso A W V h`. -/
+to `e := (QuotientGroup.quotientQuotientEquivQuotient W V h).symm`, `φ := infTransCoeffIso A W V h`.
+-/
 -- blueprint.tex profinite-cohom:def-comp-def (transitivity of deflation, degrees ≤ -2)
 -- blueprint.tex profinite-cohom:homology-duality (Θ^{-n-1} ≅ Hₙ)
 theorem deflationTransportIso_hom_comp_tateNegIsoHomology
     (i : ℤ) (n : ℕ) (hin : i = -(n + 1)) [NeZero n] :
     (deflationTransportIso A W V h i).hom
-        ≫ (tateNegIsoHomology (fixedRep A V) i n hin).hom
+        ≫ (tateNegIsoHomology (Rep.quotientToInvariants A V) i n hin).hom
       = (tateNegIsoHomology
-            ((fixedRep A W).quotientToInvariants (quotOfQuot W V)) i n hin).hom
-        ≫ groupHomology.map (infTransEquiv W V h).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv W V h).symm
-                ((fixedRep A W).quotientToInvariants (quotOfQuot W V))
-              ≫ (Rep.resFunctor (infTransEquiv W V h).symm.symm.toMonoidHom).map
+            ((Rep.quotientToInvariants A W).quotientToInvariants (quotOfQuot W V)) i n hin).hom
+        ≫ groupHomology.map
+          (QuotientGroup.quotientQuotientEquivQuotient W V h).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient W V h).symm
+                ((Rep.quotientToInvariants A W).quotientToInvariants (quotOfQuot W V))
+              ≫ (Rep.resFunctor
+                (QuotientGroup.quotientQuotientEquivQuotient W V h).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A W V h).hom) n := by
   exact tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology
-    (infTransEquiv W V h).symm (infTransCoeffIso A W V h) i n hin
+    (QuotientGroup.quotientQuotientEquivQuotient W V h).symm (infTransCoeffIso A W V h) i n hin
 
 end DeflationTransport
 
@@ -2519,9 +2561,9 @@ for a nested normal chain `W ◁ V ◁ U ◁ G` and every `i ≤ 0`, the two-ste
 deflation `def_{V,U} ∘ def_{W,V}` equals the one-step deflation `def_{W,U}`, as
 maps `Ĥⁱ(G/W, A^W) ⟶ Ĥⁱ(G/U, A^U)`.
 
-Here `def_{X,Y} = deflation (fixedRep A X) (quotOfQuot X Y) i hi` is the
+Here `def_{X,Y} = deflation (Rep.quotientToInvariants A X) (quotOfQuot X Y) i hi` is the
 deflation of `profinite-cohom:deflation` applied to `G/X`, its normal subgroup
-`Y/X = quotOfQuot X Y`, and coefficients `A^X = fixedRep A X` (recall
+`Y/X = quotOfQuot X Y`, and coefficients `A^X = Rep.quotientToInvariants A X` (recall
 `(A^X)^{Y/X} = A^Y`). The transport isomorphisms
 `ε_{X,Y} = deflationTransportIso A X Y h i` of `profinite-cohom-3-4-1` identify
 the intermediate objects `Ĥⁱ((G/X)/(Y/X), (A^X)^{Y/X}) ≅ Ĥⁱ(G/Y, A^Y)` so that
@@ -2543,11 +2585,11 @@ proof child. -/
 -- blueprint.tex profinite-cohom:def-comp-def (transitivity of deflation) —
 -- the shared LHS = RHS equation, degree-generic.
 def DeflationComp (i : ℤ) (hi : i ≤ 0) : Prop :=
-    deflation (fixedRep A W) (quotOfQuot W V) i hi
+    deflation (Rep.quotientToInvariants A W) (quotOfQuot W V) i hi
         ≫ (deflationTransportIso A W V hWV i).hom
-        ≫ deflation (fixedRep A V) (quotOfQuot V U) i hi
+        ≫ deflation (Rep.quotientToInvariants A V) (quotOfQuot V U) i hi
         ≫ (deflationTransportIso A V U hVU i).hom
-      = deflation (fixedRep A W) (quotOfQuot W U) i hi
+      = deflation (Rep.quotientToInvariants A W) (quotOfQuot W U) i hi
         ≫ (deflationTransportIso A W U (hWV.trans hVU) i).hom
 
 /-- **Degree `0` clause** of deflation transitivity: both deflations are induced
@@ -2564,21 +2606,24 @@ theorem deflation_comp_deflation_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   -- transport isos to compatible-pair Tate isos.
   simp only [deflation_apply_zero, deflationTransportIso]
   -- It suffices to check the equality after precomposing with the canonical
-  -- surjection `tateZeroπ (fixedRep A W)`, which is an epimorphism.
-  have : Epi (tateZeroπ (fixedRep A W)) :=
+  -- surjection `tateZeroπ (Rep.quotientToInvariants A W)`, which is an epimorphism.
+  have : Epi (tateZeroπ (Rep.quotientToInvariants A W)) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective _)
-  rw [← cancel_epi (tateZeroπ (fixedRep A W))]
+  rw [← cancel_epi (tateZeroπ (Rep.quotientToInvariants A W))]
   -- Push `tateZeroπ` through each deflation and each transport iso.
-  rw [reassoc_of% (tateZeroπ_comp_deflationTateZero (fixedRep A W) (quotOfQuot W V)),
+  rw [reassoc_of% (tateZeroπ_comp_deflationTateZero (Rep.quotientToInvariants A W)
+    (quotOfQuot W V)),
     reassoc_of% (tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-      (infTransEquiv W V hWV).symm (infTransCoeffIso A W V hWV)),
-    reassoc_of% (tateZeroπ_comp_deflationTateZero (fixedRep A V) (quotOfQuot V U)),
+      (QuotientGroup.quotientQuotientEquivQuotient W V hWV).symm (infTransCoeffIso A W V hWV)),
+    reassoc_of% (tateZeroπ_comp_deflationTateZero (Rep.quotientToInvariants A V) (quotOfQuot V U)),
     tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-      (infTransEquiv V U hVU).symm (infTransCoeffIso A V U hVU),
-    reassoc_of% (tateZeroπ_comp_deflationTateZero (fixedRep A W) (quotOfQuot W U)),
+      (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm (infTransCoeffIso A V U hVU),
+    reassoc_of% (tateZeroπ_comp_deflationTateZero (Rep.quotientToInvariants A W) (quotOfQuot W U)),
     tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-      (infTransEquiv W U (hWV.trans hVU)).symm (infTransCoeffIso A W U (hWV.trans hVU))]
-  -- Now both sides are `ofHom (composite invariants map) ≫ tateZeroπ (fixedRep A U)`.
+      (QuotientGroup.quotientQuotientEquivQuotient W U (hWV.trans hVU)).symm
+        (infTransCoeffIso A W U (hWV.trans hVU))]
+  -- Now both sides are `ofHom (composite invariants map) ≫ tateZeroπ (Rep.quotientToInvariants A
+  -- U)`.
   -- The two composite invariants maps agree, because each factor is the identity
   -- on the underlying `A^G`-vector.
   apply ModuleCat.hom_ext
@@ -2601,8 +2646,9 @@ theorem deflation_comp_deflation_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
   rw [deflation_apply_negOne, deflation_apply_negOne, deflation_apply_negOne]
   -- Post-compose both sides with `M(A^U).inv` so that the trailing transport iso
   -- also acquires a matching `M(A^U).inv` factor for the conjugation lemma.
-  rw [← cancel_mono (modifiedHomologyZeroIsoTateNegOne (fixedRep A U)).inv]
-  -- Unfold `deflationTateNegOne` and normalise the `fixedRep`/`quotientToInvariants`
+  rw [← cancel_mono (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U)).inv]
+  -- Unfold `deflationTateNegOne` and normalise the
+  -- `Rep.quotientToInvariants`/`quotientToInvariants`
   -- object forms so the transport conjugation lemmas below match on the nose.
   dsimp only [deflationTateNegOne]
   simp only [Category.assoc]
@@ -2611,15 +2657,16 @@ theorem deflation_comp_deflation_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
   have cVU := deflationTransportIso_negOne_conj A V U hVU
   have cWU := deflationTransportIso_negOne_conj A W U (hWV.trans hVU)
   -- Replace each `M(·).hom ≫ transport.hom ≫ M(·).inv` block by its `mapQ` form.
-  -- `erw` is used because the deflation-side objects `fixedRep (fixedRep A W) …`
-  -- and the transport-side objects `(fixedRep A W).quotientToInvariants …` agree
-  -- only up to unfolding the `fixedRep` abbreviation.
+  -- `erw` is used because the deflation-side objects `Rep.quotientToInvariants
+  -- (Rep.quotientToInvariants A W) …`
+  -- and the transport-side objects `(Rep.quotientToInvariants A W).quotientToInvariants …` agree
+  -- only up to unfolding the `Rep.quotientToInvariants` abbreviation.
   erw [reassoc_of% cWV, cVU, cWU]
   -- Cancel the outer isomorphism `M(A^W).inv` on both sides.
   rw [Iso.cancel_iso_inv_left]
-  -- Normalise every `fixedRep`/`quotientToInvariants`/`modifiedHomologyZero` form
+  -- Normalise every `Rep.quotientToInvariants`/`quotientToInvariants`/`modifiedHomologyZero` form
   -- uniformly so the `Submodule.mapQ` composites become syntactically type-correct.
-  dsimp only [fixedRep, modifiedHomologyZero]
+  dsimp only [modifiedHomologyZero]
   -- Merge the `Submodule.mapQ` composites into single `ofHom`s.
   simp only [← ModuleCat.ofHom_comp]
   -- Reduce to the underlying linear-map equality on the norm-kernel quotients.
@@ -2636,11 +2683,11 @@ theorem deflation_comp_deflation_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
   -- the third-isomorphism coefficient identifications `infTransCoeffLinearEquiv`.
   simp only [infTransCoeffIso]
   change infTransCoeffLinearEquiv A V U hVU
-        (normToInvariants (fixedRep A V) (quotOfQuot V U)
+        (normToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)
           (infTransCoeffLinearEquiv A W V hWV
-            (normToInvariants (fixedRep A W) (quotOfQuot W V) x)))
+            (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W V) x)))
       = infTransCoeffLinearEquiv A W U (hWV.trans hVU)
-          (normToInvariants (fixedRep A W) (quotOfQuot W U) x)
+          (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W U) x)
   exact normToInvariants_layer_mul A W V U hWV hVU x
 
 include hWV hVU in
@@ -2654,34 +2701,42 @@ This is the identity that the Tate transitivity equation `DeflationComp` for
 via `deflationTransportIso_hom_comp_tateNegIsoHomology`.  Under that descent each
 `deflation` factor becomes a `deflationHomology` and each `deflationTransportIso`
 factor becomes the `groupHomology.map` transport along the third-isomorphism
-pair `e = (infTransEquiv …).symm`, `φ = infTransCoeffIso …` (the shape produced
+pair `e = (QuotientGroup.quotientQuotientEquivQuotient …).symm`, `φ = infTransCoeffIso …` (the shape
+produced
 by the bridge lemma).
 
 Proof (deferred): fold every factor to a single `groupHomology.map`
 (`deflationHomology_as_map` + `groupHomology.map_comp`), then close with
 `groupHomology_map_hom_congr`, matching the composite group homomorphism
-(Noether's third-isomorphism collapse `mk'` / `infTransEquiv` coherence across
+(Noether's third-isomorphism collapse `mk'` / `QuotientGroup.quotientQuotientEquivQuotient`
+coherence across
 the two layers) and the composite coefficient morphism (three-layer norm
 multiplicativity `N_{U/V} ∘ N_{V/W} = N_{U/W}`). -/
 -- blueprint.tex profinite-cohom:def-comp-def (transitivity of deflation, homology core)
 theorem deflationHomology_comp_layer (n : ℕ) [NeZero n] :
-    deflationHomology (fixedRep A W) (quotOfQuot W V) n
-        ≫ groupHomology.map (infTransEquiv W V hWV).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv W V hWV).symm
-                ((fixedRep A W).quotientToInvariants (quotOfQuot W V))
-              ≫ (Rep.resFunctor (infTransEquiv W V hWV).symm.symm.toMonoidHom).map
+    deflationHomology (Rep.quotientToInvariants A W) (quotOfQuot W V) n
+        ≫ groupHomology.map
+          (QuotientGroup.quotientQuotientEquivQuotient W V hWV).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient W V hWV).symm
+                ((Rep.quotientToInvariants A W).quotientToInvariants (quotOfQuot W V))
+              ≫ (Rep.resFunctor
+                (QuotientGroup.quotientQuotientEquivQuotient W V hWV).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A W V hWV).hom) n
-        ≫ deflationHomology (fixedRep A V) (quotOfQuot V U) n
-        ≫ groupHomology.map (infTransEquiv V U hVU).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv V U hVU).symm
-                ((fixedRep A V).quotientToInvariants (quotOfQuot V U))
-              ≫ (Rep.resFunctor (infTransEquiv V U hVU).symm.symm.toMonoidHom).map
+        ≫ deflationHomology (Rep.quotientToInvariants A V) (quotOfQuot V U) n
+        ≫ groupHomology.map
+          (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm
+                ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V U))
+              ≫ (Rep.resFunctor
+                (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A V U hVU).hom) n
-      = deflationHomology (fixedRep A W) (quotOfQuot W U) n
-        ≫ groupHomology.map (infTransEquiv W U (hWV.trans hVU)).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv W U (hWV.trans hVU)).symm
-                ((fixedRep A W).quotientToInvariants (quotOfQuot W U))
-              ≫ (Rep.resFunctor (infTransEquiv W U (hWV.trans hVU)).symm.symm.toMonoidHom).map
+      = deflationHomology (Rep.quotientToInvariants A W) (quotOfQuot W U) n
+        ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient W U
+          (hWV.trans hVU)).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient W U (hWV.trans hVU)).symm
+                ((Rep.quotientToInvariants A W).quotientToInvariants (quotOfQuot W U))
+              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient W U
+                (hWV.trans hVU)).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A W U (hWV.trans hVU)).hom) n := by
   classical
   -- Fold each `deflationHomology` factor to a single `groupHomology.map`
@@ -2693,8 +2748,9 @@ theorem deflationHomology_comp_layer (n : ℕ) [NeZero n] :
     ← groupHomology.map_comp]
   refine groupHomology_map_hom_congr ?_ _ _ ?_ n
   · -- Group-hom compatibility: the two-layer third-isomorphism collapse
-    -- `infTransEquiv V U ∘ mk'(U/V) ∘ infTransEquiv W V ∘ mk'(V/W)`
-    -- `= infTransEquiv W U ∘ mk'(U/W)` on `G/W`.
+    -- `QuotientGroup.quotientQuotientEquivQuotient V U ∘ mk'(U/V) ∘
+    -- QuotientGroup.quotientQuotientEquivQuotient W V ∘ mk'(V/W)`
+    -- `= QuotientGroup.quotientQuotientEquivQuotient W U ∘ mk'(U/W)` on `G/W`.
     ext x
     have hWVx := DFunLike.congr_fun (infTransEquiv_comp_mk'_mk' W V hWV) x
     have hVUx := DFunLike.congr_fun (infTransEquiv_comp_mk'_mk' V U hVU) x
@@ -2725,14 +2781,14 @@ theorem deflation_comp_deflation_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
   unfold DeflationComp
   -- Replace each `deflation` factor by the homology-duality `deflationTateNeg`
   -- and expand it as `tateNegIsoHomology.hom ≫ deflationHomology ≫ tateNegIsoHomology.inv`.
-  rw [deflation_apply_neg (fixedRep A W) (quotOfQuot W V) i hi n hmn,
-      deflation_apply_neg (fixedRep A V) (quotOfQuot V U) i hi n hmn,
-      deflation_apply_neg (fixedRep A W) (quotOfQuot W U) i hi n hmn,
+  rw [deflation_apply_neg (Rep.quotientToInvariants A W) (quotOfQuot W V) i hi n hmn,
+      deflation_apply_neg (Rep.quotientToInvariants A V) (quotOfQuot V U) i hi n hmn,
+      deflation_apply_neg (Rep.quotientToInvariants A W) (quotOfQuot W U) i hi n hmn,
       deflationTateNeg_eq, deflationTateNeg_eq, deflationTateNeg_eq]
   -- Post-compose with the (iso, hence mono) target homology comparison and
   -- normalise associativity so the transport isos sit next to a
   -- `tateNegIsoHomology.hom` and can be descended via the bridge.
-  rw [← cancel_mono (tateNegIsoHomology (fixedRep A U) i n hmn).hom]
+  rw [← cancel_mono (tateNegIsoHomology (Rep.quotientToInvariants A U) i n hmn).hom]
   simp only [Category.assoc]
   -- Descend every `deflationTransportIso` factor to `groupHomology.map` via
   -- `deflationTransportIso_hom_comp_tateNegIsoHomology`.
@@ -2751,11 +2807,11 @@ deflation equals the one-step deflation. Assembled from the three degree clauses
 by case split on `i ≤ 0`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (transitivity of deflation)
 theorem deflation_comp_deflation (i : ℤ) (hi : i ≤ 0) :
-    deflation (fixedRep A W) (quotOfQuot W V) i hi
+    deflation (Rep.quotientToInvariants A W) (quotOfQuot W V) i hi
         ≫ (deflationTransportIso A W V hWV i).hom
-        ≫ deflation (fixedRep A V) (quotOfQuot V U) i hi
+        ≫ deflation (Rep.quotientToInvariants A V) (quotOfQuot V U) i hi
         ≫ (deflationTransportIso A V U hVU i).hom
-      = deflation (fixedRep A W) (quotOfQuot W U) i hi
+      = deflation (Rep.quotientToInvariants A W) (quotOfQuot W U) i hi
         ≫ (deflationTransportIso A W U (hWV.trans hVU) i).hom := by
   by_cases h0 : i = 0
   · exact deflation_comp_deflation_zero A W V U hWV hVU i hi h0
@@ -2824,12 +2880,13 @@ theorem deflation_naturality_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   rw [← cancel_epi (tateZeroπ A)]
   -- Push `tateZeroπ` through each deflation and each functor map, using the
   -- degree-0 naturality bridges.
-  have hnatU := tateZeroπ_comp_tateCohomologyFunctor_map (A := fixedRep A U)
-    (B := fixedRep B U) ((Rep.quotientToInvariantsFunctor (k := k) U).map f)
+  have hnatU := tateZeroπ_comp_tateCohomologyFunctor_map (A := Rep.quotientToInvariants A U)
+    (B := Rep.quotientToInvariants B U) ((Rep.quotientToInvariantsFunctor (k := k) U).map f)
   rw [reassoc_of% (tateZeroπ_comp_deflationTateZero A U), hnatU,
     reassoc_of% (tateZeroπ_comp_tateCohomologyFunctor_map f),
     tateZeroπ_comp_deflationTateZero B U]
-  -- Both sides are now `ofHom (composite invariants map) ≫ tateZeroπ (fixedRep B U)`,
+  -- Both sides are now `ofHom (composite invariants map) ≫ tateZeroπ (Rep.quotientToInvariants B
+  -- U)`,
   -- and the two composite invariants maps agree, being induced by `f` and the
   -- identity inclusion `A^G ⊆ A^U` on underlying vectors.
   apply ModuleCat.hom_ext
@@ -2860,7 +2917,7 @@ lemma coeffNorm_naturality :
 /-- **Coefficient naturality of the norm-kernel coefficient norm**
 (`\label{profinite-cohom:deflation}` clause (iii)): the coefficient norm on norm
 kernels `coeffNormNormKer` is natural in the coefficient module.  For `f : A ⟶ B`
-over `G`, the square of `k`-linear maps `normKer A → normKer (fixedRep B U)`
+over `G`, the square of `k`-linear maps `normKer A → normKer (Rep.quotientToInvariants B U)`
 
     coeffMapNormKer (f^U) ∘ₗ coeffNormNormKer A U
       = coeffNormNormKer B U ∘ₗ coeffMapNormKer f
@@ -2924,7 +2981,7 @@ theorem deflation_naturality_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
   unfold DeflationNaturalitySquare
   rw [deflation_apply_negOne, deflation_apply_negOne]
   -- Restate each `deflationTateNegOne` with its outer target isomorphism written
-  -- in `quotientToInvariantsFunctor.obj` form rather than the `fixedRep`
+  -- in `quotientToInvariantsFunctor.obj` form rather than the `Rep.quotientToInvariants`
   -- abbreviation (definitionally equal, so each restatement is `rfl`).  This makes
   -- the target objects syntactically match the degree-`(-1)` bridge
   -- `tateNegOne_coeffMap_conj` applied to `f^U`.
@@ -2971,11 +3028,13 @@ theorem deflationTateNeg_naturality (i : ℤ) (n : ℕ) (hmn : i = -((n : ℤ) +
       = (tateCohomologyFunctor i).map f ≫ deflationTateNeg B U i n hmn := by
   simp only [deflationTateNeg_eq]
   -- Ascribe the coefficient map `f^U = (quotientToInvariantsFunctor U).map f` the
-  -- type `fixedRep A U ⟶ fixedRep B U` (via the `fixedRep` abbreviations).  This
+  -- type `Rep.quotientToInvariants A U ⟶ Rep.quotientToInvariants B U` (via the
+  -- `Rep.quotientToInvariants` abbreviations). This
   -- keeps every homology-side object syntactically `groupHomology _ n` (matching
   -- the `homology` abbrev in `tateNegIsoHomology`), so no opaque `Functor.obj`
   -- blocks the rewrites below.
-  let fU : fixedRep A U ⟶ fixedRep B U := (Rep.quotientToInvariantsFunctor (k := k) U).map f
+  let fU : Rep.quotientToInvariants A U ⟶ Rep.quotientToInvariants B U :=
+    (Rep.quotientToInvariantsFunctor (k := k) U).map f
   have hfr : (Rep.quotientToInvariantsFunctor (k := k) U).map f = fU := rfl
   rw [hfr]
   -- Naturality of `tateNegIsoHomology` (`Θ^{-(n+1)} ≅ Hₙ`) in the coefficients,
@@ -2985,10 +3044,10 @@ theorem deflationTateNeg_naturality (i : ℤ) (n : ℕ) (hmn : i = -((n : ℤ) +
     have h := (TateCohomology.isoGroupHomology (R := k) (G := G) i n hmn).hom.naturality f
     simp only [groupHomology.functor_map] at h
     exact h
-  have natFU : (tateNegIsoHomology (fixedRep A U) i n hmn).inv
+  have natFU : (tateNegIsoHomology (Rep.quotientToInvariants A U) i n hmn).inv
         ≫ (tateCohomologyFunctor i).map fU
       = groupHomology.map (MonoidHom.id (G ⧸ U)) fU n
-        ≫ (tateNegIsoHomology (fixedRep B U) i n hmn).inv := by
+        ≫ (tateNegIsoHomology (Rep.quotientToInvariants B U) i n hmn).inv := by
     have h := (TateCohomology.isoGroupHomology (R := k) (G := G ⧸ U) i n hmn).inv.naturality fU
     simp only [groupHomology.functor_map] at h
     exact h.symm
@@ -3019,16 +3078,16 @@ theorem deflationTateNeg_naturality (i : ℤ) (n : ℕ) (hmn : i = -((n : ℤ) +
   -- Assemble by rewriting the two `tateNegIsoHomology` squares and `hDH`.
   simp only [Category.assoc]
   -- Re-elaborate the goal (at default transparency) with `fU`-typed maps so that
-  -- every object is syntactically `groupHomology (fixedRep _ U) n`; this unblocks
+  -- every object is syntactically `groupHomology (Rep.quotientToInvariants _ U) n`; this unblocks
   -- the rewrites below.
   change (tateNegIsoHomology A i n hmn).hom
         ≫ deflationHomology A U n
-        ≫ (tateNegIsoHomology (fixedRep A U) i n hmn).inv
+        ≫ (tateNegIsoHomology (Rep.quotientToInvariants A U) i n hmn).inv
         ≫ (tateCohomologyFunctor i).map fU
       = (tateCohomologyFunctor i).map f
         ≫ (tateNegIsoHomology B i n hmn).hom
         ≫ deflationHomology B U n
-        ≫ (tateNegIsoHomology (fixedRep B U) i n hmn).inv
+        ≫ (tateNegIsoHomology (Rep.quotientToInvariants B U) i n hmn).inv
   rw [natFU]
   rw [← Category.assoc (deflationHomology A U n), hDH]
   rw [← Category.assoc ((tateCohomologyFunctor i).map f), natf]
@@ -3109,11 +3168,11 @@ noncomputable def botLayerSourceCoeffLinearEquiv :
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer coefficient Rep iso)
 noncomputable def botLayerSourceCoeffIso :
     Rep.res (QuotientGroup.quotientBot (G := G)).symm.toMonoidHom
-        (fixedRep A (⊥ : Subgroup G)) ≅ A :=
+        (Rep.quotientToInvariants A (⊥ : Subgroup G)) ≅ A :=
   Rep.mkIso <| Representation.Equiv.mk (botLayerSourceCoeffLinearEquiv A) <| by
     intro g
     ext x
-    change (((fixedRep A (⊥ : Subgroup G)).ρ
+    change (((Rep.quotientToInvariants A (⊥ : Subgroup G)).ρ
         ((QuotientGroup.quotientBot (G := G)).symm g)) x : A.V) = A.ρ g (x : A.V)
     rw [show (QuotientGroup.quotientBot (G := G)).symm g
         = (QuotientGroup.mk g : G ⧸ (⊥ : Subgroup G)) from rfl, fixedRep_rho_coe]
@@ -3125,7 +3184,7 @@ built from `tateCohomologyIsoOfCompatiblePair` on the group iso
 of `tateCohomologyResTopIso`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer source identification)
 noncomputable def botLayerSourceIso (i : ℤ) :
-    (_root_.tateCohomologyFunctor i).obj (fixedRep A (⊥ : Subgroup G)) ≅
+    (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (⊥ : Subgroup G)) ≅
       (_root_.tateCohomologyFunctor i).obj A :=
   tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientBot (G := G)).symm
     (botLayerSourceCoeffIso A) i
@@ -3134,13 +3193,13 @@ variable (X : Subgroup G) [X.Normal]
 
 omit [X.Normal] in
 /-- Underlying-vector value of the ⊥-layer norm: the norm endomorphism of
-`fixedRep A ⊥` along `quotOfQuot ⊥ X = X/⊥ ≅ X`, applied to `v ∈ A^⊥` and coerced
+`Rep.quotientToInvariants A ⊥` along `quotOfQuot ⊥ X = X/⊥ ≅ X`, applied to `v ∈ A^⊥` and coerced
 back into `A`, is the plain norm `N_X` of `v` on `A`. This is the ⊥-specialisation
 that identifies the two coefficient norms on the two sides of the collapse. -/
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer norm on underlying vectors)
-private lemma normEndo_bot_layer_coe (v : (fixedRep A (⊥ : Subgroup G)).V) :
-    (((normEndo (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) v)
-        : (fixedRep A (⊥ : Subgroup G)).V) : A.V)
+private lemma normEndo_bot_layer_coe (v : (Rep.quotientToInvariants A (⊥ : Subgroup G)).V) :
+    (((normEndo (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) v)
+        : (Rep.quotientToInvariants A (⊥ : Subgroup G)).V) : A.V)
       = normEndo A X (v : A.V) := by
   classical
   have hinj : Function.Injective (QuotientGroup.mk' (⊥ : Subgroup G)) := by
@@ -3150,7 +3209,7 @@ private lemma normEndo_bot_layer_coe (v : (fixedRep A (⊥ : Subgroup G)).V) :
   refine (Fintype.sum_bijective (⇑e) e.bijective
     (fun x : X => A.ρ (x : G) (v : A.V))
     (fun τ : (quotOfQuot (⊥ : Subgroup G) X) =>
-      (((fixedRep A (⊥ : Subgroup G)).ρ (τ : G ⧸ (⊥ : Subgroup G))) v : A.V))
+      (((Rep.quotientToInvariants A (⊥ : Subgroup G)).ρ (τ : G ⧸ (⊥ : Subgroup G))) v : A.V))
     (fun x => ?_)).symm
   have hcoe : ((e x : quotOfQuot (⊥ : Subgroup G) X) : G ⧸ (⊥ : Subgroup G))
       = ((x : G) : G ⧸ (⊥ : Subgroup G)) := by
@@ -3180,17 +3239,21 @@ which the degrees `≤ -2` clause `deflation_bot_layer_neg` is assembled (child
 `profinite-cohom-4-1-1-2-1-3-2`) via the `tateNegIsoHomology` bridges. -/
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer collapse, homology level)
 theorem deflationHomology_bot_layer_collapse (n : ℕ) [NeZero n] :
-    deflationHomology (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) n
-        ≫ groupHomology.map (infTransEquiv (⊥ : Subgroup G) X bot_le).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv (⊥ : Subgroup G) X bot_le).symm
-                ((fixedRep A (⊥ : Subgroup G)).quotientToInvariants
+    deflationHomology (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
+      (⊥ : Subgroup G) X) n
+        ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient
+          (⊥ : Subgroup G) X bot_le).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient
+              (⊥ : Subgroup G) X bot_le).symm
+                ((Rep.quotientToInvariants A (⊥ : Subgroup G)).quotientToInvariants
                   (quotOfQuot (⊥ : Subgroup G) X))
               ≫ (Rep.resFunctor
-                    (infTransEquiv (⊥ : Subgroup G) X bot_le).symm.symm.toMonoidHom).map
+                    (QuotientGroup.quotientQuotientEquivQuotient
+                      (⊥ : Subgroup G) X bot_le).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A (⊥ : Subgroup G) X bot_le).hom) n
       = groupHomology.map (QuotientGroup.quotientBot (G := G)).symm.symm.toMonoidHom
             (resSymmResHom (QuotientGroup.quotientBot (G := G)).symm
-                (fixedRep A (⊥ : Subgroup G))
+                (Rep.quotientToInvariants A (⊥ : Subgroup G))
               ≫ (Rep.resFunctor
                     (QuotientGroup.quotientBot (G := G)).symm.symm.toMonoidHom).map
                   (botLayerSourceCoeffIso A).hom) n
@@ -3224,7 +3287,7 @@ the deflation from the `⊥`-layer transported by the third-iso equals the plain
 deflation, matched through `botLayerSourceIso`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer collapse, degree-generic)
 def BotLayerDeflation (i : ℤ) (hi : i ≤ 0) : Prop :=
-    deflation (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) i hi
+    deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) i hi
         ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le i).hom
       = (botLayerSourceIso A i).hom ≫ deflation A X i hi
 
@@ -3233,37 +3296,40 @@ def BotLayerDeflation (i : ℤ) (hi : i ≤ 0) : Prop :=
 theorem deflation_bot_layer_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
     BotLayerDeflation A X i hi := by
   subst h0
-  change deflation (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) 0 hi
+  change deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
+    (⊥ : Subgroup G) X) 0 hi
         ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le 0).hom
       = (botLayerSourceIso A 0).hom ≫ deflation A X 0 hi
   -- Abbreviations for the compatible pairs.
-  set e := (infTransEquiv (⊥ : Subgroup G) X bot_le).symm with he
+  set e := (QuotientGroup.quotientQuotientEquivQuotient (⊥ : Subgroup G) X bot_le).symm with he
   set φ := infTransCoeffIso A (⊥ : Subgroup G) X bot_le with hφ
   set e' := (QuotientGroup.quotientBot (G := G)).symm with he'
   set φ' := botLayerSourceCoeffIso A with hφ'
   -- `deflation` at degree `0` is `deflationTateZero`.
-  have hd1 : deflation (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) 0 hi
-      = deflationTateZero (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) := rfl
+  have hd1 :
+    deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) 0 hi
+      = deflationTateZero (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
+        (⊥ : Subgroup G) X) := rfl
   have hd2 : deflation A X 0 hi = deflationTateZero A X := rfl
   -- Conjugate the two transport isos into `Submodule.mapQ` form.
   have htr : (deflationTransportIso A (⊥ : Subgroup G) X bot_le 0).hom
       = (tateCohomologyZeroIso
-            ((fixedRep A (⊥ : Subgroup G)).quotientToInvariants
+            ((Rep.quotientToInvariants A (⊥ : Subgroup G)).quotientToInvariants
               (quotOfQuot (⊥ : Subgroup G) X))).hom
           ≫ ModuleCat.ofHom (Submodule.mapQ
-              (normSubmodule ((fixedRep A (⊥ : Subgroup G)).quotientToInvariants
+              (normSubmodule ((Rep.quotientToInvariants A (⊥ : Subgroup G)).quotientToInvariants
                 (quotOfQuot (⊥ : Subgroup G) X)))
-              (normSubmodule (fixedRep A X)) (compatibleInvariantsMap e φ)
+              (normSubmodule (Rep.quotientToInvariants A X)) (compatibleInvariantsMap e φ)
               (compatibleInvariantsMap_norm_le e φ))
-          ≫ (tateCohomologyZeroIso (fixedRep A X)).inv := by
+          ≫ (tateCohomologyZeroIso (Rep.quotientToInvariants A X)).inv := by
     have h := tateCohomologyIsoOfCompatiblePair_zero_conj e φ
     rw [Iso.inv_comp_eq] at h
     rw [← Category.assoc]
     exact (Iso.eq_comp_inv _).2 h
   have hsrc : (botLayerSourceIso A 0).hom
-      = (tateCohomologyZeroIso (fixedRep A (⊥ : Subgroup G))).hom
+      = (tateCohomologyZeroIso (Rep.quotientToInvariants A (⊥ : Subgroup G))).hom
           ≫ ModuleCat.ofHom (Submodule.mapQ
-              (normSubmodule (fixedRep A (⊥ : Subgroup G))) (normSubmodule A)
+              (normSubmodule (Rep.quotientToInvariants A (⊥ : Subgroup G))) (normSubmodule A)
               (compatibleInvariantsMap e' φ') (compatibleInvariantsMap_norm_le e' φ'))
           ≫ (tateCohomologyZeroIso A).inv := by
     have h := tateCohomologyIsoOfCompatiblePair_zero_conj e' φ'
@@ -3294,11 +3360,12 @@ set_option backward.isDefEq.respectTransparency false in
 theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
     BotLayerDeflation A X i hi := by
   subst h1
-  change deflation (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) (-1) hi
+  change deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X)
+    (-1) hi
         ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le (-1)).hom
       = (botLayerSourceIso A (-1)).hom ≫ deflation A X (-1) hi
   -- Compatible pairs for the two transport isos.
-  set e := (infTransEquiv (⊥ : Subgroup G) X bot_le).symm with he
+  set e := (QuotientGroup.quotientQuotientEquivQuotient (⊥ : Subgroup G) X bot_le).symm with he
   set φ := infTransCoeffIso A (⊥ : Subgroup G) X bot_le with hφ
   set e' := (QuotientGroup.quotientBot (G := G)).symm with he'
   set φ' := botLayerSourceCoeffIso A with hφ'
@@ -3314,10 +3381,11 @@ theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
   -- (specialization of `tateCohomologyIsoOfCompatiblePair_negOne_conj`).
   have htr : (deflationTransportIso A (⊥ : Subgroup G) X bot_le (-1)).hom
       = (modifiedHomologyZeroIsoTateNegOne
-            (fixedRep (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X))).inv
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
+              (⊥ : Subgroup G) X))).inv
           ≫ ModuleCat.ofHom (Submodule.mapQ _ _
               (compatibleNormKerMap e φ) (compatibleNormKerMap_augmentation_le e φ))
-          ≫ (modifiedHomologyZeroIsoTateNegOne (fixedRep A X)).hom := by
+          ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A X)).hom := by
     have hde : (deflationTransportIso A (⊥ : Subgroup G) X bot_le (-1)).hom
         = (tateCohomologyIsoOfCompatiblePair e φ (-1)).hom := rfl
     have hconj := tateCohomologyIsoOfCompatiblePair_negOne_conj e φ
@@ -3326,7 +3394,7 @@ theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
     rw [hde]; exact h2
   -- Presentation-iso conjugation of the source iso.
   have hsrc : (botLayerSourceIso A (-1)).hom
-      = (modifiedHomologyZeroIsoTateNegOne (fixedRep A (⊥ : Subgroup G))).inv
+      = (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A (⊥ : Subgroup G))).inv
           ≫ ModuleCat.ofHom (Submodule.mapQ _ _
               (compatibleNormKerMap e' φ') (compatibleNormKerMap_augmentation_le e' φ'))
           ≫ (modifiedHomologyZeroIsoTateNegOne A).hom := by
@@ -3338,9 +3406,10 @@ theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
     rw [hde]; exact h2
   -- The key coefficient-level identity `N_{X/⊥} = N_X`, packaged as equality of
   -- the two induced norm-kernel maps on `A^⊥`.
-  have hkey : ∀ x : normKer (fixedRep A (⊥ : Subgroup G)),
+  have hkey : ∀ x : normKer (Rep.quotientToInvariants A (⊥ : Subgroup G)),
       compatibleNormKerMap e φ
-          (coeffNormNormKer (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) x)
+          (coeffNormNormKer (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
+            (⊥ : Subgroup G) X) x)
         = coeffNormNormKer A X (compatibleNormKerMap e' φ' x) := by
     intro x
     refine Subtype.ext (Subtype.ext ?_)
@@ -3348,10 +3417,12 @@ theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
     let : Fintype (X ⧸ (⊥ : Subgroup G).subgroupOf X) := Fintype.ofFinite _
     -- Both coefficient isos are the identity on underlying `A`-vectors, so the
     -- residual identity is `N_{X/⊥} = N_X`.
-    change (((normToInvariants (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X)
-            (x : (fixedRep A (⊥ : Subgroup G)).V)) : (fixedRep A (⊥ : Subgroup G)).V) : A.V)
-        = (((normToInvariants A X ((x : (fixedRep A (⊥ : Subgroup G)).V) : A.V))
-            : (fixedRep A X).V) : A.V)
+    change (((normToInvariants (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
+      (⊥ : Subgroup G) X)
+            (x : (Rep.quotientToInvariants A (⊥ : Subgroup G)).V)) :
+              (Rep.quotientToInvariants A (⊥ : Subgroup G)).V) : A.V)
+        = (((normToInvariants A X ((x : (Rep.quotientToInvariants A (⊥ : Subgroup G)).V) : A.V))
+            : (Rep.quotientToInvariants A X).V) : A.V)
     rw [normToInvariants_coe, normToInvariants_coe,
       normEndo_layer_coe (Y := X),
       normEndo_of_le A (⊥ : Subgroup G) X bot_le]
@@ -3359,7 +3430,8 @@ theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
   -- The two `Submodule.mapQ` composites agree (no presentation isos involved).
   have hPQ :
       ModuleCat.ofHom (Submodule.mapQ _ _
-          (coeffNormNormKer (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X))
+          (coeffNormNormKer (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
+            (⊥ : Subgroup G) X))
           (coeffNormNormKer_augmentation_le _ _))
         ≫ ModuleCat.ofHom (Submodule.mapQ _ _ (compatibleNormKerMap e φ)
           (compatibleNormKerMap_augmentation_le e φ))
@@ -3376,7 +3448,8 @@ theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
     rw [hkey]
   -- Precompose with `M(A^⊥).hom` (epi) so the leading `M(A^⊥).inv` telescopes and
   -- the domain becomes the modified-homology quotient.
-  refine (cancel_epi (modifiedHomologyZeroIsoTateNegOne (fixedRep A (⊥ : Subgroup G))).hom).mp ?_
+  refine (cancel_epi (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A
+    (⊥ : Subgroup G))).hom).mp ?_
   rw [htr, hsrc, deflationTateNegOne, deflationTateNegOne]
   -- Cancel all interior presentation isos (defeq-tolerant `erw`).
   simp only [Category.assoc]
@@ -3385,7 +3458,7 @@ theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
   -- Reduce to the `Submodule.mapQ` composite identity `hPQ`, reassociated past
   -- the trailing presentation iso.
   exact (Category.assoc _ _ _).symm.trans
-    ((hPQ =≫ (modifiedHomologyZeroIsoTateNegOne (fixedRep A X)).hom).trans
+    ((hPQ =≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A X)).hom).trans
       (Category.assoc _ _ _))
 
 /-- **Degrees `≤ -2` clause** of the ⊥-layer collapse. -/
@@ -3397,35 +3470,43 @@ theorem deflation_bot_layer_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
   have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
   have hmn : i = -((n : ℤ) + 1) := by rw [hn]; push_cast [hcast]; omega
   have : NeZero n := ⟨by rw [hn]; omega⟩
-  change deflation (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) i hi
+  change deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
+    (⊥ : Subgroup G) X) i hi
         ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le i).hom
       = (botLayerSourceIso A i).hom ≫ deflation A X i hi
   -- Reduce both `deflation`s at `i ≤ -2` to `deflationTateNeg` and unfold to the
   -- `tateNegIsoHomology`-conjugated `deflationHomology`.
-  rw [deflation_apply_neg (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) i hi n hmn,
+  rw [deflation_apply_neg (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
+    (⊥ : Subgroup G) X) i hi n hmn,
       deflation_apply_neg A X i hi n hmn,
       deflationTateNeg_eq, deflationTateNeg_eq]
   -- Inverse-conjugated form of the transport bridge
   -- (`deflationTransportIso_hom_comp_tateNegIsoHomology`).
   have e := deflationTransportIso_hom_comp_tateNegIsoHomology A (⊥ : Subgroup G) X bot_le i n hmn
   have bridge1 : (tateNegIsoHomology
-        ((fixedRep A (⊥ : Subgroup G)).quotientToInvariants (quotOfQuot (⊥ : Subgroup G) X))
+        ((Rep.quotientToInvariants A (⊥ : Subgroup G)).quotientToInvariants (quotOfQuot
+          (⊥ : Subgroup G) X))
         i n hmn).inv ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le i).hom
-      = groupHomology.map (infTransEquiv (⊥ : Subgroup G) X bot_le).symm.symm.toMonoidHom
-          (resSymmResHom (infTransEquiv (⊥ : Subgroup G) X bot_le).symm
-              ((fixedRep A (⊥ : Subgroup G)).quotientToInvariants (quotOfQuot (⊥ : Subgroup G) X))
+      = groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient
+        (⊥ : Subgroup G) X bot_le).symm.symm.toMonoidHom
+          (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient
+            (⊥ : Subgroup G) X bot_le).symm
+              ((Rep.quotientToInvariants A (⊥ : Subgroup G)).quotientToInvariants (quotOfQuot
+                (⊥ : Subgroup G) X))
             ≫ (Rep.resFunctor
-                  (infTransEquiv (⊥ : Subgroup G) X bot_le).symm.symm.toMonoidHom).map
+                  (QuotientGroup.quotientQuotientEquivQuotient
+                    (⊥ : Subgroup G) X bot_le).symm.symm.toMonoidHom).map
                 (infTransCoeffIso A (⊥ : Subgroup G) X bot_le).hom) n
-        ≫ (tateNegIsoHomology (fixedRep A X) i n hmn).inv := by
+        ≫ (tateNegIsoHomology (Rep.quotientToInvariants A X) i n hmn).inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, ← e, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
   -- Source bridge for `botLayerSourceIso`
   -- (`tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology`).
   have bridge2 : (botLayerSourceIso A i).hom ≫ (tateNegIsoHomology A i n hmn).hom
-      = (tateNegIsoHomology (fixedRep A (⊥ : Subgroup G)) i n hmn).hom
+      = (tateNegIsoHomology (Rep.quotientToInvariants A (⊥ : Subgroup G)) i n hmn).hom
         ≫ groupHomology.map (QuotientGroup.quotientBot (G := G)).symm.symm.toMonoidHom
-            (resSymmResHom (QuotientGroup.quotientBot (G := G)).symm (fixedRep A (⊥ : Subgroup G))
+            (resSymmResHom (QuotientGroup.quotientBot (G := G)).symm (Rep.quotientToInvariants A
+              (⊥ : Subgroup G))
               ≫ (Rep.resFunctor (QuotientGroup.quotientBot (G := G)).symm.symm.toMonoidHom).map
                   (botLayerSourceCoeffIso A).hom) n :=
     tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology
@@ -3445,7 +3526,7 @@ source identification `botLayerSourceIso : Ĥⁱ(Ḡ/⊥, A^⊥) ≅ Ĥⁱ(Ḡ, 
 from the three degree clauses by case split on `i ≤ 0`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer base collapse)
 theorem deflation_bot_layer (i : ℤ) (hi : i ≤ 0) :
-    deflation (fixedRep A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) i hi
+    deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) i hi
         ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le i).hom
       = (botLayerSourceIso A i).hom ≫ deflation A X i hi := by
   by_cases h0 : i = 0
@@ -3472,7 +3553,8 @@ the two successive layer deflations
   `deflationHomology (A^W) (V/W) : Hₙ(G/W, A^W) → Hₙ((G/W)/(V/W), (A^W)^{V/W})`,
 
 transported to `Hₙ(G/V, A^V)` through the third-isomorphism change-of-group
-identification `groupHomologyIsoOfCompatiblePair (infTransEquiv W V h).symm
+identification `groupHomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient W V
+h).symm
 (infTransCoeffIso A W V h)` (the group iso `(G/W)/(V/W) ≃* G/V` of Noether's
 third theorem together with the invariants coefficient identification
 `(A^W)^{V/W} ≅ A^V`).
@@ -3502,7 +3584,8 @@ degrees `≤ -2` clause; assembly for `profinite-cohom-3-4-3-3-1`).
 
 The two successive layer deflations `deflationHomology A W` and
 `deflationHomology (A^W) (V/W)`, transported by the third-isomorphism
-change-of-group iso `groupHomologyIsoOfCompatiblePair (infTransEquiv W V h).symm
+change-of-group iso `groupHomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient W
+V h).symm
 (infTransCoeffIso A W V h)` (whose `.inv` collapses `(G/W)/(V/W)` to `G/V` and
 `(A^W)^{V/W}` to `A^V`), equal the single deflation `deflationHomology A V`.
 
@@ -3519,8 +3602,8 @@ through the identity-on-vectors coefficient iso `infTransCoeffIso`. -/
 -- blueprint.tex foundations:inf (Def. 1.15) — third-isomorphism identifications
 theorem deflationHomology_comp :
     deflationHomology A W n
-        ≫ deflationHomology (fixedRep A W) (quotOfQuot W V) n
-        ≫ (groupHomologyIsoOfCompatiblePair (infTransEquiv W V h).symm
+        ≫ deflationHomology (Rep.quotientToInvariants A W) (quotOfQuot W V) n
+        ≫ (groupHomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient W V h).symm
             (infTransCoeffIso A W V h) n).inv
       = deflationHomology A V n := by
   classical
@@ -3538,14 +3621,14 @@ theorem deflationHomology_comp :
   · -- Coefficient compatibility: `N_{V/W}(N_W x) = N_V x` on underlying vectors.
     refine LinearMap.ext fun x => ?_
     refine Subtype.ext (Subtype.ext ?_)
-    change (((normToInvariants (fixedRep A W) (quotOfQuot W V)
-            (normToInvariants A W x)) : (fixedRep A W).V) : A.V)
+    change (((normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W V)
+            (normToInvariants A W x)) : (Rep.quotientToInvariants A W).V) : A.V)
         = (((infTransCoeffLinearEquiv A W V h).symm
-            (normToInvariants A V x) : (fixedRep A W).V) : A.V)
+            (normToInvariants A V x) : (Rep.quotientToInvariants A W).V) : A.V)
     rw [normToInvariants_coe, normEndo_layer_coe, normToInvariants_coe]
     rw [show (((infTransCoeffLinearEquiv A W V h).symm
-          (normToInvariants A V x) : (fixedRep A W).V) : A.V)
-        = ((normToInvariants A V x : (fixedRep A V).V) : A.V) from rfl,
+          (normToInvariants A V x) : (Rep.quotientToInvariants A W).V) : A.V)
+        = ((normToInvariants A V x : (Rep.quotientToInvariants A V).V) : A.V) from rfl,
       normToInvariants_coe, normEndo_of_le A W V h x]
 
 end DeflationHomologyComp
@@ -3563,7 +3646,8 @@ deflation over the iterated quotient `(G/V)/(U/V)`, transported by the
 third-isomorphism isomorphisms on source and target, agrees with the one-layer
 deflation over `G/U`. Concretely this says that `deflation` commutes with the
 change-of-group transport `deflationTransportIso`
-(`tateCohomologyIsoOfCompatiblePair (infTransEquiv …).symm (infTransCoeffIso …)`)
+(`tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient …).symm
+(infTransCoeffIso …)`)
 induced by Noether's third isomorphism.
 -/
 
@@ -3599,10 +3683,12 @@ both routes act on the `groupHomology (… coinvariants …)` objects.  Each
 `deflationHomology` factor is replaced by its `coinflationHomology` factor
 (`= groupHomology.map (QuotientGroup.mk' …) (Rep.toCoinvariantsMkQ …)`) and each
 invariants transport is replaced by the coinvariants transport
-`groupHomology.map (infTransEquiv …).toMonoidHom (infCoinvCoeffIso …).inv` — the
+`groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient …).toMonoidHom (infCoinvCoeffIso
+…).inv` — the
 coinvariants-side third-isomorphism transport built from `infCoinvCoeffIso`
 (`res e.toMonoidHom (A_V) ≅ (A_W)_{V/W}`, so its `.inv` gives the needed
-`(A_W)_{V/W} ⟶ res e (A_V)`; note this uses `e = infTransEquiv …` directly, the
+`(A_W)_{V/W} ⟶ res e (A_V)`; note this uses `e = QuotientGroup.quotientQuotientEquivQuotient …`
+directly, the
 coinvariants orientation, rather than the `e.symm.symm`/`resSymmResHom` shape of
 the invariants side).
 
@@ -3622,26 +3708,28 @@ composite coefficient linear maps (both the coinvariant projection `x ↦ [x]_W`
 -- blueprint.tex profinite-cohom:def-comp-def (third-iso naturality, coinflation layer)
 -- blueprint.tex foundations:inf (Def. 1.15) — third-isomorphism identifications (coinvariants)
 theorem coinflationHomology_thirdIso_naturality (n : ℕ) :
-    groupHomology.map (infTransEquiv V U hVU).toMonoidHom
+    groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom
           (infCoinvCoeffIso A V U hVU).inv n
         ≫ coinflationHomology (A.quotientToCoinvariants U) (quotOfQuot U W) n
-        ≫ groupHomology.map (infTransEquiv U W hUW).toMonoidHom
+        ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient U W hUW).toMonoidHom
             (infCoinvCoeffIso A U W hUW).inv n
       = coinflationHomology
             ((A.quotientToCoinvariants V).quotientToCoinvariants (quotOfQuot V U))
             (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) n
         ≫ groupHomology.map
-            (infTransEquiv (quotOfQuot V U) (quotOfQuot V W)
+            (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U) (quotOfQuot V W)
                 (Subgroup.map_mono hUW)).toMonoidHom
             (infCoinvCoeffIso (A.quotientToCoinvariants V) (quotOfQuot V U)
               (quotOfQuot V W) (Subgroup.map_mono hUW)).inv n
-        ≫ groupHomology.map (infTransEquiv V W (hVU.trans hUW)).toMonoidHom
+        ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V W
+          (hVU.trans hUW)).toMonoidHom
             (infCoinvCoeffIso A V W (hVU.trans hUW)).inv n := by
   simp only [coinflationHomology_eq, ← groupHomology.map_comp]
   refine groupHomology_map_hom_congr ?_ _ _ ?_ n
   · -- Group-hom compatibility: both composites collapse `(G/V)/(U/V)` to `G/W`.
     ext g
-    simp [MonoidHom.comp_apply, QuotientGroup.mk'_apply, infTransEquiv,
+    simp [MonoidHom.comp_apply, QuotientGroup.mk'_apply,
+      QuotientGroup.quotientQuotientEquivQuotient,
       QuotientGroup.quotientQuotientEquivQuotient,
       QuotientGroup.quotientQuotientEquivQuotientAux_mk]
   · -- Coefficient compatibility: both composites are the coinvariant projection
@@ -3668,7 +3756,8 @@ coefficient norm `N_{(W/V)/(U/V)}` computed over `G ⧸ V` (on `z` directly).
 
 Both are the same layer norm `N_{W/U}` expressed relative to different base
 groups; the equality is the invariance of the layer norm under the
-third-isomorphism identifications `infTransCoeffLinearEquiv` / `infTransEquiv`
+third-isomorphism identifications `infTransCoeffLinearEquiv` /
+`QuotientGroup.quotientQuotientEquivQuotient`
 (the source-side transports `resSymmResHom`/`infTransCoeffIso` acting by the
 identity on underlying vectors, and `toCoinvariantsMkQ ≫ coeffNorm` acting as
 `normEndo`).  On underlying vectors both sides expand, via `normEndo_layer_coe`,
@@ -3678,20 +3767,20 @@ representative because `z` is `U`-invariant. -/
 -- blueprint.tex profinite-cohom:def-comp-def (coeffNorm transport multiplicativity)
 -- blueprint.tex foundations:inf (Def. 1.15) — third-isomorphism coefficient identifications
 theorem coeffNorm_thirdIso_naturality (hUW : U ≤ W)
-    (z : ((fixedRep A V).quotientToInvariants (quotOfQuot V U)).V) :
-    (((normEndo (fixedRep A U) (quotOfQuot U W)
-          (infTransCoeffLinearEquiv A V U hVU z)) : (fixedRep A U).V) : A.V)
-      = (((((normEndo (fixedRep (fixedRep A V) (quotOfQuot V U))
+    (z : ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V U)).V) :
+    (((normEndo (Rep.quotientToInvariants A U) (quotOfQuot U W)
+          (infTransCoeffLinearEquiv A V U hVU z)) : (Rep.quotientToInvariants A U).V) : A.V)
+      = (((((normEndo (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
           (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) z) :
-            (fixedRep (fixedRep A V) (quotOfQuot V U)).V) :
-          (fixedRep A V).V)) : A.V) := by
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)).V) :
+          (Rep.quotientToInvariants A V).V)) : A.V) := by
   -- `normToInvariants_layer_shift` states exactly this equality, wrapped in the
   -- coefficient identifications `infTransCoeffLinearEquiv`, which are the identity
   -- on underlying vectors of `A` (`infTransCoeffLinearEquiv A H F h x = x.1.1`).
   -- Coercing that equation into `A.V` collapses every wrapper by `rfl`, and
   -- `normToInvariants_coe` turns each `normToInvariants` into the matching
   -- `normEndo`, so the residual is exactly this goal (up to `.symm`).
-  exact (congrArg (fun t : (fixedRep A W).V => (t : A.V))
+  exact (congrArg (fun t : (Rep.quotientToInvariants A W).V => (t : A.V))
     (normToInvariants_layer_shift A V U W hVU hUW z)).symm
 
 set_option backward.isDefEq.respectTransparency false in
@@ -3706,7 +3795,7 @@ for `i = -(n+1) ≤ -2` descends to on `groupHomology` after applying
 descent each `deflation` factor becomes `deflationHomology` (`= coinflationHomology
 ≫ groupHomology.functor.map (coeffNorm …)`) and each `deflationTransportIso`
 factor becomes the `groupHomology.map` transport along the third-isomorphism pair
-`e = (infTransEquiv …).symm`, `φ = infTransCoeffIso …`, i.e.
+`e = (QuotientGroup.quotientQuotientEquivQuotient …).symm`, `φ = infTransCoeffIso …`, i.e.
 `groupHomology.map e.symm.toMonoidHom (resSymmResHom e B ≫ (resFunctor …).map φ.hom) n`
 (the shape produced by `deflationTransportIso_hom_comp_tateNegIsoHomology`).
 
@@ -3727,41 +3816,50 @@ functoriality/composition. -/
 -- blueprint.tex profinite-cohom:def-comp-def (third-iso naturality, homology level)
 -- blueprint.tex profinite-cohom:homology-duality (Θ^{-n-1} ≅ Hₙ)
 theorem deflationHomology_thirdIso_naturality (n : ℕ) [NeZero n] :
-    (groupHomology.map (infTransEquiv V U hVU).symm.symm.toMonoidHom
-          (resSymmResHom (infTransEquiv V U hVU).symm
-              ((fixedRep A V).quotientToInvariants (quotOfQuot V U))
-            ≫ (Rep.resFunctor (infTransEquiv V U hVU).symm.symm.toMonoidHom).map
+    (groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm.symm.toMonoidHom
+          (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm
+              ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V U))
+            ≫ (Rep.resFunctor
+              (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm.symm.toMonoidHom).map
                 (infTransCoeffIso A V U hVU).hom) n)
-        ≫ deflationHomology (fixedRep A U) (quotOfQuot U W) n
-        ≫ (groupHomology.map (infTransEquiv U W hUW).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv U W hUW).symm
-                ((fixedRep A U).quotientToInvariants (quotOfQuot U W))
-              ≫ (Rep.resFunctor (infTransEquiv U W hUW).symm.symm.toMonoidHom).map
+        ≫ deflationHomology (Rep.quotientToInvariants A U) (quotOfQuot U W) n
+        ≫ (groupHomology.map
+          (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm
+                ((Rep.quotientToInvariants A U).quotientToInvariants (quotOfQuot U W))
+              ≫ (Rep.resFunctor
+                (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A U W hUW).hom) n)
-      = deflationHomology (fixedRep (fixedRep A V) (quotOfQuot V U))
+      = deflationHomology (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
             (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) n
         ≫ (groupHomology.map
-            (infTransEquiv (quotOfQuot V U) (quotOfQuot V W)
+            (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U) (quotOfQuot V W)
                 (Subgroup.map_mono hUW)).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv (quotOfQuot V U) (quotOfQuot V W)
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U)
+              (quotOfQuot V W)
                   (Subgroup.map_mono hUW)).symm
-                (((fixedRep A V).quotientToInvariants (quotOfQuot V U)).quotientToInvariants
+                (((Rep.quotientToInvariants A V).quotientToInvariants
+                  (quotOfQuot V U)).quotientToInvariants
                   (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)))
-              ≫ (Rep.resFunctor (infTransEquiv (quotOfQuot V U) (quotOfQuot V W)
+              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U)
+                (quotOfQuot V W)
                     (Subgroup.map_mono hUW)).symm.symm.toMonoidHom).map
-                  (infTransCoeffIso (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+                  (infTransCoeffIso (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
                     (Subgroup.map_mono hUW)).hom) n)
-        ≫ (groupHomology.map (infTransEquiv V W (hVU.trans hUW)).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv V W (hVU.trans hUW)).symm
-                ((fixedRep A V).quotientToInvariants (quotOfQuot V W))
-              ≫ (Rep.resFunctor (infTransEquiv V W (hVU.trans hUW)).symm.symm.toMonoidHom).map
+        ≫ (groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V W
+          (hVU.trans hUW)).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V W (hVU.trans hUW)).symm
+                ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V W))
+              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V W
+                (hVU.trans hUW)).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A V W (hVU.trans hUW)).hom) n) := by
   rw [deflationHomology_as_map, deflationHomology_as_map,
     ← groupHomology.map_comp, ← groupHomology.map_comp,
     ← groupHomology.map_comp, ← groupHomology.map_comp]
   refine groupHomology_map_hom_congr ?_ _ _ ?_ n
   · ext g
-    simp [MonoidHom.comp_apply, QuotientGroup.mk'_apply, infTransEquiv,
+    simp [MonoidHom.comp_apply, QuotientGroup.mk'_apply,
+      QuotientGroup.quotientQuotientEquivQuotient,
       QuotientGroup.quotientQuotientEquivQuotient,
       QuotientGroup.quotientQuotientEquivQuotientAux_mk]
   · -- Coefficient compatibility: both folded coefficient morphisms reduce, on
@@ -3791,7 +3889,8 @@ For a nested normal chain `V ◁ U ◁ W ◁ G` (finite `G`), the two routes
 
 This is the third-isomorphism naturality that `deflation` obeys with respect to
 the change-of-group transport `deflationTransportIso`
-(`tateCohomologyIsoOfCompatiblePair (infTransEquiv …).symm (infTransCoeffIso …)`),
+(`tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient …).symm
+(infTransCoeffIso …)`),
 via the identifications `(G/V)/(U/V) ≅ G/U`, `(G/V)/(W/V) ≅ G/W` and the
 coefficient identifications `(A^V)^{U/V} = A^U`, `(A^V)^{W/V} = A^W`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (third-isomorphism naturality of deflation)
@@ -3802,11 +3901,11 @@ coefficient identifications `(A^V)^{U/V} = A^U`, `(A^V)^{W/V} = A^W`. -/
 -- `i ≤ 0` from the three degree clauses.
 def ThirdIsoNat (i : ℤ) (hi : i ≤ 0) : Prop :=
     (deflationTransportIso A V U hVU i).hom
-        ≫ deflation (fixedRep A U) (quotOfQuot U W) i hi
+        ≫ deflation (Rep.quotientToInvariants A U) (quotOfQuot U W) i hi
         ≫ (deflationTransportIso A U W hUW i).hom
-      = deflation (fixedRep (fixedRep A V) (quotOfQuot V U))
+      = deflation (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
             (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) i hi
-        ≫ (deflationTransportIso (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+        ≫ (deflationTransportIso (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
             (Subgroup.map_mono hUW) i).hom
         ≫ (deflationTransportIso A V W (hVU.trans hUW) i).hom
 
@@ -3824,25 +3923,29 @@ theorem deflation_thirdIso_naturality_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0)
   simp only [deflation_apply_zero, deflationTransportIso]
   -- It suffices to check the equality after precomposing with the canonical
   -- surjection `tateZeroπ` of the shared domain object, which is an epimorphism.
-  have : Epi (tateZeroπ ((fixedRep A V).quotientToInvariants (quotOfQuot V U))) :=
+  have : Epi (tateZeroπ ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V U))) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective _)
-  rw [← cancel_epi (tateZeroπ ((fixedRep A V).quotientToInvariants (quotOfQuot V U)))]
+  rw [← cancel_epi (tateZeroπ ((Rep.quotientToInvariants A V).quotientToInvariants
+    (quotOfQuot V U)))]
   -- Push `tateZeroπ` through each transport iso and each degree-`0` deflation.
   rw [reassoc_of% (tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-        (infTransEquiv V U hVU).symm (infTransCoeffIso A V U hVU)),
-    reassoc_of% (tateZeroπ_comp_deflationTateZero (fixedRep A U) (quotOfQuot U W)),
+        (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm (infTransCoeffIso A V U hVU)),
+    reassoc_of% (tateZeroπ_comp_deflationTateZero (Rep.quotientToInvariants A U) (quotOfQuot U W)),
     tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-      (infTransEquiv U W hUW).symm (infTransCoeffIso A U W hUW),
+      (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm (infTransCoeffIso A U W hUW),
     reassoc_of% (tateZeroπ_comp_deflationTateZero
-      (fixedRep (fixedRep A V) (quotOfQuot V U))
+      (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
       (quotOfQuot (quotOfQuot V U) (quotOfQuot V W))),
     reassoc_of% (tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-      (infTransEquiv (quotOfQuot V U) (quotOfQuot V W) (Subgroup.map_mono hUW)).symm
-      (infTransCoeffIso (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+      (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U) (quotOfQuot V W)
+        (Subgroup.map_mono hUW)).symm
+      (infTransCoeffIso (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
         (Subgroup.map_mono hUW))),
     tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-      (infTransEquiv V W (hVU.trans hUW)).symm (infTransCoeffIso A V W (hVU.trans hUW))]
-  -- Both sides are now `ofHom (composite invariants map) ≫ tateZeroπ (fixedRep A W)`.
+      (QuotientGroup.quotientQuotientEquivQuotient V W (hVU.trans hUW)).symm
+        (infTransCoeffIso A V W (hVU.trans hUW))]
+  -- Both sides are now `ofHom (composite invariants map) ≫ tateZeroπ (Rep.quotientToInvariants A
+  -- W)`.
   -- Each factor is the identity on the underlying `A^G`-vector, so the two
   -- composite invariants maps agree.
   apply ModuleCat.hom_ext
@@ -3863,14 +3966,15 @@ identity `normToInvariants_layer_mul`, the third-iso naturality in degree `-1`
 reduces to this *single-norm* compatibility. -/
 -- blueprint.tex profinite-cohom:def-comp-def (degree -1 clause, single-norm coefficient identity)
 theorem normToInvariants_thirdIso_single
-    (x : ((fixedRep A V).quotientToInvariants (quotOfQuot V U)).V) :
+    (x : ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V U)).V) :
     infTransCoeffLinearEquiv A U W hUW
-        (normToInvariants (fixedRep A U) (quotOfQuot U W)
+        (normToInvariants (Rep.quotientToInvariants A U) (quotOfQuot U W)
           (infTransCoeffLinearEquiv A V U hVU x))
       = infTransCoeffLinearEquiv A V W (hVU.trans hUW)
-          (infTransCoeffLinearEquiv (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+          (infTransCoeffLinearEquiv (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
               (Subgroup.map_mono hUW)
-            (normToInvariants (fixedRep (fixedRep A V) (quotOfQuot V U))
+            (normToInvariants (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+              (quotOfQuot V U))
               (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) x)) :=
   -- Exactly the symmetric form of the second-layer/one-layer coefficient-norm
   -- identity `normToInvariants_layer_shift` (same file), instantiated at this
@@ -3879,7 +3983,7 @@ theorem normToInvariants_thirdIso_single
 
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 400000 in
--- The nested `fixedRep`/`quotientToInvariants` layers and the presentation-iso
+-- The nested `Rep.quotientToInvariants`/`quotientToInvariants` layers and the presentation-iso
 -- telescoping make defeq checking heavy; measured need is between 200000 and
 -- 400000 heartbeats (times out at 200000, passes at 400000).
 /-- **Degree `-1` clause** of third-isomorphism naturality of deflation: the
@@ -3896,15 +4000,15 @@ theorem deflation_thirdIso_naturality_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = 
   -- Prepend `M(dom).hom` and append `M(cod).inv` so the leading transport `T1`
   -- (LHS) and the trailing transport `T4` (RHS) acquire matching presentation
   -- isos for the conjugation lemma `deflationTransportIso_negOne_conj`.
-  rw [← cancel_mono (modifiedHomologyZeroIsoTateNegOne (fixedRep A W)).inv]
+  rw [← cancel_mono (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A W)).inv]
   rw [← cancel_epi (modifiedHomologyZeroIsoTateNegOne
-    ((fixedRep A V).quotientToInvariants (quotOfQuot V U))).hom]
+    ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V U))).hom]
   -- Insert an `M(Q2)`-pair between the two adjacent RHS transports `T3`, `T4`.
   rw [show (deflationTransportIso A V W (hVU.trans hUW) (-1)).hom
         = (modifiedHomologyZeroIsoTateNegOne
-              ((fixedRep A V).quotientToInvariants (quotOfQuot V W))).inv
+              ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V W))).inv
           ≫ (modifiedHomologyZeroIsoTateNegOne
-              ((fixedRep A V).quotientToInvariants (quotOfQuot V W))).hom
+              ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V W))).hom
           ≫ (deflationTransportIso A V W (hVU.trans hUW) (-1)).hom from
       (Iso.inv_hom_id_assoc _ _).symm]
   -- Unfold the two `deflationTateNegOne` factors and normalise associativity.
@@ -3913,18 +4017,18 @@ theorem deflation_thirdIso_naturality_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = 
   -- Degree `-1` characterization of each of the four transport isos.
   have cT1 := deflationTransportIso_negOne_conj A V U hVU
   have cT2 := deflationTransportIso_negOne_conj A U W hUW
-  have cT3 := deflationTransportIso_negOne_conj (fixedRep A V) (quotOfQuot V U)
+  have cT3 := deflationTransportIso_negOne_conj (Rep.quotientToInvariants A V) (quotOfQuot V U)
     (quotOfQuot V W) (Subgroup.map_mono hUW)
   have cT4 := deflationTransportIso_negOne_conj A V W (hVU.trans hUW)
   -- Replace each `M(·).hom ≫ transport.hom ≫ M(·).inv` block by its `mapQ` form
-  -- (`erw`, defeq-tolerant, because deflation-side `fixedRep …` and
+  -- (`erw`, defeq-tolerant, because deflation-side `Rep.quotientToInvariants …` and
   -- transport-side `… .quotientToInvariants …` objects agree only up to the
-  -- `fixedRep` abbreviation) and cancel the leading `M(dom).hom ≫ M(dom).inv`.
+  -- `Rep.quotientToInvariants` abbreviation) and cancel the leading `M(dom).hom ≫ M(dom).inv`.
   erw [reassoc_of% cT1, cT2, Iso.hom_inv_id_assoc, reassoc_of% cT3, cT4]
   -- The outer presentation isos are already absorbed into the `mapQ` factors; the
   -- goal is now a pure `Submodule.mapQ` composite equality.
   -- Normalise object/iso forms so the `Submodule.mapQ` composites are type-correct.
-  dsimp only [fixedRep, modifiedHomologyZero]
+  dsimp only [modifiedHomologyZero]
   simp only [← ModuleCat.ofHom_comp]
   apply ModuleCat.hom_ext
   simp only [ModuleCat.hom_ofHom]
@@ -3937,12 +4041,13 @@ theorem deflation_thirdIso_naturality_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = 
   -- Underlying-vector computation: the single-norm third-iso compatibility.
   simp only [infTransCoeffIso]
   change infTransCoeffLinearEquiv A U W hUW
-        (normToInvariants (fixedRep A U) (quotOfQuot U W)
+        (normToInvariants (Rep.quotientToInvariants A U) (quotOfQuot U W)
           (infTransCoeffLinearEquiv A V U hVU x))
       = infTransCoeffLinearEquiv A V W (hVU.trans hUW)
-          (infTransCoeffLinearEquiv (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+          (infTransCoeffLinearEquiv (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
               (Subgroup.map_mono hUW)
-            (normToInvariants (fixedRep (fixedRep A V) (quotOfQuot V U))
+            (normToInvariants (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+              (quotOfQuot V U))
               (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) x))
   exact normToInvariants_thirdIso_single A V U W hVU hUW x
 
@@ -3961,14 +4066,14 @@ theorem deflation_thirdIso_naturality_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -
   unfold ThirdIsoNat
   -- Replace each `deflation` factor by the homology-duality `deflationTateNeg`
   -- and expand it as `tateNegIsoHomology.hom ≫ deflationHomology ≫ tateNegIsoHomology.inv`.
-  rw [deflation_apply_neg (fixedRep A U) (quotOfQuot U W) i hi n hmn,
-      deflation_apply_neg (fixedRep (fixedRep A V) (quotOfQuot V U))
+  rw [deflation_apply_neg (Rep.quotientToInvariants A U) (quotOfQuot U W) i hi n hmn,
+      deflation_apply_neg (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
         (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) i hi n hmn,
       deflationTateNeg_eq, deflationTateNeg_eq]
   -- Post-compose with the (iso, hence mono) target homology comparison and
   -- normalise associativity so the transport isos sit next to a
   -- `tateNegIsoHomology.hom` and can be descended via the bridge.
-  rw [← cancel_mono (tateNegIsoHomology (fixedRep A W) i n hmn).hom]
+  rw [← cancel_mono (tateNegIsoHomology (Rep.quotientToInvariants A W) i n hmn).hom]
   simp only [Category.assoc]
   -- Descend every `deflationTransportIso` factor to `groupHomology.map` via
   -- `deflationTransportIso_hom_comp_tateNegIsoHomology` (final transports first so
@@ -3976,7 +4081,7 @@ theorem deflation_thirdIso_naturality_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -
   rw [deflationTransportIso_hom_comp_tateNegIsoHomology A U W hUW i n hmn,
       deflationTransportIso_hom_comp_tateNegIsoHomology A V W (hVU.trans hUW) i n hmn,
       reassoc_of% deflationTransportIso_hom_comp_tateNegIsoHomology A V U hVU i n hmn,
-      reassoc_of% deflationTransportIso_hom_comp_tateNegIsoHomology (fixedRep A V)
+      reassoc_of% deflationTransportIso_hom_comp_tateNegIsoHomology (Rep.quotientToInvariants A V)
         (quotOfQuot V U) (quotOfQuot V W) (Subgroup.map_mono hUW) i n hmn]
   -- Cancel the `tateNegIsoHomology` inverse–hom pairs.
   simp only [Iso.inv_hom_id_assoc]
@@ -3987,11 +4092,11 @@ theorem deflation_thirdIso_naturality_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -
 
 theorem deflation_thirdIso_naturality (i : ℤ) (hi : i ≤ 0) :
     (deflationTransportIso A V U hVU i).hom
-        ≫ deflation (fixedRep A U) (quotOfQuot U W) i hi
+        ≫ deflation (Rep.quotientToInvariants A U) (quotOfQuot U W) i hi
         ≫ (deflationTransportIso A U W hUW i).hom
-      = deflation (fixedRep (fixedRep A V) (quotOfQuot V U))
+      = deflation (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
             (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) i hi
-        ≫ (deflationTransportIso (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+        ≫ (deflationTransportIso (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
             (Subgroup.map_mono hUW) i).hom
         ≫ (deflationTransportIso A V W (hVU.trans hUW) i).hom := by
   by_cases h0 : i = 0
@@ -4010,7 +4115,7 @@ open CFT.Foundations CategoryTheory Representation
 ## The pure `groupHomology` identity over the trivial layer (task `profinite-cohom-4-1-1-1-3-2`)
 
 Over the trivial layer `S = quotOfQuot U U = ⊥ ⊆ G/U`, the homology deflation
-`deflationHomology (fixedRep A U) S n` composed with the third-isomorphism
+`deflationHomology (Rep.quotientToInvariants A U) S n` composed with the third-isomorphism
 transport factor is the identity on `Hₙ(G/U, A^U)`. This is the homological
 core (`HOM`) out of which the degree `i ≤ -2` clause of
 `tateProfiniteTransition_self` is assembled (via the homology-duality bridge
@@ -4059,10 +4164,12 @@ lemma normEndo_quotOfQuot_self (C : Rep k (G ⧸ U)) (x : C.V) :
 omit [Finite (G ⧸ U)] [Finite ↥(quotOfQuot U U)] in
 /-- **The trivial-layer group-homomorphism identity.** Cancelling the surjection
 `mk' U : G ↠ G/U` from `infTransEquiv_comp_mk'_mk'` gives
-`e ∘ mk'(U/U) = id` on `G/U`, where `e = infTransEquiv U U le_refl`. -/
+`e ∘ mk'(U/U) = id` on `G/U`, where `e = QuotientGroup.quotientQuotientEquivQuotient U U le_refl`.
+-/
 -- blueprint.tex foundations:inf (Def. 1.15) — third-iso quotient-map compatibility over U/U
 lemma infTransEquiv_self_comp_mk' :
-    ((infTransEquiv (U : Subgroup G) (U : Subgroup G) le_rfl).toMonoidHom.comp
+    ((QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G)
+      (U : Subgroup G) le_rfl).toMonoidHom.comp
         (QuotientGroup.mk' (quotOfQuot (U : Subgroup G) (U : Subgroup G))))
       = MonoidHom.id (G ⧸ U) := by
   have hsurj : Function.Surjective (QuotientGroup.mk' (U : Subgroup G)) :=
@@ -4076,7 +4183,7 @@ set_option backward.isDefEq.respectTransparency false in
 (`\label{profinite-cohom:def-comp-def}`, identity/`map_id` layer, homology core.)
 
 Over the trivial layer `S = quotOfQuot U U = ⊥`, the homology deflation
-`deflationHomology (fixedRep A U) S n` (coinflation followed by the coefficient
+`deflationHomology (Rep.quotientToInvariants A U) S n` (coinflation followed by the coefficient
 norm) composed with the third-isomorphism transport factor of
 `deflationTransportIso_hom_comp_tateNegIsoHomology` is the identity on
 `Hₙ(G/U, A^U)`.
@@ -4090,16 +4197,20 @@ identifications are all the identity on underlying vectors of `A`), so
 `mapHomology_hom_congr` + `groupHomology.map_id` collapse it to `𝟙`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, homology core)
 lemma deflationHomology_quotOfQuot_self_transport (n : ℕ) :
-    deflationHomology (fixedRep A U) (quotOfQuot (U : Subgroup G) (U : Subgroup G)) n
+    deflationHomology (Rep.quotientToInvariants A U) (quotOfQuot (U : Subgroup G)
+      (U : Subgroup G)) n
       ≫ groupHomology.map
-          (infTransEquiv (U : Subgroup G) (U : Subgroup G) le_rfl).symm.symm.toMonoidHom
-          (resSymmResHom (infTransEquiv (U : Subgroup G) (U : Subgroup G) le_rfl).symm
-              ((fixedRep A U).quotientToInvariants
+          (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G)
+            (U : Subgroup G) le_rfl).symm.symm.toMonoidHom
+          (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G)
+            (U : Subgroup G) le_rfl).symm
+              ((Rep.quotientToInvariants A U).quotientToInvariants
                 (quotOfQuot (U : Subgroup G) (U : Subgroup G)))
             ≫ (Rep.resFunctor
-                (infTransEquiv (U : Subgroup G) (U : Subgroup G) le_rfl).symm.symm.toMonoidHom).map
+                (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G)
+                  (U : Subgroup G) le_rfl).symm.symm.toMonoidHom).map
                 (infTransCoeffIso A (U : Subgroup G) (U : Subgroup G) le_rfl).hom) n
-      = 𝟙 (groupHomology (fixedRep A U) n) := by
+      = 𝟙 (groupHomology (Rep.quotientToInvariants A U) n) := by
   -- `e.symm.symm = e`, so the transport group homomorphism is `e.toMonoidHom`.
   simp only [MulEquiv.symm_symm]
   -- Unfold deflation = coinflation followed by the coefficient-norm-induced map.
@@ -4108,9 +4219,11 @@ lemma deflationHomology_quotOfQuot_self_transport (n : ℕ) :
   rw [← groupHomology.map_comp, ← groupHomology.map_comp]
   -- The folded group hom is the identity and the folded coefficient map is the
   -- identity on underlying vectors, so `mapHomology_hom_congr` + `map_id` finish.
-  refine (mapHomology_hom_congr (B := fixedRep A U) (C := fixedRep A U)
+  refine (mapHomology_hom_congr (B := Rep.quotientToInvariants A U)
+    (C := Rep.quotientToInvariants A U)
       (f₂ := MonoidHom.id (G ⧸ U))
-      ?hf _ (𝟙 (fixedRep A U)) ?hφ n).trans (groupHomology.map_id (A := fixedRep A U) n)
+      ?hf _ (𝟙 (Rep.quotientToInvariants A U)) ?hφ n).trans (groupHomology.map_id
+        (A := Rep.quotientToInvariants A U) n)
   case hf =>
     -- `e ∘ (id ∘ mk'(U/U)) = id` on `G/U` (`infTransEquiv_self_comp_mk'`).
     rw [MonoidHom.id_comp]
@@ -4124,8 +4237,9 @@ lemma deflationHomology_quotOfQuot_self_transport (n : ℕ) :
     simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, Rep.hom_id]
     -- `infTransCoeffLinearEquiv` and the coefficient norm are the identity on
     -- underlying vectors, and the norm over `U/U = ⊥` is the identity.
-    change (((normToInvariants (fixedRep A U) (quotOfQuot (U : Subgroup G) (U : Subgroup G)) x).1 :
-          (fixedRep A U).V)).1 = (x : (fixedRep A U).V).1
+    change (((normToInvariants (Rep.quotientToInvariants A U) (quotOfQuot (U : Subgroup G)
+      (U : Subgroup G)) x).1 :
+          (Rep.quotientToInvariants A U).V)).1 = (x : (Rep.quotientToInvariants A U).V).1
     rw [normToInvariants_coe, normEndo_quotOfQuot_self]
 
 end BotLayerHOM
@@ -4146,7 +4260,8 @@ cannot be instantiated there because it is phrased through `deflationTransportIs
 whose `variable` block carries `[Finite G]`.
 
 We therefore restate the identical square with the transports written as the RAW
-compatible-pair isos `tateCohomologyIsoOfCompatiblePair (infTransEquiv …).symm
+compatible-pair isos `tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient
+…).symm
 (infTransCoeffIso …)` (exactly the form `tateProfiniteTransition` uses), and with
 `[Finite G]` weakened to finiteness of the relevant quotients.
 
@@ -4154,7 +4269,7 @@ Finiteness note: the layer quotients `G/V`, `(G/V)/(U/V)`, `(G/V)/(W/V)`,
 `(G/U)/(W/U)`, and the subgroups `U/V`, `W/V`, `W/U`, … are all finite once the
 named *group* quotients are.  In principle only `[Finite (G ⧸ V)]` is needed
 mathematically, but the ambient types `G/U` and `G/W` occur *literally* in the
-statement (`fixedRep A U : Rep k (G ⧸ U)`), and instance synthesis cannot recover
+statement (`Rep.quotientToInvariants A U : Rep k (G ⧸ U)`), and instance synthesis cannot recover
 `Fintype (G ⧸ U)` from `Finite (G ⧸ V)` without the propositional witness
 `hVU : V ≤ U` (which is not available to typeclass search).  We therefore take
 `[Finite (G ⧸ V)] [Finite (G ⧸ U)] [Finite (G ⧸ W)]` as instance arguments — a
@@ -4199,14 +4314,15 @@ needed.  The two subgroup-layer coset spaces `W ⧸ U.subgroupOf W` and
 `quotEquivQuotOfQuot` from the finite subgroup quotients `quotOfQuot U W` and
 `quotOfQuot (quotOfQuot V U) (quotOfQuot V W)`. -/
 theorem normToInvariants_layer_shift_profinite
-    (y : (fixedRep (fixedRep A V) (quotOfQuot V U)).V) :
+    (y : (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)).V) :
     infTransCoeffLinearEquiv A V W (hVU.trans hUW)
-        (infTransCoeffLinearEquiv (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+        (infTransCoeffLinearEquiv (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
             (Subgroup.map_mono hUW)
-          (normToInvariants (fixedRep (fixedRep A V) (quotOfQuot V U))
+          (normToInvariants (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+            (quotOfQuot V U))
               (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) y))
       = infTransCoeffLinearEquiv A U W hUW
-          (normToInvariants (fixedRep A U) (quotOfQuot U W)
+          (normToInvariants (Rep.quotientToInvariants A U) (quotOfQuot U W)
             (infTransCoeffLinearEquiv A V U hVU y)) := by
   -- The one genuinely new finiteness input: `W ⧸ U.subgroupOf W` is finite because
   -- `U` has finite index in `G` (`Finite (G ⧸ U)`), hence `U.subgroupOf W` has
@@ -4230,26 +4346,30 @@ theorem normToInvariants_layer_shift_profinite
     Fintype.ofFinite _
   -- `↑y` is invariant under `U/V = quotOfQuot V U`.
   have hyP : ∀ p : quotOfQuot V U,
-      (fixedRep A V).ρ (p : G ⧸ V) (y : (fixedRep A V).V) = (y : (fixedRep A V).V) :=
+      (Rep.quotientToInvariants A V).ρ (p : G ⧸ V) (y : (Rep.quotientToInvariants A V).V) =
+        (y : (Rep.quotientToInvariants A V).V) :=
     fun p => (Representation.mem_invariants _ _).1 y.2 p
   refine Subtype.ext ?_
   -- Reduce the source route to a sum over `(W/V)/(U/V)`.
   rw [show (((infTransCoeffLinearEquiv A V W (hVU.trans hUW)
-        (infTransCoeffLinearEquiv (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+        (infTransCoeffLinearEquiv (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
             (Subgroup.map_mono hUW)
-          (normToInvariants (fixedRep (fixedRep A V) (quotOfQuot V U))
+          (normToInvariants (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+            (quotOfQuot V U))
               (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) y))) :
-        (fixedRep A W).V) : A.V)
-      = (((normToInvariants (fixedRep (fixedRep A V) (quotOfQuot V U))
+        (Rep.quotientToInvariants A W).V) : A.V)
+      = (((normToInvariants (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+        (quotOfQuot V U))
               (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) y :
-            (fixedRep (fixedRep A V) (quotOfQuot V U)).V) : (fixedRep A V).V) : A.V)
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)).V) :
+              (Rep.quotientToInvariants A V).V) : A.V)
       from rfl, normToInvariants_coe, normEndo_layer_coe]
   -- Reduce the target route to a sum over `W/U`.
   rw [show (((infTransCoeffLinearEquiv A U W hUW
-          (normToInvariants (fixedRep A U) (quotOfQuot U W)
-            (infTransCoeffLinearEquiv A V U hVU y))) : (fixedRep A W).V) : A.V)
-      = (((normToInvariants (fixedRep A U) (quotOfQuot U W)
-            (infTransCoeffLinearEquiv A V U hVU y)) : (fixedRep A U).V) : A.V)
+          (normToInvariants (Rep.quotientToInvariants A U) (quotOfQuot U W)
+            (infTransCoeffLinearEquiv A V U hVU y))) : (Rep.quotientToInvariants A W).V) : A.V)
+      = (((normToInvariants (Rep.quotientToInvariants A U) (quotOfQuot U W)
+            (infTransCoeffLinearEquiv A V U hVU y)) : (Rep.quotientToInvariants A U).V) : A.V)
       from rfl, normToInvariants_coe, normEndo_layer_coe]
   -- Push the coercion into the `(W/V)/(U/V)` sum.
   rw [AddSubmonoidClass.coe_finsetSum]
@@ -4261,9 +4381,9 @@ theorem normToInvariants_layer_shift_profinite
         (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)))
     ?_
     (fun s => A.ρ ((Quotient.out s : W) : G)
-      ((infTransCoeffLinearEquiv A V U hVU y : (fixedRep A U).V) : A.V))
-    (fun t => (((fixedRep A V).ρ ((Quotient.out t : quotOfQuot V W) : G ⧸ V)
-        (y : (fixedRep A V).V)) : A.V))
+      ((infTransCoeffLinearEquiv A V U hVU y : (Rep.quotientToInvariants A U).V) : A.V))
+    (fun t => (((Rep.quotientToInvariants A V).ρ ((Quotient.out t : quotOfQuot V W) : G ⧸ V)
+        (y : (Rep.quotientToInvariants A V).V)) : A.V))
     ?_).symm
   · -- Bijectivity of the coset-tower map `W/U ≅ (W/V)/(U/V)`.
     constructor
@@ -4326,20 +4446,21 @@ theorem normToInvariants_layer_shift_profinite
         * ((Quotient.out (QuotientGroup.mk ws :
             (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)))⁻¹ * ws) := by
       rw [mul_inv_cancel_left]
-    have hrho : (fixedRep A V).ρ ((ws : quotOfQuot V W) : G ⧸ V) (y : (fixedRep A V).V)
-        = (fixedRep A V).ρ ((Quotient.out (QuotientGroup.mk ws :
-            (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
-            quotOfQuot V W) : G ⧸ V) (y : (fixedRep A V).V) := by
+    have hrho : (Rep.quotientToInvariants A V).ρ ((ws : quotOfQuot V W) : G ⧸ V) (y :
+      (Rep.quotientToInvariants A V).V)
+        = (Rep.quotientToInvariants A V).ρ ((Quotient.out (QuotientGroup.mk ws :
+          (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
+            quotOfQuot V W) : G ⧸ V) (y : (Rep.quotientToInvariants A V).V) := by
       conv_lhs => rw [hws_eq]
       rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply,
         hyP ⟨(((Quotient.out (QuotientGroup.mk ws :
               (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)))⁻¹ * ws :
             quotOfQuot V W) : G ⧸ V), Subgroup.mem_subgroupOf.1 hp⟩]
     change A.ρ ((Quotient.out s : W) : G)
-        ((infTransCoeffLinearEquiv A V U hVU y : (fixedRep A U).V) : A.V)
-      = (((fixedRep A V).ρ ((Quotient.out (QuotientGroup.mk ws :
-          (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
-          quotOfQuot V W) : G ⧸ V) (y : (fixedRep A V).V)) : A.V)
+        ((infTransCoeffLinearEquiv A V U hVU y : (Rep.quotientToInvariants A U).V) : A.V)
+      = (((Rep.quotientToInvariants A V).ρ ((Quotient.out (QuotientGroup.mk ws :
+        (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
+          quotOfQuot V W) : G ⧸ V) (y : (Rep.quotientToInvariants A V).V)) : A.V)
     rw [← hrho, show ((ws : quotOfQuot V W) : G ⧸ V)
         = (((Quotient.out s : W) : G) : G ⧸ V) from rfl, fixedRep_rho_coe]
     rfl
@@ -4362,37 +4483,40 @@ underlying `A.V` equation as the finite version, obtained by coercing
 -- profinite ambient)
 -- blueprint.tex foundations:inf (Def. 1.15) — third-isomorphism coefficient identifications
 theorem coeffNorm_thirdIso_naturality_profinite
-    (z : ((fixedRep A V).quotientToInvariants (quotOfQuot V U)).V) :
-    (((normEndo (fixedRep A U) (quotOfQuot U W)
-          (infTransCoeffLinearEquiv A V U hVU z)) : (fixedRep A U).V) : A.V)
-      = (((((normEndo (fixedRep (fixedRep A V) (quotOfQuot V U))
+    (z : ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V U)).V) :
+    (((normEndo (Rep.quotientToInvariants A U) (quotOfQuot U W)
+          (infTransCoeffLinearEquiv A V U hVU z)) : (Rep.quotientToInvariants A U).V) : A.V)
+      = (((((normEndo (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
           (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) z) :
-            (fixedRep (fixedRep A V) (quotOfQuot V U)).V) :
-          (fixedRep A V).V)) : A.V) :=
-  (congrArg (fun t : (fixedRep A W).V => (t : A.V))
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)).V) :
+          (Rep.quotientToInvariants A V).V)) : A.V) :=
+  (congrArg (fun t : (Rep.quotientToInvariants A W).V => (t : A.V))
     (normToInvariants_layer_shift_profinite A V U W hVU hUW z)).symm
 
 /-- The shared LHS = RHS equation of the **profinite** third-isomorphism
 naturality of deflation, with the transports written as raw compatible-pair isos
-`tateCohomologyIsoOfCompatiblePair (infTransEquiv …).symm (infTransCoeffIso …)`
+`tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient …).symm
+(infTransCoeffIso …)`
 (the definitional expansion of `deflationTransportIso`).  Abbreviated so the main
 theorem can be assembled from the three degree clauses by case split on `i ≤ 0`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (third-isomorphism naturality of deflation)
 -- blueprint.tex foundations:inf (Def. 1.15) — third-isomorphism identifications
 def ThirdIsoNatProfinite (i : ℤ) (hi : i ≤ 0) : Prop :=
-    (tateCohomologyIsoOfCompatiblePair (infTransEquiv V U hVU).symm
+    (tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm
         (infTransCoeffIso A V U hVU) i).hom
-        ≫ deflation (fixedRep A U) (quotOfQuot U W) i hi
-        ≫ (tateCohomologyIsoOfCompatiblePair (infTransEquiv U W hUW).symm
+        ≫ deflation (Rep.quotientToInvariants A U) (quotOfQuot U W) i hi
+        ≫ (tateCohomologyIsoOfCompatiblePair
+          (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm
             (infTransCoeffIso A U W hUW) i).hom
-      = deflation (fixedRep (fixedRep A V) (quotOfQuot V U))
+      = deflation (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
             (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) i hi
         ≫ (tateCohomologyIsoOfCompatiblePair
-            (infTransEquiv (quotOfQuot V U) (quotOfQuot V W)
+            (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U) (quotOfQuot V W)
               (Subgroup.map_mono hUW)).symm
-            (infTransCoeffIso (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+            (infTransCoeffIso (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
               (Subgroup.map_mono hUW)) i).hom
-        ≫ (tateCohomologyIsoOfCompatiblePair (infTransEquiv V W (hVU.trans hUW)).symm
+        ≫ (tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient V W
+          (hVU.trans hUW)).symm
             (infTransCoeffIso A V W (hVU.trans hUW)) i).hom
 
 /-- **Degree `0` clause** of the profinite third-isomorphism naturality of
@@ -4405,25 +4529,29 @@ theorem deflation_thirdIso_naturality_profinite_zero (i : ℤ) (hi : i ≤ 0) (h
   rw [deflation_apply_zero, deflation_apply_zero]
   -- Both routes are checked after precomposing with the epi `tateZeroπ` of the
   -- source object, reducing to an identity of identity-induced invariants maps.
-  have : Epi (tateZeroπ (fixedRep (fixedRep A V) (quotOfQuot V U))) :=
+  have : Epi (tateZeroπ (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+    (quotOfQuot V U))) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective _)
-  rw [← cancel_epi (tateZeroπ (fixedRep (fixedRep A V) (quotOfQuot V U)))]
+  rw [← cancel_epi (tateZeroπ (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+    (quotOfQuot V U)))]
   -- LHS route.
   rw [reassoc_of% (tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-        (infTransEquiv V U hVU).symm (infTransCoeffIso A V U hVU)),
-    reassoc_of% (tateZeroπ_comp_deflationTateZero (fixedRep A U) (quotOfQuot U W)),
+        (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm (infTransCoeffIso A V U hVU)),
+    reassoc_of% (tateZeroπ_comp_deflationTateZero (Rep.quotientToInvariants A U) (quotOfQuot U W)),
     tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-        (infTransEquiv U W hUW).symm (infTransCoeffIso A U W hUW)]
+        (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm (infTransCoeffIso A U W hUW)]
   -- RHS route.
   rw [reassoc_of% (tateZeroπ_comp_deflationTateZero
-        (fixedRep (fixedRep A V) (quotOfQuot V U))
+        (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
         (quotOfQuot (quotOfQuot V U) (quotOfQuot V W))),
     reassoc_of% (tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-        (infTransEquiv (quotOfQuot V U) (quotOfQuot V W) (Subgroup.map_mono hUW)).symm
-        (infTransCoeffIso (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+        (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U) (quotOfQuot V W)
+          (Subgroup.map_mono hUW)).symm
+        (infTransCoeffIso (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
           (Subgroup.map_mono hUW))),
     tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
-        (infTransEquiv V W (hVU.trans hUW)).symm (infTransCoeffIso A V W (hVU.trans hUW))]
+        (QuotientGroup.quotientQuotientEquivQuotient V W (hVU.trans hUW)).symm
+          (infTransCoeffIso A V W (hVU.trans hUW))]
   -- Both sides are now `ofHom (…) ≫ tateZeroπ (A^W)`; compare the invariants maps.
   simp only [← Category.assoc]
   congr 1
@@ -4452,28 +4580,29 @@ theorem deflation_thirdIso_naturality_profinite_negOne (i : ℤ) (hi : i ≤ 0) 
   -- obtained from `tateCohomologyIsoOfCompatiblePair_negOne_conj`.
   have h1eq := (Iso.comp_inv_eq _).1 ((Iso.eq_inv_comp _).2
     (tateCohomologyIsoOfCompatiblePair_negOne_conj
-      (infTransEquiv V U hVU).symm (infTransCoeffIso A V U hVU)))
+      (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm (infTransCoeffIso A V U hVU)))
   rw [Category.assoc] at h1eq
   have h2eq := (Iso.comp_inv_eq _).1 ((Iso.eq_inv_comp _).2
     (tateCohomologyIsoOfCompatiblePair_negOne_conj
-      (infTransEquiv U W hUW).symm (infTransCoeffIso A U W hUW)))
+      (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm (infTransCoeffIso A U W hUW)))
   rw [Category.assoc] at h2eq
   have h3eq := (Iso.comp_inv_eq _).1 ((Iso.eq_inv_comp _).2
     (tateCohomologyIsoOfCompatiblePair_negOne_conj
-      (infTransEquiv (quotOfQuot V U) (quotOfQuot V W) (Subgroup.map_mono hUW)).symm
-      (infTransCoeffIso (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+      (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U) (quotOfQuot V W)
+        (Subgroup.map_mono hUW)).symm
+      (infTransCoeffIso (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
         (Subgroup.map_mono hUW))))
   rw [Category.assoc] at h3eq
   have h4eq := (Iso.comp_inv_eq _).1 ((Iso.eq_inv_comp _).2
     (tateCohomologyIsoOfCompatiblePair_negOne_conj
-      (infTransEquiv V W (hVU.trans hUW)).symm (infTransCoeffIso A V W (hVU.trans hUW))))
+      (QuotientGroup.quotientQuotientEquivQuotient V W (hVU.trans hUW)).symm
+        (infTransCoeffIso A V W (hVU.trans hUW))))
   rw [Category.assoc] at h4eq
   -- Unfold the two deflations and substitute the conjugated iso forms.
   simp only [deflationTateNegOne]
   rw [h1eq, h2eq, h3eq, h4eq]
-  -- Normalise `fixedRep`/`quotientToInvariants` so the presentation isos at each
+  -- Normalise `Rep.quotientToInvariants`/`quotientToInvariants` so the presentation isos at each
   -- deflation–transport junction are syntactically identical and cancel.
-  dsimp only [fixedRep]
   simp only [Category.assoc]
   -- Telescope every adjacent `M(·).hom ≫ M(·).inv` pair (defeq-tolerant `erw`
   -- to absorb the `Fintype` instance diamonds at each junction).
@@ -4482,7 +4611,7 @@ theorem deflation_thirdIso_naturality_profinite_negOne (i : ℤ) (hi : i ≤ 0) 
   -- Cancel the shared leading `M(S).inv`, then pass to underlying linear maps and
   -- to elements of the source quotient (`M(A^W).hom` is kept and stripped below).
   refine (cancel_epi (modifiedHomologyZeroIsoTateNegOne
-    (fixedRep (fixedRep A V) (quotOfQuot V U))).inv).mpr ?_
+    (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))).inv).mpr ?_
   -- Both sides are composites of `ofHom (mapQ …)` factors ending in the shared
   -- presentation iso `M(A^W).hom`.  Pass to underlying linear maps and to elements
   -- of the source quotient.  Note: the `A^W` coefficient module carries a
@@ -4506,7 +4635,7 @@ theorem deflation_thirdIso_naturality_profinite_negOne (i : ℤ) (hi : i ≤ 0) 
   -- two-level norm-compatibility lemma.
   simp only [infTransCoeffIso]
   exact (normToInvariants_layer_shift_profinite A V U W hVU hUW
-      (x : (fixedRep (fixedRep A V) (quotOfQuot V U)).V)).symm
+      (x : (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)).V)).symm
 
 set_option backward.isDefEq.respectTransparency false in
 omit [Finite (G ⧸ W)] in
@@ -4517,7 +4646,8 @@ This is the `[Finite G]`-free analogue of `deflationHomology_thirdIso_naturality
 (finite ambient).  It is the *same* `groupHomology`-level equation — the two routes
 `Hₙ((G/V)/(U/V), (A^V)^{U/V}) ⟶ Hₙ(G/W, A^W)` agree, built from `deflationHomology`
 on each layer and `groupHomology.map` along the third-isomorphism pair
-`(infTransEquiv …).symm` / `infTransCoeffIso …` — but phrased over the profinite
+`(QuotientGroup.quotientQuotientEquivQuotient …).symm` / `infTransCoeffIso …` — but phrased over the
+profinite
 variable block with `[Finite G]` weakened to
 `[Finite (G ⧸ V)] [Finite (G ⧸ U)] [Finite (G ⧸ W)]`.  All Tate/homology objects
 in the equation live over the *finite quotient* groups `G/V`, `G/U`, `G/W`, … —
@@ -4534,41 +4664,50 @@ quotient-finiteness instances. -/
 -- profinite ambient)
 -- blueprint.tex profinite-cohom:homology-duality (Θ^{-n-1} ≅ Hₙ)
 theorem deflationHomology_thirdIso_naturality_profinite (n : ℕ) [NeZero n] :
-    (groupHomology.map (infTransEquiv V U hVU).symm.symm.toMonoidHom
-          (resSymmResHom (infTransEquiv V U hVU).symm
-              ((fixedRep A V).quotientToInvariants (quotOfQuot V U))
-            ≫ (Rep.resFunctor (infTransEquiv V U hVU).symm.symm.toMonoidHom).map
+    (groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm.symm.toMonoidHom
+          (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm
+              ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V U))
+            ≫ (Rep.resFunctor
+              (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm.symm.toMonoidHom).map
                 (infTransCoeffIso A V U hVU).hom) n)
-        ≫ deflationHomology (fixedRep A U) (quotOfQuot U W) n
-        ≫ (groupHomology.map (infTransEquiv U W hUW).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv U W hUW).symm
-                ((fixedRep A U).quotientToInvariants (quotOfQuot U W))
-              ≫ (Rep.resFunctor (infTransEquiv U W hUW).symm.symm.toMonoidHom).map
+        ≫ deflationHomology (Rep.quotientToInvariants A U) (quotOfQuot U W) n
+        ≫ (groupHomology.map
+          (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm
+                ((Rep.quotientToInvariants A U).quotientToInvariants (quotOfQuot U W))
+              ≫ (Rep.resFunctor
+                (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A U W hUW).hom) n)
-      = deflationHomology (fixedRep (fixedRep A V) (quotOfQuot V U))
+      = deflationHomology (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
             (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) n
         ≫ (groupHomology.map
-            (infTransEquiv (quotOfQuot V U) (quotOfQuot V W)
+            (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U) (quotOfQuot V W)
                 (Subgroup.map_mono hUW)).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv (quotOfQuot V U) (quotOfQuot V W)
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U)
+              (quotOfQuot V W)
                   (Subgroup.map_mono hUW)).symm
-                (((fixedRep A V).quotientToInvariants (quotOfQuot V U)).quotientToInvariants
+                (((Rep.quotientToInvariants A V).quotientToInvariants
+                  (quotOfQuot V U)).quotientToInvariants
                   (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)))
-              ≫ (Rep.resFunctor (infTransEquiv (quotOfQuot V U) (quotOfQuot V W)
+              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U)
+                (quotOfQuot V W)
                     (Subgroup.map_mono hUW)).symm.symm.toMonoidHom).map
-                  (infTransCoeffIso (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+                  (infTransCoeffIso (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
                     (Subgroup.map_mono hUW)).hom) n)
-        ≫ (groupHomology.map (infTransEquiv V W (hVU.trans hUW)).symm.symm.toMonoidHom
-            (resSymmResHom (infTransEquiv V W (hVU.trans hUW)).symm
-                ((fixedRep A V).quotientToInvariants (quotOfQuot V W))
-              ≫ (Rep.resFunctor (infTransEquiv V W (hVU.trans hUW)).symm.symm.toMonoidHom).map
+        ≫ (groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V W
+          (hVU.trans hUW)).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V W (hVU.trans hUW)).symm
+                ((Rep.quotientToInvariants A V).quotientToInvariants (quotOfQuot V W))
+              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V W
+                (hVU.trans hUW)).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A V W (hVU.trans hUW)).hom) n) := by
   rw [deflationHomology_as_map, deflationHomology_as_map,
     ← groupHomology.map_comp, ← groupHomology.map_comp,
     ← groupHomology.map_comp, ← groupHomology.map_comp]
   refine groupHomology_map_hom_congr ?_ _ _ ?_ n
   · ext g
-    simp [MonoidHom.comp_apply, QuotientGroup.mk'_apply, infTransEquiv,
+    simp [MonoidHom.comp_apply, QuotientGroup.mk'_apply,
+      QuotientGroup.quotientQuotientEquivQuotient,
       QuotientGroup.quotientQuotientEquivQuotient,
       QuotientGroup.quotientQuotientEquivQuotientAux_mk]
   · -- Coefficient compatibility (Fintype-`G`-free): identical to the finite
@@ -4616,26 +4755,30 @@ theorem deflation_thirdIso_naturality_profinite_neg (i : ℤ) (hi : i ≤ 0) (h2
   unfold ThirdIsoNatProfinite
   -- Replace each `deflation` factor by the homology-duality `deflationTateNeg`
   -- and expand it via `tateNegIsoHomology`.
-  rw [deflation_apply_neg (fixedRep A U) (quotOfQuot U W) i hi n hmn,
-      deflation_apply_neg (fixedRep (fixedRep A V) (quotOfQuot V U))
+  rw [deflation_apply_neg (Rep.quotientToInvariants A U) (quotOfQuot U W) i hi n hmn,
+      deflation_apply_neg (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
         (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) i hi n hmn,
       deflationTateNeg_eq, deflationTateNeg_eq]
   -- Post-compose with the (iso, hence mono) target homology comparison.
-  rw [← cancel_mono (tateNegIsoHomology (fixedRep A W) i n hmn).hom]
+  rw [← cancel_mono (tateNegIsoHomology (Rep.quotientToInvariants A W) i n hmn).hom]
   simp only [Category.assoc]
   -- Descend every compatible-pair transport to `groupHomology.map` (final
   -- transports first so their output `tateNegIsoHomology.hom` exposes the inner
   -- transports).
   rw [transportIso_hom_comp_tateNegIsoHomology_profinite
-        (infTransEquiv U W hUW).symm (infTransCoeffIso A U W hUW) i n hmn,
+        (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm
+          (infTransCoeffIso A U W hUW) i n hmn,
       transportIso_hom_comp_tateNegIsoHomology_profinite
-        (infTransEquiv V W (hVU.trans hUW)).symm (infTransCoeffIso A V W (hVU.trans hUW))
+        (QuotientGroup.quotientQuotientEquivQuotient V W (hVU.trans hUW)).symm
+          (infTransCoeffIso A V W (hVU.trans hUW))
         i n hmn,
       reassoc_of% transportIso_hom_comp_tateNegIsoHomology_profinite
-        (infTransEquiv V U hVU).symm (infTransCoeffIso A V U hVU) i n hmn,
+        (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm
+          (infTransCoeffIso A V U hVU) i n hmn,
       reassoc_of% transportIso_hom_comp_tateNegIsoHomology_profinite
-        (infTransEquiv (quotOfQuot V U) (quotOfQuot V W) (Subgroup.map_mono hUW)).symm
-        (infTransCoeffIso (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+        (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U) (quotOfQuot V W)
+          (Subgroup.map_mono hUW)).symm
+        (infTransCoeffIso (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
           (Subgroup.map_mono hUW)) i n hmn]
   -- Cancel the `tateNegIsoHomology` inverse–hom pairs.
   simp only [Iso.inv_hom_id_assoc]
@@ -4650,25 +4793,28 @@ theorem deflation_thirdIso_naturality_profinite_neg (i : ℤ) (hi : i ≤ 0) (h2
 
 This is `deflation_thirdIso_naturality` with every `deflationTransportIso A X Y h i`
 replaced by its definitional expansion `tateCohomologyIsoOfCompatiblePair
-(infTransEquiv X Y h).symm (infTransCoeffIso A X Y h) i` and `[Finite G]` weakened
+(QuotientGroup.quotientQuotientEquivQuotient X Y h).symm (infTransCoeffIso A X Y h) i` and `[Finite
+G]` weakened
 to `[Finite (G ⧸ V)] [Finite (G ⧸ U)] [Finite (G ⧸ W)]`, so it can be consumed at
 a profinite ambient `G` where `G` is not a `Fintype`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (third-isomorphism naturality, profinite ambient)
 -- blueprint.tex foundations:inf (Def. 1.15) — third-isomorphism identifications
 theorem deflation_thirdIso_naturality_profinite (i : ℤ) (hi : i ≤ 0) :
-    (tateCohomologyIsoOfCompatiblePair (infTransEquiv V U hVU).symm
+    (tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm
         (infTransCoeffIso A V U hVU) i).hom
-        ≫ deflation (fixedRep A U) (quotOfQuot U W) i hi
-        ≫ (tateCohomologyIsoOfCompatiblePair (infTransEquiv U W hUW).symm
+        ≫ deflation (Rep.quotientToInvariants A U) (quotOfQuot U W) i hi
+        ≫ (tateCohomologyIsoOfCompatiblePair
+          (QuotientGroup.quotientQuotientEquivQuotient U W hUW).symm
             (infTransCoeffIso A U W hUW) i).hom
-      = deflation (fixedRep (fixedRep A V) (quotOfQuot V U))
+      = deflation (Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U))
             (quotOfQuot (quotOfQuot V U) (quotOfQuot V W)) i hi
         ≫ (tateCohomologyIsoOfCompatiblePair
-            (infTransEquiv (quotOfQuot V U) (quotOfQuot V W)
+            (QuotientGroup.quotientQuotientEquivQuotient (quotOfQuot V U) (quotOfQuot V W)
               (Subgroup.map_mono hUW)).symm
-            (infTransCoeffIso (fixedRep A V) (quotOfQuot V U) (quotOfQuot V W)
+            (infTransCoeffIso (Rep.quotientToInvariants A V) (quotOfQuot V U) (quotOfQuot V W)
               (Subgroup.map_mono hUW)) i).hom
-        ≫ (tateCohomologyIsoOfCompatiblePair (infTransEquiv V W (hVU.trans hUW)).symm
+        ≫ (tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient V W
+          (hVU.trans hUW)).symm
             (infTransCoeffIso A V W (hVU.trans hUW)) i).hom := by
   by_cases h0 : i = 0
   · exact deflation_thirdIso_naturality_profinite_zero A V U W hVU hUW i hi h0
@@ -4837,7 +4983,7 @@ still short exact, the group-homology connecting map `groupHomology.δ`
   `coinf ≫ δ' = δ ≫ coinf`.
 
 This is the homology-side naturality of the connecting map with respect to the
-change-of-group coinflation `G ↠ G/U`, `A ↠ A_U`.  Unlike `tateδ_naturality`
+change-of-group coinflation `G ↠ G/U`, `A ↠ A_U`.  Unlike `TateCohomology.δ_naturality`
 (naturality over a *fixed* group) it crosses groups `G ⇝ G/U`, so it is obtained
 from the general change-of-group connecting-map naturality
 `groupHomology_map_δ_naturality` for the homomorphism `mk' U` and the coefficient
@@ -4881,12 +5027,13 @@ underlying vector it is the norm endomorphism `N_U = ∑_{τ ∈ U} ρ(τ)`
 of which `deflationHomology` is `groupHomology.map (mk' U)` (see
 `deflationHomology_eq_map`). -/
 -- blueprint.tex profinite-cohom:deflation-chain (coefficient map of coinf ≫ (N_U)_*)
-noncomputable def deflCoeff : A ⟶ Rep.res (QuotientGroup.mk' U) (fixedRep A U) :=
+noncomputable def deflCoeff : A ⟶ Rep.res (QuotientGroup.mk' U) (Rep.quotientToInvariants A U) :=
   Rep.toCoinvariantsMkQ A U ≫ (Rep.resFunctor (QuotientGroup.mk' U)).map (coeffNorm A U)
 
 @[simp]
 lemma deflCoeff_hom_apply (a : A.V) :
-    (((deflCoeff A U).hom.toLinearMap a : (fixedRep A U).V) : A.V) = normEndo A U a := by
+    (((deflCoeff A U).hom.toLinearMap a : (Rep.quotientToInvariants A U).V) : A.V) =
+      normEndo A U a := by
   simp only [deflCoeff]
   rfl
 
@@ -4908,12 +5055,12 @@ end DeflationCoeff
 section TateHomologyDelta
 
 /-!
-## The Tate connecting map `tateδ` at degrees `-2 / -1` as a homology connecting map
+## The Tate connecting map `TateCohomology.δ` at degrees `-2 / -1` as a homology connecting map
 
 This is the *coefficient-level* (constant finite group `G`) bridge required by the
 degree `i = -2` clause of the Tate-δ deflation naturality square
 (`tateδ_comp_deflation_negTwo`, task `profinite-cohom-5-2-1-1-1-2`).  It says that
-the Tate connecting map `CFT.Foundations.tateδ hT (-2) : Ĥ⁻²(G, T.X₃) ⟶ Ĥ⁻¹(G, T.X₁)`,
+the Tate connecting map `TateCohomology.δ hT (-2) : Ĥ⁻²(G, T.X₃) ⟶ Ĥ⁻¹(G, T.X₁)`,
 conjugated through the homology-duality presentations
 `tateNegIsoHomology T.X₃ (-2) 1 _` (`Θ⁻² ≅ H₁`) on the source and
 `modifiedHomologyZeroIsoTateNegOne T.X₁` (`Ĥ₀ ≅ Θ⁻¹`) on the target, refines the
@@ -4941,15 +5088,15 @@ the monomorphism through which the boundary of the negative Tate LES
 (`{}_{N_G}A / I_G A`) refines the full homology connecting map (`A_G`). -/
 -- blueprint.tex profinite-cohom:homology-duality (Ĥ₀ = {}_{N}A / I A ↪ A_G = H₀)
 noncomputable def modifiedHomologyZeroToHomologyZero (A : Rep k G) :
-    modifiedHomologyZero A ⟶ homology A 0 :=
+    modifiedHomologyZero A ⟶ groupHomology A 0 :=
   ModuleCat.ofHom
       (Submodule.mapQ _ (Representation.Coinvariants.ker A.ρ) (normKer A).subtype le_rfl)
-    ≫ (homologyZeroIso A).inv
+    ≫ (groupHomology.H0Iso A).inv
 
 /-- Value of the natural mono `modifiedHomologyZeroToHomologyZero` on a
 norm-kernel class `mk c`: it is the class `H0π A (c : A.V)` of the underlying
 vector in `H₀(G, A)` under Mathlib's quotient map `groupHomology.H0π`.  (Here
-`homologyZeroIso = groupHomology.H0Iso` and `Submodule.Quotient.mk (c : A.V)` is
+`groupHomology.H0Iso = groupHomology.H0Iso` and `Submodule.Quotient.mk (c : A.V)` is
 `(coinvariantsMk k G).app A (c : A.V)` definitionally, so this is precisely
 `coinvariantsMk_comp_H0Iso_inv`.) -/
 -- blueprint.tex profinite-cohom:homology-duality (Ĥ₀ ↪ H₀ on a norm-kernel class)
@@ -4961,7 +5108,7 @@ lemma modifiedHomologyZeroToHomologyZero_mk (A : Rep k G) (c : normKer A) :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The natural map `Ĥ₀(G, A) = {}_{N_G}A / I_G A ↪ A_G = H₀(G, A)` is a
-monomorphism: it is the isomorphism `homologyZeroIso.inv` precomposed with the
+monomorphism: it is the isomorphism `groupHomology.H0Iso.inv` precomposed with the
 descent of the norm-kernel inclusion, which is injective because the submodule
 quotiented out on the source (`comap (normKer A).subtype (I_G A)`) is exactly the
 preimage of `I_G A`.  This is the mono through which the degree-`(-1)` boundary
@@ -4996,7 +5143,7 @@ degree-`0` deflation** (`\label{profinite-cohom:deflation}`,
 For a finite group `G`, a normal `U : Subgroup G` with `[Finite U]`, and
 `A : Rep k G`, the modified deflation `mapQ (coeffNormNormKer A U)` (the map on
 `{}_{N}A / I A` induced by the coefficient norm `N_U`) followed by the natural
-mono `modifiedHomologyZeroToHomologyZero (fixedRep A U)` into full `H₀ = A^U_{G/U}`
+mono `modifiedHomologyZeroToHomologyZero (Rep.quotientToInvariants A U)` into full `H₀ = A^U_{G/U}`
 equals the mono into full `H₀ = A_G` followed by the ordinary homology deflation
 `deflationHomology A U 0`.
 
@@ -5009,13 +5156,13 @@ Proof: fold `deflationHomology A U 0` to a single change-of-group map
 `groupHomology.map (mk' U) (deflCoeff A U) 0` (`deflationHomology_eq_map`), then
 evaluate on a norm-kernel class `mk c`.  Both sides reduce, via
 `modifiedHomologyZeroToHomologyZero_mk` and the naturality of `H0π`
-(`groupHomology.H0π_comp_map`), to `H0π (fixedRep A U) (N_U c)`. -/
+(`groupHomology.H0π_comp_map`), to `H0π (Rep.quotientToInvariants A U) (N_U c)`. -/
 -- blueprint.tex profinite-cohom:deflation (H₀ mono naturality w.r.t. degree-0 deflation)
 theorem modifiedHomologyZeroToHomologyZero_comp_deflationHomology
     (A : Rep k G) (U : Subgroup G) [U.Normal] [Finite U] :
     ModuleCat.ofHom (Submodule.mapQ _ _ (coeffNormNormKer A U)
         (coeffNormNormKer_augmentation_le A U))
-      ≫ modifiedHomologyZeroToHomologyZero (fixedRep A U)
+      ≫ modifiedHomologyZeroToHomologyZero (Rep.quotientToInvariants A U)
       = modifiedHomologyZeroToHomologyZero A ≫ deflationHomology A U 0 := by
   rw [deflationHomology_eq_map]
   apply ModuleCat.hom_ext
@@ -5023,14 +5170,14 @@ theorem modifiedHomologyZeroToHomologyZero_comp_deflationHomology
   intro z
   obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ z
   -- Distribute both composites elementwise (defeq: `mapQ (mk c) = mk (f c)`).
-  change (modifiedHomologyZeroToHomologyZero (fixedRep A U)).hom
+  change (modifiedHomologyZeroToHomologyZero (Rep.quotientToInvariants A U)).hom
       (Submodule.Quotient.mk (coeffNormNormKer A U c))
     = (groupHomology.map (QuotientGroup.mk' U) (deflCoeff A U) 0).hom
         ((modifiedHomologyZeroToHomologyZero A).hom (Submodule.Quotient.mk c))
-  -- Both inner vectors are the coefficient norm `N_U c` in `A^U = (fixedRep A U).V`
+  -- Both inner vectors are the coefficient norm `N_U c` in `A^U = (Rep.quotientToInvariants A U).V`
   -- (`coeffNormNormKer` and `deflCoeff` both act as `normToInvariants`), so the
   -- two `H0π`-classes coincide.
-  rw [modifiedHomologyZeroToHomologyZero_mk (fixedRep A U) (coeffNormNormKer A U c),
+  rw [modifiedHomologyZeroToHomologyZero_mk (Rep.quotientToInvariants A U) (coeffNormNormKer A U c),
     modifiedHomologyZeroToHomologyZero_mk A c, groupHomology.H0π_comp_map_apply]
   rfl
 
@@ -5038,7 +5185,7 @@ theorem modifiedHomologyZeroToHomologyZero_comp_deflationHomology
 
 The natural mono `Ĥ₀(G, A) = {}_{N_G}A / I_G A ⟶ A_G = H₀(G, A)` acts, on the
 class of a norm-kernel element `x ∈ {}_{N_G}A`, by re-expanding the norm-kernel
-quotient to the full coinvariants: it sends `[x]` to `(homologyZeroIso A).inv`
+quotient to the full coinvariants: it sends `[x]` to `(groupHomology.H0Iso A).inv`
 applied to the coinvariant class `[x.1]` of the underlying element `x.1 ∈ A`.
 
 This is the concrete `[ā] ↦ [a]` description of the seam refinement map used in
@@ -5050,7 +5197,7 @@ and is exactly what is quotiented out on both sides, so the inclusion of cycles
 -- blueprint.tex profinite-cohom:homology-duality (seam Ĥ₀ ↪ H₀, [ā] ↦ [a])
 theorem modifiedHomologyZeroToHomologyZero_hom_mk (A : Rep k G) (x : normKer A) :
     (modifiedHomologyZeroToHomologyZero A).hom (Submodule.Quotient.mk x)
-      = (homologyZeroIso A).inv.hom (Representation.Coinvariants.mk A.ρ x.1) := by
+      = (groupHomology.H0Iso A).inv.hom (Representation.Coinvariants.mk A.ρ x.1) := by
   rfl
 
 /-- **The seam refinement map `Θ⁻¹`-slice homology `⟶ H₀`.**
@@ -5066,7 +5213,7 @@ target-side (seam) half of the negative Tate-δ ↔ groupHomology-δ bridge
 `tateNegTwo_tateδ_conj_eq_homologyδ`. -/
 -- blueprint.tex profinite-cohom:homology-duality (seam: (Θ⁻¹ slice)-homology ⟶ H₀)
 noncomputable def normShortComplexHomologyToHomologyZero (A : Rep k G) :
-    (normShortComplex A).homology ⟶ homology A 0 :=
+    (normShortComplex A).homology ⟶ groupHomology A 0 :=
   (normShortComplex A).moduleCatHomologyIso.hom
     ≫ (modifiedHomologyZeroIsoNormShortComplexH A).inv
     ≫ modifiedHomologyZeroToHomologyZero A
@@ -5794,11 +5941,11 @@ theorem tateSnake_seam_δ_transport {T : ShortComplex (Rep k G)} (hT : T.ShortEx
   exact step1.trans (step2.trans (key =≫ hm))
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Bridge: `tateδ` at degrees `-2 / -1` is the homology connecting map**
+/-- **Bridge: `TateCohomology.δ` at degrees `-2 / -1` is the homology connecting map**
 (`\label{profinite-cohom:tate-les}`, `\label{profinite-cohom:homology-duality}`).
 
 For a finite group `G` and a short exact sequence `T` of `Rep k G`-modules, the
-Tate connecting map `CFT.Foundations.tateδ hT (-2) : Ĥ⁻²(G, T.X₃) ⟶ Ĥ⁻¹(G, T.X₁)`,
+Tate connecting map `TateCohomology.δ hT (-2) : Ĥ⁻²(G, T.X₃) ⟶ Ĥ⁻¹(G, T.X₁)`,
 read through the homology-duality iso `tateNegIsoHomology` on the source degree
 `-2` (`Θ⁻² ≅ H₁`) and the modified-homology iso `modifiedHomologyZeroIsoTateNegOne`
 on the target degree `-1` (`Ĥ₀ ≅ Θ⁻¹`), refines the `groupHomology` connecting map
@@ -5810,7 +5957,7 @@ change of group. -/
 theorem tateNegTwo_tateδ_conj_eq_homologyδ {T : ShortComplex (Rep k G)}
     (hT : T.ShortExact) :
     (tateNegIsoHomology T.X₃ (-2) 1 (by norm_num)).inv
-        ≫ CFT.Foundations.tateδ hT (-2)
+        ≫ TateCohomology.δ hT (-2)
         ≫ eqToHom (by norm_num)
         ≫ (modifiedHomologyZeroIsoTateNegOne T.X₁).inv
         ≫ modifiedHomologyZeroToHomologyZero T.X₁
@@ -5827,13 +5974,13 @@ theorem tateNegTwo_tateδ_conj_eq_homologyδ {T : ShortComplex (Rep k G)}
     simp only [tateNegIsoHomology, TateCohomology.isoGroupHomology,
       CochainComplex.ConnectData.homologyIsoNeg]
     rfl
-  -- `tateδ hT (-2)` is the snake `δ (-2) (-1)` of `map_tateComplexFunctor_shortExact`
+  -- `TateCohomology.δ hT (-2)` is the snake `δ (-2) (-1)` of `map_tateComplexFunctor_shortExact`
   -- (up to the `-2+1 = -1` `eqToHom`).
-  have hδeq : CFT.Foundations.tateδ hT (-2)
-        ≫ eqToHom (show CFT.Foundations.tateCohomology T.X₁ ((-2 : ℤ) + 1)
-          = CFT.Foundations.tateCohomology T.X₁ (-1) from by norm_num)
+  have hδeq : TateCohomology.δ hT (-2)
+        ≫ eqToHom (show _root_.tateCohomology T.X₁ ((-2 : ℤ) + 1)
+          = _root_.tateCohomology T.X₁ (-1) from by norm_num)
       = (TateCohomology.map_tateComplexFunctor_shortExact hT).δ (-2) (-1) (by decide) := by
-    simp only [CFT.Foundations.tateδ, TateCohomology.δ]
+    simp only [TateCohomology.δ]
     rfl
   -- δ-naturality of the restriction chain map `Φ : restricted-tate ⟶ chains`,
   -- exactly as in `CFT.Foundations.tateδ_comp_isoGroupHomology`.
@@ -5866,7 +6013,7 @@ theorem tateNegTwo_tateδ_conj_eq_homologyδ {T : ShortComplex (Rep k G)}
                   (tateComplexConnectData T.X₁).restrictionLEIso.hom 0) :=
     (Iso.eq_inv_comp _).mpr htrans
   rw [tc3, modifiedHomologyZeroIsoTateNegOne_inv_comp_modifiedHomologyZeroToHomologyZero,
-    ← Category.assoc (CFT.Foundations.tateδ hT (-2)), hδeq]
+    ← Category.assoc (TateCohomology.δ hT (-2)), hδeq]
   -- Goal: `δT ≫ seamComp = (R3.inv ≫ HM3) ≫ groupHomology.δ`.  Finish in term mode
   -- (avoiding `rw` over the fragile `decide`-typed `δ (-2) (-1)` proof term).
   exact key.trans ((congrArg ((tateInRangeHomologyIso T.X₃).inv ≫ ·) nat).trans
@@ -6097,10 +6244,10 @@ section TateDeltaDeflationNaturality
 For a finite group `Ḡ`, a normal subgroup `P ≤ Ḡ`, a short exact sequence
 `T : 0 → B₁ → B₂ → B₃ → 0` of `Rep k Ḡ`-modules that stays short exact after
 taking `P`-fixed points (`T.map (Rep.quotientToInvariantsFunctor P)` short
-exact), and every `i ≤ -1`, the Tate connecting map `CFT.Foundations.tateδ`
+exact), and every `i ≤ -1`, the Tate connecting map `TateCohomology.δ`
 commutes with the change-of-group deflation `deflation` (`Ĥⁱ(Ḡ,B) ⟶ Ĥⁱ(Ḡ/P,Bᴾ)`):
 
-  `tateδ hT i ≫ deflation B₁ P (i+1) = deflation B₃ P i ≫ tateδ hT' i`.
+  `TateCohomology.δ hT i ≫ deflation B₁ P (i+1) = deflation B₃ P i ≫ TateCohomology.δ hT' i`.
 
 This is the `deflation` half of the naturality square used to build the
 negative/integral profinite Tate connecting map (`profinite-cohom-5-2-1-1`);
@@ -6168,13 +6315,13 @@ theorem groupHomology_δ_comp_deflationHomology (n : ℕ) (hn : 2 ≤ n) :
 
 /-- **The Tate-δ deflation naturality square** (`\label{profinite-cohom:tate-les-mathlib}`,
 deflation half): the shared LHS = RHS equation asserting that the Tate connecting
-map `CFT.Foundations.tateδ` commutes with the change-of-group deflation
+map `TateCohomology.δ` commutes with the change-of-group deflation
 `deflation` on both the sub-object `B₁ = T.X₁` (at degree `i+1`) and the quotient
 `B₃ = T.X₃` (at degree `i`), degree-generic in `i ≤ -1`. -/
 -- blueprint.tex profinite-cohom:tate-les (δ commutes with deflation; i ≤ -1)
 def TateδDeflationSquare (i : ℤ) (hi : i ≤ -1) : Prop :=
-    CFT.Foundations.tateδ hT i ≫ deflation T.X₁ P (i + 1) (by omega)
-      = deflation T.X₃ P i (by omega) ≫ CFT.Foundations.tateδ hT' i
+    TateCohomology.δ hT i ≫ deflation T.X₁ P (i + 1) (by omega)
+      = deflation T.X₃ P i (by omega) ≫ TateCohomology.δ hT' i
 
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 400000 in
@@ -6193,8 +6340,8 @@ theorem tateδ_comp_deflation_negTwo (i : ℤ) (hi : i ≤ -1) (h2 : i = -2) :
   -- resolve each deflation to its degree-specific form: the source (degree `-2`)
   -- is the homology-duality `deflationTateNeg` (n = 1); the target (degree `-1`)
   -- is the coefficient-norm `deflationTateNegOne`.
-  change CFT.Foundations.tateδ hT (-2) ≫ deflation T.X₁ P (-1) (by norm_num)
-      = deflation T.X₃ P (-2) (by norm_num) ≫ CFT.Foundations.tateδ hT' (-2)
+  change TateCohomology.δ hT (-2) ≫ deflation T.X₁ P (-1) (by norm_num)
+      = deflation T.X₃ P (-2) (by norm_num) ≫ TateCohomology.δ hT' (-2)
   rw [deflation_apply_negOne T.X₁ P (by norm_num),
       deflation_apply_neg T.X₃ P (-2) (by norm_num) 1 (by norm_num)]
   -- Homology-level δ-compatibility in the degree pair `(1, 0)`, obtained (as in
@@ -6206,34 +6353,34 @@ theorem tateδ_comp_deflation_negTwo (i : ℤ) (hi : i ≤ -1) (h2 : i = -2) :
     exact groupHomology_map_δ_naturality (QuotientGroup.mk' P) hT hT'
       (deflCoeff T.X₁ P) (deflCoeff T.X₂ P) (deflCoeff T.X₃ P)
       (deflCoeff_naturality P T.f) (deflCoeff_naturality P T.g) 1 0 rfl
-  -- The two coefficient-level `tateδ ↔ homology δ` bridges, in eqToHom-free form
+  -- The two coefficient-level `TateCohomology.δ ↔ homology δ` bridges, in eqToHom-free form
   -- (the raw bridge carries `eqToHom` for the degree witness `-2 + 1 = -1`,
   -- which is `rfl`, hence removable).
   -- Conjugated (leading-`inv`) bridges, eqToHom-free: the raw bridge's `eqToHom`
   -- (for `-2 + 1 = -1`) is definitionally the identity, so `exact` closes them.
-  have B1c : (tateNegIsoHomology T.X₃ (-2) 1 (by norm_num)).inv ≫ CFT.Foundations.tateδ hT (-2) ≫
+  have B1c : (tateNegIsoHomology T.X₃ (-2) 1 (by norm_num)).inv ≫ TateCohomology.δ hT (-2) ≫
         (modifiedHomologyZeroIsoTateNegOne T.X₁).inv ≫ modifiedHomologyZeroToHomologyZero T.X₁
       = groupHomology.δ hT 1 0 rfl := tateNegTwo_tateδ_conj_eq_homologyδ hT
-  have B2c : (tateNegIsoHomology (fixedRep T.X₃ P) (-2) 1 (by norm_num)).inv ≫
-        CFT.Foundations.tateδ hT' (-2) ≫
-        (modifiedHomologyZeroIsoTateNegOne (fixedRep T.X₁ P)).inv
-          ≫ modifiedHomologyZeroToHomologyZero (fixedRep T.X₁ P)
+  have B2c : (tateNegIsoHomology (Rep.quotientToInvariants T.X₃ P) (-2) 1 (by norm_num)).inv ≫
+        TateCohomology.δ hT' (-2) ≫
+        (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants T.X₁ P)).inv
+          ≫ modifiedHomologyZeroToHomologyZero (Rep.quotientToInvariants T.X₁ P)
       = groupHomology.δ hT' 1 0 rfl := tateNegTwo_tateδ_conj_eq_homologyδ hT'
   -- Precomposed (leading-`hom`) form of the source bridge.
   have B1 := (Iso.inv_comp_eq _).mp B1c
   -- `deflationTateNegOne` followed by the target presentation-inverse is the raw
   -- coefficient-norm `mapQ` preceded by the source presentation-inverse
-  -- (`deflationTateNegOne_conj`), in the `fixedRep`-shaped form matching the
+  -- (`deflationTateNegOne_conj`), in the `Rep.quotientToInvariants`-shaped form matching the
   -- H₀ mono naturality lemma below.
   have conj := (Iso.eq_inv_comp (modifiedHomologyZeroIsoTateNegOne T.X₁)).mpr
     (deflationTateNegOne_conj T.X₁ P)
-  -- Coefficient-level (no-`tateδ`) reduction of the target leg
+  -- Coefficient-level (no-`TateCohomology.δ`) reduction of the target leg
   -- `deflationTateNegOne ≫ (target presentation-inverse) ≫ (H₀ mono)` to
   -- `(source presentation-inverse) ≫ (H₀ mono) ≫ deflationHomology`, combining
   -- `conj` with the H₀ mono naturality (2-3).
   have stepA : deflationTateNegOne T.X₁ P
-        ≫ (modifiedHomologyZeroIsoTateNegOne (fixedRep T.X₁ P)).inv
-        ≫ modifiedHomologyZeroToHomologyZero (fixedRep T.X₁ P)
+        ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants T.X₁ P)).inv
+        ≫ modifiedHomologyZeroToHomologyZero (Rep.quotientToInvariants T.X₁ P)
       = (modifiedHomologyZeroIsoTateNegOne T.X₁).inv
         ≫ modifiedHomologyZeroToHomologyZero T.X₁ ≫ deflationHomology T.X₁ P 0 := by
     rw [← Category.assoc, conj, Category.assoc]
@@ -6245,28 +6392,28 @@ theorem tateδ_comp_deflation_negTwo (i : ℤ) (hi : i ≤ -1) (h2 : i = -2) :
   -- and `reassoc_of%` terms) because the `tateCohomology`/`tateCohomologyFunctor.obj`
   -- and `modifiedHomologyZero`/`ModuleCat.of _` defeqs block `rw`/`simp`'s motive
   -- check at reducible transparency but are fine for term elaboration.
-  rw [← cancel_mono ((modifiedHomologyZeroIsoTateNegOne (fixedRep T.X₁ P)).inv ≫
-        modifiedHomologyZeroToHomologyZero (fixedRep T.X₁ P))]
-  set Q := (modifiedHomologyZeroIsoTateNegOne (fixedRep T.X₁ P)).inv ≫
-        modifiedHomologyZeroToHomologyZero (fixedRep T.X₁ P) with hQ
-  -- Source leg: reduce `tateδ ≫ deflationTateNegOne ≫ Q` to
+  rw [← cancel_mono ((modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants T.X₁ P)).inv ≫
+        modifiedHomologyZeroToHomologyZero (Rep.quotientToInvariants T.X₁ P))]
+  set Q := (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants T.X₁ P)).inv ≫
+        modifiedHomologyZeroToHomologyZero (Rep.quotientToInvariants T.X₁ P) with hQ
+  -- Source leg: reduce `TateCohomology.δ ≫ deflationTateNegOne ≫ Q` to
   -- `tn3.hom ≫ deflationHomology X₃ 1 ≫ δ'` (via `stepA`, source bridge `B1`, `DH`).
-  have lhsRed : (CFT.Foundations.tateδ hT (-2) ≫ deflationTateNegOne T.X₁ P) ≫ Q
+  have lhsRed : (TateCohomology.δ hT (-2) ≫ deflationTateNegOne T.X₁ P) ≫ Q
       = (tateNegIsoHomology T.X₃ (-2) 1 (by norm_num)).hom
         ≫ deflationHomology T.X₃ P 1 ≫ groupHomology.δ hT' 1 0 rfl :=
     (Category.assoc _ _ _).trans
-      ((congrArg (CFT.Foundations.tateδ hT (-2) ≫ ·) stepA).trans
+      ((congrArg (TateCohomology.δ hT (-2) ≫ ·) stepA).trans
         (((reassoc_of% B1) (deflationHomology T.X₁ P 0)).trans
           (congrArg ((tateNegIsoHomology T.X₃ (-2) 1 (by norm_num)).hom ≫ ·) DH)))
   -- Target leg: reduce `deflationTateNeg ≫ tateδ' ≫ Q` to the same middle term
   -- (via `deflationTateNeg_eq` and the target bridge `B2c`).
   have rhsRed : (deflationTateNeg T.X₃ P (-2) 1 (by norm_num)
-        ≫ CFT.Foundations.tateδ hT' (-2)) ≫ Q
+        ≫ TateCohomology.δ hT' (-2)) ≫ Q
       = (tateNegIsoHomology T.X₃ (-2) 1 (by norm_num)).hom
         ≫ deflationHomology T.X₃ P 1 ≫ groupHomology.δ hT' 1 0 rfl :=
     (Category.assoc _ _ _).trans
       (((reassoc_of% (deflationTateNeg_eq T.X₃ P (-2) 1 (by norm_num)))
-          (CFT.Foundations.tateδ hT' (-2) ≫ Q)).trans
+          (TateCohomology.δ hT' (-2) ≫ Q)).trans
         (congrArg ((tateNegIsoHomology T.X₃ (-2) 1 (by norm_num)).hom
           ≫ deflationHomology T.X₃ P 1 ≫ ·) B2c))
   exact lhsRed.trans rhsRed.symm
@@ -6293,21 +6440,21 @@ theorem tateδ_comp_deflation_neg (i : ℤ) (hi : i ≤ -1) (h3 : i ≤ -3) :
   have hmn' : i + 1 = -(((n - 1 : ℕ) : ℤ) + 1) := by
     rw [Nat.cast_sub (by omega : 1 ≤ n)]; push_cast; omega
   -- The two prerequisite lemmas.
-  --  `tateNegIsoHomology` intertwines `tateδ` with `groupHomology.δ` over `G`…
+  --  `tateNegIsoHomology` intertwines `TateCohomology.δ` with `groupHomology.δ` over `G`…
   have HG := tateNegIsoHomology_intertwines_δ hT n i hmn hmn'
   --  …and over `G/P` (SES `T.map (quotientToInvariantsFunctor P)`, whose objects
-  --    are definitionally `fixedRep T.Xⱼ P`); re-spell its duality isos in the
-  --    `fixedRep` form used by `deflationTateNeg` (defeq, so `rfl`).
+  --    are definitionally `Rep.quotientToInvariants T.Xⱼ P`); re-spell its duality isos in the
+  --    `Rep.quotientToInvariants` form used by `deflationTateNeg` (defeq, so `rfl`).
   -- Keep the `G/P`-side connecting-map identity entirely in the
   -- `(T.map quotientToInvariantsFunctor P)` spelling produced by `hT'`: this
   -- avoids any `rw` crossing the (defeq but syntactically distinct) boundary
-  -- between `(T.map Q).Xⱼ` and `fixedRep T.Xⱼ P` in the `tateδ` factor.
+  -- between `(T.map Q).Xⱼ` and `Rep.quotientToInvariants T.Xⱼ P` in the `TateCohomology.δ` factor.
   have HGP := tateNegIsoHomology_intertwines_δ hT' n i hmn hmn'
   --  δ commutes with `deflationHomology`.
   have H33 := groupHomology_δ_comp_deflationHomology hT P hT' n hn2
-  -- Reduce the source `tateδ` factor (over `G`) to the group-homology connecting
+  -- Reduce the source `TateCohomology.δ` factor (over `G`) to the group-homology connecting
   -- map.  The `G`-side isos carry no `Fintype`-diamond, so this is a clean `rw`.
-  have eG : CFT.Foundations.tateδ hT i
+  have eG : TateCohomology.δ hT i
       = (tateNegIsoHomology T.X₃ i n hmn).hom
         ≫ groupHomology.δ hT n (n - 1) (by omega)
         ≫ (tateNegIsoHomology T.X₁ (i + 1) (n - 1) hmn').inv := by
@@ -6316,7 +6463,7 @@ theorem tateδ_comp_deflation_neg (i : ℤ) (hi : i ≤ -1) (h3 : i ≤ -3) :
   -- Move the `G/P` connecting map across `tateNegIsoHomology` (single spelling).
   have keyB : (tateNegIsoHomology
         (T.map (Rep.quotientToInvariantsFunctor (k := k) P)).X₃ i n hmn).inv
-        ≫ CFT.Foundations.tateδ hT' i
+        ≫ TateCohomology.δ hT' i
       = groupHomology.δ hT' n (n - 1) (by omega)
         ≫ (tateNegIsoHomology
             (T.map (Rep.quotientToInvariantsFunctor (k := k) P)).X₁ (i + 1) (n - 1) hmn').inv := by
@@ -6329,7 +6476,7 @@ theorem tateδ_comp_deflation_neg (i : ℤ) (hi : i ≤ -1) (h3 : i ≤ -3) :
   -- Cancel the `G`-side `tateNegIsoHomology` pair, then apply `H33`.
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rw [reassoc_of% H33]
-  -- Goal:  a3.hom ≫ dh3 ≫ (δGP ≫ b1.inv) = a3.hom ≫ dh3 ≫ (b3.inv ≫ tateδ hT' i).
+  -- Goal:  a3.hom ≫ dh3 ≫ (δGP ≫ b1.inv) = a3.hom ≫ dh3 ≫ (b3.inv ≫ TateCohomology.δ hT' i).
   -- Reattach the shared prefix `a3.hom ≫ dh3` around `keyB`.  The `G/P`-side isos
   -- are spelled through the (defeq but distinct) deflation-section `Fintype (G/P)`
   -- instance, so this is closed by `exact` (defeq), not `rw`.
@@ -6427,13 +6574,13 @@ precomposed with the coinvariants-of-coinvariants identification
 -- blueprint.tex profinite-cohom:deflation (H₀ coefficient-norm map φ)
 noncomputable def h0CoeffNorm :
     (coinvariantsFunctor k G).obj A ⟶
-      (coinvariantsFunctor k (G ⧸ U)).obj (fixedRep A U) :=
+      (coinvariantsFunctor k (G ⧸ U)).obj (Rep.quotientToInvariants A U) :=
   (coinvDoubleIso A U).hom ≫ (coinvariantsFunctor k (G ⧸ U)).map (coeffNorm A U)
 
 omit [Finite G] in
 lemma h0CoeffNorm_apply_mk (x : A.V) :
     (h0CoeffNorm A U).hom (Coinvariants.mk A.ρ x)
-      = Coinvariants.mk ((fixedRep A U).ρ) (normToInvariants A U x) := by
+      = Coinvariants.mk ((Rep.quotientToInvariants A U).ρ) (normToInvariants A U x) := by
   change (Representation.Coinvariants.map _ _ (coeffNorm A U).hom)
       ((coinvDoubleIso A U).hom (Coinvariants.mk A.ρ x)) = _
   rw [coinvDoubleIso_hom_apply_mk, Representation.Coinvariants.map_mk]
@@ -6447,17 +6594,17 @@ Proved on generators by `invariantsInclToFixed_tateNorm` (`N_G = N_{G/U} ∘ N_U
 -- blueprint.tex profinite-cohom:deflation (tying middle square)
 theorem normCoinvariantsToInvariants_comp_invariantsInclToFixed :
     normCoinvariantsToInvariants A ≫ ModuleCat.ofHom (invariantsInclToFixed A U)
-      = h0CoeffNorm A U ≫ normCoinvariantsToInvariants (fixedRep A U) := by
+      = h0CoeffNorm A U ≫ normCoinvariantsToInvariants (Rep.quotientToInvariants A U) := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro z
   refine Coinvariants.induction_on z fun x => ?_
   change invariantsInclToFixed A U (tateNormToInvariants A x)
-    = normCoinvariantsToInvariants (fixedRep A U)
+    = normCoinvariantsToInvariants (Rep.quotientToInvariants A U)
         ((h0CoeffNorm A U).hom (Coinvariants.mk A.ρ x))
   rw [h0CoeffNorm_apply_mk]
   change invariantsInclToFixed A U (tateNormToInvariants A x)
-    = tateNormToInvariants (fixedRep A U) (normToInvariants A U x)
+    = tateNormToInvariants (Rep.quotientToInvariants A U) (normToInvariants A U x)
   exact invariantsInclToFixed_tateNorm A U x
 
 open CategoryTheory.Limits
@@ -6490,7 +6637,7 @@ reconciliation, and `tateCohomologyZeroIso`. -/
 -- blueprint.tex profinite-cohom:deflation (ii) (cokernel N_G ≅ Ĥ⁰)
 noncomputable def tateZeroCokernelIso :
     cokernel (normCoinvariantsToInvariants.{u, u} A) ≅
-      (CFT.Foundations.tateCohomologyFunctor 0).obj A :=
+      (_root_.tateCohomologyFunctor 0).obj A :=
   ModuleCat.cokernelIsoRangeQuotient (normCoinvariantsToInvariants A) ≪≫
     (Submodule.quotEquivOfEq _ _ (range_normCoinvariantsToInvariants A)).toModuleIso ≪≫
     (tateCohomologyZeroIso A).symm
@@ -6537,10 +6684,10 @@ theorem deflationTateZero_eq_cokernelMap :
     deflationTateZero A U =
       (tateZeroCokernelIso A).inv ≫
         cokernel.map (normCoinvariantsToInvariants.{u, u} A)
-          (normCoinvariantsToInvariants.{u, u} (fixedRep A U)) (h0CoeffNorm A U)
+          (normCoinvariantsToInvariants.{u, u} (Rep.quotientToInvariants A U)) (h0CoeffNorm A U)
           (ModuleCat.ofHom (invariantsInclToFixed A U))
           (normCoinvariantsToInvariants_comp_invariantsInclToFixed A U) ≫
-        (tateZeroCokernelIso (fixedRep A U)).hom := by
+        (tateZeroCokernelIso (Rep.quotientToInvariants A U)).hom := by
   have hepi : Epi (tateZeroπ A) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective A)
   rw [← cancel_epi (tateZeroπ A), tateZeroπ_comp_deflationTateZero,
@@ -6557,7 +6704,7 @@ presentation under which degree-`(-1)` deflation becomes `kernel.map` of the
 tying square. -/
 -- blueprint.tex profinite-cohom:deflation (deg -1 kernel presentation)
 noncomputable def kernelBridgeNegOne :
-    (Foundations.tateCohomologyFunctor (-1)).obj A ≅ kernel (normCoinvariantsToInvariants A) :=
+    (_root_.tateCohomologyFunctor (-1)).obj A ≅ kernel (normCoinvariantsToInvariants A) :=
   tateCohomologyNegOneIsoKerNorm A ≪≫
     (ModuleCat.kernelIsoKer (normCoinvariantsToInvariants A)).symm
 
@@ -6693,9 +6840,9 @@ coefficient norm `h0CoeffNorm` restricts on norm kernels to `coeffNormNormKer`.
 -- blueprint.tex profinite-cohom:deflation (clause (iii): deg -1 as kernel.map of the tying square)
 theorem deflationTateNegOne_kernelMap :
     (kernelBridgeNegOne A).inv ≫ deflationTateNegOne A U
-        ≫ (kernelBridgeNegOne (fixedRep A U)).hom
+        ≫ (kernelBridgeNegOne (Rep.quotientToInvariants A U)).hom
       = kernel.map (f := normCoinvariantsToInvariants A)
-          (normCoinvariantsToInvariants (fixedRep A U))
+          (normCoinvariantsToInvariants (Rep.quotientToInvariants A U))
           (h0CoeffNorm A U) (ModuleCat.ofHom (invariantsInclToFixed A U))
           (normCoinvariantsToInvariants_comp_invariantsInclToFixed A U) := by
   -- Precompose with the iso `K(A) = P(A).hom ≫ kernelBridge(A).hom` (epi).
@@ -6707,24 +6854,24 @@ theorem deflationTateNegOne_kernelMap :
   unfold deflationTateNegOne
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
   -- Cancel the mono `kernel.ι N_{A^U}`.
-  refine (cancel_mono (kernel.ι (normCoinvariantsToInvariants (fixedRep A U)))).1 ?_
+  refine (cancel_mono (kernel.ι (normCoinvariantsToInvariants (Rep.quotientToInvariants A U)))).1 ?_
   simp only [Category.assoc, kernel.lift_ι]
-  rw [kernelBridgeNegOne_hom_ι (fixedRep A U), kernelBridgeNegOne_hom_ι_assoc A]
+  rw [kernelBridgeNegOne_hom_ι (Rep.quotientToInvariants A U), kernelBridgeNegOne_hom_ι_assoc A]
   -- Check on generators `[c]`, `c ∈ {}_{N_G}A`.
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro z
   obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ z
   simp only [ModuleCat.hom_comp]
-  change (groupHomology.H0Iso (fixedRep A U)).hom.hom
-      ((tateNegOneToH0 (fixedRep A U)).hom
-        ((modifiedHomologyZeroIsoTateNegOne (fixedRep A U)).hom.hom
+  change (groupHomology.H0Iso (Rep.quotientToInvariants A U)).hom.hom
+      ((tateNegOneToH0 (Rep.quotientToInvariants A U)).hom
+        ((modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U)).hom.hom
           (Submodule.Quotient.mk (coeffNormNormKer A U c))))
     = (h0CoeffNorm A U).hom
       ((groupHomology.H0Iso A).hom.hom
         ((tateNegOneToH0 A).hom
           ((modifiedHomologyZeroIsoTateNegOne A).hom.hom (Submodule.Quotient.mk c))))
-  rw [modHomIso_tateNegOneToH0_H0Iso_mk (fixedRep A U) (coeffNormNormKer A U c),
+  rw [modHomIso_tateNegOneToH0_H0Iso_mk (Rep.quotientToInvariants A U) (coeffNormNormKer A U c),
     modHomIso_tateNegOneToH0_H0Iso_mk A c,
     show ((Rep.coinvariantsMk k G).app A).hom (c : A.V)
         = Coinvariants.mk A.ρ (c : A.V) from rfl,

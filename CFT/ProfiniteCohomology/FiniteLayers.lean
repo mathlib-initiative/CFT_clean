@@ -28,9 +28,9 @@ Throughout `G` is a group (profinite where topology is used) and `A : Rep k G` a
   open (equivalently `A = ⋃_U A^U` over open subgroups `U`).
   -- blueprint.tex sec:profinite-cohom (intro: discrete `G`-modules)
 
-* `CFT.ProfiniteCohomology.fixedRep A U` — the fixed submodule `A^U` viewed as a
-  representation of the finite quotient `G ⧸ U`, for a normal subgroup `U`. Thin
-  wrapper over `Rep.quotientToInvariants`.
+* Mathlib's `Rep.quotientToInvariants A U` — the fixed submodule `A^U` viewed
+  as a representation of the finite quotient `G ⧸ U`, for a normal subgroup `U`.
+  Used directly; this module used to wrap it and no longer does.
 
 * `CFT.ProfiniteCohomology.canonicalInf A U n` — the canonical inflation
   `Hⁿ(G ⧸ U, A^U) ⟶ Hⁿ(G, A)`. Reuse of `groupCohomology.infNatTrans`
@@ -78,18 +78,12 @@ section FixedLayers
 
 variable {k G : Type u} [CommRing k] [Group G]
 
-/-- The fixed submodule `A^U` as a representation of the quotient `G ⧸ U`, for a
-normal subgroup `U ≤ G`. Thin wrapper over `Rep.quotientToInvariants`. -/
--- blueprint.tex profinite-cohom:colim (the modules `A^U` over `G/U`)
-noncomputable abbrev fixedRep (A : Rep k G) (U : Subgroup G) [U.Normal] : Rep k (G ⧸ U) :=
-  A.quotientToInvariants U
-
 /-- The canonical inflation `Hⁿ(G ⧸ U, A^U) ⟶ Hⁿ(G, A)`, the coprojection of the
 finite-layer direct system into the cohomology of `G`. Reuse of
 `groupCohomology.infNatTrans`. -/
 -- blueprint.tex foundations:inf / profinite-cohom:colim (canonical map to `Hⁿ(G,A)`)
 noncomputable abbrev canonicalInf (A : Rep k G) (U : Subgroup G) [U.Normal] (n : ℕ) :
-    groupCohomology (fixedRep A U) n ⟶ groupCohomology A n :=
+    groupCohomology (Rep.quotientToInvariants A U) n ⟶ groupCohomology A n :=
   (groupCohomology.infNatTrans (k := k) U n).app A
 
 variable {A : Rep k G}
@@ -105,8 +99,9 @@ the coefficient morphism of the finite-layer inflation. Its source is the
 `G ⧸ V ↠ G ⧸ U`. -/
 -- blueprint.tex profinite-cohom:colim (inclusions `A^U ↪ A^V`)
 noncomputable def fixedIncl {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
-    res (QuotientGroup.map (N := V) U (MonoidHom.id G) (by simpa using h)) (fixedRep A U) ⟶
-      fixedRep A V :=
+    res (QuotientGroup.map (N := V) U (MonoidHom.id G) (by simpa using h))
+      (Rep.quotientToInvariants A U) ⟶
+      Rep.quotientToInvariants A V :=
   Rep.ofHom ⟨Submodule.inclusion (invariants_comp_subtype_mono h), fun g => by
     refine QuotientGroup.induction_on g fun g => ?_
     ext a
@@ -118,7 +113,8 @@ inclusion `A^U ↪ A^V`. These are the transition maps of the finite-layer direc
 system. -/
 -- blueprint.tex profinite-cohom:colim (inflation `Hⁿ(G/U,A^U) → Hⁿ(G/V,A^V)`)
 noncomputable def inflationMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) (n : ℕ) :
-    groupCohomology (fixedRep A U) n ⟶ groupCohomology (fixedRep A V) n :=
+    groupCohomology (Rep.quotientToInvariants A U) n ⟶
+      groupCohomology (Rep.quotientToInvariants A V) n :=
   groupCohomology.map (QuotientGroup.map (N := V) U (MonoidHom.id G) (by simpa using h))
     (fixedIncl h) n
 
@@ -147,7 +143,8 @@ the `U`-layer to the `V`-layer (`V ≤ U`) and then applying the canonical map t
 theorem inflationMap_comp_canonicalInf {V U : Subgroup G} [V.Normal] [U.Normal]
     (h : V ≤ U) (n : ℕ) :
     inflationMap (A := A) h n ≫ canonicalInf A V n = canonicalInf A U n := by
-  have hcomp := groupCohomology.map_comp (A := fixedRep A U) (B := fixedRep A V) (C := A)
+  have hcomp := groupCohomology.map_comp (A := Rep.quotientToInvariants A U)
+    (B := Rep.quotientToInvariants A V) (C := A)
     (QuotientGroup.map V U (MonoidHom.id G) (by simpa using h)) (QuotientGroup.mk' V)
     (fixedIncl h) (ofHom (A.ρ.quotientToInvariants_lift V)) n
   rw [inflationMap, canonicalInf, canonicalInf, infNatTrans_app, infNatTrans_app]
@@ -163,8 +160,8 @@ theorem inflationMap_refl {U : Subgroup G} [U.Normal] (n : ℕ) :
   have hf : QuotientGroup.map U U (MonoidHom.id G) (by simp) = MonoidHom.id (G ⧸ U) := by
     ext g; rfl
   rw [inflationMap]
-  refine Eq.trans (map_hom_congr hf (fixedIncl (le_refl U)) (𝟙 (fixedRep A U)) ?_ n)
-    (map_id (B := fixedRep A U) n)
+  refine Eq.trans (map_hom_congr hf (fixedIncl (le_refl U)) (𝟙 (Rep.quotientToInvariants A U)) ?_ n)
+    (map_id (B := Rep.quotientToInvariants A U) n)
   ext x
   rfl
 
@@ -179,7 +176,8 @@ theorem inflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [U.Normal]
       (QuotientGroup.map W V (MonoidHom.id G) (by simpa using h₂))
       = QuotientGroup.map W U (MonoidHom.id G) (by simpa using h₂.trans h₁) := by
     ext g; rfl
-  have hcomp := groupCohomology.map_comp (A := fixedRep A U) (B := fixedRep A V) (C := fixedRep A W)
+  have hcomp := groupCohomology.map_comp (A := Rep.quotientToInvariants A U)
+    (B := Rep.quotientToInvariants A V) (C := Rep.quotientToInvariants A W)
     (QuotientGroup.map V U (MonoidHom.id G) (by simpa using h₁))
     (QuotientGroup.map W V (MonoidHom.id G) (by simpa using h₂))
     (fixedIncl h₁) (fixedIncl h₂) n
@@ -199,7 +197,7 @@ cocone into `Hⁿ(G, A)` is given by `canonicalInf` (compatibility:
 -- blueprint.tex profinite-cohom:colim (the inflation direct system over `U`)
 noncomputable def finiteLayerSystem (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k where
-  obj U := groupCohomology (fixedRep A (U.unop : Subgroup G)) n
+  obj U := groupCohomology (Rep.quotientToInvariants A (U.unop : Subgroup G)) n
   map {U V} f := inflationMap (A := A)
     (show (V.unop : Subgroup G) ≤ U.unop from fun _ hx => (leOfHom f.unop) hx) n
   map_id _ := inflationMap_refl n

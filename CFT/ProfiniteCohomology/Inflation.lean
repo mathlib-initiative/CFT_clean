@@ -119,12 +119,15 @@ noncomputable def coeffInf (A : Rep k G) (U : OpenNormalSubgroup G) :
   haveI : ContinuousNeg A := ⟨continuous_of_discreteTopology⟩
   haveI : IsTopologicalAddGroup A := ⟨⟩
   haveI : ContinuousSMul k A := ⟨continuous_of_discreteTopology⟩
-  letI : TopologicalSpace (fixedRep A (U : Subgroup G)) := ⊥
-  haveI : DiscreteTopology (fixedRep A (U : Subgroup G)) := ⟨rfl⟩
-  haveI : ContinuousAdd (fixedRep A (U : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-  haveI : ContinuousNeg (fixedRep A (U : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-  haveI : IsTopologicalAddGroup (fixedRep A (U : Subgroup G)) := ⟨⟩
-  haveI : ContinuousSMul k (fixedRep A (U : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
+  letI : TopologicalSpace (Rep.quotientToInvariants A (U : Subgroup G)) := ⊥
+  haveI : DiscreteTopology (Rep.quotientToInvariants A (U : Subgroup G)) := ⟨rfl⟩
+  haveI : ContinuousAdd (Rep.quotientToInvariants A (U : Subgroup G)) :=
+    ⟨continuous_of_discreteTopology⟩
+  haveI : ContinuousNeg (Rep.quotientToInvariants A (U : Subgroup G)) :=
+    ⟨continuous_of_discreteTopology⟩
+  haveI : IsTopologicalAddGroup (Rep.quotientToInvariants A (U : Subgroup G)) := ⟨⟩
+  haveI : ContinuousSMul k (Rep.quotientToInvariants A (U : Subgroup G)) :=
+    ⟨continuous_of_discreteTopology⟩
   TopRep.ofHom
     { toContinuousLinearMap :=
         { toLinearMap := Submodule.subtype _
@@ -141,18 +144,24 @@ fixed submodules. -/
 noncomputable def coeffInfl (A : Rep k G) {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
     TopRep.res (quotQuotMap h) (fixedRepTop A U) ⟶ fixedRepTop A V :=
-  letI : TopologicalSpace (fixedRep A (U : Subgroup G)) := ⊥
-  haveI : DiscreteTopology (fixedRep A (U : Subgroup G)) := ⟨rfl⟩
-  haveI : ContinuousAdd (fixedRep A (U : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-  haveI : ContinuousNeg (fixedRep A (U : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-  haveI : IsTopologicalAddGroup (fixedRep A (U : Subgroup G)) := ⟨⟩
-  haveI : ContinuousSMul k (fixedRep A (U : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-  letI : TopologicalSpace (fixedRep A (V : Subgroup G)) := ⊥
-  haveI : DiscreteTopology (fixedRep A (V : Subgroup G)) := ⟨rfl⟩
-  haveI : ContinuousAdd (fixedRep A (V : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-  haveI : ContinuousNeg (fixedRep A (V : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-  haveI : IsTopologicalAddGroup (fixedRep A (V : Subgroup G)) := ⟨⟩
-  haveI : ContinuousSMul k (fixedRep A (V : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
+  letI : TopologicalSpace (Rep.quotientToInvariants A (U : Subgroup G)) := ⊥
+  haveI : DiscreteTopology (Rep.quotientToInvariants A (U : Subgroup G)) := ⟨rfl⟩
+  haveI : ContinuousAdd (Rep.quotientToInvariants A (U : Subgroup G)) :=
+    ⟨continuous_of_discreteTopology⟩
+  haveI : ContinuousNeg (Rep.quotientToInvariants A (U : Subgroup G)) :=
+    ⟨continuous_of_discreteTopology⟩
+  haveI : IsTopologicalAddGroup (Rep.quotientToInvariants A (U : Subgroup G)) := ⟨⟩
+  haveI : ContinuousSMul k (Rep.quotientToInvariants A (U : Subgroup G)) :=
+    ⟨continuous_of_discreteTopology⟩
+  letI : TopologicalSpace (Rep.quotientToInvariants A (V : Subgroup G)) := ⊥
+  haveI : DiscreteTopology (Rep.quotientToInvariants A (V : Subgroup G)) := ⟨rfl⟩
+  haveI : ContinuousAdd (Rep.quotientToInvariants A (V : Subgroup G)) :=
+    ⟨continuous_of_discreteTopology⟩
+  haveI : ContinuousNeg (Rep.quotientToInvariants A (V : Subgroup G)) :=
+    ⟨continuous_of_discreteTopology⟩
+  haveI : IsTopologicalAddGroup (Rep.quotientToInvariants A (V : Subgroup G)) := ⟨⟩
+  haveI : ContinuousSMul k (Rep.quotientToInvariants A (V : Subgroup G)) :=
+    ⟨continuous_of_discreteTopology⟩
   TopRep.ofHom
     { toContinuousLinearMap :=
         { toLinearMap := Submodule.inclusion (invariants_comp_subtype_mono (A := A) h)

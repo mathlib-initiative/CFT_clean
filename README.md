@@ -31,8 +31,9 @@ heartbeat budgets became removable for free).
 - **Interactive dashboard** — open `dashboard/index.html` from your checkout in
   any browser (fully self-contained, no server): per-item cause, fix strategy,
   dependency-ordered fix queue, filters.
-- **[TechDebt.md](TechDebt.md)** — doctrine, history, and the removal playbook
-  (kept current as cleanup proceeds).
+- **[TechDebt.md](TechDebt.md)** — how we handle technical debt: the playbook,
+  the Lean/Mathlib techniques we have collected, and a log of every campaign and
+  failure. It holds no counts — those belong to the tracker above.
 
 Regenerate both after any change: `python3 dashboard/generate.py`.
 

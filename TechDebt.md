@@ -1,77 +1,202 @@
-# CFT_clean technical debt — ledger & playbook
+# CFT_clean — technical debt: playbook, ledger, and log
 
-**Status: living document.** Update it whenever debt is added, removed, or better understood.
-Last updated: **2026-08-17** (Lean `v4.34.0-rc1`, Mathlib master `e0c7e5b5`, HEAD after the
-file-level → scoped `set_option` conversion).
+**Status: living document.** This file records *how we work and what we have learned*. It does
+**not** track current state — [`dashboard/SUMMARY.md`](dashboard/SUMMARY.md) is the single live
+tracker, and it is generated.
 
-The **live per-item tracker** is [`dashboard/index.html`](dashboard/index.html) — regenerate
-with `python3 dashboard/generate.py` after any change; it re-scans the tree, joins the curated
-analysis in `dashboard/annotations.json`, and recomputes dependency levels and blast radius.
-This file is the narrative half: doctrine, history, and the techniques that worked.
+| part | what it is | how it changes |
+|---|---|---|
+| **I. Playbook** | how we handle technical debt here | *curated* — sharpen rules in place, don't append |
+| **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
+| **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-This file supersedes `BUMP_SET_OPTIONS.md` (migrated here 2026-08-17).
+Last updated: **2026-08-18** (Lean `v4.34.0-rc1`, Mathlib master `e0c7e5b5`, after PR #5).
+
+**What earns a place here.** Only things that would change what someone does next time: a rule,
+a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
+of actions — the git log already records those. If an entry cannot be read as "next time, do X"
+or "next time, watch for Y", it belongs in a commit message instead.
+
+**Division of labour — one source of truth per kind of fact.**
+
+| question | answered by | kind |
+|---|---|---|
+| *Where are we? What should I do next?* | **[`dashboard/SUMMARY.md`](dashboard/SUMMARY.md)** — the live tracker (`index.html` is its interactive twin) | **generated** by `python3 dashboard/generate.py` |
+| *Why does this particular item exist, and how do I remove it?* | `dashboard/annotations.json` | hand-curated, keyed `module::option=value::decl` (survives line drift) |
+| *Which declarations are pure aliases? What is exempt? What is still open?* | `dashboard/roadmap.json` → rendered into SUMMARY.md | hand-curated judgement; **counts are recomputed, never stored** |
+| *How do we work? What have we learned? What went wrong before?* | **this file** | hand-written |
+
+**Never hand-copy a generated number into this file.** Its ancestor `BUMP_SET_OPTIONS.md`
+*was* the live tracker (before the dashboard existed) and this file inherited that habit; the
+duplicated counts drifted within a day. That job now belongs to the generator alone.
+This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
 
 ---
 
-## 0. Current state
+# Part I — Playbook
 
-Cold build (`rm -rf .lake/build && lake build CFT`):
-`Build completed successfully (2876 jobs)` — **0 errors, 2 warnings** (the two deliberate
-`sorry`s).
+## 1. Principles
 
-| debt class | count | where |
-|---|---:|---|
-| `backward.isDefEq.respectTransparency false` (all scoped `… in`) | 508 | 90 files |
-| `erw` defeq bridges (tactic sites) | 170 | 47 files |
-| linter suppressions (`unusedFintypeInType`, `unusedSectionVars`, …) | 42 | |
-| `maxHeartbeats` (scoped) | 22 | |
-| `maxRecDepth` / `synthInstance.maxHeartbeats` / `maxSynthPendingDepth` | 18 | |
-| `backward.defeqAttrib.useBackward true` | 6 | |
-| deliberate `sorry` | 2 | `ExtensionClassification.lean:1646`, `CompleteStandardHomIntertwiner.lean:501` |
-| **file-level `set_option`** | **0** | — none remain |
+1. **Green first, clean second.** Port verbatim → green baseline → bump → clean, in that order.
+   This is not bookkeeping: the 2026-08 bump made 6 of 7 file-level `maxHeartbeats` obsolete and
+   let 5 transparency flags be deleted outright. Cleaning before bumping redoes that work.
+2. **Make debt visible before paying it.** An amorphous "improve things" effort stalls; a priced,
+   dependency-ordered queue does not. That is what the dashboard is for.
+3. **Everything tracked here exists to be removed.** It is scaffolding from the port and the bump,
+   not fixes. The exceptions are documented as exceptions (measured heartbeat budgets, the two
+   deliberate `sorry`s).
+4. **Fix bottom-up by dependency level.** `set_option` does not propagate through `import`, but
+   the *pathology* originates in upstream definitions and downstream files re-suffer it. Fixing
+   the root — restructure the def, add a reducibility seam or a `@[simp]` coefficient lemma — is
+   what makes downstream flags droppable. Level 0 = imports no debt-carrying file.
+5. **Blast radius breaks ties** within a level. High blast first: those removals cascade.
+6. **Bundle removals by root cause, not by file.** One PR that installs a seam lemma and drops the
+   15 flags it unblocks tells a reviewable story; 15 scattered one-flag PRs do not.
+7. **Prefer deletion by upstreaming.** Mathlib PR #41144 was the single most effective cleanup in
+   this repo's history: 808 lines of `Inflation.lean` became a ~250-line adapter, and the
+   maintenance burden moved upstream. Debt that leaves the repo can never come back.
+8. **Bump small and often.** The 1406-commit jump cost 127 errors partly because deprecation
+   windows had closed and refactors had compounded. From a green tree, frequent small bumps stay
+   boring.
+9. **One source of truth per fact; never duplicate a derivable one.** If a number can be computed
+   from the tree, it belongs in the generator's output and nowhere else — a hand-copy is a second
+   source that will disagree with the first (Part III §F6). Prose should link to derived facts, not
+   restate them.
+10. **Generated files are code: keep them deterministic.** Output committed to the repo must be a
+    pure function of its inputs — sort with total keys, never rely on set or hash order — or every
+    regeneration produces a spurious diff and reviewers stop reading them (Part III §F7). Verify by
+    running twice under different `PYTHONHASHSEED` values.
 
-`lakefile.toml` `[leanOptions]` (`maxSynthPendingDepth = 3`, linter set, `pp.unicode.fun`) is
-project configuration, not debt.
+## 2. The campaign loop
 
-## 1. Doctrine — what is debt and in what order to pay it
+A cleanup round runs the same way every time:
 
-Everything above exists to be **removed**: it is scaffolding from the verbatim port and the
-2026-08 toolchain bump, not fixes. Rules of engagement:
+1. **Census first, and distrust it.** Strip comments before counting users; a naive `grep` finds
+   phantom users (`cochainComplex` looked like it had ~25 — it had **0**; every hit was
+   `.cochainComplex`, an unrelated Mathlib field) and misses real ones (two file-level flags were
+   invisible because docstring prose contained `/-`).
+2. **Pick the target by level, then blast radius** (Part I §4–5), or by cheapness when scouting.
+3. **Let the compiler decide, not a heuristic.** The scoping conversion worked because each step
+   was: remove, rebuild that module, re-add only where the compiler objects, iterate to
+   convergence. A heuristic guess about which declarations "probably need" a flag would have been
+   both wrong and unfalsifiable.
+4. **Validate the tool on one case before running it on 84.** See Part III §F2: 25 of 36 "hard
+   cases" in the scoping conversion were a bug in my insertion walker, not hard mathematics.
+5. **Verify cold** (Part I §4), then update the ledger, regenerate the dashboard, and log the
+   round in Part III.
 
-- **Fix bottom-up by dependency level.** `set_option` does not propagate through `import`;
-  the ordering matters because the defeq pathology originates in upstream *definitions* —
-  fixing the root (restructure the def, add a reducibility seam or a `@[simp]` coefficient
-  lemma) is what makes downstream flags droppable. Level 0 = imports no debt-carrying file.
-- **Blast radius breaks ties** within a level (number of modules transitively importing the
-  file). High blast first: removals there cascade.
-- **Severity:** critical = `sorry` · high = file-level transparency flags (extinct) and the
-  strict-opt-in trap (extinct) · medium = scoped transparency, large heartbeat budgets ·
-  low = small budgets, recursion depth, linter suppressions, `erw` sites.
-- **Count only cold builds.** Incremental builds re-emit diagnostics solely for recompiled
-  modules and under-report (this once produced "6 warnings" when the truth was 1159).
-- **Test removals one flag at a time**, rebuilding just that module; a failure then attributes
-  cleanly.
+## 3. Safety rules for bulk edits
 
-## 2. The 2026-08 bump — history
+Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lines).
 
-Lean `v4.31.0` → `v4.34.0-rc1`; Mathlib tag `v4.31.0` → master `e0c7e5b5` (1406 commits).
-Errors 127 → 0 over three sessions; ~80 modules taken from failing to green.
+1. **Never write a text transform whose output feeds its own input condition.** Iterate over a
+   frozen copy of the input; evaluate every condition against the original text.
+2. **Snapshot before any bulk rewrite of uncommitted work** (`tar czf`, or commit to a branch).
+   Git is only a safety net for work that is already in it.
+3. **For a handful of known sites, edit them individually.** A global sweep to fix 3 lines is a
+   bad trade — the sweep, not the sites, is where the risk is.
+4. **Validate a bulk repair against one known-good example and require an exact match** before
+   letting it touch anything else.
+5. **Verify by census, not by green build.** A build can pass while code has silently vanished;
+   compare per-file declaration counts against a known-good baseline.
+6. **Prefer a mechanical pass + compiler adjudication over agent-per-file edits.** One careful
+   scripted rename that the compiler checks is more reliable than N independent editors.
 
-- **The transparency-flag sweep had to be iterated 16 times**: a module only becomes visible
-  to the compiler once its dependencies build, so each round exposed modules never seen before.
-- **Error count is not a progress measure.** Counts went 127 → … → 6 → 247 while progress was
-  monotonic; every cleared module exposes never-type-checked dependents. Count modules
-  permanently cleared instead.
-- **`MonoidAlgebra` became a structure** (Mathlib #38714): no longer a `Finsupp` synonym.
-  Recipes in § 3.
-- **`Inflation.lean` was deleted, not ported** (808 → ~250 lines): Mathlib #41144 (this repo
-  owner's PR) upstreamed its entire machinery onto `TopRep` (`Ipull` →
-  `ContRepresentation.coind₁Res`, `pull` → `ContinuousCohomology.resolutionMap`, cohomology
-  inflation → `ContinuousCohomology.map`, `invRes` → `TopRep.invariantsResMap`). The file is
-  now a thin adapter supplying the coefficient morphisms (`coeffInf`, `coeffInfl`).
-- **The `TopRep` transport trick**: `quotQuotMap (le_refl U)` is only propositionally the
-  identity and appears in *types*, so transport needs `HEq`; `eqToHom`-on-elements is painful
-  for `TopRep`. State the helper with the two group homs as **variables** so `subst` applies:
+## 4. Verification discipline
+
+- **Only cold builds count.** `rm -rf .lake/build && lake build CFT`. Incremental builds re-emit
+  diagnostics *only* for recompiled modules and under-report — this once produced "6 warnings"
+  when the truth was 1159.
+- **Read the log, not the exit code.** `lake build … ; echo "EXIT=$?"` makes the *shell* exit 0
+  regardless. A wrapper reported success while the log said `EXIT=1`. Grep the log for `^error`
+  and the final `Build completed successfully` line.
+- **Error count is not a progress measure.** During the bump it went 127 → … → 6 → 247 while
+  progress was strictly monotonic: each cleared module exposes dependents that had never been
+  type-checked. **Count modules permanently cleared** instead.
+- **Test removals one at a time**, rebuilding just that module, so a failure attributes cleanly.
+- **Re-verify after doc-only edits too** if any code changed since the last cold build.
+
+## 5. Reviewing mechanical work
+
+A mechanical pass that compiles is *not* verified — the compiler never reads comments, and a
+rename can be locally valid but globally wrong.
+
+- **Have the change reviewed independently, adversarially.** On the alias removal (Part III §C3) a
+  multi-agent review over five dimensions found 4 dangling docstring references the build could
+  never have caught, including one that had become the tautology `X = X`. Three further findings
+  were refuted on verification — so *verify findings too*, and default to refuting.
+- **Documentation needs judgement, never a regex.** Prose that *contrasts* an alias with the
+  Mathlib name goes vacuous the moment they become the same name.
+- **Anchor patterns on the thing, not on its neighbours.** My doc regex required a backtick
+  immediately before the identifier, so in `` `cohomology X ⟶ cohomology A n` `` it renamed only
+  the first occurrence.
+- **Expect second-order fallout**: line-length limits when a name gets longer; newly-unused simp
+  arguments when elaboration gets stricter (the scoping conversion exposed 80).
+
+## 6. Reporting long-running work
+
+- Long jobs need a **liveness signal that actually fires**. An armed schedule is not a working
+  one: a 3-minute cron in one session never delivered a single tick because it only fires when the
+  session is idle. A `Monitor` loop that pushes ticks proved reliable. Verify the mechanism
+  delivers once, early — don't assume.
+- Report the *terminal states you would act on*, not just the happy path. A watcher that greps
+  only for the success marker is silent through a crash.
+- State the real signal (module counts, diff size, process liveness), not "still working".
+
+---
+
+## 7. Retiring a thin alias
+
+A declaration that merely renames a Mathlib declaration — no added hypotheses, no bundled data,
+nothing proved — is debt: it hides the upstream name, adds an indirection, and drifts when Mathlib
+moves. **Pure alias** = same binders, same arguments, body is the Mathlib term, defeq by
+`rfl`/`abbrev`.
+
+The live queue (which aliases, how many users, cheapest first) is in the tracker; the judgement of
+what counts as pure lives in `dashboard/roadmap.json`. The procedure:
+
+1. **Census with comments stripped, and distrust the raw grep.** `cochainComplex` looked like it
+   had ~25 users; every one was `.cochainComplex`, an unrelated field of Mathlib's
+   `CochainComplex.ConnectData`. It had **zero**.
+2. **Rename in code only, from a frozen copy** (§3 rule 1). Match on
+   *not-preceded-by-dot-or-word-char, not-followed-by-word-char* so longer identifiers and field
+   accesses are untouched.
+3. **Docstrings need judgement, not a regex.** Prose that *contrasts* the alias with the Mathlib
+   name goes vacuous the moment they become the same name — one such line became the tautology
+   `X = X`. Reword by hand; see §5.
+4. **Expect line-length fallout** when the Mathlib name is longer (+5 chars pushed 4 lines past the
+   100-column limit).
+5. **Check imports last, and usually there is nothing to do**: any file that could elaborate the
+   alias already reached the Mathlib module transitively.
+6. **Delete companion `_def` lemmas too.** A `rfl` lemma restating Mathlib's own definitional
+   unfolding is the same duplication in another costume.
+7. **Keep what is not an alias.** Partial applications that fix project-specific arguments are
+   definitions, not renames — the fixed argument *is* the meaning. The tracker's "look-alikes"
+   table names the ones already vetted.
+
+# Part II — Field notes
+
+## 8. Defeq & transparency
+
+- **`show` beats `rw` when the pattern prints identically to the target.** Invisible instance-path
+  differences block syntactic matching; `show`/`exact`/`Eq.trans`/`congrArg` work up to defeq.
+  Install a spelling you control, then rewrite against your own term. `Eq.trans ?_ (Finset.sum_congr …)`
+  gets under a `∑` binder where `rw` is eta-sensitive.
+- **The strict-opt-in trap.** `set_option backward.isDefEq.respectTransparency true in` on a
+  declaration *shadows* a file-level `false` for exactly that declaration. It caused the last 9
+  bump errors and then survived as a dead line for a day. If a decl fails a `rw` whose pattern
+  prints identically while the file has the flag, grep for `respectTransparency true`.
+- **Statement drift.** A declaration that compiles *without* the flag can still elaborate its
+  **statement** differently than it did under the flag. Downstream `rw`/`simp` patterns then miss —
+  in the same file or another — and flagging the *failing* declaration cannot help. Flag the
+  **drift source**: the def/lemma whose statement the failing pattern mentions. Case study:
+  `DimensionShift`'s `shiftUp` family vs `DimensionShiftFunctor`. A consumer file that never
+  carried the flag re-elaborates against drifted imports and may need a small proof respelling
+  instead — per-decl flags cannot reproduce its old world (`ShapiroResidual.tateSh_hom_comp_iso`).
+- **Coercion vs underlying map**: goals spell `↑(quotQuotHom h)` where lemmas use `quotQuotMap h`.
+  Defeq, so **`exact` bridges what `rw` cannot**.
+- **`HEq` transport without `eqToHom`.** When a propositionally-identity map appears in *types*,
+  state the helper with the maps as **variables** so `subst` applies:
 
   ```lean
   lemma heq_of_res_eq {φ ψ : H →* G} (e : φ = ψ)
@@ -82,12 +207,42 @@ Errors 127 → 0 over three sessions; ~80 modules taken from failing to green.
       (ContinuousLinearMap.ext hfg)))
   ```
 
-  Companion rule: goals spell coercions (`↑(quotQuotHom h)`) where lemmas use the underlying
-  map — defeq, so **`exact` bridges what `rw` cannot**.
+## 9. `set_option … in` placement — four parser traps
 
-## 3. `MonoidAlgebra` migration recipes
+Each of these bit us at least once, three of them during automated insertion:
 
-- `Finsupp.lmapDomain k k f` → `MonoidAlgebra.mapDomainLinearMap k k f`;
+1. It goes **above** the docstring. Between docstring and declaration is a hard parse error
+   (`unexpected token 'set_option'`).
+2. Docstrings here often *end* on a `-- blueprint.tex … -/` line. A walker that checks for a
+   leading `--` before checking for a trailing `-/` steps **into** the docstring, and the flag
+   becomes inert prose. Check `-/` first.
+3. Above a `/-! … -/` **module-doc block** the flag binds to the doc block, which is its own
+   command — a silent no-op for the following declaration.
+4. Docstring prose containing `/-` as a substring ("degrees -2/-1") breaks naive block-comment
+   tracking. Match comment delimiters at token boundaries only. This hid two file-level flags
+   from the scanner entirely.
+
+## 10. `erw`
+
+`erw` is `rw` with default-transparency `kabstract`: it unfolds what `instances` transparency
+cannot (`ComplexShape.symm`, reshape-`rfl` junction objects) to match patterns that are defeq to
+the goal but spelled differently. **Every `erw` marks a place where two statements disagree
+syntactically** — the same pathology the transparency flags paper over, embedded in a proof
+instead of an option. Tracked as debt: 170 sites in 47 files.
+
+- **Removal recipe**, in order of preference: restate the source lemma at the spelling the goal
+  carries → insert a `show` of the reduced form → add a `@[simp]` seam lemma at the junction →
+  only then a scoped transparency flag.
+- **Failure mode**: on deeply nested reshape objects `erw`'s `whnf` can **diverge** (measured:
+  >250s at 4M heartbeats in the `ShapiroResidual` CRUX2 assembly). The structural alternative used
+  there was a proof-internal `set_option backward.isDefEq.respectTransparency false in rw […]`,
+  under which `kabstract` identifies the junctions directly and plain `rw` fires cheaply.
+
+## 11. `MonoidAlgebra` migration (Mathlib #38714)
+
+`MonoidAlgebra` became a structure, no longer a `Finsupp` synonym.
+
+- `Finsupp.lmapDomain k k f` → `MonoidAlgebra.mapDomainLinearMap k k f`; the pair
   `Finsupp.lmapDomain_apply, Finsupp.mapDomain_single` → `MonoidAlgebra.mapDomainLinearMap_single`.
 - `Finsupp.lhom_ext' fun c => …` → `MonoidAlgebra.lhom_ext' fun c => LinearMap.ext_ring …`
   (there is **no** unprimed `MonoidAlgebra.lhom_ext`).
@@ -96,195 +251,238 @@ Errors 127 → 0 over three sessions; ~80 modules taken from failing to green.
 - `Finsupp.smul_single, smul_eq_mul, mul_one` → `MonoidAlgebra.smul_single', mul_one`.
 - `Representation.ofMulAction_apply` → `Representation.coeff_ofMulAction`.
 - `CategoryTheory.Limits.cokernel.congr` → `cokernelIsoOfEq` (takes only the proof).
-- **No linear mirror of `Finsupp.lcomapDomain` exists.** Sandwich it through
-  `coeffLinearEquiv`, **name the composite**, and prove one `@[simp] …_coeff … := rfl` lemma;
-  downstream proofs then go through coefficients and stay short.
-- **Over-conversion tells** (sites that must stay `Finsupp`): `failed to synthesize Semiring ↑A`
-  (coefficient in a `Rep` carrier); anything feeding `Finsupp.linearCombination` / `llift` /
-  `lcomapDomain`. A bare-`single` regex also rewrites `| single s r =>` case names — exclude
-  `| `.
+- **No linear mirror of `Finsupp.lcomapDomain` exists.** Sandwich it through `coeffLinearEquiv`,
+  **name the composite**, and prove one `@[simp] …_coeff … := rfl` lemma; downstream proofs then
+  go through coefficients and stay short.
+- **Over-conversion tells** — sites that must stay `Finsupp`: `failed to synthesize Semiring ↑A`
+  (the coefficient lives in a `Rep` carrier); anything feeding `Finsupp.linearCombination` /
+  `llift` / `lcomapDomain`. A bare-`single` regex also rewrites `| single s r =>` case names —
+  exclude `| `.
 - `Finsupp.single_apply_left` (`single (f x) y (f z) = single x y z` for injective `f`) is the
   workhorse for injective-reindexing goals.
 
-## 4. Defeq & transparency playbook
+## 12. Warning hygiene
 
-- **`show` beats `rw` when the pattern prints identically to the target.** Invisible
-  instance-path differences block syntactic matching; `show`/`exact`/`Eq.trans`/`congrArg`
-  work up to defeq. Install a spelling you control, then rewrite against your own term.
-  `Eq.trans ?_ (Finset.sum_congr …)` gets under a `∑` binder where `rw` is eta-sensitive.
-- **The strict-opt-in trap**: `set_option backward.isDefEq.respectTransparency true in` on a
-  declaration shadows a file-level `false` — it caused the last 9 bump errors and survived as
-  a dead line until 2026-08-17. If a decl fails a `rw` whose pattern prints identically while
-  the file has the flag, grep for `respectTransparency true`.
-- **Statement drift** (discovered during the scoping conversion): a decl that compiles
-  *without* the flag can still elaborate its statement differently than under the flag.
-  Downstream `rw`/`simp` patterns then miss — in the same file or another — and flagging the
-  *failing* decl cannot help. Flag the **drift source** (the def/lemma whose statement the
-  pattern mentions). Case study: `DimensionShift`'s `shiftUp` family vs
-  `DimensionShiftFunctor`. A consumer file that never carried the flag re-elaborates against
-  drifted imports and may need a small proof respelling instead — per-decl flags cannot
-  reproduce its old world (case: `ShapiroResidual.tateSh_hom_comp_iso`).
-- **Placement rules for `set_option … in`** (each bit us at least once):
-  1. It goes **above** the docstring; between docstring and declaration is a hard parse error.
-  2. Docstrings here often end on a `-- blueprint.tex … -/` line: a walker that treats
-     leading-`--` as a line comment steps *into* the docstring and the flag becomes inert
-     prose. Check for `-/` before `--`.
-  3. Above a `/-! … -/` module-doc block the flag binds to the **doc block** (its own
-     command) — a silent no-op for the following declaration.
-  4. Docstring prose containing `/-` as a substring ("degrees -2/-1") breaks naive comment
-     tracking; match comment delimiters at token boundaries. This hid two file-level flags
-     from the scanner entirely.
-
-## 5. `erw` — tracked as debt (added 2026-08-17)
-
-`erw` is `rw` with default-transparency `kabstract`: it unfolds what `instances` transparency
-cannot (e.g. `ComplexShape.symm`, reshape-`rfl` junction objects) to match patterns that are
-defeq to the goal but spelled differently. Every `erw` marks a place where two statements
-disagree syntactically — the same pathology the transparency flags paper over, embedded in a
-proof instead of an option. **170 sites in 47 files**, each listed in the dashboard with its
-enclosing declaration.
-
-- Failure mode to know: on deeply nested reshape objects `erw`'s `whnf` can **diverge**
-  (observed: >250s at 4M heartbeats in the `ShapiroResidual` CRUX2 assembly). The structural
-  alternative used there: a proof-internal
-  `set_option backward.isDefEq.respectTransparency false in rw […]`, under which `kabstract`
-  identifies the junctions directly and plain `rw` fires cheaply.
-- Removal recipe, in order of preference: restate the source lemma at the spelling the goal
-  carries; insert a `show` of the reduced form before the rewrite; add a `@[simp]` seam lemma
-  at the junction; only then consider a scoped transparency flag.
-- The dashboard auto-annotates `erw` sites (uniform story); they are *not* in
-  `annotations.json`.
-
-## 6. Warning hygiene
-
-The post-bump cleanup took **791 → 2** warnings (the 2 sorries). Recipes that generalize:
+The post-bump cleanup took **791 → 2** warnings. Recipes that generalize:
 
 | kind | fix |
 |---|---|
 | `haveI`/`letI` on a Prop goal | `have`/`let` — but `Adjunction.rightAdjoint_preservesLimits` / `leftAdjoint_preservesColimits` need `haveI` or explicit `.{u, u}` universes |
-| deprecated names | bulk-rename, then **let the build find statement flips** — e.g. `Equiv.apply_eq_iff_eq_symm_apply` → `Equiv.eq_symm_apply` flips orientation; one site needed `rw [← …]` |
-| unused simp args | drop from the simp set — the scoping conversion exposed **80 more** (strict elaboration needs fewer defeq bridges); expect this after any transparency change |
-| unscoped `maxHeartbeats` | usually obsolete post-migration — 6 of 7 were deleted; scope the rest to the one declaration |
+| deprecated names | bulk-rename, then **let the build find statement flips** — `Equiv.apply_eq_iff_eq_symm_apply` → `Equiv.eq_symm_apply` flips orientation; one site needed `rw [← …]` |
+| unused simp args | drop them — expect a fresh crop after any transparency change (the scoping conversion exposed 80) |
+| unscoped `maxHeartbeats` | usually obsolete post-migration — 6 of 7 were deleted; scope the rest to one declaration |
 | `simpa … using x` where `simp` suffices | plain `simp` (drop the `using` term) |
 | unused section vars | `omit … in` **above** the docstring |
 | Prop-valued `def` | `theorem`, and drop any `@[reducible]` (meaningless under proof irrelevance) |
 | `Fintype` hypotheses flagged unused-in-type | weaken to `Finite` |
 
-Three scoped `maxHeartbeats 400000` in `Shapiro.lean` and one in `Deflation.lean` carry
-in-source `-- measured >200000, <400000` comments — measured costs, not guesses; re-measure
-only after the underlying transport is respelled.
-
-## 7. The scoping conversion (2026-08-17) — record
-
-All **94** file-level `set_option`s (92 planned + the 2 scanner-hidden ones) became
-per-declaration `set_option … in`, compiler-driven: delete the file-level line, rebuild that
-module, re-add the flag only where the compiler objects, iterate to convergence, level 0 first.
-
-| | |
-|---|---|
-| flags deleted outright (no decl needed them) | 5 modules — `DiagonalHomEquivComp`, `RestrictedFree`, `CompleteStandardTermHomTensorDuality`, `ShapiroStdChangeOfGroup`, `NormKernelChangeOfGroup` |
-| compiler-confirmed scoped sites | ~370 new (596 scoped options total) |
-| strict-opt-in trap line | removed (`TateCorHomComplexRelabel`) |
-| unused simp args exposed and dropped | 80 |
-| hard cases needing drift-source analysis | 11 files, all resolved; see § 4 statement drift |
-| verification | cold build, 0 errors, 2 sorry warnings |
-
-## 8. Deleting thin aliases over Mathlib (started 2026-08-17)
-
-A declaration that merely renames a Mathlib declaration — no added hypotheses, no bundled data,
-nothing proved — is debt: it hides the upstream name, forces readers to chase one more
-indirection, and drifts when Mathlib moves. Delete it and repoint users at the Mathlib spelling.
-
-**Round 1 — `CFT/Foundations/CochainComplex.lean`.** Removed:
-
-| deleted | was | users |
-|---|---|---|
-| `cochainComplex A` | `abbrev` over `groupCohomology.inhomogeneousCochains A` | **0** |
-| `cohomology A n` | `abbrev` over `groupCohomology A n` | 154 code sites in 10 files |
-| `cohomology_def` | `cohomology A n = (cochainComplex A).homology n := rfl` | 0 |
-
-`cohomology_def` went too: `groupCohomology` is *defined* in Mathlib as
-`(inhomogeneousCochains A).homology n`, so the lemma restated a definitional unfolding.
-**Kept** `finite_groupCohomology` (finiteness of `Hⁱ(G, M)` for finite `G` and finite `M`) — it
-is genuine content Mathlib does not have. Result: 13 files, +152/−186 (net −34 lines), cold
-build 0 errors / 2 warnings (the deliberate sorries).
-
-Method, reusable for the next alias:
-
-1. **Census with comments stripped.** `cochainComplex` looked like it had ~25 users; every one
-   was `.cochainComplex`, the field of Mathlib's `CochainComplex.ConnectData` — unrelated. A
-   naive grep would have found "users" that do not exist.
-2. **Rename in code only, from a frozen copy** (§ 9 rule 1). Regex
-   `(?<![.\w])name(?![\w])` keeps `groupCohomology`, `tateCohomology`, `.cohomology`,
-   `cohomology_def` untouched.
-3. **Docstrings need judgement, not a regex.** Prose that *contrasted* the alias with the Mathlib
-   name goes vacuous under mechanical rename ("thin wrapper over X, using `X n = X n`"); reword
-   those by hand. Backticked identifier references can be renamed mechanically.
-4. **Expect line-length fallout** when the Mathlib name is longer (here +5 chars → 4 lines over
-   the 100-column limit).
-5. No import changes were needed: any file that could elaborate the alias already reached
-   Mathlib's `GroupCohomology.Basic` transitively, so the underlying name was in scope.
-
-Open question deliberately left to the owner: `CochainComplex.lean` now holds only the finiteness
-lemma, so its filename no longer describes it; renaming costs churn in 8 importers. Its 8 importers
-also no longer *need* it (only `InflationRestriction` uses `finite_groupCohomology`); they are
-currently relying on it as an implicit route to Mathlib's `GroupCohomology.Basic`, which would be
-better made explicit.
-
-### Inventory of remaining pure aliases (surveyed 2026-08-17)
-
-Candidates for the same treatment, cheapest first. **Pure alias** = same binders, same arguments,
-body is the Mathlib term, defeq by `rfl`/`abbrev`. User counts are code occurrences, comments
-excluded.
-
-| where | alias | wraps | users | note |
-|---|---|---|---:|---|
-| `Tate.lean:98` | `tateCohomology_def` | Mathlib's own unfolding | 0 | exact twin of the deleted `cohomology_def` |
-| `LowDegree.lean` | `H0Iso`, `H1Iso`, `H2Iso`, + 1 | `groupCohomology.H*Iso` | 3 of 4 have **0** | whole module is deletable |
-| `Homology.lean:64,70` | `homology`, `homologyZeroIso` | `groupHomology`, `groupHomology.H0Iso` | 2 each | direct analogue of this round |
-| `Tate.lean:86` | `tateCohomology`, `tateCohomologyFunctor` | `_root_.tateCohomology(F)` | few | name is *identical* to Mathlib's — the alias only shadows it |
-| `PNilpotent.lean:89` | `card_modEq_card_fixedPoints` | `IsPGroup.card_modEq_card_fixedPoints` | 1 | its own docstring calls it "a thin re-export" |
-| `ChangeOfGroup.lean:165` | `infTransEquiv` | `QuotientGroup.quotientQuotientEquivQuotient` | — | |
-| `FiniteRepZeroModel.lean:49` | `ModelGroup`, `modelMulEquiv`, `modelCarrierEquiv` | `Shrink.*` | — | |
-| `InflationRestriction.lean:72` | `infResH1`, `infResH1_exact`, `infResH1_mono` | `groupCohomology.H1InfRes*` | file-local | |
-| `Tate.lean:123` | `tateδ`, `tate_exact₁`, `tate_exact₃` | `TateCohomology.δ`/`.exact₁`/`.exact₃` | ~112 / 9 / — | pure but expensive to repoint |
-| `LongExactSequence.lean:56` | `les_δ` + 4 more | `groupCohomology.δ` etc. | **~235** | pure but the most expensive |
-| `FiniteLayers.lean:84` | `fixedRep` | `Rep.quotientToInvariants` | **~430** | pure; prefix vs dot-notation only |
-
-**Do NOT sweep these up — they are not aliases.** `res`, `cor` (`ChangeOfGroup.lean:78`, …) are
-*partial applications* that fix project-specific arguments (`groupCohomology.map H.subtype (𝟙 _) n`):
-the choice of homomorphism **is** the definition, so the name carries meaning. Likewise
-`tate_exact₂` (real content, not a re-export) and `PNilpotent.Dual` (a type alias that is not safely
-deletable). Anything that adds a hypothesis, bundles data, or proves something is not a pure alias.
+Four scoped `maxHeartbeats 400000` (three in `Shapiro.lean`, one in `Deflation.lean`) carry
+in-source `-- measured >200000, <400000` comments. These are **measured costs, not guesses** —
+re-measure only after the underlying transport is respelled.
 
 ---
 
-## 9. Incidents & safety rules for bulk edits
+# Part III — Log
 
-**The self-feeding rewrite (2026-08-17).** A global pass fixing 3 wrapped-comment
-continuations used its own output as the next line's context and commented out ~7,300 lines
-across 150 files (1083 errors, on uncommitted work). Recovery used the pre-bump baseline as an
-oracle (the damage only ever *added* `-- ` prefixes) and was validated byte-for-byte against a
-hand-repaired file before running broadly; a per-file declaration census against the baseline
-confirmed nothing was silently lost.
+Append-only. Newest last. Each entry: what we set out to do, what happened, what it cost, and what
+the next person should take from it.
 
-Rules:
-1. Never write a text transform whose output feeds its own input condition — iterate over a
-   frozen copy.
-2. `tar czf` the worktree **before** any bulk rewrite of uncommitted work.
-3. For a handful of known sites, edit them individually.
-4. Validate a bulk repair against one known-good example, requiring an exact match, before
-   applying it broadly.
-5. After any repair, verify with a declaration census, not just a green build.
+## A. Port and baseline (2026-08, earlier sessions)
 
-## 10. Maintenance protocol
+`CFT.Foundations` + its dependency closure (155 modules, ~11% of the source tree) extracted
+verbatim from the main development at `4306230c0` and confirmed green on `v4.31.0`. **Why it
+mattered:** without a verbatim green baseline, breakage introduced by the bump could not be
+distinguished from breakage that was already there. Linter warnings then cleared 1159 → 2.
 
-- After removing/adding any debt item: `python3 dashboard/generate.py` (the tracker re-scans;
-  resolved annotations are pruned on the next annotation pass; new un-annotated items surface
-  as *needs triage*). This regenerates **both** `dashboard/index.html` (interactive, open
-  locally) and `dashboard/SUMMARY.md` — the GitHub-rendered twin that anyone with repo read
-  access can view in the browser (linked from the README).
-- Record new *techniques and traps* here, in the matching section; keep item-level analysis in
-  `dashboard/annotations.json` (keyed `module::option=value::decl`, robust to line drift).
-- Debt counts in § 0 are refreshed from the dashboard's tiles after each cleanup round.
-- Cold-build before claiming any milestone.
+## B. The toolchain bump (2026-08-16/17)
+
+Lean `v4.31.0` → `v4.34.0-rc1`; Mathlib tag → master `e0c7e5b5` (1406 commits). Errors 127 → 0;
+~80 modules taken from failing to green.
+
+**What worked**
+
+- **The transparency-flag sweep, iterated 16 times.** A module only becomes visible to the
+  compiler once its dependencies build, so each round exposed modules never seen before. The sweep
+  is not done until a full build stops surfacing new failures.
+- **Deleting instead of porting.** `Inflation.lean` (101 errors, 808 lines) was blocked on names
+  that Mathlib PR #41144 had removed — but that PR had *upstreamed the whole machinery*
+  (`Ipull` → `ContRepresentation.coind₁Res`, `pull` → `ContinuousCohomology.resolutionMap`, the
+  deferred chain-map property → `resolutionMap_comp_d`, `invRes` → `TopRep.invariantsResMap`).
+  The file became a ~250-line adapter supplying only the coefficient morphisms. **Check whether
+  the upstream refactor solved your problem before porting to it.**
+
+**What went wrong**
+
+- **Well-meaning removal of load-bearing scaffolding.** Reviewers told "this repo exists to remove
+  `set_option`s" deleted the flag from three modules mid-bump; ~10 suppressed errors returned
+  instantly. Bump scaffolding is load-bearing **until the tree is green**, then unwound
+  deliberately.
+- **Narrowing a flag by hand, mid-bump.** Same failure in the other direction: a file-level flag on
+  `Induced.lean` was narrowed to one declaration and previously-suppressed errors reappeared.
+- **A misdiagnosis that cost a day.** `Inflation.lean` was recorded twice as "blocked, needs a
+  design decision". It needed *deletion*. Re-read the upstream diff before concluding a port is
+  required.
+
+## C. Cleanup campaigns
+
+### C1. Warning cleanup (2026-08-17) — 791 → 2
+
+486 `haveI`/`letI`, 152 deprecation renames, 67 unused simp args, 56 long lines, plus small
+categories. Recipes in Part II §12. Two findings worth keeping: deprecation renames are **not
+always statement-preserving**, and 6 of 7 file-level `maxHeartbeats` were simply obsolete after
+the `MonoidAlgebra` migration.
+
+### C2. File-level → scoped `set_option` conversion (2026-08-17)
+
+All **94** file-level options (92 planned + 2 the scanner had missed) became per-declaration
+`set_option … in`, compiler-driven, bottom-up by level.
+
+| | |
+|---|---|
+| flags deleted outright (no declaration needed them) | **5 modules** — `DiagonalHomEquivComp`, `RestrictedFree`, `CompleteStandardTermHomTensorDuality`, `ShapiroStdChangeOfGroup`, `NormKernelChangeOfGroup` |
+| compiler-confirmed scoped sites | ~370 new (596 scoped total) |
+| strict-opt-in trap line removed | `TateCorHomComplexRelabel` |
+| unused simp args exposed and dropped | 80 |
+| hard cases needing drift-source analysis | 11 files, all resolved |
+| verification | cold build, 0 errors, 2 sorry warnings |
+
+**Take-away:** scoping *is* the mass test-removal experiment — stale flags evaporate as a
+by-product, and what remains is precise enough to test one declaration at a time.
+
+### C3. Deleting thin aliases over Mathlib — round 1 (2026-08-17, PR #5)
+
+`CFT/Foundations/CochainComplex.lean`:
+
+| deleted | was | users |
+|---|---|---:|
+| `cochainComplex A` | `abbrev` over `groupCohomology.inhomogeneousCochains A` | **0** |
+| `cohomology A n` | `abbrev` over `groupCohomology A n` | 154 sites / 10 files |
+| `cohomology_def` | `cohomology A n = (cochainComplex A).homology n := rfl` | 0 |
+
+`cohomology_def` went too: Mathlib *defines* `groupCohomology A n` as
+`(inhomogeneousCochains A).homology n`, so it restated a definitional unfolding. **Kept**
+`finite_groupCohomology` — genuine content Mathlib lacks. 17 files, +235/−200; cold build clean.
+
+**Method (reusable):** census with comments stripped → rename in code only, from a frozen copy →
+hand-judge the docstrings → expect line-length fallout → check imports last (none were needed
+here: any file that could elaborate the alias already reached Mathlib transitively).
+
+## D. Infrastructure
+
+- **The tracker** (`dashboard/`): `generate.py` re-scans the tree, computes dependency levels and
+  blast radius from the import graph, diffs origin against the pre-bump baseline, and emits both
+  the interactive `index.html` and the GitHub-rendered `SUMMARY.md`, every item annotated.
+- **Why `SUMMARY.md` exists**: the repo is private on a free plan, so GitHub Pages is unavailable
+  and an access-controlled public URL is not possible. GitHub renders Markdown for exactly the
+  audience that has read access, so the Markdown twin *is* the shareable link.
+
+## E. Failures — the expensive lessons
+
+### F1. A self-feeding rewrite commented out ~7,300 lines (2026-08-17)
+
+Fixing **3** wrapped-comment continuations, a global pass over 150 files applied the rule "if the
+previous line is a `--` comment and this line is not, prefix it with `--`". Each prefixed line
+became the next iteration's "previous line", so it cascaded: **~7,300 lines of code across 150
+files turned into comments, 1083 errors — on uncommitted work**, where `git checkout` would have
+destroyed the entire bump.
+
+**Why:** the transform read its own output (`out[-1]` was the just-modified line, not the original).
+
+**Recovery that worked** — reusable: the damage only ever *added* text, so the pre-change git
+baseline was an oracle. Line present verbatim in baseline → genuine comment, keep. Its
+un-commented form present → code, restore. Neither (a line the bump had modified) → keyword
+classifier, then let the compiler adjudicate. That recovered 7,108 lines from git and 193 from the
+classifier, keeping 7,439 genuine comments. It was validated against a hand-repaired file first,
+reproducing that fix **byte-for-byte** before being allowed to touch anything else, and verified
+afterwards by a per-file declaration census (net −21, fully explained).
+
+**Rules taken:** Part I §3, all five.
+
+### F2. Blaming the material instead of the tool (2026-08-17)
+
+The scoping conversion reported **36 stragglers** — files where per-declaration scoping "failed".
+They looked like genuinely hard mathematics. **25 of them were one bug in my insertion walker**
+(Part II §9 trap 2): the flag was landing inside docstrings. After the fix, they converted
+cleanly in minutes.
+
+**Rule:** when a mechanical pass has a high failure rate, **suspect the tool before the material** —
+inspect two or three "hard cases" by hand before building a theory about why they are hard.
+
+### F3. A regex anchored on the wrong thing (2026-08-17)
+
+In the alias removal, the docstring pass required a backtick immediately before the identifier, so
+inside a code span like `` `cohomology X ⟶ cohomology A n` `` only the **first** occurrence was
+renamed. Four dangling references survived — one of which the mechanical rename had turned into
+the tautology `X = X`. The build could never catch this; an independent adversarial review did.
+
+**Rules:** Part I §5. Anchor patterns on the token itself, and have mechanical work reviewed by
+something that reads prose.
+
+### F4. Trusting a reporting mechanism that never fired (2026-08-17)
+
+A 3-minute progress cron was armed and listed as scheduled, but **not one tick was ever
+delivered** — it only fires when the session is idle, which never happened between turns. Reports
+that had been promised simply did not exist, and the gap went unnoticed for a long stretch.
+
+**Rule:** Part I §6 — an armed schedule is not a working one. Confirm the first tick arrives, and
+prefer a mechanism that pushes rather than one that waits for idleness.
+
+### F5. A wrapper that reported success over a failed build (2026-08-17)
+
+`lake build … > log 2>&1; echo "LAKE_EXIT=$?"` returns the exit status of `echo`, so the harness
+reported "completed (exit code 0)" while the log recorded `EXIT=1` and a real failure.
+
+**Rule:** Part I §4 — read the log, never the wrapper's exit code.
+
+### F6. Hand-copying a generated number, and the drift that followed (2026-08-17)
+
+This file's ancestor `BUMP_SET_OPTIONS.md` was itself the live tracker — hand-maintained counts,
+"regenerate after every build round" — because the dashboard did not exist yet. When the dashboard
+was built, and again when this file was restructured, the hand-typed counts table came along out of
+habit. **Within a day it disagreed with the generator** (it claimed `respectTransparency` sat in 90
+files; the scanner counted 87), and nothing flagged the contradiction. The repo owner spotted it by
+asking why two files both looked like trackers.
+
+**Why:** the same fact had two sources, one of which required a human to remember to update it.
+That the stale copy lived in a document *about* keeping things current is the whole lesson.
+
+**Rule:** Part I §9. Derived facts live in the generator's output only; this file links to them and
+holds what a scanner cannot produce — judgement, intent, and history. Applied: Part II §7 now
+carries no counts at all.
+
+### F7. A generator that was not deterministic (2026-08-18)
+
+Building the alias queue, an idempotency check — run the generator twice, compare — showed the
+output changing between identical runs. Cause: `upstream_debt` was sorted out of a **set** with the
+key `(level, -blast)`, so ties were broken by string-hash iteration order. Every regeneration would
+have produced a spurious diff, and reviewers would have learned to ignore tracker churn.
+
+**Rule:** a generator's output is part of the repo, so it must be a **pure function of the inputs**.
+Sort every collection with a total key (add the name as final tiebreaker), and prove it: run twice,
+and under several `PYTHONHASHSEED` values, and diff. The only permitted variation is an explicit
+timestamp.
+
+---
+
+## Maintenance protocol
+
+**After changing the debt itself:**
+
+- `python3 dashboard/generate.py` — regenerates `SUMMARY.md` **and** `index.html`, recounts alias
+  users, prunes resolved annotations, and surfaces new items as *needs triage*.
+- Record *why* an individual item exists in `dashboard/annotations.json`, not here.
+- Record a new alias verdict, exemption, or open item in `dashboard/roadmap.json`, not here.
+
+**After learning something:**
+
+- Sharpen a **Part I** rule in place — don't append a near-duplicate.
+- Add a technique or trap to **Part II** where it fits.
+- Append the campaign, and any failure, to **Part III**. *A failure entry is not complete without
+  the rule it produced, and that rule must also land in Part I.*
+
+**Always:**
+
+- Cold-build before claiming any milestone (§4).
+- **Never type a number here that `generate.py` computes.** Link to the tracker instead (§9, §F6).
+  Numbers inside Part III log entries are historical records of a moment — that is fine, and they
+  are never updated.

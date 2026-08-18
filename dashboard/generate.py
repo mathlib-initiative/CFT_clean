@@ -6,7 +6,7 @@ defeq-bridging `erw` tactic sites, computes the import-dependency structure
 (levels, blast radius, upstream debt), classifies each occurrence against the
 pre-bump baseline, merges the curated annotations in dashboard/annotations.json,
 and emits a self-contained interactive dashboard at dashboard/index.html.
-Doctrine and history: TechDebt.md.
+Playbook, ledger, and campaign log: TechDebt.md.
 
 Usage:
     python3 dashboard/generate.py            # regenerate index.html
@@ -29,6 +29,7 @@ REPO = Path(__file__).resolve().parent.parent
 CFT = REPO / "CFT"
 BASELINE = "bc6ec4e"  # pre-bump merge (cleanup/foundations-linter-warnings)
 ANNOTATIONS = Path(__file__).resolve().parent / "annotations.json"
+ROADMAP = Path(__file__).resolve().parent / "roadmap.json"
 OUTPUT = Path(__file__).resolve().parent / "index.html"
 
 SET_OPTION_RE = re.compile(
@@ -257,9 +258,12 @@ def compute_graph(imports: dict[str, list[str]], debt_files: set[str]) -> dict[s
         level[m] = 0 if not upstream else 1 + max(level[d] for d in upstream)
     graph = {}
     for m in imports:
+        # NB: the source is a set, so ties MUST be broken by name — otherwise the
+        # order follows string hashing and the generator emits a different file on
+        # every run, producing spurious git diffs.
         upstream_debt = sorted(
             (d for d in closure.get(m, set()) if d in debt_files and d != m),
-            key=lambda d: (level.get(d, 0), -blast.get(d, 0)),
+            key=lambda d: (level.get(d, 0), -blast.get(d, 0), d),
         )
         graph[m] = {
             "blast": blast.get(m, 0),
@@ -275,6 +279,68 @@ def occurrence_key(o: dict, seen: dict) -> str:
     n = seen.get(base, 0)
     seen[base] = n + 1
     return base if n == 0 else f"{base}::{n}"
+
+
+def _comment_mask(text: str) -> list[bool]:
+    """True where a character sits inside a comment. `/-` opens a block only at a
+    token boundary — docstring prose like "degrees -2/-1" is not an opener."""
+    mask = [False] * len(text)
+    depth = 0
+    i = 0
+    n = len(text)
+    while i < n:
+        two = text[i:i + 2]
+        if two == "/-" and (i == 0 or text[i - 1] in " \t\n([{"):
+            depth += 1
+            mask[i] = mask[i + 1] = True
+            i += 2
+        elif two == "-/" and depth > 0:
+            depth -= 1
+            mask[i] = mask[i + 1] = True
+            i += 2
+        elif depth > 0:
+            mask[i] = True
+            i += 1
+        elif two == "--":
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            for k in range(i, j):
+                mask[k] = True
+            i = j
+        else:
+            i += 1
+    return mask
+
+
+def count_alias_users(aliases: list[dict]) -> dict[str, dict]:
+    """Count CODE occurrences of each alias name, comments excluded.
+
+    Counts are never stored in roadmap.json — they are recomputed on every run, so
+    the queue cannot go stale about numbers. The match pattern excludes a preceding
+    dot (field access) and any surrounding word characters; that is what made the
+    `cochainComplex` census honest (its apparent users were all `.cochainComplex`,
+    an unrelated Mathlib field).
+    """
+    pats = {a["name"]: re.compile(rf"(?<![.\w]){re.escape(a['name'])}(?![\w])")
+            for a in aliases}
+    home = {a["name"]: a["module"] for a in aliases}
+    out = {n: {"home": 0, "elsewhere": 0, "files": set()} for n in pats}
+    for path in sorted(CFT.rglob("*.lean")):
+        rel = str(path.relative_to(REPO))
+        text = path.read_text(encoding="utf-8")
+        mask = _comment_mask(text)
+        for name, pat in pats.items():
+            hits = sum(1 for m in pat.finditer(text) if not mask[m.start()])
+            if not hits:
+                continue
+            if rel == home[name]:
+                out[name]["home"] += hits
+            else:
+                out[name]["elsewhere"] += hits
+                out[name]["files"].add(rel)
+    for name in out:
+        out[name]["files"] = len(out[name]["files"])
+    return out
 
 
 def build_data() -> dict:
@@ -297,7 +363,7 @@ def build_data() -> dict:
                            f"match. Site: `{e['stmt'][:140]}`"),
                 "fix": ("Respell so plain `rw` fires: install a `show` of the reduced form, "
                         "restate the source lemma at the spelling the goal carries, or add "
-                        "a @[simp] seam lemma. See TechDebt.md § erw."),
+                        "a @[simp] seam lemma. See TechDebt.md §10 (erw)."),
                 "difficulty": "M", "test_now": False, "depends_on": [],
             },
         })
@@ -325,8 +391,16 @@ def build_data() -> dict:
                 o["severity"] = a["severity"]
     resolved = sorted(set(ann_map) - matched)
 
+    roadmap = {}
+    if ROADMAP.exists():
+        roadmap = json.loads(ROADMAP.read_text(encoding="utf-8"))
+        counts = count_alias_users(roadmap.get("aliases", []))
+        for a in roadmap.get("aliases", []):
+            a["users"] = counts.get(a["name"], {"home": 0, "elsewhere": 0, "files": 0})
+
     return {
         "generated": date.today().isoformat(),
+        "roadmap": roadmap,
         "head": subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"],
             cwd=REPO, capture_output=True, text=True,
@@ -368,7 +442,7 @@ def render_summary(data: dict) -> str:
         "",
         f"Generated **{meta['generated']}** at `{meta['head']}` · interactive dashboard: "
         "`dashboard/index.html` in your checkout (self-contained — just open it in a browser) · "
-        "doctrine & playbook: [`TechDebt.md`](../TechDebt.md)",
+        "playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)",
         "",
         "> This file is regenerated together with the dashboard "
         "(`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.",
@@ -443,13 +517,57 @@ def render_summary(data: dict) -> str:
         f"## erw defeq bridges — {len(erws)} sites in {len(erw_files)} files",
         "",
         "Each `erw` marks statements that differ up to defeq; removal recipe in "
-        "[`TechDebt.md`](../TechDebt.md) § erw. Densest files:",
+        "[`TechDebt.md`](../TechDebt.md) §10. Densest files:",
         "",
         "| module | erw sites |",
         "|---|---:|",
     ]
     for mname, n in erw_files.most_common(10):
         out.append(f"| `{mname}` | {n} |")
+    rm = p.get("roadmap") or {}
+    if rm:
+        aliases = sorted(rm.get("aliases", []),
+                         key=lambda a: (a["users"]["elsewhere"], a["users"]["home"]))
+        out += [
+            "",
+            "## Alias retirement queue",
+            "",
+            "Declarations that only rename a Mathlib declaration — no added hypotheses, no bundled",
+            "data, nothing proved. Cheapest first. **Counts are recomputed on every run** from the",
+            "tree (comments excluded); the judgement of what *is* a pure alias is curated in",
+            "`dashboard/roadmap.json`. Method: [`TechDebt.md`](../TechDebt.md) §7 (retiring a thin alias).",
+            "",
+            "| alias | wraps | uses elsewhere | in own file | files | note |",
+            "|---|---|---:|---:|---:|---|",
+        ]
+        for a in aliases:
+            u = a["users"]
+            out.append(f"| `{a['name']}` <br><sub>{a['module'].split('/')[-1]}</sub> "
+                       f"| `{a['wraps']}` | {u['elsewhere']} | {u['home']} | {u['files']} "
+                       f"| {a.get('note', '')} |")
+        zero = [a for a in aliases if a["users"]["elsewhere"] == 0]
+        if zero:
+            out += ["", f"**{len(zero)} have no users outside their own file** — "
+                        + ", ".join(f"`{a['name']}`" for a in zero) + "."]
+
+        if rm.get("not_aliases"):
+            out += ["", "### Look-alikes — do NOT delete these", "",
+                    "| declaration | why it stays |", "|---|---|"]
+            for a in rm["not_aliases"]:
+                out.append(f"| `{a['name']}` <br><sub>{a['module'].split('/')[-1]}</sub> "
+                           f"| {a['why']} |")
+
+        if rm.get("exempt"):
+            out += ["", "## Exempt — tracked but deliberately kept", "",
+                    "| what | where | why |", "|---|---|---|"]
+            for e in rm["exempt"]:
+                out.append(f"| {e['what']} | {e['where']} | {e['why']} |")
+
+        if rm.get("open_items"):
+            out += ["", "## Open items", "", "| size | item |", "|---|---|"]
+            for o in rm["open_items"]:
+                out.append(f"| {o['size']} | **{o['title']}** — {o['detail']} |")
+
     out.append("")
     return "\n".join(out)
 
@@ -540,6 +658,7 @@ def build_payload(data: dict) -> dict:
         "items": items,
         "graph": graph,
         "resolved": data["resolved"],
+        "roadmap": data.get("roadmap", {}),
     }
 
 
@@ -733,7 +852,7 @@ footer code { font-size: 11.5px; }
   <h1>Technical debt — CFT_clean</h1>
   <div class="sub">
     set_option scaffolding, deliberate sorries, and defeq-bridging <code>erw</code>s to unwind.
-    Playbook and history: <code>TechDebt.md</code>.
+    Playbook, ledger and campaign log: <code>TechDebt.md</code>.
     Generated <b>%%GENERATED%%</b> at <code>%%HEAD%%</code> · regenerate with
     <code>python3 dashboard/generate.py</code>
   </div>

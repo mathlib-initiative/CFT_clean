@@ -4,7 +4,7 @@ Interactive tracker for the debt this repo exists to remove: `set_option` scaffo
 deliberate `sorry`s, and defeq-bridging `erw` sites. Open [`index.html`](index.html) in a
 browser — it is fully self-contained (no server, no network). [`SUMMARY.md`](SUMMARY.md) is its
 GitHub-rendered twin: viewable in the GitHub UI by everyone with read access to the repo, no
-checkout needed. Doctrine, history, and the removal playbook live in
+checkout needed. The playbook, the ledger, and the log of past campaigns and failures live in
 [`../TechDebt.md`](../TechDebt.md).
 
 ## What it shows
@@ -19,9 +19,21 @@ checkout needed. Doctrine, history, and the removal playbook live in
   (level 0 = imports no debt-carrying file), blast radius (transitive importers), and
   per-file "after:" blockers. `set_option` does not propagate through imports; the ordering
   matters because the defeq pathology originates in upstream *definitions*
-  (see `TechDebt.md` for doctrine and history).
+  (see `TechDebt.md` for the playbook and past campaigns).
 - **`erw` sites** — every default-transparency rewrite is tracked as a tactic-level debt item
-  with an auto-generated annotation (`TechDebt.md` § erw has the removal recipe).
+  with an auto-generated annotation (`TechDebt.md` §10 has the removal recipe).
+
+## The two curated inputs
+
+The generator scans the tree for *facts*; everything requiring judgement lives in two hand-written
+files it joins in:
+
+- **`annotations.json`** — per-occurrence analysis (root cause, fix strategy, difficulty, quick-win
+  flag), keyed `module::option=value::decl` so it survives line drift.
+- **`roadmap.json`** — which declarations are pure aliases over Mathlib, which look like aliases
+  but must be kept, what is deliberately exempt, and what is open. **No counts are stored here** —
+  the generator recounts alias users from the tree on every run (comments excluded), so the queue
+  cannot go stale about numbers.
 
 ## Regenerating
 

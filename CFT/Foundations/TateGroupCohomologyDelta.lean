@@ -15,7 +15,7 @@ For `n ≥ 1` the positive-degree comparison isomorphism
 (`TateCohomology.isoGroupCohomology`) identifies Tate cohomology `Ĥⁿ` with
 ordinary group cohomology `Hⁿ`.  This file records that this identification is
 *compatible with connecting maps*: the Tate connecting homomorphism
-`CFT.Foundations.tateδ` (`TateCohomology.δ`) attached to a short exact sequence
+`TateCohomology.δ` (`TateCohomology.δ`) attached to a short exact sequence
 `S` of `Rep k G` agrees, through the comparison isomorphism, with Mathlib's
 `groupCohomology.δ` in degrees `n ≥ 1`.
 
@@ -128,9 +128,9 @@ lemma restrictionHomologyIso_congr
   rw [← cancel_mono (K.iCycles j'), HomologicalComplex.restrictionCyclesIso_hom_iCycles,
     HomologicalComplex.restrictionCyclesIso_hom_iCycles]
 
-/-- **Cochain interface for `tateδ` in the positive range** (`Ĥⁿ → Ĥⁿ⁺¹`, `n ≥ 1`).
+/-- **Cochain interface for `TateCohomology.δ` in the positive range** (`Ĥⁿ → Ĥⁿ⁺¹`, `n ≥ 1`).
 
-The Tate connecting homomorphism `tateδ hS n` agrees, through the positive-degree
+The Tate connecting homomorphism `TateCohomology.δ hS n` agrees, through the positive-degree
 comparison isomorphism `tateCohomologyIsoGroupCohomology`, with Mathlib's
 ordinary group-cohomology connecting homomorphism `groupCohomology.δ`, for a short
 exact sequence `S` of `Rep k G` and a degree `n ≥ 1`.
@@ -138,7 +138,7 @@ exact sequence `S` of `Rep k G` and a degree `n ≥ 1`.
 Equivalently, the square
 
 ```
-Ĥⁿ(S.X₃) --tateδ--> Ĥⁿ⁺¹(S.X₁)
+Ĥⁿ(S.X₃) --TateCohomology.δ--> Ĥⁿ⁺¹(S.X₁)
    |                    |
  ≅ |                    | ≅
    v                    v
@@ -152,7 +152,7 @@ cochain representatives via `groupCohomology.δ_apply_one`.
 theorem tateδ_comp_isoGroupCohomology {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     (n : ℕ) [NeZero n] :
     (tateCohomologyIsoGroupCohomology S.X₃ n).hom ≫ groupCohomology.δ hS n (n + 1) rfl =
-      tateδ hS (n : ℤ) ≫
+      TateCohomology.δ hS (n : ℤ) ≫
         eqToHom (congrArg (tateCohomology S.X₁) (by push_cast; ring :
           (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ))) ≫
         (tateCohomologyIsoGroupCohomology S.X₁ (n + 1)).hom := by
@@ -230,11 +230,11 @@ theorem tateδ_comp_isoGroupCohomology {S : ShortComplex (Rep k G)} (hS : S.Shor
   -- `↑n + 1 = ↑(n+1)` is definitional, so this codomain `eqToHom` is the identity
   have hEq : eqToHom (congrArg (tateCohomology S.X₁) hcast)
       = 𝟙 (tateCohomology S.X₁ ((n : ℤ) + 1)) := rfl
-  -- `hR.δ = (R3.hom ≫ tateδ) ≫ R1.inv`, from Step 1 via `Iso.eq_comp_inv`
+  -- `hR.δ = (R3.hom ≫ TateCohomology.δ) ≫ R1.inv`, from Step 1 via `Iso.eq_comp_inv`
   have hRδ : hR.δ n (n + 1) rfl
       = (R3.hom ≫ (TateCohomology.map_tateComplexFunctor_shortExact hS).δ (↑n) (↑(n + 1)) hn')
         ≫ R1.inv := (Iso.eq_comp_inv R1).mpr hstep
-  -- `R3.inv ≫ hR.δ = tateδ ≫ R1.inv`, obtained by cancelling the two isos
+  -- `R3.inv ≫ hR.δ = TateCohomology.δ ≫ R1.inv`, obtained by cancelling the two isos
   have hR3δ : R3.inv ≫ hR.δ n (n + 1) rfl
       = (TateCohomology.map_tateComplexFunctor_shortExact hS).δ (↑n) (↑(n + 1)) hn' ≫ R1.inv :=
     (congrArg (R3.inv ≫ ·) hRδ).trans <|
@@ -260,7 +260,7 @@ theorem tateδ_comp_isoGroupCohomology {S : ShortComplex (Rep k G)} (hS : S.Shor
     (Category.assoc _ _ _).trans <| (congrArg (· ≫ (R1.inv ≫ HomologicalComplex.homologyMap
         (tateComplexConnectData S.X₁).restrictionGEIso.hom (n + 1))) hdt).trans <|
     (Category.assoc _ _ _)
-  simp only [tc3, tc1, tateδ, TateCohomology.δ, groupCohomology.δ]
+  simp only [tc3, tc1, TateCohomology.δ, groupCohomology.δ]
   exact key
 
 end CFT.Foundations

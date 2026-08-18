@@ -196,7 +196,7 @@ open groupCohomology in
 omit [Finite A] [Finite B] in
 /-- **Degree-1 bridge for inflation along `φ`.**  The induced map
 `hOneQZInduced φ = groupCohomology.map φ (trivialResHom φ ℚ/ℤ) 1` acts on a 1-cocycle
-class `H1π f` of the trivial `B`-module `ℚ/ℤ`, read off through `H1IsoOfIsTrivial`,
+class `H1π f` of the trivial `B`-module `ℚ/ℤ`, read off through `groupCohomology.H1IsoOfIsTrivial`,
 by precomposition with `φ`: `s ↦ f (φ s)`.  This is the `map φ` analogue of the
 restriction bridge `res_apply_H1IsoOfIsTrivial` (`CFT/Foundations/Transfer.lean`);
 it is the `H1π`/`map` naturality square `H1π_comp_map_apply` together with
@@ -205,10 +205,10 @@ it is the `H1π`/`map` naturality square `H1π_comp_map_apply` together with
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — degree-1 inflation bridge
 theorem map_apply_H1IsoOfIsTrivial
     (f : cocycles₁ (QZMod (G := B))) (g : A) :
-    (H1IsoOfIsTrivial (QZMod (G := A))).hom
+    (groupCohomology.H1IsoOfIsTrivial (QZMod (G := A))).hom
         (hOneQZInduced φ (H1π (QZMod (G := B)) f)) (Additive.ofMul g)
       = (f : B → (QZMod (G := B)).V) (φ g) := by
-  change (H1IsoOfIsTrivial (QZMod (G := A))).hom
+  change (groupCohomology.H1IsoOfIsTrivial (QZMod (G := A))).hom
       (groupCohomology.map φ (trivialResHom φ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) 1
         (H1π (QZMod (G := B)) f)) (Additive.ofMul g) = _
   rw [H1π_comp_map_apply]

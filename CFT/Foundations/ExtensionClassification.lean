@@ -3,7 +3,7 @@ Copyright (c) 2024 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
-import CFT.Foundations.LowDegree
+import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 import Mathlib.GroupTheory.GroupExtension.Defs
 import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.Algebra.Group.Equiv.TypeTags
@@ -46,7 +46,7 @@ topology and **no** `H²`-classification (the latter is an explicit Mathlib
 rather than redefine the algebraic notion.
 
 The abelian coefficient module `A` is taken as `A : Rep k G` — the same object
-used throughout `CFT/Foundations/LowDegree.lean` — so its underlying additive
+used throughout Mathlib's low-degree group cohomology — so its underlying additive
 group is `A` and its `G`-action is `A.ρ`. Since `Mathlib.GroupExtension` is a
 sequence of *multiplicative* groups, the kernel is modelled as
 `Multiplicative A` (which is a `CommGroup` and inherits `A`'s topology), and the

@@ -19,7 +19,7 @@ This is the group-**homology** analogue of the Tate compatible-pair transport
 `CFT.Foundations.tateCohomologyIsoOfCompatiblePair`
 (`CFT/Foundations/TateGroupIso.lean`).  It is the missing change-of-group piece
 needed to thread the two-step homology deflation across
-`infTransEquiv W V h : (G/W)/(V/W) ≃* G/V` and `infTransCoeffIso`
+`QuotientGroup.quotientQuotientEquivQuotient W V h : (G/W)/(V/W) ≃* G/V` and `infTransCoeffIso`
 (see task `profinite-cohom-3-4-3-3-1`).
 
 We build it directly on Mathlib's inhomogeneous-chain functoriality

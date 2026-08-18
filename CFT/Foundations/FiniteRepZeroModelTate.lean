@@ -36,7 +36,7 @@ Building on the Type-0 `ℤ`-model `CFT.Foundations.ModelRep` of a finite
   iffs, consumed by the assembly child `-1-1-3-3`.
 
 Commutation of the norm seam follows because the norm `∑_{σ} σ • a` reindexes
-along `e.subgroupMap : ↥H ≃* ↥H₀` (`modelMulEquiv Γ ↑(e.subgroupMap h) = ↑h`),
+along `e.subgroupMap : ↥H ≃* ↥H₀` (`Shrink.mulEquiv Γ ↑(e.subgroupMap h) = ↑h`),
 so the `k → ℤ` and universe transfer combine as in the cochain case.
 
 Deliverables B (Tate) + C (Tate) + final bundle of
@@ -69,18 +69,18 @@ noncomputable abbrev chainReindex (n : ℕ) : (Fin n → ↥H) ≃ (Fin n → �
   Equiv.piCongrRight fun _ => ((modelGroupEquiv Γ).subgroupMap H).toEquiv
 
 /-- The chain-half carrier `AddEquiv`: reindex the `Finsupp` domain along
-`e.subgroupMap` and transport values along `(modelCarrierEquiv A).symm`. -/
+`e.subgroupMap` and transport values along `(Shrink.linearEquiv A).symm`. -/
 noncomputable def chainCarrierEquiv (n : ℕ) :
     ((inhomogeneousChains (Rep.res H.subtype A)).X n)
       ≃+ ((inhomogeneousChains (Rep.res (modelSubgroup H).subtype (ModelRep A))).X n) :=
   (Finsupp.domCongr (chainReindex H n)).trans
     (Finsupp.mapRange.addEquiv
-      (show A.V ≃+ (ModelRep A).V from (modelCarrierEquiv A).symm.toAddEquiv))
+      (show A.V ≃+ (ModelRep A).V from (Shrink.linearEquiv.{0} ℤ A.V).symm.toAddEquiv))
 
 lemma chainCarrierEquiv_single (n : ℕ) (g : Fin n → ↥H) (a : A.V) :
     chainCarrierEquiv A H n (Finsupp.single g a)
       = Finsupp.single (fun t => ((modelGroupEquiv Γ).subgroupMap H) (g t))
-          (show (ModelRep A).V from (modelCarrierEquiv A).symm a) := by
+          (show (ModelRep A).V from (Shrink.linearEquiv.{0} ℤ A.V).symm a) := by
   rw [chainCarrierEquiv, AddEquiv.trans_apply, Finsupp.domCongr_apply,
     Finsupp.equivMapDomain_single, Finsupp.mapRange.addEquiv_apply, Finsupp.mapRange_single]
   rfl
@@ -100,15 +100,16 @@ noncomputable def chainEquiv (n : ℕ) :
 lemma chainEquiv_single (n : ℕ) (g : Fin n → ↥H) (a : A.V) :
     chainEquiv A H n (Finsupp.single g a)
       = Finsupp.single (fun t => ((modelGroupEquiv Γ).subgroupMap H) (g t))
-          ((modelCarrierEquiv A).symm a) :=
+          ((Shrink.linearEquiv.{0} ℤ A.V).symm a) :=
   chainCarrierEquiv_single A H n g a
 
 /-- The action of the restricted model representation on the chain carrier, in
 applied form (same content as `res_ModelRep_ρ_apply`, restated for readability). -/
 lemma res_ModelRep_ρ_apply' (g₀ : ↥(modelSubgroup H)) (z : Shrink.{0} A.V) :
     (Rep.res (modelSubgroup H).subtype (ModelRep A)).ρ g₀ z
-      = (modelCarrierEquiv A).symm
-          (A.ρ (modelMulEquiv Γ (g₀ : ModelGroup Γ)) ((modelCarrierEquiv A) z)) :=
+      = (Shrink.linearEquiv.{0} ℤ A.V).symm
+          (A.ρ (Shrink.mulEquiv.{0} (α := Γ) (g₀ : Shrink.{0} Γ))
+            ((Shrink.linearEquiv.{0} ℤ A.V) z)) :=
   res_ModelRep_ρ_apply A H g₀ z
 
 /-- Raw commutation of the chain reindex `AddEquiv` (`chainCarrierEquiv`, whose
@@ -131,9 +132,9 @@ lemma chainCarrierEquiv_comm_d (n : ℕ)
       rw [chainCarrierEquiv_single]
       congr 1
       -- the value: transport `ρ (g 0)⁻¹` through the carrier equiv and the model action
-      change (modelCarrierEquiv A).symm _ = _
+      change (Shrink.linearEquiv.{0} ℤ A.V).symm _ = _
       rw [res_ModelRep_ρ_apply, LinearEquiv.apply_symm_apply, Rep.coe_res_obj_ρ']
-      -- the group elements `↑(g 0)⁻¹` and `modelMulEquiv Γ ↑(e.subgroupMap (g 0))⁻¹` agree
+      -- the group elements `↑(g 0)⁻¹` and `Shrink.mulEquiv Γ ↑(e.subgroupMap (g 0))⁻¹` agree
       congr 3
       simp only [InvMemClass.coe_inv, MulEquiv.coe_subgroupMap_apply, map_inv,
         Subgroup.coe_subtype, MulEquiv.apply_symm_apply]
@@ -159,19 +160,20 @@ set_option backward.isDefEq.respectTransparency false in
 `φ.symm (norm_src a) = norm_mod (φ.symm a)`, where the norm `∑_σ σ • a` reindexes
 over `↥H₀` back to `↥H` along `e.subgroupMap : ↥H ≃* ↥H₀`. -/
 lemma norm_comm (a : A.V) :
-    (modelCarrierEquiv A).symm ((Rep.res H.subtype A).ρ.norm a)
-      = (Rep.res (modelSubgroup H).subtype (ModelRep A)).ρ.norm ((modelCarrierEquiv A).symm a) := by
+    (Shrink.linearEquiv.{0} ℤ A.V).symm ((Rep.res H.subtype A).ρ.norm a)
+      = (Rep.res (modelSubgroup H).subtype (ModelRep A)).ρ.norm
+        ((Shrink.linearEquiv.{0} ℤ A.V).symm a) := by
   rw [Representation.norm, Representation.norm, LinearMap.sum_apply, LinearMap.sum_apply,
     map_sum]
   -- reindex the sum over `↥H₀` back to `↥H` along `e.subgroupMap`
   rw [← Equiv.sum_comp ((modelGroupEquiv Γ).subgroupMap H).toEquiv
       (fun h₀ => (Rep.res (modelSubgroup H).subtype (ModelRep A)).ρ h₀
-        ((modelCarrierEquiv A).symm a))]
+        ((Shrink.linearEquiv.{0} ℤ A.V).symm a))]
   apply Finset.sum_congr rfl
   intro h _
   rw [res_ModelRep_ρ_apply', LinearEquiv.apply_symm_apply, Rep.coe_res_obj_ρ']
   congr 3
-  exact (MulEquiv.apply_symm_apply (modelMulEquiv Γ) (H.subtype h)).symm
+  exact (MulEquiv.apply_symm_apply (Shrink.mulEquiv.{0} (α := Γ)) (H.subtype h)).symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Commutation of the reindex `LinearEquiv`s with the Tate norm seam
@@ -285,7 +287,7 @@ theorem isZero_tateCohomology_model_iff (n : ℤ) :
 
 /-- The order isomorphism `Subgroup Γ ≃o Subgroup Γ₀` induced by the model group
 isomorphism `e`, sending `H ↦ H.map e = modelSubgroup H`. -/
-noncomputable abbrev modelSubgroupOrderIso : Subgroup Γ ≃o Subgroup (ModelGroup Γ) :=
+noncomputable abbrev modelSubgroupOrderIso : Subgroup Γ ≃o Subgroup (Shrink.{0} Γ) :=
   MulEquiv.mapSubgroup (modelGroupEquiv Γ)
 
 lemma modelSubgroupOrderIso_apply (H : Subgroup Γ) :
@@ -303,13 +305,13 @@ noncomputable local instance instFintypeModelSubgroupTate' (H : Subgroup Γ) :
     Fintype ↥(modelSubgroup H) := Fintype.ofFinite _
 
 /-- **Final bundle.**  The Type-0 `ℤ`-model of a finite `A : Rep k Γ` (its group is
-`Γ₀ = ModelGroup Γ` with `e = modelGroupEquiv Γ : Γ ≃* Γ₀` and
+`Γ₀ = Shrink.{0} Γ` with `e = modelGroupEquiv Γ : Γ ≃* Γ₀` and
 `A₀ = ModelRep A : Rep ℤ Γ₀`) packaged with the subgroup order-isomorphism
 `H ↦ H.map e` and both the group- and Tate-cohomology `IsZero` transfer iffs
 across all subgroups.  Consumed directly by the assembly child `-1-1-3-3`. -/
 structure ModelTransfer where
   /-- The subgroup order-isomorphism `Subgroup Γ ≃o Subgroup Γ₀`, `H ↦ H.map e`. -/
-  subgroupIso : Subgroup Γ ≃o Subgroup (ModelGroup Γ)
+  subgroupIso : Subgroup Γ ≃o Subgroup (Shrink.{0} Γ)
   /-- The order-iso sends `H` to the model subgroup `H.map e`. -/
   subgroupIso_apply : ∀ H : Subgroup Γ, subgroupIso H = modelSubgroup H
   /-- Two-way group-cohomology `IsZero` transfer over all subgroups and degrees. -/
@@ -322,7 +324,7 @@ structure ModelTransfer where
       ↔ IsZero (tateCohomology (Rep.res (modelSubgroup H).subtype (ModelRep A)) n)
 
 /-- The canonical `ModelTransfer` object built from the Type-0 model
-`ModelGroup Γ`, `modelGroupEquiv Γ`, `ModelRep A`, assembling all the transfer
+`Shrink.{0} Γ`, `modelGroupEquiv Γ`, `ModelRep A`, assembling all the transfer
 results of this module. -/
 noncomputable def modelTransfer : ModelTransfer A where
   subgroupIso := modelSubgroupOrderIso

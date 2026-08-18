@@ -45,28 +45,29 @@ section Cochain
 
 variable {k Γ : Type u} [CommRing k] [Group Γ] [Fintype Γ] (A : Rep k Γ) [Small.{0} A.V]
 
-/-- The image subgroup `H₀ = H.map e ≤ ModelGroup Γ` under the model group
+/-- The image subgroup `H₀ = H.map e ≤ Shrink.{0} Γ` under the model group
 isomorphism `e = modelGroupEquiv Γ`. -/
-noncomputable abbrev modelSubgroup (H : Subgroup Γ) : Subgroup (ModelGroup Γ) :=
-  H.map (modelGroupEquiv Γ : Γ →* ModelGroup Γ)
+noncomputable abbrev modelSubgroup (H : Subgroup Γ) : Subgroup (Shrink.{0} Γ) :=
+  H.map (modelGroupEquiv Γ : Γ →* Shrink.{0} Γ)
 
 variable (H : Subgroup Γ)
 
 /-- Coercion of the inverse of the model subgroup isomorphism `e.subgroupMap`:
-`↑(e.subgroupMap H).symm h₀ = modelMulEquiv Γ ↑h₀` (`= e.symm ↑h₀`). -/
+`↑(e.subgroupMap H).symm h₀ = Shrink.mulEquiv Γ ↑h₀` (`= e.symm ↑h₀`). -/
 lemma coe_subgroupMap_symm (h₀ : ↥(modelSubgroup H)) :
     (((((modelGroupEquiv Γ).subgroupMap H).symm h₀ : ↥H) : Γ)) =
-      modelMulEquiv Γ (h₀ : ModelGroup Γ) := by
+      Shrink.mulEquiv.{0} (α := Γ) (h₀ : Shrink.{0} Γ) := by
   rw [MulEquiv.subgroupMap_symm_apply]
-  change (modelGroupEquiv Γ).symm (h₀ : ModelGroup Γ) = modelMulEquiv Γ (h₀ : ModelGroup Γ)
-  rw [show (modelGroupEquiv Γ) = (modelMulEquiv Γ).symm from rfl, MulEquiv.symm_symm]
+  change (modelGroupEquiv Γ).symm (h₀ : Shrink.{0} Γ) =
+    Shrink.mulEquiv.{0} (α := Γ) (h₀ : Shrink.{0} Γ)
+  rw [show (modelGroupEquiv Γ) = (Shrink.mulEquiv.{0} (α := Γ)).symm from rfl, MulEquiv.symm_symm]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Deliverable B (cochain).**  The degreewise `ℤ`-`LinearEquiv` between the
 scalar-restricted inhomogeneous-cochain complex of `Rep.res H.subtype A` and the
 inhomogeneous-cochain complex of the model `Rep.res H₀.subtype (ModelRep A)`,
 reindexing `(Fin n → ↥H) ≃ (Fin n → ↥H₀)` along `e.subgroupMap` and transporting
-the carrier along `modelCarrierEquiv A = Shrink.linearEquiv ℤ A.V`. -/
+the carrier along `Shrink.linearEquiv A = Shrink.linearEquiv ℤ A.V`. -/
 noncomputable def cochainEquiv (n : ℕ) :
     ((((ModuleCat.restrictScalars (algebraMap ℤ k)).mapHomologicalComplex
           (ComplexShape.up ℕ)).obj
@@ -74,17 +75,18 @@ noncomputable def cochainEquiv (n : ℕ) :
       ≃ₗ[ℤ]
         (inhomogeneousCochains (Rep.res (modelSubgroup H).subtype (ModelRep A))).X n where
   toFun f := fun g₀ =>
-    (modelCarrierEquiv A).symm (f fun t => ((modelGroupEquiv Γ).subgroupMap H).symm (g₀ t))
+    (Shrink.linearEquiv.{0} ℤ A.V).symm (f fun t => ((modelGroupEquiv Γ).subgroupMap H).symm (g₀ t))
   invFun F := fun g =>
-    (modelCarrierEquiv A) (F fun t => ((modelGroupEquiv Γ).subgroupMap H) (g t))
+    (Shrink.linearEquiv.{0} ℤ A.V) (F fun t => ((modelGroupEquiv Γ).subgroupMap H) (g t))
   map_add' f₁ f₂ := by
     funext g₀
-    exact map_add (modelCarrierEquiv A).symm _ _
+    exact map_add (Shrink.linearEquiv.{0} ℤ A.V).symm _ _
   map_smul' r f := by
     funext g₀
-    change (modelCarrierEquiv A).symm (algebraMap ℤ k r •
+    change (Shrink.linearEquiv.{0} ℤ A.V).symm (algebraMap ℤ k r •
         (f fun t => ((modelGroupEquiv Γ).subgroupMap H).symm (g₀ t)))
-      = r • (modelCarrierEquiv A).symm (f fun t => ((modelGroupEquiv Γ).subgroupMap H).symm (g₀ t))
+      = r • (Shrink.linearEquiv.{0} ℤ A.V).symm (f fun t =>
+        ((modelGroupEquiv Γ).subgroupMap H).symm (g₀ t))
     rw [eq_intCast (algebraMap ℤ k) r, Int.cast_smul_eq_zsmul, map_zsmul]
   left_inv f := by
     funext g
@@ -96,15 +98,17 @@ noncomputable def cochainEquiv (n : ℕ) :
 
 @[simp] lemma cochainEquiv_apply (n : ℕ) (f) (g₀) :
     cochainEquiv A H n f g₀ =
-      (modelCarrierEquiv A).symm (f fun t => ((modelGroupEquiv Γ).subgroupMap H).symm (g₀ t)) :=
+      (Shrink.linearEquiv.{0} ℤ A.V).symm (f fun t => ((modelGroupEquiv Γ).subgroupMap H).symm
+        (g₀ t)) :=
   rfl
 
 /-- The action of the restricted model representation, in applied form:
 `(res H₀.subtype A₀).ρ g₀ z = φ⁻¹ (A.ρ (e⁻¹ ↑g₀) (φ z))`. -/
 lemma res_ModelRep_ρ_apply (g₀ : ↥(modelSubgroup H)) (z : Shrink.{0} A.V) :
     (Rep.res (modelSubgroup H).subtype (ModelRep A)).ρ g₀ z
-      = (modelCarrierEquiv A).symm
-          (A.ρ (modelMulEquiv Γ (g₀ : ModelGroup Γ)) ((modelCarrierEquiv A) z)) := by
+      = (Shrink.linearEquiv.{0} ℤ A.V).symm
+          (A.ρ (Shrink.mulEquiv.{0} (α := Γ) (g₀ : Shrink.{0} Γ))
+            ((Shrink.linearEquiv.{0} ℤ A.V) z)) := by
   rw [Rep.coe_res_obj_ρ', ModelRep_ρ]
   exact modelρ_apply A _ z
 
@@ -123,7 +127,7 @@ lemma cochainEquiv_comm_d (n : ℕ)
   · -- ρ-term
     rw [cochainEquiv_apply, res_ModelRep_ρ_apply, LinearEquiv.apply_symm_apply,
         Rep.coe_res_obj_ρ']
-    -- the two group elements `↑(e.subgroupMap H).symm (g₀ 0)` and `modelMulEquiv Γ ↑(g₀ 0)`
+    -- the two group elements `↑(e.subgroupMap H).symm (g₀ 0)` and `Shrink.mulEquiv Γ ↑(g₀ 0)`
     -- agree definitionally (see `coe_subgroupMap_symm`); the reindexed cochain arguments too
     rfl
   · -- sum term

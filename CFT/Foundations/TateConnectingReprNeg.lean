@@ -9,7 +9,7 @@ import CFT.Foundations.TateConnectingRepr
 attribute [local instance] Fintype.ofFinite
 
 /-!
-# Concrete representative bottom map for `tateδ (-1)` at the negative seam
+# Concrete representative bottom map for `TateCohomology.δ (-1)` at the negative seam
 
 This module provides deliverable 1 of the negative-seam interface
 `finrec-3-2-1-3-1-1`: a *concrete, non-vacuous* description of the "bottom" map
@@ -22,7 +22,7 @@ realising the blueprint `δ₃` recipe (blueprint.tex `\label{thm:finrec-explici
 For a class `[ā] ∈ ₙ(S.X₃)/I_G(S.X₃)` — i.e. `ā ∈ (S.X₃)_G` with `N_G ā = 0`
 in `(S.X₃)ᴳ`, the concrete kernel exposed by `tateCohomologyNegOneIsoKerNorm` and
 `normCoinvariantsToInvariants` — the map is built directly from the diagram
-chase, **not** as the conjugate of `tateδ (-1)` by the representative isos:
+chase, **not** as the conjugate of `TateCohomology.δ (-1)` by the representative isos:
 
 1. lift `ā` along a chosen set-theoretic section of `S.g : X₂ → X₃` to
    `c ∈ S.X₂` (`negSeamSection`, `negSeamLift`);
@@ -422,7 +422,7 @@ lemma tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass (A : Rep k G) (a : A
 /-- **Concrete negative-seam bottom map, on the abstract kernel/cokernel** as
 required by the interface: `kernel (tateH0Norm S.X₃) ⟶ cokernel (tateH0Norm S.X₁)`.
 It is `negSeamBottom` precomposed with the transport `kernelTateToKerNorm`; the
-recipe is the genuine `δ₃` diagram chase, not a conjugate of `tateδ (-1)`. -/
+recipe is the genuine `δ₃` diagram chase, not a conjugate of `TateCohomology.δ (-1)`. -/
 -- blueprint.tex thm:finrec-explicit (δ₃, deg -1 → 0)
 noncomputable def tateNegSeamBottom {S : ShortComplex (Rep k G)} (hS : S.ShortExact) :
     kernel (tateH0Norm S.X₃) ⟶ cokernel (tateH0Norm S.X₁) :=
@@ -436,7 +436,7 @@ Instantiates Mathlib's `ShortComplex.ShortExact.δ_eq`
 `j = 0`. Given a representative cochain `x₃` in degree `-1` of `tateComplex S.X₃` that is a
 cocycle (`x₃ ≫ ∂⁻¹ = 0`, i.e. `N_G x₃ = 0`), a lift `x₂` along `g` (`x₂ ≫ g⁻¹ = x₃`), and a
 pull-back `x₁` along `f` (`x₁ ≫ f⁰ = x₂ ≫ ∂⁻¹`, i.e. `f a = N_G c`), the abstract connecting
-map `tateδ hS (-1)` sends the class of `x₃` to the class of `x₁` in the snake's *native*
+map `TateCohomology.δ hS (-1)` sends the class of `x₃` to the class of `x₁` in the snake's *native*
 homology/cycles coordinates — before any transport through `tateCohomologyNegOneIso` /
 `tateCohomologyIsoNormQuotient`.
 
@@ -461,7 +461,7 @@ theorem tateδ_negOne_δ_eq {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
         = x₂ ≫ (tateComplex S.X₂).d (-1) 0)
     (hx₁' : x₁ ≫ (tateComplex S.X₁).d 0 1 = 0) :
     (tateComplex S.X₃).liftCycles x₃ 0 ((ComplexShape.up ℤ).next_eq' (by rfl)) hx₃
-        ≫ (tateComplex S.X₃).homologyπ (-1) ≫ tateδ hS (-1)
+        ≫ (tateComplex S.X₃).homologyπ (-1) ≫ TateCohomology.δ hS (-1)
       = (tateComplex S.X₁).liftCycles x₁ 1 ((ComplexShape.up ℤ).next_eq' (by rfl)) hx₁'
           ≫ (tateComplex S.X₁).homologyπ 0 :=
   (TateCohomology.map_tateComplexFunctor_shortExact hS).δ_eq (-1) 0 (by rfl) x₃ hx₃ x₂ hx₂ x₁ hx₁ 1
@@ -529,9 +529,9 @@ lemma tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles (A : Rep k G)
   exact tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass A a ha
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Commuting-square lemma for `tateδ (-1)` at the negative seam.**
+/-- **Commuting-square lemma for `TateCohomology.δ (-1)` at the negative seam.**
 
-The Tate connecting map `tateδ hS (-1) : Ĥ⁻¹(S.X₃) ⟶ Ĥ⁰(S.X₁)`, read through the
+The Tate connecting map `TateCohomology.δ hS (-1) : Ĥ⁻¹(S.X₃) ⟶ Ĥ⁰(S.X₁)`, read through the
 representative isomorphisms `tateCohomologyNegOneIso S.X₃`
 (`Ĥ⁻¹ ≅ kernel (tateH0Norm S.X₃) = ₙA/I_G A`) on the source and
 `tateCohomologyIsoNormQuotient S.X₁` (`Ĥ⁰ ≅ cokernel (tateH0Norm S.X₁) = Aᴳ/N_G A`)
@@ -540,7 +540,7 @@ built directly from the `δ₃` diagram chase (section of `S.g` → lift → sea
 `∂⁰ = N_G` → pull back along `S.f` → class).
 
 This is the negative-seam companion of `cokernelπ_comp_tateδ_zero`: it intertwines
-the abstract snake connecting map (the definition of `tateδ`, coming from
+the abstract snake connecting map (the definition of `TateCohomology.δ`, coming from
 `TateCohomology.map_tateComplexFunctor_shortExact hS`) with the concrete recipe
 of `finrec-3-2-1-3-1-1-1`, and unblocks the `δ₃` clause of `finrec-3-2-1-3`.
 
@@ -548,7 +548,7 @@ The substantive proof identifies the snake connecting map with the concrete
 recipe: it represents a class by the `liftCycles`/`homologyπ` generator of an
 explicit norm-kernel cycle, reads the left-hand `tateNegSeamBottom` value through
 the source bridge lemma `tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles`,
-computes `tateδ` in native coordinates via `tateδ_negOne_δ_eq` and reads the
+computes `TateCohomology.δ` in native coordinates via `tateδ_negOne_δ_eq` and reads the
 right-hand value through `tateCohomologyIsoNormQuotient_hom_liftCycles`, and
 finally reconciles the two cokernel classes via the diagram-chase well-definedness
 lemmas `negSeam_pullback_diff_mem_norm_range` and `negSeam_cokernel_pi_norm_range`.
@@ -557,7 +557,7 @@ lemmas `negSeam_pullback_diff_mem_norm_range` and `negSeam_cokernel_pi_norm_rang
 theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
     {S : ShortComplex (Rep k G)} (hS : S.ShortExact) :
     (tateCohomologyNegOneIso S.X₃).hom ≫ tateNegSeamBottom hS
-      = tateδ hS (-1) ≫ (tateCohomologyIsoNormQuotient S.X₁).hom := by
+      = TateCohomology.δ hS (-1) ≫ (tateCohomologyIsoNormQuotient S.X₁).hom := by
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun z => ?_
   -- Represent `z` by a cycle `c` in degree `-1`.
@@ -718,12 +718,12 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
     rw [tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles S.X₃ a ha x₃ (1 : k) hxt hx₃]
     rfl
   -- === RHS ===
-  have hRHS : (tateδ hS (-1) ≫ (tateCohomologyIsoNormQuotient S.X₁).hom).hom
+  have hRHS : (TateCohomology.δ hS (-1) ≫ (tateCohomologyIsoNormQuotient S.X₁).hom).hom
         (((tateComplex S.X₃).homologyπ (-1)).hom c)
       = (cokernel.π (tateH0Norm S.X₁)).hom
           ((groupCohomology.H0Iso S.X₁).inv.hom ⟨a₁val, ha₁inv⟩) := by
     have hmor : (tateComplex S.X₃).liftCycles x₃ 0 ((ComplexShape.up ℤ).next_eq' (by rfl)) hx₃
-          ≫ (tateComplex S.X₃).homologyπ (-1) ≫ tateδ hS (-1)
+          ≫ (tateComplex S.X₃).homologyπ (-1) ≫ TateCohomology.δ hS (-1)
             ≫ (tateCohomologyIsoNormQuotient S.X₁).hom
         = a₁ ≫ (groupCohomology.H0Iso S.X₁).inv ≫ cokernel.π (tateH0Norm S.X₁) := by
       rw [reassoc_of% (tateδ_negOne_δ_eq hS x₃ hx₃ x₂ hx₂ x₁ hx₁ hx₁')]

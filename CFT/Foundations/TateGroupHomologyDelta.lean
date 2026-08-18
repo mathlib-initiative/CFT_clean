@@ -17,7 +17,7 @@ For `n ≥ 1` the negative-degree comparison isomorphism
 (`TateCohomology.isoGroupHomology`) identifies negative-degree Tate cohomology
 `Ĥ^{-(n+1)}` with ordinary group homology `Hₙ`.  This file records that this
 identification is *compatible with connecting maps*: the Tate connecting
-homomorphism `CFT.Foundations.tateδ` attached to a short exact sequence `S` of
+homomorphism `TateCohomology.δ` attached to a short exact sequence `S` of
 `Rep k G` agrees, through the comparison isomorphism, with Mathlib's
 `groupHomology.δ`.
 
@@ -77,9 +77,10 @@ lemma restrictionMap_tateComplexMap_comp_restrictionLEIso {X Y : Rep k G} (φ : 
   connectData_restrictionMap_map_comp_restrictionLEIso _ _ _ _ _
 
 set_option linter.unusedSimpArgs false in
-/-- **Chain interface for `tateδ` in the negative range** (`Ĥ^{-(n+2)} → Ĥ^{-(n+1)}`, `n ≥ 0`).
+/-- **Chain interface for `TateCohomology.δ` in the negative range** (`Ĥ^{-(n+2)} → Ĥ^{-(n+1)}`,
+  `n ≥ 0`).
 
-The Tate connecting homomorphism `tateδ hS (-(n+2))` agrees, through the negative-degree
+The Tate connecting homomorphism `TateCohomology.δ hS (-(n+2))` agrees, through the negative-degree
 comparison isomorphism `tateCohomologyIsoGroupHomology`, with Mathlib's ordinary
 group-homology connecting homomorphism `groupHomology.δ` (which lowers degree from `n+1` to `n`),
 for a short exact sequence `S` of `Rep k G` and a target degree `n` with `[NeZero n]`.
@@ -87,7 +88,7 @@ for a short exact sequence `S` of `Rep k G` and a target degree `n` with `[NeZer
 Equivalently, the square
 
 ```
-Ĥ^{-(n+2)}(S.X₃) --tateδ--> Ĥ^{-(n+1)}(S.X₁)
+Ĥ^{-(n+2)}(S.X₃) --TateCohomology.δ--> Ĥ^{-(n+1)}(S.X₁)
    |                              |
  ≅ |                              | ≅
    v                              v
@@ -101,7 +102,7 @@ theorem tateδ_comp_isoGroupHomology {S : ShortComplex (Rep k G)} (hS : S.ShortE
     (n : ℕ) [NeZero n] (i : ℤ) (hi : i = -((n : ℤ) + 2)) :
     (tateCohomologyIsoGroupHomology S.X₃ i (n + 1) (by rw [hi]; push_cast; ring)).hom
         ≫ groupHomology.δ hS (n + 1) n rfl =
-      tateδ hS i ≫
+      TateCohomology.δ hS i ≫
         (tateCohomologyIsoGroupHomology S.X₁ (i + 1) n (by rw [hi]; ring)).hom := by
   subst hi
   have h1n : 1 ≤ n := Nat.one_le_iff_ne_zero.2 (NeZero.ne n)
@@ -212,7 +213,7 @@ theorem tateδ_comp_isoGroupHomology {S : ShortComplex (Rep k G)} (hS : S.ShortE
     (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ HomologicalComplex.homologyMap
         (tateComplexConnectData S.X₁).restrictionLEIso.hom n) hR3δ).trans <|
     (Category.assoc _ _ _)
-  simp only [tc3, tc1, tateδ, TateCohomology.δ, groupHomology.δ]
+  simp only [tc3, tc1, TateCohomology.δ, groupHomology.δ]
   exact key
 
 /-- The natural inclusion of `Ĥ⁻¹(A) = ker(tate₋₁→tate₀)/im(tate₋₂→tate₋₁)` into the
@@ -460,7 +461,7 @@ lemma restrictionOpcyclesIso_inv_comp_opcyclesToCycles (A : Rep k G) :
 For a short exact sequence `S` of `Rep k G`, the connecting map `hR.δ 1 0` of the `≤ -1`
 restricted Tate short exact sequence factors, through the source restriction isomorphism
 `R3` (interior chain-degree `1`, tate-degree `-2`, where the homology iso is genuine) and
-the boundary inclusion `tateNegOneRestrictionIncl`, as `R3.hom ≫ tateδ hS (-2) ≫ incl`.
+the boundary inclusion `tateNegOneRestrictionIncl`, as `R3.hom ≫ TateCohomology.δ hS (-2) ≫ incl`.
 
 This is the boundary-specific analogue of `restrictionShortExact_δ_restrictionHomologyIso`:
 at the target chain-degree `0` (the top of `embeddingUpIntLE (-1)`) the restricted homology
@@ -476,7 +477,7 @@ theorem tateδ_boundary_factor {S : ShortComplex (Rep k G)} (hS : S.ShortExact) 
         (by simp [ComplexShape.embeddingUpIntLE_f])
         (by simp [ComplexShape.embeddingUpIntLE_f])
         (by simp) (by simp)).hom ≫
-      tateδ hS (-2) ≫ tateNegOneRestrictionIncl S.X₁ =
+      TateCohomology.δ hS (-2) ≫ tateNegOneRestrictionIncl S.X₁ =
     (HomologicalComplex.shortExact_of_degreewise_shortExact
         ((S.map (tateComplexFunctor k G)).map
           ((ComplexShape.embeddingUpIntLE (-1)).restrictionFunctor (ModuleCat k)))
@@ -580,7 +581,7 @@ theorem tateδ_boundary_factor {S : ShortComplex (Rep k G)} (hS : S.ShortExact) 
       comm₂₃ := by
         refine ShortComplex.hom_ext _ _ ?_ ?_ ?_ <;>
           exact tateNegOneRestrictionCyclesMap_comp_homologyπ _ }
-  have hnat : tateδ hS (-2) ≫ tateNegOneRestrictionIncl S.X₁ =
+  have hnat : TateCohomology.δ hS (-2) ≫ tateNegOneRestrictionIncl S.X₁ =
       (R S.X₃).inv ≫ hR.δ 1 0 rfl :=
     ShortComplex.SnakeInput.naturality_δ f
   exact (congrArg ((R S.X₃).hom ≫ ·) hnat).trans (Iso.hom_inv_id_assoc _ _)
@@ -638,7 +639,7 @@ set_option linter.unusedSimpArgs false in
 /-- **Boundary seam square at the `-2 → -1` seam** (`n = 0` replacement for
 `tateδ_comp_isoGroupHomology`, which requires `[NeZero n]`).
 
-The Tate connecting map `tateδ hS (-2) : Ĥ⁻²(S.X₃) → Ĥ⁻¹(S.X₁)`, transported on the
+The Tate connecting map `TateCohomology.δ hS (-2) : Ĥ⁻²(S.X₃) → Ĥ⁻¹(S.X₁)`, transported on the
 source by the comparison `tateCohomologyIsoGroupHomology S.X₃ (-2) 1` (`H₁`, where
 `[NeZero 1]` holds) and on the target by the ker-norm inclusion `tateNegOneToH0`
 (`Ĥ⁻¹ ↪ H₀`), intertwines with Mathlib's `groupHomology.δ hS 1 0`.
@@ -647,13 +648,13 @@ Proof: the source column reuses the interior computation `tc3` at chain-degree `
 (`R3.inv ≫ homologyMap restrictionLEIso 1`); `δ_naturality` of `restrictionLEIso`
 relates the restricted-complex connecting map `hR.δ 1 0` to `groupHomology.δ hS 1 0`;
 the boundary factorisation `tateδ_boundary_factor` rewrites `hR.δ 1 0` as
-`R3.hom ≫ tateδ hS (-2) ≫ tateNegOneRestrictionIncl`; and the target-column
+`R3.hom ≫ TateCohomology.δ hS (-2) ≫ tateNegOneRestrictionIncl`; and the target-column
 identification `tateNegOneRestrictionIncl_comp_restrictionLEIso` closes the seam. -/
 -- blueprint.tex foundations:tate-les (Thm. 1.12), n = 0 boundary seam
 theorem tateδ_comp_tateNegOneToH0 {S : ShortComplex (Rep k G)} (hS : S.ShortExact) :
     (tateCohomologyIsoGroupHomology S.X₃ (-2) 1 (by norm_num)).hom
         ≫ groupHomology.δ hS 1 0 rfl =
-      tateδ hS (-2) ≫ tateNegOneToH0 S.X₁ := by
+      TateCohomology.δ hS (-2) ≫ tateNegOneToH0 S.X₁ := by
   set e : (ComplexShape.down ℕ).Embedding (ComplexShape.up ℤ) :=
     ComplexShape.embeddingUpIntLE (-1) with he
   have hmono := (TateCohomology.map_tateComplexFunctor_shortExact hS).mono_f
@@ -705,10 +706,10 @@ theorem tateδ_comp_tateNegOneToH0 {S : ShortComplex (Rep k G)} (hS : S.ShortExa
   -- pre-cancel `R3` in term mode (a `rw`/`conv` that leaves `R3` in the motive
   -- re-checks its numeral side proofs at `instances` transparency and fails).
   have hRδ : hR.δ 1 0 rfl
-      = R3.hom ≫ tateδ hS (-2) ≫ tateNegOneRestrictionIncl S.X₁ :=
+      = R3.hom ≫ TateCohomology.δ hS (-2) ≫ tateNegOneRestrictionIncl S.X₁ :=
     (tateδ_boundary_factor hS).symm
   have hR3δ : R3.inv ≫ hR.δ 1 0 rfl
-      = tateδ hS (-2) ≫ tateNegOneRestrictionIncl S.X₁ :=
+      = TateCohomology.δ hS (-2) ≫ tateNegOneRestrictionIncl S.X₁ :=
     (congrArg (R3.inv ≫ ·) hRδ).trans (Iso.inv_hom_id_assoc R3 _)
   simp only [groupHomology.δ]
   rw [tc3]
@@ -719,6 +720,6 @@ theorem tateδ_comp_tateNegOneToH0 {S : ShortComplex (Rep k G)} (hS : S.ShortExa
     (congrArg (· ≫ HomologicalComplex.homologyMap
       (tateComplexConnectData S.X₁).restrictionLEIso.hom 0) hR3δ).trans <|
     (Category.assoc _ _ _).trans <|
-    (congrArg (tateδ hS (-2) ≫ ·) tgt)
+    (congrArg (TateCohomology.δ hS (-2) ≫ ·) tgt)
 
 end CFT.Foundations

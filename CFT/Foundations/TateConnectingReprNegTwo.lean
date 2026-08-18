@@ -10,7 +10,7 @@ import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
 attribute [local instance] Fintype.ofFinite
 
 /-!
-# Concrete representative bottom map for `tateδ (-2)` at the negative seam
+# Concrete representative bottom map for `TateCohomology.δ (-2)` at the negative seam
 
 This module scaffolds the one-degree-lower analogue of the `-1 → 0` seam bottom
 map of `CFT/Foundations/TateConnectingReprNeg.lean` (`negSeamBottomMap` /
@@ -471,7 +471,8 @@ Instantiates Mathlib's `ShortComplex.ShortExact.δ_eq`
 `TateCohomology.map_tateComplexFunctor_shortExact hS` at the negative seam `i = -2`,
 `j = -1`. Given a representative cochain `x₃` in degree `-2` of `tateComplex S.X₃` that is a
 cocycle (`x₃ ≫ d (-2) (-1) = 0`), a lift `x₂` along `g` (`x₂ ≫ g⁻² = x₃`), and a pull-back
-`x₁` along `f` (`x₁ ≫ f⁻¹ = x₂ ≫ d (-2) (-1)`), the abstract connecting map `tateδ hS (-2)`
+`x₁` along `f` (`x₁ ≫ f⁻¹ = x₂ ≫ d (-2) (-1)`), the abstract connecting map
+`TateCohomology.δ hS (-2)`
 sends the class of `x₃` to the class of `x₁` in the snake's *native* homology/cycles
 coordinates — before any transport through `tateCohomologyIsoGroupHomology` /
 `tateCohomologyNegOneIsoKerNorm`.
@@ -498,7 +499,7 @@ theorem tateδ_negTwo_δ_eq {A : ModuleCat k}
         = x₂ ≫ (tateComplex S.X₂).d (-2) (-1))
     (hx₁' : x₁ ≫ (tateComplex S.X₁).d (-1) 0 = 0) :
     (tateComplex S.X₃).liftCycles x₃ (-1) ((ComplexShape.up ℤ).next_eq' (by rfl)) hx₃
-        ≫ (tateComplex S.X₃).homologyπ (-2) ≫ tateδ hS (-2)
+        ≫ (tateComplex S.X₃).homologyπ (-2) ≫ TateCohomology.δ hS (-2)
       = (tateComplex S.X₁).liftCycles x₁ 0 ((ComplexShape.up ℤ).next_eq' (by rfl)) hx₁'
           ≫ (tateComplex S.X₁).homologyπ (-1) :=
   (TateCohomology.map_tateComplexFunctor_shortExact hS).δ_eq (-2) (-1) (by rfl)
@@ -604,7 +605,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **The reusable `-2 → -1` seam bridge lemma.**
 
 On a representative `1`-cycle `z ∈ groupHomology.cycles₁ S.X₃` of a source class
-`Ĥ⁻²(S.X₃) ≅ H₁(S.X₃)`, the abstract Tate connecting map `tateδ hS (-2)`, read
+`Ĥ⁻²(S.X₃) ≅ H₁(S.X₃)`, the abstract Tate connecting map `TateCohomology.δ hS (-2)`, read
 *into* the source representative iso `tateCohomologyIsoGroupHomology S.X₃ (-2) 1`
 (`Ĥ⁻² ≅ H₁`) on the domain and *out through* the target representative iso
 `tateCohomologyNegOneIsoKerNorm S.X₁` (`Ĥ⁻¹ ≅ ker N_G`) on the codomain, equals the
@@ -634,7 +635,7 @@ The substantive assembly of the three transports is deferred to
 -- blueprint.tex thm:finrec-explicit (δ, deg -2 → -1); foundations:tate-les (Thm. 1.12)
 theorem tateδ_negTwo_bridge (z : groupHomology.cycles₁ S.X₃) :
     (tateCohomologyNegOneIsoKerNorm S.X₁).hom.hom
-        ((tateδ hS (-2)).hom
+        ((TateCohomology.δ hS (-2)).hom
           ((tateCohomologyIsoGroupHomology S.X₃ (-2) 1 (by norm_num)).inv.hom
             ((groupHomology.H1π S.X₃).hom z)))
       = negTwoSeamBottomMap hS z := by
@@ -651,7 +652,7 @@ theorem tateδ_negTwo_bridge (z : groupHomology.cycles₁ S.X₃) :
     have happ := congrArg (fun m => (ModuleCat.Hom.hom m) z) key2
     rw [hc]; exact happ.symm
   rw [hsrc]
-  -- goal: NegOneKerNorm.hom (tateδ(-2) (homologyπ(-2) c)) = negTwoSeamBottomMap hS z
+  -- goal: NegOneKerNorm.hom (TateCohomology.δ(-2) (homologyπ(-2) c)) = negTwoSeamBottomMap hS z
   -- === The explicit generator cochain `x₃` from the cycle `c`. ===
   set v : (tateComplex S.X₃).X (-2) := ((tateComplex S.X₃).iCycles (-2)).hom c with hv
   have hviso : v = (chainsIso₁ S.X₃).inv.hom z.1 := by
@@ -787,9 +788,9 @@ theorem tateNegTwoSeamBottom_H1π (z : groupHomology.cycles₁ S.X₃) :
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe,
     LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
 
-/-- **Commuting-square lemma for `tateδ (-2)` at the negative seam.**
+/-- **Commuting-square lemma for `TateCohomology.δ (-2)` at the negative seam.**
 
-The Tate connecting map `tateδ hS (-2) : Ĥ⁻²(S.X₃) ⟶ Ĥ⁻¹(S.X₁)`, read through the
+The Tate connecting map `TateCohomology.δ hS (-2) : Ĥ⁻²(S.X₃) ⟶ Ĥ⁻¹(S.X₁)`, read through the
 representative isomorphisms `tateCohomologyIsoGroupHomology S.X₃ (-2) 1`
 (`Ĥ⁻² ≅ H₁(S.X₃)`) on the source and `tateCohomologyNegOneIsoKerNorm S.X₁`
 (`Ĥ⁻¹ ≅ ker (N_G : (S.X₁)_G → (S.X₁)ᴳ)`) on the target, is the concrete
@@ -799,7 +800,7 @@ diagram chase (termwise section of `S.g` → lift → `d₁₀` → pull back al
 
 This is the one-degree-lower analogue of
 `tateCohomologyNegOneIso_comp_tateNegSeamBottom`: it intertwines the abstract
-snake connecting map (the definition of `tateδ`, coming from
+snake connecting map (the definition of `TateCohomology.δ`, coming from
 `TateCohomology.map_tateComplexFunctor_shortExact hS`) with the concrete recipe
 of `finrec-3-3-2-1-1-1-1`, and unblocks the `δ₁` cochain formula
 `finrec-3-3-2-1-1`.
@@ -814,7 +815,7 @@ rewrite the resulting concrete value with the packaged bridge lemma
 theorem tateCohomologyIsoGroupHomology_comp_tateNegTwoSeamBottom :
     (tateCohomologyIsoGroupHomology S.X₃ (-2) 1 (by norm_num)).hom
         ≫ tateNegTwoSeamBottom hS
-      = tateδ hS (-2) ≫ (tateCohomologyNegOneIsoKerNorm S.X₁).hom := by
+      = TateCohomology.δ hS (-2) ≫ (tateCohomologyNegOneIsoKerNorm S.X₁).hom := by
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun w => ?_
   set y := (tateCohomologyIsoGroupHomology S.X₃ (-2) 1 (by norm_num)).hom.hom w with hy

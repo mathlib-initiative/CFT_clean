@@ -60,7 +60,7 @@ phrased faithfully. Part 7 owns this notion; later parts consume it.
 
 Discrete cochain objects come from `groupCohomology.inhomogeneousCochains`
 (Mathlib); the finite-image / factoring-through
-`(G/U)^n` description reuses `OpenNormalSubgroup`, `IsDiscrete` and `fixedRep`
+`(G/U)^n` description reuses `OpenNormalSubgroup`, `IsDiscrete` and `Rep.quotientToInvariants`
 from `CFT.ProfiniteCohomology.FiniteLayers`. We do **not** reprove
 `profinite-cohom:colim`; the continuous chain-level colimit description is
 `isColimit_finiteLayerCochainCocone`, and the profinite apex is
@@ -429,7 +429,7 @@ open CategoryTheory.Limits Rep
 ## Chain-level finite-layer infrastructure (`profinite-cohom:colim`)
 
 The chain-level analogue of `FiniteLayers.lean`: we build the finite-layer
-cochain diagram `U ↦ C^•(G ⧸ U, M^U) = inhomogeneousCochains (fixedRep M U)`,
+cochain diagram `U ↦ C^•(G ⧸ U, M^U) = inhomogeneousCochains (Rep.quotientToInvariants M U)`,
 its chain-level inflation transition maps, and the cocone into the continuous
 cochain complex `C^•(G, M)` whose legs are the canonical pullback maps. All of
 this is proof-complete bookkeeping mirroring the cohomology-level constructions
@@ -461,7 +461,8 @@ coefficient inclusion `fixedIncl h : M^U ↪ M^V`. Since
 -- blueprint.tex profinite-cohom:colim (inflation `C^•(G/U,M^U) → C^•(G/V,M^V)`, chain level)
 noncomputable def cochainInflationMap {V U : Subgroup G} [V.Normal] [U.Normal]
     (h : V ≤ U) :
-    inhomogeneousCochains (fixedRep M U) ⟶ inhomogeneousCochains (fixedRep M V) :=
+    inhomogeneousCochains (Rep.quotientToInvariants M U) ⟶
+      inhomogeneousCochains (Rep.quotientToInvariants M V) :=
   cochainsMap (QuotientGroup.map (N := V) U (MonoidHom.id G) (by simpa using h))
     (fixedIncl h)
 
@@ -476,7 +477,8 @@ theorem cochainInflationMap_refl {U : Subgroup G} [U.Normal] :
     ext g; rfl
   rw [cochainInflationMap]
   refine Eq.trans
-    (cochainsMap_hom_congr hf (fixedIncl (le_refl U)) (𝟙 (fixedRep M U)) ?_) cochainsMap_id
+    (cochainsMap_hom_congr hf (fixedIncl (le_refl U)) (𝟙
+      (Rep.quotientToInvariants M U)) ?_) cochainsMap_id
   ext x; rfl
 
 omit [TopologicalSpace G] in
@@ -494,7 +496,8 @@ theorem cochainInflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [U.N
   have hcomp := cochainsMap_comp
     (QuotientGroup.map V U (MonoidHom.id G) (by simpa using h₁))
     (QuotientGroup.map W V (MonoidHom.id G) (by simpa using h₂))
-    (A := fixedRep M U) (B := fixedRep M V) (C := fixedRep M W)
+    (A := Rep.quotientToInvariants M U) (B := Rep.quotientToInvariants M V)
+      (C := Rep.quotientToInvariants M W)
     (fixedIncl h₁) (fixedIncl h₂)
   rw [cochainInflationMap, cochainInflationMap, cochainInflationMap]
   refine hcomp.symm.trans ?_
@@ -508,7 +511,7 @@ inflation maps as transitions (chain-level analogue of
 -- blueprint.tex profinite-cohom:colim (the finite-layer cochain diagram over `U`)
 noncomputable def finiteLayerCochainSystem :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ CochainComplex (ModuleCat k) ℕ where
-  obj U := inhomogeneousCochains (fixedRep M (U.unop : Subgroup G))
+  obj U := inhomogeneousCochains (Rep.quotientToInvariants M (U.unop : Subgroup G))
   map {U V} f := cochainInflationMap M
     (show (V.unop : Subgroup G) ≤ U.unop from fun _ hx => (leOfHom f.unop) hx)
   map_id _ := cochainInflationMap_refl M
@@ -526,7 +529,7 @@ inhomogeneous cochains) — the `cochainsMap` of the quotient projection
 data). -/
 -- blueprint.tex profinite-cohom:colim (canonical map `C^•(G/U,M^U) → C^•(G,M)`, chain level)
 noncomputable def canonicalChainInf (U : Subgroup G) [U.Normal] :
-    inhomogeneousCochains (fixedRep M U) ⟶ inhomogeneousCochains M :=
+    inhomogeneousCochains (Rep.quotientToInvariants M U) ⟶ inhomogeneousCochains M :=
   cochainsMap (QuotientGroup.mk' U) (ofHom (M.ρ.quotientToInvariants_lift U))
 
 /-- The degree-`n` component of `canonicalChainInf M U` sends an `M^U`-valued
@@ -535,7 +538,7 @@ which is a *continuous* cochain (witnessed by `U`): it factors through
 `(G ⧸ U)^n` and takes values in `M^U`. -/
 -- blueprint.tex profinite-cohom:colim (the pullback of a finite-layer cochain is continuous)
 theorem canonicalChainInf_mem (U : OpenNormalSubgroup G) (n : ℕ)
-    (c : (inhomogeneousCochains (fixedRep M (U : Subgroup G))).X n) :
+    (c : (inhomogeneousCochains (Rep.quotientToInvariants M (U : Subgroup G))).X n) :
     ((canonicalChainInf (U : Subgroup G)).f n).hom c ∈ contCochainSubmodule M n := by
   refine ⟨U, ?_, ?_⟩
   · -- constancy on cosets of `Uⁿ`: `⟦(σ * u) i⟧ = ⟦σ i⟧` when `u i ∈ U`
@@ -556,7 +559,7 @@ by `canonicalChainInf_mem`). It is a chain map because `canonicalChainInf` is,
 and `contCoboundary` is the restriction of the discrete coboundary. -/
 -- blueprint.tex profinite-cohom:colim (cocone leg `C^•(G/U,M^U) → C^•(G,M)`)
 noncomputable def contCochainInflation (U : OpenNormalSubgroup G) :
-    inhomogeneousCochains (fixedRep M (U : Subgroup G)) ⟶ contCochainComplex M where
+    inhomogeneousCochains (Rep.quotientToInvariants M (U : Subgroup G)) ⟶ contCochainComplex M where
   f n := ModuleCat.ofHom
     (((canonicalChainInf (U : Subgroup G)).f n).hom.codRestrict
       (contCochainSubmodule M n) (canonicalChainInf_mem U n))
@@ -605,7 +608,8 @@ theorem cochainInflationMap_comp_canonicalChainInf {V U : Subgroup G}
     cochainInflationMap M h ≫ canonicalChainInf V = canonicalChainInf U := by
   have hcomp := cochainsMap_comp
     (QuotientGroup.map V U (MonoidHom.id G) (by simpa using h))
-    (QuotientGroup.mk' V) (A := fixedRep M U) (B := fixedRep M V) (C := M)
+    (QuotientGroup.mk' V) (A := Rep.quotientToInvariants M U) (B := Rep.quotientToInvariants M V)
+      (C := M)
     (fixedIncl h) (ofHom (M.ρ.quotientToInvariants_lift V))
   rw [cochainInflationMap, canonicalChainInf, canonicalChainInf]
   refine hcomp.symm.trans ?_

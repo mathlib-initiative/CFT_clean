@@ -34,7 +34,7 @@ Per `skeleton.md` this node is `reuse(partial)`:
 * The initial three-term stretch `0 → H¹(G/H, Aᴴ) → H¹(G, A) → H¹(H, A)`
   (injectivity of inflation and exactness at `H¹(G, A)`) **is** in Mathlib as
   `groupCohomology.H1InfRes`, `groupCohomology.H1InfRes_exact` and its `Mono`
-  instance. It is re-exposed here, fully proven, as `CFT.Foundations.infResH1`.
+  instance. Those Mathlib names are used directly here.
 * The **transgression** map `tg` and the exactness at `H¹(H, A)^{G/H}` and at
   `H²(G/H, Aᴴ)` are genuinely `build`; they need the explicit section
   construction of the blueprint proof. The transgression map is defined in the
@@ -57,38 +57,6 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G]
 
 /-! ## Low-degree inflation–restriction (reuse) -/
-
-/-- The initial three-term stretch of the inflation–restriction sequence,
-```
-H¹(G/H, Aᴴ) --inf--> H¹(G, A) --res--> H¹(H, A)
-```
-as a `ShortComplex` of `k`-modules. This is exactly Mathlib's
-`groupCohomology.H1InfRes`; we re-expose it in the `CFT.Foundations` namespace so
-downstream consumers of the five-term sequence build on a single API.
-
-The first map is `CFT.Foundations.inf … 1` and the second is
-`CFT.Foundations.res … 1`. -/
--- blueprint.tex foundations:inf-res (Prop. 1.29) — low-degree part (reuse)
-noncomputable abbrev infResH1 (A : Rep k G) (H : Subgroup G) [H.Normal] :
-    ShortComplex (ModuleCat k) :=
-  groupCohomology.H1InfRes A H
-
-/-- Inflation `H¹(G/H, Aᴴ) → H¹(G, A)` is injective: the short complex
-`infResH1` is a monomorphism at its first map. This is the leftmost `0 → …`
-exactness of the five-term sequence. Reuse of `groupCohomology`'s `Mono`
-instance. -/
--- blueprint.tex foundations:inf-res (Prop. 1.29) — injectivity of inf
-theorem infResH1_mono (A : Rep k G) (H : Subgroup G) [H.Normal] :
-    Mono (infResH1 A H).f :=
-  inferInstance
-
-/-- Exactness of the three-term stretch
-`H¹(G/H, Aᴴ) → H¹(G, A) → H¹(H, A)` at the middle term `H¹(G, A)`:
-`im(inf) = ker(res)`. Reuse of `groupCohomology.H1InfRes_exact`. -/
--- blueprint.tex foundations:inf-res (Prop. 1.29) — exactness at H¹(G,A)
-theorem infResH1_exact (A : Rep k G) (H : Subgroup G) [H.Normal] :
-    (infResH1 A H).Exact :=
-  groupCohomology.H1InfRes_exact A H
 
 /-! ## `G/H`-invariance of the image of restriction (`foundations:conj` triviality)
 
@@ -1420,9 +1388,10 @@ conjugation (`conj_shiftUp_δ_naturality` / `conj_comm_δ`) together with the
 normality transport `conjSubgroup H σ = H`. Faithful statement; proof deferred. -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — δ_H is G/H-equivariant
 theorem conjEndo_comm_shiftUp_δ (σ : G) (n : ℕ) :
-    les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl ≫ conjEndo A H σ (n + 1)
+    groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl ≫
+      conjEndo A H σ (n + 1)
       = conjEndo (shiftUp A) H σ n
-          ≫ les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl := by
+          ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl := by
   -- Unfold `conjEndo = conj ≫ eqToHom (conjSubgroup_eq_self …)` on both sides,
   -- then tile the two commuting squares:
   --  • `conj_shiftUp_δ_naturality`: `δ_H ≫ σ_*(A) = σ_*(shiftUp A) ≫ δ_{conjSubgroup H σ}`;
@@ -1454,10 +1423,10 @@ noncomputable def conjInvariantsDimShiftEquiv (n : ℕ) (hn : 0 < n) :
       (conjQuotientRepresentation (shiftUp.{u, u} A) H n).invariants := by
   -- The connecting iso as a `k`-linear equivalence `Hⁿ(H, A₁) ≃ₗ Hⁿ⁺¹(H, A)`,
   -- built directly from the categorical inverse so that `apply`/`symm` unfold to
-  -- `les_δ.hom` / `(inv les_δ).hom` definitionally.
+  -- `groupCohomology.δ.hom` / `(inv groupCohomology.δ).hom` definitionally.
   let d : (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n ⟶
       groupCohomology (Rep.res H.subtype A) (n + 1)) :=
-    les_δ (shiftUpShortComplex_res_shortExact.{u, u} A H) n (n + 1) rfl
+    groupCohomology.δ (shiftUpShortComplex_res_shortExact.{u, u} A H) n (n + 1) rfl
   haveI hiso : IsIso d := shiftUp_δ_iso A H n hn
   let e0 : (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n) ≃ₗ[k]
       (groupCohomology (Rep.res H.subtype A) (n + 1)) :=
@@ -1682,7 +1651,7 @@ exact sequence of `G ⧸ H`-cohomology yields the connecting homomorphism
 ```
 δ_{G/H} : Hⁿ((A₁)ᴴ) → Hⁿ⁺¹(Aᴴ)
 ```
-at each degree `n`. This is `CFT.Foundations.les_δ` for the invariants SES; it
+at each degree `n`. This is `groupCohomology.δ` for the invariants SES; it
 is the `G/H`-level connecting map of the higher-degree transgression dimension
 shift.
 
@@ -1694,7 +1663,7 @@ noncomputable def shiftUpInvariants_δ
     (n : ℕ) :
     groupCohomology (shiftUpInvariantsShortComplex A H).X₃ n ⟶
       groupCohomology (shiftUpInvariantsShortComplex A H).X₁ (n + 1) :=
-  les_δ (shiftUpInvariantsShortComplex_shortExact A H hvanish) n (n + 1) rfl
+  groupCohomology.δ (shiftUpInvariantsShortComplex_shortExact A H hvanish) n (n + 1) rfl
 
 /-- **`δ_{G/H}` is an isomorphism in the vanishing range.** For every `n ≥ 1`
 the connecting map
@@ -1758,7 +1727,7 @@ lemma inf_shiftUpInvariants_δ
       (groupCohomology (Rep.res H.subtype A) 1)) (n : ℕ) :
     shiftUpInvariants_δ A H hvanish1 n ≫ inf A H (n + 1)
       = inf (shiftUp.{u, u} A) H n
-          ≫ les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
+          ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
   (map_comm_δ (QuotientGroup.mk' H)
     (shiftUpInvariantsShortComplex_shortExact A H hvanish1)
     (shiftUpShortComplex_shortExact A)
@@ -1822,10 +1791,10 @@ noncomputable def transgressionHigher (A : Rep k G) (H : Subgroup G) [H.Normal] 
           CategoryTheory.Limits.IsZero
             (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) i) := by
         intro i hi1 hi2
-        have hiso : IsIso (les_δ (shiftUpShortComplex_res_shortExact A H)
+        have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
             i (i + 1) rfl) := shiftUp_δ_iso A H i (by omega)
         exact (hvanish (i + 1) (by omega) (by omega)).of_iso
-          (@asIso _ _ _ _ (les_δ (shiftUpShortComplex_res_shortExact A H)
+          (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
             i (i + 1) rfl) hiso)
       (shiftUpInvariants_δ A H hvanish1 (m + 2)).hom ∘ₗ
         (transgressionHigher (shiftUp.{u, u} A) H (m + 1) (by omega) hvanish' ∘ₗ
@@ -2089,8 +2058,8 @@ whole sequence
     --tg--> H²(G/H, Aᴴ) --inf--> H²(G, A)
 ```
 as the conjunction of the four interior-term facts:
-* injectivity of inflation at the left `0 →` (`infResH1_mono`);
-* exactness at `H¹(G, A)`, i.e. `im(inf) = ker(res)` (`infResH1_exact`);
+* injectivity of inflation at the left `0 →` (`groupCohomology.H1InfRes`);
+* exactness at `H¹(G, A)`, i.e. `im(inf) = ker(res)` (`groupCohomology.H1InfRes_exact`);
 * exactness at `H¹(H, A)^{G/H}`, i.e. `im(res) = ker(tg)` (`resTgComplex_exact`);
 * exactness at `H²(G/H, Aᴴ)`, i.e. `im(tg) = ker(inf₂)` (`tgInfComplex_exact`).
 
@@ -2100,11 +2069,12 @@ short complexes carrying the interior maps are `resTgComplex` and
 `tgInfComplex`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — full five-term sequence
 theorem fiveTermInfRes_exact :
-    Mono (infResH1 A H).f ∧
-      (infResH1 A H).Exact ∧
+    Mono (groupCohomology.H1InfRes A H).f ∧
+      (groupCohomology.H1InfRes A H).Exact ∧
         (resTgComplex A H).Exact ∧
           (tgInfComplex A H).Exact :=
-  ⟨infResH1_mono A H, infResH1_exact A H, resTgComplex_exact A H,
+  ⟨inferInstance, groupCohomology.H1InfRes_exact A H,
+    resTgComplex_exact A H,
     tgInfComplex_exact A H⟩
 
 end FiveTerm
@@ -2234,7 +2204,7 @@ Hⁿ(G, A₁)  --resToInvariantsHigher n-------> Hⁿ(H, A₁)^{G/H}
 ```
 commutes, where `A₁ = shiftUp A`. Stated forward (feeding a source class
 `y : Hⁿ(G, A₁)` through the `G`-level connecting iso
-`dG := les_δ (shiftUpShortComplex_shortExact A) n (n+1)`), this reads
+`dG := groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n+1)`), this reads
 ```
 conjInvariantsDimShiftEquiv (resToInvariantsHigher A H (n+1) (dG y))
   = resToInvariantsHigher (shiftUp A) H n y.
@@ -2250,15 +2220,15 @@ the `res`/`δ_H` square. -/
 theorem conjInvariantsDimShiftEquiv_resToInvariantsHigher (n : ℕ) (hn : 0 < n)
     (y : groupCohomology (shiftUp.{u, u} A) n) :
     (conjInvariantsDimShiftEquiv A H n hn) (resToInvariantsHigher A H (n + 1)
-        ((les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl).hom y))
+        ((groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl).hom y))
       = resToInvariantsHigher (shiftUp.{u, u} A) H n y := by
   -- Single-step dimension-shift connecting maps as clean-typed `let`s so their
   -- `IsIso` witnesses (and `inv d`) resolve by exact match.
   let d : groupCohomology (Rep.res H.subtype (shiftUp A)) n
         ⟶ groupCohomology (Rep.res H.subtype A) (n + 1) :=
-    les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
+    groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
   let dG : groupCohomology (shiftUp A) n ⟶ groupCohomology A (n + 1) :=
-    les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
+    groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
   have hd : IsIso d := shiftUp_δ_iso A H n hn
   have hdG : IsIso dG := shiftUp_δ_G_iso A n hn
   -- `res ∘ δ = δ ∘ res` (unconditional group-changing δ-naturality).
@@ -2310,16 +2280,16 @@ theorem transgressionHigher_resToInvariantsHigher (H : Subgroup G) [H.Normal] :
       rw [transgressionHigher]
       simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
       -- Single-step dimension-shift connecting maps are isos; register the
-      -- `IsIso` witnesses on the *inlined* `les_δ` terms so that instance search
-      -- on `inv (les_δ …)` succeeds by exact match (no `let`/`have` indirection).
+      -- `IsIso` witnesses on the *inlined* `groupCohomology.δ` terms so that instance search
+      -- on `inv (groupCohomology.δ …)` succeeds by exact match (no `let`/`have` indirection).
       -- Single-step dimension-shift connecting maps as clean-typed `let`s (as in
       -- `conjInvariantsDimShiftEquiv`), so that `inv d` / `inv dG` resolve their
       -- `IsIso` witnesses reliably.
       let d : groupCohomology (Rep.res H.subtype (shiftUp A)) (m + 1)
             ⟶ groupCohomology (Rep.res H.subtype A) (m + 2) :=
-        les_δ (shiftUpShortComplex_res_shortExact A H) (m + 1) (m + 2) rfl
+        groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) (m + 1) (m + 2) rfl
       let dG : groupCohomology (shiftUp A) (m + 1) ⟶ groupCohomology A (m + 2) :=
-        les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl
+        groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl
       have hd : IsIso d := shiftUp_δ_iso A H (m + 1) (by omega)
       have hdG : IsIso dG := shiftUp_δ_G_iso A (m + 1) (by omega)
       -- `res ∘ δ = δ ∘ res` (unconditional group-changing δ-naturality).
@@ -2407,10 +2377,10 @@ theorem transgressionHigher_inf_apply_eq_zero :
           CategoryTheory.Limits.IsZero
             (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} B)) i) := by
         intro i hi1 hi2
-        have hiso : IsIso (les_δ (shiftUpShortComplex_res_shortExact B H)
+        have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact B H)
             i (i + 1) rfl) := shiftUp_δ_iso B H i (by omega)
         exact (hvanish (i + 1) (by omega) (by omega)).of_iso
-          (@asIso _ _ _ _ (les_δ (shiftUpShortComplex_res_shortExact B H)
+          (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact B H)
             i (i + 1) rfl) hiso)
       -- the middle factor `inf(shiftUp B) ∘ tg_{m+1}(shiftUp B)` is the IH.
       have step : ∀ w, (inf (shiftUp.{u, u} B) H (m + 2)).hom
@@ -2423,7 +2393,7 @@ theorem transgressionHigher_inf_apply_eq_zero :
           (transgressionHigher (shiftUp.{u, u} B) H (m + 1) (by omega) hvanish'
             ((conjInvariantsDimShiftEquiv B H (m + 1) (by omega)) ξ)) = 0
       rw [inf_shiftUpInvariants_δ B H hvanish1 (m + 2)]
-      change (les_δ (shiftUpShortComplex_shortExact B) (m + 2) (m + 2 + 1) rfl).hom
+      change (groupCohomology.δ (shiftUpShortComplex_shortExact B) (m + 2) (m + 2 + 1) rfl).hom
           ((inf (shiftUp.{u, u} B) H (m + 2)).hom
             (transgressionHigher (shiftUp.{u, u} B) H (m + 1) (by omega) hvanish'
               ((conjInvariantsDimShiftEquiv B H (m + 1) (by omega)) ξ))) = 0
@@ -2458,7 +2428,7 @@ The naturality square identifying the inflation map of the degree-`n` sequence
 for `A₁ = shiftUp A` with that of the degree-`(n+1)` sequence for `A`, through
 the `G/H`-level connecting iso `shiftUpInvariants_δ` (iso by
 `isIso_shiftUpInvariants_δ`) and the `G`-level connecting iso
-`les_δ (shiftUpShortComplex_shortExact A) n (n+1) rfl` (iso by
+`groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n+1) rfl` (iso by
 `CFT.Foundations.shiftUp_δ_G_iso` for `n ≥ 1`):
 ```
 inf (A₁) H n ≫ δ_G = δ_{G/H} ≫ inf A H (n+1).
@@ -2474,7 +2444,7 @@ lemma inf_shiftUp_dimShift_square (n : ℕ)
     (hvanish1 : CategoryTheory.Limits.IsZero
       (groupCohomology (Rep.res H.subtype A) 1)) :
     inf (shiftUp.{u, u} A) H n
-        ≫ les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
+        ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
       = shiftUpInvariants_δ A H hvanish1 n ≫ inf A H (n + 1) :=
   (inf_shiftUpInvariants_δ A H hvanish1 n).symm
 
@@ -2496,17 +2466,18 @@ theorem resToInvariantsHigher_one :
     resToInvariantsHigher A H 1 = resToInvariants A H := rfl
 
 /-- **Base case `n = 1`: `infⁿ` is a monomorphism.** Transport of
-`infResH1_mono`; the first map of `infResComplexHigher A H 1` is definitionally
-`inf A H 1 = (infResH1 A H).f`. -/
+`groupCohomology.H1InfRes`; the first map of `infResComplexHigher A H 1` is definitionally
+`inf A H 1 = (groupCohomology.H1InfRes A H).f`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — base case injectivity of inf
 theorem infResComplexHigher_mono_one (hn : 1 ≤ 1)
     (hvanish : ∀ i, 1 ≤ i → i ≤ 1 - 1 →
       CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i)) :
     Mono (infResComplexHigher A H 1 hn hvanish).f :=
-  infResH1_mono A H
+  -- Mathlib states this at `(H1InfRes A H).f`; the goal's spelling is defeq to it.
+  (inferInstance : Mono (groupCohomology.H1InfRes A H).f)
 
 /-- **Base case `n = 1`: exactness at `H¹(G, A)`, i.e. `im(inf) = ker(res)`.**
-Transport of `infResH1_exact` across the corestriction of `res` into the
+Transport of `groupCohomology.H1InfRes_exact` across the corestriction of `res` into the
 `G/H`-invariants: since the invariants inclusion is injective, the kernel of
 `resToInvariantsHigher A H 1` equals the kernel of `res A H 1`, so the exactness
 of the degree-1 sequence supplies the required preimage. -/
@@ -2519,8 +2490,8 @@ theorem infResComplexHigher_exact_one (hn : 1 ≤ 1)
   intro x₂ hx
   -- `hx : resToInvariantsHigher A H 1 x₂ = 0`; take underlying values to get
   -- `res A H 1 x₂ = 0`, then invoke the degree-1 exactness.
-  have hres : (infResH1 A H).g x₂ = 0 := congrArg Subtype.val hx
-  have hE := infResH1_exact A H
+  have hres : (groupCohomology.H1InfRes A H).g x₂ = 0 := congrArg Subtype.val hx
+  have hE := groupCohomology.H1InfRes_exact A H
   rw [ShortComplex.moduleCat_exact_iff] at hE
   obtain ⟨x₁, hx₁⟩ := hE x₂ hres
   exact ⟨x₁, hx₁⟩
@@ -2550,10 +2521,10 @@ theorem transgressionHigher_succ (m : ℕ) (hn : 1 ≤ m + 2)
       = (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
           ∘ₗ (transgressionHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
               (fun i hi1 hi2 => by
-                have hiso : IsIso (les_δ (shiftUpShortComplex_res_shortExact A H)
+                have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
                     i (i + 1) rfl) := shiftUp_δ_iso A H i (by omega)
                 exact (hvanish (i + 1) (by omega) (by omega)).of_iso
-                  (@asIso _ _ _ _ (les_δ (shiftUpShortComplex_res_shortExact A H)
+                  (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
                     i (i + 1) rfl) hiso)) ∘ₗ
             (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).toLinearMap) := by
   rw [transgressionHigher]
@@ -2606,29 +2577,29 @@ theorem shiftUp_hvanish_of (n : ℕ)
       CategoryTheory.Limits.IsZero
         (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) i) := by
   intro i hi1 hi2
-  have hiso : IsIso (les_δ (shiftUpShortComplex_res_shortExact A H)
+  have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
       i (i + 1) rfl) := shiftUp_δ_iso A H i (by omega)
   exact (hvanish (i + 1) (by omega) (by omega)).of_iso
-    (@asIso _ _ _ _ (les_δ (shiftUpShortComplex_res_shortExact A H)
+    (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
       i (i + 1) rfl) hiso)
 
 /-- **Restriction/δ dimension-shift square, `ShortComplex`-morphism form.** The
 corestricted restriction commutes with the connecting isos: the `G`-level
-dimension-shift `les_δ` (degree `m+1 → m+2`) followed by `resToInvariantsHigher`
+dimension-shift `groupCohomology.δ` (degree `m+1 → m+2`) followed by `resToInvariantsHigher`
 at degree `m+2` equals `resToInvariantsHigher` for `shiftUp A` at degree `m+1`
 followed by the `H`-invariants dimension-shift `conjInvariantsDimShiftEquiv⁻¹`.
 The elementwise statement is `conjInvariantsDimShiftEquiv_resToInvariantsHigher`.
 -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — res/δ square (morphism form)
 theorem resToInvariantsHigher_dimShift_square (m : ℕ) :
-    les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl
+    groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl
         ≫ ModuleCat.ofHom (resToInvariantsHigher A H (m + 2))
       = ModuleCat.ofHom (resToInvariantsHigher (shiftUp.{u, u} A) H (m + 1))
         ≫ (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm.toModuleIso.hom := by
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun y => ?_
   change (resToInvariantsHigher A H (m + 2))
-      ((les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl).hom y)
+      ((groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl).hom y)
     = (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm
         ((resToInvariantsHigher (shiftUp.{u, u} A) H (m + 1)) y)
   rw [← conjInvariantsDimShiftEquiv_resToInvariantsHigher A H (m + 1) (by omega) y,
@@ -2670,7 +2641,7 @@ theorem transgressionHigher_dimShift_square (m : ℕ) (hn : 1 ≤ m + 2)
 
 /-- **Injectivity of inflation `infⁿ`** at the left `0 →` of the degree-`n`
 five-term inflation–restriction sequence. Degree-`n` analog of
-`infResH1_mono`. -/
+`groupCohomology.H1InfRes`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — injectivity of infⁿ
 theorem infResComplexHigher_mono (n : ℕ) (hn : 1 ≤ n)
     (hvanish : ∀ i, 1 ≤ i → i ≤ n - 1 →
@@ -2686,7 +2657,7 @@ theorem infResComplexHigher_mono (n : ℕ) (hn : 1 ≤ n)
       intro hn hvanish
       have hvanish1 : CategoryTheory.Limits.IsZero
           (groupCohomology (Rep.res H.subtype A) 1) := hvanish 1 (by omega) (by omega)
-      have hdG : IsIso (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl) :=
+      have hdG : IsIso (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl) :=
         shiftUp_δ_G_iso A (m + 1) (by omega)
       have hδGH : IsIso (shiftUpInvariants_δ A H hvanish1 (m + 1)) :=
         isIso_shiftUpInvariants_δ A H hvanish1 (m + 1) (by omega)
@@ -2699,7 +2670,8 @@ theorem infResComplexHigher_mono (n : ℕ) (hn : 1 ≤ n)
           ≅ infResComplexHigher A H (m + 2) hn hvanish :=
         ShortComplex.isoMk
           (@asIso _ _ _ _ (shiftUpInvariants_δ A H hvanish1 (m + 1)) hδGH)
-          (@asIso _ _ _ _ (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl) hdG)
+          (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1)
+            (m + 2) rfl) hdG)
           (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm.toModuleIso
           (inf_shiftUpInvariants_δ A H hvanish1 (m + 1))
           (resToInvariantsHigher_dimShift_square A H m)
@@ -2708,7 +2680,7 @@ theorem infResComplexHigher_mono (n : ℕ) (hn : 1 ≤ n)
           e.hom.comm₁₂)).mp hmono
 
 /-- **Exactness at `Hⁿ(G, A)`**: `im(infⁿ) = ker(resⁿ)`. Degree-`n` analog of
-`infResH1_exact`. -/
+`groupCohomology.H1InfRes_exact`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — im infⁿ = ker resⁿ
 theorem infResComplexHigher_exact (n : ℕ) (hn : 1 ≤ n)
     (hvanish : ∀ i, 1 ≤ i → i ≤ n - 1 →
@@ -2724,7 +2696,7 @@ theorem infResComplexHigher_exact (n : ℕ) (hn : 1 ≤ n)
       intro hn hvanish
       have hvanish1 : CategoryTheory.Limits.IsZero
           (groupCohomology (Rep.res H.subtype A) 1) := hvanish 1 (by omega) (by omega)
-      have hdG : IsIso (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl) :=
+      have hdG : IsIso (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl) :=
         shiftUp_δ_G_iso A (m + 1) (by omega)
       have hδGH : IsIso (shiftUpInvariants_δ A H hvanish1 (m + 1)) :=
         isIso_shiftUpInvariants_δ A H hvanish1 (m + 1) (by omega)
@@ -2734,7 +2706,8 @@ theorem infResComplexHigher_exact (n : ℕ) (hn : 1 ≤ n)
           (shiftUp_hvanish_of A H (m + 1) hvanish)
       exact ShortComplex.exact_of_iso (ShortComplex.isoMk
         (@asIso _ _ _ _ (shiftUpInvariants_δ A H hvanish1 (m + 1)) hδGH)
-        (@asIso _ _ _ _ (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl) hdG)
+        (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1)
+          (m + 2) rfl) hdG)
         (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm.toModuleIso
         (inf_shiftUpInvariants_δ A H hvanish1 (m + 1))
         (resToInvariantsHigher_dimShift_square A H m)) hexact
@@ -2756,7 +2729,7 @@ theorem resTgComplexHigher_exact (n : ℕ) (hn : 1 ≤ n)
       intro hn hvanish
       have hvanish1 : CategoryTheory.Limits.IsZero
           (groupCohomology (Rep.res H.subtype A) 1) := hvanish 1 (by omega) (by omega)
-      have hdG : IsIso (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl) :=
+      have hdG : IsIso (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl) :=
         shiftUp_δ_G_iso A (m + 1) (by omega)
       have hδGH : IsIso (shiftUpInvariants_δ A H hvanish1 (m + 2)) :=
         isIso_shiftUpInvariants_δ A H hvanish1 (m + 2) (by omega)
@@ -2765,7 +2738,8 @@ theorem resTgComplexHigher_exact (n : ℕ) (hn : 1 ≤ n)
         IH (m + 1) (by omega) (shiftUp.{u, u} A) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)
       exact ShortComplex.exact_of_iso (ShortComplex.isoMk
-        (@asIso _ _ _ _ (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl) hdG)
+        (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1)
+          (m + 2) rfl) hdG)
         (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm.toModuleIso
         (@asIso _ _ _ _ (shiftUpInvariants_δ A H hvanish1 (m + 2)) hδGH)
         (resToInvariantsHigher_dimShift_square A H m)
@@ -2788,7 +2762,7 @@ theorem tgInfComplexHigher_exact (n : ℕ) (hn : 1 ≤ n)
       intro hn hvanish
       have hvanish1 : CategoryTheory.Limits.IsZero
           (groupCohomology (Rep.res H.subtype A) 1) := hvanish 1 (by omega) (by omega)
-      have hdG : IsIso (les_δ (shiftUpShortComplex_shortExact A) (m + 2) (m + 3) rfl) :=
+      have hdG : IsIso (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 2) (m + 3) rfl) :=
         shiftUp_δ_G_iso A (m + 2) (by omega)
       have hδGH : IsIso (shiftUpInvariants_δ A H hvanish1 (m + 2)) :=
         isIso_shiftUpInvariants_δ A H hvanish1 (m + 2) (by omega)
@@ -2799,7 +2773,8 @@ theorem tgInfComplexHigher_exact (n : ℕ) (hn : 1 ≤ n)
       exact ShortComplex.exact_of_iso (ShortComplex.isoMk
         (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm.toModuleIso
         (@asIso _ _ _ _ (shiftUpInvariants_δ A H hvanish1 (m + 2)) hδGH)
-        (@asIso _ _ _ _ (les_δ (shiftUpShortComplex_shortExact A) (m + 2) (m + 3) rfl) hdG)
+        (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 2)
+          (m + 3) rfl) hdG)
         (transgressionHigher_dimShift_square A H m hn hvanish)
         (inf_shiftUpInvariants_δ A H hvanish1 (m + 2))) hexact
 
@@ -3029,7 +3004,7 @@ image of `Iᴴ → A₁ᴴ`. -/
 noncomputable def invSESa_δ (A : Rep k G) (H : Subgroup G) [H.Normal] (n : ℕ) :
     groupCohomology (invSESa A H).X₃ n ⟶
       groupCohomology (invSESa A H).X₁ (n + 1) :=
-  les_δ (invSESa_shortExact A H) n (n + 1) rfl
+  groupCohomology.δ (invSESa_shortExact A H) n (n + 1) rfl
 
 /-- **`δ_{G/H}` of `(a)` is an isomorphism for `n ≥ 1`.**
 The middle term `Iᴴ = (Ind_G A)ᴴ` of `(a)` (`= (invSESa A H).X₂`, definitionally
@@ -3071,7 +3046,7 @@ lemma inf_invSESa_δ (A : Rep k G) (H : Subgroup G) [H.Normal] (n : ℕ) :
               (CategoryTheory.Limits.image.ι
                 (shiftUpInvariantsShortComplex.{u, u} A H).g)
             ≫ Rep.ofHom ((shiftUpShortComplex A).X₃.ρ.quotientToInvariants_lift H)) n
-          ≫ les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
+          ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
   (map_comm_δ (QuotientGroup.mk' H)
     (invSESa_shortExact A H)
     (shiftUpShortComplex_shortExact A)
@@ -3177,7 +3152,7 @@ theorem resH0NatIso_hom_conjEndo_comm (X : Rep k G) (H : Subgroup G) [H.Normal]
 
 Taking `H`-invariants of the defining SES `0 → A → Ind_G A → A₁ → 0` (restricted
 to `H`) produces, via the degree-`0`→`1` connecting map
-`δ⁰ = les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl : H⁰(H, A₁) ⟶ H¹(H, A)`
+`δ⁰ = groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl : H⁰(H, A₁) ⟶ H¹(H, A)`
 precomposed with the identification `A₁ᴴ ≅ H⁰(H, A₁)` (`resH0NatIso`, i.e.
 `groupCohomology.H0Iso` applied termwise), a morphism of the underlying
 `k`-modules
@@ -3197,7 +3172,7 @@ noncomputable def invConnecting (A : Rep k G) (H : Subgroup G) [H.Normal] :
       Rep.of (conjQuotientRepresentation A H 1) :=
   Rep.ofHom
     { toLinearMap := ((resH0NatIso H).inv.app ((shiftUpShortComplex A).X₃) ≫
-        les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom
+        groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom
       isIntertwining' := fun g => by
         refine QuotientGroup.induction_on g fun σ => ?_
         rw [conjQuotientRepresentation_mk]
@@ -3205,14 +3180,14 @@ noncomputable def invConnecting (A : Rep k G) (H : Subgroup G) [H.Normal] :
         -- occurrence in the `shiftUp A` presentation (defeq), so the categorical
         -- morphisms below fold into the goal.
         change ((resH0NatIso H).inv.app (shiftUp A)
-              ≫ les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom
+              ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom
             ∘ₗ (((shiftUp A).quotientToInvariants H).ρ (σ : G ⧸ H))
           = (conjEndo A H σ 1).hom
             ∘ₗ ((resH0NatIso H).inv.app (shiftUp A)
-              ≫ les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom
+              ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom
         set D : groupCohomology (Rep.res H.subtype (shiftUp A)) 0 ⟶
             groupCohomology (Rep.res H.subtype A) 1 :=
-          les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl with hD
+          groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl with hD
         -- `M` and `H0h` are typed with the `groupCohomology _ 0` (co)domain so that the
         -- categorical rewrites below stay type-correct at `instances` transparency.
         set M : ModuleCat.of k ((shiftUp A).quotientToInvariants H).V ⟶
@@ -3253,7 +3228,7 @@ lemma invConnecting_epi (A : Rep k G) (H : Subgroup G) [H.Normal] :
     CategoryTheory.Epi (invConnecting A H) := by
   rw [Rep.epi_iff_surjective]
   have h1 : Function.Surjective
-      ⇑(les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom :=
+      ⇑(groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom :=
     (ModuleCat.epi_iff_surjective _).mp (shiftUp_δ_surjective A H)
   have h2 : Function.Surjective
       ⇑((resH0NatIso H).inv.app ((shiftUpShortComplex A).X₃)).hom := by
@@ -3295,7 +3270,7 @@ noncomputable def invSESb (A : Rep k G) (H : Subgroup G) [H.Normal] :
     -- `M ≫ D` is the underlying map of `invConnecting`; `hcd` is the LES complex
     -- condition `H⁰(g) ≫ δ = 0` for the `H`-restricted defining SES.
     set M := (resH0NatIso H).inv.app ((shiftUpShortComplex A).X₃) with hMdef
-    set D := les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl with hDdef
+    set D := groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl with hDdef
     have hFinv : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (invConnecting A H)
         = M ≫ D := by
       rw [hMdef, hDdef]
@@ -3365,7 +3340,7 @@ lemma invMidComplex_exact (A : Rep k G) (H : Subgroup G) [H.Normal] :
   rw [← ShortComplex.exact_map_iff_of_faithful (invMidComplex A H) F]
   -- `F(invConnecting) = M ≫ D` where `M = (resH0NatIso).inv.app X₃`, `D = δ⁰`.
   set M := (resH0NatIso H).inv.app ((shiftUpShortComplex A).X₃) with hMdef
-  set D := les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl with hDdef
+  set D := groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl with hDdef
   have hFinv : F.map (invConnecting A H) = M ≫ D := by
     rw [hMdef, hDdef]
     simp only [F, invConnecting]
@@ -3428,7 +3403,7 @@ particular at `Hⁿ(G/H, B)`:
 ```
 Hⁿ⁻¹(G/H, H¹(H,A)) →[δ] Hⁿ(G/H, B) → Hⁿ(G/H, A₁ᴴ)
 ```
-(the segment `mapShortComplex₁`, exact by `les_exact_at_X₁`).  The left term
+(the segment `mapShortComplex₁`, exact by `groupCohomology.mapShortComplex₁_exact`).  The left term
 `Hⁿ⁻¹(G/H, H¹(H,A))` — here `n = m + 1`, so the degree is `m` — is FINITE by
 `finite_cohomology_conjQuotient` (`H¹(H,A)` a finite `G/H`-module, `G/H` finite
 from `[Finite G]`).  Hence, by `finite_ker_of_exact_finite_source`, the kernel of
@@ -3455,7 +3430,7 @@ theorem finite_ker_cohomologyMap_invSESb_f (A : Rep k G) [Finite G]
     inferInstanceAs (Finite (groupCohomology (invSESb A H).X₃ m))
   -- Exactness of `Hᵐ(H¹(H,A)) →[δ] Hᵐ⁺¹(B) → Hᵐ⁺¹(A₁ᴴ)`.
   have hexact :=
-    les_exact_at_X₁ (invSESb_shortExact A H) (i := m) (j := m + 1) rfl
+    groupCohomology.mapShortComplex₁_exact (invSESb_shortExact A H) (i := m) (j := m + 1) rfl
   have hfe : Function.Exact
       (groupCohomology.mapShortComplex₁ (invSESb_shortExact A H)
         (i := m) (j := m + 1) rfl).f.hom
@@ -3540,7 +3515,7 @@ theorem finite_ker_inflation_shift_step (A : Rep k G) [Finite G]
     isIso_invSESa_δ A H (m + 1) (Nat.succ_pos m)
   -- The `G`-level connecting map `δ_G` is an iso for `n ≥ 1` (`Ind_G A` acyclic).
   have hDiso : CategoryTheory.IsIso
-      (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) :=
+      (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) :=
     shiftUp_δ_G_iso A (m + 1) (Nat.succ_pos m)
   -- `H¹(H, A)` is finite (needed for the SES `(b)` error term).
   have : Finite (groupCohomology (Rep.res H.subtype A) 1) := _hfin 1 le_rfl
@@ -3562,24 +3537,25 @@ theorem finite_ker_inflation_shift_step (A : Rep k G) [Finite G]
   have key :
       invSESa_δ A H (m + 1) ≫ inf A H (m + 1 + 1)
         = (Pcat ≫ inf (shiftUp.{u, u} A) H (m + 1))
-          ≫ les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := by
+          ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := by
     rw [inf_invSESa_δ A H (m + 1)]
     exact congrArg
-      (fun t => t ≫ les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) hdec
+      (fun t => t ≫
+        groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) hdec
   -- Kernel finiteness of the constituent maps.
   have hP : Finite (LinearMap.ker Pcat.hom) := finite_ker_cohomologyMap_invSESb_f A H m
   have hQ : Finite (LinearMap.ker (inf (shiftUp.{u, u} A) H (m + 1)).hom) := _hker
   have hD : Finite (LinearMap.ker
-      (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl).hom) :=
+      (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl).hom) :=
     fin_ker_inj _
-      (inj_of_iso (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl))
+      (inj_of_iso (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl))
   -- Assemble finiteness of `ker (R_cat.hom)` where `R_cat = (Pcat ≫ inf(shiftUp)) ≫ δ_G`.
   have hPQ : Finite (LinearMap.ker
       (Pcat ≫ inf (shiftUp.{u, u} A) H (m + 1)).hom) :=
     fin_ker_comp_cat Pcat (inf (shiftUp.{u, u} A) H (m + 1)) hP hQ
   have hR : Finite (LinearMap.ker
       ((Pcat ≫ inf (shiftUp.{u, u} A) H (m + 1))
-        ≫ les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl).hom) :=
+        ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl).hom) :=
     fin_ker_comp_cat _ _ hPQ hD
   -- Transport across `key` and peel the `(a)` iso.
   have hcomp : Finite (LinearMap.ker
@@ -3607,7 +3583,7 @@ statement to be true.  The downstream caller (a finite Galois group in the
 class-formations development) supplies it.
 
 Proof: induction on `n` (`= m + 1`), generalising the coefficient `A`.  The base
-`n = 1` is `infResH1_mono` (kernel `= ⊥`); the step reduces `ker(inf A H (m+2))`
+`n = 1` is `groupCohomology.H1InfRes` (kernel `= ⊥`); the step reduces `ker(inf A H (m+2))`
 to `ker(inf (shiftUp A) H (m+1))` via `finite_ker_inflation_shift_step`, whose
 finiteness precondition at `shiftUp A` transfers from that at `A` through the
 `H`-level dimension-shift iso `shiftUp_δ_iso`. -/
@@ -3638,10 +3614,10 @@ theorem finite_ker_inflation (A : Rep k G) [Finite G]
   intro m
   induction m with
   | zero =>
-    -- **Base `n = 1`.** `inf A H 1 = (infResH1 A H).f` is a monomorphism, so its
+    -- **Base `n = 1`.** `inf A H 1 = (groupCohomology.H1InfRes A H).f` is a monomorphism, so its
     -- kernel is `⊥` (subsingleton, hence finite).
     intro A _hfin
-    have : Mono (inf A H 1) := infResH1_mono A H
+    have : Mono (inf A H 1) := (inferInstance : Mono (groupCohomology.H1InfRes A H).f)
     have h : LinearMap.ker (inf A H (0 + 1)).hom = ⊥ :=
       ModuleCat.ker_eq_bot_of_mono (inf A H 1)
     rw [h]; infer_instance
@@ -3654,14 +3630,15 @@ theorem finite_ker_inflation (A : Rep k G) [Finite G]
     have hfin_shift : ∀ i : ℕ, 1 ≤ i →
         Finite (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) i) := by
       intro i hi
-      have hiso : IsIso (les_δ (shiftUpShortComplex_res_shortExact A H) i (i + 1) rfl) :=
+      have hiso :
+        IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) i (i + 1) rfl) :=
         shiftUp_δ_iso A H i (by omega)
       -- `Finite` of the codomain `Hⁱ⁺¹(H, A)` (written via `.X₁`, defeq to `Rep.res H.subtype A`).
       have : Finite (groupCohomology
           (((shiftUpShortComplex A).map (Rep.resFunctor H.subtype)).X₁) (i + 1)) :=
         hfin (i + 1) (by omega)
       exact Finite.of_injective _
-        (inj_of_iso (les_δ (shiftUpShortComplex_res_shortExact A H) i (i + 1) rfl))
+        (inj_of_iso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) i (i + 1) rfl))
     have hker : Finite (LinearMap.ker (inf (shiftUp.{u, u} A) H (p + 1)).hom) :=
       ih (shiftUp.{u, u} A) hfin_shift
     exact finite_ker_inflation_shift_step A H (p + 1) (by omega) hfin hker
@@ -3816,7 +3793,7 @@ iso `δ_G`. -/
 lemma kerInfShift_key (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     invSESa_δ A H (m + 1) ≫ inf A H (m + 1 + 1)
       = (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
-        ≫ les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := by
+        ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := by
   have hdec : groupCohomology.map (QuotientGroup.mk' H)
         ((Rep.resFunctor (QuotientGroup.mk' H)).map
             (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex.{u, u} A H).g)
@@ -3827,13 +3804,13 @@ lemma kerInfShift_key (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
       (Rep.ofHom ((shiftUpShortComplex A).X₃.ρ.quotientToInvariants_lift H)) (m + 1)
   rw [inf_invSESa_δ A H (m + 1)]
   exact congrArg
-    (fun t => t ≫ les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) hdec
+    (fun t => t ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) hdec
 
 /-!
 ### Natural-in-`A` packaging of the dimension-shift factors (components 2 & 3)
 
 The compatibility square `kerInfShift_key` is built from four per-`A` morphisms; we
-package those that only depend on the `shiftUpFunctor`/`infNatTrans`/`les_δ`
+package those that only depend on the `shiftUpFunctor`/`infNatTrans`/`groupCohomology.δ`
 functorial substrate as genuine natural transformations between functors
 `Rep k G ⥤ ModuleCat k`.  The `kerInfShiftPcat` NatTrans (functoriality of
 `invSESb`/`mapShortComplex₁` in `A`, task
@@ -3856,9 +3833,9 @@ We reuse that declaration here rather than re-introduce it.
 
 /-- **Component 3 (natural in `A`): the `G`-level connecting map `δ_G`.**
 
-`A ↦ δ_G := les_δ (shiftUpShortComplex_shortExact A) (m+1) (m+2) rfl`, packaged as
+`A ↦ δ_G := groupCohomology.δ (shiftUpShortComplex_shortExact A) (m+1) (m+2) rfl`, packaged as
 a natural transformation `shiftUpFunctor ⋙ Hᵐ⁺¹(G, -) ⟶ Hᵐ⁺²(G, -)`.  Naturality
-is the connecting-map naturality `les_δ_naturality` applied to the morphism of
+is the connecting-map naturality `groupCohomology.δ_naturality` applied to the morphism of
 shift-up short exact sequences `shiftUpShortComplexHom f` (whose `τ₁ = f` and
 `τ₃ = shiftUpMap f = shiftUpFunctor.map f`).  For `n ≥ 1` each component is an iso
 (`shiftUp_δ_G_iso`), so this is a natural iso in the relevant degrees. -/
@@ -3866,9 +3843,9 @@ shift-up short exact sequences `shiftUpShortComplexHom f` (whose `τ₁ = f` and
 noncomputable def shiftUpδGNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     shiftUpFunctor ⋙ groupCohomology.functor k G (m + 1)
       ⟶ groupCohomology.functor k G (m + 2) where
-  app A := les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl
+  app A := groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl
   naturality {A B} f := by
-    have h := les_δ_naturality (shiftUpShortComplex_shortExact A)
+    have h := groupCohomology.δ_naturality (shiftUpShortComplex_shortExact A)
       (shiftUpShortComplex_shortExact B) (shiftUpShortComplexHom f) (m + 1) (m + 1 + 1) rfl
     simp only [Functor.comp_map, groupCohomology.functor_map, shiftUpFunctor_map,
       shiftUpShortComplexHom_τ₁, shiftUpShortComplexHom_τ₃] at h ⊢
@@ -3876,7 +3853,7 @@ noncomputable def shiftUpδGNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
 
 @[simp] lemma shiftUpδGNatTrans_app (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :
     (shiftUpδGNatTrans (k := k) (G := G) H m).app A
-      = les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := rfl
+      = groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := rfl
 
 set_option maxSynthPendingDepth 8 in
 /-- **The natural-in-`A` (pointwise) kernel iso of the dimension-shift reduction.**
@@ -3895,15 +3872,16 @@ noncomputable def kerInflationShiftIso (A : Rep k G) (H : Subgroup G) [H.Normal]
   haveI hE : CategoryTheory.IsIso (invSESa_δ A H (m + 1)) :=
     isIso_invSESa_δ A H (m + 1) (Nat.succ_pos m)
   haveI hD : CategoryTheory.IsIso
-      (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) :=
+      (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) :=
     shiftUp_δ_G_iso A (m + 1) (Nat.succ_pos m)
-  haveI hDmono : Mono (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) :=
+  haveI hDmono :
+    Mono (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) :=
     @CategoryTheory.IsIso.mono_of_iso _ _ _ _ _ hD
   exact (kernelIsIsoComp (invSESa_δ A H (m + 1)) (inf A H (m + 1 + 1))).symm
     ≪≫ kernelIsoOfEq (kerInfShift_key A H m)
     ≪≫ @kernelCompMono _ _ _ _ _ _
         (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
-        (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) _ hDmono
+        (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) _ hDmono
 
 /-!
 ### The kernel-of-composite short exact sequence of the dimension-shift reduction
@@ -4015,8 +3993,8 @@ The two functors are the per-`A` source and target of `invSESa_δ`:
 both obtained by whiskering the group-cohomology functors against the functorial
 `(a)`-SES `invSESaFunctor : Rep k G ⥤ ShortComplex (Rep k (G ⧸ H))`.
 
-Naturality is the naturality of the LES connecting map `les_δ`
-(`les_δ_naturality`) evaluated on the functorial `(a)`-SES morphism
+Naturality is the naturality of the LES connecting map `groupCohomology.δ`
+(`groupCohomology.δ_naturality`) evaluated on the functorial `(a)`-SES morphism
 `invSESaHom`.  `[Finite G]` is deliberately kept out.
 -/
 
@@ -4148,7 +4126,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **The `(a)`-SES connecting map `invSESa_δ` as a natural transformation.**
 The natural transformation `invSESaδSourceFunctor H n ⟶ invSESaδTargetFunctor H n`
 of functors `Rep k G ⥤ ModuleCat k` whose component at `A` is (definitionally)
-`invSESa_δ A H n`. Naturality is `les_δ_naturality` applied to the functorial
+`invSESa_δ A H n`. Naturality is `groupCohomology.δ_naturality` applied to the functorial
 `(a)`-SES morphism `invSESaHom`. No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — connecting map of SES (a), natural in A
 noncomputable def invSESaδNatTrans (H : Subgroup G) [H.Normal] (n : ℕ) :
@@ -4159,7 +4137,7 @@ noncomputable def invSESaδNatTrans (H : Subgroup G) [H.Normal] (n : ℕ) :
       Functor.comp_obj]
     rw [ShortComplex.π₃_map, ShortComplex.π₁_map, groupCohomology.functor_map,
       groupCohomology.functor_map]
-    exact (les_δ_naturality (invSESa_shortExact A H) (invSESa_shortExact A' H)
+    exact (groupCohomology.δ_naturality (invSESa_shortExact A H) (invSESa_shortExact A' H)
       (invSESaHom H φ) n (n + 1) rfl).symm
 
 @[simp] lemma invSESaδNatTrans_app (H : Subgroup G) [H.Normal] (n : ℕ) (A : Rep k G) :
@@ -4329,7 +4307,7 @@ built above:
 * **RHS** `A ↦ (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m+1)) ≫ δ_G` is
   `kerInfShiftPcatNatTrans H m ≫ infShiftUpNatTrans H m ≫ shiftUpδGNatTrans H m`
   (component 1: `kerInfShiftPcat`; component 2: `inf (shiftUp -) H (m+1)`;
-  component 3: `δ_G = les_δ …`).  The middle functors line up definitionally:
+  component 3: `δ_G = groupCohomology.δ …`).  The middle functors line up definitionally:
   the target of `kerInfShiftPcatNatTrans` (`invSESbX₂Functor H ⋙ Hᵐ⁺¹(G/H,-)`) is
   the source of `infShiftUpNatTrans` (`shiftUpFunctor ⋙ quotientToInvariantsFunctor
   H ⋙ Hᵐ⁺¹(G/H,-)`), and the target of `infShiftUpNatTrans`
@@ -4369,7 +4347,7 @@ noncomputable def kerInfShiftKeyRHSNatTrans (H : Subgroup G) [H.Normal] (m : ℕ
 @[simp] lemma kerInfShiftKeyRHSNatTrans_app (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :
     (kerInfShiftKeyRHSNatTrans (k := k) H m).app A
       = kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)
-        ≫ les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := rfl
+        ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **The compatibility square of the dimension-shift reduction, natural in `A`.**
@@ -4387,7 +4365,7 @@ theorem kerInfShiftKey_natTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
   refine NatTrans.ext (funext fun A => ?_)
   change invSESa_δ A H (m + 1) ≫ inf A H (m + 1 + 1)
       = kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)
-        ≫ les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl
+        ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl
   rw [kerInfShift_key A H m, Category.assoc]
 
 /-!
@@ -4515,7 +4493,8 @@ Proof: reduce to the underlying `k`-modules via the faithful
 `forget₂ (Rep k (G ⧸ H)) (ModuleCat k)` (`map_injective`), then factor the square
 as (a) naturality of `resH0NatIso.inv` at `shiftUpMap φ` (identifying `A₁ᴴ` with
 `H⁰(H, A₁)`), and (b) naturality of the long-exact-sequence connecting map
-`les_δ` (`les_δ_naturality`) for the morphism of `H`-restricted defining SESs
+`groupCohomology.δ` (`groupCohomology.δ_naturality`) for the morphism of `H`-restricted defining
+SESs
 `(Rep.resFunctor H.subtype).mapShortComplex.map (shiftUpShortComplexHom φ)`
 (the degree-`0` companion of `conjEndo_comm_shiftUp_δ`).  This is the crux of
 `invSESb` naturality.  No `[Finite G]`. -/
@@ -4529,11 +4508,11 @@ theorem invConnectingNaturality {A A' : Rep k G} (φ : A ⟶ A')
   -- Underlying `k`-linear maps of the two connecting morphisms `M ≫ δ⁰`.
   have hcA : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (invConnecting A H)
       = (resH0NatIso H).inv.app (shiftUp A)
-        ≫ les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl := by
+        ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl := by
     simp only [Rep.forget₂_moduleCat_map, invConnecting]; rfl
   have hcA' : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (invConnecting A' H)
       = (resH0NatIso H).inv.app (shiftUp A')
-        ≫ les_δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl := by
+        ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl := by
     simp only [Rep.forget₂_moduleCat_map, invConnecting]; rfl
   -- Underlying map of the `H¹(H, ·)` component: the genuine cohomology map.
   have hcj : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (conjQuotientHom φ H 1)
@@ -4551,8 +4530,9 @@ theorem invConnectingNaturality {A A' : Rep k G} (φ : A ⟶ A')
       = groupCohomology.map (MonoidHom.id H)
           ((Rep.resFunctor H.subtype).map (shiftUpMap φ)) 0 := rfl
   rw [hg0eq] at hnat
-  -- (b) Naturality of the LES connecting map `les_δ` for the `H`-restricted defining-SES morphism.
-  have hles := les_δ_naturality (shiftUpShortComplex_res_shortExact A H)
+  -- (b) Naturality of the LES connecting map `groupCohomology.δ` for the `H`-restricted
+  -- defining-SES morphism.
+  have hles := groupCohomology.δ_naturality (shiftUpShortComplex_res_shortExact A H)
     (shiftUpShortComplex_res_shortExact A' H)
     ((Rep.resFunctor H.subtype).mapShortComplex.map (shiftUpShortComplexHom φ)) 0 1 rfl
   have hF1 : ((Rep.resFunctor H.subtype).mapShortComplex.map (shiftUpShortComplexHom φ)).τ₁
@@ -4565,28 +4545,28 @@ theorem invConnectingNaturality {A A' : Rep k G} (φ : A ⟶ A')
     (Rep.quotientToInvariantsFunctor k H ⋙ forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map
           (shiftUpMap φ)
         ≫ ((resH0NatIso H).inv.app (shiftUp A')
-          ≫ les_δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl)
+          ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl)
       = ((Rep.quotientToInvariantsFunctor k H ⋙ forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map
             (shiftUpMap φ)
           ≫ (resH0NatIso H).inv.app (shiftUp A'))
-          ≫ les_δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl :=
+          ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl :=
         (Category.assoc _ _ _).symm
     _ = ((resH0NatIso H).inv.app (shiftUp A)
           ≫ groupCohomology.map (MonoidHom.id H)
               ((Rep.resFunctor H.subtype).map (shiftUpMap φ)) 0)
-          ≫ les_δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl :=
-        congrArg (· ≫ les_δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl) hnat
+          ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl :=
+        congrArg (· ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl) hnat
     _ = (resH0NatIso H).inv.app (shiftUp A)
           ≫ (groupCohomology.map (MonoidHom.id H)
                 ((Rep.resFunctor H.subtype).map (shiftUpMap φ)) 0
-              ≫ les_δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl) :=
+              ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl) :=
         Category.assoc _ _ _
     _ = (resH0NatIso H).inv.app (shiftUp A)
-          ≫ (les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl
+          ≫ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl
               ≫ groupCohomology.map (MonoidHom.id H) ((Rep.resFunctor H.subtype).map φ) 1) :=
         (congrArg ((resH0NatIso H).inv.app (shiftUp A) ≫ ·) hles).symm
     _ = ((resH0NatIso H).inv.app (shiftUp A)
-            ≫ les_δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl)
+            ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl)
           ≫ groupCohomology.map (MonoidHom.id H) ((Rep.resFunctor H.subtype).map φ) 1 :=
         (Category.assoc _ _ _).symm
 
@@ -4681,9 +4661,10 @@ lemma kerInflationShiftIso_hom_comp_ι_δ (A : Rep k G) (H : Subgroup G) [H.Norm
   have hE : CategoryTheory.IsIso (invSESa_δ A H (m + 1)) :=
     isIso_invSESa_δ A H (m + 1) (Nat.succ_pos m)
   have hD : CategoryTheory.IsIso
-      (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) :=
+      (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) :=
     shiftUp_δ_G_iso A (m + 1) (Nat.succ_pos m)
-  have hDmono : Mono (les_δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) :=
+  have hDmono :
+    Mono (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) :=
     @CategoryTheory.IsIso.mono_of_iso _ _ _ _ _ hD
   -- Peel the pre/post categorical isos; the trailing `invSESa_δ` cancels the `inv`
   -- exposed by `kernelIsIsoComp_inv` via `IsIso.inv_hom_id`.  Each `kernel.lift ≫ ι`
@@ -5258,12 +5239,12 @@ instance kerInflationRecMonoNatTrans_app_mono
   exact mono_comp' (kerInfShiftKerCompMono_mono A H m) inferInstance
 
 /-- **Base case of the recursion:** the inflation-kernel functor vanishes in
-degree `1`.  `inf A H 1` is a monomorphism (`infResH1_mono`), so its kernel is a
+degree `1`.  `inf A H 1` is a monomorphism (`groupCohomology.H1InfRes`), so its kernel is a
 zero object, for every `A`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — base case ker(inf ·, 1) = 0
 lemma isZero_kerInflationFunctor_obj_one (H : Subgroup G) [H.Normal] (A : Rep k G) :
     CategoryTheory.Limits.IsZero ((kerInflationFunctor (k := k) H 1).obj A) := by
-  have : Mono (inf A H 1) := infResH1_mono A H
+  have : Mono (inf A H 1) := (inferInstance : Mono (groupCohomology.H1InfRes A H).f)
   exact isZero_kernel_of_mono (inf A H 1)
 
 /-! ### The connecting map `δ` as an epimorphism onto `kernel (kerInfShiftPcat)`
@@ -5274,7 +5255,8 @@ Applying `G/H`-cohomology to the invariants SES `(b) 0 → B → A₁ᴴ → H¹
 Hᵐ(G/H, H¹(H,A)) --δ--> Hᵐ⁺¹(G/H, B) --g = kerInfShiftPcat--> Hᵐ⁺¹(G/H, A₁ᴴ)
 ```
 (`mapShortComplex₁ (invSESb_shortExact A H) (i := m) (j := m+1) rfl`), exact at the
-middle by `les_exact_at_X₁`.  Here `δ = .f`, `kerInfShiftPcat A H m = .g`, and
+middle by `groupCohomology.mapShortComplex₁_exact`.  Here `δ = .f`,
+`kerInfShiftPcat A H m = .g`, and
 `H¹(H,A) = Rep.of (conjQuotientRepresentation A H 1) = (invSESb A H).X₃`, so
 `Hᵐ(G/H, H¹(H,A)) = .X₁`.  Exactness gives `range δ = ker (kerInfShiftPcat)`, i.e.
 `δ` factors as an *epimorphism* onto the categorical kernel of `kerInfShiftPcat`.
@@ -5310,13 +5292,15 @@ lemma kerInfShiftLeftEpi_comp_ι (A : Rep k G) (H : Subgroup G) [H.Normal] (m : 
   kernel.lift_ι _ _ _
 
 /-- **`kerInfShiftLeftEpi A H m` is an epimorphism.**  From exactness of the LES
-segment at `Hᵐ⁺¹(G/H, B)` (`les_exact_at_X₁`), the map `δ` factors as an epi onto
+segment at `Hᵐ⁺¹(G/H, B)` (`groupCohomology.mapShortComplex₁_exact`), the map `δ` factors as an epi
+onto
 `kernel (kerInfShiftPcat A H m)` (`ShortComplex.Exact.epi_kernelLift`); equivalently
 `range δ = ker (kerInfShiftPcat)`.  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — δ ↠ ker(kerInfShiftPcat)
 instance kerInfShiftLeftEpi_epi (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     Epi (kerInfShiftLeftEpi A H m) :=
-  (les_exact_at_X₁ (invSESb_shortExact A H) (i := m) (j := m + 1) rfl).epi_kernelLift
+  (groupCohomology.mapShortComplex₁_exact (invSESb_shortExact A H) (i := m)
+    (j := m + 1) rfl).epi_kernelLift
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **The epimorphism `δ ↠ ker (kerInfShiftPcat)`, natural in `A`.**
@@ -5327,7 +5311,7 @@ A natural transformation between the functors `Rep k G ⥤ ModuleCat k`
 `A ↦ kernel (kerInfShiftPcat A H m)` (`= kerInfShiftKerPcatFunctor H m`), whose
 `app A` is `kerInfShiftLeftEpi A H m` (objectwise an epi by
 `kerInfShiftLeftEpi_epi`).  Naturality is the naturality of the LES connecting map
-`δ` along the SES morphism `invSESbHom φ H` (`les_δ_naturality`): the `.f`
+`δ` along the SES morphism `invSESbHom φ H` (`groupCohomology.δ_naturality`): the `.f`
 (`= δ`) component of `mapShortComplex₁` is natural, and the kernel-inclusion
 compatibility `kerInfShiftKerPcatFunctor_map_comp_ι` transports it to the kernel.
 This is the natural-in-`A` form the layer child transports across the finite-layer
@@ -5344,7 +5328,7 @@ noncomputable def kerInfShiftLeftEpiNatTrans (H : Subgroup G) [H.Normal] (m : �
     simp only [Category.assoc, kerInfShiftLeftEpi_comp_ι, kerInfShiftKerPcatFunctor_map_comp_ι,
       kerInfShiftLeftEpi_comp_ι_assoc, Functor.comp_map, groupCohomology.functor_map,
       conjQuotientFunctor_map]
-    have hnat := les_δ_naturality (invSESb_shortExact A H) (invSESb_shortExact A' H)
+    have hnat := groupCohomology.δ_naturality (invSESb_shortExact A H) (invSESb_shortExact A' H)
       (invSESbHom φ H) m (m + 1) rfl
     rw [invSESbHom_τ₃, invSESbHom_τ₁_eq_functor_map] at hnat
     exact hnat.symm

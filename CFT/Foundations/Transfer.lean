@@ -218,12 +218,12 @@ omit [Finite G] in
 /-- **`foundations:transfer` helper (b), crux degree-1 bridge**
 (`foundations-9-4-1-3-1`).  The concrete value of degree-1 corestriction on the
 trivial module `ℚ/ℤ` (`QZMod`) after transport through the low-degree
-presentation `H¹(G, ℚ/ℤ) ≅ Hom(G, ℚ/ℤ)` (`H1IsoOfIsTrivial`).
+presentation `H¹(G, ℚ/ℤ) ≅ Hom(G, ℚ/ℤ)` (`groupCohomology.H1IsoOfIsTrivial`).
 
 For a 1-cocycle `f` of the restricted trivial `H`-module (`cocycles₁
 (Rep.res H.subtype (QZMod G))`), the character of `G` obtained by applying
 corestriction `cor` to the class `H1π f` and reading it off through
-`H1IsoOfIsTrivial` is the coset sum
+`groupCohomology.H1IsoOfIsTrivial` is the coset sum
 `x ↦ Σ_{c ∈ H\G} f(c̄ · x · (c̄x)⁻¹)`, the running-coset formula defining the
 transfer.
 
@@ -237,7 +237,7 @@ identity, collapsing the value to the coset sum. -/
 -- blueprint.tex foundations:transfer (Prop., main clause), foundations:cor, foundations:H1
 theorem cor_apply_H1IsoOfIsTrivial (H : Subgroup G) [Finite H] [Finite (G ⧸ H)]
     (f : cocycles₁ (Rep.res H.subtype (QZMod (G := G)))) (x : G) :
-    (H1IsoOfIsTrivial (QZMod (G := G))).hom
+    (groupCohomology.H1IsoOfIsTrivial (QZMod (G := G))).hom
         (cor (QZMod (G := G)) H 1 (H1π (Rep.res H.subtype (QZMod (G := G))) f))
         (Additive.ofMul x)
       = ∑ q : Quotient (QuotientGroup.rightRel H),
@@ -415,7 +415,7 @@ theorem hOneQModZIsoHom_apply
     (a : Additive (Abelianization G)) :
     (hOneQModZIsoHom G).toLinearEquiv.toLinearMap w a
       = homAbelianizationAddEquiv G (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})
-          ((H1IsoOfIsTrivial (QZMod (G := G))).hom w) a := rfl
+          ((groupCohomology.H1IsoOfIsTrivial (QZMod (G := G))).hom w) a := rfl
 
 set_option backward.isDefEq.respectTransparency false in
 open groupCohomology in
@@ -460,7 +460,7 @@ theorem cor_hOne_eq_precomp_ver (H : Subgroup G) [H.FiniteIndex] [Finite H]
   rw [hOneQModZIsoHom_apply]
   -- The degree-1 character of `H` behind the H-side presentation.
   set χ : Additive H →+ (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) :=
-    (H1IsoOfIsTrivial (QZMod (G := H))).hom
+    (groupCohomology.H1IsoOfIsTrivial (QZMod (G := H))).hom
       (H1π (Rep.res H.subtype (QZMod (G := G))) f) with hχ
   -- Coset-sum matchup, read multiplicatively through `ψ = (homAb χ).toMultiplicativeRight`.
   have h1 := congrArg Multiplicative.toAdd
@@ -811,18 +811,18 @@ omit [Finite G] in
 `cor_apply_H1IsoOfIsTrivial`, but for restriction along `H ↪ G`.  Restriction
 `res = groupCohomology.map H.subtype (𝟙 _)`; its degree-1 action on a 1-cocycle
 `f` of the trivial `G`-module `ℚ/ℤ` (`QZMod`), read off through
-`H1IsoOfIsTrivial`, is the precomposition `s ↦ f (H.subtype s)` — no coset-sum
+`groupCohomology.H1IsoOfIsTrivial`, is the precomposition `s ↦ f (H.subtype s)` — no coset-sum
 bookkeeping (contrast the transfer).  The proof is the Mathlib `H1π`/`map`
 naturality square `H1π_comp_map_apply` together with `coe_mapCocycles₁`
 (the degree-1 induced map is precomposition with `H.subtype` on tuples). -/
 -- blueprint.tex foundations:res (Def. 1.14), foundations:H1
 theorem res_apply_H1IsoOfIsTrivial (H : Subgroup G) [Finite H] [Finite (G ⧸ H)]
     (f : cocycles₁ (QZMod (G := G))) (s : ↥H) :
-    (H1IsoOfIsTrivial (QZMod (G := H))).hom
+    (groupCohomology.H1IsoOfIsTrivial (QZMod (G := H))).hom
         (res (QZMod (G := G)) H 1 (H1π (QZMod (G := G)) f))
         (Additive.ofMul s)
       = (f : G → (QZMod (G := G)).V) (H.subtype s) := by
-  change (H1IsoOfIsTrivial (QZMod (G := H))).hom
+  change (groupCohomology.H1IsoOfIsTrivial (QZMod (G := H))).hom
       (groupCohomology.map H.subtype (𝟙 _) 1 (H1π (QZMod (G := G)) f))
       (Additive.ofMul s) = _
   rw [H1π_comp_map_apply]
@@ -841,7 +841,7 @@ of the transfer is replaced by plain precomposition with `H ↪ G`.  Proof route
 the degree-1 `homologyMap`/`H1π`/`isoCocycles₁` bridge for
 `cochainsMap H.subtype (𝟙 _)`, whose 1-cochain action is precomposition
 `f ↦ f ∘ (H.subtype on tuples)`; on the trivial module this reads off through
-`H1IsoOfIsTrivial` as `φ ↦ φ ∘ (H ↪ G)`.  Deferred to `finrec-4-5-2-1-1`. -/
+`groupCohomology.H1IsoOfIsTrivial` as `φ ↦ φ ∘ (H ↪ G)`.  Deferred to `finrec-4-5-2-1-1`. -/
 -- blueprint.tex foundations:res (Def. 1.14), foundations:H1
 theorem res_hOne_eq_precomp_incl (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
     (hOneQModZIsoHom H).toLinearEquiv.toLinearMap ∘ₗ (res (QZMod (G := G)) H 1).hom

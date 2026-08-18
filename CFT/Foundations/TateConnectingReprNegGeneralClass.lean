@@ -18,7 +18,7 @@ on `S.X₁` and its cocycle proof
 `hx' = negDegSeamPullback_isCocycle hS n x hx` were built in
 `CFT.Foundations.TateConnectingReprNegGeneral`.  Here we prove the class-level
 identity that the abstract Tate connecting homomorphism
-`tateδ hS (Int.negSucc (n+1))` sends the negative-degree Tate class
+`TateCohomology.δ hS (Int.negSucc (n+1))` sends the negative-degree Tate class
 `tateNegClass S.X₃ (n+1) x hx` to `tateNegClass S.X₁ n x' hx'`.
 
 This is the general-degree analogue of `CFT.Cup.tateδ_tateNegOneClass` /
@@ -32,7 +32,7 @@ This is the general-degree analogue of `CFT.Cup.tateδ_tateNegOneClass` /
 
 The comparison-iso intertwining square
 `CFT.Foundations.tateδ_comp_isoGroupHomology`
-identifies `tateδ hS (Int.negSucc (n+1))`, transported through the
+identifies `TateCohomology.δ hS (Int.negSucc (n+1))`, transported through the
 representative isomorphisms `tateCohomologyIsoGroupHomology`, with Mathlib's
 ordinary group-homology connecting map `groupHomology.δ hS (n+1) n`.  Applying
 that square to `tateNegClass S.X₃ (n+1) x hx` reduces the whole identity, after
@@ -151,7 +151,7 @@ theorem groupHomologyδ_π_reduceCycle
 /-- **Class-level Tate connecting-map identity at general negative degree**
 (blueprint.tex `cup:tate-explicit` Prop. 2.14 case `p ≤ -2`;
 `foundations:dim-shift`).  The abstract Tate connecting homomorphism
-`tateδ hS (Int.negSucc (n+1))` sends the negative-degree Tate class of the
+`TateCohomology.δ hS (Int.negSucc (n+1))` sends the negative-degree Tate class of the
 complete-resolution cocycle `x` on `S.X₃` to the negative-degree Tate class of
 the seam-shifted cochain `x' = negDegSeamPullback hS n x hx` on `S.X₁`.
 
@@ -160,7 +160,7 @@ This completes the general-degree analogue of `CFT.Cup.tateδ_tateNegOneClass` /
 recipe consumed by `CFT.Cup.tateδ_shiftDown_tateNegClass`. -/
 theorem tateδ_tateNegClass [NeZero n]
     (hx : IsCompleteResolutionCocycle S.X₃ (n + 1) x) :
-    (tateδ hS (Int.negSucc (n + 1))).hom (tateNegClass S.X₃ (n + 1) x hx)
+    (TateCohomology.δ hS (Int.negSucc (n + 1))).hom (tateNegClass S.X₃ (n + 1) x hx)
       = tateNegClass S.X₁ n (negDegSeamPullback hS n x hx)
           (negDegSeamPullback_isCocycle hS n x hx) := by
   have hi : (Int.negSucc (n + 1) : ℤ) = -((n : ℤ) + 2) := by
@@ -197,11 +197,11 @@ theorem tateδ_tateNegClass [NeZero n]
           (negDegSeamPullback_isCocycle hS n x hx)))) = _
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.inv_hom_id, ModuleCat.hom_id,
       LinearMap.id_apply]
-  -- now `happ : π (reduceCycle X₁) = e₁.hom (tateδ … (tateNegClass X₃))`; rewrite the
+  -- now `happ : π (reduceCycle X₁) = e₁.hom (TateCohomology.δ … (tateNegClass X₃))`; rewrite the
   -- LHS through `htgt` and cancel the iso `e₁`.
   rw [← htgt] at happ
-  -- `happ : e₁.hom (tateNegClass X₁) = e₁.hom (tateδ … (tateNegClass X₃))`; cancel `e₁`.
-  set w := (tateδ hS (Int.negSucc (n + 1))).hom (tateNegClass S.X₃ (n + 1) x hx) with hw
+  -- `happ : e₁.hom (tateNegClass X₁) = e₁.hom (TateCohomology.δ … (tateNegClass X₃))`; cancel `e₁`.
+  set w := (TateCohomology.δ hS (Int.negSucc (n + 1))).hom (tateNegClass S.X₃ (n + 1) x hx) with hw
   set y := tateNegClass S.X₁ n (negDegSeamPullback hS n x hx)
     (negDegSeamPullback_isCocycle hS n x hx) with hy
   have hcancel : ∀ z, e₁.inv.hom (e₁.hom.hom z) = z := by
@@ -224,7 +224,7 @@ RHS (which is phrased with the arbitrary-section pullback), we prove here the
 canonical analogues of `groupHomologyδ_π_reduceCycle` and `tateδ_tateNegClass`,
 specialised to the only complex where the canonical family lives,
 `shiftDownShortComplex A`.  Both canonical classes equal the same
-section-independent `tateδ …`, giving the bridge equality downstream. -/
+section-independent `TateCohomology.δ …`, giving the bridge equality downstream. -/
 
 section NegDegSeamCanonClass
 
@@ -316,14 +316,14 @@ degree** (blueprint.tex `cup:tate-explicit` Prop. 2.14 case `p ≤ -2`;
 `foundations:dim-shift`; route-(i) decision `PP-ROUTE-CANONICAL-DECISION.md`,
 `FACESUM-REFUTATION.md`).  The canonical (section-FREE) analogue of
 `tateδ_tateNegClass`, specialised to `shiftDownShortComplex A`: the abstract
-Tate connecting homomorphism `tateδ … (Int.negSucc (n+1))` sends the
+Tate connecting homomorphism `TateCohomology.δ … (Int.negSucc (n+1))` sends the
 negative-degree Tate class of `x` on `A` to the Tate class of the *canonical*
 seam-shifted cochain `negDegSeamPullbackCanon A n x hx` on `shiftDown A`.  Mirror
 of `tateδ_tateNegClass` using the canonical snake `groupHomologyδ_π_reduceCycle_canon`. -/
 theorem tateδ_tateNegClass_canon (A : Rep k G) (n : ℕ) [NeZero n]
     (x : Rep.EquivariantValueFun A (Fin (n + 2) → G))
     (hx : IsCompleteResolutionCocycle A (n + 1) x) :
-    (tateδ (shiftDownShortComplex_shortExact A) (Int.negSucc (n + 1))).hom
+    (TateCohomology.δ (shiftDownShortComplex_shortExact A) (Int.negSucc (n + 1))).hom
         (tateNegClass A (n + 1) x hx)
       = tateNegClass (shiftDownShortComplex A).X₁ n (negDegSeamPullbackCanon A n x hx)
           (negDegSeamPullbackCanon_isCocycle A n x hx) := by
@@ -360,7 +360,7 @@ theorem tateδ_tateNegClass_canon (A : Rep k G) (n : ℕ) [NeZero n]
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.inv_hom_id, ModuleCat.hom_id,
       LinearMap.id_apply]
   rw [← htgt] at happ
-  set w := (tateδ (shiftDownShortComplex_shortExact A) (Int.negSucc (n + 1))).hom
+  set w := (TateCohomology.δ (shiftDownShortComplex_shortExact A) (Int.negSucc (n + 1))).hom
     (tateNegClass A (n + 1) x hx) with hw
   set y := tateNegClass (shiftDownShortComplex A).X₁ n (negDegSeamPullbackCanon A n x hx)
     (negDegSeamPullbackCanon_isCocycle A n x hx) with hy

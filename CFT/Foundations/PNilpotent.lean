@@ -78,25 +78,12 @@ theorem IsPPrimary.isPGroup_multiplicative {A : Type*} [AddCommGroup A]
 
 variable (p)
 
-section Invariants
-
-variable (G A : Type*) [Group G] [AddCommGroup A] [DistribMulAction G A]
-
-/-- Orbit counting for a finite `p`-primary module: `#A ≡ #Aᴳ (mod p)`.
-This is a thin re-export of `IsPGroup.card_modEq_card_fixedPoints` specialised
-to the `G`-action on `A`.
--- blueprint.tex foundations:p-nilpotent (Prop): `#A ≡ #Aᴳ (mod p)`. -/
-theorem card_modEq_card_fixedPoints [Fact p.Prime] [Finite G] (hG : IsPGroup p G) [Finite A] :
-    Nat.card A ≡ Nat.card (MulAction.fixedPoints G A) [MOD p] :=
-  hG.card_modEq_card_fixedPoints A
-
-end Invariants
-
 section InvariantForm
 
 variable {p}
 variable {G A : Type*} [Group G] [Finite G] [AddCommGroup A] [DistribMulAction G A]
 
+omit [Finite G] in
 /-- **Invariant form, finite case.** For a finite `p`-group `G` and a *finite*
 `p`-primary `G`-module `A`: if the `G`-invariants are trivial then `A` is
 trivial. Proved by orbit counting: `#A` is a power of `p`, congruent mod `p` to
@@ -119,7 +106,7 @@ theorem subsingleton_of_subsingleton_fixedPoints_of_finite
     exact this
   -- combine with the orbit count.
   have hmod : Nat.card A ≡ 1 [MOD p] := by
-    have := card_modEq_card_fixedPoints p G A hG
+    have := hG.card_modEq_card_fixedPoints A
     rwa [hfix] at this
   obtain ⟨n, hn⟩ := hcardA
   -- `p ^ n ≡ 1 (mod p)` forces `n = 0`, hence `#A = 1`.
@@ -414,6 +401,7 @@ section CoinvariantForm
 variable {p}
 variable {G A : Type*} [Group G] [Finite G] [AddCommGroup A] [DistribMulAction G A]
 
+omit [Finite G] in
 /-- **Coinvariant form** (requires `A` finite). For a finite `p`-group `G` and a
 *finite* `p`-primary `G`-module `A`: the coinvariants `A_G` are trivial iff `A`
 is trivial.

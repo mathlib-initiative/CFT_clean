@@ -75,8 +75,9 @@ commutes.  This holds because `cor` is `homologyMap` of the cochain morphism
 into `corShiftUpShortComplexHom`; the claim is then the general
 `HomologicalComplex.HomologySequence.δ_naturality` for that morphism. -/
 theorem cor_les_δ_shiftUp (A : Rep k G) (H : Subgroup G) [Fintype (G ⧸ H)] (n : ℕ) :
-    les_δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl ≫ cor A H (n + 1)
-      = cor (shiftUp A) H n ≫ les_δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl := by
+    groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl ≫ cor A H (n + 1)
+      = cor (shiftUp A) H n ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
+        by
   rw [cor, cor]
   exact HomologicalComplex.HomologySequence.δ_naturality
     (corShiftUpShortComplexHom A H)
@@ -112,8 +113,8 @@ general form of `cor_les_δ_shiftUp`; the proof is again
 `HomologicalComplex.HomologySequence.δ_naturality` for `corShortComplexHom`. -/
 theorem cor_les_δ (S : ShortComplex (Rep k G)) (hS : S.ShortExact) (H : Subgroup G)
     [Fintype (G ⧸ H)] (n j : ℕ) (hij : n + 1 = j) :
-    les_δ (hS.map_of_exact (Rep.resFunctor H.subtype)) n j hij ≫ cor S.X₁ H j
-      = cor S.X₃ H n ≫ les_δ hS n j hij := by
+    groupCohomology.δ (hS.map_of_exact (Rep.resFunctor H.subtype)) n j hij ≫ cor S.X₁ H j
+      = cor S.X₃ H n ≫ groupCohomology.δ hS n j hij := by
   rw [cor, cor]
   exact HomologicalComplex.HomologySequence.δ_naturality
     (corShortComplexHom S H)

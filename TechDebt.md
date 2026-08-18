@@ -10,7 +10,7 @@ tracker, and it is generated.
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-Last updated: **2026-08-18** (Lean `v4.34.0-rc1`, Mathlib master `e0c7e5b5`, after PR #5).
+Last updated: **2026-08-18** (Lean `v4.34.0-rc1`, Mathlib master `e0c7e5b5`, after PR #6).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -94,12 +94,16 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
 2. **Snapshot before any bulk rewrite of uncommitted work** (`tar czf`, or commit to a branch).
    Git is only a safety net for work that is already in it.
 3. **For a handful of known sites, edit them individually.** A global sweep to fix 3 lines is a
-   bad trade — the sweep, not the sites, is where the risk is.
-4. **Validate a bulk repair against one known-good example and require an exact match** before
+   bad trade — the sweep, not the sites, is where the risk is. This rule has now been broken twice,
+   both times on a "tidy-up" that looked purely cosmetic (Part III §F1, §F9). Cosmetic is a
+   property of the *intent*, never of the transform.
+4. **Know which constructs are idempotent before collapsing them.** `simp`/`dsimp`/`unfold` lists
+   are sets; `rw`/`erw` lists are sequences where repetition is meaningful.
+5. **Validate a bulk repair against one known-good example and require an exact match** before
    letting it touch anything else.
-5. **Verify by census, not by green build.** A build can pass while code has silently vanished;
+6. **Verify by census, not by green build.** A build can pass while code has silently vanished;
    compare per-file declaration counts against a known-good baseline.
-6. **Prefer a mechanical pass + compiler adjudication over agent-per-file edits.** One careful
+7. **Prefer a mechanical pass + compiler adjudication over agent-per-file edits.** One careful
    scripted rename that the compiler checks is more reliable than N independent editors.
 
 ## 4. Verification discipline
@@ -158,19 +162,21 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
 1. **Census with comments stripped, and distrust the raw grep.** `cochainComplex` looked like it
    had ~25 users; every one was `.cochainComplex`, an unrelated field of Mathlib's
    `CochainComplex.ConnectData`. It had **zero**.
-2. **Rename in code only, from a frozen copy** (§3 rule 1). Match on
+2. **Delete the declaration first, then rename the call sites.** A rename pass matches the
+   declaration's own name too, so renaming first turns the definition into a self-reference.
+3. **Rename in code only, from a frozen copy** (§3 rule 1). Match on
    *not-preceded-by-dot-or-word-char, not-followed-by-word-char* so longer identifiers and field
    accesses are untouched.
-3. **Docstrings need judgement, not a regex.** Prose that *contrasts* the alias with the Mathlib
+4. **Docstrings need judgement, not a regex.** Prose that *contrasts* the alias with the Mathlib
    name goes vacuous the moment they become the same name — one such line became the tautology
    `X = X`. Reword by hand; see §5.
-4. **Expect line-length fallout** when the Mathlib name is longer (+5 chars pushed 4 lines past the
+5. **Expect line-length fallout** when the Mathlib name is longer (+5 chars pushed 4 lines past the
    100-column limit).
-5. **Check imports last, and usually there is nothing to do**: any file that could elaborate the
+6. **Check imports last, and usually there is nothing to do**: any file that could elaborate the
    alias already reached the Mathlib module transitively.
-6. **Delete companion `_def` lemmas too.** A `rfl` lemma restating Mathlib's own definitional
+7. **Delete companion `_def` lemmas too.** A `rfl` lemma restating Mathlib's own definitional
    unfolding is the same duplication in another costume.
-7. **Keep what is not an alias.** Partial applications that fix project-specific arguments are
+8. **Keep what is not an alias.** Partial applications that fix project-specific arguments are
    definitions, not renames — the fixed argument *is* the meaning. The tracker's "look-alikes"
    table names the ones already vetted.
 
@@ -367,6 +373,46 @@ by-product, and what remains is precise enough to test one declaration at a time
 hand-judge the docstrings → expect line-length fallout → check imports last (none were needed
 here: any file that could elaborate the alias already reached Mathlib transitively).
 
+### C4. Deleting thin aliases — round 2: the sweep (2026-08-18)
+
+Retired **22 declarations across 9 modules** (21 aliases + `card_modEq_card_fixedPoints`),
+repointing every user at the Mathlib spelling, and deleted
+`CFT/Foundations/LowDegree.lean` outright (it contained nothing but four aliases). ~1,000 call
+sites; 40 files; cold build clean.
+
+| alias | → Mathlib | sites |
+|---|---|---:|
+| `fixedRep` | `Rep.quotientToInvariants` | 433 |
+| `tateδ` | `TateCohomology.δ` | 109 code + 102 doc |
+| `les_δ` | `groupCohomology.δ` | 235 |
+| `infTransEquiv` | `QuotientGroup.quotientQuotientEquivQuotient` | 99 |
+| `tateCohomology`, `tateCohomologyFunctor` | shadowed Mathlib names — **deletion alone repointed every bare use** | 7 qualified sites only |
+| `H0Iso`,`H1Iso`,`H2Iso`,`H1IsoOfIsTrivial` | `groupCohomology.*` | module deleted |
+| `les_exact_at_X₁₂₃`, `les_δ_naturality` | `groupCohomology.mapShortComplex*_exact`, `δ_naturality` | 9 |
+| `infResH1{,_exact,_mono}` | `groupCohomology.H1InfRes*` | file-local |
+| `homology`, `homologyZeroIso` | `groupHomology`, `groupHomology.H0Iso` | 5 |
+| `ModelGroup`, `modelMulEquiv`, `modelCarrierEquiv` | `Shrink.{0}`, `Shrink.mulEquiv`, `Shrink.linearEquiv` | 44 |
+| `tate_exact₁`, `tate_exact₃`, `tateδ_naturality` | `TateCohomology.*` | 20 |
+
+**Three findings that changed the plan:**
+
+1. **Several "aliases" are `Finite`→`Fintype` adapters, not duplicates.** Mathlib's Tate API binds
+   `[Fintype G]`; these bind `[Finite G]` and pin `Fintype.ofFinite`. That is real content.
+   `tateCohomologyIsoGroupCohomology`, `tateCohomologyIsoGroupHomology` and `tateNegIsoHomology`
+   (43 users) were all rescued from the queue by verification.
+2. **A name that *shadows* an identical Mathlib name is the cheapest possible case** — delete the
+   declaration and every bare use re-resolves upward, with no call-site edit. But it changes
+   instance selection: `card_smul_tateCohomology` then needed
+   `attribute [local instance 10000] Fintype.ofFinite` in a narrow `section`, and the failure
+   surfaced only as a `whnf` heartbeat timeout, never as a name error.
+3. **Dot-notation is sugar, so prefer the qualified name.** `fixedRep A U` unfolds to
+   `A.quotientToInvariants U`, which looks like it needs a 433-site parse-and-rewrite; it is
+   really the plain token `Rep.quotientToInvariants` and stays a safe rename.
+
+**Method addition to §7:** *delete the declaration first, then rename the call sites.* Renaming
+first also renames the declaration's own name, briefly producing a self-referential
+`abbrev Rep.quotientToInvariants … := A.quotientToInvariants U`.
+
 ## D. Infrastructure
 
 - **The tracker** (`dashboard/`): `generate.py` re-scans the tree, computes dependency levels and
@@ -461,6 +507,54 @@ have produced a spurious diff, and reviewers would have learned to ignore tracke
 Sort every collection with a total key (add the name as final tiebreaker), and prove it: run twice,
 and under several `PYTHONHASHSEED` values, and diff. The only permitted variation is an explicit
 timestamp.
+
+### F8. Re-making a documented trap in a fresh tool (2026-08-18)
+
+A new declaration-deleting tool walked up from a declaration over `@[...]`, `--` comments and the
+docstring — checking `startswith("--")` **before** `endswith("-/")`. This repo's docstrings
+routinely end on a line like `-- blueprint.tex … -/`, so the walker stepped *into* the docstring,
+deleted from there down, and orphaned the `/--` opener. Exactly Part II §9 trap 2 — a trap I had
+already hit twice, written up, and put in this file.
+
+**Why it recurred:** the write-up lived in the *field notes*, and I consulted the field notes when
+reasoning about Lean, not when writing a Python walker. Knowledge filed under the wrong task does
+not fire.
+
+**Rule:** when a trap concerns *tooling*, the guard belongs in the tool, at the line it governs —
+a note in a document does not fire while you are writing Python. Before writing any new code that
+parses Lean structure, re-read Part II §9; it is a checklist for tool authors, not background
+reading. (The build caught this one in seconds; the cost was small only by luck.)
+
+**Postscript, same session:** it happened *again* within the hour — placing an `omit [Finite G] in`
+between a docstring and its theorem, which is trap 1 of the very same list. Two different traps
+from one checklist, both re-made while writing tooling rather than Lean. The helper scripts now
+enforce both placements in code.
+
+### F9. A "tidy-up" that changed proofs: deduping `rw` lists (2026-08-18)
+
+A review found 3 tactic lists where the alias rename had produced a literally repeated token
+(`simp only [X, X]`). Fixing them, I ran a blanket pass collapsing consecutive duplicates in every
+bracketed tactic list — **258 lists across 73 files**. `simp`/`dsimp`/`unfold` sets are idempotent
+so those were harmless, but **`rw [h, h]` rewrites twice**: collapsing it changes the proof. 28
+errors.
+
+Recovery took four passes and was messier than the damage: restoring repetitions from `HEAD` by
+*content* over-fired (a file containing both `rw [X]` and `rw [X, X]` had every `rw [X]` inflated),
+then a per-error heuristic removed some that `HEAD` legitimately had. The audit that finally settled
+it compared each tactic line against `renamed(HEAD line)` and asked whether the current form is its
+dedupe — leaving exactly 2 differences, both duplicates *created* by the rename and correctly
+collapsed.
+
+**Why:** the fix was scoped to the tool's convenience (all bracketed lists) rather than to the
+problem (3 known sites). Rule §3.3 — *for a handful of known sites, edit them individually* —
+already said not to do this; the count was 3.
+
+**Rules:**
+- **A "tidy" transform is a semantic transform until proven otherwise.** Repetition in `rw`/`erw`
+  is meaningful; only set-like tactics (`simp`, `dsimp`, `unfold`) are idempotent.
+- **When reverting a bulk edit, align by position, not by content.** Content matching silently
+  conflates identical lines elsewhere in the file — that is what turned a 28-error problem into a
+  four-round hunt.
 
 ---
 

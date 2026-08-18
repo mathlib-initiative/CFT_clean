@@ -25,8 +25,8 @@ part of the blueprint (`sec:foundations`):
 
 ## Scope and status
 
-Only the **finite-group** statements are stated here, over the finite-group Tate
-cohomology `CFT.Foundations.tateCohomology` (Mathlib's `tateComplex`). The
+Only the **finite-group** statements are stated here, over Mathlib's
+finite-group Tate cohomology `tateCohomology` (built on `tateComplex`). The
 **profinite** claims of these two blueprint nodes — that `Hⁿ(G, A)` (`n ≥ 1`) is
 torsion for profinite `G`, and prime-to-order vanishing for profinite `G` in
 degrees `i ≥ 1` — are proved in the blueprint by passing to the colimit over
@@ -145,6 +145,12 @@ theorem index_smul_tateCohomology (A : Rep k G) {U : Subgroup G} [Finite U] (n :
   have hx := congrArg (fun f : tateCohomology A n ⟶ tateCohomology A n => f.hom x) hcomp
   simpa using hx.symm
 
+section
+-- `Fintype.ofFinite` needs priority here: the `⊥` subgroup argument has a competing
+-- global `Fintype` instance, and Mathlib's Tate API binds `[Fintype G]` where this
+-- file binds `[Finite G]`. Same precedent as `TateChangeOfGroup.lean:569`.
+attribute [local instance 10000] Fintype.ofFinite
+
 /-- **`#G` annihilates Tate cohomology** (finite `G`): the order of `G`
 annihilates `Ĥⁿ(G, A)` for every `n ∈ ℤ`. This is the special case `U = ⊥` of
 `index_smul_tateCohomology`, since `[G : ⊥] = #G` and `Ĥⁿ(1, A) = 0`. -/
@@ -156,6 +162,8 @@ theorem card_smul_tateCohomology (A : Rep k G) (n : ℤ) (x : tateCohomology A n
     isZero_tateCohomology_of_subsingleton _ n
   have h := index_smul_tateCohomology A (U := (⊥ : Subgroup G)) n hbot x
   rwa [Subgroup.index_bot, Nat.card_eq_fintype_card] at h
+
+end
 
 set_option linter.unusedFintypeInType false in
 /-- **Higher cohomology is torsion** (finite `G`): every element of the ordinary
@@ -245,8 +253,8 @@ theorem isZero_tateCohomology_of_primeToOrder_bijective (A : Rep k G)
       simp
     rw [hfun]; exact hbij
   -- Apply the (additive) `n`-th Tate cohomology functor.
-  have : (tateCohomologyFunctor (k := k) (G := G) i).Additive := by
-    unfold tateCohomologyFunctor _root_.tateCohomologyFunctor
+  have : (tateCohomologyFunctor (R := k) (G := G) i).Additive := by
+    unfold _root_.tateCohomologyFunctor
     infer_instance
   have : IsIso ((tateCohomologyFunctor i).map (m • 𝟙 A : A ⟶ A)) := inferInstance
   have hmap : (tateCohomologyFunctor i).map (m • 𝟙 A : A ⟶ A)

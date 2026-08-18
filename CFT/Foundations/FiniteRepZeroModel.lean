@@ -43,30 +43,15 @@ section Model
 
 variable {k Γ : Type u} [CommRing k] [Group Γ] [Fintype Γ]
 
-/-- The `Type 0` model group of a finite group `Γ`: `Shrink.{0} Γ`.  It is a
-finite group (transferred structure from `Mathlib/Algebra/Group/Shrink.lean`),
-and `e := (Shrink.mulEquiv).symm : Γ ≃* Shrink.{0} Γ` is the model isomorphism. -/
-abbrev ModelGroup (Γ : Type u) [Group Γ] [Fintype Γ] : Type := Shrink.{0} Γ
-
-/-- The `Shrink`-transported multiplicative equivalence `Γ₀ ≃* Γ`. -/
-noncomputable abbrev modelMulEquiv (Γ : Type u) [Group Γ] [Fintype Γ] :
-    ModelGroup Γ ≃* Γ :=
-  (Shrink.mulEquiv : ModelGroup Γ ≃* Γ)
-
-noncomputable instance : Fintype (ModelGroup Γ) :=
-  Fintype.ofEquiv Γ (modelMulEquiv Γ).symm.toEquiv
+noncomputable instance : Fintype (Shrink.{0} Γ) :=
+  Fintype.ofEquiv Γ (Shrink.mulEquiv.{0} (α := Γ)).symm.toEquiv
 
 /-- The model group isomorphism `e : Γ ≃* Γ₀`. -/
 noncomputable abbrev modelGroupEquiv (Γ : Type u) [Group Γ] [Fintype Γ] :
-    Γ ≃* ModelGroup Γ :=
-  (modelMulEquiv Γ).symm
+    Γ ≃* Shrink.{0} Γ :=
+  (Shrink.mulEquiv.{0} (α := Γ)).symm
 
 variable (A : Rep k Γ) [Small.{0} A.V]
-
-/-- The cross-universe `ℤ`-linear carrier equivalence
-`Shrink.linearEquiv ℤ A.V : Shrink.{0} A.V ≃ₗ[ℤ] A.V`. -/
-noncomputable abbrev modelCarrierEquiv : Shrink.{0} A.V ≃ₗ[ℤ] A.V :=
-  Shrink.linearEquiv ℤ A.V
 
 /-- Restriction of a `k`-linear endomorphism to a `ℤ`-linear endomorphism, as a
 monoid homomorphism of endomorphism monoids (composition and identity are
@@ -80,12 +65,12 @@ def resℤEnd : Module.End k A.V →* Module.End ℤ A.V where
 `A.ρ ∘ e.symm` (restricted to `ℤ`) by the cross-universe carrier equivalence
 `Shrink.linearEquiv ℤ A.V`.  Assembled from monoid homomorphisms so that
 `map_one`/`map_mul` are inherited. -/
-noncomputable def modelρ : Representation ℤ (ModelGroup Γ) (Shrink.{0} A.V) :=
-  ((modelCarrierEquiv A).symm.conjRingEquiv.toRingHom.toMonoidHom).comp
-    ((resℤEnd A).comp (A.ρ.comp (modelMulEquiv Γ).toMonoidHom))
+noncomputable def modelρ : Representation ℤ (Shrink.{0} Γ) (Shrink.{0} A.V) :=
+  ((Shrink.linearEquiv.{0} ℤ A.V).symm.conjRingEquiv.toRingHom.toMonoidHom).comp
+    ((resℤEnd A).comp (A.ρ.comp (Shrink.mulEquiv.{0} (α := Γ)).toMonoidHom))
 
 /-- The Type-0 `ℤ`-model `A₀ : Rep ℤ Γ₀` of `A : Rep k Γ`. -/
-noncomputable def ModelRep : Rep ℤ (ModelGroup Γ) := Rep.of (modelρ A)
+noncomputable def ModelRep : Rep ℤ (Shrink.{0} Γ) := Rep.of (modelρ A)
 
 @[simp] lemma ModelRep_V : (ModelRep A).V = Shrink.{0} A.V := rfl
 
@@ -93,10 +78,10 @@ noncomputable def ModelRep : Rep ℤ (ModelGroup Γ) := Rep.of (modelρ A)
 
 /-- The action of the model representation, described via conjugation:
 `ρ₀ g₀ = φ.symm (A.ρ (e.symm g₀) (φ x))` where `φ = Shrink.linearEquiv ℤ A.V`. -/
-lemma modelρ_apply (g₀ : ModelGroup Γ) (x : Shrink.{0} A.V) :
+lemma modelρ_apply (g₀ : Shrink.{0} Γ) (x : Shrink.{0} A.V) :
     (modelρ A) g₀ x =
-      (modelCarrierEquiv A).symm (A.ρ (modelMulEquiv Γ g₀)
-        ((modelCarrierEquiv A) x)) := by
+      (Shrink.linearEquiv.{0} ℤ A.V).symm (A.ρ (Shrink.mulEquiv.{0} (α := Γ) g₀)
+        ((Shrink.linearEquiv.{0} ℤ A.V) x)) := by
   rfl
 
 end Model

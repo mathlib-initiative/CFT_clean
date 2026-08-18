@@ -309,8 +309,8 @@ For a group isomorphism `e : H₁ ≃* H₂`, a short exact sequence `S₂` of
 three component coefficient isomorphisms `φ₁, φ₂, φ₃` intertwining the maps of
 `S₂` — restricted along `e` — with those of `S₁`), the compatible-pair transport
 `tateCohomologyIsoOfCompatiblePair e φ _` commutes with the Tate connecting
-homomorphism `tateδ` of the two long exact sequences:
-`(iso φ₃ i).hom ≫ tateδ hS₁ i = tateδ hS₂ i ≫ (iso φ₁ (i+1)).hom`.
+homomorphism `TateCohomology.δ` of the two long exact sequences:
+`(iso φ₃ i).hom ≫ TateCohomology.δ hS₁ i = TateCohomology.δ hS₂ i ≫ (iso φ₁ (i+1)).hom`.
 
 This is the δ-leg analogue of
 `tateCohomologyIsoOfCompatiblePair_naturality` (the coefficient-map leg). It is
@@ -319,7 +319,7 @@ proved by assembling the three chain isomorphisms
 Tate cochain complexes and invoking the general connecting-map naturality
 `HomologicalComplex.HomologySequence.δ_naturality`.  The profinite Tate-δ
 naturality (`profinite-cohom-5-2-1-1`) consumes this for the compatible pair
-`(infTransEquiv V U hVU).symm`, `infTransCoeffIso`. -/
+`(QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm`, `infTransCoeffIso`. -/
 -- blueprint.tex foundations:tate-les (Thm. 1.12); profinite-cohom:tate-les-mathlib
 theorem tateCohomologyIsoOfCompatiblePair_δ_naturality (e : H₁ ≃* H₂)
     {S₁ : ShortComplex (Rep k H₁)} {S₂ : ShortComplex (Rep k H₂)}
@@ -330,8 +330,8 @@ theorem tateCohomologyIsoOfCompatiblePair_δ_naturality (e : H₁ ≃* H₂)
     (h₁₂ : (Rep.resFunctor e.toMonoidHom).map S₂.f ≫ φ₂.hom = φ₁.hom ≫ S₁.f)
     (h₂₃ : (Rep.resFunctor e.toMonoidHom).map S₂.g ≫ φ₃.hom = φ₂.hom ≫ S₁.g)
     (i : ℤ) :
-    (tateCohomologyIsoOfCompatiblePair e φ₃ i).hom ≫ tateδ hS₁ i
-      = tateδ hS₂ i ≫ (tateCohomologyIsoOfCompatiblePair e φ₁ (i + 1)).hom := by
+    (tateCohomologyIsoOfCompatiblePair e φ₃ i).hom ≫ TateCohomology.δ hS₁ i
+      = TateCohomology.δ hS₂ i ≫ (tateCohomologyIsoOfCompatiblePair e φ₁ (i + 1)).hom := by
   -- The morphism of short complexes of Tate complexes induced by the pair.
   let Ψ : S₂.map (tateComplexFunctor k H₂) ⟶ S₁.map (tateComplexFunctor k H₁) :=
     ShortComplex.homMk

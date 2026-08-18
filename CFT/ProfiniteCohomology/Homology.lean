@@ -24,12 +24,15 @@ Throughout `G` is finite (the blueprint states this subsection for finite `G`).
 
 ## Nodes
 
-* `CFT.ProfiniteCohomology.homology` — the `n`-th group homology
-  `Hₙ(G, A) = Hₙ((P• ⊗ A)_G)`. Thin wrapper over `groupHomology`.
+The blueprint's homology nodes are used directly from Mathlib, with no CFT-side
+wrapper:
+
+* `groupHomology A n` — the `n`-th group homology `Hₙ(G, A) = Hₙ((P• ⊗ A)_G)`.
   -- blueprint.tex profinite-cohom:homology (Def. 7.4)
 
-* `CFT.ProfiniteCohomology.homologyZeroIso` — `H₀(G, A) ≅ A_G` (coinvariants),
-  the degree-zero clause of the definition. Reuse of `groupHomology.H0Iso`.
+* `groupHomology.H0Iso` — `H₀(G, A) ≅ A_G` (coinvariants), the degree-zero
+  clause of the definition.
+  -- blueprint.tex profinite-cohom:homology (Rmk. 7.5: `H₀ = A_G`)
 
 * `CFT.ProfiniteCohomology.tateNegIsoHomology` — for `n ≥ 1`, the natural
   identification `Ĥ^{-n-1}(G, A) ≅ Hₙ(G, A)` of the modified homology with
@@ -57,20 +60,6 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
-/-- Group homology `Hₙ(G, A) = Hₙ((P• ⊗ A)_G)` of a `k`-linear `G`-representation
-`A`, defined as the `n`-th homology of the complex of inhomogeneous chains. Thin
-wrapper over `groupHomology`; not a new definition. -/
--- blueprint.tex profinite-cohom:homology (Def. 7.4)
-noncomputable abbrev homology (A : Rep k G) (n : ℕ) : ModuleCat k :=
-  groupHomology A n
-
-/-- The degree-zero clause of `profinite-cohom:homology`: `H₀(G, A) ≅ A_G`, the
-coinvariants of the representation on `A`. Reuse of `groupHomology.H0Iso`. -/
--- blueprint.tex profinite-cohom:homology (Rmk. 7.5: `H₀ = A_G`)
-noncomputable abbrev homologyZeroIso (A : Rep k G) :
-    homology A 0 ≅ (Rep.coinvariantsFunctor k G).obj A :=
-  groupHomology.H0Iso A
-
 /-- The identification of modified homology with negative-degree Tate cohomology
 in positive degrees: for `n ≥ 1` (encoded as `NeZero n`) and `m = -(n+1)`,
 `Θ^{m}(G, A) ≅ Hₙ(G, A)`, i.e. `Ĥₙ(G, A) ≅ Θ^{-n-1}(G, A)`. Reuse of
@@ -78,7 +67,7 @@ in positive degrees: for `n ≥ 1` (encoded as `NeZero n`) and `m = -(n+1)`,
 -- blueprint.tex profinite-cohom:homology (modified homology: `Ĥₙ ≅ Θ^{-n-1}`)
 noncomputable abbrev tateNegIsoHomology [Fintype G] (A : Rep k G) (m : ℤ) (n : ℕ)
     (hmn : m = -(n + 1)) [NeZero n] :
-    (tateCohomologyFunctor m).obj A ≅ homology A n :=
+    (tateCohomologyFunctor m).obj A ≅ groupHomology A n :=
   (TateCohomology.isoGroupHomology m n hmn).app A
 
 /-- **Coefficient-naturality of the modified-homology identification**

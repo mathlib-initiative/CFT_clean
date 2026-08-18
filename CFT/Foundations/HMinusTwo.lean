@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.Foundations.Tate
-import CFT.Foundations.LowDegree
+import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 import CFT.Foundations.LongExactSequence
 import CFT.Foundations.DimensionShift
 import CFT.Foundations.Annihilation
@@ -45,9 +45,10 @@ This module scaffolds the blueprint proposition `foundations:H-2-ab`:
 
 ## Reuse
 
-`build` node. We reuse `CFT.Foundations.tateCohomology(IsoGroupHomology)`
-(`foundations-5`), `CFT.Foundations.les_*` (`foundations-3`), the low-degree
-`CFT.Foundations.H1IsoOfIsTrivial` (`foundations:H1`), the foundations-local
+`build` node. We reuse `tateCohomologyIsoGroupHomology`
+(`foundations-5`), Mathlib's `groupCohomology.δ` / `mapShortComplex*_exact`
+(`foundations-3`), the low-degree `groupCohomology.H1IsoOfIsTrivial`
+(`foundations:H1`), the foundations-local
 `ℚ/ℤ` trivial module `CFT.Foundations.QZMod` (`DimensionShift.lean`), and
 Mathlib's `groupHomology.H1AddEquivOfIsTrivial` / `Abelianization`. We do **not**
 redefine `Gᵃᵇ`, group homology, or `ℚ/ℤ` here.
@@ -234,11 +235,11 @@ noncomputable def homAbelianizationAddEquiv (M : Type) [AddCommGroup M] :
 noncomputable def hOneQModZIsoHom :
     groupCohomology (QZMod (G := G)) 1 ≅
       ModuleCat.of ℤ (Additive (Abelianization G) →ₗ[ℤ] (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})) :=
-  -- `H¹(G, ℚ/ℤ) ≅ (Additive G →+ ℚ/ℤ)` by `H1IsoOfIsTrivial`, then every additive
+  -- `H¹(G, ℚ/ℤ) ≅ (Additive G →+ ℚ/ℤ)` by `groupCohomology.H1IsoOfIsTrivial`, then every additive
   -- hom into the abelian group `ℚ/ℤ` factors uniquely through the abelianization
   -- (`homAbelianizationAddEquiv`), then `M →+ N = M →ₗ[ℤ] N` for `ℤ`-modules
   -- (`addMonoidHomLequivInt`).
-  H1IsoOfIsTrivial (QZMod (G := G)) ≪≫
+  groupCohomology.H1IsoOfIsTrivial (QZMod (G := G)) ≪≫
     ((homAbelianizationAddEquiv G (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)})).toIntLinearEquiv.trans
       (addMonoidHomLequivInt ℤ)).toModuleIso
 

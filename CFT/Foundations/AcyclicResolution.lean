@@ -1038,8 +1038,9 @@ short exact sequence into an isomorphism of cohomology groups: for a short exact
 sequence `0 → X₁ → X₂ → X₃ → 0` whose middle term `X₂` is acyclic in two
 neighbouring positive degrees, the long-exact-sequence connecting map
 `δ : Hⁿ(G, X₃) ≅ Hⁿ⁺¹(G, X₁)` is an isomorphism (it is mono by exactness at
-`Hⁿ(G,X₃)` — `les_exact_at_X₃` — and epi by exactness at `Hⁿ⁺¹(G,X₁)` —
-`les_exact_at_X₁` — with the neighbouring terms `Hⁿ(G,X₂)`, `Hⁿ⁺¹(G,X₂)` zero).
+`Hⁿ(G,X₃)` — `groupCohomology.mapShortComplex₃_exact` — and epi by exactness at `Hⁿ⁺¹(G,X₁)` —
+`groupCohomology.mapShortComplex₁_exact` — with the neighbouring terms `Hⁿ(G,X₂)`, `Hⁿ⁺¹(G,X₂)`
+zero).
 Mathlib packages exactly this as `groupCohomology.isIso_δ_of_isZero`.
 -/
 
@@ -1491,14 +1492,14 @@ noncomputable def h1CokerIso {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
 set_option backward.isDefEq.respectTransparency false in
 lemma les_delta_comp_h1CokerIso_hom {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
     (h1 : IsZero (groupCohomology X.X₂ 1)) :
-    les_δ hX 0 1 rfl ≫ (h1CokerIso hX h1).hom
+    groupCohomology.δ hX 0 1 rfl ≫ (h1CokerIso hX h1).hom
       = (groupCohomology.H0Iso X.X₃).hom
           ≫ cokernel.π ((Rep.invariantsFunctor k G).map X.g) := by
   have : Epi (groupCohomology.mapShortComplex₃ hX (i := 0) (j := 1) rfl).g :=
     groupCohomology.epi_δ_of_isZero hX 0 h1
   unfold h1CokerIso
   rw [Iso.trans_hom, ← Category.assoc]
-  have hfac : les_δ hX 0 1 rfl ≫ (IsColimit.coconePointUniqueUpToIso
+  have hfac : groupCohomology.δ hX 0 1 rfl ≫ (IsColimit.coconePointUniqueUpToIso
       (groupCohomology.mapShortComplex₃_exact hX (i := 0) (j := 1) rfl).gIsCokernel
       (cokernelIsCokernel
         (groupCohomology.mapShortComplex₃ hX (i := 0) (j := 1) rfl).f)).hom
@@ -1512,7 +1513,7 @@ lemma les_delta_comp_h1CokerIso_hom {X : ShortComplex (Rep k G)} (hX : X.ShortEx
   exact cokernel.π_desc _ _ _
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Inverse-side form of `les_delta_comp_h1CokerIso_hom`.** Since `δ = les_δ hX 0 1`
+/-- **Inverse-side form of `les_delta_comp_h1CokerIso_hom`.** Since `δ = groupCohomology.δ hX 0 1`
 is epi and `h1CokerIso hX h1` is an isomorphism, the characterisation
 `δ ≫ h1CokerIso.hom = H0Iso(X₃).hom ≫ cokernel.π` rearranges to an identity on the
 cokernel side, transporting the cokernel projection back through `h1CokerIso.inv`.
@@ -1524,7 +1525,7 @@ on a general 1-cocycle class but `.inv` post-composed with `δ` can. -/
 lemma cokernelπ_comp_h1CokerIso_inv {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
     (h1 : IsZero (groupCohomology X.X₂ 1)) :
     cokernel.π ((Rep.invariantsFunctor k G).map X.g) ≫ (h1CokerIso hX h1).inv
-      = (groupCohomology.H0Iso X.X₃).inv ≫ les_δ hX 0 1 rfl := by
+      = (groupCohomology.H0Iso X.X₃).inv ≫ groupCohomology.δ hX 0 1 rfl := by
   rw [← cancel_mono (h1CokerIso hX h1).hom]
   simp only [Category.assoc]
   rw [Iso.inv_hom_id, Category.comp_id, les_delta_comp_h1CokerIso_hom hX h1,
@@ -1538,9 +1539,9 @@ cokernel map induced by `φ`:
 This is the first of the three ingredients from which the degree-`1` δ-square
 `δ_naturality_one` is assembled.
 
-The proof cancels the epimorphism `δ = les_δ hX 0 1` on the left (epi since
+The proof cancels the epimorphism `δ = groupCohomology.δ hX 0 1` on the left (epi since
 `H¹(X.X₂) = 0`), rewrites the two vertical maps via `les_delta_comp_h1CokerIso_hom`,
-and uses naturality of `δ` (`les_δ_naturality`) and of `H0Iso`
+and uses naturality of `δ` (`groupCohomology.δ_naturality`) and of `H0Iso`
 (`map_id_comp_H0Iso_hom`) together with the cokernel factorisation
 `cokernel.π ≫ cokernel.map = q ≫ cokernel.π`. -/
 -- blueprint.tex foundations:acyclic-resolution (proof ~line 719: H¹ ≅ coker is natural)
@@ -1555,11 +1556,12 @@ lemma h1CokerIso_naturality {X X' : ShortComplex (Rep k G)}
             ((Rep.invariantsFunctor k G).map φ.τ₂)
             ((Rep.invariantsFunctor k G).map φ.τ₃)
             (by simp only [← Functor.map_comp, φ.comm₂₃]) := by
-  have : Epi (les_δ hX 0 1 rfl) := groupCohomology.epi_δ_of_isZero hX 0 h1
-  rw [← cancel_epi (les_δ hX 0 1 rfl)]
-  rw [← Category.assoc (les_δ hX 0 1 rfl), les_δ_naturality hX hX' φ 0 1 rfl,
+  have : Epi (groupCohomology.δ hX 0 1 rfl) := groupCohomology.epi_δ_of_isZero hX 0 h1
+  rw [← cancel_epi (groupCohomology.δ hX 0 1 rfl)]
+  rw [← Category.assoc (groupCohomology.δ hX 0 1 rfl),
+    groupCohomology.δ_naturality hX hX' φ 0 1 rfl,
     Category.assoc, les_delta_comp_h1CokerIso_hom hX' h1',
-    ← Category.assoc (les_δ hX 0 1 rfl), les_delta_comp_h1CokerIso_hom hX h1]
+    ← Category.assoc (groupCohomology.δ hX 0 1 rfl), les_delta_comp_h1CokerIso_hom hX h1]
   simp only [cokernel.map, Category.assoc, groupCohomology.map_id_comp_H0Iso_hom_assoc,
     Iso.cancel_iso_hom_left]
   exact (cokernel.π_desc _ _ _).symm
@@ -1590,7 +1592,7 @@ lemma cokernelπ_comp_interiorH1CokerIso_inv (m : ℕ) :
     cokernel.π ((Rep.invariantsFunctor k G).map (R.seamCorestriction m))
         ≫ (R.interiorH1CokerIso m).inv
       = (groupCohomology.H0Iso (R.seam (m + 1))).inv
-          ≫ les_δ (R.interiorSeamShortComplex_shortExact m) 0 1 rfl :=
+          ≫ groupCohomology.δ (R.interiorSeamShortComplex_shortExact m) 0 1 rfl :=
   cokernelπ_comp_h1CokerIso_inv (R.interiorSeamShortComplex_shortExact m)
     (R.acyclic (m + 1) 0)
 
@@ -1766,7 +1768,7 @@ furnished directly by `groupCohomology.map_cochainsFunctor_shortExact`; the
 fixed-point-SES row is `fixedPointsShortComplex_shortExact` above.
 
 Together these are the "both rows short exact" deliverable of the SES-of-complexes
-comparison; they feed the connecting maps `les_δ S.hX` (cochains side) and
+comparison; they feed the connecting maps `groupCohomology.δ S.hX` (cochains side) and
 `S.δ_fp` (fixed-point side) whose δ-naturality is proved (via the seam/snake
 route) in `δ_naturality`.
 
@@ -1779,7 +1781,7 @@ exists (see the section note at `comparisonHomologyIso`: it would need a
 chain-level homotopy inverse of the quasi-iso `fixedPointsToTotal`, which does
 not exist in general), so `comparisonChainMap` is deliberately not introduced and
 neither is the direct `φ`.  The comparison is realised on cohomology by
-`comparisonHomologyIso`, and the δ-square relating `les_δ` and `δ_fp` is proved
+`comparisonHomologyIso`, and the δ-square relating `groupCohomology.δ` and `δ_fp` is proved
 directly in `δ_naturality` without a chain-level `φ`. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality: coefficient SES exact)
 lemma cochainsShortComplex_shortExact :
@@ -3657,8 +3659,8 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **Machine-checked sign of the degree-`0` residual δ-vs-δ core.** On the shared
 augmentation-pullback data (`augZZSnd`/`augZZToSeam`, defeq to the inline
 `snd`/`toSeam` of `les_δ_zero_comp_augH1CokerIso`), the coefficient connecting map
-`les_δ S.hX 0 1` and the augmentation-seam connecting map
-`les_δ (augSeam R₁) 0 1` are **anticommutative** (differ by a leading `-`), NOT
+`groupCohomology.δ S.hX 0 1` and the augmentation-seam connecting map
+`groupCohomology.δ (augSeam R₁) 0 1` are **anticommutative** (differ by a leading `-`), NOT
 equal.  This is the honest value of the residual core `hres` inside
 `les_δ_zero_comp_augH1CokerIso`, whose committed statement is (wrongly) SIGN-FREE.
 
@@ -3675,12 +3677,12 @@ assembler has NO compensating stage to cancel it, which is precisely why the
 committed SIGN-FREE `hres` in `les_δ_zero_comp_augH1CokerIso` is unprovable. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square degree 0: residual core, honest sign)
 lemma augZZ_les_δ_zero_residual_signed :
-    (S.augZZSnd ≫ (groupCohomology.H0Iso S.X.X₃).inv) ≫ les_δ S.hX 0 1 rfl
+    (S.augZZSnd ≫ (groupCohomology.H0Iso S.X.X₃).inv) ≫ groupCohomology.δ S.hX 0 1 rfl
       = -(S.augZZToSeam ≫ (groupCohomology.H0Iso (S.R₁.seam 0)).inv
-          ≫ les_δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl) := by
+          ≫ groupCohomology.δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl) := by
   refine ModuleCat.hom_ext (LinearMap.ext fun p => ?_)
-  change les_δ S.hX 0 1 rfl ((groupCohomology.H0Iso S.X.X₃).inv (S.augZZSnd p))
-      = -(les_δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl
+  change groupCohomology.δ S.hX 0 1 rfl ((groupCohomology.H0Iso S.X.X₃).inv (S.augZZSnd p))
+      = -(groupCohomology.δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl
           ((groupCohomology.H0Iso (S.R₁.seam 0)).inv (S.augZZToSeam p)))
   -- The two 1-cocycles produced by the coordinated lifts.
   set cL : groupCohomology.cocycles₁ S.X.X₁ :=
@@ -3689,12 +3691,12 @@ lemma augZZ_les_δ_zero_residual_signed :
     ⟨S.x_R0 p, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁
       S.R₁.augSeamShortComplex_shortExact (S.augMapF_x_R0 p)⟩ with hcR
   -- LHS connecting map via `δ₀_apply` on the coefficient SES `S.hX`.
-  have eL : les_δ S.hX 0 1 rfl ((groupCohomology.H0Iso S.X.X₃).inv (S.augZZSnd p))
+  have eL : groupCohomology.δ S.hX 0 1 rfl ((groupCohomology.H0Iso S.X.X₃).inv (S.augZZSnd p))
       = groupCohomology.H1π S.X.X₁ cL :=
     groupCohomology.δ₀_apply S.hX (S.augZZSnd p) (S.y_L0 p) (S.seamMapG_y_L0 p)
       (S.x_L0 p) (S.mapF_x_L0 p)
   -- RHS connecting map via `δ₀_apply` on the augmentation-seam SES.
-  have eR : les_δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl
+  have eR : groupCohomology.δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl
         ((groupCohomology.H0Iso (S.R₁.seam 0)).inv (S.augZZToSeam p))
       = groupCohomology.H1π S.X.X₁ cR :=
     groupCohomology.δ₀_apply S.R₁.augSeamShortComplex_shortExact (S.augZZToSeam p)
@@ -3713,13 +3715,13 @@ lemma augZZ_les_δ_zero_residual_signed :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Group-cohomology side of the degree-`0` δ-square.** The coefficient
-connecting map `les_δ S.hX 0 1 : H⁰(G,X₃) ⟶ H¹(G,X₁)`, read on the invariants
+connecting map `groupCohomology.δ S.hX 0 1 : H⁰(G,X₃) ⟶ H¹(G,X₁)`, read on the invariants
 `(X₃)ᴳ ≅ H⁰(G,X₃)` via `groupCohomology.H0Iso X₃` (source) and transported through
 the augmentation-seam cokernel presentation `augH1CokerIso R₁ : H¹(G,X₁) ≅
 coker(F augCorestriction₁)` (target), equals the induced degree-0 zig-zag map
 `inducedZeroMap = seamZigZagZero`.  This is the degree-0 analog of the degree-1
 group-cohomology side `les_δ_one_comp_dimShiftIso_interiorH1CokerIso`, but WITHOUT
-any dimension shift (in degree 0, `les_δ S.hX 0 1` already lands directly in
+any dimension shift (in degree 0, `groupCohomology.δ S.hX 0 1` already lands directly in
 `H¹(G,X₁)`).
 
 Proof route (mirror of the crux `seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne`):
@@ -3730,12 +3732,13 @@ toSeam ≫ cokernel.π (F augCorestriction₁)` (`hdesc`, via `with_unfolding_al
 the target-side inverse-form identification `cokernelπ_comp_h1CokerIso_inv` of the
 `R₁` augmentation-seam SES reduce the goal to the irreducible residual δ-vs-δ core
 `hres`, a pure connecting-map identity at the underlying (invariants) level between
-`les_δ S.hX 0 1` (coefficient SES) and `les_δ (augSeam R₁) 0 1` (augmentation SES)
+`groupCohomology.δ S.hX 0 1` (coefficient SES) and `groupCohomology.δ (augSeam R₁) 0 1`
+(augmentation SES)
 evaluated on the shared pullback data.  That element-level residual is deferred to
 its own proof task. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square: degree-0 group-cohomology side)
 theorem les_δ_zero_comp_augH1CokerIso :
-    (groupCohomology.H0Iso S.X.X₃).inv ≫ les_δ S.hX 0 1 rfl
+    (groupCohomology.H0Iso S.X.X₃).inv ≫ groupCohomology.δ S.hX 0 1 rfl
         ≫ S.R₁.augH1CokerIso.hom
       = -S.inducedZeroMap := by
   let F := Rep.invariantsFunctor k G
@@ -3834,26 +3837,27 @@ theorem les_δ_zero_comp_augH1CokerIso :
     exact (kernelSequence_exact snd).g_desc φ hkill
   -- Target-side inverse-form identification of the `R₁` augmentation-seam SES:
   -- `cokernel.π (F augCorestriction₁) ≫ augH1CokerIso.inv` equals
-  -- `H0Iso(seam₁ 0).inv ≫ les_δ (augSeam R₁) 0 1`.
+  -- `H0Iso(seam₁ 0).inv ≫ groupCohomology.δ (augSeam R₁) 0 1`.
   have hpi : cokernel.π (F.map S.R₁.augCorestriction) ≫ S.R₁.augH1CokerIso.inv
       = (groupCohomology.H0Iso (S.R₁.seam 0)).inv
-          ≫ les_δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl :=
+          ≫ groupCohomology.δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl :=
     AcyclicResolution.cokernelπ_comp_h1CokerIso_inv S.R₁.augSeamShortComplex_shortExact
       (S.R₁.acyclic 0 0)
   have hpi' : cokernel.π (F.map S.R₁.augCorestriction)
       = ((groupCohomology.H0Iso (S.R₁.seam 0)).inv
-          ≫ les_δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl) ≫ S.R₁.augH1CokerIso.hom := by
+          ≫ groupCohomology.δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl) ≫
+            S.R₁.augH1CokerIso.hom := by
     rw [← hpi, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   -- Irreducible residual δ-vs-δ core (deferred to its own proof task): the coefficient
-  -- connecting map `les_δ S.hX 0 1` and the augmentation connecting map
-  -- `les_δ (augSeam R₁) 0 1` agree on the shared pullback data `snd`/`toSeam`.
+  -- connecting map `groupCohomology.δ S.hX 0 1` and the augmentation connecting map
+  -- `groupCohomology.δ (augSeam R₁) 0 1` agree on the shared pullback data `snd`/`toSeam`.
   -- Honest signed residual δ-vs-δ core (`augZZ_les_δ_zero_residual_signed`): the two
   -- connecting maps are anticommutative on the shared pullback data.  `augZZSnd`/
   -- `augZZToSeam` are defeq to the inline `snd`/`toSeam`, so the committed signed lemma
   -- is consumed directly.
-  have hres : (snd ≫ (groupCohomology.H0Iso S.X.X₃).inv) ≫ les_δ S.hX 0 1 rfl
+  have hres : (snd ≫ (groupCohomology.H0Iso S.X.X₃).inv) ≫ groupCohomology.δ S.hX 0 1 rfl
       = -(toSeam ≫ (groupCohomology.H0Iso (S.R₁.seam 0)).inv
-          ≫ les_δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl) :=
+          ≫ groupCohomology.δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl) :=
     S.augZZ_les_δ_zero_residual_signed
   -- Assemble: precompose with the epi `snd`, discharge the descent (`hdesc`) and the
   -- target transport (`hpi'`), then reduce to the SIGNED residual core `hres`.  The
@@ -4108,7 +4112,7 @@ noncomputable def augSeamSES3x3 : ShortComplex (ShortComplex (Rep k G)) :=
 
 /-- **Stage-A δ-naturality for the `n = 1` group-cohomology snake.** The
 degree-`0` connecting map of the `R₃` augmentation-seam SES, followed by the
-coefficient connecting map `les_δ S.hX 1 2`, anticommutes with the level-`0`
+coefficient connecting map `groupCohomology.δ S.hX 1 2`, anticommutes with the level-`0`
 induced-seam connecting map followed by the `R₁` augmentation δ-iso `augSeamδIso`.
 
 This is the `n = 0` instance of the iterated-δ anticommutativity
@@ -4122,7 +4126,7 @@ is definitionally `(augSeamδIso R₁ 0).hom` (`augSeamδIso R n = asIso (δ …
 This is the epi-precomposed form of the stage-A δ-naturality square: the leading
 `δ (augSeam R₃) 0 1 : H⁰(G, seam₃ 0) ⟶ H¹(G, X₃)` is only epi (it is the
 connecting map of the R₃ augmentation SES, epi because `H¹(G, Y₃⁰) = 0`), not iso,
-so `les_δ S.hX 1 2` cannot be isolated on the left by `cancel_epi` into the
+so `groupCohomology.δ S.hX 1 2` cannot be isolated on the left by `cancel_epi` into the
 H¹(X₃)-source cokernel form directly; stage B
 (`foundations-8-3-4-1-3-3-1-3-4-1-1-2`) composes this identity with
 `augH1CokerIso R₃` / `interiorH1CokerIso R₁ 0` (both `h1CokerIso` of these seam
@@ -4131,7 +4135,7 @@ level to reach the parent lemma. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square n=1: stage-A δ-naturality)
 theorem les_δ_one_stageA_seamδNaturality :
     groupCohomology.δ S.R₃.augSeamShortComplex_shortExact 0 1 rfl
-        ≫ les_δ S.hX 1 2 rfl
+        ≫ groupCohomology.δ S.hX 1 2 rfl
       = -(groupCohomology.δ (S.seamShortComplex_shortExact 0) 0 1 rfl
           ≫ (S.R₁.augSeamδIso 0).hom) := by
   -- `n = 0` instance of iterated-δ anticommutativity for `augSeamSES3x3`.
@@ -4252,21 +4256,21 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
   have hhelper : cokernel.π (F.map (S.R₁.seamCorestriction 0))
         ≫ (S.R₁.interiorH1CokerIso 0).inv
       = (groupCohomology.H0Iso (S.R₁.seam 1)).inv
-          ≫ les_δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl :=
+          ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl :=
     S.R₁.cokernelπ_comp_interiorH1CokerIso_inv 0
   -- Residual δ-vs-δ core (target coker iso eliminated, seamZigZagOne descent discharged):
   -- both sides are connecting maps evaluated on the shared pullback data `snd`/`toSeam`.
   have hres : (snd ≫ (groupCohomology.H0Iso (S.R₃.seam 0)).inv)
         ≫ groupCohomology.δ (S.seamShortComplex_shortExact 0) 0 1 rfl
       = -(toSeam ≫ (groupCohomology.H0Iso (S.R₁.seam 1)).inv
-          ≫ les_δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl) := by
+          ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl) := by
     -- Element-level glue: evaluate both connecting maps on `p : P` via `δ₀_apply`,
     -- then compare the two resulting `H¹`-classes with `H1π_eq_iff`, whose
     -- coboundary obligation `x_L + x_R ∈ B¹` is exactly the `residualLifts` output.
     refine ModuleCat.hom_ext (LinearMap.ext fun p => ?_)
     change groupCohomology.δ (S.seamShortComplex_shortExact 0) 0 1 rfl
           ((groupCohomology.H0Iso (S.R₃.seam 0)).inv (snd p))
-        = -(les_δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl
+        = -(groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl
             ((groupCohomology.H0Iso (S.R₁.seam 1)).inv (toSeam p)))
     obtain ⟨hgL, hcorR, hfL, hfR, hcob⟩ := S.residualLifts p
     -- The two 1-cocycles produced by the lifts.
@@ -4282,8 +4286,8 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
         = groupCohomology.H1π (S.R₁.seam 0) cL :=
       groupCohomology.δ₀_apply (S.seamShortComplex_shortExact 0) (snd p) (S.y_L 0 p) hgL
         (S.x_L 0 p) hfL
-    -- RHS connecting map via `δ₀_apply` on the interior seam SES (`les_δ = δ`).
-    have eR : les_δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl
+    -- RHS connecting map via `δ₀_apply` on the interior seam SES (`groupCohomology.δ = δ`).
+    have eR : groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl
           ((groupCohomology.H0Iso (S.R₁.seam 1)).inv (toSeam p))
         = groupCohomology.H1π (S.R₁.seam 0) cR :=
       groupCohomology.δ₀_apply (S.R₁.interiorSeamShortComplex_shortExact 0) (toSeam p)
@@ -4314,15 +4318,15 @@ set_option backward.isDefEq.respectTransparency false in
 type-correct residual of `les_δ_one_comp_dimShiftIso_interiorH1CokerIso` after the
 degree-0 dimension-shift collapse `dimShiftIso_zero_hom`
 (`(dimShiftIso 0).hom = (augSeamδIso 0).inv`).  This is the genuine snake /
-dimension-shift computation: the coefficient connecting map `les_δ S.hX 1 2`,
+dimension-shift computation: the coefficient connecting map `groupCohomology.δ S.hX 1 2`,
 followed by the inverse seam δ-iso `(augSeamδIso R₁ 0).inv : H²(G,X₁) ≅ H¹(G,seam₁ 0)`
 and the interior low-degree identification `interiorH1CokerIso R₁ 0`, equals the
 augmentation presentation `augH1CokerIso R₃` followed by `inducedCokerMapOne`.
 
 Proof route (two-stage snake, deferred to its own task): build a morphism of
 augmentation/interior-seam short exact sequences from the augmentation-compatibility
-squares `aug_compat_f`, `aug_compat_g`, apply `δ`-naturality (`les_δ_naturality`,
-`h1CokerIso_naturality`) to relate `les_δ S.hX 1 2` to the seam connecting maps, and
+squares `aug_compat_f`, `aug_compat_g`, apply `δ`-naturality (`groupCohomology.δ_naturality`,
+`h1CokerIso_naturality`) to relate `groupCohomology.δ S.hX 1 2` to the seam connecting maps, and
 identify the resulting cokernel-level map with the concrete section-free zig-zag
 `seamZigZagOne` (via `les_delta_comp_h1CokerIso_hom` and
 `augCorestriction_comp_seamZigZagOne`), which is the defining descent of
@@ -4330,7 +4334,7 @@ identify the resulting cokernel-level map with the concrete section-free zig-zag
 -- blueprint.tex foundations:acyclic-resolution
 -- (δ-square: degree-1 group-cohomology side, collapsed)
 lemma les_δ_one_comp_augSeamδIso_inv_interiorH1CokerIso :
-    les_δ S.hX 1 2 rfl
+    groupCohomology.δ S.hX 1 2 rfl
         ≫ (S.R₁.augSeamδIso 0).inv ≫ (S.R₁.interiorH1CokerIso 0).hom
       = S.R₃.augH1CokerIso.hom ≫ S.inducedCokerMapOne := by
   -- Precompose with the epi `δ` of the `R₃` augmentation-seam SES (epi since
@@ -4354,7 +4358,7 @@ lemma les_δ_one_comp_augSeamδIso_inv_interiorH1CokerIso :
     rw [reassoc_of% h, inducedCokerMapOne, cokernel.π_desc]
   -- LHS: stage-A δ-naturality, cancel the seam iso, then the crux identification.
   have hLHS : groupCohomology.δ S.R₃.augSeamShortComplex_shortExact 0 1 rfl
-        ≫ les_δ S.hX 1 2 rfl
+        ≫ groupCohomology.δ S.hX 1 2 rfl
           ≫ (S.R₁.augSeamδIso 0).inv ≫ (S.R₁.interiorH1CokerIso 0).hom
       = (groupCohomology.H0Iso (S.R₃.seam 0)).hom ≫ S.seamZigZagOne := by
     rw [← Category.assoc, S.les_δ_one_stageA_seamδNaturality, Preadditive.neg_comp,
@@ -4365,14 +4369,14 @@ lemma les_δ_one_comp_augSeamδIso_inv_interiorH1CokerIso :
 /-- **Group-cohomology side of the degree-`1` δ-square.** Describes the LHS of
 `δ_naturality_one`,
 ```
-les_δ S.hX 1 2 ≫ (acyclicResolutionCohomologyIso S.R₁ 2).hom,
+groupCohomology.δ S.hX 1 2 ≫ (acyclicResolutionCohomologyIso S.R₁ 2).hom,
 ```
 restricted to the `dimShiftIso ≪≫ interiorH1CokerIso` part of the `m = 0` branch
 of `acyclicResolutionCohomologyIso S.R₁ 2` (the remaining
 `(fixedPointsHomologyCokerIso R₁ 0).symm` factor is applied afterwards when
 assembling `δ_naturality_one`).
 
-The coefficient connecting map `les_δ S.hX 1 2 : H¹(G,X₃) ⟶ H²(G,X₁)`, followed
+The coefficient connecting map `groupCohomology.δ S.hX 1 2 : H¹(G,X₃) ⟶ H²(G,X₁)`, followed
 by the dimension shift `dimShiftIso R₁ 0 : H²(G,X₁) ≅ H¹(G, seam₁ 0)` and the
 low-degree identification `interiorH1CokerIso R₁ 0 : H¹(G, seam₁ 0) ≅
 coker(F seamCorestriction₁ 0)`, equals the source presentation `augH1CokerIso R₃`
@@ -4381,14 +4385,14 @@ induced cokernel comparison map `inducedCokerMapOne`
 (`coker(F augCorestriction₃) ⟶ coker(F seamCorestriction₁ 0)`).
 
 This is the genuine snake/dimension-shift computation on the group-cohomology
-side: it relates the coefficient δ (`les_δ S.hX 1 2`) to the augmentation-seam SES
+side: it relates the coefficient δ (`groupCohomology.δ S.hX 1 2`) to the augmentation-seam SES
 of `R₃` and the seam SES of `R₁` underlying `dimShiftIso`/`interiorH1CokerIso`,
 using the augmentation-compatibility squares `aug_compat_f`, `aug_compat_g`.
 Pairing it with the fixed-point-side δ description (`foundations-8-3-4-1-3-3-1-3-2-1`
 / `-3-2-2`) closes `δ_naturality_one`. Its proof is deferred to its own task. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square: degree-1 group-cohomology side)
 lemma les_δ_one_comp_dimShiftIso_interiorH1CokerIso :
-    les_δ S.hX 1 2 rfl
+    groupCohomology.δ S.hX 1 2 rfl
         ≫ (S.R₁.dimShiftIso 0).hom ≫ (S.R₁.interiorH1CokerIso 0).hom
       = S.R₃.augH1CokerIso.hom ≫ S.inducedCokerMapOne := by
   -- Collapse the degree-0 dimension shift: `(dimShiftIso 0).hom = (augSeamδIso 0).inv`
@@ -4403,11 +4407,11 @@ of the `n = 0` δ-naturality square: the fixed-point connecting map `δ_fp 0 1` 
 `fixedPointsHomologyZeroIso R₃` (source, `H₀((Y•₃)ᴳ) ≅ (X₃)ᴳ`) and the degree-1
 branch iso `acyclicResolutionCohomologyIso R₁ 1`
 (target, `H₁((Y•₁)ᴳ) ≅ H¹(G,X₁)` via `augH1CokerIso R₁` / `fixedPointsHomologyOneIso R₁`),
-the group-cohomology connecting map `les_δ S.hX 0 1` (read on `(X₃)ᴳ ≅ H⁰(G,X₃)`
+the group-cohomology connecting map `groupCohomology.δ S.hX 0 1` (read on `(X₃)ᴳ ≅ H⁰(G,X₃)`
 via `groupCohomology.H0Iso`).
 
 Equivalently: `δ_fp 0 1` is the composite of the inverse of the branch-`0` source
-iso `(H0Iso X₃ ≪≫ (zeroIso R₃).symm)` with `les_δ S.hX 0 1` and the branch-`1`
+iso `(H0Iso X₃ ≪≫ (zeroIso R₃).symm)` with `groupCohomology.δ S.hX 0 1` and the branch-`1`
 target iso `acyclicResolutionCohomologyIso R₁ 1`.
 
 This is the irreducible snake-comparison step (matching the two connecting maps of
@@ -4421,7 +4425,7 @@ its own proof task. -/
 lemma δ_fp_zero_comparison :
     S.δ_fp 0 1 rfl
       = (groupCohomology.H0Iso S.X.X₃ ≪≫ S.R₃.fixedPointsHomologyZeroIso.symm).inv
-          ≫ les_δ S.hX 0 1 rfl
+          ≫ groupCohomology.δ S.hX 0 1 rfl
           ≫ (acyclicResolutionCohomologyIso S.R₁ 1).hom := by
   -- fp-side (child -3): `δ_fp 0 1 = fpZeroIso.hom ≫ inducedZeroMap ≫ fpOneIso.symm.hom`.
   rw [S.fixedPointsHomologyZeroIso_δ_fp_zero]
@@ -4436,7 +4440,7 @@ lemma δ_fp_zero_comparison :
             AcyclicResolution.signIso 1 (S.R₁.fixedPoints.homology 1) from rfl,
       AcyclicResolution.trans_signIso_one_hom, Iso.trans_hom]
   rw [hiso1, Iso.trans_inv, Iso.symm_inv]
-  -- gc-side (child -4, now SIGNED): `(H0Iso X₃).inv ≫ les_δ 0 1 ≫ augH1CokerIso.hom
+  -- gc-side (child -4, now SIGNED): `(H0Iso X₃).inv ≫ groupCohomology.δ 0 1 ≫ augH1CokerIso.hom
   --   = -inducedZeroMap`.  The `(-1)` twist on the target iso absorbs this sign
   -- (double negation), leaving the square sign-free.
   simp only [Preadditive.comp_neg, Category.assoc]
@@ -4454,7 +4458,7 @@ vertical identification isos (`fixedPointsHomologyZeroIso R₃` and
 `groupCohomology.H0Iso X₃`). -/
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality: degree-0 branch)
 theorem δ_naturality_zero :
-    les_δ S.hX 0 1 rfl ≫ (acyclicResolutionCohomologyIso S.R₁ 1).hom
+    groupCohomology.δ S.hX 0 1 rfl ≫ (acyclicResolutionCohomologyIso S.R₁ 1).hom
       = (groupCohomology.H0Iso S.X.X₃ ≪≫ S.R₃.fixedPointsHomologyZeroIso.symm).hom
           ≫ S.δ_fp 0 1 rfl := by
   rw [S.δ_fp_zero_comparison, Iso.hom_inv_id_assoc]
@@ -4465,12 +4469,12 @@ theorem δ_naturality_zero :
 the genuine snake content; the public twisted `δ_naturality_one` follows by pulling
 the two `(-1)` signs (one on each side) through and cancelling. -/
 theorem δ_naturality_one_core :
-    les_δ S.hX 1 2 rfl ≫ (S.R₁.dimShiftIso 0 ≪≫ S.R₁.interiorH1CokerIso 0 ≪≫
+    groupCohomology.δ S.hX 1 2 rfl ≫ (S.R₁.dimShiftIso 0 ≪≫ S.R₁.interiorH1CokerIso 0 ≪≫
           (S.R₁.fixedPointsHomologyCokerIso 0).symm).hom
       = (S.R₃.augH1CokerIso ≪≫ S.R₃.fixedPointsHomologyOneIso.symm).hom
           ≫ S.δ_fp 1 2 rfl := by
   rw [Iso.trans_hom, Iso.trans_hom]
-  -- Group-cohomology side: rewrite `les_δ ≫ dimShift ≫ interior` via the
+  -- Group-cohomology side: rewrite `groupCohomology.δ ≫ dimShift ≫ interior` via the
   -- (reassociated) group-cohomology-side δ description.
   rw [reassoc_of% S.les_δ_one_comp_dimShiftIso_interiorH1CokerIso,
     Iso.trans_hom, S.fixedPointsHomologyOneIso_δ_fp_one]
@@ -4479,7 +4483,7 @@ theorem δ_naturality_one_core :
 
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality: degree-1 branch)
 theorem δ_naturality_one :
-    les_δ S.hX 1 2 rfl ≫ (acyclicResolutionCohomologyIso S.R₁ 2).hom
+    groupCohomology.δ S.hX 1 2 rfl ≫ (acyclicResolutionCohomologyIso S.R₁ 2).hom
       = ((S.R₃.augH1CokerIso ≪≫ S.R₃.fixedPointsHomologyOneIso.symm) ≪≫
           AcyclicResolution.signIso 1 (S.R₃.fixedPoints.homology 1)).hom
           ≫ S.δ_fp 1 2 rfl := by
@@ -4497,7 +4501,7 @@ theorem δ_naturality_one :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Augmentation-step δ-naturality square.** Relating the coefficient connecting
-map `les_δ S.hX (m+2) (m+3)` to the level-0 seam connecting map
+map `groupCohomology.δ S.hX (m+2) (m+3)` to the level-0 seam connecting map
 `δ (seamShortComplex 0) (m+1) (m+2)` across the augmentation δ-isos `augSeamδIso`
 of `R₁` and `R₃`. Obtained from the anticommutativity `les_δ_δ_anticomm` of the
 two iterated connecting maps of the `3×3` augmentation-seam diagram
@@ -4507,13 +4511,13 @@ two iterated connecting maps of the `3×3` augmentation-seam diagram
 holding by definitional unfolding of `𝒮.map πᵢ`.
 
 Note the **explicit sign**: `les_δ_δ_anticomm` gives
-`δ_row₃ ≫ les_δ = -(δ_col₃ ≫ δ_row₁)`, and `augSeamδIso R n` is `asIso` of the
+`δ_row₃ ≫ groupCohomology.δ = -(δ_col₃ ≫ δ_row₁)`, and `augSeamδIso R n` is `asIso` of the
 row-`δ`, so rearranging (invert both row δ-isos) produces a *negated* square. The
 sign is retained deliberately; it cancels against the interior step when pasted
 into `δ_naturality_succ_succ_dimShift`. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality: augmentation-step square)
 theorem δ_aug_step (m : ℕ) :
-    les_δ S.hX (m + 2) (m + 3) rfl ≫ (S.R₁.augSeamδIso (m + 1)).symm.hom
+    groupCohomology.δ S.hX (m + 2) (m + 3) rfl ≫ (S.R₁.augSeamδIso (m + 1)).symm.hom
       = -((S.R₃.augSeamδIso m).symm.hom
           ≫ groupCohomology.δ (S.seamShortComplex_shortExact 0) (m + 1) (m + 2) rfl) := by
   -- Anticommutativity of the two iterated δ of the 3×3 augmentation-seam diagram.
@@ -4523,11 +4527,11 @@ theorem δ_aug_step (m : ℕ) :
     (S.hX) (S.termwise_shortExact 0) (S.seamShortComplex_shortExact 0) (m + 1)
   -- `augSeamδIso R n = asIso (δ augSeamShortComplex_shortExact (n+1) (n+2))`, so the
   -- row δ's of `key` are the hom's of the augmentation δ-isos (defeq).
-  have key2 : (S.R₃.augSeamδIso m).hom ≫ les_δ S.hX (m + 2) (m + 3) rfl
+  have key2 : (S.R₃.augSeamδIso m).hom ≫ groupCohomology.δ S.hX (m + 2) (m + 3) rfl
       = -(groupCohomology.δ (S.seamShortComplex_shortExact 0) (m + 1) (m + 2) rfl
           ≫ (S.R₁.augSeamδIso (m + 1)).hom) := key
   -- Invert both augmentation δ-isos to obtain the stated (negated) square.
-  -- Rearrange `key2` to solve for `les_δ` on the left of `augSeamδIso R₃ m`.
+  -- Rearrange `key2` to solve for `groupCohomology.δ` on the left of `augSeamδIso R₃ m`.
   have h := key2
   rw [← Iso.eq_inv_comp] at h
   rw [Iso.symm_hom, Iso.symm_hom, Iso.comp_inv_eq, h]
@@ -4784,7 +4788,7 @@ theorem δ_interior_step (m : ℕ) :
   exact interiorStep_final gen (S.δ_seam_reindex (Nat.zero_add m)).symm
 
 /-- **Factor-naturality helper 1 (dimension shift).** The coefficient connecting
-map `les_δ S.hX (m+2) (m+3)`, followed by the dimension shift
+map `groupCohomology.δ S.hX (m+2) (m+3)`, followed by the dimension shift
 `dimShiftIso R₁ (m+1) : Hᵐ⁺³(G,X₁) ≅ H¹(seam₁ (m+1))`, equals the dimension shift
 `dimShiftIso R₃ m : Hᵐ⁺²(G,X₃) ≅ H¹(seam₃ m)` followed by the seam connecting map
 `δ_seam m`. This is the first of the three squares whose pasting yields
@@ -4796,7 +4800,7 @@ makes this square hold *unsigned*: the raw composite anticommutes with sign
 `(-1)^(triSign m)` on the target absorb (`triSign (m+1) + (m+1) ≡ triSign m`). -/
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality: dimShift factor square)
 theorem δ_naturality_succ_succ_dimShift (m : ℕ) :
-    les_δ S.hX (m + 2) (m + 3) rfl ≫ (S.R₁.dimShiftIso (m + 1)).hom
+    groupCohomology.δ S.hX (m + 2) (m + 3) rfl ≫ (S.R₁.dimShiftIso (m + 1)).hom
       = (S.R₃.dimShiftIso m).hom ≫ S.δ_seam m := by
   -- Abstract preadditive helper: paste the augmentation step (`δ_aug_step`, a
   -- leading `-1`) and the interior step (`δ_interior_step`, sign `(-1)^m`) on the
@@ -4814,7 +4818,7 @@ theorem δ_naturality_succ_succ_dimShift (m : ℕ) :
       show ((-1 : ℤ) ^ (m + 1)) = -((-1 : ℤ) ^ m) from by rw [pow_succ]; ring,
       neg_smul]
   -- The signed pasted square on the raw (untwisted) composites.
-  have star := general (les_δ S.hX (m + 2) (m + 3) rfl)
+  have star := general (groupCohomology.δ S.hX (m + 2) (m + 3) rfl)
       (S.R₁.augSeamδIso (m + 1)).symm.hom
       (S.R₃.augSeamδIso m).symm.hom
       (groupCohomology.δ (S.seamShortComplex_shortExact 0) (m + 1) (m + 2) rfl)
@@ -5446,7 +5450,7 @@ lemma π_seamCorestriction_comp_δ_coker (m : ℕ) :
 
 
 /-- **Stage-A δ-naturality for the interior forward snake.** The source epi
-`les_δ (interiorSeamShortComplex₃ m) 0 1 : H⁰(seam₃ (m+1)) ⟶ H¹(seam₃ m)`,
+`groupCohomology.δ (interiorSeamShortComplex₃ m) 0 1 : H⁰(seam₃ (m+1)) ⟶ H¹(seam₃ m)`,
 followed by the seam-SES connecting map `δ (seamShortComplex m) 1 2 :
 H¹(seam₃ m) ⟶ H²(seam₁ m)`, anticommutes with the seam-SES connecting map
 `δ (seamShortComplex (m+1)) 0 1 : H⁰(seam₃ (m+1)) ⟶ H¹(seam₁ (m+1))` followed by
@@ -5463,7 +5467,7 @@ but read at the low degree `0`.  It is the interior analog of the degree-1
 definitionally `(interiorSeamδIso R₁ m 0).hom`. -/
 -- blueprint.tex foundations:acyclic-resolution (interior δ-square: stage-A δ-naturality)
 theorem interiorForwardSnakeStageA (m : ℕ) :
-    les_δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl
+    groupCohomology.δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl
         ≫ groupCohomology.δ (S.seamShortComplex_shortExact m) 1 2 rfl
       = -(groupCohomology.δ (S.seamShortComplex_shortExact (m + 1)) 0 1 rfl
           ≫ (S.R₁.interiorSeamδIso m 0).hom) := by
@@ -5647,14 +5651,14 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
   have hhelper : cokernel.π (F.map (S.R₁.seamCorestriction (m + 1)))
         ≫ (S.R₁.interiorH1CokerIso (m + 1)).inv
       = (groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv
-          ≫ les_δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl :=
+          ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl :=
     S.R₁.cokernelπ_comp_interiorH1CokerIso_inv (m + 1)
   -- Residual δ-vs-δ core (target coker iso eliminated, seamZigZag m descent discharged):
   -- both sides are connecting maps evaluated on the shared pullback data `snd`/`toSeam`.
   have hres : (snd ≫ (groupCohomology.H0Iso (S.R₃.seam (m + 1))).inv)
         ≫ groupCohomology.δ (S.seamShortComplex_shortExact (m + 1)) 0 1 rfl
       = -(toSeam ≫ (groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv
-          ≫ les_δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl) := by
+          ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl) := by
     -- Element-level glue (interior analog of the degree-1 `hres`): evaluate both
     -- connecting maps on `p : P` via `δ₀_apply`, then compare the two resulting
     -- `H¹`-classes with `H1π_eq_iff`, whose coboundary obligation `xL + xR ∈ B¹`
@@ -5662,7 +5666,7 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
     refine ModuleCat.hom_ext (LinearMap.ext fun p => ?_)
     change groupCohomology.δ (S.seamShortComplex_shortExact (m + 1)) 0 1 rfl
           ((groupCohomology.H0Iso (S.R₃.seam (m + 1))).inv (snd p))
-        = -(les_δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl
+        = -(groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl
             ((groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv (toSeam p)))
     obtain ⟨yL, yR, xL, xR, c, hgL, hcorR, hfL, hfR, hcob⟩ := S.residualLiftsAt (m + 1) p
     set cL : groupCohomology.cocycles₁ (S.R₁.seam (m + 1)) :=
@@ -5677,8 +5681,8 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
         = groupCohomology.H1π (S.R₁.seam (m + 1)) cL :=
       groupCohomology.δ₀_apply (S.seamShortComplex_shortExact (m + 1)) (snd p) yL hgL
         xL hfL
-    -- RHS connecting map via `δ₀_apply` on the interior seam SES (`les_δ = δ`).
-    have eR : les_δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl
+    -- RHS connecting map via `δ₀_apply` on the interior seam SES (`groupCohomology.δ = δ`).
+    have eR : groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl
           ((groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv (toSeam p))
         = groupCohomology.H1π (S.R₁.seam (m + 1)) cR :=
       groupCohomology.δ₀_apply (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) (toSeam p)
@@ -5708,14 +5712,14 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **Forward interior snake identity.** The genuine snake / dimension-shift
 computation on the group-cohomology side of the interior-H¹-cokernel factor
 square, collapsed onto the `H⁰(seam₃ (m+1))` cokernel representative via the
-source epi `les_δ (interiorSeamShortComplex₃ m) 0 1`: the seam connecting map
+source epi `groupCohomology.δ (interiorSeamShortComplex₃ m) 0 1`: the seam connecting map
 `δ_seam m`, transported through the interior low-degree identification
 `interiorH1CokerIso R₁ (m+1)`, equals the concrete section-free zig-zag
 `seamZigZag m`.  This is the interior analog of the degree-1
 `les_δ_one_comp_augSeamδIso_inv_interiorH1CokerIso`. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square: interior group-cohomology side)
 theorem forwardInteriorSnakeIdentity (m : ℕ) :
-    les_δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl ≫ S.δ_seam m
+    groupCohomology.δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl ≫ S.δ_seam m
         ≫ (S.R₁.interiorH1CokerIso (m + 1)).hom
       = (groupCohomology.H0Iso (S.R₃.seam (m + 1))).hom ≫ S.seamZigZag m := by
   simp only [δ_seam, Category.assoc]
@@ -5734,18 +5738,18 @@ lives on the invariants-cokernel side of the diagram. -/
 theorem δ_naturality_succ_succ_interiorH1Coker (m : ℕ) :
     S.δ_seam m ≫ (S.R₁.interiorH1CokerIso (m + 1)).hom
       = (S.R₃.interiorH1CokerIso m).hom ≫ S.δ_coker m := by
-  -- Cancel the source-side epi `les_δ (interior seam SES of R₃) 0 1`
+  -- Cancel the source-side epi `groupCohomology.δ (interior seam SES of R₃) 0 1`
   -- (epi since `H¹(G, Y₃^{m+1}) = 0`), then expand `interiorH1CokerIso R₃ m` via
   -- `les_delta_comp_h1CokerIso_hom` and rewrite `cokernel.π ≫ δ_coker` to the
   -- concrete zig-zag `seamZigZag m` (`π_seamCorestriction_comp_δ_coker`).  The
   -- residual group-cohomology-side identity is `forwardInteriorSnakeIdentity`.
-  have : Epi (les_δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl) :=
+  have : Epi (groupCohomology.δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl) :=
     groupCohomology.epi_δ_of_isZero (S.R₃.interiorSeamShortComplex_shortExact m) 0
       (S.R₃.acyclic (m + 1) 0)
-  refine (cancel_epi (les_δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl)).1 ?_
+  refine (cancel_epi (groupCohomology.δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl)).1 ?_
   -- `les_delta_comp_h1CokerIso_hom` specialised to the interior seam SES of R₃
   -- (`interiorH1CokerIso R₃ m` is definitionally `h1CokerIso` of that SES).
-  have hles : les_δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl
+  have hles : groupCohomology.δ (S.R₃.interiorSeamShortComplex_shortExact m) 0 1 rfl
         ≫ (S.R₃.interiorH1CokerIso m).hom
       = (groupCohomology.H0Iso (S.R₃.seam (m + 1))).hom
         ≫ cokernel.π ((Rep.invariantsFunctor k G).map (S.R₃.seamCorestriction m)) :=
@@ -5790,7 +5794,7 @@ branch isos (the `signIso 1` twist stripped off both sides).  The public twisted
 `δ_naturality_succ_succ` follows by pulling the two `(-1)` signs through and
 cancelling (even parity `c(m+3)-c(m+2)=0`). -/
 theorem δ_naturality_succ_succ_core (m : ℕ) :
-    les_δ S.hX (m + 2) (m + 3) rfl ≫ (S.R₁.dimShiftIso (m + 1) ≪≫
+    groupCohomology.δ S.hX (m + 2) (m + 3) rfl ≫ (S.R₁.dimShiftIso (m + 1) ≪≫
           S.R₁.interiorH1CokerIso (m + 1) ≪≫
           (S.R₁.fixedPointsHomologyCokerIso (m + 1)).symm).hom
       = (S.R₃.dimShiftIso m ≪≫ S.R₃.interiorH1CokerIso m ≪≫
@@ -5801,7 +5805,7 @@ theorem δ_naturality_succ_succ_core (m : ℕ) :
     S.δ_naturality_succ_succ_fixedPointsCoker m]
 
 theorem δ_naturality_succ_succ (m : ℕ) :
-    les_δ S.hX (m + 2) (m + 3) rfl ≫ (acyclicResolutionCohomologyIso S.R₁ (m + 3)).hom
+    groupCohomology.δ S.hX (m + 2) (m + 3) rfl ≫ (acyclicResolutionCohomologyIso S.R₁ (m + 3)).hom
       = ((S.R₃.dimShiftIso m ≪≫ S.R₃.interiorH1CokerIso m ≪≫
           (S.R₃.fixedPointsHomologyCokerIso m).symm) ≪≫
           AcyclicResolution.signIso 1 (S.R₃.fixedPoints.homology (m + 2))).hom
@@ -5821,9 +5825,9 @@ theorem δ_naturality_succ_succ (m : ℕ) :
 sequence of coefficients `0 → X₁ → X₂ → X₃ → 0` (with `hX := S.hX`) equipped with a
 compatible short exact sequence of acyclic resolutions, the isomorphisms
 `acyclicResolutionCohomologyIso` intertwine the group-cohomology connecting map
-`les_δ` with the fixed-point connecting map `δ_fp`:
+`groupCohomology.δ` with the fixed-point connecting map `δ_fp`:
 ```
-Hⁿ(G, X₃) --les_δ--> Hⁿ⁺¹(G, X₁)
+Hⁿ(G, X₃) --groupCohomology.δ--> Hⁿ⁺¹(G, X₁)
    |                      |
 (iso R₃ n)           (iso R₁ (n+1))
    v                      v
@@ -5835,7 +5839,7 @@ per-case helper lemmas above (`δ_naturality_zero`, `δ_naturality_one`,
 `acyclicResolutionCohomologyIso`. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality of the resolution iso)
 theorem δ_naturality (n : ℕ) :
-    les_δ S.hX n (n + 1) rfl ≫ (acyclicResolutionCohomologyIso S.R₁ (n + 1)).hom
+    groupCohomology.δ S.hX n (n + 1) rfl ≫ (acyclicResolutionCohomologyIso S.R₁ (n + 1)).hom
       = (acyclicResolutionCohomologyIso S.R₃ n).hom ≫ S.δ_fp n (n + 1) rfl := by
   -- Case split on `n` mirroring the branches defining `acyclicResolutionCohomologyIso`,
   -- discharging each branch with its per-case helper lemma. In each branch
@@ -5999,14 +6003,14 @@ noncomputable def kernelZeroIso : R.kernelObj 0 ≅ A :=
 
 /-- The single-step **dimension-shift isomorphism**
 `Ĥⁿ(G, Kᵐ⁺¹) ≅ Ĥⁿ⁺¹(G, Kᵐ)`, realised by the Tate connecting map
-`tateδ (R.seamSES_shortExact m) n` of the seam short exact sequence
+`TateCohomology.δ (R.seamSES_shortExact m) n` of the seam short exact sequence
 `0 → Kᵐ → Yᵐ → Kᵐ⁺¹ → 0`.
 
 The connecting map is an isomorphism because the two neighbouring terms of the
 Tate long exact sequence, `Ĥⁿ(G, Yᵐ)` and `Ĥⁿ⁺¹(G, Yᵐ)`, both vanish (fixed-`G`
-Tate-acyclicity `R.acyclic`): exactness at `Ĥⁿ(G, Kᵐ⁺¹)` (`tate_exact₃`) with
-`Ĥⁿ(G, Yᵐ) = 0` forces `tateδ` to be **mono**, and exactness at `Ĥⁿ⁺¹(G, Kᵐ)`
-(`tate_exact₁`) with `Ĥⁿ⁺¹(G, Yᵐ) = 0` forces `tateδ` to be **epi**; in the
+Tate-acyclicity `R.acyclic`): exactness at `Ĥⁿ(G, Kᵐ⁺¹)` (`TateCohomology.exact₃`) with
+`Ĥⁿ(G, Yᵐ) = 0` forces `TateCohomology.δ` to be **mono**, and exactness at `Ĥⁿ⁺¹(G, Kᵐ)`
+(`TateCohomology.exact₁`) with `Ĥⁿ⁺¹(G, Yᵐ) = 0` forces `TateCohomology.δ` to be **epi**; in the
 abelian (hence balanced) category `ModuleCat k` a mono-epi is an isomorphism.
 
 This is the two-sided (`n : ℤ` arbitrary) dimension shift underlying the finite-`G`
@@ -6014,14 +6018,14 @@ variant of `foundations:acyclic-resolution`. -/
 -- blueprint.tex foundations:acyclic-resolution (finite-`G` variant): dimension shift
 noncomputable def shiftIso (m n : ℤ) :
     tateCohomology (R.kernelObj (m + 1)) n ≅ tateCohomology (R.kernelObj m) (n + 1) := by
-  haveI hmono : Mono (tateδ (R.seamSES_shortExact m) n) := by
-    refine (tate_exact₃ (R.seamSES_shortExact m) n).mono_g ?_
+  haveI hmono : Mono (TateCohomology.δ (R.seamSES_shortExact m) n) := by
+    refine (TateCohomology.exact₃ (R.seamSES_shortExact m) n).mono_g ?_
     exact (R.acyclic m n).eq_zero_of_src _
-  haveI hepi : Epi (tateδ (R.seamSES_shortExact m) n) := by
-    refine (tate_exact₁ (R.seamSES_shortExact m) n).epi_f ?_
+  haveI hepi : Epi (TateCohomology.δ (R.seamSES_shortExact m) n) := by
+    refine (TateCohomology.exact₁ (R.seamSES_shortExact m) n).epi_f ?_
     exact (R.acyclic m (n + 1)).eq_zero_of_tgt _
-  exact @asIso _ _ _ _ (tateδ (R.seamSES_shortExact m) n)
-    (isIso_of_mono_of_epi (tateδ (R.seamSES_shortExact m) n))
+  exact @asIso _ _ _ _ (TateCohomology.δ (R.seamSES_shortExact m) n)
+    (isIso_of_mono_of_epi (TateCohomology.δ (R.seamSES_shortExact m) n))
 
 /-- `Rep.invariantsFunctor k G` is a right adjoint (`Rep.invariantsAdjunction`,
 `(invariantsFunctor k G).IsRightAdjoint`), hence preserves finite limits (in
@@ -6332,7 +6336,8 @@ canonical isomorphism `Ĥⁿ(G, A) ≅ Hⁿ((Y•)ᴳ)` for **every** `n ∈ ℤ
 Proof strategy: as in the ordinary range, break `Y` into short exact sequences
 `0 → Kᵐ⁻¹ → Yᵐ⁻¹ → Kᵐ → 0` (with `K⁰ = A` at the seam) and run the dimension
 shift in **both** directions via the Tate long exact sequence
-(`foundations:tate-les`, `tateδ`/`tate_exact₁`/`tate_exact₃`), using fixed-`G`
+(`foundations:tate-les`, `TateCohomology.δ`/`TateCohomology.exact₁`/`TateCohomology.exact₃`), using
+fixed-`G`
 Tate-acyclicity `Ĥ*(G, Yᵐ) = 0` and the norm gluing across degree `0`
 (`foundations:tate-def`). -/
 -- blueprint.tex foundations:acyclic-resolution (finite-`G` complete variant)

@@ -228,7 +228,7 @@ theorem groupCohomologyIsoExt_inv_naturality (H : Subgroup G) {A B : Rep k H}
 set_option backward.isDefEq.respectTransparency false in
 /-- **Sub-square (groupCohomologyIsoExt δ-compatibility).** The comparison
 `groupCohomologyIsoExt : Hⁿ(H, -) ≅ Extⁿ(k, -)` intertwines the group-cohomology
-connecting map `groupCohomology.δ hY` (`= les_δ hY`, the connecting map of the
+connecting map `groupCohomology.δ hY` (`= groupCohomology.δ hY`, the connecting map of the
 inhomogeneous-cochains long exact sequence, itself the homology `δ` of the
 cochains short exact sequence) with the covariant `Ext`-level connecting map
 `extδ H hY` of `foundations-11-2-3-2-3-2-4`:
@@ -342,7 +342,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **δ-compatibility of `groupCohomologyIso` for the restricted bar resolution.**
 The comparison isomorphism `groupCohomologyIso A n (shRes H)` (identifying
 `Hⁿ(H, -)` with the homology of `Hom(Res(H)(bar), -)`) intertwines the group-
-cohomology connecting map `les_δ hY` (`= groupCohomology.δ hY`) with the
+cohomology connecting map `groupCohomology.δ hY` (`= groupCohomology.δ hY`) with the
 connecting map `δ^RC` of the restricted-resolution `linearYonedaObj` short exact
 sequence `shRes_linearYonedaObj_map_shortExact H hY` (`foundations-11-2-3-2-3-1-1`).
 
@@ -446,7 +446,7 @@ subgroup `H ⊆ G` (with `↥H` finite) and an `H`-module `B`, the Tate cohomolo
 naturally in `B`.
 
 Here `Ind^H_G B = indH H B = Rep.coind H.subtype B` and
-`Ĥ = CFT.Foundations.tateCohomology`.  The isomorphism is the
+`Ĥ = tateCohomology`.  The isomorphism is the
 resolution-independence / Tate-Shapiro bridge `tateCohomologyCoindIso` built in
 `CFT/Foundations/TateChangeOfGroup.lean` (`foundations-10-1-3`): recall
 `restrictedTateComplex A H = tateComplex (coind H.subtype (Res A))` and that the
@@ -785,7 +785,7 @@ morphism of short exact sequences of cochain complexes from
 `shPhi_naturality H Y.g`. Snake-lemma naturality of the connecting map
 (`HomologicalComplex.HomologySequence.δ_naturality`) then gives the square
 intertwining `homologyMap (shPhi …)` with the two connecting maps: the left `δ`
-is the group-cohomology connecting map over `G` of the coinduced SES (`les_δ`,
+is the group-cohomology connecting map over `G` of the coinduced SES (`groupCohomology.δ`,
 identified degreewise with the cochain-complex `δ` via
 `groupCohomology.map_cochainsFunctor_shortExact`) and the right `δ^RC` is the
 connecting map of the restricted-resolution `linearYoneda` SES
@@ -796,7 +796,7 @@ This is the chain-level input to the δ-naturality of Shapiro's isomorphism `sh`
 theorem shPhi_δ {Y : ShortComplex (Rep.{u} k H)} (hY : Y.ShortExact) (n : ℕ) :
     HomologicalComplex.homologyMap (shPhi H Y.X₃) n ≫
         (shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1) rfl =
-      les_δ (coindFunctor_map_shortExact H hY) n (n + 1) rfl ≫
+      groupCohomology.δ (coindFunctor_map_shortExact H hY) n (n + 1) rfl ≫
         HomologicalComplex.homologyMap (shPhi H Y.X₁) (n + 1) := by
   -- The morphism of short exact sequences of cochain complexes assembled from the
   -- three chain-level Shapiro maps, with commuting squares `shPhi_naturality`.
@@ -837,15 +837,15 @@ set_option backward.isDefEq.respectTransparency false in
 Prop. 1.13). Applying `F = Res^G_H ⋙ Coind^H_G` to a short exact sequence of
 `G`-modules `X` and taking the `ShortComplex` morphism `X.map F ⟶ X` whose three
 components are the counit `ν = shCounit`, naturality of the connecting map
-(`les_δ_naturality`) gives the commuting square exhibiting `ν_*` as a morphism of
+(`groupCohomology.δ_naturality`) gives the commuting square exhibiting `ν_*` as a morphism of
 `δ`-functors. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — ν_* is a morphism of δ-functors
 theorem shCounit_δ {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact)
     (i j : ℕ) (hij : i + 1 = j) :
-    les_δ (shortExact_map_indResFunctor H hX) i j hij
+    groupCohomology.δ (shortExact_map_indResFunctor H hX) i j hij
         ≫ (groupCohomology.functor k G j).map (shCounit H X.X₁)
       = (groupCohomology.functor k G i).map (shCounit H X.X₃)
-        ≫ les_δ hX i j hij := by
+        ≫ groupCohomology.δ hX i j hij := by
   -- the SES morphism `X.map F ⟶ X` with all three components the counit `ν`
   let Fmor : X.map (Rep.resFunctor H.subtype ⋙ Rep.coindFunctor k H.subtype) ⟶ X :=
     { τ₁ := shCounit H X.X₁
@@ -853,7 +853,7 @@ theorem shCounit_δ {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact)
       τ₃ := shCounit H X.X₃
       comm₁₂ := ((shCounitNatTrans H).naturality X.f).symm
       comm₂₃ := ((shCounitNatTrans H).naturality X.g).symm }
-  have hnat := les_δ_naturality (shortExact_map_indResFunctor H hX) hX Fmor i j hij
+  have hnat := groupCohomology.δ_naturality (shortExact_map_indResFunctor H hX) hX Fmor i j hij
   rw [groupCohomology.functor_map, groupCohomology.functor_map]
   exact hnat
 
@@ -874,8 +874,8 @@ the two constituent squares via `sh_hom`:
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — δ-commutation of Shapiro's `sh`
 theorem sh_comm_δ {Y : ShortComplex (Rep.{u} k H)} (hY : Y.ShortExact)
     (hcoind : (Y.map (Rep.coindFunctor k H.subtype)).ShortExact) (n : ℕ) :
-    (sh H Y.X₃ n).hom ≫ les_δ hY n (n + 1) rfl =
-      les_δ hcoind n (n + 1) rfl ≫ (sh H Y.X₁ (n + 1)).hom := by
+    (sh H Y.X₃ n).hom ≫ groupCohomology.δ hY n (n + 1) rfl =
+      groupCohomology.δ hcoind n (n + 1) rfl ≫ (sh H Y.X₁ (n + 1)).hom := by
   have e1 := shPhi_δ H hY n
   have e2 := groupCohomologyIso_inv_extδ H hY n
   -- Assemble the two squares working entirely with `homologyMap`/`groupCohomologyIso`
@@ -884,16 +884,16 @@ theorem sh_comm_δ {Y : ShortComplex (Rep.{u} k H)} (hY : Y.ShortExact)
   -- the ambient goal (mirroring the `sh_naturality` assembly).
   have goal2 :
       (HomologicalComplex.homologyMap (shPhi H Y.X₃) n ≫ (groupCohomologyIso Y.X₃ n (shRes H)).inv)
-          ≫ les_δ hY n (n + 1) rfl =
-        les_δ hcoind n (n + 1) rfl ≫
+          ≫ groupCohomology.δ hY n (n + 1) rfl =
+        groupCohomology.δ hcoind n (n + 1) rfl ≫
           (HomologicalComplex.homologyMap (shPhi H Y.X₁) (n + 1) ≫
             (groupCohomologyIso Y.X₁ (n + 1) (shRes H)).inv) :=
     -- Term-mode `Category.assoc` (rather than `rw`) avoids the connecting-map
     -- `ComplexShape.Rel`-proof mismatch that blocks associativity rewrites here.
     calc (HomologicalComplex.homologyMap (shPhi H Y.X₃) n
-              ≫ (groupCohomologyIso Y.X₃ n (shRes H)).inv) ≫ les_δ hY n (n + 1) rfl
+              ≫ (groupCohomologyIso Y.X₃ n (shRes H)).inv) ≫ groupCohomology.δ hY n (n + 1) rfl
         = HomologicalComplex.homologyMap (shPhi H Y.X₃) n
-              ≫ ((groupCohomologyIso Y.X₃ n (shRes H)).inv ≫ les_δ hY n (n + 1) rfl) :=
+              ≫ ((groupCohomologyIso Y.X₃ n (shRes H)).inv ≫ groupCohomology.δ hY n (n + 1) rfl) :=
           Category.assoc _ _ _
       _ = HomologicalComplex.homologyMap (shPhi H Y.X₃) n
               ≫ ((shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1) rfl
@@ -903,10 +903,11 @@ theorem sh_comm_δ {Y : ShortComplex (Rep.{u} k H)} (hY : Y.ShortExact)
               ≫ (shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1) rfl)
               ≫ (groupCohomologyIso Y.X₁ (n + 1) (shRes H)).inv :=
           (Category.assoc _ _ _).symm
-      _ = (les_δ hcoind n (n + 1) rfl ≫ HomologicalComplex.homologyMap (shPhi H Y.X₁) (n + 1))
+      _ = (groupCohomology.δ hcoind n (n + 1) rfl ≫
+        HomologicalComplex.homologyMap (shPhi H Y.X₁) (n + 1))
               ≫ (groupCohomologyIso Y.X₁ (n + 1) (shRes H)).inv :=
           congrArg (fun t => t ≫ (groupCohomologyIso Y.X₁ (n + 1) (shRes H)).inv) e1
-      _ = les_δ hcoind n (n + 1) rfl ≫
+      _ = groupCohomology.δ hcoind n (n + 1) rfl ≫
             (HomologicalComplex.homologyMap (shPhi H Y.X₁) (n + 1) ≫
               (groupCohomologyIso Y.X₁ (n + 1) (shRes H)).inv) := Category.assoc _ _ _
   rw [sh_hom, sh_hom]
@@ -1044,7 +1045,7 @@ theorem coindRes_shortExact {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
 exact sequence `S` of `G`-modules and identifying via the Tate-Shapiro iso
 `tateSh` with the `H`-cohomology of the restricted sequence, the Tate connecting
 maps are intertwined:
-`tateδ (Ind·Res S) ≫ tateSh(X₁) = tateSh(X₃) ≫ tateδ (Res S)`.
+`TateCohomology.δ (Ind·Res S) ≫ tateSh(X₁) = tateSh(X₃) ≫ TateCohomology.δ (Res S)`.
 
 This is the δ-clause of the Tate-Shapiro isomorphism: `tateSh` (built from the
 resolution-independence bridge `tateCohomologyCoindIso`) is an isomorphism of the
@@ -1053,9 +1054,10 @@ two Tate long exact sequences, so it commutes with `δ`. Deferred to
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — δ-clause of the Shapiro iso
 theorem tateSh_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     (H : Subgroup G) [Finite G] [Finite ↥H] [Finite (G ⧸ H)] (n : ℤ) :
-    tateδ (coindRes_shortExact hS H) n ≫ (tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom =
+    TateCohomology.δ (coindRes_shortExact hS H) n ≫
+      (tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom =
       (tateSh H (Rep.res H.subtype S.X₃) n).hom ≫
-        tateδ (restrictedShortComplex_shortExact hS H) n :=
+        TateCohomology.δ (restrictedShortComplex_shortExact hS H) n :=
   -- Thin corollary of the single-source-of-truth bridge δ-lemma
   -- `tateCohomologyCoindIso_naturality_δ` at `T := restrictedShortComplex S H`:
   -- `tateSh H (Res B) = tateCohomologyCoindIso (Res B)` and
@@ -1067,16 +1069,17 @@ theorem tateSh_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
 /-- **δ-commutation of `ν_*`** (`foundations:shapiro`, Prop. 1.13). The
 coefficient-functorial counit map `ν_* = (tateCohomologyFunctor n).map (shCounit H (-))`
 is a morphism of cohomological δ-functors in the `G`-module `B`: it commutes with
-the Tate connecting map `tateδ`. This is `tateδ_naturality` for the morphism of
+the Tate connecting map `TateCohomology.δ`. This is `TateCohomology.δ_naturality` for the morphism
+of
 short exact sequences `Ind^H_G(Res^G_H S) ⟶ S` given by the natural counit
 `shCounit` (`shCounit_naturality`). Used as the δ-clause for the `ν_*` side of the
 dimension-shifting proof of `tateCor_tateSh_eq`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — δ-commutation of ν_*
 theorem nuStar_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     (H : Subgroup G) [Finite G] [Finite ↥H] [Finite (G ⧸ H)] (n : ℤ) :
-    tateδ (coindRes_shortExact hS H) n ≫
+    TateCohomology.δ (coindRes_shortExact hS H) n ≫
         (tateCohomologyFunctor (n + 1)).map (shCounit H S.X₁) =
-      (tateCohomologyFunctor n).map (shCounit H S.X₃) ≫ tateδ hS n := by
+      (tateCohomologyFunctor n).map (shCounit H S.X₃) ≫ TateCohomology.δ hS n := by
   -- The morphism of short exact sequences `Ind^H_G(Res^G_H S) ⟶ S` given by `ν`.
   let Fν : (restrictedShortComplex S H).map (Rep.coindFunctor k H.subtype) ⟶ S :=
     { τ₁ := shCounit H S.X₁
@@ -1084,13 +1087,13 @@ theorem nuStar_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
       τ₃ := shCounit H S.X₃
       comm₁₂ := (shCounit_naturality H S.f).symm
       comm₂₃ := (shCounit_naturality H S.g).symm }
-  exact tateδ_naturality (coindRes_shortExact hS H) hS Fν n
+  exact TateCohomology.δ_naturality (coindRes_shortExact hS H) hS Fν n
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **δ-commutation of `cor ∘ tateSh`** (`foundations:shapiro`, Prop. 1.13). The
 composite `cor ∘ tateSh`, i.e. `(tateSh H (Res B) n).hom ≫ tateCor B H n`, is a
 morphism of cohomological δ-functors in the `G`-module `B`: it commutes with the
-Tate connecting map `tateδ`. Assembled from the δ-commutation of the Tate-Shapiro
+Tate connecting map `TateCohomology.δ`. Assembled from the δ-commutation of the Tate-Shapiro
 iso applied to the restricted sequence (`tateSh_comp_tateδ`) and the
 δ-commutation of Tate corestriction (`tateδ_comp_tateCor`, `foundations-10-2-6`).
 Together with `nuStar_comp_tateδ` this exhibits both sides of `tateCor_tateSh_eq`
@@ -1098,18 +1101,18 @@ as δ-functor morphisms sharing the same connecting maps. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — δ-commutation of cor∘tateSh
 theorem corTateSh_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     (H : Subgroup G) [Finite G] [Finite ↥H] [Finite (G ⧸ H)] (n : ℤ) :
-    tateδ (coindRes_shortExact hS H) n ≫
+    TateCohomology.δ (coindRes_shortExact hS H) n ≫
         ((tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom ≫ tateCor S.X₁ H (n + 1)) =
-      ((tateSh H (Rep.res H.subtype S.X₃) n).hom ≫ tateCor S.X₃ H n) ≫ tateδ hS n := by
+      ((tateSh H (Rep.res H.subtype S.X₃) n).hom ≫ tateCor S.X₃ H n) ≫ TateCohomology.δ hS n := by
   -- δ-commutation of the Tate-Shapiro iso on the restricted sequence over `H`.
   have hSh := tateSh_comp_tateδ hS H n
   -- δ-commutation of Tate corestriction (`foundations-10-2-6`).
   have hCor := tateδ_comp_tateCor hS H n
   -- Abbreviate the three connecting maps so the associativity juggling below is
   -- purely formal and does not force `whnf` on the heavy short-exactness terms.
-  set d₁ := tateδ (coindRes_shortExact hS H) n with hd₁
-  set d₂ := tateδ (restrictedShortComplex_shortExact hS H) n with hd₂
-  set d₃ := tateδ hS n with hd₃
+  set d₁ := TateCohomology.δ (coindRes_shortExact hS H) n with hd₁
+  set d₂ := TateCohomology.δ (restrictedShortComplex_shortExact hS H) n with hd₂
+  set d₃ := TateCohomology.δ hS n with hd₃
   calc d₁ ≫ ((tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom ≫ tateCor S.X₁ H (n + 1))
       = (d₁ ≫ (tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom) ≫ tateCor S.X₁ H (n + 1) :=
         (Category.assoc _ _ _).symm
@@ -1150,7 +1153,7 @@ set_option synthInstance.maxHeartbeats 400000 in
 Proof: apply the two δ-commutation squares (`corTateSh_comp_tateδ`,
 `nuStar_comp_tateδ`) to the shift-up short exact sequence
 `S : 0 → B → ind B → shiftUp B → 0`. Both share the same connecting maps
-`d₁ = tateδ (Ind·Res S) n` and `d₃ = tateδ S n`, and `d₁` is an isomorphism
+`d₁ = TateCohomology.δ (Ind·Res S) n` and `d₃ = TateCohomology.δ S n`, and `d₁` is an isomorphism
 because the middle term `Ind^H_G(Res^G_H(ind B))` is Tate-acyclic
 (`isZero_tateCohomology_coindRes_ind`). The degree-`n` hypothesis for `shiftUp B`
 makes the two right-hand sides equal, so `d₁ ≫ (cor ∘ tateSh)_{B, n+1} =
@@ -1169,11 +1172,11 @@ theorem tateCor_tateSh_eq_succ_of (B : Rep k G) (H : Subgroup G)
   -- (`isZero_tateCohomology_coindRes_ind`), so both its neighbours in the Tate
   -- long exact sequence vanish and the connecting map is mono + epi.
   -- The final `cancel_epi` needs only that the connecting map is epi, not the full
-  -- iso: `Ĥⁿ⁺¹(mid) = 0` makes it epi via `tate_exact₁.epi_f`.  Registering just the
+  -- iso: `Ĥⁿ⁺¹(mid) = 0` makes it epi via `TateCohomology.exact₁.epi_f`.  Registering just the
   -- `Epi` instance (`haveI`) drops the `Mono` proof and the `isIso_of_mono_of_epi`
   -- whnf, cutting the cost of this step under the 400000 budget.
-  have hepi : Epi (tateδ (coindRes_shortExact hS H) n) :=
-    (tate_exact₁ (coindRes_shortExact hS H) n).epi_f
+  have hepi : Epi (TateCohomology.δ (coindRes_shortExact hS H) n) :=
+    (TateCohomology.exact₁ (coindRes_shortExact hS H) n).epi_f
       ((isZero_tateCohomology_coindRes_ind B H (n + 1)).eq_of_tgt _ _)
   -- The two δ-squares over `S`; their right-hand sides agree by the degree-`n`
   -- hypothesis `h` for `shiftUp B = (shiftUpShortComplex B).X₃`.
@@ -1189,7 +1192,7 @@ theorem tateCor_tateSh_eq_succ_of (B : Rep k G) (H : Subgroup G)
   -- Abbreviate the (heavy) connecting map by a local fvar so `cancel_epi` and the
   -- `Epi` instance from `hiso` match against `d` rather than re-`whnf`-ing the
   -- short-exactness term (ELABORATION.md technique 1; mirrors `corTateSh_comp_tateδ`).
-  set d := tateδ (coindRes_shortExact hS H) n with hd
+  set d := TateCohomology.δ (coindRes_shortExact hS H) n with hd
   exact (cancel_epi d).mp hCor
 
 set_option maxHeartbeats 400000 in -- abstract downward δ-step: mono cancel across the heavy short-exactness term; measured needs 400000
@@ -1200,8 +1203,8 @@ agrees for `X₁` at degree `n + 1`, then it agrees for `X₃` at degree `n`.
 
 Proof: both sides are δ-functor morphisms sharing the same connecting maps
 (`nuStar_comp_tateδ`, `corTateSh_comp_tateδ`); the target-side connecting map
-`tateδ hS n : Ĥⁿ(X₃) → Ĥⁿ⁺¹(X₁)` is a monomorphism because `Ĥⁿ(X₂) = 0`
-(`tate_exact₃.mono_g`), so the agreement at `X₁, n+1` right-cancels to agreement
+`TateCohomology.δ hS n : Ĥⁿ(X₃) → Ĥⁿ⁺¹(X₁)` is a monomorphism because `Ĥⁿ(X₂) = 0`
+(`TateCohomology.exact₃.mono_g`), so the agreement at `X₁, n+1` right-cancels to agreement
 at `X₃, n`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — downward dim-shift step, abstract
 theorem tateCor_tateSh_eq_pred_aux {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
@@ -1214,16 +1217,16 @@ theorem tateCor_tateSh_eq_pred_aux {S : ShortComplex (Rep k G)} (hS : S.ShortExa
       (tateCohomologyFunctor n).map (shCounit H S.X₃) := by
   have hnu := nuStar_comp_tateδ hS H n
   have hcor := corTateSh_comp_tateδ hS H n
-  -- `tateδ hS n` is mono: its left neighbour `Ĥⁿ(X₂) → Ĥⁿ(X₃)` vanishes since
+  -- `TateCohomology.δ hS n` is mono: its left neighbour `Ĥⁿ(X₂) → Ĥⁿ(X₃)` vanishes since
   -- `Ĥⁿ(X₂) = 0`.
-  have : Mono (tateδ hS n) := (tate_exact₃ hS n).mono_g (hmid.eq_zero_of_src _)
-  -- Right-cancel `tateδ hS n`; rewrite the target side by the `cor ∘ tateSh` δ-square
+  have : Mono (TateCohomology.δ hS n) := (TateCohomology.exact₃ hS n).mono_g (hmid.eq_zero_of_src _)
+  -- Right-cancel `TateCohomology.δ hS n`; rewrite the target side by the `cor ∘ tateSh` δ-square
   -- (`hcor`), then chain `hstep` (via `congrArg`, to avoid the defeq boundary
   -- between `indH H (Res S.X₁)` and `((restrictedShortComplex S H).map coind).X₁`)
   -- with the `ν_*` δ-square (`hnu`).
-  rw [← cancel_mono (tateδ hS n)]
+  rw [← cancel_mono (TateCohomology.δ hS n)]
   exact hcor.symm.trans
-    ((congrArg (fun m => tateδ (coindRes_shortExact hS H) n ≫ m) hstep).trans hnu)
+    ((congrArg (fun m => TateCohomology.δ (coindRes_shortExact hS H) n ≫ m) hstep).trans hnu)
 
 /-- **Downward dimension-shift step for the corestriction correspondence**
 (`foundations:shapiro`, Prop. 1.13). Dual to the upward step
@@ -1232,7 +1235,7 @@ degree `n`, then it holds for `B` at degree `n - 1`. The agreement propagates
 downward through the shift-down short exact sequence
 `0 → shiftDown B → ind B → B → 0` (`shiftDownShortComplex`), whose middle term
 `ind B` is Tate-acyclic (`isZero_tateCohomology_ind_full`), so
-`tateδ : Ĥⁿ⁻¹(B) → Ĥⁿ(shiftDown B)` is a monomorphism. Combined with the
+`TateCohomology.δ : Ĥⁿ⁻¹(B) → Ĥⁿ(shiftDown B)` is a monomorphism. Combined with the
 δ-commutation squares (`foundations-11-3-3-1-2-1`), the base agreement
 right-cancels to the shifted-down conclusion. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — downward dim-shift step
@@ -1588,7 +1591,7 @@ set_option backward.isDefEq.respectTransparency false in
 For a short exact sequence `S : 0 → X₁ → X₂ → X₃ → 0` of `G`-modules, the
 composite `cor ∘ sh`, i.e. `(sh H (Res Xᵢ) m).hom ≫ cor Xᵢ H m`, is a morphism of
 cohomological δ-functors in the coefficient module: it commutes with the group
-cohomology connecting map `les_δ`.
+cohomology connecting map `groupCohomology.δ`.
 
 Assembled from the δ-commutation of Shapiro's isomorphism `sh` on the restricted
 sequence (`sh_comm_δ`, applied to the `H`-side sequence `Res S`) and the
@@ -1598,9 +1601,10 @@ morphisms of δ-functors sharing the same connecting maps. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — δ-commutation of cor∘sh
 theorem corSh_comm_δ {S : ShortComplex (Rep.{u} k G)} (hS : S.ShortExact)
     (H : Subgroup G) [Finite (G ⧸ H)] (n : ℕ) :
-    les_δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl ≫
+    groupCohomology.δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl ≫
         ((sh H (Rep.res H.subtype S.X₁) (n + 1)).hom ≫ cor S.X₁ H (n + 1)) =
-      ((sh H (Rep.res H.subtype S.X₃) n).hom ≫ cor S.X₃ H n) ≫ les_δ hS n (n + 1) rfl := by
+      ((sh H (Rep.res H.subtype S.X₃) n).hom ≫ cor S.X₃ H n) ≫ groupCohomology.δ hS n (n + 1) rfl :=
+        by
   -- The `H`-side restricted sequence `Res S` and its `coindFunctor` image.
   have hY := resFunctor_map_shortExact H.subtype hS
   -- δ-commutation of Shapiro's `sh` (on `Res S`) and of corestriction `cor`.
@@ -1610,13 +1614,13 @@ theorem corSh_comm_δ {S : ShortComplex (Rep.{u} k G)} (hS : S.ShortExact)
   -- Coerce the module arguments from the functor-object form `(S.map Res).Xᵢ` to
   -- the `Rep.res H.subtype S.Xᵢ` form (defeq) so the assembly stays term-mode.
   have hSh :
-      (sh H (Rep.res H.subtype S.X₃) n).hom ≫ les_δ hY n (n + 1) rfl =
-        les_δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl ≫
+      (sh H (Rep.res H.subtype S.X₃) n).hom ≫ groupCohomology.δ hY n (n + 1) rfl =
+        groupCohomology.δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl ≫
           (sh H (Rep.res H.subtype S.X₁) (n + 1)).hom := hSh0
   have hCor := cor_δ hS H n (n + 1) rfl
-  set d₁ := les_δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl with hd₁
-  set dY := les_δ hY n (n + 1) rfl with hdY
-  set dS := les_δ hS n (n + 1) rfl with hdS
+  set d₁ := groupCohomology.δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl with hd₁
+  set dY := groupCohomology.δ hY n (n + 1) rfl with hdY
+  set dS := groupCohomology.δ hS n (n + 1) rfl with hdS
   -- Assemble entirely with `Category.assoc`/`congrArg` (term-mode) to avoid the
   -- motive-not-type-correct boundary of `rw` at the `indH`/`Res ⋙ Coind` defeq gap.
   calc d₁ ≫ ((sh H (Rep.res H.subtype S.X₁) (n + 1)).hom ≫ cor S.X₁ H (n + 1))
@@ -1656,8 +1660,9 @@ theorem cor_comp_sh_eq_succ_of (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)]
       ((shiftUpShortComplex B).map
         (Rep.resFunctor H.subtype ⋙ Rep.coindFunctor k H.subtype)).X₂ (n + 1)) :=
     isZero_groupCohomology_coindRes_ind B H n
-  have hepi : Epi (les_δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl) :=
-    (les_exact_at_X₁ (shortExact_map_indResFunctor H hS) rfl).epi_f (hz.eq_of_tgt _ _)
+  have hepi : Epi (groupCohomology.δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl) :=
+    (groupCohomology.mapShortComplex₁_exact (shortExact_map_indResFunctor H hS) rfl).epi_f
+      (hz.eq_of_tgt _ _)
   have hCor := corSh_comm_δ hS H n
   have hNu := shCounit_δ H hS n (n + 1) rfl
   -- Coerce the degree-`n` hypothesis (about `shiftUp B`) into the `X₃`-projection
@@ -1671,8 +1676,8 @@ theorem cor_comp_sh_eq_succ_of (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)]
   -- motive-not-type-correct boundary between `indH H (Res Xᵢ)` and
   -- `((shiftUpShortComplex B).map (Res ⋙ Coind)).Xᵢ`), then cancel the epi `d₁`.
   have key := hCor.trans
-    ((congrArg (fun m => m ≫ les_δ hS n (n + 1) rfl) hRHS).trans hNu.symm)
-  exact (cancel_epi (les_δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl)).mp key
+    ((congrArg (fun m => m ≫ groupCohomology.δ hS n (n + 1) rfl) hRHS).trans hNu.symm)
+  exact (cancel_epi (groupCohomology.δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl)).mp key
 
 /-- **Corestriction correspondence** (blueprint `foundations:shapiro`, Prop. 1.13),
 ordinary cohomology range. For a `G`-module `B` and `A = Res^G_H B`, Shapiro's

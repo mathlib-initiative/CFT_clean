@@ -55,14 +55,20 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
 7. **Prefer deletion by upstreaming.** Mathlib PR #41144 was the single most effective cleanup in
    this repo's history: 808 lines of `Inflation.lean` became a ~250-line adapter, and the
    maintenance burden moved upstream. Debt that leaves the repo can never come back.
-8. **Bump small and often.** The 1406-commit jump cost 127 errors partly because deprecation
+8. **Extract a `have` into a lemma when it does not mention the local structure.** A `have`
+   inside a proof is invisible to the rest of the repo and cannot be searched, reused, or
+   generalized. Hoisting it forces two useful questions — *does Mathlib already have this?* and
+   *what is its natural generality?* — and the answers often improve the statement: four
+   ℕ-indexed degree-`0` `have`s about resolutions became one lemma valid in **any complex shape
+   and any degree**, once the search showed why (Part II §13, Part III §C5).
+9. **Bump small and often.** The 1406-commit jump cost 127 errors partly because deprecation
    windows had closed and refactors had compounded. From a green tree, frequent small bumps stay
    boring.
-9. **One source of truth per fact; never duplicate a derivable one.** If a number can be computed
+10. **One source of truth per fact; never duplicate a derivable one.** If a number can be computed
    from the tree, it belongs in the generator's output and nowhere else — a hand-copy is a second
    source that will disagree with the first (Part III §F6). Prose should link to derived facts, not
    restate them.
-10. **Generated files are code: keep them deterministic.** Output committed to the repo must be a
+11. **Generated files are code: keep them deterministic.** Output committed to the repo must be a
     pure function of its inputs — sort with total keys, never rely on set or hash order — or every
     regeneration produces a spurious diff and reviewers stop reading them (Part III §F7). Verify by
     running twice under different `PYTHONHASHSEED` values.
@@ -288,6 +294,57 @@ re-measure only after the underlying transport is respelled.
 
 ---
 
+## 13. Proof golf — getting to a Mathlib-standard proof
+
+Learned refactoring `contractible_of_homotopyEquiv` (Part III §C5) from four `sorry`s and a
+127-line commented-out draft down to a short proof plus a reusable module.
+
+**Block a normalization instead of fighting it.** The recurring failure is *not* that `rw`
+cannot find a lemma, but that `simp` has already rewritten the goal into a different normal
+form. Here `simp` pushes casts outward (`↑(i+1) ⇝ ↑i + 1` via `Int.natCast_add`), after which
+lemmas stated at `↑(i+1)` no longer match — which cost a `rw [chainComplex_d,
+Int.ofNat_eq_natCast, …]` chain, a `simp only`, and an `exact` to cross the residual defeq. The
+one-token fix is to **switch the offending simp lemma off**:
+
+```lean
+simp [-Int.natCast_add, contractingHom, ChainComplex.id_eq_of_homotopyHomInvId_succ eL]
+```
+
+Whenever a goal and a lemma "print the same but do not match", ask which simp lemma moved one of
+them, and subtract it. This is the normalization-induced twin of the spelling mismatch in §8, and
+`simp [-foo]` is cheaper than every workaround in that section.
+
+**A lemma that "should be `rfl`" may simply be false.** `d_ofNat_negSucc : h.d n (negSucc m) = 0`
+looked like it should hold definitionally and would not close. It is false: at `n = m = 0` the
+match arm for the seam fires and returns `h.d₀`, as the neighbouring `d_zero_negOne` states.
+Before hunting for a proof of a "surely definitional" fact, instantiate the smallest indices and
+check it is true.
+
+**Dependent pattern matches do not reduce on variables.** Even where it is true, that lemma is
+not `rfl`: the compiled matcher splits on the *second* index first, so `cases m` is needed before
+the `ofNat (n+1)` arm is selected. Case-split before expecting `rfl`.
+
+**`first | simp | grind` commits to `simp`.** `first` takes the first tactic that *succeeds*, and
+`simp` succeeds when it makes progress without closing the goal — so the `grind` branch is never
+reached. Write `first | (simp; done) | grind`, or check whether one tactic handles every case
+(here `grind [ComplexShape.up_Rel]` closed all eight, and the split was illusory).
+
+**`simp?` output is bloated — minimize it.** Pasting the suggestion is not "Mathlib standard";
+most reported lemmas *fire* without being load-bearing. Dropping one at a time and rebuilding
+took a 26-lemma union down to **3** (`contractingHom, ComplexShape.down_Rel, neg_eq_zero`) and a
+7-lemma set down to **3**. Worth scripting: the loop is `for l in set: if builds(set - l): set -= l`.
+
+**The `linter.flexible` warning wants `simp only`, not a narrower location.** Restricting
+`simp … at *` to `at hij ⊢` does not silence it; the linter objects to a *flexible* tactic whose
+output later tactics depend on. Only an explicit `simp only [...]` (or `suffices`) clears it.
+
+**Read the goal, do not guess it.** `trace_state` before a `sorry`, then build the proof against
+what is actually there, beats reconstructing from a commented-out draft — the draft here referred
+to helper lemmas that had since been commented out and to a `set_option` that had been removed.
+
+**Restore exploratory imports.** A bare `import Mathlib` (convenient while exploring) had replaced
+`import Mathlib.Algebra.Homology.Single`; it is not Mathlib standard and costs build time.
+
 # Part III — Log
 
 Append-only. Newest last. Each entry: what we set out to do, what happened, what it cost, and what
@@ -412,6 +469,39 @@ sites; 40 files; cold build clean.
 **Method addition to §7:** *delete the declaration first, then rename the call sites.* Renaming
 first also renames the declaration's own name, briefly producing a self-referential
 `abbrev Rep.quotientToInvariants … := A.quotientToInvariants U`.
+
+### C5. Extracting resolution lemmas out of a contractibility proof (2026-08-18)
+
+`contractible_of_homotopyEquiv` (`ChainComplexConnectHomotopy.lean`) glues a resolution `L` and a
+coresolution `K` along a seam and shows the result is null-homotopic. It arrived with four
+`sorry`s, four in-proof `have`s, a 127-line commented-out draft, and a blanket `import Mathlib`.
+
+**What was extracted.** The four `have`s mentioned no `ConnectData` — they were facts about
+`HomotopyEquiv … (single …)` alone — so they moved to a new module
+`CFT/Foundations/HomotopyEquivSingle.lean`. A Mathlib search first confirmed none of them exists
+upstream, and changed the design twice:
+
+* `HomologicalComplex.single_obj_d` is a **`rfl`** lemma: *every* differential of a single complex
+  is zero. So in the `inv`-then-`hom` round trip both `dNext`/`prevD` correction terms vanish
+  **unconditionally** — the fact needs no shape or degree reasoning and generalises from two
+  ℕ-indexed degree-`0` lemmas to **one lemma, any `ComplexShape`, any degree**.
+* `e.hom.f n = 0` away from the concentration degree is the better primitive than the composite
+  (Mathlib states the analogue as `ProjectiveResolution.π_f_succ`); the composite then follows by
+  `zero_comp`.
+
+**What extraction revealed.** The two round trips are *not* symmetric, and the module now says so:
+`inv ≫ hom` is the identity on the nose because that homotopy lives on the **single** complex,
+whereas `hom ≫ inv` is only an identity up to one correction term because its homotopy lives on
+`K`, whose differentials survive. Buried in four similarly-shaped `have`s, that asymmetry was
+invisible.
+
+**What did NOT fall away.** The `attribute [local implicit_reducible] HomologicalComplex.single in`
+on the theorem is genuinely load-bearing — removing it breaks both seam cases. Extraction improves
+structure; it does not automatically retire transparency scaffolding, and it is worth *testing*
+rather than assuming either way.
+
+Techniques harvested in Part II §13; the sharpest is `simp [-Int.natCast_add, …]`, which replaced
+a `rw`-chain + `simp only` + `exact` with a single `simp`.
 
 ## D. Infrastructure
 

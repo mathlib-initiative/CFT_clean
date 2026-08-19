@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-18** at `9e14a70` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-19** at `7931959` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,18 +8,18 @@ Generated **2026-08-18** at `9e14a70` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
-| respectTransparency | 508 | 87 |
+| respectTransparency | 507 | 86 |
 | erw | 170 | 47 |
-| linter | 42 | 11 |
+| linter | 37 | 10 |
 | maxHeartbeats | 22 | 11 |
 | maxRecDepth | 9 | 7 |
 | synth maxHeartbeats | 7 | 5 |
 | defeqAttrib | 6 | 1 |
 | maxSynthPending | 2 | 1 |
 | sorry | 2 | 2 |
-| **total** | **768** | **95** |
+| **total** | **762** | **94** |
 
-Severity: 2 critical · 529 medium · 237 low
+Severity: 2 critical · 528 medium · 232 low
 
 ## Deliberate sorries
 
@@ -54,7 +54,6 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 0 | `Foundations.StandardResolution` | 3 | 85 | — |
 | 0 | `Foundations.Tate` | 45 | 83 | — |
 | 0 | `Foundations.ChangeOfGroup` | 5 | 73 | — |
-| 0 | `Foundations.ChainComplexConnectHomotopy` | 1 | 58 | — |
 | 0 | `Foundations.LongExactSequence` | 1 | 58 | — |
 | 0 | `Foundations.IhomShortExact` | 4 | 55 | — |
 | 0 | `Foundations.CompleteResolutionComparison` | 5 | 54 | — |
@@ -76,8 +75,9 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 1 | `Foundations.CorestrictionBar` | 2 | 34 | ChangeOfGroup |
 | 1 | `Foundations.CorestrictionTransfer` | 1 | 34 | ChangeOfGroup |
 | 1 | `Foundations.DoubleCoset` | 2 | 32 | ChangeOfGroup |
+| 1 | `Foundations.TateConnectingReprNeg` | 3 | 5 | Tate |
 
-…and 64 more modules (see the dashboard).
+…and 63 more modules (see the dashboard).
 
 ## erw defeq bridges — 170 sites in 47 files
 

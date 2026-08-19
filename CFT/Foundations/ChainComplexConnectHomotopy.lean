@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.Foundations.ChainComplexConnect
+import CFT.Foundations.HomotopyEquivSingle
 import Mathlib.Algebra.Homology.Homotopy
 import Mathlib.Algebra.Homology.Single
 
@@ -54,7 +55,8 @@ the coresolution `K`, and across the seam (degrees `-1 → 0`) it is the composi
 
 blueprint.tex `foundations:tate-def` (Def. 1.11), `foundations:restr-complete`
 (Lemma 1.19). -/
-noncomputable def contractingHom (_h : ConnectData L K) {A : C}
+@[implicit_reducible]
+noncomputable def contractingHom {A : C}
     (eL : HomotopyEquiv L ((ChainComplex.single₀ C).obj A))
     (eK : HomotopyEquiv K ((CochainComplex.single₀ C).obj A)) :
     ∀ n m : ℤ, X L K n ⟶ X L K m
@@ -66,42 +68,19 @@ noncomputable def contractingHom (_h : ConnectData L K) {A : C}
       | _, _ => 0
   | .ofNat _, .negSucc _ => 0
 
-@[simp] lemma contractingHom_ofNat (h : ConnectData L K) {A : C}
-    (eL : HomotopyEquiv L ((ChainComplex.single₀ C).obj A))
+@[simp] lemma contractingHom_ofNat {A : C} (eL : HomotopyEquiv L ((ChainComplex.single₀ C).obj A))
     (eK : HomotopyEquiv K ((CochainComplex.single₀ C).obj A)) (a b : ℕ) :
-    contractingHom h eL eK (Int.ofNat a) (Int.ofNat b) = -(eL.homotopyHomInvId.hom a b) := rfl
+    contractingHom eL eK (Int.ofNat a) (Int.ofNat b) = -(eL.homotopyHomInvId.hom a b) := rfl
 
-@[simp] lemma contractingHom_negSucc (h : ConnectData L K) {A : C}
-    (eL : HomotopyEquiv L ((ChainComplex.single₀ C).obj A))
+@[simp] lemma contractingHom_negSucc {A : C} (eL : HomotopyEquiv L ((ChainComplex.single₀ C).obj A))
     (eK : HomotopyEquiv K ((CochainComplex.single₀ C).obj A)) (a b : ℕ) :
-    contractingHom h eL eK (Int.negSucc a) (Int.negSucc b) = -(eK.homotopyHomInvId.hom a b) := rfl
+    contractingHom eL eK (Int.negSucc a) (Int.negSucc b) = -(eK.homotopyHomInvId.hom a b) := rfl
 
-@[simp] lemma contractingHom_seam (h : ConnectData L K) {A : C}
-    (eL : HomotopyEquiv L ((ChainComplex.single₀ C).obj A))
+@[simp] lemma contractingHom_seam {A : C} (eL : HomotopyEquiv L ((ChainComplex.single₀ C).obj A))
     (eK : HomotopyEquiv K ((CochainComplex.single₀ C).obj A)) :
-    contractingHom h eL eK (Int.negSucc 0) (Int.ofNat 0) = eK.hom.f 0 ≫ eL.inv.f 0 := rfl
+    contractingHom eL eK (Int.negSucc 0) (Int.ofNat 0) = eK.hom.f 0 ≫ eL.inv.f 0 := rfl
 
-set_option linter.unusedSectionVars false in
-@[simp] lemma chainComplex_d_ofNat' (h : ConnectData L K) (a b : ℕ) :
-    h.chainComplex.d (Int.ofNat a) (Int.ofNat b) = L.d a b := rfl
-
-set_option linter.unusedSectionVars false in
-@[simp] lemma chainComplex_d_negSucc' (h : ConnectData L K) (a b : ℕ) :
-    h.chainComplex.d (Int.negSucc a) (Int.negSucc b) = K.d a b := rfl
-
-set_option linter.unusedSectionVars false in
-@[simp] lemma chainComplex_d_seam' (h : ConnectData L K) :
-    h.chainComplex.d (Int.ofNat 0) (Int.negSucc 0) = h.d₀ := rfl
-
-set_option linter.unusedSectionVars false in
-@[simp] lemma chainComplex_X_ofNat' (h : ConnectData L K) (a : ℕ) :
-    h.chainComplex.X (Int.ofNat a) = L.X a := rfl
-
-set_option linter.unusedSectionVars false in
-@[simp] lemma chainComplex_X_negSucc' (h : ConnectData L K) (a : ℕ) :
-    h.chainComplex.X (Int.negSucc a) = K.X a := rfl
-
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] HomologicalComplex.single in
 /-- If both halves of a `ChainComplex.ConnectData L K` are homotopy equivalent to
 the same object `A` concentrated in the seam degree `0`, glued so that the seam
 differential factors as the composite of the two degree-0 legs
@@ -123,129 +102,32 @@ theorem contractible_of_homotopyEquiv
     (eK : HomotopyEquiv K ((CochainComplex.single₀ C).obj A))
     (hseam : h.d₀ = eL.hom.f 0 ≫ eK.inv.f 0) :
     Nonempty (Homotopy (𝟙 h.chainComplex) 0) := by
-  -- The two degree-0 legs compose to the identity on `A` (`A` is concentrated in
-  -- degree 0, so the single-complex differentials vanish and the round-trips are
-  -- honest equalities, not just homotopies).
-  have hρε : eL.inv.f 0 ≫ eL.hom.f 0 = 𝟙 A := by
-    have hc := eL.homotopyInvHomId.comm 0
-    rw [dNext_zero_chainComplex, prevD_chainComplex, HomologicalComplex.id_f,
-      HomologicalComplex.comp_f,
-      show ((ChainComplex.single₀ C).obj A).d (0 + 1) 0 = 0 from rfl, comp_zero] at hc
-    rw [zero_add, zero_add] at hc
-    exact hc
-  have hμσ : eK.inv.f 0 ≫ eK.hom.f 0 = 𝟙 A := by
-    have hc := eK.homotopyInvHomId.comm 0
-    rw [dNext_cochainComplex, prevD_zero_cochainComplex, HomologicalComplex.id_f,
-      HomologicalComplex.comp_f,
-      show ((CochainComplex.single₀ C).obj A).d 0 (0 + 1) = 0 from rfl, zero_comp] at hc
-    rw [zero_add, zero_add] at hc
-    exact hc
-  -- In positive degrees the round-trip through the concentrated complex vanishes.
-  have hLpos : ∀ i : ℕ, i ≠ 0 → (eL.hom ≫ eL.inv).f i = 0 := by
-    intro i hi
-    rw [HomologicalComplex.comp_f,
-      (HomologicalComplex.isZero_single_obj_X (ComplexShape.down ℕ) 0 A i hi).eq_of_tgt
-        (eL.hom.f i) 0, zero_comp]
-  have hKpos : ∀ i : ℕ, i ≠ 0 → (eK.hom ≫ eK.inv).f i = 0 := by
-    intro i hi
-    rw [HomologicalComplex.comp_f,
-      (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℕ) 0 A i hi).eq_of_tgt
-        (eK.hom.f i) 0, zero_comp]
-  -- The seam contributions, simplified using the leg identities and `hseam`.
-  have legK : h.d₀ ≫ eK.hom.f 0 = eL.hom.f 0 := by
-    have e1 : h.d₀ ≫ eK.hom.f 0 = eL.hom.f 0 ≫ (eK.inv.f 0 ≫ eK.hom.f 0) := by
-      rw [hseam, Category.assoc]
-    have e2 : eL.hom.f 0 ≫ (eK.inv.f 0 ≫ eK.hom.f 0) = eL.hom.f 0 ≫ 𝟙 A :=
-      congrArg (fun x => eL.hom.f 0 ≫ x) hμσ
-    rw [e1, e2]
-    exact Category.comp_id _
-  have hseamL : h.d₀ ≫ (eK.hom.f 0 ≫ eL.inv.f 0) = eL.hom.f 0 ≫ eL.inv.f 0 := by
-    rw [← Category.assoc]
-    exact congrArg (fun x => x ≫ eL.inv.f 0) legK
-  have legL : eL.inv.f 0 ≫ h.d₀ = eK.inv.f 0 := by
-    have hthis : eL.inv.f 0 ≫ h.d₀ = (eL.inv.f 0 ≫ eL.hom.f 0) ≫ eK.inv.f 0 := by
-      rw [hseam, Category.assoc]
-    rw [hthis, hρε]
-    exact Category.id_comp _
-  have hseamK : (eK.hom.f 0 ≫ eL.inv.f 0) ≫ h.d₀ = eK.hom.f 0 ≫ eK.inv.f 0 := by
-    rw [Category.assoc]
-    exact congrArg (fun x => eK.hom.f 0 ≫ x) legL
-  refine ⟨{ hom := contractingHom h eL eK, zero := ?_, comm := ?_ }⟩
-  · -- The homotopy raises the degree by exactly one.
-    rintro i j hij
-    obtain (m | m) := i <;> obtain (n | n) := j
-    · -- `L`-block
-      change -(eL.homotopyHomInvId.hom m n) = 0
-      rw [eL.homotopyHomInvId.zero, neg_zero]
-      simp only [ComplexShape.down_Rel, Int.ofNat_eq_natCast] at hij ⊢
-      omega
-    · rfl
-    · -- `K → L` seam block
-      match m, n with
-      | 0, 0 => exact absurd (by decide) hij
-      | 0, n + 1 => rfl
-      | m + 1, 0 => rfl
-      | m + 1, n + 1 => rfl
-    · -- `K`-block
-      change -(eK.homotopyHomInvId.hom m n) = 0
-      rw [eK.homotopyHomInvId.zero, neg_zero]
-      simp only [ComplexShape.down_Rel, ComplexShape.up_Rel, Int.negSucc_eq] at hij ⊢
-      omega
-  · -- The homotopy condition, degree by degree.
-    intro i
-    rw [HomologicalComplex.id_f, HomologicalComplex.zero_f, add_zero]
-    obtain (n | n) := i
-    · obtain (_ | a) := n
-      · -- seam degree `0`
-        rw [dNext_eq _ (show (ComplexShape.down ℤ).Rel (Int.ofNat 0) (Int.negSucc 0) by decide),
-            prevD_eq _ (show (ComplexShape.down ℤ).Rel (Int.ofNat 1) (Int.ofNat 0) by decide)]
-        simp only [contractingHom_ofNat, contractingHom_seam,
-          chainComplex_d_ofNat', chainComplex_d_seam', chainComplex_X_ofNat']
-        change 𝟙 (L.X 0) = h.d₀ ≫ (eK.hom.f 0 ≫ eL.inv.f 0)
-          + (-(eL.homotopyHomInvId.hom 0 1)) ≫ L.d 1 0
-        have hc := eL.homotopyHomInvId.comm 0
-        rw [dNext_zero_chainComplex, prevD_chainComplex, HomologicalComplex.id_f,
-          HomologicalComplex.comp_f] at hc
-        simp only [zero_add] at hc
-        rw [hseamL, Preadditive.neg_comp, hc]; abel
-      · -- positive degree `a + 1`
-        rw [dNext_eq _ (show (ComplexShape.down ℤ).Rel (Int.ofNat (a + 1)) (Int.ofNat a) by
-              simp only [ComplexShape.down_Rel, Int.ofNat_eq_natCast]; push_cast; omega),
-            prevD_eq _ (show (ComplexShape.down ℤ).Rel (Int.ofNat (a + 1 + 1)) (Int.ofNat (a + 1))
-              by simp only [ComplexShape.down_Rel, Int.ofNat_eq_natCast]; push_cast; omega)]
-        simp only [contractingHom_ofNat, chainComplex_d_ofNat', chainComplex_X_ofNat']
-        change 𝟙 (L.X (a + 1)) = L.d (a + 1) a ≫ (-(eL.homotopyHomInvId.hom a (a + 1)))
-          + (-(eL.homotopyHomInvId.hom (a + 1) (a + 1 + 1))) ≫ L.d (a + 1 + 1) (a + 1)
-        have hc := eL.homotopyHomInvId.comm (a + 1)
-        rw [dNext_succ_chainComplex, prevD_chainComplex, HomologicalComplex.id_f,
-          hLpos (a + 1) (Nat.succ_ne_zero a)] at hc
-        rw [Preadditive.comp_neg, Preadditive.neg_comp, ← sub_eq_zero, hc]; abel
-    · obtain (_ | a) := n
-      · -- seam degree `-1`
-        rw [dNext_eq _ (show (ComplexShape.down ℤ).Rel (Int.negSucc 0) (Int.negSucc 1) by decide),
-            prevD_eq _ (show (ComplexShape.down ℤ).Rel (Int.ofNat 0) (Int.negSucc 0) by decide)]
-        simp only [contractingHom_negSucc, contractingHom_seam,
-          chainComplex_d_negSucc', chainComplex_d_seam', chainComplex_X_negSucc']
-        change 𝟙 (K.X 0) = K.d 0 1 ≫ (-(eK.homotopyHomInvId.hom 1 0))
-          + (eK.hom.f 0 ≫ eL.inv.f 0) ≫ h.d₀
-        have hc := eK.homotopyHomInvId.comm 0
-        rw [dNext_cochainComplex, prevD_zero_cochainComplex, HomologicalComplex.id_f,
-          HomologicalComplex.comp_f] at hc
-        simp only [add_zero, Nat.reduceAdd] at hc
-        rw [hseamK, Preadditive.comp_neg, hc]; abel
-      · -- negative degree `-(a + 2)`
-        have r1 : (ComplexShape.down ℤ).Rel (Int.negSucc (a + 1)) (Int.negSucc (a + 1 + 1)) := by
-          simp only [ComplexShape.down_Rel, Int.negSucc_eq]; push_cast; omega
-        have r2 : (ComplexShape.down ℤ).Rel (Int.negSucc a) (Int.negSucc (a + 1)) := by
-          simp only [ComplexShape.down_Rel, Int.negSucc_eq]; push_cast; omega
-        rw [dNext_eq _ r1, prevD_eq _ r2]
-        simp only [contractingHom_negSucc, chainComplex_d_negSucc', chainComplex_X_negSucc']
-        change 𝟙 (K.X (a + 1)) = K.d (a + 1) (a + 1 + 1)
-            ≫ (-(eK.homotopyHomInvId.hom (a + 1 + 1) (a + 1)))
-          + (-(eK.homotopyHomInvId.hom (a + 1) a)) ≫ K.d a (a + 1)
-        have hc := eK.homotopyHomInvId.comm (a + 1)
-        rw [dNext_cochainComplex, prevD_succ_cochainComplex, HomologicalComplex.id_f,
-          hKpos (a + 1) (Nat.succ_ne_zero a)] at hc
-        rw [Preadditive.comp_neg, Preadditive.neg_comp, ← sub_eq_zero, hc]; abel
+  refine ⟨{hom := contractingHom eL eK, zero := fun i j hij ↦ ?_, comm := fun i ↦ ?_}⟩
+  · obtain i | (_ | _ | i) := i <;> obtain j | (_ | _ | j) := j
+    · simp only [chainComplex_X, contractingHom_ofNat eL eK, neg_eq_zero]
+      exact eL.homotopyHomInvId.zero _ _ (by simp at hij ⊢; lia)
+    all_goals try simp only [contractingHom, ComplexShape.down_Rel, neg_eq_zero] at hij ⊢
+    · simp [eq_comm] at hij; simp [hij]
+    all_goals exact eK.homotopyHomInvId.zero _ _ (by grind [ComplexShape.up_Rel])
+  · simp only [chainComplex_X, HomologicalComplex.id_f, HomologicalComplex.zero_f, add_zero]
+    obtain (_ | i) | (_ | i) := i
+    · -- seam degree `0`: the `L`-leg meets the seam
+      rw [dNext_eq _ (show (ComplexShape.down ℤ).Rel (Int.ofNat 0) (Int.negSucc 0) by decide),
+        prevD_eq _ (show (ComplexShape.down ℤ).Rel (Int.ofNat 1) (Int.ofNat 0) by decide)]
+      simp [contractingHom, hseam, reassoc_of% eK.inv_f_comp_hom_f 0, L.hom_inv_f_zero eL]
+    · -- positive degrees: purely the resolution `L`
+      rw [dNext_eq _ (show (ComplexShape.down ℤ).Rel (Int.ofNat (i + 1)) (Int.ofNat i) by
+        grind [ComplexShape.down_Rel]), prevD_eq _ (show (ComplexShape.down ℤ).Rel
+        (Int.ofNat (i + 2)) (Int.ofNat (i + 1)) by grind [ComplexShape.down_Rel])]
+      simp [-Int.natCast_add, contractingHom, ChainComplex.id_eq_of_homotopyHomInvId_succ eL]
+    · -- seam degree `-1`: the `K`-leg meets the seam
+      rw [dNext_eq _ (show (ComplexShape.down ℤ).Rel (Int.negSucc 0) (Int.negSucc 1) by decide),
+        prevD_eq _ (show (ComplexShape.down ℤ).Rel (Int.ofNat 0) (Int.negSucc 0) by decide)]
+      simp [contractingHom, hseam, reassoc_of% eL.inv_f_comp_hom_f 0, K.hom_inv_f_zero eK]
+    · -- negative degrees: purely the coresolution `K`
+      rw [dNext_eq _ (show (ComplexShape.down ℤ).Rel (Int.negSucc (i + 1)) (Int.negSucc (i + 2)) by
+        grind [ComplexShape.down_Rel]), prevD_eq _ (show (ComplexShape.down ℤ).Rel (Int.negSucc i)
+        (Int.negSucc (i + 1)) by grind [ComplexShape.down_Rel])]
+      simp [K.id_eq_of_homotopyHomInvId_succ eK]
 
 end ChainComplex.ConnectData

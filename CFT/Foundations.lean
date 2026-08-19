@@ -7,6 +7,7 @@ import CFT.Foundations.Annihilation
 import CFT.Foundations.ChangeCompat
 import CFT.Foundations.ChangeOfGroup
 import CFT.Foundations.ChainComplexConnect
+import CFT.Foundations.HomotopyEquivSingle
 import CFT.Foundations.ChainComplexConnectHomotopy
 import CFT.Foundations.CochainComplex
 import CFT.Foundations.CompleteResolution

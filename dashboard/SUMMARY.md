@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-19** at `7931959` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-19** at `4cfbfb8` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -20,6 +20,20 @@ Generated **2026-08-19** at `7931959` · interactive dashboard: `dashboard/index
 | **total** | **762** | **94** |
 
 Severity: 2 critical · 528 medium · 232 low
+
+## How the debt has moved
+
+Recomputed from each commit's tree on every run, never stored. The raw total is
+**not** comparable across the scoping conversion — one file-level flag used to cover a
+whole module — so `file-level` is the column that tracks progress.
+
+| milestone | date | set_options | file-level | erw | sorry |
+|---|---|---:|---:|---:|---:|
+| **pre-bump baseline** — verbatim port, green on Lean v4.31.0 | 2026-08-16 | 229 | 10 | 179 | 2 |
+| **bump green** — v4.34.0-rc1 + Mathlib master; flags added to get the tree compiling | 2026-08-17 | 313 | 94 | 170 | 2 |
+| **all options scoped** — every file-level flag narrowed to the declarations the compiler confirmed | 2026-08-17 | 596 | 0 | 170 | 2 |
+| **Mathlib aliases retired** — 22 duplications deleted, ~1000 call sites repointed | 2026-08-18 | 596 | 0 | 170 | 2 |
+| **resolution lemmas extracted** — ChainComplexConnectHomotopy refactor | 2026-08-19 | 590 | 0 | 170 | 2 |
 
 ## Deliberate sorries
 

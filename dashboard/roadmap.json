@@ -77,5 +77,38 @@
       "where": "`maxSynthPendingDepth = 3`, the linter set, `pp.unicode.fun`",
       "why": "project configuration, not debt"
     }
+  ],
+  "_milestones_comment": "Which commits are worth marking is judgement, so the labels live here. The COUNTS are not stored — generate.py re-scans each commit's tree every run, so they cannot drift and always reflect the current scanner.",
+  "milestones": [
+    {
+      "label": "pre-bump baseline",
+      "commit": "bc6ec4e",
+      "date": "2026-08-16",
+      "note": "verbatim port, green on Lean v4.31.0"
+    },
+    {
+      "label": "bump green",
+      "commit": "5c02833",
+      "date": "2026-08-17",
+      "note": "v4.34.0-rc1 + Mathlib master; flags added to get the tree compiling"
+    },
+    {
+      "label": "all options scoped",
+      "commit": "d918e52",
+      "date": "2026-08-17",
+      "note": "every file-level flag narrowed to the declarations the compiler confirmed"
+    },
+    {
+      "label": "Mathlib aliases retired",
+      "commit": "7931959",
+      "date": "2026-08-18",
+      "note": "22 duplications deleted, ~1000 call sites repointed"
+    },
+    {
+      "label": "resolution lemmas extracted",
+      "commit": "99ed581",
+      "date": "2026-08-19",
+      "note": "ChainComplexConnectHomotopy refactor"
+    }
   ]
 }

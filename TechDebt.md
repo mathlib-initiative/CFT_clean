@@ -10,7 +10,7 @@ tracker, and it is generated.
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-Last updated: **2026-08-18** (Lean `v4.34.0-rc1`, Mathlib master `e0c7e5b5`, after PR #6).
+Last updated: **2026-08-19** (Lean `v4.34.0-rc1`, Mathlib master `e0c7e5b5`, after PR #7).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -68,10 +68,19 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
    from the tree, it belongs in the generator's output and nowhere else — a hand-copy is a second
    source that will disagree with the first (Part III §F6). Prose should link to derived facts, not
    restate them.
-11. **Generated files are code: keep them deterministic.** Output committed to the repo must be a
-    pure function of its inputs — sort with total keys, never rely on set or hash order — or every
-    regeneration produces a spurious diff and reviewers stop reading them (Part III §F7). Verify by
-    running twice under different `PYTHONHASHSEED` values.
+11. **Generated files are code: keep them deterministic, and never let them drop a row in
+    silence.** Output committed to the repo must be a pure function of its inputs — sort with
+    total keys, never rely on set or hash order — or every regeneration produces a spurious diff
+    and reviewers stop reading them (Part III §F7). Verify by running twice under different
+    `PYTHONHASHSEED` values. Equally: when the generator *cannot* compute something (a milestone
+    commit missing from a shallow clone, a file it failed to parse), it must say so in the output
+    and in the artefact. A silently shortened table is indistinguishable from a shorter history.
+12. **Derive history, don't store it.** Counts at past milestones are recomputed from each
+    commit's tree rather than written down, because the scanner itself keeps improving: two
+    scanner bugs this project (prose containing `/-`, and `set_option … in -- comment`) each
+    hid real occurrences. Stored numbers would have frozen those bugs into the record and put a
+    fake step in the trend at the moment each was fixed. Recomputing means one fix corrects the
+    whole history at once, and every number in the table is comparable to every other.
 
 ## 2. The campaign loop
 

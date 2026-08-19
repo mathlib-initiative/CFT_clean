@@ -1769,7 +1769,7 @@ noncomputable def zdualTensorIhom_iso {k : Type} [CommRing k]
     (Rep.ihom N).obj (Rep.trivial k G k) ⊗ M ≅ (Rep.ihom N).obj M :=
   Rep.mkIso <| Representation.Equiv.mk (dualTensorHomEquiv k N.V M.V)
     (fun g => by
-      simp only [dualTensorHomEquiv, 
+      simp only [dualTensorHomEquiv,
         Representation.tprod_apply]
       exact Representation.dualTensorHom_comm N.ρ M.ρ g)
 
@@ -3321,4 +3321,3 @@ lemma indTensorRightIso_hom_comp_normHom (A B : Rep.{v} k G) :
 end IndTensorRight
 
 end CFT.Foundations
-

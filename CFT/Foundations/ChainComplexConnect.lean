@@ -78,6 +78,7 @@ variable (h : ConnectData L K)
 variable (L K) in
 /-- The underlying objects of the glued `ℤ`-indexed complex: `L` in non-negative
 degrees, `K` in the strictly-negative degrees `-1-n`. -/
+@[implicit_reducible]
 def X : ℤ → C
   | .ofNat n => L.X n
   | .negSucc n => K.X n
@@ -88,6 +89,7 @@ def X : ℤ → C
 @[simp] lemma X_negOne : X L K (-1) = K.X 0 := rfl
 
 /-- The differentials of the glued `ℤ`-indexed complex (lowering the degree). -/
+@[implicit_reducible]
 def d : ∀ (n m : ℤ), X L K n ⟶ X L K m
   | .ofNat n, .ofNat m => L.d n m
   | .negSucc n, .negSucc m => K.d n m
@@ -101,60 +103,34 @@ def d : ∀ (n m : ℤ), X L K n ⟶ X L K m
 @[simp] lemma d_one_zero : h.d 1 0 = L.d 1 0 := rfl
 @[simp] lemma d_negOne_negTwo : h.d (-1) (-2) = K.d 0 1 := rfl
 
-lemma shape (n m : ℤ) (hnm : ¬ (ComplexShape.down ℤ).Rel n m) : h.d n m = 0 := by
-  rcases n with n | n
-  · rcases m with m | m
-    · refine L.shape n m fun hr => hnm ?_
-      simp only [ComplexShape.down_Rel, Int.ofNat_eq_natCast] at hr ⊢
-      omega
-    · -- `.ofNat n, .negSucc m`: split `n` so the matcher on `d` can reduce.
-      cases n with
-      | zero =>
-          cases m with
-          | zero => exact absurd (by simp only [ComplexShape.down_Rel]; rfl) hnm
-          | succ m => rfl
-      | succ n => cases m <;> rfl
-  · rcases m with m | m
-    · rfl
-    · refine K.shape n m ?_
-      simp only [ComplexShape.down_Rel, ComplexShape.up_Rel] at hnm ⊢
-      omega
+lemma shape (n m : ℤ) (hnm : m + 1 ≠ n) : h.d n m = 0 :=
+  match n, m with
+  | .ofNat _, .ofNat _ => L.shape _ _ (by simp at hnm ⊢; lia)
+  | .ofNat 0, .negSucc 0 => by simp at hnm
+  | .ofNat n, .negSucc m => by
+    obtain _ | n := n
+    · obtain _ | m := m
+      · simp at hnm
+      · rfl
+    · simp [-Int.ofNat_eq_natCast, d]
+  | .negSucc _, .ofNat _ => rfl
+  | .negSucc _, .negSucc _ => by simpa using K.shape _ _ (by grind [ComplexShape.up_Rel])
 
 @[reassoc (attr := simp)]
 lemma d_comp_d (n m p : ℤ) : h.d n m ≫ h.d m p = 0 := by
-  by_cases h1 : (ComplexShape.down ℤ).Rel n m
-  swap
+  by_cases h1 : m + 1 = n; swap
   · rw [h.shape n m h1, zero_comp]
-  by_cases h2 : (ComplexShape.down ℤ).Rel m p
-  swap
+  by_cases h2 : p + 1 = m; swap
   · rw [h.shape m p h2, comp_zero]
-  simp only [ComplexShape.down_Rel] at h1 h2
-  -- `n = m + 1`, `m = p + 1`; case on the middle index `m`.
-  rcases m with (_ | j) | (_ | j) <;>
-    simp only [Int.ofNat_eq_natCast, Int.negSucc_eq,
-      Nat.cast_zero, Nat.cast_succ] at h1 h2
-  · obtain rfl : n = 1 := by omega
-    obtain rfl : p = -1 := by omega
-    rw [show (Int.ofNat 0 : ℤ) = 0 from rfl, d_one_zero, d_zero_negOne]
-    exact h.comp_d₀
-  · obtain rfl : n = ((j + 2 : ℕ) : ℤ) := by push_cast; omega
-    obtain rfl : p = ((j : ℕ) : ℤ) := by omega
-    change h.d _ ((j + 1 : ℕ) : ℤ) ≫ h.d ((j + 1 : ℕ) : ℤ) _ = 0
-    rw [d_ofNat, d_ofNat]
-    exact L.d_comp_d (j + 2) (j + 1) j
-  · obtain rfl : n = 0 := by omega
-    obtain rfl : p = -2 := by omega
-    rw [show (Int.negSucc 0 : ℤ) = -1 from rfl, d_zero_negOne, d_negOne_negTwo]
-    exact h.d₀_comp
-  · obtain rfl : n = Int.negSucc j := by omega
-    obtain rfl : p = Int.negSucc (j + 2) := by omega
-    show h.d _ (Int.negSucc (j + 1)) ≫ h.d (Int.negSucc (j + 1)) _ = 0
-    rw [d_negSucc, d_negSucc]
-    exact K.d_comp_d j (j + 1) (j + 2)
+  obtain p | (_ | _ | p) := p
+  · rw [← h1, ← h2]; simp [-Nat.succ_eq_add_one, Int.ofNat_add_one_out]
+  · rw [← h1, ← h2]; simp
+  · rw [← h1, ← h2]; simp
+  · rw [← h1, ← h2]; exact K.d_comp_d p (p + 1) (p + 2)
 
 /-- The glued two-sided `ℤ`-indexed chain complex
 `... ⟶ L.X 1 ⟶ L.X 0 ⟶ K.X 0 ⟶ K.X 1 ⟶ ...`. -/
-@[simps]
+@[simps, implicit_reducible]
 def chainComplex : ChainComplex C ℤ where
   X := X L K
   d := h.d
@@ -203,4 +179,3 @@ end Map
 end ConnectData
 
 end ChainComplex
-

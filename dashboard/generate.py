@@ -52,8 +52,8 @@ CORE_OPTIONS_PREFIXES = (
 )
 
 
-def module_of(path: Path) -> str:
-    return str(path.relative_to(REPO)).removesuffix(".lean").replace("/", ".")
+def module_of(path: Path, rel_to: Path | None = None) -> str:
+    return str(path.relative_to(rel_to or REPO)).removesuffix(".lean").replace("/", ".")
 
 
 def is_core(option: str) -> bool:
@@ -116,14 +116,19 @@ def find_covered_decl(lines: list[str], idx: int) -> str | None:
     return None
 
 
-def scan_files() -> tuple[dict, list[dict], list[dict], list[dict]]:
-    """Return (imports per module, set_option occurrences, sorries, erw sites)."""
+def scan_files(root: Path | None = None) -> tuple[dict, list[dict], list[dict], list[dict]]:
+    """Return (imports per module, set_option occurrences, sorries, erw sites).
+
+    `root` defaults to the working tree; pass an extracted commit tree to scan
+    history (see `milestone_counts`)."""
+    base = root or CFT
+    rel_to = base.parent if root else REPO
     imports: dict[str, list[str]] = {}
     occurrences: list[dict] = []
     sorries: list[dict] = []
     erws: list[dict] = []
-    for path in sorted(CFT.rglob("*.lean")):
-        mod = module_of(path)
+    for path in sorted(base.rglob("*.lean")):
+        mod = module_of(path, rel_to)
         lines = path.read_text(encoding="utf-8").splitlines()
         imports[mod] = []
         in_block_comment = 0
@@ -154,7 +159,7 @@ def scan_files() -> tuple[dict, list[dict], list[dict], list[dict]]:
                 lo, hi = max(0, i - 2), min(len(lines), i + 4)
                 occurrences.append({
                     "module": mod,
-                    "path": str(path.relative_to(REPO)),
+                    "path": str(path.relative_to(rel_to)),
                     "line": i + 1,
                     "option": option,
                     "value": value,
@@ -179,7 +184,7 @@ def scan_files() -> tuple[dict, list[dict], list[dict], list[dict]]:
                 lo, hi = max(0, i - 2), min(len(lines), i + 3)
                 site = {
                     "module": mod,
-                    "path": str(path.relative_to(REPO)),
+                    "path": str(path.relative_to(rel_to)),
                     "line": i + 1,
                     "decl": decl,
                     "context": "\n".join(lines[lo:hi]),
@@ -343,6 +348,46 @@ def count_alias_users(aliases: list[dict]) -> dict[str, dict]:
     return out
 
 
+def milestone_counts(milestones: list[dict]) -> list[dict]:
+    """Count debt at each milestone commit, by running THIS scanner over that
+    commit's tree.  Nothing is stored: the numbers are recomputed every run, so
+    they cannot drift (principle 10) and always use the current scanner's rules.
+    Only the labels — which commits are worth marking — are curated."""
+    import shutil
+    import tempfile
+    out = []
+    for m in milestones:
+        row = {"label": m["label"], "commit": m["commit"], "date": m.get("date", ""),
+               "note": m.get("note", ""), "unavailable": None}
+        tmp = Path(tempfile.mkdtemp(prefix="cft-milestone-"))
+        try:
+            proc = subprocess.run(["git", "archive", m["commit"], "CFT"],
+                                  cwd=REPO, capture_output=True)
+            if proc.returncode != 0:
+                # A milestone is NEVER silently dropped: an unreachable commit
+                # (shallow clone, rebase, squash) is reported as such, so a
+                # shortened table can't be mistaken for a shorter history.
+                row["unavailable"] = "commit not in this clone"
+            else:
+                tar = subprocess.run(["tar", "-x", "-C", str(tmp)], input=proc.stdout,
+                                     capture_output=True)
+                if tar.returncode != 0 or not (tmp / "CFT").exists():
+                    row["unavailable"] = "could not extract tree"
+                else:
+                    _, occ, sorries, erws = scan_files(tmp / "CFT")
+                    row.update({
+                        "set_options": len(occ),
+                        "file_level": sum(1 for o in occ if o["scope"] == "file"),
+                        "erw": len(erws), "sorry": len(sorries),
+                    })
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        if row["unavailable"]:
+            print(f"  WARNING: milestone {m['label']!r} ({m['commit']}): {row['unavailable']}")
+        out.append(row)
+    return out
+
+
 def build_data() -> dict:
     imports, occurrences, sorries, erws = scan_files()
     added = added_lines_since_baseline()
@@ -394,6 +439,7 @@ def build_data() -> dict:
     roadmap = {}
     if ROADMAP.exists():
         roadmap = json.loads(ROADMAP.read_text(encoding="utf-8"))
+        roadmap["milestone_counts"] = milestone_counts(roadmap.get("milestones", []))
         counts = count_alias_users(roadmap.get("aliases", []))
         for a in roadmap.get("aliases", []):
             a["users"] = counts.get(a["name"], {"home": 0, "elsewhere": 0, "files": 0})
@@ -454,12 +500,30 @@ def render_summary(data: dict) -> str:
     ]
     for g, n in groups.most_common():
         out.append(f"| {g} | {n} | {gfiles[g]} |")
+    ms = (p.get("roadmap") or {}).get("milestone_counts") or []
+    trend = []
+    if ms:
+        trend = ["", "## How the debt has moved", "",
+                 "Recomputed from each commit's tree on every run, never stored. The raw total is",
+                 "**not** comparable across the scoping conversion — one file-level flag used to cover a",
+                 "whole module — so `file-level` is the column that tracks progress.", "",
+                 "| milestone | date | set_options | file-level | erw | sorry |",
+                 "|---|---|---:|---:|---:|---:|"]
+        for m in ms:
+            cells = ("| — | — | — | — |" if m.get("unavailable")
+                     else f"| {m['set_options']} | {m['file_level']} | {m['erw']} | {m['sorry']} |")
+            note = m.get("note", "")
+            if m.get("unavailable"):
+                note = (note + " — " if note else "") + f"**{m['unavailable']}**"
+            trend.append(f"| **{m['label']}**{(' — ' + note) if note else ''} "
+                         f"| {m.get('date','')} {cells}")
     out += [
         f"| **total** | **{len(items)}** | "
         f"**{len({i['module'] for i in items})}** |",
         "",
         "Severity: " + " · ".join(f"{sev.get(s, 0)} {s}" for s in
                                   ("critical", "high", "medium", "low") if sev.get(s)),
+        *trend,
         "",
         "## Deliberate sorries",
         "",
@@ -891,6 +955,16 @@ footer code { font-size: 11.5px; }
     </div>
   </section>
 
+  <section class="card" id="trendcard">
+    <h3 style="margin:0 0 2px;font-size:13.5px">How the debt has moved</h3>
+    <div class="hint" style="color:var(--muted);font-size:12px;margin-bottom:12px">
+      Counts are recomputed from each commit's tree on every run, never stored.
+      Note the raw total is not comparable across the scoping conversion: one file-level
+      flag used to cover a whole module. <b>file-level</b> is the metric that tracks progress.
+    </div>
+    <div class="tscroll"><table id="trend"></table></div>
+  </section>
+
   <section class="card">
     <h3 style="margin:0 0 2px;font-size:13.5px">Suggested fix order</h3>
     <div class="hint" style="color:var(--muted);font-size:12px;margin-bottom:12px">
@@ -999,7 +1073,7 @@ function renderTiles() {
   const opts = ITEMS.filter(i => i.group !== "sorry" && i.group !== "erw");
   const sorries = ITEMS.filter(i => i.group === "sorry");
   const erws = ITEMS.filter(i => i.group === "erw");
-  const delta = opts.length - DATA.meta.baselineTotal;
+  const fileLevel = opts.filter(i => i.scope === "file").length;
   const mk = (lbl, val, note, hero, dotColor) => {
     const c = el("div", "card tile" + (hero ? " hero" : ""));
     c.appendChild(el("div", "lbl", lbl));
@@ -1009,8 +1083,12 @@ function renderTiles() {
     if (note) c.appendChild(el("div", "note", note));
     t.appendChild(c);
   };
+  // NB: deliberately not a delta against the pre-bump count. Across the scoping
+  // conversion the unit changed — one file-level flag covered a whole module —
+  // so those totals are not comparable. What the shape is says more than how it moved.
   mk("Open set_options", opts.length,
-     (delta >= 0 ? "+" + delta : String(delta)) + " vs pre-bump baseline " + DATA.meta.baselineTotal, true);
+     fileLevel === 0 ? "each scoped to one declaration · 0 file-level"
+                     : fileLevel + " still file-level", true);
   mk("respectTransparency", opts.filter(i => i.group === "respectTransparency").length,
      new Set(opts.filter(i => i.group === "respectTransparency").map(i => i.module)).size + " modules");
   mk("Quick wins", ITEMS.filter(isQuickWin).length, "test plain removal now");
@@ -1329,6 +1407,51 @@ function initFilters() {
   });
 }
 
+function renderTrend() {
+  const ms = (DATA.roadmap && DATA.roadmap.milestone_counts) || [];
+  const card = document.getElementById("trendcard");
+  if (!ms.length) { card.style.display = "none"; return; }
+  const tbl = document.getElementById("trend");
+  tbl.textContent = "";
+  const head = el("tr");
+  for (const h of ["milestone", "date", "set_options", "file-level", "erw", "sorry"]) {
+    const th = el("th", "", h);
+    th.style.cursor = "default";
+    head.appendChild(th);
+  }
+  tbl.appendChild(head);
+  ms.forEach((m, k) => {
+    const prev = k ? ms[k - 1] : null;
+    const tr = el("tr");
+    const name = el("td");
+    name.appendChild(el("div", "mod", m.label));
+    if (m.note) name.appendChild(el("div", "decl", m.note));
+    if (m.unavailable) {
+      const w = el("div", "decl", "not computable here: " + m.unavailable);
+      w.style.color = "var(--sev-serious)";
+      name.appendChild(w);
+    }
+    tr.appendChild(name);
+    tr.appendChild(el("td", "", m.date || ""));
+    for (const key of ["set_options", "file_level", "erw", "sorry"]) {
+      if (m.unavailable) { tr.appendChild(el("td", "num", "—")); continue; }
+      const td = el("td", "num", String(m[key]));
+      if (prev && !prev.unavailable) {
+        const d = m[key] - prev[key];
+        if (d !== 0) {
+          const s = el("span", "chip", (d > 0 ? "+" : "") + d);
+          // only a fall in file-level is unambiguously good; the raw total is not
+          if (key === "file_level") s.style.color = d < 0 ? "var(--good)" : "var(--sev-serious)";
+          td.appendChild(document.createTextNode(" "));
+          td.appendChild(s);
+        }
+      }
+      tr.appendChild(td);
+    }
+    tbl.appendChild(tr);
+  });
+}
+
 function render() {
   const items = filtered();
   const parts = [];
@@ -1342,6 +1465,7 @@ function render() {
 }
 
 renderTiles();
+renderTrend();
 initFilters();
 render();
 document.getElementById("foot").textContent =

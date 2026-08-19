@@ -1,6 +1,6 @@
 {
  "_comment": "Curated analysis per set_option/sorry occurrence, keyed by module::option=value::decl. generate.py joins these onto the live scan; keys with no matching occurrence are reported as resolved.",
- "updated": "2026-08-17",
+ "updated": "2026-08-19",
  "critic_notes": "Overall quality is high: reasons are specific and mechanism-level throughout (no boilerplate found worth rewriting — spot-checks of cited line numbers, measured-heartbeat comments, def sites (e.g. completeStandardHomComplex at CompleteResolutionTateBridge.lean:646 with no DecidableEq binder, ChangeOfGroup's resInfCoeffIso rfl at line 617, ChangeCompat's fails-at-200000/passes-at-300000 comment) all checked out), every sampled depends_on list is a subset of the module's recomputed upstream_debt, added_by_bump attribution matches the cause taxonomy in every sampled case, and the ledger's 'ExtResolutionComparison probably genuine' verdict is correctly respected. The two defects corrected: (1) mis-assigned monoidalgebra-refactor on Tate.lean and HomologyGroupIso.lean, which have zero MonoidAlgebra tokens at HEAD and at baseline bc6ec4e; (2) a systematic policy contradiction on scoped flags shadowed by a bump file-level flag — Tate/Deflation/DimensionShift/InflationRestriction scoped entries said 'delete now (no-op)' while their own file-level annotations rely on those scoped copies as the survivor/attribution map — harmonized to the dominant keep-the-narrowing policy (20 entries). RestrictedFree's fix referenced a sibling maxHeartbeats that no longer exists (the ledger's priority-1 droppable heartbeats in RestrictedFree and DiagonalHomEquivComp are already gone from the tree). No expected key is unannotated — the merged set covers all 309 scan keys — but the scanner itself misses 8 real occurrences, so 8 keys are missing from scan AND annotations: NegativeStandardComplex.lean:13 and TateCohomologyZero.lean:15 (both original-19 file-level respectTransparency flags, the latter blast 39; skipped because '/-' embedded in a '--' line comment ('-6-4/-10') permanently desyncs generate.py's block-comment counter), Deflation.lean:6164 maxHeartbeats=400000 on tateδ_comp_deflation_negTwo (same counter bug via '-2/-1'), Shapiro.lean:1134/1186/1327 maxHeartbeats=400000 on tateCor_tateSh_eq_succ_of / tateCor_tateSh_eq_pred_aux / sh_zero (SET_OPTION_RE rejects trailing '-- comment' after 'in'), and CompleteResolutionTateBridgeCoind.lean:389-390 tactic-level 'set_option ... in rw [...]' (regex rejects trailing tactic text; would be keys ::rw::2 and ::rw::3). generate.py's scanner needs those two parsing fixes before the dashboard can claim full coverage.",
  "occurrences": {
   "CFT.Foundations.ChangeCompat::maxHeartbeats=1600000::map_subgroupCongr_eqToHom": {
@@ -2209,60 +2209,6 @@
     "CFT.Foundations.TotalComplexQuasiIso",
     "CFT.Foundations.ShapiroGlue"
    ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChainComplexConnectHomotopy::linter.unusedSectionVars=false::h.chainComplex.d": {
-   "cause": "linter-suppression",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `h.chainComplex.d` needs it. The section carries variables [Category.{v} C] [Preadditive C] [HasZeroObject C] {L K}, but several of the small rfl-lemmas (contractingHom_ofNat/negSucc/seam, the chainComplex_d/X primed simp lemmas) do not use all of them, so the unusedSectionVars linter fires on each; the file-level option silences all of it. The underlying warnings are fixable, not intrinsic — this is exactly the case the repo's warning-cleanup convention handles with omit.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete the option, rebuild the module cold, and for each flagged declaration add `omit [Preadditive C] [HasZeroObject C] in` (whichever instances are reported) placed ABOVE the docstring per the repo convention. About ten small lemmas; no proof changes expected.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChainComplexConnectHomotopy::linter.unusedSectionVars=false::h.chainComplex.d::1": {
-   "cause": "linter-suppression",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `h.chainComplex.d` needs it. The section carries variables [Category.{v} C] [Preadditive C] [HasZeroObject C] {L K}, but several of the small rfl-lemmas (contractingHom_ofNat/negSucc/seam, the chainComplex_d/X primed simp lemmas) do not use all of them, so the unusedSectionVars linter fires on each; the file-level option silences all of it. The underlying warnings are fixable, not intrinsic — this is exactly the case the repo's warning-cleanup convention handles with omit.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete the option, rebuild the module cold, and for each flagged declaration add `omit [Preadditive C] [HasZeroObject C] in` (whichever instances are reported) placed ABOVE the docstring per the repo convention. About ten small lemmas; no proof changes expected.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChainComplexConnectHomotopy::linter.unusedSectionVars=false::h.chainComplex.d::2": {
-   "cause": "linter-suppression",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `h.chainComplex.d` needs it. The section carries variables [Category.{v} C] [Preadditive C] [HasZeroObject C] {L K}, but several of the small rfl-lemmas (contractingHom_ofNat/negSucc/seam, the chainComplex_d/X primed simp lemmas) do not use all of them, so the unusedSectionVars linter fires on each; the file-level option silences all of it. The underlying warnings are fixable, not intrinsic — this is exactly the case the repo's warning-cleanup convention handles with omit.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete the option, rebuild the module cold, and for each flagged declaration add `omit [Preadditive C] [HasZeroObject C] in` (whichever instances are reported) placed ABOVE the docstring per the repo convention. About ten small lemmas; no proof changes expected.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChainComplexConnectHomotopy::linter.unusedSectionVars=false::h.chainComplex.X": {
-   "cause": "linter-suppression",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `h.chainComplex.X` needs it. The section carries variables [Category.{v} C] [Preadditive C] [HasZeroObject C] {L K}, but several of the small rfl-lemmas (contractingHom_ofNat/negSucc/seam, the chainComplex_d/X primed simp lemmas) do not use all of them, so the unusedSectionVars linter fires on each; the file-level option silences all of it. The underlying warnings are fixable, not intrinsic — this is exactly the case the repo's warning-cleanup convention handles with omit.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete the option, rebuild the module cold, and for each flagged declaration add `omit [Preadditive C] [HasZeroObject C] in` (whichever instances are reported) placed ABOVE the docstring per the repo convention. About ten small lemmas; no proof changes expected.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChainComplexConnectHomotopy::linter.unusedSectionVars=false::h.chainComplex.X::1": {
-   "cause": "linter-suppression",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `h.chainComplex.X` needs it. The section carries variables [Category.{v} C] [Preadditive C] [HasZeroObject C] {L K}, but several of the small rfl-lemmas (contractingHom_ofNat/negSucc/seam, the chainComplex_d/X primed simp lemmas) do not use all of them, so the unusedSectionVars linter fires on each; the file-level option silences all of it. The underlying warnings are fixable, not intrinsic — this is exactly the case the repo's warning-cleanup convention handles with omit.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete the option, rebuild the module cold, and for each flagged declaration add `omit [Preadditive C] [HasZeroObject C] in` (whichever instances are reported) placed ABOVE the docstring per the repo convention. About ten small lemmas; no proof changes expected.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChainComplexConnectHomotopy::backward.isDefEq.respectTransparency=false::contractible_of_homotopyEquiv": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `contractible_of_homotopyEquiv` needs it. Bump-added file-level flag on a file with zero MonoidAlgebra content: it proves contractibility of the ConnectData glue by pervasive `change` steps (lines 176, 202, 215, 227, 241) that recast dNext/prevD sums and h.chainComplex.d/.X through the match-defined pieces X L K (Int.ofNat a) = L.X a etc. Those unifications reduce through semireducible match arms of ConnectData and single₀, which is exactly what strict transparency stopped allowing after the 1406-commit drift.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal (level 0, blast 58 — the ledger's highest-value class). If it fails, the file already owns @[simp] rfl-lemmas (chainComplex_d_ofNat', chainComplex_X_negSucc', contractingHom_seam, …) for every identification the `change` steps use — rewrite the failing `change`s into simp only [...] with those lemmas so the proof stops needing lax defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.ChangeCompat::backward.isDefEq.respectTransparency=false::inf_naturality": {

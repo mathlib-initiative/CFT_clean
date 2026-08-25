@@ -89,7 +89,6 @@ theorem homologyMap_Theta_comp_barComparison_residual
     homologyMap_ThetaStd_comp_barComparison_matching]
   simp only [Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
 theorem homologyMap_Theta_comp_completeStandardHomComplexIsoGroupCohomology
     (H : Subgroup G) [Finite ↥H] [DecidableEq G] [DecidableEq ↥H] (B : Rep k ↥H)
@@ -257,7 +256,6 @@ theorem tateSh_hom_comp_iso (H : Subgroup G) [Finite ↥H] (B : Rep k ↥H)
   -- respect in `isDefEq` for this one `rw`: kabstract then identifies the
   -- reshape junctions directly and the merge/split/reassoc all fire with plain
   -- `rw`, cheaply.
-  set_option backward.isDefEq.respectTransparency false in
   rw [← Category.assoc, ← HomologicalComplex.homologyMap_comp,
     tateComplexCoindHomComplexMapUp_comp_barCmpLiftHomComplexMapUp,
     HomologicalComplex.homologyMap_comp, Category.assoc,

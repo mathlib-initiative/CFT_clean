@@ -304,7 +304,6 @@ noncomputable def hTwoZCharEquiv (G : Type) [Group G] [Finite G] :
       CharacterModule (Additive (Abelianization G)) :=
   ((hTwoZIsoHOneQModZ G ≪≫ hOneQModZIsoHom G).toLinearEquiv).trans (toCharEquiv G)
 
-set_option linter.unusedSectionVars false in
 theorem hTwoZDualIsoAbelianization_hom_apply (G : Type) [Group G] [Finite G]
     [Finite (Abelianization G)]
     (x : CharacterModule (groupCohomology (Rep.trivial ℤ G ℤ) 2)) :
@@ -323,7 +322,6 @@ private theorem congr_apply_apply {M N : Type} [AddCommGroup M] [Module ℤ M]
     [AddCommGroup N] [Module ℤ N] (e : M ≃ₗ[ℤ] N) (y : CharacterModule M) (d : N) :
     (CharacterModule.congr e y) d = y (e.symm d) := rfl
 
-set_option linter.unusedSectionVars false in
 /-- **Key equation for the assembly.** The composite iso `hTwoZCharEquiv` is
 natural: its inverse intertwines the dual `charAbInduced φ` with inflation
 `hTwoZInduced φ`. Proved by pasting the three intermediate squares. -/

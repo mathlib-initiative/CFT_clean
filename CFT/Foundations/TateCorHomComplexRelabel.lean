@@ -56,7 +56,6 @@ lemma completeStandardHomComplexRestricted_d_apply {G : Type u} [Group G] [Finit
   rw [HomologicalComplex.op_d]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The degreewise restricted resolution relabel iso**, extracted from the
 chain-level `completeStandardComplexRestrictedRelabelIso e H₂` by evaluation at
 degree `i`.  This is the uniform component
@@ -71,7 +70,6 @@ noncomputable def restrRelabelResX (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) (
   (HomologicalComplex.eval (Rep k ↥(H₂.comap e.toMonoidHom)) (ComplexShape.down ℤ) i).mapIso
     (completeStandardComplexRestrictedRelabelIso (k := k) e H₂)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise group-relabel component isomorphism of the restricted
 complete-standard Hom complex.**  For `e : G₁ ≃* G₂`, `H₂ : Subgroup G₂`, a
 coefficient `B : Rep k ↥H₂`, and `i : ℤ`, the identification
@@ -134,7 +132,6 @@ theorem restrRelabelHomComplexXIso_comm (e : G₁ ≃* G₂) (H₂ : Subgroup G�
     completeStandardHomComplexRestricted_d_apply]
   rw [Functor.map_comp, ← Category.assoc, key, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Restricted-level group-relabel isomorphism of the complete-standard Hom
 complex** (mirror of `relabelStandardHomComplexIso`).  For `e : G₁ ≃* G₂`,
 `H₂ : Subgroup G₂` with pullback `H₁ := H₂.comap e.toMonoidHom`, restricted iso
@@ -156,7 +153,6 @@ noncomputable def relabelStandardHomComplexRestrictedIso (e : G₁ ≃* G₂) (H
   HomologicalComplex.Hom.isoOfComponents (restrRelabelHomComplexXIso e H₂ B)
     (fun i j _ => restrRelabelHomComplexXIso_comm e H₂ B i j)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The relabel-transported comparison lift.**  Given a comparison lift
 `g : X_•(↥H₂) ⟶ Res^{G₂}_{H₂} X_•(G₂)` (standard ⟶ restricted complete resolution
 of `↥H₂`), its `e'`-transport to a lift over `↥H₁`: conjugate the

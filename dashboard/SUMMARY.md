@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-19** at `4cfbfb8` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-25** at `a72154b` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,18 +8,17 @@ Generated **2026-08-19** at `4cfbfb8` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
-| respectTransparency | 507 | 86 |
+| respectTransparency | 441 | 86 |
 | erw | 170 | 47 |
-| linter | 37 | 10 |
-| maxHeartbeats | 22 | 11 |
-| maxRecDepth | 9 | 7 |
-| synth maxHeartbeats | 7 | 5 |
-| defeqAttrib | 6 | 1 |
-| maxSynthPending | 2 | 1 |
+| maxHeartbeats | 20 | 10 |
+| linter | 18 | 8 |
+| maxRecDepth | 7 | 7 |
+| defeqAttrib | 5 | 1 |
+| synth maxHeartbeats | 2 | 2 |
 | sorry | 2 | 2 |
-| **total** | **762** | **94** |
+| **total** | **665** | **92** |
 
-Severity: 2 critical · 528 medium · 232 low
+Severity: 2 critical · 454 medium · 209 low
 
 ## How the debt has moved
 
@@ -37,27 +36,24 @@ whole module — so `file-level` is the column that tracks progress.
 
 ## Deliberate sorries
 
-- [CompleteStandardHomIntertwiner.lean:977](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L977) `completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual` — One of the repo's two deliberate sorries (the --wfail blockers). The missing content is the pure degree-1 Hom ↔ tensor-coinvariants generator duality (task p15-
+- [CompleteStandardHomIntertwiner.lean:975](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L975) `completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual` — One of the repo's two deliberate sorries (the --wfail blockers). The missing content is the pure degree-1 Hom ↔ tensor-coinvariants generator duality (task p15-
 - [ExtensionClassification.lean:1655](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ExtensionClassification.lean#L1655) `nonempty_continuousNormalizedSection_of_finite_kernel` — One of the repo's two deliberate sorries: case (2) of the extension-classification remark needs that a continuous surjection of profinite groups with finite ker
 
-## Quick wins — 37 items worth a plain removal test
+## Quick wins — 11 items worth a plain removal test
 
 | site | option | declaration |
 |---|---|---|
 | [ChangeOfGroup.lean:237](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L237) | `maxHeartbeats 800000` | `infTransCoeffIso` |
-| [ChangeOfGroup.lean:432](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L432) | `maxHeartbeats 800000` | `infCoinvCoeffIso` |
-| [ChangeOfGroup.lean:600](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L600) | `maxHeartbeats 800000` | `resInfCoeffIso` |
-| [ChangeOfGroup.lean:796](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L796) | `maxHeartbeats 1600000` | `conj_mul` |
-| [Induced.lean:584](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L584) | `unusedFintypeInType false` | `isZero_groupHomology_ind` |
-| [Induced.lean:628](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L628) | `unusedFintypeInType false` | `isZero_groupHomology_quotientToInvariants_res_ind` |
-| [Induced.lean:656](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L656) | `unusedFintypeInType false` | `isZero_tateCohomology_ind_neg` |
-| [Induced.lean:677](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L677) | `unusedFintypeInType false` | `isZero_tateCohomology_ind_pos` |
-| [Induced.lean:844](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L844) | `unusedFintypeInType false` | `isZero_tateCohomology_ind_zero` |
-| [Induced.lean:863](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L863) | `unusedFintypeInType false` | `isZero_tateCohomology_ind_negOne` |
-| [Induced.lean:881](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L881) | `unusedFintypeInType false` | `isZero_tateCohomology_ind` |
-| [Induced.lean:954](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L954) | `unusedFintypeInType false` | `indTensorFirstIso` |
-
-…and 25 more (⚡ filter in the dashboard).
+| [ChangeOfGroup.lean:794](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ChangeOfGroup.lean#L794) | `maxHeartbeats 1600000` | `conj_mul` |
+| [Induced.lean:1249](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L1249) | `unusedFintypeInType false` | `isInduced_biprod` |
+| [CorestrictionTransfer.lean:208](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CorestrictionTransfer.lean#L208) | `unusedSectionVars false` | `include` |
+| [DimensionShift.lean:2739](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/DimensionShift.lean#L2739) | `maxRecDepth 4000` | `ihomIndIso_shiftUpHom_compat` |
+| [CompleteResolutionTateBridgeGroupIsoRelabel.lean:133](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteResolutionTateBridgeGroupIsoRelabel.lean#L133) | `unusedDecidableInType false` | `completeStandardHomComplex_d_apply` |
+| [ShapiroStdChangeOfGroup.lean:115](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ShapiroStdChangeOfGroup.lean#L115) | `maxRecDepth 4000` | `stdChangeOfGroupChainMap_lifts_id` |
+| [InflationRestrictionGroupChange.lean:1134](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/InflationRestrictionGroupChange.lean#L1134) | `maxHeartbeats 1600000` | `invSESbChangeτ₂_id_hom` |
+| [CompleteStandardHomIntertwiner.lean:283](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L283) | `useBackward true` | `completeStandardHomComplexIsoGroupHomology_hom_eq_chains` |
+| [CompleteStandardHomIntertwiner.lean:284](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L284) | `respectTransparency false` | `completeStandardHomComplexIsoGroupHomology_hom_eq_chains` |
+| [TateResCorBridge.lean:488](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/TateResCorBridge.lean#L488) | `maxRecDepth 4000` | `tateCoindStd_barShapiro_opcyclesSeam_component` |
 
 ## Fix order — set_option debt, bottom-up by dependency level
 
@@ -66,8 +62,8 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
 | 0 | `Foundations.StandardResolution` | 3 | 85 | — |
-| 0 | `Foundations.Tate` | 45 | 83 | — |
-| 0 | `Foundations.ChangeOfGroup` | 5 | 73 | — |
+| 0 | `Foundations.Tate` | 40 | 83 | — |
+| 0 | `Foundations.ChangeOfGroup` | 3 | 73 | — |
 | 0 | `Foundations.LongExactSequence` | 1 | 58 | — |
 | 0 | `Foundations.IhomShortExact` | 4 | 55 | — |
 | 0 | `Foundations.CompleteResolutionComparison` | 5 | 54 | — |
@@ -77,7 +73,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 0 | `Foundations.StandardComplexGroupIso` | 2 | 14 | — |
 | 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 9 | — |
 | 0 | `Foundations.HomologyGroupIso` | 2 | 4 | — |
-| 0 | `Foundations.TotalComplexAssembly` | 13 | 4 | — |
+| 0 | `Foundations.TotalComplexAssembly` | 12 | 4 | — |
 | 0 | `Foundations.ShapiroGlueHomology` | 3 | 3 | — |
 | 0 | `ProfiniteCohomology.HomologyColimit` | 3 | 3 | — |
 | 0 | `Foundations.ShapiroIndIsoFold` | 1 | 2 | — |
@@ -91,7 +87,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 1 | `Foundations.DoubleCoset` | 2 | 32 | ChangeOfGroup |
 | 1 | `Foundations.TateConnectingReprNeg` | 3 | 5 | Tate |
 
-…and 63 more modules (see the dashboard).
+…and 62 more modules (see the dashboard).
 
 ## erw defeq bridges — 170 sites in 47 files
 

@@ -236,7 +236,6 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
   erw [hval]
   simp [Representation.coind]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Value-at-`default` of the coinduced Tate transport `κ` at degree `0`**
 (`foundations:tate-cor-res`, Prop. 1.20).  Consequence of
 `tateCoindStd_transport_hom_f_zero_single` combined with the general degree-`0`

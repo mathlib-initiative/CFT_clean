@@ -122,7 +122,6 @@ theorem homologyMap_coefTransportUp_eq (H : Subgroup G) [Finite ↥H] [Decidable
             ((completeStandardResolution k G).complex.op)).inv n :=
   HomologicalComplex.homologyMap_reshapeMap_downSymm_up _ n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`ThetaStd`'s ℤ/complete-standard presentation on homology.**  For `n ≥ 1`,
 `homologyMap (ThetaStd H B) n` is the `csHomComplexHomologyIsoPos`-reindexed
 composite of the two legs' ℤ homology maps: the coefficient transport
@@ -247,7 +246,6 @@ lemma coefTransport_eq_connectMap (H : Subgroup G) [Finite ↥H] [DecidableEq G]
   rw [← coefConnectMap_eq_connectMap, coefConnectMap]
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **ℤ→ℕ positive-degree reindex of the coefficient leg.**  For `n ≥ 1`, the
 degree-`n` (ℤ) homology map of `ThetaCoefTransportUp H B`, post-composed with the
 restricted reindex `completeStandardHomRestrictedHomologyIsoPos H B n`, equals the
@@ -486,7 +484,6 @@ lemma barCmpLift_eq_connectMap (H : Subgroup G) [Finite ↥H] [DecidableEq G]
   rw [← barCmpLiftConnectMap_eq_connectMap, barCmpLiftConnectMap]
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **ℤ→ℕ positive-degree reindex of the `barCmpLift` leg.**  For `n ≥ 1`, the
 degree-`n` (ℤ) homology map of `barCmpLiftHomComplexMapUp H B`, post-composed
 with the codomain reindex `csHomComplexHomologyIsoPos B n`, equals the domain
@@ -517,7 +514,6 @@ theorem homologyMap_barCmpLift_reindex (H : Subgroup G) [Finite ↥H] [Decidable
     Iso.hom_inv_id, HomologicalComplex.homologyMap_id, Category.id_comp,
     Iso.inv_hom_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Clean ℕ factorization of `homologyMap (ThetaStd H B)` into its two legs.**
 For `n ≥ 1`, the degree-`n` homology map of `ThetaStd H B` factors as the
 coefficient leg's positive part `ThetaStdCoef H B` followed by the `barCmpLift`

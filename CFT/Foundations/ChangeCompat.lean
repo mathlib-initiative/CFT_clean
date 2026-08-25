@@ -502,7 +502,6 @@ theorem cor_congr_subgroup {W : Type u} [Group W] (C : Rep k W) {S S' : Subgroup
   congr 1
   exact Subsingleton.elim _ _
 
-set_option maxHeartbeats 1600000 in
 -- large cross-shape defeq over the three-factor transport splice; measured >200000
 /-- The change-of-group map along `MulEquiv.subgroupCongr` (for equal subgroups
 `S = S'`) with the canonical coefficient identification is the corresponding
@@ -2062,7 +2061,6 @@ local instance : (V.subgroupOf U).Normal := (inferInstance : V.Normal).subgroupO
 -- The folded `groupCohomology.map` coefficient morphisms carry the nested
 -- `res`/`quotientToInvariants` layers of `resInfCoeffIso`, so defeq/instance
 -- search in the final `map_hom_congr` step is heavy; raise the heartbeat limits.
-set_option synthInstance.maxHeartbeats 800000 in
 -- see the comment above: heavy defeq/instance search in the final matching step.
 -- maxHeartbeats override retired (hygiene-heartbeats-27-3): builds green at the
 -- 200000 default; only the synthInstance override (out of scope) is retained.

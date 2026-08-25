@@ -267,7 +267,6 @@ theorem continuousInflationMap_refl (U : OpenNormalSubgroup G) :
       (coeffInfl_refl_heq A U) n,
     ContinuousCohomology.map_id]
 
-set_option maxHeartbeats 1600000 in
 -- deep defeq check across the two quotient-map composites; measured >200000
 -- /-- Inflation is compatible with composition: inflating `U → V` then `V → W`
 -- agrees with inflating `U → W` directly. -/

@@ -470,7 +470,6 @@ theorem shRes_linearYonedaObj_map_shortExact (H : Subgroup G)
     exact ⟨Projective.factorThru φ Y.g, Projective.factorThru_comp φ Y.g⟩
 
 open Finsupp in
-set_option backward.isDefEq.respectTransparency false in
 /-- The degree-`i` component of the change-of-group chain map on the bar
 resolution: the `Rep k ↥H`-morphism `free k ↥H (Fin i → ↥H) ⟶ Res (free k G (Fin i → G))`
 sending the basis element `g : Fin i → ↥H` to the generator `H.subtype ∘ g` of
@@ -483,7 +482,6 @@ noncomputable def barChangeOfGroupComp (H : Subgroup G) (i : ℕ) :
     (fun g : Fin i → ↥H => single (⇑H.subtype ∘ g) (MonoidAlgebra.single (1 : G) (1 : k)))
 
 open Finsupp in
-set_option backward.isDefEq.respectTransparency false in
 /-- Value of `barChangeOfGroupComp` on a general generator `single c (single h r)`.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) -/
 lemma barChangeOfGroupComp_gen (H : Subgroup G) (i : ℕ) (g : Fin i → ↥H) :
@@ -499,7 +497,6 @@ lemma barChangeOfGroupComp_gen (H : Subgroup G) (i : ℕ) (g : Fin i → ↥H) :
   exact key
 
 open Finsupp in
-set_option backward.isDefEq.respectTransparency false in
 /-- Value of `barChangeOfGroupComp` on a general generator `single c (single h r)`,
 derived from the generator formula via `H`-equivariance (`hom_comm_apply`).
 -- blueprint.tex foundations:shapiro (Prop. 1.13) -/
@@ -565,7 +562,6 @@ lemma barChangeOfGroupComp_comm (H : Subgroup G) (j : ℕ) :
     (fun a b => map_mul H.subtype a b) l x).symm
 
 open Finsupp in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Change-of-group chain map on the bar resolution.** The chain map
 `(Rep.barResolution k ↥H).complex ⟶ (shRes H).complex` induced by the subgroup
 inclusion `H.subtype : ↥H →* G`, degree-`i` component `barChangeOfGroupComp H i`.
@@ -579,7 +575,6 @@ noncomputable def barChangeOfGroupChainMap (H : Subgroup G) :
     exact barChangeOfGroupComp_comm H j
 
 open Finsupp in
-set_option backward.isDefEq.respectTransparency false in
 /-- The explicit generator formula for `barChangeOfGroupChainMap`: on the basis
 element `g : Fin i → ↥H` of the bar resolution it returns the generator
 `H.subtype ∘ g` of the restricted bar resolution.
@@ -746,7 +741,6 @@ lemma linYonedaPrecomp_f_hom_apply {H' : Type u} [Group H']
     ((linYonedaPrecomp (R := k) P Q φ Y).f i).hom g = φ.f i ≫ g := rfl
 
 open Finsupp in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-level H-side identity.** The change-of-group cochain map
 `cochainsMap H.subtype 𝟙` (the chain-level restriction along `H ⊆ G`) is
 identified, across the inhomogeneous-cochain isomorphisms, with the composite of

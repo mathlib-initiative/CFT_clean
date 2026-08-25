@@ -221,7 +221,6 @@ theorem tateComplexCoindHomIso_naturality {H : Subgroup G} [Fintype ↥H]
       ((Category.assoc _ _ _).trans
         ((congrArg (_ ≫ ·) keyinv).trans (Category.assoc _ _ _).symm)))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Invariants-level degree-`0` handle for the restricted Hom-complex.**  The
 canonical map `(coind B)^G → H⁰(Hom_H(Res^G_H X_•(G), B))`, built **independently**
 of the circular composite `tateZeroπ (coind B) ≫ homologyMap(tateComplexCoindHomIso)`:
@@ -290,7 +289,6 @@ theorem tateZeroπ_comp_homologyMap_tateComplexCoindHomIso {H : Subgroup G}
       (fun x => CFT.ProfiniteCohomology.tateZeroπ
         (Rep.coind H.subtype B : Rep.{u, u, u} k G) ≫ x) hbc)).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Homology-level (split) naturality of the coinduced Tate/restricted-Hom
 bridge in the coefficient module.**  Applying `HomologicalComplex.homologyMap` to
 the chain-level `tateComplexCoindHomIso_naturality` square and splitting the two

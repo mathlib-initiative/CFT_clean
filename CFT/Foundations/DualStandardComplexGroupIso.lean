@@ -77,7 +77,6 @@ noncomputable def resDualDiagCongr (e : G₁ ≃* G₂) (n : ℕ) :
   (Rep.resFunctor e.toMonoidHom).mapIso (dualStandardComplex_xIso k G₂ n) ≪≫
     resDiagCongr e (n + 1) ≪≫ (dualStandardComplex_xIso k G₁ n).symm
 
-set_option maxRecDepth 8000 in
 /-- The `.hom` of the degreewise negative-half relabel iso, expanded into its three
 composite factors (definitional). -/
 lemma resDualDiagCongr_hom (e : G₁ ≃* G₂) (n : ℕ) :

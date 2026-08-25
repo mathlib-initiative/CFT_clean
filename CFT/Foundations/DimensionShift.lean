@@ -86,7 +86,6 @@ noncomputable def constLinearMap (A : Rep k G) : A →ₗ[k] (G → A) where
   map_add' a b := by ext; simp
   map_smul' c a := by ext; simp
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The inclusion of constants `A ↪ Ind_G(A)`, `a ↦ (σ ↦ a)`, as a morphism of
 `G`-modules. It is `G`-equivariant: `(g • const a)(τ) = g · a = const (g·a)(τ)`.
 -- blueprint.tex foundations:dim-shift (Prop.) -/
@@ -97,7 +96,6 @@ noncomputable def shiftUpHom (A : Rep k G) : A ⟶ ind A :=
       ext τ
       simp [constLinearMap])
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `A₁ = coker(A ↪ Ind_G(A))`, the first (positive) dimension shift of `A`.
 -- blueprint.tex foundations:dim-shift (Prop.) -/
 noncomputable def shiftUp (A : Rep k G) : Rep k G := cokernel (shiftUpHom A)
@@ -326,7 +324,6 @@ already-fixed objects, avoiding the ModuleCat/cokernel `whnf` defeq blowup that
 arises when the same specialisation of `TateCohomology.δ_naturality` is elaborated inline
 against the associator-transported objects. -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Functoriality of the positive dimension shift.** A `G`-module map
 `f : A ⟶ B` induces `shiftUp A ⟶ shiftUp B` on the cokernels of the
 constant-inclusions, using naturality of `shiftUpHom` (`shiftUpHom_naturality`).
@@ -2921,7 +2918,6 @@ lemma ihomIndIso_shiftUpHom_compat (B : Rep ℤ G) :
     (fun z : ↑((MonoidalClosed.internalHom.flip.obj QZMod).obj (Opposite.op B)) =>
       (show ↑B →ₗ[ℤ] ↑QZMod from z) b) hDB
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Character-functor exactness ingredient (kernel presentation)** for the dual
 base lemma, negative-shift direction (blueprint `foundations:dim-shift`, dual
 clause, tex line ~695). Dual of `ihomShiftDownCokernelIso`. The contravariant

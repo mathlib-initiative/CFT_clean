@@ -56,7 +56,6 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The std-side change-of-group comparison chain map.**  The chain map
 `(Rep.barResolution k ↥H).complex ⟶ (shRes H).complex` obtained (contravariantly)
 as the composite in `Rep k ↥H`

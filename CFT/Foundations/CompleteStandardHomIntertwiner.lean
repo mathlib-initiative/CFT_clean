@@ -335,8 +335,6 @@ theorem completeStandardHomComplexIsoGroupHomology_hom_eq_chains
       (completeStandardHomComplex M).homology (-2) ⟶
         HomologicalComplex.homology (groupHomology.inhomogeneousChains M) 1)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Generic degree-1 chains peel of the `tateStdHom⁻¹ ≫ homologyIsoNeg` leg**
 (session 12 RHS mirror of `completeStandardHomComplexIsoGroupHomology_hom_eq_chains`).
 

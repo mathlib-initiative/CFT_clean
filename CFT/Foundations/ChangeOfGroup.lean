@@ -429,7 +429,6 @@ lemma infCoinvCoeffLinearEquiv_symm_apply
 -- convention of `groupHomologyIsoOfCompatiblePair` used by the consumer
 -- `coinflationHomology_comp` (`profinite-cohom-3-4-3-3-1-2`). The opposite
 -- orientation is `(infCoinvCoeffIso …).symm`.
-set_option synthInstance.maxHeartbeats 800000 in
 -- maxHeartbeats override retired (hygiene-heartbeats-27-3): builds green at the
 -- 200000 default; only the synthInstance override (out of scope) is retained.
 set_option backward.isDefEq.respectTransparency false in
@@ -597,7 +596,6 @@ noncomputable def resInfCoeffLinearEquiv :
 -- As with `infTransCoeffIso`, the nested `res`/`quotientToInvariants` layers make
 -- instance search and defeq checking heavy, so we raise the heartbeat limits for
 -- this single equivariance proof.
-set_option synthInstance.maxHeartbeats 800000 in
 -- see the comment above: heavy defeq/instance search in this equivariance proof.
 -- maxHeartbeats override retired (hygiene-heartbeats-27-3): builds green at the
 -- 200000 default; only the synthInstance override (out of scope) is retained.

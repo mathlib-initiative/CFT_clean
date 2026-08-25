@@ -519,7 +519,6 @@ lemma transfer_coface_core :
   refine Finset.sum_congr rfl fun p _ => ?_
   exact insertNth_cosetFiber_sum H p c
 
-set_option maxRecDepth 8000 in
 open scoped Classical in
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-def (Def. 1.11)
 /-- **One-below-seam chain-map square** for the inclusion-induced lift.  In degree

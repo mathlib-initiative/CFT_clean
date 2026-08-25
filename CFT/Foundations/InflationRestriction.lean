@@ -3855,7 +3855,6 @@ noncomputable def shiftUpδGNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     (shiftUpδGNatTrans (k := k) (G := G) H m).app A
       = groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := rfl
 
-set_option maxSynthPendingDepth 8 in
 /-- **The natural-in-`A` (pointwise) kernel iso of the dimension-shift reduction.**
 
 The categorical upgrade of the iso-peeling in `finite_ker_inflation_shift_step`
@@ -4644,7 +4643,6 @@ lemma kerInfShiftCompFunctor_map_comp_ι (H : Subgroup G) [H.Normal] (m : ℕ)
   kernel.lift_ι _ _ _
 
 set_option backward.isDefEq.respectTransparency false in
-set_option maxSynthPendingDepth 8 in
 /-- The forward map of `kerInflationShiftIso`, postcomposed with the kernel
 inclusion of the RHS composite and then with the `(a)`-connecting iso
 `invSESa_δ`, peels to the domain kernel inclusion `ι (inf A H (m+2))`.  This

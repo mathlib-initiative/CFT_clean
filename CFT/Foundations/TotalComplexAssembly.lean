@@ -464,7 +464,6 @@ lemma colTruncQuotient_d_eq {m i j : ℕ} (hi : m ≤ i) (hj : m ≤ j) :
 /-- `(up ℕ).ε` is `Int.negOnePow` of the natural-number cast. -/
 lemma upNat_ε (n : ℕ) : (ComplexShape.up ℕ).ε n = Int.negOnePow (n : ℤ) := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Differential commutativity** of the degreewise column projection. -/
 -- acyclic assembly infra (column filtration)
 lemma colTruncQuotientMap_comm (m i j : ℕ) (hij : (ComplexShape.up ℕ).Rel i j) :

@@ -581,7 +581,6 @@ theorem isZero_groupHomology_ind_top [Finite G] (B : Rep.{u} k G) (n : ℕ) :
   refine (isZero_groupHomology_succ_of_subsingleton C n).of_iso
     (iso ≪≫ groupHomology.indIso (⊥ : Subgroup G) C (n + 1))
 
-set_option linter.unusedFintypeInType false in
 /-- **Homology vanishing of induced modules**: for a `G`-module `A`, the induced
 module `Ind_G(A) = Map(G, A)` has vanishing group *homology* in every positive
 degree over every subgroup `H ⊆ G` — `Hₙ(H, Ind_G(A)) = 0` for `n ≥ 1`. Here
@@ -625,7 +624,6 @@ theorem isZero_groupHomology_of_isInduced [Finite G] {M : Rep.{u} k G}
   exact (isZero_groupHomology_ind_top A n).of_iso
     ((groupHomology.functor k G (n + 1)).mapIso e)
 
-set_option linter.unusedFintypeInType false in
 /-- **Homology acyclicity of the `N`-invariants of a restricted induced module.**
 For a finite group `G`, a `G`-module `B`, a subgroup `K ≤ G` and a normal
 subgroup `N ⊴ ↥K`, the `N`-invariants of `Res^G_K Ind_G(B)` — a `↥K ⧸ N`-module —
@@ -653,7 +651,6 @@ theorem isZero_groupHomology_quotientToInvariants_res_ind [Finite G]
   exact isZero_groupHomology_of_isInduced
     ((isInduced_quotientToInvariants_ind B' N).of_iso e2) n
 
-set_option linter.unusedFintypeInType false in
 /-- **Tate acyclicity of induced modules**, negative-degree clause: for a finite
 group `G`, a `G`-module `A`, every subgroup `H ⊆ G` and every `m ≤ -2`, the Tate
 cohomology `Ĥᵐ(H, Ind_G(A))` vanishes.
@@ -674,7 +671,6 @@ theorem isZero_tateCohomology_ind_neg [Finite G] (A : Rep k G) (H : Subgroup G)
   exact (isZero_groupHomology_ind A H n (by omega)).of_iso
     (tateCohomologyIsoGroupHomology (Rep.res H.subtype (ind A)) _ n rfl)
 
-set_option linter.unusedFintypeInType false in
 /-- **Tate acyclicity of induced modules**, positive-degree clause: for a finite
 group `G`, a `G`-module `A`, every subgroup `H ⊆ G` and every `n ≥ 1`, the Tate
 cohomology `Ĥⁿ(H, Ind_G(A))` vanishes.
@@ -841,7 +837,6 @@ theorem isIso_tateH0Norm_of_isInduced [Finite G] {M : Rep.{u} k G} (hM : IsInduc
       (groupCohomology.H0Iso M).inv := rfl
   rw [hT]; infer_instance
 
-set_option linter.unusedFintypeInType false in
 /-- **Tate acyclicity of induced modules**, degree-0 clause: for a finite group
 `G`, a `G`-module `A` and every subgroup `H ⊆ G`, the Tate cohomology
 `Ĥ⁰(H, Ind_G(A))` vanishes.
@@ -860,7 +855,6 @@ theorem isZero_tateCohomology_ind_zero [Finite G] (A : Rep.{u} k G) (H : Subgrou
   exact (isZero_cokernel_of_epi (tateH0Norm (Rep.res H.subtype (ind A)))).of_iso
     (tateCohomologyIsoNormQuotient (Rep.res H.subtype (ind A)))
 
-set_option linter.unusedFintypeInType false in
 /-- **Tate acyclicity of induced modules**, degree-(-1) clause: for a finite
 group `G`, a `G`-module `A` and every subgroup `H ⊆ G`, the Tate cohomology
 `Ĥ⁻¹(H, Ind_G(A))` vanishes.
@@ -878,7 +872,6 @@ theorem isZero_tateCohomology_ind_negOne [Finite G] (A : Rep.{u} k G) (H : Subgr
   exact (isZero_kernel_of_mono (tateH0Norm (Rep.res H.subtype (ind A)))).of_iso
     (tateCohomologyNegOneIso (Rep.res H.subtype (ind A)))
 
-set_option linter.unusedFintypeInType false in
 /-- **Tate acyclicity of induced modules** (finite `G`): for a finite group `G`
 and a `G`-module `A`, the induced module `Ind_G(A) = Map(G, A)` is Tate-acyclic
 over every subgroup `H ⊆ G` — `Ĥⁿ(H, Ind_G(A)) = 0` for all `n ∈ ℤ`.
@@ -951,8 +944,6 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G]
 
 set_option backward.isDefEq.respectTransparency false in
-set_option linter.unusedFintypeInType false in
-set_option linter.unusedSectionVars false in
 /-- **Tensor-stability of induced modules (finite `G`)**: for finite `G`,
 `A ⊗ B` is induced as soon as one factor is. Since the monoidal structure on
 `Rep k G` is symmetric it suffices to treat the case where the first factor is
@@ -1039,7 +1030,6 @@ noncomputable def indTensorSecondIso [Finite G] (A B : Rep.{u} k G) :
 theorem isInduced_ind_tensor [Finite G] (A B : Rep.{u} k G) : IsInduced (ind A ⊗ B) :=
   (isInduced_ind (A ⊗ B)).of_iso (indTensorFirstIso A B)
 
-set_option linter.unusedFintypeInType false in
 /-- **Tensor-stability, second factor (finite `G`)**: for finite `G`,
 `B ⊗ Ind_G(A)` is induced. Follows from `isInduced_ind_tensor` and the symmetry
 `B ⊗ ind A ≅ ind A ⊗ B` of the monoidal structure on `Rep k G`.
@@ -1053,7 +1043,6 @@ theorem isInduced_tensor_ind [Finite G] (A B : Rep.{u} k G) : IsInduced (B ⊗ i
 -- `G → A.V`; these agree only by unfolding `ind`/`Rep.of`/`ModuleCat.of` (semireducible),
 -- so the body is not type-correct at `implicit` transparency and `simp` refuses to run.
 set_option backward.isDefEq.respectTransparency false in
-set_option linter.unusedFintypeInType false in
 /-- **Named concrete Hom-out-of-induced iso.** For finite `G`, the explicit
 `G`-module isomorphism `Hom(Ind_G(A), B) ≅ Ind_G(Hom(A, B))` underlying
 `isInduced_ihom_ind_left`. This factors the `fwd`/`bwd`/`e`/`key` construction
@@ -1138,7 +1127,6 @@ noncomputable def ihomIndLeftIso [Finite G] (A B : Rep.{u} k G) :
       = B.ρ g (φ (LinearMap.single k (fun _ : G => A.V) (g⁻¹ * τ) (A.ρ g⁻¹ a)))
   rw [key]
 
-set_option linter.unusedFintypeInType false in
 /-- **Hom-stability of induced modules (finite `G`), Hom *out of* an induced
 module**: for finite `G`, `Hom(Ind_G(A), B)` is induced. The content is the
 `G`-isomorphism `Homₖ(Map(G,A), B) ≅ Map(G, Homₖ(A, B))`, valid for finite `G`.
@@ -1153,7 +1141,6 @@ theorem isInduced_ihom_ind_left [Finite G] (A B : Rep.{u} k G) :
   -- The exhibiting `G`-module is `C = Homₖ(A, B)`, via the named iso.
   ⟨(Rep.ihom A).obj B, ⟨ihomIndLeftIso A B⟩⟩
 
-set_option linter.unusedFintypeInType false in
 /-- **Hom-stability of induced modules, contravariant (`Hom(-, B)`).** For finite
 `G`, if `M` is an induced `G`-module then `Hom(M, B) = (Rep.ihom M).obj B` is
 induced for every `G`-module `B`.
@@ -1215,7 +1202,6 @@ lemma ihomIndRightEquiv_apply (A B : Rep.{u} k G) (f : A →ₗ[k] (G → B)) (�
 lemma ihomIndRightEquiv_symm_apply (A B : Rep.{u} k G) (y : G → (A →ₗ[k] B))
     (a : A) (τ : G) : (ihomIndRightEquiv A B).symm y a τ = y τ a := rfl
 
-set_option linter.unusedFintypeInType false in
 /-- **Hom-stability of induced modules (finite `G`), Hom *into* an induced
 module**: for finite `G`, `Hom(A, Ind_G(B))` is induced. The content is the
 `G`-isomorphism `Homₖ(A, Map(G,B)) ≅ Map(G, Homₖ(A, B))`.
@@ -1332,7 +1318,6 @@ instance repHasCoproductsOfShape (J : Type u) :
     Limits.HasCoproductsOfShape J (Rep.{u} k G) :=
   Adjunction.hasColimitsOfShape_of_equivalence (Rep.RepToAction k G)
 
-set_option linter.unusedFintypeInType false in
 /-- **Stability of `IsInduced` under arbitrary-index coproducts (finite `G`).**
 For a finite group `G` (`[Finite G]`), an ARBITRARY index type `ι` (no
 `Fintype ι`), and a family `M : ι → Rep k G` of induced modules, the categorical
@@ -1440,7 +1425,6 @@ lemma ind_rho_single' (A : Rep k G) [DecidableEq G] (g r : G) (a : A) :
       map_zero]
 
 set_option backward.isDefEq.respectTransparency false in
-set_option linter.unusedFintypeInType false in
 /-- **Quotient stability of induced modules, coinvariants clause**
 (`foundations:ind-acyclic`, Prop. 1.10): for a finite group `G`, a normal
 subgroup `H ⊴ G` and a `G`-module `A`, the `H`-coinvariants `Ind_G(A)_H` are

@@ -71,7 +71,6 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Shapiro's lemma** (ordinary cohomology). For a subgroup `H ⊆ G` and an
 `H`-module `A`, the canonical isomorphism
 `sh : Hⁿ(G, Ind^H_G(A)) ≅ Hⁿ(H, A)`, natural in `A`.
@@ -87,7 +86,6 @@ noncomputable def sh (H : Subgroup G) (A : Rep k H) (n : ℕ) :
 -- this file imports.
 
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Unfolding of `sh` in terms of its two constituents: the homology of `shPhi`
 followed by the inverse of `groupCohomologyIso` for the restricted bar
 resolution. Definitional repackaging of `groupCohomology.coindIso`. -/
@@ -385,7 +383,6 @@ theorem groupCohomologyIso_inv_naturality (H : Subgroup G) {A B : Rep k H}
   rw [reassoc_of% hii]
   rw [hi]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of Shapiro's lemma in the coefficient module `A`: for a morphism
 `f : A ⟶ B` of `H`-modules, `sh` intertwines the coinduced map on
 `Hⁿ(G, Ind^H_G(-))` with the direct map on `Hⁿ(H, -)`.
@@ -458,7 +455,6 @@ section TateShapiro
 
 variable [Finite G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Tate-Shapiro isomorphism** (`foundations:shapiro`, Prop. 1.13, finite-`G`
 Tate variant).  For finite `G`, a subgroup `H ⊆ G` (with `↥H` finite) and an
 `H`-module `B`, the canonical isomorphism
@@ -535,7 +531,6 @@ private lemma homologyMapIso_tateComplexStandardHomIso_inv_hom_id
   rw [Subsingleton.elim inst inst']
   exact Iso.inv_hom_id _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `homologyMap`-form of `homologyMapIso_tateComplexStandardHomIso_inv_hom_id`.
 After the CRUX2-core step-1 rewrite `HomologicalComplex.homologyMapIso_inv`, both
 the `.inv` (from the unfolded `tateSh`) and `.hom` (from the `homologyIsoPos`

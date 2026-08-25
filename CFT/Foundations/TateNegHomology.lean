@@ -47,7 +47,6 @@ universe u
 
 variable {k H : Type u} [CommRing k] [Group H] [Finite H] [DecidableEq H]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **completeStandardComplex-based negative homology.**  The degree-`n` homology
 of the contravariant `H`-Hom complex `Hom_H(X_{-•}, A)` over the negative (dual)
 half of the complete standard resolution, i.e. the homology sitting in Tate
@@ -92,7 +91,6 @@ iso `dualHomChainsXIso A n` (source `Hom_H(Hom_k(X_n,k), A)`, target
 lemma completeNegXIso_eq (A : Rep k H) (n : ℕ) :
     completeNegXIso A n = dualHomChainsXIso A n := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Resolution-independence homology iso (negative degrees).**  For `n ≥ 1`,
 the completeStandardComplex-based negative homology `completeNegHomology A n`
 (the degree-`n` homology of the contravariant Hom complex `Hom_H(X_{-•}, A)` over
@@ -134,7 +132,6 @@ of Mathlib's `inhomogeneousChains`; its homology class lives in
 along the negative bridge and then through `completeNegHomologyIso` recovers
 `tateNegClass A n x hx`. -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The `completeNegHomology`-class of a `reduceCycle`.**  Transport of the
 group-homology class `groupHomology.π A n (reduceCycle A n x hx)` into the
 completeStandardComplex-based negative homology `completeNegHomology A n`, along

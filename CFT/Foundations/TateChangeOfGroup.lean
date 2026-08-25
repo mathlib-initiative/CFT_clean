@@ -336,7 +336,6 @@ complete `Z[H]`-resolution of `Z`, it is chain-homotopy-equivalent (over
 cohomology and both compute `Th n H A`.  The `H = 1` case recovers the vanishing
 `Th n 1 A = 0` (the F1 fact). -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Tate cohomology Shapiro / resolution-independence core**
 (`foundations:restr-complete`, Lemma 1.19, abstract core).  For finite `G`, a
 subgroup `H ⊆ G` (with `↥H` finite), an `H`-module `B` and `n : ℤ`, the Tate

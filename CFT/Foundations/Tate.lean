@@ -178,7 +178,6 @@ noncomputable def tateH0Norm (A : Rep k G) :
     (groupCohomology.H0Iso A).inv
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the norm on (co)homology.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `tateH0Norm`.** For a `G`-hom `φ : A ⟶ B`, the abstract norm
 `N_G : H₀ → H⁰` commutes with the functorial maps on group (co)homology. This is
 assembled from `normCoinvariantsToInvariants_naturality` (naturality of the
@@ -474,7 +473,6 @@ lemma kernelLift_tateSC0_naturality {A B : Rep k G} (φ : A ⟶ B) :
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): target-square witness for the SC0
 -- cokernel factors.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality square of `tateAlpha0 ≫ N`.** For `φ : A ⟶ B`, the composite
 `K.X 0 ↠ A_G → Aᴳ` (`tateAlpha0 A ≫ normCoinvariantsToInvariants A`) commutes
 with `(chainsMap (.id G) φ).f 0` on the source and `(invariantsFunctor k G).map φ`
@@ -521,7 +519,6 @@ lemma cokernelMapIso_tateSC0_naturality {A B : Rep k G} (φ : A ⟶ B) :
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the `cokernelEpiComp`
 -- factor (factor 4) of `tateCohomologyIsoNormQuotient`.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of the `cokernelEpiComp` factor.** The iso
 `cokernel (tateAlpha0 ≫ N) ≅ cokernel N` (`cokernelEpiComp (tateAlpha0) (N)`)
 intertwines the `cokernel.map` induced by `tateAlpha0Norm_naturality` with the one
@@ -648,7 +645,6 @@ lemma π_comp_cokernelTateToNorm0_hom (A : Rep k G) :
     cokernel.π_desc, cokernel.π_desc_assoc]
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of `cokernelTateToNorm0`.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `cokernelTateToNorm0`.** For `φ : A ⟶ B`, the identification
 `cokernelTateToNorm0` between `cokernel (tateH0Norm)` and
 `cokernel (normCoinvariantsToInvariants)` intertwines the `cokernel.map` induced
@@ -1935,7 +1931,6 @@ lemma tateCyclesIsoNegOne_hom_ι (A : Rep k G) :
     Category.assoc, kernelIsoOfEq_hom_comp_ι, ShortComplex.cyclesIsoKernel_hom,
     kernel.lift_ι, HomologicalComplex.cyclesIsoSc'_hom_iCycles]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The `d`-form of `tateCyclesIsoNegOne_hom_ι`, phrased with the categorical
 differential `(tateComplex A).d (-1) 0` (definitionally `Rep.tateNorm A`) so it
 matches the `kernel.map`/`kernel.ι` forms in the naturality proof. -/

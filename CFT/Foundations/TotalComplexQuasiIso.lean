@@ -101,7 +101,6 @@ variable
     (E : CochainComplex C ℕ)
     (e : ∀ q, E.X q ⟶ (D.X 0).X q)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The inner chain-map square for the edge components `e`: `e` commutes with the
 inner differentials of `E` and `D.X 0`.  Derived by projecting the total
 chain-map identity `φ.comm q (q+1)` onto the row-`0` (`i₁ = 0`) summand of the
@@ -1449,7 +1448,6 @@ lemma ιTotal_comp_total_d
   rw [Preadditive.comp_add]
   erw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-map commutation in the range `≤ N`.** -/
 lemma truncLETotalXIso_hom_comm
     (D : HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ))

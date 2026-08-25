@@ -1,6 +1,6 @@
 {
   "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
-  "updated": "2026-08-18",
+  "updated": "2026-08-25",
   "aliases": [],
   "not_aliases": [
     {
@@ -109,6 +109,12 @@
       "commit": "99ed581",
       "date": "2026-08-19",
       "note": "ChainComplexConnectHomotopy refactor"
+    },
+    {
+      "label": "non-load-bearing flags swept",
+      "commit": "21e1f6e",
+      "date": "2026-08-25",
+      "note": "97 of 590 scoped flags removed mechanically; 3 rejected for statement drift"
     }
   ]
 }

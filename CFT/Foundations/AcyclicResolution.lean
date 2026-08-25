@@ -1512,7 +1512,6 @@ lemma les_delta_comp_h1CokerIso_hom {X : ShortComplex (Rep k G)} (hX : X.ShortEx
   simp only [cokernel.map]
   exact cokernel.π_desc _ _ _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Inverse-side form of `les_delta_comp_h1CokerIso_hom`.** Since `δ = groupCohomology.δ hX 0 1`
 is epi and `h1CokerIso hX h1` is an isomorphism, the characterisation
 `δ ≫ h1CokerIso.hom = H0Iso(X₃).hom ≫ cokernel.π` rearranges to an identity on the

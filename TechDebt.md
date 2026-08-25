@@ -10,7 +10,8 @@ tracker, and it is generated.
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-Last updated: **2026-08-19** (Lean `v4.34.0-rc1`, Mathlib master `e0c7e5b5`, after PR #7).
+Last updated: **2026-08-25** (Lean `v4.34.0-rc1`, Mathlib master `e0c7e5b5`, after PR #9 and the
+scoped-flag sweep of Part III §C6).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -81,6 +82,14 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     hid real occurrences. Stored numbers would have frozen those bugs into the record and put a
     fake step in the trend at the moment each was fixed. Recomputing means one fix corrects the
     whole history at once, and every number in the table is comparable to every other.
+13. **Judge a removal under the build's options and by its exported signatures — never by exit
+    code alone.** Two blind spots each produced a green per-file check and a broken tree (Part III
+    §F10): `lake env lean` does **not** apply the lakefile's `[leanOptions]`, so a file elaborated
+    that way runs at a different synth depth with the Mathlib linter set *off*; and a declaration
+    can compile without its flag while its *statement* elaborates differently, which only a
+    downstream file notices. The sweep tool (Part II §14) passes the options explicitly and hashes
+    every declaration's `pp.all` type before and after; a removal that changes a hash is rejected
+    even though the file compiles.
 
 ## 2. The campaign loop
 
@@ -354,6 +363,52 @@ to helper lemmas that had since been commented out and to a `set_option` that ha
 **Restore exploratory imports.** A bare `import Mathlib` (convenient while exploring) had replaced
 `import Mathlib.Algebra.Homology.Single`; it is not Mathlib standard and costs build time.
 
+---
+
+## 14. Sweeping scoped `set_option`s mechanically
+
+`dashboard/tools/sweep_set_options.py` retests every scoped `set_option … in` for removability
+(Part III §C6). The method, and what each part protects against:
+
+**Per file, on a temp copy, against the current `.olean`s.** Each file is elaborated with
+`lake env lean --json` on a copy in `.lake/sweep/work/`, never in place — the IDE's Lean server
+would otherwise recompile on every probe. Imports resolve through `LEAN_PATH` to the existing
+`.olean`s, so the build must be up to date and consistent with `HEAD` before a sweep. Every
+candidate text is regenerated from the committed file (`git show HEAD:`) plus a set of removed line
+indices; no transform reads its own output (§3.1).
+
+**Pass the lakefile's `[leanOptions]` explicitly.** `lake env lean` sets `LEAN_PATH` and nothing
+else: `maxSynthPendingDepth`, `weak.linter.mathlibStandardSet`, `relaxedAutoImplicit`,
+`pp.unicode.fun` from `lakefile.toml` are *not* applied. Without them one file failed its baseline
+outright (an instance search that needs depth 3), `linter.*` suppressions were removed "safely"
+because the linters were off, and 10 accepted removals broke the real build (§F10).
+
+**Reject on any of four signals, compared against a baseline compile of the same file:**
+
+1. an error;
+2. a warning whose text is not in the baseline (error cascades are ignored while errors exist, and
+   re-checked once the erroring flags are restored);
+3. **statement drift** — a `run_cmd` block (`dashboard/tools/sigcheck.lean`) is appended to every
+   compile and logs, for each declaration of the module, a hash of the `pp.all` type and of the
+   proof-erased value. Any hash that differs from the baseline rejects the removal *even though the
+   file compiles*. The drift caught in §C6 was in three `@[reassoc]`-generated lemmas whose
+   statements (a `Category.assoc`-normalised form) re-elaborated differently; their parents did
+   not change. Appended code lands after the file's `open`s: write it **fully qualified** —
+   a bare `some` was ambiguous (`Finsupp.some` vs `Option.some`) in 9 of 91 files;
+4. a slowdown of the flagged declaration, measured with `-Dprofiler=true` per declaration:
+   rejected when `after > 2 × before` **and** `after − before > 1 s`. In §C6 this never fired
+   (dropping `respectTransparency false` does not slow proofs; it either works or fails).
+
+**Search order.** Try all flags at once (2 compiles settles most files); if every failure is
+attributable to a removed flag — the error position falls inside its declaration, or the drifted
+name is its declaration — retry without those; otherwise fall back to a sequential greedy pass in
+file order, each step compared to the baseline, which also catches intra-file cascades. 16 of 91
+files needed the sequential pass; the 50-flag file took 50 compiles at ~30 s.
+
+**Apply last, and verify the file still matches the snapshot.** Results are written per file; the
+`apply` step re-reads the tree, refuses any file whose hash differs from what was swept, and only
+then deletes lines. The real `lake build` afterwards is still the final oracle.
+
 # Part III — Log
 
 Append-only. Newest last. Each entry: what we set out to do, what happened, what it cost, and what
@@ -512,6 +567,42 @@ rather than assuming either way.
 Techniques harvested in Part II §13; the sharpest is `simp [-Int.natCast_add, …]`, which replaced
 a `rw`-chain + `simp only` + `exact` with a single `simp`.
 
+### C6. The scoped-flag sweep: "remove every `set_option` that is not load-bearing" (2026-08-25)
+
+**Goal.** After the scoping conversion (§C2) every flag sits on one declaration, so each is a
+separate question: *does this proof still compile without it, and not much slower?* Answer all
+590 (91 files) mechanically, keep only what the compiler insists on.
+
+**What happened.** A first sweep (v1) accepted 101 removals in 26 minutes and the downstream build
+broke: one `rw` failure two files away and seven linter warnings. Both came from running the
+compiler differently from the build — §F10. The second sweep (v2), with the lakefile options
+applied and a per-declaration signature hash appended to every compile (Part II §14), accepted
+**97** and the full build was green first time (`REAL_EXIT=0`, 108 modules rebuilt, no new
+warnings). v1 and v2 agreed on 91 removals; v1 had 10 that were wrong (linter suppressions whose
+linter was switched off, and the drift source), v2 found 6 that v1 could not (proofs that need
+`maxSynthPendingDepth = 3`).
+
+**What came out** (of 590): 65 of 509 `respectTransparency false` (13%); 16 of 18
+`linter.unusedFintypeInType` (dead suppressions); 5 of 7 `synthInstance.maxHeartbeats`; 3 of 10
+`linter.unusedSectionVars`; 2 of 25 `maxHeartbeats`; 2 of 9 `maxRecDepth`; both
+`maxSynthPendingDepth` (the lakefile already sets it); 1 of 6 `defeqAttrib.useBackward`. Per file
+the yield was bimodal: `InflationRestrictionGroupChange` gave up 24 of 50 and `Induced` 16 of 26,
+while `Tate` gave 5 of 45 and `AcyclicResolution` 1 of 36.
+
+**What stayed, and why** (493): 468 error without the flag; 22 would surface a real linter
+warning; **3 compiled but changed a statement** (`cokernelπ_shiftUpMap_assoc` and two other
+`@[reassoc]` lemmas) — one of these was exactly the source of v1's downstream break; **0** were
+rejected on timing.
+
+**Cost.** v2: 414 compiles, ~37 min on 8 workers; 16 files needed the sequential pass. The
+`.olean`s had to be rebuilt from `HEAD` in between because v1's partial build had left them
+inconsistent with the sources.
+
+**Take-aways.** The transparency flag is genuinely load-bearing 87% of the time — this was the
+cheap 13%, and the remaining 444 will not fall to any mechanical pass; they need the upstream
+seams of Part I §4. The sweep is resumable and cheap to re-run after such a fix, which is its
+real value: `python3 dashboard/tools/sweep_set_options.py run`.
+
 ## D. Infrastructure
 
 - **The tracker** (`dashboard/`): `generate.py` re-scans the tree, computes dependency levels and
@@ -655,6 +746,48 @@ already said not to do this; the count was 3.
   conflates identical lines elsewhere in the file — that is what turned a 28-error problem into a
   four-round hunt.
 
+### F10. A per-file check that ran the compiler differently from the build (2026-08-25)
+
+The first flag sweep (§C6 v1) elaborated every file with `lake env lean` and accepted 101
+removals, each verified "compiles, no new warnings". The downstream `lake build` then failed in
+`DimensionShiftFunctor.lean` (a `rw` whose lemma lived two files up) and emitted seven linter
+warnings in four files. Three separate blind spots:
+
+1. **`lake env lean` ignores `[leanOptions]`.** The lakefile sets `maxSynthPendingDepth = 3` and
+   `weak.linter.mathlibStandardSet = true`; the probe ran with neither. So one file could not even
+   pass its baseline (an instance search needing depth 3 — I recorded it as "file skipped" without
+   asking why), the linters were silent (so removing a `linter.*` suppression looked free), and
+   what "compiles" meant differed from what CI means.
+2. **A green compile says nothing about exported statements.** `cokernelπ_shiftUpMap` elaborated
+   fine without its flag; the `@[reassoc]` lemma generated from it elaborated to a *different*
+   statement, and the consumer's `rw` missed. Statement drift was already documented (Part II §9
+   / the scoping memory) as something to *watch for*; the check did not watch for it.
+3. **Verification that reports what it did not do.** `rm -rf .lake/build/lib/lean/CFT` ran from
+   the wrong working directory, deleted nothing, and printed "build outputs wiped" — the following
+   "clean" build was incremental. Caught only because the earlier line of the same script had
+   errored visibly on a `git diff` for the same reason.
+
+Two smaller ones from the same session, both about process control: `pkill -f "lake build CFT"`
+matched **my own shell**, whose command line contained that string, and killed the script before
+the restore step ran; and `pgrep -f '^lake build'` reported 0 while a build was running (the
+command line is the toolchain's full path), so I launched a duplicate `lake build` into the same
+workspace.
+
+**Why:** the check reproduced the *shape* of the build (same file, same imports) but not its
+*configuration*, and asserted properties (no new warnings, nothing changed) it had no instrument
+for. Each of the three shortcuts felt like an implementation detail.
+
+**Rules** (now Part I §13 and Part II §14):
+- **Run any elaboration check with the build's options, explicitly.** Mirror `[leanOptions]`
+  as `-D` flags; a baseline that fails is a signal about the harness, not a file to skip.
+- **A removal is safe only if the module's exported signatures are unchanged.** Hash them
+  (type and proof-erased value, `pp.all`) before and after; the compiler's exit code is not a
+  proxy for this.
+- **A destructive step must verify its own effect** (count what was deleted) before anything
+  downstream is allowed to claim "clean".
+- **Match processes by the binary's path, never by a substring that also appears in the
+  command doing the matching**; check `pgrep -a` output before trusting a zero.
+
 ---
 
 ## Maintenance protocol
@@ -662,7 +795,11 @@ already said not to do this; the count was 3.
 **After changing the debt itself:**
 
 - `python3 dashboard/generate.py` — regenerates `SUMMARY.md` **and** `index.html`, recounts alias
-  users, prunes resolved annotations, and surfaces new items as *needs triage*.
+  users, reports resolved annotations (prune them from `annotations.json` so it reads `0 resolved`),
+  and surfaces new items as *needs triage*.
+- `python3 dashboard/tools/sweep_set_options.py run`, then `apply` — retests every scoped flag for
+  removability under the build's options with drift and timing checks (Part II §14). Run it after
+  any upstream seam lands; it is resumable and only the changed files' verdicts move.
 - Record *why* an individual item exists in `dashboard/annotations.json`, not here.
 - Record a new alias verdict, exemption, or open item in `dashboard/roadmap.json`, not here.
 

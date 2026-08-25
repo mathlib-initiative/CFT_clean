@@ -165,7 +165,6 @@ theorem card_smul_tateCohomology (A : Rep k G) (n : ℤ) (x : tateCohomology A n
 
 end
 
-set_option linter.unusedFintypeInType false in
 /-- **Higher cohomology is torsion** (finite `G`): every element of the ordinary
 group cohomology `Hⁿ(G, A)` in degree `n ≥ 1` is annihilated by a positive
 integer (namely `#G`). The `[Finite G]` hypothesis (finite `G`) is carried for

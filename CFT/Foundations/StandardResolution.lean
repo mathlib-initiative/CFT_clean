@@ -71,14 +71,7 @@ is precomposition with `f`: it sends a linear map `x : X → A` to `x ∘ f`. Th
 `Rep`-level computation of `pre` extracted from `MonoidalClosed.uncurry_pre`. -/
 theorem preApp_apply {k G : Type u} [CommRing k] [Group G]
     {X Y : Rep k G} (f : Y ⟶ X) (A : Rep k G) (x : X.V →ₗ[k] A.V) :
-    ((MonoidalClosed.pre f).app A).hom.toLinearMap x = x ∘ₗ f.hom.toLinearMap := by
-  apply LinearMap.ext
-  intro y
-  have h := MonoidalClosed.uncurry_pre f A
-  have h2 := congrArg (fun m : (Y ⊗ (ihom X).obj A ⟶ A) => m.hom.toLinearMap) h
-  have h3 := LinearMap.congr_fun h2 (y ⊗ₜ[k] x)
-  simp only [MonoidalClosed.uncurry_eq] at h3
-  exact h3
+    ((MonoidalClosed.pre f).app A).hom.toLinearMap x = x ∘ₗ f.hom.toLinearMap := rfl
 
 open Representation.linHom in
 /-- Naturality of `invariantsEquivRepHom`: taking `G`-invariants of the internal-hom
@@ -97,19 +90,49 @@ theorem invariantsEquivRepHom_naturality {k G : Type u} [CommRing k] [Group G]
 
 variable {k G : Type u} [CommRing k] [Group G]
 
+/-- The contravariant internal-hom bifunctor on `Rep k G`, packaged concretely: on objects
+it is Mathlib's `Rep.ihom`, on morphisms it is precomposition (`LinearMap.lcomp`).
+
+This is *definitionally* `MonoidalClosed.internalHom` (`ihomFunctor_eq_internalHom` below is
+`rfl`), so it is a drop-in replacement and every fact stated in terms of `MonoidalClosed.pre`
+transfers unchanged. The point is the display form: `MonoidalClosed.pre` is defined as a
+conjugate of adjunctions (`conjugateEquiv (ihom.adjunction _) (ihom.adjunction _) _`), which
+`simp`/`rw` cannot see through, forcing `erw` and defeq flags at every differential. Here the
+action on morphisms *is* precomposition syntactically.
+
+TODO: this belongs upstream in the `Rep` namespace — Mathlib makes `Rep.ihom` functorial in
+the target but offers no contravariant packaging in the source, and `ModuleCat` has the
+analogous concrete bridge (`ModuleCat.monoidalClosed_pre_app`) while `Rep` has none. -/
+@[implicit_reducible]
+noncomputable def ihomFunctor : (Rep.{u} k G)ᵒᵖ ⥤ Rep.{u} k G ⥤ Rep.{u} k G where
+  obj X := Rep.ihom X.unop
+  map {X Y} f :=
+    { app := fun A => Rep.ofHom ⟨LinearMap.lcomp k A.V f.unop.hom.toLinearMap, fun g => by
+        ext x y
+        simp [Representation.IntertwiningMap.toLinearMap_apply, ← Rep.hom_comm_apply]⟩
+      naturality := fun A B g => by ext; rfl }
+  map_id X := by ext; rfl
+  map_comp f g := by ext; rfl
+
+/-- The concrete packaging is definitionally Mathlib's abstract one. -/
+theorem ihomFunctor_eq_internalHom :
+    (ihomFunctor : (Rep.{u} k G)ᵒᵖ ⥤ _) = MonoidalClosed.internalHom (C := Rep.{u} k G) := rfl
+
 /-- The contravariant internal-hom functor `(- ⟶ A) : (Rep k G)ᵒᵖ ⥤ Rep k G`,
 sending `k[G^{n+1}]` to `Map(G^{n+1}, A)`. -/
 noncomputable abbrev ihomInto (A : Rep k G) : (Rep k G)ᵒᵖ ⥤ Rep k G :=
-  (MonoidalClosed.internalHom (C := Rep k G)).flip.obj A
+  ihomFunctor.flip.obj A
+
+attribute [local implicit_reducible] Rep.ihom
 
 /-- The contravariant internal-hom functor preserves zero morphisms (precomposing
 with the zero map gives the zero map), so it may be applied termwise to a
 (co)chain complex. -/
 noncomputable instance (A : Rep k G) : (ihomInto A).PreservesZeroMorphisms where
   map_zero X Y := by
-    change (MonoidalClosed.pre (0 : Y.unop ⟶ X.unop)).app A = 0
-    simp only [MonoidalClosed.pre, Functor.map_zero]
-    rfl
+    simp only [Functor.flip_obj_obj, ihomFunctor, Functor.flip_obj_map, unop_zero,
+      Rep.zero_hom, Representation.IntertwiningMap.zero_toLinearMap]
+    ext; simp
 
 /-- The standard (bar) resolution `X^•(G, A) : CochainComplex (Rep k G) ℕ`
 of a `G`-module `A`, with term `X^n = Map(G^{n+1}, A)` (the diagonal-action
@@ -128,6 +151,34 @@ theorem standardCochain_X (A : Rep k G) (n : ℕ) :
     (standardCochain A).X n = (Rep.ihom ((Rep.standardComplex k G).X n)).obj A :=
   rfl
 
+@[simps]
+def _root_.Representation.trivialLinHomSelf {M} [AddCommGroup M] [Module k M]
+    (ρ : Representation k G M) :
+    ((Representation.trivial k G k).linHom ρ).Equiv ρ where
+  toFun f := f 1
+  map_add' := by simp
+  map_smul' := by simp
+  isIntertwining' g := by ext; simp
+  invFun a := {
+    toFun k := k • a
+    map_add' := by simp [add_smul]
+    map_smul' := by simp [mul_smul]
+  }
+  left_inv x := by ext; simp
+  right_inv _ := by simp
+
+variable (A) in
+abbrev _root_.Rep.unitIsoSelf : ((Rep.trivial k G k).ihom.obj A) ≅ A :=
+  Rep.mkIso (Representation.trivialLinHomSelf A.ρ)
+
+/-- The differential of `X^•(G, A)` is the transpose of the bar differential.
+
+`standardCochain` is assembled by `mapHomologicalComplex` at shape `(ComplexShape.down ℕ).symm`,
+which is definitionally but not syntactically `up ℕ`; this `rfl` bridge puts the differential in
+the form `rw`/`simp` can match. -/
+@[simp] theorem standardCochain_d (A : Rep k G) (i j : ℕ) :
+    (standardCochain A).d i j = (ihomInto A).map ((Rep.standardComplex k G).d j i).op := rfl
+
 /-- The augmentation `A ⟶ X^0(G, A)`, the "constant map" `a ↦ (τ₀ ↦ a)`.
 
 It is the transpose of the bar resolution's augmentation
@@ -139,22 +190,61 @@ precompose with the unit isomorphism `MonoidalClosed.unitIsoSelf`.
 The data is honest (no `sorry`).
 -- blueprint.tex foundations:cor ("Build" remark) / foundations:ind-acyclic -/
 noncomputable def standardAug (A : Rep k G) : A ⟶ (standardCochain A).X 0 :=
-  (MonoidalClosed.unitIsoSelf A).inv ≫ (ihomInto A).map (Rep.standardComplex.ε k G).op
+  (Rep.unitIsoSelf A).inv ≫ (ihomInto A).map (Rep.standardComplex.ε k G).op
 
-set_option backward.isDefEq.respectTransparency false in
+/--
+error: Tactic `rfl` failed: The left-hand side
+  (Rep.standardComplex k G).X 0
+is not definitionally equal to the right-hand side
+  Rep.ofMulAction k G (Fin 1 → G)
+
+k G : Type u
+inst✝¹ : CommRing k
+inst✝ : Group G
+⊢ (Rep.standardComplex k G).X 0 = Rep.ofMulAction k G (Fin 1 → G)
+-/
+#guard_msgs in
+example : HomologicalComplex.X (HomologicalComplex.op (Rep.standardComplex k G)) 0 =
+    Opposite.op (Rep.ofMulAction k G (Fin 1 → G)) := by
+  rw [HomologicalComplex.op_X, Opposite.op.injEq]
+  with_implicit rfl
+
+unif_hint where ⊢ HomologicalComplex.X (HomologicalComplex.op (Rep.standardComplex k G)) 0 ≟
+  Opposite.op (Rep.ofMulAction k G (Fin 1 → G)) in
+-- unif_hint (A : Rep k G) where ⊢ @CategoryTheory.Functor.map (Rep k G)ᵒᵖ Category.opposite (Rep k G) Rep.instCategory (ihomInto A)
+--     ((HomologicalComplex.op (Rep.standardComplex k G)).X 0) ≟
+--   @CategoryTheory.Functor.map (Rep k G)ᵒᵖ Category.opposite (Rep k G) Rep.instCategory (ihomInto A)
+--     (Opposite.op (Rep.ofMulAction k G (Fin 1 → G))) in
+-- unif_hint (A : Rep k G) where ⊢ @CategoryTheory.Functor.map (Rep k G)ᵒᵖ Category.opposite (Rep k G) Rep.instCategory (ihomInto A)
+--   ((HomologicalComplex.op (Rep.standardComplex k G)).X 0) ((HomologicalComplex.op (Rep.standardComplex k G)).X 1) ≟
+--   @CategoryTheory.Functor.map (Rep k G)ᵒᵖ Category.opposite (Rep k G) Rep.instCategory (ihomInto A)
+--   (Opposite.op (Rep.ofMulAction k G (Fin 1 → G))) ((HomologicalComplex.op (Rep.standardComplex k G)).X 1) in
+-- unif_hint (A : Rep k G) where ⊢ @CategoryTheory.Functor.map (Rep k G)ᵒᵖ Category.opposite (Rep k G) Rep.instCategory (ihomInto A)
+--   ((HomologicalComplex.op (Rep.standardComplex k G)).X 0) ((HomologicalComplex.op (Rep.standardComplex k G)).X 1)
+--   (HomologicalComplex.d (HomologicalComplex.op (Rep.standardComplex k G)) 0 1) ≟
+--   @CategoryTheory.Functor.map (Rep k G)ᵒᵖ Category.opposite (Rep k G) Rep.instCategory (ihomInto A)
+--   (Opposite.op (Rep.ofMulAction k G (Fin 1 → G))) ((HomologicalComplex.op (Rep.standardComplex k G)).X 1)
+--   (HomologicalComplex.d (HomologicalComplex.op (Rep.standardComplex k G)) 0 1) in
+-- Load-bearing: `h2` below holds by `rfl`, but only once these three unfold.  This replaces
+-- the file-level `set_option backward.isDefEq.respectTransparency false` that used to guard
+-- this proof: it names exactly which constants may unfold instead of disabling the
+-- transparency discipline wholesale.
+attribute [local implicit_reducible] HomologicalComplex.op Rep.standardComplex
+  classifyingSpaceUniversalCover standardCochain standardAug in
 /-- The augmentation composed with the first coboundary vanishes: this is the
 transpose of `Rep.standardComplex.d_comp_ε` (`d 1 0 ≫ ε = 0`) under the
 contravariant internal-hom functor.
 -- blueprint.tex foundations:cor ("Build" remark) -/
 theorem standardAug_comp_d (A : Rep k G) :
     standardAug A ≫ (standardCochain A).d 0 1 = 0 := by
-  rw [standardAug]
-  simp only [Category.assoc, standardCochain, Functor.mapHomologicalComplex_obj_d,
-    HomologicalComplex.op_d]
-  erw [← Functor.map_comp, ← op_comp, Rep.standardComplex.d_comp_ε]
-  rw [Limits.op_zero]
-  erw [(ihomInto A).map_zero]
-  exact Limits.comp_zero
+  have hz : (Rep.standardComplex.ε k G).op ≫ ((Rep.standardComplex k G).d 1 0).op = 0 :=
+    congrArg Quiver.Hom.op (Rep.standardComplex.d_comp_ε k G)
+  have h2 : standardAug A ≫ (standardCochain A).d 0 1
+      = (Rep.unitIsoSelf A).inv ≫ (ihomInto A).map ((Rep.standardComplex.ε k G).op ≫
+        ((Rep.standardComplex k G).d 1 0).op) := rfl
+  rw [h2, hz, Functor.map_zero, comp_zero]
+
+  -- erw [key, Limits.comp_zero]
 
 /-- The augmented short complex `A ⟶ X^0 ⟶ X^1` at the base of the augmented
 standard resolution `0 → A → X^0 → X^1 → ⋯`. -/
@@ -199,12 +289,15 @@ noncomputable def standardCochainInvariantsIso (A : Rep k G) :
   HomologicalComplex.Hom.isoOfComponents (standardCochainInvariantsTermIso A)
     (fun i j _ => by
       refine ModuleCat.hom_ext (LinearMap.ext fun v => ?_)
-      have hd : (standardCochain A).d i j
-          = (MonoidalClosed.pre ((Rep.standardComplex k G).d j i)).app A := rfl
+      -- have hd : (standardCochain A).d i j
+      --     = (MonoidalClosed.pre ((Rep.standardComplex k G).d j i)).app A := rfl
       have comm := (Rep.barComplex.isoStandardComplex k G).hom.comm j i
       simp only [standardCochainInvariantsTermIso, ChainComplex.linearYonedaObj_d,
-        Functor.mapHomologicalComplex_obj_d, hd, Iso.trans_hom, LinearEquiv.toModuleIso_hom,
+        Functor.mapHomologicalComplex_obj_d, Iso.trans_hom, LinearEquiv.toModuleIso_hom,
         ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
+      -- `erw`: `Linear.leftComp_apply` is `rfl`, but the `Linear k (Rep k G)` instance path in
+      -- the goal (produced by `ChainComplex.linearYonedaObj_d`) differs from the one the lemma
+      -- statement elaborates to, so `rw`/`simp`/`dsimp` all fail to match. See TechDebt.md.
       erw [Linear.leftComp_apply]
       have key := invariantsEquivRepHom_naturality ((Rep.standardComplex k G).d j i) A v
       erw [key, LinearEquiv.coe_coe, LinearEquiv.coe_coe, Linear.homCongr_apply,

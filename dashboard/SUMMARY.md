@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-25** at `a72154b` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-25** at `dcecd79` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -33,6 +33,7 @@ whole module — so `file-level` is the column that tracks progress.
 | **all options scoped** — every file-level flag narrowed to the declarations the compiler confirmed | 2026-08-17 | 596 | 0 | 170 | 2 |
 | **Mathlib aliases retired** — 22 duplications deleted, ~1000 call sites repointed | 2026-08-18 | 596 | 0 | 170 | 2 |
 | **resolution lemmas extracted** — ChainComplexConnectHomotopy refactor | 2026-08-19 | 590 | 0 | 170 | 2 |
+| **non-load-bearing flags swept** — 97 of 590 scoped flags removed mechanically; 3 rejected for statement drift | 2026-08-25 | 493 | 0 | 170 | 2 |
 
 ## Deliberate sorries
 

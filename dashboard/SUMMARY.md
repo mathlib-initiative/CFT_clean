@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-25** at `28d2acf` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-26** at `9f225bd` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,7 +8,7 @@ Generated **2026-08-25** at `28d2acf` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
-| respectTransparency | 441 | 86 |
+| respectTransparency | 443 | 86 |
 | erw | 170 | 47 |
 | maxHeartbeats | 20 | 10 |
 | linter | 18 | 8 |
@@ -16,9 +16,9 @@ Generated **2026-08-25** at `28d2acf` · interactive dashboard: `dashboard/index
 | defeqAttrib | 5 | 1 |
 | synth maxHeartbeats | 2 | 2 |
 | sorry | 2 | 2 |
-| **total** | **665** | **92** |
+| **total** | **667** | **92** |
 
-Severity: 2 critical · 454 medium · 209 low
+Severity: 2 critical · 456 medium · 209 low
 
 ## How the debt has moved
 
@@ -28,12 +28,12 @@ whole module — so `file-level` is the column that tracks progress.
 
 | milestone | date | set_options | file-level | erw | sorry |
 |---|---|---:|---:|---:|---:|
-| **pre-bump baseline** — verbatim port, green on Lean v4.31.0 | 2026-08-16 | 229 | 10 | 179 | 2 |
-| **bump green** — v4.34.0-rc1 + Mathlib master; flags added to get the tree compiling | 2026-08-17 | 313 | 94 | 170 | 2 |
-| **all options scoped** — every file-level flag narrowed to the declarations the compiler confirmed | 2026-08-17 | 596 | 0 | 170 | 2 |
-| **Mathlib aliases retired** — 22 duplications deleted, ~1000 call sites repointed | 2026-08-18 | 596 | 0 | 170 | 2 |
-| **resolution lemmas extracted** — ChainComplexConnectHomotopy refactor | 2026-08-19 | 590 | 0 | 170 | 2 |
-| **non-load-bearing flags swept** — 97 of 590 scoped flags removed mechanically; 3 rejected for statement drift | 2026-08-25 | 493 | 0 | 170 | 2 |
+| **pre-bump baseline** — verbatim port, green on Lean v4.31.0 | 2026-08-16 | 231 | 10 | 179 | 2 |
+| **bump green** — v4.34.0-rc1 + Mathlib master; flags added to get the tree compiling | 2026-08-17 | 315 | 94 | 170 | 2 |
+| **all options scoped** — every file-level flag narrowed to the declarations the compiler confirmed | 2026-08-17 | 598 | 0 | 170 | 2 |
+| **Mathlib aliases retired** — 22 duplications deleted, ~1000 call sites repointed | 2026-08-18 | 598 | 0 | 170 | 2 |
+| **resolution lemmas extracted** — ChainComplexConnectHomotopy refactor | 2026-08-19 | 592 | 0 | 170 | 2 |
+| **non-load-bearing flags swept** — 97 of 590 scoped flags removed mechanically; 3 rejected for statement drift | 2026-08-25 | 495 | 0 | 170 | 2 |
 
 ## Deliberate sorries
 

@@ -5,7 +5,7 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "7fbee03dc2734ab67d31ff9ae9b5818536e2c1da",
+   "rev": "17d641faa3d1348757b86efd1ceed57c144e03e1",
    "name": "aftk",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",

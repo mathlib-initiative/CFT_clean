@@ -237,22 +237,23 @@ The maintainers' agent closed [#6](https://github.com/mathlib-initiative/aftk/is
 PR #5's suggestion list as #9–#14 (isolated `--jobs` scans, `rdeps --stdin --jsonl` batching with
 per-query `status`, `probe --line/--lines/--to-eol`, `--resolve-suffix`/`--defined-in`, semantic
 `key`/`keyVersion` on findings, effective-user process scoping), then requested changes on #5
-because the skill now documented fixed bugs as current behaviour. Re-measured here against
-`main` (`7fbee03`, now the pinned dependency):
+because the skill now documented fixed bugs as current behaviour. Re-measuring against that
+`main` surfaced two more things — a regression in `rdeps library`/`package` scope
+([#15](https://github.com/mathlib-initiative/aftk/issues/15): a `withImporting` cleanup during
+Lake workspace loading reset the initializer flag) and barrier-batch scheduling in `--jobs`
+([#16](https://github.com/mathlib-initiative/aftk/issues/16)) — both fixed within hours
+(`1b74bfb`, `17d641f`). Final numbers against `17d641f`, now the pinned dependency:
 
-| | before (`ed58892`) | after (`7fbee03`) |
+| | before (`ed58892`) | after (`17d641f`) |
 |---|---|---|
-| `tech-debt` on all 155 modules | per-module wrapper, 13 min; 1 module unscannable | `--jobs 4 library CFT`: **667 findings, 0 failures**, 20 min (batch-barrier scheduling, [#16](https://github.com/mathlib-initiative/aftk/issues/16)) |
+| `tech-debt` on all 155 modules | per-module wrapper, 13 min; 1 module unscannable | `--jobs 4 library CFT`: **667 findings, 0 failures, 9 min**; a second run gives byte-identical `key`s |
 | agreement with the dashboard | 2 + 5 + 18 disagreements (§4.2) | **exact on every kind**: `backwardOption` 448/448, `erw` 170/170, `linterUnused` 18/18, heartbeats 22, recdepth 7, `sorry` 2 |
-| `rdeps` for the 460 flagged declarations | 460 invocations, ~25 min | `module CFT --stdin --jsonl`: **5 s**, statuses `ok` 361 / `leaf` 63 / `unresolved` 36 (bad names) |
+| `rdeps` for the 460 flagged declarations | 460 invocations, ~25 min | `library CFT --stdin --jsonl`: **7 s**, statuses `ok` 361 / `leaf` 63 / `unresolved` 36 (bad names) |
 | finding identity | `(file, line, kind)` | `key` — survives line movement; 667 distinct keys |
 
 Sections 2–4 above are kept as the record of the first evaluation; read §3's gotchas 1–4 as
-*fixed* and §6.3 as *done*. One new regression on `main`, filed as
-[#15](https://github.com/mathlib-initiative/aftk/issues/15): `rdeps library …`/`package .`
-scopes fail on this project with an `enableInitializersExecution` error, while `module CFT …`
-works (all batching numbers above use `module` scope). PR #5 was rebased and rewritten around
-the new API, and its helper scripts were deleted in favour of the native commands.
+*fixed* and §6.3 as *done*. PR #5 was rebased and rewritten around the new API, its helper
+scripts deleted in favour of the native commands, and it is out of draft.
 
 The recommendation in §6.1 stands, and is now cheap: with `rdeps … --stdin --jsonl` answering
 460 declarations in 5 s, the generator can compute a real blast radius and leaf badge on every

@@ -229,6 +229,35 @@ natural first queue for the next campaign; they should become a column in the da
 
 ---
 
+## Postscript (2026-08-29) — four days later, upstream had fixed all of it
+
+The maintainers' agent closed [#6](https://github.com/mathlib-initiative/aftk/issues/6),
+[#7](https://github.com/mathlib-initiative/aftk/issues/7) and
+[#8](https://github.com/mathlib-initiative/aftk/issues/8) and went on to implement most of
+PR #5's suggestion list as #9–#14 (isolated `--jobs` scans, `rdeps --stdin --jsonl` batching with
+per-query `status`, `probe --line/--lines/--to-eol`, `--resolve-suffix`/`--defined-in`, semantic
+`key`/`keyVersion` on findings, effective-user process scoping), then requested changes on #5
+because the skill now documented fixed bugs as current behaviour. Re-measured here against
+`main` (`7fbee03`, now the pinned dependency):
+
+| | before (`ed58892`) | after (`7fbee03`) |
+|---|---|---|
+| `tech-debt` on all 155 modules | per-module wrapper, 13 min; 1 module unscannable | `--jobs 4 library CFT`: **667 findings, 0 failures**, 20 min (batch-barrier scheduling, [#16](https://github.com/mathlib-initiative/aftk/issues/16)) |
+| agreement with the dashboard | 2 + 5 + 18 disagreements (§4.2) | **exact on every kind**: `backwardOption` 448/448, `erw` 170/170, `linterUnused` 18/18, heartbeats 22, recdepth 7, `sorry` 2 |
+| `rdeps` for the 460 flagged declarations | 460 invocations, ~25 min | `module CFT --stdin --jsonl`: **5 s**, statuses `ok` 361 / `leaf` 63 / `unresolved` 36 (bad names) |
+| finding identity | `(file, line, kind)` | `key` — survives line movement; 667 distinct keys |
+
+Sections 2–4 above are kept as the record of the first evaluation; read §3's gotchas 1–4 as
+*fixed* and §6.3 as *done*. One new regression on `main`, filed as
+[#15](https://github.com/mathlib-initiative/aftk/issues/15): `rdeps library …`/`package .`
+scopes fail on this project with an `enableInitializersExecution` error, while `module CFT …`
+works (all batching numbers above use `module` scope). PR #5 was rebased and rewritten around
+the new API, and its helper scripts were deleted in favour of the native commands.
+
+The recommendation in §6.1 stands, and is now cheap: with `rdeps … --stdin --jsonl` answering
+460 declarations in 5 s, the generator can compute a real blast radius and leaf badge on every
+run, and the `key` field can replace `module::option=value::decl` as the annotation identity.
+
 ## Appendix — leaf debt: flagged declarations with no dependents in CFT (2026-08-25)
 
 Computed with `rdeps CFT <decl> --modules 'CFT.*'` for every flagged declaration whose name

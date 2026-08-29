@@ -10,8 +10,8 @@ tracker, and it is generated.
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-Last updated: **2026-08-25** (Lean `v4.34.0-rc1`, Mathlib master `e0c7e5b5`, after PR #9 and the
-scoped-flag sweep of Part III §C6).
+Last updated: **2026-08-25** (Lean `v4.34.0-rc2`, Mathlib master `bb682550`, after PR #10 and the
+routine bump of Part III §B2).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -449,6 +449,14 @@ Lean `v4.31.0` → `v4.34.0-rc1`; Mathlib tag → master `e0c7e5b5` (1406 commit
 - **A misdiagnosis that cost a day.** `Inflation.lean` was recorded twice as "blocked, needs a
   design decision". It needed *deletion*. Re-read the upstream diff before concluding a port is
   required.
+
+### B2. Routine bump: `e0c7e5b5` → `bb682550`, `v4.34.0-rc1` → `rc2` (2026-08-25)
+
+218 Mathlib commits, 9 dependency packages moved. `lake update mathlib` + `lake exe cache get` +
+`lake build CFT`: **0 errors, 0 new warnings, 4 minutes of build**, no source change at all. Only 7
+of the 218 commits touched `RepresentationTheory`/`Algebra/Homology`, and none renamed anything we
+use. This is what Part I §9 predicts: from a green tree, a one-week bump is a non-event — the
+127-error bump of §B was the price of a 1406-commit gap, not of bumping.
 
 ## C. Cleanup campaigns
 

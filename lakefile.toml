@@ -14,5 +14,10 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "master"
 
+[[require]]
+name = "aftk"
+git = "https://github.com/mathlib-initiative/aftk"
+rev = "main"
+
 [[lean_lib]]
 name = "CFT"

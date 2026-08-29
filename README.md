@@ -37,6 +37,8 @@ heartbeat budgets became removable for free).
 
 Regenerate both after any change: `python3 dashboard/generate.py`.
 
+- **[AFTK.md](AFTK.md)** — field notes on `lake exe aftk` (semantic tech-debt scan, `rdeps`
+  blast radius, the proof daemon), its gotchas, and how its results compare with this tracker.
 - **Flag sweep** — `python3 dashboard/tools/sweep_set_options.py run` then `apply` retests every
   scoped `set_option … in` for removability (compiles under the build's options, no new warnings,
   no change to any exported signature, not much slower); see `TechDebt.md` Part II §14.

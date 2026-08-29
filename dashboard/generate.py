@@ -32,8 +32,11 @@ ANNOTATIONS = Path(__file__).resolve().parent / "annotations.json"
 ROADMAP = Path(__file__).resolve().parent / "roadmap.json"
 OUTPUT = Path(__file__).resolve().parent / "index.html"
 
+# `set_option X V`, `set_option X V in`, `set_option X V in <tactic on the same line>`, each with
+# an optional trailing `-- comment`.  The one-line tactic form (`set_option … in rw [...]`) was
+# missed until a cross-check against `aftk tech-debt` (which reads elaborator info trees) found 2.
 SET_OPTION_RE = re.compile(
-    r"^(\s*)set_option\s+([\w.]+)\s+(\S+?)\s*(in)?\s*(?:--.*)?$")
+    r"^(\s*)set_option\s+([\w.]+)\s+(\S+?)\s*(?:(in)\b.*|(?:--.*)?)$")
 IMPORT_RE = re.compile(r"^import\s+(CFT\.[\w.]+)")
 DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)?"

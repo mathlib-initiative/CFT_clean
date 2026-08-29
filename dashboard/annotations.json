@@ -5184,6 +5184,26 @@
    "difficulty": "M",
    "test_now": false,
    "depends_on": []
+  },
+  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::exact": {
+   "cause": "port-defeq-debt",
+   "reason": "Two one-line tactic-level flags (`set_option … in rw [Category.assoc]`, `… in rw [Iso.eq_inv_comp]`, lines 390–391) inside the same naturality proof as the `::rw` siblings; recovered 2026-08-25 by cross-checking the scanner against `aftk tech-debt` (the regex required `in` at end of line). Same mechanism as the siblings: Inside tateComplexCoindHomIso_homologyMap_naturality, the hL step's rw [← HomologicalComplex.homologyMap_comp] must elaborate a motive over the composite ((tateComplexFunctor k G).map … ≫ (tateComplexCoindHomIso C).hom), whose codomain Hom complex is typed over (ComplexShape.down Z).symm while homologyMap_comp is stated at the defeq shape up Z; the motive typecheck fails at strict/instances transparency, so the original port scoped the option to exactly this rw. It is currently shadowed by the bump's file-level flag at line 18 (deleting it today is a no-op).",
+   "fix": "Rebuild hL in term mode: ((HomologicalComplex.homologyFunctor … 0).map_comp _ _).symm-style composition, mirroring the hbc term proof already in tateZeroπ_comp_homologyMap_tateComplexCoindHomIso in this same file — that removes the rw motive entirely, lets this scoped flag go, and eliminates one failure site for the file-level removal. Unwind order: file-level flag first, then this.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [
+    "CFT.Foundations.Tate"
+   ]
+  },
+  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::exact::1": {
+   "cause": "port-defeq-debt",
+   "reason": "Two one-line tactic-level flags (`set_option … in rw [Category.assoc]`, `… in rw [Iso.eq_inv_comp]`, lines 390–391) inside the same naturality proof as the `::rw` siblings; recovered 2026-08-25 by cross-checking the scanner against `aftk tech-debt` (the regex required `in` at end of line). Same mechanism as the siblings: Inside tateComplexCoindHomIso_homologyMap_naturality, the hL step's rw [← HomologicalComplex.homologyMap_comp] must elaborate a motive over the composite ((tateComplexFunctor k G).map … ≫ (tateComplexCoindHomIso C).hom), whose codomain Hom complex is typed over (ComplexShape.down Z).symm while homologyMap_comp is stated at the defeq shape up Z; the motive typecheck fails at strict/instances transparency, so the original port scoped the option to exactly this rw. It is currently shadowed by the bump's file-level flag at line 18 (deleting it today is a no-op).",
+   "fix": "Rebuild hL in term mode: ((HomologicalComplex.homologyFunctor … 0).map_comp _ _).symm-style composition, mirroring the hbc term proof already in tateZeroπ_comp_homologyMap_tateComplexCoindHomIso in this same file — that removes the rw motive entirely, lets this scoped flag go, and eliminates one failure site for the file-level removal. Unwind order: file-level flag first, then this.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [
+    "CFT.Foundations.Tate"
+   ]
   }
  },
  "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned."

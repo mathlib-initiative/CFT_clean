@@ -42,6 +42,11 @@ Regenerate both after any change: `python3 dashboard/generate.py`.
 - **Flag sweep** — `python3 dashboard/tools/sweep_set_options.py run` then `apply` retests every
   scoped `set_option … in` for removability (compiles under the build's options, no new warnings,
   no change to any exported signature, not much slower); see `TechDebt.md` Part II §14.
+- **`CFT/ForMathlib/`** — declarations staged for Mathlib (mirrored path, Mathlib names, PR number in
+  the header); each file is deleted on the bump that contains its PR. See `TechDebt.md` Part III §D.
+- **Heartbeat profile of one declaration** — `python3 dashboard/tools/hbprof.py <file> <decl>` prints
+  heartbeats per tactic step, the costliest instance/defeq/`whnf` problems and the `diagnostics`
+  counters, without touching the file (TechDebt.md Part II §15).
 
 ## Status
 

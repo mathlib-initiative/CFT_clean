@@ -437,19 +437,6 @@ of `FiniteLayers.lean` / `Colimit.lean`; the colimit universal property itself
 (`isColimit_finiteLayerCocone`) is *not* reproved here.
 -/
 
-omit [TopologicalSpace G] in
-/-- Chain-level congruence helper (analogue of `CFT.Foundations.map_hom_congr`
-for `groupCohomology.cochainsMap`): if two group homs are equal and two
-coefficient morphisms have equal underlying linear maps, the induced cochain
-maps agree. Sidesteps the transport produced by `groupCohomology.cochainsMap`'s
-built-in `congr`. -/
-theorem cochainsMap_hom_congr {H : Type u} [Group H] {A : Rep k H} {B : Rep k G}
-    {f₁ f₂ : G →* H} (hf : f₁ = f₂) (φ : Rep.res f₁ A ⟶ B) (ψ : Rep.res f₂ A ⟶ B)
-    (hφ : φ.hom.toLinearMap = ψ.hom.toLinearMap) :
-    cochainsMap f₁ φ = cochainsMap f₂ ψ := by
-  subst hf
-  exact congrArg (fun θ => cochainsMap f₁ θ) (Rep.hom_ext (Representation.IntertwiningMap.ext hφ))
-
 variable (M : Rep k G)
 
 /-- The **chain-level inflation** `C^•(G ⧸ U, M^U) ⟶ C^•(G ⧸ V, M^V)` for
@@ -477,8 +464,9 @@ theorem cochainInflationMap_refl {U : Subgroup G} [U.Normal] :
     ext g; rfl
   rw [cochainInflationMap]
   refine Eq.trans
-    (cochainsMap_hom_congr hf (fixedIncl (le_refl U)) (𝟙
-      (Rep.quotientToInvariants M U)) ?_) cochainsMap_id
+    (groupCohomology.cochainsMap_congr (f := QuotientGroup.map U U (MonoidHom.id G) (by simp))
+      (g := MonoidHom.id (G ⧸ U)) (φ := fixedIncl (le_refl U))
+      (ψ := 𝟙 (Rep.quotientToInvariants M U)) hf ?_) cochainsMap_id
   ext x; rfl
 
 omit [TopologicalSpace G] in
@@ -501,7 +489,7 @@ theorem cochainInflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [U.N
     (fixedIncl h₁) (fixedIncl h₂)
   rw [cochainInflationMap, cochainInflationMap, cochainInflationMap]
   refine hcomp.symm.trans ?_
-  refine cochainsMap_hom_congr hf _ _ ?_
+  refine groupCohomology.cochainsMap_congr hf ?_
   ext x; rfl
 
 /-- The **finite-layer cochain diagram** as a functor on the poset of open
@@ -613,7 +601,7 @@ theorem cochainInflationMap_comp_canonicalChainInf {V U : Subgroup G}
     (fixedIncl h) (ofHom (M.ρ.quotientToInvariants_lift V))
   rw [cochainInflationMap, canonicalChainInf, canonicalChainInf]
   refine hcomp.symm.trans ?_
-  refine cochainsMap_hom_congr (quotientMap_comp_mk' h) _ _ ?_
+  refine groupCohomology.cochainsMap_congr (quotientMap_comp_mk' h) ?_
   ext x; rfl
 
 /-- Cocone naturality of the pullback legs: the chain-level inflation followed

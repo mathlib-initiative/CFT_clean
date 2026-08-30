@@ -10,8 +10,9 @@ tracker, and it is generated.
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-Last updated: **2026-08-25** (Lean `v4.34.0-rc2`, Mathlib master `bb682550`, after PR #10 and the
-routine bump of Part III §B2).
+Last updated: **2026-08-29** (Lean `v4.34.0-rc2`, Mathlib master `bb682550`, after PR #10, the
+routine bump of Part III §B2, the post-bump re-sweep of §C7, the `map_congr` de-duplication of §C8, and the `infTransCoeffIso`
+profile of §C9).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -409,6 +410,85 @@ files needed the sequential pass; the 50-flag file took 50 compiles at ~30 s.
 `apply` step re-reads the tree, refuses any file whose hash differs from what was swept, and only
 then deletes lines. The real `lake build` afterwards is still the final oracle.
 
+## 15. Profiling one slow declaration by heartbeats
+
+**Tool.** `python3 dashboard/tools/hbprof.py <file> <decl>` (Part I §13's option trap is handled:
+it elaborates under the lakefile's `[leanOptions]`). It copies the file truncated after the
+declaration, puts `#count_heartbeats in` + `set_option trace.profiler true` +
+`trace.profiler.useHeartbeats true` + `set_option diagnostics true` in front of the declaration's
+`set_option`/attribute/docstring stack, and aggregates the trace tree into: total heartbeats;
+heartbeats **per tactic step**; instance-synthesis goals, top-level `isDefEq` problems and `whnf`
+targets ranked by cost; and the `diagnostics` counters (which constants were unfolded, how often).
+Nothing in the working tree is touched. Units: 1 = 1000 raw heartbeats = the unit of
+`maxHeartbeats`, so a declaration reporting 31 630 uses 16 % of the default budget.
+
+**Async trap.** Theorem *proofs* are elaborated asynchronously: their cost sits in a separate
+top-level `[Elab.async] [N] elaborating proof of <name>` node, not under the `[Elab.command]`
+root of the declaration (a `def`'s value is synchronous and *is* under the root). Reading only the
+root under-reports a theorem by everything but its statement — `conj_mul`'s root was 350 while
+its proof was 1 206 501. `hbprof.py` adds the async nodes since 2026-08-30; in hand-made
+`trace.profiler` runs, grep for `Elab.async`, and keep `trace.profiler.threshold` below the proof's
+cost or the node is filtered out silently.
+
+**How to read it.** Three numbers answer most questions:
+
+* *header vs value*: if the header (statement) dominates, the cost is in elaborating the
+  statement — instances and coercions in the type — and no proof change will help;
+* *the per-tactic list*: one tactic almost always owns >50 % of the value; that is the one to
+  rewrite;
+* *the defeq/whnf tables*: a problem of the form `?ρ =?= …` or `(f ?a) =?= (g b)` with a large
+  count of `Non-easy whnf: <abbrev-headed term>` means a lemma's LHS pattern is being unified
+  against a term whose head is hidden behind reducible definitions — every candidate match
+  re-unfolds the same layers.
+
+**The pattern this found (§C9).** `Rep.quotientToInvariants`, `Representation.quotientToInvariants`,
+`toInvariants` and `Rep.of` are all `abbrev`s; `ofQuotient` is a `Con.lift`, and its
+`ofQuotient_coe_apply` is `rfl`. A nested `(A.quotientToInvariants H).quotientToInvariants S`
+therefore has *no visible head symbol* at reducible transparency: `simp` and `rw` see the `.ρ` of
+an `abbrev` of an `abbrev` of `Rep.of`, and every lemma whose LHS is `(ofQuotient ?ρ ?S) ↑?g`,
+`(subrepresentation ?ρ ?W ?h) ?x` or `↑((e : _ ≃ₗ _) ?x)` costs thousands of heartbeats to match,
+mostly in `checkTypes` on the `?ρ` assignment (the type `Representation k _ ↥(invariants …)` is
+compared through `Set`/`SetLike.coe`/`DFunLike.coe`). Unfolding the equivalence
+(`simp [QuotientGroup.quotientQuotientEquivQuotient]`) or the abbrev itself in the simp set makes
+it worse — the latter re-synthesises `Representation.IsTrivial` for the exposed `ofQuotient`
+(22 000 heartbeats of instance search in the original proof; that was the reason for its
+`synthInstance.maxHeartbeats 800000`).
+
+The rule: **when both sides reduce on representatives, prove it definitionally on
+representatives.** After `QuotientGroup.induction_on`, `e.symm ↑a = ↑↑a` is `rfl`
+(`quotientQuotientEquivQuotient` is `MonoidHom.toMulEquiv _ (QuotientGroup.map …)` and
+`map`/`lift` reduce on `mk`), and both invariants layers act by `A.ρ a` on the underlying vector,
+so the equivariance is `LinearMap.ext fun _ => Subtype.ext rfl` — even a bare `rfl` works. The
+elaborator then checks one defeq instead of searching for a rewrite path through it. Corollary
+for reading old proofs: a `have he : … := by simp […]` that the following `simp` never mentions is
+dead weight, and a `simp [<abbrev>]` on a `Rep.of`-built object is the signature of this trap.
+
+**Is a default-transparency `rfl` "defeq abuse"? Measure what it unfolds.** The honest test is
+the *tactic* `rfl` under `with_reducible` / `with_reducible_and_instances` / `with_implicit`
+(Lean 4.34: reducible ⊂ instances ⊂ implicit ⊂ default). Do **not** test with
+`with_reducible exact Subtype.ext rfl` — a term-mode `rfl` inside `exact` passes under
+`with_reducible` even when the tactic `rfl` fails at every level below default (observed on
+`infTransCoeffIso`; the same `with_reducible exact rfl` on the bare `he` equation fails). To find
+*which* definitions a default `rfl` sees through: run `set_option diagnostics true` (its
+"unfolded declarations" list is the non-reducible set), then re-run the tactic `rfl` under
+`with_implicit` with `attribute [local implicit_reducible] <candidates> in`, leaving one out at a
+time. For §C9 this gave exactly 19 definitions, 18 of them guarded by a Mathlib `:= rfl`/`simps`
+lemma (`ofQuotient_coe_apply`, `Con.lift_coe`, `Quotient.liftOn'_mk''`, `subtype_apply`,
+`codRestrict/domRestrict/coe_restrict_apply`, `subrepresentation_apply`, `mk'_apply`, `lift_mk`,
+`map_mk`, `toMulEquiv_symm_apply`, `coe_toMonoidHom`, …) plus the repo's own `simps` lemma; the
+one unguarded step was the delta-unfold of `QuotientGroup.quotientQuotientEquivQuotient` (Mathlib
+has *no* lemma about the group version; the `RingCon` version has `_mk_mk`/`_symm_mk`). That is the
+step to isolate as a named lemma — and to upstream. Mathlib itself proves this exact definitional
+stack by `rfl` (`Representation.quotientToInvariants_lift := ⟨Submodule.subtype _, fun _ ↦ rfl⟩`,
+`Rep.resOfQuotientIso := Iso.refl _`), and `respectTransparency`/`#defeq_abuse` concern implicit
+arguments, not an explicit goal closed by `rfl`.
+
+Robustness is asymmetric, and both failure modes are loud: a definitional proof breaks if an
+unfolded `def` is made `@[irreducible]` (the simp proof survives); a simp proof breaks if the
+`abbrev`s it matches through are demoted to `def` (the definitional proof survives). The only
+*silent* failure mode is the one §C7 guards against — a `simp only` list with dead entries and a
+terminal `change`/`exact` doing unstated work. A bare `Subtype.ext rfl` states exactly what it does.
+
 # Part III — Log
 
 Append-only. Newest last. Each entry: what we set out to do, what happened, what it cost, and what
@@ -611,8 +691,303 @@ cheap 13%, and the remaining 444 will not fall to any mechanical pass; they need
 seams of Part I §4. The sweep is resumable and cheap to re-run after such a fix, which is its
 real value: `python3 dashboard/tools/sweep_set_options.py run`.
 
+### C7. Post-bump re-sweep: did the Mathlib bump free any flag? (2026-08-29)
+
+**Question.** Every one of the 495 surviving scoped flags was judged (§C6) against the *pre-bump*
+Mathlib. After the `v4.34.0-rc2` / `bb682550` bump (§B2), re-run the same sweep unchanged on
+`main` at `25b8393` — plain line deletion only, the same three gates (build options, signature
+hashes, timing) — and see whether any flag has become dead.
+
+**Answer: none.** 89 files, 495 flags, 338 compiles, ~38 min on 8 workers, 16 files in the
+sequential pass: **0 accepted**. 470 error without the flag — for `respectTransparency` (435):
+272 `rw` pattern misses, 82 unsolved goals, 27 failed instance synthesis, 22 `simp` no
+progress, and only 5 at a terminal `rfl`/defeq check — 22 new-warning, 3 statement drift, 0 timing.
+The 3 drift cases are the §C6 three, all `@[reassoc]`: without the flag `reassoc` cannot
+re-associate the generated statement, so `cokernelπ_shiftUpMap_assoc` comes out as
+`(π ≫ shiftUpMap f) ≫ h = …` instead of `π ≫ (shiftUpMap f ≫ h) = …` (checked with `pp.all`),
+and `DimensionShiftFunctor.lean:49` rewrites with the associated form. Of the 22 new-warning, 17
+are linter suppressions (removing the flag re-exposes the warning; the cure is the statement edit
+of the Part I conventions, not a flag removal) and **5 are `respectTransparency` flags whose only
+fallout is "this simp argument is unused"**: `diagonalSuccIsoFree_hom_single`,
+`tateComplexCoindHomIso_naturality`, `barResolution_π_f_zero_single`,
+`diagonalSuccIsoFree_inv_single_gen`, `barChangeOfGroupChainMap_lifts_id`.
+
+**The five near-misses are not removable either.** Deleting the flag *and* the 7/8/16 orphaned
+simp lemmas compiles clean — no error, no new warning, no drift, no slowdown (0.046 s → 0.029 s
+and similar). But in every one the `simp only` is followed by a `change` or a term-mode
+`exact … .trans …` ("final defeq absorbed"): without the flag `simp` rewrites less and the terminal
+defeq step silently absorbs the gap at default transparency. Removing the flag would hide the
+defeq reliance the flag documents, so it stays.
+
+**Take-aways.** A routine Mathlib bump does not move flag verdicts; re-run the sweep after
+*upstream seam* fixes (Part I §4), not after bumps. "Compiles without it" is necessary, not
+sufficient — when the fallout is orphaned simp arguments, look at what closes the goal afterwards.
+Operational: run in a fresh `SWEEP_DIR` (per-file results are reused otherwise), and detach the
+driver (`setsid nohup … &`) — a tool-level timeout killed it once at the 10-minute mark and left
+orphaned `lean` workers whose output nobody read.
+
+### C8. Retiring the `*_hom_congr` re-proofs of Mathlib's `map_congr` (2026-08-29)
+
+**What.** Mathlib PR #42894 prompted a look at `ChangeOfGroup.lean`, which turned up a family of
+verbatim re-proofs of lemmas Mathlib already has: `map_hom_congr` (`ChangeOfGroup`),
+`groupHomology_map_hom_congr` (`HomologyGroupIso`), `mapHomology_hom_congr` and
+`chainsMap_hom_congr` (`Deflation`), `cochainsMap_hom_congr` (`ContinuousCochain`) — all the
+statement `f₁ = f₂ → φ.hom.toLinearMap = ψ.hom.toLinearMap → map f₁ φ n = map f₂ ψ n`, which is
+`groupCohomology.map_congr` / `groupHomology.map_congr` / `chainsMap_congr` / `cochainsMap_congr`
+with `{φ ψ}` implicit. The docstrings said the local versions "sidestep the transport that
+`groupCohomology.congr` produces" — true of `congr`, not of `map_congr`. Also deleted:
+`isIso_groupCohomology_map_of_mulEquiv` (30 lines, zero users; its docstring claimed
+`ChangeCompat` consumed it — it did not; it is an 8-line corollary of `groupCohomology.mapIso`).
+Net: 8 files, −180/+57 lines, 34 call sites repointed by a one-pass script, build green, the 8
+files re-elaborated under the build options with 0 warnings. Counts unchanged (495 / 170 / 2).
+
+**The one trap.** Mathlib's `map_congr` binds `{φ ψ}` *before* `hfg`. At the two sites that passed
+`φ`/`ψ` explicitly (`inflationMap_refl`, `cochainInflationMap_refl`), the mechanical rewrite
+`map_congr hf (φ := fixedIncl _) (ψ := 𝟙 _)` hit a 200000-heartbeat `isDefEq` timeout: named
+arguments are elaborated at their binder position, so `fixedIncl _ : B ⟶ B` was unified against
+`res ?f B ⟶ B` with `?f` still unassigned and the unifier unfolded `Rep.res`. The old local lemma
+took `hf` first, which is why it never showed. Fix: name `f`/`g` as well (`(f := …) (g := …)`);
+then `?f` is known before `φ` is elaborated and the site is instant. Sites where the coefficient
+equality was a hypothesis with a known type (`hunder`) were fine — its type pins `φ`/`ψ`.
+
+**Lesson for alias retirement (§7).** When the Mathlib target has *more implicit* binders than the
+local alias, check the binder order before repointing call sites that pass those arguments
+positionally: an argument that used to be elaborated after the equality may now be elaborated
+before it.
+
+### C9. Why `infTransCoeffIso` was slow (2026-08-29)
+
+**Question.** Edison removed the `synthInstance.maxHeartbeats 800000` on `infTransCoeffIso`
+(`ChangeOfGroup.lean`) by rewriting its equivariance proof, but the declaration still took
+~31 M raw heartbeats. Find out why.
+
+**Measured** (`dashboard/tools/hbprof.py`, units of 1000 heartbeats):
+
+| proof | total | where |
+|---|---:|---|
+| original (`simp [infTransCoeffLinearEquiv, Rep.quotientToInvariants, he, …]`, needs the override) | **56 737** | that `simp` 53 335, of which `Representation.IsTrivial` instance search 22 123 |
+| rewritten (`simp only […]; rw […_apply_coe]; simp [quotientQuotientEquivQuotient]`) | **31 630** | final `simp` 18 687, `rw` 6 082, `simp only` 3 400, dead `have he` 262; statement 690 |
+| `induction_on g fun _ => LinearMap.ext fun _ => Subtype.ext rfl` | **2 220** | statement 684, `Rep.mkIso` elaboration 2 192, the proof itself ≈ 200 |
+
+In the rewritten proof the top defeq problems were `?ρ` (7 861, two assignments),
+`(ofQuotient ?ρ ?S) ↑?g` (4 447), `(subrepresentation ?ρ ?W ?h)` (1 154), and `whnf` ran 9 000 times
+on `(A.quotientToInvariants H).quotientToInvariants …` — the abbrev-nesting pattern of Part II §15.
+The remaining 2.2 k of the definitional proof is the statement plus unifying `Rep.mkIso`'s
+`of ρ ≅ of σ` with `Rep.res e.symm.toMonoidHom (…) ≅ A.quotientToInvariants F`; the proof is
+noise. The full file compiles with the definitional proof in 53 s (sweep baseline for `HEAD`: 65 s).
+
+**Root cause, in one sentence.** Both sides of the equivariance equation are definitionally
+`A.ρ a` on the underlying vector once `g = ↑a`, and every tactic-based proof paid to *rediscover*
+that through reducible-transparency unification of lemma patterns against terms whose heads are
+buried under `abbrev`s (`quotientToInvariants` twice, `Rep.of`, `toInvariants`) — a cost that
+neither `maxHeartbeats` nor `synthInstance.maxHeartbeats` changes, only hides.
+
+**Fix** (not applied here — the file was open in Edison's editor):
+```lean
+Rep.mkIso <| Representation.Equiv.mk (infTransCoeffLinearEquiv A H F h) fun g =>
+  QuotientGroup.induction_on g fun _ => LinearMap.ext fun _ => Subtype.ext rfl
+```
+Verified against the working tree with the lakefile options: 0 errors, 0 new warnings,
+`infTransCoeffIso_hom_hom_apply_coe` and `inf_trans` unchanged.
+
+**Follow-up: is it defeq abuse?** (Part II §15, method.) The tactic `rfl` needs default
+transparency: it fails at reducible, instances and implicit. Leave-one-out over
+`implicit_reducible` attributes pins the definitional content to 19 definitions: `Quotient.mk`,
+`Con.lift`, `Con.liftOn`, `Quotient.liftOn'`, `Representation.ofQuotient`,
+`Representation.subrepresentation`, `LinearMap.restrict/codRestrict/domRestrict`,
+`Submodule.subtype`, `MonoidHom.mk'`, `QuotientGroup.mk'/lift/map`, `MonoidHom.toMulEquiv`,
+`MulEquiv.symm/toMonoidHom`, `QuotientGroup.quotientQuotientEquivQuotient`, and our
+`infTransCoeffLinearEquiv`. All but `quotientQuotientEquivQuotient` are guarded by a Mathlib
+`rfl`/`simps` lemma. With `he : e.symm ↑a = ↑↑a` factored out as a lemma (233 hb via
+`(MulEquiv.symm_apply_eq _).2 (quotientQuotientEquivQuotientAux_mk_mk H F h a).symm`, or
+`simp only [quotientQuotientEquivQuotient, MonoidHom.toMulEquiv_symm_apply, map_mk, mk'_apply]`),
+the rest closes by `with_implicit rfl` once only the 16 guarded definitions are
+`implicit_reducible` (2 844 hb; fails without them). Verdict, confirmed by a three-lens
+adversarial review (Mathlib conventions, robustness, this repo's policy): **not abuse** — it is the
+proof Mathlib writes for this stack — with two actions: name `he` (the one Mathlib-unguarded delta,
+worth upstreaming as `QuotientGroup.quotientQuotientEquivQuotient_symm_mk` next to the `RingCon`
+twin), and leave a one-line comment citing the precedent so the `rfl` is not mistaken for luck.
+Recommended final shape:
+```lean
+/-- `e.symm ↑a = ↑↑a` for `e = quotientQuotientEquivQuotient`; the one step below that unfolds a
+Mathlib `def` by name (no lemma exists for the group version, unlike `RingCon`'s `_symm_mk`). -/
+lemma quotientQuotientEquivQuotient_symm_mk (a : G) :
+    (QuotientGroup.quotientQuotientEquivQuotient H F h).symm (a : G ⧸ F)
+      = ((a : G ⧸ H) : (G ⧸ H) ⧸ quotOfQuot H F) :=
+  (MulEquiv.symm_apply_eq _).2 (QuotientGroup.quotientQuotientEquivQuotientAux_mk_mk H F h a).symm
+
+-- equivariance is definitional on representatives (cf. `Representation.quotientToInvariants_lift`)
+Rep.mkIso <| Representation.Equiv.mk (infTransCoeffLinearEquiv A H F h) fun g =>
+  QuotientGroup.induction_on g fun a => LinearMap.ext fun x => Subtype.ext <|
+    (congrArg (fun q => ((((A.quotientToInvariants H).quotientToInvariants (quotOfQuot H F)).ρ q) x).1.1)
+      (quotientQuotientEquivQuotient_symm_mk H F h a)).trans rfl
+```
+(2 547 hb; the bare `Subtype.ext rfl` at 2 220 hb is equally acceptable if the comment is kept.)
+
+**Landed (2026-08-30).** Edison opened Mathlib #43221 with exactly the two lemmas (plus the
+removal of the two `respectTransparency` flags on the definitions), staged here as
+`CFT/ForMathlib/GroupTheory/QuotientGroup/Basic.lean` (Part III §D). With them
+`infTransEquiv_comp_mk'_mk'` and `inf_trans`'s quotient-map identity are `ext x; simp` (361 / 453
+hb), and `infTransCoeffIso` is the definitional proof above (2 546 hb). `Deflation.lean` still
+unfolds the equivalence by name at ~100 sites (`simp […, QuotientGroup.quotientQuotientEquivQuotient, …]`);
+those are the next consumers of the staged lemmas.
+
+**Style round (2026-08-30).** Edison's preferred shape, `… Subtype.ext <| by simp [infTransCoeffLinearEquiv]`,
+measures **47 940 hb** — worse than either earlier proof: unfolding the `LinearEquiv` exposes
+`ofQuotient` with a metavariable representation, and a single `Representation.IsTrivial` instance
+search then costs 16 092 on its own. The cost is in `simp`'s *matching*, not in the rewrites, so
+the remedy is to do the same named steps without `simp`'s unifier:
+
+| proof of the `Subtype.ext` goal | hb |
+|---|---:|
+| `simp [infTransCoeffLinearEquiv]` | 47 940 |
+| `simp only [comp_apply, MonoidHom.comp_apply, toMonoidHom_eq_coe, coe_coe, …_symm_mk]; rfl` | 4 325 |
+| `dsimp only [same list]; rfl` | 3 735 |
+| `show A.ρ a x.1.1 = A.ρ a x.1.1 from rfl` | 2 609 |
+| `rw [same list]; rfl` | 8 048 |
+| bare `rfl` / `congrArg … .trans rfl` | 2 220 / 2 546 |
+
+`dsimp only` is the sweet spot when you want every step named: it rewrites with the same lemmas
+`simp` would use but never unifies a lemma against a subterm it does not syntactically own; the
+closing `rfl` is the certified definitional content of §15. `show … from rfl` is the fastest
+self-describing form. Rule of thumb from this round: on a goal whose terms are built from
+`Rep.of`-abbrevs, reach for `dsimp only [named lemmas]` before `simp`, and never `simp [<your own def>]`.
+
+**Correction (2026-08-30, from a three-lens review with traces).** The *mechanism* attributed above
+to "abbrev-hidden heads" is wrong in two places, and knowing the right one matters upstream:
+
+1. *Why plain `simp` fails here*: not nesting. Our `@[simps]` lemma `infTransCoeffLinearEquiv_apply_coe`
+   is never retrieved (`simp.unify` trace: never even tried; `rw` with it succeeds). simp's
+   discrimination tree indexes implicit *type* arguments, and the `LinearEquiv`'s declared domain
+   `invariants ((A.quotientToInvariants H).ρ.comp …)` carries `(Rep.of _).ρ` projection nodes that
+   simp's own `dsimp` pass reduces in the goal but not in the stored key. **Key drift.** Fix is local:
+   state the carrier at the `Representation` level, `invariants ((A.ρ.quotientToInvariants H).comp …)`;
+   then plain `simp` closes the two-layer goal (41 855 hb; 17 949 with `-isTrivial_def`). Same trap
+   for `resInfCoeffLinearEquiv` and any `@[simps]` on a map whose type mentions `(X.quotientToInvariants S).ρ`.
+2. *Where the heartbeats go*: `Representation.isTrivial_def` is an unconditional `@[simp]` lemma with
+   the universal LHS `⇑?ρ ?g` and an `[IsTrivial ρ]` instance argument, so every `ρ g` subterm costs a
+   failed `IsTrivial` instance search — made worse by `Rep.instIsTrivialOfOfIsTrivial`, whose key
+   (`Rep.of` being an abbrev) is the universal `IsTrivial _` and reduces to `IsTrivial ρ → IsTrivial ρ`.
+   `simp [infTransCoeffLinearEquiv, -Representation.isTrivial_def]`: 37 760 → **13 932** hb (−63 %),
+   zero `IsTrivial` searches. Both are Mathlib-side, reducibility-independent, and worth an upstream
+   report (or a `simp` attribute change on `isTrivial_def`).
+
+Head-symbol matching *through* the abbrevs works (`ofQuotient_coe_apply`, `subrepresentation_apply`
+fire in the rewrite trace); making `quotientToInvariants`, `ofQuotient` or `subrepresentation`
+`implicit_reducible` measured **no effect** on the simp proofs (37 837 vs 37 760), and the 2×
+definitional gain seen in a shadow experiment came solely from sealing the `Rep.of` wrapper — the
+exact layer whose transparency Mathlib (and Edison's own #41054: "seal the `map`, keep the object an
+`abbrev` for carrier transparency") protects, at the price of `(t : A)` coercions and the free
+one-layer simp API. **Verdict: do not propose `implicit_reducible` for `quotientToInvariants`.**
+What *is* upstreamable (all simpNF-clean as a set; the quotient lemma alone is rejected because
+`ofQuotient_coe_apply` already dsimps its LHS): `toInvariants_apply_coe` (the only `@[defeq]`,
+dsimp-usable form — `subrepresentation_apply` is `@[backward_defeq]` only), `quotientToInvariants_mk_apply_coe`,
+and `quotientToInvariants_lift_apply` (genuinely new: plain simp makes no progress on it).
+
+**"But doesn't sealing it as a `def` help?" — measured, no.** `Representation.quotientToInvariants` as
+a plain `noncomputable def` + one rfl simp lemma, `Rep` wrapper kept an abbrev, key drift fixed
+(so this is the fair comparison): plain `simp` 41 855 → 37 817 (−10 %), `simp [-isTrivial_def]`
+17 949 → 16 406, while `dsimp only …; rfl` 3 735 → 4 478 and bare `rfl` 2 220 → 2 944 (+25–30 %,
+the `rfl` now has to delta-unfold what was reducible). Residual profile of the sealed `simp`:
+`isDefEq` 19.6 k — `MonoidHom.comp ?ψ` 4.6 k, the *new* lemma's own `↑((quotientToInvariants' ?ρ ?S) ↑?g)`
+4.4 k (assigning `?ρ` still pays `checkTypes` through `↥(invariants …)`), our simps lemma 4 k — and
+`whnf` of `A.quotientToInvariants'` still 5.3 k, because the `Rep.of` wrapper (which must stay an
+abbrev for carrier transparency) is what gets unfolded per candidate lemma, not the Representation-
+level def. "Unfolding too much" is the visible symptom, not the cost: the cost is lemma *matching*
+over representation-valued metavariables plus `isTrivial_def`. A `def` is defensible as API hygiene
+(construction + simps lemmas is Mathlib's norm for non-trivial objects), but it would be a migration
+with a real blast radius for a performance gain that does not exist.
+
+**Where the 4.3k-per-match really goes (the `(ofQuotient ?ρ ?S) ↑?g ?x =?= …` node).** Assigning
+`?ρ` costs 186 and the instance 188; the rest is Lean comparing the *carrier type*
+`↥(invariants (…))` of the two sides over and over inside the fields of `MonoidHom.instFunLike`
+and `instMulZeroOneClassOfSemiring` (1.6k + 1.6k + 0.4k). Printed explicitly, the nested carrier
+`↥(invariants ((A.ρ.quotientToInvariants H).comp (quotOfQuot H F).subtype))` is a **42 000-character**
+term (every `Rep`/`Representation` instance spelled out, doubled by nesting); the goal side spells it
+through the `Rep.of` wrapper and the lemma side through the Representation-level type of `?ρ`, so
+the two are only defeq, not `Expr`-equal, and each field comparison re-walks them. Diffing the two
+explicit spellings (`pp.explicit` on the goal vs `#check` of `toInvariants (A.ρ.quotientToInvariants H) _`)
+shows **265 differences, all of one kind**: the goal carries the `Rep` structure's own instance
+fields `@hV1 k (G ⧸ H) … (A.quotientToInvariants H)` / `hV2`, the lemma side the canonical
+`@Submodule.addCommGroup k ↑A.V … (invariants …)` / `Submodule.module`. They are `with_reducible rfl`
+(checked), so this is not a diamond — it is the price of instances bundled in `Rep`'s fields meeting
+instances synthesised on the `Submodule` carrier, paid per field of every instance structure a lemma
+match touches. This is why nothing at the lemma level helps: a Rep-spelled
+`@[simp high]` lemma measured the same (37 968), because simp's dsimp pass normalises *terms* to the
+Representation spelling but never the *types of local variables*.
+
+**The remedy that works: do the computation at the `Representation` level, lift once.** The same
+`simp [infTransCoeffLinearEquiv]` on the equivariance stated purely at the Representation level
+(no `Rep.of` in sight) costs ~1k for the tactic — the 13.8k total of that theorem is *statement
+elaboration* (`CoeT` 7.1k + `CoeFun` 5.0k coercion searches; stating it with `.1` instead of
+coercions brings the whole theorem to 6.5k). The `Rep` iso then closes by
+`Subtype.ext (infTransCoeffLinearEquiv_equivariant A H F h a x)` at **3.0k** (one bridging defeq),
+versus 43–48k for `simp` on the `Rep`-level goal and 2.2k for bare `rfl`. Rule: `Rep`-level goals
+are for `rfl`/`dsimp only`; anything that needs `simp` should be a Representation-level lemma.
+(Measured with `trace.profiler` + `useHeartbeats`, root node; `#count_heartbeats` is not used —
+Edison found it unstable.)
+
+**`isTrivial_def`, file-wide (2026-08-30).** Whole-file `trace.profiler` roots for
+`ChangeOfGroup.lean` (94 declarations): `attribute [-simp] Representation.isTrivial_def` takes the
+file from 136 974 to 111 298 units (−19 %; wall 56.4 s → 52.9 s, typeclass inference 2.75 s → 1.99 s,
+0 errors — nothing in the file needs it as a simp lemma); removing only the two universal
+`Rep`-level `IsTrivial` instances (`instIsTrivialOfOfIsTrivial`, the `((Rep.of ρ).ρ.comp f)` one)
+gives 119 778 (−13 %). **All of the gain is one declaration**: `infTransCoeffIso` 43 022 → 17 334 /
+25 826; the other 93 are unchanged to the unit — because only that proof runs `simp` on a
+`Rep`-level goal. Under the recommended `rfl`/`dsimp only` proof the file gains nothing from the
+upstream fix. (Landed as Mathlib #43227, `b16b3be6f7`; CFT_clean bumped to `2ca39e6298` the same day — the only fallout was two `simp` calls in `Tate.lean` that closed `A.ρ g 1 = 1` for the trivial module through the simp lemma and now pass `isTrivial_apply` explicitly.) Mathlib-side the principled change is to delete the two identity instances (they
+have universal keys because `Rep.IsTrivial` is an abbrev, so every failed `IsTrivial ρ'` search
+unifies `(Rep.of ?ρ).ρ =?= ρ'` on a 42k-character `ρ'`); demoting `isTrivial_def` from `@[simp]`
+gains more but has an unknown blast radius (Mathlib itself already writes `simp [-isTrivial_def]`
+once, `RepresentationTheory/Basic.lean:348`). Next-largest item in the file, untouched by all of
+this: `infCoinvCoeffIso` at 39 909, which carried the file's remaining `respectTransparency` flag.
+
+**`infCoinvCoeffIso` and the `change`s (2026-08-30).** The coinvariants twin had the same anatomy
+(a `change` restating the goal, then `rw [show … = _ from rfl]` and `simp only [<definitions>]`),
+30 086 units after Edison dropped its flag. Replacing every `change` in the section by `dsimp only`
+with the coercion lemmas (`LinearMap.comp_apply`, `MonoidHom.comp_apply`, `MulEquiv.toMonoidHom_eq_coe`,
+`MonoidHom.coe_coe`, `LinearEquiv.coe_coe`, `Subgroup.coe_subtype`) and closing the iso by `rfl`
+gives **3 355** (9×), with the other five declarations of the section within ±15 % and the helper
+`quotientToCoinvariants_mk_apply` proved from `ofQuotient_coe_apply` + `toCoinvariants_mk` (817)
+instead of unfolding `Rep.quotientToCoinvariants`/`Rep.ofQuotient` by name. Two dead ends worth
+recording: (a) `rw [quotientQuotientEquivQuotient_apply_mk]` into the goal costs 10 k on its own
+(the motive abstracts the `MulEquiv` inside a 40 k-character type) — let `rfl` absorb it; (b)
+respelling the section's carriers at the `Representation` level to make the `simps` lemmas
+retrievable made *elaboration* worse (`infCoinvForward` 5.8 k → 11.1 k, the `LinearEquiv` 5.6 k →
+15.1 k, the iso 48 k and unsolved): the iso statement is `Rep`-level by necessity, and mixing
+spellings costs more than it saves. The `Rep`-level rule stands: `dsimp only [named]; rfl`, never
+`change`, never `simp [<def>]`.
+
+**`conj_mul` (2026-08-30, diagnosis; B1–B2 applied the same day — in place it measures 8 123 = 411 + async 7 712, and the whole file now elaborates in ~6 s instead of ~50 s).** The original proof cost
+**1 206 501** units (a `theorem`, so the cost is in the `[Elab.async]` node; `maxHeartbeats
+1600000` was hiding it) and needed two `erw`s and a `change`. Root cause, from the goal states:
+`simp only [conjCoeff, MulEquiv.toMonoidHom_eq_coe, res_obj_ρ, …]` unfolds `conjCoeff` into
+`LinearMap.intertwiningMap_of_isIntertwiningMap (data…) (proof)` and then rewrites inside the
+*data* arguments while the proof argument `conjCoeff._proof_1` keeps its original type — the goal
+is well-typed only up to defeq, `rw` (which re-typechecks its motive) fails with an application
+type mismatch, and `erw` is the only thing left; its default-transparency unification over the
+2 700-character term is the 1.2 M. Two erw-free proofs, no `set_option`, no `change`: (i) the
+original route with the `eqToHom`s eliminated *before* anything is unfolded and `conjCoeff`
+reached only through a `rfl` API lemma `conjCoeff_hom_apply` — 19 135; (iv) fold both sides
+with `← map_comp`/`← map_inclusion_eqToHom` and finish with `groupCohomology.map_congr
+(conjHom_comp H σ τ)`, which removes `congr 1`, `res_transport` (the `▸` from
+`groupCohomology.congr`) and the first `eqToHom` altogether — **7 161** (170×). `conj_one` is
+already 1 404 and can stay. Upstream-shaped pieces that compile against Mathlib alone:
+`Rep.res_eqToHom_hom_apply` (an `eqToHom` between two restrictions of the same representation is
+the identity on vectors — Mathlib has no `eqToHom`-on-carrier lemma for `Rep`, `ModuleCat` or
+`ConcreteCategory`) and `groupCohomology.map_inclusion_eqToHom` (the map along the inclusion of
+two equal subgroups is `eqToHom`), both used in four files here.
+
 ## D. Infrastructure
 
+- **`CFT/ForMathlib/` — staging for Mathlib-bound declarations** (2026-08-30). A module there
+  mirrors the Mathlib path it targets, uses Mathlib's namespaces and names, and names the PR in
+  its header; it is deleted on the bump that contains the PR, and nothing downstream changes
+  because the names were Mathlib's all along. First occupant: the two `rfl` simp lemmas of
+  Mathlib #43221 (`QuotientGroup.quotientQuotientEquivQuotient_symm_mk` / `_apply_mk`), the gap
+  §C9 found. `CFT.lean` imports `CFT.ForMathlib` so orphaned staging files still build. The rule
+  that keeps it honest: a file here is an open PR or a candidate that should become one — not a
+  home for local helpers (those stay next to their consumers, Part I §7 notwithstanding).
 - **The tracker** (`dashboard/`): `generate.py` re-scans the tree, computes dependency levels and
   blast radius from the import graph, diffs origin against the pre-bump baseline, and emits both
   the interactive `index.html` and the GitHub-rendered `SUMMARY.md`, every item annotated.

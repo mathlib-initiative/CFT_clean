@@ -6,6 +6,7 @@ Authors: CFT contributors
 import CFT.Foundations.CochainComplex
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.RepresentationTheory.Coinvariants
+import CFT.ForMathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
 # Foundations: change-of-group maps — restriction and inflation
@@ -127,19 +128,6 @@ coefficients — without specialising to `H = 1`.
   `G ⧸ F`-representations `res e.symm ((Aᴴ)^{F/H}) ≅ A^F`, whose underlying
   linear map is the identity on the underlying vectors of `A`. -/
 
-/-- Shared bookkeeping helper: if two group homomorphisms are equal and two
-coefficient morphisms have equal underlying linear maps, the induced maps on group
-cohomology agree. Sidesteps the transport that `groupCohomology.congr` produces.
-This is the single home for the lemma; downstream modules (e.g.
-`CFT.ProfiniteCohomology.FiniteLayers`) consume it rather than redefining it. -/
-theorem map_hom_congr {H' : Type u} [Group H'] {B : Rep k H'} {C : Rep k G}
-    {f₁ f₂ : G →* H'} (hf : f₁ = f₂) (φ : Rep.res f₁ B ⟶ C) (ψ : Rep.res f₂ B ⟶ C)
-    (hφ : φ.hom.toLinearMap = ψ.hom.toLinearMap) (n : ℕ) :
-    groupCohomology.map f₁ φ n = groupCohomology.map f₂ ψ n := by
-  subst hf
-  exact congrArg (fun θ => groupCohomology.map f₁ θ n)
-    (Rep.hom_ext (IntertwiningMap.ext hφ))
-
 section InfTransitivity
 
 variable (A : Rep k G) (H F : Subgroup G) [H.Normal] [F.Normal] (h : H ≤ F)
@@ -167,7 +155,7 @@ theorem infTransEquiv_comp_mk'_mk' :
         ((QuotientGroup.mk' (quotOfQuot H F)).comp (QuotientGroup.mk' H))) =
       QuotientGroup.mk' F := by
   ext x
-  exact QuotientGroup.quotientQuotientEquivQuotientAux_mk_mk H F h x
+  simp
 
 include h
 
@@ -218,6 +206,7 @@ lemma mem_invariants_quotOfQuot_of_mem_invariants_F
 /-- The coefficient linear identification `(Aᴴ)^{F/H} ≃ₗ A^F`, given on
 underlying vectors of `A` by the identity. -/
 -- blueprint.tex foundations:inf (Def. 1.15) — coefficient linear identification
+@[simps]
 noncomputable def infTransCoeffLinearEquiv :
     (Representation.invariants
         ((A.quotientToInvariants H).ρ.comp (quotOfQuot H F).subtype)) ≃ₗ[k]
@@ -230,35 +219,36 @@ noncomputable def infTransCoeffLinearEquiv :
   left_inv _ := Subtype.ext (Subtype.ext rfl)
   right_inv _ := Subtype.ext rfl
 
--- blueprint.tex foundations:inf (Def. 1.15) — coefficient Rep iso.
--- The identifications through the third-isomorphism iso and the two nested
--- `quotientToInvariants` layers make instance search and defeq checking heavy,
--- so we raise the heartbeat limits for this single equivariance proof.
-set_option synthInstance.maxHeartbeats 800000 in
--- see the comment above: heavy defeq/instance search in this equivariance proof.
--- maxHeartbeats override retired (hygiene-heartbeats-27-3): builds green at the
--- 200000 default; only the synthInstance override (out of scope) is retained.
 /-- The coefficient identification as an isomorphism of `G ⧸ F`-representations:
 `res e.symm ((Aᴴ)^{F/H}) ≅ A^F`, where `e = QuotientGroup.quotientQuotientEquivQuotient`. Its
-underlying linear
-map is `infTransCoeffLinearEquiv`, i.e. the identity on underlying vectors of
-`A`. This is the coefficient input to `groupCohomology.map` for inflation
-transitivity. -/
+underlying linear map is `infTransCoeffLinearEquiv`, i.e. the identity on underlying vectors of
+`A`. This is the coefficient input to `groupCohomology.map` for inflation transitivity.
+
+Equivariance is definitional on representatives, as in Mathlib's
+`Representation.quotientToInvariants_lift`: once `e.symm ↑a = ↑↑a`
+(`QuotientGroup.quotientQuotientEquivQuotient_symm_mk`, staged in `CFT.ForMathlib` from Mathlib
+#43221), both `quotientToInvariants` layers act by `A.ρ a` on the underlying vector
+(`ofQuotient_coe_apply` is `rfl`), so `dsimp only` with named lemmas followed by `rfl` closes it.
+
+Do not use `simp` on this `Rep`-level goal: it measured 10–20× more (`TechDebt.md` Part III §C9),
+for two reasons. (1) `Representation.isTrivial_def` was a `@[simp]` lemma with the universal
+left-hand side `⇑?ρ ?g`, so every `ρ g` subterm triggered a failed `IsTrivial` instance search —
+Mathlib #43227 removes the `simp` attribute. (2) Every lemma match has to reconcile the carrier
+`↥(invariants …)` as spelled through the `Rep.of` wrapper (instance fields `hV1`/`hV2`) with the
+same carrier spelled at the `Representation` level: a ~42 000-character comparison, repeated for
+each instance field — which no lemma-level change can avoid. -/
+-- blueprint.tex foundations:inf (Def. 1.15) — coefficient Rep iso
 noncomputable def infTransCoeffIso :
     Rep.res (QuotientGroup.quotientQuotientEquivQuotient H F h).symm.toMonoidHom
         ((A.quotientToInvariants H).quotientToInvariants (quotOfQuot H F)) ≅
       A.quotientToInvariants F :=
-  Rep.mkIso <| Representation.Equiv.mk (infTransCoeffLinearEquiv A H F h) <| by
-    intro g
-    refine QuotientGroup.induction_on g fun a => ?_
-    ext x
-    have he : (QuotientGroup.quotientQuotientEquivQuotient H F h).symm (a : G ⧸ F)
-        = ((a : G ⧸ H) : (G ⧸ H) ⧸ quotOfQuot H F) := by
-      simp [QuotientGroup.quotientQuotientEquivQuotient,
-        QuotientGroup.quotientQuotientEquivQuotient]
-    simp [infTransCoeffLinearEquiv, Rep.quotientToInvariants, he,
-      Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
-      LinearMap.coe_restrict_apply]
+  Rep.mkIso <| Representation.Equiv.mk (infTransCoeffLinearEquiv A H F h) fun g =>
+    QuotientGroup.induction_on g fun a => LinearMap.ext fun x => Subtype.ext <| by
+    dsimp only [infTransCoeffLinearEquiv, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_comp,
+      MonoidHom.coe_coe, Function.comp_apply, QuotientGroup.quotientQuotientEquivQuotient_symm_mk,
+      LinearMap.coe_comp, LinearMap.coe_mk, AddHom.coe_mk, ofQuotient_coe_apply,
+      subrepresentation_apply, LinearMap.coe_restrict_apply]
+    rfl
 
 /-- **Underlying-vector action of `infTransCoeffIso`.**  On underlying vectors of
 `A`, `infTransCoeffIso` is the identity (it peels the two nested invariants layers):
@@ -292,7 +282,7 @@ theorem inf_trans (n : ℕ) :
     simp
   -- Fold both composites into single `groupCohomology.map`s, then match them up.
   rw [inf, inf, inf, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  exact map_hom_congr hf _ _ (by ext x; rfl) n
+  exact groupCohomology.map_congr hf (by ext x; rfl) n
 
 end InfTransitivity
 
@@ -320,9 +310,8 @@ lemma quotientToCoinvariants_mk_apply (g : G) (x : A.V) :
     (A.quotientToCoinvariants W).ρ (QuotientGroup.mk' W g)
         (Coinvariants.mk (A.ρ.comp W.subtype) x)
       = Coinvariants.mk (A.ρ.comp W.subtype) (A.ρ g x) := by
-  simp [Rep.quotientToCoinvariants, Rep.toCoinvariants, Rep.ofQuotient,
-    Representation.ofQuotient_coe_apply, Representation.toCoinvariants_mk,
-    QuotientGroup.mk'_apply]
+  simp only [QuotientGroup.mk'_apply, Representation.ofQuotient_coe_apply,
+    Representation.toCoinvariants_mk]
 
 /-- The forward coefficient map `A_V → (A_W)_{V/W}`, `x ↦ mk_{V/W} (mk_W x)`.
 Well defined on `A_V` since for `v ∈ V`, `mk_W (ρ v x)` is the `V/W`-action of
@@ -335,8 +324,7 @@ noncomputable def infCoinvForward :
     (Coinvariants.mk _ ∘ₗ Coinvariants.mk (A.ρ.comp W.subtype))
     (fun v => by
       refine LinearMap.ext fun x => ?_
-      change Coinvariants.mk _ (Coinvariants.mk (A.ρ.comp W.subtype) (A.ρ v.1 x))
-        = Coinvariants.mk _ (Coinvariants.mk (A.ρ.comp W.subtype) x)
+      dsimp only [LinearMap.comp_apply, MonoidHom.comp_apply, Subgroup.coe_subtype]
       have hmem : (QuotientGroup.mk' W v.1) ∈ quotOfQuot W V :=
         Subgroup.mem_map_of_mem _ v.2
       rw [← quotientToCoinvariants_mk_apply A W v.1 x]
@@ -351,8 +339,7 @@ noncomputable def infCoinvWLift :
   Coinvariants.lift (A.ρ.comp W.subtype) (Coinvariants.mk (A.ρ.comp V.subtype))
     (fun w => by
       refine LinearMap.ext fun x => ?_
-      change Coinvariants.mk (A.ρ.comp V.subtype) (A.ρ w.1 x)
-        = Coinvariants.mk (A.ρ.comp V.subtype) x
+      dsimp only [LinearMap.comp_apply, MonoidHom.comp_apply, Subgroup.coe_subtype]
       exact Coinvariants.mk_self_apply (A.ρ.comp V.subtype) ⟨w.1, h w.2⟩ x)
 
 /-- The inverse coefficient map `(A_W)_{V/W} → A_V`, descent of `infCoinvWLift`
@@ -368,13 +355,9 @@ noncomputable def infCoinvInverse :
       refine LinearMap.ext fun y => ?_
       refine Coinvariants.induction_on y fun x => ?_
       obtain ⟨v, hvV, hv⟩ := s.2
-      change infCoinvWLift A W V h
-            ((A.quotientToCoinvariants W).ρ (s : G ⧸ W)
-              (Coinvariants.mk (A.ρ.comp W.subtype) x))
-          = infCoinvWLift A W V h (Coinvariants.mk (A.ρ.comp W.subtype) x)
-      rw [← hv, quotientToCoinvariants_mk_apply A W v x]
-      change Coinvariants.mk (A.ρ.comp V.subtype) (A.ρ v x)
-        = Coinvariants.mk (A.ρ.comp V.subtype) x
+      dsimp only [LinearMap.comp_apply, MonoidHom.comp_apply, Subgroup.coe_subtype]
+      rw [← hv, quotientToCoinvariants_mk_apply A W v x, infCoinvWLift, Coinvariants.lift_mk,
+        Coinvariants.lift_mk]
       exact Coinvariants.mk_self_apply (A.ρ.comp V.subtype) ⟨v, hvV⟩ x)
 
 omit [V.Normal] in
@@ -419,24 +402,23 @@ lemma infCoinvCoeffLinearEquiv_symm_apply
     (y : Coinvariants ((A.quotientToCoinvariants W).ρ.comp (quotOfQuot W V).subtype)) :
     (infCoinvCoeffLinearEquiv A W V h).symm y = infCoinvInverse A W V h y := rfl
 
--- blueprint.tex foundations:inf (Def. 1.15) — coefficient Rep iso (coinvariants).
--- The two nested `quotientToCoinvariants` layers and the third-isomorphism iso
--- make instance search and defeq checking heavy, so we raise the heartbeat
--- limits for this single equivariance proof (as `infTransCoeffIso` does).
--- Direction note: we build `res e.toMonoidHom (A_V) ≅ (A_W)_{V/W}` with
--- `e = QuotientGroup.quotientQuotientEquivQuotient W V h`, matching the `φ : res e.toMonoidHom B ≅
--- A`
--- convention of `groupHomologyIsoOfCompatiblePair` used by the consumer
--- `coinflationHomology_comp` (`profinite-cohom-3-4-3-3-1-2`). The opposite
--- orientation is `(infCoinvCoeffIso …).symm`.
--- maxHeartbeats override retired (hygiene-heartbeats-27-3): builds green at the
--- 200000 default; only the synthInstance override (out of scope) is retained.
-set_option backward.isDefEq.respectTransparency false in
 /-- The coefficient identification as an isomorphism of `(G/W)/(V/W)`-representations:
-`res e.toMonoidHom (A_V) ≅ (A_W)_{V/W}`, where `e = QuotientGroup.quotientQuotientEquivQuotient W V
-h`. Its
-underlying linear map is `infCoinvCoeffLinearEquiv`. Coinvariants analogue of
-`infTransCoeffIso`. -/
+`res e.toMonoidHom (A_V) ≅ (A_W)_{V/W}`, where
+`e = QuotientGroup.quotientQuotientEquivQuotient W V h`. Its underlying linear map is
+`infCoinvCoeffLinearEquiv`; coinvariants analogue of `infTransCoeffIso`.
+
+Direction: we build `res e.toMonoidHom (A_V) ≅ (A_W)_{V/W}`, matching the
+`φ : res e.toMonoidHom B ≅ A` convention of `groupHomologyIsoOfCompatiblePair` used by the consumer
+`coinflationHomology_comp` (`profinite-cohom-3-4-3-3-1-2`); the opposite orientation is
+`(infCoinvCoeffIso …).symm`.
+
+Equivariance is definitional on representatives: after `dsimp only` with the coercion lemmas, both
+sides are `mk_{V/W} (mk_W (A.ρ a x))` by `QuotientGroup.quotientQuotientEquivQuotient_apply_mk`
+(staged from Mathlib #43221), `Representation.ofQuotient_coe_apply`,
+`Representation.toCoinvariants_mk` and `Coinvariants.lift_mk`, all of which are `rfl` — so `rfl`
+closes it. No `simp` here: on this
+`Rep`-level goal it costs ~10× more (`TechDebt.md` Part III §C9). -/
+-- blueprint.tex foundations:inf (Def. 1.15) — coefficient Rep iso (coinvariants)
 noncomputable def infCoinvCoeffIso :
     Rep.res (QuotientGroup.quotientQuotientEquivQuotient W V h).toMonoidHom
       (A.quotientToCoinvariants V) ≅
@@ -447,30 +429,9 @@ noncomputable def infCoinvCoeffIso :
     refine QuotientGroup.induction_on b fun a => ?_
     refine LinearMap.ext fun z => ?_
     refine Coinvariants.induction_on z fun x => ?_
-    have he : (QuotientGroup.quotientQuotientEquivQuotient W V h)
-        ((QuotientGroup.mk' W a : G ⧸ W) : (G ⧸ W) ⧸ quotOfQuot W V)
-        = (QuotientGroup.mk' V a : G ⧸ V) := by
-      simp [QuotientGroup.quotientQuotientEquivQuotient,
-        QuotientGroup.quotientQuotientEquivQuotient,
-        QuotientGroup.mk'_apply]
-    -- LHS: forward of the `A_V`-action; RHS: the `V/W`-action of the forward.
-    change infCoinvForward A W V
-          ((A.quotientToCoinvariants V).ρ
-            ((QuotientGroup.quotientQuotientEquivQuotient W V h)
-              ((QuotientGroup.mk' W a : G ⧸ W) : (G ⧸ W) ⧸ quotOfQuot W V))
-            (Coinvariants.mk (A.ρ.comp V.subtype) x))
-        = ((A.quotientToCoinvariants W).quotientToCoinvariants (quotOfQuot W V)).ρ
-            ((QuotientGroup.mk' W a : G ⧸ W) : (G ⧸ W) ⧸ quotOfQuot W V)
-            (infCoinvForward A W V (Coinvariants.mk (A.ρ.comp V.subtype) x))
-    rw [he, quotientToCoinvariants_mk_apply A V a x, infCoinvForward_mk,
-      infCoinvForward_mk]
-    -- Both sides are `mk_{V/W} (mk_W (ρ a x))`.
-    rw [show ((A.quotientToCoinvariants W).quotientToCoinvariants (quotOfQuot W V)).ρ
-          ((QuotientGroup.mk' W a : G ⧸ W) : (G ⧸ W) ⧸ quotOfQuot W V)
-        = _ from rfl]
-    simp only [Rep.quotientToCoinvariants, Rep.toCoinvariants, Rep.ofQuotient,
-      Representation.ofQuotient_coe_apply, Representation.toCoinvariants_mk,
-      QuotientGroup.mk'_apply]
+    dsimp only [LinearMap.comp_apply, MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe,
+      MonoidHom.coe_coe, LinearEquiv.coe_coe, infCoinvCoeffLinearEquiv_apply]
+    rfl
 
 end CoinfTransitivity
 
@@ -608,15 +569,10 @@ noncomputable def resInfCoeffIso :
     Rep.res (quotEquivQuotOfQuot V U).toMonoidHom
         (Rep.res (quotOfQuot V U).subtype (A.quotientToInvariants V)) ≅
       (Rep.res U.subtype A).quotientToInvariants (V.subgroupOf U) :=
-  Rep.mkIso <| Representation.Equiv.mk (resInfCoeffLinearEquiv A V U hVU) <| by
-    intro g
+  Rep.mkIso <| Representation.Equiv.mk (resInfCoeffLinearEquiv A V U hVU) <| fun g ↦ by
     refine QuotientGroup.induction_on g fun u => ?_
     ext x
-    -- On underlying vectors both actions are `A.ρ ↑u`: the group iso sends `[u]`
-    -- to the class of `u` (`quotEquivQuotOfQuot_coe_mk`, defeq) and the
-    -- coefficient identity is `resInfCoeffLinearEquiv` (identity on vectors), so
-    -- the intertwining square closes definitionally.
-    rfl
+    simp [resInfCoeffLinearEquiv]
 
 end ResInfCompat
 
@@ -673,6 +629,12 @@ noncomputable def conjCoeff :
     congr 2
     simp only [Subgroup.coe_subtype]
     group
+
+/-- The underlying map of the conjugation coefficient morphism is `a ↦ σ·a`. Use this instead of
+unfolding `conjCoeff`: its body carries an intertwining proof, and rewriting under an unfolded
+proof-carrying term leaves goals that are well-typed only up to defeq (`TechDebt.md` §C9). -/
+lemma conjCoeff_hom_apply (v : Rep.res (conjHom H σ) (Rep.res H.subtype A)) :
+    (conjCoeff A H σ).hom v = A.ρ σ v := rfl
 
 /-- Conjugation `σ_* : Hⁿ(H, A|_H) → Hⁿ(σHσ⁻¹, A|_(σHσ⁻¹))`, the contravariant
 change-of-group map induced by the compatible pair `(conjHom H σ, conjCoeff A H σ)`.
@@ -791,32 +753,26 @@ theorem conj_one (A : Rep k G) (H : Subgroup G) (n : ℕ) :
   congr 1
   rw [res_transport, conjCoeff_one, eqToHom_trans]
 
-set_option maxHeartbeats 1600000 in
--- heavy `whnf` on the three-fold conjugation-transport composite; measured >200000
 /-- **Composition law** `(στ)_* = σ_* ∘ τ_*` for conjugation, transported along
-the subgroup identity `σ(τHτ⁻¹)σ⁻¹ = (στ)H(στ)⁻¹`. -/
+the subgroup identity `σ(τHτ⁻¹)σ⁻¹ = (στ)H(στ)⁻¹`.
+
+Both sides are folded into a single `groupCohomology.map` (`map_comp`, `map_inclusion_eqToHom`)
+and compared with `groupCohomology.map_congr`: the group homomorphisms agree by `conjHom_comp`, and
+on underlying vectors both coefficient maps are `a ↦ (στ)·a`. No `eqToHom` transport of the
+coefficient morphism (`groupCohomology.congr`/`res_transport`) is needed this way. -/
 -- blueprint.tex foundations:conj (Prop. 1.18)
 theorem conj_mul (A : Rep k G) (H : Subgroup G) (σ τ : G) (n : ℕ) :
     conj A H τ n ≫ conj A (conjSubgroup H τ) σ n
       = conj A H (σ * τ) n ≫ eqToHom (by rw [conjSubgroup_conjSubgroup]) := by
   rw [conj, conj, conj, ← groupCohomology.map_comp,
-    ← map_inclusion_eqToHom (conjSubgroup_conjSubgroup H σ τ) A n, ← groupCohomology.map_comp,
-    groupCohomology.congr (conjHom_comp H σ τ) (fun f φ => groupCohomology.map f φ n)]
-  congr 1
-  rw [res_transport]
+    ← map_inclusion_eqToHom (conjSubgroup_conjSubgroup H σ τ) A n, ← groupCohomology.map_comp]
+  refine groupCohomology.map_congr (conjHom_comp H σ τ) ?_ n
   ext x
-  simp only [MulEquiv.toMonoidHom_eq_coe, res_obj_ρ, conjCoeff,
-    ConcreteCategory.hom_ofHom, Rep.hom_comp, IntertwiningMap.comp_toLinearMap,
-    LinearMap.coe_comp, IntertwiningMap.coe_toLinearMap, Function.comp_apply, map_mul,
-    ]
-  erw [hom_eqToHom_res_apply, hom_eqToHom_incl_apply]
-  -- `resFunctor.map` is now the named `Rep.resMap`, so the composite no longer closes by `rfl`;
-  -- `Rep.resMap_hom_apply` (new upstream `@[simp]` lemma) sends it back to `A.ρ σ (A.ρ τ x)`.
-  · -- `resMap` leaves the underlying map alone; both sides are `A.ρ σ (A.ρ τ x)`.
-    change (A.ρ σ) ((A.ρ τ) x) = (A.ρ σ * A.ρ τ) x
-    rw [Module.End.mul_apply]
-  -- side goal left by the `hom_eqToHom_incl_apply` rewrite: the subgroup equality itself
-  · exact conjSubgroup_conjSubgroup H σ τ
+  dsimp only [Rep.hom_comp, IntertwiningMap.comp_toLinearMap, LinearMap.coe_comp,
+    Function.comp_apply, IntertwiningMap.coe_toLinearMap]
+  rw [hom_eqToHom_incl_apply (conjSubgroup_conjSubgroup H σ τ), Rep.resMap_hom_apply,
+    Rep.resMap_hom_apply, conjCoeff_hom_apply, conjCoeff_hom_apply, conjCoeff_hom_apply, map_mul,
+    Module.End.mul_apply]
 
 /-! ### Conjugation is an isomorphism on cohomology (`foundations:conj`, Prop. 1.18)
 
@@ -993,62 +949,5 @@ noncomputable abbrev conjQuot (n : ℕ) :
   groupCohomology.map (conjQuotHom H σ) (conjQuotCoeff A H σ) n
 
 end ConjQuot
-
-/-! ## Group-iso bridges: `groupCohomology.map` of a `MulEquiv` is an iso -/
-
-section IsoMap
-
-/-- **Reusable Foundations infra.** For a group isomorphism `e : G ≃* H` and an
-isomorphism `φ : Res(e)(A) ⟶ B` of representations, the induced map on group
-cohomology `groupCohomology.map e.toMonoidHom φ n` is an isomorphism.
-
-The chain map `groupCohomology.cochainsMap e.toMonoidHom φ` is a *degreewise*
-isomorphism: in degree `i` its underlying linear map is
-`φ.hom.toLinearMap.compLeft _ ∘ₗ LinearMap.funLeft k A (e ∘ ·)`, a composite of
-two linear isos — `φ.hom` is a linear equivalence (as `IsIso φ`), and
-`x ↦ e ∘ x : (Fin i → G) → (Fin i → H)` is a bijection (`e` is a `MulEquiv`).
-A degreewise-iso chain map is a `HomologicalComplex` iso
-(`HomologicalComplex.isIso_of_components`), and `homologyMap`
-(`HomologicalComplex.homologyMapIso`) sends isos to isos. Since
-`groupCohomology.map f φ n = HomologicalComplex.homologyMap (cochainsMap f φ) n`
-by definition, the result follows.
-
-This is the single home for the lemma; the several group-iso "bridges" in
-`CFT/Foundations/ChangeCompat.lean` (`inf_trans`, `inf_res`, the
-`quotEquivQuotOfQuot`/`resInfCoeffIso` bridges) consume it rather than
-redefining it. -/
--- blueprint.tex foundations:res / foundations:inf (Def. 1.14/1.15) — iso transport infra
-theorem isIso_groupCohomology_map_of_mulEquiv
-    {k G H : Type u} [CommRing k] [Group G] [Group H]
-    {A : Rep k H} {B : Rep k G} (e : G ≃* H)
-    (φ : Rep.res e.toMonoidHom A ⟶ B) [IsIso φ] (n : ℕ) :
-    IsIso (groupCohomology.map e.toMonoidHom φ n) := by
-  -- The coefficient morphism as a linear equivalence (via the forgetful functor).
-  let φE : (Rep.res e.toMonoidHom A) ≃ₗ[k] B :=
-    ((forget₂ (Rep k G) (ModuleCat k)).mapIso (asIso φ)).toLinearEquiv
-  -- The cochain map is a degreewise isomorphism, hence a complex isomorphism.
-  have hcm : IsIso (groupCohomology.cochainsMap e.toMonoidHom φ) := by
-    have : ∀ i, IsIso ((groupCohomology.cochainsMap e.toMonoidHom φ).f i) := by
-      intro i
-      -- reindexing `(Fin i → G) ≃ (Fin i → H)` induced by `e`
-      let ε : (Fin i → G) ≃ (Fin i → H) := Equiv.piCongrRight (fun _ => e.toEquiv)
-      -- the degree-`i` component as a linear equivalence
-      let E : ((Fin i → H) → A) ≃ₗ[k] ((Fin i → G) → B) :=
-        (LinearEquiv.funCongrLeft k A ε).trans
-          (LinearEquiv.piCongrRight (fun _ : (Fin i → G) => φE))
-      have hf : (groupCohomology.cochainsMap e.toMonoidHom φ).f i = E.toModuleIso.hom := by
-        apply ModuleCat.hom_ext
-        ext x j
-        rfl
-      rw [hf]
-      infer_instance
-    exact HomologicalComplex.Hom.isIso_of_components _
-  -- `map = homologyMap ∘ cochainsMap`, and `homologyMap` preserves isos.
-  change IsIso (HomologicalComplex.homologyMap
-    (groupCohomology.cochainsMap e.toMonoidHom φ) n)
-  exact (HomologicalComplex.homologyMapIso
-    (asIso (groupCohomology.cochainsMap e.toMonoidHom φ)) n).isIso_hom
-
-end IsoMap
 
 end CFT.Foundations

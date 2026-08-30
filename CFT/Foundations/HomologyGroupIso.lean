@@ -195,20 +195,6 @@ morphism through the relabel iso `groupHomologyIsoOfCompatiblePair`. -/
 
 section Naturality
 
-/-- Bookkeeping helper (`groupHomology` analogue of
-`CFT.Foundations.map_hom_congr`): if two group homomorphisms are equal and two
-coefficient morphisms have equal underlying linear maps, the induced maps on
-group homology agree.  Sidesteps the `eqToHom` transport a `congr` would produce. -/
--- blueprint.tex foundations:inf (Def. 1.15) (homology map bookkeeping helper)
-theorem groupHomology_map_hom_congr {G H : Type u} [Group G] [Group H]
-    {A : Rep k G} {B : Rep k H} {f₁ f₂ : G →* H} (hf : f₁ = f₂)
-    (φ : A ⟶ Rep.res f₁ B) (ψ : A ⟶ Rep.res f₂ B)
-    (hφ : φ.hom.toLinearMap = ψ.hom.toLinearMap) (n : ℕ) :
-    groupHomology.map f₁ φ n = groupHomology.map f₂ ψ n := by
-  subst hf
-  exact congrArg (fun θ => groupHomology.map f₁ θ n)
-    (Rep.hom_ext (IntertwiningMap.ext hφ))
-
 /-- **Naturality of `groupHomologyIsoOfCompatiblePair` (forward map) in the
 coefficient pair.**  Given a group isomorphism `e : H₁ ≃* H₂`, two compatible
 pairs `(e, φ)` with `φ : Rep.res e B ≅ A` and `(e, φ')` with
@@ -229,7 +215,7 @@ theorem groupHomologyIsoOfCompatiblePair_hom_naturality (e : H₁ ≃* H₂)
         ≫ (groupHomologyIsoOfCompatiblePair e φ' n).hom := by
   rw [groupHomologyIsoOfCompatiblePair_hom, groupHomologyIsoOfCompatiblePair_hom,
     ← groupHomology.map_comp, ← groupHomology.map_comp]
-  refine groupHomology_map_hom_congr ?_ _ _ ?_ n
+  refine groupHomology.map_congr ?_ ?_ n
   · rw [MonoidHom.id_comp, MonoidHom.comp_id]
   · have := hcompat
     apply_fun (fun m => m.hom.toLinearMap) at this

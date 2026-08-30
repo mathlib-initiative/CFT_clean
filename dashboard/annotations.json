@@ -49,22 +49,6 @@
     "CFT.Foundations.ChangeOfGroup"
    ]
   },
-  "CFT.Foundations.ChangeOfGroup::synthInstance.maxHeartbeats=800000::infTransCoeffIso": {
-   "cause": "perf-timeout",
-   "reason": "The Rep.mkIso equivariance proof for infTransCoeffIso synthesizes instances over the doubly-nested carrier Representation.invariants ((A.quotientToInvariants H).ρ.comp (quotOfQuot H F).subtype) while simping through the third-isomorphism identification, which historically blew the synthInstance budget. Edison's stashed cleanup already hand-removed exactly this option, so plain removal is expected to build green.",
-   "fix": "Plain removal (mirrors stash@{0} of /home/edison/cft): delete the set_option and rebuild CFT.Foundations.ChangeOfGroup.",
-   "difficulty": "S",
-   "test_now": true,
-   "depends_on": []
-  },
-  "CFT.Foundations.ChangeOfGroup::maxHeartbeats=1600000::conj_mul": {
-   "cause": "perf-timeout",
-   "reason": "conj_mul rewrites through groupCohomology.congr along conjHom_comp, folds three maps, then finishes with ext/simp/erw on hom_eqToHom_res_apply — heavy whnf on the three-fold conjugation-transport composite ((στ)_* with eqToHom vs σ_* ∘ τ_*), measured >200000. It is bump-added 1600000 (the warning-cleanup pass scoped it here from an unscoped file flag), placing it in the ledger's priority-1 droppable class: the timeout was plausibly a symptom of drift-era dead-end unifications.",
-   "fix": "Plain removal: delete the set_option and rebuild CFT.Foundations.ChangeOfGroup; if it still times out, replace the erw step with explicit `exact`-bridged equalities (the defeq the erw searches for is known: both sides reduce to A.ρ σ (A.ρ τ x)).",
-   "difficulty": "S",
-   "test_now": true,
-   "depends_on": []
-  },
   "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_single": {
    "cause": "port-defeq-debt",
    "reason": "The proof drives two large `change` steps that reduce `(Rep.diagonalSuccIsoFree k H 0).hom.hom (single g a)` through the linearizeMap / LinearizeMonoidal.δ / leftRegularTensorTrivialIsoFree layers; `change` works up to defeq and needs lax transparency to unfold those semireducible definitions, since (as the docstring records) Mathlib has no `_apply` simp lemma for this iso. Today the scoped flag is shadowed by the file-level flag at line 22 — it is the pre-bump narrowed site that resurfaces when the file flag is unwound.",
@@ -1853,15 +1837,6 @@
     "CFT.Foundations.DimensionShift",
     "CFT.Foundations.DoubleCoset"
    ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChangeOfGroup::backward.isDefEq.respectTransparency=false::infCoinvCoeffIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `infCoinvCoeffIso` needs it. No MonoidAlgebra or Finsupp appears anywhere in the file; the flag covers equivariance and composition-law proofs that close definitionally across drifted instance paths — resInfCoeffIso's intertwining square is a bare `rfl` through quotEquivQuotOfQuot (line 617), and conj_mul's proof notes resFunctor.map became the named Rep.resMap so composites stopped closing by rfl. The bump sweep added the file-level flag to keep those reducible-transparency unifications alive.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal now: level-0, no upstream debt, blast 73 — the highest-value target in this batch. Delete the flag, `lake build CFT.Foundations.ChangeOfGroup`; if a few decls fail (expect the rfl/erw sites in resInfCoeffIso, conj_mul, conjCoeff), narrow to scoped flags there and respell with `change`/`exact` at the reduced forms.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.CompleteResolutionComparison::backward.isDefEq.respectTransparency=false::CompleteResolution.liftStep": {

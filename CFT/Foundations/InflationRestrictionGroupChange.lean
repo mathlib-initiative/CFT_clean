@@ -99,7 +99,7 @@ Hⁿ(G₂/H₂, (Res q A)^{H₂}) --inf--> Hⁿ(G₂, Res q A)
 Both composites unfold, via `groupCohomology.map_comp`, to the map induced by the
 monoid hom `mk'_{H₁} ∘ q = q̄ ∘ mk'_{H₂} : G₂ →* G₁/H₁` and the coefficient inclusion
 `A^{H₁} ↪ A` (identity on underlying vectors), so the square commutes by
-`map_hom_congr`. -/
+`groupCohomology.map_congr`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — naturality of inflation along q : G₂ ↠ G₁
 theorem inf_change_of_group (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : Subgroup G₁)
     [H₂.Normal] [H₁.Normal] (h : H₂ ≤ H₁.comap q) (A : Rep k G₁) (n : ℕ) :
@@ -107,7 +107,7 @@ theorem inf_change_of_group (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : 
         ≫ inf (Rep.res q A) H₂ n
       = inf A H₁ n ≫ groupCohomology.map q (𝟙 (Rep.res q A)) n := by
   rw [inf, inf, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  refine map_hom_congr (quotMap_comp_mk' q H₂ H₁ h) _ _ ?_ n
+  refine groupCohomology.map_congr (quotMap_comp_mk' q H₂ H₁ h) ?_ n
   ext x
   rfl
 
@@ -164,7 +164,7 @@ At the identity quotient surjection `q = 𝟙 G` (so `Res (𝟙) A = A` definiti
 change-of-group map `kerInflationFunctorChange` is the identity.  Mirrors
 `groupCohomology.map_id` / `kerInflationFunctor.map_id`: reduce via `cancel_mono (kernel.ι …)`
 and `kerInflationFunctorChange_comp_ι` to the `groupCohomology.map` identity law on the
-invariants cohomology (using `map_hom_congr` for `quotMap (𝟙) = 𝟙` and
+invariants cohomology (using `groupCohomology.map_congr` for `quotMap (𝟙) = 𝟙` and
 `quotInvariantsChange (𝟙) = 𝟙` on underlying vectors). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — identity law for ker(inf) change-of-group
 theorem kerInflationFunctorChange_change_id (H : Subgroup G₁) [H.Normal]
@@ -173,7 +173,7 @@ theorem kerInflationFunctorChange_change_id (H : Subgroup G₁) [H.Normal]
   have hmap : groupCohomology.map (quotMap (MonoidHom.id G₁) H H h)
       (quotInvariantsChange (MonoidHom.id G₁) H H h A) n
       = groupCohomology.map (MonoidHom.id (G₁ ⧸ H)) (𝟙 (A.quotientToInvariants H)) n := by
-    refine map_hom_congr ?_ _ _ ?_ n
+    refine groupCohomology.map_congr ?_ ?_ n
     · ext g; rfl
     · ext x; rfl
   refine (cancel_mono (kernel.ι (inf (Rep.res (MonoidHom.id G₁) A) H n))).1 ?_
@@ -205,7 +205,7 @@ theorem kerInflationFunctorChange_change_comp {G₃ : Type u} [Group G₃]
         ≫ groupCohomology.map (quotMap q₁ H₃ H₂ h₁₂)
             (quotInvariantsChange q₁ H₃ H₂ h₁₂ (Rep.res q₂ A)) n := by
     rw [← groupCohomology.map_comp]
-    refine map_hom_congr ?_ _ _ ?_ n
+    refine groupCohomology.map_congr ?_ ?_ n
     · ext g; rfl
     · ext x; rfl
   refine (cancel_mono (kernel.ι (inf (Rep.res (q₂.comp q₁) A) H₃ n))).1 ?_
@@ -253,7 +253,7 @@ natural in the coefficient: the functoriality maps of `kerInflationFunctor H₁`
 change maps at `A` and `B`.  Reduce via `cancel_mono (kernel.ι …)`,
 `kerInflationFunctorChange_comp_ι` and `kerInflationFunctor_map_comp_ι` to the
 coefficient-naturality of `groupCohomology.map` (`groupCohomology.map_comp` +
-`map_hom_congr`) on the invariants cohomology, mirroring the structure of
+`groupCohomology.map_congr`) on the invariants cohomology, mirroring the structure of
 `kerInflationFunctorChange_comp_ι`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — coefficient-naturality of ker(inf) change map
 @[reassoc] lemma kerInflationFunctorChange_naturality (q : G₂ →* G₁) (H₂ : Subgroup G₂)
@@ -274,7 +274,7 @@ coefficient-naturality of `groupCohomology.map` (`groupCohomology.map_comp` +
   refine congrArg (kernel.ι (inf A H₁ n) ≫ ·) ?_
   simp only [Functor.comp_map, groupCohomology.functor_map]
   rw [← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  refine map_hom_congr (by ext g; rfl) _ _ ?_ n
+  refine groupCohomology.map_congr (by ext g; rfl) ?_ n
   ext x
   rfl
 
@@ -858,7 +858,7 @@ deferred. -/
   -- single `groupCohomology.map` over a composed monoid hom `H₂ →* H₁` with
   -- `map_comp`.  Finally match the two composed group homs (both send `s` to
   -- `(q σ)⁻¹ · q s · (q σ)`) and the coefficient morphisms (both act by
-  -- `a ↦ A.ρ (q σ) · a`) with `map_hom_congr`.
+  -- `a ↦ A.ρ (q σ) · a`) with `groupCohomology.map_congr`.
   rw [conjEndo, conjEndo]
   simp only [conjH1Change]
   rw [conj, conj]
@@ -867,7 +867,7 @@ deferred. -/
   simp only [Category.assoc]
   rw [← groupCohomology.map_comp, ← groupCohomology.map_comp,
     ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  refine map_hom_congr ?_ _ _ ?_ 1
+  refine groupCohomology.map_congr ?_ ?_ 1
   · -- The two composed group homs `H₂ →* H₁` agree: both send `s` to the
     -- conjugate `(q σ)⁻¹ · q s · (q σ)`.
     ext s
@@ -1498,7 +1498,7 @@ theorem kerInfShiftKerPcatFunctorChange_change_id (H : Subgroup G₁) [H.Normal]
       ((invSESbChange (MonoidHom.id G₁) H H h A).τ₁) (m + 1)
       = groupCohomology.map (MonoidHom.id (G₁ ⧸ H))
           (𝟙 ((invSESb (Rep.res (MonoidHom.id G₁) A) H).X₁)) (m + 1) := by
-    refine map_hom_congr ?_ _ _ ?_ (m + 1)
+    refine groupCohomology.map_congr ?_ ?_ (m + 1)
     · ext g; rfl
     · rw [invSESbChange_τ₁, invSESbChangeτ₁_id_hom]; rfl
   -- Compose in term mode so the intermediate `map (𝟙) (𝟙 image)` (whose type is only
@@ -1542,7 +1542,7 @@ theorem kerInfShiftKerPcatFunctorChange_change_comp {G₃ : Type u} [Group G₃]
         ≫ groupCohomology.map (quotMap q₁ H₃ H₂ h₁₂)
             ((invSESbChange q₁ H₃ H₂ h₁₂ (Rep.res q₂ A)).τ₁) (m + 1) := by
     rw [← groupCohomology.map_comp]
-    refine map_hom_congr ?_ _ _ ?_ (m + 1)
+    refine groupCohomology.map_congr ?_ ?_ (m + 1)
     · ext g; rfl
     · exact invSESbChangeτ₁_comp_hom q₂ q₁ H₃ H₂ H₁ h₂₃ h₁₂ h₁₃ A
   -- Everything below is TERM MODE (calc with `congrArg`/`Category.assoc` terms): a tactic
@@ -1609,7 +1609,7 @@ Proof (mirrors `inf_change_of_group`): unfold both `inf`s to `groupCohomology.ma
 (coefficient inclusion)`, fold each side into a single `groupCohomology.map` via
 `groupCohomology.map_comp` (which owns the cross-group seam), then reduce to the equality of
 group homs `q̄ ∘ mk'_{H₂} = mk'_{H₁} ∘ q` (`quotMap_comp_mk'`) and the coefficient-hom equality
-`map_hom_congr`.  On underlying vectors both coefficient composites are
+`groupCohomology.map_congr`.  On underlying vectors both coefficient composites are
 `shiftUpChange q A` restricted to the `H₁`-invariants of `shiftUp A`: the `τ₂` side inflates
 via `quotInvariantsChange` (identity on vectors) then the `H₂`-invariants image of
 `shiftUpChange`, while the `shiftUpChange` side includes the invariants (identity on vectors)

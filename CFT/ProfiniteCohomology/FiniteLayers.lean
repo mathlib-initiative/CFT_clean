@@ -124,10 +124,6 @@ section System
 
 variable {k G : Type u} [CommRing k] [Group G] {A : Rep k G}
 
--- Shared bookkeeping helper `map_hom_congr` lives in `CFT.Foundations.ChangeOfGroup`
--- (DAG-below this module) and is reused here rather than redefined.
-open CFT.Foundations (map_hom_congr)
-
 /-- Group-hom identity underlying transitivity of inflation: the quotient map
 `G ⧸ V ↠ G ⧸ U` (for `V ≤ U`) precomposed with `mk' V` equals `mk' U`. -/
 -- blueprint.tex profinite-cohom:colim (compatibility of the `G/U ↞ G/V` tower)
@@ -160,7 +156,9 @@ theorem inflationMap_refl {U : Subgroup G} [U.Normal] (n : ℕ) :
   have hf : QuotientGroup.map U U (MonoidHom.id G) (by simp) = MonoidHom.id (G ⧸ U) := by
     ext g; rfl
   rw [inflationMap]
-  refine Eq.trans (map_hom_congr hf (fixedIncl (le_refl U)) (𝟙 (Rep.quotientToInvariants A U)) ?_ n)
+  refine Eq.trans (groupCohomology.map_congr (f := QuotientGroup.map U U (MonoidHom.id G) (by simp))
+    (g := MonoidHom.id (G ⧸ U)) (φ := fixedIncl (le_refl U))
+    (ψ := 𝟙 (Rep.quotientToInvariants A U)) hf ?_ n)
     (map_id (B := Rep.quotientToInvariants A U) n)
   ext x
   rfl
@@ -183,7 +181,7 @@ theorem inflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [U.Normal]
     (fixedIncl h₁) (fixedIncl h₂) n
   rw [inflationMap, inflationMap, inflationMap]
   refine hcomp.symm.trans ?_
-  refine map_hom_congr hf _ _ ?_ n
+  refine groupCohomology.map_congr hf ?_ n
   ext x
   rfl
 

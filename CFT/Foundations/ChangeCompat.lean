@@ -42,8 +42,8 @@ identifications between the various nested invariants/restrictions, analogous to
 
 ## Reuse
 
-All maps (`res`, `inf`, `conj`, and the bookkeeping helper `map_hom_congr`) are
-reused from `CFT/Foundations/ChangeOfGroup.lean`; nothing is redefined here.
+All maps (`res`, `inf`, `conj`) are reused from `CFT/Foundations/ChangeOfGroup.lean`, and the
+congruence bookkeeping is Mathlib's `groupCohomology.map_congr`; nothing is redefined here.
 -/
 
 open CategoryTheory Rep Representation
@@ -68,7 +68,7 @@ theorem res_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G) (n : �
       res A H n ≫
         groupCohomology.map (MonoidHom.id H) ((Rep.resFunctor H.subtype).map φ) n := by
   rw [res, res, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  exact map_hom_congr (by ext x; rfl) _ _ (by ext x; rfl) n
+  exact groupCohomology.map_congr (by ext x; rfl) (by ext x; rfl) n
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of inflation in `A`.** A morphism `φ : A ⟶ A'` of `G`-modules
@@ -84,7 +84,7 @@ theorem inf_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G) [H.Norm
         ((Rep.quotientToInvariantsFunctor (k := k) H).map φ) n ≫ inf A' H n =
       inf A H n ≫ groupCohomology.map (MonoidHom.id G) φ n := by
   rw [inf, inf, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  exact map_hom_congr (by ext x; rfl) _ _ (by ext x; rfl) n
+  exact groupCohomology.map_congr (by ext x; rfl) (by ext x; rfl) n
 
 /-- **Naturality of conjugation in `A`.** A morphism `φ : A ⟶ A'` of `G`-modules
 induces a commuting square with `σ_* : Hⁿ(H, A|_H) → Hⁿ(σHσ⁻¹, A|_{σHσ⁻¹})`.
@@ -100,7 +100,7 @@ theorem conj_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G) (σ : 
         groupCohomology.map (MonoidHom.id (conjSubgroup H σ))
           ((Rep.resFunctor (conjSubgroup H σ).subtype).map φ) n := by
   rw [conj, conj, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  refine map_hom_congr (by ext x; rfl) _ _ ?_ n
+  refine groupCohomology.map_congr (by ext x; rfl) ?_ n
   ext x
   exact (hom_comm_apply φ σ x).symm
 
@@ -342,7 +342,7 @@ theorem conj_res (A : Rep k G) {V H : Subgroup G} (hVH : V ≤ H) (σ : G) (n : 
       groupCohomology.map (Subgroup.inclusion hVH)
           (𝟙 (Rep.res V.subtype A)) n ≫ conj A V σ n := by
   rw [conj, conj, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  refine map_hom_congr ?_ _ _ ?_ n
+  refine groupCohomology.map_congr ?_ ?_ n
   · ext τ'
     simp [Subgroup.coe_inclusion]
   · ext x; rfl
@@ -562,7 +562,7 @@ theorem dcTerm_self_normal [H.Normal] (σ : G) (n : ℕ) :
     rw [cor_congr_subgroup (Rep.res H.subtype A) hStop n, cor_top (Rep.res H.subtype A) n,
       ← map_subgroupCongr_eqToHom (Rep.res H.subtype A) hStop n, dcTransport,
       ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-    refine Eq.trans (map_hom_congr ?_ _ _ ?_ n) (map_subgroupCongr_eqToHom A hL n)
+    refine Eq.trans (groupCohomology.map_congr ?_ ?_ n) (map_subgroupCongr_eqToHom A hL n)
     · ext x; simp
     · ext x
       simp only [MulEquiv.toMonoidHom_eq_coe, res_obj_ρ, 
@@ -668,14 +668,14 @@ Visible on cochains (blueprint proof): both composites are the
 `groupCohomology.map` of a single compatible pair over `g ↦ σ⁻¹gσ mod H`
 (`conjQuotHom_mk'_eq`), so the identity closes by bifunctoriality of
 `groupCohomology.map` (`map_comp`) plus the group/coefficient identification
-(`map_hom_congr`). -/
+(`groupCohomology.map_congr`). -/
 -- blueprint.tex foundations:change-compat (Prop. 1.20) — clause (5): σ_* commutes with inf
 theorem conj_inf (A : Rep k G) (H : Subgroup G) [H.Normal] (σ : G) (n : ℕ) :
     conjQuot A H σ n ≫ inf A (conjSubgroup H σ) n =
       inf A H n ≫ conjWhole A σ n := by
   rw [conjQuot, inf, conjWhole, inf, ← groupCohomology.map_comp,
     ← groupCohomology.map_comp]
-  refine map_hom_congr (conjQuotHom_mk'_eq H σ) _ _ ?_ n
+  refine groupCohomology.map_congr (conjQuotHom_mk'_eq H σ) ?_ n
   ext x
   rfl
 
@@ -1993,11 +1993,10 @@ theorem inf_cor_transport_id (n : ℕ) :
             (infCorCoeff A V U hVU) n
       = 𝟙 _ := by
   rw [← groupCohomology.map_comp]
-  rw [map_hom_congr
+  rw [groupCohomology.map_congr
       (show ((quotEquivQuotOfQuot V U).toMonoidHom.comp
             (quotEquivQuotOfQuot V U).symm.toMonoidHom) = MonoidHom.id _ by
-          ext x; simp)
-      _ (𝟙 _) (by ext x; rfl) n]
+          ext x; simp) (φ := _) (ψ := (𝟙 _)) (by ext x; rfl) n]
   exact groupCohomology.map_id _
 
 include hVU in
@@ -2060,7 +2059,7 @@ local instance : (V.subgroupOf U).Normal := (inferInstance : V.Normal).subgroupO
 
 -- The folded `groupCohomology.map` coefficient morphisms carry the nested
 -- `res`/`quotientToInvariants` layers of `resInfCoeffIso`, so defeq/instance
--- search in the final `map_hom_congr` step is heavy; raise the heartbeat limits.
+-- search in the final `groupCohomology.map_congr` step is heavy; raise the heartbeat limits.
 -- see the comment above: heavy defeq/instance search in the final matching step.
 -- maxHeartbeats override retired (hygiene-heartbeats-27-3): builds green at the
 -- 200000 default; only the synthInstance override (out of scope) is retained.
@@ -2088,7 +2087,7 @@ theorem inf_res (n : ℕ) :
       = inf A V n ≫ res A U n := by
   rw [res, inf, inf, res, ← groupCohomology.map_comp, ← groupCohomology.map_comp,
     ← groupCohomology.map_comp]
-  refine map_hom_congr ?_ _ _ ?_ n
+  refine groupCohomology.map_congr ?_ ?_ n
   · ext u
     simp only [MonoidHom.coe_comp, Function.comp_apply]
     exact congrFun (congrArg (fun f : U →* G ⧸ V => (f : U → G ⧸ V))

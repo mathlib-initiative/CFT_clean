@@ -570,7 +570,7 @@ Those files are **measurements** and are committed — the CI logs they come fro
 
 | metric | source | how | noise (two builds of one tree) |
 |---|---|---|---|
-| CPU time, peak RSS, wall per module | `lean-timed.py` wrapping every `lean` the build spawns | the CI build runs through a *shadow sysroot*; locally `bench.py build` | CPU: p10 −1.2 %, p90 +5.5 %, max 10 % (16-core workstation); RSS: max 2.5 % |
+| CPU time, peak RSS, wall per module | `lean-timed.py` wrapping every `lean` the build spawns | the CI build runs through a *shadow sysroot*; locally `bench.py build` | CPU: p10 −1.2 %, p90 +5.5 %, max 10 % (16-core workstation); on the CI runner p10 −4.5 %, p90 +5.0 %, max 10.1 % — the same floor holds. RSS: max 2.5 % local, 0.7 % CI |
 | wall per module | Lake's own `✔ Built CFT.Foo (38s)` lines | in every CI `Build` log (`bench.py fetch-ci`, `backfill`); the only source for landings before 2026-08-30 | GitHub 4-vCPU runner: p10 −17 %, p90 +25 %, **max 91 %**, 77 of 151 modules over 10 % |
 | instructions | `perf stat -e instructions:u` | **not available**: hosted runners expose no PMU, and this workstation has no `perf` and `perf_event_paranoid=4` | would be ~0.1 % — this is why Mathlib reports instructions |
 

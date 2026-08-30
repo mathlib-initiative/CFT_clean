@@ -62,9 +62,10 @@ BUILT_RE = re.compile(r"^(?:(?P<ts>\S+Z)\s+)?.*?Built (?P<mod>CFT(?:\.[\w']+)*) 
 TIME_RE = re.compile(r"^(?:(?P<m>\d+):)?(?P<s>\d+(?:\.\d+)?)(?P<unit>ms|s|m)?$")
 
 # Noise floors, from two builds of the identical tree (TechDebt.md Part II §17):
-#   CPU time per module (16-core workstation): p10 −1.2%, p90 +5.5%, max 10%
+#   CPU time per module: p10 −1.2%, p90 +5.5%, max 10% (16-core workstation);
+#     p10 −4.5%, p90 +5.0%, max 10.1% (GitHub 4-vCPU runner, instrumented runs)
 #   wall-clock per module (GitHub 4-vCPU runner): p10 −17%, p90 +25%, max 91%
-#   peak RSS per module: max 2.5%
+#   peak RSS per module: max 2.5% local, 0.7% CI
 DEFAULT_THRESHOLD = 10.0   # percent, on the primary metric (CPU time when measured)
 WALL_THRESHOLD = 25.0      # percent, when only Lake's wall-clock is available
 DEFAULT_MIN_SECONDS = 3.0  # absolute floor for a time change to count

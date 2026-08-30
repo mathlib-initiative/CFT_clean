@@ -1745,14 +1745,15 @@ noncomputable def cokernelTateH0NormTrivialIsoZMod (G : Type) [Group G] [Finite 
   -- `A_G = ℤ`: the coinvariants of the trivial module are the module itself.
   let hcoinv : A.ρ.Coinvariants ≃ₗ[ℤ] ℤ :=
     LinearEquiv.ofLinearMap
-      (Representation.Coinvariants.lift A.ρ LinearMap.id (fun g => by ext; simp))
+      (Representation.Coinvariants.lift A.ρ LinearMap.id
+        (fun g => by ext; simp [Representation.isTrivial_apply]))
       (Representation.Coinvariants.mk A.ρ)
       (by ext; rfl)
       (by ext; rfl)
   -- `Aᴳ = ℤ`: every element of the trivial module is invariant.
   have hinvtop : A.ρ.invariants = ⊤ :=
     Submodule.eq_top_iff'.2 fun v => by
-      rw [Representation.mem_invariants]; intro g; simp
+      rw [Representation.mem_invariants]; intro g; simp [Representation.isTrivial_apply]
   let hinv : A.ρ.invariants ≃ₗ[ℤ] ℤ :=
     (LinearEquiv.ofEq _ _ hinvtop).trans Submodule.topEquiv
   -- The norm `N_G` on the trivial module is multiplication by `n = #G`.

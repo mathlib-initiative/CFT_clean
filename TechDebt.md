@@ -935,7 +935,7 @@ file from 136 974 to 111 298 units (−19 %; wall 56.4 s → 52.9 s, typeclass i
 gives 119 778 (−13 %). **All of the gain is one declaration**: `infTransCoeffIso` 43 022 → 17 334 /
 25 826; the other 93 are unchanged to the unit — because only that proof runs `simp` on a
 `Rep`-level goal. Under the recommended `rfl`/`dsimp only` proof the file gains nothing from the
-upstream fix. Mathlib-side the principled change is to delete the two identity instances (they
+upstream fix. (Landed as Mathlib #43227, `b16b3be6f7`; CFT_clean bumped to `2ca39e6298` the same day — the only fallout was two `simp` calls in `Tate.lean` that closed `A.ρ g 1 = 1` for the trivial module through the simp lemma and now pass `isTrivial_apply` explicitly.) Mathlib-side the principled change is to delete the two identity instances (they
 have universal keys because `Rep.IsTrivial` is an abbrev, so every failed `IsTrivial ρ'` search
 unifies `(Rep.of ?ρ).ρ =?= ρ'` on a 42k-character `ρ'`); demoting `isTrivial_def` from `@[simp]`
 gains more but has an unknown blast radius (Mathlib itself already writes `simp [-isTrivial_def]`

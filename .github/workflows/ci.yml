@@ -30,6 +30,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # depth 2 so the PR head sha (a parent of the merge ref) is present — the
+          # benchmark record is filed under it and reads its tree for the module count
+          fetch-depth: 2
 
       - name: Toolchain and Mathlib cache
         uses: leanprover/lean-action@v1

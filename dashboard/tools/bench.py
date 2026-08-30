@@ -148,7 +148,7 @@ def totals_of(modules: dict[str, dict]) -> dict:
 def expected_modules(sha: str) -> int | None:
     """How many modules a full build of that commit compiles: every .lean under CFT/ plus
     the root CFT.lean (Mathlib and the other packages come from the cache)."""
-    out = git("ls-tree", "-r", "--name-only", sha, "--", "CFT", "CFT.lean")
+    out = git("ls-tree", "-r", "--name-only", tree_rev(sha), "--", "CFT", "CFT.lean")
     n = sum(1 for line in out.splitlines() if line.endswith(".lean"))
     return n or None
 
@@ -176,8 +176,20 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True).stdout
 
 
+def resolvable(rev: str) -> bool:
+    return subprocess.run(["git", "cat-file", "-e", f"{rev}^{{commit}}"], cwd=REPO,
+                          capture_output=True).returncode == 0
+
+
+def tree_rev(rev: str) -> str:
+    """`rev` when this clone has it, else HEAD — a shallow PR checkout holds the merge
+    commit but not always the head sha the measurement is filed under; HEAD's tree is
+    the tree that was built."""
+    return rev if resolvable(rev) else "HEAD"
+
+
 def git_date(sha: str) -> str | None:
-    return git("log", "-1", "--format=%aI", sha).strip() or None
+    return git("log", "-1", "--format=%aI", tree_rev(sha)).strip() or None
 
 
 def gh(*args: str, timeout: int = 120) -> str | None:
@@ -316,7 +328,11 @@ COMMENT_MARK = "<!-- cft-bench -->"
 
 def pr_comment(pr: int, cmp: dict, title: str) -> int:
     """Create or update the one benchmark comment on a pull request (bors-style)."""
-    body = COMMENT_MARK + "\n" + render_md(cmp, title, full=True)
+    return post_pr_comment(pr, render_md(cmp, title, full=True))
+
+
+def post_pr_comment(pr: int, text: str) -> int:
+    body = COMMENT_MARK + "\n" + text
     out = gh("api", f"repos/{GITHUB_REPO}/issues/{pr}/comments", "--paginate")
     existing = None
     for page in (out or "").split("\n"):
@@ -692,9 +708,18 @@ def main() -> int:
             p = Path(x)
             return json.loads(p.read_text(encoding="utf-8")) if p.exists() else load(x)
         base, head = read(a.base), read(a.head)
-        if not base or not head:
-            print("missing benchmark file(s); no comment posted", file=sys.stderr)
+        if not head:
+            print("no measurement for the head commit; no comment posted", file=sys.stderr)
             return 0
+        if not base:
+            t = head["totals"]
+            body = (f"Here are the benchmark results for commit {head['short']}.\n"
+                    f"No baseline measurement for commit {a.base[:7]} yet (its CI run predates "
+                    f"the instrumented build), so there is nothing to compare against.\n\n"
+                    f"  this run: {t['modules']} modules, Σ {fmt_s(t['wall_sum'])} wall"
+                    + (f", Σ {fmt_s(t['cpu_sum'])} cpu" if t.get("cpu_sum") else "")
+                    + (f", peak {fmt_gb(t['maxrss_max_kb'])}" if t.get("maxrss_max_kb") else ""))
+            return post_pr_comment(a.pr, "```diff\n" + body + "\n```")
         return pr_comment(a.pr, compare(base, head, a.threshold, a.min_seconds), f"PR #{a.pr}")
 
     if a.cmd == "collect":

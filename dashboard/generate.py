@@ -659,10 +659,15 @@ def main() -> None:
           f"{len(data['unannotated'])} unannotated, "
           f"{len(data['resolved'])} resolved")
     # The change radar (RADAR.md + radar.atom) is derived from git the same way the
-    # milestone table is; keep it in step with the dashboard unless asked not to.
+    # milestone table is; keep it in step with the dashboard unless asked not to. The
+    # build benchmarks it embeds are measurements (dashboard/bench/<sha>.json, fetched from
+    # each landing's CI run and committed); BENCH.md is their history.
     if "--no-radar" not in sys.argv:
-        subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "tools" / "radar.py")],
-                       cwd=REPO, check=False)
+        tools = Path(__file__).resolve().parent / "tools"
+        subprocess.run([sys.executable, str(tools / "bench.py"), "backfill"], cwd=REPO, check=False)
+        subprocess.run([sys.executable, str(tools / "bench.py"), "history", "--md",
+                        "-o", str(Path(__file__).resolve().parent / "BENCH.md")], cwd=REPO, check=False)
+        subprocess.run([sys.executable, str(tools / "radar.py")], cwd=REPO, check=False)
 
 
 REPO_URL = "https://github.com/mathlib-initiative/CFT_clean/blob/main"

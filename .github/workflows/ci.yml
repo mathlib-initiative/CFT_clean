@@ -12,27 +12,68 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# `bash` (not the default `bash -e`) runs with `-o pipefail`, so a tool failing at the
+# head of a `| tee` pipeline fails the step instead of vanishing behind tee's exit code.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      # The commit the measurement is filed under: the PR head on pull requests (the
+      # checkout is the merge with the base), the pushed commit otherwise.
+      BENCH_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Build
+      - name: Toolchain and Mathlib cache
         uses: leanprover/lean-action@v1
         with:
-          # Detects the Mathlib dependency and runs `lake exe cache get` before
-          # `lake build`, so only this package's own modules get compiled.
+          # Installs elan + the pinned toolchain and runs `lake exe cache get`; the build
+          # itself runs in the next step so it can be instrumented.
           use-mathlib-cache: "true"
+          build: "false"
+          # No GitHub cache of this package's own build: the benchmark needs every run to
+          # compile every module, or the per-landing numbers are not comparable (a cached
+          # main build used to compile only what changed).
+          use-github-cache: "false"
           # `--wfail` (warnings become errors) is deliberately left off for now.
           # The ported baseline is not expected to be warning-clean, and a red
           # baseline would defeat its purpose as a reference point for the bump.
           # Turn it on once the `set_option linter.*` overrides have been
           # retired — at that point it is what stops them creeping back.
-          # build-args: --wfail
+
+      # The build is the benchmark (dashboard/tools/bench.py, TechDebt.md Part II §17):
+      # every `lean` the build spawns runs through `lean-timed.py`, which records the
+      # module's wall-clock, CPU time and peak RSS. Lake's own `Built X (Ns)` lines are
+      # kept too. The build is otherwise identical — same toolchain, same options.
+      - name: Build (instrumented)
+        run: |
+          python3 dashboard/tools/bench.py shadow "$RUNNER_TEMP/shadow"
+          BENCH_LOG="$RUNNER_TEMP/bench.tsv" "$RUNNER_TEMP/shadow/bin/lake" build 2>&1 \
+            | tee "$RUNNER_TEMP/lake-build.log"
+
+      - name: Collect the benchmark
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/bench"
+          python3 dashboard/tools/bench.py collect \
+            --lake-log "$RUNNER_TEMP/lake-build.log" --wrapper-log "$RUNNER_TEMP/bench.tsv" \
+            --sha "$BENCH_SHA" --source ci --run-id "${{ github.run_id }}" \
+            -o "$RUNNER_TEMP/bench/$BENCH_SHA.json"
+
+      - name: Upload the benchmark
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-${{ env.BENCH_SHA }}
+          path: ${{ runner.temp }}/bench/
+          retention-days: 90
 
       # Bumping Mathlib without bumping `lean-toolchain` (or the reverse) is the
       # characteristic failure of this repository's purpose, and it surfaces as a
@@ -55,32 +96,53 @@ jobs:
           fi
           echo "toolchains agree"
 
-  # Change radar (dashboard/tools/radar.py): one computed entry per landing on `main` —
-  # debt before → after, every set_option/erw/sorry site added, declarations
-  # added/removed/moved, Mathlib/toolchain moves, and this run's build time — written to
-  # the run's job summary. On pull requests the same entry is previewed for the PR's
-  # range. Nothing leaves GitHub: the repository is private, so the radar's Zulip poster
-  # is deliberately NOT wired in here (it remains a manual opt-in in radar.py for later).
-  # `always()` so a failed build is radar'd too — that is the landing you most want to
-  # hear about.
+  # Change radar (dashboard/tools/radar.py + bench.py): the bors-style benchmark table for
+  # this commit against its base — which modules got faster or slower, by how much, and
+  # what happened to peak memory — followed by what the landing did to the tree (debt
+  # before → after, every set_option/erw/sorry site added, declarations added/removed/moved,
+  # Mathlib/toolchain moves). Written to the run's job summary; on pull requests also posted
+  # as one sticky comment on the PR. Nothing leaves GitHub: the repository is private, so
+  # the radar's Zulip poster is deliberately NOT wired in here (it remains a manual opt-in
+  # in radar.py for later). `!cancelled()` so a failed build is radar'd too — that is the
+  # landing you most want to hear about — but a superseded run is not.
   radar:
     name: Change radar
     needs: build
-    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       actions: read
-      pull-requests: read
+      pull-requests: write
     env:
       GH_TOKEN: ${{ github.token }}
+      BENCH_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       RADAR_ARGS: --no-write --ci-run-id ${{ github.run_id }} --ci-result ${{ needs.build.result }}
     steps:
       - name: Checkout (full history — the radar diffs against the parent landing)
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: This run's benchmark
+        uses: actions/download-artifact@v4
+        continue-on-error: true  # a build that died before compiling has none
+        with:
+          name: bench-${{ env.BENCH_SHA }}
+          path: dashboard/bench/
+
+      # The comparison baseline: the PR's base commit, or for a push each landing's parent.
+      # Fetched from that commit's own CI run (its artifact, else Lake's log lines); a
+      # baseline already committed under dashboard/bench/ is used as is.
+      - name: Baseline benchmark
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            python3 dashboard/tools/bench.py fetch-ci "${{ github.event.pull_request.base.sha }}" || true
+          else
+            python3 dashboard/tools/bench.py backfill --branch HEAD --limit 5 || true
+          fi
+          ls -la dashboard/bench/ || true
 
       - name: Radar entry → job summary (pull request preview)
         if: github.event_name == 'pull_request'
@@ -93,5 +155,18 @@ jobs:
       - name: Radar entry → job summary
         if: github.event_name != 'pull_request'
         run: |
-          python3 dashboard/tools/radar.py $RADAR_ARGS --summary --branch HEAD --limit 1 \
+          # every landing the push brought in, when the previous tip is known; else the tip
+          BEFORE="${{ github.event.before }}"
+          RANGE="--limit 1"
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -q '^0*$' \
+             && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            RANGE="--since $BEFORE"
+          fi
+          python3 dashboard/tools/radar.py $RADAR_ARGS --summary --branch HEAD $RANGE \
             | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Benchmark comment on the pull request
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 dashboard/tools/bench.py comment --pr "${{ github.event.pull_request.number }}" \
+            "${{ github.event.pull_request.base.sha }}" "$BENCH_SHA"

@@ -35,14 +35,26 @@ files it joins in:
   the generator recounts alias users from the tree on every run (comments excluded), so the queue
   cannot go stale about numbers.
 
+## Build benchmarks
+
+[`BENCH.md`](BENCH.md) and [`bench/`](bench/): one measurement per commit — CPU time, peak RSS and
+wall-clock of every module's compilation — taken by running the CI build (and `tools/bench.py build`
+locally) through [`tools/lean-timed.py`](tools/lean-timed.py). `tools/bench.py compare BASE HEAD`
+prints the Mathlib-bors-style table of modules whose cost moved beyond the measured noise floor,
+with the build total; the *Change radar* CI job posts it on every pull request as a sticky comment
+and puts it in the job summary of every run. Measurements are committed (the CI logs they come from
+expire); `generate.py` backfills missing landings from their CI runs. Method, noise floors and the
+three traps of instrumenting Lake: `TechDebt.md` Part II §17.
+
 ## Change radar
 
 [`RADAR.md`](RADAR.md) is the third generated file: one entry per landing on `main` (a merged PR or a
-direct push), newest first, each computed from git by [`tools/radar.py`](tools/radar.py) — the debt
-counts before and after (same scanner as the dashboard), every `set_option` / `erw` / `sorry` site the
-landing *added* and how many it removed, declarations added / removed / moved, Mathlib and toolchain
-moves with the upstream commit count, `CFT/ForMathlib/` files staged or retired, and the CI build
-time. The bold line says why the landing matters; landings without one are doc/infra-only (*quiet*).
+direct push), newest first, each computed from git by [`tools/radar.py`](tools/radar.py) — the
+benchmark table against the parent landing (when both were measured), the debt counts before and
+after (same scanner as the dashboard), every `set_option` / `erw` / `sorry` site the landing *added*
+and how many it removed, declarations added / removed / moved, Mathlib and toolchain moves with the
+upstream commit count, `CFT/ForMathlib/` files staged or retired, and the CI build time. The bold
+line says why the landing matters; landings without one are doc/infra-only (*quiet*).
 [`radar.atom`](radar.atom) is the same list as an Atom feed for any reader that can see the repo.
 CI (`.github/workflows/ci.yml`, job *Change radar*) appends the newest entry to each run's job
 summary and previews the entry for every pull request. Nothing is posted outside GitHub while the

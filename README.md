@@ -47,12 +47,19 @@ Regenerate both after any change: `python3 dashboard/generate.py`.
 - **Heartbeat profile of one declaration** — `python3 dashboard/tools/hbprof.py <file> <decl>` prints
   heartbeats per tactic step, the costliest instance/defeq/`whnf` problems and the `diagnostics`
   counters, without touching the file (TechDebt.md Part II §15).
+- **Build benchmarks** — the bors-style table: for every landing (and every pull request, as a
+  sticky comment), which modules got faster or slower against the base, by how much, and what
+  happened to peak memory. The CI build is instrumented (`dashboard/tools/lean-timed.py` around every
+  `lean`), one measurement per commit lives in `dashboard/bench/`, and
+  [`dashboard/BENCH.md`](dashboard/BENCH.md) is the history. `python3 dashboard/tools/bench.py build`
+  measures a checkout on your own machine (the low-noise version); `compare BASE HEAD` prints the
+  table. TechDebt.md Part II §17 has the noise floors and the traps.
 - **Change radar** — [`dashboard/RADAR.md`](dashboard/RADAR.md) has one *computed* entry per landing
-  on `main` (debt before → after, every debt site the landing added, declarations added/removed/moved,
-  Mathlib and toolchain moves, build time), newest first, plus an Atom twin `dashboard/radar.atom`. CI
-  appends the same entry to every run's job summary and previews it on each pull request; nothing is
-  posted outside GitHub while the repository is private. `python3 dashboard/tools/radar.py` (also run
-  by `generate.py`); TechDebt.md Part II §16.
+  on `main`: the benchmark table above, then debt before → after, every debt site the landing added,
+  declarations added/removed/moved, Mathlib and toolchain moves; newest first, plus an Atom twin
+  `dashboard/radar.atom`. CI appends the same entry to every run's job summary and previews it on
+  each pull request; nothing is posted outside GitHub while the repository is private.
+  `python3 dashboard/tools/radar.py` (also run by `generate.py`); TechDebt.md Part II §16.
 
 ## Status
 

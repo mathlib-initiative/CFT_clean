@@ -1,0 +1,24 @@
+{
+ "conclusion": "success",
+ "date": "2026-08-16T08:55:09Z",
+ "elapsed": 0.0,
+ "expected_modules": 1,
+ "full": true,
+ "modules": {
+  "CFT": {
+   "wall": 0.27
+  }
+ },
+ "run_id": 31937806373,
+ "run_url": "https://github.com/mathlib-initiative/CFT_clean/actions/runs/31937806373",
+ "runner": "ubuntu-latest",
+ "sha": "93721bba4142acf443eca0024df75e4f83a2cc6c",
+ "short": "93721bb",
+ "source": "ci",
+ "totals": {
+  "cpu_sum": null,
+  "maxrss_max_kb": null,
+  "modules": 1,
+  "wall_sum": 0.3
+ }
+}

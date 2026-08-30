@@ -12,7 +12,7 @@ tracker, and it is generated.
 
 Last updated: **2026-08-30** (Lean `v4.34.0-rc2`, Mathlib master `2ca39e62`, after PR #10, the
 routine bump of Part III §B2, the post-bump re-sweep of §C7, the `map_congr` de-duplication of §C8, the `infTransCoeffIso`
-profile of §C9, and the change radar of Part II §16).
+profile of §C9, the change radar of Part II §16 and the build benchmarks of §17).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -508,12 +508,16 @@ merged PR or direct push):
 | Mathlib / toolchain moves | `lake-manifest.json` and `lean-toolchain` at both revisions; upstream commit count from `.lake/packages/mathlib` when present; a GitHub compare link always |
 | `CFT/ForMathlib/` files staged or retired | name-status of the diff (§III.D) |
 | CI verdict and build wall-clock | `gh run list --commit` + the jobs API; inside Actions the current run's id is passed in |
-| milestone label | `dashboard/roadmap.json` |
+| milestone label | `dashboard/roadmap.json`, matched by ancestry (a milestone commit inside a merged branch labels the landing that merged it) |
+| **the benchmark table** — which modules got faster/slower, by how much, peak RSS | §17: `bench.compare` of the two commits' measurements in `dashboard/bench/`, when both exist and come from the same source |
 
 A landing is **significant** when any of these moved: toolchain, Mathlib, `sorry`, a debt site
 added (⚠), a count down, declarations removed or moved, ≥ 10 Lean files, ForMathlib traffic, a
-non-green CI, a milestone. Doc/infra-only landings are kept but marked *quiet* — the reader should
-see the gaps, not wonder about them.
+non-green CI, a benchmark change above the noise floor, a milestone. Doc/infra-only landings are
+kept but marked *quiet* — the reader should see the gaps, not wonder about them. Regressions are
+counted per *group*, not per site: a renamed declaration under an unchanged `set_option`, an
+edited `erw` statement, or a file-level flag narrowed into `set_option … in` sites is not "debt
+added" — those were the three false alarms the first version raised on the real history.
 
 **Where it shows up.**
 
@@ -546,6 +550,63 @@ see the gaps, not wonder about them.
   and omit CI timing, silently. If a row is missing its CI time, that is why.
 - The decl named for a one-line `set_option … in <tactic>` site is whatever `find_covered_decl`
   found (§14's parser trap): occasionally a parenthesised term rather than a name.
+
+## 17. Build benchmarks — the bors table, per module
+
+**What we wanted.** Mathlib's `!bench` / speedcenter report: for a commit against its base, every
+file whose cost moved, by how much, plus the build total —
+
+```diff
+- ~CFT.Foundations.Tate                 cpu           +11.2%  (120.1s → 133.6s)
++ ~CFT.Foundations.ChangeOfGroup        cpu           -88.3%  (178.0s → 20.8s)
+  build                                 cpu            -2.1%  (4013s → 3930s)
+```
+
+`dashboard/tools/bench.py` produces exactly that (`compare`, `comment` for the sticky PR
+comment, `history` for `dashboard/BENCH.md`), from one JSON per commit in `dashboard/bench/`.
+Those files are **measurements** and are committed — the CI logs they come from expire.
+
+**Where the numbers come from — three sources, in order of quality.**
+
+| metric | source | how | noise (two builds of one tree) |
+|---|---|---|---|
+| CPU time, peak RSS, wall per module | `lean-timed.py` wrapping every `lean` the build spawns | the CI build runs through a *shadow sysroot*; locally `bench.py build` | CPU: p10 −1.2 %, p90 +5.5 %, max 10 % (16-core workstation); RSS: max 2.5 % |
+| wall per module | Lake's own `✔ Built CFT.Foo (38s)` lines | in every CI `Build` log (`bench.py fetch-ci`, `backfill`); the only source for landings before 2026-08-30 | GitHub 4-vCPU runner: p10 −17 %, p90 +25 %, **max 91 %**, 77 of 151 modules over 10 % |
+| instructions | `perf stat -e instructions:u` | **not available**: hosted runners expose no PMU, and this workstation has no `perf` and `perf_event_paranoid=4` | would be ~0.1 % — this is why Mathlib reports instructions |
+
+So the primary metric is **CPU time** when the wrapper ran (floor: 10 % *and* 3 s), Lake's
+wall-clock only as a fallback (floor 25 % and 3 s), and peak RSS always (10 % and 0.3 GB).
+`compare` refuses to mix sources (`ci` vs `local:<host>`), and totals are over the modules
+*both* runs compiled — a cached CI build recompiled only what changed, which is why the CI
+job now disables `use-github-cache` (every run compiles every module) and why the older
+history rows are marked *partial*.
+
+**The local run is the good one.** `python3 dashboard/tools/bench.py build` wipes
+`.lake/build`, rebuilds the root package instrumented (≈3 min here, 158 modules), and files
+the result under `dashboard/bench/<sha>.json` as `local:<hostname>`. Build the base, build
+the branch, `bench.py compare BASE HEAD` — that is the before/after a PR should quote. The
+CI numbers are free and always there, but read them with the floors above in mind.
+
+**How the wrapper gets in (three traps).**
+
+1. `LEAN=<wrapper> lake build` does *not* run the wrapper: Lake only uses `LEAN` to find the
+   sysroot (`lean --print-prefix`) and then runs `<sysroot>/bin/lean`.
+2. `LEAN_SYSROOT=<shadow> lake build` does not either, through the `lake` in `PATH`: elan's
+   proxy resets `LEAN_SYSROOT` to the toolchain. Nor through the toolchain's own `lake`: a
+   Lake collocated with a `lean` uses that sysroot and ignores the variable.
+3. What works: a **shadow sysroot** — `lib/`, `include/`, `share/`, `src/` and every `bin/*`
+   symlinked to the real toolchain, `bin/lean` a script that execs `lean-timed.py`, and
+   `bin/lake` a *copy* of the real binary so it is collocated with the wrapper.
+   `bench.py shadow DIR` builds it; `BENCH_LOG=… DIR/bin/lake build` is the instrumented
+   build, identical in every other respect (same toolchain, same options, same oleans).
+
+**Two more traps, both paid for.** `trace.profiler` with `useHeartbeats` on a whole file
+would give a deterministic count, but it costs 13–36× the build (`ChangeOfGroup`: 6 s → 84 s
+at threshold 1000, 227 s at 100) and 30–107 MB of output per file — not a build-time metric.
+And **never point a scratch worktree at the main checkout's `.lake/packages`**: Lake in the
+worktree checked the shared Mathlib clone out at *its* manifest rev and started rebuilding
+Mathlib over the cached oleans (restored with `git checkout <rev>` + `lake exe cache get`).
+A benchmark of a commit with a different Mathlib pin needs its own clone and its own cache.
 
 # Part III — Log
 
@@ -1049,14 +1110,21 @@ two equal subgroups is `eqToHom`), both used in four files here.
 - **The tracker** (`dashboard/`): `generate.py` re-scans the tree, computes dependency levels and
   blast radius from the import graph, diffs origin against the pre-bump baseline, and emits both
   the interactive `index.html` and the GitHub-rendered `SUMMARY.md`, every item annotated.
+- **Build benchmarks** (2026-08-30, `dashboard/tools/bench.py` + `lean-timed.py`, Part II §17):
+  the Mathlib bors/speedcenter table for this repository — per module, CPU time / peak RSS /
+  wall-clock against the base commit, measured by running the CI build (and `bench.py build`
+  locally) through a wrapper around every `lean`. One committed measurement per commit in
+  `dashboard/bench/`, history in `BENCH.md`, a sticky comment on every pull request. Instructions
+  would be the right metric and are unavailable on both the hosted runners and this workstation;
+  CPU time on a quiet machine is within ~5 % run-to-run, wall-clock on a shared runner is not.
 - **The change radar** (2026-08-30, `dashboard/tools/radar.py`, Part II §16): the Zulip
   *Significant commits to mathlib4* idea for this repository, with the entry computed from the tree
-  instead of quoted from the message — debt before → after, every debt site a landing added,
-  declarations removed/moved, Mathlib and toolchain moves, build time. `RADAR.md` / `radar.atom`
-  are generated with the tracker; CI writes the entry to each run's job summary (a preview on pull
-  requests). Nothing is posted off GitHub while the repository is private — the Zulip poster is a
-  manual opt-in kept for later. It reports; it does not fail the build — the ratchet in
-  `roadmap.json` is still open, and the PR preview is where it would go.
+  instead of quoted from the message — the benchmark table, then debt before → after, every debt
+  site a landing added, declarations removed/moved, Mathlib and toolchain moves, build time.
+  `RADAR.md` / `radar.atom` are generated with the tracker; CI writes the entry to each run's job
+  summary (a preview on pull requests). Nothing is posted off GitHub while the repository is
+  private — the Zulip poster is a manual opt-in kept for later. It reports; it does not fail the
+  build — the ratchet in `roadmap.json` is still open, and the PR preview is where it would go.
 - **Why `SUMMARY.md` exists**: the repo is private on a free plan, so GitHub Pages is unavailable
   and an access-controlled public URL is not possible. GitHub renders Markdown for exactly the
   audience that has read access, so the Markdown twin *is* the shareable link.
@@ -1246,7 +1314,10 @@ for. Each of the three shortcuts felt like an implementation detail.
 - `python3 dashboard/generate.py` — regenerates `SUMMARY.md` **and** `index.html`, recounts alias
   users, reports resolved annotations (prune them from `annotations.json` so it reads `0 resolved`),
   surfaces new items as *needs triage*, and refreshes the change radar (`RADAR.md`, `radar.atom`;
-  fetch `main` first — Part II §16).
+  fetch `main` first — Part II §16) and the benchmark history (`bench/<sha>.json` for new landings,
+  fetched from their CI runs; `BENCH.md` — Part II §17). Commit the new `bench/` files with it.
+- `python3 dashboard/tools/bench.py build` on the base and on the branch, then `compare` — the
+  before/after a performance-relevant PR should quote (Part II §17); CI's table is the noisy twin.
 - `python3 dashboard/tools/sweep_set_options.py run`, then `apply` — retests every scoped flag for
   removability under the build's options with drift and timing checks (Part II §14). Run it after
   any upstream seam lands; it is resumable and only the changed files' verdicts move.

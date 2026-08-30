@@ -6,36 +6,43 @@
   <updated>2026-08-29T23:31:10+08:00</updated>
   <subtitle>Landings on main with their effect on the technical-debt counts</subtitle>
   <entry>
-    <title>★ Bump Mathlib to bb682550 (v4.34.0-rc2) — toolchain v4.34.0-rc1 → v4.34.0-rc2; Mathlib bump e0c7e5b5 → bb682550 (218 commits)</title>
+    <title>★ Bump Mathlib to bb682550 (v4.34.0-rc2) — toolchain v4.34.0-rc1 → v4.34.0-rc2; Mathlib bump e0c7e5b5 → bb682550 (218 commits); milestone: Mathlib bb682550 bump</title>
     <link href="https://github.com/mathlib-initiative/CFT_clean/commit/25b839371be686ede95f0862eabf5439d57752ab" rel="alternate"/>
     <id>tag:github.com,2026:mathlib-initiative/CFT_clean/commit/25b839371be686ede95f0862eabf5439d57752ab</id>
     <updated>2026-08-29T23:31:10+08:00</updated>
     <published>2026-08-29T23:31:10+08:00</published>
     <author><name>Edison Xie</name></author>
     <category term="significant"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/25b839371be686ede95f0862eabf5439d57752ab&quot;&gt;&lt;code&gt;25b8393&lt;/code&gt;&lt;/a&gt; · 2026-08-29 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/11&quot;&gt;PR #11&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/33260470477&quot;&gt;success in 33.5 min&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;&lt;b&gt;toolchain v4.34.0-rc1 → v4.34.0-rc2 · Mathlib bump e0c7e5b5 → bb682550 (218 commits)&lt;/b&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;25b8393&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/25b839371be686ede95f0862eabf5439d57752ab) · 2026-08-29 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/11&quot;&gt;PR #11&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/33260470477&quot;&gt;success in 33.5 min&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;toolchain v4.34.0-rc1 → v4.34.0-rc2 · Mathlib bump e0c7e5b5 → bb682550 (218 commits) · milestone: Mathlib bb682550 bump&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 10 (0 Lean) · Lean lines +0/−0 · other +416/−27&lt;/li&gt;
-&lt;li&gt;toolchain: &lt;code&gt;leanprover/lean4:v4.34.0-rc1&lt;/code&gt; → &lt;code&gt;leanprover/lean4:v4.34.0-rc2&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;Mathlib: &lt;code&gt;e0c7e5b519&lt;/code&gt; → &lt;a href=&quot;https://github.com/leanprover-community/mathlib4/compare/e0c7e5b519a05f8305db7641609f82755eac0d79...bb6825500b4b68890388bced25aa72f1b047b320&quot;&gt;&lt;code&gt;bb6825500b&lt;/code&gt;&lt;/a&gt;, 218 upstream commits&lt;/li&gt;
-&lt;li&gt;debt: set_option 495 → 495 (±0), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 12,100,000 → 12,100,000&lt;/li&gt;
+&lt;li&gt;files: 10 (0 Lean) · Lean lines +0/−0 · other +416/−27
+&lt;/li&gt;
+&lt;li&gt;toolchain: &lt;code&gt;leanprover/lean4:v4.34.0-rc1&lt;/code&gt; → &lt;code&gt;leanprover/lean4:v4.34.0-rc2&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;Mathlib: &lt;code&gt;e0c7e5b519&lt;/code&gt; → [&lt;code&gt;bb6825500b&lt;/code&gt;](https://github.com/leanprover-community/mathlib4/compare/e0c7e5b519a05f8305db7641609f82755eac0d79...bb6825500b4b68890388bced25aa72f1b047b320), 218 upstream commits
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 495 → 495 (±0), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 12,100,000 → 12,100,000
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
-    <title>★ Remove the 97 scoped set_options that are not load-bearing — set_option -97; 28 Lean files</title>
+    <title>★ Remove the 97 scoped set_options that are not load-bearing — set_option -97; 28 Lean files; milestone: non-load-bearing flags swept</title>
     <link href="https://github.com/mathlib-initiative/CFT_clean/commit/c80ef0e209b3c2228f486ee54b6270c1267c8708" rel="alternate"/>
     <id>tag:github.com,2026:mathlib-initiative/CFT_clean/commit/c80ef0e209b3c2228f486ee54b6270c1267c8708</id>
     <updated>2026-08-25T22:47:21+08:00</updated>
     <published>2026-08-25T22:47:21+08:00</published>
     <author><name>Edison Xie</name></author>
     <category term="significant"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/c80ef0e209b3c2228f486ee54b6270c1267c8708&quot;&gt;&lt;code&gt;c80ef0e&lt;/code&gt;&lt;/a&gt; · 2026-08-25 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/10&quot;&gt;PR #10&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32861710682&quot;&gt;success in 25.1 min&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;&lt;b&gt;set_option -97 · 28 Lean files&lt;/b&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;c80ef0e&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/c80ef0e209b3c2228f486ee54b6270c1267c8708) · 2026-08-25 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/10&quot;&gt;PR #10&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32861710682&quot;&gt;success in 25.1 min&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;set_option -97 · 28 Lean files · milestone: non-load-bearing flags swept&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 37 (28 Lean) · Lean lines +31/−97 · other +582/−1079&lt;/li&gt;
-&lt;li&gt;debt: set_option 592 → 495 (-97), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 12,100,000&lt;/li&gt;
-&lt;li&gt;removed: 97 set_option sites&lt;/li&gt;
+&lt;li&gt;files: 37 (28 Lean) · Lean lines +31/−97 · other +582/−1079
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 592 → 495 (-97), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 12,100,000
+&lt;/li&gt;
+&lt;li&gt;removed: 97 set_option sites
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
@@ -46,64 +53,79 @@
     <published>2026-08-19T16:21:42+08:00</published>
     <author><name>Whysoserioushah</name></author>
     <category term="quiet"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/a72154bad7b681466c3a66f8604becc7c0d0721d&quot;&gt;&lt;code&gt;a72154b&lt;/code&gt;&lt;/a&gt; · 2026-08-19 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/9&quot;&gt;PR #9&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32232232094&quot;&gt;success in 3 min&lt;/a&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;a72154b&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/a72154bad7b681466c3a66f8604becc7c0d0721d) · 2026-08-19 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/9&quot;&gt;PR #9&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32232232094&quot;&gt;success in 3 min&lt;/a&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 6 (0 Lean) · Lean lines +0/−0 · other +261/−75&lt;/li&gt;
-&lt;li&gt;debt: set_option 592 → 592 (±0), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000&lt;/li&gt;
+&lt;li&gt;files: 6 (0 Lean) · Lean lines +0/−0 · other +261/−75
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 592 → 592 (±0), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
-    <title>★ chore: example for claude to remove set_option — set_option -6; 5 declarations removed</title>
+    <title>★ chore: example for claude to remove set_option — set_option -6; 5 declarations removed; milestone: resolution lemmas extracted</title>
     <link href="https://github.com/mathlib-initiative/CFT_clean/commit/4cfbfb8a9a47f12b019fd01e8a7c8e05db047924" rel="alternate"/>
     <id>tag:github.com,2026:mathlib-initiative/CFT_clean/commit/4cfbfb8a9a47f12b019fd01e8a7c8e05db047924</id>
     <updated>2026-08-19T15:54:11+08:00</updated>
     <published>2026-08-19T15:54:11+08:00</published>
     <author><name>Whysoserioushah</name></author>
     <category term="significant"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/4cfbfb8a9a47f12b019fd01e8a7c8e05db047924&quot;&gt;&lt;code&gt;4cfbfb8&lt;/code&gt;&lt;/a&gt; · 2026-08-19 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/8&quot;&gt;PR #8&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32230009005&quot;&gt;success in 12.6 min&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;&lt;b&gt;set_option -6 · 5 declarations removed&lt;/b&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;4cfbfb8&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/4cfbfb8a9a47f12b019fd01e8a7c8e05db047924) · 2026-08-19 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/8&quot;&gt;PR #8&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32230009005&quot;&gt;success in 12.6 min&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;set_option -6 · 5 declarations removed · milestone: resolution lemmas extracted&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 8 (5 Lean) · Lean lines +172/−204 · other +102/−12&lt;/li&gt;
-&lt;li&gt;debt: set_option 598 → 592 (-6), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000&lt;/li&gt;
-&lt;li&gt;removed: 6 set_option sites&lt;/li&gt;
-&lt;li&gt;declarations: +7 public · −5 public (in the 5 touched files: 172 → 174)&lt;/li&gt;
+&lt;li&gt;files: 8 (5 Lean) · Lean lines +172/−204 · other +102/−12
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 598 → 592 (-6), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000
+&lt;/li&gt;
+&lt;li&gt;removed: 6 set_option sites
+&lt;/li&gt;
+&lt;li&gt;declarations: +7 public · −5 public (in the 5 touched files: 172 → 174)
 &lt;ul&gt;
-&lt;li&gt;removed: &lt;code&gt;ChainComplex.ConnectData.chainComplex_X_negSucc&#x27;&lt;/code&gt;, &lt;code&gt;ChainComplex.ConnectData.chainComplex_X_ofNat&#x27;&lt;/code&gt;, &lt;code&gt;ChainComplex.ConnectData.chainComplex_d_negSucc&#x27;&lt;/code&gt;, &lt;code&gt;ChainComplex.ConnectData.chainComplex_d_ofNat&#x27;&lt;/code&gt;, &lt;code&gt;ChainComplex.ConnectData.chainComplex_d_seam&#x27;&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;added: &lt;code&gt;ChainComplex.hom_inv_f_zero&lt;/code&gt;, &lt;code&gt;ChainComplex.id_eq_of_homotopyHomInvId_succ&lt;/code&gt;, &lt;code&gt;CochainComplex.hom_inv_f_zero&lt;/code&gt;, &lt;code&gt;CochainComplex.id_eq_of_homotopyHomInvId_succ&lt;/code&gt;, &lt;code&gt;HomotopyEquiv.hom_f_comp_inv_f_eq_zero&lt;/code&gt;, &lt;code&gt;HomotopyEquiv.hom_f_eq_zero&lt;/code&gt;, &lt;code&gt;HomotopyEquiv.inv_f_comp_hom_f&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;removed: &lt;code&gt;ChainComplex.ConnectData.chainComplex_X_negSucc&#x27;&lt;/code&gt;, &lt;code&gt;ChainComplex.ConnectData.chainComplex_X_ofNat&#x27;&lt;/code&gt;, &lt;code&gt;ChainComplex.ConnectData.chainComplex_d_negSucc&#x27;&lt;/code&gt;, &lt;code&gt;ChainComplex.ConnectData.chainComplex_d_ofNat&#x27;&lt;/code&gt;, &lt;code&gt;ChainComplex.ConnectData.chainComplex_d_seam&#x27;&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;added: &lt;code&gt;ChainComplex.hom_inv_f_zero&lt;/code&gt;, &lt;code&gt;ChainComplex.id_eq_of_homotopyHomInvId_succ&lt;/code&gt;, &lt;code&gt;CochainComplex.hom_inv_f_zero&lt;/code&gt;, &lt;code&gt;CochainComplex.id_eq_of_homotopyHomInvId_succ&lt;/code&gt;, &lt;code&gt;HomotopyEquiv.hom_f_comp_inv_f_eq_zero&lt;/code&gt;, &lt;code&gt;HomotopyEquiv.hom_f_eq_zero&lt;/code&gt;, &lt;code&gt;HomotopyEquiv.inv_f_comp_hom_f&lt;/code&gt;
+&lt;/li&gt;
 &lt;/ul&gt;
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
-    <title>★ Delete every literal Mathlib duplication; use the upstream names — 26 declarations removed; 43 Lean files</title>
+    <title>★ Delete every literal Mathlib duplication; use the upstream names — 26 declarations removed; 43 Lean files; milestone: Mathlib aliases retired</title>
     <link href="https://github.com/mathlib-initiative/CFT_clean/commit/bc5fb56e9e49d746ec0e8d5d7c32970729feb144" rel="alternate"/>
     <id>tag:github.com,2026:mathlib-initiative/CFT_clean/commit/bc5fb56e9e49d746ec0e8d5d7c32970729feb144</id>
     <updated>2026-08-18T21:11:29+08:00</updated>
     <published>2026-08-18T21:11:29+08:00</published>
     <author><name>Whysoserioushah</name></author>
     <category term="significant"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/bc5fb56e9e49d746ec0e8d5d7c32970729feb144&quot;&gt;&lt;code&gt;bc5fb56&lt;/code&gt;&lt;/a&gt; · 2026-08-18 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/7&quot;&gt;PR #7&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32140946789&quot;&gt;success in 28.4 min&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;&lt;b&gt;26 declarations removed · 43 Lean files&lt;/b&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;bc5fb56&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/bc5fb56e9e49d746ec0e8d5d7c32970729feb144) · 2026-08-18 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/7&quot;&gt;PR #7&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32140946789&quot;&gt;success in 28.4 min&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;26 declarations removed · 43 Lean files · milestone: Mathlib aliases retired&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 49 (43 Lean) · Lean lines +1498/−1534 · other +200/−124&lt;/li&gt;
-&lt;li&gt;debt: set_option 598 → 598 (±0), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000&lt;/li&gt;
-&lt;li&gt;declarations: +0 public, +1 instances · −26 public, −1 instances (in the 43 touched files: 1933 → 1907)&lt;/li&gt;
+&lt;li&gt;files: 49 (43 Lean) · Lean lines +1498/−1534 · other +200/−124
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 598 → 598 (±0), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000
+&lt;/li&gt;
+&lt;li&gt;declarations: +0 public, +1 instances · −26 public, −1 instances (in the 43 touched files: 1935 → 1909)
 &lt;ul&gt;
-&lt;li&gt;removed: &lt;code&gt;CFT.Foundations.H0Iso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.H1Iso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.H1IsoOfIsTrivial&lt;/code&gt;, &lt;code&gt;CFT.Foundations.H2Iso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.ModelGroup&lt;/code&gt;, &lt;code&gt;CFT.Foundations.PNilpotent.card_modEq_card_fixedPoints&lt;/code&gt;, &lt;code&gt;CFT.Foundations.infResH1&lt;/code&gt;, &lt;code&gt;CFT.Foundations.infResH1_exact&lt;/code&gt;, &lt;code&gt;CFT.Foundations.infResH1_mono&lt;/code&gt;, &lt;code&gt;CFT.Foundations.infTransEquiv&lt;/code&gt;, &lt;code&gt;CFT.Foundations.les_exact_at_X₁&lt;/code&gt;, &lt;code&gt;CFT.Foundations.les_exact_at_X₂&lt;/code&gt;, &lt;code&gt;CFT.Foundations.les_exact_at_X₃&lt;/code&gt;, &lt;code&gt;CFT.Foundations.les_δ&lt;/code&gt;, &lt;code&gt;CFT.Foundations.les_δ_naturality&lt;/code&gt;, &lt;code&gt;CFT.Foundations.modelCarrierEquiv&lt;/code&gt;, &lt;code&gt;CFT.Foundations.modelMulEquiv&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tateCohomology&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tateCohomologyFunctor&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tate_exact₁&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tate_exact₃&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tateδ&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tateδ_naturality&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.fixedRep&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.homology&lt;/code&gt;, … 1 more&lt;/li&gt;
+&lt;li&gt;removed: &lt;code&gt;CFT.Foundations.H0Iso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.H1Iso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.H1IsoOfIsTrivial&lt;/code&gt;, &lt;code&gt;CFT.Foundations.H2Iso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.ModelGroup&lt;/code&gt;, &lt;code&gt;CFT.Foundations.PNilpotent.card_modEq_card_fixedPoints&lt;/code&gt;, &lt;code&gt;CFT.Foundations.infResH1&lt;/code&gt;, &lt;code&gt;CFT.Foundations.infResH1_exact&lt;/code&gt;, &lt;code&gt;CFT.Foundations.infResH1_mono&lt;/code&gt;, &lt;code&gt;CFT.Foundations.infTransEquiv&lt;/code&gt;, &lt;code&gt;CFT.Foundations.les_exact_at_X₁&lt;/code&gt;, &lt;code&gt;CFT.Foundations.les_exact_at_X₂&lt;/code&gt;, &lt;code&gt;CFT.Foundations.les_exact_at_X₃&lt;/code&gt;, &lt;code&gt;CFT.Foundations.les_δ&lt;/code&gt;, &lt;code&gt;CFT.Foundations.les_δ_naturality&lt;/code&gt;, &lt;code&gt;CFT.Foundations.modelCarrierEquiv&lt;/code&gt;, &lt;code&gt;CFT.Foundations.modelMulEquiv&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tateCohomology&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tateCohomologyFunctor&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tate_exact₁&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tate_exact₃&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tateδ&lt;/code&gt;, &lt;code&gt;CFT.Foundations.tateδ_naturality&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.fixedRep&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.homology&lt;/code&gt;, … 1 more
+&lt;/li&gt;
 &lt;/ul&gt;
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
-    <title>Separate the tracker from the playbook; generate the alias queue</title>
+    <title>★ Separate the tracker from the playbook; generate the alias queue — milestone: all options scoped</title>
     <link href="https://github.com/mathlib-initiative/CFT_clean/commit/9e14a70a42bf603f3b6a5390173033c607c43b77" rel="alternate"/>
     <id>tag:github.com,2026:mathlib-initiative/CFT_clean/commit/9e14a70a42bf603f3b6a5390173033c607c43b77</id>
     <updated>2026-08-18T14:01:04+08:00</updated>
     <published>2026-08-18T14:01:04+08:00</published>
     <author><name>Whysoserioushah</name></author>
-    <category term="quiet"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/9e14a70a42bf603f3b6a5390173033c607c43b77&quot;&gt;&lt;code&gt;9e14a70&lt;/code&gt;&lt;/a&gt; · 2026-08-18 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/6&quot;&gt;PR #6&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32105155788&quot;&gt;success in 3.4 min&lt;/a&gt;&lt;/p&gt;
+    <category term="significant"/>
+    <content type="html">&lt;p&gt;[&lt;code&gt;9e14a70&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/9e14a70a42bf603f3b6a5390173033c607c43b77) · 2026-08-18 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/6&quot;&gt;PR #6&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32105155788&quot;&gt;success in 3.4 min&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;milestone: all options scoped&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 7 (0 Lean) · Lean lines +0/−0 · other +724/−249&lt;/li&gt;
-&lt;li&gt;debt: set_option 598 → 598 (±0), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000&lt;/li&gt;
+&lt;li&gt;files: 7 (0 Lean) · Lean lines +0/−0 · other +724/−249
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 598 → 598 (±0), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
@@ -114,90 +136,101 @@
     <published>2026-08-17T21:06:03+08:00</published>
     <author><name>Whysoserioushah</name></author>
     <category term="significant"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/f3fdbd1d87b1edad4ad4a834429c60c1b51aa817&quot;&gt;&lt;code&gt;f3fdbd1&lt;/code&gt;&lt;/a&gt; · 2026-08-17 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/5&quot;&gt;PR #5&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32033238338&quot;&gt;success in 25 min&lt;/a&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;f3fdbd1&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/f3fdbd1d87b1edad4ad4a834429c60c1b51aa817) · 2026-08-17 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/5&quot;&gt;PR #5&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32033238338&quot;&gt;success in 25 min&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;&lt;b&gt;3 declarations removed · 14 Lean files&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 17 (14 Lean) · Lean lines +157/−192 · other +78/−8&lt;/li&gt;
-&lt;li&gt;debt: set_option 598 → 598 (±0), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000&lt;/li&gt;
-&lt;li&gt;declarations: −3 public (in the 14 touched files: 879 → 876)&lt;/li&gt;
+&lt;li&gt;files: 17 (14 Lean) · Lean lines +157/−192 · other +78/−8
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 598 → 598 (±0), file-level 0 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000
+&lt;/li&gt;
+&lt;li&gt;declarations: −3 public (in the 14 touched files: 879 → 876)
 &lt;ul&gt;
-&lt;li&gt;removed: &lt;code&gt;CFT.Foundations.cochainComplex&lt;/code&gt;, &lt;code&gt;CFT.Foundations.cohomology&lt;/code&gt;, &lt;code&gt;CFT.Foundations.cohomology_def&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;removed: &lt;code&gt;CFT.Foundations.cochainComplex&lt;/code&gt;, &lt;code&gt;CFT.Foundations.cohomology&lt;/code&gt;, &lt;code&gt;CFT.Foundations.cohomology_def&lt;/code&gt;
+&lt;/li&gt;
 &lt;/ul&gt;
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
-    <title>★ feat: create tech debt dashboard — ⚠ 378 set_option added; 86 Lean files</title>
+    <title>★ feat: create tech debt dashboard — 378 flags narrowed to declarations; 86 Lean files</title>
     <link href="https://github.com/mathlib-initiative/CFT_clean/commit/d69e8e57427b248e8716e67d0571bcf82e22f705" rel="alternate"/>
     <id>tag:github.com,2026:mathlib-initiative/CFT_clean/commit/d69e8e57427b248e8716e67d0571bcf82e22f705</id>
     <updated>2026-08-17T16:01:09+08:00</updated>
     <published>2026-08-17T16:01:09+08:00</published>
     <author><name>Whysoserioushah</name></author>
     <category term="significant"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/d69e8e57427b248e8716e67d0571bcf82e22f705&quot;&gt;&lt;code&gt;d69e8e5&lt;/code&gt;&lt;/a&gt; · 2026-08-17 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/4&quot;&gt;PR #4&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32008379753&quot;&gt;success in 30.4 min&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;&lt;b&gt;⚠ 378 set_option added · 86 Lean files&lt;/b&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;d69e8e5&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/d69e8e57427b248e8716e67d0571bcf82e22f705) · 2026-08-17 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/4&quot;&gt;PR #4&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/32008379753&quot;&gt;success in 30.4 min&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;378 flags narrowed to declarations · 86 Lean files&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 95 (86 Lean) · Lean lines +438/−241 · other +8540/−447&lt;/li&gt;
-&lt;li&gt;debt: set_option 315 → 598 (+283), file-level 94 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000&lt;/li&gt;
-&lt;li&gt;⚠ set_option sites added (378):&lt;/li&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;(HomologicalComplex.singleObjXSelf&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;augMapF_x_R0&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;d_y_R_sub_resU&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;f_resU&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;fixedPointsAugCol_quasiIsoAt_zero&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;fixedPointsHomologyZeroIso_naturality&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;fixedPointsToRow&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;homologyπ_augHomologyZeroIso_hom_aug&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;homologyπ_fixedPointsHomologyZeroIso_hom_aug&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;interiorSeamMapF_x_R&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;les_delta_comp_h1CokerIso_hom&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/d69e8e57427b248e8716e67d0571bcf82e22f705/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;pOne_comp&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;… and 366 more&lt;/li&gt;
-&lt;/ul&gt;
-&lt;li&gt;removed: 95 set_option sites&lt;/li&gt;
+&lt;li&gt;files: 95 (86 Lean) · Lean lines +438/−241 · other +8540/−447
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 315 → 598 (+283), file-level 94 → 0, erw 170 → 170 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 15,300,000 → 15,300,000
+&lt;/li&gt;
+&lt;li&gt;removed: 95 set_option sites
+&lt;/li&gt;
+&lt;li&gt;narrowed: 378 file-level flags became &lt;code&gt;set_option … in&lt;/code&gt; sites
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
-    <title>★ chore: bump to v4.34.rc1 — toolchain v4.31.0 → v4.34.0-rc1; Mathlib bump fabf563a → e0c7e5b5 (1406 commits); ⚠ 93 set_option added (84 file-level); ⚠ 1 erw added; erw -9; 33 declarations removed; 114 Lean files</title>
+    <title>★ chore: bump to v4.34.rc1 — toolchain v4.31.0 → v4.34.0-rc1; Mathlib bump fabf563a → e0c7e5b5 (1406 commits); ⚠ 93 set_option added (84 file-level); erw -9; 33 declarations removed; 114 Lean files; milestone: bump green</title>
     <link href="https://github.com/mathlib-initiative/CFT_clean/commit/2a4af39010eae4106dcad5f4fe3d178175126d9b" rel="alternate"/>
     <id>tag:github.com,2026:mathlib-initiative/CFT_clean/commit/2a4af39010eae4106dcad5f4fe3d178175126d9b</id>
     <updated>2026-08-17T12:46:02+08:00</updated>
     <published>2026-08-17T12:46:02+08:00</published>
     <author><name>Whysoserioushah</name></author>
     <category term="significant"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/2a4af39010eae4106dcad5f4fe3d178175126d9b&quot;&gt;&lt;code&gt;2a4af39&lt;/code&gt;&lt;/a&gt; · 2026-08-17 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/3&quot;&gt;PR #3&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/31995601610&quot;&gt;success in 27.4 min&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;&lt;b&gt;toolchain v4.31.0 → v4.34.0-rc1 · Mathlib bump fabf563a → e0c7e5b5 (1406 commits) · ⚠ 93 set_option added (84 file-level) · ⚠ 1 erw added · erw -9 · 33 declarations removed · 114 Lean files&lt;/b&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;2a4af39&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/2a4af39010eae4106dcad5f4fe3d178175126d9b) · 2026-08-17 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/3&quot;&gt;PR #3&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/31995601610&quot;&gt;success in 27.4 min&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;toolchain v4.31.0 → v4.34.0-rc1 · Mathlib bump fabf563a → e0c7e5b5 (1406 commits) · ⚠ 93 set_option added (84 file-level) · erw -9 · 33 declarations removed · 114 Lean files · milestone: bump green&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 118 (114 Lean) · Lean lines +2233/−2354 · other +419/−13&lt;/li&gt;
-&lt;li&gt;toolchain: &lt;code&gt;leanprover/lean4:v4.31.0&lt;/code&gt; → &lt;code&gt;leanprover/lean4:v4.34.0-rc1&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;Mathlib: &lt;code&gt;fabf563a7c&lt;/code&gt; → &lt;a href=&quot;https://github.com/leanprover-community/mathlib4/compare/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f...e0c7e5b519a05f8305db7641609f82755eac0d79&quot;&gt;&lt;code&gt;e0c7e5b519&lt;/code&gt;&lt;/a&gt;, 1406 upstream commits&lt;/li&gt;
-&lt;li&gt;debt: set_option 231 → 315 (+84), file-level 10 → 94, erw 179 → 170 (-9), sorry 2 → 2 (±0), Σ maxHeartbeats 8,900,000 → 15,300,000&lt;/li&gt;
-&lt;li&gt;⚠ set_option sites added (93):&lt;/li&gt;
+&lt;li&gt;files: 118 (114 Lean) · Lean lines +2233/−2354 · other +419/−13
+&lt;/li&gt;
+&lt;li&gt;toolchain: &lt;code&gt;leanprover/lean4:v4.31.0&lt;/code&gt; → &lt;code&gt;leanprover/lean4:v4.34.0-rc1&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;Mathlib: &lt;code&gt;fabf563a7c&lt;/code&gt; → [&lt;code&gt;e0c7e5b519&lt;/code&gt;](https://github.com/leanprover-community/mathlib4/compare/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f...e0c7e5b519a05f8305db7641609f82755eac0d79), 1406 upstream commits
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 231 → 315 (+84), file-level 10 → 94, erw 179 → 170 (-9), sorry 2 → 2 (±0), Σ maxHeartbeats 8,900,000 → 15,300,000
+&lt;/li&gt;
+&lt;li&gt;⚠ set_option sites added (93):
 &lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/AcyclicResolution.lean&quot;&gt;AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/ChainComplexConnectHomotopy.lean&quot;&gt;ChainComplexConnectHomotopy.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/ChangeCompat.lean&quot;&gt;ChangeCompat.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/ChangeCompat.lean&quot;&gt;ChangeCompat.lean&lt;/a&gt; &lt;code&gt;map_subgroupCongr_eqToHom&lt;/code&gt; &lt;code&gt;maxHeartbeats 1600000&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/ChangeOfGroup.lean&quot;&gt;ChangeOfGroup.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/ChangeOfGroup.lean&quot;&gt;ChangeOfGroup.lean&lt;/a&gt; &lt;code&gt;conj_mul&lt;/code&gt; &lt;code&gt;maxHeartbeats 1600000&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionComparison.lean&quot;&gt;CompleteResolutionComparison.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionComparisonExplicit.lean&quot;&gt;CompleteResolutionComparisonExplicit.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionRestrictedLift.lean&quot;&gt;CompleteResolutionRestrictedLift.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionSeam.lean&quot;&gt;CompleteResolutionSeam.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionSeamNorm.lean&quot;&gt;CompleteResolutionSeamNorm.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionTateBridge.lean&quot;&gt;CompleteResolutionTateBridge.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;&lt;/li&gt;
-&lt;li&gt;… and 81 more&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/ChainComplexConnectHomotopy.lean&quot;&gt;Foundations/ChainComplexConnectHomotopy.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/ChangeCompat.lean&quot;&gt;Foundations/ChangeCompat.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/ChangeCompat.lean&quot;&gt;Foundations/ChangeCompat.lean&lt;/a&gt; &lt;code&gt;map_subgroupCongr_eqToHom&lt;/code&gt; &lt;code&gt;maxHeartbeats 1600000&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/ChangeOfGroup.lean&quot;&gt;Foundations/ChangeOfGroup.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/ChangeOfGroup.lean&quot;&gt;Foundations/ChangeOfGroup.lean&lt;/a&gt; &lt;code&gt;conj_mul&lt;/code&gt; &lt;code&gt;maxHeartbeats 1600000&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionComparison.lean&quot;&gt;Foundations/CompleteResolutionComparison.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionComparisonExplicit.lean&quot;&gt;Foundations/CompleteResolutionComparisonExplicit.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionRestrictedLift.lean&quot;&gt;Foundations/CompleteResolutionRestrictedLift.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionSeam.lean&quot;&gt;Foundations/CompleteResolutionSeam.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionSeamNorm.lean&quot;&gt;Foundations/CompleteResolutionSeamNorm.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/CompleteResolutionTateBridge.lean&quot;&gt;Foundations/CompleteResolutionTateBridge.lean&lt;/a&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt; &lt;i&gt;(file-level)&lt;/i&gt;
+&lt;/li&gt;
+&lt;li&gt;… and 81 more
+&lt;/li&gt;
 &lt;/ul&gt;
-&lt;li&gt;⚠ erw sites added (1):&lt;/li&gt;
+&lt;/li&gt;
+&lt;li&gt;removed: 9 set_option sites, 9 erw sites
+&lt;/li&gt;
+&lt;li&gt;declarations: +9 public, +3 instances · −33 public (in the 114 touched files: 3096 → 3075)
 &lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/2a4af39010eae4106dcad5f4fe3d178175126d9b/CFT/Foundations/Shapiro.lean&quot;&gt;Shapiro.lean&lt;/a&gt; &lt;code&gt;shPhi_naturality&lt;/code&gt; &lt;code&gt;erw [ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;removed: &lt;code&gt;CFT.ProfiniteCohomology.Ipull&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.Ipull_comp&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.Ipull_id&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.Ipull_naturality&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.action_eqToHom_hom&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.cgpc_comp_congr&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.cgpc_congr&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.coeffInfl_refl_eqToHom&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.complex_d&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.const_pull&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.continuousGroupPullbackCochains&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.continuousGroupPullbackCochains_comp&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.continuousGroupPullbackCochains_id&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.continuousGroupPullbackCochains_naturality&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.continuousGroupPullbackCochains_refl_eqToHom&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.d_succ_app&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.fCM&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invRes&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invRes_comp&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invRes_id&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invRes_naturality&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invariantsComplexPullback&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invariantsComplexPullback_comp&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invariantsComplexPullback_id&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invariantsComplexPullback_naturality&lt;/code&gt;, … 8 more
+&lt;/li&gt;
+&lt;li&gt;added: &lt;code&gt;CFT.Foundations.fNegMidMap&lt;/code&gt;, &lt;code&gt;CFT.Foundations.fNegMidMap_coeff&lt;/code&gt;, &lt;code&gt;CFT.Foundations.subCoe_smul&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.coeffInfl_refl_heq&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.heq_of_res_eq&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.map_congr&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.quotHom&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.quotQuotHom&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.quotQuotMap_refl&lt;/code&gt;
+&lt;/li&gt;
 &lt;/ul&gt;
-&lt;li&gt;removed: 9 set_option sites, 10 erw sites&lt;/li&gt;
-&lt;li&gt;declarations: +9 public, +3 instances · −33 public (in the 114 touched files: 3094 → 3073)&lt;/li&gt;
-&lt;ul&gt;
-&lt;li&gt;removed: &lt;code&gt;CFT.ProfiniteCohomology.Ipull&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.Ipull_comp&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.Ipull_id&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.Ipull_naturality&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.action_eqToHom_hom&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.cgpc_comp_congr&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.cgpc_congr&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.coeffInfl_refl_eqToHom&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.complex_d&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.const_pull&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.continuousGroupPullbackCochains&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.continuousGroupPullbackCochains_comp&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.continuousGroupPullbackCochains_id&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.continuousGroupPullbackCochains_naturality&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.continuousGroupPullbackCochains_refl_eqToHom&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.d_succ_app&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.fCM&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invRes&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invRes_comp&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invRes_id&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invRes_naturality&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invariantsComplexPullback&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invariantsComplexPullback_comp&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invariantsComplexPullback_id&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.invariantsComplexPullback_naturality&lt;/code&gt;, … 8 more&lt;/li&gt;
-&lt;li&gt;added: &lt;code&gt;CFT.Foundations.fNegMidMap&lt;/code&gt;, &lt;code&gt;CFT.Foundations.fNegMidMap_coeff&lt;/code&gt;, &lt;code&gt;CFT.Foundations.subCoe_smul&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.coeffInfl_refl_heq&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.heq_of_res_eq&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.map_congr&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.quotHom&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.quotQuotHom&lt;/code&gt;, &lt;code&gt;CFT.ProfiniteCohomology.quotQuotMap_refl&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
@@ -208,33 +241,110 @@
     <published>2026-08-16T21:55:25+08:00</published>
     <author><name>Whysoserioushah</name></author>
     <category term="significant"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/bc6ec4e020fef608746f75f475df6bd21c2eb6f4&quot;&gt;&lt;code&gt;bc6ec4e&lt;/code&gt;&lt;/a&gt; · 2026-08-16 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/2&quot;&gt;PR #2&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/31951205846&quot;&gt;success in 29.5 min&lt;/a&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;bc6ec4e&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/bc6ec4e020fef608746f75f475df6bd21c2eb6f4) · 2026-08-16 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/2&quot;&gt;PR #2&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/31951205846&quot;&gt;success in 29.5 min&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;&lt;b&gt;⚠ 1 set_option added · 84 Lean files · milestone: pre-bump baseline&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 84 (84 Lean) · Lean lines +1186/−782 · other +0/−0&lt;/li&gt;
-&lt;li&gt;debt: set_option 230 → 231 (+1), file-level 10 → 10, erw 179 → 179 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 8,900,000 → 8,900,000&lt;/li&gt;
-&lt;li&gt;⚠ set_option sites added (1):&lt;/li&gt;
+&lt;li&gt;files: 84 (84 Lean) · Lean lines +1186/−782 · other +0/−0
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 230 → 231 (+1), file-level 10 → 10, erw 179 → 179 (±0), sorry 2 → 2 (±0), Σ maxHeartbeats 8,900,000 → 8,900,000
+&lt;/li&gt;
+&lt;li&gt;⚠ set_option sites added (1):
 &lt;ul&gt;
-&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/bc6ec4e020fef608746f75f475df6bd21c2eb6f4/CFT/Foundations/CorestrictionTransfer.lean&quot;&gt;CorestrictionTransfer.lean&lt;/a&gt; &lt;code&gt;include&lt;/code&gt; &lt;code&gt;linter.unusedSectionVars false&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/bc6ec4e020fef608746f75f475df6bd21c2eb6f4/CFT/Foundations/CorestrictionTransfer.lean&quot;&gt;Foundations/CorestrictionTransfer.lean&lt;/a&gt; &lt;code&gt;include&lt;/code&gt; &lt;code&gt;linter.unusedSectionVars false&lt;/code&gt;
+&lt;/li&gt;
 &lt;/ul&gt;
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
-    <title>★ Port CFT.Foundations baseline verbatim from source 4306230c0 — 156 Lean files</title>
+    <title>★ Port CFT.Foundations baseline verbatim from source 4306230c0 — sorry +2; ⚠ 230 set_option added (10 file-level); ⚠ 179 erw added; 156 Lean files</title>
     <link href="https://github.com/mathlib-initiative/CFT_clean/commit/4743cf6826a3d76b632271242b46ac739dd22037" rel="alternate"/>
     <id>tag:github.com,2026:mathlib-initiative/CFT_clean/commit/4743cf6826a3d76b632271242b46ac739dd22037</id>
     <updated>2026-08-16T17:44:45+08:00</updated>
     <published>2026-08-16T17:44:45+08:00</published>
     <author><name>Whysoserioushah</name></author>
     <category term="significant"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/4743cf6826a3d76b632271242b46ac739dd22037&quot;&gt;&lt;code&gt;4743cf6&lt;/code&gt;&lt;/a&gt; · 2026-08-16 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/1&quot;&gt;PR #1&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/31939852454&quot;&gt;success in 33 min&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;&lt;b&gt;156 Lean files&lt;/b&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;4743cf6&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/4743cf6826a3d76b632271242b46ac739dd22037) · 2026-08-16 · &lt;a href=&quot;https://github.com/Whysoserioushah&quot;&gt;Whysoserioushah&lt;/a&gt; · &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/pull/1&quot;&gt;PR #1&lt;/a&gt; · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/31939852454&quot;&gt;success in 33 min&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;b&gt;sorry +2 · ⚠ 230 set_option added (10 file-level) · ⚠ 179 erw added · 156 Lean files&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 157 (156 Lean) · Lean lines +88641/−10 · other +47/−23&lt;/li&gt;
-&lt;li&gt;declarations: +3045 public, +130 instances, +128 private (in the 156 touched files: 0 → 3303)&lt;/li&gt;
+&lt;li&gt;files: 157 (156 Lean) · Lean lines +88641/−10 · other +47/−23
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 0 → 230 (+230), file-level 0 → 10, erw 0 → 179 (+179), sorry 0 → 2 (+2), Σ maxHeartbeats 0 → 8,900,000
+&lt;/li&gt;
+&lt;li&gt;⚠ set_option sites added (230):
 &lt;ul&gt;
-&lt;li&gt;added: &lt;code&gt;CFT.Foundations.AcyclicResolution&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augCorestriction&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augH1CokerIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augHomologyZeroIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augKernelIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augSeamShortComplex&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augSeamShortComplex_shortExact&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augSeamδIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.barAug&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.barAug_apply&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.cochainsRow&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.cochainsToTotal&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.cochainsToTotal_quasiIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.cokernelπ_comp_h1CokerIso_inv&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.cokernelπ_comp_interiorH1CokerIso_inv&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.comparisonBicomplex&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.comparisonHomologyIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.comparisonTotal&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.dimShiftIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.dimShiftIso_hom&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.dimShiftIso_zero_hom&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.fixedPoints&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.fixedPointsAugCol&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.fixedPointsAugCol_f_zero&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.fixedPointsAugCol_quasiIsoAt_zero&lt;/code&gt;, … 3020 more&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;augZZ_les_δ_zero_residual_signed&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;cochainsRow&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;cochainsToTotal&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;cokerIso_naturality_f&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;cokerIso_naturality_g&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;cokerSnakeInput&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;cokernelπ_comp_h1CokerIso_inv&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;fixedPointsHomologyOneIso_naturality&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;fixedPointsToTotal&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;forwardInteriorSnakeIdentity&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;homologyπ_comp_cokerIsoAux_hom&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag&lt;/code&gt; &lt;code&gt;backward.isDefEq.respectTransparency false&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;… and 218 more
+&lt;/li&gt;
 &lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;⚠ erw sites added (179):
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;cochainsRow&lt;/code&gt; &lt;code&gt;erw [← NatTrans.comp_app, ← Functor.map_comp, R.aug_comp, Functor.map_zero]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;cochainsToTotal&lt;/code&gt; &lt;code&gt;erw [← NatTrans.comp_app, ← Functor.map_comp, R.aug_comp, Functor.map_zero]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;fixedPointsHomologyZeroIso_naturality&lt;/code&gt; &lt;code&gt;erw [S.R₃.homologyπ_fixedPointsHomologyZeroIso_hom_aug,&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;homologyπ_augHomologyZeroIso_hom_aug&lt;/code&gt; &lt;code&gt;erw [haug]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;homologyπ_fixedPointsHomologyZeroIso_hom_aug&lt;/code&gt; &lt;code&gt;erw [PreservesKernel.iso_inv_ι]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;δ_naturality_succ_succ_interiorH1Coker&lt;/code&gt; &lt;code&gt;erw [Category.assoc, S.π_seamCorestriction_comp_δ_coker m]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/AcyclicResolution.lean&quot;&gt;Foundations/AcyclicResolution.lean&lt;/a&gt; &lt;code&gt;δ_naturality_succ_succ_interiorH1Coker&lt;/code&gt; &lt;code&gt;erw [reassoc_of% hles]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/ChangeOfGroup.lean&quot;&gt;Foundations/ChangeOfGroup.lean&lt;/a&gt; &lt;code&gt;conj_mul&lt;/code&gt; &lt;code&gt;erw [hom_eqToHom_res_apply, hom_eqToHom_incl_apply]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/CompleteResolutionComparisonExplicit.lean&quot;&gt;Foundations/CompleteResolutionComparisonExplicit.lean&lt;/a&gt; &lt;code&gt;coaugmentation_comp_fNegNegOne&lt;/code&gt; &lt;code&gt;erw [coaug_dualXIso_one G, coaug_dualXIso_one ↥H]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/CompleteResolutionComparisonExplicit.lean&quot;&gt;Foundations/CompleteResolutionComparisonExplicit.lean&lt;/a&gt; &lt;code&gt;fPos&lt;/code&gt; &lt;code&gt;erw [Rep.standardComplex.d_apply, Rep.standardComplex.d_apply]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/CompleteResolutionComparisonExplicit.lean&quot;&gt;Foundations/CompleteResolutionComparisonExplicit.lean&lt;/a&gt; &lt;code&gt;fPos&lt;/code&gt; &lt;code&gt;erw [Rep.standardComplex.d_of, Rep.standardComplex.d_of, map_sum]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/CompleteResolutionComparisonExplicit.lean&quot;&gt;Foundations/CompleteResolutionComparisonExplicit.lean&lt;/a&gt; &lt;code&gt;fPos&lt;/code&gt; &lt;code&gt;erw [fPosComponent_hom_single]&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;… and 167 more
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;⚠ sorry sites added (2):
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/CompleteStandardHomIntertwiner.lean&quot;&gt;Foundations/CompleteStandardHomIntertwiner.lean&lt;/a&gt; &lt;code&gt;completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual&lt;/code&gt; 
+&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/blob/4743cf6826a3d76b632271242b46ac739dd22037/CFT/Foundations/ExtensionClassification.lean&quot;&gt;Foundations/ExtensionClassification.lean&lt;/a&gt; &lt;code&gt;nonempty_continuousNormalizedSection_of_finite_kernel&lt;/code&gt; 
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;declarations: +3045 public, +132 instances, +128 private (in the 156 touched files: 0 → 3305)
+&lt;ul&gt;
+&lt;li&gt;added: &lt;code&gt;CFT.Foundations.AcyclicResolution&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augCorestriction&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augH1CokerIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augHomologyZeroIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augKernelIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augSeamShortComplex&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augSeamShortComplex_shortExact&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.augSeamδIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.barAug&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.barAug_apply&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.cochainsRow&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.cochainsToTotal&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.cochainsToTotal_quasiIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.cokernelπ_comp_h1CokerIso_inv&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.cokernelπ_comp_interiorH1CokerIso_inv&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.comparisonBicomplex&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.comparisonHomologyIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.comparisonTotal&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.dimShiftIso&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.dimShiftIso_hom&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.dimShiftIso_zero_hom&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.fixedPoints&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.fixedPointsAugCol&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.fixedPointsAugCol_f_zero&lt;/code&gt;, &lt;code&gt;CFT.Foundations.AcyclicResolution.fixedPointsAugCol_quasiIsoAt_zero&lt;/code&gt;, … 3020 more
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
@@ -245,9 +355,12 @@
     <published>2026-08-16T09:03:24Z</published>
     <author><name>Whysoserioushah</name></author>
     <category term="quiet"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/5d3922d90df9c27c99286e6058477d6c918873f2&quot;&gt;&lt;code&gt;5d3922d&lt;/code&gt;&lt;/a&gt; · 2026-08-16 · Whysoserioushah · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/31938035215&quot;&gt;success in 3.5 min&lt;/a&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;5d3922d&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/5d3922d90df9c27c99286e6058477d6c918873f2) · 2026-08-16 · Whysoserioushah · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/31938035215&quot;&gt;success in 3.5 min&lt;/a&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 1 (0 Lean) · Lean lines +0/−0 · other +1/−1&lt;/li&gt;
+&lt;li&gt;files: 1 (0 Lean) · Lean lines +0/−0 · other +1/−1
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 0 → 0 (±0), file-level 0 → 0, erw 0 → 0 (±0), sorry 0 → 0 (±0), Σ maxHeartbeats 0 → 0
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
@@ -258,9 +371,12 @@
     <published>2026-08-16T08:55:09Z</published>
     <author><name>Whysoserioushah</name></author>
     <category term="quiet"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/93721bba4142acf443eca0024df75e4f83a2cc6c&quot;&gt;&lt;code&gt;93721bb&lt;/code&gt;&lt;/a&gt; · 2026-08-16 · Whysoserioushah · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/31937806373&quot;&gt;success in 3.7 min&lt;/a&gt;&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;93721bb&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/93721bba4142acf443eca0024df75e4f83a2cc6c) · 2026-08-16 · Whysoserioushah · CI &lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/actions/runs/31937806373&quot;&gt;success in 3.7 min&lt;/a&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 1 (0 Lean) · Lean lines +0/−0 · other +56/−0&lt;/li&gt;
+&lt;li&gt;files: 1 (0 Lean) · Lean lines +0/−0 · other +56/−0
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 0 → 0 (±0), file-level 0 → 0, erw 0 → 0 (±0), sorry 0 → 0 (±0), Σ maxHeartbeats 0 → 0
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
   <entry>
@@ -271,12 +387,17 @@
     <published>2026-08-16T08:51:15Z</published>
     <author><name>Whysoserioushah</name></author>
     <category term="significant"/>
-    <content type="html">&lt;p&gt;&lt;a href=&quot;https://github.com/mathlib-initiative/CFT_clean/commit/c0d88050cfa816f9a7f96ce5b0460771e1e2a48b&quot;&gt;&lt;code&gt;c0d8805&lt;/code&gt;&lt;/a&gt; · 2026-08-16 · Whysoserioushah&lt;/p&gt;
+    <content type="html">&lt;p&gt;[&lt;code&gt;c0d8805&lt;/code&gt;](https://github.com/mathlib-initiative/CFT_clean/commit/c0d88050cfa816f9a7f96ce5b0460771e1e2a48b) · 2026-08-16 · Whysoserioushah&lt;/p&gt;
 &lt;p&gt;&lt;b&gt;toolchain ∅ → v4.31.0 · Mathlib bump ∅ → fabf563a&lt;/b&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;files: 6 (1 Lean) · Lean lines +10/−0 · other +192/−0&lt;/li&gt;
-&lt;li&gt;toolchain: &lt;code&gt;∅&lt;/code&gt; → &lt;code&gt;leanprover/lean4:v4.31.0&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;Mathlib: &lt;code&gt;∅&lt;/code&gt; → &lt;a href=&quot;https://github.com/leanprover-community/mathlib4/commit/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f&quot;&gt;&lt;code&gt;fabf563a7c&lt;/code&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;files: 6 (1 Lean) · Lean lines +10/−0 · other +192/−0
+&lt;/li&gt;
+&lt;li&gt;toolchain: &lt;code&gt;∅&lt;/code&gt; → &lt;code&gt;leanprover/lean4:v4.31.0&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;Mathlib: &lt;code&gt;∅&lt;/code&gt; → [&lt;code&gt;fabf563a7c&lt;/code&gt;](https://github.com/leanprover-community/mathlib4/commit/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f)
+&lt;/li&gt;
+&lt;li&gt;debt: set_option 0 → 0 (±0), file-level 0 → 0, erw 0 → 0 (±0), sorry 0 → 0 (±0), Σ maxHeartbeats 0 → 0
+&lt;/li&gt;
 &lt;/ul&gt;</content>
   </entry>
 </feed>

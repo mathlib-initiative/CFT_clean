@@ -1,0 +1,489 @@
+{
+ "conclusion": "success",
+ "date": "2026-08-17T12:46:02+08:00",
+ "elapsed": 1229.2,
+ "expected_modules": 156,
+ "full": true,
+ "modules": {
+  "CFT": {
+   "wall": 1.4
+  },
+  "CFT.Foundations": {
+   "wall": 1.6
+  },
+  "CFT.Foundations.AcyclicResolution": {
+   "wall": 152.0
+  },
+  "CFT.Foundations.Annihilation": {
+   "wall": 6.7
+  },
+  "CFT.Foundations.ChainComplexConnect": {
+   "wall": 2.7
+  },
+  "CFT.Foundations.ChainComplexConnectHomotopy": {
+   "wall": 3.2
+  },
+  "CFT.Foundations.ChangeCompat": {
+   "wall": 122.0
+  },
+  "CFT.Foundations.ChangeOfGroup": {
+   "wall": 123.0
+  },
+  "CFT.Foundations.CochainComplex": {
+   "wall": 15.0
+  },
+  "CFT.Foundations.CohomologyGroupIso": {
+   "wall": 3.4
+  },
+  "CFT.Foundations.CohomologyUniverseTransfer": {
+   "wall": 2.9
+  },
+  "CFT.Foundations.CompleteResolution": {
+   "wall": 2.4
+  },
+  "CFT.Foundations.CompleteResolutionComparison": {
+   "wall": 13.0
+  },
+  "CFT.Foundations.CompleteResolutionComparisonExplicit": {
+   "wall": 11.0
+  },
+  "CFT.Foundations.CompleteResolutionInstances": {
+   "wall": 2.2
+  },
+  "CFT.Foundations.CompleteResolutionInstancesRestricted": {
+   "wall": 3.0
+  },
+  "CFT.Foundations.CompleteResolutionRestrictedLift": {
+   "wall": 24.0
+  },
+  "CFT.Foundations.CompleteResolutionSeam": {
+   "wall": 3.2
+  },
+  "CFT.Foundations.CompleteResolutionSeamExact": {
+   "wall": 2.9
+  },
+  "CFT.Foundations.CompleteResolutionSeamNorm": {
+   "wall": 3.5
+  },
+  "CFT.Foundations.CompleteResolutionTateBridge": {
+   "wall": 13.0
+  },
+  "CFT.Foundations.CompleteResolutionTateBridgeCoind": {
+   "wall": 11.0
+  },
+  "CFT.Foundations.CompleteResolutionTateBridgeCoindNegOne": {
+   "wall": 3.3
+  },
+  "CFT.Foundations.CompleteResolutionTateBridgeGroupIso": {
+   "wall": 3.0
+  },
+  "CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel": {
+   "wall": 43.0
+  },
+  "CFT.Foundations.CompleteResolutionTateBridgeNegOne": {
+   "wall": 5.3
+  },
+  "CFT.Foundations.CompleteResolutionTateBridgeZero": {
+   "wall": 6.1
+  },
+  "CFT.Foundations.CompleteResolutionUniqueness": {
+   "wall": 4.3
+  },
+  "CFT.Foundations.CompleteStandardBarComparison": {
+   "wall": 3.0
+  },
+  "CFT.Foundations.CompleteStandardComplex": {
+   "wall": 2.0
+  },
+  "CFT.Foundations.CompleteStandardComplexContractible": {
+   "wall": 4.3
+  },
+  "CFT.Foundations.CompleteStandardComplexFree": {
+   "wall": 2.6
+  },
+  "CFT.Foundations.CompleteStandardComplexGroupIso": {
+   "wall": 10.0
+  },
+  "CFT.Foundations.CompleteStandardComplexRelabelIso": {
+   "wall": 4.6
+  },
+  "CFT.Foundations.CompleteStandardHomBarComparison": {
+   "wall": 3.4
+  },
+  "CFT.Foundations.CompleteStandardHomConnectData": {
+   "wall": 4.3
+  },
+  "CFT.Foundations.CompleteStandardHomCrossConnectData": {
+   "wall": 10.0
+  },
+  "CFT.Foundations.CompleteStandardHomIntertwiner": {
+   "wall": 55.0
+  },
+  "CFT.Foundations.CompleteStandardHomologyIsoGroupHomology": {
+   "wall": 3.1
+  },
+  "CFT.Foundations.CompleteStandardHomologyIsoGroupHomologyNaturality": {
+   "wall": 2.3
+  },
+  "CFT.Foundations.CompleteStandardTensorHomDualityComplex": {
+   "wall": 2.3
+  },
+  "CFT.Foundations.CompleteStandardTermHomTensorDuality": {
+   "wall": 4.1
+  },
+  "CFT.Foundations.ContinuousExtensionClass": {
+   "wall": 10.0
+  },
+  "CFT.Foundations.Corestriction": {
+   "wall": 12.0
+  },
+  "CFT.Foundations.CorestrictionBar": {
+   "wall": 4.9
+  },
+  "CFT.Foundations.CorestrictionDimensionShift": {
+   "wall": 7.4
+  },
+  "CFT.Foundations.CorestrictionHomotopy": {
+   "wall": 2.5
+  },
+  "CFT.Foundations.CorestrictionResolution": {
+   "wall": 116.0
+  },
+  "CFT.Foundations.CorestrictionResolutionMap": {
+   "wall": 5.4
+  },
+  "CFT.Foundations.CorestrictionShapiroCochain": {
+   "wall": 8.1
+  },
+  "CFT.Foundations.CorestrictionTransfer": {
+   "wall": 6.6
+  },
+  "CFT.Foundations.CorestrictionTransferAssembly": {
+   "wall": 6.4
+  },
+  "CFT.Foundations.CorestrictionTransferShapiro": {
+   "wall": 2.5
+  },
+  "CFT.Foundations.DiagonalHomEquivComp": {
+   "wall": 3.0
+  },
+  "CFT.Foundations.DimensionShift": {
+   "wall": 52.0
+  },
+  "CFT.Foundations.DimensionShiftFunctor": {
+   "wall": 3.1
+  },
+  "CFT.Foundations.DoubleCoset": {
+   "wall": 8.2
+  },
+  "CFT.Foundations.DualStandardComplex": {
+   "wall": 3.8
+  },
+  "CFT.Foundations.DualStandardComplexDifferential": {
+   "wall": 3.8
+  },
+  "CFT.Foundations.DualStandardComplexGroupIso": {
+   "wall": 8.8
+  },
+  "CFT.Foundations.DualStandardComplexRelabelIso": {
+   "wall": 4.0
+  },
+  "CFT.Foundations.ExtResolutionComparison": {
+   "wall": 2.0
+  },
+  "CFT.Foundations.ExtensionClassification": {
+   "wall": 28.0
+  },
+  "CFT.Foundations.FinAppendContractNth": {
+   "wall": 3.7
+  },
+  "CFT.Foundations.FiniteRepZeroModel": {
+   "wall": 3.0
+  },
+  "CFT.Foundations.FiniteRepZeroModelCochain": {
+   "wall": 6.4
+  },
+  "CFT.Foundations.FiniteRepZeroModelTate": {
+   "wall": 9.6
+  },
+  "CFT.Foundations.GroupCohomologyIsoComparison": {
+   "wall": 2.9
+  },
+  "CFT.Foundations.GroupHomologyIsoChangeOfResolution": {
+   "wall": 2.4
+  },
+  "CFT.Foundations.GroupHomologyIsoComparison": {
+   "wall": 3.5
+  },
+  "CFT.Foundations.HMinusTwo": {
+   "wall": 9.8
+  },
+  "CFT.Foundations.HMinusTwoNaturality": {
+   "wall": 28.0
+  },
+  "CFT.Foundations.HomologyDimensionShift": {
+   "wall": 2.5
+  },
+  "CFT.Foundations.HomologyDimensionShiftRes": {
+   "wall": 2.6
+  },
+  "CFT.Foundations.HomologyGroupIso": {
+   "wall": 3.0
+  },
+  "CFT.Foundations.HomologyGroupIsoBase": {
+   "wall": 3.4
+  },
+  "CFT.Foundations.HomologyIsoOpRestrictedStandardDuality": {
+   "wall": 3.8
+  },
+  "CFT.Foundations.HomologyIsoOpRestrictedStandardSeam": {
+   "wall": 2.7
+  },
+  "CFT.Foundations.HomologyRestrictionShapiroDegreeOne": {
+   "wall": 3.5
+  },
+  "CFT.Foundations.HomologyRestrictionShapiroStandardBridge": {
+   "wall": 3.7
+  },
+  "CFT.Foundations.HomologyRestrictionShapiroStandardResolution": {
+   "wall": 3.8
+  },
+  "CFT.Foundations.IhomShortExact": {
+   "wall": 6.1
+  },
+  "CFT.Foundations.Induced": {
+   "wall": 14.0
+  },
+  "CFT.Foundations.InflationRestriction": {
+   "wall": 123.0
+  },
+  "CFT.Foundations.InflationRestrictionGroupChange": {
+   "wall": 121.0
+  },
+  "CFT.Foundations.InvariantsIhom": {
+   "wall": 3.3
+  },
+  "CFT.Foundations.LongExactSequence": {
+   "wall": 8.8
+  },
+  "CFT.Foundations.LowDegree": {
+   "wall": 1.9
+  },
+  "CFT.Foundations.NormKernelChangeOfGroup": {
+   "wall": 5.8
+  },
+  "CFT.Foundations.PNilpotent": {
+   "wall": 4.5
+  },
+  "CFT.Foundations.RestrictedFree": {
+   "wall": 3.5
+  },
+  "CFT.Foundations.RestrictedOpHomDualityDegNegTwoPresentation": {
+   "wall": 2.4
+  },
+  "CFT.Foundations.RestrictedStandardComplex": {
+   "wall": 2.9
+  },
+  "CFT.Foundations.RestrictionHomologySequenceDelta": {
+   "wall": 3.2
+  },
+  "CFT.Foundations.Shapiro": {
+   "wall": 87.0
+  },
+  "CFT.Foundations.ShapiroCoindMatch": {
+   "wall": 2.3
+  },
+  "CFT.Foundations.ShapiroGlue": {
+   "wall": 43.0
+  },
+  "CFT.Foundations.ShapiroGlueHomology": {
+   "wall": 4.8
+  },
+  "CFT.Foundations.ShapiroHomologyIsoOpCancel": {
+   "wall": 2.4
+  },
+  "CFT.Foundations.ShapiroHomologyIsoOpCancelUp": {
+   "wall": 3.8
+  },
+  "CFT.Foundations.ShapiroIndIsoFold": {
+   "wall": 4.8
+  },
+  "CFT.Foundations.ShapiroNaturalityCore": {
+   "wall": 4.4
+  },
+  "CFT.Foundations.ShapiroNaturalityCoreComplete": {
+   "wall": 3.4
+  },
+  "CFT.Foundations.ShapiroResidual": {
+   "wall": 5.3
+  },
+  "CFT.Foundations.ShapiroRestrictedHomConnectData": {
+   "wall": 3.1
+  },
+  "CFT.Foundations.ShapiroStdBarMatch": {
+   "wall": 8.5
+  },
+  "CFT.Foundations.ShapiroStdBarReshape": {
+   "wall": 3.5
+  },
+  "CFT.Foundations.ShapiroStdChangeOfGroup": {
+   "wall": 4.0
+  },
+  "CFT.Foundations.ShapiroThetaStdPresentation": {
+   "wall": 9.4
+  },
+  "CFT.Foundations.ShapiroThetaStdReindex": {
+   "wall": 4.3
+  },
+  "CFT.Foundations.ShapiroUnitBridge": {
+   "wall": 19.0
+  },
+  "CFT.Foundations.StandardBarGroupCohomologyIso": {
+   "wall": 2.0
+  },
+  "CFT.Foundations.StandardBarGroupHomologyIso": {
+   "wall": 2.2
+  },
+  "CFT.Foundations.StandardComplexGroupIso": {
+   "wall": 5.8
+  },
+  "CFT.Foundations.StandardResolution": {
+   "wall": 13.0
+  },
+  "CFT.Foundations.SubtypeBarComparison": {
+   "wall": 12.0
+  },
+  "CFT.Foundations.Sylow": {
+   "wall": 9.1
+  },
+  "CFT.Foundations.SylowTransfer": {
+   "wall": 2.7
+  },
+  "CFT.Foundations.Tate": {
+   "wall": 26.0
+  },
+  "CFT.Foundations.TateChangeOfGroup": {
+   "wall": 89.0
+  },
+  "CFT.Foundations.TateConnectingRepr": {
+   "wall": 2.5
+  },
+  "CFT.Foundations.TateConnectingReprNeg": {
+   "wall": 21.0
+  },
+  "CFT.Foundations.TateConnectingReprNegGeneral": {
+   "wall": 11.0
+  },
+  "CFT.Foundations.TateConnectingReprNegGeneralClass": {
+   "wall": 14.0
+  },
+  "CFT.Foundations.TateConnectingReprNegSeam": {
+   "wall": 4.8
+  },
+  "CFT.Foundations.TateConnectingReprNegTwo": {
+   "wall": 20.0
+  },
+  "CFT.Foundations.TateCorGroupIso": {
+   "wall": 35.0
+  },
+  "CFT.Foundations.TateCorHomComplexRelabel": {
+   "wall": 12.0
+  },
+  "CFT.Foundations.TateCorNaturality": {
+   "wall": 12.0
+  },
+  "CFT.Foundations.TateCorRestrictedRelabel": {
+   "wall": 5.4
+  },
+  "CFT.Foundations.TateGroupCohomologyDelta": {
+   "wall": 6.6
+  },
+  "CFT.Foundations.TateGroupHomologyDelta": {
+   "wall": 27.0
+  },
+  "CFT.Foundations.TateGroupIso": {
+   "wall": 8.0
+  },
+  "CFT.Foundations.TateGroupIsoNegOne": {
+   "wall": 1.6
+  },
+  "CFT.Foundations.TateNegHomology": {
+   "wall": 2.4
+  },
+  "CFT.Foundations.TateNegModel": {
+   "wall": 17.0
+  },
+  "CFT.Foundations.TateResCorBridge": {
+   "wall": 32.0
+  },
+  "CFT.Foundations.TotalComplexAssembly": {
+   "wall": 47.0
+  },
+  "CFT.Foundations.TotalComplexQuasiIso": {
+   "wall": 25.0
+  },
+  "CFT.Foundations.Transfer": {
+   "wall": 60.0
+  },
+  "CFT.HomologicalAlgebra.HomologyIsoSc": {
+   "wall": 12.0
+  },
+  "CFT.ProfiniteCohomology.ContinuousCochain": {
+   "wall": 9.8
+  },
+  "CFT.ProfiniteCohomology.Deflation": {
+   "wall": 144.0
+  },
+  "CFT.ProfiniteCohomology.FiniteLayerCocone": {
+   "wall": 35.0
+  },
+  "CFT.ProfiniteCohomology.FiniteLayers": {
+   "wall": 3.2
+  },
+  "CFT.ProfiniteCohomology.Homology": {
+   "wall": 2.2
+  },
+  "CFT.ProfiniteCohomology.HomologyColimit": {
+   "wall": 6.7
+  },
+  "CFT.ProfiniteCohomology.HomologyConnecting": {
+   "wall": 2.5
+  },
+  "CFT.ProfiniteCohomology.Inflation": {
+   "wall": 16.0
+  },
+  "CFT.ProfiniteCohomology.ModifiedHomologyZero": {
+   "wall": 3.1
+  },
+  "CFT.ProfiniteCohomology.NegativeStandardComplex": {
+   "wall": 5.1
+  },
+  "CFT.ProfiniteCohomology.TateCohomologyZero": {
+   "wall": 3.1
+  },
+  "CFT.ProfiniteCohomology.TateCohomologyZeroNat": {
+   "wall": 12.0
+  },
+  "CFT.ProfiniteCohomology.TateNegOneCoeffNaturality": {
+   "wall": 4.9
+  },
+  "CFT.ProfiniteCohomology.TateNegOneNaturality": {
+   "wall": 9.4
+  },
+  "CFT.ProfiniteCohomology.TopologicalModels": {
+   "wall": 2.8
+  }
+ },
+ "run_id": 31995601610,
+ "run_url": "https://github.com/mathlib-initiative/CFT_clean/actions/runs/31995601610",
+ "runner": "ubuntu-latest",
+ "sha": "2a4af39010eae4106dcad5f4fe3d178175126d9b",
+ "short": "2a4af39",
+ "source": "ci",
+ "totals": {
+  "cpu_sum": null,
+  "maxrss_max_kb": null,
+  "modules": 156,
+  "wall_sum": 2407.2
+ }
+}

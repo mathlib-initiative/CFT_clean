@@ -115,6 +115,12 @@
       "commit": "21e1f6e",
       "date": "2026-08-25",
       "note": "97 of 590 scoped flags removed mechanically; 3 rejected for statement drift"
+    },
+    {
+      "label": "Mathlib bb682550 bump",
+      "commit": "9f225bd",
+      "date": "2026-08-25",
+      "note": "v4.34.0-rc2 + Mathlib bb682550 (218 commits); zero source edits, counts flat"
     }
   ]
 }

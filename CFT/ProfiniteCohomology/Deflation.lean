@@ -316,7 +316,7 @@ theorem coinflationHomology_comp :
   rw [coinflationHomology_eq, coinflationHomology_eq, coinflationHomology_eq,
     groupHomologyIsoOfCompatiblePair_hom, ← groupHomology.map_comp,
     ← groupHomology.map_comp]
-  refine groupHomology_map_hom_congr ?_ _ _ ?_ n
+  refine groupHomology.map_congr ?_ ?_ n
   · rw [MonoidHom.comp_assoc]
     exact infTransEquiv_comp_mk'_mk' W V h
   · refine LinearMap.ext fun x => ?_
@@ -2707,7 +2707,7 @@ by the bridge lemma).
 
 Proof (deferred): fold every factor to a single `groupHomology.map`
 (`deflationHomology_as_map` + `groupHomology.map_comp`), then close with
-`groupHomology_map_hom_congr`, matching the composite group homomorphism
+`groupHomology.map_congr`, matching the composite group homomorphism
 (Noether's third-isomorphism collapse `mk'` / `QuotientGroup.quotientQuotientEquivQuotient`
 coherence across
 the two layers) and the composite coefficient morphism (three-layer norm
@@ -2742,11 +2742,11 @@ theorem deflationHomology_comp_layer (n : ℕ) [NeZero n] :
   -- Fold each `deflationHomology` factor to a single `groupHomology.map`
   -- (`deflationHomology_as_map`), then fuse all `groupHomology.map` factors on
   -- each side with `← groupHomology.map_comp` and close by
-  -- `groupHomology_map_hom_congr`.
+  -- `groupHomology.map_congr`.
   rw [deflationHomology_as_map, deflationHomology_as_map, deflationHomology_as_map,
     ← groupHomology.map_comp, ← groupHomology.map_comp, ← groupHomology.map_comp,
     ← groupHomology.map_comp]
-  refine groupHomology_map_hom_congr ?_ _ _ ?_ n
+  refine groupHomology.map_congr ?_ ?_ n
   · -- Group-hom compatibility: the two-layer third-isomorphism collapse
     -- `QuotientGroup.quotientQuotientEquivQuotient V U ∘ mk'(U/V) ∘
     -- QuotientGroup.quotientQuotientEquivQuotient W V ∘ mk'(V/W)`
@@ -3260,7 +3260,7 @@ theorem deflationHomology_bot_layer_collapse (n : ℕ) [NeZero n] :
         ≫ deflationHomology A X n := by
   rw [deflationHomology_as_map, deflationHomology_as_map,
     ← groupHomology.map_comp, ← groupHomology.map_comp]
-  refine groupHomology_map_hom_congr ?_ _ _ ?_ n
+  refine groupHomology.map_congr ?_ ?_ n
   · -- Group-hom compatibility `e ∘ mk'(X/⊥) = mk' X ∘ quotientBot`.
     refine MonoidHom.ext fun x => ?_
     induction x using QuotientGroup.induction_on with
@@ -3612,7 +3612,7 @@ theorem deflationHomology_comp :
   rw [← Category.assoc, Iso.comp_inv_eq, groupHomologyIsoOfCompatiblePair_hom,
     deflationHomology_as_map, deflationHomology_as_map, deflationHomology_as_map,
     ← groupHomology.map_comp, ← groupHomology.map_comp]
-  refine groupHomology_map_hom_congr ?_ _ _ ?_ n
+  refine groupHomology.map_congr ?_ ?_ n
   · -- Group-hom compatibility: `mk'(V/W) ∘ mk'W = e.symm ∘ mk'V`.
     ext x
     have hkey := DFunLike.congr_fun (infTransEquiv_comp_mk'_mk' W V h) x
@@ -3725,7 +3725,7 @@ theorem coinflationHomology_thirdIso_naturality (n : ℕ) :
           (hVU.trans hUW)).toMonoidHom
             (infCoinvCoeffIso A V W (hVU.trans hUW)).inv n := by
   simp only [coinflationHomology_eq, ← groupHomology.map_comp]
-  refine groupHomology_map_hom_congr ?_ _ _ ?_ n
+  refine groupHomology.map_congr ?_ ?_ n
   · -- Group-hom compatibility: both composites collapse `(G/V)/(U/V)` to `G/W`.
     ext g
     simp [MonoidHom.comp_apply, QuotientGroup.mk'_apply,
@@ -3748,7 +3748,7 @@ This is the coefficient-level content of the `(groupHomology.functor …).map
 (coeffNorm …)` factors of `deflationHomology_thirdIso_naturality`.  After folding
 the two routes of that homology square into single `groupHomology.map`s (via
 `deflationHomology_as_map` and `groupHomology.map_comp`) and applying
-`groupHomology_map_hom_congr`, the group-homomorphism side is Noether's third
+`groupHomology.map_congr`, the group-homomorphism side is Noether's third
 isomorphism collapse and the coefficient side is exactly the equality below: the
 single layer coefficient norm `N_{W/U}` computed over `G` (on the third-iso image
 `(A^V)^{U/V} ≅ A^U` of `z`) agrees, on underlying vectors, with the single layer
@@ -3856,7 +3856,7 @@ theorem deflationHomology_thirdIso_naturality (n : ℕ) [NeZero n] :
   rw [deflationHomology_as_map, deflationHomology_as_map,
     ← groupHomology.map_comp, ← groupHomology.map_comp,
     ← groupHomology.map_comp, ← groupHomology.map_comp]
-  refine groupHomology_map_hom_congr ?_ _ _ ?_ n
+  refine groupHomology.map_congr ?_ ?_ n
   · ext g
     simp [MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.quotientQuotientEquivQuotient,
@@ -4122,18 +4122,6 @@ core (`HOM`) out of which the degree `i ≤ -2` clause of
 `deflationTransportIso_hom_comp_tateNegIsoHomology`).
 -/
 
-/-- **Homology analogue of `Foundations.map_hom_congr`.** If two group
-homomorphisms are equal and two coefficient morphisms have equal underlying
-linear maps, the induced maps on group homology agree. -/
-theorem mapHomology_hom_congr {k : Type u} [CommRing k] {H₁ H₂ : Type u}
-    [Group H₁] [Group H₂] {B : Rep k H₁} {C : Rep k H₂} {f₁ f₂ : H₁ →* H₂}
-    (hf : f₁ = f₂) (φ : B ⟶ Rep.res f₁ C) (ψ : B ⟶ Rep.res f₂ C)
-    (hφ : φ.hom.toLinearMap = ψ.hom.toLinearMap) (n : ℕ) :
-    groupHomology.map f₁ φ n = groupHomology.map f₂ ψ n := by
-  subst hf
-  exact congrArg (fun θ => groupHomology.map f₁ θ n)
-    (Rep.hom_ext (Representation.IntertwiningMap.ext hφ))
-
 -- The trivial-layer HOM identity needs only the finiteness of the layer
 -- quotient `G ⧸ U` and of the trivial layer subgroup `quotOfQuot U U`, *not*
 -- of the ambient group `G`; taking these as hypotheses (rather than deriving
@@ -4194,7 +4182,7 @@ Proof: fold the three `groupHomology.map` factors into a single one via
 on underlying vectors (the norm over `⊥` is the identity,
 `normEndo_quotOfQuot_self`, and the coinvariant/invariant/third-iso
 identifications are all the identity on underlying vectors of `A`), so
-`mapHomology_hom_congr` + `groupHomology.map_id` collapse it to `𝟙`. -/
+`groupHomology.map_congr` + `groupHomology.map_id` collapse it to `𝟙`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, homology core)
 lemma deflationHomology_quotOfQuot_self_transport (n : ℕ) :
     deflationHomology (Rep.quotientToInvariants A U) (quotOfQuot (U : Subgroup G)
@@ -4218,11 +4206,11 @@ lemma deflationHomology_quotOfQuot_self_transport (n : ℕ) :
   -- Fold the three `groupHomology.map` factors into a single one.
   rw [← groupHomology.map_comp, ← groupHomology.map_comp]
   -- The folded group hom is the identity and the folded coefficient map is the
-  -- identity on underlying vectors, so `mapHomology_hom_congr` + `map_id` finish.
-  refine (mapHomology_hom_congr (B := Rep.quotientToInvariants A U)
-    (C := Rep.quotientToInvariants A U)
-      (f₂ := MonoidHom.id (G ⧸ U))
-      ?hf _ (𝟙 (Rep.quotientToInvariants A U)) ?hφ n).trans (groupHomology.map_id
+  -- identity on underlying vectors, so `groupHomology.map_congr` + `map_id` finish.
+  refine (groupHomology.map_congr (A := Rep.quotientToInvariants A U)
+    (B := Rep.quotientToInvariants A U)
+      (g := MonoidHom.id (G ⧸ U))
+      ?hf (ψ := (𝟙 (Rep.quotientToInvariants A U))) ?hφ n).trans (groupHomology.map_id
         (A := Rep.quotientToInvariants A U) n)
   case hf =>
     -- `e ∘ (id ∘ mk'(U/U)) = id` on `G/U` (`infTransEquiv_self_comp_mk'`).
@@ -4704,7 +4692,7 @@ theorem deflationHomology_thirdIso_naturality_profinite (n : ℕ) [NeZero n] :
   rw [deflationHomology_as_map, deflationHomology_as_map,
     ← groupHomology.map_comp, ← groupHomology.map_comp,
     ← groupHomology.map_comp, ← groupHomology.map_comp]
-  refine groupHomology_map_hom_congr ?_ _ _ ?_ n
+  refine groupHomology.map_congr ?_ ?_ n
   · ext g
     simp [MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.quotientQuotientEquivQuotient,
@@ -4830,18 +4818,6 @@ section GroupHomologyDeltaMapNaturality
 
 variable {k : Type u} [CommRing k]
 
-/-- **Chain-level congruence for `groupHomology.chainsMap`.** Two `chainsMap`s
-along equal group homomorphisms whose coefficient morphisms have equal underlying
-linear maps agree.  The chain-level analogue of `groupHomology_map_hom_congr`. -/
-theorem chainsMap_hom_congr {G' H' : Type u} [Group G'] [Group H']
-    {A' : Rep k G'} {B' : Rep k H'} {f₁ f₂ : G' →* H'} (hf : f₁ = f₂)
-    (φ : A' ⟶ Rep.res f₁ B') (ψ : A' ⟶ Rep.res f₂ B')
-    (hφ : φ.hom.toLinearMap = ψ.hom.toLinearMap) :
-    groupHomology.chainsMap f₁ φ = groupHomology.chainsMap f₂ ψ := by
-  subst hf
-  refine HomologicalComplex.hom_ext _ _ (fun i => ?_)
-  simp only [groupHomology.chainsMap_f, hφ]
-
 /-- **`(φ, f)`-naturality of the group-homology connecting map.** For a group
 homomorphism `f : G →* H`, short exact sequences `S` over `G` and `S'` over `H`,
 and a family of coefficient morphisms `φᵢ : S.Xᵢ ⟶ Res(f)(S'.Xᵢ)` that commute
@@ -4873,7 +4849,7 @@ theorem groupHomology_map_δ_naturality {G H : Type u} [Group G] [Group H]
           = groupHomology.chainsMap (MonoidHom.id G) S.f
             ≫ groupHomology.chainsMap f φ₂
         rw [← groupHomology.chainsMap_comp, ← groupHomology.chainsMap_comp]
-        refine chainsMap_hom_congr ?_ _ _ ?_
+        refine groupHomology.chainsMap_congr ?_ ?_
         · rw [MonoidHom.id_comp, MonoidHom.comp_id]
         · rw [← hf]; rfl
       comm₂₃ := by
@@ -4882,7 +4858,7 @@ theorem groupHomology_map_δ_naturality {G H : Type u} [Group G] [Group H]
           = groupHomology.chainsMap (MonoidHom.id G) S.g
             ≫ groupHomology.chainsMap f φ₃
         rw [← groupHomology.chainsMap_comp, ← groupHomology.chainsMap_comp]
-        refine chainsMap_hom_congr ?_ _ _ ?_
+        refine groupHomology.chainsMap_congr ?_ ?_
         · rw [MonoidHom.id_comp, MonoidHom.comp_id]
         · rw [← hg]; rfl }
   exact HomologicalComplex.HomologySequence.δ_naturality Φ
@@ -5048,7 +5024,7 @@ lemma deflationHomology_eq_map (m : ℕ) :
     deflationHomology A U m
       = groupHomology.map (QuotientGroup.mk' U) (deflCoeff A U) m := by
   rw [deflationHomology_as_map]
-  exact groupHomology_map_hom_congr (MonoidHom.id_comp _) _ _ rfl m
+  exact groupHomology.map_congr (MonoidHom.id_comp _) rfl m
 
 end DeflationCoeff
 

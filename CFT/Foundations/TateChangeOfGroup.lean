@@ -1628,7 +1628,7 @@ lemma tateConj_mem_eq_refl_pos [Finite ↥H] [H.Normal] (η : G) (hη : η ∈ H
       simp only [conjNormalCoeff, conjCoeff, Rep.mkIso, Representation.Equiv.mk,
         LinearMap.intertwiningMap_of_isIntertwiningMap]
       rfl
-    rw [map_hom_congr hf (conjNormalCoeff A H η).hom _ hunder n,
+    rw [groupCohomology.map_congr hf (φ := (conjNormalCoeff A H η).hom) (ψ := _) hunder n,
       groupCohomology.map_comp, map_inclusion_eqToHom hHeq A n]
     exact conjEndo_eq_id_of_mem A H η hη n
   -- Transport across the Tate ≅ ordinary comparison in degree `n ≥ 1`.
@@ -1995,7 +1995,7 @@ lemma tateConj_hom_comp_isoGroupCohomology [H.Normal] (σ : G) (n : ℕ) [NeZero
       simp only [conjNormalCoeff, conjCoeff, Rep.mkIso, Representation.Equiv.mk,
         LinearMap.intertwiningMap_of_isIntertwiningMap]
       rfl
-    rw [map_hom_congr hf (conjNormalCoeff A H σ).hom _ hunder n,
+    rw [groupCohomology.map_congr hf (φ := (conjNormalCoeff A H σ).hom) (ψ := _) hunder n,
       groupCohomology.map_comp, map_inclusion_eqToHom hHeq A n]
   -- Transport across the Tate ≅ ordinary comparison in degree `n ≥ 1`.
   have hcmp := tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology

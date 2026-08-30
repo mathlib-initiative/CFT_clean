@@ -1,0 +1,18 @@
+/-
+Copyright (c) 2024 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.ForMathlib.GroupTheory.QuotientGroup.Basic
+
+/-!
+# `CFT.ForMathlib` — declarations that belong in Mathlib
+
+Every module under `CFT/ForMathlib/` mirrors the Mathlib path it targets
+(`CFT/ForMathlib/GroupTheory/QuotientGroup/Basic.lean` ↔
+`Mathlib/GroupTheory/QuotientGroup/Basic.lean`),
+uses Mathlib's namespaces and names, and carries a header naming the Mathlib PR it is staged
+from.  Rule: a file here is either an open PR waiting to land (delete it on the bump that
+contains the PR — the names are Mathlib's, so nothing downstream changes) or a candidate that
+should become one.  Nothing else lives here.
+-/

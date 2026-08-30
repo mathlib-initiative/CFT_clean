@@ -658,6 +658,11 @@ def main() -> None:
           f"{len(data['sorries'])} sorries, "
           f"{len(data['unannotated'])} unannotated, "
           f"{len(data['resolved'])} resolved")
+    # The change radar (RADAR.md + radar.atom) is derived from git the same way the
+    # milestone table is; keep it in step with the dashboard unless asked not to.
+    if "--no-radar" not in sys.argv:
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "tools" / "radar.py")],
+                       cwd=REPO, check=False)
 
 
 REPO_URL = "https://github.com/mathlib-initiative/CFT_clean/blob/main"

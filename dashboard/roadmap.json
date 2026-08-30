@@ -52,7 +52,7 @@
     },
     {
       "title": "No CI ratchet",
-      "detail": "Cleanup wins that are not enforced erode. A step that fails when debt regrows — no file-level `set_option`, warnings ≤ 2, counts ≤ a checked-in baseline — is cheap to build from `generate.py --json`.",
+      "detail": "Cleanup wins that are not enforced erode. A step that fails when debt regrows — no file-level `set_option`, warnings ≤ 2, counts ≤ a checked-in baseline — is cheap to build from `generate.py --json`. Since 2026-08-30 the change radar (`dashboard/tools/radar.py --preview`, run on every PR) *reports* each added `set_option`/`erw`/`sorry` site in the job summary; it does not fail the build, so the enforcing half is still open — that preview is where to hang it.",
       "size": "S"
     },
     {

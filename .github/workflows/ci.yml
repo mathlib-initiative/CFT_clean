@@ -54,3 +54,44 @@ jobs:
             exit 1
           fi
           echo "toolchains agree"
+
+  # Change radar (dashboard/tools/radar.py): one computed entry per landing on `main` —
+  # debt before → after, every set_option/erw/sorry site added, declarations
+  # added/removed/moved, Mathlib/toolchain moves, and this run's build time — written to
+  # the run's job summary. On pull requests the same entry is previewed for the PR's
+  # range. Nothing leaves GitHub: the repository is private, so the radar's Zulip poster
+  # is deliberately NOT wired in here (it remains a manual opt-in in radar.py for later).
+  # `always()` so a failed build is radar'd too — that is the landing you most want to
+  # hear about.
+  radar:
+    name: Change radar
+    needs: build
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RADAR_ARGS: --no-write --ci-run-id ${{ github.run_id }} --ci-result ${{ needs.build.result }}
+    steps:
+      - name: Checkout (full history — the radar diffs against the parent landing)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Radar entry → job summary (pull request preview)
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 dashboard/tools/radar.py $RADAR_ARGS --summary \
+            --preview "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" \
+            --pr "${{ github.event.pull_request.number }}" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Radar entry → job summary
+        if: github.event_name != 'pull_request'
+        run: |
+          python3 dashboard/tools/radar.py $RADAR_ARGS --summary --branch HEAD --limit 1 \
+            | tee -a "$GITHUB_STEP_SUMMARY"

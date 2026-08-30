@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-30** at `36717c2` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-30** at `aa80f92` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -143,6 +143,6 @@ the look-alikes below are deliberately kept.
 | size | item |
 |---|---|
 | S | **CochainComplex.lean is misnamed** — It now holds only `finite_groupCohomology` and no cochain complex. Renaming costs churn in 8 importers. Those importers also no longer need it — only `InflationRestriction` uses the lemma; the rest rely on it as an implicit route to Mathlib's `GroupCohomology.Basic`, which would be better made explicit. |
-| S | **No CI ratchet** — Cleanup wins that are not enforced erode. A step that fails when debt regrows — no file-level `set_option`, warnings ≤ 2, counts ≤ a checked-in baseline — is cheap to build from `generate.py --json`. |
+| S | **No CI ratchet** — Cleanup wins that are not enforced erode. A step that fails when debt regrows — no file-level `set_option`, warnings ≤ 2, counts ≤ a checked-in baseline — is cheap to build from `generate.py --json`. Since 2026-08-30 the change radar (`dashboard/tools/radar.py --preview`, run on every PR) *reports* each added `set_option`/`erw`/`sorry` site in the job summary; it does not fail the build, so the enforcing half is still open — that preview is where to hang it. |
 | L | **Two deliberate sorries** — `ExtensionClassification`'s needs continuous sections of profinite surjections with finite kernel (Serre, *Galois Cohomology* I.1.2 Prop. 1) — real, citable mathematics and the long pole to zero sorries. Check whether recent Mathlib has gained anything adjacent before starting. |
 | S | **canonicalInf duplicates an in-repo alias, not a Mathlib one** — CFT/ProfiniteCohomology/Inflation.lean's `canonicalInf` is a duplicate of `CFT.Foundations.inf`, which is itself kept (it is a meaningful partial application). Retiring it is an internal-dedup task, out of scope for the Mathlib-duplication sweep. |

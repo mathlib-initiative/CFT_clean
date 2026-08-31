@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-31** at `bebc323` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-31** at `b2cb2a2` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,7 +8,7 @@ Generated **2026-08-31** at `bebc323` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 719 | 84 |
+| change *(soft)* | 716 | 83 |
 | respectTransparency | 442 | 85 |
 | erw | 352 | 46 |
 | maxHeartbeats | 19 | 9 |
@@ -19,7 +19,7 @@ Generated **2026-08-31** at `bebc323` · interactive dashboard: `dashboard/index
 | synth maxHeartbeats | 1 | 1 |
 | **total (strict)** | **846** | **91** |
 
-Severity: 2 critical · 453 medium · 391 low · 719 soft
+Severity: 2 critical · 453 medium · 391 low · 716 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -91,7 +91,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 1 | `Foundations.TateGroupIso` | 11 | 41 | Tate |
 | 1 | `Foundations.TateConnectingReprNeg` | 17 | 5 | Tate |
 
-…and 78 more modules (see the dashboard).
+…and 77 more modules (see the dashboard).
 
 ## erw defeq bridges — 352 sites in 46 files
 

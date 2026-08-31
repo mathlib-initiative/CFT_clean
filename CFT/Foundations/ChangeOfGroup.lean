@@ -875,16 +875,13 @@ noncomputable def conjQuotHom : (G ⧸ conjSubgroup H σ) →* (G ⧸ H) :=
     intro x hx
     obtain ⟨h, hh, rfl⟩ := hx
     rw [Subgroup.mem_comap]
-    have hcalc : (MulAut.conj σ⁻¹ : G →* G) ((MulAut.conj σ : G →* G) h) = h := by
-      change σ⁻¹ * (σ * h * σ⁻¹) * σ⁻¹⁻¹ = h; group
-    rw [hcalc]; exact hh
+    have hcalc : (MulAut.conj σ⁻¹ : G →* G) ((MulAut.conj σ : G →* G) h) = h := by simp; group
+    rwa [hcalc]
 
 @[simp]
 theorem conjQuotHom_coe (g : G) :
     conjQuotHom H σ (g : G ⧸ conjSubgroup H σ) = ((σ⁻¹ * g * σ : G) : G ⧸ H) := by
-  rw [conjQuotHom, QuotientGroup.map_mk]
-  congr 1
-  change σ⁻¹ * g * σ⁻¹⁻¹ = σ⁻¹ * g * σ; group
+  simp [conjQuotHom]
 
 omit [H.Normal] in
 /-- `a ↦ σ·a` carries `Aᴴ` into `A^{σHσ⁻¹}`: if `a` is `H`-invariant then, for
@@ -896,11 +893,8 @@ lemma conjQuot_smul_mem
   intro s
   obtain ⟨h, hh, hs⟩ := s.2
   have hx := x.2 ⟨h, hh⟩
-  simp only [MonoidHom.comp_apply, Subgroup.coe_subtype] at hx ⊢
-  rw [← hs]
-  change A.ρ (σ * h * σ⁻¹) (A.ρ σ x.1) = A.ρ σ x.1
-  rw [← Module.End.mul_apply, ← map_mul,
-    show σ * h * σ⁻¹ * σ = σ * h from by group, map_mul, Module.End.mul_apply, hx]
+  simp only [MonoidHom.comp_apply, Subgroup.coe_subtype] at hx
+  simp [← hs, hx]
 
 /-- The coefficient linear map `a ↦ σ·a` from `Aᴴ` to `A^{σHσ⁻¹}` (the quotient-level
 analogue of the underlying map of `conjCoeff`). -/

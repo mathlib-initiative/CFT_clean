@@ -28,7 +28,7 @@ namespace groupCohomology
 variable {k G : Type u} [CommRing k] [Group G] {A : Rep k G} {n : ℕ}
 
 /-- `d ∘ d = 0` for the inhomogeneous-cochain differential, applied to a cochain. -/
-theorem d_comp_d_apply (A : Rep k G) (n : ℕ) (w : (Fin n → G) → A) :
+theorem d_comp_d_apply (w : (Fin n → G) → A) :
     (inhomogeneousCochains A).d (n + 1) (n + 2)
       ((inhomogeneousCochains A).d n (n + 1) w) = 0 := by
   have := congr($((inhomogeneousCochains A).d_comp_d n (n + 1) (n + 2)) w)
@@ -38,7 +38,7 @@ theorem d_comp_d_apply (A : Rep k G) (n : ℕ) (w : (Fin n → G) → A) :
 theorem cocyclesMk_add {a b : (Fin n → G) → A}
     (ha : inhomogeneousCochains.d A n a = 0) (hb : inhomogeneousCochains.d A n b = 0)
     (hab : inhomogeneousCochains.d A n (a + b) = 0) :
-    cocyclesMk a ha + cocyclesMk b hb = cocyclesMk (a + b) hab :=
+    cocyclesMk (a + b) hab = cocyclesMk a ha + cocyclesMk b hb :=
   (ModuleCat.mono_iff_injective (iCocycles A n)).1 inferInstance <| by
     rw [map_add, iCocycles_mk, iCocycles_mk, iCocycles_mk]
 

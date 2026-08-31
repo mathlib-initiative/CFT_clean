@@ -5,6 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.ForMathlib.GroupTheory.QuotientGroup.Basic
 import CFT.ForMathlib.Algebra.Exact.Basic
+import CFT.ForMathlib.Algebra.Homology.ConcreteCategory
 import CFT.ForMathlib.Algebra.Homology.ShortComplex.Basic
 import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence

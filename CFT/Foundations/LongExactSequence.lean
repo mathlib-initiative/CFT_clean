@@ -225,7 +225,6 @@ private lemma sign_chase {n : ℕ} (𝒮 : ShortComplex (ShortComplex (Rep k G))
   rw [← hkey]
   funext i; simp only [Pi.add_apply, Function.comp_apply, map_add]
 
-set_option maxHeartbeats 400000 in  -- measured >200000, <400000
 open groupCohomology in
 /-- `les_δ_δ_anticomm`, with the column hypotheses spelled through the literal-`mk`
 columns `𝒮.colₖ` (see `CFT.ForMathlib.Algebra.Homology.ShortComplex.Basic`): in this

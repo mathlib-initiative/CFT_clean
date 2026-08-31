@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-30** at `36717c2` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-31** at `b2cb2a2` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,17 +8,20 @@ Generated **2026-08-30** at `36717c2` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
+| change *(soft)* | 716 | 83 |
 | respectTransparency | 442 | 85 |
-| erw | 169 | 46 |
+| erw | 352 | 46 |
 | maxHeartbeats | 19 | 9 |
 | linter | 18 | 8 |
 | maxRecDepth | 7 | 7 |
 | defeqAttrib | 5 | 1 |
 | sorry | 2 | 2 |
 | synth maxHeartbeats | 1 | 1 |
-| **total** | **663** | **91** |
+| **total (strict)** | **846** | **91** |
 
-Severity: 2 critical · 453 medium · 208 low
+Severity: 2 critical · 453 medium · 391 low · 716 soft
+
+*soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
 ## How the debt has moved
 
@@ -26,15 +29,16 @@ Recomputed from each commit's tree on every run, never stored. The raw total is
 **not** comparable across the scoping conversion — one file-level flag used to cover a
 whole module — so `file-level` is the column that tracks progress.
 
-| milestone | date | set_options | file-level | erw | sorry |
-|---|---|---:|---:|---:|---:|
-| **pre-bump baseline** — verbatim port, green on Lean v4.31.0 | 2026-08-16 | 231 | 10 | 179 | 2 |
-| **bump green** — v4.34.0-rc1 + Mathlib master; flags added to get the tree compiling | 2026-08-17 | 315 | 94 | 170 | 2 |
-| **all options scoped** — every file-level flag narrowed to the declarations the compiler confirmed | 2026-08-17 | 598 | 0 | 170 | 2 |
-| **Mathlib aliases retired** — 22 duplications deleted, ~1000 call sites repointed | 2026-08-18 | 598 | 0 | 170 | 2 |
-| **resolution lemmas extracted** — ChainComplexConnectHomotopy refactor | 2026-08-19 | 592 | 0 | 170 | 2 |
-| **non-load-bearing flags swept** — 97 of 590 scoped flags removed mechanically; 3 rejected for statement drift | 2026-08-25 | 495 | 0 | 170 | 2 |
-| **Mathlib bb682550 bump** — v4.34.0-rc2 + Mathlib bb682550 (218 commits); zero source edits, counts flat | 2026-08-25 | 495 | 0 | 170 | 2 |
+| milestone | date | set_options | file-level | erw | sorry | change (soft) |
+|---|---|---:|---:|---:|---:|---:|
+| **pre-bump baseline** — verbatim port, green on Lean v4.31.0 | 2026-08-16 | 231 | 10 | 367 | 2 | 735 |
+| **bump green** — v4.34.0-rc1 + Mathlib master; flags added to get the tree compiling | 2026-08-17 | 315 | 94 | 354 | 2 | 733 |
+| **all options scoped** — every file-level flag narrowed to the declarations the compiler confirmed | 2026-08-17 | 598 | 0 | 354 | 2 | 733 |
+| **Mathlib aliases retired** — 22 duplications deleted, ~1000 call sites repointed | 2026-08-18 | 598 | 0 | 354 | 2 | 733 |
+| **resolution lemmas extracted** — ChainComplexConnectHomotopy refactor | 2026-08-19 | 592 | 0 | 354 | 2 | 726 |
+| **non-load-bearing flags swept** — 97 of 590 scoped flags removed mechanically; 3 rejected for statement drift | 2026-08-25 | 495 | 0 | 354 | 2 | 726 |
+| **Mathlib bb682550 bump** — v4.34.0-rc2 + Mathlib bb682550 (218 commits); zero source edits, counts flat | 2026-08-25 | 495 | 0 | 354 | 2 | 726 |
+| **ChangeOfGroup cleaned** — PR #13: ChangeOfGroup.lean to zero set_option/erw (and no `change` in the cleaned sections), the six map_congr re-proofs retired repo-wide, CFT/ForMathlib staging added; Mathlib 2ca39e6298 (picks up #43227) | 2026-08-30 | 492 | 0 | 352 | 2 | 719 |
 
 ## Deliberate sorries
 
@@ -61,50 +65,50 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
-| 0 | `Foundations.StandardResolution` | 3 | 85 | — |
-| 0 | `Foundations.Tate` | 40 | 83 | — |
-| 0 | `Foundations.LongExactSequence` | 1 | 58 | — |
-| 0 | `Foundations.IhomShortExact` | 4 | 55 | — |
-| 0 | `Foundations.CompleteResolutionComparison` | 5 | 54 | — |
-| 0 | `Foundations.DiagonalHomEquivComp` | 2 | 49 | — |
+| 0 | `Foundations.StandardResolution` | 7 | 85 | — |
+| 0 | `Foundations.Tate` | 57 | 83 | — |
+| 0 | `Foundations.LongExactSequence` | 2 | 58 | — |
+| 0 | `Foundations.IhomShortExact` | 10 | 55 | — |
+| 0 | `Foundations.CompleteResolutionComparison` | 15 | 54 | — |
+| 0 | `Foundations.DiagonalHomEquivComp` | 6 | 49 | — |
 | 0 | `Foundations.ExtResolutionComparison` | 3 | 42 | — |
-| 0 | `ProfiniteCohomology.TateCohomologyZero` | 1 | 39 | — |
-| 0 | `Foundations.CorestrictionBar` | 2 | 34 | — |
-| 0 | `Foundations.CorestrictionTransfer` | 1 | 34 | — |
-| 0 | `Foundations.DoubleCoset` | 2 | 32 | — |
-| 0 | `Foundations.StandardComplexGroupIso` | 2 | 14 | — |
+| 0 | `ProfiniteCohomology.TateCohomologyZero` | 3 | 39 | — |
+| 0 | `Foundations.CorestrictionBar` | 6 | 34 | — |
+| 0 | `Foundations.CorestrictionTransfer` | 13 | 34 | — |
+| 0 | `Foundations.DoubleCoset` | 7 | 32 | — |
+| 0 | `Foundations.StandardComplexGroupIso` | 13 | 14 | — |
 | 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 9 | — |
-| 0 | `Foundations.HomologyGroupIso` | 2 | 4 | — |
-| 0 | `Foundations.TotalComplexAssembly` | 12 | 4 | — |
-| 0 | `Foundations.ShapiroGlueHomology` | 3 | 3 | — |
-| 0 | `ProfiniteCohomology.FiniteLayerCocone` | 1 | 3 | — |
-| 0 | `ProfiniteCohomology.HomologyColimit` | 3 | 3 | — |
+| 0 | `Foundations.HomologyGroupIso` | 3 | 4 | — |
+| 0 | `Foundations.TotalComplexAssembly` | 54 | 4 | — |
+| 0 | `Foundations.ShapiroGlueHomology` | 5 | 3 | — |
+| 0 | `ProfiniteCohomology.FiniteLayerCocone` | 3 | 3 | — |
+| 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 3 | — |
 | 0 | `Foundations.ShapiroIndIsoFold` | 1 | 2 | — |
-| 0 | `Foundations.InvariantsIhom` | 1 | 1 | — |
-| 1 | `Foundations.CompleteResolutionSeam` | 3 | 69 | StandardResolution |
-| 1 | `Foundations.Induced` | 9 | 63 | Tate |
+| 0 | `Foundations.InvariantsIhom` | 2 | 1 | — |
+| 1 | `Foundations.CompleteResolutionSeam` | 5 | 69 | StandardResolution |
+| 1 | `Foundations.Induced` | 32 | 63 | Tate |
 | 1 | `Foundations.DualStandardComplexDifferential` | 2 | 54 | StandardResolution, IhomShortExact |
-| 1 | `Foundations.TateGroupIso` | 9 | 41 | Tate |
-| 1 | `Foundations.TateConnectingReprNeg` | 3 | 5 | Tate |
+| 1 | `Foundations.TateGroupIso` | 11 | 41 | Tate |
+| 1 | `Foundations.TateConnectingReprNeg` | 17 | 5 | Tate |
 
-…and 61 more modules (see the dashboard).
+…and 77 more modules (see the dashboard).
 
-## erw defeq bridges — 169 sites in 46 files
+## erw defeq bridges — 352 sites in 46 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
-| module | erw sites |
+| module | erw rewrites |
 |---|---:|
-| `Foundations.Tate` | 14 |
-| `Foundations.Transfer` | 12 |
-| `Foundations.DimensionShift` | 10 |
-| `Foundations.Shapiro` | 9 |
-| `Foundations.TotalComplexQuasiIso` | 8 |
-| `Foundations.AcyclicResolution` | 7 |
-| `Foundations.InflationRestriction` | 6 |
-| `Foundations.ShapiroGlue` | 6 |
-| `Foundations.TateGroupIso` | 6 |
-| `Foundations.CompleteResolutionTateBridgeGroupIsoRelabel` | 5 |
+| `Foundations.Tate` | 35 |
+| `Foundations.Transfer` | 32 |
+| `Foundations.Shapiro` | 22 |
+| `Foundations.TateCorHomComplexRelabel` | 22 |
+| `ProfiniteCohomology.Deflation` | 18 |
+| `Foundations.CompleteResolutionTateBridgeGroupIsoRelabel` | 17 |
+| `Foundations.AcyclicResolution` | 15 |
+| `Foundations.DimensionShift` | 12 |
+| `Foundations.ShapiroGlue` | 11 |
+| `Foundations.TotalComplexQuasiIso` | 11 |
 
 ## Alias retirement queue
 

@@ -20,8 +20,13 @@ checkout needed. The playbook, the ledger, and the log of past campaigns and fai
   per-file "after:" blockers. `set_option` does not propagate through imports; the ordering
   matters because the defeq pathology originates in upstream *definitions*
   (see `TechDebt.md` for the playbook and past campaigns).
-- **`erw` sites** — every default-transparency rewrite is tracked as a tactic-level debt item
-  with an auto-generated annotation (`TechDebt.md` §10 has the removal recipe).
+- **`erw` rewrites** — every default-transparency rewrite is tracked as a tactic-level debt item
+  with an auto-generated annotation (`TechDebt.md` §10 has the removal recipe). Counted **per
+  rewrite** since 2026-08-31: `erw [a, b]` is two items, because each lemma is its own defeq
+  bridge — and `dashboard/tools/sweep_erw.py` tests each one for demotion to plain `rw`.
+- **`change` sites (soft)** — every `change` tactic restates its goal up to a definitionally
+  equal spelling; tracked as a *soft* class (severity `soft`, its own colour and filter,
+  excluded from the strict total): recommended cleanup, not strict debt.
 
 ## The two curated inputs
 

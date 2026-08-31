@@ -47,6 +47,10 @@ Regenerate both after any change: `python3 dashboard/generate.py`.
 - **Heartbeat profile of one declaration** — `python3 dashboard/tools/hbprof.py <file> <decl>` prints
   heartbeats per tactic step, the costliest instance/defeq/`whnf` problems and the `diagnostics`
   counters, without touching the file (TechDebt.md Part II §15).
+- **erw demotion sweep** — `python3 dashboard/tools/sweep_erw.py run` compile-tests every `erw`
+  rewrite for demotion to plain `rw`, one lemma at a time (splitting `erw [l1, l2]` into
+  `erw [l1]; rw [l2]` where the compiler accepts it); `report` prints the verdicts and `apply`
+  rewrites the verified ones. TechDebt.md Part II §10 and Part III §C10.
 
 ## Status
 

@@ -3374,15 +3374,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.LongExactSequence::backward.isDefEq.respectTransparency=false::les_δ_δ_anticomm": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `les_δ_δ_anticomm` needs it. Bump-added; no MonoidAlgebra. The first 95 lines are thin re-exports of Mathlib's LES that cannot need the flag; the consumer is the ~470-line 3x3 anticommutativity theorem les_δ_δ_anticomm and its cochain toolkit (exists_δ_cochain_repr, cocyclesMk_add, d_comp_cochain), whose proofs build explicit cocycle witnesses and use `change` steps like recasting 𝒮.X₁.f.hom ∘ (u + t) (line 589) across the inhomogeneousCochains/cochainsMap boundary — unifications through ModuleCat coercion layers that strict transparency stopped accepting after the drift.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal (level 0, blast 58 — top of the ledger's priority class alongside ChainComplexConnectHomotopy). If it fails, narrow to scoped flags on les_δ_δ_anticomm and the failing cochain lemmas only — the re-export section should carry nothing — then replace the failing `change`s with cochainsMap_id_f_apply-style simp rewrites.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.NormKernelChangeOfGroup::linter.unusedSimpArgs=false::coinvariantsKer_res_eq": {
    "cause": "linter-suppression",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `coinvariantsKer_res_eq` needs it. The file's `simp only` calls (e.g. [Rep.coe_res_obj_ρ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] in coinvariantsKer_res_eq, and the Submodule.mem_map/LinearMap.mem_ker sets in normKer_map_eq, normKerIso_map_eq, normRange_res_map_eq) accumulated arguments during the port; after 1406 Mathlib commits some no longer fire, and the file-level option hides which ones. This file was exempt from the repo-wide 67-argument unused-simp-args sweep precisely because of this suppression.",
@@ -5179,6 +5170,14 @@
    "depends_on": [
     "CFT.Foundations.Tate"
    ]
+  },
+  "CFT.Foundations.LongExactSequence::maxHeartbeats=400000::les_δ_δ_anticomm_aux": {
+   "cause": "perf-timeout",
+   "reason": "The 3×3 iterated-δ staircase elaborates four `δ_apply_of_comp_eq` instantiations and the two composite-δ rewrites in one declaration; measured >200000, <400000 heartbeats (2026-08-31). This budget replaced the former `respectTransparency false` + `change` pair when the proof was golfed onto the literal-`mk` column spelling (TechDebt §C11).",
+   "fix": "Split the two staircases into named lemmas (each should fit the default budget), or wait for the Mathlib δ-representative PR (ForMathlib staging) to land and re-measure; the budget is measured, so do not test-remove without re-measuring.",
+   "difficulty": "S",
+   "test_now": false,
+   "depends_on": []
   }
  },
  "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned."

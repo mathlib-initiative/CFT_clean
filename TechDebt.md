@@ -1021,6 +1021,49 @@ Both halves were made mechanical.
   as a *soft* class — the same defeq-restating pathology, recommended fix, excluded from
   the strict total. No campaign has targeted them yet; the flat trend column is the point.
 
+### C11. Golfing the 3×3 δ-anticommutativity, and what it wants from Mathlib (2026-08-31)
+
+`les_δ_δ_anticomm` (LongExactSequence.lean) was a 258-line staircase carrying the file's
+only `respectTransparency` flag and its only `change`. Three-lens investigation first
+(hbprof-style profile, flag-removal compile, transparency probes), findings compile-verified
+by adversarial agents; then the rewrite.
+
+- **Root cause, made precise.** The statement composes `δ` across `(𝒮.map π₁).X₃ ≡ 𝒮.X₃.X₁`,
+  which holds **only at default transparency**. Verified rule: term-mode operations
+  (`exact` / `refine` / `have` / `congrArg`) cross that seam unaided; keyed matching
+  (`rw`, `simp`, instance synthesis) never does. The flag existed to let four keyed steps
+  match across the seam.
+- **The fix is a spelling, not a flag.** Literal-`mk` columns (`𝒮.colₖ := ShortComplex.mk
+  𝒮.f.τₖ 𝒮.g.τₖ _`, staged in ForMathlib) are *reducibly* the grid objects — but only as
+  `abbrev`; a plain `def` loses `with_reducible rfl`. `𝒮.map πₖ = 𝒮.colₖ` stays plain `rfl`,
+  so a private aux theorem states the columns in `colₖ`-spelling and the public statement
+  (unchanged, four callers in AcyclicResolution) is the aux applied — the transport is
+  definitional, no `show`, no linter suppression.
+- **The golf.** Four hand-built δ-witness blocks became four calls of a new
+  `δ_apply_of_comp_eq` (δ-representative from a *chosen* lift, cocycle-ness included — the
+  choice must be shared between the two paths, which is why `exists_δ_cochain_repr` could
+  not be used); the 60-line sign chase is its own lemma with the six witness equations as
+  hypotheses; helpers replaced by Mathlib (`Function.Surjective.comp_left`,
+  `ConcreteCategory.congr_hom`, `map_sub`/`map_add`) or staged for it. Debt: −1
+  `respectTransparency`, −1 `change`, +1 **measured** `maxHeartbeats 400000`
+  (>200000, <400000; the flagged original fit the default budget — the budget is the cost
+  of four `δ_apply_of_comp_eq` instantiations in one declaration, splittable later).
+  Doc bugs fixed on the way: the docstring credited a nonexistent `hrow₂` and misattributed
+  the common lift; a comment referenced a ghost variable `e`.
+- **Staged for Mathlib** (`CFT/ForMathlib/`, PRs to be opened): `Function.Exact.comp_left`
+  (exactness of post-composition on families — the atom of element-level diagram chases);
+  `ShortComplex.col₁/col₂/col₃` + `map_πₖ_eq_colₖ` (the 3×3 scaffolding any nine-lemma
+  formalization needs); `groupCohomology` element-level plumbing (`d_comp_d_apply`,
+  `cocyclesMk_add`, `π_cocyclesMk_d`) and the δ-representative ladder
+  (`cochainsMap_id_f_apply`, `d_comp_left`, `δ_apply_of_comp_eq`, `exists_δ_apply`).
+- **Two traps for next time.** (1) `(inhomogeneousCochains A).d (n+1) (n+2)` and
+  `inhomogeneousCochains.d A (n+1)` are NOT defeq for open `n` (`CochainComplex.of.d`'s
+  `if` needs `Nat.decEq n.succ.succ n.succ.succ` to reduce, which it does not on free
+  variables) — bridge with `inhomogeneousCochains.d_def`, never rely on `exact`.
+  (2) Existentials produced by `Function.Exact.comp_left` / `Surjective.comp_left` carry
+  beta-redex types (`(fun x ↦ f ∘ x) a = w`); re-`have` them at the clean type immediately
+  (defeq), or every later `rw`/`simp` fails to key on them.
+
 ## D. Infrastructure
 
 - **`CFT/ForMathlib/` — staging for Mathlib-bound declarations** (2026-08-30). A module there

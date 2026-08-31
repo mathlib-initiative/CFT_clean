@@ -4,6 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.ForMathlib.GroupTheory.QuotientGroup.Basic
+import CFT.ForMathlib.Algebra.Exact.Basic
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.Basic
+import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.Basic
+import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 
 /-!
 # `CFT.ForMathlib` — declarations that belong in Mathlib

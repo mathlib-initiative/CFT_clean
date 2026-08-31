@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-31** at `b2cb2a2` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-31** at `49a0170` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,10 +8,10 @@ Generated **2026-08-31** at `b2cb2a2` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 716 | 83 |
-| respectTransparency | 442 | 85 |
+| change *(soft)* | 715 | 82 |
+| respectTransparency | 441 | 84 |
 | erw | 352 | 46 |
-| maxHeartbeats | 19 | 9 |
+| maxHeartbeats | 20 | 10 |
 | linter | 18 | 8 |
 | maxRecDepth | 7 | 7 |
 | defeqAttrib | 5 | 1 |
@@ -19,7 +19,7 @@ Generated **2026-08-31** at `b2cb2a2` · interactive dashboard: `dashboard/index
 | synth maxHeartbeats | 1 | 1 |
 | **total (strict)** | **846** | **91** |
 
-Severity: 2 critical · 453 medium · 391 low · 716 soft
+Severity: 2 critical · 452 medium · 392 low · 715 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -67,7 +67,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 |---:|---|---:|---:|---|
 | 0 | `Foundations.StandardResolution` | 7 | 85 | — |
 | 0 | `Foundations.Tate` | 57 | 83 | — |
-| 0 | `Foundations.LongExactSequence` | 2 | 58 | — |
+| 0 | `Foundations.LongExactSequence` | 1 | 58 | — |
 | 0 | `Foundations.IhomShortExact` | 10 | 55 | — |
 | 0 | `Foundations.CompleteResolutionComparison` | 15 | 54 | — |
 | 0 | `Foundations.DiagonalHomEquivComp` | 6 | 49 | — |

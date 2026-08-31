@@ -10,7 +10,7 @@ tracker, and it is generated.
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-Last updated: **2026-08-29** (Lean `v4.34.0-rc2`, Mathlib master `bb682550`, after PR #10, the
+Last updated: **2026-08-31** (Lean `v4.34.0-rc2`, Mathlib master `bb682550`, after PR #10, the
 routine bump of Part III §B2, the post-bump re-sweep of §C7, the `map_congr` de-duplication of §C8, and the `infTransCoeffIso`
 profile of §C9).
 
@@ -268,6 +268,23 @@ instead of an option. Tracked as debt: 170 sites in 47 files.
   >250s at 4M heartbeats in the `ShapiroResidual` CRUX2 assembly). The structural alternative used
   there was a proof-internal `set_option backward.isDefEq.respectTransparency false in rw […]`,
   under which `kabstract` identifies the junctions directly and plain `rw` fires cheaply.
+
+**Counted per rewrite (2026-08-31).** `erw [l1, l2]` is two defeq bridges, and they are not
+equally guilty: the tracker counts each lemma as its own item, and
+`dashboard/tools/sweep_erw.py` *proves* which ones need erw — for each call it greedily tries
+each lemma as plain `rw` (rendering order-preserving splits like `erw [l1]; rw [l2] at h`,
+wrapped under the 100-char linter budget so style noise cannot veto a verdict), accepts only
+when the whole file recompiles under the build's options with an identical warning multiset,
+and re-verifies accepted splits per file in combination. Verdicts for sites inside defs are
+gated (`needs-downstream-check`): there the rewrite produces a *term*, and demoting it can
+change that term up to defeq. `run` never touches the tree (scratch copies only); `apply`
+rewrites verified sites and refuses a dirty tree. First full run: §C10.
+
+**`change` is the same pathology, tracked soft.** A `change` restates the goal up to defeq —
+it succeeds silently where the honest fix is `dsimp only [the definitional lemmas]` or a
+named `rfl` seam lemma (§C9's rule). The scanner counts every `change` tactic site as a
+*soft* debt item (severity `soft`, excluded from the strict total): recommended to fix, not
+scaffolding that blocks calling the tree clean.
 
 ## 11. `MonoidAlgebra` migration (Mathlib #38714)
 
@@ -977,6 +994,32 @@ already 1 404 and can stay. Upstream-shaped pieces that compile against Mathlib 
 the identity on vectors — Mathlib has no `eqToHom`-on-carrier lemma for `Rep`, `ModuleCat` or
 `ConcreteCategory`) and `groupCohomology.map_inclusion_eqToHom` (the map along the inclusion of
 two equal subgroups is `eqToHom`), both used in four files here.
+
+### C10. Recounting erw per rewrite, and proving 221 of them innocent (2026-08-31)
+
+Edison's observation: `erw [l1, l2]` is two rewrites, and `erw [l1]; rw [l2]` might work.
+Both halves were made mechanical.
+
+- **The recount.** The scanner now parses every erw bracket list (multi-line, nested
+  brackets, `at` clauses, comment/string masking) and emits one item per lemma: 169 tactic
+  calls held **352 rewrites** (lemmas-per-call histogram 1×78, 2×41, 3×22, 4×17, 5×8, 6×3).
+  History is recomputed under the same rule, so the trend column stays comparable
+  (pre-bump baseline: 367 rewrites).
+- **The sweep** (`sweep_erw.py`, Part II §10): compile-verified demotion of each lemma to
+  `rw`. Result: **221 of 352 demotable** (204 in proofs; 17 inside defs, gated), **131
+  genuinely need erw**; 78 of 169 calls lose erw entirely. Zero timeouts, zero
+  combined-verification failures, ~40 min on 6 workers. Applying the proof-side demotions
+  would take the class from 352 to 148.
+- **The false-negative lesson.** The first run reported 167. An adversarial review (19
+  confirmed findings) caught that collapsing a multi-line call onto one line added a
+  `longLine` linter warning, and the warning-equality check then vetoed the trial — 34
+  multi-lemma calls failed for *formatting*, not mathematics. The fixed renderer wraps to
+  the budget; the re-run recovered +54 rewrites with no per-file regressions. Rule: when a
+  verdict compares compiler output, the edit under test must be style-neutral, or the
+  check vetoes the wrong thing.
+- **Soft debt.** `change` sites (719 in 84 files at the time of writing) join the tracker
+  as a *soft* class — the same defeq-restating pathology, recommended fix, excluded from
+  the strict total. No campaign has targeted them yet; the flat trend column is the point.
 
 ## D. Infrastructure
 

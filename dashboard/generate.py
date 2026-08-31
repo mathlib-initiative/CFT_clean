@@ -82,6 +82,93 @@ def severity_of(option: str, value: str, scope: str) -> str:
     return "low"  # maxRecDepth, maxSynthPendingDepth, pp.*, ...
 
 
+OPEN = {"[": "]", "(": ")", "{": "}", "⟨": "⟩"}
+CLOSE = {v: k for k, v in OPEN.items()}
+
+
+def _mask_opaque(line: str) -> str:
+    """Blank out string literals and inline `/- ... -/` comments, keeping length, so that
+    `--` inside a string cannot truncate the line and brackets inside either cannot
+    unbalance a parse. Length-preserving: column arithmetic stays valid."""
+    line = re.sub(r'"(?:[^"\\]|\\.)*"', lambda m: " " * len(m.group()), line)
+    prev = None
+    while prev != line:
+        prev = line
+        line = re.sub(r"/-.*?-/", lambda m: " " * len(m.group()), line)
+    return line
+
+
+def parse_erw_call(lines: list[str], row: int, col: int) -> dict | None:
+    """Parse the bracket list of an `erw` whose keyword ends at (row, col).
+
+    Returns {"lemmas": [...], "at": str|None, "end_row": r, "end_col": c} with positions in
+    0-based effective-line coordinates (the effective line is the raw line with its trailing
+    `--` comment stripped - a prefix of the raw line, so splicing with raw[end_col:] is safe).
+    None when no `[` follows; the caller falls back to a single site. Nesting of []/()/{}/
+    angle brackets is respected, so `erw [foo (a := g [x, y])]` is one lemma; only a
+    top-level comma separates lemmas."""
+    def eff(r: str) -> str:
+        return _mask_opaque(r).split("--")[0]
+    line = eff(lines[row])
+    i = col
+    while True:  # skip blanks; the bracket may open on the next line
+        while i < len(line) and line[i] in " \t":
+            i += 1
+        if i < len(line):
+            break
+        row += 1
+        if row >= len(lines):
+            return None
+        line = eff(lines[row])
+        i = 0
+    if line[i] != "[":
+        return None
+    depth = 0
+    lemmas, buf = [], []
+    r, i0 = row, i
+    while r < len(lines):
+        line = eff(lines[r])
+        i = i0
+        while i < len(line):
+            ch = line[i]
+            if ch in OPEN:
+                depth += 1
+                if not (depth == 1 and ch == "["):
+                    buf.append(ch)
+            elif ch in CLOSE:
+                depth -= 1
+                if depth == 0 and ch == "]":
+                    lemmas.append("".join(buf))
+                    rest = line[i + 1:]
+                    m = re.match(r"(\s*at\s+[^;<]*?)\s*(?:(?:;|<;>).*)?$", rest)
+                    at = m.group(1).strip() if m else None
+                    end_col = i + 1 + (len(m.group(1)) if m else 0)
+                    if at is None and not rest.strip():
+                        # an `at` clause on a continuation line would be silently
+                        # re-associated by a split — refuse to parse such a call
+                        for nxt in lines[r + 1:]:
+                            e2 = eff(nxt)
+                            if not e2.strip():
+                                continue
+                            if re.match(r"\s*at\b", e2):
+                                return None
+                            break
+                    clean = [re.sub(r"\s+", " ", x).strip() for x in lemmas]
+                    return {"lemmas": [x for x in clean if x], "at": at,
+                            "end_row": r, "end_col": end_col}
+                buf.append(ch)
+            elif ch == "," and depth == 1:
+                lemmas.append("".join(buf))
+                buf = []
+            else:
+                buf.append(ch)
+            i += 1
+        buf.append(" ")
+        r += 1
+        i0 = 0
+    return None
+
+
 def find_covered_decl(lines: list[str], idx: int) -> str | None:
     """For a `set_option ... in` at lines[idx], find the declaration it covers."""
     i = idx + 1
@@ -119,8 +206,8 @@ def find_covered_decl(lines: list[str], idx: int) -> str | None:
     return None
 
 
-def scan_files(root: Path | None = None) -> tuple[dict, list[dict], list[dict], list[dict]]:
-    """Return (imports per module, set_option occurrences, sorries, erw sites).
+def scan_files(root: Path | None = None) -> tuple[dict, list[dict], list[dict], list[dict], list[dict]]:
+    """Return (imports per module, set_option occurrences, sorries, erw rewrites, change sites).
 
     `root` defaults to the working tree; pass an extracted commit tree to scan
     history (see `milestone_counts`)."""
@@ -130,6 +217,7 @@ def scan_files(root: Path | None = None) -> tuple[dict, list[dict], list[dict], 
     occurrences: list[dict] = []
     sorries: list[dict] = []
     erws: list[dict] = []
+    changes: list[dict] = []
     for path in sorted(base.rglob("*.lean")):
         mod = module_of(path, rel_to)
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -155,6 +243,10 @@ def scan_files(root: Path | None = None) -> tuple[dict, list[dict], list[dict], 
             if was_in_block or in_block_comment > 0:
                 continue
             m = SET_OPTION_RE.match(line)
+            if m and m.group(4):
+                one_line_tail = True  # `set_option … in <tactic>`: scan the tail too
+            elif m:
+                one_line_tail = False
             if m:
                 indent, option, value, scoped = m.groups()
                 scope = "scoped" if scoped else "file"
@@ -173,16 +265,19 @@ def scan_files(root: Path | None = None) -> tuple[dict, list[dict], list[dict], 
                     "severity": severity_of(option, value, scope),
                     "context": "\n".join(lines[lo:hi]),
                 })
-                continue
-            code = line.split("--")[0]
+                if not one_line_tail:
+                    continue
+            code = _mask_opaque(line).split("--")[0]
             hit_sorry = re.search(r"\bsorry\b", code)
-            hit_erw = re.search(r"(?<![\w_'])erw\b", code)
-            if hit_sorry or hit_erw:
-                decl = None
+            erw_hits = list(re.finditer(r"(?<![\w_'])erw\b", code))
+            change_hits = list(re.finditer(r"(?<![\w_.'])change\b", code))
+            if hit_sorry or erw_hits or change_hits:
+                decl, decl_kind = None, None
                 for j in range(i, -1, -1):
                     dm = DECL_RE.match(lines[j])
                     if dm:
                         decl = dm.group(2) or f"<anonymous {dm.group(1)}>"
+                        decl_kind = dm.group(1)
                         break
                 lo, hi = max(0, i - 2), min(len(lines), i + 3)
                 site = {
@@ -194,9 +289,31 @@ def scan_files(root: Path | None = None) -> tuple[dict, list[dict], list[dict], 
                 }
                 if hit_sorry:
                     sorries.append(site)
-                else:
-                    erws.append({**site, "stmt": code.strip()})
-    return imports, occurrences, sorries, erws
+                # one debt item PER REWRITE, not per tactic call: `erw [l1, l2]` is two
+                # defeq bridges (and one of them may demote to plain `rw` - see
+                # dashboard/tools/sweep_erw.py, which reuses this parse)
+                for hm in erw_hits:
+                    call = parse_erw_call(lines, i, hm.end())
+                    if call is None or not call["lemmas"]:
+                        erws.append({**site, "stmt": code.strip(), "lemma": None, "k": 1,
+                                     "n": 1, "col": hm.start(), "at_clause": None,
+                                     "end_line": i + 1, "end_col": len(code),
+                                     "decl_kind": decl_kind})
+                        continue
+                    n = len(call["lemmas"])
+                    for k, lem in enumerate(call["lemmas"], 1):
+                        erws.append({**site, "stmt": lem if n > 1 else f"erw [{lem}]",
+                                     "lemma": lem, "k": k, "n": n, "col": hm.start(),
+                                     "at_clause": call["at"],
+                                     "end_line": call["end_row"] + 1,
+                                     "end_col": call["end_col"],
+                                     "decl_kind": decl_kind})
+                # `change` restates the goal up to defeq — soft debt (recommended fix,
+                # not strict): it works, but hides the same spelling mismatch erw does
+                for cm in change_hits:
+                    changes.append({**site, "stmt": code.strip()[:160], "col": cm.start(),
+                                    "decl_kind": decl_kind})
+    return imports, occurrences, sorries, erws, changes
 
 
 def added_lines_since_baseline() -> dict[str, set[int]]:
@@ -377,11 +494,11 @@ def milestone_counts(milestones: list[dict]) -> list[dict]:
                 if tar.returncode != 0 or not (tmp / "CFT").exists():
                     row["unavailable"] = "could not extract tree"
                 else:
-                    _, occ, sorries, erws = scan_files(tmp / "CFT")
+                    _, occ, sorries, erws, changes = scan_files(tmp / "CFT")
                     row.update({
                         "set_options": len(occ),
                         "file_level": sum(1 for o in occ if o["scope"] == "file"),
-                        "erw": len(erws), "sorry": len(sorries),
+                        "erw": len(erws), "sorry": len(sorries), "change": len(changes),
                     })
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -392,9 +509,9 @@ def milestone_counts(milestones: list[dict]) -> list[dict]:
 
 
 def build_data() -> dict:
-    imports, occurrences, sorries, erws = scan_files()
+    imports, occurrences, sorries, erws, changes = scan_files()
     added = added_lines_since_baseline()
-    # erw sites are debt occurrences too: default-transparency rewrites that
+    # erw rewrites are debt occurrences too: default-transparency rewrites that
     # bridge statements which do not align syntactically. Auto-annotated here
     # (not stored in annotations.json) since the story is uniform.
     for e in erws:
@@ -408,11 +525,34 @@ def build_data() -> dict:
                 "reason": ("`erw` rewrites with default-transparency kabstract: the goal "
                            "and the lemma's statement differ up to defeq (instance paths, "
                            "reducible unfoldings, reshape junctions), so plain `rw` cannot "
-                           f"match. Site: `{e['stmt'][:140]}`"),
+                           f"match. Rewrite {e.get('k', 1)}/{e.get('n', 1)} of the call: "
+                           f"`{(e.get('lemma') or e['stmt'])[:140]}`"),
                 "fix": ("Respell so plain `rw` fires: install a `show` of the reduced form, "
                         "restate the source lemma at the spelling the goal carries, or add "
                         "a @[simp] seam lemma. See TechDebt.md §10 (erw)."),
                 "difficulty": "M", "test_now": False, "depends_on": [],
+            },
+        })
+    # `change` sites are SOFT debt: recommended to fix, not strict — they compile fine
+    # and are excluded from the strict total, but each one restates a goal up to defeq
+    # and is exactly what the ChangeOfGroup campaign retired (dsimp only + rfl instead).
+    for c in changes:
+        occurrences.append({
+            "module": c["module"], "path": c["path"], "line": c["line"],
+            "option": "change", "value": "", "scope": "tactic",
+            "decl": c["decl"], "indent": 0, "core": False, "severity": "soft",
+            "context": c["context"],
+            "annotation": {
+                "cause": "change-defeq-restate",
+                "reason": ("`change` restates the goal to a definitionally equal spelling: it "
+                           "succeeds silently while hiding the same spelling mismatch that "
+                           "erw bridges. Soft debt — recommended to fix, not strict. Site: "
+                           f"`{c['stmt'][:120]}`"),
+                "fix": ("Replace with `dsimp only [the definitional lemmas]` or a named seam/"
+                        "`rfl` lemma so the respelling is explicit and robust (the "
+                        "ChangeOfGroup pattern, TechDebt.md §C9); on Rep-level goals, never "
+                        "`change`."),
+                "difficulty": "S", "test_now": False, "depends_on": [],
             },
         })
     seen: dict[str, int] = {}
@@ -502,7 +642,8 @@ def render_summary(data: dict) -> str:
         "|---|---:|---:|",
     ]
     for g, n in groups.most_common():
-        out.append(f"| {g} | {n} | {gfiles[g]} |")
+        soft = " *(soft)*" if g == "change" else ""
+        out.append(f"| {g}{soft} | {n} | {gfiles[g]} |")
     ms = (p.get("roadmap") or {}).get("milestone_counts") or []
     trend = []
     if ms:
@@ -510,22 +651,27 @@ def render_summary(data: dict) -> str:
                  "Recomputed from each commit's tree on every run, never stored. The raw total is",
                  "**not** comparable across the scoping conversion — one file-level flag used to cover a",
                  "whole module — so `file-level` is the column that tracks progress.", "",
-                 "| milestone | date | set_options | file-level | erw | sorry |",
-                 "|---|---|---:|---:|---:|---:|"]
+                 "| milestone | date | set_options | file-level | erw | sorry | change (soft) |",
+                 "|---|---|---:|---:|---:|---:|---:|"]
         for m in ms:
-            cells = ("| — | — | — | — |" if m.get("unavailable")
-                     else f"| {m['set_options']} | {m['file_level']} | {m['erw']} | {m['sorry']} |")
+            cells = ("| — | — | — | — | — |" if m.get("unavailable")
+                     else f"| {m['set_options']} | {m['file_level']} | {m['erw']} | {m['sorry']} "
+                          f"| {m.get('change', '—')} |")
             note = m.get("note", "")
             if m.get("unavailable"):
                 note = (note + " — " if note else "") + f"**{m['unavailable']}**"
             trend.append(f"| **{m['label']}**{(' — ' + note) if note else ''} "
                          f"| {m.get('date','')} {cells}")
+    strict = [i for i in items if i["sev"] != "soft"]
     out += [
-        f"| **total** | **{len(items)}** | "
-        f"**{len({i['module'] for i in items})}** |",
+        f"| **total (strict)** | **{len(strict)}** | "
+        f"**{len({i['module'] for i in strict})}** |",
         "",
         "Severity: " + " · ".join(f"{sev.get(s, 0)} {s}" for s in
-                                  ("critical", "high", "medium", "low") if sev.get(s)),
+                                  ("critical", "high", "medium", "low", "soft") if sev.get(s)),
+        "",
+        "*soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); "
+        "excluded from the strict total.*",
         *trend,
         "",
         "## Deliberate sorries",
@@ -586,7 +732,7 @@ def render_summary(data: dict) -> str:
         "Each `erw` marks statements that differ up to defeq; removal recipe in "
         "[`TechDebt.md`](../TechDebt.md) §10. Densest files:",
         "",
-        "| module | erw sites |",
+        "| module | erw rewrites |",
         "|---|---:|",
     ]
     for mname, n in erw_files.most_common(10):
@@ -653,8 +799,10 @@ def main() -> None:
     OUTPUT.write_text(html, encoding="utf-8")
     SUMMARY.write_text(render_summary(data), encoding="utf-8")
     n_erw = sum(1 for o in data["occurrences"] if o["option"] == "erw")
-    n_opt = len(data["occurrences"]) - n_erw
-    print(f"wrote {OUTPUT.relative_to(REPO)}: {n_opt} set_options, {n_erw} erw sites, "
+    n_change = sum(1 for o in data["occurrences"] if o["option"] == "change")
+    n_opt = len(data["occurrences"]) - n_erw - n_change
+    print(f"wrote {OUTPUT.relative_to(REPO)}: {n_opt} set_options, {n_erw} erw rewrites, "
+          f"{n_change} change (soft), "
           f"{len(data['sorries'])} sorries, "
           f"{len(data['unannotated'])} unannotated, "
           f"{len(data['resolved'])} resolved")
@@ -672,6 +820,7 @@ OPTION_GROUPS = [
     ("linter.", "linter"),
     ("sorry", "sorry"),
     ("erw", "erw"),
+    ("change", "change"),
 ]
 
 
@@ -759,6 +908,7 @@ TEMPLATE = r"""<!doctype html>
   --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
   --accent: #2a78d6; --accent-soft: #cde2fb;
   --sev-critical: #d03b3b; --sev-high: #ec835a; --sev-medium: #fab219; --sev-low: #898781;
+  --sev-soft: #7d9fc0;
   --good: #006300; --chip: #f0efec; --wash: rgba(11,11,11,0.04);
 }
 @media (prefers-color-scheme: dark) {
@@ -997,15 +1147,16 @@ footer code { font-size: 11.5px; }
 "use strict";
 const DATA = JSON.parse(document.getElementById("data").textContent);
 const ITEMS = DATA.items;
-const SEV = ["critical", "high", "medium", "low"];
+const SEV = ["critical", "high", "medium", "low", "soft"];
 const SEVCOLOR = { critical: "var(--sev-critical)", high: "var(--sev-high)",
-                   medium: "var(--sev-medium)", low: "var(--sev-low)" };
-const SEVRANK = { critical: 3, high: 2, medium: 1, low: 0 };
+                   medium: "var(--sev-medium)", low: "var(--sev-low)", soft: "var(--sev-soft)" };
+const SEVRANK = { critical: 4, high: 3, medium: 2, low: 1, soft: 0 };
 const CAUSE_LABEL = {
   "monoidalgebra-refactor": "MonoidAlgebra refactor", "transparency-drift": "transparency drift",
   "port-defeq-debt": "port defeq debt", "perf-timeout": "perf timeout", "elab-depth": "elab depth",
   "linter-suppression": "linter suppression", "trap-strict-optin": "TRAP: strict opt-in",
   "deliberate-sorry": "deliberate sorry", "erw-defeq-bridge": "erw defeq bridge",
+  "change-defeq-restate": "change (soft): defeq restate",
   "unknown": "unknown",
 };
 const state = { q: "", group: "", sev: "", scope: "", origin: "", level: "", qw: false,
@@ -1112,7 +1263,7 @@ function renderLevelChart(items) {
   const levels = [...new Set(ITEMS.map(i => lvlLabel(i.level)))]
     .sort((a, b) => (a === "–") - (b === "–") || Number(a) - Number(b));
   const counts = {};
-  for (const l of levels) counts[l] = { total: 0, critical: 0, high: 0, medium: 0, low: 0 };
+  for (const l of levels) counts[l] = { total: 0, critical: 0, high: 0, medium: 0, low: 0, soft: 0 };
   for (const it of items) { const c = counts[lvlLabel(it.level)]; c.total++; c[it.sev]++; }
   const max = Math.max(1, ...levels.map(l => counts[l].total));
   const H = 150;
@@ -1126,7 +1277,7 @@ function renderLevelChart(items) {
     if (state.level !== "" && state.level !== l) col.classList.add("dim");
     col.appendChild(el("div", "cap", c.total ? String(c.total) : ""));
     const stack = el("div", "stack");
-    for (const s of ["low", "medium", "high", "critical"]) {  // bottom → top
+    for (const s of ["soft", "low", "medium", "high", "critical"]) {  // bottom → top
       if (!c[s]) continue;
       const seg = el("div", "seg");
       seg.style.height = Math.max(2, Math.round((c[s] / max) * H)) + "px";
@@ -1151,7 +1302,7 @@ function renderLevelChart(items) {
   wrap.appendChild(xa);
   const leg = document.getElementById("sevlegend");
   leg.textContent = "";
-  const all = { critical: 0, high: 0, medium: 0, low: 0 };
+  const all = { critical: 0, high: 0, medium: 0, low: 0, soft: 0 };
   for (const it of items) all[it.sev]++;
   for (const s of SEV) {
     const k = el("span", "key");
@@ -1388,7 +1539,7 @@ function initFilters() {
     [...new Set(ITEMS.map(i => i.group))].sort());
   fillSelect("fsev", "severity: all", SEV);
   fillSelect("fscope", "scope: all", ["file", "scoped", "tactic"],
-    v => v === "file" ? "file-level" : v === "scoped" ? "scoped (in)" : "tactic (erw)");
+    v => v === "file" ? "file-level" : v === "scoped" ? "scoped (in)" : "tactic (erw/change)");
   fillSelect("forigin", "origin: all", ["bump", "port"], v => v === "bump" ? "bump-added" : "pre-existing (port)");
   fillSelect("flevel", "level: all",
     [...new Set(ITEMS.map(i => lvlLabel(i.level)))]
@@ -1478,7 +1629,8 @@ document.getElementById("foot").textContent =
   + "originates in upstream definitions. Baseline " + DATA.meta.baseline + " = pre-bump merge. "
   + "Severity: critical = sorry, high = file-level respectTransparency (+ the strict-opt-in trap), "
   + "medium = scoped transparency / large heartbeats, low = small heartbeats, recursion depth, "
-  + "linter suppressions, and erw defeq bridges (tracked per tactic site).";
+  + "linter suppressions, and erw defeq bridges (tracked per rewrite); soft = change sites — "
+  + "recommended cleanup, not strict debt, excluded from the strict total.";
 </script>
 </body>
 </html>

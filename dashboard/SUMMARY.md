@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-30** at `e18bf21` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-08-31** at `bc79fb0` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -35,6 +35,7 @@ whole module — so `file-level` is the column that tracks progress.
 | **resolution lemmas extracted** — ChainComplexConnectHomotopy refactor | 2026-08-19 | 592 | 0 | 170 | 2 |
 | **non-load-bearing flags swept** — 97 of 590 scoped flags removed mechanically; 3 rejected for statement drift | 2026-08-25 | 495 | 0 | 170 | 2 |
 | **Mathlib bb682550 bump** — v4.34.0-rc2 + Mathlib bb682550 (218 commits); zero source edits, counts flat | 2026-08-25 | 495 | 0 | 170 | 2 |
+| **ChangeOfGroup cleaned** — PR #13: ChangeOfGroup.lean to zero set_option/erw/change, the six map_congr re-proofs retired repo-wide, CFT/ForMathlib staging added; Mathlib 2ca39e6298 (picks up #43227) | 2026-08-30 | 492 | 0 | 169 | 2 |
 
 ## Deliberate sorries
 

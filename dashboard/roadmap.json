@@ -1,6 +1,6 @@
 {
   "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
-  "updated": "2026-08-25",
+  "updated": "2026-08-30",
   "aliases": [],
   "not_aliases": [
     {
@@ -121,6 +121,12 @@
       "commit": "9f225bd",
       "date": "2026-08-25",
       "note": "v4.34.0-rc2 + Mathlib bb682550 (218 commits); zero source edits, counts flat"
+    },
+    {
+      "label": "ChangeOfGroup cleaned",
+      "commit": "bebc323",
+      "date": "2026-08-30",
+      "note": "PR #13: ChangeOfGroup.lean to zero set_option/erw/change, the six map_congr re-proofs retired repo-wide, CFT/ForMathlib staging added; Mathlib 2ca39e6298 (picks up #43227)"
     }
   ]
 }

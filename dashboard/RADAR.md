@@ -1,10 +1,87 @@
 # Change radar — what landed on `main`
 
-History of `main` up to [`25b8393`](https://github.com/mathlib-initiative/CFT_clean/commit/25b8393) (2026-08-29) · one entry per landing (merged PR or direct push), newest first · feed: [`radar.atom`](radar.atom) · build benchmarks: [`BENCH.md`](BENCH.md) · regenerate with `python3 dashboard/tools/radar.py` (also run by `dashboard/generate.py`).
+History of `main` up to [`bebc323`](https://github.com/mathlib-initiative/CFT_clean/commit/bebc323) (2026-08-31) · one entry per landing (merged PR or direct push), newest first · feed: [`radar.atom`](radar.atom) · build benchmarks: [`BENCH.md`](BENCH.md) · regenerate with `python3 dashboard/tools/radar.py` (also run by `dashboard/generate.py`).
 
 > Every number is recomputed from git on each run — nothing here is hand-written. Debt counts use the dashboard scanner; ⚠ marks a landing that *added* debt. The `diff` block is the per-module build benchmark against the parent landing (`dashboard/tools/bench.py`, TechDebt.md Part II §17), present when both were measured. Bold line = why the landing is significant; entries without one are doc/infra-only.
 
-14 landings · 11 significant
+15 landings · 12 significant
+
+## Clean ChangeOfGroup.lean (no set_option/erw/change), retire map_congr duplicates, add ForMathlib staging
+
+[`bebc323`](https://github.com/mathlib-initiative/CFT_clean/commit/bebc3238de5286dcb02398afaa258a0aaf8f8b65) · 2026-08-31 · [Whysoserioushah](https://github.com/Whysoserioushah) · [PR #13](https://github.com/mathlib-initiative/CFT_clean/pull/13) · CI [success in 24.2 min](https://github.com/mathlib-initiative/CFT_clean/actions/runs/33330202456)
+
+**Mathlib bump bb682550 → 2ca39e62 (137 commits) · set_option -3 · erw -1 · 6 declarations removed · 12 Lean files · 1 ForMathlib file(s) staged · build -33.5% · 51 faster · milestone: ChangeOfGroup cleaned**
+
+```diff
+Here are the benchmark results for commit bebc323.
+There were significant changes against commit 25b8393:
+
+  Benchmark                                                     Metric       Change
+  ===========================================================================================================
++ ~CFT.Foundations.ChangeOfGroup                                wall-clock    -90.4%  (178s → 17.0s)
++ ~CFT.Foundations.FiniteRepZeroModelTate                       wall-clock    -65.7%  (14.0s → 4.8s)
++ ~CFT.Foundations.ShapiroGlueHomology                          wall-clock    -58.9%  (7.3s → 3.0s)
++ ~CFT.Foundations.FiniteRepZeroModelCochain                    wall-clock    -58.6%  (8.7s → 3.6s)
++ ~CFT.Foundations.TateResCorBridge                             wall-clock    -50.0%  (48.0s → 24.0s)
++ ~CFT.Foundations.GroupCohomologyIsoComparison                 wall-clock    -45.7%  (8.1s → 4.4s)
++ ~CFT.Foundations.InflationRestrictionGroupChange              wall-clock    -44.9%  (158s → 87.0s)
++ ~CFT.Foundations.CompleteStandardHomConnectData               wall-clock    -43.6%  (11.0s → 6.2s)
++ ~CFT.Foundations.TateConnectingReprNegGeneral                 wall-clock    -43.1%  (16.0s → 9.1s)
++ ~CFT.Foundations.Transfer                                     wall-clock    -42.6%  (61.0s → 35.0s)
++ ~CFT.Foundations.TateCorGroupIso                              wall-clock    -40.4%  (52.0s → 31.0s)
++ ~CFT.Foundations.CorestrictionBar                             wall-clock    -38.6%  (8.8s → 5.4s)
++ ~CFT.Foundations.AcyclicResolution                            wall-clock    -37.4%  (198s → 124s)
++ ~CFT.Foundations.DimensionShift                               wall-clock    -37.0%  (108s → 68.0s)
++ ~CFT.Foundations.DualStandardComplexGroupIso                  wall-clock    -36.4%  (14.0s → 8.9s)
++ ~CFT.Foundations.Induced                                      wall-clock    -36.4%  (22.0s → 14.0s)
++ ~CFT.Foundations.InflationRestriction                         wall-clock    -36.2%  (177s → 113s)
++ ~CFT.Foundations.TateConnectingReprNeg                        wall-clock    -35.7%  (28.0s → 18.0s)
++ ~CFT.Foundations.ChangeCompat                                 wall-clock    -35.5%  (169s → 109s)
++ ~CFT.Foundations.TateConnectingReprNegGeneralClass            wall-clock    -35.0%  (20.0s → 13.0s)
++ ~CFT.Foundations.TateChangeOfGroup                            wall-clock    -34.9%  (126s → 82.0s)
++ ~CFT.Foundations.TateConnectingReprNegTwo                     wall-clock    -34.6%  (26.0s → 17.0s)
++ ~CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel  wall-clock    -34.4%  (61.0s → 40.0s)
++ ~CFT.Foundations.Shapiro                                      wall-clock    -33.9%  (168s → 111s)
++ ~CFT.Foundations.CompleteStandardHomIntertwiner               wall-clock    -33.3%  (81.0s → 54.0s)
++ ~CFT.ProfiniteCohomology.Inflation                            wall-clock    -33.3%  (24.0s → 16.0s)
++ ~CFT.Foundations.TateGroupHomologyDelta                       wall-clock    -32.5%  (40.0s → 27.0s)
++ ~CFT.Foundations.TotalComplexQuasiIso                         wall-clock    -32.4%  (37.0s → 25.0s)
++ ~CFT.Foundations.TotalComplexAssembly                         wall-clock    -32.3%  (65.0s → 44.0s)
++ ~CFT.ProfiniteCohomology.TateNegOneNaturality                 wall-clock    -32.3%  (13.0s → 8.8s)
++ ~CFT.ProfiniteCohomology.FiniteLayerCocone                    wall-clock    -32.1%  (56.0s → 38.0s)
++ ~CFT.Foundations.CompleteResolutionTateBridgeCoind            wall-clock    -31.8%  (22.0s → 15.0s)
++ ~CFT.Foundations.ExtensionClassification                      wall-clock    -31.7%  (41.0s → 28.0s)
++ ~CFT.Foundations.CorestrictionResolutionMap                   wall-clock    -31.6%  (19.0s → 13.0s)
++ ~CFT.Foundations.DoubleCoset                                  wall-clock    -30.9%  (11.0s → 7.6s)
++ ~CFT.Foundations.ShapiroUnitBridge                            wall-clock    -30.8%  (26.0s → 18.0s)
++ ~CFT.Foundations.ShapiroGlue                                  wall-clock    -30.0%  (130s → 91.0s)
++ ~CFT.Foundations.SubtypeBarComparison                         wall-clock    -30.0%  (20.0s → 14.0s)
++ ~CFT.Foundations.CompleteStandardComplexGroupIso              wall-clock    -30.0%  (14.0s → 9.8s)
++ ~CFT.Foundations.CompleteResolutionComparisonExplicit         wall-clock    -29.4%  (17.0s → 12.0s)
++ ~CFT.Foundations.StandardResolution                           wall-clock    -28.9%  (38.0s → 27.0s)
++ ~CFT.Foundations.ContinuousExtensionClass                     wall-clock    -28.6%  (14.0s → 10.0s)
++ ~CFT.ProfiniteCohomology.ContinuousCochain                    wall-clock    -28.5%  (13.0s → 9.3s)
++ ~CFT.Foundations.CompleteResolutionComparison                 wall-clock    -27.8%  (18.0s → 13.0s)
++ ~CFT.Foundations.CorestrictionTransferAssembly                wall-clock    -26.2%  (13.0s → 9.6s)
++ ~CFT.Foundations.Sylow                                        wall-clock    -25.8%  (12.0s → 8.9s)
++ ~CFT.Foundations.CompleteResolutionRestrictedLift             wall-clock    -25.7%  (35.0s → 26.0s)
++ ~CFT.Foundations.CompleteStandardHomCrossConnectData          wall-clock    -25.0%  (16.0s → 12.0s)
++ ~CFT.Foundations.HMinusTwoNaturality                          wall-clock    -25.0%  (20.0s → 15.0s)
++ ~CFT.Foundations.TateCorHomComplexRelabel                     wall-clock    -25.0%  (16.0s → 12.0s)
++ ~CFT.ProfiniteCohomology.TateCohomologyZeroNat                wall-clock    -25.0%  (16.0s → 12.0s)
++ ~CFT.ForMathlib                                               wall-clock   new     (1.1s)
++ ~CFT.ForMathlib.GroupTheory.QuotientGroup.Basic               wall-clock   new     (9.5s)
+  build (156 modules)                                           wall-clock    -33.5%  (3510s → 2332s)
+```
+
+- files: 20 (12 Lean) · Lean lines +191/−287 · other +549/−48
+- Mathlib: `bb6825500b` → [`2ca39e6298`](https://github.com/leanprover-community/mathlib4/compare/bb6825500b4b68890388bced25aa72f1b047b320...2ca39e62989124794bd8405bb2e60805f63d37bc), 137 upstream commits
+- debt: set_option 495 → 492 (-3), file-level 0 → 0, erw 170 → 169 (-1), sorry 2 → 2 (±0), Σ maxHeartbeats 12,100,000 → 10,500,000
+- removed: 3 set_option sites, 1 erw site
+- declarations: +3 public · −6 public (in the 12 touched files: 682 → 679)
+  - removed: `CFT.Foundations.groupHomology_map_hom_congr`, `CFT.Foundations.isIso_groupCohomology_map_of_mulEquiv`, `CFT.Foundations.map_hom_congr`, `CFT.ProfiniteCohomology.chainsMap_hom_congr`, `CFT.ProfiniteCohomology.cochainsMap_hom_congr`, `CFT.ProfiniteCohomology.mapHomology_hom_congr`
+  - added: `CFT.Foundations.conjCoeff_hom_apply`, `QuotientGroup.quotientQuotientEquivQuotient_apply_mk`, `QuotientGroup.quotientQuotientEquivQuotient_symm_mk`
+- ForMathlib staged: `CFT/ForMathlib/GroupTheory/QuotientGroup/Basic.lean`
 
 ## Bump Mathlib to bb682550 (v4.34.0-rc2)
 

@@ -73,7 +73,7 @@ instance instFiniteDoubleCoset [Finite (G ⧸ V)] :
     (fun d => ⟨QuotientGroup.mk (Quotient.out d), by
       change DoubleCoset.mk U V (Quotient.out (QuotientGroup.mk (s := V) (Quotient.out d))) = d
       rw [dcMk_out_mk U V (Quotient.out d)]
-      exact DoubleCoset.out_eq' U V d⟩)
+      exact DoubleCoset.out_eq' d⟩)
 
 noncomputable instance instFintypeDoubleCoset [Fintype (G ⧸ V)] :
     Fintype (DoubleCoset.Quotient (U : Set G) V) :=
@@ -316,8 +316,8 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
         rw [DoubleCoset.eq]
         exact ⟨_, hUmem, _, V.inv_mem hrel, by group⟩
       have hq : q1 = q2 := by
-        have e1 : DoubleCoset.mk U V (dcRep U V q1) = q1 := DoubleCoset.out_eq' U V q1
-        have e2 : DoubleCoset.mk U V (dcRep U V q2) = q2 := DoubleCoset.out_eq' U V q2
+        have e1 : DoubleCoset.mk U V (dcRep U V q1) = q1 := DoubleCoset.out_eq' q1
+        have e2 : DoubleCoset.mk U V (dcRep U V q2) = q2 := DoubleCoset.out_eq' q2
         rw [← e1, ← e2, hdc]
       subst hq
       -- With `q1 = q2`, the correction lies in `Lσ`, forcing `p1 = p2`.
@@ -354,7 +354,7 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
       have hg0c : Quotient.mk (QuotientGroup.rightRel V) g0 = c := corRep_spec V c
       set q : DoubleCoset.Quotient (U : Set G) V := DoubleCoset.mk U V g0⁻¹ with hqdef
       have hdc : DoubleCoset.mk U V (dcRep U V q) = DoubleCoset.mk U V g0⁻¹ := by
-        rw [show DoubleCoset.mk U V (dcRep U V q) = q from DoubleCoset.out_eq' U V q, hqdef]
+        rw [show DoubleCoset.mk U V (dcRep U V q) = q from DoubleCoset.out_eq' q, hqdef]
       rw [DoubleCoset.eq] at hdc
       obtain ⟨h, hh, kk, hk, heq⟩ := hdc
       refine ⟨⟨q, Quotient.mk _ (⟨h⁻¹, U.inv_mem hh⟩ : U)⟩, ?_⟩

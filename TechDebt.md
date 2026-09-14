@@ -1081,11 +1081,17 @@ by adversarial agents; then the rewrite.
     Edison removed it and proved the same statement flag-free with `simp only` + a
     `conv_lhs … rw!` that retargets the complex spelling. Mirroring an upstream flag is
     **not** a reason to add one here (2026-08-31).
-  * `Algebra/Homology/ShortComplex/Basic`: `col₁/col₂/col₃` + `map_πₖ` — the 3×3
-    scaffolding for any nine-lemma development over `ShortComplex (ShortComplex C)`.
-    (Unchanged by the ladder restructure itself; the earlier review pass had renamed
-    `map_πₖ_eq_colₖ` → `map_πₖ` and the section variable `𝒮` → `S` to match the target
-    file's conventions.)
+  * `Algebra/Homology/ShortComplex/Basic`: `ShortComplex.transpose` — reflection of a
+    `3 × 3` diagram across its diagonal — with `transpose_transpose` (`rfl`), `map_πₖ`,
+    and the `ShortExact.rowₖ` / `ShortExact.colₖ` accessors. Mathlib has **no** API for
+    `ShortComplex (ShortComplex C)` at all (`grep` finds zero occurrences), so this is
+    the whole scaffolding a nine-lemma / `3 × 3` development needs. Supersedes the
+    earlier `col₁/col₂/col₃` abbrevs: `𝒮.transpose.Xₖ` is the same literal-`mk` term
+    (`with_reducible rfl`), but one construction now yields the rows, the columns, and
+    the two-hypothesis packaging — so the six exactness hypotheses of the 3×3 statement
+    collapse to `𝒮.ShortExact` + `𝒮.transpose.ShortExact`, with the row/column duality
+    manifest. Idea taken from a Tate-cohomology development of the same theorem
+    (2026-08-31).
   * `RepresentationTheory/…/GroupCohomology/Basic`: `d_comp_d_apply`, `cocyclesMk_add`,
     `π_cocyclesMk_d` — element-level cocycle plumbing, still staged. The restructure left
     it in place but the earlier review pass changed two signatures: `d_comp_d_apply`'s

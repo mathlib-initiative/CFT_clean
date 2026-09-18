@@ -200,8 +200,6 @@ private lemma exists_add_eq_d_of_staircase {n : ℕ} (𝒮 : ShortComplex (Short
     (ht : 𝒮.X₁.f.hom ∘ t = (inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 2) c'') :
     ∃ p : (Fin (n + 1) → G) → 𝒮.X₁.X₁,
       u + t = (inhomogeneousCochains 𝒮.X₁.X₁).d (n + 1) (n + 2) p := by
-  have hF₂ : Function.Injective 𝒮.f.τ₂.hom := (Rep.mono_iff_injective _).1 hcol₂.mono_f
-  have hF₃ : Function.Injective 𝒮.f.τ₃.hom := (Rep.mono_iff_injective _).1 hcol₃.mono_f
   set dc := (inhomogeneousCochains 𝒮.X₂.X₂).d n (n + 1) c with hdc
   -- 1. `f₂ ∘ c' − d c` dies under `G₂`, so it is `F₂ ∘ a` for a correction cochain `a`.
   obtain ⟨a, ha⟩ := exists_comp_eq_of_comp_eq_zero hcol₂
@@ -211,7 +209,8 @@ private lemma exists_add_eq_d_of_staircase {n : ℕ} (𝒮 : ShortComplex (Short
   -- (`comp_left` leaves the goal as a beta-redex, so each of these three steps states
   -- its equation explicitly with `?_ : …` before computing.)
   have hga : 𝒮.X₁.g.hom ∘ a = -v := by
-    refine hF₃.comp_left (?_ : 𝒮.f.τ₃.hom ∘ (𝒮.X₁.g.hom ∘ a) = 𝒮.f.τ₃.hom ∘ (-v))
+    refine ((Rep.mono_iff_injective _).1 hcol₃.mono_f).comp_left
+      (?_ : 𝒮.f.τ₃.hom ∘ (𝒮.X₁.g.hom ∘ a) = 𝒮.f.τ₃.hom ∘ (-v))
     calc 𝒮.f.τ₃.hom ∘ (𝒮.X₁.g.hom ∘ a)
       _ = 𝒮.X₂.g.hom ∘ (𝒮.f.τ₂.hom ∘ a) := (comm_hom_comp 𝒮.f.comm₂₃ a).symm
       _ = 𝒮.X₂.g.hom ∘ (𝒮.X₂.f.hom ∘ c') - 𝒮.X₂.g.hom ∘ dc := by rw [ha, map_comp_sub]
@@ -223,7 +222,8 @@ private lemma exists_add_eq_d_of_staircase {n : ℕ} (𝒮 : ShortComplex (Short
     rw [map_comp_add, hga, hc'', neg_add_cancel]
   -- 4. `d a = f₁ ∘ u`, from the top-left square and `d ∘ d = 0`.
   have hda : (inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 1 + 1) a = 𝒮.X₁.f.hom ∘ u := by
-    refine hF₂.comp_left (?_ : 𝒮.f.τ₂.hom ∘ _ = 𝒮.f.τ₂.hom ∘ (𝒮.X₁.f.hom ∘ u))
+    refine ((Rep.mono_iff_injective _).1 hcol₂.mono_f).comp_left
+      (?_ : 𝒮.f.τ₂.hom ∘ _ = 𝒮.f.τ₂.hom ∘ (𝒮.X₁.f.hom ∘ u))
     calc 𝒮.f.τ₂.hom ∘ ((inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 1 + 1) a)
       _ = (inhomogeneousCochains 𝒮.X₂.X₂).d (n + 1) (n + 2) (𝒮.f.τ₂.hom ∘ a) :=
             (cochainsMap_id_comm_apply 𝒮.f.τ₂ a).symm
@@ -259,71 +259,25 @@ private theorem les_δ_δ_anticomm_aux
     groupCohomology.δ hrow₃ n (n + 1) rfl ≫ groupCohomology.δ hcol₁ (n + 1) (n + 2) rfl
       = -(groupCohomology.δ hcol₃ n (n + 1) rfl ≫ groupCohomology.δ hrow₁ (n + 1) (n + 2) rfl) := by
   refine eq_neg_of_add_eq_zero_left (ModuleCat.hom_ext (LinearMap.ext fun x => ?_))
-  induction x using groupCohomology_induction_on with
-  | h z =>
-    -- Present the arbitrary cocycle `z` as `cocyclesMk` of its underlying cochain.
-    set zc : (Fin n → G) → 𝒮.X₃.X₃ := iCocycles 𝒮.X₃.X₃ n z
-    have hzc0 : inhomogeneousCochains.d 𝒮.X₃.X₃ n zc = 0 := by
-      rw [← inhomogeneousCochains.d_def]
-      exact congr($((inhomogeneousCochains 𝒮.X₃.X₃).iCycles_d n (n + 1)) z)
-    have hzeq : cocyclesMk zc hzc0 = z :=
-      (ModuleCat.mono_iff_injective (iCocycles 𝒮.X₃.X₃ n)).1 inferInstance
-        (by rw [iCocycles_mk])
-    rw [← hzeq]
-    simp only [ModuleCat.hom_add, LinearMap.add_apply, ModuleCat.hom_zero,
-      LinearMap.zero_apply]
-    -- The four epis needed to build lifts (the monos and exactness live in the
-    -- staircase lemma, which takes the short-exact rows/columns directly).
-    have hg₃ : Function.Surjective 𝒮.X₃.g.hom := (Rep.epi_iff_surjective _).1 hrow₃.epi_g
-    have hg₁ : Function.Surjective 𝒮.X₁.g.hom := (Rep.epi_iff_surjective _).1 hrow₁.epi_g
-    have hG₂ : Function.Surjective 𝒮.g.τ₂.hom := (Rep.epi_iff_surjective _).1 hcol₂.epi_g
-    have hG₁ : Function.Surjective 𝒮.g.τ₁.hom := (Rep.epi_iff_surjective _).1 hcol₁.epi_g
-    -- The common lift `c : Gⁿ → A₂₂` through the composite epi `g₃ ∘ G₂`; both paths
-    -- lift `zc` through it (path 2 via the commuting square `𝒮.g.comm₂₃`).
-    obtain ⟨c, hc⟩ := (hg₃.comp hG₂).comp_left zc
-    have hy₃ : 𝒮.X₃.g.hom ∘ (𝒮.g.τ₂.hom ∘ c) = zc := hc
-    have hy₃' : 𝒮.g.τ₃.hom ∘ (𝒮.X₂.g.hom ∘ c) = zc := by
-      rw [← comm_hom_comp 𝒮.g.comm₂₃ c]; exact hy₃
-    -- Row-then-column staircase: `[zc] ↦ [w] ↦ [u]`.
-    obtain ⟨w, hw, step₁⟩ := exists_δ_apply_of_comp_eq hrow₃ hzc0 hy₃
-    have hw0 := d_eq_zero_of_comp_eq_d hrow₃ hw
-    obtain ⟨c', hc'⟩ := hG₁.comp_left w
-    obtain ⟨u, hu, step₂⟩ := exists_δ_apply_of_comp_eq hcol₁ hw0 hc'
-    have hu0 := d_eq_zero_of_comp_eq_d hcol₁ hu
-    -- Column-then-row staircase: `[zc] ↦ [v] ↦ [t]`.
-    obtain ⟨v, hv, step₃⟩ := exists_δ_apply_of_comp_eq hcol₃ hzc0 hy₃'
-    have hv0 := d_eq_zero_of_comp_eq_d hcol₃ hv
-    obtain ⟨c'', hc''⟩ := hg₁.comp_left v
-    obtain ⟨t, ht, step₄⟩ := exists_δ_apply_of_comp_eq hrow₁ hv0 hc''
-    have ht0 := d_eq_zero_of_comp_eq_d hrow₁ ht
-    -- Assemble the two composites.
-    have comp₁ : (groupCohomology.δ hrow₃ n (n + 1) rfl
-        ≫ groupCohomology.δ hcol₁ (n + 1) (n + 2) rfl).hom
-          (π 𝒮.X₃.X₃ n (cocyclesMk zc hzc0))
-        = π 𝒮.X₁.X₁ (n + 2) (cocyclesMk u hu0) := by
-      rw [ModuleCat.comp_apply, step₁, step₂]
-    have comp₂ : (groupCohomology.δ hcol₃ n (n + 1) rfl
-        ≫ groupCohomology.δ hrow₁ (n + 1) (n + 2) rfl).hom
-          (π 𝒮.X₃.X₃ n (cocyclesMk zc hzc0))
-        = π 𝒮.X₁.X₁ (n + 2) (cocyclesMk t ht0) := by
-      rw [ModuleCat.comp_apply, step₃, step₄]
-    rw [comp₁, comp₂]
-    -- The sign chase: `u + t` is a coboundary, hence `π[u] + π[t] = 0`.
+  induction x using groupCohomology_induction_on_cocyclesMk with
+  | h zc hzc0 =>
+    -- One common lift `c : Gⁿ → A₂₂` of `zc`, through the composite epi `g₃ ∘ G₂`.
+    obtain ⟨c, hc⟩ : ∃ c, 𝒮.X₃.g.hom ∘ (𝒮.g.τ₂.hom ∘ c) = zc :=
+      (((Rep.epi_iff_surjective _).1 hrow₃.epi_g).comp
+        ((Rep.epi_iff_surjective _).1 hcol₂.epi_g)).comp_left zc
+    -- Row-then-column `[zc] ↦ [w] ↦ [u]` and column-then-row `[zc] ↦ [v] ↦ [t]`, both
+    -- from `c` (the second sees it as a lift through `G₃` via the square `𝒮.g.comm₂₃`).
+    obtain ⟨w, c', u, hw, hc', hu, comp₁⟩ := exists_δ_δ_apply hrow₃ hcol₁ hzc0 hc
+    obtain ⟨v, c'', t, hv, hc'', ht, comp₂⟩ := exists_δ_δ_apply hcol₃ hrow₁ hzc0
+      (by rw [← comm_hom_comp 𝒮.g.comm₂₃ c]; exact hc)
+    -- The sign chase: `u + t` is a coboundary, so `[u] + [t] = 0`.
     obtain ⟨p, hp⟩ := exists_add_eq_d_of_staircase 𝒮 hrow₁ hcol₂ hcol₃
       (hw.trans (cochainsMap_id_comm_apply 𝒮.g.τ₂ c)) hc' hu
       (hv.trans (cochainsMap_id_comm_apply 𝒮.X₂.g c)) hc'' ht
-    have hupt : inhomogeneousCochains.d 𝒮.X₁.X₁ (n + 2) (u + t) = 0 := by
-      rw [← inhomogeneousCochains.d_def, hp]; exact d_comp_d_apply p
-    have hd0 : inhomogeneousCochains.d 𝒮.X₁.X₁ (n + 2)
-        (inhomogeneousCochains.d 𝒮.X₁.X₁ (n + 1) p) = 0 := by
-      rw [← inhomogeneousCochains.d_def, ← inhomogeneousCochains.d_def]
-      exact d_comp_d_apply p
-    have hclass : cocyclesMk (u + t) hupt
-        = cocyclesMk (inhomogeneousCochains.d 𝒮.X₁.X₁ (n + 1) p) hd0 :=
-      (ModuleCat.mono_iff_injective (iCocycles 𝒮.X₁.X₁ (n + 2))).1 inferInstance (by
-        rw [iCocycles_mk, iCocycles_mk, hp, inhomogeneousCochains.d_def])
-    rw [← map_add, ← cocyclesMk_add hu0 ht0 hupt, hclass]
-    exact π_cocyclesMk_d p hd0
+    simp only [ModuleCat.hom_add, LinearMap.add_apply, ModuleCat.hom_zero,
+      LinearMap.zero_apply]
+    rw [comp₁, comp₂]
+    exact π_add_eq_zero_of_add_eq_d _ _ hp
 
 open groupCohomology in
 /-- Anticommutativity of the two iterated connecting homomorphisms of a `3 × 3`

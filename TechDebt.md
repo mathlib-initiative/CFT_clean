@@ -1141,6 +1141,22 @@ by adversarial agents; then the rewrite.
   normalises only the goal and closes by `assumption`, which never introduces the
   divergence. When a `simpa using h` fails on what looks like the same statement, check
   the implicit index with `set_option pp.explicit true` before touching the proof.
+- **Second golf pass — split, don't chase** (2026-09-18, on Edison's request to "reduce the
+  amount of haves and split lemmas further"). The aux `les_δ_δ_anticomm_aux` went from
+  55 lines / 12 `have`s / 8 `obtain`s to **30 lines / 0 `have`s / 4 `obtain`s**, and the whole
+  file from 16 `have`s to 2 (the sign `g₁ ∘ a = −v` and `d a = f₁ ∘ u` in the sign chase —
+  genuine steps, kept). Three extractions, all staged for Mathlib:
+  `groupCohomology_induction_on_cocyclesMk` (induct on classes presented as
+  `π (cocyclesMk f hf)`; removes the `iCocycles`/`cocyclesMk` re-presentation block),
+  `exists_δ_δ_apply` (two consecutive connecting maps on a chosen lift, returning the whole
+  two-step staircase — used once per path, so it halves the aux by itself), and
+  `π_add_eq_zero_of_add_eq_d` (the additive "class of a coboundary vanishes"). Design note on
+  `exists_δ_δ_apply`: the second short exact sequence is spelled `ShortComplex.mk f g _` with
+  `g : B₂ ⟶ A.X₁`, so `δ hA ≫ δ hB` typechecks on the nose; at the call sites the transpose
+  columns unify with it by unfolding the `abbrev`, and the row `𝒮.X₁` by structure eta.
+  Lesson: when a proof is "a million `have`s and one `exact`", the `have`s are usually two or
+  three reusable lemmas in disguise — name the *moves* (present a class, walk a staircase,
+  consume a sign chase), not the intermediate facts.
 
 ## D. Infrastructure
 

@@ -57,4 +57,43 @@ theorem π_cocyclesMk_d (p : (Fin n → G) → A)
   rw [key]
   exact congr($((inhomogeneousCochains A).toCycles_comp_homologyπ n (n + 1)) p)
 
+/-- The underlying cochain of a cocycle is a cocycle. -/
+theorem d_iCocycles (z : cocycles A n) : inhomogeneousCochains.d A n (iCocycles A n z) = 0 := by
+  rw [← inhomogeneousCochains.d_def]
+  exact congr($((inhomogeneousCochains A).iCycles_d n (n + 1)) z)
+
+/-- Every cocycle is `cocyclesMk` of its underlying cochain. -/
+theorem cocyclesMk_iCocycles (z : cocycles A n) :
+    cocyclesMk (iCocycles A n z) (d_iCocycles z) = z :=
+  (ModuleCat.mono_iff_injective (iCocycles A n)).1 inferInstance (by rw [iCocycles_mk])
+
+/-- The class of a coboundary vanishes, in additive form: if `u + t = d p` then
+`[u] + [t] = 0`.  This is the shape in which a sign chase between two cocycle
+representatives is consumed. -/
+theorem π_add_eq_zero_of_add_eq_d {u t : (Fin (n + 1) → G) → A}
+    (hu : inhomogeneousCochains.d A (n + 1) u = 0) (ht : inhomogeneousCochains.d A (n + 1) t = 0)
+    {p : (Fin n → G) → A} (hp : u + t = (inhomogeneousCochains A).d n (n + 1) p) :
+    π A (n + 1) (cocyclesMk u hu) + π A (n + 1) (cocyclesMk t ht) = 0 := by
+  have hd : inhomogeneousCochains.d A (n + 1) (inhomogeneousCochains.d A n p) = 0 := by
+    rw [← inhomogeneousCochains.d_def, ← inhomogeneousCochains.d_def]; exact d_comp_d_apply p
+  have hut : inhomogeneousCochains.d A (n + 1) (u + t) = 0 := by
+    rw [hp, ← inhomogeneousCochains.d_def]; exact d_comp_d_apply p
+  have hclass : cocyclesMk (u + t) hut = cocyclesMk (inhomogeneousCochains.d A n p) hd :=
+    (ModuleCat.mono_iff_injective (iCocycles A (n + 1))).1 inferInstance
+      (by rw [iCocycles_mk, iCocycles_mk, hp, inhomogeneousCochains.d_def])
+  rw [← map_add, ← cocyclesMk_add hu ht hut, hclass]
+  exact π_cocyclesMk_d p hd
+
 end groupCohomology
+
+open groupCohomology in
+/-- To prove a statement about every class in `Hⁿ(G, A)`, it suffices to prove it for the
+class of an explicit cocycle `cocyclesMk f hf`: `groupCohomology_induction_on`, with the
+cocycle presented by its underlying cochain. -/
+@[elab_as_elim]
+theorem groupCohomology_induction_on_cocyclesMk {k G : Type u} [CommRing k] [Group G]
+    {A : Rep k G} {n : ℕ} {C : groupCohomology A n → Prop} (x : groupCohomology A n)
+    (h : ∀ (f : (Fin n → G) → A) (hf : inhomogeneousCochains.d A n f = 0),
+      C (π A n (cocyclesMk f hf))) : C x := by
+  induction x using groupCohomology_induction_on with
+  | h z => rw [← cocyclesMk_iCocycles z]; exact h _ _

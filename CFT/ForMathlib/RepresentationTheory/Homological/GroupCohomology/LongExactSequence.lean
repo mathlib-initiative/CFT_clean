@@ -114,4 +114,29 @@ theorem exists_δ_apply (hX : X.ShortExact) {n : ℕ}
   obtain ⟨x, hx, h⟩ := exists_δ_apply_of_comp_eq hX hz hy
   exact ⟨y, x, hy, hx, h⟩
 
+/-- Two consecutive connecting maps on a chosen representative.
+
+For short exact sequences `A` and `B` with `B.X₃ = A.X₁` — spelled by giving `B` as
+`ShortComplex.mk f g _` with `g : B₂ ⟶ A.X₁`, so that the composite `δ hA ≫ δ hB`
+typechecks on the nose — an `n`-cocycle `z` on `A.X₃` and a chosen lift `y` of it through
+`A.g` determine the whole two-step staircase: `w` with `A.f ∘ w = d y`, a lift `c` of `w`
+through `g`, and `u` with `f ∘ u = d c`; and `(δ ≫ δ) [z] = [u]`.  Two such staircases
+from one common lift are what a `3 × 3` anticommutativity argument compares. -/
+theorem exists_δ_δ_apply {A : ShortComplex (Rep k G)} (hA : A.ShortExact)
+    {B₁ B₂ : Rep k G} {f : B₁ ⟶ B₂} {g : B₂ ⟶ A.X₁} {hfg : f ≫ g = 0}
+    (hB : (ShortComplex.mk f g hfg).ShortExact) {n : ℕ}
+    {z : (Fin n → G) → A.X₃} (hz : inhomogeneousCochains.d A.X₃ n z = 0)
+    {y : (Fin n → G) → A.X₂} (hy : A.g.hom ∘ y = z) :
+    ∃ (w : (Fin (n + 1) → G) → A.X₁) (c : (Fin (n + 1) → G) → B₂)
+      (u : (Fin (n + 2) → G) → B₁)
+      (_hw : A.f.hom ∘ w = (inhomogeneousCochains A.X₂).d n (n + 1) y)
+      (_hc : g.hom ∘ c = w)
+      (hu : f.hom ∘ u = (inhomogeneousCochains B₂).d (n + 1) (n + 2) c),
+      (δ hA n (n + 1) rfl ≫ δ hB (n + 1) (n + 2) rfl).hom (π A.X₃ n (cocyclesMk z hz))
+        = π B₁ (n + 2) (cocyclesMk u (d_eq_zero_of_comp_eq_d hB hu)) := by
+  obtain ⟨w, hw, step₁⟩ := exists_δ_apply_of_comp_eq hA hz hy
+  obtain ⟨c, hc⟩ := ((Rep.epi_iff_surjective _).1 hB.epi_g).comp_left w
+  obtain ⟨u, hu, step₂⟩ := exists_δ_apply_of_comp_eq hB (d_eq_zero_of_comp_eq_d hA hw) hc
+  exact ⟨w, c, u, hw, hc, hu, by rw [ModuleCat.comp_apply, step₁, step₂]⟩
+
 end groupCohomology

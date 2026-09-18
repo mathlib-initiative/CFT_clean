@@ -1143,20 +1143,25 @@ by adversarial agents; then the rewrite.
   the implicit index with `set_option pp.explicit true` before touching the proof.
 - **Second golf pass — split, don't chase** (2026-09-18, on Edison's request to "reduce the
   amount of haves and split lemmas further"). The aux `les_δ_δ_anticomm_aux` went from
-  55 lines / 12 `have`s / 8 `obtain`s to **30 lines / 0 `have`s / 4 `obtain`s**, and the whole
-  file from 16 `have`s to 2 (the sign `g₁ ∘ a = −v` and `d a = f₁ ∘ u` in the sign chase —
-  genuine steps, kept). Three extractions, all staged for Mathlib:
-  `groupCohomology_induction_on_cocyclesMk` (induct on classes presented as
-  `π (cocyclesMk f hf)`; removes the `iCocycles`/`cocyclesMk` re-presentation block),
-  `exists_δ_δ_apply` (two consecutive connecting maps on a chosen lift, returning the whole
-  two-step staircase — used once per path, so it halves the aux by itself), and
-  `π_add_eq_zero_of_add_eq_d` (the additive "class of a coboundary vanishes"). Design note on
+  55 lines / 12 `have`s / 8 `obtain`s to **30 lines / 0 `have`s / 4 `obtain`s**, and after the
+  review pass the whole file has **zero `have`s** (from 16). Five extractions: three staged for
+  Mathlib — `groupCohomology_induction_on_cocyclesMk` (induct on classes presented as
+  `π (cocyclesMk f hf)`), `exists_δ_δ_apply` (two consecutive connecting maps on a chosen lift,
+  returning the whole staircase; used once per path, so it halves the aux by itself), and the
+  coboundary pair `π_cocyclesMk_eq_zero_of_eq_d` / `π_add_eq_zero_of_add_eq_d` — plus two
+  private ones in Foundations, `comp_eq_neg_of_comp_eq_sub` (the sign) and
+  `d_eq_comp_of_comp_eq_sub`, which were the sign chase's last two `have`s. Design note on
   `exists_δ_δ_apply`: the second short exact sequence is spelled `ShortComplex.mk f g _` with
-  `g : B₂ ⟶ A.X₁`, so `δ hA ≫ δ hB` typechecks on the nose; at the call sites the transpose
-  columns unify with it by unfolding the `abbrev`, and the row `𝒮.X₁` by structure eta.
-  Lesson: when a proof is "a million `have`s and one `exact`", the `have`s are usually two or
-  three reusable lemmas in disguise — name the *moves* (present a class, walk a staircase,
-  consume a sign chase), not the intermediate facts.
+  `g : Y₂ ⟶ X.X₁`, so `δ hX ≫ δ hY` typechecks on the nose; the transpose columns unify with it
+  by unfolding the `abbrev`, the row `𝒮.X₁` by structure eta.
+  The 3-lens adversarial review (15 confirmed, 1 refuted) corrected two of my own claims:
+  the three `(?_ : …)` ascriptions on `comp_left`, which I had documented as load-bearing
+  against the beta-redex trap, are **not** once the goal is opened by a `calc` whose first term
+  fixes the shape — so trap (2)'s remedy is "state the first `calc` term", not "ascribe"; and
+  the additive coboundary lemma is properly a `subst` corollary of the general
+  `π_cocyclesMk_eq_zero_of_eq_d`, which removes all three of its `have`s. Lesson: when a proof
+  is "a million `have`s and one `exact`", the `have`s are usually reusable lemmas in disguise —
+  name the *moves* (present a class, walk a staircase, consume a sign chase), not the facts.
 
 ## D. Infrastructure
 

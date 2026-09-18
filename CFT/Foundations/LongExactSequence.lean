@@ -162,6 +162,49 @@ private lemma comp_zero_hom_comp {A B C : Rep k G} {p : A ⟶ B} {q : B ⟶ C}
   funext i; exact comp_zero_hom_apply h (x i)
 
 open groupCohomology in
+/-- **The sign** of the `3 × 3` staircase.  For the correction cochain `a` with
+`F₂ ∘ a = f₂ ∘ c' − d c`, pushing `a` down the right-hand square and using that the middle
+row composes to zero gives `F₃ ∘ (g₁ ∘ a) = −(F₃ ∘ v)`; `F₃` is mono. -/
+private lemma comp_eq_neg_of_comp_eq_sub {n : ℕ} (𝒮 : ShortComplex (ShortComplex (Rep k G)))
+    (hcol₃ : 𝒮.transpose.X₃.ShortExact)
+    {c : (Fin n → G) → 𝒮.X₂.X₂} {c' : (Fin (n + 1) → G) → 𝒮.X₂.X₁}
+    {v : (Fin (n + 1) → G) → 𝒮.X₁.X₃} {a : (Fin (n + 1) → G) → 𝒮.X₁.X₂}
+    (hv : 𝒮.f.τ₃.hom ∘ v = 𝒮.X₂.g.hom ∘ (inhomogeneousCochains 𝒮.X₂.X₂).d n (n + 1) c)
+    (ha : 𝒮.f.τ₂.hom ∘ a
+      = 𝒮.X₂.f.hom ∘ c' - (inhomogeneousCochains 𝒮.X₂.X₂).d n (n + 1) c) :
+    𝒮.X₁.g.hom ∘ a = -v := by
+  refine ((Rep.mono_iff_injective _).1 hcol₃.mono_f).comp_left ?_
+  calc 𝒮.f.τ₃.hom ∘ (𝒮.X₁.g.hom ∘ a)
+    _ = 𝒮.X₂.g.hom ∘ (𝒮.f.τ₂.hom ∘ a) := (comm_hom_comp 𝒮.f.comm₂₃ a).symm
+    _ = 𝒮.X₂.g.hom ∘ (𝒮.X₂.f.hom ∘ c')
+        - 𝒮.X₂.g.hom ∘ (inhomogeneousCochains 𝒮.X₂.X₂).d n (n + 1) c := by
+          rw [ha, map_comp_sub]
+    _ = -(𝒮.f.τ₃.hom ∘ v) := by rw [comp_zero_hom_comp 𝒮.X₂.zero c', zero_sub, hv]
+    _ = 𝒮.f.τ₃.hom ∘ (-v) := (map_comp_neg _ _).symm
+
+open groupCohomology in
+/-- `d a = f₁ ∘ u` for the correction cochain `a`, from the top-left square and
+`d ∘ d = 0`; `F₂` is mono. -/
+private lemma d_eq_comp_of_comp_eq_sub {n : ℕ} (𝒮 : ShortComplex (ShortComplex (Rep k G)))
+    (hcol₂ : 𝒮.transpose.X₂.ShortExact)
+    {c : (Fin n → G) → 𝒮.X₂.X₂} {c' : (Fin (n + 1) → G) → 𝒮.X₂.X₁}
+    {u : (Fin (n + 2) → G) → 𝒮.X₁.X₁} {a : (Fin (n + 1) → G) → 𝒮.X₁.X₂}
+    (hu : 𝒮.f.τ₁.hom ∘ u = (inhomogeneousCochains 𝒮.X₂.X₁).d (n + 1) (n + 2) c')
+    (ha : 𝒮.f.τ₂.hom ∘ a
+      = 𝒮.X₂.f.hom ∘ c' - (inhomogeneousCochains 𝒮.X₂.X₂).d n (n + 1) c) :
+    (inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 2) a = 𝒮.X₁.f.hom ∘ u := by
+  refine ((Rep.mono_iff_injective _).1 hcol₂.mono_f).comp_left ?_
+  calc 𝒮.f.τ₂.hom ∘ ((inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 2) a)
+    _ = (inhomogeneousCochains 𝒮.X₂.X₂).d (n + 1) (n + 2) (𝒮.f.τ₂.hom ∘ a) :=
+          (cochainsMap_id_comm_apply 𝒮.f.τ₂ a).symm
+    _ = (inhomogeneousCochains 𝒮.X₂.X₂).d (n + 1) (n + 2) (𝒮.X₂.f.hom ∘ c')
+          - (inhomogeneousCochains 𝒮.X₂.X₂).d (n + 1) (n + 2)
+              ((inhomogeneousCochains 𝒮.X₂.X₂).d n (n + 1) c) := by rw [ha, map_sub]
+    _ = 𝒮.f.τ₂.hom ∘ (𝒮.X₁.f.hom ∘ u) := by
+          rw [cochainsMap_id_comm_apply 𝒮.X₂.f c', ← hu, comm_hom_comp 𝒮.f.comm₁₂ u,
+            d_comp_d_apply, sub_zero]
+
+open groupCohomology in
 /-- The heart of the `3 × 3` anticommutativity: **the sum of the two staircases is a
 coboundary**, which is where the sign comes from.
 
@@ -170,19 +213,15 @@ The row-then-column path produces `u` (through `w`, `c'`), the column-then-row p
 produces `t` (through `v`, `c''`); the six hypotheses below are exactly the equations
 those two staircases hand back, and the conclusion is `u + t = d p`.
 
-The argument is four steps, each an equation between *cochains*:
-
-1. `f₂ ∘ c' − d c` dies under `G₂` (top-left square, then `hfw`), so by exactness of
-   the middle column it is `F₂ ∘ a` for a correction cochain `a : Gⁿ⁺¹ → A₁₂`.
-2. **The sign.** Pushing `a` down the right-hand square and using that the middle row
-   composes to zero gives `F₃ ∘ (g₁ ∘ a) = −(F₃ ∘ v)`, hence `g₁ ∘ a = −v`.
-3. So `a + c''` dies under `g₁`, and exactness of the top row writes it as `f₁ ∘ p`.
-4. Applying `d` to `f₁ ∘ p = a + c''` and using `d a = f₁ ∘ u` (top-left square and
-   `d ∘ d = 0`) gives `f₁ ∘ (u + t) = f₁ ∘ d p`; `f₁` is mono.
+Three steps, each an equation between *cochains*: `f₂ ∘ c' − d c` dies under `G₂` (top-left
+square, then `hfw`), so by exactness of the middle column it is `F₂ ∘ a` for a correction
+cochain `a`; then `g₁ ∘ a = −v` (`comp_eq_neg_of_comp_eq_sub` — the sign), so `a + c''` dies
+under `g₁` and exactness of the top row writes it as `f₁ ∘ p`; finally apply `d` to
+`f₁ ∘ p = a + c''`, using `d a = f₁ ∘ u` (`d_eq_comp_of_comp_eq_sub`), and cancel the mono `f₁`.
 
 Only the top row and the middle and right columns enter — which is what the hypothesis
 list says.  The middle row is used only through its *structural* zero composite
-`𝒮.X₂.zero` in step 2, never through its exactness. -/
+`𝒮.X₂.zero`, never through its exactness. -/
 private lemma exists_add_eq_d_of_staircase {n : ℕ} (𝒮 : ShortComplex (ShortComplex (Rep k G)))
     (hrow₁ : 𝒮.X₁.ShortExact)
     (hcol₂ : 𝒮.transpose.X₂.ShortExact) (hcol₃ : 𝒮.transpose.X₃.ShortExact)
@@ -200,47 +239,20 @@ private lemma exists_add_eq_d_of_staircase {n : ℕ} (𝒮 : ShortComplex (Short
     (ht : 𝒮.X₁.f.hom ∘ t = (inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 2) c'') :
     ∃ p : (Fin (n + 1) → G) → 𝒮.X₁.X₁,
       u + t = (inhomogeneousCochains 𝒮.X₁.X₁).d (n + 1) (n + 2) p := by
-  set dc := (inhomogeneousCochains 𝒮.X₂.X₂).d n (n + 1) c with hdc
-  -- 1. `f₂ ∘ c' − d c` dies under `G₂`, so it is `F₂ ∘ a` for a correction cochain `a`.
+  -- `f₂ ∘ c' − d c` dies under `G₂`, so it is `F₂ ∘ a` for a correction cochain `a`.
   obtain ⟨a, ha⟩ := exists_comp_eq_of_comp_eq_zero hcol₂
-    (w := 𝒮.X₂.f.hom ∘ c' - dc) <| by
-      rw [map_comp_sub, ← comm_hom_comp 𝒮.g.comm₁₂ c', hc', hdc, hfw, sub_self]
-  -- 2. **The sign.** `g₂` kills `f₂ ∘ c'` and sends `d c` to `F₃ ∘ v`, so `g₁ ∘ a = −v`.
-  -- (`comp_left` leaves the goal as a beta-redex, so each of these three steps states
-  -- its equation explicitly with `?_ : …` before computing.)
-  have hga : 𝒮.X₁.g.hom ∘ a = -v := by
-    refine ((Rep.mono_iff_injective _).1 hcol₃.mono_f).comp_left
-      (?_ : 𝒮.f.τ₃.hom ∘ (𝒮.X₁.g.hom ∘ a) = 𝒮.f.τ₃.hom ∘ (-v))
-    calc 𝒮.f.τ₃.hom ∘ (𝒮.X₁.g.hom ∘ a)
-      _ = 𝒮.X₂.g.hom ∘ (𝒮.f.τ₂.hom ∘ a) := (comm_hom_comp 𝒮.f.comm₂₃ a).symm
-      _ = 𝒮.X₂.g.hom ∘ (𝒮.X₂.f.hom ∘ c') - 𝒮.X₂.g.hom ∘ dc := by rw [ha, map_comp_sub]
-      _ = -(𝒮.f.τ₃.hom ∘ v) := by
-            rw [comp_zero_hom_comp 𝒮.X₂.zero c', zero_sub, hdc, hv]
-      _ = 𝒮.f.τ₃.hom ∘ (-v) := (map_comp_neg _ _).symm
-  -- 3. Hence `a + c''` dies under `g₁`, and lifts through `f₁` to some `p`.
+    (w := 𝒮.X₂.f.hom ∘ c' - (inhomogeneousCochains 𝒮.X₂.X₂).d n (n + 1) c) <| by
+      rw [map_comp_sub, ← comm_hom_comp 𝒮.g.comm₁₂ c', hc', hfw, sub_self]
+  -- `a + c''` dies under `g₁` (the sign), and lifts through `f₁` to some `p`.
   obtain ⟨p, hp⟩ := exists_comp_eq_of_comp_eq_zero hrow₁ (w := a + c'') <| by
-    rw [map_comp_add, hga, hc'', neg_add_cancel]
-  -- 4. `d a = f₁ ∘ u`, from the top-left square and `d ∘ d = 0`.
-  have hda : (inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 1 + 1) a = 𝒮.X₁.f.hom ∘ u := by
-    refine ((Rep.mono_iff_injective _).1 hcol₂.mono_f).comp_left
-      (?_ : 𝒮.f.τ₂.hom ∘ _ = 𝒮.f.τ₂.hom ∘ (𝒮.X₁.f.hom ∘ u))
-    calc 𝒮.f.τ₂.hom ∘ ((inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 1 + 1) a)
-      _ = (inhomogeneousCochains 𝒮.X₂.X₂).d (n + 1) (n + 2) (𝒮.f.τ₂.hom ∘ a) :=
-            (cochainsMap_id_comm_apply 𝒮.f.τ₂ a).symm
-      _ = (inhomogeneousCochains 𝒮.X₂.X₂).d (n + 1) (n + 2) (𝒮.X₂.f.hom ∘ c')
-            - (inhomogeneousCochains 𝒮.X₂.X₂).d (n + 1) (n + 2) dc := by rw [ha, map_sub]
-      _ = 𝒮.f.τ₂.hom ∘ (𝒮.X₁.f.hom ∘ u) := by
-            rw [cochainsMap_id_comm_apply 𝒮.X₂.f c', ← hu, comm_hom_comp 𝒮.f.comm₁₂ u,
-              hdc, d_comp_d_apply, sub_zero]
+    rw [map_comp_add, comp_eq_neg_of_comp_eq_sub 𝒮 hcol₃ hv ha, hc'', neg_add_cancel]
   -- Apply `d` to `f₁ ∘ p = a + c''` and cancel the mono `f₁`.
-  refine ⟨p, ((Rep.mono_iff_injective _).1 hrow₁.mono_f).comp_left
-    (?_ : 𝒮.X₁.f.hom ∘ (u + t)
-      = 𝒮.X₁.f.hom ∘ (inhomogeneousCochains 𝒮.X₁.X₁).d (n + 1) (n + 2) p)⟩
+  refine ⟨p, ((Rep.mono_iff_injective _).1 hrow₁.mono_f).comp_left ?_⟩
   calc 𝒮.X₁.f.hom ∘ (u + t)
     _ = 𝒮.X₁.f.hom ∘ u + 𝒮.X₁.f.hom ∘ t := map_comp_add _ _ _
-    _ = (inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 1 + 1) (a + c'') := by
-          rw [map_add, ← hda, ← ht]
-    _ = (inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 1 + 1) (𝒮.X₁.f.hom ∘ p) := by rw [hp]
+    _ = (inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 2) (a + c'') := by
+          rw [map_add, ← d_eq_comp_of_comp_eq_sub 𝒮 hcol₂ hu ha, ← ht]
+    _ = (inhomogeneousCochains 𝒮.X₁.X₂).d (n + 1) (n + 2) (𝒮.X₁.f.hom ∘ p) := by rw [hp]
     _ = 𝒮.X₁.f.hom ∘ (inhomogeneousCochains 𝒮.X₁.X₁).d (n + 1) (n + 2) p :=
           cochainsMap_id_comm_apply 𝒮.X₁.f p
 
@@ -266,17 +278,15 @@ private theorem les_δ_δ_anticomm_aux
       (((Rep.epi_iff_surjective _).1 hrow₃.epi_g).comp
         ((Rep.epi_iff_surjective _).1 hcol₂.epi_g)).comp_left zc
     -- Row-then-column `[zc] ↦ [w] ↦ [u]` and column-then-row `[zc] ↦ [v] ↦ [t]`, both
-    -- from `c` (the second sees it as a lift through `G₃` via the square `𝒮.g.comm₂₃`).
+    -- from `c` (the second lifts `zc` through `G₃` by `g₂ ∘ c`, via the square `𝒮.g.comm₂₃`).
     obtain ⟨w, c', u, hw, hc', hu, comp₁⟩ := exists_δ_δ_apply hrow₃ hcol₁ hzc0 hc
     obtain ⟨v, c'', t, hv, hc'', ht, comp₂⟩ := exists_δ_δ_apply hcol₃ hrow₁ hzc0
-      (by rw [← comm_hom_comp 𝒮.g.comm₂₃ c]; exact hc)
+      ((comm_hom_comp 𝒮.g.comm₂₃ c).symm.trans hc)
     -- The sign chase: `u + t` is a coboundary, so `[u] + [t] = 0`.
     obtain ⟨p, hp⟩ := exists_add_eq_d_of_staircase 𝒮 hrow₁ hcol₂ hcol₃
       (hw.trans (cochainsMap_id_comm_apply 𝒮.g.τ₂ c)) hc' hu
       (hv.trans (cochainsMap_id_comm_apply 𝒮.X₂.g c)) hc'' ht
-    simp only [ModuleCat.hom_add, LinearMap.add_apply, ModuleCat.hom_zero,
-      LinearMap.zero_apply]
-    rw [comp₁, comp₂]
+    rw [ModuleCat.hom_add, LinearMap.add_apply, comp₁, comp₂]
     exact π_add_eq_zero_of_add_eq_d _ _ hp
 
 open groupCohomology in

@@ -25,7 +25,9 @@ existential corollary.  `x`'s cocycle property is not an extra conjunct: it is
 recoverable by name via `d_eq_zero_of_comp_eq_d`, the extracted form of the obligation
 `cocyclesMkOfCompEqD` proves internally (in the Mathlib PR, `cocyclesMkOfCompEqD` would
 be redefined through it); `iCocycles_cocyclesMkOfCompEqD` is its missing projection
-lemma.
+lemma.  `exists_δ_δ_apply` chains two connecting maps on one chosen lift, returning the whole
+two-step staircase; its second sequence is given as `ShortComplex.mk f g _` with
+`g : Y₂ ⟶ X.X₁`, so that `δ hX ≫ δ hY` typechecks on the nose.
 
 Also here: the applied forms of `cochainsMap_id_f_hom_eq_compLeft` and of
 `(cochainsMap (MonoidHom.id G) φ).comm`, which every element-level δ computation
@@ -116,27 +118,27 @@ theorem exists_δ_apply (hX : X.ShortExact) {n : ℕ}
 
 /-- Two consecutive connecting maps on a chosen representative.
 
-For short exact sequences `A` and `B` with `B.X₃ = A.X₁` — spelled by giving `B` as
-`ShortComplex.mk f g _` with `g : B₂ ⟶ A.X₁`, so that the composite `δ hA ≫ δ hB`
-typechecks on the nose — an `n`-cocycle `z` on `A.X₃` and a chosen lift `y` of it through
-`A.g` determine the whole two-step staircase: `w` with `A.f ∘ w = d y`, a lift `c` of `w`
+For short exact sequences `X` and `Y` with `Y.X₃ = X.X₁` — spelled by giving `Y` as
+`ShortComplex.mk f g _` with `g : Y₂ ⟶ X.X₁`, so that the composite `δ hX ≫ δ hY`
+typechecks on the nose — an `n`-cocycle `z` on `X.X₃` and a chosen lift `y` of it through
+`X.g` determine the whole two-step staircase: `w` with `X.f ∘ w = d y`, a lift `c` of `w`
 through `g`, and `u` with `f ∘ u = d c`; and `(δ ≫ δ) [z] = [u]`.  Two such staircases
 from one common lift are what a `3 × 3` anticommutativity argument compares. -/
-theorem exists_δ_δ_apply {A : ShortComplex (Rep k G)} (hA : A.ShortExact)
-    {B₁ B₂ : Rep k G} {f : B₁ ⟶ B₂} {g : B₂ ⟶ A.X₁} {hfg : f ≫ g = 0}
-    (hB : (ShortComplex.mk f g hfg).ShortExact) {n : ℕ}
-    {z : (Fin n → G) → A.X₃} (hz : inhomogeneousCochains.d A.X₃ n z = 0)
-    {y : (Fin n → G) → A.X₂} (hy : A.g.hom ∘ y = z) :
-    ∃ (w : (Fin (n + 1) → G) → A.X₁) (c : (Fin (n + 1) → G) → B₂)
-      (u : (Fin (n + 2) → G) → B₁)
-      (_hw : A.f.hom ∘ w = (inhomogeneousCochains A.X₂).d n (n + 1) y)
+theorem exists_δ_δ_apply (hX : X.ShortExact)
+    {Y₁ Y₂ : Rep k G} {f : Y₁ ⟶ Y₂} {g : Y₂ ⟶ X.X₁} {hfg : f ≫ g = 0}
+    (hY : (ShortComplex.mk f g hfg).ShortExact) {n : ℕ}
+    {z : (Fin n → G) → X.X₃} (hz : inhomogeneousCochains.d X.X₃ n z = 0)
+    {y : (Fin n → G) → X.X₂} (hy : X.g.hom ∘ y = z) :
+    ∃ (w : (Fin (n + 1) → G) → X.X₁) (c : (Fin (n + 1) → G) → Y₂)
+      (u : (Fin (n + 2) → G) → Y₁)
+      (_hw : X.f.hom ∘ w = (inhomogeneousCochains X.X₂).d n (n + 1) y)
       (_hc : g.hom ∘ c = w)
-      (hu : f.hom ∘ u = (inhomogeneousCochains B₂).d (n + 1) (n + 2) c),
-      (δ hA n (n + 1) rfl ≫ δ hB (n + 1) (n + 2) rfl).hom (π A.X₃ n (cocyclesMk z hz))
-        = π B₁ (n + 2) (cocyclesMk u (d_eq_zero_of_comp_eq_d hB hu)) := by
-  obtain ⟨w, hw, step₁⟩ := exists_δ_apply_of_comp_eq hA hz hy
-  obtain ⟨c, hc⟩ := ((Rep.epi_iff_surjective _).1 hB.epi_g).comp_left w
-  obtain ⟨u, hu, step₂⟩ := exists_δ_apply_of_comp_eq hB (d_eq_zero_of_comp_eq_d hA hw) hc
+      (hu : f.hom ∘ u = (inhomogeneousCochains Y₂).d (n + 1) (n + 2) c),
+      (δ hX n (n + 1) rfl ≫ δ hY (n + 1) (n + 2) rfl).hom (π X.X₃ n (cocyclesMk z hz))
+        = π Y₁ (n + 2) (cocyclesMkOfCompEqD hY hu) := by
+  obtain ⟨w, hw, step₁⟩ := exists_δ_apply_of_comp_eq hX hz hy
+  obtain ⟨c, hc⟩ := ((Rep.epi_iff_surjective _).1 hY.epi_g).comp_left w
+  obtain ⟨u, hu, step₂⟩ := exists_δ_apply_of_comp_eq hY (d_eq_zero_of_comp_eq_d hX hw) hc
   exact ⟨w, c, u, hw, hc, hu, by rw [ModuleCat.comp_apply, step₁, step₂]⟩
 
 end groupCohomology

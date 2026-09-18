@@ -6,7 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CochainComplex
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.RepresentationTheory.Coinvariants
-import CFT.ForMathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
 # Foundations: change-of-group maps — restriction and inflation
@@ -226,8 +225,8 @@ underlying linear map is `infTransCoeffLinearEquiv`, i.e. the identity on underl
 
 Equivariance is definitional on representatives, as in Mathlib's
 `Representation.quotientToInvariants_lift`: once `e.symm ↑a = ↑↑a`
-(`QuotientGroup.quotientQuotientEquivQuotient_symm_mk`, staged in `CFT.ForMathlib` from Mathlib
-#43221), both `quotientToInvariants` layers act by `A.ρ a` on the underlying vector
+(`QuotientGroup.quotientQuotientEquivQuotient_symm_mk`, from Mathlib #43221), both
+`quotientToInvariants` layers act by `A.ρ a` on the underlying vector
 (`ofQuotient_coe_apply` is `rfl`), so `dsimp only` with named lemmas followed by `rfl` closes it.
 
 Do not use `simp` on this `Rep`-level goal: it measured 10–20× more (`TechDebt.md` Part III §C9),

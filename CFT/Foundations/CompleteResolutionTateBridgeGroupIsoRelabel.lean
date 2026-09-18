@@ -424,7 +424,7 @@ theorem tateComplexStandardHomIso_relabel_square_neg (e : H₁ ≃* H₂) (B : R
       = relabelPi e n (fun i => (d i.castSucc)⁻¹ * d i.succ) := by
     funext i
     simp only [relabelPi_apply, map_mul, map_inv]
-  rw [harg, Finsupp.mapDomain_apply (relabelPi e n).injective]
+  rw [harg, Finsupp.mapDomain_apply_of_injective (relabelPi e n).injective]
   -- the two representations agree: `(res e B).ρ (e.symm (d 0)) = B.ρ (d 0)`.
   rw [Rep.of_ρ]
   simp only [MonoidHom.coe_comp, Function.comp_apply,

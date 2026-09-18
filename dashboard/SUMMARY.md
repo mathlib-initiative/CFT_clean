@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-08-31** at `b2cb2a2` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-09-18** at `d92ef5e` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,8 +8,8 @@ Generated **2026-08-31** at `b2cb2a2` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 716 | 83 |
-| respectTransparency | 442 | 85 |
+| change *(soft)* | 715 | 82 |
+| respectTransparency | 441 | 84 |
 | erw | 352 | 46 |
 | maxHeartbeats | 19 | 9 |
 | linter | 18 | 8 |
@@ -17,9 +17,9 @@ Generated **2026-08-31** at `b2cb2a2` · interactive dashboard: `dashboard/index
 | defeqAttrib | 5 | 1 |
 | sorry | 2 | 2 |
 | synth maxHeartbeats | 1 | 1 |
-| **total (strict)** | **846** | **91** |
+| **total (strict)** | **845** | **90** |
 
-Severity: 2 critical · 453 medium · 391 low · 716 soft
+Severity: 2 critical · 452 medium · 391 low · 715 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -67,7 +67,6 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 |---:|---|---:|---:|---|
 | 0 | `Foundations.StandardResolution` | 7 | 85 | — |
 | 0 | `Foundations.Tate` | 57 | 83 | — |
-| 0 | `Foundations.LongExactSequence` | 2 | 58 | — |
 | 0 | `Foundations.IhomShortExact` | 10 | 55 | — |
 | 0 | `Foundations.CompleteResolutionComparison` | 15 | 54 | — |
 | 0 | `Foundations.DiagonalHomEquivComp` | 6 | 49 | — |
@@ -90,8 +89,9 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 1 | `Foundations.DualStandardComplexDifferential` | 2 | 54 | StandardResolution, IhomShortExact |
 | 1 | `Foundations.TateGroupIso` | 11 | 41 | Tate |
 | 1 | `Foundations.TateConnectingReprNeg` | 17 | 5 | Tate |
+| 1 | `Foundations.TateGroupHomologyDelta` | 5 | 5 | Tate |
 
-…and 77 more modules (see the dashboard).
+…and 76 more modules (see the dashboard).
 
 ## erw defeq bridges — 352 sites in 46 files
 

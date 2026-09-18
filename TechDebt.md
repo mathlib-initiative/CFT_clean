@@ -1021,6 +1021,148 @@ Both halves were made mechanical.
   as a *soft* class — the same defeq-restating pathology, recommended fix, excluded from
   the strict total. No campaign has targeted them yet; the flat trend column is the point.
 
+### C11. Golfing the 3×3 δ-anticommutativity, and what it wants from Mathlib (2026-08-31)
+
+`les_δ_δ_anticomm` (LongExactSequence.lean) was a 258-line staircase carrying the file's
+only `respectTransparency` flag and its only `change`. Three-lens investigation first
+(hbprof-style profile, flag-removal compile, transparency probes), findings compile-verified
+by adversarial agents; then the rewrite.
+
+- **Root cause, made precise.** The statement composes `δ` across `(𝒮.map π₁).X₃ ≡ 𝒮.X₃.X₁`,
+  which holds **only at default transparency**. Verified rule: term-mode operations
+  (`exact` / `refine` / `have` / `congrArg`) cross that seam unaided; keyed matching
+  (`rw`, `simp`, instance synthesis) never does. The flag existed to let four keyed steps
+  match across the seam.
+- **The fix is a spelling, not a flag.** Literal-`mk` columns (`𝒮.colₖ := ShortComplex.mk
+  𝒮.f.τₖ 𝒮.g.τₖ _`, staged in ForMathlib) are *reducibly* the grid objects — but only as
+  `abbrev`; a plain `def` loses `with_reducible rfl`. `𝒮.map πₖ = 𝒮.colₖ` stays plain `rfl`,
+  so a private aux theorem states the columns in `colₖ`-spelling and the public statement
+  (unchanged, four callers in AcyclicResolution) is the aux applied — the transport is
+  definitional, no `show`, no linter suppression.
+- **The golf.** Four hand-built δ-witness blocks became four calls of a new
+  `δ_apply_of_comp_eq` (δ-representative from a *chosen* lift, cocycle-ness included — the
+  choice must be shared between the two paths, which is why `exists_δ_cochain_repr` could
+  not be used); the 60-line sign chase is its own lemma with the six witness equations as
+  hypotheses; helpers replaced by Mathlib (`Function.Surjective.comp_left`,
+  `ConcreteCategory.congr_hom`, `map_sub`/`map_add`) or staged for it. Debt: −1
+  `respectTransparency`, −1 `change`, **no new flags** — the golfed aux fits the default
+  heartbeat budget with a wide margin (~18,600 units, <10% of 200000, by
+  `trace.profiler` + `useHeartbeats` on the final text, 2026-08-31). A
+  `maxHeartbeats 400000` briefly shipped with a "measured >200000" comment; that
+  measurement was of a *mid-golf iteration*, not the final proof, and the adversarial
+  review caught it (the flag was removed on the branch). **Lesson: re-measure on the
+  final text before writing a `-- measured` comment; a stale measurement is worse than
+  none, because the convention tells everyone not to test-remove it.**
+  Doc bugs fixed on the way: the docstring credited a nonexistent `hrow₂` and misattributed
+  the common lift; a comment referenced a ghost variable `e`.
+- **Staged for Mathlib** (`CFT/ForMathlib/`, PRs to be opened; restructured 2026-08-31 onto
+  Mathlib's own two-tier ladder after a 4-survey audit of the pinned tree):
+  * `Algebra/Exact/Basic`: dependent `Function.MulExact.piMap` (primary; choice-free proof
+    via the `@[simp]` `Set.range_piMap`) + `comp_left := .piMap fun _ ↦ h`, both
+    `@[to_additive]` — mirroring the `Injective/Surjective/Bijective.{piMap, comp_left}`
+    symmetry one level below.
+  * `Algebra/Homology/ConcreteCategory` (new): `ShortExact.exists_δ_apply_of_g_eq` +
+    `exists_δ_apply` — the witness-*producing* forms of `ShortExact.δ_apply`, at the
+    general concrete-category `HomologicalComplex` layer where all the δ machinery lives.
+    Proof is ~4 lines with **no pointwise choice** (lift via `exact_iff_of_hasForget` on
+    the `eval`-mapped short complex; cocycle-ness baked into `cyclesMk` via the existing
+    `d_eq_zero_of_f_eq_d_apply`). Pays twice: `GroupHomology` has the same wrapper shape.
+  * `RepresentationTheory/…/GroupCohomology/LongExactSequence`: thin wrappers in the shape
+    of Mathlib's own `δ_apply` — `exists_δ_apply_of_comp_eq` (now a **two-component** existential;
+    cocycle-ness dropped from the statement, recoverable by name) and `exists_δ_apply`;
+    plus `d_eq_zero_of_comp_eq_d` (the named extraction of the anonymous obligation inside
+    Mathlib's `cocyclesMkOfCompEqD` — in the PR, `cocyclesMkOfCompEqD` gets redefined
+    through it), `iCocycles_cocyclesMkOfCompEqD` (its missing projection lemma; NOT
+    `@[simp]` — verified inert, its LHS is not in simp-normal form, and Mathlib's parent
+    `iCocycles_mk` is unmarked too),
+    and the applied forms `cochainsMap_id_f_apply` / `cochainsMap_id_comm_apply`.
+    **Zero new flags**: the first draft of `d_eq_zero_of_comp_eq_d` mirrored the scoped
+    `backward.defeqAttrib.useBackward` that Mathlib carries on `cocyclesMkOfCompEqD`;
+    Edison removed it and proved the same statement flag-free with `simp only` + a
+    `conv_lhs … rw!` that retargets the complex spelling. Mirroring an upstream flag is
+    **not** a reason to add one here (2026-08-31).
+  * `Algebra/Homology/ShortComplex/Basic`: `ShortComplex.transpose` — reflection of a
+    `3 × 3` diagram across its diagonal — with `transpose_transpose` (`rfl`), `map_πₖ`,
+    and the `ShortExact.rowₖ` / `ShortExact.colₖ` accessors. Mathlib has **no** API for
+    `ShortComplex (ShortComplex C)` at all (`grep` finds zero occurrences), so this is
+    the whole scaffolding a nine-lemma / `3 × 3` development needs. Supersedes the
+    earlier `col₁/col₂/col₃` abbrevs: `𝒮.transpose.Xₖ` is the same literal-`mk` term
+    (`with_reducible rfl`), but one construction now yields the rows, the columns, and
+    the two-hypothesis packaging — so the six exactness hypotheses of the 3×3 statement
+    collapse to `𝒮.ShortExact` + `𝒮.transpose.ShortExact`, with the row/column duality
+    manifest. Idea taken from a Tate-cohomology development of the same theorem
+    (2026-08-31).
+  * `RepresentationTheory/…/GroupCohomology/Basic`: `d_comp_d_apply`, `cocyclesMk_add`,
+    `π_cocyclesMk_d` — element-level cocycle plumbing, still staged. The restructure left
+    it in place but the earlier review pass changed two signatures: `d_comp_d_apply`'s
+    `(A : Rep k G) (n : ℕ)` became implicit (inferable from the cochain), and
+    `cocyclesMk_add` was flipped to the `Submodule.Quotient.mk_add` orientation
+    (`cocyclesMk (a + b) = cocyclesMk a + cocyclesMk b`), so its use in the 3×3 proof now
+    rewrites right-to-left. `d_comp_d_apply` lost its only δ-ladder consumer in the
+    restructure (it fed the deleted `h9` step) but is still used by the 3×3 sign chase.
+  The old 7-`have` `δ_apply_of_comp_eq` proof (hExact/hgy/hgdY/h9/hx0…) is gone — the
+  wrapper is now three lines, and the lemma is renamed `exists_δ_apply_of_comp_eq` (an
+  `∃`-conclusion takes the `exists_` prefix, and it parallels the tier-1
+  `exists_δ_apply_of_g_eq` it wraps). The reason the old proof was long: the
+  h9+hx0 block duplicated `d_eq_zero_of_f_eq_d_apply` (already executed inside our own
+  conclusion's `cocyclesMkOfCompEqD`), and hExact duplicated the degreewise exactness
+  Mathlib packages as `map_cochainsFunctor_eval_shortExact`. Proposed upstream while
+  there: restate `δ_apply`'s `hy` as `X.g.hom ∘ y = z` (it is cochainsMap-form while `hx`
+  is ∘-form — the asymmetry `hgy` existed to shim). Left to PR review: the differential
+  spellings (`inhomogeneousCochains.d A n` vs `(inhomogeneousCochains A).d n (n+1)`),
+  `π_cocyclesMk_d`'s `_eq_zero` suffix, and the `exists_δ_apply_of_g_eq` name.
+- **Two traps for next time.** (1) `(inhomogeneousCochains A).d (n+1) (n+2)` and
+  `inhomogeneousCochains.d A (n+1)` are NOT defeq for open `n` (`CochainComplex.of.d`'s
+  `if` needs `Nat.decEq n.succ.succ n.succ.succ` to reduce, which it does not on free
+  variables) — bridge with `inhomogeneousCochains.d_def`, never rely on `exact`.
+  (2) Existentials produced by `Function.Exact.comp_left` / `Surjective.comp_left` carry
+  beta-redex types (`(fun x ↦ f ∘ x) a = w`); re-`have` them at the clean type immediately
+  (defeq), or every later `rw`/`simp` fails to key on them.
+- **Wrapper-glue traps** (from the 2026-08-31 restructure; the general-layer statements
+  live in `(forget₂ C Ab)` language and the groupCohomology wrapper crosses back):
+  (3) `simp`/`simpa` CANNOT rewrite `(X.map (cochainsFunctor k G)).X₂` to
+  `inhomogeneousCochains X.X₂` inside `.d`-applications — the complex sits in a dependent
+  position, so `ShortComplex.map_X₂` never fires and the hypothesis comes back
+  "unsimplified". Do not fight it with bigger simp sets: the spellings are **defeq at
+  default transparency**, so a plain term-mode ascription (`have h' : ⟨clean type⟩ := h`)
+  crosses in one step — the same way Mathlib's own `δ_apply` passes `hz`/`hy` straight
+  into the general lemma. Keep hypotheses in *complex-level* `d`-form when crossing
+  (converting to standalone `d` first re-opens trap (1)).
+  (4) `set_option` + doc-comment ordering: the flag line must come BEFORE the `/-- … -/`
+  docstring. `flag in` → docstring → theorem is the order that WORKS; docstring →
+  `flag in` → theorem fails with `unexpected token 'set_option'; expected 'lemma'`,
+  because a docstring demands the declaration immediately. Same parser trap as
+  §C-scoping #9, still easy to hit.
+  (5) **`simpa` vs `simpa using h` across the ModuleCat seam.** `simpa using h` normalises
+  the hypothesis *as well as* the goal, and the extra normalisation can strand the two at
+  different `Eq` **type indices** — here `@Eq ↑((X.map (cochainsFunctor k G)).X₁.X (j+1))`
+  against `@Eq ((Fin (j+1) → G) → ↑X.X₁)` — while both sides *print identically*, so the
+  error reads as a type mismatch between two visibly equal statements. Bare `simpa`
+  normalises only the goal and closes by `assumption`, which never introduces the
+  divergence. When a `simpa using h` fails on what looks like the same statement, check
+  the implicit index with `set_option pp.explicit true` before touching the proof.
+- **Second golf pass — split, don't chase** (2026-09-18, on Edison's request to "reduce the
+  amount of haves and split lemmas further"). The aux `les_δ_δ_anticomm_aux` went from
+  55 lines / 12 `have`s / 8 `obtain`s to **30 lines / 0 `have`s / 4 `obtain`s**, and after the
+  review pass the whole file has **zero `have`s** (from 16). Five extractions: three staged for
+  Mathlib — `groupCohomology_induction_on_cocyclesMk` (induct on classes presented as
+  `π (cocyclesMk f hf)`), `exists_δ_δ_apply` (two consecutive connecting maps on a chosen lift,
+  returning the whole staircase; used once per path, so it halves the aux by itself), and the
+  coboundary pair `π_cocyclesMk_eq_zero_of_eq_d` / `π_add_eq_zero_of_add_eq_d` — plus two
+  private ones in Foundations, `comp_eq_neg_of_comp_eq_sub` (the sign) and
+  `d_eq_comp_of_comp_eq_sub`, which were the sign chase's last two `have`s. Design note on
+  `exists_δ_δ_apply`: the second short exact sequence is spelled `ShortComplex.mk f g _` with
+  `g : Y₂ ⟶ X.X₁`, so `δ hX ≫ δ hY` typechecks on the nose; the transpose columns unify with it
+  by unfolding the `abbrev`, the row `𝒮.X₁` by structure eta.
+  The 3-lens adversarial review (15 confirmed, 1 refuted) corrected two of my own claims:
+  the three `(?_ : …)` ascriptions on `comp_left`, which I had documented as load-bearing
+  against the beta-redex trap, are **not** once the goal is opened by a `calc` whose first term
+  fixes the shape — so trap (2)'s remedy is "state the first `calc` term", not "ascribe"; and
+  the additive coboundary lemma is properly a `subst` corollary of the general
+  `π_cocyclesMk_eq_zero_of_eq_d`, which removes all three of its `have`s. Lesson: when a proof
+  is "a million `have`s and one `exact`", the `have`s are usually reusable lemmas in disguise —
+  name the *moves* (present a class, walk a staircase, consume a sign chase), not the facts.
+
 ## D. Infrastructure
 
 - **`CFT/ForMathlib/` — staging for Mathlib-bound declarations** (2026-08-30). A module there

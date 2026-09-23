@@ -73,22 +73,32 @@ def coeffInfl {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
   ofHom ⟨(Submodule.subtypeL _).codRestrict _ fun x n hn => x.2 n (h hn),
     fun g => QuotientGroup.induction_on g fun _ => rfl⟩
 
+/-- The coefficient inclusion `X^S ↪ X` of #41545, `inflιapp S X`, retyped over the coercion
+`↑(QuotientTopGroup.mk S)` that `ContinuousCohomology.map` elaborates.  The two `res` spellings
+are defeq, but keyed matching (`rw`, `simp`) cannot cross them; with this spelling Mathlib's
+`map` lemmas apply to `continuousInf` directly. -/
+-- blueprint.tex profinite-cohom:colim (coefficient inclusion `A^U ↪ A`)
+abbrev coeffInf (S : Subgroup G) [S.Normal] :
+    res (QuotientTopGroup.mk S) ((relInvariantsFunctor k S).obj X) ⟶ X :=
+  inflιapp S X
+
 variable [IsTopologicalGroup G] (n : ℕ)
 
 /-- **Inflation** `Hⁿ_cont(G ⧸ S, X^S) ⟶ Hⁿ_cont(G, X)` for a normal subgroup `S`: the
 group-pullback along `G ↠ G ⧸ S` together with the coefficient inclusion `X^S ↪ X`, passed to
-cohomology.  The continuous twin of `groupCohomology.infNatTrans`, with the same data. -/
+cohomology.  The continuous twin of `groupCohomology.infNatTrans`, with the same data.  An
+`abbrev`, like Mathlib's `map` itself, so that the `map` lemmas apply through it. -/
 -- blueprint.tex foundations:inf / profinite-cohom:colim (canonical map to Hⁿ(G,A))
--- blueprint.tex profinite-cohom:colim (coefficient inclusion `A^U ↪ A`)
-noncomputable def continuousInf (S : Subgroup G) [S.Normal] :
+noncomputable abbrev continuousInf (S : Subgroup G) [S.Normal] :
     continuousCohomology n ((relInvariantsFunctor k S).obj X) ⟶ continuousCohomology n X :=
-  ContinuousCohomology.map (QuotientTopGroup.mk S) (inflιapp S X) n
+  ContinuousCohomology.map (QuotientTopGroup.mk S) (coeffInf X S) n
 
 /-- **Layer-to-layer inflation** `Hⁿ_cont(G ⧸ U, X^U) ⟶ Hⁿ_cont(G ⧸ V, X^V)` for normal
 `V ≤ U`: the group-pullback along `G ⧸ V ↠ G ⧸ U` together with the coefficient inclusion
 `X^U ↪ X^V`, passed to cohomology. -/
 -- blueprint.tex profinite-cohom:colim (inflation Hⁿ(G/U,A^U) → Hⁿ(G/V,A^V))
-noncomputable def continuousInflationMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
+noncomputable abbrev continuousInflationMap {V U : Subgroup G} [V.Normal] [U.Normal]
+    (h : V ≤ U) :
     continuousCohomology n ((relInvariantsFunctor k U).obj X) ⟶
       continuousCohomology n ((relInvariantsFunctor k V).obj X) :=
   ContinuousCohomology.map (QuotientTopGroup.map V U (.id G) h) (coeffInfl X h) n
@@ -96,9 +106,9 @@ noncomputable def continuousInflationMap {V U : Subgroup G} [V.Normal] [U.Normal
 /-- Inflation along `U ≤ U` is the identity. -/
 -- blueprint.tex profinite-cohom:colim (the inflation system is a functor)
 theorem continuousInflationMap_refl (U : Subgroup G) [U.Normal] :
-    continuousInflationMap X n (le_refl U) = 𝟙 _ :=
-  (ContinuousCohomology.map_congr (by ext ⟨_⟩; rfl) (by ext; rfl) n).trans
-    (ContinuousCohomology.map_id _ n)
+    continuousInflationMap X n (le_refl U) = 𝟙 _ := by
+  rw [← ContinuousCohomology.map_id]
+  exact ContinuousCohomology.map_congr (by ext ⟨_⟩; rfl) (by ext; rfl) n
 
 /-- Inflation is compatible with composition: inflating `U → V` then `V → W` agrees with
 inflating `U → W` directly. -/
@@ -108,9 +118,9 @@ inflating `U → W` directly. -/
 theorem continuousInflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [U.Normal]
     (h₁ : V ≤ U) (h₂ : W ≤ V) :
     continuousInflationMap X n h₁ ≫ continuousInflationMap X n h₂ =
-      continuousInflationMap X n (h₂.trans h₁) :=
-  (ContinuousCohomology.map_comp _ _ _ _ n).symm.trans
-    (ContinuousCohomology.map_congr (by ext ⟨_⟩; rfl) (by ext; rfl) n)
+      continuousInflationMap X n (h₂.trans h₁) := by
+  rw [← ContinuousCohomology.map_comp]
+  exact ContinuousCohomology.map_congr (by ext ⟨_⟩; rfl) (by ext; rfl) n
 
 /-- **Cocone compatibility** of the inflation tower: for normal `V ≤ U`, inflating from the
 `U`-layer to the `V`-layer and then to `Hⁿ_cont(G, X)` is the inflation from the `U`-layer. -/
@@ -118,8 +128,8 @@ theorem continuousInflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [
 -- blueprint.tex profinite-cohom:colim (coefficient inclusions compose)
 theorem continuousInflationMap_comp_continuousInf {V U : Subgroup G} [V.Normal] [U.Normal]
     (h : V ≤ U) :
-    continuousInflationMap X n h ≫ continuousInf X n V = continuousInf X n U :=
-  (ContinuousCohomology.map_comp _ _ _ _ n).symm.trans
-    (ContinuousCohomology.map_congr (by ext; rfl) (by ext; rfl) n)
+    continuousInflationMap X n h ≫ continuousInf X n V = continuousInf X n U := by
+  rw [← ContinuousCohomology.map_comp]
+  exact ContinuousCohomology.map_congr (by ext; rfl) (by ext; rfl) n
 
 end CFT.ProfiniteCohomology

@@ -261,8 +261,12 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   had; now `QuotientTopGroup.map V U (.id G) h`); the two are defeq, so every consumer needed
   `exact` where `rw` failed. Stating it over the continuous hom itself removed the bridge
   (§C12). When the consumer's spelling is not yours to choose (Mathlib's `inflιapp` is typed
-  over `res (QuotientGroup.mk' N)`, `map` over `res ↑(QuotientTopGroup.mk N)`), write the law
-  as a term, `(map_comp …).symm.trans (map_congr …)`; `rw [← map_comp]` cannot match.
+  over `res (QuotientGroup.mk' N)`, `map` over `res ↑(QuotientTopGroup.mk N)`), retype it once:
+  `abbrev coeffInf S : res (QuotientTopGroup.mk S) _ ⟶ X := inflιapp S X`. Then `rw [← map_comp]`,
+  `π_map` and the rest of Mathlib's `map` lemmas match through `continuousInf`; the fallback is
+  the term `(map_comp …).symm.trans (map_congr …)`, which crosses the seam by defeq. Whether
+  `continuousInf` is a `def` or an `abbrev` makes no difference to this — `rw` failed both ways
+  until the retyping (§C12).
 - **A postponed coercion can turn proof irrelevance into a whnf explosion.** In a `Functor`
   structure instance over `(OpenNormalSubgroup G)ᵒᵖ`, writing `U.unop` where a `Subgroup G` is
   expected left the coercion as a metavariable in the fields' expected types (visible as
@@ -1233,7 +1237,7 @@ deletes our files without touching downstream.
   "measured >200000" comment that had swallowed the docstring of `continuousInflationMap_comp`.
   Debt: −1 `maxHeartbeats` (`finiteLayerSystemCont`); root `[Elab.command]` node under
   `trace.profiler.useHeartbeats`, final text: `finiteLayerSystemCont` ≈500 units,
-  `finiteLayerCocone` ≈7,700 units (old text: 281,605 and 41,282, over and under the 200000
+  `finiteLayerCocone` ≈10,000 units (old text: 281,605 and 41,282, over and under the 200000
   default; run-to-run drift is below one percent). No new flags.
 - **Staged in `CFT/ForMathlib`.** From #41545, verbatim (Richard Hill's header kept):
   `Topology/Algebra/Group/Quotient.lean` (`QuotientTopGroup.mk`, `coe_mk`) and
@@ -1252,8 +1256,14 @@ deletes our files without touching downstream.
   (`ContRepresentation.quotientToInvariants` & co.); retired the same day for #41545's.
 - **Two traps met, both in §8.** (1) `inflιapp N π` is typed over `res (QuotientGroup.mk' N)`
   while `map (QuotientTopGroup.mk N)` elaborates `res ↑(QuotientTopGroup.mk N)`: defeq, so the
-  cocone law is the term `(map_comp …).symm.trans (map_congr …)`, where `rw [← map_comp]`
-  fails; all three laws are now such terms, cheaper than their `rw`/`exact` versions. (2) The
+  cocone law was first the term `(map_comp …).symm.trans (map_congr …)`, where
+  `rw [← map_comp]` fails. On Edison's "do they have to be `def`s?": `def` vs `abbrev` was not
+  the lever (`rw [π_map]` failed through both, and after `unfold`); retyping `inflιapp` as the
+  `abbrev coeffInf` over the coercion `map` elaborates is. Now `continuousInf` and
+  `continuousInflationMap` are `abbrev`s like Mathlib's own `map`, the laws are
+  `rw [← map_comp]`/`map_id` proofs, and `rw [π_map]`/`simp only [π_map]` go through
+  `continuousInf` (final text: functor ≈500 units, cocone ≈10,000; inlining the laws into the
+  functor fields instead exhausted the whole budget at `map_id`, so the names stay). (2) The
   `OpenNormalSubgroup → Subgroup` coercion inside a `Functor` structure instance was *postponed*,
   leaving a metavariable in the fields' expected types; `map_id` then unified
   `QuotientTopGroup.map _ _ _ ?h₁ =?= QuotientTopGroup.map _ _ _ ?h₂` by unfolding through

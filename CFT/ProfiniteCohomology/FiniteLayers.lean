@@ -193,6 +193,7 @@ subgroups (ordered by reverse inclusion, i.e. the opposite category), sending
 cocone into `Hⁿ(G, A)` is given by `canonicalInf` (compatibility:
 `inflationMap_comp_canonicalInf`). -/
 -- blueprint.tex profinite-cohom:colim (the inflation direct system over `U`)
+@[implicit_reducible]
 noncomputable def finiteLayerSystem (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k where
   obj U := groupCohomology (Rep.quotientToInvariants A (U.unop : Subgroup G)) n

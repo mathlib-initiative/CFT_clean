@@ -91,6 +91,28 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     downstream file notices. The sweep tool (Part II §14) passes the options explicitly and hashes
     every declaration's `pp.all` type before and after; a removal that changes a hash is rejected
     even though the file compiles.
+14. **Stage under the open PR's names: search Mathlib's open PRs before writing a ForMathlib
+    twin.** The staging rule (Part III §D) only pays off if the names are Mathlib's; a twin
+    staged under our own names against an open PR breaks the "delete on the bump" guarantee and
+    would be a competing PR against a collaborator. The continuous-inflation rewrite (§C12)
+    staged twins of the discrete `quotientToInvariants` family and had to be re-staged the same
+    day under #41545's `relInvariants`, `relInvariantsFunctor`, `inflιapp`, `QuotientTopGroup.mk`.
+    Run `gh pr list --repo leanprover-community/mathlib4 --state open --search "<keywords>"` first,
+    read the PR's dependency chain (#41545 sits on #41539, which renames `map` → `resMap`), stage
+    verbatim with the PR's header, and give our own names only to what is genuinely absent
+    upstream — shaped like Mathlib's (`QuotientTopGroup.map`, not `quotQuotHom`).
+15. **Learn a reference's setup, not its proofs.** When pointed at another formalisation
+    (CupProduct's anticommutativity file, §C11; rmhi/ctsToDiscrete's inflation, §C12), take the
+    object construction and the statement shape and rebuild the proofs to this repo's standard.
+    Its proofs carry its debt (both references needed `respectTransparency` flags); its setup
+    carries the insight (build the finite layer from the topological module itself, with the
+    subspace topology, and the ~40 lines of `letI`/`haveI` re-topologising disappear).
+16. **A budget flag on a *definition* is a spelling problem, not a hard proof.** `maxHeartbeats`
+    on `finiteLayerSystemCont` (a `Functor` structure instance) meant the object was built from
+    the wrong side; the rewrite removed it, and the two ways of reintroducing it were both
+    spellings — a postponed `OpenNormalSubgroup → Subgroup` coercion and an unpinned carrier
+    universe (Part II §8). Before raising a budget on a `def`, print the profiler tree and look
+    for `?m` where a coercion or a universe should be.
 
 ## 2. The campaign loop
 
@@ -224,19 +246,44 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   `DimensionShift`'s `shiftUp` family vs `DimensionShiftFunctor`. A consumer file that never
   carried the flag re-elaborates against drifted imports and may need a small proof respelling
   instead — per-decl flags cannot reproduce its old world (`ShapiroResidual.tateSh_hom_comp_iso`).
-- **Coercion vs underlying map**: goals spell `↑(quotQuotHom h)` where lemmas use `quotQuotMap h`.
-  Defeq, so **`exact` bridges what `rw` cannot**.
-- **`HEq` transport without `eqToHom`.** When a propositionally-identity map appears in *types*,
-  state the helper with the maps as **variables** so `subst` applies:
-
-  ```lean
-  lemma heq_of_res_eq {φ ψ : H →* G} (e : φ = ψ)
-      (f : TopRep.res φ X ⟶ Y) (g : TopRep.res ψ X ⟶ Y)
-      (hfg : ∀ x, f.hom.toContinuousLinearMap x = g.hom.toContinuousLinearMap x) : f ≍ g := by
-    subst e
-    exact heq_of_eq (TopRep.hom_ext (ContIntertwiningMap.toContinuousLinearMap_injective
-      (ContinuousLinearMap.ext hfg)))
-  ```
+- **Morphisms over propositionally equal group maps: compare the underlying maps, not `HEq`.**
+  `ContinuousCohomology.map φ f n` takes `f : res φ X ⟶ Y`, so an identity such as
+  `QuotientTopGroup.map U U (.id G) (le_refl U) = id` sits in the *type* of `f`. The first
+  continuous-inflation file transported across it with `HEq` (a `subst`-able `heq_of_res_eq`
+  helper plus two `_heq` lemmas). The better tool is a congruence lemma taking `φ = ψ` and an
+  equation of the *underlying continuous linear maps*: `res` changes the action, never the
+  carrier, so both underlying maps live in the same type. Mathlib already does this discretely
+  (`groupCohomology.map_congr`); the continuous twin `ContinuousCohomology.map_congr` is
+  staged (§C12). Check for the discrete twin before inventing a transport.
+- **Type a coefficient map against the coercion its consumer elaborates.** `coeffInfl` was
+  stated over `res (quotQuotMap h)` while `map (quotQuotHom h)` elaborated
+  `res ↑(quotQuotHom h)` (the two continuous-hom spellings of `G ⧸ V ↠ G ⧸ U` this file has
+  had; now `QuotientTopGroup.map V U (.id G) h`); the two are defeq, so every consumer needed
+  `exact` where `rw` failed. Stating it over the continuous hom itself removed the bridge
+  (§C12). When the consumer's spelling is not yours to choose (Mathlib's `inflιapp` is typed
+  over `res (QuotientGroup.mk' N)`, `map` over `res ↑(QuotientTopGroup.mk N)`), retype it once:
+  `abbrev coeffInf S : res (QuotientTopGroup.mk S) _ ⟶ X := inflιapp S X`. Then `rw [← map_comp]`,
+  `π_map` and the rest of Mathlib's `map` lemmas match through `continuousInf`; the fallback is
+  the term `(map_comp …).symm.trans (map_congr …)`, which crosses the seam by defeq. Whether
+  `continuousInf` is a `def` or an `abbrev` makes no difference to this — `rw` failed both ways
+  until the retyping (§C12).
+- **A postponed coercion can turn proof irrelevance into a whnf explosion.** In a `Functor`
+  structure instance over `(OpenNormalSubgroup G)ᵒᵖ`, writing `U.unop` where a `Subgroup G` is
+  expected left the coercion as a metavariable in the fields' expected types (visible as
+  `relInvariantsFunctor k ?m` in the trace). The `map_id` field then compared
+  `QuotientTopGroup.map _ _ _ ?h₁ =?= QuotientTopGroup.map _ _ _ ?h₂` by unfolding it through
+  `QuotientGroup.lift` and `MulAction.orbitRel` — the two `≤` proofs are equal by proof
+  irrelevance the moment the subgroup is known. Without the ascription `map_id` had not
+  finished after 900 s even at `maxHeartbeats 0`; with `(U.unop : Subgroup G)` in the `obj`
+  field — the one load-bearing site, the other uses are for uniformity — the whole functor
+  costs ≈500 units (§C12). When a structure instance is inexplicably slow, print the trace
+  and look for `?m` where a coercion should be.
+- **A polymorphic carrier universe can be a silent heartbeat sink.** `Inflation.lean` pins
+  `X : TopRep.{u} k G` (carrier universe = `u` of `k` and `G`). Dropping the pin compiles that
+  file, and `coeffInfl` quietly becomes universe-polymorphic while everything else stays
+  pinned through `continuousCohomology`; `finiteLayerSystemCont` then costs about 1.2e9
+  heartbeats instead of 5e5 (§C12). Pin the universe where the API is consumed at one, and say
+  so in a comment, or the next reader "generalises" it back.
 
 ## 9. `set_option … in` placement — four parser traps
 
@@ -1163,6 +1210,85 @@ by adversarial agents; then the rewrite.
   is "a million `have`s and one `exact`", the `have`s are usually reusable lemmas in disguise —
   name the *moves* (present a class, walk a staircase, consume a sign chase), not the facts.
 
+### C12. Continuous inflation rebuilt on Mathlib's inflation PR (2026-09-23)
+
+Set out to remove the `HEq` transport from `ProfiniteCohomology/Inflation.lean` after a look at
+rmhi/ctsToDiscrete (Richard Hill's inflation for continuous cohomology), on Edison's request to
+learn from its *setup*, not its proofs. Verdict on the reference: better setup (the finite layer
+is the invariants of the topological module itself, with the subspace topology, so the inclusion
+is `Subtype.val`; inflation is natural in the coefficients; any normal subgroup works), worse
+execution as a repo file (a restriction machinery that Mathlib's `ContinuousCohomology.map` has
+since replaced; a `respectTransparency` flag in the naturality proof). Then, on Edison's prompt,
+found that the reference *is* Mathlib #41545 (rmhi, open, no reviews, blocked on #41539 — Edison
+co-author — which renames `ContinuousCohomology.map` to `resMap` and has waited since July for a
+decision on `TopRep` itself). Edison's call: stage #41545's names, so the bump that brings it in
+deletes our files without touching downstream.
+
+- **What changed.** The layer is `(relInvariantsFunctor k S).obj X` for any `X : TopRep` and any
+  normal `S`; `continuousInf X n S` is one `ContinuousCohomology.map` of `QuotientTopGroup.mk S`
+  and `inflιapp S X` — #41545's `inflApp` spelled through `map` (they agree by #41539's
+  `ResMap_eq`), and the twin of `groupCohomology.infNatTrans`. Open subgroups and `discreteModel A`
+  enter only in `FiniteLayerCocone.lean`. The functor and cocone laws are `map_comp` then
+  `map_congr` with `ext; rfl` arguments. Deleted: `heq_of_res_eq`, the two `_heq` lemmas, the local
+  `map_congr`, `quotQuotMap` and its lemmas, `quotHom`, `coeffInf`, `coeffInfl_res_comp_coeffInf`,
+  `fixedRepTop` and its instance, `discreteQuotient`, ~40 lines of `letI`/`haveI`
+  discrete-topology boilerplate (`discreteModel` keeps three lines: Mathlib's discrete instances
+  cover the rest, but there is no discrete `ContinuousSMul` instance), and a stale
+  "measured >200000" comment that had swallowed the docstring of `continuousInflationMap_comp`.
+  Debt: −1 `maxHeartbeats` (`finiteLayerSystemCont`); root `[Elab.command]` node under
+  `trace.profiler.useHeartbeats`, final text: `finiteLayerSystemCont` ≈500 units,
+  `finiteLayerCocone` ≈10,000 units (old text: 281,605 and 41,282, over and under the 200000
+  default; run-to-run drift is below one percent). No new flags.
+- **Staged in `CFT/ForMathlib`.** From #41545, verbatim (Richard Hill's header kept):
+  `Topology/Algebra/Group/Quotient.lean` (`QuotientTopGroup.mk`, `coe_mk`) and
+  `RepresentationTheory/Homological/ContCohomology/Inflation.lean` up to its `ContinuousCohomology`
+  section (`ContRepresentation.relInvariants`, `relInvariantsRho`, `relInvariantsInfl`, the two
+  `relInvariantsIntertwining`s, `TopRep.relInvariantsFunctor`, `inflιapp`, `inflι`) — the rest
+  needs #41539's `resNatTrans`/`HₜFunct`. One `simp` argument the PR lists is unused on our pin and
+  is dropped with a comment. Ours, a candidate for #41539 or a follow-up:
+  `ContinuousCohomology.map_congr` (`ContCohomology/Functoriality.lean`; becomes `resMap_congr`
+  at the #41539 bump, when `map`/`map_id`/`map_comp` become `resMap`/…). Not upstream at all:
+  the layer-to-layer maps `coeffInfl`, `continuousInflationMap` and their laws, and
+  `QuotientTopGroup.map` (`Topology/Algebra/Group/Quotient.lean`, next to #41545's `mk`): the
+  continuous twin of `QuotientGroup.map`, which replaced a bespoke `quotQuotHom` on Edison's
+  "shouldn't it just be called `QuotientTopGroup.map`?".
+  A first version staged continuous twins of Mathlib's *discrete* names
+  (`ContRepresentation.quotientToInvariants` & co.); retired the same day for #41545's.
+- **Two traps met, both in §8.** (1) `inflιapp N π` is typed over `res (QuotientGroup.mk' N)`
+  while `map (QuotientTopGroup.mk N)` elaborates `res ↑(QuotientTopGroup.mk N)`: defeq, so the
+  cocone law was first the term `(map_comp …).symm.trans (map_congr …)`, where
+  `rw [← map_comp]` fails. On Edison's "do they have to be `def`s?": `def` vs `abbrev` was not
+  the lever (`rw [π_map]` failed through both, and after `unfold`); retyping `inflιapp` as the
+  `abbrev coeffInf` over the coercion `map` elaborates is. Now `continuousInf` and
+  `continuousInflationMap` are `abbrev`s like Mathlib's own `map`, the laws are
+  `rw [← map_comp]`/`map_id` proofs, and `rw [π_map]`/`simp only [π_map]` go through
+  `continuousInf` (final text: functor ≈500 units, cocone ≈10,000; inlining the laws into the
+  functor fields instead exhausted the whole budget at `map_id`, so the names stay). (2) The
+  `OpenNormalSubgroup → Subgroup` coercion inside a `Functor` structure instance was *postponed*,
+  leaving a metavariable in the fields' expected types; `map_id` then unified
+  `QuotientTopGroup.map _ _ _ ?h₁ =?= QuotientTopGroup.map _ _ _ ?h₂` by unfolding through
+  `QuotientGroup.lift` and `MulAction.orbitRel` instead of by proof irrelevance — not finished
+  after 900 s at `maxHeartbeats 0`. Ascribing `(U.unop : Subgroup G)` in the `obj` field (the
+  one load-bearing site, by measurement) brought it to ≈500 units. The old text's 281,605
+  units were a *different* mechanism — its fields took `OpenNormalSubgroup` directly, no
+  coercion — so the old flag is gone because the `fixedRepTop`/`HEq` machinery is, not because
+  of this fix. (3) The `TopRep.{u}` pin, see §8.
+- **Review.** Mathlib-quality lens with adversarial verification on the first version (7
+  confirmed: a `defsWithUnderscore` lint, the dangling §C12 pointer, an unused `quotQuotHom_mk`,
+  four proofs brought to the discrete twins' shape); the `map_congr` proof fix
+  (`subst; congr; ext; simp`) survives into this version. Then three lenses on the final text
+  (Agent tool, each self-verifying by compilation): correctness (no blockers; two blueprint
+  tags moved, one import note, binder order and authorship in the staged `Quotient.lean`),
+  conventions (the two factual corrections above, `noncomputable` dropped from `coeffInfl` and
+  `discreteModel`, unused import/opens, blueprint-tag placement, the universe-pin comment) and
+  simplification (the three laws as terms, `coeffInfl` as an anonymous constructor,
+  `leOfHom f.unop` for the functor's `map`, the cocone naturality as a term, `discreteModel`'s
+  instance block cut from six to three lines; `map_congr` kept in the discrete twin's shape and
+  no `map_mk` added, being unused). Pre-existing, not fixed: `FiniteLayerCocone.lean` and
+  `ContinuousCochain.lean` cite `Colimit.lean`, `ColimitBridge.lean`, `HomologyCochainColimit.
+  lean`, `ColimitReflect.lean`, `RestrictionColimit.lean` and `isColimit_finiteLayerCocone`,
+  none of which exist in the repo.
+
 ## D. Infrastructure
 
 - **`CFT/ForMathlib/` — staging for Mathlib-bound declarations** (2026-08-30). A module there
@@ -1172,7 +1298,9 @@ by adversarial agents; then the rewrite.
   Mathlib #43221 (`QuotientGroup.quotientQuotientEquivQuotient_symm_mk` / `_apply_mk`), the gap
   §C9 found. `CFT.lean` imports `CFT.ForMathlib` so orphaned staging files still build. The rule
   that keeps it honest: a file here is an open PR or a candidate that should become one — not a
-  home for local helpers (those stay next to their consumers, Part I §7 notwithstanding).
+  home for local helpers (those stay next to their consumers, Part I §7 notwithstanding). Search
+  Mathlib's open PRs before writing a candidate (Part I §1 principle 14): if one exists, stage its
+  text under its names, as §C12 did with #41545.
 - **The tracker** (`dashboard/`): `generate.py` re-scans the tree, computes dependency levels and
   blast radius from the import graph, diffs origin against the pre-bump baseline, and emits both
   the interactive `index.html` and the GitHub-rendered `SUMMARY.md`, every item annotated.

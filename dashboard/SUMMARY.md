@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-09-18** at `d92ef5e` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-09-23** at `87513ba` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,18 +8,18 @@ Generated **2026-09-18** at `d92ef5e` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 715 | 82 |
+| change *(soft)* | 712 | 81 |
 | respectTransparency | 441 | 84 |
 | erw | 352 | 46 |
-| maxHeartbeats | 19 | 9 |
+| maxHeartbeats | 18 | 8 |
 | linter | 18 | 8 |
 | maxRecDepth | 7 | 7 |
 | defeqAttrib | 5 | 1 |
 | sorry | 2 | 2 |
 | synth maxHeartbeats | 1 | 1 |
-| **total (strict)** | **845** | **90** |
+| **total (strict)** | **844** | **89** |
 
-Severity: 2 critical · 452 medium · 391 low · 715 soft
+Severity: 2 critical · 452 medium · 390 low · 712 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -39,6 +39,9 @@ whole module — so `file-level` is the column that tracks progress.
 | **non-load-bearing flags swept** — 97 of 590 scoped flags removed mechanically; 3 rejected for statement drift | 2026-08-25 | 495 | 0 | 354 | 2 | 726 |
 | **Mathlib bb682550 bump** — v4.34.0-rc2 + Mathlib bb682550 (218 commits); zero source edits, counts flat | 2026-08-25 | 495 | 0 | 354 | 2 | 726 |
 | **ChangeOfGroup cleaned** — PR #13: ChangeOfGroup.lean to zero set_option/erw (and no `change` in the cleaned sections), the six map_congr re-proofs retired repo-wide, CFT/ForMathlib staging added; Mathlib 2ca39e6298 (picks up #43227) | 2026-08-30 | 492 | 0 | 352 | 2 | 719 |
+| **erw counted per rewrite** — PR #15: each `erw [a, b]` now counts per rewrite (352), 221 of them proved demotable to `rw`; `change` tracked as soft debt | 2026-08-31 | 492 | 0 | 352 | 2 | 716 |
+| **Mathlib 2ff8073d bump** — v4.34.0-rc2 + Mathlib 2ff8073df352 (picks up #42894); QuotientGroup staging retired since #43221 landed; counts flat | 2026-09-14 | 492 | 0 | 352 | 2 | 716 |
+| **δ-ladder staged, LES golfed** — PR #16: les_δ_δ_anticomm loses its respectTransparency flag and `change`; 3×3 anticommutativity restated via `ShortComplex.transpose`; the all-degree δ-representative ladder staged in CFT/ForMathlib; Foundations/LongExactSequence.lean at zero `have`s | 2026-09-18 | 491 | 0 | 352 | 2 | 715 |
 
 ## Deliberate sorries
 
@@ -80,7 +83,6 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 0 | `Foundations.HomologyGroupIso` | 3 | 4 | — |
 | 0 | `Foundations.TotalComplexAssembly` | 54 | 4 | — |
 | 0 | `Foundations.ShapiroGlueHomology` | 5 | 3 | — |
-| 0 | `ProfiniteCohomology.FiniteLayerCocone` | 3 | 3 | — |
 | 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 3 | — |
 | 0 | `Foundations.ShapiroIndIsoFold` | 1 | 2 | — |
 | 0 | `Foundations.InvariantsIhom` | 2 | 1 | — |
@@ -90,8 +92,9 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 1 | `Foundations.TateGroupIso` | 11 | 41 | Tate |
 | 1 | `Foundations.TateConnectingReprNeg` | 17 | 5 | Tate |
 | 1 | `Foundations.TateGroupHomologyDelta` | 5 | 5 | Tate |
+| 1 | `Foundations.TotalComplexQuasiIso` | 51 | 3 | TotalComplexAssembly |
 
-…and 76 more modules (see the dashboard).
+…and 75 more modules (see the dashboard).
 
 ## erw defeq bridges — 352 sites in 46 files
 

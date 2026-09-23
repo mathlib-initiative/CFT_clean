@@ -720,16 +720,6 @@
    "test_now": true,
    "depends_on": []
   },
-  "CFT.ProfiniteCohomology.FiniteLayerCocone::maxHeartbeats=400000::finiteLayerSystemCont": {
-   "cause": "perf-timeout",
-   "reason": "Elaborating the functor `finiteLayerSystemCont` requires defeq-checking its `map_id`/`map_comp` fields (`continuousInflationMap_refl` and `(continuousInflationMap_comp ...).symm` from Inflation.lean) at the heavy objects `continuousCohomology n (fixedRepTop A U)` in TopModuleCat k; the whnf work of matching those lemma statements against the functor-law goals was measured at 312553 heartbeats, over the 200000 default, hence the scoped 400000 cap. Pre-existing port debt, not a MonoidAlgebra symptom — but the cost profile changed when Inflation.lean was rewritten as a thin adapter over Mathlib's new TopRep continuous-cohomology API, so the measurement may be outdated in either direction.",
-   "fix": "Re-measure with `count_heartbeats` after the Inflation TopRep rewrite; if still over budget, cut the whnf cost at the source by restating continuousInflationMap_refl/_comp in Inflation.lean with explicit type ascriptions pinning the `continuousCohomology n (fixedRepTop A U)` instance path (so the functor-law checks unify syntactically), then delete the option. Blast radius is only 3, so this is low priority.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.ProfiniteCohomology.Inflation"
-   ]
-  },
   "CFT.Foundations.AcyclicResolution::backward.isDefEq.respectTransparency=false::cochainsToTotal": {
    "cause": "port-defeq-debt",
    "reason": "The comm' proof of this edge chain map deliberately swaps the source to `inhomogeneousCochains A` \"(defeq to cochainsFunctor.obj A), which keeps every type synced so rw can operate\" (line 269), and closes the `vanish` sub-goal with `erw [← NatTrans.comp_app, ← Functor.map_comp, R.aug_comp, Functor.map_zero]; rfl` across linearYoneda flip/app instance paths. Those rw motives and the terminal rfl only typecheck when the unifier unfolds the semireducible `cochainsFunctor`/`comparisonBicomplex` definitions. Note the scoped flag is currently a no-op: it is shadowed by the bump's file-level `false` at line 24 and only becomes load-bearing again once that is removed.",

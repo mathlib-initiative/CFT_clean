@@ -1,6 +1,6 @@
 {
   "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
-  "updated": "2026-08-30",
+  "updated": "2026-09-23",
   "aliases": [],
   "not_aliases": [
     {
@@ -127,6 +127,24 @@
       "commit": "bebc323",
       "date": "2026-08-30",
       "note": "PR #13: ChangeOfGroup.lean to zero set_option/erw (and no `change` in the cleaned sections), the six map_congr re-proofs retired repo-wide, CFT/ForMathlib staging added; Mathlib 2ca39e6298 (picks up #43227)"
+    },
+    {
+      "label": "erw counted per rewrite",
+      "commit": "49a0170",
+      "date": "2026-08-31",
+      "note": "PR #15: each `erw [a, b]` now counts per rewrite (352), 221 of them proved demotable to `rw`; `change` tracked as soft debt"
+    },
+    {
+      "label": "Mathlib 2ff8073d bump",
+      "commit": "9e7d483",
+      "date": "2026-09-14",
+      "note": "v4.34.0-rc2 + Mathlib 2ff8073df352 (picks up #42894); QuotientGroup staging retired since #43221 landed; counts flat"
+    },
+    {
+      "label": "δ-ladder staged, LES golfed",
+      "commit": "87513ba",
+      "date": "2026-09-18",
+      "note": "PR #16: les_δ_δ_anticomm loses its respectTransparency flag and `change`; 3×3 anticommutativity restated via `ShortComplex.transpose`; the all-degree δ-representative ladder staged in CFT/ForMathlib; Foundations/LongExactSequence.lean at zero `have`s"
     }
   ]
 }

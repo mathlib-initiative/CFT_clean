@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.ProfiniteCohomology.Inflation
+import CFT.ProfiniteCohomology.TopologicalModels
 
 /-!
 # Part 7: the finite-layer inflation cocone (objects and legs)
@@ -40,8 +41,9 @@ surjective. Accordingly the apex here is Mathlib's continuous cohomology
 discrete topology (`discreteModel`).
 
 Each finite layer `G ⧸ U` is finite (hence discrete), so continuous cohomology
-there is the ordinary group cohomology; the topological model is `fixedRepTop A U`
-and the layer object is `continuousCohomology n (fixedRepTop A U)`.
+there is the ordinary group cohomology; the layer object is
+`continuousCohomology n ((relInvariantsFunctor k U).obj (discreteModel A))`, whose
+coefficients are the invariants `A^U` with the subspace topology, again discrete.
 
 The finite-layer direct system `finiteLayerSystemCont A n`, its transition maps
 `continuousInflationMap` and its cocone legs `continuousInf` (with the cocone
@@ -49,7 +51,7 @@ compatibility `continuousInflationMap_comp_continuousInf`) are supplied by
 `CFT/ProfiniteCohomology/Inflation.lean`.
 -/
 
-open CategoryTheory CategoryTheory.Limits Rep
+open CategoryTheory CategoryTheory.Limits TopRep
 
 namespace CFT.ProfiniteCohomology
 
@@ -68,10 +70,6 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   (A : Rep.{u, u, u} k G)
 
 
--- blueprint.tex profinite-cohom:colim (the inflation direct system over `U`)
-set_option maxHeartbeats 400000 in
--- heartbeats raised: the continuous-cohomology layer objects are heavy, so
--- functor-law whnf/defeq checks exceed the default budget (measured 312553 hb).
 /-- The **continuous finite-layer direct system** as a functor on the poset of
 open normal subgroups (ordered by reverse inclusion, i.e. the opposite category),
 sending `U` to the continuous cohomology `Hⁿ_cont(G ⧸ U, A^U)` (which agrees with
@@ -79,28 +77,28 @@ ordinary cohomology since `G ⧸ U` is finite) with the continuous inflation map
 `continuousInflationMap` as transition morphisms. Its cocone into
 `Hⁿ_cont(G, A)` is given by `continuousInf` (compatibility:
 `continuousInflationMap_comp_continuousInf`). -/
+-- blueprint.tex profinite-cohom:colim (the inflation direct system over `U`)
+-- blueprint.tex profinite-cohom:colim (the modules `A^U` over `G/U`)
 noncomputable def finiteLayerSystemCont (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ TopModuleCat k where
-  obj U := continuousCohomology n (fixedRepTop A U.unop)
-  map {U V} f := continuousInflationMap A n
-    (show (V.unop : Subgroup G) ≤ U.unop from fun _ hx => (leOfHom f.unop) hx)
-  map_id U := continuousInflationMap_refl A n U.unop
-  map_comp _ _ := (continuousInflationMap_comp A n _ _).symm
+  obj U :=
+    continuousCohomology n ((relInvariantsFunctor k (U.unop : Subgroup G)).obj (discreteModel A))
+  map f := continuousInflationMap (discreteModel A) n (leOfHom f.unop)
+  map_id _ := continuousInflationMap_refl _ n _
+  map_comp _ _ := (continuousInflationMap_comp _ n _ _).symm
 
--- blueprint.tex profinite-cohom:colim (the canonical maps `Hⁿ(G/U,A^U) → Hⁿ(G,A)`)
 /-- The cocone over the continuous finite-layer inflation system
 `finiteLayerSystemCont A n` with apex the continuous cohomology `Hⁿ_cont(G, A)`
 and structure maps the canonical inflations `continuousInf`. Cocone compatibility
 is `continuousInflationMap_comp_continuousInf`. -/
+-- blueprint.tex profinite-cohom:colim (the canonical maps `Hⁿ(G/U,A^U) → Hⁿ(G,A)`)
 noncomputable def finiteLayerCocone (n : ℕ) : Cocone (finiteLayerSystemCont A n) where
   pt := continuousCohomology n (discreteModel A)
   ι :=
-    { app := fun U => continuousInf A n U.unop
-      naturality := fun U V f => by
-        change (finiteLayerSystemCont A n).map f ≫ continuousInf A n V.unop
-          = continuousInf A n U.unop ≫ 𝟙 _
-        rw [Category.comp_id]
-        exact continuousInflationMap_comp_continuousInf A n _ }
+    { app := fun U => continuousInf (discreteModel A) n (U.unop : Subgroup G)
+      naturality := fun _ _ _ =>
+        (continuousInflationMap_comp_continuousInf (discreteModel A) n _).trans
+          (Category.comp_id _).symm }
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]
@@ -110,9 +108,9 @@ theorem finiteLayerCocone_pt (n : ℕ) :
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem finiteLayerCocone_ι_app (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
-    (finiteLayerCocone A n).ι.app U = continuousInf A n U.unop := rfl
+    (finiteLayerCocone A n).ι.app U = continuousInf (discreteModel A) n (U.unop : Subgroup G) :=
+  rfl
 
--- blueprint.tex profinite-cohom:colim (discrete finite-layer inflation cocone)
 /-- The **discrete finite-layer inflation cocone**: the cocone over the ordinary
 (`ModuleCat`-valued) finite-layer inflation system `finiteLayerSystem A n` with
 apex the discrete/abstract-group cohomology `groupCohomology A n` and structure
@@ -125,6 +123,7 @@ discrete inflation cocone here is retained only because clause (b) of
 `profinite-cohom:functor-limit` (`RestrictionColimit.lean`) characterises
 restriction against an *arbitrary* colimit witness of this discrete inflation
 diagram (a hypothesis-guarded statement that asserts no false colimit). -/
+-- blueprint.tex profinite-cohom:colim (discrete finite-layer inflation cocone)
 noncomputable def finiteLayerCoconeDiscrete (n : ℕ) : Cocone (finiteLayerSystem A n) where
   pt := groupCohomology A n
   ι :=

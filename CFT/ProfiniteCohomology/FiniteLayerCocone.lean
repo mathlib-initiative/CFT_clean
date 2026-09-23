@@ -79,6 +79,7 @@ ordinary cohomology since `G ⧸ U` is finite) with the continuous inflation map
 `continuousInflationMap_comp_continuousInf`). -/
 -- blueprint.tex profinite-cohom:colim (the inflation direct system over `U`)
 -- blueprint.tex profinite-cohom:colim (the modules `A^U` over `G/U`)
+@[implicit_reducible]
 noncomputable def finiteLayerSystemCont (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ TopModuleCat k where
   obj U :=
@@ -129,10 +130,9 @@ noncomputable def finiteLayerCoconeDiscrete (n : ℕ) : Cocone (finiteLayerSyste
   ι :=
     { app := fun U => canonicalInf A (U.unop : Subgroup G) n
       naturality := fun U V f => by
-        change (finiteLayerSystem A n).map f ≫ canonicalInf A (V.unop : Subgroup G) n
-          = canonicalInf A (U.unop : Subgroup G) n ≫ 𝟙 (groupCohomology A n)
-        rw [Category.comp_id]
-        exact inflationMap_comp_canonicalInf _ n }
+        dsimp only [Functor.const_obj_obj, Functor.const_obj_map]
+        unfold CFT.ProfiniteCohomology.finiteLayerSystem
+        rw [Category.comp_id, inflationMap_comp_canonicalInf _ n]}
 
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G] in

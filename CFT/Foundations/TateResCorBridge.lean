@@ -958,7 +958,6 @@ theorem shiftDownShortComplex_X3 (A : Rep.{u} k G) : (shiftDownShortComplex A).X
 theorem shiftDownShortComplex_X1 (A : Rep.{u} k G) :
     (shiftDownShortComplex A).X₁ = shiftDown A := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Generic composite δ-commutation** for a short exact sequence `S` of
 `G`-modules (`foundations:tate-cor-res`, Prop. 1.20; δ-clause of
 `foundations:tate-les`).  The composite `cor^H_G ∘ res^G_H` commutes with the Tate
@@ -971,8 +970,8 @@ Stated entirely in the `S.X₃`/`S.X₁` vocabulary so the assembly is pure
 theorem tateResCor_comp_tateδ {S : ShortComplex (Rep.{u} k G)} (hS : S.ShortExact)
     (H : Subgroup G) [Finite ↥H] (n : ℤ) :
     (tateCor S.X₃ H n ≫ tateRes S.X₃ H n)
-        ≫ TateCohomology.δ (restrictedShortComplex_shortExact hS H) n
-      = TateCohomology.δ (restrictedShortComplex_shortExact hS H) n
+        ≫ TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n
+      = TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n
           ≫ (tateCor S.X₁ H (n + 1) ≫ tateRes S.X₁ H (n + 1)) := by
   have hres := tateRes_comp_tateδ hS H n
   have hcor := tateδ_comp_tateCor hS H n
@@ -1012,8 +1011,8 @@ theorem tateResCorComp_tateShiftDownStep_naturality (A : Rep.{u} k G) (H : Subgr
   -- The step iso's forward map is the restricted-SES δ over `H` (defeq via
   -- proof-irrelevance of `ShortComplex.ShortExact`).
   have hbridge : (tateShiftDownStepIso A H n).hom
-      = TateCohomology.δ (restrictedShortComplex_shortExact
-        (shiftDownShortComplex_shortExact A) H) n :=
+      = TateCohomology.δ
+          ((Rep.shortExact_res H.subtype).2 (shiftDownShortComplex_shortExact A)) n :=
     rfl
   -- Specialise the generic composite δ-commutation to the shift SES, then rewrite
   -- the `S.X₃`/`S.X₁` projections to `A`/`shiftDown A` STRUCTURALLY with the `rfl`
@@ -1133,10 +1132,10 @@ theorem tateRes_comp_tateCor_normal (A : Rep k G) (H : Subgroup G) [Finite ↥H]
     -- Pin `shiftDownIter`'s free representation universe `u_3` to `u` (its signature
     -- returns `Rep.{max u_G u_3, ..}`; unconstrained here it leaks a stuck
     -- `max ?a ?b = u` universe metavariable — ELABORATION.md technique 6).
-    have base : tateResCorComp (shiftDownIter.{u, u, u} A p) H (n + p)
-        = tateNormGH (shiftDownIter.{u, u, u} A p) H (n + p) := by
+    have base : tateResCorComp (shiftDownIter A p) H (n + p)
+        = tateNormGH (shiftDownIter A p) H (n + p) := by
       rw [tateResCorComp, ← hmcast]
-      exact tateRes_comp_tateCor_normal_pos (shiftDownIter.{u, u, u} A p) H m
+      exact tateRes_comp_tateCor_normal_pos (shiftDownIter A p) H m
     -- Iterated shift naturality of both sides.
     have hf := tateResCorComp_tateShiftDownIso_naturality A H n p
     have hg := tateNormGH_tateShiftDownIso_naturality A H n p

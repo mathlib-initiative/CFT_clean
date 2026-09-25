@@ -70,11 +70,11 @@ is the `k`-linear transpose of `(standardComplex k H).d (n+1) n`.
 
 open CategoryTheory MonoidalClosed
 
-universe u
+universe u v
 
 namespace Rep
 
-variable (k : Type u) [CommRing k] (H : Type u) [Group H]
+variable (k : Type u) [CommRing k] (H : Type v) [Group H]
 
 /-- The contravariant **`k`-linear (contragredient) dual functor**
 `X ↦ Hom_k(X, k)` on `Rep k H`, i.e. the internal hom into the trivial module
@@ -84,6 +84,7 @@ contragredient `H`-action (cf. `Representation.dual`).
 blueprint.tex `foundations:tate-def` (Def. 1.11): the negative part of the
 complete standard resolution is `X_{-1-n} = Hom_k(X_n, k) ≅ k[H^{n+1}]`, the
 `k`-linear dual of the positive part. -/
+@[implicit_reducible]
 noncomputable def kLinearDualFunctor : (Rep k H)ᵒᵖ ⥤ Rep k H :=
   (MonoidalClosed.internalHom (C := Rep k H)).flip.obj (Rep.trivial k H k)
 

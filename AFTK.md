@@ -316,10 +316,10 @@ after any restructuring (§6.1 would make the generator do so).
 | `ProfiniteCohomology.Deflation` | `coinflationHomology_naturality_functor` | 5 | 2 |
 | `ProfiniteCohomology.Deflation` | `coinflationHomology_comp` | 5 | 2 |
 | `CompleteResolutionTateBridgeCoindNegOne` | `modifiedHomologyZeroIsoTateNegOne_comp_homologyMap_coind` | 6 | 1 |
-| `InflationRestrictionGroupChange` | `kerInflationShiftFunctorChange_change_comp` | 6 | 1 |
-| `InflationRestrictionGroupChange` | `kerInfShiftLeftEpi_change_square` | 6 | 1 |
-| `InflationRestrictionGroupChange` | `kerInfShiftKerPcatFunctorChange_change_comp` | 6 | 1 |
-| `InflationRestrictionGroupChange` | `invSESbChangeτ₁_naturality` | 6 | 1 |
+| `InflationRestrictionGroupChange` | ~~`kerInflationShiftFunctorChange_change_comp`~~ superseded: flag removed 2026-09-25 (TechDebt §C14) | 6 | 1 |
+| `InflationRestrictionGroupChange` | ~~`kerInfShiftLeftEpi_change_square`~~ superseded: flag removed 2026-09-25 (TechDebt §C14) | 6 | 1 |
+| `InflationRestrictionGroupChange` | ~~`kerInfShiftKerPcatFunctorChange_change_comp`~~ superseded: flag removed 2026-09-25 (TechDebt §C14) | 6 | 1 |
+| `InflationRestrictionGroupChange` | ~~`invSESbChangeτ₁_naturality`~~ superseded: flag removed 2026-09-25 (TechDebt §C14) | 6 | 1 |
 | `TateConnectingReprNegGeneralClass` | `tateδ_tateNegClass_canon` | 6 | 1 |
 | `CompleteStandardHomCrossConnectData` | `crossConnectFK_f` | 8 | 2 |
 | `CompleteStandardHomCrossConnectData` | `crossConnectMap_eq_cochainMap` | 8 | 2 |

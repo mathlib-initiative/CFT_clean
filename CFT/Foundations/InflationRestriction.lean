@@ -1420,15 +1420,15 @@ source degree `n-1 ≥ 1`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — dim-shift iso on (G/H)-invariants
 noncomputable def conjInvariantsDimShiftEquiv (n : ℕ) (hn : 0 < n) :
     (conjQuotientRepresentation A H (n + 1)).invariants ≃ₗ[k]
-      (conjQuotientRepresentation (shiftUp.{u, u} A) H n).invariants := by
+      (conjQuotientRepresentation (shiftUp A) H n).invariants := by
   -- The connecting iso as a `k`-linear equivalence `Hⁿ(H, A₁) ≃ₗ Hⁿ⁺¹(H, A)`,
   -- built directly from the categorical inverse so that `apply`/`symm` unfold to
   -- `groupCohomology.δ.hom` / `(inv groupCohomology.δ).hom` definitionally.
-  let d : (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n ⟶
+  let d : (groupCohomology (Rep.res H.subtype (shiftUp A)) n ⟶
       groupCohomology (Rep.res H.subtype A) (n + 1)) :=
-    groupCohomology.δ (shiftUpShortComplex_res_shortExact.{u, u} A H) n (n + 1) rfl
+    groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl
   haveI hiso : IsIso d := shiftUp_δ_iso A H n hn
-  let e0 : (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n) ≃ₗ[k]
+  let e0 : (groupCohomology (Rep.res H.subtype (shiftUp A)) n) ≃ₗ[k]
       (groupCohomology (Rep.res H.subtype A) (n + 1)) :=
     LinearEquiv.ofLinearMap d.hom (inv d).hom
       (by rw [← ModuleCat.hom_comp, IsIso.inv_hom_id]; rfl)
@@ -1437,7 +1437,7 @@ noncomputable def conjInvariantsDimShiftEquiv (n : ℕ) (hn : 0 < n) :
   -- via the `G/H`-equivariance `conjEndo_comm_shiftUp_δ`.
   refine invariantsLinearEquivOfEquivariant
     (ρ := conjQuotientRepresentation A H (n + 1))
-    (ρ' := conjQuotientRepresentation (shiftUp.{u, u} A) H n) e0.symm ?_
+    (ρ' := conjQuotientRepresentation (shiftUp A) H n) e0.symm ?_
   intro q x
   refine QuotientGroup.induction_on q fun σ => ?_
   simp only [conjQuotientRepresentation_mk]
@@ -1445,18 +1445,18 @@ noncomputable def conjInvariantsDimShiftEquiv (n : ℕ) (hn : 0 < n) :
   -- annotated with `Rep.res` (co)domains so composition stays on that side of
   -- the `X₁`/`Rep.res` boundary).
   have hcomm : d ≫ conjEndo A H σ (n + 1)
-      = conjEndo (shiftUp.{u, u} A) H σ n ≫ d :=
+      = conjEndo (shiftUp A) H σ n ≫ d :=
     conjEndo_comm_shiftUp_δ A H σ n
   -- Conjugate `hcomm` by the iso `d` to move it onto the inverse `δ_H⁻¹ = e0.symm`.
   have key : conjEndo A H σ (n + 1) ≫ inv d
-      = inv d ≫ conjEndo (shiftUp.{u, u} A) H σ n := by
+      = inv d ≫ conjEndo (shiftUp A) H σ n := by
     rw [IsIso.comp_inv_eq, Category.assoc, ← hcomm, ← Category.assoc,
       IsIso.inv_hom_id, Category.id_comp]
   -- `e0.symm` is definitionally `(inv d).hom`, so `key` applied at `x` is exactly
   -- the required equivariance of `e0.symm`.
   have hx := congrArg
     (fun φ : groupCohomology (Rep.res H.subtype A) (n + 1) ⟶
-        groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) n => φ.hom x) key
+        groupCohomology (Rep.res H.subtype (shiftUp A)) n => φ.hom x) key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hx
   exact hx
 
@@ -1591,52 +1591,52 @@ cohomology of the `H`-restricted SES. Only *right*-exactness (`epi_g`) needs
 the non-vanishing split `0 → Aᴴ → Iᴴ → B → 0` / `0 → B → A₁ᴴ → H¹(H,A) → 0`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — unconditional left-exactness
 lemma shiftUpInvariantsShortComplex_mono_f_and_exact :
-    Mono (shiftUpInvariantsShortComplex.{u, u} A H).f ∧
-      (shiftUpInvariantsShortComplex.{u, u} A H).Exact := by
+    Mono (shiftUpInvariantsShortComplex A H).f ∧
+      (shiftUpInvariantsShortComplex A H).Exact := by
   let F : Rep k (G ⧸ H) ⥤ ModuleCat k := forget₂ (Rep k (G ⧸ H)) (ModuleCat k)
-  have hSE : ((shiftUpShortComplex.{u, u} A).map (Rep.resFunctor H.subtype)).ShortExact :=
-    shiftUpShortComplex_res_shortExact.{u, u} A H
+  have hSE : ((shiftUpShortComplex A).map (Rep.resFunctor H.subtype)).ShortExact :=
+    shiftUpShortComplex_res_shortExact A H
   have := hSE.mono_f
   -- `mono_f` and middle exactness of the degree-0 cohomology short complex.
-  have hmono0 : Mono ((shiftUpShortComplex.{u, u} A).map
+  have hmono0 : Mono ((shiftUpShortComplex A).map
       (Rep.resFunctor H.subtype ⋙ groupCohomology.functor k H 0)).f := by
     rw [ShortComplex.map_comp, ShortComplex.map_f, groupCohomology.functor_map]
     exact groupCohomology.mono_map_0_of_mono _
-  have hexact0 : ((shiftUpShortComplex.{u, u} A).map
+  have hexact0 : ((shiftUpShortComplex A).map
       (Rep.resFunctor H.subtype ⋙ groupCohomology.functor k H 0)).Exact := by
     rw [ShortComplex.map_comp]
     exact groupCohomology.mapShortComplex₂_exact hSE 0
   -- Identify the `forget₂`-image of the invariants short complex with the
   -- degree-0 cohomology short complex via `resH0NatIso`.
-  have hmapeq : (shiftUpInvariantsShortComplex.{u, u} A H).map F
-      = (shiftUpShortComplex.{u, u} A).map (Rep.quotientToInvariantsFunctor k H ⋙ F) := by
-    rw [show shiftUpInvariantsShortComplex.{u, u} A H
-        = (shiftUpShortComplex.{u, u} A).map (Rep.quotientToInvariantsFunctor k H) from rfl,
+  have hmapeq : (shiftUpInvariantsShortComplex A H).map F
+      = (shiftUpShortComplex A).map (Rep.quotientToInvariantsFunctor k H ⋙ F) := by
+    rw [show shiftUpInvariantsShortComplex A H
+        = (shiftUpShortComplex A).map (Rep.quotientToInvariantsFunctor k H) from rfl,
       ← ShortComplex.map_comp]
-  let e : (shiftUpShortComplex.{u, u} A).map
+  let e : (shiftUpShortComplex A).map
         (Rep.resFunctor H.subtype ⋙ groupCohomology.functor k H 0)
-      ≅ (shiftUpShortComplex.{u, u} A).map (Rep.quotientToInvariantsFunctor k H ⋙ F) :=
-    (shiftUpShortComplex.{u, u} A).mapNatIso (resH0NatIso H)
+      ≅ (shiftUpShortComplex A).map (Rep.quotientToInvariantsFunctor k H ⋙ F) :=
+    (shiftUpShortComplex A).mapNatIso (resH0NatIso H)
   refine ⟨?_, ?_⟩
   · -- Reflect `mono_f` through the faithful functor `F`.
-    have hmono_target : Mono ((shiftUpShortComplex.{u, u} A).map
+    have hmono_target : Mono ((shiftUpShortComplex A).map
         (Rep.quotientToInvariantsFunctor k H ⋙ F)).f := by
       have := hmono0
       have : IsIso e.hom.τ₂ := inferInstance
       have : IsIso e.hom.τ₁ := inferInstance
-      have heq : ((shiftUpShortComplex.{u, u} A).map
+      have heq : ((shiftUpShortComplex A).map
             (Rep.quotientToInvariantsFunctor k H ⋙ F)).f
-          = inv e.hom.τ₁ ≫ (((shiftUpShortComplex.{u, u} A).map
+          = inv e.hom.τ₁ ≫ (((shiftUpShortComplex A).map
             (Rep.resFunctor H.subtype ⋙ groupCohomology.functor k H 0)).f ≫ e.hom.τ₂) := by
         rw [IsIso.eq_inv_comp]; exact e.hom.comm₁₂
       rw [heq]
       infer_instance
-    have hMmono : Mono ((shiftUpInvariantsShortComplex.{u, u} A H).map F).f := by
+    have hMmono : Mono ((shiftUpInvariantsShortComplex A H).map F).f := by
       rw [hmapeq]; exact hmono_target
     rw [ShortComplex.map_f] at hMmono
     exact F.mono_of_mono_map hMmono
   · -- Reflect exactness through the faithful functor `F`.
-    rw [← ShortComplex.exact_map_iff_of_faithful (shiftUpInvariantsShortComplex.{u, u} A H) F,
+    rw [← ShortComplex.exact_map_iff_of_faithful (shiftUpInvariantsShortComplex A H) F,
       hmapeq]
     exact ShortComplex.exact_of_iso e hexact0
 
@@ -1726,7 +1726,7 @@ lemma inf_shiftUpInvariants_δ
     (hvanish1 : CategoryTheory.Limits.IsZero
       (groupCohomology (Rep.res H.subtype A) 1)) (n : ℕ) :
     shiftUpInvariants_δ A H hvanish1 n ≫ inf A H (n + 1)
-      = inf (shiftUp.{u, u} A) H n
+      = inf (shiftUp A) H n
           ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
   (map_comm_δ (QuotientGroup.mk' H)
     (shiftUpInvariantsShortComplex_shortExact A H hvanish1)
@@ -1789,7 +1789,7 @@ noncomputable def transgressionHigher (A : Rep k G) (H : Subgroup G) [H.Normal] 
         hvanish 1 (by omega) (by omega)
       have hvanish' : ∀ i, 1 ≤ i → i ≤ (m + 1) - 1 →
           CategoryTheory.Limits.IsZero
-            (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) i) := by
+            (groupCohomology (Rep.res H.subtype (shiftUp A)) i) := by
         intro i hi1 hi2
         have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
             i (i + 1) rfl) := shiftUp_δ_iso A H i (by omega)
@@ -1797,7 +1797,7 @@ noncomputable def transgressionHigher (A : Rep k G) (H : Subgroup G) [H.Normal] 
           (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
             i (i + 1) rfl) hiso)
       (shiftUpInvariants_δ A H hvanish1 (m + 2)).hom ∘ₗ
-        (transgressionHigher (shiftUp.{u, u} A) H (m + 1) (by omega) hvanish' ∘ₗ
+        (transgressionHigher (shiftUp A) H (m + 1) (by omega) hvanish' ∘ₗ
           (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).toLinearMap)
   termination_by n => n
 
@@ -2218,10 +2218,10 @@ taking underlying values through the invariants inclusion reduces the claim to
 the `res`/`δ_H` square. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — res/δ dimension-shift square
 theorem conjInvariantsDimShiftEquiv_resToInvariantsHigher (n : ℕ) (hn : 0 < n)
-    (y : groupCohomology (shiftUp.{u, u} A) n) :
+    (y : groupCohomology (shiftUp A) n) :
     (conjInvariantsDimShiftEquiv A H n hn) (resToInvariantsHigher A H (n + 1)
         ((groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl).hom y))
-      = resToInvariantsHigher (shiftUp.{u, u} A) H n y := by
+      = resToInvariantsHigher (shiftUp A) H n y := by
   -- Single-step dimension-shift connecting maps as clean-typed `let`s so their
   -- `IsIso` witnesses (and `inv d`) resolve by exact match.
   let d : groupCohomology (Rep.res H.subtype (shiftUp A)) n
@@ -2375,7 +2375,7 @@ theorem transgressionHigher_inf_apply_eq_zero :
           (groupCohomology (Rep.res H.subtype B) 1) := hvanish 1 (by omega) (by omega)
       have hvanish' : ∀ i, 1 ≤ i → i ≤ (m + 1) - 1 →
           CategoryTheory.Limits.IsZero
-            (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} B)) i) := by
+            (groupCohomology (Rep.res H.subtype (shiftUp B)) i) := by
         intro i hi1 hi2
         have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact B H)
             i (i + 1) rfl) := shiftUp_δ_iso B H i (by omega)
@@ -2383,19 +2383,19 @@ theorem transgressionHigher_inf_apply_eq_zero :
           (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact B H)
             i (i + 1) rfl) hiso)
       -- the middle factor `inf(shiftUp B) ∘ tg_{m+1}(shiftUp B)` is the IH.
-      have step : ∀ w, (inf (shiftUp.{u, u} B) H (m + 2)).hom
-          (transgressionHigher (shiftUp.{u, u} B) H (m + 1) (by omega) hvanish' w) = 0 :=
-        fun w => IH (m + 1) (by omega) (shiftUp.{u, u} B) (by omega) hvanish' w
+      have step : ∀ w, (inf (shiftUp B) H (m + 2)).hom
+          (transgressionHigher (shiftUp B) H (m + 1) (by omega) hvanish' w) = 0 :=
+        fun w => IH (m + 1) (by omega) (shiftUp B) (by omega) hvanish' w
       -- unfold `tg_{m+2}` and refold the leading `δ_{G/H} ≫ inf` as a categorical
       -- composite (defeq), so the cross-group naturality square applies.
       rw [transgressionHigher]
       change ((shiftUpInvariants_δ B H hvanish1 (m + 2)) ≫ inf B H (m + 2 + 1)).hom
-          (transgressionHigher (shiftUp.{u, u} B) H (m + 1) (by omega) hvanish'
+          (transgressionHigher (shiftUp B) H (m + 1) (by omega) hvanish'
             ((conjInvariantsDimShiftEquiv B H (m + 1) (by omega)) ξ)) = 0
       rw [inf_shiftUpInvariants_δ B H hvanish1 (m + 2)]
       change (groupCohomology.δ (shiftUpShortComplex_shortExact B) (m + 2) (m + 2 + 1) rfl).hom
-          ((inf (shiftUp.{u, u} B) H (m + 2)).hom
-            (transgressionHigher (shiftUp.{u, u} B) H (m + 1) (by omega) hvanish'
+          ((inf (shiftUp B) H (m + 2)).hom
+            (transgressionHigher (shiftUp B) H (m + 1) (by omega) hvanish'
               ((conjInvariantsDimShiftEquiv B H (m + 1) (by omega)) ξ))) = 0
       rw [step]
       exact map_zero _
@@ -2443,7 +2443,7 @@ square `inf_shiftUpInvariants_δ`. The vanishing hypothesis
 lemma inf_shiftUp_dimShift_square (n : ℕ)
     (hvanish1 : CategoryTheory.Limits.IsZero
       (groupCohomology (Rep.res H.subtype A) 1)) :
-    inf (shiftUp.{u, u} A) H n
+    inf (shiftUp A) H n
         ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl
       = shiftUpInvariants_δ A H hvanish1 n ≫ inf A H (n + 1) :=
   (inf_shiftUpInvariants_δ A H hvanish1 n).symm
@@ -2519,7 +2519,7 @@ theorem transgressionHigher_succ (m : ℕ) (hn : 1 ≤ m + 2)
       CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i)) :
     transgressionHigher A H (m + 2) hn hvanish
       = (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
-          ∘ₗ (transgressionHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
+          ∘ₗ (transgressionHigher (shiftUp A) H (m + 1) (by omega)
               (fun i hi1 hi2 => by
                 have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
                     i (i + 1) rfl) := shiftUp_δ_iso A H i (by omega)
@@ -2575,7 +2575,7 @@ theorem shiftUp_hvanish_of (n : ℕ)
       CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i)) :
     ∀ i, 1 ≤ i → i ≤ n - 1 →
       CategoryTheory.Limits.IsZero
-        (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) i) := by
+        (groupCohomology (Rep.res H.subtype (shiftUp A)) i) := by
   intro i hi1 hi2
   have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
       i (i + 1) rfl) := shiftUp_δ_iso A H i (by omega)
@@ -2594,14 +2594,14 @@ The elementwise statement is `conjInvariantsDimShiftEquiv_resToInvariantsHigher`
 theorem resToInvariantsHigher_dimShift_square (m : ℕ) :
     groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl
         ≫ ModuleCat.ofHom (resToInvariantsHigher A H (m + 2))
-      = ModuleCat.ofHom (resToInvariantsHigher (shiftUp.{u, u} A) H (m + 1))
+      = ModuleCat.ofHom (resToInvariantsHigher (shiftUp A) H (m + 1))
         ≫ (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm.toModuleIso.hom := by
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun y => ?_
   change (resToInvariantsHigher A H (m + 2))
       ((groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl).hom y)
     = (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm
-        ((resToInvariantsHigher (shiftUp.{u, u} A) H (m + 1)) y)
+        ((resToInvariantsHigher (shiftUp A) H (m + 1)) y)
   rw [← conjInvariantsDimShiftEquiv_resToInvariantsHigher A H (m + 1) (by omega) y,
     LinearEquiv.symm_apply_apply]
 
@@ -2618,7 +2618,7 @@ theorem transgressionHigher_dimShift_square (m : ℕ) (hn : 1 ≤ m + 2)
       CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i)) :
     (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm.toModuleIso.hom
         ≫ ModuleCat.ofHom (transgressionHigher A H (m + 2) hn hvanish)
-      = ModuleCat.ofHom (transgressionHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
+      = ModuleCat.ofHom (transgressionHigher (shiftUp A) H (m + 1) (by omega)
             (shiftUp_hvanish_of A H (m + 1) hvanish))
         ≫ shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2) := by
   apply ModuleCat.hom_ext
@@ -2626,16 +2626,16 @@ theorem transgressionHigher_dimShift_square (m : ℕ) (hn : 1 ≤ m + 2)
   change (transgressionHigher A H (m + 2) hn hvanish)
       ((conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm x)
     = (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
-        ((transgressionHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
+        ((transgressionHigher (shiftUp A) H (m + 1) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)) x)
   rw [transgressionHigher_succ A H m hn hvanish]
   change (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
-        ((transgressionHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
+        ((transgressionHigher (shiftUp A) H (m + 1) (by omega)
             (shiftUp_hvanish_of A H (m + 1) hvanish))
           ((conjInvariantsDimShiftEquiv A H (m + 1) (by omega))
             ((conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm x)))
       = (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
-          ((transgressionHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
+          ((transgressionHigher (shiftUp A) H (m + 1) (by omega)
             (shiftUp_hvanish_of A H (m + 1) hvanish)) x)
   rw [LinearEquiv.apply_symm_apply]
 
@@ -2661,11 +2661,11 @@ theorem infResComplexHigher_mono (n : ℕ) (hn : 1 ≤ n)
         shiftUp_δ_G_iso A (m + 1) (by omega)
       have hδGH : IsIso (shiftUpInvariants_δ A H hvanish1 (m + 1)) :=
         isIso_shiftUpInvariants_δ A H hvanish1 (m + 1) (by omega)
-      have hmono : Mono (infResComplexHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
+      have hmono : Mono (infResComplexHigher (shiftUp A) H (m + 1) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)).f :=
-        IH (m + 1) (by omega) (shiftUp.{u, u} A) (by omega)
+        IH (m + 1) (by omega) (shiftUp A) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)
-      let e : infResComplexHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
+      let e : infResComplexHigher (shiftUp A) H (m + 1) (by omega)
             (shiftUp_hvanish_of A H (m + 1) hvanish)
           ≅ infResComplexHigher A H (m + 2) hn hvanish :=
         ShortComplex.isoMk
@@ -2700,9 +2700,9 @@ theorem infResComplexHigher_exact (n : ℕ) (hn : 1 ≤ n)
         shiftUp_δ_G_iso A (m + 1) (by omega)
       have hδGH : IsIso (shiftUpInvariants_δ A H hvanish1 (m + 1)) :=
         isIso_shiftUpInvariants_δ A H hvanish1 (m + 1) (by omega)
-      have hexact : (infResComplexHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
+      have hexact : (infResComplexHigher (shiftUp A) H (m + 1) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)).Exact :=
-        IH (m + 1) (by omega) (shiftUp.{u, u} A) (by omega)
+        IH (m + 1) (by omega) (shiftUp A) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)
       exact ShortComplex.exact_of_iso (ShortComplex.isoMk
         (@asIso _ _ _ _ (shiftUpInvariants_δ A H hvanish1 (m + 1)) hδGH)
@@ -2733,9 +2733,9 @@ theorem resTgComplexHigher_exact (n : ℕ) (hn : 1 ≤ n)
         shiftUp_δ_G_iso A (m + 1) (by omega)
       have hδGH : IsIso (shiftUpInvariants_δ A H hvanish1 (m + 2)) :=
         isIso_shiftUpInvariants_δ A H hvanish1 (m + 2) (by omega)
-      have hexact : (resTgComplexHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
+      have hexact : (resTgComplexHigher (shiftUp A) H (m + 1) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)).Exact :=
-        IH (m + 1) (by omega) (shiftUp.{u, u} A) (by omega)
+        IH (m + 1) (by omega) (shiftUp A) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)
       exact ShortComplex.exact_of_iso (ShortComplex.isoMk
         (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1)
@@ -2766,9 +2766,9 @@ theorem tgInfComplexHigher_exact (n : ℕ) (hn : 1 ≤ n)
         shiftUp_δ_G_iso A (m + 2) (by omega)
       have hδGH : IsIso (shiftUpInvariants_δ A H hvanish1 (m + 2)) :=
         isIso_shiftUpInvariants_δ A H hvanish1 (m + 2) (by omega)
-      have hexact : (tgInfComplexHigher (shiftUp.{u, u} A) H (m + 1) (by omega)
+      have hexact : (tgInfComplexHigher (shiftUp A) H (m + 1) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)).Exact :=
-        IH (m + 1) (by omega) (shiftUp.{u, u} A) (by omega)
+        IH (m + 1) (by omega) (shiftUp A) (by omega)
           (shiftUp_hvanish_of A H (m + 1) hvanish)
       exact ShortComplex.exact_of_iso (ShortComplex.isoMk
         (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm.toModuleIso
@@ -2939,7 +2939,7 @@ of the two short exact sequences `(a) 0 → Aᴴ → Iᴴ → B → 0` and
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — intermediate module B of the shift
 noncomputable abbrev invSESaB (A : Rep k G) (H : Subgroup G) [H.Normal] :
     Rep k (G ⧸ H) :=
-  CategoryTheory.Limits.image (shiftUpInvariantsShortComplex.{u, u} A H).g
+  CategoryTheory.Limits.image (shiftUpInvariantsShortComplex A H).g
 
 /-- **Short complex `(a) 0 → Aᴴ → Iᴴ → B → 0` of `G ⧸ H`-modules.**
 Its `f` is the invariants of `A → I` (`(shiftUpInvariantsShortComplex A H).f`);
@@ -2948,16 +2948,16 @@ its `g` is the image factorisation `Iᴴ ↠ B` (`factorThruImage` of
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) of the non-vanishing shift
 noncomputable def invSESa (A : Rep k G) (H : Subgroup G) [H.Normal] :
     ShortComplex (Rep k (G ⧸ H)) where
-  X₁ := (shiftUpInvariantsShortComplex.{u, u} A H).X₁
-  X₂ := (shiftUpInvariantsShortComplex.{u, u} A H).X₂
+  X₁ := (shiftUpInvariantsShortComplex A H).X₁
+  X₂ := (shiftUpInvariantsShortComplex A H).X₂
   X₃ := invSESaB A H
-  f := (shiftUpInvariantsShortComplex.{u, u} A H).f
-  g := CategoryTheory.Limits.factorThruImage (shiftUpInvariantsShortComplex.{u, u} A H).g
+  f := (shiftUpInvariantsShortComplex A H).f
+  g := CategoryTheory.Limits.factorThruImage (shiftUpInvariantsShortComplex A H).g
   zero := by
     rw [← cancel_mono (CategoryTheory.Limits.image.ι
-        (shiftUpInvariantsShortComplex.{u, u} A H).g), Category.assoc,
+        (shiftUpInvariantsShortComplex A H).g), Category.assoc,
       CategoryTheory.Limits.image.fac, CategoryTheory.Limits.zero_comp]
-    exact (shiftUpInvariantsShortComplex.{u, u} A H).zero
+    exact (shiftUpInvariantsShortComplex A H).zero
 
 /-- **Short-exactness of `(a) 0 → Aᴴ → Iᴴ → B → 0`.**
 `mono_f` is the unconditional left-exactness of the invariants functor
@@ -2975,7 +2975,7 @@ lemma invSESa_shortExact (A : Rep k G) (H : Subgroup G) [H.Normal] :
   let φ : invSESa A H ⟶ shiftUpInvariantsShortComplex A H :=
     { τ₁ := 𝟙 _
       τ₂ := 𝟙 _
-      τ₃ := CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex.{u, u} A H).g
+      τ₃ := CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex A H).g
       comm₁₂ := by simp [invSESa]
       comm₂₃ := by
         simp only [invSESa, Category.id_comp]
@@ -2985,7 +2985,7 @@ lemma invSESa_shortExact (A : Rep k G) (H : Subgroup G) [H.Normal] :
   have : IsIso φ.τ₂ := inferInstanceAs (IsIso (𝟙 _))
   have : Mono φ.τ₃ :=
     inferInstanceAs (Mono (CategoryTheory.Limits.image.ι
-      (shiftUpInvariantsShortComplex.{u, u} A H).g))
+      (shiftUpInvariantsShortComplex A H).g))
   refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
   · exact (ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).2 hexact
   · exact hmono
@@ -3044,7 +3044,7 @@ lemma inf_invSESa_δ (A : Rep k G) (H : Subgroup G) [H.Normal] (n : ℕ) :
       = groupCohomology.map (QuotientGroup.mk' H)
           ((Rep.resFunctor (QuotientGroup.mk' H)).map
               (CategoryTheory.Limits.image.ι
-                (shiftUpInvariantsShortComplex.{u, u} A H).g)
+                (shiftUpInvariantsShortComplex A H).g)
             ≫ Rep.ofHom ((shiftUpShortComplex A).X₃.ρ.quotientToInvariants_lift H)) n
           ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
   (map_comm_δ (QuotientGroup.mk' H)
@@ -3053,32 +3053,32 @@ lemma inf_invSESa_δ (A : Rep k G) (H : Subgroup G) [H.Normal] (n : ℕ) :
     (Rep.ofHom ((shiftUpShortComplex A).X₁.ρ.quotientToInvariants_lift H))
     (Rep.ofHom ((shiftUpShortComplex A).X₂.ρ.quotientToInvariants_lift H))
     ((Rep.resFunctor (QuotientGroup.mk' H)).map
-        (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex.{u, u} A H).g)
+        (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex A H).g)
       ≫ Rep.ofHom ((shiftUpShortComplex A).X₃.ρ.quotientToInvariants_lift H))
     (quotientToInvariants_lift_naturality H (shiftUpShortComplex A).f)
     (by
       have hg : (invSESa A H).g = CategoryTheory.Limits.factorThruImage
-          (shiftUpInvariantsShortComplex.{u, u} A H).g := rfl
+          (shiftUpInvariantsShortComplex A H).g := rfl
       rw [hg]
       have hfac : CategoryTheory.Limits.factorThruImage
-            (shiftUpInvariantsShortComplex.{u, u} A H).g
+            (shiftUpInvariantsShortComplex A H).g
           ≫ CategoryTheory.Limits.image.ι
-              (shiftUpInvariantsShortComplex.{u, u} A H).g
-          = (shiftUpInvariantsShortComplex.{u, u} A H).g :=
+              (shiftUpInvariantsShortComplex A H).g
+          = (shiftUpInvariantsShortComplex A H).g :=
         CategoryTheory.Limits.image.fac _
       have e := (Rep.resFunctor (QuotientGroup.mk' H)).map_comp
         (CategoryTheory.Limits.factorThruImage
-          (shiftUpInvariantsShortComplex.{u, u} A H).g)
+          (shiftUpInvariantsShortComplex A H).g)
         (CategoryTheory.Limits.image.ι
-          (shiftUpInvariantsShortComplex.{u, u} A H).g)
+          (shiftUpInvariantsShortComplex A H).g)
       have key : (Rep.resFunctor (QuotientGroup.mk' H)).map
             (CategoryTheory.Limits.factorThruImage
-              (shiftUpInvariantsShortComplex.{u, u} A H).g)
+              (shiftUpInvariantsShortComplex A H).g)
           ≫ (Rep.resFunctor (QuotientGroup.mk' H)).map
               (CategoryTheory.Limits.image.ι
-                (shiftUpInvariantsShortComplex.{u, u} A H).g)
+                (shiftUpInvariantsShortComplex A H).g)
           = (Rep.resFunctor (QuotientGroup.mk' H)).map
-              (shiftUpInvariantsShortComplex.{u, u} A H).g :=
+              (shiftUpInvariantsShortComplex A H).g :=
         e.symm.trans (congrArg (Rep.resFunctor (QuotientGroup.mk' H)).map hfac)
       rw [← Category.assoc]
       exact (congrArg (fun m => m ≫ Rep.ofHom
@@ -3251,16 +3251,16 @@ morphism `invConnecting A H`. The complex condition `f ≫ g = 0` holds because
 noncomputable def invSESb (A : Rep k G) (H : Subgroup G) [H.Normal] :
     ShortComplex (Rep k (G ⧸ H)) where
   X₁ := invSESaB A H
-  X₂ := (shiftUpInvariantsShortComplex.{u, u} A H).X₃
+  X₂ := (shiftUpInvariantsShortComplex A H).X₃
   X₃ := Rep.of (conjQuotientRepresentation A H 1)
-  f := CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex.{u, u} A H).g
+  f := CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex A H).g
   g := invConnecting A H
   zero := by
     -- Reduce to `g ≫ invConnecting = 0` via the epi `factorThruImage g`
     -- (`factorThruImage g ≫ image.ι g = g`), then use exactness at `H⁰(H,A₁)`.
     -- blueprint.tex foundations:inf-res (Prop. 1.29)
     rw [← cancel_epi (CategoryTheory.Limits.factorThruImage
-        (shiftUpInvariantsShortComplex.{u, u} A H).g), ← Category.assoc,
+        (shiftUpInvariantsShortComplex A H).g), ← Category.assoc,
       CategoryTheory.Limits.image.fac, Limits.comp_zero]
     -- Goal: `(shiftUpInvariantsShortComplex A H).g ≫ invConnecting A H = 0`.
     -- The invariants functor `forget₂ (Rep k (G ⧸ H)) (ModuleCat k)` is faithful, so it
@@ -3311,17 +3311,17 @@ follows by comparing `B = image g` with `Iᴴ` via `factorThruImage`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — invariants middle short complex
 noncomputable def invMidComplex (A : Rep k G) (H : Subgroup G) [H.Normal] :
     ShortComplex (Rep k (G ⧸ H)) where
-  X₁ := (shiftUpInvariantsShortComplex.{u, u} A H).X₂
-  X₂ := (shiftUpInvariantsShortComplex.{u, u} A H).X₃
+  X₁ := (shiftUpInvariantsShortComplex A H).X₂
+  X₂ := (shiftUpInvariantsShortComplex A H).X₃
   X₃ := Rep.of (conjQuotientRepresentation A H 1)
-  f := (shiftUpInvariantsShortComplex.{u, u} A H).g
+  f := (shiftUpInvariantsShortComplex A H).g
   g := invConnecting A H
   zero := by
     -- `g ≫ invConnecting = 0` from the already-proven complex condition of `invSESb`
     -- (`image.ι g ≫ invConnecting = 0`) and `factorThruImage g ≫ image.ι g = g`.
-    have h : CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex.{u, u} A H).g
+    have h : CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex A H).g
         ≫ invConnecting A H = 0 := (invSESb A H).zero
-    rw [← CategoryTheory.Limits.image.fac (shiftUpInvariantsShortComplex.{u, u} A H).g,
+    rw [← CategoryTheory.Limits.image.fac (shiftUpInvariantsShortComplex A H).g,
       Category.assoc, h, Limits.comp_zero]
 
 /-- **Middle-exactness of the invariants short complex `Iᴴ → A₁ᴴ → H¹(H,A)`.**
@@ -3335,8 +3335,8 @@ it into `Rep k (G ⧸ H)` via the faithful `forget₂`. -/
 lemma invMidComplex_exact (A : Rep k G) (H : Subgroup G) [H.Normal] :
     (invMidComplex A H).Exact := by
   let F : Rep k (G ⧸ H) ⥤ ModuleCat k := forget₂ (Rep k (G ⧸ H)) (ModuleCat k)
-  have hSE : ((shiftUpShortComplex.{u, u} A).map (Rep.resFunctor H.subtype)).ShortExact :=
-    shiftUpShortComplex_res_shortExact.{u, u} A H
+  have hSE : ((shiftUpShortComplex A).map (Rep.resFunctor H.subtype)).ShortExact :=
+    shiftUpShortComplex_res_shortExact A H
   rw [← ShortComplex.exact_map_iff_of_faithful (invMidComplex A H) F]
   -- `F(invConnecting) = M ≫ D` where `M = (resH0NatIso).inv.app X₃`, `D = δ⁰`.
   set M := (resH0NatIso H).inv.app ((shiftUpShortComplex A).X₃) with hMdef
@@ -3349,8 +3349,8 @@ lemma invMidComplex_exact (A : Rep k G) (H : Subgroup G) [H.Normal] :
   let e : (invMidComplex A H).map F ≅
       groupCohomology.mapShortComplex₃ hSE (i := 0) (j := 1) rfl :=
     ShortComplex.isoMk
-      (((resH0NatIso H).app ((shiftUpShortComplex.{u, u} A).X₂)).symm)
-      (((resH0NatIso H).app ((shiftUpShortComplex.{u, u} A).X₃)).symm)
+      (((resH0NatIso H).app ((shiftUpShortComplex A).X₂)).symm)
+      (((resH0NatIso H).app ((shiftUpShortComplex A).X₃)).symm)
       (Iso.refl _)
       (((resH0NatIso H).inv.naturality ((shiftUpShortComplex A).g)).symm)
       (by
@@ -3378,7 +3378,7 @@ lemma invSESb_shortExact (A : Rep k G) (H : Subgroup G) [H.Normal] :
     -- blueprint.tex foundations:inf-res (Prop. 1.29)
     let φ : invMidComplex A H ⟶ invSESb A H :=
       { τ₁ := CategoryTheory.Limits.factorThruImage
-          (shiftUpInvariantsShortComplex.{u, u} A H).g
+          (shiftUpInvariantsShortComplex A H).g
         τ₂ := 𝟙 _
         τ₃ := 𝟙 _
         comm₁₂ := by
@@ -3391,7 +3391,7 @@ lemma invSESb_shortExact (A : Rep k G) (H : Subgroup G) [H.Normal] :
     have : CategoryTheory.Mono φ.τ₃ := inferInstanceAs (CategoryTheory.Mono (𝟙 _))
     exact (ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).1 (invMidComplex_exact A H)
   · exact inferInstanceAs (Mono (CategoryTheory.Limits.image.ι
-      (shiftUpInvariantsShortComplex.{u, u} A H).g))
+      (shiftUpInvariantsShortComplex A H).g))
   · exact invConnecting_epi A H
 
 /-- **Finite-error transfer from SES (b): `Hⁿ(G/H, B) → Hⁿ(G/H, A₁ᴴ)` has finite
@@ -3467,7 +3467,7 @@ theorem finite_ker_inflation_shift_step (A : Rep k G) [Finite G]
     (n : ℕ) (_hn : 1 ≤ n)
     (_hfin : ∀ i : ℕ, 1 ≤ i →
       Finite (groupCohomology (Rep.res H.subtype A) i))
-    (_hker : Finite (LinearMap.ker (inf (shiftUp.{u, u} A) H n).hom)) :
+    (_hker : Finite (LinearMap.ker (inf (shiftUp A) H n).hom)) :
     Finite (LinearMap.ker (inf A H (n + 1)).hom) := by
   -- Write `n = m + 1`.
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.one_le_iff_ne_zero.1 _hn)
@@ -3527,16 +3527,16 @@ theorem finite_ker_inflation_shift_step (A : Rep k G) [Finite G]
   -- of `groupCohomology.map` (`map_comp`, `id.comp mk' = mk'`, `Pcat = map(id) (B↪A₁ᴴ)`).
   have hdec : groupCohomology.map (QuotientGroup.mk' H)
         ((Rep.resFunctor (QuotientGroup.mk' H)).map
-            (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex.{u, u} A H).g)
+            (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex A H).g)
           ≫ Rep.ofHom ((shiftUpShortComplex A).X₃.ρ.quotientToInvariants_lift H)) (m + 1)
-      = Pcat ≫ inf (shiftUp.{u, u} A) H (m + 1) :=
+      = Pcat ≫ inf (shiftUp A) H (m + 1) :=
     groupCohomology.map_comp (MonoidHom.id (G ⧸ H)) (QuotientGroup.mk' H)
-      (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex.{u, u} A H).g)
+      (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex A H).g)
       (Rep.ofHom ((shiftUpShortComplex A).X₃.ρ.quotientToInvariants_lift H)) (m + 1)
   -- Combine with the compatibility square `inf_invSESa_δ`.
   have key :
       invSESa_δ A H (m + 1) ≫ inf A H (m + 1 + 1)
-        = (Pcat ≫ inf (shiftUp.{u, u} A) H (m + 1))
+        = (Pcat ≫ inf (shiftUp A) H (m + 1))
           ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := by
     rw [inf_invSESa_δ A H (m + 1)]
     exact congrArg
@@ -3544,17 +3544,17 @@ theorem finite_ker_inflation_shift_step (A : Rep k G) [Finite G]
         groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) hdec
   -- Kernel finiteness of the constituent maps.
   have hP : Finite (LinearMap.ker Pcat.hom) := finite_ker_cohomologyMap_invSESb_f A H m
-  have hQ : Finite (LinearMap.ker (inf (shiftUp.{u, u} A) H (m + 1)).hom) := _hker
+  have hQ : Finite (LinearMap.ker (inf (shiftUp A) H (m + 1)).hom) := _hker
   have hD : Finite (LinearMap.ker
       (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl).hom) :=
     fin_ker_inj _
       (inj_of_iso (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl))
   -- Assemble finiteness of `ker (R_cat.hom)` where `R_cat = (Pcat ≫ inf(shiftUp)) ≫ δ_G`.
   have hPQ : Finite (LinearMap.ker
-      (Pcat ≫ inf (shiftUp.{u, u} A) H (m + 1)).hom) :=
-    fin_ker_comp_cat Pcat (inf (shiftUp.{u, u} A) H (m + 1)) hP hQ
+      (Pcat ≫ inf (shiftUp A) H (m + 1)).hom) :=
+    fin_ker_comp_cat Pcat (inf (shiftUp A) H (m + 1)) hP hQ
   have hR : Finite (LinearMap.ker
-      ((Pcat ≫ inf (shiftUp.{u, u} A) H (m + 1))
+      ((Pcat ≫ inf (shiftUp A) H (m + 1))
         ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl).hom) :=
     fin_ker_comp_cat _ _ hPQ hD
   -- Transport across `key` and peel the `(a)` iso.
@@ -3628,7 +3628,7 @@ theorem finite_ker_inflation (A : Rep k G) [Finite G]
     -- The finiteness precondition at `shiftUp A` transfers from `A` via the
     -- `H`-level dimension-shift iso `Hⁱ(H, shiftUp A) ≅ Hⁱ⁺¹(H, A)`.
     have hfin_shift : ∀ i : ℕ, 1 ≤ i →
-        Finite (groupCohomology (Rep.res H.subtype (shiftUp.{u, u} A)) i) := by
+        Finite (groupCohomology (Rep.res H.subtype (shiftUp A)) i) := by
       intro i hi
       have hiso :
         IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) i (i + 1) rfl) :=
@@ -3639,8 +3639,8 @@ theorem finite_ker_inflation (A : Rep k G) [Finite G]
         hfin (i + 1) (by omega)
       exact Finite.of_injective _
         (inj_of_iso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) i (i + 1) rfl))
-    have hker : Finite (LinearMap.ker (inf (shiftUp.{u, u} A) H (p + 1)).hom) :=
-      ih (shiftUp.{u, u} A) hfin_shift
+    have hker : Finite (LinearMap.ker (inf (shiftUp A) H (p + 1)).hom) :=
+      ih (shiftUp A) hfin_shift
     exact finite_ker_inflation_shift_step A H (p + 1) (by omega) hfin hker
 
 end FiniteKerInflation
@@ -3766,7 +3766,7 @@ noncomputable def infShiftUpNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
 /-- `infShiftUpNatTrans H m` evaluated at `A` is definitionally the factor
 `Q A = inf (shiftUp A) H (m + 1)`. -/
 @[simp] lemma infShiftUpNatTrans_app (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :
-    (infShiftUpNatTrans H m).app A = inf (shiftUp.{u, u} A) H (m + 1) := rfl
+    (infShiftUpNatTrans H m).app A = inf (shiftUp A) H (m + 1) := rfl
 
 /-- **The composite factor `Pcat` of the dimension-shift reduction.**
 
@@ -3792,15 +3792,15 @@ iso `δ_G`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — compatibility square of the dim-shift reduction
 lemma kerInfShift_key (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     invSESa_δ A H (m + 1) ≫ inf A H (m + 1 + 1)
-      = (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
+      = (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
         ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := by
   have hdec : groupCohomology.map (QuotientGroup.mk' H)
         ((Rep.resFunctor (QuotientGroup.mk' H)).map
-            (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex.{u, u} A H).g)
+            (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex A H).g)
           ≫ Rep.ofHom ((shiftUpShortComplex A).X₃.ρ.quotientToInvariants_lift H)) (m + 1)
-      = kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1) :=
+      = kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1) :=
     groupCohomology.map_comp (MonoidHom.id (G ⧸ H)) (QuotientGroup.mk' H)
-      (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex.{u, u} A H).g)
+      (CategoryTheory.Limits.image.ι (shiftUpInvariantsShortComplex A H).g)
       (Rep.ofHom ((shiftUpShortComplex A).X₃.ρ.quotientToInvariants_lift H)) (m + 1)
   rw [inf_invSESa_δ A H (m + 1)]
   exact congrArg
@@ -3867,7 +3867,7 @@ kept out; it is the domain `(kerInflationFunctor H (m+2)).obj A` on the left. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — kernel iso of the dim-shift reduction
 noncomputable def kerInflationShiftIso (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     kernel (inf A H (m + 1 + 1)) ≅
-      kernel (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)) := by
+      kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) := by
   haveI hE : CategoryTheory.IsIso (invSESa_δ A H (m + 1)) :=
     isIso_invSESa_δ A H (m + 1) (Nat.succ_pos m)
   haveI hD : CategoryTheory.IsIso
@@ -3879,7 +3879,7 @@ noncomputable def kerInflationShiftIso (A : Rep k G) (H : Subgroup G) [H.Normal]
   exact (kernelIsIsoComp (invSESa_δ A H (m + 1)) (inf A H (m + 1 + 1))).symm
     ≪≫ kernelIsoOfEq (kerInfShift_key A H m)
     ≪≫ @kernelCompMono _ _ _ _ _ _
-        (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
+        (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
         (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl) _ hDmono
 
 /-!
@@ -3906,15 +3906,15 @@ No `[Finite G]`: the reduction is unconditional.
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — mono ker Pcat → ker (Pcat ≫ Q)
 noncomputable def kerInfShiftKerCompMono (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     kernel (kerInfShiftPcat A H m) ⟶
-      kernel (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)) :=
+      kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) :=
   kernel.map (kerInfShiftPcat A H m)
-    (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
-    (𝟙 _) (inf (shiftUp.{u, u} A) H (m + 1)) (by simp)
+    (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
+    (𝟙 _) (inf (shiftUp A) H (m + 1)) (by simp)
 
 instance kerInfShiftKerCompMono_mono (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     Mono (kerInfShiftKerCompMono A H m) := by
   have fac : kerInfShiftKerCompMono A H m
-      ≫ kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
+      ≫ kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
       = kernel.ι (kerInfShiftPcat A H m) := by
     simp [kerInfShiftKerCompMono]
   exact mono_of_mono_fac fac
@@ -3925,23 +3925,23 @@ by `Pcat ≫ Q` to an element killed by `Q`.  Its codomain is definitionally
 Mathlib's `kernelCokernelCompSequence`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — induced map ker (Pcat ≫ Q) → ker Q
 noncomputable def kerInfShiftKerCompπ (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
-    kernel (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)) ⟶
-      kernel (inf (shiftUp.{u, u} A) H (m + 1)) :=
-  kernel.map (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
-    (inf (shiftUp.{u, u} A) H (m + 1)) (kerInfShiftPcat A H m) (𝟙 _)
-    (Category.comp_id (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)))
+    kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) ⟶
+      kernel (inf (shiftUp A) H (m + 1)) :=
+  kernel.map (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
+    (inf (shiftUp A) H (m + 1)) (kerInfShiftPcat A H m) (𝟙 _)
+    (Category.comp_id (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)))
 
 /-- The codomain of `kerInfShiftKerCompπ` is the kernel-of-inflation functor at
 `shiftUp A` in degree `m + 1`. -/
 lemma kerInfShiftKerCompπ_codomain (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
-    kernel (inf (shiftUp.{u, u} A) H (m + 1))
-      = (kerInflationFunctor H (m + 1)).obj (shiftUp.{u, u} A) := rfl
+    kernel (inf (shiftUp A) H (m + 1))
+      = (kerInflationFunctor H (m + 1)).obj (shiftUp A) := rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The composite `kerInfShiftKerCompMono ≫ kerInfShiftKerCompπ = 0`. -/
 lemma kerInfShiftKerComp_comp_zero (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInfShiftKerCompMono A H m ≫ kerInfShiftKerCompπ A H m = 0 := by
-  rw [← cancel_mono (kernel.ι (inf (shiftUp.{u, u} A) H (m + 1)))]
+  rw [← cancel_mono (kernel.ι (inf (shiftUp A) H (m + 1)))]
   simp only [kerInfShiftKerCompMono, kerInfShiftKerCompπ, Category.assoc,
     kernel.lift_ι, kernel.lift_ι_assoc, Category.comp_id, zero_comp]
   exact kernel.condition (kerInfShiftPcat A H m)
@@ -3973,7 +3973,7 @@ the middle `kernel (Pcat ≫ Q)`.  Transferred from
 lemma kerInfShiftKerComp_exact (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     (kerInfShiftKerCompShortComplex A H m).Exact := by
   have hseq := (kernelCokernelCompSequence_exact (kerInfShiftPcat A H m)
-      (inf (shiftUp.{u, u} A) H (m + 1))).exact' 0 1 2
+      (inf (shiftUp A) H (m + 1))).exact' 0 1 2
   refine (ShortComplex.exact_iff_of_iso ?_).2 hseq
   exact (ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
     (by simp [kerInfShiftKerCompShortComplex, kerInfShiftKerCompMono])
@@ -4166,7 +4166,7 @@ non-vanishing invariants split; it is the substrate for making `invSESb` — hen
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — naturality of the invariants short complex
 noncomputable def shiftUpInvariantsShortComplexHom {A A' : Rep k G} (φ : A ⟶ A')
     (H : Subgroup G) [H.Normal] :
-    shiftUpInvariantsShortComplex.{u, u} A H ⟶ shiftUpInvariantsShortComplex.{u, u} A' H :=
+    shiftUpInvariantsShortComplex A H ⟶ shiftUpInvariantsShortComplex A' H :=
   (Rep.quotientToInvariantsFunctor k H).mapShortComplex.map (shiftUpShortComplexHom φ)
 
 @[simp] lemma shiftUpInvariantsShortComplexHom_τ₃ {A A' : Rep k G} (φ : A ⟶ A')
@@ -4345,7 +4345,7 @@ noncomputable def kerInfShiftKeyRHSNatTrans (H : Subgroup G) [H.Normal] (m : ℕ
 
 @[simp] lemma kerInfShiftKeyRHSNatTrans_app (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :
     (kerInfShiftKeyRHSNatTrans (k := k) H m).app A
-      = kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)
+      = kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)
         ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -4363,7 +4363,7 @@ theorem kerInfShiftKey_natTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInfShiftKeyLHSNatTrans (k := k) H m = kerInfShiftKeyRHSNatTrans (k := k) H m := by
   refine NatTrans.ext (funext fun A => ?_)
   change invSESa_δ A H (m + 1) ≫ inf A H (m + 1 + 1)
-      = kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)
+      = kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)
         ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl
   rw [kerInfShift_key A H m, Category.assoc]
 
@@ -4611,7 +4611,7 @@ No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — target kernel functor of the dim-shift reduction
 noncomputable def kerInfShiftCompFunctor (H : Subgroup G) [H.Normal] (m : ℕ) :
     Rep k G ⥤ ModuleCat k where
-  obj A := kernel (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
+  obj A := kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
   map {A A'} φ :=
     kernel.map _ _
       ((invSESbX₁Functor (k := k) H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ)
@@ -4628,7 +4628,7 @@ noncomputable def kerInfShiftCompFunctor (H : Subgroup G) [H.Normal] (m : ℕ) :
 
 @[simp] lemma kerInfShiftCompFunctor_obj (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :
     (kerInfShiftCompFunctor (k := k) H m).obj A
-      = kernel (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)) := rfl
+      = kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) := rfl
 
 /-- Compatibility of the functoriality map of `kerInfShiftCompFunctor` with the
 kernel inclusion.  Definitionally `kernel.lift_ι`. -/
@@ -4637,8 +4637,8 @@ kernel inclusion.  Definitionally `kernel.lift_ι`. -/
 lemma kerInfShiftCompFunctor_map_comp_ι (H : Subgroup G) [H.Normal] (m : ℕ)
     {A A' : Rep k G} (φ : A ⟶ A') :
     (kerInfShiftCompFunctor (k := k) H m).map φ
-        ≫ kernel.ι (kerInfShiftPcat A' H m ≫ inf (shiftUp.{u, u} A') H (m + 1))
-      = kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
+        ≫ kernel.ι (kerInfShiftPcat A' H m ≫ inf (shiftUp A') H (m + 1))
+      = kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
         ≫ (invSESbX₁Functor (k := k) H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ :=
   kernel.lift_ι _ _ _
 
@@ -4653,7 +4653,7 @@ the naturality square. -/
 @[reassoc]
 lemma kerInflationShiftIso_hom_comp_ι_δ (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     (kerInflationShiftIso A H m).hom
-        ≫ kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
+        ≫ kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
         ≫ invSESa_δ A H (m + 1)
       = kernel.ι (inf A H (m + 2)) := by
   have hE : CategoryTheory.IsIso (invSESa_δ A H (m + 1)) :=
@@ -4708,9 +4708,9 @@ theorem kerInflationShiftNatIso_naturality (H : Subgroup G) [H.Normal] (m : ℕ)
   have hE' : CategoryTheory.IsIso (invSESa_δ A' H (m + 1)) :=
     isIso_invSESa_δ A' H (m + 1) (Nat.succ_pos m)
   have hm1 : Mono (kernel.ι
-      (kerInfShiftPcat A' H m ≫ inf (shiftUp.{u, u} A') H (m + 1))) := inferInstance
+      (kerInfShiftPcat A' H m ≫ inf (shiftUp A') H (m + 1))) := inferInstance
   have hm2 : Mono (invSESa_δ A' H (m + 1)) := inferInstance
-  have : Mono (kernel.ι (kerInfShiftPcat A' H m ≫ inf (shiftUp.{u, u} A') H (m + 1))
+  have : Mono (kernel.ι (kerInfShiftPcat A' H m ≫ inf (shiftUp A') H (m + 1))
       ≫ invSESa_δ A' H (m + 1)) := CategoryTheory.mono_comp' hm1 hm2
   -- The forward naturality of the `(a)`-connecting iso, in the exact
   -- `invSESbX₁Functor` shape produced by `kerInfShiftCompFunctor_map_comp_ι`
@@ -4728,11 +4728,11 @@ theorem kerInflationShiftNatIso_naturality (H : Subgroup G) [H.Normal] (m : ℕ)
   -- that seam *grouped* throughout and only regroup around it (never re-form it by
   -- reassociating across the defeq boundary), so every `rw` motive stays cheap.
   refine (cancel_mono (kernel.ι
-      (kerInfShiftPcat A' H m ≫ inf (shiftUp.{u, u} A') H (m + 1))
+      (kerInfShiftPcat A' H m ≫ inf (shiftUp A') H (m + 1))
         ≫ invSESa_δ A' H (m + 1))).1 ?_
   have factL :
       ((kerInflationFunctor (k := k) H (m + 2)).map φ ≫ (kerInflationShiftIso A' H m).hom)
-          ≫ (kernel.ι (kerInfShiftPcat A' H m ≫ inf (shiftUp.{u, u} A') H (m + 1))
+          ≫ (kernel.ι (kerInfShiftPcat A' H m ≫ inf (shiftUp A') H (m + 1))
               ≫ invSESa_δ A' H (m + 1))
         = kernel.ι (inf A H (m + 2))
           ≫ (Rep.quotientToInvariantsFunctor (k := k) H
@@ -4746,7 +4746,7 @@ theorem kerInflationShiftNatIso_naturality (H : Subgroup G) [H.Normal] (m : ℕ)
         (kerInflationFunctor_map_comp_ι H (m + 2) φ)
   have factR :
       ((kerInflationShiftIso A H m).hom ≫ (kerInfShiftCompFunctor (k := k) H m).map φ)
-          ≫ (kernel.ι (kerInfShiftPcat A' H m ≫ inf (shiftUp.{u, u} A') H (m + 1))
+          ≫ (kernel.ι (kerInfShiftPcat A' H m ≫ inf (shiftUp A') H (m + 1))
               ≫ invSESa_δ A' H (m + 1))
         = kernel.ι (inf A H (m + 2))
           ≫ (Rep.quotientToInvariantsFunctor (k := k) H
@@ -4759,7 +4759,7 @@ theorem kerInflationShiftNatIso_naturality (H : Subgroup G) [H.Normal] (m : ℕ)
           (kerInfShiftCompFunctor_map_comp_ι_assoc (k := k) H m φ
             (invSESa_δ A' H (m + 1)))).trans <|
         (congrArg (fun t => (kerInflationShiftIso A H m).hom
-              ≫ kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)) ≫ t)
+              ≫ kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) ≫ t)
             htail).trans
           (kerInflationShiftIso_hom_comp_ι_δ_assoc A H m _)
   exact factL.trans factR.symm
@@ -4867,7 +4867,7 @@ noncomputable def kerInfShiftCompNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) 
 
 @[simp] lemma kerInfShiftCompNatTrans_app (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :
     (kerInfShiftCompNatTrans (k := k) H m).app A
-      = kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1) := rfl
+      = kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1) := rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **The natural-in-`A` kernel functor of `Pcat`:** `A ↦ kernel (kerInfShiftPcat A H m)`.
@@ -4915,33 +4915,33 @@ naturality square of the composite `kerInfShiftCompNatTrans`.  No `[Finite G]`. 
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — natural-in-A kernel of Pcat ≫ Q
 noncomputable def kerInfShiftKerCompFunctor (H : Subgroup G) [H.Normal] (m : ℕ) :
     Rep k G ⥤ ModuleCat k where
-  obj A := kernel (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
+  obj A := kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
   map {A A'} φ :=
-    kernel.map (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1))
-      (kerInfShiftPcat A' H m ≫ inf (shiftUp.{u, u} A') H (m + 1))
+    kernel.map (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
+      (kerInfShiftPcat A' H m ≫ inf (shiftUp A') H (m + 1))
       ((invSESbX₁Functor (k := k) H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ)
       ((shiftUpFunctor ⋙ groupCohomology.functor k G (m + 1)).map φ)
       ((kerInfShiftCompNatTrans (k := k) H m).naturality φ).symm
   map_id A := by
-    refine (cancel_mono (kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)))).1 ?_
+    refine (cancel_mono (kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)))).1 ?_
     simp only [kernel.lift_ι, Category.id_comp, CategoryTheory.Functor.map_id]
     exact Category.comp_id _
   map_comp {A A' A''} φ ψ := by
     refine (cancel_mono
-      (kernel.ι (kerInfShiftPcat A'' H m ≫ inf (shiftUp.{u, u} A'') H (m + 1)))).1 ?_
+      (kernel.ι (kerInfShiftPcat A'' H m ≫ inf (shiftUp A'') H (m + 1)))).1 ?_
     simp only [kernel.lift_ι, kernel.lift_ι_assoc, Category.assoc,
       CategoryTheory.Functor.map_comp]
 
 @[simp] lemma kerInfShiftKerCompFunctor_obj (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :
     (kerInfShiftKerCompFunctor H m).obj A
-      = kernel (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)) := rfl
+      = kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) := rfl
 
 /-- The codomain kernel functor `A ↦ kernel (Q A)` of the SES is definitionally
 `shiftUpFunctor ⋙ kerInflationFunctor H (m+1)` (objectwise
 `kerInfShiftKerCompπ_codomain`). -/
 lemma kerInfShiftKerCompCodomainFunctor_obj (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :
     (shiftUpFunctor ⋙ kerInflationFunctor H (m + 1)).obj A
-      = kernel (inf (shiftUp.{u, u} A) H (m + 1)) := rfl
+      = kernel (inf (shiftUp A) H (m + 1)) := rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **The natural-in-`A` codomain kernel functor `A ↦ kernel (Q A)`:**
@@ -4954,23 +4954,23 @@ square.  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — natural-in-A kernel of Q
 noncomputable def kerInfShiftKerQFunctor (H : Subgroup G) [H.Normal] (m : ℕ) :
     Rep k G ⥤ ModuleCat k where
-  obj A := kernel (inf (shiftUp.{u, u} A) H (m + 1))
+  obj A := kernel (inf (shiftUp A) H (m + 1))
   map {A A'} φ :=
-    kernel.map (inf (shiftUp.{u, u} A) H (m + 1)) (inf (shiftUp.{u, u} A') H (m + 1))
+    kernel.map (inf (shiftUp A) H (m + 1)) (inf (shiftUp A') H (m + 1))
       ((invSESbX₂Functor (k := k) H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ)
       ((shiftUpFunctor ⋙ groupCohomology.functor k G (m + 1)).map φ)
       ((infShiftUpNatTrans (k := k) H m).naturality φ).symm
   map_id A := by
-    refine (cancel_mono (kernel.ι (inf (shiftUp.{u, u} A) H (m + 1)))).1 ?_
+    refine (cancel_mono (kernel.ι (inf (shiftUp A) H (m + 1)))).1 ?_
     simp only [kernel.lift_ι, Category.id_comp, CategoryTheory.Functor.map_id]
     exact Category.comp_id _
   map_comp {A A' A''} φ ψ := by
-    refine (cancel_mono (kernel.ι (inf (shiftUp.{u, u} A'') H (m + 1)))).1 ?_
+    refine (cancel_mono (kernel.ι (inf (shiftUp A'') H (m + 1)))).1 ?_
     simp only [kernel.lift_ι, kernel.lift_ι_assoc, Category.assoc,
       CategoryTheory.Functor.map_comp]
 
 @[simp] lemma kerInfShiftKerQFunctor_obj (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :
-    (kerInfShiftKerQFunctor H m).obj A = kernel (inf (shiftUp.{u, u} A) H (m + 1)) := rfl
+    (kerInfShiftKerQFunctor H m).obj A = kernel (inf (shiftUp A) H (m + 1)) := rfl
 
 /-- The codomain kernel functor `kerInfShiftKerQFunctor` is definitionally equal to
 `shiftUpFunctor ⋙ kerInflationFunctor H (m+1)` (the `Q`-kernel is the inflation kernel
@@ -4992,7 +4992,7 @@ noncomputable def kerInfShiftKerCompMonoNatTrans (H : Subgroup G) [H.Normal] (m 
   app A := kerInfShiftKerCompMono A H m
   naturality {A A'} φ := by
     refine (cancel_mono
-      (kernel.ι (kerInfShiftPcat A' H m ≫ inf (shiftUp.{u, u} A') H (m + 1)))).1 ?_
+      (kernel.ι (kerInfShiftPcat A' H m ≫ inf (shiftUp A') H (m + 1)))).1 ?_
     simp only [kerInfShiftKerPcatFunctor, kerInfShiftKerCompFunctor, kerInfShiftKerCompMono,
       Category.assoc, kernel.lift_ι, kernel.lift_ι_assoc, Category.comp_id]
 
@@ -5013,7 +5013,7 @@ noncomputable def kerInfShiftKerCompπNatTrans (H : Subgroup G) [H.Normal] (m : 
     kerInfShiftKerCompFunctor (k := k) H m ⟶ kerInfShiftKerQFunctor (k := k) H m where
   app A := kerInfShiftKerCompπ A H m
   naturality {A A'} φ := by
-    refine (cancel_mono (kernel.ι (inf (shiftUp.{u, u} A') H (m + 1)))).1 ?_
+    refine (cancel_mono (kernel.ι (inf (shiftUp A') H (m + 1)))).1 ?_
     -- Pcat naturality square: `srcP.map φ ≫ Pcat A' = Pcat A ≫ tgtP.map φ`.
     have hnat := (kerInfShiftPcatNatTrans (k := k) H m).naturality φ
     simp only [kerInfShiftPcatNatTrans_app] at hnat
@@ -5022,7 +5022,7 @@ noncomputable def kerInfShiftKerCompπNatTrans (H : Subgroup G) [H.Normal] (m : 
     simp only [kerInfShiftKerCompFunctor, kerInfShiftKerQFunctor, kerInfShiftKerCompπ,
       kernel.lift_ι, kernel.lift_ι_assoc, Category.assoc]
     exact congrArg
-      (kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp.{u, u} A) H (m + 1)) ≫ ·) hnat
+      (kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) ≫ ·) hnat
 
 @[simp] lemma kerInfShiftKerCompπNatTrans_app
     (H : Subgroup G) [H.Normal] (m : ℕ) (A : Rep k G) :

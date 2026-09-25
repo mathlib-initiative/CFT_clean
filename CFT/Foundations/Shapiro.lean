@@ -767,8 +767,6 @@ theorem coindFunctor_map_shortExact {Y : ShortComplex (Rep.{u} k H)}
     (Y.map (Rep.coindFunctor k H.subtype)).ShortExact := by
   classical
   have : H.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
-  have := (Rep.resCoindAdjunction.{u} k H.subtype).rightAdjoint_preservesLimits
-  have := (Rep.coindResAdjunction.{u} k H).leftAdjoint_preservesColimits
   exact hY.map_of_exact (Rep.coindFunctor.{u} k H.subtype)
 
 /-- **Chain-level δ-square for the Shapiro map `shPhi`** (blueprint
@@ -817,17 +815,8 @@ theorem shortExact_map_indResFunctor {X : ShortComplex (Rep.{u} k G)}
     (X.map (Rep.resFunctor H.subtype ⋙ Rep.coindFunctor k H.subtype)).ShortExact := by
   classical
   have : H.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
-  have := (Rep.resCoindAdjunction.{u} k H.subtype).rightAdjoint_preservesLimits
-  have := (Rep.coindResAdjunction.{u} k H).leftAdjoint_preservesColimits
-  have : Limits.PreservesFiniteLimits
-      (Rep.resFunctor.{u} (k := k) H.subtype ⋙ Rep.coindFunctor k H.subtype) :=
-    Limits.comp_preservesFiniteLimits _ _
-  have : Limits.PreservesFiniteColimits
-      (Rep.resFunctor.{u} (k := k) H.subtype ⋙ Rep.coindFunctor k H.subtype) :=
-    Limits.comp_preservesFiniteColimits _ _
   exact hX.map_of_exact (Rep.resFunctor.{u} (k := k) H.subtype ⋙ Rep.coindFunctor k H.subtype)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`ν_*` commutes with the connecting map `δ`** (blueprint `foundations:shapiro`,
 Prop. 1.13). Applying `F = Res^G_H ⋙ Coind^H_G` to a short exact sequence of
 `G`-modules `X` and taking the `ShortComplex` morphism `X.map F ⟶ X` whose three
@@ -1033,7 +1022,7 @@ theorem coindRes_shortExact {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     (H : Subgroup G) [Finite G] :
     ((restrictedShortComplex S H).map (Rep.coindFunctor k H.subtype)).ShortExact :=
   -- `H.FiniteIndex` is an instance from `Finite G`, so `coindFunctor` is exact.
-  (restrictedShortComplex_shortExact hS H).map_of_exact (Rep.coindFunctor k H.subtype)
+  ((Rep.shortExact_res H.subtype).2 hS).map_of_exact (Rep.coindFunctor k H.subtype)
 
 /-- **δ-commutation of the Tate-Shapiro isomorphism** on the restricted sequence
 (`foundations:shapiro`, Prop. 1.13). Applying `Ind^H_G(Res^G_H (-))` to a short
@@ -1052,13 +1041,13 @@ theorem tateSh_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     TateCohomology.δ (coindRes_shortExact hS H) n ≫
       (tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom =
       (tateSh H (Rep.res H.subtype S.X₃) n).hom ≫
-        TateCohomology.δ (restrictedShortComplex_shortExact hS H) n :=
+        TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n :=
   -- Thin corollary of the single-source-of-truth bridge δ-lemma
   -- `tateCohomologyCoindIso_naturality_δ` at `T := restrictedShortComplex S H`:
   -- `tateSh H (Res B) = tateCohomologyCoindIso (Res B)` and
   -- `(restrictedShortComplex S H).Xᵢ = Res S.Xᵢ` definitionally, and
   -- `coindRes_shortExact hS H` is the coinduced exactness witness `hcoind`.
-  tateCohomologyCoindIso_naturality_δ (restrictedShortComplex_shortExact hS H)
+  tateCohomologyCoindIso_naturality_δ ((Rep.shortExact_res H.subtype).2 hS)
     (coindRes_shortExact hS H) n
 
 /-- **δ-commutation of `ν_*`** (`foundations:shapiro`, Prop. 1.13). The
@@ -1084,7 +1073,6 @@ theorem nuStar_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
       comm₂₃ := (shCounit_naturality H S.g).symm }
   exact TateCohomology.δ_naturality (coindRes_shortExact hS H) hS Fν n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **δ-commutation of `cor ∘ tateSh`** (`foundations:shapiro`, Prop. 1.13). The
 composite `cor ∘ tateSh`, i.e. `(tateSh H (Res B) n).hom ≫ tateCor B H n`, is a
 morphism of cohomological δ-functors in the `G`-module `B`: it commutes with the
@@ -1106,7 +1094,7 @@ theorem corTateSh_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   -- Abbreviate the three connecting maps so the associativity juggling below is
   -- purely formal and does not force `whnf` on the heavy short-exactness terms.
   set d₁ := TateCohomology.δ (coindRes_shortExact hS H) n with hd₁
-  set d₂ := TateCohomology.δ (restrictedShortComplex_shortExact hS H) n with hd₂
+  set d₂ := TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n with hd₂
   set d₃ := TateCohomology.δ hS n with hd₃
   calc d₁ ≫ ((tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom ≫ tateCor S.X₁ H (n + 1))
       = (d₁ ≫ (tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom) ≫ tateCor S.X₁ H (n + 1) :=
@@ -1139,7 +1127,6 @@ theorem isZero_tateCohomology_coindRes_ind (B : Rep k G) (H : Subgroup G)
   exact isZero_tateCohomology_ind B H m
 
 set_option maxHeartbeats 400000 in -- Tate δ-square right-cancel over the coind-restricted shift-up sequence; measured >200000, <400000
-set_option synthInstance.maxHeartbeats 400000 in
 /-- **Upward dimension-shift step for the corestriction correspondence**
 (blueprint `foundations:shapiro`, Prop. 1.13). If the corestriction correspondence
 `cor ∘ tateSh = ν_*` (`tateCor_tateSh_eq`) holds for the shift-up module
@@ -1332,7 +1319,6 @@ noncomputable def shEval1 :
 lemma shEval1_coe_apply (x : (coind H.subtype A).ρ.invariants) :
     (shEval1 H A x : A) = (x.1 : G → A) 1 := rfl
 
-set_option maxHeartbeats 400000 in -- coset-sum corestriction assembly over ModuleCat coercions; measured needs 400000
 open groupCohomology in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 Shapiro isomorphism is evaluation at `1`.** Transported through the
@@ -1581,7 +1567,6 @@ theorem isZero_groupCohomology_coindRes_ind (B : Rep.{u} k G) (H : Subgroup G)
   refine Limits.IsZero.of_iso ?_ (sh H (Rep.res H.subtype (ind B)) (n + 1))
   exact isZero_groupCohomology_ind B H (n + 1) n.succ_pos
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **δ-commutation of `cor ∘ sh`** (blueprint `foundations:shapiro`, Prop. 1.13).
 For a short exact sequence `S : 0 → X₁ → X₂ → X₃ → 0` of `G`-modules, the
 composite `cor ∘ sh`, i.e. `(sh H (Res Xᵢ) m).hom ≫ cor Xᵢ H m`, is a morphism of
@@ -1601,7 +1586,7 @@ theorem corSh_comm_δ {S : ShortComplex (Rep.{u} k G)} (hS : S.ShortExact)
       ((sh H (Rep.res H.subtype S.X₃) n).hom ≫ cor S.X₃ H n) ≫ groupCohomology.δ hS n (n + 1) rfl :=
         by
   -- The `H`-side restricted sequence `Res S` and its `coindFunctor` image.
-  have hY := resFunctor_map_shortExact H.subtype hS
+  have hY := (Rep.shortExact_res H.subtype).2 hS
   -- δ-commutation of Shapiro's `sh` (on `Res S`) and of corestriction `cor`.
   -- Pass `shortExact_map_indResFunctor H hS` as the coinduced-sequence witness so
   -- its connecting map is *syntactically* the same `d₁` used by `shCounit_δ`.

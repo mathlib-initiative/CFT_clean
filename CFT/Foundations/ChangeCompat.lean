@@ -201,19 +201,9 @@ covers morphisms of short exact sequences over a **fixed** group
 clauses need the snake-lemma naturality of `δ` along the group-changing morphism
 of short exact sequences of cochain complexes (`build`). -/
 
-/-- Restriction preserves short exactness: restricting a short exact sequence of
-`G`-modules to a subgroup `H` yields a short exact sequence of `H`-modules.
-
-`Rep.resFunctor H.subtype` is exact — it is simultaneously a right adjoint (of
-`ind`) and a left adjoint (of `coind`) — so it preserves short exact sequences.
-This is the fact that the blueprint invokes ("`A ↦ C^•(G, A)` is exact") to
-turn restriction into a map of short exact sequences of complexes. -/
--- blueprint.tex foundations:change-compat (Prop. 1.20) — restriction is exact
-theorem shortExact_map_resFunctor {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact)
-    (H : Subgroup G) : (X.map (Rep.resFunctor H.subtype)).ShortExact := by
-  have := (Rep.indResAdjunction.{u} k H.subtype).rightAdjoint_preservesLimits.{u, u}
-  have := (Rep.resCoindAdjunction.{u} k H.subtype).leftAdjoint_preservesColimits.{u, u}
-  exact hX.map_of_exact (Rep.resFunctor.{u} (k := k) H.subtype)
+-- blueprint.tex foundations:change-compat (Prop. 1.20) — restriction is exact: Mathlib's
+-- `Rep.shortExact_res` (restriction preserves and reflects short exactness), used below as
+-- `(Rep.shortExact_res H.subtype).2 hX`.
 
 /-- The morphism of short exact sequences of cochain complexes underlying
 restriction: on each module it is `cochainsMap H.subtype (𝟙 _)`, the chain map
@@ -249,7 +239,7 @@ Mathlib's `δ_naturality` does not cover. -/
 -- blueprint.tex foundations:change-compat (Prop. 1.20), clause (1) — res ∘ δ = δ ∘ res
 theorem res_comm_δ {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact) (H : Subgroup G)
     (i j : ℕ) (hij : i + 1 = j) :
-    res X.X₃ H i ≫ groupCohomology.δ (shortExact_map_resFunctor hX H) i j hij =
+    res X.X₃ H i ≫ groupCohomology.δ ((Rep.shortExact_res H.subtype).2 hX) i j hij =
       groupCohomology.δ hX i j hij ≫ res X.X₁ H j :=
   -- `res = groupCohomology.map H.subtype (𝟙 _) = homologyMap (cochainsMap H.subtype (𝟙 _))`,
   -- and `res_...ShortComplexHom` is the underlying morphism of short exact sequences of
@@ -257,7 +247,8 @@ theorem res_comm_δ {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact) (H : Su
   (HomologicalComplex.HomologySequence.δ_naturality
     (resCochainsMapShortComplexHom H)
     (groupCohomology.map_cochainsFunctor_shortExact hX)
-    (groupCohomology.map_cochainsFunctor_shortExact (shortExact_map_resFunctor hX H)) i j hij).symm
+    (groupCohomology.map_cochainsFunctor_shortExact ((Rep.shortExact_res H.subtype).2 hX))
+      i j hij).symm
 
 /-- **Naturality of the conjugation coefficient morphism `conjCoeff` in the
 module.** A morphism `ψ : A ⟶ A'` of `G`-modules commutes with the coefficient
@@ -284,8 +275,9 @@ snake-lemma naturality of `δ` applies. -/
 -- blueprint.tex foundations:change-compat (Prop. 1.20), clause (1) — σ_* ∘ δ = δ ∘ σ_*
 theorem conj_comm_δ {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact) (H : Subgroup G)
     (σ : G) (i j : ℕ) (hij : i + 1 = j) :
-    conj X.X₃ H σ i ≫ groupCohomology.δ (shortExact_map_resFunctor hX (conjSubgroup H σ)) i j hij =
-      groupCohomology.δ (shortExact_map_resFunctor hX H) i j hij ≫ conj X.X₁ H σ j := by
+    conj X.X₃ H σ i ≫
+        groupCohomology.δ ((Rep.shortExact_res (conjSubgroup H σ).subtype).2 hX) i j hij =
+      groupCohomology.δ ((Rep.shortExact_res H.subtype).2 hX) i j hij ≫ conj X.X₁ H σ j := by
   -- The morphism of short exact sequences of cochain complexes induced by
   -- conjugation: over `H` on the source, over `σHσ⁻¹` on the target, with each
   -- vertical map the cochain map `cochainsMap (conjHom H σ) (conjCoeff · H σ)`.
@@ -304,9 +296,9 @@ theorem conj_comm_δ {X : ShortComplex (Rep.{u} k G)} (hX : X.ShortExact) (H : S
   -- Snake-lemma naturality of `δ` for this group-changing morphism of SES of
   -- cochain complexes (Mathlib's `δ_naturality` only covers `MonoidHom.id G`).
   have h := HomologicalComplex.HomologySequence.δ_naturality φ
-    (groupCohomology.map_cochainsFunctor_shortExact (shortExact_map_resFunctor hX H))
+    (groupCohomology.map_cochainsFunctor_shortExact ((Rep.shortExact_res H.subtype).2 hX))
     (groupCohomology.map_cochainsFunctor_shortExact
-      (shortExact_map_resFunctor hX (conjSubgroup H σ)))
+      ((Rep.shortExact_res (conjSubgroup H σ).subtype).2 hX))
     i j hij
   exact h.symm
 
@@ -692,7 +684,7 @@ homomorphism `δ : Hⁿ(H, A₁) → Hⁿ⁺¹(H, A)`, giving the commuting squa
 This is a thin specialization of the general, unconditional change-of-group
 δ-naturality `CFT.Foundations.conj_comm_δ` to the shift SES
 `shiftUpShortComplex A`: `shiftUpShortComplex_res_shortExact A H` is
-definitionally `shortExact_map_resFunctor (shiftUpShortComplex_shortExact A) H`,
+definitionally `(Rep.shortExact_res H.subtype).2 (shiftUpShortComplex_shortExact A)`,
 and `(shiftUpShortComplex A).X₃ = shiftUp A`, `.X₁ = A`, so the square is
 `(conj_comm_δ …).symm`.
 
@@ -708,12 +700,6 @@ theorem conj_shiftUp_δ_naturality (A : Rep k G) (H : Subgroup G) (σ : G) (n : 
   (conj_comm_δ (shiftUpShortComplex_shortExact A) H σ n (n + 1) rfl).symm
 
 set_option backward.isDefEq.respectTransparency false in
--- The term-mode whiskering across the `groupCohomology.δ` (`ShortComplex.X₁/X₃`) / `conj`
--- (`Rep.res`) boundary forces expensive `whnf` defeq checks, so the default
--- heartbeat budget is raised for this declaration.
-set_option maxHeartbeats 300000 in
--- Induction on p chains groupCohomology.δ steps with degree eqToHom's, forcing repeated whnf defeq
--- checks.
 /-- **Naturality of the iterated dimension-shift connecting map under
 conjugation** (blueprint `foundations:conj`, Prop. 1.18, tex line 795; proof at
 tex line 816; dimension shift `foundations:dim-shift`, tex line 665).
@@ -857,13 +843,13 @@ Hⁱ(G, C)     --δ_G-->  Hʲ(G, A)
 ```
 
 The `H`-side sequence `0 → A|_H → B|_H → C|_H → 0` is again short exact
-(`resFunctor_map_shortExact`), so both connecting maps are defined; `cor` is a
+(`Rep.shortExact_res`), so both connecting maps are defined; `cor` is a
 morphism of complexes for each fixed module and hence commutes with the
 snake-lemma `δ`. Proof deferred to `foundations-9-1-4-2`. -/
 -- blueprint.tex foundations:change-compat (Prop. 1.20) — clause (1): δ∘cor = cor∘δ
 theorem cor_δ {X : ShortComplex (Rep k G)} (hX : X.ShortExact) (H : Subgroup G)
     [Fintype (G ⧸ H)] (i j : ℕ) (hij : i + 1 = j) :
-    groupCohomology.δ (resFunctor_map_shortExact H.subtype hX) i j hij ≫ cor X.X₁ H j =
+    groupCohomology.δ ((Rep.shortExact_res H.subtype).2 hX) i j hij ≫ cor X.X₁ H j =
       cor X.X₃ H i ≫ groupCohomology.δ hX i j hij := by
   -- The morphism of short exact sequences of cochain complexes induced by `cor`:
   -- over `H` on the source (the restricted SES), over `G` on the target, with
@@ -879,7 +865,7 @@ theorem cor_δ {X : ShortComplex (Rep k G)} (hX : X.ShortExact) (H : Subgroup G)
   -- Snake-lemma naturality of `δ` for this group-changing morphism of SES of
   -- cochain complexes; `cor = homologyMap corCochainMap` by definition.
   exact HomologicalComplex.HomologySequence.δ_naturality φ
-    (groupCohomology.map_cochainsFunctor_shortExact (resFunctor_map_shortExact H.subtype hX))
+    (groupCohomology.map_cochainsFunctor_shortExact ((Rep.shortExact_res H.subtype).2 hX))
     (groupCohomology.map_cochainsFunctor_shortExact hX) i j hij
 
 /-! ### General `δ`-naturality of `groupCohomology.map` along an arbitrary group hom
@@ -1157,9 +1143,6 @@ theorem dcTerm_sum_shiftUpIter_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G
   exact Finset.sum_congr rfl
     (fun q _ => dcTerm_shiftUpIter_δ_naturality U V A (dcRep U V q) n p)
 
-set_option maxHeartbeats 300000 in
--- Term-mode congrArg chain must defeq-check two syntactically different groupCohomology.δ
--- presentations.
 /-- **Single-step δ-naturality of `cor^V_G ∘ res^G_U`** (the LHS of the
 double-coset formula). The composite `cor^V_G ≫ res^G_U : Hⁿ(V,A) → Hⁿ(U,A)`
 commutes with the single-step connecting map `δ`, at `V` on the source and `U` on
@@ -1173,12 +1156,13 @@ theorem corRes_shiftUp_δ_naturality (A : Rep.{u} k G) (U V : Subgroup G)
         ≫ (cor A V (n + 1) ≫ res A U (n + 1))
       = (cor (shiftUp A) V n ≫ res (shiftUp A) U n)
         ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A U) n (n + 1) rfl := by
-  have hcor : groupCohomology.δ (shortExact_map_resFunctor (shiftUpShortComplex_shortExact A) V)
+  have hcor : groupCohomology.δ
+        ((Rep.shortExact_res V.subtype).2 (shiftUpShortComplex_shortExact A))
         n (n + 1) rfl ≫ cor A V (n + 1)
       = cor (shiftUp A) V n ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
     cor_δ (shiftUpShortComplex_shortExact A) V n (n + 1) rfl
   have hres : res (shiftUp A) U n
-        ≫ groupCohomology.δ (shortExact_map_resFunctor (shiftUpShortComplex_shortExact A) U) n
+        ≫ groupCohomology.δ ((Rep.shortExact_res U.subtype).2 (shiftUpShortComplex_shortExact A)) n
           (n + 1) rfl
       = groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl ≫ res A U (n + 1) :=
     res_comm_δ (shiftUpShortComplex_shortExact A) U n (n + 1) rfl
@@ -1288,11 +1272,6 @@ For the degree-0→all-degrees transfer of `res∘cor = [G:H]` (blueprint
 This is the `res`/`cor` analogue of `conj_shiftUp_δ_naturality` /
 `conj_shiftUpIter_δ_naturality`. -/
 
--- The term-mode composite crosses the `ShortComplex.X₁/X₃` vs `A`/`shiftUp A`
--- defeq boundary repeatedly, forcing costly `whnf` checks; measured to need a
--- small budget bump above the 200000 default (fails at 200000, passes at 300000).
-set_option maxHeartbeats 300000 in
--- Term-mode congrArg chain forces repeated whnf across the X₁/X₃ vs A/shiftUp A defeq boundary.
 /-- **Single-step `δ`-naturality of `res ∘ cor`** for the whole-group defining
 sequence `0 → A → Ind_G(A) → A₁ → 0`. The endomorphism `res^G_H ≫ cor^H_G`
 commutes with the single-step connecting map `δ : Hⁿ(G, A₁) → Hⁿ⁺¹(G, A)`:
@@ -1306,16 +1285,16 @@ theorem resCor_shiftUp_δ_naturality (A : Rep.{u} k G) (H : Subgroup G)
         ≫ (res A H (n + 1) ≫ cor A H (n + 1))
       = (res (shiftUp A) H n ≫ cor (shiftUp A) H n)
         ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl := by
-  -- Re-express `cor_δ`'s restricted `δ` (built via `resFunctor_map_shortExact`)
-  -- through `shortExact_map_resFunctor` — the same `δ` by proof irrelevance
-  -- (`ShortExact` is a `Prop`) — so it matches the `δ` used by `res_comm_δ`.
-  have hcor : groupCohomology.δ (shortExact_map_resFunctor (shiftUpShortComplex_shortExact A) H)
+  -- State `cor_δ`'s restricted `δ` in the form used by `res_comm_δ`; both are built from
+  -- `Rep.shortExact_res`, and any two proofs of `ShortExact` give the same `δ` (it is a `Prop`).
+  have hcor : groupCohomology.δ
+        ((Rep.shortExact_res H.subtype).2 (shiftUpShortComplex_shortExact A))
         n (n + 1) rfl ≫ cor A H (n + 1)
       = cor (shiftUp A) H n ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl :=
     cor_δ (shiftUpShortComplex_shortExact A) H n (n + 1) rfl
   -- `res_comm_δ` typed via `ShortComplex.X₁/X₃`; re-ascribe through `A`/`shiftUp A`.
   have hres : res (shiftUp A) H n
-        ≫ groupCohomology.δ (shortExact_map_resFunctor (shiftUpShortComplex_shortExact A) H) n
+        ≫ groupCohomology.δ ((Rep.shortExact_res H.subtype).2 (shiftUpShortComplex_shortExact A)) n
           (n + 1) rfl
       = groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl ≫ res A H (n + 1) :=
     res_comm_δ (shiftUpShortComplex_shortExact A) H n (n + 1) rfl
@@ -1326,7 +1305,8 @@ theorem resCor_shiftUp_δ_naturality (A : Rep.{u} k G) (H : Subgroup G)
       (res A H (n + 1)) (cor A H (n + 1))).symm.trans
       ((congrArg (· ≫ cor A H (n + 1)) hres.symm).trans
         ((Category.assoc (res (shiftUp A) H n)
-            (groupCohomology.δ (shortExact_map_resFunctor (shiftUpShortComplex_shortExact A) H) n
+            (groupCohomology.δ
+              ((Rep.shortExact_res H.subtype).2 (shiftUpShortComplex_shortExact A)) n
               (n + 1) rfl)
             (cor A H (n + 1))).trans
           ((congrArg (res (shiftUp A) H n ≫ ·) hcor).trans

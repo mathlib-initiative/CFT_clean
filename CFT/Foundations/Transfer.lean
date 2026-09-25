@@ -142,7 +142,7 @@ theorem cor_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
         = cor (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ G).inv := by
       -- `(hTwoZIsoHOneQModZ ·).inv` is defeq to `groupCohomology.δ (qSES_shortExact ·) 1 2 rfl`.
       -- `cor_δ` for `X = qSES G`, `i = 1`, `j = 2` is exactly this, once the H-side δ
-      -- (over the *restricted* SES `resFunctor_map_shortExact H.subtype (qSES_shortExact G)`)
+      -- (over the *restricted* SES `(Rep.shortExact_res H.subtype).2 (qSES_shortExact G)`)
       -- is identified with the δ over `qSES H`.  The two `ShortComplex (Rep ℤ H)`
       -- involved — `(qSES G).map (Rep.resFunctor H.subtype)` and `qSES H` — are defeq
       -- (restriction of a trivial rep is the trivial rep), and `ShortComplex.ShortExact`

@@ -232,7 +232,8 @@ lemma negSeam_cokernel_pi_norm_range (p : S.X₁)
           (Representation.Coinvariants.mk S.X₁.ρ w)
       = (⟨p, hp⟩ : S.X₁.ρ.invariants) := by
     apply Subtype.ext
-    change S.X₁.ρ.norm w = p
+    rw [normCoinvariantsToInvariants, ModuleCat.hom_ofHom, Representation.Coinvariants.lift_mk,
+      LinearMap.codRestrict_apply]
     exact hw
   set u := (groupHomology.H0Iso S.X₁).inv.hom
     (Representation.Coinvariants.mk S.X₁.ρ w) with hu
@@ -391,7 +392,7 @@ lemma tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass (A : Rep k G) (a : A
       = ⟨((Rep.coinvariantsMk k G).app A).hom a,
           LinearMap.mem_ker.mpr (by
             apply Subtype.ext
-            change A.ρ.norm a = 0
+            rw [normCoinvariantsToInvariants_coinvariantsMk]
             exact ha)⟩ := by
   set cls : tateCohomology A (-1) :=
       ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
@@ -490,7 +491,7 @@ lemma tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles (A : Rep k G)
       = ⟨((Rep.coinvariantsMk k G).app A).hom a,
           LinearMap.mem_ker.mpr (by
             apply Subtype.ext
-            change A.ρ.norm a = 0
+            rw [normCoinvariantsToInvariants_coinvariantsMk]
             exact ha)⟩ := by
   have hmemproof : (Rep.tateNorm A).hom ((groupHomology.chainsIso₀ A).inv.hom a) = 0 := by
     rw [tateNorm_eq', ModuleCat.hom_comp, ModuleCat.hom_comp,

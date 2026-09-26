@@ -261,12 +261,9 @@ theorem groupCohomologyIsoExt_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep 
     (hY : Y.ShortExact) (n : ℕ) :
     (groupCohomologyIsoExt Y.X₃ n).inv ≫ groupCohomology.δ hY n (n + 1) rfl =
       extδ H hY n ≫ (groupCohomologyIsoExt Y.X₁ (n + 1)).inv := by
-  -- Expose `groupCohomology.δ` as the homology connecting map of the cochains SES
-  -- (definitionally equal), so it is typed in `homology (inhomogeneousCochains _)`
-  -- and matches the `inhomogeneousCochainsIso` comparison isos below.
-  change (groupCohomologyIsoExt Y.X₃ n).inv ≫
-      (groupCohomology.map_cochainsFunctor_shortExact hY).δ n (n + 1) rfl =
-    extδ H hY n ≫ (groupCohomologyIsoExt Y.X₁ (n + 1)).inv
+  -- Unfold the abbreviation `groupCohomology.δ` to the homology connecting map of the cochains
+  -- SES, so that it matches the `inhomogeneousCochainsIso` comparison isos below.
+  unfold groupCohomology.δ
   -- Ext-computation comparison isos on the bar resolution of `↥H`.
   set eA := Rep.barResolution.extIso k ↥H Y.X₃ n with hEA
   set eB := Rep.barResolution.extIso k ↥H Y.X₁ (n + 1) with hEB
@@ -1407,8 +1404,12 @@ theorem sh_zero :
       show (H.subtype ∘ (default : Fin 0 → ↥H)) = (default : Fin 0 → G) from
         Subsingleton.elim _ _]
     erw [hsymm]; rw [evalG]
-    -- RHS: `cochainsIso₀`/`e1` read off `c` at `default`; both sides are `(c default) 1` (defeq).
-    rfl
+    -- RHS: `cochainsIso₀`/`e1` read off `c` at `default`; both sides are `(c default) 1`.
+    dsimp only [Rep.coindFunctor_obj]
+    unfold groupCohomology.cochainsIso₀
+    rw [LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, he1,
+      LinearMap.comp_apply, LinearMap.proj_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
+      LinearEquiv.funUnique_apply, Function.eval_apply]
   -- Transport (D) to cocycles via `cocyclesIso₀`, exactly as in `cor_zero`.
   have hfA : (cocyclesIso₀ A).hom ≫ ModuleCat.ofHom A.ρ.invariants.subtype
       = iCocycles A 0 ≫ (cochainsIso₀ A).hom := by

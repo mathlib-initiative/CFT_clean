@@ -62,7 +62,8 @@ omit [Finite H] in
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
 theorem completeStandardComplex.coaugmentation_mono :
     Mono (completeStandardComplex.coaugmentation k H) := by
-  change Mono (completeCoseam k H)
+  dsimp only [completeStandardComplex.coaugmentation, completeStandardComplex.X_negOne,
+    dualStandardComplex_X]
   rw [Rep.mono_iff_injective]
   set x₀ : ((Rep.standardComplex k H).X 0 : Rep k H).V :=
     MonoidAlgebra.single (fun _ : Fin 1 => (1 : H)) (1 : k) with hx₀

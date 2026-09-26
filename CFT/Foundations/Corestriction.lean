@@ -493,8 +493,7 @@ theorem corCochain_one_apply
           A.ρ (corRep H q)⁻¹
             (y (fun _ => ⟨corRep H q * σ 0 * (corRep H (Quotient.mk _ (corRep H q * σ 0)))⁻¹,
                 corRep_mul_mem H q (σ 0)⟩)) := by
-  change Finset.univ.sum (fun q : Quotient (QuotientGroup.rightRel H) =>
-      A.ρ (corRep H q)⁻¹ (y (corArgs H 1 q σ))) = _
+  rw [corCochain_hom_apply]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   congr 1
   apply congrArg

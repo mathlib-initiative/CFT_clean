@@ -80,7 +80,7 @@ noncomputable def dualStandardComplexRelabelIso (e : G₁ ≃* G₂) :
     (dualStandardComplexRelabelIso (k := k) e).hom.f n = (resDualDiagCongr e n).inv := by
   simp only [dualStandardComplexRelabelIso, Iso.symm_hom, relabelDualStandardComplex,
     asIso_inv, HomologicalComplex.Hom.inv_f_apply]
-  change inv ((resDualDiagCongr e n).hom) = (resDualDiagCongr e n).inv
+  dsimp only [relabelDualStandardComplexHom]
   exact IsIso.inv_eq_of_hom_inv_id (resDualDiagCongr e n).hom_inv_id
 
 @[simp] lemma dualStandardComplexRelabelIso_inv_f (e : G₁ ≃* G₂) (n : ℕ) :

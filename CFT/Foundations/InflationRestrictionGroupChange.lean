@@ -192,8 +192,10 @@ noncomputable def quotInvariantsChangeNatTrans (q : G₂ →* G₁) (H₂ : Subg
     ⟨Submodule.inclusion (invariants_le_resInvariants q H₂ H₁ h A),
       fun g => QuotientGroup.induction_on g fun g => by
         refine LinearMap.ext fun x => Subtype.ext ?_
-        change A.ρ (q g) (x : A.V) = A.ρ (q g) (x : A.V)
-        rfl⟩ : Rep.res (quotMap q H₂ H₁ h) (A.quotientToInvariants H₁) ⟶
+        simp only [LinearMap.comp_apply, MonoidHom.comp_apply, QuotientGroup.map_mk,
+          Submodule.coe_inclusion, Representation.ofQuotient_coe_apply,
+          Representation.subrepresentation_apply, LinearMap.coe_restrict_apply]⟩ :
+      Rep.res (quotMap q H₂ H₁ h) (A.quotientToInvariants H₁) ⟶
       (Rep.res q A).quotientToInvariants H₂)
   naturality _ _ _ := by
     apply Rep.hom_ext

@@ -1628,8 +1628,7 @@ noncomputable def cosetInv (hVU : V ≤ U) :
     refine QuotientGroup.induction_on x fun a => ?_
     refine QuotientGroup.induction_on y fun b => ?_
     intro hxy
-    change Quotient.mk (QuotientGroup.rightRel U) a
-        = Quotient.mk (QuotientGroup.rightRel U) b
+    rw [cosetInvAux, Quotient.lift_mk, Quotient.lift_mk]
     have hmk : (QuotientGroup.mk' V) (b * a⁻¹) ∈ quotOfQuot V U := by
       simpa [map_mul, map_inv, QuotientGroup.mk'_apply] using
         QuotientGroup.rightRel_apply.mp hxy
@@ -1655,10 +1654,8 @@ noncomputable def cosetEquiv (hVU : V ≤ U) :
   right_inv := by
     rintro ⟨x⟩
     refine QuotientGroup.induction_on x fun a => ?_
-    change Quotient.map (QuotientGroup.mk' V) (cosetEquiv_fwd_rel V U)
-        (cosetInv V U hVU (Quotient.mk _ (QuotientGroup.mk' V a)))
-      = Quotient.mk _ (QuotientGroup.mk' V a)
-    rfl
+    rw [← Quotient.mk, cosetInv, Quotient.lift_mk, cosetInvAux, Quotient.lift_mk,
+      Quotient.map_mk, QuotientGroup.mk'_apply]
 
 /-- Computation of `cosetEquiv` on a class. -/
 theorem cosetEquiv_mk (hVU : V ≤ U) (g : G) :
@@ -2140,7 +2137,6 @@ theorem conj_zero_eq_id_of_mem (τ : G) (hτ : τ ∈ H) :
     (groupCohomology.shortComplexH0 (Rep.res (conjSubgroup H τ).subtype A)).f)]
   rw [key (conjSubgroup H τ) (conjSubgroup_eq_self H τ)]
   -- `conj = groupCohomology.map`; use Mathlib's `map_H0Iso_hom_f` naturality.
-  change groupCohomology.map (conjHom H τ) (conjCoeff A H τ) 0 ≫ _ = _
   rw [groupCohomology.map_H0Iso_hom_f]
   -- Cancel the isomorphism `H0Iso.hom` over `H`; reduces to: the conjugation
   -- coefficient `a ↦ τ · a` is the identity on `(A|_H)^H` (since `τ ∈ H`).
@@ -2356,7 +2352,7 @@ theorem res_comp_cor (n : ℕ) :
           = dcQuotEquiv H q from Quotient.out_eq' _]
     conv_rhs => rw [← DoubleCoset.out_eq' q]
     rfl
-  change conjEndo A H (dcRep H H q) n = conjEndo A H (Quotient.out (dcQuotEquiv H q)) n
+  rw [← conjEndo, ← conjEndo]
   exact conjEndo_coset_eq A H _ _ hcos n
 
 end ResCorNorm

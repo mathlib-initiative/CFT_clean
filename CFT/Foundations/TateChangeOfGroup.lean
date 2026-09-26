@@ -1099,10 +1099,8 @@ theorem tateCohomologyCoindIso_naturality_δ {H : Subgroup G} [Finite ↥H]
   -- `tateCohomologyCoindIso_hom_factors` pins via `letI` (`DecidableEq ↥H` derived).
   let : DecidableEq G := Classical.decEq G
   -- Restate the two `TateCohomology.δ`s as the underlying Tate homology connecting maps.
-  change (TateCohomology.map_tateComplexFunctor_shortExact hcoind).δ n (n + 1) rfl ≫
-        (tateCohomologyCoindIso T.X₁ (n + 1)).hom =
-      (tateCohomologyCoindIso T.X₃ n).hom ≫
-        (TateCohomology.map_tateComplexFunctor_shortExact hT).δ n (n + 1) rfl
+  dsimp only [TateCohomology.δ, tateCohomology, tateCohomologyFunctor, Functor.comp_obj,
+    HomologicalComplex.homologyFunctor]
   -- Expand `tateCohomologyCoindIso` into its three homology-map factors.
   have hiso : ∀ (B : Rep k ↥H) (m : ℤ),
       (tateCohomologyCoindIso B m).hom =
@@ -1629,8 +1627,7 @@ lemma tateConj_mem_eq_refl_pos [Finite ↥H] [H.Normal] (η : G) (hη : η ∈ H
   rw [hmap, Category.comp_id] at hcmp
   apply Iso.ext
   simp only [Iso.refl_hom]
-  change (tateCohomologyIsoOfCompatiblePair (MulAut.conjNormal η).symm
-    (conjNormalCoeff A H η) (n : ℤ)).hom = _
+  rw [tateConj]
   rw [← cancel_mono (tateCohomologyIsoGroupCohomology (Rep.res H.subtype A) n).hom,
     Category.id_comp]
   exact hcmp

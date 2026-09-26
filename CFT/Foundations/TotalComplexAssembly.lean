@@ -1093,8 +1093,7 @@ lemma augmentedBicomplexf_comm
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   · -- positive degree : naturality of `D.d p (p+1)`
     rw [augmentedRow_d_succ, augmentedRow_d_succ]
-    change (D.d p (p + 1)).f q ≫ (D.X (p + 1)).d q (q + 1) =
-      (D.X p).d q (q + 1) ≫ (D.d p (p + 1)).f (q + 1)
+    dsimp only [augmentedRow_X, augmentedRowX, augmentedRowd, augmentedBicomplexf]
     exact (D.d p (p + 1)).comm q (q + 1)
 
 /-- The outer differential `A_p ⟶ A_{p+1}` of the augmented bicomplex `D⁺`. -/
@@ -2137,8 +2136,7 @@ of `augmentedTotalπK` in each degree. -/
       = 𝟙 (K.X n) := by
   cases n with
   | zero =>
-    change (augmentedTotalXIsoZero D K ν hcoh).inv ≫ (augmentedTotalXIsoZero D K ν hcoh).hom
-      = 𝟙 (K.X 0)
+    dsimp only [augmentedTotalπKSection, augmentedTotalπK]
     exact (augmentedTotalXIsoZero D K ν hcoh).inv_hom_id
   | succ m =>
     change (Limits.biprod.inl ≫ (augmentedTotalXIsoSucc D K ν hcoh m).inv) ≫

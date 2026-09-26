@@ -1127,6 +1127,7 @@ noncomputable def tgInfComplex : ShortComplex (ModuleCat k) :=
       -- `im(tg) ⊆ ker(inf₂)`: applied to any class `ξ`, `tg ξ` is a raw
       -- transgression, and `inf₂` kills every raw transgression class.
       refine ModuleCat.hom_ext (LinearMap.ext fun ξ => ?_)
+      dsimp only [transgression]
       exact inf_rawTransgression_eq_zero (transgressionSection H)
         (transgressionSection_spec H) _ _
         (exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
@@ -1219,7 +1220,7 @@ theorem exists_transgression_preimage
   have hxcoc : (fun τ : H => b ((τ : H) : G)) ∈ cocycles₁ (Rep.res H.subtype A) := by
     rw [mem_cocycles₁_iff]
     intro a t
-    rw [Rep.coe_res_obj_ρ', Subgroup.coe_mul]
+    rw [Rep.coe_res_obj_ρ', Subgroup.subtype_apply, Subgroup.coe_mul]
     have hab := hβ ((a : H) : G) ((t : H) : G)
     rw [hmkH a, hmkH t, hc00] at hab
     rw [sub_add_eq_add_sub, sub_eq_zero] at hab
@@ -1274,7 +1275,7 @@ theorem exists_transgression_preimage
       coboundaries₁, LinearMap.mem_range]
     refine ⟨y₀ γ, ?_⟩
     funext τ
-    rw [d₀₁_hom_apply, Rep.coe_res_obj_ρ']
+    rw [d₀₁_hom_apply, Rep.coe_res_obj_ρ', Subgroup.subtype_apply]
     simp only [Pi.sub_apply, conjCocycle_apply]
     have hrel' := hrel (s γ) τ
     rw [conjH_eq_conjElem, hs γ] at hrel'
@@ -1863,8 +1864,7 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
   have hrel : DefiningRelation s xH y₀ := by
     intro σ τ
     set sγ := s (QuotientGroup.mk' H σ) with hsγ
-    change A.ρ sγ ((X : G → A.V) ((sγ)⁻¹ * (τ : G) * sγ)) - (X : G → A.V) (τ : G)
-        = A.ρ (τ : G) ((X : G → A.V) sγ) - (X : G → A.V) sγ
+    simp only [hxHdef, cocycles₁.coe_mk (A := Rep.res H.subtype A), hy₀def, conjH_coe, ← hsγ]
     have hc := (mem_cocycles₁_iff (X : G → A.V)).1 X.2
     have key : (X : G → A.V) ((τ : G) * sγ)
         = (X : G → A.V) (sγ * ((sγ)⁻¹ * (τ : G) * sγ)) := by
@@ -1880,7 +1880,7 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
     intro σ
     rw [extendedCochain_apply]
     set sγ := s (QuotientGroup.mk' H σ) with hsγ
-    change (X : G → A.V) sγ + A.ρ sγ ((X : G → A.V) ((sγ)⁻¹ * σ)) = (X : G → A.V) σ
+    simp only [hxHdef, cocycles₁.coe_mk (A := Rep.res H.subtype A), hy₀def, secTau_coe, ← hsγ]
     have hcyc := (mem_cocycles₁_iff (X : G → A.V)).1 X.2 sγ ((sγ)⁻¹ * σ)
     rw [show sγ * ((sγ)⁻¹ * σ) = σ from by group] at hcyc
     rw [hcyc]; abel
@@ -1896,7 +1896,7 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
     apply Subtype.ext
     funext p
     apply Subtype.ext
-    change partialCoboundary s hs xH y₀ (s p.1, s p.2) = 0
+    dsimp only [quotientCocycle, ZeroMemClass.coe_zero, Pi.zero_apply]
     exact hpc _
   rw [rawTransgression, hqc, map_zero]
 
@@ -2604,11 +2604,8 @@ theorem transgressionHigher_dimShift_square (m : ℕ) (hn : 1 ≤ m + 2)
         ≫ shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2) := by
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => ?_
-  change (transgressionHigher A H (m + 2) hn hvanish)
-      ((conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).symm x)
-    = (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
-        ((transgressionHigher (shiftUp A) H (m + 1) (by omega)
-          (shiftUp_hvanish_of A H (m + 1) hvanish)) x)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_hom,
+    ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
   rw [transgressionHigher_succ A H m hn hvanish]
   change (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
         ((transgressionHigher (shiftUp A) H (m + 1) (by omega)
@@ -3157,18 +3154,13 @@ noncomputable def invConnecting (A : Rep k G) (H : Subgroup G) [H.Normal] :
       isIntertwining' := fun g => by
         refine QuotientGroup.induction_on g fun σ => ?_
         rw [conjQuotientRepresentation_mk]
-        -- Rephrase every `(shiftUpShortComplex A).X₃` / `shiftUpInvariantsShortComplex`
-        -- occurrence in the `shiftUp A` presentation (defeq), so the categorical
-        -- morphisms below fold into the goal.
-        change ((resH0NatIso H).inv.app (shiftUp A)
-              ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom
-            ∘ₗ (((shiftUp A).quotientToInvariants H).ρ (σ : G ⧸ H))
-          = (conjEndo A H σ 1).hom
-            ∘ₗ ((resH0NatIso H).inv.app (shiftUp A)
-              ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl).hom
+        -- Abstract the connecting map `D` first (so the unfolding below leaves it intact), then
+        -- unfold `shiftUpShortComplex` and refold `shiftUp`: every `(shiftUpShortComplex A).X₃`
+        -- occurrence then reads `shiftUp A`, so the categorical morphisms below fold into the goal.
         set D : groupCohomology (Rep.res H.subtype (shiftUp A)) 0 ⟶
             groupCohomology (Rep.res H.subtype A) 1 :=
           groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl with hD
+        dsimp only [shiftUpShortComplex, ← shiftUp.eq_1]
         -- `M` and `H0h` are typed with the `groupCohomology _ 0` (co)domain so that the
         -- categorical rewrites below stay type-correct at `instances` transparency.
         set M : ModuleCat.of k ((shiftUp A).quotientToInvariants H).V ⟶
@@ -3403,7 +3395,7 @@ theorem finite_ker_cohomologyMap_invSESb_f (A : Rep k G) [Finite G]
         (i := m) (j := m + 1) rfl).g.hom) := by
   -- The left end `Hᵐ(G/H, H¹(H,A))` of the exact segment is finite.
   have : Finite (groupCohomology (invSESb A H).X₃ m) := by
-    change Finite (groupCohomology (Rep.of (conjQuotientRepresentation A H 1)) m)
+    dsimp only [invSESb]
     exact finite_cohomology_conjQuotient A H 1 le_rfl m
   have : Finite
       (groupCohomology.mapShortComplex₁ (invSESb_shortExact A H)

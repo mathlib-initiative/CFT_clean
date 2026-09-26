@@ -42,6 +42,10 @@ Deliverables B (Tate) + C (Tate) + final bundle of
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
 -- automatically from the [Finite] binders below at the tier boundary.
 attribute [local instance] Fintype.ofFinite
+-- `tateComplex` is assembled with `CochainComplex.ConnectData`; unfolding it at implicit
+-- transparency lets its `Int.negSucc`-indexed differentials meet the chain-level ones.
+attribute [local implicit_reducible] CochainComplex.ConnectData.cochainComplex
+  CochainComplex.ConnectData.X
 
 open CategoryTheory CategoryTheory.Limits groupCohomology groupHomology
 
@@ -264,9 +268,6 @@ theorem isZero_tateCohomology_model_iff (n : ℤ) :
           have hsrc : (tateComplex (Rep.res H.subtype A)).d (-((m : ℤ) + 2)) (-((m : ℤ) + 1))
               = inhomogeneousChains.d (Rep.res H.subtype A) m := by
             simp only [tateComplex_d_neg, ChainComplex.of_d]
-          change (((ModuleCat.restrictScalars (algebraMap ℤ k)).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj (tateComplex (Rep.res H.subtype A))).d
-                (-((m : ℤ) + 2)) (-((m : ℤ) + 1)) = _
           rw [hCd]; exact congrArg _ hsrc
         have hd₀ : (tateComplex (Rep.res (modelSubgroup H).subtype (ModelRep A))).d
                 (Int.negSucc (m + 1)) (Int.negSucc (m + 1) + 1)

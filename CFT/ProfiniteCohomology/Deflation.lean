@@ -151,7 +151,10 @@ noncomputable def coeffNorm :
         refine QuotientGroup.induction_on g fun g => LinearMap.ext fun z => ?_
         refine Coinvariants.induction_on z fun x => ?_
         apply Subtype.ext
-        change normEndo A U (A.ρ g x) = A.ρ g (normEndo A U x)
+        simp only [LinearMap.comp_apply, Representation.ofQuotient_coe_apply,
+          Representation.toCoinvariants_mk, Representation.Coinvariants.lift_mk,
+          Representation.subrepresentation_apply, LinearMap.coe_restrict_apply,
+          normToInvariants, LinearMap.codRestrict_apply]
         exact (rho_comp_normEndo A U g x).symm }
 
 @[simp]
@@ -1065,8 +1068,7 @@ noncomputable def normAdj {M : Rep k (G ⧸ U)} :
   map_smul' r h := by
     apply Rep.hom_ext
     apply Representation.IntertwiningMap.ext
-    change (normToInvariants A U).comp (r • h).hom.toLinearMap
-        = (r • (normAdjMor A U h).hom).toLinearMap
+    simp only [normAdjMor, Rep.hom_ofHom]
     change (normToInvariants A U).comp (r • h.hom.toLinearMap)
         = r • (normToInvariants A U).comp h.hom.toLinearMap
     rw [LinearMap.comp_smul]
@@ -1365,7 +1367,7 @@ theorem deflHomDeg_homNorm (i : ℕ) (z : (negTerm k G i).V →ₗ[k] A.V) :
   have hα : (alphaNeg U i).hom.toLinearMap
         ((negTerm k (G ⧸ U) i).ρ (QuotientGroup.mk g₀)⁻¹ x)
       = (negTerm k G i).ρ g₀⁻¹ (alphaNegD U i x) := by
-    change alphaNegD U i ((negTerm k (G ⧸ U) i).ρ (QuotientGroup.mk g₀)⁻¹ x) = _
+    rw [Representation.IntertwiningMap.toLinearMap_apply, alphaNeg_hom_apply]
     rw [← QuotientGroup.mk_inv]
     exact alphaNegD_comm U i g₀⁻¹ x
   rw [hα, normEndo_apply, map_sum]
@@ -5070,9 +5072,7 @@ instance modifiedHomologyZeroToHomologyZero_mono (A : Rep k G) :
       = Submodule.mapQ (Submodule.comap (normKer A).subtype (Coinvariants.ker A.ρ))
         (Coinvariants.ker A.ρ) (normKer A).subtype le_rfl (Submodule.Quotient.mk y) := hxy
     rw [Submodule.mapQ_apply, Submodule.mapQ_apply, Submodule.Quotient.eq] at h2
-    change (Submodule.Quotient.mk x :
-        ↑(normKer A) ⧸ Submodule.comap (normKer A).subtype (Coinvariants.ker A.ρ))
-      = Submodule.Quotient.mk y
+    dsimp only [modifiedHomologyZero]
     rw [Submodule.Quotient.eq, Submodule.mem_comap, map_sub]
     exact h2
   · infer_instance
@@ -6537,8 +6537,8 @@ theorem normCoinvariantsToInvariants_comp_invariantsInclToFixed :
     = normCoinvariantsToInvariants (Rep.quotientToInvariants A U)
         ((h0CoeffNorm A U).hom (Coinvariants.mk A.ρ x))
   rw [h0CoeffNorm_apply_mk]
-  change invariantsInclToFixed A U (tateNormToInvariants A x)
-    = tateNormToInvariants (Rep.quotientToInvariants A U) (normToInvariants A U x)
+  rw [normCoinvariantsToInvariants, ModuleCat.ofHom_apply,
+    Representation.Coinvariants.lift_mk, ← tateNormToInvariants]
   exact invariantsInclToFixed_tateNorm A U x
 
 open CategoryTheory.Limits

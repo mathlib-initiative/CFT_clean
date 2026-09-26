@@ -281,7 +281,7 @@ theorem groupHomologyIsoOfCompatiblePair_inv_H0π (e : H₁ ≃* H₂) {A : Rep 
   have hid : φ.hom.toModuleCatHom ≫ φ.inv.toModuleCatHom
       = 𝟙 (ModuleCat.of k B.V) := by
     rw [← ModuleCat.ofHom_comp, ← Rep.hom_comp_toLinearMap, φ.hom_inv_id]
-    rfl
+    rw [Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id, ModuleCat.ofHom_id]
   rw [Iso.comp_inv_eq, Category.assoc, groupHomologyIsoOfCompatiblePair_hom_H0π,
     ← Category.assoc, hid, Category.id_comp]
 

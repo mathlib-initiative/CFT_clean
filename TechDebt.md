@@ -12,7 +12,8 @@ tracker, and it is generated.
 
 Last updated: **2026-09-26** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: the
 `Rep.hV2` priority, §C17, removing dead debt only where nothing absorbs it, §C18, the bump that
-brought the priority upstream, §B3, and the first whole-tree sweep after it, §C19).
+brought the priority upstream, §B3, the first whole-tree sweep after it, §C19, and seams for the
+default-level steps that sweep left, §C20).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -361,6 +362,25 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
       the `e`. If the strict `erw` fails as well, the step is entangled with the flag. Keep it in
       both cases.
     - In §C18, 25 of 38 dead `erw` were one of these two cases.
+  - **Which definitions does a step unfold? The seam probe (§C20).** Paste
+    `dashboard/tools/seamprobe.lean` after the imports of a probe copy. Then put
+    `seam_change "t" T`, `seam_exact "t" e` or `seam_rfl "t"` before a tactic.
+    - It unifies at `.default` through `withCanUnfoldPred`, recording every constant unfolded beyond
+      `.implicit`. Then it drops those constants one at a time, keeping a drop whenever unification
+      still succeeds at `.implicit` with the rest treated as tagged. The flag is forced on
+      throughout.
+    - The output, `NEEDS [c₁, …]`, is the seam: an API lemma or equation-lemma rewrite for those
+      constants, or a tag.
+    - Run it again after a fix. An unchanged `NEEDS` set on the next tactic means nothing moved onto
+      it; a bigger one means the fix only moved the seam.
+  - **In a flagged declaration, state lemmas in the goal's spelling.** With `respectTransparency
+    false`, a plain `rw` compares a coercion's type arguments at reducible transparency, while the
+    flag-on check uses `.implicit`. A lemma stated over `Representation.Coinvariants.mk` therefore
+    misses a goal spelled through `Rep.coinvariantsFunctor`.
+    - Either state the lemma over `((Rep.coinvariantsMk k G).app A).hom a`, or normalize first with
+      `dsimp only [<the simps lemma>]`.
+    - Conversely, `with_implicit rw` can match where a plain `rw` fails, because its `kabstract` runs
+      at `.implicit`. So always compile the unwrapped text too.
   - **Goal identity.** `set_option pp.all true in trace_state` elides deep subterms as `⋯`, so
     equal dumps prove nothing.
     - Compare a structural hash instead: `Expr.hash` of the instantiated target and of every
@@ -2276,9 +2296,94 @@ under §C18's standard, in the bumped clone.
   CompleteStandardHomIntertwiner, CompleteResolutionRestrictedLift, CorestrictionShapiroCochain,
   Shapiro. The same holds for 5 `change` removals: InflationRestriction ×3,
   ExtensionClassification, HomologyGroupIso. Those closers are the remaining debt in each proof.
-- **Not done.** The 17 `erw` demotions inside definitions (gated). Also the 62 `change` sites that
-  compile without the tactic but whose deleted text needs default transparency: each is a seam,
-  not a deletion.
+- **Not done here, done in §C20:** the 17 `erw` rewrites inside definitions (gated), the 62 `change`
+  sites that compile without the tactic but whose deleted text needs default transparency, and the
+  13 closers listed above.
+
+### C20. Seams for the default-level steps: 62 of 75 sites, 16 `erw` inside definitions (2026-09-26)
+
+Edison, on §C19's open list: "do them all".
+
+- **Scope.** Three kinds of site were left:
+  - 62 `change`s that compile when deleted, but whose own text needs default transparency;
+  - 13 closers (`exact`/`rfl`, and one `have`) that need default transparency;
+  - 9 `erw` calls (17 rewrites) inside definitions, which §C19 gated.
+- **Diagnosis before fixing.** The probe `dashboard/tools/seamprobe.lean` (Part II §8) ran at all
+  75 sites. For each, it named the smallest set of constants the step unfolds beyond `.implicit`.
+  - Most sets were Mathlib's quotient and coinvariant machinery: `Quotient.mk`/`liftOn'`,
+    `Submodule.mkQ`/`liftQ`, `Representation.Coinvariants.mk`/`lift`, `LinearMap.codRestrict`,
+    `QuotientAddGroup.lift`, `AddCon.lift`.
+  - About a dozen were our own definitions: `normCoinvariantsToInvariants` (5 sites), `homToChar`
+    (4), `secFun`, `negTwoSeamBottomMap`, the `augmented*` family, and a few more.
+  - So the fix is explicit rewriting through API lemmas, not tags.
+- **Allowed fixes.**
+  - Rewriting with API lemmas, Mathlib's or ours, via `rw`/`simp only`/`dsimp only`.
+  - Unfolding a definition through its equation lemma (`rw [f]`, `dsimp only [f]`, `unfold f`).
+  - One new API lemma per definition, placed next to it.
+
+  §C18's prohibitions held. Tags were decided centrally, and only as Part I §1 rule 4's local
+  fallback.
+- **Result.**
+  - **Sites fixed per file:**
+
+    | file | sites fixed |
+    |---|---|
+    | InflationRestriction | 9 |
+    | Tate cluster (Tate, TateChangeOfGroup, TateConnectingReprNeg(Two), TateCohomologyZero) | 12 |
+    | Transfer, ChangeCompat, Corestriction, CorestrictionShapiroCochain | 11 |
+    | Shapiro, ShapiroGlue, ShapiroGlueHomology, TateCorGroupIso | 8 |
+    | ExtensionClassification, ContinuousExtensionClass and 4 small files | 10 |
+    | Deflation | 5 |
+    | total complex and resolutions | 5 |
+    | InflationRestrictionGroupChange, HomologyGroupIso | 2 |
+
+  - **New API lemmas:** `secFun_apply`, `NormalizedCocycle.Extension.extensionOfCocycle_rightHom_apply`,
+    `contCochainElt_apply` and `normCoinvariantsToInvariants_coinvariantsMk`.
+  - **One local tag.** In `FiniteRepZeroModelTate`:
+    `attribute [local implicit_reducible] CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X`. A `have` statement there equates differentials across the
+    `ConnectData` spelling.
+  - **`erw` inside definitions.** 8 calls (16 rewrites) demoted. Each passes the flag-on check; the
+    goal after it is identical, or both versions close it; and every constant of the module keeps
+    its value hash. `SubtypeBarComparison.barCmp` is entangled with its flag, so it stays.
+- **One accepted hash change.** Two fixes in `TateConnectingReprNeg` edit a proof that sits inside a
+  lemma statement: the membership proof of a subtype literal. That changes the raw type hash of
+  `…moduleCatHomologyClass` and `…_liftCycles`. Their proof-erased type hashes are identical, so the
+  statements agree up to proof irrelevance and no caller can tell. This is the only hash change
+  accepted anywhere in these campaigns.
+- **Not fixed (13), and why:**
+  - **Tate `tateCoker0Iso_pi`:** it needs Mathlib's `Representation.Coinvariants` machinery tagged
+    upstream.
+  - **Deflation l.2655/4013:** they work only with `dsimp -index only [...]`, a simp setting used
+    nowhere else. It is held for Edison's decision. l.2655 also has a flag-free 15-step `rw` chain;
+    l.4013 has none within its heartbeat budget.
+  - **ShapiroGlue l.900 / ShapiroGlueHomology l.110:** a later `rw` fails flag-on in both versions,
+    and the goal hashes before it differ.
+  - **CompleteResolutionRestrictedLift l.384:** a local `LinearMap.ofClass` tag is not enough.
+  - **CompleteStandardHomIntertwiner `hcomm`:** a local `Representation.trivial` tag fixes the
+    statement but not its `by simp`.
+  - **TotalComplexAssembly l.1132:** it needs `augmentedRow` tagged, which another section
+    deliberately makes irreducible.
+  - **CompleteResolutionTateBridge l.799, SubtypeBarComparison l.117, CompleteResolutionComparisonExplicit
+    l.177, CompleteResolutionSeamExact l.86:** these reach Mathlib's standard-complex internals
+    (`classifyingSpaceUniversalCover`, `Action.ofMulAction`, `LinearMap.ofClass`).
+  - **InflationRestriction l.1286:** the final review refuted its fix (next bullet).
+- **The review caught a moved seam.** At InflationRestriction l.1286, the fix
+  `dsimp only [tgInfComplex, ModuleCat.hom_ofHom]` passed `with_implicit`. But `ModuleCat.hom_ofHom`
+  never fired there: the coercion is `ConcreteCategory.hom`. The goal kept a different form, and the
+  next, pre-existing `change` now needed four constants instead of one. The probe showed this. The
+  original `change` is restored.
+- **Verification.**
+  - Seven fixing agents, then a second round with rebuild rights for the cross-file lemmas, then
+    three independent reviewers: 73 of 74 hunks confirmed.
+  - Cold build green; 2 warnings (the deliberate `sorry`s).
+  - Whole-tree `Expr` hash: 0 value changes; 2 type changes, both the statement-internal proofs
+    above; 5 new constants (the 4 lemmas and one generated `congr_simp`).
+- **Pre-existing debt the agents noted next to their edits** (not touched):
+  - `have … := rfl` consumed by `rw`/`erw` in Transfer (`hDG`/`hDH`), Tate
+    (`natCard_ker_normCoinvariants_eq`), ChangeCompat (`conj_zero_eq_id_of_mem`), Shapiro (`hsymm`) and
+    CompleteResolutionTateBridge (`hneg`/`hpos`);
+  - default-level `fin_cases … rfl` in Corestriction's `corCochain_one_apply`.
 
 ## D. Infrastructure
 

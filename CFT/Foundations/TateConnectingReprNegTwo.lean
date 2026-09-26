@@ -235,10 +235,10 @@ the concrete target model of `Ĥ⁻¹(S.X₁)`. -/
 lemma negTwoSeamPullback_mk_mem_ker (z : cycles₁ S.X₃) :
     Representation.Coinvariants.mk S.X₁.ρ (negTwoSeamPullback hS z)
       ∈ LinearMap.ker (normCoinvariantsToInvariants S.X₁).hom := by
-  change (normCoinvariantsToInvariants S.X₁).hom
-      (Representation.Coinvariants.mk S.X₁.ρ (negTwoSeamPullback hS z)) = 0
+  rw [LinearMap.mem_ker]
   apply Subtype.ext
-  change S.X₁.ρ.norm (negTwoSeamPullback hS z) = 0
+  rw [normCoinvariantsToInvariants, ModuleCat.hom_ofHom, Representation.Coinvariants.lift_mk,
+    LinearMap.codRestrict_apply, ZeroMemClass.coe_zero]
   exact negTwoSeamPullback_norm_eq_zero hS z
 
 omit hS [Finite G] in
@@ -428,7 +428,7 @@ lemma negTwoSeamBottomMap_ker_H1π_le :
   obtain ⟨y, hy⟩ := hb
   -- Lift `y` termwise; then `d₂₁ (lift y)` is a lift of `z` with vanishing `d₁₀`.
   apply Subtype.ext
-  change Representation.Coinvariants.mk S.X₁.ρ (negTwoSeamPullback hS z) = 0
+  rw [negTwoSeamBottomMap, LinearMap.coe_mk, AddHom.coe_mk, ZeroMemClass.coe_zero]
   have hval := negTwoSeamPullback_mk_eq hS z
     (c := (d₂₁ S.X₂).hom (seamSectionLift hS y)) (d := 0) ?_ ?_
   · -- `mk 0 = mk (pullback z)`, so `mk (pullback z) = 0`.
@@ -768,8 +768,7 @@ theorem tateδ_negTwo_bridge (z : groupHomology.cycles₁ S.X₃) :
     (negTwoSeamPullback hS z) (negTwoSeamPullback_norm_eq_zero hS z) x₁ (1 : k) hx₁1 hx₁'
   refine htgt.trans ?_
   apply Subtype.ext
-  change ((Rep.coinvariantsMk k G).app S.X₁).hom (negTwoSeamPullback hS z)
-      = Representation.Coinvariants.mk S.X₁.ρ (negTwoSeamPullback hS z)
+  simp only [Rep.coinvariantsMk_app_hom, negTwoSeamBottomMap, LinearMap.coe_mk, AddHom.coe_mk]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in

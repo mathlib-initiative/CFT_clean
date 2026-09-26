@@ -291,7 +291,7 @@ noncomputable def cochainsToTotal :
             (R.comparisonBicomplex.X i).d 0 1 = 0 := by
         dsimp only [comparisonBicomplex]
         rw [Functor.mapBifunctorHomologicalComplex_obj_obj_X_d, Functor.flip_obj_map]
-        erw [← NatTrans.comp_app, ← Functor.map_comp, R.aug_comp, Functor.map_zero]
+        erw [← NatTrans.comp_app]; rw [← Functor.map_comp, R.aug_comp, Functor.map_zero]
         rfl
       dsimp only [comparisonTotal]
       simp only [HomologicalComplex₂.total_d]
@@ -461,8 +461,8 @@ noncomputable def fixedPointsAugCol (q : ℕ) :
       exact h.symm
     apply ModuleCat.hom_ext
     refine LinearMap.ext fun w => ?_
-    change ((R.fixedPointsToRow q) ≫
-        (R.comparisonBicomplex.d 0 1).f q) w = _
+    dsimp only [TotalComplexQuasiIso.column, Functor.mapHomologicalComplex_obj_d,
+      HomologicalComplex.eval_map]
     simp only [comparisonBicomplex, 
       
       ]
@@ -667,7 +667,7 @@ noncomputable def cochainsRow (p : ℕ) :
             (R.comparisonBicomplex.X p).d 0 1 = 0 := by
         dsimp only [comparisonBicomplex]
         rw [Functor.mapBifunctorHomologicalComplex_obj_obj_X_d, Functor.flip_obj_map]
-        erw [← NatTrans.comp_app, ← Functor.map_comp, R.aug_comp, Functor.map_zero]
+        erw [← NatTrans.comp_app]; rw [← Functor.map_comp, R.aug_comp, Functor.map_zero]
         rfl
       rw [Category.assoc, vanish, comp_zero])
 

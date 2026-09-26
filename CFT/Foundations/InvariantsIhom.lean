@@ -120,9 +120,6 @@ theorem homEquivInvariantsIhom_naturality {N M : Rep k G} (i : N ⟶ M) (V : Rep
   -- Compare underlying linear maps `N.V →ₗ[k] V.V`.
   -- RHS `.val`: `invariantsFunctor.map φ` acts by `φ.hom` on the underlying map,
   -- and `φ.hom = pre i` is precomposition by `i`.
-  change (homEquivInvariantsIhom N V (i ≫ f)).val
-      = (((Rep.invariantsFunctor k G).map ((MonoidalClosed.pre i).app V))
-          (homEquivInvariantsIhom M V f)).val
   rw [homEquivInvariantsIhom_apply_val,
     show (((Rep.invariantsFunctor k G).map ((MonoidalClosed.pre i).app V))
           (homEquivInvariantsIhom M V f)).val

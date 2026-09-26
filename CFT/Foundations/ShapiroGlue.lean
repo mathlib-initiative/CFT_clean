@@ -529,10 +529,10 @@ lemma barChangeOfGroupComp_comm (H : Subgroup G) (j : ℕ) :
     barChangeOfGroupComp H (j + 1) ≫ (shRes H).complex.d (j + 1) j
       = (Rep.barResolution k ↥H).complex.d (j + 1) j ≫ barChangeOfGroupComp H j := by
   have hbarG : (Rep.barResolution k G).complex.d (j + 1) j = Rep.barComplex.d k G j := by
-    change (Rep.barComplex k G).d (j + 1) j = _
+    unfold Rep.barResolution
     exact Rep.barComplex.d_def k G
   have hbarH : (Rep.barResolution k ↥H).complex.d (j + 1) j = Rep.barComplex.d k ↥H j := by
-    change (Rep.barComplex k ↥H).d (j + 1) j = _
+    unfold Rep.barResolution
     exact Rep.barComplex.d_def k ↥H
   have hs : (shRes H).complex.d (j + 1) j
       = (resFunctor H.subtype).map (Rep.barComplex.d k G j) := by
@@ -891,11 +891,8 @@ theorem barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso (A : Rep k G)
       = HomologicalComplex.homologyMap (groupCohomology.inhomogeneousCochainsIso A).inv 0 := by
     apply (cancel_epi (groupCohomologyIso A 0 (barResolution k G)).hom).1
     rw [Iso.hom_inv_id, groupCohomologyIso_barResolution_hom]
-    change 𝟙 (groupCohomology A 0)
-      = HomologicalComplex.homologyMap (groupCohomology.inhomogeneousCochainsIso A).hom 0 ≫
-          HomologicalComplex.homologyMap (groupCohomology.inhomogeneousCochainsIso A).inv 0
+    unfold groupCohomology Rep.barResolution
     rw [← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id, HomologicalComplex.homologyMap_id]
-    rfl
   rw [hinv, ← Category.assoc]
   change (HomologicalComplex.homologyπ ((barComplex k G).linearYonedaObj k A) 0 ≫
         HomologicalComplex.homologyMap (groupCohomology.inhomogeneousCochainsIso A).inv 0) ≫

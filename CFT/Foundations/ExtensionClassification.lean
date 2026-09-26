@@ -140,6 +140,9 @@ variable {S : TopologicalGroupExtension A E} (cns : S.ContinuousNormalizedSectio
 /-- Abbreviation for the underlying section map `s : G → Ĝ`. -/
 private noncomputable def secFun : G → E := cns.toSection.toFun
 
+/-- `secFun cns` evaluates as the underlying section map of `cns`. -/
+theorem secFun_apply (g : G) : secFun cns g = cns.toSection.toFun g := rfl
+
 private theorem secFun_rightHom (g : G) :
     S.toGroupExtension.rightHom (secFun cns g) = g :=
   cns.toSection.rightInverse_rightHom g
@@ -336,9 +339,7 @@ theorem cocycleOfSection_change_section (cns' : S.ContinuousNormalizedSection)
         + (cocycleOfSection cns : G × G → A) (σ, τ)
         - aOf cns (cns'.toSection.toFun (σ * τ)) := by
   -- Rephrase with the private section abbreviation `secFun cns' = cns'.toSection.toFun`.
-  change (cocycleOfSection cns' : G × G → A) (σ, τ)
-      = aOf cns (secFun cns' σ) + A.ρ σ (aOf cns (secFun cns' τ))
-        + (cocycleOfSection cns : G × G → A) (σ, τ) - aOf cns (secFun cns' (σ * τ))
+  simp only [← secFun_apply cns']
   -- Expand `aOf` of the product `s'(σ) · s'(τ)` via `aOf_mul` (`rightHom s'(·) = ·`).
   have h1 := aOf_mul cns (secFun cns' σ) (secFun cns' τ)
   rw [secFun_rightHom cns' σ, secFun_rightHom cns' τ] at h1
@@ -849,6 +850,13 @@ def extensionOfCocycle [T2Space G] (hact : Continuous fun q : G × A => A.ρ q.1
         abel
       · simp only [mul_snd, inv_snd, mul_one, inlHom_apply, mul_inv_cancel] }
 
+/-- The projection of `extensionOfCocycle x hact` is `(a, σ) ↦ σ`. -/
+theorem extensionOfCocycle_rightHom_apply [T2Space G]
+    (hact : Continuous fun q : G × A => A.ρ q.1 q.2) (p : x.Extension) :
+    letI := isTopologicalGroup x hact
+    (extensionOfCocycle x hact).toGroupExtension.rightHom p = p.snd :=
+  rfl
+
 /-- The canonical continuous normalized section `σ ↦ (0, σ)` of
 `extensionOfCocycle`. -/
 -- blueprint.tex foundations:H2 (Prop. 1.8, extension-classification remark, case (3))
@@ -1004,7 +1012,7 @@ theorem cohomologyClass_congr {E' : Type u} [Group E'] [TopologicalSpace E']
     rw [inl_cocycleOfSection cnst (σ, τ)]
     rw [← hinl]
     rw [inl_cocycleOfSection cns (σ, τ)]
-    simp only [map_mul, map_inv]
+    simp only [map_mul, map_inv, secFun_apply cnst]
     rfl
   -- Hence equal classes; then compare with `cns'` on `S'` via `cohomologyClass_eq`.
   have h1 : cohomologyClass cnst = cohomologyClass cns := by
@@ -1553,7 +1561,7 @@ theorem nonempty_equiv_extensionOfCocycle_cocycleOfSection [IsTopologicalGroup G
         rw [ofAdd_toAdd, hs1, mul_one]
       rightHom_comm := by
         funext p
-        change S.toGroupExtension.rightHom (φ p) = p.snd
+        rw [Function.comp_apply, NormalizedCocycle.Extension.extensionOfCocycle_rightHom_apply]
         exact hrφ p }
   -- Continuity of the equivalence and its inverse.
   have hcontφ : Continuous (fun p : x.Extension => φ p) :=

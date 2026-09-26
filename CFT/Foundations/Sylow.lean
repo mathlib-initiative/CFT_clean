@@ -754,8 +754,8 @@ theorem coeffTraceOrder_primeToP (Gₚ : ClosedSubgroup G) (hGp : IsProSylow p G
   set H := Gₚ.toSubgroup with hHdef
   set W := (V : Subgroup G) with hWdef
   have : W.Normal := inferInstanceAs ((V : Subgroup G).Normal)
-  -- goal in `relIndex` form (definitional)
-  change ¬ p ∣ (H ⊓ W).relIndex W
+  -- goal in `relIndex` form
+  rw [← Subgroup.index_eq_card, ← Subgroup.relIndex]
   -- abbreviations for the two indices in the diamond
   set m := (H ⊓ W).relIndex W with hmdef
   set r := W.relIndex H with hrdef

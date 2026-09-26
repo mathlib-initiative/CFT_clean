@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-09-26** at `aa5ddfa` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-09-26** at `bc7e9d8` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,16 +8,16 @@ Generated **2026-09-26** at `aa5ddfa` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 626 | 77 |
+| change *(soft)* | 575 | 76 |
 | respectTransparency | 382 | 81 |
-| erw | 307 | 42 |
+| erw | 291 | 41 |
 | linter | 18 | 8 |
 | maxHeartbeats | 8 | 5 |
 | maxRecDepth | 6 | 6 |
 | sorry | 2 | 2 |
-| **total (strict)** | **723** | **86** |
+| **total (strict)** | **707** | **86** |
 
-Severity: 2 critical · 383 medium · 338 low · 626 soft
+Severity: 2 critical · 383 medium · 322 low · 575 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -47,7 +47,7 @@ whole module — so `file-level` is the column that tracks progress.
 ## Deliberate sorries
 
 - [CompleteStandardHomIntertwiner.lean:954](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L954) `completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual` — One of the repo's two deliberate sorries (the --wfail blockers). The missing content is the pure degree-1 Hom ↔ tensor-coinvariants generator duality (task p15-
-- [ExtensionClassification.lean:1646](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ExtensionClassification.lean#L1646) `nonempty_continuousNormalizedSection_of_finite_kernel` — One of the repo's two deliberate sorries: case (2) of the extension-classification remark needs that a continuous surjection of profinite groups with finite ker
+- [ExtensionClassification.lean:1654](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ExtensionClassification.lean#L1654) `nonempty_continuousNormalizedSection_of_finite_kernel` — One of the repo's two deliberate sorries: case (2) of the extension-classification remark needs that a continuous surjection of profinite groups with finite ker
 
 ## Quick wins — 6 items worth a plain removal test
 
@@ -67,34 +67,34 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
 | 0 | `Foundations.StandardResolution` | 7 | 85 | — |
-| 0 | `Foundations.Tate` | 55 | 83 | — |
+| 0 | `Foundations.Tate` | 53 | 83 | — |
 | 0 | `Foundations.IhomShortExact` | 10 | 73 | — |
 | 0 | `Foundations.CompleteResolutionComparison` | 15 | 54 | — |
 | 0 | `Foundations.DiagonalHomEquivComp` | 6 | 49 | — |
 | 0 | `Foundations.ExtResolutionComparison` | 3 | 42 | — |
-| 0 | `ProfiniteCohomology.TateCohomologyZero` | 3 | 39 | — |
+| 0 | `ProfiniteCohomology.TateCohomologyZero` | 2 | 39 | — |
 | 0 | `Foundations.CorestrictionBar` | 6 | 34 | — |
 | 0 | `Foundations.CorestrictionTransfer` | 12 | 34 | — |
 | 0 | `Foundations.DoubleCoset` | 6 | 32 | — |
 | 0 | `Foundations.StandardComplexGroupIso` | 13 | 14 | — |
 | 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 9 | — |
 | 0 | `Foundations.HomologyGroupIso` | 2 | 4 | — |
-| 0 | `Foundations.TotalComplexAssembly` | 54 | 4 | — |
-| 0 | `Foundations.ShapiroGlueHomology` | 5 | 3 | — |
+| 0 | `Foundations.TotalComplexAssembly` | 52 | 4 | — |
+| 0 | `Foundations.ShapiroGlueHomology` | 4 | 3 | — |
 | 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 3 | — |
 | 0 | `Foundations.ShapiroIndIsoFold` | 1 | 2 | — |
-| 0 | `Foundations.InvariantsIhom` | 2 | 1 | — |
+| 0 | `Foundations.InvariantsIhom` | 1 | 1 | — |
 | 1 | `Foundations.CompleteResolutionSeam` | 5 | 69 | StandardResolution |
 | 1 | `Foundations.Induced` | 23 | 63 | Tate |
 | 1 | `Foundations.DualStandardComplexDifferential` | 2 | 54 | StandardResolution, IhomShortExact |
 | 1 | `Foundations.TateGroupIso` | 11 | 41 | Tate |
-| 1 | `Foundations.TateConnectingReprNeg` | 15 | 5 | Tate |
+| 1 | `Foundations.TateConnectingReprNeg` | 12 | 5 | Tate |
 | 1 | `Foundations.TateGroupHomologyDelta` | 5 | 5 | Tate |
-| 1 | `Foundations.TotalComplexQuasiIso` | 50 | 3 | TotalComplexAssembly |
+| 1 | `Foundations.TotalComplexQuasiIso` | 49 | 3 | TotalComplexAssembly |
 
 …and 73 more modules (see the dashboard).
 
-## erw defeq bridges — 307 sites in 42 files
+## erw defeq bridges — 291 sites in 41 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
@@ -106,9 +106,9 @@ Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDeb
 | `Foundations.Shapiro` | 21 |
 | `ProfiniteCohomology.Deflation` | 18 |
 | `Foundations.CompleteResolutionTateBridgeGroupIsoRelabel` | 17 |
-| `Foundations.AcyclicResolution` | 15 |
 | `Foundations.ShapiroGlue` | 11 |
 | `Foundations.StandardResolution` | 10 |
+| `Foundations.AcyclicResolution` | 9 |
 | `Foundations.DiagonalHomEquivComp` | 9 |
 
 ## Alias retirement queue

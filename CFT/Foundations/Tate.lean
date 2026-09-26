@@ -147,6 +147,13 @@ noncomputable def normCoinvariantsToInvariants (A : Rep k G) :
       rw [Representation.mem_invariants]; intro g; exact A.ρ.self_norm_apply g x)
     (fun g => by ext x; exact A.ρ.norm_self_apply g x)
 
+/-- `normCoinvariantsToInvariants` sends the class of `a` in `A_G` to the norm `N_G a`. -/
+lemma normCoinvariantsToInvariants_coinvariantsMk (A : Rep k G) (a : A.V) :
+    ((normCoinvariantsToInvariants A).hom (((Rep.coinvariantsMk k G).app A).hom a) : A.V) =
+      A.ρ.norm a := by
+  rw [Rep.coinvariantsMk_app_hom, normCoinvariantsToInvariants, ModuleCat.hom_ofHom,
+    Representation.Coinvariants.lift_mk, LinearMap.codRestrict_apply]
+
 /-- **Naturality of the norm** `N_G : A_G → Aᴳ`: the map
 `normCoinvariantsToInvariants` is a natural transformation
 `Rep.coinvariantsFunctor k G ⟶ Rep.invariantsFunctor k G`. For a `G`-hom
@@ -382,9 +389,9 @@ private lemma tateDescEq :
     cokernel.π (tateSC1 A).f ≫ (tateCoker0Iso A).hom ≫ normCoinvariantsToInvariants A ≫
       ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv
   rw [reassoc_of% tateCoker0Iso_pi]
-  change Rep.tateNorm A =
-    (chainsIso₀ A).hom ≫ (Rep.coinvariantsMk k G).app A ≫ normCoinvariantsToInvariants A ≫
-      ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv
+  dsimp only [tateSC1, HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', tateComplex,
+    CochainComplex.ConnectData.cochainComplex, CochainComplex.ConnectData.X_negOne]
+  rw [Category.assoc]
   exact (coinvNormSubtypeCochains A).symm
 
 /-- Dual to `cokernelTateToNorm0`: the kernel of the abstract norm agrees with the
@@ -733,7 +740,7 @@ theorem natCard_ker_normCoinvariants_eq (A : Rep k G) (N D : A.V →+ A.V)
   have hmem : ∀ x : N.ker,
       Representation.Coinvariants.mk A.ρ (x : A.V) ∈ LinearMap.ker nrm := by
     intro x
-    change nrm (Representation.Coinvariants.mk A.ρ (x : A.V)) = 0
+    rw [LinearMap.mem_ker]
     apply Subtype.ext
     rw [hval, ZeroMemClass.coe_zero, ← hN]
     exact AddMonoidHom.mem_ker.1 x.2

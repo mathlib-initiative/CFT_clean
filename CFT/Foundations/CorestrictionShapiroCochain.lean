@@ -139,6 +139,7 @@ theorem coindResShapiroCochain_summand_congr (A : Rep k G) (H : Subgroup G) (n :
       = A.ρ ((t : H) : G) (f.hom (Finsupp.single σ (MonoidAlgebra.single c (1 : k)))) := by
     have hc := Rep.hom_comm_apply f t (Finsupp.single σ (MonoidAlgebra.single c (1 : k)))
     rw [Rep.coe_res_obj_ρ'] at hc; erw [Rep.coe_res_obj_ρ', free_single_single] at hc
+    rw [Subgroup.coe_subtype] at hc
     exact hc
   rw [← htc, hcomm, mul_inv_rev, map_mul, Module.End.mul_apply,
     ← Module.End.mul_apply, ← map_mul]

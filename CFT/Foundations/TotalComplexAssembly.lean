@@ -2214,9 +2214,9 @@ lemma augmentedTotalπKSection_comp_total_d_snd
           (augmentedBicomplex D K ν hcoh).d₂ (ComplexShape.up ℕ) n 0 (n + 1) := by
       dsimp only [HomologicalComplex₂.total]
       rw [Preadditive.comp_add]
-      erw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
+      rw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
     rw [← Category.assoc, hd]
-    erw [Preadditive.add_comp]
+    rw [Preadditive.add_comp]
     rw [(augmentedBicomplex D K ν hcoh).d₁_eq (ComplexShape.up ℕ) relp 0 (n + 1)
         (show n + 1 + 0 = n + 1 by omega),
       (augmentedBicomplex D K ν hcoh).d₂_eq (ComplexShape.up ℕ) n relq (n + 1)
@@ -2559,7 +2559,7 @@ lemma augmentedTotalSES_cycleRep_comp_suspensionIso
             (natShiftEmbedding_f n)).hom := by
     rw [augmentedTotalSES_X₁_suspensionIso]; rfl
   rw [hsusp, Category.assoc, HomologicalComplex.homologyπ_naturality_assoc]
-  erw [HomologicalComplex.homologyπ_extendHomologyIso_hom]
+  rw [HomologicalComplex.homologyπ_extendHomologyIso_hom]
   -- Cycle-level identity (extracted lemma), matched after cancelling `iCycles`.
   have hcyc := augmentedTotalSES_cycleRep_matching D K e ν hcoh hedge n LC
     (by rw [hLC, HomologicalComplex.liftCycles_i])

@@ -236,7 +236,6 @@ theorem isContinuousCochain_one_of_continuous (hA : IsDiscrete A) (φ : (Fin 1 �
     rw [key2, key1]
   · intro σ g hg
     rw [hφψ σ]
-    show A.ρ g (ψ (σ 0)) = ψ (σ 0)
     have hmemq : σ 0 ∈ ⋃ x ∈ s, O x := hs (Set.mem_univ _)
     rw [Set.mem_iUnion₂] at hmemq
     obtain ⟨x, hxs, hx⟩ := hmemq

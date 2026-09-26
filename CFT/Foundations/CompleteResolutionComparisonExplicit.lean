@@ -627,7 +627,6 @@ theorem fNeg_comm (i : ℤ) :
       -- Strictly-negative range: `i + 1 = negSucc m < 0`.
       refine fNeg_comm_neg H (Int.negSucc (m + 1) + 1) (Int.negSucc (m + 1))
         ?_ (by simp [ComplexShape.down_Rel])
-      change Int.negSucc m < 0
       exact Int.negSucc_lt_zero m
 
 /-- **The explicit comparison chain map** `f : P.complex ⟶ Q.complex`, assembled from

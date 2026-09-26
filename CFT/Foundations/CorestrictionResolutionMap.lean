@@ -179,8 +179,6 @@ theorem corResolutionMap_eq_corCochainMap' :
     have hρ : ((Rep.barComplex k G).X i).ρ (rep q)
             (Finsupp.single τ (MonoidAlgebra.single 1 1))
           = Finsupp.single τ (MonoidAlgebra.single (rep q) 1) := by
-      change (Rep.free k G (Fin i → G)).ρ (rep q)
-          (Finsupp.single τ (MonoidAlgebra.single 1 1)) = _
       rw [Representation.free_single_single]; simp
     rw [hρ, Rep.comp_apply, corBarComponent_hom_single, hw, evalH]
   calc

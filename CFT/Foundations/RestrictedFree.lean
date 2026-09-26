@@ -224,8 +224,6 @@ noncomputable def resFreeLift
   change (Rep.freeLift k H B f).hom
       ((resFreeIso k H rep hrep α).hom.hom (single a (MonoidAlgebra.single (rep q) 1))) = f (a, q)
   rw [resFreeIso_hom_single]
-  change (Representation.freeLift B.ρ f).toLinearMap (single (a,
-    q) (MonoidAlgebra.single 1 1)) = f (a, q)
   simp
 
 /-- Extensionality for morphisms out of the restricted `G`-free module: two `k[H]`-linear

@@ -1406,7 +1406,7 @@ theorem sh_zero :
     rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, hφ, barChangeOfGroupChainMap_gen,
       show (H.subtype ∘ (default : Fin 0 → ↥H)) = (default : Fin 0 → G) from
         Subsingleton.elim _ _]
-    erw [hsymm, evalG]
+    erw [hsymm]; rw [evalG]
     -- RHS: `cochainsIso₀`/`e1` read off `c` at `default`; both sides are `(c default) 1` (defeq).
     rfl
   -- Transport (D) to cocycles via `cocyclesIso₀`, exactly as in `cor_zero`.

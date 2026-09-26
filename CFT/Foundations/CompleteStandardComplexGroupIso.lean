@@ -111,7 +111,7 @@ lemma relabelCompleteSeamSquare_norm_covector (e : G₁ ≃* G₂) :
       (fun t => MonoidAlgebra.single t (1 : k))
       (fun s => resDiagCongr_hom_single e (0 + 1) s 1)]
   -- Step 3: the inverse `xIso` for `G₁` sends `N₁` to `toDual N₁`.
-  erw [dualStandardComplex_xIso_inv_hom_apply]
+  rw [dualStandardComplex_xIso_inv_hom_apply]
   rw [completeAugmentation_toLinearMap_eq_toDual (k := k) G₁]
 
 /-- **Norm-seam invariance under relabeling.**  The positive-half degree-`0`

@@ -11,8 +11,8 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
 Last updated: **2026-09-26** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: the
-`Rep.hV2` priority, §C17, removing dead debt only where nothing absorbs it, §C18, and the bump
-that brought the priority upstream, §B3).
+`Rep.hV2` priority, §C17, removing dead debt only where nothing absorbs it, §C18, the bump that
+brought the priority upstream, §B3, and the first whole-tree sweep after it, §C19).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -2213,6 +2213,66 @@ type of the equations".
     or a statement in Mathlib's spelling.
   - §C10's compile-only `erw` verdicts have not been re-tested with the flag on (Part II §10).
 
+### C19. The first whole-tree sweep after the bump: 47 more items, none freed by it (2026-09-26)
+
+After §B3, Edison asked whether Mathlib #44191 (`asIso` and `asIso'` made `implicit_reducible`),
+together with the bump as a whole, freed any debt. All three kinds were swept over the whole tree,
+under §C18's standard, in the bumped clone.
+
+- **Flags.** `sweep_set_options.py` retested all 416 scoped flags. 2 are removable:
+  `respectTransparency` on `dualDiffShiftLift_isCocycle` (TateConnectingReprNegGeneral) and on
+  `normHom_hom_normEquivariantLift` (TateNegModel).
+- **`erw`.** `sweep_erw.py` found 207 of 331 rewrites compile as `rw`. 192 of those sit in
+  declarations flagged `respectTransparency false`, and 17 inside definitions. A verifier applied
+  the Part II §8 test to each demoted call, in theorems only: the demoted call has to pass as
+  `set_option backward.isDefEq.respectTransparency true in with_implicit (…)`, and the goal right
+  after it has to be structurally identical to the original's. That kept 16 calls (24 rewrites).
+  This is §10's warning with a number attached: 207 compile-only verdicts, 24 clean ones.
+- **`change`/`show`, never swept before.** 689 tactic sites. In rounds, one deletion per
+  declaration per compile, 98 compile without the tactic. The re-insertion demo (Part II §8)
+  kept 36 of them. Review then refuted 7:
+  - 4 were docstring prose that begins with the word "change" (§F15).
+  - 3 were in flagged declarations. There a closer needs default transparency in both texts, and
+    the goals differ.
+  29 removed.
+- **Attribution: nothing was freed by the bump.** Every one of the 47 removals also compiles in
+  the pre-bump tree. #44191 does not show up among them. The debt was dead before; nothing had
+  looked. The flag sweep last ran on 2026-08-25, before §C16's `implicit_reducible` tags, which
+  most likely freed the 2 flags. No change sweep had ever been run.
+- **Verification.**
+  - A final gate re-derived all 47 checks in the merged text: 47 of 47 pass.
+  - Cold build green; warnings identical to the post-bump build by file and message (71).
+  - `Expr` hashes of all 3854 declarations are unchanged, types and proof-erased values both.
+- **Removed per file.**
+
+  | file | edits |
+  |---|---|
+  | InflationRestriction | 8 `change` |
+  | Transfer | 1 `change`, 5 `erw` calls |
+  | ExtensionClassification | 4 `change` |
+  | TateNegModel | 1 `change`, 2 `erw` calls, 1 flag |
+  | TotalComplexAssembly | 3 `erw` calls |
+  | TotalComplexQuasiIso | 1 `change`, 1 `erw` call |
+  | TateConnectingReprNeg | 2 `change` |
+  | DoubleCoset | 2 `change` |
+  | CorestrictionShapiroCochain | 1 `change`, 1 `erw` call |
+  | ChangeCompat, CompleteResolutionComparisonExplicit, ContinuousExtensionClass, CorestrictionResolution, CorestrictionResolutionMap, CorestrictionTransfer, HomologyGroupIso, RestrictedFree, TateConnectingReprNegTwo | 1 `change` each |
+  | CompleteResolutionRestrictedLift, CompleteStandardComplexGroupIso, CompleteStandardHomIntertwiner, Shapiro | 1 `erw` call each |
+  | TateConnectingReprNegGeneral | 1 flag |
+
+- **Now accepted, previously rejected.** `CompleteStandardHomIntertwiner`'s `erw [hmor]` and four
+  `Transfer` `erw`s (`cor_dual_eq_transfer`, `res_dual_eq_pi`) were kept in §C18 as "closer needs
+  default transparency anyway". The goal hash now shows that the goal after the rewrite is
+  identical with `erw` and with `rw`. The closer after it therefore sees the same goal either way.
+- **For Edison to judge.** 8 of the `erw` demotions are followed by a tactic that needs default
+  transparency in the original too (goal identical, so nothing moved onto it): Transfer ×4,
+  CompleteStandardHomIntertwiner, CompleteResolutionRestrictedLift, CorestrictionShapiroCochain,
+  Shapiro. The same holds for 5 `change` removals: InflationRestriction ×3,
+  ExtensionClassification, HomologyGroupIso. Those closers are the remaining debt in each proof.
+- **Not done.** The 17 `erw` demotions inside definitions (gated). Also the 62 `change` sites that
+  compile without the tactic but whose deleted text needs default transparency: each is a seam,
+  not a deletion.
+
 ## D. Infrastructure
 
 - **`CFT/ForMathlib/` — staging for Mathlib-bound declarations** (2026-08-30). A module there
@@ -2490,6 +2550,22 @@ written then. `hbprof.py` came later and was never checked against §9. Copying 
 - Before a helper that parses Lean structure is given to agents, run it against a hand-read sample
   that includes a `-- blueprint.tex … -/` docstring tail (§2.4).
 - Copying a walker counts as writing one: check it against §9 first.
+
+### F15. A sweep that counted docstring prose as tactics (2026-09-26)
+
+§C19's `change` sweep found candidate sites with a line-start regex: an optional `·`, then `change`
+or `show`. Four docstring lines begin with the word "change" ("change of resolution…", "change of
+coordinates…"). They matched, so did their deletions, and so did the re-insertion demo: inside a
+docstring, `with_implicit change …` is still just prose. The sweep proposed deleting 4 lines of
+documentation. The adversarial reviewers caught all 4 before anything was applied.
+
+**Why:** the scanner reasoned about lines, not tokens. The repo already has a comment masker in
+`dashboard/generate.py`, and §9 trap 4 records the same class of bug (`/-` in prose). The sweep was
+a scratch script and did not use the masker.
+
+**Rule** (Part I §4, §2.4): a scanner that looks for Lean syntax masks comments and docstrings
+first, with the repo's masker. Before it judges anything, run it on a sample file that has a
+docstring line starting with a tactic keyword.
 
 ---
 

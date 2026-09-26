@@ -455,8 +455,6 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
   change A.ρ g (φ (X.ρ g⁻¹ (MonoidAlgebra.single (pk σ w) 1))) = _
   have hXρ : X.ρ g⁻¹ (MonoidAlgebra.single (pk σ w) 1)
       = MonoidAlgebra.single (pk (g⁻¹ * σ) w) 1 := by
-    change (Representation.ofMulAction k G (Fin (m + 1) → G)) g⁻¹
-        (MonoidAlgebra.single (pk σ w) 1) = _
     rw [Representation.ofMulAction_single, hidx]
   rw [hXρ]
   -- RHS: `indRep W g (E φ) σ w = A.ρ g ((E φ) (g⁻¹σ) w) = A.ρ g (φ (single (pk (g⁻¹σ) w) 1))`.

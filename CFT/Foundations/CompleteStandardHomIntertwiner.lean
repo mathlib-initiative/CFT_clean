@@ -541,7 +541,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
     rw [homologyMap_crossResolutionBridge, Category.assoc]
     rw [homologyMap_completeStdComparisonOpMapRev_eq_homologyIsoOp_hom]
     erw [hseam2]
-  erw [hmor]
+  rw [hmor]
   -- Step 4 (factor c, change of resolution): reconcile the LHS trailing
   -- `(groupHomologyIso C 1 barRes').inv` (over the restricted-bar resolution) with the RHS
   -- trailing `(groupHomologyIso C 1 pos).inv` (over the positive-part restricted

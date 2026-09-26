@@ -742,7 +742,6 @@ theorem tateδ_negTwo_bridge (z : groupHomology.cycles₁ S.X₃) :
       change S.f.toModuleCatHom.hom ((chainsIso₀ S.X₁).hom.hom (x₁.hom (1 : k)))
           = negTwoSeamDiff hS z
       rw [hchain₁]
-      change S.f.hom (negTwoSeamPullback hS z) = negTwoSeamDiff hS z
       exact negTwoSeamPullback_spec hS z
     have hR : (chainsIso₀ S.X₂).hom.hom
           (((tateComplex S.X₂).d (-2) (-1)).hom (x₂.hom (1 : k)))

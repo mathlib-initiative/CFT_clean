@@ -286,7 +286,6 @@ lemma negDegSeamPullback_isCocycle
     ← Category.assoc, HomologicalComplex.d_comp_d, zero_comp]
 end NegDegSeam
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The seam-shifted value function `x' = d* F` on `shiftDown A` is a
 complete-resolution cocycle** (blueprint.tex `foundations:dim-shift`;
 `cup:tate-explicit` Prop. 2.14, case `p ≤ -2`).  Final piece of the seam-shift

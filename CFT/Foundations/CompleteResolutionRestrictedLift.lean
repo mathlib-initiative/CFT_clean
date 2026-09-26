@@ -380,7 +380,7 @@ theorem hCoaug :
     simp
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]
   -- LHS: `↥H`-coaug ↦ `↥H`-norm ↦ (transfer) `G`-norm ↦ (dualXIso_G).inv; RHS: `G`-coaug.
-  erw [coaugXIso_one ↥H, transferOfMulAction_zero_norm H, ← coaugXIso_one G]
+  erw [coaugXIso_one ↥H]; rw [transferOfMulAction_zero_norm H, ← coaugXIso_one G]
   exact hinvhom _
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-def (Def. 1.11)

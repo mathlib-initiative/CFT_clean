@@ -1004,8 +1004,6 @@ theorem cohomologyClass_congr {E' : Type u} [Group E'] [TopologicalSpace E']
     rw [inl_cocycleOfSection cnst (σ, τ)]
     rw [← hinl]
     rw [inl_cocycleOfSection cns (σ, τ)]
-    change secFun cnst σ * secFun cnst τ * (secFun cnst (σ * τ))⁻¹
-        = φ (secFun cns σ * secFun cns τ * (secFun cns (σ * τ))⁻¹)
     simp only [map_mul, map_inv]
     rfl
   -- Hence equal classes; then compare with `cns'` on `S'` via `cohomologyClass_eq`.
@@ -1246,7 +1244,6 @@ noncomputable def prodHomeomorph : (A × G) ≃ₜ E where
     · exact hr
   right_inv := by
     intro e
-    change ofProd cns (aOf cns e, S.toGroupExtension.rightHom e) = e
     rw [ofProd, inl_aOf cns e]
     group
   continuous_toFun := by
@@ -1458,9 +1455,6 @@ theorem nonempty_equiv_extensionOfCocycle_cocycleOfSection [IsTopologicalGroup G
         change S.toGroupExtension.inl (Multiplicative.ofAdd (0 : A)) * secFun cns (1 : G) = 1
         rw [ofAdd_zero, map_one, hs1, mul_one]
       map_mul' := fun p q => by
-        change S.toGroupExtension.inl (Multiplicative.ofAdd (p * q).fst) * secFun cns (p * q).snd
-            = (S.toGroupExtension.inl (Multiplicative.ofAdd p.fst) * secFun cns p.snd)
-              * (S.toGroupExtension.inl (Multiplicative.ofAdd q.fst) * secFun cns q.snd)
         have hB : secFun cns p.snd * S.toGroupExtension.inl (Multiplicative.ofAdd q.fst)
             = S.toGroupExtension.inl (Multiplicative.ofAdd (A.ρ p.snd q.fst))
                 * secFun cns p.snd := by
@@ -1522,9 +1516,6 @@ theorem nonempty_equiv_extensionOfCocycle_cocycleOfSection [IsTopologicalGroup G
   have hψinl : ∀ e : E, S.toGroupExtension.inl (Multiplicative.ofAdd (ψ e).fst)
       = e * (secFun cns (S.toGroupExtension.rightHom e))⁻¹ := by
     intro e
-    change S.toGroupExtension.inl (Multiplicative.ofAdd (Multiplicative.toAdd
-        ((MonoidHom.ofInjective S.toGroupExtension.inl_injective).symm ⟨_, hmem e⟩)))
-        = e * (secFun cns (S.toGroupExtension.rightHom e))⁻¹
     rw [ofAdd_toAdd]
     exact MonoidHom.apply_ofInjective_symm S.toGroupExtension.inl_injective _
   -- The topological equivalence `A × G ≃* Ĝ`.

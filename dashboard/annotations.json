@@ -3366,18 +3366,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.TateConnectingReprNegGeneral::backward.isDefEq.respectTransparency=false::dualDiffShiftLift_isCocycle": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `dualDiffShiftLift_isCocycle` needs it. The value-function model evaluates dual-standard-complex cochains on MonoidAlgebra.single c 1 generators throughout (lines 82-130), including the MonoidAlgebra.smul_single' arithmetic that is one of the ledger's named refactor recipes, and mediates via dualStandardComplexValueEquiv / Linear.homCongr change-steps (line 81) resting on dualStandardComplex_xIso_conj_d from DualStandardComplexDifferential. These generator computations cross the refactored Finsupp/MonoidAlgebra structure boundary; the bump-added file-level flag absorbs that.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: After DualStandardComplexDifferential's flag is unwound, test removal here; the expected residue is at the homCongr change-steps — add @[simp] evaluation lemmas for dualStandardComplexValueEquiv on MonoidAlgebra.single (the ledger's 'name the composite, prove one coeff rfl-lemma' recipe) rather than re-adding the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DualStandardComplexDifferential",
-    "CFT.Foundations.TateConnectingReprNeg"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.TateConnectingReprNegGeneral::backward.isDefEq.respectTransparency=false::negDegSeamDiff_eq_alt_residual": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `negDegSeamDiff_eq_alt_residual` needs it. The value-function model evaluates dual-standard-complex cochains on MonoidAlgebra.single c 1 generators throughout (lines 82-130), including the MonoidAlgebra.smul_single' arithmetic that is one of the ledger's named refactor recipes, and mediates via dualStandardComplexValueEquiv / Linear.homCongr change-steps (line 81) resting on dualStandardComplex_xIso_conj_d from DualStandardComplexDifferential. These generator computations cross the refactored Finsupp/MonoidAlgebra structure boundary; the bump-added file-level flag absorbs that.",
@@ -3695,19 +3683,6 @@
   "CFT.Foundations.TateNegModel::backward.isDefEq.respectTransparency=false::reduce_apply": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `reduce_apply` needs it. The file's core sits exactly on the Finsupp/MonoidAlgebra boundary: `ofMulActionValueEquiv` builds its inverse from `Finsupp.linearCombination ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap` and its proofs repeatedly `change`/`show` across the defeq `coeffLinearEquiv (MonoidAlgebra.single s r) = Finsupp.single s r` (the invFun intertwining proof, `left_inv`, `right_inv`; the comment at line 116 says so explicitly: 'coeffLinearEquiv of a single is a Finsupp.single by rfl; cross it with show'). `dualityCoinvMap`/`reduce` and the cocycle machinery mix `MonoidAlgebra.induction_linear`/`lhom_ext'` with `Finsupp.linearCombination_single` the same way. Under strict transparency those crossings stop unifying; the bump ledger records TateNegModel as one of the modules fixed by the show-beats-rw recipe, with the blanket flag left behind.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first — the file has already been migrated to the new MonoidAlgebra API (MonoidAlgebra.single / induction_linear / lhom_ext' throughout), so the flag may be masking nothing. If sites fail, they will be the `change` steps in `ofMulActionValueEquiv` and the reduce-compatibility lemmas: add a local @[simp] lemma `coeffLinearEquiv_single : (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single s r) = Finsupp.single s r` (the ledger's named-composite-plus-coeff-lemma recipe) and turn each `change` into `rw`, then narrow any residue to scoped options.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.DiagonalHomEquivComp",
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateNegModel::backward.isDefEq.respectTransparency=false::(x": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `(x` needs it. The file's core sits exactly on the Finsupp/MonoidAlgebra boundary: `ofMulActionValueEquiv` builds its inverse from `Finsupp.linearCombination ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap` and its proofs repeatedly `change`/`show` across the defeq `coeffLinearEquiv (MonoidAlgebra.single s r) = Finsupp.single s r` (the invFun intertwining proof, `left_inv`, `right_inv`; the comment at line 116 says so explicitly: 'coeffLinearEquiv of a single is a Finsupp.single by rfl; cross it with show'). `dualityCoinvMap`/`reduce` and the cocycle machinery mix `MonoidAlgebra.induction_linear`/`lhom_ext'` with `Finsupp.linearCombination_single` the same way. Under strict transparency those crossings stop unifying; the bump ledger records TateNegModel as one of the modules fixed by the show-beats-rw recipe, with the blanket flag left behind.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first — the file has already been migrated to the new MonoidAlgebra API (MonoidAlgebra.single / induction_linear / lhom_ext' throughout), so the flag may be masking nothing. If sites fail, they will be the `change` steps in `ofMulActionValueEquiv` and the reduce-compatibility lemmas: add a local @[simp] lemma `coeffLinearEquiv_single : (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single s r) = Finsupp.single s r` (the ledger's named-composite-plus-coeff-lemma recipe) and turn each `change` into `rw`, then narrow any residue to scoped options.",
    "difficulty": "M",
    "test_now": false,

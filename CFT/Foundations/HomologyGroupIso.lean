@@ -280,8 +280,6 @@ theorem groupHomologyIsoOfCompatiblePair_inv_H0π (e : H₁ ≃* H₂) {A : Rep 
       = φ.hom.toModuleCatHom ≫ groupHomology.H0π A := by
   have hid : φ.hom.toModuleCatHom ≫ φ.inv.toModuleCatHom
       = 𝟙 (ModuleCat.of k B.V) := by
-    change ModuleCat.ofHom φ.hom.hom.toLinearMap
-        ≫ ModuleCat.ofHom φ.inv.hom.toLinearMap = _
     rw [← ModuleCat.ofHom_comp, ← Rep.hom_comp_toLinearMap, φ.hom_inv_id]
     rfl
   rw [Iso.comp_inv_eq, Category.assoc, groupHomologyIsoOfCompatiblePair_hom_H0π,

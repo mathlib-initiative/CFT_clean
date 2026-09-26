@@ -138,7 +138,6 @@ lemma edge_comm (φ : E ⟶ D.total (ComplexShape.up ℕ))
       D.d₂_eq (ComplexShape.up ℕ) 0 (show (ComplexShape.up ℕ).Rel q (q + 1) from rfl)
         (q + 1) (by simp)]
     have hε : (ComplexShape.up ℕ).ε₂ (ComplexShape.up ℕ) (ComplexShape.up ℕ) (0, q) = 1 := by
-      change (ComplexShape.up ℕ).ε 0 = 1
       simp
     simp only [hε, one_smul, Category.assoc, hp0, Category.comp_id]
   -- Total chain-map identity, post-composed with `proj`, then use `e1`, `e2`, `hp0`.
@@ -1446,7 +1445,7 @@ lemma ιTotal_comp_total_d
       X.d₁ (ComplexShape.up ℕ) p q m' + X.d₂ (ComplexShape.up ℕ) p q m' := by
   dsimp only [HomologicalComplex₂.total]
   rw [Preadditive.comp_add]
-  erw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
+  rw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
 
 /-- **Chain-map commutation in the range `≤ N`.** -/
 lemma truncLETotalXIso_hom_comm

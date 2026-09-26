@@ -2354,7 +2354,6 @@ theorem res_comp_cor (n : ℕ) :
       = QuotientGroup.mk (Quotient.out (dcQuotEquiv H q)) := by
     rw [show (QuotientGroup.mk (Quotient.out (dcQuotEquiv H q)) : G ⧸ H)
           = dcQuotEquiv H q from Quotient.out_eq' _]
-    show (QuotientGroup.mk (dcRep H H q) : G ⧸ H) = dcQuotEquiv H q
     conv_rhs => rw [← DoubleCoset.out_eq' q]
     rfl
   change conjEndo A H (dcRep H H q) n = conjEndo A H (Quotient.out (dcQuotEquiv H q)) n

@@ -648,7 +648,6 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
       refine hh.trans ?_
       change S.g.toModuleCatHom.hom ((groupHomology.chainsIso₀ S.X₂).hom.hom (x₂.hom (1 : k))) = a
       rw [hchain]
-      change S.g.hom c₂ = a
       exact hgc₂
     erw [hL2, hx₃1]
   -- `hx₁' : x₁ ≫ ∂⁰ = 0` (invariant cocycle): invariants are killed by `d₀₁`.
@@ -693,7 +692,6 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
       change S.f.toModuleCatHom.hom ((cochainsIso₀ S.X₁).hom.hom (x₁.hom (1 : k)))
           = S.X₂.ρ.norm c₂
       rw [hcochain]
-      change S.f.hom a₁val = S.X₂.ρ.norm c₂
       exact ha₁spec
     -- Right side value.
     have hR : (cochainsIso₀ S.X₂).hom.hom

@@ -1064,10 +1064,6 @@ noncomputable def transgression (A : Rep k G) (H : Subgroup G) [H.Normal] :
     set hξ := exists_transgression_datum s hs hs1 ξ with hξdef
     set hrξ := exists_transgression_datum s hs hs1 (r • ξ) with hrξdef
     -- Reduce the `let`-bound `toFun` to the explicit raw-transgression classes.
-    change rawTransgression s hs hrξ.choose hrξ.choose_spec.choose
-          hrξ.choose_spec.choose_spec.2.2
-        = r • rawTransgression s hs hξ.choose hξ.choose_spec.choose
-          hξ.choose_spec.choose_spec.2.2
     -- `(r • x, r • y₀)` is a valid datum, where `(x, y₀)` is the chosen datum of `ξ`.
     have hrelS : DefiningRelation s (r • hξ.choose) (r • hξ.choose_spec.choose) :=
       definingRelation_smul s hξ.choose hξ.choose_spec.choose r
@@ -1131,7 +1127,6 @@ noncomputable def tgInfComplex : ShortComplex (ModuleCat k) :=
       -- `im(tg) ⊆ ker(inf₂)`: applied to any class `ξ`, `tg ξ` is a raw
       -- transgression, and `inf₂` kills every raw transgression class.
       refine ModuleCat.hom_ext (LinearMap.ext fun ξ => ?_)
-      change (inf A H 2).hom (transgression A H ξ) = 0
       exact inf_rawTransgression_eq_zero (transgressionSection H)
         (transgressionSection_spec H) _ _
         (exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
@@ -1224,7 +1219,6 @@ theorem exists_transgression_preimage
   have hxcoc : (fun τ : H => b ((τ : H) : G)) ∈ cocycles₁ (Rep.res H.subtype A) := by
     rw [mem_cocycles₁_iff]
     intro a t
-    change b (((a * t : H) : G)) = (Rep.res H.subtype A).ρ a (b ((t : H) : G)) + b ((a : H) : G)
     rw [Rep.coe_res_obj_ρ', Subgroup.coe_mul]
     have hab := hβ ((a : H) : G) ((t : H) : G)
     rw [hmkH a, hmkH t, hc00] at hab
@@ -1248,8 +1242,6 @@ theorem exists_transgression_preimage
     rw [hs (QuotientGroup.mk' H σ), hmkw, hc0γ (QuotientGroup.mk' H σ), hpw] at key1
     have key2 := hβ ((τ : H) : G) (s (QuotientGroup.mk' H σ))
     rw [hmkτ, hs (QuotientGroup.mk' H σ), hc1γ (QuotientGroup.mk' H σ)] at key2
-    change A.ρ (s (QuotientGroup.mk' H σ)) (b ((conjH s σ τ : H) : G)) - b ((τ : H) : G)
-       = A.ρ (τ : G) (b (s (QuotientGroup.mk' H σ))) - b (s (QuotientGroup.mk' H σ))
     have e : (A.ρ (s (QuotientGroup.mk' H σ)) (b ((conjH s σ τ : H) : G)) - b ((τ : H) : G))
          - (A.ρ (τ : G) (b (s (QuotientGroup.mk' H σ))) - b (s (QuotientGroup.mk' H σ)))
        = (A.ρ (s (QuotientGroup.mk' H σ)) (b ((conjH s σ τ : H) : G))
@@ -1264,8 +1256,6 @@ theorem exists_transgression_preimage
   have hext : extendedCochain s hs x₀ y₀ = b := by
     funext σ
     rw [extendedCochain_apply]
-    change b (s (QuotientGroup.mk' H σ))
-        + A.ρ (s (QuotientGroup.mk' H σ)) (b ((secTau s hs σ : H) : G)) = b σ
     have hsm : QuotientGroup.mk' H ((secTau s hs σ : H) : G) = 1 := by
       rw [QuotientGroup.mk'_apply]; exact (QuotientGroup.eq_one_iff _).2 (secTau s hs σ).2
     have key := hβ (s (QuotientGroup.mk' H σ)) ((secTau s hs σ : H) : G)
@@ -1284,8 +1274,6 @@ theorem exists_transgression_preimage
       coboundaries₁, LinearMap.mem_range]
     refine ⟨y₀ γ, ?_⟩
     funext τ
-    change (d₀₁ (Rep.res H.subtype A)).hom (y₀ γ) τ
-       = (⇑(conjCocycle (s γ) x₀) - ⇑x₀) τ
     rw [d₀₁_hom_apply, Rep.coe_res_obj_ρ']
     simp only [Pi.sub_apply, conjCocycle_apply]
     have hrel' := hrel (s γ) τ
@@ -1907,7 +1895,6 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
       quotientCocycle_mem s hs xH y₀ hrel⟩ : cocycles₂ (A.quotientToInvariants H)) = 0 := by
     apply Subtype.ext
     funext p
-    change quotientCocycle s hs xH y₀ hrel p = 0
     apply Subtype.ext
     change partialCoboundary s hs xH y₀ (s p.1, s p.2) = 0
     exact hpc _
@@ -1992,12 +1979,6 @@ theorem resTgComplex_exact : (resTgComplex A H).Exact := by
     have hP := partialCoboundary_apply s hs hdatum.choose hdatum.choose_spec.choose a b
     have hI := hinfz a b
     have key := hI.trans hP
-    change extendedCochain s hs hdatum.choose hdatum.choose_spec.choose (a * b)
-        - (↑(z (mk' H (a * b))) : A.V)
-      = A.ρ a (extendedCochain s hs hdatum.choose hdatum.choose_spec.choose b
-          - (↑(z (mk' H b)) : A.V))
-        + (extendedCochain s hs hdatum.choose hdatum.choose_spec.choose a
-          - (↑(z (mk' H a)) : A.V))
     rw [map_sub]
     linear_combination (norm := module) key
   set X : cocycles₁ A :=

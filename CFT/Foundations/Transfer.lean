@@ -470,9 +470,6 @@ theorem cor_hOne_eq_precomp_ver (H : Subgroup G) [H.FiniteIndex] [Finite H]
             (Ver G H (Abelianization.of x))) from rfl, ← h1]
   -- Match the two coset sums term by term.
   refine Finset.sum_congr rfl fun c _ => ?_
-  change _ = Multiplicative.toAdd
-      ((homAbelianizationAddEquiv H (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) χ).toMultiplicativeRight
-        (Abelianization.of _))
   rw [show Multiplicative.toAdd
         ((homAbelianizationAddEquiv H (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) χ).toMultiplicativeRight
           (Abelianization.of
@@ -679,7 +676,7 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
     simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_symm,
       CategoryTheory.Iso.trans_hom, CategoryTheory.Iso.symm_hom,
       LinearEquiv.toModuleIso]
-    erw [ModuleCat.comp_apply, hom_eqToIso_inv_apply]
+    rw [ModuleCat.comp_apply, hom_eqToIso_inv_apply]
     rfl
   have hDH : ∀ y, (hTwoZDualIsoAbelianization ↑H).toLinearEquiv y
       = (characterModuleReflexive (Additive (Abelianization ↑H))).symm
@@ -690,7 +687,7 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
     rw [CategoryTheory.Iso.toLinearEquiv_apply]
     simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_hom,
       LinearEquiv.toModuleIso]
-    erw [ModuleCat.comp_apply, hom_eqToIso_hom_apply]
+    rw [ModuleCat.comp_apply, hom_eqToIso_hom_apply]
     rfl
   erw [hDG, hDH]
   rw [LinearEquiv.symm_apply_eq]
@@ -709,7 +706,7 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
     apply (A ≪≫ B).toLinearEquiv.injective
     rw [LinearEquiv.apply_symm_apply, htriso, LinearEquiv.apply_symm_apply,
       LinearEquiv.apply_symm_apply]
-  erw [CharacterModule.dual_apply, CharacterModule.dual_apply, CharacterModule.dual_apply]
+  rw [CharacterModule.dual_apply, CharacterModule.dual_apply]; erw [CharacterModule.dual_apply]
   erw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
   simp only [LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply, LinearEquiv.coe_coe,
     LinearEquiv.trans_apply, LinearEquiv.symm_trans_apply, htriso, htriso_symm,
@@ -994,7 +991,7 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
     simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_symm,
       CategoryTheory.Iso.trans_hom, CategoryTheory.Iso.symm_hom,
       LinearEquiv.toModuleIso]
-    erw [ModuleCat.comp_apply, hom_eqToIso_inv_apply]
+    rw [ModuleCat.comp_apply, hom_eqToIso_inv_apply]
     rfl
   have hDtgt : ∀ y, (hTwoZDualIsoAbelianization G).toLinearEquiv y
       = (characterModuleReflexive (Additive (Abelianization G))).symm
@@ -1005,7 +1002,7 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
     rw [CategoryTheory.Iso.toLinearEquiv_apply]
     simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_hom,
       LinearEquiv.toModuleIso]
-    erw [ModuleCat.comp_apply, hom_eqToIso_hom_apply]
+    rw [ModuleCat.comp_apply, hom_eqToIso_hom_apply]
     rfl
   erw [hDsrc, hDtgt]
   rw [LinearEquiv.symm_apply_eq]

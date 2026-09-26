@@ -10,6 +10,7 @@ import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Functorial
 import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Inflation
 import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 import CFT.ForMathlib.Topology.Algebra.Group.Quotient
 
 /-!

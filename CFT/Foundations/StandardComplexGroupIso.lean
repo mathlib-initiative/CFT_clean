@@ -5,6 +5,7 @@ Authors: CFT contributors
 -/
 import Mathlib.RepresentationTheory.Homological.Resolution
 import Mathlib.RepresentationTheory.Rep.Res
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Foundations: group-relabel chain iso of the positive half `Rep.standardComplex`

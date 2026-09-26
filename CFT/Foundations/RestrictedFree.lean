@@ -8,6 +8,7 @@ import Mathlib.RepresentationTheory.Rep.Res
 import Mathlib.RepresentationTheory.Basic
 import Mathlib.RepresentationTheory.Equiv
 import Mathlib.GroupTheory.Coset.Basic
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Foundations: the restricted `G`-free representation is a free `k[H]`-module

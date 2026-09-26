@@ -139,7 +139,7 @@ theorem cor_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
     -- The pivotal cancellation, stated with `(hTwoZIsoHOneQModZ ·).inv` in place of `δ`:
     --   δ_H ≫ cor ℤ = cor (ℚ/ℤ) ≫ δ_G.
     have key : (hTwoZIsoHOneQModZ H).inv ≫ cor (Rep.trivial ℤ G ℤ) H 2
-        = cor (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ G).inv := by
+        = cor (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ G).inv :=
       -- `(hTwoZIsoHOneQModZ ·).inv` is defeq to `groupCohomology.δ (qSES_shortExact ·) 1 2 rfl`.
       -- `cor_δ` for `X = qSES G`, `i = 1`, `j = 2` is exactly this, once the H-side δ
       -- (over the *restricted* SES `(Rep.shortExact_res H.subtype).2 (qSES_shortExact G)`)
@@ -147,7 +147,7 @@ theorem cor_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
       -- involved — `(qSES G).map (Rep.resFunctor H.subtype)` and `qSES H` — are defeq
       -- (restriction of a trivial rep is the trivial rep), and `ShortComplex.ShortExact`
       -- is `Prop`-valued, so the two δ's are defeq by proof irrelevance.
-      exact cor_δ (qSES_shortExact G) H 1 2 rfl
+      cor_δ (qSES_shortExact G) H 1 2 rfl
     -- `A = i.hom ≫ B ↔ i.inv ≫ A = B`.
     exact (Iso.inv_comp_eq _).mp key
   -- Take `.hom` and unfold the `toLinearEquiv` bookkeeping.

@@ -9,6 +9,7 @@ import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Foundations: cross-universe `IsZero` transfer for homology of `ℤ`-module complexes

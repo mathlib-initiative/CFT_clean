@@ -6,6 +6,7 @@ Authors: CFT contributors
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
 import Mathlib.CategoryTheory.Abelian.LeftDerived
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Foundations: Shapiro glue (homology side)

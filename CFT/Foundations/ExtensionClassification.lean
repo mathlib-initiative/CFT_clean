@@ -9,6 +9,7 @@ import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.Algebra.Group.Equiv.TypeTags
 import Mathlib.Topology.Algebra.Group.Basic
 import Mathlib.Algebra.Group.MinimalAxioms
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Foundations: topological group extensions (definitions layer)

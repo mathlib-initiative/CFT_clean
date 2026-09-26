@@ -720,6 +720,13 @@ a ℤ-module".
 - Do not write ℤ-module binders by hand. If one is unavoidable, pin it with `letI := A.hV2` or
   `@Module.Free ℤ _ _ _ A.hV2`, or bridge with `convert inferInstance; exact Subsingleton.elim _ _`.
 - An implicit `k` that nothing in the call determines needs `(k := ℤ)`.
+- `Rep.hV2` carries instance priority 1100, staged in `CFT/ForMathlib/RepresentationTheory/Rep/Basic.lean`
+  (Mathlib gives `ModuleCat.isModule` the same priority; `Rep` does not yet). A hand-written `Module ℤ`
+  binder over a `Rep ℤ` carrier then elaborates with `hV2` and matches the API. The priority must be
+  global: `attribute [local instance 1100] Rep.hV2 in` on one declaration changes its statement's
+  instance, and a caller in another file (whose binder still elaborates with `toIntModule`) fails with
+  `failed to synthesize Module.Finite ℤ ↑B`. There is no single module under the whole `Rep` part of the
+  import graph, so each root that mentions `Rep` imports the staging file; **a new root must too.**
 
 **Explicit bases instead of the PID route.** Over ℤ, freeness of `I_G = ker ε` and `J_G = coker N`
 came from "a submodule of a free module over a PID is free", plus Noetherian finiteness and a
@@ -1997,6 +2004,44 @@ The genuinely new API (38):
 - Part I §1.4, §1.8, §1.16 (sharpened) and Part II §8, §16: tag the definition before keeping a flag; one spelling per object; prove over general `k` at the weakest assumptions that compile, and specialise at the consumer.
 - The method that made this cheap: strip every flag, compile once, attribute the errors, run leave-one-out over candidate tags, then run the build. The flags took one afternoon. Generalising the content took the rest.
 - Three process failures from the same day: §F11 (a harness regex that could not see coded errors), §F12 (delegated agents and the owner's tree), §F13 (a progress cron, again).
+
+### C17. `Rep.hV2` at instance priority 1100; Tate cohomology finite over any suitable ring (2026-09-25)
+
+Edison asked where the remaining ℤ-module problem is. A read-only sweep in the clone mapped it from four
+sides: a text scan with a comment masker, a metaprogram over every compiled `CFT` declaration, a probe of
+each general API from a hand-written ℤ caller, and the Mathlib sources. Each claimed workaround was then
+tested for being load-bearing.
+
+- **Two diamonds, not one.** The `CharacterModule` diamond (`CharacterModule.instModule ℤ` vs
+  `AddCommGroup.toIntModule`) sits in 10 declarations of `Transfer`, `HMinusTwo`, `HMinusTwoNaturality`,
+  17 instance pairs, not defeq even at default transparency. Mathlib defines the module structure by
+  precomposition, so at ℤ `(n • f) a = f (n • a)` agrees with the pointwise `zsmul` only through
+  `map_zsmul`. It is intrinsic to ℚ/ℤ duality and untouched here; most of its bridges are load-bearing.
+  The `Rep` diamond had exactly one exposed statement, `finite_tateCohomology`.
+- **Root cause of the `Rep` diamond.** `Mathlib/RepresentationTheory/Rep/Basic.lean` declares
+  `attribute [instance] hV1 hV2` at default priority, and instance search tries `toIntModule` first.
+  `ModuleCat` has the same shape and fixes it with `attribute [instance 1100] ModuleCat.isModule`.
+  Mathlib master (checked this day) is unchanged and has no PR or issue for it.
+- **`finite_tateCohomology`, generalised with Edison.**
+  - `isNoetherian_tateCohomology [IsNoetherian R A]`;
+  - `finite_tateCohomology_of_finite_quotient [Finite (R ⧸ Ideal.span {(Nat.card G : R)})]`;
+  - the ℤ corollary with its old signature. With the priority it is one line (Edison's golf).
+
+  Both hypotheses are needed: `Ĥ⁰(G, R) = R ⧸ (#G)` for trivial `R`, and `Ĥ⁻¹` of
+  `ℤ[x₁, x₂, …] ⧸ (2xᵢ)` is not finitely generated. The private `finite_of_fg_of_nsmul_eq_zero` went; it
+  was an unused wrapper of `AddCommGroup.finite_of_fg_isAddTorsion`.
+- **Staged fix.** `CFT/ForMathlib/RepresentationTheory/Rep/Basic.lean`: `attribute [instance 1100] Rep.hV2`,
+  imported by the 21 roots of the `Rep` import graph (Part II §16). The per-declaration
+  `attribute [local instance 1100] Rep.hV2 in` was not enough: the hand-written-binder call shape of
+  the original repo's `TateNakayama/FiniteCoeffFiniteness.lean:85` failed against it.
+- **Verification.** Full build green (2913 jobs); warnings equal the baseline minus two `<;>` lints of
+  the removed `convert`; the 2 deliberate `sorry`s only; both call shapes (hand-written
+  `[Module.Finite ℤ B]`, concrete `Rep.trivial ℤ G ℤ`) elaborate.
+- **Not done.** The `CharacterModule` side. The verifiers found a few removable pieces there:
+  `coe_cast_module_linearEquiv` via a `letI`, the explicit `@LinearEquiv` types of `reflAb*`, and the
+  flag on `characterModuleReflexive_naturality` with a changed proof. The rest needs the objects stated
+  with `CharacterModule.instModule` or as `AddEquiv`s. A local priority on `instModule` was probed and
+  conflicts with the nested double duals.
 
 ## D. Infrastructure
 

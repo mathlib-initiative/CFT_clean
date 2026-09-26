@@ -6,6 +6,7 @@ Authors: CFT contributors
 import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
 import Mathlib.RepresentationTheory.Rep.Basic
 import Mathlib.Algebra.Homology.Homotopy
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Foundations: the abstract notion of a complete `ℤ[H]`-resolution of `ℤ`

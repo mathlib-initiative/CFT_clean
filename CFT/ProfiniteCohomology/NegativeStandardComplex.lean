@@ -9,6 +9,7 @@ Authors: CFT contributors
 -- migrating it to [Finite]+ofFinite breaks those defeq consumers in-session (machine-checked
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
 import Mathlib.RepresentationTheory.Homological.Resolution
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Part 7: the negative part of the complete standard resolution

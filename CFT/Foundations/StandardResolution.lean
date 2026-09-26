@@ -12,6 +12,7 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.Algebra.Homology.Additive
 import Mathlib.RepresentationTheory.Homological.Resolution
 import Mathlib.CategoryTheory.Linear.Basic
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Foundations: the standard resolution `X^•(G, A)` as a cochain complex of `Rep k G`

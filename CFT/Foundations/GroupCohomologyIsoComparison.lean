@@ -5,6 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.ExtResolutionComparison
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Bar-resolution side comparison handle for `groupCohomologyIso`

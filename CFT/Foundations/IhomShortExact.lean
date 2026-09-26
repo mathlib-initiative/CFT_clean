@@ -11,6 +11,7 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.Algebra.Module.Injective
 import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.CategoryTheory.Abelian.ShortExact
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Contravariant internal-hom `Hom(-, V)` of a short complex (`triviality:p-elementary`)

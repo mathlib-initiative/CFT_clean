@@ -6,6 +6,7 @@ Authors: CFT contributors
 import Mathlib.Algebra.Homology.HomologicalComplex
 import Mathlib.Algebra.Homology.Embedding.Connect
 import Mathlib.Algebra.Homology.Additive
+import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Foundations: gluing a chain complex and a cochain complex into a two-sided `ℤ`-complex

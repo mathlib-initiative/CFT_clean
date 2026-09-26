@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-09-26** at `4d2e61e` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-09-26** at `c6bbb3e` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -44,7 +44,7 @@ whole module — so `file-level` is the column that tracks progress.
 ## Deliberate sorries
 
 - [CompleteStandardHomIntertwiner.lean:954](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L954) `completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual` — One of the repo's two deliberate sorries (the --wfail blockers). The missing content is the pure degree-1 Hom ↔ tensor-coinvariants generator duality (task p15-
-- [ExtensionClassification.lean:1656](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ExtensionClassification.lean#L1656) `nonempty_continuousNormalizedSection_of_finite_kernel` — One of the repo's two deliberate sorries: case (2) of the extension-classification remark needs that a continuous surjection of profinite groups with finite ker
+- [ExtensionClassification.lean:1655](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ExtensionClassification.lean#L1655) `nonempty_continuousNormalizedSection_of_finite_kernel` — One of the repo's two deliberate sorries: case (2) of the extension-classification remark needs that a continuous surjection of profinite groups with finite ker
 
 ## Quick wins — 6 items worth a plain removal test
 

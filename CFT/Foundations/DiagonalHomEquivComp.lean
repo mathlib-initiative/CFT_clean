@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import Mathlib.RepresentationTheory.Rep.Iso
-import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Foundations: explicit generator formulas for `Rep.diagonalHomEquiv`

@@ -97,9 +97,9 @@ theorem isContinuousCochain_two_of_continuous (hA : IsDiscrete A) (φ : G × G �
     obtain ⟨Uy, hUy⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hoy h1y
     refine ⟨Ux ⊓ Uy, fun a b ha hb => ?_⟩
     have hxa : x * a ∈ V₁ :=
-      hUx (SetLike.mem_coe.mpr (SetLike.le_def.mp inf_le_left ha))
+      hUx (SetLike.mem_coe.mpr (IsConcreteLE.le_iff.mp inf_le_left ha))
     have hyb : y * b ∈ V₂ :=
-      hUy (SetLike.mem_coe.mpr (SetLike.le_def.mp inf_le_right hb))
+      hUy (SetLike.mem_coe.mpr (IsConcreteLE.le_iff.mp inf_le_right hb))
     have hmem2 := hsub (Set.mk_mem_prod hxa hyb)
     simpa using hmem2
   choose U hU using pointwise

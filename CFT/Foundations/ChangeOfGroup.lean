@@ -244,7 +244,8 @@ noncomputable def infTransCoeffIso :
   Rep.mkIso <| Representation.Equiv.mk (infTransCoeffLinearEquiv A H F h) fun g =>
     QuotientGroup.induction_on g fun a => LinearMap.ext fun x => Subtype.ext <| by
     dsimp only [infTransCoeffLinearEquiv, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_comp,
-      MonoidHom.coe_coe, Function.comp_apply, QuotientGroup.quotientQuotientEquivQuotient_symm_mk,
+      MonoidHom.coe_ofClass, Function.comp_apply,
+      QuotientGroup.quotientQuotientEquivQuotient_symm_mk,
       LinearMap.coe_comp, LinearMap.coe_mk, AddHom.coe_mk, ofQuotient_coe_apply,
       subrepresentation_apply, LinearMap.coe_restrict_apply]
     rfl
@@ -429,7 +430,7 @@ noncomputable def infCoinvCoeffIso :
     refine LinearMap.ext fun z => ?_
     refine Coinvariants.induction_on z fun x => ?_
     dsimp only [LinearMap.comp_apply, MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe,
-      MonoidHom.coe_coe, LinearEquiv.coe_coe, infCoinvCoeffLinearEquiv_apply]
+      MonoidHom.coe_ofClass, LinearEquiv.coe_coe, infCoinvCoeffLinearEquiv_apply]
     rfl
 
 end CoinfTransitivity

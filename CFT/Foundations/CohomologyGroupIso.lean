@@ -5,7 +5,6 @@ Authors: CFT contributors
 -/
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.RepresentationTheory.Rep.Res
-import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Foundations: `groupCohomology` change-of-group iso along a compatible pair

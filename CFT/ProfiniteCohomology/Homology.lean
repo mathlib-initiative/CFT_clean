@@ -11,7 +11,6 @@ Authors: CFT contributors
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
 import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
-import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Part 7: Group homology and its duality with (Tate) cohomology

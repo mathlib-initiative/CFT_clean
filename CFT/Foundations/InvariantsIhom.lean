@@ -6,7 +6,6 @@ Authors: CFT contributors
 import Mathlib.RepresentationTheory.Invariants
 import Mathlib.RepresentationTheory.Rep.Basic
 import Mathlib.CategoryTheory.Monoidal.Closed.Basic
-import CFT.ForMathlib.RepresentationTheory.Rep.Basic
 
 /-!
 # Invariants of the internal hom = `G`-homs

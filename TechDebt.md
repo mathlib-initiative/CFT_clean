@@ -10,8 +10,9 @@ tracker, and it is generated.
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-Last updated: **2026-09-26** (Lean `v4.34.0-rc2`, Mathlib `2ff8073df3`; latest entries: the
-`Rep.hV2` priority, §C17, and removing dead debt only where nothing absorbs it, §C18).
+Last updated: **2026-09-26** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: the
+`Rep.hV2` priority, §C17, removing dead debt only where nothing absorbs it, §C18, and the bump
+that brought the priority upstream, §B3).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -771,13 +772,12 @@ a ℤ-module".
 - Do not write ℤ-module binders by hand. If one is unavoidable, pin it with `letI := A.hV2` or
   `@Module.Free ℤ _ _ _ A.hV2`, or bridge with `convert inferInstance; exact Subsingleton.elim _ _`.
 - An implicit `k` that nothing in the call determines needs `(k := ℤ)`.
-- `Rep.hV2` carries instance priority 1100, staged in `CFT/ForMathlib/RepresentationTheory/Rep/Basic.lean`
-  (Mathlib gives `ModuleCat.isModule` the same priority; `Rep` does not yet). A hand-written `Module ℤ`
-  binder over a `Rep ℤ` carrier then elaborates with `hV2` and matches the API. The priority must be
-  global: `attribute [local instance 1100] Rep.hV2 in` on one declaration changes its statement's
-  instance, and a caller in another file (whose binder still elaborates with `toIntModule`) fails with
-  `failed to synthesize Module.Finite ℤ ↑B`. There is no single module under the whole `Rep` part of the
-  import graph, so each root that mentions `Rep` imports the staging file; **a new root must too.**
+- `Rep.hV2` carries instance priority 1100 in Mathlib itself (#44219, in since §B3; it was staged
+  here as `CFT/ForMathlib/RepresentationTheory/Rep/Basic.lean`, §C17). `ModuleCat.isModule` has the
+  same priority. A hand-written `Module ℤ` binder over a `Rep ℤ` carrier therefore elaborates with
+  `hV2` and matches the API. Never scope such a priority locally: `attribute [local instance 1100]
+  Rep.hV2 in` on one declaration changes its statement's instance, and a caller in another file
+  fails with `failed to synthesize Module.Finite ℤ ↑B`.
 
 **Explicit bases instead of the PID route.** Over ℤ, freeness of `I_G = ker ε` and `J_G = coker N`
 came from "a submodule of a free module over a PID is free", plus Noetherian finiteness and a
@@ -861,6 +861,29 @@ Lean `v4.31.0` → `v4.34.0-rc1`; Mathlib tag → master `e0c7e5b5` (1406 commit
 of the 218 commits touched `RepresentationTheory`/`Algebra/Homology`, and none renamed anything we
 use. This is what Part I §9 predicts: from a green tree, a one-week bump is a non-event — the
 127-error bump of §B was the price of a 1406-commit gap, not of bumping.
+
+### B3. Routine bump: `2ff8073df3` → `8de4fb7272`, `v4.34.0-rc2` → `v4.35.0-rc3` (2026-09-26)
+
+Edison asked for it once Mathlib #44219 (his `attribute [instance 1100] hV2`, §C17) had merged.
+269 Mathlib commits, one Lean release candidate. `lake update mathlib` (which fetched the cache),
+then `lake build`.
+
+- **One error.** `ULift.ext` is now core's generated `ext` lemma with implicit `{x y}`, so
+  `ULift.ext _ _ ?_` became `ULift.ext ?_` (2 sites in `CohomologyUniverseTransfer`).
+- **The staging file went.** `CFT/ForMathlib/RepresentationTheory/Rep/Basic.lean` and its 22
+  import lines were deleted; Mathlib's `Rep/Basic.lean` now carries the priority. The Part II §16
+  rule "every root touching `Rep` imports the staging file" is retired with it.
+- **Nine deprecations.** `AddMonoidHom.coe_coe` / `MonoidHom.coe_coe` → `…coe_ofClass` and
+  `SetLike.le_def` → `IsConcreteLE.le_iff`; the replacements have identical statements.
+- **Kept.** The continuous-inflation twins (#41539, #41545 still open), the other `ForMathlib`
+  files (their PRs were never opened; the build found no duplicate), and the local
+  `implicit_reducible` tags on `CategoryTheory.ihom` and `Rep.ihom` (still untagged upstream).
+- **Verification.** Cold build green in a clone (2934 jobs), with warnings identical to the
+  pre-bump build by file and message (71). The clone's sources, manifest and toolchain were then
+  applied to this tree byte for byte.
+- **Upstream seams worth a sweep.** #44191 makes `asIso` and `asIso'` `implicit_reducible`, and
+  Mathlib now also tags `Rep.resMap` and `Rep.trivialFunctor`. The sweeps for debt this frees
+  (flags, `erw`, `change`, under the §C18 standard) are a separate campaign.
 
 ## C. Cleanup campaigns
 

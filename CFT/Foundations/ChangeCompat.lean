@@ -807,9 +807,6 @@ theorem cor_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G)
   have hcoch :
       corCochainMap A H ≫ groupCohomology.cochainsMap (MonoidHom.id G) φ =
         cmH ≫ corCochainMap A' H := by
-    change corCochainMap A H ≫ groupCohomology.cochainsMap (MonoidHom.id G) φ =
-        groupCohomology.cochainsMap (MonoidHom.id H) ((Rep.resFunctor H.subtype).map φ)
-          ≫ corCochainMap A' H
     ext m x σ
     -- Both sides reduce definitionally to explicit coset sums: LHS applies `φ`
     -- to the coset-transfer sum, RHS is the coset-transfer sum of the
@@ -1502,7 +1499,6 @@ theorem conj_cor (A : Rep k G) (H : Subgroup G) (σ : G) [Fintype (G ⧸ H)]
       invFun := fun w => Quotient.mk (QuotientGroup.rightRel (conjSubgroup H σ)) (σ * corRep H w)
       left_inv := fun q => hrep q
       right_inv := fun w => by
-        change ψ (Quotient.mk _ (σ * corRep H w)) = w
         rw [hψ, show σ⁻¹ * (σ * corRep H w) = corRep H w from by group]
         exact corRep_spec H w }
   -- The cochain-level identity: `σ_*` followed by corestriction over the pushed
@@ -2275,7 +2271,6 @@ noncomputable def conjRepresentation (n : ℕ) :
   toFun σ := (conjEndo A H σ n).hom
   map_one' := by rw [conjEndo_one]; rfl
   map_mul' σ τ := by
-    change (conjEndo A H (σ * τ) n).hom = (conjEndo A H σ n).hom * (conjEndo A H τ n).hom
     rw [conjEndo_mul]; rfl
 
 /-- **The `G/H`-module structure on `Hⁿ(H, A)`** (blueprint `foundations:conj`,

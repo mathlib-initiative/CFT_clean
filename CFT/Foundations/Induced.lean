@@ -163,7 +163,6 @@ noncomputable def indMap {A B : Rep k G} (f : A ⟶ B) : ind A ⟶ ind B :=
 lemma indMap_hom_apply {A B : Rep k G} (f : A ⟶ B) (x : G → A) (τ : G) :
     (indMap f).hom x τ = f.hom (x τ) := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The induction functor `A ↦ Ind_G(A) = Map(G, A)` on `Rep k G`, with action on
 morphisms by post-composition.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
@@ -261,7 +260,6 @@ from the `G`-action (valid because `H` is normal). We exhibit the explicit
 
 variable {k : Type*} {G : Type*} [CommRing k] [Group G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Elements of the `H`-invariants of `Ind_G(A)` are left-`H`-equivariant:
 `x(h τ) = h · x(τ)` for every `h ∈ H`. -/
 lemma indInvariants_smul_apply (A : Rep k G) (H : Subgroup G)
@@ -291,7 +289,6 @@ lemma indInvariants_liftOn_wellDefined (A : Rep k G) (H : Subgroup G) [H.Normal]
   rw [hval, ← Module.End.mul_apply, ← map_mul,
     show σ'⁻¹ * (σ' * σ⁻¹) = σ⁻¹ from by group]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The comparison map `Map(G/H, A) → (Ind_G(A))^H`, `y ↦ (σ ↦ σ · y(σ̄))`,
 landing in the `H`-invariants of `Ind_G(A)`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
@@ -744,7 +741,6 @@ lemma ind_rho_single (A : Rep k G) [DecidableEq G] (i : G) (a : A.V) :
   · rw [Pi.single_eq_of_ne (fun he : i⁻¹ * τ = 1 => hτ (inv_mul_eq_one.1 he).symm), map_zero,
       Pi.single_eq_of_ne hτ]
 
-set_option backward.isDefEq.respectTransparency false in
 open Representation in
 /-- Evaluation of the norm on the induced module `Ind_G(A)` coordinatewise. -/
 lemma norm_ind_apply (A : Rep k G) [Finite G] (x : G → A.V) (τ : G) :
@@ -763,7 +759,6 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
-set_option backward.isDefEq.respectTransparency false in
 open Representation in
 /-- On the coinvariants of the induced module `Ind_G(A)`, every class `[x]` is
 represented by a function supported at `1 ∈ G`: `[x] = [Pi.single 1 (∑_g g·x(g⁻¹))]`.
@@ -820,7 +815,6 @@ open Representation in
 @[simp] lemma indNormLift_mk (A : Rep k G) [Finite G] (x : G → A.V) :
     (indNormLift A (Coinvariants.mk (ind A).ρ x)).1 = (ind A).ρ.norm x := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 open Representation in
 /-- **Norm is an isomorphism on `Ind_G(A)`.** The underlying map of
 `normCoinvariantsToInvariants (ind A)` is the bijection
@@ -991,7 +985,6 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Projection-formula isomorphism** `Ind_G(A) ⊗ B ≅ Ind_G(A ⊗ B)` (finite `G`).
 
 Because `ind`/`indRep` carries the *full* `G`-action on the values
@@ -1039,7 +1032,6 @@ noncomputable def indTensorFirstIso [Finite G] (A B : Rep.{u} k G) :
       TensorProduct.piRight_apply, TensorProduct.piRightHom_tmul,
       LinearEquiv.piCongrRight_apply, LinearMap.comp_apply,
       Representation.tprod_apply, TensorProduct.map_tmul, indRep_apply]
-    rfl
   -- Assemble into a `Rep k G`-isomorphism `ind A ⊗ B ≅ ind (A ⊗ B)`.
   exact Rep.mkIso (Representation.Equiv.mk E he)
 
@@ -1087,10 +1079,6 @@ theorem isInduced_ind_tensor [Finite G] (A B : Rep.{u} k G) : IsInduced (ind A �
 theorem isInduced_tensor_ind [Finite G] (A B : Rep.{u} k G) : IsInduced (B ⊗ ind A) :=
   (isInduced_ind_tensor A B).of_iso (β_ B (ind A))
 
--- `bwd` below is ascribed with codomain `(ind A).V`, while `LinearMap.proj τ` has domain
--- `G → A.V`; these agree only by unfolding `ind`/`Rep.of`/`ModuleCat.of` (semireducible),
--- so the body is not type-correct at `implicit` transparency and `simp` refuses to run.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Named concrete Hom-out-of-induced iso.** For finite `G`, the explicit
 `G`-module isomorphism `Hom(Ind_G(A), B) ≅ Ind_G(Hom(A, B))` underlying
 `isInduced_ihom_ind_left`. This factors the `fwd`/`bwd`/`e`/`key` construction
@@ -1527,9 +1515,6 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
     intro η
     refine LinearMap.ext fun x => ?_
     funext q
-    change (∑ τ : G, if (↑τ : G ⧸ H) = q then
-            indDescent A ((ind A).ρ (H.subtype η) x) τ else 0)
-        = ∑ τ : G, if (↑τ : G ⧸ H) = q then indDescent A x τ else 0
     refine Fintype.sum_equiv (Equiv.mulLeft ((H.subtype η : G)⁻¹))
       (fun τ => if (↑τ : G ⧸ H) = q then indDescent A ((ind A).ρ (H.subtype η) x) τ else 0)
       (fun σ => if (↑σ : G ⧸ H) = q then indDescent A x σ else 0) (fun τ => ?_)

@@ -1688,7 +1688,6 @@ lemma invariantsShortExact_of_h1_isZero {T : ShortComplex (Rep k G)}
     exact (Rep.invariantsFunctor k G).map_mono T.f
   · -- Transport epi of `g*` to `gᴳ` along `H0Iso` naturality.
     have := hepi0
-    change Epi ((Rep.invariantsFunctor k G).map T.g)
     have h2 : Epi ((groupCohomology.H0Iso T.X₂).hom ≫
         (Rep.invariantsFunctor k G).map T.g) := by
       rw [← groupCohomology.map_id_comp_H0Iso_hom T.g]
@@ -1880,7 +1879,6 @@ lemma seamShortComplex_shortExact (m : ℕ) : (S.seamShortComplex m).ShortExact 
     obtain ⟨A', π, hπ, x₁', hx₁'⟩ :=
       (S.termwise_shortExact (m + 1)).exact.exact_up_to_refinements
         (x₂ ≫ kernel.ι (S.R₂.Y.d (m + 1) (m + 2))) key
-    change A' ⟶ S.R₁.Y.X (m + 1) at x₁'
     have hx₁'' : π ≫ (x₂ ≫ kernel.ι (S.R₂.Y.d (m + 1) (m + 2)))
         = x₁' ≫ S.f.f (m + 1) := hx₁'
     -- `x₁'` is a cocycle: `x₁' ≫ d₁ = 0` (using `f (m+2)` mono).
@@ -1909,7 +1907,6 @@ lemma seamShortComplex_shortExact (m : ℕ) : (S.seamShortComplex m).ShortExact 
     obtain ⟨A₂, π₂, hπ₂, w, hw⟩ :=
       (S.termwise_shortExact (m + 2)).exact.exact_up_to_refinements
         (y ≫ S.R₂.Y.d (m + 1) (m + 2)) hyd
-    change A₂ ⟶ S.R₁.Y.X (m + 2) at w
     have hw' : π₂ ≫ (y ≫ S.R₂.Y.d (m + 1) (m + 2)) = w ≫ S.f.f (m + 2) := hw
     -- `w` is a cocycle in degree `m+2` of `R₁` (using `f (m+3)` mono).
     have hwd : w ≫ S.R₁.Y.d (m + 2) (m + 3) = 0 := by
@@ -6069,10 +6066,6 @@ private noncomputable def fixedPointsHomologyIsoCokernelAux (m : ℤ) :
   rw [Iso.symm_hom, Iso.refl_hom, Category.id_comp, Iso.comp_inv_eq]
   refine (cancel_mono (kernel.ι T.g)).1 ?_
   rw [kernel.lift_ι, Category.assoc, PreservesKernel.iso_hom]
-  change (Rep.invariantsFunctor k G).map (R.Y.d m (m + 1)) =
-      (Rep.invariantsFunctor k G).map (R.seamCorestriction m) ≫
-        kernelComparison (R.Y.d (m + 1) (m + 1 + 1)) (Rep.invariantsFunctor k G) ≫
-          kernel.ι ((Rep.invariantsFunctor k G).map (R.Y.d (m + 1) (m + 1 + 1)))
   rw [kernelComparison_comp_ι, ← Functor.map_comp, seamCorestriction_ι]
 
 /-- **Cocycle reduction, degree `n`.** Reindexing

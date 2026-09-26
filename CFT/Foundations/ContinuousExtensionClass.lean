@@ -186,7 +186,6 @@ theorem isContinuousCochain_one_of_continuous (hA : IsDiscrete A) (φ : (Fin 1 �
   have hψc : Continuous ψ := hφ.comp (continuous_pi fun _ => continuous_id)
   have hφψ : ∀ σ : Fin 1 → G, φ σ = ψ (σ 0) := by
     intro σ
-    change φ σ = φ (fun _ => σ 0)
     congr 1; funext i; fin_cases i; rfl
   have pointwise : ∀ x : G, ∃ U : OpenNormalSubgroup G,
       ∀ u : G, u ∈ U → ψ (x * u) = ψ x := by

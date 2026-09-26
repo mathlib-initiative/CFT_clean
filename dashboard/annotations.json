@@ -97,55 +97,11 @@
     "CFT.Foundations.Tate"
    ]
   },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::maxHeartbeats=800000::completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg": {
-   "cause": "perf-timeout",
-   "reason": "The seam lemma exists precisely to own the whnf cost of naming `(tateComplexConnectData (Ind C)).homologyIsoNeg 1 (-2)` at the giant induced object `Ind C = ind K.subtype (res K.subtype A)`: elaborating that statement forces whnf through the completeStandardHomComplex/Tate stack on the induced carrier and storms past the default 200000-hb budget (measured, session 7), while the proof itself is a cheap 4-step rw cancellation of `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg`. The cost is quarantined here so the residual theorem consumes the identity by one syntactic rw at default heartbeats.",
-   "fix": "Not droppable in place: statement elaboration genuinely exceeds default budget on the Ind object. Remove by making the specialization cheap — either package a generic `csC(M).hom = homologyMap (tateStdHom M).inv ≫ homologyIsoNeg` seam lemma upstream (near completeStandardHomComplexIsoGroupHomology) so no per-object whnf is ever paid, or mark completeStandardHomComplex/completeStandardResolution with a reducibility seam (local irreducible + component read-off simp lemmas) so naming homologyIsoNeg at Ind C stops unfolding the carrier. Retest at default after the Tate/StandardResolution roots are cleaned.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.defeqAttrib.useBackward=true::completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-existing port scaffolding, paired with the `respectTransparency false` on the same declaration: the file's session-5 note says the consumed Mathlib generator identities (`coinvariantsTensorIndHom_mk_tmul_indVMk`, `resIndAdjunction_homEquiv_apply`) were proved under these backward-compatibility options, and the Ind-side seam lemma is elaborated under the SAME defeq regime so the coefficient-seam isDefEq on the giant `Ind C` object fires without a whnf storm. `useBackward true` restores the old backward use of @[defeq] lemmas in unification, which the rw chain against `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg` at the induced object relies on.",
-   "fix": "Test dropping just this option (keeping respectTransparency false) — it is the more exotic of the pair and may be stale now that Mathlib master re-elaborated the generator identities; if the rw chain still closes, delete. Full removal of the pair requires the same upstream seam as the heartbeat entry: a generic csC-presentation lemma or reducibility seam so the Ind-side statement never unfolds the carrier.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
   "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg": {
    "cause": "port-defeq-debt",
    "reason": "Pre-existing (not bump-added) lax-transparency need: the lemma re-presents `csC(Ind C).hom` as `homologyMap (tateComplexStandardHomIso …).inv ≫ homologyIsoNeg`, and the rw of `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg` plus the `homologyMap_comp`/`Iso.inv_hom_id` cancellations must unify semireducible composites of the completeStandardHomComplex/Tate stack instantiated at the giant `Ind C` object. Under strict transparency those unifications refuse to unfold the definitions and the rw motives fail.",
    "fix": "Same removal path as the heartbeat/useBackward pair on this decl: install a generic, cheaply-instantiable presentation of csC (or a component read-off @[simp] lemma in CompleteStandardHomologyIsoGroupHomology/Tate) so the identity is a syntactic rewrite rather than a defeq unfold at the induced object; then delete all three options together and rebuild this leaf module (blast 1).",
    "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::maxHeartbeats=800000::completeStandardHomComplexIsoGroupHomology_coind_hom_eq_homologyIsoNeg": {
-   "cause": "perf-timeout",
-   "reason": "Exact Coind-side mirror of the Ind seam lemma: naming `(tateComplexConnectData (Coind C)).homologyIsoNeg 1 (-2)` at the giant coinduced object `Coind C = coind K.subtype (res K.subtype A)` forces whnf on the coinduced carrier and storms past the default 200000-hb budget (measured; passes at 800000), while the proof is the same cheap cancellation of `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg`. The cost is deliberately paid once here so the residual consumes the identity by a single rw.",
-   "fix": "Same as the Ind-side entry: not removable in place; needs an upstream packaged seam (generic csC presentation lemma, or reducibility seam + component read-offs on completeStandardHomComplex) so the specialization at Coind C is cheap. Retest at default heartbeats after Tate/StandardResolution cleanup.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.defeqAttrib.useBackward=true::completeStandardHomComplexIsoGroupHomology_coind_hom_eq_homologyIsoNeg": {
-   "cause": "port-defeq-debt",
-   "reason": "Coind-side mirror of the Ind seam lemma's backward-compat pair: the declaration is elaborated under the same defeq regime as the Mathlib generator identities it feeds (session-5/10 notes), letting the coefficient-seam isDefEq fire on the giant `Coind C` object during the rw cancellation. `useBackward true` restores backward use of @[defeq] lemmas in unification, which the proof's homologyMap cancellations at the coinduced object depend on.",
-   "fix": "Test dropping this option alone (mirroring whatever outcome the Ind-side test gives — the two lemmas are structurally identical); genuine removal of the pair rides on the same upstream csC-presentation seam as the heartbeat entries.",
-   "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.StandardResolution",
@@ -163,45 +119,12 @@
     "CFT.Foundations.Tate"
    ]
   },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.defeqAttrib.useBackward=true::completeStandardHomComplexIsoGroupHomology_hom_eq_chains": {
-   "cause": "port-defeq-debt",
-   "reason": "The generic degree-1 chains peel is proved for arbitrary `M : Rep k Γ` (no giant object), but its proof leans on defeq bridges like `show homologyMap (tateStdHom M).inv (-2) = (homologyMapIso …).inv from rfl` and proof-argument-irrelevant `show … from rfl` normalizations of `csHomComplexHomologyIsoNeg M 1 (-2) (by norm_num)`, plus cancel_epi/rw steps across the ConnectData reindex `tateComplexStandardHomIso_hom_homologyMap_reindex_neg`. The backward-compat option keeps @[defeq] lemmas usable backward so these bridges elaborate as they did pre-refactor.",
-   "fix": "Plain-removal test is cheap and promising: the lemma is generic with no whnf storm, so the option may be stale. Delete this line, rebuild CFT.Foundations.CompleteStandardHomIntertwiner (blast 1); if a `show … from rfl` bridge breaks, replace it with an explicit `homologyMapIso_inv`-style simp lemma instead of restoring the option.",
-   "difficulty": "M",
-   "test_now": true,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
   "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_hom_eq_chains": {
    "cause": "port-defeq-debt",
    "reason": "Pre-existing lax-transparency reliance in the generic peel of `csC(M).hom` into `csHomComplexHomologyIsoNeg ≫ homologyMap (inhomogeneousChainsDualHomIso M).inv 1`: the proof's rfl-bridges (normalizing the `(by norm_num)` proof argument of `csHomComplexHomologyIsoNeg`, identifying `homologyMap iso.inv` with `homologyMapIso.inv`) and the cancel_epi manipulation of `tateComplexStandardHomIso` composites need unification to unfold semireducible Tate-stack definitions. Generic in M, so there is no giant-object cost — only transparency.",
    "fix": "Test plain removal together with the paired useBackward line (blast-1 rebuild). If the rfl-bridges fail under strict transparency, restate them as explicit lemmas (`homologyMapIso_inv`, a proof-irrelevance-free statement of csHomComplexHomologyIsoNeg with the hm argument threaded) — local surgery in this file only.",
    "difficulty": "M",
    "test_now": true,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::maxHeartbeats=800000::crossResolutionBridge_homologyIsoNeg_bridge": {
-   "cause": "perf-timeout",
-   "reason": "Naming `crossConnectFK A K` and `csHomComplexHomologyIsoNeg (Coind C)` in the statement forces whnf on the giant coinduced object `Coind C` inside the ConnectData collapse (`CochainComplex.ConnectData.homologyMap_map_of_eq_neg_succ` at `csHomConnectData (Coind C)`), a genuine non-loop cost measured to exceed the default budget. The bridge deliberately quarantines this cost so the Step-5 residual consumes it by a single rw against already-elaborated goal terms (the midPush'/outerPush' precedent).",
-   "fix": "Not droppable as-is — the giant-object elaboration is inherent to the statement. Removal requires the same upstream packaging as the other 800000 entries: make the coind-side complexes cheap to name (reducibility seam or a packaged TRANSPORT-API form for the ConnectData collapse at coind objects), then retest at default heartbeats.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.defeqAttrib.useBackward=true::crossResolutionBridge_homologyIsoNeg_bridge": {
-   "cause": "port-defeq-debt",
-   "reason": "The ConnectData collapse + reindex-cancellation proof runs a long chain of rw/have steps (`crossConnectMap_eq_cochainMap`, the `csHomComplexIso` conjugation split, `homologyMap_reshapeMap_downSymm_up`) whose unifications happen at the giant `Coind C` object; it is elaborated under the same backward-compat defeq regime as its consumers so the isDefEq checks on the coinduced carrier fire. `useBackward true` is the pre-refactor @[defeq]-attribute behavior that these steps were built under.",
-   "fix": "Test dropping this option alone once the Ind/Coind seam-lemma tests give a signal; genuine removal of the pair needs the coind-side reducibility seam that also frees the heartbeat bump on this declaration.",
-   "difficulty": "M",
-   "test_now": false,
    "depends_on": [
     "CFT.Foundations.StandardResolution",
     "CFT.Foundations.Tate"
@@ -222,18 +145,6 @@
    "cause": "perf-timeout",
    "reason": "The Step-5 residual consumes `crossResolutionBridge_homologyIsoNeg_bridge` by rw/refine whose unification runs isDefEq against the giant `Coind C` coinduced object (and the `hcsC := rfl` unfold of csC through `tateCohomologyIsoGroupHomology`), a genuine non-loop cost measured to need 800000 hb. This is the intertwiner's main 400-line proof, so the cost cannot currently be quarantined elsewhere — it is paid once here.",
    "fix": "Keep until the sorry is discharged and the proof stabilizes; then retest at default after the seam lemmas above shed their giant-object costs (each rw the residual performs was designed to be syntactic, so if the upstream seams become cheap, the budget here should drop). Ultimate removal rides on the same upstream Tate/StandardResolution packaging as the other 800000 entries.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.GroupHomologyIsoComparison"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.defeqAttrib.useBackward=true::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual": {
-   "cause": "port-defeq-debt",
-   "reason": "Documented in the file's session-5 transparency-lever note: the residual is assembled from Mathlib generator identities (`coinvariantsTensorIndHom_mk_tmul_indVMk`, `resIndAdjunction_homEquiv_apply`) that were proved under these backward-compatibility options, and elaborating the residual under the SAME regime is what lets `erw [hseam2]` discharge the `hmor` goal directly (machine-checked: the previously-needed trailing rfl became 'No goals to be solved'). Removing it changes how the coefficient-seam isDefEq fires on the giant coinvariants-tensor object.",
-   "fix": "Do not touch until the terminal sorry is proved — the remaining generator-duality work is explicitly planned to be built under this regime. Afterwards, test dropping it: Mathlib master may have re-elaborated the generator identities so the regimes now match by default; on failure, extract the `hmor`/`hseam2` step into its own seam lemma carrying the option, narrowing the footprint.",
    "difficulty": "L",
    "test_now": false,
    "depends_on": [
@@ -438,14 +349,6 @@
    "depends_on": [
     "CFT.Foundations.ChangeOfGroup"
    ]
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::ihomIndLeftIso": {
-   "cause": "transparency-drift",
-   "reason": "Per the in-file comment, ihomIndLeftIso's `bwd` is ascribed with codomain `((ind A).V →ₗ[k] B.V)` while its body sums `(y τ) ∘ₗ LinearMap.proj τ` whose domain is the raw `G → A.V`; the two agree only by unfolding `ind`/`Rep.of`/`ModuleCat.of` (all semireducible), so at strict transparency the body is not even type-correct and `simp` refuses to run inside the fwd/bwd/e construction. No MonoidAlgebra is involved — pure defeq drift after the bump. Note this scoped flag is currently a strict no-op: the file-level flag at line 25 already sets the same value; its real role is documenting the one known-needed site for the eventual narrowing.",
-   "fix": "Keep it as the scoped survivor when the file-level flag (line 25) is narrowed; then eliminate it by building fwd/bwd/e at the raw carrier, i.e. `e : ((G → A.V) →ₗ[k] B.V) ≃ₗ[k] (G → (A.V →ₗ[k] B.V))`, and converting to `(ind A).V` exactly once at the closing `Rep.mkIso` with a single `show`, so no simp call has to cross the seam.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
   },
   "CFT.Foundations.Induced::linter.unusedFintypeInType=false::isInduced_biprod": {
    "cause": "linter-suppression",
@@ -2434,83 +2337,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::indFunctor": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indFunctor` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::indInvariants_smul_apply": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indInvariants_smul_apply` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::indQuotInvOfMap": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indQuotInvOfMap` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::norm_ind_apply": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `norm_ind_apply` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::mk_eq_single_norm": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `mk_eq_single_norm` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::isIso_normCoinvariantsToInvariants_ind": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isIso_normCoinvariantsToInvariants_ind` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::indTensorFirstIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indTensorFirstIso` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::isInduced_quotientToCoinvariants_ind": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isInduced_quotientToCoinvariants_ind` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
@@ -4344,18 +4170,6 @@
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::tateNegTwo_tateδ_conj_eq_homologyδ": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateNegTwo_tateδ_conj_eq_homologyδ` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupIso"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::δ_comp_coinflationHomology": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `δ_comp_coinflationHomology` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
    "difficulty": "M",
    "test_now": false,

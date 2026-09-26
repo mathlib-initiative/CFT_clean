@@ -10,8 +10,8 @@ tracker, and it is generated.
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-Last updated: **2026-09-25** (Lean `v4.34.0-rc2`, Mathlib `2ff8073df3`; latest entries: the
-group-change rebuild and its groundwork, §C14–§C15, and dimension shifting over any ring, §C16).
+Last updated: **2026-09-26** (Lean `v4.34.0-rc2`, Mathlib `2ff8073df3`; latest entries: the
+`Rep.hV2` priority, §C17, and removing dead debt only where nothing absorbs it, §C18).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -105,6 +105,16 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     downstream file notices. The sweep tool (Part II §14) passes the options explicitly and hashes
     every declaration's `pp.all` type before and after; a removal that changes a hash is rejected
     even though the file compiles.
+
+    **A third blind spot: the removal compiles because something else now does its work.** A
+    `change`, `show` or `erw` is a *visible* definitional-unfolding step. Delete it (or weaken
+    `erw` to `rw`) and the proof may still compile. The reason can be that a later
+    `exact`/`rfl`/`refine`/`apply` now unfolds plain definitions at default transparency. Inside
+    a declaration flagged `respectTransparency false`, the reason can also be that the flag now
+    does it. Edison's standard (§C18): that hides the debt, it does not remove it. A removal
+    counts only if it passes the absorber test (Part II §8). If it would need a repair, such as a
+    new `exact`, a `have` restating an equation up to defeq and then used by `rw`, or a type
+    ascription, the debt stays. In §C18 this rejected 65 of 121 candidates that all compiled.
 14. **Stage under the open PR's names: search Mathlib's open PRs before writing a ForMathlib
     twin.** The staging rule (Part III §D) only pays off if the names are Mathlib's; a twin
     staged under our own names against an open PR breaks the "delete on the bump" guarantee and
@@ -318,6 +328,42 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
     implicit transparency. `rw` then refuses the goal, and the proof ends in a
     default-transparency `exact`. Tagging recursive definitions is a separate decision, not a
     default.
+- **Is a removal clean? The absorber test (§C18).**
+  - **Oracle.** `with_implicit tacs` (core, `Init/Tactics.lean`) runs `tacs` at `.implicit`
+    transparency. That level unfolds only `[reducible]`, `[instance_reducible]` and
+    `[implicit_reducible]` definitions, so a closing tactic that must unfold a plain `def` fails
+    under it.
+  - **Test.** Let O be the original text and D the edited text. In both, wrap in `with_implicit`
+    the remaining tactics of the block, or better each later tactic that unifies against the goal
+    (`exact`, `refine`, `apply`, `rfl`, `congr`, `ext`, `intro`, `simpa`, a term after `:=`).
+    - If D fails where O passes, the edit moved unfolding into that tactic: keep the debt.
+    - If both fail, the goals at that tactic must be identical in O and D (see "Goal identity").
+      Otherwise keep the debt.
+  - **Direct demonstration for a deleted `change`/`show`.** In D, re-insert the deleted tactic as
+    `with_implicit change <deleted text>` at the deletion point. If it elaborates, it did only
+    implicit-level work, and nothing later can have absorbed more. This condition is sufficient
+    but not necessary. A deleted `change` that was itself default-level is still clean when the
+    closer left behind passes `with_implicit`. In `tateSnakeInputHomL₀.comm₁₂/₂₃` the
+    `change` was pure overhead: `with_implicit exact` fails with it and passes without it.
+  - **The flag blinds `with_implicit`.** Under `respectTransparency false`, `isDefEqArgs` unifies
+    implicit arguments through `withInferTypeConfig`, i.e. at `.default`, whatever the ambient
+    transparency is (`Lean/Meta/ExprDefEq.lean`, the "Old behavior" branches).
+    - Inside a flagged declaration, test each tactic as
+      `set_option backward.isDefEq.respectTransparency true in with_implicit <tac>`. The
+      tactic-level `set_option … in` accepts a tactic sequence.
+    - For `erw` → `rw`: if the strict `erw` passes and the strict `rw` fails, the flag absorbed
+      the `e`. If the strict `erw` fails as well, the step is entangled with the flag. Keep it in
+      both cases.
+    - In §C18, 25 of 38 dead `erw` were one of these two cases.
+  - **Goal identity.** `set_option pp.all true in trace_state` elides deep subterms as `⋯`, so
+    equal dumps prove nothing.
+    - Compare a structural hash instead: `Expr.hash` of the instantiated target and of every
+      hypothesis type.
+    - When O and D are separate elaborations, close over the context first (`mkForallFVars`),
+      because fvar ids differ.
+    - The dashboard's `sigcheck.lean` hashes `pp.all` strings, which elide as well. The §C18
+      whole-environment check hashed `Expr`s, types and proof-erased values, private
+      declarations included.
 - **The strict-opt-in trap.** `set_option backward.isDefEq.respectTransparency true in` on a
   declaration *shadows* a file-level `false` for exactly that declaration. It caused the last 9
   bump errors and then survived as a dead line for a day. If a decl fails a `rw` whose pattern
@@ -462,6 +508,11 @@ and re-verifies accepted splits per file in combination. Verdicts for sites insi
 gated (`needs-downstream-check`): there the rewrite produces a *term*, and demoting it can
 change that term up to defeq. `run` never touches the tree (scratch copies only); `apply`
 rewrites verified sites and refuses a dirty tree. First full run: §C10.
+**Its acceptance test is compile-only, and that is not enough (§C18).** Inside a declaration
+flagged `respectTransparency false`, a demoted `rw` can match only because the flag unifies
+implicit arguments at default transparency. That moves the `e` into the flag. Before applying a
+verdict in a flagged declaration, re-test it with the flag switched on for that one tactic (§8,
+absorber test).
 
 **`change` is the same pathology, tracked soft.** A `change` restates the goal up to defeq —
 it succeeds silently where the honest fix is `dsimp only [the definitional lemmas]` or a
@@ -2043,6 +2094,102 @@ tested for being load-bearing.
   with `CharacterModule.instModule` or as `AddEquiv`s. A local priority on `instModule` was probed and
   conflicts with the nested double duals.
 
+### C18. Dead debt removed only where nothing absorbs it: 56 of 121 (2026-09-26)
+
+§C17's attribution sweep, run with and without the bump, found 121 items in 21 files that compile
+without their debt regardless of the bump. Edison asked for their removal: "do it cleanly, don't
+remove technical debts with terminal non implicit reducible `exact`s (i.e `with_implicit exact ..`
+don't work) or a million haves and then some `rw`s where `have`s are used to abuse defEq on the
+type of the equations".
+
+- **Standard.**
+  - Allowed edits: delete a flag, delete a `change`/`show`, turn `erw` into `rw`, and the recorded
+    replacement for 7 other items.
+  - No repairs.
+  - An edit is accepted only if it passes the absorber test (Part II §8), both on its own and in
+    the combined final text.
+- **Pipeline.** Everything ran in the clone, and every compile went through a 5-slot machine-wide
+  throttle.
+  1. A tester per file group.
+  2. An adversarial reviewer with a finer, per-tactic wrap.
+  3. A retest with the flag switched on.
+  4. A final gate over all accepted edits: re-insertion demo, strict `rw` plus goal hash, and a
+     diff audit.
+  5. A cold build with a whole-environment hash.
+- **Result.**
+
+  | kind | candidates | removed | kept: hidden defeq | kept: closer needs default anyway | kept: flag absorbs or is entangled | kept: other |
+  |---|---|---|---|---|---|---|
+  | flag deletion | 17 | 17 | | | | |
+  | `change` / `show` | 59 | 29 | 15 | 9 | 5 | 1 (simp args go unused) |
+  | `erw` → `rw` | 38 | 4 | | 8 | 25 | 1 (inside `conv`) |
+  | other | 7 | 6 | 1 (`convert` → `exact`) | | | |
+  | **total** | **121** | **56** | **16** | **17** | **30** | **2** |
+
+  - **Removed per file:**
+
+    | file | removed |
+    |---|---|
+    | Deflation | 15 |
+    | CompleteStandardHomIntertwiner | 9 |
+    | Induced | 9 |
+    | Tate | 7 |
+    | AcyclicResolution | 4 |
+    | ChangeCompat | 3 |
+    | Transfer | 2 |
+    | Corestriction | 2 |
+    | FiniteRepZeroModelTate | 2 |
+    | ContinuousExtensionClass | 1 |
+    | TateGroupCohomologyDelta | 1 |
+    | Shapiro | 1 |
+
+  - **The 17 flags.**
+    - CompleteStandardHomIntertwiner: three `maxHeartbeats 800000` and five
+      `backward.defeqAttrib.useBackward`. The three lemmas now take 122, 33 and 124 of the default
+      200 units, measured at the profiler root on the final text. The docstring's "passes at 800000"
+      is gone.
+    - Induced: eight `respectTransparency`. Four of them sit on the defs `indFunctor`,
+      `indQuotInvOfMap`, `indTensorFirstIso` and `ihomIndLeftIso`. Their type and value hashes are
+      unchanged, so this is the payoff of §C16's `implicit_reducible` tags.
+    - Deflation: one.
+  - **"Other".** A redundant `haveI`, two `.toAddEquiv` hops (syntactically equal `Expr`s),
+    Transfer's `huniv` bridge, and `reflAb*` typed without the explicit `toIntModule` (instance
+    search picks the same instance; hashes equal). TateGroupCohomologyDelta's
+    `rw [Subsingleton.elim …]` became `exact Iso.inv_hom_id _`, which passes `with_implicit`.
+- **Verification.**
+  - Cold build green: 2913 jobs, and the 71 warnings are identical to the baseline by file and
+    message.
+  - Whole-environment `Expr` hash of 3854 declarations (types and proof-erased values, private
+    ones included): 0 changes.
+  - The final gate passed 54 of 56. The other two were `tateSnakeInputHomL₀.comm₁₂/₂₃`. There
+    the deleted `change` was itself default-level, and the `exact` left behind passes
+    `with_implicit` (it fails with the `change`). By the standard, that is clean.
+- **What the first pass missed.**
+  - The whole-block `with_implicit` wrap accepted 17 Tate items. The Tate reviewer showed that 10
+    of them compiled only because the declaration's `respectTransparency false` flag unified
+    implicit arguments at default (Part II §8).
+  - The flag-on retest that followed cut 4 more items in Transfer, 5 in Deflation, 1 in
+    FiniteRepZeroModelTate, 1 in CompleteStandardHomIntertwiner, and 10 in the Shapiro group
+    (tested with the flag from the start).
+  - Goal comparisons made from `pp.all` dumps were void because of elision, and were redone
+    with hashes.
+  - My flag-scope helper repeated §9 trap 2 (§F14).
+- **Pre-existing defeq abuse next to the edits.** Not touched; follow-up.
+  - A `have` restating an equation up to defeq, then used by `rw`:
+    - CompleteStandardHomIntertwiner residual: `hcsC := rfl`, then `rw [hcsC]`;
+    - Induced `isInduced_quotientToCoinvariants_ind`: `hφ_apply`;
+    - AcyclicResolution `seamShortComplex_shortExact`: `hxg`, `hu'`;
+    - Deflation `modifiedHomologyZeroToHomologyZero_mono`: `h2`;
+    - Tate `tateCyclesIsoZero_naturality`: `hstep`;
+    - Transfer: `hDG`/`hDH` (consumed by `erw`), and `hTval`, `he_mk` in `corCosetSum_eq_comp_ver`;
+    - Shapiro `coindResTrace_eq_shCounit`: `hL`, `hmg`.
+  - Default-level `rfl`/`change` closers: Deflation `botLayerCoinvCoeffIso` and
+    `normToInvariants_layer_shift` (and its profinite twin).
+- **Not done.**
+  - The 65 kept items. Each needs a seam, not a deletion: a restated lemma, `@[implicit_reducible]`,
+    or a statement in Mathlib's spelling.
+  - §C10's compile-only `erw` verdicts have not been re-tested with the flag on (Part II §10).
+
 ## D. Infrastructure
 
 - **`CFT/ForMathlib/` — staging for Mathlib-bound declarations** (2026-08-30). A module there
@@ -2295,6 +2442,31 @@ one-liner, not the rule. This is the §F8 pattern: knowledge filed where it does
 **Rule** (Part I §6, now imperative): no cron for progress reports. Arm a `Monitor` that emits
 events and a 180 s heartbeat, confirm the first tick, and stop it at the end. When a rule changes,
 fix every short form of it (index lines, summaries) in the same turn.
+
+### F14. §9 trap 2, a third time, copied from a repo tool (2026-09-26)
+
+For §C18 I wrote `flagscope.py`, a helper that reports whether a declaration carries
+`respectTransparency false`. Its walk up the modifier stack was copied from
+`dashboard/tools/hbprof.py`'s `stack_start`. That function checked a leading `--` before a trailing
+`-/`, which is exactly §9 trap 2 and the §F8 failure.
+
+What went wrong:
+- On declarations whose docstring ends in `-- blueprint.tex … -/`, the walk stopped inside the
+  docstring and reported "unflagged".
+- 3 CompleteStandardHomIntertwiner/Induced declarations and 9 of Shapiro's candidate declarations
+  were misreported, so the flag-on test (Part II §8) would have been skipped for them.
+- A reviewer who read the stacks by hand caught it. The Shapiro tester was told mid-run.
+- `hbprof.py` itself had the same defect. Its profiler lines would have landed inside such
+  docstrings.
+
+**Why:** §F8's rule ("the guard belongs in the tool") had been applied to the tools that were
+written then. `hbprof.py` came later and was never checked against §9. Copying it copied the bug.
+
+**Rule:**
+- `hbprof.py` now checks `-/` first, with a comment citing §9.
+- Before a helper that parses Lean structure is given to agents, run it against a hand-read sample
+  that includes a `-- blueprint.tex … -/` docstring tail (§2.4).
+- Copying a walker counts as writing one: check it against §9 first.
 
 ---
 

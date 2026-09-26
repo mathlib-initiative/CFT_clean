@@ -688,8 +688,6 @@ noncomputable def tateCohomologyNegOneIso (A : Rep k G) :
     tateCohomology A (-1) ≅ kernel (tateH0Norm A) :=
   haveI : Mono (ModuleCat.ofHom A.ρ.invariants.subtype) :=
     (ModuleCat.mono_iff_injective _).2 (Submodule.injective_subtype _)
-  haveI : Mono (ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv) :=
-    mono_comp _ _
   (tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp) ≪≫
     (tateSC1 A).homologyIsoKernelDesc ≪≫
     kernelIsoOfEq (tateDescEq A) ≪≫
@@ -1159,7 +1157,7 @@ lemma tateCohomologyIsoNormQuotient_hom_naturality {A B : Rep k G} (φ : A ⟶ B
   -- `cokernel.mapIso` factor.
   erw [reassoc_of% (cokernelMapIso_tateSC0_naturality φ)]
   -- `cokernelEpiComp` factor.
-  erw [reassoc_of% (cokernelEpiComp_tateAlpha0_naturality φ)]
+  rw [reassoc_of% (cokernelEpiComp_tateAlpha0_naturality φ)]
   -- Final `cokernelTateToNorm0` factor, in the inverse direction.
   have htail : cokernel.map (normCoinvariantsToInvariants A) (normCoinvariantsToInvariants B)
         ((Rep.coinvariantsFunctor k G).map φ) ((Rep.invariantsFunctor k G).map φ)
@@ -1448,16 +1446,8 @@ noncomputable def tateSnakeInputHomL₀ {S : ShortComplex (Rep k G)} (hS : S.Sho
   τ₃ := tateH0ToTateZero S.X₃
   -- Naturality of `tateH0ToTateZero` along `S.f` / `S.g`; see foundations-16-1-4-1.
   comm₁₂ := by
-    change tateH0ToTateZero S.X₁
-        ≫ HomologicalComplex.homologyMap ((tateComplexFunctor k G).map S.f) 0
-      = HomologicalComplex.homologyMap ((cochainsFunctor k G).map S.f) 0
-        ≫ tateH0ToTateZero S.X₂
     exact (tateH0ToTateZero_naturality S.f).symm
   comm₂₃ := by
-    change tateH0ToTateZero S.X₂
-        ≫ HomologicalComplex.homologyMap ((tateComplexFunctor k G).map S.g) 0
-      = HomologicalComplex.homologyMap ((cochainsFunctor k G).map S.g) 0
-        ≫ tateH0ToTateZero S.X₃
     exact (tateH0ToTateZero_naturality S.g).symm
 
 /-- **Snake-input morphism, third column (homology at degree `1`).** For a short
@@ -1793,7 +1783,7 @@ noncomputable def cokernelTateH0NormTrivialIsoZMod (G : Type) [Group G] [Finite 
     · rintro ⟨c, rfl⟩; exact ⟨c, by ring⟩
   have hzmod : (ℤ ⧸ LinearMap.range mulN.hom) ≃ₗ[ℤ] ZMod n :=
     (Submodule.quotEquivOfEq _ _ hrange).trans
-      (Int.quotientSpanNatEquivZMod n).toAddEquiv.toIntLinearEquiv
+      (Int.quotientSpanNatEquivZMod n).toIntLinearEquiv
   exact hcok1 ≪≫ cokernel.mapIso _ mulN hcoinv.toModuleIso hinv.toModuleIso hsq ≪≫
     ModuleCat.cokernelIsoRangeQuotient mulN ≪≫ hzmod.toModuleIso
 
@@ -1847,7 +1837,7 @@ theorem cokernelTateH0NormTrivialIsoZMod_apply (G : Type) [Group G] [Finite G]
   let hzmod : (ℤ ⧸ LinearMap.range ((ModuleCat.ofHom ((Nat.card G : ℤ) • LinearMap.id)).hom))
       ≃ₗ[ℤ] ZMod (Nat.card G) :=
     (Submodule.quotEquivOfEq _ _ hrange).trans
-      (Int.quotientSpanNatEquivZMod (Nat.card G)).toAddEquiv.toIntLinearEquiv
+      (Int.quotientSpanNatEquivZMod (Nat.card G)).toIntLinearEquiv
   have hcomp : Limits.cokernel.π (tateH0Norm (Rep.trivial ℤ G ℤ)) ≫
       (cokernelTateH0NormTrivialIsoZMod G).hom
       = (groupCohomology.H0Iso (Rep.trivial ℤ G ℤ)).hom ≫ hinv.toModuleIso.hom ≫
@@ -2175,7 +2165,7 @@ lemma tateCyclesIsoZero_naturality {A B : Rep k G} (φ : A ⟶ B) :
   rw [← cancel_mono (ModuleCat.ofHom B.ρ.invariants.subtype),
     Category.assoc, tateCyclesIsoZero_hom_subtype, ← Category.assoc,
     HomologicalComplex.cyclesMap_i, Category.assoc]
-  erw [hstep]
+  rw [hstep]
   exact hrhs.symm
 
 end CFT.Foundations

@@ -65,7 +65,7 @@ lemma restrictionXIso_inv_hom {C ι ι' : Type*} [Category C] [Limits.HasZeroMor
     {c : ComplexShape ι} {c' : ComplexShape ι'} (e : c.Embedding c') [e.IsRelIff]
     (K : HomologicalComplex C c') {i : ι} {i' : ι'} (p q : e.f i = i') :
     (K.restrictionXIso e p).inv ≫ (K.restrictionXIso e q).hom = 𝟙 _ := by
-  rw [Subsingleton.elim p q, Iso.inv_hom_id]
+  exact Iso.inv_hom_id _
 
 /-- Naturality of `CochainComplex.ConnectData.restrictionGEIso` with respect to
 `CochainComplex.ConnectData.map`: the restriction to degrees `≥ 0` of the connecting chain map

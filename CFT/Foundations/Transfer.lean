@@ -339,11 +339,6 @@ theorem corCosetSum_eq_comp_ver {M : Type*} [CommGroup M] (H : Subgroup G)
   unfold Subgroup.leftTransversals.diff
   simp only []
   rw [map_prod]
-  -- Align the transfer product's `Fintype` instance with the ambient one.
-  have huniv : @Finset.univ (G ⧸ H) H.fintypeQuotientOfFiniteIndex
-      = @Finset.univ (G ⧸ H) _ :=
-    congrArg (fun i => @Finset.univ (G ⧸ H) i) (Subsingleton.elim _ _)
-  rw [huniv]
   -- Reindex the transfer product (over `G ⧸ H`) by the coset bijection `e`.
   refine Fintype.prod_equiv e _ _ fun c => ?_
   -- The key coset identity behind the matchup.
@@ -520,8 +515,7 @@ composes (`∘ₗ`) with the `CharacterModule.dual` legs — which also present 
 double dual with the default instance — without hitting the
 `AddCommGroup.toIntModule` vs `CharacterModule.instModule` diamond. -/
 private noncomputable def reflAb (X : Type) [AddCommGroup X] [Finite X] :
-    @LinearMap ℤ ℤ _ _ (RingHom.id ℤ) X (CharacterModule (CharacterModule X)) _ _ _
-      (AddCommGroup.toIntModule (CharacterModule (CharacterModule X))) :=
+    X →ₗ[ℤ] CharacterModule (CharacterModule X) :=
   (AddMonoidHom.eval : X →+ CharacterModule (CharacterModule X)).toIntLinearMap
 
 @[simp] private theorem reflAb_apply (X : Type) [AddCommGroup X] [Finite X] (b : X)
@@ -536,15 +530,12 @@ private theorem reflAb_bijective (X : Type) [AddCommGroup X] [Finite X] :
 /-- `reflAb` promoted to a `ℤ`-linear equivalence carrying the default
 (`AddCommGroup.toIntModule`) double-dual module. -/
 private noncomputable def reflAbEquiv (X : Type) [AddCommGroup X] [Finite X] :
-    @LinearEquiv ℤ ℤ _ _ (RingHom.id ℤ) (RingHom.id ℤ) _ _ X
-      (CharacterModule (CharacterModule X)) _ _ _
-      (AddCommGroup.toIntModule (CharacterModule (CharacterModule X))) :=
+    X ≃ₗ[ℤ] CharacterModule (CharacterModule X) :=
   LinearEquiv.ofBijective (reflAb X) (reflAb_bijective X)
 
 /-- Inverse of `reflAb`, presented with the default double-dual module. -/
 private noncomputable def reflAbInv (X : Type) [AddCommGroup X] [Finite X] :
-    @LinearMap ℤ ℤ _ _ (RingHom.id ℤ) (CharacterModule (CharacterModule X)) X _ _
-      (AddCommGroup.toIntModule (CharacterModule (CharacterModule X))) _ :=
+    CharacterModule (CharacterModule X) →ₗ[ℤ] X :=
   (reflAbEquiv X).symm.toLinearMap
 
 @[simp] private theorem reflAbInv_reflAb (X : Type) [AddCommGroup X] [Finite X]

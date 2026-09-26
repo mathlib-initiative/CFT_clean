@@ -204,11 +204,7 @@ out in the single strictly-smaller Hom ↔ tensor-coinvariants generator duality
 -- here: `erw [hseam2]` now discharges the `hmor` goal directly (the previously-needed trailing
 -- `rfl` became `No goals to be solved`).  See ELABORATION.md; this is the precondition the
 -- remaining generator-duality reduction is intended to be built under.
--- `maxHeartbeats 800000`: whnf on the giant `Ind C` induced object is a genuine cost, not a loop
--- (ELABORATION.md meta-rule: passes at 800000, TRANSPORT-API has no packaged form for this seam).
-set_option maxHeartbeats 800000 in
 -- Naming `(tateComplexConnectData (Ind C)).homologyIsoNeg` forces `whnf` on `Ind C`.
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 omit [Finite ↥K] [DecidableEq ↥K] in
 /-- **Ind-side `csC` normalization (session 7 seam lemma, ELABORATION.md technique 1).**
@@ -239,12 +235,7 @@ theorem completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg :
     ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id,
     HomologicalComplex.homologyMap_id, Category.id_comp]
 
--- `maxHeartbeats 800000`: whnf on the giant `Coind C` coinduced object is a genuine cost, not a
--- loop (ELABORATION.md meta-rule: mirrors the Ind-side seam lemma above; TRANSPORT-API has no
--- packaged form for this seam).
-set_option maxHeartbeats 800000 in
 -- Naming `(tateComplexConnectData (Coind C)).homologyIsoNeg` forces `whnf` on `Coind C`.
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 omit [Finite ↥K] [DecidableEq ↥K] in
 /-- **Coind-side `csC` normalization (session 10 seam lemma, ELABORATION.md technique 1).**
@@ -263,8 +254,7 @@ ConnectData `homologyMap_map_of_eq_neg_succ` peel (session 8/9 plan step (2)) co
 
 Like the Ind-side lemma it *owns* the `whnf` cost of naming
 `(tateComplexConnectData (Coind C)).homologyIsoNeg 1 (-2)` on the giant coinduced object
-`Coind C = coind K.subtype (res K.subtype A)` (storms past default 200000-hb `whnf`, passes at
-800000); the identity itself is a pure cancellation of
+`Coind C = coind K.subtype (res K.subtype A)`; the identity itself is a pure cancellation of
 `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) -/
 theorem completeStandardHomComplexIsoGroupHomology_coind_hom_eq_homologyIsoNeg :
@@ -280,7 +270,6 @@ theorem completeStandardHomComplexIsoGroupHomology_coind_hom_eq_homologyIsoNeg :
     ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id,
     HomologicalComplex.homologyMap_id, Category.id_comp]
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Generic degree-1 chains peel of `completeStandardHomComplexIsoGroupHomology`.**
 
@@ -374,16 +363,7 @@ theorem tateStdHomInv_homologyIsoNeg_eq_chains
   rw [Iso.inv_hom_id_assoc, ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id,
     HomologicalComplex.homologyMap_id, Category.comp_id]
 
--- `maxHeartbeats 800000`: elaborating the giant
--- `Coind C = coind K.subtype (res K.subtype A)` object
--- inside `crossConnectFK`/`csHomComplexHomologyIsoNeg` triggers a genuine (non-loop) `whnf` cost on
--- the coinduced carrier (ELABORATION.md meta-rule; TRANSPORT-API has no packaged form for this
--- seam).  The cost is paid ONCE here and quarantined, so the residual theorem below consumes this
--- bridge by a single `rw` against already-elaborated goal terms (no fresh storm) — the
--- `midPush'`/`outerPush'` precedent.
-set_option maxHeartbeats 800000 in
 -- Naming `crossConnectFK` forces `whnf` on the giant coinduced object `Coind C`.
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **ConnectData collapse + reindex-cancellation bridge (intertwiner Step-5 reduction core).**
@@ -473,7 +453,6 @@ theorem crossResolutionBridge_homologyIsoNeg_bridge (hm : (-2 : ℤ) = -(1 + 1 :
 -- no packaged form for this seam), paid once here.
 set_option maxHeartbeats 800000 in
 -- The Step-5 `rw`/`refine` unification runs `isDefEq` against the giant `Coind C` object.
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
 /-- **Hom ↔ tensor duality core (residual after eliminating factor `a`).**
@@ -560,7 +539,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
               (CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution
                 (k := k) (G := G) K)).inv) := by
     rw [homologyMap_crossResolutionBridge, Category.assoc]
-    erw [homologyMap_completeStdComparisonOpMapRev_eq_homologyIsoOp_hom]
+    rw [homologyMap_completeStdComparisonOpMapRev_eq_homologyIsoOp_hom]
     erw [hseam2]
   erw [hmor]
   -- Step 4 (factor c, change of resolution): reconcile the LHS trailing

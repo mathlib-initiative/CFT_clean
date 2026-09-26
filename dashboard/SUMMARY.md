@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-09-25** at `ba78be4` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-09-26** at `4d2e61e` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,17 +8,16 @@ Generated **2026-09-25** at `ba78be4` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 678 | 80 |
-| respectTransparency | 393 | 81 |
-| erw | 335 | 44 |
+| change *(soft)* | 652 | 80 |
+| respectTransparency | 384 | 81 |
+| erw | 331 | 43 |
 | linter | 18 | 8 |
-| maxHeartbeats | 11 | 5 |
+| maxHeartbeats | 8 | 5 |
 | maxRecDepth | 6 | 6 |
-| defeqAttrib | 5 | 1 |
 | sorry | 2 | 2 |
-| **total (strict)** | **770** | **86** |
+| **total (strict)** | **749** | **86** |
 
-Severity: 2 critical · 402 medium · 366 low · 678 soft
+Severity: 2 critical · 385 medium · 362 low · 652 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -44,19 +43,18 @@ whole module — so `file-level` is the column that tracks progress.
 
 ## Deliberate sorries
 
-- [CompleteStandardHomIntertwiner.lean:975](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L975) `completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual` — One of the repo's two deliberate sorries (the --wfail blockers). The missing content is the pure degree-1 Hom ↔ tensor-coinvariants generator duality (task p15-
-- [ExtensionClassification.lean:1655](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ExtensionClassification.lean#L1655) `nonempty_continuousNormalizedSection_of_finite_kernel` — One of the repo's two deliberate sorries: case (2) of the extension-classification remark needs that a continuous surjection of profinite groups with finite ker
+- [CompleteStandardHomIntertwiner.lean:954](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L954) `completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual` — One of the repo's two deliberate sorries (the --wfail blockers). The missing content is the pure degree-1 Hom ↔ tensor-coinvariants generator duality (task p15-
+- [ExtensionClassification.lean:1656](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ExtensionClassification.lean#L1656) `nonempty_continuousNormalizedSection_of_finite_kernel` — One of the repo's two deliberate sorries: case (2) of the extension-classification remark needs that a continuous surjection of profinite groups with finite ker
 
-## Quick wins — 7 items worth a plain removal test
+## Quick wins — 6 items worth a plain removal test
 
 | site | option | declaration |
 |---|---|---|
 | [CorestrictionTransfer.lean:208](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CorestrictionTransfer.lean#L208) | `unusedSectionVars false` | `include` |
-| [Induced.lean:1295](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L1295) | `unusedFintypeInType false` | `isInduced_biprod` |
+| [Induced.lean:1283](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/Induced.lean#L1283) | `unusedFintypeInType false` | `isInduced_biprod` |
 | [CompleteResolutionTateBridgeGroupIsoRelabel.lean:133](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteResolutionTateBridgeGroupIsoRelabel.lean#L133) | `unusedDecidableInType false` | `completeStandardHomComplex_d_apply` |
 | [ShapiroStdChangeOfGroup.lean:115](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ShapiroStdChangeOfGroup.lean#L115) | `maxRecDepth 4000` | `stdChangeOfGroupChainMap_lifts_id` |
-| [CompleteStandardHomIntertwiner.lean:283](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L283) | `useBackward true` | `completeStandardHomComplexIsoGroupHomology_hom_eq_chains` |
-| [CompleteStandardHomIntertwiner.lean:284](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L284) | `respectTransparency false` | `completeStandardHomComplexIsoGroupHomology_hom_eq_chains` |
+| [CompleteStandardHomIntertwiner.lean:273](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L273) | `respectTransparency false` | `completeStandardHomComplexIsoGroupHomology_hom_eq_chains` |
 | [TateResCorBridge.lean:488](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/TateResCorBridge.lean#L488) | `maxRecDepth 4000` | `tateCoindStd_barShapiro_opcyclesSeam_component` |
 
 ## Fix order — set_option debt, bottom-up by dependency level
@@ -66,7 +64,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
 | 0 | `Foundations.StandardResolution` | 7 | 85 | — |
-| 0 | `Foundations.Tate` | 57 | 83 | — |
+| 0 | `Foundations.Tate` | 55 | 83 | — |
 | 0 | `Foundations.IhomShortExact` | 10 | 73 | — |
 | 0 | `Foundations.CompleteResolutionComparison` | 15 | 54 | — |
 | 0 | `Foundations.DiagonalHomEquivComp` | 6 | 49 | — |
@@ -84,7 +82,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 0 | `Foundations.ShapiroIndIsoFold` | 1 | 2 | — |
 | 0 | `Foundations.InvariantsIhom` | 2 | 1 | — |
 | 1 | `Foundations.CompleteResolutionSeam` | 5 | 69 | StandardResolution |
-| 1 | `Foundations.Induced` | 32 | 63 | Tate |
+| 1 | `Foundations.Induced` | 23 | 63 | Tate |
 | 1 | `Foundations.DualStandardComplexDifferential` | 2 | 54 | StandardResolution, IhomShortExact |
 | 1 | `Foundations.TateGroupIso` | 11 | 41 | Tate |
 | 1 | `Foundations.TateConnectingReprNeg` | 17 | 5 | Tate |
@@ -93,13 +91,13 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 …and 73 more modules (see the dashboard).
 
-## erw defeq bridges — 335 sites in 44 files
+## erw defeq bridges — 331 sites in 43 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
 | module | erw rewrites |
 |---|---:|
-| `Foundations.Tate` | 35 |
+| `Foundations.Tate` | 33 |
 | `Foundations.Transfer` | 32 |
 | `Foundations.Shapiro` | 22 |
 | `Foundations.TateCorHomComplexRelabel` | 22 |

@@ -935,7 +935,6 @@ theorem coindResTrace_eq_shCounit (B : Rep k G) (H : Subgroup G) [Finite G]
     (QuotientGroup.quotientRightRelEquivQuotientLeftRel H).symm with he
   have heq : ∀ q : G ⧸ H, e q = Quotient.mk'' ((q.out : G)⁻¹) := by
     intro q
-    change (QuotientGroup.quotientRightRelEquivQuotientLeftRel H).symm q = _
     conv_lhs => rw [← Quotient.out_eq' q]
     rfl
   -- term-by-term identity after reindexing along `e`

@@ -148,8 +148,6 @@ lemma chainCarrierEquiv_comm_d (n : ℕ)
         map_zsmul, chainCarrierEquiv_single]
       congr 2
       -- the reindexed `contractNth` argument transports along the monoid hom
-      change (⇑((modelGroupEquiv Γ).subgroupMap H)) ∘ (Fin.contractNth j (· * ·) g)
-         = Fin.contractNth j (· * ·) ((⇑((modelGroupEquiv Γ).subgroupMap H)) ∘ g)
       exact Fin.comp_contractNth (· * ·) (· * ·)
         (fun x y => map_mul ((modelGroupEquiv Γ).subgroupMap H) x y) j g
 
@@ -188,7 +186,7 @@ lemma tateNorm_comm (x : (inhomogeneousChains (Rep.res H.subtype A)).X 0) :
     exact (map_zero _).symm
   | add p q hp hq =>
     rw [map_add]
-    erw [map_add]
+    rw [map_add]
     rw [map_add, map_add, hp, hq]
   | single g a =>
     funext g₀

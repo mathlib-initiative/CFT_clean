@@ -9,11 +9,6 @@ import CFT.Foundations.CompleteResolutionInstancesRestricted
 import CFT.Foundations.CompleteResolutionComparison
 import Mathlib.Algebra.Homology.Additive
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the explicit subgroup-inclusion comparison chain map on the standard complexes
 
@@ -49,6 +44,11 @@ This mirrors the STRUCTURE of `CFT/Foundations/CorestrictionBar.lean`
   (Mathlib `RepresentationTheory/Rep/Res.lean`).
 * `CFT.Foundations.restrictedStandardComplex` (`RestrictedStandardComplex.lean`).
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Finsupp Rep
 

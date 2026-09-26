@@ -13,8 +13,6 @@ import Mathlib.Data.ZMod.QuotientRing
 import CFT.Foundations.CochainComplex
 import CFT.HomologicalAlgebra.HomologyIsoSc
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: Tate cohomology `Ĥⁿ(G, A)` and the Tate long exact sequence
 
@@ -66,6 +64,8 @@ Per `skeleton.md`, both nodes are `reuse` over
 We do **not** re-define the Tate complex, the norm map, or the connecting
 homomorphism here.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupCohomology groupHomology
 

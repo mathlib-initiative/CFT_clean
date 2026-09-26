@@ -6,10 +6,6 @@ injectivity.
 import CFT.Foundations.DimensionShift
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Whole-group homology dimension shift `δ^p` over `G`
 
@@ -55,6 +51,10 @@ the cohomology `cancel_epi`.  See the module's `shiftDownIter_δ_G_mono`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10); foundations:dim-shift;
 --   profinite-cohom:functor-limit (b)
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Limits
 

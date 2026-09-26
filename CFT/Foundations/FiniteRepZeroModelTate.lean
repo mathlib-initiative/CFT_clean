@@ -6,10 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.FiniteRepZeroModelCochain
 import CFT.Foundations.Tate
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: cross-universe Tate-complex `LinearEquiv` and Tate-cohomology transfer
 for the Type-0 `ℤ`-model (Deliverables B (Tate) + C (Tate) + final bundle)
@@ -42,6 +38,10 @@ so the `k → ℤ` and universe transfer combine as in the cochain case.
 Deliverables B (Tate) + C (Tate) + final bundle of
 `class-formations-un-residual-source-layer-cohtrivial-1-1-3-2`.
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupCohomology groupHomology
 

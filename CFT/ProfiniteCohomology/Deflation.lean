@@ -24,8 +24,6 @@ import Mathlib.CategoryTheory.Linear.Basic
 import Mathlib.Algebra.Homology.HomologicalComplex
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Part 7: deflation build pieces (coefficient norm and coinflation on homology)
 
@@ -73,6 +71,8 @@ specialising `G := G/V`, `A := Rep.quotientToInvariants A V`, `U := U/V`; the bl
 * `groupHomology.coinfNatTrans` / `groupHomology.map`
   (`.../GroupHomology/Functoriality.lean`) for coinflation on homology.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation
 

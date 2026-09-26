@@ -1,6 +1,6 @@
 {
   "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
-  "updated": "2026-09-23",
+  "updated": "2026-09-26",
   "aliases": [],
   "not_aliases": [
     {
@@ -145,6 +145,24 @@
       "commit": "87513ba",
       "date": "2026-09-18",
       "note": "PR #16: les_δ_δ_anticomm loses its respectTransparency flag and `change`; 3×3 anticommutativity restated via `ShortComplex.transpose`; the all-degree δ-representative ladder staged in CFT/ForMathlib; Foundations/LongExactSequence.lean at zero `have`s"
+    },
+    {
+      "label": "dead debt removed cleanly",
+      "commit": "c6bbb3e",
+      "date": "2026-09-26",
+      "note": "PR #19: 56 of 121 dead items removed under the with_implicit standard (17 flags, 29 change/show, 4 erw rewrites, 6 others); Rep.hV2 priority staged"
+    },
+    {
+      "label": "Mathlib 8de4fb72 bump",
+      "commit": "c9a8f0a",
+      "date": "2026-09-26",
+      "note": "v4.35.0-rc3 + Mathlib 8de4fb7272 (picks up #44219, #44191); Rep.hV2 staging retired since #44219 landed; counts flat"
+    },
+    {
+      "label": "post-bump sweep",
+      "commit": "aa5ddfa",
+      "date": "2026-09-26",
+      "note": "PR #19: whole-tree sweep of flags, erw and change/show; 47 more dead items (2 flags, 24 erw rewrites, 29 change/show), none freed by the bump"
     }
   ]
 }

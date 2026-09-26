@@ -7,10 +7,6 @@ import CFT.Foundations.CompleteStandardComplex
 import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexGroupIso
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: group-relabel chain iso of the complete standard resolution
 
@@ -43,6 +39,10 @@ the `e`-transport of the `G₂`-seam (`relabelCompleteSeamSquare`).
 Direction: transport of side `G₂` to side `G₁`, matching the two half relabel
 isos and the direction the complete-resolution comparison consumes.
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

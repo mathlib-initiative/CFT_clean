@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.ProfiniteCohomology.Deflation
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: degree-`(-1)` (H₀-homology) transport of the compatible-pair Tate iso
 
@@ -40,6 +38,8 @@ Consumed by the restricted H₀ bridge `class-formations-2-1-3-1-2-2-1-2-1-3-1-2
 to connect `restrictedDeflationHomologyLE … 0` (landing over `(G/V)/Q`) to full H₀
 over `G/U` through the restricted third-isomorphism `restrictedInfTransTateIso`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open CFT.ProfiniteCohomology

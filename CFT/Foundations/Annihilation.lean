@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.TateChangeOfGroup
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: annihilation by the index and prime-to-order vanishing
 
@@ -41,6 +39,8 @@ The proofs rest on the corestriction/restriction index identity
 `cor ∘ res = [G:U]` in the ordinary range (`foundations:cor-res`) and its Tate
 extension to all `n ∈ ℤ` (`foundations:tate-cor-res`).
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 

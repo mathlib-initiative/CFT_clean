@@ -6,10 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.GroupCohomologyIsoComparison
 import CFT.Foundations.CompleteStandardBarComparison
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # `groupCohomologyIso` comparison for the standard vs bar resolution of `k` over `H`
 
@@ -42,6 +38,10 @@ Tate–Shapiro/`coindIso` identification
 Blueprint: `foundations:shapiro` (Prop. 1.13); `foundations:tate-cor-res`
 (Prop. 1.20); `foundations:tate-def` (Def. 1.11).
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Limits Opposite
 

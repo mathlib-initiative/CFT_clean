@@ -18,8 +18,6 @@ import Mathlib.RepresentationTheory.Rep.Res
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
 import CFT.ProfiniteCohomology.TateCohomologyZero
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: restriction and corestriction over the complete standard resolution
 
@@ -96,6 +94,8 @@ The chain-level operators of `foundations:tate-cor-res` are then:
   four properties (`cor∘res=[G:H]`, `res∘cor=N_{G/H}`, `n≥1` agreement,
   `δ`-commuting), built from the operators here.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation
 

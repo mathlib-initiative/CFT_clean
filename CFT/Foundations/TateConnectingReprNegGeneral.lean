@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.TateConnectingReprNeg
 import CFT.Foundations.TateNegModel
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Seam-shifted complete-resolution cochain at general negative degree
 
@@ -47,6 +45,8 @@ The cocycle property `IsCompleteResolutionCocycle S.X₁ n x'` and the class-lev
 blueprint.tex `cup:tate-explicit` (Prop. 2.14, case `p ≤ -2`);
 `foundations:dim-shift`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits
 

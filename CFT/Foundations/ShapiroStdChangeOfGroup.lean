@@ -7,11 +7,6 @@ import CFT.Foundations.ShapiroGlue
 import CFT.Foundations.SubtypeBarComparison
 import CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the std-side change-of-group comparison chain map
 
@@ -47,6 +42,11 @@ homology square.
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13), foundations:restr-complete (Lemma 1.19)
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Finsupp
 

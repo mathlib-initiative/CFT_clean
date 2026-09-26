@@ -7,8 +7,6 @@ import CFT.Foundations.TateGroupCohomologyDelta
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Comparison of the Tate connecting map with `groupHomology.δ`
 
@@ -33,6 +31,8 @@ from the general restriction/`δ` compatibility
 `CFT.Foundations.restrictionShortExact_δ_restrictionHomologyIso` together with
 naturality of the snake connecting map (`δ_naturality`).
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupHomology
 

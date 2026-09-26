@@ -7,8 +7,6 @@ import CFT.Foundations.ShapiroResidual
 import CFT.Foundations.TateChangeOfGroup
 import CFT.Foundations.CorestrictionTransferAssembly
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: Tate ↔ ordinary restriction/corestriction bridges (Prop. 1.20)
 
@@ -34,6 +32,8 @@ first module in the chain that sees both `tateSh_hom_comp_iso` and the chain-lev
 statements are byte-identical to their previous homes and every consumer merely picks
 up this module by import.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 namespace CFT.Foundations
 

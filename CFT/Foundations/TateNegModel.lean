@@ -15,8 +15,6 @@ import Mathlib.RepresentationTheory.Coinvariants
 import Mathlib.RepresentationTheory.Rep.Iso
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: value-function model of negative-degree complete-resolution cochains
 
@@ -55,6 +53,8 @@ term as `CFT.Foundations.dualStandardComplexValueEquiv`.
     Rep.EquivariantValueFun A (Fin (n+1) → G)` — the value-function description of
   a negative-degree `-(n+1)` complete-resolution cochain.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Finsupp
 

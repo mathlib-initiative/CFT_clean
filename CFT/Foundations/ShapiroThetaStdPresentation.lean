@@ -8,8 +8,6 @@ import CFT.Foundations.ShapiroHomologyIsoOpCancelUp
 import CFT.Foundations.ShapiroNaturalityCore
 import CFT.Foundations.ShapiroRestrictedHomConnectData
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: `ThetaStd` ℤ/complete-standard presentation bridge
 
@@ -73,6 +71,8 @@ restricted analogue of `csHomComplexHomologyIsoPos`.  That reindex is shared wit
 the `barCmpLift` leg's ℕ form (parent piece (2), `…-2`), so it is inserted at the
 seam by the residual assembly rather than here.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Opposite
 

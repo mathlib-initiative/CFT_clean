@@ -5,10 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.StandardBarGroupHomologyIso
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Degree-1 standard-vs-bar resolution agreement on `H₁((Res P)_K)` (class level)
 
@@ -48,6 +44,10 @@ projective resolutions and their `coinvariantsTensor` homology at degree `1`.
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:tate-def (Def. 1.11)
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

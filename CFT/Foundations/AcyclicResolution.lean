@@ -21,10 +21,6 @@ import Mathlib.Algebra.Homology.QuasiIso
 import Mathlib.RepresentationTheory.Homological.Resolution
 import CFT.Foundations.TotalComplexAssembly
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: cohomology from an acyclic resolution (ordinary range)
 
@@ -66,6 +62,10 @@ the `Yᵐ`:
 `δ : H¹(G, Kⁿ⁻¹) ≅ H²(G, Kⁿ⁻²) ≅ ⋯ ≅ Hⁿ(G, A)`, while `H¹(G, Yⁿ⁻¹) = 0` forces
 `H¹(G, Kⁿ⁻¹) = coker((Yⁿ⁻¹)ᴳ → (Kⁿ)ᴳ) = Hⁿ((Y•)ᴳ)`.
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory ShortComplex CategoryTheory.Limits
 

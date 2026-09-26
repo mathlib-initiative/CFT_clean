@@ -12,8 +12,6 @@ import CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel
 import CFT.Foundations.TateCorRestrictedRelabel
 import CFT.Foundations.TateCorHomComplexRelabel
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: naturality of the Tate corestriction under group relabeling
 
@@ -46,6 +44,8 @@ above (subgroup relabeling on the left edge `e'`, ambient relabeling on the righ
 edge `e`); this is the same content as, but the type-correct form of, the square
 displayed in the task description.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation
 

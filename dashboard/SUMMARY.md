@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-09-26** at `c9a8f0a` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-09-26** at `aa5ddfa` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -40,6 +40,9 @@ whole module — so `file-level` is the column that tracks progress.
 | **erw counted per rewrite** — PR #15: each `erw [a, b]` now counts per rewrite (352), 221 of them proved demotable to `rw`; `change` tracked as soft debt | 2026-08-31 | 492 | 0 | 352 | 2 | 716 |
 | **Mathlib 2ff8073d bump** — v4.34.0-rc2 + Mathlib 2ff8073df352 (picks up #42894); QuotientGroup staging retired since #43221 landed; counts flat | 2026-09-14 | 492 | 0 | 352 | 2 | 716 |
 | **δ-ladder staged, LES golfed** — PR #16: les_δ_δ_anticomm loses its respectTransparency flag and `change`; 3×3 anticommutativity restated via `ShortComplex.transpose`; the all-degree δ-representative ladder staged in CFT/ForMathlib; Foundations/LongExactSequence.lean at zero `have`s | 2026-09-18 | 491 | 0 | 352 | 2 | 715 |
+| **dead debt removed cleanly** — PR #19: 56 of 121 dead items removed under the with_implicit standard (17 flags, 29 change/show, 4 erw rewrites, 6 others); Rep.hV2 priority staged | 2026-09-26 | 416 | 0 | 331 | 2 | 652 |
+| **Mathlib 8de4fb72 bump** — v4.35.0-rc3 + Mathlib 8de4fb7272 (picks up #44219, #44191); Rep.hV2 staging retired since #44219 landed; counts flat | 2026-09-26 | 416 | 0 | 331 | 2 | 652 |
+| **post-bump sweep** — PR #19: whole-tree sweep of flags, erw and change/show; 47 more dead items (2 flags, 24 erw rewrites, 29 change/show), none freed by the bump | 2026-09-26 | 414 | 0 | 307 | 2 | 626 |
 
 ## Deliberate sorries
 

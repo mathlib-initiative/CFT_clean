@@ -9,10 +9,6 @@ import CFT.Foundations.CompleteStandardComplexFree
 import CFT.Foundations.CompleteResolutionSeamExact
 import CFT.Foundations.CompleteStandardComplexContractible
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the complete standard resolution as a `CompleteResolution` term
 
@@ -48,6 +44,10 @@ that does not yet exist as an exposed object) is deferred to
 * `CFT.Foundations.completeStandardResolution k H : CompleteResolution k H` — the
   complete standard resolution `X_•(H)` packaged as a `CompleteResolution`.
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

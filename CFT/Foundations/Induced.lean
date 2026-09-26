@@ -22,8 +22,6 @@ import Mathlib.LinearAlgebra.TensorProduct.Pi
 import CFT.Foundations.CochainComplex
 import CFT.Foundations.Tate
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: induced / coinduced modules `Ind_G(A)` and `Ind^H_G(A)`
 
@@ -80,6 +78,8 @@ modules under restriction to a subgroup and under finite direct sums need only
 (co)homology, Tate cohomology, or the tensor product / internal Hom of `Rep k G` needs
 `[CommRing k]`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

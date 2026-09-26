@@ -35,8 +35,6 @@ import Mathlib.CategoryTheory.Abelian.Injective.Basic
 import Mathlib.CategoryTheory.Abelian.Exact
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: dimension shifting — the modules `A_p`, `A₋p`, `I_G`, `J_G`
 
@@ -87,6 +85,8 @@ weakest assumptions each part needs:
 The only `ℤ`-specific content is the character module `ℚ/ℤ` (`QZMod`) and its
 injectivity, and the `p`-torsion lemmas `pSMul_*`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits
 

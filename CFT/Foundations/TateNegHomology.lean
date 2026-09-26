@@ -7,8 +7,6 @@ import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.Foundations.Tate
 import CFT.Foundations.TateNegModel
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: negative-degree complete-resolution homology object
 
@@ -38,6 +36,8 @@ The relevant complex is `CFT.Foundations.dualStandardComplexHomComplex A`
   (Mathlib `tateComplex.evalNeg` / `tateComplex_d_neg`), the concrete chain-level
   anchor for the point-2 homology iso.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

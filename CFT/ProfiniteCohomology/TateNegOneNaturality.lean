@@ -7,8 +7,6 @@ import CFT.ProfiniteCohomology.ModifiedHomologyZero
 import CFT.ProfiniteCohomology.TateCohomologyZeroNat
 import CFT.Foundations.TateGroupIso
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Part 7: Degree `-1` naturality of the compatible-pair Tate change-of-group iso
 
@@ -37,6 +35,8 @@ linear map of `φ.hom`.
   bridge (conjugated `mapQ` form), proof deferred.
   -- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open CFT.Foundations

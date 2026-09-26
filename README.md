@@ -15,7 +15,8 @@ in isolation.
 Two pieces of work were planned here, in this order:
 
 1. ~~**Bump** — move off `leanprover/lean4:v4.31.0` / Mathlib `v4.31.0`.~~
-   Done — now on `v4.34.0-rc1` / Mathlib master `e0c7e5b5`.
+   Done — first to `v4.34.0-rc1`, and kept current since: now on `v4.35.0-rc3` /
+   Mathlib master `8de4fb7272` (bump log in [`TechDebt.md`](TechDebt.md) Part III §B).
 2. **Cleanup** — retire the accumulated debt in Foundations. In progress; every
    remaining item is tracked (see below).
 
@@ -61,9 +62,9 @@ tactic sites are tracked as debt alongside them.
 
 | file | pinned to |
 | --- | --- |
-| `lean-toolchain` | `leanprover/lean4:v4.34.0-rc1` |
+| `lean-toolchain` | `leanprover/lean4:v4.35.0-rc3` |
 | `lakefile.toml` | Mathlib `master`, `leanOptions` identical to source |
-| `lake-manifest.json` | Mathlib `e0c7e5b5` and all transitive dependency revisions |
+| `lake-manifest.json` | Mathlib `8de4fb7272` and all transitive dependency revisions |
 
 ## Scope
 

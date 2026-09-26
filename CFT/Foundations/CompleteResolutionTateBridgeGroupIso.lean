@@ -7,8 +7,6 @@ import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.Foundations.Tate
 import CFT.Foundations.TateGroupIso
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: positive-degree homology reduction of the complete-standard Hom complex
 
@@ -43,6 +41,8 @@ built (in `TateCohomology.isoGroupCohomology`) precisely from the standard/bar
 projective resolution machinery, so the composite is the desired positive-degree
 reduction; and both legs are sorry-free.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

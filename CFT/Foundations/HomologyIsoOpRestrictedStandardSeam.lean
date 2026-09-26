@@ -8,8 +8,6 @@ import CFT.Foundations.CompleteStandardHomologyIsoGroupHomology
 import CFT.Foundations.TateGroupIso
 import CFT.Foundations.HomologyRestrictionShapiroStandardBridge
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # ProfiniteCohomology leg of the homology `(-2) ↔ (+1)` seam: peeling the Tate bridge
 
@@ -61,6 +59,8 @@ deg `-2`) duality **on the restricted resolution**, tracked in the child task.
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:shapiro (Prop. 1.13),
 -- foundations:tate-def (Def. 1.11)
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CFT.Foundations
 

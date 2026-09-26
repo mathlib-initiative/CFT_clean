@@ -13,11 +13,6 @@ import CFT.Foundations.CompleteResolutionUniqueness
 import Mathlib.Algebra.Homology.Additive
 import Mathlib.LinearAlgebra.Finsupp.Defs
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the explicit positive (bar) half of the `Res → standard` comparison chain map
 
@@ -67,6 +62,11 @@ written formula on generators,
 * `CFT.Foundations.completeStandardResolution`,
   `CFT.Foundations.completeStandardResolutionRestricted` (`CompleteResolutionInstances*.lean`).
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Finsupp Rep
 

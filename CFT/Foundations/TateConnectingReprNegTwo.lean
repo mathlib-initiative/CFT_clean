@@ -7,8 +7,6 @@ import CFT.Foundations.Tate
 import CFT.Foundations.TateConnectingReprNeg
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LowDegree
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Concrete representative bottom map for `TateCohomology.δ (-2)` at the negative seam
 
@@ -47,6 +45,8 @@ computations. The genuine well-definedness / `k`-linearity diagram-chase content
 diagram-chase lemma `negTwoSeam_diff_mem_coinvKer` and the lift-independence lemma
 `negTwoSeamPullback_mk_eq` (task `finrec-3-3-2-1-1-1-1-2`).
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits Finsupp groupCohomology groupHomology
 

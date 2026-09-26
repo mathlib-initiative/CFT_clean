@@ -15,8 +15,6 @@ import Mathlib.CategoryTheory.CofilteredSystem
 import Mathlib.CategoryTheory.Category.Preorder
 import Mathlib.Topology.Algebra.ClopenNhdofOne
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Profinite Sylow theory
 
@@ -55,6 +53,8 @@ in the finite group `G ⧸ U` is a Sylow `p`-subgroup of `G ⧸ U`.
 The theorems below are stated faithfully and their proofs are deferred to the
 child tasks `foundations-13-1-1/2/3` via `sorry -- proof:` placeholders.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open scoped Pointwise
 open CategoryTheory

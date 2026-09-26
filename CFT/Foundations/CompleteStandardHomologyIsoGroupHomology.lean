@@ -7,8 +7,6 @@ import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.Foundations.Tate
 import CFT.Foundations.TateGroupIso
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: negative-degree homology reduction of the complete-standard Hom complex
 
@@ -52,6 +50,8 @@ group-homology presentation `completeStandardRestrictedPosResolution`
 leg", exactly as the cohomology Shapiro glue consumes
 `completeStandardHomComplexIsoGroupCohomology`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

@@ -13,10 +13,6 @@ import Mathlib.Algebra.Homology.Additive
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import Mathlib.CategoryTheory.Preadditive.Projective.Internal
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the norm-induced chain map `N_{G/H}` on the fixed-point complex of `X^•`
 
@@ -48,6 +44,10 @@ resolution `X^•(G, A)` (built in `CFT/Foundations/StandardResolution.lean`):
 * `Rep.invariantsFunctor`, `Rep.resFunctor`, `Functor.mapHomologicalComplex`,
   `NatTrans.mapHomologicalComplex`, `HomologicalComplex.homologyMap` (Mathlib).
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

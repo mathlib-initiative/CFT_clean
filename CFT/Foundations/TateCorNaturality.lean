@@ -5,14 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.TateChangeOfGroup
 
--- Priority 10000 so the canonical `Fintype.ofFinite _` wins instance
--- resolution at every signature/ascription in this file, beating the
--- decidable-pred subgroup Fintype `H.instFintypeSubtypeMemOfDecidablePred`
--- (which otherwise outranks a plain local instance and reintroduces the
--- `Fintype ↥H` data-diamond against `tateCohomologyCoindIso`'s baked
--- `Fintype.ofFinite ↥H`).  See ELABORATION.md technique 12.
-attribute [local instance 10000] Fintype.ofFinite
-
 /-!
 # Foundations: module-naturality of the Tate corestriction (`foundations:tate-cor-res`)
 
@@ -30,6 +22,14 @@ The two lemmas are:
   `Ĥⁿ(ψ)` commutes, obtained from `coindResTrace_naturality` together with
   naturality of the Tate–Shapiro core `tateCohomologyCoindIso`.
 -/
+
+-- Priority 10000 so the canonical `Fintype.ofFinite _` wins instance
+-- resolution at every signature/ascription in this file, beating the
+-- decidable-pred subgroup Fintype `H.instFintypeSubtypeMemOfDecidablePred`
+-- (which otherwise outranks a plain local instance and reintroduces the
+-- `Fintype ↥H` data-diamond against `tateCohomologyCoindIso`'s baked
+-- `Fintype.ofFinite ↥H`).  See ELABORATION.md technique 12.
+attribute [local instance 10000] Fintype.ofFinite
 
 open CategoryTheory Rep Representation
 

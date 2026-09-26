@@ -9,8 +9,6 @@ import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexGroupIso
 import CFT.Foundations.CompleteStandardComplexGroupIso
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: intrinsic group-relabel of the complete-standard Hom complex
 
@@ -50,6 +48,8 @@ supply `φ` degreewise:
   `φ = resDualDiagCongr e n` (the transpose reindexing via `e.symm`, matching the
   `Finsupp.mapDomain`/`e.symm` form of `relabelChains`'s component).
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep
 

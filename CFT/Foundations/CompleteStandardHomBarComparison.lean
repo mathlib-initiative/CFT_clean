@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteStandardHomConnectData
 import CFT.Foundations.ShapiroGlue
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: resolution-independence bridge for the complete-standard Hom complex
 
@@ -50,6 +48,8 @@ refers to no cross-group / coind / `Theta` data.
 * `inhomogeneousCochainsStandardHomIso` (`CompleteResolutionTateBridge.lean`) is
   `inhomogeneousCochainsIso ≪≫ (linYonedaObjMapIso barComplex.isoStandardComplex).symm`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

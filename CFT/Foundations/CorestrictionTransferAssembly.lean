@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CorestrictionTransferShapiro
 import CFT.Foundations.CorestrictionResolutionMap
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: assembly of `cor = transfer` under Shapiro (`foundations:tate-cor-res`)
 
@@ -40,6 +38,8 @@ resolution comparison).
 
 Blueprint: `foundations:tate-cor-res` (Prop. 1.20).
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation
 

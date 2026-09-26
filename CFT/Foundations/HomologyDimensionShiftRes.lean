@@ -7,10 +7,6 @@ import CFT.Foundations.DimensionShift
 import CFT.Foundations.Induced
 import Mathlib.RepresentationTheory.Homological.GroupHomology.LongExactSequence
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Restricted homology dimension shift `δ^p` over a subgroup `H ≤ G`
 
@@ -50,6 +46,10 @@ Mackey reduction closes by `cancel_mono` of the restricted source `δ`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10); foundations:dim-shift;
 --   foundations:cor-res (Cor. 1.21)
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Limits
 

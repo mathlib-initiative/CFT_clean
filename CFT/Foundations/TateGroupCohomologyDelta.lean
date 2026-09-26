@@ -5,8 +5,6 @@ import CFT.Foundations.Tate
 import CFT.Foundations.RestrictionHomologySequenceDelta
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Comparison of the Tate connecting map with `groupCohomology.δ`
 
@@ -48,6 +46,8 @@ follows from:
 The proof of the underlying general restriction/`δ` compatibility lemma is
 deferred to `tate-nakayama-4-1-2-2-1-1-1`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 

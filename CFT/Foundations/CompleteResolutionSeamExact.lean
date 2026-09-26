@@ -5,10 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.CompleteStandardComplex
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: seam exactness at `k` for the complete standard resolution
 
@@ -27,6 +23,10 @@ functor (`Rep.epi_iff_surjective`, `Rep.mono_iff_injective`):
 These two theorems discharge the `augmentation_epi` / `coaugmentation_mono`
 fields of `completeStandardResolution` (CompleteResolutionInstances.lean).
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory MonoidalCategory MonoidalClosed
 open scoped TensorProduct

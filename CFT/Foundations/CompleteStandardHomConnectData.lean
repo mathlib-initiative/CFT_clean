@@ -6,11 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.Foundations.CompleteResolutionTateBridgeGroupIso
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: `ConnectData` packaging of the complete-standard Hom complex
 
@@ -40,6 +35,11 @@ This supplies the single genuine obstruction that
 `foundations-10-2-5-1-1-2-1-3-1-5-1` (and transitively `-5`) was blocked on: the
 ℤ-graded → ℕ-graded reindex of the positive-degree homology map.
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Opposite
 

@@ -18,8 +18,6 @@ import CFT.Foundations.DimensionShift
 import CFT.Foundations.ChangeCompat
 import CFT.Foundations.CompleteStandardHomBarComparison
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: Shapiro's lemma
 
@@ -62,6 +60,8 @@ groupCohomology.coindIso` (`.../GroupCohomology/Shapiro.lean`). Mathlib's
 the blueprint isomorphism for the induced module `indH H A = coind H.subtype A`;
 the `res`/`cor` correspondences are an added construction over it.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep
 

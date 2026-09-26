@@ -6,11 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.HomologyRestrictionShapiroStandardResolution
 import CFT.Foundations.GroupHomologyIsoComparison
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # STANDARD-side deg-1 bridge: restricted complete standard vs intrinsic `standardResolution k ↥K`
 
@@ -44,6 +39,11 @@ No Tate/Shapiro transport appears here; only the two resolutions and their
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13)
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

@@ -6,10 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.DualStandardComplexGroupIso
 import CFT.Foundations.CompleteResolutionSeam
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the negative-half relabel iso in the transport direction, and norm-seam invariance
 
@@ -48,6 +44,10 @@ resolution-level analogue of `norm_res` (`TateGroupIso.lean`).
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:tate-cor-res (Prop. 1.20)
 -- blueprint.tex foundations:tate-def (Def. 1.11)
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory MonoidalClosed Rep
 

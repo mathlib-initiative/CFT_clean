@@ -5,10 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.CompleteStandardComplex
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the explicit nonneg-degree comparison `barComplex ↔ complete standard resolution`
 
@@ -56,6 +52,10 @@ the level of the nonneg-degree part (`X (n : ℤ)` for `n : ℕ`), which is exac
 where the parent's `homologyIsoOp`↔`groupCohomologyIso` identification is read
 off.
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

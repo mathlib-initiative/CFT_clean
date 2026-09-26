@@ -7,8 +7,6 @@ import CFT.Foundations.Shapiro
 import CFT.Foundations.TateChangeOfGroup
 import CFT.Foundations.Corestriction
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the strict pointwise value of Shapiro-inverse-then-trace
 
@@ -50,6 +48,8 @@ it; this module imports both.
 
 Blueprint: `foundations:tate-cor-res` (Prop. 1.20).
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Finsupp groupCohomology Rep Representation
 

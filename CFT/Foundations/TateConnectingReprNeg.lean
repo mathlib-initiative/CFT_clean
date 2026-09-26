@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.Tate
 import CFT.Foundations.TateConnectingRepr
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Concrete representative bottom map for `TateCohomology.δ (-1)` at the negative seam
 
@@ -44,6 +42,8 @@ fully proved.
 
 This feeds the commuting-square lemma of `finrec-3-2-1-3-1-1-2`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 

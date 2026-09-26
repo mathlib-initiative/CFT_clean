@@ -9,11 +9,6 @@ import CFT.Foundations.DimensionShiftFunctor
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.CategoryTheory.Abelian.DiagramLemmas.KernelCokernelComp
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: inflation–restriction / the five-term exact sequence
 
@@ -47,6 +42,11 @@ No placeholder is committed for the transgression map itself: a weak stand-in fo
 `tg` would pollute the exactness statements that consume it, so the real
 definition is deferred to `foundations-15-1` rather than stubbed here.
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

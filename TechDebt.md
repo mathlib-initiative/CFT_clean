@@ -217,6 +217,11 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
   that carries a code (Part III §F11). Count diagnostics from `lean --json` by `severity`, or
   match `error(\([^)]*\))?:`. Before trusting any harness, feed it one input that is known to
   fail and check that it says so (§2.4).
+- **Compare warnings with the documented target, not only with the last build.** A warning that
+  arrives with a bump is inherited by every later baseline, so "identical to the previous build"
+  keeps passing while the tree drifts from its stated state (the README's two `sorry` warnings).
+  69 header-linter warnings sat unnoticed for 12 days this way (Part III §F16). After a bump, list
+  the warnings by message and account for each one that is not a deliberate `sorry`.
 - **Error count is not a progress measure.** During the bump it went 127 → … → 6 → 247 while
   progress was strictly monotonic: each cleared module exposes dependents that had never been
   type-checked. **Count modules permanently cleared** instead.
@@ -558,6 +563,7 @@ The post-bump cleanup took **791 → 2** warnings. Recipes that generalize:
 | unused section vars | `omit … in` **above** the docstring |
 | Prop-valued `def` | `theorem`, and drop any `@[reducible]` (meaningless under proof irrelevance) |
 | `Fintype` hypotheses flagged unused-in-type | weaken to `Finite` |
+| `linter.style.header`: "module doc-string … first command after the imports" | move the `/-! … -/` block directly under the imports; an `attribute [local instance] …` line and the comments that explain it go right after it (Mathlib #40347 started flagging this; §F16) |
 
 Four scoped `maxHeartbeats 400000` (three in `Shapiro.lean`, one in `Deflation.lean`) carry
 in-source `-- measured >200000, <400000` comments. These are **measured costs, not guesses** —
@@ -880,7 +886,8 @@ then `lake build`.
   `implicit_reducible` tags on `CategoryTheory.ihom` and `Rep.ihom` (still untagged upstream).
 - **Verification.** Cold build green in a clone (2934 jobs), with warnings identical to the
   pre-bump build by file and message (71). The clone's sources, manifest and toolchain were then
-  applied to this tree byte for byte.
+  applied to this tree byte for byte. 69 of those 71 warnings were a regression carried in from the
+  previous bump, found and fixed the same day (§F16).
 - **Upstream seams worth a sweep.** #44191 makes `asIso` and `asIso'` `implicit_reducible`, and
   Mathlib now also tags `Rep.resMap` and `Rep.trivialFunctor`. The sweeps for debt this frees
   (flags, `erw`, `change`, under the §C18 standard) are a separate campaign.
@@ -2566,6 +2573,29 @@ a scratch script and did not use the masker.
 **Rule** (Part I §4, §2.4): a scanner that looks for Lean syntax masks comments and docstrings
 first, with the repo's masker. Before it judges anything, run it on a sample file that has a
 docstring line starting with a tactic keyword.
+
+### F16. A bump's warnings hidden by baseline-relative checks (2026-09-26)
+
+The README and the CI notes say the cold build has two warnings, the two deliberate `sorry`s. It
+had 71. The other 69 were `linter.style.header`: "The module doc-string for a file should be the
+first command after the imports". Each of 69 files had `attribute [local instance]
+Fintype.ofFinite` between its imports and its `/-! … -/` block. That layout dates from the port
+(2026-08-16) and was fine then. Mathlib #40347 (2026-09-01) reimplemented the header linter, and
+the new version flags it. The warnings arrived with the `2ff8073df3` bump on 2026-09-14, whose
+milestone note says "counts flat": true for debt, silent about warnings.
+
+For 12 days nobody saw them. Every check that day and after compared warnings with the previous
+build. §C18's, §B3's and §C19's cold builds all reported "identical to the baseline (71)", and each
+was right, because the baseline already contained the regression.
+
+**Fix.** Move each module docstring directly under the imports, with the attribute line and its
+explaining comments right after it. A script did this for all 69 files, building each output from a
+frozen copy of the original and refusing any preamble other than blank lines, `--` comments and one
+`attribute`. Cold build: 71 → 2 warnings, no new ones. `Expr` hashes of all 3854 declarations are
+unchanged. A per-file `lake env lean` check cannot see this linter; only `lake build` reports it.
+
+**Rule** (Part I §4): after a bump, account for every warning by message against the documented
+target. "Same as last time" is not a check when last time was already wrong.
 
 ---
 

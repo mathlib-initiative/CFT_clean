@@ -6,11 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridge
 import Mathlib.RepresentationTheory.Coinvariants
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: per-term finite self-duality pairing (tensor-coinvariants ↔ Hom)
 
@@ -68,6 +63,11 @@ across the parent's reconnaissance sessions); the parent bridge then supplies th
 Shapiro reindex `res K.subtype (free k G β) ≅ free k ↥K …` and applies
 `resIndAdjunction_homEquiv_apply` on top of it.
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Opposite Rep MonoidalCategory Finsupp Representation
 

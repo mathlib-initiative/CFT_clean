@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-09-28** at `d3391ae` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-09-28** at `05e951c` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -43,6 +43,7 @@ whole module — so `file-level` is the column that tracks progress.
 | **dead debt removed cleanly** — PR #19: 56 of 121 dead items removed under the with_implicit standard (17 flags, 29 change/show, 4 erw rewrites, 6 others); Rep.hV2 priority staged | 2026-09-26 | 416 | 0 | 331 | 2 | 652 |
 | **Mathlib 8de4fb72 bump** — v4.35.0-rc3 + Mathlib 8de4fb7272 (picks up #44219, #44191); Rep.hV2 staging retired since #44219 landed; counts flat | 2026-09-26 | 416 | 0 | 331 | 2 | 652 |
 | **post-bump sweep** — PR #19: whole-tree sweep of flags, erw and change/show; 47 more dead items (2 flags, 24 erw rewrites, 29 change/show), none freed by the bump | 2026-09-26 | 414 | 0 | 307 | 2 | 626 |
+| **kernel cost won back** — PR #19: ShapiroGlue, Shapiro and CorestrictionResolutionMap reproved so the kernel stops re-deriving defeq between spellings (Lean rc2 kernel change, Mathlib #40156); cold build 203.7 s → 131.0 s; 8 flags, 2 maxHeartbeats, 6 erw, 5 change removed | 2026-09-28 | 404 | 0 | 276 | 2 | 570 |
 
 ## Deliberate sorries
 

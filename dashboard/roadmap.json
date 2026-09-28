@@ -163,6 +163,12 @@
       "commit": "aa5ddfa",
       "date": "2026-09-26",
       "note": "PR #19: whole-tree sweep of flags, erw and change/show; 47 more dead items (2 flags, 24 erw rewrites, 29 change/show), none freed by the bump"
+    },
+    {
+      "label": "kernel cost won back",
+      "commit": "05e951c",
+      "date": "2026-09-28",
+      "note": "PR #19: ShapiroGlue, Shapiro and CorestrictionResolutionMap reproved so the kernel stops re-deriving defeq between spellings (Lean rc2 kernel change, Mathlib #40156); cold build 203.7 s → 131.0 s; 8 flags, 2 maxHeartbeats, 6 erw, 5 change removed"
     }
   ]
 }

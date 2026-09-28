@@ -526,14 +526,6 @@
    "test_now": false,
    "depends_on": []
   },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::isoExt_inv_naturality_general": {
-   "cause": "port-defeq-debt",
-   "reason": "The proof rests on two large `rfl` identifications: fact1 unfolds ((Ext k (Rep k G) n).obj ...).map f into the NatTrans.leftDerived/.unop presentation, and hL identifies linYonedaMap P.complex f with an unopFunctor image of a mapHomologicalComplex/rightOp composite, plus a trailing `rfl`. All three unfold semireducible Ext/leftDerived/linearYoneda definitions during unification, which only succeeds under lax transparency. Note it is currently a shadowed no-op: the bump-added file-level `false` (line 15) already covers it.",
-   "fix": "Do not remove it before the file-level flag is gone (removal now is vacuous and destroys the record of which decls genuinely need lax defeq). When unwinding, replace fact1 and hL with named unfolding lemmas proved by dsimp-with-explicit-unfolds (or find/upstream the corresponding Mathlib Ext-vs-leftDerived simp lemmas) so the proof no longer needs bare rfl across semireducible definitions.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barChangeOfGroupComp_comm": {
    "cause": "port-defeq-debt",
    "reason": "The commutativity proof crosses several definitional seams: hbarG/hbarH use `change` to identify (barResolution k G).complex.d with barComplex.d, hs closes with `rw [← hbarG]; rfl` to see the shRes differential as (resFunctor H.subtype).map of the bar differential, and a later `change` (line 544) uses that ((resFunctor H.subtype).map d).hom is definitionally d.hom. Each crossing unfolds semireducible resFunctor/mapProjectiveResolution/barResolution definitions, which strict transparency refuses.",
@@ -566,16 +558,6 @@
    "test_now": false,
    "depends_on": []
   },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::map_subtype_eq_glue": {
-   "cause": "port-defeq-debt",
-   "reason": "The assembly proof deliberately re-types isoB with the ascription `(isoB : inhomogeneousCochains B ⟶ (barResolution k G).complex.linearYonedaObj k B)` (comment at lines 811-813: the codomain is written with (barResolution k G).complex, defeq to barComplex k G, so it aligns with resHomChainMap's domain for the homologyMap_comp folding). That ascription, the hBHinv/hSh iso manipulations, and the use of isoExt_comparison_eq_homologyMap from ExtResolutionComparison all cross the barComplex/barResolution presentation seam by isDefEq, which needs lax transparency.",
-   "fix": "Own the seam once: prove a named identification between the two linearYonedaObj presentations (barComplex vs (barResolution).complex) and state groupCohomologyIso_barResolution_hom/resHomChainMap uniformly against it, so the folding is by rw not by ascription-defeq. This is the hardest of the file's scoped flags and should be unwound last, after the component-level lemmas above are seam-free.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ]
-  },
   "CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::cochainsMap_unit_comp_shPhi": {
    "cause": "port-defeq-debt",
    "reason": "ShapiroUnitBridge has no file-level flag, so this scoped one is genuinely load-bearing. The proof's first step is `hdef : shPhi H (Rep.res H.subtype B) = ... := rfl`, re-elaborating shPhi (defined in ShapiroGlue as an Iso.trans composite) with its coefficient object in the (resFunctor H.subtype ⋙ coindFunctor k H.subtype).obj B form — definitionally the coind form — so the inhomogeneousCochainsIso naturality square lines up with the codomain of cochainsMap _ i. That rfl unfolds semireducible functor-composition and coind definitions and only checks at lax transparency.",
@@ -595,14 +577,6 @@
    "depends_on": [
     "CFT.Foundations.ShapiroGlue"
    ]
-  },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::isoExt_inv_naturality": {
-   "cause": "port-defeq-debt",
-   "reason": "Same mechanism as its generalization isoExt_inv_naturality_general in ShapiroGlue, instantiated at the fixed resolution shRes H: fact1 unfolds the Ext-bifunctor action to the NatTrans.leftDerived/.unop form by rfl, hL identifies linYonedaMap (shRes H).complex f with an unopFunctor/rightOp/mapHomologicalComplex composite by rfl, and the proof closes with a bare rfl. All three unfoldings pass through semireducible Ext/leftDerived/linearYoneda definitions and need lax transparency. Currently shadowed (no-op) by the bump-added file-level flag at line 21.",
-   "fix": "Keep until the file-level flag is removed, then unwind together with isoExt_inv_naturality_general: replace fact1/hL with named unfolding lemmas (shared between the two files — the statements are identical up to the resolution parameter, so proving them once in ShapiroGlue and reusing here removes both scoped flags). Consider deleting this lemma outright in favor of projRes_isoExt_inv_naturality (ShapiroGlue) applied at shRes H, which would remove the site entirely.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
   },
   "CFT.Foundations.ShapiroStdChangeOfGroup::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_f_zero": {
    "cause": "port-defeq-debt",
@@ -2679,42 +2653,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::groupCohomologyIsoExt_inv_extδ": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIsoExt_inv_extδ` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal of the file-level flag, keeping the pre-existing scoped one on isoExt_inv_naturality: the file is migrated, so per the round-2 logic the blanket may have been masking the MonoidAlgebra mismatch rather than a persistent need. Rebuild `lake build CFT.Foundations.Shapiro`; scope flags onto any individually failing declarations rather than restoring the blanket. Also grep the file for `respectTransparency true` first, per the ledger's strict-opt-in trap.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::groupCohomologyIso_inv_extδ": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIso_inv_extδ` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal of the file-level flag, keeping the pre-existing scoped one on isoExt_inv_naturality: the file is migrated, so per the round-2 logic the blanket may have been masking the MonoidAlgebra mismatch rather than a persistent need. Rebuild `lake build CFT.Foundations.Shapiro`; scope flags onto any individually failing declarations rather than restoring the blanket. Also grep the file for `respectTransparency true` first, per the ledger's strict-opt-in trap.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::groupCohomologyIso_inv_naturality": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIso_inv_naturality` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal of the file-level flag, keeping the pre-existing scoped one on isoExt_inv_naturality: the file is migrated, so per the round-2 logic the blanket may have been masking the MonoidAlgebra mismatch rather than a persistent need. Rebuild `lake build CFT.Foundations.Shapiro`; scope flags onto any individually failing declarations rather than restoring the blanket. Also grep the file for `respectTransparency true` first, per the ledger's strict-opt-in trap.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::sh_comm_δ": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `sh_comm_δ` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
@@ -2785,17 +2723,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::projRes_isoExt_inv_naturality": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `projRes_isoExt_inv_naturality` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIsoExt_inv_naturality'": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIsoExt_inv_naturality'` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
@@ -2854,17 +2781,6 @@
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::shRes_linearYonedaObj_map_shortExact": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shRes_linearYonedaObj_map_shortExact` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::isoExt_inv_extδ": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isoExt_inv_extδ` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
    "difficulty": "M",
    "test_now": false,
@@ -4255,22 +4171,6 @@
     "CFT.Foundations.TateGroupIso"
    ],
    "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Shapiro::maxHeartbeats=400000::tateCor_tateSh_eq_succ_of": {
-   "cause": "perf-timeout",
-   "reason": "In-source measurement comment: the Tate δ-square right-cancel over the coind-restricted shift-up sequence needs >200000 but <400000 heartbeats. Pre-existing scoped budget with a trailing `-- measured` comment (invisible to the scanner until 2026-08-17).",
-   "fix": "Keep until the δ-square transport is respelled with aligned les_δ endpoints; then re-measure and drop.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.Shapiro::maxHeartbeats=400000::tateCor_tateSh_eq_pred_aux": {
-   "cause": "perf-timeout",
-   "reason": "In-source measurement comment: the abstract downward δ-step (mono cancel across the heavy short-exactness term) measured as needing 400000 heartbeats.",
-   "fix": "Keep until the downward δ-step gets a helper lemma isolating the mono cancel; then re-measure and drop.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
   },
   "CFT.ProfiniteCohomology.Deflation::maxHeartbeats=400000::tateδ_comp_deflation_negTwo": {
    "cause": "perf-timeout",

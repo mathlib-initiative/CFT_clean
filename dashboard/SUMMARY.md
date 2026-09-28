@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-09-26** at `bc7e9d8` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-09-28** at `d3391ae` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,16 +8,16 @@ Generated **2026-09-26** at `bc7e9d8` · interactive dashboard: `dashboard/index
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 575 | 76 |
-| respectTransparency | 382 | 81 |
-| erw | 291 | 41 |
+| change *(soft)* | 570 | 76 |
+| respectTransparency | 374 | 81 |
+| erw | 276 | 41 |
 | linter | 18 | 8 |
-| maxHeartbeats | 8 | 5 |
 | maxRecDepth | 6 | 6 |
+| maxHeartbeats | 6 | 4 |
 | sorry | 2 | 2 |
-| **total (strict)** | **707** | **86** |
+| **total (strict)** | **682** | **86** |
 
-Severity: 2 critical · 383 medium · 322 low · 575 soft
+Severity: 2 critical · 375 medium · 305 low · 570 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -94,7 +94,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 …and 73 more modules (see the dashboard).
 
-## erw defeq bridges — 291 sites in 41 files
+## erw defeq bridges — 276 sites in 41 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
@@ -103,13 +103,13 @@ Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDeb
 | `Foundations.Tate` | 33 |
 | `Foundations.TateCorHomComplexRelabel` | 22 |
 | `Foundations.Transfer` | 22 |
-| `Foundations.Shapiro` | 21 |
 | `ProfiniteCohomology.Deflation` | 18 |
 | `Foundations.CompleteResolutionTateBridgeGroupIsoRelabel` | 17 |
-| `Foundations.ShapiroGlue` | 11 |
 | `Foundations.StandardResolution` | 10 |
 | `Foundations.AcyclicResolution` | 9 |
 | `Foundations.DiagonalHomEquivComp` | 9 |
+| `Foundations.Shapiro` | 9 |
+| `Foundations.CompleteResolutionComparisonExplicit` | 8 |
 
 ## Alias retirement queue
 

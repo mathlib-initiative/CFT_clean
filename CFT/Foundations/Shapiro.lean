@@ -174,38 +174,20 @@ theorem shPhi_naturality (H : Subgroup G) {A B : Rep k H} (f : A ⟶ B) :
   rw [freeLiftLEquiv_symm_naturality]
   exact resCoindHomEquiv_symm_naturality _ f
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Sub-square (isoExt naturality).** `ProjectiveResolution.isoExt` computing
 `Extⁿ(k, -)` from the fixed projective resolution `shRes H` is natural in the
 coefficient object: the postcomposition map `linYonedaMap` on
 `Hom(Res(H)(bar), -)` corresponds, across the inverse isomorphisms, to the
 action of the `Ext`-bifunctor in its second variable
 `((Ext k (Rep k H) n).obj (op (trivial k H k))).map f`.
+This is `projRes_isoExt_inv_naturality` (`ShapiroGlue.lean`) at `P := shRes H`.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison naturality (isoExt square) -/
 theorem isoExt_inv_naturality (H : Subgroup G) {A B : Rep k H} (f : A ⟶ B) (n : ℕ) :
     HomologicalComplex.homologyMap (linYonedaMap (shRes H).complex f) n ≫
         ((shRes H).isoExt n B).inv =
       ((shRes H).isoExt n A).inv ≫
-        ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f := by
-  have fact1 : ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f
-      = ((NatTrans.leftDerived (((linearYoneda k (Rep k H)).map f).rightOp) n).app
-          (Rep.trivial k H k)).unop := rfl
-  rw [fact1, ProjectiveResolution.leftDerived_app_eq _ (shRes H) n]
-  dsimp only [ProjectiveResolution.isoExt]
-  -- Unfold both inverse `isoExt`s and the `unop` of the derived-map composite,
-  -- keeping the `isoLeftDerivedObj` factors in `Iso.unop` form so the
-  -- `isoLeftDerivedObj A` factors cancel at the isomorphism level.
-  simp only [Iso.trans_inv, Iso.symm_inv, unop_comp, Category.assoc, ← Iso.unop_hom,
-    ← Iso.unop_inv]
-  rw [Iso.hom_inv_id_assoc]
-  -- Identify `linYonedaMap` as the `unop` of the derived chain map and use
-  -- naturality of `homologyUnop`.
-  have hL : linYonedaMap (shRes H).complex f =
-      (HomologicalComplex.unopFunctor (ModuleCat k) (ComplexShape.down ℕ)).map
-        ((NatTrans.mapHomologicalComplex (NatTrans.rightOp ((linearYoneda k (Rep k H)).map f))
-            (ComplexShape.down ℕ)).app (shRes H).complex).op := rfl
-  rw [hL, ← Category.assoc, homologyUnop_hom_naturality, Category.assoc]
-  rfl
+        ((Ext k (Rep k H) n).obj (Opposite.op (Rep.trivial k H k))).map f :=
+  projRes_isoExt_inv_naturality (shRes H) f n
 
 
 /-- **Sub-square (groupCohomologyIsoExt naturality).** The comparison
@@ -223,10 +205,68 @@ theorem groupCohomologyIsoExt_inv_naturality (H : Subgroup G) {A B : Rep k H}
         HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n :=
   groupCohomologyIsoExt_inv_naturality' f n
 
-set_option backward.isDefEq.respectTransparency false in
+section δSquares
+
+-- The two δ-squares below compose maps whose (co)domains agree only up to unfolding
+-- `groupCohomology` and `groupCohomology.cochainsFunctor` (the type of `groupCohomology.δ`
+-- against the homology of `Y.map (cochainsFunctor k H)`), `shResLinYonedaFunctor` and
+-- `resLinYonedaFunctor` (`(Y.map F).Xᵢ` against `P.complex.linearYonedaObj k Y.Xᵢ`) and
+-- `Rep.barResolution` (its `complex` against `barComplex`); these five seams are opened
+-- locally instead of switching off `backward.isDefEq.respectTransparency`.
+attribute [local implicit_reducible] groupCohomology groupCohomology.cochainsFunctor
+  Rep.barResolution resLinYonedaFunctor shResLinYonedaFunctor
+
+/-- **δ-compatibility of `groupCohomologyIso` for the restricted bar resolution.**
+The comparison isomorphism `groupCohomologyIso A n (shRes H)` (identifying
+`Hⁿ(H, -)` with the homology of `Hom(Res(H)(bar), -)`) intertwines the group-
+cohomology connecting map `groupCohomology.δ hY` with the
+connecting map `δ^RC` of the restricted-resolution `linearYonedaObj` short exact
+sequence `shRes_linearYonedaObj_map_shortExact H hY` (`foundations-11-2-3-2-3-1-1`).
+
+Proof: both connecting maps are compared with the connecting map `δ^bar` of the
+bar-resolution `linearYonedaObj` short exact sequence
+(`resLinYonedaFunctor_map_shortExact`), by `HomologicalComplex.HomologySequence.δ_naturality`
+for two morphisms of short exact sequences of complexes:
+(a) `cochainsToBarLinYonedaNatTrans` (the natural isomorphism `inhomogeneousCochainsIso`),
+    whose homology is `(groupCohomologyIso · · (barResolution k H)).hom`
+    (`groupCohomologyIso_barResolution_hom`); and
+(b) `shResToBarLinYonedaNatTrans` (precomposition with `barChangeOfGroupChainMap H`), which
+    relates the two resolutions by `groupCohomologyIso_inv_eq_barResolution`.
+No `Ext` object occurs, so this square is proved before its `Ext`-level companion
+`groupCohomologyIsoExt_inv_extδ`, which is derived from it.
+-- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison δ-compatibility -/
+theorem groupCohomologyIso_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep k ↥H)}
+    (hY : Y.ShortExact) (n : ℕ) :
+    (groupCohomologyIso Y.X₃ n (shRes H)).inv ≫ groupCohomology.δ hY n (n + 1) rfl =
+      (shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1) rfl ≫
+        (groupCohomologyIso Y.X₁ (n + 1) (shRes H)).inv := by
+  unfold groupCohomology.δ
+  -- (b) the restricted-bar square and (a) the cochains square, over the bar `δ^bar`.
+  have δnat := HomologicalComplex.HomologySequence.δ_naturality
+    (Y.mapNatTrans (shResToBarLinYonedaNatTrans H))
+    (shRes_linearYonedaObj_map_shortExact H hY)
+    (resLinYonedaFunctor_map_shortExact (Rep.barResolution k ↥H) hY) n (n + 1)
+    (ComplexShape.up_mk n (n + 1) rfl)
+  have sqa := HomologicalComplex.HomologySequence.δ_naturality
+    (Y.mapNatTrans (cochainsToBarLinYonedaNatTrans (↥H)))
+    (groupCohomology.map_cochainsFunctor_shortExact hY)
+    (resLinYonedaFunctor_map_shortExact (Rep.barResolution k ↥H) hY) n (n + 1)
+    (ComplexShape.up_mk n (n + 1) rfl)
+  simp only [ShortComplex.mapNatTrans_τ₁, ShortComplex.mapNatTrans_τ₃] at δnat sqa
+  dsimp only [shResToBarLinYonedaNatTrans] at δnat
+  dsimp only [cochainsToBarLinYonedaNatTrans] at sqa
+  rw [← groupCohomologyIso_barResolution_hom, ← groupCohomologyIso_barResolution_hom] at sqa
+  rw [← Iso.eq_comp_inv, Category.assoc, ← Iso.inv_comp_eq] at sqa
+  -- `sqa : (groupCohomologyIso Y.X₃ n bar).inv ≫ δ = δ^bar ≫ (groupCohomologyIso Y.X₁ _ bar).inv`
+  rw [groupCohomologyIso_inv_eq_barResolution Y.X₃ (shRes H)
+      (barChangeOfGroupChainMap H) (barChangeOfGroupChainMap_lifts_id H) n,
+    groupCohomologyIso_inv_eq_barResolution Y.X₁ (shRes H)
+      (barChangeOfGroupChainMap H) (barChangeOfGroupChainMap_lifts_id H) (n + 1),
+    Category.assoc, sqa, reassoc_of% δnat]
+
 /-- **Sub-square (groupCohomologyIsoExt δ-compatibility).** The comparison
 `groupCohomologyIsoExt : Hⁿ(H, -) ≅ Extⁿ(k, -)` intertwines the group-cohomology
-connecting map `groupCohomology.δ hY` (`= groupCohomology.δ hY`, the connecting map of the
+connecting map `groupCohomology.δ hY` (the connecting map of the
 inhomogeneous-cochains long exact sequence, itself the homology `δ` of the
 cochains short exact sequence) with the covariant `Ext`-level connecting map
 `extδ H hY` of `foundations-11-2-3-2-3-2-4`:
@@ -238,147 +278,40 @@ This is the connecting-map analogue of `groupCohomologyIsoExt_inv_naturality`:
 the coefficient-functoriality square with `Ext.map f` / `cochainsMap (id) f`
 replaced by the two connecting maps.
 
-Proof strategy (see child `foundations-11-2-3-2-3-2-1-1`): mirror
-`groupCohomologyIsoExt_inv_naturality'` (`ShapiroGlue.lean`), setting
-`eA/eB := barResolution.extIso`, `qA/qB := isoOfQuasiIsoAt (inhomogeneousCochainsIso)`,
-and replacing the two naturality squares with the two δ-squares:
-(a) `sqa : δ_cochains ≫ qB.hom = qA.hom ≫ δ_barLinYoneda` — δ-naturality of the
-    homology connecting map under the natural iso `inhomogeneousCochainsIso`
-    (a morphism of the two short exact sequences of complexes), via
-    `HomologicalComplex.HomologySequence.δ_naturality`; and
-(b) `sqb : extδ ≫ eB.hom = eA.hom ≫ δ_barLinYoneda` — resolution-independence of
-    the Ext connecting map: `extδ` (built with `shRes H`) conjugated by the bar
-    `isoExt` equals the bar-computed homology δ.  Bridge: with
-    `φ = barChangeOfGroupChainMap H` (bar → shRes, lifting `id`) inducing
-    `linYonedaPrecomp`, use `isoExt_comparison_eq_homologyMap`
-    (`shRes.isoExt.inv = homologyMap (linYonedaPrecomp) ≫ bar.isoExt.inv`) and
-    `HomologicalComplex.HomologySequence.δ_naturality` for the `linYonedaPrecomp`
-    morphism of the two linearYoneda short exact sequences to rewrite
-    `δ_shRes` into `δ_barLinYoneda`, cancelling the `isoExt` round-trip.
+Proof (child `foundations-11-2-3-2-3-2-1-1`): since
+`groupCohomologyIso = groupCohomologyIsoExt ≪≫ (shRes H).isoExt`, the square
+`groupCohomologyIso_inv_extδ` reads
+`isoExt.inv ≫ gcIsoExt.inv ≫ δ = δ^RC ≫ isoExt.inv ≫ gcIsoExt.inv`;
+`isoExt_inv_extδ` (resolution-independence of the connecting map) turns its right-hand side
+into `isoExt.inv ≫ extδ ≫ gcIsoExt.inv`, and the common `isoExt.inv` cancels.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison δ-compatibility
 -- (isoExt-Ext square) -/
 theorem groupCohomologyIsoExt_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep k ↥H)}
     (hY : Y.ShortExact) (n : ℕ) :
     (groupCohomologyIsoExt Y.X₃ n).inv ≫ groupCohomology.δ hY n (n + 1) rfl =
       extδ H hY n ≫ (groupCohomologyIsoExt Y.X₁ (n + 1)).inv := by
-  -- Unfold the abbreviation `groupCohomology.δ` to the homology connecting map of the cochains
-  -- SES, so that it matches the `inhomogeneousCochainsIso` comparison isos below.
-  unfold groupCohomology.δ
-  -- Ext-computation comparison isos on the bar resolution of `↥H`.
-  set eA := Rep.barResolution.extIso k ↥H Y.X₃ n with hEA
-  set eB := Rep.barResolution.extIso k ↥H Y.X₁ (n + 1) with hEB
-  -- Cochains → homology comparison isos (`inhomogeneousCochainsIso`).
-  set qA := isoOfQuasiIsoAt
-    (HomotopyEquiv.ofIso (groupCohomology.inhomogeneousCochainsIso Y.X₃)).hom n with hqA
-  set qB := isoOfQuasiIsoAt
-    (HomotopyEquiv.ofIso (groupCohomology.inhomogeneousCochainsIso Y.X₁)).hom (n + 1) with hqB
-  -- The two homology connecting maps (opaque, to avoid `.δ … rfl` re-elaboration).
-  set Hcm := (groupCohomology.map_cochainsFunctor_shortExact hY).δ n (n + 1) rfl with hHcm
-  -- Clean type ascriptions (matching the `isoExt`/`inhomogeneousCochainsIso` homology
-  -- objects) so downstream `Category.assoc`/`rw` are not blocked by the
-  -- `ShortComplex.map` object projection (only reducible-defeq to the functor obj).
-  set HLY : HomologicalComplex.homology ((Rep.barComplex k ↥H).linearYonedaObj k Y.X₃) n ⟶
-      HomologicalComplex.homology ((Rep.barComplex k ↥H).linearYonedaObj k Y.X₁) (n + 1) :=
-    (resLinYonedaFunctor_map_shortExact (Rep.barResolution k ↥H) hY).δ n (n + 1) rfl
-    with hHLY
-  set shδ : HomologicalComplex.homology ((shRes H).complex.linearYonedaObj k Y.X₃) n ⟶
-      HomologicalComplex.homology ((shRes H).complex.linearYonedaObj k Y.X₁) (n + 1) :=
-    (shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1) rfl with hshδ
-  have hextδ : extδ H hY n =
-      ((shRes H).isoExt n Y.X₃).hom ≫ shδ ≫ ((shRes H).isoExt (n + 1) Y.X₁).inv := rfl
-  -- (a) δ-naturality of the homology connecting map under `inhomogeneousCochainsIso`,
-  -- viewed as a morphism (cochains-SES → bar-linearYoneda-SES).
-  have sqa : Hcm ≫ qB.hom = qA.hom ≫ HLY :=
-    HomologicalComplex.HomologySequence.δ_naturality
-      (Y.mapNatTrans (cochainsToBarLinYonedaNatTrans (↥H)))
-      (groupCohomology.map_cochainsFunctor_shortExact hY)
-      (resLinYonedaFunctor_map_shortExact (Rep.barResolution k ↥H) hY) n (n + 1) rfl
-  -- (b) resolution-independence of the Ext connecting map.
-  have sqb : extδ H hY n ≫ eB.hom = eA.hom ≫ HLY := by
-    have δnat := HomologicalComplex.HomologySequence.δ_naturality
-      (Y.mapNatTrans (shResToBarLinYonedaNatTrans H))
-      (shRes_linearYonedaObj_map_shortExact H hY)
-      (resLinYonedaFunctor_map_shortExact (Rep.barResolution k ↥H) hY) n (n + 1) rfl
-    have hcompA : ((shRes H).isoExt n Y.X₃).inv ≫ eA.hom =
-        HomologicalComplex.homologyMap
-          (Y.mapNatTrans (shResToBarLinYonedaNatTrans H)).τ₃ n :=
-      isoExt_comparison_eq_homologyMap (R := k) (Rep.barResolution k ↥H) (shRes H)
-        (barChangeOfGroupChainMap H) (barChangeOfGroupChainMap_lifts_id H) Y.X₃ n
-    have hcompB : ((shRes H).isoExt (n + 1) Y.X₁).inv ≫ eB.hom =
-        HomologicalComplex.homologyMap
-          (Y.mapNatTrans (shResToBarLinYonedaNatTrans H)).τ₁ (n + 1) :=
-      isoExt_comparison_eq_homologyMap (R := k) (Rep.barResolution k ↥H) (shRes H)
-        (barChangeOfGroupChainMap H) (barChangeOfGroupChainMap_lifts_id H) Y.X₁ (n + 1)
-    -- Fold the `δ`s to opaque local variables (type-correct) and reassociate.
-    have hA2 : ((shRes H).isoExt n Y.X₃).hom ≫
-        HomologicalComplex.homologyMap
-          (Y.mapNatTrans (shResToBarLinYonedaNatTrans H)).τ₃ n = eA.hom := by
-      rw [← hcompA]
-      exact Iso.hom_inv_id_assoc _ _
-    rw [← hshδ, ← hHLY] at δnat
-    rw [hextδ]
-    simp only [Category.assoc]
-    erw [hcompB, δnat]
-    erw [reassoc_of% hA2]
-  -- Assemble exactly as `groupCohomologyIsoExt_inv_naturality'`.
-  have hgA : (groupCohomologyIsoExt Y.X₃ n).inv = eA.hom ≫ qA.inv := by
-    change (qA ≪≫ eA.symm).inv = eA.hom ≫ qA.inv
-    simp
-  have hgB : (groupCohomologyIsoExt Y.X₁ (n + 1)).inv = eB.hom ≫ qB.inv := by
-    change (qB ≪≫ eB.symm).inv = eB.hom ≫ qB.inv
-    simp
-  have step : qA.inv ≫ Hcm = HLY ≫ qB.inv := by
-    erw [Iso.inv_comp_eq, ← Category.assoc, ← sqa, Category.assoc, Iso.hom_inv_id,
-      Category.comp_id]
-  rw [hgA, hgB]
-  erw [Category.assoc, step, reassoc_of% sqb]
+  have h := groupCohomologyIso_inv_extδ H hY n
+  simp only [groupCohomologyIso, Iso.trans_inv, Category.assoc] at h
+  rw [← isoExt_inv_extδ_assoc H hY n, Iso.cancel_iso_inv_left] at h
+  exact h
 
-set_option backward.isDefEq.respectTransparency false in
-/-- **δ-compatibility of `groupCohomologyIso` for the restricted bar resolution.**
-The comparison isomorphism `groupCohomologyIso A n (shRes H)` (identifying
-`Hⁿ(H, -)` with the homology of `Hom(Res(H)(bar), -)`) intertwines the group-
-cohomology connecting map `groupCohomology.δ hY` (`= groupCohomology.δ hY`) with the
-connecting map `δ^RC` of the restricted-resolution `linearYonedaObj` short exact
-sequence `shRes_linearYonedaObj_map_shortExact H hY` (`foundations-11-2-3-2-3-1-1`).
+end δSquares
 
-Assembled — exactly as its coefficient-naturality analogue
-`groupCohomologyIso_inv_naturality` — from the two constituent δ-sub-squares via
-`groupCohomologyIso = groupCohomologyIsoExt ≪≫ P.isoExt`:
-(a) `groupCohomologyIsoExt_inv_extδ` (`foundations-11-2-3-2-3-2-1`) — the
-    resolution-fixed δ-square for `groupCohomologyIsoExt` vs the covariant Ext
-    connecting map `extδ`; and
-(b) `isoExt_inv_extδ` (`foundations-11-2-3-2-3-2-2`) — resolution-independence of
-    the connecting map: `(shRes H).isoExt` conjugates `extδ` into `δ^RC`.
--- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison δ-compatibility -/
-theorem groupCohomologyIso_inv_extδ (H : Subgroup G) {Y : ShortComplex (Rep k ↥H)}
-    (hY : Y.ShortExact) (n : ℕ) :
-    (groupCohomologyIso Y.X₃ n (shRes H)).inv ≫ groupCohomology.δ hY n (n + 1) rfl =
-      (shRes_linearYonedaObj_map_shortExact H hY).δ n (n + 1) rfl ≫
-        (groupCohomologyIso Y.X₁ (n + 1) (shRes H)).inv := by
-  have hi := groupCohomologyIsoExt_inv_extδ H hY n
-  simp only [groupCohomologyIso, Iso.trans_inv, Category.assoc]
-  rw [hi, reassoc_of% isoExt_inv_extδ]
-
-set_option backward.isDefEq.respectTransparency false in
 /-- **Constituent (groupCohomologyIso) naturality.** `groupCohomologyIso` for the
 restricted bar resolution is natural in the coefficient `H`-module `A`: the
 postcomposition map `linYonedaMap` on `Hom(Res(H)(bar), -)` corresponds, across
 the inverse isomorphisms, to the coefficient-functorial map `cochainsMap (id) f`
-on `Hⁿ(H, -)`. Assembled from the two constituent squares `isoExt_inv_naturality`
-and `groupCohomologyIsoExt_inv_naturality` via
-`groupCohomologyIso = groupCohomologyIsoExt ≪≫ isoExt`.
+on `Hⁿ(H, -)`. This is `groupCohomologyIso_inv_naturality_general` (`ShapiroGlue.lean`,
+assembled there from the two constituent squares via
+`groupCohomologyIso = groupCohomologyIsoExt ≪≫ isoExt`) at `P := shRes H`.
 -- blueprint.tex foundations:shapiro (Prop. 1.13) — Ext-comparison naturality -/
 theorem groupCohomologyIso_inv_naturality (H : Subgroup G) {A B : Rep k H}
     (f : A ⟶ B) (n : ℕ) :
     HomologicalComplex.homologyMap (linYonedaMap (shRes H).complex f) n ≫
         (groupCohomologyIso B n (shRes H)).inv =
       (groupCohomologyIso A n (shRes H)).inv ≫
-        HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n := by
-  have hii := isoExt_inv_naturality H f n
-  have hi := groupCohomologyIsoExt_inv_naturality H f n
-  simp only [groupCohomologyIso, Iso.trans_inv, Category.assoc]
-  rw [reassoc_of% hii]
-  rw [hi]
+        HomologicalComplex.homologyMap (groupCohomology.cochainsMap (MonoidHom.id _) f) n :=
+  groupCohomologyIso_inv_naturality_general (shRes H) f n
 
 /-- Naturality of Shapiro's lemma in the coefficient module `A`: for a morphism
 `f : A ⟶ B` of `H`-modules, `sh` intertwines the coinduced map on
@@ -1067,7 +1000,11 @@ theorem nuStar_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
       τ₃ := shCounit H S.X₃
       comm₁₂ := (shCounit_naturality H S.f).symm
       comm₂₃ := (shCounit_naturality H S.g).symm }
-  exact TateCohomology.δ_naturality (coindRes_shortExact hS H) hS Fν n
+  -- Elaborate the naturality square on its own first, then close the goal with it: fed
+  -- the goal as expected type while its arguments are still metavariables, the unifier
+  -- unfolds `≫` to compare the two squares, which is far more expensive.
+  have h := TateCohomology.δ_naturality (coindRes_shortExact hS H) hS Fν n
+  exact h
 
 /-- **δ-commutation of `cor ∘ tateSh`** (`foundations:shapiro`, Prop. 1.13). The
 composite `cor ∘ tateSh`, i.e. `(tateSh H (Res B) n).hom ≫ tateCor B H n`, is a
@@ -1083,26 +1020,12 @@ theorem corTateSh_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     TateCohomology.δ (coindRes_shortExact hS H) n ≫
         ((tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom ≫ tateCor S.X₁ H (n + 1)) =
       ((tateSh H (Rep.res H.subtype S.X₃) n).hom ≫ tateCor S.X₃ H n) ≫ TateCohomology.δ hS n := by
-  -- δ-commutation of the Tate-Shapiro iso on the restricted sequence over `H`.
-  have hSh := tateSh_comp_tateδ hS H n
-  -- δ-commutation of Tate corestriction (`foundations-10-2-6`).
-  have hCor := tateδ_comp_tateCor hS H n
-  -- Abbreviate the three connecting maps so the associativity juggling below is
-  -- purely formal and does not force `whnf` on the heavy short-exactness terms.
-  set d₁ := TateCohomology.δ (coindRes_shortExact hS H) n with hd₁
-  set d₂ := TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n with hd₂
-  set d₃ := TateCohomology.δ hS n with hd₃
-  calc d₁ ≫ ((tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom ≫ tateCor S.X₁ H (n + 1))
-      = (d₁ ≫ (tateSh H (Rep.res H.subtype S.X₁) (n + 1)).hom) ≫ tateCor S.X₁ H (n + 1) :=
-        (Category.assoc _ _ _).symm
-    _ = ((tateSh H (Rep.res H.subtype S.X₃) n).hom ≫ d₂) ≫ tateCor S.X₁ H (n + 1) :=
-        congrArg (fun m => m ≫ tateCor S.X₁ H (n + 1)) hSh
-    _ = (tateSh H (Rep.res H.subtype S.X₃) n).hom ≫ (d₂ ≫ tateCor S.X₁ H (n + 1)) :=
-        Category.assoc _ _ _
-    _ = (tateSh H (Rep.res H.subtype S.X₃) n).hom ≫ (tateCor S.X₃ H n ≫ d₃) :=
-        congrArg (fun m => (tateSh H (Rep.res H.subtype S.X₃) n).hom ≫ m) hCor
-    _ = ((tateSh H (Rep.res H.subtype S.X₃) n).hom ≫ tateCor S.X₃ H n) ≫ d₃ :=
-        (Category.assoc _ _ _).symm
+  -- δ-commutation of the Tate-Shapiro iso on the restricted sequence over `H`
+  -- (`tateSh_comp_tateδ`, reassociated), then of Tate corestriction (`tateδ_comp_tateCor`,
+  -- `foundations-10-2-6`). Rewriting matches each square in place; abbreviating the three
+  -- connecting maps with `set` and chaining `congrArg` steps in a `calc` costs several times
+  -- more elaboration.
+  rw [reassoc_of% (tateSh_comp_tateδ hS H n), tateδ_comp_tateCor hS H n, Category.assoc]
 
 /-- **Tate-acyclicity of `Ind^H_G(Res^G_H(Ind_G B))`** (blueprint
 `foundations:shapiro`, Prop. 1.13). The middle term of the coinduced-restricted
@@ -1122,7 +1045,18 @@ theorem isZero_tateCohomology_coindRes_ind (B : Rep k G) (H : Subgroup G)
   refine Limits.IsZero.of_iso ?_ (tateSh H (Rep.res H.subtype (CFT.Foundations.ind B)) m)
   exact isZero_tateCohomology_ind B H m
 
-set_option maxHeartbeats 400000 in -- Tate δ-square right-cancel over the coind-restricted shift-up sequence; measured >200000, <400000
+/-- **The Tate connecting map is epi when the middle term vanishes one degree up.** For a
+short exact sequence `S : 0 → X₁ → X₂ → X₃ → 0` of `G`-modules with `Ĥⁿ⁺¹(G, X₂) = 0`, the
+connecting map `TateCohomology.δ hS n : Ĥⁿ(X₃) ⟶ Ĥⁿ⁺¹(X₁)` is an epimorphism, by exactness of
+`Ĥⁿ(X₃) → Ĥⁿ⁺¹(X₁) → Ĥⁿ⁺¹(X₂)` (`TateCohomology.exact₁`). Tate analogue of Mathlib's
+`groupCohomology.epi_δ_of_isZero`. Stated for an abstract `S`, so the unification of the
+`ShortComplex.mk` projections with `TateCohomology.δ` is checked once here rather than at each
+concrete (heavy) short-exactness witness. -/
+theorem epi_tateδ_of_isZero {S : ShortComplex (Rep k G)} (hS : S.ShortExact) [Finite G]
+    (n : ℤ) (h : Limits.IsZero (tateCohomology S.X₂ (n + 1))) :
+    Epi (TateCohomology.δ hS n) :=
+  (TateCohomology.exact₁ hS n).epi_f (h.eq_of_tgt _ _)
+
 /-- **Upward dimension-shift step for the corestriction correspondence**
 (blueprint `foundations:shapiro`, Prop. 1.13). If the corestriction correspondence
 `cor ∘ tateSh = ν_*` (`tateCor_tateSh_eq`) holds for the shift-up module
@@ -1145,17 +1079,18 @@ theorem tateCor_tateSh_eq_succ_of (B : Rep k G) (H : Subgroup G)
       (tateCohomologyFunctor (n + 1)).map (shCounit H B) := by
   -- The shift-up short exact sequence `0 → B → ind B → shiftUp B → 0`.
   have hS : (shiftUpShortComplex B).ShortExact := shiftUpShortComplex_shortExact B
-  -- The connecting map on the Ind·Res side is an isomorphism: its middle term
+  -- The connecting map on the Ind·Res side is epi: the middle term
   -- `Ind^H_G(Res^G_H(ind B))` is Tate-acyclic in every degree
-  -- (`isZero_tateCohomology_coindRes_ind`), so both its neighbours in the Tate
-  -- long exact sequence vanish and the connecting map is mono + epi.
-  -- The final `cancel_epi` needs only that the connecting map is epi, not the full
-  -- iso: `Ĥⁿ⁺¹(mid) = 0` makes it epi via `TateCohomology.exact₁.epi_f`.  Registering just the
-  -- `Epi` instance (`haveI`) drops the `Mono` proof and the `isIso_of_mono_of_epi`
-  -- whnf, cutting the cost of this step under the 400000 budget.
-  have hepi : Epi (TateCohomology.δ (coindRes_shortExact hS H) n) :=
-    (TateCohomology.exact₁ (coindRes_shortExact hS H) n).epi_f
-      ((isZero_tateCohomology_coindRes_ind B H (n + 1)).eq_of_tgt _ _)
+  -- (`isZero_tateCohomology_coindRes_ind`), in particular in degree `n + 1`
+  -- (`epi_tateδ_of_isZero`). The final `cancel_epi` needs only this `Epi` instance.
+  -- No type ascription: elaborating the lemma against an expected `Epi (δ …)` makes the
+  -- unifier unfold the Tate cohomology objects of the heavy witness; the inferred type is
+  -- already `Epi (TateCohomology.δ (coindRes_shortExact hS H) n)`.
+  -- The middle term is `(shiftUpShortComplex B).X₂ = ind B` once `shiftUpShortComplex` is
+  -- unfolded; the rest (`ShortComplex.map`, `coindFunctor`, `resFunctor`) is implicit-reducible.
+  have hepi := epi_tateδ_of_isZero (coindRes_shortExact hS H) n (by
+    rw [shiftUpShortComplex]
+    exact isZero_tateCohomology_coindRes_ind B H (n + 1))
   -- The two δ-squares over `S`; their right-hand sides agree by the degree-`n`
   -- hypothesis `h` for `shiftUp B = (shiftUpShortComplex B).X₃`.
   have hCor := corTateSh_comp_tateδ hS H n
@@ -1168,12 +1103,11 @@ theorem tateCor_tateSh_eq_succ_of (B : Rep k G) (H : Subgroup G)
   rw [hRHS] at hCor
   rw [← hNu] at hCor
   -- Abbreviate the (heavy) connecting map by a local fvar so `cancel_epi` and the
-  -- `Epi` instance from `hiso` match against `d` rather than re-`whnf`-ing the
-  -- short-exactness term (ELABORATION.md technique 1; mirrors `corTateSh_comp_tateδ`).
+  -- `Epi` instance from `hepi` match against `d` rather than re-`whnf`-ing the
+  -- short-exactness term (ELABORATION.md technique 1).
   set d := TateCohomology.δ (coindRes_shortExact hS H) n with hd
   exact (cancel_epi d).mp hCor
 
-set_option maxHeartbeats 400000 in -- abstract downward δ-step: mono cancel across the heavy short-exactness term; measured needs 400000
 /-- **Downward dimension-shift step, abstract form** (`foundations:shapiro`,
 Prop. 1.13). For a short exact sequence `S : 0 → X₁ → X₂ → X₃ → 0` of `G`-modules
 whose middle term is Tate-acyclic at degree `n` (`hmid`), if `cor ∘ tateSh = ν_*`
@@ -1199,12 +1133,11 @@ theorem tateCor_tateSh_eq_pred_aux {S : ShortComplex (Rep k G)} (hS : S.ShortExa
   -- `Ĥⁿ(X₂) = 0`.
   have : Mono (TateCohomology.δ hS n) := (TateCohomology.exact₃ hS n).mono_g (hmid.eq_zero_of_src _)
   -- Right-cancel `TateCohomology.δ hS n`; rewrite the target side by the `cor ∘ tateSh` δ-square
-  -- (`hcor`), then chain `hstep` (via `congrArg`, to avoid the defeq boundary
-  -- between `indH H (Res S.X₁)` and `((restrictedShortComplex S H).map coind).X₁`)
-  -- with the `ν_*` δ-square (`hnu`).
-  rw [← cancel_mono (TateCohomology.δ hS n)]
-  exact hcor.symm.trans
-    ((congrArg (fun m => TateCohomology.δ (coindRes_shortExact hS H) n ≫ m) hstep).trans hnu)
+  -- (`hcor`), then `hstep` and the `ν_*` δ-square (`hnu`). Rewriting keeps each match local;
+  -- chaining the three equations with `Eq.trans`/`congrArg` instead makes the unifier compare
+  -- whole composites across the spellings `indH H (Res S.X₁)` and
+  -- `((restrictedShortComplex S H).map coind).X₁` of the same object, unfolding `≫`.
+  rw [← cancel_mono (TateCohomology.δ hS n), ← hcor, hstep, hnu]
 
 /-- **Downward dimension-shift step for the corestriction correspondence**
 (`foundations:shapiro`, Prop. 1.13). Dual to the upward step
@@ -1339,10 +1272,16 @@ theorem sh_zero :
   set φ := barChangeOfGroupChainMap (k := k) H with hφ
   set Θ := shPhi H A ≫ linYonedaPrecomp (Rep.barResolution k ↥H) (shRes H) φ A
       ≫ (groupCohomology.inhomogeneousCochainsIso A).inv with hΘ
+  -- The `Rep.coind.{u, u, u, u}` pins in this proof fix the universes that elaborating
+  -- `Rep.coind` under the one-universe `cochainsIso₀`/`cocyclesIso₀`/`iCocycles`/
+  -- `inhomogeneousCochainsIso` would otherwise leave as postponed `max ?v u =?= u`
+  -- constraints; while such a constraint is pending no defeq result is cached, and these
+  -- `have`s re-run their `Rep`-level comparisons many times over.
   -- (D) Cochain-level identity: in degree 0, `Θ` transported through the evaluation
   -- isomorphisms `cochainsIso₀` is evaluation-at-`1` `e1` (holds for all cochains).
   have hcochain : Θ.f 0 ≫ (groupCohomology.cochainsIso₀ A).hom
-      = (groupCohomology.cochainsIso₀ (Rep.coind H.subtype A)).hom ≫ ModuleCat.ofHom e1 := by
+      = (groupCohomology.cochainsIso₀ (Rep.coind.{u, u, u, u} H.subtype A)).hom
+        ≫ ModuleCat.ofHom e1 := by
     -- Combined degree-0 evaluation for the target `H`-side: `cochainsIso₀ A ∘ inv.f 0`
     -- reads a hom out of the bar resolution at its degree-0 generator.
     have hcoev : ∀ (w : (Rep.barResolution k ↥H).complex.X 0 ⟶ A),
@@ -1371,11 +1310,12 @@ theorem sh_zero :
       simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom]
       exact hevalA.symm
     -- `evalG` : the forward `inhomogeneousCochainsIso` reads a cochain at its generators.
-    have evalG : ∀ (c : (Fin 0 → G) → (Rep.coind H.subtype A)) (j : Fin 0 → G),
-        (((groupCohomology.inhomogeneousCochainsIso (Rep.coind H.subtype A)).hom.f 0).hom c).hom
+    have evalG : ∀ (c : (Fin 0 → G) → (Rep.coind.{u, u, u, u} H.subtype A)) (j : Fin 0 → G),
+        (((groupCohomology.inhomogeneousCochainsIso
+              (Rep.coind.{u, u, u, u} H.subtype A)).hom.f 0).hom c).hom
             (Finsupp.single j (MonoidAlgebra.single (1 : G) 1)) = c j :=
       fun c j => congrFun (LinearEquiv.apply_symm_apply
-        (Rep.freeLiftLEquiv k G (Fin 0 → G) (Rep.coind H.subtype A)) c) j
+        (Rep.freeLiftLEquiv k G (Fin 0 → G) (Rep.coind.{u, u, u, u} H.subtype A)) c) j
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro c
@@ -1383,7 +1323,7 @@ theorem sh_zero :
     have hshphi : ((shPhi H A).f 0).hom c
         = (Rep.resCoindHomEquiv H.subtype (Rep.free k G (Fin 0 → G)) A).symm
             (((groupCohomology.inhomogeneousCochainsIso
-              (Rep.coind H.subtype A)).hom.f 0).hom c) := by
+              (Rep.coind.{u, u, u, u} H.subtype A)).hom.f 0).hom c) := by
       simp only [shPhi, Iso.trans_hom, Iso.symm_hom, HomologicalComplex.comp_f,
         groupCohomology.linearYonedaObjResProjectiveResolutionIso,
         HomologicalComplex.Hom.isoOfComponents_inv_f,
@@ -1392,10 +1332,10 @@ theorem sh_zero :
     -- LHS
     simp only [hΘ, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply]
     -- Pointwise formula for `resCoindHomEquiv.symm` (evaluation-at-`1` of the coinduced hom).
-    have hsymm : ∀ (u : Rep.free k G (Fin 0 → G) ⟶ Rep.coind H.subtype A)
+    have hsymm : ∀ (u : Rep.free k G (Fin 0 → G) ⟶ Rep.coind.{u, u, u, u} H.subtype A)
         (p : Rep.free k G (Fin 0 → G)),
         ((Rep.resCoindHomEquiv H.subtype (Rep.free k G (Fin 0 → G)) A).symm u).hom p
-          = ((u.hom p : Rep.coind H.subtype A) : G → A) 1 := fun _ _ => rfl
+          = ((u.hom p : Rep.coind.{u, u, u, u} H.subtype A) : G → A) 1 := fun _ _ => rfl
     rw [hshphi]
     erw [hcoev]
     rw [linYonedaPrecomp_f_hom_apply]
@@ -1414,26 +1354,29 @@ theorem sh_zero :
   have hfA : (cocyclesIso₀ A).hom ≫ ModuleCat.ofHom A.ρ.invariants.subtype
       = iCocycles A 0 ≫ (cochainsIso₀ A).hom := by
     rw [← shortComplexH0_f]; exact cocyclesIso₀_hom_comp_f A
-  have hfM : (cocyclesIso₀ (Rep.coind H.subtype A)).hom
-        ≫ ModuleCat.ofHom (Rep.coind H.subtype A).ρ.invariants.subtype
-      = iCocycles (Rep.coind H.subtype A) 0 ≫ (cochainsIso₀ (Rep.coind H.subtype A)).hom := by
-    rw [← shortComplexH0_f]; exact cocyclesIso₀_hom_comp_f (Rep.coind H.subtype A)
+  have hfM : (cocyclesIso₀ (Rep.coind.{u, u, u, u} H.subtype A)).hom
+        ≫ ModuleCat.ofHom (Rep.coind.{u, u, u, u} H.subtype A).ρ.invariants.subtype
+      = iCocycles (Rep.coind.{u, u, u, u} H.subtype A) 0
+        ≫ (cochainsIso₀ (Rep.coind.{u, u, u, u} H.subtype A)).hom := by
+    rw [← shortComplexH0_f]; exact cocyclesIso₀_hom_comp_f (Rep.coind.{u, u, u, u} H.subtype A)
   have hmono : Mono (ModuleCat.ofHom A.ρ.invariants.subtype) :=
     (ModuleCat.mono_iff_injective _).2 (Submodule.injective_subtype _)
   have hnorm : ModuleCat.ofHom (shEval1 H A) ≫ ModuleCat.ofHom A.ρ.invariants.subtype
-      = ModuleCat.ofHom (Rep.coind H.subtype A).ρ.invariants.subtype ≫ ModuleCat.ofHom e1 := by
+      = ModuleCat.ofHom (Rep.coind.{u, u, u, u} H.subtype A).ρ.invariants.subtype
+        ≫ ModuleCat.ofHom e1 := by
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl
   have cyc : HomologicalComplex.cyclesMap Θ 0 ≫ (cocyclesIso₀ A).hom
-      = (cocyclesIso₀ (Rep.coind H.subtype A)).hom ≫ ModuleCat.ofHom (shEval1 H A) := by
+      = (cocyclesIso₀ (Rep.coind.{u, u, u, u} H.subtype A)).hom
+        ≫ ModuleCat.ofHom (shEval1 H A) := by
     have heq : (HomologicalComplex.cyclesMap Θ 0 ≫ (cocyclesIso₀ A).hom)
           ≫ ModuleCat.ofHom A.ρ.invariants.subtype
-        = ((cocyclesIso₀ (Rep.coind H.subtype A)).hom ≫ ModuleCat.ofHom (shEval1 H A))
+        = ((cocyclesIso₀ (Rep.coind.{u, u, u, u} H.subtype A)).hom ≫ ModuleCat.ofHom (shEval1 H A))
           ≫ ModuleCat.ofHom A.ρ.invariants.subtype := by
       rw [Category.assoc, Category.assoc, hfA, hnorm,
-        ← Category.assoc (cocyclesIso₀ (Rep.coind H.subtype A)).hom, hfM,
+        ← Category.assoc (cocyclesIso₀ (Rep.coind.{u, u, u, u} H.subtype A)).hom, hfM,
         ← Category.assoc (HomologicalComplex.cyclesMap Θ 0),
         HomologicalComplex.cyclesMap_i, Category.assoc, Category.assoc]
-      exact congrArg (fun m => iCocycles (Rep.coind H.subtype A) 0 ≫ m) hcochain
+      exact congrArg (fun m => iCocycles (Rep.coind.{u, u, u, u} H.subtype A) 0 ≫ m) hcochain
     exact (cancel_mono (ModuleCat.ofHom A.ρ.invariants.subtype)).mp heq
   -- Assemble to homology: the coind-side `π` transport and the H-side degree-0 glue.
   have hglue := homologyπ_comp_groupCohomologyIso_inv_H0Iso A (shRes H) φ
@@ -1537,7 +1480,11 @@ theorem cor_comp_sh_eq_zero (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)] :
     have hha := ha x ⟨(q.out : G)⁻¹ * (corRep H (e q))⁻¹, hmem⟩
     rwa [Rep.coe_res_obj_ρ'] at hha
   -- Solve the two degree-0 transport squares for `cor` and `sh`.
-  have e1' := (Iso.inv_comp_eq (groupCohomology.H0Iso (coind H.subtype A))).1 (sh_zero H A)
+  -- The iso in `e1'` is read off `sh_zero`'s statement: spelled out as
+  -- `H0Iso (coind H.subtype A)` it carries `coind`'s universes as metavariables (see the
+  -- universe pins in `sh_zero`), and unifying it with `sh_zero`'s statement then unfolds the
+  -- composites, at several times the cost.
+  have e1' := (Iso.inv_comp_eq _).1 (sh_zero H A)
   have e2' := (Iso.inv_comp_eq (groupCohomology.H0Iso A)).1 (cor_zero B H)
   have e3 := groupCohomology.map_id_comp_H0Iso_hom (shCounit H B)
   -- Postcompose with the iso `H0Iso B` and rewrite through the three squares.
@@ -1592,28 +1539,15 @@ theorem corSh_comm_δ {S : ShortComplex (Rep.{u} k G)} (hS : S.ShortExact)
   -- its connecting map is *syntactically* the same `d₁` used by `shCounit_δ`.
   have hSh0 := sh_comm_δ H hY (shortExact_map_indResFunctor H hS) n
   -- Coerce the module arguments from the functor-object form `(S.map Res).Xᵢ` to
-  -- the `Rep.res H.subtype S.Xᵢ` form (defeq) so the assembly stays term-mode.
+  -- the `Rep.res H.subtype S.Xᵢ` form of the goal (defeq), so that `rw` below finds it.
   have hSh :
       (sh H (Rep.res H.subtype S.X₃) n).hom ≫ groupCohomology.δ hY n (n + 1) rfl =
         groupCohomology.δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl ≫
           (sh H (Rep.res H.subtype S.X₁) (n + 1)).hom := hSh0
-  have hCor := cor_δ hS H n (n + 1) rfl
-  set d₁ := groupCohomology.δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl with hd₁
-  set dY := groupCohomology.δ hY n (n + 1) rfl with hdY
-  set dS := groupCohomology.δ hS n (n + 1) rfl with hdS
-  -- Assemble entirely with `Category.assoc`/`congrArg` (term-mode) to avoid the
-  -- motive-not-type-correct boundary of `rw` at the `indH`/`Res ⋙ Coind` defeq gap.
-  calc d₁ ≫ ((sh H (Rep.res H.subtype S.X₁) (n + 1)).hom ≫ cor S.X₁ H (n + 1))
-      = (d₁ ≫ (sh H (Rep.res H.subtype S.X₁) (n + 1)).hom) ≫ cor S.X₁ H (n + 1) :=
-        (Category.assoc _ _ _).symm
-    _ = ((sh H (Rep.res H.subtype S.X₃) n).hom ≫ dY) ≫ cor S.X₁ H (n + 1) :=
-        congrArg (fun m => m ≫ cor S.X₁ H (n + 1)) hSh.symm
-    _ = (sh H (Rep.res H.subtype S.X₃) n).hom ≫ (dY ≫ cor S.X₁ H (n + 1)) :=
-        Category.assoc _ _ _
-    _ = (sh H (Rep.res H.subtype S.X₃) n).hom ≫ (cor S.X₃ H n ≫ dS) :=
-        congrArg (fun m => (sh H (Rep.res H.subtype S.X₃) n).hom ≫ m) hCor
-    _ = ((sh H (Rep.res H.subtype S.X₃) n).hom ≫ cor S.X₃ H n) ≫ dS :=
-        (Category.assoc _ _ _).symm
+  -- Rewrite with the reassociated Shapiro square `hSh`, then the corestriction square
+  -- (`cor_δ`). Abbreviating the connecting maps with `set` and chaining `congrArg` steps in a
+  -- `calc` instead costs about twice the elaboration.
+  rw [← reassoc_of% hSh, cor_δ hS H n (n + 1) rfl, Category.assoc]
 
 /-- **Upward dimension-shift step for the corestriction correspondence**
 (blueprint `foundations:shapiro`, Prop. 1.13). If `cor ∘ sh = ν_*` holds for the

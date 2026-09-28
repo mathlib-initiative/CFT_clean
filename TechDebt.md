@@ -839,6 +839,30 @@ When a structure theorem needs a PID or a field, look for the basis first.
   *upstream* files as well: in §C16, three of them (IhomShortExact, StandardResolution,
   DualStandardComplex) were the only reason for a shared universe downstream.
 
+## 17. Kernel cost: when a file is slow because of defeq between spellings
+
+**Symptom.** A module's time is dominated by the profiler's "type checking" and by `[Kernel]` nodes of
+the heartbeat trace (§15), while elaboration is flat; the kernel's unfold counters (`set_option
+diagnostics true`) explode on `DFunLike.coe`, `AddHom.toFun`, `HAdd`, `SMul`, `LinearMap.toAddHom`,
+`ConcreteCategory.hom`. Since Lean `v4.34.0-rc2` (lean4#14806) the kernel no longer treats two terms as
+equal modulo subterms it already proved equal, so every cross-spelling defeq is paid per occurrence.
+
+**Localise.** Split the proof into standalone scratch theorems (each is kernel-checked on its own) and
+read their `[Kernel]` nodes; the statement alone has a cost too (its "floor"). Heartbeats are
+deterministic; wall times of single runs on a loaded machine are not.
+
+**Fixes, in order of preference.**
+1. Prove the fact once at the generality where both spellings are cheap to compare (an abstract linear
+   abelian category instead of `Rep k G`), then instantiate.
+2. Rewrite with equation lemmas stated in the target spelling (`…_eq_trans`) instead of unfolding a
+   definition whose body carries abstracted instance proofs (Mathlib's `groupCohomologyIso`).
+3. Avoid `rfl` for arguments whose type forces a different spelling of an index (`(by simp)` for a
+   `ComplexShape.Rel` proof).
+4. For `Rep k ↥H` (Mathlib #40156): reuse `[Group H]` lemmas at a single instance path; a statement that
+   mixes `SubmonoidClass.toMonoid` and `Subgroup.toGroup` has a kernel floor no proof can remove.
+
+Log: §C21.
+
 # Part III — Log
 
 Append-only. Newest last. Each entry: what we set out to do, what happened, what it cost, and what
@@ -2384,6 +2408,96 @@ Edison, on §C19's open list: "do them all".
     (`natCard_ker_normCoinvariants_eq`), ChangeCompat (`conj_zero_eq_id_of_mem`), Shapiro (`hsymm`) and
     CompleteResolutionTateBridge (`hneg`/`hpos`);
   - default-level `fin_cases … rfl` in Corestriction's `corCochain_one_apply`.
+
+### C21. Kernel cost won back in ShapiroGlue, Shapiro and CorestrictionResolutionMap (2026-09-27)
+
+Edison, on the build-time audit ("so can you fix them?"), then "allow" for the one definition-body change.
+
+- **Why.** Cold builds of 13 commits from the port (`4743cf6`) to `d05b0f4` (3–6 runs each) showed
+  CPU down ~20 % but wall time up ~13 % (178 s → 201 s). Wall time is the import-graph critical path,
+  and two upstream changes had made files on it slower, both as kernel time spent on defeq between two
+  spellings of one object. Each was bisected and then reproduced by an independent agent:
+  - **Lean `v4.34.0-rc1` → `rc2`** (Mathlib `85e3a25e00`, #43012; attributed by elimination to
+    lean4#14806, which removed the kernel's union-find defeq cache): `ShapiroGlue` 11 → 42 s. Steps that
+    equate the `Ext` / `linearYoneda` / `leftDerived` spelling with the `linearYonedaObj` / `isoExt` /
+    `ofHom` spelling now re-derive the Hom-module operations at every occurrence. Mathlib #42599
+    (flattened `Monoid`) added 2–9 % more kernel time to the same declarations.
+  - **Mathlib #40156** (`be629e7a12`, `SubmonoidClass.toMonoid` lost `priority := 75`): `Shapiro`
+    30 → 58 s. `Monoid ↥H` now takes the `SubmonoidClass` path while `[Group H]` lemmas instantiated at
+    `↥H` keep `Subgroup.toGroup`; the kernel reconciles them by unfolding `Rep k ↥H`'s hom-group structure.
+- **Rules.** Statements unchanged (type hash of every constant); Part I's clean standard for every
+  changed step; no new `set_option`, `change`, `show`, `erw` or restating `have`; local
+  `implicit_reducible` tags only as the last resort, each shown necessary by leave-one-out. One
+  owner-approved exception: the body of the def `extδ`.
+- **Method.** Five fixers in separate clones, one per region (§17), each followed by an independent
+  skeptic that re-measured every heartbeat claim, redid the `with_implicit` tests and rebuilt a reviewed
+  file with only the accepted changes; then one integration, a whole-tree `Expr` hash and timed builds.
+  All six results were accepted in full.
+- **Result (kernel khb, before → after).**
+
+  | declaration | file | kernel |
+  |---|---|---|
+  | `projRes_isoExt_inv_naturality` | ShapiroGlue | 101.9k → 0.2k |
+  | `isoExt_inv_naturality_general` | ShapiroGlue | 91.4k → 1.0k |
+  | `map_subtype_eq_glue` | ShapiroGlue | 35.7k → 2.1k |
+  | `isoExt_inv_extδ` (+ `_assoc`) | ShapiroGlue | 55.7k → 44.1k |
+  | `extδ` (def) | ShapiroGlue | 19.3k → 16.9k |
+  | `groupCohomologyIso_barResolution_hom` | ShapiroGlue | 17.1k → 8.2k |
+  | `groupCohomologyIsoExt_inv_naturality'` | ShapiroGlue | 15.4k → 0.2k |
+  | `groupCohomologyIso_inv_naturality_general` | ShapiroGlue | 15.9k → 0.3k |
+  | `groupCohomologyIsoExt_inv_extδ` | Shapiro | 147.2k → 62.5k |
+  | `isoExt_inv_naturality` | Shapiro | 119.5k → 40.2k |
+  | `groupCohomologyIso_inv_extδ` | Shapiro | 62.6k → 6.2k |
+  | `groupCohomologyIso_inv_naturality` | Shapiro | 55.7k → 0.4k |
+  | `groupCohomologyIso_hom_eq_corBarTauPrecomp` | CorestrictionResolutionMap | 56.2k → 3.8k |
+
+  - Module kernel sums: ShapiroGlue 370.6k → 110.8k, Shapiro 452.1k → 176.4k (total work −68 %, most of it
+    `tateCor_tateSh_eq_succ_of` 304k → 10.6k and `tateCor_tateSh_eq_pred_aux` 261k → 3.5k of elaboration),
+    CorestrictionResolutionMap 59.5k → 7.5k.
+  - Cold `lake build`, median of 3 alternating runs on an idle machine: **203.7 s → 131.0 s wall**,
+    user CPU 1328 s → 1209 s; module times ShapiroGlue 51 → 18 s, Shapiro 59 → 24 s,
+    CorestrictionResolutionMap 9.4 → 3.9 s. That is also below the port's 178 s.
+- **Techniques that did the work.**
+  - One general lemma, `isoExt_inv_naturality_linear`, proved once over an abstract `R`-linear abelian
+    category, where the two spellings are cheap to compare; the `Rep` statements become one-line
+    applications (`projRes_isoExt_inv_naturality` is `isoExt_inv_naturality_general P f n`).
+  - Equation-lemma helpers `groupCohomologyIsoExt_eq_trans` / `groupCohomologyIso_eq_trans`, used instead
+    of rewriting with Mathlib's definitions, whose bodies carry abstracted instance proofs.
+  - In `Shapiro`, reuse of the `[Group H]` lemmas of ShapiroGlue at `P := shRes H`, and a bar-resolution
+    proof of `groupCohomologyIso_inv_extδ` that never builds an `Ext` object.
+  - In `extδ`, the `Rel` argument `rfl` became `(by simp)`: the `rfl` spelled `n + 1` through
+    `ComplexShape.up` unlike the declared type, costing one kernel `Ext` comparison per unfolding.
+  - Elaboration: `rw` chains instead of `Eq.trans`/`congrArg`/`calc` ladders; statements elaborated
+    without an expected type where that avoided unfolding `≫`; `Rep.coind.{u, u, u, u}` pinned so no
+    postponed `max ?v u =?= u` constraint switches off defeq caching (the spare-universe trap).
+- **Debt removed on the way.** 8 `respectTransparency` flags (4 per file), both `maxHeartbeats 400000`
+  in Shapiro, 6 `erw` (2 + 4), 5 default-level `change`/`show` and a `calc`, and the duplicated
+  30.9M-heartbeat `fact1 := rfl`.
+- **Added, for review.** Last-resort local tags, each necessary by leave-one-out and none leaking out of
+  its file: `section IsoExtNaturalityLinear` (6: `Ext`, `HomologicalComplex.homologyFunctor`,
+  `ComplexShape.up`/`down`/`up'`/`down'`); `attribute [local implicit_reducible] Rep.barResolution in` and
+  `… shResLinYonedaFunctor in` (each replacing a flag); `section δSquares` in Shapiro (5: `groupCohomology`,
+  `groupCohomology.cochainsFunctor`, `Rep.barResolution`, `resLinYonedaFunctor`, `shResLinYonedaFunctor`;
+  `groupCohomologyIsoExt_inv_extδ` itself needs only the last). New helpers:
+  `groupCohomologyIsoExt_eq_trans`, `groupCohomologyIso_eq_trans`, `isoExt_inv_naturality_linear`,
+  `epi_tateδ_of_isZero`, `groupCohomologyIso_hom_eq_barResolution`.
+- **Coupling to know about.** `isoExt_inv_naturality_linear` also relies on the file-level tags
+  `ChainComplex.linearYonedaObj` and `HomologicalComplex.unopFunctor` (ShapiroGlue's attribute line after
+  the `variable` block). If that line changes, move those two into the lemma's section.
+- **Verification.** Whole-tree `Expr` hash: every one of the 3859 existing types identical; the only value
+  change is `extδ`; additions are the helpers and generated lemmas. Cold build green with exactly the 2
+  deliberate `sorry` warnings, in the integration clone, in all six timed runs and in the owner's tree.
+- **Left, with reasons.**
+  - Statement floors from #40156: `groupCohomologyIsoExt_inv_naturality` (31.2k kernel for its statement
+    alone), `groupCohomologyIsoExt_inv_extδ` (30.5k), `isoExt_inv_naturality` (12.7k) mix both `Monoid ↥H`
+    paths in the statement itself. Removing that needs a statement change or restoring
+    `attribute [instance 75]` on the six `(Add)SubmonoidClass` instances CFT-wide, which removed 99.7 % of
+    Shapiro's #40156 growth in a test; a global instance-priority change is the owner's call.
+  - Pre-existing debt next to the edits: `hL := rfl` in `isoExt_inv_naturality_general` (default-level,
+    now passed as an argument); the restated `hSh` in `corSh_comm_δ`; the flag, `erw` and terminal `rfl`
+    of `groupCohomologyIso_barResolution_hom`.
+  - Untouched regressed modules off the critical path: `DimensionShift`, `StandardResolution`,
+    `CorestrictionResolution`, `Deflation`.
 
 ## D. Infrastructure
 

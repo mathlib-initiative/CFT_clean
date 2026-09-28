@@ -75,6 +75,18 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
+attribute [local implicit_reducible] ChainComplex.linearYonedaObj
+  HomologicalComplex.op HomologicalComplex.unop linearYoneda HomologicalComplex.unopFunctor
+  HomologicalComplex.opFunctor
+
+lemma HomologicalComplex.unop_op {V : Type*} [Category V] [Preadditive V]
+    {ι : Type*} {c : ComplexShape ι} [CategoryWithHomology V]
+    {K : HomologicalComplex Vᵒᵖ c} : K.unop.op = K := rfl
+
+lemma HomologicalComplex.op_unop {V : Type*} [Category V] [Preadditive V]
+    {ι : Type*} {c : ComplexShape ι} [CategoryWithHomology V]
+    {K : HomologicalComplex V c} : K.op.unop = K := rfl
+
 /-- Postcomposition map on a `linearYonedaObj` complex induced by a coefficient
 morphism `f : A ⟶ B`. On degree `i` it sends `g : Xᵢ ⟶ A` to `g ≫ f`.
 
@@ -82,15 +94,13 @@ This is the coefficient-functoriality of `ChainComplex.linearYonedaObj` that
 Mathlib does not package as a functor; it is the intermediate map appearing in
 the naturality squares for Shapiro's lemma. -/
 noncomputable def linYonedaMap {H : Type u} [Group H]
-    (X : ChainComplex (Rep k H) ℕ) {A B : Rep k H} (f : A ⟶ B) :
+    (X : ChainComplex (Rep k H) ℕ) {A B : Rep.{u} k H} (f : A ⟶ B) :
     X.linearYonedaObj k A ⟶ X.linearYonedaObj k B where
-  f i := ModuleCat.ofHom
-    { toFun := fun g => g ≫ f
-      map_add' := by intro a b; simp
-      map_smul' := by intro r a; simp }
+  f i := ModuleCat.ofHom <| Linear.rightComp _ _ f
   comm' i j _ := by
-    ext g
-    exact (Category.assoc _ _ f).symm
+    ext
+    simp [Linear.leftComp_apply _, Linear.rightComp_apply _]
+
 /-- Naturality of `HomologicalComplex.homologyUnop` in the complex: a chain map
 `φ` in the opposite category induces, on homology, the `unop` of `homologyMap φ`
 compatibly with the `homologyUnop` identifications. -/
@@ -101,14 +111,13 @@ lemma homologyUnop_hom_naturality {V : Type*} [Category V] [Preadditive V]
         (K.homologyUnop n).hom
       = (L.homologyUnop n).hom ≫ (HomologicalComplex.homologyMap μ n).unop := by
   have hψμ : (HomologicalComplex.opFunctor V c.symm).map
-      ((HomologicalComplex.unopFunctor V c).map μ.op).op = μ := rfl
+      ((HomologicalComplex.unopFunctor V c).map μ.op).op = μ := by ext; simp
   have H := HomologicalComplex.homologyOp_hom_naturality
       ((HomologicalComplex.unopFunctor V c).map μ.op) n
   rw [hψμ] at H
-  have H2 := congrArg Quiver.Hom.unop H
-  simp only at H2
-  simp only [HomologicalComplex.homologyUnop, Iso.unop_hom]
-  exact H2.symm
+  rw! (castMode := .all) [HomologicalComplex.unopFunctor_obj V c (Opposite.op K)] at H ⊢ --works
+  simpa [HomologicalComplex.unopFunctor, HomologicalComplex.homologyUnop,
+    HomologicalComplex.homologyOp, Iso.unop] using congr(Quiver.Hom.unop $H).symm
 
 /-- The projective resolution of the trivial `k`-linear `H`-representation `k`
 obtained by restricting the bar resolution of `k` over `G` along `H ⊆ G`. This is
@@ -616,7 +625,7 @@ theorem diagonalSuccIsoFree_inv_single_gen (c : Fin 0 → G') :
       Representation.leftRegularTensorTrivialIsoFree_symm_apply_single_single c 1 1
     rw [step1]
     simp only [mkIso_inv, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm,
-      LinearEquiv.refl_symm, ConcreteCategory.hom_ofHom, Action.tensorObj_V, 
+      LinearEquiv.refl_symm, ConcreteCategory.hom_ofHom, Action.tensorObj_V,
       Functor.mapIso_inv, tensor_V, tensor_ρ, Iso.symm_inv, Functor.Monoidal.μIso_hom, μ_hom,
       MonoidalCategory.tensorIso_inv, Representation.linearizeTrivialIso, hom_tensorHom,
       Representation.IntertwiningMap.tensor_apply, Representation.Equiv.coe_toIntertwiningMap,
@@ -1091,5 +1100,3 @@ theorem shRes_homologyπ_comp_groupCohomologyIso_inv_H0Iso (H : Subgroup G)
   simp
 
 end CFT.Foundations
-
-

@@ -142,10 +142,10 @@ noncomputable def relabelStandardComplexHom (e : G₁ ≃* G₂) :
       = (resDiagCongr e (j + 1)).hom.hom
           (((standardComplex k G₂).d (j + 1) j).hom (MonoidAlgebra.single c (1 : k)))
     rw [resDiagCongr_hom_single]
-    erw [Rep.standardComplex.d_apply, Rep.standardComplex.d_apply]
-    erw [Rep.standardComplex.d_of, Rep.standardComplex.d_of, map_sum]
+    rw [Rep.standardComplex.d_apply]; erw [Rep.standardComplex.d_apply]
+    rw [Rep.standardComplex.d_of]; erw [Rep.standardComplex.d_of]; rw [map_sum]
     refine Finset.sum_congr rfl fun p _ => ?_
-    erw [resDiagCongr_hom_single, relabelPi_comp_succAbove]
+    rw [resDiagCongr_hom_single, relabelPi_comp_succAbove]
 
 set_option backward.isDefEq.respectTransparency false in
 instance relabelStandardComplexHom_f_isIso (e : G₁ ≃* G₂) (n : ℕ) :

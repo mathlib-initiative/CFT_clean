@@ -24,8 +24,6 @@ import Mathlib.CategoryTheory.Linear.Basic
 import Mathlib.Algebra.Homology.HomologicalComplex
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Part 7: deflation build pieces (coefficient norm and coinflation on homology)
 
@@ -73,6 +71,8 @@ specialising `G := G/V`, `A := Rep.quotientToInvariants A V`, `U := U/V`; the bl
 * `groupHomology.coinfNatTrans` / `groupHomology.map`
   (`.../GroupHomology/Functoriality.lean`) for coinflation on homology.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation
 
@@ -151,7 +151,10 @@ noncomputable def coeffNorm :
         refine QuotientGroup.induction_on g fun g => LinearMap.ext fun z => ?_
         refine Coinvariants.induction_on z fun x => ?_
         apply Subtype.ext
-        change normEndo A U (A.ρ g x) = A.ρ g (normEndo A U x)
+        simp only [LinearMap.comp_apply, Representation.ofQuotient_coe_apply,
+          Representation.toCoinvariants_mk, Representation.Coinvariants.lift_mk,
+          Representation.subrepresentation_apply, LinearMap.coe_restrict_apply,
+          normToInvariants, LinearMap.codRestrict_apply]
         exact (rho_comp_normEndo A U g x).symm }
 
 @[simp]
@@ -421,9 +424,6 @@ noncomputable def botLayerCoinvCoeffIso :
       = A.ρ g (botLayerCoinvCoeffLinearEquiv A (Representation.Coinvariants.mk _ x))
     rw [show (QuotientGroup.quotientBot (G := G)).symm g
         = (QuotientGroup.mk g : G ⧸ (⊥ : Subgroup G)) from rfl]
-    change botLayerCoinvCoeffLinearEquiv A
-        (Representation.ofQuotient (Rep.toCoinvariants A (⊥ : Subgroup G)).ρ (⊥ : Subgroup G)
-          (QuotientGroup.mk g) (Representation.Coinvariants.mk _ x)) = _
     rw [Representation.ofQuotient_coe_apply]
     rfl
 
@@ -588,7 +588,6 @@ theorem normToInvariants_mem_normKer (c : normKer A) :
   let : Fintype (↥U) := Fintype.ofFinite _
   refine Fintype.sum_bijective
     (fun τ : U => (⟨g₀ * (τ : G), by
-      show ((g₀ * (τ : G) : G) : G ⧸ U) = (g₀ : G ⧸ U)
       rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 τ.2, mul_one]⟩ :
         {h : G // (QuotientGroup.mk h : G ⧸ U) = QuotientGroup.mk g₀}))
     ?_ (fun τ => A.ρ g₀ (A.ρ (τ : G) (c : A.V)))
@@ -1069,8 +1068,7 @@ noncomputable def normAdj {M : Rep k (G ⧸ U)} :
   map_smul' r h := by
     apply Rep.hom_ext
     apply Representation.IntertwiningMap.ext
-    change (normToInvariants A U).comp (r • h).hom.toLinearMap
-        = (r • (normAdjMor A U h).hom).toLinearMap
+    simp only [normAdjMor, Rep.hom_ofHom]
     change (normToInvariants A U).comp (r • h.hom.toLinearMap)
         = r • (normToInvariants A U).comp h.hom.toLinearMap
     rw [LinearMap.comp_smul]
@@ -1369,7 +1367,7 @@ theorem deflHomDeg_homNorm (i : ℕ) (z : (negTerm k G i).V →ₗ[k] A.V) :
   have hα : (alphaNeg U i).hom.toLinearMap
         ((negTerm k (G ⧸ U) i).ρ (QuotientGroup.mk g₀)⁻¹ x)
       = (negTerm k G i).ρ g₀⁻¹ (alphaNegD U i x) := by
-    change alphaNegD U i ((negTerm k (G ⧸ U) i).ρ (QuotientGroup.mk g₀)⁻¹ x) = _
+    rw [Representation.IntertwiningMap.toLinearMap_apply, alphaNeg_hom_apply]
     rw [← QuotientGroup.mk_inv]
     exact alphaNegD_comm U i g₀⁻¹ x
   rw [hα, normEndo_apply, map_sum]
@@ -1377,7 +1375,6 @@ theorem deflHomDeg_homNorm (i : ℕ) (z : (negTerm k G i).V →ₗ[k] A.V) :
   let : Fintype (↥U) := Fintype.ofFinite _
   refine (Fintype.sum_bijective
     (fun u : U => (⟨g₀ * (u : G), by
-      show ((g₀ * (u : G) : G) : G ⧸ U) = (g₀ : G ⧸ U)
       rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 u.2, mul_one]⟩ :
         {h : G // (QuotientGroup.mk h : G ⧸ U) = QuotientGroup.mk g₀}))
     ?_
@@ -1393,8 +1390,6 @@ theorem deflHomDeg_homNorm (i : ℕ) (z : (negTerm k G i).V →ₗ[k] A.V) :
       · exact QuotientGroup.eq.1 hh.symm
       · exact Subtype.ext (by simp)
   · -- `ρ(g₀)ρ(u)(z w₀) = ρ(g₀u)(z(ρ((g₀u)⁻¹)(α x)))`
-    change A.ρ g₀ (A.ρ (u : G) (z ((negTerm k G i).ρ g₀⁻¹ (alphaNegD U i x))))
-      = A.ρ (g₀ * (u : G)) (z ((negTerm k G i).ρ (g₀ * (u : G))⁻¹ (alphaNegD U i x)))
     rw [← Module.End.mul_apply, ← map_mul]
     congr 1
     -- The `z`-arguments agree because `ρ(g₀⁻¹)(α x)` is `U`-invariant.
@@ -1487,7 +1482,6 @@ lemma norm_fixedRep_normToInvariants (x : A.V) :
   let : Fintype (↥U) := Fintype.ofFinite _
   refine Fintype.sum_bijective
     (fun τ : U => (⟨g₀ * (τ : G), by
-      show ((g₀ * (τ : G) : G) : G ⧸ U) = (g₀ : G ⧸ U)
       rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 τ.2, mul_one]⟩ :
         {h : G // (QuotientGroup.mk h : G ⧸ U) = QuotientGroup.mk g₀}))
     ?_ (fun τ => A.ρ g₀ (A.ρ (τ : G) x))
@@ -1760,7 +1754,6 @@ theorem normEndo_of_le (H K : Subgroup G) (hHK : H ≤ K) [(H.subgroupOf K).Norm
   -- On the fibre over `q`, reindex `σ = q.out * ι τ` for `τ : H`.
   refine (Fintype.sum_bijective
     (fun τ : H => (⟨Quotient.out q * ι τ, by
-        show (QuotientGroup.mk (Quotient.out q * ι τ) : K ⧸ H.subgroupOf K) = q
         rw [QuotientGroup.mk_mul]
         have hτ : (ι τ : K) ∈ H.subgroupOf K := by
           simp [Subgroup.mem_subgroupOf, hι]
@@ -1914,14 +1907,6 @@ theorem normToInvariants_layer_mul (x : (Rep.quotientToInvariants A W).V) :
           (Rep.quotientToInvariants A W).V) : A.V)
         from rfl, normToInvariants_coe, normEndo_layer_coe]
   refine Subtype.ext ?_
-  show ((infTransCoeffLinearEquiv A V U hVU
-        (normToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)
-          (infTransCoeffLinearEquiv A W V hWV
-            (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W V) x))) :
-              (Rep.quotientToInvariants A U).V) : A.V)
-      = ((infTransCoeffLinearEquiv A W U (hWV.trans hVU)
-          (normToInvariants (Rep.quotientToInvariants A W) (quotOfQuot W U) x) :
-            (Rep.quotientToInvariants A U).V) : A.V)
   rw [show ((infTransCoeffLinearEquiv A V U hVU
         (normToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)
           (infTransCoeffLinearEquiv A W V hWV
@@ -2007,9 +1992,6 @@ theorem normToInvariants_layer_mul (x : (Rep.quotientToInvariants A W).V) :
       set dV : V := ⟨(((Quotient.out s)⁻¹ * Quotient.out t : U) : G), hd⟩ with hdV
       set r : V ⧸ W.subgroupOf V := QuotientGroup.mk dV with hr
       refine ⟨(s, r), ?_⟩
-      change (QuotientGroup.mk (Quotient.out s *
-          (⟨((Quotient.out r : V) : G), hVU (Quotient.out r).2⟩ : U)) :
-        U ⧸ W.subgroupOf U) = t
       rw [← Quotient.out_eq' t, QuotientGroup.eq, Subgroup.mem_subgroupOf]
       have hrmem : ((Quotient.out r)⁻¹ * dV : V) ∈ W.subgroupOf V :=
         QuotientGroup.eq.1 ((Quotient.out_eq' r).trans hr)
@@ -2201,11 +2183,6 @@ theorem normToInvariants_layer_shift
         hyP ⟨(((Quotient.out (QuotientGroup.mk ws :
               (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)))⁻¹ * ws :
             quotOfQuot V W) : G ⧸ V), Subgroup.mem_subgroupOf.1 hp⟩]
-    change A.ρ ((Quotient.out s : W) : G)
-        ((infTransCoeffLinearEquiv A V U hVU y : (Rep.quotientToInvariants A U).V) : A.V)
-      = (((Rep.quotientToInvariants A V).ρ ((Quotient.out (QuotientGroup.mk ws :
-        (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
-          quotOfQuot V W) : G ⧸ V) (y : (Rep.quotientToInvariants A V).V)) : A.V)
     rw [← hrho, show ((ws : quotOfQuot V W) : G ⧸ V)
         = (((Quotient.out s : W) : G) : G ⧸ V) from rfl, fixedRep_rho_coe]
     rfl
@@ -2294,7 +2271,6 @@ private lemma norm_quot_layer_mul (X Y : Subgroup G) [X.Normal] [Y.Normal]
       set dY : Y := ⟨(Quotient.out q)⁻¹ * Quotient.out t, hdmem⟩ with hdY
       set r : Y ⧸ X.subgroupOf Y := QuotientGroup.mk dY with hr
       refine ⟨(q, r), ?_⟩
-      change (QuotientGroup.mk (Quotient.out q * ((Quotient.out r : Y) : G)) : G ⧸ X) = t
       rw [← Quotient.out_eq' t, QuotientGroup.eq]
       have hrmem : (Quotient.out r)⁻¹ * dY ∈ X.subgroupOf Y :=
         QuotientGroup.eq.1 ((Quotient.out_eq' r).trans hr)
@@ -2357,10 +2333,6 @@ private theorem normSubmodule_layer_le_step (X Y : Subgroup G) [X.Normal] [Y.Nor
   rw [Submodule.mem_comap, normSubmodule, LinearMap.mem_range]
   refine ⟨w, ?_⟩
   refine Subtype.ext (Subtype.ext ?_)
-  change (((tateNormToInvariants (Rep.quotientToInvariants A Y) w) :
-    (Rep.quotientToInvariants A Y).V) : A.V)
-      = (((invariantsInclToFixed A Y y : (Rep.quotientToInvariants A Y).ρ.invariants)
-      : (Rep.quotientToInvariants A Y).V) : A.V)
   rw [tateNorm_fixedRep_coe]
   change ∑ q : G ⧸ Y, A.ρ (Quotient.out q) (w : A.V) = (y : A.V)
   rw [hwcoe, norm_quot_layer_mul A X Y hXY (v : A.V) hvcoe, hcoe]
@@ -4444,11 +4416,6 @@ theorem normToInvariants_layer_shift_profinite
         hyP ⟨(((Quotient.out (QuotientGroup.mk ws :
               (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)))⁻¹ * ws :
             quotOfQuot V W) : G ⧸ V), Subgroup.mem_subgroupOf.1 hp⟩]
-    change A.ρ ((Quotient.out s : W) : G)
-        ((infTransCoeffLinearEquiv A V U hVU y : (Rep.quotientToInvariants A U).V) : A.V)
-      = (((Rep.quotientToInvariants A V).ρ ((Quotient.out (QuotientGroup.mk ws :
-        (quotOfQuot V W) ⧸ (quotOfQuot V U).subgroupOf (quotOfQuot V W)) :
-          quotOfQuot V W) : G ⧸ V) (y : (Rep.quotientToInvariants A V).V)) : A.V)
     rw [← hrho, show ((ws : quotOfQuot V W) : G ⧸ V)
         = (((Quotient.out s : W) : G) : G ⧸ V) from rfl, fixedRep_rho_coe]
     rfl
@@ -5105,9 +5072,7 @@ instance modifiedHomologyZeroToHomologyZero_mono (A : Rep k G) :
       = Submodule.mapQ (Submodule.comap (normKer A).subtype (Coinvariants.ker A.ρ))
         (Coinvariants.ker A.ρ) (normKer A).subtype le_rfl (Submodule.Quotient.mk y) := hxy
     rw [Submodule.mapQ_apply, Submodule.mapQ_apply, Submodule.Quotient.eq] at h2
-    change (Submodule.Quotient.mk x :
-        ↑(normKer A) ⧸ Submodule.comap (normKer A).subtype (Coinvariants.ker A.ρ))
-      = Submodule.Quotient.mk y
+    dsimp only [modifiedHomologyZero]
     rw [Submodule.Quotient.eq, Submodule.mem_comap, map_sub]
     exact h2
   · infer_instance
@@ -5493,8 +5458,6 @@ theorem tateHomologySeamTarget_comp_restrictionLEIso (A : Rep k G) :
     intro c
     have hx : (normShortComplex A).moduleCatCyclesIso.inv.hom
         ((normShortComplex A).moduleCatCyclesIso.hom.hom c) = c := by
-      change ((normShortComplex A).moduleCatCyclesIso.hom
-        ≫ (normShortComplex A).moduleCatCyclesIso.inv).hom c = c
       simp
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
     conv_lhs => rw [← hx]
@@ -6034,7 +5997,6 @@ instance quotientToCoinvariantsFunctor_preservesZeroMorphisms
     induction x using Representation.Coinvariants.induction_on with
     | h v => rfl
 
-set_option backward.isDefEq.respectTransparency false in
 omit [Finite ↥P] in
 /-- **The homology connecting map commutes with `coinflationHomology`**
 (`\label{profinite-cohom:tate-les}`, coinflation δ-naturality half): the
@@ -6499,10 +6461,6 @@ noncomputable def coinvDoubleIso :
             Coinvariants.mk (A.ρ.comp U.subtype))
           (fun g => LinearMap.ext fun x => by
             simp only [LinearMap.coe_comp, Function.comp_apply]
-            change Coinvariants.mk ((quotientToCoinvariants A U).ρ)
-                (Coinvariants.mk (A.ρ.comp U.subtype) (A.ρ g x))
-              = Coinvariants.mk ((quotientToCoinvariants A U).ρ)
-                (Coinvariants.mk (A.ρ.comp U.subtype) x)
             rw [← Representation.toCoinvariants_mk A.ρ U g x]
             exact Coinvariants.mk_self_apply ((quotientToCoinvariants A U).ρ)
               (g : G ⧸ U) (Coinvariants.mk (A.ρ.comp U.subtype) x))
@@ -6579,8 +6537,8 @@ theorem normCoinvariantsToInvariants_comp_invariantsInclToFixed :
     = normCoinvariantsToInvariants (Rep.quotientToInvariants A U)
         ((h0CoeffNorm A U).hom (Coinvariants.mk A.ρ x))
   rw [h0CoeffNorm_apply_mk]
-  change invariantsInclToFixed A U (tateNormToInvariants A x)
-    = tateNormToInvariants (Rep.quotientToInvariants A U) (normToInvariants A U x)
+  rw [normCoinvariantsToInvariants, ModuleCat.ofHom_apply,
+    Representation.Coinvariants.lift_mk, ← tateNormToInvariants]
   exact invariantsInclToFixed_tateNorm A U x
 
 open CategoryTheory.Limits

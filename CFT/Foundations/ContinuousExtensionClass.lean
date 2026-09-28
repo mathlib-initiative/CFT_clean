@@ -97,9 +97,9 @@ theorem isContinuousCochain_two_of_continuous (hA : IsDiscrete A) (φ : G × G �
     obtain ⟨Uy, hUy⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one hoy h1y
     refine ⟨Ux ⊓ Uy, fun a b ha hb => ?_⟩
     have hxa : x * a ∈ V₁ :=
-      hUx (SetLike.mem_coe.mpr (SetLike.le_def.mp inf_le_left ha))
+      hUx (SetLike.mem_coe.mpr (IsConcreteLE.le_iff.mp inf_le_left ha))
     have hyb : y * b ∈ V₂ :=
-      hUy (SetLike.mem_coe.mpr (SetLike.le_def.mp inf_le_right hb))
+      hUy (SetLike.mem_coe.mpr (IsConcreteLE.le_iff.mp inf_le_right hb))
     have hmem2 := hsub (Set.mk_mem_prod hxa hyb)
     simpa using hmem2
   choose U hU using pointwise
@@ -186,7 +186,6 @@ theorem isContinuousCochain_one_of_continuous (hA : IsDiscrete A) (φ : (Fin 1 �
   have hψc : Continuous ψ := hφ.comp (continuous_pi fun _ => continuous_id)
   have hφψ : ∀ σ : Fin 1 → G, φ σ = ψ (σ 0) := by
     intro σ
-    change φ σ = φ (fun _ => σ 0)
     congr 1; funext i; fin_cases i; rfl
   have pointwise : ∀ x : G, ∃ U : OpenNormalSubgroup G,
       ∀ u : G, u ∈ U → ψ (x * u) = ψ x := by
@@ -237,7 +236,6 @@ theorem isContinuousCochain_one_of_continuous (hA : IsDiscrete A) (φ : (Fin 1 �
     rw [key2, key1]
   · intro σ g hg
     rw [hφψ σ]
-    show A.ρ g (ψ (σ 0)) = ψ (σ 0)
     have hmemq : σ 0 ∈ ⋃ x ∈ s, O x := hs (Set.mem_univ _)
     rw [Set.mem_iUnion₂] at hmemq
     obtain ⟨x, hxs, hx⟩ := hmemq
@@ -295,6 +293,12 @@ noncomputable def contCochainElt (hA : IsDiscrete A) : contCochainSubmodule A 2 
   ⟨fun σ : Fin 2 → G => (cocycleOfSection cns : G × G → A) (σ 0, σ 1),
     contCochain_cocycleOfSection cns hA⟩
 
+/-- `contCochainElt cns hA` evaluates as the reindexed section 2-cocycle. -/
+theorem contCochainElt_apply (hA : IsDiscrete A) (σ : Fin 2 → G) :
+    (contCochainElt cns hA : (Fin 2 → G) → A) σ
+      = (cocycleOfSection cns : G × G → A) (σ 0, σ 1) :=
+  rfl
+
 /-- The reindexed section 2-cochain agrees with `cochainsIso₂.inv` applied to the
 underlying function of `cocycleOfSection cns`. This is the concrete form of the
 `groupCohomology.cochainsIso₂` bridge `F σ = cocycleOfSection cns (σ 0, σ 1)`. -/
@@ -302,9 +306,10 @@ theorem contCochainElt_val_eq (hA : IsDiscrete A) :
     (contCochainElt cns hA : (Fin 2 → G) → A)
       = (cochainsIso₂ A).inv.hom (cocycleOfSection cns : cocycles₂ A).1 := by
   funext σ
-  change (cocycleOfSection cns : G × G → A) (σ 0, σ 1)
-      = (cochainsIso₂ A).inv.hom (cocycleOfSection cns : cocycles₂ A).1 σ
-  rfl
+  rw [contCochainElt_apply]
+  simp only [cochainsIso₂, Iso.symm_inv, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
+    LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
+    piFinTwoEquiv_apply, cocycles₂.val_eq_coe]
 
 /-- **The section 2-cocycle is a continuous 2-cocycle (case (3)).** Packaged as
 an element of `ProfiniteCohomology.contCocycle A 2` (the kernel of the continuous
@@ -492,8 +497,7 @@ theorem contCohomologyClass_congr {E' : Type u} [Group E'] [TopologicalSpace E']
     apply Multiplicative.ofAdd.injective
     apply S'.toGroupExtension.inl_injective
     rw [inl_cocycleOfSection cnst (σ, τ), ← hinl, inl_cocycleOfSection cnsE (σ, τ)]
-    change cnst.toSection.toFun σ * cnst.toSection.toFun τ * (cnst.toSection.toFun (σ * τ))⁻¹
-        = φ (cnsE.toSection.toFun σ * cnsE.toSection.toFun τ * (cnsE.toSection.toFun (σ * τ))⁻¹)
+    simp only [secFun_apply]
     simp only [map_mul, map_inv]
     rfl
   -- Hence equal continuous classes on `S'`, then compare with `cnsE'`.
@@ -690,8 +694,7 @@ theorem continuousCohomologyClass_congr {E' : Type u} [Group E'] [TopologicalSpa
     apply Multiplicative.ofAdd.injective
     apply S'.toGroupExtension.inl_injective
     rw [inl_cocycleOfSection cnst (σ, τ), ← hinl, inl_cocycleOfSection cnsE (σ, τ)]
-    change cnst.toSection.toFun σ * cnst.toSection.toFun τ * (cnst.toSection.toFun (σ * τ))⁻¹
-        = φ (cnsE.toSection.toFun σ * cnsE.toSection.toFun τ * (cnsE.toSection.toFun (σ * τ))⁻¹)
+    simp only [secFun_apply]
     simp only [map_mul, map_inv]
     rfl
   -- Hence equal continuous 2-cochains, and equal continuous homology classes.

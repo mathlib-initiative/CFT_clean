@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.ProfiniteCohomology.TateCohomologyZero
 import CFT.Foundations.TateGroupIso
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Part 7: Degree-0 naturality of the compatible-pair Tate change-of-group iso
 
@@ -37,6 +35,8 @@ conjugated by the presentation isos, is the `Submodule.mapQ` of the linear map
   form.
   -- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open CFT.Foundations

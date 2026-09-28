@@ -8,8 +8,6 @@ import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality
 import Mathlib.RepresentationTheory.Rep.Res
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: Tate functoriality along a group isomorphism (relabeling)
 
@@ -41,6 +39,8 @@ the norm seam because `Representation.norm` is invariant under relabeling the
 group by a bijection.  We assemble them with `CochainComplex.ConnectData.map`
 and upgrade to an isomorphism via `HomologicalComplex.isIso_of_components`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 

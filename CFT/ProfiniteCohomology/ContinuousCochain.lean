@@ -121,12 +121,12 @@ def contCochainSubmodule (n : ℕ) : Submodule k ((Fin n → G) → M) where
     refine ⟨U₁ ⊓ U₂, ?_, ?_⟩
     · intro σ u hu
       simp only [Pi.add_apply]
-      rw [hc₁ σ u fun i => SetLike.le_def.mp inf_le_left (hu i),
-        hc₂ σ u fun i => SetLike.le_def.mp inf_le_right (hu i)]
+      rw [hc₁ σ u fun i => IsConcreteLE.le_iff.mp inf_le_left (hu i),
+        hc₂ σ u fun i => IsConcreteLE.le_iff.mp inf_le_right (hu i)]
     · intro σ g hg
       simp only [Pi.add_apply, map_add]
-      rw [hv₁ σ g (SetLike.le_def.mp inf_le_left hg),
-        hv₂ σ g (SetLike.le_def.mp inf_le_right hg)]
+      rw [hv₁ σ g (IsConcreteLE.le_iff.mp inf_le_left hg),
+        hv₂ σ g (IsConcreteLE.le_iff.mp inf_le_right hg)]
   smul_mem' := by
     rintro c f ⟨U, hc, hv⟩
     refine ⟨U, ?_, ?_⟩

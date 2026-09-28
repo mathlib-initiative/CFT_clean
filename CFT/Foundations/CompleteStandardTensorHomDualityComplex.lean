@@ -5,11 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.CompleteStandardTermHomTensorDuality
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: chain-level finite tensor–Hom self-duality of the (co)standard resolutions
 
@@ -60,6 +55,11 @@ mathlib `groupHomology.inhomogeneousChainsIso` / `Coinvariants` API.  It does
 **not** import or route through the forbidden `C`-side Tate–Shapiro composite
 `tateCohomologyCoindIso` / `homologyCoindIso_comp_tateNegIsoHomology`.
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory MonoidalCategory Rep
 

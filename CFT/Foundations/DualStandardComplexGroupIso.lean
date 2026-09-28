@@ -167,7 +167,7 @@ noncomputable def relabelDualStandardComplexHom (e : G₁ ≃* G₂) :
     slice_lhs 3 4 => rw [Iso.inv_hom_id]
     slice_rhs 3 4 => rw [hcancel]
     simp only [Category.id_comp, Category.assoc]
-    erw [reassoc_of% hcore]
+    rw [reassoc_of% hcore]
 
 instance relabelDualStandardComplexHom_f_isIso (e : G₁ ≃* G₂) (n : ℕ) :
     IsIso ((relabelDualStandardComplexHom (k := k) e).f n) := by

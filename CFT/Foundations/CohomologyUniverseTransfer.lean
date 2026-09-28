@@ -98,10 +98,10 @@ theorem isZero_homology_iff_of_linearEquiv
   have α : (C.sc n).map F1 ≅ (C₀.sc n).map F2 := by
     refine ShortComplex.isoMk (comp (c.prev n)) (comp n) (comp (c.next n)) ?_ ?_
     · apply ModuleCat.hom_ext
-      refine LinearMap.ext fun x => ULift.ext _ _ ?_
+      refine LinearMap.ext fun x => ULift.ext ?_
       exact (hcomm (c.prev n) n x.down).symm
     · apply ModuleCat.hom_ext
-      refine LinearMap.ext fun x => ULift.ext _ _ ?_
+      refine LinearMap.ext fun x => ULift.ext ?_
       exact (hcomm n (c.next n) x.down).symm
   -- Assemble the `IsZero` iff via `uliftFunctor` (preserve/reflect `IsZero`) and
   -- the homology-preservation iso, transporting across `α`.

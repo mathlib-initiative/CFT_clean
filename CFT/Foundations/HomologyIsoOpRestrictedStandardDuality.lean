@@ -9,8 +9,6 @@ import CFT.Foundations.TateGroupIso
 import CFT.Foundations.HomologyRestrictionShapiroStandardBridge
 import CFT.Foundations.HomologyIsoOpRestrictedStandardSeam
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Restricted-resolution duality iso `(op Hom).homology(-2) ≅ (pos coinvariantsTensor).homology(1)`
 
@@ -61,6 +59,8 @@ transports are visibly the same resolution-independence map.  Consumer task
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:shapiro (Prop. 1.13),
 -- foundations:tate-def (Def. 1.11)
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CFT.Foundations
 

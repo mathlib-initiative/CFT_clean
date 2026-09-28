@@ -1093,8 +1093,7 @@ lemma augmentedBicomplexf_comm
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   · -- positive degree : naturality of `D.d p (p+1)`
     rw [augmentedRow_d_succ, augmentedRow_d_succ]
-    change (D.d p (p + 1)).f q ≫ (D.X (p + 1)).d q (q + 1) =
-      (D.X p).d q (q + 1) ≫ (D.d p (p + 1)).f (q + 1)
+    dsimp only [augmentedRow_X, augmentedRowX, augmentedRowd, augmentedBicomplexf]
     exact (D.d p (p + 1)).comm q (q + 1)
 
 /-- The outer differential `A_p ⟶ A_{p+1}` of the augmented bicomplex `D⁺`. -/
@@ -2137,8 +2136,7 @@ of `augmentedTotalπK` in each degree. -/
       = 𝟙 (K.X n) := by
   cases n with
   | zero =>
-    change (augmentedTotalXIsoZero D K ν hcoh).inv ≫ (augmentedTotalXIsoZero D K ν hcoh).hom
-      = 𝟙 (K.X 0)
+    dsimp only [augmentedTotalπKSection, augmentedTotalπK]
     exact (augmentedTotalXIsoZero D K ν hcoh).inv_hom_id
   | succ m =>
     change (Limits.biprod.inl ≫ (augmentedTotalXIsoSucc D K ν hcoh m).inv) ≫
@@ -2214,9 +2212,9 @@ lemma augmentedTotalπKSection_comp_total_d_snd
           (augmentedBicomplex D K ν hcoh).d₂ (ComplexShape.up ℕ) n 0 (n + 1) := by
       dsimp only [HomologicalComplex₂.total]
       rw [Preadditive.comp_add]
-      erw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
+      rw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
     rw [← Category.assoc, hd]
-    erw [Preadditive.add_comp]
+    rw [Preadditive.add_comp]
     rw [(augmentedBicomplex D K ν hcoh).d₁_eq (ComplexShape.up ℕ) relp 0 (n + 1)
         (show n + 1 + 0 = n + 1 by omega),
       (augmentedBicomplex D K ν hcoh).d₂_eq (ComplexShape.up ℕ) n relq (n + 1)
@@ -2559,7 +2557,7 @@ lemma augmentedTotalSES_cycleRep_comp_suspensionIso
             (natShiftEmbedding_f n)).hom := by
     rw [augmentedTotalSES_X₁_suspensionIso]; rfl
   rw [hsusp, Category.assoc, HomologicalComplex.homologyπ_naturality_assoc]
-  erw [HomologicalComplex.homologyπ_extendHomologyIso_hom]
+  rw [HomologicalComplex.homologyπ_extendHomologyIso_hom]
   -- Cycle-level identity (extracted lemma), matched after cancelling `iCycles`.
   have hcyc := augmentedTotalSES_cycleRep_matching D K e ν hcoh hedge n LC
     (by rw [hLC, HomologicalComplex.liftCycles_i])

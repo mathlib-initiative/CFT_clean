@@ -18,8 +18,6 @@ import Mathlib.RepresentationTheory.Rep.Res
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
 import CFT.ProfiniteCohomology.TateCohomologyZero
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: restriction and corestriction over the complete standard resolution
 
@@ -96,6 +94,8 @@ The chain-level operators of `foundations:tate-cor-res` are then:
   four properties (`cor∘res=[G:H]`, `res∘cor=N_{G/H}`, `n≥1` agreement,
   `δ`-commuting), built from the operators here.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation
 
@@ -1041,20 +1041,12 @@ theorem unit_realizes_res (A : Rep k G) (H : Subgroup G) [Finite ↥H] (n : ℕ)
 
 /-- The **`H`-restriction of a short exact sequence** of `G`-modules, obtained by
 applying the restriction functor `Rep.resFunctor H.subtype` term by term.  It is
-again short exact because restriction is exact (`preservesFiniteLimits_resFunctor`,
-`preservesFiniteColimits_resFunctor`). -/
+again short exact because restriction is exact: Mathlib's `Rep.shortExact_res`, used as
+`(Rep.shortExact_res H.subtype).2 hS`. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20): the restricted sequence
 noncomputable abbrev restrictedShortComplex (S : ShortComplex (Rep k G))
     (H : Subgroup G) : ShortComplex (Rep k H) :=
   S.map (Rep.resFunctor H.subtype)
-
--- blueprint.tex foundations:tate-cor-res (Prop. 1.20)
-omit [Finite G] in
-/-- Short-exactness of the `H`-restricted sequence `restrictedShortComplex S H`. -/
-theorem restrictedShortComplex_shortExact {S : ShortComplex (Rep k G)}
-    (hS : S.ShortExact) (H : Subgroup G) :
-    (restrictedShortComplex S H).ShortExact :=
-  hS.map_of_exact (Rep.resFunctor H.subtype)
 
 
 /-- `homologyFunctor.map` is definitionally `homologyMap`; stated abstractly so the
@@ -1107,10 +1099,8 @@ theorem tateCohomologyCoindIso_naturality_δ {H : Subgroup G} [Finite ↥H]
   -- `tateCohomologyCoindIso_hom_factors` pins via `letI` (`DecidableEq ↥H` derived).
   let : DecidableEq G := Classical.decEq G
   -- Restate the two `TateCohomology.δ`s as the underlying Tate homology connecting maps.
-  change (TateCohomology.map_tateComplexFunctor_shortExact hcoind).δ n (n + 1) rfl ≫
-        (tateCohomologyCoindIso T.X₁ (n + 1)).hom =
-      (tateCohomologyCoindIso T.X₃ n).hom ≫
-        (TateCohomology.map_tateComplexFunctor_shortExact hT).δ n (n + 1) rfl
+  dsimp only [TateCohomology.δ, tateCohomology, tateCohomologyFunctor, Functor.comp_obj,
+    HomologicalComplex.homologyFunctor]
   -- Expand `tateCohomologyCoindIso` into its three homology-map factors.
   have hiso : ∀ (B : Rep k ↥H) (m : ℤ),
       (tateCohomologyCoindIso B m).hom =
@@ -1214,7 +1204,7 @@ for a short exact sequence `S : 0 → A → B → C → 0` of `G`-modules it int
 the Tate connecting map `δ` over `G` of the coinduced-restricted sequence
 (`hcoind`, short exact by exactness of `Coind^{↥H}_G ∘ Res^G_H`) with the Tate
 connecting map `δ` over `H` of the restricted sequence
-(`restrictedShortComplex_shortExact`).
+(Mathlib's `Rep.shortExact_res`).
 
 Thin corollary of the single-source-of-truth lemma
 `tateCohomologyCoindIso_naturality_δ`, instantiated at
@@ -1237,8 +1227,8 @@ theorem restrictedTateComplexHomologyIso_comp_tateδ {S : ShortComplex (Rep k G)
     TateCohomology.δ hcoind n ≫
         (restrictedTateComplexHomologyIso S.X₁ H (n + 1)).hom =
       (restrictedTateComplexHomologyIso S.X₃ H n).hom ≫
-        TateCohomology.δ (restrictedShortComplex_shortExact hS H) n :=
-  tateCohomologyCoindIso_naturality_δ (restrictedShortComplex_shortExact hS H) hcoind n
+        TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n :=
+  tateCohomologyCoindIso_naturality_δ ((Rep.shortExact_res H.subtype).2 hS) hcoind n
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Tate `res` commutes with the connecting map `δ`** (`foundations:tate-cor-res`,
@@ -1251,12 +1241,12 @@ Hom-complexes `restrictedRes`, transported along the resolution-independence iso
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — res commutes with δ
 theorem tateRes_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     (H : Subgroup G) [Finite ↥H] (n : ℤ) :
-    tateRes S.X₃ H n ≫ TateCohomology.δ (restrictedShortComplex_shortExact hS H) n =
+    tateRes S.X₃ H n ≫ TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n =
       TateCohomology.δ hS n ≫ tateRes S.X₁ H (n + 1) := by
   -- The coinduced-restricted short exact sequence over `G` (short exact because
   -- `Coind^{↥H}_G` is exact at finite index).
   have hcoind : ((restrictedShortComplex S H).map (Rep.coindFunctor k H.subtype)).ShortExact :=
-    (restrictedShortComplex_shortExact hS H).map_of_exact (Rep.coindFunctor k H.subtype)
+    ((Rep.shortExact_res H.subtype).2 hS).map_of_exact (Rep.coindFunctor k H.subtype)
   -- The morphism of short exact sequences over `G` given componentwise by the
   -- adjunction unit `η : A ⟶ Coind^{↥H}_G (Res^G_H A)` of `Res ⊣ Coind`; its
   -- `tateComplex`-image is exactly `restrictedRes` (see `tateRes_eq_tateSh_comp`).
@@ -1291,12 +1281,12 @@ resolution-independence iso `restrictedTateComplexHomologyIso`. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — cor commutes with δ
 theorem tateδ_comp_tateCor {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     (H : Subgroup G) [Finite ↥H] (n : ℤ) :
-    TateCohomology.δ (restrictedShortComplex_shortExact hS H) n ≫ tateCor S.X₁ H (n + 1) =
+    TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n ≫ tateCor S.X₁ H (n + 1) =
       tateCor S.X₃ H n ≫ TateCohomology.δ hS n := by
   -- The coinduced-restricted short exact sequence over `G` (short exact because
   -- `Coind^{↥H}_G` is exact at finite index).
   have hcoind : ((restrictedShortComplex S H).map (Rep.coindFunctor k H.subtype)).ShortExact :=
-    (restrictedShortComplex_shortExact hS H).map_of_exact (Rep.coindFunctor k H.subtype)
+    ((Rep.shortExact_res H.subtype).2 hS).map_of_exact (Rep.coindFunctor k H.subtype)
   -- The morphism of short exact sequences over `G` given componentwise by the
   -- finite-index coset-sum trace `coindResTrace : Coind^{↥H}_G (Res^G_H A) ⟶ A`
   -- (dual to the adjunction unit used for `tateRes`); its `tateComplex`-image is
@@ -1320,21 +1310,21 @@ theorem tateδ_comp_tateCor {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   have ha := restrictedTateComplexHomologyIso_comp_tateδ hS H hcoind n
   have hsub : ((restrictedTateComplexHomologyIso S.X₃ H n).inv ≫ TateCohomology.δ hcoind n)
         ≫ (restrictedTateComplexHomologyIso S.X₁ H (n + 1)).hom
-      = TateCohomology.δ (restrictedShortComplex_shortExact hS H) n :=
+      = TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n :=
     (Category.assoc _ _ _).trans <|
       (congrArg ((restrictedTateComplexHomologyIso S.X₃ H n).inv ≫ ·) ha).trans <|
         (Category.assoc _ _ _).symm.trans <|
-          (congrArg (· ≫ TateCohomology.δ (restrictedShortComplex_shortExact hS H) n)
+          (congrArg (· ≫ TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n)
               (restrictedTateComplexHomologyIso S.X₃ H n).inv_hom_id).trans
             (Category.id_comp _)
-  have hsquarea : TateCohomology.δ (restrictedShortComplex_shortExact hS H) n
+  have hsquarea : TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n
         ≫ (restrictedTateComplexHomologyIso S.X₁ H (n + 1)).inv
       = (restrictedTateComplexHomologyIso S.X₃ H n).inv ≫ TateCohomology.δ hcoind n :=
     (Iso.comp_inv_eq (restrictedTateComplexHomologyIso S.X₁ H (n + 1))).mpr hsub.symm
   -- Unfold `tateCor` and splice the two squares.  Term-mode `Eq.trans` chain
   -- (defeq-tolerant, unlike `rw`'s motive check on the `up ℤ`/`down ℤ` homology shapes).
   simp only [tateCor]
-  set dHc := TateCohomology.δ (restrictedShortComplex_shortExact hS H) n with hdHc
+  set dHc := TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n with hdHc
   set dG := TateCohomology.δ hcoind n with hdG
   set dS := TateCohomology.δ hS n with hdS
   set iA := (restrictedTateComplexHomologyIso S.X₁ H (n + 1)).inv with hiA
@@ -1637,8 +1627,7 @@ lemma tateConj_mem_eq_refl_pos [Finite ↥H] [H.Normal] (η : G) (hη : η ∈ H
   rw [hmap, Category.comp_id] at hcmp
   apply Iso.ext
   simp only [Iso.refl_hom]
-  change (tateCohomologyIsoOfCompatiblePair (MulAut.conjNormal η).symm
-    (conjNormalCoeff A H η) (n : ℤ)).hom = _
+  rw [tateConj]
   rw [← cancel_mono (tateCohomologyIsoGroupCohomology (Rep.res H.subtype A) n).hom,
     Category.id_comp]
   exact hcmp
@@ -1780,7 +1769,7 @@ theorem tateConj_tateShiftDownStep_naturality [Finite ↥H] [H.Normal] (σ : G) 
   -- The shift SES `0 → A₋₁ → Ind_G A → A → 0` restricted to `H`.  Here the
   -- one-step negative shift iso *is* `TateCohomology.δ hSE n` (no inversion needed).
   have hSE : ((shiftDownShortComplex A).map (Rep.resFunctor H.subtype)).ShortExact :=
-    resFunctor_map_shortExact (k := k) H.subtype (shiftDownShortComplex_shortExact A)
+    (Rep.shortExact_res H.subtype).2 (shiftDownShortComplex_shortExact A)
   -- Conjugation as a morphism of the SES of Tate complexes (iterated-map form, as
   -- for the up-shift): components are the compatible-pair Tate chain isos `Θ_•`,
   -- phrased over `(S.map resFunctor).map tateComplexFunctor` to match

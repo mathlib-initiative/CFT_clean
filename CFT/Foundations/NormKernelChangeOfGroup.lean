@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.Tate
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: change-of-group transport of the norm `N_G : A_G → Aᴳ`
 
@@ -35,6 +33,8 @@ iso; downstream class-formations tasks instantiate it at concrete `B` and `e`.
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): the norm `N_G : A_G → Aᴳ`
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

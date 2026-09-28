@@ -5,10 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.CompleteStandardComplex
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: seam exactness at `k` for the complete standard resolution
 
@@ -27,6 +23,10 @@ functor (`Rep.epi_iff_surjective`, `Rep.mono_iff_injective`):
 These two theorems discharge the `augmentation_epi` / `coaugmentation_mono`
 fields of `completeStandardResolution` (CompleteResolutionInstances.lean).
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory MonoidalCategory MonoidalClosed
 open scoped TensorProduct
@@ -62,7 +62,8 @@ omit [Finite H] in
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
 theorem completeStandardComplex.coaugmentation_mono :
     Mono (completeStandardComplex.coaugmentation k H) := by
-  change Mono (completeCoseam k H)
+  dsimp only [completeStandardComplex.coaugmentation, completeStandardComplex.X_negOne,
+    dualStandardComplex_X]
   rw [Rep.mono_iff_injective]
   set x₀ : ((Rep.standardComplex k H).X 0 : Rep k H).V :=
     MonoidAlgebra.single (fun _ : Fin 1 => (1 : H)) (1 : k) with hx₀

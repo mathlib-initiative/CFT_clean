@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.TateConnectingReprNeg
 import CFT.Foundations.TateNegModel
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Seam-shifted complete-resolution cochain at general negative degree
 
@@ -47,6 +45,8 @@ The cocycle property `IsCompleteResolutionCocycle S.X₁ n x'` and the class-lev
 blueprint.tex `cup:tate-explicit` (Prop. 2.14, case `p ≤ -2`);
 `foundations:dim-shift`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -286,7 +286,6 @@ lemma negDegSeamPullback_isCocycle
     ← Category.assoc, HomologicalComplex.d_comp_d, zero_comp]
 end NegDegSeam
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The seam-shifted value function `x' = d* F` on `shiftDown A` is a
 complete-resolution cocycle** (blueprint.tex `foundations:dim-shift`;
 `cup:tate-explicit` Prop. 2.14, case `p ≤ -2`).  Final piece of the seam-shift

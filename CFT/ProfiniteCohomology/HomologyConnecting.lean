@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.ProfiniteCohomology.Homology
 import CFT.Foundations.TateGroupHomologyDelta
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # `tateNegIsoHomology` intertwines `TateCohomology.δ` with the group-homology connecting map
 
@@ -24,6 +22,8 @@ is a thin re-indexing of the strictly-negative-range comparison
 `CFT.Foundations.tateδ_comp_isoGroupHomology`
 (`CFT/Foundations/TateGroupHomologyDelta.lean`).
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits
 

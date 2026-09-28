@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.TateConnectingReprNeg
 import CFT.Foundations.DimensionShift
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Negative-seam δ-iso transport onto the norm-kernel / norm-quotient descriptions
 
@@ -45,6 +43,8 @@ the evaluation-cup transport (blueprint.tex `tn:duality-QZ` Case `i = 0`).
 Blueprint references: `foundations:dim-shift`, `foundations:tate-def`,
 `foundations:tate-les`, `tn:duality-QZ` (Case `i = 0`, ~L3494–3533).
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 

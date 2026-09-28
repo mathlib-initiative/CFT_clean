@@ -6,10 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteStandardComplex
 import CFT.Foundations.RestrictedStandardComplex
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: completeness fact 1 — degreewise finitely generated `k[H]`-free
 
@@ -50,6 +46,10 @@ Freeness/finiteness transfers along a `Rep k H`-isomorphism via
   `k[H]`, packaged exactly as the `free` field of
   `CFT.Foundations.CompleteResolution` demands.
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

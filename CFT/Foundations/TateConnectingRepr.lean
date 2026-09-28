@@ -7,8 +7,6 @@ Authors: CFT contributors
 import CFT.Foundations.Tate
 import CFT.Foundations.TateGroupCohomologyDelta
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Representative interface for the Tate connecting map `TateCohomology.δ` at the seam (deg 0)
 
@@ -32,6 +30,8 @@ The negative seam (Tate degree `-1 → 0`, covering `δ₃ : Ĥ⁻¹ → Ĥ⁰`)
 separate connecting-map-on-representatives construction crossing homology and
 cohomology; that is filed as `finrec-3-2-1-3-1-1` and is *not* provided here.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 

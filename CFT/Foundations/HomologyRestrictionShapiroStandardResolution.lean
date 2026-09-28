@@ -6,11 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionInstancesRestricted
 import CFT.Foundations.HomologyRestrictionShapiroDegreeOne
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Positive-part projective resolution of `completeStandardResolutionRestricted K`
 
@@ -53,6 +48,11 @@ STANDARD-side deg-1 bridge.
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:tate-def (Def. 1.11)
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

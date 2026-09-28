@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.ProfiniteCohomology.TateNegOneNaturality
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Part 7: Degree `-1` coefficient naturality of `modifiedHomologyZeroIsoTateNegOne`
 
@@ -35,6 +33,8 @@ linear map.
   `mapQ` form).
   -- blueprint.tex foundations:tate-def (Def. 1.11) — functoriality of `Ĥ⁻¹`
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 open CFT.Foundations

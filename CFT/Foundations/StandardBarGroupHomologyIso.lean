@@ -6,10 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.GroupHomologyIsoComparison
 import CFT.Foundations.CompleteStandardBarComparison
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # `groupHomologyIso` comparison for the standard vs bar resolution of `k` over `H`
 
@@ -45,6 +41,10 @@ contravariant `linYonedaPrecomp` running `standard ⟶ bar`).
 
 Blueprint: `foundations:shapiro` (Prop. 1.13); `foundations:tate-def` (Def. 1.11).
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Limits
 

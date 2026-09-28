@@ -6,10 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.DualStandardComplexGroupIso
 import CFT.Foundations.CompleteResolutionSeam
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the negative-half relabel iso in the transport direction, and norm-seam invariance
 
@@ -49,6 +45,10 @@ resolution-level analogue of `norm_res` (`TateGroupIso.lean`).
 -- blueprint.tex foundations:tate-def (Def. 1.11)
 -/
 
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
+
 open CategoryTheory MonoidalClosed Rep
 
 universe u
@@ -80,7 +80,7 @@ noncomputable def dualStandardComplexRelabelIso (e : G₁ ≃* G₂) :
     (dualStandardComplexRelabelIso (k := k) e).hom.f n = (resDualDiagCongr e n).inv := by
   simp only [dualStandardComplexRelabelIso, Iso.symm_hom, relabelDualStandardComplex,
     asIso_inv, HomologicalComplex.Hom.inv_f_apply]
-  change inv ((resDualDiagCongr e n).hom) = (resDualDiagCongr e n).inv
+  dsimp only [relabelDualStandardComplexHom]
   exact IsIso.inv_eq_of_hom_inv_id (resDualDiagCongr e n).hom_inv_id
 
 @[simp] lemma dualStandardComplexRelabelIso_inv_f (e : G₁ ≃* G₂) (n : ℕ) :

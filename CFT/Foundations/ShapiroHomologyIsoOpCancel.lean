@@ -6,11 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.SubtypeBarComparison
 import CFT.Foundations.CompleteResolutionUniqueness
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: CRUX2(b) — the residual `homologyIsoOp` factor as an explicit `homologyMap`
 
@@ -46,6 +41,11 @@ This turns the residual bookkeeping factor into an explicit, recognisable
 assembly can then cancel against the bar-side transport used in
 `completeStandardHomComplexIsoGroupCohomology`.
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

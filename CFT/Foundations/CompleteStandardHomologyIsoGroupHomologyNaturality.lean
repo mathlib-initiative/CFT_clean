@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.CompleteStandardHomologyIsoGroupHomology
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: coefficient-module naturality of the negative-degree homology reduction
 
@@ -53,6 +51,8 @@ session is discharged upstream by
 typed over `ComplexShape.up ℤ` so its `homologyMap` composes syntactically with
 the `tateComplexStandardHomIso` homology factors.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

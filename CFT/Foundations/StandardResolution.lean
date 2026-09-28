@@ -63,13 +63,13 @@ open CategoryTheory MonoidalClosed MonoidalCategory CategoryTheory.Limits
 
 namespace CFT.Foundations
 
-universe u
+universe u v
 
 /-- The underlying linear map of the internal-hom precomposition morphism
 `(MonoidalClosed.pre f).app A : Map(X, A) ⟶ Map(Y, A)` (for `f : Y ⟶ X` in `Rep k G`)
 is precomposition with `f`: it sends a linear map `x : X → A` to `x ∘ f`. This is the
 `Rep`-level computation of `pre` extracted from `MonoidalClosed.uncurry_pre`. -/
-theorem preApp_apply {k G : Type u} [CommRing k] [Group G]
+theorem preApp_apply {k : Type u} {G : Type v} [CommRing k] [Group G]
     {X Y : Rep k G} (f : Y ⟶ X) (A : Rep k G) (x : X.V →ₗ[k] A.V) :
     ((MonoidalClosed.pre f).app A).hom.toLinearMap x = x ∘ₗ f.hom.toLinearMap := by
   apply LinearMap.ext
@@ -85,7 +85,7 @@ open Representation.linHom in
 precomposition morphism `(pre f).app A` corresponds, under `invariantsEquivRepHom`, to
 precomposition of equivariant maps with `f`. This is the compatibility that makes the
 termwise identifications `standardCochainInvariantsTermIso` intertwine the two differentials. -/
-theorem invariantsEquivRepHom_naturality {k G : Type u} [CommRing k] [Group G]
+theorem invariantsEquivRepHom_naturality {k : Type u} {G : Type v} [CommRing k] [Group G]
     {X Y : Rep k G} (f : Y ⟶ X) (A : Rep k G)
     (v : (Representation.linHom X.ρ A.ρ).invariants) :
     invariantsEquivRepHom Y A
@@ -95,7 +95,9 @@ theorem invariantsEquivRepHom_naturality {k G : Type u} [CommRing k] [Group G]
   simp only [invariantsEquivRepHom_apply]
   rfl
 
-variable {k G : Type u} [CommRing k] [Group G]
+section IhomInto
+
+variable {k : Type u} {G : Type v} [CommRing k] [Group G]
 
 /-- The contravariant internal-hom functor `(- ⟶ A) : (Rep k G)ᵒᵖ ⥤ Rep k G`,
 sending `k[G^{n+1}]` to `Map(G^{n+1}, A)`. -/
@@ -110,6 +112,37 @@ noncomputable instance (A : Rep k G) : (ihomInto A).PreservesZeroMorphisms where
     change (MonoidalClosed.pre (0 : Y.unop ⟶ X.unop)).app A = 0
     simp only [MonoidalClosed.pre, Functor.map_zero]
     rfl
+
+/-- Natural iso identifying `forget₂` of the contravariant internal-hom functor
+`ihomInto A` on `(Rep k G)ᵒᵖ` with the `ModuleCat k` internal hom
+`Hom_k(-, forget₂ A)` precomposed with `forget₂.op`.
+
+Underlying observation: the underlying `k`-module of `(Rep.ihom X).obj A` is
+`Representation.linHom X.ρ A.ρ = (X →ₗ[k] A)`, which is exactly the `ModuleCat`
+internal hom `Hom_k(forget₂ X, forget₂ A) = ModuleCat.of k (forget₂ X ⟶ forget₂ A)`.
+The component iso is `ModuleCat.homLinearEquiv` (bundled homs ≃ₗ linear maps); the
+naturality square compares `preApp_apply` (`x ↦ x ∘ₗ f`) on the `Rep` side with
+`ModuleCat.monoidalClosed_pre_app` on the `ModuleCat` side.
+-- blueprint.tex foundations:cor ("Build" remark) / foundations:ind-acyclic -/
+noncomputable def ihomInto_forget₂_natIso (A : Rep k G) :
+    ihomInto A ⋙ forget₂ (Rep k G) (ModuleCat k) ≅
+      (forget₂ (Rep k G) (ModuleCat k)).op ⋙
+        (MonoidalClosed.internalHom (C := ModuleCat k)).flip.obj
+          ((forget₂ (Rep k G) (ModuleCat k)).obj A) :=
+  NatIso.ofComponents
+    (fun X => (ModuleCat.homLinearEquiv
+      (M := (forget₂ (Rep k G) (ModuleCat k)).obj X.unop)
+      (N := (forget₂ (Rep k G) (ModuleCat k)).obj A)).toModuleIso.symm)
+    (by
+      intro X Y f
+      refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+      apply (ModuleCat.homLinearEquiv (R := k) (S := k)).injective
+      ext y
+      rfl)
+
+end IhomInto
+
+variable {k G : Type u} [CommRing k] [Group G]
 
 /-- The standard (bar) resolution `X^•(G, A) : CochainComplex (Rep k G) ℕ`
 of a `G`-module `A`, with term `X^n = Map(G^{n+1}, A)` (the diagonal-action
@@ -226,33 +259,6 @@ noncomputable instance (B : ModuleCat.{u} k) :
     change (MonoidalClosed.pre (0 : Y.unop ⟶ X.unop)).app B = 0
     simp only [MonoidalClosed.pre, Functor.map_zero]
     rfl
-
-/-- Natural iso identifying `forget₂` of the contravariant internal-hom functor
-`ihomInto A` on `(Rep k G)ᵒᵖ` with the `ModuleCat k` internal hom
-`Hom_k(-, forget₂ A)` precomposed with `forget₂.op`.
-
-Underlying observation: the underlying `k`-module of `(Rep.ihom X).obj A` is
-`Representation.linHom X.ρ A.ρ = (X →ₗ[k] A)`, which is exactly the `ModuleCat`
-internal hom `Hom_k(forget₂ X, forget₂ A) = ModuleCat.of k (forget₂ X ⟶ forget₂ A)`.
-The component iso is `ModuleCat.homLinearEquiv` (bundled homs ≃ₗ linear maps); the
-naturality square compares `preApp_apply` (`x ↦ x ∘ₗ f`) on the `Rep` side with
-`ModuleCat.monoidalClosed_pre_app` on the `ModuleCat` side.
--- blueprint.tex foundations:cor ("Build" remark) / foundations:ind-acyclic -/
-noncomputable def ihomInto_forget₂_natIso (A : Rep k G) :
-    ihomInto A ⋙ forget₂ (Rep k G) (ModuleCat k) ≅
-      (forget₂ (Rep k G) (ModuleCat k)).op ⋙
-        (MonoidalClosed.internalHom (C := ModuleCat k)).flip.obj
-          ((forget₂ (Rep k G) (ModuleCat k)).obj A) :=
-  NatIso.ofComponents
-    (fun X => (ModuleCat.homLinearEquiv
-      (M := (forget₂ (Rep k G) (ModuleCat k)).obj X.unop)
-      (N := (forget₂ (Rep k G) (ModuleCat k)).obj A)).toModuleIso.symm)
-    (by
-      intro X Y f
-      refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-      apply (ModuleCat.homLinearEquiv (R := k) (S := k)).injective
-      ext y
-      rfl)
 
 /-- The induced iso of cochain complexes of `ModuleCat k` between `forget₂` of the
 internal-hom cochain complex `standardCochain A` and the complex obtained by

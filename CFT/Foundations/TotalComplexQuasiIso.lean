@@ -138,7 +138,6 @@ lemma edge_comm (φ : E ⟶ D.total (ComplexShape.up ℕ))
       D.d₂_eq (ComplexShape.up ℕ) 0 (show (ComplexShape.up ℕ).Rel q (q + 1) from rfl)
         (q + 1) (by simp)]
     have hε : (ComplexShape.up ℕ).ε₂ (ComplexShape.up ℕ) (ComplexShape.up ℕ) (0, q) = 1 := by
-      change (ComplexShape.up ℕ).ε 0 = 1
       simp
     simp only [hε, one_smul, Category.assoc, hp0, Category.comp_id]
   -- Total chain-map identity, post-composed with `proj`, then use `e1`, `e2`, `hp0`.
@@ -501,8 +500,8 @@ noncomputable def columnAugBicplxIso
       have hd : (augColColumn D E augCol q).d (p + 1) (p + 2)
           = (column (augBicplx D E e φ hφ augCol haug) q).d (p + 1) (p + 2) := by
         rw [hR, augColColumn_d_succ]
-        change (column D q).d p (p + 1) = (D.d p (p + 1)).f q
-        rfl
+        dsimp only [augColColumnd, augBicplxd, column, Functor.mapHomologicalComplex_obj_d,
+          HomologicalComplex.eval_map]
       simp only [Iso.refl_hom]
       exact (Category.id_comp _).trans (hd.trans (Category.comp_id _).symm))
 
@@ -782,7 +781,7 @@ noncomputable def singleColumnTotalHom
           S.d₁ (ComplexShape.up ℕ) i₁ i₂ n' + S.d₂ (ComplexShape.up ℕ) i₁ i₂ n' := by
         dsimp only [HomologicalComplex₂.total]
         rw [Preadditive.comp_add]
-        erw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
+        rw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
       -- reindex to `i₁`
       rw [HomologicalComplex₂.ι_totalDesc_assoc,
         (column S i₂).extend_d_eq (shiftEmb i₂) hfi hfj]
@@ -1446,7 +1445,7 @@ lemma ιTotal_comp_total_d
       X.d₁ (ComplexShape.up ℕ) p q m' + X.d₂ (ComplexShape.up ℕ) p q m' := by
   dsimp only [HomologicalComplex₂.total]
   rw [Preadditive.comp_add]
-  erw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
+  rw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
 
 /-- **Chain-map commutation in the range `≤ N`.** -/
 lemma truncLETotalXIso_hom_comm
@@ -1946,7 +1945,7 @@ noncomputable def singleOuterTotalHom :
           (singleOuter E).d₂ (ComplexShape.up ℕ) 0 i₂ n' := by
         dsimp only [HomologicalComplex₂.total]
         rw [Preadditive.comp_add]
-        erw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
+        rw [HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
       rw [HomologicalComplex₂.ι_totalDesc_assoc]
       conv_rhs => rw [← assoc, hιd, hd₁, zero_add, hd₂, assoc,
         HomologicalComplex₂.ι_totalDesc]

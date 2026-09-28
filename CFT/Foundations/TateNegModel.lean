@@ -15,8 +15,6 @@ import Mathlib.RepresentationTheory.Coinvariants
 import Mathlib.RepresentationTheory.Rep.Iso
 import Mathlib.RepresentationTheory.Homological.GroupHomology.Basic
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: value-function model of negative-degree complete-resolution cochains
 
@@ -56,6 +54,8 @@ term as `CFT.Foundations.dualStandardComplexValueEquiv`.
   a negative-degree `-(n+1)` complete-resolution cochain.
 -/
 
+attribute [local instance] Fintype.ofFinite
+
 open CategoryTheory Finsupp
 
 universe u
@@ -94,8 +94,6 @@ noncomputable def ofMulActionValueEquiv :
   toFun f :=
     ⟨fun s => f.hom (MonoidAlgebra.single s (1 : k)), by
       intro g s
-      change f.hom (MonoidAlgebra.single (g • s) (1 : k)) = A.ρ g (f.hom (MonoidAlgebra.single s (1
-        : k)))
       have h := Representation.IntertwiningMap.isIntertwining
         (ρ := (ofMulAction k G S).ρ) (σ := A.ρ) f.hom g (MonoidAlgebra.single s (1 : k))
       rwa [Representation.ofMulAction_single] at h⟩
@@ -347,7 +345,7 @@ lemma reduce_apply_single_sum (A : Rep k G) (n : ℕ)
       = ∑ y : Fin n → G, Finsupp.single y ((x : (Fin (n + 1) → G) → A) (Fin.partialProd y)) := by
   rw [reduce_apply]
   rw [map_sum]
-  erw [map_sum]
+  rw [map_sum]
   refine Finset.sum_congr rfl fun y _ => ?_
   have h0 : (Fin.partialProd y) 0 = 1 := Fin.partialProd_zero y
   have hd : (fun i => ((Fin.partialProd y) i.castSucc)⁻¹ * (Fin.partialProd y) i.succ) = y :=
@@ -424,7 +422,6 @@ omit [Finite G] in
     ((normEquivariantLift A m x : (Fin (m + 1) → G) → ind A) t) τ
       = if τ = t 0 then (x : (Fin (m + 1) → G) → A) t else 0 := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The lift `F` splits `ν` pointwise:** `ν (F t) = x t` for every tuple `t`.
 Only the `σ = t 0` summand of `ν(F t) = Σ_σ F(t) σ` survives.
 
@@ -592,7 +589,7 @@ lemma coinvariantsTensorFreeLEquiv_map_diagonalSuccIsoFree_coinvariantsTensorMk
   rw [hmap, diagonalSuccIsoFree_hom_hom_single]
   -- Step 3: apply the free-coinvariants identification on a `MonoidAlgebra.single _
   -- (MonoidAlgebra.single _ _)` tensor.
-  erw [coinvariantsTensorFreeToFinsupp_mk_tmul_single, one_smul]
+  erw [coinvariantsTensorFreeToFinsupp_mk_tmul_single]; rw [one_smul]
 
 /-- **`reduce` agrees with the degreewise Tate-duality equivalence.**  Composing
 `reduce` with the value-function identification `dualStandardComplexValueEquiv`

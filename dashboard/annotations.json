@@ -3,42 +3,6 @@
  "updated": "2026-08-25",
  "critic_notes": "Overall quality is high: reasons are specific and mechanism-level throughout (no boilerplate found worth rewriting — spot-checks of cited line numbers, measured-heartbeat comments, def sites (e.g. completeStandardHomComplex at CompleteResolutionTateBridge.lean:646 with no DecidableEq binder, ChangeOfGroup's resInfCoeffIso rfl at line 617, ChangeCompat's fails-at-200000/passes-at-300000 comment) all checked out), every sampled depends_on list is a subset of the module's recomputed upstream_debt, added_by_bump attribution matches the cause taxonomy in every sampled case, and the ledger's 'ExtResolutionComparison probably genuine' verdict is correctly respected. The two defects corrected: (1) mis-assigned monoidalgebra-refactor on Tate.lean and HomologyGroupIso.lean, which have zero MonoidAlgebra tokens at HEAD and at baseline bc6ec4e; (2) a systematic policy contradiction on scoped flags shadowed by a bump file-level flag — Tate/Deflation/DimensionShift/InflationRestriction scoped entries said 'delete now (no-op)' while their own file-level annotations rely on those scoped copies as the survivor/attribution map — harmonized to the dominant keep-the-narrowing policy (20 entries). RestrictedFree's fix referenced a sibling maxHeartbeats that no longer exists (the ledger's priority-1 droppable heartbeats in RestrictedFree and DiagonalHomEquivComp are already gone from the tree). No expected key is unannotated — the merged set covers all 309 scan keys — but the scanner itself misses 8 real occurrences, so 8 keys are missing from scan AND annotations: NegativeStandardComplex.lean:13 and TateCohomologyZero.lean:15 (both original-19 file-level respectTransparency flags, the latter blast 39; skipped because '/-' embedded in a '--' line comment ('-6-4/-10') permanently desyncs generate.py's block-comment counter), Deflation.lean:6164 maxHeartbeats=400000 on tateδ_comp_deflation_negTwo (same counter bug via '-2/-1'), Shapiro.lean:1134/1186/1327 maxHeartbeats=400000 on tateCor_tateSh_eq_succ_of / tateCor_tateSh_eq_pred_aux / sh_zero (SET_OPTION_RE rejects trailing '-- comment' after 'in'), and CompleteResolutionTateBridgeCoind.lean:389-390 tactic-level 'set_option ... in rw [...]' (regex rejects trailing tactic text; would be keys ::rw::2 and ::rw::3). generate.py's scanner needs those two parsing fixes before the dashboard can claim full coverage.",
  "occurrences": {
-  "CFT.Foundations.ChangeCompat::maxHeartbeats=300000::conj_shiftUpIter_δ_naturality": {
-   "cause": "perf-timeout",
-   "reason": "The induction on p whiskers the IH and the single-step naturality entirely in term mode (congrArg/Category.assoc, hB), because rw motives reject the boundary where les_δ is typed via ShortComplex.X₁/X₃ but conj and shiftUpIter_δ via Rep.res. Every whiskering step re-runs whnf across that boundary plus degree eqToHoms, and the accumulated defeq checking needs a modest 1.5x budget.",
-   "fix": "Local surgery: prove one helper lemma restating les_δ (shiftUpShortComplex_res_shortExact …) with Rep.res-typed source/target (an eqToHom-free respelling), rewrite once with it, and do the induction with plain rw/simp at matching types; then drop the budget. Re-measure after the upstream flags are unwound in any case.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.ChangeOfGroup"
-   ]
-  },
-  "CFT.Foundations.ChangeCompat::maxHeartbeats=300000::corRes_shiftUp_δ_naturality": {
-   "cause": "perf-timeout",
-   "reason": "The proof composes cor_δ and res_comm_δ, whose connecting maps are two syntactically different les_δ presentations (shortExact_map_resFunctor vs shiftUpShortComplex_res_shortExact, equal only by ShortExact proof irrelevance), and stitches them with a five-deep term-mode congrArg/assoc chain. Elaborating that chain forces the kernel to defeq-check the two les_δ spellings repeatedly, exceeding the default budget.",
-   "fix": "State a bridging lemma `les_δ (shortExact_map_resFunctor …) = les_δ (shiftUpShortComplex_res_shortExact …)` once (Subsingleton.elim on the ShortExact proof), rewrite both inputs to a single spelling, and the composite becomes a two-step assoc rewrite at default heartbeats.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.ChangeOfGroup"
-   ]
-  },
-  "CFT.Foundations.ChangeCompat::maxHeartbeats=300000::resCor_shiftUp_δ_naturality": {
-   "cause": "perf-timeout",
-   "reason": "Same congrArg/assoc term chain as corRes_shiftUp_δ_naturality but for the whole-group sequence 0 → A → Ind_G(A) → A₁ → 0: the chain crosses the ShortComplex.X₁/X₃ vs A/shiftUp A defeq boundary at every whiskering step, and the site comment records it was measured — fails at 200000, passes at 300000. This is genuine pre-existing cost, not bump scaffolding.",
-   "fix": "Same recipe as its sibling: unify the two les_δ spellings via a proof-irrelevance bridging lemma so the chain becomes rw-able at aligned types, then delete the budget; simply deleting today will fail per the recorded measurement.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.ChangeOfGroup"
-   ]
-  },
   "CFT.Foundations.ChangeCompat::backward.isDefEq.respectTransparency=false::cor_comp_inf": {
    "cause": "port-defeq-debt",
    "reason": "cor_comp_inf unfolds groupCohomology.map and rewrites ← HomologicalComplex.homologyMap_comp three times; the homologyMap occurrences in the goal carry corCochainMap'/cochainsMap composites that are only reducibly-defeq to the spellings produced by homologyMap_corCochainMap', and the final congrArg on infCorCochainMap_comp_inf leans on the same lax defeq. Today this scoped flag is shadowed by the bump's file-level flag at line 16 — it is the already-narrowed residual site that becomes load-bearing once the file-level flag goes.",
@@ -133,55 +97,11 @@
     "CFT.Foundations.Tate"
    ]
   },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::maxHeartbeats=800000::completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg": {
-   "cause": "perf-timeout",
-   "reason": "The seam lemma exists precisely to own the whnf cost of naming `(tateComplexConnectData (Ind C)).homologyIsoNeg 1 (-2)` at the giant induced object `Ind C = ind K.subtype (res K.subtype A)`: elaborating that statement forces whnf through the completeStandardHomComplex/Tate stack on the induced carrier and storms past the default 200000-hb budget (measured, session 7), while the proof itself is a cheap 4-step rw cancellation of `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg`. The cost is quarantined here so the residual theorem consumes the identity by one syntactic rw at default heartbeats.",
-   "fix": "Not droppable in place: statement elaboration genuinely exceeds default budget on the Ind object. Remove by making the specialization cheap — either package a generic `csC(M).hom = homologyMap (tateStdHom M).inv ≫ homologyIsoNeg` seam lemma upstream (near completeStandardHomComplexIsoGroupHomology) so no per-object whnf is ever paid, or mark completeStandardHomComplex/completeStandardResolution with a reducibility seam (local irreducible + component read-off simp lemmas) so naming homologyIsoNeg at Ind C stops unfolding the carrier. Retest at default after the Tate/StandardResolution roots are cleaned.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.defeqAttrib.useBackward=true::completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-existing port scaffolding, paired with the `respectTransparency false` on the same declaration: the file's session-5 note says the consumed Mathlib generator identities (`coinvariantsTensorIndHom_mk_tmul_indVMk`, `resIndAdjunction_homEquiv_apply`) were proved under these backward-compatibility options, and the Ind-side seam lemma is elaborated under the SAME defeq regime so the coefficient-seam isDefEq on the giant `Ind C` object fires without a whnf storm. `useBackward true` restores the old backward use of @[defeq] lemmas in unification, which the rw chain against `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg` at the induced object relies on.",
-   "fix": "Test dropping just this option (keeping respectTransparency false) — it is the more exotic of the pair and may be stale now that Mathlib master re-elaborated the generator identities; if the rw chain still closes, delete. Full removal of the pair requires the same upstream seam as the heartbeat entry: a generic csC-presentation lemma or reducibility seam so the Ind-side statement never unfolds the carrier.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
   "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg": {
    "cause": "port-defeq-debt",
    "reason": "Pre-existing (not bump-added) lax-transparency need: the lemma re-presents `csC(Ind C).hom` as `homologyMap (tateComplexStandardHomIso …).inv ≫ homologyIsoNeg`, and the rw of `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg` plus the `homologyMap_comp`/`Iso.inv_hom_id` cancellations must unify semireducible composites of the completeStandardHomComplex/Tate stack instantiated at the giant `Ind C` object. Under strict transparency those unifications refuse to unfold the definitions and the rw motives fail.",
    "fix": "Same removal path as the heartbeat/useBackward pair on this decl: install a generic, cheaply-instantiable presentation of csC (or a component read-off @[simp] lemma in CompleteStandardHomologyIsoGroupHomology/Tate) so the identity is a syntactic rewrite rather than a defeq unfold at the induced object; then delete all three options together and rebuild this leaf module (blast 1).",
    "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::maxHeartbeats=800000::completeStandardHomComplexIsoGroupHomology_coind_hom_eq_homologyIsoNeg": {
-   "cause": "perf-timeout",
-   "reason": "Exact Coind-side mirror of the Ind seam lemma: naming `(tateComplexConnectData (Coind C)).homologyIsoNeg 1 (-2)` at the giant coinduced object `Coind C = coind K.subtype (res K.subtype A)` forces whnf on the coinduced carrier and storms past the default 200000-hb budget (measured; passes at 800000), while the proof is the same cheap cancellation of `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg`. The cost is deliberately paid once here so the residual consumes the identity by a single rw.",
-   "fix": "Same as the Ind-side entry: not removable in place; needs an upstream packaged seam (generic csC presentation lemma, or reducibility seam + component read-offs on completeStandardHomComplex) so the specialization at Coind C is cheap. Retest at default heartbeats after Tate/StandardResolution cleanup.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.defeqAttrib.useBackward=true::completeStandardHomComplexIsoGroupHomology_coind_hom_eq_homologyIsoNeg": {
-   "cause": "port-defeq-debt",
-   "reason": "Coind-side mirror of the Ind seam lemma's backward-compat pair: the declaration is elaborated under the same defeq regime as the Mathlib generator identities it feeds (session-5/10 notes), letting the coefficient-seam isDefEq fire on the giant `Coind C` object during the rw cancellation. `useBackward true` restores backward use of @[defeq] lemmas in unification, which the proof's homologyMap cancellations at the coinduced object depend on.",
-   "fix": "Test dropping this option alone (mirroring whatever outcome the Ind-side test gives — the two lemmas are structurally identical); genuine removal of the pair rides on the same upstream csC-presentation seam as the heartbeat entries.",
-   "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.StandardResolution",
@@ -199,45 +119,12 @@
     "CFT.Foundations.Tate"
    ]
   },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.defeqAttrib.useBackward=true::completeStandardHomComplexIsoGroupHomology_hom_eq_chains": {
-   "cause": "port-defeq-debt",
-   "reason": "The generic degree-1 chains peel is proved for arbitrary `M : Rep k Γ` (no giant object), but its proof leans on defeq bridges like `show homologyMap (tateStdHom M).inv (-2) = (homologyMapIso …).inv from rfl` and proof-argument-irrelevant `show … from rfl` normalizations of `csHomComplexHomologyIsoNeg M 1 (-2) (by norm_num)`, plus cancel_epi/rw steps across the ConnectData reindex `tateComplexStandardHomIso_hom_homologyMap_reindex_neg`. The backward-compat option keeps @[defeq] lemmas usable backward so these bridges elaborate as they did pre-refactor.",
-   "fix": "Plain-removal test is cheap and promising: the lemma is generic with no whnf storm, so the option may be stale. Delete this line, rebuild CFT.Foundations.CompleteStandardHomIntertwiner (blast 1); if a `show … from rfl` bridge breaks, replace it with an explicit `homologyMapIso_inv`-style simp lemma instead of restoring the option.",
-   "difficulty": "M",
-   "test_now": true,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
   "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_hom_eq_chains": {
    "cause": "port-defeq-debt",
    "reason": "Pre-existing lax-transparency reliance in the generic peel of `csC(M).hom` into `csHomComplexHomologyIsoNeg ≫ homologyMap (inhomogeneousChainsDualHomIso M).inv 1`: the proof's rfl-bridges (normalizing the `(by norm_num)` proof argument of `csHomComplexHomologyIsoNeg`, identifying `homologyMap iso.inv` with `homologyMapIso.inv`) and the cancel_epi manipulation of `tateComplexStandardHomIso` composites need unification to unfold semireducible Tate-stack definitions. Generic in M, so there is no giant-object cost — only transparency.",
    "fix": "Test plain removal together with the paired useBackward line (blast-1 rebuild). If the rfl-bridges fail under strict transparency, restate them as explicit lemmas (`homologyMapIso_inv`, a proof-irrelevance-free statement of csHomComplexHomologyIsoNeg with the hm argument threaded) — local surgery in this file only.",
    "difficulty": "M",
    "test_now": true,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::maxHeartbeats=800000::crossResolutionBridge_homologyIsoNeg_bridge": {
-   "cause": "perf-timeout",
-   "reason": "Naming `crossConnectFK A K` and `csHomComplexHomologyIsoNeg (Coind C)` in the statement forces whnf on the giant coinduced object `Coind C` inside the ConnectData collapse (`CochainComplex.ConnectData.homologyMap_map_of_eq_neg_succ` at `csHomConnectData (Coind C)`), a genuine non-loop cost measured to exceed the default budget. The bridge deliberately quarantines this cost so the Step-5 residual consumes it by a single rw against already-elaborated goal terms (the midPush'/outerPush' precedent).",
-   "fix": "Not droppable as-is — the giant-object elaboration is inherent to the statement. Removal requires the same upstream packaging as the other 800000 entries: make the coind-side complexes cheap to name (reducibility seam or a packaged TRANSPORT-API form for the ConnectData collapse at coind objects), then retest at default heartbeats.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.defeqAttrib.useBackward=true::crossResolutionBridge_homologyIsoNeg_bridge": {
-   "cause": "port-defeq-debt",
-   "reason": "The ConnectData collapse + reindex-cancellation proof runs a long chain of rw/have steps (`crossConnectMap_eq_cochainMap`, the `csHomComplexIso` conjugation split, `homologyMap_reshapeMap_downSymm_up`) whose unifications happen at the giant `Coind C` object; it is elaborated under the same backward-compat defeq regime as its consumers so the isDefEq checks on the coinduced carrier fire. `useBackward true` is the pre-refactor @[defeq]-attribute behavior that these steps were built under.",
-   "fix": "Test dropping this option alone once the Ind/Coind seam-lemma tests give a signal; genuine removal of the pair needs the coind-side reducibility seam that also frees the heartbeat bump on this declaration.",
-   "difficulty": "M",
-   "test_now": false,
    "depends_on": [
     "CFT.Foundations.StandardResolution",
     "CFT.Foundations.Tate"
@@ -258,18 +145,6 @@
    "cause": "perf-timeout",
    "reason": "The Step-5 residual consumes `crossResolutionBridge_homologyIsoNeg_bridge` by rw/refine whose unification runs isDefEq against the giant `Coind C` coinduced object (and the `hcsC := rfl` unfold of csC through `tateCohomologyIsoGroupHomology`), a genuine non-loop cost measured to need 800000 hb. This is the intertwiner's main 400-line proof, so the cost cannot currently be quarantined elsewhere — it is paid once here.",
    "fix": "Keep until the sorry is discharged and the proof stabilizes; then retest at default after the seam lemmas above shed their giant-object costs (each rw the residual performs was designed to be syntactic, so if the upstream seams become cheap, the budget here should drop). Ultimate removal rides on the same upstream Tate/StandardResolution packaging as the other 800000 entries.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.GroupHomologyIsoComparison"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.defeqAttrib.useBackward=true::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual": {
-   "cause": "port-defeq-debt",
-   "reason": "Documented in the file's session-5 transparency-lever note: the residual is assembled from Mathlib generator identities (`coinvariantsTensorIndHom_mk_tmul_indVMk`, `resIndAdjunction_homEquiv_apply`) that were proved under these backward-compatibility options, and elaborating the residual under the SAME regime is what lets `erw [hseam2]` discharge the `hmor` goal directly (machine-checked: the previously-needed trailing rfl became 'No goals to be solved'). Removing it changes how the coefficient-seam isDefEq fires on the giant coinvariants-tensor object.",
-   "fix": "Do not touch until the terminal sorry is proved — the remaining generator-duality work is explicitly planned to be built under this regime. Afterwards, test dropping it: Mathlib master may have re-elaborated the generator identities so the regimes now match by default; on failure, extract the `hmor`/`hseam2` step into its own seam lemma carrying the option, narrowing the footprint.",
    "difficulty": "L",
    "test_now": false,
    "depends_on": [
@@ -318,30 +193,6 @@
    "difficulty": "S",
    "test_now": true,
    "depends_on": []
-  },
-  "CFT.Foundations.CorestrictionResolution::maxHeartbeats=600000::standardNorm_δ_fp_naturality": {
-   "cause": "perf-timeout",
-   "reason": "Pre-existing, measured budget (hygiene-heartbeats-27-3): building the morphism `φ` of fixed-point short complexes (three `standardNormChainMap` components with `corNorm_naturality` comm squares) and applying `HomologySequence.δ_naturality` passes through mapHomologicalComplex/functor-composition defeq checks over the resFunctor∘invariants tower of `resHShiftUpAcyclicResolutionSES`; it times out at 400000 at the δ-square assembly and passes at 600000, already lowered from 800000 to the measured minimum. A genuine whnf cost, not a MonoidAlgebra symptom.",
-   "fix": "Not plain-removable (measured to fail at 400000). Reduce the defeq closure instead: extend the file's own `attribute [local irreducible] resHAcyclicResolution stdAcyclicResolution in` trick (used successfully at `standardNormCohomologyMap_comm_δ`) to this declaration, or pre-state `φ` as a standalone def with component simp lemmas so δ_naturality applies against opaque components; then re-measure and drop or lower the budget to ≤400000 (the no-justification policy threshold).",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.AcyclicResolution"
-   ]
-  },
-  "CFT.Foundations.CorestrictionResolution::maxHeartbeats=400000::standardNormCohomologyMap_comm_δ": {
-   "cause": "perf-timeout",
-   "reason": "Pre-existing, measured budget: the term-mode assembly pastes the three bridge lemmas (H-side, fixed-point δ-square, G-side) across the acyclic-resolution cohomology isos, whose defeq closure through the resFunctor∘invariants tower is expensive even with `attribute [local irreducible] resHAcyclicResolution stdAcyclicResolution in` bounding whnf; it times out at the 200000 default and passes at 400000, already lowered from 800000 to the policy threshold that needs no justification. The proof deliberately avoids rw/simp on `les_δ … rfl` leaves (kabstract cannot see the rfl proof), forcing the long congrArg/calc pastes that carry the cost.",
-   "fix": "Already at the policy floor; genuine removal needs the junction defeqs cheapened: keep the resolutions irreducible and add explicit bridge lemmas for the `δ_fp ≫ standardNormHomologyMap` coefficient-congruence junctions (as was done for the R₁/R₃ iso bridges) so the paste shrinks; re-measure after the file-level transparency flag and upstream AcyclicResolution debt are cleaned — the budget may then drop under default.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.AcyclicResolution"
-   ]
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_naturality_zero": {
    "cause": "port-defeq-debt",
@@ -400,52 +251,6 @@
     "CFT.Foundations.Tate"
    ],
    "critic_note": "Same contradiction with the Deflation::file survivor list; harmonized to the keep policy."
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::shiftUpBaseIhomIso": {
-   "cause": "port-defeq-debt",
-   "reason": "shiftUpBaseIhomIso builds coker(shiftUpHom (D B)) ≅ coker(D ν) with cokernel.mapIso whose target-object argument is (internalHom.flip.obj QZMod).obj (op (ind B)) while the ambient statement says (Rep.ihom (ind B)).obj QZMod — equal only through Rep.ihom's bundling, as the inline comment at 2614-2617 states. cokernel.mapIso's unifier must see that defeq for the Iso.refl/ihomIndIso legs to typecheck, which strict transparency refuses. Currently shadowed by the file-level flag at line 38.",
-   "fix": "Leave in place while the file-level flag at line 38 stands — deleting it now is a shadowed no-op that erases the narrowing map the DimensionShift::file unwind plan explicitly relies on ('treat the five pre-bump scoped flags as the map of where it will still be needed'). When line 38 is unwound, keep this as the scoped survivor, then retire it via the named ihomObjFlipIso bridging iso (one Iso.refl-proved lemma replacing the lax defeq in both mapIso legs, shared with shiftDownBaseIhomIso).",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "critic_note": "Direct contradiction with this file's own file-level annotation, which designates the five pre-bump scoped flags as the survivor map for the (L-difficulty) unwind; 'delete now' would discard that record. Harmonized to the keep-the-narrowing policy used by ChangeCompat::cor_comp_inf, ShapiroGlue, and InflationRestrictionGroupChange."
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::shiftUpIter_ihom_iso_one_cokernel_comm": {
-   "cause": "port-defeq-debt",
-   "reason": "The proof opens with hh : (shiftUpIter_ihom_iso A 1).hom = … := rfl, unfolding the recursive definition through shiftUpMapIso and shiftUpBaseIhomIso, and closes with a bare rfl (2726) identifying (pre f).app QZMod with (internalHom.flip.obj QZMod).map f.op; the comment at 2673-2675 names exactly the defeqs used (shiftDown A = kernel (normHom A), Rep.ihom = MonoidalClosed.ihom) that must survive rw motive checks. All are semireducible unfoldings that strict transparency blocks. Shadowed by the file-level flag at line 38.",
-   "fix": "Leave in place while the file-level flag at line 38 stands (deleting now is a no-op that loses the narrowing). On unwind, retire via the @[simp] lemmas shiftUpIter_ihom_iso_succ_hom and pre_app_eq_internalHom_map so the proof ends in rw instead of rfl; the same two lemmas retire the sibling scoped flags at 2911/2973/3011.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "critic_note": "Same internal contradiction as shiftUpBaseIhomIso: the file-level DimensionShift annotation names these five scoped flags as the map of residual need, so they must survive until line 38 is removed. Harmonized test_now to false."
-  },
-  "CFT.Foundations.DimensionShift::maxRecDepth=4000::ihomIndIso_shiftUpHom_compat": {
-   "cause": "elab-depth",
-   "reason": "ihomIndIso_shiftUpHom_compat elaborates a ten-factor monoidal composite via a whole-goal `change` (2759-2769) and then works element-wise through ihomCurryIso/tensorIhomTrivialFiniteFree_iso coercions with an instance excision (attribute [-instance] AddCommGroup.toIntModule); the recursion of unifying those stacked ihom/tensor coercion terms overflows the default maxRecDepth. The flag was added by the bump, when the post-refactor spellings made these unfoldings deeper.",
-   "fix": "Test plain removal first — it is bump scaffolding and the module rebuild attributes cleanly. If still needed, shrink the elaboration: promote the proof's large `have` blocks (hRHSelt, hw, hmb, hDB) to private top-level lemmas so no single elaboration carries the whole composite, and replace the whole-goal `change` with the named-lemma rewrites.",
-   "difficulty": "M",
-   "test_now": true,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ]
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::shiftDownBaseIhomIso": {
-   "cause": "port-defeq-debt",
-   "reason": "Mirror of shiftUpBaseIhomIso: kernel.mapIso must see D(ind B) ≡ (internalHom.flip.obj QZMod).obj (op (ind B)) through Rep.ihom's bundling (comment at 2969-2972) so the (ihomIndIso B).symm / Iso.refl legs typecheck against ker(normHom (D B)) = shiftDown (D B). Pre-bump scoped debt, currently shadowed by the file-level flag at line 38.",
-   "fix": "Leave in place while the file-level flag at line 38 stands. On unwind, reuse the same ihomObjFlipIso bridging iso proposed for shiftUpBaseIhomIso in the kernel.mapIso legs, so no lax defeq is needed at either base lemma; only then delete the scoped line.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "critic_note": "Harmonization with the file-level DimensionShift annotation's survivor-map plan; deleting the shadowed scoped flag now erases the narrowing record."
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::shiftDownBaseIhomIso_kernelι_compat": {
-   "cause": "port-defeq-debt",
-   "reason": "After unfolding shiftDownBaseIhomIso and applying ihomShiftUpKernelIso_hom, the proof ends with a bare rfl (3044) using that 'the character functor sends h.op to (pre h).app QZMod definitionally' — the pre/internalHom.flip spelling crossing again, which strict transparency will not close. Shadowed by the file-level flag at line 38.",
-   "fix": "Leave in place while the file-level flag at line 38 stands. On unwind, replace the final rfl with rw [pre_app_eq_internalHom_map] (the bridging simp lemma proposed at 2676), after which the scoped flag is unnecessary even without the file-level one — delete it then.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "critic_note": "Harmonization: same shadowed-narrowing situation as its four siblings; the file-level annotation depends on these five staying until line 38 goes."
   },
   "CFT.Foundations.DualStandardComplexGroupIso::maxRecDepth=8000::resDualDiag_core": {
    "cause": "elab-depth",
@@ -509,165 +314,6 @@
    ],
    "critic_note": "Harmonization: 'plain-delete the shadowed no-op now' contradicts the file-level annotation's probe-and-rescope plan, which would then have to rediscover this known-needy site from a failing cold build; keeping it is free."
   },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::(H₁": {
-   "cause": "port-defeq-debt",
-   "reason": "Covers kerInflationFunctorChange_naturality (line 260). The proof opens with (cancel_mono (kernel.ι (inf (Rep.res q B) H₂ n))).1, but the goal's object is (kerInflationFunctor H₂ n).obj (Rep.res q B), which is only defeq — not syntactically equal — to kernel (inf (Rep.res q B) H₂ n) after unfolding the semireducible functor from InflationRestriction; the cancel_mono reduction and subsequent rw motive need the lax setting to build a type-correct proof term. Currently shadowed by the file-level flag at line 9, so it is a redundant no-op today.",
-   "fix": "Keep until the file-level flag is gone, then test individually. The lasting fix is a local rfl-lemma `(kerInflationFunctor H n).obj A = kernel (inf A H n)` (or a `show` at the kernel spelling before cancel_mono) so the identification is installed syntactically and the option can go.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInflationShiftFunctorChange_change_comp": {
-   "cause": "port-defeq-debt",
-   "reason": "In kerInflationShiftFunctorChange_change_comp the composite of the two kerInflationFunctorChange factors has codomain (kerInflationFunctor H₃).obj (Rep.res q₁ (Rep.res q₂ (shiftUp A))), which is only defeq to the Rep.res (q₂.comp q₁) (shiftUp A) slot the trailing functor image expects; the rw chain (kerInflationFunctorChange_change_comp, shiftUpChange_comp, Functor.map_comp) must elaborate motives across that gap at the shifted coefficient. Shadowed by the file-level flag at line 9 today.",
-   "fix": "After the file-level flag is removed, test removal; if needed, install the Res-composition spelling with a `show` before the rw block (the ledger's 'show beats rw' recipe), or state a helper equating the two Res-nesting spellings of the coefficient once and rewrite with it.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::invSESbChangeτ₁Arrow": {
-   "cause": "port-defeq-debt",
-   "reason": "invSESbChangeτ₁Arrow's Arrow.homMk' commutativity obligation rewrites through shiftUpInvariantsShortComplex_g and cokernelπ_shiftUpChange, and its legs need the object identifications shiftUpInvariantsSC.X₂ = (ind A)ᴴ, which hold only after unfolding the invariants short complex; the closing rfl additionally crosses `shiftUp A = cokernel (shiftUpHom A)` definitionally (line 718). Shadowed by the file-level flag at line 9 today.",
-   "fix": "Test after the file-level flag is gone. If needed, replace the terminal rfl with a `show` at the cokernel spelling and add a rfl-lemma for shiftUpInvariantsShortComplex.X₂ so the ind/invariants identification is syntactic rather than defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced",
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::(H₁::1": {
-   "cause": "port-defeq-debt",
-   "reason": "Covers invSESbChangeτ₁_comp_f (line 784). The proof `change`s the goal to expose PreservesImage.iso ≫ invSESbChangeτ₁ImageMap and then rewrites with image.map_ι and PreservesImage.inv_comp_image_ι_map; those image-inclusion rewrites need the (invSESb A H).X₂ = shiftUpInvariantsSC.X₃ object identification, which only holds after unfolding the invariants short complex layers. Shadowed by the file-level flag at line 9 today.",
-   "fix": "Test after the file-level removal. Durable fix: a rfl simp-lemma identifying (invSESb A H).X₂ with (shiftUp A).quotientToInvariants H (stated once near invSESb) lets the rw steps match syntactically without lax defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::(H₁::2": {
-   "cause": "port-defeq-debt",
-   "reason": "Covers invSESbChangeτ₂_comp_resH0NatIso_inv (line 967). Its iso-cancellation rewrites (Iso.eq_inv_comp, cancel_mono against shortComplexH0.f) go through the resH0NatIso/H0Iso identification, which carries the (Res H.subtype X)ᴴ = forget₂ (X.quotientToInvariants H) object identity — only defeq after unfolding the invariants layers at X = shiftUp A. The inner `hfib` already closes by vectorwise rfl; it is the outer rw motives that need the lax setting. Shadowed by the file-level flag today.",
-   "fix": "Test after file-level removal; if it breaks, pre-install the invariants spelling with `show` before the Iso cancellations, or add a rfl-lemma for resH0NatIso.inv.app on quotientToInvariants objects so cancel_mono elaborates without unfolding.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::maxHeartbeats=1600000::invSESbChangeτ₂_id_hom": {
-   "cause": "perf-timeout",
-   "reason": "invSESbChangeτ₂_id_hom triggers a heavy whnf on the dimension-shift invariants transport (site comment: measured >200000 heartbeats): unifying Rep.res (quotMap 𝟙) ((invSESb A H).X₂) with the invariants of shiftUp forces reduction through shiftUp = cokernel under the file's reduced-transparency setting. The proof is already written in term mode (congrArg/.trans) precisely to dodge the worst rw re-elaborations, and the ledger classifies bump-added 1600000 budgets as symptoms of the now-fixed MonoidAlgebra mismatch.",
-   "fix": "Delete the option and rebuild this module — the ledger's first removal priority for bump-added maxHeartbeats. If it still times out, the cost is the shiftUp unfolding: add a coefficient-level simp lemma for quotInvariantsChange at shiftUp A so the final `ext x; rfl` closes without whnf-ing the cokernel.",
-   "difficulty": "S",
-   "test_now": true,
-   "depends_on": [
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::invSESbChangeτ₂_naturality": {
-   "cause": "port-defeq-debt",
-   "reason": "invSESbChangeτ₂_naturality rewrites via the rfl-haves hX2M/hX2N and invSESbChangeτ₂_eq, then chains quotInvariantsChange_naturality and shiftUpChange_naturality; the (invSESb A H).X₂ = shiftUpInvariantsSC.X₃ object identifications used through invSESbChangeτ₂_eq/invSESbX₂Functor are only defeq, so the rw motives fail under strict transparency. Shadowed by the file-level flag at line 9 today.",
-   "fix": "Test after file-level removal. Same seam as the other X₂-identification sites: one rfl simp-lemma equating (invSESb A H).X₂ and invSESbX₂Functor's object with (shiftUp A).quotientToInvariants H would make all these rewrites syntactic.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInfShiftLeftEpi_change_square": {
-   "cause": "port-defeq-debt",
-   "reason": "kerInfShiftLeftEpi_change_square reduces by cancel_mono (kernel.ι (kerInfShiftPcat …)) to the cross-group δ-naturality map_comm_δ on the (b)-SES; the peeling rewrites cross the identification of groupCohomology ((invSESb …).X₁) with the LES short-complex objects (the transparency wall documented at line 1507 for the sibling proof), and those objects unfold through invSESb's image/shiftUp layers only up to defeq. Shadowed by the file-level flag at line 9 today.",
-   "fix": "Test after file-level removal; if it breaks, convert the peeling rw chain to `exact`-composed reassoc lemmas (the proof is nearly there already) or `show` the seam at the mapShortComplex₁ spelling before cancel_mono.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::(H₁::3": {
-   "cause": "port-defeq-debt",
-   "reason": "Covers invSESαδ_change_square (line 1818). The map_comm_δ application and its two commuting-square obligations rewrite through rfl-haves for (invSESa ·).f and a large `change` recasting invSESbChangeτ₁ via PreservesImage; the (invSESa ·).f/.g/.Xᵢ = shiftUpInvariantsSC/image identifications are only defeq after unfolding the invariants short complex and the image factorisation, and the comment at 1861 notes even simp must be avoided to keep the PreservesImage pattern matchable. Shadowed by the file-level flag today.",
-   "fix": "Test after file-level removal. If needed, promote the in-proof `show ... from rfl` bridges (invSESbChangeτ₁ unfoldings) to named local rfl-lemmas and state the comm₂₃ obligation directly at the factorThruImage spelling so no motive crosses the image-factorisation defeq.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInflationRecMiddleIso_change_square": {
-   "cause": "port-defeq-debt",
-   "reason": "kerInflationRecMiddleIso_change_square converts the .inv-oriented square to kerInflationShiftIso_change_square via Iso.comp_inv_eq/Iso.inv_hom_id rewrites; the endpoints ker (Pcat ≫ Q) and ker (inf · (m+2)) are related by kerInflationShiftIso whose object identifications unfold through inf and shiftUp only up to defeq, so the iso-shuffling rw motives need the lax setting. Shadowed by the file-level flag at line 9 today.",
-   "fix": "Test after file-level removal; the proof is four rewrites, so if it breaks, redo it in term mode (Iso.inv_comp_eq applied as exact) which matches up to defeq without motives — the pattern already used elsewhere in this file.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInflationRecMono_change_square": {
-   "cause": "port-defeq-debt",
-   "reason": "kerInflationRecMono_change_square splits kerInflationRecMonoNatTrans into kerInfShiftKerCompMono ≫ (MiddleIso).inv by simp only, then reassociates and feeds the two factored squares; the reassociation rewrites cross the LEFT/MIDDLE kernel objects (kernel of Pcat vs kernel of inf · (m+2)) whose equality is defeq-only through the recursion definitions in InflationRestriction. Shadowed by the file-level flag at line 9 today.",
-   "fix": "Test after file-level removal; fallback is the same term-mode reassociation (congrArg/.trans chains keeping the seam grouped) already used for kerInflationShiftIso_change_square in this file.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInflationRecMiddleIso_hom_change_square": {
-   "cause": "port-defeq-debt",
-   "reason": "kerInflationRecMiddleIso_hom_change_square derives the .hom square from the .inv square by cancel_mono against (MiddleIso).inv.app plus Iso.hom_inv_id_app cancellations; the comment notes the cancellations are deliberately landed on ker (inf · (m+2)) to avoid whnf of the Pcat ≫ Q composite kernel, i.e. the rw motives still ride defeq-only object identifications between the two kernel presentations. Shadowed by the file-level flag at line 9 today.",
-   "fix": "Test after file-level removal; if it breaks, replace the rw chain with exact-mode Iso cancellation (Iso.cancel_iso_inv_right style), which bridges the defeq without elaborating a motive.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::(H₁::4": {
-   "cause": "port-defeq-debt",
-   "reason": "Covers kerInflationShiftFunctorChange_comp_ι (line 2072). The proof exposes the two-step composite via the rfl-have hdef, peels both factors with their kernel.ι compatibilities, and recombines the groupCohomology.maps into the τ₂ leg via invSESbChangeτ₂_eq; the seam is deliberately phrased at shiftUp (Res q A) syntactically so shiftUp = cokernel never unfolds, but the hdef rfl and the congr 1 recombination still cross the kerInflationFunctor-obj/kernel and τ₂ identifications that are defeq-only. Shadowed by the file-level flag today.",
-   "fix": "Test after file-level removal; if needed, name hdef as a standalone rfl-lemma and add the kerInflationFunctor-obj rfl seam so both rewrites match syntactically.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInfShiftKerCompπ_change_square": {
-   "cause": "port-defeq-debt",
-   "reason": "kerInfShiftKerCompπ_change_square cancels the mono kernel.ι (inf (shiftUp (Res q A)) H₂ (m+1)) and peels both sides via kernel.lift_ι haves (hπR/hπA) and the Pcat change square; the kernel objects mix the composite kernel ker (Pcat ≫ inf (shiftUp ·)) with ker (inf (shiftUp ·)), identifications that unfold through inf (ChangeOfGroup) and shiftUp = cokernel (DimensionShift) only up to defeq, so the factL/factR rw motives need the lax setting. Shadowed by the file-level flag today.",
-   "fix": "Test after file-level removal; the proof already isolates the fragile steps into hπR/hπA/factL/factR haves, so a failure localizes cleanly — convert the failing rw to exact/`show` at the grouped-seam spelling per the file's established technique.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInflationRecπ_change_square": {
-   "cause": "port-defeq-debt",
-   "reason": "kerInflationRecπ_change_square splits kerInflationRecπNatTrans into (MiddleIso).hom ≫ kerInfShiftKerCompπ by simp only and reassociates through the (i′)/(ii′) squares; its RIGHT-hand objects are shiftUpFunctor ⋙ kerInflationFunctor H (m+1) versus ker (inf (shiftUp ·)), equal only by unfolding the functor composition and shiftUp, so the ← Category.assoc rewrites elaborate motives across defeq-only identifications. Shadowed by the file-level flag at line 9 today.",
-   "fix": "Test after file-level removal; fallback mirrors kerInflationRecMono_change_square — term-mode reassociation, or a rfl-lemma kerInfShiftKerQFunctor_eq applied as `show` before the rewrites.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift"
-   ]
-  },
   "CFT.Foundations.DiagonalHomEquivComp::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_inv_hom_single": {
    "cause": "port-defeq-debt",
    "reason": "diagonalSuccIsoFree_inv_hom_single unfolds Mathlib's Rep.diagonalSuccIsoFree through a long simp only chain and three erw steps (LinearizeMonoidal.μ_apply_single_single, linearizeMap_single, Action.diagonalSuccIsoTensorTrivial_inv_hom_apply); the erws bridge instance-path and Finsupp-vs-MonoidAlgebra single mismatches that hold only definitionally through the Rep.tensor/Action monoidal layers. Predates the bump (the original port already leaned on lax defeq to evaluate this iso on generators); currently also shadowed by the file-level flag at line 8.",
@@ -703,14 +349,6 @@
    "depends_on": [
     "CFT.Foundations.ChangeOfGroup"
    ]
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::ihomIndLeftIso": {
-   "cause": "transparency-drift",
-   "reason": "Per the in-file comment, ihomIndLeftIso's `bwd` is ascribed with codomain `((ind A).V →ₗ[k] B.V)` while its body sums `(y τ) ∘ₗ LinearMap.proj τ` whose domain is the raw `G → A.V`; the two agree only by unfolding `ind`/`Rep.of`/`ModuleCat.of` (all semireducible), so at strict transparency the body is not even type-correct and `simp` refuses to run inside the fwd/bwd/e construction. No MonoidAlgebra is involved — pure defeq drift after the bump. Note this scoped flag is currently a strict no-op: the file-level flag at line 25 already sets the same value; its real role is documenting the one known-needed site for the eventual narrowing.",
-   "fix": "Keep it as the scoped survivor when the file-level flag (line 25) is narrowed; then eliminate it by building fwd/bwd/e at the raw carrier, i.e. `e : ((G → A.V) →ₗ[k] B.V) ≃ₗ[k] (G → (A.V →ₗ[k] B.V))`, and converting to `(ind A).V` exactly once at the closing `Rep.mkIso` with a single `show`, so no simp call has to cross the seam.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
   },
   "CFT.Foundations.Induced::linter.unusedFintypeInType=false::isInduced_biprod": {
    "cause": "linter-suppression",
@@ -888,14 +526,6 @@
    "test_now": false,
    "depends_on": []
   },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::isoExt_inv_naturality_general": {
-   "cause": "port-defeq-debt",
-   "reason": "The proof rests on two large `rfl` identifications: fact1 unfolds ((Ext k (Rep k G) n).obj ...).map f into the NatTrans.leftDerived/.unop presentation, and hL identifies linYonedaMap P.complex f with an unopFunctor image of a mapHomologicalComplex/rightOp composite, plus a trailing `rfl`. All three unfold semireducible Ext/leftDerived/linearYoneda definitions during unification, which only succeeds under lax transparency. Note it is currently a shadowed no-op: the bump-added file-level `false` (line 15) already covers it.",
-   "fix": "Do not remove it before the file-level flag is gone (removal now is vacuous and destroys the record of which decls genuinely need lax defeq). When unwinding, replace fact1 and hL with named unfolding lemmas proved by dsimp-with-explicit-unfolds (or find/upstream the corresponding Mathlib Ext-vs-leftDerived simp lemmas) so the proof no longer needs bare rfl across semireducible definitions.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barChangeOfGroupComp_comm": {
    "cause": "port-defeq-debt",
    "reason": "The commutativity proof crosses several definitional seams: hbarG/hbarH use `change` to identify (barResolution k G).complex.d with barComplex.d, hs closes with `rw [← hbarG]; rfl` to see the shRes differential as (resFunctor H.subtype).map of the bar differential, and a later `change` (line 544) uses that ((resFunctor H.subtype).map d).hom is definitionally d.hom. Each crossing unfolds semireducible resFunctor/mapProjectiveResolution/barResolution definitions, which strict transparency refuses.",
@@ -928,16 +558,6 @@
    "test_now": false,
    "depends_on": []
   },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::map_subtype_eq_glue": {
-   "cause": "port-defeq-debt",
-   "reason": "The assembly proof deliberately re-types isoB with the ascription `(isoB : inhomogeneousCochains B ⟶ (barResolution k G).complex.linearYonedaObj k B)` (comment at lines 811-813: the codomain is written with (barResolution k G).complex, defeq to barComplex k G, so it aligns with resHomChainMap's domain for the homologyMap_comp folding). That ascription, the hBHinv/hSh iso manipulations, and the use of isoExt_comparison_eq_homologyMap from ExtResolutionComparison all cross the barComplex/barResolution presentation seam by isDefEq, which needs lax transparency.",
-   "fix": "Own the seam once: prove a named identification between the two linearYonedaObj presentations (barComplex vs (barResolution).complex) and state groupCohomologyIso_barResolution_hom/resHomChainMap uniformly against it, so the folding is by rw not by ascription-defeq. This is the hardest of the file's scoped flags and should be unwound last, after the component-level lemmas above are seam-free.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ]
-  },
   "CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::cochainsMap_unit_comp_shPhi": {
    "cause": "port-defeq-debt",
    "reason": "ShapiroUnitBridge has no file-level flag, so this scoped one is genuinely load-bearing. The proof's first step is `hdef : shPhi H (Rep.res H.subtype B) = ... := rfl`, re-elaborating shPhi (defined in ShapiroGlue as an Iso.trans composite) with its coefficient object in the (resFunctor H.subtype ⋙ coindFunctor k H.subtype).obj B form — definitionally the coind form — so the inhomogeneousCochainsIso naturality square lines up with the codomain of cochainsMap _ i. That rfl unfolds semireducible functor-composition and coind definitions and only checks at lax transparency.",
@@ -956,25 +576,6 @@
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.ShapiroGlue"
-   ]
-  },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::isoExt_inv_naturality": {
-   "cause": "port-defeq-debt",
-   "reason": "Same mechanism as its generalization isoExt_inv_naturality_general in ShapiroGlue, instantiated at the fixed resolution shRes H: fact1 unfolds the Ext-bifunctor action to the NatTrans.leftDerived/.unop form by rfl, hL identifies linYonedaMap (shRes H).complex f with an unopFunctor/rightOp/mapHomologicalComplex composite by rfl, and the proof closes with a bare rfl. All three unfoldings pass through semireducible Ext/leftDerived/linearYoneda definitions and need lax transparency. Currently shadowed (no-op) by the bump-added file-level flag at line 21.",
-   "fix": "Keep until the file-level flag is removed, then unwind together with isoExt_inv_naturality_general: replace fact1/hL with named unfolding lemmas (shared between the two files — the statements are identical up to the resolution parameter, so proving them once in ShapiroGlue and reusing here removes both scoped flags). Consider deleting this lemma outright in favor of projRes_isoExt_inv_naturality (ShapiroGlue) applied at shRes H, which would remove the site entirely.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.Shapiro::synthInstance.maxHeartbeats=400000::tateCor_tateSh_eq_succ_of": {
-   "cause": "perf-timeout",
-   "reason": "The upward dimension-shift step right-cancels the connecting map d = tateδ (coindRes_shortExact hS H) n via (cancel_epi d).mp over the coind-restricted shift-up sequence of Ind^H_G(Res(ind B)). Elaborating that forces instance searches (Epi and the category-structure instances on the Tate cohomology objects) which whnf the heavy ShortExact/tateδ terms — tateδ and tateCohomology are reducible abbrevs in Tate.lean, so synthesis unfolds into the complete-resolution machinery. The sibling maxHeartbeats on line 1134 is annotated measured >200000, <400000, and the proof already mitigates with `set d` and by registering only the Epi instance instead of full IsIso (comment at lines 1162-1165).",
-   "fix": "Extract the cancellation into an abstract helper over an arbitrary epi in ModuleCat k (mirroring tateCor_tateSh_eq_pred_aux, which needs no synthInstance bump), or `haveI` the exact instances the final step needs before stating the goal so no search runs in the heavy context; then lower/delete both 400000 options and re-measure. Do not test plain removal first — the cost is measured above the default budget.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.Induced"
    ]
   },
   "CFT.Foundations.ShapiroStdChangeOfGroup::backward.isDefEq.respectTransparency=false::stdChangeOfGroupChainMap_f_zero": {
@@ -2445,173 +2046,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::normHom_naturality": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `normHom_naturality` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::cokernelπ_shiftUpMap": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `cokernelπ_shiftUpMap` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::(x": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `(x` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::zdualAugmentationHom_eq_normElementHom": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `zdualAugmentationHom_eq_normElementHom` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::zdualNormElementHom_eq_augmentationHom": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `zdualNormElementHom_eq_augmentationHom` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::tensorIhomTrivialFiniteFree_iso_hom_hom_toLinearMap": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tensorIhomTrivialFiniteFree_iso_hom_hom_toLinearMap` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::normQuotientV_free": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `normQuotientV_free` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::ihomIndIso_normHom_compat": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `ihomIndIso_normHom_compat` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::ihomIndIso_hom_eq": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `ihomIndIso_hom_eq` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::ihomIndIso_eq_ihomIndLeftIso": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `ihomIndIso_eq_ihomIndLeftIso` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::ihomIndIso_shiftUpHom_compat": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `ihomIndIso_shiftUpHom_compat` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::indMap_comp_normHom": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indMap_comp_normHom` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::indTensorRightIso_hom_comp_normHom": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indTensorRightIso_hom_comp_normHom` needs it. DimensionShift is saturated with the refactor's boundary: the augmentation is Finsupp.linearCombination on k[G] = leftRegular (MonoidAlgebra), ind/indTensorIso carry Finsupp-based carriers from Induced, and proofs constantly cross MonoidAlgebra.single/coeff spellings (81 MonoidAlgebra + 68 Finsupp hits). The bump-added file-level flag also papers over the documented ihom/Rep.ihom defeq diamond on B ⊗ ℤ[G] (comment at 2809), which blocks element-apply rewrites at instances transparency.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Blast radius 56 makes this the most valuable target in the batch, but removal will fail today: first migrate the leftRegular/augmentation sites onto the coeffLinearEquiv recipes and pin the ihom-diamond with named bridging lemmas (see the scoped entries below), then delete the flag and re-scope to any residual decls. Treat the five pre-bump scoped flags in this file as the map of where it will still be needed.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShiftFunctor::backward.isDefEq.respectTransparency=false::shiftUpMap": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shiftUpMap` needs it. A 71-line leaf that packages shiftUp/shiftUpMap into a functor; no MonoidAlgebra or Finsupp appears and the proofs are cancel_epi + cokernelπ_shiftUpMap rewrites plus Rep.hom_ext/ext/simp on indMap. The only defeq exposure is unfolding shiftUpMap/indMap through DimensionShift's cokernel definitions during the ext/simp steps; the flag was very likely added in a bump sweep round rather than for a demonstrated failure here.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal: delete line 8 and rebuild just CFT.Foundations.DimensionShiftFunctor. If the map_id/map_comp simp calls fail, add the missing indMap element simp lemma in Induced/DimensionShift rather than restoring the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.DimensionShiftFunctor::backward.isDefEq.respectTransparency=false::shiftUpMap::1": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shiftUpMap` needs it. A 71-line leaf that packages shiftUp/shiftUpMap into a functor; no MonoidAlgebra or Finsupp appears and the proofs are cancel_epi + cokernelπ_shiftUpMap rewrites plus Rep.hom_ext/ext/simp on indMap. The only defeq exposure is unfolding shiftUpMap/indMap through DimensionShift's cokernel definitions during the ext/simp steps; the flag was very likely added in a bump sweep round rather than for a demonstrated failure here.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal: delete line 8 and rebuild just CFT.Foundations.DimensionShiftFunctor. If the map_id/map_comp simp calls fail, add the missing indMap element simp lemma in Induced/DimensionShift rather than restoring the flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.DualStandardComplexDifferential::backward.isDefEq.respectTransparency=false::pre_app_hom_apply'": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `pre_app_hom_apply'` needs it. The file computes the dual differential directly on MonoidAlgebra.basis/toDual: three of its lemmas are bare rfl defeq assertions across the self-duality bundling (ofMulActionDualIso_inv_hom_apply, dualStandardComplex_xIso_inv_hom_apply, dualStandardComplex_xIso_hom_hom_apply), and the main theorem crosses the boundary with erw [standardComplex.d_of] and toDual_single_single₂ on MonoidAlgebra.single generators. These spellings are exactly what the MonoidAlgebra structure refactor made non-reducibly-defeq, so the bump needed the file-level flag.",
@@ -2877,83 +2311,6 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::indFunctor": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indFunctor` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::indInvariants_smul_apply": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indInvariants_smul_apply` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::indQuotInvOfMap": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indQuotInvOfMap` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::norm_ind_apply": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `norm_ind_apply` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::mk_eq_single_norm": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `mk_eq_single_norm` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::isIso_normCoinvariantsToInvariants_ind": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isIso_normCoinvariantsToInvariants_ind` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::indTensorFirstIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `indTensorFirstIso` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Two-phase: (a) delete line 25, cold-rebuild only CFT.Foundations.Induced to enumerate the ~10 failing decls, and re-scope the flag onto exactly those (ihomIndLeftIso already carries its own); (b) burn each down by retyping helper maps at the raw carrier `G → A.V` with one conversion at the final `Rep.mkIso`, and replacing cross-seam rw/simp with show/exact per the ledger recipe. Blast radius 63 makes this the highest-value item in the batch.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::isInduced_quotientToCoinvariants_ind": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isInduced_quotientToCoinvariants_ind` needs it. The whole file lives on the carrier seam between `(ind A).V` (built through semireducible `Rep.of`/`ModuleCat.of`) and the raw `G → A.V`, crossed constantly by `change`/`rfl`/`simp` (e.g. ihomIndLeftIso's `bwd`, `ind_sum_apply`, `hT : tateH0Norm M = H0Iso.hom ≫ … := rfl` unfolding Tate.lean's semireducible defs). After 1406 Mathlib commits, reducible-transparency unification in simp/rw stopped crossing that seam; the bump flag-sweep added this file-level flag to clear the failures. No MonoidAlgebra/Finsupp appears anywhere in the file, so this is generic defeq drift, not the refactor. This is the exact file in the ledger's narrowing trap: scoping the flag to one decl once resurfaced ~10 suppressed errors, so it is load-bearing at multiple sites.",
@@ -3212,149 +2569,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInflationFunctorChange_change_comp": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInflationFunctorChange_change_comp` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::(Rep.resFunctor": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `(Rep.resFunctor` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::shiftUpChange_comp": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shiftUpChange_comp` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::shiftUpChange_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shiftUpChange_naturality` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::invSESbChangeH0_comp_δ": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `invSESbChangeH0_comp_δ` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::invSESbChangeτ₁_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `invSESbChangeτ₁_naturality` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInfShiftKerPcatFunctorChange_change_comp": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInfShiftKerPcatFunctorChange_change_comp` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::(H₁::5": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `(H₁` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInfShiftKerCompMono_change_square": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInfShiftKerCompMono_change_square` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::(H₁::6": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `(H₁` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestrictionGroupChange::backward.isDefEq.respectTransparency=false::kerInflationRecMiddleIso_inv_app": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInflationRecMiddleIso_inv_app` needs it. File-level flag added during rounds 9-16 of the bump sweep. The file contains no MonoidAlgebra/Finsupp material at all; it is pure change-of-group functoriality of the inflation-kernel recursion, whose proofs constantly cross defeq-only object identifications like (kerInflationFunctor H n).obj A = kernel (inf A H n) and shiftUp = cokernel. Pre-bump the file compiled with only its 14 scoped false flags, so the bump must have broken additional declarations outside those scopes (likely the *_change_id/*_comp_ι family, several of which carry comments about term-mode workarounds for exactly these walls).",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete line 9 and rebuild just this module (blast 1, so any breakage is local). Expect some unscoped declarations to fail; re-cover exactly those with scoped `set_option ... in` above their docstrings (narrow, don't restore file-level), which also un-shadows the 14 pre-existing scoped flags for individual cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.InvariantsIhom::backward.isDefEq.respectTransparency=false::pre_app_hom_apply": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `pre_app_hom_apply` needs it. Bump-added file-level flag on a 135-line adapter with no MonoidAlgebra content. The load-bearing proof is the private pre_app_hom_apply, whose in-source comment records the bump pathology precisely: the rTensor_tmul/lTensor_tmul rewrites 'no longer fire because the target carries a Rep.ofHom proof field that blocks rw's matching', so the proof ends in a bare rfl that must reduce through the Rep.ofHom/lcomp structure fields; homEquivInvariantsIhom_naturality similarly uses `show ... from rfl` bridges into invariantsFunctor.map. These closing rfl/defeq steps are what the lax setting keeps affordable.",
@@ -3439,69 +2653,9 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::groupCohomologyIsoExt_inv_extδ": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIsoExt_inv_extδ` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal of the file-level flag, keeping the pre-existing scoped one on isoExt_inv_naturality: the file is migrated, so per the round-2 logic the blanket may have been masking the MonoidAlgebra mismatch rather than a persistent need. Rebuild `lake build CFT.Foundations.Shapiro`; scope flags onto any individually failing declarations rather than restoring the blanket. Also grep the file for `respectTransparency true` first, per the ledger's strict-opt-in trap.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::groupCohomologyIso_inv_extδ": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIso_inv_extδ` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal of the file-level flag, keeping the pre-existing scoped one on isoExt_inv_naturality: the file is migrated, so per the round-2 logic the blanket may have been masking the MonoidAlgebra mismatch rather than a persistent need. Rebuild `lake build CFT.Foundations.Shapiro`; scope flags onto any individually failing declarations rather than restoring the blanket. Also grep the file for `respectTransparency true` first, per the ledger's strict-opt-in trap.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::groupCohomologyIso_inv_naturality": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIso_inv_naturality` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal of the file-level flag, keeping the pre-existing scoped one on isoExt_inv_naturality: the file is migrated, so per the round-2 logic the blanket may have been masking the MonoidAlgebra mismatch rather than a persistent need. Rebuild `lake build CFT.Foundations.Shapiro`; scope flags onto any individually failing declarations rather than restoring the blanket. Also grep the file for `respectTransparency true` first, per the ledger's strict-opt-in trap.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::shCounit_δ": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shCounit_δ` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal of the file-level flag, keeping the pre-existing scoped one on isoExt_inv_naturality: the file is migrated, so per the round-2 logic the blanket may have been masking the MonoidAlgebra mismatch rather than a persistent need. Rebuild `lake build CFT.Foundations.Shapiro`; scope flags onto any individually failing declarations rather than restoring the blanket. Also grep the file for `respectTransparency true` first, per the ledger's strict-opt-in trap.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::sh_comm_δ": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `sh_comm_δ` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal of the file-level flag, keeping the pre-existing scoped one on isoExt_inv_naturality: the file is migrated, so per the round-2 logic the blanket may have been masking the MonoidAlgebra mismatch rather than a persistent need. Rebuild `lake build CFT.Foundations.Shapiro`; scope flags onto any individually failing declarations rather than restoring the blanket. Also grep the file for `respectTransparency true` first, per the ledger's strict-opt-in trap.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::corTateSh_comp_tateδ": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `corTateSh_comp_tateδ` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal of the file-level flag, keeping the pre-existing scoped one on isoExt_inv_naturality: the file is migrated, so per the round-2 logic the blanket may have been masking the MonoidAlgebra mismatch rather than a persistent need. Rebuild `lake build CFT.Foundations.Shapiro`; scope flags onto any individually failing declarations rather than restoring the blanket. Also grep the file for `respectTransparency true` first, per the ledger's strict-opt-in trap.",
    "difficulty": "M",
    "test_now": false,
@@ -3547,18 +2701,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.Shapiro::backward.isDefEq.respectTransparency=false::corSh_comm_δ": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `corSh_comm_δ` needs it. Shapiro.lean computes on bar generators at the Finsupp/MonoidAlgebra boundary in several proofs: a Finsupp/MonoidAlgebra.induction_linear induction at lines 113-118 and generator evaluations `Finsupp.single (default) (MonoidAlgebra.single 1 1)` in the degree-0 read-offs around lines 1360-1385, alongside freeLiftLEquiv/resCoindHomEquiv manipulations in shPhi_naturality. The bump's refactor broke reducible-transparency unification at these sites and the file-level flag was added in the sweep. The visible spellings (MonoidAlgebra.induction_linear with outer Finsupp intact) show the migration recipes have already been applied.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal of the file-level flag, keeping the pre-existing scoped one on isoExt_inv_naturality: the file is migrated, so per the round-2 logic the blanket may have been masking the MonoidAlgebra mismatch rather than a persistent need. Rebuild `lake build CFT.Foundations.Shapiro`; scope flags onto any individually failing declarations rather than restoring the blanket. Also grep the file for `respectTransparency true` first, per the ledger's strict-opt-in trap.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.Induced"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_barResolution_hom": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIso_barResolution_hom` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
@@ -3573,17 +2715,6 @@
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::cochainsMap_comp_inhomogeneousCochainsIso_hom": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `cochainsMap_comp_inhomogeneousCochainsIso_hom` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::projRes_isoExt_inv_naturality": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `projRes_isoExt_inv_naturality` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
    "difficulty": "M",
    "test_now": false,
@@ -3650,17 +2781,6 @@
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::shRes_linearYonedaObj_map_shortExact": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shRes_linearYonedaObj_map_shortExact` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::isoExt_inv_extδ": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `isoExt_inv_extδ` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
    "difficulty": "M",
    "test_now": false,
@@ -4162,18 +3282,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.TateConnectingReprNegGeneral::backward.isDefEq.respectTransparency=false::dualDiffShiftLift_isCocycle": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `dualDiffShiftLift_isCocycle` needs it. The value-function model evaluates dual-standard-complex cochains on MonoidAlgebra.single c 1 generators throughout (lines 82-130), including the MonoidAlgebra.smul_single' arithmetic that is one of the ledger's named refactor recipes, and mediates via dualStandardComplexValueEquiv / Linear.homCongr change-steps (line 81) resting on dualStandardComplex_xIso_conj_d from DualStandardComplexDifferential. These generator computations cross the refactored Finsupp/MonoidAlgebra structure boundary; the bump-added file-level flag absorbs that.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: After DualStandardComplexDifferential's flag is unwound, test removal here; the expected residue is at the homCongr change-steps — add @[simp] evaluation lemmas for dualStandardComplexValueEquiv on MonoidAlgebra.single (the ledger's 'name the composite, prove one coeff rfl-lemma' recipe) rather than re-adding the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DualStandardComplexDifferential",
-    "CFT.Foundations.TateConnectingReprNeg"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.TateConnectingReprNegGeneral::backward.isDefEq.respectTransparency=false::negDegSeamDiff_eq_alt_residual": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `negDegSeamDiff_eq_alt_residual` needs it. The value-function model evaluates dual-standard-complex cochains on MonoidAlgebra.single c 1 generators throughout (lines 82-130), including the MonoidAlgebra.smul_single' arithmetic that is one of the ledger's named refactor recipes, and mediates via dualStandardComplexValueEquiv / Linear.homCongr change-steps (line 81) resting on dualStandardComplex_xIso_conj_d from DualStandardComplexDifferential. These generator computations cross the refactored Finsupp/MonoidAlgebra structure boundary; the bump-added file-level flag absorbs that.",
@@ -4501,19 +3609,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.TateNegModel::backward.isDefEq.respectTransparency=false::(x": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `(x` needs it. The file's core sits exactly on the Finsupp/MonoidAlgebra boundary: `ofMulActionValueEquiv` builds its inverse from `Finsupp.linearCombination ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap` and its proofs repeatedly `change`/`show` across the defeq `coeffLinearEquiv (MonoidAlgebra.single s r) = Finsupp.single s r` (the invFun intertwining proof, `left_inv`, `right_inv`; the comment at line 116 says so explicitly: 'coeffLinearEquiv of a single is a Finsupp.single by rfl; cross it with show'). `dualityCoinvMap`/`reduce` and the cocycle machinery mix `MonoidAlgebra.induction_linear`/`lhom_ext'` with `Finsupp.linearCombination_single` the same way. Under strict transparency those crossings stop unifying; the bump ledger records TateNegModel as one of the modules fixed by the show-beats-rw recipe, with the blanket flag left behind.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal first — the file has already been migrated to the new MonoidAlgebra API (MonoidAlgebra.single / induction_linear / lhom_ext' throughout), so the flag may be masking nothing. If sites fail, they will be the `change` steps in `ofMulActionValueEquiv` and the reduce-compatibility lemmas: add a local @[simp] lemma `coeffLinearEquiv_single : (MonoidAlgebra.coeffLinearEquiv k) (MonoidAlgebra.single s r) = Finsupp.single s r` (the ledger's named-composite-plus-coeff-lemma recipe) and turn each `change` into `rw`, then narrow any residue to scoped options.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.DiagonalHomEquivComp",
-    "CFT.Foundations.DualStandardComplexDifferential"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.TateNegModel::backward.isDefEq.respectTransparency=false::dualityCoinvMap_injective": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `dualityCoinvMap_injective` needs it. The file's core sits exactly on the Finsupp/MonoidAlgebra boundary: `ofMulActionValueEquiv` builds its inverse from `Finsupp.linearCombination ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap` and its proofs repeatedly `change`/`show` across the defeq `coeffLinearEquiv (MonoidAlgebra.single s r) = Finsupp.single s r` (the invFun intertwining proof, `left_inv`, `right_inv`; the comment at line 116 says so explicitly: 'coeffLinearEquiv of a single is a Finsupp.single by rfl; cross it with show'). `dualityCoinvMap`/`reduce` and the cocycle machinery mix `MonoidAlgebra.induction_linear`/`lhom_ext'` with `Finsupp.linearCombination_single` the same way. Under strict transparency those crossings stop unifying; the bump ledger records TateNegModel as one of the modules fixed by the show-beats-rw recipe, with the blanket flag left behind.",
@@ -4629,18 +3724,6 @@
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCor_comp_iso_hom": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCor_comp_iso_hom` needs it. The degree-0 seam section evaluates the coinduced Tate transport κ and the bar Shapiro transport on generators Finsupp.single x (MonoidAlgebra.single h a) (lines 200-237, 456-484) — nested Finsupp-over-MonoidAlgebra, squarely on the refactored structure boundary — via change/erw/rfl bridges ('hpos := rfl' at 204, the change at 229). The bump-added file-level flag is what lets those generator computations and cross-spelling erw steps unify post-refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger recipe: name the composite κ = tateComplexCoindHomComplexMapUp ≫ barCmpLiftHomComplexMapUp ≫ (tateComplexStandardHomIso B).inv as a def with one @[simp] generator/coeff lemma (κ_f_zero_single), so degree-0 evaluations stop crossing the boundary inline; then delete line 10 and re-scope only onto declarations that still fail.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.ChangeOfGroup"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateResCor_comp_tateδ": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateResCor_comp_tateδ` needs it. The degree-0 seam section evaluates the coinduced Tate transport κ and the bar Shapiro transport on generators Finsupp.single x (MonoidAlgebra.single h a) (lines 200-237, 456-484) — nested Finsupp-over-MonoidAlgebra, squarely on the refactored structure boundary — via change/erw/rfl bridges ('hpos := rfl' at 204, the change at 229). The bump-added file-level flag is what lets those generator computations and cross-spelling erw steps unify post-refactor.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger recipe: name the composite κ = tateComplexCoindHomComplexMapUp ≫ barCmpLiftHomComplexMapUp ≫ (tateComplexStandardHomIso B).inv as a def with one @[simp] generator/coeff lemma (κ_f_zero_single), so degree-0 evaluations stop crossing the boundary inline; then delete line 10 and re-scope only onto declarations that still fail.",
    "difficulty": "M",
    "test_now": false,
@@ -4987,18 +4070,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::δ_comp_coinflationHomology": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `δ_comp_coinflationHomology` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupIso"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::tateδ_comp_deflation_negTwo": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateδ_comp_deflation_negTwo` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
@@ -5100,30 +4171,6 @@
     "CFT.Foundations.TateGroupIso"
    ],
    "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Shapiro::maxHeartbeats=400000::tateCor_tateSh_eq_succ_of": {
-   "cause": "perf-timeout",
-   "reason": "In-source measurement comment: the Tate δ-square right-cancel over the coind-restricted shift-up sequence needs >200000 but <400000 heartbeats. Pre-existing scoped budget with a trailing `-- measured` comment (invisible to the scanner until 2026-08-17).",
-   "fix": "Keep until the δ-square transport is respelled with aligned les_δ endpoints; then re-measure and drop.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.Shapiro::maxHeartbeats=400000::tateCor_tateSh_eq_pred_aux": {
-   "cause": "perf-timeout",
-   "reason": "In-source measurement comment: the abstract downward δ-step (mono cancel across the heavy short-exactness term) measured as needing 400000 heartbeats.",
-   "fix": "Keep until the downward δ-step gets a helper lemma isolating the mono cancel; then re-measure and drop.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.Shapiro::maxHeartbeats=400000::sh_zero": {
-   "cause": "perf-timeout",
-   "reason": "In-source measurement comment: coset-sum corestriction assembly over ModuleCat coercions measured as needing 400000 heartbeats.",
-   "fix": "Keep until the coset-sum assembly is factored through a coefficient-level lemma; then re-measure and drop.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
   },
   "CFT.ProfiniteCohomology.Deflation::maxHeartbeats=400000::tateδ_comp_deflation_negTwo": {
    "cause": "perf-timeout",

@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel
 import CFT.Foundations.TateCorRestrictedRelabel
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: restricted-level group-relabel of the complete-standard Hom complex
 
@@ -28,6 +26,8 @@ taken from `completeStandardComplexRestrictedRelabelIso e H₂`
 Prerequisite of `profinite-cohom-18-5-2-1-2-2-1-2-1-1-2`: this provides the LEFT
 vertical relabel map on the homology of the RESTRICTED-resolution Hom complex.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep
 

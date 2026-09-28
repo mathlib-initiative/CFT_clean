@@ -68,7 +68,7 @@ theorem d_eq_zero_of_comp_eq_d (hX : X.ShortExact) {i j : ℕ} {y : (Fin i → G
     (inhomogeneousCochains.d X.X₁ j).hom x = 0 := by
   have := ((map_cochainsFunctor_shortExact hX).d_eq_zero_of_f_eq_d_apply i j y x (by simpa) (j + 1))
   simp only [ModuleCat.forget₂_obj, ModuleCat.forget₂_map, ConcreteCategory.hom_ofHom,
-    AddMonoidHom.coe_coe] at this
+    AddMonoidHom.coe_ofClass] at this
   conv_lhs at this => enter [1, 1]; rw! [X.map_X₁ (cochainsFunctor k G)]
   -- Bare `simpa`, not `simpa using this`: the latter also normalises `this`, which leaves the
   -- two sides at different `Eq` type indices (`(X.map (cochainsFunctor k G)).X₁.X (j + 1)` vs

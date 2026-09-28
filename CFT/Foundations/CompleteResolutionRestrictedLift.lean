@@ -9,11 +9,6 @@ import CFT.Foundations.CompleteResolutionComparisonExplicit
 import CFT.Foundations.CompleteResolutionSeamNorm
 import CFT.Foundations.DualStandardComplexDifferential
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: low-degree components of the inclusion-induced comparison lift
 
@@ -48,6 +43,11 @@ This module supplies the reusable inclusion-induced permutation-module map
   `gZero ≫ P.augmentation = Q.augmentation` of `CompleteResolution.Covers` for
   the identity `φ` (definitionally `hAugRaw`).
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 
@@ -380,7 +380,7 @@ theorem hCoaug :
     simp
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]
   -- LHS: `↥H`-coaug ↦ `↥H`-norm ↦ (transfer) `G`-norm ↦ (dualXIso_G).inv; RHS: `G`-coaug.
-  erw [coaugXIso_one ↥H, transferOfMulAction_zero_norm H, ← coaugXIso_one G]
+  erw [coaugXIso_one ↥H]; rw [transferOfMulAction_zero_norm H, ← coaugXIso_one G]
   exact hinvhom _
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-def (Def. 1.11)

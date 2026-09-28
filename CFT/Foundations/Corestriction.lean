@@ -316,12 +316,6 @@ theorem corArgs_contractNth (H : Subgroup G) :
         · -- heads agree (in `H`)
           apply Subtype.ext
           rw [Subgroup.coe_mul, ht0, e0]
-          change (corRep H q * σ 0 * (corRep H (Quotient.mk _ (corRep H q * σ 0)))⁻¹) *
-              (corRep H (Quotient.mk _ (corRep H q * σ 0)) * σ 1 *
-                (corRep H (Quotient.mk _
-                  (corRep H (Quotient.mk _ (corRep H q * σ 0)) * σ 1)))⁻¹) =
-            corRep H q * (σ 0 * σ 1) *
-              (corRep H (Quotient.mk _ (corRep H q * (σ 0 * σ 1))))⁻¹
           rw [hcoset]
           group
         · -- tails agree
@@ -499,8 +493,7 @@ theorem corCochain_one_apply
           A.ρ (corRep H q)⁻¹
             (y (fun _ => ⟨corRep H q * σ 0 * (corRep H (Quotient.mk _ (corRep H q * σ 0)))⁻¹,
                 corRep_mul_mem H q (σ 0)⟩)) := by
-  change Finset.univ.sum (fun q : Quotient (QuotientGroup.rightRel H) =>
-      A.ρ (corRep H q)⁻¹ (y (corArgs H 1 q σ))) = _
+  rw [corCochain_hom_apply]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   congr 1
   apply congrArg
@@ -1228,12 +1221,6 @@ theorem corArgs'_contractNth {H : Subgroup G}
         · -- heads agree (in `H`)
           apply Subtype.ext
           rw [Subgroup.coe_mul, ht0, e0]
-          change (rep q * σ 0 * (rep (Quotient.mk _ (rep q * σ 0)))⁻¹) *
-              (rep (Quotient.mk _ (rep q * σ 0)) * σ 1 *
-                (rep (Quotient.mk _
-                  (rep (Quotient.mk _ (rep q * σ 0)) * σ 1)))⁻¹) =
-            rep q * (σ 0 * σ 1) *
-              (rep (Quotient.mk _ (rep q * (σ 0 * σ 1))))⁻¹
           rw [hcoset]
           group
         · -- tails agree

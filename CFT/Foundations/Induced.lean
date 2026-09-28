@@ -22,8 +22,6 @@ import Mathlib.LinearAlgebra.TensorProduct.Pi
 import CFT.Foundations.CochainComplex
 import CFT.Foundations.Tate
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: induced / coinduced modules `Ind_G(A)` and `Ind^H_G(A)`
 
@@ -35,9 +33,20 @@ submodule of `H`-equivariant maps `G → A`,
 `{x : G → A | x(τ σ) = τ · x(σ) ∀ τ ∈ H}`, with `(ρ x)(σ) = x(σ ρ)`.
 -- blueprint.tex foundations:ind (Def. 1.9)
 
-This module supplies the **faithful definitions only**; exactness / stability
-(`foundations-4-2`) and cohomological acyclicity (`foundations-4-3`) are stated
-and proved in follow-up modules.
+This module defines `Ind_G(A)` and `Ind^H_G(A)` and proves the induced-module
+proposition `foundations:ind-acyclic` (Prop. 1.10):
+
+* exactness of `A ↦ Ind_G(A)` (`indFunctor_map_exact`);
+* stability of `IsInduced` under restriction to a subgroup (`isInduced_res_ind`),
+  under `H`-invariants for normal `H` (`isInduced_quotientToInvariants_ind`) and, for
+  finite `G`, `H`-coinvariants (`isInduced_quotientToCoinvariants_ind`), under tensor
+  products and `Hom` (finite `G`, except `Hom` into an induced module,
+  `isInduced_ihom_ind_right`), under finite direct sums (`isInduced_biprod`) and, for
+  finite `G`, arbitrary coproducts (`isInduced_of_coprod`);
+* the vanishing of `Hⁿ(H, Ind_G(A))` for `n ≥ 1` over every subgroup `H`
+  (`isZero_groupCohomology_ind`), of `Hₙ(H, Ind_G(A))` for `n ≥ 1` (finite `G`,
+  `isZero_groupHomology_ind`), and of every Tate group `Ĥⁿ(H, Ind_G(A))` (finite `G`,
+  `isZero_tateCohomology_ind`, `isZero_tateCohomology_ind_full`).
 
 ## Reuse
 
@@ -58,9 +67,19 @@ Per `skeleton.md` the node `foundations:ind` is `reuse: Rep.coind` /
   `Ind^1_G(A|_1)` is built from `A` with *no* action on the values, whereas
   `Ind_G(A)` uses the full `G`-action on the values `A`. The two are canonically
   `G`-isomorphic (blueprint remark, `x ↦ (σ ↦ σ · x(σ⁻¹))`) but not equal; that
-  isomorphism is deferred (see `foundations-4-2`). We therefore state `Ind_G(A)`
+  isomorphism is `indIsoCoindBot`. We therefore state `Ind_G(A)`
   faithfully as `Map(G, A)` with the full action rather than as a `coind`.
+
+## Coefficients
+
+`Ind_G(A)`, `indFunctor` and its exactness, `IsInduced`, and the stability of induced
+modules under restriction to a subgroup and under finite direct sums need only
+`[Ring k]`. Everything going through Mathlib's `Rep.coind`, (co)invariants, group
+(co)homology, Tate cohomology, or the tensor product / internal Hom of `Rep k G` needs
+`[CommRing k]`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 
@@ -81,7 +100,7 @@ end IndH
 
 section Ind
 
-variable {k : Type*} {G : Type*} [CommRing k] [Group G]
+variable {k : Type*} {G : Type*} [Ring k] [Group G]
 
 /-- The underlying `k`-linear `G`-representation of the induced module
 `Ind_G(A) = Map(G, A)` for a `G`-module `A`: the `k`-module of maps `G → A`
@@ -104,11 +123,12 @@ lemma indRep_apply (A : Rep k G) (σ τ : G) (x : G → A) :
 /-- The induced module `Ind_G(A) = Map(G, A)` for a `G`-module `A`, as an object
 of `Rep k G`, with `G`-action `(σ x)(τ) = σ · x(σ⁻¹ τ)`.
 
-For finite `G` there is a `G`-isomorphism `Ind_G(A) ≅ A ⊗ ℤ[G]`, and the
-blueprint's `Ind^1_G(A|_1)` (coinduction of the trivial subgroup) is canonically
-`G`-isomorphic to `Ind_G(A)` via `x ↦ (σ ↦ σ · x(σ⁻¹))`; these isomorphisms are
-deferred to `foundations-4-2`.
+For finite `G` and commutative `k` there is a `G`-isomorphism `Ind_G(A) ≅ A ⊗ k[G]`
+(`indTensorIso` in `CFT/Foundations/DimensionShift.lean`; the blueprint's `A ⊗ ℤ[G]`),
+and the blueprint's `Ind^1_G(A|_1)` (coinduction of the trivial subgroup) is
+canonically `G`-isomorphic to `Ind_G(A)` via `x ↦ (σ ↦ σ · x(σ⁻¹))` (`indIsoCoindBot`).
 -- blueprint.tex foundations:ind (Def. 1.9) -/
+@[implicit_reducible]
 noncomputable def ind (A : Rep k G) : Rep k G := Rep.of (indRep A)
 
 @[simp]
@@ -121,7 +141,7 @@ section Exactness
 
 universe u
 
-variable {k : Type*} {G : Type u} [CommRing k] [Group G]
+variable {k : Type*} {G : Type u} [Ring k] [Group G]
 
 open CategoryTheory Limits
 
@@ -143,10 +163,10 @@ noncomputable def indMap {A B : Rep k G} (f : A ⟶ B) : ind A ⟶ ind B :=
 lemma indMap_hom_apply {A B : Rep k G} (f : A ⟶ B) (x : G → A) (τ : G) :
     (indMap f).hom x τ = f.hom (x τ) := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The induction functor `A ↦ Ind_G(A) = Map(G, A)` on `Rep k G`, with action on
 morphisms by post-composition.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
+@[implicit_reducible]
 noncomputable def indFunctor : Rep.{u} k G ⥤ Rep.{u} k G where
   obj A := ind A
   map f := indMap f
@@ -200,7 +220,7 @@ end Exactness
 
 section IsInduced
 
-variable {k : Type*} {G : Type*} [CommRing k] [Group G]
+variable {k : Type*} {G : Type*} [Ring k] [Group G]
 
 /-- A `G`-module `M` is *induced* if it is `Rep k G`-isomorphic to `ind A` for
 some `G`-module `A`, i.e. `M ≅ Ind_G(A)` in the blueprint's notation. This is
@@ -240,7 +260,6 @@ from the `G`-action (valid because `H` is normal). We exhibit the explicit
 
 variable {k : Type*} {G : Type*} [CommRing k] [Group G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Elements of the `H`-invariants of `Ind_G(A)` are left-`H`-equivariant:
 `x(h τ) = h · x(τ)` for every `h ∈ H`. -/
 lemma indInvariants_smul_apply (A : Rep k G) (H : Subgroup G)
@@ -270,7 +289,6 @@ lemma indInvariants_liftOn_wellDefined (A : Rep k G) (H : Subgroup G) [H.Normal]
   rw [hval, ← Module.End.mul_apply, ← map_mul,
     show σ'⁻¹ * (σ' * σ⁻¹) = σ⁻¹ from by group]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The comparison map `Map(G/H, A) → (Ind_G(A))^H`, `y ↦ (σ ↦ σ · y(σ̄))`,
 landing in the `H`-invariants of `Ind_G(A)`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
@@ -355,7 +373,7 @@ section SubgroupStability
 
 universe u
 
-variable {k G : Type u} [CommRing k] [Group G]
+variable {k G : Type u} [Ring k] [Group G]
 
 /-- **Subgroup stability of induced modules** (blueprint
 `foundations:ind-acyclic`, Prop. 1.10, subgroup clause): an induced `G`-module
@@ -413,13 +431,15 @@ theorem isInduced_res_ind (A : Rep.{u} k G) (H : Subgroup G) :
 
 end SubgroupStability
 
-section Acyclicity
+section Untwist
 
-open CategoryTheory.Limits
+/-! The untwisting of `Ind_G(A)` is plain linear algebra on `Map(G, A)` and needs only
+`[Ring k]`; the isomorphism `indIsoCoindBot` built from it goes through Mathlib's
+`Rep.coind`, which requires `[CommRing k]`. -/
 
 universe u
 
-variable {k G : Type u} [CommRing k] [Group G]
+variable {k G : Type u} [Ring k] [Group G]
 
 open Representation in
 /-- The *untwisting* `k`-linear automorphism of `Map(G, A)`,
@@ -467,6 +487,16 @@ open Representation in
 lemma indCoindBotEquiv_coe_apply (A : Rep k G) (x : G → A) (g : G) :
     (indCoindBotEquiv A x : G → A) g = A.ρ g (x g⁻¹) := rfl
 
+end Untwist
+
+section Acyclicity
+
+open CategoryTheory.Limits
+
+universe u
+
+variable {k G : Type u} [CommRing k] [Group G]
+
 open Representation in
 /-- **Untwisting isomorphism** `Ind_G(A) ≅ Coind_⊥^G(Res^G_⊥ A)`. On values,
 `x ↦ (g ↦ A.ρ g (x g⁻¹))`; this intertwines the `Ind_G` action
@@ -511,10 +541,10 @@ trivial — `Hⁿ(H, Ind_G(A)) = 0` for every (closed) subgroup `H ⊆ G` and al
 `n ≥ 1`. Here `Hⁿ(H, Ind_G(A))` is the group cohomology of the restriction
 `Res^G_H Ind_G(A) = Rep.res H.subtype (ind A)` to `H`.
 
-Proof strategy (blueprint): the standard resolution `0 → A → X⁰ → X¹ → ⋯` with
-`Xⁿ = Map(Gⁿ⁺¹, A)` is exact (contracting homotopy) and each `Xⁿ` is induced;
-the complex isomorphism `Xⁿ(G, Ind_G(A))^G ≅ Xⁿ(G, A)` together with
-subgroup-stability (`foundations-4-2`) gives the vanishing over every `H`.
+Proof: `Res^G_H Ind_G(A)` is `H`-induced (`isInduced_res_ind`), and induced modules
+are acyclic over the whole group by Shapiro's lemma (`isZero_groupCohomology_ind_top`,
+applied to the group `H`). The blueprint argues instead with the standard resolution
+and the complex isomorphism `Xⁿ(G, Ind_G(A))^G ≅ Xⁿ(G, A)`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
 theorem isZero_groupCohomology_ind (A : Rep k G) (H : Subgroup G) (n : ℕ)
     (hn : 0 < n) :
@@ -587,17 +617,16 @@ degree over every subgroup `H ⊆ G` — `Hₙ(H, Ind_G(A)) = 0` for `n ≥ 1`. 
 `Hₙ(H, Ind_G(A))` is the group homology of the restriction
 `Res^G_H Ind_G(A) = Rep.res H.subtype (ind A)` to `H`.
 
-The finiteness hypothesis `[Finite G]` is load-bearing: homology vanishing of
-`Ind_G(A) = Map(G, A)` is FALSE for infinite `G`. E.g. `G = ℤ`, `A = k` trivial,
-`H = ⊤`: `H₁(ℤ, Map(ℤ, k)) ≅ k ≠ 0`. Only for finite `G` do coinduced and
-induced modules coincide (`Map(G, A) ≅ A ⊗ k[G]`), making them homologically
+Finiteness is load-bearing (the proof uses only that of `H`, which `[Finite G]`
+supplies): homology vanishing of `Ind_G(A) = Map(G, A)` is FALSE for infinite `G`.
+E.g. `G = ℤ`, `A = k` trivial, `H = ⊤`: `H₁(ℤ, Map(ℤ, k)) ≅ k ≠ 0`. Only for finite
+`G` do coinduced and induced modules coincide (`Map(G, A) ≅ A ⊗ k[G]`), making them homologically
 trivial; the blueprint's homology / Tate-negative vanishing clause is stated for
 finite `G` only.
 
-Proof strategy (blueprint): the homological analogue of
-`isZero_groupCohomology_ind` — the complex-isomorphism / Shapiro argument run for
-the standard resolution together with subgroup-stability (`isInduced_res_ind`,
-`foundations-4-2-3`) — gives the vanishing over every `H`.
+Proof: `Res^G_H Ind_G(A)` is `H`-induced (`isInduced_res_ind`), and induced modules
+over the finite group `H` are homology-acyclic by homological Shapiro
+(`isZero_groupHomology_ind_top`, applied to the group `H`).
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
 theorem isZero_groupHomology_ind [Finite G] (A : Rep k G) (H : Subgroup G) (n : ℕ)
     (hn : 0 < n) :
@@ -625,8 +654,8 @@ theorem isZero_groupHomology_of_isInduced [Finite G] {M : Rep.{u} k G}
     ((groupHomology.functor k G (n + 1)).mapIso e)
 
 /-- **Homology acyclicity of the `N`-invariants of a restricted induced module.**
-For a finite group `G`, a `G`-module `B`, a subgroup `K ≤ G` and a normal
-subgroup `N ⊴ ↥K`, the `N`-invariants of `Res^G_K Ind_G(B)` — a `↥K ⧸ N`-module —
+For a group `G`, a `G`-module `B`, a subgroup `K ≤ G` and a normal subgroup
+`N ⊴ ↥K` of finite index, the `N`-invariants of `Res^G_K Ind_G(B)` — a `↥K ⧸ N`-module —
 have vanishing group homology in every positive degree over `↥K ⧸ N`.
 
 This is the middle-term acyclicity feeding the mono of the pushed shiftDown
@@ -636,11 +665,10 @@ quotient).  Route: `Res^G_K Ind_G(B)` is `↥K`-induced (`isInduced_res_ind`); i
 induced module over the finite group `↥K ⧸ N` is homology-acyclic
 (`isZero_groupHomology_of_isInduced`).
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10)
--- `[Finite G]`/`[Finite ↥K]` are carried for faithfulness to the finite-group
--- context; `[Finite ↥K]` is load-bearing in the proof (finiteness of `↥K ⧸ N`),
--- and they do not appear in the statement type. -/
-theorem isZero_groupHomology_quotientToInvariants_res_ind [Finite G]
-    (B : Rep.{u} k G) (K : Subgroup G) [Finite K] (N : Subgroup ↥K) [N.Normal]
+-- Only the finiteness of the quotient `↥K ⧸ N` is used (it is the group over which
+-- `isZero_groupHomology_of_isInduced` is applied); neither `↥K` nor `G` need be finite. -/
+theorem isZero_groupHomology_quotientToInvariants_res_ind
+    (B : Rep.{u} k G) (K : Subgroup G) (N : Subgroup ↥K) [N.Normal] [Finite (↥K ⧸ N)]
     (n : ℕ) :
     IsZero (groupHomology
       ((Rep.res K.subtype (ind B)).quotientToInvariants N) (n + 1)) := by
@@ -660,8 +688,8 @@ cohomology agrees with group homology (`tateCohomologyIsoGroupHomology`), so
 transport the homology vanishing `isZero_groupHomology_ind` across that
 isomorphism.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10)
--- `[Finite G]` (finite `G`) is carried for faithfulness to the blueprint even
--- though the type only requires `[Finite H]`. -/
+-- `[Finite G]` is used via `isZero_groupHomology_ind`; mathematically `[Finite H]`
+-- suffices. -/
 theorem isZero_tateCohomology_ind_neg [Finite G] (A : Rep k G) (H : Subgroup G)
     [Finite H] (m : ℤ) (hm : m ≤ -2) :
     IsZero (tateCohomology (Rep.res H.subtype (ind A)) m) := by
@@ -671,22 +699,29 @@ theorem isZero_tateCohomology_ind_neg [Finite G] (A : Rep k G) (H : Subgroup G)
   exact (isZero_groupHomology_ind A H n (by omega)).of_iso
     (tateCohomologyIsoGroupHomology (Rep.res H.subtype (ind A)) _ n rfl)
 
-/-- **Tate acyclicity of induced modules**, positive-degree clause: for a finite
-group `G`, a `G`-module `A`, every subgroup `H ⊆ G` and every `n ≥ 1`, the Tate
+/-- **Tate acyclicity of induced modules**, positive-degree clause: for a
+group `G`, a `G`-module `A`, every finite subgroup `H ⊆ G` and every `n ≥ 1`, the Tate
 cohomology `Ĥⁿ(H, Ind_G(A))` vanishes.
 
 Proof: in positive degrees Tate cohomology agrees with ordinary group cohomology
 (`tateCohomologyIsoGroupCohomology`, needs `[NeZero n]`); transport the vanishing
 `isZero_groupCohomology_ind` across that isomorphism.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10)
--- `[Finite G]` (finite `G`) is carried for faithfulness to the blueprint even
--- though the type only requires `[Finite H]`. -/
-theorem isZero_tateCohomology_ind_pos [Finite G] (A : Rep k G) (H : Subgroup G)
+-- Only `[Finite H]` is needed; `G` may be infinite. -/
+theorem isZero_tateCohomology_ind_pos (A : Rep k G) (H : Subgroup G)
     [Finite H] (n : ℕ) (hn : 0 < n) :
     IsZero (tateCohomology (Rep.res H.subtype (ind A)) (n : ℤ)) := by
   have : NeZero n := ⟨hn.ne'⟩
   exact (isZero_groupCohomology_ind A H n hn).of_iso
     (tateCohomologyIsoGroupCohomology (Rep.res H.subtype (ind A)) n)
+
+end Acyclicity
+
+section IndCoordinates
+
+universe u
+
+variable {k G : Type u} [Ring k] [Group G]
 
 open Representation in
 /-- Coordinatewise evaluation of a finite sum of elements of `Ind_G(A)`. -/
@@ -706,7 +741,6 @@ lemma ind_rho_single (A : Rep k G) [DecidableEq G] (i : G) (a : A.V) :
   · rw [Pi.single_eq_of_ne (fun he : i⁻¹ * τ = 1 => hτ (inv_mul_eq_one.1 he).symm), map_zero,
       Pi.single_eq_of_ne hτ]
 
-set_option backward.isDefEq.respectTransparency false in
 open Representation in
 /-- Evaluation of the norm on the induced module `Ind_G(A)` coordinatewise. -/
 lemma norm_ind_apply (A : Rep k G) [Finite G] (x : G → A.V) (τ : G) :
@@ -715,7 +749,16 @@ lemma norm_ind_apply (A : Rep k G) [Finite G] (x : G → A.V) (τ : G) :
     ind_sum_apply A Finset.univ (fun g => (ind A).ρ g x) τ]
   simp only [ind_ρ_apply]
 
-set_option backward.isDefEq.respectTransparency false in
+end IndCoordinates
+
+section NormAcyclicity
+
+open CategoryTheory.Limits
+
+universe u
+
+variable {k G : Type u} [CommRing k] [Group G]
+
 open Representation in
 /-- On the coinvariants of the induced module `Ind_G(A)`, every class `[x]` is
 represented by a function supported at `1 ∈ G`: `[x] = [Pi.single 1 (∑_g g·x(g⁻¹))]`.
@@ -772,7 +815,6 @@ open Representation in
 @[simp] lemma indNormLift_mk (A : Rep k G) [Finite G] (x : G → A.V) :
     (indNormLift A (Coinvariants.mk (ind A).ρ x)).1 = (ind A).ρ.norm x := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 open Representation in
 /-- **Norm is an isomorphism on `Ind_G(A)`.** The underlying map of
 `normCoinvariantsToInvariants (ind A)` is the bijection
@@ -837,8 +879,8 @@ theorem isIso_tateH0Norm_of_isInduced [Finite G] {M : Rep.{u} k G} (hM : IsInduc
       (groupCohomology.H0Iso M).inv := rfl
   rw [hT]; infer_instance
 
-/-- **Tate acyclicity of induced modules**, degree-0 clause: for a finite group
-`G`, a `G`-module `A` and every subgroup `H ⊆ G`, the Tate cohomology
+/-- **Tate acyclicity of induced modules**, degree-0 clause: for a group
+`G`, a `G`-module `A` and every finite subgroup `H ⊆ G`, the Tate cohomology
 `Ĥ⁰(H, Ind_G(A))` vanishes.
 
 Proof: `Res^G_H Ind_G(A)` is `H`-induced (`isInduced_res_ind`), so its norm map
@@ -847,7 +889,7 @@ particular an epimorphism, so its cokernel is zero; transport that vanishing
 across the degree-0 identification `Ĥ⁰ ≅ cokernel N`
 (`tateCohomologyIsoNormQuotient`).
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
-theorem isZero_tateCohomology_ind_zero [Finite G] (A : Rep.{u} k G) (H : Subgroup G)
+theorem isZero_tateCohomology_ind_zero (A : Rep.{u} k G) (H : Subgroup G)
     [Finite H] :
     IsZero (tateCohomology (Rep.res H.subtype (ind A)) 0) := by
   have : IsIso (tateH0Norm (Rep.res H.subtype (ind A))) :=
@@ -855,8 +897,8 @@ theorem isZero_tateCohomology_ind_zero [Finite G] (A : Rep.{u} k G) (H : Subgrou
   exact (isZero_cokernel_of_epi (tateH0Norm (Rep.res H.subtype (ind A)))).of_iso
     (tateCohomologyIsoNormQuotient (Rep.res H.subtype (ind A)))
 
-/-- **Tate acyclicity of induced modules**, degree-(-1) clause: for a finite
-group `G`, a `G`-module `A` and every subgroup `H ⊆ G`, the Tate cohomology
+/-- **Tate acyclicity of induced modules**, degree-(-1) clause: for a
+group `G`, a `G`-module `A` and every finite subgroup `H ⊆ G`, the Tate cohomology
 `Ĥ⁻¹(H, Ind_G(A))` vanishes.
 
 Proof: `Res^G_H Ind_G(A)` is `H`-induced (`isInduced_res_ind`), so its norm map
@@ -864,7 +906,7 @@ Proof: `Res^G_H Ind_G(A)` is `H`-induced (`isInduced_res_ind`), so its norm map
 particular a monomorphism, so its kernel is zero; transport that vanishing
 across the degree-(-1) identification `Ĥ⁻¹ ≅ kernel N` (`tateCohomologyNegOneIso`).
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
-theorem isZero_tateCohomology_ind_negOne [Finite G] (A : Rep.{u} k G) (H : Subgroup G)
+theorem isZero_tateCohomology_ind_negOne (A : Rep.{u} k G) (H : Subgroup G)
     [Finite H] :
     IsZero (tateCohomology (Rep.res H.subtype (ind A)) (-1)) := by
   have : IsIso (tateH0Norm (Rep.res H.subtype (ind A))) :=
@@ -876,12 +918,12 @@ theorem isZero_tateCohomology_ind_negOne [Finite G] (A : Rep.{u} k G) (H : Subgr
 and a `G`-module `A`, the induced module `Ind_G(A) = Map(G, A)` is Tate-acyclic
 over every subgroup `H ⊆ G` — `Ĥⁿ(H, Ind_G(A)) = 0` for all `n ∈ ℤ`.
 
-Proof strategy (blueprint): the identical complex-isomorphism argument run with
-the complete standard resolution over each subgroup `H`, applied to the
-`H`-induced module `Res^G_H Ind_G(A)`, gives the vanishing of every Tate group.
+Proof: split on `n` and apply `isZero_tateCohomology_ind_neg` (`n ≤ -2`),
+`isZero_tateCohomology_ind_negOne`, `isZero_tateCohomology_ind_zero` or
+`isZero_tateCohomology_ind_pos` (`n ≥ 1`).
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10)
--- The `[Finite G]` hypothesis (finite `G`) is carried for faithfulness to the
--- blueprint even though the statement's type only mentions `[Finite H]`. -/
+-- `[Finite G]` is used via `isZero_tateCohomology_ind_neg` (hence
+-- `isZero_groupHomology_ind`); mathematically `[Finite H]` suffices. -/
 theorem isZero_tateCohomology_ind [Finite G] (A : Rep k G) (H : Subgroup G)
     [Finite H] (n : ℤ) :
     IsZero (tateCohomology (Rep.res H.subtype (ind A)) n) := by
@@ -933,7 +975,7 @@ theorem isZero_tateCohomology_of_isInduced [Finite G] {M : Rep.{u} k G} (hM : Is
   obtain ⟨A, ⟨e⟩⟩ := hM
   exact (isZero_tateCohomology_ind_full A n).of_iso ((tateCohomologyFunctor n).mapIso e)
 
-end Acyclicity
+end NormAcyclicity
 
 section TensorHomStability
 
@@ -943,45 +985,20 @@ universe u
 
 variable {k G : Type u} [CommRing k] [Group G]
 
-set_option backward.isDefEq.respectTransparency false in
-/-- **Tensor-stability of induced modules (finite `G`)**: for finite `G`,
-`A ⊗ B` is induced as soon as one factor is. Since the monoidal structure on
-`Rep k G` is symmetric it suffices to treat the case where the first factor is
-`Ind_G(A) = Map(G, A)`; the content is the (projection-formula) `G`-isomorphism
-`Map(G,A) ⊗ B ≅ Map(G, A ⊗ B)`, `(x ⊗ b)(σ) = x(σ) ⊗ σ⁻¹·b`, checked on
-`Map(G,-)`.
+/-- **Projection-formula isomorphism** `Ind_G(A) ⊗ B ≅ Ind_G(A ⊗ B)` (finite `G`).
+
+Because `ind`/`indRep` carries the *full* `G`-action on the values
+(`(σ x)(τ) = σ · x(σ⁻¹τ)`, see `ind_ρ_apply`), no twist on `B` is needed: the map is
+the *untwisted* natural map `(x ⊗ b)(σ) = x(σ) ⊗ b`, i.e. Mathlib's
+`TensorProduct.piLeft`, which is a `k`-linear equivalence because `G` is finite
+(finite products commute with `⊗`). It is checked `G`-equivariant: on `x ⊗ b` at `τ`
+both sides are `A.ρ g (x (g⁻¹τ)) ⊗ B.ρ g b`. (With the blueprint's trivial-on-values
+convention the twist `(x ⊗ b)(σ) = x(σ) ⊗ σ⁻¹·b` would appear; here the full action
+absorbs it.) The same iso is re-exposed as `indTensorRightIso` in
+`CFT/Foundations/DimensionShift.lean`, with the `@[simp]` pointwise lemma
+`indTensorRightIso_hom_tmul`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10),
--- foundations:ind-tensor-finite (Remark)
-
-BLUEPRINT (reconciled by `foundations-4-2-5-4`, upstream amendment
-`foundations:ind-tensor-finite`): the blueprint's induced module
-(`foundations:ind`, Def. 1.9) is `Map(G,A) = ` the **continuous** maps `G → A`
-for *profinite* `G` and *discrete* `A`; continuity/compactness is exactly what
-makes the projection-formula map `Map(G,A) ⊗ B → Map(G,A⊗B)`,
-`(x ⊗ b)(σ) = x(σ) ⊗ σ⁻¹·b`, an isomorphism (a continuous `G → A⊗B` factors
-through a finite quotient). The Lean model `ind`/`indRep` here uses **all** maps
-`G → A` (no topology — the abstract engine has none on `G`), and for that
-all-maps model the projection map is an isomorphism precisely when `G` is finite
-(finite (co)products commute with `⊗`) or `B` is dualizable, but is **not**
-surjective for infinite `G` with infinite `B`: a function `σ ↦ a ⊗ c(σ)` with
-`c : G → B` spanning infinitely many directions is not a finite sum
-`Σ x_j(σ) ⊗ σ⁻¹ b_j`. The clause is therefore stated for finite `G` — the
-generality that holds in every model and suffices for every downstream use (the
-Tate machinery over finite `G`), matching the Hom clause. `[Finite G]` is
-load-bearing mathematically even though the existential `IsInduced` type does
-not syntactically mention it; carried for faithfulness. The projection-formula
-proof for finite `G` is given below (`foundations-4-2-5-1`).
-
-PROOF (finite `G`, all-maps model): because `ind`/`indRep` here carries the
-*full* `G`-action on the values (`(σ x)(τ) = σ · x(σ⁻¹τ)`, see `ind_ρ_apply`),
-no twist on `B` is needed — the projection-formula map is the *untwisted*
-natural map `Map(G,A) ⊗ B → Map(G, A ⊗ B)`, `(x ⊗ b)(σ) = x(σ) ⊗ b`, which is
-Mathlib's `TensorProduct.piLeft` and is a `k`-linear isomorphism precisely
-because `G` is finite (finite products commute with `⊗`). One checks it
-intertwines the tensor action `map (A.ρ g) (B.ρ g)` with the induced action on
-`ind (A ⊗ B)`: on `x ⊗ b` at `τ` both sides are `A.ρ g (x (g⁻¹τ)) ⊗ B.ρ g b`.
-(With the blueprint's trivial-on-values convention the twist `σ⁻¹·b` would
-reappear; here the full action absorbs it.) -/
+-- foundations:ind-tensor-finite (Remark) -/
 noncomputable def indTensorFirstIso [Finite G] (A B : Rep.{u} k G) :
     ind A ⊗ B ≅ ind (A ⊗ B) := by
   classical
@@ -1015,7 +1032,6 @@ noncomputable def indTensorFirstIso [Finite G] (A B : Rep.{u} k G) :
       TensorProduct.piRight_apply, TensorProduct.piRightHom_tmul,
       LinearEquiv.piCongrRight_apply, LinearMap.comp_apply,
       Representation.tprod_apply, TensorProduct.map_tmul, indRep_apply]
-    rfl
   -- Assemble into a `Rep k G`-isomorphism `ind A ⊗ B ≅ ind (A ⊗ B)`.
   exact Rep.mkIso (Representation.Equiv.mk E he)
 
@@ -1027,6 +1043,30 @@ noncomputable def indTensorSecondIso [Finite G] (A B : Rep.{u} k G) :
     A ⊗ ind B ≅ ind (A ⊗ B) :=
   β_ A (ind B) ≪≫ indTensorFirstIso B A ≪≫ indFunctor.mapIso (β_ B A)
 
+/-- **Tensor-stability of induced modules (finite `G`)**: for finite `G`,
+`A ⊗ B` is induced as soon as one factor is. Since the monoidal structure on
+`Rep k G` is symmetric it suffices to treat the case where the first factor is
+`Ind_G(A) = Map(G, A)` (the other case is `isInduced_tensor_ind`); the content is the
+projection-formula `G`-isomorphism `indTensorFirstIso : Map(G,A) ⊗ B ≅ Map(G, A ⊗ B)`.
+-- blueprint.tex foundations:ind-acyclic (Prop. 1.10),
+-- foundations:ind-tensor-finite (Remark)
+
+BLUEPRINT (reconciled by `foundations-4-2-5-4`, upstream amendment
+`foundations:ind-tensor-finite`): the blueprint's induced module
+(`foundations:ind`, Def. 1.9) is `Map(G,A) = ` the **continuous** maps `G → A`
+for *profinite* `G` and *discrete* `A`; continuity/compactness is exactly what
+makes the blueprint's projection-formula map `Map(G,A) ⊗ B → Map(G,A⊗B)`,
+`(x ⊗ b)(σ) = x(σ) ⊗ σ⁻¹·b`, an isomorphism (a continuous `G → A⊗B` factors
+through a finite quotient). The Lean model `ind`/`indRep` here uses **all** maps
+`G → A` (no topology — the abstract engine has none on `G`), and for that
+all-maps model the projection map is an isomorphism when `G` is finite
+(finite (co)products commute with `⊗`) or `B` is dualizable, but is **not**
+surjective for infinite `G` with infinite `B`: a function `σ ↦ a ⊗ c(σ)` with
+`c : G → B` spanning infinitely many directions is not a finite sum
+`Σ x_j(σ) ⊗ b_j`. The clause is therefore stated for finite `G` — the
+generality that holds in every model and suffices for every downstream use (the
+Tate machinery over finite `G`), matching the Hom clause. `[Finite G]` is required
+by the proof: `indTensorFirstIso` needs `G` finite. -/
 theorem isInduced_ind_tensor [Finite G] (A B : Rep.{u} k G) : IsInduced (ind A ⊗ B) :=
   (isInduced_ind (A ⊗ B)).of_iso (indTensorFirstIso A B)
 
@@ -1035,14 +1075,10 @@ theorem isInduced_ind_tensor [Finite G] (A B : Rep.{u} k G) : IsInduced (ind A �
 `B ⊗ ind A ≅ ind A ⊗ B` of the monoidal structure on `Rep k G`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10),
 -- foundations:ind-tensor-finite (Remark)
--- `[Finite G]` carried for faithfulness (tensor clause holds for finite `G`). -/
+-- `[Finite G]` is required (the projection formula `indTensorFirstIso` needs `G` finite). -/
 theorem isInduced_tensor_ind [Finite G] (A B : Rep.{u} k G) : IsInduced (B ⊗ ind A) :=
   (isInduced_ind_tensor A B).of_iso (β_ B (ind A))
 
--- `bwd` below is ascribed with codomain `(ind A).V`, while `LinearMap.proj τ` has domain
--- `G → A.V`; these agree only by unfolding `ind`/`Rep.of`/`ModuleCat.of` (semireducible),
--- so the body is not type-correct at `implicit` transparency and `simp` refuses to run.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Named concrete Hom-out-of-induced iso.** For finite `G`, the explicit
 `G`-module isomorphism `Hom(Ind_G(A), B) ≅ Ind_G(Hom(A, B))` underlying
 `isInduced_ihom_ind_left`. This factors the `fwd`/`bwd`/`e`/`key` construction
@@ -1129,13 +1165,11 @@ noncomputable def ihomIndLeftIso [Finite G] (A B : Rep.{u} k G) :
 
 /-- **Hom-stability of induced modules (finite `G`), Hom *out of* an induced
 module**: for finite `G`, `Hom(Ind_G(A), B)` is induced. The content is the
-`G`-isomorphism `Homₖ(Map(G,A), B) ≅ Map(G, Homₖ(A, B))`, valid for finite `G`.
-The finiteness hypothesis `[Finite G]` is carried exactly as the blueprint
-states it (the Hom clause is restricted to finite `G`).
+`G`-isomorphism `Homₖ(Map(G,A), B) ≅ Map(G, Homₖ(A, B))` (`ihomIndLeftIso`), valid
+for finite `G`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) (iii)
--- The `[Finite G]` hypothesis is load-bearing mathematically (the Hom clause
--- holds only for finite `G`) even though the existential `IsInduced` type does
--- not syntactically mention it; carried for faithfulness. -/
+-- `[Finite G]` is required: `ihomIndLeftIso` identifies `Hom(⊕_G A, B) ≅ ∏_G Hom(A, B)`,
+-- which needs `G` finite (the blueprint also restricts the Hom clause to finite `G`). -/
 theorem isInduced_ihom_ind_left [Finite G] (A B : Rep.{u} k G) :
     IsInduced ((Rep.ihom (ind A)).obj B) :=
   -- The exhibiting `G`-module is `C = Homₖ(A, B)`, via the named iso.
@@ -1148,8 +1182,9 @@ induced for every `G`-module `B`.
 Transports the `M = Ind_G(N)` case (`isInduced_ihom_ind_left`) across the
 witnessing iso `M ≅ ind N` through the contravariant precomposition maps
 `MonoidalClosed.pre`, which reverse composition (`pre_map`) and preserve the
-identity (`pre_id`). Single source of truth reused by `CFT.Triviality`
-(`Hom(-, B)`-exactness assembly) and `CFT.ClassFormations` (coinduced middle-term
+identity (`pre_id`). Single source of truth for the downstream consumers in the original (not yet
+ported) development: `CFT/Triviality/HomTensor.lean` (`Hom(-, B)`-exactness
+assembly) and `CFT/ClassFormations/RelativeTNCoinduced.lean` (coinduced middle-term
 input of the route-1 relative dimension shift).
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) (iii), transported form. -/
 theorem isInduced_ihom_of_isInduced_left [Finite G] (M B : Rep.{u} k G)
@@ -1172,8 +1207,9 @@ open Classical in
 iso `Homₖ(Map(G,A), B) ≅ Map(G, Homₖ(A,B))` sends `φ` to `τ ↦ φ ∘ₗ single τ`,
 i.e. the `τ`-component restricts `φ` along the coordinate inclusion `A ↪ Map(G,A)`
 at `τ`. This is `rfl` from the `fwd`/`e` construction; exposed as a lemma so
-downstream commuting-square computations (e.g. the dual dimension-shift bridge in
-`CFT/Cup/Tate.lean`) can rewrite the middle iso concretely.
+downstream commuting-square computations can rewrite the middle iso concretely (e.g.
+the dual dimension-shift bridge in `CFT/Cup/TateDualShiftBridge.lean` of the original,
+not yet ported, development).
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) (iii) -/
 lemma ihomIndLeftIso_hom_hom_apply [Finite G] (A B : Rep.{u} k G)
     (φ : (ind A).V →ₗ[k] B.V) (τ : G) :
@@ -1202,18 +1238,16 @@ lemma ihomIndRightEquiv_apply (A B : Rep.{u} k G) (f : A →ₗ[k] (G → B)) (�
 lemma ihomIndRightEquiv_symm_apply (A B : Rep.{u} k G) (y : G → (A →ₗ[k] B))
     (a : A) (τ : G) : (ihomIndRightEquiv A B).symm y a τ = y τ a := rfl
 
-/-- **Hom-stability of induced modules (finite `G`), Hom *into* an induced
-module**: for finite `G`, `Hom(A, Ind_G(B))` is induced. The content is the
+/-- **Hom-stability of induced modules, Hom *into* an induced module**:
+`Hom(A, Ind_G(B))` is induced. The content is the
 `G`-isomorphism `Homₖ(A, Map(G,B)) ≅ Map(G, Homₖ(A, B))`.
 
 The iso exhibits `Hom(A, Ind_G(B)) ≅ ind (Homₖ(A,B))`; combined with
-`isInduced_ind` this shows the target is induced. (Mathematically this half of
-the Hom clause needs no finiteness — `Hom` always commutes with the product
-`Map(G,-)` in its second argument — but the `[Finite G]` hypothesis is carried
-exactly as the blueprint states the clause.)
--- blueprint.tex foundations:ind-acyclic (Prop. 1.10) (iii)
--- `[Finite G]` carried for faithfulness (Hom clause holds only for finite `G`). -/
-theorem isInduced_ihom_ind_right [Finite G] (A B : Rep.{u} k G) :
+`isInduced_ind` this shows the target is induced. This half of the Hom clause
+needs no finiteness of `G`: `Hom` always commutes with the product `Map(G,-)` in
+its second argument.
+-- blueprint.tex foundations:ind-acyclic (Prop. 1.10) (iii) -/
+theorem isInduced_ihom_ind_right (A B : Rep.{u} k G) :
     IsInduced ((Rep.ihom A).obj (ind B)) :=
   (isInduced_ind ((Rep.ihom A).obj B)).of_iso <|
     Rep.mkIso <| Representation.Equiv.mk (ihomIndRightEquiv A B) <| by
@@ -1230,7 +1264,7 @@ open CategoryTheory Limits
 
 universe u
 
-variable {k : Type*} {G : Type u} [CommRing k] [Group G]
+variable {k : Type*} {G : Type u} [Ring k] [Group G]
 
 -- `Rep k G` is abelian, hence has all finite biproducts (finite direct sums).
 attribute [local instance] Limits.HasFiniteBiproducts.of_hasFiniteProducts
@@ -1261,7 +1295,7 @@ Note on generality: this is the *finite direct sum* (biproduct) version over a
 coproduct is a finite product, which commutes with the product-like
 `ind A = (G → A)` for every `G`. The `[Finite G]` restriction in the blueprint
 remark is only needed for direct sums over *infinite* index sets (arbitrary
-coproducts), which are not provided here. The consumer
+coproducts), which are `isInduced_of_coprod` below. The consumer
 (`triviality-3-1-3-1-2`), building `V = ⊕_{basis A^G} 𝔽_p[G]`, uses this finite
 biproduct form.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) / triviality:p-elementary -/
@@ -1282,6 +1316,21 @@ section ArbitraryIndexCoprod
 open CategoryTheory Limits
 
 universe u
+
+section
+
+variable {k G : Type u} [Ring k] [Monoid G]
+
+/-- `Rep k G` is cocomplete for arbitrary (`u`-small) coproducts: transport the
+coproducts of `Action (ModuleCat k) G` across the equivalence
+`Rep k G ≃ Action (ModuleCat k) G`. Provided as a (global) instance so that
+`∐ (M : ι → Rep k G)` elaborates for an arbitrary index type `ι : Type u` (any ring
+`k`, any monoid `G`). -/
+instance repHasCoproductsOfShape (J : Type u) :
+    Limits.HasCoproductsOfShape J (Rep.{u} k G) :=
+  Adjunction.hasColimitsOfShape_of_equivalence (Rep.RepToAction k G)
+
+end
 
 variable {k G : Type u} [CommRing k] [Group G]
 
@@ -1309,14 +1358,6 @@ noncomputable def indFunctorIsoResCoindBot :
     simp only [Functor.comp_map, indFunctor_map, Rep.coindFunctor_map, Rep.hom_comp,
       indIsoCoindBot]
     exact (Rep.hom_comm_apply f g (x g⁻¹)).symm
-
-/-- `Rep k G` is cocomplete for arbitrary (`u`-small) coproducts: transport the
-coproducts of `Action (ModuleCat k) G` across the equivalence
-`Rep k G ≃ Action (ModuleCat k) G`. Provided as a local instance so that
-`∐ (M : ι → Rep k G)` elaborates for an arbitrary index type `ι : Type u`. -/
-instance repHasCoproductsOfShape (J : Type u) :
-    Limits.HasCoproductsOfShape J (Rep.{u} k G) :=
-  Adjunction.hasColimitsOfShape_of_equivalence (Rep.RepToAction k G)
 
 /-- **Stability of `IsInduced` under arbitrary-index coproducts (finite `G`).**
 For a finite group `G` (`[Finite G]`), an ARBITRARY index type `ι` (no
@@ -1388,7 +1429,9 @@ the single-representative section `y ↦ [ τ ↦ (τ = out(τ̄)) ? τ·y(τ̄)
 
 open Representation
 
-variable {k : Type*} {G : Type*} [CommRing k] [Group G]
+section
+
+variable {k : Type*} {G : Type*} [Ring k] [Group G]
 
 /-- Left multiplication by an element of a normal subgroup `H` fixes the coset in
 `G ⧸ H`: `↑(h * τ) = ↑τ` for `h ∈ H`. -/
@@ -1423,6 +1466,10 @@ lemma ind_rho_single' (A : Rep k G) [DecidableEq G] (g r : G) (a : A) :
   · rw [show g⁻¹ * (g * r) = r from by group, Pi.single_eq_same, Pi.single_eq_same]
   · rw [Pi.single_eq_of_ne hτ, Pi.single_eq_of_ne (fun he => hτ (by rw [← he]; group)),
       map_zero]
+
+end
+
+variable {k : Type*} {G : Type*} [CommRing k] [Group G]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Quotient stability of induced modules, coinvariants clause**
@@ -1468,9 +1515,6 @@ theorem isInduced_quotientToCoinvariants_ind [Finite G]
     intro η
     refine LinearMap.ext fun x => ?_
     funext q
-    change (∑ τ : G, if (↑τ : G ⧸ H) = q then
-            indDescent A ((ind A).ρ (H.subtype η) x) τ else 0)
-        = ∑ τ : G, if (↑τ : G ⧸ H) = q then indDescent A x τ else 0
     refine Fintype.sum_equiv (Equiv.mulLeft ((H.subtype η : G)⁻¹))
       (fun τ => if (↑τ : G ⧸ H) = q then indDescent A ((ind A).ρ (H.subtype η) x) τ else 0)
       (fun σ => if (↑σ : G ⧸ H) = q then indDescent A x σ else 0) (fun τ => ?_)

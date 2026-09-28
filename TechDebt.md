@@ -10,9 +10,10 @@ tracker, and it is generated.
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-Last updated: **2026-08-31** (Lean `v4.34.0-rc2`, Mathlib master `bb682550`, after PR #10, the
-routine bump of Part III §B2, the post-bump re-sweep of §C7, the `map_congr` de-duplication of §C8, and the `infTransCoeffIso`
-profile of §C9).
+Last updated: **2026-09-26** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: the
+`Rep.hV2` priority, §C17, removing dead debt only where nothing absorbs it, §C18, the bump that
+brought the priority upstream, §B3, the first whole-tree sweep after it, §C19, and seams for the
+default-level steps that sweep left, §C20).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -50,19 +51,34 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
 4. **Fix bottom-up by dependency level.** `set_option` does not propagate through `import`, but
    the *pathology* originates in upstream definitions and downstream files re-suffer it. Fixing
    the root — restructure the def, add a reducibility seam or a `@[simp]` coefficient lemma — is
-   what makes downstream flags droppable. Level 0 = imports no debt-carrying file.
+   what makes downstream flags droppable. For a `respectTransparency` flag the seam is concrete:
+   the flag marks a plain `def` of ours sitting between two spellings of one object, and
+   `@[implicit_reducible]` on that `def` removes the need (Part II §8). Try it before keeping,
+   narrowing or adding any flag. The way to find the `def` is to strip every flag, compile once,
+   and run leave-one-out over candidate tags. `attribute [local implicit_reducible]` on a Mathlib
+   `def` is the fallback, for statements that genuinely mix two Mathlib spellings. In §C16, five
+   global and three local tags replaced all 17 flags of one file. Level 0 = imports no
+   debt-carrying file.
 5. **Blast radius breaks ties** within a level. High blast first: those removals cascade.
 6. **Bundle removals by root cause, not by file.** One PR that installs a seam lemma and drops the
    15 flags it unblocks tells a reviewable story; 15 scattered one-flag PRs do not.
 7. **Prefer deletion by upstreaming.** Mathlib PR #41144 was the single most effective cleanup in
    this repo's history: 808 lines of `Inflation.lean` became a ~250-line adapter, and the
    maintenance burden moved upstream. Debt that leaves the repo can never come back.
-8. **Extract a `have` into a lemma when it does not mention the local structure.** A `have`
-   inside a proof is invisible to the rest of the repo and cannot be searched, reused, or
-   generalized. Hoisting it forces two useful questions — *does Mathlib already have this?* and
-   *what is its natural generality?* — and the answers often improve the statement: four
-   ℕ-indexed degree-`0` `have`s about resolutions became one lemma valid in **any complex shape
-   and any degree**, once the search showed why (Part II §13, Part III §C5).
+8. **Extract a `have` into a lemma when it does not mention the local structure — and state every
+   lemma at its natural generality.** A `have` inside a proof is invisible to the rest of the repo
+   and cannot be searched, reused, or generalized. Hoisting it forces two useful questions — *does
+   Mathlib already have this?* and *what is its natural generality?* — and the answers often
+   improve the statement: four ℕ-indexed degree-`0` `have`s about resolutions became one lemma
+   valid in **any complex shape and any degree**, once the search showed why (Part II §13, Part
+   III §C5). The second question applies to every declaration, not only hoisted ones. Edison's
+   standing rule is "most general assumptions": the weakest typeclasses and independent universes
+   that compile, with specialisation (`k := ℤ`, `V := QZMod`) only at the consumer. Find that
+   boundary by compiling, not by reading. Run a whole-file probe with `[CommRing k]` replaced by
+   `[Ring k]` (or `[Group G]` by `[Monoid G]`): each failure names the Mathlib instance that forces
+   the stronger class. Split sections at the boundary, and use `#lint only unusedArguments` to
+   catch dead hypotheses (Part II §16). A coefficient ring fixed at ℤ is the costliest
+   over-specialisation, because `Rep ℤ` carries an instance diamond (§C16).
 9. **Bump small and often.** The 1406-commit jump cost 127 errors partly because deprecation
    windows had closed and refactors had compounded. From a green tree, frequent small bumps stay
    boring.
@@ -91,6 +107,16 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     downstream file notices. The sweep tool (Part II §14) passes the options explicitly and hashes
     every declaration's `pp.all` type before and after; a removal that changes a hash is rejected
     even though the file compiles.
+
+    **A third blind spot: the removal compiles because something else now does its work.** A
+    `change`, `show` or `erw` is a *visible* definitional-unfolding step. Delete it (or weaken
+    `erw` to `rw`) and the proof may still compile. The reason can be that a later
+    `exact`/`rfl`/`refine`/`apply` now unfolds plain definitions at default transparency. Inside
+    a declaration flagged `respectTransparency false`, the reason can also be that the flag now
+    does it. Edison's standard (§C18): that hides the debt, it does not remove it. A removal
+    counts only if it passes the absorber test (Part II §8). If it would need a repair, such as a
+    new `exact`, a `have` restating an equation up to defeq and then used by `rw`, or a type
+    ascription, the debt stays. In §C18 this rejected 65 of 121 candidates that all compiled.
 14. **Stage under the open PR's names: search Mathlib's open PRs before writing a ForMathlib
     twin.** The staging rule (Part III §D) only pays off if the names are Mathlib's; a twin
     staged under our own names against an open PR breaks the "delete on the bump" guarantee and
@@ -107,12 +133,31 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     Its proofs carry its debt (both references needed `respectTransparency` flags); its setup
     carries the insight (build the finite layer from the topological module itself, with the
     subspace topology, and the ~40 lines of `letI`/`haveI` re-topologising disappear).
-16. **A budget flag on a *definition* is a spelling problem, not a hard proof.** `maxHeartbeats`
-    on `finiteLayerSystemCont` (a `Functor` structure instance) meant the object was built from
-    the wrong side; the rewrite removed it, and the two ways of reintroducing it were both
-    spellings — a postponed `OpenNormalSubgroup → Subgroup` coercion and an unpinned carrier
+16. **A flag is a spelling problem, not a hard proof — so give each object one spelling.**
+    `maxHeartbeats` on `finiteLayerSystemCont` (a `Functor` structure instance) meant the object
+    was built from the wrong side; the rewrite removed it, and the two ways of reintroducing it were
+    both spellings — a postponed `OpenNormalSubgroup → Subgroup` coercion and an unpinned carrier
     universe (Part II §8). Before raising a budget on a `def`, print the profiler tree and look
-    for `?m` where a coercion or a universe should be.
+    for `?m` where a coercion or a universe should be. Transparency flags, `erw` and `change` work
+    the same way. In `DimensionShift.lean` (§C16), 13 of 18 flags sat on statements about the
+    `k`-linear dual, which the file spelled four ways: `ZDual M`, `(kLinearDualFunctor k G).obj
+    (op M)`, `(internalHom.flip.obj V).obj (op M)` and `(Rep.ihom M).obj V`. A named `abbrev` for
+    one of them (`ZDual`) did not unify anything; it added a fifth seam. Use the spelling that the
+    API's maps produce (`(MonoidalClosed.pre f).app V` lands in `(ihom M).obj V`), state everything
+    in it, and let another spelling appear only in a one-line corollary closed by the bare term.
+    Where two Mathlib APIs force two spellings (`pre` lands in `ihom`, Induced's `ihomIndLeftIso`
+    in `Rep.ihom`), the seam is one `attribute [local implicit_reducible]` line, not a flag per
+    lemma.
+17. **Rebuild functor first, but keep the object-level names.** When a family of maps becomes a
+    natural transformation `NT`, keep each old name as `abbrev old … A := (NT …).app A` (same
+    statement, `rfl` to the old body) and prove the old naturality lemma as `NT.naturality`, so
+    consumers change nothing. Rewriting with an `abbrev` now exposes `(NT …).app A` instead of
+    the old body, so add an `old_eq` `rfl` lemma wherever a consumer does `rw [old]`
+    (`kerInflationShiftFunctorChange_eq`, Part III §C14). Exception: if the old map is more
+    universe-polymorphic than the functors (`indChange` takes any `Rep.{w} k G`, `indFunctor` only
+    `Rep.{u}`), the `abbrev` pins the universe and the old statement is lost. Keep the old `def`
+    and give the natural transformation `app A := old A` instead. When comparing old and new
+    statements, hold the old universe parameters rigid; collapsing them to one `u` hides this.
 
 ## 2. The campaign loop
 
@@ -139,7 +184,15 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
 1. **Never write a text transform whose output feeds its own input condition.** Iterate over a
    frozen copy of the input; evaluate every condition against the original text.
 2. **Snapshot before any bulk rewrite of uncommitted work** (`tar czf`, or commit to a branch).
-   Git is only a safety net for work that is already in it.
+   Git is only a safety net for work that is already in it. Better still, do experimental work
+   where the owner's tree cannot be touched: a separate clone (§C16 used
+   `/home/edison/.cache/cft-dual`). In delegated work, every command names that clone by absolute
+   path, because an agent's shell starts in the owner's repo and returns there between calls.
+   Probe files live outside the clone: `lake env lean --root=<scratch> <scratch>/Probe.lean`
+   compiles against the clone's oleans without leaving untracked files. Parallel agents each get
+   their own scratch directory. A claim that a tree is clean names the tree and comes from
+   `git -C <tree> status --short` run on its own, never from output that also covers another tree
+   (Part III §F12).
 3. **For a handful of known sites, edit them individually.** A global sweep to fix 3 lines is a
    bad trade — the sweep, not the sites, is where the risk is. This rule has now been broken twice,
    both times on a "tidy-up" that looked purely cosmetic (Part III §F1, §F9). Cosmetic is a
@@ -160,7 +213,16 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
   when the truth was 1159.
 - **Read the log, not the exit code.** `lake build … ; echo "EXIT=$?"` makes the *shell* exit 0
   regardless. A wrapper reported success while the log said `EXIT=1`. Grep the log for `^error`
-  and the final `Build completed successfully` line.
+  and the final `Build completed successfully` line. In per-file `lean` output, errors print as
+  `<file>:l:c: error(lean.unknownIdentifier): …`, so a pattern on `error: ` misses every error
+  that carries a code (Part III §F11). Count diagnostics from `lean --json` by `severity`, or
+  match `error(\([^)]*\))?:`. Before trusting any harness, feed it one input that is known to
+  fail and check that it says so (§2.4).
+- **Compare warnings with the documented target, not only with the last build.** A warning that
+  arrives with a bump is inherited by every later baseline, so "identical to the previous build"
+  keeps passing while the tree drifts from its stated state (the README's two `sorry` warnings).
+  69 header-linter warnings sat unnoticed for 12 days this way (Part III §F16). After a bump, list
+  the warnings by message and account for each one that is not a deliberate `sorry`.
 - **Error count is not a progress measure.** During the bump it went 127 → … → 6 → 247 while
   progress was strictly monotonic: each cleared module exposes dependents that had never been
   type-checked. **Count modules permanently cleared** instead.
@@ -187,9 +249,13 @@ rename can be locally valid but globally wrong.
 ## 6. Reporting long-running work
 
 - Long jobs need a **liveness signal that actually fires**. An armed schedule is not a working
-  one: a 3-minute cron in one session never delivered a single tick because it only fires when the
-  session is idle. A `Monitor` loop that pushes ticks proved reliable. Verify the mechanism
-  delivers once, early — don't assume.
+  one. A 3-minute cron in one session never delivered a single tick (§F4). In the VSCode session
+  a cron never fires at all, idle or not, and it never wakes the agent (§F13). **Do not use a
+  cron for progress reports here.** Right after launching the work, arm a `Monitor`: it emits a
+  line for each real event (a workflow journal entry, a build finishing) and a heartbeat every
+  180 s with concrete state. Re-arm it when it expires, and stop it when the work ends. Verify the
+  first tick arrives, early — don't assume. If a memory note or index line says otherwise, the
+  note is stale: fix it in the same turn.
 - Report the *terminal states you would act on*, not just the happy path. A watcher that greps
   only for the success marker is silent through a crash.
 - State the real signal (module counts, diff size, process liveness), not "still working".
@@ -235,6 +301,95 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   differences block syntactic matching; `show`/`exact`/`Eq.trans`/`congrArg` work up to defeq.
   Install a spelling you control, then rewrite against your own term. `Eq.trans ?_ (Finset.sum_congr …)`
   gets under a `∑` binder where `rw` is eta-sensitive.
+- **What a `respectTransparency` flag marks: a plain `def` between two spellings.**
+  - **Mechanism.** With `backward.isDefEq.respectTransparency` at its default (`true`), Lean
+    checks implicit arguments, instance arguments and the types of metavariable assignments at
+    `.implicit` transparency. That level unfolds `@[reducible]`, `@[instance_reducible]` and
+    `@[implicit_reducible]` definitions, but not a plain `def`. Setting the flag to `false` raises
+    those checks to `.default`. So each flag sits where a plain `def` separates two spellings of
+    one object. In `DimensionShift.lean` (§C16) these were:
+    - `x σ` with `x : ind A`;
+    - `shiftDown A` against `kernel (normHom A)`;
+    - `(ihom B).obj V` against `(internalHom.flip.obj V).obj (op B)` and `(Rep.ihom B).obj V`.
+
+    The same seam shows up as `id (α := …)`, `show T from e`, `change` and `erw`.
+  - **Fix.** Put `@[implicit_reducible]` on the `def`. An imported `def` can take only
+    `attribute [local implicit_reducible] X` (a global one fails with "not defined in this file").
+    A tag unfolds everywhere downstream, which is the difference from a flag scoped to one
+    declaration. The whole build accepted §C16's seven tags unchanged. Still, a tag can break a
+    proof that worked by accident: `shiftDownBaseIhomIso_kernelι_compat` failed until `shiftDown`
+    was tagged as well.
+  - **Method.**
+    1. Strip every flag in the file and compile once.
+    2. Group the errors by declaration.
+    3. Add candidate `attribute [local implicit_reducible] X` lines and run leave-one-out, variants
+       in parallel (≈35 s per compile here).
+    4. Promote the survivors that are our own definitions to global `@[implicit_reducible]` on
+       the `def`, then run the full build.
+
+    Count errors with a pattern that sees `error(lean.…):` (§4, §F11). In §C16, 5 global and 3
+    local candidates removed all 17 flags. One local tag (`MonoidalClosed.internalHom`) later
+    proved unnecessary.
+  - **A tag is not always enough.** A statement whose two sides mention a plain *recursive* `def`
+    at a literal (`shiftUpIter A 1` against its unfolded `p + 1` branch) is not type-correct at
+    implicit transparency. `rw` then refuses the goal, and the proof ends in a
+    default-transparency `exact`. Tagging recursive definitions is a separate decision, not a
+    default.
+- **Is a removal clean? The absorber test (§C18).**
+  - **Oracle.** `with_implicit tacs` (core, `Init/Tactics.lean`) runs `tacs` at `.implicit`
+    transparency. That level unfolds only `[reducible]`, `[instance_reducible]` and
+    `[implicit_reducible]` definitions, so a closing tactic that must unfold a plain `def` fails
+    under it.
+  - **Test.** Let O be the original text and D the edited text. In both, wrap in `with_implicit`
+    the remaining tactics of the block, or better each later tactic that unifies against the goal
+    (`exact`, `refine`, `apply`, `rfl`, `congr`, `ext`, `intro`, `simpa`, a term after `:=`).
+    - If D fails where O passes, the edit moved unfolding into that tactic: keep the debt.
+    - If both fail, the goals at that tactic must be identical in O and D (see "Goal identity").
+      Otherwise keep the debt.
+  - **Direct demonstration for a deleted `change`/`show`.** In D, re-insert the deleted tactic as
+    `with_implicit change <deleted text>` at the deletion point. If it elaborates, it did only
+    implicit-level work, and nothing later can have absorbed more. This condition is sufficient
+    but not necessary. A deleted `change` that was itself default-level is still clean when the
+    closer left behind passes `with_implicit`. In `tateSnakeInputHomL₀.comm₁₂/₂₃` the
+    `change` was pure overhead: `with_implicit exact` fails with it and passes without it.
+  - **The flag blinds `with_implicit`.** Under `respectTransparency false`, `isDefEqArgs` unifies
+    implicit arguments through `withInferTypeConfig`, i.e. at `.default`, whatever the ambient
+    transparency is (`Lean/Meta/ExprDefEq.lean`, the "Old behavior" branches).
+    - Inside a flagged declaration, test each tactic as
+      `set_option backward.isDefEq.respectTransparency true in with_implicit <tac>`. The
+      tactic-level `set_option … in` accepts a tactic sequence.
+    - For `erw` → `rw`: if the strict `erw` passes and the strict `rw` fails, the flag absorbed
+      the `e`. If the strict `erw` fails as well, the step is entangled with the flag. Keep it in
+      both cases.
+    - In §C18, 25 of 38 dead `erw` were one of these two cases.
+  - **Which definitions does a step unfold? The seam probe (§C20).** Paste
+    `dashboard/tools/seamprobe.lean` after the imports of a probe copy. Then put
+    `seam_change "t" T`, `seam_exact "t" e` or `seam_rfl "t"` before a tactic.
+    - It unifies at `.default` through `withCanUnfoldPred`, recording every constant unfolded beyond
+      `.implicit`. Then it drops those constants one at a time, keeping a drop whenever unification
+      still succeeds at `.implicit` with the rest treated as tagged. The flag is forced on
+      throughout.
+    - The output, `NEEDS [c₁, …]`, is the seam: an API lemma or equation-lemma rewrite for those
+      constants, or a tag.
+    - Run it again after a fix. An unchanged `NEEDS` set on the next tactic means nothing moved onto
+      it; a bigger one means the fix only moved the seam.
+  - **In a flagged declaration, state lemmas in the goal's spelling.** With `respectTransparency
+    false`, a plain `rw` compares a coercion's type arguments at reducible transparency, while the
+    flag-on check uses `.implicit`. A lemma stated over `Representation.Coinvariants.mk` therefore
+    misses a goal spelled through `Rep.coinvariantsFunctor`.
+    - Either state the lemma over `((Rep.coinvariantsMk k G).app A).hom a`, or normalize first with
+      `dsimp only [<the simps lemma>]`.
+    - Conversely, `with_implicit rw` can match where a plain `rw` fails, because its `kabstract` runs
+      at `.implicit`. So always compile the unwrapped text too.
+  - **Goal identity.** `set_option pp.all true in trace_state` elides deep subterms as `⋯`, so
+    equal dumps prove nothing.
+    - Compare a structural hash instead: `Expr.hash` of the instantiated target and of every
+      hypothesis type.
+    - When O and D are separate elaborations, close over the context first (`mkForallFVars`),
+      because fvar ids differ.
+    - The dashboard's `sigcheck.lean` hashes `pp.all` strings, which elide as well. The §C18
+      whole-environment check hashed `Expr`s, types and proof-erased values, private
+      declarations included.
 - **The strict-opt-in trap.** `set_option backward.isDefEq.respectTransparency true in` on a
   declaration *shadows* a file-level `false` for exactly that declaration. It caused the last 9
   bump errors and then survived as a dead line for a day. If a decl fails a `rw` whose pattern
@@ -285,6 +440,57 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   heartbeats instead of 5e5 (§C12). Pin the universe where the API is consumed at one, and say
   so in a comment, or the next reader "generalises" it back.
 
+- **A spare universe switches off the defeq cache.** `shiftUp`, `shiftUpChange` and
+  `shiftUpChange_id` inherit an extra universe from `variable {k G : Type*}` in
+  `DimensionShift.lean` (`shiftUp.{u_1,u_2,u_3} : Rep.{max u_2 u_3} k G → …`). Mentioned inside a
+  proof about `A : Rep.{u} k G`, each occurrence creates the level problem `max u ?v =?= u`, which
+  Lean cannot assign and postpones; and **Lean caches no `isDefEq` result while a level constraint
+  is pending** (`cacheResult` is skipped whenever `numPostponed` changed). Any expensive comparison
+  in scope is then redone from scratch every time it recurs. The same statement measured 2M raw
+  heartbeats in one context and 1.1 billion in another, depending only on whether `?v` was still
+  live. Diagnose with `set_option pp.universes true` or `trace.Meta.isLevelDefEq.stuck`; fix by
+  arguing from a lemma's own statement (so no new occurrence is elaborated) or by pinning fully,
+  `shiftUp.{u, u, u}` — the existing `shiftUp.{u, u}` pins fix only two of three (§C13).
+- **Equating morphisms at objects spelled differently is where the cost enters.** `𝟙` at mixed
+  objects, an `Eq.trans` joint, or `Functor.map_id _` between `Rep.res (MonoidHom.id G) (shiftUp
+  A)`, `shiftUp (Rep.res id A)` and `shiftUp A` forces Lean to prove those objects defeq. The
+  wrapping layers (`Rep.of`, `Rep.res`, `resFunctor`, `quotientToInvariants`) are abbrevs, so Lean
+  skips the compare-arguments-first heuristic and unfolds `shiftUp` down to the colimit cocone, then
+  compares `Rep` and `MonoidHom` fields by eta. Each such check is cheap alone (0.2–1.3M raw);
+  combined with the spare universe above it cost 330M. Prove identity laws pointwise instead:
+  `LinearMap.ext fun x => Subtype.ext (congrArg (fun f => f.hom x.1) (shiftUpChange_id A))` stays
+  inside the types `shiftUpChange_id` already has (§C13). And never trust a site comment that says
+  "heavy `whnf`" without a trace: this one was `isDefEq`.
+- **Without the flag, `@[reassoc]` can generate a left-associated `_assoc`.**
+  - Where it bites: a lemma `c.app A ≫ kernel.ι … = …` whose composite passes through an object spelled two ways, for example `(kerInfShiftKerPcatFunctor H m).obj A` and `kernel (kerInfShiftPcat A H m)`. The two spellings are defeq only by unfolding a semireducible functor definition.
+  - What goes wrong: `Category.assoc` does not match across that functor-object/kernel seam at the transparency `rw` and `@[reassoc]` use. The generated `_assoc` then comes out as `(f ≫ g) ≫ h = …`, and a consumer's `rw [Category.assoc, …]` fails with "not type-correct under the `implicit` transparency level". Under `respectTransparency false` both used to work.
+  - Fix: state `_assoc` by hand, as `(Category.assoc _ _ _).symm.trans ((congrArg (· ≫ h') lemma).trans (Category.assoc _ _ _))`. Six lemmas in §C14 needed this.
+  - Whenever `@[reassoc]` is (re)added, print the generated statement and check its associativity.
+  - Inside proofs, prefer term chains (`Eq.trans`, `congrArg`) at such seams.
+- **State change-of-group identity/composition laws pointwise.**
+  - The natural-transformation form of a law such as `shiftUpChange (MonoidHom.id G) = 𝟙` forces Lean to identify the functors `shiftUpFunctor ⋙ Res id` and `Res id ⋙ shiftUpFunctor`. That is, it must equate `Res id (shiftUp A)` with `shiftUp (Res id A)`, which is the mixed-object mechanism above.
+  - Measured cost: 20,000–100,000 heartbeat units per law (`maxHeartbeats` scale). For example, `shiftUpChange_id` via a generic `cokerFunctorChange_id` costs 102k, against 5.4k pointwise (§C14).
+  - Consumers use the pointwise law. The natural-transformation form is `ext A; exact <pointwise law>` if it is ever needed.
+
+- **`simp` rewrites a `Rep` carrier before it looks up your lemma.**
+  - **The trap.** Mathlib's `@[congr] CategoryTheory.types_congr_hom` lets `simp` dsimp the *type*
+    arguments of every `DFunLike.coe`. So `↑(Rep.leftRegular k G)` becomes `MonoidAlgebra k G`
+    before the lemma lookup, and a `@[simp]` lemma stated over `(Rep.leftRegular k G).V` or `.ρ`
+    never fires. `rw` with the same lemma works, which makes the failure look like a missing
+    lemma. The linter sees the same effect: `simpNF` flags a lemma whose LHS carrier `simp`
+    rewrites (`indTensorIso_inv_hom_tmul` in §C16; `indTensorRightIso_hom_tmul` through
+    `Rep.tensor_V`/`Rep.tensor_ρ`).
+  - **Fix.** State element lemmas over the reduced carrier:
+    - `augmentationHom_single : DFunLike.coe (F := (Representation.ofMulAction k G G).IntertwiningMap (Representation.trivial k G k)) (augmentationHom k G).hom (single g c) = c`;
+    - `augmentationIdealIncl` with codomain `MonoidAlgebra k G`;
+    - `curry_hom_apply` with `(F := A.V →ₗ[k] X.V)`, the device Mathlib itself uses in
+      `Rep.ihom_obj_ρ_apply`.
+
+    Run `#lint only simpNF` whenever such a lemma gets `@[simp]`.
+  - **The limit.** When the two sides of a lemma live on different `AddCommMonoid` instances of
+    one carrier (`Rep.hV1` against `MonoidAlgebra`'s), it cannot be `@[simp]` at all
+    (`normQuotientBasis_apply`). Use it with `rw`.
+
 ## 9. `set_option … in` placement — four parser traps
 
 Each of these bit us at least once, three of them during automated insertion:
@@ -310,7 +516,9 @@ instead of an option. Tracked as debt: 170 sites in 47 files.
 
 - **Removal recipe**, in order of preference: restate the source lemma at the spelling the goal
   carries → insert a `show` of the reduced form → add a `@[simp]` seam lemma at the junction →
-  only then a scoped transparency flag.
+  `@[implicit_reducible]` on our own `def` between the two spellings (§8; §C16's tagging
+  commit alone took `DimensionShift` from 12 `erw` to 2 and 31 `change` to 21) → only then a scoped
+  transparency flag.
 - **Failure mode**: on deeply nested reshape objects `erw`'s `whnf` can **diverge** (measured:
   >250s at 4M heartbeats in the `ShapiroResidual` CRUX2 assembly). The structural alternative used
   there was a proof-internal `set_option backward.isDefEq.respectTransparency false in rw […]`,
@@ -326,6 +534,11 @@ and re-verifies accepted splits per file in combination. Verdicts for sites insi
 gated (`needs-downstream-check`): there the rewrite produces a *term*, and demoting it can
 change that term up to defeq. `run` never touches the tree (scratch copies only); `apply`
 rewrites verified sites and refuses a dirty tree. First full run: §C10.
+**Its acceptance test is compile-only, and that is not enough (§C18).** Inside a declaration
+flagged `respectTransparency false`, a demoted `rw` can match only because the flag unifies
+implicit arguments at default transparency. That moves the `e` into the flag. Before applying a
+verdict in a flagged declaration, re-test it with the flag switched on for that one tactic (§8,
+absorber test).
 
 **`change` is the same pathology, tracked soft.** A `change` restates the goal up to defeq —
 it succeeds silently where the honest fix is `dsimp only [the definitional lemmas]` or a
@@ -370,6 +583,7 @@ The post-bump cleanup took **791 → 2** warnings. Recipes that generalize:
 | unused section vars | `omit … in` **above** the docstring |
 | Prop-valued `def` | `theorem`, and drop any `@[reducible]` (meaningless under proof irrelevance) |
 | `Fintype` hypotheses flagged unused-in-type | weaken to `Finite` |
+| `linter.style.header`: "module doc-string … first command after the imports" | move the `/-! … -/` block directly under the imports; an `attribute [local instance] …` line and the comments that explain it go right after it (Mathlib #40347 started flagging this; §F16) |
 
 Four scoped `maxHeartbeats 400000` (three in `Shapiro.lean`, one in `Deflation.lean`) carry
 in-source `-- measured >200000, <400000` comments. These are **measured costs, not guesses** —
@@ -553,6 +767,102 @@ unfolded `def` is made `@[irreducible]` (the simp proof survives); a simp proof 
 *silent* failure mode is the one §C7 guards against — a `simp only` list with dead entries and a
 terminal `change`/`exact` doing unstated work. A bare `Subtype.ext rfl` states exactly what it does.
 
+## 16. Coefficients: prove over a general ring, specialise at the consumer
+
+Learned on `DimensionShift.lean` (Part III §C16), where the dual clause and the duals of `I_G`
+and `J_G` had been proved over ℤ only. This was the reason Edison gave: "we do not need ZDual at
+all, everything should work over a general CommRing; this is why group cohomology is not set up as
+a ℤ-module".
+
+**The `Rep ℤ` diamond.**
+- **Two instances.** A `Rep k G` bundles its own module structure, `A.hV2 : Module k A.V`. At
+  `k = ℤ`, Mathlib also supplies `AddCommGroup.toIntModule`. The two are propositionally equal
+  (`Module ℤ` is a subsingleton), but they are not defeq for an abstract `A`.
+- **What breaks.** Any `Module ℤ …` instance problem written by hand finds `toIntModule`, while
+  every lemma elaborated from the `Rep` API uses `hV2`. So each of these silently fails to match:
+  - a `[Module.Free ℤ A.V]` or `[Module.Injective ℤ V.V]` binder;
+  - `inferInstance : Module.Free ℤ (augmentationIdeal ℤ G).V`;
+  - a `(φ : M.V →ₗ[ℤ] V.V)` binder;
+  - an explicit `forget₂ (Rep ℤ G) (ModuleCat ℤ)`;
+  - `(ind A).ρ.norm x τ = …` written over ℤ.
+
+  A Mathlib-only control (`(A : Rep ℤ G) … A.ρ.norm x = A.ρ.norm x := rfl`) fails the same way,
+  so this is Mathlib's, not ours.
+- **The old workaround, now retired.** Seven `attribute [-instance] AddCommGroup.toIntModule in`
+  sections, `attribute [local instance 100000] Rep.hV2`, and ℤ-only restatements of general
+  lemmas. It was a second source of `respectTransparency` flags and spellings.
+
+**The rule.**
+- State over `[CommRing k]` or weaker. Instantiate `k := ℤ` only at the call site, and let the
+  general lemma elaborate its own instance problem.
+- Do not write ℤ-module binders by hand. If one is unavoidable, pin it with `letI := A.hV2` or
+  `@Module.Free ℤ _ _ _ A.hV2`, or bridge with `convert inferInstance; exact Subsingleton.elim _ _`.
+- An implicit `k` that nothing in the call determines needs `(k := ℤ)`.
+- `Rep.hV2` carries instance priority 1100 in Mathlib itself (#44219, in since §B3; it was staged
+  here as `CFT/ForMathlib/RepresentationTheory/Rep/Basic.lean`, §C17). `ModuleCat.isModule` has the
+  same priority. A hand-written `Module ℤ` binder over a `Rep ℤ` carrier therefore elaborates with
+  `hV2` and matches the API. Never scope such a priority locally: `attribute [local instance 1100]
+  Rep.hV2 in` on one declaration changes its statement's instance, and a caller in another file
+  fails with `failed to synthesize Module.Finite ℤ ↑B`.
+
+**Explicit bases instead of the PID route.** Over ℤ, freeness of `I_G = ker ε` and `J_G = coker N`
+came from "a submodule of a free module over a PID is free", plus Noetherian finiteness and a
+torsion-free quotient. That route exists only over a PID, and it needed the `hV2` priority hack.
+The explicit basis is shorter and works over any ring:
+- `restrictNeOne : k[G] →ₗ ({1}ᶜ →₀ k)` and `extendNeOne` go the other way.
+- `restrictNeOne ∘ incl` is bijective on `I_G`, giving the basis `{[g] − [1] : g ≠ 1}` for any
+  monoid `G`.
+- `π ∘ extendNeOne` is bijective onto `J_G`, giving the basis `{π[g] : g ≠ 1}` for finite `G`.
+- `Module.Free.of_basis` and `Module.Finite.equiv` give the instances, and Mathlib then derives
+  `IsTorsionFree` over any domain for free (at literal ℤ a hand-written instance problem hits the
+  diamond above; pin with `letI := (augmentationIdeal ℤ G).hV2`).
+
+When a structure theorem needs a PID or a field, look for the basis first.
+
+**Where the assumption boundaries fall** (measured by whole-file probes, §C16):
+
+| needs | because of (Mathlib) |
+|---|---|
+| `[Semiring k] [Monoid G]` | `structure Rep`, `Representation.coindV` |
+| `[Ring k]` | cokernels and kernels in `Rep` (`Abelian` is stated at `Ring`), `Rep.leftRegular`, `Rep.trivial k G k`, `forget₂ … (ModuleCat k)` |
+| `[CommRing k]` | the monoidal structure, `⊗`, `Rep.ihom`/`MonoidalClosed.pre`, `Module.Dual`, invariants and coinvariants, `Rep.coind`, `groupCohomology`/`groupHomology`, Tate cohomology |
+| `[Group G]` | `ind` (the action uses `σ⁻¹`), `Rep.ihom`, `normElementHom` (N_G must be translation-invariant) |
+| one universe for `k` and `G` | the monoidal/closed structure on `Rep k G` (carrier in `k`'s universe) combined with `ind A = (G → A)` (carrier in `G`'s universe); `augmentationHom`/`normElementHom`, which join carriers `MonoidAlgebra k G : Type (max u v)` and `k : Type u`; `Rep.standardComplex` |
+
+- **Weaken by splitting sections, not by per-declaration binders.** `variable [Monoid G]` followed
+  later by `variable [Group G]` places `[Finite G]`, if it came first, before the group instance.
+  Declare the algebraic class before `Finite`, so positional `@`-applications keep Mathlib's
+  order.
+- **Universes too.** `Rep.ihom` accepts an argument in another universe, so a statement about
+  `(Rep.ihom (Rep.leftRegular k G)).obj (Rep.trivial k G k)` can take `{k : Type u} {G : Type v}`
+  even though the file's section says `{k G : Type u}`. Check the section `variable` lines of
+  *upstream* files as well: in §C16, three of them (IhomShortExact, StandardResolution,
+  DualStandardComplex) were the only reason for a shared universe downstream.
+
+## 17. Kernel cost: when a file is slow because of defeq between spellings
+
+**Symptom.** A module's time is dominated by the profiler's "type checking" and by `[Kernel]` nodes of
+the heartbeat trace (§15), while elaboration is flat; the kernel's unfold counters (`set_option
+diagnostics true`) explode on `DFunLike.coe`, `AddHom.toFun`, `HAdd`, `SMul`, `LinearMap.toAddHom`,
+`ConcreteCategory.hom`. Since Lean `v4.34.0-rc2` (lean4#14806) the kernel no longer treats two terms as
+equal modulo subterms it already proved equal, so every cross-spelling defeq is paid per occurrence.
+
+**Localise.** Split the proof into standalone scratch theorems (each is kernel-checked on its own) and
+read their `[Kernel]` nodes; the statement alone has a cost too (its "floor"). Heartbeats are
+deterministic; wall times of single runs on a loaded machine are not.
+
+**Fixes, in order of preference.**
+1. Prove the fact once at the generality where both spellings are cheap to compare (an abstract linear
+   abelian category instead of `Rep k G`), then instantiate.
+2. Rewrite with equation lemmas stated in the target spelling (`…_eq_trans`) instead of unfolding a
+   definition whose body carries abstracted instance proofs (Mathlib's `groupCohomologyIso`).
+3. Avoid `rfl` for arguments whose type forces a different spelling of an index (`(by simp)` for a
+   `ComplexShape.Rel` proof).
+4. For `Rep k ↥H` (Mathlib #40156): reuse `[Group H]` lemmas at a single instance path; a statement that
+   mixes `SubmonoidClass.toMonoid` and `Subgroup.toGroup` has a kernel floor no proof can remove.
+
+Log: §C21.
+
 # Part III — Log
 
 Append-only. Newest last. Each entry: what we set out to do, what happened, what it cost, and what
@@ -601,6 +911,30 @@ Lean `v4.31.0` → `v4.34.0-rc1`; Mathlib tag → master `e0c7e5b5` (1406 commit
 of the 218 commits touched `RepresentationTheory`/`Algebra/Homology`, and none renamed anything we
 use. This is what Part I §9 predicts: from a green tree, a one-week bump is a non-event — the
 127-error bump of §B was the price of a 1406-commit gap, not of bumping.
+
+### B3. Routine bump: `2ff8073df3` → `8de4fb7272`, `v4.34.0-rc2` → `v4.35.0-rc3` (2026-09-26)
+
+Edison asked for it once Mathlib #44219 (his `attribute [instance 1100] hV2`, §C17) had merged.
+269 Mathlib commits, one Lean release candidate. `lake update mathlib` (which fetched the cache),
+then `lake build`.
+
+- **One error.** `ULift.ext` is now core's generated `ext` lemma with implicit `{x y}`, so
+  `ULift.ext _ _ ?_` became `ULift.ext ?_` (2 sites in `CohomologyUniverseTransfer`).
+- **The staging file went.** `CFT/ForMathlib/RepresentationTheory/Rep/Basic.lean` and its 22
+  import lines were deleted; Mathlib's `Rep/Basic.lean` now carries the priority. The Part II §16
+  rule "every root touching `Rep` imports the staging file" is retired with it.
+- **Nine deprecations.** `AddMonoidHom.coe_coe` / `MonoidHom.coe_coe` → `…coe_ofClass` and
+  `SetLike.le_def` → `IsConcreteLE.le_iff`; the replacements have identical statements.
+- **Kept.** The continuous-inflation twins (#41539, #41545 still open), the other `ForMathlib`
+  files (their PRs were never opened; the build found no duplicate), and the local
+  `implicit_reducible` tags on `CategoryTheory.ihom` and `Rep.ihom` (still untagged upstream).
+- **Verification.** Cold build green in a clone (2934 jobs), with warnings identical to the
+  pre-bump build by file and message (71). The clone's sources, manifest and toolchain were then
+  applied to this tree byte for byte. 69 of those 71 warnings were a regression carried in from the
+  previous bump, found and fixed the same day (§F16).
+- **Upstream seams worth a sweep.** #44191 makes `asIso` and `asIso'` `implicit_reducible`, and
+  Mathlib now also tags `Rep.resMap` and `Rep.trivialFunctor`. The sweeps for debt this frees
+  (flags, `erw`, `change`, under the §C18 standard) are a separate campaign.
 
 ## C. Cleanup campaigns
 
@@ -1289,6 +1623,882 @@ deletes our files without touching downstream.
   lean`, `ColimitReflect.lean`, `RestrictionColimit.lean` and `isColimit_finiteLayerCocone`,
   none of which exist in the repo.
 
+### C13. Why `invSESbChangeτ₂_id_hom` needed `maxHeartbeats` (2026-09-24; resolved in §C14)
+
+Asked for an in-depth reason on branch `edison/maxHeartbeat2`. Measured in the build clone at the
+branch head and, for the pre-bump comparison, read-only in `/home/edison/cft` (v4.31.0, Mathlib
+`fabf563a`). Five fix strategies were run in parallel and each verified by an independent
+adversarial agent.
+
+- **What the flag buys.** Minimal budgets, bisected with `set_option maxHeartbeats N` (the only
+  operational measure — `trace.profiler` raw totals are not on this scale):
+
+  | proof | minimal budget |
+  |---|---:|
+  | current proof, pre-bump | 190,000–195,000 |
+  | current proof, now | 215,000–220,000 |
+  | same proof, universes pinned `.{u, u}` | 7,500–10,000 |
+  | proposed one-liner | ~1,300 |
+
+  The proof is byte-identical across the bump; it passed the default by ~3% before and the bump
+  added ~12%. The flag grants over 7× the need. The flag was added in 5c02833 ("finish bumping").
+- **Mechanism.** Two layers (§8). The trigger: `have hmid` and `have e` equate morphisms at objects
+  spelled `Rep.res (MonoidHom.id G₁) (shiftUp A)`, `shiftUp (Rep.res id A)` and `shiftUp A`, and
+  abbrev layers make every such defeq unfold `shiftUp` to the colimit cocone. The multiplier: the
+  spare universe on `shiftUp`/`shiftUpChange`/`shiftUpChange_id` leaves `max u ?v =?= u` postponed,
+  so no result is cached — 270,143 postponed level constraints for `hmid`'s statement alone; the
+  colimit construction unfolded 16,548 times against 474 in the fixed proof. Evidence it is the
+  multiplier: pinning the universes follows the same unification path node for node, each node
+  50–120× cheaper. The pinned variant costs the same before and after the bump (10.38M vs 10.17M
+  raw), so the bump's 12% is uncached re-solving, correlated with Mathlib splitting
+  `resFunctor.map` into a separate `resMap` (not bisected).
+- **Corrections.** The site comment ("heavy `whnf` on the dimension-shift invariants transport") and
+  the dashboard annotation (cokernel `whnf` under reduced transparency, a MonoidAlgebra symptom, fix
+  by a coefficient simp lemma) were both wrong: it is `isDefEq`, the declaration carries no
+  transparency flag, and no new lemma is needed.
+- **Proposed fix — not applied.** Delete the flag and its comment and replace the body with
+  ```lean
+    LinearMap.ext fun x => Subtype.ext (congrArg (fun f => f.hom x.1) (shiftUpChange_id A))
+  ```
+  (term mode, `:=` instead of `:= by`). It argues on vectors from `shiftUpChange_id`'s own
+  statement, so no mixed-object equation is formed. Verified five times independently: flag-free at
+  the default budget, minimal budget 1,250–1,300, statement identical as an elaborated expression,
+  whole file compiles in a scratch copy with both consumers (`invSESbChangeτ₁_id_hom` and the use
+  near line 1503), axioms standard. Minimal-diff alternative: keep the old proof and write
+  `shiftUpChange.{u, u}` / `shiftUpChange_id.{u, u}` in the two `have`s (7,500–10,000). If adopted,
+  reword the docstring's last sentences, which describe the old route.
+- **Wider lead, unmeasured.** By a text scan on 2026-09-24, 7 of the 18 remaining `maxHeartbeats`
+  flags sit on declarations whose bodies mention `shiftUp`/`shiftUpChange` (ChangeCompat ×3,
+  CorestrictionResolution ×2, Shapiro, this one), plus one `synthInstance.maxHeartbeats` and 30
+  `respectTransparency` flags (InflationRestriction 11, InflationRestrictionGroupChange 10,
+  ChangeCompat 4, CorestrictionResolution 2, DimensionShift 2, DimensionShiftFunctor 1). If the
+  spare universe is the multiplier there too, giving `shiftUp` a single universe in
+  `DimensionShift.lean`, or pinning `.{u, u, u}`, could move several at once.
+- **Resolved (2026-09-25, §C14).** The flag and its comment are gone, and the one-liner above is
+  now the proof. At 8448898, after `DimensionShift` got a single universe, the flag was already
+  surplus: the old proof needed 9,800 units.
+
+### C14. `InflationRestrictionGroupChange.lean` rebuilt functor-first (2026-09-25)
+
+This follows §C13 and the dimension-shift comparison with kbuzzard/ClassFieldTheory. We took the
+*setup* of its `Cohomology/Functors/UpDown.lean` (functors defined as cokernels of natural
+transformations, `@[simps, implicit_reducible]` on the defining structures, δ squares from
+`δ_naturality`), not its proofs. The file makes the inflation-kernel recursion engine (the
+`FunctorialKerInflation` section of `InflationRestriction.lean`) functorial in the *ambient
+group* along `q : G₂ →* G₁`, `H₂ ≤ H₁.comap q`.
+
+Edison's binding decisions:
+- API compatibility is soft: every piece of mathematical content survives, and every change is documented old → new → why (table below).
+- `@[implicit_reducible]`/`@[simps]` are allowed on the new functor definitions.
+- No new `set_option` of any kind.
+
+It was built on top of the single-universe `DimensionShift` (the §C13 root cause, fixed first). A
+planning run, then two competing designs, then a judge:
+
+- **Chosen: keep the names, add the functors.**
+  - Each object-level map is now `abbrev old … A := (oldNatTrans …).app A`, defeq to its old body, and its naturality lemma is the `naturality` field. Exceptions, where the old `def` stays and the natural transformation has `app := old`: `indChange` (to keep its carrier universe general, fixed in review), `invSESbChangeτ₁`, `invSESbChangeτ₃`, `invSESbChange`.
+  - Each identity/composition law keeps its old pointwise statement.
+  - The end product `kerInflationRecShortComplexFunctorChange` is a morphism of short complexes of functors. Its three legs are the kernel natural transformations, and its two squares are `ext A` of the pointwise squares. The old `kerInflationRecShortComplexChange` is its evaluation at `A`.
+  - Generic layers:
+    - `cokerFunctor α`/`cokerFunctorChange` in the leaf module `DimensionShiftFunctor.lean`. `shiftUpFunctor` is `rfl` to `cokerFunctor shiftUpι`, and `shiftUpMap_id`/`_comp` are its `map_id`/`map_comp`.
+    - `kerFunctor α`/`kerFunctorChange` in IRGC. The engine's kernel functors are `rfl` to `kerFunctor` of their natural transformations, at 1.9–5.9k each, so they were not redefined.
+    - `groupCohomologyChangeNatTrans` in IRGC, with components `groupCohomology.map f (θ.app X) n`. Mathlib has `resNatTrans`/`infNatTrans` but no change-of-group natural transformation along a coefficient map.
+  - The two δ squares are `map_comm_δ` (ChangeCompat) fed with the fields of short-complex change morphisms, which are components of natural transformations.
+- **Rejected: move the old names onto the natural transformations (pure functor).**
+  - About 45 declarations would have changed shape, and unported consumers would need `.app`/`congr_app` rewrites.
+  - Its natural-transformation-level recursion squares cost 48–104M raw each. The end product alone needed a budget in (75000, 90000], so it would have needed a new flag.
+  - It also edited `DimensionShift.lean`, which has ~25 dependents.
+- **Rejected: route through Mathlib's `Limits.coker`/`Limits.ker` via `natTransArrow`.** The hand-built `@[simps, implicit_reducible]` functors in kbuzzard's `up` shape are `rfl` to the engine's spellings, and that is what makes the `abbrev` components free.
+
+Result:
+- IRGC:
+  - `set_option` 26 → 0: 25 `backward.isDefEq.respectTransparency false` and the `maxHeartbeats 1600000` of §C13.
+  - `erw` 4 → 0.
+  - `change`/`show` 6 + 2 → 3 `change`. These are the equivariance `change`s inside the coefficient maps.
+  - 2,219 → 1,766 lines; 80 → 122 declarations.
+- DSF: `set_option` 2 → 0; 71 → 155 lines.
+- No new flag anywhere. The engine, `DimensionShift.lean` and `Induced.lean` are untouched.
+- `@[simps, implicit_reducible]` only on the two generic functors `cokerFunctor` and `kerFunctor`. No `@[simps]` on any natural transformation or on `invSESbFunctor` (none of the generated lemmas was used; removed in review).
+
+Measured with `trace.profiler` + `trace.profiler.useHeartbeats` (threshold 20,000 raw) on the final
+text, reading every root `[Elab.command]`/`[Elab.async]` node. Nested command roots (a `lemma`
+and the `theorem` it expands to, `omit … in`) are counted once, and elaboration (command + async proof),
+kernel (`addDeclCore`) and linters are kept apart (old side = the 8448898 file compiled against
+the old DSF). An earlier version of this table summed only roots
+≥ 1M and counted each `lemma` twice (529.9M → 438.5M); the figures below replace it.
+
+| IRGC (raw heartbeats) | before (8448898) | after |
+|---|---:|---:|
+| elaboration | 517.6M | 428.6M (−17%) |
+| kernel | 26.1M | 68.2M (+162%) |
+| linters | 28.1M | 27.5M |
+| all roots | 571.8M | 524.3M (−8.3%) |
+| largest single root | 81.0M (`kerInflationShiftFunctorChange`, the def) | 16.9M (`kerInfShiftKerPcatChangeNatTrans`) |
+| `kerInflationShiftFunctorChange_change_id` | 73.5M | 6.7M |
+
+- The kernel increase sits in the new natural-transformation definitions and the end product
+  (`kerInflationRecShortComplexFunctorChange` 11.3M, `kerInflationShiftFunctorChange_comp_ι` 5.6M,
+  `kerInfShiftKerCompChangeNatTrans` 4.4M, `kerInflationShiftChangeNatTrans` 3.7M); the largest old
+  kernel root was 1.8M.
+- Unprofiled wall-clock is flat to slightly worse: IRGC alone, 3 alternating runs, old 14.9 s /
+  new 15.6 s wall (30.8 s / 32.7 s user CPU); a second batch of 6 runs gave the same picture.
+- DSF: `shiftUpMap_id` / `shiftUpMap_comp` 1.04M / 1.50M (flagged) → 0.61M / 1.32M elaboration;
+  the file as a whole 3.8M → 13.7M (the generic cokernel layer is new).
+- Engine (`InflationRestriction.lean`, source unchanged, recompiled against the new DSF), same
+  accounting at threshold 100,000: all roots 1,125.4M before, 1,123.7M after (noise).
+
+Verification (final text, after review round 2):
+- Cold build (`rm -rf .lake/build && lake build CFT`, 03:23–03:27 UTC): 2912 jobs, EXIT 0, no
+  errors; the same 73 warnings as the 8448898 baseline, line for line (69 header-linter, 2 `<;>`,
+  2 deliberate `sorry`); none from IRGC or DSF.
+- Signature hashes (`dashboard/tools/sigcheck.lean`), 8448898 vs final: types changed only for the
+  6 hand-stated `_assoc` lemmas; values changed only for the 8 re-based definitions; the engine's
+  250 hashes and DSF's old 5 are identical. Two auto-generated `congr_simp` helpers are no longer
+  in the olean.
+- Elaborated comparison with the old universe parameters held rigid (old file compiled under a
+  renamed namespace): all 91 old types (80 + 11 `_assoc`) keep their universe parameters and are
+  definitionally equal to the new ones (85 syntactically equal; the 6 others are the hand-stated
+  `_assoc`), and all 20 old `def` values are definitionally equal. An earlier check that
+  instantiated all universes with one `u` had hidden that `indChange` and four lemmas had lost
+  their carrier universe; that is fixed (`indChange` is the old `def` again, and
+  `indChangeNatTrans` has `app := indChange`).
+- The consumer patterns of the unported files compile against the new file (probes run with the
+  consumers' own flags).
+
+What to take from it:
+- The three rules in Part I §1.17 and Part II §8 ("`@[reassoc]` without the flag" and "state change-of-group laws pointwise").
+- §C13's diagnosis was right. With the spare universe gone, the heartbeat flag was already surplus, and the transparency flags were all avoidable by term chains and generic ι/π-lemmas.
+- Re-basing a `def` on a natural-transformation component can silently narrow its universes (§1.17 exception). The pp.all signature hashes did flag `indChange`; the mistake was reading that drift as harmless, and a defeq check that collapsed universes seemed to confirm it.
+
+**Porting notes for the unported development** (`/home/edison/cft`). Of the 80 names, 32 are used there, and all keep name and statement. Three kinds of edit:
+- `rw [kerInflationShiftFunctorChange]` → `rw [kerInflationShiftFunctorChange_eq]`, at `ContinuousInfResShiftLayerLeft.lean:417` and `ContinuousInfResRecSES.lean:516`. Rewriting with the `abbrev` now exposes `(…NatTrans …).app A`.
+- Optional de-duplication: the local `kerInfShiftKerPcatFunctorChange_naturality` (`ContinuousInfResRecSES.lean:269`) and `kerInflationShiftFunctorChange_naturality` (`:505`) are now upstream with identical statements and no flag. Keeping them is not ambiguous for their callers, which live in `namespace CFT.ProfiniteCohomology` (current namespace wins over `open CFT.Foundations`); `:505` then needs the `_eq` edit above at `:516`. Ported flag-free, their `rw [Category.assoc, …]` chains fail at the seam, so the flag-free port is to delete them.
+- Nothing to do at `ContinuousInfResRecSES.lean:284`: `rw [kerInfShiftKerPcatFunctorChange_comp_ι_assoc q H₂ H₁ h M m]` still works, because the hand-stated `_assoc` keeps the explicit arguments.
+- Likewise nothing to do at `ContinuousInfResRecSESGeneric.lean:193–207`: the `ShortComplex.hom_ext` + `exact …_change_id` pattern still typechecks, because the legs are `rfl`.
+
+**Follow-ups.**
+- `kerFunctor`/`kerFunctorChange`, `cokerFunctor`/`cokerFunctorChange` and `groupCohomologyChangeNatTrans` are ForMathlib candidates (search the open PRs first, Part I §1.14).
+- Replace `qSubgroupRestrict` by `(q.subgroupComap H₁).comp (Subgroup.inclusion h)`.
+- The flag on `cokernelπ_shiftUpMap` (`DimensionShift.lean`) would go if the generic cokernel layer moved into `DimensionShift.lean`. That invalidates its ~25 dependents, so it is Edison's call.
+- Natural-transformation-level identity/composition laws were omitted on purpose (Part II §8).
+
+**Old → new → why**, all 80 declarations. [C] marks the 32 names used by the unported development. `proof`: identical (modulo comments/whitespace), cosmetic, edited, re-based (body is a NatTrans component, defeq to the old one) or rewritten. The 26 flags (and the 4 `erw`) sat on exactly the 26 rows whose `how` says "flagged" or names `maxHeartbeats`.
+
+| old | new | how | why | proof |
+|---|---|---|---|---|
+| `quotMap` [C] | `quotMap` | kept verbatim | Unchanged. | identical |
+| `invariants_le_resInvariants` | `invariants_le_resInvariants` | kept; proof unchanged (only comment lines removed) | Unchanged. | identical |
+| `quotInvariantsChange` [C] | `quotInvariantsChange := (quotInvariantsChangeNatTrans q H₂ H₁ h).app A` | same statement and universe generality; `def` → `abbrev` of the component of the new `quotInvariantsChangeNatTrans`, whose `app` is the old `Rep.ofHom` body verbatim | Functor first: the map is now the component of a natural transformation, so its coefficient naturality is the `naturality` field. The `abbrev` keeps name and type; the body is defeq to the old one. The NatTrans feeds `groupCohomologyChangeNatTrans` and the whiskered legs. | re-based |
+| `quotInvariantsChange_hom_apply` | `quotInvariantsChange_hom_apply` | kept verbatim (`@[simp]`, `rfl`) | Unchanged. | identical |
+| `quotMap_comp_mk'` [C] | `quotMap_comp_mk'` | kept verbatim | Unchanged. | identical |
+| `inf_change_of_group` [C] | `inf_change_of_group` (+ NatTrans form `infNatTrans_change`) | kept verbatim; new `infNatTrans_change` (`infNatTrans ≫ resNatTrans = infSourceChangeNatTrans ≫ Res q ◁ infNatTrans`, Mathlib's legs) is `ext A; exact (inf_change_of_group …).symm` | Unchanged. The NatTrans form is new because `kerInflationChangeNatTrans` is the kernel base change of that square. | identical |
+| `kerInflationFunctorChange` [C] | `kerInflationFunctorChange := (kerInflationChangeNatTrans q H₂ H₁ h n).app A` | same statement; `abbrev` of the component of `kerInflationChangeNatTrans := kerFunctorChange (infNatTrans H₁ n) (infNatTrans H₂ n) (Res q) infSourceChangeNatTrans (resNatTrans k q n) infNatTrans_change`; defeq to the old `kernel.map` | Functor first: the map is now the component of a natural transformation, so its coefficient naturality is the `naturality` field. The `abbrev` keeps name and type; the body is defeq to the old one. The leg is the generic kernel base change of Mathlib's `infNatTrans`/`resNatTrans`. | re-based |
+| `kerInflationFunctorChange_comp_ι` [C] | `kerInflationFunctorChange_comp_ι` (+ hand-stated `_assoc`) | same statement; flagged `simp [kerInflationFunctorChange, kernel.map]` → `kerFunctorChange_app_ι _ _ _ _ _ _ A`; `@[reassoc]` → hand-stated `_assoc` (defeq to the old generated one) | The generic ι-lemma `kerFunctorChange_app_ι` is proved once on generic objects, where no seam arises. `_assoc` is by hand because flag-free `@[reassoc]` generates a left-associated statement here (TechDebt §8). | rewritten |
+| `kerInflationFunctorChange_change_id` [C] | `kerInflationFunctorChange_change_id` | kept verbatim | Unchanged (pointwise identity law). | identical |
+| `kerInflationFunctorChange_change_comp` [C] | `kerInflationFunctorChange_change_comp` | same statement; old `have hmap` (`rw [← map_comp]`) + `cancel_mono` + flagged `rw` chain → one term chain: `cancel_mono kernel.ι`, `_comp_ι` ×3, `Category.assoc`, `groupCohomology.map_comp`/`map_congr` | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. | rewritten |
+| `kerInflationFunctorChange_naturality` [C] | `kerInflationFunctorChange_naturality` = `(kerInflationChangeNatTrans q H₂ H₁ h n).naturality ψ` | same statement (`@[reassoc]` kept, `_assoc` identical); flagged 18-line `cancel_mono` + `rw`/`simp` proof → the NatTrans `naturality` field | Naturality is carried by the natural transformation (proved once in `kerFunctorChange`). | rewritten |
+| `indChange` [C] | `indChange` (unchanged def) + new `indChangeNatTrans` with `app A := indChange q A` | kept verbatim: same body, same two universe parameters; packaged as the component of the new `indChangeNatTrans` on `Rep.{u}` (where `indFunctor` lives) | Unchanged. Kept as a plain universe-general `def` (not an `abbrev` of the NatTrans component, which would pin the carrier universe to `u`: review fix). The NatTrans is new because `shiftUpChangeNatTrans` is the cokernel base change along it. | identical |
+| `indChange_hom_apply` | `indChange_hom_apply` | kept verbatim (`@[simp]`, `rfl`), universe-general | Unchanged. | identical |
+| `shiftUpHom_indChange` [C] | `shiftUpHom_indChange` | kept verbatim; it is now also the unit-compatibility argument `hθ` of `cokerFunctorChange` | Unchanged. | identical |
+| `shiftUpChange` [C] | `shiftUpChange := (shiftUpChangeNatTrans q).app A` | same statement; `abbrev` of the component of `shiftUpChangeNatTrans := cokerFunctorChange (Res q) shiftUpι shiftUpι (indChangeNatTrans q) (shiftUpHom_indChange q)`; defeq to the old `PreservesCokernel.iso ≫ cokernel.map` | Functor first: the map is now the component of a natural transformation, so its coefficient naturality is the `naturality` field. The `abbrev` keeps name and type; the body is defeq to the old one. The change of `shiftUp` is the generic cokernel base change (DSF). | re-based |
+| `cokernelπ_shiftUpChange` [C] | `cokernelπ_shiftUpChange` (+ hand-stated `_assoc`) | same statement; flagged `rw [shiftUpChange]; erw [PreservesCokernel.π_iso_hom_assoc, cokernel.π_desc]` → one term `map_cokernelπ_cokerFunctorChange_app …`; `@[reassoc]` → hand-stated `_assoc` | The generic π-lemma (DSF) is proved once by `simp` on generic objects, so neither the flag nor the `erw` is needed. `_assoc` by hand as for row 8. | rewritten |
+| `indChange_id` | `indChange_id` | kept verbatim, universe-general | Unchanged. | identical |
+| `indChange_comp` | `indChange_comp` | kept verbatim, universe-general | Unchanged. | identical |
+| `shiftUpChange_id` | `shiftUpChange_id` | same statement; the `Epi` instance now comes from the DSF lemma `epi_map_cokernel_π` instead of `(Res 𝟙).map_epi _`; the `cancel_epi` + `rw [cokernelπ_shiftUpChange, indChange_id]` core is unchanged | Uses the generic lemma added in DSF; no debt was involved. | edited |
+| `shiftUpChange_comp` | `shiftUpChange_comp` | same statement; old `cancel_epi` + `rw` + a `change` (to see `Res (q₂∘q₁)` as `Res q₁ ∘ Res q₂`) + flagged `rw` chain → `cancel_epi` + term chain (π-lemma ×3, `indChange_comp`, `Functor.map_comp`) | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. The `change` is not needed either: unification sees the defeq objects. | rewritten |
+| `indChange_naturality` | `indChange_naturality` (now also the `naturality` field of `indChangeNatTrans`) | kept verbatim, universe-general; moved before `indChangeNatTrans`, which uses it | Unchanged. | identical |
+| `shiftUpChange_naturality` [C] | `shiftUpChange_naturality` = `(shiftUpChangeNatTrans q).naturality φ` | same statement; flagged 59-line `cancel_epi` + calc → the NatTrans `naturality` field | Naturality is carried by the natural transformation (proved once, generically, in `cokerFunctorChange`). | rewritten |
+| `kerInflationShiftFunctorChange` [C] | `kerInflationShiftFunctorChange := (kerInflationShiftChangeNatTrans q H₂ H₁ h m).app A` | same statement; `abbrev` of the component of `shiftUpFunctor ◁ kerInflationChangeNatTrans (m+1) ≫ shiftUpChangeNatTrans ▷ kerInflationFunctor H₂ (m+1)`; defeq to the old two-step composite; new `rfl` lemma `kerInflationShiftFunctorChange_eq` | Functor first: the map is now the component of a natural transformation, so its coefficient naturality is the `naturality` field. The `abbrev` keeps name and type; the body is defeq to the old one. `_eq` replaces `rw [kerInflationShiftFunctorChange]`, which now exposes `.app A`. | re-based |
+| `kerInflationShiftFunctorChange_change_id` [C] | `kerInflationShiftFunctorChange_change_id` | same statement; old `rw [kerInflationShiftFunctorChange, …_change_id, shiftUpChange_id]` (72.6M raw) → `cancel_mono kernel.ι` + `kerInflationShiftFunctorChange_comp_ι` + `map_congr` with `invSESbChangeτ₂_id_hom` + `map_id` (6.1M) | Going through the ι-lemma avoids unfolding the composite at `Res (𝟙)`, which is what cost 72.6M. No flag was involved. | rewritten |
+| `kerInflationShiftFunctorChange_change_comp` [C] | `kerInflationShiftFunctorChange_change_comp` | same statement; flagged `simp only [kerInflationShiftFunctorChange]` + `rw` chain (via the `kerInflationFunctorChange`/`shiftUpChange` laws and naturality) → `cancel_mono` + `_comp_ι` ×3 + `map_comp` + `map_congr` with `invSESbChangeτ₂_comp_hom` | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. The proof no longer unfolds the `abbrev`. | rewritten |
+| `invSESbChangeτ₂` | `invSESbChangeτ₂ := (invSESbChangeτ₂NatTrans q H₂ H₁ h).app A` | same statement; `abbrev` of the component of `shiftUpFunctor ◁ quotInvariantsChangeNatTrans ≫ shiftUpChangeNatTrans ▷ (·)^{H₂}`; defeq to the old composite | Functor first: the map is now the component of a natural transformation, so its coefficient naturality is the `naturality` field. The `abbrev` keeps name and type; the body is defeq to the old one. | re-based |
+| `invSESbChangeτ₂_eq` | `invSESbChangeτ₂_eq` | kept verbatim (`rfl`) | Unchanged. | identical |
+| `quotInvariantsChange_naturality` [C] | `quotInvariantsChange_naturality` = `(quotInvariantsChangeNatTrans q H₂ H₁ h).naturality ψ` | same statement; the old proof (`Rep.hom_ext; ext x; rfl`) is now the NatTrans `naturality` field, and the lemma projects it | Naturality is carried by the natural transformation. No flag was involved. | rewritten |
+| `shiftUpInvariantsShortComplex_g` | `shiftUpInvariantsShortComplex_g` | kept verbatim (`rfl`) | Unchanged. | identical |
+| `invSESbChangeτ₁Arrow` | `invSESbChangeτ₁Arrow` | same statement and legs; flagged tactic square (`rw` chain ending in `rfl` across `shiftUp A = cokernel …`) → term from `Functor.map_comp`, `cokernelπ_shiftUpChange` and `quotInvariantsChangeNatTrans.naturality_assoc` | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. | rewritten |
+| `invSESb_f` | `invSESb_f` | kept verbatim (`rfl`); the misplaced `invSESbChangeτ₁` docstring that sat on it moved to `invSESbChangeτ₁` | Unchanged. | identical |
+| `invSESbChangeτ₁ImageMap` | `invSESbChangeτ₁ImageMap` | kept verbatim | Unchanged. | identical |
+| `invSESbChangeτ₁ImageMap_ι` | `invSESbChangeτ₁ImageMap_ι` | kept verbatim | Unchanged. | identical |
+| `invSESbChangeτ₁` | `invSESbChangeτ₁` (component of new `invSESbChangeτ₁NatTrans`) | kept verbatim (gains its docstring); `invSESbChangeτ₁NatTrans` has `app := invSESbChangeτ₁` and a new morphism-level naturality proof | Unchanged. The NatTrans is new: it feeds the LEFT-leg and middle-leg kernel base changes and SES (a). | identical |
+| `invSESbChangeτ₁_comp_f` | `invSESbChangeτ₁_comp_f` (+ NatTrans form `invSESbChange_comm₁₂_natTrans`) | same statement (`@[reassoc]` kept, `_assoc` identical); flagged `change` + `rw` → term chain (`invSESbChangeτ₁ImageMap_ι`, `PreservesImage.inv_comp_image_ι_map`); blueprint tag moved from above the old `set_option` to between docstring and declaration | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. | rewritten |
+| `qSubgroupRestrict` [C] | `qSubgroupRestrict` | kept verbatim | Unchanged. | identical |
+| `qSubgroupRestrict_coe` | `qSubgroupRestrict_coe` | kept verbatim | Unchanged. | identical |
+| `conjH1ChangeCoeff` [C] | `conjH1ChangeCoeff` | kept verbatim | Unchanged. | identical |
+| `conjH1Change` [C] | `conjH1Change` | kept verbatim | Unchanged. | identical |
+| `conjEndo_conjH1Change` | `conjEndo_conjH1Change` | same statement (`@[reassoc]` kept, `_assoc` identical); comments dropped, `simp []` → `simp`, trailing comma in a `simp only` list removed | Cosmetic only. | cosmetic |
+| `invSESbChangeτ₃` [C] | `invSESbChangeτ₃` (component of new `invSESbChangeτ₃NatTrans`) | kept verbatim (only comment lines removed); `invSESbChangeτ₃NatTrans` has `app := invSESbChangeτ₃` and a new naturality proof via `map_id_comp'`/`map_comp_id` | Unchanged. The NatTrans is new: it is the third leg of `invSESbChangeNatTrans` and feeds `kerInfShiftLeftEpiNatTrans_change`. | identical |
+| `shiftUpChangeResH0Coeff` | `shiftUpChangeResH0Coeff` | kept verbatim | Unchanged. | identical |
+| `invSESbChangeH0` | `invSESbChangeH0` | kept verbatim | Unchanged. | identical |
+| `invSESbChangeτ₂_comp_resH0NatIso_inv` | `invSESbChangeτ₂_comp_resH0NatIso_inv` (+ hand-stated `_assoc`) | same statement; the vector-level `hfib` is kept; the flagged `simp only [resH0NatIso, …]` + `rw` tail after it → two `rfl` identifications of `resH0NatIso.inv.app` with `H0Iso.inv`, then `Iso.comp_inv_eq`/`Iso.eq_inv_comp` + `cancel_mono` + `map_H0Iso_hom_f` as a term chain; `@[reassoc]` → hand-stated `_assoc` | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. `_assoc` by hand as for row 8. | edited |
+| `invSESbChangeH0_comp_δ` | `invSESbChangeH0_comp_δ` | same statement; same `map_comm_δ` call, but its two square obligations (a `Rep.hom_ext` proof and a flagged `forget₂`/`rw` proof) → the `comm₁₂`/`comm₂₃` fields of `(Res H₂.subtype).mapShortComplex.map ((shiftUpSCChangeNatTrans q).app A)` | The two squares are already fields of the short-complex change morphism `shiftUpSCChangeNatTrans`, so nothing is re-proved and no flag is needed. | edited |
+| `invSESbChangeτ₂_comp_g` | `invSESbChangeτ₂_comp_g` | same statement (`@[reassoc]` kept, `_assoc` identical); first part unchanged; the final paste (`set` M₂/D₂/M₁/D₁/F₂ + two `have`s + term) → the same term with `_` in place of the `set` names | Simplification only; no debt was involved. | edited |
+| `invSESbChange` [C] | `invSESbChange` (component of new `invSESbChangeNatTrans`) | kept verbatim; packaged as `invSESbChangeNatTrans : invSESbFunctor H₁ ⋙ (Res q̄).mapShortComplex ⟶ Res q ⋙ invSESbFunctor H₂` (new functor `invSESbFunctor`) | Unchanged. The NatTrans assembles the three leg NatTrans into one change of SES (b). | identical |
+| `invSESbChange_τ₁` | `invSESbChange_τ₁` | kept verbatim (`rfl`) | Unchanged. | identical |
+| `invSESbChange_τ₂` | `invSESbChange_τ₂` | kept verbatim (`rfl`) | Unchanged. | identical |
+| `invSESbChange_τ₃` | `invSESbChange_τ₃` | kept verbatim (`rfl`) | Unchanged. | identical |
+| `invSESbChangeτ₂_id_hom` | `invSESbChangeτ₂_id_hom` | same statement; 15-line proof under `maxHeartbeats 1600000` → one term `LinearMap.ext fun x => Subtype.ext (congrArg (fun f => f.hom x.1) (shiftUpChange_id A))` | §C13: a vector-level argument from `shiftUpChange_id` that never equates objects spelled differently. The budget flag was already surplus at 8448898 (9.8k). | rewritten |
+| `invSESbChangeτ₁_id_hom` | `invSESbChangeτ₁_id_hom` | kept; proof unchanged (only comment lines removed) | Unchanged. | identical |
+| `invSESbChangeτ₂_comp_hom` | `invSESbChangeτ₂_comp_hom` | kept; proof unchanged (only comment lines removed) | Unchanged. | identical |
+| `invSESbChangeτ₁_comp_hom` | `invSESbChangeτ₁_comp_hom` | kept; proof unchanged (only comment lines removed) | Unchanged. | identical |
+| `invSESbChangeτ₂_naturality` | `invSESbChangeτ₂_naturality` = `(invSESbChangeτ₂NatTrans q H₂ H₁ h).naturality φ` | same statement; flagged `rw` chain → the NatTrans `naturality` field | Naturality is carried by the natural transformation (a composite of whiskered NatTrans). | rewritten |
+| `invSESbChangeτ₁_naturality` [C] | `invSESbChangeτ₁_naturality` = `congrArg (·.hom.toLinearMap) ((invSESbChangeτ₁NatTrans q H₂ H₁ h).naturality φ)` | same (linear-map) statement; flagged 34-line proof → one-line corollary of the NatTrans `naturality` field (the morphism-level statement) | The morphism-level naturality is proved once in `invSESbChangeτ₁NatTrans`; the old linear-map form follows by `congrArg`. | rewritten |
+| `map_comp_id` | `map_comp_id` | kept verbatim, moved to the generic `CohomologyChange` section | Unchanged; moved because `groupCohomologyChangeNatTrans` uses it. | identical |
+| `map_id_comp'` | `map_id_comp'` | kept verbatim, moved to the generic `CohomologyChange` section | Unchanged; moved because `groupCohomologyChangeNatTrans` uses it. | identical |
+| `kerInfShiftPcat_change_square` | `kerInfShiftPcat_change_square` (+ NatTrans form `kerInfShiftPcatNatTrans_change`) | same statement; old term (`map_comp_id`/`map_id_comp'` + `comm₁₂`) → `(NatTrans.congr_app (kerInfShiftPcatNatTrans_change …) A).symm`; the NatTrans square is `groupCohomologyChangeNatTrans_comm` applied to `invSESbChange_comm₁₂_natTrans` | The NatTrans square is what `kerInfShiftKerPcatChangeNatTrans` is the kernel base change of; the pointwise square is its component. No flag was involved. | rewritten |
+| `kerInfShiftKerPcatFunctorChange` [C] | `kerInfShiftKerPcatFunctorChange := (kerInfShiftKerPcatChangeNatTrans q H₂ H₁ h m).app A` | same statement; `abbrev` of the component of `kerFunctorChange` of `kerInfShiftPcatNatTrans_change`; defeq to the old `kernel.map` | Functor first: the map is now the component of a natural transformation, so its coefficient naturality is the `naturality` field. The `abbrev` keeps name and type; the body is defeq to the old one. | re-based |
+| `kerInfShiftKerPcatFunctorChange_comp_ι` [C] | `kerInfShiftKerPcatFunctorChange_comp_ι` (+ hand-stated `_assoc`) | same statement; flagged `rw [kerInfShiftKerPcatFunctorChange]; exact kernel.lift_ι _ _ _` → `kerFunctorChange_app_ι`; `@[reassoc]` → hand-stated `_assoc` with the explicit arguments `q H₂ H₁ h A m`, so `ContinuousInfResRecSES.lean:284` still works | As row 8. | rewritten |
+| `kerInfShiftLeftEpi_change_square` [C] | `kerInfShiftLeftEpi_change_square` (+ NatTrans form `kerInfShiftLeftEpiNatTrans_change`) | same statement; `cancel_mono` and the final `map_comm_δ` step unchanged; the flagged `rw` chain between them → a term chain (`Category.assoc`, `kerInfShiftLeftEpi_comp_ι` ×2, `kerInfShiftKerPcatFunctorChange_comp_ι`) | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. | edited |
+| `kerInfShiftKerPcatFunctorChange_change_id` [C] | `kerInfShiftKerPcatFunctorChange_change_id` | same statement; old 21-line `hmap`/`hid` + term calc → `cancel_mono` + `_comp_ι` + `map_congr` with `invSESbChangeτ₁_id_hom` + `map_id` | Same shape as the other identity laws via the ι-lemma; shorter. No flag was involved. | rewritten |
+| `kerInfShiftKerPcatFunctorChange_change_comp` [C] | `kerInfShiftKerPcatFunctorChange_change_comp` | same statement; flagged `hmap` + term calc → `cancel_mono` + `_comp_ι` ×3 + `map_comp` + `map_congr` with `invSESbChangeτ₁_comp_hom` | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. | rewritten |
+| `inf_shiftUp_change_square_paste` | `inf_shiftUp_change_square_paste` | kept verbatim (private) | Unchanged. | identical |
+| `inf_shiftUp_change_square` | `inf_shiftUp_change_square` | kept; proof unchanged (only comment lines removed) | Unchanged. | identical |
+| `kerInfShiftKerComp_change_square` | `kerInfShiftKerComp_change_square` (+ NatTrans form `kerInfShiftCompNatTrans_change`) | kept; proof unchanged (only comment lines removed); the new `kerInfShiftCompNatTrans_change` is `ext A` of it | Unchanged. The NatTrans form is new because `kerInfShiftKerCompChangeNatTrans` is the kernel base change of it. | identical |
+| `kerInfShiftKerCompFunctorChange` | `kerInfShiftKerCompFunctorChange := (kerInfShiftKerCompChangeNatTrans q H₂ H₁ h m).app A` | same statement; `abbrev` of the component of `kerFunctorChange` of `kerInfShiftCompNatTrans_change`; defeq to the old `kernel.map` | Functor first: the map is now the component of a natural transformation, so its coefficient naturality is the `naturality` field. The `abbrev` keeps name and type; the body is defeq to the old one. | re-based |
+| `kerInfShiftKerCompFunctorChange_comp_ι` | `kerInfShiftKerCompFunctorChange_comp_ι` | same statement (`@[reassoc]` kept, `_assoc` identical); `rw [kerInfShiftKerCompFunctorChange]; exact kernel.lift_ι _ _ _` → `kerFunctorChange_app_ι` | The generic ι-lemma replaces unfolding the `abbrev`. No flag was involved. | rewritten |
+| `kerInfShiftKerCompMono_change_square` | `kerInfShiftKerCompMono_change_square` | same statement; flagged 45-line proof with 3 `erw` → two `have`s (`kernel.lift_ι` and the two ι-lemmas) and `cancel_mono`, all term mode | The `erw`s bridged the `HasKernel` instance on the composite kernel `Pcat ≫ Q` for `rw`; the term-mode `Eq.trans`/`congrArg` chain unifies it at default transparency, so neither `erw` nor the flag is needed. | rewritten |
+| `invSESαδ_change_square` | `invSESαδ_change_square` (+ hand-stated `_assoc`) | same statement; `refine map_comm_δ …` with two flagged square obligations (52 lines) → one `map_comm_δ` term fed with the fields of the new SES-(a) change morphism `invSESaChange` (component of `invSESaChangeNatTrans`); `@[reassoc]` → hand-stated `_assoc` | The two squares are proved once as fields of `invSESaChange`, from the NatTrans naturalities; `_assoc` by hand as for row 8. | rewritten |
+| `kerInflationShiftIso_change_square` | `kerInflationShiftIso_change_square` | kept; proof unchanged (only comment lines removed) | Unchanged. | identical |
+| `kerInflationRecMiddleIso_inv_app` | `kerInflationRecMiddleIso_inv_app` (+ sibling `kerInflationRecMiddleIso_hom_app`) | same statement; flagged `simp [kerInflationRecMiddleIso, kerInflationShiftNatIso, NatIso.ofComponents_inv_app]` → `Category.id_comp _` | The component is definitionally `𝟙 ≫ (kerInflationShiftIso A H m).inv`, so one term suffices and no unfolding by `simp` is needed. | rewritten |
+| `kerInflationRecMiddleIso_change_square` | `kerInflationRecMiddleIso_change_square` | same statement; flagged `rw` chain (via `kerInflationRecMiddleIso_inv_app` and `kerInflationShiftIso_change_square`) → iso-algebra term (`Iso.comp_inv_eq`, `Iso.inv_hom_id_assoc`) from the `.hom` square `kerInflationRecMiddleIso_hom_change_square` | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. The dependency between the `.inv` and `.hom` squares is reversed (row 76). | rewritten |
+| `kerInflationRecMono_change_square` [C] | `kerInflationRecMono_change_square` (NatTrans form: `(kerInflationRecShortComplexFunctorChange q H₂ H₁ h m).comm₁₂`) | same statement; flagged `simp only` + `rw` → term chain from the Mono square and the middle-iso square | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. | rewritten |
+| `kerInflationRecMiddleIso_hom_change_square` | `kerInflationRecMiddleIso_hom_change_square` | same statement; flagged `cancel_mono` + `rw` derivation from the `.inv` square → term chain from `kerInflationRecMiddleIso_hom_app` and `kerInflationShiftIso_change_square` | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. | rewritten |
+| `kerInflationShiftFunctorChange_comp_ι` | `kerInflationShiftFunctorChange_comp_ι` (+ hand-stated `_assoc`) | same statement; flagged `hdef` + `rw` + `congr 1` → term chain (`kerInflationFunctor_map_comp_ι`, `kerInflationFunctorChange_comp_ι`, `map_comp_id`); `@[reassoc]` → hand-stated `_assoc` | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. `_assoc` by hand as for row 8. | rewritten |
+| `kerInfShiftKerCompπ_change_square` | `kerInfShiftKerCompπ_change_square` | same statement; flagged 36-line proof → two `have`s (`kernel.lift_ι`, the ι-lemmas, the Pcat square) and `cancel_mono`, all term mode | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. | rewritten |
+| `kerInflationRecπ_change_square` [C] | `kerInflationRecπ_change_square` (NatTrans form: `(kerInflationRecShortComplexFunctorChange q H₂ H₁ h m).comm₂₃`) | same statement; flagged `simp only` + `rw` → term chain from the middle-iso `.hom` square and the π square | The flag let `rw`/`simp` match across an object spelled two ways (functor object vs kernel/cokernel), which are defeq only by unfolding semireducible definitions; term-mode `Eq.trans`/`congrArg` checks that defeq at default transparency, so no flag. | rewritten |
+| `kerInflationRecShortComplexChange` [C] | `kerInflationRecShortComplexChange := ((evaluation _ _).obj A).mapShortComplex.map (kerInflationRecShortComplexFunctorChange q H₂ H₁ h m)` | same name and type; old structure literal (three legs + two squares) → evaluation at `A` of the new end product; legs `rfl` (new `@[simp]` lemmas `_τ₁/_τ₂/_τ₃`) | It is the evaluation of the end product, a morphism of short complexes of functors whose legs are the three kernel NatTrans. | re-based |
+
+Proofs: 38 identical, 1 cosmetic, 5 edited, 8 re-based, 28 rewritten.
+
+### C15. Groundwork for §C14: Mathlib duplicates removed, the spare universe fixed, 11 flags freed (2026-09-25)
+
+Follow-up to the §C13 investigation and the dimension-shift comparison with kbuzzard/ClassFieldTheory,
+on Edison's go ("remove all mathlib duplications … make it implicit_reducible … now go!"). Policy for
+renames (Edison, same day): API compatibility with `/home/edison/cft` is soft — fine as long as every
+piece of mathematical content survives and every change is documented old → new → why. The tables
+below are that documentation.
+
+**1. Mathlib duplicates removed.** Mathlib #41072 (in both our pins) gave `Rep.resFunctor` its
+`PreservesLimits`/`PreservesColimits` instances and the iff `Rep.shortExact_res`; ours predated it and
+had become shadowing duplicates.
+
+| removed (file) | replacement | why |
+|---|---|---|
+| instance `preservesFiniteLimits_resFunctor` (DimensionShift) | Mathlib `Rep.instPreservesLimitsResFunctor` (finite limits via `PreservesLimits.preservesFiniteLimits`) | duplicate; Mathlib's is more general (Ring/Monoid, all universes, all small limits); ours shadowed it in instance search |
+| instance `preservesFiniteColimits_resFunctor` (DimensionShift) | Mathlib `Rep.instPreservesColimitsResFunctor` | same |
+| lemma `resFunctor_map_shortExact f hS` (DimensionShift) | `(Rep.shortExact_res f).2 hS` | same statement; Mathlib's is an iff |
+| lemma `shortExact_map_resFunctor hX H` (ChangeCompat) | `(Rep.shortExact_res H.subtype).2 hX` | Mathlib's lemma specialised to `H.subtype` (13 uses rewritten) |
+| lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) | `(Rep.shortExact_res H.subtype).2 hS` | same (18 uses rewritten); the abbrev `restrictedShortComplex` is ours, not a duplicate, and stays |
+| local `have`/`haveI` instances from `indResAdjunction`/`resCoindAdjunction` (DimensionShift `tateShiftUpStepIso`, ChangeCompat, CorestrictionResolution) | none | dead: synthesis already picked the global duplicates, now Mathlib's |
+| local coinduction instances from `resCoindAdjunction`/`coindResAdjunction` (Shapiro ×2, CompleteResolutionTateBridgeCoind) | Mathlib's adjunction-derived `IsLeftAdjoint`/`IsRightAdjoint` instances | redundant local instances (not Mathlib duplicates as such) |
+| three `PreservesEpimorphisms (resFunctor …)` haves (InflationRestrictionGroupChange) | Mathlib instances | same |
+
+Statement text changed where the proof argument of a `δ` was one of the removed lemmas (e.g. `cor_δ`,
+`res_comm_δ`, `conj_comm_δ`): the `δ` is the same by proof irrelevance (`ShortExact` is a `Prop`).
+
+**2. The spare universe, fixed at the root.** DimensionShift.lean sections Up, Down and ShortExact
+(`shiftUpHom`, `shiftUp`, `shiftUpIter`, `normHom`, `shiftDown`, `shiftDownIter`, the short complexes,
+`shiftUpMap`, …) now read `{k : Type*} {G : Type u} (A : Rep.{u} k G)` instead of `{k G : Type*}
+(A : Rep k G)`. Before: `shiftUp.{u_1,u_2,u_3} : Rep.{max u_2 u_3} k G → …`, a spare carrier universe
+inherited from `ind A = Map(G, A)`; every use at `A : Rep.{u}` left `max u ?v =?= u` postponed, which
+switches off the defeq cache (§8, §C13). After: `shiftUp.{u, u_k}` with the carrier in `G`'s universe.
+Consequence: 196 universe pins deleted — `shiftUp.{u, u}` 134 (InflationRestriction 95,
+InflationRestrictionGroupChange 39), `shiftUpInvariantsShortComplex.{u, u}` 42,
+`shiftUpShortComplex.{u, u}` 14, `shiftUpShortComplex_res_shortExact.{u, u}` 3, `shiftDownIter.{u, u, u}` 3.
+What changed mathematically: nothing that anything used — the shifts now require the module's carrier
+to live in the group's universe (every call site already did; that is what the pins enforced).
+`k` stays universe-independent (copying kbuzzard's `{R G : Type u}` literally would have broken every
+`{k G : Type*}` consumer).
+
+**3. Flags freed by the universe fix.** The repo sweep tool (restricted copy, separate worktree, 11
+files, 102 flags), plus single-flag re-tests where the tool's phase A misattributes an error to every
+flag on the same declaration, plus heartbeat bisection:
+
+  | flag (line at 8448898) | declaration | minimal budget now |
+  |---|---|---:|
+  | ChangeCompat:706 `maxHeartbeats 300000` | `conj_shiftUpIter_δ_naturality` | 18,000 |
+  | ChangeCompat:1152 `maxHeartbeats 300000` | `corRes_shiftUp_δ_naturality` | 3,000 |
+  | ChangeCompat:1287 `maxHeartbeats 300000` | `resCor_shiftUp_δ_naturality` | 2,000 |
+  | CorestrictionResolution:1041 `maxHeartbeats 600000` | `standardNorm_δ_fp_naturality` | 23,000 |
+  | CorestrictionResolution:1199 `maxHeartbeats 400000` | `standardNormCohomologyMap_comm_δ` | 5,000 |
+  | Shapiro:1325 `maxHeartbeats 400000` | `sh_zero` | 77,000 |
+  | Shapiro:1132 `synthInstance.maxHeartbeats 400000` | `tateCor_tateSh_eq_succ_of` | passes at 500 (default 20,000) |
+  | Shapiro:820, 1077, 1574 `respectTransparency` | `shCounit_δ`, `corTateSh_comp_tateδ`, `corSh_comm_δ` | — |
+  | TateResCorBridge:961 `respectTransparency` | `tateResCor_comp_tateδ` | — |
+
+  Removed together with the site comments that only justified them (two claimed timeouts at 200000
+  and 400000 that no longer hold). Still over the default, kept: InflationRestriction:984
+  `transgression` (needs 292,000), Shapiro:1131 `tateCor_tateSh_eq_succ_of` (233,000),
+  Shapiro:1183 `tateCor_tateSh_eq_pred_aux` (215,000). The other 91 flags in scope are
+  load-bearing. **Tool defect found on the way:** the sweep's phase A attributes an error to every
+  removed flag that covers the same declaration, so a heartbeat flag sharing a declaration with a
+  load-bearing transparency flag is rejected without ever being tried alone. Four of the eleven
+  (ChangeCompat:706, CorestrictionResolution:1199, Shapiro:1325 and Shapiro:1132) were found only by
+  re-testing each rejection singly with the tool's own criteria (no errors, no new warnings, no
+  signature-hash change, no slowdown). Re-test rejections singly until the tool is fixed.
+
+**4. The group-change file** is §C14.
+
+**5. Verification.** Final cold build of everything in §C14–§C15 (`rm -rf .lake/build && lake build CFT`): 2912 jobs, 0 errors, 73 warnings — identical to the baseline (69 header-linter, 2 `<;>`, 2 deliberate `sorry`). Each step was also built on its own before the next. Signature hashes: the only drift is the documented list in §C14 (six hand-stated `_assoc` lemmas, eight re-based definitions); the engine's 250 hashes are unchanged. Dashboard after pruning the 39 resolved annotations: 490 → 451 `set_option`, 352 → 347 `erw`, 711 → 709 `change` (soft).
+
+### C16. Dimension shifting over any ring: the ℤ-dual route removed, 18 flags freed by `implicit_reducible` (2026-09-25)
+
+The trigger was Edison reading `DimensionShift.lean` and calling out its defEq abuse:
+- "we do not need ZDual at all, everything should work over a general CommRing";
+- "this is why group cohomology is not set up as a ℤ-module: the AddCommGroup/ℤ-module instance diamond";
+- "most general assumptions".
+
+All work happened in an experiment clone, `/home/edison/.cache/cft-dual`, on branch `exp/dual-tags`. It started from `31c9bba`, a byte copy of the delivered tree (§C14–§C15), and ran through 8 commits to `b43cfa8`, which was then ported into Edison's working tree uncommitted, on his go ("do b and c"). Edison's tree was not touched. Each step ran as a workflow: competing prototypes, a judge, one integrator, then 3–4 independent verifiers (build and axioms, consumer replay at `k = ℤ`, content audit, defeq audit).
+
+Files: `DimensionShift`, `Induced`, `DualStandardComplex`, `StandardResolution`, `IhomShortExact` (all under `CFT/Foundations/`).
+
+**Mechanism: what the flags were.** Since `backward.isDefEq.respectTransparency` became the default, implicit arguments, instance arguments and the types of metavariable assignments are checked at `.implicit` transparency. That level unfolds `@[reducible]`, `@[instance_reducible]` and `@[implicit_reducible]`, but not a plain `def`. The flag set to `false` raises those checks to `.default`.
+
+So each flag marks a plain `def` that sits between two spellings of one object. In this file:
+- `x σ` with `x : ind A`;
+- `shiftDown A` vs `kernel (normHom A)`;
+- the k-linear dual, in four spellings: `ZDual M`, `(kLinearDualFunctor k G).obj (op M)`, `(internalHom.flip.obj V).obj (op M)` and `(Rep.ihom M).obj V`.
+
+`id (α := …)`, `show T from e`, `change` and `erw` are the visible forms of the same seams. The fix is to make the seam visible at implicit transparency by tagging the definition. Method and trade-offs: Part II §8.
+
+**Step by step**
+
+| commit | step | what it did |
+|---|---|---|
+| `3296a63` | tags | Global `@[implicit_reducible]` on `ind`, `indFunctor` (Induced), `Rep.kLinearDualFunctor` (DualStandardComplex), `shiftUp`, `shiftDown`. Local on Mathlib's `CategoryTheory.ihom`, `MonoidalClosed.internalHom`, `Rep.ihom` (an imported definition can only be tagged `local`). Found by stripping every flag, compiling once, grouping errors by declaration, and testing candidate tags leave-one-out (≈35 s per compile, variants in parallel). All 17 `respectTransparency` flags of the file went; the `maxRecDepth` stayed. Two proofs needed small fixes. One proof had worked by accident: `shiftDownBaseIhomIso_kernelι_compat` broke until `shiftDown` was tagged too. |
+| `d8389aa` | dual clause over any `k` and any `V` | Two prototypes, then a judge picked A and grafted B's `preShortComplex (X : ShortComplex) V`. Exactness comes from `IhomShortExact.ihomShortComplex_shortExact`, because both shift sequences are `k`-split (retraction `LinearMap.proj 1` for `shiftUp`, section `Pi.single 1` for `shiftDown`). `ihomIndLeftIso` (Induced) is used directly. The whole ZDual / `ihomIndIso` route was deleted, 1,427 lines, including the `maxRecDepth 4000` on `ihomIndIso_shiftUpHom_compat`. The local `MonoidalClosed.internalHom` tag turned out unnecessary. Per-file compile went from ≈35 s to ≈10 s. |
+| `895e6b1` | ℤ content restored over any `CommRing` | The dual isomorphisms `D k[G] ≅ k[G]`, `D k ≅ k`, `D ε = N`, `D N = ε`, `D I_G ≅ J_G`, `D J_G ≅ I_G` and the `M ⊗ D I_G`, `M ⊗ D J_G` tensor-hom isos are back under `dual*` names (tables below). Freeness of `I_G` and `J_G` now comes from explicit bases instead of the PID route (Part II §16). The tensor identifications, `indTrivialIso`, `curry_hom_apply` and `pre_app_hom_apply` are at general `k`. Removed: all four `attribute [-instance] AddCommGroup.toIntModule` sections and `attribute [local instance 100000] Rep.hV2`. New global tags on `augmentationIdeal` and `normQuotient`. |
+| `38d360b` | finishing pass | Assumptions weakened to what compiles: `I_G` chain `[Ring k] [Monoid G]`, `J_G` chain `[Ring k] [Group G] [Finite G]`, finite-free isos over `[Module.Projective] [Module.Finite]`, `QZMod` over `[Monoid G]`, independent universes where Mathlib allows. The last 5 `change`s and the `rfl` bridges went. `dualUnitIso` was rebuilt with `Rep.mkIso`, so its `rfl` lemma unfolds only our own definition. The unused PID import went. `@[simp]` was dropped from two lemmas that are not in simp normal form. |
+| `4e60901` | upstream universes | `IhomShortExact` (whole file), `StandardResolution` (new section `IhomInto`, plus `preApp_apply` and `invariantsEquivRepHom_naturality`) and the `Rep` section of `DualStandardComplex` moved from `{k G : Type u}` to `{k : Type u} {G : Type v}`. `Induced` lost 5 unused `[Finite G]`. |
+| `92663b0` | `[Ring k]` for `ind`/shift | The `ind` chain, `IsInduced`, `shiftUp`, `shiftDown` and their short complexes are now `[Ring k]`, done by splitting sections rather than by per-declaration overrides. `isZero_groupHomology_quotientToInvariants_res_ind` now needs only `[Finite (K ⧸ N)]`. |
+| `81885ec` | docstrings only | Stale module docs ("faithful definitions only"). `pSMul_of_surjective`'s backwards hypothesis. `indTensorFirstIso`'s misplaced stability docstring. The false "`[Finite G]` carried for faithfulness" comments. Stale `CFT/Cup/Tate.lean` pointers. Statements and names are unchanged. |
+| `b43cfa8` | docstring wording | No local filesystem paths in docstrings (the unported consumers are named as files of the original development); `normHom_hom_single`'s consumer list corrected; the `CFT/Cyclic/Periodicity.lean` pointer kept. Comments only. |
+
+**Result** (`31c9bba` → `b43cfa8`). The counts come from `dashboard/generate.py`'s scanner. `erw` is counted per rewrite, and comments are excluded.
+
+| | before | after |
+|---|---:|---:|
+| `DimensionShift` `set_option` | 18 (17 `respectTransparency`, 1 `maxRecDepth`); Edison's working tree 16 (his `shiftUp` tag had freed `cokernelπ_shiftUpMap`, one flag commented out) | 0 |
+| `DimensionShift` `erw` / `change` | 12 / 31 | 0 / 0 |
+| `DimensionShift` code-level `show` (comments masked with `generate.py`'s `_comment_mask`) | 38 (27 of them `show … from`) | 0 |
+| `DimensionShift` `attribute [-instance] AddCommGroup.toIntModule` | 7 | 0 |
+| `DimensionShift` lines / hand-written declarations | 3,268 / 139 | 2,447 / 177 |
+| other four files: `set_option` / `erw` / `change` | 17 / 10 / 33 | unchanged |
+| global `@[implicit_reducible]` on own definitions, in the five files | 0 (Edison's working tree: 1, `shiftUp`) | 7: `ind`, `indFunctor`, `Rep.kLinearDualFunctor`, `shiftUp`, `shiftDown`, `augmentationIdeal`, `normQuotient` |
+| local `implicit_reducible` on Mathlib definitions | 0 | 2: `CategoryTheory.ihom`, `Rep.ihom` |
+| dashboard (whole repo) | 451 `set_option`, 347 `erw`, 709 `change` (Edison's working tree: 449 / 347 / 709, 3 `sorry` incl. his WIP one) | 433, 335, 678; 2 `sorry` |
+
+The five files went from 273 to 311 hand-written declarations: 28 removed, 66 added, 137 kept with a changed signature. No new `set_option`, `sorry` or `erw` anywhere.
+
+**Verification.**
+- **Builds.** Steps `3296a63`–`92663b0`: `lake build CFT` green, 2912 jobs. Warnings, keyed by file and message with line numbers stripped, identical to the baseline (73 lines: 69 header-linter, 2 `<;>`, the 2 deliberate `sorry`s). Steps `d8389aa`–`92663b0` forced a rebuild of the changed modules; at `92663b0` also of their 15 direct importers (136 artefacts deleted). `81885ec` and `b43cfa8` change comments only (a Lean-aware comment stripper gives identical code); `b43cfa8` was built green, then cold: `rm -rf .lake/build && lake build CFT` in the clone rebuilt all 164 CFT modules from scratch (2912 jobs, 3.5 min), 0 errors, 73 warnings identical to the baseline, only the 2 deliberate `sorry`s. The ported Lean sources in Edison's tree are byte-identical to `b43cfa8` (all 183 tracked files compared), so the cold build stands for them (Part I §4).
+- **Axioms.** `collectAxioms` over every constant of the five modules (641 at `4e60901`, 543 in Induced + DimensionShift at `92663b0`): only `propext`, `Classical.choice`, `Quot.sound`.
+- **Lint.** `#lint only unusedArguments simpNF in CFT.Foundations`: one hit, the pre-existing simpNF on `indTensorRightIso_hom_tmul`.
+- **Consumers at `k = ℤ`, `V = QZMod`.** Every call shape in `/home/edison/cft` that uses a changed name was replayed in probes. Every old ℤ statement was re-derived from the new general declarations; a local `abbrev ZDual M := (Rep.ihom M).obj (Rep.trivial ℤ G ℤ)` shim makes the old texts parse verbatim, and they close by the bare new terms. The only exceptions are the ℤ-diamond cases in the remaining items.
+- **Tables.** The tables below come from a signature dump, not from memory. Both versions of the five files were compiled: the old ones into an olean overlay over the clone's build (`lean --root=<scratch>` with the overlay first on `LEAN_PATH`). Then `PrettyPrinter.ppSignature`, level parameters and reducibility status were printed for every constant of the five modules, and the dumps diffed. Auto-generated `congr_simp` and `@[reassoc]` `_assoc` constants are left out.
+
+**Old → new → why: removed declarations with a replacement** (22 of the 28)
+
+| old (`31c9bba`) | new (`b43cfa8`) | how | why |
+|---|---|---|---|
+| `zdual_shortExact_of_forgetSplitting` | `kLinearDual_shortExact_of_forgetSplitting` | renamed; `{k G : Type u}` → `{k : Type u} {G : Type v}` | Never ℤ-specific; the `zdual` prefix named a spelling that is gone. |
+| `zdualAugmentation_shortExact_generic` | `kLinearDual_augmentation_shortExact` | renamed; `{k G : Type}` → `{k G : Type u}`; now `pre_augmentation_shortExact (Rep.trivial k G k)` | Same. It is the `V = k` case of the any-`V` lemma. |
+| `zdualNorm_shortExact_aux` | `kLinearDual_norm_shortExact` | renamed; ℤ → `[CommRing k] [Group G] [Finite G]` | Its only user, `zdualNorm_shortExact`, was a repackaging (`:= zdualNorm_shortExact_aux`). |
+| `zdualTensorIhom_iso` | `ihomTrivialTensorFiniteFree_iso` | renamed; `{k G : Type}` → `{k : Type u} {G : Type v}`; `[Module.Free k N]` → `[Module.Projective k N]` (with `[Module.Finite k N]`) | It is the twin of the kept `tensorIhomTrivialFiniteFree_iso`. Mathlib's `dualTensorHomEquiv` needs only finitely generated projective. The "FiniteFree" in the name is kept on purpose; free callers still work through `Module.Projective.of_free`. |
+| `zdualTensorIhom_iso_hom_hom_toLinearMap` | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` | as above; proof now `rfl` | As above. |
+| `zdualLeftRegular_iso` (`ZDual ℤ[G] ≅ ℤ[G]`) | `dualLeftRegularIso` | restored at `[CommRing k] [Group G] [Finite G]`, `{k : Type u} {G : Type v}`, object `(Rep.ihom (Rep.leftRegular k G)).obj (Rep.trivial k G k)`; built from the new `leftRegularDualEquiv` (`[CommSemiring k] [Finite G]`, no group); equivariance by basis ext, no `show … from rfl` | ZDual route removed; content back at general `k`. |
+| `zdualLeftRegular_iso_inv_hom_apply` | `dualLeftRegularIso_inv_hom_apply` + `leftRegularDualEquiv_apply` | old: `(id (inv v)) w = w.coeff.sum …`; new: `inv.hom v = leftRegularDualEquiv v` (`rfl`), with the sum formula on the equivalence | The `id (α := …)` retyping was a seam. The formula belongs to the linear equivalence, not to the `Rep` iso. |
+| `zdualLeftRegular_iso_hom_apply` | `dualLeftRegularIso_hom_apply_coeff` | same statement at `k`; no flag, no `change` | This is the lemma Edison's working tree has `sorry`'d under a commented-out flag. |
+| `zdualLeftRegular_iso_hom_augmentation` | `dualLeftRegularIso_hom_augmentation` | RHS `∑ g, single g 1` → `(normElementHom k G).hom 1` (the same element by definition); no `Fintype` binder; `{k G : Type u}` | `augmentationHom` and `normElementHom` are single-universe. |
+| `zdualUnit_iso` | `dualUnitIso` (+ `dualUnitIso_hom_hom_apply`) | `{k : Type u} {G : Type v}`, no finiteness; built as `Rep.mkIso` of `LinearMap.ringLmapEquivSelf` | Its `rfl` lemma used to reach through `MonoidalClosed.unitIsoSelf` → `unitNatIso` → `conjugateIsoEquiv`; now it unfolds only our own definition. |
+| `zdualAugmentationHom_eq_normElementHom` | `dual_augmentationHom_eq_normElementHom` (+ square form `pre_augmentationHom_comp_dualLeftRegularIso_hom`) | spelled `(MonoidalClosed.pre ε).app (Rep.trivial k G k)` instead of `(kLinearDualFunctor ℤ G).map ε.op` | One spelling of the dual. The old spelling is closed by the bare new term, through the `kLinearDualFunctor` tag. |
+| `zdualNormElementHom_eq_augmentationHom` | `dual_normElementHom_eq_augmentationHom` (+ `pre_normElementHom_comp_dualUnitIso_hom`) | old spelled `(internalHom.flip.obj (trivial)).map N.op` | As above. |
+| `zdualAugmentationIdeal_iso` (`ZDual I_G ≅ J_G`) | `dualAugmentationIdealIso` (+ `pre_kernelι_comp_dualAugmentationIdealIso_hom`) | general `k`; new characterising lemma | Content restored. |
+| `zdualNormQuotient_iso` (`ZDual J_G ≅ I_G`) | `dualNormQuotientIso` (+ `dualNormQuotientIso_hom_comp_kernelι`) | general `k` | Content restored. |
+| `tensorZDualAugmentationIdeal_iso` | `tensorDualAugmentationIdealIso` | general `k`; freeness and finiteness are instances now, no hypotheses | Content restored. |
+| `tensorZDualNormQuotient_iso` | `tensorDualNormQuotientIso` | as above | Content restored. |
+| `zdualAugmentation_shortExact` | `kLinearDual_augmentation_shortExact` (`V = k`) / `pre_augmentation_shortExact` (any `V`) | the old `ShortComplex.mk` statement at ℤ is closed by the bare term | Content restored, stated for any coefficient. |
+| `zdualNorm_shortExact` | `kLinearDual_norm_shortExact` / `pre_norm_shortExact` | as above | As above. |
+| `ihomIndIso_normHom_compat` | `ihomIndLeftIso_normHom_compat B V` | restated with Induced's `ihomIndLeftIso` in place of `ihomIndIso`; any `CommRing k`, any `V`; no flag | `ihomIndIso` is gone (next table). |
+| `ihomIndIso_shiftUpHom_compat` | `ihomIndLeftIso_shiftUpHom_compat B V` | as above; its `maxRecDepth 4000` and `attribute [-instance]` went with it | As above. |
+| `ihomIndIso` | `ihomIndLeftIso B V` (Induced, unchanged) | deleted. It was `ihomIndLeftIso A QZMod` rebuilt as a ten-factor composite through `indTensorIso`, `ihomCurryIso`, `tensorIhomTrivialFiniteFree_iso` and `zdualLeftRegular_iso`, and `ihomIndIso_eq_ihomIndLeftIso` proved them equal. Zero-edit shim if ever wanted: `abbrev ihomIndIso B := ihomIndLeftIso B QZMod`. | Duplicate of an existing iso, reached by the long way round. |
+| `ihomIndIso_eq_ihomIndLeftIso` | the restated `shiftDownBaseIhomIso_kernelι_compat` | deleted; with the shim it is `rfl` | The dual-clause lemmas now state `ihomIndLeftIso B V` themselves, so the reconciliation step is gone. |
+
+**Deleted by decision** (6 of the 28). Nothing replaces them, and none has a code user in any tree. Recover from `31c9bba` if needed.
+
+| old | why |
+|---|---|
+| `ZDual` (`abbrev ZDual M := (Rep.ihom M).obj (Rep.trivial ℤ G ℤ)`) | A second name for one spelling of the dual (Part I §1.16). Statements spell the object out, or go through `pre`. |
+| `ihomTensorIso` | `(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z`, a composite of Mathlib isos. Only `ihomIndIso` used it. |
+| `ihomCurryIso_hom_apply`, `ihomCurryIso_precomp_apply` | ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_apply` (kept, now general) is the surviving element lemma for currying. |
+| `ihomIndIso_hom_eq` | Unfolding lemma of the deleted `ihomIndIso` composite. |
+| `instTorsionFreeAugmentationIdealV` | Mathlib derives `Module.IsTorsionFree k (augmentationIdeal k G).V` over any domain from the new `Free` instance (checked by `inferInstance` at `[CommRing k] [IsDomain k]`). At literal ℤ a hand-written instance problem hits the `toIntModule` diamond; pin with `letI := (augmentationIdeal ℤ G).hV2` (Part II §16). It only fed the PID freeness route. |
+
+Only one removed name has a code user outside the file: `ihomIndIso_eq_ihomIndLeftIso` at `/home/edison/cft` `Cup/TateDualShiftBridge.lean:234` (port edits below). `zdualAugmentationHom_eq_normElementHom` appears only in comments, at `ClassFormations/CofinalLayerHomTNNonposStepC.lean:71,170`.
+
+**Added** (66, all in DimensionShift). The new names of the restored and renamed rows above (28) are:
+- `leftRegularDualEquiv` (+ `_apply`);
+- `dualLeftRegularIso` (+ `_inv_hom_apply`, `_hom_apply_coeff`, `_hom_augmentation`);
+- `dualUnitIso` (+ `_hom_hom_apply`);
+- `dual_augmentationHom_eq_normElementHom`, `dual_normElementHom_eq_augmentationHom`, `pre_augmentationHom_comp_dualLeftRegularIso_hom`, `pre_normElementHom_comp_dualUnitIso_hom`;
+- `dualAugmentationIdealIso`, `pre_kernelι_comp_dualAugmentationIdealIso_hom`, `dualNormQuotientIso`, `dualNormQuotientIso_hom_comp_kernelι`;
+- `tensorDualAugmentationIdealIso`, `tensorDualNormQuotientIso`;
+- `pre_augmentation_shortExact`, `pre_norm_shortExact`;
+- `kLinearDual_shortExact_of_forgetSplitting`, `kLinearDual_augmentation_shortExact`, `kLinearDual_norm_shortExact`;
+- `ihomTrivialTensorFiniteFree_iso` (+ `_hom_hom_toLinearMap`);
+- `ihomIndLeftIso_normHom_compat`, `ihomIndLeftIso_shiftUpHom_compat` (replacing the two `ihomIndIso_*_compat`).
+
+The genuinely new API (38):
+
+| group | declarations | purpose |
+|---|---|---|
+| dual clause, any `V` | `pre_app_hom_toLinearMap`, `pre_app_hom_apply_eq_comp`, `preShortComplex` (`abbrev`), `preShortComplex_shortExact_of_retraction`, `preShortComplex_shortExact_of_section`, `preShortComplex_shiftUp_shortExact`, `preShortComplex_shiftDown_shortExact`, `ihomShiftUpIsKernel`, `cokernelπ_shiftUpBaseIhomIso_hom` | Exactness of `Hom(−, V)` on the `k`-split shift sequences, and the characterising lemmas of the base isos. `@[reassoc]` is on `cokernelπ_shiftUpBaseIhomIso_hom`, `ihomShiftDownCokernelIso_hom` and `ihomShiftUpKernelIso_hom`. |
+| dual helpers | `leftRegularDualEquiv_symm_apply_coeff`, `leftRegularDualEquiv_single_apply`, `dualLeftRegularIso_hom_hom_apply` | Element-level API of the self-duality, stated over `MonoidAlgebra k G` (Part II §8, `types_congr_hom`). |
+| injective coefficients | `ihom_op_map_shortExact_of_injective` | `Hom(−, V)` is exact for `[Module.Injective k V]`. `ihomQZMod_op_map_shortExact` is now its corollary. |
+| augmentation API | `augmentationHom_single`, `normElementHom_apply_coeff`, `leftRegular_hom_ext` | Simp-usable element lemmas, stated over the reduced carrier (Part II §8, `types_congr_hom`). |
+| explicit bases | `restrictNeOne`, `extendNeOne`, `restrictNeOne_extendNeOne`, `coeff_extendNeOne_one`, `restrictNeOne_single_one`, `extendNeOne_single`, `extendNeOne_restrictNeOne_add`, `extendNeOne_restrictNeOne`; `augmentationIdealIncl_exact`, `restrictNeOne_comp_augmentationIdealIncl_bijective`, `augmentationIdealEquiv` (+ `_apply`), `augmentationIdealBasis`, `augmentationIdealIncl_augmentationIdealBasis`; `normQuotientπ_surjective`, `normQuotientπ_exact`, `normQuotientπ_comp_extendNeOne_bijective`, `normQuotientEquiv` (+ `_apply`), `normQuotientBasis` (+ `_apply`) | Free and finite `I_G`, `J_G` over any ring, with bases `{[g] − [1]}` and `{π[g]}` for `g ≠ 1` (Part II §16). |
+| the two sequences | `augmentation_shortExact`, `norm_shortExact` | `0 → I_G → k[G] → k → 0` and `0 → k → k[G] → J_G → 0` as `ShortExact` facts, `[Ring k]`. |
+
+**Kept name, changed signature** (137). No explicit argument moved except the new `V`, and no binder was renamed, so named-argument calls keep working. No `@`-explicit or `.{…}` use of these names exists in either tree, except the pre-existing universe pins listed under port edits.
+
+| change | declarations | why |
+|---|---|---|
+| `[CommRing k]` → `[Ring k]` (48) | Induced: `indRep`, `indRep_apply`, `ind` (+ tag), `ind_ρ_apply`, `indMap`, `indMap_hom_apply`, `indFunctor` (+ tag), `indFunctor_obj`, `indFunctor_map`, `indFunctor_map_exact`, `instPreservesZeroMorphismsRepIndFunctor`, `instPreservesHomologyRepIndFunctor`, `IsInduced`, `IsInduced.of_iso`, `isInduced_ind`, `isInduced_res_ind`, `indUntwist`, `coindV_bot_eq_top`, `indCoindBotEquiv`, `indCoindBotEquiv_coe_apply`, `ind_sum_apply`, `ind_rho_single`, `norm_ind_apply`, `indFunctor_additive`, `isInduced_biprod`, `indDescent`, `indDescent_ind_apply`, `ind_rho_single'`. DimensionShift: `shiftUpHom`, `shiftUp` (+ tag), `shiftUpIter`, `shiftUpIter_zero`, `shiftUpIter_succ`, `shiftUpHom_naturality`, `shiftUpMapIso`, `mono_shiftUpHom`, `shiftUpShortComplex`, `shiftUpShortComplex_shortExact`, `shiftUpMap`, `cokernelπ_shiftUpMap`, `shiftUpShortComplexHom`, `shiftUpShortComplexHom_τ₁`, `shiftUpShortComplexHom_τ₃`, `shiftUpShortComplex_res_shortExact`, `shiftDownShortComplex`, `shiftDownShortComplex_shortExact`, `normElementHom`, `normQuotient` (+ tag) | Most general assumptions. `Rep`, cokernels and kernels need only `Ring`. The boundary was found by a whole-file probe with `[CommRing k]` → `[Ring k]`. Sections were split, and each declaration left at `CommRing` fails for a named Mathlib reason (`Rep.coind`, invariants, coinvariants, `groupCohomology`, Tate cohomology, the monoidal structure, `Rep.ihom`). |
+| `[CommRing k] [Group G]` → `[Ring k] [Monoid G]` (4) | `augmentationHom`, `augmentationIdeal` (+ tag), `constLinearMap`, `repHasCoproductsOfShape` | These never use inverses. `ind` itself needs `Group` (`σ⁻¹`). |
+| `[CommRing k]` → `[Ring k]`, instance order becomes `[Ring k] [Finite G] [Group G]` (12) | `normLinearMap` (`[Ring k] [Finite G] [Monoid G]`), `normHom`, `normHom_hom_apply`, `normHom_hom_single`, `normHom_comp_single`, `normHom_naturality`, `shiftDown` (+ tag), `shiftDownIter`, `shiftDownIter_zero`, `shiftDownIter_succ`, `shiftDownMapIso`, `indMap_comp_normHom` (also `{k G : Type v}` → `{k : Type u_1} {G : Type u}`, moved next to `normHom_naturality`) | As above. The order is a side effect of `variable [Monoid G]` … `variable [Group G]` after `[Finite G]`. It only matters for `@shiftDown k G _ _ _ A`, which has no user (remaining items). |
+| drop `[Finite G]` (5) | `isInduced_ihom_ind_right`, `isZero_tateCohomology_ind_pos`, `isZero_tateCohomology_ind_zero`, `isZero_tateCohomology_ind_negOne`; `isZero_groupHomology_quotientToInvariants_res_ind` (also `[Finite K]` → `[Finite (K ⧸ N)]`, moved after `[N.Normal]`) | Flagged by `unusedArguments`. A `[Finite K]` caller still works, via Mathlib's `Finite α → Finite (α ⧸ s)`. |
+| universes `{k G : Type u}` → `{k : Type u} {G : Type v}` (31) | IhomShortExact, all 20: `ihomPrecomp`, `ihomPrecomp_hom`, `_id`, `_comp`, `_zero`, `_add`, `_sum`, `pre_zero`, `pre_add`, `preHom`, `instAdditiveOppositeRepFunctorInternalHom_cFT`, `pre_zsmul`, `ihomShortComplex`, `_X₁`, `_X₂`, `_X₃`, `_shortExact`, `_shortExact_of_injective`, `_mono_f`, `_functionExact`. StandardResolution: `ihomInto`, `instPreservesZeroMorphismsOppositeRepIhomInto`, `ihomInto_forget₂_natIso` (moved into the new section `IhomInto`), `preApp_apply`, `invariantsEquivRepHom_naturality`. DualStandardComplex (`H : Type u` → `Type v`): `Rep.kLinearDualFunctor` (+ tag), `_obj`, `_map`, `Rep.instPreservesZeroMorphismsOppositeKLinearDualFunctor`, `Rep.ofMulActionDualIso`, `_hom_hom_apply` | Only these upstream files pinned the dual lemmas to one universe; Mathlib does not. `standardCochain…` and `dualStandardComplex` stay single-universe, as forced by `Rep.standardComplex`. |
+| ℤ / `G : Type` → general `k` (14) | `augmentationIdealIncl` (+ codomain `(Rep.leftRegular ℤ G).V` → `MonoidAlgebra k G`; `k` implicit, so a bare call needs `(k := ℤ)`), `augmentationIdealIncl_injective`, `instFreeAugmentationIdealV` (`[Ring k] [Monoid G]`, no `[Finite G]`), `instFiniteAugmentationIdealV` (`[Ring k] [Monoid G] [Finite G]`), `normQuotientV_free`, `normQuotientV_finite` (`[Ring k] [Group G] [Finite G]`), `indTrivialIso` (`[Ring k]`, `{k : Type u} {G : Type v}`, `k` implicit), `curry_hom_apply` (the `have this := …` retyping is gone from the statement), `pre_app_hom_apply` (`{k : Type u} {G : Type v}`), `shiftDown_tensorIso`, `shiftDownIter_tensorIso`, `shiftUpIter_tensorIso` (`{k G : Type u} [CommRing k]`), `QZMod` (`{G : Type}` → `{G : Type u}`, `[Group G]` → `[Monoid G]`; still `Rep ℤ G`), `ihomQZMod_op_map_shortExact` (`{G : Type u}`) | The ℤ-module diamond and the `ZDual` spelling were the only reasons for ℤ (Part II §16). The codomain of `augmentationIdealIncl` is spelled reduced for `simp` (Part II §8). |
+| `{k : Type} {G : Type}` → `{k G : Type u}` (9) | `indTensorRepEquiv`, `indTensorIso`, `indTensorIso_inv_hom_tmul` (also loses `@[simp]`: simpNF), `indTensorIso_hom_augmentation`, `shiftUpHom_indTensorIso_compat`, `shiftUpBaseIso`, `shiftUpHom_hom_apply` (→ `{k : Type u_1} {G : Type u} [Ring k]`, moved next to `shiftUpHom`), `isSplitEpi_forget_augmentationHom` (→ `[Monoid G] [Ring k]`), `tensorLeft_preservesKernel_augmentationHom` (→ `[Monoid G] [CommRing k]`) | They were stated in `Type 0` only because the section was. The monoidal structure forces carrier universe = `k`'s. |
+| new explicit coefficient `V` after `A`/`B`; `QZMod` → `V`; `internalHom.flip.obj QZMod).map f.op` → `(MonoidalClosed.pre f).app V`; `[CommRing k]`, `{k G : Type u}` (11) | `ihomShiftUpKernelIso`, `ihomShiftUpKernelIso_hom`, `ihomShiftDownIsCokernel` (now over `preShortComplex`), `ihomShiftDownCokernelIso`, `ihomShiftDownCokernelIso_hom`, `shiftUpBaseIhomIso`, `shiftDownBaseIhomIso`, `shiftDownBaseIhomIso_kernelι_compat` (RHS `ihomIndIso B` → `ihomIndLeftIso B V`), `shiftUpIter_ihom_iso`, `shiftDownIter_ihom_iso`, `shiftUpIter_ihom_iso_one_cokernel_comm` | The dual clause holds for every coefficient (`V = QZMod` is the blueprint's case), with one spelling of the dual. `shift*Iter_ihom_iso A V 1` still unfolds definitionally to `shift*MapIso (Iso.refl _) ≪≫ shift*BaseIhomIso A V`, which the unported consumers rely on. |
+| other (3) | `preservesLimit_parallelPair_of_isSplitEpi` (drops `[HasBinaryBiproducts C] [HasBinaryBiproducts D]`); `tensorIhomTrivialFiniteFree_iso` (+ `_hom_hom_toLinearMap`): `{k G : Type}` → `{k : Type u} {G : Type v}`, `[Module.Free k N]` → `[Module.Projective k N]` | Unused arguments; Mathlib's `dualTensorHomEquiv` needs only f.g. projective. |
+
+**Port-time edits for the unported development** (`/home/edison/cft`). All were checked by replay against the clone.
+- **`Cup/TateDualShiftBridge.lean`.** Insert the coefficient (`QZMod`, or the file's `(Foundations.QZMod (G := G))`):
+  - `:132` `shiftUpIter_ihom_iso A 1` → `A QZMod 1`;
+  - `:164` `shiftUpIter_ihom_iso_one_cokernel_comm A` → `A QZMod`;
+  - `:194`, `:204`, `:258` `shiftDownIter_ihom_iso A 1` → `A QZMod 1`;
+  - `:225` `shiftDownBaseIhomIso A` → `A QZMod`.
+
+  At `:233–234`, drop `Foundations.ihomIndIso_eq_ihomIndLeftIso` from the `rw`. `rw [hrefl, Foundations.shiftDownBaseIhomIso_kernelι_compat]` then closes `key`, and `kernelι_compat` needs no explicit `V` there. The docstrings at `:117`, `:174`, `:254` say `… A 1`.
+
+  Optional: `comm₁₂` of `dualShiftBridgeIso` becomes `(ihomIndLeftIso_normHom_compat A QZMod).symm`, replacing a ~20-line `hcomm` that has a `change`. The private `ihomIndLeftIso_hom_normHom` (1 `change`, 3 `erw`) becomes `((Iso.inv_comp_eq _).mp (ihomIndLeftIso_shiftUpHom_compat A QZMod)).symm`.
+- **`TateNakayama/Duality.lean`.** Insert `QZMod` at `:2867` and `:3658` (`shiftUpIter_ihom_iso A 1` / `shiftDownIter_ihom_iso A 1`), and at `:3286` and `:3386`. The `open CFT.Foundations (… shiftUpIter_ihom_iso shiftDownIter_ihom_iso)` at `:2853` is unchanged.
+- **`augmentationIdealIncl`.** No user in `/home/edison/cft`. Any future ℤ call writes `augmentationIdealIncl (k := ℤ)`.
+- **Unchanged and replayed:**
+  - `indTrivialIso`: `TateNakayama/Theorem.lean:1016,1711,2234,2956`, `ClassFormations/RelativeTNCoinduced.lean:106`, `Cyclic/Periodicity.lean:360`; `k` is inferred.
+  - `rw [indMap_comp_normHom]`: `Cup/TateBase.lean:443,494`, `TateNakayama/Duality.lean:1194`.
+  - The `pre_app_hom_apply` users all have private copies.
+  - `isInduced_ihom_ind_right`, `ihomShortComplex*`, `Rep.ofMulActionDualIso`, `QZMod` (≈800 uses), `shiftUpHom_hom_apply`.
+- **Not from this campaign, same edit sites.** `shiftDown.{u, u, u}` at `Cup/TateExplicit.lean:5642,5643,5648,5746,5747` fails with "too many explicit universe levels" since §C15. Drop the pin or write `.{u, u}`. (The original's `Foundations/TateResCorBridge.lean` and `InflationRestrictionGroupChange.lean` pins need nothing: CFT_clean already has its own pin-free copies.)
+- **Comments.** `ClassFormations/CofinalLayerHomTNNonposStepC.lean:71,170` should name `dual_augmentationHom_eq_normElementHom`.
+- **Edison's working tree.** His uncommitted `DimensionShift.lean` differs from `31c9bba` in three places, and the port supersedes all three:
+  - `@[implicit_reducible]` on `shiftUp`: in the port.
+  - `cokernelπ_shiftUpMap` without its flag, proved by `rw [shiftUpMap, cokernel.π_desc]`: the port has the identical proof.
+  - A `sorry` in `zdualLeftRegular_iso_hom_apply` under a commented-out flag: the lemma is deleted, and its content is proved as `dualLeftRegularIso_hom_apply_coeff`.
+
+  Edison approved the port ("do b and c"). His uncommitted state was snapshotted first; the five ported files are byte-identical to `b43cfa8`, and his other 11 modified files (10 Lean, byte-identical to `31c9bba`, plus the ledger/dashboard files) were not touched by the Lean port.
+
+**Remaining, known and accepted**
+- **The ℤ-literal diamond at consumers** (Part II §16). A hand-written `Module ℤ X.V` instance problem elaborates to `AddCommGroup.toIntModule`, not `X.hV2`, so these fail at literal ℤ:
+  - `[Module.Injective ℤ V.V]` does not feed `ihom_op_map_shortExact_of_injective`;
+  - `[Module.Free ℤ A.V]` does not feed `tensorIhomTrivialFiniteFree_iso`;
+  - a hand-written `inferInstance : Module.Free ℤ (augmentationIdeal ℤ G).V` fails;
+  - so do `(φ : M.V →ₗ[ℤ] V.V)` binders, an explicit `forget₂ (Rep ℤ G) (ModuleCat ℤ)`, and `(ind A).ρ.norm x τ = …` written over ℤ.
+
+  A Mathlib-only control (`(A : Rep ℤ G) … A.ρ.norm x = A.ρ.norm x := rfl`) fails the same way, so this is Mathlib's, not a regression. No current call shape is affected: the lemmas elaborate their own instance problems.
+- **Load-bearing `implicit_reducible`.**
+  - The 2 local tags on Mathlib definitions (`CategoryTheory.ihom`, `Rep.ihom`) are needed because the dual-clause statements mix `(ihom X).obj V`, which `pre` produces, with `(Rep.ihom X).obj V`, which `ihomIndLeftIso` uses. Removing both gives 23 error lines; removing only `CategoryTheory.ihom` gives 12 errors.
+  - The 4 own-definition tags in DimensionShift (`shiftUp`, `shiftDown`, `augmentationIdeal`, `normQuotient`) are needed too: removing the three that Edison's tree lacks gives 8 error lines. Each of `augmentationIdeal` and `normQuotient` alone breaks both dual characterising lemmas.
+  - These are trade-offs, not free. A global tag changes implicit-transparency unfolding in every downstream file. The full build accepted all 7 unchanged, but a future proof that needs one of these to stay opaque will meet it.
+  - `indFunctor` still carries its own `respectTransparency` flag in `Induced.lean`.
+- **`[Semiring k]` not taken** (option (a) in the menu offered to Edison). A whole-file probe compiles `indRep`, `ind`, `indMap`, `indFunctor` (without `_map_exact` and the `PreservesHomology` instance), `IsInduced`, `isInduced_res_ind`, the untwist/coordinate/descent lemmas, `constLinearMap`, `normLinearMap`, `shiftUpHom` and `normHom` at `[Semiring k]`. `shiftUp` and `shiftDown` genuinely need `Ring` (`HasCokernel`/`HasKernel`), as do `indFunctor_map_exact`, `isInduced_biprod` and `repHasCoproductsOfShape`. `tensorPow` needs only `[Monoid G]`. This was probe-verified only, with no build; it needs another section split, so it waits for Edison.
+- **Pre-existing simpNF on `indTensorRightIso_hom_tmul`.** `Rep.tensor_V` and `Rep.tensor_ρ` rewrite its LHS's implicit type arguments. `@[simp]` was kept rather than risk implicit `simp` users.
+- **Smaller items.**
+  - `shiftUpIter_ihom_iso_one_cokernel_comm` closes by `exact key`, a defeq step across the plain recursive `shiftUpIter`/`shiftDownIter` at `1`. Tagging those two is Edison's call.
+  - `normQuotientBasis_apply` cannot be `@[simp]`: `Rep.hV1` vs `MonoidAlgebra`'s `AddCommMonoid`.
+  - Three proofs still name their own definitions inside `simp`: `normLinearMap`, `normElementHom`, `indTensorIso`. Each is a candidate for an `_apply` lemma.
+  - The `[Finite G]`-first binder order in section `Down` (fix: `variable [Group G] [Finite G]`).
+  - Duplicates to consolidate:
+    - `pre_app_hom_apply`, `pre_app_hom_toLinearMap` and `pre_app_hom_apply_eq_comp` state one fact;
+    - `IhomShortExact.ihomShortComplex_shortExact_of_injective` vs `ihom_op_map_shortExact_of_injective`;
+    - `indMap_comp_normHom` vs `normHom_naturality` (equal by `rfl`);
+    - `indTensorRightIso` vs Induced's `indTensorFirstIso`.
+  - Not attempted: at `b43cfa8` the other four files still had flags (Induced 10, IhomShortExact 4, StandardResolution 3 plus 10 `erw`; live counts in `dashboard/SUMMARY.md`). They are the next targets for the same tag method.
+
+**What to take from it**
+- Part I §1.4, §1.8, §1.16 (sharpened) and Part II §8, §16: tag the definition before keeping a flag; one spelling per object; prove over general `k` at the weakest assumptions that compile, and specialise at the consumer.
+- The method that made this cheap: strip every flag, compile once, attribute the errors, run leave-one-out over candidate tags, then run the build. The flags took one afternoon. Generalising the content took the rest.
+- Three process failures from the same day: §F11 (a harness regex that could not see coded errors), §F12 (delegated agents and the owner's tree), §F13 (a progress cron, again).
+
+### C17. `Rep.hV2` at instance priority 1100; Tate cohomology finite over any suitable ring (2026-09-25)
+
+Edison asked where the remaining ℤ-module problem is. A read-only sweep in the clone mapped it from four
+sides: a text scan with a comment masker, a metaprogram over every compiled `CFT` declaration, a probe of
+each general API from a hand-written ℤ caller, and the Mathlib sources. Each claimed workaround was then
+tested for being load-bearing.
+
+- **Two diamonds, not one.** The `CharacterModule` diamond (`CharacterModule.instModule ℤ` vs
+  `AddCommGroup.toIntModule`) sits in 10 declarations of `Transfer`, `HMinusTwo`, `HMinusTwoNaturality`,
+  17 instance pairs, not defeq even at default transparency. Mathlib defines the module structure by
+  precomposition, so at ℤ `(n • f) a = f (n • a)` agrees with the pointwise `zsmul` only through
+  `map_zsmul`. It is intrinsic to ℚ/ℤ duality and untouched here; most of its bridges are load-bearing.
+  The `Rep` diamond had exactly one exposed statement, `finite_tateCohomology`.
+- **Root cause of the `Rep` diamond.** `Mathlib/RepresentationTheory/Rep/Basic.lean` declares
+  `attribute [instance] hV1 hV2` at default priority, and instance search tries `toIntModule` first.
+  `ModuleCat` has the same shape and fixes it with `attribute [instance 1100] ModuleCat.isModule`.
+  Mathlib master (checked this day) is unchanged and has no PR or issue for it.
+- **`finite_tateCohomology`, generalised with Edison.**
+  - `isNoetherian_tateCohomology [IsNoetherian R A]`;
+  - `finite_tateCohomology_of_finite_quotient [Finite (R ⧸ Ideal.span {(Nat.card G : R)})]`;
+  - the ℤ corollary with its old signature. With the priority it is one line (Edison's golf).
+
+  Both hypotheses are needed: `Ĥ⁰(G, R) = R ⧸ (#G)` for trivial `R`, and `Ĥ⁻¹` of
+  `ℤ[x₁, x₂, …] ⧸ (2xᵢ)` is not finitely generated. The private `finite_of_fg_of_nsmul_eq_zero` went; it
+  was an unused wrapper of `AddCommGroup.finite_of_fg_isAddTorsion`.
+- **Staged fix.** `CFT/ForMathlib/RepresentationTheory/Rep/Basic.lean`: `attribute [instance 1100] Rep.hV2`,
+  imported by the 21 roots of the `Rep` import graph (Part II §16). The per-declaration
+  `attribute [local instance 1100] Rep.hV2 in` was not enough: the hand-written-binder call shape of
+  the original repo's `TateNakayama/FiniteCoeffFiniteness.lean:85` failed against it.
+- **Verification.** Full build green (2913 jobs); warnings equal the baseline minus two `<;>` lints of
+  the removed `convert`; the 2 deliberate `sorry`s only; both call shapes (hand-written
+  `[Module.Finite ℤ B]`, concrete `Rep.trivial ℤ G ℤ`) elaborate.
+- **Not done.** The `CharacterModule` side. The verifiers found a few removable pieces there:
+  `coe_cast_module_linearEquiv` via a `letI`, the explicit `@LinearEquiv` types of `reflAb*`, and the
+  flag on `characterModuleReflexive_naturality` with a changed proof. The rest needs the objects stated
+  with `CharacterModule.instModule` or as `AddEquiv`s. A local priority on `instModule` was probed and
+  conflicts with the nested double duals.
+
+### C18. Dead debt removed only where nothing absorbs it: 56 of 121 (2026-09-26)
+
+§C17's attribution sweep, run with and without the bump, found 121 items in 21 files that compile
+without their debt regardless of the bump. Edison asked for their removal: "do it cleanly, don't
+remove technical debts with terminal non implicit reducible `exact`s (i.e `with_implicit exact ..`
+don't work) or a million haves and then some `rw`s where `have`s are used to abuse defEq on the
+type of the equations".
+
+- **Standard.**
+  - Allowed edits: delete a flag, delete a `change`/`show`, turn `erw` into `rw`, and the recorded
+    replacement for 7 other items.
+  - No repairs.
+  - An edit is accepted only if it passes the absorber test (Part II §8), both on its own and in
+    the combined final text.
+- **Pipeline.** Everything ran in the clone, and every compile went through a 5-slot machine-wide
+  throttle.
+  1. A tester per file group.
+  2. An adversarial reviewer with a finer, per-tactic wrap.
+  3. A retest with the flag switched on.
+  4. A final gate over all accepted edits: re-insertion demo, strict `rw` plus goal hash, and a
+     diff audit.
+  5. A cold build with a whole-environment hash.
+- **Result.**
+
+  | kind | candidates | removed | kept: hidden defeq | kept: closer needs default anyway | kept: flag absorbs or is entangled | kept: other |
+  |---|---|---|---|---|---|---|
+  | flag deletion | 17 | 17 | | | | |
+  | `change` / `show` | 59 | 29 | 15 | 9 | 5 | 1 (simp args go unused) |
+  | `erw` → `rw` | 38 | 4 | | 8 | 25 | 1 (inside `conv`) |
+  | other | 7 | 6 | 1 (`convert` → `exact`) | | | |
+  | **total** | **121** | **56** | **16** | **17** | **30** | **2** |
+
+  - **Removed per file:**
+
+    | file | removed |
+    |---|---|
+    | Deflation | 15 |
+    | CompleteStandardHomIntertwiner | 9 |
+    | Induced | 9 |
+    | Tate | 7 |
+    | AcyclicResolution | 4 |
+    | ChangeCompat | 3 |
+    | Transfer | 2 |
+    | Corestriction | 2 |
+    | FiniteRepZeroModelTate | 2 |
+    | ContinuousExtensionClass | 1 |
+    | TateGroupCohomologyDelta | 1 |
+    | Shapiro | 1 |
+
+  - **The 17 flags.**
+    - CompleteStandardHomIntertwiner: three `maxHeartbeats 800000` and five
+      `backward.defeqAttrib.useBackward`. The three lemmas now take 122, 33 and 124 of the default
+      200 units, measured at the profiler root on the final text. The docstring's "passes at 800000"
+      is gone.
+    - Induced: eight `respectTransparency`. Four of them sit on the defs `indFunctor`,
+      `indQuotInvOfMap`, `indTensorFirstIso` and `ihomIndLeftIso`. Their type and value hashes are
+      unchanged, so this is the payoff of §C16's `implicit_reducible` tags.
+    - Deflation: one.
+  - **"Other".** A redundant `haveI`, two `.toAddEquiv` hops (syntactically equal `Expr`s),
+    Transfer's `huniv` bridge, and `reflAb*` typed without the explicit `toIntModule` (instance
+    search picks the same instance; hashes equal). TateGroupCohomologyDelta's
+    `rw [Subsingleton.elim …]` became `exact Iso.inv_hom_id _`, which passes `with_implicit`.
+- **Verification.**
+  - Cold build green: 2913 jobs, and the 71 warnings are identical to the baseline by file and
+    message.
+  - Whole-environment `Expr` hash of 3854 declarations (types and proof-erased values, private
+    ones included): 0 changes.
+  - The final gate passed 54 of 56. The other two were `tateSnakeInputHomL₀.comm₁₂/₂₃`. There
+    the deleted `change` was itself default-level, and the `exact` left behind passes
+    `with_implicit` (it fails with the `change`). By the standard, that is clean.
+- **What the first pass missed.**
+  - The whole-block `with_implicit` wrap accepted 17 Tate items. The Tate reviewer showed that 10
+    of them compiled only because the declaration's `respectTransparency false` flag unified
+    implicit arguments at default (Part II §8).
+  - The flag-on retest that followed cut 4 more items in Transfer, 5 in Deflation, 1 in
+    FiniteRepZeroModelTate, 1 in CompleteStandardHomIntertwiner, and 10 in the Shapiro group
+    (tested with the flag from the start).
+  - Goal comparisons made from `pp.all` dumps were void because of elision, and were redone
+    with hashes.
+  - My flag-scope helper repeated §9 trap 2 (§F14).
+- **Pre-existing defeq abuse next to the edits.** Not touched; follow-up.
+  - A `have` restating an equation up to defeq, then used by `rw`:
+    - CompleteStandardHomIntertwiner residual: `hcsC := rfl`, then `rw [hcsC]`;
+    - Induced `isInduced_quotientToCoinvariants_ind`: `hφ_apply`;
+    - AcyclicResolution `seamShortComplex_shortExact`: `hxg`, `hu'`;
+    - Deflation `modifiedHomologyZeroToHomologyZero_mono`: `h2`;
+    - Tate `tateCyclesIsoZero_naturality`: `hstep`;
+    - Transfer: `hDG`/`hDH` (consumed by `erw`), and `hTval`, `he_mk` in `corCosetSum_eq_comp_ver`;
+    - Shapiro `coindResTrace_eq_shCounit`: `hL`, `hmg`.
+  - Default-level `rfl`/`change` closers: Deflation `botLayerCoinvCoeffIso` and
+    `normToInvariants_layer_shift` (and its profinite twin).
+- **Not done.**
+  - The 65 kept items. Each needs a seam, not a deletion: a restated lemma, `@[implicit_reducible]`,
+    or a statement in Mathlib's spelling.
+  - §C10's compile-only `erw` verdicts have not been re-tested with the flag on (Part II §10).
+
+### C19. The first whole-tree sweep after the bump: 47 more items, none freed by it (2026-09-26)
+
+After §B3, Edison asked whether Mathlib #44191 (`asIso` and `asIso'` made `implicit_reducible`),
+together with the bump as a whole, freed any debt. All three kinds were swept over the whole tree,
+under §C18's standard, in the bumped clone.
+
+- **Flags.** `sweep_set_options.py` retested all 416 scoped flags. 2 are removable:
+  `respectTransparency` on `dualDiffShiftLift_isCocycle` (TateConnectingReprNegGeneral) and on
+  `normHom_hom_normEquivariantLift` (TateNegModel).
+- **`erw`.** `sweep_erw.py` found 207 of 331 rewrites compile as `rw`. 192 of those sit in
+  declarations flagged `respectTransparency false`, and 17 inside definitions. A verifier applied
+  the Part II §8 test to each demoted call, in theorems only: the demoted call has to pass as
+  `set_option backward.isDefEq.respectTransparency true in with_implicit (…)`, and the goal right
+  after it has to be structurally identical to the original's. That kept 16 calls (24 rewrites).
+  This is §10's warning with a number attached: 207 compile-only verdicts, 24 clean ones.
+- **`change`/`show`, never swept before.** 689 tactic sites. In rounds, one deletion per
+  declaration per compile, 98 compile without the tactic. The re-insertion demo (Part II §8)
+  kept 36 of them. Review then refuted 7:
+  - 4 were docstring prose that begins with the word "change" (§F15).
+  - 3 were in flagged declarations. There a closer needs default transparency in both texts, and
+    the goals differ.
+  29 removed.
+- **Attribution: nothing was freed by the bump.** Every one of the 47 removals also compiles in
+  the pre-bump tree. #44191 does not show up among them. The debt was dead before; nothing had
+  looked. The flag sweep last ran on 2026-08-25, before §C16's `implicit_reducible` tags, which
+  most likely freed the 2 flags. No change sweep had ever been run.
+- **Verification.**
+  - A final gate re-derived all 47 checks in the merged text: 47 of 47 pass.
+  - Cold build green; warnings identical to the post-bump build by file and message (71).
+  - `Expr` hashes of all 3854 declarations are unchanged, types and proof-erased values both.
+- **Removed per file.**
+
+  | file | edits |
+  |---|---|
+  | InflationRestriction | 8 `change` |
+  | Transfer | 1 `change`, 5 `erw` calls |
+  | ExtensionClassification | 4 `change` |
+  | TateNegModel | 1 `change`, 2 `erw` calls, 1 flag |
+  | TotalComplexAssembly | 3 `erw` calls |
+  | TotalComplexQuasiIso | 1 `change`, 1 `erw` call |
+  | TateConnectingReprNeg | 2 `change` |
+  | DoubleCoset | 2 `change` |
+  | CorestrictionShapiroCochain | 1 `change`, 1 `erw` call |
+  | ChangeCompat, CompleteResolutionComparisonExplicit, ContinuousExtensionClass, CorestrictionResolution, CorestrictionResolutionMap, CorestrictionTransfer, HomologyGroupIso, RestrictedFree, TateConnectingReprNegTwo | 1 `change` each |
+  | CompleteResolutionRestrictedLift, CompleteStandardComplexGroupIso, CompleteStandardHomIntertwiner, Shapiro | 1 `erw` call each |
+  | TateConnectingReprNegGeneral | 1 flag |
+
+- **Now accepted, previously rejected.** `CompleteStandardHomIntertwiner`'s `erw [hmor]` and four
+  `Transfer` `erw`s (`cor_dual_eq_transfer`, `res_dual_eq_pi`) were kept in §C18 as "closer needs
+  default transparency anyway". The goal hash now shows that the goal after the rewrite is
+  identical with `erw` and with `rw`. The closer after it therefore sees the same goal either way.
+- **For Edison to judge.** 8 of the `erw` demotions are followed by a tactic that needs default
+  transparency in the original too (goal identical, so nothing moved onto it): Transfer ×4,
+  CompleteStandardHomIntertwiner, CompleteResolutionRestrictedLift, CorestrictionShapiroCochain,
+  Shapiro. The same holds for 5 `change` removals: InflationRestriction ×3,
+  ExtensionClassification, HomologyGroupIso. Those closers are the remaining debt in each proof.
+- **Not done here, done in §C20:** the 17 `erw` rewrites inside definitions (gated), the 62 `change`
+  sites that compile without the tactic but whose deleted text needs default transparency, and the
+  13 closers listed above.
+
+### C20. Seams for the default-level steps: 62 of 75 sites, 16 `erw` inside definitions (2026-09-26)
+
+Edison, on §C19's open list: "do them all".
+
+- **Scope.** Three kinds of site were left:
+  - 62 `change`s that compile when deleted, but whose own text needs default transparency;
+  - 13 closers (`exact`/`rfl`, and one `have`) that need default transparency;
+  - 9 `erw` calls (17 rewrites) inside definitions, which §C19 gated.
+- **Diagnosis before fixing.** The probe `dashboard/tools/seamprobe.lean` (Part II §8) ran at all
+  75 sites. For each, it named the smallest set of constants the step unfolds beyond `.implicit`.
+  - Most sets were Mathlib's quotient and coinvariant machinery: `Quotient.mk`/`liftOn'`,
+    `Submodule.mkQ`/`liftQ`, `Representation.Coinvariants.mk`/`lift`, `LinearMap.codRestrict`,
+    `QuotientAddGroup.lift`, `AddCon.lift`.
+  - About a dozen were our own definitions: `normCoinvariantsToInvariants` (5 sites), `homToChar`
+    (4), `secFun`, `negTwoSeamBottomMap`, the `augmented*` family, and a few more.
+  - So the fix is explicit rewriting through API lemmas, not tags.
+- **Allowed fixes.**
+  - Rewriting with API lemmas, Mathlib's or ours, via `rw`/`simp only`/`dsimp only`.
+  - Unfolding a definition through its equation lemma (`rw [f]`, `dsimp only [f]`, `unfold f`).
+  - One new API lemma per definition, placed next to it.
+
+  §C18's prohibitions held. Tags were decided centrally, and only as Part I §1 rule 4's local
+  fallback.
+- **Result.**
+  - **Sites fixed per file:**
+
+    | file | sites fixed |
+    |---|---|
+    | InflationRestriction | 9 |
+    | Tate cluster (Tate, TateChangeOfGroup, TateConnectingReprNeg(Two), TateCohomologyZero) | 12 |
+    | Transfer, ChangeCompat, Corestriction, CorestrictionShapiroCochain | 11 |
+    | Shapiro, ShapiroGlue, ShapiroGlueHomology, TateCorGroupIso | 8 |
+    | ExtensionClassification, ContinuousExtensionClass and 4 small files | 10 |
+    | Deflation | 5 |
+    | total complex and resolutions | 5 |
+    | InflationRestrictionGroupChange, HomologyGroupIso | 2 |
+
+  - **New API lemmas:** `secFun_apply`, `NormalizedCocycle.Extension.extensionOfCocycle_rightHom_apply`,
+    `contCochainElt_apply` and `normCoinvariantsToInvariants_coinvariantsMk`.
+  - **One local tag.** In `FiniteRepZeroModelTate`:
+    `attribute [local implicit_reducible] CochainComplex.ConnectData.cochainComplex
+    CochainComplex.ConnectData.X`. A `have` statement there equates differentials across the
+    `ConnectData` spelling.
+  - **`erw` inside definitions.** 8 calls (16 rewrites) demoted. Each passes the flag-on check; the
+    goal after it is identical, or both versions close it; and every constant of the module keeps
+    its value hash. `SubtypeBarComparison.barCmp` is entangled with its flag, so it stays.
+- **One accepted hash change.** Two fixes in `TateConnectingReprNeg` edit a proof that sits inside a
+  lemma statement: the membership proof of a subtype literal. That changes the raw type hash of
+  `…moduleCatHomologyClass` and `…_liftCycles`. Their proof-erased type hashes are identical, so the
+  statements agree up to proof irrelevance and no caller can tell. This is the only hash change
+  accepted anywhere in these campaigns.
+- **Not fixed (13), and why:**
+  - **Tate `tateCoker0Iso_pi`:** it needs Mathlib's `Representation.Coinvariants` machinery tagged
+    upstream.
+  - **Deflation l.2655/4013:** they work only with `dsimp -index only [...]`, a simp setting used
+    nowhere else. It is held for Edison's decision. l.2655 also has a flag-free 15-step `rw` chain;
+    l.4013 has none within its heartbeat budget.
+  - **ShapiroGlue l.900 / ShapiroGlueHomology l.110:** a later `rw` fails flag-on in both versions,
+    and the goal hashes before it differ.
+  - **CompleteResolutionRestrictedLift l.384:** a local `LinearMap.ofClass` tag is not enough.
+  - **CompleteStandardHomIntertwiner `hcomm`:** a local `Representation.trivial` tag fixes the
+    statement but not its `by simp`.
+  - **TotalComplexAssembly l.1132:** it needs `augmentedRow` tagged, which another section
+    deliberately makes irreducible.
+  - **CompleteResolutionTateBridge l.799, SubtypeBarComparison l.117, CompleteResolutionComparisonExplicit
+    l.177, CompleteResolutionSeamExact l.86:** these reach Mathlib's standard-complex internals
+    (`classifyingSpaceUniversalCover`, `Action.ofMulAction`, `LinearMap.ofClass`).
+  - **InflationRestriction l.1286:** the final review refuted its fix (next bullet).
+- **The review caught a moved seam.** At InflationRestriction l.1286, the fix
+  `dsimp only [tgInfComplex, ModuleCat.hom_ofHom]` passed `with_implicit`. But `ModuleCat.hom_ofHom`
+  never fired there: the coercion is `ConcreteCategory.hom`. The goal kept a different form, and the
+  next, pre-existing `change` now needed four constants instead of one. The probe showed this. The
+  original `change` is restored.
+- **Verification.**
+  - Seven fixing agents, then a second round with rebuild rights for the cross-file lemmas, then
+    three independent reviewers: 73 of 74 hunks confirmed.
+  - Cold build green; 2 warnings (the deliberate `sorry`s).
+  - Whole-tree `Expr` hash: 0 value changes; 2 type changes, both the statement-internal proofs
+    above; 5 new constants (the 4 lemmas and one generated `congr_simp`).
+- **Pre-existing debt the agents noted next to their edits** (not touched):
+  - `have … := rfl` consumed by `rw`/`erw` in Transfer (`hDG`/`hDH`), Tate
+    (`natCard_ker_normCoinvariants_eq`), ChangeCompat (`conj_zero_eq_id_of_mem`), Shapiro (`hsymm`) and
+    CompleteResolutionTateBridge (`hneg`/`hpos`);
+  - default-level `fin_cases … rfl` in Corestriction's `corCochain_one_apply`.
+
+### C21. Kernel cost won back in ShapiroGlue, Shapiro and CorestrictionResolutionMap (2026-09-27)
+
+Edison, on the build-time audit ("so can you fix them?"), then "allow" for the one definition-body change.
+
+- **Why.** Cold builds of 13 commits from the port (`4743cf6`) to `d05b0f4` (3–6 runs each) showed
+  CPU down ~20 % but wall time up ~13 % (178 s → 201 s). Wall time is the import-graph critical path,
+  and two upstream changes had made files on it slower, both as kernel time spent on defeq between two
+  spellings of one object. Each was bisected and then reproduced by an independent agent:
+  - **Lean `v4.34.0-rc1` → `rc2`** (Mathlib `85e3a25e00`, #43012; attributed by elimination to
+    lean4#14806, which removed the kernel's union-find defeq cache): `ShapiroGlue` 11 → 42 s. Steps that
+    equate the `Ext` / `linearYoneda` / `leftDerived` spelling with the `linearYonedaObj` / `isoExt` /
+    `ofHom` spelling now re-derive the Hom-module operations at every occurrence. Mathlib #42599
+    (flattened `Monoid`) added 2–9 % more kernel time to the same declarations.
+  - **Mathlib #40156** (`be629e7a12`, `SubmonoidClass.toMonoid` lost `priority := 75`): `Shapiro`
+    30 → 58 s. `Monoid ↥H` now takes the `SubmonoidClass` path while `[Group H]` lemmas instantiated at
+    `↥H` keep `Subgroup.toGroup`; the kernel reconciles them by unfolding `Rep k ↥H`'s hom-group structure.
+- **Rules.** Statements unchanged (type hash of every constant); Part I's clean standard for every
+  changed step; no new `set_option`, `change`, `show`, `erw` or restating `have`; local
+  `implicit_reducible` tags only as the last resort, each shown necessary by leave-one-out. One
+  owner-approved exception: the body of the def `extδ`.
+- **Method.** Five fixers in separate clones, one per region (§17), each followed by an independent
+  skeptic that re-measured every heartbeat claim, redid the `with_implicit` tests and rebuilt a reviewed
+  file with only the accepted changes; then one integration, a whole-tree `Expr` hash and timed builds.
+  All six results were accepted in full.
+- **Result (kernel khb, before → after).**
+
+  | declaration | file | kernel |
+  |---|---|---|
+  | `projRes_isoExt_inv_naturality` | ShapiroGlue | 101.9k → 0.2k |
+  | `isoExt_inv_naturality_general` | ShapiroGlue | 91.4k → 1.0k |
+  | `map_subtype_eq_glue` | ShapiroGlue | 35.7k → 2.1k |
+  | `isoExt_inv_extδ` (+ `_assoc`) | ShapiroGlue | 55.7k → 44.1k |
+  | `extδ` (def) | ShapiroGlue | 19.3k → 16.9k |
+  | `groupCohomologyIso_barResolution_hom` | ShapiroGlue | 17.1k → 8.2k |
+  | `groupCohomologyIsoExt_inv_naturality'` | ShapiroGlue | 15.4k → 0.2k |
+  | `groupCohomologyIso_inv_naturality_general` | ShapiroGlue | 15.9k → 0.3k |
+  | `groupCohomologyIsoExt_inv_extδ` | Shapiro | 147.2k → 62.5k |
+  | `isoExt_inv_naturality` | Shapiro | 119.5k → 40.2k |
+  | `groupCohomologyIso_inv_extδ` | Shapiro | 62.6k → 6.2k |
+  | `groupCohomologyIso_inv_naturality` | Shapiro | 55.7k → 0.4k |
+  | `groupCohomologyIso_hom_eq_corBarTauPrecomp` | CorestrictionResolutionMap | 56.2k → 3.8k |
+
+  - Module kernel sums: ShapiroGlue 370.6k → 110.8k, Shapiro 452.1k → 176.4k (total work −68 %, most of it
+    `tateCor_tateSh_eq_succ_of` 304k → 10.6k and `tateCor_tateSh_eq_pred_aux` 261k → 3.5k of elaboration),
+    CorestrictionResolutionMap 59.5k → 7.5k.
+  - Cold `lake build`, median of 3 alternating runs on an idle machine: **203.7 s → 131.0 s wall**,
+    user CPU 1328 s → 1209 s; module times ShapiroGlue 51 → 18 s, Shapiro 59 → 24 s,
+    CorestrictionResolutionMap 9.4 → 3.9 s. That is also below the port's 178 s.
+- **Techniques that did the work.**
+  - One general lemma, `isoExt_inv_naturality_linear`, proved once over an abstract `R`-linear abelian
+    category, where the two spellings are cheap to compare; the `Rep` statements become one-line
+    applications (`projRes_isoExt_inv_naturality` is `isoExt_inv_naturality_general P f n`).
+  - Equation-lemma helpers `groupCohomologyIsoExt_eq_trans` / `groupCohomologyIso_eq_trans`, used instead
+    of rewriting with Mathlib's definitions, whose bodies carry abstracted instance proofs.
+  - In `Shapiro`, reuse of the `[Group H]` lemmas of ShapiroGlue at `P := shRes H`, and a bar-resolution
+    proof of `groupCohomologyIso_inv_extδ` that never builds an `Ext` object.
+  - In `extδ`, the `Rel` argument `rfl` became `(by simp)`: the `rfl` spelled `n + 1` through
+    `ComplexShape.up` unlike the declared type, costing one kernel `Ext` comparison per unfolding.
+  - Elaboration: `rw` chains instead of `Eq.trans`/`congrArg`/`calc` ladders; statements elaborated
+    without an expected type where that avoided unfolding `≫`; `Rep.coind.{u, u, u, u}` pinned so no
+    postponed `max ?v u =?= u` constraint switches off defeq caching (the spare-universe trap).
+- **Debt removed on the way.** 8 `respectTransparency` flags (4 per file), both `maxHeartbeats 400000`
+  in Shapiro, 6 `erw` (2 + 4), 5 default-level `change`/`show` and a `calc`, and the duplicated
+  30.9M-heartbeat `fact1 := rfl`.
+- **Added, for review.** Last-resort local tags, each necessary by leave-one-out and none leaking out of
+  its file: `section IsoExtNaturalityLinear` (6: `Ext`, `HomologicalComplex.homologyFunctor`,
+  `ComplexShape.up`/`down`/`up'`/`down'`); `attribute [local implicit_reducible] Rep.barResolution in` and
+  `… shResLinYonedaFunctor in` (each replacing a flag); `section δSquares` in Shapiro (5: `groupCohomology`,
+  `groupCohomology.cochainsFunctor`, `Rep.barResolution`, `resLinYonedaFunctor`, `shResLinYonedaFunctor`;
+  `groupCohomologyIsoExt_inv_extδ` itself needs only the last). New helpers:
+  `groupCohomologyIsoExt_eq_trans`, `groupCohomologyIso_eq_trans`, `isoExt_inv_naturality_linear`,
+  `epi_tateδ_of_isZero`, `groupCohomologyIso_hom_eq_barResolution`.
+- **Coupling to know about.** `isoExt_inv_naturality_linear` also relies on the file-level tags
+  `ChainComplex.linearYonedaObj` and `HomologicalComplex.unopFunctor` (ShapiroGlue's attribute line after
+  the `variable` block). If that line changes, move those two into the lemma's section.
+- **Verification.** Whole-tree `Expr` hash: every one of the 3859 existing types identical; the only value
+  change is `extδ`; additions are the helpers and generated lemmas. Cold build green with exactly the 2
+  deliberate `sorry` warnings, in the integration clone, in all six timed runs and in the owner's tree.
+- **Left, with reasons.**
+  - Statement floors from #40156: `groupCohomologyIsoExt_inv_naturality` (31.2k kernel for its statement
+    alone), `groupCohomologyIsoExt_inv_extδ` (30.5k), `isoExt_inv_naturality` (12.7k) mix both `Monoid ↥H`
+    paths in the statement itself. Removing that needs a statement change or restoring
+    `attribute [instance 75]` on the six `(Add)SubmonoidClass` instances CFT-wide, which removed 99.7 % of
+    Shapiro's #40156 growth in a test; a global instance-priority change is the owner's call.
+  - Pre-existing debt next to the edits: `hL := rfl` in `isoExt_inv_naturality_general` (default-level,
+    now passed as an argument); the restated `hSh` in `corSh_comm_δ`; the flag, `erw` and terminal `rfl`
+    of `groupCohomologyIso_barResolution_hom`.
+  - Untouched regressed modules off the critical path: `DimensionShift`, `StandardResolution`,
+    `CorestrictionResolution`, `Deflation`.
+
 ## D. Infrastructure
 
 - **`CFT/ForMathlib/` — staging for Mathlib-bound declarations** (2026-08-30). A module there
@@ -1483,6 +2693,128 @@ for. Each of the three shortcuts felt like an implementation detail.
   downstream is allowed to claim "clean".
 - **Match processes by the binary's path, never by a substring that also appears in the
   command doing the matching**; check `pgrep -a` output before trusting a zero.
+
+### F11. A harness regex that could not see coded errors (2026-09-25)
+
+The leave-one-out harness for §C16's `implicit_reducible` candidates counted errors per variant
+with a regex on `error: `. The first candidates for `ind` were misspelt, so their `attribute`
+lines raised `error(lean.unknownIdentifier): …`. The regex did not count those errors, so the
+tagged variants looked identical to the untagged baseline, and the tags were recorded as
+"useless". The real verdict came only when the output was read by hand.
+
+**Why:** Lean now prints most errors with a code, `error(lean.<code>):`. The pattern was written
+against the old shape, and the harness was never shown an input that it should reject.
+
+**Rule** (Part I §4): count diagnostics by `severity` from `--json`, or match
+`error(\([^)]*\))?:`. Validate every new harness on one known-bad input before it judges
+anything. That is §2.4 again, applied to a twenty-line script instead of a tool.
+
+### F12. Delegated agents and the owner's tree (2026-09-25)
+
+The §C16 workflows ran their subagents with a shell that starts in `/home/edison/CFT_clean`
+(Edison's tree, with 16 uncommitted files) and returns there before every call. Two things
+followed:
+- **Relative paths.** Any relative path or bare `git` command lands in Edison's repo, not in the
+  experiment clone. Nothing of Edison's was lost. The protection was a PATH RULE added to every
+  task prompt after the fact ("every command starts with `cd /home/edison/.cache/cft-dual &&` or
+  uses absolute paths"). Nothing enforced it.
+- **A misread status report.** One auditor reported that untracked files (`DSX_audit_1.lean`,
+  `VerifyAxioms.lean`) "briefly appeared" in Edison's tree and vanished seconds later. They were
+  sibling agents' probe files in the *clone*. The report came from one concatenated `git status`
+  output covering both trees, attributed to one of them.
+
+Separately, parallel verifiers wrote probe files (`DSX_gen_*`, `DSX_fa_*`, `VerifyZ*.lean`) into
+the shared clone. Several "tree is clean" verdicts therefore had to carry a caveat about files
+nobody owned.
+
+**Why:** the isolation was a convention in prose, repeated per prompt, and the reports named no
+tree.
+
+**Rule** (Part I §3.2): experimental work happens in a clone, and delegated commands name it by
+absolute path. Probes live in each agent's own scratch directory and compile with
+`lake env lean --root=<scratch>`. This works against the clone's oleans; the §C16 signature
+tables were produced that way, with an overlay olean directory placed first on `LEAN_PATH` for
+the old versions. A cleanliness claim is `git -C <tree> status --short` for exactly one tree.
+
+### F13. The progress cron, again (2026-09-25)
+
+During the §C16 workflows, Edison asked twice, "where is the progress report?". The 3-minute
+reports had been scheduled with a cron job, which is exactly what §F4 had already shown does not
+deliver. In the VSCode session it is worse than §F4 found: the cron never fires at all, idle or
+not, and never wakes the agent.
+
+**Why it recurred:** Part I §6 already said to prefer a `Monitor`, but in the soft form "prefer X",
+and the one-line index entry for the standing progress-report instruction still said "arm a
+`*/3 * * * *` cron". The instruction that fired at the moment of launching work was the stale
+one-liner, not the rule. This is the §F8 pattern: knowledge filed where it does not fire.
+
+**Rule** (Part I §6, now imperative): no cron for progress reports. Arm a `Monitor` that emits
+events and a 180 s heartbeat, confirm the first tick, and stop it at the end. When a rule changes,
+fix every short form of it (index lines, summaries) in the same turn.
+
+### F14. §9 trap 2, a third time, copied from a repo tool (2026-09-26)
+
+For §C18 I wrote `flagscope.py`, a helper that reports whether a declaration carries
+`respectTransparency false`. Its walk up the modifier stack was copied from
+`dashboard/tools/hbprof.py`'s `stack_start`. That function checked a leading `--` before a trailing
+`-/`, which is exactly §9 trap 2 and the §F8 failure.
+
+What went wrong:
+- On declarations whose docstring ends in `-- blueprint.tex … -/`, the walk stopped inside the
+  docstring and reported "unflagged".
+- 3 CompleteStandardHomIntertwiner/Induced declarations and 9 of Shapiro's candidate declarations
+  were misreported, so the flag-on test (Part II §8) would have been skipped for them.
+- A reviewer who read the stacks by hand caught it. The Shapiro tester was told mid-run.
+- `hbprof.py` itself had the same defect. Its profiler lines would have landed inside such
+  docstrings.
+
+**Why:** §F8's rule ("the guard belongs in the tool") had been applied to the tools that were
+written then. `hbprof.py` came later and was never checked against §9. Copying it copied the bug.
+
+**Rule:**
+- `hbprof.py` now checks `-/` first, with a comment citing §9.
+- Before a helper that parses Lean structure is given to agents, run it against a hand-read sample
+  that includes a `-- blueprint.tex … -/` docstring tail (§2.4).
+- Copying a walker counts as writing one: check it against §9 first.
+
+### F15. A sweep that counted docstring prose as tactics (2026-09-26)
+
+§C19's `change` sweep found candidate sites with a line-start regex: an optional `·`, then `change`
+or `show`. Four docstring lines begin with the word "change" ("change of resolution…", "change of
+coordinates…"). They matched, so did their deletions, and so did the re-insertion demo: inside a
+docstring, `with_implicit change …` is still just prose. The sweep proposed deleting 4 lines of
+documentation. The adversarial reviewers caught all 4 before anything was applied.
+
+**Why:** the scanner reasoned about lines, not tokens. The repo already has a comment masker in
+`dashboard/generate.py`, and §9 trap 4 records the same class of bug (`/-` in prose). The sweep was
+a scratch script and did not use the masker.
+
+**Rule** (Part I §4, §2.4): a scanner that looks for Lean syntax masks comments and docstrings
+first, with the repo's masker. Before it judges anything, run it on a sample file that has a
+docstring line starting with a tactic keyword.
+
+### F16. A bump's warnings hidden by baseline-relative checks (2026-09-26)
+
+The README and the CI notes say the cold build has two warnings, the two deliberate `sorry`s. It
+had 71. The other 69 were `linter.style.header`: "The module doc-string for a file should be the
+first command after the imports". Each of 69 files had `attribute [local instance]
+Fintype.ofFinite` between its imports and its `/-! … -/` block. That layout dates from the port
+(2026-08-16) and was fine then. Mathlib #40347 (2026-09-01) reimplemented the header linter, and
+the new version flags it. The warnings arrived with the `2ff8073df3` bump on 2026-09-14, whose
+milestone note says "counts flat": true for debt, silent about warnings.
+
+For 12 days nobody saw them. Every check that day and after compared warnings with the previous
+build. §C18's, §B3's and §C19's cold builds all reported "identical to the baseline (71)", and each
+was right, because the baseline already contained the regression.
+
+**Fix.** Move each module docstring directly under the imports, with the attribute line and its
+explaining comments right after it. A script did this for all 69 files, building each output from a
+frozen copy of the original and refusing any preamble other than blank lines, `--` comments and one
+`attribute`. Cold build: 71 → 2 warnings, no new ones. `Expr` hashes of all 3854 declarations are
+unchanged. A per-file `lake env lean` check cannot see this linter; only `lake build` reports it.
+
+**Rule** (Part I §4): after a bump, account for every warning by message against the documented
+target. "Same as last time" is not a check when last time was already wrong.
 
 ---
 

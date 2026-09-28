@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.Shapiro
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: ℤ→ℕ positive-degree reindex of `homologyMap (Theta)`
 
@@ -36,6 +34,8 @@ This is the exact analog of `tateComplexStandardHomIso_hom_homologyMap_reindex`
 * `ThetaDualStd H B` — the negative-degree part of `Theta H B`.
 * `homologyMap_Theta_reindex` — the ℤ→ℕ positive-degree reindex compatibility.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Opposite
 

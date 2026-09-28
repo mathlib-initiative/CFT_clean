@@ -90,8 +90,10 @@ noncomputable def tateComplexScZeroIso (A : Rep k G) :
         = Rep.tateNorm A ≫ (cochainsIso₀ A).hom
       simp [Rep.tateNorm])
     (by
-      change (cochainsIso₀ A).hom ≫ groupCohomology.d₀₁ A
-        = (inhomogeneousCochains A).d 0 1 ≫ (cochainsIso₁ A).hom
+      dsimp only [normShortComplexZero, HomologicalComplex.sc',
+        HomologicalComplex.shortComplexFunctor', tateComplex,
+        CochainComplex.ConnectData.cochainComplex, CochainComplex.ConnectData.d_zero_one,
+        CochainComplex.ConnectData.X_zero]
       exact comp_d₀₁_eq A)
 
 omit [Fintype G] in

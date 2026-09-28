@@ -11,10 +11,6 @@ import CFT.Foundations.StandardResolution
 import CFT.Foundations.CompleteResolution
 import Mathlib.RepresentationTheory.Homological.Resolution
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: contractibility of the complete standard resolution
 
@@ -43,6 +39,10 @@ The two half homotopy-equivalences fed to the abstract lemma are:
 matched at the norm seam `∂₀ = ε ≫ μ` via `d_zero_negOne_eq` together with the
 identification `completeCoseam = standardAug (trivial)` proved below.
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory MonoidalCategory MonoidalClosed
 

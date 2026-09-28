@@ -13,10 +13,6 @@ import Mathlib.Algebra.Homology.Additive
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import Mathlib.CategoryTheory.Preadditive.Projective.Internal
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the norm-induced chain map `N_{G/H}` on the fixed-point complex of `X^•`
 
@@ -48,6 +44,10 @@ resolution `X^•(G, A)` (built in `CFT/Foundations/StandardResolution.lean`):
 * `Rep.invariantsFunctor`, `Rep.resFunctor`, `Functor.mapHomologicalComplex`,
   `NatTrans.mapHomologicalComplex`, `HomologicalComplex.homologyMap` (Mathlib).
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 
@@ -340,7 +340,7 @@ variable (H : Subgroup G)
 `standardCochain_termwise_shortExact` gives the termwise short-exactness for the
 restricted resolution used by the `H`-side `AcyclicResolutionSES`.  The maps are the
 degree-`m` components of `standardCochainMapRes H` on `T.f` / `T.g`.  Restriction is
-exact (`preservesFiniteLimits_resFunctor` / `preservesFiniteColimits_resFunctor`),
+exact (Mathlib's `Rep.instPreservesLimitsResFunctor` / `Rep.instPreservesColimitsResFunctor`),
 so `ShortComplex.ShortExact.map_of_exact` applies. -/
 theorem standardCochain_termwise_shortExact_res (hT : T.ShortExact) (m : ℕ) :
     (ShortComplex.mk ((standardCochainMapRes H T.f).f m) ((standardCochainMapRes H T.g).f m)
@@ -455,8 +455,6 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
   change A.ρ g (φ (X.ρ g⁻¹ (MonoidAlgebra.single (pk σ w) 1))) = _
   have hXρ : X.ρ g⁻¹ (MonoidAlgebra.single (pk σ w) 1)
       = MonoidAlgebra.single (pk (g⁻¹ * σ) w) 1 := by
-    change (Representation.ofMulAction k G (Fin (m + 1) → G)) g⁻¹
-        (MonoidAlgebra.single (pk σ w) 1) = _
     rw [Representation.ofMulAction_single, hidx]
   rw [hXρ]
   -- RHS: `indRep W g (E φ) σ w = A.ρ g ((E φ) (g⁻¹σ) w) = A.ρ g (φ (single (pk (g⁻¹σ) w) 1))`.
@@ -564,8 +562,8 @@ underlying complex is `X^•(G, A)` restricted along `H.subtype` via the exact
 functor `Rep.resFunctor H.subtype`, whose honest `G`-exactness data are
 transported along that functor: restriction preserves `Mono`,
 `ShortComplex.Exact` and `ExactAt` because it preserves finite limits and
-colimits (`preservesFiniteLimits_resFunctor`,
-`preservesFiniteColimits_resFunctor` of `DimensionShift.lean`), hence homology
+colimits (Mathlib's `Rep.instPreservesLimitsResFunctor`,
+`Rep.instPreservesColimitsResFunctor`), hence homology
 (`Functor.preservesHomologyOfExact`). -/
 
 -- Transport of `ExactAt` along a homology-preserving functor.
@@ -1038,13 +1036,6 @@ theorem resHShiftUp_δ_naturality (n : ℕ) :
   (resHShiftUpAcyclicResolutionSES A H).δ_naturality n
 
 -- blueprint.tex foundations:cor ("Build" remark: norm-side fixed-point δ-square)
-set_option maxHeartbeats 600000 in
--- The morphism-of-short-complexes elaboration and the `δ_naturality` application pass
--- through several `mapHomologicalComplex`/functor-composition defeq checks that exceed
--- the default budget. Measured (hygiene-heartbeats-27-3, full-module rebuild): times
--- out at 400000 (`whnf` timeout at the δ-square assembly), passes at 600000; lowered
--- from the former 800000 to this measured minimum. No transport-API bridge
--- (`tasks/sources/TRANSPORT-API.md`) covers this mixed-functor `whnf`.
 /-- **Fixed-point-side δ-compatibility of the norm homology map.**  The termwise
 norm chain map `standardNormChainMap` is a morphism of the two fixed-point short
 exact sequences of resolutions (the `resFunctor`/invariants image of the
@@ -1196,13 +1187,9 @@ theorem standardNormCohomologyMap_comm_δ_hG (n : ℕ) :
             (Category.comp_id _)
   exact e2.trans tail
 
-set_option maxHeartbeats 400000 in
 -- The term-mode assembly pastes three bridge lemmas across the H/mid/G
 -- acyclic-resolution isos whose defeq closure (`resFunctor`∘invariants tower) is
--- expensive; `local irreducible` on the two resolutions bounds `whnf`. Measured
--- (hygiene-heartbeats-27-3, full-module rebuild): times out at the 200000 default,
--- passes at 400000; lowered from the former 800000 to the 400000 policy threshold
--- (no justification required at or below 400000).
+-- expensive; `local irreducible` on the two resolutions bounds `whnf`.
 attribute [local irreducible] resHAcyclicResolution stdAcyclicResolution in
 set_option backward.isDefEq.respectTransparency false in
 /-- **δ-compatibility of the norm-induced map.** The norm-side map

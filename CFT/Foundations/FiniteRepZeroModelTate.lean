@@ -6,10 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.FiniteRepZeroModelCochain
 import CFT.Foundations.Tate
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: cross-universe Tate-complex `LinearEquiv` and Tate-cohomology transfer
 for the Type-0 `ℤ`-model (Deliverables B (Tate) + C (Tate) + final bundle)
@@ -42,6 +38,14 @@ so the `k → ℤ` and universe transfer combine as in the cochain case.
 Deliverables B (Tate) + C (Tate) + final bundle of
 `class-formations-un-residual-source-layer-cohtrivial-1-1-3-2`.
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
+-- `tateComplex` is assembled with `CochainComplex.ConnectData`; unfolding it at implicit
+-- transparency lets its `Int.negSucc`-indexed differentials meet the chain-level ones.
+attribute [local implicit_reducible] CochainComplex.ConnectData.cochainComplex
+  CochainComplex.ConnectData.X
 
 open CategoryTheory CategoryTheory.Limits groupCohomology groupHomology
 
@@ -148,8 +152,6 @@ lemma chainCarrierEquiv_comm_d (n : ℕ)
         map_zsmul, chainCarrierEquiv_single]
       congr 2
       -- the reindexed `contractNth` argument transports along the monoid hom
-      change (⇑((modelGroupEquiv Γ).subgroupMap H)) ∘ (Fin.contractNth j (· * ·) g)
-         = Fin.contractNth j (· * ·) ((⇑((modelGroupEquiv Γ).subgroupMap H)) ∘ g)
       exact Fin.comp_contractNth (· * ·) (· * ·)
         (fun x y => map_mul ((modelGroupEquiv Γ).subgroupMap H) x y) j g
 
@@ -188,7 +190,7 @@ lemma tateNorm_comm (x : (inhomogeneousChains (Rep.res H.subtype A)).X 0) :
     exact (map_zero _).symm
   | add p q hp hq =>
     rw [map_add]
-    erw [map_add]
+    rw [map_add]
     rw [map_add, map_add, hp, hq]
   | single g a =>
     funext g₀
@@ -266,9 +268,6 @@ theorem isZero_tateCohomology_model_iff (n : ℤ) :
           have hsrc : (tateComplex (Rep.res H.subtype A)).d (-((m : ℤ) + 2)) (-((m : ℤ) + 1))
               = inhomogeneousChains.d (Rep.res H.subtype A) m := by
             simp only [tateComplex_d_neg, ChainComplex.of_d]
-          change (((ModuleCat.restrictScalars (algebraMap ℤ k)).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj (tateComplex (Rep.res H.subtype A))).d
-                (-((m : ℤ) + 2)) (-((m : ℤ) + 1)) = _
           rw [hCd]; exact congrArg _ hsrc
         have hd₀ : (tateComplex (Rep.res (modelSubgroup H).subtype (ModelRep A))).d
                 (Int.negSucc (m + 1)) (Int.negSucc (m + 1) + 1)

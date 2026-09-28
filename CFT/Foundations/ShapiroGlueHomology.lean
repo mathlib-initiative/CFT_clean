@@ -99,11 +99,8 @@ theorem barResolution_homologyπ_comp_groupHomologyIso_inv_H0Iso (A : Rep k G) :
       = HomologicalComplex.homologyMap (groupHomology.inhomogeneousChainsIso A).inv 0 := by
     apply (cancel_epi (groupHomologyIso A 0 (Rep.barResolution k G)).hom).1
     rw [Iso.hom_inv_id, groupHomologyIso_barResolution_hom]
-    change 𝟙 (groupHomology A 0)
-      = HomologicalComplex.homologyMap (groupHomology.inhomogeneousChainsIso A).hom 0 ≫
-          HomologicalComplex.homologyMap (groupHomology.inhomogeneousChainsIso A).inv 0
+    unfold groupHomology Rep.barResolution
     rw [← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id, HomologicalComplex.homologyMap_id]
-    rfl
   rw [hinv, ← Category.assoc]
   -- Realign the bar complex to `barComplex k G` (defeq to `(barResolution k G).complex`) so the
   -- `homologyπ_naturality` square with `inhomogeneousChainsIso` type-checks.

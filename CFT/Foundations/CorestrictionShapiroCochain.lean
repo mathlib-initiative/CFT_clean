@@ -7,8 +7,6 @@ import CFT.Foundations.Shapiro
 import CFT.Foundations.TateChangeOfGroup
 import CFT.Foundations.Corestriction
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the strict pointwise value of Shapiro-inverse-then-trace
 
@@ -50,6 +48,8 @@ it; this module imports both.
 
 Blueprint: `foundations:tate-cor-res` (Prop. 1.20).
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Finsupp groupCohomology Rep Representation
 
@@ -138,7 +138,8 @@ theorem coindResShapiroCochain_summand_congr (A : Rep k G) (H : Subgroup G) (n :
   have hcomm : f.hom (Finsupp.single σ (MonoidAlgebra.single (((t : H) : G) * c) (1 : k)))
       = A.ρ ((t : H) : G) (f.hom (Finsupp.single σ (MonoidAlgebra.single c (1 : k)))) := by
     have hc := Rep.hom_comm_apply f t (Finsupp.single σ (MonoidAlgebra.single c (1 : k)))
-    erw [Rep.coe_res_obj_ρ', Rep.coe_res_obj_ρ', free_single_single] at hc
+    rw [Rep.coe_res_obj_ρ'] at hc; erw [Rep.coe_res_obj_ρ', free_single_single] at hc
+    rw [Subgroup.coe_subtype] at hc
     exact hc
   rw [← htc, hcomm, mul_inv_rev, map_mul, Module.End.mul_apply,
     ← Module.End.mul_apply, ← map_mul]
@@ -173,7 +174,6 @@ theorem coindResShapiroCochain_apply (A : Rep k G) (H : Subgroup G)
     (QuotientGroup.quotientRightRelEquivQuotientLeftRel H).symm with he
   have heq : ∀ q : G ⧸ H, e q = Quotient.mk'' ((q.out : G)⁻¹) := by
     intro q
-    change (QuotientGroup.quotientRightRelEquivQuotientLeftRel H).symm q = _
     conv_lhs => rw [← Quotient.out_eq' q]
     rfl
   -- pin `Fintype (G ⧸ H)` to `ofFinite` so `sum_equiv`'s `Finset.univ` matches the

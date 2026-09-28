@@ -268,7 +268,6 @@ theorem corHomNorm_barGen (f : Rep.res H.subtype barZero ⟶ Rep.res H.subtype A
   rw [corHomNorm_hom_apply, corHomNormLin_apply]
   refine Finset.sum_congr rfl fun q _ => ?_
   congr 2
-  change (barZero.ρ (rep q)) barGen = _
   rw [barGen, Representation.free_single_single, mul_one]
 
 include hrep in

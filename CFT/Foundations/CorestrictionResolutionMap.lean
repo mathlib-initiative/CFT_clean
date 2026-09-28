@@ -179,8 +179,6 @@ theorem corResolutionMap_eq_corCochainMap' :
     have hρ : ((Rep.barComplex k G).X i).ρ (rep q)
             (Finsupp.single τ (MonoidAlgebra.single 1 1))
           = Finsupp.single τ (MonoidAlgebra.single (rep q) 1) := by
-      change (Rep.free k G (Fin i → G)).ρ (rep q)
-          (Finsupp.single τ (MonoidAlgebra.single 1 1)) = _
       rw [Representation.free_single_single]; simp
     rw [hρ, Rep.comp_apply, corBarComponent_hom_single, hw, evalH]
   calc
@@ -260,6 +258,36 @@ section GroupCohomologyIsoComparison
 
 open groupCohomology
 
+-- blueprint.tex foundations:shapiro (Prop. 1.13) — resolution independence of the comparison
+/-- **Resolution change for `groupCohomologyIso`, forward direction.**  For a group `H'`,
+coefficients `B : Rep k H'`, a projective resolution `P` of the trivial representation,
+and chain maps `φ : P.complex ⟶ (barResolution k H').complex` and
+`ψ : (barResolution k H').complex ⟶ P.complex` that both lift `𝟙` on the trivial module,
+the forward comparison isomorphism for `P` is the one for the bar resolution followed by
+`homologyMap` of the precomposition chain map `linYonedaPrecomp φ`.
+
+This is the `hom` counterpart of `groupCohomologyIso_inv_eq_barResolution`, obtained by
+inverting it: by `isoExt_comparison_eq_homologyMap`, the `homologyMap`s of
+`linYonedaPrecomp φ` and `linYonedaPrecomp ψ` are mutually inverse composites of the
+`isoExt` comparisons. -/
+theorem groupCohomologyIso_hom_eq_barResolution {H' : Type u} [Group H'] (B : Rep k H')
+    (P : ProjectiveResolution (Rep.trivial k H' k))
+    (φ : P.complex ⟶ (Rep.barResolution k H').complex)
+    (comm : φ.f 0 ≫ (Rep.barResolution k H').π.f 0 = P.π.f 0)
+    (ψ : (Rep.barResolution k H').complex ⟶ P.complex)
+    (hψ : ψ.f 0 ≫ P.π.f 0 = (Rep.barResolution k H').π.f 0) (n : ℕ) :
+    (groupCohomologyIso B n P).hom =
+      (groupCohomologyIso B n (Rep.barResolution k H')).hom ≫
+        HomologicalComplex.homologyMap
+          (linYonedaPrecomp (R := k) P (Rep.barResolution k H') φ B) n := by
+  -- Going through `groupCohomologyIso_inv_eq_barResolution` keeps the kernel check small:
+  -- unfolding `groupCohomologyIso` here instead costs about 20 times as much kernel work.
+  rw [← cancel_mono (groupCohomologyIso B n P).inv, Iso.hom_inv_id,
+    groupCohomologyIso_inv_eq_barResolution B P ψ hψ n,
+    ← isoExt_comparison_eq_homologyMap (R := k) P (Rep.barResolution k H') φ comm B n,
+    ← isoExt_comparison_eq_homologyMap (R := k) (Rep.barResolution k H') P ψ hψ B n]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id]
+
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) / foundations:shapiro (Prop. 1.13)
 omit [Fintype (G ⧸ H)] in
 /-- **The comparison half of the Route-A corestriction identity.**  For the
@@ -269,23 +297,20 @@ the forward comparison isomorphism `groupCohomologyIso B n (shRes H)` (identifyi
 by the coset-comparison precomposition chain map
 `Ψ = (inhomogeneousCochainsIso B).hom ≫ corBarTauPrecomp`.
 
-Proof: `groupCohomologyIso = groupCohomologyIsoExt ≪≫ (shRes H).isoExt`, and
-`groupCohomologyIsoExt B n = (isoOfQuasiIsoAt (inhomogeneousCochainsIso B).hom n)
-≪≫ (barResolution.extIso k H B n).symm`.  The `isoOfQuasiIsoAt` hom is
-`homologyMap (inhomogeneousCochainsIso B).hom n`, and the remaining factor
-`(barResolution.extIso k H B n).inv ≫ ((shRes H).isoExt n B).hom` is exactly
-`isoExt_comparison_eq_homologyMap` for the two `H`-projective resolutions
-`shRes H` and `barResolution k ↥H`, along the coset comparison chain map
-`corBarTau` (which lifts `𝟙` on the trivial module, `corBarTau_comp_π`).  Note
-`barResolution.extIso k ↥H B n` is defeq to `(barResolution k ↥H).isoExt n B` and
-`corBarTauPrecomp A H (corRep H) (corRep_spec H)` is defeq to
-`linYonedaPrecomp (shRes H) (barResolution k ↥H) (corBarTau H (corRep H) (corRep_spec H)) B`. -/
+Proof: `groupCohomologyIso_hom_eq_barResolution` changes the resolution from
+`shRes H` to `barResolution k ↥H` along the coset comparison chain map `corBarTau`
+(which lifts `𝟙` on the trivial module, `corBarTau_comp_π`), with the change-of-group
+chain map `barChangeOfGroupChainMap H` as the lift in the other direction, and
+`groupCohomologyIso_barResolution_hom` identifies the bar-resolution factor with
+`homologyMap (inhomogeneousCochainsIso B).hom n`.  What remains is
+`linYonedaPrecomp (shRes H) (barResolution k ↥H) (corBarTau H (corRep H) (corRep_spec H)) B`,
+which is `corBarTauPrecomp A H (corRep H) (corRep_spec H)` once both definitions (and
+`shRes`, `barResolution`) are unfolded. -/
 theorem groupCohomologyIso_hom_eq_corBarTauPrecomp (n : ℕ) :
     (groupCohomologyIso (Rep.res H.subtype A) n (shRes H)).hom
       = HomologicalComplex.homologyMap
           ((groupCohomology.inhomogeneousCochainsIso (Rep.res H.subtype A)).hom
             ≫ corBarTauPrecomp A H (corRep H) (corRep_spec H)) n := by
-  set B := Rep.res H.subtype A with hB
   -- The coset comparison lifts the identity: degree-0 augmentation compatibility.
   have hshRes : (shRes H).π.f 0
       = (Rep.resFunctor H.subtype).map ((Rep.barResolution k G).π.f 0) := by
@@ -296,13 +321,14 @@ theorem groupCohomologyIso_hom_eq_corBarTauPrecomp (n : ℕ) :
   have comm : (corBarTau H (corRep H) (corRep_spec H)).f 0 ≫ (Rep.barResolution k ↥H).π.f 0
       = (shRes H).π.f 0 :=
     (corBarComponent_zero_comp_π H (corRep H) (corRep_spec H)).trans hshRes.symm
-  -- Ext resolution-comparison for `shRes H` vs `barResolution k ↥H` along `corBarTau`.
-  have hcomp := isoExt_comparison_eq_homologyMap (R := k)
-    (shRes H) (Rep.barResolution k ↥H) (corBarTau H (corRep H) (corRep_spec H)) comm B n
-  rw [HomologicalComplex.homologyMap_comp]
-  simp only [groupCohomologyIso, groupCohomologyIsoExt, Iso.trans_hom, 
-    ]
-  exact congr_arg₂ (· ≫ ·) rfl hcomp
+  -- Resolution change `shRes H` → `barResolution k ↥H` along `corBarTau`; the change-of-group
+  -- chain map is the lift the other way.
+  have hcomp := groupCohomologyIso_hom_eq_barResolution (Rep.res H.subtype A) (shRes H)
+    (corBarTau H (corRep H) (corRep_spec H)) comm (barChangeOfGroupChainMap H)
+    (barChangeOfGroupChainMap_lifts_id H) n
+  simp only [hcomp, groupCohomologyIso_barResolution_hom, HomologicalComplex.homologyMap_comp]
+  dsimp only [groupCohomology, shRes, Functor.mapProjectiveResolution, Rep.barResolution,
+    corBarTauPrecomp, linYonedaPrecomp]
 
 end GroupCohomologyIsoComparison
 

@@ -139,15 +139,15 @@ theorem cor_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
     -- The pivotal cancellation, stated with `(hTwoZIsoHOneQModZ ·).inv` in place of `δ`:
     --   δ_H ≫ cor ℤ = cor (ℚ/ℤ) ≫ δ_G.
     have key : (hTwoZIsoHOneQModZ H).inv ≫ cor (Rep.trivial ℤ G ℤ) H 2
-        = cor (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ G).inv := by
+        = cor (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ G).inv :=
       -- `(hTwoZIsoHOneQModZ ·).inv` is defeq to `groupCohomology.δ (qSES_shortExact ·) 1 2 rfl`.
       -- `cor_δ` for `X = qSES G`, `i = 1`, `j = 2` is exactly this, once the H-side δ
-      -- (over the *restricted* SES `resFunctor_map_shortExact H.subtype (qSES_shortExact G)`)
+      -- (over the *restricted* SES `(Rep.shortExact_res H.subtype).2 (qSES_shortExact G)`)
       -- is identified with the δ over `qSES H`.  The two `ShortComplex (Rep ℤ H)`
       -- involved — `(qSES G).map (Rep.resFunctor H.subtype)` and `qSES H` — are defeq
       -- (restriction of a trivial rep is the trivial rep), and `ShortComplex.ShortExact`
       -- is `Prop`-valued, so the two δ's are defeq by proof irrelevance.
-      exact cor_δ (qSES_shortExact G) H 1 2 rfl
+      cor_δ (qSES_shortExact G) H 1 2 rfl
     -- `A = i.hom ≫ B ↔ i.inv ≫ A = B`.
     exact (Iso.inv_comp_eq _).mp key
   -- Take `.hom` and unfold the `toLinearEquiv` bookkeeping.
@@ -339,11 +339,6 @@ theorem corCosetSum_eq_comp_ver {M : Type*} [CommGroup M] (H : Subgroup G)
   unfold Subgroup.leftTransversals.diff
   simp only []
   rw [map_prod]
-  -- Align the transfer product's `Fintype` instance with the ambient one.
-  have huniv : @Finset.univ (G ⧸ H) H.fintypeQuotientOfFiniteIndex
-      = @Finset.univ (G ⧸ H) _ :=
-    congrArg (fun i => @Finset.univ (G ⧸ H) i) (Subsingleton.elim _ _)
-  rw [huniv]
   -- Reindex the transfer product (over `G ⧸ H`) by the coset bijection `e`.
   refine Fintype.prod_equiv e _ _ fun c => ?_
   -- The key coset identity behind the matchup.
@@ -376,8 +371,8 @@ theorem additive_abelianization_hom_ext {M : Type*} [AddCommGroup M]
     apply Abelianization.hom_ext
     refine MonoidHom.ext fun x => ?_
     simp only [MonoidHom.comp_apply]
-    change Multiplicative.ofAdd (φ (Additive.ofMul (Abelianization.of x)))
-      = Multiplicative.ofAdd (ψ (Additive.ofMul (Abelianization.of x)))
+    rw [AddMonoidHom.toMultiplicativeRight_apply_apply,
+      AddMonoidHom.toMultiplicativeRight_apply_apply]
     exact congrArg Multiplicative.ofAdd (h x)
   exact AddMonoidHom.toMultiplicativeRight.injective hm
 
@@ -475,9 +470,6 @@ theorem cor_hOne_eq_precomp_ver (H : Subgroup G) [H.FiniteIndex] [Finite H]
             (Ver G H (Abelianization.of x))) from rfl, ← h1]
   -- Match the two coset sums term by term.
   refine Finset.sum_congr rfl fun c _ => ?_
-  change _ = Multiplicative.toAdd
-      ((homAbelianizationAddEquiv H (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) χ).toMultiplicativeRight
-        (Abelianization.of _))
   rw [show Multiplicative.toAdd
         ((homAbelianizationAddEquiv H (ℚ ⧸ Submodule.span ℤ {(1 : ℚ)}) χ).toMultiplicativeRight
           (Abelianization.of
@@ -520,8 +512,7 @@ composes (`∘ₗ`) with the `CharacterModule.dual` legs — which also present 
 double dual with the default instance — without hitting the
 `AddCommGroup.toIntModule` vs `CharacterModule.instModule` diamond. -/
 private noncomputable def reflAb (X : Type) [AddCommGroup X] [Finite X] :
-    @LinearMap ℤ ℤ _ _ (RingHom.id ℤ) X (CharacterModule (CharacterModule X)) _ _ _
-      (AddCommGroup.toIntModule (CharacterModule (CharacterModule X))) :=
+    X →ₗ[ℤ] CharacterModule (CharacterModule X) :=
   (AddMonoidHom.eval : X →+ CharacterModule (CharacterModule X)).toIntLinearMap
 
 @[simp] private theorem reflAb_apply (X : Type) [AddCommGroup X] [Finite X] (b : X)
@@ -536,15 +527,12 @@ private theorem reflAb_bijective (X : Type) [AddCommGroup X] [Finite X] :
 /-- `reflAb` promoted to a `ℤ`-linear equivalence carrying the default
 (`AddCommGroup.toIntModule`) double-dual module. -/
 private noncomputable def reflAbEquiv (X : Type) [AddCommGroup X] [Finite X] :
-    @LinearEquiv ℤ ℤ _ _ (RingHom.id ℤ) (RingHom.id ℤ) _ _ X
-      (CharacterModule (CharacterModule X)) _ _ _
-      (AddCommGroup.toIntModule (CharacterModule (CharacterModule X))) :=
+    X ≃ₗ[ℤ] CharacterModule (CharacterModule X) :=
   LinearEquiv.ofBijective (reflAb X) (reflAb_bijective X)
 
 /-- Inverse of `reflAb`, presented with the default double-dual module. -/
 private noncomputable def reflAbInv (X : Type) [AddCommGroup X] [Finite X] :
-    @LinearMap ℤ ℤ _ _ (RingHom.id ℤ) (CharacterModule (CharacterModule X)) X _ _
-      (AddCommGroup.toIntModule (CharacterModule (CharacterModule X))) _ :=
+    CharacterModule (CharacterModule X) →ₗ[ℤ] X :=
   (reflAbEquiv X).symm.toLinearMap
 
 @[simp] private theorem reflAbInv_reflAb (X : Type) [AddCommGroup X] [Finite X]
@@ -688,8 +676,10 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
     simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_symm,
       CategoryTheory.Iso.trans_hom, CategoryTheory.Iso.symm_hom,
       LinearEquiv.toModuleIso]
-    erw [ModuleCat.comp_apply, hom_eqToIso_inv_apply]
-    rfl
+    rw [ModuleCat.comp_apply, hom_eqToIso_inv_apply, ConcreteCategory.hom_ofHom,
+      LinearEquiv.coe_coe, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm,
+      CharacterModule.congr, LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap,
+      homToChar]
   have hDH : ∀ y, (hTwoZDualIsoAbelianization ↑H).toLinearEquiv y
       = (characterModuleReflexive (Additive (Abelianization ↑H))).symm
           (CharacterModule.dual
@@ -699,8 +689,9 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
     rw [CategoryTheory.Iso.toLinearEquiv_apply]
     simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_hom,
       LinearEquiv.toModuleIso]
-    erw [ModuleCat.comp_apply, hom_eqToIso_hom_apply]
-    rfl
+    rw [ModuleCat.comp_apply, hom_eqToIso_hom_apply, ConcreteCategory.hom_ofHom,
+      LinearEquiv.coe_coe, LinearEquiv.trans_apply, CharacterModule.congr,
+      LinearEquiv.coe_ofLinearMap, homToChar]
   erw [hDG, hDH]
   rw [LinearEquiv.symm_apply_eq]
   apply CharacterModule.ext
@@ -718,7 +709,7 @@ theorem cor_dual_eq_transfer (H : Subgroup G) [H.FiniteIndex] [Finite H]
     apply (A ≪≫ B).toLinearEquiv.injective
     rw [LinearEquiv.apply_symm_apply, htriso, LinearEquiv.apply_symm_apply,
       LinearEquiv.apply_symm_apply]
-  erw [CharacterModule.dual_apply, CharacterModule.dual_apply, CharacterModule.dual_apply]
+  rw [CharacterModule.dual_apply, CharacterModule.dual_apply]; erw [CharacterModule.dual_apply]
   erw [AddMonoidHom.comp_apply, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply]
   simp only [LinearMap.toAddMonoidHom_coe, LinearMap.comp_apply, LinearEquiv.coe_coe,
     LinearEquiv.trans_apply, LinearEquiv.symm_trans_apply, htriso, htriso_symm,
@@ -1003,8 +994,10 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
     simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_symm,
       CategoryTheory.Iso.trans_hom, CategoryTheory.Iso.symm_hom,
       LinearEquiv.toModuleIso]
-    erw [ModuleCat.comp_apply, hom_eqToIso_inv_apply]
-    rfl
+    rw [ModuleCat.comp_apply, hom_eqToIso_inv_apply, ConcreteCategory.hom_ofHom,
+      LinearEquiv.coe_coe, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm,
+      CharacterModule.congr, LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap,
+      homToChar]
   have hDtgt : ∀ y, (hTwoZDualIsoAbelianization G).toLinearEquiv y
       = (characterModuleReflexive (Additive (Abelianization G))).symm
           (CharacterModule.dual
@@ -1014,8 +1007,9 @@ theorem res_dual_eq_pi (H : Subgroup G) [H.FiniteIndex] [Finite H]
     rw [CategoryTheory.Iso.toLinearEquiv_apply]
     simp only [hTwoZDualIsoAbelianization, CategoryTheory.Iso.trans_hom,
       LinearEquiv.toModuleIso]
-    erw [ModuleCat.comp_apply, hom_eqToIso_hom_apply]
-    rfl
+    rw [ModuleCat.comp_apply, hom_eqToIso_hom_apply, ConcreteCategory.hom_ofHom,
+      LinearEquiv.coe_coe, LinearEquiv.trans_apply, CharacterModule.congr,
+      LinearEquiv.coe_ofLinearMap, homToChar]
   erw [hDsrc, hDtgt]
   rw [LinearEquiv.symm_apply_eq]
   apply CharacterModule.ext

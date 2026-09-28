@@ -12,8 +12,6 @@ import CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel
 import CFT.Foundations.TateCorRestrictedRelabel
 import CFT.Foundations.TateCorHomComplexRelabel
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: naturality of the Tate corestriction under group relabeling
 
@@ -46,6 +44,8 @@ above (subgroup relabeling on the left edge `e'`, ambient relabeling on the righ
 edge `e`); this is the same content as, but the type-correct form of, the square
 displayed in the task description.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Rep Representation
 
@@ -81,7 +81,7 @@ noncomputable def compatiblePairSubCoeffIso (e : G₁ ≃* G₂) {A : Rep k G₁
   hom_inv_id := by
     refine Rep.hom_ext (Representation.IntertwiningMap.ext ?_)
     rw [Rep.hom_comp_toLinearMap]
-    change φ.inv.hom.toLinearMap ∘ₗ φ.hom.hom.toLinearMap = _
+    rw [Rep.homEquiv_symm_apply, Rep.homEquiv_symm_apply, Rep.hom_ofHom, Rep.hom_ofHom]
     have h := congrArg
       (fun t : Rep.res e.toMonoidHom B ⟶ Rep.res e.toMonoidHom B => t.hom.toLinearMap)
       φ.hom_inv_id
@@ -90,7 +90,7 @@ noncomputable def compatiblePairSubCoeffIso (e : G₁ ≃* G₂) {A : Rep k G₁
   inv_hom_id := by
     refine Rep.hom_ext (Representation.IntertwiningMap.ext ?_)
     rw [Rep.hom_comp_toLinearMap]
-    change φ.hom.hom.toLinearMap ∘ₗ φ.inv.hom.toLinearMap = _
+    rw [Rep.homEquiv_symm_apply, Rep.homEquiv_symm_apply, Rep.hom_ofHom, Rep.hom_ofHom]
     have h := congrArg (fun t : A ⟶ A => t.hom.toLinearMap) φ.inv_hom_id
     rw [Rep.hom_comp_toLinearMap] at h
     exact h

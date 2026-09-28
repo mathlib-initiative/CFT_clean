@@ -15,8 +15,6 @@ import Mathlib.CategoryTheory.CofilteredSystem
 import Mathlib.CategoryTheory.Category.Preorder
 import Mathlib.Topology.Algebra.ClopenNhdofOne
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Profinite Sylow theory
 
@@ -55,6 +53,8 @@ in the finite group `G ⧸ U` is a Sylow `p`-subgroup of `G ⧸ U`.
 The theorems below are stated faithfully and their proofs are deferred to the
 child tasks `foundations-13-1-1/2/3` via `sorry -- proof:` placeholders.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open scoped Pointwise
 open CategoryTheory
@@ -754,8 +754,8 @@ theorem coeffTraceOrder_primeToP (Gₚ : ClosedSubgroup G) (hGp : IsProSylow p G
   set H := Gₚ.toSubgroup with hHdef
   set W := (V : Subgroup G) with hWdef
   have : W.Normal := inferInstanceAs ((V : Subgroup G).Normal)
-  -- goal in `relIndex` form (definitional)
-  change ¬ p ∣ (H ⊓ W).relIndex W
+  -- goal in `relIndex` form
+  rw [← Subgroup.index_eq_card, ← Subgroup.relIndex]
   -- abbreviations for the two indices in the diamond
   set m := (H ⊓ W).relIndex W with hmdef
   set r := W.relIndex H with hrdef

@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.ShapiroThetaStdReindex
 import CFT.Foundations.ShapiroStdBarMatch
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: CRUX2 bar-level residual assembly (task `-5-2`)
 
@@ -37,6 +35,8 @@ Because those helpers import `Shapiro`, the two theorems are relocated here
 (the only module in the chain that can see both helpers) rather than proved in
 place in `Shapiro.lean`; nothing upstream consumes them, so this is a pure move.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Opposite Rep
 

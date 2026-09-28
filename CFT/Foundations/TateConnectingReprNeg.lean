@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.Tate
 import CFT.Foundations.TateConnectingRepr
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Concrete representative bottom map for `TateCohomology.δ (-1)` at the negative seam
 
@@ -44,6 +42,8 @@ fully proved.
 
 This feeds the commuting-square lemma of `finrec-3-2-1-3-1-1-2`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 
@@ -232,7 +232,8 @@ lemma negSeam_cokernel_pi_norm_range (p : S.X₁)
           (Representation.Coinvariants.mk S.X₁.ρ w)
       = (⟨p, hp⟩ : S.X₁.ρ.invariants) := by
     apply Subtype.ext
-    change S.X₁.ρ.norm w = p
+    rw [normCoinvariantsToInvariants, ModuleCat.hom_ofHom, Representation.Coinvariants.lift_mk,
+      LinearMap.codRestrict_apply]
     exact hw
   set u := (groupHomology.H0Iso S.X₁).inv.hom
     (Representation.Coinvariants.mk S.X₁.ρ w) with hu
@@ -391,7 +392,7 @@ lemma tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass (A : Rep k G) (a : A
       = ⟨((Rep.coinvariantsMk k G).app A).hom a,
           LinearMap.mem_ker.mpr (by
             apply Subtype.ext
-            change A.ρ.norm a = 0
+            rw [normCoinvariantsToInvariants_coinvariantsMk]
             exact ha)⟩ := by
   set cls : tateCohomology A (-1) :=
       ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
@@ -490,7 +491,7 @@ lemma tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles (A : Rep k G)
       = ⟨((Rep.coinvariantsMk k G).app A).hom a,
           LinearMap.mem_ker.mpr (by
             apply Subtype.ext
-            change A.ρ.norm a = 0
+            rw [normCoinvariantsToInvariants_coinvariantsMk]
             exact ha)⟩ := by
   have hmemproof : (Rep.tateNorm A).hom ((groupHomology.chainsIso₀ A).inv.hom a) = 0 := by
     rw [tateNorm_eq', ModuleCat.hom_comp, ModuleCat.hom_comp,
@@ -648,7 +649,6 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
       refine hh.trans ?_
       change S.g.toModuleCatHom.hom ((groupHomology.chainsIso₀ S.X₂).hom.hom (x₂.hom (1 : k))) = a
       rw [hchain]
-      change S.g.hom c₂ = a
       exact hgc₂
     erw [hL2, hx₃1]
   -- `hx₁' : x₁ ≫ ∂⁰ = 0` (invariant cocycle): invariants are killed by `d₀₁`.
@@ -693,7 +693,6 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
       change S.f.toModuleCatHom.hom ((cochainsIso₀ S.X₁).hom.hom (x₁.hom (1 : k)))
           = S.X₂.ρ.norm c₂
       rw [hcochain]
-      change S.f.hom a₁val = S.X₂.ρ.norm c₂
       exact ha₁spec
     -- Right side value.
     have hR : (cochainsIso₀ S.X₂).hom.hom

@@ -533,8 +533,6 @@ lemma completeStandardHomShortComplexRestricted_shortExact {H : Subgroup G}
     (completeStandardHomShortComplexRestricted S).ShortExact := by
   classical
   have : H.FiniteIndex := Subgroup.finiteIndex_of_finite_quotient
-  have := (Rep.resCoindAdjunction k H.subtype).rightAdjoint_preservesLimits
-  have := (Rep.coindResAdjunction k H).leftAdjoint_preservesColimits
   have hcoind : (S.map (Rep.coindFunctor k H.subtype)).ShortExact :=
     hS.map_of_exact (Rep.coindFunctor k H.subtype)
   exact ShortComplex.shortExact_of_iso (completeStandardHomShortComplexRestrictedIso S)

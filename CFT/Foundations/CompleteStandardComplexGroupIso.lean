@@ -7,10 +7,6 @@ import CFT.Foundations.CompleteStandardComplex
 import CFT.Foundations.StandardComplexGroupIso
 import CFT.Foundations.DualStandardComplexGroupIso
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: group-relabel chain iso of the complete standard resolution
 
@@ -43,6 +39,10 @@ the `e`-transport of the `G₂`-seam (`relabelCompleteSeamSquare`).
 Direction: transport of side `G₂` to side `G₁`, matching the two half relabel
 isos and the direction the complete-resolution comparison consumes.
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 
@@ -111,7 +111,7 @@ lemma relabelCompleteSeamSquare_norm_covector (e : G₁ ≃* G₂) :
       (fun t => MonoidAlgebra.single t (1 : k))
       (fun s => resDiagCongr_hom_single e (0 + 1) s 1)]
   -- Step 3: the inverse `xIso` for `G₁` sends `N₁` to `toDual N₁`.
-  erw [dualStandardComplex_xIso_inv_hom_apply]
+  rw [dualStandardComplex_xIso_inv_hom_apply]
   rw [completeAugmentation_toLinearMap_eq_toDual (k := k) G₁]
 
 /-- **Norm-seam invariance under relabeling.**  The positive-half degree-`0`

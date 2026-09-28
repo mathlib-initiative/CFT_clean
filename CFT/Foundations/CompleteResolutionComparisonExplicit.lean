@@ -13,11 +13,6 @@ import CFT.Foundations.CompleteResolutionUniqueness
 import Mathlib.Algebra.Homology.Additive
 import Mathlib.LinearAlgebra.Finsupp.Defs
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the explicit positive (bar) half of the `Res → standard` comparison chain map
 
@@ -67,6 +62,11 @@ written formula on generators,
 * `CFT.Foundations.completeStandardResolution`,
   `CFT.Foundations.completeStandardResolutionRestricted` (`CompleteResolutionInstances*.lean`).
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Finsupp Rep
 
@@ -627,7 +627,6 @@ theorem fNeg_comm (i : ℤ) :
       -- Strictly-negative range: `i + 1 = negSucc m < 0`.
       refine fNeg_comm_neg H (Int.negSucc (m + 1) + 1) (Int.negSucc (m + 1))
         ?_ (by simp [ComplexShape.down_Rel])
-      change Int.negSucc m < 0
       exact Int.negSucc_lt_zero m
 
 /-- **The explicit comparison chain map** `f : P.complex ⟶ Q.complex`, assembled from

@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.TateChangeOfGroup
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: annihilation by the index and prime-to-order vanishing
 
@@ -17,8 +15,11 @@ part of the blueprint (`sec:foundations`):
 * `foundations:annihilation` — for a finite group `G` the order `#G` annihilates
   every Tate cohomology group `Ĥⁿ(G, A)` (`n ∈ ℤ`); more generally, if
   `Ĥⁿ(U, A) = 0` for a subgroup `U ⊆ G` then `[G:U]` annihilates `Ĥⁿ(G, A)`.
-  Consequently the higher ordinary cohomology `Hⁿ(G, A)` (`n ≥ 1`) is torsion,
-  and when `A` is finitely generated over `ℤ` every `Ĥⁿ(G, A)` is finite.
+  Consequently the higher ordinary cohomology `Hⁿ(G, A)` (`n ≥ 1`) is torsion.
+  Every `Ĥⁿ(G, A)` is a Noetherian `R`-module when `A` is
+  (`isNoetherian_tateCohomology`), and finite when moreover `R ⧸ (#G)` is finite
+  (`finite_tateCohomology_of_finite_quotient`); for `R = ℤ` this is
+  `finite_tateCohomology`: `Ĥⁿ(G, A)` is finite for `A` finitely generated over `ℤ`.
 * `foundations:prime-to-order-vanish` — for a finite group `G`, if multiplication
   by `p` is an automorphism of `A` for every prime `p ∣ #G`, then
   `Ĥⁱ(G, A) = 0` for all `i ∈ ℤ`.
@@ -36,9 +37,10 @@ reintroduce profinite cohomology locally.
 
 The proofs rest on the corestriction/restriction index identity
 `cor ∘ res = [G:U]` in the ordinary range (`foundations:cor-res`) and its Tate
-extension to all `n ∈ ℤ` (`foundations:tate-cor-res`); both are still open, so
-every proof here is deferred by `sorry -- proof: <child>`.
+extension to all `n ∈ ℤ` (`foundations:tate-cor-res`).
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory CategoryTheory.Limits groupCohomology
 
@@ -56,19 +58,15 @@ identity, since `G = {1}` and `ρ 1 = id`. -/
 -- blueprint.tex foundations:annihilation (Prop. 1.15): "take U = 1", `N = 𝟙`.
 private lemma norm_apply_self (A : Rep k G) (x : A) : A.ρ.norm x = x := by
   have : Unique G := uniqueOfSubsingleton (1 : G)
-  change (∑ g : G, A.ρ g) x = x
-  rw [LinearMap.sum_apply, Fintype.sum_unique]
+  rw [Representation.norm, LinearMap.sum_apply, Fintype.sum_unique]
   simp [show (default : G) = 1 from Subsingleton.elim _ _]
 
 /-- For a subsingleton group the concrete norm `A_G → Aᴳ` is surjective: every
 invariant `y` is hit by the coinvariant class of `y` (`N_G y = y`). -/
 private instance : Epi (normCoinvariantsToInvariants A) := by
   rw [ModuleCat.epi_iff_surjective]
-  intro y
-  refine ⟨Representation.Coinvariants.mk A.ρ (y : A), ?_⟩
-  apply Subtype.ext
-  change A.ρ.norm (y : A) = (y : A)
-  exact norm_apply_self A y
+  refine fun y ↦ ⟨Representation.Coinvariants.mk A.ρ (y : A), ?_⟩
+  simpa [Subtype.ext_iff, normCoinvariantsToInvariants] using norm_apply_self A y
 
 /-- For a subsingleton group the concrete norm `A_G → Aᴳ` is injective: on
 coinvariant classes it acts as `N_G = id`, so `[x] ↦ 0` forces `x = 0`. -/
@@ -276,71 +274,63 @@ end Vanishing
 
 section Finiteness
 
-variable {G : Type} [Group G] [Finite G]
+section
 
-/-- Each term of the Tate complex is finitely generated over `ℤ` when the
-coefficients `A` are: the nonnegative terms are `((Fin m → G) → A)` (a finite
-product of copies of `A`, `G` being finite) and the negative terms are
-`((Fin m → G) →₀ A)` (finitely supported on a finite type). -/
-private lemma finite_tateComplex_X (A : Rep ℤ G) [Module.Finite ℤ A] :
-    ∀ n : ℤ, Module.Finite ℤ ((tateComplex A).X n)
-  | (m : ℕ) => by
-      have h : (tateComplex A).X (m : ℤ) = (inhomogeneousCochains A).X m := rfl
-      rw [h]
-      -- `ℤ`-module structure is unique (`Subsingleton (Module ℤ _)`), so the
-      -- diamond between the `Rep`'s module and `AddCommGroup.toIntModule` is
-      -- irrelevant; discharge the residual instance equalities by subsingleton.
-      convert (Module.Finite.pi : Module.Finite ℤ ((Fin m → G) → ↑A)) using 2 <;>
-        first | rfl | exact Subsingleton.elim _ _
-  | .negSucc m => by
-      have h : (tateComplex A).X (Int.negSucc m) = (groupHomology.inhomogeneousChains A).X m :=
-        rfl
-      rw [h]
-      convert (Module.Finite.finsupp : Module.Finite ℤ ((Fin m → G) →₀ ↑A)) using 2 <;>
-        first | rfl | exact Subsingleton.elim _ _
+variable {R G : Type u} [CommRing R] [Group G] [Finite G]
 
-/-- A finitely generated `ℤ`-module annihilated by a fixed positive integer `c`
-is finite. This is the abstract shell of the finiteness argument, stated over a
-generic module so that its (compiled) proof does not force expensive unfolding of
-the `ModuleCat` carrier at the application site. -/
-private theorem finite_of_fg_of_nsmul_eq_zero {M : Type*} [AddCommGroup M] [AddGroup.FG M]
-    {c : ℕ} (hc : 0 < c) (h : ∀ x : M, c • x = 0) : Finite M :=
-  AddCommGroup.finite_of_fg_isAddTorsion M fun x =>
-    isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨c, hc, h x⟩
+/-- Each term of the Tate complex is Noetherian over `R` when the coefficients `A`
+are: the nonnegative terms are `((Fin m → G) → A)` (a finite product of copies of
+`A`, `G` being finite) and the negative terms are `((Fin m → G) →₀ A)` (finitely
+supported on a finite type, hence `≃ₗ` a finite product). -/
+private lemma isNoetherian_tateComplex_X (A : Rep R G) [IsNoetherian R A] :
+    ∀ n : ℤ, IsNoetherian R ((tateComplex A).X n)
+  | (m : ℕ) => inferInstanceAs (IsNoetherian R ((inhomogeneousCochains A).X m))
+  | .negSucc m =>
+    haveI := isNoetherian_of_linearEquiv (Finsupp.linearEquivFunOnFinite R A (Fin m → G)).symm
+    inferInstanceAs (IsNoetherian R ((Fin m → G) →₀ A))
 
-/-- **Finiteness of Tate cohomology** (finite `G`, finitely generated
-coefficients). If `A` is finitely generated over `ℤ`, then `Ĥⁿ(G, A)` is finite
-for every `n ∈ ℤ`.
-
-Blueprint proof: compute Tate cohomology from the complete standard resolution
-`X_• = X_•(G, ℤ)`, whose terms are finitely generated free `ℤ[G]`-modules;
-each cochain group `Hom_G(Xₙ, A)` is then finitely generated over `ℤ`, so the
-subquotient `Ĥⁿ(G, A)` is finitely generated; being also `#G`-torsion
-(`card_smul_tateCohomology`), it is finite. -/
--- blueprint.tex foundations:annihilation (Prop. 1.15)
-theorem finite_tateCohomology (A : Rep ℤ G) [Module.Finite ℤ A] (n : ℤ) :
-    Finite (tateCohomology A n) := by
-  have : ∀ m : ℤ, Module.Finite ℤ ((tateComplex A).X m) := finite_tateComplex_X A
-  -- The `n`-cycles form a submodule (via the mono `iCycles`) of the f.g. term
-  -- `(tateComplex A).X n`; over the Noetherian ring `ℤ` they are again f.g.
-  have hcyc : Module.Finite ℤ ((tateComplex A).cycles n) :=
-    Module.Finite.of_injective ((tateComplex A).iCycles n).hom
+/-- **Tate cohomology of Noetherian coefficients is Noetherian** (finite `G`). If `A`
+is a Noetherian `R`-module, then so is `Ĥⁿ(G, A)` for every `n ∈ ℤ`; in particular
+`Ĥⁿ(G, A)` is finitely generated when `R` is a Noetherian ring and `A` is finitely
+generated. The cycles are a submodule of the Noetherian term `(tateComplex A).X n`
+(via the mono `iCycles`), and `Ĥⁿ(G, A)` is a quotient of the cycles (via the epi
+`homologyπ`).
+-- blueprint.tex foundations:annihilation (Prop. 1.15) -/
+theorem isNoetherian_tateCohomology (A : Rep R G) [IsNoetherian R A] (n : ℤ) :
+    IsNoetherian R (tateCohomology A n) := by
+  have : ∀ m : ℤ, IsNoetherian R ((tateComplex A).X m) := isNoetherian_tateComplex_X A
+  have : IsNoetherian R ((tateComplex A).cycles n) :=
+    isNoetherian_of_injective ((tateComplex A).iCycles n).hom
       ((ModuleCat.mono_iff_injective _).1 inferInstance)
-  -- Tate cohomology `Ĥⁿ(G, A) = homology n` is a quotient (via the epi
-  -- `homologyπ`) of those cycles, hence finitely generated over `ℤ`.
-  have hfin : Module.Finite ℤ (tateCohomology A n) := by
-    rw [tateCohomology_def]
-    exact Module.Finite.of_surjective ((tateComplex A).homologyπ n).hom
-      ((ModuleCat.epi_iff_surjective _).1 inferInstance)
-  -- Pass to the module-free statement `AddGroup.FG` (the `ℤ`-module structure is
-  -- unique, so the diamond is harmless), then combine with `#G`-torsion.
-  have hfg : AddGroup.FG (tateCohomology A n) :=
-    Module.Finite.iff_addGroup_fg.mp
-      (by convert hfin using 2; first | rfl | exact Subsingleton.elim _ _)
-  -- It is `#G`-torsion by `card_smul_tateCohomology`, and a finitely generated
-  -- torsion `ℤ`-module is finite.
-  exact finite_of_fg_of_nsmul_eq_zero (Fintype.card_pos (α := G))
-    (card_smul_tateCohomology A n)
+  rw [tateCohomology_def]
+  exact isNoetherian_of_surjective ((tateComplex A).homologyπ n).hom
+    (LinearMap.range_eq_top.2 ((ModuleCat.epi_iff_surjective _).1 inferInstance))
+
+/-- **Finiteness of Tate cohomology** (finite `G`, Noetherian coefficients, finite
+`R ⧸ (#G)`). `Ĥⁿ(G, A)` is a Noetherian, hence finitely generated, `R`-module
+(`isNoetherian_tateCohomology`) annihilated by `#G` (`card_smul_tateCohomology`), so
+it is a finitely generated module over the finite ring `R ⧸ (#G)`, hence finite.
+Both hypotheses are needed: `Ĥ⁰(G, R) = R ⧸ (#G)` for the trivial module `R`.
+-- blueprint.tex foundations:annihilation (Prop. 1.15) -/
+theorem finite_tateCohomology_of_finite_quotient [Finite (R ⧸ Ideal.span {(Nat.card G : R)})]
+    (A : Rep R G) [IsNoetherian R A] (n : ℤ) : Finite (tateCohomology A n) := by
+  have := isNoetherian_tateCohomology A n
+  have hM : Module.IsTorsionBy R (tateCohomology A n) (Nat.card G : R) := fun x ↦ by
+    rw [Nat.cast_smul_eq_nsmul, Nat.card_eq_fintype_card]
+    exact card_smul_tateCohomology A n x
+  let := hM.module
+  have := Module.Finite.of_restrictScalars_finite R (R ⧸ Ideal.span {(Nat.card G : R)})
+    (tateCohomology A n)
+  exact Module.finite_of_finite (R ⧸ Ideal.span {(Nat.card G : R)})
+
+end
+
+/-- **Finiteness of Tate cohomology over `ℤ`** (finite `G`, finitely generated
+coefficients): the case `R = ℤ` of `finite_tateCohomology_of_finite_quotient`, as
+`ℤ` is Noetherian and `ℤ ⧸ (#G) ≃ ZMod #G` is finite.
+-- blueprint.tex foundations:annihilation (Prop. 1.15) -/
+theorem finite_tateCohomology {G : Type} [Group G] [Finite G] (A : Rep ℤ G) [Module.Finite ℤ A]
+    (n : ℤ) : Finite (tateCohomology A n) := finite_tateCohomology_of_finite_quotient A n
 
 end Finiteness
 

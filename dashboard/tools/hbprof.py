@@ -40,12 +40,13 @@ def stack_start(lines, i):
     s = i
     while s > 0:
         p = lines[s - 1].rstrip()
-        if re.match(r"^\s*(set_option|open|attribute|omit|include)\b.*\bin$", p) or p.startswith("@[") or p.startswith("--"):
-            s -= 1; continue
+        # `-/` before `--`: docstrings here end on `-- blueprint.tex … -/` (TechDebt §9 trap 2, §F8)
         if p.endswith("-/"):                        # docstring: walk to its start
             j = s - 1
             while j >= 0 and not lines[j].lstrip().startswith("/--"): j -= 1
             if j >= 0 and lines[j].lstrip().startswith("/--"): s = j; continue
+        if re.match(r"^\s*(set_option|open|attribute|omit|include)\b.*\bin$", p) or p.startswith("@[") or p.startswith("--"):
+            s -= 1; continue
         break
     return s
 

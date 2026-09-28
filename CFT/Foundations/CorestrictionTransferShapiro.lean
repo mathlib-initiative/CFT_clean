@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.CorestrictionShapiroCochain
 import CFT.Foundations.CorestrictionTransfer
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: the strict identity Shapiro-trace = transfer-norm (H2core)
 
@@ -37,6 +35,8 @@ makes the two coset sums coincide term-by-term.
 
 Blueprint: `foundations:tate-cor-res` (Prop. 1.20) / `foundations:cor`.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory Finsupp groupCohomology Rep Representation
 

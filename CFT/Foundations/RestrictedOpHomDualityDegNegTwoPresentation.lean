@@ -6,8 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.HomologyIsoOpRestrictedStandardDuality
 import CFT.Foundations.ShapiroNaturalityCoreComplete
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: `homologyMap` + reindex presentation of `restrictedOpHomDualityDegNegTwo`
 
@@ -63,6 +61,8 @@ route through the forbidden `C`-side Tate–Shapiro composite
 `tateCohomologyCoindIso` / `homologyCoindIso_comp_tateNegIsoHomology` (the
 circular route), so the hard constraint inherited from the parent is respected.
 -/
+
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

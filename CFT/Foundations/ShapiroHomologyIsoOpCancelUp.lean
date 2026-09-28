@@ -6,11 +6,6 @@ Authors: CFT contributors
 import CFT.Foundations.ShapiroHomologyIsoOpCancel
 import CFT.Foundations.CompleteResolutionTateBridgeCoind
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: WALL-2 handle — the restricted-op-complex `homologyIsoOp` factor
 in the folded `completeStandardHomComplex`/`ComplexShape.up ℤ` form
@@ -79,6 +74,11 @@ underlying chain map crosses the `up ℤ` ↔ `(down ℤ).symm` boundary, so no
 the recorded negative result).  It remains the outstanding obstruction of the
 parent glue task `foundations-10-2-5-2-1-1-1-1-1-1-2`.
 -/
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory
 

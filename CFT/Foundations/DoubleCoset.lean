@@ -263,7 +263,6 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
   have hLHS : corNormRaw A V aa = ∑ c, Fbar c := by
     simp only [corNormRaw, LinearMap.sum_apply]
     refine Finset.sum_congr rfl (fun c _ => ?_)
-    show A.ρ (corRep V c)⁻¹ aa = Fbar c
     conv_rhs => rw [← corRep_spec V c]
     rfl
   -- Each inner summand equals `Fbar (φ ⟨q, p⟩)`.
@@ -358,10 +357,6 @@ theorem corNormRaw_eq_sum_dcTerm_zero [Fintype (G ⧸ V)]
       rw [DoubleCoset.eq] at hdc
       obtain ⟨h, hh, kk, hk, heq⟩ := hdc
       refine ⟨⟨q, Quotient.mk _ (⟨h⁻¹, U.inv_mem hh⟩ : U)⟩, ?_⟩
-      change Quotient.mk (QuotientGroup.rightRel V)
-          ((dcRep U V q)⁻¹ *
-            ((corRep ((Lsub U V (dcRep U V q)).subgroupOf U)
-              (Quotient.mk _ (⟨h⁻¹, U.inv_mem hh⟩ : U)) : U) : G)) = c
       set s : G := dcRep U V q with hsdef
       set p : Quotient (QuotientGroup.rightRel ((Lsub U V s).subgroupOf U)) :=
         Quotient.mk _ (⟨h⁻¹, U.inv_mem hh⟩ : U) with hpdef

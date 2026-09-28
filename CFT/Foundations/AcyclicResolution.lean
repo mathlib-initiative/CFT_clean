@@ -21,10 +21,6 @@ import Mathlib.Algebra.Homology.QuasiIso
 import Mathlib.RepresentationTheory.Homological.Resolution
 import CFT.Foundations.TotalComplexAssembly
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Foundations: cohomology from an acyclic resolution (ordinary range)
 
@@ -66,6 +62,10 @@ the `Yᵐ`:
 `δ : H¹(G, Kⁿ⁻¹) ≅ H²(G, Kⁿ⁻²) ≅ ⋯ ≅ Hⁿ(G, A)`, while `H¹(G, Yⁿ⁻¹) = 0` forces
 `H¹(G, Kⁿ⁻¹) = coker((Yⁿ⁻¹)ᴳ → (Kⁿ)ᴳ) = Hⁿ((Y•)ᴳ)`.
 -/
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary.
+attribute [local instance] Fintype.ofFinite
 
 open CategoryTheory ShortComplex CategoryTheory.Limits
 
@@ -291,7 +291,7 @@ noncomputable def cochainsToTotal :
             (R.comparisonBicomplex.X i).d 0 1 = 0 := by
         dsimp only [comparisonBicomplex]
         rw [Functor.mapBifunctorHomologicalComplex_obj_obj_X_d, Functor.flip_obj_map]
-        erw [← NatTrans.comp_app, ← Functor.map_comp, R.aug_comp, Functor.map_zero]
+        erw [← NatTrans.comp_app]; rw [← Functor.map_comp, R.aug_comp, Functor.map_zero]
         rfl
       dsimp only [comparisonTotal]
       simp only [HomologicalComplex₂.total_d]
@@ -461,8 +461,8 @@ noncomputable def fixedPointsAugCol (q : ℕ) :
       exact h.symm
     apply ModuleCat.hom_ext
     refine LinearMap.ext fun w => ?_
-    change ((R.fixedPointsToRow q) ≫
-        (R.comparisonBicomplex.d 0 1).f q) w = _
+    dsimp only [TotalComplexQuasiIso.column, Functor.mapHomologicalComplex_obj_d,
+      HomologicalComplex.eval_map]
     simp only [comparisonBicomplex, 
       
       ]
@@ -667,7 +667,7 @@ noncomputable def cochainsRow (p : ℕ) :
             (R.comparisonBicomplex.X p).d 0 1 = 0 := by
         dsimp only [comparisonBicomplex]
         rw [Functor.mapBifunctorHomologicalComplex_obj_obj_X_d, Functor.flip_obj_map]
-        erw [← NatTrans.comp_app, ← Functor.map_comp, R.aug_comp, Functor.map_zero]
+        erw [← NatTrans.comp_app]; rw [← Functor.map_comp, R.aug_comp, Functor.map_zero]
         rfl
       rw [Category.assoc, vanish, comp_zero])
 
@@ -1688,7 +1688,6 @@ lemma invariantsShortExact_of_h1_isZero {T : ShortComplex (Rep k G)}
     exact (Rep.invariantsFunctor k G).map_mono T.f
   · -- Transport epi of `g*` to `gᴳ` along `H0Iso` naturality.
     have := hepi0
-    change Epi ((Rep.invariantsFunctor k G).map T.g)
     have h2 : Epi ((groupCohomology.H0Iso T.X₂).hom ≫
         (Rep.invariantsFunctor k G).map T.g) := by
       rw [← groupCohomology.map_id_comp_H0Iso_hom T.g]
@@ -1880,7 +1879,6 @@ lemma seamShortComplex_shortExact (m : ℕ) : (S.seamShortComplex m).ShortExact 
     obtain ⟨A', π, hπ, x₁', hx₁'⟩ :=
       (S.termwise_shortExact (m + 1)).exact.exact_up_to_refinements
         (x₂ ≫ kernel.ι (S.R₂.Y.d (m + 1) (m + 2))) key
-    change A' ⟶ S.R₁.Y.X (m + 1) at x₁'
     have hx₁'' : π ≫ (x₂ ≫ kernel.ι (S.R₂.Y.d (m + 1) (m + 2)))
         = x₁' ≫ S.f.f (m + 1) := hx₁'
     -- `x₁'` is a cocycle: `x₁' ≫ d₁ = 0` (using `f (m+2)` mono).
@@ -1909,7 +1907,6 @@ lemma seamShortComplex_shortExact (m : ℕ) : (S.seamShortComplex m).ShortExact 
     obtain ⟨A₂, π₂, hπ₂, w, hw⟩ :=
       (S.termwise_shortExact (m + 2)).exact.exact_up_to_refinements
         (y ≫ S.R₂.Y.d (m + 1) (m + 2)) hyd
-    change A₂ ⟶ S.R₁.Y.X (m + 2) at w
     have hw' : π₂ ≫ (y ≫ S.R₂.Y.d (m + 1) (m + 2)) = w ≫ S.f.f (m + 2) := hw
     -- `w` is a cocycle in degree `m+2` of `R₁` (using `f (m+3)` mono).
     have hwd : w ≫ S.R₁.Y.d (m + 2) (m + 3) = 0 := by
@@ -6069,10 +6066,6 @@ private noncomputable def fixedPointsHomologyIsoCokernelAux (m : ℤ) :
   rw [Iso.symm_hom, Iso.refl_hom, Category.id_comp, Iso.comp_inv_eq]
   refine (cancel_mono (kernel.ι T.g)).1 ?_
   rw [kernel.lift_ι, Category.assoc, PreservesKernel.iso_hom]
-  change (Rep.invariantsFunctor k G).map (R.Y.d m (m + 1)) =
-      (Rep.invariantsFunctor k G).map (R.seamCorestriction m) ≫
-        kernelComparison (R.Y.d (m + 1) (m + 1 + 1)) (Rep.invariantsFunctor k G) ≫
-          kernel.ι ((Rep.invariantsFunctor k G).map (R.Y.d (m + 1) (m + 1 + 1)))
   rw [kernelComparison_comp_ι, ← Functor.map_comp, seamCorestriction_ι]
 
 /-- **Cocycle reduction, degree `n`.** Reindexing

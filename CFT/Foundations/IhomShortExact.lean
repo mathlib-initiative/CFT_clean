@@ -42,13 +42,13 @@ retraction of `X.f`. This is the infrastructure needed by the triviality lift
 blueprint.tex triviality:p-elementary (Step 2, Hom(-,V) of the ambient SES)
 -/
 
-universe u
+universe u v
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed
 
 namespace CFT.Foundations
 
-variable {k G : Type u} [CommRing k] [Group G]
+variable {k : Type u} {G : Type v} [CommRing k] [Group G]
 
 /-- **Contravariant internal-hom precomposition morphism.** Given `i : N ⟶ M` in
 `Rep k G`, this is the morphism `(Rep.ihom M).obj V ⟶ (Rep.ihom N).obj V` induced on

@@ -436,12 +436,6 @@ theorem crossResolutionBridge_homologyIsoNeg_bridge (hm : (-2 : ℤ) = -(1 + 1 :
   rw [← Category.assoc (HomologicalComplex.homologyMap (crossConnectChainMap A K) (-2)), hXQ]
   simp
 
--- `maxHeartbeats 800000`: the Step-5 residual consumes
--- `crossResolutionBridge_homologyIsoNeg_bridge`
--- by a `rw`/`refine` whose unification touches the giant `Coind C` coinduced object; this `isDefEq`
--- is a genuine (non-loop) cost on the coinduced carrier (ELABORATION.md meta-rule;
--- TRANSPORT-API has
--- no packaged form for this seam), paid once here.
 -- The Step-5 `rw`/`refine` unification runs `isDefEq` against the giant `Coind C` object.
 set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in

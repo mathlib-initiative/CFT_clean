@@ -141,18 +141,6 @@
     "CFT.Foundations.Tate"
    ]
   },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::maxHeartbeats=800000::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual": {
-   "cause": "perf-timeout",
-   "reason": "The Step-5 residual consumes `crossResolutionBridge_homologyIsoNeg_bridge` by rw/refine whose unification runs isDefEq against the giant `Coind C` coinduced object (and the `hcsC := rfl` unfold of csC through `tateCohomologyIsoGroupHomology`), a genuine non-loop cost measured to need 800000 hb. This is the intertwiner's main 400-line proof, so the cost cannot currently be quarantined elsewhere — it is paid once here.",
-   "fix": "Keep until the sorry is discharged and the proof stabilizes; then retest at default after the seam lemmas above shed their giant-object costs (each rw the residual performs was designed to be syntactic, so if the upstream seams become cheap, the budget here should drop). Ultimate removal rides on the same upstream Tate/StandardResolution packaging as the other 800000 entries.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.GroupHomologyIsoComparison"
-   ]
-  },
   "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual": {
    "cause": "port-defeq-debt",
    "reason": "The residual's proof leans on lax transparency throughout: `hcsC … := rfl` unfolds `completeStandardHomComplexIsoGroupHomology` into its `tateComplexStandardHomIso`/`tateCohomologyIsoGroupHomology` presentation; the `erw [hmor]`/`erw [hseam2]` steps and the `Iso.cancel_iso_inv_right_assoc` refine cross the documented `barComplex k G`/`(barResolution k G).complex` defeq seam that a rw motive rejects under instances transparency; and `groupHomologyIso_comparison_eq_homologyMap` is applied across DecidableEq-instance-normalized `groupHomologyIso` terms. All pre-date the bump.",

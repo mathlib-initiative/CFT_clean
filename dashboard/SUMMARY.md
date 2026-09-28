@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-09-28** at `61fb401` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-09-28** at `69801c6` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -10,14 +10,14 @@ Generated **2026-09-28** at `61fb401` · interactive dashboard: `dashboard/index
 |---|---:|---:|
 | change *(soft)* | 570 | 76 |
 | respectTransparency | 374 | 81 |
-| erw | 276 | 41 |
+| erw | 275 | 40 |
 | linter | 18 | 8 |
 | maxRecDepth | 6 | 6 |
-| maxHeartbeats | 6 | 4 |
+| maxHeartbeats | 5 | 3 |
 | sorry | 2 | 2 |
-| **total (strict)** | **682** | **86** |
+| **total (strict)** | **680** | **86** |
 
-Severity: 2 critical · 375 medium · 305 low · 570 soft
+Severity: 2 critical · 374 medium · 304 low · 570 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -50,7 +50,7 @@ whole module — so `file-level` is the column that tracks progress.
 
 ## Deliberate sorries
 
-- [CompleteStandardHomIntertwiner.lean:954](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L954) `completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual` — One of the repo's two deliberate sorries (the --wfail blockers). The missing content is the pure degree-1 Hom ↔ tensor-coinvariants generator duality (task p15-
+- [CompleteStandardHomIntertwiner.lean:936](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/CompleteStandardHomIntertwiner.lean#L936) `completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual` — One of the repo's two deliberate sorries (the --wfail blockers). The missing content is the pure degree-1 Hom ↔ tensor-coinvariants generator duality (task p15-
 - [ExtensionClassification.lean:1654](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ExtensionClassification.lean#L1654) `nonempty_continuousNormalizedSection_of_finite_kernel` — One of the repo's two deliberate sorries: case (2) of the extension-classification remark needs that a continuous surjection of profinite groups with finite ker
 
 ## Quick wins — 6 items worth a plain removal test
@@ -98,7 +98,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 …and 73 more modules (see the dashboard).
 
-## erw defeq bridges — 276 sites in 41 files
+## erw defeq bridges — 275 sites in 40 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 

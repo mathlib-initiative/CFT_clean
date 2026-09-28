@@ -1318,10 +1318,11 @@ not guesses**, but only if they were measured on the **final text**. §C11 shipp
 "measured >200000" taken from a mid-golf draft whose final proof needed about 18,600, and §C15
 deleted two claimed timeouts that no longer held. Budgets come from bisecting
 `maxHeartbeats N` (§15), and are re-measured once the underlying transport is respelled. Drop a
-heartbeat flag only with headroom: at most 150M raw heartbeats (75 % of the default
-`maxHeartbeats 200000`) at the profiler root on the final text. The profiler overstates the
-need, so this margin is real. When a flag goes,
-update every docstring and comment that cites its budget ("passes at 800000").
+heartbeat flag only with headroom: the final text must compile under `set_option maxHeartbeats
+150000 in` (75 % of the default 200000). Check that by compiling, not from a profile. On
+2026-09-28 the profiled run of `…_intertwines_resCoindYoneda_residual` timed out at 200,100
+units with tracing on, while the budget compiles passed at 150000 and failed at 137500. When a
+flag goes, update every docstring and comment that cites its budget ("passes at 800000").
 
 ---
 

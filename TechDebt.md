@@ -10,10 +10,11 @@ tracker, and it is generated.
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 
-Last updated: **2026-09-26** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: the
-`Rep.hV2` priority, §C17, removing dead debt only where nothing absorbs it, §C18, the bump that
-brought the priority upstream, §B3, the first whole-tree sweep after it, §C19, and seams for the
-default-level steps that sweep left, §C20).
+Last updated: **2026-09-28** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: the
+kernel cost won back, §C21, then a lessons pass over the whole cleanup. That pass added Part I
+§6A (delegating to agents) and §6B (working in the owner's tree), Part II §18 (bump triage) and
+§19 (build time), and backfilled what had gone unlogged: §A2, §B4, §C22, §C23 and failures
+§F17–§F23).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -43,6 +44,17 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
 1. **Green first, clean second.** Port verbatim → green baseline → bump → clean, in that order.
    This is not bookkeeping: the 2026-08 bump made 6 of 7 file-level `maxHeartbeats` obsolete and
    let 5 transparency flags be deleted outright. Cleaning before bumping redoes that work.
+   Carve the port out cheaply:
+   - **Keep module paths unchanged, in a separate repository** (`CFT.Foundations.*`), so no
+     import line changes at any stage. An in-repo copy under a new prefix
+     (`CFT/FoundationsClean/`) was tried first and abandoned: it meant rewriting 312 import
+     lines on the way out and again on the way back.
+   - **Scope the port by its import closure,** not by directory: 155 modules, not the 138 in
+     `Foundations/`.
+   - **Know when the baseline stops answering.** The verbatim baseline answers "was it already
+     broken?" only until cleanup changes real signatures, as the 2026-08-16 `Fintype` → `Finite`
+     weakenings did. From then on, say in the commit and the PR that the port is no longer
+     verbatim, and triage bump breakage against the last green commit.
 2. **Make debt visible before paying it.** An amorphous "improve things" effort stalls; a priced,
    dependency-ordered queue does not. That is what the dashboard is for.
 3. **Everything tracked here exists to be removed.** It is scaffolding from the port and the bump,
@@ -59,12 +71,34 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
    `def` is the fallback, for statements that genuinely mix two Mathlib spellings. In §C16, five
    global and three local tags replaced all 17 flags of one file. Level 0 = imports no
    debt-carrying file.
-5. **Blast radius breaks ties** within a level. High blast first: those removals cascade.
+5. **Blast radius breaks ties** within a level. High blast first: those removals cascade. Measure
+   it per declaration, not per file. The dashboard's import-graph figure correlated only 0.30
+   with aftk's count of declarations that actually use a flagged declaration, and 64 of 404
+   flagged declarations had no dependents at all (AFTK.md §4.3, 2026-08-25). Use
+   `lake exe aftk rdeps module CFT --stdin --jsonl` and name the root module: a sub-module sees
+   only its own import closure. Read each row's `status`. In the measured run 36 of 460 names
+   came back `unresolved`, and the batch exits nonzero unless `--allow-partial` is passed, so a
+   script that treats a nonzero exit as failure drops the whole batch. Zero-dependent *leaf*
+   debt is its own queue: removing it cannot break anything downstream.
 6. **Bundle removals by root cause, not by file.** One PR that installs a seam lemma and drops the
    15 flags it unblocks tells a reviewable story; 15 scattered one-flag PRs do not.
 7. **Prefer deletion by upstreaming.** Mathlib PR #41144 was the single most effective cleanup in
    this repo's history: 808 lines of `Inflation.lean` became a ~250-line adapter, and the
    maintenance burden moved upstream. Debt that leaves the repo can never come back.
+   "Upstream" means what Mathlib itself should change so that our problem becomes easy *and*
+   other users benefit (Edison, 2026-08-31). It does not mean where to stage our lemmas. Rank
+   candidates by leverage for us × general appeal × review cost.
+   - **Prefer PRs that remove a class of problems:** an API that stops at degree 1
+     (δ-representatives existed only for degrees 0 and 1), a missing nine lemma, an untagged
+     `def` behind `@[backward_defeq]` simps lemmas (§C23). They beat a PR of our one theorem.
+   - **Propose the fully general version** (abelian-categorical anticommutativity) as a draft
+     for discussion rather than building it alone.
+   - **Before proposing a reducibility change, read the area's history** (§C9). The `Rep.of`
+     object wrappers are `abbrev`s by design (#22651). Edison's #41054 seals the map and keeps
+     the object an `abbrev`; #41057 and #42894 tag the functors and leave the objects alone. The
+     maintainers' stated criterion (#42721, #42730, as read in the 2026-08-30 design-history
+     review) is to *upgrade* a `def` that many things must unfold, and never to downgrade an
+     `abbrev`.
 8. **Extract a `have` into a lemma when it does not mention the local structure — and state every
    lemma at its natural generality.** A `have` inside a proof is invisible to the rest of the repo
    and cannot be searched, reused, or generalized. Hoisting it forces two useful questions — *does
@@ -79,6 +113,13 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
    the stronger class. Split sections at the boundary, and use `#lint only unusedArguments` to
    catch dead hypotheses (Part II §16). A coefficient ring fixed at ℤ is the costliest
    over-specialisation, because `Rep ℤ` carries an instance diamond (§C16).
+   Before proving a generalised statement, try to refute it with a compiled counterexample. The
+   first Noetherian draft of "Tate cohomology is finite" was false (`R = (ZMod 2)[X]`, `G` of
+   order 2 acting trivially, `Ĥ⁰` infinite), and a second counterexample showed that
+   `[IsNoetherianRing R]` is needed too (§C17). After every weakening pass, run a separate
+   generality audit; each round found more (`[Ring k] [Monoid G]` for the `I_G` chain,
+   `Module.Projective` for `Free`, `[Finite (K ⧸ N)]` for `[Finite K]`). The recorded reasons
+   for keeping a class were often right in conclusion but wrong in detail.
 9. **Bump small and often.** The 1406-commit jump cost 127 errors partly because deprecation
    windows had closed and refactors had compounded. From a green tree, frequent small bumps stay
    boring.
@@ -99,6 +140,12 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     hid real occurrences. Stored numbers would have frozen those bugs into the record and put a
     fake step in the trend at the moment each was fixed. Recomputing means one fix corrects the
     whole history at once, and every number in the table is comparable to every other.
+    Recompute in one unit, too. Converting file-level flags to scoped ones raised the
+    `set_option` line count from 231 to 590 while the debt fell, and "+359 vs baseline" read as
+    a 2.5× regression. The `erw` count switched from per call to per rewrite halfway through
+    (§C10). When the unit changes, recompute every row under the new rule. Headline a shape
+    metric ("0 file-level") until the trend is comparable again, and never quote a delta across
+    the change.
 13. **Judge a removal under the build's options and by its exported signatures — never by exit
     code alone.** Two blind spots each produced a green per-file check and a broken tree (Part III
     §F10): `lake env lean` does **not** apply the lakefile's `[leanOptions]`, so a file elaborated
@@ -117,6 +164,17 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     counts only if it passes the absorber test (Part II §8). If it would need a repair, such as a
     new `exact`, a `have` restating an equation up to defeq and then used by `rw`, or a type
     ascription, the debt stays. In §C18 this rejected 65 of 121 candidates that all compiled.
+
+    Under this standard even cosmetic touch-ups are repairs. Two consecutive `rw` lines left by
+    a demotion are not merged, and a comment that still describes a demoted `erw` is left for
+    Edison to edit. Four things are his decision and are listed as taste notes, not failures:
+    - a local tag that is load-bearing only for the `with_implicit` test, not for compilation;
+    - reverse equation-lemma rewrites (`rw [← conjEndo]`, `← Quotient.mk`);
+    - `unfold`s;
+    - one-line `rw […]; erw […]` splits.
+
+    A deleted `show` that had raised `unusedTactic` ("does nothing") was a pure restatement and
+    is clean.
 14. **Stage under the open PR's names: search Mathlib's open PRs before writing a ForMathlib
     twin.** The staging rule (Part III §D) only pays off if the names are Mathlib's; a twin
     staged under our own names against an open PR breaks the "delete on the bump" guarantee and
@@ -127,12 +185,39 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     read the PR's dependency chain (#41545 sits on #41539, which renames `map` → `resMap`), stage
     verbatim with the PR's header, and give our own names only to what is genuinely absent
     upstream — shaped like Mathlib's (`QuotientTopGroup.map`, not `quotQuotHom`).
+    A staged file is Mathlib quality in names, generality, idiom and proof, and has a real local
+    consumer. A staged item that loses its last consumer is deleted; git keeps it.
+    - **Names.** An `∃`-conclusion takes `exists_`. Names are statement-shaped (not
+      `sign_chase`). `_comp_` means composition, not a commuting square. Multiplicative forms
+      come first, with `@[to_additive]`. Use the target file's variable letters (§C11).
+    - **Lint.** Run `#lint in <Module>` before a PR. A twin named after a discrete lemma can
+      fail `defsWithUnderscore`: the discrete original passes only because it is grandfathered
+      in `scripts/nolints.json`, and nothing new can be added there.
+    - **Search.** Search drafts and WIP PRs too, not only open ones: Joël Riou's #25848 and
+      #32840 touch the tagging we want. Coordinate with their authors.
+    - **Verbatim copies.** A file staged verbatim from a PR lists every deviation in its module
+      doc (header syntax, dropped simp arguments, trimmed imports). It extends the Authors line
+      once it holds our content.
+    - **PR drafts.** A draft made from staged files strips the CFT headers and accounts for
+      paste mechanics: a target section that already `include`s `hX` doubles it. It never
+      mentions this repository.
+    - **MWEs.** An MWE imports only Mathlib and runs both ways against the pin: as is, and with
+      the change emulated by an attribute line. It shows the errors before and a clean compile
+      after, and warns when downstream hand-written bridges will stop compiling.
 15. **Learn a reference's setup, not its proofs.** When pointed at another formalisation
     (CupProduct's anticommutativity file, §C11; rmhi/ctsToDiscrete's inflation, §C12), take the
     object construction and the statement shape and rebuild the proofs to this repo's standard.
     Its proofs carry its debt (both references needed `respectTransparency` flags); its setup
     carries the insight (build the finite layer from the topological module itself, with the
     subspace topology, and the ~40 lines of `letI`/`haveI` re-topologising disappear).
+    Clone the reference and grep it exhaustively rather than sampling. `MonoidalClosed`/
+    `Rep.ihom` appeared only under its `obsolete/`: it had tried our approach and abandoned it.
+    Check its options for hidden debt (`warn.sorry = false` silenced kbuzzard's `sorry`'d
+    restricted Tate isos), and note its toolchain and Mathlib pin. Do not copy statement-level
+    choices literally: `{R G : Type u}` would have broken every `{k G : Type*}` consumer
+    (§C15). Compare debt by density, not count. On 2026-08-19 there were 5.9
+    `respectTransparency` flags per kloc here against the reference's 7.1, so the flag is
+    endemic to post-bump Mathlib rather than a sign of worse proofs.
 16. **A flag is a spelling problem, not a hard proof — so give each object one spelling.**
     `maxHeartbeats` on `finiteLayerSystemCont` (a `Functor` structure instance) meant the object
     was built from the wrong side; the rewrite removed it, and the two ways of reintroducing it were
@@ -148,6 +233,13 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     Where two Mathlib APIs force two spellings (`pre` lands in `ihom`, Induced's `ihomIndLeftIso`
     in `Rep.ihom`), the seam is one `attribute [local implicit_reducible]` line, not a flag per
     lemma.
+    The same holds one level up, for *constructions*. Debt clusters where two constructions of
+    one object are maintained and reconciled: on 2026-08-19, `Corestriction.lean`, one
+    construction, had no flags, while `CorestrictionResolution.lean`, the second, had seven.
+    Treat flags and `erw` there as symptoms of the duplicate presentation, and consider retiring
+    the construction the specification never asked for. Before calling a large cluster
+    gold-plating, read the blueprint's Build/Reuse remark for it. Corestriction's asked only for
+    the explicit cochain map, while Lemma 1.19 genuinely needs an explicit complete resolution.
 17. **Rebuild functor first, but keep the object-level names.** When a family of maps becomes a
     natural transformation `NT`, keep each old name as `abbrev old … A := (NT …).app A` (same
     statement, `rfl` to the old body) and prove the old naturality lemma as `NT.naturality`, so
@@ -158,6 +250,26 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     `Rep.{u}`), the `abbrev` pins the universe and the old statement is lost. Keep the old `def`
     and give the natural transformation `app A := old A` instead. When comparing old and new
     statements, hold the old universe parameters rigid; collapsing them to one `u` hides this.
+18. **Content survives; names may move, visibly.** CFT_clean need not stay API-compatible with
+    the original development (`/home/edison/cft`). Renames, duplicate deletions and
+    functor-first restructures are fine, without deprecated aliases or `.app` shims,
+    **provided every piece of mathematical content survives and each change is recorded old →
+    new → why** in the campaign's Part III entry (§C14–§C16 are the model tables). Three
+    consequences:
+    - *Unused here is not dead.* This repo is a Foundations-only extraction.
+      `InflationRestrictionGroupChange.lean` had no consumer in CFT_clean and 562 transitive
+      importers in the original. Before deleting or renaming anything public, check its users
+      there with a targeted, read-only read, and say that it widens the usual scope. The names
+      those consumers call are the specification. Replay their call shapes in probes instead of
+      porting hundreds of modules (§C14, §C16).
+    - *Deletions are visible.* Point unused content out to Edison; never delete it silently, not
+      even a private wrapper (§C17's `finite_of_fg_of_nsmul_eq_zero` went without a word).
+      Whatever goes by decision is listed in a "deleted by decision" table, with the commit to
+      recover it from. A zero-edit shim (`abbrev old := new _ QZMod`, plus `old_eq := rfl`)
+      keeps an unported consumer compiling.
+    - *A definition's body is Edison's call, case by case.* Proofs change freely under
+      principle 13's standard. A `def`'s value changes only with his approval, and then only its
+      value hash may move (§C21's `extδ`).
 
 ## 2. The campaign loop
 
@@ -167,13 +279,34 @@ A cleanup round runs the same way every time:
    phantom users (`cochainComplex` looked like it had ~25 — it had **0**; every hit was
    `.cochainComplex`, an unrelated Mathlib field) and misses real ones (two file-level flags were
    invisible because docstring prose contained `/-`).
+   Match file paths by exact path, and names by their qualified form. A suffix match on
+   `ChangeOfGroup.lean` also caught `TateChangeOfGroup.lean` and two more files, and put a wrong
+   count into a PR body. A bare `comp_left` grep found only Mathlib's `Surjective.comp_left`,
+   `Injective.comp_left` and `Arrow.comp_left`. From time to time, cross-check the regex scanner
+   against a semantic one (`aftk tech-debt`, AFTK.md §4.2). They agreed at position level only
+   after each side's one bug was fixed, and ours had hidden two flags from every count.
 2. **Pick the target by level, then blast radius** (Part I §4–5), or by cheapness when scouting.
 3. **Let the compiler decide, not a heuristic.** The scoping conversion worked because each step
    was: remove, rebuild that module, re-add only where the compiler objects, iterate to
    convergence. A heuristic guess about which declarations "probably need" a flag would have been
    both wrong and unfalsifiable.
 4. **Validate the tool on one case before running it on 84.** See Part III §F2: 25 of 36 "hard
-   cases" in the scoping conversion were a bug in my insertion walker, not hard mathematics.
+   cases" in the scoping conversion were a bug in my insertion walker, not hard mathematics. Any
+   code that reads Lean structure (a walker, a scanner, a sweep, a harness) first passes the
+   repo's standard nasty sample:
+   - a docstring ending `-- blueprint.tex … -/` (Part II §9 trap 2);
+   - a docstring *line* that starts with a tactic keyword ("change of resolution…", §F15);
+   - `/-` inside prose (§9 trap 4);
+   - a comment line between a docstring and its declaration;
+   - a copyright header before the imports;
+   - a one-line `set_option … in rw […]`;
+   - one input it must reject (§F11).
+
+   Scan tokens with the repo's comment masker (`dashboard/generate.py`), never raw lines. A trap
+   that concerns tooling is guarded *in the tool*, at the line it governs, with a comment citing
+   §9 (§F8). Copying an existing walker counts as writing one (§F14). Sanity-check graph tools
+   the same way: an import closure memoised under a cycle guard silently returned all-zero
+   downstream counts until it was checked against `grep -rln '^import …'`.
 5. **Verify cold** (Part I §4), then update the ledger, regenerate the dashboard, and log the
    round in Part III.
 
@@ -183,16 +316,34 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
 
 1. **Never write a text transform whose output feeds its own input condition.** Iterate over a
    frozen copy of the input; evaluate every condition against the original text.
-2. **Snapshot before any bulk rewrite of uncommitted work** (`tar czf`, or commit to a branch).
-   Git is only a safety net for work that is already in it. Better still, do experimental work
-   where the owner's tree cannot be touched: a separate clone (§C16 used
-   `/home/edison/.cache/cft-dual`). In delegated work, every command names that clone by absolute
-   path, because an agent's shell starts in the owner's repo and returns there between calls.
+2. **Snapshot before any bulk rewrite of uncommitted work, and before discarding any tree that
+   holds some** (`tar czf` to the home disk, a stash or a branch; never only a `/tmp` patch, and
+   record where it is, §A2). Git is only a safety net for work that is already in it. Better
+   still, do experimental work where the owner's tree cannot be touched: a separate clone (§C16
+   used `/home/edison/.cache/cft-dual`). In delegated work, every command names that clone by
+   absolute path, because an agent's shell starts in the owner's repo and returns there between
+   calls.
    Probe files live outside the clone: `lake env lean --root=<scratch> <scratch>/Probe.lean`
    compiles against the clone's oleans without leaving untracked files. Parallel agents each get
    their own scratch directory. A claim that a tree is clean names the tree and comes from
    `git -C <tree> status --short` run on its own, never from output that also covers another tree
    (Part III §F12).
+
+   The clone must not share mutable state with the owner's tree.
+   - **Never symlink `.lake/packages`** into a worktree whose manifest differs. Lake checked the
+     shared Mathlib out at the other commit and rebuilt about 550 Mathlib modules over the
+     owner's cache (§F19). Use `git clone --shared` with its own `.lake`, then
+     `lake exe cache get`, and confirm with `lake build --no-build Mathlib` that nothing will be
+     built from source.
+   - **Never switch the owner's working tree under him.** While a bump PR was open, switching
+     his tree to `main` moved it to the pre-bump toolchain and manifest, and the next
+     `lake build` rebuilt Mathlib over his oleans (§F19). Which branch new work lands on is his
+     call: he has asked for bumps directly on an open PR's branch (2026-08-30, 2026-09-26) and
+     once for a fresh branch (2026-09-14). When he does not say, cut a fresh branch from
+     `origin/main`. Either way the work happens in the build clone and is fetched across, and
+     his working tree never changes branch, manifest or toolchain under him.
+   - **Before deleting an experiment clone,** check each local branch tip against the owner's
+     object store, and save anything missing as a verified `git bundle`.
 3. **For a handful of known sites, edit them individually.** A global sweep to fix 3 lines is a
    bad trade — the sweep, not the sites, is where the risk is. This rule has now been broken twice,
    both times on a "tidy-up" that looked purely cosmetic (Part III §F1, §F9). Cosmetic is a
@@ -205,6 +356,75 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
    compare per-file declaration counts against a known-good baseline.
 7. **Prefer a mechanical pass + compiler adjudication over agent-per-file edits.** One careful
    scripted rename that the compiler checks is more reliable than N independent editors.
+8. **Anchor every scripted edit on the construct it governs, never on a line number, a first
+   match, a backwards walk or a substring.** Lean proofs repeat shapes, so each of these picked
+   a different, working site, which the compiler then accepted in its broken form:
+   - A script walked back from an error line to the nearest `rw [` and turned a working rewrite
+     into `erw` (IhomShortExact 1 → 8 errors; §F18).
+   - A first-match edit deleted a legitimate `omit [Fintype G] in` at line 84 instead of the
+     intended one at 116, and the next pass compounded it. Identify a repeated line by the
+     declaration it governs.
+   - A replacement keyed on `rfl` also matched `with_unfolding_all rfl`. Match whole tactic
+     tokens.
+   - A splice anchor `end groupCohomology` matched a docstring that mentioned it.
+   - Line-anchored `omit` regexes missed an `omit` on the `-/` line, one after a `--` comment,
+     multi-line `omit` blocks and mixed lists (`omit [Finite G] hS in`). Parse binder lists
+     instead.
+
+   When fix rounds overlap, packet line numbers are stale: check `git diff` before applying,
+   and never re-apply a fix an earlier round made.
+9. **Revert by diff against the baseline, aligned by position, and revert everything that did
+   not land.** Content matching conflates identical lines (§F9: a file held both `rw [X]` and
+   `rw [X, X]`). Diffing against the baseline commit undoes only what you introduced. During a
+   repair round, put back every attempted fix that did not work. The diff then holds only
+   changes that build, and each remaining error keeps its original, more legible message: an
+   original `rw` failure tells a human more than a speculative `simp made no progress`. Fixes
+   that did land get the same scrutiny. Once a site builds, check each accompanying change for
+   necessity (a redefined `d`, a `maxHeartbeats` tried alongside a flag) and drop the ones that
+   were not needed.
+10. **Edit structured files structurally, then diff.**
+    - `annotations.json` keeps its keys under `occurrences`, not at the top level, and `sorry::`
+      keys have a different shape. One pruning script missed the first and deleted the second.
+    - A stale key there reports a phantom item after the item is gone.
+    - A JSON load/dump rewrote `roadmap.json` with a different indent, so a six-line change
+      became 118+/112−.
+
+    Read the file's structure before scripting against it, write it back in its own formatting,
+    and confirm with `git diff` that exactly the intended entries changed.
+11. **Work reaches the owner's tree only by a checked port.** Fixers work in clones, from
+    committed history or a timestamped snapshot of the owner's WIP. The port:
+    1. Snapshot the owner's full uncommitted diff and files (§C16, §C21).
+    2. Check that each target file is still byte-identical (md5) to the version the edits were
+       computed against, and refuse to write if anything moved. Merge files that moved with
+       `git merge-file` or `git apply --3way`, never by overwriting.
+    3. Test the patch against `HEAD` *without* the owner's WIP, or say what it depends on.
+       §C21's `isoExt_inv_naturality_linear` failed on `HEAD` because it needed two of his
+       uncommitted tags.
+    4. After copying, byte-compare the tree (or its Lean-source tree hash) with the clone that
+       cold-built green. The cold build then stands for the tree (§C16).
+    5. Tell the owner exactly which files to reload in the editor. Saving a stale buffer
+       overwrites the port, and it has happened once.
+
+    Nothing is committed unless Edison asks (§6B). When he does, every commit you create is a
+    state that has built green:
+    - Do not split a verified bulk change into per-file or per-linter commits that were never
+      built. The 84-file warning sweep of 2026-08-16 (1159 → 2, Part III §A; PR #2) went in
+      as one commit for this reason.
+    - If his WIP is in the tree, commit it first as its own byte-identical commit and confirm
+      that the WIP-only tree builds (`d3391ae` did), then commit the campaign. Split files that
+      mix both by staging hunks, without touching the working file, and check that the staged
+      tree equals the one that cold-built green.
+    - Ask before putting a co-author trailer on a commit that is purely his work.
+    - Before merging `main` into a branch that carries his uncommitted work, check that the
+      merge is a fast-forward and that no file he has modified is touched.
+    - Lead the commit message and the PR body with what a reviewer must know: changed
+      signatures, removed `_proof_N` references, any added `set_option`. Put these before any
+      warning table.
+    - Point out leftovers in his WIP (a stray `--works` comment) instead of editing them. List
+      any helper you added during a search that the final proof no longer uses
+      (`standardCochain_d`, 2026-08-19); keeping it is his call.
+
+    If the permission layer blocks a git operation as destructive, leave that step to him.
 
 ## 4. Verification discipline
 
@@ -218,16 +438,63 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
   that carries a code (Part III §F11). Count diagnostics from `lean --json` by `severity`, or
   match `error(\([^)]*\))?:`. Before trusting any harness, feed it one input that is known to
   fail and check that it says so (§2.4).
+  Pipes lie the same way. In `lake build … | grep error` the status is grep's: 0 over a failed
+  build on 2026-08-19, and 1 over a green one on 2026-09-26. In CI, a `… | tee` step without
+  `set -o pipefail` reports a crashed script as green (a 2026-08-30 review finding, reproduced
+  under GitHub's default `bash -e`). Capture lake's own status first
+  (`REAL_EXIT=$?`). A background-task notification means only that the wrapper exited: read the
+  in-log `EXIT=` and the job count. Never report a count, and never push, while the build is
+  still running or its full log is unread. Lake's job total moves while it is still expanding
+  the graph, and a module-chain build is not the full build (§F20, §F23).
 - **Compare warnings with the documented target, not only with the last build.** A warning that
   arrives with a bump is inherited by every later baseline, so "identical to the previous build"
   keeps passing while the tree drifts from its stated state (the README's two `sorry` warnings).
-  69 header-linter warnings sat unnoticed for 12 days this way (Part III §F16). After a bump, list
-  the warnings by message and account for each one that is not a deliberate `sorry`.
+  69 header-linter warnings arrived with the 2026-09-14 bump and were reported that day. They
+  were deferred to a follow-up listed only in PR #17's body. Nothing tracked the deferral, and
+  every later check compared with the previous build, so the warnings stayed for 12 days (Part
+  III §F16). Record a deferred item in `dashboard/roadmap.json` on the day it is deferred
+  (Maintenance protocol). After a bump, list the warnings by message and account for each one
+  that is not a deliberate `sorry`.
 - **Error count is not a progress measure.** During the bump it went 127 → … → 6 → 247 while
   progress was strictly monotonic: each cleared module exposes dependents that had never been
   type-checked. **Count modules permanently cleared** instead.
 - **Test removals one at a time**, rebuilding just that module, so a failure attributes cleanly.
 - **Re-verify after doc-only edits too** if any code changed since the last cold build.
+- **One build per workspace; processes by PID.** Before a full build, check by PID that no
+  other lake build is alive in that workspace. Two concurrent builds rewrite each other's
+  oleans: the log then shows `failed to open file '…/X.olean'` and both "Build completed
+  successfully" and "build failed" (§F20).
+  - **Kill process trees, not wrappers.** Killing `timeout … lake build` leaves the lake child
+    running. Killing only the `lean` children lets their parent lake spawn new ones. Kill the
+    lake parent (`kill -- -<pgid>` under `setsid`) and loop until nothing remains.
+  - **Match by PID or the bracket trick** (`pgrep -f '[l]ake build CFT'`). `pkill -f` with a
+    pattern that appears in your own command line kills your own shell. `pgrep -f '^lake'`
+    misses full-path binaries. `pgrep -x lake` also matches the owner's editor `lake serve`.
+    Count actual `lean` processes, not wrappers.
+  - **Destructive commands** take absolute paths and verify their own effect before anything
+    claims a clean state (§F10). A relative `rm -rf` from the wrong directory deleted nothing
+    and printed "wiped".
+  - **Pass batches of Lean names NUL-delimited** (`tr '\n' '\0' | xargs -0 -r`). A prime in a
+    name stops plain `xargs`, and the names after it go missing silently.
+  - **Do not edit sources while a build or cold verification of the same tree runs;** queue the
+    edit.
+  - **Confirm an edit landed before building on it.** A rejected Write once left a build running
+    on the old content.
+- **Attribute with a control, not a timeline.** Before crediting a change with freeing debt or
+  time, re-apply its gain in a tree that differs only by that change. The change can be a bump,
+  an upstream PR, a new functor or a priority. Items that pass in both trees are dead debt
+  nobody had looked for, not freed debt:
+  - all 47 items "freed" after §B3 also compiled before it (§C19);
+  - two `erw` removals credited to a concrete functor went through without it too (§C22).
+
+  A proof that depends on the change (a golf) goes into the control in its pre-change form.
+  After an instance-priority change, the same statement text can elaborate to different
+  instances, so compile both texts in both trees. Give each oracle a positive control as well as
+  a negative one: the original proof without its flag must actually fail, or time out at the
+  default budget. Two results only look like evidence:
+  - A check that is true by construction proves nothing. Local attributes never leak through
+    `import`, so test their scoping inside the file instead.
+  - A `#lint` that reports "0 errors in 0 declarations" scanned nothing.
 
 ## 5. Reviewing mechanical work
 
@@ -245,6 +512,26 @@ rename can be locally valid but globally wrong.
   the first occurrence.
 - **Expect second-order fallout**: line-length limits when a name gets longer; newly-unused simp
   arguments when elaboration gets stricter (the scoping conversion exposed 80).
+- **Review tools and prose, not only Lean.** Adversarial review found:
+  - 19 defects in the `erw` scanner and sweep, among them the `longLine` false negatives
+    (§C10);
+  - 31 in the CI radar, among them a crash reported green and 6 of 7 milestones invisible;
+  - 27 claims about aftk's scripts that survived refutation.
+
+  Findings must show causation: compare with `git show HEAD:`. Pre-existing issues are refuted,
+  not fixed in passing. Tables produced by a script need per-row checking. A comparator cut
+  proofs at the first `-- `, so eight rows marked "rewritten" were identical, and the "why"
+  column was boilerplate that was false in about a dozen rows.
+- **Integrity checks before handing over any bulk diff:**
+  - `set_option` lines added or removed;
+  - `sorry` lines touched;
+  - added lines over 100 characters;
+  - local absolute paths in docstrings (the docstring agent wrote `/home/edison/cft` six
+    times);
+  - every changed signature, listed by name.
+
+  Reviewers list pre-existing debt they notice next to an accepted edit as a separate follow-up
+  list, and leave it untouched (§C18, §C20).
 
 ## 6. Reporting long-running work
 
@@ -256,9 +543,234 @@ rename can be locally valid but globally wrong.
   180 s with concrete state. Re-arm it when it expires, and stop it when the work ends. Verify the
   first tick arrives, early — don't assume. If a memory note or index line says otherwise, the
   note is stale: fix it in the same turn.
+  A monitor's signals must come from *this* run:
+  - one fresh log per launch (two background launches redirected to one file truncate each
+    other);
+  - process death as the terminal signal (a stale `ALL-DONE` line from an earlier validation
+    run declared completion halfway through the real one);
+  - a heartbeat whose source you have checked.
+
+  Heartbeats here have read the wrong results folder, a log that prints only in file order, an
+  old PID after a restart, and their own `pgrep` command line. They have also missed short
+  compiles that finished between samples; check the lock holders. When a count stays flat, look
+  at the tool's real output before assuming a stall. When the work ends or the monitor's prompt
+  goes stale, retarget or stop it. Repeated "unchanged" ticks mean the agent is idling, not the
+  job.
 - Report the *terminal states you would act on*, not just the happy path. A watcher that greps
   only for the success marker is silent through a crash.
 - State the real signal (module counts, diff size, process liveness), not "still working".
+- **Debt added goes first, with a warning.** Report at the *top*, never as bookkeeping inside a
+  summary: which item, which declaration, and why it was unavoidable. This applies to:
+  - any new `set_option` or other compiler flag;
+  - a new reducibility attribute;
+  - an unusual simp configuration (`dsimp -index only`, used nowhere else in the project or
+    Mathlib);
+  - any rise in a tracked total that our change caused, soft `change` included.
+
+  It applies to `backward.defeqAttrib.useBackward` even when it is the one-line fix (Part II
+  §8). It also applies to a flag Mathlib itself carries on the corresponding declaration:
+  mirroring it is not a reason (§C11). "I need a `set_option`" is a signal to look harder;
+  Edison has removed such a flag himself and proved the statement without it (§C11). A headline
+  like "no new `set_option`" also names any reducibility attribute the proof relies on. Annotate
+  the item in `annotations.json`, and delete the annotation when the item goes.
+- **Answer from instruments read now, not from memory.**
+  - **"Is it done?"** is "not yet" until a cold build says so. Keep errors apart from warnings,
+    the owner's tree apart from your own probe builds (a deliberate `EXIT=1` experiment is not
+    a broken tree), and "done in the clone" apart from "landed on your branch".
+  - **"Have you edited anything?"** is answered from `git status` and mtimes at that moment,
+    plus every change made outside the repo (clones, PR text, memory). Every progress report
+    says where the edits are.
+  - **Debt counts** come from the tracker and the actual diff, broken down by kind, crediting
+    the owner's own edits. A first report of §C21's removals said 5, 2 and 2, where the diff
+    held 8 flags plus 2 `maxHeartbeats`, 6 `erw`, and 5 `change`/`show` plus a `calc`. A
+    "before" column is the owner's actual current state, his uncommitted edits included (§C16).
+  - **Unverified results.** Label an unverified agent finding a claim. A critical path computed
+    from older module times is a model until a cold build confirms it. Word attributions at
+    their true strength: a probe's share is not a module's share, and "by elimination" means
+    untested.
+  - **Precision.**
+    - Define campaign jargon ("ported") when putting a decision to Edison.
+    - Give size claims their counting convention.
+    - Plans give exact line ranges and say how much was measured (4 of 58 modules profiled).
+    - Search the whole tree before claiming something is absent.
+    - When Edison doubts a result, agree where he is right, quantify its share, and show where
+      the rest of the cost sits.
+    - Lead a bad-looking headline ("the build got slower") with a decomposition by cause.
+
+## 6A. Delegating to agents
+
+Workflows of fixers, reviewers and skeptics did most of §C14–§C21. These rules made them safe.
+
+1. **Check every rule in a packet against the compiler and against Mathlib before fanning
+   out.** One wrong rule is replicated at every site (§F17). Do not fan out over a migration
+   while its roots are broken. Fix the few root modules by hand, derive the recipe end to end on
+   one site, then fan out over the residue.
+2. **Write the brief from the last round's failures.**
+   - Name the banned moves: `erw` passes, line-number anchoring, blanket `single` replacement.
+   - Whenever the brief quotes a general policy, name its sanctioned exceptions. Quoting "this
+     repo exists to remove `set_option`s" made reviewers delete load-bearing bump scaffolding
+     (§B).
+   - Tell fixers to repair only the failing step and never to condense a working multi-step
+     chain into one `simp only`. Condensed rewrites looked minimal, passed reviewers who could
+     not build, and regressed every time.
+   - "Leave it unchanged" is a good outcome. Ask for a confidence field.
+   - Give agents disjoint files, or fixed line ranges of a shared file, and check new names for
+     clashes at integration.
+   - Cross-file fixes need a second round, because new lemmas are visible to other files only
+     after the clone is rebuilt.
+3. **Make reviewers return numbers, and check what they cannot see.**
+   - Guard counters for the known failure classes (`omitPlacementErrors`, `namedOmits`, both 0)
+     are machine-checkable.
+   - The checklist starts with "the file still parses": an unbalanced `(((` once passed a review
+     of statements, `sorry`s and names.
+   - Diff every agent's output for unreported edits and reverts: a file-wide
+     `set_option … false` after the imports, a deleted closing `rfl`, a reviewer undoing a
+     verified fix.
+   - Check claims about prior state with `git show HEAD:`. One agent added a flag and reported
+     that the file already had it.
+   - Re-check factual phrases such as "fails with identical messages".
+4. **Diagnose a regression before restoring anything.** Errors that return at their pre-fix
+   line numbers point to lost scaffolding, not to the agents' proof edits. A restore made on a
+   guess made one module worse. At a revert rate of about 50 %, change the method (structured
+   parallel diagnosis with full error context), not the goal.
+5. **Pair each fixer with a skeptic in its own clone.**
+   - The skeptic re-measures every number, redoes the `with_implicit` tests, and rebuilds a
+     reviewed file that holds only accepted changes. A final critic asks "the owner's obvious
+     next question".
+   - Verify key claims yourself before relaying them: `#print axioms` on the current tree, the
+     fact sheets you prepared for the agents, and "Mathlib's pattern" examples, which may be
+     Edison's own PRs.
+   - When the verifier stage dies, say that the second opinion is missing.
+   - Put cross-repository comparisons through independent fact-checkers: 34 of 201 claims were
+     corrected.
+   - When agents give conflicting mechanisms, read every result before concluding.
+6. **Throttle compiles machine-wide.**
+   - Nine agents once ran 139 concurrent `lean` processes (§F21). Route every compile through a
+     `flock` slot wrapper (at most 5 slots) that also applies the lakefile's `-D` options.
+   - Forbid `&`, `xargs -P` and backgrounded compiles in briefs. Standalone tool sweeps count
+     against the same budget.
+   - Measure one per-file check before sizing a fan-out (≈18 s and 3 GB here).
+   - Put free memory, `/tmp` usage and the owner-tree `git status` in the heartbeat.
+   - `/tmp` is a RAM tmpfs. Full traces filled it, and agents and the Read/Write hooks stalled
+     (EDQUOT, hook timeouts; Bash still worked). Filter or gzip traces, and move finished
+     scratch to the home disk (§F22).
+7. **Use one shared protocol file and unique paths per run.**
+   - Every agent reads the same rules: the owner's tree is read-only; clones are copied from a
+     built base under a lock; kill by PID only (§4); delete your clone and check with `ls`;
+     every claim carries command, clone and numbers; "unknown" beats a guess; write the verdict
+     to disk.
+   - Derive agent paths from the data file (`groups.json`), not from hand-typed text.
+   - Give every run's clones a unique suffix: agents from a stopped workflow kept running and
+     recreated clones at the replacements' paths (§F22).
+   - Tell running agents when code changes under them, and hold your own rebuild until all
+     lenses finish. Never start a verification build while any agent still edits.
+   - Spot-check a long sweep's first per-file results early. Keep evidence (clones, probes)
+     until the audit that depends on it is done.
+   - In workflow scripts, escape backticks in template-literal prompts and interpolate `${…}`
+     only in template literals. The journal's entry type is `result`.
+8. **Plan for restarts; they are routine.** A session restart kills every workflow and
+   `Monitor`, and leaves orphaned `lean`/`lake` processes and half-copied clones. After a
+   restart:
+   - read the journal to see what finished (a killed agent's report may predate the kill; a
+     notification can arrive before its journal entry);
+   - kill orphans by PID, delete half-made clones, and move partial scratch aside;
+   - check that the last in-flight edit actually landed.
+
+   The resume cache behaves as if keyed on the sequence of `agent()` calls, so an edited earlier
+   prompt re-ran hours of finished, verified agents (§F22). Save finished results to files and
+   resume with a small workflow that reads them as data, keeping reused prompts byte-identical.
+   If the verification protocol changed since launch, start a fresh run over what is left
+   instead of resuming. A verifier cut off mid-run reports "NOT REVIEWED", never a verdict.
+   Launch long sweeps detached (`setsid nohup`) and resumable per module, and design long steps
+   so a resumed agent can rebuild its report from logs on disk.
+
+   Low load and a silent agent do not mean it is stuck. Check the mtimes of its newest scratch
+   and transcript files first: agents reason between compiles, and a single-file compile uses
+   one core.
+9. **Audit what a flagged agent ran, stop what it started, and clean up.**
+   - When the permission classifier flags an agent, audit what it ran before using its output:
+     the owner's `HEAD` and reflog, the original repo, and the shared Mathlib checkout's
+     `git status`. All five flags in §C16 were false positives. The audit's own keyword scan
+     raised false alarms too, one of them the word "clean" in `CFT_clean`.
+   - Stopping a workflow does not stop its agents' processes. `TaskStop` leaves the compiles and
+     loops that agents started in the background running. Afterwards, list the `lean`/`lake`
+     processes from `/proc`, exclude your own process ancestry and the owner's editor
+     (`lake serve`, `lean --worker`), and kill the rest by PID in a loop (2026-09-26).
+   - End every session by stopping the Lean servers and `lake serve` processes the agents
+     started, never the owner's.
+   - Before removing a toolchain a probe downloaded, check that nothing pins it.
+
+## 6B. Working in Edison's tree
+
+Edison reviews Lean diffs by hand and edits live in VS Code during sessions.
+
+1. **Nothing is committed unless he asks.** An explicit "commit and push" or "open a PR" covers
+   that change only. Ask before amending anything on his own commits, trailers included. Porting
+   into his tree, and committing when his WIP is in it, follow §3.11.
+2. **His edits race yours.**
+   - Before each edit batch, run `git status --short` and diff every modified file.
+   - Treat his uncommitted edits as intentional. Never "restore" text you believe to be
+     canonical.
+   - If an edit reports that the file changed on disk since it was read, stop and diff.
+   - Re-read a file before editing it: he restructures between requests, and `#exit` or `sorry`
+     markers change what is actually compiled.
+   - Run the downstream build before relying on a single-file green. One file compiled green
+     while a lemma it exported was commented out.
+   - End each turn by listing the files you touched, so he reloads them.
+   - A modified file that no agent wrote (check the transcripts) is his: leave it alone and say
+     so.
+3. **Read the request's mode.**
+   - An analysis, a scan, "plans only" or "mark it in TechDebt but don't apply" is read-only,
+     apart from the ledger.
+   - A named subtree is a hard boundary. Widening it, to an import closure or to the original
+     repo, is said out loud and justified.
+   - On a terse follow-up ("do the rest"), re-read his original constraints. "Learn from its
+     setup, not its horrible proof" still applied, and porting the reference's whole proof was
+     wrong.
+   - "Finish it cleanly, don't look at previous solutions" rules out commented-out attempts in
+     the file, earlier versions in git, and the original repository's proof (2026-08-19,
+     `ChainComplexConnectHomotopy`). Work from the current statement and Mathlib only. If an old
+     proof would decide a question, say so and ask.
+   - When he points at an example as the model for something new, such as a link or another
+     project's bot, state which property you will reproduce and show a sample of the output
+     before building. On 2026-08-30, "a radar like thingy" with a link to Mathlib's
+     "Significant commits" feed was built as a commit feed, reviewed, and opened as PR #14. He
+     meant the bors/speedcenter table: "which file is fastened by how much percentage".
+     Rebuilding it took about 40 more minutes, and the PR was later closed.
+   - When he shares a reference and asks whether it is better, assess it and discuss it before
+     editing anything. Understand his proposal before arguing against it.
+   - Deliver what was asked: a counterexample is a side note when he asked for a proof.
+   - Answer questions about numbers already measured from the saved logs, without rebuilding.
+4. **A rejected edit is a standing constraint.** Record it, never retry it, and check the actual
+   file state before reporting on it.
+5. **When you break the tree, stop.** Report the damage plainly, with the recovery options, and
+   wait for his call. In §F1 he hand-fixed two files, then said "take over".
+6. **Keep going.**
+   - "Continue from where you left off" after a restart is an instruction to resume the pending
+     work, not something to acknowledge.
+   - Do not sit idle on a self-declared blocker. The §B Inflation "blocker" drew about 70 idle
+     ticks, then fell in 45 minutes once it was actually investigated.
+   - Do not declare a residue intractable while his standing instruction is to finish: 48
+     "intractable" bump errors went to 4.
+   - After "continue" with nothing pending, look for leftovers the last change made stale
+     (README pins, milestones, obsolete workarounds).
+7. **Branches and PRs.**
+   - Continue on his existing local branch for the work it carries. Where anything else goes is
+     his call (§3.2).
+   - Keep separate concerns on separate branches and PRs; a CI change does not ride on a
+     cleanup PR.
+   - Before cutting a PR branch, fetch and check which earlier PRs have merged. Bors merges show
+     `merged_at: null`, so grep master for the PR's declarations.
+   - Check that a PR is still open before pushing a follow-up to it.
+   - Edit a PR description from the live body. `gh pr edit` fails on the classic-Projects
+     error, so use `gh api -X PATCH …/pulls/<N> -F body=@file`, then read the published text
+     back. Offer to rewrite the body when later commits have made it stale.
+8. **The repo is secret.**
+   - Never mention it upstream: Mathlib PRs, Zulip, aftk threads.
+   - Never wire outbound notifications into CI.
+   - Draft public Mathlib replies for him to review, with a Mathlib-only MWE.
+   - Every text posted through his GitHub account ends with a "Generated with Claude" line.
+   - Set up no CI-watch crons unless he asks.
 
 ---
 
@@ -286,12 +798,37 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
 5. **Expect line-length fallout** when the Mathlib name is longer (+5 chars pushed 4 lines past the
    100-column limit).
 6. **Check imports last, and usually there is nothing to do**: any file that could elaborate the
-   alias already reached the Mathlib module transitively.
+   alias already reached the Mathlib module transitively. Before *removing* an import, list the
+   module's declarations and their consumers, confirm each consumer reaches them by another
+   path, then run a full build.
 7. **Delete companion `_def` lemmas too.** A `rfl` lemma restating Mathlib's own definitional
    unfolding is the same duplication in another costume.
 8. **Keep what is not an alias.** Partial applications that fix project-specific arguments are
    definitions, not renames — the fixed argument *is* the meaning. The tracker's "look-alikes"
    table names the ones already vetted.
+9. **Verify the rename spec before it runs.** Independent verification rejected 10 of about 40
+   specs (§C4). The causes:
+   - partially qualified references (`Foundations.tateCohomologyFunctor` resolves through the
+     `CFT.` prefix);
+   - longer identifiers sharing the prefix (a naive `s/infTransEquiv/…/g` corrupted 17 sites);
+   - renames into `simp` lists that already contain the target;
+   - mandatory universe annotations (`Shrink.{0}`);
+   - "aliases" that were really instance adapters.
+10. **A name that shadows an identical Mathlib name** is the cheapest case: delete it, and every
+    bare use re-resolves. It can still shift instance selection, and that failure shows up as a
+    `whnf` timeout, not a name error (§C4, finding 2). Cold-build.
+11. **The prose lags the code.**
+    - After a retirement, search comments, docstrings, module docs, blueprint anchors and
+      `dashboard/annotations.json` for the old names. About 190 inline references and 9 module
+      docstrings survived one sweep.
+    - Move a deleted declaration's `-- blueprint` tag to the declaration that now proves the
+      fact. Deleting `LowDegree.lean` removed the only anchors for three blueprint items.
+    - Never document a remedy that was not implemented.
+    - After deletions, check each orphaned `variable`/`open` line. Removing `variable (p)` made a
+      later `variable {p}` redundant, so that line was not dead.
+12. **Retiring a staged `ForMathlib` file:** grep for every direct importer, not only the
+    aggregate. One direct import of a deleted staging file gave a 219-error `bad import` cascade
+    (§B4). The "nothing downstream changes" promise covers names, not import lines.
 
 # Part II — Field notes
 
@@ -301,6 +838,18 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   differences block syntactic matching; `show`/`exact`/`Eq.trans`/`congrArg` work up to defeq.
   Install a spelling you control, then rewrite against your own term. `Eq.trans ?_ (Finset.sum_congr …)`
   gets under a `∑` binder where `rw` is eta-sensitive.
+  When a displayed pattern will not match, stop trying tactic variants after the first two and
+  read `set_option pp.explicit true`. Most "identical" failures are one of three things:
+  - Instance arguments. `Pi.module` against the `Rep`'s own module looked like a lost carrier
+    defeq during the bump.
+  - Objects that are defeq but not syntactic. `Functor.map_comp` needs all three objects to be
+    literally `F.obj _`; one was stored as `(Rep.ihom trivial).obj A`, inherited from
+    `Rep.unitIsoSelf`'s type.
+  - `Eq` type indices (§C11 trap 5).
+
+  Then derive the fact as a term (`congrArg Quiver.Hom.op h`), state any reassociation as its
+  own `rfl` equation, and `rw` only with equations whose left-hand side appears syntactically in
+  the goal.
 - **What a `respectTransparency` flag marks: a plain `def` between two spellings.**
   - **Mechanism.** With `backward.isDefEq.respectTransparency` at its default (`true`), Lean
     checks implicit arguments, instance arguments and the types of metavariable assignments at
@@ -390,10 +939,46 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
     - The dashboard's `sigcheck.lean` hashes `pp.all` strings, which elide as well. The §C18
       whole-environment check hashed `Expr`s, types and proof-erased values, private
       declarations included.
+    - Differences only in universe-level normal form are not transparency effects. Recognise
+      them before refuting a removal.
+    - When the rewrite closes the goal, split `erw` into `rewrite` + `try (with_reducible rfl)`
+      to compare the intermediate goal. Alternatively, replay both paths from one state and
+      compare the targets with `isDefEq` at reducible (a PATHEQ probe).
+    - `trace_state` output inside `with_implicit` blocks is discarded. Capture goals in probe
+      copies with `fail "PROBE"`. A sandbox tactic that runs `with_implicit tacs` and the strict
+      flag-on variant from one state, rolls back, then runs `tacs` normally lets many wraps
+      share one compile.
+- **Use an injectivity lemma through `.eq_iff`; do not `apply` it.**
+  `with_implicit apply Quiver.Hom.op_inj` and `with_implicit refine Quiver.Hom.op_inj ?_` both
+  fail. `Function.Injective` is a plain `def`, and exposing its `∀` needs default transparency,
+  so under a flag or a plain `exact` that step is a hidden default-level unfolding.
+  `rw [← Quiver.Hom.op_inj.eq_iff]` takes the same step through an `Iff` lemma and passes the
+  strict test (2026-09-27, the `homologyUnop_hom_naturality` twin, §C23). Check other
+  `Function.Injective` hypotheses applied as functions the same way.
 - **The strict-opt-in trap.** `set_option backward.isDefEq.respectTransparency true in` on a
   declaration *shadows* a file-level `false` for exactly that declaration. It caused the last 9
   bump errors and then survived as a dead line for a day. If a decl fails a `rw` whose pattern
   prints identically while the file has the flag, grep for `respectTransparency true`.
+- **`simp [f]` on a `def` whose body carries a proof argument**
+  (`LinearMap.intertwiningMap_of_isIntertwiningMap data proof`). `simp` rewrites inside the data
+  while the proof keeps its old type, so the goal is well-typed only up to defeq. `rw` then
+  fails its motive check and only `erw` is left; in `conj_mul` that cost 1.2M units (§C9).
+  Expose such a `def` through a `rfl` `_hom_apply` lemma. When an error says the target became
+  ill-typed after unfolding, look for the simp lemma whose unfolding exposed a `_proof_N`, and
+  drop it from the set.
+- **A flag and the tactics after it are coupled.**
+  - Removing `respectTransparency false` can make a later `rfl` dead ("no goals", because `simp`
+    now closes the goal). Restoring the flag can make a deleted trailing `rfl` necessary again.
+    Keep or revert the two halves together, and record the dead tactic as part of the same item.
+  - To learn what a flag actually protects, run the 2×2: flag on/off × `erw` kept/demoted to
+    `rw`. In `StandardResolution` the flags protected the `simp only` steps *before* the `erw`s,
+    which refuted the hypothesis that `MonoidalClosed.pre` caused them (§C22).
+  - Diagnose each flag's cause on its own, even among look-alikes. One apparent
+    ℤ-module-diamond flag was a semiring-path mismatch (`Int.instCommRing.toSemiring` vs
+    `CommRing.toCommSemiring.toSemiring`) plus a `Rep.res`-of-trivial seam.
+- **`erw` sets `.default` in its own configuration,** so `with_implicit erw …` restricts
+  nothing. Test the demoted `rw` in its context. When two demotions are safe only together,
+  accept or reject them as a pair.
 - **Statement drift.** A declaration that compiles *without* the flag can still elaborate its
   **statement** differently than it did under the flag. Downstream `rw`/`simp` patterns then miss —
   in the same file or another — and flagging the *failing* declaration cannot help. Flag the
@@ -451,6 +1036,13 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   live. Diagnose with `set_option pp.universes true` or `trace.Meta.isLevelDefEq.stuck`; fix by
   arguing from a lemma's own statement (so no new occurrence is elaborated) or by pinning fully,
   `shiftUp.{u, u, u}` — the existing `shiftUp.{u, u}` pins fix only two of three (§C13).
+  Pins bind level parameters in declaration order. A partial pin can fix only the parameters
+  already determined and leave the spare one to unification: the signature then looks
+  single-universe while elaboration still gets stuck on `max ?u ?v =?= u`. Check the order with
+  `#check @f` under `pp.universes`. Pending level metavariables also switch off `inferType`'s
+  cache, which is off whenever the term has metavariables, level ones included. Spelling
+  implicit objects explicitly, as `(X := …) (Y := …)`, took one `have` from 129.3M to 3.07M
+  raw.
 - **Equating morphisms at objects spelled differently is where the cost enters.** `𝟙` at mixed
   objects, an `Eq.trans` joint, or `Functor.map_id _` between `Rep.res (MonoidHom.id G) (shiftUp
   A)`, `shiftUp (Rep.res id A)` and `shiftUp A` forces Lean to prove those objects defeq. The
@@ -490,6 +1082,93 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   - **The limit.** When the two sides of a lemma live on different `AddCommMonoid` instances of
     one carrier (`Rep.hV1` against `MonoidAlgebra`'s), it cannot be `@[simp]` at all
     (`normQuotientBasis_apply`). Use it with `rw`.
+- **`abbrev`, `def`, `rfl` lemma and tag each have one job.**
+  - **What goes wrong.** A reducible wrapper unfolds eagerly in *object* positions while
+    *morphism* positions stay folded, so the goal becomes inconsistent with itself. With
+    `ihomFunctor` and `ihomInto` as `abbrev`s, `F.map f ≫ F.map g` never had all three objects
+    as `F.obj _`, and `Functor.map_comp` could not fire (§C22).
+  - **The split.** Use a `def` to keep a term that appears in object positions folded and
+    matchable, `rfl` lemmas to expose its definitional facts on demand, and
+    `attribute [local implicit_reducible] X in` to unfold it at the one declaration that needs
+    the defeq step. Lean rejects `implicit_reducible` on a constant that is already
+    `[reducible]`, so such an `abbrev` must become a `def` first.
+  - **When an `abbrev` is right, and what it costs.** A name that is only a Mathlib term applied
+    to fixed data, with no API of its own, is a transparent spelling. Mathlib makes such names
+    `abbrev`s (`map`, `cocyclesMap`, `continuousCohomology`), and `continuousInf`/
+    `continuousInflationMap` became `abbrev`s for that reason (§C12). The gain: `rw [π_map]`,
+    `simp only [π_map]` and `rw [← map_comp]` reach through the names, where a `def` needs
+    `unfold` first. The cost, measured on identical text with only the two keywords changed
+    (raw profiler heartbeats, 2026-09-23):
+    - the cocone's elaboration rose from 7.70M to 9.97M, of which the `naturality` field went
+      from 5.93M to 8.20M;
+    - the kernel's re-check of the three law proofs rose from 0.91M to 1.34M, from 2.68M to
+      3.97M, and from 2.65M to 3.52M.
+
+    The cause is the reducibility hint. The unifier and the kernel unfold an `abbrev` head first,
+    so matching a law's statement against a structure field compares the unfolded
+    `homologyMap (cochainsMap …)` terms instead of two identical heads. Here the extra cost was a
+    few percent of the default budget, and it is paid in every file that states laws against the
+    names. Keep a `def` when the name has API of its own, when it appears in object positions
+    (above), or when goals must stay compact; in each case, measure before claiming either way.
+  - **Test.** To check whether an `_X`/`_d` lemma is free under an `abbrev`, try
+    `with_reducible rfl`. `standardCochain_X` failed: its content sits in semireducible Mathlib
+    layers (`mapHomologicalComplex`, `HomologicalComplex.op`).
+  - **Dead tags.** Tags that a proof does not need are dead tuning, and a tag in a low-level
+    file forces a rebuild of every importer. Run leave-one-out on the owner's tags as well: two
+    of Edison's were unneeded.
+- **Why a `rfl` lemma does not fire in `simp`: indexing and the defeq attribute.**
+  - **Indexing.** `simp [c]` with a constant indexes `c`'s left-hand side deeply, down to
+    `DFunLike.coe`'s implicit type arguments, so a goal that spells those types differently
+    never retrieves it. `simp [c _]` passes a term, which gets `noIndexAtArgs := true`, i.e. a
+    per-lemma `no_index` (Edison's `simp [Linear.leftComp_apply _]`). `simp -index` drops
+    indexing for the whole simp set and timed out. The same key drift hides `@[simps]` lemmas
+    whose declared type carries `(Rep.of _).ρ` projection nodes: simp's `dsimp` reduces them in
+    the goal but not in the stored key (§C9).
+  - **`@[defeq]` vs `@[backward_defeq]`** (Lean ≥ v4.31, lean4#13492/#13637).
+    - A generated `rfl` lemma (`@[simps]`, `@[reassoc]`, …) gets `@[defeq]` only if its two
+      sides are defeq at `.implicit`. Otherwise it gets only `@[backward_defeq]`, which `dsimp`
+      ignores unless `backward.defeqAttrib.useBackward` is set.
+    - `simp` rewrites in dependent positions (the implicit objects of `Iso`/`Hom`) only through
+      `dsimp`, so a backward-only lemma never fires there ("this simp argument is unused").
+      `dsimp only [it]` cannot retype, plain `rw` fails with "motive is not type correct", and
+      `rw! (castMode := .all)` works by inserting casts.
+    - A hand-written theorem whose proof is exactly `:= rfl` passes a lenient `.default` check
+      and gets `@[defeq]`. `(rfl)`, `by rfl` and `Eq.refl _` get no tag at all, and lean4#13557
+      may remove the lenient path.
+    - On 2026-09-27 about 7,700 lemmas in our import closure were backward-only, 5,200 of them
+      Mathlib's, so expect this elsewhere.
+  - **Fixes.**
+    - Upstream: put `@[simps, implicit_reducible]` on the definition (Mathlib #42107, #42648).
+      Tagging the eight defs of `Algebra/Homology/Opposite.lean` this way is a PR candidate: it
+      makes most of that file's simps lemmas `@[defeq]` and frees its `set_option` lines
+      (measurements and the drafts to coordinate with in §C23).
+    - Downstream, a local tag cannot change a stored attribute, and `[local defeq]` is rejected.
+      What remains: `rw! (castMode := .all)` with Mathlib's lemma, which is what landed in
+      `ShapiroGlue` (§C23); a named `:= rfl` twin, verified there but not applied, and itself a
+      default-level seam, so check it with `by with_implicit rfl`; or the `useBackward` flag,
+      which counts as a new flag (Part I §6).
+    - `trace.Meta.Tactic.simp.backwardDefEq` (lean4#13640) lists what a `useBackward` flag is
+      actually carrying.
+  - **Two checks.** A clean `#lint only simpNF` does not prove a `@[simp]` lemma fires: run
+    `simp` on its own left-hand side (`cocyclesMk_iCocycles` passed simpNF and was inert).
+    Before adding `@[simp]` to a new `rfl` API lemma, check that it does not change `simp`'s
+    behaviour elsewhere (`conjCoeff_hom_apply` did).
+- **Build maps from Mathlib's data, and test `rfl` before redefining anything.**
+  - A component built from Mathlib's own functor data can match Mathlib's spelling at the
+    boundary. `linYonedaMap f` built from `f i := ((linearYoneda k C).map f).app (op (X.X i))`
+    and `comm' := (((linearYoneda k C).map f).naturality (X.d j i).op).symm` matches
+    `linearYonedaObj`. It needs one tag fewer than an `ofHom (rightComp …)` construction and no
+    `simp`, and none of its 41 uses changed. This was verified in a clone and not applied: the
+    landed version (`d3391ae`, Edison's) is `ModuleCat.ofHom (Linear.rightComp _ _ f)` with
+    `simp [Linear.leftComp_apply _, Linear.rightComp_apply _]` (§C23).
+  - Before proposing to replace an abstract definition by a concrete one, check whether the
+    concrete description holds by `rfl` at default transparency. If it does, the fix is a `rfl`
+    bridging lemma, as Mathlib does with `ModuleCat.monoidalClosed_pre_app`, and no
+    redefinition is needed. The same test found a 7-line proof, `preApp_apply`, that was just
+    `rfl` (§C22).
+  - A `rfl` lemma about our own definition should unfold only that definition. `dualUnitIso`'s
+    lemma reached through `unitIsoSelf → unitNatIso → conjugateIsoEquiv` until `dualUnitIso`
+    was rebuilt with `Rep.mkIso` (§C16).
 
 ## 9. `set_option … in` placement — four parser traps
 
@@ -519,10 +1198,15 @@ instead of an option. Tracked as debt: 170 sites in 47 files.
   `@[implicit_reducible]` on our own `def` between the two spellings (§8; §C16's tagging
   commit alone took `DimensionShift` from 12 `erw` to 2 and 31 `change` to 21) → only then a scoped
   transparency flag.
-- **Failure mode**: on deeply nested reshape objects `erw`'s `whnf` can **diverge** (measured:
-  >250s at 4M heartbeats in the `ShapiroResidual` CRUX2 assembly). The structural alternative used
-  there was a proof-internal `set_option backward.isDefEq.respectTransparency false in rw […]`,
-  under which `kabstract` identifies the junctions directly and plain `rw` fires cheaply.
+- **Failure mode**: on deeply nested reshape objects `erw`'s `whnf` can **diverge**
+  (measured: >250s at 4M heartbeats in the `ShapiroResidual` CRUX2 assembly). The structural
+  alternative used there was a proof-internal
+  `set_option backward.isDefEq.respectTransparency false in rw […]`, under which `kabstract`
+  identifies the junctions directly and plain `rw` fires cheaply.
+- **A blanket `rw` → `erw` pass is not a fix.** During the bump, one pass over sites whose
+  pattern "looked identical" left 5 of 7 unchanged, and its line-walking script broke a working
+  module (§F18). Where the transparency flag already failed, `erw` is not the instrument. Read
+  the site (§8, `pp.explicit`).
 
 **Counted per rewrite (2026-08-31).** `erw [l1, l2]` is two defeq bridges, and they are not
 equally guilty: the tracker counts each lemma as its own item, and
@@ -568,6 +1252,25 @@ scaffolding that blocks calling the tree clean.
   exclude `| `.
 - `Finsupp.single_apply_left` (`single (f x) y (f z) = single x y z` for injective `f`) is the
   workhorse for injective-reindexing goals.
+- **Look for the mirror before writing a bridge; it existed every time.** Mathlib has
+  `coeffLinearEquiv`, `lsingle`/`lsingle_apply`, `coeff_injective`, `coeff_sum`/`coeff_add`,
+  `mapDomainLinearMap`/`mapDomainLinearEquiv`, and `MonoidAlgebra.basis`, the mirror of
+  `Finsupp.basisSingleOne`, which took `DualStandardComplex` from 7 errors to 0 in one edit.
+  #38714 is an ancestor of v4.32.0, so no intermediate tag avoids it. No transparency flag can
+  fix it either: a structure and a type synonym genuinely differ.
+- **Elements are no longer functions.** Write `a.coeff g` for `a g`. Structural `Finsupp`
+  reasoning about an element drops to coefficients first:
+  `apply MonoidAlgebra.coeff_injective; conv_rhs => rw [← Finsupp.sum_single a.coeff]; rw [Finsupp.sum, MonoidAlgebra.coeff_sum]`.
+- **`lhom_ext'` changes the binders.** Used with `LinearMap.ext_ring`, it quantifies over the
+  index only and checks the scalar at `1`. A `change` body that named the old scalar `r` must
+  say `(1 : k)` instead. It needs a `Semiring` coefficient and does not apply over a general
+  module. `Finsupp.lhom_ext'` on a `MonoidAlgebra` domain leaves a stuck `Module ?m ?m`.
+- **At `coeffLinearEquiv` boundaries,** `rw` does not match through the coercion arrow but
+  `simp` does. Where the step is definitional (`MonoidAlgebra.single σ r` is
+  `ofCoeff (Finsupp.single σ r)`), `show` the reduced form.
+- **The symptom is a timeout.** A `whnf`/`isDefEq` heartbeat timeout next to `MonoidAlgebra` is
+  the unifier grinding on `↥H →₀ k =?= MonoidAlgebra k ↥H`. Raise the limit only to read the
+  mismatch (§18).
 
 ## 12. Warning hygiene
 
@@ -580,14 +1283,42 @@ The post-bump cleanup took **791 → 2** warnings. Recipes that generalize:
 | unused simp args | drop them — expect a fresh crop after any transparency change (the scoping conversion exposed 80) |
 | unscoped `maxHeartbeats` | usually obsolete post-migration — 6 of 7 were deleted; scope the rest to one declaration |
 | `simpa … using x` where `simp` suffices | plain `simp` (drop the `using` term) |
-| unused section vars | `omit … in` **above** the docstring |
+| `unusedSectionVars` | `omit [...] in` **above** the docstring, and only for binders the linter shows inside `[...]`. Omitting a named hypothesis (`omit hS in`, or the `hS` of a mixed `omit [Finite G] hS in`) changes the explicit arity and silently shifts every positional caller. `[_ : T]` does not parse; drop the binder name instead. Fixes cascade: a lemma that drops a binder stops its callers from using it (174 → 81 → 31 → 9 → 2 over rounds). Iterate to a fixed point, and regenerate the list from a fresh cold build each round |
+| a failed `omit` | read the message. `Unknown identifier X`: the binder is local to the declaration, so edit the signature. `cannot omit referenced section variable` / `failed to synthesize`: the proof needs it, so weaken to `Finite` or add `classical`. The linter reports the binder's line (often the `variable` line); under `set_option … in` it reports at the `set_option` line (`getRef`, Mathlib TODO #31729, theorems only) |
+| changing a section binder (`[Fintype G]` → `[Finite G]`) | first grep the file for `omit`/`include` lines naming it; they become "did not match any variables" errors |
 | Prop-valued `def` | `theorem`, and drop any `@[reducible]` (meaningless under proof irrelevance) |
-| `Fintype` hypotheses flagged unused-in-type | weaken to `Finite` |
+| `unusedFintypeInType` | weaken to `Finite`, in Edison's pattern: drop `[Fintype H]` from the section `variable` line and re-add it per declaration only where the *statement* needs it. Where only the proof does, state `[Finite H]` and use `have := Fintype.ofFinite H` inside. Retire blanket `attribute [local instance] Fintype.ofFinite`. Try plain removal first. The theorems get stronger, and stale `haveI : Finite Y := …` lines go |
+| `unusedDecidableInType` | means the type does not depend on *which* instance, not that none is needed. If removal errors inside the statement, the remaining option is `open Classical in`, which is another warning. Treat "unfixable" as tentative: Edison later cleared both |
+| `auxLemma` (`foo._proof_N` referenced) | prove the obligation inline, typically `(by simp)` for `ComplexShape` prev/next facts. `_proof_N` numbering follows elaboration order, so an unrelated edit renumbers it, and the reference breaks or binds to another proof |
+| `openClassical` | `open Classical in` scoped to the definitions that need it, the `classical` tactic in proofs, explicit decidability assumptions in statements |
+| `linter.flexible` | temporarily write `simp?`, build that module, paste the `Try this: simp only [...]`, then minimise it (§13). The list cannot be produced by reading, which is why agents fail at this class |
+| sole `simp only [x]` argument unused | one build-verified experiment per site (delete it, `rfl`, or the right bare tactic such as `group`), with each file backed up so a rejected experiment reverts alone. The absence of an `unusedTactic` warning does not prove the tactic does work |
+| references to generated instance names (`instMonoModuleCatFH1InfRes`) | `inferInstance`, with the Mathlib type stated explicitly where the goal uses a project spelling |
+| long lines after a rename to a longer name | rewrap by hand, or with a wrapper that tracks paren depth. Never split `(n + 1)`, a type ascription, or a named argument between `:`/`:=` and its value; never strand `by`; leave box-drawing diagrams alone; touch only lines the change introduced. A blanket rewrap produced 60+ wraps that parsed but read wrong |
+| linter asks for `@[reducible]` | it changes behaviour: decide, don't paste. `push_neg` is deprecated for `push Not` |
+| a helper named like a root lemma (`map_neg`) in a commonly opened namespace | rename it (`map_id_neg`). Every file that opens the namespace sees an ambiguous name, and the error surfaces far from the edit |
 | `linter.style.header`: "module doc-string … first command after the imports" | move the `/-! … -/` block directly under the imports; an `attribute [local instance] …` line and the comments that explain it go right after it (Mathlib #40347 started flagging this; §F16) |
 
-Four scoped `maxHeartbeats 400000` (three in `Shapiro.lean`, one in `Deflation.lean`) carry
-in-source `-- measured >200000, <400000` comments. These are **measured costs, not guesses** —
-re-measure only after the underlying transport is respelled.
+A linter can flag only some of several byte-identical lines, so pick the occurrence to edit by
+the column it reports.
+
+**Never silence a linter with `set_option linter.X false`**: it defeats the repo's purpose. The
+one sanctioned exception is `include hrep` in `CorestrictionTransfer.lean`, kept for a uniform
+section interface. A kept suppression carries a comment naming its reason. Keep
+statement-changing and judgement warnings (`unused*InType`, `overlappingInstanceParams`,
+`auxLemma`, `openClassical`, `sorry`) out of agent sweeps, and hand them to Edison as a scoped
+list. Many dissolve as side effects of the mechanical fixes: Fintype/Decidable-in-type went
+61 → 27 with no statement touched.
+
+Scoped `maxHeartbeats` flags with in-source `-- measured >X, <Y` comments are **measured costs,
+not guesses**, but only if they were measured on the **final text**. §C11 shipped a
+"measured >200000" taken from a mid-golf draft whose final proof needed about 18,600, and §C15
+deleted two claimed timeouts that no longer held. Budgets come from bisecting
+`maxHeartbeats N` (§15), and are re-measured once the underlying transport is respelled. Drop a
+heartbeat flag only with headroom: at most 150M raw heartbeats (75 % of the default
+`maxHeartbeats 200000`) at the profiler root on the final text. The profiler overstates the
+need, so this margin is real. When a flag goes,
+update every docstring and comment that cites its budget ("passes at 800000").
 
 ---
 
@@ -638,9 +1369,58 @@ output later tactics depend on. Only an explicit `simp only [...]` (or `suffices
 **Read the goal, do not guess it.** `trace_state` before a `sorry`, then build the proof against
 what is actually there, beats reconstructing from a commented-out draft — the draft here referred
 to helper lemmas that had since been commented out and to a `set_option` that had been removed.
+The converse trap: in a file the owner is restructuring, a commented-out block can hide a scoped
+`set_option` or a helper above the theorem that the proof depended on. Check for one before
+trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` attempts on
+2026-08-18.
 
 **Restore exploratory imports.** A bare `import Mathlib` (convenient while exploring) had replaced
 `import Mathlib.Algebra.Homology.Single`; it is not Mathlib standard and costs build time.
+
+**Smaller moves that each cost a round to find.**
+- **Fixes in a rewrite chain are coupled.** Cancelling `α.inv ≫ α.hom` at the end of a chain
+  with `Iso.inv_hom_id` + `Category.comp_id` (not `_assoc`, since nothing follows) changes the
+  next step too: `hcomb`, not `reassoc_of% hcomb`. Changing one tactic per guess cannot find a
+  coupled fix; read the whole goal.
+- **Read the lemma before believing a claim about simp-normal form, an agent's included.**
+  `coinvariantsMk_comp_H0Iso_inv_apply`'s LHS is `((coinvariantsMk k G).app A) x`, not
+  `Coinvariants.mk`. A `show … from rfl` bridge can move the goal away from a `@[simps!]` form,
+  or be what makes it match, so test both. Where `ConcreteCategory.hom` and `ModuleCat.Hom.hom`
+  spellings mix, `simp only` fails and plain `simp` reconciles them.
+- **A coercion-path mismatch** (`↑E` via `toLinearMap` vs `⇑E`): do not restate the hypothesis.
+  `LinearEquiv.coe_coe` normalises to `⇑E`, so a restated LHS never matches. Unfold `E` in the
+  goal with the simp set that proves the hypothesis, then close with `rfl`.
+- **Identities under functors.** An identity under a functor application defeats
+  `rw [comp_id]`/`simpa`; compose explicitly (`comm.trans (Category.comp_id _).symm`). For
+  `𝟙 ≫ 𝟙 = 𝟙`, add `Category.comp_id, Category.id_comp` and close `𝟙 X = 𝟙 Y` with `rfl`.
+  `rw` cannot see the `𝟙` inside a constant functor's `map`; run `dsimp only` first.
+- **Element chases.** Prove one composition-level form of each commuting square and zero
+  composite (`comm_hom_comp`, one `funext` each), then do the algebra with
+  `map_comp_sub`/`map_comp_add`/`map_comp_neg`. Pointwise-descent steps went from 14 to 0.
+- **`Function.comp`** is only `implicit_reducible`, so `simp` cannot key through it, and a bare
+  `congr_fun` on a composite equation does not give the pointwise form.
+  `(Function.comp_apply ▸ congr_fun hc' idx :)` does.
+- **Keep `MonoidHom.mem_ker.2` before `ext`.** Without it, `ext` works on the membership goal
+  only by unfolding (`with_reducible ext` fails).
+- **Term proofs.** An argument whose expected type cannot propagate (the result type ends in
+  `n`) stays a `by` block; a bare `rfl` elaborates too early and assigns `?g := ?f`. A
+  multi-line `.trans (by …)` does not parse, so restate the step as a `have`. `rw […]` followed
+  by a side-goal bullet reads better as `exact … (by …)`.
+- **Beta-redex existentials** (§C11 trap 2) also yield to Edison's in-place `dsimp% hx`.
+- **ℤ-indexed homotopies.** Rewrite `dNext`/`prevD` with explicit `Rel` witnesses
+  (`by decide`). `show` the readable form, because constructor forms `Int.negSucc`/`Int.ofNat`
+  do not match lemmas stated at `-1`/`0`. Use `reassoc_of% h`, because `simp` normalises
+  composition to the right. Kill off-seam terms with `isZero_single_obj_X … |>.eq_of_tgt`.
+- **Exactness of cochain families comes from Mathlib.**
+  `map_cochainsFunctor_eval_shortExact hX (n+1)` together with
+  `moduleCat_exact_iff_function_exact` gives it with no `Function.Exact.comp_left` and no
+  pointwise choice. Mathlib has absorbed the Pi-lifting into
+  `LinearMap.range_compLeft`/`ker_compLeft`. The abstract AB4* route is a dead end for `Rep`
+  (2026-08-31 survey).
+- **Quotient-group laws: `ext ⟨_⟩; rfl`.** It replaces
+  `ext x; induction x using QuotientGroup.induction_on; rfl`. Stating the functor laws as single
+  terms (`(map_congr (by ext ⟨_⟩; rfl) (by ext; rfl) n).trans (map_id _ n)`) cut 11 lines to 6
+  and elaboration by about a quarter (§C12 review).
 
 ---
 
@@ -688,17 +1468,68 @@ files needed the sequential pass; the 50-flag file took 50 compiles at ~30 s.
 `apply` step re-reads the tree, refuses any file whose hash differs from what was swept, and only
 then deletes lines. The real `lake build` afterwards is still the final oracle.
 
+**Attribution sweeps: freed, or dead all along?** (§C17–§C19)
+- Use two built trees, one with the change and one without.
+- Screen each debt kind by stripping all of it, then test items one at a time. A
+  `set_option … in` covers only its own declaration, so for flags strip-all equals single
+  removal.
+- For items inside declarations that already error, append a renamed copy of each declaration,
+  attributes stripped, with exactly one item removed. One compile then tests every item in its
+  original context.
+- Replace removed lines with blanks so line numbers stay put.
+- Compile both texts in both trees (Part I §4, attribution).
+
+**Hashes, and what they cover.**
+- `sigcheck.lean` drops private declarations and hashes `pp.all` strings, which elide. When an
+  edit lands in a private declaration, add an `Expr.hash` over every constant of the module,
+  private ones and `_proof_N` included.
+- State the coverage of any whole-environment hash. Iterating
+  `env.header.moduleData[m].constNames` includes private names, `_proof_N`, `eq_N` and
+  `congr_simp`. One tool over `env.constants.map₁` missed every `.eq_N`, and another hashed
+  non-theorems only. Run the hash twice to confirm it is deterministic.
+- Classify auto-generated constants before calling a diff drift:
+  - `simp only` creates `congr_simp` lemmas on demand;
+  - `rw [f]` materialises `f.eq_1`, and `unfold f` does not;
+  - deleting `simp` proofs removes `_simp_1_*` auxiliaries;
+  - `_proof_N`/`_abel` helpers renumber.
+
+  Lean accepts duplicate auto-generated theorems on import.
+- An edit to a proof embedded in a statement, such as a subtype literal's membership proof,
+  changes the raw type hash. Accept it only when the proof-erased type hash is identical
+  (§C20).
+- `lake setup-file <file>` prints the options a file is built with.
+
+**Probe variants obey Lean's layout.**
+- An `erw` → `rw` replacement keeps the tactic's column: write `rw ` (padded after), not ` rw`.
+- A multi-line `change` re-inserted after `with_implicit ` needs its continuation lines shifted
+  right by 14 columns (`checkColGt`), or joined onto one line.
+- A probe's own parse error is not a verdict.
+- When inserting per failing error, dedupe by enclosing declaration.
+- Build a verifier for a sweep's proposals from the sweep's own renderer and scanner, so each
+  edit is tested exactly as it would be applied. Validate the verifier on a file with known
+  verdicts.
+- A source review (2026-09-26) found defects in `sweep_erw.py` and in `generate.py`'s
+  declaration finder. Re-test the sweep's verdicts before applying them. The defect list is the
+  open item "Defects in the dashboard's tools" in `dashboard/roadmap.json`, not here.
+
 ## 15. Profiling one slow declaration by heartbeats
 
 **Tool.** `python3 dashboard/tools/hbprof.py <file> <decl>` (Part I §13's option trap is handled:
 it elaborates under the lakefile's `[leanOptions]`). It copies the file truncated after the
-declaration, puts `#count_heartbeats in` + `set_option trace.profiler true` +
-`trace.profiler.useHeartbeats true` + `set_option diagnostics true` in front of the declaration's
-`set_option`/attribute/docstring stack, and aggregates the trace tree into: total heartbeats;
-heartbeats **per tactic step**; instance-synthesis goals, top-level `isDefEq` problems and `whnf`
-targets ranked by cost; and the `diagnostics` counters (which constants were unfolded, how often).
-Nothing in the working tree is touched. Units: 1 = 1000 raw heartbeats = the unit of
-`maxHeartbeats`, so a declaration reporting 31 630 uses 16 % of the default budget.
+declaration, puts `set_option trace.profiler true` + `trace.profiler.useHeartbeats true` +
+`set_option diagnostics true` in front of the declaration's `set_option`/attribute/docstring
+stack, reads the profiler's root `[Elab.command]` node plus the `[Elab.async]` proof node, and
+aggregates the trace tree into: total heartbeats; heartbeats **per tactic step**;
+instance-synthesis goals, top-level `isDefEq` problems and `whnf` targets ranked by cost; and the
+`diagnostics` counters (which constants were unfolded, how often). Nothing in the working tree is
+touched. `#count_heartbeats` is not used: Edison found it unstable and sometimes misleading.
+
+**Units.** 1 unit = 1000 raw heartbeats, the scale `maxHeartbeats` is written in. Profiler
+heartbeats are for *comparing* two texts, not an operational budget. They include tracing
+overhead: trace-node allocation counts, so the threshold shifts elaboration figures, though not
+kernel figures. 330M raw profiled corresponded to a `maxHeartbeats` need of about 220,000
+(§C13). Get a budget by bisecting `set_option maxHeartbeats N in`, one file per budget;
+`maxHeartbeats 0` means unlimited.
 
 **Async trap.** Theorem *proofs* are elaborated asynchronously: their cost sits in a separate
 top-level `[Elab.async] [N] elaborating proof of <name>` node, not under the `[Elab.command]`
@@ -766,6 +1597,35 @@ unfolded `def` is made `@[irreducible]` (the simp proof survives); a simp proof 
 `abbrev`s it matches through are demoted to `def` (the definitional proof survives). The only
 *silent* failure mode is the one §C7 guards against — a `simp only` list with dead entries and a
 terminal `change`/`exact` doing unstated work. A bare `Subtype.ext rfl` states exactly what it does.
+
+**Accounting.**
+- Nested command roots are counted once: a `lemma` and the `theorem` it expands to, or an
+  `omit … in`.
+- Keep elaboration (command plus async proof), kernel (`addDeclCore`) and linters apart. An
+  early §C14 table double-counted every `lemma` and dropped roots below the threshold.
+- `-DElab.async=false` puts each proof under its command's root, at the price of an unrealistic
+  wall time.
+- Per-declaration `-Dprofiler=true` lines go to stderr, not into the `--json` stream.
+- Whole-file traces can exhaust memory (exit 137). Thresholds below about 1M raw can run for
+  more than ten minutes. Profile one declaration, or raise the threshold.
+
+**Measuring a fix.**
+- The "before" number is the *new* text with only the fix reverted, never the old text's
+  number. §C12's 281,605 units came from a different mechanism.
+- Test each site of a claim like "at each use" separately before writing it down. Only one of
+  six ascriptions was load-bearing.
+- To locate a regression between two variants, profile texts that differ only in the one
+  change, and slice out any field the cut-off hid.
+- A site comment's or annotation's diagnosis is unverified until a trace confirms it (§8,
+  §C13).
+
+**`Rep`-level goals** (promoted from §C9).
+- A goal built from `Rep.of`-abbrevs is closed by `rfl` or by `dsimp only [named lemmas]; rfl`,
+  never by `change` or by `simp [<own def>]`.
+- Anything that needs `simp` becomes a `Representation`-level lemma, lifted once. The carrier
+  fields of a `Rep` (`hV1`/`hV2`) meet `Submodule` instances in every lemma match and re-walk a
+  42,000-character carrier. simp's `dsimp` normalises terms, not the types of local variables.
+- Use `.1` rather than `(… : A)` coercions to avoid `CoeT`/`CoeFun` searches.
 
 ## 16. Coefficients: prove over a general ring, specialise at the consumer
 
@@ -839,6 +1699,38 @@ When a structure theorem needs a PID or a field, look for the basis first.
   *upstream* files as well: in §C16, three of them (IhomShortExact, StandardResolution,
   DualStandardComplex) were the only reason for a shared universe downstream.
 
+**The `CharacterModule` diamond is intrinsic.** `Module R (CharacterModule A)` is defined by
+precomposition, `(n • f) a = f (n • a)`. At `R = ℤ` it agrees with `AddCommGroup.toIntModule`
+only through `map_zsmul`, never definitionally, not even under `with_unfolding_all` (§C17).
+- **Keep that spelling out of statements.** A hand-written `→ₗ[ℤ]` type, `ModuleCat.of ℤ` and
+  `.toLinearMap` all re-synthesise `toIntModule`, and so does `ModuleCat.ofHom_apply` under the
+  strict flag. Use `ConcreteCategory.hom_ofHom` and the `LinearEquiv`/`CharacterModule.congr`
+  lemmas.
+- **Bridge provably equal instances with an iso that reduces:**
+  `(AddEquiv.refl _).toIntLinearEquiv.toModuleIso`, not `eqToIso (Subsingleton.elim …)`. The
+  latter does not reduce, and it forces helper lemmas and `erw`; the swap deleted five helpers
+  and four `erw` sites.
+- **Build equivalences with instance-agnostic constructors** such as
+  `(AddEquiv.ofBijective e hbij).toIntLinearEquiv`, not with `hmod ▸` casts.
+
+**Why `toIntModule` wins, and what a priority cannot do.**
+- At equal priority, `synthInstance` tries candidates from the end of its list. That is why
+  `ModuleCat.isModule`, and now `Rep.hV2`, carry priority 1100.
+- `AddMonoidHom.toIntLinearMap` is hard-wired to `toIntModule`. The `Pi` diamond
+  (`Pi.Function.module` vs `toIntModule` on `G → B`) needs a cast.
+- An instance attribute changes only what is elaborated after it; declarations already compiled
+  with the old path, Mathlib's or ours, are unaffected. Restoring `priority := 75` locally did
+  not rescue `Shapiro` (§C21). Test a priority change globally, in a file every module imports,
+  and rebuild.
+- At literal `k = ℤ`, bridge a hand-written `[Module.Finite ℤ A]` with every instance
+  positional:
+  `@Module.Finite.equiv ℤ A A _ _ (AddCommGroup.toIntModule A) _ A.hV2 _ (AddEquiv.refl A).toIntLinearEquiv`.
+  The non-`@` form fails with "synthesized instance not defeq to inferred". The better fix is
+  the general statement.
+- Diamonds can be found semantically (§C17). Telescope each constant's type and record where
+  every `Module ℤ X` instance argument came from. Then test pairs on one carrier with `isDefEq`
+  at `.instances` and `.default`, under a heartbeat cap.
+
 ## 17. Kernel cost: when a file is slow because of defeq between spellings
 
 **Symptom.** A module's time is dominated by the profiler's "type checking" and by `[Kernel]` nodes of
@@ -861,7 +1753,197 @@ deterministic; wall times of single runs on a loaded machine are not.
 4. For `Rep k ↥H` (Mathlib #40156): reuse `[Group H]` lemmas at a single instance path; a statement that
    mixes `SubmonoidClass.toMonoid` and `Subgroup.toGroup` has a kernel floor no proof can remove.
 
+**Why the kernel pays** (Lean v4.35 kernel source).
+- `lazy_delta_reduction` compares arguments first only for regular-hint definitions.
+  `Functor.obj`, `Quiver.Hom` and `CategoryStruct.comp` are projections with abbrev hints, so the
+  kernel whnf's them fully: 7.3M for one object comparison, 82M for the functor.
+- Its positive defeq cache covers only identical pairs, so two identical `rfl`s cost twice.
+- Measured first-time costs within one declaration: about 7–15k khb per distinct
+  cross-instance-path `Ext`-object comparison, and about 27k per `Functor.map` comparison.
+- Definition bodies always have their non-atomic proofs abstracted into `_proof_N` constants
+  (`AbstractNestedProofs`, with no opt-out), while statements keep the canonical instance
+  proofs. When a canonical path contains a proof, as `Monoid ↥H` does after #40156, every
+  unfolding of such a def pays a bridge. Mathlib's `groupCohomologyIsoExt` costs about 7.5M per
+  unfolding whatever the tactic. Pay it once, in shared `_eq_trans` lemmas.
+
+**Localising, continued.**
+- Turn a `have` or a statement into an `axiom`. The difference bounds that step's cost, and the
+  axiom version of a statement gives its floor. This bounded the hypothesis "`extδ`'s unfolding
+  is the cost" to at most 10k (137k with the axiom, 147k without).
+- To prove an instance-path mechanism, count instance-path constants in the declared type
+  against those in the proof term's type: 70 `SubmonoidClass.toMonoid` / 64 `Subgroup.toGroup`
+  in the type, against 6 / 128 in the proof term.
+
+**Elaboration-side shapes that cut cost** (§C21):
+- elaborate `have h := lemma args; exact h` without the goal as the expected type;
+- read an iso off an existing lemma's statement rather than respelling it with universe
+  metavariables;
+- use one `rw` chain (`rw [← cancel_mono δ, …]`) instead of a `calc`/`Eq.trans`/`congrArg`
+  ladder (a 7-step `calc` and one type-ascribed `have` beside it cost about 173M together);
+- pass the statement's own right-hand side explicitly (`Iso.inv_hom_id_assoc _ h`);
+- use `unfold f` rather than `rw [f]`, which also pays for a motive check;
+- pin universes (`Rep.coind.{u, u, u, u}`).
+
+**Traps.**
+- Bundling a mixed-spelling map with its spec into a structure multiplies kernel cost, because
+  the generated recursor, `noConfusion` and `sizeOf` each re-check the field (144k for the
+  structure alone).
+- A type ascription on a one-line `def` can halve repeated seam unification (16.82M → 9.33M),
+  while explicit arguments made a sibling worse (8.19M → 11.39M). Measure both.
+- `by rfl` for a structure-level equation cost 36M more in the kernel than `by ext; rfl`.
+- A functor-first rebuild can move cost from elaboration to the kernel: in §C14, elaboration
+  fell 17 % and kernel time rose 162 %. Measure the kernel separately after any structural
+  refactor.
+
 Log: §C21.
+
+## 18. Bump triage — reading a broken tree
+
+Learned on the 1406-commit bump (Part III §B) and the routine ones after it (§B2–§B4).
+
+**Setup.**
+- Copy prebuilt oleans from a sibling checkout whose `lake-manifest.json` is byte-identical, and
+  prove the harness with one green build. After the bump, `lake update` against a commit with a
+  published cache downloads it. Confirm with `lake build --no-build Mathlib` that nothing will
+  be built from source.
+- Iterate with single-module builds (`lake build CFT.Foundations.X`, seconds). Run anything
+  longer than the shell's two-minute limit in the background.
+- After the toolchain moves, the owner's VS Code server keeps running the old one until
+  restarted, so its squiggles are stale. Tell him to restart it, and rebuild the moved files in
+  his tree so the editor does not recompile them on open. Its `lake serve`/`lean --worker`
+  processes are not your builds.
+- Land the toolchain bump as its own commit, separate from the cleanup it enables.
+
+**Reading the error list.**
+- **The first count is a floor.** `bad import` and failing roots skip every dependent. Fix the
+  roots, rebuild, then plan (Part I §4: count modules cleared, not errors).
+- **Count root causes, not errors.** Most `unknown identifier`/`unknown constant` errors come
+  from one early failing declaration or one missing upstream name (89 of 244 at one point).
+  Count from the error message bodies, not from a grep of the log with context: "58 errors
+  mention `MonoidAlgebra`" was really 26 of 118.
+- **Fix only the first error of a chain.** Lean reports only the first failure per elaboration
+  unit. Errors downstream of a failed statement are secondary damage:
+  - `Invalid field notation: Type of i is not known` next to a failing `single`;
+  - `invalid argument name k` or `Unknown identifier` because the statement elaborated to
+    `sorryAx` and auto-bound variable inclusion dropped `{k}`;
+  - `declaration uses sorry` on a declaration whose dependency failed. Check the diff for a
+    literal `sorry` before worrying.
+- **A heartbeat timeout** (`whnf`, `isDefEq`) is usually a type mismatch the unifier cannot
+  refute (`H →₀ k =?= MonoidAlgebra k H`). Raise the limit only to read the real mismatch, then
+  drop the raise.
+- **What the log can fix.** `unsolved goals` prints the goal and can be fixed from the log. A
+  bare `rw … did not find` usually cannot; do not burn build cycles guessing at it.
+- **`No goals to be solved`** means Lean got stronger. Delete the trailing tactic; do not
+  repair it.
+- **The transparency pathology** looks like this: an `rw` pattern that prints identically,
+  unsolved naturality squares, `simp made no progress`, or "target expression is not
+  type-correct under the implicit transparency level". Try the scaffolding flag before
+  diagnosing API drift, then re-run that sweep on every new frontier (§B).
+
+**Fixing.**
+- **Sweep an idiom change repo-wide.** When an idiom changes (`a g` → `a.coeff g`, a renamed
+  lemma), grep the whole repo and pre-check the rest of that API family before rebuilding.
+  `DoubleCoset.out_eq'` cost one full rebuild per file while it was grepped file by file (§B4).
+- **Copy the migrated idiom.** Before hand-writing a fix, copy the idiom Mathlib's own migrated
+  code now uses: grep `.lake/packages/mathlib` (`freeLift`, `Resolution.lean` unfolding
+  `linearizeOfMulActionIso`, `simp [toSingle₀Equiv]`). A green sibling file in this repo may
+  already handle the same goal.
+- **A missing import file may be a move.** #41144 moved `ContinuousCohomology` to
+  `RepresentationTheory/Homological/ContCohomology`. Repointing the import is not the fix: grep
+  the dependents for every name they used from it, and confirm the new module defines each one.
+  Dependents "compile" only while nothing downstream has been elaborated. Read the upstream diff
+  before calling a port blocked (§B).
+- **A deprecated alias can resolve** while its companion lemma was not aliased, and the
+  target's arity can differ: `kernel.congr` → `kernelIsoOfEq` takes only the proof, and
+  `kernel.congr_hom` is gone.
+- **Keep scaffolding flags until the tree is green** (§B), then retest each one. A flag added
+  while the module also had a genuine type mismatch may have been masking the mismatch. A flag
+  is not free either: one made a module worse (1 → 2 errors).
+- **Keep breakage and new warnings apart in reports.** With `weak.linter.mathlibStandardSet`,
+  the linter set moves with Mathlib, so a new warning on unchanged code is not bump damage. It
+  still counts against the target (Part I §4, §F16).
+- **Resolving a merge after a bump:** update docstrings and headers that name files deleted on
+  the other side. Cold-build the merged tree in the clone, fast-forward the owner's checkout,
+  and remind him to run `lake exe cache get`.
+- **Lean 4.34 details met here:**
+  - A term-level `match` on `Int` no longer reduces `n + 1` to `Nat.succ n`, so split every
+    scrutinee the definition distinguishes (§13).
+  - `LinearMap.comp_apply` is stated for `∘ₛₗ`, so `∘ₗ` terms need
+    `simp only [LinearMap.coe_comp, Function.comp_apply]`.
+  - A `to_additive` docstring is written `@[to_additive /-- … -/]`, not as a string literal.
+  - `[Category* C]` is valid universe-polymorphic binder syntax.
+
+## 19. Build time: measuring it and attributing a regression
+
+Learned in the 2026-09-27 audit and §C21.
+
+**What sets it.**
+- Cold-build *wall* time is the import-graph critical path, not total CPU and not the core
+  count; CPU time measures total work. Between the port and 2026-09-27, CPU fell about 20 %
+  while wall time rose about 13 %, because two files on the path got slower.
+- Removing debt off the critical path buys robustness, not speed. Compute a what-if critical
+  path from measured per-module times to see which files are worth fixing and where the gain
+  stops: after ShapiroGlue fell to 11 s, another chain was only 0.6 s behind.
+- Proofs elaborate in parallel, so a file whose wall time is dominated by kernel checks barely
+  responds to elaboration savings. Halving one such file's elaboration heartbeats moved its wall
+  time only from 61.6 s to 57–60 s, so predict wall-time impact from the kernel total.
+- Report wall and CPU time, and say which matters where:
+  - a many-core cold build is bound by the critical path;
+  - a few-core CI runner is bound by CPU ÷ cores;
+  - an incremental rebuild is bound by per-file time.
+
+  Give improvements as "27 % less time" and the speed-up ratio (1.36×) separately.
+
+**Measuring.**
+- Build separate clones per commit, never in the owner's tree. Run at least 3 cold builds per
+  commit, alternating the order each round, on an idle machine. Pre-read the package oleans, and
+  check that no Mathlib module was rebuilt.
+- Run-to-run spread reached 11 s (≤ 5 %), so ±3–4 s steps are noise. The first build of a
+  session ran about 9 s slow, and later phases about 5 s slower than earlier ones; never mix
+  phases in one median.
+- Compare user CPU. Sys time swung between 114 and 228 s per run.
+- Lake prints module times of 10 s or more as integers, so a critical path computed from
+  `Built … (t)` lines carries ±3–4 s of rounding.
+- Wall times taken while agents compile are not evidence. Neither are single-file walls under
+  `-DElab.async=false`, or times that include waiting for a compile slot. Report kernel
+  heartbeats plus a quiet cold build. Sync the clone to the owner's current `HEAD` first.
+- Have an independent agent recompute every headline number from the raw logs before it reaches
+  a PR. The audit corrected the spread (±3 s → 11 s), a misattribution and the CPU metric.
+- Per-module CI benchmarks (the closed PR #14):
+  - CPU time is the primary metric, with a significance floor of 10 % + 3 s; always record peak
+    RSS.
+  - CI wall-clock differed by −17 % to +25 % on identical trees.
+  - Hosted runners have no PMU, so there are no instruction counts.
+  - `trace.profiler` totals cost 13–36× a build, which makes them unusable per commit.
+
+**Attributing a regression.**
+- **Rule a suspect out with a swap test before optimising it.** Replace only the suspect in an
+  otherwise identical clone, and time both versions. The `linYonedaMap` defeq was a natural
+  suspect for `ShapiroGlue`'s slowness. Swapping in the seam-free definition (§C23) left
+  `ShapiroGlue` and `Shapiro` at the same times. The real causes were Lean's rc2 kernel change
+  and Mathlib #40156 (§C21).
+- A "main vs branch" comparison is confounded when the branch also bumps the toolchain. Time the
+  intermediate commits and attribute each segment.
+- A bump commit also edits files in its fix-up. ChangeOfGroup's 14 → 60 s sat entirely in a file
+  that the bump commit itself had edited, so it was not upstream's. Check this before booking a
+  regression as upstream.
+- Profile deterministic heartbeats per declaration, kernel and elaboration apart, on both sides
+  of a step where the source is byte-identical. Profile every module that moved at that step,
+  not a panel chosen in advance; Shapiro and CorestrictionResolution were once left out.
+- Bisect the upstream range with a Mathlib-only probe that reproduces the cost. Its `[Kernel]`
+  heartbeats are bit-deterministic, at 6–10 s per point with no project build (65,730 →
+  30,156,625 raw across one step). A twin under `set_option maxHeartbeats N in` turns the probe
+  into a pass/fail test, because the kernel honours the limit.
+- Bisecting the project itself across Mathlib needs source variants tied to the commits where
+  APIs changed: staged ForMathlib names that clash once upstreamed, silent renames, arguments
+  made implicit. Make the cache-completeness check look only at the import closure.
+- Split a Lean part from a Mathlib part by building both Mathlib's last commit on the old
+  toolchain and the toolchain-bump commit. Say "by elimination" when no revert build was
+  possible.
+- Before choosing a recovery, check how upstream responded. Mathlib answered the rc2 kernel
+  change by removing defeq abuse in proofs (#43236, #41703), not by reverting. A global
+  instance-priority revert would undo a deliberate upstream mitigation, and it needs an up-front
+  warning (Part I §6).
 
 # Part III — Log
 
@@ -874,6 +1956,14 @@ the next person should take from it.
 verbatim from the main development at `4306230c0` and confirmed green on `v4.31.0`. **Why it
 mattered:** without a verbatim green baseline, breakage introduced by the bump could not be
 distinguished from breakage that was already there. Linter warnings then cleared 1159 → 2.
+
+### A2. Hand-made removals kept outside this repo (recorded 2026-09-28)
+
+Before the port, Edison removed 18 `set_option`s by hand in the original repo (`Induced.lean`
+17 → 0, `ChangeOfGroup.lean` 3 → 2). They survive only in `stash@{0}` of `/home/edison/cft`. The
+ported baseline (`4306230c0`) does not contain them, and a `/tmp` patch cited at the time is gone.
+Before re-deriving a removal in those two files, compare against the stash. Much of it has since
+been redone here (§C16, §C18), so check what is left before applying anything.
 
 ## B. The toolchain bump (2026-08-16/17)
 
@@ -935,6 +2025,31 @@ then `lake build`.
 - **Upstream seams worth a sweep.** #44191 makes `asIso` and `asIso'` `implicit_reducible`, and
   Mathlib now also tags `Rep.resMap` and `Rep.trivialFunctor`. The sweeps for debt this frees
   (flags, `erw`, `change`, under the §C18 standard) are a separate campaign.
+
+### B4. Backfill: the 2026-08-30 and 2026-09-14 bumps
+
+Two bumps went unlogged at the time. They are recorded here, out of order.
+- **`bb682550` → `2ca39e6298` (2026-08-30)**, for Mathlib #43227 (`isTrivial_def` un-simped,
+  §C9). It was done on the open PR's branch, at Edison's request. `--no-build` showed the oleans
+  came from the shared cache. The only fallout was two `simp` calls in `Tate.lean`, which now
+  pass `Representation.isTrivial_apply`.
+- **`2ca39e6298` → `2ff8073df352` (2026-09-14)**, for Mathlib #42894 (`HInfRes`). It was done in
+  the build clone on a branch cut from `origin/main`, then fetched across.
+  - The first "green" build had replayed every target from cache, which proves nothing. The cold
+    build recompiled 161 modules.
+  - 219 errors in 77 targets had one cause: the staged #43221 file was deleted, and
+    `ChangeOfGroup.lean` imported it directly, not only through the aggregate.
+  - `Finsupp.mapDomain_apply` is now the general unfolding; the injective form is
+    `mapDomain_apply_of_injective` (`@[simp]`).
+  - `DoubleCoset.out_eq'` made `{H K}` implicit. It had 5 sites in 2 files, found one file per
+    rebuild until the repo was grepped.
+  - `HInfRes` does not subsume `infResComplexHigher`. Its X₃ is plain `Hⁿ(H, A)`, not the
+    `G/H`-invariants, so only its `zero` proof got cheaper. `map_eq_zero` does subsume
+    `map_one_succ_eq_zero`.
+  - The 69 header-linter warnings arrived with this bump (§F16).
+
+**Take-aways** (Part I §7.12, Part II §18): grep every direct importer of a retired staging
+file, and grep the repo and the whole API family per rename before rebuilding.
 
 ## C. Cleanup campaigns
 
@@ -2499,6 +3614,93 @@ Edison, on the build-time audit ("so can you fix them?"), then "allow" for the o
   - Untouched regressed modules off the critical path: `DimensionShift`, `StandardResolution`,
     `CorestrictionResolution`, `Deflation`.
 
+### C22. `StandardResolution`: the `Rep.ihomFunctor` experiment, reverted (2026-08-19; backfilled 2026-09-28)
+
+Edison asked whether `standardCochain` should be built more concretely than through
+`MonoidalClosed.internalHom`. He then proposed more `Rep.ihom` API plus a `Rep.ihomFunctor`
+wrapper. The experiments ran in the scratchpad and, uncommitted, in his tree.
+- **Findings that still hold.**
+  - On `Rep`, `MonoidalClosed.pre` is precomposition by `rfl` at default transparency:
+    `((MonoidalClosed.pre f).app A).hom.toLinearMap x = x ∘ₗ f.hom.toLinearMap := rfl`.
+    `preApp_apply`'s 7-line proof is therefore `rfl`. The missing API is a `rfl` bridge, the
+    `Rep` twin of `ModuleCat.monoidalClosed_pre_app`, not a redefinition.
+  - A concrete `ihomFunctor` (`obj := Rep.ihom X.unop`, `map := lcomp`) is `rfl`-equal to
+    `internalHom`, provided the universe is pinned: `MonoidalClosed (Rep k G)` exists only for
+    `Rep.{u} k G` with `k : Type u`. It was a drop-in replacement: the file and its 24
+    dependents compiled unchanged (2876 jobs).
+  - **It bought nothing.** The 2×2 (flags on/off × `erw` kept/demoted) showed that the three
+    flags protect the `simp only` steps *before* the `erw`s. They sit at three unrelated
+    transport seams, none of them `pre`:
+    - `HomologicalComplex.op`'s zero-morphism instance path;
+    - bundled `ModuleCat` homs against linear maps;
+    - `(ComplexShape.down ℕ).symm` against `up ℕ`.
+
+    Two `erw`s demoted to `rw`, and a control build showed they demote without the functor too.
+  - The two `erw`s that stay: `Linear.leftComp_apply` is `rfl`, but the `Linear k (Rep k G)`
+    instance path that `linearYonedaObj_d` produces differs from the lemma's. §C23 met the same
+    seam in `ShapiroGlue`.
+  - `standardAug_comp_d` was proved without its flag, on Edison's WIP restructuring through
+    `Rep.unitIsoSelf`, after about ten rewriting formulations failed (Part II §8). The proof
+    derives the zero composite as a term
+    (`congrArg Quiver.Hom.op (Rep.standardComplex.d_comp_ε k G)`), states the reassociation as
+    an `rfl` equation, and then uses `rw`. It relies on
+    `attribute [local implicit_reducible] HomologicalComplex.op Rep.standardComplex classifyingSpaceUniversalCover standardCochain standardAug in`.
+    The proof text is in the 2026-08-19 transcript and depends on that WIP, so it does not apply
+    to `HEAD` as is.
+  - `with_reducible rfl` fails on `standardCochain_X` even when `standardCochain` is an
+    `abbrev`: the content sits in `mapHomologicalComplex` and `HomologicalComplex.op`.
+- **Reference project** (kbuzzard/ClassFieldTheory, cloned; lessons in Part I §1.15–§1.16):
+  - it has no standard resolution;
+  - `MonoidalClosed`/`Rep.ihom` appear only under `obsolete/`;
+  - coinduction is a concrete `@[simps]` `Representation R G (G → V)`;
+  - acyclicity is a `TrivialCohomology` typeclass, proved in six lines from `coindIso`;
+  - corestriction is averaging in degree 0 plus dimension shifting.
+- **Outcome.** Edison reverted the experiment. `HEAD`'s `standardAug_comp_d` still has its flag
+  and two `erw`s. Nothing was written here at the time, so these results survived only in the
+  transcript (Maintenance protocol: log reverted experiments).
+- **Next time.** Start from the findings above, not from the functor. Two strategic questions
+  are open items in `roadmap.json`:
+  - Retire the `CorestrictionResolution` route for ordinary cohomology? The blueprint asks only
+    for the explicit cochain map.
+  - Introduce a `TrivialCohomology` class?
+
+### C23. Two default-level seams in `ShapiroGlue`: `linYonedaMap` and `unopFunctor_obj` (2026-09-27)
+
+Edison asked two questions while §C21 ran:
+- Why does his `linYonedaMap` patch need `simp [Linear.leftComp_apply _]`?
+- Why does `simp only [HomologicalComplex.unopFunctor_obj]` not fire in
+  `homologyUnop_hom_naturality` when `rw` does?
+
+Each finding went through a skeptic. The mechanisms are in Part II §8: the `_` acts as a
+per-lemma `no_index`, and `unopFunctor_obj` is only `@[backward_defeq]` while every occurrence
+sits in a dependent position.
+
+- **Verified, not applied.**
+  - Building `linYonedaMap` from `(linearYoneda k _).map f` and its naturality square. Both
+    fields pass `with_implicit` with two tags instead of three, and all 41 uses compile
+    unchanged. `ShapiroGlue` and `Shapiro` build in the same time, so this seam is not behind
+    their slowness (Part II §19).
+  - A hand-written twin `unopFunctor_obj' … := rfl` with the ending
+    `rw [← Quiver.Hom.op_inj.eq_iff]`. Every step passes `with_implicit` in a file that tags
+    `op`, `unop`, `opFunctor` and `unopFunctor`, and each of the four is needed. The twin is
+    itself a default-level seam wherever `unopFunctor` is untagged.
+- **Landed** (`d3391ae`, Edison's work):
+  - `linYonedaMap` through `ModuleCat.ofHom (Linear.rightComp _ _ f)` with
+    `simp [Linear.leftComp_apply _, Linear.rightComp_apply _]`;
+  - `homologyUnop_hom_naturality` through `rw! (castMode := .all)` with Mathlib's lemma;
+  - a file-level tag line (`linearYonedaObj`, `op`/`unop`/`opFunctor`/`unopFunctor`,
+    `linearYoneda`). §C21's `isoExt_inv_naturality_linear` now relies on it too.
+- **Upstream, open.** Tagging the eight defs of `Mathlib/Algebra/Homology/Opposite.lean`
+  `implicit_reducible` makes 16 of its 28 simps lemmas `@[defeq]` and frees all 22 of its
+  `set_option` lines (8 `useBackward`, 14 `respectTransparency`). This was tested on a module
+  copy of the file, and dropping any one of the eight tags breaks it. Before opening that PR:
+  - Coordinate with Joël Riou's drafts: #25848, and #32840, which also tags `linearYonedaObj`.
+  - Kim Morrison's #40112 (tag rfl-projection lemmas like hand-written `:= rfl`) was closed
+    unmerged.
+  - lean4#13557 (open) would remove the lenient `:= rfl` path that twins rely on.
+
+  The PR candidate is an open item in `roadmap.json` (named, without these counts).
+
 ## D. Infrastructure
 
 - **`CFT/ForMathlib/` — staging for Mathlib-bound declarations** (2026-08-30). A module there
@@ -2517,6 +3719,34 @@ Edison, on the build-time audit ("so can you fix them?"), then "allow" for the o
 - **Why `SUMMARY.md` exists**: the repo is private on a free plan, so GitHub Pages is unavailable
   and an access-controlled public URL is not possible. GitHub renders Markdown for exactly the
   audience that has read access, so the Markdown twin *is* the shareable link.
+- **aftk** (`mathlib-initiative/aftk`, a lakefile dependency). It gives a semantic cross-check
+  of the tracker, a declaration-level blast radius (`rdeps`), and a warm proof daemon. Field
+  notes, gotchas and the comparison with the dashboard are in `AFTK.md`; Part I §1.5 and §2.1
+  rely on it.
+- **CI** (`.github/workflows/ci.yml`).
+  - No docgen job: it is slow, by Edison's choice.
+  - `--wfail` stays off, because the target is exactly the two deliberate `sorry` warnings.
+    Enabling it needs those proofs discharged or the warning exempted.
+  - An `if: always()` step compares `lean-toolchain` with
+    `.lake/packages/mathlib/lean-toolchain`. Bumping one without the other shows up as an opaque
+    olean load failure.
+  - No outbound notifications: the repo is secret.
+- **The per-module benchmark attempt** (PR #14, closed 2026-08-31). Facts worth keeping:
+  - Lake ignores `LEAN`/`LEAN_SYSROOT`, so wrapping every `lean` call needs a shadow sysroot
+    with a copied `lake`.
+  - git's `core.quotePath` drops non-ASCII paths unless `-z` is used.
+  - Site keys that embed paths turn a rename into a fake regression, and cache keys must include
+    the tool's key-layout version.
+  - One non-UTF-8 byte anywhere in history aborts a scan.
+  - `pull_request` checkouts at depth 1 may lack the recorded head sha.
+  - GitHub serves no logs of an in-progress job.
+  - A `workflow_dispatch` fired just before a push runs the old sha, and under
+    `cancel-in-progress` "cancelled" means superseded.
+
+  Metrics: Part II §19.
+- **Sharing.** Edison works through remote VS Code, so localhost URLs and server `file://` paths
+  do not reach his browser. Share through an artifact page or the Ports panel.
+- **Generated bytecode** (`__pycache__/`) is ignored and never tracked.
 
 ## E. Failures — the expensive lessons
 
@@ -2816,6 +4046,131 @@ unchanged. A per-file `lake env lean` check cannot see this linter; only `lake b
 **Rule** (Part I §4): after a bump, account for every warning by message against the documented
 target. "Same as last time" is not a check when last time was already wrong.
 
+**Correction (2026-09-28).** "For 12 days nobody saw them" is wrong.
+- The report on the 2026-09-14 bump named all 69 `linter.style.header` warnings, plus two `<;>`
+  warnings, before PR #17 was opened.
+- They were kept out of the bump so that it stayed reviewable, and were listed under "Follow-up
+  (deliberately not in this PR)" in the PR body.
+- No open item, annotation or target note recorded the deferral, and the milestone note said
+  "counts flat".
+
+The failure was the untracked deferral as much as the baseline-relative checks.
+
+**Rule** (Part I §4, Maintenance protocol): record a deferral in `roadmap.json` the same day, and
+record any exception to a documented target where the target is written.
+
+### F17. A wrong rule in a fan-out packet (2026-08-16, backfilled)
+
+The warning-fix packets told every agent to put `omit [Foo] in` "directly above the `theorem`
+keyword, after any docstring". That is a hard parse error: after a docstring, Lean expects a
+declaration keyword. Mathlib places `omit` before the docstring 82 times to 1. The first
+verification build found 11 parse errors, each an agent faithfully replicating the rule. The
+repair script then missed variants of the same placement, and the next two builds found 5 more
+(a `--` comment line between the docstring and the `omit`) and 1 more (a multi-line `omit`
+block): 17 parse errors over three builds. Several agents flagged the rule as invalid in their
+reports. It was settled only after the fact, with a standalone Lean file and the Mathlib count.
+
+**Why:** the packet was reviewed as prose, not compiled. A rule sent to N agents becomes N
+edits.
+
+**Rule** (Part I §6A.1, Part II §12): check every rule in a packet against the compiler (a
+standalone snippet) and against Mathlib precedent before the fan-out. Make reviewers return
+guard counters for the known failure (`omitPlacementErrors`, `namedOmits`, both must be 0). With
+them, rounds 2–3 of the re-run built green first time.
+
+### F18. A repair script anchored on the error line (2026-08-16, backfilled)
+
+During the bump, a script converted failing `rw` to `erw` by walking back from each error line to
+the nearest `rw [`. In a multi-line proof this landed on a different, working rewrite, which the
+compiler accepted in its broken form. `IhomShortExact` went from 1 error to 8, and the tree from
+17 to 24. The `erw` pass helped nowhere else either: 5 of 7 sites were unchanged. The revert
+diffed against the baseline commit, so only the script's `erw`s were undone.
+
+**Why:** Lean proofs repeat tactic shapes, so a position derived from an error line is not an
+identity.
+
+**Rule** (Part I §3.8, §3.9): anchor on the construct, never on a line or a walk; revert by diff
+against the baseline.
+
+### F19. The shared Mathlib checkout, overwritten twice (2026-08-26, 2026-08-30)
+
+- **2026-08-26.** With a bump PR open, a new branch was cut from `main` in Edison's tree. That
+  moved the tree to the pre-bump `lean-toolchain` and manifest. The next `lake build` started
+  rebuilding Mathlib from source under the wrong toolchain and overwrote oleans. Recovery:
+  `lake exe cache get`.
+- **2026-08-30.** A scratch worktree for the benchmark tool symlinked `.lake/packages` from the
+  main checkout but had a different manifest. Lake checked the shared Mathlib clone out at
+  `bb682550` and rebuilt about 550 modules over the owner's cache before it was killed.
+  `2ca39e6298` was restored and the cache re-fetched.
+
+**Why:** both times Mathlib's checkout was treated as read-only, when Lake treats it as the
+manifest's to move.
+
+**Rule** (Part I §3.2): never switch the owner's working tree under him, and never share
+`.lake/packages` across manifests. Clones get their own `.lake` (`git clone --shared` +
+`lake exe cache get`) and a `--no-build` check before building.
+
+### F20. Racing builds, and a push on an unread verdict (2026-09-18)
+
+A build was killed through its `timeout` wrapper, which left the `lake` child running, and a
+second build started in the same workspace. The two rewrote each other's oleans. The log showed
+`failed to open file '…/X.olean'` and contained both "Build completed successfully" and "build
+failed". A commit (`d92ef5e`) was pushed on the strength of the module-chain build while that
+full-build log was still unread, and the log then read red because of the race. The commit
+itself was sound: a single clean local build of it was green, and CI went green on its follow-up
+`f96ec11` (run 35353648530), which contains it. The CI run on `d92ef5e` itself (35351346350) was
+cancelled by the branch's `cancel-in-progress` rule when `f96ec11` was pushed. What was wrong was
+pushing on a verdict nobody had read.
+
+**Rule** (Part I §4): one build per workspace, checked by PID before launching; kill process
+trees, not wrappers; never push or report on a partial build or an unread log.
+
+### F21. 139 concurrent compiles (2026-09-26)
+
+For §C17's attribution sweep, nine workflow agents each ran parallel compiles (`&`,
+`xargs -P`). They reached 139 concurrent `lean` processes, with 28 of 30 GB used and load at 104.
+The run was stopped before the OOM killer acted.
+
+**Why:** each brief was safe on its own, and nothing counted compiles across agents.
+
+**Rule** (Part I §6A.6): every compile goes through a machine-wide `flock` slot wrapper (at most
+5). Briefs forbid backgrounded or parallel compiles, standalone sweeps count against the same
+slots, and the heartbeat shows free memory.
+
+### F22. Restarts, a resume cache and a full `/tmp` (2026-09-27)
+
+The §C21 regression hunt and fix campaign lived through about six session restarts. Three things
+went wrong:
+- **Resuming re-ran finished work.** The resume cache behaves as if keyed on the sequence of
+  `agent()` calls. Editing one earlier prompt re-ran bisect A, which had already finished and
+  been verified, along with later agents.
+- **Stopped agents kept running.** A stopped workflow's skeptics kept running and recreated
+  clones at the paths their replacements were using.
+- **`/tmp` filled up.** Full heartbeat traces filled the 16 GB `/tmp` tmpfs twice. Bash failed
+  with EDQUOT and the Read/Write hooks timed out, which stalled agents at low load.
+
+Recovery went through the journal, killing orphans by PID in a loop, and moving scratch data to
+the home disk. Finished results were then saved to `final_results.json`, which a minimal finish
+workflow read as data.
+
+**Rule** (Part I §6A.6–§6A.8): restarts are routine. Keep finished results on disk and resume
+from them, give every run's clones unique paths, and filter or gzip traces, with `/tmp` usage in
+the heartbeat.
+
+### F23. §F5 again, through a pipe (2026-08-19, 2026-08-30, 2026-09-26)
+
+- **2026-08-19.** `lake build … | grep …` reported 0, grep's status, over a failed build. The
+  report went out and was corrected in the next message.
+- **2026-08-30.** Review of the CI radar found that its step `radar.py … | tee` goes green when
+  the script crashes, because GitHub's default shell (`bash -e`) has no `pipefail`. A reviewer
+  reproduced it with an invalid base sha before the job was relied on.
+- **2026-09-26.** The same shape ran the other way: a green build returned status 1, the
+  trailing grep's, because it found no error lines. This time the log was read before
+  reporting, so the build was correctly reported green.
+
+**Rule** (Part I §4): take lake's status from lake (`REAL_EXIT`), use `set -o pipefail` in CI,
+and read the log's own verdict line.
+
 ---
 
 ## Maintenance protocol
@@ -2824,10 +4179,48 @@ target. "Same as last time" is not a check when last time was already wrong.
 
 - `python3 dashboard/generate.py` — regenerates `SUMMARY.md` **and** `index.html`, recounts alias
   users, reports resolved annotations (prune them from `annotations.json` so it reads `0 resolved`),
-  and surfaces new items as *needs triage*.
-- `python3 dashboard/tools/sweep_set_options.py run`, then `apply` — retests every scoped flag for
-  removability under the build's options with drift and timing checks (Part II §14). Run it after
-  any upstream seam lands; it is resumable and only the changed files' verdicts move.
+  and surfaces new items as *needs triage*. Preview counts with the generator's JSON dump, which
+  writes nothing. Prune `annotations.json` structurally and check the diff (Part I §3.10).
+- Sweep all three classes after any upstream seam lands, **and after any `implicit_reducible` tag
+  lands in our own files**:
+  - flags: `python3 dashboard/tools/sweep_set_options.py run`, then `apply`. It retests every
+    scoped flag for removability under the build's options with drift and timing checks (Part II
+    §14); it is resumable, and only the changed files' verdicts move;
+  - `erw`: `sweep_erw.py`, plus the flag-on test of Part II §8;
+  - `change`.
+
+  Tags free debt in dependents silently. §C16's tags freed §C18's eight Induced flags and most
+  likely §C19's two, and nothing noticed until a later sweep happened to look: the flag sweep had
+  last run a month before the tags landed. A class that has never been swept holds dead instances
+  (§C19's `change`).
+- After a landing (a merge, a bump, a campaign), add its milestone to `roadmap.json` in a
+  follow-up commit. The milestone names its own commit hash, and the trend table shows only
+  milestones, so a landing without one is invisible even though the totals moved. Refresh
+  hash-stamped output after an amend.
+- Anything deferred out of a PR ("follow-up, deliberately not in this PR") becomes an entry in
+  `roadmap.json` `open_items` the same day. A PR body and a chat message are not trackers,
+  because nobody rereads a merged PR. If the deferral moves a documented target, such as the two
+  `sorry` warnings in the README and the CI notes, record the exception where the target is
+  written. Otherwise the target silently stops being true (§F16).
+- After a campaign, grep `dashboard/roadmap.json` for every file and declaration the campaign
+  touched, and update the entries that name them. `generate.py` recounts alias users but cannot
+  check the prose of `exempt`, `not_aliases` or `open_items`, and `SUMMARY.md` renders that prose
+  as live state. An audit on 2026-09-28 found five entries false:
+  - the `maxHeartbeats` exemption still named `Shapiro.lean`'s budgets, which PR #19 had
+    removed, and under-described `Deflation.lean`'s;
+  - an importer count typed into the `CochainComplex.lean` item had drifted;
+  - the `canonicalInf` item named `Inflation.lean`, `res / cor` placed `cor` in
+    `ChangeOfGroup.lean`, and `tateNegIsoHomology` was called a `Finite`→`Fintype` adapter with a
+    typed user count. None of those three had ever been true: the definitions have lived in
+    `FiniteLayers.lean` and `Corestriction.lean` since the port, and `tateNegIsoHomology` binds
+    `[Fintype G]` itself.
+
+  So staleness is only half of it. Prose that nothing checks can be wrong from the day it is
+  written, and grepping after a campaign only catches the entries the campaign touched: check an
+  entry's claims against the tree when you write it. In these entries, name the items and never
+  give counts ("the `-- measured` budgets in
+  `Deflation.lean`", not "four"). The file's own header demands this: "Counts are NEVER stored
+  here".
 - Record *why* an individual item exists in `dashboard/annotations.json`, not here.
 - Record a new alias verdict, exemption, or open item in `dashboard/roadmap.json`, not here.
 
@@ -2837,10 +4230,25 @@ target. "Same as last time" is not a check when last time was already wrong.
 - Add a technique or trap to **Part II** where it fits.
 - Append the campaign, and any failure, to **Part III**. *A failure entry is not complete without
   the rule it produced, and that rule must also land in Part I.*
+- A reverted or abandoned experiment is still a campaign: log it in Part III with its negative
+  results. Negative results are the ones most likely to be repeated. The 2026-08-19
+  `StandardResolution` experiment was reverted, went unlogged, and was reconstructed from the
+  transcript a month later (§C22).
 
 **Always:**
 
 - Cold-build before claiming any milestone (§4).
-- **Never type a number here that `generate.py` computes.** Link to the tracker instead (§9, §F6).
-  Numbers inside Part III log entries are historical records of a moment — that is fine, and they
-  are never updated.
+- Update this file in the same session as the work, not afterwards. Where a session keeps an
+  artifact mirror of the tracker for the owner (a session convention; its link is not recorded
+  in the repo), republish it after regenerating, and ask first if it would show uncommitted
+  numbers.
+- Ledger edits live on the branch that carries them. Before a branch is deleted, move its
+  `TechDebt.md` and memory entries to a branch that will land.
+  - When PR #14 was discarded on 2026-08-31, its branch took with it a trap (a symlinked
+    `.lake/packages` had rebuilt about 550 Mathlib modules), its §16/§D notes and its measured CI
+    noise floors. They had to be recovered from the transcript (§F19, §D, Part II §19).
+  - Facts that exist only in CI logs expire with the logs, after about 90 days. Copy them out
+    first.
+- **Never type a number here that `generate.py` computes.** Link to the tracker instead (Part I
+  §1.10, §F6). Numbers inside Part III log entries are historical records of a moment — that is
+  fine, and they are never updated.

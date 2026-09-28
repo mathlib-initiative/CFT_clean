@@ -9,12 +9,14 @@ tracker, and it is generated.
 | **I. Playbook** | how we handle technical debt here | *curated* — sharpen rules in place, don't append |
 | **II. Field notes** | Lean/Mathlib techniques that cost us something to learn | grouped by topic; add where it fits |
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
+| **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
 Last updated: **2026-09-28** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: the
 kernel cost won back, §C21, then a lessons pass over the whole cleanup. That pass added Part I
 §6A (delegating to agents) and §6B (working in the owner's tree), Part II §18 (bump triage) and
 §19 (build time), and backfilled what had gone unlogged: §A2, §B4, §C22, §C23 and failures
-§F17–§F23).
+§F17–§F23. Part IV records the Mathlib TODOs harvested from PR #19's code and docs, checked
+against Mathlib on 2026-09-28).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -29,6 +31,7 @@ or "next time, watch for Y", it belongs in a commit message instead.
 | *Why does this particular item exist, and how do I remove it?* | `dashboard/annotations.json` | hand-curated, keyed `module::option=value::decl` (survives line drift) |
 | *Which declarations are pure aliases? What is exempt? What is still open?* | `dashboard/roadmap.json` → rendered into SUMMARY.md | hand-curated judgement; **counts are recomputed, never stored** |
 | *How do we work? What have we learned? What went wrong before?* | **this file** | hand-written |
+| *Which Mathlib PRs do we want, and what goes in each?* | **this file, Part IV** (content); `roadmap.json` open items (status) | hand-written, dated |
 
 **Never hand-copy a generated number into this file.** Its ancestor `BUMP_SET_OPTIONS.md`
 *was* the live tracker (before the dashboard existed) and this file inherited that habit; the
@@ -1941,9 +1944,9 @@ Learned in the 2026-09-27 audit and §C21.
   toolchain and the toolchain-bump commit. Say "by elimination" when no revert build was
   possible.
 - Before choosing a recovery, check how upstream responded. Mathlib answered the rc2 kernel
-  change by removing defeq abuse in proofs (#43236, #41703), not by reverting. A global
-  instance-priority revert would undo a deliberate upstream mitigation, and it needs an up-front
-  warning (Part I §6).
+  change by removing defeq abuse in proofs (#43236; #41703 predates rc2 but is the same kind of
+  fix), not by reverting. A global instance-priority revert would undo a deliberate upstream
+  mitigation, and it needs an up-front warning (Part I §6).
 
 # Part III — Log
 
@@ -4181,6 +4184,10 @@ and read the log's own verdict line.
   users, reports resolved annotations (prune them from `annotations.json` so it reads `0 resolved`),
   and surfaces new items as *needs triage*. Preview counts with the generator's JSON dump, which
   writes nothing. Prune `annotations.json` structurally and check the diff (Part I §3.10).
+  The generator scans the working tree, so it counts the owner's uncommitted Lean edits too: on
+  2026-09-28 a tracker-only regeneration picked up his work in progress as one resolved
+  annotation. When `git status` shows Lean files you did not edit, regenerate in a local clone
+  at `HEAD` with only your own changes copied in, and copy `SUMMARY.md` and `index.html` back.
 - Sweep all three classes after any upstream seam lands, **and after any `implicit_reducible` tag
   lands in our own files**:
   - flags: `python3 dashboard/tools/sweep_set_options.py run`, then `apply`. It retests every
@@ -4223,6 +4230,13 @@ and read the log's own verdict line.
   here".
 - Record *why* an individual item exists in `dashboard/annotations.json`, not here.
 - Record a new alias verdict, exemption, or open item in `dashboard/roadmap.json`, not here.
+- **Part IV (Mathlib TODOs).** When one of its PRs is opened, merged or closed, update that entry
+  in place (PR number, date) and the `roadmap.json` item that points at it. When the change
+  reaches our pin, retire the CFT side and delete the entry, citing the PR in the commit. A new
+  upstream candidate gets the next free M-number: M-numbers are identifiers, never renumbered.
+  Re-search Mathlib's open PRs before opening any entry's PR (Part I §1.14): on 2026-09-28 the
+  owner opened #44272 while the list was being checked, and its first draft still said "no open
+  PR".
 
 **After learning something:**
 
@@ -4252,3 +4266,1175 @@ and read the log's own verdict line.
 - **Never type a number here that `generate.py` computes.** Link to the tracker instead (Part I
   §1.10, §F6). Numbers inside Part III log entries are historical records of a moment — that is
   fine, and they are never updated.
+
+---
+
+# Part IV — Mathlib TODOs
+
+Each entry is a Mathlib change this repo wants, with the exact change, where it goes and what it
+retires here.
+
+- **How it was built.** Harvested from PR #19's code and docs, which also carry older candidates
+  from earlier PRs. Checked on 2026-09-28 against Mathlib master `0c51c7e4c5` and open and closed
+  PRs, with a file-level overlap scan of all 3160 open PRs (file lists capped at 100 files, so
+  very large PRs such as #44074 are missed). Reviewed by a skeptic; nothing was built.
+- **Numbering.** M-numbers are the reviewer's overall order: quick wins first, then follow-ups,
+  then items waiting on other PRs, parked items and Lean core last, with dependencies respected.
+  They are identifiers and are never renumbered. Entries are grouped by topic.
+- **Dates.** Statuses and PR states are from 2026-09-28. Live status is in `dashboard/roadmap.json`.
+- **Before opening a PR.** Re-search Mathlib's open PRs (Part I §1.14). Strip every reference to
+  this repo (Part I §6B.8) and add a Mathlib-only test.
+
+## Quick wins that retire debt here
+
+### M1. Tag the complex `op`/`unop` defs `implicit_reducible` (S, review an open PR)
+
+- **Change.** Edison's #44272 puts `@[implicit_reducible, simps]` on the eight defs of
+  `Mathlib/Algebra/Homology/Opposite.lean` (`HomologicalComplex.op`, `opSymm`, `unop`, `unopSymm`,
+  `opFunctor`, `opInverse`, `unopFunctor`, `unopInverse`). It deletes the file's 22 `set_option`
+  lines and four `#adaptation_note`s and golfs the proofs they guarded.
+- **Retires here.** `op`, `unop`, `opFunctor` and `unopFunctor` in `ShapiroGlue.lean`'s file-level
+  local tag line, which `isoExt_inv_naturality_linear` also relies on (§C21). Probably also the
+  `rw!` in `homologyUnop_hom_naturality` (untested).
+- **Related PRs.** As of 2026-09-28, #44272 (opened that day) is open with every fork CI job green
+  on `481285de1f` and no reviews. Kim Morrison's #40112 (lenient `@[defeq]` for simps lemmas) was
+  closed unmerged on 2026-08-26, so tagging the defs is the route.
+- **Order.** Before asking for review, replace the body, still the template plus one line. Say
+  that the simps lemmas, e.g. `HomologicalComplex.unopFunctor_obj`, become `@[defeq]` instead of
+  `@[backward_defeq]`, so `dsimp` and `simp` can use them in dependent positions. §C23 does not
+  record which 16 lemmas changed, so check `unopFunctor_obj` on master and on the branch first. Do
+  not mention this repository. Add the missing space before `}` in the two `comm'` proofs ending
+  `by simp [← unop_comp]}`. M9 follows as its own PR. Ping Joël Riou (M23), since #32840's new
+  `LinearYonedaObj.lean` builds on `HomologicalComplex.unop` and still carries flags. The tags
+  work because Lean infers `@[defeq]` at `.implicit`. If lean4#13557 (M43) moves that check to
+  `.instances`, they would no longer be enough.
+- **Tested.** On a module copy of the file (§C23, 2026-09-27) the tags made 16 of its 28 simps
+  lemmas `@[defeq]` and freed all 22 flags, and each tag is needed. #44272's CI builds all of
+  Mathlib with them.
+- **Test for the PR.** The deleted notes said `respectTransparency.types true` changes generated
+  signatures. Compare `#check @HomologicalComplex.homologyOp_hom_naturality_assoc` and the
+  `_assoc` lemmas of `opcyclesOpIso_hom_naturality`, `opcyclesOpIso_inv_naturality` and
+  `cyclesOpIso_hom_naturality` on master and on the branch, and state in the body that all four
+  are unchanged. The two `HasHomology` instances for `(unopFunctor _ _).obj (op K)` need
+  `useBackward` on master and compile without it under the tags; as a MathlibTest,
+  `dsimp only [HomologicalComplex.unopFunctor_obj]; infer_instance`.
+
+### M2. `Additive` instance for `groupCohomology.functor` and its `groupHomology` twin (S, to do)
+
+- **Change.** `cochainsFunctor k G` is `Additive`, but `functor k G n` has only
+  `PreservesZeroMorphisms`. After that instance in
+  `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean`, add
+  ```lean
+  instance (n : ℕ) : (functor k G n).Additive where
+    map_add {X Y f g} := (congrArg (HomologicalComplex.homologyMap · n)
+      ((cochainsFunctor k G).map_add)).trans (HomologicalComplex.homologyMap_add _ _ _)
+  ```
+  In `GroupHomology/Functoriality.lean`, make `chainsFunctor k G` `Additive` first, then add the
+  same instance. Optionally drop the flagged `PreservesZeroMorphisms` instances, now redundant, if
+  nothing names them.
+- **Retires here.** `groupCohomologyFunctor_additive` in `ChangeOfGroup.lean`.
+- **Related PRs.** None found (as of 2026-09-28). JX-Mo's #43983, #44263, #44265 and draft #41808
+  edit the same files; rebase around them.
+- **Order.** Independent. M27 starts after it.
+- **Tested.** Compiles in CFT at the pin. No Mathlib-only test.
+- **Test for the PR.** `map (MonoidHom.id G) (m • φ) n = m • map (MonoidHom.id G) φ n` holds by
+  `(functor k G n).map_nsmul φ m`; likewise for `groupHomology`.
+
+### M3. `groupCohomologyIso_barResolution_hom` (S, to do)
+
+- **Change.** In `Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean`, right after
+  `groupCohomologyIso`, add
+  ```lean
+  theorem groupCohomologyIso_barResolution_hom (A : Rep k G) (n : ℕ) :
+      (groupCohomologyIso A n (Rep.barResolution k G)).hom =
+        HomologicalComplex.homologyMap (inhomogeneousCochainsIso A).hom n
+  ```
+  and the `_inv` twin. At the bar resolution, `groupCohomologyIsoExt`'s final
+  `(Rep.barResolution.extIso k G A n).symm` cancels against `P.isoExt`, since `extIso` is
+  `(barResolution k G).isoExt n A`, and `isoOfQuasiIsoAt_hom` leaves `homologyMap`.
+- **Retires here.** CFT's lemma of the same name in `ShapiroGlue.lean`, with its flag, `erw` and
+  terminal `rfl`. It is used in 8 files (at 61fb401). `CorestrictionResolutionMap.lean` records
+  that unfolding `groupCohomologyIso` instead costs about 20 times the kernel work.
+- **Related PRs.** As of 2026-09-28, Joël Riou's draft #32840 (WIP, blocked-by-other-PR) rewrites
+  both isos and adds no such lemma. The lemma survives it, since the new middle terms also cancel at
+  the bar resolution.
+- **Order.** Independent; open now. Tell Joël in the PR, so that #32840 reproves it (M23). Leave the
+  `_eq_trans` helpers out (M37).
+- **Tested.** CFT's version compiles at the pin. The Mathlib proof is read off the definitions and
+  #32840's diff; untested.
+
+### M9. `homologyUnop_hom_naturality` and `homologyUnopNatIso` (S, to do)
+
+- **Change.** Parity with the `homologyOp` side of `Mathlib/Algebra/Homology/Opposite.lean`, in
+  that section's variables and the file's `[HasZeroMorphisms V]` binders:
+  ```lean
+  @[reassoc] lemma homologyUnop_hom_naturality :
+      homologyMap ((unopFunctor _ _).map φ.op) i ≫ (K.homologyUnop i).hom =
+        (L.homologyUnop i).hom ≫ (homologyMap φ i).unop
+  ```
+  It is `Quiver.Hom.unop` of `homologyOp_hom_naturality`. Then build `homologyUnopNatIso`,
+  `unopFunctor V c ⋙ homologyFunctor V c.symm i ≅ (homologyFunctor Vᵒᵖ c i).leftOp`, by
+  `NatIso.ofComponents` (with `variable (V c) [CategoryWithHomology V] in`).
+  - Add `op_unop`/`unop_op` rfl lemmas only if a reviewer asks; CFT's copies are unused. If asked,
+    prefer `K.unop.opSymm = K` and `K.op.unopSymm = K`, which need no `c.symm.symm` defeq. In the
+    plain form `K.unop.op = K` is `op_unop`, and CFT's names are swapped.
+- **Retires here.** CFT's `homologyUnop_hom_naturality` in `ShapiroGlue.lean`, its `rw!` (with M1)
+  and the unused `unop_op`/`op_unop`. Its one use is on the old-`Ext` route that #32840 deprecates.
+- **Related PRs.** None found (as of 2026-09-28).
+- **Order.** After M1, so the proof needs no `rw!` or flags. Mention Joël, since #32840 deprecates
+  `homologyUnop`'s only Mathlib use. A plain `op_unop` may stay `@[backward_defeq]` even after
+  M1, because `ComplexShape.symm` is untagged; test with `dsimp only` in a dependent position.
+- **Tested.** Untested as a Mathlib change. CFT's versions compile under local tags.
+
+### M10. Support #42781's `implicit_reducible` tag on `CategoryTheory.ihom` (S, review an open PR)
+
+- **Change.** `@[implicit_reducible] def ihom` in
+  `Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean` is the one-line hunk of #42781, added at Joël
+  Riou's request. Review or approve #42781 and say the tag is useful on its own. If the `Ab` part
+  stalls, ask alreadydone to split the tag out.
+- **Retires here.** With M11 and a pin bump, both local tags in `DimensionShift.lean`. Alone it
+  retires neither, because statements there mix `(ihom X).obj V` and `(Rep.ihom X).obj V`.
+- **Related PRs.** As of 2026-09-28, #42781 (alreadydone) is open with green fork CI, comments
+  from joelriou and robin-carlier and no approval. Brian-Nugent's #44144 tags `Pi.ihom` but not
+  `ihom`; his drafts #44200 and #44089 edit the file near `pre`, textual only.
+- **Order.** Pair with M11, and do not open a duplicate PR. The tag changes implicit unfolding in
+  every closed-monoidal file; #42781's CI already builds with it, and `!radar` can give numbers.
+  It lets `rfl` lemmas stated through `(ihom A).obj B` pass the `.implicit` `@[defeq]` check, which
+  matters if lean4#13557 removes the lenient path (M43).
+- **Tested.** CFT side only (§C16, 2026-09-25). Removing both local tags gives 23 error lines, and
+  removing only this one gives 12.
+- **Test for the PR.** With M11, `(ihom A).obj B = (Rep.ihom A).obj B := by with_implicit rfl`.
+
+### M11. Tag `Rep.ihom` `implicit_reducible` (S, to do)
+
+- **Change.** `@[implicit_reducible, simps] protected noncomputable def ihom` in
+  `Mathlib/RepresentationTheory/Rep/Basic.lean`, section `MonoidalClosed`. `Rep.ihom_obj` and
+  `Rep.ihom_map` can then be inferred `@[defeq]` instead of `@[backward_defeq]`.
+- **Retires here.** The `Rep.ihom` local tag in `DimensionShift.lean`, and with M10 both tags. Also
+  the reason for the spelling note on `ihomPrecomp` in `IhomShortExact.lean`.
+- **Related PRs.** None tags `Rep.ihom` (as of 2026-09-28). jjdishere's #44074 (WIP) turns the
+  file's `abbrev`s into `@[reducible] def`. #43759, #43649, #41678, #41520, #41829 and #38671 edit
+  the file outside `MonoidalClosed`. All textual.
+- **Order.** Best as its own PR together with M12 (same section). The alternatives are #42781
+  (off-topic there) or Brian-Nugent's #44144 sweep. CFT gains only once M10 is in the pin too.
+- **Tested.** CFT side only (§C16). Untested in Mathlib.
+- **Test for the PR.** Test whether the tag frees the two flags on `Rep.tensorHomEquiv`, whose
+  statement is `B ⟶ (Rep.ihom A).obj C`; reviewers take flag-removing tags readily. Probe
+  `(Rep.ihom A).obj B = Rep.of (Representation.linHom A.ρ B.ρ) := by with_implicit rfl`, and bench
+  `Mathlib/RepresentationTheory`.
+
+### M12. `Rep` twin of `ModuleCat.monoidalClosed_pre_app` (S, to do)
+
+- **Change.** In `Mathlib/RepresentationTheory/Rep/Basic.lean`, section `MonoidalClosed`:
+  ```lean
+  @[simp] theorem monoidalClosed_pre_app_hom_apply {A B : Rep k G} (f : B ⟶ A) (X : Rep k G)
+      (x : A.V →ₗ[k] X.V) : ((MonoidalClosed.pre f).app X).hom x = x ∘ₗ f.hom.toLinearMap := rfl
+  ```
+  and the unapplied `monoidalClosed_pre_app_hom` via `LinearMap.lcomp k X.V f.hom.toLinearMap`
+  (check `lcomp`'s explicit arguments). Keep it a `rfl` bridge. §C22's redefinition,
+  `Rep.ihomFunctor`, bought nothing.
+- **Retires here.** These copies of the fact, two of them flagged: `pre_app_hom_apply`,
+  `pre_app_hom_toLinearMap` and `pre_app_hom_apply_eq_comp` (`DimensionShift.lean`), `preApp_apply`
+  (`StandardResolution.lean`), the flagged `pre_app_hom_apply` (`InvariantsIhom.lean`) and
+  `pre_app_hom_apply'` (`DualStandardComplexDifferential.lean`), and `ihomPrecomp_hom`
+  (`IhomShortExact.lean`).
+- **Related PRs.** None found (as of 2026-09-28).
+- **Order.** After M10 and M11; it can share a PR with M11. Try `by with_implicit rfl`, which needs
+  both `ihom` tags and maybe more; if it fails, keep `:= rfl` and say why. Today `:= rfl` gets
+  `@[defeq]` through a lenient check that lean4#13557 may remove (M43).
+- **Tested.** §C22 records the `toLinearMap` form by `rfl` on the 2026-08-19 pin; not re-run since.
+  Untested in Mathlib.
+
+### M17. Additive functors preserve kernels of split epis (S, to do)
+
+- **Change.** In `Mathlib/CategoryTheory/Preadditive/Biproducts.lean`, end-of-file preservation
+  section (or `Preadditive/AdditiveFunctor.lean`), for preadditive `C` and `D`:
+  ```lean
+  lemma preservesLimit_parallelPair_of_isSplitEpi {X Y : C} (f : X ⟶ Y) [IsSplitEpi f]
+      [HasKernel f] (F : C ⥤ D) [F.Additive] : PreservesLimit (parallelPair f 0) F
+  ```
+  and the dual `preservesColimit_parallelPair_of_isSplitMono`. Try weakening `[F.Additive]` to
+  `[F.PreservesZeroMorphisms] [PreservesBinaryBiproduct (kernel f) Y F]`. CFT's proof goes
+  through `isBilimitBinaryBiconeOfIsSplitEpiOfKernel` and needs no `HasBinaryBiproducts`.
+- **Retires here.** CFT's lemma of the same name in `DimensionShift.lean`.
+- **Related PRs.** None found (as of 2026-09-28). Edison's #43473 (ready-to-merge, in bors
+  staging) edits the same file outside this section.
+- **Order.** Independent. Open it after #43473 lands; do not fold it in.
+- **Tested.** Untested in Mathlib. CFT compiles the version without `HasBinaryBiproducts`.
+
+### M18. Tate cohomology API: Noetherian and δ lemmas now, torsion later (S, to do)
+
+- **Change.** In `Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean`, under the
+  file's `[Fintype G]` (M34 generalises it):
+  - (a), S, open now: `IsNoetherian R` instances for `(tateComplex M).X n` and
+    `tateCohomology M n` given `[IsNoetherian R M]`. Also `TateCohomology.epi_δ_of_isZero`,
+    `mono_δ_of_isZero` and `isIso_δ_of_isZero`, mirroring the `groupCohomology` ones; `epi` is
+    `(exact₁ hS n).epi_f (h.eq_of_tgt _ _)`, and `mono` comes from `exact₃`.
+  - (b), L, later: `TateCohomology.card_nsmul_eq_zero` (`Fintype.card G • x = 0`), then
+    finiteness for Noetherian `M` and finite `R ⧸ (#G)`. CFT's proof needs Tate res/cor and the
+    Ĥ⁰/Ĥ⁻¹ identification, which Mathlib lacks. A chain homotopy for multiplication by `#G` on
+    `tateComplex` would also do. `index_smul_tateCohomology` stays in CFT until Tate res/cor is
+    upstream.
+- **Retires here.** (a): `isNoetherian_tateComplex_X` and `isNoetherian_tateCohomology`
+  (`Annihilation.lean`), `epi_tateδ_of_isZero` (`Shapiro.lean`). (b):
+  `finite_tateCohomology_of_finite_quotient`, `isZero_tateCohomology_of_subsingleton`,
+  `card_smul_tateCohomology`.
+- **Related PRs.** None found (as of 2026-09-28). #43759 (joelriou), #41896 and #41829 edit the
+  file away from δ; textual only.
+- **Order.** (a) is independent. (b) needs M29's follow-up, M30, and Tate res/cor, which no item
+  here covers.
+- **Tested.** Untested in Mathlib. CFT's versions compile (§C17, §C21).
+
+## Staged in `CFT/ForMathlib`
+
+### M4. Witness-producing `ShortExact.exists_δ_apply` (S, to do)
+
+- **Change.** Open the staged PR with `exists_δ_apply_of_g_eq` and `exists_δ_apply`, the
+  witness-producing forms of `δ_apply`. From a cycle `x₃` and a chosen lift `x₂`, the first returns
+  `x₁` with `S.f.f j x₁ = S.X₂.d i j x₂` such that `hS.δ` sends the class of `x₃` to the class of
+  `x₁`; the second also returns `x₂`. The first proof is 4 lines (`exact_iff_of_hasForget` on the
+  `eval`-mapped sequence, then `hS.δ_apply`).
+- **Where.** `Mathlib/Algebra/Homology/ConcreteCategory.lean`, after `ShortExact.δ_apply`. The file
+  is the same at pin and master.
+- **Retires here.** `CFT/ForMathlib/Algebra/Homology/ConcreteCategory.lean`, whose consumer is M8's
+  staged ladder.
+- **Related PRs.** None found (as of 2026-09-28).
+- **Order.** The base of the δ chain, before M8. Reviewer: joelriou, who wrote the file. §C11 leaves
+  the name `exists_δ_apply_of_g_eq` to review.
+- **Tested.** Compiles in CFT (full build at `1271c7b` with a compile-probed review, cold build at
+  `c9a8f0a`). No Mathlib-only compile or `#lint` on record.
+- **Test for the PR.** Derive `groupHomology.exists_δ_apply` from it.
+  `GroupHomology/LongExactSequence.lean` has the same wrapper shape.
+
+### M5. Element-level cocycle API for `groupCohomology` in every degree (S, to do)
+
+- **Change.** Open the staged PR with `d_comp_d_apply`, `d_iCocycles`, `cocyclesMk_add`,
+  `cocyclesMk_iCocycles` (not simp), `π_cocyclesMk_d`, `π_cocyclesMk_eq_zero_of_eq_d`,
+  `π_add_eq_zero_of_add_eq_d` and an eliminator. Mathlib's `groupCohomology_induction_on` needs
+  `set_option backward.isDefEq.respectTransparency false`; the staged header says this one needs no
+  flag (not measured).
+  ```lean
+  @[elab_as_elim] theorem groupCohomology_induction_on_cocyclesMk {C : groupCohomology A n → Prop}
+      (x) (h : ∀ f (hf : inhomogeneousCochains.d A n f = 0), C (π A n (cocyclesMk f hf))) : C x
+  ```
+  Review picks `π_cocyclesMk_d` or an `_eq_zero` name, and one differential spelling. The two
+  spellings in the staged file are not defeq for an open `n` (§C11 trap 1).
+- **Where.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean`, after
+  `iCocycles_mk`, after `groupCohomology.π` (declared at root, so reopen the namespace) and after
+  `groupCohomology_induction_on`.
+- **Retires here.** `CFT/ForMathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean`,
+  used by the 3×3 sign chase in `Foundations/LongExactSequence.lean`.
+- **Related PRs.** None found (as of 2026-09-28). #44074 (jjdishere, mechanical `abbrev` →
+  `@[reducible] def` in the same file) is a conflict risk only.
+- **Order.** Independent of M4 and M8, so it can open first. A groupHomology twin would make it
+  symmetric. Reviewer: 101damnations.
+- **Tested.** Compiles in CFT (full builds at `7c8a0b8`, `d92ef5e` and `f96ec11`, cold build at
+  `c9a8f0a`). No Mathlib-only test or lint on record.
+
+### M6. `ShortComplex.transpose` for 3×3 diagrams (S, to do)
+
+- **Change.** Open the staged PR. Mathlib has no API for `ShortComplex (ShortComplex C)`. This
+  reflects a 3×3 diagram across its diagonal (`[HasZeroMorphisms C]`):
+  ```lean
+  abbrev transpose : ShortComplex (ShortComplex C)  -- Xₖ := mk S.f.τₖ S.g.τₖ _
+  theorem transpose_transpose : S.transpose.transpose = S := rfl
+  theorem map_π₁ : S.map π₁ = S.transpose.X₁ := rfl                        -- and π₂, π₃
+  theorem ShortExact.row₁ (hS : S.transpose.ShortExact) : S.X₁.ShortExact := hS.map_of_exact π₁
+  theorem ShortExact.col₁ (hS : S.ShortExact) : S.transpose.X₁.ShortExact := hS.map_of_exact π₁
+  ```
+  Rows and columns 2 and 3 likewise. Keep `abbrev` (or `@[reducible] def`), because a plain `def`
+  loses `with_reducible rfl` between the components and the grid objects (§C11). If `map_π₁`
+  clashes, use `map_π₁_eq_transpose_X₁`.
+- **Where.** Preferably a new `Mathlib/Algebra/Homology/ShortComplex/Transpose.lean`, since several
+  open PRs edit `ShortComplex/Basic.lean`. Otherwise `Basic.lean` after the `πₖ` functors, with the
+  rows and columns in `ShortExact.lean`.
+- **Retires here.** `CFT/ForMathlib/Algebra/Homology/ShortComplex/Basic.lean`, used by the 3×3 proof
+  in `Foundations/LongExactSequence.lean`.
+- **Related PRs.** None found (as of 2026-09-28). Conflict risks only: #43804 (JovanGerb) and
+  #44011, #43705, #43538, #43224 (joelriou) edit `ShortComplex/Basic.lean`; #44074 (jjdishere) turns
+  `abbrev`s into `@[reducible] def`.
+- **Order.** Before M39; independent of M4, M5 and M8. If #44074 lands, write `@[reducible] def`.
+- **Tested.** Compiles in CFT (full builds at `d92ef5e` and `f96ec11`, cold build at `c9a8f0a`);
+  §C11 checked the `with_reducible rfl` alignment. No Mathlib-only test or lint on record.
+- **Test for the PR.** `S.transpose.transpose = S := rfl`;
+  `S.transpose.X₁.X₂ = S.X₂.X₁ := by with_reducible rfl`; `h.row₂` for `h : S.transpose.ShortExact`.
+
+### M7. `Function.MulExact.piMap` and `comp_left` (S, to do)
+
+- **Change.** Open the staged PR. Both lemmas are `@[to_additive]` (giving `Function.Exact.piMap`
+  and `comp_left`), mirroring `Injective`/`Surjective`/`Bijective.{piMap, comp_left}`:
+  ```lean
+  theorem piMap {ι : Type*} {M N P : ι → Type*} [∀ i, One (P i)] {f : ∀ i, M i → N i}
+      {g : ∀ i, N i → P i} (h : ∀ i, MulExact (f i) (g i)) : MulExact (Pi.map f) (Pi.map g)
+  theorem comp_left {ι : Type*} [One P] (h : MulExact f g) :
+      MulExact (f ∘ · : (ι → M) → ι → N) (g ∘ ·) := .piMap fun _ ↦ h
+  ```
+  Before opening, strip the CFT header, run `#lint`, rebase, and confirm that `Set.range_piMap`
+  (used by the proof) is still imported after #43918.
+- **Where.** `Mathlib/Algebra/Exact/Basic.lean`, in the first `namespace Function` / `MulExact`
+  block (unbundled maps), for example after `comp_injective`. Reuse its `{M N P} {f g}`.
+- **Retires here.** `CFT/ForMathlib/Algebra/Exact/Basic.lean`, used by
+  `exists_comp_eq_of_comp_eq_zero` in `Foundations/LongExactSequence.lean`.
+- **Related PRs.** None found (as of 2026-09-28). #39233 (wrenna-robson, open, awaiting-zulip)
+  renames `Pi.map` to `Function.map` and keeps the `*.piMap` names for now; if it lands first,
+  follow it.
+- **Order.** Independent. Reviewer: tb65536, who made this file `to_additive` (#33719).
+- **Tested.** Compiles in CFT (full build at `1271c7b`, cold build at `c9a8f0a`). No `#lint` on
+  record.
+
+### M8. The all-degree δ-representative ladder for `groupCohomology` (M, to do)
+
+- **Change.** Open the staged PR, for `hX : X.ShortExact` with `X : ShortComplex (Rep k G)`. It adds
+  `cochainsMap_id_f_apply`, `cochainsMap_id_comm_apply`, `d_eq_zero_of_comp_eq_d`,
+  `iCocycles_cocyclesMkOfCompEqD` (not `@[simp]`), `exists_δ_apply`, `exists_δ_δ_apply` (two δs on
+  one chosen lift) and
+  ```lean
+  theorem exists_δ_apply_of_comp_eq (hX) {z} (hz : inhomogeneousCochains.d X.X₃ n z = 0) {y}
+      (hy : X.g.hom ∘ y = z) : ∃ x (hx : X.f.hom ∘ x = (inhomogeneousCochains X.X₂).d n (n+1) y),
+        δ hX n (n+1) rfl (π X.X₃ n (cocyclesMk z hz)) = π X.X₁ (n+1) (cocyclesMkOfCompEqD hX hx)
+  ```
+  In the same PR: (a) define `cocyclesMkOfCompEqD` through `d_eq_zero_of_comp_eq_d`, which drops
+  master's `backward.defeqAttrib.useBackward` flag on it; (b) restate `δ_apply`'s `hy` from
+  `(cochainsMap (MonoidHom.id G) X.g).f i y = z` to `X.g.hom ∘ y = z`, matching its `hx`, and adapt
+  `δ₀_apply` and `δ₁_apply` (a breaking change, so say so in the description); (c) replace the
+  staged proof's `conv_lhs … rw!` with something reviewers will accept.
+- **Where.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/LongExactSequence.lean`,
+  after `δ_apply`. The applied `cochainsMap` lemmas could go in `Functoriality.lean`, next to
+  `cochainsMap_id_f_hom_eq_compLeft`.
+- **Retires here.**
+  `CFT/ForMathlib/RepresentationTheory/Homological/GroupCohomology/LongExactSequence.lean` and its
+  `rw!`. Consumers: the 3×3 proof in `Foundations/LongExactSequence.lean`, whose wrappers
+  `exists_δ_cochain_repr` and `d_comp_cochain` then become thin aliases of Mathlib lemmas.
+- **Related PRs.** None found (as of 2026-09-28). The closed #43609 (Thmoas-Guan, with Edison)
+  tagged `ChainComplex.of` and left `CochainComplex.of`, which bears on §C11 trap 1.
+- **Order.** Needs M4. The staged file does not import M5's, so M5 and M8 can go in parallel.
+  Reviewer: 101damnations (Amelia Livingston, author of the LES files); offering the groupHomology
+  twin helps.
+- **Tested.** Compiles in CFT (full builds at `1271c7b`, `d92ef5e` and `f96ec11`, cold build at
+  `c9a8f0a`). (a) and (b) are untested.
+- **Test for the PR.** `exists_δ_apply hX z hz` at the statement above, and `δ₁_apply` still
+  following from `δ_apply` with `hy` in ∘-form.
+
+## Continuous inflation (#41539, #41545)
+
+### M13. Land #41539 and #41545, continuous inflation (M, review an open PR)
+
+- **Change.** Help land rmhi's #41539 (functoriality, `map` → `resMap`; Edison is a co-author), then
+  #41545 (inflation). Rebase both: #43408 changed the line #41539 rewrites in
+  `ContCohomology/Functoriality.lean`, and #43918 removed two imports in the context of #41545's
+  `Quotient.lean` hunk. Review points: (a) #41539 deletes `map`, `π_map`, `map_id`, `map_comp` and
+  the `cocyclesMap` lemmas without deprecated aliases (riccardobrasca asked for deprecation), and
+  changes `coind₁Equivcoind`'s signature and `resolutionMap`'s meaning, which cannot be aliased and
+  belong in the description; (b) lowerCamel `ResMap_eq`, `ResMap_id_right` and `ResMap_id_left`; (c)
+  in #41545, add
+  `inflApp_eq_resMap : inflApp R N n π = resMap (QuotientTopGroup.mk N) (inflιapp N π) n` by
+  `(ResMap_eq ..).symm`. The two `res` spellings are defeq but not syntactically equal, so (c) may
+  need an ascription.
+- **Retires here.** At the bump that lands them,
+  `CFT/ForMathlib/RepresentationTheory/Homological/ContCohomology/Inflation.lean`, and
+  `QuotientTopGroup.mk`/`coe_mk` in the staged `Quotient.lean` (its `map` waits for M15).
+  `ProfiniteCohomology/Inflation.lean` then imports Mathlib, renames
+  `ContinuousCohomology.map`/`map_id`/`map_comp` to `resMap`/…, and replaces
+  `coeffInf`/`continuousInf` with `inflApp`/`inflNatTrans.app` through (c) (§C12).
+- **Related PRs.** As of 2026-09-28 both are open, not drafts, and in merge conflict since
+  2026-09-26. #41539 has JX-Mo's comments and riccardobrasca's reviews; #41545 has none.
+- **Order.** Blocked on a `TopRep` decision; riccardobrasca asked on 2026-07-27 for one before
+  moving on (`C(G, V)` is in the category only for locally compact `G`). JX-Mo opened the Zulip
+  thread "Understanding ContCohomology and TopRep"; neither PR has moved since, apart from the
+  conflict bot. Edison can push the rebase and aliases himself; coordinate with rmhi,
+  riccardobrasca and JX-Mo. M14 and M15 attach here. A `TopRep` refactor could reshape both PRs
+  and move the staged names.
+- **Tested.** The verbatim staging compiles against the pin (isolated-clone full build at `1d0cd6c`
+  with four compile-testing review lenses, cold build at `c9a8f0a`). The PRs and their rebases are
+  untested.
+- **Test for the PR.** With the aliases in, `ContinuousCohomology.map_comp` still elaborates and
+  warns as deprecated.
+
+### M14. `ContinuousCohomology.resMap_congr` (S, coordinate first)
+
+- **Change.** The continuous twin of `groupCohomology.map_congr`, under #41539's names. Neither
+  #41539 nor #41545 has it.
+  ```lean
+  lemma resMap_congr {φ ψ : H →ₜ* G} {f : res φ X ⟶ Y} {g : res ψ X ⟶ Y} (hφψ : φ = ψ)
+      (hfg : f.hom.toContinuousLinearMap = g.hom.toContinuousLinearMap) (n : ℕ) :
+      resMap φ f n = resMap ψ g n := by subst hφψ; congr; ext; simp [hfg]
+  ```
+- **Where.** `Mathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean`, after
+  #41539's `resMap_comp`.
+- **Retires here.**
+  `CFT/ForMathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean` (staged as
+  `map_congr`), used by the three `continuousInflationMap` laws in
+  `ProfiniteCohomology/Inflation.lean`.
+- **Related PRs.** None found besides M13's (as of 2026-09-28).
+- **Order.** After M13. Do not open it against master's `map`, which #41539 renames. Preferred:
+  Edison pushes it into #41539 after asking rmhi. Fallback: a follow-up after #41539 merges.
+- **Tested.** Compiles in CFT against the pin (`1d0cd6c`, `c9a8f0a`). Not tested in a Mathlib-only
+  file.
+- **Test for the PR.**
+  `resMap (φ.comp (ContinuousMonoidHom.id H)) f n = resMap φ f n := resMap_congr (by ext; rfl) rfl n`.
+
+### M15. `QuotientTopGroup.map` (S, coordinate first)
+
+- **Change.** A bundled continuous `QuotientGroup.map`, which Mathlib lacks:
+  ```lean
+  @[expose, to_additive QuotientTopAddGroup.map]
+  def _root_.QuotientTopGroup.map (N : Subgroup G) [N.Normal] (M : Subgroup H) [M.Normal]
+      (f : G →ₜ* H) (h : N ≤ M.comap f) : G ⧸ N →ₜ* H ⧸ M where
+    toMonoidHom := QuotientGroup.map N M f h
+    continuous_toFun := (isQuotientMap_mk N).continuous_iff.2 (continuous_mk.comp (map_continuous f))
+  ```
+  Plus `coe_map` (`@[to_additive (attr := simp)]`, by `rfl`). `@[expose]` is needed under the module
+  system, as #41545 does for `mk`; CFT's copy lacks it.
+- **Where.** `Mathlib/Topology/Algebra/Group/Quotient.lean`, after #41545's `QuotientTopGroup.mk`,
+  using the `ContinuousMonoidHom` import that #41545 adds.
+- **Retires here.** `QuotientTopGroup.map`/`coe_map` in
+  `CFT/ForMathlib/Topology/Algebra/Group/Quotient.lean` (the rest goes with M13), used by
+  `coeffInfl` and `continuousInflationMap`.
+- **Related PRs.** None found (as of 2026-09-28). #41545 adds only `mk` and `coe_mk` to this file.
+- **Order.** Offer it to rmhi for #41545, or follow up after it merges; opening earlier would
+  conflict with #41545's hunk. Transitively waits on M13's `TopRep` decision.
+- **Tested.** Compiles in CFT (`1d0cd6c`, `c9a8f0a`). §C12's `map_id` unification trap is fixed on
+  the CFT side. No Mathlib lint on record.
+- **Test for the PR.** `map N N (.id G) le_rfl = .id _`, and `map V U` composed with `map W V`
+  equals `map W U`, both by `ext ⟨_⟩; rfl`.
+
+## Small independent changes
+
+### M19. `map_inclusion_eqToHom` and an `eqToHom`-on-carrier lemma for `Rep` (S, to do)
+
+- **Change.** Two lemmas:
+  ```lean
+  theorem map_inclusion_eqToHom {K₁ K₂ : Subgroup G} (h : K₁ = K₂) (A : Rep k G) (n : ℕ) :
+      map (Subgroup.inclusion h.le) (eqToHom (by subst h; rfl) :
+        res (Subgroup.inclusion h.le) (res K₂.subtype A) ⟶ res K₁.subtype A) n =
+        eqToHom (by subst h; rfl)
+  @[simp] lemma Rep.res_eqToHom_hom_apply {f g : H →* G} {A : Rep k G}
+      (h : res f A = res g A) (x : res f A) : (eqToHom h).hom x = x
+  ```
+  The first is `subst h` then `map_congr`; add a groupHomology twin. Derive the second from a
+  general `Rep.eqToHom_hom_apply : (eqToHom h).hom x = cast _ x`, since Mathlib prefers the cast
+  form to CFT's HEq form. Mathlib has no `eqToHom`-on-carrier lemma for `Rep`, `ModuleCat` or
+  `ConcreteCategory`.
+- **Where.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean` after
+  `map_congr`. The cast lemma in `Rep/Basic.lean`, the `res` one in `Rep/Res.lean`.
+- **Retires here.** `map_inclusion_eqToHom`, `hom_eqToHom_apply`, `hom_eqToHom_res_apply` and
+  `hom_eqToHom_incl_apply` in `ChangeOfGroup.lean`, and `eqToHom_hom_apply` in
+  `CompleteResolutionRestrictedLift.lean`.
+- **Related PRs.** None found (as of 2026-09-28). #43983 (JX-Mo, open) makes `res` an `abbrev` for
+  `of (A.ρ.comp f)`, `resFunctor` a def, and un-simps `res_obj_ρ`; write the `Rep` lemmas against
+  that shape.
+- **Order.** The cohomology lemma is independent. The `Rep` lemmas follow #43983, or go into it
+  through JX-Mo.
+- **Tested.** §C9 records both as compiling against Mathlib alone. In CFT, folding `conj_mul`
+  through `map_inclusion_eqToHom` and `map_congr` took it from 1,206,501 to 7,161 units (§C9,
+  2026-08-30).
+
+### M21. Delete the two universal-key `Rep` `IsTrivial` instances (S, to do)
+
+- **Change.** Delete `Rep.instIsTrivialOfOfIsTrivial` (`IsTrivial (Rep.of ρ)` from `[ρ.IsTrivial]`)
+  and the anonymous instance giving `((Rep.of ρ).ρ.comp f).IsTrivial` from `[(ρ.comp f).IsTrivial]`.
+  `Rep.IsTrivial` and `Rep.of` are abbrevs, so each conclusion reduces reducibly to its own
+  hypothesis. The key is effectively `Representation.IsTrivial _`, and every failed `IsTrivial`
+  search tries them. Nothing should be lost, since `inferInstance` reaches `[ρ.IsTrivial]` by
+  reducible unfolding. Needs a full Mathlib CI run and a `!radar` benchmark.
+- **Where.** `Mathlib/RepresentationTheory/Rep/Basic.lean` (l.448-454 on master). They came in #7988
+  and #22652 and were carried through Edison's #36127.
+- **Retires here.** Nothing; the gain is performance. Without them §C9 measured `ChangeOfGroup.lean`
+  at 136,974 → 119,778 units (−13 %, 2026-08-30), when those proofs still used `simp`. Since the
+  rfl/dsimp rewrite the gain here is small.
+- **Related PRs.** None found (as of 2026-09-28). Edison's #43227 (merged 2026-08-30) was the larger
+  half. #44074 makes `Rep.IsTrivial` a `@[reducible] def`, which leaves the keys unchanged.
+- **Order.** Independent. Low social cost, since the instances came through Edison's #36127.
+- **Tested.** Untested on the Mathlib side.
+- **Test for the PR.** `inferInstance` must still find `(Rep.of ρ).IsTrivial` from `[ρ.IsTrivial]`
+  and `((Rep.of ρ).ρ.comp f).IsTrivial` from `[(ρ.comp f).IsTrivial]`.
+
+### M22. Simp lemmas for `toInvariants` and `quotientToInvariants` (S, to do)
+
+- **Change.** For `ρ : Representation k G V` and a normal `S : Subgroup G`:
+  ```lean
+  @[simp] lemma toInvariants_apply_coe (g : G) (x : invariants (ρ.comp S.subtype)) :
+      ((toInvariants ρ S g x : invariants (ρ.comp S.subtype)) : V) = ρ g x := rfl
+  @[simp] lemma quotientToInvariants_mk_apply_coe (g : G) (x : invariants (ρ.comp S.subtype)) :
+      ((quotientToInvariants ρ S (g : G ⧸ S) x : invariants (ρ.comp S.subtype)) : V) = ρ g x := rfl
+  @[simp] lemma quotientToInvariants_lift_apply (x : invariants (ρ.comp S.subtype)) :
+      quotientToInvariants_lift ρ S x = (x : V) := rfl
+  ```
+  Add all three. The quotient lemma alone is not simpNF, because `ofQuotient_coe_apply` already
+  dsimps its LHS. `toInvariants_apply_coe` is the dsimp-usable form, since `subrepresentation_apply`
+  is only `@[backward_defeq]`. Do not propose `implicit_reducible` for `quotientToInvariants` (§C9).
+- **Where.** `Mathlib/RepresentationTheory/Invariants.lean`, `section Subgroup`, after the three
+  abbrevs.
+- **Retires here.** Nothing in the tree. The lemmas would make `Rep`-level coefficient isos such as
+  `infTransCoeffIso` closable by `dsimp only […]`.
+- **Related PRs.** None found (as of 2026-09-28). #44074 turns these abbrevs into
+  `@[reducible] def`, which keeps the lemmas `rfl`; a conflict risk only.
+- **Order.** Independent. Re-derive the lemmas from §C9 against master; they are not staged.
+- **Tested.** §C9 (2026-08-30) found the three simpNF-clean as a set. Plain `simp` on the
+  `Rep`-level goal cost 37,760-47,940 units against ≈3,735 for `dsimp only …; rfl`.
+- **Test for the PR.** The quotient lemma's statement closes `by dsimp` and `by simp`; run
+  `#lint only simpNF` on the section.
+
+## API and tag PRs
+
+### M26. Tag `groupCohomology`, `cochainsFunctor` and `Rep.barResolution` (M, to do)
+
+- **Change.** Tag `groupCohomology`, `groupCohomology.cochainsFunctor` and `Rep.barResolution`
+  `@[implicit_reducible]` in `Mathlib/RepresentationTheory/Homological/`, and try
+  `groupCohomology.functor` and the `groupHomology` twins in the same run. Justify the tags as M1
+  does. Strip the `respectTransparency false` flags on a module copy (at pin `8de4fb7272`, 46 in
+  `GroupCohomology/`, 7 in `Resolution.lean`, 4 in `TateCohomology/Basic.lean`), leave each tag out
+  once, and run `!bench`. Open the PR only if Mathlib flags go.
+- **Retires here.** The `groupCohomology`, `cochainsFunctor` and `Rep.barResolution` tags in
+  `section δSquares` of `Shapiro.lean` (its other tags go with M25), and the `Rep.barResolution in`
+  tag on `map_subtype_eq_glue` in `ShapiroGlue.lean`. It may also retire, untested, the `rw!` in
+  the ForMathlib lemma `d_eq_zero_of_comp_eq_d`.
+- **Related PRs.** None tags these (as of 2026-09-28); Edison's #41057 (merged) is the precedent.
+  JX-Mo's #43983 (open) retags `resFunctor` and changes the `(resFunctor f).map` spelling, so
+  rebase after it or agree the order with him. Joël Riou's draft #32840 conflicts in `Basic.lean`
+  and `Resolution.lean`; tell him.
+- **Order.** Before M27, so that its lemmas and Mathlib's flagged `map_comp`, `map_id_comp`,
+  `resNatTrans` and `infNatTrans` can drop flags. The bench matters (#43609's cost is in M29).
+- **Tested.** Untested in Mathlib. In CFT each of these local tags is necessary by leave-one-out and
+  none leaks out of its file (§C21).
+- **Test for the PR.** Delete the flags above `groupCohomology.functor`, `resNatTrans`,
+  `infNatTrans`, `map_comp` and `map_id_comp` in `Functoriality.lean`.
+
+### M27. Change-of-group API for group cohomology (M, to do)
+
+- **Change.** Two PRs in `GroupCohomology/Functoriality.lean` and `LongExactSequence.lean`. PR 1:
+  `@[reassoc] map_comp_map_id : map f φ n ≫ map (MonoidHom.id G) ψ n = map f (φ ≫ ψ) n` (by
+  `(homologyMap_comp _ _ n).symm`) and `map_id_comp_map : map (MonoidHom.id H) φ n ≫ map g ψ n =
+  map g ((resFunctor g).map φ ≫ ψ) n`, which avoid the `f.comp (MonoidHom.id _)` of `map_comp`.
+  Also `δ_naturality_map (f : G' →* G) hX hY (φ : (resFunctor f).mapShortComplex.obj X ⟶ Y) i j
+  hij : δ hX i j hij ≫ map f φ.τ₁ j = map f φ.τ₃ i ≫ δ hY i j hij`, from
+  `HomologySequence.δ_naturality` on the legs `cochainsMap f φ.τᵢ`; `δ_naturality` stays. PR 2:
+  `@[simps] mapNatTrans f θ n : F₁ ⋙ functor k Γ₁ n ⟶ F₂ ⋙ functor k Γ₂ n` for
+  `θ : F₁ ⋙ resFunctor f ⟶ F₂`, with `app X := map f (θ.app X) n` by `rfl`, plus `mapNatTrans_eq`
+  (the whiskered composite through `resNatTrans`) and `mapNatTrans_comm`. That `rfl` answers the
+  expected "why is the whiskered composite not enough". Add group-homology twins for parity.
+- **Retires here.** `map_comp_id`, `map_id_comp'` and `groupCohomologyChangeNatTrans` (+ `_eq`,
+  `_comm`) in `InflationRestrictionGroupChange.lean`; `map_comm_δ` in `ChangeCompat.lean`, with its
+  two default-level `change`s (upstream it as the unbundled corollary if reviewers want it).
+- **Related PRs.** None adds these (as of 2026-09-28). JX-Mo's #43983 (open) changes the `res` /
+  `resFunctor` spelling used here; rebase over it and ask him. rmhi's #41539 and #41545 (open)
+  give the names to match (`resMap`, `resNatTrans`).
+- **Order.** M2 first (independent), then PR 1, then PR 2. After M26, whose tags may let these
+  lemmas and Mathlib's `map_comp` go flag-free.
+- **Tested.** Untested in Mathlib. `map_comp_id` and `map_id_comp'` compile flag-free in CFT
+  (§C14).
+- **Test for the PR.** `δ_naturality_map` at `f := S.subtype`, `φ := 𝟙 _` and
+  `hY := (Rep.shortExact_res S.subtype).2 hX` gives restriction commuting with δ.
+
+### M28. Pointwise kernel and cokernel functors of a natural transformation (M, to do)
+
+- **Change.** In `Mathlib/CategoryTheory/Limits/FunctorCategory/Shapes/Kernels.lean`, for
+  `α : F ⟶ G` between functors `C ⥤ D`, add `@[implicit_reducible, simps] NatTrans.ker α : C ⥤ D`
+  with `obj X := kernel (α.app X)` and `map f := kernel.map … (α.naturality f).symm`, and dually
+  `NatTrans.coker`. Base change along `R : C₁ ⥤ C₂` with a square `w : α ≫ t = s ≫
+  R.whiskerLeft β` gives `NatTrans.kerMap α β R s t w : NatTrans.ker α ⟶ R ⋙ NatTrans.ker β` with
+  `@[reassoc (attr := simp)] kerMap_app_ι`, and dually `cokerMap`. For a cokernel-preserving `P`,
+  add `NatTrans.cokerCompIso P α` from `NatTrans.coker α ⋙ P` to
+  `NatTrans.coker (Functor.whiskerRight α P)`, and, next to `PreservesCokernel.π_iso_hom`,
+  `epi_map_cokernel_π : Epi (P.map (cokernel.π f))`. CFT's `cokerFunctorChange` is
+  `cokerCompIso` followed by `cokerMap`.
+- **Retires here.** `kerFunctor`, `kerFunctorChange` and `kerFunctorChange_app_ι` in
+  `InflationRestrictionGroupChange.lean`; `cokerFunctor`, `epi_map_cokernel_π`,
+  `cokerFunctorChangeApp`, `cokerFunctorChange` (with a `change`) and the two `map_cokernelπ_*`
+  lemmas in `DimensionShiftFunctor.lean`.
+- **Related PRs.** As of 2026-09-28, erdOne's open #37659 adds a different
+  `ShortComplex.kerFunctor` and `cokerFunctor`, and `AlgebraicGeometry.Scheme.kerFunctor` exists,
+  hence the `NatTrans.*` names; tell erdOne. Homing it in `Limits/Shapes/Kernels.lean` instead
+  would collide with jjdishere's #44074 (open, WIP) and #44129 (draft) and dagurtomas's #43939
+  (open).
+- **Order.** Independent. Expect Joël Riou to ask why this does not go through `Limits.ker` on
+  `Arrow D`. Mathlib has no functor `C ⥤ Arrow D` built from a natural transformation. Answer with
+  a `with_implicit rfl` object test and the base-change API, and test whether a reducible
+  arrow-lift would also reach `kernel (α.app X)` at implicit transparency.
+- **Tested.** Untested in Mathlib. CFT's versions pass the §C14–§C15 cold build.
+- **Test for the PR.** `(NatTrans.ker α).obj X = kernel (α.app X) := by with_implicit rfl`;
+  `kerMap_app_ι` for multiplication by `r` on `𝟭 (ModuleCat R)`; the epi lemma for `tensorLeft M`.
+
+### M29. Tag `ConnectData.cochainComplex` and `ConnectData.X` `implicit_reducible` (S, to do)
+
+- **Change.** In `Mathlib/Algebra/Homology/Embedding/Connect.lean`, `@[implicit_reducible] def X`
+  and `@[implicit_reducible, simps] def cochainComplex`, the only non-reducible layers of
+  `tateComplex`; test `d` too. Upstream only if Mathlib's own flags go away. The follow-up (M,
+  worth more) closes the file's TODO on degrees 0 and -1, via `sc' (-1) 0 1` and `sc' (-2) (-1) 0`:
+  ```lean
+  def homologyIsoZero :
+      h.cochainComplex.homology 0 ≅ (ShortComplex.mk h.d₀ (L.d 0 1) h.d₀_comp).homology
+  def homologyIsoNegOne :
+      h.cochainComplex.homology (-1) ≅ (ShortComplex.mk (K.d 1 0) h.d₀ h.comp_d₀).homology
+  ```
+- **Retires here.** The local tag in `FiniteRepZeroModelTate.lean` (§C20). Possibly (untested) the
+  flagged `tateSC0_f/g`, `tateSC1_f/g` in `Tate.lean`, whose `LowDegreeCore` the follow-up shrinks.
+- **Related PRs.** None open (as of 2026-09-28). #43609 (Thmoas-Guan, co-authored by Edison)
+  turned `ChainComplex.of` into an `implicit_reducible` def (+4.8 % `AlternatingFaceMapComplex`,
+  +6.5 % `MooreComplex`). Joël asked for `CochainComplex.of` too; the author replied that this
+  broke ContCohomology and that Edison suggested postponing. The PR was closed unmerged on
+  2026-09-26, right after a merge-conflict label, with no stated reason.
+- **Order.** S only once the module-copy test shows it frees flags; the test and bench are M. Read
+  #43609's thread and talk to Joël Riou, the author of `Connect.lean`, first. The follow-up is
+  needed by M30 and M18 (b).
+- **Tested.** Untested; §C20 records only that the local tag compiles.
+- **Test for the PR.** Strip the flags of module copies of `Connect.lean` and
+  `TateCohomology/Basic.lean` (11 and 4 on 2026-09-28), leave-one-out, `!bench`. Probe `X` at
+  `Int.negSucc 0`, since `-1` may fail to reduce at implicit transparency for unrelated reasons.
+
+### M30. Coinvariants seam: a `Rep` norm map `A_G ⟶ A^G`, no tags (M, to do)
+
+- **Change.** Leave `Representation.Coinvariants.mk`, `lift` and `Rep.coinvariantsMk` untagged.
+  Mathlib is sealing this file and adding API lemmas (JX-Mo closed #44071, "make `Coinvariants` an
+  abbrev", the day he opened it), and §C9 left `quotientToInvariants` untagged too. Add instead,
+  next to `Rep.tateNorm` in `TateCohomology/Basic.lean`, `Rep.normCoinvariantsToInvariants A :
+  (coinvariantsFunctor k G).obj A ⟶ (invariantsFunctor k G).obj A` (via `Coinvariants.lift`, or as
+  a natural transformation), a `@[simp]` lemma sending the class of `a` to `A.ρ.norm a`,
+  naturality, and `Rep.tateNorm` as its composite with `chainsIso₀`, `coinvariantsMk` and
+  `cochainsIso₀`. Then `Ĥ⁰` and `Ĥ⁻¹` as its cokernel and kernel, on top of M29's follow-up.
+  State all of it with Mathlib's functor objects; CFT's map targets `ModuleCat.of k A.ρ.invariants`.
+- **Retires here.** In `Tate.lean`, the flag and `change` on `tateCoker0Iso_pi`, through the rebuild
+  under Order. The API moves `normCoinvariantsToInvariants`, its `_coinvariantsMk` lemma and its
+  `_naturality` (which has a `change`) upstream.
+- **Related PRs.** As of 2026-09-28, Joël Riou's #43759 (open, maintainer-merge) makes `Rep.norm` a
+  one-field structure and rewrites `Rep.tateNorm`; write the API against that spelling, after it
+  lands. JX-Mo's #41808 (draft) and #44141 (open), and plp127's #43899 (open), also edit
+  `Coinvariants.lean`.
+- **Order.** First, with no Mathlib PR, rebuild CFT's `tateCoker0Iso` from
+  `groupHomology.opcyclesIso₀`. Its `pOpcycles_comp_opcyclesIso_hom` has exactly
+  `tateCoker0Iso_pi`'s shape, and the rebuild avoids the hand-made
+  `rangeMkQ_quotEquiv := by ext x; rfl` where the seam sits. If the flag then goes, this seam needs
+  nothing from Mathlib. The API goes with or after M29's follow-up and is a prerequisite
+  for M18 (b). Coordinate with JX-Mo.
+- **Tested.** Untested. §C20's seam probe recorded nothing specific to `tateCoker0Iso_pi`.
+
+### M34. Tate cohomology and the norm over `[Finite G]` (M, coordinate first)
+
+- **Change.** Bind `[Finite G]` and move the `Fintype` into the definition of `Representation.norm`,
+  as `∑ᶠ g : G, ρ g` or as `letI := Fintype.ofFinite G; ∑ g : G, ρ g`, with new `norm_eq_sum` and
+  `norm_apply` under `[Fintype G]`. Then `[Finite G]` for `Rep.norm`, `Rep.norm_apply`,
+  `Rep.norm_comm`, `Rep.normNatTrans` and the Tate file's `variable` line. `Rep.tateNorm_eq` is
+  reproved through `norm_eq_sum`, and the `FiniteCyclic` files keep `[Fintype G]` where they need
+  `Fintype.card`. With `finsum` every unfold goes through `norm_eq_sum`; with `letI`,
+  `rw [Representation.norm]` still works but exposes `Fintype.ofFinite`. Precedent: tb65536's #25997
+  and #19109.
+- **Where.** `section Norm` of `Mathlib/RepresentationTheory/Basic.lean`, `Rep/Basic.lean`,
+  `Homological/TateCohomology/Basic.lean` and the three `FiniteCyclic` files. Nothing outside
+  `RepresentationTheory` uses the norm or `tateCohomology`.
+- **Retires here.** The `attribute [local instance 10000] Fintype.ofFinite` lines in `Annihilation`,
+  `TateChangeOfGroup`, `TateCorGroupIso` and `TateCorNaturality`, which bridge to Mathlib's
+  `[Fintype G]` Tate API. Those in `Shapiro` and `Deflation` serve CFT's own sums and instances, and
+  stay. This debt predates PR #19. Port cost: about 29 sites (at 61fb401) unfold
+  `Representation.norm` into a `Finset` sum and would move to `norm_eq_sum`.
+- **Related PRs.** None found that changes the binder (as of 2026-09-28). #43759 (joelriou,
+  maintainer-merge) rewrites the same `Rep.norm` and `Rep.tateNorm` lines and the `FiniteCyclic`
+  files, so build on it. Textual overlaps: #41829 (felixpernegger), JX-Mo's `FiniteCyclic` PRs
+  (#44141, #44265, #41808), #43899 (plp127).
+- **Order.** After #43759. Coordinate with Yaël Dillies (co-author of Edison's #38553), JX-Mo, and
+  felixpernegger on the merge order with #41829. M18 states its new lemmas with Mathlib's
+  `[Fintype G]` and leaves the binder to this entry.
+- **Tested.** Untested.
+- **Test for the PR.** `tateCohomology A n` elaborates for `[Finite G]` (it fails today). With
+  `[DecidablePred (· ∈ H)]` in scope, `tateCohomology (A : Rep R H) n` is the same term with and
+  without `classical`.
+
+### M35. Report the `Monoid ↥H` instance-path split from #40156 (M, coordinate first)
+
+- **Change.** Stage 1 is a Zulip thread or GitHub issue with a Mathlib-only repro that never
+  mentions this repo (§6B.8). Since #40156 (`be629e7a12`, 2026-09-02), `Monoid ↥S` for
+  `S : Subgroup G` takes the default-priority `SubmonoidClass.toMonoid`, while `[Group H]` lemmas
+  at `↥S` keep `Subgroup.toGroup S`. A `Rep k ↥S` statement that mixes the two makes the kernel
+  reconcile two `fast_instance%` literals. Also report that the three "Prefer subclasses of
+  `Monoid`" comments outlived the priority, and that `SubgroupClass.toGroup`/`toCommGroup` kept
+  `priority := 75`. Stage 2, if maintainers agree, restores `(priority := 75)` on the
+  `@[to_additive]` `SubmonoidClass.toMulOneClass`, `toMonoid` and `toCommMonoid`, or adds a
+  higher-priority `Subgroup` route defeq to `(Subgroup.toGroup H).toMonoid`. Either needs
+  `!bench` and says up front that it partly undoes a deliberate mitigation.
+- **Retires here.** The statement floors of `isoExt_inv_naturality`,
+  `groupCohomologyIsoExt_inv_naturality` and `groupCohomologyIsoExt_inv_extδ` in `Shapiro.lean`
+  (12.7k, 31.2k and 30.5k kernel kHB; §C21, 2026-09-27), the detour in `map_subtype_eq_glue`, and
+  the `roadmap.json` open item on these floors, without a CFT-wide priority.
+- **Related PRs.** As of 2026-09-28, #40156 (JovanGerb, merged) is titled "reduce priority of
+  `DivisionSemiring.toSemiring`". His merge comment calls it a net speedup although it slows some
+  files, so a revert must beat it on `!bench`, and the report is the realistic deliverable.
+  kbuzzard noted mixed effects, and JovanGerb said other instance orders are worth investigating.
+  pechersky's #40785 (open, WIP) rewrites the bodies of these instances.
+- **Order.** Independent. Ask JovanGerb before proposing a revert, and agree the order with
+  pechersky. In CFT, restating or a CFT-wide priority stays Edison's call, and any priority change
+  gets an up-front warning.
+- **Tested.** CFT only (§C21). Shapiro's 30 → 58 s bisects to `be629e7a12`, reproduced by a second
+  agent. `attribute [instance 75]` on the six `(Add)SubmonoidClass` instances CFT-wide removed
+  99.7 % of that growth in a test; a full CFT build with it is untested. Restored only locally, it
+  did not help (Part II §16). The MWE and a Mathlib `!bench` are untested.
+- **Test for the PR.** `#synth Monoid S` (a `#guard_msgs` test once fixed), and the `[Kernel]` node
+  of `groupCohomology.δ_naturality` at `Rep k S`, read with `trace.profiler.useHeartbeats` with and
+  without `attribute [local instance 75]` on the three instances. Confirm it reproduces first.
+
+## `Rep` duality and augmentation API
+
+### M16. `Rep.leftRegular_ext` (S, to do)
+
+- **Change.** In `Rep/Basic.lean` next to `leftRegularHom_hom_single`, a plain lemma at
+  `[Ring k] [Monoid G]`, shaped like Mathlib's untagged `Rep.free_ext`:
+  ```lean
+  lemma leftRegular_ext {A : Rep k G} {f g : leftRegular k G ⟶ A}
+      (h : f.hom (.single 1 1) = g.hom (.single 1 1)) : f = g
+  ```
+  Do not tag it `@[ext]`. `leftRegular` is an abbrev, so the tag would compete with `Rep.hom_ext`
+  on every `ofMulAction k G G` hom. Prove it by injectivity of `leftRegularHomEquiv`, whose
+  `toFun` evaluates at `single 1 1`.
+- **Retires here.** `leftRegular_hom_ext` in `DimensionShift.lean`.
+- **Related PRs.** None found (as of 2026-09-28). jjdishere's #44074 (open, WIP) and JX-Mo's
+  #43649 (open) edit `Rep/Basic.lean`, textually only.
+- **Order.** Independent, and a good first PR for this section.
+- **Tested.** Untested in Mathlib. CFT compiles it at `[Ring k] [Monoid G]` (§C16).
+- **Test for the PR.** `leftRegularHom A (f.hom (.single 1 1)) = f`, through `Rep.leftRegular_ext`.
+
+### M20. `dualTensorHom` over a commutative ring, and its `Rep` iso (S, to do)
+
+- **Change.** (a) In `Intertwining.lean`, generalise `Representation.Equiv.dualTensorHom` from
+  `[Field k] [FiniteDimensional k V] [FiniteDimensional k W]` to `[CommRing k]
+  [Module.Projective k V] [Module.Finite k V]` with `W` arbitrary. `dualTensorHomEquiv` and
+  `Representation.dualTensorHom_comm` already allow it. (b) In section `MonoidalClosed` of
+  `Rep/Basic.lean`, add `Rep.dualTensorIsoLinHom N M : (Rep.ihom N).obj (trivial k G k) ⊗ M ≅
+  (Rep.ihom N).obj M` for finite projective `N`, modelled on `FDRep.dualTensorIsoLinHom`, with
+  `_hom_hom_toLinearMap : … = dualTensorHom k N M := rfl`. Decide the object spelling (`ρ.dual` in
+  Mathlib, `linHom N.ρ (trivial)` in CFT); a bridging `rfl` or iso may be part of the PR.
+- **Retires here.** `ihomTrivialTensorFiniteFree_iso` and its `_hom_hom_toLinearMap` in
+  `DimensionShift.lean`. The twin `tensorIhomTrivialFiniteFree_iso` becomes a one-liner.
+- **Related PRs.** None open (as of 2026-09-28). The groundwork is merged: alreadydone's #40297
+  and YaelDillies's #41479.
+- **Order.** Independent. For (a), check that `FDRep` users still elaborate. (b) is nicer after
+  M11, since the object spelling then unifies at implicit transparency.
+- **Tested.** Untested in Mathlib. CFT's version compiles at `[CommRing k]
+  [Module.Projective k N.V] [Module.Finite k N.V]` (§C16).
+- **Test for the PR.** `dualTensorHom ρ σ` for `ρ : Representation k G (Fin 2 → k)` over a
+  `CommRing k` that is not a field.
+
+### M31. `Hom(-, V)` is exact for `k`-injective `V` and on `k`-split sequences (M, to do)
+
+- **Change.** In section `MonoidalClosed` of `Rep/Basic.lean`, or a new `Rep/InternalHom.lean`:
+  ```lean
+  lemma Rep.shortExact_internalHom_flip_of_injective {S : ShortComplex (Rep k G)}
+      (hS : S.ShortExact) (V : Rep k G) [Module.Injective k V] :
+      (S.op.map (MonoidalClosed.internalHom.flip.obj V)).ShortExact
+  ```
+  and `_of_retraction` for `r : S.X₂ →ₗ[k] S.X₁` with `r ∘ₗ S.f.hom.toLinearMap = .id`, plus the
+  section variant. Supporting pieces: `ModuleCat` instances saying that `internalHom.flip.obj Q`
+  preserves epimorphisms and finite colimits for `[Injective Q]` and finite limits for all `Q`,
+  and the iso "Hom into `V` commutes with `forget₂`" that the proof transports along.
+- **Retires here.** `ihom_op_map_shortExact_of_injective`, the three `moduleCat_internalHomFlip_*`
+  instances and `preShortComplex_shortExact_of_retraction` / `_of_section` in `DimensionShift.lean`;
+  `ihomShortComplex_shortExact` and `_of_injective` in `IhomShortExact.lean`; and
+  `ihomInto_forget₂_natIso` in `StandardResolution.lean` if it goes up with them.
+- **Related PRs.** None found (as of 2026-09-28).
+- **Order.** After M10 and M11, which unify `(ihom X).obj V` and `(Rep.ihom X).obj V`; the
+  statements read better with `MonoidalClosed.pre` once M12 is in. First merge CFT's duplicate
+  pair `ihomShortComplex_shortExact_of_injective` / `ihom_op_map_shortExact_of_injective` (§C16).
+- **Tested.** Untested in Mathlib. CFT compiles these at `{k : Type u} {G : Type v}` (§C16).
+- **Test for the PR.** Over `ℤ` with `V = ℚ/ℤ` (`CharacterModule` is injective), apply `Hom(-, V)`
+  to `0 → ℤ → ℤ → ℤ/n → 0` as trivial `G`-modules.
+
+### M32. Self-dualities and the `k`-linear dual functor (M, to do)
+
+- **Change.** In section `MonoidalClosed` of `Rep/Basic.lean`, or a new `Rep/Dual.lean`.
+  (1) `Rep.dualFunctor k G : (Rep k G)ᵒᵖ ⥤ Rep k G := MonoidalClosed.internalHom.flip.obj
+  (trivial k G k)`, `@[implicit_reducible]`, with `rfl` lemmas `_obj` and `_map` (the map is
+  `(MonoidalClosed.pre f.unop).app _`) and `PreservesZeroMorphisms`. (2) `Rep.ofMulActionDualIso S :
+  ofMulAction k G S ≅ (ihom (ofMulAction k G S)).obj (trivial k G k)` for finite `S` with
+  decidable equality. The regular case `dualLeftRegularIso` is `S = G`; upstream one and derive
+  the other. (3) `Rep.dualUnitIso : (Rep.ihom (trivial k G k)).obj (trivial k G k) ≅
+  trivial k G k`, evaluation at 1. If CFT's `leftRegularDualEquiv` is
+  `(MonoidAlgebra.basis G k).toDualEquiv`, use `Module.Basis.toDualEquiv` and add no new equiv.
+- **Retires here.** `leftRegularDualEquiv`, `dualLeftRegularIso` and `dualUnitIso` with their apply
+  lemmas in `DimensionShift.lean`; `Rep.kLinearDualFunctor` (tag, `_obj`, `_map`, zero-morphisms
+  instance) and `Rep.ofMulActionDualIso` in `DualStandardComplex.lean`. The compatibilities dual
+  ε = N_G and dual N_G = ε (`dual_augmentationHom_eq_normElementHom` and its partner) follow once
+  M33 lands.
+- **Related PRs.** None found (as of 2026-09-28).
+- **Order.** After M10, M11 and M12. `dualLeftRegularIso` and `ofMulActionDualIso` spell one fact
+  twice in CFT; consolidate them before extracting. The dual functor needs its tag for the same
+  spelling reasons as `Rep.ihom`.
+- **Tested.** Untested in Mathlib. CFT compiles these at `{k : Type u} {G : Type v}` (§C16).
+
+### M33. Augmentation ideal `I_G` and norm quotient `J_G` as `Rep`s (L, to do)
+
+- **Change.** In a new `Rep/Augmentation.lean`: `Rep.augmentation k G : leftRegular k G ⟶
+  trivial k G k` at `[Ring k] [Monoid G]`, defined via or proved compatible with
+  `Rep.standardComplex.ε`, and `Rep.augmentationIdeal k G := kernel (augmentation k G)`;
+  `Rep.normHom k G : trivial k G k ⟶ leftRegular k G` at `[Group G] [Finite G]`, and
+  `Rep.normQuotient k G := cokernel (normHom k G)`. Both objects are `@[implicit_reducible]`. Add
+  bases `augmentationIdealBasis` (images `[g] - [1]` for `g ≠ 1`) and `normQuotientBasis` (images
+  `π[g]`) with `Module.Free` and `Module.Finite` instances, and the short exact sequences
+  `augmentation_shortExact` (`0 → I_G → k[G] → k → 0`) and `norm_shortExact`
+  (`0 → k → k[G] → J_G → 0`). Two PRs, `I_G` then `J_G`.
+- **Retires here.** In `DimensionShift.lean`: `augmentationHom`, `augmentationIdeal`,
+  `normElementHom` and `normQuotient` with their tags and simp lemmas; `restrictNeOne` /
+  `extendNeOne`; the `augmentationIdealIncl` / `Equiv` / `Basis` and `normQuotient` basis blocks
+  with their instances; `augmentation_shortExact` and `norm_shortExact`.
+- **Related PRs.** None for the group-ring `Rep` (as of 2026-09-28). AntoineChambert-Loir's
+  `Ideal.IsAugmentation` (#37744, merged; #37745 open) is ring-theoretic. An `Ideal.IsAugmentation`
+  instance for `ker ε ⊆ k[G]` could be a bonus.
+- **Order.** The largest piece. The duality compatibilities also need M16 and M32. Keep both tags,
+  since §C16 found that dropping either one breaks both dual characterising lemmas. The
+  `normQuotientBasis_apply` simp problem (`Rep.hV1` against `MonoidAlgebra`'s `AddCommMonoid`) may
+  surface upstream; check it against sgouezel's #40421 (merged).
+- **Tested.** Untested in Mathlib. CFT compiles these over any `[Ring k]`, with `I_G` free for any
+  monoid `G` and `J_G` for finite `G` (§C16).
+- **Test for the PR.** `Module.finrank k (Rep.augmentationIdeal k (Multiplicative (ZMod 3))) = 2`
+  over a field, and `augmentation_shortExact` over `ℤ`.
+
+## The #32840 cluster
+
+### M23. Review #32840 from the downstream side (M, review an open PR)
+
+- **Change.** Joël Riou's draft #32840 retires the old `Ext` API. It moves
+  `ChainComplex.linearYonedaObj` to a new `Mathlib/Algebra/Homology/LinearYonedaObj.lean` with
+  `implicit_reducible`, tags `linearYoneda`/`linearCoyoneda`, adds
+  `extIsoHomologyLinearYonedaObj` and deprecates `isoExt`. Review it without naming this repo:
+  - (a) Support the tags. The move drops the pin's `respectTransparency.types false` flag and its
+    adaptation note on generated signatures, so ask for a check of `linearYonedaObj_X`/`_d`, and
+    suggest `d_hom_apply` (M24). After M1, the new file may drop its flags on
+    `linearYonedaObjXIso_hom_apply` and `linearYonedaObjIso`.
+  - (b) The new iso has no naturality in `Y` and no δ-compatibility. Offer M36 and M38 as
+    follow-ups in the new spellings (#44190's `linearExtFunctorObj`, `Ext.comp`, `extClass`).
+  - (c) Mathlib has no coefficient functor for `linearYonedaObj` (M25).
+  - (d) `Rep.barResolution.extIso` is deleted and `Rep.standardResolution.extIso` changes type.
+    Ask for a deprecation or a "Deletions:" line.
+  - (e) The `isoExt` deprecation names `extLinearEquivCohomologyClass`; suggest
+    `extIsoHomologyLinearYonedaObj`, which has `isoExt`'s codomain.
+- **Retires here.** The local tags on `linearYonedaObj` and `linearYoneda` in `ShapiroGlue.lean`'s
+  attribute line, which `isoExt_inv_naturality_linear` also relies on (§C21). The bump that
+  brings #32840 is a port of the old-API uses in `ShapiroGlue`, `Shapiro` and
+  `CorestrictionResolutionMap` (`roadmap.json`, "Watch Mathlib #32840").
+- **Related PRs.** As of 2026-09-28, #32840 is labelled WIP, blocked-by-other-PR and
+  merge-conflict, and sits on #44190 and #44124 (joelriou, open, not drafts). #40520
+  (Julian-Kuelshammer) and #41829 (felixpernegger), both open, touch the same files.
+- **Order.** Umbrella for M24, M25, M36 and M38. #32840 is not review-ready (placeholder module
+  docstring), so comment on #44190 now and hold #32840 comments, or raise them on Zulip. Agree
+  with Joël who writes the follow-ups first. Re-measure the §C21 kernel cost after the port.
+- **Tested.** Untested; #32840 has not been built against CFT.
+
+### M24. `ChainComplex.linearYonedaObj_d_hom_apply` (S, coordinate first)
+
+- **Change.** Add the applied simp lemma, or generate it with `simps! X d_hom_apply` as #32840
+  does for `HomComplex`. Its right-hand side must be exactly `X.d j i ≫ f`, with no
+  `Linear.leftComp`.
+  ```lean
+  @[simp] lemma ChainComplex.linearYonedaObj_d_hom_apply {α : Type*}
+      [AddRightCancelSemigroup α] [One α] (X : ChainComplex C α) (A : Type*) [Ring A]
+      [Linear A C] (Y : C) (i j : α) (f : X.X i ⟶ Y) :
+      ((X.linearYonedaObj A Y).d i j).hom f = X.d j i ≫ f := rfl
+  ```
+- **Where.** Next to `ChainComplex.linearYonedaObj` in `Mathlib/CategoryTheory/Abelian/Ext.lean`;
+  #32840 moves it to `Mathlib/Algebra/Homology/LinearYonedaObj.lean`.
+- **Retires here.** The `erw [Linear.leftComp_apply]` in `corHomNormComplex`
+  (`CorestrictionTransfer.lean`) and `standardCochainInvariantsIso` (`StandardResolution.lean`).
+  With M25, the `simp [Linear.leftComp_apply _, …]` no_index trick in `linYonedaMap`.
+- **Related PRs.** As of 2026-09-28, #32840 (joelriou, draft) has no `d_hom_apply`. No other PR.
+- **Order.** Cheapest as a review suggestion on #32840 (M23 (a)); on master it would conflict
+  with #32840's move. Under lean4#13557 (M43) a hand-written `:= rfl` also needs the tags that
+  #32840 adds.
+- **Tested.** Untested. §C22 traced the `StandardResolution` `erw`s to the instance path that
+  `linearYonedaObj_d` produces, which `Linear.leftComp_apply` does not match.
+
+### M25. A coefficient functor for `ChainComplex.linearYonedaObj` (M, coordinate first)
+
+- **Change.** Build the map from Mathlib's own functor data, so it matches `linearYonedaObj` by
+  `rfl`. Tag it `implicit_reducible` too; the name is a proposal.
+  ```lean
+  @[simps obj] def ChainComplex.linearYonedaObjFunctor {α : Type*} [AddRightCancelSemigroup α]
+      [One α] (X : ChainComplex C α) (A : Type*) [Ring A] [Linear A C] :
+      C ⥤ CochainComplex (ModuleCat A) α where
+    obj Y := X.linearYonedaObj A Y
+    map f := (HomologicalComplex.unopFunctor _ _).map ((NatTrans.mapHomologicalComplex
+      (NatTrans.rightOp ((linearYoneda A C).map f)) _).app X).op
+  ```
+  Add `@[simp] linearYonedaObjFunctor_map_f` (`ModuleCat.ofHom (Linear.rightComp A (X.X i) f)`)
+  with its `_hom_apply` form, an `Additive` instance (`Linear A` over a `CommRing` needs #40520),
+  and `linearYonedaObjFunctor_map_shortExact` for `[∀ i, Projective (X.X i)]`, degreewise via
+  `HomologicalComplex.shortExact_of_degreewise_shortExact`. Raise with Joël a bifunctor that is
+  also functorial in the complex (it would cover CFT's `linYonedaObjMapIso` and
+  `linYonedaPrecomp`).
+- **Where.** Next to `ChainComplex.linearYonedaObj`, in #32840's new file if possible.
+- **Retires here.** `linYonedaMap` (38 occurrences at 61fb401). `shResLinYonedaFunctor`,
+  `resLinYonedaFunctor`, their `Additive` instances and `_map_shortExact` lemmas in
+  `ShapiroGlue.lean`, each with a `respectTransparency` flag, and the local tags on the two
+  functors in `Shapiro.lean` and `ShapiroGlue.lean`.
+- **Related PRs.** As of 2026-09-28, none adds it. #32840 (joelriou, draft) adds only objectwise
+  isos; #40520 (Julian-Kuelshammer, open) has the `Linear` instances.
+- **Order.** M36, M37 and M38 need it. Ask Joël whether he wants it among his follow-ups; added
+  to `Abelian/Ext.lean` now, #32840 would have to move it.
+- **Tested.** Untested upstream. §C23 built `linYonedaMap` this way in CFT; it passes
+  `with_implicit` with two tags, and all its uses compiled.
+
+### M36. Coefficient naturality of `extIsoHomologyLinearYonedaObj` (M, coordinate first)
+
+- **Change.** State it in #32840's API, with `[CommRing R]` for `linearExtFunctorObj`, plus the
+  `inv` form and an elementwise `_hom_apply` form over `[Ring R]`. Names to be agreed with Joël.
+  ```lean
+  lemma ProjectiveResolution.extIsoHomologyLinearYonedaObj_hom_naturality {X : C}
+      (P : ProjectiveResolution X) {Y Y' : C} (f : Y ⟶ Y') (n : ℕ) :
+      (P.extIsoHomologyLinearYonedaObj Y n).hom ≫
+          HomologicalComplex.homologyMap ((P.complex.linearYonedaObjFunctor R).map f) n =
+        (Abelian.linearExtFunctorObj R X n).map f ≫ (P.extIsoHomologyLinearYonedaObj Y' n).hom
+  ```
+  The route needs no tags. Compute the iso on `P.extMk g m hm hg`, then use master's
+  `ProjectiveResolution.extMk_comp_mk₀` and `extMk_surjective`. Do not propose tags on `Ext` or
+  `ComplexShape.up`/`down`/`up'`/`down'`. An `isoExt` version before #32840 would meet pushback.
+- **Where.** `Mathlib/Algebra/Homology/LinearYonedaObj.lean`, after #32840 and #44190.
+- **Retires here.** `section IsoExtNaturalityLinear` in `ShapiroGlue.lean`, with its local tags on
+  `Ext`, `HomologicalComplex.homologyFunctor` and `ComplexShape.up`/`down`/`up'`/`down'`, needed
+  only because CFT unfolds the old `Ext`; then `isoExt_inv_naturality_general` with its
+  default-level `hL := rfl`, `projRes_isoExt_inv_naturality` and
+  `barResolution_extIso_hom_naturality`.
+- **Related PRs.** As of 2026-09-28, #44190 (joelriou, open) adds `linearExtFunctorObj`. #44011
+  (joelriou, open, labelled WIP, blocked-by-other-PR, merge-conflict) tags
+  `HomologicalComplex.homologyFunctor` and retires that tag alone.
+- **Order.** Needs #32840 (with #44190 and #44124) and M25. #32840's "more API for the new Ext is
+  necessary" may cover this, so offer it to Joël as a follow-up or a review suggestion.
+- **Tested.** Untested upstream. In CFT, each of those tags is needed by leave-one-out (§C21).
+- **Test for the PR.** The elementwise form at `n = 0` and on `x := P.extMk g _ rfl hg`.
+
+### M37. `groupCohomologyIso` naturality in coefficient and resolution (M, coordinate first)
+
+- **Change.** Upstream only `Ext`-free statements, since #32840 deletes or deprecates every
+  `Ext`-typed object the CFT lemmas mention. The bar-resolution collapse is M3.
+  - Coefficient. The natural iso `cochainsFunctor k G ≅ (barComplex k G).linearYonedaObjFunctor k`
+    (or `inhomogeneousCochainsIso_hom_naturality`), then:
+    ```lean
+    lemma groupCohomologyIso_hom_naturality (P : ProjectiveResolution (Rep.trivial k G k))
+        {A B : Rep k G} (f : A ⟶ B) (n : ℕ) :
+        (groupCohomologyIso A n P).hom ≫
+            homologyMap ((P.complex.linearYonedaObjFunctor k).map f) n =
+          map (MonoidHom.id G) f n ≫ (groupCohomologyIso B n P).hom
+    ```
+    Its `Ext` form, `groupCohomology.functor k G n ≅ (linearExtFunctor n).obj (op (Rep.trivial k
+    G k))`, starts `Basic.lean`'s TODO on derived functors; offer it to Joël, or do it after
+    #32840.
+  - Resolution. For `φ : P.complex ⟶ Q.complex` with `φ.f 0 ≫ Q.π.f 0 = P.π.f 0`, the two
+    `extIsoHomologyLinearYonedaObj` comparisons differ by `homologyMap` of precomposition with
+    `φ`. `groupCohomologyIso_inv_eq_barResolution` and `_hom_eq_barResolution` follow.
+  - Leave out the `_eq_trans` lemmas, which exist only for the old bodies' kernel cost (Part II
+    §17); re-measure after #32840.
+- **Where.** `Mathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean`, next to
+  `groupCohomologyIso`; the resolution statement goes in #32840's `LinearYonedaObj.lean`.
+- **Retires here.** Most of `ShapiroGlue.lean`'s naturality layer: the flagged
+  `cochainsMap_comp_inhomogeneousCochainsIso_hom` (with a `change` and `rfl`),
+  `groupCohomologyIsoExt_inv_naturality'`, `groupCohomologyIso_inv_naturality_general` and
+  `map_eq_groupCohomologyIso`, plus `cochainsToBarLinYonedaNatTrans` and
+  `groupCohomologyIso_inv_eq_barResolution`; `groupCohomologyIso_hom_eq_barResolution`
+  (`CorestrictionResolutionMap.lean`); and `isoExt_comparison_eq_homologyMap`
+  (`ExtResolutionComparison.lean`).
+- **Related PRs.** As of 2026-09-28, #32840 (joelriou, draft, WIP) rewrites both defs and adds no
+  naturality; #44190 (joelriou, open) adds `linearExtFunctor`. No other open PR adds these;
+  joelriou's #43705, #43538 and #43224 and Julian-Kuelshammer's #40520 are adjacent.
+- **Order.** Coordinate with Joël before opening any of it. Needs M25. Do M26 first or together,
+  since its tags change these proofs.
+- **Tested.** Untested. §C21's kernel data is CFT-side, on the old bodies.
+- **Test for the PR.** Naturality at `P := Rep.standardResolution k G`, away from the bar case.
+
+### M38. δ-compatibility of the `Ext` comparison and `groupCohomologyIsoExt` (L, coordinate first)
+
+- **Change.** The comparison sends the Hom-complex connecting map to `x ↦ x.comp hS.extClass`.
+  `R` is a `CommRing`; add an elementwise form. Names to be agreed with Joël.
+  ```lean
+  lemma ProjectiveResolution.extIsoHomologyLinearYonedaObj_hom_comp_δ
+      (P : ProjectiveResolution X) {S : ShortComplex C} (hS : S.ShortExact) (n : ℕ) :
+      (P.extIsoHomologyLinearYonedaObj S.X₃ n).hom ≫
+          (P.complex.linearYonedaObjFunctor_map_shortExact R hS).δ n (n + 1) (by simp) =
+        ModuleCat.ofHom (Ext.postcompOfLinear hS.extClass R X rfl) ≫
+          (P.extIsoHomologyLinearYonedaObj S.X₁ (n + 1)).hom
+  ```
+  Corollary `groupCohomologyIsoExt_hom_comp_extClass` carries `groupCohomology.δ` to
+  `Ext.postcompOfLinear hS.extClass`; it also needs M37's coefficient naturality. Both may hold
+  only up to a sign such as `(n + 1).negOnePow`. Work the sign out from #43705's
+  `extMk_comp_extClass'` and #32840's `((n * (n + 1)) / 2).negOnePow` twist in
+  `linearYonedaObjXIso`.
+- **Where.** #32840's `LinearYonedaObj.lean`; the corollary in
+  `GroupCohomology/LongExactSequence.lean` or `Basic.lean`.
+- **Retires here.** For general groups, `extδ` and `isoExt_inv_extδ` (`ShapiroGlue.lean`) and
+  `groupCohomologyIso_inv_extδ` and `groupCohomologyIsoExt_inv_extδ` (`Shapiro.lean`). If the
+  lemma carries a sign, CFT's δ-squares (such as `sh_comm_δ`)
+  must absorb it, or CFT keeps `extδ`.
+- **Related PRs.** As of 2026-09-28, #43705 (joelriou, open, labelled WIP, blocked-by-other-PR)
+  has the chain-level formula; #43224 and #43538 (joelriou, open) are its injective siblings.
+- **Order.** Needs #32840, #43705 and M25's short-exactness lemma. Joël is building this δ API,
+  so propose it as his follow-up or ask first. Settle the sign before anything else.
+- **Tested.** Untested upstream; CFT has only kernel measurements (§C21).
+- **Test for the PR.** Over `ModuleCat ℤ`, `S = 0 → ℤ →(·2) ℤ → ZMod 2 → 0` and `X = ZMod 2` with
+  its two-term free resolution; compare both sides at `n = 0` on an element to fix the sign.
+
+## Lower priority and parked
+
+### M39. 3×3 δ-anticommutativity for abelian categories, as a draft (L, coordinate first)
+
+- **Change.** A draft PR for discussion (Part I §1.7), with M6's `transpose` and
+  `ShortComplex.ShortExact.δ`, for `S : ShortComplex (ShortComplex (HomologicalComplex C c))` and
+  `[Abelian C]`:
+  ```lean
+  (hcols : S.ShortExact) (hrows : S.transpose.ShortExact) (hij : c.Rel i j) (hjk : c.Rel j k) :
+      hrows.row₃.δ i j hij ≫ hcols.col₁.δ j k hjk = -(hcols.col₃.δ i j hij ≫ hrows.row₁.δ j k hjk)
+  ```
+  It belongs beside the classical nine lemma. The element-level `Rep` proof does not transfer; an
+  abelian proof would go through `SnakeInput` and `HomologySequenceLemmas`, or the mapping-cone
+  route.
+- **Where.** A new file under `Mathlib/Algebra/Homology/`, such as `ShortComplex/NineLemma.lean`.
+- **Retires here.** `les_δ_δ_anticomm` and its transpose form would follow by mapping through
+  `cochainsFunctor`. That retires `les_δ_δ_anticomm_aux`, the staircase lemmas, and most of the
+  reason for M5 and M8 in CFT.
+- **Related PRs.** None found (as of 2026-09-28). #43538 (joelriou) is adjacent.
+- **Order.** Low priority, after M6. Ask joelriou on Zulip (homological algebra) before writing
+  code.
+- **Tested.** Untested.
+- **Test for the PR.** For `C = ModuleCat R` and `c = ComplexShape.up ℕ`, recover the `Rep`
+  corollary from the 3×3 diagram that `cochainsFunctor` produces.
+
+### M40. Tag `HomologicalComplex.single` `implicit_reducible`, if that frees flags (M, to do)
+
+- **Change.** Test first. In a copy of `Mathlib/Algebra/Homology/Single.lean`, tag
+  `HomologicalComplex.single` `@[implicit_reducible]` (as #42648 did for
+  `HomologicalComplex.eval`), strip its `set_option` lines, and build; check `SingleHomology.lean`
+  and `Embedding/Connect.lean` too. Open the one-line tag PR only with the removals it enables.
+- **Where.** `Single.lean` has 13 `set_option` lines on master `0c51c7e4c5`, the later ones on
+  the `single₀` API (`fromSingle₀Equiv`, `toSingle₀Equiv`).
+- **Retires here.** The local tag on `contractible_of_homotopyEquiv`
+  (`ChainComplexConnectHomotopy.lean`).
+- **Related PRs.** As of 2026-09-28, none tags it. #25848 (joelriou, draft) adds
+  `toSingleEquiv`/`fromSingleEquiv` to the file; #44144 (Brian-Nugent, open) leaves `single` out.
+- **Order.** Low priority, independent, and not from PR #19. Coordinate with joelriou.
+- **Tested.** In §C5 (2026-08-18), removing the local tag broke both seam cases.
+  Re-run that leave-one-out on the current pin first.
+- **Test for the PR.** Whether the flags go. `((single V c j).obj A).X j = A` is no test, since
+  the object is an `if` over an arbitrary `DecidableEq ι` and so not definitional even with the
+  tag (Mathlib uses `singleObjXSelf`).
+
+### M41. Survey Mathlib's backward-only `simps` lemmas to rank tag PRs (M, to do)
+
+- **Change.** Tooling for choosing tag PRs; it is not a PR itself. A metaprogram over
+  `import Mathlib` only keeps the theorems with `backward_defeq` and no `defeq`, maps each
+  `simps`/`reassoc` lemma to its source def, counts per def and file, and cross-references
+  `useBackward` flags via `trace.Meta.Tactic.simp.backwardDefEq` (lean4#13640). For each def it
+  says whether `implicit_reducible` or `instance_reducible` fits. Rank defs by lemmas times flags
+  freed, then open tag PRs one file at a time, as #44272 does. Sanity check:
+  `HomologicalComplex.unopFunctor_obj` should be backward-only on master and drop out on #44272's
+  branch.
+- **Retires here.** Nothing directly (Part I §1.7). Part II §8 counted about 7,700 backward-only
+  lemmas in CFT's import closure on 2026-09-27, 5,200 of them Mathlib's.
+- **Related PRs.** As of 2026-09-28, kim-em's #37528, #40112 and #32989 closed stale. #36709
+  closed over duplication and because master grew `instance_reducible`, hence the per-def tag
+  choice. The active taggers include #44144 (Brian-Nugent) and #44011 (joelriou).
+- **Order.** Low priority; after M1, the template PR, which will show how reviewers take this kind
+  of change. Useful input for the `set_option`-removal workshop that #44272 was prepared for.
+  First ask kim-em on Zulip whether a warning like #37528's is wanted. The next tag PRs are
+  already listed (M11, M26, M29, M40); avoid overlapping the active taggers. The result depends
+  on lean4#13557 (M43).
+- **Tested.** Untested; how the §8 counts were produced is not recorded.
+
+### M42. Tags on the standard-complex internals (L, parked)
+
+- **Change.** No tag PR for `classifyingSpaceUniversalCover`, `Action.ofMulAction`,
+  `LinearMap.ofClass` or `Representation.trivial`.
+  - Mathlib intends a refactor. `Resolution.lean`'s TODO asks to remove `Action` from `Rep` and
+    unify `Rep.standardComplex` with continuous cohomology. That takes
+    `classifyingSpaceUniversalCover` and `Action.ofMulAction` off the path, and the file's two
+    `unif_hint`s with them. It is L and starts on Zulip; Edison led the `Rep` refactor (#36127,
+    #36341).
+  - `LinearMap.ofClass` is the `@[coe]` of every `SemilinearMapClass`, renamed by grunweg in
+    #43368 and #43376 (merged, about three weeks before 2026-09-28). A tag changes unfolding for
+    every coerced linear map.
+  - `Representation.trivial` is `1` and used everywhere.
+- **Retires here.** Nothing until the refactor. At 61fb401 the §C20 sites keep their debt:
+  `tateComplexStandardXIso_comm_seam`, `barCmp`, `fPos`,
+  `completeStandardComplex.coaugmentation_mono`, `hCoaug`, and `hcomm` in
+  `CompleteStandardHomIntertwiner.lean` (`roadmap.json`, "Default-level steps that wait on
+  Mathlib tags").
+- **Related PRs.** As of 2026-09-28, no open PR tags or refactors these.
+- **Order.** Watch for an `Action`-removal refactor of `Rep.standardComplex`; then, and after any
+  bump, re-probe the sites with `dashboard/tools/seamprobe.lean`. If Edison leads it, coordinate
+  with JX-Mo (#43983, #41808, #43948, #44249, #44263, #44265). For data first, tag
+  `classifyingSpaceUniversalCover` and `Rep.standardComplex` in a module copy of `Resolution.lean`,
+  strip its flags, and leave-one-out.
+- **Tested.** Only negative local tests (§C20). A local `LinearMap.ofClass` tag is not enough in
+  `hCoaug`, and a local `Representation.trivial` tag fixes `hcomm`'s statement but not its
+  `by simp`.
+- **Test for the PR.** For the refactor, drop the `standardComplex` `unif_hint` and still prove
+  `((Rep.standardComplex k G).X n).V = k[Fin (n + 1) → G]` by `with_implicit rfl`.
+
+## Lean core, not Mathlib
+
+### M43. Watch lean4#13557, strict `@[defeq]` with no auto-tag on `:= rfl` (S, Lean core)
+
+- **Change.** Nothing to open; watch lean4#13557. Under it, a hand-written `:= rfl` gets only
+  `@[backward_defeq]`, an explicit `@[defeq]` is checked at instance transparency, and
+  `backward.inferDefEqOnRfl` (off by default) re-infers `@[defeq]` when the strict check passes.
+  - Future-proof M1. The tagged defs' `simps` lemmas use the strict `inferDefEqAttr` path, which
+    #13557 leaves alone. Check M9's round-trip lemmas `by with_implicit rfl` and give them an
+    explicit `@[defeq]`.
+  - Optionally, Edison comments on #13557 with a Mathlib-only example (no CFT). Downstream projects
+    that cannot tag an upstream def lose every `:= rfl` twin that holds only at default
+    transparency, so the migration note should point to upstream tags, and
+    `backward.inferDefEqOnRfl` should stay. The core illustration below works today. Under
+    #13557 it fails without `useBackward`, and an explicit `@[defeq]` on `f_eq` is rejected
+    because `f` is semireducible.
+    ```lean
+    def f (n : Nat) : Nat := n + 0
+    theorem f_eq (n : Nat) : f n = n := rfl
+    example (n : Nat) : f n = n := by dsimp only [f_eq]
+    ```
+- **Where.** Lean's `src/Lean/DefEqAttrib.lean`. Lean master still validates leniently
+  (`withDefault isDefEq <||> withTransparency .all isDefEq`), re-read 2026-09-28.
+- **Retires here.** Nothing; it is a risk to track. `HomologicalComplex.unop_op`/`op_unop`
+  (`ShapiroGlue.lean`) have no uses at 61fb401. §C23's `unopFunctor_obj'` twin would need
+  `useBackward` (a new flag, Part I §6) or the upstream tags. A twin declared after local tags may
+  pass the strict check (untested).
+- **Related PRs.** As of 2026-09-28, lean4#13557 (Joachim Breitner) is open and idle since
+  2026-05-06, with no successor. kim-em's Mathlib #40112, #32989 and #37528 are closed.
+- **Order.** Land M1 first; upstream tags (also M29's §C20 tag; M42's are parked) make CFT
+  independent of #13557. #13557 needs a rebase, and a dry run needs a fresh toolchain. Never
+  mention CFT.
+- **Tested.** Untested against #13557.
+
+### M44. Report the kernel defeq-cache slowdown attributed to lean4#14806 (M, Lean core)
+
+- **Change.** An optional lean4 issue, filed only if a Mathlib-free reproducer shows a large
+  factor. #14806 is a soundness fix, so the issue asks for an order-independent speed-up.
+  1. Compare a probe's `[Kernel]` heartbeats at Mathlib `85e3a25e00^` (last rc1) and
+     `85e3a25e00` (#43012, rc2). Both are master commits with caches.
+  2. Isolate #14806 from the range's other kernel commits (#14807, #14808, #14849, #14788,
+     #14582), on `lean-pr-testing-14806` or an rc2 build with #14806 reverted.
+  3. Minimise to core Lean if possible.
+  4. Ask for the change below. It is inferred from the source; no doc states it.
+     `lazy_delta_reduction_step` runs its same-head args-first check only for regular hints, so
+     projection functions (`Prefunctor.obj`, `Quiver.Hom`, `CategoryStruct.comp`) never reach the
+     exact-pair cache on their arguments. Extending the check to them keeps `is_def_eq` a
+     function of its arguments.
+- **Where.** lean4 `src/kernel/type_checker.cpp`, unchanged on Lean master. Cross-link the
+  meta-issue lean4#14977 (a transitive defeq algorithm).
+- **Retires here.** Nothing; 05e951c (§C21) already rewrote the proofs. A fix might speed up the
+  modules §C21 left alone (`DimensionShift`, `StandardResolution`, `CorestrictionResolution`,
+  `Deflation`); unmeasured.
+- **Related PRs.** As of 2026-09-28, nothing reports a #14806 slowdown. lean4#14927 (Kha, draft)
+  is the kind of order-independent kernel fix the team takes. Mathlib #43236 is the only Mathlib
+  PR tying a slowdown to rc2.
+- **Order.** Lowest priority, with low confidence and no direct gain. Do step 2 before filing.
+  Frame it as performance feedback on a soundness fix (Leo de Moura, Kha, nomeata), and measure
+  that the extension does not slow Mathlib elsewhere. Never mention CFT.
+- **Tested.** In §C21, `ShapiroGlue` went 11 to 42 s at bump `9f225bd` with byte-identical
+  sources, bisected to `85e3a25e00` and reproduced independently. #14806 is blamed by
+  elimination, with no revert build; Mathlib #42599 added 2–9 % more kernel time. No core-only MWE
+  exists.
+
+## Dropped by the review
+
+- **`Rep.coind` universe pins.** Nothing to open. Mathlib's `Rep.coind` and `resCoindHomEquiv`
+  universes are intrinsic, and Mathlib pins them itself (`resCoindHomEquiv.{u}` in
+  `GroupCohomology/Shapiro.lean`). JX-Mo's open Coinduced stack (#43948, #44249, #44265, as of
+  2026-09-28) keeps `Rep.{max w t}`. CFT's `.{u,u,u,u}` pins are cheap and already in place. A
+  lean4 issue about caching under postponed level constraints has no Lean-only repro, and the
+  likely answer is "pin the universes".
+- **`CharacterModule` ℤ-module diamond** (`instModule ℤ` against `AddCommGroup.toIntModule`). No
+  Mathlib change is proposed. A precomposition `zsmul` on `CharacterModule` would not reach CFT's
+  main sites, whose carriers are bundled `ModuleCat ℤ` and `Rep ℤ`. It would break the current
+  definitional agreement with `A →+ AddCircle 1`, and the instance-diamond linter draft #38781
+  would not flag it.

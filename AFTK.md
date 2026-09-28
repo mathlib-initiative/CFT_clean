@@ -538,6 +538,32 @@ Three details decide whether the absorber check means anything:
   the cold-built clone (TD §3.11). One build per workspace, processes by PID, and the log's
   verdict rather than a pipe's status (TD §4, §F20, §F23).
 
+### 7.9 Upstream candidates: harvest from code, check against upstream, re-check at review
+
+A cleanup leaves behind changes that belong upstream. On 2026-09-28 they were collected into TD
+Part IV: 44 Mathlib TODOs, each with the exact change and what it retires here.
+
+- **Harvest from the code as well as the notes.** Every local attribute on a dependency's
+  constant (`attribute [local implicit_reducible] X`) is a candidate to tag `X` where it is
+  defined. So is every project declaration in a dependency's namespace, and every workaround
+  aimed at a dependency's lemma: `rw!`, `simp [c _]`, a universe pin. PR bodies and the ledger
+  add the deferred items that the code no longer shows.
+- **Check each candidate against upstream master and against open PRs, by name and by file.**
+  Searches by name found the in-flight work that turns a proposal into a review: 4 of the 44
+  became "review an open PR" and 10 "coordinate first" (TD Part IV M10; M23's #32840 was already known from TD §C23). A file-level
+  overlap scan of every open PR adds what a name search misses, such as an open PR that rewrites
+  the statements in the target file (TD Part IV M34).
+- **Re-check PR states when the list is reviewed, not only when it is gathered.** The owner
+  opened #44272 for the top item while the list was being checked, and the first draft still
+  said "no open PR" (TD Part IV M1).
+- **Read the upstream file's own direction before proposing a tag.** The review parked one tag
+  proposal because Mathlib's own TODO asks for a refactor instead. It turned another into an API
+  proposal because recent upstream PRs in that file move towards sealed definitions with API
+  lemmas (TD Part IV M30, M42; TD §1.7).
+- **Keep the content in the ledger and the status in the tracker.** The change, its target file
+  and what it retires stay true for months. PR states go stale within days (TD Maintenance
+  protocol).
+
 ## 8. The comparison, a month on
 
 The repo's instruments grew around the dashboard. Where each stands against aftk:
@@ -578,6 +604,7 @@ is secret, so a public report carries a standalone example only).
 | 12 | two-workspace attribution: the same check in two trees, reporting "freed" against "dead all along" | §7.3 | daemon |
 | 13 | per-declaration heartbeats with elaboration, kernel and linters apart, async proof nodes included and nested roots counted once | §7.6, TD §15 | cold path |
 | 14 | coverage in every summary: modules scanned, names resolved, failures | §7.7, TD §4 | all |
+| 15 | an upstream-candidates report: local attributes on a dependency's constants, grouped by the dependency file that defines each; project declarations inside a dependency's namespace; rewrites through a dependency's backward-only `@[simp]` lemmas (`rw!`, `erw`, `simp [c _]`) | §7.9, §7.5 | environment |
 
 Items 1–5 are cheap for an info-tree scanner. Items 8 and 9 cover most of what the reviewer
 pipeline of TD §C18–§C20 checked by hand.
@@ -588,6 +615,8 @@ pipeline of TD §C18–§C20 checked by hand.
 - Compare `erw` with aftk by calls.
 - Extend the sweeps' drift check from `sigcheck.lean`'s `pp.all` hash to `Expr` hashes over every
   constant (TD §14).
+- Keep TD Part IV in step with Mathlib: update an entry when its PR opens, merges or closes. Item 7
+  run over Mathlib alone would rank the next tag PRs (TD Part IV M41).
 
 ---
 

@@ -411,23 +411,13 @@ theorem crossResolutionBridge_homologyIsoNeg_bridge (hm : (-2 : ℤ) = -(1 + 1 :
           ≫ HomologicalComplex.homologyMap (crossConnectChainMap A K) (-2)
           ≫ HomologicalComplex.homologyMap
               (csHomComplexIso (Rep.res K.subtype A)).inv (-2) := by
-    rw [crossConnectCochainMap]
-    simp only [HomologicalComplex.homologyMap_comp]
+    rw [crossConnectCochainMap, HomologicalComplex.homologyMap_comp,
+      HomologicalComplex.homologyMap_comp]
   -- crossResolutionBridge ↔ crossConnectChainMap (reshape, `rfl`).
   have hchain : HomologicalComplex.homologyMap
         (crossResolutionBridge (Rep.res K.subtype A)) (-2)
       = HomologicalComplex.homologyMap (crossConnectChainMap A K) (-2) := by
     rw [crossConnectChainMap, HomologicalComplex.homologyMap_reshapeMap_downSymm_up]
-  -- P⁻ ≫ P = id (source reshape iso), used to solve `hcombine` for `X ≫ Q⁻`.
-  have hPinv : HomologicalComplex.homologyMap
-          (csHomComplexIso (Rep.coind K.subtype (Rep.res K.subtype A))).inv (-2)
-        ≫ HomologicalComplex.homologyMap
-            (csHomComplexIso (Rep.coind K.subtype (Rep.res K.subtype A))).hom (-2)
-      = 𝟙 _ := by
-    rw [← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id,
-      HomologicalComplex.homologyMap_id]
-  -- combine: `P ≫ X ≫ Q⁻ = A.hom ≫ fK1 ≫ B.inv`.
-  have hcombine := hcC.symm.trans hcM
   -- solve for `X ≫ Q⁻`.
   have hXQ : HomologicalComplex.homologyMap (crossConnectChainMap A K) (-2)
         ≫ HomologicalComplex.homologyMap (csHomComplexIso (Rep.res K.subtype A)).inv (-2)
@@ -437,13 +427,14 @@ theorem crossResolutionBridge_homologyIsoNeg_bridge (hm : (-2 : ℤ) = -(1 + 1 :
                 1 (-2) hm).hom
             ≫ HomologicalComplex.homologyMap (crossConnectFK A K) 1
             ≫ ((csHomConnectData (Rep.res K.subtype A)).homologyIsoNeg 1 (-2) hm).inv) := by
-    rw [← hcombine, ← Category.assoc, hPinv, Category.id_comp]
+    rw [← hcM, hcC, ← Category.assoc, ← HomologicalComplex.homologyMap_comp,
+      ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id, HomologicalComplex.homologyMap_id,
+      Category.id_comp]
   -- expand `csHomComplexHomologyIsoNeg` on both sides and close.
   rw [hchain, csHomComplexHomologyIsoNeg, csHomComplexHomologyIsoNeg]
   simp only [Iso.trans_hom, HomologicalComplex.homologyMapIso_hom, Iso.symm_hom, Category.assoc]
-  rw [← Category.assoc (HomologicalComplex.homologyMap (crossConnectChainMap A K) (-2)),
-    hXQ]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [← Category.assoc (HomologicalComplex.homologyMap (crossConnectChainMap A K) (-2)), hXQ]
+  simp
 
 -- `maxHeartbeats 800000`: the Step-5 residual consumes
 -- `crossResolutionBridge_homologyIsoNeg_bridge`
@@ -451,7 +442,6 @@ theorem crossResolutionBridge_homologyIsoNeg_bridge (hm : (-2 : ℤ) = -(1 + 1 :
 -- is a genuine (non-loop) cost on the coinduced carrier (ELABORATION.md meta-rule;
 -- TRANSPORT-API has
 -- no packaged form for this seam), paid once here.
-set_option maxHeartbeats 800000 in
 -- The Step-5 `rw`/`refine` unification runs `isDefEq` against the giant `Coind C` object.
 set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
@@ -527,8 +517,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
         ≫ (groupHomologyIso (Rep.res K.subtype A) 1
             (CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution
               (k := k) (G := G) K)).inv := by
-    rw [hcsC]
-    exact CFT.ProfiniteCohomology.homologyIsoOp_restricted_std_hom_seam_eq_posResolution A K
+    rw [hcsC, ProfiniteCohomology.homologyIsoOp_restricted_std_hom_seam_eq_posResolution]
   have hmor : HomologicalComplex.homologyMap
         (crossResolutionBridge (H := K) (Rep.res K.subtype A)) (-2)
       ≫ (completeStandardHomComplexIsoGroupHomology (Rep.res K.subtype A)).hom
@@ -538,9 +527,8 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
           ≫ (groupHomologyIso (Rep.res K.subtype A) 1
               (CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution
                 (k := k) (G := G) K)).inv) := by
-    rw [homologyMap_crossResolutionBridge, Category.assoc]
-    rw [homologyMap_completeStdComparisonOpMapRev_eq_homologyIsoOp_hom]
-    erw [hseam2]
+    rw [homologyMap_crossResolutionBridge, Category.assoc,
+      homologyMap_completeStdComparisonOpMapRev_eq_homologyIsoOp_hom, hseam2]
   rw [hmor]
   -- Step 4 (factor c, change of resolution): reconcile the LHS trailing
   -- `(groupHomologyIso C 1 barRes').inv` (over the restricted-bar resolution) with the RHS
@@ -633,7 +621,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- `homologyIsoNeg` degree flip: the goal is now the chain-level Hom ↔ tensor generator
   -- identity in exactly the shape a `homologyπ`/`resFreeIso`-degreewise descent consumes
   -- (see task notes, session 6).
-  rw [CFT.ProfiniteCohomology.restrictedOpHomDualityDegNegTwo_hom_eq_homologyMap_reindex]
+  rw [ProfiniteCohomology.restrictedOpHomDualityDegNegTwo_hom_eq_homologyMap_reindex]
   -- Session 9 normalization checkpoint (operator CHECKPOINT-MODE, census-neutral): instead of
   -- S7's Ind-side `csC(Ind C)` unfold, apply the `csC` COEFFICIENT NATURALITY lever
   -- `completeStandardHomComplexIsoGroupHomology_naturality` at `f := (indCoindIso C).inv`.  This

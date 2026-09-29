@@ -3,12 +3,17 @@
  "verdict": "tagged",
  "tried": [
   {
+   "fix": "`@[implicit_reducible]` on the definition (PORT_STANDARD §5: transparent wrapper), then rebuilt every dependent module",
+   "outcome": "removed the seam from `canonicalChainInf_mem` and `contCochain_mem_range_contCochainInflation` (both previously *declared* seams: the `change` steps now typecheck at `.implicit`); full build stayed green",
+   "evidence": "seamcheck before/after on CFT.ProfiniteCohomology.ContinuousCochain: hidden_needs_ours 11 -> 1 with the tags alone; the residual was `cochainInflationMap_comp`, whose 14th load-bearing constant was `CFT.ProfiniteCohomology.fixedIncl` (missed by the port gate, which read the `needs[:12]` prefix that `dashboard/tools/seamcheck.py` serialised — now fixed to serialise the full list). hidden_needs_ours 11 -> 0 after the revision added the `fixedIncl_hom_toLinearMap` rewrite in `cochainInflationMap_comp`; declared `ours` 4 -> 0; full `lake build` green with the tags. Re-run: `python3 dashboard/tools/seamcheck.py --repo . CFT.ProfiniteCohomology.ContinuousCochain` -> `hidden_needs_ours: 0`."
+  },
+  {
    "fix": "attribute [implicit_reducible] on the definition (in CFT/ProfiniteCohomology/ContinuousCochain.lean resp. FiniteLayers.lean), landed together with the rest of the continuous-cochain wrapper family",
    "outcome": "worked and landed: every `ours` seam of ContinuousCochain.lean, FiniteLayers.lean and FunctorLimit.lean disappeared, the whole tree stays green, and the three FunctorLimit `backward.isDefEq.respectTransparency=false` markers and annotations were removed",
    "evidence": "with the tags in place `lake build` => `Build completed successfully (3310 jobs)`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams-tag.json CFT.ProfiniteCohomology.{ContinuousCochain,FiniteLayers,FunctorLimit}`: `ours` load-bearing sets 12 hidden + 4 declared (baseline .lake/seams-base.json) -> 0 in all three modules"
   }
  ],
- "reason": "Transparent wrapper: `cochainsMap (QuotientGroup.mk' U) (ofHom (M.ρ.quotientToInvariants_lift U))`, a `cochainsMap` of known data. Tagging it at the definition (PORT_STANDARD.md §5, reviewer-confirmable wrapper) removes the seams its consumers had; no consumer proof needed changing.",
- "task": "port-profinitecohomology-l01-3-1",
+ "task": "port-profinitecohomology-contcochain-api + port-profinitecohomology-l01-3-1",
+ "reason": "Transparent wrapper: `cochainsMap (QuotientGroup.mk' U) (ofHom (M.ρ.quotientToInvariants_lift U))`, a `cochainsMap` of known data. Tagging it at the definition (PORT_STANDARD.md §5, reviewer-confirmable wrapper) removes the seams its consumers had; no consumer proof needed changing. [merge 2026-09-30 of the two independent records: `port-profinitecohomology-contcochain-api` reached this definition from CFT/ProfiniteCohomology/ContinuousCochain.lean and recorded verdict `tagged`; `port-profinitecohomology-l01-3-1` reached it from CFT.ProfiniteCohomology.FunctorLimit and tagged it at the definition. Both fixes are in the merged tree (the `rfl`-API lemmas stay, the `@[implicit_reducible]` tag is what removes the remaining consumer seams), so the verdict is `tagged`; all `tried` entries of both records are kept above. Other record's reason: `canonicalChainInf U` is `cochainsMap (QuotientGroup.mk' U) (ofHom (M.ρ.quotientToInvariants_lift U))`, a named instance of Mathlib's `groupCohomology.cochainsMap`.]",
  "date": "2026-09-30"
 }

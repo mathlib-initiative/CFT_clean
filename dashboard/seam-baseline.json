@@ -492,18 +492,6 @@
    "truncLEd_f_comm",
    "truncStepTotalSES_shortExact"
   ],
-  "CFT.ProfiniteCohomology.ContinuousCochain": [
-   "cochainInflationMap_comp_canonicalChainInf",
-   "cochainInflationMap_comp_contCochainInflation",
-   "cochainInflationMap_refl",
-   "contCoboundary_comp",
-   "contCoboundary_mem",
-   "contCochainInflation_comp_inclusion",
-   "contCochainInflation_f_injective",
-   "contCochainPost_mem",
-   "contCochainsMap_mem",
-   "isColimit_finiteLayerCochainCocone_eval"
-  ],
   "CFT.ProfiniteCohomology.Deflation": [
    "deflation_comp_deflation",
    "deflation_thirdIso_naturality",

@@ -91,3 +91,10 @@ notes: |
   and `inflationMap_refl` no longer needs `fixedIncl`, so its entry was removed from
   `dashboard/seam-baseline.json` (shrink-only). Ledger: both definition files now read `tagged`.
   Note appended to open task `port-profinitecohomology-l01-3-1` so it does not redo `IsDiscrete`.
+
+  2026-09-30 (port-profinitecohomology-l01-3-1, merge-race resolution): that task landed the same
+  two tags independently (from the FunctorLimit side, together with the rest of the
+  continuous-cochain wrapper family). The merge keeps one copy of each tag and one copy of the two
+  `fixedIncl` API lemmas (in FiniteLayers.lean); the ledger records
+  `dashboard/definitions/CFT.ProfiniteCohomology.{IsDiscrete,fixedIncl}.json` were merged keeping
+  both sides' `tried` entries, verdict `tagged`. Nothing left to do here.

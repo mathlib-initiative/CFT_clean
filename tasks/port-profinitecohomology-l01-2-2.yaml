@@ -1,0 +1,44 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-2-2
+title: "Tag four transparent wrappers in landed modules @[implicit_reducible] (fixedIncl, conjCoeff, compatResSymmHom, resToInvariantsHigher)"
+status: open
+priority: medium
+depends_on: []
+summary: >
+  Four `ours` seams in `CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean` are load-bearing on transparent wrappers
+  that live in already-landed modules. Tagging them `@[implicit_reducible]` removes the seams, but no port contribution
+  can do it: editing a landed file puts it in the gate's changed set, where rule 5 (`port_gate_check.py sigdiff
+  port-source`) fails on the file's pre-existing, legitimate divergence from `port-source`.
+description: |
+  ## The four definitions (all transparent wrappers; verdicts recorded in dashboard/definitions.json)
+
+  * `CFT.ProfiniteCohomology.fixedIncl` — `CFT/ProfiniteCohomology/FiniteLayers.lean:101`,
+    `Rep.ofHom ⟨Submodule.inclusion (invariants_comp_subtype_mono h), _⟩`.
+  * `CFT.Foundations.conjCoeff` — `CFT/Foundations/ChangeOfGroup.lean:621`, `Rep.ofHom` of `A.ρ σ`.
+  * `CFT.Foundations.compatResSymmHom` — `CFT/Foundations/CohomologyGroupIso.lean:66`, `Rep.homEquiv.symm` of `φ.inv`.
+  * `CFT.Foundations.resToInvariantsHigher` — `CFT/Foundations/InflationRestriction.lean:2113`, `LinearMap.mk`
+    corestricting `res A H n` into the `G/H`-invariants.
+
+  ## Why a port worker cannot do it
+
+      python3 scripts/port_gate_check.py sigdiff port-source \
+        CFT/Foundations/InflationRestriction.lean CFT/Foundations/ChangeOfGroup.lean \
+        CFT/Foundations/CohomologyGroupIso.lean CFT/ProfiniteCohomology/FiniteLayers.lean
+      → PORT GATE FAIL: 52 statement(s) differ from port-source (38 + 10 + 0 + 4)
+
+  The divergence is the bump/cleanup work already on `main` (e.g. `cohomology` → `groupCohomology`,
+  `fixedRep` → `Rep.quotientToInvariants`), not anything the contribution does. PORT_STANDARD §6 explicitly allows
+  tagging definitions in already-landed modules, so either the gate should restrict rule 5 to the files a contribution
+  actually ports (files whose `port-source` version is being brought in), or this task lands the four tags in one
+  reviewer-exempted contribution.
+
+  ## Scope
+  1. Decide the gate policy (Edison/orchestrator).
+  2. Add the four `@[implicit_reducible]` tags, full `lake build` green.
+  3. Remove the now-unnecessary markers + `dashboard/annotations.json` entries in
+     `CFT.ProfiniteCohomology.ContinuousInfResDiagram` (keys
+     `…::backward.isDefEq.respectTransparency=false::{inflationMap_comp_res, inf_comp_layerInfResLeftIso_inv,
+     layerInfResRawInfl_conjEndo_naturality, inf_resToInvariantsHigher_zero}`) and flip the four
+     `dashboard/definitions.json` verdicts from `difficult` to `tagged`.
+notes: |
+  Filed 2026-09-30 by the worker of port-profinitecohomology-l01-2.

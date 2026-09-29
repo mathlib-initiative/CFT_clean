@@ -4197,5 +4197,37 @@
    ]
   }
  },
- "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned."
+ "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
+ "CFT.ProfiniteCohomology.ContinuousInfResDiagram::backward.isDefEq.respectTransparency=false::inflationMap_comp_res": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.fixedIncl"
+  ],
+  "note": "Final coefficient comparison of `groupCohomology.map_congr`: both coefficient morphisms are the fixed-submodule inclusion `A^V ↪ A^{V'}`, but `fixedIncl` (CFT/ProfiniteCohomology/FiniteLayers.lean:101, a landed module) is a plain `def` wrapping `Rep.ofHom ⟨Submodule.inclusion …⟩`. The fix is `@[implicit_reducible]` on `fixedIncl`; it cannot be applied in this contribution because editing the landed file puts it in the gate's changed set, where `port_gate_check.py sigdiff port-source` fails on the file's pre-existing (legitimate) divergence from port-source. See dashboard/definitions.json and task port-profinitecohomology-l01-2-2.",
+  "task": "port-profinitecohomology-l01-2"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDiagram::backward.isDefEq.respectTransparency=false::inf_comp_layerInfResLeftIso_inv": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.compatResSymmHom"
+  ],
+  "note": "Coefficient comparison after `groupCohomology.map_congr`: needs `CFT.Foundations.compatResSymmHom` (CFT/Foundations/CohomologyGroupIso.lean:66, landed) to unfold to `φ.inv`. Its rfl API lemma `compatResSymmHom_hom_toLinearMap` exists but does not fire inside the `Rep.resFunctor.map _ ≫ fixedIncl` composite the goal presents; tagging the definition `@[implicit_reducible]` is the fix and is blocked by the gate's sigdiff on the landed file. See dashboard/definitions.json and task port-profinitecohomology-l01-2-2.",
+  "task": "port-profinitecohomology-l01-2"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDiagram::backward.isDefEq.respectTransparency=false::layerInfResRawInfl_conjEndo_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.conjCoeff"
+  ],
+  "note": "Coefficient side of the conj-naturality square: needs `CFT.Foundations.conjCoeff` (CFT/Foundations/ChangeOfGroup.lean:621, landed) to unfold to `A.ρ σ`. Its rfl API lemma `conjCoeff_hom_apply` exists but the goal is an equality of `Rep.resMap`-composites applied to a vector, where the lemma does not rewrite; tagging `conjCoeff` `@[implicit_reducible]` is the fix and is blocked by the gate's sigdiff on the landed file. See dashboard/definitions.json and task port-profinitecohomology-l01-2-2.",
+  "task": "port-profinitecohomology-l01-2"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDiagram::backward.isDefEq.respectTransparency=false::inf_resToInvariantsHigher_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.resToInvariantsHigher"
+  ],
+  "note": "`Subtype.ext` step: the corestriction `CFT.Foundations.resToInvariantsHigher` (CFT/Foundations/InflationRestriction.lean:2113, landed) must unfold for the underlying vector of the invariants element to be `(res B H n).hom x`. `@[implicit_reducible]` on the corestriction wrapper is the fix and is blocked by the gate's sigdiff on the landed file. See dashboard/definitions.json and task port-profinitecohomology-l01-2-2.",
+  "task": "port-profinitecohomology-l01-2"
+ }
 }

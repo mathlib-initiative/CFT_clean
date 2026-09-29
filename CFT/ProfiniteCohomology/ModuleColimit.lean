@@ -37,6 +37,14 @@ Reuses `IsDiscrete`, `Rep.quotientToInvariants`, `invariants_comp_subtype_mono` 
 `FiniteLayers.lean`.
 -/
 
+-- `IsDiscrete A` (`FiniteLayers.lean`) is the one-line predicate
+-- `∀ a : A, IsOpen {g | A.ρ g a = a}`; `exists_openNormalSubgroup_mem_invariants` applies such a
+-- hypothesis as a function, which needs the plain `def` to unfold (TechDebt.md Part I §8).  The
+-- tag is `local` because the definition lives in an already-landed module: a global
+-- `@[implicit_reducible]` there belongs to a follow-up task on `FiniteLayers.lean`
+-- (dashboard/definitions.json: CFT.ProfiniteCohomology.IsDiscrete).
+attribute [local implicit_reducible] CFT.ProfiniteCohomology.IsDiscrete
+
 open CategoryTheory CategoryTheory.Limits Opposite Rep Representation
 
 namespace CFT.ProfiniteCohomology
@@ -68,6 +76,11 @@ noncomputable def fixedModuleSystem : (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat
     apply ModuleCat.hom_ext
     refine LinearMap.ext fun x => ?_
     rfl
+
+-- `@[implicit_reducible]` is applied as a separate `attribute` command rather than as an
+-- attribute on the declaration, so that the declaration's signature text stays byte-identical
+-- to `port-source` (the port gate diffs signature lines; PORT_STANDARD.md §3 rules 3 and 5).
+attribute [implicit_reducible] fixedModuleSystem
 
 /-- The **coefficient cocone** with apex the underlying module of `A` over the
 system `fixedModuleSystem A`: the structure map at the layer `U` is the

@@ -68,6 +68,11 @@ noncomputable def normVert (T : ShortComplex (Rep k G)) :
     (normCoinvariantsToInvariants_naturality T.f).symm
     (normCoinvariantsToInvariants_naturality T.g).symm
 
+-- `@[implicit_reducible]` is applied as a separate `attribute` command rather than as an
+-- attribute on the declaration, so that the declaration's signature text stays byte-identical
+-- to `port-source` (the port gate diffs signature lines; PORT_STANDARD.md §3 rules 3 and 5).
+attribute [implicit_reducible] normVert
+
 @[simp] lemma normVert_τ₁ :
     (normVert T).τ₁ = normCoinvariantsToInvariants T.X₁ := rfl
 
@@ -124,6 +129,8 @@ noncomputable def normSnakeInput (hT : T.ShortExact) :
   L₂_exact := (invariantsRow_exact_and_mono hT).1
   mono_L₂_f := (invariantsRow_exact_and_mono hT).2
 
+attribute [implicit_reducible] normSnakeInput
+
 /-- The iso `(normSnakeInput hT).L₀.X₃ ≅ kernel N_{X₃}` obtained from the fact that
 the projection `ShortComplex.π₃` preserves kernels.  The source is stated through
 the snake-input projection `.L₀.X₃` so that it matches `normSnakeδ` syntactically. -/
@@ -147,7 +154,6 @@ noncomputable def normSnakeδ (hT : T.ShortExact) :
   (normSnakeInput hT).δ
 
 -- blueprint.tex profinite-cohom:tate-les (norm SES connecting map, kernel N → cokernel N)
-set_option backward.isDefEq.respectTransparency false in
 /-- **The norm SES snake connecting map** `kernel N_{X₃} ⟶ cokernel N_{X₁}`.
 This is the `ShortComplex.SnakeInput.δ` of `normSnakeInput hT`, conjugated by the
 objectwise kernel/cokernel presentations `normSnakeL₀X₃Iso` / `normSnakeL₃X₁Iso`
@@ -175,7 +181,6 @@ lemma normSnakeL₀g_normSESδ (hT : T.ShortExact) :
   simp only [Iso.hom_inv_id_assoc]
   rw [← Category.assoc, (normSnakeInput hT).L₀_g_δ, zero_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The cokernel presentation iso is compatible with the cokernel projection.**
 The raw snake-input cokernel-row map `v₂₃.τ₁` (`= (cokernel.π (normVert T)).τ₁`)
 followed by `normSnakeL₃X₁Iso.hom : L₃.X₁ ≅ cokernel N_{X₁}` is the honest cokernel
@@ -190,7 +195,6 @@ theorem normSnakeL₃X₁Iso_τ_π (hT : T.ShortExact) :
   rw [normSnakeL₃X₁Iso]
   exact PreservesCokernel.π_iso_hom ShortComplex.π₁ (normVert T)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Element formula for the norm SES connecting map** (F3 step 1c, task
 `…-Qfactor-refute-1`).  The reusable, `hT`-only representative-cycle formula for
 `normSESδ`: given `z ∈ kernel N_{X₃}` and a coinvariants lift `x₂` of `z`
@@ -247,11 +251,6 @@ noncomputable def normSnakeL₀X₂Iso (hT : T.ShortExact) :
     (normSnakeInput hT).L₀.X₂ ≅ kernel (normCoinvariantsToInvariants.{u, u} T.X₂) :=
   PreservesKernel.iso ShortComplex.π₂ (normVert T)
 
-set_option maxHeartbeats 800000 in
--- budget: the `kernel.map`↔snake-`L₀.g` coincidence crosses the
--- `π₂`/`π₃`-preserves-kernels presentation seam (`kernel N_{Xᵢ}` vs
--- `kernel (πᵢ.map (normVert T))`), the same `isDefEq` seam as `normSESδ`; MEASURED
--- to need (400000, 800000], within ceiling.
 set_option backward.isDefEq.respectTransparency false in
 /-- **The honest coinvariants-`g`-induced norm-kernel map is annihilated by
 `normSESδ`.**  The map `kernel N_{X₂} ⟶ kernel N_{X₃}` built as the `kernel.map`

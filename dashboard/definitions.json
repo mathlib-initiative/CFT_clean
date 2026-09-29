@@ -1,3 +1,73 @@
 {
- "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition."
+ "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition.",
+ "CFT.ProfiniteCohomology.IsDiscrete": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition in FiniteLayers.lean",
+    "outcome": "works and is green, but reverted: FiniteLayers.lean is an already-landed module, and making it a changed file puts its pre-existing, not-ours differences vs port-source (the deleted `fixedRep` alias, the existing `finiteLayerSystem` tag) in front of the gate's rule-5 signature check",
+    "evidence": "scripts/port_gate_check.py sigdiff port-source CFT/ProfiniteCohomology/FiniteLayers.lean -> 3 signature(s) changed (IsDiscrete, Rep.quotientToInvariants, finiteLayerSystem)"
+   },
+   {
+    "fix": "attribute [local implicit_reducible] CFT.ProfiniteCohomology.IsDiscrete in the consuming module (ModuleColimit.lean)",
+    "outcome": "seam removed in the consumer; full build green",
+    "evidence": "seamcheck CFT.ProfiniteCohomology.ModuleColimit: exists_openNormalSubgroup_mem_invariants residual ['CFT.ProfiniteCohomology.IsDiscrete'] -> [] (TechDebt.md Part I §8: an imported def takes only a local tag)"
+   }
+  ],
+  "reason": "Transparent wrapper: `IsDiscrete A : Prop := ∀ a : A, IsOpen {g | A.ρ g a = a}` (FiniteLayers.lean). Consumers apply a hypothesis `hA : IsDiscrete A` as a function (`hA a`), which exposes the `∀` and therefore needs default transparency (TechDebt §8, the `Function.Injective`-applied-as-a-function pattern). Tagging the one-line Prop abbreviation removes the seam at the definition instead of at every consumer. Tagged locally in the consumer for now; the global tag on the definition in FiniteLayers.lean is a follow-up (see tried[0]: touching that landed file exposes pre-existing rule-5 signature diffs that are not this task's).",
+  "task": "port-profinitecohomology-l01-5",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.fixedModuleSystem": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition",
+    "outcome": "seam removed; full build green",
+    "evidence": "seamcheck ModuleColimit: coconeVal_indep/coconeVal_incl needed ['CFT.ProfiniteCohomology.fixedModuleSystem'] before the tag; coconeVal_indep now passes and coconeVal_incl's residual is []"
+   }
+  ],
+  "reason": "Transparent wrapper: a functor structure instance whose `obj` is `ModuleCat.of k (Rep.quotientToInvariants A U).V` and whose `map` is `ModuleCat.ofHom (Submodule.inclusion _)`; the two Prop fields are identity laws. Consumers (`coconeVal_incl/_indep`) have to read `(fixedModuleSystem A).map f` back as that inclusion. Precedent: `finiteLayerSystem` in FiniteLayers.lean carries the same tag.",
+  "task": "port-profinitecohomology-l01-5",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.normVert": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition",
+    "outcome": "seam removed; full build green",
+    "evidence": "seamcheck CFT.ProfiniteCohomology.NormSnake: normSESδ_apply / normSnakeL₃X₁Iso_τ_π / normKerMap_normSESδ needed ['CFT.ProfiniteCohomology.normVert','CFT.ProfiniteCohomology.normSnakeInput']; after tagging both, all three have residual [] and three of the four scoped respectTransparency flags plus `maxHeartbeats 800000` were deleted with the build staying green"
+   }
+  ],
+  "reason": "Transparent wrapper: `ShortComplex.homMk` of three copies of the known map `normCoinvariantsToInvariants` with the two naturality squares as its Prop fields (PORT_STANDARD §5's `ShortComplex.mk` of known maps).",
+  "task": "port-profinitecohomology-l01-5",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.normSnakeInput": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition",
+    "outcome": "seam removed; full build green",
+    "evidence": "same run as CFT.ProfiniteCohomology.normVert (tagged together); NormSnake.lean lost 3 of 4 respectTransparency flags and its maxHeartbeats flag"
+   }
+  ],
+  "reason": "Transparent wrapper: a `ShortComplex.SnakeInput` structure instance whose data fields are `kernel (normVert T)`, the two functor-image rows, `cokernel (normVert T)`, `kernel.ι`, `normVert T`, `cokernel.π` — all known maps — and whose remaining fields are proofs.",
+  "task": "port-profinitecohomology-l01-5",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.cosetDescent": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition",
+    "outcome": "seam removed; full build green",
+    "evidence": "seamcheck CFT.ProfiniteCohomology.ProfiniteQuotientSection: cosetDescent_comp and exists_limitSection needed ['CFT.ProfiniteCohomology.cosetDescent'] before the tag; after it cosetDescent_comp's residual is [] and exists_limitSection's residual is ['Directed'] (Mathlib only)"
+   }
+  ],
+  "reason": "Transparent wrapper: `ContinuousMap.mk (Quotient.map' id _) _` (ProfiniteQuotientSection.lean), i.e. a bundled-map wrapper around `Quotient.map' id`; its intended API lemma `cosetDescent_mk` is `rfl`.",
+  "task": "port-profinitecohomology-l01-5",
+  "date": "2026-09-29"
+ }
 }

@@ -24,6 +24,11 @@ of "invariants factor through a normal subgroup".
   third isomorphism `(Γ ⧸ K) ⧸ (N/K) ≃* Γ ⧸ N`.  On underlying vectors it is the
   identity: both sides are the submodule of `M`-vectors fixed by `N`.
 
+Note on names: `cft`'s thin alias `fixedRep A U` is spelled `Rep.quotientToInvariants A U`
+throughout this repository (the alias was deleted with the rest of the thin wrappers over
+Mathlib; see `tasks/sources/retirement_map.json`).  The `## Reuse` reference below keeps the
+old spelling only because it names the retired alias.
+
 ## Faithfulness
 
 Stated for general `k`, `Γ`, `M` (no finiteness); it is pure Noether-third-iso
@@ -32,7 +37,7 @@ instance `QuotientGroup.map_normal` along the surjection `mk' K`.
 
 ## Reuse
 
-`Rep.quotientToInvariants`,
+`CFT.ProfiniteCohomology.fixedRep` (= `Rep.quotientToInvariants`),
 `QuotientGroup.quotientQuotientEquivQuotient`
 (`Mathlib/GroupTheory/QuotientGroup/Basic.lean`), and `Rep.mkIso` /
 `Representation.Equiv.mk`.  The construction mirrors

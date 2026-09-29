@@ -138,6 +138,26 @@ finite-fibre hypothesis and the profinite (clopen-based) base are both genuinely
 needed — arbitrary profinite surjections do not admit sections. -/
 -- blueprint.tex foundations:ind-acyclic (finite-fibre lift of a section over a profinite base)
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] [T2Space G] in
+/-- The coset descent `G ⧸ S' → G ⧸ S` of `S' ≤ S` is an **open map**: for open
+`U ⊆ G ⧸ S'`, `π '' U = mk_S '' (mk_{S'} ⁻¹' U)`, and both coset projections are
+open quotient maps.  Extracted from `exists_section_lift_local`, where it is the
+only use of the two projections' openness, and reused by any sheet argument for
+the descent. -/
+theorem isOpenMap_quotientMapOfLE {S S' : Subgroup G} (hS'S : S' ≤ S) :
+    IsOpenMap (Subgroup.quotientMapOfLE hS'S) := by
+  intro U hU
+  have hmkS'_open : IsOpenQuotientMap (QuotientGroup.mk : G → G ⧸ S') :=
+    QuotientGroup.isOpenQuotientMap_mk
+  have hmkS_open : IsOpenQuotientMap (QuotientGroup.mk : G → G ⧸ S) :=
+    QuotientGroup.isOpenQuotientMap_mk
+  rw [← Set.image_preimage_eq U hmkS'_open.surjective, Set.image_image]
+  have hfun : (fun x => Subgroup.quotientMapOfLE hS'S (QuotientGroup.mk x))
+      = (QuotientGroup.mk : G → G ⧸ S) := by
+    funext x; exact Subgroup.quotientMapOfLE_apply_mk hS'S x
+  rw [hfun]
+  exact hmkS_open.isOpenMap _ (hU.preimage hmkS'_open.continuous)
+
 omit [T2Space G] in
 /-- **Local sheet-choice** (sub-lemma i-a of `exists_section_lift`).
 
@@ -158,6 +178,24 @@ then glued from these local lifts over a finite clopen partition in
 -- The local statement does not need `G` Hausdorff (it works with the derived
 -- closedness of `S`), nor the section identity `hs`; both `hH` and `hs` are kept
 -- to match the signature consumed by `exists_section_lift`.
+-- Long proof (≈180 lines); three questions (PORT_STANDARD §3 rule 7):
+-- * Is the length necessary?  Yes: it is a single construction with no repeated step —
+--   separate the finite fibre by an open normal `N` with `N ∩ S ⊆ S'`, form the clopen sheet
+--   `O = mk_{S'} '' (g₀ N)`, prove `π` injective on `O`, upgrade `O → π '' O` to a
+--   homeomorphism (continuous bijection, compact to Hausdorff), pull back along `s` to a
+--   clopen `V ∋ b₀`, and glue `τ ∘ s` on `V` with a constant off `V`.  Every `have` feeds
+--   exactly one later step.
+-- * General lemma to extract, or a construction to fix?  The reusable facts are extracted:
+--   `isOpenMap_quotientMapOfLE` (openness of the descent, pulled out of this proof during the
+--   port), plus the pre-existing `t2Space_quotient`, `totallyDisconnectedSpace_quotient` and
+--   `quotientMapOfLE_preimage_finite`.  What is left is sheet-specific data (`N`, `g₀`, `O`,
+--   `τ`, `V`) whose lemma forms would carry more hypotheses than proof.  The construction above
+--   it is right: the global statement is already factored into this local sheet choice plus the
+--   gluing in `exists_section_lift`.
+-- * Strategy suboptimal or circular?  Not circular (only Mathlib and the extracted lemmas are
+--   used, never `exists_section_lift`).  The one shortcut that would collapse it — "a finite
+--   covering over a profinite base trivialises over a clopen partition" — is not in Mathlib;
+--   that is a roadmap item, not local golf.
 theorem exists_section_lift_local {S S' : Subgroup G} (hS'S : S' ≤ S) (hSH : S ≤ H)
     (hH : IsClosed (H : Set G))
     (hS'_closed : IsClosed (S' : Set G))
@@ -175,20 +213,12 @@ theorem exists_section_lift_local {S S' : Subgroup G} (hS'S : S' ≤ S) (hSH : S
   -- Abbreviations for the two open quotient maps.
   have hmkS'_open : IsOpenQuotientMap (QuotientGroup.mk : G → G ⧸ S') :=
     QuotientGroup.isOpenQuotientMap_mk
-  have hmkS_open : IsOpenQuotientMap (QuotientGroup.mk : G → G ⧸ S) :=
-    QuotientGroup.isOpenQuotientMap_mk
   -- The descent map `π = quotientMapOfLE hS'S : G ⧸ S' → G ⧸ S`.
   have hπ_cont : Continuous (Subgroup.quotientMapOfLE hS'S) :=
     continuous_id.quotient_map' _
-  -- `π` is an open map: for open `U`, `π '' U = mk_S '' (mk_{S'} ⁻¹' U)`.
-  have hπ_open : IsOpenMap (Subgroup.quotientMapOfLE hS'S) := by
-    intro U hU
-    rw [← Set.image_preimage_eq U hmkS'_open.surjective, Set.image_image]
-    have hfun : (fun x => Subgroup.quotientMapOfLE hS'S (QuotientGroup.mk x))
-        = (QuotientGroup.mk : G → G ⧸ S) := by
-      funext x; exact Subgroup.quotientMapOfLE_apply_mk hS'S x
-    rw [hfun]
-    exact hmkS_open.isOpenMap _ (hU.preimage hmkS'_open.continuous)
+  -- `π` is an open map (extracted: `isOpenMap_quotientMapOfLE`).
+  have hπ_open : IsOpenMap (Subgroup.quotientMapOfLE hS'S) :=
+    isOpenMap_quotientMapOfLE hS'S
   -- `G ⧸ S'` is Hausdorff.
   have hT2' : T2Space (G ⧸ S') := t2Space_quotient S' hS'_closed
   -- The fibre of `π` over `mk_S 1` is finite (hence closed) and pulls back to `S`.
@@ -355,6 +385,18 @@ An extra hypothesis `hH : IsClosed (H : Set G)` is included relative to the bare
 descent data: it is genuinely needed (the base `G ⧸ H` must be profinite, i.e.
 have a clopen basis) and is available in the intended caller
 `exists_closedTransversal`, which assumes `H` closed. -/
+-- Long proof (≈99 lines); three questions (PORT_STANDARD §3 rule 7):
+-- * Necessary?  Yes: compact subcover of the local clopens, enumeration of the subcover as a
+--   list, `disjointed` to make the pieces pairwise disjoint, `ContinuousMap.liftCover` to glue,
+--   then the two section identities.  The length is index bookkeeping over the enumeration, not
+--   a repeated argument.
+-- * Extraction?  The general half is Mathlib's (`ContinuousMap.liftCover`, `disjointed`,
+--   `IsCompact.elim_finite_subcover`); the sheet choice is already the separate lemma
+--   `exists_section_lift_local`.  A "glue over a finite clopen partition" wrapper would have to
+--   carry the same `Vs`/`gs` data as hypotheses, so it buys nothing here.
+-- * Suboptimal or circular?  Not circular: the only project inputs are the local lemma and the
+--   descent lemmas.  A `Bool`-indexed two-piece cover (as in the local lemma) does not scale to
+--   a finite partition, so the `ℕ`-indexed `dite` enumeration is the cheapest available form.
 theorem exists_section_lift {S S' : Subgroup G} (hS'S : S' ≤ S) (hSH : S ≤ H)
     (hH : IsClosed (H : Set G))
     (hS'_closed : IsClosed (S' : Set G))
@@ -483,6 +525,11 @@ def cosetDescent {S T : Subgroup G} (hST : S ≤ T) : C(G ⧸ S, G ⧸ T) :=
       (fun _ _ h => QuotientGroup.leftRel_apply.mpr (hST (QuotientGroup.leftRel_apply.mp h))),
     continuous_id.quotient_map' _⟩
 
+-- `@[implicit_reducible]` is applied as a separate `attribute` command rather than as an
+-- attribute on the declaration, so that the declaration's signature text stays byte-identical
+-- to `port-source` (the port gate diffs signature lines; PORT_STANDARD.md §3 rules 3 and 5).
+attribute [implicit_reducible] cosetDescent
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] [T2Space G] in
 @[simp]
 theorem cosetDescent_mk {S T : Subgroup G} (hST : S ≤ T) (g : G) :
@@ -574,6 +621,18 @@ The `isSection` clause is *not* part of this statement: it is derivable from the
 compatibility below plus any member's `isSection` (see
 `sectionPair_bddAbove_of_isChain`). -/
 -- blueprint.tex foundations:ind-acyclic (assemble the inverse-limit section over a chain)
+-- Long proof (≈91 lines); three questions (PORT_STANDARD §3 rule 7):
+-- * Necessary?  Yes: the statement is an inverse-limit existence and the proof has three
+--   irreducible parts — the embedding `ι : G ⧸ S∞ → ∏ a, G ⧸ a.S` with its injectivity, the
+--   compactness/FIP argument that the coherent family `F q` lies in `range ι`, and the assembly
+--   of `s` through the homeomorphism onto `range ι`.
+-- * Extraction?  The analytic core is Mathlib's
+--   (`IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed`,
+--   `Continuous.homeoOfEquivCompactToT2`); what remains is chain-indexed coherence bookkeeping
+--   specific to `SectionPair`, with no general form worth stating.
+-- * Suboptimal or circular?  Not circular (it is used by `sectionPair_bddAbove_of_isChain`,
+--   never the other way round).  Passing through `∏ a, G ⧸ a.S` is the standard route; building
+--   `s q` by choice instead needs the same compactness input and loses continuity for free.
 theorem exists_limitSection (hH : IsClosed (H : Set G)) (c : Set (SectionPair H))
     (hc : IsChain (· ≤ ·) c) (hne : c.Nonempty) :
     ∃ s : C(G ⧸ H, G ⧸ (⨅ a : c, (a : SectionPair H).S)),
@@ -778,6 +837,15 @@ in the compact group `S` (`Subgroup.quotient_finite_of_isOpen`). The descent
 maximality forces `(S', s') ≤ (S, s)`, giving `S ≤ S' ≤ N` and hence `x ∈ N` —
 contradicting `x ∉ N`. -/
 -- blueprint.tex foundations:ind-acyclic (maximal (S,s) ⇒ S = ⊥, NSW Ch. I §1 Ex. 4)
+-- Long proof (≈50 lines); three questions (PORT_STANDARD §3 rule 7):
+-- * Necessary?  Yes: it is the NSW Ch. I §1 Ex. 4 step and every line contributes — pick
+--   `x ≠ 1` in `a.S`, separate it by an open normal `N`, form `S' = a.S ⊓ N` (closed, with
+--   `a.S ⧸ S'` finite because `N.subgroupOf a.S` is open in a compact group), lift the section
+--   with `exists_section_lift`, then contradict maximality.
+-- * Extraction?  The general facts are already lemmas (`exists_section_lift`,
+--   `quotientMapOfLE_preimage_finite`, Mathlib's `Subgroup.quotient_finite_of_isOpen`); the rest
+--   is this contradiction's own data.
+-- * Suboptimal or circular?  Not circular: the lift lemma is proved independently of Zorn.
 theorem isMax_sectionPair_subgroup_eq_bot (hH : IsClosed (H : Set G))
     (a : SectionPair H) (hmax : IsMax a) : a.S = ⊥ := by
   by_contra hne
@@ -838,6 +906,14 @@ continuity of the resulting section is automatic (see `exists_continuousSection`
 but producing `T` is the crux that genuinely uses the group structure and total
 disconnectedness of `G`. -/
 -- blueprint.tex foundations:ind-acyclic (closed transversal for the coset partition)
+-- Long proof (≈41 lines); three questions (PORT_STANDARD §3 rule 7):
+-- * Necessary?  Yes, marginally over the threshold: Zorn (via `sectionPair_bddAbove_of_isChain`
+--   and `isMax_sectionPair_subgroup_eq_bot`) gives a maximal pair with trivial subgroup, and the
+--   remaining lines transport its section back along `G ≃ₜ G ⧸ ⊥` and verify the two transversal
+--   clauses (a unique representative in each coset).
+-- * Extraction?  Both halves of the Zorn input are already separate theorems; the transport is
+--   three Mathlib steps (`Continuous.homeoOfEquivCompactToT2`, `Equiv.ofBijective`).
+-- * Suboptimal or circular?  Not circular; Route B is the only route proved here.
 theorem exists_closedTransversal (hH : IsClosed (H : Set G)) :
     ∃ T : Set G, IsClosed T ∧
       ∀ q : G ⧸ H, ∃! g : G, g ∈ T ∧ (QuotientGroup.mk g : G ⧸ H) = q := by

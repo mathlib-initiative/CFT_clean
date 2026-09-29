@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l01-1
 title: "Port 1 ProfiniteCup module(s), import level 1, slab 1: ContinuousDelta"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,29 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29 session 1 (complete). `CFT/ProfiniteCup/ContinuousDelta.lean` copied from `port-source`,
+  green and gate-clean; statement of `cts_delta` unchanged modulo the retirement map.
+
+  * Retired name repointed: `CFT.Foundations.les_δ` → `groupCohomology.δ` (TechDebt.md §C4 alias-sweep
+    table, 235 sites; the re-export was deleted by commit 79319596f). It was missing from
+    RETIREMENT_MAP.md, so the entry was added to `tasks/sources/retirement_map.json` (with that
+    TechDebt reference) — `sigdiff` needs it to see the statement as unchanged. Docstring references to
+    `CFT.Foundations.les_δ` rewritten to `groupCohomology.δ` (one line rewrapped for the 100-col linter).
+  * Seams: `cts_delta` was a hidden `ours` seam needing `contCochainPost`, `contCochainSubmodule`,
+    `IsContinuousCochain`. Fixed with two *private* `rfl`-API lemmas at the top of the module —
+    `contCochainPost_val` (`(contCochainPost f n x).val = f.hom ∘ x.val := rfl`) and
+    `mem_contCochainSubmodule` (membership ↔ the existential over `OpenNormalSubgroup G`, `Iff.rfl`) —
+    replacing the `simpa [contCochainPost, …]` delta-unfolding and the direct destructuring/building of
+    submodule membership. Result: hidden `ours` = 0, `cts_delta` now needs only convention constants
+    (`Function.Exact`, `Set.range`, `Function.Injective`, `Function.Surjective`). No `set_option` marker
+    and no annotation needed. Verdicts recorded in `dashboard/definitions.json` (`api-lemma` ×3).
+  * The lemmas are private copies because their home,
+    `CFT/ProfiniteCohomology/ContinuousCochain.lean`, is already landed with **11 pre-existing hidden
+    `ours` seams**: editing it makes it a gate-changed file and fails the gate on those. Follow-up task
+    `tasks/port-profinitecohomology-contcochain-api.yaml` filed to upstream the lemmas and clean that
+    module. Not a blocker.
+  * Long proof: `cts_delta` ≈ 58 tactic lines → three-questions comment added above the theorem
+    (length necessary: two independent conclusions + an element-level chase; extraction done = the two
+    rfl-API lemmas, the rest already lives upstream in Part 7/Foundations; strategy linear, not circular).
+  * No `erw`, no `change`, no file-level options in the ported file.

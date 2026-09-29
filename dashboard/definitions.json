@@ -1,3 +1,42 @@
 {
- "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition."
+ "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition.",
+ "CFT.ProfiniteCohomology.contCochainPost": {
+  "verdict": "api-lemma",
+  "tried": [
+   {
+    "fix": "replace the `simpa [contCochainPost, LinearMap.restrict_apply, LinearMap.compLeft]` delta-unfolding in CFT.ProfiniteCup.cts_delta by the rfl-API lemma `contCochainPost_val : (contCochainPost f n x).val = f.hom ∘ x.val := rfl`",
+    "outcome": "worked: `contCochainPost`, `LinearMap.restrict`, `LinearMap.domRestrict`, `LinearMap.codRestrict`, `Submodule.subtype`, `LinearMap.compLeft` all left the load-bearing set of `cts_delta`",
+    "evidence": "seamcheck needs before: [Function.Exact, contCochainSubmodule, LinearMap.restrict, contCochainPost, LinearMap.domRestrict, Submodule.subtype, LinearMap.codRestrict, IsContinuousCochain, Set.range, Function.Injective, LinearMap.compLeft, Function.Surjective]; after: [Function.Exact, contCochainSubmodule, IsContinuousCochain, Set.range, Function.Injective, Function.Surjective]"
+   }
+  ],
+  "reason": "`contCochainPost` is `(f.hom.toLinearMap.compLeft _).restrict (contCochainPost_mem f n)`, a transparent `LinearMap.restrict` wrapper; its single intended unfolding point is the value equation `contCochainPost_val`, which is the API consumers should use. Fixed downstream with `rfl`-API lemmas rather than a tag: the defining module CFT/ProfiniteCohomology/ContinuousCochain.lean is already landed and carries 11 pre-existing hidden `ours` seams, so editing it would pull those into this task's gate run; the lemmas are therefore stated (privately) in the consumer module CFT/ProfiniteCup/ContinuousDelta.lean and should be moved verbatim into Part 7 when that module is cleaned (follow-up task port-profinitecohomology-contcochain-api).",
+  "task": "port-profinitecup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.contCochainSubmodule": {
+  "verdict": "api-lemma",
+  "tried": [
+   {
+    "fix": "replace the `obtain ⟨U, hcU, hvU⟩ := hdzcont` / `refine ⟨U, _, _⟩` destructuring and construction of submodule membership in CFT.ProfiniteCup.cts_delta by the rfl-API lemma `mem_contCochainSubmodule : f ∈ contCochainSubmodule M n ↔ ∃ U : OpenNormalSubgroup G, … := Iff.rfl`",
+    "outcome": "worked: `contCochainSubmodule` and `IsContinuousCochain` left the load-bearing set; `cts_delta` is now `convention`-only (Function.Exact / Set.range / Function.Injective / Function.Surjective), hidden `ours` = 0 for the module",
+    "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ProfiniteCup.ContinuousDelta: summary hidden_needs_ours 1 → 0; cts_delta needs [Function.Exact, Set.range, Function.Injective, Function.Surjective]"
+   }
+  ],
+  "reason": "`contCochainSubmodule M n` is a `Submodule.mk` whose carrier is `{f | IsContinuousCochain M f}`; membership is definitionally the continuity predicate, and that equivalence (`Iff.rfl`) is the API consumers should use instead of unfolding the structure. Fixed downstream with `rfl`-API lemmas rather than a tag: the defining module CFT/ProfiniteCohomology/ContinuousCochain.lean is already landed and carries 11 pre-existing hidden `ours` seams, so editing it would pull those into this task's gate run; the lemmas are therefore stated (privately) in the consumer module CFT/ProfiniteCup/ContinuousDelta.lean and should be moved verbatim into Part 7 when that module is cleaned (follow-up task port-profinitecohomology-contcochain-api).",
+  "task": "port-profinitecup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.IsContinuousCochain": {
+  "verdict": "api-lemma",
+  "tried": [
+   {
+    "fix": "same single lemma as `contCochainSubmodule`: `mem_contCochainSubmodule` spells the predicate out as the existential over `OpenNormalSubgroup G`, so consumers never delta-unfold `IsContinuousCochain`",
+    "outcome": "worked: removed from the load-bearing set of `cts_delta`",
+    "evidence": "seamcheck after the change: cts_delta needs [Function.Exact, Set.range, Function.Injective, Function.Surjective]; hidden_needs_ours 0"
+   }
+  ],
+  "reason": "`IsContinuousCochain M f` is a plain abbreviation of `∃ U : OpenNormalSubgroup G, (cosetwise constancy) ∧ (values fixed by U)` — a predicate wrapper whose intended unfolding point is the iff-rfl lemma. Fixed downstream with `rfl`-API lemmas rather than a tag: the defining module CFT/ProfiniteCohomology/ContinuousCochain.lean is already landed and carries 11 pre-existing hidden `ours` seams, so editing it would pull those into this task's gate run; the lemmas are therefore stated (privately) in the consumer module CFT/ProfiniteCup/ContinuousDelta.lean and should be moved verbatim into Part 7 when that module is cleaned (follow-up task port-profinitecohomology-contcochain-api).",
+  "task": "port-profinitecup-l01-1",
+  "date": "2026-09-29"
+ }
 }

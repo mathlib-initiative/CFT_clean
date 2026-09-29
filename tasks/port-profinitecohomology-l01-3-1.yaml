@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-l01-3-1
 title: "Tag the continuous-cochain wrappers implicit_reducible (removes 3 declared seams in FunctorLimit)"
 status: open
-priority: normal
+priority: default
 depends_on: []
 summary: "Put `attribute [implicit_reducible]` on `contCochain`, `contCochainComplex`, `contCochainSubmodule`, `IsContinuousCochain` (CFT/ProfiniteCohomology/ContinuousCochain.lean) and `IsDiscrete` (CFT/ProfiniteCohomology/FiniteLayers.lean), and remove the three declared seams they force in CFT/ProfiniteCohomology/FunctorLimit.lean."
 description: |

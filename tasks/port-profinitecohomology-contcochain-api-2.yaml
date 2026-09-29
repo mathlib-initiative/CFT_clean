@@ -1,0 +1,39 @@
+schema_version: "1"
+id: port-profinitecohomology-contcochain-api-2
+title: "Re-audit the landed modules for seams the gate's truncated `needs` list hid (seamcheck.py `needs[:12]`)"
+status: open
+priority: default
+depends_on: [port-profinitecohomology-contcochain-api]
+summary: >-
+  `dashboard/tools/seamcheck.py` used to serialise only the first 12 load-bearing constants of each
+  failing theorem (`"needs": r["needs"][:12]`), and `scripts/port_gate_check.py seams` classifies
+  `ours` vs `upstream` from exactly that field. Every seam whose load-bearing set had more than 12
+  constants and whose only `CFT.*` constant came after the 12th therefore passed rule 2 silently.
+  The truncation is fixed (task port-profinitecohomology-contcochain-api); this task re-runs
+  seamcheck over the modules that were gated while it was in place.
+description: |
+  Filed by `port-profinitecohomology-contcochain-api` after the reviewer found the gap.
+
+  **How it was found.** `CFT/ProfiniteCohomology/ContinuousCochain.lean`'s `cochainInflationMap_comp`
+  had a 14-element load-bearing set ending in `CFT.ProfiniteCohomology.fixedIncl`; the gate read the
+  12-element prefix and reported `hidden ours 0`, while seamcheck's own summary counters (which use
+  the full list) said `hidden_needs_ours: 1`. Reproduce on the pre-fix tree with
+  `lake env lean .lake/seamcheck/CFT.ProfiniteCohomology.ContinuousCochain.lean | grep cochainInflationMap_comp`.
+
+  **Fixed here.** `dashboard/tools/seamcheck.py` now serialises the full `needs` list (one line,
+  commented). The gate is sound again from this commit on; no gate output shrinks, some may grow.
+
+  **Work.**
+    * `python3 dashboard/tools/seamcheck.py --repo . --jobs 12 --out .lake/audit.json <all built modules>`
+      and list the theorems with `needs_ours` non-empty that are neither declared nor annotated
+      (the JSON's per-module `hidden_needs_ours` counter has always been computed from the full
+      list, so `dashboard/seams*.json` artefacts from earlier runs can be compared directly).
+    * For each hit: either fix at the definition (tag / API lemma) or declare + annotate with a
+      ledger verdict, in the module's own follow-up task — do **not** bulk-edit landed modules.
+    * A cheap first cut: `python3 - <<'EOF'` over the newest `dashboard/seams*.json`, selecting
+      modules whose `hidden_needs_ours > 0` while their `fails` rows show no `CFT.*` constant —
+      those are exactly the runs the truncation affected.
+notes: |
+  Created 2026-09-30 by port-profinitecohomology-contcochain-api (reviewer request: "report the
+  needs[:12] truncation upstream"). Not a blocker: the gate only checks changed files, so nothing
+  currently in flight regresses; this is an audit of what already landed.

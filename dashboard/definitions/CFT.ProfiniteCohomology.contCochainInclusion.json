@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contCochainInclusion",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (PORT_STANDARD §5: transparent wrapper), then rebuilt every dependent module",
+   "outcome": "removed the seam from `contCochainInflation_comp_inclusion`; full build stayed green",
+   "evidence": "seamcheck before/after on CFT.ProfiniteCohomology.ContinuousCochain: hidden_needs_ours 11 -> 1 with the tags alone; the residual was `cochainInflationMap_comp`, whose 14th load-bearing constant was `CFT.ProfiniteCohomology.fixedIncl` (missed by the port gate, which read the `needs[:12]` prefix that `dashboard/tools/seamcheck.py` serialised — now fixed to serialise the full list). hidden_needs_ours 11 -> 0 after the revision added the `fixedIncl_hom_toLinearMap` rewrite in `cochainInflationMap_comp`; declared `ours` 4 -> 0; full `lake build` green with the tags. Re-run: `python3 dashboard/tools/seamcheck.py --repo . CFT.ProfiniteCohomology.ContinuousCochain` -> `hidden_needs_ours: 0`."
+  }
+ ],
+ "reason": "`contCochainInclusion M` is the chain map whose components are the submodule inclusions `(contCochainSubmodule M n).subtype` — a structure literal over known maps.",
+ "task": "port-profinitecohomology-contcochain-api",
+ "date": "2026-09-29"
+}

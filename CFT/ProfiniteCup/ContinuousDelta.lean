@@ -48,29 +48,6 @@ namespace CFT.ProfiniteCup
 
 universe u
 
-/-- The intended unfolding point of `contCochainPost` (Part 7): postcomposition
-by `f` on continuous cochains is, on underlying cochains, `f.hom ∘ -`.  This is
-the `rfl`-API lemma consumers use instead of unfolding the `LinearMap.restrict`
-wrapper `contCochainPost` (see `dashboard/definitions.json`). -/
-private theorem contCochainPost_val {k G : Type u} [CommRing k] [Group G]
-    [TopologicalSpace G] {M N : Rep k G} (f : M ⟶ N) (n : ℕ)
-    (x : contCochainSubmodule M n) :
-    (contCochainPost f n x).val = f.hom ∘ x.val :=
-  rfl
-
-/-- The intended unfolding point of `contCochainSubmodule` / `IsContinuousCochain`
-(Part 7): membership in the submodule of continuous cochains *is* the existence
-of an open normal `U` making the cochain `Uⁿ`-invariant with `U`-fixed values.
-This is the `rfl`-API lemma consumers use instead of unfolding the two
-definitions (see `dashboard/definitions.json`). -/
-private theorem mem_contCochainSubmodule {k G : Type u} [CommRing k] [Group G]
-    [TopologicalSpace G] {M : Rep k G} {n : ℕ} {f : (Fin n → G) → M} :
-    f ∈ contCochainSubmodule M n ↔
-      ∃ U : OpenNormalSubgroup G,
-        (∀ σ u : Fin n → G, (∀ i, u i ∈ U) → f (σ * u) = f σ) ∧
-        (∀ (σ : Fin n → G) (g : G), g ∈ U → M.ρ g (f σ) = f σ) :=
-  Iff.rfl
-
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
   {X : ShortComplex (Rep k G)}
@@ -100,9 +77,9 @@ continuous cochains, `profinite-cohom:contCochainPost_surjective`). -/
 -- one `have` per step.  Lemma to extract / construction to fix? The reusable
 -- pieces are already upstream: `contCochainPost_surjective` and
 -- `contCoboundary_mem` (Part 7), `d_comp_cochain` and `groupCohomology.δ_apply`
--- (Foundations); the two remaining definitional steps are extracted above as the
--- `rfl`-API lemmas `contCochainPost_val` and `mem_contCochainSubmodule`, which
--- belong in Part 7 (follow-up task port-profinitecohomology-contcochain-api).
+-- (Foundations); the two remaining definitional steps go through the `rfl`-API
+-- lemmas `contCochainPost_val` and `mem_contCochainSubmodule`, which now live
+-- next to their definitions in Part 7 (`CFT/ProfiniteCohomology/ContinuousCochain.lean`).
 -- Strategy suboptimal or circular? No: the chase uses only surjectivity of `π`
 -- on continuous cochains (no exactness of `(-)^U`), and nothing below is used to
 -- prove `δ_apply`, so it is linear, not circular.

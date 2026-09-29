@@ -4322,5 +4322,30 @@
   "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
   "task": "port-cup-l02-1",
   "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.TateShapiroNegDeltaRHS::backward.isDefEq.respectTransparency=false::tateSh_comp_tateNegIsoHomology_delta_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.tateCohomologyIsoGroupHomology",
+   "CFT.Foundations.tateSh"
+  ],
+  "note": "Statement-level seam: the theorem composes `(tateSh K M i).hom ≫ (tateNegIsoHomology M i n _).hom`, and the codomain of `TateCohomology.δ hcoind (-(n+2))` matches the domain of `tateSh` only once the one-line wrappers `Foundations.tateSh := tateCohomologyCoindIso B n` and `Foundations.tateCohomologyIsoGroupHomology := (TateCohomology.isoGroupHomology m n hmn).app A` unfold. The proof side was fixed in this port: it now rewrites with the rfl API lemma `tateSh_eq_tateCohomologyCoindIso` and keeps `hNeg` in its own spelling, which removed the proof-term unfoldings; the residual need is carried by the statement, which the port may not change. Removing it requires `@[implicit_reducible]` at the two definitions in CFT/Foundations/{Shapiro,Tate}.lean (87 downstream modules) — filed as task port-profinitecohomology-l01-7-1; see dashboard/definitions/CFT.Foundations.tateSh.json.",
+  "task": "port-profinitecohomology-l01-7",
+  "date": "2026-09-29",
+  "tried": [
+   {
+    "definition": "CFT.Foundations.tateSh",
+    "fix": "consumer-side rfl API lemma (`tateSh_eq_tateCohomologyCoindIso`) + keeping `hNeg` and the `set`s at the native spelling, instead of `simp only [tateSh]` / `simp only [tateCohomologyIsoGroupHomology] at hNeg`; then, if that had sufficed, deleting the marker",
+    "outcome": "partial — all proof-term unfoldings went away and the module elaborates green without the flag, but seamcheck still reports this definition because the *statement* itself composes across the wrapper; the port may not restate it. The definition-level fix (@[implicit_reducible] at CFT/Foundations/Shapiro.lean:402, `tateSh H B n := tateCohomologyCoindIso B n`) is correct but out of this slab: 87 of 169 CFT modules are downstream, and touching those files pulls their own pre-port seams into the gate. Filed as task port-profinitecohomology-l01-7-1.",
+    "evidence": ".lake/seams6.json — tateSh_comp_tateNegIsoHomology_delta_square needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh'] after the API-lemma rewrite; reverse-import closure of CFT.Foundations.Tate = 87 modules"
+   },
+   {
+    "definition": "CFT.Foundations.tateCohomologyIsoGroupHomology",
+    "fix": "consumer-side rfl API lemma (`tateSh_eq_tateCohomologyCoindIso`) + keeping `hNeg` and the `set`s at the native spelling, instead of `simp only [tateSh]` / `simp only [tateCohomologyIsoGroupHomology] at hNeg`; then, if that had sufficed, deleting the marker",
+    "outcome": "partial — all proof-term unfoldings went away and the module elaborates green without the flag, but seamcheck still reports this definition because the *statement* itself composes across the wrapper; the port may not restate it. The definition-level fix (@[implicit_reducible] at CFT/Foundations/Tate.lean:96, `tateCohomologyIsoGroupHomology A m n hmn := (TateCohomology.isoGroupHomology m n hmn).app A`) is correct but out of this slab: 87 of 169 CFT modules are downstream, and touching those files pulls their own pre-port seams into the gate. Filed as task port-profinitecohomology-l01-7-1.",
+    "evidence": ".lake/seams6.json — tateSh_comp_tateNegIsoHomology_delta_square needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh'] after the API-lemma rewrite; reverse-import closure of CFT.Foundations.Tate = 87 modules"
+   }
+  ],
+  "reason": "Statement-level seam over two transparent Foundations wrappers; the proof side was cleaned, the statement is fixed by the prime directive, and the definition-level tags belong to a Foundations-scoped task (port-profinitecohomology-l01-7-1). Per-definition records: dashboard/definitions/CFT.Foundations.tateSh.json, dashboard/definitions/CFT.Foundations.tateCohomologyIsoGroupHomology.json."
  }
 }

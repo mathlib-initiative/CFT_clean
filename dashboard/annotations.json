@@ -4449,5 +4449,36 @@
   "note": "The proof bridges the `kLinearDualFunctor`/`Rep.ihom` spellings of the same map through the definitional API lemma `ihomPrecomp_hom`, so the only load-bearing definition of ours is `CFT.Foundations.ihomPrecomp` (`ihomPrecomp i V := (MonoidalClosed.pre i).app V`), verdict `api-lemma` in dashboard/definitions/CFT.Foundations.ihomPrecomp.json: the cleaner fix is `@[implicit_reducible]` on that definition, which is held up by the three pre-existing declared-but-unannotated `ours` seams of `CFT/Foundations/IhomShortExact.lean` (see task port-foundations-l02-1, §`ihomPrecomp`). Nothing left to repair at this consumer; the visible marker is the `change` step. Annotation added by the `needs[:12]` re-audit (port-profinitecohomology-contcochain-api-2): the truncated `needs` list had hidden the `CFT.*` entry, so rule 3 never asked for it.",
   "task": "port-profinitecohomology-contcochain-api-2",
   "date": "2026-09-30"
+ },
+ "CFT.Foundations.CoindHomDualityLeafAssembly::backward.isDefEq.respectTransparency=false::coindHomDualityLeaf": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.dualStandardComplexHomComplex",
+   "CFT.Foundations.freeDualTranspose",
+   "CFT.Foundations.resFreeIso",
+   "CFT.Foundations.resFreeLinearEquiv"
+  ],
+  "note": "The leaf equates two ~15-factor closed-form composites that live at different spellings of the same objects (`(csHomConnectData C).cochainComplex.X (-(n+1))` vs `Hom_K((std_K n)^∨, C)`, `res (X^∨)` vs `(res X)^∨`, `(barResolution k G).complex.X n` vs `free_G (Fin n → G)`).  With `backward.isDefEq.respectTransparency` at its default the very first step `rw [resBarToBarComponent]` already fails (\"Did not find an occurrence of the pattern\"), because the composite is typed through `(mapProjectiveResolution (barResolution k G)).complex.X n`.  PORT: the source's `maxHeartbeats 800000` and `backward.defeqAttrib.useBackward true` were both dropped (verified by rebuild), one of the three `erw`s became a plain `rw`, and the bridge read-off `crossConnectCochainMap_f_negSucc` is now a plain `rfl` API lemma (seam-free at `.implicit`).  `needs` lists the CFT constants in seamcheck's default-transparency unfold trace, NOT a minimised load-bearing set: leave-one-out minimisation aborts on this theorem with the kernel's `maximum recursion depth has been reached` (`captured: false` in .lake/seams2.json), so the gate does not budget it and no per-definition attempt could be aimed reliably.",
+  "task": "port-foundations-l04-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.ResBarComparisonLift::backward.isDefEq.respectTransparency=false::resBarToBarComponent_zero_comp_ε": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.freeDualTranspose",
+   "CFT.Foundations.resBarToBarComponent"
+  ],
+  "note": "Dualising the degree-`0` augmentation identity with `curry'_injective` leaves `rw [kLinearDualFunctor_map_resBarToBarComponent]`, whose pattern is stated at the `Rep.free k ↥K` spelling while the goal carries the `(mapProjectiveResolution (barResolution k G)).complex.X 0` spelling of the same object — only defeq (Mathlib's `Functor.mapProjectiveResolution` / `Rep.barResolution` must unfold).  Without the option the rewrite fails (\"Did not find an occurrence of the pattern\", CFT/Foundations/ResBarComparisonLift.lean:105); the same seam is already recorded on the `erw` inside `kLinearDualFunctor_map_resBarToBarComponent` (ResBarComparisonTranspose.lean).  `needs` is seamcheck's default-transparency unfold trace, not a minimised load-bearing set: minimisation aborts with the kernel's `maximum recursion depth has been reached` (`captured: false` in .lake/seams4.json), so the gate does not budget this theorem.",
+  "task": "port-foundations-l04-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.ResBarComparisonLift::upstream::curry'_comp_pre_app": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.MonoidalClosed.curry'"
+  ],
+  "note": "Naturality of the unit-transpose in the source.  The single load-bearing constant is Mathlib's `CategoryTheory.MonoidalClosed.curry'` (`curry' f = curry ((ρ_ _).hom ≫ f)`), which Mathlib does not tag `@[implicit_reducible]` and whose own `curry_pre_app` is stated on `curry`, so the `simp only [curry', curry_pre_app]` step has to unfold it.  No CFT definition is involved (`ours = []` in .lake/seams4.json); an upstream Mathlib design point, nothing to fix here.",
+  "task": "port-foundations-l04-1",
+  "date": "2026-09-30"
  }
 }

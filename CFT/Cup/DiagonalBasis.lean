@@ -501,14 +501,10 @@ lemma termIso_ofNat (n : ℕ) :
       = eqToIso (completeStandardComplex.X_ofNat k H n) ≪≫ Rep.standardComplex.xIso k H n :=
   rfl
 
--- PORT: declared seam (PORT_STANDARD.md rule 2). The statement transports `X.d (n+1) n`
--- through `termIso`, so it needs `X.X ↑n = (Rep.standardComplex k H).X n` — the `rfl`-equality
--- `completeStandardComplex.X_ofNat`, i.e. an unfolding of
--- `CFT.Foundations.completeStandardComplex`.
--- See dashboard/annotations.json and the `difficult` record for that definition in
--- dashboard/definitions.json (the `@[implicit_reducible]` fix is verified to work but needs
--- CFT/Foundations/TateCorRestrictedRelabel.lean cleaned first; task port-cup-l01-1-1).
-set_option backward.isDefEq.respectTransparency false in
+-- PORT: the `ours` seam of this proof is gone (task port-cup-l01-1-1): with
+-- `CFT.Foundations.completeStandardComplex` now `@[implicit_reducible]`, the load-bearing set is
+-- Mathlib's `Rep.standardComplex.xIso` alone, i.e. an `upstream` seam (PORT_STANDARD.md rule 4,
+-- annotated in dashboard/annotations.json); the declared marker is therefore removed (rule 6).
 /-- **Positive-degree differential on basis tuples.**  Transporting the
 differential `X.d (n+1) n` of the complete standard resolution through the
 unified term identification `termIso`, it acts on the permutation-module basis

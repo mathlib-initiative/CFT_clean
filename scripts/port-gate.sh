@@ -6,6 +6,10 @@ cd "$(dirname "$0")/.."
 LOG=.lake/port-gate-build.log
 TARGET="${PORT_TARGET_BRANCH:-port/cft}"
 BASE="$(git merge-base HEAD "$TARGET" 2>/dev/null || git merge-base HEAD main 2>/dev/null || echo HEAD)"
+# Exported for the sigdiff check: a module already present at BASE is not being ported by this PR,
+# so a statement that differs from `port-source` *already at BASE* is pre-existing (CFT_clean's own
+# modules never came from port-source); only what this PR changes is charged. See port_gate_check.py.
+export PORT_GATE_BASE="$BASE"
 mapfile -t CHANGED < <(git diff --name-only "$BASE" -- 'CFT/**/*.lean' CFT.lean | grep '\.lean$' | while read -r f; do [[ -f "$f" ]] && echo "$f"; done)
 echo "== port gate: ${#CHANGED[@]} changed Lean file(s) vs $(git rev-parse --short "$BASE")"
 

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.completeStandardComplexRestricted.coaugmentation",
+ "verdict": "tagged",
+ "wrapper": "`(Rep.resFunctor H.subtype).map (completeStandardComplex.coaugmentation k G)` — the functor image of a known map",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.completeStandardComplexRestricted.coaugmentation` (transparent wrapper: `(Rep.resFunctor H.subtype).map (completeStandardComplex.coaugmentation k G)` — the functor image of a known map).",
+   "outcome": "WORKS: `completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_negOne` and `d_zero_negOne_eq` no longer need it (seamcheck: residual empty).",
+   "evidence": "lake build (full, 3169 jobs): `Build completed successfully` with all five tags in place (.lake/worker-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper, tagged; the tag is the standard's own fix (PORT_STANDARD.md rule 3 / §5) and the full build stays green.",
+ "task": "port-cup-l01-1-1",
+ "date": "2026-09-30"
+}

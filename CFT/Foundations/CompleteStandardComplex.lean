@@ -54,6 +54,12 @@ chain complex of representations, obtained by gluing the positive half
 at the norm seam `∂₀ = ε ≫ μ`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — this is a transparent wrapper
+-- (`ChainComplex.ConnectData.chainComplex` of the known `completeStandardComplexConnectData k H`,
+-- itself already `@[implicit_reducible]` in `ChainComplexConnect.lean`), and the tag is what turns
+-- the `ours` seams on it (32 theorems in `CFT_clean`, plus `CFT.Cup.DiagonalBasis`) into
+-- Mathlib-grade ones. Verdict: dashboard/definitions/CFT.Foundations.completeStandardComplex.json.
+@[implicit_reducible]
 noncomputable def completeStandardComplex : ChainComplex (Rep k H) ℤ :=
   (completeStandardComplexConnectData k H).chainComplex
 

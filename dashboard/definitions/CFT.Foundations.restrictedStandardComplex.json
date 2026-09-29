@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.restrictedStandardComplex",
+ "verdict": "tagged",
+ "wrapper": "`((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (Rep.standardComplex k G)` — the image of Mathlib's standard complex under a functor composite",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.restrictedStandardComplex` (transparent wrapper: `((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (Rep.standardComplex k G)` — the image of Mathlib's standard complex under a functor composite).",
+   "outcome": "WORKS: `CFT.Foundations.CompleteResolutionInstancesRestricted.completeStandardComplexRestricted.free_finite` loses its last `ours` need (seamcheck .lake/seams4.json: residual empty).",
+   "evidence": "lake build (full, 3169 jobs): `Build completed successfully` with all five tags in place (.lake/worker-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper, tagged; the tag is the standard's own fix (PORT_STANDARD.md rule 3 / §5) and the full build stays green.",
+ "task": "port-cup-l01-1-1",
+ "date": "2026-09-30"
+}

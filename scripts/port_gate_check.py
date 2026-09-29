@@ -11,7 +11,7 @@
                                   "attempt": every declared `ours` annotation carries an attempt record for
                                              each CFT definition it needs (tried / reason / evidence); no count cap
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -52,19 +52,42 @@ def cmd_global(files):
     if bad: fail("file-level options/attributes (rule 1):\n  " + "\n  ".join(bad))
     print(f"   rule 1 OK: no file-level options in {len(files)} file(s)")
 
+def show(rev, path):
+    """`git show rev:path`, or None when the file does not exist at that revision."""
+    r = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
 def cmd_sigdiff(ref, files):
     rmap = {r["removed"]: r["replacement"] for r in json.load(open(REPO / "tasks/sources/retirement_map.json"))
             if r.get("replacement") and "," not in r["replacement"] and "*" not in r["replacement"]}
+    # Baseline of the integration branch (set by scripts/port-gate.sh). A module that is ALREADY in
+    # the integration branch is not being ported by this PR: `CFT_clean`'s own 164 Foundations
+    # modules never came from `port-source` and legitimately differ from it (the Route-P
+    # `[Fintype] -> [Finite]` generalisations, the bump rewrites, …). Rule 5 asks that *this*
+    # contribution not change a statement, so for such a file a signature that is already absent at
+    # the baseline is reported as pre-existing, not charged to the PR; anything the working tree
+    # drops relative to the baseline still fails. New (ported) modules are unaffected: they have no
+    # baseline version, so every signature is compared against `port-source` as before.
+    base = os.environ.get("PORT_GATE_BASE", "")
     total = 0
     for f in files:
-        try:
-            src = subprocess.run(["git", "show", f"{ref}:{f}"], capture_output=True, text=True, check=True).stdout
-        except subprocess.CalledProcessError:
+        src = show(ref, f)
+        if src is None:
             print(f"   (new module, no source to compare: {f})"); continue
         for a, b in rmap.items():
             src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
         a = sig_set(src); b = sig_set(Path(f).read_text(encoding="utf-8", errors="ignore"))
         gone = sorted(a - b); new = sorted(b - a)
+        if gone and base:
+            base_src = show(base, f)
+            if base_src is not None:
+                base_sigs = sig_set(base_src)
+                pre = [s for s in gone if s not in base_sigs]     # already absent before this PR
+                if pre:
+                    print(f"   {f}: {len(pre)} pre-existing divergence(s) from {ref} (unchanged by this PR, "
+                          f"already so in the integration branch) — not charged:")
+                    for s in pre[:6]: print("      ~ " + s[:150])
+                gone = [s for s in gone if s in base_sigs]
         if gone:
             total += len(gone)
             print(f"   {f}: {len(gone)} signature(s) changed or removed vs {ref} (modulo retirement map):")

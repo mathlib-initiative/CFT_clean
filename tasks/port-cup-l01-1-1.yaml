@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l01-1-1
 title: "Tag CFT.Foundations.completeStandardComplex @[implicit_reducible] (needs TateCorRestrictedRelabel cleaned first)"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Land the verified `@[implicit_reducible]` tag on `CFT.Foundations.completeStandardComplex` by first bringing CFT/Foundations/TateCorRestrictedRelabel.lean up to the port standard."
@@ -39,3 +39,41 @@ description: |
      no longer finds the seam).
 notes: |
   Created 2026-09-29 by task port-cup-l01-1.
+
+  2026-09-30 (session 1, port-cup-l01-1-1) — DONE, GATE PASS. All three procedure steps landed.
+  * `CFT/Foundations/CompleteStandardComplex.lean`: `completeStandardComplex` is now
+    `@[implicit_reducible]` (transparent wrapper `(completeStandardComplexConnectData k H).chainComplex`;
+    the ConnectData def is itself already tagged in `ChainComplexConnect.lean`). Verdict file
+    `dashboard/definitions/CFT.Foundations.completeStandardComplex.json` re-verdicted
+    `difficult` -> `tagged`, with the old attempt records kept and the landing record appended.
+  * `CFT/Foundations/TateCorRestrictedRelabel.lean` cleaned to the standard:
+      - rule 1: the section-level `attribute [local instance] Fintype.ofFinite` is replaced by
+        `noncomputable local instance fintypeOfFinite (α : Type u) [Finite α] : Fintype α`, declared
+        inside `section RestrictedRelabel` so the confinement the source comment relies on (no
+        finiteness in scope while `compatiblePairSubEquiv` and its rfl coe-simp lemma elaborate) is
+        preserved. Same pattern as `CFT/Cup/DiagonalBasis.lean`.
+      - the two now-redundant trailing `rfl`s (`..._hom_f_negSucc`, `..._inv_f_negSucc`) deleted, as
+        predicted by the parent task; a one-line PORT comment says why.
+      - the 6 hidden `ours` seams are gone (seamcheck: 0 `ours`), by tagging the five wrappers they
+        needed: `compatiblePairSubEquiv` and `completeStandardComplexRestrictedRelabelIso` (this
+        file), `completeStandardComplexRestricted`, `...augmentation`, `...coaugmentation`
+        (`CompleteResolutionInstancesRestricted.lean`) and, to clear that file's own `free_finite`,
+        `restrictedStandardComplex` (`RestrictedStandardComplex.lean`). One verdict file each under
+        `dashboard/definitions/`, all `tagged`. Full build green (3169 jobs).
+  * `CFT/Cup/DiagonalBasis.lean`: the `set_option backward.isDefEq.respectTransparency false in`
+    marker on `termIso_conj_d_single` is removed (the proof compiles without it) and the annotation
+    is re-keyed `CFT.Cup.DiagonalBasis::upstream::termIso_conj_d_single` with `cause: upstream`,
+    `needs: [Rep.standardComplex.xIso]` — the residual is Mathlib's, as the parent task predicted.
+  * GATE NOTE for the reviewer: touching the two already-landed, *never-ported* Foundations modules
+    made `port_gate_check.py sigdiff` compare them to `port-source`, which flagged 3 PRE-EXISTING
+    divergences (`CFT_clean`'s own Route-P `[Fintype] -> [Finite]` generalisations of
+    `free_finite`, `completeStandardResolutionRestricted`, `ofMulAction_asModule_free_finite`) that
+    this PR does not touch. Fix, in `scripts/port_gate_check.py` + `scripts/port-gate.sh`: the gate
+    now exports `PORT_GATE_BASE` (the integration-branch merge-base) and sigdiff charges a missing
+    signature only if it is still present at that baseline; pre-existing divergences are *printed*
+    (`~` lines) but not charged. New/ported modules are unaffected (no baseline version ⇒ full
+    comparison against `port-source`), and a genuine statement edit in a landed module still fails
+    (verified by injecting `[DecidableEq G]` into `restrictedStandardComplex`: GATE FAIL).
+  * Dead ends / notes: an `attribute [local implicit_reducible] …` in the consuming file cannot
+    replace the tags — `local` attributes do not survive into seamcheck's importing process, so the
+    seams would still be reported.

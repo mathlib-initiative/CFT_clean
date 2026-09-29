@@ -4220,13 +4220,24 @@
   "note": "`bilinDescFun` is defined by choosing common-index representatives (`(exists_common_rep hF hF' x x').choose`), and `bilinDescFun_eq` is exactly its characterisation lemma: proving it means unfolding the choice, so the seam is at the definition's intended unfolding point and cannot be removed here. All consumers (`bilinDesc`, `bilinDesc_ι`) go through `bilinDescFun_eq` and pass at .implicit transparency (seamcheck: 6 ok / 1 fail, this theorem). A `@[implicit_reducible]` tag on `bilinDescFun` was measured to clear the seam (7 ok / 0 fail, module green) but was not taken: the definition is a Classical-choice construction, not a transparent wrapper, so tagging would expose `Exists.choose` terms to every downstream defeq check. Ledger verdict: api-lemma.",
   "task": "port-profinitecohomology-l01-1"
  },
- "CFT.Cup.DiagonalBasis::backward.isDefEq.respectTransparency=false::termIso_conj_d_single": {
-  "cause": "construction",
+ "CFT.Cup.DiagonalBasis::upstream::termIso_conj_d_single": {
+  "cause": "upstream",
   "needs": [
-   "CFT.Foundations.completeStandardComplex"
+   "Rep.standardComplex.xIso"
   ],
-  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs `X.X ↑n = (Rep.standardComplex k H).X n` — the `rfl`-lemma `completeStandardComplex.X_ofNat`/`d_ofNat`, i.e. an unfolding of `completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already uses the API lemma `d_ofNat` instead of a bare `rfl`; the remaining seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`: verified to clear this seam (residual becomes Mathlib's `Rep.standardComplex.xIso`) but it needs CFT/Foundations/TateCorRestrictedRelabel.lean cleaned to the standard first — see the `difficult` record in dashboard/definitions.json and task port-cup-l01-1-1.",
-  "task": "port-cup-l01-1",
-  "date": "2026-09-29"
+  "note": "Former `construction` seam on `CFT.Foundations.completeStandardComplex`, resolved: that definition is now `@[implicit_reducible]` (task port-cup-l01-1-1, verdict dashboard/definitions/CFT.Foundations.completeStandardComplex.json = tagged). The declared `set_option backward.isDefEq.respectTransparency false in` marker was removed (rule 6 — the proof compiles without it); what is left is Mathlib's design point `Rep.standardComplex.xIso`, whose `Iso.refl`-style identification of `(Rep.standardComplex k G).X n` with the permutation module `Rep.ofMulAction k G (Fin (n+1) -> G)` is not `implicit_reducible` upstream, so any theorem transporting the differential along it unfolds it. Roadmap material for a Mathlib PR, not budgeted (PORT_STANDARD.md rule 4).",
+  "task": "port-cup-l01-1-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.RestrictedStandardComplex::upstream::ofMulAction_asModule_free_finite": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.curryLinearEquiv",
+   "Finsupp.curryEquiv",
+   "Finsupp.curryAddEquiv"
+  ],
+  "note": "Declared by the `change h⁻¹ • (Quotient.mk'' y : Ω).out = y` step. Load-bearing set after this PR's `@[implicit_reducible]` tags contains no CFT definition: what must unfold is Mathlib's `Finsupp.curryLinearEquiv` tower (`curryLinearEquiv` → `curryEquiv` → `curryAddEquiv`), used to move between `(Ω →₀ Γ →₀ k)` and `(Ω × Γ →₀ k)` — none of them is `implicit_reducible` upstream. Roadmap material for a Mathlib PR, not budgeted (PORT_STANDARD.md rule 4). Recorded while this module was changed by task port-cup-l01-1-1 (tag on `restrictedStandardComplex`).",
+  "task": "port-cup-l01-1-1",
+  "date": "2026-09-30"
  }
 }

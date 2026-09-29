@@ -113,3 +113,12 @@ notes: |
   the key promoted to a `"definition"` field). No Lean changed in the merge;
   `scripts/port_gate_check.py` auto-merged cleanly. Full `lake build` green (2938 jobs),
   `scripts/port-gate.sh` → GATE PASS (hidden ours 0, declared ours 1).
+
+  2026-09-29 (session 3, merge-race re-check): the reported conflict
+  (`dashboard/definitions.json`, `scripts/port_gate_check.py`) was against this branch's
+  pre-merge head 5f7d7ea and is already resolved by 06a93518 — `port/cft` (09fa1d20b) is now an
+  ancestor of this branch, so the integration merge is a fast-forward. Nothing further to
+  resolve; no conflict markers anywhere in the tree. Re-verified at HEAD: full `lake build`
+  green (2938 jobs) and `scripts/port-gate.sh` → GATE PASS (sorry census 2 licensed / baseline 7,
+  rule 1 OK, 0 linter warnings, statements preserved in both files, hidden ours 0,
+  declared ours 1).

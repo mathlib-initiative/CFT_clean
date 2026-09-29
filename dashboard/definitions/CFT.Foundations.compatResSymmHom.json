@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.compatResSymmHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] compatLinearEquivCohom compatResSymmHom cochainsMapOfCompatiblePair` in CFT/Foundations/CohomologyGroupIso.lean, placed after `cochainsMapOfCompatiblePair` (line 91) so the tag is in scope for the consuming instance `cochainsMapOfCompatiblePair_f_isIso` below it",
+   "outcome": "works. `compatResSymmHom` is a transparent wrapper: `Rep.homEquiv.symm` of `φ.inv.hom.toLinearMap` viewed as an intertwining map, the only side goal being the `Prop` that it intertwines `(Rep.res e.symm A).ρ` with `B.ρ`. It hides no construction, choice or limit, so the tag is the correct fix (PORT_STANDARD.md §3 rule 3). Tagged alongside the two wrappers it composes with, which the same seam needed.",
+   "evidence": "lake build CFT.Foundations.CohomologyGroupIso → green, 0 warnings. lake build CFT.ProfiniteCohomology.ContinuousInfResDiagram → green after deleting the `set_option backward.isDefEq.respectTransparency false in` marker above `inf_comp_layerInfResLeftIso_inv`. seamcheck --repo . CFT.Foundations.CohomologyGroupIso → hidden_needs_ours 0 (the pre-existing hidden fail `cochainsMapOfCompatiblePair_f_isIso` survives but its `needs` are now Mathlib-only: Rep.homEquiv, LinearEquiv.ofLinearMap, LinearEquiv.funCongrLeft, LinearEquiv.piCongrRight, Equiv.piCongrRight, LinearMap.compLeft, LinearMap.intertwiningMap_of_isIntertwiningMap, Pi.map, MulEquiv.toMonoidHom — i.e. upstream, no CFT.* need left). seamcheck on CFT.ProfiniteCohomology.ContinuousInfResDiagram → `inf_comp_layerInfResLeftIso_inv` needs no CFT.* definition any more (needs: QuotientGroup.map, LinearMap.ofClass, Rep.homEquiv, MonoidHom.mk', Quotient.liftOn', Representation.IntertwiningMap.comp, QuotientGroup.lift, Rep.mkIso, Quotient.mk, Submodule.inclusion, MulEquiv.toMonoidHom, Representation.Equiv.mk), so its `ours` seam and its annotation key are gone; hidden_needs_ours 0 for the module."
+  },
+  {
+   "fix": "(earlier session, superseded) assumed the tag was unlandable because editing this already-landed file would put it into the gate's changed set and fail rule 5 sigdiff vs port-source",
+   "outcome": "the premise was wrong, recorded here so the dead end is not repeated. The four-file sigdiff run that produced the '52 statements differ' figure lumped this file together with InflationRestriction.lean (37), ChangeOfGroup.lean (9) and FiniteLayers.lean (1); run per file, as the gate actually does, CohomologyGroupIso.lean is clean, so the tag was landable all along.",
+   "evidence": "python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/CohomologyGroupIso.lean → 'rule 5 OK: statements preserved in 1 file(s)'"
+  }
+ ],
+ "reason": "Seam removed at the definition. The tag is honest: the definition is `Rep.homEquiv.symm` applied to `φ.inv.hom.toLinearMap.intertwiningMap_of_isIntertwiningMap`, a relabel of an existing morphism with a `Prop`-only side condition, and its own rfl API lemma `compatResSymmHom_hom_toLinearMap` witnesses that the carrier map is literally `φ.inv.hom.toLinearMap`. The verdicts for CFT.Foundations.compatLinearEquivCohom and CFT.Foundations.cochainsMapOfCompatiblePair record the two definitions tagged with it.",
+ "task": "port-profinitecohomology-l01-2",
+ "date": "2026-10-01"
+}

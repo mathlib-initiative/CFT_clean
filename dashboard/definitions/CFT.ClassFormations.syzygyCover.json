@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.syzygyCover",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed: `syzygyCover_ι_single` (the only consumer that had to unfold it) now typechecks at `.implicit` transparency; seamcheck `hidden_needs_ours` for CFT.ClassFormations.RelativeTNSyzygy went 1 -> 0 and the full build stays green",
+   "evidence": "CFT/ClassFormations/RelativeTNSyzygy.lean: `@[implicit_reducible] noncomputable def syzygyCover`; seamcheck .lake/seams.json: fails for syzygyCover_ι_single disappeared"
+  }
+ ],
+ "reason": "Transparent wrapper: `Limits.biproduct.desc fun i => Rep.leftRegularHom A (x i)` — one Mathlib combinator applied to known maps, with no API of its own (PORT_STANDARD.md §5 allows tagging such wrappers; the reviewer confirms).",
+ "task": "port-classformations-l02-2",
+ "date": "2026-09-29"
+}

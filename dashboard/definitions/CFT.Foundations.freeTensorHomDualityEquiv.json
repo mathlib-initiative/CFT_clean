@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.freeTensorHomDualityEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (transparent wrapper: `coinvariantsTensorFreeLEquiv ≪≫ₗ linearEquivFunOnFinite ≪≫ₗ freeLiftLEquiv.symm ≪≫ₗ Linear.homCongr`, four Mathlib LinearEquivs composed, no data of its own)",
+   "outcome": "tagged; `lake build CFT.Foundations.FreeTensorHomDualityNaturality` green and the definition disappeared from every seamcheck `needs` set in the module",
+   "evidence": "seamcheck before: freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual needs […, CFT.Foundations.freeTensorHomDualityEquiv, …]; after: no CFT.* in any `needs` (.lake/seams.json vs .lake/seams2.json; summary hidden_needs_ours 0 in both, declared ours 2 → 0)"
+  }
+ ],
+ "reason": "Composite of Mathlib linear equivalences; tagging is the intended fix (PORT_STANDARD.md §5 'iso relabels / composites'). Applied as a file-local `attribute [implicit_reducible] …` line next to the definition rather than an `@[implicit_reducible]` prefix, because scripts/port_gate_check.py sigdiff reads the attribute prefix as part of the signature and would report a (nonexistent) statement change.",
+ "task": "port-foundations-l01-1",
+ "date": "2026-09-29"
+}

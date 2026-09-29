@@ -90,6 +90,24 @@ noncomputable def cochainsMapOfCompatiblePair (e : H₁ ≃* H₂) {A : Rep k H�
     inhomogeneousCochains A ⟶ inhomogeneousCochains B :=
   groupCohomology.cochainsMap e.symm.toMonoidHom (compatResSymmHom e φ)
 
+/-! ### Transparency of the compatible-pair wrappers
+
+The three definitions above are transparent wrappers around known maps:
+`compatLinearEquivCohom` is `LinearEquiv.ofLinearMap` of `φ.inv`/`φ.hom` (the two side goals are
+`Prop`s), `compatResSymmHom` is `Rep.homEquiv.symm` of that same `φ.inv` viewed as an intertwining
+map (again only a `Prop` side goal), and `cochainsMapOfCompatiblePair` is the composite
+`groupCohomology.cochainsMap e.symm.toMonoidHom (compatResSymmHom e φ)`. None of them hides a
+construction, a choice or a limit, so they are declared `implicit_reducible`: proofs about them
+then typecheck at `.implicit` transparency and the `ours` seams they would otherwise create
+disappear (PORT_STANDARD.md §3 rule 3, `verdict: tagged` in
+`dashboard/definitions/<Fully.Qualified.Name>.json`).
+
+The tag belongs here rather than at the consumers: it clears the seam in
+`cochainsMapOfCompatiblePair_f_isIso` just below, and the one in
+`CFT.ProfiniteCohomology.ContinuousInfResDiagram.inf_comp_layerInfResLeftIso_inv`. -/
+attribute [implicit_reducible]
+  compatLinearEquivCohom compatResSymmHom cochainsMapOfCompatiblePair
+
 /-- Each component of `cochainsMapOfCompatiblePair` is an isomorphism: it reindexes
 functions on `H₁ⁿ` along the bijection `e.symm` and applies the linear
 equivalence `compatLinearEquivCohom e φ` in the coefficient. -/

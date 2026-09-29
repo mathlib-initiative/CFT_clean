@@ -1,0 +1,72 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-4-1
+title: "Cut the seamcheck cost of CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES (upstream seam in coinvariantsTensor_flip_free_preservesFiniteLimits)"
+status: open
+priority: default
+depends_on:
+  - port-profinitecohomology-l01-4
+summary: "`dashboard/tools/seamcheck.py` needs ~8 min on this one module (leave-one-out minimisation of a 12-constant upstream seam), which makes `scripts/port-gate.sh` exceed the orchestrator's wall-clock budget. Remove the seam (or shrink its load-bearing set) so the module checks in seconds."
+description: |
+  ## Symptom
+  `bash scripts/port-gate.sh` on a worktree that touches
+  `CFT/ProfiniteCohomology/HomologyRestrictionShapiroMidSES.lean` is killed with
+  `GATE FAIL: seamcheck did not run` + `Terminated`: the seamcheck subprocess is still running when
+  the harness's wall-clock limit expires.  Measured on an unloaded machine (2026-09-29):
+
+    * all 6 modules of `port-profinitecohomology-l01-4`, `--jobs 6`: 383 s (exit 0, GATE PASS)
+    * `HomologyRestrictionShapiroMidSES` alone, `--jobs 1`: 478 s
+    * of that, ~2 s is `import` + the `.implicit` pass; the rest is the `FAIL` post-processing of
+      `coinvariantsTensor_flip_free_preservesFiniteLimits`: one `.default` recording pass plus a
+      leave-one-out `minimise` loop over its 12-element load-bearing set, each iteration a *failing*
+      `.implicit` re-check that burns most of its 200000-heartbeat budget (~35 s per constant).
+
+  Nothing in the module violates the standard: every seam there is `upstream` (load-bearing set is
+  pure Mathlib: `LinearMap.mk₂/mk₂'/mk₂'ₛₗ/compr₂/restrictScalars`, `TensorProduct.mk`,
+  `MonoidAlgebra.lsingle/coeffEquiv/coeffAddEquiv`, `AddEquiv.linearEquiv`, `Equiv.addEquiv`,
+  `Finsupp.singleAddHom`), hidden `ours` = 0.  The cost is proportional to the size of that set, so
+  any reduction helps linearly; removing the seam entirely makes the module check in ~2 s.
+
+  ## What to do
+  Make `coinvariantsTensor_flip_free_preservesFiniteLimits` (and, if cheap,
+  `coinvariantsTensor_flip_projective_preservesFiniteLimits`, load-bearing set `[Function.Surjective]`)
+  pass at `.implicit`, without changing any statement.  A partial attempt (2026-09-29, session
+  `port-profinitecohomology-l01-4`, reverted because it was not finished and did not yet pay off) got
+  four layers deep; the recipe below builds green and removes two of the three `erw`s, and is a
+  reasonable starting point:
+
+    * `simp only [Functor.comp_map, LinearEquiv.toModuleIso_hom]` *before* `apply coinvariantsTensor_hom_ext`
+      (rewriting these two under the `compr₂` argument is what forces `LinearMap.compr₂.congr_simp`
+      to be checked at a type that only matches after unfolding);
+    * `refine LinearMap.ext fun a => LinearMap.ext fun y => ?_` then
+      `simp only [LinearMap.compr₂_apply, TensorProduct.mk_apply]`, then
+      `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` (`rw [ModuleCat.comp_apply]` is itself a seam),
+      then `simp only [ConcreteCategory.hom_ofHom, Rep.coinvariantsFunctor_map_hom, Functor.flip_obj_obj,
+      Functor.flip_obj_map, MonoidalCategory.curriedTensor_obj_obj, MonoidalCategory.curriedTensor_map_app,
+      Rep.tensor_ρ]` — with `Rep.tensor_ρ` in the set, `rw [Representation.Coinvariants.map_mk,
+      Rep.hom_whiskerRight, Representation.IntertwiningMap.rTensor_apply]` all succeed as plain `rw`
+      (the source needed `erw` for them);
+    * reduce `y` with `induction y using Finsupp.induction_linear` / `induction b using
+      MonoidAlgebra.induction_linear` instead of `Finsupp.lhom_ext'` + `MonoidAlgebra.lhom_ext'`
+      (this removes `lsingle`, `coeffEquiv`, `coeffAddEquiv`, `singleAddHom`, `AddEquiv.linearEquiv`,
+      `Equiv.addEquiv` from the load-bearing set); in the `zero`/`add` cases use
+      `simp only [Finsupp.single_zero, Finsupp.single_add, TensorProduct.tmul_zero,
+      TensorProduct.tmul_add, map_zero, map_add, ...]` — a bare `simp` closes them through
+      `LinearEquiv.trans`, which is another seam;
+    * the generator case still needs `erw [coinvariantsTensorFreeFinsupp_apply_gen …]`: the goal's
+      element sits in the carrier of a functor object (`↑((tensorRight (Rep.free k S α) ⋙
+      coinvariantsFunctor k S).obj Y)`) while the helper lemma is stated for `Coinvariants (Y ⊗ free).ρ`;
+      bridging them needs `Rep.coinvariantsFunctor` / `ModuleCat` defs to unfold.  Suggested finish:
+      a tiny `private lemma … := rfl` that states exactly that bridge (a small proof term is cheap for
+      the checker and is skipped by the gate's `RFL` rule), then `rw` with it in the main proof.
+
+  ## Verify
+  `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/sms.json
+  CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES` must finish in well under a minute, and
+  `bash scripts/port-gate.sh` must print GATE PASS.  Update
+  `dashboard/annotations.json` (key `CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES::erw::
+  coinvariantsTensor_flip_free_preservesFiniteLimits`): drop it if the seam is gone, otherwise
+  re-measure its `needs`.
+notes: |
+  Filed 2026-09-29 by the revision session of `port-profinitecohomology-l01-4` after the orchestrator's
+  gate run was killed mid-seamcheck.  The six modules themselves are green, statement-identical to
+  `port-source` and gate-clean when the gate is allowed to finish (383 s, GATE PASS).

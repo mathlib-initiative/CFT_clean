@@ -1,0 +1,74 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-2-3
+title: "seamcheck: `set_option backward…` markers are mostly invisible, and any `change`/`erw` in a proof counts as a declaration"
+status: complete
+priority: default
+depends_on: []
+summary: >
+  `dashboard/tools/seamcheck.py:source_markers` decides `declared` from three flags. Two of them are
+  wrong in opposite directions: `marker_core` almost never fires on a real
+  `set_option backward.isDefEq.respectTransparency false in` marker (the regex is anchored with `^` and
+  searched **without** `re.MULTILINE` over a 3-line window, so the marker is only seen when it sits
+  *exactly* three lines above the `theorem` line), while `marker_change`/`marker_erw` fire on any proof
+  whose body happens to contain a `change` tactic or the substring `erw` — so unmarked seams are silently
+  classified as declared. Both directions were measured on
+  `CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean`.
+description: |
+  ## Evidence (2026-09-30, worker of port-profinitecohomology-l01-2, session 2)
+
+  `dashboard/tools/seamcheck.py`:
+
+  ```python
+  CORE_OPT_RE = re.compile(r"^\s*set_option\s+((?:backward|maxHeartbeats|synthInstance|maxRecDepth)[\w.]*)\s+\S+(\s+in\b)?")
+  ...
+  above = "\n".join(lines[max(0, d["start"] - 3):d["start"]])
+  "marker_core":   bool(CORE_OPT_RE.search(above) or CORE_OPT_RE.search(body)),
+  "marker_change": bool(re.search(r"^\s*change\b", body, re.M)),
+  ```
+
+  `CORE_OPT_RE` has no `re.MULTILINE`, so `^` only matches at the start of the joined string: a marker is
+  detected only when it is the *first* of the three lines above the declaration. A marker separated from
+  the `theorem` line by a one-line docstring (the natural layout — Lean requires `set_option … in` **above**
+  the docstring) is not seen. The `body` search can never fire either: `body` starts at the declaration line.
+
+  Measured in `CFT.ProfiniteCohomology.ContinuousInfResDiagram` (4 genuinely marked + annotated seams):
+
+  | theorem | marker line | decl line | `marker_core` | classified `declared` by |
+  |---|---|---|---|---|
+  | `inflationMap_comp_res` | 694 | 696 | **False** | nothing → reported as a hidden seam (gate FAIL) |
+  | `layerInfResRawInfl_conjEndo_naturality` | 281 | 289 | False | `change` in the proof body |
+  | `inf_comp_layerInfResLeftIso_inv` | 529 | 543 | False | `change` in the proof body |
+  | `inf_resToInvariantsHigher_zero` | 571 | 580 | False | `change` in the proof body |
+
+  So the gate currently passes those three for the wrong reason, and failed the fourth only because its
+  docstring is one line long. The port worker's workaround (landed in
+  `CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean`) was to split the docstring in two so that the
+  marker lands exactly three lines above the `theorem` line, with a comment saying why — a source contortion
+  that should not be the standard.
+
+  Three further declarations in the same module (`layerInfResRightMap_refl`, `layerInfResRightMap_comp`,
+  `V_invariants_mem_Q`) are classified `declared` purely because their proofs use `change`, while carrying
+  no marker at all. Here it is harmless — their `needs` are Mathlib-only, so `port_gate_check.py seams`
+  skips them anyway — but nothing in the checker makes that a coincidence: a `change`-using proof that
+  unfolds one of *our* definitions is accepted as declared with no marker on it.
+
+  ## Scope
+  1. `marker_core`: search the marker with `re.MULTILINE`, and walk *upwards* over the declaration's
+     attached docstring/comment block (`/-- … -/`, `--`, `@[…]`, `omit … in`, `variable`-free lines) instead
+     of a fixed 3-line window, so the marker is found wherever Lean accepts it.
+  2. `marker_change` / `marker_erw`: these are not declarations of a transparency seam. Either drop them
+     from the `declared` disjunction (`erw` has its own rule) or report them in a separate field. Expect this
+     to turn some currently-`declared` seams into hidden ones across already-landed chunks — run
+     `dashboard/tools/seamcheck.py` over the whole repository first and file the fallout per chunk before
+     flipping the gate, so no worker's green module goes red without warning.
+  3. Once (1) lands, the docstring split in `ContinuousInfResDiagram.lean` (and its explanatory comment)
+     can be reverted.
+notes: |
+  2026-09-30 01:15 (operator): FIXED in dashboard/tools/seamcheck.py on port/cft — CORE_OPT_RE is MULTILINE, a marker is
+  searched in the declaration's whole preamble (docstring, comments, attributes, further `… in` lines) and in its own
+  body only (never the next declaration's preamble); `declared` = core marker only, `erw`/`change` no longer declare.
+  Verified on CFT.ProfiniteCohomology.ContinuousInfResDiagram (the one remaining marker, line 572, is detected; the
+  `change`-only theorems are now hidden). If you are the worker of worktree_000039 rebasing: keep the port/cft versions of
+  seamcheck.py and this file, add any further findings to the notes, and report complete.
+  Filed 2026-09-30 by the worker of port-profinitecohomology-l01-2 (session 2). The gate is green in that
+  worktree with the workaround in place; this task is about the checker, not about that module.

@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.Foundations.IsInduced",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "tag `@[implicit_reducible]` on `CFT.Foundations.IsInduced` in CFT/Foundations/Induced.lean (the fix PORT_STANDARD.md §2 names for this definition)",
+   "outcome": "not landed here: editing that already-landed module pulls it into the port gate's changed-file set, where 5 further pre-existing hidden `ours` seams survive on definitions that each need their own attempt (indRep, indMap, ihomIndRightEquiv, tateH0Norm) — rules 2/3 would fail for this contribution. Left as a scheduled cleanup of CFT/Foundations/Induced.lean (tag IsInduced + verdicts for those 4 definitions), which also clears 12 seams inside Induced.lean itself.",
+   "evidence": "seamcheck CFT.Foundations.Induced (unmodified, this worktree): ok 28 / fail 26, 17 hidden `ours`, of which 12 need CFT.Foundations.IsInduced (isZero_tateCohomology_of_isInduced, isZero_groupCohomology_of_isInduced, isInduced_biprod, IsInduced.of_iso, …) and 5 need indRep / indMap / ihomIndRightEquiv / tateH0Norm"
+  },
+  {
+   "fix": "give the definition the API lemma its consumers should use: `isInduced_iff_exists_iso_ind : IsInduced M ↔ ∃ A, Nonempty (M ≅ ind A) := Iff.rfl`, and destructure through it",
+   "outcome": "seam removed from the consumer: `finite_tateCohomology_fixedRep_ihom_of_isInduced` (CFT/ClassFormations/RelativeTNCoinduced.lean) no longer unfolds IsInduced; the lemma itself is `Iff.rfl`, i.e. the definition's intended unfolding point (PORT_STANDARD §1, `rfl-api` bucket)",
+   "evidence": "seamcheck CFT.ClassFormations.RelativeTNCoinduced: before = FAIL with needs ['Rep.quotientToInvariantsFunctor', 'CFT.Foundations.IsInduced']; after = needs ['Rep.quotientToInvariantsFunctor'] only (Mathlib)"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.IsInduced` (the definition-side fix scheduled by the first two attempts and by PORT_STANDARD.md §2); the `Iff.rfl` API lemma `isInduced_iff_exists_iso_ind` stays in CFT/ClassFormations/RelativeTNCoinduced.lean where port-source states it (moving it next to the definition deletes a port-source signature from that file and fails rule 5, which diffs signatures per file — measured: PORT GATE FAIL on RelativeTNCoinduced.lean, revision session 2026-09-29)",
+   "outcome": "landed: `IsInduced M : Prop := ∃ A, Nonempty (M ≅ ind A)` is a one-line `∃` wrapper with no data, so the tag only lets the kernel see the existential it abbreviates.  11 of the 17 hidden `ours` seams of CFT/Foundations/Induced.lean disappeared at once (isZero_{groupCohomology,groupHomology,tateCohomology}_of_isInduced, isInduced_biprod, isInduced_of_coprod, IsInduced.of_iso, isInduced_ihom_of_isInduced_left, …); full `lake build` green (3300 jobs), no downstream breakage.",
+   "evidence": "seamcheck CFT.Foundations.Induced: before ok 28 / fail 26, hidden_needs_ours 17; after the tag ok 33 / fail 22, hidden_needs_ours 6 (only indRep/indMap/tateH0Norm/ihomIndRightEquiv left)."
+  }
+ ],
+ "reason": "`IsInduced M : Prop := ∃ A, Nonempty (M ≅ ind A)` is a transparent one-line wrapper: tagging it `@[implicit_reducible]` removes the seam at the definition for every consumer; the `Iff.rfl` characterisation `isInduced_iff_exists_iso_ind` remains the named API at its port-source location (a comment next to the definition points to it). Superseded verdict: `api-lemma` (port-classformations-l01-2), kept in `tried` above.",
+ "task": "port-classformations-l01-2-1 (supersedes port-classformations-l01-2)",
+ "date": "2026-09-29"
+}

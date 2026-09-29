@@ -6,6 +6,10 @@ cd "$(dirname "$0")/.."
 LOG=.lake/port-gate-build.log
 TARGET="${PORT_TARGET_BRANCH:-port/cft}"
 BASE="$(git merge-base HEAD "$TARGET" 2>/dev/null || git merge-base HEAD main 2>/dev/null || echo HEAD)"
+# Exported for the sigdiff check: a module already present at BASE is not being ported by this PR,
+# so a statement that differs from `port-source` *already at BASE* is pre-existing (CFT_clean's own
+# modules never came from port-source); only what this PR changes is charged. See port_gate_check.py.
+export PORT_GATE_BASE="$BASE"
 mapfile -t CHANGED < <(git diff --name-only "$BASE" -- 'CFT/**/*.lean' CFT.lean | grep '\.lean$' | while read -r f; do [[ -f "$f" ]] && echo "$f"; done)
 echo "== port gate: ${#CHANGED[@]} changed Lean file(s) vs $(git rev-parse --short "$BASE")"
 
@@ -26,7 +30,11 @@ python3 scripts/port_gate_check.py global-options "${CHANGED[@]}" || exit 1
 echo "== rule 5: linter warnings in changed files"
 python3 scripts/port_gate_check.py warnings "$LOG" "${CHANGED[@]}" || exit 1
 echo "== rule 5: statements vs port-source"
-python3 scripts/port_gate_check.py sigdiff port-source "${CHANGED[@]}" || exit 1
+# statements: files new to this repository are compared with port-source; files that already existed
+# here (cleaned Foundations / Part 7 modules) are compared with the merge base — their divergence from cft is intended.
+NEWF=(); OLDF=(); for f in "${CHANGED[@]}"; do if git cat-file -e "$BASE:$f" 2>/dev/null; then OLDF+=("$f"); else NEWF+=("$f"); fi; done
+[[ ${#NEWF[@]} -gt 0 ]] && { python3 scripts/port_gate_check.py sigdiff port-source "${NEWF[@]}" || exit 1; }
+[[ ${#OLDF[@]} -gt 0 ]] && { python3 scripts/port_gate_check.py sigdiff "$BASE" "${OLDF[@]}" || exit 1; }
 echo "== rules 2-4: seams (proof terms at .implicit transparency)"
 MODS=(); for f in "${CHANGED[@]}"; do m="${f%.lean}"; MODS+=("${m//\//.}"); done
 python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout 1500 --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \

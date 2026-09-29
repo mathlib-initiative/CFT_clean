@@ -1,30 +1,25 @@
 {
  "definition": "CFT.Foundations.completeStandardComplex",
- "verdict": "deferred",
+ "verdict": "tagged",
  "tried": [
   {
-   "fix": "tag it from the consuming module: `attribute [implicit_reducible] CFT.Foundations.completeStandardComplex` in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean",
-   "outcome": "rejected by Lean — a reducibility attribute cannot be set globally outside the defining module, and the `local` form does not survive into the environment seamcheck re-checks (so it cannot remove the seam) besides being a file-level attribute",
-   "evidence": "error: CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean:61:11: failed to set reducibility status, `completeStandardComplex` has not been defined in this file, consider using the `local` modifier"
+   "fix": "Consumer route: replace the `rfl` step of `CFT.Cup.termIso_conj_d_single` by the API lemma `completeStandardComplex.d_ofNat` (`rw [completeStandardComplex.d_ofNat]`, then `rfl`).",
+   "outcome": "The rewrite fires and the proof is cleaner (kept in the ported file), but the seam remains: `d_ofNat`'s own statement equates maps whose *types* (`X.X ↑n` vs `(Rep.standardComplex k H).X n`) are equal only by unfolding `completeStandardComplex`, so every consumer that transports along the degreewise identifications inherits the unfolding.",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.DiagonalBasis after the rewrite: termIso_conj_d_single still FAILs with needs ['CFT.Foundations.completeStandardComplex'] (the other CFT needs — termIso, termEntries, faceDrop — were removed by tagging those)."
   },
   {
-   "fix": "tag/restructure it at the definition site in its `CFT.Foundations` module",
-   "outcome": "out of scope for this contribution: those modules are already landed and have not had their own seam pass, so editing them puts their un-declared seams into this PR's gate scope",
-   "evidence": "dashboard/tools/seamcheck.py on the defining modules (.lake/seams_landed.log): CFT.Foundations.CompleteResolutionTateBridge checked=36 FAIL=19 hidden=12 declared=7; CFT.Foundations.CompleteResolutionInstancesRestricted checked=4 FAIL=2 hidden=2 — none of them annotated. Follow-up task filed: tasks/port-profinitecohomology-l01-6-1.yaml"
+   "fix": "`@[implicit_reducible]` on `completeStandardComplex` in CFT/Foundations/CompleteStandardComplex.lean (it is a transparent wrapper: `(completeStandardComplexConnectData k H).chainComplex`).",
+   "outcome": "WORKS for the seam and is the right fix: the residual need of `termIso_conj_d_single` becomes `Rep.standardComplex.xIso` only (Mathlib ⇒ upstream bucket), and `CFT.Foundations.CompleteStandardComplex` itself stays seam-free (seamcheck: 8 ok / 0 fail). But the full build then fails in ONE landed module, CFT/Foundations/TateCorRestrictedRelabel.lean:138:2 and :158:2 `No goals to be solved` (the trailing `rfl` of `completeStandardComplexRestrictedRelabelIso_hom_f_negSucc` / `_inv_f_negSucc` becomes redundant once the wrapper unfolds). Deleting those two `rfl`s makes the whole tree green again — but it turns that landed module into a `changed file` for the gate, and that module carries a file-level `attribute [local instance] Fintype.ofFinite` (rule 1) plus 6 pre-existing hidden `ours` seams (`completeStandardComplexRestricted`, `completeStandardComplexRestrictedRelabelIso`, `compatiblePairSubEquiv`, `completeStandardComplexRestricted.augmentation`, `…coaugmentation`), i.e. a second module's worth of port cleanup. Reverted; filed as task port-cup-l01-1-1.",
+   "evidence": "lake build log .lake/worker-build.log of the tagged tree: `error: CFT/Foundations/TateCorRestrictedRelabel.lean:138:2: No goals to be solved` (+ :158:2), everything else green (2935 jobs); after deleting the two `rfl`s: `Build completed successfully`; seamcheck on CFT.Foundations.TateCorRestrictedRelabel: 6 hidden `ours` seams (listed above)."
   },
   {
-   "fix": "remove the seam in the consuming proofs instead (API lemmas on this definition, used by the degree-0 identities of CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean)",
-   "outcome": "not attempted beyond inspection: the API lemmas would have to be added next to the definition, i.e. in the same landed Foundations modules, so it is the same out-of-scope edit",
-   "evidence": "the eight declared seams of this module are listed in dashboard/annotations.json under keys CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency*=false::*"
-  },
-  {
-   "fix": "apply the tag at the definition site in its `CFT.Foundations` module, in this contribution",
-   "outcome": "the gate available at this task's base rejects it: the defining modules are pre-existing files and this base's port-gate.sh compares every changed file to `port-source` (rule 5) with no seam baseline, so the edit fails on differences that predate this task",
-   "evidence": "measured in this worktree, no build needed: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean` -> `PORT GATE FAIL: 6 statement(s) differ from port-source (rule 5)` (the landed `tateδ` -> `TateCohomology.δ` cleanup and the moved `restrictedShortComplex_shortExact`). `scripts/port-gate.sh` at this task's merge base (cb45f0810) runs `sigdiff port-source \"${CHANGED[@]}\"` on *every* changed file and there is no `dashboard/seam-baseline.json` in the tree, so touching the defining module makes this contribution's own gate fail on pre-existing, already-reviewed differences."
+   "fix": "Landing the deferred `@[implicit_reducible]` tag together with the port-standard cleanup of the blocking dependent module CFT/Foundations/TateCorRestrictedRelabel.lean (task port-cup-l01-1-1).",
+   "outcome": "DONE. The tag is in CFT/Foundations/CompleteStandardComplex.lean; the two now-redundant trailing `rfl`s of `completeStandardComplexRestrictedRelabelIso_hom_f_negSucc` / `_inv_f_negSucc` were deleted; that module's file-level `attribute [local instance] Fintype.ofFinite` became a section-local `local instance fintypeOfFinite` (rule 1) and its 6 hidden `ours` seams were removed by tagging the five wrappers they needed. `CFT.Cup.DiagonalBasis::termIso_conj_d_single` no longer needs any CFT definition (residual = Mathlib's `Rep.standardComplex.xIso`, re-annotated `cause: upstream`) and its `set_option backward.isDefEq.respectTransparency false in` marker was removed.",
+   "evidence": "Full `lake build`: `Build completed successfully (3169 jobs)` (.lake/worker-build.log). seamcheck: CFT.Foundations.CompleteStandardComplex 8 ok / 0 fail; CFT.Foundations.TateCorRestrictedRelabel 6 fails, 0 with a CFT residual; CFT.Cup.DiagonalBasis termIso_conj_d_single residual ['Rep.standardComplex.xIso']; `bash scripts/port-gate.sh` = GATE PASS."
   }
  ],
- "reason": "Deferred, not intrinsic: transparent wrapper: the fix is a one-line `attribute [implicit_reducible]` at the definition site. What it is: `(completeStandardComplexConnectData k H).chainComplex`, in CFT/Foundations/CompleteStandardComplex.lean. It *is* a transparent wrapper, so the right fix is a one-line tag at the definition site; that is filed as tasks/port-profinitecohomology-l01-6-1.yaml and is out of scope here (see `tried`). Concretely, the degree-0 Tate/Shapiro identities in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean are stated on one spelling of the complex and proved on another, and this definition is the (only definitional) bridge between them; the seam is declared at the eight consumers instead. The seam is declared + annotated at its consumers in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean; the definition-site fix lands in tasks/port-profinitecohomology-l01-6-1.yaml, which also sweeps the defining module. It is *not* claimed to be an intrinsic construction problem.",
- "task": "port-profinitecohomology-l01-6-1",
- "date": "2026-09-29",
- "filed_by": "port-profinitecohomology-l01-6"
+ "reason": "Transparent wrapper (`(completeStandardComplexConnectData k H).chainComplex`); tagged. The tag clears the type-level `X_ofNat` seam for all consumers and the tree is green; the earlier `difficult` verdict was only the record of the deferral (the blocking module TateCorRestrictedRelabel is now at the standard).",
+ "wrapper": "ConnectData.chainComplex of the known `completeStandardComplexConnectData k H`",
+ "task": "port-cup-l01-1-1 (superseding the difficult record of port-cup-l01-1)",
+ "date": "2026-09-30"
 }

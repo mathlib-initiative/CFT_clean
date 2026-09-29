@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cyclicIncl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] cyclicIncl (CFT/ClassFormations/AxiomsSubstrate.lean, right after the def)",
+   "outcome": "seam removed from `invMap_cor_square` (together with the `layerIndex` and `cyclicMul` tags); AxiomsSubstrate and the full build stay green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams-ax.json CFT.ClassFormations.Axioms CFT.ClassFormations.AxiomsSubstrate — after: invMap_cor_square's `needs` no longer lists any CFT definition"
+  }
+ ],
+ "reason": "Transparent wrapper: `AddSubgroup.inclusion (cyclicTarget_dvd_le h hn)`, i.e. Mathlib's inclusion hom of one subgroup inequality. Same class as the already-tagged `cyclicTarget`/`cyclicGen`.",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-29"
+}

@@ -4279,5 +4279,56 @@
   "note": "After tagging our own wrappers (`layerRes`, `layerCor`, `layerCohH2`, `layerResEquiv`, `layerResHom`, `layerCorCoeff`) `@[implicit_reducible]`, the only load-bearing definition left in this proof is Mathlib's `MonoidHom.ofInjective` (via `Equiv.ofBijective`): the step `layerResHom ((layerResEquiv …).symm h) = h` closes by `rfl` only if `MonoidHom.ofInjective` unfolds, and Mathlib does not tag it. Nothing of ours to fix; the visible marker here is the ported proof's `change`. Roadmap: `implicit_reducible` on `MonoidHom.ofInjective`/`Equiv.ofBijective` upstream.",
   "task": "port-classformations-l01-1",
   "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.FunctorLimit::backward.isDefEq.respectTransparency=false::exists_kappaComponent_preimage": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.contCochain",
+   "CFT.ProfiniteCohomology.contCochainComplex",
+   "CFT.ProfiniteCohomology.contCochainSubmodule",
+   "CFT.ProfiniteCohomology.IsContinuousCochain",
+   "CFT.ProfiniteCohomology.IsDiscrete"
+  ],
+  "note": "The continuous-cochain carrier is a `Submodule` of the function space, so every elementwise step (`Subtype.ext`, `.val`, `Concrete.isColimit_exists_rep`) compares ↑(contCochain M n) with ↑(contCochainSubmodule M n) and must unfold `contCochain`/`contCochainComplex` (and, for the factoring proof, the predicates `IsContinuousCochain`/`IsDiscrete`). The fix is at the definitions: `attribute [implicit_reducible]` on all five removes every one of these seams (measured; see dashboard/definitions/<definition>.json), but they are defined in CFT/ProfiniteCohomology/ContinuousCochain.lean and CFT/ProfiniteCohomology/FiniteLayers.lean — already-landed modules this contribution cannot put into its changed set (rule 5 sigdiff cannot accept FiniteLayers, which deliberately deleted the retired `fixedRep` abbrev, and rule 2 would require fixing ContinuousCochain's ~10 pre-existing hidden `ours` seams in the same PR). Task port-profinitecohomology-l01-3-1 carries the tags.",
+  "task": "port-profinitecohomology-l01-3-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.FunctorLimit::backward.isDefEq.respectTransparency=false::kappa_f_injective": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.contCochain",
+   "CFT.ProfiniteCohomology.contCochainComplex"
+  ],
+  "note": "The continuous-cochain carrier is a `Submodule` of the function space, so every elementwise step (`Subtype.ext`, `.val`, `Concrete.isColimit_exists_rep`) compares ↑(contCochain M n) with ↑(contCochainSubmodule M n) and must unfold `contCochain`/`contCochainComplex` (and, for the factoring proof, the predicates `IsContinuousCochain`/`IsDiscrete`). The fix is at the definitions: `attribute [implicit_reducible]` on all five removes every one of these seams (measured; see dashboard/definitions/<definition>.json), but they are defined in CFT/ProfiniteCohomology/ContinuousCochain.lean and CFT/ProfiniteCohomology/FiniteLayers.lean — already-landed modules this contribution cannot put into its changed set (rule 5 sigdiff cannot accept FiniteLayers, which deliberately deleted the retired `fixedRep` abbrev, and rule 2 would require fixing ContinuousCochain's ~10 pre-existing hidden `ours` seams in the same PR). Task port-profinitecohomology-l01-3-1 carries the tags.",
+  "task": "port-profinitecohomology-l01-3-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.FunctorLimit::backward.isDefEq.respectTransparency=false::cochainTrans_comp_kappaComponent": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.contCochain",
+   "CFT.ProfiniteCohomology.contCochainComplex"
+  ],
+  "note": "The continuous-cochain carrier is a `Submodule` of the function space, so every elementwise step (`Subtype.ext`, `.val`, `Concrete.isColimit_exists_rep`) compares ↑(contCochain M n) with ↑(contCochainSubmodule M n) and must unfold `contCochain`/`contCochainComplex` (and, for the factoring proof, the predicates `IsContinuousCochain`/`IsDiscrete`). The fix is at the definitions: `attribute [implicit_reducible]` on all five removes every one of these seams (measured; see dashboard/definitions/<definition>.json), but they are defined in CFT/ProfiniteCohomology/ContinuousCochain.lean and CFT/ProfiniteCohomology/FiniteLayers.lean — already-landed modules this contribution cannot put into its changed set (rule 5 sigdiff cannot accept FiniteLayers, which deliberately deleted the retired `fixedRep` abbrev, and rule 2 would require fixing ContinuousCochain's ~10 pre-existing hidden `ours` seams in the same PR). Task port-profinitecohomology-l01-3-1 carries the tags.",
+  "task": "port-profinitecohomology-l01-3-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.DiagonalDifferential::backward.isDefEq.respectTransparency=false::termIso_d_ofNat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
+  "task": "port-cup-l02-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.DiagonalDifferentialPos::backward.isDefEq.respectTransparency=false::termIso_conj_d_pos": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
+  "task": "port-cup-l02-1",
+  "date": "2026-09-29"
  }
 }

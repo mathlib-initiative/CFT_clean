@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l01-1
 title: "Port 6 ClassFormations module(s), import level 1, slab 1: AxiomsSubstrate, DeflationChainsTerm, EquivariantTorsionFreeSES, LevelCompact, PontryaginSeparation, ProfiniteInverseLimit"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,61 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29 (session 1, port-classformations-l01-1): DONE - all 6 modules present, green,
+  gate-clean (`bash scripts/port-gate.sh` -> GATE PASS; 41 theorems, hidden ours 0, declared ours 0).
+
+  Retired names repointed:
+    * `CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants` (AxiomsSubstrate: the
+      `open ... (fixedRep inflationMap)` and `layerCoeff`; DeflationChainsTerm: 5 sites +
+      LevelCompact docstring). Retired by commit 79319596f, TechDebt §C4 table. NOT in the
+      retirement map -> added to `tasks/sources/retirement_map.json` (+ a row in the .md).
+    * `CFT.Foundations.map_hom_congr ?_ _ _ ?_ 2` -> `groupCohomology.map_congr ?_ ?_ 2`
+      (AxiomsSubstrate `layerCor_comp_layerRes`). TechDebt §C8; the map entry had `?`, filled in.
+      Mathlib's `map_congr` has `{φ ψ}` implicit, so the two explicit `_`s go away.
+
+  File-level options/attributes removed (rule 1):
+    * DeflationChainsTerm `attribute [local instance] Fintype.ofFinite` - dead, deleted
+      (also fixed the "module doc-string should be first command" warning).
+    * AxiomsSubstrate `attribute [local instance] Fintype.ofFinite` - load-bearing at exactly two
+      declarations (`layerCor`'s body, `layerCor_comp_layerRes`'s proof, both for
+      `CFT.Foundations.cor`'s `[Fintype (U/W ⧸ H)]`); replaced by a declaration-local
+      `let : Fintype … := Fintype.ofFinite _` at each (Route-P idiom).
+    * EquivariantTorsionFreeSES `attribute [local instance 10000] Rep.hV2` - dead: Mathlib now
+      carries `attribute [instance 1100] hV2` upstream (RepresentationTheory/Rep/Basic.lean:51).
+    * EquivariantTorsionFreeSES `attribute [local instance 10000] Submodule.Quotient.module` -
+      load-bearing for `finite_quot_native`/`free_quot_native`; replaced by a declaration-local
+      `let : Module ℤ (↑A ⧸ …) := Submodule.Quotient.module _` in both proofs. Module docstring
+      ("Instance discipline") updated to describe the new pins.
+    * PontryaginSeparation `set_option linter.style.longLine false` - removed by shortening the
+      MAJOR-GAP sorry comment (tag word still `MAJOR`, matching scripts/sorry-baseline.json).
+
+  Definitions tagged `@[implicit_reducible]` (all transparent wrappers; verdict `tagged` recorded in
+  `dashboard/definitions.json`): layerCohH2, layerResHom, layerRes, layerCor, layerResEquiv,
+  layerCorCoeff, qmod, cyclicGen, cyclicTarget (AxiomsSubstrate), deflationChainsTerm, SFT.
+  They are written as `attribute [implicit_reducible] <name>` commands right after each definition,
+  NOT as `@[implicit_reducible]` on the declaration line: `scripts/port_gate_check.py sigdiff`'s
+  `sig_set` swallows a preceding attribute line into the signature, so the decl-line form reports 11
+  spurious statement changes. If sig_set is ever taught to strip attributes, these can move onto the
+  declarations.
+
+  Seams: after tagging, hidden/declared `ours` = 0 in all six modules. One upstream seam remains,
+  `layerCor_comp_layerRes` (needs Mathlib's `MonoidHom.ofInjective`/`Equiv.ofBijective`), annotated
+  `cause: upstream` under key
+  `CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes`. The other 7 failing
+  theorems have an empty residual set (Mathlib convention only) - nothing to do.
+
+  Other warning fixes (rule 5, zero warnings): `MonoidHom.coe_coe` -> `MonoidHom.coe_ofClass` and
+  dropped the unused simp arg `MulEquiv.coe_toMonoidHom` in `layerCorCoeff`; `haveI` -> `have`
+  (6 sites, style linter) in EquivariantTorsionFreeSES; two `set_option linter.* false in` markers
+  where the ported STATEMENT must keep an unused binder (`deflationHomology_mkQ`'s `[Finite G]`
+  section variable, `layerCoeff_invariants_ge`'s `hVU`) - deliberately not `omit`/`_hVU`, which
+  would change the statement; three over-long lines rewrapped.
+
+  Tooling: `scripts/port_gate_check.py` rule-5 warning filter matched only
+  `declaration uses 'sorry'` (straight quotes); Lean 4.35 emits backticks, so the licensed
+  PontryaginSeparation sorry (in `scripts/sorry-baseline.json`) failed the gate. Filter now matches
+  both quotings; no other behaviour changed. Reviewer should confirm this one-line tool fix.
+
+  No `erw` in these modules; no tactic proof over 40 lines (longest: `layerCor_comp_layerRes` ~22,
+  `moduleCatHomologyIso_hom_homologyMap_mkQ'` ~24), so rule 6 does not bite.

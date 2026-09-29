@@ -145,3 +145,25 @@ notes: |
   and `bash scripts/port-gate.sh` → GATE PASS (5 changed files vs f06582003; sorry census PASS
   5/baseline 7; rule 1 OK; rule 5 OK — 0 linter warnings, statements preserved vs port-source;
   rules 2-4 OK — 48 theorems in 5 modules, hidden ours 0, declared ours 2, both annotated).
+
+  2026-09-30 (session 7, third merge-race revision). No Lean semantics, tooling or verdict-content
+  change. `port/cft` had advanced to b7274d57a; `git merge port/cft` conflicted in exactly two
+  places, both because another branch (`port-classformations-l02-1`, commit a3e2bb3ef) had landed
+  *the same fix* concurrently:
+  (1) `CFT/ClassFormations/AxiomsSubstrate.lean` — both sides added the identical
+  `attribute [implicit_reducible] layerResCoeff`; only the explanatory comment differed. Resolved by
+  keeping the landed wording plus this branch's cross-reference to the already-tagged mirror
+  `layerCorCoeff`. The attribute line itself is byte-identical on both sides, so no behaviour change.
+  (2) `dashboard/definitions/CFT.ClassFormations.layerResCoeff.json` (add/add) — both sides wrote
+  verdict `tagged` for the same definition with the same fix. Resolved by keeping BOTH `tried`
+  records (landed one first, this branch's independent confirmation second, explicitly labelled as
+  such), the landed `reason`, and a `task` field naming both tasks. Lesson for the next session:
+  this is the collision PORT_STANDARD warns about — two tasks touching one definition's verdict file.
+  `dashboard/annotations.json` auto-merged; verified entry-by-entry that the result is
+  (base ∪ both sides' additions) minus the one entry `port/cft` intentionally deleted
+  (`HomologyRestrictionShapiroMidSES::erw::coinvariantsTensor_flip_free_preservesFiniteLimits`, whose
+  `erw` commit fc08ae3fb replaced with a plain `rw`) — no addition from either side was lost.
+  Re-verified after this merge: full `lake build` green (3548 jobs, 5 licensed sorries, no errors)
+  and `bash scripts/port-gate.sh` → GATE PASS (5 changed files vs b7274d57a; sorry census PASS
+  5/baseline 7; rule 1 OK; rule 5 OK — 0 linter warnings, statements preserved vs port-source;
+  rules 2-4 OK — 48 theorems in 5 modules, hidden ours 0, declared ours 2, both annotated).

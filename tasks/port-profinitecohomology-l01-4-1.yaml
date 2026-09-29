@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-4-1
 title: "Cut the seamcheck cost of CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES (upstream seam in coinvariantsTensor_flip_free_preservesFiniteLimits)"
-status: open
+status: complete
 priority: default
 depends_on:
   - port-profinitecohomology-l01-4
@@ -70,3 +70,57 @@ notes: |
   Filed 2026-09-29 by the revision session of `port-profinitecohomology-l01-4` after the orchestrator's
   gate run was killed mid-seamcheck.  The six modules themselves are green, statement-identical to
   `port-source` and gate-clean when the gate is allowed to finish (383 s, GATE PASS).
+
+  DONE 2026-09-30 (session `port-profinitecohomology-l01-4-1`).  The seam is *gone*, not shrunk:
+  `coinvariantsTensor_flip_free_preservesFiniteLimits` now typechecks at `.implicit` transparency
+  (seamcheck reports OK, ~3.9 s for the whole module).  Measured after the fix:
+
+    * `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/sms.json
+      CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES` -> **6.7 s** wall clock
+      (was 478 s), checked=7 OK=6 FAIL=1, the single remaining FAIL being
+      `coinvariantsTensor_flip_projective_preservesFiniteLimits` with load-bearing set
+      `[Function.Surjective]` (a `dashboard/convention.json` constant, so `convention`, not budgeted;
+      its minimisation is cheap and was left alone);
+    * `bash scripts/port-gate.sh` -> **GATE PASS in 11 s** (hidden ours 0, declared ours 0,
+      0 linter warnings, statements unchanged vs the merge base).
+
+  How (all three were load-bearing; each is documented in the comment block above the theorem):
+    1. the `(coinvariantsTensorMk X _).compr₂ h a y` reduction is now done with explicit
+       `rw [ModuleCat.hom_comp, LinearMap.compr₂_apply x4, TensorProduct.mk_apply,
+       LinearMap.comp_apply x2]` instead of `simp only [LinearMap.compr₂_apply, ...]`, which had
+       discharged that step as a *definitional* `id`-cast -- that cast was the actual failure point
+       reported by the strict checker (`LinearMap.mk₂`/`compr₂`/`restrictScalars`/`mk₂'ₛₗ` in the old
+       load-bearing set);
+    2. `Rep.tensor_ρ` + `LinearEquiv.coe_coe` added to the `simp only` set put the goal in the
+       `X.ρ.tprod (free k S α).ρ` presentation with a normalised `⇑` coercion, after which
+       `Representation.Coinvariants.map_mk`, `Rep.hom_whiskerRight`,
+       `Representation.IntertwiningMap.rTensor_apply` and both uses of the private generator lemma
+       apply as plain `rw` -- the three `erw`s of the source are gone;
+    3. `y` is reduced by `Finsupp.induction_linear` / `MonoidAlgebra.induction_linear` rather than
+       `Finsupp.lhom_ext'` + `MonoidAlgebra.lhom_ext'`, removing `MonoidAlgebra.lsingle`,
+       `coeffEquiv`, `coeffAddEquiv`, `Finsupp.singleAddHom`, `AddEquiv.linearEquiv`,
+       `Equiv.addEquiv` from the picture.  The zero/add cases close with `simp only` lists (a bare
+       `simp` would go through `LinearEquiv.trans`, which is itself a seam).
+
+  Also: `set_option maxHeartbeats 400000 in` on that theorem is no longer needed (the new proof
+  builds well inside the 200000 default; module build 7.6 s) and was removed, and the private
+  lemma `coinvariantsTensorFreeFinsupp_apply_gen` lost its `erw` too --
+  `rw [<- Rep.coinvariantsTensorFreeLEquiv_apply]` (Mathlib's `rfl` bridge between the
+  `(A (x) free).rho` and `A.rho.tprod (free).rho` presentations) puts the goal in the form the
+  `@[simp]` lemma `coinvariantsTensorFreeToFinsupp_mk_tmul_single` is stated in.  That private lemma
+  still fails the `.implicit` check on its own (Mathlib coercion/abbrev unfolding only, no CFT
+  definition); it is private, hence skipped by seamcheck, and it is exactly the intended isolation
+  point for that Mathlib defeq -- unchanged from what the slab landed.
+
+  The stale annotation
+  `CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES::erw::coinvariantsTensor_flip_free_preservesFiniteLimits`
+  was deleted from `dashboard/annotations.json` (rule 6: the checker no longer finds the seam and the
+  `erw` marker it was keyed on is gone).  No statement changed; no `dashboard/definitions/` verdict was
+  needed (no CFT definition was ever in the load-bearing set).
+
+  Dead end worth recording: `simp only [LinearMap.compr₂_apply, TensorProduct.mk_apply]` and
+  `rw [ModuleCat.comp_apply]` both look harmless but are defeq-only steps; the strict checker
+  fails on the `id (Eq.mpr ...)` they produce.  A fast iteration loop for this kind of work:
+  copy the module prefix into `.lake/scratch/Probe.lean`, append the `seamcheck.py` `strict`/`run`
+  code as a `run_cmd`, and run `lake env lean` on it -- ~13 s per edit, versus minutes per
+  build+seamcheck cycle.

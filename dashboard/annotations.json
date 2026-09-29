@@ -4318,26 +4318,6 @@
   "task": "port-profinitecohomology-l01-4",
   "date": "2026-09-30"
  },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES::erw::coinvariantsTensor_flip_free_preservesFiniteLimits": {
-  "cause": "upstream",
-  "needs": [
-   "LinearMap.mk₂",
-   "LinearMap.restrictScalars",
-   "LinearMap.compr₂",
-   "LinearMap.mk₂'ₛₗ",
-   "MonoidAlgebra.lsingle",
-   "AddEquiv.linearEquiv",
-   "MonoidAlgebra.coeffEquiv",
-   "Equiv.addEquiv",
-   "Finsupp.singleAddHom",
-   "Representation.IntertwiningMap.tensor",
-   "MonoidAlgebra.coeffAddEquiv",
-   "Representation.IntertwiningMap.rTensor"
-  ],
-  "note": "Two `erw`s remain (checked: plain `rw` fails with the errors quoted in the task report): `Representation.Coinvariants.map_mk` and `coinvariantsTensorFreeFinsupp_apply_gen` have to be applied across the `((tensorRight (Rep.free k S a)).obj X).rho` vs `X.rho.tprod (Representation.free k S a)` presentation of the same representation - a Mathlib-side functor-obj vs `tprod` seam with no API lemma. The `needs` array above is verbatim seamcheck's minimised load-bearing set (dashboard/tools/seamcheck.py, .lake/port-seams.json): 12 constants, all Mathlib, no CFT definition - hence `upstream`, and not budgeted. The source's `backward.isDefEq.respectTransparency false` marker was removed as non-load-bearing; the `maxHeartbeats 400000 in` that remains is perf only.",
-  "task": "port-profinitecohomology-l01-4",
-  "date": "2026-09-30"
- },
  "CFT.Cup.DiagonalBasis::upstream::termIso_conj_d_single": {
   "cause": "upstream",
   "needs": [

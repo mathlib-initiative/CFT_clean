@@ -151,6 +151,21 @@ land before the ruling):
   dependent argument — `rw [← Functor.map_comp_assoc]` does not fire there, so it wants the
   `eqToHom`/`conj_eqToHom_iff_heq` route `port-source` also used.
 
+**Update (session 4, 2026-10-02): the deliverable is written and compiles.**
+`tasks/sources/drafts/ContinuousCohomologyTransport.lean` (254 lines incl. docs, verified with
+`lake env lean`, no `sorry`/`set_option`/warning) contains `continuousCohomologyResRoundTrip`,
+`continuousCohomologyHomogeneousCochainsPull` (+ `_hom`, `_naturality`, `_square`),
+`continuousCohomologyCochainsTransport`, `continuousCohomologyResNatIso`,
+`continuousCohomologyTransport` and `resSquareCoeff` — i.e. every declaration of `port-source`'s
+634-line module that has a consumer elsewhere in the tree (checked by `git grep` over
+`port-source`: the five `MultiInd`-tower declarations have none).  The open bookkeeping step
+above is **not needed**: merging with `cochainsMap_comp` and closing with a *cochain-level*
+congruence `ContinuousCohomology.cochainsMap_congr` (the continuous twin of Mathlib's
+`groupCohomology.cochainsMap_congr`, landed in
+`CFT/ForMathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean` by that
+session) avoids the `eqToHom`/`HEq` route entirely.  The file is *not* in `CFT/` because of the
+rule-5 blocker below; it is ready to copy the moment the ruling and the allowlist exist.
+
 Estimate for the headline deliverable of `ContinuousCohomologyTransport` on the upstream API:
 **≈40–60 lines** replacing ≈430, with the second half ("bridge to the group-pullback engine",
 `continuousCohomologyFunctorPull_hom_eq_pull`, `…HomogeneousCochainsPull_hom_app`) vacuous, because

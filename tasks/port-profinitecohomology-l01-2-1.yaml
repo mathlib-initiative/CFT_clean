@@ -160,3 +160,68 @@ notes: |
 
   Until then this task stays `open`/blocked, and so are the ~35 tasks listed in the memo — none of
   them was edited from here (in-flight worktrees), that is Tend's call.
+
+  ## Session 4 (2026-10-02, worktree_000042) — the option-(b) deliverable is written and compiles;
+  ## still blocked on the ruling, nothing reshaped landed in `CFT/`
+
+  No ruling had landed (worktree head == `port/cft` head 974edc1de), so this session stopped
+  asking and *built* the recommended option (b) for the first of the two modules, to turn the
+  estimate of session 3 into a measured fact and to make the ruling cheap to execute.
+
+  1. **`ContinuousCohomologyTransport` on the upstream API is done and green**:
+     `tasks/sources/drafts/ContinuousCohomologyTransport.lean`, 254 lines (of which ~90 are
+     header/docstrings), verified with `lake env lean tasks/sources/drafts/ContinuousCohomologyTransport.lean`
+     → exit 0, no `sorry`, no warning, no `set_option` marker. It replaces `port-source`'s 634
+     lines. It is **not** in `CFT/` on purpose: copying it there is the reshape that rule 5 blocks
+     (`sigdiff` would report ~14 `gone` signatures), and the gate mechanism of
+     `tasks/sources/CONTCOHOM_TOPREP.md` §5/§6 does not exist yet. When the ruling lands the file
+     can be copied over as is (drop its DRAFT header block); no proof work remains.
+     Contents (correspondence table in the draft's module docstring):
+     * `continuousCohomologyResRoundTrip φ B` (`@[implicit_reducible]`, an iso relabel: both
+       components are `ofHom (ContinuousLinearMap.id k B.V)`);
+     * `continuousCohomologyHomogeneousCochainsPull φ B` (`@[implicit_reducible]`, iso relabel of
+       two `ContinuousCohomology.cochainsMap`s) + `_hom` (`rfl`), `_naturality`, `_square`;
+     * `continuousCohomologyCochainsTransport`, `continuousCohomologyResNatIso φ n B`,
+       `continuousCohomologyTransport φ n e`;
+     * `resSquareCoeff` — the explicit identity coefficient morphism that replaces `port-source`'s
+       `eqToHom (congrArg …)` in the square, which removes the whole `conj_eqToHom_iff_heq`/`HEq`
+       bookkeeping.
+     The ≈300-line `MultiInd`-tower induction (`continuousCohomologyIPull`, `…FunctorPull`,
+     `…FunctorPull_comm`, `…ComplexPull`, `…HomogeneousCochainsPull` as a tower) is **not** needed:
+     it is Mathlib's `ContinuousCohomology.resolutionMap`/`cochainsMap`. Confirmed with `git grep`
+     over `port-source` that those five have **no consumer outside their own module**; the API the
+     other 43 modules use is exactly `continuousCohomologyResNatIso` (6 modules),
+     `continuousCohomologyTransport` (9), `continuousCohomologyResRoundTrip` (4),
+     `continuousCohomologyHomogeneousCochainsPull` (5), `…_square` (2) — all present in the draft.
+  2. **Session 3's one open technical point is closed.** The dependent-congruence bookkeeping it
+     could not finish (`rw [← Functor.map_comp_assoc]` not firing under `map`'s dependent argument)
+     is not needed at all: merge with `cochainsMap_comp` and close with a **cochain-level**
+     congruence. That congruence, `ContinuousCohomology.cochainsMap_congr`, is the continuous twin
+     of Mathlib's `groupCohomology.cochainsMap_congr`
+     (`GroupCohomology/Functoriality.lean:116`) and **is landed by this session** in
+     `CFT/ForMathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean`, next to
+     the already staged `map_congr` (twin of line 146 there). That file is this repository's own
+     staging file (not a `port-source` module), so the addition is a pure gate-clean addition and
+     is useful to every later module of the subsystem.
+     Trap worth recording: `rw [← cochainsMap_comp]` does **not** fire when one of the two group
+     homs is `ContinuousMonoidHom.id` ("the target expression is not type-correct under the
+     'implicit' transparency level": `res (id) X` and `X` are only defeq). Take the instance as a
+     `have` with `(X := …)` given explicitly and rewrite backwards with it — see
+     `continuousCohomologyHomogeneousCochainsPull_naturality` in the draft.
+  3. `DiscreteContinuousComparison.lean` (597 lines, the finite-discrete comparison
+     `continuousCohomology n (discreteModel B) ≅ groupCohomology B n`) was **not** attempted: it is
+     a session of its own, and it is pointless before the ruling. Its API surface used elsewhere is
+     `isZero_continuousCohomology_discreteModel_iff_groupCohomology` (6 modules),
+     `homogeneousCochainsDiscreteModelComplexIso` (ColimitBridge),
+     `continuousCohomologyDiscreteModelIso` (ContinuousDimensionShiftLES),
+     `multiIndDiscreteModuleEquiv` (ColimitBridge) — the last one is stated about the retired
+     `MultiInd.functor` and becomes `TopRep.resolutionX (discreteModel B) n`.
+
+  **What is still needed from Tend/Edison** (unchanged from session 3 §6, now with the cost
+  measured rather than estimated): (i) the statement ruling for the 45-module subsystem
+  (`port-source` modulo the §2 correspondence table of `tasks/sources/CONTCOHOM_TOPREP.md`);
+  (ii) the `cmd_sigdiff` reshaped-module allowlist (a gate change, not a worker's call), explicitly
+  forbidding the "rename the module and dodge the check" route. With both, this task is: copy the
+  draft into `CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean`, add its allowlist entry,
+  run the gate — then port `DiscreteContinuousComparison` the same way.
+

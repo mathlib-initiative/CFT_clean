@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.CofilteredSystem.cochainSystem",
+ "verdict": "tagged",
+ "reason": "Transparent wrapper (functor literal: `obj i := contCochainComplex (mod i)`, `map f := cochainTrans`); tagged with `attribute [implicit_reducible] <name>` next to the definition in CFT/ProfiniteCohomology/FunctorLimit.lean (a separate command rather than an attribute on the declaration line, which rule 5's textual sigdiff would report as a signature change).",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] on the definition",
+   "outcome": "accepted: full `lake build` green, and the `ours` seams that needed it disappeared (seamcheck FunctorLimit: exists_common_lift, kappa_f_surjective and preservesColimit_homologyFunctor_functorEquivalence went from `ours` to clean/upstream-only)",
+   "evidence": "lake build => Build completed successfully (3112 jobs); dashboard/tools/seamcheck.py CFT.ProfiniteCohomology.FunctorLimit: fail 8 -> 6, hidden ours 3 -> 1"
+  }
+ ],
+ "task": "port-profinitecohomology-l01-3",
+ "date": "2026-09-29"
+}

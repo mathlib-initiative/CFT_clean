@@ -7,10 +7,10 @@ is now legacy (still read by the gate, never extended).
 
 ```json
 {"definition": "CFT.Part.Module.name",
- "verdict": "tagged" | "api-lemma" | "restructured" | "difficult",
+ "verdict": "tagged" | "api-lemma" | "restructured" | "deferred" | "difficult",
  "tried": [{"fix": "...", "outcome": "...", "evidence": "..."}],
  "reason": "...", "task": "port-...", "date": "YYYY-MM-DD"}
 ```
 
-`difficult` needs a non-empty `tried` with `outcome` and `evidence` on every entry, and a `reason`.
+`deferred` = the fix is verified but lands in another task (`task` required). `difficult` = the seam is intrinsic; needs a non-empty `tried` with `outcome` and `evidence` on every entry, and a `reason`.
 Written once; later seams on the same definition cite the file and move on.

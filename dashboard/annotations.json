@@ -4374,5 +4374,13 @@
   "note": "Declared by the `change h⁻¹ • (Quotient.mk'' y : Ω).out = y` step. Load-bearing set after this PR's `@[implicit_reducible]` tags contains no CFT definition — the full 12-constant set reported by seamcheck (`.lake/port-seams.json`) is listed in `needs`; the design point is Mathlib's `Finsupp.curryLinearEquiv` tower (`curryLinearEquiv` → `curryEquiv` → `curryAddEquiv`), used to move between `(Ω →₀ Γ →₀ k)` and `(Ω × Γ →₀ k)` — none of them is `implicit_reducible` upstream. Roadmap material for a Mathlib PR, not budgeted (PORT_STANDARD.md rule 4). Recorded while this module was changed by task port-cup-l01-1-1 (tag on `restrictedStandardComplex`).",
   "task": "port-cup-l01-1-1",
   "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDiagram::backward.isDefEq.respectTransparency=false::inf_resToInvariantsHigher_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.resToInvariantsHigher"
+  ],
+  "note": "`Subtype.ext` step: the corestriction `CFT.Foundations.resToInvariantsHigher` (CFT/Foundations/InflationRestriction.lean:2113, a module already in this repository) must unfold for the underlying vector of the invariants element to be `(res B H n).hom x`. `@[implicit_reducible]` on that wrapper removes the seam and was verified in this worktree (module and full build green, seamcheck: this theorem's `needs` become Mathlib-only), but landing the tag pulls InflationRestriction.lean into the gate's changed set, where rule 2 then demands annotations (and per-definition verdicts, attempt mode) for the module's 13 pre-existing *declared* `ours` seams -- the hidden-seam baseline does not cover declared ones. Verdict `deferred`, follow-up task port-profinitecohomology-l01-2-2; see dashboard/definitions/CFT.Foundations.resToInvariantsHigher.json for the exact gate output.",
+  "task": "port-profinitecohomology-l01-2"
  }
 }

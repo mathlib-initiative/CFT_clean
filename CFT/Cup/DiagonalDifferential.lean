@@ -67,6 +67,15 @@ open CFT.Foundations
 
 local notation3 "X" => completeStandardComplex k H
 
+-- PORT: declared seam (PORT_STANDARD.md rule 2). The statement transports the differential
+-- `X.d (n+1) n` of the *glued* complex through `termIso`, so the proof needs the type-level
+-- identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`),
+-- i.e. an unfolding of `CFT.Foundations.completeStandardComplex`.  That definition already has a
+-- `difficult` verdict (dashboard/definitions/CFT.Foundations.completeStandardComplex.json): the
+-- `@[implicit_reducible]` tag is verified to clear the seam but is blocked on cleaning
+-- CFT/Foundations/TateCorRestrictedRelabel.lean first (task port-cup-l01-1-1).  Same seam and
+-- same citation as the already-landed `CFT.Cup.DiagonalBasis.termIso_conj_d_single`.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Positive half of the differential on basis tuples** (`p = n + 1 ≥ 1`).
 
 Transported through the term identifications `termIso`, the complete-standard

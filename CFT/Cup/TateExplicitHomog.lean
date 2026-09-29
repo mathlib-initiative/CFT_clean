@@ -635,6 +635,7 @@ the Q-suffix from index `i`:
 `prismD b g i l = P_l` for `l ≤ i` and `= Q_{l-1}` for `l > i`.  These are the
 vertex-doubled prism tuples `D_i` whose alternating cofaces telescope.
 -- blueprint.tex cup:homog-comparison (Lemma 2.2) -/
+@[implicit_reducible]
 def prismD {N : ℕ} (b : Fin N → G) (g : G) (i : Fin (N + 2)) : Fin (N + 3) → G :=
   fun l =>
     if h : (l : ℕ) ≤ (i : ℕ)
@@ -650,6 +651,7 @@ The alternating sum over `i : Fin (N+2)` of the strictly-off-diagonal cofaces of
 `cup-homog-normalization-homotopy-1` reorganises at the τ-summed level (option A,
 via the x-sum `insertNth` reindex).
 -- blueprint.tex cup:homog-comparison (Lemma 2.2) -/
+@[implicit_reducible]
 noncomputable def prismOFF (B : Rep k G) {N : ℕ} (w : (Fin (N + 2) → G) → B)
     (b : Fin N → G) (g : G) : B :=
   ∑ i : Fin (N + 2), (-1 : k) ^ (i : ℕ) •

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.prismD",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `CFT.Cup.prismD` in CFT/Cup/TateExplicitHomog.lean (transparent wrapper: a non-recursive one-line `dite` that selects between the two already-defined endpoint tuples `prismP b g` and `prismQ b g`, with `Fin`-index arithmetic in the proof arguments — no data of its own).",
+   "outcome": "The only `ours` seam it carried (`prismDiag_telescope`, whose `simp only [prismD]` steps unfolded it) disappears; the module and the full `lake build` stay green.",
+   "evidence": "dashboard/tools/seamcheck.py --out .lake/seams2.json CFT.Cup.TateExplicitHomog after tagging: 7 ok / 4 fail and no remaining `ours` need (before: `prismDiag_telescope` FAIL with needs ['CFT.Cup.prismD']). `lake build` green (.lake/w-build8.log, .lake/worker-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper in the sense of PORT_STANDARD.md §5: `prismD b g i = fun l => if l ≤ i then prismP b g ⟨l,_⟩ else prismQ b g ⟨l-1,_⟩`, non-recursive, built from two known tuples; tagging it is the definition-side fix and removes the seam for every consumer.",
+ "wrapper": "non-recursive dite selecting between prismP and prismQ",
+ "task": "port-cup-l02-1",
+ "date": "2026-09-29"
+}

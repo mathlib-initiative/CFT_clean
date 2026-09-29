@@ -17,8 +17,8 @@
   "removed": "map_hom_congr",
   "files": 32,
   "sites": 84,
-  "replacement": "",
-  "techdebt": ""
+  "replacement": "groupCohomology.map_congr",
+  "techdebt": "TechDebt.md Part III §C8 (commit 36717c2c8: the `*_hom_congr` re-proofs of Mathlib's `map_congr` were retired; the binder-order trap there: `{φ ψ}` are implicit and come before `hfg`). Filled in by task port-classformations-l01-1."
  },
  {
   "removed": "tateCohomology",
@@ -967,10 +967,10 @@
  },
  {
   "removed": "fixedRep",
-  "files": 2,
-  "sites": 12,
+  "files": 3,
+  "sites": 18,
   "replacement": "Rep.quotientToInvariants",
-  "techdebt": "Retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term."
+  "techdebt": "TechDebt.md Part III §C4 table (commit 79319596f: `fixedRep` -> `Rep.quotientToInvariants`, 433 sites); retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term. Also used by task port-classformations-l01-1 (AxiomsSubstrate, DeflationChainsTerm)."
  },
  {
   "removed": "les_δ",

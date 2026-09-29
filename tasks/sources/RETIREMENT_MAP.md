@@ -5,8 +5,9 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | removed name | downstream files | sites | replacement | TechDebt context |
 |---|---:|---:|---|---|
 | `tateCohomologyFunctor` | 58 | 343 | ? |  |
+| `fixedRep` (ProfiniteCohomology) | 3 | 18 | `Rep.quotientToInvariants` | §C4 table (commit 79319596f, 433 sites); thin `abbrev` over Mathlib deleted when `ProfiniteCohomology/FiniteLayers.lean` was cleaned |
 | `infTransEquiv` | 35 | 435 | `QuotientGroup.quotientQuotientEquivQuotient` | `QuotientGroup.quotientQuotientEquivQuotient` |
-| `map_hom_congr` | 32 | 84 | ? |  |
+| `map_hom_congr` | 32 | 84 | `groupCohomology.map_congr` | §C8 (binder-order trap: `{φ ψ}` implicit, before `hfg`) |
 | `tateCohomology` | 30 | 120 | ? |  |
 | `groupHomology_map_hom_congr` | 15 | 31 | ? |  |
 | `cohomology` | 11 | 156 | ? |  |
@@ -154,3 +155,6 @@ they are ported: `CFT/Foundations/HMinusTwo.lean`, `CFT/Foundations.lean` (aggre
 | removed name | downstream files | sites | replacement | why |
 |---|---:|---:|---|---|
 | `AddMonoid.IsTorsion` | 1 | 2 | `IsAddTorsion` | Not a CFT retirement: at the pinned Mathlib `8de4fb72`, `Mathlib/GroupTheory/Torsion.lean:60` reads `@[deprecated (since := "2026-07-01")] alias AddMonoid.IsTorsion := IsAddTorsion`, so the two names are the same predicate and no statement changes. Repointing is forced by `TechDebt.md` Part I §12 / `PORT_STANDARD.md` §3 rule 5 (zero linter warnings in changed files): every use emits a deprecation warning. `CFT_clean` already uses `IsAddTorsion` (`CFT/Foundations/PNilpotent.lean:189`). Added by task `port-duality-l01-1` for `CFT/Duality/PrimaryComponentExtension.lean`. |
+
+*Rows filled in / added by `port-classformations-l01-1` (2026-09-29): `map_hom_congr`, `fixedRep`.
+The machine-readable source is `tasks/sources/retirement_map.json`.*

@@ -98,3 +98,25 @@ notes: |
     each needs a build to test.
   * Gate: `bash scripts/port-gate.sh` → GATE PASS (3 changed files; hidden ours 0, declared ours
     3, mode attempt).
+
+  2026-09-30 (session 2, merge-race resolution only; no new Lean work). `git merge port/cft`
+  conflicted in CFT/Foundations/Tate.lean and in seven `dashboard/definitions/*.json`, because task
+  `port-classformations-l01-2-1-1` landed a *superset* of this session's Tate.lean work first
+  (same rule-1 named-`Fintype` instance, but placed inside the namespace; the same seven
+  `attribute [implicit_reducible]` tags plus eight more; and `tateH0Norm_eq_H0Iso_comp` moved in
+  from Induced.lean). Resolution: take `port/cft`'s side everywhere it overlaps (it is the landed,
+  strictly larger version) and re-apply only this task's unique addition,
+  `attribute [implicit_reducible] tateCohomologyIsoGroupHomology`. Consequences recorded:
+  * the seven definition verdicts are now `port-classformations-l01-2-1-1`'s text (identical
+    conclusions, `tagged`), and `CFT.Foundations.cokernelTateH0NormTrivialIsoZMod` is `api-lemma`
+    (that task repointed the characterisation proof at `cokernelTateH0NormTrivialIsoZMod_apply` and
+    deleted the marker) — so this session's `difficult` verdict for it is superseded and its
+    annotation entry
+    `CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one`
+    was deleted from dashboard/annotations.json (the marker it described no longer exists);
+  * the `reason` tail of dashboard/definitions/CFT.Foundations.{tateSh,tateCohomologyIsoGroupHomology}.json
+    was corrected to describe the named-local-instance rule-1 conversion actually landed
+    (Shapiro.lean here, Tate.lean via the other task) instead of the abandoned per-declaration form;
+  * post-merge: full `lake build` green (3530 jobs), `bash scripts/port-gate.sh` → GATE PASS
+    (3 changed files: Shapiro.lean, Tate.lean, TateShapiroNegDeltaRHS.lean; hidden ours 0,
+    declared ours 2 — the two annotated Shapiro seams).

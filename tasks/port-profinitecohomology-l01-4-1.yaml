@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-l01-4-1
 title: "Cut the seamcheck cost of CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES (upstream seam in coinvariantsTensor_flip_free_preservesFiniteLimits)"
 status: open
-priority: medium
+priority: default
 depends_on:
   - port-profinitecohomology-l01-4
 summary: "`dashboard/tools/seamcheck.py` needs ~8 min on this one module (leave-one-out minimisation of a 12-constant upstream seam), which makes `scripts/port-gate.sh` exceed the orchestrator's wall-clock budget. Remove the seam (or shrink its load-bearing set) so the module checks in seconds."

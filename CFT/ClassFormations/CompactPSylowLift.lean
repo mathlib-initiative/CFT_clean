@@ -231,6 +231,20 @@ nonempty by the divisibility-transfer crux
 intersection is a preimage of `x` lying in every `n•K`, i.e. in
 `abelianProfinitePSylow p K = ⋂_{p∤n} n•K`. -/
 -- blueprint.tex cf:tate-les-lc (iii): compact p-Sylow lift through continuous f (~7615–7642)
+-- Long proof (≈43 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: it is one application of Cantor's finite-intersection
+--   theorem (`IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed`), whose four
+--   hypotheses — closed, compact, nonempty, directed — have to be supplied for the family
+--   `Pₙ = f⁻¹{x} ∩ n•K`.  Each `have` discharges exactly one of them; nothing repeats.
+-- * General lemma to extract, or a construction to fix?  The mathematical input is already
+--   extracted: nonemptiness is the divisibility-transfer crux
+--   `exists_nsmul_map_eq_of_mem_pSylow_range`, itself split into the Cantor descent
+--   `exists_map_eq_of_forall_openSubgroup` and the finite-quotient step
+--   `exists_map_sub_mem_openSubgroup`.  A "directed family of compact sets" wrapper would only
+--   rename the Mathlib lemma, since the directedness here (`n = i·j`) is family-specific.
+-- * Strategy suboptimal or circular?  Not circular — the three lemmas form a chain, and this
+--   one is the last link.  The only alternative strategy (an inverse-limit argument over the
+--   finite quotients of `K`) needs strictly more machinery than Cantor on `K` itself.
 theorem exists_mem_pSylow_map_eq (f : K →+ Θ) (hf : Continuous f)
     (hp : p.Prime) {x : Θ} (hx : x ∈ abelianProfinitePSylow p Θ)
     (hxr : x ∈ Set.range f) :

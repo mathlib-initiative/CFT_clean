@@ -252,6 +252,42 @@ theorem finitePSylowProjector_range (hp : p.Prime) :
 
 end Properties
 
+/-- **Order-local comparison of two integer multipliers.**  If two integers agree
+modulo the `p`-part `p ^ (t.factorization p)` *and* modulo the prime-to-`p` part
+`ordCompl[p] t` of the additive order `t = addOrderOf y` of an element `y`, then they
+act equally on `y`.
+
+Extracted from `projConst_smul_eq` / `mrootConst_smul_eq` (and reused by both): the
+Bézout specification of each of the constants `projConst` / `mrootConst` is exactly such
+a pair of divisibilities, and the passage from the pair to `t ∣ a - b` (coprimality of
+the two factors of `t`) and then to `a • y = b • y` is independent of which constant is
+being compared. -/
+private theorem zsmul_eq_of_dvd_ordProj_ordCompl {L : Type*} [AddCommGroup L] [Finite L]
+    (hp : p.Prime) {y : L} {a b : ℤ}
+    (hps : ((p : ℤ) ^ (addOrderOf y).factorization p) ∣ a - b)
+    (hw : ((ordCompl[p] (addOrderOf y) : ℕ) : ℤ) ∣ a - b) :
+    a • y = b • y := by
+  set t := addOrderOf y with ht
+  have ht0 : t ≠ 0 := (addOrderOf_pos y).ne'
+  have hcoprime : IsCoprime ((p : ℤ) ^ t.factorization p) ((ordCompl[p] t : ℕ) : ℤ) := by
+    have hcopnat : Nat.Coprime (p ^ t.factorization p) (ordCompl[p] t) :=
+      Nat.Coprime.pow_left _ (hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_ordCompl hp ht0))
+    simpa using (Nat.isCoprime_iff_coprime
+      (m := p ^ t.factorization p) (n := ordCompl[p] t)).mpr hcopnat
+  have htdvd : ((t : ℤ)) ∣ a - b := by
+    have htfac : ((t : ℤ)) = ((p : ℤ) ^ t.factorization p) * ((ordCompl[p] t : ℕ) : ℤ) := by
+      have hnat : (p ^ t.factorization p) * ordCompl[p] t = t :=
+        Nat.ordProj_mul_ordCompl_eq_self t p
+      exact_mod_cast hnat.symm
+    rw [htfac]; exact hcoprime.mul_dvd hps hw
+  have hzero : (a - b) • y = 0 := by
+    obtain ⟨c, hc⟩ := htdvd
+    rw [hc, mul_comm, mul_smul]
+    have hty : ((t : ℤ)) • y = 0 := by rw [natCast_zsmul]; exact addOrderOf_nsmul_eq_zero y
+    rw [hty, smul_zero]
+  rw [sub_smul, sub_eq_zero] at hzero
+  exact hzero
+
 section Naturality
 
 variable {H K : Type*} [AddCommGroup H] [Finite H] [AddCommGroup K] [Finite K]
@@ -262,63 +298,23 @@ divides `exp H` (and, automatically, `exp K`). Both integers agree modulo the
 theorem projConst_smul_eq (hp : p.Prime) {y : K}
     (hyH : addOrderOf y ∣ AddMonoid.exponent H) :
     projConst p H • y = projConst p K • y := by
-  set t := addOrderOf y with ht
-  have ht0 : t ≠ 0 := (addOrderOf_pos y).ne'
-  have hyK : t ∣ AddMonoid.exponent K := AddMonoid.addOrder_dvd_exponent y
+  have ht0 : addOrderOf y ≠ 0 := (addOrderOf_pos y).ne'
+  have hyK : addOrderOf y ∣ AddMonoid.exponent K := AddMonoid.addOrder_dvd_exponent y
   obtain ⟨hmH, hpkH⟩ := projConst_spec (H := H) hp
   obtain ⟨hmK, hpkK⟩ := projConst_spec (H := K) hp
-  set s := t.factorization p with hs
-  set w := ordCompl[p] t with hw
-  -- `p^s ∣ a_H - a_K`
-  have hpsdvd : ((p : ℤ) ^ s) ∣ (projConst p H - projConst p K) := by
-    have hsH : s ≤ (AddMonoid.exponent H).factorization p :=
+  refine zsmul_eq_of_dvd_ordProj_ordCompl hp ?_ ?_
+  · -- `p^s ∣ a_H - a_K`: both are `≡ 1` mod `p^s`, since `s ≤ vₚ(exp ·)` on both sides.
+    have hsH : (addOrderOf y).factorization p ≤ (AddMonoid.exponent H).factorization p :=
       (Nat.factorization_le_iff_dvd ht0 exp_ne_zero).mpr hyH p
-    have hsK : s ≤ (AddMonoid.exponent K).factorization p :=
+    have hsK : (addOrderOf y).factorization p ≤ (AddMonoid.exponent K).factorization p :=
       (Nat.factorization_le_iff_dvd ht0 exp_ne_zero).mpr hyK p
-    have hH : ((p : ℤ) ^ s) ∣ (projConst p H - 1) := dvd_trans (pow_dvd_pow (p : ℤ) hsH) hpkH
-    have hK : ((p : ℤ) ^ s) ∣ (projConst p K - 1) := dvd_trans (pow_dvd_pow (p : ℤ) hsK) hpkK
-    have := dvd_sub hH hK
-    simpa using this
-  -- `w ∣ a_H - a_K`
-  have hwp : ¬ p ∣ w := Nat.not_dvd_ordCompl hp ht0
-  have hwt : w ∣ t := Nat.ordCompl_dvd t p
-  have hcop2H : Nat.Coprime w (ordProj[p] (AddMonoid.exponent H)) :=
-    Nat.Coprime.pow_right _ ((hp.coprime_iff_not_dvd.mpr hwp).symm)
-  have hcop2K : Nat.Coprime w (ordProj[p] (AddMonoid.exponent K)) :=
-    Nat.Coprime.pow_right _ ((hp.coprime_iff_not_dvd.mpr hwp).symm)
-  have hwmH : w ∣ ordCompl[p] (AddMonoid.exponent H) :=
-    hcop2H.dvd_of_dvd_mul_left
-      (by rw [Nat.ordProj_mul_ordCompl_eq_self]; exact hwt.trans hyH)
-  have hwmK : w ∣ ordCompl[p] (AddMonoid.exponent K) :=
-    hcop2K.dvd_of_dvd_mul_left
-      (by rw [Nat.ordProj_mul_ordCompl_eq_self]; exact hwt.trans hyK)
-  have hwdvd : ((w : ℤ)) ∣ (projConst p H - projConst p K) := by
-    have hH : ((w : ℤ)) ∣ projConst p H :=
-      dvd_trans (Int.natCast_dvd_natCast.mpr hwmH) hmH
-    have hK : ((w : ℤ)) ∣ projConst p K :=
-      dvd_trans (Int.natCast_dvd_natCast.mpr hwmK) hmK
-    exact dvd_sub hH hK
-  -- combine: `t = p^s * w ∣ a_H - a_K`
-  have htdvd : ((t : ℤ)) ∣ (projConst p H - projConst p K) := by
-    have hcopnat : Nat.Coprime (p ^ s) w :=
-      Nat.Coprime.pow_left _ ((hp.coprime_iff_not_dvd.mpr hwp))
-    have hcoprime : IsCoprime ((p : ℤ) ^ s) ((w : ℤ)) := by
-      have := (Nat.isCoprime_iff_coprime (m := p ^ s) (n := w)).mpr hcopnat
-      simpa using this
-    have hmul : ((p : ℤ) ^ s) * (w : ℤ) ∣ (projConst p H - projConst p K) :=
-      hcoprime.mul_dvd hpsdvd hwdvd
-    have htfac : ((t : ℤ)) = ((p : ℤ) ^ s) * (w : ℤ) := by
-      have hnat : (p ^ s) * w = t := Nat.ordProj_mul_ordCompl_eq_self t p
-      rw [← hnat]; push_cast; ring
-    rw [htfac]; exact hmul
-  -- conclude
-  have hzero : ((projConst p H - projConst p K)) • y = 0 := by
-    obtain ⟨c, hc⟩ := htdvd
-    rw [hc, mul_comm, mul_smul]
-    have hty : ((t : ℤ)) • y = 0 := by rw [natCast_zsmul]; exact addOrderOf_nsmul_eq_zero y
-    rw [hty, smul_zero]
-  rw [sub_smul, sub_eq_zero] at hzero
-  exact hzero
+    simpa using dvd_sub (dvd_trans (pow_dvd_pow (p : ℤ) hsH) hpkH)
+      (dvd_trans (pow_dvd_pow (p : ℤ) hsK) hpkK)
+  · -- `w ∣ a_H - a_K`: `w = ordCompl[p] (addOrderOf y)` divides both prime-to-`p` parts
+    -- (`Nat.ordCompl_dvd_ordCompl_of_dvd`), and each divides its own constant.
+    exact dvd_sub
+      (dvd_trans (Int.natCast_dvd_natCast.mpr (Nat.ordCompl_dvd_ordCompl_of_dvd hyH p)) hmH)
+      (dvd_trans (Int.natCast_dvd_natCast.mpr (Nat.ordCompl_dvd_ordCompl_of_dvd hyK p)) hmK)
 
 /-- **Naturality of the finite-abelian `p`-Sylow projector** (blueprint
 `cf:tate-les-lc`(iii), ~7570–7580): every homomorphism of finite abelian groups
@@ -425,72 +421,33 @@ so layerwise `m`-th roots assemble along transition maps. -/
 theorem mrootConst_smul_eq [Finite H] [Finite K] (hp : p.Prime) {m : ℕ} (hpm : ¬ p ∣ m)
     {y : K} (hyH : addOrderOf y ∣ AddMonoid.exponent H) :
     mrootConst p m H • y = mrootConst p m K • y := by
-  set t := addOrderOf y with ht
-  have ht0 : t ≠ 0 := (addOrderOf_pos y).ne'
-  have hyK : t ∣ AddMonoid.exponent K := AddMonoid.addOrder_dvd_exponent y
+  have ht0 : addOrderOf y ≠ 0 := (addOrderOf_pos y).ne'
+  have hyK : addOrderOf y ∣ AddMonoid.exponent K := AddMonoid.addOrder_dvd_exponent y
   obtain ⟨hmH, hpkH⟩ := mrootConst_spec (H := H) hp hpm
   obtain ⟨hmK, hpkK⟩ := mrootConst_spec (H := K) hp hpm
-  set s := t.factorization p with hs
-  set w := ordCompl[p] t with hw
-  -- `p^s ∣ dH - dK`
-  have hpsdvd : ((p : ℤ) ^ s) ∣ (mrootConst p m H - mrootConst p m K) := by
-    have hsH : s ≤ (AddMonoid.exponent H).factorization p :=
+  refine zsmul_eq_of_dvd_ordProj_ordCompl hp ?_ ?_
+  · -- `p^s ∣ dH - dK`: both satisfy `m · d ≡ 1` mod `p^s`, and `m` is invertible there.
+    have hsH : (addOrderOf y).factorization p ≤ (AddMonoid.exponent H).factorization p :=
       (Nat.factorization_le_iff_dvd ht0 exp_ne_zero).mpr hyH p
-    have hsK : s ≤ (AddMonoid.exponent K).factorization p :=
+    have hsK : (addOrderOf y).factorization p ≤ (AddMonoid.exponent K).factorization p :=
       (Nat.factorization_le_iff_dvd ht0 exp_ne_zero).mpr hyK p
-    have hH : ((p : ℤ) ^ s) ∣ ((m : ℤ) * mrootConst p m H - 1) :=
-      dvd_trans (pow_dvd_pow (p : ℤ) hsH) hpkH
-    have hK : ((p : ℤ) ^ s) ∣ ((m : ℤ) * mrootConst p m K - 1) :=
-      dvd_trans (pow_dvd_pow (p : ℤ) hsK) hpkK
-    have hmdiff : ((p : ℤ) ^ s) ∣ (m : ℤ) * (mrootConst p m H - mrootConst p m K) := by
-      have hd := dvd_sub hH hK
+    have hmdiff : ((p : ℤ) ^ (addOrderOf y).factorization p)
+        ∣ (m : ℤ) * (mrootConst p m H - mrootConst p m K) := by
+      have hd := dvd_sub (dvd_trans (pow_dvd_pow (p : ℤ) hsH) hpkH)
+        (dvd_trans (pow_dvd_pow (p : ℤ) hsK) hpkK)
       have heq : ((m : ℤ) * mrootConst p m H - 1) - ((m : ℤ) * mrootConst p m K - 1)
           = (m : ℤ) * (mrootConst p m H - mrootConst p m K) := by ring
       rwa [heq] at hd
-    have hcopr : IsCoprime ((p : ℤ) ^ s) (m : ℤ) := by
-      have hcn : Nat.Coprime (p ^ s) m := (hp.coprime_iff_not_dvd.mpr hpm).pow_left s
-      have := (Nat.isCoprime_iff_coprime (m := p ^ s) (n := m)).mpr hcn
-      simpa using this
+    have hcopr : IsCoprime ((p : ℤ) ^ (addOrderOf y).factorization p) (m : ℤ) := by
+      have hcn : Nat.Coprime (p ^ (addOrderOf y).factorization p) m :=
+        (hp.coprime_iff_not_dvd.mpr hpm).pow_left _
+      simpa using (Nat.isCoprime_iff_coprime
+        (m := p ^ (addOrderOf y).factorization p) (n := m)).mpr hcn
     exact hcopr.dvd_of_dvd_mul_left hmdiff
-  -- `w ∣ dH - dK`
-  have hwp : ¬ p ∣ w := Nat.not_dvd_ordCompl hp ht0
-  have hwt : w ∣ t := Nat.ordCompl_dvd t p
-  have hcop2H : Nat.Coprime w (ordProj[p] (AddMonoid.exponent H)) :=
-    Nat.Coprime.pow_right _ ((hp.coprime_iff_not_dvd.mpr hwp).symm)
-  have hcop2K : Nat.Coprime w (ordProj[p] (AddMonoid.exponent K)) :=
-    Nat.Coprime.pow_right _ ((hp.coprime_iff_not_dvd.mpr hwp).symm)
-  have hwmH : w ∣ ordCompl[p] (AddMonoid.exponent H) :=
-    hcop2H.dvd_of_dvd_mul_left
-      (by rw [Nat.ordProj_mul_ordCompl_eq_self]; exact hwt.trans hyH)
-  have hwmK : w ∣ ordCompl[p] (AddMonoid.exponent K) :=
-    hcop2K.dvd_of_dvd_mul_left
-      (by rw [Nat.ordProj_mul_ordCompl_eq_self]; exact hwt.trans hyK)
-  have hwdvd : ((w : ℤ)) ∣ (mrootConst p m H - mrootConst p m K) := by
-    have hH : ((w : ℤ)) ∣ mrootConst p m H :=
-      dvd_trans (Int.natCast_dvd_natCast.mpr hwmH) hmH
-    have hK : ((w : ℤ)) ∣ mrootConst p m K :=
-      dvd_trans (Int.natCast_dvd_natCast.mpr hwmK) hmK
-    exact dvd_sub hH hK
-  -- combine: `t = p^s * w ∣ dH - dK`
-  have htdvd : ((t : ℤ)) ∣ (mrootConst p m H - mrootConst p m K) := by
-    have hcopnat : Nat.Coprime (p ^ s) w :=
-      Nat.Coprime.pow_left _ ((hp.coprime_iff_not_dvd.mpr hwp))
-    have hcoprime : IsCoprime ((p : ℤ) ^ s) ((w : ℤ)) := by
-      have := (Nat.isCoprime_iff_coprime (m := p ^ s) (n := w)).mpr hcopnat
-      simpa using this
-    have hmul : ((p : ℤ) ^ s) * (w : ℤ) ∣ (mrootConst p m H - mrootConst p m K) :=
-      hcoprime.mul_dvd hpsdvd hwdvd
-    have htfac : ((t : ℤ)) = ((p : ℤ) ^ s) * (w : ℤ) := by
-      have hnat : (p ^ s) * w = t := Nat.ordProj_mul_ordCompl_eq_self t p
-      rw [← hnat]; push_cast; ring
-    rw [htfac]; exact hmul
-  have hzero : ((mrootConst p m H - mrootConst p m K)) • y = 0 := by
-    obtain ⟨c, hc⟩ := htdvd
-    rw [hc, mul_comm, mul_smul]
-    have hty : ((t : ℤ)) • y = 0 := by rw [natCast_zsmul]; exact addOrderOf_nsmul_eq_zero y
-    rw [hty, smul_zero]
-  rw [sub_smul, sub_eq_zero] at hzero
-  exact hzero
+  · -- `w ∣ dH - dK`, exactly as for `projConst` (`Nat.ordCompl_dvd_ordCompl_of_dvd`).
+    exact dvd_sub
+      (dvd_trans (Int.natCast_dvd_natCast.mpr (Nat.ordCompl_dvd_ordCompl_of_dvd hyH p)) hmH)
+      (dvd_trans (Int.natCast_dvd_natCast.mpr (Nat.ordCompl_dvd_ordCompl_of_dvd hyK p)) hmK)
 
 end MRoot
 

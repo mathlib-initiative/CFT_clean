@@ -116,6 +116,26 @@ The image of the positive-range Tate inflation
 of the Tate restriction `CFT.Foundations.tateRes A N 2 : Ĥ²(Γ, A) → Ĥ²(N, A)`,
 whenever the middle degree-1 cohomology `Ĥ¹(N, A)` vanishes. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — im inf = ker res in degree 2 under Ĥ¹(N,A)=0.
+-- Long proof (≈75 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly yes: the mathematical input is one line
+--   (`infResComplexHigher_exact` in degree 2), and everything else is the transport of a
+--   *set-level* statement (`range = ker`) across the three Tate↔ordinary comparison isos
+--   `τ`, `τq`, `τr`.  A set equality is proved by two inclusions, and each inclusion has to
+--   conjugate an element by `τ` and cancel it again, so the element bookkeeping is genuinely
+--   twice.
+-- * General lemma to extract, or a construction to fix?  The repetition that *was* there is
+--   extracted: the two pointwise bridges `hInflPt` (`τ.hom ∘ tateInflationHom = inf ∘ τq.hom`)
+--   and `hResPt` (`τr.hom ∘ tateRes = res ∘ τ.hom`) were each written out twice in the ported
+--   proof and are now stated once and used in both inclusions (−13 lines).  The fully general
+--   lemma behind the proof — "an iso-conjugated exact sequence has `range = ker`" — is
+--   Mathlib's business (`ShortComplex.Exact` transported along an iso of short complexes); it
+--   is not stated here because `tateInflationHom`/`tateRes` are `AddMonoidHom`s and the
+--   statement asked for is about `AddMonoidHom.range`/`.ker`, not about a short complex.
+-- * Strategy suboptimal or circular?  Not circular: it uses only the ordinary-cohomology
+--   exactness and the comparison isos, never itself or its degree-2 mono sibling.  The one
+--   shortcut that would shorten it — building the iso of short complexes and quoting
+--   `ShortComplex.exact_iff_of_iso` — needs the Tate-side short complex, which this file does
+--   not have (only the two maps); that is a genuine follow-up, not a defect here.
 theorem range_tateInflation_two_eq_ker_res
     (hN1 : IsZero (tateCohomology (Rep.res N.subtype A) 1)) :
     (CFT.ClassFormations.RelativeInflation.tateInflationHom N A 2).range
@@ -148,6 +168,14 @@ theorem range_tateInflation_two_eq_ker_res
   -- Ordinary complex identity `inf ≫ res = 0`.
   have hInfRes0 : inf A N 2 ≫ res A N 2 = 0 :=
     CFT.ClassFormations.RelativeInflation.inflation_comp_res N A 2
+  -- The two bridges, read pointwise; each is used in both inclusions below.
+  have hInflPt : ∀ x, τ.hom (CFT.ClassFormations.RelativeInflation.tateInflationHom N A 2 x)
+      = (inf A N 2) (τq.hom x) := by
+    intro x
+    change τ.hom ((CFT.ClassFormations.RelativeInflation.tateInflation N A 2) x) = _
+    rw [← ModuleCat.comp_apply, M1, ModuleCat.comp_apply]
+  have hResPt : ∀ v, τr.hom ((tateRes A N 2) v) = (res A N 2) (τ.hom v) := fun v => by
+    rw [← ModuleCat.comp_apply, M2, ModuleCat.comp_apply]
   rw [ShortComplex.moduleCat_exact_iff] at hExact
   ext y
   simp only [AddMonoidHom.mem_range, AddMonoidHom.mem_ker]
@@ -155,17 +183,9 @@ theorem range_tateInflation_two_eq_ker_res
   · -- `im inf ⊆ ker res`: use `res ∘ inf = 0` across the bridges.
     rintro ⟨x, rfl⟩
     set v := CFT.ClassFormations.RelativeInflation.tateInflationHom N A 2 x with hv
-    -- `τ.hom v = inf (τq.hom x)` from (M1).
-    have hτv : τ.hom v = (inf A N 2) (τq.hom x) := by
-      change τ.hom ((CFT.ClassFormations.RelativeInflation.tateInflation N A 2) x)
-          = (inf A N 2) (τq.hom x)
-      rw [← ModuleCat.comp_apply, M1, ModuleCat.comp_apply]
-    -- `τr.hom (tateRes v) = res (τ.hom v)` from (M2).
-    have hM2v : τr.hom ((tateRes A N 2) v) = (res A N 2) (τ.hom v) := by
-      rw [← ModuleCat.comp_apply, M2, ModuleCat.comp_apply]
     -- So `τr.hom (tateRes v) = res (inf (τq.hom x)) = 0`.
     have key : τr.hom ((tateRes A N 2) v) = 0 := by
-      rw [hM2v, hτv, ← ModuleCat.comp_apply, hInfRes0]
+      rw [hResPt v, hInflPt x, ← ModuleCat.comp_apply, hInfRes0]
       rfl
     -- Cancel `τr` (an iso) to conclude `tateRes v = 0`.
     have hzero : (tateRes A N 2) v = 0 := by
@@ -178,9 +198,7 @@ theorem range_tateInflation_two_eq_ker_res
     intro hy
     -- `res (τ.hom y) = 0` from `tateRes y = 0` across (M2).
     have hry : (res A N 2) (τ.hom y) = 0 := by
-      have hM2y : τr.hom ((tateRes A N 2) y) = (res A N 2) (τ.hom y) := by
-        rw [← ModuleCat.comp_apply, M2, ModuleCat.comp_apply]
-      rw [← hM2y]
+      rw [← hResPt y]
       have h0 : (tateRes A N 2) y = 0 := hy
       rw [h0, map_zero]
     -- Feed `τ.hom y` into the exactness (`g (τ.hom y) = 0`).
@@ -194,12 +212,7 @@ theorem range_tateInflation_two_eq_ker_res
     -- Show equality after applying the iso `τ`, then cancel.
     have step : τ.hom (CFT.ClassFormations.RelativeInflation.tateInflationHom N A 2
         (τq.inv x₁)) = τ.hom y := by
-      have h1 : τ.hom (CFT.ClassFormations.RelativeInflation.tateInflationHom N A 2
-          (τq.inv x₁)) = (inf A N 2) (τq.hom (τq.inv x₁)) := by
-        change τ.hom ((CFT.ClassFormations.RelativeInflation.tateInflation N A 2)
-            (τq.inv x₁)) = _
-        rw [← ModuleCat.comp_apply, M1, ModuleCat.comp_apply]
-      rw [h1]
+      rw [hInflPt (τq.inv x₁)]
       -- BUMP (A.1): `rw [ModuleCat.hom_inv_apply]` cannot abstract `x₁` across the
       -- `(infResComplexHigher …).X₁ ≡ groupCohomology (fixedRep N A) 2` seam; apply it as a term.
       exact (congrArg (fun z => (inf A N 2) z) (ModuleCat.hom_inv_apply τq x₁)).trans hx₁

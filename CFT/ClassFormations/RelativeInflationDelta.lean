@@ -104,6 +104,24 @@ coefficients), the target-side `TateCohomology.δ hS` on the `Γ'`-side.  This i
 δ-naturality lemma required by the genuine deflation–cup diagonal step, the
 `tateInflation` analogue of `tateSurjInflation_comp_tateδ`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) / foundations:tate-les (Thm. 1.12)
+-- Long proof (≈85 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  The mathematical content is three lines: the ordinary
+--   δ-naturality of inflation (`Foundations.inf_comm_δ`) plus the Tate↔ordinary δ comparison
+--   (`tateδ_comp_isoGroupCohomology`) at each of the two ends.  The remaining length is the
+--   category-theoretic reassociation of the resulting square, and the fact that the source
+--   object appears in two presentations (`fixedRep N S.Xᵢ` versus the functor image
+--   `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`), which `rw`/`simp` refuse to
+--   associate through — hence the explicit term-mode `calc` at the end.
+-- * General lemma to extract, or a construction to fix?  Nothing of ours is missing: the two
+--   reusable facts are already lemmas (`inf_comm_δ`, `tateδ_comp_isoGroupCohomology`), and the
+--   ported `erw`s disappeared once `RelativeInflation.inflation`/`tateInflation` were tagged
+--   `@[implicit_reducible]` during this port.  What is left is an *upstream* construction
+--   point: Mathlib's `Rep.quotientToInvariantsFunctor` is not `implicit_reducible`, so the two
+--   presentations of `S.Xᵢᴺ` are not interchangeable at `.implicit` transparency.  That is the
+--   declared seam of this declaration (`dashboard/annotations.json`, cause `upstream`).
+-- * Strategy suboptimal or circular?  Not circular (it uses only the ordinary-cohomology
+--   square and the comparison isos).  The `calc` block is the honest form of the last step:
+--   the alternative, more `erw`, is exactly what the standard forbids.
 theorem tateInflation_comp_tateδ [Finite Γ'] [Finite (Γ' ⧸ N)]
     {S : ShortComplex (Rep ℤ Γ')} (hS : S.ShortExact)
     (hSinv : (S.map (Rep.quotientToInvariantsFunctor ℤ N)).ShortExact)

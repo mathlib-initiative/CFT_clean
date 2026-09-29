@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.normSnakeInput",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "seam removed; full build green",
+   "evidence": "same run as CFT.ProfiniteCohomology.normVert (tagged together); NormSnake.lean lost 3 of 4 respectTransparency flags and its maxHeartbeats flag"
+  }
+ ],
+ "reason": "Transparent wrapper: a `ShortComplex.SnakeInput` structure instance whose data fields are `kernel (normVert T)`, the two functor-image rows, `cokernel (normVert T)`, `kernel.ι`, `normVert T`, `cokernel.π` — all known maps — and whose remaining fields are proofs.",
+ "task": "port-profinitecohomology-l01-5",
+ "date": "2026-09-29"
+}

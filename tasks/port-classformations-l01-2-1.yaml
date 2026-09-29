@@ -1,0 +1,128 @@
+schema_version: "1"
+id: port-classformations-l01-2-1
+title: "Seam cleanup in CFT/Foundations/Induced.lean (IsInduced, indRep, indMap, ihomIndRightEquiv, tateH0Norm)"
+status: complete
+priority: default
+depends_on: [port-classformations-l01-2]
+summary: "Clear the 17 hidden `ours` seams of the already-landed CFT/Foundations/Induced.lean: tag `IsInduced`, move `isInduced_iff_exists_iso_ind` next to it, and spend the per-definition attempt on indRep / indMap / ihomIndRightEquiv / tateH0Norm."
+description: |
+  Follow-up filed by task `port-classformations-l01-2` (session 1, reviewer turn 2 suggestion). Nothing in
+  this task is blocking that contribution; it records work that was deliberately *not* done there, so the
+  hand-off is not lost in a `notes:` block.
+
+  ## State (measured 2026-09-29, `.lake/seams_induced.json` of worktree_000002)
+  `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_induced.json CFT.Foundations.Induced`
+  reported for `CFT/Foundations/Induced.lean`: 26 fails, 17 hidden `ours`. The load-bearing definitions are
+    - `CFT.Foundations.IsInduced` (13 of the 17 `needs` lists),
+    - `indRep`, `indMap`, `ihomIndRightEquiv`, `tateH0Norm` (the remaining 4).
+
+  `IsInduced` already has an `api-lemma` verdict in `dashboard/definitions.json` from
+  `port-classformations-l01-2` (the consumer-side fix: `isInduced_iff_exists_iso_ind : IsInduced A ↔ ∃ B, Nonempty (A ≅ ind B)`,
+  proved `Iff.rfl`, currently declared in `CFT/ClassFormations/RelativeTNCoinduced.lean`). Cite it, do not
+  re-spend the budget on the *analysis*; what remains is the definition-side move:
+
+  ## Procedure
+  1. Move `isInduced_iff_exists_iso_ind` from `CFT/ClassFormations/RelativeTNCoinduced.lean` to
+     `CFT/Foundations/Induced.lean`, next to `IsInduced` (keep the statement byte-identical; the consumer
+     keeps using it by name). Confirm nothing else in the repo declares that name.
+  2. Tag `IsInduced` `@[implicit_reducible]` if (and only if) it is a transparent wrapper — it is a
+     one-line `∃`-statement `def`, so the reviewer will want the wrapper argument written down — and
+     rebuild every dependent module (`lake build`, several 600 s calls).
+  3. Re-run seamcheck on `CFT.Foundations.Induced` and on the dependents; for each of `indRep`, `indMap`,
+     `ihomIndRightEquiv`, `tateH0Norm` that still appears in a hidden `ours` `needs` list, spend the
+     per-definition attempt (≤ 25 tool calls each) and write the verdict ONCE
+     (`tagged` | `api-lemma` | `restructured` | `difficult`; `difficult` needs tried/outcome/evidence/reason).
+  4. Statements are `port-source`'s: no signature may change (rule 5). `bash scripts/port-gate.sh` → GATE PASS.
+
+  ## Warning
+  Editing `CFT/Foundations/Induced.lean` pulls that whole module into the gate's changed-file set, so every
+  seam listed above must be resolved or annotated in the same contribution. That is exactly why
+  `port-classformations-l01-2` left it alone.
+notes: |
+  Filed 2026-09-29 by task port-classformations-l01-2 (revision session 2), at the reviewer's suggestion.
+  Priority corrected to `default` on 2026-09-29 (the value `normal` is not in the schema enum
+  and failed post-merge task validation for `port-classformations-l01-2`).
+  Note for whoever picks this up: the parent chunk's three consumer modules now spell
+  `Rep.quotientToInvariants` directly (the retirement map's `fixedRep` row landed on
+  port/cft), so `isInduced_iff_exists_iso_ind` in
+  `CFT/ClassFormations/RelativeTNCoinduced.lean` is unchanged but its neighbours are.
+
+  ---
+  Session 2026-09-29 (worktree_000027) — DONE, gate passes.
+
+  * `CFT.Foundations.IsInduced` tagged `@[implicit_reducible]` (one-line `∃ A, Nonempty (M ≅ ind A)`,
+    no data). That tag alone cleared 11 of the 17 hidden `ours` seams.
+  * Procedure step 1 of this task (move `isInduced_iff_exists_iso_ind` next to the definition) is
+    WITHDRAWN — see the revision note at the end: the move deletes a `port-source` signature from
+    CFT/ClassFormations/RelativeTNCoinduced.lean and rule 5 (which diffs signatures per file) fails.
+    The lemma stays at its source location; a comment next to `IsInduced` points to it.
+  * Also tagged (all transparent wrappers, full build green): `indRep` (Representation structure literal
+    of `compLeft ∘ₗ funLeft`), `indMap` (`Rep.ofHom` of post-composition), `indDescent`
+    (`fun τ => A.ρ τ⁻¹ (x τ)`), `indQuotInvOfMap` (LinearMap literal `y ↦ ⟨fun σ => A.ρ σ (y σ), _⟩`),
+    `indNormLift` (`Coinvariants.lift` of the norm), `ihomIndRightEquiv` (Hom/∏ interchange LinearEquiv).
+    Verdict files: dashboard/definitions/CFT.Foundations.{IsInduced,indRep,indMap,indDescent,
+    indQuotInvOfMap,indNormLift,ihomIndRightEquiv,tateH0Norm}.json.
+  * `tateH0Norm` lives in CFT/Foundations/Tate.lean; tagging it there was TRIED and rejected — Tate.lean
+    has 15 further hidden `ours` seams on 10 definitions (measured, see task
+    port-classformations-l01-2-1-1, filed). Fix used instead: the `rfl` API lemma
+    `tateH0Norm_eq_H0Iso_comp` in Induced.lean, replacing the `have hT : … := rfl; rw [hT]` ladder in
+    `isIso_tateH0Norm_of_isInduced`. Move the lemma to Tate.lean when that module is cleaned.
+  * Rule 1: the file had TWO file-level `attribute [local instance]` lines (Fintype.ofFinite,
+    HasFiniteBiproducts.of_hasFiniteProducts) which the gate rejects once the file is touched. Replaced
+    by named `local instance` declarations (`instFintypeOfFiniteInduced`, `instHasFiniteBiproductsRepInduced`)
+    — an `instance` is reducible, so the pinned instance terms in the statements are unchanged, and
+    `HasFiniteBiproducts` is a Prop class. Full build green, no downstream breakage.
+  * The scoped `set_option backward.isDefEq.respectTransparency false in` on
+    `isInduced_quotientToCoinvariants_ind` IS load-bearing (removing it: `motive is not type correct` at
+    lines 1560/1698, `QuotientGroup.instDecidableEqQuotientSubgroupOfDecidablePredMem`); it is now an
+    `upstream` seam (Mathlib-only `needs`) and is annotated in dashboard/annotations.json under
+    `CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::isInduced_quotientToCoinvariants_ind`.
+  * Gate infrastructure: a patch to `scripts/port_gate_check.py sigdiff` (helper `integration_base()`,
+    subtracting already-divergent signatures) was made in session 2 and is WITHDRAWN in revision 3 —
+    see below. Correct model of rule 5: `scripts/port-gate.sh` splits the changed files itself, so a
+    file that already exists on the integration branch is compared against the MERGE BASE and only a
+    genuinely new file is compared against `port-source`. Induced.lean is an old file, hence commit
+    c79a71c2e's pre-port generalisations never enter the comparison and no script change is needed.
+  * Result: CFT/Foundations/Induced.lean has 0 hidden `ours` and 0 declared `ours` seams
+    (was 17 hidden). `bash scripts/port-gate.sh` → GATE PASS.
+
+  Revision 2026-09-29 (worktree_000027, after the orchestrator's pre-merge gate failure)
+
+  * Cause of the failure: moving `isInduced_iff_exists_iso_ind` out of
+    CFT/ClassFormations/RelativeTNCoinduced.lean made rule 5 report
+    `1 signature(s) changed or removed vs port-source` for that file — `sigdiff` compares each changed
+    file against its `port-source` counterpart, so relocating a declaration to another module reads as a
+    deleted statement. Relocation of port-source declarations is therefore not available to a
+    seam-cleanup task.
+  * Fix: `git checkout port/cft -- CFT/ClassFormations/RelativeTNCoinduced.lean` (the file is now
+    byte-identical to the integration branch, i.e. out of the gate's changed-file set, and states
+    `isInduced_iff_exists_iso_ind` exactly as port-source does), and the moved copy was removed from
+    CFT/Foundations/Induced.lean, replaced by a comment next to `IsInduced` recording where the API
+    lemma lives and why it is not moved. Nothing inside Induced.lean used the lemma, so no proof
+    changed. `dashboard/definitions/CFT.Foundations.IsInduced.json` updated accordingly (third `tried`
+    entry + `reason`): the verdict stays `tagged`, which is what removed the seams.
+  * `port/cft` merged into the worktree (clean; dashboard/annotations.json verified to contain every
+    entry of both sides — only this task's `isInduced_quotientToCoinvariants_ind` entry is added).
+  * Re-measured: seamcheck CFT.Foundations.Induced → 55 checked, hidden_needs_ours 0
+    (16 hidden seams remain, all `upstream_only`). Full `lake build` green (3386 jobs);
+    `bash scripts/port-gate.sh` → GATE PASS (1 changed Lean file, rule 5 OK).
+
+  Revision 2026-09-29 #2 (worktree_000027, reviewer request_changes on the gate-script patch only)
+
+  * `scripts/port_gate_check.py` reverted to the integration branch's version
+    (`git checkout port/cft -- scripts/port_gate_check.py`). The premise of the session-2 patch was
+    wrong: `scripts/port-gate.sh` already compares already-landed files (OLDF) with the merge base and
+    only new files (NEWF) with `port-source`, which is what PORT_STANDARD rule 5 prescribes. Verified
+    here: `python3 scripts/port_gate_check.py sigdiff $(git merge-base HEAD port/cft)
+    CFT/Foundations/Induced.lean` → `rule 5 OK`, with the reverted script. The patch was also a
+    one-way relaxation (it exempted declarations from the comparison), so it is not coming back in
+    this form; if a pre-existing-divergence case ever shows up, the right shape is an extra check of
+    the current text against the merge-base text, filed as its own task with a reproducer.
+  * Consequently the wrong rule-5 instruction in `tasks/port-classformations-l01-2-1-1.yaml`
+    (Procedure step 3, "sigdiff port-source CFT/Foundations/Tate.lean … reported but not counted")
+    was rewritten: Tate.lean exists on the integration branch, so it is diffed against the merge base.
+  * `port/cft` merged again (it had advanced by the ProfiniteCohomology l01-7 slab). Conflict only in
+    `scripts/port_gate_check.py`, resolved by taking port/cft's file wholesale;
+    `dashboard/annotations.json` rewritten from port/cft's text plus this task's single entry, so the
+    diff against port/cft is +16 lines and zero reordering. No Lean file changed in this revision.
+

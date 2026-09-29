@@ -65,6 +65,21 @@ end BasisLemmas
 
 variable {β γ : Type u} [Finite β] [DecidableEq β] [Finite γ] [DecidableEq γ]
 
+omit [Finite G] [DecidableEq G] in
+/-- **The dual functor is internal-hom precomposition** — the definitional unfolding point of
+`ihomPrecomp` at the `kLinearDualFunctor` spelling, so that the consumers below never have to
+unfold the `def` (PORT_STANDARD.md rule 2/3, `rfl`-API). -/
+lemma kLinearDualFunctor_map_op_eq_ihomPrecomp {X Y : Rep k G} (f : X ⟶ Y) :
+    (kLinearDualFunctor k G).map f.op = ihomPrecomp f (Rep.trivial k G k) := rfl
+
+omit [Finite G] [DecidableEq G] in
+/-- **The transpose acts by precomposition**: `(f^∨) φ = φ ∘ f` on underlying `k`-linear maps.
+The `ihomPrecomp`-free API lemma the proofs below use. -/
+lemma kLinearDualFunctor_map_op_hom_apply {X Y : Rep k G} (f : X ⟶ Y) (φ : Y.V →ₗ[k] k) :
+    ((kLinearDualFunctor k G).map f.op).hom.toLinearMap φ = φ ∘ₗ f.hom.toLinearMap := by
+  rw [kLinearDualFunctor_map_op_eq_ihomPrecomp]
+  exact ihomPrecomp_hom f (Rep.trivial k G k) φ
+
 /-- **Double-dual inverse (transpose) of a `G`-map between duals of finite free modules.**
 For `h : (free k G γ)^∨ ⟶ (free k G β)^∨`, the unique `G`-map
 `ℓ : free k G β ⟶ free k G γ` with `ℓ^∨ = h`:
@@ -111,10 +126,12 @@ lemma toDual_freeDualTranspose_hom_apply
   change (freeBasis (k := k) (G := G) β).toDual (freeBasis β i)
       ((freeDualIso β).inv.hom (h.hom ((freeDualIso γ).hom.hom (freeBasis γ j)))) = _
   rw [freeDualIso_hom_hom_apply]
+  -- `rw` fails on both lemmas here (re-tested individually): the goal carries the `Rep.ihom`
+  -- carrier spelling of `(free k G γ)^∨`, which `kabstract` does not match at `instances`
+  -- transparency.
   erw [freeDualIso_inv_hom_apply, toDual_toDualEquiv_symm_apply]
   rfl
 
-set_option maxRecDepth 4000 in
 /-- **The transpose of `freeDualTranspose h` is `h`.**  The `k`-linear dual functor is
 *full* on finite free modules: every `G`-map `(free k G γ)^∨ ⟶ (free k G β)^∨` is
 `ℓ^∨ = (kLinearDualFunctor k G).map ℓ.op` for `ℓ = freeDualTranspose h`. -/
@@ -132,15 +149,12 @@ theorem kLinearDualFunctor_map_freeDualTranspose
         ((freeBasis (k := k) (G := G) γ).toDual (freeBasis γ j))
       = (freeBasis (k := k) (G := G) γ).toDual (freeBasis γ j)
           ∘ₗ (freeDualTranspose h).hom.toLinearMap :=
-    ihomPrecomp_hom (freeDualTranspose h) (Rep.trivial k G k) _
+    kLinearDualFunctor_map_op_hom_apply (freeDualTranspose h) _
   refine e.trans ?_
   refine (freeBasis (k := k) (G := G) β).ext fun i => ?_
   rw [LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply,
     toDual_freeDualTranspose_hom_apply]
 
--- Declared seam (PORT_STANDARD.md §3 rule 2; dashboard/annotations.json, `cause: construction`):
--- the proof needs our own wrapper definition(s) to unfold at default transparency; see the
--- per-definition verdicts under `dashboard/definitions/` (task port-foundations-p15-seamtags).
 /-- **`freeDualTranspose` inverts the transpose.**  For `ℓ : free k G β ⟶ free k G γ`,
 `freeDualTranspose ℓ^∨ = ℓ`. -/
 theorem freeDualTranspose_kLinearDualFunctor_map (ℓ : Rep.free k G β ⟶ Rep.free k G γ) :
@@ -156,7 +170,7 @@ theorem freeDualTranspose_kLinearDualFunctor_map (ℓ : Rep.free k G β ⟶ Rep.
   have e : ((kLinearDualFunctor k G).map ℓ.op).hom.toLinearMap
         ((freeBasis (k := k) (G := G) γ).toDual (freeBasis γ j))
       = (freeBasis (k := k) (G := G) γ).toDual (freeBasis γ j) ∘ₗ ℓ.hom.toLinearMap :=
-    ihomPrecomp_hom ℓ (Rep.trivial k G k) _
+    kLinearDualFunctor_map_op_hom_apply ℓ _
   rw [e, LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply,
     toDual_symm_apply]
 

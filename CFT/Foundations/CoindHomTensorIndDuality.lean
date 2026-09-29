@@ -116,17 +116,17 @@ end ResFreeInv
 
 section Main
 
+-- The coinduced/induced comparison needs `Fintype`; as everywhere in this stack, the canonical
+-- `Fintype.ofFinite` instance is used (proof-irrelevance defeq).  PORT_STANDARD.md rule 1 forbids
+-- the source's file-level `attribute [local instance] Fintype.ofFinite`, and the only instance it
+-- supplied here is the `Fintype` of the right-coset space `K\G` (needed by the coset sums in the
+-- statements below), so that one instance is declared directly, with the same value.
+
 variable [Finite G] [DecidableEq G]
 variable (K : Subgroup G) [DecidableEq ↥K] (C : Rep.{u} k ↥K)
 variable (α : Type u) [Finite α] [DecidableEq α]
 
--- The coset sums of the coinduced/induced comparison need `Fintype` on the right-coset
--- quotient (it occurs in the statements below, not only in their proofs).  The source module
--- got it from a file-level `attribute [local instance] Fintype.ofFinite`, which the port
--- standard forbids (rule 1); pin the same canonical instance term as a named local instance
--- so every statement in this file and its consumers uses one instance.
-noncomputable local instance instFintypeRightRelQuotient :
-    Fintype (Quotient (QuotientGroup.rightRel K)) := Fintype.ofFinite _
+noncomputable local instance : Fintype (Quotient (QuotientGroup.rightRel K)) := Fintype.ofFinite _
 
 open scoped Classical in
 /-- **Ind/tensor-coinvariants Shapiro transport on a finite free `G`-module**, from the coind
@@ -211,13 +211,6 @@ lemma tensorIndChain_mk_tmul_single (c : coind K.subtype C) (i : α) (g : G) :
   rfl
 
 
--- Length (PORT_STANDARD.md §3 rule 7, ~87 lines): necessary — the two sides are the same map in
--- different presentations (adjunction unit vs. explicit `single` transport) and the proof is a
--- generator computation (`ext` on the free basis, then `Finsupp` single-by-single).  The
--- generator read-offs are already factored out as the lemmas above (`resFreeIso_inv_single`,
--- `tensorIndChain_mk_tmul_single`, `toDual_comp_resFreeIso_inv`); what remains is the
--- bookkeeping of the quotient representatives, which no general lemma covers.  Not circular (all
--- inputs are upstream).
 open scoped Classical in
 /-- **The coind Hom-duality agrees with the ind/tensor-coinvariants Shapiro transport** on a
 finite free `G`-module (route step (3b)(iii)).  Both sides send `⟦c ⊗ e_{(i,g)}⟧` to the `K`-map
@@ -225,6 +218,24 @@ finite free `G`-module (route step (3b)(iii)).  Both sides send `⟦c ⊗ e_{(i,
 function at `1`); on the right the coset sum of `tensorIndChain_mk_tmul_single` collapses at
 `q = ⟦g'⟧` after the dual-basis identity `toDual_comp_resFreeIso_inv`, and the coinduction
 property `c (s * t) = ρ_C(s) (c t)` (`s = g' · rep⟦g'⟧⁻¹ ∈ K`) reassembles `c(g' g⁻¹)`. -/
+-- Long proof (84 lines), the three questions (PORT_STANDARD.md rule 7):
+-- * Is the length necessary?  Yes, given the statement: `tensorIndTransport` is an eight-factor
+--   composite and the left side is only characterised by the `Res ⊣ Coind` adjunction, so the
+--   only available strategy is to evaluate both transports on the coinvariants generators
+--   `⟦c ⊗ e_{(i,g)}⟧` and compare them on the dual basis `e_{(j,g')}^*`.  Each factor of the
+--   composite costs one step, and the coset sum must be collapsed with a `j = i` case split.
+-- * A general lemma to extract, or a construction to fix?  Every reusable step is already a
+--   named lemma: `tensorIndChain_mk_tmul_single` (the five middle factors, the coset sum),
+--   `toDual_comp_resFreeIso_inv` and `resFreeIso_inv_single` (the reindexing along `resFreeIso`),
+--   `quotient_liftOn_eq_out`, and `freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual`
+--   (`FreeTensorHomDualityNaturality.lean`).  What is left are the two `have`s `hL`/`hR`, which
+--   only *evaluate* the two sides at one dual-basis vector: they are statements about this
+--   composite, not general facts, so extracting them would only move lines.  The construction
+--   is not at fault — `tensorIndTransport` is the transport the blueprint prescribes.
+-- * Suboptimal or circular strategy?  Not circular: all the lemmas used are proved above
+--   independently of this theorem.  Not obviously suboptimal either: the alternative (comparing
+--   the two transports factor by factor as natural transformations) needs naturality statements
+--   for each of the eight factors, which is strictly more material than the generator check.
 theorem coindHomDuality_eq_tensorIndTransport :
     (resCoindYonedaIso C).inv.app (op ((kLinearDualFunctor k G).obj (op (Rep.free k G α))))
       = tensorIndTransport K C α := by
@@ -249,10 +260,13 @@ theorem coindHomDuality_eq_tensorIndTransport :
             (Representation.Coinvariants.mk _
               (c.1 (Quotient.out q * g⁻¹) ⊗ₜ single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))))
   refine Rep.hom_ext ?_
+  -- The `erw`s in this proof were each re-tested as plain `rw` (and the multi-lemma calls also
+  -- split lemma by lemma): every one of them bridges the `Rep`/`ModuleCat`/`ihom` carrier
+  -- spellings of the same map, where `rw`'s `kabstract` does not find the pattern.
   erw [Rep.sum_hom]
   refine Representation.IntertwiningMap.ext
     ((freeBasis (k := k) (G := G) α).dualBasis.ext fun j => ?_)
-  erw [Module.Basis.dualBasis, Module.Basis.map_apply, Module.Basis.toDualEquiv_apply]
+  rw [Module.Basis.dualBasis, Module.Basis.map_apply, Module.Basis.toDualEquiv_apply]
   erw [Representation.IntertwiningMap.sum_apply]
   obtain ⟨j, g'⟩ := j
   have hL : (Hom.hom ((resCoindHomEquiv.{u, u, u, u} K.subtype
@@ -264,7 +278,8 @@ theorem coindHomDuality_eq_tensorIndTransport :
       = (((freeTensorHomDualityEquiv (coind K.subtype C) α)
           (Representation.Coinvariants.mk _ (c ⊗ₜ single i (MonoidAlgebra.single g 1)))).hom
             ((freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')))).1 1 := rfl
-  erw [hL, freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual]
+  erw [hL]
+  rw [freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual]
   have hR : ∀ q : Quotient (QuotientGroup.rightRel K),
       (Hom.hom ((kLinearDualFunctor k ↥K).map
             (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv.op ≫
@@ -300,7 +315,7 @@ theorem coindHomDuality_eq_tensorIndTransport :
       (1 : ↥K) (1 : k) ((j, Quotient.mk _ g'),
         ⟨g' * (Quotient.out (Quotient.mk _ g'))⁻¹,
           resFree_mem K Quotient.out (fun q => Quotient.out_eq q) g'⟩)
-  erw [Finset.sum_congr rfl (fun q _ => hT q)]
+  rw [Finset.sum_congr rfl (fun q _ => hT q)]
   simp only [one_smul, inv_one, map_one, Module.End.one_apply, Prod.mk.injEq]
   by_cases hj : j = i
   · subst hj

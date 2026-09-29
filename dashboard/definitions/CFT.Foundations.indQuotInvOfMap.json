@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.indQuotInvOfMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.indQuotInvOfMap`: a `LinearMap` structure literal whose data is `y ↦ ⟨fun σ => A.ρ σ (y σ), _⟩` (the membership component is a Prop).",
+   "outcome": "tag landed; the declared seam `isInduced_quotientToInvariants_ind` is no longer `ours`; full build green.",
+   "evidence": "seamcheck CFT.Foundations.Induced in this worktree: before = ok 28 / fail 26, 17 hidden `ours`; after tagging `IsInduced` = ok 33 / fail 22, 6 hidden `ours`; after tagging indRep/indMap/indDescent/indQuotInvOfMap/indNormLift/ihomIndRightEquiv = 1 hidden `ours`; after the `tateH0Norm` API lemma = ok 35 / fail 20, **0** hidden `ours` and 0 declared `ours`. Full `lake build` green (3300 jobs)."
+  }
+ ],
+ "reason": "Transparent wrapper: the comparison map `Map(G/H,A) → (Ind_G A)^H` given by a known formula; its unfolding is what every consumer proof was doing by hand.",
+ "task": "port-classformations-l01-2-1",
+ "date": "2026-09-29"
+}

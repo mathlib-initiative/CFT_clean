@@ -121,6 +121,8 @@ to the `G`-Hom out of the `k`-linear dual `(free k G β)^∨ = Hom_k(free k G β
 `⟦c ⊗ e_{(i,g)}⟧ ↦ (e_{(i',g')}^* ↦ δ_{i i'} ρ(g') ρ(g⁻¹) c)`.  Assembled from Mathlib's
 `Rep.coinvariantsTensorFreeLEquiv` (`⟦c ⊗ single i (single g r)⟧ ↦ single i (r • ρ(g⁻¹) c)`),
 `Rep.freeLiftLEquiv` and the self-duality `Rep.freeDualIso`. -/
+-- Transparent wrapper: a composite of four Mathlib `LinearEquiv`s, no data of its own; tagged
+-- `implicit_reducible` below (dashboard/definitions.json).
 noncomputable def freeTensorHomDualityEquiv :
     Representation.Coinvariants (C ⊗ Rep.free k G β).ρ ≃ₗ[k]
       ((ihom (Rep.free k G β)).obj (Rep.trivial k G k) ⟶ C) :=
@@ -133,11 +135,18 @@ value of the coinvariants-tensor functor `(coinvariantsTensor k G).obj C` on
 `k`-linear dual `(free k G β)^∨`, so this iso composes directly with the functorial
 images `((coinvariantsTensor k G).obj C).map h` and
 `((linearYoneda k (Rep k G)).obj C).map ((kLinearDualFunctor k G).map h.op).op`. -/
+-- Transparent wrapper: `LinearEquiv.toModuleIso` relabel of `freeTensorHomDualityEquiv`; tagged
+-- `implicit_reducible` below (dashboard/definitions.json).
 noncomputable def freeTensorHomDualityIso :
     ((coinvariantsTensor k G).obj C).obj (Rep.free k G β) ≅
       ((linearYoneda k (Rep k G)).obj C).obj
         (Opposite.op ((kLinearDualFunctor k G).obj (Opposite.op (Rep.free k G β)))) :=
   (freeTensorHomDualityEquiv C β).toModuleIso
+
+-- Both duality wrappers unfold at `.implicit` transparency: the consumers below compare the
+-- `LinearEquiv`/`ModuleCat`-iso spellings of the same map, and no proof should have to unfold a
+-- plain `def` to do that (PORT_STANDARD.md rule 2/3; dashboard/definitions.json).
+attribute [implicit_reducible] freeTensorHomDualityEquiv freeTensorHomDualityIso
 
 lemma freeTensorHomDualityIso_hom_apply (x : Representation.Coinvariants (C ⊗ Rep.free k G β).ρ) :
     (freeTensorHomDualityIso C β).hom x = freeTensorHomDualityEquiv C β x := rfl
@@ -152,6 +161,9 @@ lemma freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual
       = if j.1 = i then r • C.ρ j.2 (C.ρ g⁻¹ c) else 0 := by
   simp only [freeTensorHomDualityEquiv, LinearEquiv.trans_apply, Linear.homCongr_apply,
     Iso.refl_hom, Category.comp_id, Rep.hom_comp]
+  -- `erw`: plain `rw` does not find `(IntertwiningMap.comp ?f ?g) ?v`, because the argument's type
+  -- is spelled `Module.Dual k (β →₀ k[G])` here and `↥((ihom (free k G β)).obj (trivial k G k))`
+  -- in the lemma; the two differ by Mathlib's `Rep.ihom`/`CategoryTheory.ihom` (upstream seam).
   erw [Representation.IntertwiningMap.comp_apply]
   rw [freeDualIso_inv_hom_apply,
     ← Module.Basis.toDualEquiv_apply, LinearEquiv.symm_apply_apply, freeBasis_apply]
@@ -186,6 +198,8 @@ noncomputable def kLinearDualMapLinear (X Y : Rep k G) :
     intro φ
     change ((pre (h₁ + h₂)).app (Rep.trivial k G k)).hom φ
       = ((pre h₁).app (Rep.trivial k G k)).hom φ + ((pre h₂).app (Rep.trivial k G k)).hom φ
+    -- `erw`: `rw [pre_app_hom_apply']` fails — `φ` is typed `Y.V →ₗ[k] k` in the goal and
+    -- `↥((ihom Y).obj (trivial k G k))` in the lemma, a `Rep.ihom` unfolding (upstream seam).
     erw [pre_app_hom_apply', pre_app_hom_apply', pre_app_hom_apply']
     rw [show (h₁ + h₂).hom.toLinearMap = h₁.hom.toLinearMap + h₂.hom.toLinearMap from rfl,
       LinearMap.comp_add]
@@ -197,6 +211,7 @@ noncomputable def kLinearDualMapLinear (X Y : Rep k G) :
     intro φ
     change ((pre (r • h)).app (Rep.trivial k G k)).hom φ
       = r • ((pre h).app (Rep.trivial k G k)).hom φ
+    -- `erw` for the same reason as in `map_add'` above (`Rep.ihom` spelling of `φ`'s type).
     erw [pre_app_hom_apply', pre_app_hom_apply']
     rw [show (r • h).hom.toLinearMap = r • h.hom.toLinearMap from rfl, LinearMap.comp_smul]
     rfl
@@ -204,12 +219,16 @@ noncomputable def kLinearDualMapLinear (X Y : Rep k G) :
 variable {β γ : Type u} [Finite β] [DecidableEq β] [Finite γ] [DecidableEq γ]
 
 /-- Evaluation `h ↦ (C ⊗ h)_G x` at a fixed `x`, bundled as a `k`-linear map in `h`. -/
+-- Transparent wrapper: bundles `h ↦ ((coinvariantsTensor k G).obj C).map h x` as a `LinearMap`;
+-- tagged `implicit_reducible` below (dashboard/definitions.json).
 noncomputable def coinvariantsTensorMapEval (X Y : Rep k G)
     (x : ((coinvariantsTensor k G).obj C).obj X) :
     (X ⟶ Y) →ₗ[k] ((coinvariantsTensor k G).obj C).obj Y where
   toFun h := ((coinvariantsTensor k G).obj C).map h x
   map_add' h₁ h₂ := by rw [Functor.map_add]; rfl
   map_smul' r h := by rw [Functor.map_smul]; rfl
+
+attribute [implicit_reducible] coinvariantsTensorMapEval
 
 omit [Finite G] [DecidableEq G] [Finite β] [Finite γ] [DecidableEq γ] in
 /-- The elementary `G`-map `e_{(i',1)} ↦ e_{(j,g')}` (zero on the other generators) on a
@@ -270,15 +289,25 @@ transpose `h^∨ = (kLinearDualFunctor k G).map h.op`:
 
   `T_β ≫ Hom_G(h^∨, C) = (C ⊗ h)_G ≫ T_γ`.
 
--- Length (PORT_STANDARD.md §3 rule 7, ~85 lines): necessary — naturality of a three-factor
--- duality in the free-module variable is proved on generators, and the generator identity for
--- each factor is already extracted above
--- (`freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual`, `freeDualIso_inv_hom_apply`,
--- `freeLiftLEquiv_symm_single_apply`).  The length is the number of generators-and-factors, not
--- a strategy defect; nothing here is used to prove those lemmas.
 Proved for an *arbitrary* `h` (no formula): both sides are `k`-linear in `h`, so it
 suffices to check the elementary maps `e_{(i',1)} ↦ e_{(j,g')}`, where both sides are
 computed on generators. -/
+-- Long proof (73 lines), the three questions (PORT_STANDARD.md rule 7):
+-- * Is the length necessary?  Mostly yes: the statement quantifies over an *arbitrary* `h`, for
+--   which no formula exists (the comparison maps that consume it are `Classical.choose`-opaque),
+--   so the proof must (i) reduce to coinvariants generators `⟦c ⊗ e_{(i,g)}⟧`, (ii) reduce to the
+--   elementary maps `e_{(i',1)} ↦ e_{(j,g')}` through the two `k`-linear-in-`h` bundles `ΦL`/`ΦR`,
+--   (iii) compute both sides on a dual basis vector with the `i = i'` / `j' = j` case split.
+-- * A general lemma to extract, or a wrong construction?  The three genuinely reusable steps are
+--   already separate lemmas above (`freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual`,
+--   `toDual_comp_freeLiftLEquiv_symm_single`, `freeLiftLEquiv_symm_single_apply`, plus
+--   `coinvariantsTensor_map_mk_tmul`); what is left is the `ΦL`/`ΦR` scaffold, whose statement is
+--   longer than its single use, and the four-way case computation.  No construction is at fault:
+--   after tagging `freeTensorHomDualityEquiv/Iso` and `coinvariantsTensorMapEval`
+--   `@[implicit_reducible]` the proof no longer leans on unfolding any of our definitions.
+-- * Suboptimal or circular?  Not circular — the extracted lemmas are proved from the definitions,
+--   never from this theorem.  The only cheaper strategy would be a closed formula for `h`, which
+--   is exactly what this lemma exists to avoid needing.
 theorem freeTensorHomDuality_naturality (h : Rep.free k G β ⟶ Rep.free k G γ) :
     (freeTensorHomDualityIso C β).hom ≫
         ((linearYoneda k (Rep k G)).obj C).map ((kLinearDualFunctor k G).map h.op).op
@@ -330,6 +359,8 @@ theorem freeTensorHomDuality_naturality (h : Rep.free k G β ⟶ Rep.free k G γ
     obtain ⟨j', u⟩ := j'
     rw [toDual_comp_freeLiftLEquiv_symm_single, hx, coinvariantsTensor_map_mk_tmul, hh₀,
       freeLiftLEquiv_symm_single_apply]
+    -- `erw`: `rw` misses `(IntertwiningMap.toLinearMap ?f) ?v` because the functional's type is
+    -- carried as `Module.Dual k (γ →₀ k[G])` and the lemma states it through `Rep.ihom` (upstream).
     erw [Representation.IntertwiningMap.toLinearMap_apply]
     conv_rhs => erw [Representation.IntertwiningMap.toLinearMap_apply]
     by_cases hij : i = i'
@@ -359,11 +390,3 @@ theorem freeTensorHomDuality_naturality (h : Rep.free k G β ⟶ Rep.free k G γ
 end Naturality
 
 end CFT.Foundations
-
--- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
--- tags for the transparent wrapper definitions above (functor/iso composites, `ConnectData`
--- and structure literals).  They are written as a separate `attribute` command so that the
--- declaration signatures stay byte-identical to `port-source` (rule 5, `sigdiff`).
-attribute [implicit_reducible] CFT.Foundations.freeTensorHomDualityEquiv
-attribute [implicit_reducible] CFT.Foundations.freeTensorHomDualityIso
-attribute [implicit_reducible] CFT.Foundations.coinvariantsTensorMapEval

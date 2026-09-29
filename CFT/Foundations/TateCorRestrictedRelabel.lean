@@ -50,6 +50,11 @@ isomorphism `e : G₁ ≃* G₂` and a subgroup `H₂ : Subgroup G₂`, `e` rest
 group isomorphism `↥(H₂.comap e.toMonoidHom) ≃* ↥H₂`: an element `x` of the
 pullback satisfies `e x ∈ H₂`, and `e.symm` provides the inverse. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — e restricted to H₁ ≃* H₂
+-- PORT (PORT_STANDARD.md rule 3 / §5): transparent wrapper — a `MulEquiv` structure literal whose
+-- fields are `e` and `e.symm` composed with the subtype coercion (no content of its own); tagging
+-- removes the `ours` seams of the degreewise lemmas below.
+-- Verdict: dashboard/definitions/CFT.Foundations.compatiblePairSubEquiv.json.
+@[implicit_reducible]
 noncomputable def compatiblePairSubEquiv (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) :
     ↥(H₂.comap e.toMonoidHom) ≃* ↥H₂ where
   toFun x := ⟨e x, Subgroup.mem_comap.mp x.2⟩
@@ -87,13 +92,26 @@ restricted complexes directly (no `eqToIso` needed — the objects agree by `rfl
 
 section RestrictedRelabel
 
--- The complete-standard-resolution APIs used in this section need `Fintype` on `G₁`/`G₂`
--- (already at signature-elaboration time).  The source module got it from a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids (rule 1);
--- pin the same canonical instance term as a named local instance, confined to this section
--- exactly as the note above requires.
-noncomputable local instance instFintypeOfFiniteTateCorRestrictedRelabel {α : Type*}
-    [Finite α] : Fintype α := Fintype.ofFinite α
+-- PORT (PORT_STANDARD.md rule 1): the source made the enumeration available with a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  Only one
+-- `Fintype` argument is actually needed by this section — that of the section variable `G₂`, which
+-- enters through `completeStandardComplexRelabelIso` / `resDualDiagCongr` — so exactly that one is
+-- supplied here, in the narrow one-instance-per-section-variable form used by
+-- `CFT/Cup/DiagonalBasis.lean` (not as a blanket `∀ α [Finite α], Fintype α`, which would be the
+-- forbidden file-level attribute under another name).  It is declared inside
+-- `section RestrictedRelabel`, so — exactly as in the source — it does not perturb the elaboration
+-- of `compatiblePairSubEquiv` above (which needs no finiteness) or of its `rfl` coe-simp lemma.
+-- `local` scopes the *instance attribute*, not the declaration: the constant below is global, and
+-- it does occur in the elaborated statements of `..._hom_f_negSucc` and `..._inv_f_negSucc` (where
+-- `Fintype.ofFinite` stood before).  It is therefore `@[implicit_reducible]` — a transparent
+-- wrapper of `Fintype.ofFinite` — so those two statements stay defeq-transparent for the
+-- downstream files that consume them.  Both were seam-checked (the gate does not look at them, as
+-- they are unchanged here): `TateCorHomComplexRelabel` has `hidden_needs_ours = 0`;
+-- `TateCorGroupIso` has 8 PRE-EXISTING hidden `ours` seams, none of which mentions this constant or
+-- any `Fintype` at all (.lake/seams-downstream.json).
+-- Verdict: dashboard/definitions/CFT.Foundations.fintypeOfFiniteG₂.json.
+@[implicit_reducible]
+noncomputable local instance fintypeOfFiniteG₂ : Fintype G₂ := Fintype.ofFinite G₂
 
 variable [DecidableEq G₁] [DecidableEq G₂]
 
@@ -111,6 +129,11 @@ direction.  The `(resFunctor e')`-transport of `H₂`'s restricted complex is
 *definitionally* the `(resFunctor H₁.subtype)`-transport of the
 `(resFunctor e)`-transport of `X_•(G₂)`, by the functor-composition identity. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:tate-cor-res (Prop. 1.20)
+-- PORT (PORT_STANDARD.md rule 3 / §5): transparent wrapper — an iso relabel, namely
+-- `((resFunctor H₁.subtype).mapHomologicalComplex _).mapIso` of the known ambient iso
+-- `completeStandardComplexRelabelIso e`, inverted.
+-- Verdict: dashboard/definitions/CFT.Foundations.completeStandardComplexRestrictedRelabelIso.json.
+@[implicit_reducible]
 noncomputable def completeStandardComplexRestrictedRelabelIso (e : G₁ ≃* G₂)
     (H₂ : Subgroup G₂) :
     ((Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).mapHomologicalComplex
@@ -119,17 +142,9 @@ noncomputable def completeStandardComplexRestrictedRelabelIso (e : G₁ ≃* G�
   ((Rep.resFunctor (H₂.comap e.toMonoidHom).subtype).mapHomologicalComplex
     (ComplexShape.down ℤ)).mapIso (completeStandardComplexRelabelIso e) |>.symm
 
-/- Degreewise (non-negative part): the `n`-component of the restricted relabel
+/-- Degreewise (non-negative part): the `n`-component of the restricted relabel
 iso's forward map is the restriction of the positive-half reindexing iso
 `resDiagCongr e (n+1)`. -/
-/- Declared seam (PORT_STANDARD.md §3 rule 2; annotated in `dashboard/annotations.json`,
-`cause: construction`; per-definition verdicts under `dashboard/definitions/`).  The flag must
-sit above the docstring (TechDebt Part I §9 trap 1) and `dashboard/tools/seamcheck.py` only
-looks three lines up, so the original docstring prose is kept verbatim in the block comment
-above it. -/
-set_option backward.isDefEq.respectTransparency false in
-/-- Degreewise (non-negative part) of the forward relabel iso; the displayed identity and
-its prose are in the block comment above. -/
 @[simp] lemma completeStandardComplexRestrictedRelabelIso_hom_f_ofNat (e : G₁ ≃* G₂)
     (H₂ : Subgroup G₂) (n : ℕ) :
     (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom.f (n : ℤ)
@@ -137,27 +152,21 @@ its prose are in the block comment above. -/
   simp only [completeStandardComplexRestrictedRelabelIso, Iso.symm_hom,
     Functor.mapIso_inv, Functor.mapHomologicalComplex_map_f]
   rw [completeStandardComplexRelabelIso_inv_f_ofNat]
+  rfl
 
-/- Degreewise (negative part): the `Int.negSucc n`-component of the restricted
+/-- Degreewise (negative part): the `Int.negSucc n`-component of the restricted
 relabel iso's forward map is the restriction of the negative-half reindexing iso
 `resDualDiagCongr e n`. -/
-/- Declared seam (PORT_STANDARD.md §3 rule 2; annotated in `dashboard/annotations.json`,
-`cause: construction`; per-definition verdicts under `dashboard/definitions/`).  The flag must
-sit above the docstring (TechDebt Part I §9 trap 1) and `dashboard/tools/seamcheck.py` only
-looks three lines up, so the original docstring prose is kept verbatim in the block comment
-above it. -/
-set_option backward.isDefEq.respectTransparency false in
-/-- Degreewise (negative part) of the forward relabel iso; the displayed identity and
-its prose are in the block comment above. -/
 @[simp] lemma completeStandardComplexRestrictedRelabelIso_hom_f_negSucc (e : G₁ ≃* G₂)
     (H₂ : Subgroup G₂) (n : ℕ) :
     (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom.f (Int.negSucc n)
       = (Rep.resFunctor (H₂.comap e.toMonoidHom).subtype).map (resDualDiagCongr e n).hom := by
   simp only [completeStandardComplexRestrictedRelabelIso, Iso.symm_hom,
     Functor.mapIso_inv, Functor.mapHomologicalComplex_map_f]
+  -- PORT: the trailing `rfl` of the source is redundant now that `completeStandardComplex` is
+  -- `@[implicit_reducible]` (the negative half is reached without unfolding the wrapper).
   rw [completeStandardComplexRelabelIso_inv_f_negSucc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Degreewise (non-negative part) of the *reverse* restricted relabel iso. -/
 @[simp] lemma completeStandardComplexRestrictedRelabelIso_inv_f_ofNat (e : G₁ ≃* G₂)
     (H₂ : Subgroup G₂) (n : ℕ) :
@@ -166,8 +175,8 @@ set_option backward.isDefEq.respectTransparency false in
   simp only [completeStandardComplexRestrictedRelabelIso, Iso.symm_inv,
     Functor.mapIso_hom, Functor.mapHomologicalComplex_map_f]
   rw [completeStandardComplexRelabelIso_hom_f_ofNat]
+  rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Degreewise (negative part) of the *reverse* restricted relabel iso. -/
 @[simp] lemma completeStandardComplexRestrictedRelabelIso_inv_f_negSucc (e : G₁ ≃* G₂)
     (H₂ : Subgroup G₂) (n : ℕ) :
@@ -175,9 +184,11 @@ set_option backward.isDefEq.respectTransparency false in
       = (Rep.resFunctor (H₂.comap e.toMonoidHom).subtype).map (resDualDiagCongr e n).inv := by
   simp only [completeStandardComplexRestrictedRelabelIso, Iso.symm_inv,
     Functor.mapIso_hom, Functor.mapHomologicalComplex_map_f]
+  -- PORT: the trailing `rfl` of the source is redundant now that `completeStandardComplex` is
+  -- `@[implicit_reducible]` (see the `hom` case above).
   rw [completeStandardComplexRelabelIso_hom_f_negSucc]
 
-/- **Augmentation covering square** at degree `0` for the identity augmentation.
+/-- **Augmentation covering square** at degree `0` for the identity augmentation.
 The degree-`0` component of the reverse map of the restricted relabel iso
 (i.e. `H₁`'s complex `⟶` the `e'`-transport of `H₂`'s complex, the covering lift)
 carries `H₁`'s restricted augmentation onto the `e'`-transport of `H₂`'s
@@ -195,13 +206,6 @@ structure on the `e'`-transport of `completeStandardResolutionRestricted k H₂`
 which transports freeness/contractibility along the ring iso `k[↥H₁] ≅ k[↥H₂]`
 induced by `e'`; that packaging is deferred, exactly as in the ambient
 `CompleteStandardComplexGroupIso.lean`.) -/
-/- Declared seam (PORT_STANDARD.md §3 rule 2; annotated in `dashboard/annotations.json`,
-`cause: construction`; per-definition verdicts under `dashboard/definitions/`).  The flag must
-sit above the docstring (TechDebt Part I §9 trap 1) and `dashboard/tools/seamcheck.py` only
-looks three lines up, so the original docstring prose is kept verbatim in the block comment
-above it. -/
-set_option backward.isDefEq.respectTransparency false in
-/-- **Augmentation covering square** at degree `0`; statement and prose in the block above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:tate-cor-res (Prop. 1.20)
 theorem completeStandardComplexRestrictedRelabelIso_inv_f_zero_comp_augmentation
     (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) :
@@ -219,7 +223,7 @@ theorem completeStandardComplexRestrictedRelabelIso_inv_f_zero_comp_augmentation
   rw [e1, completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation]
   rfl
 
-/- **Coaugmentation covering square** at degree `-1` for the identity
+/-- **Coaugmentation covering square** at degree `-1` for the identity
 augmentation.  The degree-`(-1)` component of the reverse map of the restricted
 relabel iso carries `H₁`'s restricted coaugmentation onto the `e'`-transport of
 `H₂`'s restricted coaugmentation:
@@ -230,13 +234,6 @@ This is the `coaugmentation` half of `CompleteResolution.Covers` for the identit
 augmentation; it is `resFunctor H₁.subtype` applied to the ambient coaugmentation
 covering square
 `completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne`. -/
-/- Declared seam (PORT_STANDARD.md §3 rule 2; annotated in `dashboard/annotations.json`,
-`cause: construction`; per-definition verdicts under `dashboard/definitions/`).  The flag must
-sit above the docstring (TechDebt Part I §9 trap 1) and `dashboard/tools/seamcheck.py` only
-looks three lines up, so the original docstring prose is kept verbatim in the block comment
-above it. -/
-set_option backward.isDefEq.respectTransparency false in
-/-- **Coaugmentation covering square** at degree `-1`; prose in the block above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:tate-cor-res (Prop. 1.20)
 theorem completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_negOne
     (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) :
@@ -255,12 +252,3 @@ theorem completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_ne
 
 end RestrictedRelabel
 end CFT.Foundations
-
--- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
--- tags for the two transparent wrapper definitions above (`compatiblePairSubEquiv` is a
--- `MulEquiv` structure literal whose components are `e`/`e.symm` on the pullback,
--- `completeStandardComplexRestrictedRelabelIso` is `mapIso`-transport of the ambient relabel
--- iso).  Written as separate `attribute` commands so the declaration signatures stay
--- byte-identical to `port-source` (rule 5, `sigdiff`).
-attribute [implicit_reducible] CFT.Foundations.compatiblePairSubEquiv
-attribute [implicit_reducible] CFT.Foundations.completeStandardComplexRestrictedRelabelIso

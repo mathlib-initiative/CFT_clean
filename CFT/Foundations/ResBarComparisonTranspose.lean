@@ -45,7 +45,6 @@ open CategoryTheory
 
 universe u
 
-
 namespace CFT.Foundations
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G] (K : Subgroup G)
@@ -64,6 +63,7 @@ omit [DecidableEq G] [DecidableEq ↥K] in
 `completeStandardComplex.X_negSucc`, `completeStandardComplexRestricted.X`,
 `Rep.res_kLinearDualFunctor_obj`).  The retyping makes the intermediate objects syntactic so
 that `Category.assoc`/`rw` work across the seam. -/
+@[implicit_reducible]
 noncomputable def barCmpLiftNeg (n : ℕ) :
     (Rep.kLinearDualFunctor k ↥K).obj (Opposite.op ((Rep.standardComplex k ↥K).X n)) ⟶
       (Rep.kLinearDualFunctor k ↥K).obj (Opposite.op
@@ -71,6 +71,13 @@ noncomputable def barCmpLiftNeg (n : ℕ) :
   (barCmpLift K).f (Int.negSucc n)
 
 omit [DecidableEq G] [DecidableEq ↥K] in
+-- PORT: the `change` below retypes the components of `completeStandardComplex(Restricted)` to
+-- their `dualStandardComplex` spellings.  Every CFT definition it needs is now
+-- `@[implicit_reducible]` (the three resolution wrappers and `barCmpLiftNeg` here,
+-- `completeStandardComplex` in `CompleteStandardComplex.lean`), so no seam marker is needed.
+-- The residual `.implicit` failure seamcheck still reports is entirely Mathlib's `Rep.ihom` /
+-- `MonoidalClosed` machinery behind `Rep.kLinearDualFunctor`: `upstream`, annotated under
+-- `CFT.Foundations.ResBarComparisonTranspose::upstream::barCmpLiftNeg_comm`.
 /-- **The chain-map identity of `g` in negative degrees**, in dual-functor form:
 `g_{-(n+1)} ≫ (res ∂_G)^∨ = (∂_K)^∨ ≫ g_{-(n+2)}` where `∂ = standardComplex.d (n+1) n`.
 This is `(barCmpLift K).comm (Int.negSucc n) (Int.negSucc (n+1))` with the differentials of
@@ -127,6 +134,10 @@ theorem kLinearDualFunctor_map_resBarToBarComponent (n : ℕ) :
         ≫ (Rep.kLinearDualFunctor k ↥K).map
             (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) (Fin n → G)).hom.op := by
   rw [resBarToBarComponent]
+  -- `rw` fails here: `op_comp`'s pattern `(? ≫ ?).op` does not match, because the source object
+  -- of the composite (`(mapProjectiveResolution (barResolution k G)).complex.X n`) is only
+  -- defeq — not syntactically equal — to `Rep.res K.subtype (Rep.free k G (Fin n → G))`
+  -- (Mathlib's `Functor.mapProjectiveResolution`/`Rep.barResolution` must unfold).  `erw` kept.
   erw [op_comp, Functor.map_comp, kLinearDualFunctor_map_freeDualTranspose]
   rfl
 
@@ -201,9 +212,3 @@ noncomputable def resBarToBar :
     (resBarToBar (k := k) K).f n = resBarToBarComponent K n := rfl
 
 end CFT.Foundations
-
--- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
--- tags for the transparent wrapper definitions above (functor/iso composites, `ConnectData`
--- and structure literals).  They are written as a separate `attribute` command so that the
--- declaration signatures stay byte-identical to `port-source` (rule 5, `sigdiff`).
-attribute [implicit_reducible] CFT.Foundations.barCmpLiftNeg

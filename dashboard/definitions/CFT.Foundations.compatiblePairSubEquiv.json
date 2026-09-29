@@ -1,14 +1,15 @@
 {
  "definition": "CFT.Foundations.compatiblePairSubEquiv",
  "verdict": "tagged",
+ "wrapper": "a `MulEquiv` structure literal whose `toFun`/`invFun` are `e` resp. `e.symm` on the subtype coercion, with `rfl`-level field proofs — no content beyond the restriction of a known equivalence",
  "tried": [
   {
-   "fix": "`attribute [implicit_reducible] CFT.Foundations.compatiblePairSubEquiv` at its definition site; it is a transparent wrapper: a `MulEquiv` structure literal on the pullback subgroup: `toFun x = ⟨e x, _⟩`, `invFun y = ⟨e.symm y, _⟩`, the three proof fields one-liners - a bundled morphism whose components are the obvious ones",
-   "outcome": "applied and kept",
-   "evidence": "tagged at CFT/Foundations/TateCorRestrictedRelabel.lean (end of file); that module is in this contribution's changed-file set anyway (see `completeStandardComplex`). Measured: it removes itself from the `needs` of the module's five relabel-component seams; full `lake build` green (2940 jobs)."
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.compatiblePairSubEquiv` (transparent wrapper: a `MulEquiv` structure literal whose `toFun`/`invFun` are `e` resp. `e.symm` on the subtype coercion, with `rfl`-level field proofs — no content beyond the restriction of a known equivalence).",
+   "outcome": "WORKS: the four degreewise lemmas and the coaugmentation square of TateCorRestrictedRelabel lose it from their load-bearing sets; the file's `rfl` coe-simp lemma `compatiblePairSubEquiv_coe_apply` and its downstream consumers (ProfiniteCohomology/TateDeflationRestrictionCompat) are unaffected — full build green.",
+   "evidence": "lake build (full, 3169 jobs): `Build completed successfully` with all five tags in place (.lake/worker-build.log)."
   }
  ],
- "reason": "transparent wrapper tagged in this contribution (review round 2 of task port-foundations-p15-payload); the tag is written as a separate `attribute` command so the declaration signature stays byte-identical to `port-source` (rule 5, `sigdiff`).",
- "task": "port-foundations-p15-payload",
- "date": "2026-10-01"
+ "reason": "Transparent wrapper, tagged; the tag is the standard's own fix (PORT_STANDARD.md rule 3 / §5) and the full build stays green.",
+ "task": "port-cup-l01-1-1",
+ "date": "2026-09-30"
 }

@@ -1,15 +1,14 @@
 schema_version: "1"
 id: port-classformations-l31-2
-title: "Port 4 ClassFormations module(s), import level 31, slab 13: RelativeHomTNPontryagin, ResidualNormImageChainsTermLimit, TateProfiniteZeroPadicBridge, UNSurjectivityColumnLayerIsoContinuity"
+title: "Port 3 ClassFormations module(s), import level 31, slab 13: ResidualNormImageChainsTermLimit, TateProfiniteZeroPadicBridge, UNSurjectivityColumnLayerIsoContinuity"
 status: open
 priority: default
 depends_on: [port-classformations-l01-2, port-classformations-l03-1, port-classformations-l12-3, port-classformations-l15-3, port-classformations-l16-1, port-classformations-l16-2, port-classformations-l29-1, port-classformations-l30-2, port-classformations-l30-3, port-profinitecohomology-l06-2, port-profinitecohomology-l30-1]
-summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
+summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 13 · chunk `port-classformations-l31-2` · import level 31 (all imports are already in this repository or in chunks this task depends on).
 
   ## Modules (copy from the source ref, then make them meet the standard)
-    - `CFT/ClassFormations/RelativeHomTNPontryagin.lean` (177 lines)
     - `CFT/ClassFormations/ResidualNormImageChainsTermLimit.lean` (268 lines)
     - `CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean` (1426 lines)
     - `CFT/ClassFormations/UNSurjectivityColumnLayerIsoContinuity.lean` (201 lines)
@@ -37,15 +36,15 @@ description: |
      (`@[implicit_reducible]` on a transparent-wrapper `def`; the reviewer confirms it is a wrapper) or
      declared: visible marker on the theorem (`set_option backward.isDefEq.respectTransparency false in`)
      **plus** an entry in `dashboard/annotations.json` keyed `<Module>::backward.isDefEq.respectTransparency=false::<decl>`
-     with `{"cause": "construction"|"upstream"|"perf", "needs": [...], "note": "..."}`. Hidden seams fail the gate.
+     with `{"cause": "construction"|"upstream"|"perf", "needs": [...], "note": "..."}`. Hidden seams fail the gate — except those a pre-existing module already had (`dashboard/seam-baseline.json`): tagging a wrapper in an existing module does not oblige you to clear its inherited seams.
   3. **Attempt budget per definition** (the unit of debt is the load-bearing DEFINITION the checker names, not the theorem).
      Each `CFT.*` definition a proof must unfold gets the same attempt — **at most 25 tool calls, within this session**: tag it
      `@[implicit_reducible]` if it is a transparent wrapper and rebuild dependents; or give it the API lemma(s) consumers should use
-     and repoint the failing proofs; or a small restructure. Write the outcome ONCE in `dashboard/definitions.json`
-     (`verdict: tagged | api-lemma | restructured | difficult`; a `difficult` entry needs `tried: [{fix, outcome, evidence}]`, `reason`, `task`, `date`).
+     and repoint the failing proofs; or a small restructure. Write the outcome ONCE as `dashboard/definitions/<Fully.Qualified.Name>.json` (one file per definition; never append to a shared JSON file — that causes merge races)
+     (`verdict: tagged | api-lemma | restructured | deferred | difficult`; `deferred` = fix verified, lands in another task (`task` required); `difficult` = intrinsic only, needs `tried: [{fix, outcome, evidence}]`, `reason`, `task`, `date`).
      If the definition already has a verdict there, cite it and move on — never spend the budget twice. There is no count cap.
   4. Seams whose load-bearing set is only Mathlib definitions are `upstream` (annotate, unlimited) or Mathlib-convention (nothing to do).
-  5. Zero: new `sorry`, `axiom`, linter warnings in changed files, statement changes vs `port-source` beyond `tasks/sources/RETIREMENT_MAP.md`, `erw` where `rw` works.
+  5. Zero: new `sorry`, `axiom`, linter warnings in changed files, statement changes (new files vs `port-source`; files already here vs the merge base) beyond `tasks/sources/RETIREMENT_MAP.md`, `erw` where `rw` works.
   6. Long tactic proofs: > 40 lines → answer the three questions in a comment above the proof (is the length necessary? if yes, is there a
      general lemma to extract or a construction to fix? is the strategy suboptimal or circular?) and act on it; > 100 lines → an
      extraction attempt is mandatory or the intrinsic length is justified in writing; > 200 lines → do not merge it, report `needs_review`.
@@ -56,4 +55,5 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-09-29 (operator re-level): `CFT/ClassFormations/RelativeHomTNPontryagin.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 54. Moved to `port-classformations-l54-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 31).

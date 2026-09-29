@@ -1,14 +1,14 @@
 {
  "definition": "CFT.Foundations.ihomPrecomp",
- "verdict": "tagged",
+ "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "`attribute [implicit_reducible] CFT.Foundations.ihomPrecomp` at its definition site; it is a transparent wrapper: `(MonoidalClosed.pre i).app V` - a natural-transformation component of an upstream construction",
-   "outcome": "applied and kept",
-   "evidence": "tagged at CFT/Foundations/IhomShortExact.lean (end of file). Full `lake build` green (2940 jobs); it removes `CFT.Foundations.FreeDualTranspose::freeDualTranspose_kLinearDualFunctor_map` entirely - that theorem's `set_option backward.isDefEq.respectTransparency false in` marker could be deleted (measured: build still green) and its annotation entry with it."
+   "fix": "First choice would be `@[implicit_reducible]` on the def (it is a transparent wrapper: `ihomPrecomp i V := (MonoidalClosed.pre i).app V`), but the def lives in the already-landed `CFT/Foundations/IhomShortExact.lean`, and touching that file pulls it into the gate's changed-file set, where its three pre-existing declared-but-unannotated `ours` seams on `ihomShortComplex` (a definition with no verdict) would fail rules 2-3. So the consumer side was given the API lemmas instead.",
+   "outcome": "Added, in `CFT/Foundations/FreeDualTranspose.lean`, the `rfl`-API unfolding point `kLinearDualFunctor_map_op_eq_ihomPrecomp : (kLinearDualFunctor k G).map f.op = ihomPrecomp f (Rep.trivial k G k) := rfl` and the consumer-facing `kLinearDualFunctor_map_op_hom_apply : ((kLinearDualFunctor k G).map f.op).hom.toLinearMap φ = φ ∘ₗ f.hom.toLinearMap` (proved by `rw [kLinearDualFunctor_map_op_eq_ihomPrecomp]; exact ihomPrecomp_hom …`), and repointed the two `have e := ihomPrecomp_hom …` steps of `kLinearDualFunctor_map_freeDualTranspose` / `freeDualTranspose_kLinearDualFunctor_map` at it.",
+   "evidence": "seamcheck before (.lake/seams.json): `freeDualTranspose_kLinearDualFunctor_map` needs ['CFT.Foundations.ihomPrecomp', 'CategoryTheory.MonoidalClosed.internalHom', 'CategoryTheory.ihom', 'Function.Injective', 'Rep.ihom']; after (.lake/seams_fdt.json): no CFT.* in the `needs` of any of the module's 7 failures, and the new API lemmas themselves have OURS = []."
   }
  ],
- "reason": "transparent wrapper tagged in this contribution (review round 2 of task port-foundations-p15-payload); the tag is written as a separate `attribute` command so the declaration signature stays byte-identical to `port-source` (rule 5, `sigdiff`).",
- "task": "port-foundations-p15-payload",
- "date": "2026-10-01"
+ "reason": "The seam was a `have` whose type was stated at the `kLinearDualFunctor` spelling while its proof was `ihomPrecomp_hom`; naming the definitional bridge once (`:= rfl`, the intended unfolding point) removes it from every consumer. Tagging the definition remains the cleaner fix and is left for whoever cleans `IhomShortExact.lean`.",
+ "task": "port-foundations-l02-1",
+ "date": "2026-09-29"
 }

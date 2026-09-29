@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.pkrootConst",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] pkrootConst (CFT/ClassFormations/FinitePSylowProjector.lean, right after the def)",
+   "outcome": "seam removed: `pkrootConst_spec`'s residual `needs` is `['Nat.rawCast']`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams-fp.json CFT.ClassFormations.FinitePSylowProjector — before: pkrootConst_spec needs ['Nat.rawCast','CFT.ClassFormations.pkrootConst']; after: ['Nat.rawCast']"
+  }
+ ],
+ "reason": "Transparent wrapper: `Int.gcdA (p ^ k) (ordCompl[p] (exp H))`, a single Mathlib function application.",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-29"
+}

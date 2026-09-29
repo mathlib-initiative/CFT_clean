@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateSnakeSeamOpcycles",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateSnakeSeamOpcycles` next to the definition in CFT/Foundations/Tate.lean, then a full rebuild of the 87-module downstream closure",
+   "outcome": "landed: the tag typechecks, every dependent module still builds, and the theorems listed in `reason` are no longer seams (they now typecheck at `.implicit` transparency)",
+   "evidence": "seamcheck CFT.Foundations.Tate before (.lake/seams_tate0.json): checked 72, ok 16, fail 56, 14 hidden `ours` + 6 declared `ours`. After the 15 `attribute [implicit_reducible]` tags (.lake/seams_tate1.json): ok 22, fail 50, 0 hidden `ours`, 1 declared `ours` left (cokernelTateH0NormTrivialIsoZMod). Full `lake build` green (3530 jobs)."
+  }
+ ],
+ "reason": "Transparent wrapper: a single `descOpcycles` application onto the Tate-side `pOpcycles 0` (CFT/Foundations/Tate.lean). Tagged `attribute [implicit_reducible] tateSnakeSeamOpcycles` immediately after the definition in its defining module (PORT_STANDARD §5). Seams removed: pOpcycles_tateSnakeSeamOpcycles.",
+ "task": "port-classformations-l01-2-1-1",
+ "date": "2026-09-29"
+}

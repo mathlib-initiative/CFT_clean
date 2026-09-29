@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.indEquivResFwd",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] indEquivResFwd (transparent wrapper: Mathlib's `Representation.Coinvariants.lift` of the explicitly given `TensorProduct.lift (Finsupp.linearCombination ... comp MonoidAlgebra.coeffLinearEquiv)` plus an equivariance Prop - no new data, no choice)",
+   "outcome": "removed the only `CFT.*` constant from the load-bearing record of its own generator formula `indEquivResFwd_mk_tmul` (whose proof has to unfold the definition once). Before the tag the module reported hidden_needs_ours 1 with `CFT.ProfiniteCohomology.indEquivResFwd` inside that lemma's (truncated, uncaptured) needs list; after the tag the 48-constant record contains no CFT name. The lemma still FAILs at `.implicit`, but the residual failure is Mathlib's Finsupp/TensorProduct/Coinvariants coercion tower (upstream, reported NOT-CAPTURED). Full build green.",
+   "evidence": ".lake/port-seams.json (before): CFT.ProfiniteCohomology.IndAlongEquiv hidden_needs_ours 1; .lake/rev-iae.json (after): hidden_needs_ours 0 and indEquivResFwd_mk_tmul needs = Mathlib constants only (LinearMap.toAddMonoidHom, TensorProduct.lift, Representation.Coinvariants.lift, MonoidAlgebra.coeffLinearEquiv, ...)"
+  }
+ ],
+ "reason": "Transparent wrapper (a Mathlib quotient-lift of an explicitly given bilinear map), tagged. No API-lemma route exists for this one: `indEquivResFwd_mk_tmul` IS the definition's API lemma, so somebody has to unfold the definition once; the tag keeps that single unfold off the default-transparency path. Resolves the `hidden_needs_ours: 1` the reviewer flagged on this module.",
+ "task": "port-profinitecohomology-l01-4",
+ "date": "2026-09-30"
+}

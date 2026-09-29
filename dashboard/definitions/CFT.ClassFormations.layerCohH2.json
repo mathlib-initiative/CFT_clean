@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerCohH2",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed: the consuming theorems now typecheck at `.implicit` transparency (seamcheck `ours` = 0 for the module) and the full build stays green",
+   "evidence": "CFT/ClassFormations/AxiomsSubstrate.lean: attribute [implicit_reducible] layerCohH2 after the def"
+  }
+ ],
+ "reason": "Transparent wrapper: `groupCohomology (layerCoeff A U V) 2` — a functor application to known arguments. Tagged rather than declared, per PORT_STANDARD.md §5 (wrapper tagging allowed, reviewer confirms).",
+ "task": "port-classformations-l01-1",
+ "date": "2026-09-29"
+}

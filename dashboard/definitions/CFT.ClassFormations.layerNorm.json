@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNorm",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "the `ours` part of the seam is removed: `layerNorm_continuous` no longer needs a CFT definition unfolded (its residual load-bearing set is Mathlib-only: Representation.norm, Representation.ofQuotient, Quotient.mk/liftOn', Con.lift(On), LinearMap.restrict/domRestrict/codRestrict, Submodule.subtype, Representation.subrepresentation), so the seam is `upstream`/convention; full build green",
+   "evidence": "CFT/ClassFormations/UniversalNorms.lean: `@[implicit_reducible] noncomputable def layerNorm`; seamcheck .lake/seams.json: needs for layerNorm_continuous no longer contains CFT.ClassFormations.layerNorm"
+  }
+ ],
+ "reason": "Transparent wrapper: `Representation.norm (Rep.quotientToInvariants A U.toSubgroup).ρ` — Mathlib's `Representation.norm` applied to fixed data, no API of its own.",
+ "task": "port-classformations-l02-2",
+ "date": "2026-09-29"
+}

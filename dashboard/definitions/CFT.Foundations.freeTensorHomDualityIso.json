@@ -3,13 +3,12 @@
  "verdict": "tagged",
  "tried": [
   {
-   "definition": "CFT.Foundations.freeTensorHomDualityIso",
-   "fix": "`attribute [implicit_reducible] CFT.Foundations.freeTensorHomDualityIso` at its definition site (this slab's own module)",
-   "outcome": "landed: the seams that needed it are gone from the slab's seamcheck output (`.lake/seams8.json`)",
-   "evidence": "transparent wrapper: the `ModuleCat`/`Rep` iso packaging of `freeTensorHomDualityEquiv`; full build green (`Build completed successfully`)"
+   "fix": "@[implicit_reducible] on the def (transparent wrapper: `(freeTensorHomDualityEquiv C β).toModuleIso`, a ModuleCat relabel of the linear equivalence)",
+   "outcome": "tagged; full module build green, definition gone from `needs` of freeTensorHomDuality_naturality",
+   "evidence": ".lake/seams.json (needs contained CFT.Foundations.freeTensorHomDualityIso) vs .lake/seams2.json (needs has no CFT.*)"
   }
  ],
- "reason": "transparent wrapper tagged in this contribution; the tag is written as a separate `attribute` command so the declaration signature stays byte-identical to `port-source` (rule 5).",
- "task": "port-foundations-p15-payload",
- "date": "2026-09-30"
+ "reason": "Pure `LinearEquiv.toModuleIso` relabel of `freeTensorHomDualityEquiv`. Applied as a file-local `attribute [implicit_reducible] …` line next to the definition rather than an `@[implicit_reducible]` prefix, because scripts/port_gate_check.py sigdiff reads the attribute prefix as part of the signature and would report a (nonexistent) statement change.",
+ "task": "port-foundations-l01-1",
+ "date": "2026-09-29"
 }

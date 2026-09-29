@@ -4208,7 +4208,225 @@
    "depends_on": [
     "CFT.Foundations.Tate"
    ]
+  },
+  "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::correction_tail_eq": {
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.restriction",
+    "HomologicalComplex.sc'",
+    "HomologicalComplex.homologyIsoSc'",
+    "HomologicalComplex.restriction.sc'Iso",
+    "CochainComplex.ConnectData.restrictionLEIso",
+    "ShortComplex.homologyMap_id"
+   ],
+   "reason": "Ported from cft with the same flag on the same declaration (port task port-duality-l01-1). Partially unwound here: the three `embeddingUpIntLE` index side goals now go through Mathlib's generated `ComplexShape.embeddingUpIntLE_f` instead of `simp [ComplexShape.embeddingUpIntLE]` (which unfolded the `ComplexShape.Embedding.mk'` literal), so they no longer need the flag. What is left is Mathlib-side unification only: with the flag off, `ext <;> simp` leaves the `τ₁` component of `ShortComplex.isoMk (eqToIso _) _ _ ≫ shortComplexFunctor'.map restrictionLEIso.hom = 𝟙` open, and the following `rw [ShortComplex.homologyMap_id]` fails with `did not find ShortComplex.homologyMap (𝟙 ?S)` on a goal that displays exactly that term — the `HasHomology`/`CategoryWithHomology` instance arguments of `(tateComplex M).sc' …` and `((tateComplex M).restriction e).sc' …` agree only after unfolding Mathlib's `restriction`/`sc'`. No CFT definition is load-bearing: dashboard/tools/seamcheck.py reports no failures among the declarations it checks in this module at .implicit transparency (its `internalName` filter skips names containing `_eq_`, so this declaration is not itself machine-checked; the labels above rest on the enumerated `needs`, all Mathlib, and on `CFT.ProfiniteCohomology.tateNegIsoHomology` being a reducible `abbrev`).",
+   "fix": "Needs a Mathlib-side lemma identifying `((K.restriction e).sc' i j k)` with `K.sc' (e.f i) (e.f j) (e.f k)` as short complexes with their homology data (i.e. an API form of `HomologicalComplex.restriction.sc'Iso` usable by `rw`), or the upstream `restrictionHomologyIso` compatibility lemma; then the cancellation is a rewrite, not a defeq.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [],
+   "task": "port-duality-l01-1"
+  },
+  "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'": {
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.sc'",
+    "HomologicalComplex.homologyIsoSc'",
+    "HomologicalComplex.restriction",
+    "groupHomology.inhomogeneousChains"
+   ],
+   "reason": "Ported from cft with the same flag on the same declaration (port task port-duality-l01-1). With the flag off the closing `rw [Category.assoc]` fails to find `(?f ≫ ?g) ≫ ?h` in a goal that displays exactly that shape: the two `homologyIsoSc'` endpoints are typed over `(tateComplex M).sc' (-(m+2)) …` and `(inhomogeneousChains M).sc' (m+2) …`, which are equal only after unfolding Mathlib's `restriction`/`sc'`. No CFT definition unfolds (seamcheck reports no failures among the declarations it checks in this module; its `internalName` filter skips names containing `_eq_`, so this declaration is not machine-checked — the label rests on the enumerated `needs`, all Mathlib, plus the reducible CFT `abbrev` `tateNegIsoHomology`).",
+   "fix": "Same upstream lemma as `correction_tail_eq`; with an `sc'`-level restriction iso stated as a rewrite rule both declarations lose the flag.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [],
+   "task": "port-duality-l01-1"
   }
  },
- "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned."
+ "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
+ "CFT.ProfiniteCohomology.BilinearColimitDescent::backward.isDefEq.respectTransparency=false::bilinDescFun_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.BilinearColimitDescent.bilinDescFun"
+  ],
+  "note": "`bilinDescFun` is defined by choosing common-index representatives (`(exists_common_rep hF hF' x x').choose`), and `bilinDescFun_eq` is exactly its characterisation lemma: proving it means unfolding the choice, so the seam is at the definition's intended unfolding point and cannot be removed here. All consumers (`bilinDesc`, `bilinDesc_ι`) go through `bilinDescFun_eq` and pass at .implicit transparency (seamcheck: 6 ok / 1 fail, this theorem). A `@[implicit_reducible]` tag on `bilinDescFun` was measured to clear the seam (7 ok / 0 fail, module green) but was not taken: the definition is a Classical-choice construction, not a transparent wrapper, so tagging would expose `Exists.choose` terms to every downstream defeq check. Ledger verdict: api-lemma.",
+  "task": "port-profinitecohomology-l01-1"
+ },
+ "CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes": {
+  "cause": "upstream",
+  "needs": [
+   "MonoidHom.ofInjective"
+  ],
+  "note": "After tagging our own wrappers (`layerRes`, `layerCor`, `layerCohH2`, `layerResEquiv`, `layerResHom`, `layerResCoeff`, `layerCorCoeff`) `@[implicit_reducible]` (`layerResCoeff` added by port-classformations-l02-1, see dashboard/definitions/CFT.ClassFormations.layerResCoeff.json), the only load-bearing definition left in this proof is Mathlib's `MonoidHom.ofInjective` (via `Equiv.ofBijective`): the step `layerResHom ((layerResEquiv …).symm h) = h` closes by `rfl` only if `MonoidHom.ofInjective` unfolds, and Mathlib does not tag it. Nothing of ours to fix; the visible marker here is the ported proof's `change`. Roadmap: `implicit_reducible` on `MonoidHom.ofInjective`/`Equiv.ofBijective` upstream.",
+  "task": "port-classformations-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.DiagonalDifferential::backward.isDefEq.respectTransparency=false::termIso_d_ofNat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
+  "task": "port-cup-l02-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.DiagonalDifferentialPos::backward.isDefEq.respectTransparency=false::termIso_conj_d_pos": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
+  "task": "port-cup-l02-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.TateShapiroNegDeltaRHS::backward.isDefEq.respectTransparency=false::tateSh_comp_tateNegIsoHomology_delta_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.tateCohomologyIsoGroupHomology",
+   "CFT.Foundations.tateSh"
+  ],
+  "note": "Statement-level seam: the theorem composes `(tateSh K M i).hom ≫ (tateNegIsoHomology M i n _).hom`, and the codomain of `TateCohomology.δ hcoind (-(n+2))` matches the domain of `tateSh` only once the one-line wrappers `Foundations.tateSh := tateCohomologyCoindIso B n` and `Foundations.tateCohomologyIsoGroupHomology := (TateCohomology.isoGroupHomology m n hmn).app A` unfold. The proof side was fixed in this port: it now rewrites with the rfl API lemma `tateSh_eq_tateCohomologyCoindIso` and keeps `hNeg` in its own spelling, which removed the proof-term unfoldings; the residual need is carried by the statement, which the port may not change. Removing it requires `@[implicit_reducible]` at the two definitions in CFT/Foundations/{Shapiro,Tate}.lean (87 downstream modules) — filed as task port-profinitecohomology-l01-7-1; see dashboard/definitions/CFT.Foundations.tateSh.json.",
+  "task": "port-profinitecohomology-l01-7",
+  "date": "2026-09-29",
+  "tried": [
+   {
+    "definition": "CFT.Foundations.tateSh",
+    "fix": "consumer-side rfl API lemma (`tateSh_eq_tateCohomologyCoindIso`) + keeping `hNeg` and the `set`s at the native spelling, instead of `simp only [tateSh]` / `simp only [tateCohomologyIsoGroupHomology] at hNeg`; then, if that had sufficed, deleting the marker",
+    "outcome": "partial — all proof-term unfoldings went away and the module elaborates green without the flag, but seamcheck still reports this definition because the *statement* itself composes across the wrapper; the port may not restate it. The definition-level fix (@[implicit_reducible] at CFT/Foundations/Shapiro.lean:402, `tateSh H B n := tateCohomologyCoindIso B n`) is correct but out of this slab: 87 of 169 CFT modules are downstream, and touching those files pulls their own pre-port seams into the gate. Filed as task port-profinitecohomology-l01-7-1.",
+    "evidence": ".lake/seams6.json — tateSh_comp_tateNegIsoHomology_delta_square needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh'] after the API-lemma rewrite; reverse-import closure of CFT.Foundations.Tate = 87 modules"
+   },
+   {
+    "definition": "CFT.Foundations.tateCohomologyIsoGroupHomology",
+    "fix": "consumer-side rfl API lemma (`tateSh_eq_tateCohomologyCoindIso`) + keeping `hNeg` and the `set`s at the native spelling, instead of `simp only [tateSh]` / `simp only [tateCohomologyIsoGroupHomology] at hNeg`; then, if that had sufficed, deleting the marker",
+    "outcome": "partial — all proof-term unfoldings went away and the module elaborates green without the flag, but seamcheck still reports this definition because the *statement* itself composes across the wrapper; the port may not restate it. The definition-level fix (@[implicit_reducible] at CFT/Foundations/Tate.lean:96, `tateCohomologyIsoGroupHomology A m n hmn := (TateCohomology.isoGroupHomology m n hmn).app A`) is correct but out of this slab: 87 of 169 CFT modules are downstream, and touching those files pulls their own pre-port seams into the gate. Filed as task port-profinitecohomology-l01-7-1.",
+    "evidence": ".lake/seams6.json — tateSh_comp_tateNegIsoHomology_delta_square needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh'] after the API-lemma rewrite; reverse-import closure of CFT.Foundations.Tate = 87 modules"
+   }
+  ],
+  "reason": "Statement-level seam over two transparent Foundations wrappers; the proof side was cleaned, the statement is fixed by the prime directive, and the definition-level tags belong to a Foundations-scoped task (port-profinitecohomology-l01-7-1). Per-definition records: dashboard/definitions/CFT.Foundations.tateSh.json, dashboard/definitions/CFT.Foundations.tateCohomologyIsoGroupHomology.json."
+ },
+ "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::isInduced_quotientToCoinvariants_ind": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.quotient",
+   "Representation.ofQuotient",
+   "Submodule.mapQ",
+   "Submodule.Quotient.mk",
+   "AddCon.lift",
+   "Quotient.liftOn'",
+   "LinearMap.single",
+   "Equiv.mulLeft"
+  ],
+  "note": "Declared seam kept after this contribution's tags: its load-bearing set is Mathlib-only (the coinvariants quotient `Representation.Coinvariants` / `Submodule.mapQ` tower and the decidable-eq instance of `G ⧸ H` inside the `if ↑τ = q` sums).  Removal was TRIED: deleting the scoped `set_option` makes `rw` fail with `motive is not type correct` at CFT/Foundations/Induced.lean:1560 and :1698 (`QuotientGroup.instDecidableEqQuotientSubgroupOfDecidablePredMem` mismatch), so the flag is load-bearing.  No CFT definition unfolds any more (before this contribution it also needed `CFT.Foundations.indDescent`, now tagged `@[implicit_reducible]`).",
+  "task": "port-classformations-l01-2-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestriction::backward.isDefEq.respectTransparency.types=false::homologyRes_eq_map_unit_indIso": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology",
+   "groupHomology.map",
+   "groupHomology.indIso",
+   "Rep.indCoindIso"
+  ],
+  "note": "BUMP carry-over (tasks/sources/bump-notes/bump-recon-homology-api.md): v4.35 flipped `backward.isDefEq.respectTransparency.types` to true and the residual step that identifies the `groupHomology.indIso` baked into `homologyCoindIso` (elaborated under `classical`) with the one in the statement (elaborated under `open Classical`) no longer unifies. Verified load-bearing: removing the marker gives `simp made no progress` at line 112 with the note `The target expression is not type-correct under the implicit transparency level`. Only Mathlib definitions (`groupHomology`, `groupHomology.map`, `groupHomology.indIso`, `Rep.indCoindIso`) have to unfold - the proof opens our two definitions with their generated equation lemmas first - so `upstream`. Not visible to seamcheck: the tool's `Meta.isProp` probe on this declaration's (enormous) statement fails, so the module reports checked=0.",
+  "task": "port-profinitecohomology-l01-4",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalBasis::upstream::termIso_conj_d_single": {
+  "cause": "upstream",
+  "needs": [
+   "Eq.mpr",
+   "CategoryTheory.eqToHom",
+   "Representation.IntertwiningMap.comp",
+   "CategoryTheory.eqToIso",
+   "Rep.standardComplex.xIso",
+   "classifyingSpaceUniversalCover",
+   "Rep.standardComplex",
+   "Action.ofMulAction",
+   "Representation.IntertwiningMap.id"
+  ],
+  "note": "Former `construction` seam on `CFT.Foundations.completeStandardComplex`, resolved: that definition is now `@[implicit_reducible]` (task port-cup-l01-1-1, verdict dashboard/definitions/CFT.Foundations.completeStandardComplex.json = tagged). The declared `set_option backward.isDefEq.respectTransparency false in` marker was removed (rule 6 — the proof compiles without it); what is left is upstream-only: the full load-bearing set reported by seamcheck is the 9 constants in `needs` (`.lake/port-seams.json`), none of them `CFT.*`; the design point among them is Mathlib's `Rep.standardComplex.xIso`, whose `Iso.refl`-style identification of `(Rep.standardComplex k G).X n` with the permutation module `Rep.ofMulAction k G (Fin (n+1) -> G)` is not `implicit_reducible` upstream, so any theorem transporting the differential along it unfolds it. Roadmap material for a Mathlib PR, not budgeted (PORT_STANDARD.md rule 4).",
+  "task": "port-cup-l01-1-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.RestrictedStandardComplex::upstream::ofMulAction_asModule_free_finite": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.curryAddEquiv",
+   "MonoidAlgebra.lsingle",
+   "AddEquiv.linearEquiv",
+   "Rep.toModuleMonoidAlgebra",
+   "MonoidAlgebra.coeffEquiv",
+   "Equiv.addEquiv",
+   "Finsupp.singleAddHom",
+   "Equiv.ofBijective",
+   "Finsupp.curryEquiv",
+   "Function.Bijective",
+   "MonoidAlgebra.coeffAddEquiv",
+   "Finsupp.curryLinearEquiv"
+  ],
+  "note": "Declared by the `change h⁻¹ • (Quotient.mk'' y : Ω).out = y` step. Load-bearing set after this PR's `@[implicit_reducible]` tags contains no CFT definition — the full 12-constant set reported by seamcheck (`.lake/port-seams.json`) is listed in `needs`; the design point is Mathlib's `Finsupp.curryLinearEquiv` tower (`curryLinearEquiv` → `curryEquiv` → `curryAddEquiv`), used to move between `(Ω →₀ Γ →₀ k)` and `(Ω × Γ →₀ k)` — none of them is `implicit_reducible` upstream. Roadmap material for a Mathlib PR, not budgeted (PORT_STANDARD.md rule 4). Recorded while this module was changed by task port-cup-l01-1-1 (tag on `restrictedStandardComplex`).",
+  "task": "port-cup-l01-1-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDiagram::backward.isDefEq.respectTransparency=false::inf_resToInvariantsHigher_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.resToInvariantsHigher"
+  ],
+  "note": "`Subtype.ext` step: the corestriction `CFT.Foundations.resToInvariantsHigher` (CFT/Foundations/InflationRestriction.lean:2113, a module already in this repository) must unfold for the underlying vector of the invariants element to be `(res B H n).hom x`. `@[implicit_reducible]` on that wrapper removes the seam and was verified in this worktree (module and full build green, seamcheck: this theorem's `needs` become Mathlib-only), but landing the tag pulls InflationRestriction.lean into the gate's changed set, where rule 2 then demands annotations (and per-definition verdicts, attempt mode) for the module's 13 pre-existing *declared* `ours` seams -- the hidden-seam baseline does not cover declared ones. Verdict `deferred`, follow-up task port-profinitecohomology-l01-2-2; see dashboard/definitions/CFT.Foundations.resToInvariantsHigher.json for the exact gate output.",
+  "task": "port-profinitecohomology-l01-2"
+ },
+ "CFT.Foundations.ResBarComparisonTranspose::upstream::barCmpLiftNeg_comm": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Adjunction.mk'",
+   "CategoryTheory.Adjunction.mkOfHomEquiv",
+   "CategoryTheory.Iso.homCongr",
+   "CategoryTheory.MonoidalClosed.internalHom",
+   "CategoryTheory.MonoidalClosed.pre",
+   "CategoryTheory.TwoSquare.equivNatTrans",
+   "CategoryTheory.conjugateEquiv",
+   "CategoryTheory.ihom",
+   "CategoryTheory.ihom.adjunction",
+   "CategoryTheory.mateEquiv",
+   "DFunLike.coe",
+   "Equiv.trans",
+   "HomologicalComplex.op",
+   "HomologicalComplex.opFunctor",
+   "LinearMap.ofClass",
+   "Rep.ihom",
+   "Rep.tensorHomEquiv",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "Representation.IntertwiningMap.rTensor",
+   "Representation.IntertwiningMap.tensor",
+   "Representation.linHom",
+   "Representation.trivial",
+   "Subgroup.subtype"
+  ],
+  "note": "The proof takes `(barCmpLift K).comm (Int.negSucc n) (Int.negSucc (n+1))` and retypes it (`change … at h`) so that the differentials of the complete standard complexes appear in their `dualStandardComplex` spellings, which the API lemmas `completeStandardComplexRestricted.d` / `completeStandardComplex.d_negSucc` / `dualStandardComplex_d` then rewrite.  All four CFT definitions this `change` used to need are now `@[implicit_reducible]`: `completeStandardComplexRestricted`, `completeStandardResolution`, `completeStandardResolutionRestricted` and this module's own `barCmpLiftNeg` (tagged in task port-foundations-l03-1) and `completeStandardComplex` (tagged by task port-cup-l01-1-1, merged here), so the `set_option backward.isDefEq.respectTransparency false in` marker is REMOVED — the proof compiles without it (`lake build CFT.Foundations.ResBarComparisonTranspose`, green).  seamcheck still reports the theorem as failing at `.implicit` transparency, but the residual load-bearing set is entirely Mathlib's `Rep.ihom` / `MonoidalClosed` / `mateEquiv` machinery behind `Rep.kLinearDualFunctor` (listed in `needs`, from .lake/seams-rev.json), with no CFT definition left: an `upstream` seam, nothing to fix here.",
+  "task": "port-foundations-l03-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ClassFormations.RelativeInflationDelta::backward.isDefEq.respectTransparency=false::tateInflation_comp_tateδ": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "groupCohomology.infNatTrans",
+   "CategoryTheory.eqToHom",
+   "Eq.mpr"
+  ],
+  "note": "Ported from cft with this marker.  After tagging our own wrappers `RelativeInflation.inflation` and `RelativeInflation.tateInflation` `@[implicit_reducible]` (verdicts in dashboard/definitions/), the load-bearing set of this proof contains no CFT definition: what is left is Mathlib's `Rep.quotientToInvariantsFunctor` (the `fixedRep N X` object of the statement against the functor-image object `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ` that `TateCohomology.δ hSinv` is stated over), `groupCohomology.infNatTrans`, and the `↑n+1 = ↑(n+1)` degree relabel (`eqToHom`).  Removing the marker was measured: the closing `calc` then fails with `invalid 'calc' step, failed to synthesize `Trans` instance` (line 184), because the two presentations of the source object are no longer identified.  The tags did let all three `erw` of the proof become plain `rw`.  Roadmap: `implicit_reducible` on `Rep.quotientToInvariantsFunctor` upstream, or a Mathlib API lemma identifying `(S.map (Rep.quotientToInvariantsFunctor k N)).Xᵢ` with `Xᵢ.quotientToInvariants N`.",
+  "task": "port-classformations-l02-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ClassFormations.InflationRestrictionDegTwo::backward.isDefEq.respectTransparency=false::mono_inflation_two": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.infResComplexHigher"
+  ],
+  "note": "`mono_inflation_two` transports `Mono ((infResComplexHigher A N 2 _ hvanish).f)` (Mathlib-side degree-2 inflation–restriction mono, `infResComplexHigher_mono`) to `Mono (RelativeInflation.inflation N A 2)`.  The map is read off the short complex through the `rfl` API lemma `infResComplexHigher_f'` stated in this module, but the identification is type-level (the complex's `X₁` against `groupCohomology (fixedRep N A) 2`), so the `ShortComplex.mk` wrapper `CFT.Foundations.infResComplexHigher` still has to unfold.  The seam is isolated in this one small lemma so that its consumer `injective_tateInflation_two` is seam-free (its residual `needs` is `['LinearMap.toAddMonoidHom', 'Nat.rawCast']`, both Mathlib convention constants).  The fix is `@[implicit_reducible]` on `infResComplexHigher` (a `ShortComplex.mk` of two known maps): measured to clear the seam with the full tree green (3536 jobs), with rule 1 and rule 5 satisfied (signatures of files already present here are compared against the merge base, so the tag itself costs nothing under rule 5), but not taken because the tag can only be written in the defining module (Lean rejects a global reducibility attribute on an imported `def`), and making `CFT/Foundations/InflationRestriction.lean` a changed file brings that module's own 14 pre-existing *declared* seams under rule 2 — `dashboard/seam-baseline.json` exempts hidden seams only — which in attempt mode would need verdicts for the 38 definitions they unfold.  Exact gate output in the `deferred` record dashboard/definitions/CFT.Foundations.infResComplexHigher.json; landing task port-classformations-l02-1-1.",
+  "task": "port-classformations-l02-1-1",
+  "date": "2026-09-29"
+ }
 }

@@ -53,6 +53,8 @@ lemma eq_iff_ratios_eq (g g' : Fin (n + 1) → H) :
   · rintro ⟨h₁, h₂⟩
     rw [← Fin.partialProd_left_inv g, ← Fin.partialProd_left_inv g', h₁, h₂]
 
+-- measured: without the flag the `MonoidAlgebra.lhom_ext'`/basis elaboration below reports
+-- "maximum recursion depth has been reached" (re-tested by deleting the line)
 set_option maxRecDepth 4000 in
 /-- **The free self-duality transported along `diagonalSuccIsoFree` is the permutation-module
 self-duality.**  On the basis `e_g = single g 1` of `k[H^{n+1}]`: `diagonalSuccIsoFree` sends
@@ -84,16 +86,9 @@ omit [Fintype H] [DecidableEq H] in
 lemma isoStandardComplex_inv_f (n : ℕ) :
     (barComplex.isoStandardComplex k H).inv.f n = (diagonalSuccIsoFree k H n).hom := rfl
 
-/- **The transported free self-duality is the permutation-module self-duality** (the form
+/-- **The transported free self-duality is the permutation-module self-duality** (the form
 consumed by `dualHomChainsXIso_hom_eq_freeTensorHomDuality`):
 `θ_free ≫ (isoStandardComplex.inv.f n)^∨ = diagonalSuccIsoFree⁻¹ ≫ θ_perm`. -/
-/- Declared seam (PORT_STANDARD.md §3 rule 2; `dashboard/annotations.json`, `cause:
-construction`; per-definition verdicts under `dashboard/definitions/`).  The flag must sit above
-the docstring (TechDebt Part I §9 trap 1) and the seam scanner only looks three lines up, so the
-long prose of the docstring is kept verbatim in the block comment above it. -/
-set_option backward.isDefEq.respectTransparency false in
-/-- **The transported free self-duality is the permutation-module self-duality**; the consumer and
-the displayed identity are in the block comment above. -/
 theorem freeDualIso_hom_comp_dual_isoStandardComplex_inv_f (n : ℕ) :
     (freeDualIso (k := k) (G := H) (Fin n → H)).hom
         ≫ (kLinearDualFunctor k H).map ((barComplex.isoStandardComplex k H).inv.f n).op
@@ -101,10 +96,15 @@ theorem freeDualIso_hom_comp_dual_isoStandardComplex_inv_f (n : ℕ) :
   rw [isoStandardComplex_inv_f]
   exact (Iso.eq_inv_comp _).2 (diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual n)
 
--- Declared seam (PORT_STANDARD.md §3 rule 2; dashboard/annotations.json, `cause: construction`):
--- the proof needs our own wrapper definition(s) to unfold at default transparency; see the
--- per-definition verdicts under `dashboard/definitions/` (task port-foundations-p15-seamtags).
-set_option backward.isDefEq.respectTransparency false in
+/-- The defining composite of the degreewise Tate duality equivalence, as the `rfl`-API
+unfolding point of `dualHomChainsXEquiv` (so that the consumers below never unfold the `def`;
+PORT_STANDARD.md rule 2/3). -/
+lemma dualHomChainsXEquiv_eq (B : Rep k H) (n : ℕ) :
+    dualHomChainsXEquiv B n
+      = (Linear.homCongr k (dualStandardComplex_xIso k H n) (Iso.refl B) ≪≫ₗ
+          Rep.diagonalHomEquiv k H n B ≪≫ₗ
+          (Finsupp.linearEquivFunOnFinite k B (Fin n → H)).symm) := rfl
+
 /-- Unfolding of the degreewise Tate duality equivalence: `φ ↦ x ↦ φ(θ_perm⁻¹(e_{partialProd x}))`
 in Hom form, `dualHomChainsXEquiv B n φ = funOnFinite⁻¹ (freeLiftLEquiv (dSIF⁻¹ ≫ θ⁻¹ ≫ φ))`. -/
 lemma dualHomChainsXEquiv_apply_eq (B : Rep k H) (n : ℕ) (φ : (dualStandardComplex k H).X n ⟶ B) :
@@ -112,15 +112,17 @@ lemma dualHomChainsXEquiv_apply_eq (B : Rep k H) (n : ℕ) (φ : (dualStandardCo
       = (Finsupp.linearEquivFunOnFinite k B (Fin n → H)).symm
           (Rep.freeLiftLEquiv k H (Fin n → H) B
             ((diagonalSuccIsoFree k H n).inv ≫ (dualStandardComplex_xIso k H n).inv ≫ φ)) := by
-  simp only [dualHomChainsXEquiv, diagonalHomEquiv, LinearEquiv.trans_apply, Linear.homCongr_apply,
-    Iso.refl_hom, Category.comp_id]
+  rw [dualHomChainsXEquiv_eq]
+  simp only [diagonalHomEquiv, LinearEquiv.trans_apply,
+    Linear.homCongr_apply, Iso.refl_hom, Category.comp_id]
 
--- The statement is the `port-source` one (PORT_STANDARD §3 rule 5: statements are fixed), and
--- the linter's suggested fix — replacing the section's `[Fintype H]` by `[Finite H]` — would
--- change it.  `Fintype H` occurs in this type only inside the `Finite H` instance argument of
--- `freeDualIso`; the repo precedent for that is a scoped suppression (Induced.lean:1283,
--- CompleteResolutionTateBridgeZero.lean:92).
-set_option linter.unusedFintypeInType false in
+section FiniteGroup
+
+-- `Fintype H` enters this lemma's statement only through the `Finite H` instance argument of
+-- `freeTensorHomDualityEquiv` (a proof), which `linter.unusedSectionVars` flags; the lemma is
+-- stated over `Finite H` instead (TechDebt.md Part I §12, the `unusedFintypeInType` row).
+variable {k : Type u} [CommRing k] {H : Type u} [Group H] [Finite H] [DecidableEq H]
+
 /-- Unfolding of the inverse tensor–Hom duality followed by the coinvariants read-off:
 `cTFLE (T⁻¹ ψ) = funOnFinite⁻¹ (freeLiftLEquiv (θ_free ≫ ψ))`. -/
 lemma coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm (B : Rep k H) (β : Type u)
@@ -133,10 +135,16 @@ lemma coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm (B : Rep k H) 
     ((Finsupp.linearEquivFunOnFinite k B β).symm
       (Rep.freeLiftLEquiv k H β B ((Linear.homCongr k (freeDualIso β) (Iso.refl B)).symm ψ)))) = _
   rw [LinearEquiv.apply_symm_apply]
+  -- `rw [Linear.homCongr_symm_apply]` does not fire: the goal spells the hom through the
+  -- `kLinearDualFunctor`/`ihom` carrier, `erw` is what bridges it (re-tested).
   erw [Linear.homCongr_symm_apply]
   exact congrArg (fun m => (Finsupp.linearEquivFunOnFinite k B β).symm
     (Rep.freeLiftLEquiv k H β B ((freeDualIso β).hom ≫ m))) (Category.comp_id ψ)
 
+end FiniteGroup
+
+-- measured: without the flag the final `erw` chain reports "maximum recursion depth has been
+-- reached" (re-tested by deleting the line)
 set_option maxRecDepth 4000 in
 /-- **The degreewise Tate duality iso through the finite free tensor–Hom duality.**
 `dualHomChainsXIso B n : Hom_H((std_H n)^∨, B) ≅ (Fin n → H) →₀ B` equals: pull back along the
@@ -155,6 +163,8 @@ theorem dualHomChainsXIso_hom_eq_freeTensorHomDuality (B : Rep k H) (n : ℕ) :
     = B.coinvariantsTensorFreeLEquiv (Fin n → H)
         ((freeTensorHomDualityEquiv B (Fin n → H)).symm
           ((kLinearDualFunctor k H).map ((barComplex.isoStandardComplex k H).inv.f n).op ≫ φ))
+  -- `rw` fails on both lemmas (re-tested individually and as a split): the goal carries the
+  -- `ModuleCat`/`ihom` spelling of the duality's source.
   erw [dualHomChainsXEquiv_apply_eq, coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm]
   refine congrArg (fun m => (Finsupp.linearEquivFunOnFinite k B (Fin n → H)).symm
     (Rep.freeLiftLEquiv k H (Fin n → H) B m)) ?_

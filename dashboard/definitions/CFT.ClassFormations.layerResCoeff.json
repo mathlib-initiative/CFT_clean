@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerResCoeff",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] on the definition (transparent wrapper), next to the already-tagged twin `layerCorCoeff`",
+   "outcome": "seam removed: the only consumer that needed it unfolded (`layerCor_comp_layerRes`) now has a purely Mathlib load-bearing set (`MonoidHom.ofInjective`/`Equiv.ofBijective`/`Submodule.inclusion`/…), so its declared seam is honestly `upstream`; seamcheck for CFT.ClassFormations.AxiomsSubstrate reports hidden_needs_ours 0 and the full build stays green (3536 jobs)",
+   "evidence": "CFT/ClassFormations/AxiomsSubstrate.lean: `attribute [implicit_reducible] layerResCoeff` after the def; .lake/seams-axsub.json: layerCor_comp_layerRes needs = [LinearMap.ofClass, Subgroup.subtype, Representation.IntertwiningMap.comp, MonoidHom.codRestrict, Submodule.inclusion, MulEquiv.toMonoidHom, MulEquiv.ofBijective, Equiv.ofBijective, Submodule.subtype, LinearMap.codRestrict, MonoidHom.ofInjective, Representation.IntertwiningMap.id] — no CFT.* left"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom ⟨Submodule.inclusion (layerCoeff_invariants_le …), fun g => QuotientGroup.induction_on g fun _ => rfl⟩` — the identity-on-vectors coefficient inclusion `C^W|_{V/W} ⟶ C^W`, structurally identical to its already-`tagged` mirror `CFT.ClassFormations.layerCorCoeff`. Tagged rather than declared, per PORT_STANDARD.md (wrapper tagging allowed, reviewer confirms).",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-30"
+}

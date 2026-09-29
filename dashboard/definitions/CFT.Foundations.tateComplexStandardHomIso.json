@@ -1,6 +1,6 @@
 {
  "definition": "CFT.Foundations.tateComplexStandardHomIso",
- "verdict": "difficult",
+ "verdict": "deferred",
  "tried": [
   {
    "fix": "tag it from the consuming module: `attribute [implicit_reducible] CFT.Foundations.tateComplexStandardHomIso` in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean",
@@ -16,9 +16,15 @@
    "fix": "remove the seam in the consuming proofs instead (API lemmas on this definition, used by the degree-0 identities of CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean)",
    "outcome": "not attempted beyond inspection: the API lemmas would have to be added next to the definition, i.e. in the same landed Foundations modules, so it is the same out-of-scope edit",
    "evidence": "the eight declared seams of this module are listed in dashboard/annotations.json under keys CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency*=false::*"
+  },
+  {
+   "fix": "apply the tag at the definition site in its `CFT.Foundations` module, in this contribution",
+   "outcome": "the gate available at this task's base rejects it: the defining modules are pre-existing files and this base's port-gate.sh compares every changed file to `port-source` (rule 5) with no seam baseline, so the edit fails on differences that predate this task",
+   "evidence": "measured in this worktree, no build needed: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean` -> `PORT GATE FAIL: 6 statement(s) differ from port-source (rule 5)` (the landed `tateδ` -> `TateCohomology.δ` cleanup and the moved `restrictedShortComplex_shortExact`). `scripts/port-gate.sh` at this task's merge base (cb45f0810) runs `sigdiff port-source \"${CHANGED[@]}\"` on *every* changed file and there is no `dashboard/seam-baseline.json` in the tree, so touching the defining module makes this contribution's own gate fail on pre-existing, already-reviewed differences."
   }
  ],
- "reason": "What it is: `HomologicalComplex.Hom.isoOfComponents (tateComplexStandardXIso B) (fun i j hij => by …)` — components plus a case-split commutation proof, in CFT/Foundations/CompleteResolutionTateBridge.lean. It is not a transparent wrapper, so `@[implicit_reducible]` would be the wrong instrument even at the definition site (PORT_STANDARD.md §3 rule 2 restricts the tag to wrappers); what it needs is API lemmas at the seam, i.e. a restructure of a landed Foundations construction — roadmap material, not this port. Concretely, the degree-0 Tate/Shapiro identities in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean are stated on one spelling of the complex and proved on another, and this definition is the (only definitional) bridge between them; the seam is declared at the eight consumers instead.",
- "task": "port-profinitecohomology-l01-6",
- "date": "2026-09-29"
+ "reason": "Deferred, not intrinsic: not a wrapper: the fix is the API lemma(s) consumers should use (component/factorisation lemmas next to the definition). What it is: `HomologicalComplex.Hom.isoOfComponents (tateComplexStandardXIso B) (fun i j hij => by …)` — components plus a case-split commutation proof, in CFT/Foundations/CompleteResolutionTateBridge.lean. It is not a transparent wrapper, so `@[implicit_reducible]` would be the wrong instrument even at the definition site (PORT_STANDARD.md §3 rule 2 restricts the tag to wrappers); what it needs is API lemmas at the seam, i.e. a restructure of a landed Foundations construction — roadmap material, not this port. Concretely, the degree-0 Tate/Shapiro identities in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean are stated on one spelling of the complex and proved on another, and this definition is the (only definitional) bridge between them; the seam is declared at the eight consumers instead. The seam is declared + annotated at its consumers in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean; the definition-site fix lands in tasks/port-profinitecohomology-l01-6-1.yaml, which also sweeps the defining module. It is *not* claimed to be an intrinsic construction problem.",
+ "task": "port-profinitecohomology-l01-6-1",
+ "date": "2026-09-29",
+ "filed_by": "port-profinitecohomology-l01-6"
 }

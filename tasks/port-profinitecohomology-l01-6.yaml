@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-6
 title: "Port 6 ProfiniteCohomology module(s), import level 1, slab 1: QuotientCoinvariantsInd, QuotientRelabel, RepForgetExact, RestrictedBarResolution, TateCohomologyZeroCoind, TateLimitExact"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,69 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  ## Session 2026-09-29 (port-profinitecohomology-l01-6) - COMPLETE, GATE PASS
+  All six modules present, green, gate-clean (`bash scripts/port-gate.sh`: sorry census PASS,
+  full `lake build` 2940 jobs green, rule 1 OK, 0 linter warnings, statements preserved vs
+  `port-source`, seams: 29 theorems / 7 modules, hidden `ours` 0, declared `ours` 8).
+
+  ### Retired names repointed
+  * `QuotientRelabel.lean`: `fixedRep` -> `Rep.quotientToInvariants` (2 sites).  Map entry added to
+    `tasks/sources/retirement_map.json` (TechDebt.md Part III §C4 alias table, 433 sites; this
+    repo's `ProfiniteCohomology/FiniteLayers.lean` already uses the Mathlib name, commit 79319596f).
+    No other retired name occurred in the six modules.
+
+  ### Definitions tagged `implicit_reducible` (all transparent wrappers; seams removed at the definition)
+  * `QuotientCoinvariantsInd.lean`: `quotientToCoinvariantsHomEquiv` (hom-set `Equiv` literal of
+    `toCoinvariantsMkQ ≫ res.map` / `Coinvariants.lift`), `quotientToCoinvariantsInflationAdjunction`
+    (`Adjunction.mkOfHomEquiv` of it).
+  * `TateCohomologyZero.lean` (pre-existing module, tags applied post hoc so the headers stay
+    byte-identical to `port-source`): `tateNormToInvariants`, `normSubmodule`,
+    `normShortComplexZero`, `tateCohomologyZeroIso`, `tateZeroπ`.
+  * `TateCohomologyZeroCoind.lean`: `tateCohomologyZeroIsoCompleteStandardHom`,
+    `tateCohomologyZeroIsoCompleteStandardHomRestricted`, `completeStandardHomComplexRestricted`,
+    `resCoindHomIso`, `corRepProdEquiv`, `restrictedTateZeroπ`.
+  Verdict files: `dashboard/definitions/CFT.ProfiniteCohomology.*.json` (13, all `tagged`, each with
+  the before/after seamcheck measurement).
+
+  ### Declared seams (8, all in TateCohomologyZeroCoind)
+  Keys `CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency[.types]=false::<decl>`
+  for `completeStandardHomScZeroIso_hom_τ₂`, `completeStandardHomScZeroIso_inv_τ₂`,
+  `coeffInvariantsMap_coindResTrace_eq`, `tateCohomologyCoindIso_zero_conj`,
+  `homologyIsoOp_zero_intertwines_homZeroπ`, `tateCohomologyZeroIso_inv_comp_homologyMap_coind`,
+  `restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso`, `tateZeroπ_comp_tateCor_zero_aux`.
+  Every load-bearing definition is in an already-landed `CFT.Foundations` module; 15 verdict files
+  under `dashboard/definitions/CFT.Foundations.*.json`, verdict **`deferred`** with
+  `task: port-profinitecohomology-l01-6-1` (NOT `difficult` - none of these seams is intrinsic).
+
+  ### Why the definition-site tags were not taken here (measured, dead end at this base)
+  * downstream `attribute [implicit_reducible] CFT.Foundations.X` -> Lean error
+    `failed to set reducibility status, ... has not been defined in this file`;
+  * editing the defining module fails *this base's* gate: `scripts/port-gate.sh` at cb45f0810 runs
+    `sigdiff port-source "${CHANGED[@]}"` on every changed file and the tree has no
+    `dashboard/seam-baseline.json`, so
+    `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean`
+    -> `PORT GATE FAIL: 6 statement(s) differ from port-source (rule 5)` (landed
+    `tateδ` -> `TateCohomology.δ`, moved `restrictedShortComplex_shortExact`) - i.e. it fails on
+    already-reviewed differences that predate this task.  On a base carrying the newer gate
+    (old files vs merge base + seam baseline) the tags are free: that is
+    `tasks/port-profinitecohomology-l01-6-1.yaml`, which lists the 7 wrappers to tag and the 8
+    non-wrappers needing API lemmas, and sweeps those modules.
+
+  ### erw kept (2, both in TateCohomologyZeroCoind, documented at the site)
+  `erw [Rep.hom_comp, ..., barCmpComponent_hom_single]` and
+  `erw [CFT.Foundations.diagonalHomEquiv_symm_apply]` inside
+  `standardHomEval_transported_zero_eq_shEval1Underlying`: `rw` fails because the `resCoindHomEquiv`
+  instance spelling of the adjunction unit differs syntactically from the lemma's LHS
+  (TechDebt Part I §10).
+
+  ### Long proofs (rule 7 comments written above each)
+  `standardHomEval_transported_zero_eq_shEval1Underlying` (64 lines: necessary, the single
+  element-level computation; no new lemma to extract, the layers already have their API lemmas),
+  and the degree-0 bridge identities in TateCohomologyZeroCoind (each carries its three-question
+  comment); nothing over 200 lines.
+
+  ### Housekeeping
+  `dashboard/definitions.json` (shared ledger) left byte-identical to the merge base - all verdicts
+  live in per-definition files; `tasks/sources/retirement_map.json` diff is exactly the one new
+  entry (the ascii-escaping of the rest of the file was reverted to avoid merge races).

@@ -12,10 +12,22 @@ description: |
   `dashboard/annotations.json`).  Every load-bearing definition behind them lives in an
   already-landed `CFT.Foundations` module, so the fix could not be applied from the consuming
   module: a reducibility attribute cannot be set globally outside the defining module
-  (`failed to set reducibility status, ... has not been defined in this file`), and editing the
-  defining modules would have pulled their own un-swept seams into that port PR's gate scope
-  (measured: `CFT.Foundations.CompleteResolutionTateBridge` 12 hidden `ours`,
-  `CFT.Foundations.CompleteResolutionInstancesRestricted` 2).
+  (`failed to set reducibility status, ... has not been defined in this file`).
+
+  Why it was not taken in the defining module either (measured, not assumed): at
+  `port-profinitecohomology-l01-6`'s merge base `cb45f0810`, `scripts/port-gate.sh` runs
+  `port_gate_check.py sigdiff port-source "${CHANGED[@]}"` on *every* changed file (no
+  new-file/old-file split) and the tree has no `dashboard/seam-baseline.json`.  So editing e.g.
+  `CFT/Foundations/TateChangeOfGroup.lean` fails rule 5 on differences that predate the task:
+  `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean`
+  -> `PORT GATE FAIL: 6 statement(s) differ from port-source (rule 5)` (the landed
+  `tateδ` -> `TateCohomology.δ` cleanup, the moved `restrictedShortComplex_shortExact`), and the
+  defining modules' own un-swept seams would enter that PR's scope
+  (`CFT.Foundations.CompleteResolutionTateBridge` 12 hidden `ours`,
+  `CFT.Foundations.CompleteResolutionInstancesRestricted` 2).  On a base that has the newer gate
+  (old files compared to the merge base, seams baselined) the tags cost nothing and should simply
+  be taken — that is this task.  The 15 verdict files are therefore `deferred` with
+  `task: port-profinitecohomology-l01-6-1`, not `difficult`: none of these seams is intrinsic.
 
   ## What to do
   1. Transparent wrappers — tag `implicit_reducible` at the definition site and rebuild dependents:

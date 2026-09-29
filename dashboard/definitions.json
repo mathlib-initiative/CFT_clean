@@ -1,29 +1,3 @@
 {
- "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition.",
- "CFT.ProfiniteCohomology.quotientToCoinvariantsHomEquiv": {
-  "verdict": "tagged",
-  "tried": [
-   {
-    "fix": "@[implicit_reducible] on the def (transparent wrapper: an `Equiv` structure literal whose toFun is `toCoinvariantsMkQ A U ≫ (resFunctor (mk' U)).map f` and whose invFun is `Coinvariants.lift` of a known map)",
-    "outcome": "seam removed; module and full build stay green",
-    "evidence": "seamcheck CFT.ProfiniteCohomology.QuotientCoinvariantsInd: hidden ours 1 -> 0 (quotientToCoinvariantsIndIso_hom_mk passes at .implicit)"
-   }
-  ],
-  "reason": "Hom-set equivalence given by a structure literal of already-named maps; consumers legitimately need its toFun/invFun formulas, so reducing at .implicit transparency is the intended API.",
-  "task": "port-profinitecohomology-l01-6",
-  "date": "2026-09-29"
- },
- "CFT.ProfiniteCohomology.quotientToCoinvariantsInflationAdjunction": {
-  "verdict": "tagged",
-  "tried": [
-   {
-    "fix": "@[implicit_reducible] on the def (transparent wrapper: `Adjunction.mkOfHomEquiv` applied to `quotientToCoinvariantsHomEquiv`)",
-    "outcome": "seam removed; module and full build stay green",
-    "evidence": "seamcheck CFT.ProfiniteCohomology.QuotientCoinvariantsInd: hidden ours 1 -> 0"
-   }
-  ],
-  "reason": "Pure `Adjunction.mkOfHomEquiv` wrapper around a single named hom-equivalence; unfolding it is how `Adjunction.mkOfHomEquiv_unit_app` is applied downstream.",
-  "task": "port-profinitecohomology-l01-6",
-  "date": "2026-09-29"
- }
+ "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition."
 }

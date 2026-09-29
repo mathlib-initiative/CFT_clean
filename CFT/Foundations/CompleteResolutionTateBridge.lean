@@ -182,6 +182,7 @@ This is Mathlib's `groupCohomology.inhomogeneousCochainsIso` (over the bar
 resolution) composed with the transport of `Rep.barComplex.isoStandardComplex`
 through `linearYonedaObj`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — nonneg-degree bridge data -/
+@[implicit_reducible]
 noncomputable def inhomogeneousCochainsStandardHomIso (B : Rep k G) :
     groupCohomology.inhomogeneousCochains B ≅
       (Rep.standardComplex k G).linearYonedaObj k B :=
@@ -316,6 +317,7 @@ Assembled from `dualStandardComplex_xIso` (self-duality `Hom_k(X_n,k) ≅ X_n`),
 `Rep.diagonalHomEquiv` (finite-free Hom adjunction `(k[H^{n+1}] ⟶ B) ≃ₗ H^n → B`),
 and `Finsupp.linearEquivFunOnFinite` (finite support ↔ functions).
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degreewise negative bridge -/
+@[implicit_reducible]
 noncomputable def dualHomChainsXEquiv [DecidableEq H] (B : Rep k H) (n : ℕ) :
     ((dualStandardComplex k H).X n ⟶ B) ≃ₗ[k] ((Fin n → H) →₀ B) :=
   Linear.homCongr k (dualStandardComplex_xIso k H n) (Iso.refl B) ≪≫ₗ
@@ -333,6 +335,7 @@ This is the degreewise heart of the negative-degree Tate bridge; the chain-level
 assembly (naturality with the differentials) is
 `foundations-10-1-3-1-1-2-1-2-2`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degreewise negative bridge -/
+@[implicit_reducible]
 noncomputable def dualHomChainsXIso [DecidableEq H] (B : Rep k H) (n : ℕ) :
     ((linearYoneda k (Rep k H)).obj B).obj (Opposite.op ((dualStandardComplex k H).X n)) ≅
       (groupHomology.inhomogeneousChains B).X n :=
@@ -352,6 +355,7 @@ to a `ChainComplex (ModuleCat k) ℕ`.  It is built with exactly the
 (since `(up ℕ).symm = down ℕ`).  In degree `n` it is
 `Hom_H((dualStandardComplex k H).X n, B) = Hom_H(Hom_k(X_n, k), B)`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — negative bridge target -/
+@[implicit_reducible]
 noncomputable def dualStandardComplexHomComplex (B : Rep k H) :
     ChainComplex (ModuleCat k) ℕ :=
   (((((linearYoneda k (Rep k H)).obj B).rightOp.mapHomologicalComplex
@@ -596,6 +600,7 @@ Degreewise this is the Tate duality iso `dualHomChainsXIso B n`
 `dualHomChainsXIso_symm_comm`.  Consumed by `foundations-10-1-3-1-1-2-1-3` (the
 full ℤ-graded seam assembly).
 -- blueprint.tex foundations:tate-def (Def. 1.11) — negative bridge chain iso -/
+@[implicit_reducible]
 noncomputable def inhomogeneousChainsDualHomIso [DecidableEq H] (B : Rep k H) :
     groupHomology.inhomogeneousChains B ≅ dualStandardComplexHomComplex B :=
   HomologicalComplex.Hom.isoOfComponents (fun n => (dualHomChainsXIso B n).symm)
@@ -640,6 +645,7 @@ with `G = Hom_H(-, B) = (linearYoneda k (Rep k H)).obj B`.
 
 In degree `i : ℤ` it is `Hom_H((completeStandardComplex k H).X i, B)`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — assembly target -/
+@[implicit_reducible]
 noncomputable def completeStandardHomComplex (B : Rep k H) :
     CochainComplex (ModuleCat k) ℤ :=
   HomologicalComplex.reshape
@@ -658,6 +664,7 @@ strictly-negative degrees `i = -[n+1]` use the negative bridge
 `inhomogeneousChainsDualHomIso` (`tateComplex B` defeq `inhomogeneousChains B`,
 `completeStandardComplex.X (negSucc n) = dualStandardComplex.X n`).
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degreewise assembly -/
+@[implicit_reducible]
 noncomputable def tateComplexStandardXIso [DecidableEq H] (B : Rep k H) : (i : ℤ) →
     (tateComplex B).X i ≅ (completeStandardHomComplex B).X i
   | (n : ℕ) =>
@@ -827,6 +834,7 @@ Assembled degreewise from `tateComplexStandardXIso` with commutation supplied by
 the norm-seam square `tateComplexStandardXIso_comm_seam`.  Closes
 `foundations-10-1-3-1-1-2-1`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — full assembly -/
+@[implicit_reducible]
 noncomputable def tateComplexStandardHomIso [DecidableEq H] (B : Rep k H) :
     tateComplex B ≅ completeStandardHomComplex B :=
   HomologicalComplex.Hom.isoOfComponents (tateComplexStandardXIso B)
@@ -1002,6 +1010,7 @@ omit [DecidableEq H] [Fintype H] in
 complete standard resolution.  This is exactly the map on the right-hand side of
 `tateComplexStandardHomIso_naturality`.
 -- blueprint.tex foundations:tate-def (Def. 1.11) — coefficient action -/
+@[implicit_reducible]
 noncomputable def completeStandardHomComplexMap {B C : Rep k H} (f : B ⟶ C) :
     completeStandardHomComplex B ⟶ completeStandardHomComplex C :=
   (NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k H)).map f) _).app

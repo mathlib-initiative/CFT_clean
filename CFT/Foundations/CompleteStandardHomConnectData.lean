@@ -56,6 +56,7 @@ negative part is the dual-standard Hom chain complex `dualStandardComplexHomComp
 and whose seam differential `d₀` is the contravariant-Hom image of the norm seam
 `ε ≫ μ` (definitionally `(completeStandardHomComplex M).d (-1) 0`).
 -- blueprint.tex foundations:tate-def (Def. 1.11) — ConnectData packaging -/
+@[implicit_reducible]
 noncomputable def csHomConnectData (M : Rep k Γ) :
     CochainComplex.ConnectData (dualStandardComplexHomComplex M)
       ((Rep.standardComplex k Γ).linearYonedaObj k M) where
@@ -69,6 +70,7 @@ Degreewise the objects agree definitionally (`completeStandardComplex.X_ofNat`/
 by the `ConnectData.d` case split matching the reshaped `mapHomologicalComplex`
 differential and the seam. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — packaged ≅ reshape literal
+@[implicit_reducible]
 noncomputable def csHomComplexIso (M : Rep k Γ) :
     (csHomConnectData M).cochainComplex ≅ completeStandardHomComplex M :=
   HomologicalComplex.Hom.isoOfComponents

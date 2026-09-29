@@ -172,6 +172,7 @@ completeStandardResolutionRestricted H` (`ShapiroHomologyIsoOpCancel.lean`,
 `= barCmpLift`), op-lifted analogously to `completeStdComparisonOpMap`. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) — reverse complete-standard
 -- comparison, op-lifted
+@[implicit_reducible]
 noncomputable def completeStdComparisonOpMapRev :
     (completeStandardResolutionRestricted (k := k) H).complex.op ⟶
       (completeStandardResolution k ↥H).complex.op :=
@@ -225,6 +226,7 @@ completeStandardResolutionRestricted H`), the `H`-Hom complex over
 `completeStandardResolutionRestricted H`, so it composes directly with the reverse
 comparison transport `completeStdComparisonOpMapRev` (`crossResolutionBridge`). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:shapiro (Prop. 1.13)
+@[implicit_reducible]
 noncomputable def resCompletionRcyInvG :=
   (NatIso.mapHomologicalComplex (resCoindYonedaIso C) (ComplexShape.down ℤ).symm).inv.app
     ((completeStandardResolution k G).complex.op)
@@ -240,6 +242,7 @@ is the chain-level cross-resolution bridge relating the coind side over `G` to t
 parent residual assembly matches against the bar/coefficient data.  Type-checks by the
 definitional restriction seam described in the module docstring. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:shapiro (Prop. 1.13)
+@[implicit_reducible]
 noncomputable def crossResolutionBridge :=
   resCompletionRcyInvG C
     ≫ (((linearYoneda k (Rep k ↥H)).obj C).mapHomologicalComplex (ComplexShape.down ℤ).symm).map

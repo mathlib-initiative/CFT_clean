@@ -54,6 +54,7 @@ chain complex of representations, obtained by gluing the positive half
 at the norm seam `∂₀ = ε ≫ μ`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
+@[implicit_reducible]
 noncomputable def completeStandardComplex : ChainComplex (Rep k H) ℤ :=
   (completeStandardComplexConnectData k H).chainComplex
 
@@ -85,6 +86,7 @@ noncomputable def augmentation :
 
 /-- The **coaugmentation** `μ : k ⟶ X₋₁` (the `H`-norm) of the complete standard
 resolution, transported through `X_negOne`. -/
+@[implicit_reducible]
 noncomputable def coaugmentation :
     Rep.trivial k H k ⟶ (completeStandardComplex k H).X (-1) :=
   completeCoseam k H

@@ -50,6 +50,7 @@ isomorphism `e : G₁ ≃* G₂` and a subgroup `H₂ : Subgroup G₂`, `e` rest
 group isomorphism `↥(H₂.comap e.toMonoidHom) ≃* ↥H₂`: an element `x` of the
 pullback satisfies `e x ∈ H₂`, and `e.symm` provides the inverse. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — e restricted to H₁ ≃* H₂
+@[implicit_reducible]
 noncomputable def compatiblePairSubEquiv (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) :
     ↥(H₂.comap e.toMonoidHom) ≃* ↥H₂ where
   toFun x := ⟨e x, Subgroup.mem_comap.mp x.2⟩
@@ -105,6 +106,7 @@ direction.  The `(resFunctor e')`-transport of `H₂`'s restricted complex is
 *definitionally* the `(resFunctor H₁.subtype)`-transport of the
 `(resFunctor e)`-transport of `X_•(G₂)`, by the functor-composition identity. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:tate-cor-res (Prop. 1.20)
+@[implicit_reducible]
 noncomputable def completeStandardComplexRestrictedRelabelIso (e : G₁ ≃* G₂)
     (H₂ : Subgroup G₂) :
     ((Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).mapHomologicalComplex
@@ -135,7 +137,6 @@ relabel iso's forward map is the restriction of the negative-half reindexing iso
   simp only [completeStandardComplexRestrictedRelabelIso, Iso.symm_hom,
     Functor.mapIso_inv, Functor.mapHomologicalComplex_map_f]
   rw [completeStandardComplexRelabelIso_inv_f_negSucc]
-  rfl
 
 /-- Degreewise (non-negative part) of the *reverse* restricted relabel iso. -/
 @[simp] lemma completeStandardComplexRestrictedRelabelIso_inv_f_ofNat (e : G₁ ≃* G₂)
@@ -155,7 +156,6 @@ relabel iso's forward map is the restriction of the negative-half reindexing iso
   simp only [completeStandardComplexRestrictedRelabelIso, Iso.symm_inv,
     Functor.mapIso_hom, Functor.mapHomologicalComplex_map_f]
   rw [completeStandardComplexRelabelIso_hom_f_negSucc]
-  rfl
 
 /-- **Augmentation covering square** at degree `0` for the identity augmentation.
 The degree-`0` component of the reverse map of the restricted relabel iso

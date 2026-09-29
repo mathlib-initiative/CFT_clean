@@ -150,6 +150,7 @@ internal hom `(Rep.ihom (k[G^{n+1}])).obj A`) and the standard alternating-sum
 coboundary. Obtained as `Hom(barResolution, A)`: the contravariant internal-hom
 functor applied to the opposite of Mathlib's `Rep.standardComplex k G`.
 -- blueprint.tex foundations:cor ("Build" remark) -/
+@[implicit_reducible]
 noncomputable def standardCochain (A : Rep k G) : CochainComplex (Rep k G) ℕ :=
   ((ihomInto A).mapHomologicalComplex _).obj (Rep.standardComplex k G).op
 

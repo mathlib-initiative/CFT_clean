@@ -56,6 +56,7 @@ internal homs by precomposition `f ↦ f ∘ₗ i` (with `G`-equivariance handle
 Mathlib construction `MonoidalClosed.pre`). We reuse `MonoidalClosed.pre` rather than
 building a stand-in; `(Rep.ihom M).obj V = (ihom M).obj V` definitionally. -/
 -- blueprint.tex triviality:p-elementary (Step 2, Hom(-,V) of the ambient SES)
+@[implicit_reducible]
 noncomputable def ihomPrecomp {N M : Rep k G} (i : N ⟶ M) (V : Rep k G) :
     (Rep.ihom M).obj V ⟶ (Rep.ihom N).obj V :=
   (MonoidalClosed.pre i).app V
@@ -181,6 +182,7 @@ theorem pre_zsmul {M N : Rep k G} (m : ℤ) (u : N ⟶ M) :
 `ihomPrecomp X.f`. The complex identity `f ≫ g = 0` follows from `pre` reversing
 composition (`MonoidalClosed.pre_map`) and `X.zero`. -/
 -- blueprint.tex triviality:p-elementary (Step 2, Hom(-,V) of the ambient SES)
+@[implicit_reducible]
 noncomputable def ihomShortComplex (X : ShortComplex (Rep k G)) (V : Rep k G) :
     ShortComplex (Rep k G) where
   X₁ := (Rep.ihom X.X₃).obj V

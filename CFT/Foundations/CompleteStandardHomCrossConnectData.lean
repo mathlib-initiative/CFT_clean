@@ -68,6 +68,7 @@ presents it directly as a morphism
 `completeStandardHomComplex (Coind C) ⟶ completeStandardHomComplex C`, the exact
 domain/codomain `csHomComplexIso` identifies with the `ConnectData` packagings. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:shapiro (Prop. 1.13)
+@[implicit_reducible]
 noncomputable def crossConnectChainMap :
     completeStandardHomComplex (Rep.coind K.subtype (Rep.res K.subtype A)) ⟶
       completeStandardHomComplex (Rep.res K.subtype A) :=
@@ -81,6 +82,7 @@ cochain complexes `(csHomConnectData (Coind C)).cochainComplex` and
 `(csHomConnectData C).cochainComplex`, from which the two `ConnectData.map` legs
 are read off by restriction to the positive/negative halves. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — packaged bridge
+@[implicit_reducible]
 noncomputable def crossConnectCochainMap :
     (csHomConnectData (Rep.coind K.subtype (Rep.res K.subtype A))).cochainComplex ⟶
       (csHomConnectData (Rep.res K.subtype A)).cochainComplex :=
@@ -110,6 +112,7 @@ restriction of the packaged bridge `crossConnectCochainMap` to degrees `≤ -1`
 degree-`1` homology map is the sole residual obligation after the
 `homologyMap_map_of_eq_neg_succ` collapse (session 2). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19) — negative coind Hom-duality leg
+@[implicit_reducible]
 noncomputable def crossConnectFK :
     dualStandardComplexHomComplex (Rep.coind K.subtype (Rep.res K.subtype A)) ⟶
       dualStandardComplexHomComplex (Rep.res K.subtype A) :=
@@ -151,6 +154,7 @@ Assembled from the two legs `crossConnectFK` (negative half) and `crossConnectFL
 bridge `crossConnectCochainMap`, so `homologyMap_map_of_eq_neg_succ` reduces its
 degree-`(-2)` homology map to `homologyMap (crossConnectFK) 1`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13), foundations:restr-complete (Lemma 1.19)
+@[implicit_reducible]
 noncomputable def crossConnectMap :
     (csHomConnectData (Rep.coind K.subtype (Rep.res K.subtype A))).cochainComplex ⟶
       (csHomConnectData (Rep.res K.subtype A)).cochainComplex :=

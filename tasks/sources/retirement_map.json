@@ -987,6 +987,13 @@
   "techdebt": "Not a CFT retirement: Mathlib deprecated alias `AddMonoid.IsTorsion := IsAddTorsion` (`Mathlib/GroupTheory/Torsion.lean:60`, `@[deprecated (since := \"2026-07-01\")]`). Keeping the old spelling emits a deprecation warning, which PORT_STANDARD rule 5 forbids; the two names are the same constant. Handled per TechDebt.md §12 row \"deprecated names\". Added by task port-classformations-l01-2."
  },
  {
+  "removed": "cochainsMap_hom_congr",
+  "files": 1,
+  "sites": 4,
+  "replacement": "groupCohomology.cochainsMap_congr",
+  "techdebt": "TechDebt.md §C8 (\"Retiring the `*_hom_congr` re-proofs of Mathlib's `map_congr`\", commit 36717c2c8): `cochainsMap_hom_congr` in `CFT/ProfiniteCohomology/ContinuousCochain.lean` was a verbatim re-proof of Mathlib's `groupCohomology.cochainsMap_congr` (same statement, `{φ ψ}` implicit there); it was deleted and its three call sites repointed. Pure rename; the only care needed is the binder order noted in §C8 (name `f`/`g` as well when passing `φ`/`ψ`)."
+ },
+ {
   "removed": "(continuousCohomology k H n).obj",
   "files": 1,
   "sites": 2,

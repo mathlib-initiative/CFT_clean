@@ -34,8 +34,8 @@ ones built in Part 7 (`CFT.ProfiniteCohomology.contCochain*`,
 ## Reuse
 
 `δ` is `groupCohomology.δ` (`foundations:les`); the cochain-representative
-bookkeeping (`π`, `cocyclesMk`,
-`cocyclesMkOfCompEqD`) is Mathlib's `groupCohomology` API, exactly as used by
+bookkeeping (`π`, `cocyclesMk`, `cocyclesMkOfCompEqD`) is Mathlib's
+`groupCohomology` API, exactly as used by
 `exists_δ_cochain_repr`. The continuity constraints are membership in the Part 7
 submodules `contCochainSubmodule`. We do **not** re-introduce a continuous
 cochain complex here — Part 7 owns it.

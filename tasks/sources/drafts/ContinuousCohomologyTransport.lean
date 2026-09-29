@@ -15,6 +15,14 @@ written and *verified to compile* (session 4, 2026-10-02) with
 lake env lean tasks/sources/drafts/ContinuousCohomologyTransport.lean      # exit 0, no sorry
 ```
 
+Measured with the file temporarily copied into `CFT/ProfiniteCohomology/` (then removed):
+`lake build CFT.ProfiniteCohomology.ContinuousCohomologyTransport` → green, **0 warnings**;
+`dashboard/tools/seamcheck.py` → 3 theorems, **hidden `ours` 0**, declared `ours` 0, 2 hidden
+seams needing Mathlib definitions only (`ContIntertwiningMap.restrict/comp/id`,
+`ContinuousMonoidHom.comp/id/toContinuousMonoidHom`, `ContinuousLinearMap.id/comp`) in
+`…Pull_naturality` and `…Pull_square` — Mathlib-convention, nothing to do.  So rules 1–4 pass as
+written; only rule 5 (statements vs `port-source`) blocks it.
+
 It is **not** in `CFT/` because landing it there means landing reshaped statements, which rule 5
 of `PORT_STANDARD.md` blocks until the subsystem ruling of
 `tasks/sources/CONTCOHOM_TOPREP.md` §6 exists (statement ruling + gate mechanism).  When the
@@ -36,15 +44,32 @@ written against the retired, *functor-level* `Action (TopModuleCat k) G` API
 replaced by the *object-level* `TopRep k G` API.  The correspondence is the table of
 `tasks/sources/CONTCOHOM_TOPREP.md` §2.  Declaration by declaration:
 
-| `port-source` | here | note |
-|---|---|---|
-| `continuousCohomologyIPull`, `continuousCohomologyInvariantsPull`, `continuousCohomologyFunctorPull`, `continuousCohomologyFunctorPull_comm`, `continuousCohomologyComplexPull` (≈300 lines, the `MultiInd`-tower induction) | *gone* | the tower is upstream: `ContinuousCohomology.resolutionMap`/`cochainsMap` (`ContCohomology/Functoriality.lean`).  No consumer outside the module (`git grep` over `port-source`: 0 hits). |
-| `continuousCohomologyHomogeneousCochainsPull φ : res φ ⋙ homogeneousCochains k P ≅ homogeneousCochains k Q` | `continuousCohomologyHomogeneousCochainsPull φ B : homogeneousCochains (res φ B) ≅ homogeneousCochains B` | object-level: upstream `homogeneousCochains` is a function on objects, not a functor.  The naturality that the `NatIso` carried is the separate lemma `…_naturality` below (consumers use `.app B` and `.hom.naturality`). |
-| `continuousCohomologyResNatIso φ n` | `continuousCohomologyResNatIso φ n B` | ditto (`continuousCohomology n X` is an `abbrev` on objects upstream); `…_naturality` again. |
-| `continuousCohomologyTransport φ n e` | same, `TopRep`-valued | statement unchanged apart from the category. |
-| `continuousCohomologyResRoundTrip φ B` | same, `TopRep`-valued | statement unchanged apart from the category. |
-| `continuousCohomologyFunctorPull_hom_eq_pull`, `continuousCohomologyHomogeneousCochainsPull_hom_app` (the "bridge to the group-pullback engine") | `continuousCohomologyHomogeneousCochainsPull_hom` (`rfl`) | vacuous upstream: transport and the inflation engine are now literally the same `ContinuousCohomology.cochainsMap`, so the bridge is a definitional unfolding instead of a 60-line induction. |
-| `continuousCohomologyHomogeneousCochainsPull_square` | same | real content, kept; the `eqToHom (congrArg …)` coefficient identification of `port-source` is here the explicit identity morphism `resSquareCoeff` (same map, no `eqToHom`/`HEq` bookkeeping), and `p`, `q` are bundled `→ₜ*` instead of `→* ` + a `Continuous` hypothesis. |
+* `continuousCohomologyIPull`, `continuousCohomologyInvariantsPull`,
+  `continuousCohomologyFunctorPull`, `continuousCohomologyFunctorPull_comm`,
+  `continuousCohomologyComplexPull` (≈300 lines, the `MultiInd`-tower induction) — **gone**: the
+  tower is upstream, `ContinuousCohomology.resolutionMap`/`cochainsMap`
+  (`ContCohomology/Functoriality.lean`).  No consumer outside the module (`git grep` over
+  `port-source`: 0 hits).
+* `continuousCohomologyHomogeneousCochainsPull φ : res φ ⋙ homogeneousCochains k P ≅
+  homogeneousCochains k Q` — here object-level,
+  `… φ B : homogeneousCochains (res φ B) ≅ homogeneousCochains B`, because upstream
+  `homogeneousCochains` is a function on objects, not a functor.  The naturality that the
+  `NatIso` carried is the separate lemma `…_naturality` below (consumers used `.app B` and
+  `.hom.naturality`).
+* `continuousCohomologyResNatIso φ n` — here `continuousCohomologyResNatIso φ n B`, ditto
+  (`continuousCohomology n X` is an `abbrev` on objects upstream); naturality again separate.
+* `continuousCohomologyTransport φ n e`, `continuousCohomologyResRoundTrip φ B` — same
+  statements, `TopRep` in place of `Action (TopModuleCat k) ·`.
+* `continuousCohomologyFunctorPull_hom_eq_pull`,
+  `continuousCohomologyHomogeneousCochainsPull_hom_app` (the "bridge to the group-pullback
+  engine") — here the `rfl` lemma `continuousCohomologyHomogeneousCochainsPull_hom`: vacuous
+  upstream, since transport and the inflation engine are literally the same
+  `ContinuousCohomology.cochainsMap`, so the bridge is a definitional unfolding instead of a
+  60-line induction.
+* `continuousCohomologyHomogeneousCochainsPull_square` — kept, real content; the
+  `eqToHom (congrArg …)` coefficient identification of `port-source` is here the explicit
+  identity morphism `resSquareCoeff` (same map, no `eqToHom`/`HEq` bookkeeping), and `p`, `q`
+  are bundled `→ₜ*` instead of `→*` plus a `Continuous` hypothesis.
 
 Everything is proved; nothing is deferred, and the module needs no
 `set_option backward.isDefEq.respectTransparency false`.
@@ -230,8 +255,13 @@ variable {PU QU PV QV : Type u}
 /-- The coefficient identification `B ∘ φU ∘ p = B ∘ q ∘ φV` supplied by a commuting square of
 continuous group homomorphisms: the identity on vectors, equivariant by the square.  (This
 replaces the `eqToHom (congrArg …)` of `port-source`, which forced an `HEq`/`conj_eqToHom_iff_heq`
-step in the proof of the square.) -/
+step in the proof of the square.)
+
+`@[implicit_reducible]`: a transparent wrapper — `ofHom` of `ContinuousLinearMap.id` on the
+carrier of `B`, the only content being the `Prop`-valued equivariance side goal, so the square
+below does not pay a transparency seam for it. -/
 -- blueprint.tex foundations:res-sylow (the coefficient sides of the group square agree)
+@[implicit_reducible]
 noncomputable def resSquareCoeff (φU : PU ≃ₜ* QU) (φV : PV ≃ₜ* QV)
     (p : PV →ₜ* PU) (q : QV →ₜ* QU)
     (hsq : (contHom φU).comp p = q.comp (contHom φV)) (B : TopRep.{u} k QU) :

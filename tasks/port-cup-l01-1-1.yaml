@@ -140,3 +140,19 @@ notes: |
   compare base vs worktree), and a comment in `cmd_sigdiff` now records this.
   Re-verified after the merge: full `lake build` green (3530 jobs), `bash scripts/port-gate.sh` →
   GATE PASS (5 changed files, hidden ours 0, declared ours 0).
+
+  2026-09-30 (session 4, revision after a gate run returned exit -15). No Lean, tooling or dashboard
+  change: exit -15 is SIGTERM, i.e. the gate run was KILLED by its wall clock, not a gate failure —
+  the reported stdout ends immediately after the `== rules 2-4: seams` header, with every earlier
+  stage green (sorry census PASS, full `lake build` green 3530 jobs, rules 1 and 5 OK). The seam
+  stage is the only long one: `seamcheck.py` spawns one `lake env lean` per changed module (5 here),
+  each of which reloads the module's import closure, and the gate runs them `--jobs 6`.
+  Re-verified in this worktree with the build cache warm (`date +%s` around each stage):
+    * `lake build` (full, warm)                                 ~2s, "Build completed successfully (3530 jobs)"
+    * `seamcheck.py --jobs 6 --timeout 1500` on the 5 modules   ~52s, exit 0
+    * `bash scripts/port-gate.sh` end to end                    57s, GATE PASS
+      (5 changed files; hidden ours 0; declared ours 0; mode attempt; 36 theorems in 5 modules)
+  The worktree is committed and clean and is already merged up to `port/cft` (merge-base = its tip
+  7b2f81bd5), so there is no merge race either. If the gate is killed again, the cause is a cold
+  `lake build` / machine contention consuming the harness budget before seamcheck, not this branch;
+  re-running the gate in the same worktree (build cache warm) takes about a minute.

@@ -11,8 +11,6 @@ import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.Foundations.CompleteResolutionTateBridgeCoind
 import CFT.Foundations.SubtypeBarComparison
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Degree-0 Tate–Shapiro conjugation bridge (coinduced norm compatibility)
 
@@ -45,6 +43,16 @@ open CFT.Foundations
 namespace CFT.ProfiniteCohomology
 
 universe u
+
+/-- `Fintype` from `Finite` for the finite groups of this file.  The statements below are
+those of Mathlib's Tate API, which binds `[Fintype _]`, while this file binds `[Finite _]`;
+this file-local instance pins `Fintype.ofFinite` as the adapter.  It replaces the blanket
+`attribute [local instance] Fintype.ofFinite` this module carried upstream (PORT_STANDARD
+rule 1), and follows the pattern of `CFT/Foundations/CompleteResolutionRestrictedLift.lean`
+and `CFT/Foundations/FiniteRepZeroModelTate.lean`. -/
+noncomputable local instance instFintypeOfFiniteGroupTateZeroCoind
+    {X : Type u} [Group X] [Finite X] : Fintype X :=
+  Fintype.ofFinite X
 
 /-!
 ## Degree-0 module presentation of the standard Hom bridge
@@ -179,7 +187,7 @@ theorem tateCohomologyZeroIso_inv_comp_homologyMap (B : Rep k H) :
           congrArg (fun y => y ≫
             ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv) hsc
   simp only [tateCohomologyZeroIso, tateCohomologyZeroIsoCompleteStandardHom,
-    Iso.trans_inv, Iso.trans_hom, Iso.symm_hom, Category.assoc]
+    Iso.trans_hom, Iso.symm_hom]
   exact congrArg (fun x =>
     ((Submodule.Quotient.equiv (normSubmodule B)
         (LinearMap.range (normShortComplexZero B).moduleCatToCycles)
@@ -254,6 +262,7 @@ noncomputable def tateCohomologyZeroIsoCompleteStandardHomRestricted :
   tateCohomologyZeroIsoCompleteStandardHom (Rep.coind H.subtype B : Rep.{u, u, u} k G) ≪≫
     resCoindHomologyZeroIso B
 
+omit [Finite ↥H] in
 /-- **Degree-`0` module presentation of the coinduced Hom bridge (sub-step (b)).**
 The degree-`0` component of the coinduced Hom-complex bridge
 `tateComplexCoindHomIso B`, conjugated through the invariants-quotient
@@ -335,6 +344,7 @@ noncomputable def corRepProdEquiv :
     simp only [Subgroup.coe_subtype]
     group
 
+omit [Finite ↥H] in
 /-- **`shEval1` carries the coinduced norm into the coset norm.**  The
 evaluation-at-`1` map sends `N_G (Ind^H_G B) ⊆ (Ind^H_G B)^G` into
 `N_H B ⊆ B^H`; equivalently the coinduced norm `N_G f` evaluated at `1` is the
@@ -344,7 +354,7 @@ coset norm `N_H (∑_q f (corRep q))`. Mirrors
 lemma shEval1_norm_le :
     normSubmodule (Rep.coind H.subtype B)
       ≤ Submodule.comap (CFT.Foundations.shEval1 H B) (normSubmodule B) := by
-  haveI : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
+  have : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   intro x hx
   obtain ⟨f, rfl⟩ := hx
   -- Witness: the coset sum `∑_q f (corRep q)`.
@@ -424,9 +434,11 @@ noncomputable def shEval1Underlying (H : Subgroup G) (B : Rep k ↥H) :
     (Rep.coind H.subtype B).V →ₗ[k] B.V :=
   (LinearMap.proj (1 : G) : (G → B.V) →ₗ[k] B.V) ∘ₗ (B.ρ.coindV H.subtype).subtype
 
+omit [Finite G] [Finite ↥H] in
 @[simp] lemma shEval1Underlying_apply (x : (Rep.coind H.subtype B).V) :
     shEval1Underlying H B x = (x : G → B.V) 1 := rfl
 
+omit [Finite G] [Finite ↥H] in
 /-- `shEval1 H B` is the corestriction of `shEval1Underlying H B` to invariants. -/
 @[simp] lemma shEval1_coe_eq_shEval1Underlying
     (x : (Rep.coind H.subtype B).ρ.invariants) :
@@ -461,7 +473,7 @@ theorem completeStandardHomScZeroIso_hom_τ₂ :
   have heval : (tateComplexStandardHomIso C).hom.f 0 ≫ (standardHomEvalZeroIso C).hom
       = (groupCohomology.cochainsIso₀ C).hom := by
     refine ModuleCat.hom_ext (LinearMap.ext fun φ => ?_)
-    show (ModuleCat.Hom.hom (standardHomEvalZeroIso C).hom)
+    change (ModuleCat.Hom.hom (standardHomEvalZeroIso C).hom)
         ((ModuleCat.Hom.hom ((tateComplexStandardHomIso C).hom.f 0)) φ)
       = (ModuleCat.Hom.hom (groupCohomology.cochainsIso₀ C).hom) φ
     rw [standardHomEvalZeroIso_hom_apply, CFT.Foundations.diagonalHomEquiv_apply]
@@ -490,6 +502,7 @@ theorem completeStandardHomScZeroIso_inv_τ₂ :
 
 end ScZeroTauTwo
 
+omit [Finite ↥H] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Evaluation-at-`1` identity for the transported comparison lift (degree-`0`).**
 The transported comparison lift `Ξ = (resCoindHomIso B).hom ≫ barCmpTransported`,
@@ -547,7 +560,7 @@ theorem standardHomEval_transported_zero_eq_shEval1Underlying :
   -- Push through the composite / the bar comparison / the adjunction inverse.
   erw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, barCmpComponent_hom_single]
   -- `resCoindHomEquiv.symm` is evaluation-at-`1` of the underlying coinduced hom.
-  show (((φ.hom (MonoidAlgebra.single (H.subtype ∘ Fin.partialProd (default : Fin 0 → ↥H)) 1) :
+  change (((φ.hom (MonoidAlgebra.single (H.subtype ∘ Fin.partialProd (default : Fin 0 → ↥H)) 1) :
             Rep.coind H.subtype B) : G → B.V) 1) = (b : G → B.V) 1
   -- Compute `φ.hom` at the generator via the diagonal adjunction inverse formula.
   erw [CFT.Foundations.diagonalHomEquiv_symm_apply]
@@ -681,7 +694,8 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
     exact hwv
   -- Commutation of `fKlin` with the cycle inclusions.
   have hcommi : ModuleCat.ofHom fKlin ≫ (normShortComplexZero B).moduleCatLeftHomologyData.i
-      = (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatLeftHomologyData.i
+      = (normShortComplexZero
+            (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatLeftHomologyData.i
           ≫ ψ.τ₂ := by
     rw [hτ₂]; apply ModuleCat.hom_ext; ext x; rfl
   -- The left-homology map data for `ψ` on the module presentations.
@@ -801,11 +815,11 @@ theorem tateCohomologyCoindIso_zero_conj :
       ModuleCat.ofHom (Submodule.mapQ
         (normSubmodule (Rep.coind H.subtype B)) (normSubmodule B)
         (CFT.Foundations.shEval1 H B) (shEval1_norm_le H B)) := by
-  letI : DecidableEq G := Classical.decEq G
+  let : DecidableEq G := Classical.decEq G
   -- `tateCohomologyCoindIso` derives its `DecidableEq ↥H` instance from
   -- `DecidableEq G` (via `Subtype.instDecidableEq`); pin the same derived instance
   -- here so the degree-`0` `hunfold` `rfl` records byte-identical instance terms.
-  letI : DecidableEq (↥H) := Subtype.instDecidableEq
+  let : DecidableEq (↥H) := Subtype.instDecidableEq
   -- Unfold the three factors of `tateCohomologyCoindIso B 0` and right-associate.
   have hunfold : (tateCohomologyCoindIso B 0).hom
       = ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
@@ -815,7 +829,7 @@ theorem tateCohomologyCoindIso_zero_conj :
             (completeStandardResolution k ↥H) 0).hom
         ≫ ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
             (tateComplexStandardHomIso B)).symm.hom := by
-    simp only [tateCohomologyCoindIso, Iso.trans_hom, Category.assoc]
+    simp only [tateCohomologyCoindIso]
     rfl
   -- The tail factor, conjugated through `tateCohomologyZeroIso B`, is the inverse of the
   -- standard-bridge presentation iso (derived from `tateCohomologyZeroIso_inv_comp_homologyMap`).
@@ -898,14 +912,14 @@ theorem homologyIsoOp_zero_intertwines_homZeroπ [instG : DecidableEq G]
   -- cross-instance `isDefEq`).
   obtain rfl : instG = Classical.decEq G := Subsingleton.elim _ _
   -- Re-register `DecidableEq G` (the `obtain rfl` substituted the section binder).
-  letI iG : DecidableEq G := Classical.decEq G
+  let iG : DecidableEq G := Classical.decEq G
   -- `tateCohomologyCoindIso` derives its `DecidableEq ↥H` instance from
   -- `DecidableEq G` (via `Subtype.instDecidableEq`), NOT from a standalone
   -- `Classical.decEq ↥H`; pin the same derived instance so the `hdef`/factor
   -- unfoldings below match the def definitionally.
   obtain rfl : instH = (Subtype.instDecidableEq : DecidableEq (↥H)) :=
     Subsingleton.elim _ _
-  letI iH : DecidableEq (↥H) := Subtype.instDecidableEq
+  let iH : DecidableEq (↥H) := Subtype.instDecidableEq
   -- Replace both invariants handles by their degree-`0` bridge composites.
   rw [← CFT.Foundations.tateZeroπ_comp_homologyMap_tateComplexCoindHomIso B,
       ← CFT.Foundations.tateZeroπ_comp_homologyMap_tateComplexStandardHomIso B]
@@ -957,6 +971,7 @@ assembled here (packaging is at the implementer's discretion). -/
 
 section RestrictedTateZero
 
+omit [Finite G] in
 /-- **Degree-`0` Shapiro invariants iso for the restricted coefficient module.**
 The evaluation-at-`1` map `shEval1 H (Res A) : (Coind (Res A))ᴳ → (Res A)ᴴ` is an
 isomorphism: it is the degree-`0` reading of the Shapiro isomorphism `sh H (Res A) 0`
@@ -1007,7 +1022,7 @@ theorem restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso
     restrictedTateZeroπ A H ≫
         (CFT.Foundations.restrictedTateComplexHomologyIso A H 0).hom
       = tateZeroπ (Rep.res H.subtype A) := by
-  haveI := shEval1_res_isIso A H
+  have := shEval1_res_isIso A H
   rw [restrictedTateZeroπ,
     show (CFT.Foundations.restrictedTateComplexHomologyIso A H 0)
         = tateCohomologyCoindIso (Rep.res H.subtype A) 0 from rfl,
@@ -1028,7 +1043,7 @@ theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
       = CFT.Foundations.corInvariants A H ∘ₗ
           CFT.Foundations.shEval1 H (Rep.res H.subtype A) := by
   classical
-  letI : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
+  let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   ext x
   -- `x.1 : G → A` is a constant function: `x.1 g = x.1 1`.
   have hconst : ∀ g : G, (x.1.1 : G → A.V) g = (x.1.1 : G → A.V) 1 := by
@@ -1054,13 +1069,13 @@ theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
         (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x) : A.V)
       = ∑ q : Quotient (QuotientGroup.rightRel H),
           A.ρ (q.out)⁻¹ (x.1.1 1) := by
-    show (∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹)
+    change (∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹)
         (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x : A.V) = _
     rw [LinearMap.sum_apply]
     rfl
   -- Assemble.
   rw [coeffInvariantsMap_coe, LinearMap.comp_apply]
-  show (CFT.Foundations.coindResTrace A H).hom.toLinearMap (x.1)
+  change (CFT.Foundations.coindResTrace A H).hom.toLinearMap (x.1)
       = (CFT.Foundations.corInvariants A H
           (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x) : A.V)
   rw [htrace, hcor]
@@ -1091,7 +1106,7 @@ theorem _root_.CFT.Foundations.tateZeroπ_comp_tateCor_zero
     (A : Rep.{u} k G) (H : Subgroup G) [Finite ↥H] :
     tateZeroπ (Rep.res H.subtype A) ≫ CFT.Foundations.tateCor A H 0 =
       ModuleCat.ofHom (CFT.Foundations.corInvariants A H) ≫ tateZeroπ A := by
-  haveI := shEval1_res_isIso A H
+  have := shEval1_res_isIso A H
   -- (1) Cancel the bridge iso: `bridge.hom ≫ tateCor A H 0 = homologyMap (restrictedCor) 0`.
   have htateCor : CFT.Foundations.tateCor A H 0 =
       (CFT.Foundations.restrictedTateComplexHomologyIso A H 0).inv ≫
@@ -1108,7 +1123,7 @@ theorem _root_.CFT.Foundations.tateZeroπ_comp_tateCor_zero
   -- (3) `homologyMap (restrictedCor) 0 = (tateCohomologyFunctor 0).map (coindResTrace)`
   -- (definitional: `restrictedCor = tateComplex.map (coindResTrace)`); normalise the
   -- objects to functor form so the naturality rewrite applies.
-  show restrictedTateZeroπ A H ≫
+  change restrictedTateZeroπ A H ≫
       (_root_.tateCohomologyFunctor 0).map (CFT.Foundations.coindResTrace A H)
     = ModuleCat.ofHom (CFT.Foundations.corInvariants A H) ≫ tateZeroπ A
   -- (4) Degree-0 coefficient naturality + the invariants identity.

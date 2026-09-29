@@ -4289,6 +4289,15 @@
   "task": "port-classformations-l01-1",
   "date": "2026-09-29"
  },
+ "CFT.Foundations.ResBarComparisonTranspose::backward.isDefEq.respectTransparency=false::barCmpLiftNeg_comm": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The proof takes `(barCmpLift K).comm (Int.negSucc n) (Int.negSucc (n+1))` and retypes it (`change … at h`) so that the differentials of the complete standard complexes appear in their `dualStandardComplex` spellings, which the API lemmas `completeStandardComplexRestricted.d` / `completeStandardComplex.d_negSucc` / `dualStandardComplex_d` then rewrite.  The retyping is the type-level identification `(completeStandardComplex k H).X (Int.negSucc n) = ((standardComplex k H).X n)^∨` — an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`), exactly the seam recorded in dashboard/definitions/CFT.Foundations.completeStandardComplex.json (verdict `difficult`: the `@[implicit_reducible]` tag is verified to clear it but is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean, task port-cup-l01-1-1).  This module's own wrapper `barCmpLiftNeg` (the retyped component `(barCmpLift K).f (Int.negSucc n)`) was tagged `@[implicit_reducible]` here and dropped out of the load-bearing set; `completeStandardComplex` is all that remains.",
+  "task": "port-foundations-l03-1",
+  "date": "2026-09-30"
+ },
  "CFT.Cup.DiagonalDifferential::backward.isDefEq.respectTransparency=false::termIso_d_ofNat": {
   "cause": "construction",
   "needs": [

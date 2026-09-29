@@ -1,0 +1,41 @@
+schema_version: "1"
+id: port-profinitecohomology-contcochain-api
+title: "Upstream the continuous-cochain rfl-API lemmas into Part 7 and clean its hidden seams"
+status: open
+priority: default
+depends_on: []
+summary: >-
+  Move the two `rfl`-API lemmas that `CFT/ProfiniteCup/ContinuousDelta.lean` had to restate privately
+  (`contCochainPost_val`, `mem_contCochainSubmodule`) into their defining module
+  `CFT/ProfiniteCohomology/ContinuousCochain.lean`, and clean that module's 11 pre-existing hidden `ours`
+  seams at the same time (it predates the port gate, so it is only checked when it is edited).
+description: |
+  Filed by `port-profinitecup-l01-1` (port of `CFT/ProfiniteCup/ContinuousDelta.lean`).
+
+  While porting `cts_delta` the load-bearing definitions were
+  `CFT.ProfiniteCohomology.contCochainPost`, `contCochainSubmodule` and `IsContinuousCochain`
+  (see `dashboard/definitions/CFT.ProfiniteCohomology.*.json`, verdict `api-lemma` for all three). The fix is two `rfl`-API lemmas:
+
+      theorem contCochainPost_val (f : M ⟶ N) (n : ℕ) (x : contCochainSubmodule M n) :
+          (contCochainPost f n x).val = f.hom ∘ x.val := rfl
+
+      theorem mem_contCochainSubmodule {n : ℕ} {f : (Fin n → G) → M} :
+          f ∈ contCochainSubmodule M n ↔
+            ∃ U : OpenNormalSubgroup G,
+              (∀ σ u : Fin n → G, (∀ i, u i ∈ U) → f (σ * u) = f σ) ∧
+              (∀ (σ : Fin n → G) (g : G), g ∈ U → M.ρ g (f σ) = f σ) := Iff.rfl
+
+  They belong in `CFT/ProfiniteCohomology/ContinuousCochain.lean` (they are its definitions' intended
+  unfolding points), but that module is already landed and `seamcheck` reports **11 hidden `ours` seams**
+  in it (`contCochainInflation`, `contCochainInclusion`, `contCochain`, `contCochainComplex`,
+  `contCoboundary`, `contCoboundaryMap`, `fixedIncl`, `finiteLayerCochain*`, plus
+  `contCochainSubmodule`/`IsContinuousCochain` in `contCochainPost_mem`, `contCoboundary_mem`,
+  `contCochainsMap_mem`). Editing the file makes it a changed file for the port gate, which then fails on
+  those pre-existing seams; so the lemmas were restated `private`ly in the consumer module instead.
+
+  Work: add the two lemmas there (public), repoint the private copies in
+  `CFT/ProfiniteCup/ContinuousDelta.lean`, and bring the module to the standard (tag the transparent
+  wrappers / add the missing `_f`, `_apply` API lemmas, or declare + annotate with ledger verdicts).
+notes: |
+  Created 2026-09-29 by port-profinitecup-l01-1. Not a blocker: `CFT/ProfiniteCup/ContinuousDelta.lean`
+  is green and gate-clean with the private copies.

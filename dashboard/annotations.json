@@ -4230,6 +4230,39 @@
   }
  },
  "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
+ "CFT.ProfiniteCohomology.FunctorLimit::backward.isDefEq.respectTransparency=false::exists_kappaComponent_preimage": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.contCochain",
+   "CFT.ProfiniteCohomology.contCochainComplex",
+   "CFT.ProfiniteCohomology.contCochainSubmodule",
+   "CFT.ProfiniteCohomology.IsContinuousCochain",
+   "CFT.ProfiniteCohomology.IsDiscrete"
+  ],
+  "note": "The continuous-cochain carrier is a `Submodule` of the function space, so every elementwise step (`Subtype.ext`, `.val`, `Concrete.isColimit_exists_rep`) compares ↑(contCochain M n) with ↑(contCochainSubmodule M n) and must unfold `contCochain`/`contCochainComplex` (and, for the factoring proof, the predicates `IsContinuousCochain`/`IsDiscrete`). The fix is at the definitions: `attribute [implicit_reducible]` on all five removes every one of these seams (measured; see dashboard/definitions/<definition>.json), but they are defined in CFT/ProfiniteCohomology/ContinuousCochain.lean and CFT/ProfiniteCohomology/FiniteLayers.lean — already-landed modules this contribution cannot put into its changed set (rule 5 sigdiff cannot accept FiniteLayers, which deliberately deleted the retired `fixedRep` abbrev, and rule 2 would require fixing ContinuousCochain's ~10 pre-existing hidden `ours` seams in the same PR). Task port-profinitecohomology-l01-3-1 carries the tags.",
+  "task": "port-profinitecohomology-l01-3-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.FunctorLimit::backward.isDefEq.respectTransparency=false::kappa_f_injective": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.contCochain",
+   "CFT.ProfiniteCohomology.contCochainComplex"
+  ],
+  "note": "The continuous-cochain carrier is a `Submodule` of the function space, so every elementwise step (`Subtype.ext`, `.val`, `Concrete.isColimit_exists_rep`) compares ↑(contCochain M n) with ↑(contCochainSubmodule M n) and must unfold `contCochain`/`contCochainComplex` (and, for the factoring proof, the predicates `IsContinuousCochain`/`IsDiscrete`). The fix is at the definitions: `attribute [implicit_reducible]` on all five removes every one of these seams (measured; see dashboard/definitions/<definition>.json), but they are defined in CFT/ProfiniteCohomology/ContinuousCochain.lean and CFT/ProfiniteCohomology/FiniteLayers.lean — already-landed modules this contribution cannot put into its changed set (rule 5 sigdiff cannot accept FiniteLayers, which deliberately deleted the retired `fixedRep` abbrev, and rule 2 would require fixing ContinuousCochain's ~10 pre-existing hidden `ours` seams in the same PR). Task port-profinitecohomology-l01-3-1 carries the tags.",
+  "task": "port-profinitecohomology-l01-3-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.FunctorLimit::backward.isDefEq.respectTransparency=false::cochainTrans_comp_kappaComponent": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.contCochain",
+   "CFT.ProfiniteCohomology.contCochainComplex"
+  ],
+  "note": "The continuous-cochain carrier is a `Submodule` of the function space, so every elementwise step (`Subtype.ext`, `.val`, `Concrete.isColimit_exists_rep`) compares ↑(contCochain M n) with ↑(contCochainSubmodule M n) and must unfold `contCochain`/`contCochainComplex` (and, for the factoring proof, the predicates `IsContinuousCochain`/`IsDiscrete`). The fix is at the definitions: `attribute [implicit_reducible]` on all five removes every one of these seams (measured; see dashboard/definitions/<definition>.json), but they are defined in CFT/ProfiniteCohomology/ContinuousCochain.lean and CFT/ProfiniteCohomology/FiniteLayers.lean — already-landed modules this contribution cannot put into its changed set (rule 5 sigdiff cannot accept FiniteLayers, which deliberately deleted the retired `fixedRep` abbrev, and rule 2 would require fixing ContinuousCochain's ~10 pre-existing hidden `ours` seams in the same PR). Task port-profinitecohomology-l01-3-1 carries the tags.",
+  "task": "port-profinitecohomology-l01-3-1",
+  "date": "2026-09-29"
+ },
  "CFT.ProfiniteCohomology.BilinearColimitDescent::backward.isDefEq.respectTransparency=false::bilinDescFun_eq": {
   "cause": "construction",
   "needs": [

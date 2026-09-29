@@ -97,3 +97,9 @@ notes: |
   * Dead end for future sessions: do NOT try to remove the seam from the consumer side of
     `termIso_conj_d_single` — `rw [d_ofNat]`, `rw [X_ofNat]`, `termIso_ofNat` all inherit the same
     type-level unfolding; the fix is at the definition.
+  * Infrastructure: `scripts/port_gate_check.py` `sig_set` started the extracted signature at the
+    line of a *preceding attribute list*, so adding the standard's own seam fix
+    (`@[implicit_reducible]`, PORT_STANDARD rule 3 / §5) was reported as 16 statement changes.
+    Fixed to start at the declaration keyword (`m.start(1)`); re-verified that a real signature
+    change (an added hypothesis on `cupPrefix`) is still caught. Reviewer: this is the only
+    non-task file touched besides the dashboard ledgers.

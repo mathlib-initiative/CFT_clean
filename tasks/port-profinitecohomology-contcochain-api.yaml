@@ -124,3 +124,21 @@ notes: |
     FiniteLayers.lean and ClassFormations/RelativeInflation.lean, printing one skip line each for
     `cochainsMap_hom_congr` and `fixedRep`.
 
+  * Third merge race with `port/cft` (6082c7649 -> 8de-of-port/cft): `port-profinitecohomology-l01-3`
+    had landed independent `difficult` verdicts for the same five continuous-cochain wrappers
+    (reached from `CFT.ProfiniteCohomology.FunctorLimit`), all `blocked_by:
+    port-profinitecohomology-l01-3-1` — i.e. "tagging them IS the fix but the defining modules
+    cannot enter that contribution".  Resolution of the five
+    `dashboard/definitions/CFT.ProfiniteCohomology.*.json` conflicts: keep **this** contribution's
+    verdicts (`contCochain`, `contCochainComplex` = `tagged`, actually landed here;
+    `contCochainSubmodule`, `IsContinuousCochain`, `IsDiscrete` = `api-lemma` via the public
+    `mem_contCochainSubmodule` / `isDiscrete_iff`), keep **both** sides' `tried[]` entries, compose
+    the `task:` fields, and drop `blocked_by` because the block it named is gone (this contribution
+    does edit `ContinuousCochain.lean`, cleared its 11 pre-existing hidden `ours` seams and carries
+    the `fixedRep`/`cochainsMap_hom_congr` sigdiff exemptions).  Consequence for
+    `tasks/port-profinitecohomology-l01-3-1.yaml` (left untouched here, it is another worker's file):
+    its ContinuousCochain half is done; what remains for it is only the `IsDiscrete` tag in
+    `FiniteLayers.lean` (optional — the `isDiscrete_iff` API route already removes the seam) and
+    re-running seamcheck on `FunctorLimit.lean` to delete the three now-probably-stale declared
+    seams there.  Full `lake build` green (3316 jobs) and `scripts/port-gate.sh` GATE PASS after
+    the merge.

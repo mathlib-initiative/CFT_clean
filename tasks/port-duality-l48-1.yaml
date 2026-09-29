@@ -37,7 +37,7 @@ description: |
   3. **Attempt budget per definition** (the unit of debt is the load-bearing DEFINITION the checker names, not the theorem).
      Each `CFT.*` definition a proof must unfold gets the same attempt — **at most 25 tool calls, within this session**: tag it
      `@[implicit_reducible]` if it is a transparent wrapper and rebuild dependents; or give it the API lemma(s) consumers should use
-     and repoint the failing proofs; or a small restructure. Write the outcome ONCE in `dashboard/definitions.json`
+     and repoint the failing proofs; or a small restructure. Write the outcome ONCE as `dashboard/definitions/<Fully.Qualified.Name>.json` (one file per definition; never append to a shared JSON file — that causes merge races)
      (`verdict: tagged | api-lemma | restructured | difficult`; a `difficult` entry needs `tried: [{fix, outcome, evidence}]`, `reason`, `task`, `date`).
      If the definition already has a verdict there, cite it and move on — never spend the budget twice. There is no count cap.
   4. Seams whose load-bearing set is only Mathlib definitions are `upstream` (annotate, unlimited) or Mathlib-convention (nothing to do).

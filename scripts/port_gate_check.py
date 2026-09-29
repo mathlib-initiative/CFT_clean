@@ -75,12 +75,26 @@ def cmd_warnings(log, files):
 
 RFL = ("rfl", "by rfl", "Iso.refl _", ".rfl", "Iff.rfl", "HEq.rfl", "le_rfl", "(rfl)")
 
+def load_ledger():
+    """Per-definition verdicts: dashboard/definitions/<Fully.Qualified.Name>.json (one file per definition, so
+    parallel chunks never conflict) merged over the legacy dashboard/definitions.json dict."""
+    ledger = {}
+    legacy = REPO / "dashboard/definitions.json"
+    if legacy.exists():
+        ledger.update({k: v for k, v in json.load(open(legacy)).items() if not k.startswith("_")})
+    for f in sorted((REPO / "dashboard/definitions").glob("*.json")):
+        try: d = json.load(open(f))
+        except Exception as e: fail(f"unreadable verdict file {f.name}: {e}"); continue
+        if isinstance(d, dict) and "verdict" in d: ledger[d.get("definition") or f.stem] = d
+        elif isinstance(d, dict): ledger.update({k: v for k, v in d.items() if not k.startswith("_")})
+    return ledger
+
 def cmd_seams(seams_json, files):
     d = json.load(open(seams_json))
     conv = set(json.load(open(REPO / "dashboard/convention.json"))["constants"])
     cfg = json.load(open(REPO / "dashboard/port-gate.json")) if (REPO / "dashboard/port-gate.json").exists() else {"mode": "count"}
     slabs = json.load(open(REPO / "tasks/port-slabs.json")); ann = json.load(open(REPO / "dashboard/annotations.json"))
-    ledger = json.load(open(REPO / "dashboard/definitions.json")) if (REPO / "dashboard/definitions.json").exists() else {}
+    ledger = load_ledger()
     mods = [f[:-5].replace("/", ".") for f in files]
     budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
     hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0

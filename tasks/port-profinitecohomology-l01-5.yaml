@@ -128,3 +128,13 @@ notes: |
   the shared dict into `dashboard/definitions/<Fully.Qualified.Name>.json`
   (IsDiscrete, fixedModuleSystem, normVert, normSnakeInput, cosetDescent) and the shared file was
   taken from port/cft verbatim. No Lean changes.
+
+  ## Session 3 (second merge race, 2026-09-29)
+  `port/cft` had moved on again (ProfiniteCup / task-hygiene commits). Merged `port/cft` into this
+  worktree; the only conflict was `tasks/sources/retirement_map.json` (both sides appended an entry
+  at the end of the array: ours `fixedRep`, theirs `les_δ`). Both entries kept.
+  Also minimised the map diff: this branch had earlier rewritten the file with `ensure_ascii=False`,
+  which reflowed ~10 unrelated entries; the file is now `port/cft`'s byte-for-byte plus the single
+  `fixedRep` object (`json.dumps(..., indent=1)` round-trips this file exactly). No Lean changes.
+  Verified: full `lake build` green (3166 jobs), `bash scripts/port-gate.sh` -> GATE PASS
+  (51 theorems, hidden ours 0, declared ours 0).

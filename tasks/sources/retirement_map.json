@@ -973,6 +973,13 @@
   "techdebt": "cft's own functor `_root_.continuousCohomology (R G) (n) : Action (TopModuleCat R) G ⥤ TopModuleCat R` (port-source `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean`) is retired here in favour of upstream Mathlib's value-level abbrev `continuousCohomology (n : ℕ) (A : TopRep k G) : TopModuleCat k` (`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`, moved upstream by #41144 - TechDebt.md Part I §B 'a missing import file may be a move'; §C12 notes Mathlib keeps `continuousCohomology` as an `abbrev`). This repository's already-ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already speak the Mathlib spelling, so `(continuousCohomology k H n).obj X` becomes `continuousCohomology n X` with no other change to the statement. Added by task port-triviality-l01-1."
  },
  {
+  "removed": "fixedRep",
+  "files": 2,
+  "sites": 12,
+  "replacement": "Rep.quotientToInvariants",
+  "techdebt": "Retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I \u00a77 / Part III \u00a7C3-\u00a7C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term."
+ },
+ {
   "removed": "les_\u03b4",
   "files": 1,
   "sites": 1,

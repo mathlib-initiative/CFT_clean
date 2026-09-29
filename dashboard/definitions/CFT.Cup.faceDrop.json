@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.faceDrop",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seams on this definition cleared; module and full `lake build` green",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+  }
+ ],
+ "reason": "Load-bearing for `termIso_conj_d_single`; `fun j => σ (i.succAbove j)`.",
+ "wrapper": "pointwise tuple formula",
+ "task": "port-cup-l01-1",
+ "date": "2026-09-29"
+}

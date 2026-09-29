@@ -4288,5 +4288,23 @@
   "note": "After tagging our own wrappers (`layerRes`, `layerCor`, `layerCohH2`, `layerResEquiv`, `layerResHom`, `layerCorCoeff`) `@[implicit_reducible]`, the only load-bearing definition left in this proof is Mathlib's `MonoidHom.ofInjective` (via `Equiv.ofBijective`): the step `layerResHom ((layerResEquiv …).symm h) = h` closes by `rfl` only if `MonoidHom.ofInjective` unfolds, and Mathlib does not tag it. Nothing of ours to fix; the visible marker here is the ported proof's `change`. Roadmap: `implicit_reducible` on `MonoidHom.ofInjective`/`Equiv.ofBijective` upstream.",
   "task": "port-classformations-l01-1",
   "date": "2026-09-29"
+ },
+ "CFT.Cup.DiagonalDifferential::backward.isDefEq.respectTransparency=false::termIso_d_ofNat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
+  "task": "port-cup-l02-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.DiagonalDifferentialPos::backward.isDefEq.respectTransparency=false::termIso_conj_d_pos": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
+  "task": "port-cup-l02-1",
+  "date": "2026-09-29"
  }
 }

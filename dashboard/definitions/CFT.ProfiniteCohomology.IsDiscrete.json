@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.ProfiniteCohomology.IsDiscrete",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in FiniteLayers.lean",
+   "outcome": "green, but reverted: FiniteLayers.lean is an already-landed module, and making it a changed file puts its pre-existing, not-ours differences vs port-source (the deleted `fixedRep` alias, the existing `finiteLayerSystem` tag) in front of the gate's rule-5 signature check",
+   "evidence": "python3 scripts/port_gate_check.py sigdiff port-source CFT/ProfiniteCohomology/FiniteLayers.lean -> `3 signature(s) changed or removed`: `def IsDiscrete (A : Rep k G) : Prop`, `noncomputable abbrev Rep.quotientToInvariants ...`, `noncomputable def finiteLayerSystem (n : ℕ) : ...`"
+  },
+  {
+   "fix": "attribute [local implicit_reducible] CFT.ProfiniteCohomology.IsDiscrete in the consuming module",
+   "outcome": "rejected: a local attribute is not exported, so seamcheck (which re-checks stored proof terms from the imported environment) still reports the seam",
+   "evidence": "bash scripts/port-gate.sh -> `PORT GATE FAIL: hidden ours seams ... ModuleColimit::exists_openNormalSubgroup_mem_invariants needs ['CFT.ProfiniteCohomology.IsDiscrete']` with the local tag in place"
+  },
+  {
+   "fix": "API lemma `CFT.ProfiniteCohomology.isDiscrete_iff : IsDiscrete A ↔ ∀ a : A, IsOpen {g | A.ρ g a = a} := Iff.rfl` (ModuleColimit.lean), with the consumer using `(isDiscrete_iff A).mp hA a` instead of `hA a`",
+   "outcome": "seam removed; the only remaining unfolding of IsDiscrete is inside the `Iff.rfl` lemma, i.e. the definition's intended unfolding point (PORT_STANDARD.md §1, `rfl-api` bucket)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ModuleColimit: exists_openNormalSubgroup_mem_invariants residual ['CFT.ProfiniteCohomology.IsDiscrete'] -> []"
+  }
+ ],
+ "reason": "`IsDiscrete A : Prop := ∀ a : A, IsOpen {g | A.ρ g a = a}` is a one-line predicate; the seam is the standard 'apply a Prop-valued def as a function' step. The definition lives in the already-landed FiniteLayers.lean, so the tag route is a follow-up there (see tried[0]); the API lemma gives every consumer the same step without a transparency concession.",
+ "task": "port-profinitecohomology-l01-5",
+ "date": "2026-09-29"
+}

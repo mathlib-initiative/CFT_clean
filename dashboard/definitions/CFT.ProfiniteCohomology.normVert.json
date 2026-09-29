@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.normVert",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "seam removed; full build green",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.NormSnake: normSESδ_apply / normSnakeL₃X₁Iso_τ_π / normKerMap_normSESδ needed ['CFT.ProfiniteCohomology.normVert','CFT.ProfiniteCohomology.normSnakeInput']; after tagging both, all three have residual [] and three of the four scoped respectTransparency flags plus `maxHeartbeats 800000` were deleted with the build staying green"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.homMk` of three copies of the known map `normCoinvariantsToInvariants` with the two naturality squares as its Prop fields (PORT_STANDARD §5's `ShortComplex.mk` of known maps).",
+ "task": "port-profinitecohomology-l01-5",
+ "date": "2026-09-29"
+}

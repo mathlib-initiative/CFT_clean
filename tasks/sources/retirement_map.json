@@ -557,14 +557,14 @@
   "files": 1,
   "sites": 2,
   "replacement": "ihomCurryIso, ihomIndIso, curry_hom_apply",
-  "techdebt": "\u2124-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
+  "techdebt": "ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
  },
  {
   "removed": "ihomCurryIso_precomp_apply",
   "files": 1,
   "sites": 2,
   "replacement": "ihomCurryIso, ihomIndIso, curry_hom_apply",
-  "techdebt": "\u2124-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
+  "techdebt": "ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
  },
  {
   "removed": "ihomIndIso",
@@ -577,8 +577,8 @@
   "removed": "ihomIndIso_eq_ihomIndLeftIso",
   "files": 1,
   "sites": 2,
-  "replacement": "shiftDownBaseIhomIso_kernel\u03b9_compat",
-  "techdebt": "the restated `shiftDownBaseIhomIso_kernel\u03b9_compat`"
+  "replacement": "shiftDownBaseIhomIso_kernelι_compat",
+  "techdebt": "the restated `shiftDownBaseIhomIso_kernelι_compat`"
  },
  {
   "removed": "ihomIndIso_hom_eq",
@@ -605,8 +605,8 @@
   "removed": "ihomTensorIso",
   "files": 1,
   "sites": 5,
-  "replacement": "(internalHom.flip.obj Z).mapIso (\u03b2_ X Y).symm.op \u226a\u226b MonoidalClosed.ihomCurryIso Y X Z, ihomIndIso",
-  "techdebt": "`(internalHom.flip.obj Z).mapIso (\u03b2_ X Y).symm.op \u226a\u226b MonoidalClosed.ihomCurryIso Y X Z`, a composite"
+  "replacement": "(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z, ihomIndIso",
+  "techdebt": "`(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z`, a composite"
  },
  {
   "removed": "infResH1",
@@ -633,7 +633,7 @@
   "removed": "instTorsionFreeAugmentationIdealV",
   "files": 1,
   "sites": 1,
-  "replacement": "Module.IsTorsionFree k (augmentationIdeal k G).V, Free, inferInstance, [CommRing k] [IsDomain k], toIntModule, letI := (augmentationIdeal \u2124 G).hV2",
+  "replacement": "Module.IsTorsionFree k (augmentationIdeal k G).V, Free, inferInstance, [CommRing k] [IsDomain k], toIntModule, letI := (augmentationIdeal ℤ G).hV2",
   "techdebt": "Mathlib derives `Module.IsTorsionFree k (augmentationIdeal k G).V` over any domain from the new `Fre"
  },
  {
@@ -802,7 +802,7 @@
   "files": 1,
   "sites": 8,
   "replacement": "pre",
-  "techdebt": "A second name for one spelling of the dual (Part I \u00a71.16). Statements spell the object out, or go th"
+  "techdebt": "A second name for one spelling of the dual (Part I §1.16). Statements spell the object out, or go th"
  },
  {
   "removed": "zdualAugmentationHom_eq_normElementHom",
@@ -815,8 +815,8 @@
   "removed": "zdualAugmentationIdeal_iso",
   "files": 1,
   "sites": 1,
-  "replacement": "dualAugmentationIdealIso, pre_kernel\u03b9_comp_dualAugmentationIdealIso_hom",
-  "techdebt": "`dualAugmentationIdealIso` (+ `pre_kernel\u03b9_comp_dualAugmentationIdealIso_hom`)"
+  "replacement": "dualAugmentationIdealIso, pre_kernelι_comp_dualAugmentationIdealIso_hom",
+  "techdebt": "`dualAugmentationIdealIso` (+ `pre_kernelι_comp_dualAugmentationIdealIso_hom`)"
  },
  {
   "removed": "zdualAugmentation_shortExact",
@@ -871,8 +871,8 @@
   "removed": "zdualNormQuotient_iso",
   "files": 1,
   "sites": 1,
-  "replacement": "dualNormQuotientIso, dualNormQuotientIso_hom_comp_kernel\u03b9",
-  "techdebt": "`dualNormQuotientIso` (+ `dualNormQuotientIso_hom_comp_kernel\u03b9`)"
+  "replacement": "dualNormQuotientIso, dualNormQuotientIso_hom_comp_kernelι",
+  "techdebt": "`dualNormQuotientIso` (+ `dualNormQuotientIso_hom_comp_kernelι`)"
  },
  {
   "removed": "zdualNorm_shortExact",
@@ -964,5 +964,19 @@
   "sites": 0,
   "replacement": "",
   "techdebt": ""
+ },
+ {
+  "removed": "fixedRep",
+  "files": 1,
+  "sites": 45,
+  "replacement": "Rep.quotientToInvariants",
+  "techdebt": "`Rep.quotientToInvariants` — CFT_clean main commit 79319596f \"Delete every literal Mathlib duplication; use the upstream names\" removed the abbrev `fixedRep A U := A.quotientToInvariants U` (TechDebt Part I §B, \"Deleting instead of porting\"); it was a thin wrapper, so the rename preserves statements verbatim."
+ },
+ {
+  "removed": "CFT.Foundations.cohomology",
+  "files": 1,
+  "sites": 4,
+  "replacement": "groupCohomology",
+  "techdebt": "`groupCohomology` — CFT_clean main commit fefdf4ea5 \"Delete the cochainComplex/cohomology aliases, use Mathlib directly\" (see also the `cohomology_def` row: `cohomology A n = (cochainComplex A).homology n := rfl`). Fully-qualified spelling, because the map's word-boundary substitution does not fire after a dot."
  }
 ]

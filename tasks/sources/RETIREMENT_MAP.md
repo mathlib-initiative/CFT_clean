@@ -136,6 +136,9 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | `zdualTensorIhom_iso_hom_hom_toLinearMap` | 1 | 2 | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` |
 | `zdualUnit_iso` | 1 | 15 | `dualUnitIso, dualUnitIso_hom_hom_apply` | `dualUnitIso` (+ `dualUnitIso_hom_hom_apply`) |
 
+| `fixedRep` | 1 | 45 | `Rep.quotientToInvariants` | thin abbrev deleted by main commit 79319596f; TechDebt Part I §B "Deleting instead of porting" (added 2026-09-30, task port-profinitecohomology-l01-2) |
+| `CFT.Foundations.cohomology` | 1 | 4 | `groupCohomology` | alias deleted by main commit fefdf4ea5; qualified spelling, the unqualified `cohomology` row's substitution does not fire after a dot (added 2026-09-30, task port-profinitecohomology-l01-2) |
+
 ## Removed names with no downstream code reference
 
 `baked`, `curry'_`, `free_`, `les_exact_at_X`, `resBarToBar_comp_`, `resBarToBarComponent_zero_comp_`, `resolutionToBar_comp_`

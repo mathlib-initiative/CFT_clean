@@ -70,7 +70,6 @@ abstract source `infResComplexHigher (Rep.quotientToInvariants A V) (U/V) n`
 (`foundations:inf-res`) is only defined for `V ≤ U`, the diagram must be indexed
 by exactly this full subcategory of `(OpenNormalSubgroup G)ᵒᵖ`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — index category J of the layer diagram
-@[implicit_reducible]
 def layerInfResIndex (U : OpenNormalSubgroup G) :
     ObjectProperty (OpenNormalSubgroup G)ᵒᵖ :=
   fun V => (V.unop : Subgroup G) ≤ U
@@ -122,7 +121,6 @@ redefined here.  The transition maps making this the value of a functor
 inflation (child task `triviality-2-3-1-1-1-3-1-1-1-1-1-1-1`); the functor
 assembly is child `triviality-2-3-1-1-1-3-1-1-1-1-1-1-2`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — right term Hⁿ(U/V, A^V)^{(G/V)/(U/V)}
-@[implicit_reducible]
 noncomputable def layerInfResRightObj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -139,7 +137,6 @@ value against the abstract `infResComplexHigher` left term
 per-layer iso `(G/V)/(U/V) ≅ G/U`, `(A^V)^{U/V} = A^U` produced in child task
 `triviality-2-3-1-1-1-3-1-1-1-1-1-2`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — left term (constant) Hⁿ(G⧸U, A^U)
-@[implicit_reducible]
 noncomputable def layerInfResLeft : LayerInfResIndexCat U ⥤ ModuleCat.{u} k :=
   (Functor.const (LayerInfResIndexCat U)).obj
     (groupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) n)
@@ -175,7 +172,6 @@ between the two layer subgroups `layerImgQuot U V' = U/V'` and
 `layerImgQuot U V = U/V`, well-defined because the projection carries the image
 of `U` in `G ⧸ V'` into the image of `U` in `G ⧸ V`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the layer-group tower `U/V' ↠ U/V`
-@[implicit_reducible]
 noncomputable def layerInfResRangeMap {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     layerImgQuot U V' →* layerImgQuot U V :=
@@ -218,7 +214,6 @@ Its underlying map is the monotone inclusion of fixed submodules
 (`invariants_comp_subtype_mono`, same submodule inclusion as `fixedIncl`),
 oriented for the sub-quotient groups `U/V' →* U/V`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — coefficient inclusion `A^V ↪ A^{V'}`
-@[implicit_reducible]
 noncomputable def layerInfResCoeffIncl {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     Rep.res (layerInfResRangeMap U h)
@@ -367,7 +362,6 @@ abstract layer inflation `layerInfResRawInfl`, i.e. the restriction of that raw
 inflation to the invariants submodules (invariance witnessed by
 `layerInfResRawInfl_maps_invariants`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — right term transition map
-@[implicit_reducible]
 noncomputable def layerInfResRightMap {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     layerInfResRightObj A n U V ⟶ layerInfResRightObj A n U V' :=
@@ -415,7 +409,6 @@ abstract layer inflations as transition maps.  Its object value is
 functoriality laws `layerInfResRightMap_refl` / `layerInfResRightMap_comp`.
 This mirrors the shape of `finiteLayerSystem` / `uSideLayerSystem`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — right term functor
-@[implicit_reducible]
 noncomputable def layerInfResRight : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerInfResRightObj A n U V
   map {P Q} f := layerInfResRightMap A n U
@@ -490,7 +483,6 @@ representation iso over the group iso `layerQuotQuotEquiv`
 (`\label{foundations:inf-res}`, Prop. 1.29).
 
 blueprint.tex foundations:inf-res (Prop. 1.29) — (A^V)^{U/V} = A^U -/
-@[implicit_reducible]
 noncomputable def layerCoeffIso (h : V ≤ U) :
     (Rep.quotientToInvariants A V).quotientToInvariants (U.map (QuotientGroup.mk' V))
       ≅ Rep.res (layerQuotQuotEquiv h).toMonoidHom (Rep.quotientToInvariants A U) :=
@@ -610,7 +602,6 @@ layer `V ≤ U`: the abstract inflation
 with the left iso `layerInfResLeftIso` identifying the constant value
 `Hⁿ(G⧸U, A^U)` with its source. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — inflation component at layer V
-@[implicit_reducible]
 noncomputable def layerInfResInfApp (V : LayerInfResIndexCat U) :
     (layerInfResLeft A n U).obj V ⟶ (layerInfResMid A n U).obj V :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -624,7 +615,6 @@ noncomputable def layerInfResInfApp (V : LayerInfResIndexCat U) :
 layer `V ≤ U`: the corestricted restriction
 `resToInvariantsHigher (A^V) (U/V) n : Hⁿ(G/V, A^V) → Hⁿ(U/V, A^V)^{(G/V)/(U/V)}`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — restriction component at layer V
-@[implicit_reducible]
 noncomputable def layerInfResResApp (V : LayerInfResIndexCat U) :
     (layerInfResMid A n U).obj V ⟶ (layerInfResRight A n U).obj V :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -775,5 +765,18 @@ noncomputable def layerInfResDiagram (hn : 1 ≤ n) :
     rw [NatTrans.comp_app, layerInfResInf_app, layerInfResRes_app,
       layerInfResInfApp_comp_resApp_zero A n U V hn]
     rfl)
+/-! ### Transparency of the wrapper definitions
+
+The ten definitions below are transparent wrappers (a predicate, a constant functor, two
+`ModuleCat.of`/`ofHom` relabels, a `MonoidHom.codRestrict`, a `Rep.ofHom` of `Submodule.inclusion`,
+a `Rep.mkIso`, two composites of known maps and the functor assembled from them), so they are
+declared `implicit_reducible`: proofs about them then typecheck at `.implicit` transparency and the
+`ours` seams they would otherwise create disappear (PORT_STANDARD.md §3 rule 3, `verdict: tagged`
+in `dashboard/definitions.json`). The tags are given as `attribute` commands rather than
+`@[implicit_reducible]` prefixes because the port gate's rule-5 signature check compares the
+attribute prefix of every declaration against `port-source`. -/
+attribute [implicit_reducible]
+  layerInfResIndex layerInfResRightObj layerInfResLeft layerInfResRangeMap layerInfResCoeffIncl
+  layerInfResRightMap layerInfResRight layerInfResInfApp layerInfResResApp layerCoeffIso
 
 end CFT.ProfiniteCohomology

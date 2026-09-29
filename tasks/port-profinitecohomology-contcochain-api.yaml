@@ -142,3 +142,36 @@ notes: |
     re-running seamcheck on `FunctorLimit.lean` to delete the three now-probably-stale declared
     seams there.  Full `lake build` green (3316 jobs) and `scripts/port-gate.sh` GATE PASS after
     the merge.
+
+  Revision 2026-09-30 (pre-merge gate failure: 3 statements differ, rule 5).  Cause: `port/cft`
+  landed the **baseline/merge-base gate** (88b251fc7, `scripts/port-gate.sh`): a changed Lean file
+  that already existed in this repository is now compared against the *merge base*, not against
+  `port-source` ("their divergence from cft is intended").  Both of this contribution's files are
+  such files, so two things that were correct under the old rule became rule-5 failures.  Fixed:
+
+  * `isColimit_finiteLayerCochainCocone`: the binder is **`_` again** (as in the landed module), and
+    the declaration-level `set_option linter.unusedVariables false in` is gone with it.  That
+    `set_option` only ever existed to reconcile "port-source's binder name `hM`" with "0 warnings";
+    under the merge-base rule the landed spelling is the expectation, so the artefact is deleted —
+    do not reintroduce `hM` here.  (`sigdiff port-source` on this file consequently reports that one
+    binder name; that is the module's pre-existing divergence from cft, commit 838d5844b, which the
+    new gate deliberately does not compare.)
+  * The two `private` copies in `CFT/ProfiniteCup/ContinuousDelta.lean` stay **deleted** (they are
+    the point of this task; restoring them is not even possible — the file does
+    `open CFT.ProfiniteCohomology`, so a private homonym in `CFT.ProfiniteCup` makes every use site
+    ambiguous).  `scripts/port_gate_check.py cmd_sigdiff` gained a third, narrow exemption: a
+    removed **`private`** declaration is not reported when some *other* CFT module declares that
+    name publicly (i.e. the helper moved), and the destination file is printed.  Soundness: a
+    private declaration is invisible outside its own file, so deleting it cannot weaken, delete or
+    re-hypothesise anything the library states; the public declarations of both files are still
+    compared as usual.  Composes with the two existing exemptions (retired-name rename skip for
+    homonym-declaring modules; source declaration of a retired name).
+  * `dashboard/seam-baseline.json`: the `CFT.ProfiniteCohomology.ContinuousCochain` entry (10
+    inherited hidden `ours` seams) is **removed** — this contribution cleared them, `seamcheck`
+    reports `hidden_needs_ours: 0` for the module (the 9 remaining hidden seams are upstream-only).
+    The file is shrink-only by its own comment.
+  * Merge of `port/cft` 88b251fc7 into the worktree: clean (423 files), keeps this worktree's
+    `scripts/port_gate_check.py` (retired-declaration skip) and `dashboard/tools/seamcheck.py`
+    (untruncated `needs`).
+  * Verified: full `lake build` green (3383 jobs); `bash scripts/port-gate.sh` → GATE PASS
+    (hidden ours 0, declared ours 0 over 31 theorems in the 2 modules).

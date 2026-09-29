@@ -77,9 +77,9 @@ continuous cochains, `profinite-cohom:contCochainPost_surjective`). -/
 -- one `have` per step.  Lemma to extract / construction to fix? The reusable
 -- pieces are already upstream: `contCochainPost_surjective` and
 -- `contCoboundary_mem` (Part 7), `d_comp_cochain` and `groupCohomology.δ_apply`
--- (Foundations); the two remaining definitional steps are extracted above as the
--- `rfl`-API lemmas `contCochainPost_val` and `mem_contCochainSubmodule`, which
--- belong in Part 7 (follow-up task port-profinitecohomology-contcochain-api).
+-- (Foundations); the two remaining definitional steps go through the `rfl`-API
+-- lemmas `contCochainPost_val` and `mem_contCochainSubmodule`, which now live
+-- next to their definitions in Part 7 (`CFT/ProfiniteCohomology/ContinuousCochain.lean`).
 -- Strategy suboptimal or circular? No: the chase uses only surjectivity of `π`
 -- on continuous cochains (no exactness of `(-)^U`), and nothing below is used to
 -- prove `δ_apply`, so it is linear, not circular.

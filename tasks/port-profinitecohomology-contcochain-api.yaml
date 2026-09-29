@@ -63,14 +63,53 @@ notes: |
     (`isDiscrete_iff`, `fixedIncl_hom_toLinearMap`, `resFunctor_map_fixedIncl_hom_toLinearMap`).
     Follow-up: `tasks/port-profinitecohomology-contcochain-api-1.yaml` (needs a decision on how the
     gate should treat deleted retired aliases).
-  * Two pre-gate divergences of this module from `port-source` had to be repaired, because editing
-    the file brings it under rule 5: `cochainsMap_hom_congr` (deleted by the §C8 `*_hom_congr`
-    retirement) is restored verbatim, and `isColimit_finiteLayerCochainCocone`'s binder is `hM`
-    again (renamed to `_` by the 2026-08-16 linter sweep 838d5844b) with a declaration-level
-    `set_option linter.unusedVariables false in` + comment, since rule 5 also demands 0 warnings.
-    `fixedRep -> Rep.quotientToInvariants` added to `tasks/sources/retirement_map.json`
-    (TechDebt.md §C4 table, commit 79319596f) — that is what makes the remaining 4 signatures match.
+  * Two pre-gate divergences of this module from `port-source` had to be handled, because editing
+    the file brings it under rule 5:
+      - `cochainsMap_hom_congr` (deleted here by the §C8 `*_hom_congr` retirement, commit 36717c2c8)
+        stays **deleted**; instead `tasks/sources/retirement_map.json` gets
+        `cochainsMap_hom_congr -> groupCohomology.cochainsMap_congr` (TechDebt §C8) and
+        `scripts/port_gate_check.py sigdiff` now skips a *source* declaration whose declared name is
+        a retirement-map key.  A three-line comment sits where the lemma used to be.
+      - `isColimit_finiteLayerCochainCocone`'s binder is `hM` again (the 2026-08-16 linter sweep
+        838d5844b had renamed it to `_`), with a declaration-level
+        `set_option linter.unusedVariables false in` + comment.  **That `set_option` is a gate
+        artefact, not a style choice**: rule 5 wants port-source's binder name *and* 0 warnings, and
+        the binder is genuinely unused in the proof.  Do not "clean" it without touching the binder.
+    `fixedRep -> Rep.quotientToInvariants` is in the retirement map (TechDebt.md §C4 table, commit
+    79319596f) — port/cft landed that entry independently, so the merge keeps port/cft's version.
   * Long proofs: `contCoboundary_mem` (64 lines) and `contCochainPost_surjective` (72 lines) now
     carry the three-questions comment; both lengths are the size of the formula / of an explicit
     construction, the reusable pieces are already upstream, no circularity.
   * No `erw` anywhere in the changed files; no file-level options.
+
+  Revision 2026-09-30 (reviewer request_changes on criteria 2 and 6; GATE PASS re-verified,
+  full `lake build` green, 3170 jobs):
+
+  * (crit. 2) The one remaining hidden `ours` seam was real: `cochainInflationMap_comp` needed
+    `CFT.ProfiniteCohomology.fixedIncl` as the *14th* constant of its load-bearing set, and the
+    gate only ever saw the first 12 (`dashboard/tools/seamcheck.py` serialised `needs[:12]`, which
+    `scripts/port_gate_check.py seams` classifies from).  Two fixes: (a) the proof now does
+    `rw [Rep.hom_comp_toLinearMap, resFunctor_map_fixedIncl_hom_toLinearMap,
+    fixedIncl_hom_toLinearMap, fixedIncl_hom_toLinearMap]` before its `ext x; rfl`, exactly like its
+    two siblings — for which `resFunctor_map_fixedIncl_hom_toLinearMap` was generalised from
+    `QuotientGroup.mk' V` to an arbitrary `f : H →* G ⧸ V`; (b) seamcheck now serialises the **full**
+    `needs` list, so rule 2 is sound again.  Re-audit of what the truncation may have hidden in
+    already-landed modules: `tasks/port-profinitecohomology-contcochain-api-2.yaml`.
+    The evidence strings in the 13 touched ledger files were corrected: with the tags alone
+    hidden_needs_ours went 11 -> 1 (not 0); it is 0 only after this revision.
+  * (crit. 6) `cochainsMap_hom_congr` is deleted again (see above).  Nothing in this contribution
+    resurrects a retired declaration; the sigdiff exception is declared in the retirement map with
+    its TechDebt §C8 / 36717c2c8 reference and printed by the gate when it fires.
+  * (crit. 7) The three-questions comment on `cts_delta` (`CFT/ProfiniteCup/ContinuousDelta.lean`)
+    now points at Part 7 for the two `rfl`-API lemmas instead of "extracted above / follow-up task".
+  * Merge of `port/cft` (bb90142c5): `port/cft` had meanwhile landed its own
+    `CFT.ProfiniteCohomology.isDiscrete_iff` in `ModuleColimit.lean`.  Two declarations of that name
+    in one namespace is a latent build break, so this module's local copy is deleted,
+    `ContinuousCochain.lean` imports `CFT.ProfiniteCohomology.ModuleColimit` and writes
+    `(isDiscrete_iff M).mp hM (w c)`.  `dashboard/definitions/CFT.ProfiniteCohomology.IsDiscrete.json`
+    keeps both sides' attempt records.  The retirement map is port/cft's list (its `fixedRep` entry
+    supersedes mine) plus the new `cochainsMap_hom_congr` entry.
+  * Two shared tools changed (both strictly soundness-increasing, both commented in place):
+    `scripts/port_gate_check.py` (sigdiff skips the source declaration of a retired name; prints
+    every skip) and `dashboard/tools/seamcheck.py` (no `needs` truncation).  Other workers' gates can
+    only get *stricter* from the second and *less noisy* from the first.

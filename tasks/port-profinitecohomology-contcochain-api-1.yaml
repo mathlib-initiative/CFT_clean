@@ -1,6 +1,6 @@
 schema_version: "1"
 id: port-profinitecohomology-contcochain-api-1
-title: "Tag `fixedIncl` / `IsDiscrete` in FiniteLayers.lean (blocked on the gate's handling of deleted retired aliases)"
+title: "Tag `fixedIncl` / `IsDiscrete` in FiniteLayers.lean (gate gap now closed — unblocked)"
 status: open
 priority: default
 depends_on: [port-profinitecohomology-contcochain-api]
@@ -32,11 +32,19 @@ description: |
   *deletion of the alias's own definition*, so any edit to a module that used to define a retired
   alias fails the gate.
 
-  So this task needs a decision from the orchestrator/reviewer first — one of:
-    a) teach `scripts/port_gate_check.py sigdiff` to drop a source signature whose declared name is
-       a retirement-map key (the declaration of a retired alias is expected to be gone);
-    b) accept the sigdiff failure for such files by an explicit allowlist;
-    c) leave `FiniteLayers.lean` untouched for good, and keep the API lemmas where they are now.
+  **Resolved (2026-09-30, in `port-profinitecohomology-contcochain-api`, reviewer-endorsed option
+  (a)):** `scripts/port_gate_check.py sigdiff` now skips a *source* declaration whose declared name
+  is a retirement-map key — the declaration of a retired name is expected to be gone from this
+  repository, while its consumers keep being rewritten by the map as before. The skip is printed:
+
+      (CFT/ProfiniteCohomology/FiniteLayers.lean: skipping the source declaration of the retired
+       `fixedRep` — see tasks/sources/retirement_map.json)
+
+  `python3 scripts/port_gate_check.py sigdiff port-source CFT/ProfiniteCohomology/FiniteLayers.lean`
+  is clean today, so this task is unblocked. (The same mechanism is what let
+  `cochainsMap_hom_congr` — TechDebt §C8, commit 36717c2c8 — stay deleted in
+  `ContinuousCochain.lean`; see the `cochainsMap_hom_congr` entry in the map.) Note that rule 5 also
+  demands 0 linter warnings, so check `FiniteLayers.lean` elaborates warning-free before landing.
 
   Until then the seams are cured by the `rfl`-API lemmas in `ContinuousCochain.lean`
   (see `dashboard/definitions/CFT.ProfiniteCohomology.fixedIncl.json` and
@@ -53,3 +61,12 @@ description: |
     * update the two ledger files to verdict `tagged`.
 notes: |
   Created 2026-09-29 by port-profinitecohomology-contcochain-api. Not a blocker.
+
+  2026-09-30 (revision of the parent task): unblocked — `sigdiff` now skips the source declaration
+  of a retirement-map key (see the description). Also note that `isDiscrete_iff` is **not** in
+  `ContinuousCochain.lean` any more: the parent's local copy was a duplicate of the one in
+  `CFT/ProfiniteCohomology/ModuleColimit.lean` (same namespace, so the two modules could never be
+  imported together), and `ContinuousCochain.lean` now imports `ModuleColimit` and uses
+  `(isDiscrete_iff M).mp`. So the remaining moves for this task are the two `fixedIncl` lemmas
+  (`fixedIncl_hom_toLinearMap`, `resFunctor_map_fixedIncl_hom_toLinearMap`, the latter now stated
+  for an arbitrary `f : H →* G ⧸ V`) plus, if wanted, `isDiscrete_iff` from `ModuleColimit.lean`.

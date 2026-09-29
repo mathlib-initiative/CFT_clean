@@ -19,10 +19,15 @@ REPO = Path(__file__).resolve().parent.parent
 def fail(msg):
     print("PORT GATE FAIL: " + msg); sys.exit(1)
 
-def sig_set(src: str) -> set[str]:
+def sig_items(src: str) -> list[tuple[str, str]]:
+    """Declarations of `src` in source order, as `(declared name, normalised signature)` pairs.
+    The name is "" for anonymous declarations (`instance : Foo`)."""
     decl = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
                       r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
-    lines = src.split("\n"); out = set()
+    name_re = re.compile(r'(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                         r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)'
+                         r'\s+([^\s({\[:\u2983\u27e8]+)')
+    lines = src.split("\n"); out = []
     for m in decl.finditer(src):
         # Start at the line of the declaration KEYWORD, not at the line of a preceding
         # attribute list: `@[implicit_reducible]` on a definition is the standard's own fix for
@@ -38,8 +43,13 @@ def sig_set(src: str) -> set[str]:
         # `@[implicit_reducible]` to a transparent wrapper; normalise them away so that a
         # tag is not reported as a signature change.
         sig = re.sub(r'^(?:@\[[^\]]*\]\s*)+', '', sig)
-        if sig: out.add(sig)
+        if sig:
+            nm = name_re.match(sig)
+            out.append((nm.group(1) if nm else "", sig))
     return out
+
+def sig_set(src: str) -> set[str]:
+    return {sig for _, sig in sig_items(src)}
 
 def cmd_global(files):
     bad = []
@@ -53,17 +63,32 @@ def cmd_global(files):
     print(f"   rule 1 OK: no file-level options in {len(files)} file(s)")
 
 def cmd_sigdiff(ref, files):
-    rmap = {r["removed"]: r["replacement"] for r in json.load(open(REPO / "tasks/sources/retirement_map.json"))
+    rmap_all = json.load(open(REPO / "tasks/sources/retirement_map.json"))
+    rmap = {r["removed"]: r["replacement"] for r in rmap_all
             if r.get("replacement") and "," not in r["replacement"] and "*" not in r["replacement"]}
+    # Every retirement-map key, replacement or not: a retired declaration is *expected* to be
+    # absent from this repository, so the source's own `def`/`theorem` of a retired name must not
+    # be reported as a removed statement (its consumers are covered by the rewrite below).
+    retired = {r["removed"] for r in rmap_all if r.get("removed")}
     total = 0
     for f in files:
         try:
             src = subprocess.run(["git", "show", f"{ref}:{f}"], capture_output=True, text=True, check=True).stdout
         except subprocess.CalledProcessError:
             print(f"   (new module, no source to compare: {f})"); continue
+        names = [n for n, _ in sig_items(src)]
         for a, b in rmap.items():
             src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
-        a = sig_set(src); b = sig_set(Path(f).read_text(encoding="utf-8", errors="ignore"))
+        items = sig_items(src)
+        # The rewrite is name-for-name and never changes the declaration structure, so the two
+        # parses line up; if they ever do not, keep every signature (fail closed).
+        if len(names) != len(items): names = [""] * len(items)
+        skipped = [(n, s) for n, (_, s) in zip(names, items)
+                   if n and (n in retired or n.rsplit(".", 1)[-1] in retired)]
+        a = {s for n, (_, s) in zip(names, items) if (n, s) not in skipped}
+        b = sig_set(Path(f).read_text(encoding="utf-8", errors="ignore"))
+        for n, _ in skipped:
+            print(f"   ({f}: skipping the source declaration of the retired `{n}` — see tasks/sources/retirement_map.json)")
         gone = sorted(a - b); new = sorted(b - a)
         if gone:
             total += len(gone)

@@ -7,6 +7,7 @@ import CFT.Foundations.CochainComplex
 import CFT.ProfiniteCohomology.FiniteLayers
 import CFT.ProfiniteCohomology.FiniteLayerCocone
 import CFT.ProfiniteCohomology.HomologyColimit
+import CFT.ProfiniteCohomology.ModuleColimit
 import Mathlib.RepresentationTheory.Rep.Res
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.Topology.Algebra.ClopenNhdofOne
@@ -88,16 +89,6 @@ diagram `finiteLayerCochainSystem`. -/
 -- blueprint.tex profinite-cohom:colim (the index `(OpenNormalSubgroup G)ᵒᵖ` is filtered)
 instance : CategoryTheory.IsFiltered (OpenNormalSubgroup G)ᵒᵖ :=
   CategoryTheory.isFiltered_op_of_isCofiltered (OpenNormalSubgroup G)
-
-/-- Unfolding API for `IsDiscrete` (Part 7, `CFT/ProfiniteCohomology/FiniteLayers.lean`):
-being a discrete `G`-module *is* openness of every element stabiliser. Consumers use this
-`Iff.rfl` lemma instead of applying the predicate — applying `hA : IsDiscrete A` as a function
-is a delta-step on a plain `def`. It is stated here rather than next to the definition because
-`FiniteLayers.lean` also defines the retired alias `fixedRep`, so editing it fails the port
-gate's signature check (see the task notes); it moves there when that module is re-ported. -/
-theorem isDiscrete_iff {A : Rep.{u} k G} :
-    IsDiscrete A ↔ ∀ a : A, IsOpen {g : G | A.ρ g a = a} :=
-  Iff.rfl
 
 section Defs
 
@@ -445,7 +436,7 @@ theorem contCochainPost_surjective (π : M ⟶ N)
   set P : Set G := (U : Set G) ∩ ⋂ c : (Fin n → G ⧸ (U : Subgroup G)),
       {g : G | M.ρ g (w c) = w c} with hP
   have hPopen : IsOpen P :=
-    U.isOpen.inter (isOpen_iInter_of_finite fun c => isDiscrete_iff.mp hM (w c))
+    U.isOpen.inter (isOpen_iInter_of_finite fun c => (isDiscrete_iff M).mp hM (w c))
   have hP1 : (1 : G) ∈ P := by
     refine ⟨U.one_mem, ?_⟩
     simp only [Set.mem_iInter, Set.mem_ofPred_eq, map_one, Module.End.one_apply, imp_true_iff]
@@ -492,18 +483,10 @@ of `FiniteLayers.lean` / `Colimit.lean`; the colimit universal property itself
 (`isColimit_finiteLayerCocone`) is *not* reproved here.
 -/
 
-omit [TopologicalSpace G] in
-/-- Chain-level congruence helper (analogue of `CFT.Foundations.map_hom_congr`
-for `groupCohomology.cochainsMap`): if two group homs are equal and two
-coefficient morphisms have equal underlying linear maps, the induced cochain
-maps agree. Sidesteps the transport produced by `groupCohomology.cochainsMap`'s
-built-in `congr`. -/
-theorem cochainsMap_hom_congr {H : Type u} [Group H] {A : Rep k H} {B : Rep k G}
-    {f₁ f₂ : G →* H} (hf : f₁ = f₂) (φ : Rep.res f₁ A ⟶ B) (ψ : Rep.res f₂ A ⟶ B)
-    (hφ : φ.hom.toLinearMap = ψ.hom.toLinearMap) :
-    cochainsMap f₁ φ = cochainsMap f₂ ψ := by
-  subst hf
-  exact congrArg (fun θ => cochainsMap f₁ θ) (Rep.hom_ext (Representation.IntertwiningMap.ext hφ))
+-- `cochainsMap_hom_congr` used to live here (`port-source`); it is a verbatim re-proof of
+-- Mathlib's `groupCohomology.cochainsMap_congr` and was retired by commit 36717c2c8
+-- (TechDebt.md §C8). Its three former call sites below use the Mathlib lemma; the retirement is
+-- recorded in `tasks/sources/retirement_map.json`.
 
 variable (M : Rep k G)
 
@@ -511,9 +494,9 @@ omit [TopologicalSpace G] in
 /-- Unfolding API for `fixedIncl` (Part 7, `CFT/ProfiniteCohomology/FiniteLayers.lean`): the
 coefficient inclusion `M^U ↪ M^V` is, as a linear map, `Submodule.inclusion`. Consumers use this
 `rfl` lemma instead of delta-unfolding the `Rep.ofHom` wrapper. Stated here rather than next to
-the definition because `FiniteLayers.lean` also defines the retired alias `fixedRep`, so editing
-it fails the port gate's signature check (see the task notes); it moves there when that module is
-re-ported. -/
+the definition only because `FiniteLayers.lean` has not been edited yet; it moves there, together
+with `@[implicit_reducible]` on `fixedIncl` itself, in task
+`port-profinitecohomology-contcochain-api-1`. -/
 theorem fixedIncl_hom_toLinearMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
     (fixedIncl (A := M) h).hom.toLinearMap
       = Submodule.inclusion (invariants_comp_subtype_mono h) :=
@@ -522,10 +505,11 @@ theorem fixedIncl_hom_toLinearMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : 
 omit [TopologicalSpace G] in
 /-- The same unfolding API for `fixedIncl` in the spelling produced by
 `groupCohomology.cochainsMap_congr` on a composite, where the inclusion appears under
-`(resFunctor _).map`. -/
-theorem resFunctor_map_fixedIncl_hom_toLinearMap {V U : Subgroup G} [V.Normal] [U.Normal]
-    (h : V ≤ U) :
-    (((resFunctor (QuotientGroup.mk' V)).map (fixedIncl (A := M) h)).hom).toLinearMap
+`(resFunctor _).map` for an arbitrary group hom into `G ⧸ V` (in practice `QuotientGroup.mk' V`
+or a further quotient map `G ⧸ W → G ⧸ V`). -/
+theorem resFunctor_map_fixedIncl_hom_toLinearMap {H : Type u} [Group H] {V U : Subgroup G}
+    [V.Normal] [U.Normal] (h : V ≤ U) (f : H →* G ⧸ V) :
+    (((resFunctor f).map (fixedIncl (A := M) h)).hom).toLinearMap
       = Submodule.inclusion (invariants_comp_subtype_mono h) :=
   rfl
 
@@ -581,6 +565,8 @@ theorem cochainInflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [U.N
   rw [cochainInflationMap, cochainInflationMap, cochainInflationMap]
   refine hcomp.symm.trans ?_
   refine groupCohomology.cochainsMap_congr hf ?_
+  rw [Rep.hom_comp_toLinearMap, resFunctor_map_fixedIncl_hom_toLinearMap,
+    fixedIncl_hom_toLinearMap, fixedIncl_hom_toLinearMap]
   ext x; rfl
 
 /-- The **finite-layer cochain diagram** as a functor on the poset of open

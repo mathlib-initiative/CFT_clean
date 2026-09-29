@@ -1,0 +1,16 @@
+{
+ "definition": "CFT.Foundations.completeStandardResolution",
+ "verdict": "tagged",
+ "wrapper": "packaging structure literal: `CompleteResolution k H` built field-by-field from already-named data (`complex := completeStandardComplex k H`, `augmentation := completeStandardComplex.augmentation k H`, …) at CFT/Foundations/CompleteResolutionInstances.lean:74. It introduces no new data; every projection is one of the named components.",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `completeStandardResolution` in its defining module CFT/Foundations/CompleteResolutionInstances.lean, so that the projection `(completeStandardResolution k H).complex ≡ completeStandardComplex k H` is available at implicit transparency.",
+   "outcome": "WORKS. Full tree green; the definition drops out of the load-bearing set of `CFT.Foundations.ResBarComparisonTranspose::barCmpLiftNeg_comm` (the `change` there retypes `(completeStandardResolution k ↥K).complex.d …` into the `completeStandardComplex` spelling).",
+   "evidence": "lake build: `Build completed successfully (3531 jobs)` (.lake/tagtest.log); seamcheck .lake/seams2.json: barCmpLiftNeg_comm ours needs = ['CFT.Foundations.completeStandardComplex'] only; CFT.Foundations.CompleteResolutionInstances: 0 theorems checked, 0 fails."
+  }
+ ],
+ "reason": "Transparent packaging wrapper (structure literal of named components), tag landed and verified green.",
+ "task": "port-foundations-l03-1",
+ "date": "2026-09-30",
+ "note": "Tagging made CFT/Foundations/CompleteResolutionInstances.lean a changed file for the gate, so its file-level `attribute [local instance] Fintype.ofFinite` (rule 1) was replaced in the same contribution by the named `noncomputable local instance instFintypeOfFiniteLocal (α) [Finite α] : Fintype α := Fintype.ofFinite α` (the precedent of CFT/ProfiniteCohomology/TateShapiroNegDesc.lean); a named local instance is `instanceReducible`, the full build stays green and rule 5 reports statements preserved."
+}

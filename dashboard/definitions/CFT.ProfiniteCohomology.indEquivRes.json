@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.indEquivRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] indEquivRes (transparent wrapper: `Rep.mkIso <| Representation.Equiv.mk (indEquivResLinearEquiv e A) _` - an iso relabel of an already-constructed linear equivalence, no new data, no choice)",
+   "outcome": "seam removed outright, not rebucketed: with the tag seamcheck reports `indEquivRes_hom_mk` OK; with the tag commented out the same lemma FAILs at `.implicit` with minimised needs exactly [CFT.ProfiniteCohomology.indEquivRes]. Revision (2026-09-30): the consumer proof no longer uses the `change`/defeq route at all - it goes through Mathlib's API lemmas `Rep.mkIso_hom_hom_apply`, `Representation.Equiv.toLinearMap_mk'`, `LinearEquiv.coe_coe` after `simp only [indEquivRes]` - so the previously declared annotation `IndAlongEquiv::change::indEquivRes_hom_mk` was deleted. Full build green.",
+   "evidence": ".lake/rev-iae.json (dashboard/tools/seamcheck.py on CFT.ProfiniteCohomology.IndAlongEquiv): ok 3 / fail 2, hidden_needs_ours 0, and indEquivRes_hom_mk is not among the fails; the two remaining fails (`indEquivResFwd_mk`, `indEquivResFwd_mk_tmul`) have Mathlib-only needs"
+  }
+ ],
+ "reason": "Transparent wrapper (iso relabel), tagged in its defining module. The attribute is written as a standalone `attribute [implicit_reducible] indEquivRes` line rather than `@[...]` on the `def` so the declaration's recorded signature stays byte-identical to port-source for the sigdiff check.",
+ "task": "port-profinitecohomology-l01-4",
+ "date": "2026-09-30"
+}

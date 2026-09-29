@@ -1,0 +1,89 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-2-2
+title: "Clear CFT/Foundations/InflationRestriction.lean's inherited seam debt, then tag resToInvariantsHigher @[implicit_reducible]"
+status: open
+priority: default
+depends_on: []
+summary: >
+  One `ours` seam left in `CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean`
+  (`inf_resToInvariantsHigher_zero`) is load-bearing on the transparent wrapper
+  `CFT.Foundations.resToInvariantsHigher`. The `@[implicit_reducible]` tag removes it (measured, build green),
+  but the tag pulls `CFT/Foundations/InflationRestriction.lean` into the gate's changed set, where rule 2
+  demands annotations + per-definition verdicts for that module's 13 pre-existing **declared** `ours` seams
+  (the hidden-seam baseline does not cover declared ones). Clearing/annotating those is a module-cleanup
+  contribution of its own; the tag rides along with it.
+description: |
+  ## The definition
+
+  `CFT.Foundations.resToInvariantsHigher` — `CFT/Foundations/InflationRestriction.lean:2113`, a `LinearMap.mk`
+  corestricting the known `(res A H n).hom` into the `G/H`-invariants, membership supplied by the `Prop` lemma
+  `res_mem_invariantsHigher`. A transparent wrapper; verdict `deferred` (to this task) in
+  `dashboard/definitions/CFT.Foundations.resToInvariantsHigher.json`, with the measurement.
+
+  Already done in port-profinitecohomology-l01-2 (do **not** re-file): `CFT.ProfiniteCohomology.fixedIncl`
+  (FiniteLayers.lean:101) and `CFT.Foundations.conjCoeff` (ChangeOfGroup.lean:621) are tagged and their seams are
+  gone; `CFT.Foundations.compatResSymmHom`, `compatLinearEquivCohom`, `cochainsMapOfCompatiblePair`
+  (CohomologyGroupIso.lean) were tagged in session 4. All five verdicts are `tagged`.
+
+  ## The actual blocker (measured 2026-10-02, with the tag in place, full build green)
+
+      python3 scripts/port_gate_check.py seams .lake/port-seams.json <7 changed files>
+        → seams: 250 theorems in 7 module(s); hidden ours 0; declared ours 13; mode attempt
+        → PORT GATE FAIL: declared `ours` seams without an annotation (rule 2):
+             CFT.Foundations.InflationRestriction::conjEndo_one_H1π
+             CFT.Foundations.InflationRestriction::transgressionHigher_dimShift_square
+             CFT.Foundations.InflationRestriction::resToInvariantsHigher_dimShift_square
+             CFT.Foundations.InflationRestriction::rawTransgression_smul
+             CFT.Foundations.InflationRestriction::kerInflationShiftIso_hom_comp_ι_δ
+             CFT.Foundations.InflationRestriction::rawTransgression_repr_indep
+             CFT.Foundations.InflationRestriction::kerInfShiftKerComp_comp_zero
+             CFT.Foundations.InflationRestriction::kerInfShiftKey_natTrans
+             CFT.Foundations.InflationRestriction::resH0NatIso_hom_conjEndo_comm
+             CFT.Foundations.InflationRestriction::transgression_resToInvariants
+             CFT.Foundations.InflationRestriction::quotientCocycle_smul
+             CFT.Foundations.InflationRestriction::exists_transgression_preimage
+             CFT.Foundations.InflationRestriction::quotientCocycle_inflation
+
+  These 13 theorems carry `set_option backward.isDefEq.respectTransparency false in` markers inherited from
+  CFT_clean's own history and have no `dashboard/annotations.json` entries. `dashboard/seam-baseline.json`
+  exempts inherited **hidden** seams only (`scripts/port_gate_check.py:150`), so as soon as the file is in the
+  changed set each declared seam needs an annotation and, in `attempt` mode, a complete verdict for every
+  `CFT.*` definition it needs.
+
+  Second, smaller obstacle, already solved and measured here: rule 1 rejects the file-level
+  `attribute [local instance] Fintype.ofFinite` at `CFT/Foundations/InflationRestriction.lean:49`. It is dead
+  weight — deleting it (with its three explaining comment lines) leaves the module green with 0 warnings
+  (`lake build CFT.Foundations.InflationRestriction → Build completed successfully (2490 jobs)`), and no other
+  file in the repo needs it (it is `local`). Do that in the same edit.
+
+  Retracted premise: the first version of this task claimed no port contribution could tag a definition in an
+  already-landed module because rule 5 sigdiffs it against `port-source`. That is false —
+  `scripts/port-gate.sh:31-33` sigdiffs files present in the merge base against the **merge base**, and only
+  files new to this repository against `port-source`; besides, `sig_set`
+  (`scripts/port_gate_check.py:22-41`) never sees an attribute line. Two of the three tags landed in
+  port-profinitecohomology-l01-2 on that basis.
+
+  ## Scope
+  1. Remove the dead file-level `attribute [local instance] Fintype.ofFinite` (line 49) and rebuild.
+  2. For each of the 13 declared `ours` seams above: read `.lake/port-seams.json`'s `needs`, then either remove
+     the seam at the definition (`@[implicit_reducible]` on a transparent wrapper / an API lemma) and delete the
+     marker, or add the `dashboard/annotations.json` entry plus a `dashboard/definitions/<Name>.json` verdict for
+     every `CFT.*` definition it needs (attempt budget: 25 tool calls per definition).
+  3. Add `@[implicit_reducible]` to `resToInvariantsHigher`, then delete the marker above
+     `CFT.ProfiniteCohomology.inf_resToInvariantsHigher_zero` in
+     `CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean` and its annotation key
+     `CFT.ProfiniteCohomology.ContinuousInfResDiagram::backward.isDefEq.respectTransparency=false::inf_resToInvariantsHigher_zero`,
+     and flip `dashboard/definitions/CFT.Foundations.resToInvariantsHigher.json` from `deferred` to `tagged`.
+  4. Full `lake build` + `bash scripts/port-gate.sh` → GATE PASS. Note: seamcheck on InflationRestriction.lean
+     alone takes ~25 min (165 theorems), so the gate exceeds a 600 s tool call — run it detached and poll, or run
+     its steps individually (see the notes of port-profinitecohomology-l01-2).
+notes: |
+  Filed 2026-09-30 by the worker of port-profinitecohomology-l01-2; rewritten 2026-10-02 in the reviewer-revision
+  session of that task after the original rationale (rule 5 sigdiff vs `port-source`) was shown to be false.
+  Measurements quoted above were all taken in worktree_000011 with the tag applied; the tag itself was then
+  reverted so the parent contribution's changed set excludes InflationRestriction.lean.
+  Useful data for whoever picks this up: with the tag in place, seamcheck reports
+  `CFT.Foundations.InflationRestriction` fail 83 / hidden 68 / hidden_needs_ours 59 (= exactly its
+  `dashboard/seam-baseline.json` list, so no new hidden debt) and declared 15, of which the 13 above lack
+  annotations; `CFT.ProfiniteCohomology.ContinuousInfResDiagram` drops to hidden_needs_ours 0 with 0 declared
+  `ours` seams left once all three tags are in.

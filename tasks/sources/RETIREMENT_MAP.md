@@ -146,6 +146,8 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | removed name | downstream files | sites | replacement | TechDebt context |
 |---|---:|---:|---|---|
 | `(continuousCohomology k H n).obj` | 1 | 2 | `continuousCohomology n` | cft's own functor `_root_.continuousCohomology R G n : Action (TopModuleCat R) G ⥤ TopModuleCat R` is retired here in favour of Mathlib's value-level `abbrev continuousCohomology (n) (A : TopRep k G)` (moved upstream by #41144 — Part I §B "a missing import file may be a move"; §C12 on Mathlib keeping it an `abbrev`). This repo's ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already use the Mathlib spelling (port-triviality-l01-1) |
+| `fixedRep` | 1 | 45 | `Rep.quotientToInvariants` | thin abbrev deleted by main commit 79319596f; TechDebt Part I §B "Deleting instead of porting" (added 2026-09-30, task port-profinitecohomology-l01-2) |
+| `CFT.Foundations.cohomology` | 1 | 4 | `groupCohomology` | alias deleted by main commit fefdf4ea5; qualified spelling, the unqualified `cohomology` row's substitution does not fire after a dot (added 2026-09-30, task port-profinitecohomology-l01-2) |
 ## Additions made during the port (each with its TechDebt reference)
 
 Added by task `port-classformations-l01-2` (2026-09-29), all three needed because `scripts/port_gate_check.py sigdiff`

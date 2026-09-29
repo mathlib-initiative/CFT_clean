@@ -156,3 +156,14 @@ notes: |
   7b2f81bd5), so there is no merge race either. If the gate is killed again, the cause is a cold
   `lake build` / machine contention consuming the harness budget before seamcheck, not this branch;
   re-running the gate in the same worktree (build cache warm) takes about a minute.
+
+  Update 2026-09-30 (task port-foundations-l03-1): `completeStandardComplexRestricted`,
+  `completeStandardResolution` and `completeStandardResolutionRestricted` are now tagged
+  `@[implicit_reducible]` in their defining modules (CompleteResolutionInstances.lean /
+  CompleteResolutionInstancesRestricted.lean); the full tree stayed green (3531 jobs) and
+  no dependent needed adjusting.  Verdicts: dashboard/definitions/CFT.Foundations.completeStandard*.json
+  (`tagged`).  So of the 6 hidden `ours` seams listed above for TateCorRestrictedRelabel, the
+  `completeStandardComplexRestricted` one is gone.  (Merged 2026-09-30 with session 1-4 above,
+  which had independently tagged the same wrapper plus `…augmentation` / `…coaugmentation` and
+  landed the `completeStandardComplex` tag, so this task's blocking item is done; the merged
+  verdict file keeps both attempt records.)

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.universalNorms",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed: `mem_universalNorms` (whose `simp [universalNorms, Submodule.mem_iInf]` had to unfold it) now typechecks at `.implicit` transparency; seamcheck `hidden_needs_ours` for CFT.ClassFormations.UniversalNorms went 1 -> 0, full build green",
+   "evidence": "CFT/ClassFormations/UniversalNorms.lean: `@[implicit_reducible] noncomputable def universalNorms`; seamcheck .lake/seams.json: mem_universalNorms is no longer a fail"
+  }
+ ],
+ "reason": "Transparent wrapper: `⨅ U : OpenNormalSubgroup G, normImage A U` — one `iInf` over a family, the intended unfolding point of the name; `mem_universalNorms` is its API lemma.",
+ "task": "port-classformations-l02-2",
+ "date": "2026-09-29"
+}

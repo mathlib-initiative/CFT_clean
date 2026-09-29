@@ -11,7 +11,7 @@
                                   "attempt": every declared `ours` annotation carries an attempt record for
                                              each CFT definition it needs (tried / reason / evidence); no count cap
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -19,10 +19,17 @@ REPO = Path(__file__).resolve().parent.parent
 def fail(msg):
     print("PORT GATE FAIL: " + msg); sys.exit(1)
 
-def sig_set(src: str) -> set[str]:
+SIG_NAME = re.compile(r'(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)'
+                      r'\s+([^\s({\[:\u2983\u27e8]+)')
+
+def sig_items(src: str) -> list[tuple[str, str]]:
+    """Declarations of `src` in source order, as `(declared name, normalised signature)` pairs.
+    The name is "" for anonymous declarations (`instance : Foo`)."""
     decl = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
                       r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
-    lines = src.split("\n"); out = set()
+    name_re = SIG_NAME
+    lines = src.split("\n"); out = []
     for m in decl.finditer(src):
         # Start at the line of the declaration KEYWORD, not at the line of a preceding
         # attribute list: `@[implicit_reducible]` on a definition is the standard's own fix for
@@ -38,8 +45,38 @@ def sig_set(src: str) -> set[str]:
         # `@[implicit_reducible]` to a transparent wrapper; normalise them away so that a
         # tag is not reported as a signature change.
         sig = re.sub(r'^(?:@\[[^\]]*\]\s*)+', '', sig)
-        if sig: out.add(sig)
+        if sig:
+            nm = name_re.match(sig)
+            out.append((nm.group(1) if nm else "", sig))
     return out
+
+def sig_set(src: str) -> set[str]:
+    return {sig for _, sig in sig_items(src)}
+
+def declares_public(src: str, name: str) -> bool:
+    """Does `src` declare `name` (last dotted component) as a NON-private top-level declaration?"""
+    short = name.split(".")[-1]
+    return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:protected |noncomputable |nonrec |scoped |local )*'
+                     r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
+                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+
+def public_home(name: str, exclude: str) -> str | None:
+    """The first CFT module other than `exclude` that declares `name` publicly, if any."""
+    for p in sorted((REPO / "CFT").rglob("*.lean")):
+        rel = p.relative_to(REPO).as_posix()
+        if rel == exclude: continue
+        if declares_public(p.read_text(encoding="utf-8", errors="ignore"), name): return rel
+    return None
+
+def verbatim_home(sig: str, name: str, exclude: str) -> str | None:
+    """The first CFT module other than `exclude` that declares `name` publicly with the
+    byte-identical normalised signature `sig`, if any (i.e. the declaration MOVED there)."""
+    for p in sorted((REPO / "CFT").rglob("*.lean")):
+        rel = p.relative_to(REPO).as_posix()
+        if rel == exclude: continue
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        if declares_public(text, name) and sig in sig_set(text): return rel
+    return None
 
 def declares(src: str, name: str) -> bool:
     """Does `src` declare `name` (or its last dotted component) as a top-level declaration?"""
@@ -59,16 +96,23 @@ def cmd_global(files):
     if bad: fail("file-level options/attributes (rule 1):\n  " + "\n  ".join(bad))
     print(f"   rule 1 OK: no file-level options in {len(files)} file(s)")
 
+def show(rev, path):
+    """`git show rev:path`, or None when the file does not exist at that revision."""
+    r = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
 def cmd_sigdiff(ref, files):
-    rmap = {r["removed"]: r["replacement"] for r in json.load(open(REPO / "tasks/sources/retirement_map.json"))
+    rmap_all = json.load(open(REPO / "tasks/sources/retirement_map.json"))
+    rmap = {r["removed"]: r["replacement"] for r in rmap_all
             if r.get("replacement") and "," not in r["replacement"] and "*" not in r["replacement"]}
-    total = 0
-    for f in files:
-        try:
-            src = subprocess.run(["git", "show", f"{ref}:{f}"], capture_output=True, text=True, check=True).stdout
-        except subprocess.CalledProcessError:
-            print(f"   (new module, no source to compare: {f})"); continue
-        cur = Path(f).read_text(encoding="utf-8", errors="ignore")
+    # Every retirement-map key, replacement or not: a retired declaration is *expected* to be
+    # absent from this repository, so the source's own `def`/`theorem` of a retired name must not
+    # be reported as a removed statement (its consumers are covered by the rewrite below).
+    retired = {r["removed"] for r in rmap_all if r.get("removed")}
+
+    def source_sigs(src: str, cur_text: str, f: str) -> set[str]:
+        """The signatures `ref:f` expects of `f`, modulo the retirement map."""
+        names = [n for n, _ in sig_items(src)]
         for a, b in rmap.items():
             # A retired name is NOT retired for a module that declares a homonym of its own:
             # when both `port-source` and the ported module declare the name, every occurrence
@@ -84,17 +128,108 @@ def cmd_sigdiff(ref, files):
             # `fixedRep`) still has the entry applied to its references, as before.  Skipping
             # is also the conservative direction -- `port-source`'s own spelling stays the
             # expectation, so no signature the entry would have accepted becomes acceptable.
-            if declares(src, a) and declares(cur, a):
+            if declares(src, a) and declares(cur_text, a):
                 continue
             src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
-        a = sig_set(src); b = sig_set(cur)
-        gone = sorted(a - b); new = sorted(b - a)
+        items = sig_items(src)
+        # The rewrite is name-for-name and never changes the declaration structure, so the two
+        # parses line up; if they ever do not, keep every signature (fail closed).
+        if len(names) != len(items): names = [""] * len(items)
+        # The *declaration* of a retired name is expected to be gone from this repository (its
+        # references are covered by the rewrite above), so do not report it as a removed
+        # statement.  Narrow on purpose: only when the ported module no longer declares the name
+        # at all -- if it still declares a homonym (the `declares(src, a) and declares(cur, a)`
+        # case above), the two signatures are compared as usual.
+        skipped = [(n, s) for n, (_, s) in zip(names, items)
+                   if n and (n in retired or n.rsplit(".", 1)[-1] in retired)
+                   and not declares(cur_text, n)]
+        for n, _ in skipped:
+            print(f"   ({f}: skipping the source declaration of the retired `{n}` — see tasks/sources/retirement_map.json)")
+        return {s for n, (_, s) in zip(names, items) if (n, s) not in skipped}
+
+    # Which revision is the statement specification for a given file?
+    #
+    #   * A file that does NOT exist at the integration baseline is being ported by this PR: its
+    #     statements must be `port-source`'s, modulo the retirement map. Charge `port-source - worktree`.
+    #   * A file that DOES exist at the baseline is an already-landed `CFT_clean` module. Those 164
+    #     Foundations modules never came from `port-source` and legitimately differ from it (the
+    #     Route-P `[Fintype] -> [Finite]` generalisations, the bump rewrites, …), so `port-source`
+    #     is not their specification — the baseline is. Charge `baseline - worktree`: this PR may
+    #     not drop or restate anything that is in the integration branch, whether or not that
+    #     declaration already diverged from `port-source`. The `port-source` delta of such a file is
+    #     printed for information only (`~` lines).
+    #
+    # scripts/port-gate.sh already splits the changed files and calls this command twice (new files
+    # against `port-source`, pre-existing ones against the merge base); `PORT_GATE_BASE` makes the
+    # same policy hold for a hand-run `sigdiff port-source <all files>`, and the two agree: with
+    # `ref` = the base, both branches compare the base against the worktree.
+    base = os.environ.get("PORT_GATE_BASE", "")
+    total = 0
+    for f in files:
+        src = show(ref, f)
+        cur_text = Path(f).read_text(encoding="utf-8", errors="ignore")
+        cur = sig_set(cur_text)
+        base_src = show(base, f) if base else None
+        if base_src is not None:
+            base_sigs = sig_set(base_src)
+            gone = sorted(base_sigs - cur); new = sorted(cur - base_sigs)
+            spec = f"the integration baseline {base[:12]}"
+            if src is not None:
+                pre = sorted(source_sigs(src, cur_text, f) - base_sigs)
+                if pre:
+                    print(f"   {f}: {len(pre)} pre-existing divergence(s) from {ref} (landed module, "
+                          f"already so at the baseline; informational, this PR is judged against it):")
+                    for s in pre[:6]: print("      ~ " + s[:150])
+        else:
+            if src is None:
+                print(f"   (new module, no source to compare: {f})"); continue
+            a = source_sigs(src, cur_text, f)
+            gone = sorted(a - cur); new = sorted(cur - a)
+            spec = ref
+        # A `private`, file-local helper that has MOVED to another module is proof
+        # infrastructure, not a statement: it is invisible outside its own file, so removing it
+        # cannot weaken, delete or re-hypothesise anything the library states -- the public
+        # declarations of both files are still compared here as usual.  Narrow on purpose: the
+        # removal is excused only when some *other* CFT module now declares the same name
+        # publicly (the move), and the destination is printed so a reviewer can check it.
+        # Case that needs this: the `rfl`-API lemmas `contCochainPost_val` /
+        # `mem_contCochainSubmodule`, restated `private`ly in CFT/ProfiniteCup/ContinuousDelta.lean
+        # because their defining module was not editable then, and now public in
+        # CFT/ProfiniteCohomology/ContinuousCochain.lean (task
+        # port-profinitecohomology-contcochain-api).
+        for s in list(gone):
+            if not s.startswith("private "): continue
+            nm = SIG_NAME.match(s)
+            home = public_home(nm.group(1), f) if nm else None
+            if home:
+                gone.remove(s)
+                print(f"   ({f}: skipping the removed private helper `{nm.group(1)}` — "
+                      f"now declared publicly in {home})")
+        # A declaration that MOVED *verbatim* to another CFT module is not a statement change:
+        # the library still states exactly the same thing, under the same name, from another
+        # (here: earlier) module.  Narrow on purpose: the removal is excused only when some
+        # other CFT module declares the same name publicly AND its normalised signature is
+        # byte-identical to the one removed here, so nothing can be weakened, re-hypothesised
+        # or dropped by the move; the destination is printed so a reviewer can check it.
+        # Case that needs this: the `rfl`-API lemmas `fixedIncl_hom_toLinearMap` /
+        # `resFunctor_map_fixedIncl_hom_toLinearMap` (this repository's own API, absent from
+        # `port-source`), moved from CFT/ProfiniteCohomology/ContinuousCochain.lean next to the
+        # definition they unfold, in CFT/ProfiniteCohomology/FiniteLayers.lean, together with
+        # the `@[implicit_reducible]` tag on `fixedIncl` (PORT_STANDARD.md §5: the tag goes in
+        # the defining module; task port-profinitecohomology-contcochain-api-1).
+        for s in list(gone):
+            nm = SIG_NAME.match(s)
+            home = verbatim_home(s, nm.group(1), f) if nm else None
+            if home:
+                gone.remove(s)
+                print(f"   ({f}: skipping the removed `{nm.group(1)}` — moved verbatim, same "
+                      f"signature, to {home})")
         if gone:
             total += len(gone)
-            print(f"   {f}: {len(gone)} signature(s) changed or removed vs {ref} (modulo retirement map):")
+            print(f"   {f}: {len(gone)} signature(s) changed or removed vs {spec} (modulo retirement map):")
             for s in gone[:6]: print("      - " + s[:150])
             for s in new[:6]: print("      + " + s[:150])
-    if total: fail(f"{total} statement(s) differ from port-source (rule 5). A legitimate rename goes into tasks/sources/retirement_map.json with a TechDebt reference.")
+    if total: fail(f"{total} statement(s) differ from their specification (rule 5). A legitimate rename goes into tasks/sources/retirement_map.json with a TechDebt reference.")
     print(f"   rule 5 OK: statements preserved in {len(files)} file(s)")
 
 def cmd_warnings(log, files):

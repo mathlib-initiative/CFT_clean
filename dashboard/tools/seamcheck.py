@@ -258,7 +258,11 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
         "top_consts": consts.most_common(10),
         "not_captured": sum(1 for r in fails if not r.get("captured")),
         "fails": [{"name": r["name"], "declared": r["declared"], "line": (r["src"] or {}).get("line"),
-                   "needs": r["needs"][:12], "captured": r.get("captured"), "default": r.get("default"), "err": r["err"][:160]} for r in fails],
+                   # The full list, not a prefix: `scripts/port_gate_check.py seams` decides
+                   # `ours` vs `upstream` from this field, so truncating it hid every seam whose
+                   # load-bearing set had more than 12 constants (found by review of
+                   # CFT.ProfiniteCohomology.ContinuousCochain, where `fixedIncl` was 14th).
+                   "needs": r["needs"], "captured": r.get("captured"), "default": r.get("default"), "err": r["err"][:160]} for r in fails],
     }
 
 

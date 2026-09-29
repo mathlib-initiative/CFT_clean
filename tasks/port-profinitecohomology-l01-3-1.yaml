@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-3-1
 title: "Tag the continuous-cochain wrappers implicit_reducible (removes 3 declared seams in FunctorLimit)"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Put `attribute [implicit_reducible]` on `contCochain`, `contCochainComplex`, `contCochainSubmodule`, `IsContinuousCochain` (CFT/ProfiniteCohomology/ContinuousCochain.lean) and `IsDiscrete` (CFT/ProfiniteCohomology/FiniteLayers.lean), and remove the three declared seams they force in CFT/ProfiniteCohomology/FunctorLimit.lean."
@@ -81,3 +81,93 @@ notes: |
   `tagged`, and the other two get a second `tried[]` entry recording that the tag also works.
   The FunctorLimit seams can alternatively be removed by the same rfl-API route (no tag, no edit to
   the landed modules) — try that first, it is cheaper than the sigdiff/seam cleanup described above.
+
+  2026-09-30 (this session, DONE): the tag route was taken, not the rfl-API route, and it was
+  cheap after all. 17 continuous-cochain wrappers are now `@[implicit_reducible]`:
+  ContinuousCochain.lean — `IsContinuousCochain`, `contCochainSubmodule`, `contCochain`,
+  `contCoboundaryMap`, `contCoboundary`, `contCochainComplex`, `contCochainInclusion`,
+  `contCochainPost`, `cochainInflationMap`, `finiteLayerCochainSystem`, `canonicalChainInf`,
+  `contCochainInflation`, `finiteLayerCochainCocone`, `contCochainsMapMap`, `contCochainsMap`;
+  FiniteLayers.lean — `IsDiscrete`, `fixedIncl`. The extra 12 beyond the five the task names were
+  needed because putting the two landed modules into the changed set exposes their own 12
+  pre-existing hidden `ours` seams (rule 2); all of them are cleared by the same tags, so the
+  three modules now measure `hidden ours 0, declared ours 0` over 72 theorems.
+  All four `set_option backward.isDefEq.respectTransparency false in` markers in FunctorLimit.lean
+  were removed (the module builds without them) and the three FunctorLimit annotations deleted.
+  Sigdiff (revised 2026-09-30, second session — see below): nothing in the gate or the retirement
+  map had to change after all.
+  Follow-up `port-profinitecohomology-contcochain-api` (move ProfiniteCup/ContinuousDelta's private
+  rfl-API lemmas into ContinuousCochain.lean) is now optional, not load-bearing: the tags already
+  clear those seams. No other annotation in dashboard/annotations.json cites any of the 17
+  definitions, so nothing else went stale.
+
+  2026-09-30 (revision after the pre-merge gate failed on the trial merge): the failure was
+  `isColimit_finiteLayerCochainCocone (_ : IsDiscrete M)` → `(hM : IsDiscrete M)`, rule 5.
+  Cause: this branch forked before port/cft taught scripts/port-gate.sh to sigdiff *already
+  existing* files against the merge base (`OLDF` arm) and only *new* files against `port-source`.
+  ContinuousCochain.lean is an already-landed module, so its expected statement is the landed one
+  (`_ : IsDiscrete M`), not port-source's `hM`. Fix: merged port/cft into the worktree (clean, no
+  conflicts), restored the landed binder `_ : IsDiscrete M` and dropped the declaration-scoped
+  `set_option linter.unusedVariables false in` that the `hM` restoration had needed, and reverted
+  this branch's three infra edits — scripts/port_gate_check.py (the retired-declaration exemption),
+  PORT_STANDARD.md §3 rule 5 paragraph, and the `cochainsMap_hom_congr` →
+  `groupCohomology.cochainsMap_congr` retirement-map entry — since port/cft's merge-base arm makes
+  them unnecessary for this contribution. The contribution is now exactly the 17
+  `@[implicit_reducible]` wrapper tags, the four removed FunctorLimit markers + three deleted
+  annotations, and the 17 `tagged` verdicts. Gate on the merged tree: build 3386 jobs green,
+  `72 theorems in 3 module(s); hidden ours 0; declared ours 0`, GATE PASS.
+
+  2026-09-30 (third session, merge-race revision): `port/cft` had meanwhile merged
+  `port-profinitecohomology-contcochain-api`, which independently edited
+  CFT/ProfiniteCohomology/ContinuousCochain.lean (rfl-API lemmas + 12 of the same wrapper tags) and
+  wrote its own verdict files for the same definitions. `git merge port/cft` auto-merged the Lean
+  files (the only tags this branch still adds on top of port/cft are `IsContinuousCochain`,
+  `contCochainSubmodule`, `contCochainPost` in ContinuousCochain.lean and `IsDiscrete`, `fixedIncl`
+  in FiniteLayers.lean) and conflicted on 16 `dashboard/definitions/*.json`. Resolution: both sides'
+  records kept in one file per definition — union of `tried[]` (theirs first, then this branch's
+  entries, deduplicated on fix+outcome), union of `task`, `reason` = this branch's reason plus a
+  merge paragraph quoting theirs, and verdict `tagged` wherever either side reached the tag (the
+  merged tree has both fixes: the rfl-API lemmas stay and the tags are what leave `hidden ours 0`).
+  Nothing in port/cft's annotations cites the removed FunctorLimit markers. Gate on the merged tree:
+  `lake build` 3530 jobs green, `76 theorems in 3 module(s); hidden ours 0; declared ours 0`,
+  GATE PASS.
+
+  2026-09-30 (fourth session, merge-race feedback re-check): the reported conflict was the one the
+  third session already resolved — `port/cft` (head 7b2f81bd5) is an ancestor of this branch, the
+  worktree is clean, and no conflict markers or malformed JSON remain in the 16 resolved
+  `dashboard/definitions/*.json` files. Re-verified on the merged tree: `lake build` 3530 jobs
+  green; `bash scripts/port-gate.sh` → `76 theorems in 3 module(s); hidden ours 0; declared ours 0`,
+  GATE PASS. Nothing further to change; contribution is the 5 remaining wrapper tags on top of
+  port/cft (ContinuousCochain: `IsContinuousCochain`, `contCochainSubmodule`, `contCochainPost`;
+  FiniteLayers: `IsDiscrete`, `fixedIncl`), the 4 removed FunctorLimit markers + 3 deleted
+  annotations, and the merged `tagged` verdict files.
+  2026-09-30 (port-profinitecohomology-contcochain-api-1): **`IsDiscrete` is done** — it now carries
+  `@[implicit_reducible]` in `CFT/ProfiniteCohomology/FiniteLayers.lean` (together with `fixedIncl`),
+  and `dashboard/definitions/CFT.ProfiniteCohomology.{IsDiscrete,fixedIncl}.json` read verdict
+  `tagged`. Do not re-spend the budget on them; the remaining wrappers for this task are
+  `contCochain` and `contCochainComplex` (and the second `tried[]` entries for
+  `contCochainSubmodule` / `IsContinuousCochain`). Also note:
+    * both sigdiff obstacles of the two modules are gone — `port_gate_check.py sigdiff` skips the
+      source declaration of a retirement-map key (`fixedRep`, `cochainsMap_hom_congr`) and, since
+      this task, also a declaration that moved *verbatim* (same normalised signature) to another CFT
+      module; `@[implicit_reducible]` was never a signature change (attributes are normalised away);
+    * `FiniteLayers.lean` and `ContinuousCochain.lean` both pass the full gate today with 0 hidden
+      `ours` seams (`bash scripts/port-gate.sh` -> GATE PASS, 2026-09-30);
+    * `FunctorLimit::exists_kappaComponent_preimage` no longer needs `IsDiscrete` (nor
+      `contCochain`/`contCochainComplex`): its residual `ours` is
+      `['CFT.ProfiniteCohomology.contCochainSubmodule', 'CFT.ProfiniteCohomology.IsContinuousCochain']`,
+      so that annotation's `needs` list can be trimmed when the remaining tags land.
+
+  2026-09-30 (fifth session, second merge-race resolution): `port/cft` had meanwhile merged
+  `port-profinitecohomology-contcochain-api-1` (head 62fcb9677), which tagged `IsDiscrete` and
+  `fixedIncl` in FiniteLayers.lean and moved the two `fixedIncl` rfl-API lemmas there. `git merge
+  port/cft` auto-merged all Lean files (no duplicate tags, no duplicate lemmas: one copy of
+  `fixedIncl_hom_toLinearMap` / `resFunctor_map_fixedIncl_hom_toLinearMap` in FiniteLayers.lean,
+  one `isDiscrete_iff` in ModuleColimit.lean) and conflicted only on
+  `dashboard/definitions/CFT.ProfiniteCohomology.{IsDiscrete,fixedIncl}.json` and on the notes of
+  this task file and of `port-profinitecohomology-contcochain-api-1.yaml`. Resolution: both sides
+  kept — union of `tried[]`, union of `task`, both reasons, verdict `tagged` (both records agree).
+  The remaining wrappers the note above lists as open (`contCochain`, `contCochainComplex`,
+  `contCochainSubmodule`, `IsContinuousCochain`) are all tagged on this branch, so this task is
+  complete. Re-verified on the merged tree: full `lake build` green; `bash scripts/port-gate.sh`
+  → GATE PASS.

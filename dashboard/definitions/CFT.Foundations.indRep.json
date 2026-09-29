@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.indRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.indRep` (CFT/Foundations/Induced.lean): the definition is a transparent wrapper — a `Representation` structure literal whose data is the known linear map `(A.ρ σ).compLeft G ∘ₗ LinearMap.funLeft k A (σ⁻¹ * ·)`, with no proof content in the data field (`map_one'`/`map_mul'` are Props).  Precedent in the same file: `ind` and `indFunctor` were already tagged.",
+   "outcome": "tag landed; the two hidden seams that needed it (`norm_ind_apply`, `isInduced_ihom_ind_right`) and the declared one (`isInduced_res_ind`) are no longer `ours`; full build green, no downstream breakage.",
+   "evidence": "seamcheck CFT.Foundations.Induced in this worktree: before = ok 28 / fail 26, 17 hidden `ours`; after tagging `IsInduced` = ok 33 / fail 22, 6 hidden `ours`; after tagging indRep/indMap/indDescent/indQuotInvOfMap/indNormLift/ihomIndRightEquiv = 1 hidden `ours`; after the `tateH0Norm` API lemma = ok 35 / fail 20, **0** hidden `ours` and 0 declared `ours`. Full `lake build` green (3300 jobs)."
+  }
+ ],
+ "reason": "Transparent wrapper: the `G`-action on `Map(G,A)` packaged as a `Representation`; unfolding it is exactly the `indRep_apply` rewrite, so making it `implicit_reducible` costs nothing and removes the seam at the definition (PORT_STANDARD.md §5).",
+ "task": "port-classformations-l01-2-1",
+ "date": "2026-09-29"
+}

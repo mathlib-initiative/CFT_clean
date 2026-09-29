@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.completeStandardComplexRestricted.augmentation",
+ "verdict": "tagged",
+ "wrapper": "`(Rep.resFunctor H.subtype).map (completeStandardComplex.augmentation k G)` — the functor image of a known map",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.completeStandardComplexRestricted.augmentation` (transparent wrapper: `(Rep.resFunctor H.subtype).map (completeStandardComplex.augmentation k G)` — the functor image of a known map).",
+   "outcome": "WORKS: `completeStandardComplexRestrictedRelabelIso_inv_f_zero_comp_augmentation` (TateCorRestrictedRelabel) and `d_zero_negOne_eq` (CompleteResolutionInstancesRestricted) no longer need it (seamcheck .lake/port-seams.json: no CFT residual; residuals = ['LinearMap.ofClass', 'Representation.trivial', 'Representation.IntertwiningMap.comp'] resp. ['Representation.IntertwiningMap.comp'], all Mathlib. Module-level `hidden_needs_ours = 0`.)",
+   "evidence": "lake build (full, 3169 jobs): `Build completed successfully` with all five tags in place (.lake/worker-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper, tagged; the tag is the standard's own fix (PORT_STANDARD.md rule 3 / §5) and the full build stays green.",
+ "task": "port-cup-l01-1-1",
+ "date": "2026-09-30"
+}

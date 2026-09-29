@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contCochainSubmodule",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "replace the `obtain ⟨U, hcU, hvU⟩ := hdzcont` / `refine ⟨U, _, _⟩` destructuring and construction of submodule membership in CFT.ProfiniteCup.cts_delta by the rfl-API lemma `mem_contCochainSubmodule : f ∈ contCochainSubmodule M n ↔ ∃ U : OpenNormalSubgroup G, … := Iff.rfl`",
+   "outcome": "worked: `contCochainSubmodule` and `IsContinuousCochain` left the load-bearing set; `cts_delta` is now `convention`-only (Function.Exact / Set.range / Function.Injective / Function.Surjective), hidden `ours` = 0 for the module",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ProfiniteCup.ContinuousDelta: summary hidden_needs_ours 1 → 0; cts_delta needs [Function.Exact, Set.range, Function.Injective, Function.Surjective]"
+  }
+ ],
+ "reason": "`contCochainSubmodule M n` is a `Submodule.mk` whose carrier is `{f | IsContinuousCochain M f}`; membership is definitionally the continuity predicate, and that equivalence (`Iff.rfl`) is the API consumers should use instead of unfolding the structure. Fixed downstream with `rfl`-API lemmas rather than a tag: the defining module CFT/ProfiniteCohomology/ContinuousCochain.lean is already landed and carries 11 pre-existing hidden `ours` seams, so editing it would pull those into this task's gate run; the lemmas are therefore stated (privately) in the consumer module CFT/ProfiniteCup/ContinuousDelta.lean and should be moved verbatim into Part 7 when that module is cleaned (follow-up task port-profinitecohomology-contcochain-api).",
+ "task": "port-profinitecup-l01-1",
+ "date": "2026-09-29"
+}

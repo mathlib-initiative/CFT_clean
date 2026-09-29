@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.termIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seams on this definition cleared; module and full `lake build` green",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+  }
+ ],
+ "reason": "Load-bearing for `termIso_conj_d_single`; a two-branch relabel `eqToIso (X_ofNat/X_negSucc) ≪≫ xIso/dualStandardComplex_xIso` — an iso relabel in the sense of PORT_STANDARD §5.",
+ "wrapper": "iso relabel (eqToIso ≪≫ known iso), non-recursive",
+ "task": "port-cup-l01-1",
+ "date": "2026-09-29"
+}

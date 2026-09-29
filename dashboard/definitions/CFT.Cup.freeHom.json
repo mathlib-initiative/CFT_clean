@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.freeHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seams on this definition cleared; module and full `lake build` green",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+  }
+ ],
+ "reason": "Load-bearing for `freeHom_hom_single`; `Rep.ofHom ⟨Finsupp.lift A k S f ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap, _⟩` — a bundling of known Mathlib maps.",
+ "wrapper": "Rep.ofHom of a composite of known linear maps",
+ "task": "port-cup-l01-1",
+ "date": "2026-09-29"
+}

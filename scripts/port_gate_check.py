@@ -24,13 +24,20 @@ def sig_set(src: str) -> set[str]:
                       r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
     lines = src.split("\n"); out = set()
     for m in decl.finditer(src):
-        start = src.count("\n", 0, m.start()); buf = []
+        # Start at the line of the declaration KEYWORD, not at the line of a preceding
+        # attribute list: `@[implicit_reducible]` on a definition is the standard's own fix for
+        # an `ours` seam (PORT_STANDARD.md rule 3 / §5), and it is not part of the statement.
+        start = src.count("\n", 0, m.start(1)); buf = []
         for l in lines[start:start + 40]:
             s = l.split("--")[0]
             cut = re.search(r'(:=|\bwhere\b|\bby\b|^\s*\|)', s)
             if cut: buf.append(s[:cut.start()]); break
             buf.append(s)
         sig = " ".join(" ".join(buf).split())
+        # Attributes are not part of a statement, and PORT_STANDARD §5 licenses adding
+        # `@[implicit_reducible]` to a transparent wrapper; normalise them away so that a
+        # tag is not reported as a signature change.
+        sig = re.sub(r'^(?:@\[[^\]]*\]\s*)+', '', sig)
         if sig: out.add(sig)
     return out
 
@@ -68,8 +75,11 @@ def cmd_sigdiff(ref, files):
 
 def cmd_warnings(log, files):
     text = Path(log).read_text(encoding="utf-8", errors="ignore")
+    # Lean 4.35 prints the sorry warning with backticks ("declaration uses `sorry`"); the
+    # licensed-sorry exemption must match either quoting (the census above is the sorry gate).
+    sorry_warn = re.compile(r"declaration uses [`']sorry[`']")
     bad = [l for l in text.split("\n") if l.startswith("warning:") and any(("warning: " + f + ":") in l for f in files)
-           and "declaration uses 'sorry'" not in l]
+           and not sorry_warn.search(l)]
     if bad: fail(f"{len(bad)} linter warning(s) in changed files (rule 5):\n  " + "\n  ".join(b[:160] for b in bad[:10]))
     print("   rule 5 OK: 0 warnings in changed files")
 

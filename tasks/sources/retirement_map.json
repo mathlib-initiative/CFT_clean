@@ -967,10 +967,10 @@
  },
  {
   "removed": "fixedRep",
-  "files": 1,
-  "sites": 45,
+  "files": 3,
+  "sites": 57,
   "replacement": "Rep.quotientToInvariants",
-  "techdebt": "`Rep.quotientToInvariants` — CFT_clean main commit 79319596f \"Delete every literal Mathlib duplication; use the upstream names\" removed the abbrev `fixedRep A U := A.quotientToInvariants U` (TechDebt Part I §B, \"Deleting instead of porting\"); it was a thin wrapper, so the rename preserves statements verbatim."
+  "techdebt": "`Rep.quotientToInvariants` — CFT_clean main commit 79319596f \"Delete every literal Mathlib duplication; use the upstream names\" removed the abbrev `fixedRep A U := A.quotientToInvariants U` (TechDebt Part I §B, \"Deleting instead of porting\"); it was a thin wrapper, so the rename preserves statements verbatim.  Also recorded independently by the FiniteLayers cleanup: Retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term."
  },
  {
   "removed": "CFT.Foundations.cohomology",
@@ -978,5 +978,12 @@
   "sites": 4,
   "replacement": "groupCohomology",
   "techdebt": "`groupCohomology` — CFT_clean main commit fefdf4ea5 \"Delete the cochainComplex/cohomology aliases, use Mathlib directly\" (see also the `cohomology_def` row: `cohomology A n = (cochainComplex A).homology n := rfl`). Fully-qualified spelling, because the map's word-boundary substitution does not fire after a dot."
+ },
+ {
+  "removed": "les_δ",
+  "files": 1,
+  "sites": 1,
+  "replacement": "groupCohomology.δ",
+  "techdebt": "TechDebt.md §C4 table: `les_δ` → `groupCohomology.δ` (235 sites); thin re-export deleted by the 2026-08-18 alias sweep (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\")."
  }
 ]

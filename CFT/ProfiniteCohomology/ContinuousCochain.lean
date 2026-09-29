@@ -101,6 +101,7 @@ open normal subgroup `U` such that `f` is constant on the cosets of `Uⁿ`
 `M` over the profinite group `G` this is exactly continuity / local constancy of
 `f` with finite image. -/
 -- blueprint.tex profinite-cohom:colim (continuous cochains factor through `(G/U)^n`)
+@[implicit_reducible]
 def IsContinuousCochain {n : ℕ} (f : (Fin n → G) → M) : Prop :=
   ∃ U : OpenNormalSubgroup G,
     (∀ (σ u : Fin n → G), (∀ i, u i ∈ U) → f (σ * u) = f σ) ∧
@@ -111,6 +112,7 @@ of all `n`-cochains `(Fin n → G) → M` of `foundations:cochain-complex`. Clos
 under `+` and `•` uses that the intersection of two open normal subgroups is an
 open normal subgroup. -/
 -- blueprint.tex profinite-cohom:colim (the module `C^n(G,M)` of continuous cochains)
+@[implicit_reducible]
 def contCochainSubmodule (n : ℕ) : Submodule k ((Fin n → G) → M) where
   carrier := {f | IsContinuousCochain M f}
   zero_mem' := by
@@ -362,6 +364,7 @@ theorem contCochainPost_mem (f : M ⟶ N) (n : ℕ) (y : (Fin n → G) → M)
 /-- Postcomposition `C^n(G, M) → C^n(G, N)` by a `G`-module map `f : M ⟶ N`,
 the functoriality of continuous cochains in the coefficient module. -/
 -- blueprint.tex profinite-cup:cts-delta (the ses `C^•(G,M') → C^•(G,M) → C^•(G,M'')`)
+@[implicit_reducible]
 noncomputable def contCochainPost (f : M ⟶ N) (n : ℕ) :
     contCochainSubmodule M n →ₗ[k] contCochainSubmodule N n :=
   (f.hom.toLinearMap.compLeft (Fin n → G)).restrict (contCochainPost_mem f n)
@@ -490,29 +493,6 @@ of `FiniteLayers.lean` / `Colimit.lean`; the colimit universal property itself
 
 variable (M : Rep k G)
 
-omit [TopologicalSpace G] in
-/-- Unfolding API for `fixedIncl` (Part 7, `CFT/ProfiniteCohomology/FiniteLayers.lean`): the
-coefficient inclusion `M^U ↪ M^V` is, as a linear map, `Submodule.inclusion`. Consumers use this
-`rfl` lemma instead of delta-unfolding the `Rep.ofHom` wrapper. Stated here rather than next to
-the definition only because `FiniteLayers.lean` has not been edited yet; it moves there, together
-with `@[implicit_reducible]` on `fixedIncl` itself, in task
-`port-profinitecohomology-contcochain-api-1`. -/
-theorem fixedIncl_hom_toLinearMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
-    (fixedIncl (A := M) h).hom.toLinearMap
-      = Submodule.inclusion (invariants_comp_subtype_mono h) :=
-  rfl
-
-omit [TopologicalSpace G] in
-/-- The same unfolding API for `fixedIncl` in the spelling produced by
-`groupCohomology.cochainsMap_congr` on a composite, where the inclusion appears under
-`(resFunctor _).map` for an arbitrary group hom into `G ⧸ V` (in practice `QuotientGroup.mk' V`
-or a further quotient map `G ⧸ W → G ⧸ V`). -/
-theorem resFunctor_map_fixedIncl_hom_toLinearMap {H : Type u} [Group H] {V U : Subgroup G}
-    [V.Normal] [U.Normal] (h : V ≤ U) (f : H →* G ⧸ V) :
-    (((resFunctor f).map (fixedIncl (A := M) h)).hom).toLinearMap
-      = Submodule.inclusion (invariants_comp_subtype_mono h) :=
-  rfl
-
 /-- The **chain-level inflation** `C^•(G ⧸ U, M^U) ⟶ C^•(G ⧸ V, M^V)` for
 `V ≤ U` (both normal): the `cochainsMap` of the same data as
 `FiniteLayers.inflationMap` — the quotient map `G ⧸ V ↠ G ⧸ U` and the
@@ -520,6 +500,7 @@ coefficient inclusion `fixedIncl h : M^U ↪ M^V`. Since
 `FiniteLayers.inflationMap` is `groupCohomology.map` of this data,
 `inflationMap = homologyMap (cochainInflationMap)`. -/
 -- blueprint.tex profinite-cohom:colim (inflation `C^•(G/U,M^U) → C^•(G/V,M^V)`, chain level)
+@[implicit_reducible]
 noncomputable def cochainInflationMap {V U : Subgroup G} [V.Normal] [U.Normal]
     (h : V ≤ U) :
     inhomogeneousCochains (Rep.quotientToInvariants M U) ⟶

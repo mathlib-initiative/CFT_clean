@@ -1,14 +1,22 @@
 {
  "definition": "CFT.Foundations.completeStandardComplexRestricted",
  "verdict": "tagged",
- "wrapper": "functor image of a known object: `((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)` (CFT/Foundations/CompleteResolutionInstancesRestricted.lean:73). No data of its own; its degreewise/differential API lemmas (`completeStandardComplexRestricted.X`, `.d`) are `rfl`.",
+ "wrapper": "`((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)` — the image of a known object under a functor composite (CFT/Foundations/CompleteResolutionInstancesRestricted.lean). No data of its own; its degreewise/differential API lemmas (`completeStandardComplexRestricted.X`, `.d`) are `rfl`.",
  "tried": [
   {
-   "fix": "`@[implicit_reducible]` on `completeStandardComplexRestricted` in its defining module CFT/Foundations/CompleteResolutionInstancesRestricted.lean (tagged together with `completeStandardResolution` and `completeStandardResolutionRestricted`).",
-   "outcome": "WORKS. The full tree stays green (no dependent needed adjusting) and the definition leaves the load-bearing set of the consumer seam `CFT.Foundations.ResBarComparisonTranspose::barCmpLiftNeg_comm`, whose `needs` shrinks from ['completeStandardComplex', 'completeStandardComplexRestricted', 'completeStandardResolution', 'completeStandardResolutionRestricted'] to ['completeStandardComplex'] (that one has its own `difficult` verdict, blocked on task port-cup-l01-1-1).",
-   "evidence": "lake build: `Build completed successfully (3531 jobs)` (.lake/tagtest.log). seamcheck.py on CFT.Foundations.{ResBarComparisonTranspose,CompleteResolutionInstances,CompleteResolutionInstancesRestricted} after the tag (.lake/seams2.json): barCmpLiftNeg_comm ours needs = ['CFT.Foundations.completeStandardComplex']; the defining module keeps exactly its two baseline hidden fails (`d_zero_negOne_eq`, `free_finite`, both in dashboard/seam-baseline.json), no new ones."
- }],
- "reason": "Transparent wrapper (functor image), tag landed and verified green.",
- "task": "port-foundations-l03-1",
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.completeStandardComplexRestricted` (transparent wrapper: `((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)` — the image of a known object under a functor composite).",
+   "outcome": "WORKS: the three degreewise/augmentation lemmas of CFT.Foundations.TateCorRestrictedRelabel and `d_zero_negOne_eq` / `free_finite` of CFT.Foundations.CompleteResolutionInstancesRestricted lose it from their load-bearing sets (seamcheck .lake/seams4.json: 0 `ours` left in both modules).",
+   "evidence": "lake build (full, 3169 jobs): `Build completed successfully` with all five tags in place (.lake/worker-build.log).",
+   "task": "port-cup-l01-1-1"
+  },
+  {
+   "fix": "Independently re-verified the same `@[implicit_reducible]` tag from task port-foundations-l03-1 (tagged together with `completeStandardResolution` and `completeStandardResolutionRestricted`).",
+   "outcome": "WORKS. The full tree stays green (no dependent needed adjusting) and the definition leaves the load-bearing set of the consumer seam `CFT.Foundations.ResBarComparisonTranspose::barCmpLiftNeg_comm`, whose `needs` shrinks from ['completeStandardComplex', 'completeStandardComplexRestricted', 'completeStandardResolution', 'completeStandardResolutionRestricted'] to ['completeStandardComplex'] (that one is now itself `tagged`, see dashboard/definitions/CFT.Foundations.completeStandardComplex.json).",
+   "evidence": "lake build: `Build completed successfully (3531 jobs)` (.lake/tagtest.log). seamcheck.py on CFT.Foundations.{ResBarComparisonTranspose,CompleteResolutionInstances,CompleteResolutionInstancesRestricted} after the tag (.lake/seams2.json): barCmpLiftNeg_comm ours needs = ['CFT.Foundations.completeStandardComplex']; the defining module keeps exactly its two baseline hidden fails (`d_zero_negOne_eq`, `free_finite`, both in dashboard/seam-baseline.json), no new ones.",
+   "task": "port-foundations-l03-1"
+  }
+ ],
+ "reason": "Transparent wrapper (functor image); the tag is the standard's own fix (PORT_STANDARD.md rule 3 / §5), landed and verified green by both tasks independently.",
+ "task": "port-cup-l01-1-1",
  "date": "2026-09-30"
 }

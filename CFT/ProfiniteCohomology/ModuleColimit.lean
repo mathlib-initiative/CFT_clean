@@ -37,14 +37,6 @@ Reuses `IsDiscrete`, `Rep.quotientToInvariants`, `invariants_comp_subtype_mono` 
 `FiniteLayers.lean`.
 -/
 
--- `IsDiscrete A` (`FiniteLayers.lean`) is the one-line predicate
--- `∀ a : A, IsOpen {g | A.ρ g a = a}`; `exists_openNormalSubgroup_mem_invariants` applies such a
--- hypothesis as a function, which needs the plain `def` to unfold (TechDebt.md Part I §8).  The
--- tag is `local` because the definition lives in an already-landed module: a global
--- `@[implicit_reducible]` there belongs to a follow-up task on `FiniteLayers.lean`
--- (dashboard/definitions.json: CFT.ProfiniteCohomology.IsDiscrete).
-attribute [local implicit_reducible] CFT.ProfiniteCohomology.IsDiscrete
-
 open CategoryTheory CategoryTheory.Limits Opposite Rep Representation
 
 namespace CFT.ProfiniteCohomology
@@ -113,6 +105,17 @@ section Colimit
 
 variable {A : Rep k G}
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- The defining `Iff` of `IsDiscrete` (`FiniteLayers.lean`), i.e. its intended unfolding
+point: `IsDiscrete A` is exactly the openness of every stabiliser `{g | ρ g a = a}`.
+
+`IsDiscrete` is a plain `def`, so *applying* a hypothesis `hA : IsDiscrete A` to an element
+(`hA a`) is a default-transparency step (TechDebt.md Part I §8, the "`Function.Injective`
+applied as a function" pattern).  Consumers go through this `Iff.rfl` lemma instead, which is
+the API form of the same step and needs no transparency concession. -/
+theorem isDiscrete_iff (A : Rep k G) :
+    IsDiscrete A ↔ ∀ a : A, IsOpen {g : G | A.ρ g a = a} := Iff.rfl
+
 /-- For a discrete `G`-module `A` over a profinite group `G`, every vector `a` is
 fixed by some open normal subgroup, i.e. `a ∈ A^U` for some open normal `U`.
 The stabiliser `{g | ρ g a = a}` is an open neighbourhood of `1` (discreteness),
@@ -122,7 +125,7 @@ subgroup. -/
 theorem exists_openNormalSubgroup_mem_invariants (hA : IsDiscrete A) (a : A) :
     ∃ U : OpenNormalSubgroup G, a ∈ invariants (A.ρ.comp (U : Subgroup G).subtype) := by
   obtain ⟨H, hH⟩ := ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one
-    (U := {g : G | A.ρ g a = a}) (hA a) (by simp)
+    (U := {g : G | A.ρ g a = a}) ((isDiscrete_iff A).mp hA a) (by simp)
   refine ⟨H, ?_⟩
   rw [mem_invariants]
   intro g

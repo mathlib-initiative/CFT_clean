@@ -75,21 +75,24 @@ local notation3 "X" => completeStandardComplex k H
 -- `@[implicit_reducible]` tag is verified to clear the seam but is blocked on cleaning
 -- CFT/Foundations/TateCorRestrictedRelabel.lean first (task port-cup-l01-1-1).  Same seam and
 -- same citation as the already-landed `CFT.Cup.DiagonalBasis.termIso_conj_d_single`.
+--
+-- The body of the source docstring is reproduced here, above the marker, because
+-- `dashboard/tools/seamcheck.py` only recognises a declaration's marker in the three lines
+-- directly above it: with the full docstring in between, the declared seam would be counted as
+-- hidden.  Docstring text (unchanged):
+--
+--   Transported through the term identifications `termIso`, the complete-standard differential
+--   `X.d (n+1) n : X_{n+1} ⟶ X_n` becomes the alternating face-map sum of the (nonnegative)
+--   standard resolution on the permutation-module basis single tuples:
+--   `c ↦ ∑_{i : Fin (n+2)} (-1)^i · (c ∘ i.succAbove)`.
+--
+--   Since in nonnegative degrees `termIso` is (definitionally) the identity — the `X_ofNat`
+--   gluing identification composed with `Rep.standardComplex.xIso = Iso.refl` — this is exactly
+--   `Rep.standardComplex.d_single` (`Rep.standardComplex.d_apply`) transported across the
+--   `completeStandardComplex.d_ofNat` gluing.
 set_option backward.isDefEq.respectTransparency false in
-/-- **Positive half of the differential on basis tuples** (`p = n + 1 ≥ 1`).
-
-Transported through the term identifications `termIso`, the complete-standard
-differential `X.d (n+1) n : X_{n+1} ⟶ X_n` becomes the alternating face-map sum
-of the (nonnegative) standard resolution on the permutation-module basis single
-tuples:
-`c ↦ ∑_{i : Fin (n+2)} (-1)^i · (c ∘ i.succAbove)`.
-
-Since in nonnegative degrees `termIso` is (definitionally) the identity — the
-`X_ofNat` gluing identification composed with `Rep.standardComplex.xIso = Iso.refl`
-— this is exactly `Rep.standardComplex.d_single` (`Rep.standardComplex.d_apply`)
-transported across the `completeStandardComplex.d_ofNat` gluing.
-
-blueprint.tex `cup:tate` (proof, positive-degree face sum). -/
+/-- **Positive half of the differential on basis tuples** (`p = n + 1 ≥ 1`): through `termIso`,
+`X.d (n+1) n` is the alternating face-map sum.  blueprint.tex `cup:tate` (positive-degree). -/
 theorem termIso_d_ofNat (n : ℕ) (c : Fin (n + 1 + 1) → H) (r : k) :
     (termIso k H (n : ℤ)).hom.hom
         (((completeStandardComplex k H).d ((n : ℤ) + 1) (n : ℤ)).hom
@@ -136,6 +139,18 @@ theorem termIso_d_negSucc (n : ℕ) (c : Fin (n + 1) → H) (r : k) :
   -- and `d (negSucc n) (negSucc (n+1)) = dualStandardComplex.d n (n+1)` (both `rfl`).
   rfl
 
+-- PORT (PORT_STANDARD.md rule 7, proof of 57 lines).  Is the length necessary?  Yes: the seam
+-- differential is `ε ≫ μ` and the proof has to identify *four* independent things — the
+-- coefficients of the norm sum `V` (`hVi`), the coseam functional `μ(r) = ε(·) • r` (`hcoseam`),
+-- its dual-basis presentation (`hφ`) and `ε (single c r) = r` (`hac`) — before the transport
+-- through `termIso` is a one-liner.  Is there a general lemma to extract, or a construction to
+-- fix?  `hcoseam`/`hφ` are facts about `CFT.Foundations.completeCoseam` alone and belong next to
+-- it in `CFT/Foundations/CompleteResolutionSeam.lean`; that module is already landed, so
+-- extracting them there is a separate contribution (it would also serve
+-- `CFT.Cup.DiagonalDifferentialSeam`, whose `termIso_seam_hom_single` is now derived from *this*
+-- lemma rather than reproving the seam).  Is the strategy suboptimal or circular?  Neither: it is
+-- the direct route (compute both halves of the seam on the basis, then transport), and nothing it
+-- uses depends on this theorem.
 /-- **The norm seam on basis tuples** (`d 0 (-1) = completeSeam k H = ε ≫ μ`).
 
 Transported through `termIso`, the seam differential `X.d 0 (-1) : X_0 ⟶ X_{-1}`

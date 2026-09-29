@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.Cup.DiagonalBasis
+import CFT.Cup.DiagonalDifferential
 import CFT.Foundations.CompleteResolutionSeam
 
 /-!
@@ -94,58 +95,14 @@ theorem termIso_seam_hom_single (c : Fin 1 → H) :
     ((termIso k H 0).inv ≫ (completeStandardComplex k H).d 0 (-1) ≫ (termIso k H (-1)).hom).hom
         (MonoidAlgebra.single c (1 : k))
       = seamNorm k H := by
-  -- All the identifications (`termIso` at `0`/`-1`) are, on the underlying spaces,
-  -- the identity together with the self-duality `ofMulActionDualIso`; the composite
-  -- is definitionally `μ`-then-dual applied after the augmentation `ε`.
-  change (Rep.ofMulActionDualIso (Fin (0 + 1) → H)).inv.hom
-      ((completeCoseam k H).hom
-        ((completeAugmentation k H).hom (MonoidAlgebra.single c (1 : k))))
-      = seamNorm k H
-  -- `ε(single c 1) = 1`.
-  -- BUMP (B.2): `Rep.standardComplex.ε` now factors through `MonoidAlgebra.coeffLinearEquiv`.
-  have haug : (completeAugmentation k H).hom (MonoidAlgebra.single c (1 : k)) = (1 : k) := by
-    change (Finsupp.linearCombination k (fun _ => (1 : k)) ∘ₗ
-      (MonoidAlgebra.coeffLinearEquiv k).toLinearMap) (MonoidAlgebra.single c 1) = 1
-    simp
-  rw [haug]
-  -- Reduce to `μ(1) = toDual(seamNorm)`, then cancel the self-duality iso.
-  rw [show (completeCoseam k H).hom (1 : k)
-        = (Rep.ofMulActionDualIso (Fin (0 + 1) → H)).hom.hom (seamNorm k H) from ?_]
-  · rw [← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp, Iso.hom_inv_id,
-      Rep.hom_id, Representation.IntertwiningMap.id_apply]
-  · -- Both sides are the coordinate-sum functional `x ↦ ∑ᵢ x i` on `k[H¹]`.
-    -- BUMP (B.1): `Finsupp.basisSingleOne` → `MonoidAlgebra.basis (Fin (0 + 1) → H) k`.
-    apply (MonoidAlgebra.basis (Fin (0 + 1) → H) k).ext
-    intro e
-    rw [Rep.ofMulActionDualIso_hom_hom_apply]
-    -- LHS: `μ(1)` evaluated at the basis vector `single e 1` is `ε(single e 1) = 1`.
-    -- BUMP (A.1): the former `change … .flip 1 …; rw [LinearMap.flip_apply,
-    -- TensorProduct.curry_apply]` no longer rewrites (the motive mixes the `Fin (0+1) → H`
-    -- and `classifyingSpaceUniversalCover` carriers at `implicit` transparency); both lemmas
-    -- are `rfl`, so state the curry-unfolded goal directly.
-    change (completeSeamTensor k H)
-        (TensorProduct.tmul k (MonoidAlgebra.single e (1 : k)) (1 : k))
-        = (MonoidAlgebra.basis (Fin (0 + 1) → H) k).toDual (seamNorm k H)
-          (MonoidAlgebra.single e (1 : k))
-    rw [completeSeamTensor, Rep.comp_apply]
-    change (completeAugmentation k H) (MonoidAlgebra.single e (1 : k)) • (1 : k) = _
-    have h1 : (completeAugmentation k H) (MonoidAlgebra.single e (1 : k)) = (1 : k) := by
-      change (Finsupp.linearCombination k (fun _ => (1 : k)) ∘ₗ
-        (MonoidAlgebra.coeffLinearEquiv k).toLinearMap) (MonoidAlgebra.single e 1) = 1
-      simp
-    rw [h1, smul_eq_mul, mul_one]
-    -- RHS: `toDual(∑_d single d 1)` at `single e 1` is `∑_d [d = e] = 1`.
-    have hcoord : ∀ d : Fin (0 + 1) → H,
-        (MonoidAlgebra.basis (Fin (0 + 1) → H) k).toDual
-            (MonoidAlgebra.single d (1 : k)) (MonoidAlgebra.single e (1 : k))
-          = if d = e then (1 : k) else 0 := by
-      intro d
-      change (MonoidAlgebra.basis (Fin (0 + 1) → H) k).toDual
-          (MonoidAlgebra.basis (Fin (0 + 1) → H) k d) (MonoidAlgebra.basis (Fin (0 + 1) → H) k e)
-        = if d = e then (1 : k) else 0
-      rw [Module.Basis.toDual_apply]
-    rw [seamNorm]
-    simp only [map_sum, LinearMap.sum_apply, hcoord, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  -- PORT (PORT_STANDARD.md rule 7): `port-source` reproved the seam here in 52 lines, duplicating
+  -- `CFT.Cup.DiagonalDifferential.termIso_d_seam` (the same computation for a general coefficient
+  -- `r`, with the norm sum indexed by `h : H` instead of `d : Fin 1 → H`).  This module now
+  -- imports `CFT.Cup.DiagonalDifferential` (same import level, no cycle) and specialises it at
+  -- `r = 1`, reindexing the sum along `Equiv.funUnique (Fin 1) H`.  Statement unchanged.
+  rw [Rep.comp_apply, Rep.comp_apply, termIso_d_seam k H c (1 : k), seamNorm]
+  exact Fintype.sum_bijective (fun h : H => (fun _ : Fin 1 => h))
+    (Equiv.funUnique (Fin 1) H).symm.bijective _ _ (fun _ => rfl)
 
 /-- **Basis-level seam differential, general `k`-linear form.**  On an arbitrary
 element `f : k[H^1]` the `termIso`-conjugated seam scales the norm element by the

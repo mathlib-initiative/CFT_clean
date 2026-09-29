@@ -68,13 +68,18 @@ local notation3 "X" => completeStandardComplex k H
 -- `@[implicit_reducible]` tag is verified to clear the seam but is blocked on cleaning
 -- CFT/Foundations/TateCorRestrictedRelabel.lean first (task port-cup-l01-1-1).  Same seam and
 -- same citation as the already-landed `CFT.Cup.DiagonalBasis.termIso_conj_d_single`.
+--
+-- The body of the source docstring is reproduced here, above the marker, because
+-- `dashboard/tools/seamcheck.py` only recognises a declaration's marker in the three lines
+-- directly above it: with the full docstring in between, the declared seam would be counted as
+-- hidden.  Docstring text (unchanged):
+--
+--   **Positive-part basis differential.** For `p = n + 1 ≥ 1`, the `termIso`-conjugated
+--   differential of the complete standard resolution has underlying `k`-linear map the
+--   alternating face-map deletion sum `Rep.standardComplex.d k H (n+1)`, i.e.
+--   `(g₀,…,g_{n+1}) ↦ ∑ᵢ (-1)ⁱ • (g₀,…,ĝᵢ,…,g_{n+1})`.
 set_option backward.isDefEq.respectTransparency false in
-/-- **Positive-part basis differential.** For `p = n + 1 ≥ 1`, the `termIso`-
-conjugated differential of the complete standard resolution has underlying
-`k`-linear map the alternating face-map deletion sum
-`Rep.standardComplex.d k H (n+1)`, i.e.
-`(g₀,…,g_{n+1}) ↦ ∑ᵢ (-1)ⁱ • (g₀,…,ĝᵢ,…,g_{n+1})`.
-
+/-- **Positive-part basis differential** (`p = n + 1 ≥ 1`): the alternating face-map deletion sum.
 blueprint.tex `cup:tate` (proof); `foundations:tate-def` (Def. 1.11). -/
 lemma termIso_conj_d_pos (n : ℕ) :
     ((termIso k H (↑(n + 1)) ).inv ≫ (X).d (↑(n + 1)) (↑n) ≫ (termIso k H (↑n)).hom).hom.toLinearMap

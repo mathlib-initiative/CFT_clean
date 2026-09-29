@@ -115,6 +115,20 @@ private theorem val_succAbove {n : ℕ} (p : Fin (n + 1)) (i : Fin n) :
   · have hc : p ≤ Fin.castSucc i := by rw [Fin.le_def]; simpa using h
     rw [Fin.succAbove_of_le_castSucc _ _ hc, Fin.val_succ, ite_eq_right (not_lt.mpr h)]
 
+-- PORT (PORT_STANDARD.md rule 7, proof of 101 lines — the > 100 threshold, so an extraction
+-- attempt is mandatory).  Is the length necessary?  Yes: this is the combinatorial core of
+-- `cup:leibniz`.  The alternating sum of `p+q+2` faces is split into the `a`-block and the
+-- `b`-block (`Fin.sum_univ_add`), each block is matched termwise with a cup of a differential
+-- (which costs one `Fin`-index identity per block, all of them `Fin.ext`/`omega` after
+-- `val_succAbove`), and the two seam faces are shown to cancel.  Every step is one of those three
+-- kinds; there is no shorter route through Mathlib, which has no `homogD`/`homogCup`.
+-- Is there a general lemma to extract, or a construction to fix?  The extraction that was
+-- available has been done: `port-source` proved the *same* identity a second time, 139 lines, as
+-- `CFT.Cup.TateExplicitHomog.homogD_homogCup`; that module now imports this one and derives its
+-- (pointwise, `Fin.cast`-ed) form from this lemma in three lines.  Splitting this proof further
+-- would only name the two block-matching steps, whose statements are longer than their proofs.
+-- Is the strategy suboptimal or circular?  Not circular — `homogD`, `homogCup` and the private
+-- `val_succAbove` are all defined before it and none is proved from it.
 /-- **Homogeneous Leibniz rule** — the combinatorial core of `cup:leibniz`.
 On the homogeneous complex the differential is the plain alternating sum
 `homogD` and the cup product `homogCup` carries no twisting prefactor, so the

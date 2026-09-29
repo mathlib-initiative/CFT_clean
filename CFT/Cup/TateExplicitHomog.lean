@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.Cup.Basic
+import CFT.Cup.Properties
 import CFT.Foundations.FinAppendContractNth
 
 /-!
@@ -319,139 +320,14 @@ theorem homogD_homogCup (A B : Rep k G) (p q : ℕ)
           homogCup A B (p + 1) q (homogD A p a) b (fun i => g' (Fin.cast (by omega) i))
             + (-1 : k) ^ p •
               homogCup A B p (q + 1) a (homogD B q b) (fun i => g' (Fin.cast (by omega) i)) := by
+  -- PORT (PORT_STANDARD.md rule 7): `port-source` proved this here from scratch in 139 lines,
+  -- duplicating `CFT.Cup.Properties.homogCup_leibniz` (same identity, stated at the level of
+  -- functions instead of pointwise, and without the second `Fin.cast`, which is a cast along a
+  -- definitional equality).  This module now imports `CFT.Cup.Properties` (same import level, no
+  -- cycle) and the duplicate proof is replaced by the specialisation.  Statement unchanged.
   funext g'
-  have hLHS : homogD (A ⊗ B) (p + q) (homogCup A B p q a b) g'
-      = (∑ i0 : Fin (p+1), (-1:k)^((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.castAdd (q+1)
-        i0)):ℕ) •
-            (a (fun s => g' ((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.castAdd (q+1)
-              i0)).succAbove (Fin.castLE (by omega : p+1 ≤ p+q+1) s)))
-              ⊗ₜ[k] b (fun t => g' ((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.castAdd (q+1)
-                i0)).succAbove (Fin.natAdd p t)))))
-        + (∑ i1 : Fin (q+1), (-1:k)^((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.natAdd (p+1)
-          i1)):ℕ) •
-            (a (fun s => g' ((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.natAdd (p+1)
-              i1)).succAbove (Fin.castLE (by omega : p+1 ≤ p+q+1) s)))
-              ⊗ₜ[k] b (fun t => g' ((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.natAdd (p+1)
-                i1)).succAbove (Fin.natAdd p t))))) := by
-    simp only [homogD, homogCup, LinearMap.coe_mk, AddHom.coe_mk]
-    rw [← Fin.sum_congr' _ (show (p+1)+(q+1) = p+q+2 by omega), Fin.sum_univ_add]
-  have hterm1eq : homogCup A B (p + 1) q (homogD A p a) b (fun i => g' (Fin.cast (by omega) i))
-      = (∑ i0 : Fin (p+1), (-1:k)^((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.castAdd (q+1)
-        i0)):ℕ) •
-            (a (fun s => g' ((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.castAdd (q+1)
-              i0)).succAbove (Fin.castLE (by omega : p+1 ≤ p+q+1) s)))
-              ⊗ₜ[k] b (fun t => g' ((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.castAdd (q+1)
-                i0)).succAbove (Fin.natAdd p t)))))
-        + ((-1:k)^((Fin.last (p+1)):ℕ) •
-            (a (fun l => g' (Fin.cast (by omega : (p+1)+q+1 = p+q+2) (Fin.castLE (by omega : p+2 ≤
-              (p+1)+q+1) ((Fin.last (p+1)).succAbove l))))
-              ⊗ₜ[k] b (fun t => g' (Fin.cast (by omega : (p+1)+q+1 = p+q+2) (Fin.natAdd (p+1)
-                t))))) := by
-    have hterm1 : homogCup A B (p+1) q (homogD A p a) b (fun i => g' (Fin.cast (by omega) i))
-        = ∑ i0 : Fin (p+2), (-1:k)^(i0:ℕ) •
-            (a (fun l => g' (Fin.cast (by omega : (p+1)+q+1 = p+q+2) (Fin.castLE (by omega : p+2 ≤
-              (p+1)+q+1) (i0.succAbove l))))
-              ⊗ₜ[k] b (fun t => g' (Fin.cast (by omega : (p+1)+q+1 = p+q+2) (Fin.natAdd (p+1) t))))
-                := by
-      simp only [homogCup, homogD, LinearMap.coe_mk, AddHom.coe_mk]
-      rw [TensorProduct.sum_tmul]
-      refine Finset.sum_congr rfl (fun i0 _ => ?_)
-      rw [TensorProduct.smul_tmul']
-    rw [hterm1, Fin.sum_univ_castSucc]
-    congr 1
-    refine Finset.sum_congr rfl (fun i0 _ => ?_)
-    have hsign : ((i0.castSucc : Fin (p+2)):ℕ) = ((Fin.cast (by omega : (p+1)+(q+1)=p+q+2)
-      (Fin.castAdd (q+1) i0)):ℕ) := by
-      simp [Fin.val_castSucc, Fin.val_cast, Fin.val_castAdd]
-    rw [hsign]
-    congr 2
-    · congr 1
-      funext l
-      congr 1
-      apply Fin.ext
-      -- BUMP (A.3-style): `simp only` now closes the goal outright.
-      simp only [val_succAbove, Fin.val_cast, Fin.val_castAdd, Fin.val_castLE, Fin.val_castSucc]
-    · congr 1
-      funext t
-      congr 1
-      apply Fin.ext
-      simp only [Fin.val_cast, Fin.val_castAdd, Fin.val_natAdd, val_succAbove]
-      have := i0.isLt; split_ifs <;> omega
-  have hterm2eq : (-1:k)^p • homogCup A B p (q + 1) a (homogD B q b) (fun i => g' (Fin.cast (by
-    omega) i))
-      = (((-1:k)^p * (-1:k)^((0:Fin (q+2)):ℕ)) •
-            (a (fun s => g' (Fin.cast (by omega : p+(q+1)+1 = p+q+2) (Fin.castLE (by omega : p+1 ≤
-              p+(q+1)+1) s)))
-              ⊗ₜ[k] b (fun l => g' (Fin.cast (by omega : p+(q+1)+1 = p+q+2) (Fin.natAdd p ((0:Fin
-                (q+2)).succAbove l))))))
-        + (∑ i1 : Fin (q+1), (-1:k)^((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.natAdd (p+1)
-          i1)):ℕ) •
-            (a (fun s => g' ((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.natAdd (p+1)
-              i1)).succAbove (Fin.castLE (by omega : p+1 ≤ p+q+1) s)))
-              ⊗ₜ[k] b (fun t => g' ((Fin.cast (by omega : (p+1)+(q+1)=p+q+2) (Fin.natAdd (p+1)
-                i1)).succAbove (Fin.natAdd p t))))) := by
-    have hterm2 : (-1:k)^p • homogCup A B p (q+1) a (homogD B q b) (fun i => g' (Fin.cast (by
-      omega) i))
-        = ∑ j0 : Fin (q+2), ((-1:k)^p * (-1:k)^(j0:ℕ)) •
-            (a (fun s => g' (Fin.cast (by omega : p+(q+1)+1 = p+q+2) (Fin.castLE (by omega : p+1 ≤
-              p+(q+1)+1) s)))
-              ⊗ₜ[k] b (fun l => g' (Fin.cast (by omega : p+(q+1)+1 = p+q+2) (Fin.natAdd p
-                (j0.succAbove l))))) := by
-      simp only [homogCup, homogD, LinearMap.coe_mk, AddHom.coe_mk]
-      rw [TensorProduct.tmul_sum, Finset.smul_sum]
-      refine Finset.sum_congr rfl (fun j0 _ => ?_)
-      rw [TensorProduct.tmul_smul, smul_smul]
-    rw [hterm2, Fin.sum_univ_succ]
-    congr 1
-    refine Finset.sum_congr rfl (fun i1 _ => ?_)
-    have hsign : (-1:k)^p * (-1:k)^((i1.succ : Fin (q+2)):ℕ) = (-1:k)^((Fin.cast (by omega :
-      (p+1)+(q+1)=p+q+2) (Fin.natAdd (p+1) i1)):ℕ) := by
-      rw [← pow_add]; congr 1
-      simp only [Fin.val_succ, Fin.val_cast, Fin.val_natAdd]; omega
-    rw [← hsign]
-    congr 2
-    · congr 1
-      funext s
-      congr 1
-      apply Fin.ext
-      have := s.isLt
-      simp only [val_succAbove, Fin.val_cast, Fin.val_natAdd, Fin.val_castLE]
-      split_ifs <;> omega
-    · congr 1
-      funext t
-      congr 1
-      apply Fin.ext
-      simp only [val_succAbove, Fin.val_cast, Fin.val_natAdd, Fin.val_succ]
-      split_ifs <;> omega
-  have hseam :
-      ((-1:k)^((Fin.last (p+1)):ℕ) •
-            (a (fun l => g' (Fin.cast (by omega : (p+1)+q+1 = p+q+2) (Fin.castLE (by omega : p+2 ≤
-              (p+1)+q+1) ((Fin.last (p+1)).succAbove l))))
-              ⊗ₜ[k] b (fun t => g' (Fin.cast (by omega : (p+1)+q+1 = p+q+2) (Fin.natAdd (p+1) t)))))
-        = - (((-1:k)^p * (-1:k)^((0:Fin (q+2)):ℕ)) •
-            (a (fun s => g' (Fin.cast (by omega : p+(q+1)+1 = p+q+2) (Fin.castLE (by omega : p+1 ≤
-              p+(q+1)+1) s)))
-              ⊗ₜ[k] b (fun l => g' (Fin.cast (by omega : p+(q+1)+1 = p+q+2) (Fin.natAdd p ((0:Fin
-                (q+2)).succAbove l)))))) := by
-    have hXa : (fun l => g' (Fin.cast (by omega : (p+1)+q+1 = p+q+2) (Fin.castLE (by omega : p+2 ≤
-      (p+1)+q+1) ((Fin.last (p+1)).succAbove l))))
-        = (fun s => g' (Fin.cast (by omega : p+(q+1)+1 = p+q+2) (Fin.castLE (by omega : p+1 ≤
-          p+(q+1)+1) s))) := by
-      funext l; congr 1; apply Fin.ext
-      have := l.isLt
-      simp only [val_succAbove, Fin.val_cast, Fin.val_castLE, Fin.val_last]
-      split_ifs; omega
-    have hXb : (fun t => g' (Fin.cast (by omega : (p+1)+q+1 = p+q+2) (Fin.natAdd (p+1) t)))
-        = (fun l => g' (Fin.cast (by omega : p+(q+1)+1 = p+q+2) (Fin.natAdd p ((0:Fin
-          (q+2)).succAbove l)))) := by
-      funext t; congr 1; apply Fin.ext
-      simp only [Fin.succAbove_zero, Fin.val_cast, Fin.val_natAdd, Fin.val_succ]; omega
-    rw [hXa, hXb, ← neg_smul]
-    congr 1
-    rw [Fin.val_last, Fin.val_zero, pow_zero, mul_one, pow_succ]
-    ring
-  rw [hLHS, hterm1eq, hterm2eq, hseam]
-  abel
+  have h := congrFun (homogCup_leibniz A B p q a b) g'
+  simpa using h
 
 /-- **Bridge (0a): the homogeneous differential kills `Ψ` of an inhomogeneous
 cocycle.**  Since `Ψ` is a chain map (`Psi_d`), `homogD ∘ Ψ = Ψ ∘ d`; for an
@@ -660,6 +536,18 @@ noncomputable def prismOFF (B : Rep k G) {N : ℕ} (w : (Fin (N + 2) → G) → 
       - ((-1 : k) ^ (i : ℕ) • w (fun l => prismD b g i (i.castSucc.succAbove l))
          + (-1 : k) ^ ((i : ℕ) + 1) • w (fun l => prismD b g i (i.succ.succAbove l))))
 
+-- PORT (PORT_STANDARD.md rule 7, proof of 75 lines).  Is the length necessary?  Largely: the
+-- content is the identification of the two near-diagonal faces of `prismD b g i` with the cut
+-- tuples `C_i` and `C_{i+1}` (`hL`, `hR`), after which `Finset.sum_range_sub'` telescopes in four
+-- lines.  `hL` and `hR` are each a `Fin`-index case split (below / above the hole) and are the
+-- only bulky part.  Is there a general lemma to extract, or a construction to fix?  `hL` and `hR`
+-- are the same computation at `i.castSucc` and `i.succ` and could be merged into one lemma
+-- `drop_j (prismD b g i) = C_m` parameterised by the hole, but the two `Fin (N+3)` arithmetic
+-- side conditions differ (`l < i` vs `l < i+1`), so the merged statement needs the hole *and* its
+-- value as parameters and saves nothing; `prismD` itself is already the minimal construction (it
+-- is now `@[implicit_reducible]`, which is what let the two `simp only [prismD]` steps stop being
+-- a seam).  Is the strategy suboptimal or circular?  No: it is a plain telescope, it does not use
+-- the cocycle hypothesis (that is `outerPrismTelescope`'s job), and nothing it cites depends on it.
 /-- **Diagonal telescope of the outer prism (x-free, purely combinatorial).**
 
 The alternating sum of the two near-diagonal cofaces (drops at positions `i` and

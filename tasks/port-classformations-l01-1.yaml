@@ -160,3 +160,15 @@ notes: |
   superset of port/cft's plus this task's `fixedRep`). Re-verified after the merge: full
   `lake build` green (3250 jobs) and `bash scripts/port-gate.sh` -> GATE PASS (6 changed files,
   0 linter warnings, statements preserved, hidden ours 0, declared ours 0).
+
+  2026-09-29 (session 6, revision): fifth merge race - again no Lean change. Merged `port/cft`
+  (84f0b7a55) into this branch; single conflict `tasks/sources/retirement_map.json`, in the
+  `fixedRep` entry: both sides had independently added a `fixedRep -> Rep.quotientToInvariants`
+  row (this task's, and port/cft's from the FiniteLayers clean-up) with different `files`/`sites`
+  counts and different justification prose. Same rename, same replacement, so resolved by keeping
+  ONE entry that carries BOTH justifications (TechDebt Part III §C4 table / commit 79319596f, plus
+  the FiniteLayers `abbrev` deletion evidence) and the union of the counts (3 files / 18 sites);
+  no other entry touched, file re-validated as JSON (140 entries). `dashboard/annotations.json`
+  auto-merged (both sides' entries kept). Re-verified after the merge: full `lake build` green
+  (3288 jobs) and `bash scripts/port-gate.sh` -> GATE PASS (6 changed files, 0 linter warnings,
+  statements preserved, hidden ours 0, declared ours 0).

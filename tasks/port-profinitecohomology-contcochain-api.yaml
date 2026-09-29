@@ -113,3 +113,14 @@ notes: |
     `scripts/port_gate_check.py` (sigdiff skips the source declaration of a retired name; prints
     every skip) and `dashboard/tools/seamcheck.py` (no `needs` truncation).  Other workers' gates can
     only get *stricter* from the second and *less noisy* from the first.
+  * Second merge race with `port/cft` (6a756e2d6): `port-classformations-l01-2` had landed its own
+    `sigdiff` retirement exemption (commit 34073a682: *skip the rename* when both `port-source` and
+    the ported module declare the name — the `fixedRep` homonym in
+    `CFT/ClassFormations/RelativeInflation.lean`).  The two exemptions are complementary and are now
+    composed in `cmd_sigdiff`: the rename is skipped for a homonym-declaring module, and, separately,
+    a *source declaration* of a retirement-map key is dropped **only when the ported module no
+    longer declares that name at all** (so a homonym's signature is still compared as usual).
+    Verified: `sigdiff port-source` is clean on ContinuousCochain.lean, ContinuousDelta.lean,
+    FiniteLayers.lean and ClassFormations/RelativeInflation.lean, printing one skip line each for
+    `cochainsMap_hom_congr` and `fixedRep`.
+

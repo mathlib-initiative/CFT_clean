@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResRightObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed: the 10 tags took CFT.ProfiniteCohomology.ContinuousInfResDiagram from 5 hidden + 4 declared `ours` seams to 1 hidden + 3 declared, all on definitions in already-landed modules",
+   "evidence": "lake build CFT.ProfiniteCohomology.ContinuousInfResDiagram → Build completed successfully; seamcheck hidden_needs_ours 5 → 1"
+  }
+ ],
+ "reason": "Transparent wrapper: `ModuleCat.of k (conjQuotientRepresentation …).invariants` — an object relabel.",
+ "task": "port-profinitecohomology-l01-2",
+ "date": "2026-09-30"
+}

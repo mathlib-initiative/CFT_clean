@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.conjCoeff",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (CFT/Foundations/ChangeOfGroup.lean:621): it is a transparent wrapper (`Rep.ofHom` of `A.ρ σ` as an intertwining map), so the tag is the right fix and would remove the seam outright",
+   "outcome": "not landable from a port contribution: the definition lives in an already-landed module whose content legitimately diverges from `port-source` (it was rebased/cleaned on main), so touching the file puts it into the gate's changed set and rule 5 (sigdiff vs port-source) fails on that pre-existing divergence",
+   "evidence": "python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/InflationRestriction.lean CFT/Foundations/ChangeOfGroup.lean CFT/Foundations/CohomologyGroupIso.lean CFT/ProfiniteCohomology/FiniteLayers.lean → 'PORT GATE FAIL: 52 statement(s) differ from port-source' (38 in InflationRestriction.lean, 10 in ChangeOfGroup.lean, 4 in FiniteLayers.lean) — pre-existing divergence of the landed files, triggered merely by editing them"
+  },
+  {
+   "fix": "repoint the consuming proof onto the definition's rfl API lemma (`compatResSymmHom_hom_toLinearMap`, `conjCoeff_hom_apply` exist; `fixedIncl`/`resToInvariantsHigher` have none)",
+   "outcome": "does not fire: the failing goals are equalities of `Rep.resMap`/`≫` composites applied to a vector (`⊢ ↑((Rep.Hom.hom (Rep.resMap _ (layerInfResCoeffIncl …) ≫ Rep.resMap _ (conjCoeff …) ≫ eqToHom _)).toLinearMap x) = …`), in which the `.hom.toLinearMap`-shaped API lemmas do not rewrite; `simp only [Rep.Hom.hom_comp, …, conjCoeff_hom_apply]` left all arguments unused",
+   "evidence": "lake build …ContinuousInfResDiagram with the simp attempt: 'Unknown constant `Rep.Hom.hom_comp`' and 3× 'This simp argument is unused' on the remaining lemmas; trace_state output recorded in the task notes"
+  }
+ ],
+ "reason": "The seam is not intrinsic — one `@[implicit_reducible]` tag on this wrapper removes it — but the gate as configured rejects any edit to the already-landed file it lives in (rule 5 sigdiff vs port-source on a file that diverged before the port started). Consumers are therefore declared with `cause: construction`. Follow-up: task port-profinitecohomology-l01-2-2 (tag the four wrappers in one contribution that the reviewer exempts from sigdiff, or teach the gate to sigdiff only files the contribution ports).",
+ "task": "port-profinitecohomology-l01-2",
+ "date": "2026-09-30"
+}

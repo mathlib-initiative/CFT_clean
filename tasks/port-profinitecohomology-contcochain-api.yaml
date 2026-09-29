@@ -14,7 +14,7 @@ description: |
 
   While porting `cts_delta` the load-bearing definitions were
   `CFT.ProfiniteCohomology.contCochainPost`, `contCochainSubmodule` and `IsContinuousCochain`
-  (see `dashboard/definitions.json`, verdict `api-lemma` for all three). The fix is two `rfl`-API lemmas:
+  (see `dashboard/definitions/CFT.ProfiniteCohomology.*.json`, verdict `api-lemma` for all three). The fix is two `rfl`-API lemmas:
 
       theorem contCochainPost_val (f : M ⟶ N) (n : ℕ) (x : contCochainSubmodule M n) :
           (contCochainPost f n x).val = f.hom ∘ x.val := rfl

@@ -70,7 +70,7 @@ notes: |
     replacing the `simpa [contCochainPost, …]` delta-unfolding and the direct destructuring/building of
     submodule membership. Result: hidden `ours` = 0, `cts_delta` now needs only convention constants
     (`Function.Exact`, `Set.range`, `Function.Injective`, `Function.Surjective`). No `set_option` marker
-    and no annotation needed. Verdicts recorded in `dashboard/definitions.json` (`api-lemma` ×3).
+    and no annotation needed. Verdicts recorded as `dashboard/definitions/CFT.ProfiniteCohomology.{IsContinuousCochain,contCochainSubmodule,contCochainPost}.json` (`api-lemma` ×3).
   * The lemmas are private copies because their home,
     `CFT/ProfiniteCohomology/ContinuousCochain.lean`, is already landed with **11 pre-existing hidden
     `ours` seams**: editing it makes it a gate-changed file and fails the gate on those. Follow-up task

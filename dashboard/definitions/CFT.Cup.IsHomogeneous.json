@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.IsHomogeneous",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seams on this definition cleared; module and full `lake build` green",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+  }
+ ],
+ "reason": "Load-bearing for `Phi_homogD`, `Psi_Phi`; a Prop-valued abbreviation for the equivariance `∀ τ g, f (τ • g) = A.ρ τ (f g)`, whose only use is to be unfolded by consumers.",
+ "wrapper": "Prop-valued abbreviation for a ∀-statement",
+ "task": "port-cup-l01-1",
+ "date": "2026-09-29"
+}

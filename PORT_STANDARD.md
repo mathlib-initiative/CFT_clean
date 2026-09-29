@@ -121,8 +121,10 @@ of the following holds. Rules 1–6 are machine-checked in the merge worktree; 7
    seam gets **the same attempt: at most 25 tool calls within one worker session** — tag it
    `@[implicit_reducible]` if it is a transparent wrapper and rebuild its dependents, or give it the
    API lemma(s) consumers should use and repoint the failing proofs, or a small restructure of the
-   definition. The outcome is written **once**, in `dashboard/definitions.json`:
-   `{"<def>": {"verdict": "tagged"|"api-lemma"|"restructured"|"difficult", "tried": [{"fix", "outcome",
+   definition. The outcome is written **once**, as `dashboard/definitions/<Fully.Qualified.Name>.json` — one file per
+   definition, so parallel chunks never edit the same file (the shared `dashboard/definitions.json` caused
+   merge races on the first evening and is legacy, still read):
+   `{"definition": "<def>", "verdict": "tagged"|"api-lemma"|"restructured"|"difficult", "tried": [{"fix", "outcome",
    "evidence"}], "reason", "task", "date"}}`. A `difficult` verdict must list what was tried, what
    broke (build error text, `with_implicit` test), and why the seam is intrinsic. Every later seam on
    that definition cites the verdict and moves on — no repeated spend, no per-theorem budget, no

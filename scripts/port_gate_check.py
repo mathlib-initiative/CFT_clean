@@ -68,6 +68,16 @@ def public_home(name: str, exclude: str) -> str | None:
         if declares_public(p.read_text(encoding="utf-8", errors="ignore"), name): return rel
     return None
 
+def verbatim_home(sig: str, name: str, exclude: str) -> str | None:
+    """The first CFT module other than `exclude` that declares `name` publicly with the
+    byte-identical normalised signature `sig`, if any (i.e. the declaration MOVED there)."""
+    for p in sorted((REPO / "CFT").rglob("*.lean")):
+        rel = p.relative_to(REPO).as_posix()
+        if rel == exclude: continue
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        if declares_public(text, name) and sig in sig_set(text): return rel
+    return None
+
 def declares(src: str, name: str) -> bool:
     """Does `src` declare `name` (or its last dotted component) as a top-level declaration?"""
     short = name.split(".")[-1]
@@ -156,6 +166,25 @@ def cmd_sigdiff(ref, files):
                 gone.remove(s)
                 print(f"   ({f}: skipping the removed private helper `{nm.group(1)}` — "
                       f"now declared publicly in {home})")
+        # A declaration that MOVED *verbatim* to another CFT module is not a statement change:
+        # the library still states exactly the same thing, under the same name, from another
+        # (here: earlier) module.  Narrow on purpose: the removal is excused only when some
+        # other CFT module declares the same name publicly AND its normalised signature is
+        # byte-identical to the one removed here, so nothing can be weakened, re-hypothesised
+        # or dropped by the move; the destination is printed so a reviewer can check it.
+        # Case that needs this: the `rfl`-API lemmas `fixedIncl_hom_toLinearMap` /
+        # `resFunctor_map_fixedIncl_hom_toLinearMap` (this repository's own API, absent from
+        # `port-source`), moved from CFT/ProfiniteCohomology/ContinuousCochain.lean next to the
+        # definition they unfold, in CFT/ProfiniteCohomology/FiniteLayers.lean, together with
+        # the `@[implicit_reducible]` tag on `fixedIncl` (PORT_STANDARD.md §5: the tag goes in
+        # the defining module; task port-profinitecohomology-contcochain-api-1).
+        for s in list(gone):
+            nm = SIG_NAME.match(s)
+            home = verbatim_home(s, nm.group(1), f) if nm else None
+            if home:
+                gone.remove(s)
+                print(f"   ({f}: skipping the removed `{nm.group(1)}` — moved verbatim, same "
+                      f"signature, to {home})")
         if gone:
             total += len(gone)
             print(f"   {f}: {len(gone)} signature(s) changed or removed vs {ref} (modulo retirement map):")

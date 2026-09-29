@@ -81,3 +81,20 @@ notes: |
   `tagged`, and the other two get a second `tried[]` entry recording that the tag also works.
   The FunctorLimit seams can alternatively be removed by the same rfl-API route (no tag, no edit to
   the landed modules) — try that first, it is cheaper than the sigdiff/seam cleanup described above.
+
+  2026-09-30 (port-profinitecohomology-contcochain-api-1): **`IsDiscrete` is done** — it now carries
+  `@[implicit_reducible]` in `CFT/ProfiniteCohomology/FiniteLayers.lean` (together with `fixedIncl`),
+  and `dashboard/definitions/CFT.ProfiniteCohomology.{IsDiscrete,fixedIncl}.json` read verdict
+  `tagged`. Do not re-spend the budget on them; the remaining wrappers for this task are
+  `contCochain` and `contCochainComplex` (and the second `tried[]` entries for
+  `contCochainSubmodule` / `IsContinuousCochain`). Also note:
+    * both sigdiff obstacles of the two modules are gone — `port_gate_check.py sigdiff` skips the
+      source declaration of a retirement-map key (`fixedRep`, `cochainsMap_hom_congr`) and, since
+      this task, also a declaration that moved *verbatim* (same normalised signature) to another CFT
+      module; `@[implicit_reducible]` was never a signature change (attributes are normalised away);
+    * `FiniteLayers.lean` and `ContinuousCochain.lean` both pass the full gate today with 0 hidden
+      `ours` seams (`bash scripts/port-gate.sh` -> GATE PASS, 2026-09-30);
+    * `FunctorLimit::exists_kappaComponent_preimage` no longer needs `IsDiscrete` (nor
+      `contCochain`/`contCochainComplex`): its residual `ours` is
+      `['CFT.ProfiniteCohomology.contCochainSubmodule', 'CFT.ProfiniteCohomology.IsContinuousCochain']`,
+      so that annotation's `needs` list can be trimmed when the remaining tags land.

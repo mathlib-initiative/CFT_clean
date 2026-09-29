@@ -126,3 +126,17 @@ notes: |
     FULL load-bearing sets seamcheck reports (9 constants for
     `CFT.Cup.DiagonalBasis::upstream::termIso_conj_d_single`, 12 for
     `CFT.Foundations.RestrictedStandardComplex::upstream::ofMulAction_asModule_free_finite`).
+
+  2026-09-30 (session 3, merge-race revision). No Lean change. `git merge port/cft` conflicted only
+  in `scripts/port_gate_check.py`: both sides had rewritten `cmd_sigdiff`. Resolved by keeping BOTH
+  behaviours — this branch's "a file that exists at the integration baseline is judged against the
+  baseline, its `port-source` delta printed as informational `~` lines" (now factored into a local
+  `source_sigs` helper), and `port/cft`'s two exemptions (skip the source declaration of a
+  retirement-map name unless the ported module declares a homonym; skip a removed `private` helper
+  that is now declared publicly in another CFT module). The retirement-map rewrite with the homonym
+  guard is used in both the baseline and the port-source branch. `port/cft` meanwhile also splits
+  the changed files in `scripts/port-gate.sh` (new files → `port-source`, pre-existing → `$BASE`);
+  that is the same policy as `PORT_GATE_BASE`, the two agree (with `ref` = base, both code paths
+  compare base vs worktree), and a comment in `cmd_sigdiff` now records this.
+  Re-verified after the merge: full `lake build` green (3530 jobs), `bash scripts/port-gate.sh` →
+  GATE PASS (5 changed files, hidden ours 0, declared ours 0).

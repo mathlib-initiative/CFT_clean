@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l01-3
 title: "Port 1 ClassFormations module(s), import level 1, slab 1: SnakeInputDeltaContinuity"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,31 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29 (session 1, port-classformations-l01-3): DONE. `CFT/ClassFormations/SnakeInputDeltaContinuity.lean`
+  ported from `port-source` and gate-clean (GATE PASS; full `lake build` green).
+  * Retired names: none — the module imports only Mathlib, and no name in
+    `tasks/sources/RETIREMENT_MAP.md` occurs in it. Statement of the single theorem
+    `moduleCat_snakeInput_δ_continuous` is byte-identical to `port-source` (sigdiff OK).
+  * Warning hygiene (§12): `letI`/`haveI` on Prop goals → `let`/`have` (14 sites);
+    deprecated `Set.mem_setOf_eq` → `Set.mem_ofPred_eq` (2 sites). 0 warnings now.
+  * No file-level `set_option`/`attribute` in the source, none added. No `erw` anywhere.
+  * Seams: the proof originally failed the `.implicit` check needing
+    `{Function.Exact, Equiv.ofLeftInverse, Equiv.ofInjective, Continuous.homeoOfEquivCompactToT2,
+    Function.Surjective}` — all Mathlib, so `upstream`, nothing budgeted. Removed the three
+    non-convention ones instead of annotating, by rebuilding the lift `x₁` on Mathlib's API:
+    `hf_emb := (hL₂f_cont.isClosedEmbedding hL₂f_inj).isEmbedding`, `choose x₁ hx₁_spec using
+    fun p => Set.mem_range.mp (hmem p)`, `rw [hf_emb.continuous_iff]` — replacing the hand-built
+    `Equiv.ofInjective` + `Continuous.homeoOfEquivCompactToT2` block (~35 lines → 6). Residual
+    load-bearing set is now `{Function.Exact, Function.Surjective}`, both in
+    `dashboard/convention.json` → Mathlib-convention, no annotation needed.
+    (Intermediate step, kept in the history only: `Continuous.toEquiv_homeoOfEquivCompactToT2` +
+    `Equiv.apply_ofInjective_symm` + `Equiv.ofInjective_apply` also remove those seams if anyone
+    needs the homeomorph route back.)
+  * `dashboard/definitions.json` / `annotations.json` untouched: no `CFT.*` definition is
+    load-bearing for this module.
+  * One `change` in `hq_surj` replaced by `rw [hP, Set.mem_ofPred_eq]`.
+  * Long proof: one tactic proof, ~80 lines. The three questions are answered in a comment
+    above the theorem; the answer to question 2 was acted on (the closed-embedding extraction
+    above). Length is dominated by installing the twelve `@`-explicit topology hypotheses as
+    local instances, which the statement (fixed by the port) forces.

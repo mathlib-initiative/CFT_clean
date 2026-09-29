@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.truncHomTerm",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in `CFT/ProfiniteCohomology/Deflation.lean` (`ModuleCat.of k (negTerm k G (n+2) ⟶ A)`): a `ModuleCat.of` of a known hom-module, no data of its own.",
+   "outcome": "Tagged; `lake build CFT.ProfiniteCohomology.HomologyDualityTermIso` green with no other change. `truncHomTermIso_hom_apply` (`(truncHomTermIso A n).hom f = truncHomTermLEquiv A n f := rfl`, which had to read the carrier of `truncHomTerm A n` as `negTerm k G (n+2) ⟶ A`) now typechecks at `.implicit` transparency, and the whole module is seam-free.",
+   "evidence": "seamcheck before: CFT.ProfiniteCohomology.HomologyDualityTermIso hidden_needs_ours 1, `truncHomTermIso_hom_apply` needs ['CFT.ProfiniteCohomology.truncHomTerm'] (.lake/audit.json); after: checked 4, fail 0 (.lake/fix.json)."
+  }
+ ],
+ "reason": "Transparent wrapper (`ModuleCat.of` of a hom-module): consumers have to see the carrier to state anything about elements of `truncHomTerm A n`, so no API lemma can hide it.",
+ "task": "port-profinitecohomology-contcochain-api-2",
+ "date": "2026-09-30"
+}

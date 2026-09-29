@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerResCoeff",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] layerResCoeff` in `CFT/ClassFormations/AxiomsSubstrate.lean`. Transparent wrapper: `Rep.ofHom ⟨Submodule.inclusion (layerCoeff_invariants_le …), fun g => QuotientGroup.induction_on g fun _ => rfl⟩` — the identity on vectors, exactly the shape of the already-tagged sibling `layerCorCoeff`.",
+   "outcome": "Tagged; `lake build CFT.ClassFormations.AxiomsSubstrate` green. It was the last `CFT.*` definition load-bearing in the declared seam `layerCor_comp_layerRes`, whose annotation (`CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes`, cause `upstream`, needs `MonoidHom.ofInjective`) already claimed the whole wrapper family was tagged; the tag makes that annotation true.",
+   "evidence": "seamcheck before: `layerCor_comp_layerRes` (declared) needs ['CFT.ClassFormations.layerResCoeff'] (.lake/audit.json); after: CFT.ClassFormations.AxiomsSubstrate fail 7, fail_declared 1, no fail with a non-empty `ours` list (.lake/two.json)."
+  }
+ ],
+ "reason": "Transparent wrapper (`Rep.ofHom` of a `Submodule.inclusion`, identity on vectors), sibling of the tagged `layerCorCoeff`; the consumer's residual seam is Mathlib's `MonoidHom.ofInjective` (see the annotation).",
+ "task": "port-profinitecohomology-contcochain-api-2",
+ "date": "2026-09-30"
+}

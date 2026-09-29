@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coeffNorm",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in `CFT/ProfiniteCohomology/Deflation.lean` (`Rep.ofHom { toLinearMap := Coinvariants.lift _ (normToInvariants A U) _, isIntertwining' := _ }`): the only datum is the `Coinvariants.lift` of the already-tagged `normToInvariants`, the second field is a proof.",
+   "outcome": "Tagged together with `normToInvariants`; `lake build CFT.ProfiniteCohomology.HomologyMackeyDeflationBase` green, `deflationHomology_H0Iso_base` now needs no `CFT.*` definition.",
+   "evidence": "Same run as the `normToInvariants` record: .lake/audit.json (before) vs .lake/fix.json (after). The consumer-side alternative via the existing `@[simp] coeffNorm_hom_apply_mk` is impossible here because the folded statement `deflationHomology_as_map` is only type-correct at default transparency (error quoted in the `normToInvariants` record)."
+  }
+ ],
+ "reason": "Transparent wrapper (`Rep.ofHom` of a `Coinvariants.lift`); its value API (`coeffNorm_hom_apply_mk`) exists but cannot be reached from the consumer whose goal is not type-correct at `implicit` transparency, so the tag is the fix.",
+ "task": "port-profinitecohomology-contcochain-api-2",
+ "date": "2026-09-30"
+}

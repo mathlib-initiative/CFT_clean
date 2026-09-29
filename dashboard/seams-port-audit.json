@@ -1,0 +1,754 @@
+{
+ "_comment": "Re-audit of the 59 modules the port landed while dashboard/tools/seamcheck.py still serialised only `needs[:12]` (task port-profinitecohomology-contcochain-api-2). Full `needs` lists; `hidden_needs_ours` is 0 for every module after the fixes of that task. Rows below list every FAIL whose load-bearing set contains a `CFT.*` definition (all of them declared, all with a ledger verdict except the `completeStandardComplex` family of CFT.Cup.termIso_d_seam, owned by task port-cup-l01-1-1).",
+ "date": "2026-09-30",
+ "task": "port-profinitecohomology-contcochain-api-2",
+ "summary": {
+  "modules": 59,
+  "lines": 15903,
+  "checked": 421,
+  "ok": 282,
+  "fail": 139,
+  "hb_timeout": 0,
+  "fail_declared": 32,
+  "fail_hidden": 107,
+  "fail_default_fail": 2,
+  "hidden_needs_ours": 0,
+  "hidden_needs_upstream_only": 107,
+  "hidden_needs_none_recorded": 0,
+  "fail_rate": 0.3302,
+  "not_captured": 6,
+  "hidden_per_100_lines": 0.673,
+  "check_ms_total": 3331,
+  "timed_out": 0,
+  "script_errors": 0,
+  "top_unfolded_consts": [
+   [
+    "Quotient.mk",
+    21
+   ],
+   [
+    "MonoidHom.mk'",
+    17
+   ],
+   [
+    "Function.Injective",
+    17
+   ],
+   [
+    "QuotientGroup.mk'",
+    15
+   ],
+   [
+    "Rep.ihom",
+    14
+   ],
+   [
+    "LinearMap.codRestrict",
+    14
+   ],
+   [
+    "Submodule.subtype",
+    14
+   ],
+   [
+    "Quotient.liftOn'",
+    13
+   ],
+   [
+    "Con.liftOn",
+    12
+   ],
+   [
+    "Set.range",
+    12
+   ],
+   [
+    "Function.Surjective",
+    12
+   ],
+   [
+    "Set.Subset",
+    9
+   ],
+   [
+    "Subgroup.subtype",
+    9
+   ],
+   [
+    "CategoryTheory.MonoidalClosed.internalHom",
+    9
+   ],
+   [
+    "Representation.invariants",
+    8
+   ],
+   [
+    "CategoryTheory.ihom",
+    8
+   ],
+   [
+    "QuotientGroup.lift",
+    7
+   ],
+   [
+    "Con.lift",
+    7
+   ],
+   [
+    "Representation.IntertwiningMap.comp",
+    7
+   ],
+   [
+    "Representation.ofQuotient",
+    6
+   ],
+   [
+    "classifyingSpaceUniversalCover",
+    6
+   ],
+   [
+    "Quot.map",
+    6
+   ],
+   [
+    "Quotient.map'",
+    6
+   ],
+   [
+    "LinearMap.restrict",
+    5
+   ],
+   [
+    "LinearMap.domRestrict",
+    5
+   ],
+   [
+    "LinearMap.mk₂'ₛₗ",
+    5
+   ],
+   [
+    "Eq.mpr",
+    5
+   ],
+   [
+    "Rep.standardComplex",
+    5
+   ],
+   [
+    "MonoidAlgebra.single",
+    5
+   ],
+   [
+    "LinearEquiv.trans",
+    5
+   ]
+  ]
+ },
+ "modules": {
+  "CFT.ClassFormations.AxiomsSubstrate": {
+   "lines": 534,
+   "checked": 16,
+   "ok": 9,
+   "fail": 7,
+   "fail_declared": 1,
+   "fail_hidden": 6,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.DeflationChainsTerm": {
+   "lines": 178,
+   "checked": 2,
+   "ok": 1,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.EquivariantTorsionFreeSES": {
+   "lines": 234,
+   "checked": 13,
+   "ok": 12,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.LevelCompact": {
+   "lines": 135,
+   "checked": 9,
+   "ok": 9,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.PontryaginSeparation": {
+   "lines": 66,
+   "checked": 1,
+   "ok": 1,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.ProfiniteInverseLimit": {
+   "lines": 104,
+   "checked": 0,
+   "ok": 0,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.ProfinitePSylow": {
+   "lines": 666,
+   "checked": 13,
+   "ok": 7,
+   "fail": 6,
+   "fail_declared": 1,
+   "fail_hidden": 5,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.ProfiniteSurjectionSection": {
+   "lines": 98,
+   "checked": 1,
+   "ok": 1,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.ReciprocityLayerTransport": {
+   "lines": 149,
+   "checked": 4,
+   "ok": 1,
+   "fail": 3,
+   "fail_declared": 0,
+   "fail_hidden": 3,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.RelativeInflation": {
+   "lines": 209,
+   "checked": 2,
+   "ok": 1,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.RelativeTNCoeffId": {
+   "lines": 209,
+   "checked": 6,
+   "ok": 2,
+   "fail": 4,
+   "fail_declared": 3,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.RelativeTNCoinduced": {
+   "lines": 136,
+   "checked": 4,
+   "ok": 3,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.RelativeTNSyzygy": {
+   "lines": 361,
+   "checked": 13,
+   "ok": 10,
+   "fail": 3,
+   "fail_declared": 0,
+   "fail_hidden": 3,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.SnakeInputDeltaContinuity": {
+   "lines": 206,
+   "checked": 1,
+   "ok": 0,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ClassFormations.UniversalNorms": {
+   "lines": 188,
+   "checked": 4,
+   "ok": 2,
+   "fail": 2,
+   "fail_declared": 0,
+   "fail_hidden": 2,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cup.Basic": {
+   "lines": 441,
+   "checked": 8,
+   "ok": 5,
+   "fail": 3,
+   "fail_declared": 0,
+   "fail_hidden": 3,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cup.DiagonalBasis": {
+   "lines": 548,
+   "checked": 15,
+   "ok": 13,
+   "fail": 2,
+   "fail_declared": 1,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cup.DiagonalDifferential": {
+   "lines": 227,
+   "checked": 3,
+   "ok": 1,
+   "fail": 2,
+   "fail_declared": 2,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cup.DiagonalDifferentialPos": {
+   "lines": 92,
+   "checked": 2,
+   "ok": 1,
+   "fail": 1,
+   "fail_declared": 1,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cup.DiagonalDifferentialSeam": {
+   "lines": 152,
+   "checked": 2,
+   "ok": 1,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cup.DiagonalPlusMinus": {
+   "lines": 216,
+   "checked": 5,
+   "ok": 5,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cup.Properties": {
+   "lines": 346,
+   "checked": 8,
+   "ok": 5,
+   "fail": 3,
+   "fail_declared": 0,
+   "fail_hidden": 3,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cup.TateExplicitHomog": {
+   "lines": 692,
+   "checked": 11,
+   "ok": 8,
+   "fail": 3,
+   "fail_declared": 0,
+   "fail_hidden": 3,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cup.TateNegOneExt": {
+   "lines": 115,
+   "checked": 2,
+   "ok": 1,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cyclic.Augmentation": {
+   "lines": 152,
+   "checked": 5,
+   "ok": 4,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Cyclic.Herbrand": {
+   "lines": 198,
+   "checked": 1,
+   "ok": 1,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Duality.HomRep": {
+   "lines": 36,
+   "checked": 0,
+   "ok": 0,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Duality.PrimaryComponentExtension": {
+   "lines": 201,
+   "checked": 7,
+   "ok": 4,
+   "fail": 3,
+   "fail_declared": 0,
+   "fail_hidden": 3,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Duality.PrimeToPTorsionVanish": {
+   "lines": 72,
+   "checked": 0,
+   "ok": 0,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Duality.TateNegHomologyIsoSc": {
+   "lines": 224,
+   "checked": 1,
+   "ok": 1,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Duality.TorsionTensorPadic": {
+   "lines": 324,
+   "checked": 6,
+   "ok": 3,
+   "fail": 3,
+   "fail_declared": 0,
+   "fail_hidden": 3,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Foundations.CoindHomTensorIndDuality": {
+   "lines": 332,
+   "checked": 6,
+   "ok": 3,
+   "fail": 3,
+   "fail_declared": 2,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Foundations.DualHomChainsFreeDuality": {
+   "lines": 178,
+   "checked": 6,
+   "ok": 2,
+   "fail": 4,
+   "fail_declared": 2,
+   "fail_hidden": 2,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Foundations.DualStandardComplex": {
+   "lines": 281,
+   "checked": 9,
+   "ok": 8,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Foundations.FreeDualTranspose": {
+   "lines": 262,
+   "checked": 14,
+   "ok": 7,
+   "fail": 7,
+   "fail_declared": 2,
+   "fail_hidden": 5,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Foundations.FreeTensorHomDualityNaturality": {
+   "lines": 398,
+   "checked": 13,
+   "ok": 8,
+   "fail": 5,
+   "fail_declared": 2,
+   "fail_hidden": 3,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.Abelianization": {
+   "lines": 585,
+   "checked": 27,
+   "ok": 18,
+   "fail": 9,
+   "fail_declared": 1,
+   "fail_hidden": 8,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.AdditiveColimitDescent": {
+   "lines": 148,
+   "checked": 7,
+   "ok": 5,
+   "fail": 2,
+   "fail_declared": 0,
+   "fail_hidden": 2,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.BilinearColimitDescent": {
+   "lines": 215,
+   "checked": 7,
+   "ok": 6,
+   "fail": 1,
+   "fail_declared": 1,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.CharacterDual": {
+   "lines": 103,
+   "checked": 2,
+   "ok": 2,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.ClosedSubgroupCofinal": {
+   "lines": 129,
+   "checked": 4,
+   "ok": 2,
+   "fail": 2,
+   "fail_declared": 0,
+   "fail_hidden": 2,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.CompactBoundedExponent": {
+   "lines": 102,
+   "checked": 2,
+   "ok": 1,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.ContinuousCochain": {
+   "lines": 1088,
+   "checked": 30,
+   "ok": 17,
+   "fail": 13,
+   "fail_declared": 4,
+   "fail_hidden": 9,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.FilteredColimitExact": {
+   "lines": 92,
+   "checked": 2,
+   "ok": 2,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.FunctorLimit": {
+   "lines": 999,
+   "checked": 41,
+   "ok": 35,
+   "fail": 6,
+   "fail_declared": 4,
+   "fail_hidden": 2,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.HomologyBarResolutionBridge": {
+   "lines": 532,
+   "checked": 14,
+   "ok": 7,
+   "fail": 7,
+   "fail_declared": 0,
+   "fail_hidden": 7,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.HomologyDualityTermIso": {
+   "lines": 129,
+   "checked": 4,
+   "ok": 4,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.HomologyIndIsoBaseNormalForm": {
+   "lines": 96,
+   "checked": 0,
+   "ok": 0,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.HomologyMackeyDeflationBase": {
+   "lines": 99,
+   "checked": 1,
+   "ok": 0,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.ModuleColimit": {
+   "lines": 221,
+   "checked": 8,
+   "ok": 6,
+   "fail": 2,
+   "fail_declared": 0,
+   "fail_hidden": 2,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.NestedInvariants": {
+   "lines": 155,
+   "checked": 7,
+   "ok": 4,
+   "fail": 3,
+   "fail_declared": 1,
+   "fail_hidden": 2,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.NormSnake": {
+   "lines": 315,
+   "checked": 10,
+   "ok": 7,
+   "fail": 3,
+   "fail_declared": 0,
+   "fail_hidden": 3,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.PadicKrull": {
+   "lines": 104,
+   "checked": 2,
+   "ok": 2,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.PadicUnitAbsorption": {
+   "lines": 68,
+   "checked": 2,
+   "ok": 1,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCohomology.ProfiniteQuotientSection": {
+   "lines": 1056,
+   "checked": 22,
+   "ok": 12,
+   "fail": 10,
+   "fail_declared": 4,
+   "fail_hidden": 6,
+   "hidden_needs_ours": 0
+  },
+  "CFT.ProfiniteCup.ContinuousDelta": {
+   "lines": 163,
+   "checked": 1,
+   "ok": 0,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Triviality.Basic": {
+   "lines": 151,
+   "checked": 1,
+   "ok": 1,
+   "fail": 0,
+   "fail_declared": 0,
+   "fail_hidden": 0,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Triviality.IhomInvariants": {
+   "lines": 67,
+   "checked": 2,
+   "ok": 1,
+   "fail": 1,
+   "fail_declared": 0,
+   "fail_hidden": 1,
+   "hidden_needs_ours": 0
+  },
+  "CFT.Triviality.SubmoduleFreePID": {
+   "lines": 326,
+   "checked": 12,
+   "ok": 9,
+   "fail": 3,
+   "fail_declared": 0,
+   "fail_hidden": 3,
+   "hidden_needs_ours": 0
+  }
+ },
+ "ours_rows": [
+  {
+   "module": "CFT.Cup.DiagonalBasis",
+   "decl": "CFT.Cup.termIso_conj_d_single",
+   "declared": true,
+   "needs_ours": [
+    "CFT.Foundations.completeStandardComplex"
+   ]
+  },
+  {
+   "module": "CFT.Cup.DiagonalDifferential",
+   "decl": "CFT.Cup.termIso_d_seam",
+   "declared": true,
+   "needs_ours": [
+    "CFT.Foundations.completeStandardComplexConnectData",
+    "CFT.Foundations.completeStandardComplex",
+    "CFT.Foundations.completeSeamTensor",
+    "CFT.Foundations.completeCoseam",
+    "CFT.Foundations.dualStandardComplex_xIso",
+    "CFT.Foundations.completeSeam",
+    "CFT.Foundations.completeAugmentation"
+   ]
+  },
+  {
+   "module": "CFT.Cup.DiagonalDifferential",
+   "decl": "CFT.Cup.termIso_d_ofNat",
+   "declared": true,
+   "needs_ours": [
+    "CFT.Foundations.completeStandardComplex"
+   ]
+  },
+  {
+   "module": "CFT.Cup.DiagonalDifferentialPos",
+   "decl": "CFT.Cup.termIso_conj_d_pos",
+   "declared": true,
+   "needs_ours": [
+    "CFT.Foundations.completeStandardComplex"
+   ]
+  },
+  {
+   "module": "CFT.Foundations.DualHomChainsFreeDuality",
+   "decl": "CFT.Foundations.diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual",
+   "declared": true,
+   "needs_ours": [
+    "CFT.Foundations.ihomPrecomp"
+   ]
+  },
+  {
+   "module": "CFT.Foundations.FreeTensorHomDualityNaturality",
+   "decl": "CFT.Foundations.freeTensorHomDuality_naturality",
+   "declared": true,
+   "needs_ours": [
+    "CFT.Foundations.ihomPrecomp"
+   ]
+  },
+  {
+   "module": "CFT.ProfiniteCohomology.BilinearColimitDescent",
+   "decl": "CFT.ProfiniteCohomology.BilinearColimitDescent.bilinDescFun_eq",
+   "declared": true,
+   "needs_ours": [
+    "CFT.ProfiniteCohomology.BilinearColimitDescent.bilinDescFun"
+   ]
+  },
+  {
+   "module": "CFT.ProfiniteCohomology.FunctorLimit",
+   "decl": "CFT.ProfiniteCohomology.CofilteredSystem.exists_kappaComponent_preimage",
+   "declared": true,
+   "needs_ours": [
+    "CFT.ProfiniteCohomology.IsDiscrete",
+    "CFT.ProfiniteCohomology.contCochainSubmodule",
+    "CFT.ProfiniteCohomology.IsContinuousCochain"
+   ]
+  }
+ ]
+}

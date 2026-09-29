@@ -128,7 +128,10 @@ lemma rho_comp_normEndo (g : G) (x : A.V) :
     congr 2
     group
 
+-- Transparent wrapper (`LinearMap.codRestrict` of the known map `normEndo A U`, no data of its
+-- own): tagged so consumers need no defeq marker; the value API is `normToInvariants_coe`.
 /-- The coefficient norm as a linear map `A → A^U`. -/
+@[implicit_reducible]
 noncomputable def normToInvariants :
     A.V →ₗ[k] invariants (A.ρ.comp U.subtype) :=
   LinearMap.codRestrict _ (normEndo A U) (normEndo_mem_invariants A U)
@@ -141,6 +144,9 @@ morphism of representations of `G/U`. The general layer form `N_{U/V} :
 (A^V)_{U/V} → A^U` is this applied to `A := Rep.quotientToInvariants A V` (`U := U/V`), using
 `(A^V)^{U/V} = A^U`. -/
 -- blueprint.tex profinite-cohom:deflation (clause (i): coefficient norm N_U : A_U → A^U)
+-- Transparent wrapper (`Rep.ofHom` of `Coinvariants.lift _ (normToInvariants A U) _`: the only
+-- datum is that lift, the second field is a proof): tagged, value API `coeffNorm_hom_apply_mk`.
+@[implicit_reducible]
 noncomputable def coeffNorm :
     quotientToCoinvariants A U ⟶ Rep.quotientToInvariants A U :=
   Rep.ofHom
@@ -966,6 +972,9 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
 /-- Degree-`n` term of `τ_{≤-2} Hom_G(X•, A)`: the `k`-module
 `Hom_{Rep k G}(X_{-(n+2)}, A) = Hom_{Rep k G}(negTerm k G (n+2), A)`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (τ_{≤-2} Hom_G(X•,A), term in degree -(n+2))
+-- Transparent wrapper (`ModuleCat.of k` of the hom-module `negTerm k G (n+2) ⟶ A`, no data
+-- of its own): tagged so consumers can see the carrier without a defeq marker.
+@[implicit_reducible]
 noncomputable def truncHomTerm (n : ℕ) : ModuleCat.{u} k :=
   ModuleCat.of k (negTerm k G (n + 2) ⟶ A)
 

@@ -125,3 +125,41 @@ notes: |
   `dashboard/definitions.json` (shared ledger) left byte-identical to the merge base - all verdicts
   live in per-definition files; `tasks/sources/retirement_map.json` diff is exactly the one new
   entry (the ascii-escaping of the rest of the file was reverted to avoid merge races).
+
+  ## Revision session 2026-09-30 (dirty-entrypoint return + merge of port/cft)
+  Nothing was wrong with the Lean: the worktree was returned because the *entrypoint* checkout
+  (`/home/edison/workspace/CFT_clean`) carried an uncommitted `dashboard/tools/seamcheck.py`
+  patch.  It was not part of this contribution and is now parked in the shared repo's stash
+  (`git stash list` -> "worktree_000015: proposed seamcheck.py marker-attribution/declared-strictness
+  patch"); it changes shared tooling semantics (preamble-aware marker attribution; `erw`/`change`
+  no longer count as a seam declaration), so it should land, if at all, as its own tooling
+  contribution - not inside a module port.  The entrypoint is clean again.
+
+  Then `port/cft` was merged into this worktree (4 add/add conflicts on
+  `dashboard/definitions/CFT.Foundations.completeStandard{Complex,ComplexRestricted,Resolution,ResolutionRestricted}.json`
+  resolved in favour of `port/cft`'s newer **`tagged`** verdicts - those definitions have since been
+  tagged by port-cup-l01-1-1 / port-foundations-l03-1 - and one content conflict on
+  `tasks/sources/retirement_map.json`, resolved in favour of `port/cft`'s superset `fixedRep` entry,
+  same replacement `Rep.quotientToInvariants`, union counts).
+
+  The merged gate carries the untruncated seamcheck `needs`, which exposed three load-bearing
+  definitions that the old truncation had hidden; all three are transparent wrappers and were
+  **tagged at the definition site** (verdict files `tagged`, full build green, 3554 jobs):
+    * `CFT.ProfiniteCohomology.tateComplexScZeroIso` (`ShortComplex.isoMk` of three known
+      presentation isos) - tag added to the existing post-hoc attribute block of
+      `CFT/ProfiniteCohomology/TateCohomologyZero.lean`;
+    * `CFT.ProfiniteCohomology.resCoindHomologyZeroIso` (`homologyFunctor.mapIso` of
+      `resCoindHomIso`) - tagged in this task's own module;
+    * `CFT.Foundations.tateComplexCoindHomIso` (`≪≫` of two known isos) - tagged in the
+      already-landed `CFT/Foundations/CompleteResolutionTateBridgeCoind.lean`, which is now
+      possible because the gate compares pre-existing files to the merge base and baselines their
+      seams (this retracts the "out of scope at this base" finding of the first session).
+  Tagging that Foundations module made `resCoindYonedaIso_naturality` a hidden `ours` seam there,
+  so `CFT.Foundations.resCoindYonedaIso` (`NatIso.ofComponents` of Mathlib's `Rep.resCoindHomEquiv`)
+  was tagged as well; its naturality lemma is now `upstream`-only and the module's single remaining
+  hidden `ours` fail is its seam-baseline entry `tateComplexCoindHomIso_naturality`.
+  The 8 declared seams of `TateCohomologyZeroCoind` are unchanged in count; three of their
+  `needs` lists shrank and were re-measured in `dashboard/annotations.json` (3-line diff).
+  The 11 still-`deferred` Foundations verdicts got one more `tried` entry recording that the
+  definition-site route is now open, and `tasks/port-profinitecohomology-l01-6-1.yaml` (already
+  open - notes extended, no twin task filed) now lists exactly those 11 as its remaining scope.

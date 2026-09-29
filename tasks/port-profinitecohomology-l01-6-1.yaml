@@ -45,4 +45,28 @@ description: |
   4. While in those modules, sweep their own hidden `ours` seams.
 notes: |
   Filed 2026-09-29 by port-profinitecohomology-l01-6.  Not a blocker for that task: the seams are
-  declared and annotated, and each definition has a `difficult` verdict with the attempt record.
+  declared and annotated, and each definition has a `deferred` verdict with the attempt record.
+
+  ## Update 2026-09-30 (port-profinitecohomology-l01-6 revision session; scope shrunk, do not file a twin)
+  After merging `port/cft`, the gate compares pre-existing files against the *merge base* and
+  excuses their baseline seams via `dashboard/seam-baseline.json`, so a definition-site
+  `attribute [implicit_reducible]` in an already-landed `CFT.Foundations` module is landable in a
+  port contribution.  Two of the load-bearing definitions were therefore tagged there and then,
+  in `CFT/Foundations/CompleteResolutionTateBridgeCoind.lean`, and are **done** (verdict `tagged`,
+  full build green, `dashboard/definitions/CFT.Foundations.{tateComplexCoindHomIso,resCoindYonedaIso}.json`):
+    * `CFT.Foundations.tateComplexCoindHomIso` - `≪≫` of two known isos;
+    * `CFT.Foundations.resCoindYonedaIso` - `NatIso.ofComponents` of `Rep.resCoindHomEquiv`
+      (its own naturality lemma is now an `upstream`-cause seam).
+  Also already `tagged` by other landed tasks (port-cup-l01-1-1 / port-foundations-l03-1), so drop
+  them from item 1/2 of the list above: `completeStandardComplex`,
+  `completeStandardComplexRestricted`, `completeStandardResolution`,
+  `completeStandardResolutionRestricted`.
+  **Remaining scope (11 definitions, all still `deferred`)**: `completeStandardHomComplex`,
+  `restrictedTateComplex`, `restrictedCor`, `restrictedTateComplexHomologyIso`, `tateCor`
+  (wrapper candidates - tag) and `tateCohomologyCoindIso`, `coindResTrace`, `corInvariants`,
+  `shEval1`, `tateComplexStandardXIso`, `tateComplexStandardHomIso` (API lemmas).  Clearing them
+  clears the 8 declared seams of `CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean` (step 3
+  above still applies: delete the markers and the annotation entries the checker no longer finds).
+  Note `CFT.Foundations.tateComplexCoindHomIso_naturality` is a *baseline* hidden seam of
+  `CompleteResolutionTateBridgeCoind` (needs `completeStandardHomComplex`); it goes away with the
+  same tag.

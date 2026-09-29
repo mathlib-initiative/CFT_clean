@@ -267,6 +267,9 @@ noncomputable def resCoindHomologyZeroIso :
   (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
     (resCoindHomIso B)
 
+-- transparent wrapper: `homologyFunctor.mapIso` of the known iso `resCoindHomIso`
+attribute [implicit_reducible] resCoindHomologyZeroIso
+
 /-- **Concrete degree-`0` presentation of the restricted coinduced Hom-complex.**
 The Tate degree-`0` quotient `(coind B)ᴳ / N_G (coind B)` is isomorphic to the
 degree-`0` homology of the restricted Hom-complex `Hom_H(Res^G_H X_•(G), B)`,

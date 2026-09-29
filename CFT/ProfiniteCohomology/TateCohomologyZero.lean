@@ -139,16 +139,18 @@ noncomputable def tateZeroπ (A : Rep k G) :
   ModuleCat.ofHom (Submodule.mkQ (normSubmodule A)) ≫ (tateCohomologyZeroIso A).inv
 
 /-!
-The five definitions above are transparent wrappers — `LinearMap.codRestrict` of the norm,
-its `LinearMap.range`, a `ShortComplex.mk` of two known maps, a `≪≫`-relabelling of four
-presentation isos, and a composite `mkQ ≫ iso.inv`.  Their consumers (here and in
+The six definitions above are transparent wrappers — `LinearMap.codRestrict` of the norm,
+its `LinearMap.range`, a `ShortComplex.mk` of two known maps, a `ShortComplex.isoMk` of three
+known presentation isos, a `≪≫`-relabelling of four presentation isos, and a composite
+`mkQ ≫ iso.inv`.  Their consumers (here and in
 `TateCohomologyZeroCoind`) have to see through them, so they are tagged
 `implicit_reducible`: the seam is removed at the definition (PORT_STANDARD.md §3 rule 2)
 rather than declared at every consumer.  The attribute is applied post hoc, not as an
 `@[...]` prefix, so the declaration headers stay byte-identical to `port-source`.
 -/
 attribute [implicit_reducible]
-  tateNormToInvariants normSubmodule normShortComplexZero tateCohomologyZeroIso tateZeroπ
+  tateNormToInvariants normSubmodule normShortComplexZero tateComplexScZeroIso
+  tateCohomologyZeroIso tateZeroπ
 
 /-- Compatibility: `tateZeroπ` followed by the presentation iso is the quotient
 projection `A^G → A^G/N_G A`. -/

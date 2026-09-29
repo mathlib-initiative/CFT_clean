@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.resCoindYonedaIso",
+ "verdict": "tagged",
+ "wrapper": "`NatIso.ofComponents (fun P => (Rep.resCoindHomEquiv H.subtype P.unop B).toModuleIso) …` — a `NatIso.ofComponents` whose components are Mathlib's adjunction hom-equiv `Rep.resCoindHomEquiv` (CFT/Foundations/CompleteResolutionTateBridgeCoind.lean).",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] resCoindYonedaIso` in its defining module CFT/Foundations/CompleteResolutionTateBridgeCoind.lean.",
+   "outcome": "WORKS: `CFT.Foundations.resCoindYonedaIso_naturality` becomes an `upstream`-only seam (its residual `needs` are Mathlib declarations, no CFT definition), so the module has no non-baseline hidden `ours` seam; nothing else in the tree needed adjusting.",
+   "evidence": "seamcheck .lake/seams-rev.json (before: resCoindYonedaIso_naturality needs ['CFT.Foundations.resCoindYonedaIso']) vs .lake/seams-rev2.json (after: no CFT residual); full `lake build`: `Build completed successfully (3554 jobs)` (.lake/tag2-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper; tagged `@[implicit_reducible]` at the definition site (PORT_STANDARD.md §3 rule 2), which removes the seam for every consumer instead of declaring it.",
+ "task": "port-profinitecohomology-l01-6",
+ "date": "2026-09-30"
+}

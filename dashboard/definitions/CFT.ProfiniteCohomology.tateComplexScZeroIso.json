@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateComplexScZeroIso",
+ "verdict": "tagged",
+ "wrapper": "`ShortComplex.isoMk (chainsIso₀ A) (cochainsIso₀ A) (cochainsIso₁ A)` — a `ShortComplex` relabelling of three known presentation isos (CFT/ProfiniteCohomology/TateCohomologyZero.lean); it carries no data of its own.",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateComplexScZeroIso` in its defining module CFT/ProfiniteCohomology/TateCohomologyZero.lean (post hoc, so the declaration header stays byte-identical to `port-source`).",
+   "outcome": "WORKS: the definition leaves the load-bearing set of the consumer seam `CFT.ProfiniteCohomology.TateCohomologyZeroCoind::completeStandardHomScZeroIso_hom_τ₂` (`needs` shrinks from ['CFT.Foundations.tateComplexStandardHomIso', 'CFT.Foundations.tateComplexStandardXIso', 'CFT.Foundations.completeStandardHomComplex', 'CFT.ProfiniteCohomology.tateComplexScZeroIso'] to the three `CFT.Foundations.*` entries, all of which carry their own verdict), and the defining module keeps only its two upstream-cause fails (`tateZeroπ_surjective`, `normSubmodule_map_ofEq`).",
+   "evidence": "full `lake build`: `Build completed successfully (3554 jobs)` (.lake/tag2-build.log); seamcheck .lake/seams-rev.json / .lake/seams-rev2.json (CFT.ProfiniteCohomology.TateCohomologyZero: 3 checked, 2 fails, 0 with a CFT residual)."
+  }
+ ],
+ "reason": "Transparent wrapper; tagged `@[implicit_reducible]` at the definition site (PORT_STANDARD.md §3 rule 2), which removes the seam for every consumer instead of declaring it.",
+ "task": "port-profinitecohomology-l01-6",
+ "date": "2026-09-30"
+}

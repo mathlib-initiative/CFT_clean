@@ -1,10 +1,10 @@
 schema_version: "1"
 id: port-slab-10-finalize
-title: "Slab 10 finalize: verify the 60 landed modules as a whole, check the definition ledger (4/100), write the PR report"
+title: "Slab 10 finalize: verify the 57 landed modules as a whole, check the definition ledger (4/100), write the PR report"
 status: open
 priority: high
 depends_on: [port-classformations-l20-1, port-classformations-l20-2, port-cup-l20-1, port-cyclic-l20-1, port-profinitecohomology-l20-1, port-triviality-l20-1, port-classformations-l21-1, port-cup-l21-1, port-cyclic-l21-1, port-duality-l21-1, port-profinitecohomology-l21-1, port-tatenakayama-l21-1, port-classformations-l22-1, port-cup-l22-1, port-duality-l22-1, port-profinitecohomology-l22-1, port-tatenakayama-l22-1, port-classformations-l23-1, port-classformations-l23-2, port-cup-l23-1, port-duality-l23-1, port-finitereciprocity-l23-1, port-profinitecohomology-l23-1, port-profinitecup-l23-1, port-tatenakayama-l23-1]
-summary: "All 25 chunks of slab 10 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 60 modules, check that every declared seam's definitions have verdicts in dashboard/definitions.json, and write tasks/sources/slab-10-report.md for the PR."
+summary: "All 23 chunks of slab 10 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 57 modules, check that every declared seam's definitions have verdicts in dashboard/definitions.json, and write tasks/sources/slab-10-report.md for the PR."
 description: |
   Do NOT regenerate the dashboard here (single writer: the PR-cutting script does it). Do NOT change Lean unless the slab-level check fails.
   1. `lake build` to a completion marker; `bash scripts/port-gate.sh` must pass (it sees no changed files → checks the build and census).

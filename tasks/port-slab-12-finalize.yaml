@@ -1,10 +1,10 @@
 schema_version: "1"
 id: port-slab-12-finalize
-title: "Slab 12 finalize: verify the 71 landed modules as a whole, check the definition ledger (4/100), write the PR report"
+title: "Slab 12 finalize: verify the 37 landed modules as a whole, check the definition ledger (4/100), write the PR report"
 status: open
 priority: high
 depends_on: [port-classformations-l27-1, port-classformations-l27-2, port-duality-l27-1, port-finitereciprocity-l27-1, port-profinitecohomology-l27-1, port-profinitecup-l27-1, port-profinitecup-l27-2, port-classformations-l28-1, port-classformations-l28-2, port-cup-l28-1, port-duality-l28-1, port-finitereciprocity-l28-1, port-profinitecohomology-l28-1, port-profinitecup-l28-1, port-classformations-l29-1, port-classformations-l29-2, port-duality-l29-1, port-finitereciprocity-l29-1, port-profinitecohomology-l29-1, port-profinitecup-l29-1]
-summary: "All 20 chunks of slab 12 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 71 modules, check that every declared seam's definitions have verdicts in dashboard/definitions.json, and write tasks/sources/slab-12-report.md for the PR."
+summary: "All 13 chunks of slab 12 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 37 modules, check that every declared seam's definitions have verdicts in dashboard/definitions.json, and write tasks/sources/slab-12-report.md for the PR."
 description: |
   Do NOT regenerate the dashboard here (single writer: the PR-cutting script does it). Do NOT change Lean unless the slab-level check fails.
   1. `lake build` to a completion marker; `bash scripts/port-gate.sh` must pass (it sees no changed files → checks the build and census).

@@ -122,3 +122,52 @@ notes: |
       (= upstream) so it is unbudgeted; tagging it would not remove that seam anyway, since
       Mathlib's `Rep.indResAdjunction` / `Rep.indResHomEquiv` / `IntertwiningMap.comp` must unfold
       too (mixed residual). Left as is, flagged here.
+
+  2026-09-29 REVISION session (gate failure returned by the orchestrator: `GATE FAIL: seamcheck did
+  not run` / `Terminated`, with the per-module progress log missing
+  `HomologyRestrictionShapiroMidSES`). Diagnosis and outcome:
+
+  * The failure is NOT a standard violation: the gate's own checks all passed in that run (sorry
+    census, full build, rule 1, rule 5 warnings, rule 5 sigdiff). What failed is that the seamcheck
+    *subprocess was killed* while still working on `HomologyRestrictionShapiroMidSES` (the other five
+    modules had already reported; the "hidden" counts in the progress lines are ALL failing seams,
+    not `ours` ones — the gate only fails on hidden seams whose `needs` contain a `CFT.*` constant,
+    and here there are none).
+  * Measured (unloaded machine, this worktree, build warm):
+      - `seamcheck --jobs 6` over all six changed modules: 383 s, exit 0 → `GATE PASS`;
+      - `seamcheck --jobs 1 CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES`: 478 s;
+      - import + `.implicit` pass of that module: ~2 s. The remaining ~475 s is the FAIL
+        post-processing of `coinvariantsTensor_flip_free_preservesFiniteLimits`: the `.default`
+        recording pass plus the leave-one-out `minimise` loop over its 12-element (pure Mathlib)
+        load-bearing set, each iteration a *failing* `.implicit` re-check costing ~35 s.
+    So the gate needs ~7-8 min of wall clock on this contribution; the harness gave it less.
+    Follow-up task filed: `tasks/port-profinitecohomology-l01-4-1.yaml` (cut that cost by removing
+    the seam), with the full recipe below.
+  * Seam-removal attempt (made, verified green, then REVERTED so that the landed annotation stays
+    accurate and no half-measured proof is left behind — the full recipe is in the child task):
+    rewriting the naturality square of
+    `coinvariantsTensor_flip_free_preservesFiniteLimits` as
+      `simp only [Functor.comp_map, LinearEquiv.toModuleIso_hom]` BEFORE `apply
+      coinvariantsTensor_hom_ext`; `refine LinearMap.ext fun a => LinearMap.ext fun y => ?_`;
+      `simp only [LinearMap.compr₂_apply, TensorProduct.mk_apply]`;
+      `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]`;
+      `simp only [ConcreteCategory.hom_ofHom, Rep.coinvariantsFunctor_map_hom, Functor.flip_obj_obj,
+      Functor.flip_obj_map, MonoidalCategory.curriedTensor_obj_obj,
+      MonoidalCategory.curriedTensor_map_app, Rep.tensor_ρ]`;
+      `rw [Representation.Coinvariants.map_mk, Rep.hom_whiskerRight,
+      Representation.IntertwiningMap.rTensor_apply]`; then `induction y using
+      Finsupp.induction_linear` / `induction b using MonoidAlgebra.induction_linear`
+    builds green and turns 2 of the 3 `erw`s into plain `rw` (with `Rep.tensor_ρ` in the simp set the
+    `tprod` vs functor-obj presentations agree syntactically, and `IntertwiningMap.rTensor_apply`
+    replaces `LinearMap.rTensor_tmul`). It does NOT remove the seam: the `.implicit` failure then
+    moves, layer by layer, to the `ConcreteCategory.hom_ofHom` / `ModuleCat.comp_apply` congruences,
+    whose arguments live in carriers of functor objects
+    (`↑((tensorRight (Rep.free k S α) ⋙ coinvariantsFunctor k S).obj Y)`) — bridging those to
+    `Coinvariants (Y ⊗ free).ρ` needs Mathlib's `Rep.coinvariantsFunctor`/`ModuleCat` defs to unfold.
+    Measured effect on the checker: `.implicit` pass 1882 ms → 278 ms, but the module's total
+    seamcheck time did not drop (still > 550 s), so the revert costs nothing operationally.
+  * Dead ends recorded so the next session does not repeat them: `rw` (and `simp only`) with
+    `coinvariantsTensorFreeFinsupp_apply_gen` never matches the goal — the mismatch is in the
+    implicit type arguments of `DFunLike.coe` (functor-obj carrier vs `Coinvariants … .ρ`), not in
+    the `DecidableEq α` instance as the first session guessed; `set_option pp.explicit true in
+    trace_state` is useless here (the goal prints with `⋯` elisions).

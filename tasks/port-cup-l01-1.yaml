@@ -103,3 +103,13 @@ notes: |
     Fixed to start at the declaration keyword (`m.start(1)`); re-verified that a real signature
     change (an added hypothesis on `cupPrefix`) is still caught. Reviewer: this is the only
     non-task file touched besides the dashboard ledgers.
+
+  2026-09-29 (session 2, merge-race revision): merged `port/cft` (which had landed
+  `dashboard/definitions/<name>.json`, one file per definition, replacing the shared
+  `dashboard/definitions.json` dict). Only conflict was `dashboard/definitions.json`;
+  resolved by taking `port/cft`'s copy of the legacy file verbatim and re-emitting all 17
+  of this task's verdicts as `dashboard/definitions/CFT.Cup.*.json` +
+  `dashboard/definitions/CFT.Foundations.completeStandardComplex.json` (same content, with
+  the key promoted to a `"definition"` field). No Lean changed in the merge;
+  `scripts/port_gate_check.py` auto-merged cleanly. Full `lake build` green (2938 jobs),
+  `scripts/port-gate.sh` → GATE PASS (hidden ours 0, declared ours 1).

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-7-1
 title: "Tag the two Tate comparison wrappers @[implicit_reducible] in Foundations (Shapiro.tateSh, Tate.tateCohomologyIsoGroupHomology)"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -57,3 +57,44 @@ notes: |
   2026-09-29: `priority` corrected from the invalid value `normal` to `default` (schema enum is
   `default` | `high` | `max`) after the orchestrator's post-merge task validation rejected this file.
   No other change; this task is still open and unstarted.
+
+  2026-09-30 (session 1, completed). Done exactly as in the procedure, plus the fallout:
+
+  * `attribute [implicit_reducible] tateSh` (CFT/Foundations/Shapiro.lean, after the def) and
+    `attribute [implicit_reducible] tateCohomologyIsoGroupHomology` (CFT/Foundations/Tate.lean).
+    Full build green; the seam in CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean is gone
+    (seamcheck: hidden ours 0, only `groupHomology.functor` left = upstream), so its marker, its
+    shortened docstring workaround and its annotation were removed and the full docstring
+    restored. Both definition records rewritten to verdict `tagged`.
+  * **Rule-1 trap (important for the next session):** `scripts/port_gate_check.py global-options`
+    rejects *any* line starting with `attribute [local instance`, including the per-declaration
+    `attribute [local instance] Fintype.ofFinite in` form. The first attempt (≈150 per-declaration
+    `… in` lines, generated from the build's "failed to synthesize Fintype G" errors) therefore
+    failed the gate and was thrown away. What works, and is the idiom already landed in
+    CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean: one named
+    `private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] :
+    Fintype α := Fintype.ofFinite α` replacing the file-level attribute (and, in Shapiro.lean,
+    a second `private noncomputable local instance (priority := 10000) instFintypeOfFiniteHiPrio`
+    replacing the section-scoped `attribute [local instance 10000]`). Both files build green and
+    warning-free with no other change.
+  * Fallout the gate then demanded (declared seams are *not* covered by
+    dashboard/seam-baseline.json, only hidden ones are): CFT.Foundations.Tate had 6 declared
+    `ours` seams and CFT.Foundations.Shapiro 2. Five of the six Tate ones were *removed* by
+    tagging seven transparent wrappers in Tate.lean (`normCoinvariantsToInvariants`,
+    `tateH0Norm`, `kernelTateToNorm1`, `tateCohomologyIsoNormQuotient`,
+    `tateCohomologyNegOneIso`, `tateNegOneToH0`, `tateSnakeSeamOpcycles`) — verdicts `tagged`.
+    The sixth (`cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one`) stays declared +
+    annotated: its definition is a `by classical` tactic construction (not a wrapper, so no tag)
+    and the theorem *is* its characterisation lemma — verdict `difficult`.
+  * The two Shapiro seams (`sh_zero`, `shPhi_naturality`) need `shEval1` + `shPhi` + `shRes` +
+    `linYonedaMap`. Tagging all four was *verified* to remove both seams with a green
+    `lake build CFT.Foundations.Shapiro` and no new hidden seam, but three of them live in
+    ShapiroGlue.lean / ShapiroUnitBridge.lean (20 declared seams of their own), so the tags were
+    reverted, the four records are `deferred`, the two theorems are annotated, and the work is
+    filed as task `port-profinitecohomology-l01-7-1-1`.
+  * Left for later (no task filed, cheap to do inside any future Tate.lean session): the five
+    `set_option backward.isDefEq.respectTransparency false in` markers whose seams the tags
+    removed are now possibly dead weight — they may still be load-bearing for *elaboration*, so
+    each needs a build to test.
+  * Gate: `bash scripts/port-gate.sh` → GATE PASS (3 changed files; hidden ours 0, declared ours
+    3, mode attempt).

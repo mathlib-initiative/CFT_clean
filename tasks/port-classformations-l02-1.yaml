@@ -81,11 +81,8 @@ notes: |
     construction, needs CFT.Foundations.infResComplexHigher; and
     `RelativeInflation.tateInflation_comp_tateδ` (cause upstream: Rep.quotientToInvariantsFunctor).
     Both annotated in dashboard/annotations.json.
-  * `CFT.Foundations.infResComplexHigher` verdict = difficult: the `@[implicit_reducible]` tag works
-    and keeps the full tree green, but its home module CFT/Foundations/InflationRestriction.lean has
-    36 pre-existing signature differences vs port-source and a file-level
-    `attribute [local instance]`, so tagging it would make that module fail the gate.  Follow-up:
-    tasks/port-classformations-l02-1-1.yaml.
+  * `CFT.Foundations.infResComplexHigher` verdict = deferred (task port-classformations-l02-1-1);
+    see REVISION 2 below for the corrected reasoning and the measured blocker.
   * Long proofs: `zsmul_eq_of_dvd_ordProj_ordCompl` extracted from projConst_smul_eq (62→21 lines)
     and mrootConst_smul_eq (96→29); `range_tateInflation_two_eq_ker_res` deduplicated via the two
     pointwise bridges hInflPt/hResPt (88→75) and given the three-questions comment, as were
@@ -112,4 +109,43 @@ notes: |
     (MonoidHom.ofInjective / Equiv.ofBijective / Submodule.inclusion / …), i.e. the existing
     `cause: upstream` annotation is now honest; its note was updated to list `layerResCoeff`.
   * Re-verified: full `lake build` green (3536 jobs) and `bash scripts/port-gate.sh` → GATE PASS
+    (8 changed files, rule 1 OK, 0 warnings, statements preserved, hidden ours 0, declared ours 1).
+
+  REVISION 2026-09-30 (session 3, reviewer request_changes on criterion 2: the
+  `CFT.Foundations.infResComplexHigher` record).
+  * The reviewer is right on both points of principle: `difficult` is only for intrinsic seams, and
+    rule 5 costs nothing for a landed module (`scripts/port-gate.sh` runs `sigdiff port-source` only
+    on files NEW to this repository and compares already-present files against the merge base), so
+    the earlier record's "36 signature differences" blocker was not real.
+  * Took the reviewer's preferred option (a) for real and measured it end-to-end: deleted the
+    file-level `attribute [local instance] Fintype.ofFinite` from
+    CFT/Foundations/InflationRestriction.lean, added `attribute [implicit_reducible]
+    infResComplexHigher` after the `def`, removed the declared seam + annotation from
+    InflationRestrictionDegTwo.lean.  Result: whole tree green (3536 jobs, 0 warnings), seamcheck of
+    InflationRestrictionDegTwo `hidden_needs_ours 0` with no declared seam, gate rules 1 and 5 all
+    OK ("statements preserved in 3 file(s)" for the landed files) — and then
+    `PORT GATE FAIL: declared `ours` seams without an annotation (rule 2)` listing the home module's
+    own 14 pre-existing DECLARED seams (conjEndo_one_H1π, transgressionHigher_dimShift_square,
+    resToInvariantsHigher_dimShift_square, rawTransgression_smul, kerInflationShiftIso_hom_comp_ι_δ,
+    rawTransgression_repr_indep, kerInfShiftKerComp_comp_zero, kerInfShiftKey_natTrans,
+    resH0NatIso_hom_conjEndo_comm, transgression_resToInvariants, quotientCocycle_smul,
+    rawTransgression_datum_indep, exists_transgression_preimage, quotientCocycle_inflation).
+    `dashboard/seam-baseline.json` exempts HIDDEN seams only — `port_gate_check.py cmd_seams`
+    consults the baseline inside the `if not f["declared"]` branch — so those 14 fail rule 2 as soon
+    as the file is touched, and annotating them needs, under rule 3 attempt mode, verdicts for the 38
+    distinct CFT definitions they unfold (0 have one; shiftUpShortComplex ×31,
+    shiftUpInvariantsShortComplex ×28, invSESb ×17, invSESa ×13, …).  Full log:
+    .lake/gate-rev2-tagged.log.
+  * Therefore reverted the tag and took the reviewer's option (b): verdict `deferred` with
+    `task: port-classformations-l02-1-1`, all three `tried` entries kept, and the wrong rule-5 claim
+    corrected in the three places named by the reviewer — the record (tried[3].outcome + reason), the
+    `…::mono_inflation_two` annotation note, and tasks/port-classformations-l02-1-1.yaml (whose
+    step 1 no longer mentions retirement-map work and instead scopes the 14 annotations + 38
+    verdicts that were actually measured).  The `task` field of the record and of the annotation now
+    point at the follow-up task (the earlier reviewer nit).
+  * Also reworded the docstring of `infResComplexHigher_f'` (the "rule 1 forbids touching here"
+    sentence): the lemma lives in the consuming module because `RelativeInflation.inflation` sits
+    above `CFT/Foundations/` in the import DAG, and the tag on the wrapper is deferred, not
+    forbidden.
+  * Re-verified after the revert: full `lake build` green and `bash scripts/port-gate.sh` → GATE PASS
     (8 changed files, rule 1 OK, 0 warnings, statements preserved, hidden ours 0, declared ours 1).

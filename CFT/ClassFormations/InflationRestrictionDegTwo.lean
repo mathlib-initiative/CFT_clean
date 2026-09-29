@@ -69,10 +69,14 @@ variable {Γ : Type} [Group Γ] [Finite Γ] (N : Subgroup Γ) [N.Normal]
 omit [Finite Γ] [Finite ↥N] [Finite (Γ ⧸ N)] in
 /-- **API lemma for `infResComplexHigher`'s first map** (the intended unfolding point of
 that `ShortComplex.mk`): it is the inflation of `RelativeInflation`.  Stated here rather
-than in `CFT/Foundations/InflationRestriction.lean` so that the consumers below read the
-short complex through a lemma instead of through a defeq step (PORT_STANDARD.md rule 2);
-the definition itself is a transparent wrapper, but its module carries a file-level
-`attribute [local instance] Fintype.ofFinite` that rule 1 forbids touching here. -/
+than in `CFT/Foundations/InflationRestriction.lean` because `RelativeInflation.inflation`
+sits above `CFT/Foundations/` in the import DAG (see the file location note above), so the
+consumers below read the short complex through a lemma instead of through a defeq step
+(PORT_STANDARD.md rule 2).  The definition itself is a transparent wrapper and the real fix
+is `attribute [implicit_reducible] infResComplexHigher` next to that `def`; it is verified
+and deferred (not forbidden) — see the `deferred` record
+`dashboard/definitions/CFT.Foundations.infResComplexHigher.json` and task
+`port-classformations-l02-1-1` for the measured cost of landing it. -/
 private theorem infResComplexHigher_f' (n : ℕ) (hn : 1 ≤ n)
     (hvanish : ∀ i, 1 ≤ i → i ≤ n - 1 →
       IsZero (groupCohomology (Rep.res N.subtype A) i)) :
@@ -90,9 +94,10 @@ theorem mono_inflation_two
   -- The seam: transporting `Mono` along the `rfl` lemma `infResComplexHigher_f'` identifies
   -- the short complex's `X₁` with `groupCohomology (fixedRep N A) 2`, which needs the
   -- `ShortComplex.mk` wrapper `CFT.Foundations.infResComplexHigher` to unfold.  The fix is
-  -- `@[implicit_reducible]` on that definition — measured to work, deferred because its home
-  -- module is not yet standard-clean (see the `difficult` verdict under
-  -- dashboard/definitions/, and task port-classformations-l02-1-1).
+  -- `@[implicit_reducible]` on that definition — measured to work and to keep the tree green,
+  -- deferred because it must be written in the home module, whose own 14 inherited *declared*
+  -- seams then come under rule 2 (see the `deferred` verdict under dashboard/definitions/ and
+  -- task port-classformations-l02-1-1).
   have hmono := infResComplexHigher_mono A N 2 (by norm_num) hvanish
   rwa [infResComplexHigher_f'] at hmono
 

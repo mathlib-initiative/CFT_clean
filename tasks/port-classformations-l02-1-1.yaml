@@ -1,10 +1,10 @@
 schema_version: "1"
 id: port-classformations-l02-1-1
-title: "Bring CFT/Foundations/InflationRestriction.lean to the port standard, then tag infResComplexHigher @[implicit_reducible]"
+title: "Annotate/verdict CFT/Foundations/InflationRestriction.lean's inherited declared seams, then tag infResComplexHigher @[implicit_reducible]"
 status: open
 priority: default
 depends_on: [port-classformations-l02-1]
-summary: "Follow-up filed by port-classformations-l02-1: the transparent wrapper `CFT.Foundations.infResComplexHigher` cannot be tagged today because its (already-landed) home module is not yet standard-clean."
+summary: "Follow-up filed by port-classformations-l02-1: the transparent wrapper `CFT.Foundations.infResComplexHigher` has a verified `@[implicit_reducible]` fix, but it can only be written in its (already-landed) home module, and touching that module brings its 14 inherited *declared* seams under rule 2."
 description: |
   `CFT.Foundations.mono_inflation_two` (CFT/ClassFormations/InflationRestrictionDegTwo.lean) carries a declared
   seam (`set_option backward.isDefEq.respectTransparency false in` + the `construction` annotation
@@ -14,31 +14,48 @@ description: |
   `inf A H n` and `ModuleCat.ofHom (resToInvariantsHigher A H n)`.
 
   Measured by task `port-classformations-l02-1` (see
-  `dashboard/definitions/CFT.Foundations.infResComplexHigher.json`, verdict `difficult`):
+  `dashboard/definitions/CFT.Foundations.infResComplexHigher.json`, verdict `deferred`, with the
+  exact gate output; full log kept at `.lake/gate-rev2-tagged.log` in that worktree):
 
-  * `attribute [implicit_reducible] infResComplexHigher` in its home module clears the seam and the
-    **full tree builds green** (3306 jobs).
-  * It was not taken because the tag makes `CFT/Foundations/InflationRestriction.lean` a *changed
-    file* for `scripts/port-gate.sh`, and that landed module then fails
-    - rule 5: 36 pre-existing signature differences vs `port-source` (the module was cleaned after
-      the original port: `infResH1_mono` → `groupCohomology.H1InfRes`, `shiftUp.{u, u}` → `shiftUp`, …);
-    - rule 1: the file-level `attribute [local instance] Fintype.ofFinite` at line 49 — which is in
-      fact free to delete (the module rebuilds green and warning-free without it).
-  * An API-lemma route from the consumer does not help (the identification is type-level); a
-    `local` `implicit_reducible` tag does not help either (seamcheck re-checks the stored proof term
-    in a fresh environment, where a `local` attribute is gone).
+  * `attribute [implicit_reducible] infResComplexHigher` in its home module clears the seam
+    (`hidden_needs_ours: 0`, no declared seam left in InflationRestrictionDegTwo) and the **full tree
+    builds green** (3536 jobs, 0 warnings).  Deleting that module's file-level
+    `attribute [local instance] Fintype.ofFinite` (line 49, rule 1) is free.
+  * The tag *must* live in the defining module: Lean rejects a global reducibility attribute on an
+    imported `def` ("not defined in this file", TechDebt.md Part I §8), and a `local` tag is invisible
+    to seamcheck (it re-checks the stored proof term in a fresh environment).
+  * Rule 5 is **not** a blocker (an earlier version of this task claimed 36 signature differences vs
+    `port-source`): `scripts/port-gate.sh` compares files already present in this repository against
+    the merge base, and with the tag applied the gate printed `rule 5 OK: statements preserved in
+    3 file(s)`.
+  * The real blocker is **rule 2**: adding the attribute makes CFT/Foundations/InflationRestriction.lean
+    a changed file, and the module has 14 pre-existing **declared** seams with no annotations
+    (`conjEndo_one_H1π`, `transgressionHigher_dimShift_square`, `resToInvariantsHigher_dimShift_square`,
+    `rawTransgression_smul`, `kerInflationShiftIso_hom_comp_ι_δ`, `rawTransgression_repr_indep`,
+    `kerInfShiftKerComp_comp_zero`, `kerInfShiftKey_natTrans`, `resH0NatIso_hom_conjEndo_comm`,
+    `transgression_resToInvariants`, `quotientCocycle_smul`, `rawTransgression_datum_indep`,
+    `exists_transgression_preimage`, `quotientCocycle_inflation`).  `dashboard/seam-baseline.json`
+    exempts only *hidden* seams (`port_gate_check.py cmd_seams` consults the baseline inside the
+    `if not f["declared"]` branch), so these 14 fail rule 2 the moment the file is touched.
 
   ## What to do
-  1. Bring `CFT/Foundations/InflationRestriction.lean` to the port standard: delete the file-level
-     `attribute [local instance] Fintype.ofFinite`; add the 36 differing names to
-     `tasks/sources/retirement_map.json` where they are genuine retirements (most are already in the
-     map's tables — they need the *qualified/local* spellings), or record why the file legitimately
-     differs from `port-source`.
-  2. Then `attribute [implicit_reducible] infResComplexHigher`, rebuild the tree, and
-  3. remove the declared seam from `CFT/ClassFormations/InflationRestrictionDegTwo.lean`
-     (the `set_option … in` line above the docstring of `mono_inflation_two`, that helper lemma if it
-     is then redundant, and the
-     annotation entry), and re-verdict the definition file to `tagged`.
+  1. Annotate the module's 14 inherited declared seams in `dashboard/annotations.json`
+     (`cause: construction`, `needs` copied from `.lake/port-seams.json`), and give each of the
+     38 distinct CFT definitions they unfold a verdict file under `dashboard/definitions/`
+     (heaviest: `shiftUpShortComplex` ×31, `shiftUpInvariantsShortComplex` ×28, `invSESb` ×17,
+     `invSESa` ×13; several are `ShortComplex.mk`/functor wrappers that look taggable).  Expect to
+     split this across sessions — one definition per 25-call attempt.
+     Delete the file-level `attribute [local instance] Fintype.ofFinite` (line 49) at the same time
+     (verified free).
+  2. Then `attribute [implicit_reducible] infResComplexHigher` after the `def`, and rebuild the tree.
+  3. Remove the declared seam from `CFT/ClassFormations/InflationRestrictionDegTwo.lean` (the
+     `set_option … in` line above the docstring of `mono_inflation_two`, its comment about the
+     deferral, the helper lemma if it is then redundant, and the annotation entry), and re-verdict
+     `dashboard/definitions/CFT.Foundations.infResComplexHigher.json` to `tagged`.
 notes: |
-  Filed 2026-09-29 by task port-classformations-l02-1.  Nothing in that task is blocked by this one:
-  the six level-2 ClassFormations modules are green and gate-clean with the seam declared.
+  Filed 2026-09-29 by task port-classformations-l02-1; rescoped 2026-09-30 in that task's second
+  revision.  The reviewer was right that rule 5 costs nothing here (merge-base comparison) — the
+  revision applied the tag for real, ran the whole gate, and found rule 2 on the home module's
+  inherited *declared* seams instead; that measurement is what step 1 above now scopes.  Nothing in
+  port-classformations-l02-1 is blocked by this task: the six level-2 ClassFormations modules are
+  green and gate-clean with the seam declared and annotated.

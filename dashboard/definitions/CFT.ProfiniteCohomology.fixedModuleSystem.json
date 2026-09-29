@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.fixedModuleSystem",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "seam removed; full build green",
+   "evidence": "seamcheck ModuleColimit: coconeVal_indep/coconeVal_incl needed ['CFT.ProfiniteCohomology.fixedModuleSystem'] before the tag; coconeVal_indep now passes and coconeVal_incl's residual is []"
+  }
+ ],
+ "reason": "Transparent wrapper: a functor structure instance whose `obj` is `ModuleCat.of k (Rep.quotientToInvariants A U).V` and whose `map` is `ModuleCat.ofHom (Submodule.inclusion _)`; the two Prop fields are identity laws. Consumers (`coconeVal_incl/_indep`) have to read `(fixedModuleSystem A).map f` back as that inclusion. Precedent: `finiteLayerSystem` in FiniteLayers.lean carries the same tag.",
+ "task": "port-profinitecohomology-l01-5",
+ "date": "2026-09-29"
+}

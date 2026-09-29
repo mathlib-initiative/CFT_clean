@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.cosetDescent",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "seam removed; full build green",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ProfiniteQuotientSection: cosetDescent_comp and exists_limitSection needed ['CFT.ProfiniteCohomology.cosetDescent'] before the tag; after it cosetDescent_comp's residual is [] and exists_limitSection's residual is ['Directed'] (Mathlib only)"
+  }
+ ],
+ "reason": "Transparent wrapper: `ContinuousMap.mk (Quotient.map' id _) _` (ProfiniteQuotientSection.lean), i.e. a bundled-map wrapper around `Quotient.map' id`; its intended API lemma `cosetDescent_mk` is `rfl`.",
+ "task": "port-profinitecohomology-l01-5",
+ "date": "2026-09-29"
+}

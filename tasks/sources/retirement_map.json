@@ -966,6 +966,13 @@
   "techdebt": ""
  },
  {
+  "removed": "fixedRep",
+  "files": 2,
+  "sites": 12,
+  "replacement": "Rep.quotientToInvariants",
+  "techdebt": "Retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I \u00a77 / Part III \u00a7C3-\u00a7C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term."
+ },
+ {
   "removed": "les_\u03b4",
   "files": 1,
   "sites": 1,

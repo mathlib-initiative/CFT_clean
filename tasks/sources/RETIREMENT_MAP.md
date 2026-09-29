@@ -7,7 +7,7 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | `tateCohomologyFunctor` | 58 | 343 | ? |  |
 | `infTransEquiv` | 35 | 435 | `QuotientGroup.quotientQuotientEquivQuotient` | `QuotientGroup.quotientQuotientEquivQuotient` |
 | `map_hom_congr` | 32 | 84 | ? |  |
-| `tateCohomology` | 30 | 120 | ? |  |
+| `tateCohomology` | 30 | 120 | Mathlib's root `tateCohomology` (bare uses re-resolve after the deletion; the qualified spelling is mapped by the `Foundations.tateCohomology` row below) | §C4 table (shadowed Mathlib names) |
 | `groupHomology_map_hom_congr` | 15 | 31 | ? |  |
 | `cohomology` | 11 | 156 | ? |  |
 | `resFunctor_map_shortExact` | 10 | 32 | ? |  |
@@ -91,7 +91,7 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | `ihomIndIso_normHom_compat` | 1 | 2 | `ihomIndLeftIso_normHom_compat B V` | `ihomIndLeftIso_normHom_compat B V` |
 | `ihomIndIso_shiftUpHom_compat` | 1 | 2 | `ihomIndLeftIso_shiftUpHom_compat B V` | `ihomIndLeftIso_shiftUpHom_compat B V` |
 | `ihomTensorIso` | 1 | 5 | `(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z, ihomIndIso` | `(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z`, a composite |
-| `infResH1` | 1 | 6 | ? |  |
+| `infResH1` | 1 | 6 | `groupCohomology.H1InfRes` | §C4 table (`infResH1{,_exact,_mono}` → `groupCohomology.H1InfRes*`) |
 | `infResH1_exact` | 1 | 3 | ? |  |
 | `infResH1_mono` | 1 | 5 | ? |  |
 | `instTorsionFreeAugmentationIdealV` | 1 | 1 | `Module.IsTorsionFree k (augmentationIdeal k G).V, Free, inferInstance, [CommRing k] [IsDomain k], toIntModule, letI := (augmentationIdeal ℤ G).hV2` | Mathlib derives `Module.IsTorsionFree k (augmentationIdeal k G).V` over any domain from the new `Fre |
@@ -135,6 +135,23 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | `zdualTensorIhom_iso` | 1 | 3 | `ihomTrivialTensorFiniteFree_iso` | `ihomTrivialTensorFiniteFree_iso` |
 | `zdualTensorIhom_iso_hom_hom_toLinearMap` | 1 | 2 | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` |
 | `zdualUnit_iso` | 1 | 15 | `dualUnitIso, dualUnitIso_hom_hom_apply` | `dualUnitIso` (+ `dualUnitIso_hom_hom_apply`) |
+
+## Additions made during the port (each with its TechDebt reference)
+
+Added by task `port-classformations-l01-2` (2026-09-29), all three needed because `scripts/port_gate_check.py sigdiff`
+substitutes on the *spelling* that appears in `port-source`:
+
+| removed name (spelling in `port-source`) | replacement | reference |
+|---|---|---|
+| `Foundations.infResH1` | `groupCohomology.H1InfRes` | §C4 table + §7.9: partially qualified references (`Foundations.X`) resolve through the `CFT.` prefix, so the qualified spelling needs its own key. Site: `CFT/ClassFormations/RelativeInflation.lean` (`inflation_one`) |
+| `Foundations.tateCohomology` | `tateCohomology` (Mathlib root) | §C4 table + finding 2: the CFT name *shadowed* the identical Mathlib name, so deletion repointed every bare use and left only qualified sites. Sites: `tateInflation`, `tateInflationHom` |
+| `AddMonoid.IsTorsion` | `IsAddTorsion` | **Not** a CFT retirement: Mathlib's own deprecated alias (`Mathlib/GroupTheory/Torsion.lean:60`, `@[deprecated (since := "2026-07-01")] alias AddMonoid.IsTorsion := IsAddTorsion`). Keeping the old spelling emits a deprecation warning, which the gate's rule 5 forbids; same constant. TechDebt.md §12, row "deprecated names". Site: `ProfinitePSylow.exact_primaryComponentMap` |
+
+`CFT.ProfiniteCohomology.fixedRep` (retired in favour of `Rep.quotientToInvariants`, §C4, 433 sites) is deliberately
+**not** in the map: `CFT/ClassFormations/RelativeInflation.lean` declares its own `fixedRep` with the arguments in the
+other order (`fixedRep N M = M.quotientToInvariants N`), so a name-keyed global substitution would corrupt that module's
+signatures. The three modules that consumed the retired `CFT.ProfiniteCohomology.fixedRep` keep the ported statements
+verbatim through `open Rep renaming quotientToInvariants → fixedRep`, which introduces no declaration.
 
 ## Removed names with no downstream code reference
 

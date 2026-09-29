@@ -1,3 +1,60 @@
 {
- "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition."
+ "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition.",
+ "CFT.ClassFormations.abelianProfinitePSylow": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] (as `attribute [implicit_reducible] abelianProfinitePSylow` after the def, so the declaration's signature text is untouched for the gate's sigdiff)",
+    "outcome": "seam removed: `mem_abelianProfinitePSylow` (the definition's API lemma) no longer needs a default-transparency unfolding; module rebuilt green",
+    "evidence": "seamcheck CFT.ClassFormations.ProfinitePSylow: before = `mem_abelianProfinitePSylow` FAIL with needs ['CFT.ClassFormations.abelianProfinitePSylow']; after = the theorem passes and no fail in the module has a CFT definition in `needs`"
+   }
+  ],
+  "reason": "Transparent one-line wrapper: `⨅ m : {m // 0 < m ∧ ¬ p ∣ m}, (nsmulAddMonoidHom m).range` — an indexed infimum of the ranges of known Mathlib maps, with `mem_abelianProfinitePSylow` as its intended API lemma.",
+  "task": "port-classformations-l01-2",
+  "date": "2026-09-29"
+ },
+ "CFT.ClassFormations.primaryComponentMap": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "attribute [implicit_reducible] primaryComponentMap",
+    "outcome": "seam removed from `exact_primaryComponentMap`; module rebuilt green",
+    "evidence": "seamcheck CFT.ClassFormations.ProfinitePSylow: before = `exact_primaryComponentMap` FAIL with 'CFT.ClassFormations.primaryComponentMap' in `needs`; after = same theorem's `needs` contains only Mathlib constants (Function.Exact, AddMonoidHom.codRestrict, AddCommGroup.primaryComponent, …)"
+   }
+  ],
+  "reason": "Transparent wrapper: the codRestriction of the known composite `f.comp (AddCommGroup.primaryComponent X p).subtype` along `map_mem_primaryComponent`.",
+  "task": "port-classformations-l01-2",
+  "date": "2026-09-29"
+ },
+ "CFT.ClassFormations.dualCoinvToFixed": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "attribute [implicit_reducible] dualCoinvToFixed",
+    "outcome": "the two seams that needed it (`dualCoinvToFixed_equivariant`, `dualCoinvToFixed_bijective`) no longer list a CFT definition; module rebuilt green",
+    "evidence": "seamcheck CFT.ClassFormations.RelativeTNCoeffId: before = both theorems FAIL with 'CFT.ClassFormations.dualCoinvToFixed' in `needs`; after = only Mathlib constants (Rep.ihom, Representation.trivial, LinearMap.*) remain"
+   }
+  ],
+  "reason": "Transparent wrapper: the codRestriction of the known linear map `LinearMap.lcomp k k (coinvMk A N)` along `comp_coinvMk_mem_invariants`; `dualCoinvToFixed_coe` is its `rfl` API lemma.",
+  "task": "port-classformations-l01-2",
+  "date": "2026-09-29"
+ },
+ "CFT.Foundations.IsInduced": {
+  "verdict": "api-lemma",
+  "tried": [
+   {
+    "fix": "tag `@[implicit_reducible]` on `CFT.Foundations.IsInduced` in CFT/Foundations/Induced.lean (the fix PORT_STANDARD.md §2 names for this definition)",
+    "outcome": "not landed here: editing that already-landed module pulls it into the port gate's changed-file set, where 5 further pre-existing hidden `ours` seams survive on definitions that each need their own attempt (indRep, indMap, ihomIndRightEquiv, tateH0Norm) — rules 2/3 would fail for this contribution. Left as a scheduled cleanup of CFT/Foundations/Induced.lean (tag IsInduced + verdicts for those 4 definitions), which also clears 12 seams inside Induced.lean itself.",
+    "evidence": "seamcheck CFT.Foundations.Induced (unmodified, this worktree): ok 28 / fail 26, 17 hidden `ours`, of which 12 need CFT.Foundations.IsInduced (isZero_tateCohomology_of_isInduced, isZero_groupCohomology_of_isInduced, isInduced_biprod, IsInduced.of_iso, …) and 5 need indRep / indMap / ihomIndRightEquiv / tateH0Norm"
+   },
+   {
+    "fix": "give the definition the API lemma its consumers should use: `isInduced_iff_exists_iso_ind : IsInduced M ↔ ∃ A, Nonempty (M ≅ ind A) := Iff.rfl`, and destructure through it",
+    "outcome": "seam removed from the consumer: `finite_tateCohomology_fixedRep_ihom_of_isInduced` (CFT/ClassFormations/RelativeTNCoinduced.lean) no longer unfolds IsInduced; the lemma itself is `Iff.rfl`, i.e. the definition's intended unfolding point (PORT_STANDARD §1, `rfl-api` bucket)",
+    "evidence": "seamcheck CFT.ClassFormations.RelativeTNCoinduced: before = FAIL with needs ['Rep.quotientToInvariantsFunctor', 'CFT.Foundations.IsInduced']; after = needs ['Rep.quotientToInvariantsFunctor'] only (Mathlib)"
+   }
+  ],
+  "reason": "`IsInduced M : Prop := ∃ A, Nonempty (M ≅ ind A)` is a transparent one-line wrapper whose only seam is the `obtain` that destructures it; the stated `Iff.rfl` characterisation is the API every consumer can use. The lemma is stated in CFT/ClassFormations/RelativeTNCoinduced.lean for now and should move next to the definition (together with the `implicit_reducible` tag) when CFT/Foundations/Induced.lean is next edited.",
+  "task": "port-classformations-l01-2",
+  "date": "2026-09-29"
+ }
 }

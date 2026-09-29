@@ -69,7 +69,9 @@ def cmd_sigdiff(ref, files):
 def cmd_warnings(log, files):
     text = Path(log).read_text(encoding="utf-8", errors="ignore")
     bad = [l for l in text.split("\n") if l.startswith("warning:") and any(("warning: " + f + ":") in l for f in files)
-           and "declaration uses 'sorry'" not in l]
+           and "declaration uses" not in l]   # `sorry` warnings are the sorry census's job
+    # (Lean v4.35 prints "declaration uses `sorry`" with backticks, not the quoted spelling;
+    #  the licensed sorries live in scripts/sorry-baseline.json and are checked there.)
     if bad: fail(f"{len(bad)} linter warning(s) in changed files (rule 5):\n  " + "\n  ".join(b[:160] for b in bad[:10]))
     print("   rule 5 OK: 0 warnings in changed files")
 

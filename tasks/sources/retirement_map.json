@@ -1,5 +1,26 @@
 [
  {
+  "removed": "Foundations.infResH1",
+  "files": 1,
+  "sites": 1,
+  "replacement": "groupCohomology.H1InfRes",
+  "techdebt": "TechDebt.md §C4 (`infResH1` → `groupCohomology.H1InfRes`) + §7.9: partially qualified references (`Foundations.X`) resolve through the `CFT.` prefix and need their own map key. Added by task port-classformations-l01-2 for CFT/ClassFormations/RelativeInflation.lean."
+ },
+ {
+  "removed": "Foundations.tateCohomology",
+  "files": 1,
+  "sites": 4,
+  "replacement": "tateCohomology",
+  "techdebt": "TechDebt.md §C4 table: `tateCohomology`, `tateCohomologyFunctor` were shadowed Mathlib names — deletion alone repointed every *bare* use, leaving only qualified sites (`Foundations.tateCohomology`), which map to Mathlib's root `tateCohomology` (§7.9, §C4 finding 2). Added by task port-classformations-l01-2."
+ },
+ {
+  "removed": "AddMonoid.IsTorsion",
+  "files": 1,
+  "sites": 1,
+  "replacement": "IsAddTorsion",
+  "techdebt": "Not a CFT retirement: Mathlib deprecated alias `AddMonoid.IsTorsion := IsAddTorsion` (`Mathlib/GroupTheory/Torsion.lean:60`, `@[deprecated (since := \"2026-07-01\")]`). Keeping the old spelling emits a deprecation warning, which PORT_STANDARD rule 5 forbids; the two names are the same constant. Handled per TechDebt.md §12 row \"deprecated names\". Added by task port-classformations-l01-2."
+ },
+ {
   "removed": "tateCohomologyFunctor",
   "files": 58,
   "sites": 343,
@@ -557,14 +578,14 @@
   "files": 1,
   "sites": 2,
   "replacement": "ihomCurryIso, ihomIndIso, curry_hom_apply",
-  "techdebt": "\u2124-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
+  "techdebt": "ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
  },
  {
   "removed": "ihomCurryIso_precomp_apply",
   "files": 1,
   "sites": 2,
   "replacement": "ihomCurryIso, ihomIndIso, curry_hom_apply",
-  "techdebt": "\u2124-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
+  "techdebt": "ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
  },
  {
   "removed": "ihomIndIso",
@@ -577,8 +598,8 @@
   "removed": "ihomIndIso_eq_ihomIndLeftIso",
   "files": 1,
   "sites": 2,
-  "replacement": "shiftDownBaseIhomIso_kernel\u03b9_compat",
-  "techdebt": "the restated `shiftDownBaseIhomIso_kernel\u03b9_compat`"
+  "replacement": "shiftDownBaseIhomIso_kernelι_compat",
+  "techdebt": "the restated `shiftDownBaseIhomIso_kernelι_compat`"
  },
  {
   "removed": "ihomIndIso_hom_eq",
@@ -605,15 +626,15 @@
   "removed": "ihomTensorIso",
   "files": 1,
   "sites": 5,
-  "replacement": "(internalHom.flip.obj Z).mapIso (\u03b2_ X Y).symm.op \u226a\u226b MonoidalClosed.ihomCurryIso Y X Z, ihomIndIso",
-  "techdebt": "`(internalHom.flip.obj Z).mapIso (\u03b2_ X Y).symm.op \u226a\u226b MonoidalClosed.ihomCurryIso Y X Z`, a composite"
+  "replacement": "(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z, ihomIndIso",
+  "techdebt": "`(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z`, a composite"
  },
  {
   "removed": "infResH1",
   "files": 1,
   "sites": 6,
-  "replacement": "",
-  "techdebt": ""
+  "replacement": "groupCohomology.H1InfRes",
+  "techdebt": "TechDebt.md §C4 table: `infResH1{,_exact,_mono}` → `groupCohomology.H1InfRes*` (round-2 alias sweep, 2026-08-18)"
  },
  {
   "removed": "infResH1_exact",
@@ -633,7 +654,7 @@
   "removed": "instTorsionFreeAugmentationIdealV",
   "files": 1,
   "sites": 1,
-  "replacement": "Module.IsTorsionFree k (augmentationIdeal k G).V, Free, inferInstance, [CommRing k] [IsDomain k], toIntModule, letI := (augmentationIdeal \u2124 G).hV2",
+  "replacement": "Module.IsTorsionFree k (augmentationIdeal k G).V, Free, inferInstance, [CommRing k] [IsDomain k], toIntModule, letI := (augmentationIdeal ℤ G).hV2",
   "techdebt": "Mathlib derives `Module.IsTorsionFree k (augmentationIdeal k G).V` over any domain from the new `Fre"
  },
  {
@@ -802,7 +823,7 @@
   "files": 1,
   "sites": 8,
   "replacement": "pre",
-  "techdebt": "A second name for one spelling of the dual (Part I \u00a71.16). Statements spell the object out, or go th"
+  "techdebt": "A second name for one spelling of the dual (Part I §1.16). Statements spell the object out, or go th"
  },
  {
   "removed": "zdualAugmentationHom_eq_normElementHom",
@@ -815,8 +836,8 @@
   "removed": "zdualAugmentationIdeal_iso",
   "files": 1,
   "sites": 1,
-  "replacement": "dualAugmentationIdealIso, pre_kernel\u03b9_comp_dualAugmentationIdealIso_hom",
-  "techdebt": "`dualAugmentationIdealIso` (+ `pre_kernel\u03b9_comp_dualAugmentationIdealIso_hom`)"
+  "replacement": "dualAugmentationIdealIso, pre_kernelι_comp_dualAugmentationIdealIso_hom",
+  "techdebt": "`dualAugmentationIdealIso` (+ `pre_kernelι_comp_dualAugmentationIdealIso_hom`)"
  },
  {
   "removed": "zdualAugmentation_shortExact",
@@ -871,8 +892,8 @@
   "removed": "zdualNormQuotient_iso",
   "files": 1,
   "sites": 1,
-  "replacement": "dualNormQuotientIso, dualNormQuotientIso_hom_comp_kernel\u03b9",
-  "techdebt": "`dualNormQuotientIso` (+ `dualNormQuotientIso_hom_comp_kernel\u03b9`)"
+  "replacement": "dualNormQuotientIso, dualNormQuotientIso_hom_comp_kernelι",
+  "techdebt": "`dualNormQuotientIso` (+ `dualNormQuotientIso_hom_comp_kernelι`)"
  },
  {
   "removed": "zdualNorm_shortExact",

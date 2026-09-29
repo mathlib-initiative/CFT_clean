@@ -1,0 +1,25 @@
+{
+ "definition": "CFT.Foundations.fintypeOfFiniteG₂",
+ "verdict": "tagged",
+ "wrapper": "`Fintype.ofFinite G₂` — nothing but the derived enumeration of the section variable `G₂`, introduced by the port (CFT/Foundations/TateCorRestrictedRelabel.lean) to replace the source's file-level `attribute [local instance] Fintype.ofFinite`, which PORT_STANDARD.md rule 1 forbids",
+ "tried": [
+  {
+   "fix": "First attempt (session 1, rejected on review): a blanket section-local `noncomputable local instance fintypeOfFinite (α : Type u) [Finite α] : Fintype α := Fintype.ofFinite α`.",
+   "outcome": "REJECTED: elaboration-equivalent to the banned `attribute [local instance] Fintype.ofFinite` (same shape, same priority, same scope), and it put the new global constant `CFT.Foundations.fintypeOfFinite` inside the elaborated statements of `completeStandardComplexRestrictedRelabelIso_hom_f_negSucc` and `..._inv_f_negSucc`, where the baseline has Mathlib's `Fintype.ofFinite`.",
+   "evidence": "Reviewer measurement + reproduced here with `lake env lean` on `(env.find? n).get!.type.getUsedConstants` (.lake/wk/CheckTypes.lean): the two negSucc lemmas mentioned `CFT.Foundations.fintypeOfFinite`."
+  },
+  {
+   "fix": "Narrow the instance to what the section actually needs, in the form used by CFT/Cup/DiagonalBasis.lean: one instance per section variable. Measured: only `Fintype G₂` is needed (a `fintypeOfFiniteG₁` was declared, found unused — the module builds without it — and removed).",
+   "outcome": "WORKS: `lake build CFT.Foundations.TateCorRestrictedRelabel` green with only `fintypeOfFiniteG₂`; of the six statements of the section only the two negSucc ones mention a `Fintype` constant at all (the other four mention none).",
+   "evidence": ".lake/wk/CheckTypes.lean via `lake env lean`: `..._hom_f_negSucc` / `..._inv_f_negSucc` USES ... `CFT.Foundations.fintypeOfFiniteG₂`; the other four lemmas' types contain no `*intype*` constant."
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.fintypeOfFiniteG₂`, because it does occur in those two exported statements: as a transparent wrapper of `Fintype.ofFinite G₂` the tag keeps the statements defeq-transparent, so no downstream `Fintype`-defeq has to unfold one of our plain `def`s.",
+   "outcome": "WORKS: the two consumers of the `@[simp]` lemmas, `CFT.Foundations.TateCorGroupIso` and `CFT.Foundations.TateCorHomComplexRelabel`, contain NO seam needing this definition — no residual set in either module mentions `fintypeOfFiniteG₂` (or any `Fintype` constant at all), so the instance change cannot have added a seam there. TateCorHomComplexRelabel: 4 ok / 5 fail, hidden 1, hidden_needs_ours = 0. TateCorGroupIso: 3 ok / 12 fail, 3 declared, hidden_needs_ours = 8 — pre-existing debt of that landed, never-ported module (the file is untouched by this PR: `git diff port/cft -- CFT/Foundations/TateCorGroupIso.lean` is empty), and the 8 hidden sets name `restrictedTateComplex`, `tateCor`, `tateRes`, `coindRelabelIso`, `restrictedHomComplexRelabelIso`, … i.e. nothing to do with finiteness. TateCorRestrictedRelabel itself keeps 0 `ours` (its six residuals are Mathlib-only).",
+   "evidence": ".lake/seams-downstream.json (both consumer modules, seamcheck v2) and .lake/seams-hcr.json (TateCorHomComplexRelabel alone); .lake/port-seams.json (the gate's run on the five changed modules); full `lake build`: `Build completed successfully (3169 jobs)` (.lake/full-build.log)."
+  }
+ ],
+ "reason": "Port-introduced instance wrapper (`Fintype.ofFinite G₂`) with no content of its own, kept as narrow as the section allows (one section variable, declared inside `section RestrictedRelabel` so it does not perturb `compatiblePairSubEquiv`) and tagged `@[implicit_reducible]` because it appears in two landed statements where the baseline had Mathlib's `Fintype.ofFinite`. Tagging is the standard's own fix for a transparent wrapper (PORT_STANDARD.md rule 3 / §5).",
+ "task": "port-cup-l01-1-1",
+ "date": "2026-09-30"
+}

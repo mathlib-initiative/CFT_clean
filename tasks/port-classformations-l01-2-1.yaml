@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l01-2-1
 title: "Seam cleanup in CFT/Foundations/Induced.lean (IsInduced, indRep, indMap, ihomIndRightEquiv, tateH0Norm)"
 status: open
-priority: normal
+priority: default
 depends_on: [port-classformations-l01-2]
 summary: "Clear the 17 hidden `ours` seams of the already-landed CFT/Foundations/Induced.lean: tag `IsInduced`, move `isInduced_iff_exists_iso_ind` next to it, and spend the per-definition attempt on indRep / indMap / ihomIndRightEquiv / tateH0Norm."
 description: |

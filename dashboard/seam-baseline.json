@@ -500,9 +500,6 @@
    "normToInvariants_layer_shift",
    "range_normCoinvariantsToInvariants"
   ],
-  "CFT.ProfiniteCohomology.FiniteLayers": [
-   "inflationMap_refl"
-  ],
   "CFT.ProfiniteCohomology.HomologyConnecting": [
    "tateNegIsoHomology_intertwines_\u03b4"
   ],

@@ -493,29 +493,6 @@ of `FiniteLayers.lean` / `Colimit.lean`; the colimit universal property itself
 
 variable (M : Rep k G)
 
-omit [TopologicalSpace G] in
-/-- Unfolding API for `fixedIncl` (Part 7, `CFT/ProfiniteCohomology/FiniteLayers.lean`): the
-coefficient inclusion `M^U ↪ M^V` is, as a linear map, `Submodule.inclusion`. Consumers use this
-`rfl` lemma instead of delta-unfolding the `Rep.ofHom` wrapper. Stated here rather than next to
-the definition only because `FiniteLayers.lean` has not been edited yet; it moves there, together
-with `@[implicit_reducible]` on `fixedIncl` itself, in task
-`port-profinitecohomology-contcochain-api-1`. -/
-theorem fixedIncl_hom_toLinearMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
-    (fixedIncl (A := M) h).hom.toLinearMap
-      = Submodule.inclusion (invariants_comp_subtype_mono h) :=
-  rfl
-
-omit [TopologicalSpace G] in
-/-- The same unfolding API for `fixedIncl` in the spelling produced by
-`groupCohomology.cochainsMap_congr` on a composite, where the inclusion appears under
-`(resFunctor _).map` for an arbitrary group hom into `G ⧸ V` (in practice `QuotientGroup.mk' V`
-or a further quotient map `G ⧸ W → G ⧸ V`). -/
-theorem resFunctor_map_fixedIncl_hom_toLinearMap {H : Type u} [Group H] {V U : Subgroup G}
-    [V.Normal] [U.Normal] (h : V ≤ U) (f : H →* G ⧸ V) :
-    (((resFunctor f).map (fixedIncl (A := M) h)).hom).toLinearMap
-      = Submodule.inclusion (invariants_comp_subtype_mono h) :=
-  rfl
-
 /-- The **chain-level inflation** `C^•(G ⧸ U, M^U) ⟶ C^•(G ⧸ V, M^V)` for
 `V ≤ U` (both normal): the `cochainsMap` of the same data as
 `FiniteLayers.inflationMap` — the quotient map `G ⧸ V ↠ G ⧸ U` and the

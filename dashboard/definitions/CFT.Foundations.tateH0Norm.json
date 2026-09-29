@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.tateH0Norm",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "tag `@[implicit_reducible]` on `CFT.Foundations.tateH0Norm` (CFT/Foundations/Tate.lean), the composite `(groupHomology.H0Iso A).hom ≫ normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv`",
+   "outcome": "not landed: `tateH0Norm` lives in CFT/Foundations/Tate.lean, and editing that module pulls its whole seam profile into this contribution's gate set — measured 15 further hidden `ours` seams there on 10 other definitions (tateAlpha0, tateCyclesIsoPos(One), tateNegOneToH0, tateH0ToTateZero, tateKer0Iso, cokernelTateToNorm0, normCoinvariantsToInvariants, tateSnakeInputHom), each of which would need its own attempt.  Left for a Tate.lean cleanup task; the tag is still the right long-term fix.",
+   "evidence": "seamcheck CFT.Foundations.Tate (this worktree, unmodified): checked 72, ok 16, fail 56, fail_declared 14, hidden_needs_ours 15 (tateH0Norm_naturality and π_comp_cokernelTateToNorm0_hom among them)."
+  },
+  {
+   "fix": "give the definition the API lemma its single consumer here should use: `tateH0Norm_eq_H0Iso_comp (A) : tateH0Norm A = (groupHomology.H0Iso A).hom ≫ normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv := rfl`, and replace the `have hT : … := rfl; rw [hT]` ladder inside `isIso_tateH0Norm_of_isInduced` by `rw [tateH0Norm_eq_H0Iso_comp]`",
+   "outcome": "seam removed: `isIso_tateH0Norm_of_isInduced` no longer unfolds `tateH0Norm`; the lemma itself is the definition's intended unfolding point (`rfl`, PORT_STANDARD §1 `rfl-api`).  The lemma is stated in CFT/Foundations/Induced.lean for now and should move next to the definition in CFT/Foundations/Tate.lean when that module is cleaned.",
+   "evidence": "seamcheck CFT.Foundations.Induced in this worktree: before = ok 28 / fail 26, 17 hidden `ours`; after tagging `IsInduced` = ok 33 / fail 22, 6 hidden `ours`; after tagging indRep/indMap/indDescent/indQuotInvOfMap/indNormLift/ihomIndRightEquiv = 1 hidden `ours`; after the `tateH0Norm` API lemma = ok 35 / fail 20, **0** hidden `ours` and 0 declared `ours`. Full `lake build` green (3300 jobs)."
+  }
+ ],
+ "reason": "`tateH0Norm` is a transparent composite and should eventually be tagged where it is defined; until CFT/Foundations/Tate.lean is itself cleaned, the consumer-side cure is the `rfl` API lemma `tateH0Norm_eq_H0Iso_comp`, which removed the only seam on it in CFT/Foundations/Induced.lean.",
+ "task": "port-classformations-l01-2-1",
+ "date": "2026-09-29"
+}

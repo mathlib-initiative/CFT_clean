@@ -118,3 +118,44 @@ notes: |
   declared seam, while this slab is already green and gate-clean with that seam declared and
   annotated.  Full `lake build` + `bash scripts/port-gate.sh` re-run after the edit: GATE PASS
   (hidden ours 0, declared ours 1, 0 warnings, statements preserved).
+
+  Revision 2026-09-29 (reviewer request_changes, criterion 4 = rule-6 comments; Lean change):
+    * `exists_padic_surjection`: the previous answer (2) claimed an extraction that was not in the
+      term.  The ~18 shared lines (`set e := AddMonoid.exponent _`, `he`, `a := padicValNat p e`,
+      `d := e / p^a`, `hpa`, `hd`, `hpd`, `hmem : d • x ∈ (G)(p)`) are now the private
+      `exists_primary_multiplier G p : ∃ a d, p^a*d = AddMonoid.exponent G ∧ ¬p ∣ d ∧
+      ∀ x, d • x ∈ (G)(p)` (stated just above `exists_padic_surjection`), invoked by BOTH
+      `exists_padic_surjection` and `exists_primaryProj`.  Bodies: 66 -> 49 nonblank lines and
+      84 -> 78 nonblank lines; the two `rw [← hP] at hmem` lines fold the returned membership back
+      into the local `set P`.  Answers (1)-(3) rewritten to match the terms; lengths restated as
+      measured (nonblank / tactic lines).
+    * `primaryProj_natural`: the 15-line uniform `p`-power annihilator of the finite `p`-primary
+      component is now the private `exists_primaryComponent_annihilator G p`, stated next to
+      `primaryProj_ker_le` as the reviewer asked; `primaryProj_natural` drops to 35 nonblank / 30
+      tactic lines (under the threshold) and its answer (2) names the extraction.
+    * `tensorPadic_equiv_invLim_padic'_naturality_coe`: three-questions comment added, and it states
+      the yardstick used throughout this file for rule 6 — non-blank, non-comment lines of the proof
+      body (this declaration is 30 lines total: 7-line signature + 23-line body, 17 tactic lines, so
+      under 40; the reviewer's 44/32 count measured the raw span from the docstring).
+    * Nit at (old) line 662: `change d • u • mk b1 = y` cannot go back to the source's `show` —
+      `linter.style.show` errors with "this tactic invocation changed the goal" (re-tested this
+      session, build log), so rule-5's zero-warning clause forces `change`.  A comment at the site
+      records this.
+
+  Statements changed (full ledger):
+    * retirement-map entries: `tateδ` -> `TateCohomology.δ`;
+      `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`;
+      `AddMonoid.IsTorsion` -> `IsAddTorsion` (all three with TechDebt/Mathlib references above).
+    * three `omit [Fact (Nat.Prime p)] in` lines added in UniversalNorms (now at lines 982, 993,
+      1080: `padicRange_le_comap`, `padicSubmodule_toAddSubgroup_eq`, `shrink_padicRange_map`).
+      These are linter-driven (the section instance is genuinely unused in those three statements)
+      and only drop an unused hypothesis; `port_gate_check.py sigdiff` cannot see them because it
+      reads from the decl keyword, so they are disclosed here.  port-source itself uses the same
+      device twice in this file (lines 379, 405, both kept).
+    * nothing else: no added hypotheses, no weakened conclusions, no deletions.  The two private
+      helper lemmas added in this revision are new declarations, not edits of ported signatures.
+
+  Re-verified after the revision: `lake build` (3296 jobs, green), seamcheck on UniversalNorms
+  (.lake/seams-rev.json: hidden ours 0, no `CFT.*` need in any failing theorem) and
+  `bash scripts/port-gate.sh` -> GATE PASS (5 changed files, 0 warnings, statements preserved,
+  hidden ours 0, declared ours 1).

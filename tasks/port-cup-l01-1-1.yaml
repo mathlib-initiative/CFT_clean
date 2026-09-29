@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-cup-l01-1-1
 title: "Tag CFT.Foundations.completeStandardComplex @[implicit_reducible] (needs TateCorRestrictedRelabel cleaned first)"
 status: open
-priority: normal
+priority: default
 depends_on: []
 summary: "Land the verified `@[implicit_reducible]` tag on `CFT.Foundations.completeStandardComplex` by first bringing CFT/Foundations/TateCorRestrictedRelabel.lean up to the port standard."
 description: |

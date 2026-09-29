@@ -134,3 +134,11 @@ notes: |
   `scripts/port-gate.sh` → GATE PASS (sorry census 3 licensed / baseline 7, rule 1 OK,
   0 linter warnings, statements preserved in the 2 changed files, seams 23 theorems /
   hidden ours 0 / declared ours 1, attempt mode).
+
+  2026-09-29 (session 5, task-validation revision): the merge was rejected because the child task
+  file `tasks/port-cup-l01-1-1.yaml` used `priority: normal`, which is not in the allowed enum
+  (`default` | `high` | `max`). Changed to `priority: default`; no other key, value or task file
+  was touched. Re-validated every `tasks/*.yaml` in the tree: all parse as YAML mappings, every
+  top-level key is in the allowed set, every `status` is `open`/`complete`, every `priority` is in
+  the enum, all ids unique, no dangling `depends_on` reference and the dependency graph is acyclic.
+  Also merged `port/cft` (3e21e3b70) — no conflicts, no Lean file of this task touched.

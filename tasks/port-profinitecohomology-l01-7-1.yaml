@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-l01-7-1
 title: "Tag the two Tate comparison wrappers @[implicit_reducible] in Foundations (Shapiro.tateSh, Tate.tateCohomologyIsoGroupHomology)"
 status: open
-priority: normal
+priority: default
 depends_on: []
 summary: >
   Remove the statement-level seam declared by

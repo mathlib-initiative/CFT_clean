@@ -1,14 +1,14 @@
 {
  "definition": "CFT.ProfiniteCohomology.normToInvariants",
- "verdict": "tagged",
+ "verdict": "deferred",
  "tried": [
   {
    "fix": "`@[implicit_reducible]` on the def in `CFT/ProfiniteCohomology/Deflation.lean` (`LinearMap.codRestrict _ (normEndo A U) (normEndo_mem_invariants A U)`): a codomain restriction of the known map `normEndo A U`, no data of its own.",
-   "outcome": "Tagged together with `coeffNorm`; `lake build CFT.ProfiniteCohomology.HomologyMackeyDeflationBase` green with no other change, and `deflationHomology_H0Iso_base` has no `ours` need left (its residual seam is upstream: `Representation.Coinvariants.lift`, `Submodule.liftQ`, `LinearMap.codRestrict`, `Con.lift`, …).",
+   "outcome": "Tagged together with `coeffNorm`; `lake build CFT.ProfiniteCohomology.HomologyMackeyDeflationBase` green with no other change, and `deflationHomology_H0Iso_base` has no `ours` need left (its residual seam is upstream: `Representation.Coinvariants.lift`, `Submodule.liftQ`, `LinearMap.codRestrict`, `Con.lift`, …). Tag verified and then REVERTED for the same reason as `truncHomTerm`: Deflation.lean is not rule-1 clean. Seam declared + annotated at the consumer meanwhile (`CFT.ProfiniteCohomology.HomologyMackeyDeflationBase::backward.isDefEq.respectTransparency=false::deflationHomology_H0Iso_base`).",
    "evidence": "Consumer-side repair was tried first and fails: in `deflationHomology_H0Iso_base` the goal after `rw [deflationHomology_as_map, …]` is not even type-correct at `implicit` transparency (`rw [Rep.hom_comp_toLinearMap]` reports `Application type mismatch: (resFunctor (QuotientGroup.mk' U)).map (coeffNorm A U) has type … ((resFunctor …).obj (A.quotientToCoinvariants U)) … but is expected to have type … (A.toCoinvariants U) …` plus `Note: The target expression is not type-correct under the implicit transparency level`), so the API lemmas `normToInvariants_coe` / `coeffNorm_hom_apply_mk` cannot be routed to from the consumer. seamcheck before: CFT.ProfiniteCohomology.HomologyMackeyDeflationBase hidden_needs_ours 1, needs ['CFT.ProfiniteCohomology.normToInvariants','CFT.ProfiniteCohomology.coeffNorm'] (.lake/audit.json); after the two tags: fail 1, hidden_needs_ours 0 (.lake/fix.json)."
   }
  ],
- "reason": "Transparent wrapper (`LinearMap.codRestrict` of `normEndo`); the value API `normToInvariants_coe` already exists and is unchanged, the tag only lets the type-level identifications go through.",
- "task": "port-profinitecohomology-contcochain-api-2",
+ "reason": "Transparent wrapper (`LinearMap.codRestrict` of `normEndo`); the value API `normToInvariants_coe` already exists and is unchanged, the tag only lets the type-level identifications go through. Verdict `deferred`: the fix is verified but lands in task port-profinitecohomology-contcochain-api-2-1 (clean Deflation.lean to rule 1 first).",
+ "task": "port-profinitecohomology-contcochain-api-2-1",
  "date": "2026-09-30"
 }

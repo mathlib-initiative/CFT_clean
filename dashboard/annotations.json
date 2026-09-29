@@ -4306,5 +4306,42 @@
   "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
   "task": "port-cup-l02-1",
   "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.HomologyDualityTermIso::backward.isDefEq.respectTransparency=false::truncHomTermIso_hom_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.truncHomTerm"
+  ],
+  "note": "`truncHomTerm A n` is the wrapper `ModuleCat.of k (negTerm k G (n+2) ⟶ A)`; the statement `(truncHomTermIso A n).hom f = truncHomTermLEquiv A n f` only typechecks with that carrier visible (`f : negTerm k G (n+2) ⟶ A` has to be an element of `truncHomTerm A n`), so no consumer-side API lemma can avoid the unfolding. The repair is `@[implicit_reducible]` on `truncHomTerm` in `CFT/ProfiniteCohomology/Deflation.lean`: verified in this task (tag ⇒ module seam-free, `lake build` green), but reverted because Deflation.lean carries two file-level `attribute [local instance] Fintype.ofFinite` (rule 1) and touching it makes the gate check that module. Landing in task port-profinitecohomology-contcochain-api-2-1; verdict dashboard/definitions/CFT.ProfiniteCohomology.truncHomTerm.json (`deferred`).",
+  "task": "port-profinitecohomology-contcochain-api-2",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyDeflationBase::backward.isDefEq.respectTransparency=false::deflationHomology_H0Iso_base": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.coeffNorm",
+   "CFT.ProfiniteCohomology.normToInvariants"
+  ],
+  "note": "The final `rfl` identifies `coeffNorm A U` applied to `[x]` with the norm lift `⟨normEndo A U x, …⟩`, which unfolds our wrappers `coeffNorm` (`Rep.ofHom` of a `Coinvariants.lift`) and `normToInvariants` (`LinearMap.codRestrict` of `normEndo`). The existing API lemmas `coeffNorm_hom_apply_mk` / `normToInvariants_coe` cannot be routed to from here: after `rw [deflationHomology_as_map, …]` the goal is not type-correct at `implicit` transparency (`(resFunctor (QuotientGroup.mk' U)).obj (A.quotientToCoinvariants U)` vs `A.toCoinvariants U`), so `rw [Rep.hom_comp_toLinearMap]` refuses to fire. The repair is `@[implicit_reducible]` on both definitions in `CFT/ProfiniteCohomology/Deflation.lean`: verified in this task (tags ⇒ no `ours` need left here, `lake build` green), reverted only because Deflation.lean is not rule-1 clean (two file-level `attribute [local instance] Fintype.ofFinite`). Landing in task port-profinitecohomology-contcochain-api-2-1; verdicts dashboard/definitions/CFT.ProfiniteCohomology.{coeffNorm,normToInvariants}.json (`deferred`).",
+  "task": "port-profinitecohomology-contcochain-api-2",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.DualHomChainsFreeDuality::change::diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.ihomPrecomp"
+  ],
+  "note": "The proof bridges the `kLinearDualFunctor`/`Rep.ihom` spellings of the same map through the definitional API lemma `ihomPrecomp_hom`, so the only load-bearing definition of ours is `CFT.Foundations.ihomPrecomp` (`ihomPrecomp i V := (MonoidalClosed.pre i).app V`), verdict `api-lemma` in dashboard/definitions/CFT.Foundations.ihomPrecomp.json: the cleaner fix is `@[implicit_reducible]` on that definition, which is held up by the three pre-existing declared-but-unannotated `ours` seams of `CFT/Foundations/IhomShortExact.lean` (see task port-foundations-l02-1, §`ihomPrecomp`). Nothing left to repair at this consumer; the visible marker is the `change` step. Annotation added by the `needs[:12]` re-audit (port-profinitecohomology-contcochain-api-2): the truncated `needs` list had hidden the `CFT.*` entry, so rule 3 never asked for it.",
+  "task": "port-profinitecohomology-contcochain-api-2",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.FreeTensorHomDualityNaturality::change::freeTensorHomDuality_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.ihomPrecomp"
+  ],
+  "note": "The proof bridges the `kLinearDualFunctor`/`Rep.ihom` spellings of the same map through the definitional API lemma `ihomPrecomp_hom`, so the only load-bearing definition of ours is `CFT.Foundations.ihomPrecomp` (`ihomPrecomp i V := (MonoidalClosed.pre i).app V`), verdict `api-lemma` in dashboard/definitions/CFT.Foundations.ihomPrecomp.json: the cleaner fix is `@[implicit_reducible]` on that definition, which is held up by the three pre-existing declared-but-unannotated `ours` seams of `CFT/Foundations/IhomShortExact.lean` (see task port-foundations-l02-1, §`ihomPrecomp`). Nothing left to repair at this consumer; the visible marker is the `change` step. Annotation added by the `needs[:12]` re-audit (port-profinitecohomology-contcochain-api-2): the truncated `needs` list had hidden the `CFT.*` entry, so rule 3 never asked for it.",
+  "task": "port-profinitecohomology-contcochain-api-2",
+  "date": "2026-09-30"
  }
 }

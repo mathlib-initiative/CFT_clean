@@ -1,14 +1,14 @@
 {
  "definition": "CFT.ProfiniteCohomology.truncHomTerm",
- "verdict": "tagged",
+ "verdict": "deferred",
  "tried": [
   {
    "fix": "`@[implicit_reducible]` on the def in `CFT/ProfiniteCohomology/Deflation.lean` (`ModuleCat.of k (negTerm k G (n+2) ⟶ A)`): a `ModuleCat.of` of a known hom-module, no data of its own.",
-   "outcome": "Tagged; `lake build CFT.ProfiniteCohomology.HomologyDualityTermIso` green with no other change. `truncHomTermIso_hom_apply` (`(truncHomTermIso A n).hom f = truncHomTermLEquiv A n f := rfl`, which had to read the carrier of `truncHomTerm A n` as `negTerm k G (n+2) ⟶ A`) now typechecks at `.implicit` transparency, and the whole module is seam-free.",
+   "outcome": "Tagged; `lake build CFT.ProfiniteCohomology.HomologyDualityTermIso` green with no other change. `truncHomTermIso_hom_apply` (`(truncHomTermIso A n).hom f = truncHomTermLEquiv A n f := rfl`, which had to read the carrier of `truncHomTerm A n` as `negTerm k G (n+2) ⟶ A`) now typechecks at `.implicit` transparency, and the whole module is seam-free. Tag verified and then REVERTED: `CFT/ProfiniteCohomology/Deflation.lean` carries two file-level `attribute [local instance] Fintype.ofFinite` (lines 75, 1852), so editing it makes it a `changed file` for scripts/port-gate.sh and rule 1 fails on debt that predates this task (6826 lines, 233 declarations — a task of its own). The seam is declared + annotated at the consumer meanwhile (`CFT.ProfiniteCohomology.HomologyDualityTermIso::backward.isDefEq.respectTransparency=false::truncHomTermIso_hom_apply`).",
    "evidence": "seamcheck before: CFT.ProfiniteCohomology.HomologyDualityTermIso hidden_needs_ours 1, `truncHomTermIso_hom_apply` needs ['CFT.ProfiniteCohomology.truncHomTerm'] (.lake/audit.json); after: checked 4, fail 0 (.lake/fix.json)."
   }
  ],
- "reason": "Transparent wrapper (`ModuleCat.of` of a hom-module): consumers have to see the carrier to state anything about elements of `truncHomTerm A n`, so no API lemma can hide it.",
- "task": "port-profinitecohomology-contcochain-api-2",
+ "reason": "Transparent wrapper (`ModuleCat.of` of a hom-module): consumers have to see the carrier to state anything about elements of `truncHomTerm A n`, so no API lemma can hide it. Verdict `deferred`: the fix is verified but lands in task port-profinitecohomology-contcochain-api-2-1 (clean Deflation.lean to rule 1 first).",
+ "task": "port-profinitecohomology-contcochain-api-2-1",
  "date": "2026-09-30"
 }

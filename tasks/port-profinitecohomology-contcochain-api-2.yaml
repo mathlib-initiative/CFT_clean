@@ -80,6 +80,38 @@ notes: |
     verdict is `difficult`/blocked on that task) and its annotation is missing.
   * Re-audit after the fixes: 59 modules, 421 declarations checked, 139 FAIL, 32 declared,
     107 hidden — `hidden_needs_ours = 0` in every module, `timed_out = 0`.
-  * Note for future gate runs: `CFT/ProfiniteCohomology/Deflation.lean` (4.2k lines) is now a
-    changed file, and seamcheck on it takes ~10 min; `scripts/port-gate.sh` is therefore slow for
-    this branch (it passes; it just needs to run in the background).
+  Session 2 corrections to the above (the Deflation tags did NOT land):
+
+  * `CFT/ProfiniteCohomology/Deflation.lean` is not rule-1 clean (file-level
+    `attribute [local instance] Fintype.ofFinite` at lines 75 and 1852), and the gate checks rule 1
+    on every changed file, so the three verified tags (`truncHomTerm`, `normToInvariants`,
+    `coeffNorm`) had to be reverted: `PORT GATE FAIL: file-level options/attributes (rule 1)`.
+    They are now `deferred` verdicts owned by the new child task
+    `port-profinitecohomology-contcochain-api-2-1` (clean Deflation.lean's two attributes to
+    per-declaration form, then tag, then drop the two declared seams below).
+    Dead ends recorded there: `attribute [implicit_reducible] <imported decl>` is rejected by Lean,
+    and `attribute [local implicit_reducible] … in <decl>` does not satisfy seamcheck (the proof
+    term is re-checked in a fresh environment).
+  * Meanwhile the two seams are **declared + annotated** in their own modules (statements untouched):
+    `set_option backward.isDefEq.respectTransparency false in` above `truncHomTermIso_hom_apply`
+    (`HomologyDualityTermIso`) and a tactic-level `set_option … in` on the final `rfl` of
+    `deflationHomology_H0Iso_base` (`HomologyMackeyDeflationBase`), with annotations
+    `…::backward.isDefEq.respectTransparency=false::truncHomTermIso_hom_apply` and
+    `…::backward.isDefEq.respectTransparency=false::deflationHomology_H0Iso_base`.
+  * **Second soundness bug found in seamcheck.py** (same family as `needs[:12]`): `CORE_OPT_RE` was
+    compiled without `re.M`, but it is searched against a 3-line window *above* the declaration and
+    against the declaration body, so `^` only ever matched the very first line of the window. A
+    `set_option backward… in` sitting one or two lines above a declaration (or inside its proof) was
+    NOT recognised as a marker, and the declaration was reported as a *hidden* seam — which is why
+    landed modules contain comments telling authors to keep docstrings under three lines
+    (`CFT/Cup/DiagonalDifferential.lean:80-92`). Fixed by adding `re.M` (with a comment). The fix can
+    only move rows from `hidden` to `declared`; the re-audit confirms `hidden_needs_ours = 0` either
+    way (59 modules, 421 checked, 140 FAIL, 37 declared, 103 hidden).
+  * Annotations also added for two declared `ours` seams the truncation had let through unannotated
+    (rule 3), both load-bearing on the verdicted `CFT.Foundations.ihomPrecomp`:
+    `CFT.Foundations.DualHomChainsFreeDuality::change::diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual`
+    and `CFT.Foundations.FreeTensorHomDualityNaturality::change::freeTensorHomDuality_naturality`.
+  * Landed Lean changes are therefore only: `@[implicit_reducible] freeDualTranspose`
+    (CFT/Foundations/FreeDualTranspose.lean), `attribute [implicit_reducible] layerResCoeff`
+    (CFT/ClassFormations/AxiomsSubstrate.lean), `attribute [implicit_reducible] kLinearDualMapLinear`
+    (CFT/Foundations/FreeTensorHomDualityNaturality.lean) and the two declared seams above.

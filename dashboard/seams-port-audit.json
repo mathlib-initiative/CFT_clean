@@ -1,24 +1,24 @@
 {
- "_comment": "Re-audit of the 59 modules the port landed while dashboard/tools/seamcheck.py still serialised only `needs[:12]` (task port-profinitecohomology-contcochain-api-2). Full `needs` lists; `hidden_needs_ours` is 0 for every module after the fixes of that task. Rows below list every FAIL whose load-bearing set contains a `CFT.*` definition (all of them declared, all with a ledger verdict except the `completeStandardComplex` family of CFT.Cup.termIso_d_seam, owned by task port-cup-l01-1-1).",
+ "_comment": "Re-audit of the 59 modules the port landed while dashboard/tools/seamcheck.py still serialised only `needs[:12]` (task port-profinitecohomology-contcochain-api-2), re-run after that task's fixes and after the `CORE_OPT_RE` MULTILINE fix (a `set_option backward… in` 1-2 lines above a declaration used not to count as a marker). `hidden_needs_ours` is 0 for every module. `ours_rows` lists every FAIL whose load-bearing set contains a `CFT.*` definition; all are declared, all have a ledger verdict and an annotation except CFT.Cup.termIso_d_seam's `completeStandardComplex` family, which is owned by task port-cup-l01-1-1.",
  "date": "2026-09-30",
  "task": "port-profinitecohomology-contcochain-api-2",
  "summary": {
   "modules": 59,
-  "lines": 15903,
+  "lines": 15916,
   "checked": 421,
-  "ok": 282,
-  "fail": 139,
+  "ok": 281,
+  "fail": 140,
   "hb_timeout": 0,
-  "fail_declared": 32,
-  "fail_hidden": 107,
+  "fail_declared": 37,
+  "fail_hidden": 103,
   "fail_default_fail": 2,
   "hidden_needs_ours": 0,
-  "hidden_needs_upstream_only": 107,
+  "hidden_needs_upstream_only": 103,
   "hidden_needs_none_recorded": 0,
-  "fail_rate": 0.3302,
+  "fail_rate": 0.3325,
   "not_captured": 6,
-  "hidden_per_100_lines": 0.673,
-  "check_ms_total": 3331,
+  "hidden_per_100_lines": 0.647,
+  "check_ms_total": 3411,
   "timed_out": 0,
   "script_errors": 0,
   "top_unfolded_consts": [
@@ -555,16 +555,16 @@
    "checked": 14,
    "ok": 7,
    "fail": 7,
-   "fail_declared": 0,
-   "fail_hidden": 7,
+   "fail_declared": 3,
+   "fail_hidden": 4,
    "hidden_needs_ours": 0
   },
   "CFT.ProfiniteCohomology.HomologyDualityTermIso": {
-   "lines": 129,
+   "lines": 135,
    "checked": 4,
-   "ok": 4,
-   "fail": 0,
-   "fail_declared": 0,
+   "ok": 3,
+   "fail": 1,
+   "fail_declared": 1,
    "fail_hidden": 0,
    "hidden_needs_ours": 0
   },
@@ -578,12 +578,12 @@
    "hidden_needs_ours": 0
   },
   "CFT.ProfiniteCohomology.HomologyMackeyDeflationBase": {
-   "lines": 99,
+   "lines": 106,
    "checked": 1,
    "ok": 0,
    "fail": 1,
-   "fail_declared": 0,
-   "fail_hidden": 1,
+   "fail_declared": 1,
+   "fail_hidden": 0,
    "hidden_needs_ours": 0
   },
   "CFT.ProfiniteCohomology.ModuleColimit": {
@@ -748,6 +748,23 @@
     "CFT.ProfiniteCohomology.IsDiscrete",
     "CFT.ProfiniteCohomology.contCochainSubmodule",
     "CFT.ProfiniteCohomology.IsContinuousCochain"
+   ]
+  },
+  {
+   "module": "CFT.ProfiniteCohomology.HomologyDualityTermIso",
+   "decl": "CFT.ProfiniteCohomology.truncHomTermIso_hom_apply",
+   "declared": true,
+   "needs_ours": [
+    "CFT.ProfiniteCohomology.truncHomTerm"
+   ]
+  },
+  {
+   "module": "CFT.ProfiniteCohomology.HomologyMackeyDeflationBase",
+   "decl": "CFT.ProfiniteCohomology.deflationHomology_H0Iso_base",
+   "declared": true,
+   "needs_ours": [
+    "CFT.ProfiniteCohomology.normToInvariants",
+    "CFT.ProfiniteCohomology.coeffNorm"
    ]
   }
  ]

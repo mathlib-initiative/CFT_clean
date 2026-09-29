@@ -158,8 +158,8 @@ noncomputable def bilinDescFun (x : cF.pt) (x' : cF'.pt) : cH.pt :=
     (μ _ (exists_common_rep hF hF' x x').choose_spec.choose
       (exists_common_rep hF hF' x x').choose_spec.choose_spec.choose)
 
-set_option backward.isDefEq.respectTransparency false in
 include hF hF' hμ in
+set_option backward.isDefEq.respectTransparency false in
 /-- The defining property of `bilinDescFun`: the value computed from **any**
 common-index representatives. -/
 theorem bilinDescFun_eq {x : cF.pt} {x' : cF'.pt} {i : J}

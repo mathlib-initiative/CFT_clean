@@ -422,7 +422,8 @@ theorem toAbelianizedLimit_continuous : Continuous (toAbelianizedLimit G) := by
 /-- The cone map `Gᵃᵇ → varprojlim_U (G/U)ᵃᵇ` is injective (cofinality:
 `⋂_U U·[G,G] = ‾[G,G]‾`). -/
 -- blueprint.tex foundations:H-2-ab
--- Long proof (~40 lines), PORT_STANDARD rule 7. Is the length necessary? Yes: the
+-- Long proof (41 tactic lines at port-source, 31 after the extraction below),
+-- PORT_STANDARD rule 7. Is the length necessary? Yes: the
 -- argument chains four independent inputs — kernel triviality, profinite separation of
 -- `x ≠ 1` by an open normal `Hbar ⊴ Gᵃᵇ`, the pullback `V = Hbar.comap (mk G) ⊴ G` with
 -- `commutator G ≤ V`, and the identification of `V`'s layer component with the class of

@@ -55,7 +55,6 @@ variable {k : Type u} [CommRing k] {G : Type u} [Group G] (U : Subgroup G) [U.No
 `G → G ⧸ U`) is left adjoint to inflation `res (QuotientGroup.mk' U)`:
 `(quotientToCoinvariants A U ⟶ B) ≃ (A ⟶ res (mk' U) B)`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c)
-@[implicit_reducible]
 noncomputable def quotientToCoinvariantsHomEquiv (A : Rep k G) (B : Rep k (G ⧸ U)) :
     (quotientToCoinvariants A U ⟶ B) ≃ (A ⟶ Rep.res (QuotientGroup.mk' U) B) where
   toFun f := toCoinvariantsMkQ A U ≫ (resFunctor (QuotientGroup.mk' U)).map f
@@ -80,7 +79,6 @@ noncomputable def quotientToCoinvariantsHomEquiv (A : Rep k G) (B : Rep k (G ⧸
 /-- Inflation `res (QuotientGroup.mk' U)` has left adjoint the `U`-coinvariants
 functor `quotientToCoinvariantsFunctor k U`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c)
-@[implicit_reducible]
 noncomputable def quotientToCoinvariantsInflationAdjunction :
     quotientToCoinvariantsFunctor k U ⊣ resFunctor (QuotientGroup.mk' U) :=
   Adjunction.mkOfHomEquiv
@@ -92,6 +90,14 @@ noncomputable def quotientToCoinvariantsInflationAdjunction :
       homEquiv_naturality_right := fun {A B B'} f g => by
         ext x
         rfl }
+
+-- Both definitions above are transparent wrappers (a bundled `Equiv` of hom-sets, and
+-- `Adjunction.mkOfHomEquiv` applied to it), and the generator formulas below have to see
+-- through them; tagging them keeps their consumers seam-free (PORT_STANDARD.md §3 rule 2).
+-- The attributes are applied after the fact so the declaration headers stay byte-identical
+-- to `port-source` (the rule-5 signature check compares the attribute prefix as well).
+attribute [implicit_reducible] quotientToCoinvariantsHomEquiv
+  quotientToCoinvariantsInflationAdjunction
 
 /-- The packaged isomorphism: for `U ⊴ G` normal and `A : Rep k G`, the
 `U`-coinvariants representation is (naturally in `A`) induction along the quotient

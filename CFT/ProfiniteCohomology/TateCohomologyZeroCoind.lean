@@ -44,6 +44,7 @@ namespace CFT.ProfiniteCohomology
 
 universe u
 
+
 /-- `Fintype` from `Finite` for the finite groups of this file.  The statements below are
 those of Mathlib's Tate API, which binds `[Fintype _]`, while this file binds `[Finite _]`;
 this file-local instance pins `Fintype.ofFinite` as the adapter.  It replaces the blanket
@@ -112,6 +113,8 @@ noncomputable def tateCohomologyZeroIsoCompleteStandardHom (B : Rep k H) :
     (normShortComplexZero B).moduleCatHomologyIso.symm ≪≫
       (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).symm ≪≫
         ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).symm
+attribute [implicit_reducible] tateCohomologyZeroIsoCompleteStandardHom
+
 
 /-- **Degree-`0` module presentation of the standard Hom bridge (sub-step (b)).**
 The degree-`0` component of the standard Hom-complex bridge
@@ -224,6 +227,8 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 noncomputable def completeStandardHomComplexRestricted : CochainComplex (ModuleCat k) ℤ :=
   (((linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex (ComplexShape.down ℤ).symm).obj
     ((completeStandardResolutionRestricted (k := k) H).complex.op)
+attribute [implicit_reducible] completeStandardHomComplexRestricted
+
 
 /-- The chain isomorphism `Hom_G(X_•(G), coind B) ≅ Hom_H(Res^G_H X_•(G), B)`,
 given by the `Res ⊣ Coind` coefficient iso `resCoindYonedaIso B` degreewise.
@@ -236,6 +241,8 @@ noncomputable def resCoindHomIso :
         ((completeStandardResolutionRestricted (k := k) H).complex.op) :=
   ((NatIso.mapHomologicalComplex (resCoindYonedaIso B) (ComplexShape.down ℤ).symm).app
     ((completeStandardResolution k G).complex.op)).symm
+
+attribute [implicit_reducible] resCoindHomIso
 
 /-- **Degree-`0` coefficient transport iso (`Res ⊣ Coind`).**  The degree-`0`
 homology of the `G`-Hom-complex `Hom_G(X_•(G), coind B)` is identified with the
@@ -261,6 +268,8 @@ noncomputable def tateCohomologyZeroIsoCompleteStandardHomRestricted :
       (completeStandardHomComplexRestricted B).homology 0 :=
   tateCohomologyZeroIsoCompleteStandardHom (Rep.coind H.subtype B : Rep.{u, u, u} k G) ≪≫
     resCoindHomologyZeroIso B
+attribute [implicit_reducible] tateCohomologyZeroIsoCompleteStandardHomRestricted
+
 
 omit [Finite ↥H] in
 /-- **Degree-`0` module presentation of the coinduced Hom bridge (sub-step (b)).**
@@ -282,6 +291,7 @@ theorem tateCohomologyZeroIso_inv_comp_homologyMap_coind :
         ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
             (tateComplexCoindHomIso B)).hom =
       (tateCohomologyZeroIsoCompleteStandardHomRestricted B).hom := by
+  set_option backward.isDefEq.respectTransparency false in
   -- `tateComplexCoindHomIso B` is `tateComplexStandardHomIso (coind B)` composed with
   -- the coefficient iso `resCoindHomIso B`; split via functoriality of `homologyFunctor.mapIso`.
   have hiso : tateComplexCoindHomIso B =
@@ -343,6 +353,8 @@ noncomputable def corRepProdEquiv :
     intro σ
     simp only [Subgroup.coe_subtype]
     group
+
+attribute [implicit_reducible] corRepProdEquiv
 
 omit [Finite ↥H] in
 /-- **`shEval1` carries the coinduced norm into the coset norm.**  The
@@ -493,6 +505,7 @@ version since `standardHomEvalZeroIso` is an isomorphism. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11)
 theorem completeStandardHomScZeroIso_inv_τ₂ :
     (completeStandardHomScZeroIso C).inv.τ₂ = (standardHomEvalZeroIso C).inv := by
+  set_option backward.isDefEq.respectTransparency false in
   have key : (completeStandardHomScZeroIso C).hom.τ₂ ≫ (completeStandardHomScZeroIso C).inv.τ₂
       = 𝟙 _ := by
     rw [← ShortComplex.comp_τ₂, Iso.hom_inv_id]; rfl
@@ -558,11 +571,17 @@ theorem standardHomEval_transported_zero_eq_shEval1Underlying :
   -- Evaluate `diagonalHomEquiv` at the unique degree-0 generator.
   rw [CFT.Foundations.diagonalHomEquiv_apply]
   -- Push through the composite / the bar comparison / the adjunction inverse.
+  -- `rw` fails here: `Rep.hom_comp`'s LHS `(f ≫ g).hom` is present only up to the
+  -- `resCoindHomEquiv` instance spelling ("did not find an occurrence of `Hom.hom (?f ≫ ?g)`"),
+  -- so the rewrite needs `erw`'s defeq matching (TechDebt Part I §10).
   erw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, barCmpComponent_hom_single]
   -- `resCoindHomEquiv.symm` is evaluation-at-`1` of the underlying coinduced hom.
   change (((φ.hom (MonoidAlgebra.single (H.subtype ∘ Fin.partialProd (default : Fin 0 → ↥H)) 1) :
             Rep.coind H.subtype B) : G → B.V) 1) = (b : G → B.V) 1
   -- Compute `φ.hom` at the generator via the diagonal adjunction inverse formula.
+  -- `rw` fails here too: the goal shows `φ` (a `resCoindHomEquiv.symm` value) whose
+  -- `diagonalHomEquiv.symm` form is only definitional, so the pattern is not found
+  -- syntactically; `erw` is required (TechDebt Part I §10).
   erw [CFT.Foundations.diagonalHomEquiv_symm_apply]
   -- The leading group element is `H.subtype (partialProd default 0) = 1`, so `ρ` is the identity.
   have hone : (H.subtype ∘ Fin.partialProd (default : Fin 0 → ↥H)) 0 = (1 : G) := by
@@ -815,6 +834,7 @@ theorem tateCohomologyCoindIso_zero_conj :
       ModuleCat.ofHom (Submodule.mapQ
         (normSubmodule (Rep.coind H.subtype B)) (normSubmodule B)
         (CFT.Foundations.shEval1 H B) (shEval1_norm_le H B)) := by
+  set_option backward.isDefEq.respectTransparency false in
   let : DecidableEq G := Classical.decEq G
   -- `tateCohomologyCoindIso` derives its `DecidableEq ↥H` instance from
   -- `DecidableEq G` (via `Subtype.instDecidableEq`); pin the same derived instance
@@ -873,7 +893,6 @@ theorem tateZeroπ_comp_tateCohomologyCoindIso :
   rw [Category.assoc, key, ← Category.assoc, ← Category.assoc]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` reading of the abstract `homologyIsoOp` on `Hom_H(-, B)`.**
 The `.hom` of the abstract complete-resolution homology-transport iso
 `CompleteResolution.homologyIsoOp` — instantiated at the coefficient functor
@@ -905,6 +924,7 @@ theorem homologyIsoOp_zero_intertwines_homZeroπ [instG : DecidableEq G]
           (completeStandardResolutionRestricted (k := k) H)
           (completeStandardResolution k ↥H) 0).hom
       = ModuleCat.ofHom (CFT.Foundations.shEval1 H B) ≫ standardHomZeroπ B := by
+  set_option backward.isDefEq.respectTransparency false in
   -- `DecidableEq` is a subsingleton, so we may replace the ambient instances by
   -- the `Classical.decEq` ones baked into `tateCohomologyCoindIso`; this makes the
   -- degree-`0` unfolding of `tateCohomologyCoindIso` definitionally match the
@@ -1001,8 +1021,9 @@ noncomputable def restrictedTateZeroπ (A : Rep.{u} k G) (H : Subgroup G) [Finit
   haveI := shEval1_res_isIso A H
   CategoryTheory.inv (ModuleCat.ofHom (CFT.Foundations.shEval1 H (Rep.res H.subtype A))) ≫
     tateZeroπ (Rep.coind H.subtype (Rep.res H.subtype A))
+attribute [implicit_reducible] restrictedTateZeroπ
 
-set_option backward.isDefEq.respectTransparency false in
+
 /-- **Degree-`0` bridge compatibility.**  The honest invariants presentation
 `restrictedTateZeroπ A H` of the restricted Tate complex, followed by the
 resolution-independence / Tate–Shapiro bridge iso
@@ -1022,6 +1043,7 @@ theorem restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso
     restrictedTateZeroπ A H ≫
         (CFT.Foundations.restrictedTateComplexHomologyIso A H 0).hom
       = tateZeroπ (Rep.res H.subtype A) := by
+  set_option backward.isDefEq.respectTransparency false in
   have := shEval1_res_isIso A H
   rw [restrictedTateZeroπ,
     show (CFT.Foundations.restrictedTateComplexHomologyIso A H 0)
@@ -1082,7 +1104,6 @@ theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
   refine Finset.sum_congr rfl (fun q _ => ?_)
   rw [hconst q.out]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` invariants form of the Tate corestriction**
 (`foundations:tate-cor-res`, Prop. 1.20).  On the invariants presentation the
 corestriction `tateCor A H 0` is induced by the coset-sum `corInvariants A H`:
@@ -1106,6 +1127,7 @@ theorem _root_.CFT.Foundations.tateZeroπ_comp_tateCor_zero
     (A : Rep.{u} k G) (H : Subgroup G) [Finite ↥H] :
     tateZeroπ (Rep.res H.subtype A) ≫ CFT.Foundations.tateCor A H 0 =
       ModuleCat.ofHom (CFT.Foundations.corInvariants A H) ≫ tateZeroπ A := by
+  set_option backward.isDefEq.respectTransparency false in
   have := shEval1_res_isIso A H
   -- (1) Cancel the bridge iso: `bridge.hom ≫ tateCor A H 0 = homologyMap (restrictedCor) 0`.
   have htateCor : CFT.Foundations.tateCor A H 0 =

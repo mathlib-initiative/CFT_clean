@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.SubmoduleFreePID.leadGen",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the declaration of leadGen (transparent wrapper: a name for `Submodule.IsPrincipal.generator (leadIdeal b N i)`; a Mathlib term applied to fixed data, no data of its own)",
+   "outcome": "seam removed; `lake build` of the three Triviality modules stays green",
+   "evidence": "`leadFamily_span` needed it unfolded to see `leadSupport`'s defining condition; after the tag the theorem's residual `needs` are Mathlib-only (`Set.Subset`, `Finsupp.*`, `Submodule.subtype`, `Set.range`)"
+  }
+ ],
+ "reason": "Transparent wrapper (a name for `Submodule.IsPrincipal.generator (leadIdeal b N i)`; a Mathlib term applied to fixed data, no data of its own), so the right fix is at the definition: tagging it lets proofs unfold it at `.implicit` transparency without any declared seam.",
+ "task": "port-triviality-l01-1",
+ "date": "2026-09-29"
+}

@@ -5,9 +5,12 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | removed name | downstream files | sites | replacement | TechDebt context |
 |---|---:|---:|---|---|
 | `tateCohomologyFunctor` | 58 | 343 | ? |  |
+| `fixedRep` (ProfiniteCohomology) | 3 | 18 | `Rep.quotientToInvariants` | §C4 table (commit 79319596f, 433 sites); thin `abbrev` over Mathlib deleted when `ProfiniteCohomology/FiniteLayers.lean` was cleaned |
 | `infTransEquiv` | 35 | 435 | `QuotientGroup.quotientQuotientEquivQuotient` | `QuotientGroup.quotientQuotientEquivQuotient` |
-| `map_hom_congr` | 32 | 84 | ? |  |
+| `map_hom_congr` | 32 | 84 | `groupCohomology.map_congr` | §C8 (binder-order trap: `{φ ψ}` implicit, before `hfg`) |
 | `tateCohomology` | 30 | 120 | ? |  |
+| `map_hom_congr` | 32 | 84 | ? |  |
+| `tateCohomology` | 30 | 120 | `tateCohomology` (Mathlib's, same bare name) | §C4 alias table: the CFT alias was deleted, which repointed every *bare* use; only qualified `CFT.Foundations.tateCohomology` sites need rewriting (port-triviality-l01-1) |
 | `groupHomology_map_hom_congr` | 15 | 31 | ? |  |
 | `cohomology` | 11 | 156 | ? |  |
 | `resFunctor_map_shortExact` | 10 | 32 | ? |  |
@@ -134,8 +137,13 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | `zdual_shortExact_of_forgetSplitting` | 1 | 3 | `kLinearDual_shortExact_of_forgetSplitting` | `kLinearDual_shortExact_of_forgetSplitting` |
 | `zdualTensorIhom_iso` | 1 | 3 | `ihomTrivialTensorFiniteFree_iso` | `ihomTrivialTensorFiniteFree_iso` |
 | `zdualTensorIhom_iso_hom_hom_toLinearMap` | 1 | 2 | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` |
-| `fixedRep` | 2 | 12 | `Rep.quotientToInvariants` | added 2026-09-29 by `port-profinitecohomology-l01-3` and independently by `port-profinitecohomology-l01-5` (counts are the union): TechDebt Part III §C4 alias-sweep table (`fixedRep` → `Rep.quotientToInvariants`, 433 sites), retired here in 79319596f |
 | `zdualUnit_iso` | 1 | 15 | `dualUnitIso, dualUnitIso_hom_hom_apply` | `dualUnitIso` (+ `dualUnitIso_hom_hom_apply`) |
+
+## Additions by port tasks
+
+| removed name | downstream files | sites | replacement | TechDebt context |
+|---|---:|---:|---|---|
+| `(continuousCohomology k H n).obj` | 1 | 2 | `continuousCohomology n` | cft's own functor `_root_.continuousCohomology R G n : Action (TopModuleCat R) G ⥤ TopModuleCat R` is retired here in favour of Mathlib's value-level `abbrev continuousCohomology (n) (A : TopRep k G)` (moved upstream by #41144 — Part I §B "a missing import file may be a move"; §C12 on Mathlib keeping it an `abbrev`). This repo's ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already use the Mathlib spelling (port-triviality-l01-1) |
 
 ## Removed names with no downstream code reference
 
@@ -150,3 +158,11 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 Recorded 2026-09-29 by task `port-foundations-l01-1` (its module list contained `LowDegree.lean`;
 the port of that module is a no-op under the map). Remaining `port-source` importers to fix when
 they are ported: `CFT/Foundations/HMinusTwo.lean`, `CFT/Foundations.lean` (aggregator).
+## Additions made during the port (each with its justification)
+
+| removed name | downstream files | sites | replacement | why |
+|---|---:|---:|---|---|
+| `AddMonoid.IsTorsion` | 1 | 2 | `IsAddTorsion` | Not a CFT retirement: at the pinned Mathlib `8de4fb72`, `Mathlib/GroupTheory/Torsion.lean:60` reads `@[deprecated (since := "2026-07-01")] alias AddMonoid.IsTorsion := IsAddTorsion`, so the two names are the same predicate and no statement changes. Repointing is forced by `TechDebt.md` Part I §12 / `PORT_STANDARD.md` §3 rule 5 (zero linter warnings in changed files): every use emits a deprecation warning. `CFT_clean` already uses `IsAddTorsion` (`CFT/Foundations/PNilpotent.lean:189`). Added by task `port-duality-l01-1` for `CFT/Duality/PrimaryComponentExtension.lean`. |
+
+*Rows filled in / added by `port-classformations-l01-1` (2026-09-29): `map_hom_congr`, `fixedRep`.
+The machine-readable source is `tasks/sources/retirement_map.json`.*

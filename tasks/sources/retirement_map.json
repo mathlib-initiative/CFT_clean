@@ -17,15 +17,15 @@
   "removed": "map_hom_congr",
   "files": 32,
   "sites": 84,
-  "replacement": "",
-  "techdebt": ""
+  "replacement": "groupCohomology.map_congr",
+  "techdebt": "TechDebt.md Part III §C8 (commit 36717c2c8: the `*_hom_congr` re-proofs of Mathlib's `map_congr` were retired; the binder-order trap there: `{φ ψ}` are implicit and come before `hfg`). Filled in by task port-classformations-l01-1."
  },
  {
   "removed": "tateCohomology",
   "files": 30,
   "sites": 120,
-  "replacement": "",
-  "techdebt": ""
+  "replacement": "tateCohomology",
+  "techdebt": "TechDebt.md Part III §C4 alias table (line ~2115): `tateCohomology`, `tateCohomologyFunctor` shadowed Mathlib names - deletion alone repointed every bare use; only fully qualified `CFT.Foundations.tateCohomology` sites need rewriting to the bare Mathlib name."
  },
  {
   "removed": "groupHomology_map_hom_congr",
@@ -557,14 +557,14 @@
   "files": 1,
   "sites": 2,
   "replacement": "ihomCurryIso, ihomIndIso, curry_hom_apply",
-  "techdebt": "\u2124-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
+  "techdebt": "ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
  },
  {
   "removed": "ihomCurryIso_precomp_apply",
   "files": 1,
   "sites": 2,
   "replacement": "ihomCurryIso, ihomIndIso, curry_hom_apply",
-  "techdebt": "\u2124-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
+  "techdebt": "ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
  },
  {
   "removed": "ihomIndIso",
@@ -577,8 +577,8 @@
   "removed": "ihomIndIso_eq_ihomIndLeftIso",
   "files": 1,
   "sites": 2,
-  "replacement": "shiftDownBaseIhomIso_kernel\u03b9_compat",
-  "techdebt": "the restated `shiftDownBaseIhomIso_kernel\u03b9_compat`"
+  "replacement": "shiftDownBaseIhomIso_kernelι_compat",
+  "techdebt": "the restated `shiftDownBaseIhomIso_kernelι_compat`"
  },
  {
   "removed": "ihomIndIso_hom_eq",
@@ -605,8 +605,8 @@
   "removed": "ihomTensorIso",
   "files": 1,
   "sites": 5,
-  "replacement": "(internalHom.flip.obj Z).mapIso (\u03b2_ X Y).symm.op \u226a\u226b MonoidalClosed.ihomCurryIso Y X Z, ihomIndIso",
-  "techdebt": "`(internalHom.flip.obj Z).mapIso (\u03b2_ X Y).symm.op \u226a\u226b MonoidalClosed.ihomCurryIso Y X Z`, a composite"
+  "replacement": "(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z, ihomIndIso",
+  "techdebt": "`(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z`, a composite"
  },
  {
   "removed": "infResH1",
@@ -633,7 +633,7 @@
   "removed": "instTorsionFreeAugmentationIdealV",
   "files": 1,
   "sites": 1,
-  "replacement": "Module.IsTorsionFree k (augmentationIdeal k G).V, Free, inferInstance, [CommRing k] [IsDomain k], toIntModule, letI := (augmentationIdeal \u2124 G).hV2",
+  "replacement": "Module.IsTorsionFree k (augmentationIdeal k G).V, Free, inferInstance, [CommRing k] [IsDomain k], toIntModule, letI := (augmentationIdeal ℤ G).hV2",
   "techdebt": "Mathlib derives `Module.IsTorsionFree k (augmentationIdeal k G).V` over any domain from the new `Fre"
  },
  {
@@ -802,7 +802,7 @@
   "files": 1,
   "sites": 8,
   "replacement": "pre",
-  "techdebt": "A second name for one spelling of the dual (Part I \u00a71.16). Statements spell the object out, or go th"
+  "techdebt": "A second name for one spelling of the dual (Part I §1.16). Statements spell the object out, or go th"
  },
  {
   "removed": "zdualAugmentationHom_eq_normElementHom",
@@ -815,8 +815,8 @@
   "removed": "zdualAugmentationIdeal_iso",
   "files": 1,
   "sites": 1,
-  "replacement": "dualAugmentationIdealIso, pre_kernel\u03b9_comp_dualAugmentationIdealIso_hom",
-  "techdebt": "`dualAugmentationIdealIso` (+ `pre_kernel\u03b9_comp_dualAugmentationIdealIso_hom`)"
+  "replacement": "dualAugmentationIdealIso, pre_kernelι_comp_dualAugmentationIdealIso_hom",
+  "techdebt": "`dualAugmentationIdealIso` (+ `pre_kernelι_comp_dualAugmentationIdealIso_hom`)"
  },
  {
   "removed": "zdualAugmentation_shortExact",
@@ -871,8 +871,8 @@
   "removed": "zdualNormQuotient_iso",
   "files": 1,
   "sites": 1,
-  "replacement": "dualNormQuotientIso, dualNormQuotientIso_hom_comp_kernel\u03b9",
-  "techdebt": "`dualNormQuotientIso` (+ `dualNormQuotientIso_hom_comp_kernel\u03b9`)"
+  "replacement": "dualNormQuotientIso, dualNormQuotientIso_hom_comp_kernelι",
+  "techdebt": "`dualNormQuotientIso` (+ `dualNormQuotientIso_hom_comp_kernelι`)"
  },
  {
   "removed": "zdualNorm_shortExact",
@@ -967,16 +967,30 @@
  },
  {
   "removed": "fixedRep",
-  "files": 2,
-  "sites": 12,
+  "files": 3,
+  "sites": 18,
   "replacement": "Rep.quotientToInvariants",
-  "techdebt": "TechDebt.md Part III \u00a7C4 (alias sweep, 2026-08-18) table row `fixedRep` -> `Rep.quotientToInvariants` (433 sites); same alias-over-Mathlib policy as TechDebt.md Part I \u00a77 / Part III \u00a7C3-\u00a7C4. Retired in this repo by 79319596f \"Delete every literal Mathlib duplication; use the upstream names\", which dropped `abbrev fixedRep A U := A.quotientToInvariants U` from CFT/ProfiniteCohomology/FiniteLayers.lean (see `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term. Entry added independently by port-profinitecohomology-l01-3 and port-profinitecohomology-l01-5; counts are the union (2 files, 12 sites)."
+  "techdebt": "TechDebt.md Part III §C4 table (alias sweep 2026-08-18, commit 79319596f `Delete every literal Mathlib duplication; use the upstream names`: `fixedRep` -> `Rep.quotientToInvariants`, 433 sites); retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term. Entry added independently by tasks port-profinitecohomology-l01-3 (HomologyMackeyDeflationBase), port-profinitecohomology-l01-5 and port-classformations-l01-1 (AxiomsSubstrate, DeflationChainsTerm); counts are the union."
  },
  {
-  "removed": "les_\u03b4",
+  "removed": "les_δ",
   "files": 1,
   "sites": 1,
-  "replacement": "groupCohomology.\u03b4",
-  "techdebt": "TechDebt.md \u00a7C4 table: `les_\u03b4` \u2192 `groupCohomology.\u03b4` (235 sites); thin re-export deleted by the 2026-08-18 alias sweep (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\")."
+  "replacement": "groupCohomology.δ",
+  "techdebt": "TechDebt.md §C4 table: `les_δ` → `groupCohomology.δ` (235 sites); thin re-export deleted by the 2026-08-18 alias sweep (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\")."
+ },
+ {
+  "removed": "AddMonoid.IsTorsion",
+  "files": 1,
+  "sites": 2,
+  "replacement": "IsAddTorsion",
+  "techdebt": "Mathlib-side deprecated alias, not a CFT retirement: `Mathlib/GroupTheory/Torsion.lean:60` has `@[deprecated (since := \"2026-07-01\")] alias AddMonoid.IsTorsion := IsAddTorsion` at the pinned Mathlib 8de4fb72, so the two names denote the same predicate and the statement is unchanged. The alias must be repointed because TechDebt.md Part I §12 (warnings) / PORT_STANDARD §3 rule 5 require zero linter warnings in changed files, and every use emits a deprecation warning. CFT_clean already uses `IsAddTorsion` (CFT/Foundations/PNilpotent.lean:189). Added by task port-duality-l01-1 for CFT/Duality/PrimaryComponentExtension.lean."
+ },
+ {
+  "removed": "(continuousCohomology k H n).obj",
+  "files": 1,
+  "sites": 2,
+  "replacement": "continuousCohomology n",
+  "techdebt": "cft's own functor `_root_.continuousCohomology (R G) (n) : Action (TopModuleCat R) G ⥤ TopModuleCat R` (port-source `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean`) is retired here in favour of upstream Mathlib's value-level abbrev `continuousCohomology (n : ℕ) (A : TopRep k G) : TopModuleCat k` (`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`, moved upstream by #41144 - TechDebt.md Part I §B 'a missing import file may be a move'; §C12 notes Mathlib keeps `continuousCohomology` as an `abbrev`). This repository's already-ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already speak the Mathlib spelling, so `(continuousCohomology k H n).obj X` becomes `continuousCohomology n X` with no other change to the statement. Added by task port-triviality-l01-1."
  }
 ]

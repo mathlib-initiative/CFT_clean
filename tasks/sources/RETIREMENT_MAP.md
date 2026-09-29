@@ -5,7 +5,7 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | removed name | downstream files | sites | replacement | TechDebt context |
 |---|---:|---:|---|---|
 | `tateCohomologyFunctor` | 58 | 343 | ? |  |
-| `fixedRep` (ProfiniteCohomology) | 1 | 6 | `Rep.quotientToInvariants` | §C4 table (commit 79319596f, 433 sites) |
+| `fixedRep` (ProfiniteCohomology) | 3 | 18 | `Rep.quotientToInvariants` | §C4 table (commit 79319596f, 433 sites); thin `abbrev` over Mathlib deleted when `ProfiniteCohomology/FiniteLayers.lean` was cleaned |
 | `infTransEquiv` | 35 | 435 | `QuotientGroup.quotientQuotientEquivQuotient` | `QuotientGroup.quotientQuotientEquivQuotient` |
 | `map_hom_congr` | 32 | 84 | `groupCohomology.map_congr` | §C8 (binder-order trap: `{φ ψ}` implicit, before `hfg`) |
 | `tateCohomology` | 30 | 120 | ? |  |

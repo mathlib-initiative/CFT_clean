@@ -131,3 +131,13 @@ notes: |
   Nothing in port/cft's annotations cites the removed FunctorLimit markers. Gate on the merged tree:
   `lake build` 3530 jobs green, `76 theorems in 3 module(s); hidden ours 0; declared ours 0`,
   GATE PASS.
+
+  2026-09-30 (fourth session, merge-race feedback re-check): the reported conflict was the one the
+  third session already resolved — `port/cft` (head 7b2f81bd5) is an ancestor of this branch, the
+  worktree is clean, and no conflict markers or malformed JSON remain in the 16 resolved
+  `dashboard/definitions/*.json` files. Re-verified on the merged tree: `lake build` 3530 jobs
+  green; `bash scripts/port-gate.sh` → `76 theorems in 3 module(s); hidden ours 0; declared ours 0`,
+  GATE PASS. Nothing further to change; contribution is the 5 remaining wrapper tags on top of
+  port/cft (ContinuousCochain: `IsContinuousCochain`, `contCochainSubmodule`, `contCochainPost`;
+  FiniteLayers: `IsDiscrete`, `fixedIncl`), the 4 removed FunctorLimit markers + 3 deleted
+  annotations, and the merged `tagged` verdict files.

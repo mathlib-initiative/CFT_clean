@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.completeStandardComplexRestrictedRelabelIso",
+ "verdict": "tagged",
+ "wrapper": "`(((Rep.resFunctor H₁.subtype).mapHomologicalComplex _).mapIso (completeStandardComplexRelabelIso e)).symm` — an iso relabel of a known iso",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.completeStandardComplexRestrictedRelabelIso` (transparent wrapper: `(((Rep.resFunctor H₁.subtype).mapHomologicalComplex _).mapIso (completeStandardComplexRelabelIso e)).symm` — an iso relabel of a known iso).",
+   "outcome": "WORKS: all six seams of CFT.Foundations.TateCorRestrictedRelabel lose it; after the five tags that module has 0 `ours` seams (residuals: empty, or Mathlib's `TypeCat.endEquiv`).",
+   "evidence": "lake build (full, 3169 jobs): `Build completed successfully` with all five tags in place (.lake/worker-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper, tagged; the tag is the standard's own fix (PORT_STANDARD.md rule 3 / §5) and the full build stays green.",
+ "task": "port-cup-l01-1-1",
+ "date": "2026-09-30"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l02-2
 title: "Port 1 Cup module(s), import level 2, slab 2: TateNegOneExt"
-status: open
+status: complete
 priority: high
 depends_on: [port-cup-l01-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,14 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+  2026-09-29 session (port-cup-l02-2): CFT/Cup/TateNegOneExt.lean copied verbatim from `port-source`
+  and built green on the first try — no retired names, no rc3 idiom fixes, no statement changes.
+  Only edit: PORT_STANDARD rule 1 — the file-level `attribute [local instance] Fintype.ofFinite`
+  was replaced by a file-local derived instance `fintypeOfFiniteG : Fintype G := Fintype.ofFinite G`
+  (`include hfinG in`, binder `[Finite G]` renamed to `[hfinG : Finite G]`), exactly the idiom already
+  used in the dependency module `CFT/Cup/DiagonalBasis.lean`. Seamcheck: 2 theorems, 1 FAIL
+  (`repHomExt_negOne`) whose `needs` is Mathlib-only (`MonoidAlgebra.single/lsingle/coeffEquiv`,
+  `Finsupp.lsingle`, …) and whose residual after `dashboard/convention.json` is EMPTY, i.e. it is
+  Mathlib-convention, not `ours`: nothing to declare, no definition verdict spent. No `erw`, no
+  `sorry`, no proof > 40 lines (longest is `repHomExt_negOne`, 32 lines).
+

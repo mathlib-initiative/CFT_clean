@@ -967,10 +967,10 @@
  },
  {
   "removed": "fixedRep",
-  "files": 1,
-  "sites": 6,
+  "files": 3,
+  "sites": 18,
   "replacement": "Rep.quotientToInvariants",
-  "techdebt": "TechDebt.md Part III \u00a7C4 table (commit 79319596f: `fixedRep` -> `Rep.quotientToInvariants`, 433 sites); the abbrev over Mathlib's `Rep.quotientToInvariants` was retired in CFT_clean. Added by task port-classformations-l01-1 (AxiomsSubstrate, DeflationChainsTerm)."
+  "techdebt": "TechDebt.md Part III \u00a7C4 table (commit 79319596f: `fixedRep` -> `Rep.quotientToInvariants`, 433 sites); retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I \u00a77 / Part III \u00a7C3-\u00a7C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term. Also used by task port-classformations-l01-1 (AxiomsSubstrate, DeflationChainsTerm)."
  },
  {
   "removed": "les_\u03b4",

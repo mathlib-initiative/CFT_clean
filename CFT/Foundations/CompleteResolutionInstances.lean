@@ -54,13 +54,14 @@ namespace CFT.Foundations
 variable (k : Type u) [CommRing k] (H : Type u) [Group H] [Finite H]
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders above at the tier boundary.  A *named*
--- `local instance` does this without the file-level `attribute [local instance]
--- Fintype.ofFinite` that PORT_STANDARD rule 1 forbids; being a named instance it is
--- `instanceReducible`, so it still unfolds at `.implicit` transparency and the
--- statements below are unchanged (same `Fintype.ofFinite`-derived enumeration).
-noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+-- automatically from the [Finite] binder above at the tier boundary.  The source's
+-- file-level `attribute [local instance] Fintype.ofFinite` is forbidden by
+-- PORT_STANDARD rule 1; the replacement is the narrow, named form used in
+-- `CFT/Cup/DiagonalBasis.lean` — one instance for the single type that needs it, `H`,
+-- not a blanket `[Finite α] → Fintype α` (which would only be the banned construct
+-- renamed).  It does not occur in any statement of this file (`completeStandardResolution
+-- : CompleteResolution k H` mentions no `Fintype`), so the signatures are unchanged.
+noncomputable local instance fintypeOfFiniteH : Fintype H := Fintype.ofFinite H
 
 /-- The **complete standard resolution** `X_•(H)` packaged as a term of the
 abstract `CompleteResolution k H` predicate: the two-sided complex

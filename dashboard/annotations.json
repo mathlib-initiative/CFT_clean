@@ -4247,12 +4247,35 @@
   "task": "port-classformations-l01-1",
   "date": "2026-09-29"
  },
- "CFT.Foundations.ResBarComparisonTranspose::backward.isDefEq.respectTransparency=false::barCmpLiftNeg_comm": {
-  "cause": "construction",
+ "CFT.Foundations.ResBarComparisonTranspose::upstream::barCmpLiftNeg_comm": {
+  "cause": "upstream",
   "needs": [
-   "CFT.Foundations.completeStandardComplex"
+   "CategoryTheory.Adjunction.mk'",
+   "CategoryTheory.Adjunction.mkOfHomEquiv",
+   "CategoryTheory.Iso.homCongr",
+   "CategoryTheory.MonoidalClosed.internalHom",
+   "CategoryTheory.MonoidalClosed.pre",
+   "CategoryTheory.TwoSquare.equivNatTrans",
+   "CategoryTheory.conjugateEquiv",
+   "CategoryTheory.ihom",
+   "CategoryTheory.ihom.adjunction",
+   "CategoryTheory.mateEquiv",
+   "DFunLike.coe",
+   "Equiv.trans",
+   "HomologicalComplex.op",
+   "HomologicalComplex.opFunctor",
+   "LinearMap.ofClass",
+   "Rep.ihom",
+   "Rep.tensorHomEquiv",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "Representation.IntertwiningMap.rTensor",
+   "Representation.IntertwiningMap.tensor",
+   "Representation.linHom",
+   "Representation.trivial",
+   "Subgroup.subtype"
   ],
-  "note": "The proof takes `(barCmpLift K).comm (Int.negSucc n) (Int.negSucc (n+1))` and retypes it (`change … at h`) so that the differentials of the complete standard complexes appear in their `dualStandardComplex` spellings, which the API lemmas `completeStandardComplexRestricted.d` / `completeStandardComplex.d_negSucc` / `dualStandardComplex_d` then rewrite.  The retyping is the type-level identification `(completeStandardComplex k H).X (Int.negSucc n) = ((standardComplex k H).X n)^∨` — an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`), exactly the seam recorded in dashboard/definitions/CFT.Foundations.completeStandardComplex.json (verdict `difficult`: the `@[implicit_reducible]` tag is verified to clear it but is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean, task port-cup-l01-1-1).  The other three definitions the `change` used to need — `completeStandardComplexRestricted`, `completeStandardResolution`, `completeStandardResolutionRestricted` — were tagged `@[implicit_reducible]` in their defining modules in this task (all three are transparent packaging wrappers; verdicts `tagged` under dashboard/definitions/), and dropped out of the load-bearing set.  This module's own wrapper `barCmpLiftNeg` (the retyped component `(barCmpLift K).f (Int.negSucc n)`) was tagged `@[implicit_reducible]` here and dropped out of the load-bearing set; `completeStandardComplex` is all that remains.",
+  "note": "The proof takes `(barCmpLift K).comm (Int.negSucc n) (Int.negSucc (n+1))` and retypes it (`change … at h`) so that the differentials of the complete standard complexes appear in their `dualStandardComplex` spellings, which the API lemmas `completeStandardComplexRestricted.d` / `completeStandardComplex.d_negSucc` / `dualStandardComplex_d` then rewrite.  All four CFT definitions this `change` used to need are now `@[implicit_reducible]`: `completeStandardComplexRestricted`, `completeStandardResolution`, `completeStandardResolutionRestricted` and this module's own `barCmpLiftNeg` (tagged in task port-foundations-l03-1) and `completeStandardComplex` (tagged by task port-cup-l01-1-1, merged here), so the `set_option backward.isDefEq.respectTransparency false in` marker is REMOVED — the proof compiles without it (`lake build CFT.Foundations.ResBarComparisonTranspose`, green).  seamcheck still reports the theorem as failing at `.implicit` transparency, but the residual load-bearing set is entirely Mathlib's `Rep.ihom` / `MonoidalClosed` / `mateEquiv` machinery behind `Rep.kLinearDualFunctor` (listed in `needs`, from .lake/seams-rev.json), with no CFT definition left: an `upstream` seam, nothing to fix here.",
   "task": "port-foundations-l03-1",
   "date": "2026-09-30"
  },

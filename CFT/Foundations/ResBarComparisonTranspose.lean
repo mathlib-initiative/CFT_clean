@@ -71,12 +71,13 @@ noncomputable def barCmpLiftNeg (n : ℕ) :
   (barCmpLift K).f (Int.negSucc n)
 
 omit [DecidableEq G] [DecidableEq ↥K] in
--- Declared seam: the `change` retypes the components of `completeStandardComplex(Restricted)`
--- to their `dualStandardComplex` spellings; see dashboard/annotations.json.  The resolution
--- wrappers (`completeStandardResolution(Restricted)`, `completeStandardComplexRestricted`) are
--- tagged `@[implicit_reducible]`; only `completeStandardComplex` (verdict `difficult`, task
--- port-cup-l01-1-1) remains load-bearing.
-set_option backward.isDefEq.respectTransparency false in
+-- PORT: the `change` below retypes the components of `completeStandardComplex(Restricted)` to
+-- their `dualStandardComplex` spellings.  Every CFT definition it needs is now
+-- `@[implicit_reducible]` (the three resolution wrappers and `barCmpLiftNeg` here,
+-- `completeStandardComplex` in `CompleteStandardComplex.lean`), so no seam marker is needed.
+-- The residual `.implicit` failure seamcheck still reports is entirely Mathlib's `Rep.ihom` /
+-- `MonoidalClosed` machinery behind `Rep.kLinearDualFunctor`: `upstream`, annotated under
+-- `CFT.Foundations.ResBarComparisonTranspose::upstream::barCmpLiftNeg_comm`.
 /-- **The chain-map identity of `g` in negative degrees**, in dual-functor form:
 `g_{-(n+1)} ≫ (res ∂_G)^∨ = (∂_K)^∨ ≫ g_{-(n+2)}` where `∂ = standardComplex.d (n+1) n`.
 This is `(barCmpLift K).comm (Int.negSucc n) (Int.negSucc (n+1))` with the differentials of

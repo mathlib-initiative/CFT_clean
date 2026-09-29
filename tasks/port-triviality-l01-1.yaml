@@ -77,17 +77,21 @@ notes: |
 
   Definitions tagged `implicit_reducible` (all transparent wrappers; verdict files under
   `dashboard/definitions/`): `CFT.Triviality.ihomInvariantsEquiv`,
-  `CFT.Triviality.SubmoduleFreePID.{below,leadGen,leadSupport,leadFamily}`. NOTE the attribute
-  is written as a separate `attribute [implicit_reducible] f` line *after* the declaration, not
-  as `@[implicit_reducible]` on it: `scripts/port_gate_check.py sigdiff` folds a leading
-  attribute into the signature text it compares against port-source, so `@[...]` on a ported
-  declaration is reported as a changed statement. Future port tasks should use the same idiom
-  (or sigdiff should learn to strip attributes).
+  `CFT.Triviality.SubmoduleFreePID.{below,leadGen,leadSupport,leadFamily}`. All five carry
+  `@[implicit_reducible]` directly on the declaration (the standard form): `sig_set()` in
+  `scripts/port_gate_check.py` strips leading attributes, so a tag is not a signature change.
+  (An earlier revision of this task used standalone `attribute [implicit_reducible] f` lines on
+  the false premise that sigdiff folded the attribute into the signature; that was wrong and has
+  been corrected here.)
 
   Long proofs (three-questions comments in the file): `leadFamily_linearIndependent` (~48
   tactic lines) and `leadFamily_span` (~74, was ~96) - the shared "a nonzero vector has a top
   index" argument was extracted as the new lemma `exists_top_index`; the rest is one-off and
   does not factor further.
 
-  Remaining seams in these modules are upstream/convention only (Mathlib `Submodule.subtype`,
-  `Finsupp.lapply`, `Finset.Nonempty`, `Rep.ihom`, `LinearMap.*`) - not annotated, per rule 4.
+  Remaining seams in these modules involve no `CFT.*` definition, so no marker/annotation is
+  required (rule 4). Precisely: `leadFamily_linearIndependent` needs `Finsupp.lapply` and
+  `Finsupp.applyAddHom`, and `ihomInvariantsEquiv_naturality` needs
+  `Representation.linHom.invariantsEquivRepHom` - these three are Mathlib declarations outside
+  `dashboard/convention.json`, i.e. `upstream` rather than convention; the rest of the residual
+  `needs` (`Submodule.subtype`, `Finset.Nonempty`, `Rep.ihom`, `LinearMap.*`) are convention.

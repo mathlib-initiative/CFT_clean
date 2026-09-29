@@ -53,13 +53,11 @@ variable {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
 /-- `below b i x` holds when every basis coordinate of `x` strictly above `i`
 vanishes; equivalently `x` lies in the span of `{b j | j ≤ i}`. This is the
 predicate that pins the "leading index" of `x` at `≤ i`. -/
+-- Transparent wrapper: `below` is notation for the `∀ j, i < j → …` statement it
+-- abbreviates, so proofs are allowed to see through it.
+@[implicit_reducible]
 def below (b : Module.Basis ι R M) (i : ι) (x : M) : Prop :=
   ∀ j, i < j → b.repr x j = 0
-
--- Transparent wrapper: `below` is notation for the `∀ j, i < j → …` statement it
--- abbreviates, so proofs are allowed to see through it (the attribute is written
--- here rather than on the declaration to keep the ported signature byte-identical).
-attribute [implicit_reducible] below
 
 /-- The **leading-coefficient ideal** at index `i`: the `i`-th coordinates of
 elements of `N` all of whose coordinates above `i` vanish. -/
@@ -97,12 +95,11 @@ theorem exists_top_index (b : Module.Basis ι R M) {x : M} (hx : x ≠ 0) :
   exact absurd (Finset.le_max' _ j (Finsupp.mem_support_iff.2 hjne)) (not_le.2 hj)
 
 /-- The chosen generator of the (principal) leading-coefficient ideal. -/
-noncomputable def leadGen (b : Module.Basis ι R M) (N : Submodule R M) (i : ι) : R :=
-  Submodule.IsPrincipal.generator (leadIdeal b N i)
-
 -- Transparent wrapper: a name for `Submodule.IsPrincipal.generator (leadIdeal b N i)`,
 -- with no data of its own.
-attribute [implicit_reducible] leadGen
+@[implicit_reducible]
+noncomputable def leadGen (b : Module.Basis ι R M) (N : Submodule R M) (i : ι) : R :=
+  Submodule.IsPrincipal.generator (leadIdeal b N i)
 
 omit [IsDomain R] in
 theorem leadGen_mem (b : Module.Basis ι R M) (N : Submodule R M) (i : ι) :
@@ -133,19 +130,17 @@ theorem xwit_coord (b : Module.Basis ι R M) (N : Submodule R M) (i : ι) :
 
 /-- The index set of the constructed basis of `N`: positions with nonzero
 leading generator. -/
+-- Transparent wrapper: a set-builder relabelling of `leadGen b N i ≠ 0`.
+@[implicit_reducible]
 def leadSupport (b : Module.Basis ι R M) (N : Submodule R M) : Set ι :=
   {i | leadGen b N i ≠ 0}
 
--- Transparent wrapper: a set-builder relabelling of `leadGen b N i ≠ 0`.
-attribute [implicit_reducible] leadSupport
-
 /-- The candidate basis family of `N`, indexed by `leadSupport`. -/
-noncomputable def leadFamily (b : Module.Basis ι R M) (N : Submodule R M)
-    (i : leadSupport b N) : N := ⟨xwit b N i, xwit_mem b N i⟩
-
 -- Transparent wrapper: `⟨xwit b N i, xwit_mem b N i⟩`, i.e. `xwit` with its
 -- membership proof attached; `Subtype.mk` of known data.
-attribute [implicit_reducible] leadFamily
+@[implicit_reducible]
+noncomputable def leadFamily (b : Module.Basis ι R M) (N : Submodule R M)
+    (i : leadSupport b N) : N := ⟨xwit b N i, xwit_mem b N i⟩
 
 -- Long proof (≈48 tactic lines), the three questions. Necessary? Mostly: Mathlib's
 -- `linearIndependent_iff'` hands us a finite sum over an arbitrary `Finset`, so the

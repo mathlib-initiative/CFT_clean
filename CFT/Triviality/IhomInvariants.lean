@@ -42,14 +42,11 @@ linear map `x : A.V →ₗ[k] B.V` with `B.ρ g ∘ₗ x ∘ₗ A.ρ g⁻¹ = x`
 the inverse of `Representation.linHom.invariantsEquivRepHom`, using that
 `((Rep.ihom A).obj B).ρ` is definitionally `Representation.linHom A.ρ B.ρ`. -/
 -- blueprint.tex triviality:two-degree (Step 2, H⁰(Hom(A,-)) = Hom identification)
+-- Transparent wrapper: the `symm` of Mathlib's `invariantsEquivRepHom`, no data of its own.
+@[implicit_reducible]
 noncomputable def ihomInvariantsEquiv (A B : Rep.{w} k G) :
     (A ⟶ B) ≃ₗ[k] ((Rep.ihom A).obj B).ρ.invariants :=
   (Representation.linHom.invariantsEquivRepHom A B).symm
-
--- Transparent wrapper: the `symm` of Mathlib's `invariantsEquivRepHom`, no data of
--- its own (the attribute is written here rather than on the declaration to keep the
--- ported signature byte-identical to the source).
-attribute [implicit_reducible] ihomInvariantsEquiv
 
 @[simp] theorem ihomInvariantsEquiv_apply_coe (A B : Rep.{w} k G) (s : A ⟶ B) :
     (ihomInvariantsEquiv A B s).val = s.hom.toLinearMap :=

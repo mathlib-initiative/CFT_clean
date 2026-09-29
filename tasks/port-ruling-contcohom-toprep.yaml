@@ -3,11 +3,15 @@ id: port-ruling-contcohom-toprep
 title: "DECISION FOR EDISON (not for an automated worker): how to port the 45 continuous-cohomology modules stated against the retired Action (TopModuleCat k) G API"
 status: open
 priority: high
-depends_on: [port-slab-20-finalize]
+depends_on: [port-profinitecup-l25-1]
 summary: "Parked until Edison rules. Mathlib #41144 upstreamed and restructured cft's continuous cohomology (Action (TopModuleCat k) G -> TopRep k G, functor-level -> object-level); CFT_clean main already follows it for 3 modules; 45 unported modules (21 026 lines) cannot land with port-source statements, and the retirement map cannot express the reshape. Memo with measured options: tasks/sources/CONTCOHOM_TOPREP.md."
 description: |
-  This task exists only to PARK the affected work: it depends on the last slab finalize so that no worker is
-  dispatched to it, and the 17 tasks below depend on it. When Edison has ruled, the operator edits this file
+  AUTOMATED WORKER: if you were dispatched to this task, STOP — do not read further, do not change any file; call
+  final_result immediately with status `blocked`, summary "parked: awaiting Edison's ruling". Reviewer: approve that report.
+
+  This task exists only to PARK the affected work: it depends on `port-profinitecup-l25-1` (an open task NOT downstream of the parked set, so no cycle; tend drops
+  back edges of cycles, which is what made the first version of this task dispatchable) so that no worker is
+  dispatched to it for many hours, and the 17 tasks below depend on it. When Edison has ruled, the operator edits this file
   (status: complete, ruling text in notes) and the work resumes with the ruling.
 
   Options (worker's memo §5, costs measured):

@@ -1,0 +1,76 @@
+schema_version: "1"
+id: port-finitereciprocity-l01-1-1
+title: "Graph fix: re-level the 13 modules whose imports are part aggregators (CFT.Cup / CFT.TateNakayama / CFT.Triviality / CFT.Foundations)"
+status: open
+priority: high
+depends_on: []
+summary: "The task generator resolved `import CFT.<Part>` (part aggregator modules) as `already present`, because the aggregators are ported last (`port-aggregators`). The 13 source modules that import an aggregator therefore got wrong import levels — `CFT/FiniteReciprocity/NakayamaMap.lean` was chunked at level 1 although its real closure needs 227 unported modules — and the resulting chunk graph contains a cycle. Re-level these 13 modules (replace the aggregator imports by the concrete modules they need) and re-chunk the tasks that were leveled from them."
+description: |
+  ## What is wrong
+
+  `lake` cannot elaborate `import CFT.Cup` before `CFT/Cup.lean` exists, and `CFT/Cup.lean`,
+  `CFT/TateNakayama.lean`, `CFT/Triviality.lean` … are deliberately deferred to the last task
+  (`port-aggregators`, `depends_on: [port-slab-19-finalize]`). The task generator nevertheless
+  treated an aggregator import as satisfied, so every module that imports one got an import level
+  computed from an empty dependency set.
+
+  Measured on `port-source` (2026-09-29; `git show port-source:<path>`), the 13 modules that import
+  a part aggregator, with the task that owns them and the number of modules in their *real* import
+  closure that are absent from this repository (aggregator modules and retired `CFT.Foundations.*`
+  modules excluded from the count where noted):
+
+  | module | owning task | missing modules in closure |
+  |---|---|---:|
+  | `CFT/FiniteReciprocity/NakayamaMap.lean` | `port-finitereciprocity-l01-1` | **227** |
+  | `CFT/TateNakayama/Theorem.lean` | `port-tatenakayama-l23-1` | 220 |
+  | `CFT/Triviality/HomTensor.lean` | `port-triviality-l20-1` | 58 |
+  | `CFT/TateNakayama/ClassModule.lean` | `port-tatenakayama-l21-1` | 46 |
+  | `CFT/Triviality/Criterion.lean` | `port-triviality-l06-1` | 12 |
+  | `CFT/Triviality/HomVanish.lean` | `port-triviality-l05-1` | 7 |
+  | `CFT/Triviality/Step1.lean` | `port-triviality-l04-1` | 6 |
+  | `CFT/Triviality/HomTensorTor.lean` | `port-triviality-l04-1` | 5 |
+  | `CFT/Triviality/FreeResolution.lean` | `port-triviality-l03-1` | 3 |
+  | `CFT/Triviality/PElementary.lean` | `port-triviality-l02-1` | 2 |
+  | `CFT/Triviality/TwoOutOfThreeGeneral.lean` | `port-triviality-l02-1` | 2 |
+  | `CFT/Cup/Basic.lean` | `port-cup-l01-1` | 1 |
+  | `CFT/Triviality/Basic.lean` | `port-triviality-l01-1` | 1 |
+
+  For most of them the aggregator is `CFT.Foundations` (present here) and the fix is local: drop the
+  aggregator import in favour of the concrete `CFT.Foundations.*` modules actually used, or keep it
+  and let `port-aggregators` run early for `CFT/Foundations.lean` only. `NakayamaMap.lean` is the
+  hard case: it imports `CFT.TateNakayama` *and* `CFT.Cup` and genuinely uses
+  `CFT.TateNakayama.{ClassModule,Duality,Theorem}` and `CFT.Cup.FunctorialTate`.
+
+  ## What to do
+
+  1. Make the level computation resolve `import CFT.<Part>` to the aggregator's own import list in
+     `port-source` (i.e. to the whole part), or forbid aggregator imports in ported modules and
+     rewrite them to the concrete modules; then recompute import levels and re-chunk.
+  2. Re-level at least these tasks (their current levels are derived from the bug):
+     `port-finitereciprocity-l01-1` (NakayamaMap: real level is above
+     `port-tatenakayama-l23-1` and `port-cup-l28-1`), and, transitively, the FiniteReciprocity and
+     ClassFormations chunks that were leveled from it (`port-finitereciprocity-l02-1`,
+     `port-classformations-l03-1`, `port-classformations-l27-1`, `port-classformations-l38-1`,
+     `port-finitereciprocity-l25-1`, `port-finitereciprocity-l27-1`).
+  3. Break the induced cycle. With the real dependencies added, the chunk graph is cyclic:
+     `port-cup-l28-1 → port-profinitecohomology-l27-1 → port-profinitecup-l26-1 →
+     port-profinitecohomology-l06-2 → port-classformations-l04-1 → port-classformations-l03-1 →
+     port-finitereciprocity-l01-1 → port-cup-l28-1`
+     (`CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` imports `NakayamaMap`). The *module*
+     graph is acyclic, so the cycle is a chunking artefact: split the offending chunks
+     (`port-classformations-l03-1`, `port-cup-l28-1`, `port-profinitecohomology-l06-2` …) along the
+     real module levels.
+  4. When the graph is fixed, `port-finitereciprocity-l01-1` can run: `NakayamaMap.lean` needs
+     `CFT/TateNakayama/{ClassModule,Duality}.lean` (`port-tatenakayama-l21-1`),
+     `CFT/TateNakayama/Theorem.lean` (`port-tatenakayama-l23-1`) and
+     `CFT/Cup/FunctorialTate.lean` (`port-cup-l28-1`) present, plus `CFT.Foundations` (already here).
+     Its `import CFT.Foundations` line additionally pulls 8 modules this repository retired
+     (`CFT.Foundations.{CoindHomDualityLeafAssembly, CoindHomTensorIndDuality,
+     DualHomChainsFreeDuality, FreeDualTranspose, FreeTensorHomDualityNaturality, LowDegree,
+     ResBarComparisonLift, ResBarComparisonTranspose}`) — those are the `freeDualTranspose` /
+     `resBarToBar` family of `tasks/sources/RETIREMENT_MAP.md` and must simply not be imported;
+     `CFT/Foundations.lean` as it stands in this repository is the right import.
+notes: |
+  Filed 2026-09-29 by the worker session of `port-finitereciprocity-l01-1`, which found its module
+  unbuildable: `lake build CFT.FiniteReciprocity.NakayamaMap` fails with
+  `bad import 'CFT.TateNakayama'` / `bad import 'CFT.Cup'` (no such file). No Lean was landed.

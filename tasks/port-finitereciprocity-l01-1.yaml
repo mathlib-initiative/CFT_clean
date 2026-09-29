@@ -3,7 +3,7 @@ id: port-finitereciprocity-l01-1
 title: "Port 1 FiniteReciprocity module(s), import level 1, slab 1: NakayamaMap"
 status: open
 priority: high
-depends_on: []
+depends_on: [port-finitereciprocity-l01-1-1]
 summary: "Port 1 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 1 · chunk `port-finitereciprocity-l01-1` · import level 1 (all imports are already in this repository or in chunks this task depends on).
@@ -54,3 +54,47 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29, session 1 (BLOCKED, no Lean landed). The level-1 classification is wrong and the
+  module cannot be ported yet.
+
+  * `CFT/FiniteReciprocity/NakayamaMap.lean` imports the *part aggregators*
+    `CFT.TateNakayama`, `CFT.Foundations`, `CFT.Cup`. Only `CFT/Foundations.lean` exists here;
+    `CFT/TateNakayama.lean` and `CFT/Cup.lean` are deferred to the very last task
+    (`port-aggregators`, `depends_on: [port-slab-19-finalize]`). Evidence:
+    `git show port-source:CFT/FiniteReciprocity/NakayamaMap.lean > CFT/FiniteReciprocity/NakayamaMap.lean`
+    then `lake build CFT.FiniteReciprocity.NakayamaMap` →
+    `error: CFT/FiniteReciprocity/NakayamaMap.lean: bad import 'CFT.TateNakayama'` and
+    `bad import 'CFT.Cup'` (`no such file or directory`, `CFT/TateNakayama.lean`, `CFT/Cup.lean`).
+    The copied file was removed again; the worktree carries no Lean change.
+  * The generator resolved aggregator imports as `already present`, so the real closure was never
+    counted: expanding the aggregates over `port-source`, the closure of this module is 390 modules
+    of which **227 are absent from this repository** (ProfiniteCohomology 128, Cup 64,
+    Triviality 16, TateNakayama 10, ProfiniteCup 6, Cyclic 2, ClassFormations 1) — plus 8
+    `CFT.Foundations.*` modules this repository retired (the `freeDualTranspose` / `resBarToBar`
+    family of `tasks/sources/RETIREMENT_MAP.md`: `CoindHomDualityLeafAssembly`,
+    `CoindHomTensorIndDuality`, `DualHomChainsFreeDuality`, `FreeDualTranspose`,
+    `FreeTensorHomDualityNaturality`, `LowDegree`, `ResBarComparisonLift`,
+    `ResBarComparisonTranspose`), which must not be imported at all.
+  * What the module really uses, and where it lives in `port-source`:
+    `Zrep`, `evalPairing` → `CFT/TateNakayama/Duality.lean`; `IsClassModule`,
+    `IsFundamentalClass` → `CFT/TateNakayama/ClassModule.lean` (both `port-tatenakayama-l21-1`);
+    `nakayamaAdjoint`, `tn_nakayama_tate`, `tn_nakayama_tate_naturality`, `inv`,
+    `tateClassOfCocycle`, `nakayamaPairing` → `CFT/TateNakayama/Theorem.lean`
+    (`port-tatenakayama-l23-1`); `CFT.Cup.tateCup`, `CFT.Cup.tateCup_isTateCup` →
+    `CFT/Cup/FunctorialTate.lean` (`port-cup-l28-1`). Everything else it needs
+    (`tateCohomology`, `tateCohomologyFunctor`, `tateCohomologyIsoNormQuotient`,
+    `tateCohomologyResTopIso`, `tateH0Norm`, `card_smul_tateCohomology`,
+    `hTwoZDualIsoAbelianization`, `hTwoZIsoHOneQModZ`, `qModAddCircleEquiv`) is already in
+    `CFT/Foundations/*` here.
+  * Those three tasks cannot simply be added to `depends_on`: it would close a cycle in the chunk
+    graph, `port-cup-l28-1 → port-profinitecohomology-l27-1 → port-profinitecup-l26-1 →
+    port-profinitecohomology-l06-2 → port-classformations-l04-1 → port-classformations-l03-1 →
+    port-finitereciprocity-l01-1` (`CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` imports
+    `NakayamaMap`). The module graph is acyclic, so this is a chunking artefact of the same bug.
+    Hence the dependency is on the graph-fix task `port-finitereciprocity-l01-1-1`, which also
+    lists the other 12 aggregate-importing modules.
+  * When the graph is fixed, the port itself still has two known standard items: the file-level
+    `attribute [local instance] Fintype.ofFinite` (line 62 of the source) must go (rule 1), and
+    the long proofs `finrec_nakayama_map_spec` / `nakayamaCup_eq_evalPairing` need the
+    three-questions comment.

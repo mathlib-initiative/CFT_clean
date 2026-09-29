@@ -690,9 +690,12 @@ theorem layerInfResInf_app (V : LayerInfResIndexCat U) :
 -- coefficient morphisms are both the fixed-submodule inclusion `A^V ↪ A^{V'}`.
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — res commutes with inflation
 -- The declared seam is the last step: the coefficient comparison is `rfl` only after
--- `CFT.ProfiniteCohomology.fixedIncl` unfolds (see dashboard/definitions.json).
+-- `CFT.ProfiniteCohomology.fixedIncl` unfolds (see dashboard/definitions/).
+-- (The docstring is split so that the marker sits exactly three lines above the
+-- `theorem` line, where `dashboard/tools/seamcheck.py` looks for it.)
 set_option backward.isDefEq.respectTransparency false in
-/-- **Restriction commutes with the finite-layer inflation** (underlying, non-corestricted form). -/
+/-- **Restriction commutes with the finite-layer inflation**
+(underlying, non-corestricted form). -/
 theorem inflationMap_comp_res {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     inflationMap (A := A) h n ≫

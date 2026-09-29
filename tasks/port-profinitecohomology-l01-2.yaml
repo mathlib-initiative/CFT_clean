@@ -203,3 +203,14 @@ notes: |
 
   Status stays `open`: still blocked on `port-profinitecohomology-l01-2-1` (3 of 6 modules — the retired
   `ContinuousCohomologyBasic` and its two dependents) and `-2-2`.
+
+  ## Session 5 (2026-10-01, worktree_000011) — task-file validation fix only, no Lean change
+
+  Post-merge task validation rejected the merge: child tasks `-2-2` and `-2-3` carried
+  `priority: medium`, which is not in the allowed enum (`default`, `high`, `max`). Both are now
+  `priority: default`; every `tasks/*.yaml` in the worktree was re-checked programmatically for
+  allowed top-level keys, a valid `status`/`priority`, and the `depends_on` graph is unchanged and
+  acyclic (`-2-1`, `-2-2` → this task; `-2-3` independent). Merged `port/cft` (which had moved to
+  0f61e192d) with no conflicts. Full `lake build` green (3384 jobs); `scripts/port-gate.sh` →
+  GATE PASS (4 changed files, hidden ours 0, declared ours 3, 0 warnings, statements preserved).
+  Status stays `open`: still blocked on `-2-1` and `-2-2`.

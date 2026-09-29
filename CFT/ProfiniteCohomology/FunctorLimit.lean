@@ -310,11 +310,9 @@ attribute [implicit_reducible] cochainTrans
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 -- blueprint.tex profinite-cohom:functor-limit (κᵢ compatible with transitions)
--- Declared seam (PORT_STANDARD.md rule 2): the elementwise steps compare the two spellings of
--- the carrier ↑(contCochain _ n), so `contCochain`/`contCochainComplex` must unfold; see
--- `dashboard/annotations.json` and the ledger entries for those two definitions. (The marker
--- sits directly above the docstring, which is also where `seamcheck.py` looks for it.)
-set_option backward.isDefEq.respectTransparency false in
+-- The elementwise steps compare the two spellings of the carrier ↑(contCochain _ n); that used to
+-- be a declared seam on `contCochain`/`contCochainComplex`, and is none since those wrappers are
+-- `@[implicit_reducible]` at their definitions (CFT/ProfiniteCohomology/ContinuousCochain.lean).
 /-- **Compatibility of the `κᵢ` with the transition maps**: the `κᵢ` form a
 cocone over the cochain direct system, i.e. `cochainTrans h ≫ κⱼ = κᵢ`. -/
 theorem cochainTrans_comp_kappaComponent ⦃i j : S.I⦄ (h : i ≤ j) :
@@ -328,7 +326,6 @@ theorem cochainTrans_comp_kappaComponent ⦃i j : S.I⦄ (h : i ≤ j) :
   refine congrArg (S.coeff i).hom (congrArg x.val (funext fun t => ?_))
   exact S.grpTrans_proj_apply h (g t)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The **cochain direct system** `I ⥤ CochainComplex (ModuleCat k) ℕ`,
 `i ↦ C•(Gᵢ, Aᵢ)`, with the transition cochain maps `cochainTrans`. Its filtered
 colimit is `colim_i C•(Gᵢ, Aᵢ)`. -/
@@ -478,7 +475,9 @@ through `φⱼ : G ↠ Gⱼ` (surjective), yielding the preimage `x = yⱼ ∈ C
 -- `coeff`) and the local `U`, `j`, `w` throughout, so hoisting it would need five hypotheses and
 -- have exactly one user. No construction looks wrong: the `Cⁿ` carrier being a `Submodule` of a
 -- function space is what forces the `Subtype.ext`/`change` steps, and tagging its wrappers
--- removes them (see the annotation for this theorem).
+-- removes them (done: `contCochain`, `contCochainComplex`, `contCochainSubmodule`,
+-- `IsContinuousCochain`, `IsDiscrete` are `@[implicit_reducible]`, so this proof has no `ours`
+-- seam left and needs no marker).
 -- (3) Suboptimal or circular strategy? Not circular (`exists_common_lift` is proved from the
 -- colimit hypothesis, never from this theorem). The alternative route — locally constant maps on
 -- the profinite `Gⁿ` via `LocallyConstant` — needs API for locally constant functions on a
@@ -586,7 +585,6 @@ theorem exists_kappaComponent_preimage (hlim : S.IsFunctorLimit) (n : ℕ)
   exact hval
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex profinite-cohom:functor-limit (κ surjective, degreewise)
 theorem kappa_f_surjective (hlim : S.IsFunctorLimit) (n : ℕ) :
     Function.Surjective ⇑((S.kappa).f n) := by
@@ -686,7 +684,6 @@ theorem exists_common_modTrans_eq_zero (hlim : S.IsFunctorLimit) {i : S.I} {n : 
     Representation.IntertwiningMap.toLinearMap_apply, hz0 c, map_zero]
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Injectivity of `κ` in each degree** (general case of
 `profinite-cohom:functor-limit`, *Injectivity* paragraph): if `ξᵢ ∈ Cⁿ(Gᵢ, Aᵢ)`
 has `κᵢ(ξᵢ) = 0` in `Cⁿ(G, A)`, its associated cochain has finite image and

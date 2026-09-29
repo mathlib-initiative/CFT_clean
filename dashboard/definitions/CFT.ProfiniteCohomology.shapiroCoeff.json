@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.shapiroCoeff",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "replace the `change (if hx : x ∈ H then …)` step of `shapiroCoeff_rho` by rewriting with the existing `@[simp]` API lemma `shapiroCoeff_coe_apply` (`:= rfl`, beside the definition)",
+   "outcome": "seam removed; `shapiroCoeff_rho` no longer needs the definition to unfold",
+   "evidence": "seamcheck .lake/seams.json: shapiroCoeff_rho needed CFT.ProfiniteCohomology.shapiroCoeff (declared via its `change`); after the change (.lake/seams3.json) TateNegOneShapiro has no `ours` need"
+  }
+ ],
+ "reason": "The concentration map's `_apply` lemma is the intended API; the `change` in the port-source proof was the only unfolding site.",
+ "task": "port-profinitecohomology-l01-7",
+ "date": "2026-09-29"
+}

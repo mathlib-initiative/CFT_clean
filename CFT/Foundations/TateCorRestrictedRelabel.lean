@@ -50,6 +50,11 @@ isomorphism `e : G₁ ≃* G₂` and a subgroup `H₂ : Subgroup G₂`, `e` rest
 group isomorphism `↥(H₂.comap e.toMonoidHom) ≃* ↥H₂`: an element `x` of the
 pullback satisfies `e x ∈ H₂`, and `e.symm` provides the inverse. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — e restricted to H₁ ≃* H₂
+-- PORT (PORT_STANDARD.md rule 3 / §5): transparent wrapper — a `MulEquiv` structure literal whose
+-- fields are `e` and `e.symm` composed with the subtype coercion (no content of its own); tagging
+-- removes the `ours` seams of the degreewise lemmas below.
+-- Verdict: dashboard/definitions/CFT.Foundations.compatiblePairSubEquiv.json.
+@[implicit_reducible]
 noncomputable def compatiblePairSubEquiv (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) :
     ↥(H₂.comap e.toMonoidHom) ≃* ↥H₂ where
   toFun x := ⟨e x, Subgroup.mem_comap.mp x.2⟩
@@ -87,7 +92,26 @@ restricted complexes directly (no `eqToIso` needed — the objects agree by `rfl
 
 section RestrictedRelabel
 
-attribute [local instance] Fintype.ofFinite
+-- PORT (PORT_STANDARD.md rule 1): the source made the enumeration available with a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  Only one
+-- `Fintype` argument is actually needed by this section — that of the section variable `G₂`, which
+-- enters through `completeStandardComplexRelabelIso` / `resDualDiagCongr` — so exactly that one is
+-- supplied here, in the narrow one-instance-per-section-variable form used by
+-- `CFT/Cup/DiagonalBasis.lean` (not as a blanket `∀ α [Finite α], Fintype α`, which would be the
+-- forbidden file-level attribute under another name).  It is declared inside
+-- `section RestrictedRelabel`, so — exactly as in the source — it does not perturb the elaboration
+-- of `compatiblePairSubEquiv` above (which needs no finiteness) or of its `rfl` coe-simp lemma.
+-- `local` scopes the *instance attribute*, not the declaration: the constant below is global, and
+-- it does occur in the elaborated statements of `..._hom_f_negSucc` and `..._inv_f_negSucc` (where
+-- `Fintype.ofFinite` stood before).  It is therefore `@[implicit_reducible]` — a transparent
+-- wrapper of `Fintype.ofFinite` — so those two statements stay defeq-transparent for the
+-- downstream files that consume them.  Both were seam-checked (the gate does not look at them, as
+-- they are unchanged here): `TateCorHomComplexRelabel` has `hidden_needs_ours = 0`;
+-- `TateCorGroupIso` has 8 PRE-EXISTING hidden `ours` seams, none of which mentions this constant or
+-- any `Fintype` at all (.lake/seams-downstream.json).
+-- Verdict: dashboard/definitions/CFT.Foundations.fintypeOfFiniteG₂.json.
+@[implicit_reducible]
+noncomputable local instance fintypeOfFiniteG₂ : Fintype G₂ := Fintype.ofFinite G₂
 
 variable [DecidableEq G₁] [DecidableEq G₂]
 
@@ -105,6 +129,11 @@ direction.  The `(resFunctor e')`-transport of `H₂`'s restricted complex is
 *definitionally* the `(resFunctor H₁.subtype)`-transport of the
 `(resFunctor e)`-transport of `X_•(G₂)`, by the functor-composition identity. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:tate-cor-res (Prop. 1.20)
+-- PORT (PORT_STANDARD.md rule 3 / §5): transparent wrapper — an iso relabel, namely
+-- `((resFunctor H₁.subtype).mapHomologicalComplex _).mapIso` of the known ambient iso
+-- `completeStandardComplexRelabelIso e`, inverted.
+-- Verdict: dashboard/definitions/CFT.Foundations.completeStandardComplexRestrictedRelabelIso.json.
+@[implicit_reducible]
 noncomputable def completeStandardComplexRestrictedRelabelIso (e : G₁ ≃* G₂)
     (H₂ : Subgroup G₂) :
     ((Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).mapHomologicalComplex
@@ -134,8 +163,9 @@ relabel iso's forward map is the restriction of the negative-half reindexing iso
       = (Rep.resFunctor (H₂.comap e.toMonoidHom).subtype).map (resDualDiagCongr e n).hom := by
   simp only [completeStandardComplexRestrictedRelabelIso, Iso.symm_hom,
     Functor.mapIso_inv, Functor.mapHomologicalComplex_map_f]
+  -- PORT: the trailing `rfl` of the source is redundant now that `completeStandardComplex` is
+  -- `@[implicit_reducible]` (the negative half is reached without unfolding the wrapper).
   rw [completeStandardComplexRelabelIso_inv_f_negSucc]
-  rfl
 
 /-- Degreewise (non-negative part) of the *reverse* restricted relabel iso. -/
 @[simp] lemma completeStandardComplexRestrictedRelabelIso_inv_f_ofNat (e : G₁ ≃* G₂)
@@ -154,8 +184,9 @@ relabel iso's forward map is the restriction of the negative-half reindexing iso
       = (Rep.resFunctor (H₂.comap e.toMonoidHom).subtype).map (resDualDiagCongr e n).inv := by
   simp only [completeStandardComplexRestrictedRelabelIso, Iso.symm_inv,
     Functor.mapIso_hom, Functor.mapHomologicalComplex_map_f]
+  -- PORT: the trailing `rfl` of the source is redundant now that `completeStandardComplex` is
+  -- `@[implicit_reducible]` (see the `hom` case above).
   rw [completeStandardComplexRelabelIso_hom_f_negSucc]
-  rfl
 
 /-- **Augmentation covering square** at degree `0` for the identity augmentation.
 The degree-`0` component of the reverse map of the restricted relabel iso

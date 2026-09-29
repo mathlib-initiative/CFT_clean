@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.indMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.indMap`: `Rep.ofHom` of the known linear map `(f.hom.toLinearMap.compLeft G).intertwiningMap_of_isIntertwiningMap _ _ _` — a relabelling wrapper of post-composition by `f`, the intertwining argument being a Prop.",
+   "outcome": "tag landed; the three hidden seams that needed it (`indFunctor_map_exact`, `indFunctor_additive`, the `PreservesZeroMorphisms` instance for `indFunctor`) are no longer `ours`; full build green.",
+   "evidence": "seamcheck CFT.Foundations.Induced in this worktree: before = ok 28 / fail 26, 17 hidden `ours`; after tagging `IsInduced` = ok 33 / fail 22, 6 hidden `ours`; after tagging indRep/indMap/indDescent/indQuotInvOfMap/indNormLift/ihomIndRightEquiv = 1 hidden `ours`; after the `tateH0Norm` API lemma = ok 35 / fail 20, **0** hidden `ours` and 0 declared `ours`. Full `lake build` green (3300 jobs)."
+  }
+ ],
+ "reason": "Transparent wrapper (morphism relabel) in the sense of PORT_STANDARD.md §5; its API lemma `indMap_hom_apply` is already `rfl`, and the tag makes the same unfolding available to the kernel at `.implicit`.",
+ "task": "port-classformations-l01-2-1",
+ "date": "2026-09-29"
+}

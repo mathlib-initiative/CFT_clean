@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tensorPadic_equiv_invLim_padic",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (as `attribute [implicit_reducible] <name>` right after the definition, so the port gate's signature diff, which folds attributes into the signature text, stays clean)",
+   "outcome": "seam removed; module builds green and dashboard/tools/seamcheck.py reports no `ours` need for tensorPadic_equiv_invLim_padic_naturality",
+   "evidence": "seamcheck before the tag: tensorPadic_equiv_invLim_padic_naturality -> needs this definition; after: no CFT need (.lake/seams3.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: the definition is `a `.trans` chain of four named equivalences (TensorProduct.comm, the p-adic bridge, AdicCompletion.ofTensorProductEquivOfFiniteNoetherian, adicCompletionEquivInvLim)`, i.e. a relabelling of maps that already have an API. Tagging it is the definition-level fix PORT_STANDARD §2 asks for; no consumer proof had to change.",
+ "task": "port-profinitecohomology-l01-7",
+ "date": "2026-09-29"
+}

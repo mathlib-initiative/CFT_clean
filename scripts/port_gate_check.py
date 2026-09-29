@@ -41,6 +41,13 @@ def sig_set(src: str) -> set[str]:
         if sig: out.add(sig)
     return out
 
+def declares(src: str, name: str) -> bool:
+    """Does `src` declare `name` (or its last dotted component) as a top-level declaration?"""
+    short = name.split(".")[-1]
+    return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                     r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
+                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+
 def cmd_global(files):
     bad = []
     for f in files:
@@ -61,9 +68,26 @@ def cmd_sigdiff(ref, files):
             src = subprocess.run(["git", "show", f"{ref}:{f}"], capture_output=True, text=True, check=True).stdout
         except subprocess.CalledProcessError:
             print(f"   (new module, no source to compare: {f})"); continue
+        cur = Path(f).read_text(encoding="utf-8", errors="ignore")
         for a, b in rmap.items():
+            # A retired name is NOT retired for a module that declares a homonym of its own:
+            # when both `port-source` and the ported module declare the name, every occurrence
+            # inside the module resolves to that module's own live declaration, and applying
+            # the entry would rename a declaration of the module being ported -- exactly the
+            # statement change this check exists to forbid.  Example: the retired thin alias
+            # `CFT.ProfiniteCohomology.fixedRep` vs. the homonymous, argument-swapped
+            # `abbrev fixedRep N M := M.quotientToInvariants N` that
+            # CFT/ClassFormations/RelativeInflation.lean declares and uses itself (the
+            # substitution would even produce the ill-typed `Rep.quotientToInvariants N M`).
+            # Requiring the declaration on BOTH sides keeps this narrow: a module that really
+            # did give the name up (its declaring module, e.g. FiniteLayers.lean for
+            # `fixedRep`) still has the entry applied to its references, as before.  Skipping
+            # is also the conservative direction -- `port-source`'s own spelling stays the
+            # expectation, so no signature the entry would have accepted becomes acceptable.
+            if declares(src, a) and declares(cur, a):
+                continue
             src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
-        a = sig_set(src); b = sig_set(Path(f).read_text(encoding="utf-8", errors="ignore"))
+        a = sig_set(src); b = sig_set(cur)
         gone = sorted(a - b); new = sorted(b - a)
         if gone:
             total += len(gone)

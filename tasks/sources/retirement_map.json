@@ -17,15 +17,15 @@
   "removed": "map_hom_congr",
   "files": 32,
   "sites": 84,
-  "replacement": "",
-  "techdebt": ""
+  "replacement": "groupCohomology.map_congr",
+  "techdebt": "TechDebt.md Part III §C8 (commit 36717c2c8: the `*_hom_congr` re-proofs of Mathlib's `map_congr` were retired; the binder-order trap there: `{φ ψ}` are implicit and come before `hfg`). Filled in by task port-classformations-l01-1."
  },
  {
   "removed": "tateCohomology",
   "files": 30,
   "sites": 120,
-  "replacement": "",
-  "techdebt": ""
+  "replacement": "tateCohomology",
+  "techdebt": "TechDebt.md Part III §C4 alias table (line ~2115): `tateCohomology`, `tateCohomologyFunctor` shadowed Mathlib names - deletion alone repointed every bare use; only fully qualified `CFT.Foundations.tateCohomology` sites need rewriting to the bare Mathlib name."
  },
  {
   "removed": "groupHomology_map_hom_congr",
@@ -612,8 +612,8 @@
   "removed": "infResH1",
   "files": 1,
   "sites": 6,
-  "replacement": "",
-  "techdebt": ""
+  "replacement": "groupCohomology.H1InfRes",
+  "techdebt": "TechDebt.md §C4 table: `infResH1{,_exact,_mono}` → `groupCohomology.H1InfRes*` (round-2 alias sweep, 2026-08-18)"
  },
  {
   "removed": "infResH1_exact",
@@ -970,14 +970,14 @@
   "files": 3,
   "sites": 57,
   "replacement": "Rep.quotientToInvariants",
-  "techdebt": "`Rep.quotientToInvariants` — CFT_clean main commit 79319596f \"Delete every literal Mathlib duplication; use the upstream names\" removed the abbrev `fixedRep A U := A.quotientToInvariants U` (TechDebt Part I §B, \"Deleting instead of porting\"); it was a thin wrapper, so the rename preserves statements verbatim.  Also recorded independently by the FiniteLayers cleanup: Retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term."
+  "techdebt": "`Rep.quotientToInvariants` — CFT_clean main commit 79319596f \"Delete every literal Mathlib duplication; use the upstream names\" removed the abbrev `fixedRep A U := A.quotientToInvariants U` (TechDebt Part I §B, \"Deleting instead of porting\"); it was a thin wrapper, so the rename preserves statements verbatim.  Also recorded independently by the FiniteLayers cleanup: Retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term.  Also recorded on the integration branch (task port-classformations-l01-1, AxiomsSubstrate, DeflationChainsTerm): TechDebt.md Part III §C4 table lists `fixedRep` -> `Rep.quotientToInvariants` at 433 sites."
  },
  {
   "removed": "CFT.Foundations.cohomology",
   "files": 1,
   "sites": 4,
   "replacement": "groupCohomology",
-  "techdebt": "`groupCohomology` — CFT_clean main commit fefdf4ea5 \"Delete the cochainComplex/cohomology aliases, use Mathlib directly\" (see also the `cohomology_def` row: `cohomology A n = (cochainComplex A).homology n := rfl`). Fully-qualified spelling, because the map's word-boundary substitution does not fire after a dot."
+  "techdebt": "`groupCohomology` \u2014 CFT_clean main commit fefdf4ea5 \"Delete the cochainComplex/cohomology aliases, use Mathlib directly\" (see also the `cohomology_def` row: `cohomology A n = (cochainComplex A).homology n := rfl`). Fully-qualified spelling, because the map's word-boundary substitution does not fire after a dot."
  },
  {
   "removed": "les_δ",
@@ -985,5 +985,33 @@
   "sites": 1,
   "replacement": "groupCohomology.δ",
   "techdebt": "TechDebt.md §C4 table: `les_δ` → `groupCohomology.δ` (235 sites); thin re-export deleted by the 2026-08-18 alias sweep (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\")."
+ },
+ {
+  "removed": "AddMonoid.IsTorsion",
+  "files": 1,
+  "sites": 1,
+  "replacement": "IsAddTorsion",
+  "techdebt": "Not a CFT retirement: Mathlib deprecated alias `AddMonoid.IsTorsion := IsAddTorsion` (`Mathlib/GroupTheory/Torsion.lean:60`, `@[deprecated (since := \"2026-07-01\")]`). Keeping the old spelling emits a deprecation warning, which PORT_STANDARD rule 5 forbids; the two names are the same constant. Handled per TechDebt.md §12 row \"deprecated names\". Added by task port-classformations-l01-2."
+ },
+ {
+  "removed": "(continuousCohomology k H n).obj",
+  "files": 1,
+  "sites": 2,
+  "replacement": "continuousCohomology n",
+  "techdebt": "cft's own functor `_root_.continuousCohomology (R G) (n) : Action (TopModuleCat R) G ⥤ TopModuleCat R` (port-source `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean`) is retired here in favour of upstream Mathlib's value-level abbrev `continuousCohomology (n : ℕ) (A : TopRep k G) : TopModuleCat k` (`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`, moved upstream by #41144 - TechDebt.md Part I §B 'a missing import file may be a move'; §C12 notes Mathlib keeps `continuousCohomology` as an `abbrev`). This repository's already-ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already speak the Mathlib spelling, so `(continuousCohomology k H n).obj X` becomes `continuousCohomology n X` with no other change to the statement. Added by task port-triviality-l01-1."
+ },
+ {
+  "removed": "Foundations.infResH1",
+  "files": 1,
+  "sites": 1,
+  "replacement": "groupCohomology.H1InfRes",
+  "techdebt": "TechDebt.md §C4 (`infResH1` → `groupCohomology.H1InfRes`) + §7.9: partially qualified references (`Foundations.X`) resolve through the `CFT.` prefix and need their own map key. Added by task port-classformations-l01-2 for CFT/ClassFormations/RelativeInflation.lean."
+ },
+ {
+  "removed": "Foundations.tateCohomology",
+  "files": 1,
+  "sites": 4,
+  "replacement": "tateCohomology",
+  "techdebt": "TechDebt.md §C4 table: `tateCohomology`, `tateCohomologyFunctor` were shadowed Mathlib names — deletion alone repointed every *bare* use, leaving only qualified sites (`Foundations.tateCohomology`), which map to Mathlib's root `tateCohomology` (§7.9, §C4 finding 2). Added by task port-classformations-l01-2."
  }
 ]

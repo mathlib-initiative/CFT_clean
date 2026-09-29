@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.PrimaryComponentExtension.primeToP",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "give the definition the membership API lemma consumers should use instead of unfolding the `AddSubgroup` literal: `mem_primeToP : g ∈ primeToP Z p ↔ ∃ m : ℕ, 0 < m ∧ Nat.Coprime m p ∧ m • g = 0 := Iff.rfl`, and repoint the two failing sites in `isCompl_primaryComponent_primeToP` (destructuring a membership hypothesis, and building one) through it",
+   "outcome": "seam removed: `seamcheck` on CFT.Duality.PrimaryComponentExtension no longer lists `CFT.Duality.PrimaryComponentExtension.primeToP` in any `needs` (before: `isCompl_primaryComponent_primeToP needs [primeToP, Nat.rawCast, IsAddTorsion, IsCoprime]`; after: `needs [Nat.rawCast, IsAddTorsion, IsCoprime]`, all Mathlib)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams.json CFT.Duality.PrimaryComponentExtension (task port-duality-l01-1)"
+  }
+ ],
+ "reason": "`primeToP` is an `AddSubgroup` given by a carrier `Set` literal, i.e. its own membership predicate; the cure is the `Iff.rfl` membership lemma (`rfl-api`, the intended unfolding point), not a transparency tag. No consumer needs the definition to unfold any more.",
+ "task": "port-duality-l01-1",
+ "date": "2026-09-29"
+}

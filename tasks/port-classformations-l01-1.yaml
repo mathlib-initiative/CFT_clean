@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l01-1
 title: "Port 6 ClassFormations module(s), import level 1, slab 1: AxiomsSubstrate, DeflationChainsTerm, EquivariantTorsionFreeSES, LevelCompact, PontryaginSeparation, ProfiniteInverseLimit"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,116 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29 (session 1, port-classformations-l01-1): DONE - all 6 modules present, green,
+  gate-clean (`bash scripts/port-gate.sh` -> GATE PASS; 41 theorems, hidden ours 0, declared ours 0).
+
+  Retired names repointed:
+    * `CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants` (AxiomsSubstrate: the
+      `open ... (fixedRep inflationMap)` and `layerCoeff`; DeflationChainsTerm: 5 sites +
+      LevelCompact docstring). Retired by commit 79319596f, TechDebt §C4 table. NOT in the
+      retirement map -> added to `tasks/sources/retirement_map.json` (+ a row in the .md).
+    * `CFT.Foundations.map_hom_congr ?_ _ _ ?_ 2` -> `groupCohomology.map_congr ?_ ?_ 2`
+      (AxiomsSubstrate `layerCor_comp_layerRes`). TechDebt §C8; the map entry had `?`, filled in.
+      Mathlib's `map_congr` has `{φ ψ}` implicit, so the two explicit `_`s go away.
+
+  File-level options/attributes removed (rule 1):
+    * DeflationChainsTerm `attribute [local instance] Fintype.ofFinite` - dead, deleted
+      (also fixed the "module doc-string should be first command" warning).
+    * AxiomsSubstrate `attribute [local instance] Fintype.ofFinite` - load-bearing at exactly two
+      declarations (`layerCor`'s body, `layerCor_comp_layerRes`'s proof, both for
+      `CFT.Foundations.cor`'s `[Fintype (U/W ⧸ H)]`); replaced by a declaration-local
+      `let : Fintype … := Fintype.ofFinite _` at each (Route-P idiom).
+    * EquivariantTorsionFreeSES `attribute [local instance 10000] Rep.hV2` - dead: Mathlib now
+      carries `attribute [instance 1100] hV2` upstream (RepresentationTheory/Rep/Basic.lean:51).
+    * EquivariantTorsionFreeSES `attribute [local instance 10000] Submodule.Quotient.module` -
+      load-bearing for `finite_quot_native`/`free_quot_native`; replaced by a declaration-local
+      `let : Module ℤ (↑A ⧸ …) := Submodule.Quotient.module _` in both proofs. Module docstring
+      ("Instance discipline") updated to describe the new pins.
+    * PontryaginSeparation `set_option linter.style.longLine false` - removed by shortening the
+      MAJOR-GAP sorry comment (tag word still `MAJOR`, matching scripts/sorry-baseline.json).
+
+  Definitions tagged `@[implicit_reducible]` (all transparent wrappers; verdict `tagged` recorded in
+  `dashboard/definitions.json`): layerCohH2, layerResHom, layerRes, layerCor, layerResEquiv,
+  layerCorCoeff, qmod, cyclicGen, cyclicTarget (AxiomsSubstrate), deflationChainsTerm, SFT.
+  They are written as `attribute [implicit_reducible] <name>` commands right after each definition,
+  NOT as `@[implicit_reducible]` on the declaration line: `scripts/port_gate_check.py sigdiff`'s
+  `sig_set` swallows a preceding attribute line into the signature, so the decl-line form reports 11
+  spurious statement changes. If sig_set is ever taught to strip attributes, these can move onto the
+  declarations.
+
+  Seams: after tagging, hidden/declared `ours` = 0 in all six modules. One upstream seam remains,
+  `layerCor_comp_layerRes` (needs Mathlib's `MonoidHom.ofInjective`/`Equiv.ofBijective`), annotated
+  `cause: upstream` under key
+  `CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes`. The other 7 failing
+  theorems have an empty residual set (Mathlib convention only) - nothing to do.
+
+  Other warning fixes (rule 5, zero warnings): `MonoidHom.coe_coe` -> `MonoidHom.coe_ofClass` and
+  dropped the unused simp arg `MulEquiv.coe_toMonoidHom` in `layerCorCoeff`; `haveI` -> `have`
+  (6 sites, style linter) in EquivariantTorsionFreeSES; two `set_option linter.* false in` markers
+  where the ported STATEMENT must keep an unused binder (`deflationHomology_mkQ`'s `[Finite G]`
+  section variable, `layerCoeff_invariants_ge`'s `hVU`) - deliberately not `omit`/`_hVU`, which
+  would change the statement; three over-long lines rewrapped.
+
+  Tooling: `scripts/port_gate_check.py` rule-5 warning filter matched only
+  `declaration uses 'sorry'` (straight quotes); Lean 4.35 emits backticks, so the licensed
+  PontryaginSeparation sorry (in `scripts/sorry-baseline.json`) failed the gate. Filter now matches
+  both quotings; no other behaviour changed. Reviewer should confirm this one-line tool fix.
+
+  No `erw` in these modules; no tactic proof over 40 lines (longest: `layerCor_comp_layerRes` ~22,
+  `moduleCatHomologyIso_hom_homologyMap_mkQ'` ~24), so rule 6 does not bite.
+
+  2026-09-29 (session 2, revision): merge race only - no Lean change. Merged `port/cft`
+  (89b948b48) into this branch; the single conflict was `dashboard/definitions.json`
+  (this task's 11 wrapper verdicts vs `port-cyclic-l01-1`'s `CFT.Cyclic.augmentation`).
+  Resolved by keeping BOTH sides' entries (13 keys, valid JSON). Re-verified after the merge:
+  full `lake build` green (3225 jobs) and `bash scripts/port-gate.sh` -> GATE PASS
+  (6 changed files, 0 linter warnings, statements preserved, hidden ours 0, declared ours 0).
+
+  2026-09-29 (session 3, revision): second merge race - again no Lean change. Merged `port/cft`
+  (2a98c88db) into this branch; three conflicts, all tooling/ledger:
+    * `dashboard/definitions.json`: `port/cft` has since migrated the verdict ledger to one file
+      per definition (`dashboard/definitions/<Fully.Qualified.Name>.json`, see its README) and the
+      dict is legacy/never-extended. Resolved by taking `port/cft`'s definitions.json verbatim and
+      re-emitting this task's 11 wrapper verdicts (layerCohH2, layerResHom, layerRes, layerCor,
+      layerResEquiv, layerCorCoeff, qmod, cyclicGen, cyclicTarget, deflationChainsTerm, SFT) as
+      per-definition files under `dashboard/definitions/`, unchanged in content apart from the
+      added `"definition"` key. No verdict text was altered; no entry lost from either side.
+    * `dashboard/annotations.json`: kept BOTH entries in sorted key order
+      (`CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes` from this task,
+      `CFT.ProfiniteCohomology.BilinearColimitDescent::...::bilinDescFun_eq` from port/cft).
+    * `scripts/port_gate_check.py`: both sides had made the same one-line fix to the rule-5
+      sorry-warning filter (backticked `declaration uses `sorry``); took `port/cft`'s wording, so
+      this branch no longer carries a tool change of its own.
+  Re-verified after the merge: full `lake build` green (3248 jobs) and `bash scripts/port-gate.sh`
+  -> GATE PASS (6 changed files, 0 linter warnings, statements preserved, hidden ours 0,
+  declared ours 0).
+
+  2026-09-29 (session 4, revision): third merge race - again no Lean change. Merged `port/cft`
+  (3e21e3b70) into this branch; single conflict `tasks/sources/retirement_map.json`, resolved by
+  keeping BOTH new trailing entries (this task's `fixedRep` -> `Rep.quotientToInvariants`, and
+  port/cft's `les_δ` -> `groupCohomology.δ`); file re-validated as JSON (140 entries).
+  Re-verified after the merge: full `lake build` green (3249 jobs) and `bash scripts/port-gate.sh`
+  -> GATE PASS (6 changed files, 0 linter warnings, statements preserved, hidden ours 0,
+  declared ours 0).
+
+  2026-09-29 (session 5, revision): fourth merge race - again no Lean change. Merged `port/cft`
+  (a55d59ab2) into this branch; single conflict `tasks/sources/RETIREMENT_MAP.md` (prose tail):
+  this task's "Rows filled in / added by port-classformations-l01-1" footer vs port/cft's new
+  "Retired *modules*" section from `port-foundations-l01-1`. Resolved by keeping BOTH, with the
+  new section first and this task's footer last; `retirement_map.json` merged cleanly (140 entries,
+  superset of port/cft's plus this task's `fixedRep`). Re-verified after the merge: full
+  `lake build` green (3250 jobs) and `bash scripts/port-gate.sh` -> GATE PASS (6 changed files,
+  0 linter warnings, statements preserved, hidden ours 0, declared ours 0).
+
+  2026-09-29 (session 6, revision): fifth merge race - again no Lean change. Merged `port/cft`
+  (84f0b7a55) into this branch; single conflict `tasks/sources/retirement_map.json`, in the
+  `fixedRep` entry: both sides had independently added a `fixedRep -> Rep.quotientToInvariants`
+  row (this task's, and port/cft's from the FiniteLayers clean-up) with different `files`/`sites`
+  counts and different justification prose. Same rename, same replacement, so resolved by keeping
+  ONE entry that carries BOTH justifications (TechDebt Part III §C4 table / commit 79319596f, plus
+  the FiniteLayers `abbrev` deletion evidence) and the union of the counts (3 files / 18 sites);
+  no other entry touched, file re-validated as JSON (140 entries). `dashboard/annotations.json`
+  auto-merged (both sides' entries kept). Re-verified after the merge: full `lake build` green
+  (3288 jobs) and `bash scripts/port-gate.sh` -> GATE PASS (6 changed files, 0 linter warnings,
+  statements preserved, hidden ours 0, declared ours 0).

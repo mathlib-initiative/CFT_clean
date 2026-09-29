@@ -51,6 +51,13 @@ def sig_items(src: str) -> list[tuple[str, str]]:
 def sig_set(src: str) -> set[str]:
     return {sig for _, sig in sig_items(src)}
 
+def declares(src: str, name: str) -> bool:
+    """Does `src` declare `name` (or its last dotted component) as a top-level declaration?"""
+    short = name.split(".")[-1]
+    return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                     r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
+                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+
 def cmd_global(files):
     bad = []
     for f in files:
@@ -76,17 +83,40 @@ def cmd_sigdiff(ref, files):
             src = subprocess.run(["git", "show", f"{ref}:{f}"], capture_output=True, text=True, check=True).stdout
         except subprocess.CalledProcessError:
             print(f"   (new module, no source to compare: {f})"); continue
+        cur = Path(f).read_text(encoding="utf-8", errors="ignore")
         names = [n for n, _ in sig_items(src)]
         for a, b in rmap.items():
+            # A retired name is NOT retired for a module that declares a homonym of its own:
+            # when both `port-source` and the ported module declare the name, every occurrence
+            # inside the module resolves to that module's own live declaration, and applying
+            # the entry would rename a declaration of the module being ported -- exactly the
+            # statement change this check exists to forbid.  Example: the retired thin alias
+            # `CFT.ProfiniteCohomology.fixedRep` vs. the homonymous, argument-swapped
+            # `abbrev fixedRep N M := M.quotientToInvariants N` that
+            # CFT/ClassFormations/RelativeInflation.lean declares and uses itself (the
+            # substitution would even produce the ill-typed `Rep.quotientToInvariants N M`).
+            # Requiring the declaration on BOTH sides keeps this narrow: a module that really
+            # did give the name up (its declaring module, e.g. FiniteLayers.lean for
+            # `fixedRep`) still has the entry applied to its references, as before.  Skipping
+            # is also the conservative direction -- `port-source`'s own spelling stays the
+            # expectation, so no signature the entry would have accepted becomes acceptable.
+            if declares(src, a) and declares(cur, a):
+                continue
             src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
         items = sig_items(src)
         # The rewrite is name-for-name and never changes the declaration structure, so the two
         # parses line up; if they ever do not, keep every signature (fail closed).
         if len(names) != len(items): names = [""] * len(items)
+        # The *declaration* of a retired name is expected to be gone from this repository (its
+        # references are covered by the rewrite above), so do not report it as a removed
+        # statement.  Narrow on purpose: only when the ported module no longer declares the name
+        # at all -- if it still declares a homonym (the `declares(src, a) and declares(cur, a)`
+        # case above), the two signatures are compared as usual.
         skipped = [(n, s) for n, (_, s) in zip(names, items)
-                   if n and (n in retired or n.rsplit(".", 1)[-1] in retired)]
+                   if n and (n in retired or n.rsplit(".", 1)[-1] in retired)
+                   and not declares(cur, n)]
         a = {s for n, (_, s) in zip(names, items) if (n, s) not in skipped}
-        b = sig_set(Path(f).read_text(encoding="utf-8", errors="ignore"))
+        b = sig_set(cur)
         for n, _ in skipped:
             print(f"   ({f}: skipping the source declaration of the retired `{n}` — see tasks/sources/retirement_map.json)")
         gone = sorted(a - b); new = sorted(b - a)

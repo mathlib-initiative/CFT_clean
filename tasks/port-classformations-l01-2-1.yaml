@@ -1,0 +1,48 @@
+schema_version: "1"
+id: port-classformations-l01-2-1
+title: "Seam cleanup in CFT/Foundations/Induced.lean (IsInduced, indRep, indMap, ihomIndRightEquiv, tateH0Norm)"
+status: open
+priority: default
+depends_on: [port-classformations-l01-2]
+summary: "Clear the 17 hidden `ours` seams of the already-landed CFT/Foundations/Induced.lean: tag `IsInduced`, move `isInduced_iff_exists_iso_ind` next to it, and spend the per-definition attempt on indRep / indMap / ihomIndRightEquiv / tateH0Norm."
+description: |
+  Follow-up filed by task `port-classformations-l01-2` (session 1, reviewer turn 2 suggestion). Nothing in
+  this task is blocking that contribution; it records work that was deliberately *not* done there, so the
+  hand-off is not lost in a `notes:` block.
+
+  ## State (measured 2026-09-29, `.lake/seams_induced.json` of worktree_000002)
+  `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_induced.json CFT.Foundations.Induced`
+  reported for `CFT/Foundations/Induced.lean`: 26 fails, 17 hidden `ours`. The load-bearing definitions are
+    - `CFT.Foundations.IsInduced` (13 of the 17 `needs` lists),
+    - `indRep`, `indMap`, `ihomIndRightEquiv`, `tateH0Norm` (the remaining 4).
+
+  `IsInduced` already has an `api-lemma` verdict in `dashboard/definitions.json` from
+  `port-classformations-l01-2` (the consumer-side fix: `isInduced_iff_exists_iso_ind : IsInduced A ↔ ∃ B, Nonempty (A ≅ ind B)`,
+  proved `Iff.rfl`, currently declared in `CFT/ClassFormations/RelativeTNCoinduced.lean`). Cite it, do not
+  re-spend the budget on the *analysis*; what remains is the definition-side move:
+
+  ## Procedure
+  1. Move `isInduced_iff_exists_iso_ind` from `CFT/ClassFormations/RelativeTNCoinduced.lean` to
+     `CFT/Foundations/Induced.lean`, next to `IsInduced` (keep the statement byte-identical; the consumer
+     keeps using it by name). Confirm nothing else in the repo declares that name.
+  2. Tag `IsInduced` `@[implicit_reducible]` if (and only if) it is a transparent wrapper — it is a
+     one-line `∃`-statement `def`, so the reviewer will want the wrapper argument written down — and
+     rebuild every dependent module (`lake build`, several 600 s calls).
+  3. Re-run seamcheck on `CFT.Foundations.Induced` and on the dependents; for each of `indRep`, `indMap`,
+     `ihomIndRightEquiv`, `tateH0Norm` that still appears in a hidden `ours` `needs` list, spend the
+     per-definition attempt (≤ 25 tool calls each) and write the verdict ONCE
+     (`tagged` | `api-lemma` | `restructured` | `difficult`; `difficult` needs tried/outcome/evidence/reason).
+  4. Statements are `port-source`'s: no signature may change (rule 5). `bash scripts/port-gate.sh` → GATE PASS.
+
+  ## Warning
+  Editing `CFT/Foundations/Induced.lean` pulls that whole module into the gate's changed-file set, so every
+  seam listed above must be resolved or annotated in the same contribution. That is exactly why
+  `port-classformations-l01-2` left it alone.
+notes: |
+  Filed 2026-09-29 by task port-classformations-l01-2 (revision session 2), at the reviewer's suggestion.
+  Priority corrected to `default` on 2026-09-29 (the value `normal` is not in the schema enum
+  and failed post-merge task validation for `port-classformations-l01-2`).
+  Note for whoever picks this up: the parent chunk's three consumer modules now spell
+  `Rep.quotientToInvariants` directly (the retirement map's `fixedRep` row landed on
+  port/cft), so `isInduced_iff_exists_iso_ind` in
+  `CFT/ClassFormations/RelativeTNCoinduced.lean` is unchanged but its neighbours are.

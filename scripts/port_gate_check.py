@@ -19,10 +19,17 @@ REPO = Path(__file__).resolve().parent.parent
 def fail(msg):
     print("PORT GATE FAIL: " + msg); sys.exit(1)
 
-def sig_set(src: str) -> set[str]:
+SIG_NAME = re.compile(r'(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)'
+                      r'\s+([^\s({\[:\u2983\u27e8]+)')
+
+def sig_items(src: str) -> list[tuple[str, str]]:
+    """Declarations of `src` in source order, as `(declared name, normalised signature)` pairs.
+    The name is "" for anonymous declarations (`instance : Foo`)."""
     decl = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
                       r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
-    lines = src.split("\n"); out = set()
+    name_re = SIG_NAME
+    lines = src.split("\n"); out = []
     for m in decl.finditer(src):
         # Start at the line of the declaration KEYWORD, not at the line of a preceding
         # attribute list: `@[implicit_reducible]` on a definition is the standard's own fix for
@@ -38,8 +45,28 @@ def sig_set(src: str) -> set[str]:
         # `@[implicit_reducible]` to a transparent wrapper; normalise them away so that a
         # tag is not reported as a signature change.
         sig = re.sub(r'^(?:@\[[^\]]*\]\s*)+', '', sig)
-        if sig: out.add(sig)
+        if sig:
+            nm = name_re.match(sig)
+            out.append((nm.group(1) if nm else "", sig))
     return out
+
+def sig_set(src: str) -> set[str]:
+    return {sig for _, sig in sig_items(src)}
+
+def declares_public(src: str, name: str) -> bool:
+    """Does `src` declare `name` (last dotted component) as a NON-private top-level declaration?"""
+    short = name.split(".")[-1]
+    return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:protected |noncomputable |nonrec |scoped |local )*'
+                     r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
+                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+
+def public_home(name: str, exclude: str) -> str | None:
+    """The first CFT module other than `exclude` that declares `name` publicly, if any."""
+    for p in sorted((REPO / "CFT").rglob("*.lean")):
+        rel = p.relative_to(REPO).as_posix()
+        if rel == exclude: continue
+        if declares_public(p.read_text(encoding="utf-8", errors="ignore"), name): return rel
+    return None
 
 def declares(src: str, name: str) -> bool:
     """Does `src` declare `name` (or its last dotted component) as a top-level declaration?"""
@@ -60,8 +87,13 @@ def cmd_global(files):
     print(f"   rule 1 OK: no file-level options in {len(files)} file(s)")
 
 def cmd_sigdiff(ref, files):
-    rmap = {r["removed"]: r["replacement"] for r in json.load(open(REPO / "tasks/sources/retirement_map.json"))
+    rmap_all = json.load(open(REPO / "tasks/sources/retirement_map.json"))
+    rmap = {r["removed"]: r["replacement"] for r in rmap_all
             if r.get("replacement") and "," not in r["replacement"] and "*" not in r["replacement"]}
+    # Every retirement-map key, replacement or not: a retired declaration is *expected* to be
+    # absent from this repository, so the source's own `def`/`theorem` of a retired name must not
+    # be reported as a removed statement (its consumers are covered by the rewrite below).
+    retired = {r["removed"] for r in rmap_all if r.get("removed")}
     total = 0
     for f in files:
         try:
@@ -69,6 +101,7 @@ def cmd_sigdiff(ref, files):
         except subprocess.CalledProcessError:
             print(f"   (new module, no source to compare: {f})"); continue
         cur = Path(f).read_text(encoding="utf-8", errors="ignore")
+        names = [n for n, _ in sig_items(src)]
         for a, b in rmap.items():
             # A retired name is NOT retired for a module that declares a homonym of its own:
             # when both `port-source` and the ported module declare the name, every occurrence
@@ -87,8 +120,42 @@ def cmd_sigdiff(ref, files):
             if declares(src, a) and declares(cur, a):
                 continue
             src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
-        a = sig_set(src); b = sig_set(cur)
+        items = sig_items(src)
+        # The rewrite is name-for-name and never changes the declaration structure, so the two
+        # parses line up; if they ever do not, keep every signature (fail closed).
+        if len(names) != len(items): names = [""] * len(items)
+        # The *declaration* of a retired name is expected to be gone from this repository (its
+        # references are covered by the rewrite above), so do not report it as a removed
+        # statement.  Narrow on purpose: only when the ported module no longer declares the name
+        # at all -- if it still declares a homonym (the `declares(src, a) and declares(cur, a)`
+        # case above), the two signatures are compared as usual.
+        skipped = [(n, s) for n, (_, s) in zip(names, items)
+                   if n and (n in retired or n.rsplit(".", 1)[-1] in retired)
+                   and not declares(cur, n)]
+        a = {s for n, (_, s) in zip(names, items) if (n, s) not in skipped}
+        b = sig_set(cur)
+        for n, _ in skipped:
+            print(f"   ({f}: skipping the source declaration of the retired `{n}` — see tasks/sources/retirement_map.json)")
         gone = sorted(a - b); new = sorted(b - a)
+        # A `private`, file-local helper that has MOVED to another module is proof
+        # infrastructure, not a statement: it is invisible outside its own file, so removing it
+        # cannot weaken, delete or re-hypothesise anything the library states -- the public
+        # declarations of both files are still compared here as usual.  Narrow on purpose: the
+        # removal is excused only when some *other* CFT module now declares the same name
+        # publicly (the move), and the destination is printed so a reviewer can check it.
+        # Case that needs this: the `rfl`-API lemmas `contCochainPost_val` /
+        # `mem_contCochainSubmodule`, restated `private`ly in CFT/ProfiniteCup/ContinuousDelta.lean
+        # because their defining module was not editable then, and now public in
+        # CFT/ProfiniteCohomology/ContinuousCochain.lean (task
+        # port-profinitecohomology-contcochain-api).
+        for s in list(gone):
+            if not s.startswith("private "): continue
+            nm = SIG_NAME.match(s)
+            home = public_home(nm.group(1), f) if nm else None
+            if home:
+                gone.remove(s)
+                print(f"   ({f}: skipping the removed private helper `{nm.group(1)}` — "
+                      f"now declared publicly in {home})")
         if gone:
             total += len(gone)
             print(f"   {f}: {len(gone)} signature(s) changed or removed vs {ref} (modulo retirement map):")

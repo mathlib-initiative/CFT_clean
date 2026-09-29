@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.tateSh",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "consumer-side API lemma: prove `tateSh_eq_tateCohomologyCoindIso` (`:= rfl`) in the porting module and rewrite with it instead of `simp only [tateSh]`; keep `hNeg` in its native `tateCohomologyIsoGroupHomology` spelling instead of `simp only [tateCohomologyIsoGroupHomology] at hNeg`, and `set` the abbreviations at that spelling",
+   "outcome": "partial: it removed every proof-term unfolding and made the module's `set_option backward.isDefEq.respectTransparency false` unnecessary for elaboration, but seamcheck still reports both definitions — the residual need is in the *statement* (`(tateSh K M i).hom ≫ (tateNegIsoHomology M i n _).hom` after `TateCohomology.δ hcoind (-(n+2))`), which the port may not change (PORT_STANDARD prime directive)",
+   "evidence": "lake build green without the flag; .lake/seams6.json: tateSh_comp_tateNegIsoHomology_delta_square still needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh']"
+  },
+  {
+   "fix": "@[implicit_reducible] at the definition (the correct fix: both are one-line wrappers)",
+   "outcome": "not attempted in this slab: both definitions live in already-landed modules (CFT/Foundations/Shapiro.lean, CFT/Foundations/Tate.lean) whose downstream closure is 87 of the repository's 169 CFT modules; editing those files also pulls them into the gate's changed-file set, which would require clearing their own (pre-port, ungated) seams. Filed as task port-profinitecohomology-l01-7-1.",
+   "evidence": "reverse-import closure computed over CFT/**/*.lean: 87 modules downstream of CFT.Foundations.Tate"
+  }
+ ],
+ "reason": "Transparent wrapper (`tateSh H B n := tateCohomologyCoindIso B n`, CFT/Foundations/Shapiro.lean:402) but it is not this slab's file: the seam is statement-level in CFT.ProfiniteCohomology.TateShapiroNegDeltaRHS and the definition-level tag belongs to a Foundations-scoped task (port-profinitecohomology-l01-7-1). Declared + annotated meanwhile.",
+ "task": "port-profinitecohomology-l01-7",
+ "date": "2026-09-29"
+}

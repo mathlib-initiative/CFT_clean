@@ -21,9 +21,19 @@
    "fix": "second consumer repointed the same way: `CFT/ProfiniteCohomology/ContinuousCochain.lean` (`contCochainPost_surjective`) now imports `CFT.ProfiniteCohomology.ModuleColimit` and writes `(isDiscrete_iff M).mp hM (w c)` instead of `hM (w c)` (task port-profinitecohomology-contcochain-api; a duplicate `isDiscrete_iff` stated locally in ContinuousCochain.lean was deleted in favour of the ModuleColimit one)",
    "outcome": "worked: `IsDiscrete` left the load-bearing set of `contCochainPost_surjective`, and there is now a single `isDiscrete_iff` in the `CFT.ProfiniteCohomology` namespace",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ProfiniteCohomology.ContinuousCochain -> `hidden_needs_ours: 0`; `lake build` green."
+  },
+  {
+   "fix": "attribute [implicit_reducible] on all five definitions in ContinuousCochain.lean / FiniteLayers.lean",
+   "outcome": "works: every `ours` seam in CFT.ProfiniteCohomology.FunctorLimit disappeared (exists_kappaComponent_preimage, kappa_f_injective, cochainTrans_comp_kappaComponent all became `ours: []`), and the whole tree stayed green; reverted only because of the changed-set constraint above",
+   "evidence": "lake build => `Build completed successfully (3112 jobs)` with the five tags in place; seamcheck (.lake/seams3.json) FunctorLimit fail 6, `ours` empty for all six fails; after reverting the tags (.lake/seams4.json) the same three fails list the five definitions again"
+  },
+  {
+   "fix": "keep the tags and add the two defining modules to this contribution",
+   "outcome": "rejected: `scripts/port-gate.sh` fails rule 5 on both files",
+   "evidence": "PORT GATE FAIL: 26 statement(s) differ from port-source — including `- noncomputable abbrev fixedRep (A : Rep k G) (U : Subgroup G) [U.Normal] : Rep k (G ⧸ U)` and `+ @[implicit_reducible] noncomputable def finiteLayerSystem …` in FiniteLayers.lean; and seamcheck on ContinuousCochain reports 10 hidden `ours` fails"
   }
  ],
- "reason": "`IsDiscrete A : Prop := ∀ a : A, IsOpen {g | A.ρ g a = a}` is a one-line predicate; the seam is the standard 'apply a Prop-valued def as a function' step. The definition lives in the already-landed FiniteLayers.lean, so the tag route is a follow-up there (see tried[0] and child task port-profinitecohomology-contcochain-api-1, now unblocked: `sigdiff` skips the source declaration of a retirement-map key); the API lemma gives every consumer the same step without a transparency concession.",
- "task": "port-profinitecohomology-l01-5, port-profinitecohomology-contcochain-api",
+ "reason": "`IsDiscrete A : Prop := ∀ a : A, IsOpen {g | A.ρ g a = a}` is a one-line predicate; the seam is the standard 'apply a Prop-valued def as a function' step. The definition lives in the already-landed FiniteLayers.lean, so the tag route is a follow-up there (see tried[0] and child task port-profinitecohomology-contcochain-api-1, now unblocked: `sigdiff` skips the source declaration of a retirement-map key); the API lemma gives every consumer the same step without a transparency concession. [merged 2026-09-29 with the independent record of port-profinitecohomology-l01-3, which reached this definition from CFT.ProfiniteCohomology.FunctorLimit and recorded a `difficult` verdict blocked on task port-profinitecohomology-l01-3-1 (the tags could not enter that contribution's changed-file set). That block is now resolved: this contribution (port-profinitecohomology-contcochain-api) does edit CFT/ProfiniteCohomology/ContinuousCochain.lean, cleared its 11 pre-existing hidden `ours` seams and got the `fixedRep` sigdiff exemption into the retirement map, so the verdict here supersedes the `difficult` one. Its `tried` entries are kept below.]",
+ "task": "port-profinitecohomology-l01-5 + port-profinitecohomology-contcochain-api + port-profinitecohomology-l01-3",
  "date": "2026-09-29"
 }

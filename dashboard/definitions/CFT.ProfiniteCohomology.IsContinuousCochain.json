@@ -6,9 +6,19 @@
    "fix": "same single lemma as `contCochainSubmodule`: `mem_contCochainSubmodule` spells the predicate out as the existential over `OpenNormalSubgroup G`, so consumers never delta-unfold `IsContinuousCochain`",
    "outcome": "worked: removed from the load-bearing set of `cts_delta`",
    "evidence": "seamcheck after the change: cts_delta needs [Function.Exact, Set.range, Function.Injective, Function.Surjective]; hidden_needs_ours 0"
+  },
+  {
+   "fix": "attribute [implicit_reducible] on all five definitions in ContinuousCochain.lean / FiniteLayers.lean",
+   "outcome": "works: every `ours` seam in CFT.ProfiniteCohomology.FunctorLimit disappeared (exists_kappaComponent_preimage, kappa_f_injective, cochainTrans_comp_kappaComponent all became `ours: []`), and the whole tree stayed green; reverted only because of the changed-set constraint above",
+   "evidence": "lake build => `Build completed successfully (3112 jobs)` with the five tags in place; seamcheck (.lake/seams3.json) FunctorLimit fail 6, `ours` empty for all six fails; after reverting the tags (.lake/seams4.json) the same three fails list the five definitions again"
+  },
+  {
+   "fix": "keep the tags and add the two defining modules to this contribution",
+   "outcome": "rejected: `scripts/port-gate.sh` fails rule 5 on both files",
+   "evidence": "PORT GATE FAIL: 26 statement(s) differ from port-source — including `- noncomputable abbrev fixedRep (A : Rep k G) (U : Subgroup G) [U.Normal] : Rep k (G ⧸ U)` and `+ @[implicit_reducible] noncomputable def finiteLayerSystem …` in FiniteLayers.lean; and seamcheck on ContinuousCochain reports 10 hidden `ours` fails"
   }
  ],
- "reason": "`IsContinuousCochain M f` is a plain abbreviation of `∃ U : OpenNormalSubgroup G, (cosetwise constancy) ∧ (values fixed by U)` — a predicate wrapper whose intended unfolding point is the iff-rfl lemma. Fixed with `rfl`-API lemmas rather than a tag. [Update 2026-09-29, task port-profinitecohomology-contcochain-api: the lemmas were originally stated `private`ly in the consumer module CFT/ProfiniteCup/ContinuousDelta.lean; they now live public in the defining module CFT/ProfiniteCohomology/ContinuousCochain.lean next to the definitions they unfold, the private copies are gone, and the defining module's own `_mem` proofs go through them, so its hidden `ours` count is 0.]",
- "task": "port-profinitecup-l01-1",
+ "reason": "`IsContinuousCochain M f` is a plain abbreviation of `∃ U : OpenNormalSubgroup G, (cosetwise constancy) ∧ (values fixed by U)` — a predicate wrapper whose intended unfolding point is the iff-rfl lemma. Fixed with `rfl`-API lemmas rather than a tag. [Update 2026-09-29, task port-profinitecohomology-contcochain-api: the lemmas were originally stated `private`ly in the consumer module CFT/ProfiniteCup/ContinuousDelta.lean; they now live public in the defining module CFT/ProfiniteCohomology/ContinuousCochain.lean next to the definitions they unfold, the private copies are gone, and the defining module's own `_mem` proofs go through them, so its hidden `ours` count is 0.] [merged 2026-09-29 with the independent record of port-profinitecohomology-l01-3, which reached this definition from CFT.ProfiniteCohomology.FunctorLimit and recorded a `difficult` verdict blocked on task port-profinitecohomology-l01-3-1 (the tags could not enter that contribution's changed-file set). That block is now resolved: this contribution (port-profinitecohomology-contcochain-api) does edit CFT/ProfiniteCohomology/ContinuousCochain.lean, cleared its 11 pre-existing hidden `ours` seams and got the `fixedRep` sigdiff exemption into the retirement map, so the verdict here supersedes the `difficult` one. Its `tried` entries are kept below.]",
+ "task": "port-profinitecup-l01-1 + port-profinitecohomology-contcochain-api + port-profinitecohomology-l01-3",
  "date": "2026-09-29"
 }

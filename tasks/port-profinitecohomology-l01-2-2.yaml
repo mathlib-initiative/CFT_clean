@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-l01-2-2
 title: "Tag three transparent wrappers in landed modules @[implicit_reducible] (fixedIncl, conjCoeff, resToInvariantsHigher)"
 status: open
-priority: medium
+priority: default
 depends_on: []
 summary: >
   Three `ours` seams in `CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean` are load-bearing on transparent wrappers

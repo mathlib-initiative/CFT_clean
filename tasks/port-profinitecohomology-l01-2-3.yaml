@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-l01-2-3
 title: "seamcheck: `set_option backward…` markers are mostly invisible, and any `change`/`erw` in a proof counts as a declaration"
 status: open
-priority: medium
+priority: default
 depends_on: []
 summary: >
   `dashboard/tools/seamcheck.py:source_markers` decides `declared` from three flags. Two of them are

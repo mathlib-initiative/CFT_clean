@@ -118,3 +118,39 @@ notes: |
   Gate after the revision: GATE PASS (3 changed files; hidden ours 0; declared ours 1, annotated,
   all its definitions carry verdicts).
 
+  Session 3 (2026-09-30, merge-race revision; port/cft had moved to 8a3121276 by the end).
+  Merged port/cft twice (a43cd3223, then 8a3121276 which landed mid-session).  Conflicts and how
+  they were resolved:
+    * CFT/Foundations/CompleteResolutionInstancesRestricted.lean — both sides had added
+      `@[implicit_reducible]` to `completeStandardComplexRestricted` (port/cft from task
+      port-cup-l01-1-1); only the comment block conflicted.  Kept port/cft's longer PORT comment;
+      this branch's extra tag on `completeStandardResolutionRestricted` is untouched by the merge.
+    * dashboard/definitions/CFT.Foundations.completeStandardComplexRestricted.json (add/add) —
+      merged into ONE file with BOTH attempt records (each carrying its own `task` field), a
+      single `verdict: tagged`; the reason now says both tasks verified the tag independently.
+    * tasks/port-cup-l01-1-1.yaml — kept both sides' notes; this branch's paragraph was corrected
+      in place, since port/cft's sessions have meanwhile landed the `completeStandardComplex` tag
+      (so that task's blocking item is no longer open).
+  Two consequences of the merge, both cleanups:
+    * `completeStandardComplex` is now `@[implicit_reducible]` on port/cft, so the declared seam on
+      `barCmpLiftNeg_comm` has no CFT definition left in its load-bearing set.  Verified the proof
+      compiles with the `set_option backward.isDefEq.respectTransparency false in` marker DELETED
+      (`lake build CFT.Foundations.ResBarComparisonTranspose` green), so per rule 6 the marker is
+      gone and the annotation is re-keyed
+      `CFT.Foundations.ResBarComparisonTranspose::upstream::barCmpLiftNeg_comm` with
+      `cause: upstream` and the full 24-constant Mathlib residual seamcheck reports
+      (`Rep.ihom` / `MonoidalClosed.pre` / `mateEquiv` / `ihom.adjunction` … behind
+      `Rep.kLinearDualFunctor`; source `.lake/seams-rev.json`).  The in-file comment says the same.
+      Net: this contribution now declares ZERO `ours` seams (gate: declared ours 0).
+    * Session 2's rule-1 replacement in CompleteResolutionInstances.lean was a blanket
+      `noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α`.
+      The reviewer of port-cup-l01-1-1 rejected exactly that shape as "the banned construct
+      renamed", so it is narrowed here to the single type that needs it:
+      `noncomputable local instance fintypeOfFiniteH : Fintype H := Fintype.ofFinite H`
+      (the DiagonalBasis / merged `fintypeOfFiniteG₂` precedent).  It occurs in no statement of the
+      file (`completeStandardResolution : CompleteResolution k H` mentions no `Fintype`), so no
+      `@[implicit_reducible]` tag is needed and sigdiff is unaffected (gate: statements preserved).
+  Gate after the merge: full `lake build` green (3531 jobs), `bash scripts/port-gate.sh` → GATE
+  PASS (3 changed Lean files vs 8a3121276; rule 1 OK; 0 linter warnings; statements preserved;
+  11 theorems, hidden ours 0, declared ours 0).
+

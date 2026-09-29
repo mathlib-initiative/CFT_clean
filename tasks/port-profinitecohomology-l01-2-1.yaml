@@ -94,3 +94,69 @@ notes: |
   and this needs a transport. Either the ruling explicitly licenses the reshaped statements for these two
   modules (and the ~12 later ProfiniteCohomology modules listed above), or option (b) (re-derive the two
   deliverables on the upstream API as new work, statements written fresh) is the honest route.
+
+  ## Session 3 (2026-10-01, worktree_000037) — the ruling question re-scoped and costed;
+  ## full memo: `tasks/sources/CONTCOHOM_TOPREP.md` (+ module list `contcohom_topterp_modules.txt`)
+
+  No Lean landed (none can, before the ruling). What this session added, all measured here:
+
+  1. **The scope is not 2 modules, it is 45.** `git grep` over `port-source` for the retired
+     Action-based API (`ContinuousCohomology.{I,Iobj,const,MultiInd,invariants,homogeneousCochains}`,
+     `continuousGroupPullbackCochains`, `fixedRepTop`, `Ipull`, `invRes`) finds **48 modules /
+     21 026 lines**; 3 are already landed here in rebased form, **45 are unported** and are owned by
+     ~35 open port tasks (table in the memo; biggest: `ColimitBridge` 1752 lines / 71 sites,
+     `ContinuousRestriction` 424/39, `MixedTargetCocone` 1166/32, `ResSylow` 751/18, plus
+     `ClassFormations/InvMap` and two `ProfiniteCup` modules). So the ruling is a subsystem
+     decision, and every one of those tasks will hit the same wall.
+  2. **The merge base already made the reshape, in this exact subsystem.** `FiniteLayerCocone.lean`
+     (landed, 151→150 lines) keeps every declaration name and reshapes the statements:
+     `(continuousCohomology k G n).obj (discreteModel A)` → `continuousCohomology n (discreteModel A)`,
+     `fixedRepTop A U` → `(relInvariantsFunctor k U).obj (discreteModel A)`. Same for
+     `TopologicalModels` (`discreteModel` is now `TopRep`-valued) and `Inflation` (798 lines / 42
+     decls → 135 / 7). That is the precedent option (b) would follow.
+  3. **Option (c) ("re-add the old API under non-clashing names") was examined and is worse.**
+     Only `_root_.continuousCohomology` actually clashes with Mathlib (the `ContinuousCohomology.*`
+     namespace does not), so the old `Basic` file *could* be re-added under a rename — but
+     `DiscreteContinuousComparison` consumes `discreteModel`, which is `TopRep`-valued at the merge
+     base, and `ContinuousCohomologyTransport`'s second half is stated against
+     `Inflation.continuousGroupPullbackCochains`/`pull`/`Ipull`/`cgpc_congr`, **35 of whose 42
+     declarations no longer exist here**. (c) therefore means re-adding ~1000 lines of
+     Mathlib-duplicating theory *and* bridging it along `TopRep.TopRepEquivActionTop`.
+  4. **Option (b) is cheaper than it looks, because the engine is upstream.** Mathlib
+     `RepresentationTheory/Homological/ContCohomology/Functoriality.lean` already has
+     `resolutionMap` / `cochainsMap` / `cocyclesMap` / `map` along `φ : H →ₜ* G` with
+     `f : res φ X ⟶ Y`, plus `_id`, `_comp`, `_comp_d`, `π_map` — i.e. the whole hand-built
+     group-pullback engine of `port-source`'s `Inflation.lean`. Spike (`lake env lean`, uncommitted):
+     `ContinuousCohomology.map (cmh φ) e.inv n : continuousCohomology n B ⟶ continuousCohomology n A`
+     typechecks in one line; the round-trip glue `res φ.symm (res φ B) ≅ B` is 6 lines (and is
+     still needed: `𝟙` does not typecheck there). The only real work left in the deliverable is a
+     dependent congruence `φ = ψ → HEq f g → map φ f n = map ψ g n` (upstream analogue of
+     `port-source`'s `cgpc_congr`) — and that one **compiles in three lines**
+     (`subst h; cases hfg; rfl`; note `map_congr` is already taken at root). What the spike leaves
+     open is only the bookkeeping of simplifying the coefficient composite under `map`'s dependent
+     argument (`rw [← Functor.map_comp_assoc]` does not fire: "target expression is not type-correct
+     under the implicit transparency level"), i.e. the `eqToHom`/`conj_eqToHom_iff_heq` route that
+     `port-source` used too. Estimate: ≈40–60 lines replace ≈430.
+  5. **Why the retirement map cannot carry it** (sharper than session 2): `cmd_sigdiff` applies the
+     map as a name-for-name `re.sub` on the `port-source` text. `Action (TopModuleCat k) Q → TopRep k Q`
+     is not one identifier; functor→object level reorders/drops arguments; `fixedRepTop A U` needs a
+     definitional reshape. The two rows that *are* textually expressible
+     (`ContinuousCohomology.invariants → TopRep.invariantsFunctor`, `I → coind₁Functor`) would be
+     laundering — same argument shape, different domain category — so they were deliberately NOT
+     added to `tasks/sources/retirement_map.json`.
+
+  ### What the ruling must contain (recommendation: option (b))
+  * a statement ruling: for these 45 modules the specification is `port-source` **modulo the
+     correspondence table** of `tasks/sources/CONTCOHOM_TOPREP.md` §2 (names, hypotheses and
+     mathematical content preserved; only the category/level reshape licensed);
+  * a **gate mechanism**, because rule 5 blocks the reshape: a per-file reshaped-subsystem allowlist
+     read by `scripts/port_gate_check.py cmd_sigdiff` (e.g. `tasks/sources/reshaped_modules.json`,
+     one entry per module with reason + table reference), so a reviewer still sees each reshaped
+     signature. NB `cmd_sigdiff` already skips a file that does not exist at `port-source`, so
+     writing the deliverables under *new module names* would silently dodge rule 5 — the ruling
+     should forbid that route explicitly;
+  * an ordering instruction: `ContinuousCohomologyTransport` + `DiscreteContinuousComparison` first
+     (this task), then re-measure before the other 43 tasks are scheduled.
+
+  Until then this task stays `open`/blocked, and so are the ~35 tasks listed in the memo — none of
+  them was edited from here (in-flight worktrees), that is Tend's call.

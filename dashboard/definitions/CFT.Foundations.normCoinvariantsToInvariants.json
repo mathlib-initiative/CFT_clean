@@ -3,12 +3,12 @@
  "verdict": "tagged",
  "tried": [
   {
-   "fix": "`attribute [implicit_reducible] normCoinvariantsToInvariants` right after the definition in CFT/Foundations/Tate.lean (attribute form, so `scripts/port_gate_check.py sigdiff` sees an unchanged signature)",
-   "outcome": "success: `lake build CFT.Foundations.Tate` and the full `lake build` stay green, and the declared seam(s) normCoinvariantsToInvariants_naturality no longer fail at `.implicit` transparency, so the module's declared `ours` count dropped from 6 to 1",
-   "evidence": ".lake/seams-tate.json (seamcheck after the seven tags): the only remaining `ours` failure in CFT.Foundations.Tate is cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one; every hidden `ours` failure left is in dashboard/seam-baseline.json (no new ones)"
+   "fix": "`attribute [implicit_reducible] normCoinvariantsToInvariants` next to the definition in CFT/Foundations/Tate.lean, then a full rebuild of the 87-module downstream closure",
+   "outcome": "landed: the tag typechecks, every dependent module still builds, and the theorems listed in `reason` are no longer seams (they now typecheck at `.implicit` transparency)",
+   "evidence": "seamcheck CFT.Foundations.Tate before (.lake/seams_tate0.json): checked 72, ok 16, fail 56, 14 hidden `ours` + 6 declared `ours`. After the 15 `attribute [implicit_reducible]` tags (.lake/seams_tate1.json): ok 22, fail 50, 0 hidden `ours`, 1 declared `ours` left (cokernelTateH0NormTrivialIsoZMod). Full `lake build` green (3530 jobs)."
   }
  ],
- "reason": "Transparent wrapper (`ModuleCat.ofHom` of `Representation.Coinvariants.lift ... |>.codRestrict` -- a one-term packaging of `Representation.norm A.rho` as a map `A_G -> A^G`, CFT/Foundations/Tate.lean:156): PORT_STANDARD §5 licenses the tag for exactly this shape, and it removes the consumer seams instead of declaring them.",
- "task": "port-profinitecohomology-l01-7-1",
- "date": "2026-09-30"
+ "reason": "Transparent wrapper: `ModuleCat.ofHom` of `Representation.Coinvariants.lift` of the (codRestricted) norm — a one-step wrapper over the linear map (CFT/Foundations/Tate.lean). Tagged `attribute [implicit_reducible] normCoinvariantsToInvariants` immediately after the definition in its defining module (PORT_STANDARD §5). Seams removed: natCard_ker_normCoinvariants_eq, normMk_subtype, normCoinvariantsToInvariants_naturality.",
+ "task": "port-classformations-l01-2-1-1",
+ "date": "2026-09-29"
 }

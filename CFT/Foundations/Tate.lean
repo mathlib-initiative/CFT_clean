@@ -65,14 +65,6 @@ We do **not** re-define the Tate complex, the norm map, or the connecting
 homomorphism here.
 -/
 
--- `Fintype` out of `[Finite]`: the source carried a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
--- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
--- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
--- the neighbouring modules (the idiom of `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
-private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
-
 open CategoryTheory CategoryTheory.Limits groupCohomology groupHomology
 
 namespace CFT.Foundations
@@ -80,6 +72,15 @@ namespace CFT.Foundations
 universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
+
+-- `Fintype` out of `[Finite]`: this module carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
+-- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
+-- every statement below stays defeq-interchangeable with the `Fintype.ofFinite _` spelling used
+-- by the neighbouring modules (same pattern as
+-- `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
+noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 /-- `tateCohomology A n` is by definition the `n`-th homology of
 the complete standard resolution `tateComplex A`. -/
@@ -162,6 +163,7 @@ noncomputable def normCoinvariantsToInvariants (A : Rep k G) :
 
 attribute [implicit_reducible] normCoinvariantsToInvariants
 
+
 /-- `normCoinvariantsToInvariants` sends the class of `a` in `A_G` to the norm `N_G a`. -/
 lemma normCoinvariantsToInvariants_coinvariantsMk (A : Rep k G) (a : A.V) :
     ((normCoinvariantsToInvariants A).hom (((Rep.coinvariantsMk k G).app A).hom a) : A.V) =
@@ -200,6 +202,21 @@ noncomputable def tateH0Norm (A : Rep k G) :
     (groupCohomology.H0Iso A).inv
 
 attribute [implicit_reducible] tateH0Norm
+
+-- (`omit` keeps the binder list byte-identical to the statement this moved from, without
+-- duplicating the section's `[Finite G]`.)
+omit [Finite G] in
+/-- The definitional presentation of `CFT.Foundations.tateH0Norm` as the concrete norm
+`M_G → M^G` conjugated by the degree-0 identifications, stated as an API lemma: it is the
+intended unfolding point of the definition, so consumers rewrite with it instead of
+unfolding `tateH0Norm` inside their own proofs (PORT_STANDARD.md rule 2,
+`dashboard/definitions/CFT.Foundations.tateH0Norm.json`).  Moved here from
+`CFT/Foundations/Induced.lean`, next to the definition it unfolds, by task
+`port-classformations-l01-2-1-1`. -/
+theorem tateH0Norm_eq_H0Iso_comp [Finite G] (A : Rep.{u} k G) :
+    tateH0Norm A = (groupHomology.H0Iso A).hom ≫ normCoinvariantsToInvariants A ≫
+      (groupCohomology.H0Iso A).inv := rfl
+
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the norm on (co)homology.
 /-- **Naturality of `tateH0Norm`.** For a `G`-hom `φ : A ⟶ B`, the abstract norm
@@ -260,6 +277,9 @@ noncomputable def tateKer0Iso :
     ModuleCat.kernelIsoKer (d₀₁ A) ≪≫
     (LinearEquiv.ofEq _ _ (d₀₁_ker_eq_invariants A)).toModuleIso
 
+attribute [implicit_reducible] tateKer0Iso
+
+
 set_option backward.isDefEq.respectTransparency false in
 lemma tateKer0Iso_hom_subtype :
     (tateKer0Iso A).hom ≫ ModuleCat.ofHom A.ρ.invariants.subtype =
@@ -278,6 +298,9 @@ coinvariants (the group-homology `H₀` presentation). -/
 noncomputable def tateAlpha0 :
     (inhomogeneousChains A).X 0 ⟶ (Rep.coinvariantsFunctor k G).obj A :=
   (chainsIso₀ A).hom ≫ (Rep.coinvariantsMk k G).app A
+
+attribute [implicit_reducible] tateAlpha0
+
 
 instance : Epi (tateAlpha0 A) := by
   unfold tateAlpha0; infer_instance
@@ -333,6 +356,9 @@ noncomputable def cokernelTateToNorm0 :
       cokernel (normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv) ≅
         cokernel (normCoinvariantsToInvariants A))
 
+attribute [implicit_reducible] cokernelTateToNorm0
+
+
 /-!
 The degree-`(-1)` short complex of `tateComplex A` is
 `K.X 1 --d₁₀--> K.X 0 --tateNorm--> L.X 0`, so `Ĥ⁻¹ = ker tateNorm / im d₁₀`.
@@ -361,6 +387,9 @@ private noncomputable def tateCoker0Iso :
     cokernel.mapIso _ (d₁₀ A) (chainsIso₁ A) (chainsIso₀ A) (comp_d₁₀_eq A).symm ≪≫
     ModuleCat.cokernelIsoRangeQuotient (d₁₀ A) ≪≫
     (Submodule.quotEquivOfEq _ _ (range_d₁₀_eq_coinvariantsKer A)).toModuleIso
+
+attribute [implicit_reducible] tateCoker0Iso
+
 
 omit [Finite G] in
 private lemma rangeMkQ_quotEquiv :
@@ -420,6 +449,7 @@ private noncomputable def kernelTateToNorm1 :
     kernelCompMono (normCoinvariantsToInvariants A) (groupCohomology.H0Iso A).inv
 
 attribute [implicit_reducible] kernelTateToNorm1
+
 
 set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the `tateKer0Iso` bridge iso.
@@ -707,6 +737,7 @@ noncomputable def tateCohomologyIsoNormQuotient (A : Rep k G) :
 
 attribute [implicit_reducible] tateCohomologyIsoNormQuotient
 
+
 -- blueprint.tex foundations:tate-def (Def. 1.11): `Ĥ⁻¹(G, A) ≅ ₙA / I_G A`.
 /-- **Degree-(-1) Tate identification.** `Ĥ⁻¹(G, A) ≅ ₙA / I_G A`, realised as
 the kernel of the norm map `N_G : H₀(G, A) → H⁰(G, A)`: an element `[a] ∈ A_G`
@@ -726,6 +757,7 @@ noncomputable def tateCohomologyNegOneIso (A : Rep k G) :
     (kernelTateToNorm1 A).symm
 
 attribute [implicit_reducible] tateCohomologyNegOneIso
+
 
 /-- **Degree-(-1) Tate identification, concrete kernel form.** `Ĥ⁻¹(G, A)` is
 isomorphic to the (linear-map) kernel of the concrete norm
@@ -799,6 +831,7 @@ noncomputable def tateNegOneToH0 (A : Rep k G) :
   (tateCohomologyNegOneIso A).hom ≫ kernel.ι (tateH0Norm A)
 
 attribute [implicit_reducible] tateNegOneToH0
+
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Generic homological fact: the composite
@@ -1163,6 +1196,9 @@ noncomputable def tateH0ToTateZero (A : Rep k G) :
     groupCohomology.H0 A ⟶ tateCohomology A 0 :=
   cokernel.π (tateH0Norm A) ≫ (tateCohomologyIsoNormQuotient A).inv
 
+attribute [implicit_reducible] tateH0ToTateZero
+
+
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the degree-0
 -- identification `tateCohomologyIsoNormQuotient` (foundations-16-1-4-1-4).
 set_option backward.isDefEq.respectTransparency false in
@@ -1324,6 +1360,9 @@ noncomputable def tateCyclesIsoPosOne (A : Rep k G) :
       (by simp) (by simp) (by simp)).symm ≪≫
     HomologicalComplex.cyclesMapIso (tateComplexConnectData A).restrictionGEIso 1
 
+attribute [implicit_reducible] tateCyclesIsoPosOne
+
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of `tateCyclesIsoPosOne`: for `φ : X ⟶ Y` in `Rep k G`, the
 degree-`1` cycles iso commutes with the induced `cyclesMap`s on the cochains and
@@ -1400,6 +1439,7 @@ noncomputable def tateSnakeSeamOpcycles (A : Rep k G) :
       simp [ComplexShape.up])
 
 attribute [implicit_reducible] tateSnakeSeamOpcycles
+
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
@@ -1551,6 +1591,9 @@ noncomputable def tateCyclesIsoPos (A : Rep k G) (n : ℕ) :
       (by simp) (by simp) (by simp)).symm ≪≫
     HomologicalComplex.cyclesMapIso (tateComplexConnectData A).restrictionGEIso n
 
+attribute [implicit_reducible] tateCyclesIsoPos
+
+
 -- blueprint.tex foundations:tate-les (Thm. 1.12): general-degree comm₂₃ per-object square.
 /-- **General-degree `homologyπ` compatibility of the cycles seam iso.**  The
 degree-`n` cycles iso `tateCyclesIsoPos` (`n ≥ 1`) is compatible with `homologyπ n`
@@ -1690,6 +1733,9 @@ noncomputable def tateSnakeInputHom {S : ShortComplex (Rep k G)} (hS : S.ShortEx
   comm₂₃ := by
     apply ShortComplex.hom_ext <;>
       exact tateCyclesIsoPosOne_inv_homologyπ _
+
+attribute [implicit_reducible] tateSnakeInputHom
+
 
 /-- **Degree-0 homology column of the `0 → 1` snake-input morphism.** The `X₃`
 component of the zeroth column `f₀` of `φ = tateSnakeInputHom hS` is the
@@ -1893,7 +1939,6 @@ theorem cokernelTateH0NormTrivialIsoZMod_apply (G : Type) [Group G] [Finite G]
   simp only [hzmod, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The generator `1 ∈ Ĥ⁰(G, ℤ)` maps to `1 ∈ ZMod (#G)`.**  Concretely, the
 degree-`0` identification `Ĥ⁰(G,ℤ) = ℤᴳ/N_Gℤ = cokernel (tateH0Norm)` applied to the
 class of the invariant `1 ∈ ℤᴳ` (i.e. `cokernel.π (tateH0Norm) (H0Iso⁻¹ ⟨1⟩)`),
@@ -1909,18 +1954,8 @@ theorem cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one
           ((groupCohomology.H0Iso (Rep.trivial ℤ G ℤ)).inv.hom
             ⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩))
       = (1 : ZMod (Nat.card G)) := by
-  rw [← ModuleCat.comp_apply]
-  simp only [cokernelTateH0NormTrivialIsoZMod, eq_mpr_eq_cast, cast_eq, Iso.trans_hom,
-    Category.assoc, cokernel.mapIso_hom, cokernelEpiComp_hom, tateH0Norm]
-  rw [cokernel.π_desc_assoc]
-  simp only [cokernel.map, Category.assoc, cokernel.π_desc_assoc]
-  rw [← Category.assoc (cokernel.π _),
-    ModuleCat.cokernel_π_cokernelIsoRangeQuotient_hom]
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
-  rw [Iso.inv_hom_id_apply]
-  simp only [LinearEquiv.toModuleIso_hom, Submodule.mkQ_apply, ModuleCat.hom_ofHom]
-  change Int.quotientSpanNatEquivZMod (Nat.card G) (1 : ℤ ⧸ Ideal.span {(Nat.card G : ℤ)}) = 1
-  exact map_one _
+  rw [cokernelTateH0NormTrivialIsoZMod_apply]
+  exact Int.cast_one
 
 /-!
 ### Degree `-1 → 0` seam: cycles/opcycles isos to the norm kernel/cokernel

@@ -1,19 +1,19 @@
 {
  "definition": "CFT.Foundations.cokernelTateH0NormTrivialIsoZMod",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "`@[implicit_reducible]` at the definition (CFT/Foundations/Tate.lean:1749), as for the seven Tate wrappers tagged in this task",
-   "outcome": "rejected: the definition is not a transparent wrapper, so the tag is not licensed (PORT_STANDARD §5, `ShortComplex.mk` of known maps / functor composites / iso relabels). It is a ~60-line `by classical` tactic construction that builds `hcoinv`, `hinv`, `mulN`, the commuting square `hsq` and the quotient identification through `let`/`set` locals, so at `.implicit` transparency there is nothing thin to unfold -- tagging it would ask every consumer's unifier to walk the whole tactic block.",
-   "evidence": "CFT/Foundations/Tate.lean:1749-1810 (`noncomputable def cokernelTateH0NormTrivialIsoZMod ... := by classical; set A := ...; let hcoinv := ...; have hsq : ... := by ...`)"
+   "fix": "`attribute [implicit_reducible]` on the definition, as for the 15 wrappers tagged in the same file",
+   "outcome": "rejected: this is not a transparent wrapper but a tactic-mode `def` (`by classical; set …; let hcoinv …; have hsq …; exact …`) whose value carries `Eq.mpr`/`cast` from the `set … with` steps — precisely what PORT_STANDARD §5 excludes from the tag licence",
+   "evidence": "CFT/Foundations/Tate.lean:1788-1846; the consumer proof had to list `eq_mpr_eq_cast, cast_eq` in its `simp only [cokernelTateH0NormTrivialIsoZMod, …]` set to get through the definitional unfolding"
   },
   {
-   "fix": "API lemma for consumers instead of unfolding (the standard route: give the definition the characterisation lemma its consumers should rewrite with)",
-   "outcome": "no reroute exists: the single failing theorem, `cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one`, *is* that characterisation lemma -- it computes the iso's value on the generator `1 ∈ ℤᴳ` and is what the Tate--Nakayama normalisation consumes. Some proof has to unfold the construction exactly once, and this is it (the same situation as the checker's `rfl-api` bucket, except that the body is a `simp`/`rfl` chain rather than a bare `rfl`, so the gate still reports it).",
-   "evidence": "CFT/Foundations/Tate.lean:1896-1905 (the marker, docstring and statement); .lake/seams-tate.json: after the seven tags of this task it is the only remaining declared `ours` failure of CFT.Foundations.Tate, with needs = ['CFT.Foundations.cokernelTateH0NormTrivialIsoZMod']"
+   "fix": "repoint the single remaining consumer, `cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one`, at the definition's own API lemma `cokernelTateH0NormTrivialIsoZMod_apply` (the general value of the iso on `cokernel.π (tateH0Norm _) (H0Iso.inv x)`, stated 70 lines above it): `rw [cokernelTateH0NormTrivialIsoZMod_apply]; exact Int.cast_one`, and delete the theorem's `set_option backward.isDefEq.respectTransparency false in` marker",
+   "outcome": "seam removed: the 12-line unfolding proof (`simp only [cokernelTateH0NormTrivialIsoZMod, eq_mpr_eq_cast, cast_eq, …]`) became two lines that mention only the API lemma; the theorem now typechecks at `.implicit` transparency and needs no marker",
+   "evidence": "seamcheck CFT.Foundations.Tate after (.lake/seams_final.json): checked 72, ok 22, fail 50, 0 hidden `ours`, 0 declared `ours`; `lake build` green (3530 jobs)"
   }
  ],
- "reason": "Intrinsic at this point: the seam is the definition's one intended unfolding point, and the definition is a tactic-mode construction that `@[implicit_reducible]` must not be put on. Removing it would mean restructuring the iso into a term-level `Iso.trans` chain of the four identifications it builds internally (`A_G ≅ ℤ`, `A^G ≅ ℤ`, `N_G = n • id`, `ℤ/nℤ ≅ ZMod n`) and giving each a lemma -- a construction change in an already-landed Foundations module, out of scope for a tagging task and not licensed by the port's prime directive. Declared + annotated meanwhile.",
- "task": "port-profinitecohomology-l01-7-1",
- "date": "2026-09-30"
+ "reason": "Not a wrapper (tactic-mode `def` with `set`/`let`/`have` and `Eq.mpr` in its value), but it already has the API lemma consumers should use — `cokernelTateH0NormTrivialIsoZMod_apply`, which computes the iso on an arbitrary norm-quotient class. The one proof that still unfolded the definition is the `x = 1` special case and now derives from that lemma, so no seam on this definition remains in the repository.",
+ "task": "port-classformations-l01-2-1-1",
+ "date": "2026-09-29"
 }

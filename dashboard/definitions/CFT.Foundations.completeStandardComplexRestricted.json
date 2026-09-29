@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.completeStandardComplexRestricted",
+ "verdict": "tagged",
+ "wrapper": "`((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)` — the image of a known object under a functor composite",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.completeStandardComplexRestricted` (transparent wrapper: `((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)` — the image of a known object under a functor composite).",
+   "outcome": "WORKS: the three degreewise/augmentation lemmas of CFT.Foundations.TateCorRestrictedRelabel and `d_zero_negOne_eq` / `free_finite` of CFT.Foundations.CompleteResolutionInstancesRestricted lose it from their load-bearing sets (seamcheck .lake/seams4.json: 0 `ours` left in both modules).",
+   "evidence": "lake build (full, 3169 jobs): `Build completed successfully` with all five tags in place (.lake/worker-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper, tagged; the tag is the standard's own fix (PORT_STANDARD.md rule 3 / §5) and the full build stays green.",
+ "task": "port-cup-l01-1-1",
+ "date": "2026-09-30"
+}

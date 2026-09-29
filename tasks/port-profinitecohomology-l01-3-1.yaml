@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-3-1
 title: "Tag the continuous-cochain wrappers implicit_reducible (removes 3 declared seams in FunctorLimit)"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Put `attribute [implicit_reducible]` on `contCochain`, `contCochainComplex`, `contCochainSubmodule`, `IsContinuousCochain` (CFT/ProfiniteCohomology/ContinuousCochain.lean) and `IsDiscrete` (CFT/ProfiniteCohomology/FiniteLayers.lean), and remove the three declared seams they force in CFT/ProfiniteCohomology/FunctorLimit.lean."
@@ -81,3 +81,28 @@ notes: |
   `tagged`, and the other two get a second `tried[]` entry recording that the tag also works.
   The FunctorLimit seams can alternatively be removed by the same rfl-API route (no tag, no edit to
   the landed modules) — try that first, it is cheaper than the sigdiff/seam cleanup described above.
+
+  2026-09-30 (this session, DONE): the tag route was taken, not the rfl-API route, and it was
+  cheap after all. 17 continuous-cochain wrappers are now `@[implicit_reducible]`:
+  ContinuousCochain.lean — `IsContinuousCochain`, `contCochainSubmodule`, `contCochain`,
+  `contCoboundaryMap`, `contCoboundary`, `contCochainComplex`, `contCochainInclusion`,
+  `contCochainPost`, `cochainInflationMap`, `finiteLayerCochainSystem`, `canonicalChainInf`,
+  `contCochainInflation`, `finiteLayerCochainCocone`, `contCochainsMapMap`, `contCochainsMap`;
+  FiniteLayers.lean — `IsDiscrete`, `fixedIncl`. The extra 12 beyond the five the task names were
+  needed because putting the two landed modules into the changed set exposes their own 12
+  pre-existing hidden `ours` seams (rule 2); all of them are cleared by the same tags, so the
+  three modules now measure `hidden ours 0, declared ours 0` over 72 theorems.
+  All four `set_option backward.isDefEq.respectTransparency false in` markers in FunctorLimit.lean
+  were removed (the module builds without them) and the three FunctorLimit annotations deleted.
+  Sigdiff: the gate learned the *retired declaration* convention (scripts/port_gate_check.py,
+  PORT_STANDARD.md §3 rule 5) — a port-source declaration with no counterpart is exempt only if it
+  has a retirement-map entry AND the ported file declares neither the old nor the new name
+  (a renamed declaration is still compared). `cochainsMap_hom_congr` →
+  `groupCohomology.cochainsMap_congr` was added to tasks/sources/retirement_map.json (TechDebt §C8,
+  commit 36717c2c8). `isColimit_finiteLayerCochainCocone`'s binder was restored to port-source's
+  `hM` with a declaration-scoped `set_option linter.unusedVariables false in` (precedent:
+  CFT/ClassFormations/AxiomsSubstrate.lean:219).
+  Follow-up `port-profinitecohomology-contcochain-api` (move ProfiniteCup/ContinuousDelta's private
+  rfl-API lemmas into ContinuousCochain.lean) is now optional, not load-bearing: the tags already
+  clear those seams. No other annotation in dashboard/annotations.json cites any of the 17
+  definitions, so nothing else went stale.

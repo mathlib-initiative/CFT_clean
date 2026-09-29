@@ -1,6 +1,6 @@
 {
  "definition": "CFT.ProfiniteCohomology.IsDiscrete",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
   {
    "fix": "@[implicit_reducible] on the definition in FiniteLayers.lean",
@@ -26,10 +26,14 @@
    "fix": "keep the tags and add the two defining modules to this contribution",
    "outcome": "rejected: `scripts/port-gate.sh` fails rule 5 on both files",
    "evidence": "PORT GATE FAIL: 26 statement(s) differ from port-source — including `- noncomputable abbrev fixedRep (A : Rep k G) (U : Subgroup G) [U.Normal] : Rep k (G ⧸ U)` and `+ @[implicit_reducible] noncomputable def finiteLayerSystem …` in FiniteLayers.lean; and seamcheck on ContinuousCochain reports 10 hidden `ours` fails"
+  },
+  {
+   "fix": "attribute [implicit_reducible] on the definition (in CFT/ProfiniteCohomology/ContinuousCochain.lean resp. FiniteLayers.lean), landed together with the rest of the continuous-cochain wrapper family",
+   "outcome": "worked and landed: every `ours` seam of ContinuousCochain.lean, FiniteLayers.lean and FunctorLimit.lean disappeared, the whole tree stays green, and the three FunctorLimit `backward.isDefEq.respectTransparency=false` markers and annotations were removed",
+   "evidence": "with the tags in place `lake build` => `Build completed successfully (3310 jobs)`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams-tag.json CFT.ProfiniteCohomology.{ContinuousCochain,FiniteLayers,FunctorLimit}`: `ours` load-bearing sets 12 hidden + 4 declared (baseline .lake/seams-base.json) -> 0 in all three modules"
   }
  ],
- "reason": "`IsDiscrete A : Prop := ∀ a : A, IsOpen {g | A.ρ g a = a}` is a one-line predicate; the seam is the standard 'apply a Prop-valued def as a function' step. The definition lives in the already-landed FiniteLayers.lean, so the tag route is a follow-up there (see tried[0]); the API lemma gives every consumer the same step without a transparency concession.  [merged 2026-09-29 with the independent record of port-profinitecohomology-l01-3, which reached this definition from CFT.ProfiniteCohomology.FunctorLimit: that session measured the tag on all five continuous-cochain wrappers to clear every FunctorLimit seam with the tree green, and hit the same FiniteLayers.lean rule-5 sigdiff wall (extra tried[] entries below). The three FunctorLimit seams that cite this definition are declared (cause: construction) and can be removed by the same Iff.rfl-API route used here — see task port-profinitecohomology-l01-3-1.]",
- "task": "port-profinitecohomology-l01-5 + port-profinitecohomology-l01-3",
- "date": "2026-09-29",
- "blocked_by": "port-profinitecohomology-l01-3-1"
+ "reason": "RESOLVED 2026-09-30 by task port-profinitecohomology-l01-3-1: tagged `@[implicit_reducible]` at the definition — `∀ a : A, IsOpen {g | A.ρ g a = a}`, a one-line predicate, i.e. a transparent wrapper (PORT_STANDARD.md §5). The earlier record, kept below, explains why the tag could not land in the porting task (the defining module was an already-landed file whose entry into the changed set needed the sigdiff convention for retired declarations and the clean-up of its own hidden seams — both done here). Previous reason: `IsDiscrete A : Prop := ∀ a : A, IsOpen {g | A.ρ g a = a}` is a one-line predicate; the seam is the standard 'apply a Prop-valued def as a function' step. The definition lives in the already-landed FiniteLayers.lean, so the tag route is a follow-up there (see tried[0]); the API lemma gives every consumer the same step without a transparency concession.  [merged 2026-09-29 with the independent record of port-profinitecohomology-l01-3, which reached this definition from CFT.ProfiniteCohomology.FunctorLimit: that session measured the tag on all five continuous-cochain wrappers to clear every FunctorLimit seam with the tree green, and hit the same FiniteLayers.lean rule-5 sigdiff wall (extra tried[] entries below). The three FunctorLimit seams that cite this definition are declared (cause: construction) and can be removed by the same Iff.rfl-API route used here — see task port-profinitecohomology-l01-3-1.]",
+ "task": "port-profinitecohomology-l01-5 + port-profinitecohomology-l01-3 + port-profinitecohomology-l01-3-1",
+ "date": "2026-09-30"
 }

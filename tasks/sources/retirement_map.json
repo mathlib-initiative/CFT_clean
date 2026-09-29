@@ -21,6 +21,13 @@
   "techdebt": "TechDebt.md Part III §C8 (commit 36717c2c8: the `*_hom_congr` re-proofs of Mathlib's `map_congr` were retired; the binder-order trap there: `{φ ψ}` are implicit and come before `hfg`). Filled in by task port-classformations-l01-1."
  },
  {
+  "removed": "cochainsMap_hom_congr",
+  "files": 1,
+  "sites": 4,
+  "replacement": "groupCohomology.cochainsMap_congr",
+  "techdebt": "TechDebt.md Part III §C8 (commit 36717c2c8 `Clean ChangeOfGroup.lean, retire map_congr duplicates`): the `*_hom_congr` family — `map_hom_congr`, `groupHomology_map_hom_congr`, `mapHomology_hom_congr`, `chainsMap_hom_congr` and `cochainsMap_hom_congr` (CFT/ProfiniteCohomology/ContinuousCochain.lean) — are verbatim re-proofs of Mathlib's `map_congr` / `cochainsMap_congr` with `{φ ψ}` implicit; they were deleted and every site repointed (the `(f := …) (g := …)` binder-order trap is documented in the same section). Pure retirement of a duplicate: `cochainsMap_hom_congr hf φ ψ hφ` and `groupCohomology.cochainsMap_congr (f := f₁) hf hφ` prove the same equation. The declaring module CFT/ProfiniteCohomology/ContinuousCochain.lean therefore no longer declares the name (see `git show port-source:CFT/ProfiniteCohomology/ContinuousCochain.lean` line 446 vs the landed file, whose four call sites use `groupCohomology.cochainsMap_congr`). Entry added by task port-profinitecohomology-l01-3-1."
+ },
+ {
   "removed": "tateCohomology",
   "files": 30,
   "sites": 120,

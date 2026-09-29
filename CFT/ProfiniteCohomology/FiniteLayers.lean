@@ -69,6 +69,7 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 stabiliser `{g | ρ g a = a}` of every element `a` is open. For profinite `G`
 this is equivalent to `A = ⋃_U A^U` over open subgroups `U`. -/
 -- blueprint.tex sec:profinite-cohom (intro: discrete `G`-modules)
+@[implicit_reducible]
 def IsDiscrete (A : Rep k G) : Prop :=
   ∀ a : A, IsOpen {g : G | A.ρ g a = a}
 
@@ -98,6 +99,7 @@ the coefficient morphism of the finite-layer inflation. Its source is the
 `G ⧸ V`-representation `A^U` obtained by restriction along the projection
 `G ⧸ V ↠ G ⧸ U`. -/
 -- blueprint.tex profinite-cohom:colim (inclusions `A^U ↪ A^V`)
+@[implicit_reducible]
 noncomputable def fixedIncl {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
     res (QuotientGroup.map (N := V) U (MonoidHom.id G) (by simpa using h))
       (Rep.quotientToInvariants A U) ⟶

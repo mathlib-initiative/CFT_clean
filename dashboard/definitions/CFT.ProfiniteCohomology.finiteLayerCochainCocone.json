@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.finiteLayerCochainCocone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] on the definition (in CFT/ProfiniteCohomology/ContinuousCochain.lean resp. FiniteLayers.lean), landed together with the rest of the continuous-cochain wrapper family",
+   "outcome": "worked and landed: every `ours` seam of ContinuousCochain.lean, FiniteLayers.lean and FunctorLimit.lean disappeared, the whole tree stays green, and the three FunctorLimit `backward.isDefEq.respectTransparency=false` markers and annotations were removed",
+   "evidence": "with the tags in place `lake build` => `Build completed successfully (3310 jobs)`; `python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams-tag.json CFT.ProfiniteCohomology.{ContinuousCochain,FiniteLayers,FunctorLimit}`: `ours` load-bearing sets 12 hidden + 4 declared (baseline .lake/seams-base.json) -> 0 in all three modules"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Cocone` literal with apex `contCochainComplex M` and legs `contCochainInflation`. Tagging it at the definition (PORT_STANDARD.md §5, reviewer-confirmable wrapper) removes the seams its consumers had; no consumer proof needed changing.",
+ "task": "port-profinitecohomology-l01-3-1",
+ "date": "2026-09-30"
+}

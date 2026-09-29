@@ -100,6 +100,7 @@ open normal subgroup `U` such that `f` is constant on the cosets of `Uⁿ`
 `M` over the profinite group `G` this is exactly continuity / local constancy of
 `f` with finite image. -/
 -- blueprint.tex profinite-cohom:colim (continuous cochains factor through `(G/U)^n`)
+@[implicit_reducible]
 def IsContinuousCochain {n : ℕ} (f : (Fin n → G) → M) : Prop :=
   ∃ U : OpenNormalSubgroup G,
     (∀ (σ u : Fin n → G), (∀ i, u i ∈ U) → f (σ * u) = f σ) ∧
@@ -110,6 +111,7 @@ of all `n`-cochains `(Fin n → G) → M` of `foundations:cochain-complex`. Clos
 under `+` and `•` uses that the intersection of two open normal subgroups is an
 open normal subgroup. -/
 -- blueprint.tex profinite-cohom:colim (the module `C^n(G,M)` of continuous cochains)
+@[implicit_reducible]
 def contCochainSubmodule (n : ℕ) : Submodule k ((Fin n → G) → M) where
   carrier := {f | IsContinuousCochain M f}
   zero_mem' := by
@@ -137,6 +139,7 @@ def contCochainSubmodule (n : ℕ) : Submodule k ((Fin n → G) → M) where
 
 /-- The continuous inhomogeneous `n`-cochains `C^n(G, M)` as a `ModuleCat k`. -/
 -- blueprint.tex profinite-cohom:colim (`C^n(G,M)`)
+@[implicit_reducible]
 noncomputable def contCochain (n : ℕ) : ModuleCat k :=
   ModuleCat.of k (contCochainSubmodule M n)
 
@@ -229,11 +232,13 @@ theorem contCoboundary_mem (n : ℕ) (f : (Fin n → G) → M)
 /-- The coboundary `∂ : C^n(G, M) → C^{n+1}(G, M)` on continuous cochains, the
 restriction of the inhomogeneous coboundary of `foundations:cochain-complex`. -/
 -- blueprint.tex profinite-cohom:colim (`∂` on continuous cochains)
+@[implicit_reducible]
 noncomputable def contCoboundaryMap (n : ℕ) :
     contCochainSubmodule M n →ₗ[k] contCochainSubmodule M (n + 1) :=
   (inhomogeneousCochains.d M n).hom.restrict (contCoboundary_mem M n)
 
 /-- The coboundary as a `ModuleCat` morphism `C^n(G, M) ⟶ C^{n+1}(G, M)`. -/
+@[implicit_reducible]
 noncomputable def contCoboundary (n : ℕ) : contCochain M n ⟶ contCochain M (n + 1) :=
   ModuleCat.ofHom (contCoboundaryMap M n)
 
@@ -255,6 +260,7 @@ theorem contCoboundary_comp (n : ℕ) :
 /-- The **continuous cochain complex** `C^•(G, M)` of a discrete `G`-module `M`
 over a profinite group `G`. -/
 -- blueprint.tex profinite-cohom:colim (`C^•(G,M)`)
+@[implicit_reducible]
 noncomputable def contCochainComplex : CochainComplex (ModuleCat k) ℕ :=
   CochainComplex.of (contCochain M) (contCoboundary M) (contCoboundary_comp M)
 
@@ -279,6 +285,7 @@ inhomogeneous cochains; note it is **not** a quasi-isomorphism for genuinely
 profinite `G` (its homology target `groupCohomology M n` is strictly larger than
 `contCohomology M n`), so it is retained only as a comparison chain map. -/
 -- blueprint.tex profinite-cohom:colim (continuous cochains ↪ all cochains, at the chain level)
+@[implicit_reducible]
 noncomputable def contCochainInclusion :
     contCochainComplex M ⟶ inhomogeneousCochains M where
   f n := ModuleCat.ofHom (contCochainSubmodule M n).subtype
@@ -334,6 +341,7 @@ theorem contCochainPost_mem (f : M ⟶ N) (n : ℕ) (y : (Fin n → G) → M)
 /-- Postcomposition `C^n(G, M) → C^n(G, N)` by a `G`-module map `f : M ⟶ N`,
 the functoriality of continuous cochains in the coefficient module. -/
 -- blueprint.tex profinite-cup:cts-delta (the ses `C^•(G,M') → C^•(G,M) → C^•(G,M'')`)
+@[implicit_reducible]
 noncomputable def contCochainPost (f : M ⟶ N) (n : ℕ) :
     contCochainSubmodule M n →ₗ[k] contCochainSubmodule N n :=
   (f.hom.toLinearMap.compLeft (Fin n → G)).restrict (contCochainPost_mem f n)
@@ -446,6 +454,7 @@ coefficient inclusion `fixedIncl h : M^U ↪ M^V`. Since
 `FiniteLayers.inflationMap` is `groupCohomology.map` of this data,
 `inflationMap = homologyMap (cochainInflationMap)`. -/
 -- blueprint.tex profinite-cohom:colim (inflation `C^•(G/U,M^U) → C^•(G/V,M^V)`, chain level)
+@[implicit_reducible]
 noncomputable def cochainInflationMap {V U : Subgroup G} [V.Normal] [U.Normal]
     (h : V ≤ U) :
     inhomogeneousCochains (Rep.quotientToInvariants M U) ⟶
@@ -497,6 +506,7 @@ normal subgroups (opposite category), `U ↦ C^•(G ⧸ U, M^U)` with the chain
 inflation maps as transitions (chain-level analogue of
 `FiniteLayers.finiteLayerSystem`). -/
 -- blueprint.tex profinite-cohom:colim (the finite-layer cochain diagram over `U`)
+@[implicit_reducible]
 noncomputable def finiteLayerCochainSystem :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ CochainComplex (ModuleCat k) ℕ where
   obj U := inhomogeneousCochains (Rep.quotientToInvariants M (U.unop : Subgroup G))
@@ -516,6 +526,7 @@ inhomogeneous cochains) — the `cochainsMap` of the quotient projection
 `FiniteLayers.canonicalInf` (which is `groupCohomology.infNatTrans` of the same
 data). -/
 -- blueprint.tex profinite-cohom:colim (canonical map `C^•(G/U,M^U) → C^•(G,M)`, chain level)
+@[implicit_reducible]
 noncomputable def canonicalChainInf (U : Subgroup G) [U.Normal] :
     inhomogeneousCochains (Rep.quotientToInvariants M U) ⟶ inhomogeneousCochains M :=
   cochainsMap (QuotientGroup.mk' U) (ofHom (M.ρ.quotientToInvariants_lift U))
@@ -546,6 +557,7 @@ into the *continuous* cochain complex, given degreewise by the pullback
 by `canonicalChainInf_mem`). It is a chain map because `canonicalChainInf` is,
 and `contCoboundary` is the restriction of the discrete coboundary. -/
 -- blueprint.tex profinite-cohom:colim (cocone leg `C^•(G/U,M^U) → C^•(G,M)`)
+@[implicit_reducible]
 noncomputable def contCochainInflation (U : OpenNormalSubgroup G) :
     inhomogeneousCochains (Rep.quotientToInvariants M (U : Subgroup G)) ⟶ contCochainComplex M where
   f n := ModuleCat.ofHom
@@ -633,6 +645,7 @@ diagram `finiteLayerCochainSystem M` cocones into the continuous cochain complex
 via the pullback legs `contCochainInflation`. Cocone naturality is
 `cochainInflationMap_comp_contCochainInflation`. -/
 -- blueprint.tex profinite-cohom:colim (the finite-layer cochain cocone into `C^•(G,M)`)
+@[implicit_reducible]
 noncomputable def finiteLayerCochainCocone : Cocone (finiteLayerCochainSystem M) where
   pt := contCochainComplex M
   ι :=
@@ -734,6 +747,7 @@ theorem contCochainsMap_mem {A' : Rep k H} {B' : Rep k G}
 /-- The underlying restricted linear map `C^n(H, A') → C^n(G, B')` induced by a
 continuous group hom `f : G →* H` and a coefficient morphism `φ`. -/
 -- blueprint.tex profinite-cohom:functor-limit (κᵢ at cochain level, degree `n`)
+@[implicit_reducible]
 noncomputable def contCochainsMapMap {A' : Rep k H} {B' : Rep k G}
     (f : G →* H) (hf : Continuous f) (φ : Rep.res f A' ⟶ B') (n : ℕ) :
     contCochainSubmodule A' n →ₗ[k] contCochainSubmodule B' n :=
@@ -744,6 +758,7 @@ continuous `f : G →* H` and a coefficient morphism `φ : Rep.res f A' ⟶ B'`,
 discrete map `groupCohomology.cochainsMap f φ` restricts to a chain map of the
 continuous cochain complexes `C^•(H, A') ⟶ C^•(G, B')`. -/
 -- blueprint.tex profinite-cohom:functor-limit (the maps κᵢ on continuous cochains)
+@[implicit_reducible]
 noncomputable def contCochainsMap {A' : Rep k H} {B' : Rep k G}
     (f : G →* H) (hf : Continuous f) (φ : Rep.res f A' ⟶ B') :
     contCochainComplex A' ⟶ contCochainComplex B' where
@@ -946,6 +961,11 @@ theorem isColimit_finiteLayerCochainCocone_eval (n : ℕ) :
     simp only [CategoryTheory.Functor.map_id]
     exact this
 
+-- `hM` is part of the ported statement (discreteness of `M` is the hypothesis under which the
+-- colimit description is stated and cited downstream) but the proof only needs the degreewise
+-- input `isColimit_finiteLayerCochainCocone_eval`; the binder is kept verbatim (port standard
+-- rule 5, statements are `port-source`'s).
+set_option linter.unusedVariables false in
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Chain-level colimit description** (`profinite-cohom:colim` at the level of
 cochain complexes): for a profinite group `G` and a discrete `G`-module `M`, the
@@ -955,7 +975,7 @@ is a colimit cocone. Equivalently the natural map
 is the chain-level input from which the cohomology-level
 `isColimit_finiteLayerCocone` follows by filtered exactness. -/
 -- blueprint.tex profinite-cohom:colim (chain level: Θ is an isomorphism of complexes)
-theorem isColimit_finiteLayerCochainCocone (_ : IsDiscrete M) :
+theorem isColimit_finiteLayerCochainCocone (hM : IsDiscrete M) :
     Nonempty (IsColimit (finiteLayerCochainCocone M)) :=
   -- Colimits in `CochainComplex (ModuleCat k) ℕ` are computed and reflected
   -- degreewise via evaluation (`HomologicalComplex.isColimitOfEval`); the

@@ -124,3 +124,22 @@ notes: |
   Resolved by keeping BOTH sides' entries (13 keys, valid JSON). Re-verified after the merge:
   full `lake build` green (3225 jobs) and `bash scripts/port-gate.sh` -> GATE PASS
   (6 changed files, 0 linter warnings, statements preserved, hidden ours 0, declared ours 0).
+
+  2026-09-29 (session 3, revision): second merge race - again no Lean change. Merged `port/cft`
+  (2a98c88db) into this branch; three conflicts, all tooling/ledger:
+    * `dashboard/definitions.json`: `port/cft` has since migrated the verdict ledger to one file
+      per definition (`dashboard/definitions/<Fully.Qualified.Name>.json`, see its README) and the
+      dict is legacy/never-extended. Resolved by taking `port/cft`'s definitions.json verbatim and
+      re-emitting this task's 11 wrapper verdicts (layerCohH2, layerResHom, layerRes, layerCor,
+      layerResEquiv, layerCorCoeff, qmod, cyclicGen, cyclicTarget, deflationChainsTerm, SFT) as
+      per-definition files under `dashboard/definitions/`, unchanged in content apart from the
+      added `"definition"` key. No verdict text was altered; no entry lost from either side.
+    * `dashboard/annotations.json`: kept BOTH entries in sorted key order
+      (`CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes` from this task,
+      `CFT.ProfiniteCohomology.BilinearColimitDescent::...::bilinDescFun_eq` from port/cft).
+    * `scripts/port_gate_check.py`: both sides had made the same one-line fix to the rule-5
+      sorry-warning filter (backticked `declaration uses `sorry``); took `port/cft`'s wording, so
+      this branch no longer carries a tool change of its own.
+  Re-verified after the merge: full `lake build` green (3248 jobs) and `bash scripts/port-gate.sh`
+  -> GATE PASS (6 changed files, 0 linter warnings, statements preserved, hidden ours 0,
+  declared ours 0).

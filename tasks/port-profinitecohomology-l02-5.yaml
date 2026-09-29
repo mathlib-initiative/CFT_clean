@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l02-5
 title: "Port 2 ProfiniteCohomology module(s), import level 2, slab 2: TateNegOneShapiroReadOff, TateNormSnakeMorphism"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-5, port-profinitecohomology-l01-7]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,67 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+
+  2026-09-30 (worker, session 2 — landed): both modules are present, green and gate-clean.
+
+  * `TateNormSnakeMorphism.lean`: only change vs `port-source` is rule 1 — the file-level
+    `attribute [local instance] Fintype.ofFinite` became the named
+    `noncomputable local instance instFintypeOfFiniteLocal` (same idiom as
+    `TateShapiroNegDesc.lean`/`TateShapiroNegDeltaRHS.lean`). 0 seams (7 ok / 0 fail).
+  * `TateNegOneShapiroReadOff.lean`: rule 1 removed the file-level
+    `set_option linter.style.openClassical false` + `open scoped Classical`; the two
+    `if_pos`/`dif_pos`/`dif_neg` steps that depended on the classical instance were repointed to
+    the core `ite_eq_left`/`dite_eq_left`/`dite_eq_right` spellings already used by
+    `TateNegOneShapiro.lean`; one `erw [Rep.resCoindToHom_hom_apply_coe]` became `rw`.
+    No retired names (RETIREMENT_MAP had nothing to apply), no rc3 idioms needed.
+  * Seams: 6 hidden `ours` seams were removed AT THE DEFINITION by tagging 20 transparent
+    wrappers `@[implicit_reducible]` in their defining (already-landed) modules —
+    CompleteResolutionTateBridge (`completeStandardHomComplex`, `dualHomChainsXEquiv`,
+    `dualHomChainsXIso`, `inhomogeneousChainsDualHomIso`, `inhomogeneousCochainsStandardHomIso`,
+    `dualStandardComplexHomComplex`, `tateComplexStandardXIso`, `tateComplexStandardHomIso`),
+    CompleteResolutionTateBridgeNegOne (`modifiedHomologyZeroIsoCompleteStandardHomNegOne`,
+    `finsuppFinZeroEquiv`, `standardHomEvalNegOneEquiv`), CompleteResolutionInstances
+    (`completeStandardResolution`), CompleteResolutionInstancesRestricted
+    (`completeStandardComplexRestricted`), DualStandardComplex (`dualStandardComplex_xIso`),
+    ModifiedHomologyZero (`modifiedHomologyZero`, `normShortComplex`, `normKer`,
+    `modifiedHomologyZeroIsoNormShortComplexH`, `tateComplexScNegOneIso`), TateNegOneShapiro
+    (`shapiroNegOneNormKer`).  Verdicts: dashboard/definitions/<name>.json, all `tagged`
+    (`CFT.Foundations.dualHomChainsXEquiv` upgraded from `api-lemma`, as its own verdict
+    recommended).  Tagging `completeStandardResolution` forced a rule-1 cleanup of
+    CompleteResolutionInstances.lean; after the session-3 merge that cleanup is `port/cft`'s
+    narrow `fintypeOfFiniteH : Fintype H` (see below), not a second local instance.
+  * Seams DECLARED: none any more.  The one declared seam of session 2
+    (`fNegNegOne_comp_dualHomChains_symm`, needing `CFT.Foundations.completeStandardComplex`)
+    became unnecessary after the merge with `port/cft`, which landed the
+    `@[implicit_reducible]` tag on `completeStandardComplex` (task `port-cup-l01-1-1`); the
+    marker and its `dashboard/annotations.json` entry were removed in session 3 and the
+    `port-source` docstring was restored in place of the comment-block workaround.  Pre-existing
+    declared seams of the touched Foundations modules were annotated in
+    dashboard/annotations.json (keys `…::change::…` where `change` is their marker).
+    Final seamcheck on the two ported modules (.lake/seams-final.json): 16 checked, hidden
+    `ours` 0, the 6 remaining hidden fails are upstream-only (HomologicalComplex.reshape / .op /
+    opFunctor, LinearEquiv.toModuleIso …).
+  * Rule 6: three-questions comments added above `readOffChainMap_negOne_eval` (110 lines — the
+    reusable step was already extracted as `fNegNegOne_comp_dualHomChains_symm`),
+    `shapiroNegOne_readOff_core` (79) and `fNegNegOne_comp_dualHomChains_symm` (47).
+  * Dead end for the next session: do not try to declare a seam with a `set_option` above a long
+    docstring — it is invisible to the checker (see above).
+
+  2026-09-30 (worker, session 3 — merge race resolution, `git merge port/cft`):
+
+  * Conflicts resolved: `CFT/Foundations/CompleteResolutionInstancesRestricted.lean` (both sides
+    tagged `completeStandardComplexRestricted`; kept `port/cft`'s wrapper-rationale comment) and
+    the two add/add verdict files
+    `dashboard/definitions/CFT.Foundations.{completeStandardComplexRestricted,completeStandardResolution}.json`
+    (kept both sides: `port/cft`'s record plus this task's independent `tried` entry, and
+    `also_verified_by_task: port-profinitecohomology-l02-5`).  `dashboard/annotations.json`
+    auto-merged (28 entries after removing the one no longer needed).
+  * Build break the merge created (name clash, not a conflict): this branch had added
+    `CFT.Foundations.instFintypeOfFiniteLocal` in CompleteResolutionInstances.lean while
+    `port/cft` added a declaration of the *same* fully-qualified name in Tate.lean, and
+    `port/cft` had already narrowed CompleteResolutionInstances' rule-1 replacement to
+    `fintypeOfFiniteH : Fintype H`.  Fix: dropped this branch's duplicate block — the narrow
+    instance already covers the file (`lake build` green, 3550 jobs).  Lesson for future
+    sessions: the named-local-instance idiom must use a module-specific name.
+  * Gate after the merge: GATE PASS (7 changed files; sorries 5/7 baseline; rule 1 OK; 0 linter
+    warnings; statements preserved; 74 theorems, hidden ours 0, declared ours 0).

@@ -143,3 +143,11 @@ notes: |
   Re-verified after the merge: full `lake build` green (3248 jobs) and `bash scripts/port-gate.sh`
   -> GATE PASS (6 changed files, 0 linter warnings, statements preserved, hidden ours 0,
   declared ours 0).
+
+  2026-09-29 (session 4, revision): third merge race - again no Lean change. Merged `port/cft`
+  (3e21e3b70) into this branch; single conflict `tasks/sources/retirement_map.json`, resolved by
+  keeping BOTH new trailing entries (this task's `fixedRep` -> `Rep.quotientToInvariants`, and
+  port/cft's `les_δ` -> `groupCohomology.δ`); file re-validated as JSON (140 entries).
+  Re-verified after the merge: full `lake build` green (3249 jobs) and `bash scripts/port-gate.sh`
+  -> GATE PASS (6 changed files, 0 linter warnings, statements preserved, hidden ours 0,
+  declared ours 0).

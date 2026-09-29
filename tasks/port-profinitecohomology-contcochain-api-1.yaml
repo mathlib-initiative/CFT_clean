@@ -70,3 +70,14 @@ notes: |
   `(isDiscrete_iff M).mp`. So the remaining moves for this task are the two `fixedIncl` lemmas
   (`fixedIncl_hom_toLinearMap`, `resFunctor_map_fixedIncl_hom_toLinearMap`, the latter now stated
   for an arbitrary `f : H →* G ⧸ V`) plus, if wanted, `isDiscrete_iff` from `ModuleColimit.lean`.
+
+  2026-09-30 (port-profinitecohomology-l01-3-1, merge-race revision): the two **tags** this task
+  asks for are now landed — `@[implicit_reducible]` on `IsDiscrete` and `fixedIncl` in
+  CFT/ProfiniteCohomology/FiniteLayers.lean (build green, `scripts/port-gate.sh` GATE PASS with
+  FiniteLayers.lean in the changed set, so the sigdiff wall described above is gone: the gate
+  sigdiffs already-landed files against the merge base). The ledger files
+  `dashboard/definitions/CFT.ProfiniteCohomology.{IsDiscrete,fixedIncl}.json` now read verdict
+  `tagged` (both records merged). Remaining work for this task is only the tidy-up move of
+  `fixedIncl_hom_toLinearMap`, `resFunctor_map_fixedIncl_hom_toLinearMap` (and optionally
+  `isDiscrete_iff` from ModuleColimit.lean) into FiniteLayers.lean, plus a check whether the
+  consumers still need them now that the tags are in place.

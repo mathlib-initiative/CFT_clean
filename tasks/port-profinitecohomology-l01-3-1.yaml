@@ -116,3 +116,18 @@ notes: |
   `@[implicit_reducible]` wrapper tags, the four removed FunctorLimit markers + three deleted
   annotations, and the 17 `tagged` verdicts. Gate on the merged tree: build 3386 jobs green,
   `72 theorems in 3 module(s); hidden ours 0; declared ours 0`, GATE PASS.
+
+  2026-09-30 (third session, merge-race revision): `port/cft` had meanwhile merged
+  `port-profinitecohomology-contcochain-api`, which independently edited
+  CFT/ProfiniteCohomology/ContinuousCochain.lean (rfl-API lemmas + 12 of the same wrapper tags) and
+  wrote its own verdict files for the same definitions. `git merge port/cft` auto-merged the Lean
+  files (the only tags this branch still adds on top of port/cft are `IsContinuousCochain`,
+  `contCochainSubmodule`, `contCochainPost` in ContinuousCochain.lean and `IsDiscrete`, `fixedIncl`
+  in FiniteLayers.lean) and conflicted on 16 `dashboard/definitions/*.json`. Resolution: both sides'
+  records kept in one file per definition — union of `tried[]` (theirs first, then this branch's
+  entries, deduplicated on fix+outcome), union of `task`, `reason` = this branch's reason plus a
+  merge paragraph quoting theirs, and verdict `tagged` wherever either side reached the tag (the
+  merged tree has both fixes: the rfl-API lemmas stay and the tags are what leave `hidden ours 0`).
+  Nothing in port/cft's annotations cites the removed FunctorLimit markers. Gate on the merged tree:
+  `lake build` 3530 jobs green, `76 theorems in 3 module(s); hidden ours 0; declared ours 0`,
+  GATE PASS.

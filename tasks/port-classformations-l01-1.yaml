@@ -117,3 +117,10 @@ notes: |
 
   No `erw` in these modules; no tactic proof over 40 lines (longest: `layerCor_comp_layerRes` ~22,
   `moduleCatHomologyIso_hom_homologyMap_mkQ'` ~24), so rule 6 does not bite.
+
+  2026-09-29 (session 2, revision): merge race only - no Lean change. Merged `port/cft`
+  (89b948b48) into this branch; the single conflict was `dashboard/definitions.json`
+  (this task's 11 wrapper verdicts vs `port-cyclic-l01-1`'s `CFT.Cyclic.augmentation`).
+  Resolved by keeping BOTH sides' entries (13 keys, valid JSON). Re-verified after the merge:
+  full `lake build` green (3225 jobs) and `bash scripts/port-gate.sh` -> GATE PASS
+  (6 changed files, 0 linter warnings, statements preserved, hidden ours 0, declared ours 0).

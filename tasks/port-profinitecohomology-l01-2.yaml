@@ -136,3 +136,20 @@ notes: |
   4 declared `ours`, all annotated with complete ledger verdicts, 0 warnings, statements preserved).
   Still blocked on `port-profinitecohomology-l01-2-1` (ContinuousCohomologyBasic retirement + the two
   dependents' rebase) and `-2-2` (the four wrapper tags in landed modules).
+
+  ## Session 3 (2026-09-30, worktree_000011) — merge-race resolution only, no Lean change
+
+  `port/cft` had moved on (16 new modules incl. `BilinearColimitDescent`, `Cup/DiagonalBasis`,
+  `ProfiniteQuotientSection`), so the contribution no longer merged. Resolved in this worktree:
+  * `dashboard/annotations.json`: kept **both** sides — my 4 `ContinuousInfResDiagram` entries and
+    `port/cft`'s `BilinearColimitDescent::bilinDescFun_eq` + `Cup.DiagonalBasis::termIso_conj_d_single`.
+    While there, the four notes now cite `dashboard/definitions/<Name>.json` instead of the retired
+    legacy `dashboard/definitions.json` path.
+  * `tasks/sources/retirement_map.json`: both sides had appended a `fixedRep → Rep.quotientToInvariants`
+    row (same replacement, different justification text). Merged into a single row (files/sites summed,
+    both TechDebt references kept, mine = main commit 79319596f alias sweep, theirs = the FiniteLayers
+    cleanup) and kept both other new rows: mine `CFT.Foundations.cohomology → groupCohomology`
+    (commit fefdf4ea5) and `port/cft`'s `les_δ → groupCohomology.δ` (TechDebt §C4).
+  No Lean file changed. Full `lake build` green (3172 jobs); `scripts/port-gate.sh` → GATE PASS
+  (3 changed files, hidden ours 0, declared ours 4). Status stays `open`: still blocked on
+  `port-profinitecohomology-l01-2-1` and `-2-2`.

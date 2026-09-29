@@ -1,0 +1,38 @@
+schema_version: "1"
+id: port-classformations-l01-2-1-1
+title: "Seam cleanup in CFT/Foundations/Tate.lean (15 hidden `ours` seams on 10 definitions)"
+status: open
+priority: default
+depends_on: [port-classformations-l01-2-1]
+summary: "Clean the already-landed CFT/Foundations/Tate.lean: 15 hidden `ours` seams on tateH0Norm, tateAlpha0, tateNegOneToH0, tateH0ToTateZero, tateCyclesIsoPos(One), tateKer0Iso, cokernelTateToNorm0, normCoinvariantsToInvariants, tateSnakeInputHom; and move `tateH0Norm_eq_H0Iso_comp` next to its definition."
+description: |
+  Filed by `port-classformations-l01-2-1` while clearing CFT/Foundations/Induced.lean. Nothing here
+  blocks that contribution; it records measured work that was deliberately not done there.
+
+  ## State (measured 2026-09-29 in worktree_000027, `.lake/seams_tate.json`)
+  `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_tate.json CFT.Foundations.Tate`
+  → checked 72, ok 16, fail 56, fail_declared 14, **hidden `ours` 15**, on these definitions:
+  `tateH0Norm` (tateH0Norm_naturality, π_comp_cokernelTateToNorm0_hom), `cokernelTateToNorm0`,
+  `normCoinvariantsToInvariants` (normMk_subtype, natCard_ker_normCoinvariants_eq), `tateH0ToTateZero`
+  (tateH0Norm_comp_tateH0ToTateZero, tateTyingExactRight), `tateAlpha0` (tateAlpha0_naturality, the
+  `Epi` instance), `tateCyclesIsoPosOne` (×2), `tateCyclesIsoPos`, `tateNegOneToH0` (×2),
+  `tateSnakeInputHom`, `tateKer0Iso`.
+
+  ## Procedure
+  1. Per definition, spend the per-definition attempt (≤ 25 tool calls) — most of these look like
+     transparent wrappers (`tateH0Norm` is literally `H0Iso.hom ≫ normCoinvariantsToInvariants ≫ H0Iso.inv`),
+     so `@[implicit_reducible]` + a full rebuild is the first thing to try. Write one verdict file per
+     definition under `dashboard/definitions/`.
+  2. Move `CFT.Foundations.tateH0Norm_eq_H0Iso_comp` (currently declared in CFT/Foundations/Induced.lean,
+     with a comment saying so) next to `tateH0Norm` in CFT/Foundations/Tate.lean, keeping the statement
+     byte-identical; or delete it if the `@[implicit_reducible]` tag makes it unnecessary and the single
+     consumer `CFT.Foundations.isIso_tateH0Norm_of_isInduced` is rewritten accordingly.
+  3. Warning (the reason this is a separate task): touching Tate.lean pulls all 2178 lines into the
+     gate's changed-file set, so every seam above must be resolved or annotated in one contribution.
+     Rule 5: Tate.lean already exists on the integration branch, so `scripts/port-gate.sh` compares it
+     against the **merge base** (`git merge-base HEAD port/cft`), not against `port-source` — i.e.
+     `python3 scripts/port_gate_check.py sigdiff $(git merge-base HEAD port/cft) CFT/Foundations/Tate.lean`.
+     Every signature in the landed text must still be there; do not compare an already-landed file
+     with `port-source`.
+notes: |
+  Filed 2026-09-29 by port-classformations-l01-2-1.

@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l02-1-1
 title: "Bring CFT/Foundations/InflationRestriction.lean to the port standard, then tag infResComplexHigher @[implicit_reducible]"
 status: open
-priority: low
+priority: default
 depends_on: [port-classformations-l02-1]
 summary: "Follow-up filed by port-classformations-l02-1: the transparent wrapper `CFT.Foundations.infResComplexHigher` cannot be tagged today because its (already-landed) home module is not yet standard-clean."
 description: |

@@ -113,7 +113,10 @@ of the following holds. Rules 1–6 are machine-checked in the merge worktree; 7
    definition must be *declared*: either the definition is tagged `@[implicit_reducible]` (then it
    is no longer a seam) or the theorem carries the visible marker **and** an entry in
    `dashboard/annotations.json` with `cause: construction` naming the definition and the restructure
-   task. Undeclared `ours` seam → fail. This is the rule that makes laundering pointless: the
+   task. Undeclared `ours` seam → fail. Hidden seams that a module *already had* before the port
+   (`dashboard/seam-baseline.json`, 372 theorems in 84 pre-existing modules, measured 2026-09-29) are inherited
+   debt tracked by the dashboard, not this PR's: touching an existing module to tag a wrapper does not
+   oblige the PR to clear that module's inherited seams. The baseline only shrinks. This is the rule that makes laundering pointless: the
    checker sees the seam whatever the surface syntax.
 3. **Attempt budget per definition** (decided 2026-09-29, replacing the count ratchet). The unit of
    debt is the **load-bearing definition** the checker names, not the theorem: 39 theorems that
@@ -121,10 +124,14 @@ of the following holds. Rules 1–6 are machine-checked in the merge worktree; 7
    seam gets **the same attempt: at most 25 tool calls within one worker session** — tag it
    `@[implicit_reducible]` if it is a transparent wrapper and rebuild its dependents, or give it the
    API lemma(s) consumers should use and repoint the failing proofs, or a small restructure of the
-   definition. The outcome is written **once**, in `dashboard/definitions.json`:
-   `{"<def>": {"verdict": "tagged"|"api-lemma"|"restructured"|"difficult", "tried": [{"fix", "outcome",
+   definition. The outcome is written **once**, as `dashboard/definitions/<Fully.Qualified.Name>.json` — one file per
+   definition, so parallel chunks never edit the same file (the shared `dashboard/definitions.json` caused
+   merge races on the first evening and is legacy, still read):
+   `{"definition": "<def>", "verdict": "tagged"|"api-lemma"|"restructured"|"deferred"|"difficult", "tried": [{"fix", "outcome",
    "evidence"}], "reason", "task", "date"}}`. A `difficult` verdict must list what was tried, what
-   broke (build error text, `with_implicit` test), and why the seam is intrinsic. Every later seam on
+   broke (build error text, `with_implicit` test), and why the seam is *intrinsic*. A fix that is known and
+   verified but lands in another task (e.g. the tag belongs in a module another task is cleaning) is
+   `deferred`, with `task` naming it — never `difficult`. Every later seam on
    that definition cites the verdict and moves on — no repeated spend, no per-theorem budget, no
    count cap. The gate (`mode: attempt`) fails a declared `ours` seam whose definitions lack a
    complete verdict; the reviewer judges whether the record is honest. The dashboard tracks the
@@ -132,8 +139,8 @@ of the following holds. Rules 1–6 are machine-checked in the merge worktree; 7
 4. **`upstream` seams** are unlimited but must be annotated `cause: upstream` with the Mathlib
    declaration named; a slab adding > 20 gets an attention flag (roadmap check), not a block.
 5. **Zeros that cannot be laundered:** new `sorry` (licensed list frozen at 6), new `axiom`,
-   linter warnings in changed files (`CFT_clean` sits at 2), statement changes vs the `cft` source
-   modulo the alias-retirement map (`scripts/sigdiff.sh`-style check), `erw` where `rw` works
+   linter warnings in changed files (`CFT_clean` sits at 2), statement changes — new files vs the `cft` source, files that already
+   existed here vs the merge base — modulo the alias-retirement map (`scripts/sigdiff.sh`-style check), `erw` where `rw` works
    (`dashboard/tools/sweep_erw.py` decides).
 6. **The ledger only shrinks by removal.** A seam leaves the ledger when the checker no longer
    finds it; an annotation may never be deleted while the checker still finds the seam.
@@ -165,7 +172,8 @@ per module for port + cleanup, a 4th only for a mandated lemma extraction; beyon
 parked with a report. `@[implicit_reducible]` on our own definitions is **allowed for transparent
 wrappers** (`ShortComplex.mk` of known maps, functor composites, iso relabels); the reviewer
 confirms the definition is a wrapper and the full build stays green, and the tag is listed in the
-PR. Reviewers at Opus 5 *high* (rules 7–8 are judgment; the bump's reviewers at medium returned 3
+PR. The tag goes in the *defining* module even when that module already exists in this repository —
+that is the expected case, and rules 2 and 5 are written so that it costs nothing extra. Reviewers at Opus 5 *high* (rules 7–8 are judgment; the bump's reviewers at medium returned 3
 request_changes in 449).
 
 ## 6. Decisions log

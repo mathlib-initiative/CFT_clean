@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l02-1
 title: "Port 2 Duality module(s), import level 2, slab 2: PrimeToPTorsionVanish, TorsionTensorPadic"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-profinitecohomology-l01-5]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -39,7 +39,7 @@ description: |
   3. **Attempt budget per definition** (the unit of debt is the load-bearing DEFINITION the checker names, not the theorem).
      Each `CFT.*` definition a proof must unfold gets the same attempt — **at most 25 tool calls, within this session**: tag it
      `@[implicit_reducible]` if it is a transparent wrapper and rebuild dependents; or give it the API lemma(s) consumers should use
-     and repoint the failing proofs; or a small restructure. Write the outcome ONCE in `dashboard/definitions.json`
+     and repoint the failing proofs; or a small restructure. Write the outcome ONCE as `dashboard/definitions/<Fully.Qualified.Name>.json` (one file per definition; never append to a shared JSON file — that causes merge races)
      (`verdict: tagged | api-lemma | restructured | difficult`; a `difficult` entry needs `tried: [{fix, outcome, evidence}]`, `reason`, `task`, `date`).
      If the definition already has a verdict there, cite it and move on — never spend the budget twice. There is no count cap.
   4. Seams whose load-bearing set is only Mathlib definitions are `upstream` (annotate, unlimited) or Mathlib-convention (nothing to do).
@@ -55,3 +55,34 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+
+  2026-09-29 (session 1, port-duality-l02-1): DONE — both modules present, green, GATE PASS.
+  * `CFT/Duality/PrimeToPTorsionVanish.lean`: copied from `port-source` unchanged; builds as is,
+    no warnings, no seams at all (seamcheck: 0 theorems flagged; both proofs typecheck at
+    `.implicit`). No retired names, no file-level options, no `erw`, no long proofs.
+  * `CFT/Duality/TorsionTensorPadic.lean`:
+    - retired/deprecated names repointed: `AddMonoid.IsTorsion` → `IsAddTorsion` (6 sites; already
+      in `tasks/sources/retirement_map.json`, Mathlib deprecated alias, same constant) and
+      `TensorProduct.induction_on` → `TensorProduct.inductionOn` (Mathlib deprecation of
+      2026-09-07; the new eliminator has no `zero` case, so the `| zero => exact zero_mem _`
+      branch was dropped — it is subsumed by `tmul`/`add`). No map entry needed: the rename is
+      inside a proof, not in any signature.
+    - `torsionTensorPadicEquiv_symm_apply` was a hidden `ours` seam on `CFT.torsionTensorPadicInv`.
+      Root cause was the `⟨inj, surj⟩ : Injective ∧ Surjective` argument handed to
+      `AddEquiv.ofBijective` (expected `Function.Bijective`). Fix at the definition: new API lemma
+      `torsionTensorPadicInv_bijective`, used by `torsionTensorPadicEquiv`; the `simp` lemma is now
+      `rw [torsionTensorPadicEquiv, AddEquiv.symm_symm, AddEquiv.ofBijective_apply,
+      torsionTensorPadicInv_apply]`. Verdict recorded in
+      `dashboard/definitions/CFT.torsionTensorPadicInv.json` (`api-lemma`). No `@[implicit_reducible]`
+      tag was needed anywhere; no seam declared, `dashboard/annotations.json` untouched.
+    - the `change` inside `torsionTensorPadicInv_injective` was replaced by
+      `rw [… ← Ideal.Quotient.mk_eq_mk, Submodule.liftQ_apply, …]` (no marker left; the theorem's
+      residual defeq is Mathlib quotient API only).
+    - extracted `tmul_eq_zero_of_nsmul_eq_zero_of_not_dvd` (prime-to-`p` torsion dies in
+      `ℤ_[p] ⊗[ℤ] X`) out of the surjectivity proof (rule 7 action; ~15 lines removed).
+      Three-question comments sit above both long proofs (surjective ~78 lines, injective ~55).
+    - remaining seams are Mathlib-only (`upstream`/`convention`, not budgeted): residuals
+      `IsCoprime` (`torsionTensorPadicInv_surjective`) and none for
+      `torsionTensorPadicInv_injective` / `torsionTensorPadicEquiv_naturality`.
+  Dead end recorded: `rw [AddEquiv.ofBijective_apply]` cannot be used before the `Function.Bijective`
+  packaging is fixed — it fails with an application type mismatch at `.implicit` transparency.

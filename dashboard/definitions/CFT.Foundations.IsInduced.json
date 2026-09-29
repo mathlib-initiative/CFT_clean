@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.IsInduced",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "tag `@[implicit_reducible]` on `CFT.Foundations.IsInduced` in CFT/Foundations/Induced.lean (the fix PORT_STANDARD.md §2 names for this definition)",
+   "outcome": "not landed here: editing that already-landed module pulls it into the port gate's changed-file set, where 5 further pre-existing hidden `ours` seams survive on definitions that each need their own attempt (indRep, indMap, ihomIndRightEquiv, tateH0Norm) — rules 2/3 would fail for this contribution. Left as a scheduled cleanup of CFT/Foundations/Induced.lean (tag IsInduced + verdicts for those 4 definitions), which also clears 12 seams inside Induced.lean itself.",
+   "evidence": "seamcheck CFT.Foundations.Induced (unmodified, this worktree): ok 28 / fail 26, 17 hidden `ours`, of which 12 need CFT.Foundations.IsInduced (isZero_tateCohomology_of_isInduced, isZero_groupCohomology_of_isInduced, isInduced_biprod, IsInduced.of_iso, …) and 5 need indRep / indMap / ihomIndRightEquiv / tateH0Norm"
+  },
+  {
+   "fix": "give the definition the API lemma its consumers should use: `isInduced_iff_exists_iso_ind : IsInduced M ↔ ∃ A, Nonempty (M ≅ ind A) := Iff.rfl`, and destructure through it",
+   "outcome": "seam removed from the consumer: `finite_tateCohomology_fixedRep_ihom_of_isInduced` (CFT/ClassFormations/RelativeTNCoinduced.lean) no longer unfolds IsInduced; the lemma itself is `Iff.rfl`, i.e. the definition's intended unfolding point (PORT_STANDARD §1, `rfl-api` bucket)",
+   "evidence": "seamcheck CFT.ClassFormations.RelativeTNCoinduced: before = FAIL with needs ['Rep.quotientToInvariantsFunctor', 'CFT.Foundations.IsInduced']; after = needs ['Rep.quotientToInvariantsFunctor'] only (Mathlib)"
+  }
+ ],
+ "reason": "`IsInduced M : Prop := ∃ A, Nonempty (M ≅ ind A)` is a transparent one-line wrapper whose only seam is the `obtain` that destructures it; the stated `Iff.rfl` characterisation is the API every consumer can use. The lemma is stated in CFT/ClassFormations/RelativeTNCoinduced.lean for now and should move next to the definition (together with the `implicit_reducible` tag) when CFT/Foundations/Induced.lean is next edited.",
+ "task": "port-classformations-l01-2",
+ "date": "2026-09-29"
+}

@@ -69,6 +69,7 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 stabiliser `{g | ρ g a = a}` of every element `a` is open. For profinite `G`
 this is equivalent to `A = ⋃_U A^U` over open subgroups `U`. -/
 -- blueprint.tex sec:profinite-cohom (intro: discrete `G`-modules)
+@[implicit_reducible]
 def IsDiscrete (A : Rep k G) : Prop :=
   ∀ a : A, IsOpen {g : G | A.ρ g a = a}
 
@@ -98,6 +99,7 @@ the coefficient morphism of the finite-layer inflation. Its source is the
 `G ⧸ V`-representation `A^U` obtained by restriction along the projection
 `G ⧸ V ↠ G ⧸ U`. -/
 -- blueprint.tex profinite-cohom:colim (inclusions `A^U ↪ A^V`)
+@[implicit_reducible]
 noncomputable def fixedIncl {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
     res (QuotientGroup.map (N := V) U (MonoidHom.id G) (by simpa using h))
       (Rep.quotientToInvariants A U) ⟶
@@ -106,6 +108,30 @@ noncomputable def fixedIncl {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ 
     refine QuotientGroup.induction_on g fun g => ?_
     ext a
     rfl⟩
+
+section FixedInclAPI
+
+variable (M : Rep k G)
+
+/-- Unfolding API for `fixedIncl`: the
+coefficient inclusion `M^U ↪ M^V` is, as a linear map, `Submodule.inclusion`. Consumers use this
+`rfl` lemma instead of delta-unfolding the `Rep.ofHom` wrapper. -/
+theorem fixedIncl_hom_toLinearMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
+    (fixedIncl (A := M) h).hom.toLinearMap
+      = Submodule.inclusion (invariants_comp_subtype_mono h) :=
+  rfl
+
+/-- The same unfolding API for `fixedIncl` in the spelling produced by
+`groupCohomology.cochainsMap_congr` on a composite, where the inclusion appears under
+`(resFunctor _).map` for an arbitrary group hom into `G ⧸ V` (in practice `QuotientGroup.mk' V`
+or a further quotient map `G ⧸ W → G ⧸ V`). -/
+theorem resFunctor_map_fixedIncl_hom_toLinearMap {H : Type u} [Group H] {V U : Subgroup G}
+    [V.Normal] [U.Normal] (h : V ≤ U) (f : H →* G ⧸ V) :
+    (((resFunctor f).map (fixedIncl (A := M) h)).hom).toLinearMap
+      = Submodule.inclusion (invariants_comp_subtype_mono h) :=
+  rfl
+
+end FixedInclAPI
 
 /-- The finite-layer **inflation** `Hⁿ(G ⧸ U, A^U) ⟶ Hⁿ(G ⧸ V, A^V)` for
 `V ≤ U` (both open normal): inflate along `G ⧸ V ↠ G ⧸ U` with the coefficient

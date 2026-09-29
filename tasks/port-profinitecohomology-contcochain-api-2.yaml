@@ -127,3 +127,21 @@ notes: |
   Re-verified after the merge: full `lake build` green (3530 jobs, 5 licensed sorries only) and
   `bash scripts/port-gate.sh` → GATE PASS (5 changed files vs 8a3121276; rule 1 OK; rule 5 OK
   0 warnings, statements preserved; seams: 48 theorems in 5 modules, hidden ours 0, declared ours 2).
+
+  2026-09-30 (session 6, second merge-race revision). Again no Lean, tooling or dashboard-content
+  change. `port/cft` had advanced to f06582003 while session 5 was verifying; `git merge port/cft`
+  conflicted only in `tasks/port-cup-l01-1-1.yaml` `notes:` (the same both-sides-appended block, now
+  with `port-foundations-l03-1`'s update on the `completeStandardComplexRestricted` /
+  `completeStandardResolution*` tags). Resolved by keeping BOTH note blocks verbatim (conflict
+  markers removed only); the file still parses as YAML and stays `status: complete`.
+  `dashboard/annotations.json` auto-merged again and re-checked: 17 seam entries, containing both
+  this branch's five (`AxiomsSubstrate::change::layerCor_comp_layerRes`,
+  `HomologyDualityTermIso::…::truncHomTermIso_hom_apply`,
+  `HomologyMackeyDeflationBase::…::deflationHomology_H0Iso_base`,
+  `DualHomChainsFreeDuality::change::…`, `FreeTensorHomDualityNaturality::change::…`) and
+  `port/cft`'s new ones (HomologyRestriction, HomologyRestrictionShapiroMidSES,
+  ContinuousInfResDiagram, ResBarComparisonTranspose, …); nothing dropped.
+  Re-verified after this merge: full `lake build` green (3542 jobs, 5 licensed sorries, no errors)
+  and `bash scripts/port-gate.sh` → GATE PASS (5 changed files vs f06582003; sorry census PASS
+  5/baseline 7; rule 1 OK; rule 5 OK — 0 linter warnings, statements preserved vs port-source;
+  rules 2-4 OK — 48 theorems in 5 modules, hidden ours 0, declared ours 2, both annotated).

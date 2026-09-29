@@ -4372,13 +4372,6 @@
   ],
   "note": "The explicit comparison map's degree-(-1) read-off: seamcheck reports NOT-CAPTURED (the `.implicit` re-check exceeds maxRecDepth even with the whole recorded set allowed), so the load-bearing set is a superset, not minimised. The proof is the module's core cancellation and runs against the explicit comparison-map cone (`f`/`fNeg`/`fNegMid`/`fNegNegOne`), which is where the construction's definitional content lives. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
  },
- "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::backward.isDefEq.respectTransparency=false::fNegNegOne_comp_dualHomChains_symm": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.completeStandardComplex"
-  ],
-  "note": "The `simp only [completeStandardComplexRestricted.X, completeStandardComplex.X_negOne]` / `congr 1` de-poisoning step must read `(completeStandardComplex k G).X (-1)` as `(dualStandardComplex k G).X 0`. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
- },
  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::isInduced_quotientToCoinvariants_ind": {
   "cause": "upstream",
   "needs": [

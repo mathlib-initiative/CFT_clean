@@ -140,14 +140,18 @@ lemma readOff_collapse (B : Rep k ↥H) :
     Category.assoc]
   rfl
 
--- Composing the degree-`(-1)` comparison component `fNegNegOne` with the negative-bridge
--- transpose `(dualHomChainsXEquiv B 0).symm (single default b)` factors, after the
--- `↥H`-side self-duality cancellation, through the identity-coset evaluation `fNegMid`
--- transported only on the `G` side.  This is the genuinely new module-level cancellation
--- isolated by the parent read-off proof: it is the sole step that must bridge the
--- definitional identification `(completeStandardComplex k ↥H).X (-1) =
--- (dualStandardComplex k ↥H).X 0` across a `≫`-reassociation.  The surrounding read-off
--- (`readOffChainMap_negOne_eval`) is machine-checked modulo this lemma.
+set_option maxRecDepth 4000 in
+/-- **Factorization of `fNegNegOne ≫ (dual-bridge singleton)` through `fNegMid`.**
+Composing the degree-`(-1)` comparison component `fNegNegOne` with the negative-bridge
+transpose `(dualHomChainsXEquiv B 0).symm (single default b)` factors, after the
+`↥H`-side self-duality cancellation, through the identity-coset evaluation `fNegMid`
+transported only on the `G` side.
+
+This is the genuinely new module-level cancellation isolated by the parent read-off
+proof: it is the sole step that must bridge the definitional identification
+`(completeStandardComplex k ↥H).X (-1) = (dualStandardComplex k ↥H).X 0` across a
+`≫`-reassociation.  The surrounding read-off (`readOffChainMap_negOne_eval`) is
+machine-checked modulo this lemma. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-cor-res (Prop. 1.20)
 -- LONG PROOF (47 lines, of which ~25 are the reduction log below, PORT_STANDARD rule 6): the
 -- length is necessary and already minimal — the tactic script is 9 steps; the two
@@ -155,17 +159,11 @@ lemma readOff_collapse (B : Rep k ↥H) :
 -- `↥H`-side self-duality cancellation syntactic (see the log).  Nothing further to extract: this
 -- lemma *is* the extraction of the parent read-off's only reusable step, and the strategy is not
 -- circular (it consumes `fNegNegOne_comp_gen` and `dualHomChainsXEquiv_symm_apply` only).
--- DECLARED SEAM (PORT_STANDARD rule 2): that identification unfolds
--- `CFT.Foundations.completeStandardComplex`, whose `@[implicit_reducible]` tag is verified
--- but blocked on task `port-cup-l01-1-1` (see
--- dashboard/definitions/CFT.Foundations.completeStandardComplex.json); annotated in
--- dashboard/annotations.json.  The prose above was this lemma's docstring in `port-source`;
--- it is a comment here so that the marker can sit where the seam checker reads it (Lean
--- rejects `set_option … in` between a docstring and its declaration).
-set_option maxRecDepth 4000 in
-set_option backward.isDefEq.respectTransparency false in
-/-- **Factorization of `fNegNegOne ≫ (dual-bridge singleton)` through `fNegMid`**
-(full statement rationale in the comment block above). -/
+-- NO SEAM MARKER NEEDED (PORT_STANDARD rule 2): the identification above used to need
+-- `CFT.Foundations.completeStandardComplex` unfolded; that definition is now
+-- `@[implicit_reducible]` on `port/cft`
+-- (dashboard/definitions/CFT.Foundations.completeStandardComplex.json, task port-cup-l01-1-1),
+-- so the proof typechecks at `.implicit` transparency and the declared seam is gone.
 lemma fNegNegOne_comp_dualHomChains_symm (B : Rep k ↥H) (b : B.V) :
     CFT.Foundations.fNegNegOne H
         ≫ (CFT.Foundations.dualHomChainsXEquiv B 0).symm (Finsupp.single default b)

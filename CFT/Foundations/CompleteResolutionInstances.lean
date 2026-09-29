@@ -51,16 +51,6 @@ universe u
 
 namespace CFT.Foundations
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
--- `Fintype` out of `[Finite]`: the file-level `attribute [local instance] Fintype.ofFinite` the
--- module carried is forbidden by the port standard (rule 1) for a file this port touches (the
--- `@[implicit_reducible]` tag on `completeStandardResolution` below).  A named `local instance` is
--- `instanceReducible`, so it unfolds at `.implicit` transparency and the statements below stay
--- defeq-interchangeable with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
-
 variable (k : Type u) [CommRing k] (H : Type u) [Group H] [Finite H]
 
 -- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it

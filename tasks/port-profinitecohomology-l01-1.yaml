@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-1
 title: "Port 6 ProfiniteCohomology module(s), import level 1, slab 1: Abelianization, AdditiveColimitDescent, BilinearColimitDescent, CharacterDual, ClosedSubgroupCofinal, CompactBoundedExponent"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,55 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29 session 1 (port-profinitecohomology-l01-1) — DONE, GATE PASS.
+  All 6 modules copied from `port-source` and elaborated green on the first build (same
+  toolchain/Mathlib pin): no retired names, no rc3 idioms needed, no statement changes.
+
+  * Retired names repointed: none (the map had no hits in these modules).
+  * Abelianization.lean
+    - file-level `set_option linter.unusedSectionVars false` removed; the linter then
+      cascaded (§12) over 5 rounds -> 12 per-declaration `omit [...] in` lines above the
+      docstrings (`[IsTopologicalGroup A]` in the UniversalProperty section;
+      `[CompactSpace G]`/`[TotallyDisconnectedSpace G]`/`[IsTopologicalGroup G]` in the
+      finite-layer section). `haveI` -> `have` on a Prop goal (linter.style.haveILetI).
+    - tagged `@[implicit_reducible]` (all thin wrappers, verdicts in dashboard/definitions.json):
+      commutatorClosure, mk, lift, abelianizedProjHom, abelianizedProj, abelianizedDiagram,
+      abelianizedFiniteQuotientFunctor, toAbelianizedLimit. That removed all 6 `ours` seams
+      in the module (lift_comp_mk, lift_unique, continuous_lift, toAbelianizedLimit_continuous,
+      toAbelianizedLimit_injective, denseRange_toAbelianizedLimit); the residual seams are
+      Mathlib-only (ProfiniteGrp.ofFiniteGrp, ProfiniteGrp.limitConePtAux, OpenSubgroup.comap,
+      IsClopen) i.e. convention/upstream, not budgeted.
+    - toAbelianizedLimit_injective (41 tactic lines) got the rule-7 three-questions comment and
+      the extraction it called for: the 12-line `commutator (G ⧸ V) = ⊥` induction is now
+      `Subgroup.Normal.quotient_commutative_iff_commutator_le.mpr hcommG` + `commutator_eq_bot`
+      (proof down to 31 lines, one `change` fewer). One `change` remains (soft debt, §10).
+  * ClosedSubgroupCofinal.lean: tagged closedSubgroupReindexObj (OpenNormalSubgroup literal over
+    a comap), closedSubgroupReindex (OrderHom literal), closedSubgroupReindexFunctor
+    (`.monotone.functor.op`); both `ours` seams gone.
+  * BilinearColimitDescent.lean: `bilinDescFun_eq` is the characterisation lemma of the
+    choice-based `bilinDescFun`, so the seam is the definition's own unfolding point. Declared
+    (`set_option backward.isDefEq.respectTransparency false in`, placed *after* `include hF hF' hμ in`
+    so that seamcheck's 3-line `above` window sees it) + annotation
+    `CFT.ProfiniteCohomology.BilinearColimitDescent::backward.isDefEq.respectTransparency=false::bilinDescFun_eq`
+    (cause construction). Ledger verdict for bilinDescFun: `api-lemma`; a `@[implicit_reducible]`
+    tag was measured to clear the seam (7 ok / 0 fail) but rejected as outside the wrapper
+    licence (Classical.choice construction) — recorded in dashboard/definitions.json `tried`.
+  * AdditiveColimitDescent.lean, CharacterDual.lean: clean as ported (no options, no `ours` seams).
+  * CompactBoundedExponent.lean: 3 `haveI` -> `have`; the single `cited` sorry is the licensed
+    baseline entry (divisibility of connected compact abelian groups, task dual-3-2-1-1) and is
+    untouched.
+  * Two gate bugs fixed in scripts/port_gate_check.py (they block any slab with a licensed sorry
+    or an added `@[implicit_reducible]`): the warnings check skipped only "declaration uses
+    'sorry'" while Lean 4.35 prints backticks; and `sig_set` folded a declaration's attribute
+    line into the signature, so tagging a def was reported as a statement change. Both fixes are
+    quoting/normalisation only.
+  * No `erw` anywhere in these modules (nothing to demote).
+
+  2026-09-29 session 2 (revision) — merge race only, no Lean changes. Merged `port/cft`
+  (e82398b5a) into this branch; the single conflict was `dashboard/definitions.json`
+  (both sides appended entries to a previously empty ledger). Resolved as the union of
+  both key sets: our 12 ProfiniteCohomology entries plus `CFT.Cyclic.augmentation` from
+  port-cyclic-l01-1; no entry edited. Re-verified afterwards: full `lake build` green
+  (3129 jobs) and `scripts/port-gate.sh` -> GATE PASS (hidden ours 0, declared ours 1,
+  0 warnings, statements preserved, 3 licensed sorries vs baseline 7).

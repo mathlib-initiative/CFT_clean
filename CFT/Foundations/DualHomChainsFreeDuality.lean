@@ -94,6 +94,15 @@ theorem freeDualIso_hom_comp_dual_isoStandardComplex_inv_f (n : ℕ) :
   rw [isoStandardComplex_inv_f]
   exact (Iso.eq_inv_comp _).2 (diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual n)
 
+/-- The defining composite of the degreewise Tate duality equivalence, as the `rfl`-API
+unfolding point of `dualHomChainsXEquiv` (so that the consumers below never unfold the `def`;
+PORT_STANDARD.md rule 2/3). -/
+lemma dualHomChainsXEquiv_eq (B : Rep k H) (n : ℕ) :
+    dualHomChainsXEquiv B n
+      = (Linear.homCongr k (dualStandardComplex_xIso k H n) (Iso.refl B) ≪≫ₗ
+          Rep.diagonalHomEquiv k H n B ≪≫ₗ
+          (Finsupp.linearEquivFunOnFinite k B (Fin n → H)).symm) := rfl
+
 /-- Unfolding of the degreewise Tate duality equivalence: `φ ↦ x ↦ φ(θ_perm⁻¹(e_{partialProd x}))`
 in Hom form, `dualHomChainsXEquiv B n φ = funOnFinite⁻¹ (freeLiftLEquiv (dSIF⁻¹ ≫ θ⁻¹ ≫ φ))`. -/
 lemma dualHomChainsXEquiv_apply_eq (B : Rep k H) (n : ℕ) (φ : (dualStandardComplex k H).X n ⟶ B) :
@@ -101,8 +110,9 @@ lemma dualHomChainsXEquiv_apply_eq (B : Rep k H) (n : ℕ) (φ : (dualStandardCo
       = (Finsupp.linearEquivFunOnFinite k B (Fin n → H)).symm
           (Rep.freeLiftLEquiv k H (Fin n → H) B
             ((diagonalSuccIsoFree k H n).inv ≫ (dualStandardComplex_xIso k H n).inv ≫ φ)) := by
-  simp only [dualHomChainsXEquiv, diagonalHomEquiv, LinearEquiv.trans_apply, Linear.homCongr_apply,
-    Iso.refl_hom, Category.comp_id]
+  rw [dualHomChainsXEquiv_eq]
+  simp only [diagonalHomEquiv, LinearEquiv.trans_apply,
+    Linear.homCongr_apply, Iso.refl_hom, Category.comp_id]
 
 section FiniteGroup
 
@@ -123,6 +133,8 @@ lemma coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm (B : Rep k H) 
     ((Finsupp.linearEquivFunOnFinite k B β).symm
       (Rep.freeLiftLEquiv k H β B ((Linear.homCongr k (freeDualIso β) (Iso.refl B)).symm ψ)))) = _
   rw [LinearEquiv.apply_symm_apply]
+  -- `rw [Linear.homCongr_symm_apply]` does not fire: the goal spells the hom through the
+  -- `kLinearDualFunctor`/`ihom` carrier, `erw` is what bridges it (re-tested).
   erw [Linear.homCongr_symm_apply]
   exact congrArg (fun m => (Finsupp.linearEquivFunOnFinite k B β).symm
     (Rep.freeLiftLEquiv k H β B ((freeDualIso β).hom ≫ m))) (Category.comp_id ψ)
@@ -147,6 +159,8 @@ theorem dualHomChainsXIso_hom_eq_freeTensorHomDuality (B : Rep k H) (n : ℕ) :
     = B.coinvariantsTensorFreeLEquiv (Fin n → H)
         ((freeTensorHomDualityEquiv B (Fin n → H)).symm
           ((kLinearDualFunctor k H).map ((barComplex.isoStandardComplex k H).inv.f n).op ≫ φ))
+  -- `rw` fails on both lemmas (re-tested individually and as a split): the goal carries the
+  -- `ModuleCat`/`ihom` spelling of the duality's source.
   erw [dualHomChainsXEquiv_apply_eq, coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm]
   refine congrArg (fun m => (Finsupp.linearEquivFunOnFinite k B (Fin n → H)).symm
     (Rep.freeLiftLEquiv k H (Fin n → H) B m)) ?_

@@ -217,6 +217,24 @@ finite free `G`-module (route step (3b)(iii)).  Both sides send `⟦c ⊗ e_{(i,
 function at `1`); on the right the coset sum of `tensorIndChain_mk_tmul_single` collapses at
 `q = ⟦g'⟧` after the dual-basis identity `toDual_comp_resFreeIso_inv`, and the coinduction
 property `c (s * t) = ρ_C(s) (c t)` (`s = g' · rep⟦g'⟧⁻¹ ∈ K`) reassembles `c(g' g⁻¹)`. -/
+-- Long proof (84 lines), the three questions (PORT_STANDARD.md rule 7):
+-- * Is the length necessary?  Yes, given the statement: `tensorIndTransport` is an eight-factor
+--   composite and the left side is only characterised by the `Res ⊣ Coind` adjunction, so the
+--   only available strategy is to evaluate both transports on the coinvariants generators
+--   `⟦c ⊗ e_{(i,g)}⟧` and compare them on the dual basis `e_{(j,g')}^*`.  Each factor of the
+--   composite costs one step, and the coset sum must be collapsed with a `j = i` case split.
+-- * A general lemma to extract, or a construction to fix?  Every reusable step is already a
+--   named lemma: `tensorIndChain_mk_tmul_single` (the five middle factors, the coset sum),
+--   `toDual_comp_resFreeIso_inv` and `resFreeIso_inv_single` (the reindexing along `resFreeIso`),
+--   `quotient_liftOn_eq_out`, and `freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual`
+--   (`FreeTensorHomDualityNaturality.lean`).  What is left are the two `have`s `hL`/`hR`, which
+--   only *evaluate* the two sides at one dual-basis vector: they are statements about this
+--   composite, not general facts, so extracting them would only move lines.  The construction
+--   is not at fault — `tensorIndTransport` is the transport the blueprint prescribes.
+-- * Suboptimal or circular strategy?  Not circular: all the lemmas used are proved above
+--   independently of this theorem.  Not obviously suboptimal either: the alternative (comparing
+--   the two transports factor by factor as natural transformations) needs naturality statements
+--   for each of the eight factors, which is strictly more material than the generator check.
 theorem coindHomDuality_eq_tensorIndTransport :
     (resCoindYonedaIso C).inv.app (op ((kLinearDualFunctor k G).obj (op (Rep.free k G α))))
       = tensorIndTransport K C α := by
@@ -241,6 +259,9 @@ theorem coindHomDuality_eq_tensorIndTransport :
             (Representation.Coinvariants.mk _
               (c.1 (Quotient.out q * g⁻¹) ⊗ₜ single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))))
   refine Rep.hom_ext ?_
+  -- The `erw`s in this proof were each re-tested as plain `rw` (and the multi-lemma calls also
+  -- split lemma by lemma): every one of them bridges the `Rep`/`ModuleCat`/`ihom` carrier
+  -- spellings of the same map, where `rw`'s `kabstract` does not find the pattern.
   erw [Rep.sum_hom]
   refine Representation.IntertwiningMap.ext
     ((freeBasis (k := k) (G := G) α).dualBasis.ext fun j => ?_)

@@ -126,6 +126,9 @@ lemma toDual_freeDualTranspose_hom_apply
   change (freeBasis (k := k) (G := G) β).toDual (freeBasis β i)
       ((freeDualIso β).inv.hom (h.hom ((freeDualIso γ).hom.hom (freeBasis γ j)))) = _
   rw [freeDualIso_hom_hom_apply]
+  -- `rw` fails on both lemmas here (re-tested individually): the goal carries the `Rep.ihom`
+  -- carrier spelling of `(free k G γ)^∨`, which `kabstract` does not match at `instances`
+  -- transparency.
   erw [freeDualIso_inv_hom_apply, toDual_toDualEquiv_symm_apply]
   rfl
 

@@ -122,3 +122,39 @@ notes: |
   `AddMonoid.IsTorsion -> IsAddTorsion`. No Lean change; `git diff port/cft...HEAD` on that file
   is exactly the one added entry. Full `lake build` green (3133 jobs), `scripts/port-gate.sh`
   GATE PASS (3 changed Lean files, hidden ours 0, declared ours 0).
+
+  2026-09-29 session 4 (revision, reviewer criterion 4 — rule-7 duplication of existing
+  repository lemmas): `CFT/Duality/PrimaryComponentExtension.lean` now imports
+  `CFT.Foundations.SylowTransfer` (pre-existing in `port/cft`, Mathlib-only imports, so acyclic)
+  and REUSES the lemmas it already proves instead of re-deriving them:
+    - `exists_addEquiv_nsmul`: 44-line proof (two Bézout computations) replaced by a 3-line
+      packaging of `CFT.primaryComponent_smul_bijective` (SylowTransfer.lean:91) as an `AddEquiv`
+      (`have : Fact p.Prime := ⟨hp⟩; exact ⟨AddEquiv.ofBijective (AddMonoidHom.mk' (fun x => m • x)
+      (fun a b => smul_add m a b)) (primaryComponent_smul_bijective p hmp), fun _ => rfl⟩`).
+      The wrong three-questions comment ("two independent Bézout computations … no uniform exponent
+      lets them be merged") is deleted — the proof is now far under 40 lines — and the docstring
+      cites the reused lemma.
+    - `isCompl_primaryComponent_primeToP`, `Disjoint` half: the Bézout `calc` (lines 83–89)
+      replaced by `exact eq_zero_of_smul_eq_zero_of_mem_primaryComponent p
+      (mem_toIntSubmodule.1 hxP) (hp.coprime_iff_not_dvd.1 hcopm.symm) hmx`
+      (SylowTransfer.lean:46). The proof is ~35 lines now (below the 40-line threshold); the length
+      comment was rewritten to say that the disjointness half is a citation and that only the
+      `Codisjoint` half (order splitting `addOrderOf z = p ^ k * m'` + one Bézout combination) is
+      new, since SylowTransfer covers the `p`-primary side but not the prime-to-`p` complement.
+    - `have : Fact p.Prime := ⟨hp⟩` (not `haveI`: `linter.style.haveILetI` fires on `haveI` for a
+      Prop, and local `have`-bound instances are still found by instance search).
+    - Seam deltas (`.lake/seams-pce.json`, module rebuilt first): hidden `ours` still 0, declared 0.
+      `exists_addEquiv_nsmul` is still a hidden UPSTREAM-only failure but with a smaller/different
+      `needs`: was `[AddMonoidHom.mk', Function.Bijective, Function.Surjective, IsCoprime]`, now
+      `[AddMonoidHom.mk', Equiv.ofBijective, AddEquiv.ofBijective]` (all Mathlib; the mismatch is
+      `Function.Bijective fun x => m • x ≠ Function.Bijective ⇑(AddMonoidHom.mk' …)`, i.e. the
+      `AddMonoidHom` coercion). `isCompl_primaryComponent_primeToP` still needs
+      `[Nat.rawCast, IsAddTorsion, IsCoprime]` — unchanged, exactly the "after" set quoted in
+      `dashboard/definitions/CFT.Duality.PrimaryComponentExtension.primeToP.json`, so that verdict
+      stands untouched. `exists_extension_pdivisible` needs `[AddEquiv.toAddMonoidHom]` (Mathlib).
+    - Per the review, the annotations' "seamcheck reports 0 failures for this module" sentences were
+      reworded to "no failures among the declarations it checks", with the `internalName` filter
+      (names containing `_eq_`/`_private` are skipped, so `checked: 1` in
+      `CFT.Duality.TateNegHomologyIsoSc`) and the grounds for the `upstream` labels spelled out.
+    - Untouched per the review: the verdict file, the retirement-map entry, the `[Fintype G]`
+      variable line, `HomRep.lean`, `TateNegHomologyIsoSc.lean` Lean text.

@@ -8,6 +8,7 @@ import Mathlib.LinearAlgebra.Projection
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.RingTheory.Coprime.Lemmas
 import Mathlib.Tactic.LinearCombination
+import CFT.Foundations.SylowTransfer
 
 /-!
 # `p`-primary character extension with prime-to-`p` divisibility (`dual-5-1-3-4-2-1`)
@@ -66,27 +67,25 @@ private lemma mem_toIntSubmodule {H : AddSubgroup Z} {x : Z} :
 and a prime `p`, as `ℤ`-submodules.  Extracted from the two character-extension
 theorems below (both needed exactly this, together with the `p`-adic valuation
 splitting of `addOrderOf z` it rests on). -/
--- Length (~40 lines): necessary — it is the two-sided statement `Disjoint` + `Codisjoint`, each
--- half one Bézout computation on `p ^ k` and a prime-to-`p` cofactor, and Mathlib has no
--- primary-decomposition lemma for a general torsion `AddCommGroup` to reuse (only
--- `AddCommGroup.primaryComponent` itself). This *is* the general lemma extracted out of the two
--- character-extension theorems below, which repeated it verbatim in `cft`; nothing smaller is
--- left to extract and the strategy (order splitting `addOrderOf z = p ^ k * m'`) is the direct one.
+-- Length (~35 lines, below the 40-line threshold after reuse): the `Disjoint` half is a call to
+-- `CFT.eq_zero_of_smul_eq_zero_of_mem_primaryComponent` (`CFT/Foundations/SylowTransfer.lean`),
+-- which is exactly it. What is left is the `Codisjoint` half: splitting `addOrderOf z = p ^ k * m'`
+-- and one Bézout combination. That part is genuinely new — Mathlib has no primary-decomposition
+-- lemma for a general torsion `AddCommGroup` (only `AddCommGroup.primaryComponent` itself), and
+-- SylowTransfer only covers the `p`-primary side, not the complement. It is the general lemma
+-- extracted out of the two character-extension theorems below, which repeated it verbatim in
+-- `cft`; the strategy (order splitting) is the direct one and does not use those theorems.
 theorem isCompl_primaryComponent_primeToP (htor : IsAddTorsion Z) {p : ℕ} (hp : p.Prime) :
     IsCompl (AddCommGroup.primaryComponent Z p).toIntSubmodule (primeToP Z p).toIntSubmodule := by
+  have : Fact p.Prime := ⟨hp⟩
   constructor
   · -- disjoint: a `p`-power-torsion element killed by an `m` coprime to `p` is `0`
+    -- (`CFT.eq_zero_of_smul_eq_zero_of_mem_primaryComponent`)
     rw [Submodule.disjoint_def]
     intro x hxP hxT
-    obtain ⟨k, hkx⟩ := AddCommGroup.mem_primaryComponent.1 (mem_toIntSubmodule.1 hxP)
-    obtain ⟨m, hm0, hcopm, hmx⟩ := mem_primeToP.1 (mem_toIntSubmodule.1 hxT)
-    have hcop : Nat.Coprime (p ^ k) m := hcopm.symm.pow_left k
-    obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hcop
-    calc x = (u * (↑(p ^ k) : ℤ) + v * (m : ℤ)) • x := by rw [huv, one_smul]
-      _ = u • ((↑(p ^ k) : ℤ) • x) + v • ((m : ℤ) • x) := by
-            rw [add_smul, mul_smul, mul_smul]
-      _ = u • ((p ^ k) • x) + v • (m • x) := by rw [natCast_zsmul, natCast_zsmul]
-      _ = 0 := by rw [hkx, hmx]; simp
+    obtain ⟨m, -, hcopm, hmx⟩ := mem_primeToP.1 (mem_toIntSubmodule.1 hxT)
+    exact eq_zero_of_smul_eq_zero_of_mem_primaryComponent p (mem_toIntSubmodule.1 hxP)
+      (hp.coprime_iff_not_dvd.1 hcopm.symm) hmx
   · -- codisjoint: split `addOrderOf z = p ^ k * m'` with `¬ p ∣ m'` and use Bézout
     rw [codisjoint_iff, eq_top_iff]
     intro z _
@@ -138,56 +137,17 @@ theorem exists_primaryRetraction (htor : IsAddTorsion Z) {p : ℕ} (hp : p.Prime
     rw [Submodule.projectionOnto_apply_of_mem_left _ hy]
 
 /-- **Multiplication by `m` coprime to `p` is an automorphism of a `p`-primary
-component** (`p`-power torsion plus Bézout for `m` and `p ^ K` gives injectivity and
-surjectivity).  Extracted from `exists_extension_pdivisible`, whose divisibility half is
-exactly this statement; stated as existence of an `AddEquiv` so that no definition is
-introduced. -/
--- Length (~45 lines): necessary — injectivity and surjectivity of `m • ·` are two independent
--- Bézout computations (`u * m + v * p ^ K = 1` applied to `x`, resp. to `y`), and the `p`-power
--- annihilator `K` differs per element, so no uniform exponent lets them be merged. This is itself
--- the general lemma extracted from `exists_extension_pdivisible` (which inlined both halves);
--- the strategy is the standard one and does not use the theorem it serves.
+component**.  This is `CFT.primaryComponent_smul_bijective`
+(`CFT/Foundations/SylowTransfer.lean`, already in the repository) packaged as an
+`AddEquiv`; stated as an existence statement so that no definition — and hence no
+definitional seam — is introduced.  Used by `exists_extension_pdivisible`, whose
+divisibility half is exactly this statement. -/
 theorem exists_addEquiv_nsmul {p : ℕ} (hp : p.Prime) {m : ℕ} (hmp : ¬ p ∣ m) :
     ∃ e : ↥(AddCommGroup.primaryComponent Z p) ≃+ ↥(AddCommGroup.primaryComponent Z p),
       ∀ x, e x = m • x := by
-  classical
-  -- every element of `Z(p)` is killed by a power of `p`
-  have hxpow : ∀ x : ↥(AddCommGroup.primaryComponent Z p), ∃ K, p ^ K • x = 0 := by
-    intro x
-    obtain ⟨K, hK⟩ := AddCommGroup.mem_primaryComponent.1 x.2
-    exact ⟨K, Subtype.ext (by simpa using hK)⟩
-  let μ : ↥(AddCommGroup.primaryComponent Z p) →+ ↥(AddCommGroup.primaryComponent Z p) :=
-    AddMonoidHom.mk' (fun x => m • x) (fun a b => smul_add m a b)
-  have hμ : ∀ x, μ x = m • x := fun _ => rfl
-  have hμinj : Function.Injective μ := by
-    rw [injective_iff_map_eq_zero]
-    intro x hx
-    have hx' : m • x = 0 := by rw [← hμ x]; exact hx
-    obtain ⟨K, hK⟩ := hxpow x
-    have hcop : Nat.Coprime m (p ^ K) := (hp.coprime_iff_not_dvd.2 hmp).symm.pow_right K
-    obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hcop
-    calc x = (u * (m : ℤ) + v * (↑(p ^ K) : ℤ)) • x := by rw [huv, one_smul]
-      _ = u • ((m : ℤ) • x) + v • ((↑(p ^ K) : ℤ) • x) := by
-            rw [add_smul, mul_smul, mul_smul]
-      _ = u • (m • x) + v • ((p ^ K) • x) := by rw [natCast_zsmul, natCast_zsmul]
-      _ = 0 := by rw [hx', hK]; simp
-  have hμsurj : Function.Surjective μ := by
-    intro y
-    obtain ⟨K, hK⟩ := hxpow y
-    have hcop : Nat.Coprime m (p ^ K) := (hp.coprime_iff_not_dvd.2 hmp).symm.pow_right K
-    obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hcop
-    refine ⟨u • y, ?_⟩
-    have hmu : (m : ℤ) * u = 1 - v * (↑(p ^ K) : ℤ) := by linear_combination huv
-    rw [hμ]
-    calc m • (u • y) = (m : ℤ) • (u • y) := (natCast_zsmul _ _).symm
-      _ = ((m : ℤ) * u) • y := by rw [smul_smul]
-      _ = (1 - v * (↑(p ^ K) : ℤ)) • y := by rw [hmu]
-      _ = y - v • ((↑(p ^ K) : ℤ) • y) := by rw [sub_smul, one_smul, mul_smul]
-      _ = y - v • ((p ^ K) • y) := by rw [natCast_zsmul]
-      _ = y := by rw [hK]; simp
-  have hbij : Function.Bijective μ := ⟨hμinj, hμsurj⟩
-  refine ⟨AddEquiv.ofBijective μ hbij, fun x => ?_⟩
-  rw [AddEquiv.ofBijective_apply, hμ]
+  have : Fact p.Prime := ⟨hp⟩
+  exact ⟨AddEquiv.ofBijective (AddMonoidHom.mk' (fun x => m • x) (fun a b => smul_add m a b))
+    (primaryComponent_smul_bijective p hmp), fun _ => rfl⟩
 
 /-- **`p`-primary character extension with prime-to-`p` divisibility** (pure algebra).
 For a torsion abelian group `Z`, a prime `p` and any character `ψ` of the `p`-primary

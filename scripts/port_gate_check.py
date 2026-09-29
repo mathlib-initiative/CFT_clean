@@ -60,40 +60,50 @@ def show(rev, path):
 def cmd_sigdiff(ref, files):
     rmap = {r["removed"]: r["replacement"] for r in json.load(open(REPO / "tasks/sources/retirement_map.json"))
             if r.get("replacement") and "," not in r["replacement"] and "*" not in r["replacement"]}
-    # Baseline of the integration branch (set by scripts/port-gate.sh). A module that is ALREADY in
-    # the integration branch is not being ported by this PR: `CFT_clean`'s own 164 Foundations
-    # modules never came from `port-source` and legitimately differ from it (the Route-P
-    # `[Fintype] -> [Finite]` generalisations, the bump rewrites, …). Rule 5 asks that *this*
-    # contribution not change a statement, so for such a file a signature that is already absent at
-    # the baseline is reported as pre-existing, not charged to the PR; anything the working tree
-    # drops relative to the baseline still fails. New (ported) modules are unaffected: they have no
-    # baseline version, so every signature is compared against `port-source` as before.
+    # Which revision is the statement specification for a given file?
+    #
+    #   * A file that does NOT exist at the integration baseline is being ported by this PR: its
+    #     statements must be `port-source`'s, modulo the retirement map. Charge `port-source - worktree`.
+    #   * A file that DOES exist at the baseline is an already-landed `CFT_clean` module. Those 164
+    #     Foundations modules never came from `port-source` and legitimately differ from it (the
+    #     Route-P `[Fintype] -> [Finite]` generalisations, the bump rewrites, …), so `port-source`
+    #     is not their specification — the baseline is. Charge `baseline - worktree`: this PR may
+    #     not drop or restate anything that is in the integration branch, whether or not that
+    #     declaration already diverged from `port-source`. The `port-source` delta of such a file is
+    #     printed for information only (`~` lines).
     base = os.environ.get("PORT_GATE_BASE", "")
     total = 0
     for f in files:
         src = show(ref, f)
-        if src is None:
-            print(f"   (new module, no source to compare: {f})"); continue
-        for a, b in rmap.items():
-            src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
-        a = sig_set(src); b = sig_set(Path(f).read_text(encoding="utf-8", errors="ignore"))
-        gone = sorted(a - b); new = sorted(b - a)
-        if gone and base:
-            base_src = show(base, f)
-            if base_src is not None:
-                base_sigs = sig_set(base_src)
-                pre = [s for s in gone if s not in base_sigs]     # already absent before this PR
+        base_src = show(base, f) if base else None
+        cur = sig_set(Path(f).read_text(encoding="utf-8", errors="ignore"))
+        if base_src is not None:
+            base_sigs = sig_set(base_src)
+            gone = sorted(base_sigs - cur); new = sorted(cur - base_sigs)
+            spec = f"the integration baseline {base[:12]}"
+            if src is not None:
+                psrc = src
+                for a, b in rmap.items():
+                    psrc = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, psrc)
+                pre = sorted(sig_set(psrc) - base_sigs)
                 if pre:
-                    print(f"   {f}: {len(pre)} pre-existing divergence(s) from {ref} (unchanged by this PR, "
-                          f"already so in the integration branch) — not charged:")
+                    print(f"   {f}: {len(pre)} pre-existing divergence(s) from {ref} (landed module, "
+                          f"already so at the baseline; informational, this PR is judged against it):")
                     for s in pre[:6]: print("      ~ " + s[:150])
-                gone = [s for s in gone if s in base_sigs]
+        else:
+            if src is None:
+                print(f"   (new module, no source to compare: {f})"); continue
+            for a, b in rmap.items():
+                src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
+            a = sig_set(src)
+            gone = sorted(a - cur); new = sorted(cur - a)
+            spec = ref
         if gone:
             total += len(gone)
-            print(f"   {f}: {len(gone)} signature(s) changed or removed vs {ref} (modulo retirement map):")
+            print(f"   {f}: {len(gone)} signature(s) changed or removed vs {spec} (modulo retirement map):")
             for s in gone[:6]: print("      - " + s[:150])
             for s in new[:6]: print("      + " + s[:150])
-    if total: fail(f"{total} statement(s) differ from port-source (rule 5). A legitimate rename goes into tasks/sources/retirement_map.json with a TechDebt reference.")
+    if total: fail(f"{total} statement(s) differ from their specification (rule 5). A legitimate rename goes into tasks/sources/retirement_map.json with a TechDebt reference.")
     print(f"   rule 5 OK: statements preserved in {len(files)} file(s)")
 
 def cmd_warnings(log, files):

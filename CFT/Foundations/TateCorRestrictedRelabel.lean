@@ -93,16 +93,25 @@ restricted complexes directly (no `eqToIso` needed — the objects agree by `rfl
 section RestrictedRelabel
 
 -- PORT (PORT_STANDARD.md rule 1): the source made the enumeration available with a file-level
--- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids. The same data is
--- supplied here by a `local instance` declaration (the fix used in `CFT/Cup/DiagonalBasis.lean`):
--- it is `local`, so it does not leak out of this file, and it is declared inside
--- `section RestrictedRelabel`, so — exactly as before — it does not perturb the elaboration of
--- `compatiblePairSubEquiv` above (which needs no finiteness) or of its `rfl` coe-simp lemma.
--- Every `Fintype` argument in this section (of `G₁`, `G₂` and of the subgroups `↥H₂`,
--- `↥(H₂.comap e)`) is therefore produced by the one and same `Fintype.ofFinite`-derived
--- enumeration, as in the source.
-noncomputable local instance fintypeOfFinite (α : Type u) [Finite α] : Fintype α :=
-  Fintype.ofFinite α
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  Only one
+-- `Fintype` argument is actually needed by this section — that of the section variable `G₂`, which
+-- enters through `completeStandardComplexRelabelIso` / `resDualDiagCongr` — so exactly that one is
+-- supplied here, in the narrow one-instance-per-section-variable form used by
+-- `CFT/Cup/DiagonalBasis.lean` (not as a blanket `∀ α [Finite α], Fintype α`, which would be the
+-- forbidden file-level attribute under another name).  It is declared inside
+-- `section RestrictedRelabel`, so — exactly as in the source — it does not perturb the elaboration
+-- of `compatiblePairSubEquiv` above (which needs no finiteness) or of its `rfl` coe-simp lemma.
+-- `local` scopes the *instance attribute*, not the declaration: the constant below is global, and
+-- it does occur in the elaborated statements of `..._hom_f_negSucc` and `..._inv_f_negSucc` (where
+-- `Fintype.ofFinite` stood before).  It is therefore `@[implicit_reducible]` — a transparent
+-- wrapper of `Fintype.ofFinite` — so those two statements stay defeq-transparent for the
+-- downstream files that consume them.  Both were seam-checked (the gate does not look at them, as
+-- they are unchanged here): `TateCorHomComplexRelabel` has `hidden_needs_ours = 0`;
+-- `TateCorGroupIso` has 8 PRE-EXISTING hidden `ours` seams, none of which mentions this constant or
+-- any `Fintype` at all (.lake/seams-downstream.json).
+-- Verdict: dashboard/definitions/CFT.Foundations.fintypeOfFiniteG₂.json.
+@[implicit_reducible]
+noncomputable local instance fintypeOfFiniteG₂ : Fintype G₂ := Fintype.ofFinite G₂
 
 variable [DecidableEq G₁] [DecidableEq G₂]
 

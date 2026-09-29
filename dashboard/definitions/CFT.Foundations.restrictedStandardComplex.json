@@ -5,7 +5,7 @@
  "tried": [
   {
    "fix": "`@[implicit_reducible]` on `CFT.Foundations.restrictedStandardComplex` (transparent wrapper: `((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (Rep.standardComplex k G)` — the image of Mathlib's standard complex under a functor composite).",
-   "outcome": "WORKS: `CFT.Foundations.CompleteResolutionInstancesRestricted.completeStandardComplexRestricted.free_finite` loses its last `ours` need (seamcheck .lake/seams4.json: residual empty).",
+   "outcome": "WORKS: `CFT.Foundations.completeStandardComplexRestricted.free_finite` loses its last `ours` need (seamcheck .lake/seams4.json / .lake/port-seams.json: no CFT residual; residual = ['Subgroup.subtype', 'Representation.ofMulAction'], both Mathlib. Module-level `hidden_needs_ours = 0`.)",
    "evidence": "lake build (full, 3169 jobs): `Build completed successfully` with all five tags in place (.lake/worker-build.log)."
   }
  ],

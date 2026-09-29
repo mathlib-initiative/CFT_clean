@@ -77,3 +77,52 @@ notes: |
   * Dead ends / notes: an `attribute [local implicit_reducible] …` in the consuming file cannot
     replace the tags — `local` attributes do not survive into seamcheck's importing process, so the
     seams would still be reported.
+
+  2026-09-30 (session 2, revision after reviewer `request_changes` on criteria 5/6). Three fixes:
+  * (1) rule 1 / statement drift. The session-1 replacement for the source's forbidden file-level
+    `attribute [local instance] Fintype.ofFinite` was a blanket section-local
+    `noncomputable local instance fintypeOfFinite (α : Type u) [Finite α] : Fintype α`, which the
+    reviewer correctly reads as the banned construct renamed, and which put the new global constant
+    `CFT.Foundations.fintypeOfFinite` into the elaborated statements of
+    `completeStandardComplexRestrictedRelabelIso_hom_f_negSucc` / `..._inv_f_negSucc` (baseline:
+    Mathlib's `Fintype.ofFinite`). Replaced by the narrow DiagonalBasis form, and narrowed further
+    by measurement: only ONE instance is needed by the whole section,
+    `noncomputable local instance fintypeOfFiniteG₂ : Fintype G₂ := Fintype.ofFinite G₂` (a
+    `fintypeOfFiniteG₁` was tried and removed — the module builds without it). It is tagged
+    `@[implicit_reducible]` (transparent wrapper; verdict
+    `dashboard/definitions/CFT.Foundations.fintypeOfFiniteG₂.json`) precisely because it does occur
+    in those two statements, so they stay defeq-transparent downstream. The misleading comment
+    ("`local` ... does not leak out of this file") is corrected in place: `local` scopes the
+    instance *attribute*, not the declaration.
+    Evidence (a) — `getUsedConstants` of the six section statements (.lake/wk/CheckTypes.lean, run
+    with `lake env lean`): four of the six mention NO `Fintype` constant at all; the two negSucc
+    lemmas mention `CFT.Foundations.fintypeOfFiniteG₂`, which is `implicit_reducible`, i.e. the
+    "defeq-transparent" option the reviewer allowed.
+    Evidence (b) — seamcheck of the two unchanged consumers, which the gate does not look at:
+    `CFT.Foundations.TateCorHomComplexRelabel` 4 ok / 5 fail, hidden 1, hidden_needs_ours = 0
+    (the hidden fail `homologyIsoOp_relabel_compat` needs only `HomologicalComplex.opFunctor`,
+    `CategoryTheory.linearYoneda`; the other four are pre-existing *declared* seams)
+    — `.lake/seams-hcr.json` and `.lake/seams-downstream.json`; `CFT.Foundations.TateCorGroupIso`
+    3 ok / 12 fail, 3 declared, hidden_needs_ours = 8 — PRE-EXISTING debt of that landed,
+    never-ported module (this PR does not touch it: `git diff port/cft --
+    CFT/Foundations/TateCorGroupIso.lean` is empty), and none of the 8 hidden sets mentions a
+    `Fintype` constant (they name `restrictedTateComplex`, `tateCor`, `tateRes`,
+    `coindRelabelIso`, `restrictedHomComplexRelabelIso`, ...), so the instance change cannot have
+    caused them. Worth a follow-up for whoever audits TateCorGroupIso.
+    No residual in either consumer mentions `fintypeOfFiniteG₂`.
+  * (2) the session-1 sigdiff exemption is replaced by the reviewer's strictly stronger rule
+    (`scripts/port_gate_check.py cmd_sigdiff`): a file that exists at the integration baseline is
+    compared against the BASELINE (charge `base_sigs - worktree_sigs`) and its `port-source` delta
+    is printed for information only (`~` lines); only a file with no baseline version is compared
+    against `port-source`. This closes the hole the reviewer identified (an already-divergent
+    declaration could previously be restated freely). Injection test on an ALREADY-DIVERGENT
+    declaration: adding `[DecidableEq G]` to `free_finite` in
+    `CFT/Foundations/CompleteResolutionInstancesRestricted.lean` now yields
+    "1 signature(s) changed or removed vs the integration baseline a343e8dc8e21" + `PORT GATE FAIL`
+    (exit 1); reverted.
+  * (3) ledger accuracy: the three verdict files that said "seamcheck: residual empty" now say
+    "no CFT residual; residual = [...]" with the exact Mathlib constants from
+    `.lake/port-seams.json` / `.lake/seams4.json`, and the two `annotations.json` entries carry the
+    FULL load-bearing sets seamcheck reports (9 constants for
+    `CFT.Cup.DiagonalBasis::upstream::termIso_conj_d_single`, 12 for
+    `CFT.Foundations.RestrictedStandardComplex::upstream::ofMulAction_asModule_free_finite`).

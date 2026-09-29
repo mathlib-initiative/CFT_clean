@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-contcochain-api
 title: "Upstream the continuous-cochain rfl-API lemmas into Part 7 and clean its hidden seams"
 status: open
-priority: low
+priority: default
 depends_on: []
 summary: >-
   Move the two `rfl`-API lemmas that `CFT/ProfiniteCup/ContinuousDelta.lean` had to restate privately

@@ -85,3 +85,12 @@ notes: |
     `dashboard/definitions.json` dict conflicted. Resolved by restoring `dashboard/definitions.json`
     to `port/cft`'s version verbatim (legacy, never extended) and rewriting the three verdicts as
     per-definition files, content unchanged. Gate re-run after the merge: GATE PASS.
+  * Revision (turn 6, post-merge validation failure): the follow-up task file
+    `tasks/port-profinitecohomology-contcochain-api.yaml` used `priority: low`, which is not in the
+    allowed enum (`default`, `high`, `max`) — set to `default`. Re-validated all 440 `tasks/*.yaml`:
+    allowed top-level keys only, `status` ∈ {open, complete}, `priority` in the enum, `depends_on`
+    lists resolve and the dependency graph is acyclic. Also minimised the
+    `tasks/sources/retirement_map.json` diff: the earlier commit had reserialised the whole file with
+    non-ASCII characters unescaped; it is now byte-identical to `port/cft` apart from the appended
+    `les_δ → groupCohomology.δ` entry (still `\u`-escaped like the rest of the file). No Lean change;
+    full `lake build` green and `scripts/port-gate.sh` → GATE PASS after the fix.

@@ -2174,11 +2174,6 @@ noncomputable def infResComplexHigher (n : ℕ) (hn : 1 ≤ n)
           = (0 : groupCohomology _ _ ⟶ groupCohomology _ _).hom x := by rw [hz]
       simpa using hx)
 
--- Transparent wrapper (`ShortComplex.mk` of the two known maps `inf A H n` and
--- `ModuleCat.ofHom (resToInvariantsHigher A H n)`): tagged so consumers need no defeq
--- marker to read off its `f`/`g` (port standard rule 2 / §5).
-attribute [implicit_reducible] infResComplexHigher
-
 /-- **Restriction/δ dimension-shift compatibility square** (blueprint.tex
 `\label{foundations:inf-res}`, Prop. 1.29): the corestricted restriction
 `resToInvariantsHigher` commutes with the `G`-level and `G/H`-invariants

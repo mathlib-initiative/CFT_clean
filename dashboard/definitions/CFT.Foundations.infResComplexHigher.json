@@ -1,14 +1,25 @@
 {
  "definition": "CFT.Foundations.infResComplexHigher",
- "verdict": "tagged",
+ "verdict": "difficult",
  "tried": [
   {
-   "fix": "attribute [implicit_reducible] infResComplexHigher (CFT/Foundations/InflationRestriction.lean, right after the def)",
-   "outcome": "seam removed: `CFT.Foundations.injective_tateInflation_two` no longer needs it (it reads the short complex's `.f` off the `ShortComplex.mk`); full `lake build` green with the tag",
-   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams-ir.json CFT.ClassFormations.InflationRestrictionDegTwo CFT.ClassFormations.RelativeInflationDelta CFT.ClassFormations.RelativeInflation — before: injective_tateInflation_two needs [... 'CFT.Foundations.infResComplexHigher']; after: Mathlib constants only"
+   "fix": "Consumer route: state the API lemma consumers should use instead of unfolding the `ShortComplex.mk` — `private theorem infResComplexHigher_f' : (infResComplexHigher A N n hn hvanish).f = CFT.ClassFormations.RelativeInflation.inflation N A n := rfl` in the consuming module (CFT/ClassFormations/InflationRestrictionDegTwo.lean), and repoint the mono step (`rwa [infResComplexHigher_f'] at hmono`).",
+   "outcome": "The lemma holds by `rfl` and the proof is cleaner (kept in the ported file), but the seam remains: `injective_tateInflation_two` still FAILs at `.implicit` with `CFT.Foundations.infResComplexHigher` load-bearing — the identification is type-level (the short complex's `X₁` against `groupCohomology (fixedRep N A) 2`), so transporting the `Mono` instance still needs the wrapper to unfold.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams-ir3.json CFT.ClassFormations.InflationRestrictionDegTwo → injective_tateInflation_two needs ['LinearMap.toAddMonoidHom', 'Nat.rawCast', 'CFT.Foundations.infResComplexHigher'] (unchanged by the rewrite; the other two CFT needs, `RelativeInflation.inflation` and `…tateInflation`, were removed by tagging those)."
+  },
+  {
+   "fix": "`attribute [local implicit_reducible] infResComplexHigher` in the consuming module (TechDebt.md Part II §8's fallback for an imported `def`).",
+   "outcome": "No effect on the measurement: a `local` attribute is not stored in the `.olean`, and seamcheck re-checks the stored proof term in a fresh environment, so the seam is still reported. Reverted.",
+   "evidence": "seamcheck .lake/seams-ir4.json with the local tag in place: injective_tateInflation_two needs ['LinearMap.toAddMonoidHom', 'Nat.rawCast', 'CFT.Foundations.infResComplexHigher'] — byte-identical to the run without it."
+  },
+  {
+   "fix": "Global `attribute [implicit_reducible] infResComplexHigher` in its home module CFT/Foundations/InflationRestriction.lean (it is a transparent wrapper: `ShortComplex.mk (inf A H n) (ModuleCat.ofHom (resToInvariantsHigher A H n)) _`).",
+   "outcome": "WORKS and is the right fix — the module and the full tree build green with the tag (3306 jobs, `Build completed successfully`), and `injective_tateInflation_two`'s residual `needs` becomes Mathlib-only. NOT TAKEN: the tag makes `CFT/Foundations/InflationRestriction.lean` a *changed file* for the gate, and that landed module then fails rule 5 with 36 pre-existing signature differences against `port-source` (it was cleaned after the port: `infResH1_mono` → `groupCohomology.H1InfRes`, `shiftUp.{u, u}` → `shiftUp`, …) and rule 1 with its file-level `attribute [local instance] Fintype.ofFinite` (line 49; removing that line alone is in fact free — the module rebuilds green and warning-free without it). Cleaning that 2800-line Foundations module to the port standard is a task of its own; reverted here.",
+   "evidence": "python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/InflationRestriction.lean → 'PORT GATE FAIL: 36 statement(s) differ from port-source (rule 5)'; `lake build` with the tag: 'Build completed successfully (3306 jobs)'; `lake build CFT.Foundations.InflationRestriction` with line 49 deleted: 0 errors, 0 warnings."
   }
  ],
- "reason": "Transparent wrapper: `ShortComplex.mk (inf A H n) (ModuleCat.ofHom (resToInvariantsHigher A H n)) (proof)` — `ShortComplex.mk` of two known maps, the first example PORT_STANDARD.md §5 gives for a taggable wrapper.",
+ "reason": "The wrapper tag is verified to clear the seam and to keep the whole tree green; it is blocked only by the port-gate cost of touching the already-landed, not-yet-standard-clean module that defines it (36 pre-existing signature diffs vs port-source + a file-level `attribute [local instance]`). Consumers cannot route around the seam with an API lemma because the identification is type-level. The seam is isolated in the one-line lemma `CFT.Foundations.mono_inflation_two` (CFT/ClassFormations/InflationRestrictionDegTwo.lean), which carries the visible marker and the annotation, so its consumer `injective_tateInflation_two` is seam-free.  Re-verdict to `tagged` when CFT/Foundations/InflationRestriction.lean is brought to the standard (task port-classformations-l02-1-1).",
+ "wrapper": "ShortComplex.mk of two known maps (tag verified, deferred)",
  "task": "port-classformations-l02-1",
  "date": "2026-09-29"
 }

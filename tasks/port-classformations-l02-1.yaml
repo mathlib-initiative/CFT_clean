@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l02-1
 title: "Port 6 ClassFormations module(s), import level 2, slab 2: Axioms, CompactPSylowLift, FinitePSylowProjector, InflationRestrictionDegTwo, ProfinitePSylowMap, RelativeInflationDelta"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-1, port-classformations-l01-2]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,37 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+
+  DONE 2026-09-29 (session port-classformations-l02-1): all six modules are present, green and
+  GATE PASS (`bash scripts/port-gate.sh`: 8 changed files, full build 3306 jobs, rule 1 OK,
+  0 warnings, statements preserved, hidden ours 0 / declared ours 1, mode attempt).
+
+  * Retired names repointed: `tateδ` → `TateCohomology.δ` (24 sites in RelativeInflationDelta.lean;
+    map row added to tasks/sources/retirement_map.json + RETIREMENT_MAP.md with the TechDebt §C4
+    alias-table reference, commit 79319596f).  No other retired name appeared in these six modules.
+  * File-level options removed: `attribute [local instance] Fintype.ofFinite` in Axioms.lean,
+    InflationRestrictionDegTwo.lean (both simply unnecessary) and RelativeInflationDelta.lean
+    (replaced by the two narrow named `local instance`s `instFintypeGammaRelInflΔ` /
+    `instFintypeQuotRelInflΔ`, the pattern RelativeInflation.lean already uses).
+  * Definitions tagged `@[implicit_reducible]` (all transparent wrappers; verdict files under
+    dashboard/definitions/): layerIndex, cyclicIncl, cyclicMul (AxiomsSubstrate), projConst,
+    mrootConst, pkrootConst, finitePSylowProjector, RelativeInflation.inflation,
+    RelativeInflation.tateInflation.  These cleared every `ours` seam of the slab except one, and
+    turned the three `erw` of `tateInflation_comp_tateδ` into plain `rw`.
+  * Declared seams: `CFT.Foundations.mono_inflation_two` (new one-lemma isolation of the
+    `infResComplexHigher` seam, so `injective_tateInflation_two` is seam-free) — cause
+    construction, needs CFT.Foundations.infResComplexHigher; and
+    `RelativeInflation.tateInflation_comp_tateδ` (cause upstream: Rep.quotientToInvariantsFunctor).
+    Both annotated in dashboard/annotations.json.
+  * `CFT.Foundations.infResComplexHigher` verdict = difficult: the `@[implicit_reducible]` tag works
+    and keeps the full tree green, but its home module CFT/Foundations/InflationRestriction.lean has
+    36 pre-existing signature differences vs port-source and a file-level
+    `attribute [local instance]`, so tagging it would make that module fail the gate.  Follow-up:
+    tasks/port-classformations-l02-1-1.yaml.
+  * Long proofs: `zsmul_eq_of_dvd_ordProj_ordCompl` extracted from projConst_smul_eq (62→21 lines)
+    and mrootConst_smul_eq (96→29); `range_tateInflation_two_eq_ker_res` deduplicated via the two
+    pointwise bridges hInflPt/hResPt (88→75) and given the three-questions comment, as were
+    `tateInflation_comp_tateδ` and `exists_mem_pSylow_map_eq`.
+  * Note for the tool: seamcheck only sees a declaration-level `set_option … in` when it is exactly
+    three lines above the declaration keyword (`source_markers`, `above` window), i.e. with a
+    two-line docstring; and it skips `_private` declarations.

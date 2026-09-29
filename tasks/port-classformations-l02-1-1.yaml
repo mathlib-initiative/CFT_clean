@@ -1,0 +1,44 @@
+schema_version: "1"
+id: port-classformations-l02-1-1
+title: "Bring CFT/Foundations/InflationRestriction.lean to the port standard, then tag infResComplexHigher @[implicit_reducible]"
+status: open
+priority: low
+depends_on: [port-classformations-l02-1]
+summary: "Follow-up filed by port-classformations-l02-1: the transparent wrapper `CFT.Foundations.infResComplexHigher` cannot be tagged today because its (already-landed) home module is not yet standard-clean."
+description: |
+  `CFT.Foundations.mono_inflation_two` (CFT/ClassFormations/InflationRestrictionDegTwo.lean) carries a declared
+  seam (`set_option backward.isDefEq.respectTransparency false in` + the `construction` annotation
+  `CFT.ClassFormations.InflationRestrictionDegTwo::backward.isDefEq.respectTransparency=false::mono_inflation_two`)
+  whose only load-bearing CFT definition is `CFT.Foundations.infResComplexHigher`
+  (`CFT/Foundations/InflationRestriction.lean:2150`), a `ShortComplex.mk` of the two known maps
+  `inf A H n` and `ModuleCat.ofHom (resToInvariantsHigher A H n)`.
+
+  Measured by task `port-classformations-l02-1` (see
+  `dashboard/definitions/CFT.Foundations.infResComplexHigher.json`, verdict `difficult`):
+
+  * `attribute [implicit_reducible] infResComplexHigher` in its home module clears the seam and the
+    **full tree builds green** (3306 jobs).
+  * It was not taken because the tag makes `CFT/Foundations/InflationRestriction.lean` a *changed
+    file* for `scripts/port-gate.sh`, and that landed module then fails
+    - rule 5: 36 pre-existing signature differences vs `port-source` (the module was cleaned after
+      the original port: `infResH1_mono` → `groupCohomology.H1InfRes`, `shiftUp.{u, u}` → `shiftUp`, …);
+    - rule 1: the file-level `attribute [local instance] Fintype.ofFinite` at line 49 — which is in
+      fact free to delete (the module rebuilds green and warning-free without it).
+  * An API-lemma route from the consumer does not help (the identification is type-level); a
+    `local` `implicit_reducible` tag does not help either (seamcheck re-checks the stored proof term
+    in a fresh environment, where a `local` attribute is gone).
+
+  ## What to do
+  1. Bring `CFT/Foundations/InflationRestriction.lean` to the port standard: delete the file-level
+     `attribute [local instance] Fintype.ofFinite`; add the 36 differing names to
+     `tasks/sources/retirement_map.json` where they are genuine retirements (most are already in the
+     map's tables — they need the *qualified/local* spellings), or record why the file legitimately
+     differs from `port-source`.
+  2. Then `attribute [implicit_reducible] infResComplexHigher`, rebuild the tree, and
+  3. remove the declared seam from `CFT/ClassFormations/InflationRestrictionDegTwo.lean`
+     (the `set_option … in` line above the docstring of `mono_inflation_two`, that helper lemma if it
+     is then redundant, and the
+     annotation entry), and re-verdict the definition file to `tagged`.
+notes: |
+  Filed 2026-09-29 by task port-classformations-l02-1.  Nothing in that task is blocked by this one:
+  the six level-2 ClassFormations modules are green and gate-clean with the seam declared.

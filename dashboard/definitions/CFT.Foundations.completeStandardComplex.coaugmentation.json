@@ -1,15 +1,14 @@
 {
  "definition": "CFT.Foundations.completeStandardComplex.coaugmentation",
- "verdict": "difficult",
+ "verdict": "tagged",
  "tried": [
   {
-   "definition": "CFT.Foundations.completeStandardComplex.coaugmentation",
-   "fix": "`attribute [implicit_reducible] CFT.Foundations.completeStandardComplex.coaugmentation` at its definition site (CFT/Foundations/CompleteStandardComplex.lean); it is a transparent wrapper: an alias for `completeCoseam k H`",
-   "outcome": "works technically (seam disappears, full build green) but cannot land in this slab: landing the tag alone leaves the dependent seams in `CompleteResolutionTateBridge.lean`/`CompleteStandardHomConnectData.lean` open, and those modules are blocked by rule 5 / rule 1; the campaign only closes as one slab; carried over to task `port-foundations-p15-seamtags`",
-   "evidence": "tagged in this worktree (rounds 1-3, 32 wrapper definitions): `lake build` stayed green (`Build completed successfully`, 2938 jobs) and `dashboard/tools/seamcheck.py` over the 21 changed modules went from 14 hidden `ours` to 5 to 0 (`.lake/seams3.json`, `.lake/seams4.json`, `.lake/seams5.json`); the tag was then reverted because the defining module cannot join this slab's changed-file set"
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.completeStandardComplex.coaugmentation` at its definition site; it is a transparent wrapper: an alias for `completeCoseam k H` (the `H`-norm), no content",
+   "outcome": "applied and kept",
+   "evidence": "tagged at CFT/Foundations/CompleteStandardComplex.lean (end of file). Full `lake build` green (2940 jobs); it drops out of `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero`'s `needs`."
   }
  ],
- "reason": "removable by an `implicit_reducible` tag at the definition site — measured, build-green — but not from inside this slab: landing the tag alone leaves the dependent seams in `CompleteResolutionTateBridge.lean`/`CompleteStandardHomConnectData.lean` open, and those modules are blocked by rule 5 / rule 1; the campaign only closes as one slab. The seam is therefore intrinsic to *this* contribution, not to the definition; the tag campaign is task `port-foundations-p15-seamtags`.",
+ "reason": "transparent wrapper tagged in this contribution (review round 2 of task port-foundations-p15-payload); the tag is written as a separate `attribute` command so the declaration signature stays byte-identical to `port-source` (rule 5, `sigdiff`).",
  "task": "port-foundations-p15-payload",
- "date": "2026-09-30"
+ "date": "2026-10-01"
 }

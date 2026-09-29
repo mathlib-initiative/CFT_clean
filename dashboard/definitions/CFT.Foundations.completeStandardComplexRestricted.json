@@ -1,15 +1,14 @@
 {
  "definition": "CFT.Foundations.completeStandardComplexRestricted",
- "verdict": "difficult",
+ "verdict": "deferred",
  "tried": [
   {
-   "definition": "CFT.Foundations.completeStandardComplexRestricted",
    "fix": "`attribute [implicit_reducible] CFT.Foundations.completeStandardComplexRestricted` at its definition site (CFT/Foundations/CompleteResolutionInstancesRestricted.lean); it is a transparent wrapper: `((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)` — a functor image",
-   "outcome": "works technically (seam disappears, full build green) but cannot land in this slab: its CFT_clean text already differs from `port-source` in 2 signatures (`completeStandardResolutionRestricted` and `free_finite` gained a `[Finite G]` binder in the Route-P refactor), so joining the changed-file set fails rule 5 on pre-existing divergence; carried over to task `port-foundations-p15-seamtags`",
-   "evidence": "tagged in this worktree (rounds 1-3, 32 wrapper definitions): `lake build` stayed green (`Build completed successfully`, 2938 jobs) and `dashboard/tools/seamcheck.py` over the 21 changed modules went from 14 hidden `ours` to 5 to 0 (`.lake/seams3.json`, `.lake/seams4.json`, `.lake/seams5.json`); the tag was then reverted because the defining module cannot join this slab's changed-file set"
+   "outcome": "works (the seam disappears, full build green) but the tag cannot land in this contribution: its defining module CFT/Foundations/CompleteResolutionInstancesRestricted.lean trips a pre-existing gate condition the moment it joins the changed-file set (see `evidence`). Deferred - fix verified, landing in task `port-foundations-p15-seamtags` together with that module's rule 1/rule 5 repair.",
+   "evidence": "measured in this worktree: the tag removes the seam and the full `lake build` stays green (tag rounds 1-3, `.lake/seams3.json`-`.lake/seams5.json`: hidden `ours` 14 -> 5 -> 0); blocker reproduced read-only: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/CompleteResolutionInstancesRestricted.lean` -> `PORT GATE FAIL: 2 statement(s) differ from port-source (rule 5)` (`completeStandardResolutionRestricted` and `free_finite` gained a `[Finite G]` binder in CFT_clean's Route-P refactor; pre-existing divergence, not this task's to change)"
   }
  ],
- "reason": "removable by an `implicit_reducible` tag at the definition site — measured, build-green — but not from inside this slab: its CFT_clean text already differs from `port-source` in 2 signatures (`completeStandardResolutionRestricted` and `free_finite` gained a `[Finite G]` binder in the Route-P refactor), so joining the changed-file set fails rule 5 on pre-existing divergence. The seam is therefore intrinsic to *this* contribution, not to the definition; the tag campaign is task `port-foundations-p15-seamtags`.",
- "task": "port-foundations-p15-payload",
- "date": "2026-09-30"
+ "reason": "deferred, not difficult: the `implicit_reducible` tag is a one-liner and is *measured working* in this worktree (seam gone, full build green). It cannot land in this contribution because its defining module trips a pre-existing rule 1 (file-level `attribute [local instance] Fintype.ofFinite`) or rule 5 (signature divergence vs `port-source`) condition the moment it joins the gate's changed-file set; that repair plus the tag is task `port-foundations-p15-seamtags`. See `tried.evidence` for the reproduced blocker.",
+ "task": "port-foundations-p15-seamtags",
+ "date": "2026-10-01"
 }

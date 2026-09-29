@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.completeStandardComplexRestrictedRelabelIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.completeStandardComplexRestrictedRelabelIso` at its definition site; it is a transparent wrapper: `((Rep.resFunctor _).mapHomologicalComplex _).mapIso (completeStandardComplexRelabelIso e)).symm` - a functor image of a known iso, relabelled",
+   "outcome": "applied and kept",
+   "evidence": "tagged at CFT/Foundations/TateCorRestrictedRelabel.lean (end of file). Measured: it removes itself from the `needs` of the module's six relabel seams, leaving `completeStandardComplexRestricted` (+ its augmentation/coaugmentation) as the only load-bearing definitions there; full `lake build` green."
+  }
+ ],
+ "reason": "transparent wrapper tagged in this contribution (review round 2 of task port-foundations-p15-payload); the tag is written as a separate `attribute` command so the declaration signature stays byte-identical to `port-source` (rule 5, `sigdiff`).",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-10-01"
+}

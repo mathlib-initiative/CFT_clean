@@ -13,9 +13,20 @@ description: |
   (`ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero`, whose definitions `barCmpLift` /
   `barCmpFamily` are genuinely not wrappers).
 
+  ALREADY LANDED in task port-foundations-p15-payload (review round 2, 2026-10-01) — do not redo:
+    CompleteStandardComplex.lean:        completeStandardComplex, completeStandardComplex.coaugmentation
+    IhomShortExact.lean:                 ihomPrecomp, ihomShortComplex
+    TateCorRestrictedRelabel.lean:       compatiblePairSubEquiv,
+                                         completeStandardComplexRestrictedRelabelIso
+  Their verdict files say `tagged`; the two `rfl` deletions in TateCorRestrictedRelabel.lean and
+  that module's rule-1 repair are done too.  What that module still needs from this task: once
+  `completeStandardComplexRestricted` (+ `.augmentation`, `.coaugmentation`) is tagged, the six
+  `set_option backward.isDefEq.respectTransparency false in` markers added to its relabel-component
+  lemmas (and their six `dashboard/annotations.json` entries) must be deleted — they exist only
+  because that one definition could not be tagged from the payload worktree.
+
   Definitions to tag (all transparent wrappers: functor images, iso relabels, `ConnectData`
   packagings, structure literals):
-    CompleteStandardComplex.lean:        completeStandardComplex, completeStandardComplex.coaugmentation
     CompleteResolutionInstances.lean:    completeStandardResolution
     CompleteResolutionInstancesRestricted.lean: completeStandardComplexRestricted,
                                          completeStandardComplexRestricted.augmentation,
@@ -30,17 +41,16 @@ description: |
     CompleteStandardHomCrossConnectData.lean: crossConnectChainMap, crossConnectCochainMap,
                                          crossConnectFK, crossConnectMap
     DualStandardComplex.lean:            dualStandardComplex
-    IhomShortExact.lean:                 ihomPrecomp, ihomShortComplex
     RestrictedStandardComplex.lean:      restrictedStandardComplex
     ShapiroNaturalityCoreComplete.lean:  completeStdComparisonOpMapRev, resCompletionRcyInvG,
                                          crossResolutionBridge
     StandardResolution.lean:             standardCochain
-    TateCorRestrictedRelabel.lean:       compatiblePairSubEquiv,
-                                         completeStandardComplexRestrictedRelabelIso
 
   Collateral that the measurement already worked out:
-  * `TateCorRestrictedRelabel.lean:138,158`: the trailing `rfl` after `rw [...]` becomes
-    "No goals to be solved" once the restricted complexes are tagged — delete those two `rfl`s.
+  * `TateCorRestrictedRelabel.lean`: all four trailing `rfl`s after `rw [...]` become
+    "No goals to be solved" once the complete-standard complexes are tagged; the payload task
+    already deleted them (two when `completeStandardComplex` was tagged, two more when the six
+    seams were declared).
   * Rule 1: `CompleteResolutionInstances`, `CompleteStandardHomConnectData`,
     `CompleteStandardHomCrossConnectData`, `ShapiroNaturalityCoreComplete`,
     `TateCorRestrictedRelabel` carry a file-level `attribute [local instance] Fintype.ofFinite`.
@@ -60,6 +70,14 @@ description: |
     `scripts/port_gate_check.py` includes an attribute prefix in the signature string, so the
     `@[...]` form fails rule 5 on every tagged declaration.
 notes: |
+  2026-10-01: six of the 32 definitions are done (see the ALREADY LANDED block); 26 remain, and the
+  hard part of this task is unchanged — it is the rule-5 divergence decision on
+  CompleteResolutionTateBridge (12 signatures), CompleteResolutionInstancesRestricted (2),
+  StandardResolution (2), RestrictedStandardComplex (1), DualStandardComplex (1), because every
+  remaining tag lives in one of those modules or in a rule-1 `Fintype.ofFinite` module whose own
+  seams then need a tag in them.  `dashboard/definitions/*.json` records the 12 blocked definitions
+  as `deferred` with this task's id and the blocker reproduced in `evidence`.
+
   Two gate-tooling observations from the same session, worth deciding on before this task runs:
   (1) `dashboard/tools/seamcheck.py` decides `declared` from `CORE_OPT_RE.search(above)` where
       `above` is the three lines above the declaration and `CORE_OPT_RE` is compiled without

@@ -37,7 +37,9 @@ notes: |
     ResBarComparisonTranspose::barCmpLiftNeg_comm.
   * 15 definitions carry verdicts: 6 `tagged`, 9 `difficult`.  `barCmpLift`/`barCmpFamily` are
     intrinsic (an `Int.rec` case split, not a wrapper).  The other 13 are removable by a tag —
-    measured green, seams to 0 — but only as one slab: task `port-foundations-p15-seamtags`.
+    measured green, seams to 0.  [Corrected in session 3: 4 of those 13 do land here; the
+    remaining 9 are `deferred`, not `difficult`, and the "only as one slab" claim was wrong for
+    `CompleteStandardComplex.lean` and `IhomShortExact.lean` — see the session-3 block.]
   * Dead end (2 h): tagging the wrappers in place.  It works (hidden ours 14 -> 0 over 21 modules,
     build green) but every defining module then joins the gate's changed-file set, where
     pre-existing conditions fail: rule 5 sigdiff divergences in `CompleteResolutionTateBridge`
@@ -47,6 +49,48 @@ notes: |
   * `set_option … in` placement: `seamcheck` only sees the flag exactly three lines above the
     declaration, so three long-docstring theorems keep their prose verbatim in a `/- … -/` block
     above the flag and a two-line docstring below it (no statement, no proof text touched).
-  * `erw` (inherited from `port-source`, each with an in-source justification): 3 in
-    `CoindHomDualityLeafAssembly`, 3 in `CoindHomTensorIndDuality`.  `rw` fails there on the
-    retyped seam composites; `dashboard/tools/sweep_erw.py` was not re-run in this session.
+  * `erw`: **23** occurrences in the changed files (3 `CoindHomDualityLeafAssembly`,
+    10 `CoindHomTensorIndDuality`, 5 `FreeTensorHomDualityNaturality`, 2 `DualHomChainsFreeDuality`,
+    1 each in `CompleteStandardHomIntertwiner`, `FreeDualTranspose`, `ResBarComparisonTranspose`) —
+    an earlier note said 6, which counted only two modules.  Every one of them is **verbatim from
+    `port-source`** (`git diff port-source -- <file>` touches only headers, tags, rule-7 comments,
+    docstring placement and the `if_pos/if_neg` retargeting); this contribution introduces no new
+    `erw`.  `dashboard/tools/sweep_erw.py` was not run in either session, so whether `rw` now works
+    at any of the 23 sites is unmeasured — that sweep is left for a follow-up.
+
+  2026-10-01 (session 3, review round 2 — the `difficult` verdicts were the wrong shape):
+  * Newly **tagged** here (all separate `attribute` commands at the end of the defining module):
+    `completeStandardComplex`, `completeStandardComplex.coaugmentation`
+    (CompleteStandardComplex.lean — rule-1 clean, sigdiff clean, module contributes 0 seams of its
+    own), `ihomPrecomp`, `ihomShortComplex` (IhomShortExact.lean — `ihomShortComplex` had to come
+    along: tagging `ihomPrecomp` pulls the module into the changed set and its three pre-existing
+    declared seams needed `ihomShortComplex` to unfold; after both tags seamcheck reports 0 `ours`
+    in that module), plus `compatiblePairSubEquiv` and
+    `completeStandardComplexRestrictedRelabelIso` (TateCorRestrictedRelabel.lean, see below).
+    Effect: `ResBarComparisonTranspose::barCmpLiftNeg_comm` and
+    `FreeDualTranspose::freeDualTranspose_kLinearDualFunctor_map` are gone from the CFT ledger
+    (the latter's `set_option` marker was deleted — measured build-green — and its annotation with
+    it; the former keeps its inherited `change` and is re-annotated `cause: upstream`, its `needs`
+    are now Mathlib-only: `MonoidalClosed.pre`, `Adjunction.mk'`, `Rep.ihom`, …), and four further
+    seams' `needs` shrank.
+  * Collateral of the `completeStandardComplex` tag: two `rfl` steps in
+    `TateCorRestrictedRelabel.lean` now close early (`No goals to be solved`), so they had to go —
+    and that put the module into the changed-file set, where its file-level
+    `attribute [local instance] Fintype.ofFinite` (rule 1) had to be replaced by the same named
+    section-local instance used elsewhere in this slab, and its 6 pre-existing **hidden** seams had
+    to be handled.  Two of the three definitions they need are the file's own wrappers (tagged
+    here); what remains is `completeStandardComplexRestricted` (+ `.augmentation`,
+    `.coaugmentation`), whose module is rule-5 blocked, so those 6 seams are now **declared**
+    (`set_option … in` above their docstrings) and annotated with the reproduced blocker.
+  * Verdicts reshaped: 12 definitions are `deferred` with `task: port-foundations-p15-seamtags`
+    and the blocker reproduced read-only in `evidence` (`sigdiff` output for
+    CompleteResolutionTateBridge 12 / CompleteResolutionInstancesRestricted 2 / DualStandardComplex
+    1, `global-options` output for CompleteStandardHomConnectData:42 /
+    CompleteStandardHomCrossConnectData:58 / ShapiroNaturalityCoreComplete:87).  Only
+    `barCmpLift` and the private `barCmpFamily` stay `difficult` (intrinsic `Int.rec` case split /
+    tactic-built `ChainComplex.ofHom`; the read-off lemma at the seam degree *is* the theorem).
+  * Not attempted again: repairing the rule-5 divergences of the blocked modules.  They are
+    pre-existing CFT_clean-vs-`port-source` statement drifts (`[Finite G]`/`[DecidableEq H]`
+    binders from the Route-P refactor, an `@[implicit_reducible]` prefix folded into `sig_set`'s
+    signature string) and changing them is a statement decision for the child task, not for this
+    payload port.

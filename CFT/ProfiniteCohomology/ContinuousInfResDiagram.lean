@@ -526,7 +526,6 @@ noncomputable def layerInfResLeftIso (h : V ≤ U) (n : ℕ) :
   CFT.Foundations.groupCohomologyIsoOfCompatiblePair
     (layerQuotQuotEquiv h) (layerCoeffIso h).symm n
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TopologicalSpace G] in
 /-- **The abstract inflation precomposed with the left iso is the finite-layer
 inflation.** For `V ≤ U`, cancelling the left iso `layerInfResLeftIso` from the
@@ -775,9 +774,11 @@ The ten definitions below are transparent wrappers (a predicate, a constant func
 a `Rep.mkIso`, two composites of known maps and the functor assembled from them), so they are
 declared `implicit_reducible`: proofs about them then typecheck at `.implicit` transparency and the
 `ours` seams they would otherwise create disappear (PORT_STANDARD.md §3 rule 3, `verdict: tagged`
-in `dashboard/definitions.json`). The tags are given as `attribute` commands rather than
-`@[implicit_reducible]` prefixes because the port gate's rule-5 signature check compares the
-attribute prefix of every declaration against `port-source`. -/
+in `dashboard/definitions/<Fully.Qualified.Name>.json`). The tags are grouped into a single
+`attribute` command purely so that the ten wrapper definitions and the reason they are transparent
+are documented in one place; an inline `@[implicit_reducible]` prefix would be equally acceptable,
+since `sig_set` in scripts/port_gate_check.py strips attribute prefixes before comparing statements
+against `port-source`. -/
 attribute [implicit_reducible]
   layerInfResIndex layerInfResRightObj layerInfResLeft layerInfResRangeMap layerInfResCoeffIncl
   layerInfResRightMap layerInfResRight layerInfResInfApp layerInfResResApp layerCoeffIso

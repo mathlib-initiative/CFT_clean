@@ -81,14 +81,16 @@ notes: |
     `omit [TopologicalSpace G] in` added on `inf_comp_layerInfResLeftIso_inv`; the two scoped
     `set_option linter.style.longLine false in` are gone (lines shortened instead — and they did not even
     suppress the warning, because a style linter runs on the enclosing `set_option … in` command).
-    10 definitions tagged `@[implicit_reducible]` (all transparent wrappers — see dashboard/definitions.json):
+    10 definitions tagged `@[implicit_reducible]` (all transparent wrappers — see
+    dashboard/definitions/<Fully.Qualified.Name>.json):
     `layerInfResIndex, layerInfResRightObj, layerInfResLeft, layerInfResRangeMap, layerInfResCoeffIncl,
     layerInfResRightMap, layerInfResRight, layerInfResInfApp, layerInfResResApp, layerCoeffIso`;
     that took the module from 5 hidden + 4 declared `ours` seams to 1 + 3, all on landed definitions.
     4 seams declared (markers + `dashboard/annotations.json`, cause `construction`):
     `inflationMap_comp_res` (needs `fixedIncl`), `inf_comp_layerInfResLeftIso_inv` (`compatResSymmHom`),
     `layerInfResRawInfl_conjEndo_naturality` (`conjCoeff`), `inf_resToInvariantsHigher_zero`
-    (`resToInvariantsHigher`). Note: seamcheck only looks 3 lines above a declaration for the marker, so for
+    (`resToInvariantsHigher`). **Superseded in session 4**: `inf_comp_layerInfResLeftIso_inv`'s seam was
+    removed at the definition, so only 3 seams are declared now. Note: seamcheck only looks 3 lines above a declaration for the marker, so for
     `inflationMap_comp_res` the long docstring was shortened (prose moved to `--` comments above the marker) —
     Lean requires the `set_option … in` above the docstring, the tool requires it within 3 lines.
     `layerInfResRawInfl_conjEndo_naturality` (47 lines incl. signature/comment) carries the three-questions
@@ -153,3 +155,51 @@ notes: |
   No Lean file changed. Full `lake build` green (3172 jobs); `scripts/port-gate.sh` → GATE PASS
   (3 changed files, hidden ours 0, declared ours 4). Status stays `open`: still blocked on
   `port-profinitecohomology-l01-2-1` and `-2-2`.
+
+  ## Session 4 (2026-10-01, worktree_000011) — reviewer revision: one real tag, one false verdict fixed
+
+  The reviewer accepted everything except one verdict record, and was right: the recorded blocker for
+  `CFT.Foundations.compatResSymmHom` did **not** reproduce. The session-1 evidence was a *four-file*
+  sigdiff run whose 52-diff total was attributed to all four definitions; run per file, as the gate
+  actually does, `CFT/Foundations/CohomologyGroupIso.lean` is clean:
+
+      python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/CohomologyGroupIso.lean
+      → rule 5 OK: statements preserved in 1 file(s)
+
+  So the tag was landable all along. Spent the attempt and landed it:
+  * `attribute [implicit_reducible] compatLinearEquivCohom compatResSymmHom cochainsMapOfCompatiblePair`
+    in `CFT/Foundations/CohomologyGroupIso.lean`, placed straight after `cochainsMapOfCompatiblePair`
+    so it is in scope for the instance below it. All three are transparent wrappers:
+    `LinearEquiv.ofLinearMap` of `φ.inv`/`φ.hom` (Prop side goals only); `Rep.homEquiv.symm` of that
+    same `φ.inv` as an intertwining map (Prop side goal only); and the composite
+    `groupCohomology.cochainsMap e.symm.toMonoidHom (compatResSymmHom e φ)`. Their own rfl API lemmas
+    (`compatLinearEquivCohom_toLinearMap`, `compatResSymmHom_hom_toLinearMap`) already witness that the
+    carrier map is literally `φ.inv.hom.toLinearMap`.
+  * Effect 1: the pre-existing **hidden** `ours` seam the reviewer found in that module,
+    `cochainsMapOfCompatiblePair_f_isIso`, is cleared — it still fails at `.implicit`, but its `needs`
+    are now Mathlib-only (Rep.homEquiv, LinearEquiv.ofLinearMap/funCongrLeft/piCongrRight,
+    Equiv.piCongrRight, LinearMap.compLeft, LinearMap.intertwiningMap_of_isIntertwiningMap, Pi.map,
+    MulEquiv.toMonoidHom), i.e. an `upstream` seam. `hidden_needs_ours` = 0 for the module.
+  * Effect 2: `inf_comp_layerInfResLeftIso_inv` in `ContinuousInfResDiagram.lean` no longer needs any
+    `CFT.*` definition, so its `set_option backward.isDefEq.respectTransparency false in` marker was
+    **deleted** (module still builds green) and its `dashboard/annotations.json` key removed. The module
+    is now 0 hidden `ours` + 3 declared `ours` (`inflationMap_comp_res`/`fixedIncl`,
+    `layerInfResRawInfl_conjEndo_naturality`/`conjCoeff`, `inf_resToInvariantsHigher_zero`/
+    `resToInvariantsHigher`) — those three files really do diverge (37 / 9 / 1 diffs per file), so they
+    stay `difficult` and remain the subject of `-2-2`.
+  * Verdicts: `compatResSymmHom` flipped `difficult` → `tagged`, with the dead end recorded as a second
+    `tried` entry so nobody repeats the false premise; new `tagged` records for `compatLinearEquivCohom`
+    and `cochainsMapOfCompatiblePair`. The three surviving `difficult` records had their shared
+    four-file evidence replaced by the per-file sigdiff number that actually applies to each.
+  * Child task `-2-2` retitled to three definitions, `compatResSymmHom` removed from its bundle, and its
+    legacy `dashboard/definitions.json` path corrected.
+  * Minor: the transparency comment in `ContinuousInfResDiagram.lean` no longer claims the grouped
+    `attribute` command is needed to dodge rule 5 (`sig_set` strips attribute prefixes); it now says the
+    grouping is just documentation, and points at `dashboard/definitions/<Fully.Qualified.Name>.json`.
+
+  Not changed, deliberately: the second `tried` entry of the three surviving `difficult` records is still
+  partly shared prose (the API-lemma probe was genuinely run once, for `conjCoeff`). Also unchanged: the
+  `inflationMap_comp_res` docstring split (task `-2-3`) and the retirement-map rows.
+
+  Status stays `open`: still blocked on `port-profinitecohomology-l01-2-1` (3 of 6 modules — the retired
+  `ContinuousCohomologyBasic` and its two dependents) and `-2-2`.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.primaryComponentMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] primaryComponentMap",
+   "outcome": "seam removed from `exact_primaryComponentMap`; module rebuilt green",
+   "evidence": "seamcheck CFT.ClassFormations.ProfinitePSylow: before = `exact_primaryComponentMap` FAIL with 'CFT.ClassFormations.primaryComponentMap' in `needs`; after = same theorem's `needs` contains only Mathlib constants (Function.Exact, AddMonoidHom.codRestrict, AddCommGroup.primaryComponent, …)"
+  }
+ ],
+ "reason": "Transparent wrapper: the codRestriction of the known composite `f.comp (AddCommGroup.primaryComponent X p).subtype` along `map_mem_primaryComponent`.",
+ "task": "port-classformations-l01-2",
+ "date": "2026-09-29"
+}

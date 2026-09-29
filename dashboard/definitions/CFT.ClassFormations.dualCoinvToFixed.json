@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.dualCoinvToFixed",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] dualCoinvToFixed",
+   "outcome": "the two seams that needed it (`dualCoinvToFixed_equivariant`, `dualCoinvToFixed_bijective`) no longer list a CFT definition; module rebuilt green",
+   "evidence": "seamcheck CFT.ClassFormations.RelativeTNCoeffId: before = both theorems FAIL with 'CFT.ClassFormations.dualCoinvToFixed' in `needs`; after = only Mathlib constants (Rep.ihom, Representation.trivial, LinearMap.*) remain"
+  }
+ ],
+ "reason": "Transparent wrapper: the codRestriction of the known linear map `LinearMap.lcomp k k (coinvMk A N)` along `comp_coinvMk_mem_invariants`; `dualCoinvToFixed_coe` is its `rfl` API lemma.",
+ "task": "port-classformations-l01-2",
+ "date": "2026-09-29"
+}

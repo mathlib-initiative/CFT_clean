@@ -11,6 +11,8 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | `tateCohomology` | 30 | 120 | ? |  |
 | `map_hom_congr` | 32 | 84 | ? |  |
 | `tateCohomology` | 30 | 120 | `tateCohomology` (Mathlib's, same bare name) | §C4 alias table: the CFT alias was deleted, which repointed every *bare* use; only qualified `CFT.Foundations.tateCohomology` sites need rewriting (port-triviality-l01-1) |
+| `map_hom_congr` | 32 | 84 | ? |  |
+| `tateCohomology` | 30 | 120 | Mathlib's root `tateCohomology` (bare uses re-resolve after the deletion; the qualified spelling is mapped by the `Foundations.tateCohomology` row below) | §C4 table (shadowed Mathlib names) |
 | `groupHomology_map_hom_congr` | 15 | 31 | ? |  |
 | `cohomology` | 11 | 156 | ? |  |
 | `resFunctor_map_shortExact` | 10 | 32 | ? |  |
@@ -94,7 +96,7 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | `ihomIndIso_normHom_compat` | 1 | 2 | `ihomIndLeftIso_normHom_compat B V` | `ihomIndLeftIso_normHom_compat B V` |
 | `ihomIndIso_shiftUpHom_compat` | 1 | 2 | `ihomIndLeftIso_shiftUpHom_compat B V` | `ihomIndLeftIso_shiftUpHom_compat B V` |
 | `ihomTensorIso` | 1 | 5 | `(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z, ihomIndIso` | `(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z`, a composite |
-| `infResH1` | 1 | 6 | ? |  |
+| `infResH1` | 1 | 6 | `groupCohomology.H1InfRes` | §C4 table (`infResH1{,_exact,_mono}` → `groupCohomology.H1InfRes*`) |
 | `infResH1_exact` | 1 | 3 | ? |  |
 | `infResH1_mono` | 1 | 5 | ? |  |
 | `instTorsionFreeAugmentationIdealV` | 1 | 1 | `Module.IsTorsionFree k (augmentationIdeal k G).V, Free, inferInstance, [CommRing k] [IsDomain k], toIntModule, letI := (augmentationIdeal ℤ G).hV2` | Mathlib derives `Module.IsTorsionFree k (augmentationIdeal k G).V` over any domain from the new `Fre |
@@ -144,6 +146,36 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | removed name | downstream files | sites | replacement | TechDebt context |
 |---|---:|---:|---|---|
 | `(continuousCohomology k H n).obj` | 1 | 2 | `continuousCohomology n` | cft's own functor `_root_.continuousCohomology R G n : Action (TopModuleCat R) G ⥤ TopModuleCat R` is retired here in favour of Mathlib's value-level `abbrev continuousCohomology (n) (A : TopRep k G)` (moved upstream by #41144 — Part I §B "a missing import file may be a move"; §C12 on Mathlib keeping it an `abbrev`). This repo's ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already use the Mathlib spelling (port-triviality-l01-1) |
+## Additions made during the port (each with its TechDebt reference)
+
+Added by task `port-classformations-l01-2` (2026-09-29), all three needed because `scripts/port_gate_check.py sigdiff`
+substitutes on the *spelling* that appears in `port-source`:
+
+| removed name (spelling in `port-source`) | replacement | reference |
+|---|---|---|
+| `Foundations.infResH1` | `groupCohomology.H1InfRes` | §C4 table + §7.9: partially qualified references (`Foundations.X`) resolve through the `CFT.` prefix, so the qualified spelling needs its own key. Site: `CFT/ClassFormations/RelativeInflation.lean` (`inflation_one`) |
+| `Foundations.tateCohomology` | `tateCohomology` (Mathlib root) | §C4 table + finding 2: the CFT name *shadowed* the identical Mathlib name, so deletion repointed every bare use and left only qualified sites. Sites: `tateInflation`, `tateInflationHom` |
+| `AddMonoid.IsTorsion` | `IsAddTorsion` | **Not** a CFT retirement: Mathlib's own deprecated alias (`Mathlib/GroupTheory/Torsion.lean:60`, `@[deprecated (since := "2026-07-01")] alias AddMonoid.IsTorsion := IsAddTorsion`). Keeping the old spelling emits a deprecation warning, which the gate's rule 5 forbids; same constant. TechDebt.md §12, row "deprecated names". Site: `ProfinitePSylow.exact_primaryComponentMap` |
+
+### `fixedRep` and the homonym in `RelativeInflation.lean`
+
+`CFT.ProfiniteCohomology.fixedRep` (retired in favour of `Rep.quotientToInvariants`, §C4) *is* in the map
+(row added by the ProfiniteCohomology slab). The three `ClassFormations` modules that consumed the retired
+alias — `ReciprocityLayerTransport`, `RelativeTNCoeffId`, `RelativeTNCoinduced` — therefore spell every
+`fixedRep X U` of `port-source` as `Rep.quotientToInvariants X U` (the same term; the map's replacement).
+
+`CFT/ClassFormations/RelativeInflation.lean` is different: it *declares its own* `fixedRep`, with the
+arguments in the other order (`abbrev fixedRep N M := M.quotientToInvariants N`), so inside that module
+every occurrence resolves to its own live declaration and the name-keyed substitution would both rename a
+declaration of the module being ported (a statement change) and produce the ill-typed
+`Rep.quotientToInvariants N M`. `scripts/port_gate_check.py sigdiff` handles this in general: a map entry
+is **not** applied to a module when *both* the `port-source` text and the ported file declare the retired
+name (`declares()`, with the reasoning in the comment there). Requiring the declaration on both sides keeps
+the exemption narrow — the module that really gave the name up (here `CFT/ProfiniteCohomology/FiniteLayers.lean`)
+still has the entry applied to its references, and across the 190 modules already in this repository
+`RelativeInflation.lean`/`fixedRep` is the only pair that qualifies. Skipping is also the conservative
+direction: `port-source`'s own spelling stays the expectation, so no signature a map entry would have
+accepted becomes acceptable.
 
 ## Removed names with no downstream code reference
 

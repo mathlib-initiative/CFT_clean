@@ -612,8 +612,8 @@
   "removed": "infResH1",
   "files": 1,
   "sites": 6,
-  "replacement": "",
-  "techdebt": ""
+  "replacement": "groupCohomology.H1InfRes",
+  "techdebt": "TechDebt.md §C4 table: `infResH1{,_exact,_mono}` → `groupCohomology.H1InfRes*` (round-2 alias sweep, 2026-08-18)"
  },
  {
   "removed": "infResH1_exact",
@@ -982,9 +982,9 @@
  {
   "removed": "AddMonoid.IsTorsion",
   "files": 1,
-  "sites": 2,
+  "sites": 1,
   "replacement": "IsAddTorsion",
-  "techdebt": "Mathlib-side deprecated alias, not a CFT retirement: `Mathlib/GroupTheory/Torsion.lean:60` has `@[deprecated (since := \"2026-07-01\")] alias AddMonoid.IsTorsion := IsAddTorsion` at the pinned Mathlib 8de4fb72, so the two names denote the same predicate and the statement is unchanged. The alias must be repointed because TechDebt.md Part I §12 (warnings) / PORT_STANDARD §3 rule 5 require zero linter warnings in changed files, and every use emits a deprecation warning. CFT_clean already uses `IsAddTorsion` (CFT/Foundations/PNilpotent.lean:189). Added by task port-duality-l01-1 for CFT/Duality/PrimaryComponentExtension.lean."
+  "techdebt": "Not a CFT retirement: Mathlib deprecated alias `AddMonoid.IsTorsion := IsAddTorsion` (`Mathlib/GroupTheory/Torsion.lean:60`, `@[deprecated (since := \"2026-07-01\")]`). Keeping the old spelling emits a deprecation warning, which PORT_STANDARD rule 5 forbids; the two names are the same constant. Handled per TechDebt.md §12 row \"deprecated names\". Added by task port-classformations-l01-2."
  },
  {
   "removed": "(continuousCohomology k H n).obj",
@@ -992,5 +992,19 @@
   "sites": 2,
   "replacement": "continuousCohomology n",
   "techdebt": "cft's own functor `_root_.continuousCohomology (R G) (n) : Action (TopModuleCat R) G ⥤ TopModuleCat R` (port-source `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean`) is retired here in favour of upstream Mathlib's value-level abbrev `continuousCohomology (n : ℕ) (A : TopRep k G) : TopModuleCat k` (`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`, moved upstream by #41144 - TechDebt.md Part I §B 'a missing import file may be a move'; §C12 notes Mathlib keeps `continuousCohomology` as an `abbrev`). This repository's already-ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already speak the Mathlib spelling, so `(continuousCohomology k H n).obj X` becomes `continuousCohomology n X` with no other change to the statement. Added by task port-triviality-l01-1."
+ },
+ {
+  "removed": "Foundations.infResH1",
+  "files": 1,
+  "sites": 1,
+  "replacement": "groupCohomology.H1InfRes",
+  "techdebt": "TechDebt.md §C4 (`infResH1` → `groupCohomology.H1InfRes`) + §7.9: partially qualified references (`Foundations.X`) resolve through the `CFT.` prefix and need their own map key. Added by task port-classformations-l01-2 for CFT/ClassFormations/RelativeInflation.lean."
+ },
+ {
+  "removed": "Foundations.tateCohomology",
+  "files": 1,
+  "sites": 4,
+  "replacement": "tateCohomology",
+  "techdebt": "TechDebt.md §C4 table: `tateCohomology`, `tateCohomologyFunctor` were shadowed Mathlib names — deletion alone repointed every *bare* use, leaving only qualified sites (`Foundations.tateCohomology`), which map to Mathlib's root `tateCohomology` (§7.9, §C4 finding 2). Added by task port-classformations-l01-2."
  }
 ]

@@ -4197,5 +4197,14 @@
    ]
   }
  },
- "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned."
+ "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
+ "CFT.Cup.DiagonalBasis::backward.isDefEq.respectTransparency=false::termIso_conj_d_single": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs `X.X ↑n = (Rep.standardComplex k H).X n` — the `rfl`-lemma `completeStandardComplex.X_ofNat`/`d_ofNat`, i.e. an unfolding of `completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already uses the API lemma `d_ofNat` instead of a bare `rfl`; the remaining seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`: verified to clear this seam (residual becomes Mathlib's `Rep.standardComplex.xIso`) but it needs CFT/Foundations/TateCorRestrictedRelabel.lean cleaned to the standard first — see the `difficult` record in dashboard/definitions.json and task port-cup-l01-1-1.",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ }
 }

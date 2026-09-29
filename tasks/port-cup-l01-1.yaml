@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l01-1
 title: "Port 2 Cup module(s), import level 1, slab 1: Basic, DiagonalBasis"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 2 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,45 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29 (session 1, COMPLETE): both modules ported from `port-source`, green and gate-clean.
+
+  * Retired names: NONE. Neither module referenced a name in tasks/sources/RETIREMENT_MAP.md;
+    both elaborated against this repo's `CFT.Foundations` unchanged. No rc3 idiom fixes needed
+    (the source is already on rc3). No entries added to tasks/sources/retirement_map.json.
+  * `CFT/Cup/Basic.lean`: zero warnings out of the box. Two proofs > 40 lines (`Psi_d` 48,
+    `Phi_homogCup` 45) carry the rule-7 three-questions comment; conclusion in both cases:
+    length is `Fin`-index bookkeeping (`Fin.contractNth` vs `Fin.succAbove`; two
+    `Fin.partialProd` inductions), already isolated in local `have`s that are ForMathlib
+    candidates with a single consumer each — promote them when a second consumer appears
+    (`Psi_cup`). No erw anywhere in either module.
+  * `CFT/Cup/DiagonalBasis.lean`: rule 1 — the source's file-level
+    `attribute [local instance] Fintype.ofFinite` is replaced by
+    `include hfinH in / noncomputable local instance fintypeOfFiniteH : Fintype H :=
+    Fintype.ofFinite H` right after the `variable` line (the section binder was renamed
+    `[hfinH : Finite H]` so it can be `include`d). Every statement of the file mentions
+    `completeStandardComplex k H`, which needs `[Fintype H]`, so an ambient instance derived from
+    `[Finite H]` is unavoidable without changing statements; this spelling is narrower than the
+    attribute (it fires only for this file's `H`, not for every type) and is file-local.
+    Warnings fixed: 2 × `omit [DecidableEq H] in` (phiPosNeg_f_equivariant, phiNegPos_f_equivariant),
+    3 unused simp args dropped, `show` → `change` inside `φneg`.
+  * Tagged `@[implicit_reducible]` (all transparent wrappers; verdicts in
+    dashboard/definitions.json): Basic — cupPrefix, cupCochainFun, cupCochain, IsHomogeneous,
+    homogD, Phi, Psi, homogCup; DiagonalBasis — termEntries, termIso, sigmaLast, phiPosNeg_f,
+    phiNegPos_f, phiNonnegBasis, faceDrop, freeHom. This took the two modules from 12 `ours`
+    seams to 1.
+  * Declared seam (the only one): `CFT.Cup.DiagonalBasis::termIso_conj_d_single`, marker
+    `set_option backward.isDefEq.respectTransparency false in`, annotation key
+    `CFT.Cup.DiagonalBasis::backward.isDefEq.respectTransparency=false::termIso_conj_d_single`
+    (cause construction, needs `CFT.Foundations.completeStandardComplex`). Its `rfl` step was
+    rewritten to use the API lemma `completeStandardComplex.d_ofNat` (kept: cleaner), which is
+    not enough — `d_ofNat` is itself a type-level `rfl` through the wrapper. The
+    `@[implicit_reducible]` tag on `completeStandardComplex` was TRIED and WORKS (residual
+    becomes Mathlib's `Rep.standardComplex.xIso`), but it makes two `rfl`s redundant in the
+    landed CFT/Foundations/TateCorRestrictedRelabel.lean, and editing that module drags its
+    pre-existing rule-1 attribute and 6 hidden `ours` seams into this gate run. Reverted and
+    filed as task `port-cup-l01-1-1`; `difficult` record with the evidence is in
+    dashboard/definitions.json.
+  * Dead end for future sessions: do NOT try to remove the seam from the consumer side of
+    `termIso_conj_d_single` — `rw [d_ofNat]`, `rw [X_ofNat]`, `termIso_ofNat` all inherit the same
+    type-level unfolding; the fix is at the definition.

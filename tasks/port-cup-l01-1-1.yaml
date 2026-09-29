@@ -1,0 +1,41 @@
+schema_version: "1"
+id: port-cup-l01-1-1
+title: "Tag CFT.Foundations.completeStandardComplex @[implicit_reducible] (needs TateCorRestrictedRelabel cleaned first)"
+status: open
+priority: normal
+depends_on: []
+summary: "Land the verified `@[implicit_reducible]` tag on `CFT.Foundations.completeStandardComplex` by first bringing CFT/Foundations/TateCorRestrictedRelabel.lean up to the port standard."
+description: |
+  Filed by `port-cup-l01-1` (Cup/Basic, Cup/DiagonalBasis). `CFT.Foundations.completeStandardComplex`
+  is a transparent wrapper `(completeStandardComplexConnectData k H).chainComplex`, and tagging it
+  `@[implicit_reducible]` is *verified* (in that session) to:
+
+    * remove the last `ours` seam of `CFT.Cup.DiagonalBasis` (`termIso_conj_d_single`: residual
+      becomes Mathlib's `Rep.standardComplex.xIso`, i.e. `upstream`);
+    * keep `CFT.Foundations.CompleteStandardComplex` itself seam-free (seamcheck 8 ok / 0 fail);
+    * keep the whole tree green EXCEPT two now-redundant `rfl`s in
+      `CFT/Foundations/TateCorRestrictedRelabel.lean` (138:2 and 158:2, `No goals to be solved`,
+      in `completeStandardComplexRestrictedRelabelIso_hom_f_negSucc` and `_inv_f_negSucc`);
+      deleting them makes the tree green again.
+
+  It was reverted only because deleting those two lines makes that landed module a `changed file`
+  for `scripts/port-gate.sh`, and the module is not yet at the standard:
+
+    * file-level `attribute [local instance] Fintype.ofFinite` (rule 1) — the fix used in
+      `CFT/Cup/DiagonalBasis.lean` is `include hfinH in noncomputable local instance … : Fintype H
+      := Fintype.ofFinite H` right after the `variable` line;
+    * 6 hidden `ours` seams: `completeStandardComplexRestricted`,
+      `completeStandardComplexRestrictedRelabelIso`, `compatiblePairSubEquiv`,
+      `completeStandardComplexRestricted.augmentation`, `…coaugmentation` (all look like
+      transparent wrappers / iso relabels, so tagging is the likely fix — check their dependents).
+
+  ## Procedure
+  1. Clean `CFT/Foundations/TateCorRestrictedRelabel.lean` to PORT_STANDARD.md (rules 1, 2/3, 5).
+  2. Add `@[implicit_reducible]` to `completeStandardComplex`, delete the two redundant `rfl`s,
+     full `lake build`, `bash scripts/port-gate.sh`.
+  3. Re-verdict `CFT.Foundations.completeStandardComplex` in `dashboard/definitions.json` from
+     `difficult` to `tagged`, and remove the declared-seam marker + annotation from
+     `CFT.Cup.DiagonalBasis::termIso_conj_d_single` (rule 6: an annotation goes when the checker
+     no longer finds the seam).
+notes: |
+  Created 2026-09-29 by task port-cup-l01-1.

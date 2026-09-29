@@ -1,3 +1,246 @@
 {
- "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition."
+ "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition.",
+ "CFT.Cup.cupPrefix": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Was load-bearing for `Phi_homogCup`; the definition is the one-line formula `(List.ofFn fun i => g (Fin.castAdd q i)).prod`, so unfolding it is the intended computation.",
+  "wrapper": "one-line List.prod formula",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.cupCochainFun": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `Phi_homogCup`; a plain pointwise formula `a(..) ⊗ₜ B.ρ (cupPrefix ..) (b ..)` with no structure.",
+  "wrapper": "pointwise tensor formula",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.cupCochain": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `Phi_homogCup`; `LinearMap.mk₂ k (cupCochainFun ..)` with the four bilinearity fields — a bundling wrapper of `cupCochainFun`.",
+  "wrapper": "LinearMap.mk₂ of a known function",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.IsHomogeneous": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `Phi_homogD`, `Psi_Phi`; a Prop-valued abbreviation for the equivariance `∀ τ g, f (τ • g) = A.ρ τ (f g)`, whose only use is to be unfolded by consumers.",
+  "wrapper": "Prop-valued abbreviation for a ∀-statement",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.homogD": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `homogD_comp_homogD`, `Phi_homogD`; a `LinearMap` bundling (`toFun`/`map_add'`/`map_smul'`) of the alternating-sum formula.",
+  "wrapper": "LinearMap.mk of an explicit formula",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.Phi": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `Phi_Psi`, `Psi_Phi`, `Phi_homogD`, `Phi_homogCup`; a `LinearMap` bundling of `fun f g => f (Fin.partialProd g)` (`map_add'`/`map_smul'` are `rfl`).",
+  "wrapper": "LinearMap.mk of a reindexing, structurally rfl",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.Psi": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `isHomogeneous_Psi`, `Phi_Psi`, `Psi_Phi`; a `LinearMap` bundling of `fun y h => A.ρ (h 0) (y ..)`.",
+  "wrapper": "LinearMap.mk of an explicit formula",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.homogCup": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `Phi_homogCup`; a plain pointwise formula `a(front) ⊗ₜ b(back)`.",
+  "wrapper": "pointwise tensor formula",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.termEntries": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `termIso_conj_d_single`; a two-branch match on `Int` returning `n + 1` (non-recursive), whose two `rfl` API lemmas (`termEntries_ofNat`, `termEntries_negSucc`) are exactly these branches.",
+  "wrapper": "non-recursive two-branch match on Int",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.termIso": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `termIso_conj_d_single`; a two-branch relabel `eqToIso (X_ofNat/X_negSucc) ≪≫ xIso/dualStandardComplex_xIso` — an iso relabel in the sense of PORT_STANDARD §5.",
+  "wrapper": "iso relabel (eqToIso ≪≫ known iso), non-recursive",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.sigmaLast": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `phiNegPos_f_equivariant`; a single coordinate projection `σ ⟨q - 1, _⟩`.",
+  "wrapper": "coordinate projection",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.phiPosNeg_f": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `phiPosNeg_f_equivariant`; the `Σ_τ single (…) 1` basis formula itself, which the equivariance proof has to compute with.",
+  "wrapper": "explicit finite-sum formula",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.phiNegPos_f": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `phiNegPos_f_equivariant`; the `Σ_τ single (…) 1` basis formula itself.",
+  "wrapper": "explicit finite-sum formula",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.phiNonnegBasis": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `phiNonnegBasis_smul`; the front/back truncation function on tuples.",
+  "wrapper": "pointwise tuple formula",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.faceDrop": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `termIso_conj_d_single`; `fun j => σ (i.succAbove j)`.",
+  "wrapper": "pointwise tuple formula",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.freeHom": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+    "outcome": "seams on this definition cleared; module and full `lake build` green",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.Basic + CFT.Cup.DiagonalBasis: 0 `ours` seams after tagging (before: 12 failing theorems with CFT.* needs)"
+   }
+  ],
+  "reason": "Load-bearing for `freeHom_hom_single`; `Rep.ofHom ⟨Finsupp.lift A k S f ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap, _⟩` — a bundling of known Mathlib maps.",
+  "wrapper": "Rep.ofHom of a composite of known linear maps",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Foundations.completeStandardComplex": {
+  "verdict": "difficult",
+  "tried": [
+   {
+    "fix": "Consumer route: replace the `rfl` step of `CFT.Cup.termIso_conj_d_single` by the API lemma `completeStandardComplex.d_ofNat` (`rw [completeStandardComplex.d_ofNat]`, then `rfl`).",
+    "outcome": "The rewrite fires and the proof is cleaner (kept in the ported file), but the seam remains: `d_ofNat`'s own statement equates maps whose *types* (`X.X ↑n` vs `(Rep.standardComplex k H).X n`) are equal only by unfolding `completeStandardComplex`, so every consumer that transports along the degreewise identifications inherits the unfolding.",
+    "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.DiagonalBasis after the rewrite: termIso_conj_d_single still FAILs with needs ['CFT.Foundations.completeStandardComplex'] (the other CFT needs — termIso, termEntries, faceDrop — were removed by tagging those)."
+   },
+   {
+    "fix": "`@[implicit_reducible]` on `completeStandardComplex` in CFT/Foundations/CompleteStandardComplex.lean (it is a transparent wrapper: `(completeStandardComplexConnectData k H).chainComplex`).",
+    "outcome": "WORKS for the seam and is the right fix: the residual need of `termIso_conj_d_single` becomes `Rep.standardComplex.xIso` only (Mathlib ⇒ upstream bucket), and `CFT.Foundations.CompleteStandardComplex` itself stays seam-free (seamcheck: 8 ok / 0 fail). But the full build then fails in ONE landed module, CFT/Foundations/TateCorRestrictedRelabel.lean:138:2 and :158:2 `No goals to be solved` (the trailing `rfl` of `completeStandardComplexRestrictedRelabelIso_hom_f_negSucc` / `_inv_f_negSucc` becomes redundant once the wrapper unfolds). Deleting those two `rfl`s makes the whole tree green again — but it turns that landed module into a `changed file` for the gate, and that module carries a file-level `attribute [local instance] Fintype.ofFinite` (rule 1) plus 6 pre-existing hidden `ours` seams (`completeStandardComplexRestricted`, `completeStandardComplexRestrictedRelabelIso`, `compatiblePairSubEquiv`, `completeStandardComplexRestricted.augmentation`, `…coaugmentation`), i.e. a second module's worth of port cleanup. Reverted; filed as task port-cup-l01-1-1.",
+    "evidence": "lake build log .lake/worker-build.log of the tagged tree: `error: CFT/Foundations/TateCorRestrictedRelabel.lean:138:2: No goals to be solved` (+ :158:2), everything else green (2935 jobs); after deleting the two `rfl`s: `Build completed successfully`; seamcheck on CFT.Foundations.TateCorRestrictedRelabel: 6 hidden `ours` seams (listed above)."
+   }
+  ],
+  "reason": "The seam is a type-level `rfl` identification (`X_ofNat`) of the glued complex with its positive half, so consumers cannot route around it with API lemmas; the fix is the `@[implicit_reducible]` tag, which is verified to clear it and to keep the tree green, and is blocked only by the standard-cleanup of one already-landed dependent module (TateCorRestrictedRelabel). Re-verdict to `tagged` when task port-cup-l01-1-1 lands.",
+  "wrapper": "ConnectData.chainComplex of a known ConnectData (tag verified, deferred)",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
+ }
 }

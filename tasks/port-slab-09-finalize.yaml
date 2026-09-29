@@ -1,10 +1,10 @@
 schema_version: "1"
 id: port-slab-09-finalize
-title: "Slab 9 finalize: verify the 59 landed modules as a whole, check the definition ledger (4/100), write the PR report"
+title: "Slab 9 finalize: verify the 61 landed modules as a whole, check the definition ledger (4/100), write the PR report"
 status: open
 priority: high
-depends_on: [port-classformations-l16-1, port-classformations-l16-2, port-classformations-l16-3, port-cup-l16-1, port-profinitecohomology-l16-1, port-profinitecup-l16-1, port-classformations-l17-1, port-classformations-l17-2, port-cup-l17-1, port-profinitecohomology-l17-1, port-profinitecup-l17-1, port-classformations-l18-1, port-cup-l18-1, port-profinitecohomology-l18-1, port-classformations-l19-1, port-classformations-l19-2, port-cup-l19-1, port-profinitecohomology-l19-1]
-summary: "All 18 chunks of slab 9 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 59 modules, check that every declared seam's definitions have verdicts in dashboard/definitions.json, and write tasks/sources/slab-09-report.md for the PR."
+depends_on: [port-classformations-l16-1, port-classformations-l16-2, port-classformations-l16-3, port-classformations-l16-4, port-classformations-l17-1, port-classformations-l17-2, port-classformations-l17-3, port-classformations-l18-1, port-classformations-l19-1, port-classformations-l19-2, port-cup-l16-1, port-cup-l17-1, port-cup-l18-1, port-cup-l19-1, port-profinitecohomology-l16-1, port-profinitecohomology-l17-1, port-profinitecohomology-l18-1, port-profinitecohomology-l19-1, port-profinitecup-l16-1, port-profinitecup-l17-1]
+summary: "All 20 chunks of slab 9 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 61 modules, check that every declared seam's definitions have verdicts in dashboard/definitions.json, and write tasks/sources/slab-09-report.md for the PR."
 description: |
   Do NOT regenerate the dashboard here (single writer: the PR-cutting script does it). Do NOT change Lean unless the slab-level check fails.
   1. `lake build` to a completion marker; `bash scripts/port-gate.sh` must pass (it sees no changed files → checks the build and census).

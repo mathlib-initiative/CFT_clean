@@ -3,7 +3,7 @@ id: port-tatenakayama-l21-1
 title: "Port 2 TateNakayama module(s), import level 21, slab 10: ClassModule, Duality"
 status: open
 priority: default
-depends_on: [port-cup-l19-1, port-cyclic-l20-1]
+depends_on: [port-cup-l19-1, port-cyclic-l20-1, port-foundations-p15-payload]
 summary: "Port 2 module(s) of CFT.TateNakayama from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 10 · chunk `port-tatenakayama-l21-1` · import level 21 (all imports are already in this repository or in chunks this task depends on).

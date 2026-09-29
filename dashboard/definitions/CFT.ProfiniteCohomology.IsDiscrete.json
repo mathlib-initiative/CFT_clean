@@ -1,6 +1,6 @@
 {
  "definition": "CFT.ProfiniteCohomology.IsDiscrete",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
   {
    "fix": "@[implicit_reducible] on the definition in FiniteLayers.lean",
@@ -31,9 +31,14 @@
    "fix": "keep the tags and add the two defining modules to this contribution",
    "outcome": "rejected: `scripts/port-gate.sh` fails rule 5 on both files",
    "evidence": "PORT GATE FAIL: 26 statement(s) differ from port-source — including `- noncomputable abbrev fixedRep (A : Rep k G) (U : Subgroup G) [U.Normal] : Rep k (G ⧸ U)` and `+ @[implicit_reducible] noncomputable def finiteLayerSystem …` in FiniteLayers.lean; and seamcheck on ContinuousCochain reports 10 hidden `ours` fails"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `IsDiscrete` in its defining module CFT/ProfiniteCohomology/FiniteLayers.lean (task port-profinitecohomology-contcochain-api-1), now that `scripts/port_gate_check.py sigdiff` skips the source declaration of a retirement-map key (`fixedRep`) and FiniteLayers.lean can be a changed file",
+   "outcome": "landed: `IsDiscrete A : Prop := ∀ a : A, IsOpen {g | A.ρ g a = a}` is a one-line predicate wrapper, the tag makes every `apply it as a function` step implicit-transparent; the `isDiscrete_iff` API lemma is kept where it is (ModuleColimit.lean) and its two consumers are unchanged, so no module beyond FiniteLayers/ContinuousCochain had to be touched",
+   "evidence": "lake build green (full); seamcheck on FiniteLayers / ContinuousCochain / ModuleColimit / FunctorLimit -> `hidden_needs_ours: 0`; `bash scripts/port-gate.sh` -> GATE PASS"
   }
  ],
- "reason": "`IsDiscrete A : Prop := ∀ a : A, IsOpen {g | A.ρ g a = a}` is a one-line predicate; the seam is the standard 'apply a Prop-valued def as a function' step. The definition lives in the already-landed FiniteLayers.lean, so the tag route is a follow-up there (see tried[0] and child task port-profinitecohomology-contcochain-api-1, now unblocked: `sigdiff` skips the source declaration of a retirement-map key); the API lemma gives every consumer the same step without a transparency concession. [merged 2026-09-29 with the independent record of port-profinitecohomology-l01-3, which reached this definition from CFT.ProfiniteCohomology.FunctorLimit and recorded a `difficult` verdict blocked on task port-profinitecohomology-l01-3-1 (the tags could not enter that contribution's changed-file set). That block is now resolved: this contribution (port-profinitecohomology-contcochain-api) does edit CFT/ProfiniteCohomology/ContinuousCochain.lean, cleared its 11 pre-existing hidden `ours` seams and got the `fixedRep` sigdiff exemption into the retirement map, so the verdict here supersedes the `difficult` one. Its `tried` entries are kept below.]",
- "task": "port-profinitecohomology-l01-5 + port-profinitecohomology-contcochain-api + port-profinitecohomology-l01-3",
- "date": "2026-09-29"
+ "reason": "`IsDiscrete A : Prop := ∀ a : A, IsOpen {g | A.ρ g a = a}` is a one-line predicate; the seam is the standard 'apply a Prop-valued def as a function' step. The definition lives in the already-landed FiniteLayers.lean, so the tag route is a follow-up there (see tried[0] and child task port-profinitecohomology-contcochain-api-1, now unblocked: `sigdiff` skips the source declaration of a retirement-map key); the API lemma gives every consumer the same step without a transparency concession. [merged 2026-09-29 with the independent record of port-profinitecohomology-l01-3, which reached this definition from CFT.ProfiniteCohomology.FunctorLimit and recorded a `difficult` verdict blocked on task port-profinitecohomology-l01-3-1 (the tags could not enter that contribution's changed-file set). That block is now resolved: this contribution (port-profinitecohomology-contcochain-api) does edit CFT/ProfiniteCohomology/ContinuousCochain.lean, cleared its 11 pre-existing hidden `ours` seams and got the `fixedRep` sigdiff exemption into the retirement map, so the verdict here supersedes the `difficult` one. Its `tried` entries are kept below.] [2026-09-30, task port-profinitecohomology-contcochain-api-1: the tag route is now taken — `IsDiscrete` carries `@[implicit_reducible]` in FiniteLayers.lean, so the verdict is `tagged`; `isDiscrete_iff` remains available in ModuleColimit.lean as the `rfl`-API spelling.]",
+ "task": "port-profinitecohomology-l01-5 + port-profinitecohomology-contcochain-api + port-profinitecohomology-l01-3 + port-profinitecohomology-contcochain-api-1",
+ "date": "2026-09-30"
 }

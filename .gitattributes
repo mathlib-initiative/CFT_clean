@@ -1,2 +1,4 @@
 dashboard/definitions.json merge=jsonunion
 dashboard/annotations.json merge=jsonunion
+tasks/sources/retirement_map.json merge=jsonunion
+tasks/sources/*.md merge=union

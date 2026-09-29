@@ -9,6 +9,8 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | `infTransEquiv` | 35 | 435 | `QuotientGroup.quotientQuotientEquivQuotient` | `QuotientGroup.quotientQuotientEquivQuotient` |
 | `map_hom_congr` | 32 | 84 | `groupCohomology.map_congr` | §C8 (binder-order trap: `{φ ψ}` implicit, before `hfg`) |
 | `tateCohomology` | 30 | 120 | ? |  |
+| `map_hom_congr` | 32 | 84 | ? |  |
+| `tateCohomology` | 30 | 120 | `tateCohomology` (Mathlib's, same bare name) | §C4 alias table: the CFT alias was deleted, which repointed every *bare* use; only qualified `CFT.Foundations.tateCohomology` sites need rewriting (port-triviality-l01-1) |
 | `groupHomology_map_hom_congr` | 15 | 31 | ? |  |
 | `cohomology` | 11 | 156 | ? |  |
 | `resFunctor_map_shortExact` | 10 | 32 | ? |  |
@@ -136,6 +138,12 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | `zdualTensorIhom_iso` | 1 | 3 | `ihomTrivialTensorFiniteFree_iso` | `ihomTrivialTensorFiniteFree_iso` |
 | `zdualTensorIhom_iso_hom_hom_toLinearMap` | 1 | 2 | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` |
 | `zdualUnit_iso` | 1 | 15 | `dualUnitIso, dualUnitIso_hom_hom_apply` | `dualUnitIso` (+ `dualUnitIso_hom_hom_apply`) |
+
+## Additions by port tasks
+
+| removed name | downstream files | sites | replacement | TechDebt context |
+|---|---:|---:|---|---|
+| `(continuousCohomology k H n).obj` | 1 | 2 | `continuousCohomology n` | cft's own functor `_root_.continuousCohomology R G n : Action (TopModuleCat R) G ⥤ TopModuleCat R` is retired here in favour of Mathlib's value-level `abbrev continuousCohomology (n) (A : TopRep k G)` (moved upstream by #41144 — Part I §B "a missing import file may be a move"; §C12 on Mathlib keeping it an `abbrev`). This repo's ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already use the Mathlib spelling (port-triviality-l01-1) |
 
 ## Removed names with no downstream code reference
 

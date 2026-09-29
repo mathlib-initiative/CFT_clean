@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.SubmoduleFreePID.leadFamily",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the declaration of leadFamily (transparent wrapper: `Subtype.mk` of known data: `⟨xwit b N i, xwit_mem b N i⟩`, the witness `xwit` with its membership proof attached)",
+   "outcome": "seam removed; `lake build` of the three Triviality modules stays green",
+   "evidence": "the independence/spanning proofs push `leadFamily` through `Submodule.subtype` and then argue about `xwit` via `xwit_coord`/`xwit_below`"
+  }
+ ],
+ "reason": "Transparent wrapper (`Subtype.mk` of known data: `⟨xwit b N i, xwit_mem b N i⟩`, the witness `xwit` with its membership proof attached), so the right fix is at the definition: tagging it lets proofs unfold it at `.implicit` transparency without any declared seam.",
+ "task": "port-triviality-l01-1",
+ "date": "2026-09-29"
+}

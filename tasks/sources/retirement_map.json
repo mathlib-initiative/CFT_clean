@@ -24,8 +24,8 @@
   "removed": "tateCohomology",
   "files": 30,
   "sites": 120,
-  "replacement": "",
-  "techdebt": ""
+  "replacement": "tateCohomology",
+  "techdebt": "TechDebt.md Part III §C4 alias table (line ~2115): `tateCohomology`, `tateCohomologyFunctor` shadowed Mathlib names - deletion alone repointed every bare use; only fully qualified `CFT.Foundations.tateCohomology` sites need rewriting to the bare Mathlib name."
  },
  {
   "removed": "groupHomology_map_hom_congr",
@@ -985,5 +985,12 @@
   "sites": 2,
   "replacement": "IsAddTorsion",
   "techdebt": "Mathlib-side deprecated alias, not a CFT retirement: `Mathlib/GroupTheory/Torsion.lean:60` has `@[deprecated (since := \"2026-07-01\")] alias AddMonoid.IsTorsion := IsAddTorsion` at the pinned Mathlib 8de4fb72, so the two names denote the same predicate and the statement is unchanged. The alias must be repointed because TechDebt.md Part I §12 (warnings) / PORT_STANDARD §3 rule 5 require zero linter warnings in changed files, and every use emits a deprecation warning. CFT_clean already uses `IsAddTorsion` (CFT/Foundations/PNilpotent.lean:189). Added by task port-duality-l01-1 for CFT/Duality/PrimaryComponentExtension.lean."
+ },
+ {
+  "removed": "(continuousCohomology k H n).obj",
+  "files": 1,
+  "sites": 2,
+  "replacement": "continuousCohomology n",
+  "techdebt": "cft's own functor `_root_.continuousCohomology (R G) (n) : Action (TopModuleCat R) G ⥤ TopModuleCat R` (port-source `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean`) is retired here in favour of upstream Mathlib's value-level abbrev `continuousCohomology (n : ℕ) (A : TopRep k G) : TopModuleCat k` (`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`, moved upstream by #41144 - TechDebt.md Part I §B 'a missing import file may be a move'; §C12 notes Mathlib keeps `continuousCohomology` as an `abbrev`). This repository's already-ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already speak the Mathlib spelling, so `(continuousCohomology k H n).obj X` becomes `continuousCohomology n X` with no other change to the statement. Added by task port-triviality-l01-1."
  }
 ]

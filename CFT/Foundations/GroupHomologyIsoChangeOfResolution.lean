@@ -41,6 +41,7 @@ variable {k H : Type u} [CommRing k] [Group H] [DecidableEq H]
 
 /-- The projective-resolution comparison chain map from an arbitrary projective resolution `P`
 of the trivial representation to the bar resolution, obtained by lifting the identity. -/
+@[implicit_reducible]
 noncomputable def resolutionToBar (P : ProjectiveResolution (Rep.trivial k H k)) :
     P.complex ⟶ (barResolution k H).complex :=
   ProjectiveResolution.lift (𝟙 _) P (barResolution k H)
@@ -83,4 +84,44 @@ lemma groupHomologyIso_inv_eq (A : Rep k H) (n : ℕ)
   -- Both sides are identical up to the defeq (barResolution k H).complex = barComplex k H
   -- middle-object seam; close it at default transparency.
 
+omit [DecidableEq H] in
+/-- The comparison `resolutionToBar P` lifts the identity of the trivial representation: it is
+compatible with the augmentations `P.π` and `(barResolution k H).π`. -/
+lemma resolutionToBar_comp_π (P : ProjectiveResolution (Rep.trivial k H k)) :
+    resolutionToBar P ≫ (barResolution k H).π = P.π := by
+  rw [resolutionToBar, ProjectiveResolution.lift_commutes, CategoryTheory.Functor.map_id,
+    Category.comp_id]
+
+omit [DecidableEq H] in
+/-- **Homology-well-definedness of resolution comparisons.**  Two chain maps
+`ℓ₁ ℓ₂ : P.complex ⟶ Q.complex` between projective resolutions of the trivial representation
+that both lift the identity (are compatible with the augmentations) are chain homotopic
+(`ProjectiveResolution.liftHomotopy`), hence induce the same map on homology after applying any
+additive coefficient functor `F` degreewise (`Functor.mapHomotopy` + `Homotopy.homologyMap_eq`).
+
+This is the lever that quotients out the non-canonical `factorThru` choices inside
+`resolutionToBar P`: any explicit, closed-form comparison `ℓ` lifting the identity may replace
+`resolutionToBar P` under `homologyMap (F.map -) n`. -/
+lemma homologyMap_mapHomologicalComplex_eq_of_lifts (F : Rep k H ⥤ ModuleCat.{u} k) [F.Additive]
+    (P Q : ProjectiveResolution (Rep.trivial k H k)) (ℓ₁ ℓ₂ : P.complex ⟶ Q.complex)
+    (h₁ : ℓ₁ ≫ Q.π = P.π) (h₂ : ℓ₂ ≫ Q.π = P.π) (n : ℕ) :
+    HomologicalComplex.homologyMap ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ℓ₁) n
+      = HomologicalComplex.homologyMap ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ℓ₂) n :=
+  Homotopy.homologyMap_eq (F.mapHomotopy
+    (ProjectiveResolution.liftHomotopy (𝟙 _) ℓ₁ ℓ₂
+      (by rw [CategoryTheory.Functor.map_id, Category.comp_id, h₁])
+      (by rw [CategoryTheory.Functor.map_id, Category.comp_id, h₂]))) n
+
+omit [DecidableEq H] in
+/-- Specialization of `homologyMap_mapHomologicalComplex_eq_of_lifts` to the bar-resolution
+comparison `resolutionToBar P`: it may be replaced, under `homologyMap (F.map -) n`, by any
+chain map `ℓ : P.complex ⟶ (barResolution k H).complex` lifting the identity. -/
+lemma homologyMap_map_resolutionToBar_eq (F : Rep k H ⥤ ModuleCat.{u} k) [F.Additive]
+    (P : ProjectiveResolution (Rep.trivial k H k)) (ℓ : P.complex ⟶ (barResolution k H).complex)
+    (hℓ : ℓ ≫ (barResolution k H).π = P.π) (n : ℕ) :
+    HomologicalComplex.homologyMap
+        ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map (resolutionToBar P)) n
+      = HomologicalComplex.homologyMap ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ℓ) n :=
+  homologyMap_mapHomologicalComplex_eq_of_lifts F P (barResolution k H) _ ℓ
+    (resolutionToBar_comp_π P) hℓ n
 end CFT.Foundations

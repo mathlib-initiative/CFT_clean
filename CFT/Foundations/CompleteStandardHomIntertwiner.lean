@@ -5,8 +5,10 @@ Authors: CFT contributors
 -/
 import CFT.Foundations.ShapiroIndIsoFold
 import CFT.Foundations.GroupHomologyIsoChangeOfResolution
+import CFT.Foundations.ResBarComparisonLift
 import CFT.Foundations.ShapiroNaturalityCoreComplete
 import CFT.Foundations.CompleteStandardHomCrossConnectData
+import CFT.Foundations.CoindHomDualityLeafAssembly
 import CFT.Foundations.CompleteStandardHomologyIsoGroupHomologyNaturality
 import CFT.Foundations.HomologyIsoOpRestrictedStandardDuality
 import CFT.Foundations.RestrictedOpHomDualityDegNegTwoPresentation
@@ -44,8 +46,8 @@ into its Mathlib definition `groupHomology.map (id) (indCoindIso).inv 1 ≫
 (groupHomology.indIso …).hom`), stated using only Foundations + Mathlib objects.
 It is the operator-route (`p15-degree-one-anchor-1-4-1`) **morphism-level
 naturality theorem**: revived here from commit `680f05374^` (it had been removed
-as "unused" while the consumer carried the element-level proof — but that consumer
-residual is in fact still a `sorry`, so this intertwiner is on the critical path).
+as "unused" while the consumer carried the element-level proof — the consumer
+residual is now discharged by applying this intertwiner, so it is on the critical path).
 
 Its proof is a **machine-checked lossy reduction**: the `csC` coefficient
 naturality lever `completeStandardHomComplexIsoGroupHomology_naturality` at
@@ -55,7 +57,12 @@ seam (`resComp_comp_homologyIsoOp_eq_crossResolutionBridge`,
 `homologyIsoOp_restricted_std_hom_seam_eq_posResolution`) and cancels the shared
 `groupHomologyIso` change-of-resolution factor, leaving a single strictly-smaller
 obligation: the pure Hom ↔ tensor-coinvariants **generator duality** over the
-positive-part restricted resolution (`sorry -- proof: p15-degree-one-anchor-1-4-1-4`).
+positive-part restricted resolution.  That obligation is now discharged (session 27 of
+`p15-degree-one-anchor-1-4-1-4-1`): the resolution lift is quotiented out by
+homology-well-definedness (`homologyMap_map_resolutionToBar_eq`) against the explicit
+transposed comparison `resBarToBar K`, and the degreewise closed-form leaf is
+`coindHomDualityLeaf` (`CoindHomDualityLeafAssembly.lean`).  The whole intertwiner is
+sorry-free and axiom-clean.
 Built Tate-free on the `C`-side: no `tateCohomologyCoindIso_hom_factors`.
 -/
 
@@ -67,11 +74,15 @@ universe u
 
 -- Route P (p15-finite-refactor-1): hypothesis-binder [Fintype G]->[Finite G];
 -- any enumeration required by a Mathlib API is supplied locally via
--- Fintype.ofFinite (proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
+-- Fintype.ofFinite (proof-irrelevance defeq).  The port standard forbids the file-level
+-- `attribute [local instance] Fintype.ofFinite` this file used to carry (rule 1), so the two
+-- carriers that need an enumeration in the statements below pin the same canonical instance
+-- term as named local instances (they are `instance`s, hence reducible: no transparency seam).
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 variable (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
+
+noncomputable local instance instFintypeOfFiniteIntertwiner {α : Type*} [Finite α] :
+    Fintype α := Fintype.ofFinite α
 
 -- `groupHomology.indIso` (in the statements below) synthesises
 -- `DecidableRel (QuotientGroup.rightRel K)` / `DecidableEq` instances; use the
@@ -107,6 +118,18 @@ lemma coinvariantsTensorResProjectiveResolutionIso_inv_f_one (B : Rep k K) :
     (groupHomology.coinvariantsTensorResProjectiveResolutionIso K B
         (barResolution k G)).inv.f 1
       = Rep.coinvariantsTensorIndHom K.subtype B ((barResolution k G).complex.X 1) := by
+  simp [groupHomology.coinvariantsTensorResProjectiveResolutionIso]
+  rfl
+
+omit [Finite G] [DecidableEq G] [Finite ↥K] [DecidableEq ↥K] in
+/-- Degree-`n` generalization of `coinvariantsTensorResProjectiveResolutionIso_inv_f_one`
+(same proof): the `.inv.f n` component of the `⊗`-coinvariants Shapiro comparison iso over the
+bar resolution is Mathlib's `Rep.coinvariantsTensorIndHom` at the degree-`n` object. -/
+-- blueprint.tex foundations:shapiro (Prop. 1.13) — coinvariants Shapiro comparison component
+lemma coinvariantsTensorResProjectiveResolutionIso_inv_f (B : Rep k K) (n : ℕ) :
+    (groupHomology.coinvariantsTensorResProjectiveResolutionIso K B
+        (barResolution k G)).inv.f n
+      = Rep.coinvariantsTensorIndHom K.subtype B ((barResolution k G).complex.X n) := by
   simp [groupHomology.coinvariantsTensorResProjectiveResolutionIso]
   rfl
 
@@ -187,12 +210,13 @@ Hom ↔ tensor-coinvariants duality *intertwiner*
 residual `..._residual` below are restored from commit `680f05374^` (where they had
 been dropped as "unused").  They are back on the critical path: the
 ProfiniteCohomology consumer `indCoind_coeff_alignment_pos_deg_one_inner_module`
-still carries an open `sorry`, and this intertwiner is the operator-route
-morphism-level naturality theorem meant to discharge it.  The revived proof is a
+is discharged by applying this intertwiner, the operator-route
+morphism-level naturality theorem.  The revived proof is a
 genuine machine-checked lossy reduction (factor `a` eliminated via the `csC`
 naturality lever; seam + `groupHomologyIso` cancelled in `..._residual`), bottoming
-out in the single strictly-smaller Hom ↔ tensor-coinvariants generator duality
-`sorry -- proof: p15-degree-one-anchor-1-4-1-4`.
+out in the single strictly-smaller Hom ↔ tensor-coinvariants generator duality,
+which is discharged degreewise by `coindHomDualityLeaf`
+(`CoindHomDualityLeafAssembly.lean`; `p15-degree-one-anchor-1-4-1-4-1`, session 27).
 -/
 
 -- Transparency lever (task `p15-degree-one-anchor-1-4-1-4`, session 5): the residual is
@@ -437,6 +461,11 @@ theorem crossResolutionBridge_homologyIsoNeg_bridge (hm : (-2 : ℤ) = -(1 + 1 :
   simp
 
 -- The Step-5 `rw`/`refine` unification runs `isDefEq` against the giant `Coind C` object.
+set_option maxHeartbeats 800000 in
+-- `maxHeartbeats 800000`: measured on the final text — the `obtain` that names the explicit
+-- comparison `ℓ` elaborates the giant `Coind C = coind K.subtype (res K.subtype A)` carrier
+-- inside `crossConnectFK`; a genuine `whnf` cost, not a loop.  Compiles at 800000, fails at
+-- 500000 (`whnf` timeout at the `obtain`).
 set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
 /-- **Hom ↔ tensor duality core (residual after eliminating factor `a`).**
@@ -768,8 +797,8 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- reconciles the `barComplex`/`barResolution.complex` presentation seam by `isDefEq` in a clean
   -- context (≤800000 hb, ~3s).  BLOCKER (this session): applying that lemma HERE via `rw`/`conv rw`
   -- (motive focused on the block) `whnf`-times-out at 800000 hb.  Diagnosis: the file's
-  -- `attribute [local instance] Fintype.ofFinite` (line ~69) drives a divergent reduction on the
-  -- giant coinvariants object when `rw` reconciles the block's boundary defeq
+  -- local `Fintype.ofFinite` instance (`instFintypeOfFiniteIntertwiner`) drives a divergent
+  -- reduction on the giant coinvariants object when `rw` reconciles the block's boundary defeq
   -- (`homology (inhomogeneousChains (ind C))` ↔ `groupHomology (ind C)` domain, and the internal
   -- `barComplex`/`barResolution.complex` seam) — ELABORATION.md anti-pattern C.  So the fold is
   -- correct and reusable but cannot be wired in under the ambient `Fintype.ofFinite` instance.
@@ -933,7 +962,80 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- `Rep.coinvariantsTensorIndHom_mk_tmul_indVMk` (Induced.lean:205) ↔ `resCompletionRcyInvG_f`/
   -- `Rep.resCoindHomEquiv` (CompleteResolutionTateBridgeCoind.lean:68), reindexed by
   -- `CFT.Foundations.resFreeIso` (RestrictedFree.lean:181, readoff :191-192).
-  sorry -- proof: p15-degree-one-anchor-1-4-1-4-1
+  -- Session 21 (post-bump; operator CHECKPOINT-MODE): quotient the non-canonical resolution
+  -- lift OUT of the residual by homology-well-definedness.  Any chain map
+  -- `ℓ : P.complex ⟶ (barResolution k K).complex` lifting the identity is chain-homotopic to
+  -- `resolutionToBar P` (`ProjectiveResolution.liftHomotopy`), so `F.map ℓ` and
+  -- `F.map (resolutionToBar P)` induce the SAME homology map (`homologyMap_map_resolutionToBar_eq`,
+  -- `GroupHomologyIsoChangeOfResolution.lean`; `Functor.mapHomotopy` + `Homotopy.homologyMap_eq`).
+  -- NB this is NOT the S18 dead end: S18 sought a homotopy `φ_L ≃ φ_R` over the shared source
+  -- `dualStandardComplexHomComplex (Coind C)` (not a projective resolution; over-strengthening).
+  -- Here the homotopy lives between two comparisons `P.complex ⟶ bar_K` of projective resolutions
+  -- of the trivial `K`-module, where `liftHomotopy` applies and equality-on-homology is EXACTLY
+  -- what it yields.  The residual therefore reduces to the CLOSED-FORM (lift-free) obligation:
+  -- exhibit an explicit comparison `ℓ` lifting the identity whose coefficient image `F.map ℓ`,
+  -- conjugated by the closed-form transports `α` (ind/tensor Shapiro side, 4 iso factors) and
+  -- `β = (inhomogeneousChainsIso C).inv`, equals `φ_R = crossConnectFK ≫ (chainsDualHomIso C).inv`
+  -- as CHAIN MAPS.  Mathematically `ℓ` is the `k`-dual of the negative half of the explicit
+  -- complete-standard comparison `g : cs_K → res cs_G` reindexed through the standard/bar
+  -- diagonal isos; existence is forced by naturality of `α⁻¹ ≫ φ_R ≫ β⁻¹` in `C : Rep k K`
+  -- (Yoneda on `(free_K S ⊗ -)_K ≅ Hom_K(free_K S ^∨, -)`), and the degree-`0` normalization
+  -- (`ℓ ≫ π = π`) is the degree-`0` Shapiro compatibility `(Coind C)_G ≅ C_K ≅ (Ind C)_G`.
+  -- The generator transcription (`coinvariantsTensorIndHom_mk_tmul_indVMk` ↔
+  -- `resCompletionRcyInvG_f`/`resCoindHomEquiv` via `resIndAdjunction_homEquiv_apply`, reindexed
+  -- by `resFreeIso`) now targets a degreewise identity between closed-form maps, checkable by
+  -- `hom_ext` + generator `ext` in every degree, never touching `ProjectiveResolution.lift`.
+  obtain ⟨ℓ, hℓ, hφ⟩ : ∃ ℓ : ((resFunctor K.subtype).mapProjectiveResolution
+        (barResolution k G)).complex ⟶ (barResolution k ↥K).complex,
+      ℓ ≫ (barResolution k ↥K).π
+          = ((resFunctor K.subtype).mapProjectiveResolution (barResolution k G)).π ∧
+      crossConnectFK A K ≫ (inhomogeneousChainsDualHomIso (Rep.res K.subtype A)).inv
+        = (((((inhomogeneousChainsDualHomIso (coind K.subtype (Rep.res K.subtype A))).inv ≫
+                groupHomology.chainsMap (MonoidHom.id G) (Rep.res K.subtype A).indCoindIso.inv) ≫
+              (groupHomology.inhomogeneousChainsIso
+                  (Rep.ind K.subtype (Rep.res K.subtype A))).hom) ≫
+            (groupHomology.coinvariantsTensorResProjectiveResolutionIso K (Rep.res K.subtype A)
+                (barResolution k G)).inv) ≫
+          (((coinvariantsTensor k ↥K).obj (Rep.res K.subtype A)).mapHomologicalComplex
+            (ComplexShape.down ℕ)).map ℓ) ≫
+        (groupHomology.inhomogeneousChainsIso (Rep.res K.subtype A)).inv := by
+    -- Session 24 (operator CHECKPOINT-MODE): the comparison `ℓ` is now EXPLICIT.  It is the
+    -- degreewise `k`-linear transpose of the negative half of the complete-standard comparison
+    -- `g = barCmpLift K` (`resBarToBar K`, `ResBarComparisonTranspose.lean`, route step (1)),
+    -- and it lifts the identity (`resBarToBar_comp_π`, `ResBarComparisonLift.lean`, route
+    -- step (2): the dual of the coaugmentation square `barCmpNegOne_coaug_square`).  Only the
+    -- closed-form chain-map identity (route step (3b) + assembly via
+    -- `freeTensorHomDuality_naturality` and `kLinearDualFunctor_map_resBarToBarComponent`) remains.
+    refine ⟨resBarToBar K, resBarToBar_comp_π K, ?_⟩
+    -- Chain-map equality is degreewise (`HomologicalComplex.hom_ext` is an iff — this is NOT the
+    -- S14 defect, which peeled an epi off the right at the homology level).  Descend to degree
+    -- `n` and read off every closed-form component (`crossConnectFK_f`,
+    -- `inhomogeneousChainsDualHomIso_inv_f`, `inhomogeneousChainsIso_{inv,hom}_f`,
+    -- `coinvariantsTensorResProjectiveResolutionIso_inv_f`).  REMAINING LEAF (degree `n`,
+    -- byte-verified via `trace_state`, S24):
+    --   (crossConnectCochainMap A K).f (Int.negSucc n) ≫ (dualHomChainsXIso C n).hom
+    --     = (dualHomChainsXIso (coind C) n).hom
+    --       ≫ (chainsMap (MonoidHom.id G) C.indCoindIso.inv).f n
+    --       ≫ ((ind C).coinvariantsTensorFreeLEquiv (Fin n → G)).toModuleIso.inv
+    --       ≫ coinvariantsTensorIndHom K.subtype C ((barResolution k G).complex.X n)
+    --       ≫ ((coinvariantsTensor k K).obj C).map (resBarToBarComponent K n)
+    --       ≫ (C.coinvariantsTensorFreeLEquiv (Fin n → K)).toModuleIso.hom
+    -- (all closed-form; `g` enters only through `resBarToBarComponent`, whose dual is
+    -- `resBarDualComparison` by `kLinearDualFunctor_map_resBarToBarComponent`).
+    -- Session 27: that leaf is `coindHomDualityLeaf` (`CoindHomDualityLeafAssembly.lean`):
+    -- both Tate dualities opened through the finite free tensor–Hom duality, the transposed
+    -- comparison pushed through it (`freeTensorHomDuality_naturality`), the ind/tensor chain on
+    -- `free_G (Fin n → G)` recognised as the coind Hom-duality component
+    -- (`coindHomDuality_eq_tensorIndTransport`), and naturality of `resCoindYonedaIso` in the
+    -- `G`-module closing both sides onto `rcy ≫ Hom(g_{-(n+1)}, C) ≫ Hom((isoStd⁻¹)^∨, C)`.
+    refine HomologicalComplex.hom_ext _ _ (fun n => ?_)
+    simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f, resBarToBar_f,
+      crossConnectFK_f, inhomogeneousChainsDualHomIso_inv_f, inhomogeneousChainsIso_inv_f,
+      inhomogeneousChainsIso_hom_f, coinvariantsTensorResProjectiveResolutionIso_inv_f]
+    exact coindHomDualityLeaf A K n
+  rw [hφ]
+  simp only [HomologicalComplex.homologyMap_comp]
+  rw [homologyMap_map_resolutionToBar_eq _ _ ℓ hℓ]
 
 open scoped Classical in
 /-- **The ℤ Hom ↔ tensor-coinvariants duality intertwiner (item ii).**

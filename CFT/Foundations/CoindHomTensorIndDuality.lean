@@ -1,0 +1,309 @@
+/-
+Copyright (c) 2024 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.Foundations.CompleteResolutionTateBridgeCoind
+import CFT.Foundations.FreeTensorHomDualityNaturality
+import CFT.Foundations.RestrictedFree
+import Mathlib.RepresentationTheory.FiniteIndex
+
+/-!
+# Foundations: the coind Hom-duality vs. the ind/tensor-coinvariants Shapiro transport on a
+# finite free `G`-module
+
+blueprint.tex `foundations:shapiro` (Prop. 1.13), `foundations:restr-complete` (Lemma 1.19).
+
+Let `K ≤ G` be a subgroup of a finite group, `C : Rep k K`, and `α` a finite type.  There are two
+ways to pass from `Hom_G((free_G α)^∨, Coind C)` to `Hom_K(res (free_G α)^∨, C)`:
+
+* the **coind Hom-duality** `resCoindYonedaIso C` (the `Res ⊣ Coind` hom-adjunction,
+  `Rep.resCoindHomEquiv.symm`), degreewise;
+* the **ind/tensor-coinvariants Shapiro transport**: invert the tensor–Hom self-duality
+  `freeTensorHomDualityIso (Coind C) α`, read off `(Coind C ⊗ free_G α)_G ≃ α →₀ Coind C`
+  (`Rep.coinvariantsTensorFreeLEquiv`), apply `indCoindIso.inv : Coind C ≅ Ind C` pointwise, go
+  back to `(Ind C ⊗ free_G α)_G`, apply Mathlib's `Rep.coinvariantsTensorIndHom` to land in
+  `(C ⊗ res free_G α)_K`, reindex the restricted free module along `resFreeIso` to
+  `free_K (α × K\G)`,
+  apply the `K`-side tensor–Hom self-duality, and pull back along `(resFreeIso.inv)^∨`.
+
+`coindHomDuality_eq_tensorIndTransport` proves that these agree (a generator computation:
+both send `⟦c ⊗ e_{(i,g)}⟧` to `e_{(j,g')}^* ↦ δ_{ij} c(g' g⁻¹)`).  It is the generic,
+standard-complex-free core of the degree-`n` chains leaf of
+`completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual`
+(`CompleteStandardHomIntertwiner.lean`, task `p15-degree-one-anchor-1-4-1-4-1`, route step
+(3b)(iii)): with `α := Fin n → G` it is exactly what remains after the `K`-side generator check
+`dualHomChainsXIso_hom_eq_freeTensorHomDuality` (`DualHomChainsFreeDuality.lean`) and the
+naturality of `resCoindYonedaIso` in the `G`-module are applied.
+-/
+
+open CategoryTheory Opposite Finsupp
+
+universe u
+
+namespace CFT.Foundations
+
+open Rep
+
+variable {k G : Type u} [CommRing k] [Group G]
+
+section ResFreeInv
+
+variable (H : Subgroup G)
+  (rep : Quotient (QuotientGroup.rightRel H) → G)
+  (hrep : ∀ q, Quotient.mk _ (rep q) = q)
+variable (k) (α : Type u)
+include hrep
+
+/-- The right coset of `s * rep q` is `q` for `s ∈ H`. -/
+lemma mk_coe_mul_rep (q : Quotient (QuotientGroup.rightRel H)) (s : H) :
+    Quotient.mk (QuotientGroup.rightRel H) ((s : G) * rep q) = q := by
+  have h : Quotient.mk (QuotientGroup.rightRel H) ((s : G) * rep q)
+      = Quotient.mk (QuotientGroup.rightRel H) (rep q) := by
+    refine Quotient.sound (QuotientGroup.rightRel_apply.mpr ?_)
+    rw [mul_inv_rev, ← mul_assoc, mul_inv_cancel, one_mul]
+    exact H.inv_mem s.2
+  rw [h, hrep q]
+
+/-- `resFreeIso.inv` on a `k[H]`-basis element: `e_{(a,q),s} ↦ e_{(a, s · rep q)}`. -/
+lemma resFreeIso_inv_single (a : α) (q : Quotient (QuotientGroup.rightRel H)) (s : H) :
+    (resFreeIso k H rep hrep α).inv.hom (single (a, q) (MonoidAlgebra.single s 1))
+      = single a (MonoidAlgebra.single ((s : G) * rep q) 1) := by
+  have h1 : (single (a, q) (MonoidAlgebra.single s 1) :
+        α × Quotient (QuotientGroup.rightRel H) →₀ MonoidAlgebra k H)
+      = (Rep.free k H (α × Quotient (QuotientGroup.rightRel H))).ρ s
+          ((resFreeIso k H rep hrep α).hom.hom (single a (MonoidAlgebra.single (rep q) 1))) := by
+    rw [resFreeIso_hom_single]
+    change _ = Representation.free k H _ s (single (a, q) (MonoidAlgebra.single 1 1))
+    rw [Representation.free_single_single, mul_one]
+  rw [h1, ← Rep.hom_comm_apply]
+  have h2 := congrArg (fun f => f.hom ((Rep.res H.subtype (Rep.free k G α)).ρ s
+    (single a (MonoidAlgebra.single (rep q) 1)))) (Iso.hom_inv_id (resFreeIso k H rep hrep α))
+  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, Rep.hom_id,
+    Representation.IntertwiningMap.id_apply] at h2
+  rw [h2, res_free_rho_single]
+
+open scoped Classical in
+/-- The dual-basis functional `e_{(j,g')}^*` of `free k G α`, precomposed with `resFreeIso.inv`,
+is the dual-basis functional `e_{((j,⟦g'⟧), g' · rep⟦g'⟧⁻¹)}^*` of `free k H (α × H\G)`. -/
+lemma toDual_comp_resFreeIso_inv [Finite α] [DecidableEq α] [DecidableEq G] [DecidableEq H]
+    [Finite G] (j : α) (g' : G) :
+    (freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')) ∘ₗ
+        (resFreeIso k H rep hrep α).inv.hom.toLinearMap
+      = (freeBasis (k := k) (G := H) (α × Quotient (QuotientGroup.rightRel H))).toDual
+          (freeBasis _ ((j, Quotient.mk _ g'),
+            ⟨g' * (rep (Quotient.mk _ g'))⁻¹, resFree_mem H rep hrep g'⟩)) := by
+  refine Finsupp.lhom_ext' fun a => MonoidAlgebra.lhom_ext' fun s => LinearMap.ext_ring ?_
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, MonoidAlgebra.lsingle_apply,
+    Representation.IntertwiningMap.toLinearMap_apply]
+  rw [resFreeIso_inv_single, freeBasis_apply, freeBasis_apply, toDual_freeBasis_single,
+    toDual_freeBasis_single]
+  obtain ⟨a, q⟩ := a
+  simp only [Prod.mk.injEq]
+  congr 1
+  apply propext
+  constructor
+  · rintro ⟨rfl, rfl⟩
+    have hq : Quotient.mk (QuotientGroup.rightRel H) ((s : G) * rep q) = q :=
+      mk_coe_mul_rep H rep hrep q s
+    refine ⟨⟨rfl, hq⟩, Subtype.ext ?_⟩
+    simp only [hq, mul_inv_cancel_right]
+  · rintro ⟨⟨rfl, rfl⟩, rfl⟩
+    refine ⟨rfl, ?_⟩
+    simp only [inv_mul_cancel_right]
+
+end ResFreeInv
+
+section Main
+
+variable [Finite G] [DecidableEq G]
+variable (K : Subgroup G) [DecidableEq ↥K] (C : Rep.{u} k ↥K)
+variable (α : Type u) [Finite α] [DecidableEq α]
+
+-- The coset sums of the coinduced/induced comparison need `Fintype` on the right-coset
+-- quotient (it occurs in the statements below, not only in their proofs).  The source module
+-- got it from a file-level `attribute [local instance] Fintype.ofFinite`, which the port
+-- standard forbids (rule 1); pin the same canonical instance term as a named local instance
+-- so every statement in this file and its consumers uses one instance.
+noncomputable local instance instFintypeRightRelQuotient :
+    Fintype (Quotient (QuotientGroup.rightRel K)) := Fintype.ofFinite _
+
+open scoped Classical in
+/-- **Ind/tensor-coinvariants Shapiro transport on a finite free `G`-module**, from the coind
+Hom side `Hom_G((free_G α)^∨, Coind C)` to the `K`-Hom side `Hom_K(res (free_G α)^∨, C)`:
+`T_G⁻¹ ≫ cTFLE(Coind C) ≫ mapRange(indCoindIso⁻¹) ≫ cTFLE(Ind C)⁻¹ ≫ coinvariantsTensorIndHom
+≫ (C ⊗ resFreeIso)_K ≫ T_K ≫ Hom_K((resFreeIso⁻¹)^∨, C)`. -/
+noncomputable def tensorIndTransport :
+    ((linearYoneda k (Rep k G)).obj (Rep.coind K.subtype C)).obj
+        (op ((kLinearDualFunctor k G).obj (op (Rep.free k G α)))) ⟶
+      ((linearYoneda k (Rep k ↥K)).obj C).obj
+        (op ((Rep.resFunctor K.subtype).obj
+          ((kLinearDualFunctor k G).obj (op (Rep.free k G α))))) :=
+  (freeTensorHomDualityIso (Rep.coind K.subtype C) α).inv
+    ≫ ((Rep.coind K.subtype C).coinvariantsTensorFreeLEquiv α).toModuleIso.hom
+    ≫ ModuleCat.ofHom (Finsupp.mapRange.linearMap C.indCoindIso.inv.hom.toLinearMap)
+    ≫ ((Rep.ind K.subtype C).coinvariantsTensorFreeLEquiv α).toModuleIso.inv
+    ≫ Rep.coinvariantsTensorIndHom K.subtype C (Rep.free k G α)
+    ≫ ((coinvariantsTensor k ↥K).obj C).map
+        (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).hom
+    ≫ (freeTensorHomDualityIso C (α × Quotient (QuotientGroup.rightRel K))).hom
+    ≫ ((linearYoneda k (Rep k ↥K)).obj C).map
+        ((kLinearDualFunctor k ↥K).map
+          (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv.op).op
+
+/-- `Rep.coinvariantsTensorFreeLEquiv` on a generator (equivalence-applied form of
+`Rep.coinvariantsTensorFreeToFinsupp_mk_tmul_single`). -/
+lemma coinvariantsTensorFreeLEquiv_mk_tmul_single {H : Type u} [Group H] (A : Rep k H)
+    {β : Type u} [DecidableEq β] (x : A) (i : β) (h : H) (r : k) :
+    (A.coinvariantsTensorFreeLEquiv β)
+        (Representation.Coinvariants.mk _ (x ⊗ₜ single i (MonoidAlgebra.single h r)))
+      = single i (r • A.ρ h⁻¹ x) :=
+  coinvariantsTensorFreeToFinsupp_mk_tmul_single (A := A) x i h r
+
+/-- `Rep.coinvariantsTensorFreeLEquiv.symm` on `single i x` (equivalence-applied form of
+`Rep.finsuppToCoinvariantsTensorFree_single`). -/
+lemma coinvariantsTensorFreeLEquiv_symm_single {H : Type u} [Group H] (A : Rep k H)
+    {β : Type u} [DecidableEq β] (i : β) (x : A) :
+    (A.coinvariantsTensorFreeLEquiv β).symm (single i x)
+      = Representation.Coinvariants.mk _ (x ⊗ₜ single i (MonoidAlgebra.single (1 : H) (1 : k))) :=
+  finsuppToCoinvariantsTensorFree_single i x
+
+/-- `Quotient.liftOn` evaluated via the canonical representative `Quotient.out`. -/
+lemma quotient_liftOn_eq_out {A : Sort*} {β : Sort*} {s : Setoid A} (q : Quotient s) (f : A → β)
+    (h : ∀ a b, a ≈ b → f a = f b) : Quotient.liftOn q f h = f (Quotient.out q) := by
+  conv_lhs => rw [← Quotient.out_eq q]
+  rfl
+
+omit [DecidableEq G] [DecidableEq ↥K] [Finite α] in
+open scoped Classical in
+/-- The ind/tensor-coinvariants chain `cTFLE(Coind C) ≫ mapRange(indCoindIso⁻¹) ≫ cTFLE(Ind C)⁻¹
+≫ coinvariantsTensorIndHom ≫ (C ⊗ resFreeIso)_K` on a generator `⟦c ⊗ e_{(i,g)}⟧`: a sum over the
+right cosets `q ∈ K\G`, `∑_q ⟦c(rep q · g⁻¹) ⊗ e_{(i,q),1}⟧` (the coset sum of `coindToInd`). -/
+lemma tensorIndChain_mk_tmul_single (c : coind K.subtype C) (i : α) (g : G) :
+    (((coinvariantsTensor k ↥K).obj C).map
+        (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).hom).hom
+      ((coinvariantsTensorIndHom K.subtype C (free k G α)).hom
+        (((Rep.ind K.subtype C).coinvariantsTensorFreeLEquiv α).symm
+          (Finsupp.mapRange.linearMap C.indCoindIso.inv.hom.toLinearMap
+            (((coind K.subtype C).coinvariantsTensorFreeLEquiv α)
+              (Representation.Coinvariants.mk _ (c ⊗ₜ single i (MonoidAlgebra.single g 1)))))))
+    = ∑ q : Quotient (QuotientGroup.rightRel K),
+        Representation.Coinvariants.mk _
+          (c.1 (Quotient.out q * g⁻¹) ⊗ₜ
+            single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))) := by
+  rw [coinvariantsTensorFreeLEquiv_mk_tmul_single, one_smul,
+    Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single]
+  rw [show (C.indCoindIso.inv.hom.toLinearMap) ((coind K.subtype C).ρ g⁻¹ c)
+      = C.coindToInd ((coind K.subtype C).ρ g⁻¹ c) from rfl]
+  rw [coindToInd_apply, Finsupp.single_finsetSum, map_sum, map_sum, map_sum]
+  refine Finset.sum_congr (by congr; exact Subsingleton.elim _ _) fun q _ => ?_
+  rw [quotient_liftOn_eq_out, coinvariantsTensorFreeLEquiv_symm_single]
+  have h1 := coinvariantsTensorIndHom_mk_tmul_indVMk K.subtype (A := C) (B := free k G α)
+    (Quotient.out q) (((coind K.subtype C).ρ g⁻¹ c).1 (Quotient.out q))
+    (single i (MonoidAlgebra.single (1 : G) (1 : k)))
+  erw [h1]
+  rw [coinvariantsTensorMk_apply]
+  erw [coinvariantsTensor_map_mk_tmul]
+  change Representation.Coinvariants.mk _ (c.1 (Quotient.out q * g⁻¹) ⊗ₜ
+    (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).hom.hom
+      (Representation.free k G α (Quotient.out q) (single i (MonoidAlgebra.single 1 1)))) = _
+  rw [Representation.free_single_single, mul_one, resFreeIso_hom_single]
+  rfl
+
+
+open scoped Classical in
+/-- **The coind Hom-duality agrees with the ind/tensor-coinvariants Shapiro transport** on a
+finite free `G`-module (route step (3b)(iii)).  Both sides send `⟦c ⊗ e_{(i,g)}⟧` to the `K`-map
+`e_{(j,g')}^* ↦ δ_{ij} c(g' g⁻¹)`: on the left by `resCoindHomEquiv.symm` (evaluate the coinduced
+function at `1`); on the right the coset sum of `tensorIndChain_mk_tmul_single` collapses at
+`q = ⟦g'⟧` after the dual-basis identity `toDual_comp_resFreeIso_inv`, and the coinduction
+property `c (s * t) = ρ_C(s) (c t)` (`s = g' · rep⟦g'⟧⁻¹ ∈ K`) reassembles `c(g' g⁻¹)`. -/
+theorem coindHomDuality_eq_tensorIndTransport :
+    (resCoindYonedaIso C).inv.app (op ((kLinearDualFunctor k G).obj (op (Rep.free k G α))))
+      = tensorIndTransport K C α := by
+  rw [← cancel_epi (freeTensorHomDualityIso (coind K.subtype C) α).hom, tensorIndTransport,
+    Iso.hom_inv_id_assoc]
+  refine coinvariantsTensor_hom_ext ?_
+  refine LinearMap.ext fun c => Finsupp.lhom_ext' fun i => MonoidAlgebra.lhom_ext' fun g =>
+    LinearMap.ext_ring ?_
+  simp only [LinearMap.compr₂_apply, LinearMap.comp_apply, Finsupp.lsingle_apply,
+    MonoidAlgebra.lsingle_apply, ModuleCat.hom_comp, freeTensorHomDualityIso,
+    LinearEquiv.toModuleIso_hom, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
+    LinearEquiv.coe_coe]
+  erw [tensorIndChain_mk_tmul_single K C α c i g]
+  simp only [map_sum]
+  change (resCoindHomEquiv.{u,u,u,u} K.subtype ((ihom (free k G α)).obj (Rep.trivial k G k)) C).symm
+      (freeTensorHomDualityEquiv (coind K.subtype C) α
+        (Representation.Coinvariants.mk _ (c ⊗ₜ single i (MonoidAlgebra.single g 1))))
+    = ∑ q : Quotient (QuotientGroup.rightRel K),
+        (kLinearDualFunctor k ↥K).map
+            (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv.op
+          ≫ freeTensorHomDualityEquiv C _
+            (Representation.Coinvariants.mk _
+              (c.1 (Quotient.out q * g⁻¹) ⊗ₜ single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))))
+  refine Rep.hom_ext ?_
+  erw [Rep.sum_hom]
+  refine Representation.IntertwiningMap.ext
+    ((freeBasis (k := k) (G := G) α).dualBasis.ext fun j => ?_)
+  erw [Module.Basis.dualBasis, Module.Basis.map_apply, Module.Basis.toDualEquiv_apply]
+  erw [Representation.IntertwiningMap.sum_apply]
+  obtain ⟨j, g'⟩ := j
+  have hL : (Hom.hom ((resCoindHomEquiv.{u, u, u, u} K.subtype
+        ((ihom (free k G α)).obj (Rep.trivial k G k)) C).symm
+        ((freeTensorHomDualityEquiv (coind K.subtype C) α)
+          (Representation.Coinvariants.mk _
+            (c ⊗ₜ single i (MonoidAlgebra.single g 1)))))).toLinearMap
+      ((freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')))
+      = (((freeTensorHomDualityEquiv (coind K.subtype C) α)
+          (Representation.Coinvariants.mk _ (c ⊗ₜ single i (MonoidAlgebra.single g 1)))).hom
+            ((freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')))).1 1 := rfl
+  erw [hL, freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual]
+  have hR : ∀ q : Quotient (QuotientGroup.rightRel K),
+      (Hom.hom ((kLinearDualFunctor k ↥K).map
+            (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv.op ≫
+            (freeTensorHomDualityEquiv C (α × Quotient (QuotientGroup.rightRel K)))
+              (Representation.Coinvariants.mk _
+                (c.1 (Quotient.out q * g⁻¹) ⊗ₜ
+                  single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))))))
+        ((freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')))
+      = ((freeTensorHomDualityEquiv C (α × Quotient (QuotientGroup.rightRel K)))
+              (Representation.Coinvariants.mk _
+                (c.1 (Quotient.out q * g⁻¹) ⊗ₜ
+                  single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))))).hom
+          ((freeBasis (k := k) (G := ↥K) (α × Quotient (QuotientGroup.rightRel K))).toDual
+            (freeBasis _ ((j, Quotient.mk _ g'),
+              ⟨g' * (Quotient.out (Quotient.mk _ g'))⁻¹,
+                resFree_mem K Quotient.out (fun q => Quotient.out_eq q) g'⟩))) := by
+    intro q
+    erw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+    congr 1
+    have e : ((kLinearDualFunctor k ↥K).map
+          (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv.op).hom.toLinearMap
+          ((freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')))
+        = (freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g'))
+            ∘ₗ (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv.hom.toLinearMap :=
+      ihomPrecomp_hom (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv
+        (Rep.trivial k ↥K k) _
+    exact e.trans (toDual_comp_resFreeIso_inv k K Quotient.out (fun q => Quotient.out_eq q) α j g')
+  erw [Finset.sum_congr rfl (fun q _ => hR q)]
+  have hT := fun q : Quotient (QuotientGroup.rightRel K) =>
+    freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual C
+      (α × Quotient (QuotientGroup.rightRel K))
+      (c.1 (Quotient.out q * g⁻¹)) (i, q)
+      (1 : ↥K) (1 : k) ((j, Quotient.mk _ g'),
+        ⟨g' * (Quotient.out (Quotient.mk _ g'))⁻¹,
+          resFree_mem K Quotient.out (fun q => Quotient.out_eq q) g'⟩)
+  erw [Finset.sum_congr rfl (fun q _ => hT q)]
+  simp only [one_smul, inv_one, map_one, Module.End.one_apply, Prod.mk.injEq]
+  by_cases hj : j = i
+  · subst hj
+    simp only [true_and, ite_true, Finset.sum_ite_eq, Finset.mem_univ]
+    change c.1 (1 * g' * g⁻¹) = _
+    rw [← c.2 ⟨g' * (Quotient.out (Quotient.mk _ g'))⁻¹, _⟩, one_mul]
+    simp only [Subgroup.coe_subtype, mul_assoc, inv_mul_cancel_left]
+  · rw [ite_eq_right hj, Finset.sum_eq_zero fun q _ => ite_eq_right fun h => hj h.1]
+    rfl
+
+end Main
+
+end CFT.Foundations

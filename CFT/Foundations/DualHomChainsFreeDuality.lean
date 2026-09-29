@@ -53,6 +53,8 @@ lemma eq_iff_ratios_eq (g g' : Fin (n + 1) → H) :
   · rintro ⟨h₁, h₂⟩
     rw [← Fin.partialProd_left_inv g, ← Fin.partialProd_left_inv g', h₁, h₂]
 
+-- measured: without the flag the `MonoidAlgebra.lhom_ext'`/basis elaboration below reports
+-- "maximum recursion depth has been reached" (re-tested by deleting the line)
 set_option maxRecDepth 4000 in
 /-- **The free self-duality transported along `diagonalSuccIsoFree` is the permutation-module
 self-duality.**  On the basis `e_g = single g 1` of `k[H^{n+1}]`: `diagonalSuccIsoFree` sends
@@ -141,6 +143,8 @@ lemma coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm (B : Rep k H) 
 
 end FiniteGroup
 
+-- measured: without the flag the final `erw` chain reports "maximum recursion depth has been
+-- reached" (re-tested by deleting the line)
 set_option maxRecDepth 4000 in
 /-- **The degreewise Tate duality iso through the finite free tensor–Hom duality.**
 `dualHomChainsXIso B n : Hom_H((std_H n)^∨, B) ≅ (Fin n → H) →₀ B` equals: pull back along the

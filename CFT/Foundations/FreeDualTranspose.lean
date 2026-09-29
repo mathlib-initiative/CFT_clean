@@ -132,7 +132,6 @@ lemma toDual_freeDualTranspose_hom_apply
   erw [freeDualIso_inv_hom_apply, toDual_toDualEquiv_symm_apply]
   rfl
 
-set_option maxRecDepth 4000 in
 /-- **The transpose of `freeDualTranspose h` is `h`.**  The `k`-linear dual functor is
 *full* on finite free modules: every `G`-map `(free k G γ)^∨ ⟶ (free k G β)^∨` is
 `ℓ^∨ = (kLinearDualFunctor k G).map ℓ.op` for `ℓ = freeDualTranspose h`. -/

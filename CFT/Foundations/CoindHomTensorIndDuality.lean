@@ -117,13 +117,16 @@ end ResFreeInv
 section Main
 
 -- The coinduced/induced comparison needs `Fintype`; as everywhere in this stack, the canonical
--- `Fintype.ofFinite` instance is used locally (proof-irrelevance defeq).  PORT_STANDARD.md rule 1
--- forbids the file-level `attribute [local instance]`, so it is scoped with `… in` to the
--- declarations whose statements or proofs need it.
+-- `Fintype.ofFinite` instance is used (proof-irrelevance defeq).  PORT_STANDARD.md rule 1 forbids
+-- the source's file-level `attribute [local instance] Fintype.ofFinite`, and the only instance it
+-- supplied here is the `Fintype` of the right-coset space `K\G` (needed by the coset sums in the
+-- statements below), so that one instance is declared directly, with the same value.
 
 variable [Finite G] [DecidableEq G]
 variable (K : Subgroup G) [DecidableEq ↥K] (C : Rep.{u} k ↥K)
 variable (α : Type u) [Finite α] [DecidableEq α]
+
+noncomputable local instance : Fintype (Quotient (QuotientGroup.rightRel K)) := Fintype.ofFinite _
 
 open scoped Classical in
 /-- **Ind/tensor-coinvariants Shapiro transport on a finite free `G`-module**, from the coind
@@ -171,7 +174,6 @@ lemma quotient_liftOn_eq_out {A : Sort*} {β : Sort*} {s : Setoid A} (q : Quotie
   conv_lhs => rw [← Quotient.out_eq q]
   rfl
 
-attribute [local instance] Fintype.ofFinite in
 omit [DecidableEq G] [DecidableEq ↥K] [Finite α] in
 open scoped Classical in
 /-- The ind/tensor-coinvariants chain `cTFLE(Coind C) ≫ mapRange(indCoindIso⁻¹) ≫ cTFLE(Ind C)⁻¹
@@ -209,7 +211,6 @@ lemma tensorIndChain_mk_tmul_single (c : coind K.subtype C) (i : α) (g : G) :
   rfl
 
 
-attribute [local instance] Fintype.ofFinite in
 open scoped Classical in
 /-- **The coind Hom-duality agrees with the ind/tensor-coinvariants Shapiro transport** on a
 finite free `G`-module (route step (3b)(iii)).  Both sides send `⟦c ⊗ e_{(i,g)}⟧` to the `K`-map

@@ -120,3 +120,14 @@ notes: |
   * post-merge: full `lake build` green (3530 jobs), `bash scripts/port-gate.sh` → GATE PASS
     (3 changed files: Shapiro.lean, Tate.lean, TateShapiroNegDeltaRHS.lean; hidden ours 0,
     declared ours 2 — the two annotated Shapiro seams).
+
+  2026-09-30 (session 3, no Lean work). Returned to the queue because the *entrypoint* checkout
+  (/home/edison/workspace/CFT_clean) was dirty (`M dashboard/tools/seamcheck.py`), so the merge was
+  never attempted; that file is clean again and was not touched from here. Re-verified this
+  worktree instead: `git merge port/cft` (70604a132, 44 commits, includes the seamcheck change
+  "erw/change no longer declare a seam") merged with **no conflicts**; full `lake build` green
+  (3548 jobs); `bash scripts/port-gate.sh` → GATE PASS (3 changed Lean files; hidden ours 0,
+  declared ours 2 = Shapiro's `sh_zero` and `shPhi_naturality`, both annotated, their four
+  definitions `deferred` to port-profinitecohomology-l01-7-1-1). The declared count dropped from 3
+  to 2 purely because of the landed `cokernelTateH0NormTrivialIsoZMod` api-lemma from
+  port-classformations-l01-2-1-1 (see session 2). Nothing else changed.

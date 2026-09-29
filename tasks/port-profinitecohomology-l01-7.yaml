@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-7
 title: "Port 5 ProfiniteCohomology module(s), import level 1, slab 1: TateNegOneCounit, TateNegOneShapiro, TateShapiroNegDeltaRHS, TateShapiroNegDesc, UniversalNorms"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,104 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  Done 2026-09-29 (two sessions; all 5 modules present, green, gate-clean).
+
+  Retired / renamed names repointed:
+    * `tateδ` -> `TateCohomology.δ` (TechDebt §C4) — TateShapiroNegDeltaRHS; map entry added.
+    * `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor` (TechDebt §C4: the CFT
+      alias shadowed the identical Mathlib name, so the qualified sites lose the prefix) —
+      TateShapiroNegDesc; map entry added.
+    * `AddMonoid.IsTorsion` -> `IsAddTorsion` (Mathlib deprecated alias, Torsion.lean:60; the
+      deprecated spelling emits a linter warning) — UniversalNorms; map entry added.
+    * proof-level rc3/Mathlib idioms: `TensorProduct.induction_on` -> `inductionOn`,
+      `dif_pos/dif_neg/if_pos/if_neg` -> `dite_eq_left/dite_eq_right/ite_eq_left/ite_eq_right`,
+      `letI`/`haveI` -> `let`/`have`.
+
+  File-level options removed: `set_option linter.style.openClassical false` + file-level
+  `open scoped Classical` (TateNegOneCounit, TateNegOneShapiro) -> `open scoped Classical in` on the
+  declarations that need it; `attribute [local instance] Fintype.ofFinite` (TateShapiroNegDeltaRHS,
+  TateShapiroNegDesc) -> a named `noncomputable local instance instFintypeOfFiniteLocal` (a named
+  local instance is `instanceReducible`, so the statements stay defeq-interchangeable).
+
+  Definitions tagged `attribute [implicit_reducible]` (all transparent wrappers; the `attribute`
+  form, not `@[...]` on the def, because `port_gate_check.py sigdiff` folds a leading attribute into
+  the signature text and would report a statement change):
+    UniversalNorms: `qm`, `padicRange`, `kerPrimary`, `kerPrimaryQuotEquiv`,
+    `tensorPadic_equiv_invLim_padic`, `invLimEquivOfCofinal`;  TateNegOneCounit:
+    `rightMulCosetEquiv`.  All verified load-bearing (removing the six UniversalNorms tags brings
+    back 10 `ours` seams; see .lake/seams-un2.json).  Records in dashboard/definitions/*.json.
+
+  Seams removed by repointing consumers at existing rfl API lemmas (verdict `api-lemma`):
+    `rightTransversalEquiv` (cosetSumCoeff_norm now uses `rightTransversalEquiv_apply`),
+    `shapiroCoeff` (shapiroCoeff_rho now rewrites with `shapiroCoeff_coe_apply` instead of `change`).
+
+  One declared seam remains, in TateShapiroNegDeltaRHS:
+    `tateSh_comp_tateNegIsoHomology_delta_square` needs `CFT.Foundations.tateSh` and
+    `CFT.Foundations.tateCohomologyIsoGroupHomology`.  The proof side was fixed (new rfl API lemma
+    `tateSh_eq_tateCohomologyCoindIso`; `hNeg` and the `set`s kept at the native
+    `tateCohomologyIsoGroupHomology` spelling), which made the flag unnecessary for elaboration, but
+    the *statement* composes across the two wrappers, so the seam is statement-level.  Declared +
+    annotated; the definition-level tags are task `port-profinitecohomology-l01-7-1` (87 of 169 CFT
+    modules are downstream of Foundations.Tate, and touching those files pulls their own pre-port
+    seams into the gate).
+    NB: the marker has to sit within three lines of the declaration for seamcheck to see it and Lean
+    requires it above the docstring, so that theorem's long docstring was moved into a `--` comment
+    block above the marker and a two-line docstring kept.
+
+  The three `erw` inherited from port-source in UniversalNorms (lines ~558, ~569, ~1086) were each
+  re-tested with `rw`: all three fail ("Did not find an occurrence of the pattern" — the
+  `AdicCompletion` element sits at its subtype spelling, resp. the naturality composite sits under a
+  `QuotientAddGroup.congr` transport); a comment at each site records this.  No `erw` was added; no proof over 40 lines was introduced (the longest touched proof,
+  `tateSh_comp_tateNegIsoHomology_delta_square`, is ~30 lines and unchanged in strategy).
+
+  Revision 2026-09-29 (task-validation failure, no Lean change): the child task file
+  `tasks/port-profinitecohomology-l01-7-1.yaml` had `priority: normal`, which is not in the schema
+  enum (`default` | `high` | `max`); it is now `priority: default`.  All 338 task files re-validated
+  (allowed top-level keys only, `status` in {open, complete}, `priority` in the enum, unique ids,
+  every `depends_on` target exists, no cycles).  `port-profinitecohomology-l01-7` deliberately does
+  NOT depend on its child: the child is a Foundations-scoped follow-up that would remove the one
+  declared seam, while this slab is already green and gate-clean with that seam declared and
+  annotated.  Full `lake build` + `bash scripts/port-gate.sh` re-run after the edit: GATE PASS
+  (hidden ours 0, declared ours 1, 0 warnings, statements preserved).
+
+  Revision 2026-09-29 (reviewer request_changes, criterion 4 = rule-6 comments; Lean change):
+    * `exists_padic_surjection`: the previous answer (2) claimed an extraction that was not in the
+      term.  The ~18 shared lines (`set e := AddMonoid.exponent _`, `he`, `a := padicValNat p e`,
+      `d := e / p^a`, `hpa`, `hd`, `hpd`, `hmem : d • x ∈ (G)(p)`) are now the private
+      `exists_primary_multiplier G p : ∃ a d, p^a*d = AddMonoid.exponent G ∧ ¬p ∣ d ∧
+      ∀ x, d • x ∈ (G)(p)` (stated just above `exists_padic_surjection`), invoked by BOTH
+      `exists_padic_surjection` and `exists_primaryProj`.  Bodies: 66 -> 49 nonblank lines and
+      84 -> 78 nonblank lines; the two `rw [← hP] at hmem` lines fold the returned membership back
+      into the local `set P`.  Answers (1)-(3) rewritten to match the terms; lengths restated as
+      measured (nonblank / tactic lines).
+    * `primaryProj_natural`: the 15-line uniform `p`-power annihilator of the finite `p`-primary
+      component is now the private `exists_primaryComponent_annihilator G p`, stated next to
+      `primaryProj_ker_le` as the reviewer asked; `primaryProj_natural` drops to 35 nonblank / 30
+      tactic lines (under the threshold) and its answer (2) names the extraction.
+    * `tensorPadic_equiv_invLim_padic'_naturality_coe`: three-questions comment added, and it states
+      the yardstick used throughout this file for rule 6 — non-blank, non-comment lines of the proof
+      body (this declaration is 30 lines total: 7-line signature + 23-line body, 17 tactic lines, so
+      under 40; the reviewer's 44/32 count measured the raw span from the docstring).
+    * Nit at (old) line 662: `change d • u • mk b1 = y` cannot go back to the source's `show` —
+      `linter.style.show` errors with "this tactic invocation changed the goal" (re-tested this
+      session, build log), so rule-5's zero-warning clause forces `change`.  A comment at the site
+      records this.
+
+  Statements changed (full ledger):
+    * retirement-map entries: `tateδ` -> `TateCohomology.δ`;
+      `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`;
+      `AddMonoid.IsTorsion` -> `IsAddTorsion` (all three with TechDebt/Mathlib references above).
+    * three `omit [Fact (Nat.Prime p)] in` lines added in UniversalNorms (now at lines 982, 993,
+      1080: `padicRange_le_comap`, `padicSubmodule_toAddSubgroup_eq`, `shrink_padicRange_map`).
+      These are linter-driven (the section instance is genuinely unused in those three statements)
+      and only drop an unused hypothesis; `port_gate_check.py sigdiff` cannot see them because it
+      reads from the decl keyword, so they are disclosed here.  port-source itself uses the same
+      device twice in this file (lines 379, 405, both kept).
+    * nothing else: no added hypotheses, no weakened conclusions, no deletions.  The two private
+      helper lemmas added in this revision are new declarations, not edits of ported signatures.
+
+  Re-verified after the revision: `lake build` (3296 jobs, green), seamcheck on UniversalNorms
+  (.lake/seams-rev.json: hidden ours 0, no `CFT.*` need in any failing theorem) and
+  `bash scripts/port-gate.sh` -> GATE PASS (5 changed files, 0 warnings, statements preserved,
+  hidden ours 0, declared ours 1).

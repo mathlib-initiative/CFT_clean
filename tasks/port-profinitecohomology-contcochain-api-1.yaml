@@ -1,0 +1,55 @@
+schema_version: "1"
+id: port-profinitecohomology-contcochain-api-1
+title: "Tag `fixedIncl` / `IsDiscrete` in FiniteLayers.lean (blocked on the gate's handling of deleted retired aliases)"
+status: open
+priority: default
+depends_on: [port-profinitecohomology-contcochain-api]
+summary: >-
+  Move the two `rfl`-API lemmas `fixedIncl_hom_toLinearMap` /
+  `resFunctor_map_fixedIncl_hom_toLinearMap` and `isDiscrete_iff` from
+  `CFT/ProfiniteCohomology/ContinuousCochain.lean` into their defining module
+  `CFT/ProfiniteCohomology/FiniteLayers.lean`, and tag `fixedIncl` and `IsDiscrete`
+  `@[implicit_reducible]` there (both are transparent wrappers; the tags were verified to work).
+description: |
+  Filed by `port-profinitecohomology-contcochain-api`.
+
+  `CFT.ProfiniteCohomology.fixedIncl` (`Rep.ofHom ⟨Submodule.inclusion …, _⟩`) and
+  `CFT.ProfiniteCohomology.IsDiscrete` (`∀ a : A, IsOpen {g | A.ρ g a = a}`) are transparent
+  wrappers and the natural fix for the seams they cause is `@[implicit_reducible]` on the `def`s
+  in `CFT/ProfiniteCohomology/FiniteLayers.lean`. That was tried and works (build green, seams
+  gone, including `inflationMap_refl` in FiniteLayers itself), but it had to be reverted:
+
+  editing `FiniteLayers.lean` makes it a *changed file* for `scripts/port-gate.sh`, whose rule-5
+  signature check then fails on a **deleted** declaration —
+
+      CFT/ProfiniteCohomology/FiniteLayers.lean: 1 signature(s) changed or removed vs port-source
+        - noncomputable abbrev Rep.quotientToInvariants (A : Rep k G) (U : Subgroup G) [U.Normal] : Rep k (G ⧸ U)
+
+  i.e. `port-source`'s alias `fixedRep`, retired in this repository by the 2026-08-18 alias sweep
+  (TechDebt.md §C4, commit 79319596f, 433 sites) in favour of Mathlib's `Rep.quotientToInvariants`.
+  `tasks/sources/retirement_map.json` now has the `fixedRep → Rep.quotientToInvariants` entry (it
+  is what makes the *consumers* pass), but the map only rewrites names: it cannot excuse the
+  *deletion of the alias's own definition*, so any edit to a module that used to define a retired
+  alias fails the gate.
+
+  So this task needs a decision from the orchestrator/reviewer first — one of:
+    a) teach `scripts/port_gate_check.py sigdiff` to drop a source signature whose declared name is
+       a retirement-map key (the declaration of a retired alias is expected to be gone);
+    b) accept the sigdiff failure for such files by an explicit allowlist;
+    c) leave `FiniteLayers.lean` untouched for good, and keep the API lemmas where they are now.
+
+  Until then the seams are cured by the `rfl`-API lemmas in `ContinuousCochain.lean`
+  (see `dashboard/definitions/CFT.ProfiniteCohomology.fixedIncl.json` and
+  `dashboard/definitions/CFT.ProfiniteCohomology.IsDiscrete.json`, verdict `api-lemma`), so
+  nothing is blocked functionally: this is tidy-up plus a gate improvement.
+
+  Work when unblocked:
+    * `@[implicit_reducible]` on `IsDiscrete` and `fixedIncl` in `FiniteLayers.lean`;
+    * move `isDiscrete_iff`, `fixedIncl_hom_toLinearMap` and
+      `resFunctor_map_fixedIncl_hom_toLinearMap` from `ContinuousCochain.lean` to `FiniteLayers.lean`
+      (they may then be redundant — check whether the proofs that use them still need them);
+    * full `lake build` + `bash scripts/port-gate.sh` (which must also be clean on `FiniteLayers.lean`
+      itself: `inflationMap_refl`'s `fixedIncl` seam disappears with the tag);
+    * update the two ledger files to verdict `tagged`.
+notes: |
+  Created 2026-09-29 by port-profinitecohomology-contcochain-api. Not a blocker.

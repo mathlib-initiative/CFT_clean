@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-contcochain-api
 title: "Upstream the continuous-cochain rfl-API lemmas into Part 7 and clean its hidden seams"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >-
@@ -39,3 +39,38 @@ description: |
 notes: |
   Created 2026-09-29 by port-profinitecup-l01-1. Not a blocker: `CFT/ProfiniteCup/ContinuousDelta.lean`
   is green and gate-clean with the private copies.
+
+  Done 2026-09-29 (same task id). GATE PASS on the 2 changed Lean files
+  (ContinuousCochain.lean, ContinuousDelta.lean); full `lake build` green (3130 jobs).
+
+  * The two lemmas are now public in Part 7 (`mem_contCochainSubmodule`, `Iff.rfl`, right after
+    `contCochainSubmodule`; `contCochainPost_val`, `rfl`, right after `contCochainPost`), the
+    private copies in `CFT/ProfiniteCup/ContinuousDelta.lean` are deleted, and Part 7's own
+    membership proofs (`contCoboundary_mem`, `contCochainPost_mem`, `contCochainsMap_mem`,
+    `canonicalChainInf_mem`, `contCochain_mem_range_contCochainInflation`,
+    `contCochainPost_surjective`) go through them.  `mem_contCochainSubmodule` takes `{M}`
+    implicitly (dot-notation `.mp` needs it) — that is the only difference from the private copy.
+  * 11 transparent wrappers tagged `@[implicit_reducible]` in ContinuousCochain.lean:
+    contCochain, contCoboundaryMap, contCoboundary, contCochainComplex, contCochainInclusion,
+    finiteLayerCochainSystem, canonicalChainInf, contCochainInflation, finiteLayerCochainCocone,
+    contCochainsMapMap, contCochainsMap.  One ledger file each under `dashboard/definitions/`.
+    Result: hidden `ours` 11 -> 0 and declared `ours` 4 -> 0, so the module needs **no**
+    seam annotations at all (`dashboard/annotations.json` untouched).
+  * `fixedIncl` and `IsDiscrete` live in FiniteLayers.lean.  Tagging them works, but editing that
+    module makes it a changed file and the gate's rule-5 sigdiff then fails on the *deleted*
+    retired alias `fixedRep` (TechDebt §C4), which the retirement map cannot excuse (it only
+    rewrites names).  Reverted; cured instead by `rfl`-API lemmas stated in ContinuousCochain.lean
+    (`isDiscrete_iff`, `fixedIncl_hom_toLinearMap`, `resFunctor_map_fixedIncl_hom_toLinearMap`).
+    Follow-up: `tasks/port-profinitecohomology-contcochain-api-1.yaml` (needs a decision on how the
+    gate should treat deleted retired aliases).
+  * Two pre-gate divergences of this module from `port-source` had to be repaired, because editing
+    the file brings it under rule 5: `cochainsMap_hom_congr` (deleted by the §C8 `*_hom_congr`
+    retirement) is restored verbatim, and `isColimit_finiteLayerCochainCocone`'s binder is `hM`
+    again (renamed to `_` by the 2026-08-16 linter sweep 838d5844b) with a declaration-level
+    `set_option linter.unusedVariables false in` + comment, since rule 5 also demands 0 warnings.
+    `fixedRep -> Rep.quotientToInvariants` added to `tasks/sources/retirement_map.json`
+    (TechDebt.md §C4 table, commit 79319596f) — that is what makes the remaining 4 signatures match.
+  * Long proofs: `contCoboundary_mem` (64 lines) and `contCochainPost_surjective` (72 lines) now
+    carry the three-questions comment; both lengths are the size of the formula / of an explicit
+    construction, the reusable pieces are already upstream, no circularity.
+  * No `erw` anywhere in the changed files; no file-level options.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contCochainInflation",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (PORT_STANDARD §5: transparent wrapper), then rebuilt every dependent module",
+   "outcome": "removed the seam from `contCochainInflation_comp_inclusion`, `contCochainInflation_f_injective`, `cochainInflationMap_comp_contCochainInflation`, `contCochain_mem_range_contCochainInflation`; full build stayed green",
+   "evidence": "seamcheck before/after on CFT.ProfiniteCohomology.ContinuousCochain: hidden_needs_ours 11 -> 0, declared `ours` 4 -> 0; full `lake build` green with the tags."
+  }
+ ],
+ "reason": "`contCochainInflation U` is the chain map whose components are `((canonicalChainInf U).f n).hom.codRestrict (contCochainSubmodule M n) (canonicalChainInf_mem U n)` — a `codRestrict` structure literal over known maps.",
+ "task": "port-profinitecohomology-contcochain-api",
+ "date": "2026-09-29"
+}

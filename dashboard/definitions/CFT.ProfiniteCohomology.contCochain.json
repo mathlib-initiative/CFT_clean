@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contCochain",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (PORT_STANDARD §5: transparent wrapper), then rebuilt every dependent module",
+   "outcome": "removed the seam from `contCochainInflation_f_injective`, `cochainInflationMap_comp_contCochainInflation`, `contCoboundary_comp`, `contCochain_mem_range_contCochainInflation`, `contCochainsMap_f_hom_apply`; full build stayed green",
+   "evidence": "seamcheck before/after on CFT.ProfiniteCohomology.ContinuousCochain: hidden_needs_ours 11 -> 0, declared `ours` 4 -> 0; full `lake build` green with the tags."
+  }
+ ],
+ "reason": "`contCochain M n` is `ModuleCat.of k (contCochainSubmodule M n)` — a bundling wrapper with no content, so `.implicit` transparency must see through it for any statement about elements of `C^n(G,M)`.",
+ "task": "port-profinitecohomology-contcochain-api",
+ "date": "2026-09-29"
+}

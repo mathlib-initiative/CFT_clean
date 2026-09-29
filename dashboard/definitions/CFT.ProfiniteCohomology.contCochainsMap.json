@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contCochainsMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (PORT_STANDARD §5: transparent wrapper), then rebuilt every dependent module",
+   "outcome": "removed the seam from `contCochainsMap_f_hom_apply`; full build stayed green",
+   "evidence": "seamcheck before/after on CFT.ProfiniteCohomology.ContinuousCochain: hidden_needs_ours 11 -> 0, declared `ours` 4 -> 0; full `lake build` green with the tags."
+  }
+ ],
+ "reason": "`contCochainsMap f hf φ` is the chain map whose components are `ModuleCat.ofHom (contCochainsMapMap f hf φ n)` — a structure literal over that restriction.",
+ "task": "port-profinitecohomology-contcochain-api",
+ "date": "2026-09-29"
+}

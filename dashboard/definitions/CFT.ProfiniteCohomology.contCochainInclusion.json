@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contCochainInclusion",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (PORT_STANDARD §5: transparent wrapper), then rebuilt every dependent module",
+   "outcome": "removed the seam from `contCochainInflation_comp_inclusion`; full build stayed green",
+   "evidence": "seamcheck before/after on CFT.ProfiniteCohomology.ContinuousCochain: hidden_needs_ours 11 -> 0, declared `ours` 4 -> 0; full `lake build` green with the tags."
+  }
+ ],
+ "reason": "`contCochainInclusion M` is the chain map whose components are the submodule inclusions `(contCochainSubmodule M n).subtype` — a structure literal over known maps.",
+ "task": "port-profinitecohomology-contcochain-api",
+ "date": "2026-09-29"
+}

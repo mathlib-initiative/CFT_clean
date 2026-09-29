@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contCoboundary",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (PORT_STANDARD §5: transparent wrapper), then rebuilt every dependent module",
+   "outcome": "removed the seam from `contCoboundary_comp`; full build stayed green",
+   "evidence": "seamcheck before/after on CFT.ProfiniteCohomology.ContinuousCochain: hidden_needs_ours 11 -> 0, declared `ours` 4 -> 0; full `lake build` green with the tags."
+  }
+ ],
+ "reason": "`contCoboundary M n` is `ModuleCat.ofHom (contCoboundaryMap M n)`, a bundling wrapper.",
+ "task": "port-profinitecohomology-contcochain-api",
+ "date": "2026-09-29"
+}

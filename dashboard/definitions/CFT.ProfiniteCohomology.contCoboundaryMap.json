@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contCoboundaryMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (PORT_STANDARD §5: transparent wrapper), then rebuilt every dependent module",
+   "outcome": "removed the seam from `contCoboundary_comp`; full build stayed green",
+   "evidence": "seamcheck before/after on CFT.ProfiniteCohomology.ContinuousCochain: hidden_needs_ours 11 -> 0, declared `ours` 4 -> 0; full `lake build` green with the tags."
+  }
+ ],
+ "reason": "`contCoboundaryMap M n` is `(inhomogeneousCochains.d M n).hom.restrict (contCoboundary_mem M n)`, a `LinearMap.restrict` wrapper of the discrete coboundary.",
+ "task": "port-profinitecohomology-contcochain-api",
+ "date": "2026-09-29"
+}

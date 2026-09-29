@@ -48,29 +48,6 @@ namespace CFT.ProfiniteCup
 
 universe u
 
-/-- The intended unfolding point of `contCochainPost` (Part 7): postcomposition
-by `f` on continuous cochains is, on underlying cochains, `f.hom ∘ -`.  This is
-the `rfl`-API lemma consumers use instead of unfolding the `LinearMap.restrict`
-wrapper `contCochainPost` (see `dashboard/definitions.json`). -/
-private theorem contCochainPost_val {k G : Type u} [CommRing k] [Group G]
-    [TopologicalSpace G] {M N : Rep k G} (f : M ⟶ N) (n : ℕ)
-    (x : contCochainSubmodule M n) :
-    (contCochainPost f n x).val = f.hom ∘ x.val :=
-  rfl
-
-/-- The intended unfolding point of `contCochainSubmodule` / `IsContinuousCochain`
-(Part 7): membership in the submodule of continuous cochains *is* the existence
-of an open normal `U` making the cochain `Uⁿ`-invariant with `U`-fixed values.
-This is the `rfl`-API lemma consumers use instead of unfolding the two
-definitions (see `dashboard/definitions.json`). -/
-private theorem mem_contCochainSubmodule {k G : Type u} [CommRing k] [Group G]
-    [TopologicalSpace G] {M : Rep k G} {n : ℕ} {f : (Fin n → G) → M} :
-    f ∈ contCochainSubmodule M n ↔
-      ∃ U : OpenNormalSubgroup G,
-        (∀ σ u : Fin n → G, (∀ i, u i ∈ U) → f (σ * u) = f σ) ∧
-        (∀ (σ : Fin n → G) (g : G), g ∈ U → M.ρ g (f σ) = f σ) :=
-  Iff.rfl
-
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
   {X : ShortComplex (Rep k G)}

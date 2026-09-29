@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.IsDiscrete",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in CFT/ProfiniteCohomology/FiniteLayers.lean",
+   "outcome": "works (build green, seam gone) but had to be reverted: editing FiniteLayers.lean makes it a changed file for the port gate, whose rule-5 signature check then fails on the *deleted* alias `fixedRep` (retired by TechDebt §C4, commit 79319596f) — a deletion the retirement map cannot excuse, since the map only rewrites names",
+   "evidence": "scripts/port-gate.sh: `CFT/ProfiniteCohomology/FiniteLayers.lean: 1 signature(s) changed or removed vs port-source (modulo retirement map): - noncomputable abbrev Rep.quotientToInvariants (A : Rep k G) (U : Subgroup G) [U.Normal] : Rep k (G ⧸ U)`"
+  },
+  {
+   "fix": "`rfl`-API lemma `isDiscrete_iff : IsDiscrete A ↔ ∀ a : A, IsOpen {g | A.ρ g a = a} := Iff.rfl`, stated in the consuming module CFT/ProfiniteCohomology/ContinuousCochain.lean, and `hM (w c)` repointed to `isDiscrete_iff.mp hM (w c)`",
+   "outcome": "worked: `IsDiscrete` left the load-bearing set of `contCochainPost_surjective`",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.ContinuousCochain after the change: no CFT constant is left in any `needs` set (hidden `ours` 11 -> 0, declared `ours` 4 -> 0); full `lake build` green."
+  }
+ ],
+ "reason": "`IsDiscrete A` is the predicate abbreviation `∀ a : A, IsOpen {g | A.ρ g a = a}`; applying the hypothesis as a function is the delta-step, and the iff-rfl lemma is the intended unfolding point. The tag is the better fix and should be applied when FiniteLayers.lean is itself re-ported (child task port-profinitecohomology-contcochain-api-1); `isDiscrete_iff` moves there at the same time.",
+ "task": "port-profinitecohomology-contcochain-api",
+ "date": "2026-09-29"
+}

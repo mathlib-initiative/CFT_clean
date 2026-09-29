@@ -8,7 +8,7 @@
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ProfiniteCup.ContinuousDelta: summary hidden_needs_ours 1 → 0; cts_delta needs [Function.Exact, Set.range, Function.Injective, Function.Surjective]"
   }
  ],
- "reason": "`contCochainSubmodule M n` is a `Submodule.mk` whose carrier is `{f | IsContinuousCochain M f}`; membership is definitionally the continuity predicate, and that equivalence (`Iff.rfl`) is the API consumers should use instead of unfolding the structure. Fixed downstream with `rfl`-API lemmas rather than a tag: the defining module CFT/ProfiniteCohomology/ContinuousCochain.lean is already landed and carries 11 pre-existing hidden `ours` seams, so editing it would pull those into this task's gate run; the lemmas are therefore stated (privately) in the consumer module CFT/ProfiniteCup/ContinuousDelta.lean and should be moved verbatim into Part 7 when that module is cleaned (follow-up task port-profinitecohomology-contcochain-api).",
+ "reason": "`contCochainSubmodule M n` is a `Submodule.mk` whose carrier is `{f | IsContinuousCochain M f}`; membership is definitionally the continuity predicate, and that equivalence (`Iff.rfl`) is the API consumers should use instead of unfolding the structure. Fixed with `rfl`-API lemmas rather than a tag. [Update 2026-09-29, task port-profinitecohomology-contcochain-api: the lemmas were originally stated `private`ly in the consumer module CFT/ProfiniteCup/ContinuousDelta.lean; they now live public in the defining module CFT/ProfiniteCohomology/ContinuousCochain.lean next to the definitions they unfold, the private copies are gone, and the defining module's own `_mem` proofs go through them, so its hidden `ours` count is 0.]",
  "task": "port-profinitecup-l01-1",
  "date": "2026-09-29"
 }

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.fixedIncl",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in CFT/ProfiniteCohomology/FiniteLayers.lean",
+   "outcome": "works (build green; removed the seam from `cochainInflationMap_refl`, `cochainInflationMap_comp_canonicalChainInf` here and from `inflationMap_refl` in FiniteLayers) but had to be reverted for the same gate-scope reason as `IsDiscrete`: FiniteLayers.lean cannot be a changed file while it is missing the retired alias `fixedRep` (TechDebt §C4)",
+   "evidence": "scripts/port-gate.sh rule 5 on FiniteLayers.lean: `- noncomputable abbrev Rep.quotientToInvariants (A : Rep k G) (U : Subgroup G) [U.Normal] : Rep k (G ⧸ U)`"
+  },
+  {
+   "fix": "two `rfl`-API lemmas in the consuming module: `fixedIncl_hom_toLinearMap : (fixedIncl h).hom.toLinearMap = Submodule.inclusion (invariants_comp_subtype_mono h) := rfl` and its `(resFunctor _).map` spelling `resFunctor_map_fixedIncl_hom_toLinearMap`; the two `ext x; rfl` closers now `rw` with them first",
+   "outcome": "worked: `fixedIncl` left the load-bearing sets of `cochainInflationMap_refl` and `cochainInflationMap_comp_canonicalChainInf` (only `Submodule.inclusion` and friends remain, all upstream/convention)",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.ContinuousCochain after the change: no CFT constant is left in any `needs` set (hidden `ours` 11 -> 0, declared `ours` 4 -> 0); full `lake build` green."
+  }
+ ],
+ "reason": "`fixedIncl h` is `Rep.ofHom ⟨Submodule.inclusion (invariants_comp_subtype_mono h), _⟩`, a transparent bundling of `Submodule.inclusion`; its intended unfolding point is the linear-map equation. Tag it when FiniteLayers.lean is re-ported (child task port-profinitecohomology-contcochain-api-1) and move the two lemmas next to the definition.",
+ "task": "port-profinitecohomology-contcochain-api",
+ "date": "2026-09-29"
+}

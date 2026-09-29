@@ -608,7 +608,10 @@ theorem isClosed_abelianProfinitePSylow (p : ℕ) :
   rw [abelianProfinitePSylow, AddSubgroup.coe_iInf]
   refine isClosed_iInter (fun n => ?_)
   rw [AddMonoidHom.coe_range]
-  have hfun : ⇑(nsmulAddMonoidHom (α := T) n.1) = fun y => n.1 • y := rfl
+  -- Rewrite the coercion through the API lemma `nsmulAddMonoidHom_apply` rather than by `rfl`
+  -- (PORT_STANDARD §0: no `have … := rfl` / `rw` defeq ladders).
+  have hfun : ⇑(nsmulAddMonoidHom (α := T) n.1) = fun y => n.1 • y :=
+    funext fun y => nsmulAddMonoidHom_apply n.1 y
   rw [hfun]
   have hcpt : IsCompact (Set.range (fun y : T => n.1 • y)) := by
     rw [← Set.image_univ]

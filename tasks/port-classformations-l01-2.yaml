@@ -123,3 +123,28 @@ notes: |
   ``declaration uses `sorry` ``, so the licensed `cited` sorry of ProfiniteSurjectionSection
   (already in scripts/sorry-baseline.json) failed rule 5. The exclusion now matches both
   spellings; the sorry census is unchanged and still gates sorries.
+
+  ## Session 2 (revision, reviewer turn 2) — GATE PASS, both blocking items fixed.
+
+  1. Criterion 5 (§C18 defeq ladder), ProfinitePSylow `isClosed_abelianProfinitePSylow`:
+     the `have hfun : ⇑(nsmulAddMonoidHom (α := T) n.1) = … := rfl` came over verbatim from
+     port-source and seamcheck saw it (hidden fail, err `LET rfl …`, needs
+     `['nsmulAddMonoidHom']`). The coercion equation is now proved from Mathlib's
+     `@[simps]`-generated API lemma: `funext fun y => nsmulAddMonoidHom_apply n.1 y`
+     (Mathlib/Algebra/Group/Hom/Basic.lean:36, `to_additive (attr := simps)` on
+     `powMonoidHom`). Re-ran seamcheck on the module: 13 checked / 6 fail, `hidden_needs_ours`
+     0, and `isClosed_abelianProfinitePSylow` no longer appears in `fails` at all
+     (.lake/psylow-seams.json). Statement unchanged; sigdiff still clean.
+  2. Gate-script edit narrowed: `scripts/port_gate_check.py:72` now excludes only
+     `re.search(r"declaration uses [`']sorry[`']", l)` instead of every line containing
+     `declaration uses`. Verified against .lake/port-gate-build.log: all three
+     `declaration uses` lines are sorry warnings and all three still match the narrow regex,
+     so the licensed sorry stays excluded and every other warning class is gated again.
+
+  Non-blocking items also done:
+  * tasks/sources/retirement_map.json rewritten so unrelated rows are byte-identical to
+    port/cft again (ASCII-escaped, TechDebt §3): the diff is now exactly the 3 added entries
+    plus the in-place fill-in of the pre-existing empty `infResH1` row.
+  * The Induced.lean hand-off is filed as tasks/port-classformations-l01-2-1.yaml (open,
+    depends_on this task): tag `IsInduced`, move `isInduced_iff_exists_iso_ind` next to the
+    definition, verdicts for indRep / indMap / ihomIndRightEquiv / tateH0Norm.

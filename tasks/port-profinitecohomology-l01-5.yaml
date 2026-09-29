@@ -119,3 +119,12 @@ notes: |
 
   ### erw
   None in these 6 modules.
+
+  ## Session 2 (merge race resolution)
+  Merged `port/cft` into this worktree. Conflicts were only in the two shared dashboard JSON
+  files; both sides' entries kept. `dashboard/annotations.json`: kept port/cft's new
+  BilinearColimitDescent entry alongside ours. `dashboard/definitions.json` moved to the new
+  one-file-per-definition ledger on port/cft, so this branch's five verdicts were migrated out of
+  the shared dict into `dashboard/definitions/<Fully.Qualified.Name>.json`
+  (IsDiscrete, fixedModuleSystem, normVert, normSnakeInput, cosetDescent) and the shared file was
+  taken from port/cft verbatim. No Lean changes.

@@ -160,5 +160,18 @@
   "reason": "The seam is the definition's own unfolding point: `bilinDescFun` picks representatives by choice, so its characterisation lemma cannot avoid unfolding the choice. One declared seam, no consumer seams.",
   "task": "port-profinitecohomology-l01-1",
   "date": "2026-09-29"
+ },
+ "CFT.Cyclic.augmentation": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on `CFT.Cyclic.augmentation` (a transparent wrapper: the body is exactly `MonoidAlgebra.lift ℤ ℤ G 1`, a single Mathlib term with no data of its own)",
+    "outcome": "seam removed: `CFT.Cyclic.augmentation_single` goes FAIL -> OK at .implicit transparency; full `lake build` stays green",
+    "evidence": "seamcheck before: `CFT.Cyclic.augmentation_single thm FAIL [CFT.Cyclic.augmentation] default-ok min`; after tagging: `CFT.Cyclic.augmentation_single thm OK`"
+   }
+  ],
+  "reason": "Thin `MonoidAlgebra.lift` wrapper; its intended API (`augmentation_single`, `mem_augmentationIdeal`) is proved by unfolding it once, so making it implicit_reducible is the intended unfolding point rather than debt.",
+  "task": "port-cyclic-l01-1",
+  "date": "2026-09-29"
  }
 }

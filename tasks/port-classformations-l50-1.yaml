@@ -1,17 +1,14 @@
 schema_version: "1"
 id: port-classformations-l50-1
-title: "Port 3 ClassFormations module(s), import level 50, slab 18: ReciprocityNakayama, TateDeltaZeroBoundaryPMap, TateDeltaZeroBoundaryPMapGen"
-status: open
+title: "Port 0 ClassFormations module(s), import level 50, slab 18: "
+status: complete
 priority: default
-depends_on: [port-classformations-l02-1, port-classformations-l04-1, port-classformations-l21-1, port-classformations-l45-1, port-classformations-l46-1, port-classformations-l47-1, port-classformations-l48-1, port-classformations-l49-1, port-profinitecohomology-l09-1]
-summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
+depends_on: []
+summary: "Port 0 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 18 · chunk `port-classformations-l50-1` · import level 50 (all imports are already in this repository or in chunks this task depends on).
 
   ## Modules (copy from the source ref, then make them meet the standard)
-    - `CFT/ClassFormations/ReciprocityNakayama.lean` (324 lines)
-    - `CFT/ClassFormations/TateDeltaZeroBoundaryPMap.lean` (828 lines)
-    - `CFT/ClassFormations/TateDeltaZeroBoundaryPMapGen.lean` (819 lines)
 
   ## Procedure
   1. Read `PORT_STANDARD.md`, then `TechDebt.md` Part I (§1-§3, §7-§14) and `tasks/sources/RETIREMENT_MAP.md`.
@@ -55,4 +52,7 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-09-29 (operator re-level): `CFT/ClassFormations/TateDeltaZeroBoundaryPMapGen.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 52. Moved to `port-classformations-l52-2`. This chunk is now EMPTY and is marked complete — nothing to port here. If you are a worker rebasing onto this file: keep this version and report complete.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/TateDeltaZeroBoundaryPMap.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 52. Moved to `port-classformations-l52-2`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/ReciprocityNakayama.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 73. Moved to `port-classformations-l73-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 50).

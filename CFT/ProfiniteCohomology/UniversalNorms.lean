@@ -587,6 +587,32 @@ noncomputable def adicCompletionEquivInvLim {B : Type*} [AddCommGroup B]
     simp only [AddSubgroup.coe_add, Pi.add_apply]
     exact map_add _ _ _
 
+/-- **Prime-to-`p` multiplier of a finite abelian group.** Writing the exponent
+of a finite abelian group `G` as `e = pᵃ·d` with `p ∤ d` (so `a = padicValNat p e`,
+`d = e / pᵃ`), multiplication by `d` maps `G` into its `p`-primary component
+(because `pᵃ·(d·x) = e·x = 0`).
+
+This is the shared arithmetic preamble of `exists_padic_surjection` and
+`exists_primaryProj`, which both start from the same Bezout decomposition of the
+exponent; it is extracted so that the `padicValNat` bookkeeping is paid once. -/
+private theorem exists_primary_multiplier (G : Type*) [AddCommGroup G] [Finite G]
+    (p : ℕ) [Fact p.Prime] :
+    ∃ a d : ℕ, p ^ a * d = AddMonoid.exponent G ∧ ¬ p ∣ d ∧
+      ∀ x : G, d • x ∈ AddCommGroup.primaryComponent G p := by
+  set e := AddMonoid.exponent G with he_def
+  have he : e ≠ 0 := AddMonoid.exponent_ne_zero_of_finite
+  set a := padicValNat p e with ha_def
+  set d := e / p ^ a with hd_def
+  have hpa : p ^ a ∣ e := pow_padicValNat_dvd
+  have hd : p ^ a * d = e := Nat.mul_div_cancel' hpa
+  have hpd : ¬ p ∣ d := by
+    rintro ⟨c, hc⟩
+    have hdvd : p ^ (a + 1) ∣ e := ⟨c, by rw [← hd, hc, pow_succ]; ring⟩
+    exact pow_succ_padicValNat_not_dvd he hdvd
+  refine ⟨a, d, hd, hpd, fun x => ?_⟩
+  rw [AddCommGroup.mem_primaryComponent]
+  exact ⟨a, by rw [← mul_smul, hd]; exact AddMonoid.exponent_nsmul_eq_zero x⟩
+
 /-- **`p`-localization surjection** (blueprint proof step (2)). For a subgroup
 `B_λ` of finite index in an abelian group `B` there is a natural number `a` and a
 surjection `B/pᵃB ↠ (B/B_λ)(p)` onto the `p`-primary component of the finite
@@ -601,11 +627,15 @@ it factors through `B/pᵃB`; and it is onto `P` because multiplication by `d`,
 being prime to `p`, is invertible on every `p`-power-torsion element.
 -- blueprint.tex profinite-cohom:norm-padic-cofinal (Lemma, sec:profinite-cohom;
 -- proof step (2): natural surjection `B/pᵃB ↠ (B/B_λ)(p)`) -/
--- Length (71 lines, PORT_STANDARD rule 6): necessary. (1) yes — the witness is an explicit Bezout
+-- Length (49 nonblank lines, 39 of them tactic lines; PORT_STANDARD rule 6): necessary.
+-- (1) yes — the witness is an explicit Bezout
 -- computation (`e = p^a * d`, `u * d ≡ 1 mod p^a`) and every step is arithmetic bookkeeping over
--- `padicValNat`; (2) the reusable part *is* extracted: the retraction itself lives in
--- `exists_primaryProj`/`primaryProj` and is only applied here; (3) the strategy is the standard
--- "kill the prime-to-`p` part by a Bezout inverse" argument, not circular.
+-- `padicValNat`; (2) yes, and it is now extracted: the exponent decomposition `p^a * d = e`,
+-- `p ∤ d`, `d • x ∈ (G)(p)` shared verbatim with the neighbouring `exists_primaryProj` (~18 lines)
+-- is the private `exists_primary_multiplier` above, invoked by both; what is left here is the
+-- factorization through `B/p^aB` and the surjectivity Bezout, which are specific to this statement;
+-- (3) the strategy is the standard "kill the prime-to-`p` part by a Bezout inverse" argument, not
+-- circular.
 theorem exists_padic_surjection {B : Type*} [AddCommGroup B]
     (B_ : AddSubgroup B) [Finite (B ⧸ B_)] :
     ∃ a : ℕ, ∃ φ : (B ⧸ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ a)))
@@ -613,23 +643,12 @@ theorem exists_padic_surjection {B : Type*} [AddCommGroup B]
   classical
   set Q := B ⧸ B_ with hQ
   set P := AddCommGroup.primaryComponent Q p with hP
-  set e := AddMonoid.exponent Q with he_def
-  have he : e ≠ 0 := AddMonoid.exponent_ne_zero_of_finite
-  set a := padicValNat p e with ha_def
-  set d := e / p ^ a with hd_def
-  have hpa : p ^ a ∣ e := pow_padicValNat_dvd
-  have hd : p ^ a * d = e := Nat.mul_div_cancel' hpa
-  have hpd : ¬ p ∣ d := by
-    rintro ⟨c, hc⟩
-    have hdvd : p ^ (a + 1) ∣ e := ⟨c, by rw [← hd, hc, pow_succ]; ring⟩
-    exact pow_succ_padicValNat_not_dvd he hdvd
+  -- the shared exponent decomposition `p^a * d = exponent Q`, `p ∤ d`, `d • (-) : Q → P`
+  obtain ⟨a, d, hd, hpd, hmem⟩ := exists_primary_multiplier Q p
+  rw [← hP] at hmem
   -- the exponent annihilates `Q`
-  have hexp : ∀ q : Q, e • q = 0 := fun q => AddMonoid.exponent_nsmul_eq_zero q
-  -- multiplication by `d` maps `Q` into its `p`-primary component `P`
-  have hmem : ∀ q : Q, d • q ∈ P := by
-    intro q
-    rw [hP, AddCommGroup.mem_primaryComponent]
-    exact ⟨a, by rw [← mul_smul, hd]; exact hexp q⟩
+  have hexp : ∀ q : Q, AddMonoid.exponent Q • q = 0 :=
+    fun q => AddMonoid.exponent_nsmul_eq_zero q
   -- the map `Q →+ P`, `q ↦ d • q`
   let ψ : Q →+ P := AddMonoidHom.codRestrict ((smulAddHom ℕ Q) d) P hmem
   -- the quotient projection `B →+ Q` and the composite `B →+ P`
@@ -637,7 +656,7 @@ theorem exists_padic_surjection {B : Type*} [AddCommGroup B]
   let Φ : B →+ P := ψ.comp mk
   have key : ∀ z : B, (Φ z : Q) = d • mk z := fun z => rfl
   -- `↑(d·(pᵃ·-)) = e·-` in `ℤ`-scalars
-  have hcast : (d : ℤ) * (p : ℤ) ^ a = (e : ℤ) := by
+  have hcast : (d : ℤ) * (p : ℤ) ^ a = (AddMonoid.exponent Q : ℤ) := by
     rw [← hd]; push_cast; ring
   -- `Φ` kills the `p`-adic filtration subgroup `range (pᵃ • ·)`
   have hkill : AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ a)) ≤ Φ.ker := by
@@ -659,6 +678,9 @@ theorem exists_padic_surjection {B : Type*} [AddCommGroup B]
   rw [QuotientAddGroup.lift_mk]
   apply Subtype.ext
   rw [key, map_zsmul]
+  -- `change`, not the source's `show`: the step is not goal-preserving up to syntactic
+  -- readability (it unfolds the `lift`/`codRestrict` layer), and `linter.style.show` errors on a
+  -- `show` that changes the goal (checked: "this tactic invocation changed the goal").
   change d • u • mk b1 = y
   rw [(show mk b1 = y from hb1), ← natCast_zsmul (n := d) (u • y), smul_smul]
   have h1 : (d : ℤ) * u = 1 - v * ((p ^ k : ℕ) : ℤ) := by linear_combination huv
@@ -680,12 +702,15 @@ inverse `u·d ≡ 1 (mod pᵃ)` gives the retraction `x ↦ u·(d·x)`. Kernel
 `p`-divisibility follows because every kernel element has additive order prime to
 `p` (an order-`p` element of the kernel would also lie in `(G)(p)`, hence be
 fixed by the retraction, hence be `0`), so `pⁿ` is invertible on the kernel. -/
--- Length (93 lines, PORT_STANDARD rule 6): necessary, and this is the file's one genuine piece of
+-- Length (78 nonblank lines, 69 of them tactic lines; PORT_STANDARD rule 6): necessary, and this
+-- is the file's one genuine piece of
 -- mathematics. (1) yes — it builds a retraction onto the `p`-primary component of a finite abelian
 -- group together with two properties (retraction, kernel `p`-divisibility); (2) extraction has
 -- already happened in the right direction: this private existence statement is what the public
 -- `primaryProj` and its API (`primaryProj_retraction`, `primaryProj_ker_le`, `primaryProj_natural`)
--- are defined from, so the length is paid once; the natural further extraction (a Mathlib
+-- are defined from, so the length is paid once, and the exponent decomposition it shares with
+-- `exists_padic_surjection` is the private `exists_primary_multiplier`; the natural further
+-- extraction (a Mathlib
 -- `AddCommGroup.primaryComponent` retraction for finite groups) is an upstream contribution;
 -- (3) the strategy (exponent `e = p^a * d`, Bezout inverse of `d` mod `p^a`) is the textbook one.
 private theorem exists_primaryProj (G : Type*) [AddCommGroup G] [Finite G]
@@ -695,27 +720,14 @@ private theorem exists_primaryProj (G : Type*) [AddCommGroup G] [Finite G]
       (∀ n : ℕ, π.ker ≤ AddMonoidHom.range ((smulAddHom ℤ G) ((p : ℤ) ^ n))) := by
   classical
   set P := AddCommGroup.primaryComponent G p with hP
-  set e := AddMonoid.exponent G with he_def
-  have he : e ≠ 0 := AddMonoid.exponent_ne_zero_of_finite
-  set a := padicValNat p e with ha_def
-  set d := e / p ^ a with hd_def
-  have hpa : p ^ a ∣ e := pow_padicValNat_dvd
-  have hd : p ^ a * d = e := Nat.mul_div_cancel' hpa
-  have hpd : ¬ p ∣ d := by
-    rintro ⟨c, hc⟩
-    have hdvd : p ^ (a + 1) ∣ e := ⟨c, by rw [← hd, hc, pow_succ]; ring⟩
-    exact pow_succ_padicValNat_not_dvd he hdvd
-  have hexp : ∀ x : G, e • x = 0 := fun x => AddMonoid.exponent_nsmul_eq_zero x
-  -- multiplication by `d` maps `G` into its `p`-primary component `P`
-  have hmem : ∀ x : G, d • x ∈ P := by
-    intro x
-    rw [hP, AddCommGroup.mem_primaryComponent]
-    exact ⟨a, by rw [← mul_smul, hd]; exact hexp x⟩
+  -- the shared exponent decomposition `p^a * d = exponent G`, `p ∤ d`, `d • (-) : G → P`
+  obtain ⟨a, d, hd, hpd, hmem⟩ := exists_primary_multiplier G p
+  rw [← hP] at hmem
   -- `pᵃ` annihilates `P` (the exponent of the `p`-primary part divides `pᵃ`)
   have hann : ∀ x : G, x ∈ P → p ^ a • x = 0 := by
     intro x hx
     obtain ⟨n, hn⟩ := (AddCommGroup.mem_primaryComponent_iff_addOrderOf).1 hx
-    have hdvd : addOrderOf x ∣ e := AddMonoid.addOrder_dvd_exponent x
+    have hdvd : addOrderOf x ∣ AddMonoid.exponent G := AddMonoid.addOrder_dvd_exponent x
     rw [hn, ← hd] at hdvd
     have hcop : Nat.Coprime (p ^ n) d :=
       (((Nat.Prime.coprime_iff_not_dvd (Fact.out)).2 hpd)).pow_left n
@@ -806,6 +818,32 @@ theorem primaryProj_ker_le (G : Type*) [AddCommGroup G] [Finite G]
     (p : ℕ) [Fact p.Prime] (n : ℕ) :
     (primaryProj G p).ker ≤ AddMonoidHom.range ((smulAddHom ℤ G) ((p : ℤ) ^ n)) :=
   (exists_primaryProj G p).choose_spec.2 n
+
+/-- **Uniform `p`-power annihilator of a finite `p`-primary component.** The
+`p`-primary component of a finite abelian group `G` is annihilated by a single
+`p`-power: taking `N = (exponent ↥(G)(p)).factorization p`, every element of
+`(G)(p)` is killed by `p ^ N` (the order of such an element is a `p`-power
+dividing the exponent, hence divides `p ^ N`).
+
+Used by `primaryProj_natural` to make the prime-to-`p` part of `G` land in
+`p ^ N · G`, where the retraction of `H` kills it. -/
+private theorem exists_primaryComponent_annihilator (G : Type*) [AddCommGroup G] [Finite G]
+    (p : ℕ) [Fact p.Prime] :
+    ∃ N : ℕ, ∀ w : G, w ∈ AddCommGroup.primaryComponent G p → (p : ℕ) ^ N • w = 0 := by
+  have hpp : p.Prime := Fact.out
+  set e := AddMonoid.exponent ↥(AddCommGroup.primaryComponent G p) with he
+  refine ⟨e.factorization p, ?_⟩
+  intro w hw
+  obtain ⟨k, hk⟩ := (AddCommGroup.mem_primaryComponent_iff_addOrderOf).1 hw
+  -- order of the corresponding subtype element divides the exponent
+  have hord : addOrderOf (⟨w, hw⟩ : ↥(AddCommGroup.primaryComponent G p)) = p ^ k := by
+    rw [AddSubgroup.addOrderOf_mk]; exact hk
+  have hdvd_e : addOrderOf (⟨w, hw⟩ : ↥(AddCommGroup.primaryComponent G p)) ∣ e :=
+    AddMonoid.addOrder_dvd_exponent _
+  rw [hord] at hdvd_e
+  have hle : k ≤ e.factorization p :=
+    (Nat.Prime.pow_dvd_iff_le_factorization hpp AddMonoid.exponent_ne_zero_of_finite).1 hdvd_e
+  exact addOrderOf_dvd_iff_nsmul_eq_zero.1 (by rw [hk]; exact pow_dvd_pow p hle)
 
 
 /-- **`p`-adic completion of a f.g. group as an inverse limit.** For a finitely
@@ -1088,6 +1126,17 @@ universe-general). For a `ℤ`-linear map `φ : X →ₗ[ℤ] Y` between finitel
 abelian groups, the universe-general `p`-adic bridge intertwines `φ ⊗ id_{ℤ_p}` with
 the componentwise induced map `QuotientAddGroup.map φ` on `varprojlim X/pⁿX`. This is
 the reusable core consumed by the factor-3 square (and its packaged form). -/
+-- Length (whole declaration 30 lines: a 7-line signature and a 23-line body of which 17 are
+-- tactic lines; PORT_STANDARD rule 6's 40-line threshold is measured here on non-blank,
+-- non-comment lines of the proof body, so this one is under it -- the comment is kept for the
+-- record because the raw span including the docstring reads longer): necessary.
+-- (1) yes -- the statement is universe-general, so the proof must descend to `Shrink.{0}` and
+-- carry the smallness/finiteness instances plus the transported `Shrink.instModule` spelling of
+-- `ψ` by hand; (2) the reusable core is already extracted upstream of here:
+-- `tensorPadic_equiv_invLim_padic_naturality` (the `Type 0` naturality) and `shrink_congr_rTensor`
+-- do the mathematics, and this proof is the universe transport plus one coset identity;
+-- (3) the strategy is the standard shrink-transport, not circular — the remaining `erw` is
+-- documented inline (`rw` re-tested there and fails).
 theorem tensorPadic_equiv_invLim_padic'_naturality_coe {X Y : Type*}
     [AddCommGroup X] [AddCommGroup Y] [Module.Finite ℤ X] [Module.Finite ℤ Y]
     (φ : X →ₗ[ℤ] Y) (x : X ⊗[ℤ] ℤ_[p]) (n : ℕ) :
@@ -1140,33 +1189,24 @@ of `H`). This is the abelian primary decomposition being functorial — `f` maps
 the `p`-part into the `p`-part and the prime-to-`p` part into the prime-to-`p`
 part, and the decomposition is unique.
 -- blueprint.tex profinite-cohom:norm-padic-cofinal (proof step (2), naturality) -/
--- Length (54 lines, PORT_STANDARD rule 6): necessary. (1) yes — naturality is proved by
+-- Length (35 nonblank lines, 30 of them tactic lines, i.e. under the 40-line threshold after the
+-- extraction described in (2); comment kept for the record): necessary. (1) yes — naturality is
+-- proved by
 -- uniqueness of the `p`-primary/prime-to-`p` splitting, which needs the uniform annihilation
--- exponent `N` and the prime-to-`p` divisibility witness to be produced first; (2) nothing further
--- to extract here: both inputs come from the already-factored `primaryProj` API; (3) the strategy
--- (uniqueness of the decomposition, applied to `f x`) is the shortest available and not circular.
+-- exponent `N` and the prime-to-`p` divisibility witness to be produced first; (2) yes, and it is
+-- extracted: the uniform `p`-power annihilator of the finite `p`-primary component of `H` was a
+-- self-contained 15-line general fact with no dependence on `f` or `primaryProj`, and is now the
+-- private `exists_primaryComponent_annihilator` stated next to `primaryProj_ker_le`; what remains
+-- below is only the three-term decomposition argument, whose other input is the `primaryProj` API
+-- (`primaryProj_retraction`, `primaryProj_ker_le`); (3) the strategy (uniqueness of the
+-- decomposition, applied to `f x`) is the shortest available and not circular.
 theorem primaryProj_natural {G H : Type*} [AddCommGroup G] [Finite G]
     [AddCommGroup H] [Finite H] (f : G →+ H) (x : G) :
     (primaryProj H p (f x) : H) = f (primaryProj G p x : G) := by
   classical
   have hpp : p.Prime := Fact.out
-  -- Uniform `p`-power annihilation of the finite `p`-primary component of `H`:
-  -- the exponent of `↥(H)(p)` is a `p`-power divisor of `p ^ (e.factorization p)`.
-  obtain ⟨N, hN⟩ :
-      ∃ N : ℕ, ∀ w : H, w ∈ AddCommGroup.primaryComponent H p → (p : ℕ) ^ N • w = 0 := by
-    set e := AddMonoid.exponent ↥(AddCommGroup.primaryComponent H p) with he
-    refine ⟨e.factorization p, ?_⟩
-    intro w hw
-    obtain ⟨k, hk⟩ := (AddCommGroup.mem_primaryComponent_iff_addOrderOf).1 hw
-    -- order of the corresponding subtype element divides the exponent
-    have hord : addOrderOf (⟨w, hw⟩ : ↥(AddCommGroup.primaryComponent H p)) = p ^ k := by
-      rw [AddSubgroup.addOrderOf_mk]; exact hk
-    have hdvd_e : addOrderOf (⟨w, hw⟩ : ↥(AddCommGroup.primaryComponent H p)) ∣ e :=
-      AddMonoid.addOrder_dvd_exponent _
-    rw [hord] at hdvd_e
-    have hle : k ≤ e.factorization p :=
-      (Nat.Prime.pow_dvd_iff_le_factorization hpp AddMonoid.exponent_ne_zero_of_finite).1 hdvd_e
-    exact addOrderOf_dvd_iff_nsmul_eq_zero.1 (by rw [hk]; exact pow_dvd_pow p hle)
+  -- Uniform `p`-power annihilation of the finite `p`-primary component of `H`.
+  obtain ⟨N, hN⟩ := exists_primaryComponent_annihilator H p
   -- decompose `x = (primaryProj G p x) + z` with `z` in the kernel
   set y : G := (primaryProj G p x : G) with hy
   set z : G := x - y with hz

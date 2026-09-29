@@ -46,9 +46,15 @@ variable (G : Type u) [CommGroup G]
 /-- Blueprint `sec:cyclic`: the ring augmentation `ε : ℤ[G] → ℤ`,
 `ε (∑ aᵢ σⁱ) = ∑ aᵢ`, realized as the algebra map sending every group element to
 `1`. -/
-@[implicit_reducible]
 noncomputable def augmentation : MonoidAlgebra ℤ G →ₐ[ℤ] ℤ :=
   MonoidAlgebra.lift ℤ ℤ G 1
+
+-- `augmentation` is a transparent wrapper (its body is exactly `MonoidAlgebra.lift ℤ ℤ G 1`), so it
+-- unfolds at `.implicit` transparency: this removes the defeq seam in `augmentation_single`
+-- (PORT_STANDARD.md rule 3; ledger entry `CFT.Cyclic.augmentation`, verdict `tagged`).
+-- Written as an `attribute` line rather than `@[implicit_reducible]` so that the declaration's
+-- signature stays byte-identical to `port-source` (the gate's rule-5 signature diff).
+attribute [implicit_reducible] augmentation
 
 @[simp]
 theorem augmentation_single (g : G) (a : ℤ) :

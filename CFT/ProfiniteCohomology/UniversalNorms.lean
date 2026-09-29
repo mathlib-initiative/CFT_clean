@@ -555,6 +555,9 @@ noncomputable def adicCompletionEquivInvLim {B : Type*} [AddCommGroup B]
       (x.2 hlk).symm
     have em : x.val m = AdicCompletion.transitionMap (Ideal.span {(p : ℤ)}) B hmk (x.val k) :=
       (x.2 hmk).symm
+    -- `erw` (TechDebt §10): `rw [qm_qm]` fails here — the `AdicCompletion` element `x` sits at
+    -- the `{ f // ∀ hmn, transitionMap _ (f n) = f m }` spelling of its own type, so the
+    -- `qm ?h₂ (qm ?h₁ ?x)` pattern is not found syntactically (checked: rewrite failed).
     rw [el, em, sq hlk, sq hmk]; erw [qm_qm, qm_qm]
   · -- backward image lies in `AdicCompletion`.
     intro a b hab
@@ -563,6 +566,7 @@ noncomputable def adicCompletionEquivInvLim {B : Type*} [AddCommGroup B]
     intro x
     apply Subtype.ext; funext n
     simp only
+    -- `erw` for the same reason as above (`rw [qm_qm, qm_self]`: pattern not found).
     erw [qm_qm, qm_self]
   · -- right inverse.
     intro y
@@ -1080,6 +1084,9 @@ theorem tensorPadic_equiv_invLim_padic'_naturality_coe {X Y : Type*}
     (Shrink.linearEquiv ℤ Y).symm.toLinearMap ∘ₗ φ ∘ₗ (Shrink.linearEquiv ℤ X).toLinearMap with hψ
   rw [tensorPadic_equiv_invLim_padic'_coe, tensorPadic_equiv_invLim_padic'_coe,
     shrink_congr_rTensor, ← hψ]
+  -- `erw` (TechDebt §10): `rw` does not find the naturality pattern — in the goal the
+  -- naturality composite appears under the `QuotientAddGroup.congr … (Shrink.linearEquiv …)`
+  -- transport, at a defeq-but-different spelling of the `rTensor` argument (checked).
   erw [tensorPadic_equiv_invLim_padic_naturality]
   -- Remaining: a per-component coset identity relating the two `QuotientAddGroup`
   -- transports through `ψ = eY⁻¹ ∘ φ ∘ eX`.

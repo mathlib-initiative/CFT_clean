@@ -103,5 +103,8 @@ notes: |
     requires it above the docstring, so that theorem's long docstring was moved into a `--` comment
     block above the marker and a two-line docstring kept.
 
-  No `erw` was added or kept; no proof over 40 lines was introduced (the longest touched proof,
+  The three `erw` inherited from port-source in UniversalNorms (lines ~558, ~569, ~1086) were each
+  re-tested with `rw`: all three fail ("Did not find an occurrence of the pattern" — the
+  `AdicCompletion` element sits at its subtype spelling, resp. the naturality composite sits under a
+  `QuotientAddGroup.congr` transport); a comment at each site records this.  No `erw` was added; no proof over 40 lines was introduced (the longest touched proof,
   `tateSh_comp_tateNegIsoHomology_delta_square`, is ~30 lines and unchanged in strategy).

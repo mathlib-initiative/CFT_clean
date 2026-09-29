@@ -1,20 +1,14 @@
 schema_version: "1"
 id: port-duality-l59-1
-title: "Port 6 Duality module(s), import level 59, slab 18: EvalCupModuleCompatPosSwapped, GeneralBijectivityOnePrimaryLowerRow, GeneralBijectivityPosBoundary, GeneralBijectivityPosPrimaryDeltaSquareLHS, Genera"
-status: open
+title: "Port 0 Duality module(s), import level 59, slab 18: "
+status: complete
 priority: default
-depends_on: [port-duality-l28-1, port-duality-l29-1, port-duality-l48-2, port-duality-l49-1, port-duality-l50-2, port-duality-l53-1, port-duality-l54-1, port-duality-l57-1, port-duality-l58-1, port-duality-l58-2]
-summary: "Port 6 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
+depends_on: []
+summary: "Port 0 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 18 · chunk `port-duality-l59-1` · import level 59 (all imports are already in this repository or in chunks this task depends on).
 
   ## Modules (copy from the source ref, then make them meet the standard)
-    - `CFT/Duality/EvalCupModuleCompatPosSwapped.lean` (176 lines)
-    - `CFT/Duality/GeneralBijectivityOnePrimaryLowerRow.lean` (309 lines)
-    - `CFT/Duality/GeneralBijectivityPosBoundary.lean` (246 lines)
-    - `CFT/Duality/GeneralBijectivityPosPrimaryDeltaSquareLHS.lean` (246 lines)
-    - `CFT/Duality/GeneralBijectivityPosPrimarySquares.lean` (131 lines)
-    - `CFT/Duality/PSylowDualFunctionExactRows.lean` (237 lines)
 
   ## Procedure
   1. Read `PORT_STANDARD.md`, then `TechDebt.md` Part I (§1-§3, §7-§14) and `tasks/sources/RETIREMENT_MAP.md`.
@@ -43,7 +37,7 @@ description: |
   3. **Attempt budget per definition** (the unit of debt is the load-bearing DEFINITION the checker names, not the theorem).
      Each `CFT.*` definition a proof must unfold gets the same attempt — **at most 25 tool calls, within this session**: tag it
      `@[implicit_reducible]` if it is a transparent wrapper and rebuild dependents; or give it the API lemma(s) consumers should use
-     and repoint the failing proofs; or a small restructure. Write the outcome ONCE in `dashboard/definitions.json`
+     and repoint the failing proofs; or a small restructure. Write the outcome ONCE as `dashboard/definitions/<Fully.Qualified.Name>.json` (one file per definition; never append to a shared JSON file — that causes merge races)
      (`verdict: tagged | api-lemma | restructured | difficult`; a `difficult` entry needs `tried: [{fix, outcome, evidence}]`, `reason`, `task`, `date`).
      If the definition already has a verdict there, cite it and move on — never spend the budget twice. There is no count cap.
   4. Seams whose load-bearing set is only Mathlib definitions are `upstream` (annotate, unlimited) or Mathlib-convention (nothing to do).
@@ -58,4 +52,10 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-09-29 (operator re-level): `CFT/Duality/PSylowDualFunctionExactRows.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 81. Moved to `port-duality-l81-1`. This chunk is now EMPTY and is marked complete — nothing to port here. If you are a worker rebasing onto this file: keep this version and report complete.
+  2026-09-29 (operator re-level): `CFT/Duality/GeneralBijectivityPosPrimarySquares.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 81. Moved to `port-duality-l81-1`.
+  2026-09-29 (operator re-level): `CFT/Duality/GeneralBijectivityPosPrimaryDeltaSquareLHS.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 81. Moved to `port-duality-l81-1`.
+  2026-09-29 (operator re-level): `CFT/Duality/GeneralBijectivityPosBoundary.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 81. Moved to `port-duality-l81-1`.
+  2026-09-29 (operator re-level): `CFT/Duality/GeneralBijectivityOnePrimaryLowerRow.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 81. Moved to `port-duality-l81-1`.
+  2026-09-29 (operator re-level): `CFT/Duality/EvalCupModuleCompatPosSwapped.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 81. Moved to `port-duality-l81-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 59).

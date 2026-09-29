@@ -31,6 +31,10 @@ def sig_set(src: str) -> set[str]:
             if cut: buf.append(s[:cut.start()]); break
             buf.append(s)
         sig = " ".join(" ".join(buf).split())
+        # Attributes are not part of a statement, and PORT_STANDARD §5 licenses adding
+        # `@[implicit_reducible]` to a transparent wrapper; normalise them away so that a
+        # tag is not reported as a signature change.
+        sig = re.sub(r'^(?:@\[[^\]]*\]\s*)+', '', sig)
         if sig: out.add(sig)
     return out
 
@@ -68,21 +72,36 @@ def cmd_sigdiff(ref, files):
 
 def cmd_warnings(log, files):
     text = Path(log).read_text(encoding="utf-8", errors="ignore")
+    # Lean 4.35 prints the sorry warning with backticks ("declaration uses `sorry`"); the
+    # licensed-sorry exemption must match either quoting (the census above is the sorry gate).
+    sorry_warn = re.compile(r"declaration uses [`']sorry[`']")
     bad = [l for l in text.split("\n") if l.startswith("warning:") and any(("warning: " + f + ":") in l for f in files)
-           and not re.search(r"declaration uses [`']sorry[`']", l)]   # `sorry` warnings are the sorry census's job
-    # (Lean v4.35 prints "declaration uses `sorry`" with backticks, not the quoted spelling;
-    #  the licensed sorries live in scripts/sorry-baseline.json and are checked there.)
+           and not sorry_warn.search(l)]
     if bad: fail(f"{len(bad)} linter warning(s) in changed files (rule 5):\n  " + "\n  ".join(b[:160] for b in bad[:10]))
     print("   rule 5 OK: 0 warnings in changed files")
 
 RFL = ("rfl", "by rfl", "Iso.refl _", ".rfl", "Iff.rfl", "HEq.rfl", "le_rfl", "(rfl)")
+
+def load_ledger():
+    """Per-definition verdicts: dashboard/definitions/<Fully.Qualified.Name>.json (one file per definition, so
+    parallel chunks never conflict) merged over the legacy dashboard/definitions.json dict."""
+    ledger = {}
+    legacy = REPO / "dashboard/definitions.json"
+    if legacy.exists():
+        ledger.update({k: v for k, v in json.load(open(legacy)).items() if not k.startswith("_")})
+    for f in sorted((REPO / "dashboard/definitions").glob("*.json")):
+        try: d = json.load(open(f))
+        except Exception as e: fail(f"unreadable verdict file {f.name}: {e}"); continue
+        if isinstance(d, dict) and "verdict" in d: ledger[d.get("definition") or f.stem] = d
+        elif isinstance(d, dict): ledger.update({k: v for k, v in d.items() if not k.startswith("_")})
+    return ledger
 
 def cmd_seams(seams_json, files):
     d = json.load(open(seams_json))
     conv = set(json.load(open(REPO / "dashboard/convention.json"))["constants"])
     cfg = json.load(open(REPO / "dashboard/port-gate.json")) if (REPO / "dashboard/port-gate.json").exists() else {"mode": "count"}
     slabs = json.load(open(REPO / "tasks/port-slabs.json")); ann = json.load(open(REPO / "dashboard/annotations.json"))
-    ledger = json.load(open(REPO / "dashboard/definitions.json")) if (REPO / "dashboard/definitions.json").exists() else {}
+    ledger = load_ledger()
     mods = [f[:-5].replace("/", ".") for f in files]
     budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
     hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0

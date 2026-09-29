@@ -1,18 +1,14 @@
 schema_version: "1"
 id: port-classformations-l43-1
-title: "Port 6 ClassFormations module(s), import level 43, slab 16: CofinalLayerHomTNNonposASideTransportRecon, CofinalLayerHomTNNonposCoeffClause, CofinalLayerHomTNPosApply, CofinalPosLayerTransitionNaturality, TateLE"
+title: "Port 2 ClassFormations module(s), import level 43, slab 16: TateLESBoundaryNegContinuity, TateLESBoundaryPeel"
 status: open
 priority: default
 depends_on: [port-classformations-l08-1, port-classformations-l11-1, port-classformations-l12-4, port-classformations-l16-2, port-classformations-l19-2, port-classformations-l29-2, port-classformations-l32-1, port-classformations-l32-2, port-classformations-l35-1, port-classformations-l35-3, port-classformations-l36-1, port-classformations-l38-2, port-classformations-l40-1, port-classformations-l41-1, port-classformations-l42-1, port-classformations-l42-2]
-summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
+summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 16 · chunk `port-classformations-l43-1` · import level 43 (all imports are already in this repository or in chunks this task depends on).
 
   ## Modules (copy from the source ref, then make them meet the standard)
-    - `CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean` (362 lines)
-    - `CFT/ClassFormations/CofinalLayerHomTNNonposCoeffClause.lean` (180 lines)
-    - `CFT/ClassFormations/CofinalLayerHomTNPosApply.lean` (242 lines)
-    - `CFT/ClassFormations/CofinalPosLayerTransitionNaturality.lean` (127 lines)
     - `CFT/ClassFormations/TateLESBoundaryNegContinuity.lean` (503 lines)
     - `CFT/ClassFormations/TateLESBoundaryPeel.lean` (193 lines)
 
@@ -43,7 +39,7 @@ description: |
   3. **Attempt budget per definition** (the unit of debt is the load-bearing DEFINITION the checker names, not the theorem).
      Each `CFT.*` definition a proof must unfold gets the same attempt — **at most 25 tool calls, within this session**: tag it
      `@[implicit_reducible]` if it is a transparent wrapper and rebuild dependents; or give it the API lemma(s) consumers should use
-     and repoint the failing proofs; or a small restructure. Write the outcome ONCE in `dashboard/definitions.json`
+     and repoint the failing proofs; or a small restructure. Write the outcome ONCE as `dashboard/definitions/<Fully.Qualified.Name>.json` (one file per definition; never append to a shared JSON file — that causes merge races)
      (`verdict: tagged | api-lemma | restructured | difficult`; a `difficult` entry needs `tried: [{fix, outcome, evidence}]`, `reason`, `task`, `date`).
      If the definition already has a verdict there, cite it and move on — never spend the budget twice. There is no count cap.
   4. Seams whose load-bearing set is only Mathlib definitions are `upstream` (annotate, unlimited) or Mathlib-convention (nothing to do).
@@ -58,4 +54,8 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalPosLayerTransitionNaturality.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 66. Moved to `port-classformations-l66-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNPosApply.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 66. Moved to `port-classformations-l66-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposCoeffClause.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 66. Moved to `port-classformations-l66-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 66. Moved to `port-classformations-l66-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 43).

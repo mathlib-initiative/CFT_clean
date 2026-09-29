@@ -1,20 +1,15 @@
 schema_version: "1"
 id: port-classformations-l35-2
-title: "Port 6 ClassFormations module(s), import level 35, slab 14: FlexibilityUNCarrierDescent, GenuineCSlotCollapse, HomLayerReductionEquivNat, InflationForwardMorphismNTNat, LayerHomTNPosPerUHomCoeff, LayerHomTNPosP"
+title: "Port 1 ClassFormations module(s), import level 35, slab 14: FlexibilityUNCarrierDescent"
 status: open
 priority: default
 depends_on: [port-classformations-l08-1, port-classformations-l26-1, port-classformations-l27-1, port-classformations-l28-1, port-classformations-l29-1, port-classformations-l30-1, port-classformations-l31-1, port-classformations-l32-1, port-classformations-l34-1]
-summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
+summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 14 · chunk `port-classformations-l35-2` · import level 35 (all imports are already in this repository or in chunks this task depends on).
 
   ## Modules (copy from the source ref, then make them meet the standard)
     - `CFT/ClassFormations/FlexibilityUNCarrierDescent.lean` (663 lines)
-    - `CFT/ClassFormations/GenuineCSlotCollapse.lean` (336 lines)
-    - `CFT/ClassFormations/HomLayerReductionEquivNat.lean` (240 lines)
-    - `CFT/ClassFormations/InflationForwardMorphismNTNat.lean` (357 lines)
-    - `CFT/ClassFormations/LayerHomTNPosPerUHomCoeff.lean` (237 lines)
-    - `CFT/ClassFormations/LayerHomTNPosPerUHomTransition.lean` (162 lines)
 
   ## Procedure
   1. Read `PORT_STANDARD.md`, then `TechDebt.md` Part I (§1-§3, §7-§14) and `tasks/sources/RETIREMENT_MAP.md`.
@@ -58,4 +53,9 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-09-29 (operator re-level): `CFT/ClassFormations/LayerHomTNPosPerUHomTransition.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 58. Moved to `port-classformations-l58-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/LayerHomTNPosPerUHomCoeff.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 58. Moved to `port-classformations-l58-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/InflationForwardMorphismNTNat.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 56. Moved to `port-classformations-l56-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/HomLayerReductionEquivNat.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 58. Moved to `port-classformations-l58-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/GenuineCSlotCollapse.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 56. Moved to `port-classformations-l56-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 35).

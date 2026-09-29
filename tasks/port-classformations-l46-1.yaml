@@ -1,18 +1,14 @@
 schema_version: "1"
 id: port-classformations-l46-1
-title: "Port 6 ClassFormations module(s), import level 46, slab 17: LayerShortExactLC, NakayamaTateNonposLimitLegConeLeg, SeamCompactTie, TateDeltaZeroConcreteGen, TateLESBoundaryContinuity, TateLESBoundaryZeroSnakeExa"
+title: "Port 2 ClassFormations module(s), import level 46, slab 17: TateLESBoundaryContinuity, TateLESBoundaryZeroSnakeExactCoeffSquare"
 status: open
 priority: default
 depends_on: [port-classformations-l08-2, port-classformations-l10-1, port-classformations-l12-2, port-classformations-l41-3, port-classformations-l43-1, port-classformations-l44-1, port-classformations-l45-1, port-profinitecohomology-l08-1]
-summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
+summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 17 · chunk `port-classformations-l46-1` · import level 46 (all imports are already in this repository or in chunks this task depends on).
 
   ## Modules (copy from the source ref, then make them meet the standard)
-    - `CFT/ClassFormations/LayerShortExactLC.lean` (250 lines)
-    - `CFT/ClassFormations/NakayamaTateNonposLimitLegConeLeg.lean` (150 lines)
-    - `CFT/ClassFormations/SeamCompactTie.lean` (150 lines)
-    - `CFT/ClassFormations/TateDeltaZeroConcreteGen.lean` (1084 lines)
     - `CFT/ClassFormations/TateLESBoundaryContinuity.lean` (111 lines)
     - `CFT/ClassFormations/TateLESBoundaryZeroSnakeExactCoeffSquare.lean` (329 lines)
 
@@ -58,4 +54,8 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-09-29 (operator re-level): `CFT/ClassFormations/TateDeltaZeroConcreteGen.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 48. Moved to `port-classformations-l48-3`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/SeamCompactTie.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 48. Moved to `port-classformations-l48-3`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/NakayamaTateNonposLimitLegConeLeg.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 69. Moved to `port-classformations-l69-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/LayerShortExactLC.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 48. Moved to `port-classformations-l48-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 46).

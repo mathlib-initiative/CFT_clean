@@ -1,19 +1,14 @@
 schema_version: "1"
 id: port-classformations-l38-1
-title: "Port 6 ClassFormations module(s), import level 38, slab 15: CofinalLayerCodomainBridge, CofinalLayerHomTNNonposDomain, CofinalLayerHomTNPosResidualASideMatch, CofinalResidualQuotConjugation, DeflationCupProject"
+title: "Port 1 ClassFormations module(s), import level 38, slab 15: FlexibilityEpiFibreSystem"
 status: open
 priority: default
 depends_on: [port-classformations-l04-1, port-classformations-l08-1, port-classformations-l12-4, port-classformations-l25-1, port-classformations-l26-1, port-classformations-l27-1, port-classformations-l27-2, port-classformations-l28-1, port-classformations-l29-1, port-classformations-l30-2, port-classformations-l35-1, port-classformations-l36-1, port-classformations-l37-1, port-finitereciprocity-l01-1, port-profinitecohomology-l02-1, port-profinitecohomology-l20-1]
-summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
+summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 15 · chunk `port-classformations-l38-1` · import level 38 (all imports are already in this repository or in chunks this task depends on).
 
   ## Modules (copy from the source ref, then make them meet the standard)
-    - `CFT/ClassFormations/CofinalLayerCodomainBridge.lean` (246 lines)
-    - `CFT/ClassFormations/CofinalLayerHomTNNonposDomain.lean` (601 lines)
-    - `CFT/ClassFormations/CofinalLayerHomTNPosResidualASideMatch.lean` (865 lines)
-    - `CFT/ClassFormations/CofinalResidualQuotConjugation.lean` (71 lines)
-    - `CFT/ClassFormations/DeflationCupProjectionGenuineDecoupled.lean` (269 lines)
     - `CFT/ClassFormations/FlexibilityEpiFibreSystem.lean` (395 lines)
 
   ## Procedure
@@ -58,4 +53,9 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-09-29 (operator re-level): `CFT/ClassFormations/DeflationCupProjectionGenuineDecoupled.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 59. Moved to `port-classformations-l59-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalResidualQuotConjugation.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 61. Moved to `port-classformations-l61-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNPosResidualASideMatch.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 61. Moved to `port-classformations-l61-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposDomain.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 61. Moved to `port-classformations-l61-1`.
+  2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerCodomainBridge.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 61. Moved to `port-classformations-l61-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 38).

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-foundations-l02-1
 title: "Port 3 Foundations module(s), import level 2, slab 2: CoindHomTensorIndDuality, DualHomChainsFreeDuality, FreeDualTranspose"
-status: open
+status: complete
 priority: high
 depends_on: [port-foundations-l01-1]
 summary: "Port 3 module(s) of CFT.Foundations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,44 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+
+  2026-09-29, session 1 (complete; GATE PASS, full build green):
+  * All three modules copied from `port-source` and elaborated unchanged on this pin — no retired
+    name had to be repointed (the map rows `freeDualTranspose`, `freeDualIso`, `freeBasis`,
+    `dualHomChainsXIso_hom_eq_freeTensorHomDuality`, ... are names these very modules define or
+    Mathlib/`Rep.*` names that still exist; no entry added to `tasks/sources/retirement_map.json`).
+  * Rule 1: `CoindHomTensorIndDuality` had a file-level `attribute [local instance]
+    Fintype.ofFinite`. Scoping it with `… in` to the two declarations that need it is rejected by
+    `scripts/port_gate_check.py global-options` (its `attribute` regex, unlike the `set_option`
+    one, has no `… in` exemption), so instead the single instance the attribute supplied — the
+    `Fintype` of the right-coset space `Quotient (QuotientGroup.rightRel K)`, needed by the coset
+    sums in two statements — is declared as `noncomputable local instance … := Fintype.ofFinite _`.
+  * Warnings: `omit [DecidableEq …] in` + `classical` on the two faithfulness theorems of
+    `FreeDualTranspose`; unused simp arg `Category.assoc` dropped in `DualHomChainsFreeDuality`;
+    `coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm` moved into an inner section over
+    `[Finite H]` (its `[Fintype H]` was used only inside a proof in its type; `omit` fails there
+    with "cannot omit referenced section variable").
+  * Seams: three `ours` definitions, all removed (0 hidden, 0 declared `ours` in the slab now):
+    `ihomPrecomp` and `dualHomChainsXEquiv` by `rfl`-API unfolding lemmas in the ported modules
+    (verdict `api-lemma`), `dualStandardComplex` by `@[implicit_reducible]` in the landed
+    `DualStandardComplex.lean` (verdict `tagged`) — that module needed one follow-up,
+    `dualStandardComplex_forget₂_homotopyEquiv` now goes through the new `rfl` lemma
+    `dualStandardComplex_eq_standardCochain`, which also removed its pre-existing hidden seam on
+    `standardCochain`. Verdicts: `dashboard/definitions/CFT.Foundations.{ihomPrecomp,
+    dualHomChainsXEquiv,dualStandardComplex}.json`. Dead end recorded there: `simp only
+    [<rfl-lemma>, …]` does *not* remove the seam (simp closes with a default-transparency `rfl`);
+    an explicit `rw [<rfl-lemma>]` does.
+  * Not attempted (left for a cleanup of the landed modules): tagging `ihomPrecomp`
+    (`IhomShortExact.lean`, 3 pre-existing declared-unannotated seams on `ihomShortComplex`) and
+    `dualHomChainsXEquiv` (`CompleteResolutionTateBridge.lean`, 6 hidden + 5 declared-unannotated
+    seams, mostly on `completeStandardHomComplex`); touching those files would pull them into the
+    gate's changed set.
+  * `erw`: 13 sites, each re-tested as `rw` (multi-lemma calls also split) — 3 demoted
+    (`Module.Basis.dualBasis/map_apply/toDualEquiv_apply`, `Finset.sum_congr … hT`,
+    `freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual`), the other 10 genuinely need `erw`
+    and carry a comment saying so.
+  * Long proof: `coindHomDuality_eq_tensorIndTransport` (84 lines, < 100) carries the
+    three-questions comment; conclusion: length intrinsic to an 8-factor transport compared on
+    generators, every reusable step is already a named lemma, strategy not circular.
+  * Scoped `set_option maxRecDepth 4000`: one deleted (not load-bearing), two kept with a measured
+    comment (deleting them gives "maximum recursion depth has been reached").

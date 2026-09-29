@@ -4196,19 +4196,37 @@
     "CFT.Foundations.Tate"
    ]
   },
-  "CFT.ProfiniteCohomology.NormSnake::backward.isDefEq.respectTransparency=false::normKerMap_normSESδ": {
+  "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::correction_tail_eq": {
    "cause": "upstream",
    "needs": [
-    "CategoryTheory.Limits.kernel",
-    "CategoryTheory.ShortComplex.π₂",
-    "CategoryTheory.ShortComplex.π₃",
-    "CategoryTheory.Limits.PreservesKernel.iso"
+    "HomologicalComplex.restriction",
+    "HomologicalComplex.sc'",
+    "HomologicalComplex.homologyIsoSc'",
+    "HomologicalComplex.restriction.sc'Iso",
+    "CochainComplex.ConnectData.restrictionLEIso",
+    "ShortComplex.homologyMap_id"
    ],
-   "reason": "The `rw [← Category.assoc, h2]` step has to see `(normSnakeInput hT).L₀.X₂`, i.e. `(kernel (normVert T)).X₂`, as `kernel (ShortComplex.π₂.map (normVert T))`. That identification is Mathlib's componentwise computation of limits in `ShortComplex C`: it needs `CategoryTheory.Limits.kernel`/`PreservesKernel.iso` to unfold, not any CFT definition. Our two definitions in the seam (`normVert`, `normSnakeInput`) were tagged `@[implicit_reducible]` during the port (both are transparent wrappers: a `ShortComplex.homMk` of three copies of `normCoinvariantsToInvariants`, and a `SnakeInput` whose data fields are the kernel/cokernel of it), which removed the other three seams in this file (`normSESδ_apply`, `normSnakeL₃X₁Iso_τ_π`, `normSnakeL₀g_normSESδ`) and the file's `maxHeartbeats 800000`; seamcheck now reports this proof's load-bearing set as Mathlib-convention only.",
-   "fix": "Upstream/roadmap: state the `π₂`/`π₃`-preserves-kernels presentation as an explicit `kernel.map`-level lemma (`kernel (πᵢ.map f) ≅ kernel f`-compatibility) so the rewrite matches syntactically, or ask Mathlib for `implicit_reducible` on the ShortComplex limit presentation.",
+   "reason": "Ported from cft with the same flag on the same declaration (port task port-duality-l01-1). Partially unwound here: the three `embeddingUpIntLE` index side goals now go through Mathlib's generated `ComplexShape.embeddingUpIntLE_f` instead of `simp [ComplexShape.embeddingUpIntLE]` (which unfolded the `ComplexShape.Embedding.mk'` literal), so they no longer need the flag. What is left is Mathlib-side unification only: with the flag off, `ext <;> simp` leaves the `τ₁` component of `ShortComplex.isoMk (eqToIso _) _ _ ≫ shortComplexFunctor'.map restrictionLEIso.hom = 𝟙` open, and the following `rw [ShortComplex.homologyMap_id]` fails with `did not find ShortComplex.homologyMap (𝟙 ?S)` on a goal that displays exactly that term — the `HasHomology`/`CategoryWithHomology` instance arguments of `(tateComplex M).sc' …` and `((tateComplex M).restriction e).sc' …` agree only after unfolding Mathlib's `restriction`/`sc'`. No CFT definition is load-bearing: dashboard/tools/seamcheck.py reports no failures among the declarations it checks in this module at .implicit transparency (its `internalName` filter skips names containing `_eq_`, so this declaration is not itself machine-checked; the labels above rest on the enumerated `needs`, all Mathlib, and on `CFT.ProfiniteCohomology.tateNegIsoHomology` being a reducible `abbrev`).",
+   "fix": "Needs a Mathlib-side lemma identifying `((K.restriction e).sc' i j k)` with `K.sc' (e.f i) (e.f j) (e.f k)` as short complexes with their homology data (i.e. an API form of `HomologicalComplex.restriction.sc'Iso` usable by `rw`), or the upstream `restrictionHomologyIso` compatibility lemma; then the cancellation is a rewrite, not a defeq.",
    "difficulty": "M",
    "test_now": false,
-   "task": "port-profinitecohomology-l01-5"
+   "depends_on": [],
+   "task": "port-duality-l01-1"
+  },
+  "CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'": {
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.sc'",
+    "HomologicalComplex.homologyIsoSc'",
+    "HomologicalComplex.restriction",
+    "groupHomology.inhomogeneousChains"
+   ],
+   "reason": "Ported from cft with the same flag on the same declaration (port task port-duality-l01-1). With the flag off the closing `rw [Category.assoc]` fails to find `(?f ≫ ?g) ≫ ?h` in a goal that displays exactly that shape: the two `homologyIsoSc'` endpoints are typed over `(tateComplex M).sc' (-(m+2)) …` and `(inhomogeneousChains M).sc' (m+2) …`, which are equal only after unfolding Mathlib's `restriction`/`sc'`. No CFT definition unfolds (seamcheck reports no failures among the declarations it checks in this module; its `internalName` filter skips names containing `_eq_`, so this declaration is not machine-checked — the label rests on the enumerated `needs`, all Mathlib, plus the reducible CFT `abbrev` `tateNegIsoHomology`).",
+   "fix": "Same upstream lemma as `correction_tail_eq`; with an `sc'`-level restriction iso stated as a rewrite rule both declarations lose the flag.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [],
+   "task": "port-duality-l01-1"
   }
  },
  "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
@@ -4256,5 +4274,90 @@
   "note": "Declared by the `change h⁻¹ • (Quotient.mk'' y : Ω).out = y` step. Load-bearing set after this PR's `@[implicit_reducible]` tags contains no CFT definition — the full 12-constant set reported by seamcheck (`.lake/port-seams.json`) is listed in `needs`; the design point is Mathlib's `Finsupp.curryLinearEquiv` tower (`curryLinearEquiv` → `curryEquiv` → `curryAddEquiv`), used to move between `(Ω →₀ Γ →₀ k)` and `(Ω × Γ →₀ k)` — none of them is `implicit_reducible` upstream. Roadmap material for a Mathlib PR, not budgeted (PORT_STANDARD.md rule 4). Recorded while this module was changed by task port-cup-l01-1-1 (tag on `restrictedStandardComplex`).",
   "task": "port-cup-l01-1-1",
   "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.FunctorLimit::backward.isDefEq.respectTransparency=false::exists_kappaComponent_preimage": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.contCochain",
+   "CFT.ProfiniteCohomology.contCochainComplex",
+   "CFT.ProfiniteCohomology.contCochainSubmodule",
+   "CFT.ProfiniteCohomology.IsContinuousCochain",
+   "CFT.ProfiniteCohomology.IsDiscrete"
+  ],
+  "note": "The continuous-cochain carrier is a `Submodule` of the function space, so every elementwise step (`Subtype.ext`, `.val`, `Concrete.isColimit_exists_rep`) compares ↑(contCochain M n) with ↑(contCochainSubmodule M n) and must unfold `contCochain`/`contCochainComplex` (and, for the factoring proof, the predicates `IsContinuousCochain`/`IsDiscrete`). The fix is at the definitions: `attribute [implicit_reducible]` on all five removes every one of these seams (measured; see dashboard/definitions/<definition>.json), but they are defined in CFT/ProfiniteCohomology/ContinuousCochain.lean and CFT/ProfiniteCohomology/FiniteLayers.lean — already-landed modules this contribution cannot put into its changed set (rule 5 sigdiff cannot accept FiniteLayers, which deliberately deleted the retired `fixedRep` abbrev, and rule 2 would require fixing ContinuousCochain's ~10 pre-existing hidden `ours` seams in the same PR). Task port-profinitecohomology-l01-3-1 carries the tags.",
+  "task": "port-profinitecohomology-l01-3-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.FunctorLimit::backward.isDefEq.respectTransparency=false::kappa_f_injective": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.contCochain",
+   "CFT.ProfiniteCohomology.contCochainComplex"
+  ],
+  "note": "The continuous-cochain carrier is a `Submodule` of the function space, so every elementwise step (`Subtype.ext`, `.val`, `Concrete.isColimit_exists_rep`) compares ↑(contCochain M n) with ↑(contCochainSubmodule M n) and must unfold `contCochain`/`contCochainComplex` (and, for the factoring proof, the predicates `IsContinuousCochain`/`IsDiscrete`). The fix is at the definitions: `attribute [implicit_reducible]` on all five removes every one of these seams (measured; see dashboard/definitions/<definition>.json), but they are defined in CFT/ProfiniteCohomology/ContinuousCochain.lean and CFT/ProfiniteCohomology/FiniteLayers.lean — already-landed modules this contribution cannot put into its changed set (rule 5 sigdiff cannot accept FiniteLayers, which deliberately deleted the retired `fixedRep` abbrev, and rule 2 would require fixing ContinuousCochain's ~10 pre-existing hidden `ours` seams in the same PR). Task port-profinitecohomology-l01-3-1 carries the tags.",
+  "task": "port-profinitecohomology-l01-3-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.FunctorLimit::backward.isDefEq.respectTransparency=false::cochainTrans_comp_kappaComponent": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.contCochain",
+   "CFT.ProfiniteCohomology.contCochainComplex"
+  ],
+  "note": "The continuous-cochain carrier is a `Submodule` of the function space, so every elementwise step (`Subtype.ext`, `.val`, `Concrete.isColimit_exists_rep`) compares ↑(contCochain M n) with ↑(contCochainSubmodule M n) and must unfold `contCochain`/`contCochainComplex` (and, for the factoring proof, the predicates `IsContinuousCochain`/`IsDiscrete`). The fix is at the definitions: `attribute [implicit_reducible]` on all five removes every one of these seams (measured; see dashboard/definitions/<definition>.json), but they are defined in CFT/ProfiniteCohomology/ContinuousCochain.lean and CFT/ProfiniteCohomology/FiniteLayers.lean — already-landed modules this contribution cannot put into its changed set (rule 5 sigdiff cannot accept FiniteLayers, which deliberately deleted the retired `fixedRep` abbrev, and rule 2 would require fixing ContinuousCochain's ~10 pre-existing hidden `ours` seams in the same PR). Task port-profinitecohomology-l01-3-1 carries the tags.",
+  "task": "port-profinitecohomology-l01-3-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes": {
+  "cause": "upstream",
+  "needs": [
+   "MonoidHom.ofInjective"
+  ],
+  "note": "After tagging our own wrappers (`layerRes`, `layerCor`, `layerCohH2`, `layerResEquiv`, `layerResHom`, `layerCorCoeff`) `@[implicit_reducible]`, the only load-bearing definition left in this proof is Mathlib's `MonoidHom.ofInjective` (via `Equiv.ofBijective`): the step `layerResHom ((layerResEquiv …).symm h) = h` closes by `rfl` only if `MonoidHom.ofInjective` unfolds, and Mathlib does not tag it. Nothing of ours to fix; the visible marker here is the ported proof's `change`. Roadmap: `implicit_reducible` on `MonoidHom.ofInjective`/`Equiv.ofBijective` upstream.",
+  "task": "port-classformations-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.DiagonalDifferential::backward.isDefEq.respectTransparency=false::termIso_d_ofNat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
+  "task": "port-cup-l02-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cup.DiagonalDifferentialPos::backward.isDefEq.respectTransparency=false::termIso_conj_d_pos": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
+  "task": "port-cup-l02-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.TateShapiroNegDeltaRHS::backward.isDefEq.respectTransparency=false::tateSh_comp_tateNegIsoHomology_delta_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.tateCohomologyIsoGroupHomology",
+   "CFT.Foundations.tateSh"
+  ],
+  "note": "Statement-level seam: the theorem composes `(tateSh K M i).hom ≫ (tateNegIsoHomology M i n _).hom`, and the codomain of `TateCohomology.δ hcoind (-(n+2))` matches the domain of `tateSh` only once the one-line wrappers `Foundations.tateSh := tateCohomologyCoindIso B n` and `Foundations.tateCohomologyIsoGroupHomology := (TateCohomology.isoGroupHomology m n hmn).app A` unfold. The proof side was fixed in this port: it now rewrites with the rfl API lemma `tateSh_eq_tateCohomologyCoindIso` and keeps `hNeg` in its own spelling, which removed the proof-term unfoldings; the residual need is carried by the statement, which the port may not change. Removing it requires `@[implicit_reducible]` at the two definitions in CFT/Foundations/{Shapiro,Tate}.lean (87 downstream modules) — filed as task port-profinitecohomology-l01-7-1; see dashboard/definitions/CFT.Foundations.tateSh.json.",
+  "task": "port-profinitecohomology-l01-7",
+  "date": "2026-09-29",
+  "tried": [
+   {
+    "definition": "CFT.Foundations.tateSh",
+    "fix": "consumer-side rfl API lemma (`tateSh_eq_tateCohomologyCoindIso`) + keeping `hNeg` and the `set`s at the native spelling, instead of `simp only [tateSh]` / `simp only [tateCohomologyIsoGroupHomology] at hNeg`; then, if that had sufficed, deleting the marker",
+    "outcome": "partial — all proof-term unfoldings went away and the module elaborates green without the flag, but seamcheck still reports this definition because the *statement* itself composes across the wrapper; the port may not restate it. The definition-level fix (@[implicit_reducible] at CFT/Foundations/Shapiro.lean:402, `tateSh H B n := tateCohomologyCoindIso B n`) is correct but out of this slab: 87 of 169 CFT modules are downstream, and touching those files pulls their own pre-port seams into the gate. Filed as task port-profinitecohomology-l01-7-1.",
+    "evidence": ".lake/seams6.json — tateSh_comp_tateNegIsoHomology_delta_square needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh'] after the API-lemma rewrite; reverse-import closure of CFT.Foundations.Tate = 87 modules"
+   },
+   {
+    "definition": "CFT.Foundations.tateCohomologyIsoGroupHomology",
+    "fix": "consumer-side rfl API lemma (`tateSh_eq_tateCohomologyCoindIso`) + keeping `hNeg` and the `set`s at the native spelling, instead of `simp only [tateSh]` / `simp only [tateCohomologyIsoGroupHomology] at hNeg`; then, if that had sufficed, deleting the marker",
+    "outcome": "partial — all proof-term unfoldings went away and the module elaborates green without the flag, but seamcheck still reports this definition because the *statement* itself composes across the wrapper; the port may not restate it. The definition-level fix (@[implicit_reducible] at CFT/Foundations/Tate.lean:96, `tateCohomologyIsoGroupHomology A m n hmn := (TateCohomology.isoGroupHomology m n hmn).app A`) is correct but out of this slab: 87 of 169 CFT modules are downstream, and touching those files pulls their own pre-port seams into the gate. Filed as task port-profinitecohomology-l01-7-1.",
+    "evidence": ".lake/seams6.json — tateSh_comp_tateNegIsoHomology_delta_square needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh'] after the API-lemma rewrite; reverse-import closure of CFT.Foundations.Tate = 87 modules"
+   }
+  ],
+  "reason": "Statement-level seam over two transparent Foundations wrappers; the proof side was cleaned, the statement is fixed by the prime directive, and the definition-level tags belong to a Foundations-scoped task (port-profinitecohomology-l01-7-1). Per-definition records: dashboard/definitions/CFT.Foundations.tateSh.json, dashboard/definitions/CFT.Foundations.tateCohomologyIsoGroupHomology.json."
  }
 }

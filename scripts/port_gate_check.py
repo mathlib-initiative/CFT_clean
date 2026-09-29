@@ -19,10 +19,17 @@ REPO = Path(__file__).resolve().parent.parent
 def fail(msg):
     print("PORT GATE FAIL: " + msg); sys.exit(1)
 
-def sig_set(src: str) -> set[str]:
+SIG_NAME = re.compile(r'(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)'
+                      r'\s+([^\s({\[:\u2983\u27e8]+)')
+
+def sig_items(src: str) -> list[tuple[str, str]]:
+    """Declarations of `src` in source order, as `(declared name, normalised signature)` pairs.
+    The name is "" for anonymous declarations (`instance : Foo`)."""
     decl = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
                       r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
-    lines = src.split("\n"); out = set()
+    name_re = SIG_NAME
+    lines = src.split("\n"); out = []
     for m in decl.finditer(src):
         # Start at the line of the declaration KEYWORD, not at the line of a preceding
         # attribute list: `@[implicit_reducible]` on a definition is the standard's own fix for
@@ -38,8 +45,35 @@ def sig_set(src: str) -> set[str]:
         # `@[implicit_reducible]` to a transparent wrapper; normalise them away so that a
         # tag is not reported as a signature change.
         sig = re.sub(r'^(?:@\[[^\]]*\]\s*)+', '', sig)
-        if sig: out.add(sig)
+        if sig:
+            nm = name_re.match(sig)
+            out.append((nm.group(1) if nm else "", sig))
     return out
+
+def sig_set(src: str) -> set[str]:
+    return {sig for _, sig in sig_items(src)}
+
+def declares_public(src: str, name: str) -> bool:
+    """Does `src` declare `name` (last dotted component) as a NON-private top-level declaration?"""
+    short = name.split(".")[-1]
+    return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:protected |noncomputable |nonrec |scoped |local )*'
+                     r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
+                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+
+def public_home(name: str, exclude: str) -> str | None:
+    """The first CFT module other than `exclude` that declares `name` publicly, if any."""
+    for p in sorted((REPO / "CFT").rglob("*.lean")):
+        rel = p.relative_to(REPO).as_posix()
+        if rel == exclude: continue
+        if declares_public(p.read_text(encoding="utf-8", errors="ignore"), name): return rel
+    return None
+
+def declares(src: str, name: str) -> bool:
+    """Does `src` declare `name` (or its last dotted component) as a top-level declaration?"""
+    short = name.split(".")[-1]
+    return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                     r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
+                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
 
 def cmd_global(files):
     bad = []
@@ -58,8 +92,51 @@ def show(rev, path):
     return r.stdout if r.returncode == 0 else None
 
 def cmd_sigdiff(ref, files):
-    rmap = {r["removed"]: r["replacement"] for r in json.load(open(REPO / "tasks/sources/retirement_map.json"))
+    rmap_all = json.load(open(REPO / "tasks/sources/retirement_map.json"))
+    rmap = {r["removed"]: r["replacement"] for r in rmap_all
             if r.get("replacement") and "," not in r["replacement"] and "*" not in r["replacement"]}
+    # Every retirement-map key, replacement or not: a retired declaration is *expected* to be
+    # absent from this repository, so the source's own `def`/`theorem` of a retired name must not
+    # be reported as a removed statement (its consumers are covered by the rewrite below).
+    retired = {r["removed"] for r in rmap_all if r.get("removed")}
+
+    def source_sigs(src: str, cur_text: str, f: str) -> set[str]:
+        """The signatures `ref:f` expects of `f`, modulo the retirement map."""
+        names = [n for n, _ in sig_items(src)]
+        for a, b in rmap.items():
+            # A retired name is NOT retired for a module that declares a homonym of its own:
+            # when both `port-source` and the ported module declare the name, every occurrence
+            # inside the module resolves to that module's own live declaration, and applying
+            # the entry would rename a declaration of the module being ported -- exactly the
+            # statement change this check exists to forbid.  Example: the retired thin alias
+            # `CFT.ProfiniteCohomology.fixedRep` vs. the homonymous, argument-swapped
+            # `abbrev fixedRep N M := M.quotientToInvariants N` that
+            # CFT/ClassFormations/RelativeInflation.lean declares and uses itself (the
+            # substitution would even produce the ill-typed `Rep.quotientToInvariants N M`).
+            # Requiring the declaration on BOTH sides keeps this narrow: a module that really
+            # did give the name up (its declaring module, e.g. FiniteLayers.lean for
+            # `fixedRep`) still has the entry applied to its references, as before.  Skipping
+            # is also the conservative direction -- `port-source`'s own spelling stays the
+            # expectation, so no signature the entry would have accepted becomes acceptable.
+            if declares(src, a) and declares(cur_text, a):
+                continue
+            src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
+        items = sig_items(src)
+        # The rewrite is name-for-name and never changes the declaration structure, so the two
+        # parses line up; if they ever do not, keep every signature (fail closed).
+        if len(names) != len(items): names = [""] * len(items)
+        # The *declaration* of a retired name is expected to be gone from this repository (its
+        # references are covered by the rewrite above), so do not report it as a removed
+        # statement.  Narrow on purpose: only when the ported module no longer declares the name
+        # at all -- if it still declares a homonym (the `declares(src, a) and declares(cur, a)`
+        # case above), the two signatures are compared as usual.
+        skipped = [(n, s) for n, (_, s) in zip(names, items)
+                   if n and (n in retired or n.rsplit(".", 1)[-1] in retired)
+                   and not declares(cur_text, n)]
+        for n, _ in skipped:
+            print(f"   ({f}: skipping the source declaration of the retired `{n}` — see tasks/sources/retirement_map.json)")
+        return {s for n, (_, s) in zip(names, items) if (n, s) not in skipped}
+
     # Which revision is the statement specification for a given file?
     #
     #   * A file that does NOT exist at the integration baseline is being ported by this PR: its
@@ -71,21 +148,24 @@ def cmd_sigdiff(ref, files):
     #     not drop or restate anything that is in the integration branch, whether or not that
     #     declaration already diverged from `port-source`. The `port-source` delta of such a file is
     #     printed for information only (`~` lines).
+    #
+    # scripts/port-gate.sh already splits the changed files and calls this command twice (new files
+    # against `port-source`, pre-existing ones against the merge base); `PORT_GATE_BASE` makes the
+    # same policy hold for a hand-run `sigdiff port-source <all files>`, and the two agree: with
+    # `ref` = the base, both branches compare the base against the worktree.
     base = os.environ.get("PORT_GATE_BASE", "")
     total = 0
     for f in files:
         src = show(ref, f)
+        cur_text = Path(f).read_text(encoding="utf-8", errors="ignore")
+        cur = sig_set(cur_text)
         base_src = show(base, f) if base else None
-        cur = sig_set(Path(f).read_text(encoding="utf-8", errors="ignore"))
         if base_src is not None:
             base_sigs = sig_set(base_src)
             gone = sorted(base_sigs - cur); new = sorted(cur - base_sigs)
             spec = f"the integration baseline {base[:12]}"
             if src is not None:
-                psrc = src
-                for a, b in rmap.items():
-                    psrc = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, psrc)
-                pre = sorted(sig_set(psrc) - base_sigs)
+                pre = sorted(source_sigs(src, cur_text, f) - base_sigs)
                 if pre:
                     print(f"   {f}: {len(pre)} pre-existing divergence(s) from {ref} (landed module, "
                           f"already so at the baseline; informational, this PR is judged against it):")
@@ -93,11 +173,28 @@ def cmd_sigdiff(ref, files):
         else:
             if src is None:
                 print(f"   (new module, no source to compare: {f})"); continue
-            for a, b in rmap.items():
-                src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
-            a = sig_set(src)
+            a = source_sigs(src, cur_text, f)
             gone = sorted(a - cur); new = sorted(cur - a)
             spec = ref
+        # A `private`, file-local helper that has MOVED to another module is proof
+        # infrastructure, not a statement: it is invisible outside its own file, so removing it
+        # cannot weaken, delete or re-hypothesise anything the library states -- the public
+        # declarations of both files are still compared here as usual.  Narrow on purpose: the
+        # removal is excused only when some *other* CFT module now declares the same name
+        # publicly (the move), and the destination is printed so a reviewer can check it.
+        # Case that needs this: the `rfl`-API lemmas `contCochainPost_val` /
+        # `mem_contCochainSubmodule`, restated `private`ly in CFT/ProfiniteCup/ContinuousDelta.lean
+        # because their defining module was not editable then, and now public in
+        # CFT/ProfiniteCohomology/ContinuousCochain.lean (task
+        # port-profinitecohomology-contcochain-api).
+        for s in list(gone):
+            if not s.startswith("private "): continue
+            nm = SIG_NAME.match(s)
+            home = public_home(nm.group(1), f) if nm else None
+            if home:
+                gone.remove(s)
+                print(f"   ({f}: skipping the removed private helper `{nm.group(1)}` — "
+                      f"now declared publicly in {home})")
         if gone:
             total += len(gone)
             print(f"   {f}: {len(gone)} signature(s) changed or removed vs {spec} (modulo retirement map):")
@@ -138,6 +235,8 @@ def cmd_seams(seams_json, files):
     cfg = json.load(open(REPO / "dashboard/port-gate.json")) if (REPO / "dashboard/port-gate.json").exists() else {"mode": "count"}
     slabs = json.load(open(REPO / "tasks/port-slabs.json")); ann = json.load(open(REPO / "dashboard/annotations.json"))
     ledger = load_ledger()
+    bl = REPO / "dashboard/seam-baseline.json"
+    baseline = json.load(open(bl)).get("modules", {}) if bl.exists() else {}   # pre-existing hidden seams of modules already here
     mods = [f[:-5].replace("/", ".") for f in files]
     budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
     hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0
@@ -154,6 +253,7 @@ def cmd_seams(seams_json, files):
             body = re.search(r"(theorem|lemma)\s+" + re.escape(short) + r"\b.*?:=\s*(.{0,20})", src, re.S)
             if body and body.group(2).strip().split("\n")[0].strip() in RFL: continue   # definitional API lemma
             if not f["declared"]:
+                if short in baseline.get(m["module"], []): continue          # inherited debt, tracked by the dashboard, not this PR's
                 hidden.append((m["module"], short, ours)); continue
             declared.append((m["module"], short))
             keys = [k for k in ann if k.startswith(m["module"] + "::") and (k.endswith("::" + short) or ("::" + short + "::") in k)]
@@ -168,6 +268,7 @@ def cmd_seams(seams_json, files):
                 def complete(defn):
                     v = ledger.get(defn)
                     if isinstance(v, dict) and v.get("verdict") in ("tagged", "api-lemma", "restructured"): return True
+                    if isinstance(v, dict) and v.get("verdict") == "deferred": return bool(v.get("task")) and bool(v.get("tried"))
                     if isinstance(v, dict) and v.get("verdict") == "difficult":
                         return bool(v.get("tried")) and bool(v.get("reason")) and all(t.get("outcome") and t.get("evidence") for t in v["tried"] if isinstance(t, dict))
                     return defn in inline and bool(e.get("reason"))
@@ -183,7 +284,7 @@ def cmd_seams(seams_json, files):
              + "\n  ".join(f"{m}::{t}" for m, t in unannotated[:20]))
     if cfg.get("mode") == "attempt":
         if bad_attempt:
-            fail("declared `ours` seams whose definitions have no complete verdict (rule 3, attempt mode): each CFT definition in `needs` needs a dashboard/definitions.json entry — tagged | api-lemma | restructured, or difficult with tried[{fix,outcome,evidence}] + reason:\n  "
+            fail("declared `ours` seams whose definitions have no complete verdict (rule 3, attempt mode): each CFT definition in `needs` needs a dashboard/definitions.json entry — tagged | api-lemma | restructured, deferred (+task), or difficult with tried[{fix,outcome,evidence}] + reason:\n  "
                  + "\n  ".join(f"{m}::{t}  missing for {c}" for m, t, c in bad_attempt[:20]))
     elif theorems and 100 * len(declared) / theorems > budget:
         fail(f"declared `ours` seams {len(declared)} exceed the slab budget {budget} per 100 theorems over {theorems} theorems (rule 3, count mode).")

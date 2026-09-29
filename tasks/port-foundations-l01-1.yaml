@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-foundations-l01-1
 title: "Port 2 Foundations module(s), import level 1, slab 1: FreeTensorHomDualityNaturality, LowDegree"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 2 module(s) of CFT.Foundations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,52 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29, session 1 (complete; `bash scripts/port-gate.sh` = GATE PASS, full `lake build` green):
+
+  * `CFT/Foundations/FreeTensorHomDualityNaturality.lean` — ported from `port-source` verbatim; it
+    elaborated on the first build with no name breakage (all of `freeBasis`, `freeDualIso`,
+    `freeTensorHomDuality*` etc. that RETIREMENT_MAP.md lists with `?` are *this module's own*
+    declarations — they are map rows only because the module had not been ported yet; nothing to
+    repoint). Cleanup:
+      - deprecated `if_pos`/`if_neg` → `ite_eq_left`/`ite_eq_right` (core v4.35.0-rc3 deprecations,
+        identical signatures: `if_pos hc := ite_eq_left hc`);
+      - dropped 6 unused `simp only` arguments flagged by `linter.unusedSimpArgs` in
+        `freeTensorHomDuality_naturality` (also fixed the >100 char line); file is warning-free;
+      - `freeTensorHomDualityEquiv`, `freeTensorHomDualityIso`, `coinvariantsTensorMapEval` tagged
+        `implicit_reducible` (transparent wrappers: a composite of four Mathlib `LinearEquiv`s, its
+        `toModuleIso` relabel, and a `LinearMap` bundling of `map h x`). That removed **every**
+        `ours` seam in the module: seamcheck now reports `hidden ours 0 / declared ours 0`, so no
+        `dashboard/annotations.json` entry was needed. Verdicts recorded in
+        `dashboard/definitions.json` (`verdict: tagged`, with the before/after seamcheck evidence).
+        NB the tags are `attribute [implicit_reducible] …` lines beside the defs, not `@[...]`
+        prefixes: `scripts/port_gate_check.py sigdiff` folds an attribute prefix into the signature
+        and reports a spurious statement change (worth fixing in the gate script).
+      - 4 `erw` kept (2 inside `kLinearDualMapLinear`'s field proofs, 1 in
+        `freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual`, 1+1 in the naturality proof). All
+        were re-tested as plain `rw` after the tags: all four fail with "did not find an occurrence
+        of the pattern" — the functional's type is spelled `Module.Dual k (β →₀ k[G])` / `Y.V →ₗ[k] k`
+        in the goal and `↥((ihom _).obj (trivial k G k))` in the lemma, i.e. Mathlib's
+        `Rep.ihom`/`CategoryTheory.ihom` must unfold (upstream seam). Each site now carries a
+        one-line comment saying so.
+      - `freeTensorHomDuality_naturality` (73-line tactic proof) carries the three-questions comment:
+        length is intrinsic (arbitrary `h`, no formula; generator reduction + linearity-in-`h`
+        reduction + case split), the reusable steps are already separate lemmas, the remaining
+        `ΦL`/`ΦR` scaffold is longer to state than to use, not circular.
+      - remaining seamcheck failures (3 hidden) need only Mathlib definitions:
+        `Rep.freeDualIso_inv_hom_apply` (`:= rfl`, the intended unfolding point),
+        `Rep.freeBasis_apply` (the `simp` API lemma of our own basis def) and
+        `freeLiftLEquiv_symm_single_apply` (`Rep.homEquiv`, `Equiv.trans`, `LinearEquiv.trans`).
+        Left alone as convention/rfl-api; the gate does not budget them.
+
+  * `CFT/Foundations/LowDegree.lean` — **not re-added, deliberately.** The module contains nothing
+    but four aliases (`H0Iso`, `H1Iso`, `H1IsoOfIsTrivial`, `H2Iso`), and all four are rows of
+    `tasks/sources/RETIREMENT_MAP.md` with replacement `groupCohomology.*`; `TechDebt.md` §C4
+    records that this repository deleted the module outright in the "delete every literal Mathlib
+    duplication" sweep (commit `79319596f`), and the already-landed
+    `CFT/Foundations/ExtensionClassification.lean` here imports
+    `Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree` where `port-source`
+    imported `CFT.Foundations.LowDegree`. Applying the map to the file therefore leaves nothing to
+    port. Documented for the next sessions in a new "Retired *modules*" section at the end of
+    `tasks/sources/RETIREMENT_MAP.md`; the still-unported importer `CFT/Foundations/HMinusTwo.lean`
+    (and the `CFT/Foundations.lean` aggregator) must drop the import and use `groupCohomology.*`.

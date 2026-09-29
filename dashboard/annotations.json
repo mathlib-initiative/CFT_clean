@@ -4265,31 +4265,6 @@
   "task": "port-cup-l02-1",
   "date": "2026-09-29"
  },
- "CFT.ProfiniteCohomology.TateShapiroNegDeltaRHS::backward.isDefEq.respectTransparency=false::tateSh_comp_tateNegIsoHomology_delta_square": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.tateCohomologyIsoGroupHomology",
-   "CFT.Foundations.tateSh"
-  ],
-  "note": "Statement-level seam: the theorem composes `(tateSh K M i).hom ≫ (tateNegIsoHomology M i n _).hom`, and the codomain of `TateCohomology.δ hcoind (-(n+2))` matches the domain of `tateSh` only once the one-line wrappers `Foundations.tateSh := tateCohomologyCoindIso B n` and `Foundations.tateCohomologyIsoGroupHomology := (TateCohomology.isoGroupHomology m n hmn).app A` unfold. The proof side was fixed in this port: it now rewrites with the rfl API lemma `tateSh_eq_tateCohomologyCoindIso` and keeps `hNeg` in its own spelling, which removed the proof-term unfoldings; the residual need is carried by the statement, which the port may not change. Removing it requires `@[implicit_reducible]` at the two definitions in CFT/Foundations/{Shapiro,Tate}.lean (87 downstream modules) — filed as task port-profinitecohomology-l01-7-1; see dashboard/definitions/CFT.Foundations.tateSh.json.",
-  "task": "port-profinitecohomology-l01-7",
-  "date": "2026-09-29",
-  "tried": [
-   {
-    "definition": "CFT.Foundations.tateSh",
-    "fix": "consumer-side rfl API lemma (`tateSh_eq_tateCohomologyCoindIso`) + keeping `hNeg` and the `set`s at the native spelling, instead of `simp only [tateSh]` / `simp only [tateCohomologyIsoGroupHomology] at hNeg`; then, if that had sufficed, deleting the marker",
-    "outcome": "partial — all proof-term unfoldings went away and the module elaborates green without the flag, but seamcheck still reports this definition because the *statement* itself composes across the wrapper; the port may not restate it. The definition-level fix (@[implicit_reducible] at CFT/Foundations/Shapiro.lean:402, `tateSh H B n := tateCohomologyCoindIso B n`) is correct but out of this slab: 87 of 169 CFT modules are downstream, and touching those files pulls their own pre-port seams into the gate. Filed as task port-profinitecohomology-l01-7-1.",
-    "evidence": ".lake/seams6.json — tateSh_comp_tateNegIsoHomology_delta_square needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh'] after the API-lemma rewrite; reverse-import closure of CFT.Foundations.Tate = 87 modules"
-   },
-   {
-    "definition": "CFT.Foundations.tateCohomologyIsoGroupHomology",
-    "fix": "consumer-side rfl API lemma (`tateSh_eq_tateCohomologyCoindIso`) + keeping `hNeg` and the `set`s at the native spelling, instead of `simp only [tateSh]` / `simp only [tateCohomologyIsoGroupHomology] at hNeg`; then, if that had sufficed, deleting the marker",
-    "outcome": "partial — all proof-term unfoldings went away and the module elaborates green without the flag, but seamcheck still reports this definition because the *statement* itself composes across the wrapper; the port may not restate it. The definition-level fix (@[implicit_reducible] at CFT/Foundations/Tate.lean:96, `tateCohomologyIsoGroupHomology A m n hmn := (TateCohomology.isoGroupHomology m n hmn).app A`) is correct but out of this slab: 87 of 169 CFT modules are downstream, and touching those files pulls their own pre-port seams into the gate. Filed as task port-profinitecohomology-l01-7-1.",
-    "evidence": ".lake/seams6.json — tateSh_comp_tateNegIsoHomology_delta_square needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh'] after the API-lemma rewrite; reverse-import closure of CFT.Foundations.Tate = 87 modules"
-   }
-  ],
-  "reason": "Statement-level seam over two transparent Foundations wrappers; the proof side was cleaned, the statement is fixed by the prime directive, and the definition-level tags belong to a Foundations-scoped task (port-profinitecohomology-l01-7-1). Per-definition records: dashboard/definitions/CFT.Foundations.tateSh.json, dashboard/definitions/CFT.Foundations.tateCohomologyIsoGroupHomology.json."
- },
  "CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::isInduced_quotientToCoinvariants_ind": {
   "cause": "upstream",
   "needs": [
@@ -4415,5 +4390,27 @@
   "note": "`mono_inflation_two` transports `Mono ((infResComplexHigher A N 2 _ hvanish).f)` (Mathlib-side degree-2 inflation–restriction mono, `infResComplexHigher_mono`) to `Mono (RelativeInflation.inflation N A 2)`.  The map is read off the short complex through the `rfl` API lemma `infResComplexHigher_f'` stated in this module, but the identification is type-level (the complex's `X₁` against `groupCohomology (fixedRep N A) 2`), so the `ShortComplex.mk` wrapper `CFT.Foundations.infResComplexHigher` still has to unfold.  The seam is isolated in this one small lemma so that its consumer `injective_tateInflation_two` is seam-free (its residual `needs` is `['LinearMap.toAddMonoidHom', 'Nat.rawCast']`, both Mathlib convention constants).  The fix is `@[implicit_reducible]` on `infResComplexHigher` (a `ShortComplex.mk` of two known maps): measured to clear the seam with the full tree green (3536 jobs), with rule 1 and rule 5 satisfied (signatures of files already present here are compared against the merge base, so the tag itself costs nothing under rule 5), but not taken because the tag can only be written in the defining module (Lean rejects a global reducibility attribute on an imported `def`), and making `CFT/Foundations/InflationRestriction.lean` a changed file brings that module's own 14 pre-existing *declared* seams under rule 2 — `dashboard/seam-baseline.json` exempts hidden seams only — which in attempt mode would need verdicts for the 38 definitions they unfold.  Exact gate output in the `deferred` record dashboard/definitions/CFT.Foundations.infResComplexHigher.json; landing task port-classformations-l02-1-1.",
   "task": "port-classformations-l02-1-1",
   "date": "2026-09-29"
+ },
+ "CFT.Foundations.Shapiro::erw::sh_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shEval1",
+   "CFT.Foundations.shPhi",
+   "CFT.Foundations.shRes"
+  ],
+  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (not introduced by this task; the module entered the gate's changed-file set only because this task tags `tateSh` there). The degree-0 Shapiro statement equates the assembled cochain map with `ModuleCat.ofHom (shEval1 H A)`, so the proof must unfold the evaluation-at-1 linear map `shEval1` and the two chain-level wrappers `shPhi` (ShapiroUnitBridge.lean) and `shRes` (ShapiroGlue.lean). Verified fix: tagging all four of `shEval1`, `shPhi`, `shRes`, `linYonedaMap` `@[implicit_reducible]` makes this theorem (and `shPhi_naturality`) pass at `.implicit` transparency with `lake build CFT.Foundations.Shapiro` green — measured in this task, see the `deferred` verdicts. Not landed here because `shPhi`/`shRes`/`linYonedaMap` live in CFT/Foundations/ShapiroUnitBridge.lean and CFT/Foundations/ShapiroGlue.lean, whose own 20 declared seams would then enter the gate; filed as task port-profinitecohomology-l01-7-1-1.",
+  "task": "port-profinitecohomology-l01-7-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.Shapiro::erw::shPhi_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.linYonedaMap",
+   "CFT.Foundations.shPhi",
+   "CFT.Foundations.shRes"
+  ],
+  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (see the `sh_zero` entry: same three wrappers, same verified fix, same follow-up task port-profinitecohomology-l01-7-1-1). The statement is the naturality square of the chain-level Shapiro map `shPhi` against `linYonedaMap (shRes H).complex f`, so both wrappers must unfold; the proof closes with `change` into the `Rep.resCoindHomEquiv` form and the two constituent naturality lemmas.",
+  "task": "port-profinitecohomology-l01-7-1",
+  "date": "2026-09-30"
  }
 }

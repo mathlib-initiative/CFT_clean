@@ -139,3 +139,9 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 ## Removed names with no downstream code reference
 
 `baked`, `curry'_`, `free_`, `les_exact_at_X`, `resBarToBar_comp_`, `resBarToBarComponent_zero_comp_`, `resolutionToBar_comp_`
+
+## Additions made during the port (each with its justification)
+
+| removed name | downstream files | sites | replacement | why |
+|---|---:|---:|---|---|
+| `AddMonoid.IsTorsion` | 1 | 2 | `IsAddTorsion` | Not a CFT retirement: at the pinned Mathlib `8de4fb72`, `Mathlib/GroupTheory/Torsion.lean:60` reads `@[deprecated (since := "2026-07-01")] alias AddMonoid.IsTorsion := IsAddTorsion`, so the two names are the same predicate and no statement changes. Repointing is forced by `TechDebt.md` Part I §12 / `PORT_STANDARD.md` §3 rule 5 (zero linter warnings in changed files): every use emits a deprecation warning. `CFT_clean` already uses `IsAddTorsion` (`CFT/Foundations/PNilpotent.lean:189`). Added by task `port-duality-l01-1` for `CFT/Duality/PrimaryComponentExtension.lean`. |

@@ -964,5 +964,12 @@
   "sites": 0,
   "replacement": "",
   "techdebt": ""
+ },
+ {
+  "removed": "AddMonoid.IsTorsion",
+  "files": 1,
+  "sites": 2,
+  "replacement": "IsAddTorsion",
+  "techdebt": "Mathlib-side deprecated alias, not a CFT retirement: `Mathlib/GroupTheory/Torsion.lean:60` has `@[deprecated (since := \"2026-07-01\")] alias AddMonoid.IsTorsion := IsAddTorsion` at the pinned Mathlib 8de4fb72, so the two names denote the same predicate and the statement is unchanged. The alias must be repointed because TechDebt.md Part I \u00a712 (warnings) / PORT_STANDARD \u00a73 rule 5 require zero linter warnings in changed files, and every use emits a deprecation warning. CFT_clean already uses `IsAddTorsion` (CFT/Foundations/PNilpotent.lean:189). Added by task port-duality-l01-1 for CFT/Duality/PrimaryComponentExtension.lean."
  }
 ]

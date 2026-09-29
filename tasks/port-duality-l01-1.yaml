@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l01-1
 title: "Port 3 Duality module(s), import level 1, slab 1: HomRep, PrimaryComponentExtension, TateNegHomologyIsoSc"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,52 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29 session 1 (worker port-duality-l01-1): all three modules ported, green, GATE PASS.
+
+  * `CFT/Duality/HomRep.lean` — verbatim from `port-source`; no retired names, no seams
+    (`@[reducible] def homRep := (Rep.ihom A).obj C`), nothing to clean.
+  * `CFT/Duality/PrimaryComponentExtension.lean`
+    - Retired/deprecated name: `AddMonoid.IsTorsion` -> `IsAddTorsion` (Mathlib deprecated *alias*
+      at the pin, `Mathlib/GroupTheory/Torsion.lean:60`; same predicate, statement unchanged).
+      Forced by rule 5 (zero warnings). Added to `tasks/sources/retirement_map.json` +
+      `RETIREMENT_MAP.md` ("Additions made during the port") with that justification.
+    - Rule 7 extraction (the source had a 130-line and an 89-line proof that repeated ~60 lines
+      verbatim): extracted `isCompl_primaryComponent_primeToP` (the internal direct sum
+      `Z = Z(p) + primeToP Z p`), `exists_primaryRetraction` (retraction onto `Z(p)`, stated as an
+      existence so no new definition and no new seam), `exists_addEquiv_nsmul` (`m` coprime to `p`
+      acts invertibly on `Z(p)`). Both main theorems are now ~10 lines; longest remaining proof 44.
+      `key` (order-multiple annihilation) replaced by Mathlib's
+      `addOrderOf_dvd_iff_zsmul_eq_zero`; the two hand-rolled `nsmul_app*` inductions by
+      `AddMonoidHom.nsmul_apply`.
+    - Seam: `isCompl_primaryComponent_primeToP` needed `primeToP` to unfold (hidden `ours`).
+      Fixed at the definition with the API lemma `mem_primeToP` (`Iff.rfl`) and repointing the two
+      sites; verdict `api-lemma` recorded in `dashboard/definitions.json`. Remaining `needs` in this
+      module are Mathlib only (`IsCoprime` is the one outside `dashboard/convention.json`; it comes
+      from destructuring `Nat.isCoprime_iff_coprime`, Mathlib-grade, left alone).
+  * `CFT/Duality/TateNegHomologyIsoSc.lean`
+    - Rule 1: removed the file-level `attribute [local instance] Fintype.ofFinite`. The statements
+      *mention* the `Fintype G` instance (`tateComplex`, `tateComplexConnectData`,
+      `tateNegIsoHomology` all bind `[Fintype G]`), so the adapter cannot move into the proofs; the
+      `variable` line now binds `[Fintype G]` as Mathlib does (statement text unchanged; the `cft`
+      statement is the instantiation at `Fintype.ofFinite G`, which a `[Finite G]` consumer's
+      instance search supplies). Dead ends tried first: plain removal (10 "failed to synthesize
+      Fintype G"); explicit `@tateComplex _ _ _ _ (Fintype.ofFinite G) M` at all 18 sites (works,
+      but 10 over-long lines and unreadable); `local notation` sugar for the three heads (works and
+      builds, but `scripts/port_gate_check.py sigdiff` compares signature *text*, so it is flagged
+      as a statement change); a `local instance` declaration (rejected: it puts a new CFT constant
+      in the statements, which would be a fresh `ours` seam for every downstream consumer whose
+      instance is `Fintype.ofFinite G`).
+    - The two `set_option backward.isDefEq.respectTransparency false in` markers are kept (source
+      had them) and are now annotated in `dashboard/annotations.json` -> `occurrences` under
+      `CFT.Duality.TateNegHomologyIsoSc::backward.isDefEq.respectTransparency=false::{correction_tail_eq,
+      tateNegIsoHomology_hom_eq_homologyIsoSc'_comp'}` with `cause: upstream`. Partial unwind: the
+      three `embeddingUpIntLE` index goals now use Mathlib's generated
+      `ComplexShape.embeddingUpIntLE_f` instead of `simp [ComplexShape.embeddingUpIntLE]`. What is
+      left is Mathlib-side (`restriction`/`sc'`/`homologyIsoSc'` instance arguments) - exact errors
+      in the annotations. `seamcheck` finds 0 failures in this module at `.implicit`.
+    - NB for later sessions: `scripts/port_gate_check.py seams` looks up annotation keys at the TOP
+      level of `dashboard/annotations.json`, but the real store (and what `dashboard/generate.py`
+      reads) is the nested `occurrences` object. Irrelevant here (0 declared `ours` seams), but a
+      module with a declared `ours` seam will need the key where the gate looks.
+  * No `erw` in any of the three modules; no `sorry`/`axiom`; 0 warnings in changed files.

@@ -103,3 +103,11 @@ notes: |
     line into the signature, so tagging a def was reported as a statement change. Both fixes are
     quoting/normalisation only.
   * No `erw` anywhere in these modules (nothing to demote).
+
+  2026-09-29 session 2 (revision) — merge race only, no Lean changes. Merged `port/cft`
+  (e82398b5a) into this branch; the single conflict was `dashboard/definitions.json`
+  (both sides appended entries to a previously empty ledger). Resolved as the union of
+  both key sets: our 12 ProfiniteCohomology entries plus `CFT.Cyclic.augmentation` from
+  port-cyclic-l01-1; no entry edited. Re-verified afterwards: full `lake build` green
+  (3129 jobs) and `scripts/port-gate.sh` -> GATE PASS (hidden ours 0, declared ours 1,
+  0 warnings, statements preserved, 3 licensed sorries vs baseline 7).

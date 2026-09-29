@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.prismOFF",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `CFT.Cup.prismOFF` in CFT/Cup/TateExplicitHomog.lean (transparent wrapper: a non-recursive abbreviation for one explicit alternating sum of `w` at `prismD`-faces, with no auxiliary data).",
+   "outcome": "The only `ours` seam it carried (`outerPrismTelescope`, which rewrites the goal into the spelled-out sum) disappears; the module and the full `lake build` stay green.",
+   "evidence": "dashboard/tools/seamcheck.py --out .lake/seams2.json CFT.Cup.TateExplicitHomog after tagging: 7 ok / 4 fail, no `ours` need left (before: `outerPrismTelescope` FAIL with needs ['CFT.Cup.prismOFF']). `lake build` green (.lake/w-build8.log, .lake/worker-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): a name for the explicit x-free remainder sum `∑ i, (-1)^i • (full coface sum of prismD b g i − its two near-diagonal terms)`; every consumer's only way to use it is to see that sum, so the tag is the right definition-side fix.",
+ "wrapper": "name for one explicit finite alternating sum, non-recursive",
+ "task": "port-cup-l02-1",
+ "date": "2026-09-29"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.dualStandardComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in `CFT/Foundations/DualStandardComplex.lean`. It is a transparent wrapper: `((kLinearDualFunctor k H).mapHomologicalComplex (up ℕ)).obj ((HomologicalComplex.opFunctor _ (down ℕ)).obj (op (Rep.standardComplex k H)))`, a functor composite applied to a known complex, with no data of its own (`kLinearDualFunctor` is already `implicit_reducible`).",
+   "outcome": "Tagged. The seam it caused in `CFT/Foundations/DualHomChainsFreeDuality.lean` disappeared; the tag also required one follow-up inside `DualStandardComplex.lean` itself: `dualStandardComplex_forget₂_homotopyEquiv` was a term `⟨standardCochain_forget₂_homotopyEquiv (trivial k H k)⟩` that silently unfolded both `dualStandardComplex` and `standardCochain`; it now goes through the new `rfl`-API lemma `dualStandardComplex_eq_standardCochain … := rfl` (`… ▸ ⟨…⟩`), which removes that seam too (so `standardCochain` needs no verdict). Full `lake build` green (3134 jobs).",
+   "evidence": "seamcheck on CFT.Foundations.DualHomChainsFreeDuality before the tag: `freeDualIso_hom_comp_dual_isoStandardComplex_inv_f` needs ['CFT.Foundations.dualStandardComplex', …] (.lake/seams.json); after: OURS [] (.lake/seams_dhc.json). seamcheck on CFT.Foundations.DualStandardComplex before: 2 fails, 1 hidden ours (`dualStandardComplex_forget₂_homotopyEquiv` needs ['CFT.Foundations.dualStandardComplex','CFT.Foundations.standardCochain']) (.lake/seams_deps.json); after tag + `▸` rewrite: 9 theorems, 1 fail, 0 ours (.lake/seams_dsc.json)."
+  }
+ ],
+ "reason": "Transparent wrapper (functor composite); the seam in the ported module is forced by the statement itself (`(dualStandardComplex k H).X n` has to be seen as `(ihom (standardComplex.X n)).obj (trivial k H k)` for the equation to typecheck), so it cannot be repaired at the consumer.",
+ "task": "port-foundations-l02-1",
+ "date": "2026-09-29"
+}

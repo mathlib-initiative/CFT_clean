@@ -970,7 +970,7 @@
   "files": 3,
   "sites": 18,
   "replacement": "Rep.quotientToInvariants",
-  "techdebt": "TechDebt.md Part III §C4 table (commit 79319596f: `fixedRep` -> `Rep.quotientToInvariants`, 433 sites); retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term. Also used by task port-classformations-l01-1 (AxiomsSubstrate, DeflationChainsTerm)."
+  "techdebt": "TechDebt.md Part III §C4 table (alias sweep 2026-08-18, commit 79319596f `Delete every literal Mathlib duplication; use the upstream names`: `fixedRep` -> `Rep.quotientToInvariants`, 433 sites); retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term. Entry added independently by tasks port-profinitecohomology-l01-3 (HomologyMackeyDeflationBase), port-profinitecohomology-l01-5 and port-classformations-l01-1 (AxiomsSubstrate, DeflationChainsTerm); counts are the union."
  },
  {
   "removed": "les_δ",
@@ -984,7 +984,7 @@
   "files": 1,
   "sites": 1,
   "replacement": "IsAddTorsion",
-  "techdebt": "Not a CFT retirement: Mathlib deprecated alias `AddMonoid.IsTorsion := IsAddTorsion` (`Mathlib/GroupTheory/Torsion.lean:60`, `@[deprecated (since := \"2026-07-01\")]`). Keeping the old spelling emits a deprecation warning, which PORT_STANDARD rule 5 forbids; the two names are the same constant. Handled per TechDebt.md §12 row \"deprecated names\". Added by task port-classformations-l01-2."
+  "techdebt": "Mathlib deprecation, not a CFT retirement: `@[deprecated (since := \"2026-07-01\")] alias AddMonoid.IsTorsion := IsAddTorsion` (Mathlib/GroupTheory/Torsion.lean:60) — the alias is the same constant, and the deprecated spelling would emit a linter warning, which PORT_STANDARD rule 5 forbids (TechDebt.md Part I §12)."
  },
  {
   "removed": "(continuousCohomology k H n).obj",
@@ -1009,9 +1009,23 @@
  },
  {
   "removed": "tateδ",
-  "files": 1,
-  "sites": 24,
+  "files": 2,
+  "sites": 8,
   "replacement": "TateCohomology.δ",
-  "techdebt": "TechDebt.md Part III §C4 alias table (line ~2112): `tateδ` → `TateCohomology.δ`, 109 code + 102 doc sites; the thin `noncomputable abbrev tateδ hS n := TateCohomology.δ hS n` of `CFT/Foundations/Tate.lean` was deleted by the 2026-08-18 \"Delete every literal Mathlib duplication; use the upstream names\" sweep (commit 79319596f, `git log -S'abbrev tateδ'`). Same term, no statement change. Added by task port-classformations-l02-1 for CFT/ClassFormations/RelativeInflationDelta.lean."
+  "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18): `tateδ` → `TateCohomology.δ`, 109 code + 102 doc sites; CFT_clean no longer defines the alias."
+ },
+ {
+  "removed": "cochainsMap_hom_congr",
+  "files": 1,
+  "sites": 4,
+  "replacement": "groupCohomology.cochainsMap_congr",
+  "techdebt": "TechDebt.md §C8 (\"Retiring the `*_hom_congr` re-proofs of Mathlib's `map_congr`\", commit 36717c2c8): `cochainsMap_hom_congr` in `CFT/ProfiniteCohomology/ContinuousCochain.lean` was a verbatim re-proof of Mathlib's `groupCohomology.cochainsMap_congr` (same statement, `{φ ψ}` implicit there); it was deleted and its three call sites repointed. Pure rename; the only care needed is the binder order noted in §C8 (name `f`/`g` as well when passing `φ`/`ψ`)."
+ },
+ {
+  "removed": "CFT.Foundations.tateCohomologyFunctor",
+  "files": 2,
+  "sites": 3,
+  "replacement": "tateCohomologyFunctor",
+  "techdebt": "TechDebt.md Part III §C4: `tateCohomology`/`tateCohomologyFunctor` shadowed identical Mathlib names (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140) — deleting the CFT aliases repointed every bare use, and the few fully qualified sites simply lose the `CFT.Foundations.` prefix."
  }
 ]

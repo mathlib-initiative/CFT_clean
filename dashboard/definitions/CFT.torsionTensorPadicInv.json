@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.torsionTensorPadicInv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Diagnose the seam of `CFT.torsionTensorPadicEquiv_symm_apply` (port-source proof: `rw [torsionTensorPadicEquiv, AddEquiv.symm_symm]; rfl`, seamcheck `needs` = [CFT.torsionTensorPadicInv, AddEquiv.ofBijective, Equiv.ofBijective, Function.Bijective, TensorProduct.mk, LinearMap.mk\u2082, \u2026]).",
+   "outcome": "The load-bearing unfolding was not the wrapper itself but the *bijectivity argument* of `AddEquiv.ofBijective` inside `torsionTensorPadicEquiv`: the anonymous `\u27e8inj, surj\u27e9` elaborates to an aux proof of type `Function.Injective \u21d1(torsionTensorPadicInv X p) \u2227 Function.Surjective \u21d1(\u2026)`, which only matches the expected `Function.Bijective \u21d1(\u2026)` after unfolding `Function.Bijective`; that mismatch forced the whole `ofBijective`/`torsionTensorPadicInv` chain open and made the terminal `rfl` a seam.",
+   "evidence": "seamcheck err: `ARG CFT.torsionTensorPadicEquiv._proof_2 X hX p : Function.Injective \u21d1(CFT.torsionTensorPadicInv X p) \u2227 Function.Surjective \u21d1(CFT.torsionTensorPadicInv X p)`; and `rw [AddEquiv.ofBijective_apply]` failed with `Application type mismatch: \u2026 has type Function.Injective \u21d1(\u2026) \u2227 Function.Surjective \u21d1(\u2026) but is expected to have type Function.Bijective \u21d1(\u2026)` plus `Note: The target expression is not type-correct under the implicit transparency level`."
+  },
+  {
+   "fix": "API lemma at the definition: add `CFT.torsionTensorPadicInv_bijective : Function.Bijective (torsionTensorPadicInv X p)` (packaging the existing `_injective`/`_surjective`) and feed it to `AddEquiv.ofBijective` in `torsionTensorPadicEquiv`; the `simp` lemma `torsionTensorPadicEquiv_symm_apply` is then proved by `rw [torsionTensorPadicEquiv, AddEquiv.symm_symm, AddEquiv.ofBijective_apply, torsionTensorPadicInv_apply]` (the definitional API lemma `torsionTensorPadicInv_apply := rfl` is the intended unfolding point).",
+   "outcome": "Seam removed with no statement change (only the `Prop`-valued argument of `ofBijective` changed, i.e. proof-irrelevant): seamcheck on CFT.Duality.TorsionTensorPadic reports `hidden_needs_ours: 0`, `declared ours 0`, and `torsionTensorPadicEquiv_symm_apply` now passes at `.implicit`; full `lake build` green (3365 jobs) and `scripts/port-gate.sh` prints GATE PASS.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.TorsionTensorPadic \u2192 summary {'checked': 6, 'ok': 3, 'fail': 3, 'hidden_needs_ours': 0}; remaining fails need Mathlib constants only (residuals `IsCoprime`, none)."
+  }
+ ],
+ "reason": "No tag was needed: `torsionTensorPadicInv` is a transparent wrapper (`(TensorProduct.mk \u2124 \u2124_[p] X 1).toAddMonoidHom.comp (primaryComponent X p).subtype`) but its consumers only ever need the `rfl`-API lemma `torsionTensorPadicInv_apply`. The real defect was the `Injective \u2227 Surjective` vs `Function.Bijective` packaging in `torsionTensorPadicEquiv`; giving the definition the `Function.Bijective` API lemma fixes every consumer at the definition site.",
+ "task": "port-duality-l02-1",
+ "date": "2026-09-29"
+}

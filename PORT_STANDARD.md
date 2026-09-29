@@ -53,8 +53,13 @@ Each failing theorem is bucketed by `L`:
 tool, never hand-edited). Most frequent: `Function.Injective`, `Set.Subset`, `Set.range`,
 `Quotient.mk`, `Eq.mpr`, `CategoryTheory.eqToHom`.
 
-Cross-cut: **declared** (the theorem or its file carries a core `set_option … in`, `erw`, or
-`change`) vs **hidden** (no marker).
+Cross-cut: **declared** (the theorem carries a core `set_option … in` marker — anywhere in the
+block Lean attaches to it, since the marker must sit *above* the docstring — or inside its proof,
+or its file carries a file-level core option) vs **hidden** (no marker). `erw` and `change` are
+**not** declarations of a transparency seam (corrected 2026-10-01, task
+`port-profinitecohomology-l01-2-3`: a proof that happens to use `change` says nothing about relying
+on a `def` unfolding, and counting it accepted unmarked seams; `erw` has rule 5). They are still
+reported, per failing theorem, in `weak_markers`.
 
 Cost: ~2 ms per theorem; loading a module dominates (20–60 s, one process per module; a whole
 slab can be checked from one process that imports the slab's aggregate module).
@@ -177,6 +182,15 @@ that is the expected case, and rules 2 and 5 are written so that it costs nothin
 request_changes in 449).
 
 ## 6. Decisions log
+
+2026-10-01: `dashboard/tools/seamcheck.py` marker detection fixed in both directions — a core
+`set_option … in` is now found wherever Lean accepts it (the old regex required it to sit exactly
+three lines above the `theorem`, so a normal multi-line docstring hid it), and `erw`/`change` no
+longer imply `declared`. `dashboard/seam-baseline.json` absorbs the pre-existing seams the second
+half of the fix reclassifies as hidden (same debt, previously mis-declared), and the gate consults
+the baseline before the declared/annotated branch so that an inherited marked seam is not charged
+to the next PR that touches its module. Regression test:
+`python3 dashboard/tools/test_seamcheck_markers.py`.
 
 2026-09-29 (Edison): first `ours` budget 10 → 4 per 100 theorems, step 2 per slab — **superseded the same evening by the per-definition attempt budget (rule 3): ≤ 25 tool calls, ≤ 1 session per load-bearing definition, checkable `difficult` records, no count cap**; long-proof
 thresholds 40 / 100 / 200; `implicit_reducible` allowed for transparent wrappers with reviewer

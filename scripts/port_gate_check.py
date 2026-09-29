@@ -281,8 +281,14 @@ def cmd_seams(seams_json, files):
             short = f["name"].split(".")[-1]
             body = re.search(r"(theorem|lemma)\s+" + re.escape(short) + r"\b.*?:=\s*(.{0,20})", src, re.S)
             if body and body.group(2).strip().split("\n")[0].strip() in RFL: continue   # definitional API lemma
+            # Inherited debt (rule 2): tracked by the dashboard, not charged to the PR that happens
+            # to touch the module.  Checked BEFORE `declared`: since the marker fix of 2026-10-01
+            # (seamcheck attaches a `set_option … in` across the docstring) a baselined seam that
+            # always carried a marker is now correctly seen as *declared*, and demanding its
+            # annotation from the next PR to touch the module would turn inherited debt into a
+            # blocker — the opposite of what the baseline is for.
+            if short in baseline.get(m["module"], []): continue
             if not f["declared"]:
-                if short in baseline.get(m["module"], []): continue          # inherited debt, tracked by the dashboard, not this PR's
                 hidden.append((m["module"], short, ours)); continue
             declared.append((m["module"], short))
             keys = [k for k in ann if k.startswith(m["module"] + "::") and (k.endswith("::" + short) or ("::" + short + "::") in k)]

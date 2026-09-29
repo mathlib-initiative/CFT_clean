@@ -70,6 +70,7 @@ H.subtype`) applied to the two-sided complete standard resolution
 
 blueprint.tex `foundations:restr-complete` (Lemma 1.19). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
+@[implicit_reducible]
 noncomputable def completeStandardComplexRestricted : ChainComplex (Rep k ↥H) ℤ :=
   ((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)
 
@@ -187,6 +188,7 @@ proof children of `foundations-10-1-3-1-1-1-1-1-3`:
 * `augmentation_epi` / `coaugmentation_mono` — seam exactness at `k`
   (`foundations-10-1-3-1-1-1-1-1-3-3`). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
+@[implicit_reducible]
 noncomputable def completeStandardResolutionRestricted [Finite G] : CompleteResolution k ↥H where
   complex := completeStandardComplexRestricted H
   augmentation := completeStandardComplexRestricted.augmentation H

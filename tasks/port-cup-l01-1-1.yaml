@@ -39,3 +39,14 @@ description: |
      no longer finds the seam).
 notes: |
   Created 2026-09-29 by task port-cup-l01-1.
+
+  Update 2026-09-30 (task port-foundations-l03-1): `completeStandardComplexRestricted`,
+  `completeStandardResolution` and `completeStandardResolutionRestricted` are now tagged
+  `@[implicit_reducible]` in their defining modules (CompleteResolutionInstances.lean /
+  CompleteResolutionInstancesRestricted.lean); the full tree stayed green (3531 jobs) and
+  no dependent needed adjusting.  Verdicts: dashboard/definitions/CFT.Foundations.completeStandard*.json
+  (`tagged`).  So of the 6 hidden `ours` seams listed above for TateCorRestrictedRelabel, the
+  `completeStandardComplexRestricted` one is gone; the remaining ones to look at there are
+  `completeStandardComplexRestrictedRelabelIso`, `compatiblePairSubEquiv`,
+  `completeStandardComplexRestricted.augmentation` / `…coaugmentation`.  The
+  `completeStandardComplex` tag itself is still the blocking item of this task.

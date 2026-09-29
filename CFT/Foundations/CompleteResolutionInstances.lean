@@ -45,10 +45,6 @@ that does not yet exist as an exposed object) is deferred to
   complete standard resolution `X_•(H)` packaged as a `CompleteResolution`.
 -/
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory
 
 universe u
@@ -56,6 +52,15 @@ universe u
 namespace CFT.Foundations
 
 variable (k : Type u) [CommRing k] (H : Type u) [Group H] [Finite H]
+
+-- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders above at the tier boundary.  A *named*
+-- `local instance` does this without the file-level `attribute [local instance]
+-- Fintype.ofFinite` that PORT_STANDARD rule 1 forbids; being a named instance it is
+-- `instanceReducible`, so it still unfolds at `.implicit` transparency and the
+-- statements below are unchanged (same `Fintype.ofFinite`-derived enumeration).
+noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 /-- The **complete standard resolution** `X_•(H)` packaged as a term of the
 abstract `CompleteResolution k H` predicate: the two-sided complex
@@ -71,6 +76,7 @@ The seam-exactness facts (`augmentation_epi`, `coaugmentation_mono`) are now
 supplied by `CompleteResolutionSeamExact.lean`.  The remaining field — the
 contracting homotopy (`contractible`) — is deferred to its dedicated open task;
 see the module docstring. -/
+@[implicit_reducible]
 noncomputable def completeStandardResolution : CompleteResolution k H where
   complex := completeStandardComplex k H
   augmentation := completeStandardComplex.augmentation k H

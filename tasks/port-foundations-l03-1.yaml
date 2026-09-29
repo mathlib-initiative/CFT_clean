@@ -87,3 +87,34 @@ notes: |
   No proof exceeds 40 lines (longest ≈ 25, `resBarDualComparison_comm`), so no three-questions
   comment was required. No retirement-map entries added; no statements changed.
   Gate: GATE PASS (build 3387 jobs green, rule 1 / rule 5 / rules 2-4 all OK).
+
+  Session 2 (2026-09-30, revision after merging port/cft 7b2f81bd5). The merge brought the
+  stricter gate, which now captures `barCmpLiftNeg_comm` with a four-element `ours` load-bearing
+  set instead of one: `completeStandardComplex`, `completeStandardComplexRestricted`,
+  `completeStandardResolution`, `completeStandardResolutionRestricted` (the `change … at h`
+  retypes `(completeStandardResolution(Restricted) …).complex.d …`).  Only the first had a
+  verdict, so the gate failed with "declared `ours` seams whose definitions have no complete
+  verdict".  Fix, within the per-definition attempt budget:
+    * `@[implicit_reducible]` on the three missing definitions in their defining modules
+      (CompleteResolutionInstances.lean, CompleteResolutionInstancesRestricted.lean).  All three
+      are transparent packaging wrappers: `completeStandardComplexRestricted` is the functor image
+      `((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)`;
+      `completeStandardResolution` / `completeStandardResolutionRestricted` are `CompleteResolution`
+      structure literals whose fields are already-named components.  Full build stayed green
+      (3531 jobs, nothing needed adjusting) and `barCmpLiftNeg_comm`'s `ours` needs shrank to
+      `['CFT.Foundations.completeStandardComplex']`, which keeps its existing `difficult` verdict
+      (blocked on task port-cup-l01-1-1) — budget not spent twice.  Verdicts written as
+      dashboard/definitions/CFT.Foundations.completeStandard{ComplexRestricted,Resolution,ResolutionRestricted}.json
+      (all `tagged`).
+    * touching CompleteResolutionInstances.lean made it a changed file, and it carried a
+      file-level `attribute [local instance] Fintype.ofFinite` (rule 1).  Replaced by the named
+      `noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+      Fintype.ofFinite α` inside the namespace (precedent: TateShapiroNegDesc.lean); named local
+      instances are `instanceReducible`, build green, rule 5 "statements preserved".
+    * annotation note for `…::barCmpLiftNeg_comm` updated to record the three tags; the in-file
+      comment above the declared seam too.  No new task filed — the notes of the existing open
+      task port-cup-l01-1-1 were extended instead (it owns the `completeStandardComplex` tag and
+      the TateCorRestrictedRelabel cleanup; one of its six listed seams is now gone).
+  Gate after the revision: GATE PASS (3 changed files; hidden ours 0; declared ours 1, annotated,
+  all its definitions carry verdicts).
+

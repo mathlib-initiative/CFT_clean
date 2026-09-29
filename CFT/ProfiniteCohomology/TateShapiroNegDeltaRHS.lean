@@ -63,33 +63,50 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
--- The `tateSh.hom ≫ tateNegIsoHomology.hom` composite forces the (expensive but genuine)
--- defeq `tateCohomology S.Xᵢ m = (tateCohomologyFunctor m).obj S.Xᵢ`; disabling transparency
--- respect keeps it cheap, exactly as `tateSh_comp_tateNegIsoHomology_naturality`
--- (`TateShapiroNegDesc.lean`).
-set_option backward.isDefEq.respectTransparency false in
-/-- **RHS-composite δ-square (complete-resolution side).**
+/-- The `Foundations.tateSh` wrapper spelled out: `tateSh H B n` *is*
+`tateCohomologyCoindIso B n` (`CFT/Foundations/Shapiro.lean`).  This is the API lemma the
+proof below rewrites with, instead of unfolding the definition inside the proof term
+(PORT_STANDARD §2); its proper home is beside the definition in `Foundations.Shapiro`. -/
+lemma tateSh_eq_tateCohomologyCoindIso (H : Subgroup G) [Finite ↥H] (B : Rep k ↥H) (n : ℤ) :
+    tateSh H B n = tateCohomologyCoindIso B n := rfl
 
-For a short exact sequence `S : ShortComplex (Rep k ↥K)` (the intended model is
-`Foundations.shiftDownShortComplex M` with `S.X₃ = M`) together with its coinduced
-short exact sequence over `G`
-(`hcoind : (S.map (Rep.coindFunctor k K.subtype)).ShortExact`), the RHS Shapiro
-composite `RHS(M, m) = (tateSh K M i).hom ≫ (tateNegIsoHomology M i m _).hom`
-(`i = -(m+1)`) intertwines the Tate connecting map `TateCohomology.δ hcoind (-(n+2))` over
-`G` of the coinduced sequence with the ordinary group-homology connecting map
-`groupHomology.δ hS (n+1) n` over `K`:
-
-  `TateCohomology.δ hcoind (-(n+2)) ≫ RHS(S.X₁, n)`
-  `  = RHS(S.X₃, n+1) ≫ groupHomology.δ hS (n+1) n rfl`
-
-(degree-(n+1) instance of RHS uses `i = -(n+2)`, degree-`n` instance uses
-`i = -(n+1)`).
-
-Tiled from the two cited δ-squares by `Category.assoc` + two rewrites, exactly as
-`groupHomology.indIso_naturality_δ`.
-
+-- **RHS-composite δ-square (complete-resolution side).**
+--
+-- For a short exact sequence `S : ShortComplex (Rep k ↥K)` (the intended model is
+-- `Foundations.shiftDownShortComplex M` with `S.X₃ = M`) together with its coinduced
+-- short exact sequence over `G`
+-- (`hcoind : (S.map (Rep.coindFunctor k K.subtype)).ShortExact`), the RHS Shapiro
+-- composite `RHS(M, m) = (tateSh K M i).hom ≫ (tateNegIsoHomology M i m _).hom`
+-- (`i = -(m+1)`) intertwines the Tate connecting map `TateCohomology.δ hcoind (-(n+2))` over
+-- `G` of the coinduced sequence with the ordinary group-homology connecting map
+-- `groupHomology.δ hS (n+1) n` over `K`:
+--
+--   `TateCohomology.δ hcoind (-(n+2)) ≫ RHS(S.X₁, n)`
+--   `  = RHS(S.X₃, n+1) ≫ groupHomology.δ hS (n+1) n rfl`
+--
+-- (degree-(n+1) instance of RHS uses `i = -(n+2)`, degree-`n` instance uses
+-- `i = -(n+1)`).
+--
+-- Tiled from the two cited δ-squares by `Category.assoc` + two rewrites, exactly as
+-- `groupHomology.indIso_naturality_δ`.
+--
 -- blueprint.tex foundations:shapiro (Prop 1.13); foundations:restr-complete (Lemma 1.19);
---   foundations:tate-les (Thm 1.12) — RHS Shapiro composite intertwines δ -/
+--   foundations:tate-les (Thm 1.12) — RHS Shapiro composite intertwines δ
+--
+-- Declared seam (PORT_STANDARD §2; annotation key: this module ::
+-- backward.isDefEq.respectTransparency=false :: tateSh_comp_tateNegIsoHomology_delta_square):
+-- the *statement* composes `(tateSh K M i).hom ≫ (tateNegIsoHomology M i n _).hom`, whose two
+-- Tate objects are interchangeable only after the transparent wrappers `Foundations.tateSh` and
+-- `Foundations.tateCohomologyIsoGroupHomology` unfold.  The proof itself no longer unfolds them
+-- (it rewrites with `tateSh_eq_tateCohomologyCoindIso` above); the residual seam is statement-level
+-- and can only be removed by tagging the two wrappers at their definitions -- see
+-- `dashboard/definitions/CFT.Foundations.tateSh.json`.
+-- The docstring below is deliberately short: the seam marker must sit within three lines of the
+-- declaration for `dashboard/tools/seamcheck.py` to see it, and Lean requires it above the
+-- docstring.
+set_option backward.isDefEq.respectTransparency false in
+/-- **RHS-composite δ-square (complete-resolution side)**: the RHS Shapiro composite
+intertwines the Tate connecting map with `groupHomology.δ` (details in the comment above). -/
 theorem tateSh_comp_tateNegIsoHomology_delta_square (K : Subgroup G) [Finite ↥K]
     {S : ShortComplex (Rep k ↥K)} (hS : S.ShortExact)
     (hcoind : (S.map (Rep.coindFunctor k K.subtype)).ShortExact)
@@ -114,9 +131,9 @@ theorem tateSh_comp_tateNegIsoHomology_delta_square (K : Subgroup G) [Finite ↥
   --          = TateCohomology.δ hS (-(n+2))
   --              ≫ (tateCohomologyIsoGroupHomology S.X₁ ((-(n+2))+1) n _).hom
   -- Put the goal and both squares into the same `tateCohomologyCoindIso` /
-  -- `(TateCohomology.isoGroupHomology …).app` normal form.
-  simp only [tateSh, tateNegIsoHomology]
-  simp only [tateCohomologyIsoGroupHomology] at hNeg
+  -- `tateCohomologyIsoGroupHomology` normal form -- the spelling `hNeg` already has, so that
+  -- the `set`s below abstract both syntactically and no definition has to be unfolded.
+  simp only [tateSh_eq_tateCohomologyCoindIso, tateNegIsoHomology]
   -- Abbreviate every morphism to an opaque local, so the reassociation below is a
   -- purely formal computation and no heavy defeq/motive search is triggered (the
   -- idiom of `groupHomology.indIso_naturality_δ`).
@@ -125,10 +142,10 @@ theorem tateSh_comp_tateNegIsoHomology_delta_square (K : Subgroup G) [Finite ↥
   set c1 := (tateCohomologyCoindIso S.X₁ ((-((n : ℤ) + 2)) + 1)).hom with hc1
   set c3 := (tateCohomologyCoindIso S.X₃ (-((n : ℤ) + 2))).hom with hc3
   set d := groupHomology.δ hS (n + 1) n rfl with hd
-  set h1 := ((TateCohomology.isoGroupHomology ((-((n : ℤ) + 2)) + 1) n
-    (by ring)).app S.X₁).hom with hh1
-  set h3 := ((TateCohomology.isoGroupHomology (-((n : ℤ) + 2)) (n + 1)
-    (by push_cast; ring)).app S.X₃).hom with hh3
+  set h1 := (tateCohomologyIsoGroupHomology S.X₁ ((-((n : ℤ) + 2)) + 1) n
+    (by ring)).hom with hh1
+  set h3 := (tateCohomologyIsoGroupHomology S.X₃ (-((n : ℤ) + 2)) (n + 1)
+    (by push_cast; ring)).hom with hh3
   -- Now `hSh : a ≫ c1 = c3 ≫ t`, `hNeg : h3 ≫ d = t ≫ h1`, and the goal is
   -- `a ≫ (c1 ≫ h1) = (c3 ≫ h3) ≫ d`.  Paste by an explicit `Eq.trans` chain
   -- (default transparency) of `Category.assoc` reassociations and the two squares.

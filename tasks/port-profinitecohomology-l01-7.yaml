@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-7
 title: "Port 5 ProfiniteCohomology module(s), import level 1, slab 1: TateNegOneCounit, TateNegOneShapiro, TateShapiroNegDeltaRHS, TateShapiroNegDesc, UniversalNorms"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,50 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  Done 2026-09-29 (two sessions; all 5 modules present, green, gate-clean).
+
+  Retired / renamed names repointed:
+    * `tateδ` -> `TateCohomology.δ` (TechDebt §C4) — TateShapiroNegDeltaRHS; map entry added.
+    * `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor` (TechDebt §C4: the CFT
+      alias shadowed the identical Mathlib name, so the qualified sites lose the prefix) —
+      TateShapiroNegDesc; map entry added.
+    * `AddMonoid.IsTorsion` -> `IsAddTorsion` (Mathlib deprecated alias, Torsion.lean:60; the
+      deprecated spelling emits a linter warning) — UniversalNorms; map entry added.
+    * proof-level rc3/Mathlib idioms: `TensorProduct.induction_on` -> `inductionOn`,
+      `dif_pos/dif_neg/if_pos/if_neg` -> `dite_eq_left/dite_eq_right/ite_eq_left/ite_eq_right`,
+      `letI`/`haveI` -> `let`/`have`.
+
+  File-level options removed: `set_option linter.style.openClassical false` + file-level
+  `open scoped Classical` (TateNegOneCounit, TateNegOneShapiro) -> `open scoped Classical in` on the
+  declarations that need it; `attribute [local instance] Fintype.ofFinite` (TateShapiroNegDeltaRHS,
+  TateShapiroNegDesc) -> a named `noncomputable local instance instFintypeOfFiniteLocal` (a named
+  local instance is `instanceReducible`, so the statements stay defeq-interchangeable).
+
+  Definitions tagged `attribute [implicit_reducible]` (all transparent wrappers; the `attribute`
+  form, not `@[...]` on the def, because `port_gate_check.py sigdiff` folds a leading attribute into
+  the signature text and would report a statement change):
+    UniversalNorms: `qm`, `padicRange`, `kerPrimary`, `kerPrimaryQuotEquiv`,
+    `tensorPadic_equiv_invLim_padic`, `invLimEquivOfCofinal`;  TateNegOneCounit:
+    `rightMulCosetEquiv`.  All verified load-bearing (removing the six UniversalNorms tags brings
+    back 10 `ours` seams; see .lake/seams-un2.json).  Records in dashboard/definitions/*.json.
+
+  Seams removed by repointing consumers at existing rfl API lemmas (verdict `api-lemma`):
+    `rightTransversalEquiv` (cosetSumCoeff_norm now uses `rightTransversalEquiv_apply`),
+    `shapiroCoeff` (shapiroCoeff_rho now rewrites with `shapiroCoeff_coe_apply` instead of `change`).
+
+  One declared seam remains, in TateShapiroNegDeltaRHS:
+    `tateSh_comp_tateNegIsoHomology_delta_square` needs `CFT.Foundations.tateSh` and
+    `CFT.Foundations.tateCohomologyIsoGroupHomology`.  The proof side was fixed (new rfl API lemma
+    `tateSh_eq_tateCohomologyCoindIso`; `hNeg` and the `set`s kept at the native
+    `tateCohomologyIsoGroupHomology` spelling), which made the flag unnecessary for elaboration, but
+    the *statement* composes across the two wrappers, so the seam is statement-level.  Declared +
+    annotated; the definition-level tags are task `port-profinitecohomology-l01-7-1` (87 of 169 CFT
+    modules are downstream of Foundations.Tate, and touching those files pulls their own pre-port
+    seams into the gate).
+    NB: the marker has to sit within three lines of the declaration for seamcheck to see it and Lean
+    requires it above the docstring, so that theorem's long docstring was moved into a `--` comment
+    block above the marker and a two-line docstring kept.
+
+  No `erw` was added or kept; no proof over 40 lines was introduced (the longest touched proof,
+  `tateSh_comp_tateNegIsoHomology_delta_square`, is ~30 lines and unchanged in strategy).

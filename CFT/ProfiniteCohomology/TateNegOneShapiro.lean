@@ -192,11 +192,11 @@ lemma shapiroCoeff_rho (B : Rep k ↥H) (h : ↥H) (b : B.V) :
       = (Rep.coind H.subtype B).ρ (H.subtype h) (shapiroCoeff B b) := by
   apply Subtype.ext
   funext x
-  change (if hx : x ∈ H then B.ρ ⟨x, hx⟩ (B.ρ h b) else 0)
-      = ((Rep.coind H.subtype B).ρ (H.subtype h) (shapiroCoeff B b) : G → B.V) x
+  -- both sides through the `@[simp]` API lemma `shapiroCoeff_coe_apply`, so that the
+  -- concentration map itself is never unfolded here (PORT_STANDARD §2)
   have hrt : ((Rep.coind H.subtype B).ρ (H.subtype h) (shapiroCoeff B b) : G → B.V) x
       = (shapiroCoeff B b : G → B.V) (x * H.subtype h) := rfl
-  rw [hrt, shapiroCoeff_coe_apply]
+  rw [hrt, shapiroCoeff_coe_apply, shapiroCoeff_coe_apply]
   by_cases hx : x ∈ H
   · have hxh : (x * H.subtype h) ∈ H := H.mul_mem hx h.2
     rw [dite_eq_left hx, dite_eq_left hxh]

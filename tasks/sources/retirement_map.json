@@ -964,5 +964,26 @@
   "sites": 0,
   "replacement": "",
   "techdebt": ""
+ },
+ {
+  "removed": "tate\u03b4",
+  "files": 2,
+  "sites": 8,
+  "replacement": "TateCohomology.\u03b4",
+  "techdebt": "TechDebt.md Part III \u00a7C4 (alias sweep 2026-08-18): `tate\u03b4` \u2192 `TateCohomology.\u03b4`, 109 code + 102 doc sites; CFT_clean no longer defines the alias."
+ },
+ {
+  "removed": "CFT.Foundations.tateCohomologyFunctor",
+  "files": 2,
+  "sites": 3,
+  "replacement": "tateCohomologyFunctor",
+  "techdebt": "TechDebt.md Part III \u00a7C4: `tateCohomology`/`tateCohomologyFunctor` shadowed identical Mathlib names (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140) \u2014 deleting the CFT aliases repointed every bare use, and the few fully qualified sites simply lose the `CFT.Foundations.` prefix."
+ },
+ {
+  "removed": "AddMonoid.IsTorsion",
+  "files": 1,
+  "sites": 1,
+  "replacement": "IsAddTorsion",
+  "techdebt": "Mathlib deprecation, not a CFT retirement: `@[deprecated (since := \"2026-07-01\")] alias AddMonoid.IsTorsion := IsAddTorsion` (Mathlib/GroupTheory/Torsion.lean:60) \u2014 the alias is the same constant, and the deprecated spelling would emit a linter warning, which PORT_STANDARD rule 5 forbids (TechDebt.md Part I \u00a712)."
  }
 ]

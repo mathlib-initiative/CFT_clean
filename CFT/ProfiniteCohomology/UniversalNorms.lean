@@ -167,6 +167,10 @@ def qm {B : Type*} [AddCommGroup B] {X Y : AddSubgroup B} (h : X ≤ Y) :
     B ⧸ X →+ B ⧸ Y :=
   QuotientAddGroup.map X Y (AddMonoidHom.id B) (by rw [AddSubgroup.comap_id]; exact h)
 
+-- `qm h` is the transparent wrapper `QuotientAddGroup.map X Y (AddMonoidHom.id B) _`; tagging it
+-- lets `qm_qm`, `finite_quotient_kerPrimary`, … typecheck without a defeq seam (PORT_STANDARD §2).
+attribute [implicit_reducible] qm
+
 /-- Composition of transition maps is a transition map (proof-irrelevantly). -/
 theorem qm_qm {B : Type*} [AddCommGroup B] {X Y Z : AddSubgroup B}
     (h₁ : X ≤ Y) (h₂ : Y ≤ Z) (x : B ⧸ X) :
@@ -261,6 +265,12 @@ noncomputable def invLimEquivOfCofinal {B : Type*} [AddCommGroup B] {K L : Type*
       rw [invLimHom_apply_coe, invLimHom_apply_coe, qm_qm]
       exact (mem_invLim_iff D_ g).1 hg (κ (lam l)) l ((hκ (lam l)).trans (hlam l))
     map_add' := by intro x y; exact map_add _ x y }
+
+-- `invLimEquivOfCofinal` bundles the already-defined maps `invLimHom D_ C_ lam hlam hdirC` /
+-- `invLimHom C_ D_ κ hκ hdirD` into an `AddEquiv` (the remaining fields are proofs); tagging it
+-- keeps its
+-- component lemma `invLimEquivOfCofinal_apply_coe` seam-free (PORT_STANDARD §2).
+attribute [implicit_reducible] invLimEquivOfCofinal
 
 /-- **Choice-independent characterization of the cofinality iso's components.**
 The forward map of `invLimEquivOfCofinal` sends a compatible family `x` to the
@@ -808,6 +818,10 @@ noncomputable def tensorPadic_equiv_invLim_padic {B : Type} [AddCommGroup B]
           (Ideal.span {(p : ℤ)}) B).toAddEquiv.trans
         (adicCompletionEquivInvLim p)
 
+-- `tensorPadic_equiv_invLim_padic` is a `.trans` chain of four named equivalences (no new data);
+-- tagging it keeps the naturality lemmas below seam-free (PORT_STANDARD §2).
+attribute [implicit_reducible] tensorPadic_equiv_invLim_padic
+
 /-- **Functoriality of `invLim` under a base isomorphism.** If an additive
 equivalence `φ : C ≃+ B` carries a filtration `D_` on `C` to a filtration `B_`
 on `B` (`(D_ n).map φ = B_ n`), then the two subgroup-quotient inverse limits are
@@ -897,6 +911,10 @@ degree-`0` `p`-adic bridge naturality (task `dual-5-1-2-2-2-2-3-1-1-1-6-4`).
 /-- The `p`-adic filtration layer `range (pⁿ • ·)` on an abelian group. -/
 def padicRange (B : Type*) [AddCommGroup B] (n : ℕ) : AddSubgroup B :=
   AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ n))
+
+-- `padicRange B n` is the transparent wrapper `AddMonoidHom.range (smulAddHom ℤ B (p ^ n))`;
+-- tagging it keeps `padicRange_le_comap` and the bridge naturality lemmas seam-free.
+attribute [implicit_reducible] padicRange
 
 omit [Fact (Nat.Prime p)] in
 /-- Any additive map carries the `p`-adic filtration into the `p`-adic filtration:
@@ -1154,6 +1172,11 @@ Each `B ⧸ K_ l` is (isomorphic to) the finite `p`-primary quotient `(B/B_l)(p)
 noncomputable def kerPrimary (l : Λ) : AddSubgroup B :=
   ((primaryProj (B ⧸ B_ l) p).comp (QuotientAddGroup.mk' (B_ l))).ker
 
+-- `kerPrimary l` is the transparent wrapper
+-- `((primaryProj _ p).comp (QuotientAddGroup.mk' (B_ l))).ker`;
+-- tagging it keeps `le_kerPrimary`, `kerPrimary_mono`, … seam-free.
+attribute [implicit_reducible] kerPrimary
+
 /-- `B_ l ≤ K_ l`: the norm subgroup is contained in the `p`-primary kernel. -/
 theorem le_kerPrimary (l : Λ) : B_ l ≤ kerPrimary B_ p l := by
   intro x hx
@@ -1201,6 +1224,11 @@ noncomputable def kerPrimaryQuotEquiv (l : Λ) :
       refine Function.Surjective.comp ?_ (QuotientAddGroup.mk'_surjective (B_ l))
       intro y
       exact ⟨(y : B ⧸ B_ l), primaryProj_retraction (B ⧸ B_ l) p y⟩)
+
+-- `kerPrimaryQuotEquiv l` is `QuotientAddGroup.quotientKerEquivOfSurjective` applied to that same
+-- composite (only the surjectivity proof is new); tagging it keeps
+-- `kerPrimaryQuotEquiv_natural` seam-free.
+attribute [implicit_reducible] kerPrimaryQuotEquiv
 
 /-- Compatibility of the componentwise isomorphisms with the transition maps: the
 iso `kerPrimaryQuotEquiv` intertwines the `qm`-transition on the `invLim K_` side

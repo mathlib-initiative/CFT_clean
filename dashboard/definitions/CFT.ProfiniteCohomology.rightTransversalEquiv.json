@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.rightTransversalEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint the only consumer (`cosetSumCoeff_norm`) at the existing `@[simp]` API lemma `rightTransversalEquiv_apply` (itself `:= rfl`, beside the definition) instead of closing the `Fintype.sum_equiv` summand goal with a bare `rfl`",
+   "outcome": "seam removed without tagging the definition: `(fun p => by rw [rightTransversalEquiv_apply, Subgroup.coe_subtype])`",
+   "evidence": "seamcheck .lake/seams.json: cosetSumCoeff_norm needed CFT.ProfiniteCohomology.rightTransversalEquiv; after the change (.lake/seams3.json) TateNegOneCounit has no `ours` need"
+  }
+ ],
+ "reason": "The definition already ships the `_apply` lemma consumers should use; only the port-source proof bypassed it with a definitional `rfl`.",
+ "task": "port-profinitecohomology-l01-7",
+ "date": "2026-09-29"
+}

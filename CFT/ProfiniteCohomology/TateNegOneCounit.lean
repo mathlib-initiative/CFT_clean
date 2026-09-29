@@ -155,9 +155,12 @@ lemma cosetSumCoeff_norm (B : Rep k ↥H) (w : (Rep.coind H.subtype B).V) :
         (Fintype.sum_prod_type
           (fun p : ↥H × rightCosets H => (w : G → B.V) ((H.subtype p.1) * p.2.out))).symm
     _ = ∑ y : G, (w : G → B.V) y :=
+        -- the reindexing summand identity goes through the `@[simp]` API lemma
+        -- `rightTransversalEquiv_apply`, so the transversal equiv is not unfolded here
         Fintype.sum_equiv (rightTransversalEquiv H)
           (fun p => (w : G → B.V) ((H.subtype p.1) * p.2.out))
-          (fun y => (w : G → B.V) y) (fun p => rfl)
+          (fun y => (w : G → B.V) y)
+          (fun p => by rw [rightTransversalEquiv_apply, Subgroup.coe_subtype])
 
 omit [Fintype ↥H] in
 /-- **The `G`-norm of an equivariant function is constant equal to the total sum.**
@@ -228,6 +231,12 @@ noncomputable def rightMulCosetEquiv (g : G) : rightCosets H ≃ rightCosets H :
     right_inv := fun q => by
       induction q using Quotient.inductionOn' with
       | h x => simp only [Quotient.map'_mk'', inv_mul_cancel_right] }
+
+-- Transparent wrapper: `rightMulCosetEquiv g` is the `Equiv` bundling `Quotient.map' (· * g)`
+-- with its inverse `Quotient.map' (· * g⁻¹)` (the remaining fields are proofs). Tagging it lets
+-- its own API lemma `rightMulCosetEquiv_apply` and `cosetSumCoeff_coinvariantsKer_le` typecheck
+-- without a defeq seam (PORT_STANDARD §2).
+attribute [implicit_reducible] rightMulCosetEquiv
 
 omit [Fintype G] [Fintype ↥H] in
 lemma rightMulCosetEquiv_apply (g : G) (q : rightCosets H) :

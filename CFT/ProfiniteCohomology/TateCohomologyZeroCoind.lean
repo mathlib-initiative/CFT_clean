@@ -131,6 +131,17 @@ naturality, then use functoriality of `ShortComplex.homologyMapIso` and that
 `completeStandardHomScZeroIso` is built from exactly the transported Tate short
 complex. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`0` presentation identity
+-- Length (67 lines, PORT_STANDARD rule 7).  Necessary? Yes in substance: both sides are
+-- four-factor presentations (`homologyIsoSc'`, `homologyMapIso`, `moduleCatHomologyIso`,
+-- `Submodule.Quotient.equiv`) and the proof is one naturality square per factor, so the line
+-- count is the number of factors, not slack.  A general lemma to extract?  Yes — "transport a
+-- `homologyMap` through `homologyIsoSc'` and `homologyMapIso`" is the reusable step, and it is
+-- duplicated by the degree `-1` mirror
+-- `Foundations.modifiedHomologyZeroIsoTateNegOne_comp_homologyMap`;
+-- it belongs beside `homologyIsoSc'`/`normShortComplexZero` (landed Foundations/TateCohomologyZero
+-- material), so it is filed with tasks/port-profinitecohomology-l01-6-1.yaml rather than duplicated
+-- here.  Strategy suboptimal or circular?  Neither: every step is a named naturality/functoriality
+-- lemma (no defeq ladder), and nothing here refers to the theorem's own conclusion.
 theorem tateCohomologyZeroIso_inv_comp_homologyMap (B : Rep k H) :
     (tateCohomologyZeroIso B).inv ≫
         ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
@@ -526,6 +537,14 @@ component of `resCoindHomIso` (evaluation at `1`) composed with the
 identity-covering `barCmpComponent` (`single c r ↦ single (H.subtype ∘ c) r`),
 read off at degree `0`, is exactly `f ↦ (f : G → B) 1`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19)
+-- Length (64 lines, PORT_STANDARD rule 7).  Necessary? Yes: this is the one element-level
+-- computation of the file — the composite is evaluated on a general `b` at the unique degree-`0`
+-- bar generator, through the `Res ⊣ Coind` adjunction and the bar comparison, and each rewrite
+-- consumes one of those layers.  A general lemma to extract?  No new one: the layers already have
+-- their API lemmas (`standardHomEvalZeroIso_inv_apply`, `barCmpComponent_hom_single`,
+-- `diagonalHomEquiv_apply`/`_symm_apply`); what remains is the specific evaluation.  Strategy?
+-- Direct and non-circular; the two `erw`s are documented at their sites (`rw` cannot see through
+-- the `resCoindHomEquiv` instance spelling).
 theorem standardHomEval_transported_zero_eq_shEval1Underlying :
     (standardHomEvalZeroIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).inv
         ≫ (((resCoindHomIso B).hom
@@ -651,6 +670,23 @@ degree-`0` action of `barCmpLift` (`single c r ↦ single (H.subtype ∘ c) r`) 
 through the invariants-quotient presentations, to evaluation-at-`1`.
 
 blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19) -/
+-- Length (164 lines, PORT_STANDARD rule 7 — the > 100 justification).  Necessary? Yes: computing a
+-- homology map in the invariants-quotient presentation *is* building a
+-- `ShortComplex.LeftHomologyMapData` (here `γ`, from the kernel/range compatibilities `hker`,
+-- `hrange`, `hcommi`) and then commuting it past the four presentation factors (`sq1`–`sq4`); there
+-- is no shorter route to a `Submodule.mapQ` conclusion.  Extraction attempted, on paper and in the
+-- ledger: the reusable statement is "a `LeftHomologyMapData` for a map of `normShortComplexZero`s
+-- whose `τ₂` is `f` induces `Submodule.mapQ … f` on the invariants/norm presentation" — it would
+-- kill ~90 of these lines and is shared with the degree `-1` mirror
+-- (`Foundations.modifiedHomologyZeroIsoCompleteStandardHomNegOne`), but it has to live next to
+-- `normShortComplexZero` in the landed `TateCohomologyZero`, i.e. in the same out-of-scope
+-- modules as
+-- the seams this file declares; it is filed as step 3 of tasks/port-
+-- profinitecohomology-l01-6-1.yaml.
+-- Strategy suboptimal or circular?  Not circular — as the docstring of `restrictedTateZeroπ`
+-- records,
+-- only the honest coinduced presentation is used, never the bridge being characterised; and the
+-- squares are closed by naturality lemmas rather than by defeq ladders.
 theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥H)] :
     (tateCohomologyZeroIsoCompleteStandardHomRestricted B).hom ≫
         HomologicalComplex.homologyMap
@@ -827,6 +863,14 @@ tate chain map, the degree-`0` computation goes through an explicit
 identity-covering resolution comparison lift
 (`CompleteResolution.homologyIsoOp_hom_eq_of_covers`). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
+-- Length (42 lines, PORT_STANDARD rule 7).  Necessary? Mostly: 12 lines pin the `DecidableEq`
+-- instances that `tateCohomologyCoindIso` bakes in with `letI` (a subsingleton substitution, needed
+-- so the degree-`0` unfolding matches), and the rest is the three-factor unfolding plus the two
+-- component identities proved above.  A general lemma to extract?  The instance pinning is the
+-- recurring nuisance, not a lemma: the real fix is at `tateCohomologyCoindIso` (verdict
+-- `difficult` in dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json, step 2 of
+-- tasks/port-profinitecohomology-l01-6-1.yaml).  Strategy?  Direct and non-circular; it consumes
+-- `barCmpLift_transported_zero_eq_shEval1` and the presentation identities, nothing downstream.
 theorem tateCohomologyCoindIso_zero_conj :
     (tateCohomologyZeroIso (Rep.coind H.subtype B)).inv ≫
         (tateCohomologyCoindIso B 0).hom ≫
@@ -917,6 +961,19 @@ with the degree-`0` `tateZeroπ`-form of the Tate–Shapiro isomorphism
 homology(standardHomIso)⁻¹` lets the two Hom-complex handles be substituted for
 the `tateZeroπ`-composites and the transport pinned to `shEval1`. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
+-- Length (57 lines, PORT_STANDARD rule 7).  Necessary? Yes, for the same reason as
+-- `tateCohomologyCoindIso_zero_conj`: the ambient `DecidableEq` instances must be replaced by the
+-- `Classical.decEq` ones baked into the resolution-independence iso before the two
+-- `π`-compatibility
+-- rewrites can meet, and the remaining lines are those rewrites.  A general lemma to extract?  The
+-- honest fix is again at the definition (`CompleteResolution.homologyIsoOp` /
+-- `tateCohomologyCoindIso`
+-- API lemmas, tasks/port-profinitecohomology-l01-6-1.yaml); no lemma of this file's own is
+-- duplicated.
+-- Strategy?  Non-circular (it proves the `π`-form from the already-established degree-`0`
+-- presentation
+-- identities); the instance substitution is what keeps the `isDefEq` cheap rather than a golf
+-- trick.
 theorem homologyIsoOp_zero_intertwines_homZeroπ [instG : DecidableEq G]
     [instH : DecidableEq ↥H] :
     restrictedHomZeroπ B ≫
@@ -1059,11 +1116,22 @@ degree-`0` Shapiro evaluation-at-`1` iso `shEval1 H (Res A)` and the coset-sum
 its trace `Σ_{c ∈ H\G} c̄⁻¹ · x(c̄)` equals `Σ_{c} c̄⁻¹ · x(1) = corInvariants (x 1)`,
 and `x 1 = shEval1 x`. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-0 shadow of the trace
+-- Length (46 lines, PORT_STANDARD rule 7).  Necessary? Yes: it is three element-level computations
+-- (`hconst`: a `G`-invariant coinduced element is a constant function; `htrace`: the underlying
+-- value
+-- of the coset-sum trace; `hcor`: the value of `corInvariants ∘ shEval1`) and then
+-- `Finset.sum_congr`.
+-- A general lemma to extract?  `hconst` is the only reusable one ("an invariant of `coind` is
+-- constant"), and it belongs next to `Rep.coind`/`shEval1` in the landed Foundations modules
+-- (tasks/port-profinitecohomology-l01-6-1.yaml, step 2).  Strategy?  Direct; the `change` steps are
+-- the visible marker of the declared seam (`coindResTrace`/`corInvariants` are tactic-built maps),
+-- not a defeq ladder standing in for a rewrite.
 theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
     [Finite ↥H] :
     coeffInvariantsMap (CFT.Foundations.coindResTrace A H)
       = CFT.Foundations.corInvariants A H ∘ₗ
           CFT.Foundations.shEval1 H (Rep.res H.subtype A) := by
+  set_option backward.isDefEq.respectTransparency false in
   classical
   let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   ext x

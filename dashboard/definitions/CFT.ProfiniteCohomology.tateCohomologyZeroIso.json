@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateCohomologyZeroIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateCohomologyZeroIso` at the definition site (CFT/ProfiniteCohomology/TateCohomologyZero.lean), applied post hoc rather than as an `@[…]` prefix so the declaration header stays byte-identical to `port-source` for the rule-5 signature check",
+   "outcome": "accepted; the seams that needed it are gone",
+   "evidence": "lake build CFT.ProfiniteCohomology.TateCohomologyZeroCoind (and the full lake build) green; dashboard/tools/seamcheck.py (.lake/s3.json) no longer lists this definition in any `needs` set of the module's failures"
+  }
+ ],
+ "reason": "Transparent wrapper: a `≪≫`-relabelling of four presentation isos (`homologyIsoSc'`, `homologyMapIso`, `moduleCatHomologyIso`, `Submodule.Quotient.equiv`).",
+ "task": "port-profinitecohomology-l01-6",
+ "date": "2026-09-29"
+}

@@ -1,0 +1,36 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-6-1
+title: "Tag/restructure the 15 landed CFT.Foundations definitions behind the degree-0 Tate/Shapiro seams"
+status: open
+priority: normal
+depends_on: []
+summary: "Follow-up from port-profinitecohomology-l01-6: remove the seams declared in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean at their definitions, in the landed CFT.Foundations modules, and sweep those modules."
+description: |
+  `port-profinitecohomology-l01-6` declared eight `ours` seams in
+  `CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean` (keys
+  `CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency*=false::*` in
+  `dashboard/annotations.json`).  Every load-bearing definition behind them lives in an
+  already-landed `CFT.Foundations` module, so the fix could not be applied from the consuming
+  module: a reducibility attribute cannot be set globally outside the defining module
+  (`failed to set reducibility status, ... has not been defined in this file`), and editing the
+  defining modules would have pulled their own un-swept seams into that port PR's gate scope
+  (measured: `CFT.Foundations.CompleteResolutionTateBridge` 12 hidden `ours`,
+  `CFT.Foundations.CompleteResolutionInstancesRestricted` 2).
+
+  ## What to do
+  1. Transparent wrappers — tag `implicit_reducible` at the definition site and rebuild dependents:
+     `CFT.Foundations.completeStandardHomComplex`, `restrictedTateComplex`, `restrictedCor`,
+     `restrictedTateComplexHomologyIso`, `tateCor`, `completeStandardComplexRestricted`,
+     `completeStandardComplex` (verdict files under `dashboard/definitions/` record why each is a wrapper).
+  2. Non-wrappers — `completeStandardResolution`, `completeStandardResolutionRestricted`,
+     `tateCohomologyCoindIso`, `coindResTrace`, `corInvariants`, `shEval1`,
+     `tateComplexStandardXIso`, `tateComplexStandardHomIso`: these need API lemmas at the seam
+     (`_X`, `_f`, `_apply`, component/factorisation lemmas), not a tag.
+  3. Then re-run `python3 dashboard/tools/seamcheck.py` on
+     `CFT.ProfiniteCohomology.TateCohomologyZeroCoind` and delete every annotation the checker no
+     longer finds (PORT_STANDARD.md §3 rule 6), together with the now-unneeded in-proof
+     `set_option backward.isDefEq.respectTransparency false in` markers.
+  4. While in those modules, sweep their own hidden `ours` seams.
+notes: |
+  Filed 2026-09-29 by port-profinitecohomology-l01-6.  Not a blocker for that task: the seams are
+  declared and annotated, and each definition has a `difficult` verdict with the attempt record.

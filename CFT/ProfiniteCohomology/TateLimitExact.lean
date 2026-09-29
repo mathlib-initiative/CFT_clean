@@ -58,6 +58,18 @@ middle, then the limit short complex `ShortComplex.mk (limMap α) (limMap β) �
 is exact at the middle.
 
 Finiteness is only required of the left diagram `F₁`. -/
+-- Length (62 lines, PORT_STANDARD rule 7).  Necessary? Yes: this is the Mittag-Leffler argument —
+-- the mathematical content is the auxiliary fibre diagram `G` (the preimages of the given element,
+-- finite and nonempty by termwise exactness) that feeds
+-- `nonempty_sections_of_finite_cofiltered_system`; building `G` and transporting its section back
+-- through `Types.isLimitEquivSections` / `Concrete.limit_ext` is the whole proof.  A general
+-- lemma to
+-- extract?  The reusable half is already Mathlib's
+-- (`nonempty_sections_of_finite_cofiltered_system`);
+-- the remaining plumbing is used once, so extracting it would only rename it.  Strategy
+-- suboptimal or
+-- circular?  Neither — no other route to a limit of exact sequences exists without Mittag-Leffler,
+-- and the proof uses only termwise exactness and finiteness of `F₁`.
 theorem shortComplex_limit_exact
     [∀ V : J, Finite (F₁.obj V)]
     (hαβ : α ≫ β = 0)

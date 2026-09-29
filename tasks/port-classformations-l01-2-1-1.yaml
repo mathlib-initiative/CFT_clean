@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l01-2-1-1
 title: "Seam cleanup in CFT/Foundations/Tate.lean (15 hidden `ours` seams on 10 definitions)"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-2-1]
 summary: "Clean the already-landed CFT/Foundations/Tate.lean: 15 hidden `ours` seams on tateH0Norm, tateAlpha0, tateNegOneToH0, tateH0ToTateZero, tateCyclesIsoPos(One), tateKer0Iso, cokernelTateToNorm0, normCoinvariantsToInvariants, tateSnakeInputHom; and move `tateH0Norm_eq_H0Iso_comp` next to its definition."
@@ -36,3 +36,50 @@ description: |
      with `port-source`.
 notes: |
   Filed 2026-09-29 by port-classformations-l01-2-1.
+
+  2026-09-29 (worktree_000034), done:
+  * Rule 1 first: `CFT/Foundations/Tate.lean` carried a file-level
+    `attribute [local instance] Fintype.ofFinite` (line 68), which rule 1 forbids in a changed
+    file. Deleting it outright fails the module with ~100 "failed to synthesize Fintype" errors,
+    so it was replaced by the named, file-local
+    `noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α`
+    — the pattern already used by CFT/ProfiniteCohomology/TateShapiroNegDelta{RHS,Desc}.lean.
+    A named local instance is `instanceReducible`, so statements stay defeq-interchangeable with
+    the `Fintype.ofFinite _` spelling of the neighbouring modules.
+  * 15 `attribute [implicit_reducible]` tags, each on the line after its definition:
+    normCoinvariantsToInvariants, tateH0Norm, tateKer0Iso, tateAlpha0, cokernelTateToNorm0,
+    tateCoker0Iso (private), kernelTateToNorm1 (private), tateCohomologyIsoNormQuotient,
+    tateCohomologyNegOneIso, tateNegOneToH0, tateH0ToTateZero, tateCyclesIsoPosOne,
+    tateCyclesIsoPos, tateSnakeSeamOpcycles, tateSnakeInputHom. All are transparent wrappers
+    (composites of known maps, `≪≫` iso relabels, one `descOpcycles`, one `SnakeInput.Hom`
+    structure instance over four named columns). Verdict file per definition under
+    dashboard/definitions/.
+  * `cokernelTateH0NormTrivialIsoZMod` is NOT a wrapper (tactic-mode def with `set`/`let`, its
+    value carries `Eq.mpr`). Its one remaining consumer,
+    `cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one`, was repointed at the definition's own
+    general API lemma `cokernelTateH0NormTrivialIsoZMod_apply`
+    (`rw [cokernelTateH0NormTrivialIsoZMod_apply]; exact Int.cast_one`, 12 lines -> 2) and its
+    `set_option backward.isDefEq.respectTransparency false in` marker deleted. Verdict `api-lemma`.
+  * `tateH0Norm_eq_H0Iso_comp` moved verbatim from CFT/Foundations/Induced.lean to Tate.lean,
+    right after `tateH0Norm`. The binder list had to stay byte-identical for the gate's
+    "moved verbatim" sigdiff escape, so the moved statement keeps its explicit `[Finite G]` and
+    is preceded by `omit [Finite G] in` (before the docstring — `omit ... in` after a docstring
+    is a parse error) to avoid the duplicate-instance / unused-section-variable warnings.
+  * Measured: CFT.Foundations.Tate seamcheck before = checked 72, ok 16, fail 56, 14 hidden
+    `ours` + 6 declared `ours`; after = ok 22, fail 50, **0 hidden and 0 declared `ours`**.
+    CFT.Foundations.Induced = ok 35, fail 20, 0 `ours`. Both modules removed from
+    dashboard/seam-baseline.json (shrink-only).
+
+  Not done / dead ends, for whoever comes next:
+  * Dead `set_option backward.isDefEq.respectTransparency false in` markers were NOT swept.
+    Stripping all 39 at once leaves ~25 declarations failing to elaborate (rewrite patterns and
+    `rfl`s that need default transparency), so the flags are load-bearing for *elaboration* even
+    where the stored proof term is now clean; a leave-one-out sweep also risks statement drift
+    downstream (TechDebt §8). None of them is a hidden or declared `ours` seam any more, so the
+    gate is satisfied; the sweep is optional hygiene.
+  * `tateCohomologyIsoGroupHomology` (Tate.lean:96) was deliberately left untagged: it is the
+    other half of the open task `port-profinitecohomology-l01-7-1` (together with
+    `Foundations.Shapiro.tateSh`), which also has to unwind the declared seam in
+    CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean. Tagging it here would have collided with
+    that task's own edit of the same file. That task is now much cheaper: Tate.lean's rule-1
+    `attribute [local instance]` and its whole `ours` seam profile are already cleared.

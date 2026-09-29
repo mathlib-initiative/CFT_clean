@@ -872,17 +872,6 @@ lemma isIso_normCoinvariantsToInvariants_ind (A : Rep k G) [Finite G] :
       = (LinearEquiv.ofBijective (indNormLift A) hbij).toModuleIso.hom from rfl]
   infer_instance
 
-/-- The definitional presentation of `CFT.Foundations.tateH0Norm` as the concrete norm
-`M_G → M^G` conjugated by the degree-0 identifications, stated as an API lemma: it is the
-intended unfolding point of the definition, so consumers rewrite with it instead of
-unfolding `tateH0Norm` inside their own proofs (PORT_STANDARD.md rule 2,
-`dashboard/definitions/CFT.Foundations.tateH0Norm.json`).  It belongs next to the
-definition in `CFT/Foundations/Tate.lean`; it is stated here because that module is not
-part of this contribution (see the ledger entry). -/
-theorem tateH0Norm_eq_H0Iso_comp [Finite G] (A : Rep.{u} k G) :
-    tateH0Norm A = (groupHomology.H0Iso A).hom ≫ normCoinvariantsToInvariants A ≫
-      (groupCohomology.H0Iso A).inv := rfl
-
 /-- **Norm is an isomorphism on induced modules.** For a finite group `G` and an
 induced `G`-module `M ≅ Ind_G(A)`, the norm map `N_G : H₀(G, M) → H⁰(G, M)`
 (`tateH0Norm`, i.e. `M_G → M^G`) is an isomorphism. This is the crux of the

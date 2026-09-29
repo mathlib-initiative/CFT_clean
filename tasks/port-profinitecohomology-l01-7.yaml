@@ -108,3 +108,13 @@ notes: |
   `AdicCompletion` element sits at its subtype spelling, resp. the naturality composite sits under a
   `QuotientAddGroup.congr` transport); a comment at each site records this.  No `erw` was added; no proof over 40 lines was introduced (the longest touched proof,
   `tateSh_comp_tateNegIsoHomology_delta_square`, is ~30 lines and unchanged in strategy).
+
+  Revision 2026-09-29 (task-validation failure, no Lean change): the child task file
+  `tasks/port-profinitecohomology-l01-7-1.yaml` had `priority: normal`, which is not in the schema
+  enum (`default` | `high` | `max`); it is now `priority: default`.  All 338 task files re-validated
+  (allowed top-level keys only, `status` in {open, complete}, `priority` in the enum, unique ids,
+  every `depends_on` target exists, no cycles).  `port-profinitecohomology-l01-7` deliberately does
+  NOT depend on its child: the child is a Foundations-scoped follow-up that would remove the one
+  declared seam, while this slab is already green and gate-clean with that seam declared and
+  annotated.  Full `lake build` + `bash scripts/port-gate.sh` re-run after the edit: GATE PASS
+  (hidden ours 0, declared ours 1, 0 warnings, statements preserved).

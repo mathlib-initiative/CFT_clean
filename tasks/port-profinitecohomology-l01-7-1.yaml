@@ -53,3 +53,7 @@ description: |
 notes: |
   Filed 2026-09-29 by the worker of `port-profinitecohomology-l01-7`, which declared and annotated
   the seam in the meantime (gate passes with the declaration).
+
+  2026-09-29: `priority` corrected from the invalid value `normal` to `default` (schema enum is
+  `default` | `high` | `max`) after the orchestrator's post-merge task validation rejected this file.
+  No other change; this task is still open and unstarted.

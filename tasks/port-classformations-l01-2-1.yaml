@@ -51,10 +51,11 @@ notes: |
   Session 2026-09-29 (worktree_000027) — DONE, gate passes.
 
   * `CFT.Foundations.IsInduced` tagged `@[implicit_reducible]` (one-line `∃ A, Nonempty (M ≅ ind A)`,
-    no data), and `isInduced_iff_exists_iso_ind` moved verbatim from
-    CFT/ClassFormations/RelativeTNCoinduced.lean next to the definition in CFT/Foundations/Induced.lean
-    (consumer resolves it through `open CFT.Foundations`; a comment at the old site points to it).
-    That tag alone cleared 11 of the 17 hidden `ours` seams.
+    no data). That tag alone cleared 11 of the 17 hidden `ours` seams.
+  * Procedure step 1 of this task (move `isInduced_iff_exists_iso_ind` next to the definition) is
+    WITHDRAWN — see the revision note at the end: the move deletes a `port-source` signature from
+    CFT/ClassFormations/RelativeTNCoinduced.lean and rule 5 (which diffs signatures per file) fails.
+    The lemma stays at its source location; a comment next to `IsInduced` points to it.
   * Also tagged (all transparent wrappers, full build green): `indRep` (Representation structure literal
     of `compLeft ∘ₗ funLeft`), `indMap` (`Rep.ofHom` of post-composition), `indDescent`
     (`fun τ => A.ρ τ⁻¹ (x τ)`), `indQuotInvOfMap` (LinearMap literal `y ↦ ⟨fun σ => A.ρ σ (y σ), _⟩`),
@@ -87,4 +88,25 @@ notes: |
     REVIEWER: this is the one change outside the task's remit; check it is not a statement smuggler.
   * Result: CFT/Foundations/Induced.lean has 0 hidden `ours` and 0 declared `ours` seams
     (was 17 hidden). `bash scripts/port-gate.sh` → GATE PASS.
+
+  Revision 2026-09-29 (worktree_000027, after the orchestrator's pre-merge gate failure)
+
+  * Cause of the failure: moving `isInduced_iff_exists_iso_ind` out of
+    CFT/ClassFormations/RelativeTNCoinduced.lean made rule 5 report
+    `1 signature(s) changed or removed vs port-source` for that file — `sigdiff` compares each changed
+    file against its `port-source` counterpart, so relocating a declaration to another module reads as a
+    deleted statement. Relocation of port-source declarations is therefore not available to a
+    seam-cleanup task.
+  * Fix: `git checkout port/cft -- CFT/ClassFormations/RelativeTNCoinduced.lean` (the file is now
+    byte-identical to the integration branch, i.e. out of the gate's changed-file set, and states
+    `isInduced_iff_exists_iso_ind` exactly as port-source does), and the moved copy was removed from
+    CFT/Foundations/Induced.lean, replaced by a comment next to `IsInduced` recording where the API
+    lemma lives and why it is not moved. Nothing inside Induced.lean used the lemma, so no proof
+    changed. `dashboard/definitions/CFT.Foundations.IsInduced.json` updated accordingly (third `tried`
+    entry + `reason`): the verdict stays `tagged`, which is what removed the seams.
+  * `port/cft` merged into the worktree (clean; dashboard/annotations.json verified to contain every
+    entry of both sides — only this task's `isInduced_quotientToCoinvariants_ind` entry is added).
+  * Re-measured: seamcheck CFT.Foundations.Induced → 55 checked, hidden_needs_ours 0
+    (16 hidden seams remain, all `upstream_only`). Full `lake build` green (3386 jobs);
+    `bash scripts/port-gate.sh` → GATE PASS (1 changed Lean file, rule 5 OK).
 

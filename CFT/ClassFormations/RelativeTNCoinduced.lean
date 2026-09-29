@@ -71,9 +71,16 @@ noncomputable local instance instFintypeQuotTNCoind (N : Subgroup Γ) [N.Normal]
 -- in `CFT/Foundations/Induced.lean` alongside `isInduced_ihom_ind_left`); reused
 -- below rather than re-derived locally.
 
--- The `Iff.rfl` API lemma `CFT.Foundations.isInduced_iff_exists_iso_ind`
--- (the intended unfolding point of `IsInduced`, used below instead of destructuring the
--- definition) now lives next to the definition in `CFT/Foundations/Induced.lean`.
+/-- The definitional characterisation of `CFT.Foundations.IsInduced`
+(`∃ A, Nonempty (M ≅ ind A)`), stated as an `Iff.rfl` API lemma: it is the intended
+unfolding point of the definition, so consumers destructure an `IsInduced` hypothesis
+through it instead of unfolding the definition inside their own proofs
+(PORT_STANDARD.md rule 2, `dashboard/definitions.json` entry for
+`CFT.Foundations.IsInduced`).  It belongs next to the definition in
+`CFT/Foundations/Induced.lean`; see the ledger entry for why it is stated here. -/
+theorem isInduced_iff_exists_iso_ind {k G : Type*} [Ring k] [Group G] {M : Rep k G} :
+    IsInduced M ↔ ∃ A : Rep k G, Nonempty (M ≅ ind A) :=
+  Iff.rfl
 
 /-- **Relative Tate-triviality of the coinduced Hom middle term.** For finite
 `Γ`, a normal subgroup `N ⊴ Γ`, an induced `Γ`-module `P` and any `Γ`-module `D`,

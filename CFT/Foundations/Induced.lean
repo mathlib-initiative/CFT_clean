@@ -239,14 +239,12 @@ the hypothesis appearing in the stability clauses of `foundations:ind-acyclic`
 @[implicit_reducible]
 def IsInduced (M : Rep k G) : Prop := ∃ A : Rep k G, Nonempty (M ≅ ind A)
 
-/-- The definitional characterisation of `IsInduced` (`∃ A, Nonempty (M ≅ ind A)`),
-stated as an `Iff.rfl` API lemma: it is the intended unfolding point of the
-definition, so consumers destructure an `IsInduced` hypothesis through it instead of
-unfolding the definition inside their own proofs (PORT_STANDARD.md rule 2,
-`dashboard/definitions/CFT.Foundations.IsInduced.json`). -/
-theorem isInduced_iff_exists_iso_ind {k G : Type*} [Ring k] [Group G] {M : Rep k G} :
-    IsInduced M ↔ ∃ A : Rep k G, Nonempty (M ≅ ind A) :=
-  Iff.rfl
+-- The `Iff.rfl` API characterisation of `IsInduced`
+-- (`CFT.ClassFormations.isInduced_iff_exists_iso_ind`, stated in
+-- `CFT/ClassFormations/RelativeTNCoinduced.lean`) belongs here next to the definition, but
+-- moving it would remove a `port-source` statement from that file (rule 5 compares
+-- signatures per file); it stays at its source location.  The seam it worked around is gone:
+-- `IsInduced` is `@[implicit_reducible]` above, so consumers no longer need it to unfold.
 
 /-- `Ind_G(A)` is induced, for every `G`-module `A`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/

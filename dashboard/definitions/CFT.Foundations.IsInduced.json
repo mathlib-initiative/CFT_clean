@@ -13,12 +13,12 @@
    "evidence": "seamcheck CFT.ClassFormations.RelativeTNCoinduced: before = FAIL with needs ['Rep.quotientToInvariantsFunctor', 'CFT.Foundations.IsInduced']; after = needs ['Rep.quotientToInvariantsFunctor'] only (Mathlib)"
   },
   {
-   "fix": "`@[implicit_reducible]` on `CFT.Foundations.IsInduced` (the definition-side fix scheduled by the first two attempts and by PORT_STANDARD.md §2), plus moving the `Iff.rfl` API lemma `isInduced_iff_exists_iso_ind` from CFT/ClassFormations/RelativeTNCoinduced.lean next to the definition in CFT/Foundations/Induced.lean",
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.IsInduced` (the definition-side fix scheduled by the first two attempts and by PORT_STANDARD.md §2); the `Iff.rfl` API lemma `isInduced_iff_exists_iso_ind` stays in CFT/ClassFormations/RelativeTNCoinduced.lean where port-source states it (moving it next to the definition deletes a port-source signature from that file and fails rule 5, which diffs signatures per file — measured: PORT GATE FAIL on RelativeTNCoinduced.lean, revision session 2026-09-29)",
    "outcome": "landed: `IsInduced M : Prop := ∃ A, Nonempty (M ≅ ind A)` is a one-line `∃` wrapper with no data, so the tag only lets the kernel see the existential it abbreviates.  11 of the 17 hidden `ours` seams of CFT/Foundations/Induced.lean disappeared at once (isZero_{groupCohomology,groupHomology,tateCohomology}_of_isInduced, isInduced_biprod, isInduced_of_coprod, IsInduced.of_iso, isInduced_ihom_of_isInduced_left, …); full `lake build` green (3300 jobs), no downstream breakage.",
    "evidence": "seamcheck CFT.Foundations.Induced: before ok 28 / fail 26, hidden_needs_ours 17; after the tag ok 33 / fail 22, hidden_needs_ours 6 (only indRep/indMap/tateH0Norm/ihomIndRightEquiv left)."
   }
  ],
- "reason": "`IsInduced M : Prop := ∃ A, Nonempty (M ≅ ind A)` is a transparent one-line wrapper: tagging it `@[implicit_reducible]` removes the seam at the definition for every consumer, and the `Iff.rfl` characterisation `isInduced_iff_exists_iso_ind` now sits next to it as the named API. Superseded verdict: `api-lemma` (port-classformations-l01-2), kept in `tried` above.",
+ "reason": "`IsInduced M : Prop := ∃ A, Nonempty (M ≅ ind A)` is a transparent one-line wrapper: tagging it `@[implicit_reducible]` removes the seam at the definition for every consumer; the `Iff.rfl` characterisation `isInduced_iff_exists_iso_ind` remains the named API at its port-source location (a comment next to the definition points to it). Superseded verdict: `api-lemma` (port-classformations-l01-2), kept in `tried` above.",
  "task": "port-classformations-l01-2-1 (supersedes port-classformations-l01-2)",
  "date": "2026-09-29"
 }

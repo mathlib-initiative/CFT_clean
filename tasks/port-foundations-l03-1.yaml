@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-foundations-l03-1
 title: "Port 1 Foundations module(s), import level 3, slab 3: ResBarComparisonTranspose"
-status: open
+status: complete
 priority: default
 depends_on: [port-foundations-l02-1]
 summary: "Port 1 module(s) of CFT.Foundations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,36 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).
+
+  Session 1 (2026-09-30, complete). CFT/Foundations/ResBarComparisonTranspose.lean copied from
+  `port-source` and built green on first try — no retired names, no rc3 idioms needed (all three
+  imports FreeDualTranspose / SubtypeBarComparison / RestrictedFree were already here).
+  Changes made for the standard, nothing else:
+    * removed the file-level `attribute [local instance] Fintype.ofFinite` (rule 1). It turned out
+      to be unnecessary: the module builds without it and no declaration of the module mentions a
+      `Fintype` instance in its statement (checked with `#check @…` on all five declarations —
+      grep for "Fintype" in the pretty-printed signatures is empty), so no statement changed.
+    * `@[implicit_reducible]` on `barCmpLiftNeg` (transparent retyping wrapper: body is exactly
+      `(barCmpLift K).f (Int.negSucc n)` with a defeq type ascription). Verified with seamcheck to
+      drop it out of the load-bearing set of `barCmpLiftNeg_comm`. Verdict:
+      dashboard/definitions/CFT.Foundations.barCmpLiftNeg.json (`tagged`).
+    * `barCmpLiftNeg_comm` declared: `set_option backward.isDefEq.respectTransparency false in`
+      + dashboard/annotations.json key
+      `CFT.Foundations.ResBarComparisonTranspose::backward.isDefEq.respectTransparency=false::barCmpLiftNeg_comm`
+      (cause construction, needs CFT.Foundations.completeStandardComplex). That definition already
+      has the `difficult` verdict (tag verified, blocked on TateCorRestrictedRelabel cleanup,
+      task port-cup-l01-1-1) — cited, budget not spent twice.
+    * the one `erw` (in `kLinearDualFunctor_map_resBarToBarComponent`) was tried as `rw`: it fails,
+      `op_comp`'s pattern `(? ≫ ?).op` does not match because the composite's source object
+      `(mapProjectiveResolution (barResolution k G)).complex.X n` is only defeq to
+      `Rep.res K.subtype (Rep.free k G (Fin n → G))` (Mathlib `Functor.mapProjectiveResolution` /
+      `Rep.barResolution` must unfold — an upstream identification). `erw` kept with that comment.
+  Seamcheck: 7 theorems, 3 ok, 4 fail; 1 captured `ours` (the declared one above); the other three
+  (`resBarDualComparison_comm`, `resBarToBarComponent_comm`,
+  `kLinearDualFunctor_map_resBarToBarComponent`) are not captured — the default-transparency replay
+  hits `maximum recursion depth` on these Rep/ihom-heavy terms, so no load-bearing set exists for
+  them (the gate skips uncaptured fails). Their raw unfolded constants are Mathlib only
+  (`Functor.mapProjectiveResolution`, `Rep.barResolution`, `Rep.ihom`, `AddCon.liftOn`, …).
+  No proof exceeds 40 lines (longest ≈ 25, `resBarDualComparison_comm`), so no three-questions
+  comment was required. No retirement-map entries added; no statements changed.
+  Gate: GATE PASS (build 3387 jobs green, rule 1 / rule 5 / rules 2-4 all OK).

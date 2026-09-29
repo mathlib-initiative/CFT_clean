@@ -115,3 +115,15 @@ notes: |
     (CFT/Foundations/FreeDualTranspose.lean), `attribute [implicit_reducible] layerResCoeff`
     (CFT/ClassFormations/AxiomsSubstrate.lean), `attribute [implicit_reducible] kLinearDualMapLinear`
     (CFT/Foundations/FreeTensorHomDualityNaturality.lean) and the two declared seams above.
+
+  2026-09-30 (session 5, merge-race revision). No Lean, tooling or dashboard-content change.
+  `git merge port/cft` (tip 8a3121276) conflicted only in `tasks/port-cup-l01-1-1.yaml` `notes:`
+  (both sides appended a session block); resolved by keeping BOTH blocks, `port/cft`'s four
+  session notes first, then this task's re-audit note. `dashboard/annotations.json` auto-merged:
+  verified entry-by-entry that the result is exactly (base ∪ both sides' additions) minus the four
+  entries `port/cft` *intentionally deleted* (`CFT.Cup.DiagonalBasis::backward…::termIso_conj_d_single`,
+  re-keyed there to `…::upstream::…`, and the three `CFT.ProfiniteCohomology.FunctorLimit::backward…`
+  entries whose seams that branch removed) — no addition from either side was lost.
+  Re-verified after the merge: full `lake build` green (3530 jobs, 5 licensed sorries only) and
+  `bash scripts/port-gate.sh` → GATE PASS (5 changed files vs 8a3121276; rule 1 OK; rule 5 OK
+  0 warnings, statements preserved; seams: 48 theorems in 5 modules, hidden ours 0, declared ours 2).

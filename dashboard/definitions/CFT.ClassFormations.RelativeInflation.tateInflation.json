@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.RelativeInflation.tateInflation",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] tateInflation (CFT/ClassFormations/RelativeInflation.lean, right after the def)",
+   "outcome": "seam removed: `tateInflation_comp_tateδ`'s residual `needs` is Mathlib-only (`Eq.mpr`, `CategoryTheory.eqToHom`, `Rep.quotientToInvariantsFunctor`, `groupCohomology.infNatTrans`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams-ir.json CFT.ClassFormations.InflationRestrictionDegTwo CFT.ClassFormations.RelativeInflationDelta CFT.ClassFormations.RelativeInflation — before: tateInflation_comp_tateδ needs ['CFT.…inflation','Eq.mpr','CFT.…tateInflation','Rep.quotientToInvariantsFunctor','CategoryTheory.eqToHom','groupCohomology.infNatTrans']; after: no CFT constant. Full `lake build` green with the tag."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `(tateCohomologyIsoGroupCohomology _ n).hom ≫ inflation N M n ≫ (tateCohomologyIsoGroupCohomology M n).inv` — an iso relabel of `inflation`, the case PORT_STANDARD.md §5 names explicitly.",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-29"
+}

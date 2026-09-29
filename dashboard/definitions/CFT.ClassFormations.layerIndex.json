@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerIndex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] layerIndex (CFT/ClassFormations/Axioms.lean, right after the def)",
+   "outcome": "seam removed: `layerIndex_mul` now passes at .implicit transparency and `invMap_cor_square`'s residual `needs` shrank to the Mathlib convention constants `Function.Injective`/`Function.Surjective`; module and full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams-ax.json CFT.ClassFormations.Axioms CFT.ClassFormations.AxiomsSubstrate — before: layerIndex_mul needs ['CFT.ClassFormations.layerIndex'], invMap_cor_square needs ['…layerIndex','…cyclicMul','…cyclicIncl','Function.Injective','Function.Surjective']; after: layerIndex_mul ok, invMap_cor_square needs ['Function.Injective','Function.Surjective']"
+  }
+ ],
+ "reason": "Transparent wrapper: `layerIndex U V = (V : Subgroup G).relIndex (U : Subgroup G)`, one Mathlib function applied to the two underlying subgroups — no recursion, no proof content. Tagged per PORT_STANDARD.md §5, as the sibling substrate wrappers (`layerCohH2`, `layerRes`, `cyclicTarget`) already are.",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-29"
+}

@@ -1,0 +1,54 @@
+schema_version: "1"
+id: port-foundations-tag-pass-1
+title: "Foundations tag pass 1: give the 12 most load-bearing untagged Foundations definitions their verdict (tag / API lemma / difficult)"
+status: open
+priority: high
+depends_on: []
+summary: "Pre-port measurement: 733 hidden `ours` seams in this repository need one of 293 untagged CFT.Foundations definitions unfolded; the 12 below account for 192. Chunk workers keep re-discovering them one at a time and colliding on the same Foundations files (4 Lean merge conflicts in the last hour). Settle them once, centrally."
+description: |
+  ## Why
+  Every port chunk whose proofs must unfold one of these definitions either tags it (editing the Foundations
+  file while another chunk does the same — merge conflict) or records a verdict for it. This task does the
+  work once so later chunks find a verdict in `dashboard/definitions/` and move on (PORT_STANDARD.md rule 3).
+  Do NOT touch the definitions of `port-foundations-tag-pass-2`.
+
+  ## Definitions (hidden `ours` seams that needed each one, measured 2026-09-29 before the port)
+    | definition | seams |
+    |---|---:|
+    | `CFT.Foundations.shiftUpShortComplex` | 39 |
+    | `CFT.Foundations.shiftUpInvariantsShortComplex` | 24 |
+    | `CFT.Foundations.shiftDownShortComplex` | 19 |
+    | `CFT.Foundations.TotalComplexQuasiIso.column` | 18 |
+    | `CFT.Foundations.invSESb` | 17 |
+    | `CFT.Foundations.shRes` | 16 |
+    | `CFT.Foundations.completeStandardHomComplex` | 15 |
+    | `CFT.Foundations.relabelTateIso` | 11 |
+    | `CFT.Foundations.tateComplexIsoOfCompatiblePair` | 9 |
+    | `CFT.Foundations.invSESa` | 8 |
+    | `CFT.Foundations.shResLinYonedaFunctor` | 8 |
+    | `CFT.Foundations.linYonedaMap` | 8 |
+
+  ## Procedure (per definition, attempt budget 25 tool calls — PORT_STANDARD.md rule 3)
+  1. If `dashboard/definitions/<Fully.Qualified.Name>.json` already exists: skip it (cite it in the report).
+  2. Open the definition. Transparent wrapper (`ShortComplex.mk` of known maps, functor composite, iso relabel,
+     `X.of …`, a `def` that merely names another term)? → `attribute [implicit_reducible] <name>` on its own line
+     right after the definition, with a one-line comment saying what it wraps.
+     Not a wrapper (it packs data consumers must unfold, or a `structure`)? → give it the API lemma(s) consumers
+     need (`_X₁`, `_f`, `_g`, `_apply`, `ofNat` …, each `:= rfl` where possible) in the defining module.
+  3. After each batch of ~4 tags: `lake build` (600 s calls until `Build completed successfully`). A tag that
+     breaks a downstream proof is NOT applied — record what broke as the `tried` entry and move on.
+  4. Write one verdict file per definition: `{"definition", "verdict": "tagged"|"api-lemma"|"difficult",
+     "tried": [{"fix","outcome","evidence"}], "reason", "task": "$TEND_TASK_ID", "date"}`. `difficult` only
+     when the seam is intrinsic (say why); a fix that works is `tagged`/`api-lemma`.
+  5. Measure: `python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --out .lake/tagpass.json <the modules that
+     contained the seams — see dashboard/seam-baseline.json for the module list>` and report how many hidden
+     `ours` seams disappeared. Remove from `dashboard/seam-baseline.json` every theorem that no longer fails
+     (the baseline only shrinks).
+  6. `bash scripts/port-gate.sh` must print GATE PASS (Foundations files existing on the merge base are
+     sigdiff'ed against the merge base; attributes are not statements). Commit. `status: complete`.
+
+  ## Report
+  Per definition: verdict, what it wraps / which API lemmas were added, seams cleared. Baseline entries removed.
+notes: |
+  Filed 2026-09-30 01:20 by the operator from /tmp/seams/check_clean.json (pre-port seamcheck of this repository)
+  minus the verdicts already in dashboard/definitions/ on port/cft.

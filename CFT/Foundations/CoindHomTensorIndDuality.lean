@@ -244,7 +244,7 @@ theorem coindHomDuality_eq_tensorIndTransport :
   erw [Rep.sum_hom]
   refine Representation.IntertwiningMap.ext
     ((freeBasis (k := k) (G := G) α).dualBasis.ext fun j => ?_)
-  erw [Module.Basis.dualBasis, Module.Basis.map_apply, Module.Basis.toDualEquiv_apply]
+  rw [Module.Basis.dualBasis, Module.Basis.map_apply, Module.Basis.toDualEquiv_apply]
   erw [Representation.IntertwiningMap.sum_apply]
   obtain ⟨j, g'⟩ := j
   have hL : (Hom.hom ((resCoindHomEquiv.{u, u, u, u} K.subtype
@@ -256,7 +256,8 @@ theorem coindHomDuality_eq_tensorIndTransport :
       = (((freeTensorHomDualityEquiv (coind K.subtype C) α)
           (Representation.Coinvariants.mk _ (c ⊗ₜ single i (MonoidAlgebra.single g 1)))).hom
             ((freeBasis (k := k) (G := G) α).toDual (freeBasis α (j, g')))).1 1 := rfl
-  erw [hL, freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual]
+  erw [hL]
+  rw [freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual]
   have hR : ∀ q : Quotient (QuotientGroup.rightRel K),
       (Hom.hom ((kLinearDualFunctor k ↥K).map
             (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).inv.op ≫
@@ -292,7 +293,7 @@ theorem coindHomDuality_eq_tensorIndTransport :
       (1 : ↥K) (1 : k) ((j, Quotient.mk _ g'),
         ⟨g' * (Quotient.out (Quotient.mk _ g'))⁻¹,
           resFree_mem K Quotient.out (fun q => Quotient.out_eq q) g'⟩)
-  erw [Finset.sum_congr rfl (fun q _ => hT q)]
+  rw [Finset.sum_congr rfl (fun q _ => hT q)]
   simp only [one_smul, inv_one, map_one, Module.End.one_apply, Prod.mk.injEq]
   by_cases hj : j = i
   · subst hj

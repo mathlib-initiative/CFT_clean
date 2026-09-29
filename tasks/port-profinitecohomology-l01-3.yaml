@@ -128,3 +128,19 @@ notes: |
       is a strictly better record and gives port-profinitecohomology-l01-3-1 a cheaper route (Iff.rfl API
       lemmas) than tagging the landed modules.
 
+  2026-09-29 session 4 (revision after failed post-merge task validation): the only defect was in the
+  follow-up task file `tasks/port-profinitecohomology-l01-3-1.yaml`, which had `priority: normal`;
+  the schema allows only `default | high | max`. Changed to `priority: default`. No Lean change.
+    * Re-validated all 442 `tasks/*.yaml` files in the worktree: allowed top-level keys only, `status`
+      in {open, complete}, `priority` in {default, high, max}, `depends_on` a list of existing ids,
+      dependency graph acyclic (script output: `files 442 bad 0 cycle False`).
+    * Third merge with `port/cft` (advanced to a37e48bef): one conflict, `tasks/sources/retirement_map.json`
+      `fixedRep` — both sides had rewritten the same entry's `techdebt` prose (counts had already
+      auto-merged to 3 files / 18 sites). Resolved into ONE entry keeping both TechDebt references
+      (Part III §C4 alias-sweep table, commit 79319596f) and crediting all three contributing tasks
+      (l01-3, l01-5, port-classformations-l01-1). Also removed the now-duplicate `fixedRep` row I had
+      appended to RETIREMENT_MAP.md: `port/cft` had folded it into the main table row (line 8) with
+      the union counts, so the stale `2 | 12` row was deleted rather than left contradicting it.
+    * Full `lake build` green (3304 jobs) and `bash scripts/port-gate.sh` -> GATE PASS
+      (6 changed files, sorry census 4/7, rule 1 OK, rule 5 OK both checks, seams: hidden ours 0,
+      declared ours 3, rules 2-4 OK). No annotation, verdict, tag or statement changed this session.

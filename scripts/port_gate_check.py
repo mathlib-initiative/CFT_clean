@@ -81,6 +81,13 @@ def cmd_seams(seams_json, files):
     cfg = json.load(open(REPO / "dashboard/port-gate.json")) if (REPO / "dashboard/port-gate.json").exists() else {"mode": "count"}
     slabs = json.load(open(REPO / "tasks/port-slabs.json")); ann = json.load(open(REPO / "dashboard/annotations.json"))
     ledger = json.load(open(REPO / "dashboard/definitions.json")) if (REPO / "dashboard/definitions.json").exists() else {}
+    # PORT_STANDARD.md rule 3: one file per definition under dashboard/definitions/ (avoids merge
+    # races between parallel port workers); the legacy shared file above is still honoured.
+    for p in sorted((REPO / "dashboard/definitions").glob("*.json")) if (REPO / "dashboard/definitions").is_dir() else []:
+        try: e = json.load(open(p))
+        except Exception: continue
+        if isinstance(e, dict) and isinstance(e.get("definition"), str): ledger.setdefault(e["definition"], e)
+        elif isinstance(e, dict): ledger.setdefault(p.stem, e)
     mods = [f[:-5].replace("/", ".") for f in files]
     budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
     hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0

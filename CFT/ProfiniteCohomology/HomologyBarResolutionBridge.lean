@@ -397,6 +397,19 @@ identification, the latter is `(inhomogeneousChainsIso A).inv.f 0 ≫ chainsIso�
 coinvariantsMk`, and the two coincide because `(barResolution k G).π.f 0` is the
 bar augmentation `ε`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree; bar case)
+-- Long proof (73 lines), PORT_STANDARD.md rule 7. (1) Is the length necessary? Yes, given the
+-- statement: two maps out of the degree-`0` opcycles are equal, so the proof must (a) reduce to
+-- generators through `pOpcycles_comp_aug₀'`, (b) evaluate both sides on
+-- `single idx (single 1 1)`, and (c) cross the `Coinvariants`/`↑(F.obj _)` diamond twice.
+-- (2) A general lemma to extract, or a construction to fix? The scalar core is already extracted:
+-- `diagonalSuccIsoFree_inv_hval` and `aug₀_bar_hval` are separate lemmas above, which is what
+-- keeps this proof to bookkeeping. The remaining two `change` steps exist because Mathlib's
+-- `(coinvariantsTensor k G).obj A |>.map φ` has no `@[simp]` lemma on `Coinvariants.mk (a ⊗ₜ b)`;
+-- that is an upstream API gap (the seams of this module are Mathlib-only: `Rep.barResolution`,
+-- `groupHomologyIso`, `groupHomologyIsoTor`), not a wrong construction of ours.
+-- (3) Suboptimal or circular? Not circular: `aug₀_bar`'s own characterisation
+-- (`H0Iso_hom_eq_groupHomologyIso`) is proved independently, and the resolution-independence
+-- lemma used downstream is proved from this one, not the other way round.
 theorem aug₀_barResolution_eq_aug₀_bar :
     aug₀ A (barResolution k G) = aug₀_bar A := by
   have hpin :

@@ -964,5 +964,12 @@
   "sites": 0,
   "replacement": "",
   "techdebt": ""
+ },
+ {
+  "removed": "fixedRep",
+  "files": 1,
+  "sites": 5,
+  "replacement": "Rep.quotientToInvariants",
+  "techdebt": "TechDebt.md Part III \u00a7C4 (alias sweep, 2026-08-18) table row `fixedRep` -> `Rep.quotientToInvariants` (433 sites); retired in this repo by 79319596f \"Delete every literal Mathlib duplication; use the upstream names\", which dropped `abbrev fixedRep A U := A.quotientToInvariants U` from CFT/ProfiniteCohomology/FiniteLayers.lean."
  }
 ]

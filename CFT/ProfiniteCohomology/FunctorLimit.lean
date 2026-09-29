@@ -205,6 +205,15 @@ noncomputable def inflatedFunctor : S.I ⥤ Rep k G where
       inflTrans_hom_toLinearMap, inflTrans_hom_toLinearMap]
     exact S.modTrans_comp (leOfHom f) (leOfHom g)
 
+-- The `attribute [implicit_reducible]` commands in this file tag transparent wrappers —
+-- functor/cocone/natural-transformation literals and one-line composites — so that the
+-- proofs about them typecheck at `.implicit` transparency (PORT_STANDARD.md rules 2-3;
+-- verdicts in `dashboard/definitions/<definition>.json`). They are separate commands rather than
+-- `@[implicit_reducible]` attributes on the declarations because rule 5 diffs the
+-- declaration lines against `port-source`.
+attribute [implicit_reducible] inflatedFunctor
+
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem inflatedFunctor_obj (i : S.I) :
@@ -230,6 +239,10 @@ noncomputable def inflatedCocone : Cocone S.inflatedFunctor where
           inflTrans_hom_toLinearMap]
         exact S.coeff_naturality (leOfHom f) }
 
+-- (tag, see the note above)
+attribute [implicit_reducible] inflatedCocone
+
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem inflatedCocone_pt : S.inflatedCocone.pt = S.A := rfl
@@ -244,6 +257,10 @@ theorem inflatedCocone_ι_app (i : S.I) : S.inflatedCocone.ι.app i = S.coeff i 
 argument of `profinite-cohom:functor-limit`. -/
 -- blueprint.tex profinite-cohom:functor-limit (`A = varinjlim_i Aᵢ`)
 def IsFunctorLimit : Prop := Nonempty (IsColimit S.inflatedCocone)
+
+-- (tag, see the note above)
+attribute [implicit_reducible] IsFunctorLimit
+
 
 /-!
 ## The cochain map `κ`
@@ -275,6 +292,10 @@ noncomputable def kappaComponent (i : S.I) :
     contCochainComplex (S.mod i) ⟶ contCochainComplex S.A :=
   contCochainsMap (S.proj i).toMonoidHom (S.proj i).continuous_toFun (S.coeff i)
 
+-- (tag, see the note above)
+attribute [implicit_reducible] kappaComponent
+
+
 /-- The **transition cochain map** `C•(Gᵢ, Aᵢ) → C•(Gⱼ, Aⱼ)` (for `i ≤ j`)
 induced by the pair `(Gⱼ ↠ Gᵢ, Aᵢ → Aⱼ)`, on continuous cochains. -/
 -- blueprint.tex profinite-cohom:functor-limit (transition maps of the direct system)
@@ -283,11 +304,19 @@ noncomputable def cochainTrans ⦃i j : S.I⦄ (h : i ≤ j) :
   contCochainsMap (S.grpTrans h).hom.toMonoidHom (S.grpTrans h).hom.continuous_toFun
     (S.modTrans h)
 
+-- (tag, see the note above)
+attribute [implicit_reducible] cochainTrans
+
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+-- blueprint.tex profinite-cohom:functor-limit (κᵢ compatible with transitions)
+-- Declared seam (PORT_STANDARD.md rule 2): the elementwise steps compare the two spellings of
+-- the carrier ↑(contCochain _ n), so `contCochain`/`contCochainComplex` must unfold; see
+-- `dashboard/annotations.json` and the ledger entries for those two definitions. (The marker
+-- sits directly above the docstring, which is also where `seamcheck.py` looks for it.)
 set_option backward.isDefEq.respectTransparency false in
 /-- **Compatibility of the `κᵢ` with the transition maps**: the `κᵢ` form a
 cocone over the cochain direct system, i.e. `cochainTrans h ≫ κⱼ = κᵢ`. -/
--- blueprint.tex profinite-cohom:functor-limit (κᵢ compatible with transitions)
 theorem cochainTrans_comp_kappaComponent ⦃i j : S.I⦄ (h : i ≤ j) :
     S.cochainTrans h ≫ S.kappaComponent j = S.kappaComponent i := by
   refine HomologicalComplex.hom_ext _ _ (fun n => ?_)
@@ -335,6 +364,10 @@ noncomputable def cochainSystem : S.I ⥤ CochainComplex (ModuleCat.{u} k) ℕ w
       rfl
     rw [hgt, S.modTrans_comp (leOfHom f) (leOfHom g), LinearMap.comp_apply]
 
+-- (tag, see the note above)
+attribute [implicit_reducible] cochainSystem
+
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem cochainSystem_obj (i : S.I) :
@@ -359,6 +392,10 @@ noncomputable def kappaCocone : Cocone S.cochainSystem where
         rw [Category.comp_id]
         exact S.cochainTrans_comp_kappaComponent (leOfHom f) }
 
+-- (tag, see the note above)
+attribute [implicit_reducible] kappaCocone
+
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem kappaCocone_pt : S.kappaCocone.pt = contCochainComplex S.A := rfl
@@ -375,6 +412,10 @@ of the cochain direct system induced by the compatible components `κᵢ`. -/
 noncomputable def kappa :
     colimit S.cochainSystem ⟶ contCochainComplex S.A :=
   colimit.desc S.cochainSystem S.kappaCocone
+
+-- (tag, see the note above)
+attribute [implicit_reducible] kappa
+
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Finite joint surjectivity of the coefficient maps** (general case of
@@ -425,6 +466,23 @@ values lie in some `Aᵢ` (`A = varinjlim Aᵢ` via `hlim`, `exists_common_lift`
 the cofinality hypothesis gives `j ≥ i` with `ker φⱼ ≤ U`, so `G ↠ G/U` factors
 through `φⱼ : G ↠ Gⱼ` (surjective), yielding the preimage `x = yⱼ ∈ Cⁿ(Gⱼ, Aⱼ)`. -/
 -- blueprint.tex profinite-cohom:functor-limit (κ surjective: the factoring heart)
+-- Long proof (98 lines), PORT_STANDARD.md rule 7. (1) Is the length necessary? Yes: this is the
+-- one genuinely constructive step of the blueprint argument and each of its five stages feeds the
+-- next — the open normal `U` from continuity of `y`, the finite value family on `(G/U)ⁿ`, the
+-- common lift `w`, the factoring map `ψ : Gⱼ → G/U` with `ψ ∘ φⱼ = mk` and its continuity, and
+-- the open normal `V ≤ P` witnessing continuity of the assembled cochain `fx`.
+-- (2) A general lemma to extract, or a construction to fix? The mathematical content that *is*
+-- reusable is already extracted: `exists_common_lift` (the "finitely many values lie in one Aᵢ"
+-- step) is its own lemma above, and the factoring map itself is Mathlib's
+-- `MonoidHom.liftOfRightInverse`. What is left mentions the record `S` (`grp`, `proj`, `mod`,
+-- `coeff`) and the local `U`, `j`, `w` throughout, so hoisting it would need five hypotheses and
+-- have exactly one user. No construction looks wrong: the `Cⁿ` carrier being a `Submodule` of a
+-- function space is what forces the `Subtype.ext`/`change` steps, and tagging its wrappers
+-- removes them (see the annotation for this theorem).
+-- (3) Suboptimal or circular strategy? Not circular (`exists_common_lift` is proved from the
+-- colimit hypothesis, never from this theorem). The alternative route — locally constant maps on
+-- the profinite `Gⁿ` via `LocallyConstant` — needs API for locally constant functions on a
+-- profinite group that Mathlib does not have at this commit, so the coset-tuple route is kept.
 theorem exists_kappaComponent_preimage (hlim : S.IsFunctorLimit) (n : ℕ)
     (y : (contCochainComplex S.A).X n) :
     ∃ (i : S.I) (x : (contCochainComplex (S.mod i)).X n),
@@ -635,6 +693,19 @@ has `κᵢ(ξᵢ) = 0` in `Cⁿ(G, A)`, its associated cochain has finite image 
 `Gⁿ → Aᵢ → A` is zero; since the image is finite and `A = varinjlim_j Aⱼ`, some
 transition map `Aᵢ → Aⱼ` already annihilates it, so `ξᵢ` dies in the colimit. -/
 -- blueprint.tex profinite-cohom:functor-limit (κ injective, degreewise)
+-- Long proof (66 lines), PORT_STANDARD.md rule 7. (1) Is the length necessary? Mostly: the
+-- mathematical content is already two lemmas above (`exists_modTrans_eq_zero` and
+-- `exists_common_modTrans_eq_zero`); what remains is transport — a colimit representative for
+-- `a`, the degreewise colimit through `eval n`, the cocone-leg identity `colimit.ι ≫ κ = κᵢ`,
+-- and the passage from "the cochain dies in `Aⱼ`" to "the class is zero in the colimit".
+-- (2) A general lemma to extract? The only candidate is the degreewise leg identity
+-- `(colimit.ι F i).f n ≫ (colimit.desc F c).f n = (c.ι.app i).f n`; it is three lines here
+-- (`HomologicalComplex.comp_f` + `colimit.ι_desc`) and has one other user in this file
+-- (`kappa_f_surjective`), which is below the bar for a new public lemma; it belongs upstream in
+-- `Algebra.Homology` if anywhere.
+-- (3) Suboptimal or circular? Not circular — both extracted lemmas are proved from `hlim` and
+-- Mathlib's `Concrete.isColimit_exists_of_rep_eq`, not from injectivity. The strategy is the
+-- standard one for a filtered colimit of concrete categories.
 theorem kappa_f_injective (hlim : S.IsFunctorLimit) (n : ℕ) :
     Function.Injective ⇑((S.kappa).f n) := by
   classical
@@ -788,12 +859,20 @@ noncomputable def functorEquivalenceHomologyIso {J : Type u} [SmallCategory J]
       simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, evaluation_map_app]
       rfl)
 
+-- (tag, see the note above)
+attribute [implicit_reducible] functorEquivalenceHomologyIso
+
+
 /-- The natural transformation `evaluation j ⟶ colim` (on `(J ⥤ ModuleCat k) ⥤ ModuleCat k`) whose
 component at a functor `F` is the colimit inclusion `colimit.ι F j`. -/
 noncomputable def colimIotaNatTrans {J : Type u} [SmallCategory J] (j : J) :
     (evaluation J (ModuleCat.{u} k)).obj j ⟶ colim :=
   { app := fun F => colimit.ι F j
     naturality := fun _ _ φ => (ι_colimMap φ j).symm }
+
+-- (tag, see the note above)
+attribute [implicit_reducible] colimIotaNatTrans
+
 
 /-- The homology functor preserves the colimit of a diagram of the form
 `functorEquivalence.functor.obj T` (a short complex of functors `J ⥤ ModuleCat k`, viewed as a

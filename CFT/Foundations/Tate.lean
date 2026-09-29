@@ -160,6 +160,8 @@ noncomputable def normCoinvariantsToInvariants (A : Rep k G) :
       rw [Representation.mem_invariants]; intro g; exact A.ρ.self_norm_apply g x)
     (fun g => by ext x; exact A.ρ.norm_self_apply g x)
 
+attribute [implicit_reducible] normCoinvariantsToInvariants
+
 /-- `normCoinvariantsToInvariants` sends the class of `a` in `A_G` to the norm `N_G a`. -/
 lemma normCoinvariantsToInvariants_coinvariantsMk (A : Rep k G) (a : A.V) :
     ((normCoinvariantsToInvariants A).hom (((Rep.coinvariantsMk k G).app A).hom a) : A.V) =
@@ -196,6 +198,8 @@ noncomputable def tateH0Norm (A : Rep k G) :
     groupHomology.H0 A ⟶ groupCohomology.H0 A :=
   (groupHomology.H0Iso A).hom ≫ normCoinvariantsToInvariants A ≫
     (groupCohomology.H0Iso A).inv
+
+attribute [implicit_reducible] tateH0Norm
 
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the norm on (co)homology.
 /-- **Naturality of `tateH0Norm`.** For a `G`-hom `φ : A ⟶ B`, the abstract norm
@@ -414,6 +418,8 @@ private noncomputable def kernelTateToNorm1 :
   kernelIsIsoComp (groupHomology.H0Iso A).hom
       (normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv) ≪≫
     kernelCompMono (normCoinvariantsToInvariants A) (groupCohomology.H0Iso A).inv
+
+attribute [implicit_reducible] kernelTateToNorm1
 
 set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the `tateKer0Iso` bridge iso.
@@ -699,6 +705,8 @@ noncomputable def tateCohomologyIsoNormQuotient (A : Rep k G) :
     cokernelEpiComp (tateAlpha0 A) (normCoinvariantsToInvariants A) ≪≫
     (cokernelTateToNorm0 A).symm
 
+attribute [implicit_reducible] tateCohomologyIsoNormQuotient
+
 -- blueprint.tex foundations:tate-def (Def. 1.11): `Ĥ⁻¹(G, A) ≅ ₙA / I_G A`.
 /-- **Degree-(-1) Tate identification.** `Ĥ⁻¹(G, A) ≅ ₙA / I_G A`, realised as
 the kernel of the norm map `N_G : H₀(G, A) → H⁰(G, A)`: an element `[a] ∈ A_G`
@@ -716,6 +724,8 @@ noncomputable def tateCohomologyNegOneIso (A : Rep k G) :
     kernelCompMono (normCoinvariantsToInvariants A)
       (ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv) ≪≫
     (kernelTateToNorm1 A).symm
+
+attribute [implicit_reducible] tateCohomologyNegOneIso
 
 /-- **Degree-(-1) Tate identification, concrete kernel form.** `Ĥ⁻¹(G, A)` is
 isomorphic to the (linear-map) kernel of the concrete norm
@@ -787,6 +797,8 @@ identification followed by the kernel inclusion. -/
 noncomputable def tateNegOneToH0 (A : Rep k G) :
     tateCohomology A (-1) ⟶ groupHomology.H0 A :=
   (tateCohomologyNegOneIso A).hom ≫ kernel.ι (tateH0Norm A)
+
+attribute [implicit_reducible] tateNegOneToH0
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Generic homological fact: the composite
@@ -1386,6 +1398,8 @@ noncomputable def tateSnakeSeamOpcycles (A : Rep k G) :
     (((tateComplexFunctor k G).obj A).pOpcycles 0) _ rfl (by
       rw [((cochainsFunctor k G).obj A).shape, zero_comp]
       simp [ComplexShape.up])
+
+attribute [implicit_reducible] tateSnakeSeamOpcycles
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]

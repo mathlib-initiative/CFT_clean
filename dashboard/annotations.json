@@ -4306,5 +4306,36 @@
   "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs the type-level identification `X.X ↑n = (Rep.standardComplex k H).X n` (`completeStandardComplex.X_ofNat`/`d_ofNat`), i.e. an unfolding of `CFT.Foundations.completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already goes through the API lemmas `d_ofNat` / `Rep.standardComplex.d_apply`; the residual seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`, verified in task port-cup-l01-1 and recorded as the `difficult` verdict in dashboard/definitions/CFT.Foundations.completeStandardComplex.json; it is blocked on cleaning CFT/Foundations/TateCorRestrictedRelabel.lean to the standard (task port-cup-l01-1-1). Identical seam to the landed `CFT.Cup.DiagonalBasis::termIso_conj_d_single`.",
   "task": "port-cup-l02-1",
   "date": "2026-09-29"
+ },
+ "CFT.Foundations.Shapiro::erw::sh_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shEval1",
+   "CFT.Foundations.shPhi",
+   "CFT.Foundations.shRes"
+  ],
+  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (not introduced by this task; the module entered the gate's changed-file set only because this task tags `tateSh` there). The degree-0 Shapiro statement equates the assembled cochain map with `ModuleCat.ofHom (shEval1 H A)`, so the proof must unfold the evaluation-at-1 linear map `shEval1` and the two chain-level wrappers `shPhi` (ShapiroUnitBridge.lean) and `shRes` (ShapiroGlue.lean). Verified fix: tagging all four of `shEval1`, `shPhi`, `shRes`, `linYonedaMap` `@[implicit_reducible]` makes this theorem (and `shPhi_naturality`) pass at `.implicit` transparency with `lake build CFT.Foundations.Shapiro` green — measured in this task, see the `deferred` verdicts. Not landed here because `shPhi`/`shRes`/`linYonedaMap` live in CFT/Foundations/ShapiroUnitBridge.lean and CFT/Foundations/ShapiroGlue.lean, whose own 20 declared seams would then enter the gate; filed as task port-profinitecohomology-l01-7-1-1.",
+  "task": "port-profinitecohomology-l01-7-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.Shapiro::erw::shPhi_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.linYonedaMap",
+   "CFT.Foundations.shPhi",
+   "CFT.Foundations.shRes"
+  ],
+  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (see the `sh_zero` entry: same three wrappers, same verified fix, same follow-up task port-profinitecohomology-l01-7-1-1). The statement is the naturality square of the chain-level Shapiro map `shPhi` against `linYonedaMap (shRes H).complex f`, so both wrappers must unfold; the proof closes with `change` into the `Rep.resCoindHomEquiv` form and the two constituent naturality lemmas.",
+  "task": "port-profinitecohomology-l01-7-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.cokernelTateH0NormTrivialIsoZMod"
+  ],
+  "note": "Pre-existing seam of the already-landed CFT/Foundations/Tate.lean. The theorem is the characterisation of `cokernelTateH0NormTrivialIsoZMod` (the value of the arithmetic iso `ℤᴳ/N_Gℤ ≅ ZMod #G` on the generator), i.e. the definition's own intended unfolding point: the definition is a 60-line `by classical` tactic construction (Tate.lean:1749) with `let`/`set` locals and no term-level components, so it is not a transparent wrapper and `@[implicit_reducible]` is not licensed (PORT_STANDARD §5); there is no consumer-side reroute because any characterisation of the iso must unfold it once. See dashboard/definitions/CFT.Foundations.cokernelTateH0NormTrivialIsoZMod.json (verdict `difficult`). The five other declared `ours` seams this module had were removed in this task by tagging their wrappers.",
+  "task": "port-profinitecohomology-l01-7-1",
+  "date": "2026-09-30"
  }
 }

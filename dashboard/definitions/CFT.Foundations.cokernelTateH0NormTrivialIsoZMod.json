@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.cokernelTateH0NormTrivialIsoZMod",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (CFT/Foundations/Tate.lean:1749), as for the seven Tate wrappers tagged in this task",
+   "outcome": "rejected: the definition is not a transparent wrapper, so the tag is not licensed (PORT_STANDARD §5, `ShortComplex.mk` of known maps / functor composites / iso relabels). It is a ~60-line `by classical` tactic construction that builds `hcoinv`, `hinv`, `mulN`, the commuting square `hsq` and the quotient identification through `let`/`set` locals, so at `.implicit` transparency there is nothing thin to unfold -- tagging it would ask every consumer's unifier to walk the whole tactic block.",
+   "evidence": "CFT/Foundations/Tate.lean:1749-1810 (`noncomputable def cokernelTateH0NormTrivialIsoZMod ... := by classical; set A := ...; let hcoinv := ...; have hsq : ... := by ...`)"
+  },
+  {
+   "fix": "API lemma for consumers instead of unfolding (the standard route: give the definition the characterisation lemma its consumers should rewrite with)",
+   "outcome": "no reroute exists: the single failing theorem, `cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one`, *is* that characterisation lemma -- it computes the iso's value on the generator `1 ∈ ℤᴳ` and is what the Tate--Nakayama normalisation consumes. Some proof has to unfold the construction exactly once, and this is it (the same situation as the checker's `rfl-api` bucket, except that the body is a `simp`/`rfl` chain rather than a bare `rfl`, so the gate still reports it).",
+   "evidence": "CFT/Foundations/Tate.lean:1896-1905 (the marker, docstring and statement); .lake/seams-tate.json: after the seven tags of this task it is the only remaining declared `ours` failure of CFT.Foundations.Tate, with needs = ['CFT.Foundations.cokernelTateH0NormTrivialIsoZMod']"
+  }
+ ],
+ "reason": "Intrinsic at this point: the seam is the definition's one intended unfolding point, and the definition is a tactic-mode construction that `@[implicit_reducible]` must not be put on. Removing it would mean restructuring the iso into a term-level `Iso.trans` chain of the four identifications it builds internally (`A_G ≅ ℤ`, `A^G ≅ ℤ`, `N_G = n • id`, `ℤ/nℤ ≅ ZMod n`) and giving each a lemma -- a construction change in an already-landed Foundations module, out of scope for a tagging task and not licensed by the port's prime directive. Declared + annotated meanwhile.",
+ "task": "port-profinitecohomology-l01-7-1",
+ "date": "2026-09-30"
+}

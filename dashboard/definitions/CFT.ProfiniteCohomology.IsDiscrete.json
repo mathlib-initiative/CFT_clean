@@ -1,8 +1,22 @@
 {
  "definition": "CFT.ProfiniteCohomology.IsDiscrete",
- "verdict": "difficult",
- "reason": "Transparent wrapper (CFT/ProfiniteCohomology/FiniteLayers.lean:72, `∀ a, IsOpen {g | A.ρ g a = a}`) and `attribute [implicit_reducible]` on it IS the fix — it was applied and measured to work — but the tag has to live in the defining module, and neither defining module can enter this contribution's changed-file set: (a) CFT/ProfiniteCohomology/FiniteLayers.lean cannot pass rule 5's textual sigdiff at all, because the port deliberately deleted the retired `fixedRep` abbrev (its `port-source` signature has no counterpart) and it already carries an `@[implicit_reducible]` on `finiteLayerSystem`, which the same textual check reads as a changed signature; (b) CFT/ProfiniteCohomology/ContinuousCochain.lean would pass sigdiff once `fixedRep` is in the retirement map (this contribution adds it) but carries ~10 pre-existing hidden `ours` seams of its own (contCochainInflation, fixedIncl, contCochainsMap, contCoboundary, finiteLayerCochainSystem, …) that rule 2 would then require fixing in the same PR. So the three FunctorLimit consumers declare the seam instead (dashboard/annotations.json, cause construction) and the tags are filed as task port-profinitecohomology-l01-3-1, to land together with the cleanup of those two modules. The seam is not intrinsic: it is a cross-module ordering problem.",
+ "verdict": "api-lemma",
  "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in FiniteLayers.lean",
+   "outcome": "green, but reverted: FiniteLayers.lean is an already-landed module, and making it a changed file puts its pre-existing, not-ours differences vs port-source (the deleted `fixedRep` alias, the existing `finiteLayerSystem` tag) in front of the gate's rule-5 signature check",
+   "evidence": "python3 scripts/port_gate_check.py sigdiff port-source CFT/ProfiniteCohomology/FiniteLayers.lean -> `3 signature(s) changed or removed`: `def IsDiscrete (A : Rep k G) : Prop`, `noncomputable abbrev Rep.quotientToInvariants ...`, `noncomputable def finiteLayerSystem (n : ℕ) : ...`"
+  },
+  {
+   "fix": "attribute [local implicit_reducible] CFT.ProfiniteCohomology.IsDiscrete in the consuming module",
+   "outcome": "rejected: a local attribute is not exported, so seamcheck (which re-checks stored proof terms from the imported environment) still reports the seam",
+   "evidence": "bash scripts/port-gate.sh -> `PORT GATE FAIL: hidden ours seams ... ModuleColimit::exists_openNormalSubgroup_mem_invariants needs ['CFT.ProfiniteCohomology.IsDiscrete']` with the local tag in place"
+  },
+  {
+   "fix": "API lemma `CFT.ProfiniteCohomology.isDiscrete_iff : IsDiscrete A ↔ ∀ a : A, IsOpen {g | A.ρ g a = a} := Iff.rfl` (ModuleColimit.lean), with the consumer using `(isDiscrete_iff A).mp hA a` instead of `hA a`",
+   "outcome": "seam removed; the only remaining unfolding of IsDiscrete is inside the `Iff.rfl` lemma, i.e. the definition's intended unfolding point (PORT_STANDARD.md §1, `rfl-api` bucket)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ModuleColimit: exists_openNormalSubgroup_mem_invariants residual ['CFT.ProfiniteCohomology.IsDiscrete'] -> []"
+  },
   {
    "fix": "attribute [implicit_reducible] on all five definitions in ContinuousCochain.lean / FiniteLayers.lean",
    "outcome": "works: every `ours` seam in CFT.ProfiniteCohomology.FunctorLimit disappeared (exists_kappaComponent_preimage, kappa_f_injective, cochainTrans_comp_kappaComponent all became `ours: []`), and the whole tree stayed green; reverted only because of the changed-set constraint above",
@@ -14,7 +28,8 @@
    "evidence": "PORT GATE FAIL: 26 statement(s) differ from port-source — including `- noncomputable abbrev fixedRep (A : Rep k G) (U : Subgroup G) [U.Normal] : Rep k (G ⧸ U)` and `+ @[implicit_reducible] noncomputable def finiteLayerSystem …` in FiniteLayers.lean; and seamcheck on ContinuousCochain reports 10 hidden `ours` fails"
   }
  ],
- "blocked_by": "port-profinitecohomology-l01-3-1",
- "task": "port-profinitecohomology-l01-3",
- "date": "2026-09-29"
+ "reason": "`IsDiscrete A : Prop := ∀ a : A, IsOpen {g | A.ρ g a = a}` is a one-line predicate; the seam is the standard 'apply a Prop-valued def as a function' step. The definition lives in the already-landed FiniteLayers.lean, so the tag route is a follow-up there (see tried[0]); the API lemma gives every consumer the same step without a transparency concession.  [merged 2026-09-29 with the independent record of port-profinitecohomology-l01-3, which reached this definition from CFT.ProfiniteCohomology.FunctorLimit: that session measured the tag on all five continuous-cochain wrappers to clear every FunctorLimit seam with the tree green, and hit the same FiniteLayers.lean rule-5 sigdiff wall (extra tried[] entries below). The three FunctorLimit seams that cite this definition are declared (cause: construction) and can be removed by the same Iff.rfl-API route used here — see task port-profinitecohomology-l01-3-1.]",
+ "task": "port-profinitecohomology-l01-5 + port-profinitecohomology-l01-3",
+ "date": "2026-09-29",
+ "blocked_by": "port-profinitecohomology-l01-3-1"
 }

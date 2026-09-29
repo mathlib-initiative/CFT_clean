@@ -967,10 +967,10 @@
  },
  {
   "removed": "fixedRep",
-  "files": 1,
-  "sites": 5,
+  "files": 2,
+  "sites": 12,
   "replacement": "Rep.quotientToInvariants",
-  "techdebt": "TechDebt.md Part III \u00a7C4 (alias sweep, 2026-08-18) table row `fixedRep` -> `Rep.quotientToInvariants` (433 sites); retired in this repo by 79319596f \"Delete every literal Mathlib duplication; use the upstream names\", which dropped `abbrev fixedRep A U := A.quotientToInvariants U` from CFT/ProfiniteCohomology/FiniteLayers.lean."
+  "techdebt": "TechDebt.md Part III \u00a7C4 (alias sweep, 2026-08-18) table row `fixedRep` -> `Rep.quotientToInvariants` (433 sites); same alias-over-Mathlib policy as TechDebt.md Part I \u00a77 / Part III \u00a7C3-\u00a7C4. Retired in this repo by 79319596f \"Delete every literal Mathlib duplication; use the upstream names\", which dropped `abbrev fixedRep A U := A.quotientToInvariants U` from CFT/ProfiniteCohomology/FiniteLayers.lean (see `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term. Entry added independently by port-profinitecohomology-l01-3 and port-profinitecohomology-l01-5; counts are the union (2 files, 12 sites)."
  },
  {
   "removed": "les_\u03b4",

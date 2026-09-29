@@ -4195,6 +4195,20 @@
    "depends_on": [
     "CFT.Foundations.Tate"
    ]
+  },
+  "CFT.ProfiniteCohomology.NormSnake::backward.isDefEq.respectTransparency=false::normKerMap_normSESδ": {
+   "cause": "upstream",
+   "needs": [
+    "CategoryTheory.Limits.kernel",
+    "CategoryTheory.ShortComplex.π₂",
+    "CategoryTheory.ShortComplex.π₃",
+    "CategoryTheory.Limits.PreservesKernel.iso"
+   ],
+   "reason": "The `rw [← Category.assoc, h2]` step has to see `(normSnakeInput hT).L₀.X₂`, i.e. `(kernel (normVert T)).X₂`, as `kernel (ShortComplex.π₂.map (normVert T))`. That identification is Mathlib's componentwise computation of limits in `ShortComplex C`: it needs `CategoryTheory.Limits.kernel`/`PreservesKernel.iso` to unfold, not any CFT definition. Our two definitions in the seam (`normVert`, `normSnakeInput`) were tagged `@[implicit_reducible]` during the port (both are transparent wrappers: a `ShortComplex.homMk` of three copies of `normCoinvariantsToInvariants`, and a `SnakeInput` whose data fields are the kernel/cokernel of it), which removed the other three seams in this file (`normSESδ_apply`, `normSnakeL₃X₁Iso_τ_π`, `normSnakeL₀g_normSESδ`) and the file's `maxHeartbeats 800000`; seamcheck now reports this proof's load-bearing set as Mathlib-convention only.",
+   "fix": "Upstream/roadmap: state the `π₂`/`π₃`-preserves-kernels presentation as an explicit `kernel.map`-level lemma (`kernel (πᵢ.map f) ≅ kernel f`-compatibility) so the rewrite matches syntactically, or ask Mathlib for `implicit_reducible` on the ShortComplex limit presentation.",
+   "difficulty": "M",
+   "test_now": false,
+   "task": "port-profinitecohomology-l01-5"
   }
  },
  "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
@@ -4238,5 +4252,14 @@
   ],
   "note": "`bilinDescFun` is defined by choosing common-index representatives (`(exists_common_rep hF hF' x x').choose`), and `bilinDescFun_eq` is exactly its characterisation lemma: proving it means unfolding the choice, so the seam is at the definition's intended unfolding point and cannot be removed here. All consumers (`bilinDesc`, `bilinDesc_ι`) go through `bilinDescFun_eq` and pass at .implicit transparency (seamcheck: 6 ok / 1 fail, this theorem). A `@[implicit_reducible]` tag on `bilinDescFun` was measured to clear the seam (7 ok / 0 fail, module green) but was not taken: the definition is a Classical-choice construction, not a transparent wrapper, so tagging would expose `Exists.choose` terms to every downstream defeq check. Ledger verdict: api-lemma.",
   "task": "port-profinitecohomology-l01-1"
+ },
+ "CFT.Cup.DiagonalBasis::backward.isDefEq.respectTransparency=false::termIso_conj_d_single": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The statement conjugates `(completeStandardComplex k H).d (n+1) n` by `termIso`, so the proof needs `X.X ↑n = (Rep.standardComplex k H).X n` — the `rfl`-lemma `completeStandardComplex.X_ofNat`/`d_ofNat`, i.e. an unfolding of `completeStandardComplex` (a wrapper of Mathlib's `ChainComplex.ConnectData.chainComplex`). The proof already uses the API lemma `d_ofNat` instead of a bare `rfl`; the remaining seam is type-level and cannot be routed around from the consumer. Fix = `@[implicit_reducible]` on `completeStandardComplex`: verified to clear this seam (residual becomes Mathlib's `Rep.standardComplex.xIso`) but it needs CFT/Foundations/TateCorRestrictedRelabel.lean cleaned to the standard first — see the `difficult` record in dashboard/definitions.json and task port-cup-l01-1-1.",
+  "task": "port-cup-l01-1",
+  "date": "2026-09-29"
  }
 }

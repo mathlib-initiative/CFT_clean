@@ -134,7 +134,7 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | `zdual_shortExact_of_forgetSplitting` | 1 | 3 | `kLinearDual_shortExact_of_forgetSplitting` | `kLinearDual_shortExact_of_forgetSplitting` |
 | `zdualTensorIhom_iso` | 1 | 3 | `ihomTrivialTensorFiniteFree_iso` | `ihomTrivialTensorFiniteFree_iso` |
 | `zdualTensorIhom_iso_hom_hom_toLinearMap` | 1 | 2 | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` |
-| `fixedRep` | 1 | 5 | `Rep.quotientToInvariants` | added 2026-09-29 by `port-profinitecohomology-l01-3`: TechDebt Part III §C4 alias-sweep table (`fixedRep` → `Rep.quotientToInvariants`, 433 sites), retired here in 79319596f |
+| `fixedRep` | 2 | 12 | `Rep.quotientToInvariants` | added 2026-09-29 by `port-profinitecohomology-l01-3` and independently by `port-profinitecohomology-l01-5` (counts are the union): TechDebt Part III §C4 alias-sweep table (`fixedRep` → `Rep.quotientToInvariants`, 433 sites), retired here in 79319596f |
 | `zdualUnit_iso` | 1 | 15 | `dualUnitIso, dualUnitIso_hom_hom_apply` | `dualUnitIso` (+ `dualUnitIso_hom_hom_apply`) |
 
 ## Removed names with no downstream code reference

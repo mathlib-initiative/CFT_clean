@@ -117,3 +117,14 @@ notes: |
       (contCochain, contCochainComplex, IsDiscrete) are still `difficult`/blocked_by
       port-profinitecohomology-l01-3-1, and they are what my three declared FunctorLimit seams
       cite, so rule 3 is still satisfied by a complete verdict for every name in `needs`.
+    * Second merge (port/cft advanced to a343e8dc8 during the full build): conflicts on
+      dashboard/definitions/CFT.ProfiniteCohomology.IsDiscrete.json (add/add — port-profinitecohomology-l01-5
+      landed verdict `api-lemma`, `isDiscrete_iff := Iff.rfl` in ModuleColimit.lean; that verdict wins and my
+      two `tried[]` entries are folded in) and tasks/sources/retirement_map.json (both chunks added `fixedRep`
+      independently — merged into ONE entry, counts unioned to 2 files / 12 sites, both TechDebt references
+      kept; the RETIREMENT_MAP.md row was updated to match).
+    * Net effect on my three declared FunctorLimit seams: unchanged (still needed, still annotated), but 3 of
+      the 5 definitions they cite now have a landed `api-lemma` verdict instead of my `difficult` one, which
+      is a strictly better record and gives port-profinitecohomology-l01-3-1 a cheaper route (Iff.rfl API
+      lemmas) than tagging the landed modules.
+

@@ -94,15 +94,25 @@ notes: |
   three modules now measure `hidden ours 0, declared ours 0` over 72 theorems.
   All four `set_option backward.isDefEq.respectTransparency false in` markers in FunctorLimit.lean
   were removed (the module builds without them) and the three FunctorLimit annotations deleted.
-  Sigdiff: the gate learned the *retired declaration* convention (scripts/port_gate_check.py,
-  PORT_STANDARD.md §3 rule 5) — a port-source declaration with no counterpart is exempt only if it
-  has a retirement-map entry AND the ported file declares neither the old nor the new name
-  (a renamed declaration is still compared). `cochainsMap_hom_congr` →
-  `groupCohomology.cochainsMap_congr` was added to tasks/sources/retirement_map.json (TechDebt §C8,
-  commit 36717c2c8). `isColimit_finiteLayerCochainCocone`'s binder was restored to port-source's
-  `hM` with a declaration-scoped `set_option linter.unusedVariables false in` (precedent:
-  CFT/ClassFormations/AxiomsSubstrate.lean:219).
+  Sigdiff (revised 2026-09-30, second session — see below): nothing in the gate or the retirement
+  map had to change after all.
   Follow-up `port-profinitecohomology-contcochain-api` (move ProfiniteCup/ContinuousDelta's private
   rfl-API lemmas into ContinuousCochain.lean) is now optional, not load-bearing: the tags already
   clear those seams. No other annotation in dashboard/annotations.json cites any of the 17
   definitions, so nothing else went stale.
+
+  2026-09-30 (revision after the pre-merge gate failed on the trial merge): the failure was
+  `isColimit_finiteLayerCochainCocone (_ : IsDiscrete M)` → `(hM : IsDiscrete M)`, rule 5.
+  Cause: this branch forked before port/cft taught scripts/port-gate.sh to sigdiff *already
+  existing* files against the merge base (`OLDF` arm) and only *new* files against `port-source`.
+  ContinuousCochain.lean is an already-landed module, so its expected statement is the landed one
+  (`_ : IsDiscrete M`), not port-source's `hM`. Fix: merged port/cft into the worktree (clean, no
+  conflicts), restored the landed binder `_ : IsDiscrete M` and dropped the declaration-scoped
+  `set_option linter.unusedVariables false in` that the `hM` restoration had needed, and reverted
+  this branch's three infra edits — scripts/port_gate_check.py (the retired-declaration exemption),
+  PORT_STANDARD.md §3 rule 5 paragraph, and the `cochainsMap_hom_congr` →
+  `groupCohomology.cochainsMap_congr` retirement-map entry — since port/cft's merge-base arm makes
+  them unnecessary for this contribution. The contribution is now exactly the 17
+  `@[implicit_reducible]` wrapper tags, the four removed FunctorLimit markers + three deleted
+  annotations, and the 17 `tagged` verdicts. Gate on the merged tree: build 3386 jobs green,
+  `72 theorems in 3 module(s); hidden ours 0; declared ours 0`, GATE PASS.

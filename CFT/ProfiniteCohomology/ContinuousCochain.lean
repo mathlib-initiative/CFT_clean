@@ -961,11 +961,6 @@ theorem isColimit_finiteLayerCochainCocone_eval (n : ℕ) :
     simp only [CategoryTheory.Functor.map_id]
     exact this
 
--- `hM` is part of the ported statement (discreteness of `M` is the hypothesis under which the
--- colimit description is stated and cited downstream) but the proof only needs the degreewise
--- input `isColimit_finiteLayerCochainCocone_eval`; the binder is kept verbatim (port standard
--- rule 5, statements are `port-source`'s).
-set_option linter.unusedVariables false in
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Chain-level colimit description** (`profinite-cohom:colim` at the level of
 cochain complexes): for a profinite group `G` and a discrete `G`-module `M`, the
@@ -975,7 +970,7 @@ is a colimit cocone. Equivalently the natural map
 is the chain-level input from which the cohomology-level
 `isColimit_finiteLayerCocone` follows by filtered exactness. -/
 -- blueprint.tex profinite-cohom:colim (chain level: Θ is an isomorphism of complexes)
-theorem isColimit_finiteLayerCochainCocone (hM : IsDiscrete M) :
+theorem isColimit_finiteLayerCochainCocone (_ : IsDiscrete M) :
     Nonempty (IsColimit (finiteLayerCochainCocone M)) :=
   -- Colimits in `CochainComplex (ModuleCat k) ℕ` are computed and reflected
   -- degreewise via evaluation (`HomologicalComplex.isColimitOfEval`); the

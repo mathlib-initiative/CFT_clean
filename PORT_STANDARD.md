@@ -142,19 +142,6 @@ of the following holds. Rules 1–6 are machine-checked in the merge worktree; 7
    linter warnings in changed files (`CFT_clean` sits at 2), statement changes — new files vs the `cft` source, files that already
    existed here vs the merge base — modulo the alias-retirement map (`scripts/sigdiff.sh`-style check), `erw` where `rw` works
    (`dashboard/tools/sweep_erw.py` decides).
-   *Retired declarations* (convention added 2026-09-30, task `port-profinitecohomology-l01-3-1`):
-   a `port-source` signature with no counterpart here is accepted **only** when (i) the name has an
-   entry in `tasks/sources/retirement_map.json` — which carries the TechDebt reference the reviewer
-   checks — and (ii) `port-source` declares it in this very file while the ported file declares
-   neither it nor its replacement, i.e. the declaration was *retired*, not changed. A *renamed*
-   declaration is not exempt: the map substitution rewrites `port-source`'s signature to the new
-   name so the two are compared as usual. The gate prints every exemption it takes. This is what
-   lets an already-landed module whose retired aliases were deleted (`fixedRep` in
-   `CFT/ProfiniteCohomology/FiniteLayers.lean`, `cochainsMap_hom_congr` in
-   `…/ContinuousCochain.lean`) re-enter a contribution's changed set — e.g. to carry an
-   `@[implicit_reducible]` tag that removes seams downstream. Binder names are part of the
-   compared text: keep `port-source`'s (`set_option linter.unusedVariables false in` on the one
-   declaration if the proof no longer uses the hypothesis).
 6. **The ledger only shrinks by removal.** A seam leaves the ledger when the checker no longer
    finds it; an annotation may never be deleted while the checker still finds the seam.
 7. **Long proofs** (reviewer; decided thresholds **40 / 100 / 200**): every tactic proof > 40 lines

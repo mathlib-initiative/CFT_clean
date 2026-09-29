@@ -60,8 +60,7 @@ def cmd_global(files):
     print(f"   rule 1 OK: no file-level options in {len(files)} file(s)")
 
 def cmd_sigdiff(ref, files):
-    rentries = json.load(open(REPO / "tasks/sources/retirement_map.json"))
-    rmap = {r["removed"]: r["replacement"] for r in rentries
+    rmap = {r["removed"]: r["replacement"] for r in json.load(open(REPO / "tasks/sources/retirement_map.json"))
             if r.get("replacement") and "," not in r["replacement"] and "*" not in r["replacement"]}
     total = 0
     for f in files:
@@ -70,7 +69,6 @@ def cmd_sigdiff(ref, files):
         except subprocess.CalledProcessError:
             print(f"   (new module, no source to compare: {f})"); continue
         cur = Path(f).read_text(encoding="utf-8", errors="ignore")
-        orig = src
         for a, b in rmap.items():
             # A retired name is NOT retired for a module that declares a homonym of its own:
             # when both `port-source` and the ported module declare the name, every occurrence
@@ -89,34 +87,8 @@ def cmd_sigdiff(ref, files):
             if declares(src, a) and declares(cur, a):
                 continue
             src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
-        # A *retired declaration* is the one legitimate way a `port-source` signature can have no
-        # counterpart here: the declaring module gave the name up (the retirement map says to what),
-        # so its own `theorem`/`def` line is gone, not changed.  Exempting it needs BOTH (i) an entry
-        # in tasks/sources/retirement_map.json -- which carries the TechDebt reference the reviewer
-        # checks -- and (ii) `port-source` declaring the name in this very file while the ported file
-        # does not declare it any more.  Undocumented deletions are still reported: without a map
-        # entry nothing is exempt, and a name the ported file still declares goes through the normal
-        # textual comparison.  Examples: `fixedRep` in CFT/ProfiniteCohomology/FiniteLayers.lean
-        # (thin alias of `Rep.quotientToInvariants`, §C4) and `cochainsMap_hom_congr` in
-        # CFT/ProfiniteCohomology/ContinuousCochain.lean (re-proof of Mathlib's
-        # `groupCohomology.cochainsMap_congr`, §C8).
-        # A *renamed* declaration (the ported file declares the replacement) is NOT exempt: the
-        # substitution above rewrites `port-source`'s signature to the new name precisely so that
-        # the two are compared as usual.  Only a name that has disappeared from the ported module
-        # under both spellings is a retirement.
-        retired_here = {rmap.get(r["removed"], r["removed"]).split(".")[-1] for r in rentries
-                        if declares(orig, r["removed"]) and not declares(cur, r["removed"])
-                        and not declares(cur, rmap.get(r["removed"], r["removed"]))}
-        def is_retired_decl(sig: str) -> bool:
-            m = re.match(r'(?:private |protected |noncomputable |nonrec |scoped |local )*'
-                         r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\s+'
-                         r'([^\s({\[:]+)', sig)
-            return bool(m) and m.group(1).split(".")[-1] in retired_here
         a = sig_set(src); b = sig_set(cur)
-        gone = sorted(s for s in a - b if not is_retired_decl(s)); new = sorted(b - a)
-        exempt = sorted(s for s in a - b if is_retired_decl(s))
-        for s in exempt:
-            print(f"   {f}: retired declaration, exempt by tasks/sources/retirement_map.json: {s[:120]}")
+        gone = sorted(a - b); new = sorted(b - a)
         if gone:
             total += len(gone)
             print(f"   {f}: {len(gone)} signature(s) changed or removed vs {ref} (modulo retirement map):")

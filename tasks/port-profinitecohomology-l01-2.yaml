@@ -60,6 +60,9 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-09-30 01:20 (operator): depends_on set to the two children the last session named as blockers, so this chunk is not
+  re-dispatched into a blocked report before they land. When both are complete: finish the remaining modules, full build,
+  gate, `status: complete`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
 
   ## Session 1 (2026-09-30, worktree_000011) — 3 of 6 modules landed, 3 blocked

@@ -81,18 +81,41 @@ notes: |
     `modifiedHomologyZeroIsoNormShortComplexH`, `tateComplexScNegOneIso`), TateNegOneShapiro
     (`shapiroNegOneNormKer`).  Verdicts: dashboard/definitions/<name>.json, all `tagged`
     (`CFT.Foundations.dualHomChainsXEquiv` upgraded from `api-lemma`, as its own verdict
-    recommended).  Tagging `completeStandardResolution` forced the rule-1 cleanup of
-    CompleteResolutionInstances.lean (same named-local-instance idiom).
-  * One seam is DECLARED: `fNegNegOne_comp_dualHomChains_symm` needs
-    `CFT.Foundations.completeStandardComplex`, whose tag is verified but blocked on the open task
-    `port-cup-l01-1-1` (do not duplicate that work here).  Its former docstring is now a comment
-    block: the seam checker only sees a `set_option … in` marker exactly 3 source lines above the
-    declaration line (`source_markers`' `above` window is matched without `re.MULTILINE`), and
-    Lean rejects `set_option … in` between a docstring and its declaration.  Pre-existing
+    recommended).  Tagging `completeStandardResolution` forced a rule-1 cleanup of
+    CompleteResolutionInstances.lean; after the session-3 merge that cleanup is `port/cft`'s
+    narrow `fintypeOfFiniteH : Fintype H` (see below), not a second local instance.
+  * Seams DECLARED: none any more.  The one declared seam of session 2
+    (`fNegNegOne_comp_dualHomChains_symm`, needing `CFT.Foundations.completeStandardComplex`)
+    became unnecessary after the merge with `port/cft`, which landed the
+    `@[implicit_reducible]` tag on `completeStandardComplex` (task `port-cup-l01-1-1`); the
+    marker and its `dashboard/annotations.json` entry were removed in session 3 and the
+    `port-source` docstring was restored in place of the comment-block workaround.  Pre-existing
     declared seams of the touched Foundations modules were annotated in
     dashboard/annotations.json (keys `…::change::…` where `change` is their marker).
+    Final seamcheck on the two ported modules (.lake/seams-final.json): 16 checked, hidden
+    `ours` 0, the 6 remaining hidden fails are upstream-only (HomologicalComplex.reshape / .op /
+    opFunctor, LinearEquiv.toModuleIso …).
   * Rule 6: three-questions comments added above `readOffChainMap_negOne_eval` (110 lines — the
     reusable step was already extracted as `fNegNegOne_comp_dualHomChains_symm`),
     `shapiroNegOne_readOff_core` (79) and `fNegNegOne_comp_dualHomChains_symm` (47).
   * Dead end for the next session: do not try to declare a seam with a `set_option` above a long
     docstring — it is invisible to the checker (see above).
+
+  2026-09-30 (worker, session 3 — merge race resolution, `git merge port/cft`):
+
+  * Conflicts resolved: `CFT/Foundations/CompleteResolutionInstancesRestricted.lean` (both sides
+    tagged `completeStandardComplexRestricted`; kept `port/cft`'s wrapper-rationale comment) and
+    the two add/add verdict files
+    `dashboard/definitions/CFT.Foundations.{completeStandardComplexRestricted,completeStandardResolution}.json`
+    (kept both sides: `port/cft`'s record plus this task's independent `tried` entry, and
+    `also_verified_by_task: port-profinitecohomology-l02-5`).  `dashboard/annotations.json`
+    auto-merged (28 entries after removing the one no longer needed).
+  * Build break the merge created (name clash, not a conflict): this branch had added
+    `CFT.Foundations.instFintypeOfFiniteLocal` in CompleteResolutionInstances.lean while
+    `port/cft` added a declaration of the *same* fully-qualified name in Tate.lean, and
+    `port/cft` had already narrowed CompleteResolutionInstances' rule-1 replacement to
+    `fintypeOfFiniteH : Fintype H`.  Fix: dropped this branch's duplicate block — the narrow
+    instance already covers the file (`lake build` green, 3550 jobs).  Lesson for future
+    sessions: the named-local-instance idiom must use a module-specific name.
+  * Gate after the merge: GATE PASS (7 changed files; sorries 5/7 baseline; rule 1 OK; 0 linter
+    warnings; statements preserved; 74 theorems, hidden ours 0, declared ours 0).

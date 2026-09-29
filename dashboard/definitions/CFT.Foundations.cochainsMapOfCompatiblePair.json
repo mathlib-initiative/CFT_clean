@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.cochainsMapOfCompatiblePair",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] compatLinearEquivCohom compatResSymmHom cochainsMapOfCompatiblePair` in CFT/Foundations/CohomologyGroupIso.lean (line 91), immediately after this definition so the tag is in scope for `cochainsMapOfCompatiblePair_f_isIso` just below",
+   "outcome": "works. The definition is the one-line composite `groupCohomology.cochainsMap e.symm.toMonoidHom (compatResSymmHom e φ)` — a functor application to two known arguments, i.e. a transparent wrapper with nothing constructed inside it.",
+   "outcome_note": "The instance below it, `cochainsMapOfCompatiblePair_f_isIso`, is a pre-existing hidden seam (it predates this contribution and was surfaced by the reviewer running seamcheck on the landed module). After the tag its `needs` are Mathlib-only, so it is an `upstream` seam and rule 2 (hidden `ours` = 0) holds for the module.",
+   "evidence": "seamcheck --repo . CFT.Foundations.CohomologyGroupIso → checked 5, fail 1, fail_hidden 1, hidden_needs_ours 0, hidden_needs_upstream_only 1; the single fail is `cochainsMapOfCompatiblePair_f_isIso` with needs = [Rep.homEquiv, Pi.map, MulEquiv.toMonoidHom, LinearEquiv.funCongrLeft, LinearEquiv.piCongrRight, Equiv.piCongrRight, LinearEquiv.ofLinearMap, LinearMap.compLeft, LinearMap.intertwiningMap_of_isIntertwiningMap] — no CFT.* constant."
+  }
+ ],
+ "reason": "Seam removed at the definition. Tagged as a transparent composite (`groupCohomology.cochainsMap` of a monoid hom and `compatResSymmHom`), together with the two wrappers it is built from.",
+ "task": "port-profinitecohomology-l01-2",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.Foundations.conjCoeff",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/ChangeOfGroup.lean:621), with a comment saying why it is a wrapper",
+   "outcome": "works, and it is the honest fix: `conjCoeff` is `Rep.ofHom` of the known map `A.ρ σ` viewed as an intertwining map `Rep.res (conjHom H σ) (Rep.res H.subtype A) ⟶ Rep.res (conjSubgroup H σ).subtype A`; the only side goal is the `Prop` equivariance `ρ(σ)·ρ(σ⁻¹τ'σ) = ρ(τ')·ρ(σ)`. No construction, choice or limit is hidden. After the tag the consuming theorem `layerInfResRawInfl_conjEndo_naturality` no longer needs any `CFT.*` definition, so its marker and annotation key were deleted (rule 6).",
+   "evidence": "lake build (full) → 'Build completed successfully (3384 jobs)'. seamcheck --repo . CFT.ProfiniteCohomology.ContinuousInfResDiagram → hidden_needs_ours 0 (fail 14, all remaining `needs` Mathlib-only or convention). seamcheck CFT.Foundations.ChangeOfGroup → hidden_needs_ours 2, i.e. one fewer than the 3 listed for that module in dashboard/seam-baseline.json: the tag removed a pre-existing inherited seam and added none."
+  },
+  {
+   "fix": "(earlier session) repoint the consuming proof onto the definition's rfl API lemma `conjCoeff_hom_apply`",
+   "outcome": "does not fire: the failing goal is an equality of `Rep.resMap`/`≫` composites applied to a vector (`⊢ ↑((Rep.Hom.hom (Rep.resMap _ (layerInfResCoeffIncl …) ≫ Rep.resMap _ (conjCoeff …) ≫ eqToHom _)).toLinearMap x) = …`), in which a `.hom.toLinearMap`-shaped lemma does not rewrite.",
+   "evidence": "lake build …ContinuousInfResDiagram with `simp only [Rep.Hom.hom_comp, …, conjCoeff_hom_apply]` → 'Unknown constant `Rep.Hom.hom_comp`' and 3× 'This simp argument is unused'."
+  },
+  {
+   "fix": "(earlier session, superseded) assumed the tag was unlandable because editing this already-landed file would fail rule 5 sigdiff vs `port-source` (9 diffs in ChangeOfGroup.lean)",
+   "outcome": "the premise was wrong; recorded so the dead end is not repeated. The gate compares pre-existing files with the merge base, never with `port-source` (scripts/port-gate.sh:31-33), and `sig_set` (scripts/port_gate_check.py:22-41) does not even see a standalone `attribute`/`@[…]` line.",
+   "evidence": "scripts/port-gate.sh in this worktree with ChangeOfGroup.lean in the changed set → 'rule 5 OK: statements preserved in 4 file(s)' (merge-base group) and rule 1/warnings OK."
+  }
+ ],
+ "reason": "Seam removed at the definition: transparent `Rep.ofHom` relabel of `A.ρ σ` with a `Prop`-only side condition, so `@[implicit_reducible]` is the standard's own fix. No declared seam remains for it.",
+ "task": "port-profinitecohomology-l01-2",
+ "date": "2026-10-02"
+}

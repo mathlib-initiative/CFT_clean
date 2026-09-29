@@ -1,0 +1,252 @@
+/-
+Copyright (c) 2024 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import Mathlib.RepresentationTheory.Homological.GroupHomology.Shapiro
+import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+import Mathlib.CategoryTheory.Limits.Preserves.Finite
+import Mathlib.RingTheory.Flat.CategoryTheory
+import Mathlib.LinearAlgebra.DirectSum.Finsupp
+import Mathlib.RepresentationTheory.Coinvariants
+
+/-!
+# Mid-complex short exact sequence for the two-factor Shapiro homology δ split
+
+Foundational piece #1 of the two-factor decomposition of the homology-side Shapiro
+`indIso` δ-naturality theorem (`groupHomology.indIso_naturality_δ`).
+
+Fix a subgroup `S : Subgroup G` and write
+`P' := (Rep.resFunctor S.subtype).mapProjectiveResolution (barResolution k G)`,
+a projective resolution of `Rep.trivial k S k` over `S`; each `P'.complex.X i` is a
+projective (hence flat) `k[S]`-module, being `Res(barResolution.X i)`.
+
+Given a short exact sequence `S₀ : ShortComplex (Rep k S)`, we build the short complex
+
+  `midShortComplex S S₀ : ShortComplex (HomologicalComplex (ModuleCat k) (.down ℕ))`
+
+whose objects are `P'.complex.coinvariantsTensorObj S₀.Xᵢ`, and prove
+
+  `midShortComplex_shortExact : (midShortComplex S S₀).ShortExact`.
+
+Degreewise this is `0 → (X₁ ⊗ P'ₙ)_S → (X₂ ⊗ P'ₙ)_S → (X₃ ⊗ P'ₙ)_S → 0`.  Since `P'ₙ`
+is a projective (flat) `k[S]`-module, the functor `A ↦ (A ⊗ P'ₙ)_S` is exact, so each
+degree is short exact; the mid short complex is short exact by
+`HomologicalComplex.shortExact_of_degreewise_shortExact`.
+
+-- blueprint.tex foundations:shapiro (Prop 1.13)
+-/
+
+universe u
+
+open CategoryTheory Rep Representation Limits MonoidalCategory
+
+namespace CFT.ProfiniteCohomology
+
+variable {k G : Type u} [CommRing k] [Group G] (S : Subgroup G)
+
+/-- The restricted bar projective resolution of `Rep.trivial k S k` over `S`.
+Each `P'.complex.X i` is `Res(barComplex.X i)`, a projective `Rep k S`. -/
+noncomputable abbrev resBarResolution : ProjectiveResolution (Rep.trivial k S k) :=
+  (Rep.resFunctor S.subtype).mapProjectiveResolution (barResolution k G)
+
+/-- **Preservation of finite limits is stable under retracts of functors.**
+If `ι : F₀ ⟶ G` and `π : G ⟶ F₀` exhibit `F₀` as a retract of `G` (`ι ≫ π = 𝟙 F₀`) and
+`G` preserves the limit of a diagram `K`, then so does `F₀`: the comparison map
+`limit.post K F₀` is a retract of the isomorphism `limit.post K G`, hence itself an
+isomorphism.  This is the categorical core of the flatness/retract argument below and is
+fully general (no representation theory involved). -/
+lemma preservesLimit_of_retract {C D : Type*} [Category C] [Category D]
+    {F₀ F : C ⥤ D} (ι : F₀ ⟶ F) (π : F ⟶ F₀) (hπ : ι ≫ π = 𝟙 F₀)
+    {J : Type*} [Category J] (K : J ⥤ C)
+    [HasLimit K] [HasLimit (K ⋙ F₀)] [HasLimit (K ⋙ F)] [PreservesLimit K F] :
+    PreservesLimit K F₀ := by
+  have sq1 : ι.app (limit K) ≫ limit.post K F
+      = limit.post K F₀ ≫ limMap (Functor.whiskerLeft K ι) := by
+    apply limit.hom_ext; intro j
+    simp only [Category.assoc, limit.post_π, limMap_π, Functor.whiskerLeft_app]
+    rw [limit.post_π_assoc]; exact (ι.naturality (limit.π K j)).symm
+  have sq2 : π.app (limit K) ≫ limit.post K F₀
+      = limit.post K F ≫ limMap (Functor.whiskerLeft K π) := by
+    apply limit.hom_ext; intro j
+    simp only [Category.assoc, limit.post_π, limMap_π, Functor.whiskerLeft_app]
+    rw [limit.post_π_assoc]; exact (π.naturality (limit.π K j)).symm
+  have : IsIso (limit.post K F₀) := by
+    refine ⟨limMap (Functor.whiskerLeft K ι) ≫ inv (limit.post K F) ≫ π.app (limit K), ?_, ?_⟩
+    · slice_lhs 1 2 => rw [← sq1]
+      slice_lhs 2 3 => rw [IsIso.hom_inv_id]
+      rw [Category.id_comp, ← NatTrans.comp_app, hπ, NatTrans.id_app]
+    · slice_lhs 3 4 => rw [sq2]
+      rw [IsIso.inv_hom_id_assoc]
+      have hcomp : limMap (Functor.whiskerLeft K ι) ≫ limMap (Functor.whiskerLeft K π)
+          = limMap (Functor.whiskerLeft K ι ≫ Functor.whiskerLeft K π) := by
+        apply limit.hom_ext; intro j
+        simp [limMap_π, NatTrans.comp_app]
+      rw [hcomp, ← Functor.whiskerLeft_comp, hπ]
+      apply limit.hom_ext; intro j
+      simp [limMap_π]
+  exact preservesLimit_of_isIso_post F₀ K
+
+/-- Value of the free-coinvariants identification `(A ⊗ free)_S ≅ A ⊗ (α →₀ k)` on a generator
+`⟦a ⊗ single i (single g r)⟧ ↦ (r • A.ρ g⁻¹ a) ⊗ single i 1`.  Isolated so the underlying
+`coinvariantsTensorFreeToFinsupp` defeq is checked once. -/
+private lemma coinvariantsTensorFreeFinsupp_apply_gen (A : Rep.{u} k S) (α : Type u)
+    [DecidableEq α] (x : A) (i : α) (g : S) (r : k) :
+    (coinvariantsTensorFreeLEquiv A α ≪≫ₗ (TensorProduct.finsuppScalarRight k k A α).symm)
+        (Coinvariants.mk (A.ρ.tprod (Representation.free k S α))
+          (TensorProduct.tmul k x (Finsupp.single i (MonoidAlgebra.single g r))))
+      = TensorProduct.tmul k (r • A.ρ g⁻¹ x) (Finsupp.single i (1 : k)) := by
+  simp only [LinearEquiv.trans_apply, coinvariantsTensorFreeLEquiv, LinearEquiv.coe_ofLinearMap]
+  erw [coinvariantsTensorFreeToFinsupp_mk_tmul_single]
+  rw [TensorProduct.finsuppScalarRight_symm_apply_single]
+
+-- Long proof (~35 tactic lines; PORT_STANDARD rule 7).  Is the length necessary?  Yes: the
+-- naturality square of a natural iso between functors into `ModuleCat k` can only be attacked
+-- after four `ext` reductions (`coinvariantsTensor_hom_ext`, `LinearMap.ext`, `Finsupp.lhom_ext'`,
+-- `MonoidAlgebra.lhom_ext'`) expose a generator `⟦a ⊗ single i (single g r)⟧`.  Is there a lemma to
+-- extract?  It is already extracted: the value of the free-coinvariants identification on a
+-- generator is the private lemma `coinvariantsTensorFreeFinsupp_apply_gen` above (used twice here,
+-- for `X` and for `Y`), and it does not depend on this theorem.  Is the strategy suboptimal?  No:
+-- the functor is only *isomorphic* to `forget₂ ⋙ tensorRight (α →₀ k)`, not equal, so
+-- `preservesFiniteLimits_of_natIso` with an explicit component iso is the available route.
+set_option maxHeartbeats 400000 in
+-- The naturality square is checked on generators `⟦a ⊗ single i (single g r)⟧`; the residual cost
+-- is the `erw` bridge crossing the `(tensorRight free).obj Y` vs `Y ⊗ free` seam (functor-obj vs
+-- `tprod` form) for `Coinvariants.map_mk`/`coinvariantsTensorFreeFinsupp_apply_gen`, which the
+-- transport API does not cover (a monoidal `tensorRight`/coinvariants seam, not a shift transport).
+-- Measured ~14s: 100000 heartbeats time out at `whnf`, the 200000 default passes with < 2x
+-- headroom, so the source's 400000 is kept.
+-- PORT: the source also carried `set_option backward.isDefEq.respectTransparency false in` here and
+-- on `coinvariantsTensorFreeFinsupp_apply_gen` above; neither is load-bearing on rc3 and both were
+-- removed.  The two `erw`s below are the visible markers for the remaining (Mathlib-side
+-- `Coinvariants.map` / `tensorRight`-obj) defeq steps.
+/-- **Free case of tensor-coinvariants left-exactness.**  For any index type `α`, the functor
+`A ↦ (A ⊗ free k S α)_S = (coinvariantsTensor k S).flip.obj (free k S α)` preserves finite
+limits.  Mathematically `(A ⊗ free k S α)_S ≅ (α →₀ A)` naturally in `A`
+(`Representation.coinvariantsTensorFreeLEquiv`), i.e. this functor is `forget₂` composed with
+the exact `α`-indexed direct-sum (`Finsupp`) functor, which is left exact. -/
+theorem coinvariantsTensor_flip_free_preservesFiniteLimits (α : Type u) :
+    PreservesFiniteLimits ((Rep.coinvariantsTensor k S).flip.obj (Rep.free k S α)) := by
+  classical
+  have : PreservesFiniteLimits
+      (forget₂ (Rep k S) (ModuleCat k) ⋙ MonoidalCategory.tensorRight (ModuleCat.of k (α →₀ k))) :=
+    comp_preservesFiniteLimits _ _
+  suffices h : (MonoidalCategory.tensorRight (Rep.free k S α) ⋙ Rep.coinvariantsFunctor k S) ≅
+      forget₂ (Rep k S) (ModuleCat k) ⋙
+        MonoidalCategory.tensorRight (ModuleCat.of k (α →₀ k)) from
+    preservesFiniteLimits_of_natIso h.symm
+  -- ROUTE (a) — the `eqToIso rfl` sandwich (below) is the confirmed way to expose the
+  -- component as `ModuleCat.ofHom ↑e` so `ModuleCat.hom_comp`/`hom_ofHom` split cleanly.
+  -- See the task `notes:` for the working reduction prefix and the two remaining wrinkles
+  -- (tensorObj-vs-tprod `mk` domain for the ToFinsupp `simp` lemma; codomain `eqToHom`).
+  refine NatIso.ofComponents
+    (fun A => (coinvariantsTensorFreeLEquiv A α ≪≫ₗ
+      (TensorProduct.finsuppScalarRight k k A α).symm).toModuleIso) ?_
+  intro X Y f
+  apply coinvariantsTensor_hom_ext
+  refine LinearMap.ext fun a => ?_
+  refine Finsupp.lhom_ext' fun i => ?_
+  refine MonoidAlgebra.lhom_ext' fun g => LinearMap.ext fun r => ?_
+  simp only [LinearMap.compr₂_apply, LinearMap.comp_apply, Finsupp.lsingle_apply,
+    MonoidAlgebra.lsingle_apply, Functor.comp_map, TensorProduct.mk_apply]
+  simp only [LinearEquiv.toModuleIso_hom]
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
+  simp only [ConcreteCategory.hom_ofHom, Rep.coinvariantsFunctor_map_hom]
+  erw [Representation.Coinvariants.map_mk, Rep.hom_whiskerRight, LinearMap.rTensor_tmul]
+  erw [coinvariantsTensorFreeFinsupp_apply_gen (A := X) (x := a) (i := i) (g := g) (r := r),
+    coinvariantsTensorFreeFinsupp_apply_gen (A := Y) (x := Hom.hom f a) (i := i) (g := g)
+    (r := r), ModuleCat.MonoidalCategory.whiskerRight_apply]
+  -- Goal: `(r • Y.ρ g⁻¹ (f.hom a)) ⊗ single i 1 = f.hom (r • X.ρ g⁻¹ a) ⊗ single i 1`.
+  congr 1
+  rw [map_smul]
+  congr 1
+  exact (Rep.hom_comm_apply f g⁻¹ a).symm
+
+/-- **Right-exactness of tensor-coinvariants (all `B`).**  `A ↦ (A ⊗ B)_S` is the composite
+`tensorRight B ⋙ coinvariantsFunctor k S`; both factors are left adjoints (`tensorRight B` in
+the braided monoidal-closed category `Rep k S`, `coinvariantsFunctor` by `coinvariantsAdjunction`),
+so the composite preserves finite colimits. -/
+instance coinvariantsTensor_flip_preservesFiniteColimits (B : Rep k S) :
+    PreservesFiniteColimits ((Rep.coinvariantsTensor k S).flip.obj B) := by
+  change PreservesFiniteColimits (MonoidalCategory.tensorRight B ⋙ Rep.coinvariantsFunctor k S)
+  infer_instance
+
+/-- **Left-exactness (flatness) of tensor-coinvariants against a projective.**  A projective
+`B : Rep k S` is a retract of the free representation `free k S B` (the free-forgetful counit
+`freeLift id` is epi and splits since `B` is projective).  Since `(coinvariantsTensor k S).flip`
+is a functor in `B`, the functor `A ↦ (A ⊗ B)_S` is a retract of the free-case functor, whose
+finite-limit preservation transfers by `preservesLimit_of_retract`. -/
+theorem coinvariantsTensor_flip_projective_preservesFiniteLimits
+    (B : Rep k S) [Projective B] :
+    PreservesFiniteLimits ((Rep.coinvariantsTensor k S).flip.obj B) := by
+  obtain ⟨s, p, hsp⟩ : ∃ (s : B ⟶ Rep.free k S B) (p : Rep.free k S B ⟶ B), s ≫ p = 𝟙 B := by
+    have hp : Epi (Rep.freeLift (A := B) (f := (id : B → B))) := by
+      rw [Rep.epi_iff_surjective]; intro b
+      exact ⟨Finsupp.single b (MonoidAlgebra.single (1 : ↥S) (1 : k)), by simp⟩
+    exact ⟨Projective.factorThru (𝟙 B) (Rep.freeLift (A := B) (f := (id : B → B))),
+      Rep.freeLift (A := B) (f := (id : B → B)), Projective.factorThru_comp _ _⟩
+  have : PreservesFiniteLimits ((Rep.coinvariantsTensor k S).flip.obj (Rep.free k S B)) :=
+    coinvariantsTensor_flip_free_preservesFiniteLimits S B
+  set F := (Rep.coinvariantsTensor k S).flip with hF
+  refine ⟨fun J _ _ => ⟨fun {K} => ?_⟩⟩
+  exact preservesLimit_of_retract (F.map s) (F.map p)
+    (by rw [← Functor.map_comp, hsp]; exact F.map_id B) K
+
+/-- **Exactness of tensor-coinvariants against a projective (the only real content).**
+For a projective `B : Rep k S` and a short exact sequence `T`, the functor
+`A ↦ (A ⊗ B)_S` (i.e. `(coinvariantsTensor k S).flip.obj B`) preserves short exactness.
+Mathematically: a projective `Rep k S` is a flat `k[S]`-module and
+`(A ⊗ B)_S ≅ A ⊗_{k[S]} B`, so `- ⊗_{k[S]} B` is exact.  Formally this is `ShortExact.map_of_exact`
+applied to finite-limit preservation
+(`coinvariantsTensor_flip_projective_preservesFiniteLimits`, flatness, needs `[Projective B]`)
+and finite-colimit preservation
+(`coinvariantsTensor_flip_preservesFiniteColimits`, right-exactness). -/
+theorem coinvariantsTensor_flip_projective_map_shortExact
+    (B : Rep k S) [Projective B] {T : ShortComplex (Rep k S)} (hT : T.ShortExact) :
+    (T.map ((Rep.coinvariantsTensor k S).flip.obj B)).ShortExact := by
+  have := coinvariantsTensor_flip_projective_preservesFiniteLimits S B
+  exact hT.map_of_exact _
+
+variable {S}
+
+/-- **The mid short complex** used by the two-factor Shapiro `indIso` δ split.
+
+Degreewise `0 → (X₁ ⊗ P'ₙ)_S → (X₂ ⊗ P'ₙ)_S → (X₃ ⊗ P'ₙ)_S → 0`, obtained by applying the
+`coinvariantsTensor` of the restricted bar resolution `P'` to the short exact coefficient
+sequence `S₀`. -/
+noncomputable def midShortComplex (S₀ : ShortComplex (Rep k S)) :
+    ShortComplex (HomologicalComplex (ModuleCat k) (ComplexShape.down ℕ)) :=
+  ShortComplex.mk
+    ((NatTrans.mapHomologicalComplex ((Rep.coinvariantsTensor k S).map S₀.f)
+        (ComplexShape.down ℕ)).app (resBarResolution S).complex)
+    ((NatTrans.mapHomologicalComplex ((Rep.coinvariantsTensor k S).map S₀.g)
+        (ComplexShape.down ℕ)).app (resBarResolution S).complex)
+    (by
+      rw [← NatTrans.comp_app, ← NatTrans.mapHomologicalComplex_comp, ← Functor.map_comp,
+        S₀.zero, Functor.map_zero]
+      refine HomologicalComplex.hom_ext _ _ (fun i => ?_)
+      rw [NatTrans.mapHomologicalComplex_app_f, zero_app]
+      rfl)
+
+/-- Degreewise evaluation of `midShortComplex` at homological degree `i` is exactly the image
+of `S₀` under the exact functor `A ↦ (A ⊗ P'ᵢ)_S`. -/
+lemma midShortComplex_map_eval (S₀ : ShortComplex (Rep k S)) (i : ℕ) :
+    (midShortComplex S₀).map
+        (HomologicalComplex.eval (ModuleCat k) (ComplexShape.down ℕ) i)
+      = S₀.map ((Rep.coinvariantsTensor k S).flip.obj ((resBarResolution S).complex.X i)) :=
+  rfl
+
+/-- **Mid short complex is short exact.**  Reduces degreewise (via
+`HomologicalComplex.shortExact_of_degreewise_shortExact`) to the exactness of the
+tensor-coinvariants functor against the projective `P'ᵢ`. -/
+theorem midShortComplex_shortExact (S₀ : ShortComplex (Rep k S)) (hS₀ : S₀.ShortExact) :
+    (midShortComplex S₀).ShortExact := by
+  apply HomologicalComplex.shortExact_of_degreewise_shortExact
+  intro i
+  rw [midShortComplex_map_eval]
+  have : Projective ((resBarResolution (k := k) S).complex.X i) :=
+    (resBarResolution (k := k) S).projective i
+  exact coinvariantsTensor_flip_projective_map_shortExact S _ hS₀
+
+end CFT.ProfiniteCohomology

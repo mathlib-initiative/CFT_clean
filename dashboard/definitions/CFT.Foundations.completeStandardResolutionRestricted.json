@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.completeStandardResolutionRestricted",
+ "verdict": "tagged",
+ "wrapper": "packaging structure literal: `CompleteResolution k ↥H` built from already-named data (`complex := completeStandardComplexRestricted H`, `augmentation := completeStandardComplexRestricted.augmentation H`, …) at CFT/Foundations/CompleteResolutionInstancesRestricted.lean:190; no new data, every projection is a named component.",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `completeStandardResolutionRestricted` in its defining module CFT/Foundations/CompleteResolutionInstancesRestricted.lean (with `completeStandardComplexRestricted` and `completeStandardResolution`).",
+   "outcome": "WORKS. Full tree green; the definition drops out of the load-bearing set of `CFT.Foundations.ResBarComparisonTranspose::barCmpLiftNeg_comm` (whose `change` retypes `(completeStandardResolutionRestricted K).complex.d …`).",
+   "evidence": "lake build: `Build completed successfully (3531 jobs)` (.lake/tagtest.log); seamcheck .lake/seams2.json: barCmpLiftNeg_comm ours needs = ['CFT.Foundations.completeStandardComplex']; the defining module keeps exactly its two baseline hidden fails and gains none."
+  }],
+ "reason": "Transparent packaging wrapper (structure literal of named components), tag landed and verified green.",
+ "task": "port-foundations-l03-1",
+ "date": "2026-09-30"
+}

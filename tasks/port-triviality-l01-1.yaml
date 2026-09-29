@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-triviality-l01-1
 title: "Port 3 Triviality module(s), import level 1, slab 1: Basic, IhomInvariants, SubmoduleFreePID"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Port 3 module(s) of CFT.Triviality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,38 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  DONE 2026-09-29 (port-triviality-l01-1). All three modules are present, green and gate-clean
+  (`bash scripts/port-gate.sh` -> GATE PASS; full `lake build` green; 0 hidden `ours` seams,
+  0 declared seams, 0 warnings in the changed files).
+
+  Retired names repointed:
+  * `CFT/Triviality/Basic.lean`: cft's functor `(continuousCohomology k H n).obj X` ->
+    Mathlib's value-level abbrev `continuousCohomology n X` (same target category
+    `TopModuleCat k`), in `CohomologicallyTrivial` and `cohomologicallyTrivial_iff`;
+    `CFT.Foundations.tateCohomology` -> Mathlib's bare `tateCohomology` in `TateTrivial`.
+    Both recorded in `tasks/sources/retirement_map.json` / `RETIREMENT_MAP.md` with the
+    TechDebt references (Part I sec.B on #41144 moving ContinuousCohomology upstream +
+    sec.C12 on Mathlib keeping `continuousCohomology` an `abbrev`; Part III sec.C4 alias
+    table for `tateCohomology`). Docstrings were updated to name the Mathlib spellings.
+  * rc3 idiom: `push_neg` is deprecated in this Mathlib (warning) -> `push Not`
+    (SubmoduleFreePID, 2 sites).
+  * `omit [IsDomain R] (…) in` added before the statements that do not use those instances
+    (linter `unusedSectionVars`; same idiom the source already uses elsewhere in the file).
+
+  Definitions tagged `implicit_reducible` (all transparent wrappers; verdict files under
+  `dashboard/definitions/`): `CFT.Triviality.ihomInvariantsEquiv`,
+  `CFT.Triviality.SubmoduleFreePID.{below,leadGen,leadSupport,leadFamily}`. NOTE the attribute
+  is written as a separate `attribute [implicit_reducible] f` line *after* the declaration, not
+  as `@[implicit_reducible]` on it: `scripts/port_gate_check.py sigdiff` folds a leading
+  attribute into the signature text it compares against port-source, so `@[...]` on a ported
+  declaration is reported as a changed statement. Future port tasks should use the same idiom
+  (or sigdiff should learn to strip attributes).
+
+  Long proofs (three-questions comments in the file): `leadFamily_linearIndependent` (~48
+  tactic lines) and `leadFamily_span` (~74, was ~96) - the shared "a nonzero vector has a top
+  index" argument was extracted as the new lemma `exists_top_index`; the rest is one-off and
+  does not factor further.
+
+  Remaining seams in these modules are upstream/convention only (Mathlib `Submodule.subtype`,
+  `Finsupp.lapply`, `Finset.Nonempty`, `Rep.ihom`, `LinearMap.*`) - not annotated, per rule 4.

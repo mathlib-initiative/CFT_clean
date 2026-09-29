@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.SubmoduleFreePID.leadSupport",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] leadSupport (transparent wrapper: set-builder relabelling `{i | leadGen b N i ≠ 0}`; membership in it *is* the inequality)",
+   "outcome": "seam removed; `lake build` of the three Triviality modules stays green",
+   "evidence": "`leadFamily_linearIndependent`/`leadFamily_span` coerce elements of `leadSupport b N` and use `i.2 : leadGen b N i ≠ 0` directly"
+  }
+ ],
+ "reason": "Transparent wrapper (set-builder relabelling `{i | leadGen b N i ≠ 0}`; membership in it *is* the inequality), so the right fix is at the definition: tagging it lets proofs unfold it at `.implicit` transparency without any declared seam. The attribute is written as a separate `attribute [implicit_reducible] …` line just below the declaration so that the ported signature stays byte-identical to port-source (scripts/port_gate_check.py sigdiff includes a leading `@[…]` in the signature text it compares).",
+ "task": "port-triviality-l01-1",
+ "date": "2026-09-29"
+}

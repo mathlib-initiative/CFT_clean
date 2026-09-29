@@ -61,7 +61,13 @@ the blueprint isomorphism for the induced module `indH H A = coind H.subtype A`;
 the `res`/`cor` correspondences are an added construction over it.
 -/
 
-
+-- `Fintype` out of `[Finite]`: the source carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
+-- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
+-- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
+-- the neighbouring modules (the idiom of `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
+private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 open CategoryTheory Rep
 
@@ -385,7 +391,6 @@ section TateShapiro
 
 variable [Finite G]
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Tate-Shapiro isomorphism** (`foundations:shapiro`, Prop. 1.13, finite-`G`
 Tate variant).  For finite `G`, a subgroup `H ⊆ G` (with `↥H` finite) and an
 `H`-module `B`, the canonical isomorphism
@@ -405,12 +410,12 @@ noncomputable def tateSh (H : Subgroup G) [Finite ↥H] (B : Rep k H) (n : ℤ) 
   tateCohomologyCoindIso B n
 
 -- `tateSh` is a transparent wrapper (its body is literally `tateCohomologyCoindIso B n`), so the
--- tag removes the seams its consumers would otherwise carry (PORT_STANDARD §2/§5); written as an
--- `attribute` line rather than `@[implicit_reducible]` on the `def` so that the signature text
--- compared by `scripts/port_gate_check.py sigdiff` is untouched.
+-- tag removes the seams its consumers would otherwise carry (PORT_STANDARD §2/§5; task
+-- port-profinitecohomology-l01-7-1); written as an `attribute` line rather than
+-- `@[implicit_reducible]` on the `def` so that the signature text compared by
+-- `scripts/port_gate_check.py sigdiff` is untouched.
 attribute [implicit_reducible] tateSh
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Naturality of the Tate-Shapiro isomorphism** in the coefficient `H`-module
 `B` (`foundations:shapiro`, Prop. 1.13).  For a morphism `f : B ⟶ C` of
 `H`-modules, `tateSh` intertwines the coinduced map on `Ĥⁿ(G, Ind^H_G(-))` with
@@ -427,7 +432,6 @@ theorem tateSh_naturality (H : Subgroup G) [Finite ↥H] {B C : Rep k H} (f : B 
       (tateSh H B n).hom ≫ (tateCohomologyFunctor n).map f :=
   tateCohomologyCoindIso_naturality f n
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Tate restriction correspondence** (`foundations:shapiro`, Prop. 1.13,
 finite-`G` Tate variant, full Tate range).  For `A = Res^G_H B` the restriction
 of a `G`-module `B`, the Tate restriction `res^G_H = tateRes` of
@@ -493,7 +497,6 @@ lemma homologyMap_tateComplexStandardHomIso_inv_hom_id
   rw [Subsingleton.elim inst inst', ← HomologicalComplex.homologyMap_comp,
     Iso.inv_hom_id, HomologicalComplex.homologyMap_id]
 
-attribute [local instance] Fintype.ofFinite in
 /-- **The transported direct-side chain map `Theta`.**  The chain map
 `completeStandardHomComplex (coind B) ⟶ completeStandardHomComplex B` obtained by
 transporting the `Res ⊣ Coind` Hom-adjunction iso `resCoindYonedaIso` (reshaped
@@ -515,7 +518,6 @@ noncomputable def Theta (H : Subgroup G) [Finite ↥H] [DecidableEq G] [Decidabl
         ((completeStandardResolution k G).complex.op)).inv ≫
     barCmpLiftHomComplexMapUp H B
 
-attribute [local instance] Fintype.ofFinite in
 /-- **CRUX2 chain-level identity.**  The coind Tate transport composite
 `tateComplexCoindHomComplexMapUp H B ≫ barCmpLiftHomComplexMapUp H B` factors as
 the standard Tate/complete-standard bridge at `coind B` followed by the
@@ -551,7 +553,6 @@ section Counit
 
 variable (H : Subgroup G) [Finite (G ⧸ H)] (B : Rep k G)
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Coset-sum invariance helper.** If `F : G → M` is constant on the *left*
 cosets `gH` (i.e. `F (g * t) = F g` for `t ∈ H`), then summing `F` over a chosen
 transversal `Quotient.out` of `G ⧸ H` is unaffected by left-translating the
@@ -581,7 +582,6 @@ lemma sum_out_left_translate {M : Type u} [AddCommMonoid M]
     _ = ∑ q : G ⧸ H, F ((q.out : G)) :=
         Equiv.sum_comp (MulAction.toPerm σ) (fun q : G ⧸ H => F ((q.out : G)))
 
-attribute [local instance] Fintype.ofFinite in
 /-- The underlying `k`-linear coset-sum map of the counit
 `ν : Ind^H_G(Res^G_H B) → B`, `ν(x) = Σ_{σ ∈ G/H} σ · x(σ⁻¹)`, summing over the
 `Quotient.out` transversal of the left cosets `G ⧸ H`. -/
@@ -594,12 +594,10 @@ noncomputable def shCounitLin :
   map_smul' r x := by
     simp only [Submodule.coe_smul, Pi.smul_apply, map_smul, RingHom.id_apply, Finset.smul_sum]
 
-attribute [local instance] Fintype.ofFinite in
 @[simp]
 lemma shCounitLin_apply (x : (coind H.subtype (Rep.res H.subtype B)).V) :
     shCounitLin H B x = ∑ q : G ⧸ H, B.ρ (q.out : G) ((x : G → B) (q.out : G)⁻¹) := rfl
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Counit `ν : Ind^H_G(Res^G_H B) → B`** (blueprint `foundations:shapiro`,
 Prop. 1.13). As a morphism of `G`-modules, `ν(x) = Σ_{σ ∈ G/H} σ · x(σ⁻¹)`, the
 finite sum over the left cosets `G ⧸ H` of the coset-sum norm. This is the counit
@@ -645,12 +643,10 @@ noncomputable def shCounit :
       rw [lhs, rhs]
       exact (sum_out_left_translate H F hF σ).symm)
 
-attribute [local instance] Fintype.ofFinite in
 @[simp]
 lemma shCounit_hom_apply (x : (coind H.subtype (Rep.res H.subtype B)).V) :
     (shCounit H B).hom x = ∑ q : G ⧸ H, B.ρ (q.out : G) ((x : G → B) (q.out : G)⁻¹) := rfl
 
-attribute [local instance] Fintype.ofFinite in
 lemma shCounit_hom_toLinearMap_apply (x : (coind H.subtype (Rep.res H.subtype B)).V) :
     (shCounit H B).hom.toLinearMap x
       = ∑ q : G ⧸ H, B.ρ (q.out : G) ((x : G → B) (q.out : G)⁻¹) := rfl
@@ -855,9 +851,13 @@ section CorCorrespondence
 -- carry non-defeq (data) Fintype terms (so `Finset.sum_congr rfl` fails). A priority-10000
 -- section-scoped `ofFinite` makes every coset Fintype synthesize the single canonical term.
 section
+-- Section-scoped, priority-10000 `Fintype` out of `[Finite]` (see the comment above): a named
+-- `local instance` rather than `attribute [local instance 10000] Fintype.ofFinite`, which the
+-- port standard (rule 1) forbids.
+private noncomputable local instance (priority := 10000) instFintypeOfFiniteHiPrio
+    (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
-
-attribute [local instance 10000] Fintype.ofFinite in
 /-- **Chain-level corestriction equals the counit** (`foundations:tate-cor-res`,
 Prop. 1.20; `foundations:shapiro`, Prop. 1.13). The coset-sum trace map
 `coindResTrace` (right cosets `H\G`) and the Shapiro counit `shCounit` (left
@@ -921,7 +921,6 @@ theorem coindResTrace_eq_shCounit (B : Rep k G) (H : Subgroup G) [Finite G]
 
 end
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Corestriction correspondence, degree-0 base case** (blueprint
 `foundations:shapiro`, Prop. 1.13). The identity `cor ∘ tateSh = ν_*` at the seam
 degree `Ĥ⁰`.  This is the base of the dimension-shifting argument that proves the
@@ -972,7 +971,6 @@ theorem coindRes_shortExact {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   -- `H.FiniteIndex` is an instance from `Finite G`, so `coindFunctor` is exact.
   ((Rep.shortExact_res H.subtype).2 hS).map_of_exact (Rep.coindFunctor k H.subtype)
 
-attribute [local instance] Fintype.ofFinite in
 /-- **δ-commutation of the Tate-Shapiro isomorphism** on the restricted sequence
 (`foundations:shapiro`, Prop. 1.13). Applying `Ind^H_G(Res^G_H (-))` to a short
 exact sequence `S` of `G`-modules and identifying via the Tate-Shapiro iso
@@ -999,7 +997,6 @@ theorem tateSh_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   tateCohomologyCoindIso_naturality_δ ((Rep.shortExact_res H.subtype).2 hS)
     (coindRes_shortExact hS H) n
 
-attribute [local instance] Fintype.ofFinite in
 /-- **δ-commutation of `ν_*`** (`foundations:shapiro`, Prop. 1.13). The
 coefficient-functorial counit map `ν_* = (tateCohomologyFunctor n).map (shCounit H (-))`
 is a morphism of cohomological δ-functors in the `G`-module `B`: it commutes with
@@ -1027,7 +1024,6 @@ theorem nuStar_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   have h := TateCohomology.δ_naturality (coindRes_shortExact hS H) hS Fν n
   exact h
 
-attribute [local instance] Fintype.ofFinite in
 /-- **δ-commutation of `cor ∘ tateSh`** (`foundations:shapiro`, Prop. 1.13). The
 composite `cor ∘ tateSh`, i.e. `(tateSh H (Res B) n).hom ≫ tateCor B H n`, is a
 morphism of cohomological δ-functors in the `G`-module `B`: it commutes with the
@@ -1049,7 +1045,6 @@ theorem corTateSh_comp_tateδ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   -- more elaboration.
   rw [reassoc_of% (tateSh_comp_tateδ hS H n), tateδ_comp_tateCor hS H n, Category.assoc]
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Tate-acyclicity of `Ind^H_G(Res^G_H(Ind_G B))`** (blueprint
 `foundations:shapiro`, Prop. 1.13). The middle term of the coinduced-restricted
 shift-up sequence — the `G`-module `Ind^H_G(Res^G_H(ind B))` — is Tate-acyclic in
@@ -1068,7 +1063,6 @@ theorem isZero_tateCohomology_coindRes_ind (B : Rep k G) (H : Subgroup G)
   refine Limits.IsZero.of_iso ?_ (tateSh H (Rep.res H.subtype (CFT.Foundations.ind B)) m)
   exact isZero_tateCohomology_ind B H m
 
-attribute [local instance] Fintype.ofFinite in
 /-- **The Tate connecting map is epi when the middle term vanishes one degree up.** For a
 short exact sequence `S : 0 → X₁ → X₂ → X₃ → 0` of `G`-modules with `Ĥⁿ⁺¹(G, X₂) = 0`, the
 connecting map `TateCohomology.δ hS n : Ĥⁿ(X₃) ⟶ Ĥⁿ⁺¹(X₁)` is an epimorphism, by exactness of
@@ -1081,7 +1075,6 @@ theorem epi_tateδ_of_isZero {S : ShortComplex (Rep k G)} (hS : S.ShortExact) [F
     Epi (TateCohomology.δ hS n) :=
   (TateCohomology.exact₁ hS n).epi_f (h.eq_of_tgt _ _)
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Upward dimension-shift step for the corestriction correspondence**
 (blueprint `foundations:shapiro`, Prop. 1.13). If the corestriction correspondence
 `cor ∘ tateSh = ν_*` (`tateCor_tateSh_eq`) holds for the shift-up module
@@ -1133,7 +1126,6 @@ theorem tateCor_tateSh_eq_succ_of (B : Rep k G) (H : Subgroup G)
   set d := TateCohomology.δ (coindRes_shortExact hS H) n with hd
   exact (cancel_epi d).mp hCor
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Downward dimension-shift step, abstract form** (`foundations:shapiro`,
 Prop. 1.13). For a short exact sequence `S : 0 → X₁ → X₂ → X₃ → 0` of `G`-modules
 whose middle term is Tate-acyclic at degree `n` (`hmid`), if `cor ∘ tateSh = ν_*`
@@ -1165,7 +1157,6 @@ theorem tateCor_tateSh_eq_pred_aux {S : ShortComplex (Rep k G)} (hS : S.ShortExa
   -- `((restrictedShortComplex S H).map coind).X₁` of the same object, unfolding `≫`.
   rw [← cancel_mono (TateCohomology.δ hS n), ← hcor, hstep, hnu]
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Downward dimension-shift step for the corestriction correspondence**
 (`foundations:shapiro`, Prop. 1.13). Dual to the upward step
 (`foundations-11-3-3-1-2-2`): if `cor ∘ tateSh = ν_*` holds for `shiftDown B` at
@@ -1192,7 +1183,6 @@ theorem tateCor_tateSh_eq_pred_of (B : Rep k G) (H : Subgroup G) [Finite G]
   rw [show n - 1 + 1 = n from by ring]
   exact hstep
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Corestriction correspondence** (blueprint `foundations:shapiro`, Prop. 1.13),
 full Tate range. For a `G`-module `B` and `A = Res^G_H B`, the Tate Shapiro
 isomorphism `tateSh` (`foundations-11-3-1`) followed by the Tate corestriction
@@ -1429,7 +1419,6 @@ end DegreeZero
 
 section DegreeZeroCounit
 
-attribute [local instance] Fintype.ofFinite in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Corestriction correspondence, degree 0** (blueprint `foundations:shapiro`,
 Prop. 1.13). The `n = 0` instance of `cor_comp_sh_eq`: the ordinary Shapiro
@@ -1543,7 +1532,6 @@ theorem isZero_groupCohomology_coindRes_ind (B : Rep.{u} k G) (H : Subgroup G)
   refine Limits.IsZero.of_iso ?_ (sh H (Rep.res H.subtype (ind B)) (n + 1))
   exact isZero_groupCohomology_ind B H (n + 1) n.succ_pos
 
-attribute [local instance] Fintype.ofFinite in
 /-- **δ-commutation of `cor ∘ sh`** (blueprint `foundations:shapiro`, Prop. 1.13).
 For a short exact sequence `S : 0 → X₁ → X₂ → X₃ → 0` of `G`-modules, the
 composite `cor ∘ sh`, i.e. `(sh H (Res Xᵢ) m).hom ≫ cor Xᵢ H m`, is a morphism of
@@ -1579,7 +1567,6 @@ theorem corSh_comm_δ {S : ShortComplex (Rep.{u} k G)} (hS : S.ShortExact)
   -- `calc` instead costs about twice the elaboration.
   rw [← reassoc_of% hSh, cor_δ hS H n (n + 1) rfl, Category.assoc]
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Upward dimension-shift step for the corestriction correspondence**
 (blueprint `foundations:shapiro`, Prop. 1.13). If `cor ∘ sh = ν_*` holds for the
 shift-up module `shiftUp B` at degree `n`, then it holds for `B` at degree `n + 1`.
@@ -1624,7 +1611,6 @@ theorem cor_comp_sh_eq_succ_of (B : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)]
     ((congrArg (fun m => m ≫ groupCohomology.δ hS n (n + 1) rfl) hRHS).trans hNu.symm)
   exact (cancel_epi (groupCohomology.δ (shortExact_map_indResFunctor H hS) n (n + 1) rfl)).mp key
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Corestriction correspondence** (blueprint `foundations:shapiro`, Prop. 1.13),
 ordinary cohomology range. For a `G`-module `B` and `A = Res^G_H B`, Shapiro's
 isomorphism `sh` (`foundations:shapiro`) followed by corestriction `cor`

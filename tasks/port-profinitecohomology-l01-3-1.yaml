@@ -72,3 +72,12 @@ description: |
 notes: |
   2026-09-29 (port-profinitecohomology-l01-3): tags measured to work and then reverted; evidence and
   the exact seam counts are in `dashboard/definitions.json` (five `difficult` entries, `tried[]`).
+
+  2026-09-29 (merge with port/cft): `IsContinuousCochain` and `contCochainSubmodule` now carry
+  verdict `api-lemma` (landed by port-profinitecup-l01-1: rfl-API membership lemmas in
+  CFT/ProfiniteCup/ContinuousDelta.lean, to be moved into ContinuousCochain.lean by follow-up
+  port-profinitecohomology-contcochain-api). So this task's "five `difficult` verdicts become
+  `tagged`" is now: three (`contCochain`, `contCochainComplex`, `IsDiscrete`) go `difficult` →
+  `tagged`, and the other two get a second `tried[]` entry recording that the tag also works.
+  The FunctorLimit seams can alternatively be removed by the same rfl-API route (no tag, no edit to
+  the landed modules) — try that first, it is cheaper than the sigdiff/seam cleanup described above.

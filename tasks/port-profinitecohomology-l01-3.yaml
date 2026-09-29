@@ -98,3 +98,22 @@ notes: |
       merges that directory into the ledger it checks (legacy shared file still honoured).
     * The FiniteLayers/ContinuousCochain sigdiff blocker of the follow-up task was re-measured and
       the exact output pasted into tasks/port-profinitecohomology-l01-3-1.yaml.
+
+  2026-09-29 session 3 (merge race with port/cft): `git merge port/cft` resolved in this worktree.
+    * Conflicts: PORT_STANDARD.md (§3 wording — took `port/cft`'s, same content),
+      scripts/port_gate_check.py (`cmd_seams` — took `port/cft`'s `load_ledger()` helper, which
+      already merges `dashboard/definitions/*.json` over the legacy shared file, superseding my
+      inline loop), tasks/sources/retirement_map.json (kept BOTH entries: my `fixedRep` and
+      worktree_000014's `les_δ`), dashboard/annotations.json (kept BOTH sides' entries: my three
+      `FunctorLimit::…` construction seams and `BilinearColimitDescent::…::bilinDescFun_eq`).
+    * add/add on dashboard/definitions/CFT.ProfiniteCohomology.{IsContinuousCochain,
+      contCochainSubmodule}.json: another worker (port-profinitecup-l01-1) reached the same two
+      definitions from CFT.ProfiniteCup.ContinuousDelta and landed verdict `api-lemma` (rfl-API
+      membership lemmas `mem_contCochainSubmodule` stated in the consumer module). That verdict
+      wins — it is the landed fix; my `difficult` record is folded in as extra `tried[]` entries
+      plus a paragraph in `reason`, so the measurement that `@[implicit_reducible]` on the five
+      wrappers clears the FunctorLimit seams (and why the tag cannot land from this chunk) is not
+      lost. Both records agree the seam is not intrinsic. The other three definitions
+      (contCochain, contCochainComplex, IsDiscrete) are still `difficult`/blocked_by
+      port-profinitecohomology-l01-3-1, and they are what my three declared FunctorLimit seams
+      cite, so rule 3 is still satisfied by a complete verdict for every name in `needs`.

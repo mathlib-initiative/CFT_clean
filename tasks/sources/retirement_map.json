@@ -971,5 +971,12 @@
   "sites": 5,
   "replacement": "Rep.quotientToInvariants",
   "techdebt": "TechDebt.md Part III \u00a7C4 (alias sweep, 2026-08-18) table row `fixedRep` -> `Rep.quotientToInvariants` (433 sites); retired in this repo by 79319596f \"Delete every literal Mathlib duplication; use the upstream names\", which dropped `abbrev fixedRep A U := A.quotientToInvariants U` from CFT/ProfiniteCohomology/FiniteLayers.lean."
+ },
+ {
+  "removed": "les_\u03b4",
+  "files": 1,
+  "sites": 1,
+  "replacement": "groupCohomology.\u03b4",
+  "techdebt": "TechDebt.md \u00a7C4 table: `les_\u03b4` \u2192 `groupCohomology.\u03b4` (235 sites); thin re-export deleted by the 2026-08-18 alias sweep (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\")."
  }
 ]

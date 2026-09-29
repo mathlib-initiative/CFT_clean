@@ -56,6 +56,19 @@ description: |
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
 
+  2026-09-29 (session 2, revision): the returned feedback was a *dirty entrypoint*
+  (`?? dashboard/seam-baseline.json` in /home/edison/workspace/CFT_clean), not a defect of this
+  contribution. By the time this session looked, the entrypoint was already clean: that file is
+  now tracked by port/cft commit da118a3d6 ("Gate: baseline for inherited hidden seams ...") and
+  the working copy is byte-identical to `port/cft:dashboard/seam-baseline.json`; entrypoint
+  `git status --porcelain` is empty and its HEAD is da118a3d6. Nothing was edited outside this
+  worktree. No Lean change was needed. To de-risk the retry this session merged port/cft
+  (da118a3d6) into the worktree — `git merge-tree` reported 0 conflicts and the real merge was
+  clean (no annotations.json / tasks conflicts) — then re-verified: full `lake build` green
+  (3383 jobs) and `bash scripts/port-gate.sh` -> GATE PASS under the *new* gate (baseline for
+  inherited hidden seams, merge-base sigdiff): sorry census 5/7, rule 1 OK, 0 warnings,
+  statements preserved in both files, seams 17 theorems / hidden ours 0 / declared ours 0.
+
   2026-09-29 (session 1, port-classformations-l02-2): DONE — both modules present, green,
   `bash scripts/port-gate.sh` prints GATE PASS (hidden ours 0, declared ours 0, 0 warnings,
   statements preserved vs port-source, full build 3302 jobs green).

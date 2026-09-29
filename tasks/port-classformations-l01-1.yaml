@@ -151,3 +151,12 @@ notes: |
   Re-verified after the merge: full `lake build` green (3249 jobs) and `bash scripts/port-gate.sh`
   -> GATE PASS (6 changed files, 0 linter warnings, statements preserved, hidden ours 0,
   declared ours 0).
+
+  2026-09-29 (session 5, revision): fourth merge race - again no Lean change. Merged `port/cft`
+  (a55d59ab2) into this branch; single conflict `tasks/sources/RETIREMENT_MAP.md` (prose tail):
+  this task's "Rows filled in / added by port-classformations-l01-1" footer vs port/cft's new
+  "Retired *modules*" section from `port-foundations-l01-1`. Resolved by keeping BOTH, with the
+  new section first and this task's footer last; `retirement_map.json` merged cleanly (140 entries,
+  superset of port/cft's plus this task's `fixedRep`). Re-verified after the merge: full
+  `lake build` green (3250 jobs) and `bash scripts/port-gate.sh` -> GATE PASS (6 changed files,
+  0 linter warnings, statements preserved, hidden ours 0, declared ours 0).

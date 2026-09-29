@@ -221,3 +221,18 @@ notes: |
      `dashboard/definitions/CFT.ProfiniteCohomology.indEquivResFwd.json`.
   5. Child task `port-profinitecohomology-l01-4-1` (seamcheck wall clock) is still open and still
      accurate; its "re-measure the `needs`" instruction is now already done for this session.
+
+  2026-09-30 REVISION session #3 (post-merge TASK VALIDATION failure, not a Lean failure).  The
+  orchestrator discarded the trial merge because the child task file
+  `tasks/port-profinitecohomology-l01-4-1.yaml` carried `priority: medium`, which is not in the
+  schema's enum (`default` | `high` | `max`).  Fixed: `priority: default` (it is a
+  seamcheck-wall-clock/perf follow-up, not blocking any port chunk).  Nothing else in either task
+  file changed; both use only the allowed top-level keys, `status` is `open`/`complete`, and the
+  `depends_on` graph is acyclic (checked all 448 `tasks/*.yaml` with a PyYAML + DFS script: 0 extra
+  keys, 0 bad `status`/`priority`, 0 cycles, 0 dangling dependency ids).
+  Re-verified after merging `port/cft` (a43cd3223, clean merge, no conflicts): full `lake build`
+  green (3538 jobs) and `bash scripts/port-gate.sh` = GATE PASS (6 changed files, sorry census OK,
+  rule 1 OK, 0 warnings, statements preserved, 34 theorems / hidden ours 0 / declared ours 0,
+  mode attempt).  The gate needed ~7.5 min of wall clock, still dominated by seamcheck on
+  `HomologyRestrictionShapiroMidSES` - that cost is the subject of the open child task
+  `port-profinitecohomology-l01-4-1`.

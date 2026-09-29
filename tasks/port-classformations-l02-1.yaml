@@ -93,3 +93,23 @@ notes: |
   * Note for the tool: seamcheck only sees a declaration-level `set_option … in` when it is exactly
     three lines above the declaration keyword (`source_markers`, `above` window), i.e. with a
     two-line docstring; and it skips `_private` declarations.
+
+  REVISION 2026-09-30 (session 2, orchestrator feedback: post-merge task validation failed).
+  * Cause: the follow-up task file tasks/port-classformations-l02-1-1.yaml carried
+    `priority: low`, which is not in the allowed enum (`default` | `high` | `max`).  Fixed to
+    `priority: default`; no other key/value changed.  Re-validated all 447 task files locally:
+    allowed top-level keys only, `status` ∈ {open, complete}, `priority` in the enum, ids match
+    filenames, `depends_on` graph acyclic with no dangling edges.
+  * Merged `port/cft` (e289bb331) into the branch — no conflicts.
+  * The merged (merge-base) gate then reported one new failure in a file this contribution
+    touches: the declared seam `CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes`
+    (declared by the level-1 slab) had `CFT.ClassFormations.layerResCoeff` in its load-bearing set
+    with no verdict.  `layerResCoeff` is the exact mirror of the already-`tagged` `layerCorCoeff`
+    (`Rep.ofHom ⟨Submodule.inclusion (layerCoeff_invariants_le …), …⟩`, identity on vectors), so it
+    is tagged `@[implicit_reducible]` in AxiomsSubstrate.lean, with verdict file
+    dashboard/definitions/CFT.ClassFormations.layerResCoeff.json (`tagged`).  After the tag the
+    remaining load-bearing set of `layerCor_comp_layerRes` is purely Mathlib
+    (MonoidHom.ofInjective / Equiv.ofBijective / Submodule.inclusion / …), i.e. the existing
+    `cause: upstream` annotation is now honest; its note was updated to list `layerResCoeff`.
+  * Re-verified: full `lake build` green (3536 jobs) and `bash scripts/port-gate.sh` → GATE PASS
+    (8 changed files, rule 1 OK, 0 warnings, statements preserved, hidden ours 0, declared ours 1).

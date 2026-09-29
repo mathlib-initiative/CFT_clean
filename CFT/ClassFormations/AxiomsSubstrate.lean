@@ -167,6 +167,10 @@ noncomputable def layerResCoeff (A : Rep k G) (U V W : OpenSubgroup G) (hVU : V 
   Rep.ofHom ⟨Submodule.inclusion (layerCoeff_invariants_le A U V W hVU),
     fun g => QuotientGroup.induction_on g fun _ => rfl⟩
 
+-- Transparent wrapper (`Rep.ofHom` of the identity-on-vectors `Submodule.inclusion`):
+-- tagged so proofs need no defeq marker to see through it (port standard rule 2).
+attribute [implicit_reducible] layerResCoeff
+
 /-- The finite-layer **restriction** `Ĥ²(U/W, C^W) → Ĥ²(V/W, C^W)` for a chain
 `W ⊆ V ⊆ U` of open subgroups normal in `U`, along the injection `V/W ↪ U/W`
 (`layerResHom`) paired with the coefficient identification `C^W ≅ C^W`

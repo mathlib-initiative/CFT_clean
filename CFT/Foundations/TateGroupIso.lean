@@ -63,6 +63,9 @@ noncomputable def resSymmResHom (e : H₁ ≃* H₂) (B : Rep k H₂) :
       (fun g v => by
         simp [MulEquiv.apply_symm_apply])
 
+-- Transparent wrapper: `Rep.homEquiv.symm` of the identity intertwining map.
+attribute [implicit_reducible] resSymmResHom
+
 omit [Finite H₁] [Finite H₂] in
 @[simp]
 lemma resSymmResHom_hom_toLinearMap (e : H₁ ≃* H₂) (B : Rep k H₂) :
@@ -175,6 +178,10 @@ noncomputable def tateCohomologyIsoOfCompatiblePair (e : H₁ ≃* H₂) {A : Re
     tateCohomology B n ≅ tateCohomology A n :=
   (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) n).mapIso
     (tateComplexIsoOfCompatiblePair e φ)
+
+-- Transparent wrapper: `homologyFunctor.mapIso` of the known iso
+-- `tateComplexIsoOfCompatiblePair`.
+attribute [implicit_reducible] tateCohomologyIsoOfCompatiblePair
 
 /-- **Module-naturality of the group-relabeling Tate chain map.**  For a group
 isomorphism `e : H₁ ≃* H₂` and a morphism `f : B ⟶ B'` of `H₂`-modules, the

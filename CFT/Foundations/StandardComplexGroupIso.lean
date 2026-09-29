@@ -147,6 +147,10 @@ noncomputable def relabelStandardComplexHom (e : G₁ ≃* G₂) :
     refine Finset.sum_congr rfl fun p _ => ?_
     rw [resDiagCongr_hom_single, relabelPi_comp_succAbove]
 
+-- Transparent wrapper: a `HomologicalComplex.Hom` whose only datum is the known
+-- degreewise family `(resDiagCongr e (n + 1)).hom` (the `comm'` field is a proof).
+attribute [implicit_reducible] relabelStandardComplexHom
+
 set_option backward.isDefEq.respectTransparency false in
 instance relabelStandardComplexHom_f_isIso (e : G₁ ≃* G₂) (n : ℕ) :
     IsIso ((relabelStandardComplexHom (k := k) e).f n) := by

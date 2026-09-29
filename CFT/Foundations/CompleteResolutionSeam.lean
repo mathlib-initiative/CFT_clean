@@ -79,6 +79,9 @@ noncomputable def completeAugmentation :
     (Rep.standardComplex k H).X 0 ⟶ Rep.trivial k H k :=
   Rep.standardComplex.ε k H
 
+-- Transparent wrapper: `Rep.standardComplex.ε k H` under a new name.
+attribute [implicit_reducible] completeAugmentation
+
 omit [Fintype H] in
 /-- `∂₁ ≫ ε = 0`: the augmentation kills the image of the first differential.
 This is exactly `Rep.standardComplex.d_comp_ε`. -/

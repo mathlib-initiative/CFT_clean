@@ -565,6 +565,10 @@ noncomputable def corCochainMap :
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [Finset.smul_sum]
 
+-- Transparent wrapper: a `HomologicalComplex.Hom` whose only datum is the known
+-- degreewise family `corCochain A H n` (the `comm'` field is a proof).
+attribute [implicit_reducible] corCochainMap
+
 -- blueprint.tex foundations:change-compat (Prop. 1.20) — naturality of the coset
 -- transfer cochain map `corCochainMap` in the coefficient module `A`.
 /-- **Naturality of `corCochainMap` in the module.** A morphism `φ : A ⟶ A'` of
@@ -611,6 +615,9 @@ restricted representation `A ↓ H`). -/
 noncomputable def cor (n : ℕ) :
     groupCohomology (Rep.res H.subtype A) n ⟶ groupCohomology A n :=
   HomologicalComplex.homologyMap (corCochainMap A H) n
+
+-- Transparent wrapper: `homologyMap` of the known cochain map `corCochainMap`.
+attribute [implicit_reducible] cor
 
 -- blueprint.tex foundations:cor ("Build" remark: agreement of the two descriptions)
 /-

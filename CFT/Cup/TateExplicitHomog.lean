@@ -46,8 +46,13 @@ namespace CFT.Cup
 -- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
 -- PORT (PORT_STANDARD.md rule 1): the source enabled this enumeration with a file-level
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  The `[Finite G]`
--- hypothesis is per-declaration here, so the attribute is attached with `… in` to exactly the
--- declarations whose statement or proof needs the enumeration.
+-- hypothesis is per-declaration here (the `∑ h : G` sums of `sum_eq_sum_insertNth`,
+-- `homog_rho_sum_insertNth`, `leadingFace_reindex` and `pairing_sum_insertNth_of_fiber_const`
+-- need the enumeration already in the statement), so the same datum is declared as a named
+-- `local instance` instead — `local`, so it does not leak downstream, and the same
+-- `Fintype.ofFinite` enumeration everywhere in the file, as `CFT/Cup/DiagonalBasis.lean` does.
+noncomputable local instance fintypeOfFiniteTateHomog (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 variable {k G : Type u} [CommRing k] [Group G]
 
@@ -75,7 +80,6 @@ theorem isHomogeneous_coe_equivariantValueFun (A : Rep k G) (n : ℕ)
   rw [show (τ • g) = (fun i => τ * g i) from funext (fun _ => rfl)] at h
   exact h
 
-attribute [local instance] Fintype.ofFinite in
 omit [Group G] in
 /-- **Insert-position reindexing of a sum over basis tuples.**
 
@@ -113,7 +117,6 @@ theorem insertNth_const (n : ℕ) (p : Fin (n + 1)) (a : G) :
   · rw [Fin.insertNth_apply_same]
   · intro k; rw [Fin.insertNth_apply_succAbove]
 
-attribute [local instance] Fintype.ofFinite in
 /-- **The boundary representation action factors out of an `insertNth` fiber sum.**
 
 For a *homogeneous* cochain `f : (Fin (n+1) → G) → A` (`CFT.Cup.IsHomogeneous`),
@@ -194,7 +197,6 @@ theorem alternating_leftBlock_contraction_split {α : Type*} {M : Type*}
     rw [CFT.Foundations.contractNth_append_left, Fin.val_castSucc]
   · rw [Fin.val_last, CFT.Foundations.contractNth_append_seam]
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Leading-face reindex for the negative Tate cup residual.**
 
 The general-`n` analogue of the `hfirst` step in `tateNegOneCupCochain_isCocycle`
@@ -241,7 +243,6 @@ theorem leadingFace_reindex (A B C : Rep k G)
   rw [he]
   congr 2
 
-attribute [local instance] Fintype.ofFinite in
 /-- **Fiber-constant pairing collapse: pull the first slot out of an `insertNth` fiber sum.**
 
 If, along the inserted coordinate `h : G` at position `p`, the `B`-valued second
@@ -274,6 +275,10 @@ theorem pairing_sum_insertNth_of_fiber_const (A B C : Rep k G) (φ : A ⊗ B ⟶
 A small arithmetic helper: `p.succAbove i` fixes the underlying value below the
 hole `p` and shifts it up by one at or above the hole.  Used to reduce the
 block-index identities in `homogD_homogCup` to `omega`. -/
+-- PORT: kept although this module's own uses disappeared with the 139-line duplicate proof of
+-- `homogD_homogCup` (which now specialises `CFT.Cup.Properties.homogCup_leibniz`); declarations
+-- of `port-source` are not deleted by the port.  `val_succAbove_eq'` below is the variant the
+-- remaining proofs use.
 private theorem val_succAbove {n : ℕ} (p : Fin (n + 1)) (i : Fin n) :
     (p.succAbove i : ℕ) = if (i : ℕ) < (p : ℕ) then (i : ℕ) else (i : ℕ) + 1 := by
   by_cases h : Fin.castSucc i < p

@@ -80,3 +80,8 @@ notes: |
     (length necessary: two independent conclusions + an element-level chase; extraction done = the two
     rfl-API lemmas, the rest already lives upstream in Part 7/Foundations; strategy linear, not circular).
   * No `erw`, no `change`, no file-level options in the ported file.
+  * Merge race (turn 3): `port/cft` moved the verdict ledger to one file per definition
+    (`dashboard/definitions/<Name>.json`); the branch's three entries in the legacy
+    `dashboard/definitions.json` dict conflicted. Resolved by restoring `dashboard/definitions.json`
+    to `port/cft`'s version verbatim (legacy, never extended) and rewriting the three verdicts as
+    per-definition files, content unchanged. Gate re-run after the merge: GATE PASS.

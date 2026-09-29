@@ -282,8 +282,12 @@ noncomputable def tateCohomologyZeroIsoCompleteStandardHomRestricted :
 attribute [implicit_reducible] tateCohomologyZeroIsoCompleteStandardHomRestricted
 
 
-omit [Finite ↥H] in
-/-- **Degree-`0` module presentation of the coinduced Hom bridge (sub-step (b)).**
+-- Seam-marker placement: the `set_option` below has to sit within the three lines above the
+-- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
+-- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
+-- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
+-- own docstring is one line.
+/-! **Degree-`0` module presentation of the coinduced Hom bridge (sub-step (b)).**
 The degree-`0` component of the coinduced Hom-complex bridge
 `tateComplexCoindHomIso B`, conjugated through the invariants-quotient
 presentation `tateCohomologyZeroIso (coind B)`, equals the concrete presentation
@@ -296,13 +300,15 @@ composed with the coefficient iso, so its degree-`0` homology map splits
 (functoriality of `homologyFunctor.mapIso` over `≪≫`) into the standard-bridge
 degree-`0` map at `coind B` followed by `resCoindHomologyZeroIso`; apply the
 standard-bridge result `tateCohomologyZeroIso_inv_comp_homologyMap` at `coind B`. -/
+omit [Finite ↥H] in
+set_option backward.isDefEq.respectTransparency false in
+/-- **Degree-`0` module presentation of the coinduced Hom bridge (sub-step (b))** — see above. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11), foundations:restr-complete (Lemma 1.19)
 theorem tateCohomologyZeroIso_inv_comp_homologyMap_coind :
     (tateCohomologyZeroIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).inv ≫
         ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
             (tateComplexCoindHomIso B)).hom =
       (tateCohomologyZeroIsoCompleteStandardHomRestricted B).hom := by
-  set_option backward.isDefEq.respectTransparency false in
   -- `tateComplexCoindHomIso B` is `tateComplexStandardHomIso (coind B)` composed with
   -- the coefficient iso `resCoindHomIso B`; split via functoriality of `homologyFunctor.mapIso`.
   have hiso : tateComplexCoindHomIso B =
@@ -851,7 +857,20 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
     simp only [Category.assoc]
   rw [hLHS, KEY', ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
 
-/-- **Main degree-0 conjugation identity for the Tate–Shapiro bridge.**  The
+-- Length (42 lines, PORT_STANDARD rule 7).  Necessary? Mostly: 12 lines pin the `DecidableEq`
+-- instances that `tateCohomologyCoindIso` bakes in with `letI` (a subsingleton substitution, needed
+-- so the degree-`0` unfolding matches), and the rest is the three-factor unfolding plus the two
+-- component identities proved above.  A general lemma to extract?  The instance pinning is the
+-- recurring nuisance, not a lemma: the real fix is at `tateCohomologyCoindIso` (verdict
+-- `difficult` in dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json, step 2 of
+-- tasks/port-profinitecohomology-l01-6-1.yaml).  Strategy?  Direct and non-circular; it consumes
+-- `barCmpLift_transported_zero_eq_shEval1` and the presentation identities, nothing downstream.
+-- Seam-marker placement: the `set_option` below has to sit within the three lines above the
+-- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
+-- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
+-- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
+-- own docstring is one line.
+/-! **Main degree-0 conjugation identity for the Tate–Shapiro bridge.**  The
 degree-`0` component of the resolution-independence isomorphism
 `Foundations.tateCohomologyCoindIso B`, conjugated through the invariants-quotient
 presentation isos `tateCohomologyZeroIso`, is the `Submodule.mapQ` induced by the
@@ -862,15 +881,9 @@ assembled from an abstract `CompleteResolution.homologyIsoOp` rather than a sing
 tate chain map, the degree-`0` computation goes through an explicit
 identity-covering resolution comparison lift
 (`CompleteResolution.homologyIsoOp_hom_eq_of_covers`). -/
+set_option backward.isDefEq.respectTransparency false in
+/-- **Degree-`0` conjugation identity for the Tate–Shapiro bridge** — see above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
--- Length (42 lines, PORT_STANDARD rule 7).  Necessary? Mostly: 12 lines pin the `DecidableEq`
--- instances that `tateCohomologyCoindIso` bakes in with `letI` (a subsingleton substitution, needed
--- so the degree-`0` unfolding matches), and the rest is the three-factor unfolding plus the two
--- component identities proved above.  A general lemma to extract?  The instance pinning is the
--- recurring nuisance, not a lemma: the real fix is at `tateCohomologyCoindIso` (verdict
--- `difficult` in dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json, step 2 of
--- tasks/port-profinitecohomology-l01-6-1.yaml).  Strategy?  Direct and non-circular; it consumes
--- `barCmpLift_transported_zero_eq_shEval1` and the presentation identities, nothing downstream.
 theorem tateCohomologyCoindIso_zero_conj :
     (tateCohomologyZeroIso (Rep.coind H.subtype B)).inv ≫
         (tateCohomologyCoindIso B 0).hom ≫
@@ -878,7 +891,6 @@ theorem tateCohomologyCoindIso_zero_conj :
       ModuleCat.ofHom (Submodule.mapQ
         (normSubmodule (Rep.coind H.subtype B)) (normSubmodule B)
         (CFT.Foundations.shEval1 H B) (shEval1_norm_le H B)) := by
-  set_option backward.isDefEq.respectTransparency false in
   let : DecidableEq G := Classical.decEq G
   -- `tateCohomologyCoindIso` derives its `DecidableEq ↥H` instance from
   -- `DecidableEq G` (via `Subtype.instDecidableEq`); pin the same derived instance
@@ -937,7 +949,25 @@ theorem tateZeroπ_comp_tateCohomologyCoindIso :
   rw [Category.assoc, key, ← Category.assoc, ← Category.assoc]
   rfl
 
-/-- **Degree-`0` reading of the abstract `homologyIsoOp` on `Hom_H(-, B)`.**
+-- Length (57 lines, PORT_STANDARD rule 7).  Necessary? Yes, for the same reason as
+-- `tateCohomologyCoindIso_zero_conj`: the ambient `DecidableEq` instances must be replaced by the
+-- `Classical.decEq` ones baked into the resolution-independence iso before the two
+-- `π`-compatibility
+-- rewrites can meet, and the remaining lines are those rewrites.  A general lemma to extract?  The
+-- honest fix is again at the definition (`CompleteResolution.homologyIsoOp` /
+-- `tateCohomologyCoindIso`
+-- API lemmas, tasks/port-profinitecohomology-l01-6-1.yaml); no lemma of this file's own is
+-- duplicated.
+-- Strategy?  Non-circular (it proves the `π`-form from the already-established degree-`0`
+-- presentation
+-- identities); the instance substitution is what keeps the `isDefEq` cheap rather than a golf
+-- trick.
+-- Seam-marker placement: the `set_option` below has to sit within the three lines above the
+-- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
+-- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
+-- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
+-- own docstring is one line.
+/-! **Degree-`0` reading of the abstract `homologyIsoOp` on `Hom_H(-, B)`.**
 The `.hom` of the abstract complete-resolution homology-transport iso
 `CompleteResolution.homologyIsoOp` — instantiated at the coefficient functor
 `Hom_H(-, B) = (linearYoneda k (Rep k ↥H)).obj B`, the restricted complete
@@ -960,20 +990,9 @@ with the degree-`0` `tateZeroπ`-form of the Tate–Shapiro isomorphism
 `tateCohomologyCoindIso B 0` as `homology(coindHomIso) ≫ homologyIsoOp ≫
 homology(standardHomIso)⁻¹` lets the two Hom-complex handles be substituted for
 the `tateZeroπ`-composites and the transport pinned to `shEval1`. -/
+set_option backward.isDefEq.respectTransparency false in
+/-- **Degree-`0` `π`-compatibility of the resolution-independence iso** — see above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
--- Length (57 lines, PORT_STANDARD rule 7).  Necessary? Yes, for the same reason as
--- `tateCohomologyCoindIso_zero_conj`: the ambient `DecidableEq` instances must be replaced by the
--- `Classical.decEq` ones baked into the resolution-independence iso before the two
--- `π`-compatibility
--- rewrites can meet, and the remaining lines are those rewrites.  A general lemma to extract?  The
--- honest fix is again at the definition (`CompleteResolution.homologyIsoOp` /
--- `tateCohomologyCoindIso`
--- API lemmas, tasks/port-profinitecohomology-l01-6-1.yaml); no lemma of this file's own is
--- duplicated.
--- Strategy?  Non-circular (it proves the `π`-form from the already-established degree-`0`
--- presentation
--- identities); the instance substitution is what keeps the `isDefEq` cheap rather than a golf
--- trick.
 theorem homologyIsoOp_zero_intertwines_homZeroπ [instG : DecidableEq G]
     [instH : DecidableEq ↥H] :
     restrictedHomZeroπ B ≫
@@ -981,7 +1000,6 @@ theorem homologyIsoOp_zero_intertwines_homZeroπ [instG : DecidableEq G]
           (completeStandardResolutionRestricted (k := k) H)
           (completeStandardResolution k ↥H) 0).hom
       = ModuleCat.ofHom (CFT.Foundations.shEval1 H B) ≫ standardHomZeroπ B := by
-  set_option backward.isDefEq.respectTransparency false in
   -- `DecidableEq` is a subsingleton, so we may replace the ambient instances by
   -- the `Classical.decEq` ones baked into `tateCohomologyCoindIso`; this makes the
   -- degree-`0` unfolding of `tateCohomologyCoindIso` definitionally match the
@@ -1081,7 +1099,12 @@ noncomputable def restrictedTateZeroπ (A : Rep.{u} k G) (H : Subgroup G) [Finit
 attribute [implicit_reducible] restrictedTateZeroπ
 
 
-/-- **Degree-`0` bridge compatibility.**  The honest invariants presentation
+-- Seam-marker placement: the `set_option` below has to sit within the three lines above the
+-- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
+-- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
+-- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
+-- own docstring is one line.
+/-! **Degree-`0` bridge compatibility.**  The honest invariants presentation
 `restrictedTateZeroπ A H` of the restricted Tate complex, followed by the
 resolution-independence / Tate–Shapiro bridge iso
 `restrictedTateComplexHomologyIso A H` at degree `0`, is exactly the standard
@@ -1094,13 +1117,14 @@ definitionally, this cancels the Shapiro iso `shEval1` used to define
 the non-sorry degree-`0` handle requested by
 `profinite-cohom-18-5-2-1-1-2-1-1-1`, unblocking the coset-sum reduction of
 `tateZeroπ_comp_tateCor_zero`. -/
+set_option backward.isDefEq.respectTransparency false in
+/-- **Degree-`0` bridge compatibility** — see above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
 theorem restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso
     (A : Rep.{u} k G) (H : Subgroup G) [Finite ↥H] :
     restrictedTateZeroπ A H ≫
         (CFT.Foundations.restrictedTateComplexHomologyIso A H 0).hom
       = tateZeroπ (Rep.res H.subtype A) := by
-  set_option backward.isDefEq.respectTransparency false in
   have := shEval1_res_isIso A H
   rw [restrictedTateZeroπ,
     show (CFT.Foundations.restrictedTateComplexHomologyIso A H 0)
@@ -1172,7 +1196,12 @@ theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
   refine Finset.sum_congr rfl (fun q _ => ?_)
   rw [hconst q.out]
 
-/-- **Degree-`0` invariants form of the Tate corestriction**
+-- Seam-marker placement: the `set_option` below has to sit within the three lines above the
+-- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
+-- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
+-- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
+-- own docstring is one line.
+/-! **Degree-`0` invariants form of the Tate corestriction**
 (`foundations:tate-cor-res`, Prop. 1.20).  On the invariants presentation the
 corestriction `tateCor A H 0` is induced by the coset-sum `corInvariants A H`:
 
@@ -1190,12 +1219,19 @@ rewrite `tateZeroπ (Res A) = restrictedTateZeroπ ≫ (bridge 0).hom` and cance
 bridge iso; `homologyMap (restrictedCor) 0 = (tateCohomologyFunctor 0).map
 (coindResTrace)` is definitional, so degree-`0` coefficient naturality reduces the
 goal to the invariants identity `coeffInvariantsMap_coindResTrace_eq`. -/
+-- The proof lives in this locally-named lemma because `dashboard/tools/seamcheck.py` cannot
+-- attach a marker to a `_root_.`-prefixed declaration (it looks the declaration up by name
+-- suffix, and the source name is `_root_.CFT.Foundations.…`), so the declared seam would be
+-- invisible on the exported theorem below; the exported theorem is then a term alias, which
+-- needs no defeq step of its own.
+set_option backward.isDefEq.respectTransparency false in
+/-- Degree-`0` invariants form of `tateCor` — the proof of
+`CFT.Foundations.tateZeroπ_comp_tateCor_zero` below. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-0 invariants form of tateCor
-theorem _root_.CFT.Foundations.tateZeroπ_comp_tateCor_zero
+theorem tateZeroπ_comp_tateCor_zero_aux
     (A : Rep.{u} k G) (H : Subgroup G) [Finite ↥H] :
     tateZeroπ (Rep.res H.subtype A) ≫ CFT.Foundations.tateCor A H 0 =
       ModuleCat.ofHom (CFT.Foundations.corInvariants A H) ≫ tateZeroπ A := by
-  set_option backward.isDefEq.respectTransparency false in
   have := shEval1_res_isIso A H
   -- (1) Cancel the bridge iso: `bridge.hom ≫ tateCor A H 0 = homologyMap (restrictedCor) 0`.
   have htateCor : CFT.Foundations.tateCor A H 0 =
@@ -1221,6 +1257,14 @@ theorem _root_.CFT.Foundations.tateZeroπ_comp_tateCor_zero
       tateZeroπ_comp_tateCohomologyFunctor_map (CFT.Foundations.coindResTrace A H),
       ← Category.assoc, congrArg ModuleCat.ofHom (coeffInvariantsMap_coindResTrace_eq A H),
       ModuleCat.ofHom_comp, ← Category.assoc, IsIso.inv_hom_id, Category.id_comp]
+
+/-- **Degree-`0` invariants form of `tateCor`** — see above. -/
+-- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-0 invariants form of tateCor
+theorem _root_.CFT.Foundations.tateZeroπ_comp_tateCor_zero
+    (A : Rep.{u} k G) (H : Subgroup G) [Finite ↥H] :
+    tateZeroπ (Rep.res H.subtype A) ≫ CFT.Foundations.tateCor A H 0 =
+      ModuleCat.ofHom (CFT.Foundations.corInvariants A H) ≫ tateZeroπ A :=
+  tateZeroπ_comp_tateCor_zero_aux A H
 
 end RestrictedTateZero
 

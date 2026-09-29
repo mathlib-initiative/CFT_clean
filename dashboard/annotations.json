@@ -4197,5 +4197,14 @@
    ]
   }
  },
- "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned."
+ "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
+ "CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes": {
+  "cause": "upstream",
+  "needs": [
+   "MonoidHom.ofInjective"
+  ],
+  "note": "After tagging our own wrappers (`layerRes`, `layerCor`, `layerCohH2`, `layerResEquiv`, `layerResHom`, `layerCorCoeff`) `@[implicit_reducible]`, the only load-bearing definition left in this proof is Mathlib's `MonoidHom.ofInjective` (via `Equiv.ofBijective`): the step `layerResHom ((layerResEquiv …).symm h) = h` closes by `rfl` only if `MonoidHom.ofInjective` unfolds, and Mathlib does not tag it. Nothing of ours to fix; the visible marker here is the ported proof's `change`. Roadmap: `implicit_reducible` on `MonoidHom.ofInjective`/`Equiv.ofBijective` upstream.",
+  "task": "port-classformations-l01-1",
+  "date": "2026-09-29"
+ }
 }

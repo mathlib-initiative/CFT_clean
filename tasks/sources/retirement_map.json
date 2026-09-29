@@ -17,8 +17,8 @@
   "removed": "map_hom_congr",
   "files": 32,
   "sites": 84,
-  "replacement": "",
-  "techdebt": ""
+  "replacement": "groupCohomology.map_congr",
+  "techdebt": "TechDebt.md Part III \u00a7C8 (commit 36717c2c8: the `*_hom_congr` re-proofs of Mathlib's `map_congr` were retired; the binder-order trap there: `{\u03c6 \u03c8}` are implicit and come before `hfg`). Filled in by task port-classformations-l01-1."
  },
  {
   "removed": "tateCohomology",
@@ -964,5 +964,12 @@
   "sites": 0,
   "replacement": "",
   "techdebt": ""
+ },
+ {
+  "removed": "fixedRep",
+  "files": 1,
+  "sites": 6,
+  "replacement": "Rep.quotientToInvariants",
+  "techdebt": "TechDebt.md Part III \u00a7C4 table (commit 79319596f: `fixedRep` -> `Rep.quotientToInvariants`, 433 sites); the abbrev over Mathlib's `Rep.quotientToInvariants` was retired in CFT_clean. Added by task port-classformations-l01-1 (AxiomsSubstrate, DeflationChainsTerm)."
  }
 ]

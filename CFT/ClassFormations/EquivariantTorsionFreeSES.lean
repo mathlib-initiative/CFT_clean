@@ -104,6 +104,10 @@ noncomputable def SFT (A : Rep ℤ G) : ShortComplex (Rep ℤ G) :=
       ext x
       simp [(Submodule.Quotient.mk_eq_zero _).2 x.2])
 
+-- Transparent wrapper (`ShortComplex.mk` of `Rep.subtype`/`Rep.mkQ`):
+-- tagged so proofs need no defeq marker to see through it (port standard rule 2).
+attribute [implicit_reducible] SFT
+
 @[simp] lemma SFT_X₁ (A : Rep ℤ G) : (SFT A).X₁ = torsionRep A := rfl
 @[simp] lemma SFT_X₂ (A : Rep ℤ G) : (SFT A).X₂ = A := rfl
 @[simp] lemma SFT_X₃ (A : Rep ℤ G) : (SFT A).X₃ = freeQuotRep A := rfl

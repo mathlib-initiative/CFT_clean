@@ -5,8 +5,9 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | removed name | downstream files | sites | replacement | TechDebt context |
 |---|---:|---:|---|---|
 | `tateCohomologyFunctor` | 58 | 343 | ? |  |
+| `fixedRep` (ProfiniteCohomology) | 1 | 6 | `Rep.quotientToInvariants` | §C4 table (commit 79319596f, 433 sites) |
 | `infTransEquiv` | 35 | 435 | `QuotientGroup.quotientQuotientEquivQuotient` | `QuotientGroup.quotientQuotientEquivQuotient` |
-| `map_hom_congr` | 32 | 84 | ? |  |
+| `map_hom_congr` | 32 | 84 | `groupCohomology.map_congr` | §C8 (binder-order trap: `{φ ψ}` implicit, before `hfg`) |
 | `tateCohomology` | 30 | 120 | ? |  |
 | `groupHomology_map_hom_congr` | 15 | 31 | ? |  |
 | `cohomology` | 11 | 156 | ? |  |
@@ -139,3 +140,6 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 ## Removed names with no downstream code reference
 
 `baked`, `curry'_`, `free_`, `les_exact_at_X`, `resBarToBar_comp_`, `resBarToBarComponent_zero_comp_`, `resolutionToBar_comp_`
+
+*Rows filled in / added by `port-classformations-l01-1` (2026-09-29): `map_hom_congr`, `fixedRep`.
+The machine-readable source is `tasks/sources/retirement_map.json`.*

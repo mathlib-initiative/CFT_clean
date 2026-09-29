@@ -76,6 +76,10 @@ noncomputable def deflationChainsTerm (n : ℕ) :
       (groupHomology.inhomogeneousChains (Rep.quotientToInvariants A U)).X n :=
   (groupHomology.chainsMap (QuotientGroup.mk' U) (deflCoeff A U)).f n
 
+-- Transparent wrapper (the degree-`n` term of one `groupHomology.chainsMap`):
+-- tagged so proofs need no defeq marker to see through it (port standard rule 2).
+attribute [implicit_reducible] deflationChainsTerm
+
 omit [Finite G] in
 /-- `deflationChainsTerm` on a basis element `single x a`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (reindex along `mk' U` + `deflCoeff`)

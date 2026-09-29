@@ -39,7 +39,10 @@ description: |
   aggregator import in favour of the concrete `CFT.Foundations.*` modules actually used, or keep it
   and let `port-aggregators` run early for `CFT/Foundations.lean` only. `NakayamaMap.lean` is the
   hard case: it imports `CFT.TateNakayama` *and* `CFT.Cup` and genuinely uses
-  `CFT.TateNakayama.{ClassModule,Duality,Theorem}` and `CFT.Cup.FunctorialTate`.
+  `CFT.TateNakayama.{ClassModule,Duality,Theorem}`, `CFT.Cup.TateUniqueness` (`tateCup`,
+  `tateCup_isTateCup`; `port-source` lines 288/293) and `CFT.Cup.TateBase` (`IsTateCup` with its
+  field `IsTateCup.functorial`, `TateCupFamily`; lines 103/129/132). It does *not* use
+  `CFT.Cup.FunctorialTate` (`trivPairing` is local to `NakayamaMap.lean`, line 405).
 
   ## What to do
 
@@ -47,23 +50,34 @@ description: |
      `port-source` (i.e. to the whole part), or forbid aggregator imports in ported modules and
      rewrite them to the concrete modules; then recompute import levels and re-chunk.
   2. Re-level at least these tasks (their current levels are derived from the bug):
-     `port-finitereciprocity-l01-1` (NakayamaMap: real level is above
-     `port-tatenakayama-l23-1` and `port-cup-l28-1`), and, transitively, the FiniteReciprocity and
+     `port-finitereciprocity-l01-1` (NakayamaMap: real level is above `port-cup-l11-1`,
+     `port-cup-l12-1`, `port-tatenakayama-l21-1` and `port-tatenakayama-l23-1`), and,
+     transitively, the FiniteReciprocity and
      ClassFormations chunks that were leveled from it (`port-finitereciprocity-l02-1`,
      `port-classformations-l03-1`, `port-classformations-l27-1`, `port-classformations-l38-1`,
      `port-finitereciprocity-l25-1`, `port-finitereciprocity-l27-1`).
-  3. Break the induced cycle. With the real dependencies added, the chunk graph is cyclic:
+  3. Check for an induced cycle — but note that the cycle reported in the first version of this
+     task was an artefact of the aggregate semantics *plus* a wrong Cup attribution, and is
+     **not** asserted at the corrected level. Precisely: under the generator's aggregate semantics
+     (`import CFT.Cup` ⇒ all of Cup) the chunk graph is cyclic via
      `port-cup-l28-1 → port-profinitecohomology-l27-1 → port-profinitecup-l26-1 →
      port-profinitecohomology-l06-2 → port-classformations-l04-1 → port-classformations-l03-1 →
      port-finitereciprocity-l01-1 → port-cup-l28-1`
-     (`CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` imports `NakayamaMap`). The *module*
-     graph is acyclic, so the cycle is a chunking artefact: split the offending chunks
-     (`port-classformations-l03-1`, `port-cup-l28-1`, `port-profinitecohomology-l06-2` …) along the
-     real module levels.
+     (`CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` imports `NakayamaMap`). With the
+     aggregator imports rewritten to the concrete modules the Cup leg disappears: in the current
+     chunk graph none of `port-cup-l11-1`, `port-cup-l12-1`, `port-tatenakayama-l21-1`,
+     `port-tatenakayama-l23-1` reaches `port-finitereciprocity-l01-1` (transitive closure over the
+     `depends_on` edges of `tasks/*.yaml`; only `port-cup-l28-1` does). The only remaining suspect
+     leg is via `port-tatenakayama-l23-1` (`CFT/TateNakayama/Theorem.lean`), itself one of the 13
+     aggregator-importing modules, so it must be re-checked after re-leveling. Do **not** split
+     chunks pre-emptively to break the old cycle; re-derive the graph after step 1 and split only
+     chunks that are then genuinely on a cycle (the *module* graph is acyclic, so any remaining
+     cycle is a chunking artefact).
   4. When the graph is fixed, `port-finitereciprocity-l01-1` can run: `NakayamaMap.lean` needs
      `CFT/TateNakayama/{ClassModule,Duality}.lean` (`port-tatenakayama-l21-1`),
-     `CFT/TateNakayama/Theorem.lean` (`port-tatenakayama-l23-1`) and
-     `CFT/Cup/FunctorialTate.lean` (`port-cup-l28-1`) present, plus `CFT.Foundations` (already here).
+     `CFT/TateNakayama/Theorem.lean` (`port-tatenakayama-l23-1`),
+     `CFT/Cup/TateUniqueness.lean` (`port-cup-l12-1`) and `CFT/Cup/TateBase.lean`
+     (`port-cup-l11-1`) present, plus `CFT.Foundations` (already here).
      Its `import CFT.Foundations` line additionally pulls 8 modules this repository retired
      (`CFT.Foundations.{CoindHomDualityLeafAssembly, CoindHomTensorIndDuality,
      DualHomChainsFreeDuality, FreeDualTranspose, FreeTensorHomDualityNaturality, LowDegree,

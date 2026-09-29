@@ -82,19 +82,41 @@ notes: |
     `nakayamaAdjoint`, `tn_nakayama_tate`, `tn_nakayama_tate_naturality`, `inv`,
     `tateClassOfCocycle`, `nakayamaPairing` → `CFT/TateNakayama/Theorem.lean`
     (`port-tatenakayama-l23-1`); `CFT.Cup.tateCup`, `CFT.Cup.tateCup_isTateCup` →
-    `CFT/Cup/FunctorialTate.lean` (`port-cup-l28-1`). Everything else it needs
+    `CFT/Cup/TateUniqueness.lean` lines 288/293 (`port-cup-l12-1`); `CFT.Cup.IsTateCup`
+    (incl. the field `IsTateCup.functorial`) and `CFT.Cup.TateCupFamily` →
+    `CFT/Cup/TateBase.lean` lines 103/129/132 (`port-cup-l11-1`). No other Cup name is used —
+    in particular `CFT/Cup/FunctorialTate.lean` is *not* used, and `trivPairing` is local to
+    `NakayamaMap.lean` (source line 405). Everything else it needs
     (`tateCohomology`, `tateCohomologyFunctor`, `tateCohomologyIsoNormQuotient`,
     `tateCohomologyResTopIso`, `tateH0Norm`, `card_smul_tateCohomology`,
     `hTwoZDualIsoAbelianization`, `hTwoZIsoHOneQModZ`, `qModAddCircleEquiv`) is already in
     `CFT/Foundations/*` here.
-  * Those three tasks cannot simply be added to `depends_on`: it would close a cycle in the chunk
-    graph, `port-cup-l28-1 → port-profinitecohomology-l27-1 → port-profinitecup-l26-1 →
+  * Correction (session 2, after review): an earlier version of this note attributed `tateCup` /
+    `tateCup_isTateCup` to `CFT/Cup/FunctorialTate.lean` (`port-cup-l28-1`). That was wrong; they
+    live in `CFT/Cup/TateUniqueness.lean` (`port-cup-l12-1`), with `IsTateCup` / `TateCupFamily`
+    in `CFT/Cup/TateBase.lean` (`port-cup-l11-1`). The real chunk prerequisites of this task are
+    therefore `port-cup-l11-1`, `port-cup-l12-1`, `port-tatenakayama-l21-1`,
+    `port-tatenakayama-l23-1` — not `port-cup-l28-1`.
+  * Cycle status, re-derived with the corrected edge: under the generator's aggregate semantics
+    (`import CFT.Cup` ⇒ all of Cup) the chunk graph is cyclic via
+    `port-cup-l28-1 → port-profinitecohomology-l27-1 → port-profinitecup-l26-1 →
     port-profinitecohomology-l06-2 → port-classformations-l04-1 → port-classformations-l03-1 →
-    port-finitereciprocity-l01-1` (`CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` imports
-    `NakayamaMap`). The module graph is acyclic, so this is a chunking artefact of the same bug.
-    Hence the dependency is on the graph-fix task `port-finitereciprocity-l01-1-1`, which also
-    lists the other 12 aggregate-importing modules.
+    port-finitereciprocity-l01-1 → port-cup-l28-1`
+    (`CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` imports `NakayamaMap`). With the
+    aggregator imports rewritten to the concrete modules, the Cup leg disappears: in the current
+    chunk graph neither `port-cup-l11-1`, `port-cup-l12-1`, `port-tatenakayama-l21-1` nor
+    `port-tatenakayama-l23-1` reaches `port-finitereciprocity-l01-1` (checked by transitive
+    closure over the `depends_on` edges of `tasks/*.yaml`; only `port-cup-l28-1` does). So no
+    cycle is asserted at the corrected level; the only remaining suspect leg is via
+    `port-tatenakayama-l23-1` (`CFT/TateNakayama/Theorem.lean`), itself one of the 13
+    aggregator-importing modules, whose real dependencies must be re-checked after re-leveling.
+    Either way the levels are a chunking artefact of the aggregator bug, so the dependency is on
+    the graph-fix task `port-finitereciprocity-l01-1-1`, which also lists the other 12
+    aggregate-importing modules.
   * When the graph is fixed, the port itself still has two known standard items: the file-level
     `attribute [local instance] Fintype.ofFinite` (line 62 of the source) must go (rule 1), and
-    the long proofs `finrec_nakayama_map_spec` / `nakayamaCup_eq_evalPairing` need the
-    three-questions comment.
+    the declarations whose bodies exceed 40 lines in the source need the three-questions comment.
+    By source line span these are `tnZeroDual` (276-329, ~53), `charEval` (523-595, ~72) and
+    `finrec_nakayama_map_spec` (595-671, ~76); `nakayamaCup_eq_evalPairing` (461-493, ~32) is
+    *under* the threshold (an earlier version of this note over-flagged it). Measure again after
+    the copy, since the cleanup may change the line counts.

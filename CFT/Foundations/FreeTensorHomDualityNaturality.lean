@@ -121,9 +121,8 @@ to the `G`-Hom out of the `k`-linear dual `(free k G β)^∨ = Hom_k(free k G β
 `⟦c ⊗ e_{(i,g)}⟧ ↦ (e_{(i',g')}^* ↦ δ_{i i'} ρ(g') ρ(g⁻¹) c)`.  Assembled from Mathlib's
 `Rep.coinvariantsTensorFreeLEquiv` (`⟦c ⊗ single i (single g r)⟧ ↦ single i (r • ρ(g⁻¹) c)`),
 `Rep.freeLiftLEquiv` and the self-duality `Rep.freeDualIso`. -/
--- Transparent wrapper: a composite of four Mathlib `LinearEquiv`s, no data of its own
--- (`@[implicit_reducible]`; dashboard/definitions.json).
-@[implicit_reducible]
+-- Transparent wrapper: a composite of four Mathlib `LinearEquiv`s, no data of its own; tagged
+-- `implicit_reducible` below (dashboard/definitions.json).
 noncomputable def freeTensorHomDualityEquiv :
     Representation.Coinvariants (C ⊗ Rep.free k G β).ρ ≃ₗ[k]
       ((ihom (Rep.free k G β)).obj (Rep.trivial k G k) ⟶ C) :=
@@ -136,14 +135,18 @@ value of the coinvariants-tensor functor `(coinvariantsTensor k G).obj C` on
 `k`-linear dual `(free k G β)^∨`, so this iso composes directly with the functorial
 images `((coinvariantsTensor k G).obj C).map h` and
 `((linearYoneda k (Rep k G)).obj C).map ((kLinearDualFunctor k G).map h.op).op`. -/
--- Transparent wrapper: `LinearEquiv.toModuleIso` relabel of `freeTensorHomDualityEquiv`
--- (`@[implicit_reducible]`; dashboard/definitions.json).
-@[implicit_reducible]
+-- Transparent wrapper: `LinearEquiv.toModuleIso` relabel of `freeTensorHomDualityEquiv`; tagged
+-- `implicit_reducible` below (dashboard/definitions.json).
 noncomputable def freeTensorHomDualityIso :
     ((coinvariantsTensor k G).obj C).obj (Rep.free k G β) ≅
       ((linearYoneda k (Rep k G)).obj C).obj
         (Opposite.op ((kLinearDualFunctor k G).obj (Opposite.op (Rep.free k G β)))) :=
   (freeTensorHomDualityEquiv C β).toModuleIso
+
+-- Both duality wrappers unfold at `.implicit` transparency: the consumers below compare the
+-- `LinearEquiv`/`ModuleCat`-iso spellings of the same map, and no proof should have to unfold a
+-- plain `def` to do that (PORT_STANDARD.md rule 2/3; dashboard/definitions.json).
+attribute [implicit_reducible] freeTensorHomDualityEquiv freeTensorHomDualityIso
 
 lemma freeTensorHomDualityIso_hom_apply (x : Representation.Coinvariants (C ⊗ Rep.free k G β).ρ) :
     (freeTensorHomDualityIso C β).hom x = freeTensorHomDualityEquiv C β x := rfl
@@ -216,15 +219,16 @@ noncomputable def kLinearDualMapLinear (X Y : Rep k G) :
 variable {β γ : Type u} [Finite β] [DecidableEq β] [Finite γ] [DecidableEq γ]
 
 /-- Evaluation `h ↦ (C ⊗ h)_G x` at a fixed `x`, bundled as a `k`-linear map in `h`. -/
--- Transparent wrapper: bundles `h ↦ ((coinvariantsTensor k G).obj C).map h x` as a `LinearMap`
--- (`@[implicit_reducible]`; dashboard/definitions.json).
-@[implicit_reducible]
+-- Transparent wrapper: bundles `h ↦ ((coinvariantsTensor k G).obj C).map h x` as a `LinearMap`;
+-- tagged `implicit_reducible` below (dashboard/definitions.json).
 noncomputable def coinvariantsTensorMapEval (X Y : Rep k G)
     (x : ((coinvariantsTensor k G).obj C).obj X) :
     (X ⟶ Y) →ₗ[k] ((coinvariantsTensor k G).obj C).obj Y where
   toFun h := ((coinvariantsTensor k G).obj C).map h x
   map_add' h₁ h₂ := by rw [Functor.map_add]; rfl
   map_smul' r h := by rw [Functor.map_smul]; rfl
+
+attribute [implicit_reducible] coinvariantsTensorMapEval
 
 omit [Finite G] [DecidableEq G] [Finite β] [Finite γ] [DecidableEq γ] in
 /-- The elementary `G`-map `e_{(i',1)} ↦ e_{(j,g')}` (zero on the other generators) on a

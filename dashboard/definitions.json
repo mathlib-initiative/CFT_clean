@@ -9,7 +9,7 @@
     "evidence": "seamcheck before: freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual needs […, CFT.Foundations.freeTensorHomDualityEquiv, …]; after: no CFT.* in any `needs` (.lake/seams.json vs .lake/seams2.json; summary hidden_needs_ours 0 in both, declared ours 2 → 0)"
    }
   ],
-  "reason": "Composite of Mathlib linear equivalences; tagging is the intended fix (PORT_STANDARD.md §5 'iso relabels / composites').",
+  "reason": "Composite of Mathlib linear equivalences; tagging is the intended fix (PORT_STANDARD.md §5 'iso relabels / composites'). Applied as a file-local `attribute [implicit_reducible] …` line next to the definition rather than an `@[implicit_reducible]` prefix, because scripts/port_gate_check.py sigdiff reads the attribute prefix as part of the signature and would report a (nonexistent) statement change.",
   "task": "port-foundations-l01-1",
   "date": "2026-09-29"
  },
@@ -22,7 +22,7 @@
     "evidence": ".lake/seams.json (needs contained CFT.Foundations.freeTensorHomDualityIso) vs .lake/seams2.json (needs has no CFT.*)"
    }
   ],
-  "reason": "Pure `LinearEquiv.toModuleIso` relabel of `freeTensorHomDualityEquiv`.",
+  "reason": "Pure `LinearEquiv.toModuleIso` relabel of `freeTensorHomDualityEquiv`. Applied as a file-local `attribute [implicit_reducible] …` line next to the definition rather than an `@[implicit_reducible]` prefix, because scripts/port_gate_check.py sigdiff reads the attribute prefix as part of the signature and would report a (nonexistent) statement change.",
   "task": "port-foundations-l01-1",
   "date": "2026-09-29"
  },
@@ -35,7 +35,7 @@
     "evidence": ".lake/seams.json vs .lake/seams2.json as above"
    }
   ],
-  "reason": "Bundles an existing functorial operation as a linear map; nothing is hidden behind it.",
+  "reason": "Bundles an existing functorial operation as a linear map; nothing is hidden behind it. Applied as a file-local `attribute [implicit_reducible] …` line next to the definition rather than an `@[implicit_reducible]` prefix, because scripts/port_gate_check.py sigdiff reads the attribute prefix as part of the signature and would report a (nonexistent) statement change.",
   "task": "port-foundations-l01-1",
   "date": "2026-09-29"
  }

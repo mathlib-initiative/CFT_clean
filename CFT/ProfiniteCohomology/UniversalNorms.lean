@@ -498,6 +498,14 @@ identity-induced `qm`) agree. The identification is filtration-wise and does not
 need `Module.Finite ℤ B`.
 -- blueprint.tex profinite-cohom:norm-padic-cofinal (RHS `varprojlim_n B/pⁿB`;
 -- bridge `AdicCompletion (p) B ≃ varprojlim_n B/pⁿB`) -/
+-- Length (90 lines, PORT_STANDARD rule 6): necessary. The three questions: (1) yes — an `AddEquiv`
+-- between two inverse limits has to supply forward/backward maps, both compatibility proofs and
+-- both round trips, and each of the five obligations is a two-line `funext`/`Subtype.ext`;
+-- (2) the general lemma is already extracted: the filtration-wise identification `heq` and the
+-- transition-map square `sq`/`sq'` are proved once and reused by all five fields, and no earlier
+-- construction is wrong (the `P`/`Q` mismatch is Mathlib's `Submodule`-vs-`AddSubgroup` spelling);
+-- (3) the strategy (identify filtrations, then transport componentwise) is the direct one and is
+-- not circular.
 noncomputable def adicCompletionEquivInvLim {B : Type*} [AddCommGroup B]
     (p : ℕ) [Fact p.Prime] :
     AdicCompletion (Ideal.span {(p : ℤ)}) B ≃+
@@ -593,6 +601,11 @@ it factors through `B/pᵃB`; and it is onto `P` because multiplication by `d`,
 being prime to `p`, is invertible on every `p`-power-torsion element.
 -- blueprint.tex profinite-cohom:norm-padic-cofinal (Lemma, sec:profinite-cohom;
 -- proof step (2): natural surjection `B/pᵃB ↠ (B/B_λ)(p)`) -/
+-- Length (71 lines, PORT_STANDARD rule 6): necessary. (1) yes — the witness is an explicit Bezout
+-- computation (`e = p^a * d`, `u * d ≡ 1 mod p^a`) and every step is arithmetic bookkeeping over
+-- `padicValNat`; (2) the reusable part *is* extracted: the retraction itself lives in
+-- `exists_primaryProj`/`primaryProj` and is only applied here; (3) the strategy is the standard
+-- "kill the prime-to-`p` part by a Bezout inverse" argument, not circular.
 theorem exists_padic_surjection {B : Type*} [AddCommGroup B]
     (B_ : AddSubgroup B) [Finite (B ⧸ B_)] :
     ∃ a : ℕ, ∃ φ : (B ⧸ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ a)))
@@ -667,6 +680,14 @@ inverse `u·d ≡ 1 (mod pᵃ)` gives the retraction `x ↦ u·(d·x)`. Kernel
 `p`-divisibility follows because every kernel element has additive order prime to
 `p` (an order-`p` element of the kernel would also lie in `(G)(p)`, hence be
 fixed by the retraction, hence be `0`), so `pⁿ` is invertible on the kernel. -/
+-- Length (93 lines, PORT_STANDARD rule 6): necessary, and this is the file's one genuine piece of
+-- mathematics. (1) yes — it builds a retraction onto the `p`-primary component of a finite abelian
+-- group together with two properties (retraction, kernel `p`-divisibility); (2) extraction has
+-- already happened in the right direction: this private existence statement is what the public
+-- `primaryProj` and its API (`primaryProj_retraction`, `primaryProj_ker_le`, `primaryProj_natural`)
+-- are defined from, so the length is paid once; the natural further extraction (a Mathlib
+-- `AddCommGroup.primaryComponent` retraction for finite groups) is an upstream contribution;
+-- (3) the strategy (exponent `e = p^a * d`, Bezout inverse of `d` mod `p^a`) is the textbook one.
 private theorem exists_primaryProj (G : Type*) [AddCommGroup G] [Finite G]
     (p : ℕ) [Fact p.Prime] :
     ∃ π : G →+ ↥(AddCommGroup.primaryComponent G p),
@@ -1119,6 +1140,11 @@ of `H`). This is the abelian primary decomposition being functorial — `f` maps
 the `p`-part into the `p`-part and the prime-to-`p` part into the prime-to-`p`
 part, and the decomposition is unique.
 -- blueprint.tex profinite-cohom:norm-padic-cofinal (proof step (2), naturality) -/
+-- Length (54 lines, PORT_STANDARD rule 6): necessary. (1) yes — naturality is proved by
+-- uniqueness of the `p`-primary/prime-to-`p` splitting, which needs the uniform annihilation
+-- exponent `N` and the prime-to-`p` divisibility witness to be produced first; (2) nothing further
+-- to extract here: both inputs come from the already-factored `primaryProj` API; (3) the strategy
+-- (uniqueness of the decomposition, applied to `f x`) is the shortest available and not circular.
 theorem primaryProj_natural {G H : Type*} [AddCommGroup G] [Finite G]
     [AddCommGroup H] [Finite H] (f : G →+ H) (x : G) :
     (primaryProj H p (f x) : H) = f (primaryProj G p x : G) := by
@@ -1266,6 +1292,11 @@ theorem kerPrimaryQuotEquiv_natural {n l : Λ} (h : B_ n ≤ B_ l)
 applies. Built from the componentwise isos `kerPrimaryQuotEquiv` and their
 transition compatibility `kerPrimaryQuotEquiv_natural`.
 -- blueprint.tex profinite-cohom:norm-padic-cofinal (varprojlim (B/B_λ)(p) as inverse limit) -/
+-- Length (58 lines, PORT_STANDARD rule 6): necessary. (1) yes — as for `adicCompletionEquivInvLim`
+-- this is an `AddEquiv` of inverse limits, i.e. five field obligations; (2) the shared step is
+-- already extracted as `kerPrimaryQuotEquiv_natural` (componentwise transition compatibility) and
+-- is invoked in each field, so there is nothing left to hoist; (3) the strategy is componentwise
+-- transport along `kerPrimaryQuotEquiv`, which is the definitionally intended route.
 noncomputable def invLimPrimary_equiv_invLim_ker
     (hdir : ∀ l m, ∃ n, B_ n ≤ B_ l ∧ B_ n ≤ B_ m) :
     ↥(invLimPrimary B_ p) ≃+ ↥(invLim (kerPrimary B_ p)) where
@@ -1334,6 +1365,13 @@ object (see the design note / ℤ_p counterexample).
 
 Used to make `profinite-cohom:topology`(ii) formalization-grade.
 -- blueprint.tex profinite-cohom:norm-padic-cofinal (Lemma, sec:profinite-cohom) -/
+-- Length (82 lines, PORT_STANDARD rule 6): necessary. (1) yes — this is the assembly theorem of
+-- the section: it chains `invLimPrimary_equiv_invLim_ker`, `invLimEquivOfCofinal` (whose four
+-- directedness/cofinality side conditions have to be discharged from `hdir`/`hcof`) and
+-- `tensorPadic_equiv_invLim_padic`; the bulk is those side conditions; (2) every mathematical
+-- ingredient is already a separate declaration — the remaining lines are glue that cannot be
+-- shared with anything else; (3) the strategy (cofinality of the two filtrations, then the
+-- `p`-adic bridge) is the blueprint's own and is not circular.
 noncomputable def normPadicCofinalEquiv {B : Type*} [AddCommGroup B] [Module.Finite ℤ B]
     {Λ : Type*} (B_ : Λ → AddSubgroup B)
     (hfin : ∀ l, Finite (B ⧸ B_ l))

@@ -257,6 +257,12 @@ of augmentation generators.  This is the augmentation-into-augmentation lemma
 mirroring `shapiroCoeff_coinvariantsKer_le` but in the counit/evaluation
 direction. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — coset-sum carries I_G into I_H
+-- Length (46 lines, PORT_STANDARD rule 6): necessary. (1) yes — the generator `ρ g w - w` is sent
+-- to a telescoping sum over the cosets, so the proof has to produce the reindexing witness
+-- (`rightMulCosetEquiv g` plus the membership `hmemH`) before the sum manipulation; (2) the
+-- reindexing bijection and its `_apply` lemma are already extracted above, and `rightMulCosetEquiv`
+-- is now tagged `implicit_reducible` so no unfolding happens here; (3) the strategy (regroup along
+-- the coset partition, then `Finset.sum_bij`) is the standard one and not circular.
 lemma cosetSumCoeff_coinvariantsKer_le (B : Rep k ↥H) :
     Representation.Coinvariants.ker (Rep.coind H.subtype B).ρ ≤
       Submodule.comap (cosetSumCoeff B) (Representation.Coinvariants.ker B.ρ) := by

@@ -93,6 +93,11 @@ lemma tateSh_eq_tateCohomologyCoindIso (H : Subgroup G) [Finite ↥H] (B : Rep k
 -- blueprint.tex foundations:shapiro (Prop 1.13); foundations:restr-complete (Lemma 1.19);
 --   foundations:tate-les (Thm 1.12) — RHS Shapiro composite intertwines δ
 --
+-- Length (50 lines, PORT_STANDARD rule 6): necessary and already minimal. (1) yes, but only
+-- because the seven morphisms of the square are spelled out by `set` so that the closing
+-- `Eq.trans` chain is purely formal; (2) nothing to extract — both mathematical inputs are cited
+-- lemmas (`tateCohomologyCoindIso_naturality_δ`, `tateδ_comp_isoGroupHomology`); (3) the strategy
+-- is the tiling idiom of `groupHomology.indIso_naturality_δ`, and it is not circular.
 -- Declared seam (PORT_STANDARD §2; annotation key: this module ::
 -- backward.isDefEq.respectTransparency=false :: tateSh_comp_tateNegIsoHomology_delta_square):
 -- the *statement* composes `(tateSh K M i).hom ≫ (tateNegIsoHomology M i n _).hom`, whose two

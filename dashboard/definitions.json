@@ -5,11 +5,24 @@
   "tried": [
    {
     "fix": "attribute [implicit_reducible] indEquivRes (transparent wrapper: Rep.mkIso of Representation.Equiv.mk of the linear equivalence indEquivResLinearEquiv - an iso relabel carrying no new data)",
-    "outcome": "seam no longer names a CFT definition: seamcheck `needs` for indEquivRes_hom_mk went from [CFT.ProfiniteCohomology.indEquivRes, Rep.mkIso, Representation.Equiv.mk] to [Rep.mkIso, Representation.Equiv.mk] (bucket ours -> upstream); full build stays green",
-    "evidence": ".lake/seams-iae.json after the tag; `lake build` green"
+    "outcome": "the seam in the unfolding lemma indEquivRes_hom_mk is GONE, not rebucketed: with the tag seamcheck reports `CFT.ProfiniteCohomology.indEquivRes_hom_mk thm OK`; with the tag commented out the same lemma reports FAIL with minimised needs exactly [CFT.ProfiniteCohomology.indEquivRes] (i.e. it would be a hidden `ours` seam and fail the gate). Full build green either way.",
+    "evidence": "lake env lean .lake/seamcheck/CFT.ProfiniteCohomology.IndAlongEquiv.lean: with tag -> `SEAMCHECK CFT.ProfiniteCohomology.indEquivRes_hom_mk thm OK 118`; without tag -> `SEAMCHECK ... FAIL ... [CFT.ProfiniteCohomology.indEquivRes]`"
    }
   ],
-  "reason": "Transparent wrapper, tagged. The attribute is written as a standalone `attribute [implicit_reducible] indEquivRes` line (not `@[...]` on the def) so that the declaration's signature stays byte-identical to port-source for the sigdiff check.",
+  "reason": "Transparent wrapper, tagged. Measured twice (2026-09-29 revision): the tag removes the seam outright once the consumer proof uses Mathlib's API lemmas (Rep.mkIso_hom_hom_apply, Representation.Equiv.toLinearMap_mk', LinearEquiv.coe_coe) instead of the `change` the first session used - so the previously declared annotation `IndAlongEquiv::change::indEquivRes_hom_mk` was deleted. The attribute is written as a standalone `attribute [implicit_reducible] indEquivRes` line (not `@[...]` on the def) so that the declaration's signature stays byte-identical to port-source for the sigdiff check.",
+  "task": "port-profinitecohomology-l01-4",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.indEquivResFwd": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "attribute [implicit_reducible] indEquivResFwd (transparent wrapper: Mathlib's Representation.Coinvariants.lift applied to the explicitly given TensorProduct.lift (Finsupp.linearCombination ... comp MonoidAlgebra.coeffLinearEquiv) plus an equivariance Prop - no new data, no choice)",
+    "outcome": "removes the only `CFT.*` constant from the load-bearing record of its own generator formula `indEquivResFwd_mk_tmul` (whose proof has to unfold the definition once, via `simp only [indEquivResFwd]`): without the tag the recorded set contains CFT.ProfiniteCohomology.indEquivResFwd, with the tag the 49-constant record contains no CFT name. The lemma still FAILs at .implicit, but the failure is NOT-CAPTURED and lands in Mathlib's Finsupp/TensorProduct/Coinvariants coercion layers (`ARG congrFun' (congrArg DFunLike.coe (Eq.trans ... MonoidAlgebra.coeffLinearEquiv_apply ... Finsupp.linearCombination_single ... one_smul ...))`), i.e. upstream. Full build green.",
+    "evidence": "lake env lean .lake/seamcheck/CFT.ProfiniteCohomology.IndAlongEquiv.lean, needs field of the indEquivResFwd_mk_tmul FAIL line before/after the attribute line (grep -o 'CFT[A-Za-z.]*' on that field: one hit before, none after)"
+   }
+  ],
+  "reason": "Transparent wrapper (a Mathlib quotient-lift of an explicitly given bilinear map), tagged. An API-lemma route does not exist for this one: `indEquivResFwd_mk_tmul` IS the definition's API lemma, so somebody has to unfold the definition once; the tag is what keeps that single unfold off the default-transparency path. Residual failure of that lemma is upstream (Mathlib coercion/quotient layers) and uncaptured, so nothing is declared for it.",
   "task": "port-profinitecohomology-l01-4",
   "date": "2026-09-29"
  }

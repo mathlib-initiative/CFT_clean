@@ -76,6 +76,18 @@ noncomputable def indEquivResFwd :
       congr 2
       rw [mul_inv_rev, mul_assoc, inv_mul_cancel, mul_one])
 
+-- `indEquivResFwd` is a transparent wrapper: Mathlib's `Coinvariants.lift` of the explicitly given
+-- bilinear map `TensorProduct.lift (linearCombination ∘ₗ coeffLinearEquiv)` (no new data, no
+-- choice; the third argument is the equivariance Prop).  Tagging it `implicit_reducible` takes it
+-- off the default-transparency path of its own generator formula below, which has to unfold it
+-- once: measured with `dashboard/tools/seamcheck.py`, the load-bearing set of
+-- `indEquivResFwd_mk_tmul` contains `CFT.ProfiniteCohomology.indEquivResFwd` without the tag and
+-- no `CFT.*` constant with it (the residual failure of that lemma is Mathlib's
+-- `Finsupp`/`TensorProduct`/`Coinvariants` coercion layers, reported NOT-CAPTURED).  Standalone
+-- `attribute` line rather than `@[...]` so the `def`'s recorded signature stays byte-identical to
+-- the port source.
+attribute [implicit_reducible] indEquivResFwd
+
 /-- The forward map on a tmul generator (unfolded form of `IndV.mk`). -/
 @[simp]
 theorem indEquivResFwd_mk_tmul (h : H) (a : A) :
@@ -154,8 +166,10 @@ noncomputable def indEquivRes :
 
 -- `indEquivRes` is a transparent wrapper: `Rep.mkIso` of `Representation.Equiv.mk` applied to the
 -- linear equivalence `indEquivResLinearEquiv` (an iso relabel, no new data).  Tagging it
--- `implicit_reducible` keeps its unfolding lemma `indEquivRes_hom_mk` below (and any downstream
--- consumer) off the default-transparency path.  Written as a standalone `attribute` line rather
+-- `implicit_reducible` removes the seam in its unfolding lemma `indEquivRes_hom_mk` below
+-- outright: with the tag seamcheck reports that lemma OK, without it the lemma FAILs at
+-- `.implicit` with load-bearing set exactly `[CFT.ProfiniteCohomology.indEquivRes]`.  Written as a
+-- standalone `attribute` line rather
 -- than an `@[...]` on the `def` so that the declaration's signature stays byte-identical to the
 -- port source.
 attribute [implicit_reducible] indEquivRes
@@ -166,8 +180,9 @@ attribute [implicit_reducible] indEquivRes
 theorem indEquivRes_hom_mk (h : H) (a : A) :
     (indEquivRes e A).hom.hom (Representation.IndV.mk e.toMonoidHom A.ρ h a)
       = A.ρ ((e.symm h)⁻¹) a := by
-  change indEquivResLinearEquiv e A (Representation.IndV.mk e.toMonoidHom A.ρ h a) = _
-  rw [indEquivResLinearEquiv_apply, indEquivResFwd_mk]
+  simp only [indEquivRes]
+  rw [Rep.mkIso_hom_hom_apply, Representation.Equiv.toLinearMap_mk', LinearEquiv.coe_coe,
+    indEquivResLinearEquiv_apply, indEquivResFwd_mk]
 
 end IndEquivRes
 

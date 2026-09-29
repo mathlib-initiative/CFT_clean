@@ -98,10 +98,12 @@ of `[G:V]` is the valuation of `[U₁:V]` plus that of `[G:U₁]`; maximality of
 latter forces the valuation of `[U₁:V]` to vanish, i.e. `p ∤ [U₁:V]`.
 -- blueprint.tex profinite-cohom:topology (ii)
 -- (invLimPrimary stabilises when the pro-p-Sylow is finite) -/
--- Long proof (~47 tactic lines; PORT_STANDARD rule 7).  Is the length necessary?  Yes: this is an
+-- Long proof (~48 tactic lines; PORT_STANDARD rule 7).  Is the length necessary?  Yes: this is an
 -- extremal argument (maximise the `p`-valuation of the layer cardinality) followed by an index
 -- bookkeeping step, and each of the bookkeeping facts is a genuine side condition of
--- `Nat.factorization_mul` / `Nat.Prime.dvd_iff_one_le_factorization` (both factors nonzero).  Is
+-- `Nat.factorization_mul` / `Nat.Prime.dvd_iff_one_le_factorization` (both factors nonzero).  The
+-- index-vs-quotient-cardinality identifications all go through Mathlib's `Subgroup.index_eq_card`
+-- (no `rfl` restatements of it).  Is
 -- there a general lemma to extract?  The two reusable pieces are already extracted above and used
 -- here (`card_quotient_ne_zero` for the nonvanishing, `exists_bound_pow_not_dvd` for the bound);
 -- what remains is the valuation computation across `Subgroup.relIndex_mul_index`, which has exactly
@@ -138,14 +140,13 @@ theorem exists_stabilising_openNormal (p : ℕ) [hp : Fact p.Prime]
   have hle : (V : Subgroup G) ≤ (U₁ : Subgroup G) := hVU
   -- `[U₁ : V] * [G : U₁] = [G : V]`.
   have hrel := Subgroup.relIndex_mul_index hle
-  have hVidx : (V : Subgroup G).index = Nat.card (G ⧸ (V : Subgroup G)) := rfl
-  have hU₁idx : (U₁ : Subgroup G).index = Nat.card (G ⧸ (U₁ : Subgroup G)) := rfl
-  -- The two factors are nonzero.
-  have hi1 : (U₁ : Subgroup G).index ≠ 0 := by rw [hU₁idx]; exact card_quotient_ne_zero U₁
+  -- The two factors are nonzero (`Subgroup.index_eq_card : H.index = Nat.card (G ⧸ H)`).
+  have hi1 : (U₁ : Subgroup G).index ≠ 0 := by
+    rw [Subgroup.index_eq_card]; exact card_quotient_ne_zero U₁
   have hr : (V : Subgroup G).relIndex (U₁ : Subgroup G) ≠ 0 := by
     intro h0
     apply card_quotient_ne_zero V
-    rw [← hVidx, ← hrel, h0, zero_mul]
+    rw [← Subgroup.index_eq_card, ← hrel, h0, zero_mul]
   -- Valuation is additive across the product.
   have hfact : ((V : Subgroup G).index).factorization p
       = ((V : Subgroup G).relIndex (U₁ : Subgroup G)).factorization p
@@ -154,8 +155,10 @@ theorem exists_stabilising_openNormal (p : ℕ) [hp : Fact p.Prime]
   -- `p ∣ [U₁:V]` bumps the valuation of `[G:V]` strictly above `M = g U₁`.
   have hpos : 1 ≤ ((V : Subgroup G).relIndex (U₁ : Subgroup G)).factorization p :=
     (hpp.dvd_iff_one_le_factorization hr).1 hdvd
-  have e1 : g V = ((V : Subgroup G).index).factorization p := rfl
-  have e2 : g U₁ = ((U₁ : Subgroup G).index).factorization p := rfl
+  have e1 : g V = ((V : Subgroup G).index).factorization p := by
+    simp only [hg, Subgroup.index_eq_card]
+  have e2 : g U₁ = ((U₁ : Subgroup G).index).factorization p := by
+    simp only [hg, Subgroup.index_eq_card]
   have hgV : g V = ((V : Subgroup G).relIndex (U₁ : Subgroup G)).factorization p + M := by
     rw [e1, hfact, ← e2, hU₁]
   have hbad := hMmax V

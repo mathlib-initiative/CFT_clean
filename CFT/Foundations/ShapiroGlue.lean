@@ -101,6 +101,11 @@ noncomputable def linYonedaMap {H : Type u} [Group H]
     ext
     simp [Linear.leftComp_apply _, Linear.rightComp_apply _]
 
+-- Transparent wrapper: `linYonedaMap` is levelwise `Linear.rightComp _ _ f`, i.e. a relabelling
+-- of postcomposition on the linear-Yoneda complex; tagging it removes the defeq seam in its
+-- consumers (`CFT.Foundations.Shapiro.shPhi_naturality`) (PORT_STANDARD.md §5).
+attribute [implicit_reducible] linYonedaMap
+
 /-- Naturality of `HomologicalComplex.homologyUnop` in the complex: a chain map
 `φ` in the opposite category induces, on homology, the `unop` of `homologyMap φ`
 compatibly with the `homologyUnop` identifications. -/
@@ -127,6 +132,11 @@ noncomputable def shRes (H : Subgroup G) :
     ProjectiveResolution (Rep.trivial k H k) :=
   (resFunctor H.subtype).mapProjectiveResolution (barResolution k G)
 
+-- Transparent wrapper: `shRes` is a one-term functor image of the bar resolution; tagging it
+-- removes the defeq seams in its consumers in `CFT/Foundations/Shapiro.lean`
+-- (`sh_zero`, `shPhi_naturality`) (PORT_STANDARD.md §5).
+attribute [implicit_reducible] shRes
+
 /-- **Restriction of homs.** The chain map
 `(barResolution k G).complex.linearYonedaObj k B ⟶
   (shRes H).complex.linearYonedaObj k (Rep.res H.subtype B)`
@@ -149,6 +159,11 @@ noncomputable def resHomChainMap (H : Subgroup G) (B : Rep k G) :
   comm' i j _ := by
     ext g
     exact ((resFunctor H.subtype).map_comp _ _).symm
+
+-- Transparent wrapper: `resHomChainMap` is the levelwise action of `resFunctor H.subtype` on
+-- hom-modules (a `where`-structure whose `f i` is `ModuleCat.ofHom` of `(resFunctor _).map`);
+-- tagging it removes the defeq seam in its consumers (PORT_STANDARD.md §5).
+attribute [implicit_reducible] resHomChainMap
 
 /-- **`groupCohomologyIsoExt`, unfolded.** Its defining equation: `isoOfQuasiIsoAt` of
 `inhomogeneousCochainsIso A`, followed by the inverse of `barResolution.extIso`, typed through
@@ -451,6 +466,11 @@ noncomputable def shResLinYonedaFunctor (H : Subgroup G) :
   map_id A := by ext i g; change g ≫ 𝟙 A = g; simp
   map_comp f g := by ext i h; change h ≫ (f ≫ g) = (h ≫ f) ≫ g; simp
 
+-- Transparent wrapper: `shResLinYonedaFunctor` only packages the already-defined data
+-- `A ↦ (shRes H).complex.linearYonedaObj k A` / `f ↦ linYonedaMap (shRes H).complex f` as a
+-- functor; tagging it removes the defeq seams in its consumers (PORT_STANDARD.md §5).
+attribute [implicit_reducible] shResLinYonedaFunctor
+
 set_option backward.isDefEq.respectTransparency false in
 /-- `shResLinYonedaFunctor H` is additive (postcomposition is additive), hence preserves
 zero morphisms; this is what lets us `map` short complexes through it. -/
@@ -603,6 +623,11 @@ noncomputable def barChangeOfGroupChainMap (H : Subgroup G) :
     subst hji
     exact barChangeOfGroupComp_comm H j
 
+-- Transparent wrapper: `barChangeOfGroupChainMap` packages the already-defined degreewise maps
+-- `barChangeOfGroupComp H i` as a chain map; tagging it removes the defeq seam in its consumers
+-- (PORT_STANDARD.md §5).
+attribute [implicit_reducible] barChangeOfGroupChainMap
+
 open Finsupp in
 /-- The explicit generator formula for `barChangeOfGroupChainMap`: on the basis
 element `g : Fin i → ↥H` of the bar resolution it returns the generator
@@ -750,8 +775,8 @@ noncomputable def extδ (H : Subgroup G) {Y : ShortComplex (Rep k ↥H)}
 -- The statement composes `(shRes H).isoExt n Y.X₃` (codomain spelled with
 -- `(shRes H).complex.linearYonedaObj k Y.X₃`) with the connecting map of
 -- `Y.map (shResLinYonedaFunctor H)`; the two spellings agree once `shResLinYonedaFunctor`
--- unfolds, so it is unfolded at implicit transparency for this proof.
-attribute [local implicit_reducible] shResLinYonedaFunctor in
+-- unfolds, which is now global (`attribute [implicit_reducible] shResLinYonedaFunctor` at the
+-- definition), so no local reducibility change is needed here.
 /-- **Homology-LES compatibility of `δ^Ext`.** Transported back across the
 resolution-comparison isomorphisms, `extδ` is the homology connecting map
 `HomologySequence.δ` of the short exact sequence of `linearYonedaObj` complexes.
@@ -991,6 +1016,11 @@ noncomputable def resLinYonedaFunctor (P : ProjectiveResolution (Rep.trivial k H
   map f := linYonedaMap P.complex f
   map_id A := by ext i g; change g ≫ 𝟙 A = g; simp
   map_comp f g := by ext i h; change h ≫ (f ≫ g) = (h ≫ f) ≫ g; simp
+
+-- Transparent wrapper: like `shResLinYonedaFunctor`, `resLinYonedaFunctor` only packages
+-- `A ↦ P.complex.linearYonedaObj k A` / `f ↦ linYonedaMap P.complex f` as a functor; tagging it
+-- removes the defeq seams in its consumers (PORT_STANDARD.md §5).
+attribute [implicit_reducible] resLinYonedaFunctor
 
 set_option backward.isDefEq.respectTransparency false in
 instance resLinYonedaFunctor_additive (P : ProjectiveResolution (Rep.trivial k H k)) :

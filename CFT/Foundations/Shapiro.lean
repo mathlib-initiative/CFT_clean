@@ -1262,6 +1262,11 @@ noncomputable def shEval1 :
   map_smul' r x := by
     apply Subtype.ext; rfl
 
+-- Transparent wrapper: `shEval1` is the evaluation-at-`1` `LinearMap` on the coinduced module,
+-- a `where`-structure with no content beyond its two projections; tagging it lets its consumers
+-- (`sh_zero`) typecheck at `.implicit` transparency (PORT_STANDARD.md §5).
+attribute [implicit_reducible] shEval1
+
 @[simp]
 lemma shEval1_coe_apply (x : (coind H.subtype A).ρ.invariants) :
     (shEval1 H A x : A) = (x.1 : G → A) 1 := rfl

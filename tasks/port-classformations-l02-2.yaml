@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l02-2
 title: "Port 2 ClassFormations module(s), import level 2, slab 2: RelativeTNSyzygy, UniversalNorms"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-1, port-classformations-l01-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,46 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+
+  2026-09-29 (session 1, port-classformations-l02-2): DONE — both modules present, green,
+  `bash scripts/port-gate.sh` prints GATE PASS (hidden ours 0, declared ours 0, 0 warnings,
+  statements preserved vs port-source, full build 3302 jobs green).
+
+  `CFT/ClassFormations/UniversalNorms.lean`
+    * retired name: every `fixedRep A U.toSubgroup` -> `Rep.quotientToInvariants A U.toSubgroup`
+      (RETIREMENT_MAP.md row `fixedRep (ProfiniteCohomology)`, TechDebt §C4; same term, same
+      argument order — the spelling the sibling ClassFormations modules already use).
+      Doc/prose references updated too.
+    * `continuous_finset_sum` -> `continuous_finsetSum` (Mathlib deprecation at the pin; rule 5
+      forbids the warning).
+    * `letI`/`haveI` in `layerNorm_continuous` -> `let`/`have` (linter.style.haveILetI).
+    * tagged `@[implicit_reducible]`: `layerNorm` (= `Representation.norm (…).ρ`) and
+      `universalNorms` (= `⨅ U, normImage A U`) — both transparent wrappers; verdicts in
+      dashboard/definitions/CFT.ClassFormations.{layerNorm,universalNorms}.json.
+      After tagging, `mem_universalNorms` is seam-free and `layerNorm_continuous`'s residual
+      set is Mathlib-only (Representation.norm/ofQuotient, Quotient.mk/liftOn', Con.lift(On),
+      LinearMap.restrict/domRestrict/codRestrict, Submodule.subtype) = upstream/convention,
+      no marker added.
+
+  `CFT/ClassFormations/RelativeTNSyzygy.lean`
+    * no retired names; no `erw`, no `sorry`, no proof > 40 lines (longest tactic block ≈ 25,
+      `exists_retraction_of_shortExact`), so no three-questions comments were required.
+    * rule 1: the source's two file-level `attribute [local instance]` lines are gone.
+      `Fintype.ofFinite` turned out to be dead here (file builds without it — verified by
+      deletion); `Limits.HasFiniteBiproducts.of_hasFiniteProducts` is genuinely needed for the
+      `⨁`s and became the narrow named `local instance instHasFiniteBiproductsRepTNSyzygy`
+      (`{k} [Ring k] {G} [Monoid G]`, so the generic-`k` lemmas are covered) — the idiom
+      `RelativeTNCoinduced.lean` already uses in this slab.
+    * the six `convert h using n <;> first | rfl | exact Subsingleton.elim _ _` tails were all
+      dead (unused/unreachable-tactic linters): the terms apply directly, so they became plain
+      `exact`s / direct `have … := …`. Only `exists_syzygy_retraction` still needs
+      `convert hA using 3 <;> rfl`. Docstrings that advertised the `Subsingleton.elim` diamond
+      bridging were corrected.
+    * `simp [hpy]` (flexible-tactic linter) -> `simp only [map_zsmul, hpy]` (from `simp?`).
+    * `omit [Finite Γ] in` added to `epi_syzygyCover`, `syzygyShortExact`,
+      `exists_syzygy_retraction` (unused-section-variable linter; note `omit … in` must go
+      *above* the docstring — between docstring and `theorem` it is a parse error).
+    * tagged `@[implicit_reducible]`: `syzygyCover` (= `Limits.biproduct.desc` of
+      `Rep.leftRegularHom`s), verdict in dashboard/definitions/CFT.ClassFormations.syzygyCover.json.
+      Remaining fails are upstream-only (`ShortComplex.kernelSequence`, `Set.range`,
+      `Function.Surjective`).

@@ -3,7 +3,7 @@ id: port-profinitecohomology-l01-2-1
 title: "Rebase the three ContinuousCohomology modules of port-profinitecohomology-l01-2 onto Mathlib's upstreamed ContCohomology API"
 status: open
 priority: high
-depends_on: []
+depends_on: [port-ruling-contcohom-toprep]
 summary: >
   `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean` cannot be ported: Mathlib #41144 upstreamed it as
   `Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean` (+ `RepresentationTheory/Continuous/TopRep.lean`),
@@ -70,6 +70,8 @@ description: |
      ContinuousCohomologyTransportFinite/Inf, MixedTargetCocone/ColimitIso, ContinuousInfResUSideColimitConjIntrinsic,
      CFT/Triviality/Sylow, ContinuousDimensionShiftLES, FiniteDiscreteComparison, PrimeToOrderVanishing).
 notes: |
+  2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
+  subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Filed 2026-09-30 by the worker of port-profinitecohomology-l01-2 (3 of its 6 modules landed; these 3 blocked).
 
   Session 2 (2026-09-30) re-checked the upstream side against the pinned Mathlib 8de4fb72 before deciding

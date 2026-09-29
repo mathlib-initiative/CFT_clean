@@ -71,3 +71,26 @@ description: |
      CFT/Triviality/Sylow, ContinuousDimensionShiftLES, FiniteDiscreteComparison, PrimeToOrderVanishing).
 notes: |
   Filed 2026-09-30 by the worker of port-profinitecohomology-l01-2 (3 of its 6 modules landed; these 3 blocked).
+
+  Session 2 (2026-09-30) re-checked the upstream side against the pinned Mathlib 8de4fb72 before deciding
+  whether option (a) — a retirement-map rename family — could work. It cannot, and here is why:
+
+  * `TopRep k G` is a **structure** (`Mathlib/RepresentationTheory/Continuous/TopRep.lean:31`), not an
+    abbreviation for `Action (TopModuleCat k) G`. The two categories are related only by an explicit
+    equivalence `TopRep.TopRepEquivActionTop : TopRep.{w} k G ≌ Action (TopModuleCat.{w} k) G`
+    (`TopRep.lean:213`, built from `toActionTopModFunc`/`fromActionTopModFunc`). So every old statement
+    about an object/morphism of `Action (TopModuleCat k) G` would have to be transported along an
+    equivalence: that is a change of statement, not a rename.
+  * Upstream `continuousCohomology` is **object-level**:
+    `noncomputable abbrev _root_.continuousCohomology (n : ℕ) (A : TopRep k G)`
+    (`Homological/ContCohomology/Basic.lean:131`), where the port-source version is the functor
+    `continuousCohomology k G n : Action (TopModuleCat k) G ⥤ ModuleCat k`. The other members of the table
+    in the description were re-verified at this pin: `TopRep.coind₁Functor` (TopRep.lean:248),
+    `TopRep.coind₁ι` (258), `resolutionX` (ContCohomology/Basic.lean:54), `d` (60), `resolution` (90),
+    `resolution'X`/`resolution'd`/`resolution'` (94/98/105), `homogeneousCochains` (113),
+    `cocycles` (142), `π` (147); functoriality lives in `ContCohomology/Functoriality.lean`.
+
+  Conclusion for whoever rules: option (a) is not available as a pure map entry — the map can only rename,
+  and this needs a transport. Either the ruling explicitly licenses the reshaped statements for these two
+  modules (and the ~12 later ProfiniteCohomology modules listed above), or option (b) (re-derive the two
+  deliverables on the upstream API as new work, statements written fresh) is the honest route.

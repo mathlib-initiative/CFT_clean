@@ -108,3 +108,31 @@ notes: |
     (with the full old → new name table) and `tasks/port-profinitecohomology-l01-2-2.yaml` (the four
     `@[implicit_reducible]` tags in landed modules that the gate's sigdiff currently forbids).
     Nothing half-finished was left behind: the three source files were removed from the worktree again.
+
+  ## Session 2 (2026-09-30, worktree_000003) — still 3 of 6; the 3 landed modules are GATE PASS again
+
+  Session 1's contribution had never been merged into `port/cft`, and it did **not** in fact pass the gate
+  as committed (its last fix was left uncommitted). This session:
+
+  * Merged `port/cft` (which had moved to the per-definition ledger) into the branch and migrated all 14
+    verdicts from the legacy `dashboard/definitions.json` dict to `dashboard/definitions/<Fully.Qualified.Name>.json`
+    (10 `tagged` wrappers of `ContinuousInfResDiagram`; 4 `difficult`: `fixedIncl`, `conjCoeff`,
+    `compatResSymmHom`, `resToInvariantsHigher` — those four are the subject of child task
+    `port-profinitecohomology-l01-2-2`). `dashboard/definitions.json` is back to exactly `port/cft`'s copy.
+  * Fixed the one remaining gate failure: `inflationMap_comp_res` was reported as a *hidden* `ours` seam
+    although it carries the marker and an annotation. Cause is a checker wart, not the proof:
+    `seamcheck.source_markers` only sees `set_option backward… in` when it sits exactly three lines above
+    the `theorem` line (regex anchored `^`, searched without `re.MULTILINE` over a 3-line window). The
+    docstring is now split over two lines, with a comment above saying why. Full evidence and the proposed
+    checker fix: child task `port-profinitecohomology-l01-2-3` (it also records that the other three
+    declared seams in this module are currently classified `declared` only because their proofs contain a
+    `change` tactic — the marker itself is invisible to the tool there too).
+  * Re-verified upstream for child task `port-profinitecohomology-l01-2-1`: `TopRep k G` is a *structure*
+    related to `Action (TopModuleCat k) G` only by the equivalence `TopRepEquivActionTop`, and upstream
+    `continuousCohomology` is object-level. So the blocked trio cannot be handled by a retirement-map
+    rename family; the ruling really is needed. Details in that task's notes.
+
+  Gate after this session: `bash scripts/port-gate.sh` → GATE PASS (3 changed files, 0 hidden `ours`,
+  4 declared `ours`, all annotated with complete ledger verdicts, 0 warnings, statements preserved).
+  Still blocked on `port-profinitecohomology-l01-2-1` (ContinuousCohomologyBasic retirement + the two
+  dependents' rebase) and `-2-2` (the four wrapper tags in landed modules).

@@ -139,3 +139,13 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 ## Removed names with no downstream code reference
 
 `baked`, `curry'_`, `free_`, `les_exact_at_X`, `resBarToBar_comp_`, `resBarToBarComponent_zero_comp_`, `resolutionToBar_comp_`
+
+## Retired *modules* (the whole file is aliases; applying the map above leaves nothing to port)
+
+| module in `port-source` | status in `CFT_clean` | what importers must do |
+|---|---|---|
+| `CFT/Foundations/LowDegree.lean` | **retired** — its only four declarations (`H0Iso`, `H1Iso`, `H1IsoOfIsTrivial`, `H2Iso`) are thin aliases of `groupCohomology.*` and are rows of the map above; deleted by the "delete every literal Mathlib duplication" sweep (`TechDebt.md` §C4, commit `79319596f`) | replace `import CFT.Foundations.LowDegree` by `import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree` (plus `import CFT.Foundations.CochainComplex` if the file used it transitively) and use the `groupCohomology.*` names, as the already-landed `CFT/Foundations/ExtensionClassification.lean` does |
+
+Recorded 2026-09-29 by task `port-foundations-l01-1` (its module list contained `LowDegree.lean`;
+the port of that module is a no-op under the map). Remaining `port-source` importers to fix when
+they are ported: `CFT/Foundations/HMinusTwo.lean`, `CFT/Foundations.lean` (aggregator).

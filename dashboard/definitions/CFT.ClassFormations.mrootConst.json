@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.mrootConst",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] mrootConst (CFT/ClassFormations/FinitePSylowProjector.lean, right after the def)",
+   "outcome": "seam removed: `mrootConst_spec`'s residual `needs` is `['Nat.rawCast']`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams-fp.json CFT.ClassFormations.FinitePSylowProjector — before: mrootConst_spec needs ['Nat.rawCast','CFT.ClassFormations.mrootConst']; after: ['Nat.rawCast']"
+  }
+ ],
+ "reason": "Transparent wrapper: the `m`-analogue of `projConst`, again a closed-form `Int.gcdB` product with no recursion and no proof content.",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-29"
+}

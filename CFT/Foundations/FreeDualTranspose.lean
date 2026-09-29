@@ -65,6 +65,21 @@ end BasisLemmas
 
 variable {β γ : Type u} [Finite β] [DecidableEq β] [Finite γ] [DecidableEq γ]
 
+omit [Finite G] [DecidableEq G] in
+/-- **The dual functor is internal-hom precomposition** — the definitional unfolding point of
+`ihomPrecomp` at the `kLinearDualFunctor` spelling, so that the consumers below never have to
+unfold the `def` (PORT_STANDARD.md rule 2/3, `rfl`-API). -/
+lemma kLinearDualFunctor_map_op_eq_ihomPrecomp {X Y : Rep k G} (f : X ⟶ Y) :
+    (kLinearDualFunctor k G).map f.op = ihomPrecomp f (Rep.trivial k G k) := rfl
+
+omit [Finite G] [DecidableEq G] in
+/-- **The transpose acts by precomposition**: `(f^∨) φ = φ ∘ f` on underlying `k`-linear maps.
+The `ihomPrecomp`-free API lemma the proofs below use. -/
+lemma kLinearDualFunctor_map_op_hom_apply {X Y : Rep k G} (f : X ⟶ Y) (φ : Y.V →ₗ[k] k) :
+    ((kLinearDualFunctor k G).map f.op).hom.toLinearMap φ = φ ∘ₗ f.hom.toLinearMap := by
+  rw [kLinearDualFunctor_map_op_eq_ihomPrecomp]
+  exact ihomPrecomp_hom f (Rep.trivial k G k) φ
+
 /-- **Double-dual inverse (transpose) of a `G`-map between duals of finite free modules.**
 For `h : (free k G γ)^∨ ⟶ (free k G β)^∨`, the unique `G`-map
 `ℓ : free k G β ⟶ free k G γ` with `ℓ^∨ = h`:
@@ -132,7 +147,7 @@ theorem kLinearDualFunctor_map_freeDualTranspose
         ((freeBasis (k := k) (G := G) γ).toDual (freeBasis γ j))
       = (freeBasis (k := k) (G := G) γ).toDual (freeBasis γ j)
           ∘ₗ (freeDualTranspose h).hom.toLinearMap :=
-    ihomPrecomp_hom (freeDualTranspose h) (Rep.trivial k G k) _
+    kLinearDualFunctor_map_op_hom_apply (freeDualTranspose h) _
   refine e.trans ?_
   refine (freeBasis (k := k) (G := G) β).ext fun i => ?_
   rw [LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply,
@@ -153,7 +168,7 @@ theorem freeDualTranspose_kLinearDualFunctor_map (ℓ : Rep.free k G β ⟶ Rep.
   have e : ((kLinearDualFunctor k G).map ℓ.op).hom.toLinearMap
         ((freeBasis (k := k) (G := G) γ).toDual (freeBasis γ j))
       = (freeBasis (k := k) (G := G) γ).toDual (freeBasis γ j) ∘ₗ ℓ.hom.toLinearMap :=
-    ihomPrecomp_hom ℓ (Rep.trivial k G k) _
+    kLinearDualFunctor_map_op_hom_apply ℓ _
   rw [e, LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply,
     toDual_symm_apply]
 

@@ -148,3 +148,22 @@ notes: |
   * The Induced.lean hand-off is filed as tasks/port-classformations-l01-2-1.yaml (open,
     depends_on this task): tag `IsInduced`, move `isInduced_iff_exists_iso_ind` next to the
     definition, verdicts for indRep / indMap / ihomIndRightEquiv / tateH0Norm.
+
+  ## Session 3 (merge race, orchestrator turn 5) — no Lean change, GATE PASS.
+
+  `git merge port/cft` into this branch. Two conflicts, both infrastructure:
+  * `dashboard/definitions.json`: port/cft moved the verdict ledger to one file per
+    definition (`dashboard/definitions/<Fully.Qualified.Name>.json`, see that directory's
+    README; the dict is legacy and must not be extended). Resolved by taking port/cft's
+    dict verbatim and relocating this chunk's four verdicts — abelianProfinitePSylow,
+    primaryComponentMap, dualCoinvToFixed (tagged) and Foundations.IsInduced (api-lemma) —
+    into `dashboard/definitions/*.json`, unchanged apart from the added `"definition"` key.
+    Earlier notes above that say "verdicts in dashboard/definitions.json" now mean those
+    four files.
+  * `scripts/port_gate_check.py`: both sides made the same fix to the sorry-warning
+    exclusion; took port/cft's (`sorry_warn` precompiled regex), equivalent to the session-2
+    edit, so the script now has no diff vs port/cft.
+  `tasks/sources/retirement_map.json` auto-merged; verified the diff vs port/cft is still
+  exactly this chunk's 3 added rows plus the `infResH1` fill-in. No .lean file conflicted.
+  Full `lake build` green (3136 jobs); `scripts/port-gate.sh` → GATE PASS (6 changed files,
+  hidden ours 0, declared ours 0, 4 licensed sorries vs baseline 7).

@@ -72,7 +72,7 @@ notes: |
         `toModuleIso` relabel, and a `LinearMap` bundling of `map h x`). That removed **every**
         `ours` seam in the module: seamcheck now reports `hidden ours 0 / declared ours 0`, so no
         `dashboard/annotations.json` entry was needed. Verdicts recorded in
-        `dashboard/definitions.json` (`verdict: tagged`, with the before/after seamcheck evidence).
+        the definition ledger (`verdict: tagged`, with the before/after seamcheck evidence).
         NB the tags are `attribute [implicit_reducible] …` lines beside the defs, not `@[...]`
         prefixes: `scripts/port_gate_check.py sigdiff` folds an attribute prefix into the signature
         and reports a spurious statement change (worth fixing in the gate script).
@@ -104,3 +104,13 @@ notes: |
     port. Documented for the next sessions in a new "Retired *modules*" section at the end of
     `tasks/sources/RETIREMENT_MAP.md`; the still-unported importer `CFT/Foundations/HMinusTwo.lean`
     (and the `CFT/Foundations.lean` aggregator) must drop the import and use `groupCohomology.*`.
+
+  2026-09-29, session 2 (merge-race revision only, no Lean change): merged `port/cft` into this
+  worktree. The single conflict was `dashboard/definitions.json`, which `port/cft` meanwhile froze
+  as legacy (commit 09fa1d20b: the ledger is now one file per definition under
+  `dashboard/definitions/`). Resolved by taking `port/cft`'s copy of the legacy dict verbatim and
+  re-writing this chunk's three verdicts as
+  `dashboard/definitions/CFT.Foundations.{freeTensorHomDualityEquiv,freeTensorHomDualityIso,coinvariantsTensorMapEval}.json`
+  (same content, `definition` key added). Full `lake build` green (3130 jobs) and
+  `bash scripts/port-gate.sh` = GATE PASS after the merge (seams: 13 theorems, hidden ours 0,
+  declared ours 0).

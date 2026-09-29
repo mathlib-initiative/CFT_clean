@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-contcochain-api-1
 title: "Tag `fixedIncl` / `IsDiscrete` in FiniteLayers.lean (gate gap now closed — unblocked)"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-contcochain-api]
 summary: >-
@@ -70,3 +70,31 @@ notes: |
   `(isDiscrete_iff M).mp`. So the remaining moves for this task are the two `fixedIncl` lemmas
   (`fixedIncl_hom_toLinearMap`, `resFunctor_map_fixedIncl_hom_toLinearMap`, the latter now stated
   for an arbitrary `f : H →* G ⧸ V`) plus, if wanted, `isDiscrete_iff` from `ModuleColimit.lean`.
+
+  2026-09-30 (this session, DONE): `@[implicit_reducible]` on `IsDiscrete` and `fixedIncl` in
+  `CFT/ProfiniteCohomology/FiniteLayers.lean`; `fixedIncl_hom_toLinearMap` and
+  `resFunctor_map_fixedIncl_hom_toLinearMap` moved verbatim from `ContinuousCochain.lean` into
+  `FiniteLayers.lean` (kept, not deleted: their three call sites in `ContinuousCochain.lean` still
+  `rw` with them, and they are the definition's intended unfolding point). `isDiscrete_iff` was
+  left in `ModuleColimit.lean`: moving it would put a third already-landed module into the gate's
+  changed set for no seam benefit.
+
+  Gate work needed for the move: `scripts/port_gate_check.py sigdiff` reported the two lemmas as
+  removed signatures of `ContinuousCochain.lean` (they are this repository's own API, absent from
+  `port-source`). Added a narrow exemption next to the existing private-helper one: a removed
+  signature is skipped when another CFT module declares the same name publicly **with the
+  byte-identical normalised signature** (a verbatim move; destination printed). Reviewer: this is
+  the only gate change in the contribution.
+
+  Results: full `lake build` green (3386 jobs); `bash scripts/port-gate.sh` -> GATE PASS;
+  seamcheck on FiniteLayers / ContinuousCochain / ModuleColimit / FunctorLimit -> `hidden_needs_ours: 0`
+  and `inflationMap_refl` no longer needs `fixedIncl`, so its entry was removed from
+  `dashboard/seam-baseline.json` (shrink-only). Ledger: both definition files now read `tagged`.
+  Note appended to open task `port-profinitecohomology-l01-3-1` so it does not redo `IsDiscrete`.
+
+  2026-09-30 (port-profinitecohomology-l01-3-1, merge-race resolution): that task landed the same
+  two tags independently (from the FunctorLimit side, together with the rest of the
+  continuous-cochain wrapper family). The merge keeps one copy of each tag and one copy of the two
+  `fixedIncl` API lemmas (in FiniteLayers.lean); the ledger records
+  `dashboard/definitions/CFT.ProfiniteCohomology.{IsDiscrete,fixedIncl}.json` were merged keeping
+  both sides' `tried` entries, verdict `tagged`. Nothing left to do here.

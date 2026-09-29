@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.projConst",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] projConst (CFT/ClassFormations/FinitePSylowProjector.lean, right after the def)",
+   "outcome": "seam removed: `projConst_spec` (and `finitePSylowProjector_idem`) no longer need it; their residual `needs` is `['Nat.rawCast']` only (Mathlib convention constant)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams-fp.json CFT.ClassFormations.FinitePSylowProjector — before: projConst_spec needs ['Nat.rawCast','CFT.ClassFormations.projConst']; after: ['Nat.rawCast']"
+  }
+ ],
+ "reason": "Transparent wrapper: a closed-form integer `ordCompl[p] (exp H) * Int.gcdB (p ^ (exp H).factorization p) (ordCompl[p] (exp H))` — no recursion, no proof content, no bundled data; the Bézout `_spec` lemma is exactly its intended unfolding point, so unfolding it at `.implicit` costs nothing.",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-29"
+}

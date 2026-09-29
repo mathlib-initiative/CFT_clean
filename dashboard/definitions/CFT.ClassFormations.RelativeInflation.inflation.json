@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.RelativeInflation.inflation",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] inflation (CFT/ClassFormations/RelativeInflation.lean, right after the def)",
+   "outcome": "seam removed: `CFT.Foundations.injective_tateInflation_two` (InflationRestrictionDegTwo) and `tateInflation_comp_tateδ` (RelativeInflationDelta) no longer list any CFT definition in `needs`; as a side effect the three `erw` of `tateInflation_comp_tateδ` all demote to plain `rw`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams-ir.json CFT.ClassFormations.InflationRestrictionDegTwo CFT.ClassFormations.RelativeInflationDelta CFT.ClassFormations.RelativeInflation — before: injective_tateInflation_two needs ['LinearMap.toAddMonoidHom','CFT.ClassFormations.RelativeInflation.inflation','Nat.rawCast','Rep.quotientToInvariantsFunctor','groupCohomology.infNatTrans','CFT.Foundations.infResComplexHigher']; after: ['LinearMap.toAddMonoidHom','Nat.rawCast','Rep.quotientToInvariantsFunctor','groupCohomology.infNatTrans'] (all Mathlib). Full `lake build` green with the tag."
+  }
+ ],
+ "reason": "Transparent wrapper: `(groupCohomology.infNatTrans (k := ℤ) N n).app M`, one component of a Mathlib natural transformation (its degree-1 identification `inflation_one` is already `rfl`).",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-29"
+}

@@ -203,25 +203,6 @@
    "chainsMapOfCompatiblePair_f_isIso",
    "groupHomologyIsoOfCompatiblePair_trans"
   ],
-  "CFT.Foundations.Induced": [
-   "indFunctor_additive",
-   "indFunctor_map_exact",
-   "instPreservesZeroMorphismsRepIndFunctor",
-   "isInduced_biprod",
-   "isInduced_ihom_ind_right",
-   "isInduced_ihom_of_isInduced_left",
-   "isInduced_of_coprod",
-   "isIso_tateH0Norm_of_isInduced",
-   "isZero_groupCohomology_ind",
-   "isZero_groupCohomology_of_isInduced",
-   "isZero_groupCohomology_res_of_isInduced",
-   "isZero_groupHomology_ind",
-   "isZero_groupHomology_of_isInduced",
-   "isZero_groupHomology_quotientToInvariants_res_ind",
-   "isZero_tateCohomology_of_isInduced",
-   "norm_ind_apply",
-   "of_iso"
-  ],
   "CFT.Foundations.InflationRestriction": [
    "conjCocycleFun_mem",
    "conjCocycle_one",
@@ -345,22 +326,6 @@
    "layerImage_threadSubgroup",
    "quotientProj_comp",
    "quotientProj_refl"
-  ],
-  "CFT.Foundations.Tate": [
-   "instEpiModuleCatTateAlpha0",
-   "natCard_ker_normCoinvariants_eq",
-   "normMk_subtype",
-   "tateAlpha0_naturality",
-   "tateCyclesIsoPosOne_inv_homology\u03c0",
-   "tateCyclesIsoPos_inv_homology\u03c0",
-   "tateH0Norm_comp_tateH0ToTateZero",
-   "tateH0Norm_naturality",
-   "tateH0ToTateZero_comp_tate\u03b4",
-   "tateKer0Iso_hom_subtype",
-   "tateNegOneToH0_comp_tateH0Norm",
-   "tateTyingExactLeft",
-   "tateTyingExactRight",
-   "\u03c0_comp_cokernelTateToNorm0_hom"
   ],
   "CFT.Foundations.TateChangeOfGroup": [
    "tateRes_naturality"
@@ -499,9 +464,6 @@
    "deflation_thirdIso_naturality_profinite",
    "normToInvariants_layer_shift",
    "range_normCoinvariantsToInvariants"
-  ],
-  "CFT.ProfiniteCohomology.FiniteLayers": [
-   "inflationMap_refl"
   ],
   "CFT.ProfiniteCohomology.HomologyConnecting": [
    "tateNegIsoHomology_intertwines_\u03b4"

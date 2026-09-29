@@ -146,6 +146,8 @@ Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) v
 | removed name | downstream files | sites | replacement | TechDebt context |
 |---|---:|---:|---|---|
 | `(continuousCohomology k H n).obj` | 1 | 2 | `continuousCohomology n` | cft's own functor `_root_.continuousCohomology R G n : Action (TopModuleCat R) G ⥤ TopModuleCat R` is retired here in favour of Mathlib's value-level `abbrev continuousCohomology (n) (A : TopRep k G)` (moved upstream by #41144 — Part I §B "a missing import file may be a move"; §C12 on Mathlib keeping it an `abbrev`). This repo's ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already use the Mathlib spelling (port-triviality-l01-1) |
+| `fixedRep` | 1 | 45 | `Rep.quotientToInvariants` | thin abbrev deleted by main commit 79319596f; TechDebt Part I §B "Deleting instead of porting" (added 2026-09-30, task port-profinitecohomology-l01-2) |
+| `CFT.Foundations.cohomology` | 1 | 4 | `groupCohomology` | alias deleted by main commit fefdf4ea5; qualified spelling, the unqualified `cohomology` row's substitution does not fire after a dot (added 2026-09-30, task port-profinitecohomology-l01-2) |
 ## Additions made during the port (each with its TechDebt reference)
 
 Added by task `port-classformations-l01-2` (2026-09-29), all three needed because `scripts/port_gate_check.py sigdiff`
@@ -194,6 +196,7 @@ they are ported: `CFT/Foundations/HMinusTwo.lean`, `CFT/Foundations.lean` (aggre
 
 | removed name | downstream files | sites | replacement | why |
 |---|---:|---:|---|---|
+| `tateδ` | 1 | 24 | `TateCohomology.δ` | TechDebt.md Part III §C4 alias table (line ~2112: `tateδ` → `TateCohomology.δ`, 109 code + 102 doc sites). The thin `noncomputable abbrev tateδ {S} (hS : S.ShortExact) (n : ℤ) := TateCohomology.δ hS n` of `port-source`'s `CFT/Foundations/Tate.lean` was deleted here by the 2026-08-18 "Delete every literal Mathlib duplication; use the upstream names" sweep (commit `79319596f`; `git log -S'abbrev tateδ' --oneline`), which is why `CFT_clean`'s own `CFT/Foundations/TateGroupCohomologyDelta.lean` states `tateδ_comp_isoGroupCohomology` over `TateCohomology.δ`. Same term, no statement change. Added by task `port-classformations-l02-1` for `CFT/ClassFormations/RelativeInflationDelta.lean`. |
 | `AddMonoid.IsTorsion` | 1 | 2 | `IsAddTorsion` | Not a CFT retirement: at the pinned Mathlib `8de4fb72`, `Mathlib/GroupTheory/Torsion.lean:60` reads `@[deprecated (since := "2026-07-01")] alias AddMonoid.IsTorsion := IsAddTorsion`, so the two names are the same predicate and no statement changes. Repointing is forced by `TechDebt.md` Part I §12 / `PORT_STANDARD.md` §3 rule 5 (zero linter warnings in changed files): every use emits a deprecation warning. `CFT_clean` already uses `IsAddTorsion` (`CFT/Foundations/PNilpotent.lean:189`). Added by task `port-duality-l01-1` for `CFT/Duality/PrimaryComponentExtension.lean`. |
 
 *Rows filled in / added by `port-classformations-l01-1` (2026-09-29): `map_hom_congr`, `fixedRep`.

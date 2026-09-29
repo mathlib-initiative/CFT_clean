@@ -98,6 +98,12 @@ the coefficient morphism of the finite-layer inflation. Its source is the
 `G ⧸ V`-representation `A^U` obtained by restriction along the projection
 `G ⧸ V ↠ G ⧸ U`. -/
 -- blueprint.tex profinite-cohom:colim (inclusions `A^U ↪ A^V`)
+-- Transparent wrapper: `Rep.ofHom` of `Submodule.inclusion` on a known submodule inclusion, with
+-- the equivariance a `Prop` side goal.  It hides no construction, choice or limit, so it is
+-- declared `implicit_reducible`; that clears the `ours` seam in
+-- `CFT.ProfiniteCohomology.ContinuousInfResDiagram.inflationMap_comp_res`
+-- (`PORT_STANDARD.md` §3 rule 3, `verdict: tagged` in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def fixedIncl {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
     res (QuotientGroup.map (N := V) U (MonoidHom.id G) (by simpa using h))
       (Rep.quotientToInvariants A U) ⟶

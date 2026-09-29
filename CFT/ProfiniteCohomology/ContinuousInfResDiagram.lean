@@ -278,7 +278,6 @@ theorem layerInfResRawInfl_comp {W V' V : Subgroup G} [V.Normal] [V'.Normal] [W.
 -- and is used exactly through its `rfl` API. The strategy is not circular — it uses only
 -- `groupCohomology.map_comp`/`map_congr`, and the two consumers
 -- (`layerInfResRawInfl_maps_invariants`, `layerInfResRes`) are proved from it, not the reverse.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Invariance content of the layer inflation** (the genuine mathematical
 content of this node): the raw layer inflation `layerInfResRawInfl A U h n`
 carries the `(G/V)/(U/V)`-invariants term into the `(G/V')/(U/V')`-invariants
@@ -567,6 +566,9 @@ now build the two natural transformations of the finite-layer abstract
 inflation–restriction diagram and assemble them into a `ShortComplex` in the
 functor category `J ⥤ ModuleCat k` (`foundations:inf-res`, Prop. 1.29). -/
 
+-- The `Subtype.ext` step below needs `CFT.Foundations.resToInvariantsHigher` to unfold; the tag
+-- that removes this seam is verified but cannot land here (see
+-- dashboard/definitions/CFT.Foundations.resToInvariantsHigher.json, verdict `deferred`).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Zero-composite of `inf` and corestricted `res` in positive degree.** For
 any normal `H ⊴ G'` and `n ≥ 1`,
@@ -679,22 +681,18 @@ noncomputable def layerInfResInf : layerInfResLeft A n U ⟶ layerInfResMid A n 
 theorem layerInfResInf_app (V : LayerInfResIndexCat U) :
     (layerInfResInf A n U).app V = layerInfResInfApp A n U V := rfl
 
--- The square whose corestriction to the invariants term is the naturality of `layerInfResRes`.
--- For `V' ≤ V` (open normal, `≤ U`), the finite-layer inflation `inflationMap`
--- (`= groupCohomology.map` of the quotient tower `G⧸V' ↠ G⧸V`) followed by the restriction `res`
--- (`= groupCohomology.map` of the layer subgroup inclusion `U/V' ↪ G⧸V'`) equals the restriction
--- `res` followed by the raw layer inflation `layerInfResRawInfl`.  Both sides are single
--- `groupCohomology.map`s after `map_comp`; the two group homs agree because `layerInfResRangeMap`
--- factors the tower projection through the subgroup inclusions (`layerInfResRangeMap_coe`), and the
--- coefficient morphisms are both the fixed-submodule inclusion `A^V ↪ A^{V'}`.
+/-- **Restriction commutes with the finite-layer inflation** (underlying,
+non-corestricted form): the square whose corestriction to the invariants term is
+the naturality of `layerInfResRes`.  For `V' ≤ V` (open normal, `≤ U`), the
+finite-layer inflation `inflationMap` (`= groupCohomology.map` of the quotient
+tower `G⧸V' ↠ G⧸V`) followed by the restriction `res` (`= groupCohomology.map`
+of the layer subgroup inclusion `U/V' ↪ G⧸V'`) equals the restriction `res`
+followed by the raw layer inflation `layerInfResRawInfl`.  Both sides are single
+`groupCohomology.map`s after `map_comp`; the two group homs agree because
+`layerInfResRangeMap` factors the tower projection through the subgroup
+inclusions (`layerInfResRangeMap_coe`), and the coefficient morphisms are both
+the fixed-submodule inclusion `A^V ↪ A^{V'}`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — res commutes with inflation
--- The declared seam is the last step: the coefficient comparison is `rfl` only after
--- `CFT.ProfiniteCohomology.fixedIncl` unfolds (see dashboard/definitions/).
--- (The docstring is split so that the marker sits exactly three lines above the
--- `theorem` line, where `dashboard/tools/seamcheck.py` looks for it.)
-set_option backward.isDefEq.respectTransparency false in
-/-- **Restriction commutes with the finite-layer inflation**
-(underlying, non-corestricted form). -/
 theorem inflationMap_comp_res {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     inflationMap (A := A) h n ≫

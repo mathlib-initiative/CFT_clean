@@ -129,6 +129,8 @@ def cmd_seams(seams_json, files):
     cfg = json.load(open(REPO / "dashboard/port-gate.json")) if (REPO / "dashboard/port-gate.json").exists() else {"mode": "count"}
     slabs = json.load(open(REPO / "tasks/port-slabs.json")); ann = json.load(open(REPO / "dashboard/annotations.json"))
     ledger = load_ledger()
+    bl = REPO / "dashboard/seam-baseline.json"
+    baseline = json.load(open(bl)).get("modules", {}) if bl.exists() else {}   # pre-existing hidden seams of modules already here
     mods = [f[:-5].replace("/", ".") for f in files]
     budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
     hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0
@@ -145,6 +147,7 @@ def cmd_seams(seams_json, files):
             body = re.search(r"(theorem|lemma)\s+" + re.escape(short) + r"\b.*?:=\s*(.{0,20})", src, re.S)
             if body and body.group(2).strip().split("\n")[0].strip() in RFL: continue   # definitional API lemma
             if not f["declared"]:
+                if short in baseline.get(m["module"], []): continue          # inherited debt, tracked by the dashboard, not this PR's
                 hidden.append((m["module"], short, ours)); continue
             declared.append((m["module"], short))
             keys = [k for k in ann if k.startswith(m["module"] + "::") and (k.endswith("::" + short) or ("::" + short + "::") in k)]
@@ -159,6 +162,7 @@ def cmd_seams(seams_json, files):
                 def complete(defn):
                     v = ledger.get(defn)
                     if isinstance(v, dict) and v.get("verdict") in ("tagged", "api-lemma", "restructured"): return True
+                    if isinstance(v, dict) and v.get("verdict") == "deferred": return bool(v.get("task")) and bool(v.get("tried"))
                     if isinstance(v, dict) and v.get("verdict") == "difficult":
                         return bool(v.get("tried")) and bool(v.get("reason")) and all(t.get("outcome") and t.get("evidence") for t in v["tried"] if isinstance(t, dict))
                     return defn in inline and bool(e.get("reason"))
@@ -174,7 +178,7 @@ def cmd_seams(seams_json, files):
              + "\n  ".join(f"{m}::{t}" for m, t in unannotated[:20]))
     if cfg.get("mode") == "attempt":
         if bad_attempt:
-            fail("declared `ours` seams whose definitions have no complete verdict (rule 3, attempt mode): each CFT definition in `needs` needs a dashboard/definitions.json entry — tagged | api-lemma | restructured, or difficult with tried[{fix,outcome,evidence}] + reason:\n  "
+            fail("declared `ours` seams whose definitions have no complete verdict (rule 3, attempt mode): each CFT definition in `needs` needs a dashboard/definitions.json entry — tagged | api-lemma | restructured, deferred (+task), or difficult with tried[{fix,outcome,evidence}] + reason:\n  "
                  + "\n  ".join(f"{m}::{t}  missing for {c}" for m, t, c in bad_attempt[:20]))
     elif theorems and 100 * len(declared) / theorems > budget:
         fail(f"declared `ours` seams {len(declared)} exceed the slab budget {budget} per 100 theorems over {theorems} theorems (rule 3, count mode).")

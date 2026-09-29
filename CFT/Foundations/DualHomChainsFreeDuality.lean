@@ -84,9 +84,16 @@ omit [Fintype H] [DecidableEq H] in
 lemma isoStandardComplex_inv_f (n : ℕ) :
     (barComplex.isoStandardComplex k H).inv.f n = (diagonalSuccIsoFree k H n).hom := rfl
 
-/-- **The transported free self-duality is the permutation-module self-duality** (the form
+/- **The transported free self-duality is the permutation-module self-duality** (the form
 consumed by `dualHomChainsXIso_hom_eq_freeTensorHomDuality`):
 `θ_free ≫ (isoStandardComplex.inv.f n)^∨ = diagonalSuccIsoFree⁻¹ ≫ θ_perm`. -/
+/- Declared seam (PORT_STANDARD.md §3 rule 2; `dashboard/annotations.json`, `cause:
+construction`; per-definition verdicts under `dashboard/definitions/`).  The flag must sit above
+the docstring (TechDebt Part I §9 trap 1) and the seam scanner only looks three lines up, so the
+long prose of the docstring is kept verbatim in the block comment above it. -/
+set_option backward.isDefEq.respectTransparency false in
+/-- **The transported free self-duality is the permutation-module self-duality**; the consumer and
+the displayed identity are in the block comment above. -/
 theorem freeDualIso_hom_comp_dual_isoStandardComplex_inv_f (n : ℕ) :
     (freeDualIso (k := k) (G := H) (Fin n → H)).hom
         ≫ (kLinearDualFunctor k H).map ((barComplex.isoStandardComplex k H).inv.f n).op
@@ -94,6 +101,10 @@ theorem freeDualIso_hom_comp_dual_isoStandardComplex_inv_f (n : ℕ) :
   rw [isoStandardComplex_inv_f]
   exact (Iso.eq_inv_comp _).2 (diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual n)
 
+-- Declared seam (PORT_STANDARD.md §3 rule 2; dashboard/annotations.json, `cause: construction`):
+-- the proof needs our own wrapper definition(s) to unfold at default transparency; see the
+-- per-definition verdicts under `dashboard/definitions/` (task port-foundations-p15-seamtags).
+set_option backward.isDefEq.respectTransparency false in
 /-- Unfolding of the degreewise Tate duality equivalence: `φ ↦ x ↦ φ(θ_perm⁻¹(e_{partialProd x}))`
 in Hom form, `dualHomChainsXEquiv B n φ = funOnFinite⁻¹ (freeLiftLEquiv (dSIF⁻¹ ≫ θ⁻¹ ≫ φ))`. -/
 lemma dualHomChainsXEquiv_apply_eq (B : Rep k H) (n : ℕ) (φ : (dualStandardComplex k H).X n ⟶ B) :

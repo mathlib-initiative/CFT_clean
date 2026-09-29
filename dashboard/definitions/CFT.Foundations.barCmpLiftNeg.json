@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.barCmpLiftNeg",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "definition": "CFT.Foundations.barCmpLiftNeg",
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.barCmpLiftNeg` at its definition site (this slab's own module)",
+   "outcome": "landed: the seams that needed it are gone from the slab's seamcheck output (`.lake/seams8.json`)",
+   "evidence": "transparent wrapper: a definitional retyping of `(barCmpLift K).f (Int.negSucc n)` through `kLinearDualFunctor`; full build green (`Build completed successfully`)"
+  }
+ ],
+ "reason": "transparent wrapper tagged in this contribution; the tag is written as a separate `attribute` command so the declaration signature stays byte-identical to `port-source` (rule 5).",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-09-30"
+}

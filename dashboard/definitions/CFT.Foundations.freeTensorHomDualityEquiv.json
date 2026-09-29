@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.freeTensorHomDualityEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "definition": "CFT.Foundations.freeTensorHomDualityEquiv",
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.freeTensorHomDualityEquiv` at its definition site (this slab's own module)",
+   "outcome": "landed: the seams that needed it are gone from the slab's seamcheck output (`.lake/seams8.json`)",
+   "evidence": "transparent wrapper: a `LinearEquiv` composite of `Rep.coinvariantsTensorFreeLEquiv`, `Rep.freeLiftLEquiv` and `Rep.freeDualIso`; full build green (`Build completed successfully`)"
+  }
+ ],
+ "reason": "transparent wrapper tagged in this contribution; the tag is written as a separate `attribute` command so the declaration signature stays byte-identical to `port-source` (rule 5).",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-09-30"
+}

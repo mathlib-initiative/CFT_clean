@@ -1,0 +1,15 @@
+{
+ "definition": "_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpFamily",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "definition": "_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpFamily",
+   "fix": "`@[implicit_reducible]` on the private family behind `barCmpLift` (transparent-wrapper route), or an API read-off lemma for its negative branch",
+   "outcome": "rejected: `barCmpFamily` is an `Int.rec` case split over two explicit component families (`barCmp.f m` / `(barCmpDown H m).1`), i.e. a recursor body rather than a wrapper — tagging it exposes the recursion at `.implicit` transparency instead of an API surface, and the read-off lemma for the negative branch at the seam degree is exactly the statement this theorem proves",
+   "evidence": "CFT/Foundations/SubtypeBarComparison.lean:311-314 (`fun n => Int.rec (fun m => (barCmp H).f m) (fun m => (barCmpDown H m).1) n`, `private noncomputable def`)"
+  }
+ ],
+ "reason": "intrinsic: the seam is the `Int.rec` case split of the two-sided comparison family at the norm seam. Neither a transparency tag (a recursor body, not a wrapper) nor an API lemma (the read-off at this degree is the theorem itself) removes it; the theorem is declared instead.",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-09-30"
+}

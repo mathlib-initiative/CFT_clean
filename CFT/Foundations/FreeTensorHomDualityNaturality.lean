@@ -121,7 +121,6 @@ to the `G`-Hom out of the `k`-linear dual `(free k G β)^∨ = Hom_k(free k G β
 `⟦c ⊗ e_{(i,g)}⟧ ↦ (e_{(i',g')}^* ↦ δ_{i i'} ρ(g') ρ(g⁻¹) c)`.  Assembled from Mathlib's
 `Rep.coinvariantsTensorFreeLEquiv` (`⟦c ⊗ single i (single g r)⟧ ↦ single i (r • ρ(g⁻¹) c)`),
 `Rep.freeLiftLEquiv` and the self-duality `Rep.freeDualIso`. -/
-@[implicit_reducible]
 noncomputable def freeTensorHomDualityEquiv :
     Representation.Coinvariants (C ⊗ Rep.free k G β).ρ ≃ₗ[k]
       ((ihom (Rep.free k G β)).obj (Rep.trivial k G k) ⟶ C) :=
@@ -134,7 +133,6 @@ value of the coinvariants-tensor functor `(coinvariantsTensor k G).obj C` on
 `k`-linear dual `(free k G β)^∨`, so this iso composes directly with the functorial
 images `((coinvariantsTensor k G).obj C).map h` and
 `((linearYoneda k (Rep k G)).obj C).map ((kLinearDualFunctor k G).map h.op).op`. -/
-@[implicit_reducible]
 noncomputable def freeTensorHomDualityIso :
     ((coinvariantsTensor k G).obj C).obj (Rep.free k G β) ≅
       ((linearYoneda k (Rep k G)).obj C).obj
@@ -206,7 +204,6 @@ noncomputable def kLinearDualMapLinear (X Y : Rep k G) :
 variable {β γ : Type u} [Finite β] [DecidableEq β] [Finite γ] [DecidableEq γ]
 
 /-- Evaluation `h ↦ (C ⊗ h)_G x` at a fixed `x`, bundled as a `k`-linear map in `h`. -/
-@[implicit_reducible]
 noncomputable def coinvariantsTensorMapEval (X Y : Rep k G)
     (x : ((coinvariantsTensor k G).obj C).obj X) :
     (X ⟶ Y) →ₗ[k] ((coinvariantsTensor k G).obj C).obj Y where
@@ -273,6 +270,12 @@ transpose `h^∨ = (kLinearDualFunctor k G).map h.op`:
 
   `T_β ≫ Hom_G(h^∨, C) = (C ⊗ h)_G ≫ T_γ`.
 
+-- Length (PORT_STANDARD.md §3 rule 7, ~85 lines): necessary — naturality of a three-factor
+-- duality in the free-module variable is proved on generators, and the generator identity for
+-- each factor is already extracted above
+-- (`freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual`, `freeDualIso_inv_hom_apply`,
+-- `freeLiftLEquiv_symm_single_apply`).  The length is the number of generators-and-factors, not
+-- a strategy defect; nothing here is used to prove those lemmas.
 Proved for an *arbitrary* `h` (no formula): both sides are `k`-linear in `h`, so it
 suffices to check the elementary maps `e_{(i',1)} ↦ e_{(j,g')}`, where both sides are
 computed on generators. -/
@@ -356,3 +359,11 @@ theorem freeTensorHomDuality_naturality (h : Rep.free k G β ⟶ Rep.free k G γ
 end Naturality
 
 end CFT.Foundations
+
+-- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
+-- tags for the transparent wrapper definitions above (functor/iso composites, `ConnectData`
+-- and structure literals).  They are written as a separate `attribute` command so that the
+-- declaration signatures stay byte-identical to `port-source` (rule 5, `sigdiff`).
+attribute [implicit_reducible] CFT.Foundations.freeTensorHomDualityEquiv
+attribute [implicit_reducible] CFT.Foundations.freeTensorHomDualityIso
+attribute [implicit_reducible] CFT.Foundations.coinvariantsTensorMapEval

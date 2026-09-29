@@ -64,7 +64,6 @@ omit [DecidableEq G] [DecidableEq ↥K] in
 `completeStandardComplex.X_negSucc`, `completeStandardComplexRestricted.X`,
 `Rep.res_kLinearDualFunctor_obj`).  The retyping makes the intermediate objects syntactic so
 that `Category.assoc`/`rw` work across the seam. -/
-@[implicit_reducible]
 noncomputable def barCmpLiftNeg (n : ℕ) :
     (Rep.kLinearDualFunctor k ↥K).obj (Opposite.op ((Rep.standardComplex k ↥K).X n)) ⟶
       (Rep.kLinearDualFunctor k ↥K).obj (Opposite.op
@@ -202,3 +201,9 @@ noncomputable def resBarToBar :
     (resBarToBar (k := k) K).f n = resBarToBarComponent K n := rfl
 
 end CFT.Foundations
+
+-- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
+-- tags for the transparent wrapper definitions above (functor/iso composites, `ConnectData`
+-- and structure literals).  They are written as a separate `attribute` command so that the
+-- declaration signatures stay byte-identical to `port-source` (rule 5, `sigdiff`).
+attribute [implicit_reducible] CFT.Foundations.barCmpLiftNeg

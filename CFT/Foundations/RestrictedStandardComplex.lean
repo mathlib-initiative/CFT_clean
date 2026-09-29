@@ -37,7 +37,6 @@ restriction of scalars along `Z[H] -> Z[G]` (functorially, `Rep.resFunctor
 H.subtype`, which is additive so acts on chain complexes).  This is the object
 whose completeness (Lemma 1.19) is established here. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
-@[implicit_reducible]
 noncomputable def restrictedStandardComplex (H : Subgroup G) :
     ChainComplex (Rep k H) ℕ :=
   ((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (Rep.standardComplex k G)

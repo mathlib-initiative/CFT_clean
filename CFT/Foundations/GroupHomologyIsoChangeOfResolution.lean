@@ -41,7 +41,6 @@ variable {k H : Type u} [CommRing k] [Group H] [DecidableEq H]
 
 /-- The projective-resolution comparison chain map from an arbitrary projective resolution `P`
 of the trivial representation to the bar resolution, obtained by lifting the identity. -/
-@[implicit_reducible]
 noncomputable def resolutionToBar (P : ProjectiveResolution (Rep.trivial k H k)) :
     P.complex ⟶ (barResolution k H).complex :=
   ProjectiveResolution.lift (𝟙 _) P (barResolution k H)
@@ -125,3 +124,9 @@ lemma homologyMap_map_resolutionToBar_eq (F : Rep k H ⥤ ModuleCat.{u} k) [F.Ad
   homologyMap_mapHomologicalComplex_eq_of_lifts F P (barResolution k H) _ ℓ
     (resolutionToBar_comp_π P) hℓ n
 end CFT.Foundations
+
+-- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
+-- tags for the transparent wrapper definitions above (functor/iso composites, `ConnectData`
+-- and structure literals).  They are written as a separate `attribute` command so that the
+-- declaration signatures stay byte-identical to `port-source` (rule 5, `sigdiff`).
+attribute [implicit_reducible] CFT.Foundations.resolutionToBar

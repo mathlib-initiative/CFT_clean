@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.barCmpLiftNegOp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "definition": "CFT.Foundations.barCmpLiftNegOp",
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.barCmpLiftNegOp` at its definition site (this slab's own module)",
+   "outcome": "landed: the seams that needed it are gone from the slab's seamcheck output (`.lake/seams8.json`)",
+   "evidence": "transparent wrapper: the `op`-side definitional retyping of the same component; full build green (`Build completed successfully`)"
+  }
+ ],
+ "reason": "transparent wrapper tagged in this contribution; the tag is written as a separate `attribute` command so the declaration signature stays byte-identical to `port-source` (rule 5).",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-09-30"
+}

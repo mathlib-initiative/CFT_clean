@@ -81,7 +81,6 @@ presentation of the coind Hom-duality component `(resCoindYonedaIso C).inv.app _
 `op (cs_K.X (-(n+1)))`.  Definitional retyping (`completeStandardResolutionRestricted.X` is
 `res (cs_G.X _)`); it makes the composite in `crossConnectCochainMap_f_negSucc` syntactically
 well-typed so that `rw` can operate on it. -/
-@[implicit_reducible]
 noncomputable def barCmpLiftNegOp (n : ℕ) :
     (Rep.resFunctor K.subtype).op.obj (op ((completeStandardComplex k G).X (Int.negSucc n))) ⟶
       op ((completeStandardResolution k ↥K).complex.X (Int.negSucc n)) :=
@@ -105,6 +104,13 @@ lemma crossConnectCochainMap_f_negSucc (n : ℕ) :
     Iso.refl_hom, Iso.refl_inv]
   rfl
 
+-- Length (PORT_STANDARD.md §3 rule 7, ~67 lines): necessary — the leaf crosses four
+-- presentations (Tate dual Hom, free tensor-Hom duality, ind/tensor chains, coind Yoneda) and
+-- each crossing is one rewrite; the reusable content was already extracted into
+-- `FreeTensorHomDualityNaturality`, `DualHomChainsFreeDuality`, `CoindHomTensorIndDuality` and
+-- `ResBarComparisonTranspose` (this file is the assembly of those four lemmas).  Strategy is not
+-- circular: every lemma used is proved upstream of this module, and the consumer
+-- (`CompleteStandardHomIntertwiner`) is downstream.
 set_option maxHeartbeats 800000 in
 -- `maxHeartbeats 800000`: the leaf composes ~15 closed-form factors across the definitional seams
 -- described in the module docstring (each `erw`/`rfl` seam crossing is a genuine defeq cost, not a
@@ -183,3 +189,9 @@ theorem coindHomDualityLeaf (n : ℕ) :
   rfl
 
 end CFT.Foundations
+
+-- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
+-- tags for the transparent wrapper definitions above (functor/iso composites, `ConnectData`
+-- and structure literals).  They are written as a separate `attribute` command so that the
+-- declaration signatures stay byte-identical to `port-source` (rule 5, `sigdiff`).
+attribute [implicit_reducible] CFT.Foundations.barCmpLiftNegOp

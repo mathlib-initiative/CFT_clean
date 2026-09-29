@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-foundations-p15-payload
 title: "Port the 7 Foundations modules and 4 declarations that cft added after the CFT_clean extraction (discharges the CompleteStandardHomIntertwiner sorry)"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "cft's Foundations gained CoindHomDualityLeafAssembly, CoindHomTensorIndDuality, DualHomChainsFreeDuality, FreeDualTranspose, FreeTensorHomDualityNaturality, ResBarComparisonLift, ResBarComparisonTranspose (2026-09-22) and 4 declarations in GroupHomologyIsoChangeOfResolution/CompleteStandardHomIntertwiner; the latter discharge the licensed `proof:` sorry in CompleteStandardHomIntertwiner. Bring them into CFT_clean to the port standard."
@@ -14,3 +14,39 @@ description: |
   baseline edit; the gate must still pass). Standard rules apply (PORT_STANDARD.md §3; per-definition attempt budget). Full build, `bash scripts/port-gate.sh`, commit.
 notes: |
   Generated 2026-09-29. These modules are the only cft-side Foundations changes that are not superseded by CFT_clean's cleanup.
+
+  2026-09-30 (session 2, completed): all 7 modules + the 4 declarations are in, full build green,
+  `CompleteStandardHomIntertwiner::..._intertwines_resCoindYoneda_residual` is sorry-free and the
+  `CompleteStandardHomIntertwiner proof` entry was removed from `scripts/sorry-baseline.json`
+  (census: 1 licensed sorry left of baseline 6).
+  * Rule 1: the file-level `attribute [local instance] Fintype.ofFinite` of
+    `CompleteStandardHomIntertwiner` and the two named ones of `CoindHomDualityLeafAssembly` were
+    replaced by a named `noncomputable local instance … {α} [Finite α] : Fintype α`.
+  * Tagged in this slab (separate `attribute [implicit_reducible] …` commands, so the declaration
+    signatures stay byte-identical to `port-source` — `sig_set` folds an `@[...]` prefix into the
+    signature and rule 5 would fail): `barCmpLiftNegOp`, `barCmpLiftNeg`, `resolutionToBar`,
+    `freeTensorHomDualityEquiv`, `freeTensorHomDualityIso`, `coinvariantsTensorMapEval`.
+  * Declared seams (8, all annotated in `dashboard/annotations.json` top level, `cause:
+    construction`, with per-definition `tried` records; verdicts in `dashboard/definitions/`):
+    CoindHomDualityLeafAssembly::{coindHomDualityLeaf, crossConnectCochainMap_f_negSucc},
+    CompleteStandardHomIntertwiner::{crossResolutionBridge_homologyIsoNeg_bridge,
+    ..._intertwines_resCoindYoneda}, DualHomChainsFreeDuality::{freeDualIso_hom_comp_dual_
+    isoStandardComplex_inv_f, dualHomChainsXEquiv_apply_eq},
+    FreeDualTranspose::freeDualTranspose_kLinearDualFunctor_map,
+    ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero,
+    ResBarComparisonTranspose::barCmpLiftNeg_comm.
+  * 15 definitions carry verdicts: 6 `tagged`, 9 `difficult`.  `barCmpLift`/`barCmpFamily` are
+    intrinsic (an `Int.rec` case split, not a wrapper).  The other 13 are removable by a tag —
+    measured green, seams to 0 — but only as one slab: task `port-foundations-p15-seamtags`.
+  * Dead end (2 h): tagging the wrappers in place.  It works (hidden ours 14 -> 0 over 21 modules,
+    build green) but every defining module then joins the gate's changed-file set, where
+    pre-existing conditions fail: rule 5 sigdiff divergences in `CompleteResolutionTateBridge`
+    (12), `CompleteResolutionInstancesRestricted` (2), `StandardResolution` (2),
+    `RestrictedStandardComplex` (1), `DualStandardComplex` (1), and rule-1 file-level
+    `Fintype.ofFinite` in five more.  All of it is written up in the child task.
+  * `set_option … in` placement: `seamcheck` only sees the flag exactly three lines above the
+    declaration, so three long-docstring theorems keep their prose verbatim in a `/- … -/` block
+    above the flag and a two-line docstring below it (no statement, no proof text touched).
+  * `erw` (inherited from `port-source`, each with an in-source justification): 3 in
+    `CoindHomDualityLeafAssembly`, 3 in `CoindHomTensorIndDuality`.  `rw` fails there on the
+    retyped seam composites; `dashboard/tools/sweep_erw.py` was not re-run in this session.

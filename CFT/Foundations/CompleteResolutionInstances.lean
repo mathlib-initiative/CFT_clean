@@ -71,7 +71,6 @@ The seam-exactness facts (`augmentation_epi`, `coaugmentation_mono`) are now
 supplied by `CompleteResolutionSeamExact.lean`.  The remaining field — the
 contracting homotopy (`contractible`) — is deferred to its dedicated open task;
 see the module docstring. -/
-@[implicit_reducible]
 noncomputable def completeStandardResolution : CompleteResolution k H where
   complex := completeStandardComplex k H
   augmentation := completeStandardComplex.augmentation k H

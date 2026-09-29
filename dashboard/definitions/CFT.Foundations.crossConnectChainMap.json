@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.crossConnectChainMap",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "definition": "CFT.Foundations.crossConnectChainMap",
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.crossConnectChainMap` at its definition site (CFT/Foundations/CompleteStandardHomCrossConnectData.lean); it is a transparent wrapper: `HomologicalComplex.reshapeMap (crossResolutionBridge …)` — a reshape relabel",
+   "outcome": "works technically (seam disappears, full build green) but cannot land in this slab: the file carries a pre-existing file-level `attribute [local instance] Fintype.ofFinite` (rule 1) and, once in the changed-file set, its own pre-existing seams need tags in `CompleteResolutionTateBridge.lean`, which is blocked by rule 5; carried over to task `port-foundations-p15-seamtags`",
+   "evidence": "tagged in this worktree (rounds 1-3, 32 wrapper definitions): `lake build` stayed green (`Build completed successfully`, 2938 jobs) and `dashboard/tools/seamcheck.py` over the 21 changed modules went from 14 hidden `ours` to 5 to 0 (`.lake/seams3.json`, `.lake/seams4.json`, `.lake/seams5.json`); the tag was then reverted because the defining module cannot join this slab's changed-file set"
+  }
+ ],
+ "reason": "removable by an `implicit_reducible` tag at the definition site — measured, build-green — but not from inside this slab: the file carries a pre-existing file-level `attribute [local instance] Fintype.ofFinite` (rule 1) and, once in the changed-file set, its own pre-existing seams need tags in `CompleteResolutionTateBridge.lean`, which is blocked by rule 5. The seam is therefore intrinsic to *this* contribution, not to the definition; the tag campaign is task `port-foundations-p15-seamtags`.",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-09-30"
+}

@@ -1,0 +1,70 @@
+schema_version: "1"
+id: port-foundations-p15-seamtags
+title: "Land the measured `implicit_reducible` tag campaign for the complete-standard / Tate wrapper definitions (32 definitions, 21 modules)"
+status: open
+priority: medium
+depends_on: [port-foundations-p15-payload]
+summary: "Tagging 32 transparent wrapper definitions (complete-standard resolution, Tate Hom bridge, ConnectData packagings, cross-group legs) takes the hidden `ours` seams of the 21-module neighbourhood from 14 to 0 with a green full build. Measured in the p15-payload worktree, then reverted: the campaign cannot land module-by-module because each defining module joins the gate's changed-file set and trips a pre-existing rule 1 / rule 5 condition. Land it as one slab."
+description: |
+  Measured (2026-09-30, worktree of task port-foundations-p15-payload; `.lake/seams3..5.json` of that
+  session): tagging the definitions below, in three rounds, kept `lake build` green
+  (`Build completed successfully`, 2938 jobs) and took the changed-file seam count from
+  `hidden ours 14` -> `5` -> `0` over the 21 touched modules, leaving a single declared seam
+  (`ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero`, whose definitions `barCmpLift` /
+  `barCmpFamily` are genuinely not wrappers).
+
+  Definitions to tag (all transparent wrappers: functor images, iso relabels, `ConnectData`
+  packagings, structure literals):
+    CompleteStandardComplex.lean:        completeStandardComplex, completeStandardComplex.coaugmentation
+    CompleteResolutionInstances.lean:    completeStandardResolution
+    CompleteResolutionInstancesRestricted.lean: completeStandardComplexRestricted,
+                                         completeStandardComplexRestricted.augmentation,
+                                         completeStandardComplexRestricted.coaugmentation,
+                                         completeStandardResolutionRestricted
+    CompleteResolutionTateBridge.lean:   inhomogeneousCochainsStandardHomIso, dualHomChainsXEquiv,
+                                         dualHomChainsXIso, dualStandardComplexHomComplex,
+                                         inhomogeneousChainsDualHomIso, completeStandardHomComplex,
+                                         tateComplexStandardXIso, tateComplexStandardHomIso,
+                                         completeStandardHomComplexMap
+    CompleteStandardHomConnectData.lean: csHomConnectData, csHomComplexIso
+    CompleteStandardHomCrossConnectData.lean: crossConnectChainMap, crossConnectCochainMap,
+                                         crossConnectFK, crossConnectMap
+    DualStandardComplex.lean:            dualStandardComplex
+    IhomShortExact.lean:                 ihomPrecomp, ihomShortComplex
+    RestrictedStandardComplex.lean:      restrictedStandardComplex
+    ShapiroNaturalityCoreComplete.lean:  completeStdComparisonOpMapRev, resCompletionRcyInvG,
+                                         crossResolutionBridge
+    StandardResolution.lean:             standardCochain
+    TateCorRestrictedRelabel.lean:       compatiblePairSubEquiv,
+                                         completeStandardComplexRestrictedRelabelIso
+
+  Collateral that the measurement already worked out:
+  * `TateCorRestrictedRelabel.lean:138,158`: the trailing `rfl` after `rw [...]` becomes
+    "No goals to be solved" once the restricted complexes are tagged — delete those two `rfl`s.
+  * Rule 1: `CompleteResolutionInstances`, `CompleteStandardHomConnectData`,
+    `CompleteStandardHomCrossConnectData`, `ShapiroNaturalityCoreComplete`,
+    `TateCorRestrictedRelabel` carry a file-level `attribute [local instance] Fintype.ofFinite`.
+    Replacing it by a named `noncomputable local instance instFintypeOfFinite… {α} [Finite α] :
+    Fintype α := Fintype.ofFinite α` keeps the full build green (measured).
+  * Rule 5 blockers that must be settled before this campaign can pass the gate — these modules'
+    CFT_clean text already differs from `port-source` in declaration signatures, so they fail
+    `port_gate_check.py sigdiff` the moment they are touched at all:
+      CompleteResolutionTateBridge.lean (12), CompleteResolutionInstancesRestricted.lean (2,
+      `[Finite G]` binders from the Route-P refactor), StandardResolution.lean (2),
+      RestrictedStandardComplex.lean (1), DualStandardComplex.lean (1: the pre-existing
+      `@[implicit_reducible]` on `kLinearDualFunctor`, which `sig_set` folds into the signature).
+    Decide per module whether the divergence is intended (then the gate needs a per-file waiver or
+    a retirement-map entry) or a real statement drift to repair.
+  * Write each tag as a separate `attribute [implicit_reducible] <name>` command in the defining
+    module (not as `@[implicit_reducible]` on the declaration line): `sig_set` in
+    `scripts/port_gate_check.py` includes an attribute prefix in the signature string, so the
+    `@[...]` form fails rule 5 on every tagged declaration.
+notes: |
+  Two gate-tooling observations from the same session, worth deciding on before this task runs:
+  (1) `dashboard/tools/seamcheck.py` decides `declared` from `CORE_OPT_RE.search(above)` where
+      `above` is the three lines above the declaration and `CORE_OPT_RE` is compiled without
+      `re.M` — so a correctly placed `set_option … in` (which must sit *above* the docstring,
+      TechDebt Part I §9 trap 1) is only seen when the docstring is exactly two lines, and a
+      tactic-level `set_option … in` is never seen. Long-docstring theorems therefore read as
+      `hidden` however they are marked.
+  (2) `sig_set` (rule 5) treats an added attribute as a changed signature (see above).

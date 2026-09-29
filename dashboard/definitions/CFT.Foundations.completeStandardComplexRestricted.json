@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.completeStandardComplexRestricted",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "definition": "CFT.Foundations.completeStandardComplexRestricted",
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.completeStandardComplexRestricted` at its definition site (CFT/Foundations/CompleteResolutionInstancesRestricted.lean); it is a transparent wrapper: `((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)` — a functor image",
+   "outcome": "works technically (seam disappears, full build green) but cannot land in this slab: its CFT_clean text already differs from `port-source` in 2 signatures (`completeStandardResolutionRestricted` and `free_finite` gained a `[Finite G]` binder in the Route-P refactor), so joining the changed-file set fails rule 5 on pre-existing divergence; carried over to task `port-foundations-p15-seamtags`",
+   "evidence": "tagged in this worktree (rounds 1-3, 32 wrapper definitions): `lake build` stayed green (`Build completed successfully`, 2938 jobs) and `dashboard/tools/seamcheck.py` over the 21 changed modules went from 14 hidden `ours` to 5 to 0 (`.lake/seams3.json`, `.lake/seams4.json`, `.lake/seams5.json`); the tag was then reverted because the defining module cannot join this slab's changed-file set"
+  }
+ ],
+ "reason": "removable by an `implicit_reducible` tag at the definition site — measured, build-green — but not from inside this slab: its CFT_clean text already differs from `port-source` in 2 signatures (`completeStandardResolutionRestricted` and `free_finite` gained a `[Finite G]` binder in the Route-P refactor), so joining the changed-file set fails rule 5 on pre-existing divergence. The seam is therefore intrinsic to *this* contribution, not to the definition; the tag campaign is task `port-foundations-p15-seamtags`.",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-09-30"
+}

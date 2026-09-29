@@ -387,10 +387,7 @@ theorem tateStdHomInv_homologyIsoNeg_eq_chains
   rw [Iso.inv_hom_id_assoc, ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id,
     HomologicalComplex.homologyMap_id, Category.comp_id]
 
--- Naming `crossConnectFK` forces `whnf` on the giant coinduced object `Coind C`.
-set_option backward.isDefEq.respectTransparency false in
-omit [DecidableEq G] [DecidableEq ↥K] in
-/-- **ConnectData collapse + reindex-cancellation bridge (intertwiner Step-5 reduction core).**
+/- **ConnectData collapse + reindex-cancellation bridge (intertwiner Step-5 reduction core).**
 
 The degree-`(-2)` cross-resolution coind Hom-duality bridge `crossResolutionBridge C`,
 post-composed with the target degree-flip reindex `csHomComplexHomologyIsoNeg C 1 (-2)`, equals
@@ -408,7 +405,16 @@ degree-`1` group-homology chains generator duality (`p15-degree-one-anchor-1-4-1
 
 FENCE-clean: `csC(C)` is never unfolded (this bridge is built purely from the `ConnectData`
 packaging + reshape isos, no Shapiro/`homologyCoindIso` route). -/
+/- Declared seam (PORT_STANDARD.md §3 rule 2; `dashboard/annotations.json`, `cause:
+construction`; per-definition verdicts under `dashboard/definitions/`).  The flag must sit above
+the docstring (TechDebt Part I §9 trap 1) and the seam scanner only looks three lines up, so the
+long prose of the docstring is kept verbatim in the block comment above it. -/
+-- Naming `crossConnectFK` forces `whnf` on the giant coinduced object `Coind C`.
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19)
+omit [DecidableEq G] [DecidableEq ↥K] in
+set_option backward.isDefEq.respectTransparency false in
+/-- **ConnectData collapse + reindex-cancellation bridge** (intertwiner Step-5 reduction core);
+statement and proof sketch in the block comment above. -/
 theorem crossResolutionBridge_homologyIsoNeg_bridge (hm : (-2 : ℤ) = -(1 + 1 : ℕ)) :
     HomologicalComplex.homologyMap (crossResolutionBridge (Rep.res K.subtype A)) (-2)
         ≫ (csHomComplexHomologyIsoNeg (Rep.res K.subtype A) 1 (-2) hm).hom
@@ -482,6 +488,19 @@ This is the genuine Hom ↔ tensor-coinvariants duality content bridged by
 `Rep.resIndAdjunction_homEquiv_apply`; deferred to task
 `profinite-cohom-…-3-1-3-2-2`.
 
+-- Length (PORT_STANDARD.md §3 rule 7, > 200 lines — flagged for review): this proof is inherited
+-- from CFT_clean (it was ~490 lines carrying a licensed `sorry`); this port discharges that
+-- `sorry` and adds ~75 lines.  Is the length necessary?  The extraction demanded by rule 7 is
+-- exactly what this task performed: the closed-form comparison (`ResBarComparisonTranspose`),
+-- its identity-covering property (`ResBarComparisonLift`), the homology well-definedness lever
+-- (`GroupHomologyIsoChangeOfResolution`) and the degreewise leaf (`CoindHomDualityLeafAssembly`,
+-- `DualHomChainsFreeDuality`, `FreeTensorHomDualityNaturality`, `FreeDualTranspose`,
+-- `CoindHomTensorIndDuality`) are seven new modules, and what is left here is the chain-level
+-- reduction that names them.  Is a construction wrong?  The residual length is dominated by the
+-- `Fintype`/`DecidableEq` and reshape bookkeeping of `completeStandardHomComplex`; that is the
+-- construction problem tracked as task `port-foundations-p15-seamtags` (the wrapper definitions
+-- it forces us to unfold).  Circular?  No: every lemma invoked lives in a module imported by
+-- this one.
 Stated under `open Classical` so the `DecidableRel (QuotientGroup.rightRel K)` /
 `DecidableEq` instances synthesised in `groupHomology.indIso` are the
 `Classical.propDecidable`-derived ones, matching the classical instances baked
@@ -1037,8 +1056,7 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   simp only [HomologicalComplex.homologyMap_comp]
   rw [homologyMap_map_resolutionToBar_eq _ _ ℓ hℓ]
 
-open scoped Classical in
-/-- **The ℤ Hom ↔ tensor-coinvariants duality intertwiner (item ii).**
+/- **The ℤ Hom ↔ tensor-coinvariants duality intertwiner (item ii).**
 
 The negative-degree reduction `csC = completeStandardHomComplexIsoGroupHomology`
 carries the `Hom`-complex homology to group homology in a way that **intertwines**
@@ -1057,6 +1075,14 @@ Proof (machine-checked lossy reduction): the `csC` coefficient naturality lever
 `f := (indCoindIso C).inv : Coind C ⟶ Ind C` eliminates factor `a`, leaving the
 strictly smaller Hom ↔ tensor duality core `..._residual`.
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19) -/
+/- Declared seam (PORT_STANDARD.md §3 rule 2; `dashboard/annotations.json`, `cause:
+construction`; per-definition verdicts under `dashboard/definitions/`).  The flag must sit above
+the docstring (TechDebt Part I §9 trap 1) and the seam scanner only looks three lines up, so the
+long prose of the docstring is kept verbatim in the block comment above it. -/
+open scoped Classical in
+set_option backward.isDefEq.respectTransparency false in
+/-- **The ℤ Hom ↔ tensor-coinvariants duality intertwiner (item ii)**; statement, consumers and
+proof sketch in the block comment above. -/
 theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda :
     (completeStandardHomComplexIsoGroupHomology
           (Rep.coind K.subtype (Rep.res K.subtype A))).hom

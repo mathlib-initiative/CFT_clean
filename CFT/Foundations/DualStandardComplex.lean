@@ -165,7 +165,6 @@ up ℕ`) and then applying the covariant lift of the contravariant dual functor
 `Rep.kLinearDualFunctor k H`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
-@[implicit_reducible]
 noncomputable def dualStandardComplex : CochainComplex (Rep k H) ℕ :=
   ((kLinearDualFunctor k H).mapHomologicalComplex (ComplexShape.up ℕ)).obj
     ((HomologicalComplex.opFunctor (Rep k H) (ComplexShape.down ℕ)).obj

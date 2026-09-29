@@ -138,6 +138,10 @@ theorem kLinearDualFunctor_map_freeDualTranspose
   rw [LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply,
     toDual_freeDualTranspose_hom_apply]
 
+-- Declared seam (PORT_STANDARD.md §3 rule 2; dashboard/annotations.json, `cause: construction`):
+-- the proof needs our own wrapper definition(s) to unfold at default transparency; see the
+-- per-definition verdicts under `dashboard/definitions/` (task port-foundations-p15-seamtags).
+set_option backward.isDefEq.respectTransparency false in
 /-- **`freeDualTranspose` inverts the transpose.**  For `ℓ : free k G β ⟶ free k G γ`,
 `freeDualTranspose ℓ^∨ = ℓ`. -/
 theorem freeDualTranspose_kLinearDualFunctor_map (ℓ : Rep.free k G β ⟶ Rep.free k G γ) :

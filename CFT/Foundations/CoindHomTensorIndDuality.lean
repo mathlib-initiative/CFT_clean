@@ -211,6 +211,13 @@ lemma tensorIndChain_mk_tmul_single (c : coind K.subtype C) (i : α) (g : G) :
   rfl
 
 
+-- Length (PORT_STANDARD.md §3 rule 7, ~87 lines): necessary — the two sides are the same map in
+-- different presentations (adjunction unit vs. explicit `single` transport) and the proof is a
+-- generator computation (`ext` on the free basis, then `Finsupp` single-by-single).  The
+-- generator read-offs are already factored out as the lemmas above (`resFreeIso_inv_single`,
+-- `tensorIndChain_mk_tmul_single`, `toDual_comp_resFreeIso_inv`); what remains is the
+-- bookkeeping of the quotient representatives, which no general lemma covers.  Not circular (all
+-- inputs are upstream).
 open scoped Classical in
 /-- **The coind Hom-duality agrees with the ind/tensor-coinvariants Shapiro transport** on a
 finite free `G`-module (route step (3b)(iii)).  Both sides send `⟦c ⊗ e_{(i,g)}⟧` to the `K`-map

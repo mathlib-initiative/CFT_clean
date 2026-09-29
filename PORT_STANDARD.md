@@ -53,8 +53,10 @@ Each failing theorem is bucketed by `L`:
 tool, never hand-edited). Most frequent: `Function.Injective`, `Set.Subset`, `Set.range`,
 `Quotient.mk`, `Eq.mpr`, `CategoryTheory.eqToHom`.
 
-Cross-cut: **declared** (the theorem or its file carries a core `set_option … in`, `erw`, or
-`change`) vs **hidden** (no marker).
+Cross-cut: **declared** (the theorem carries a core `set_option … in` marker in its preamble — above
+its docstring and attributes — or inside its proof) vs **hidden** (no marker). `erw` and `change` are
+recorded but do *not* declare a seam: a `change` anywhere in a proof must not launder an unfolding of
+one of our definitions (checker bug found by a worker on 2026-09-30 and fixed the same night).
 
 Cost: ~2 ms per theorem; loading a module dominates (20–60 s, one process per module; a whole
 slab can be checked from one process that imports the slab's aggregate module).

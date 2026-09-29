@@ -192,8 +192,13 @@ notes: |
      minimised needs exactly `[CFT.ProfiniteCohomology.indEquivRes]`.
   2. `InvLimPrimaryFiniteSylow.exists_stabilising_openNormal` (criterion 5): the four
      `have … := rfl` index equations are gone.  `hi1`/`hr` now use `Subgroup.index_eq_card`
-     directly; `e1`/`e2` are `by simp only [hg, Subgroup.index_eq_card]`.  `Subgroup.index` is no
-     longer in the theorem's load-bearing set.  The three-questions comment was re-checked and
+     directly; `e1`/`e2` are `by simp only [hg, Subgroup.index_eq_card]`.  Honest correction to the
+     reviewer's expectation: `Subgroup.index` is STILL in the theorem's measured load-bearing set
+     after the rewrite (`.lake/port-seams.json`: needs = ['upperBounds', 'BddAbove', 'Set.Nonempty',
+     'Subgroup.index', 'Set.range'], unchanged) - it enters through the `sSup (Set.range g)` /
+     `le_csSup` block and the `Eq.mpr` motives of the `rw [← hrel, Nat.factorization_mul …]` steps,
+     not through the deleted `rfl` equations.  The set is pure Mathlib either way, so the seam is
+     upstream and unbudgeted (hidden ours 0); what the change buys is the §C18 defect being gone.  The three-questions comment was re-checked and
      updated (length ~48 tactic lines, same structure, extractions unchanged).
   3. `dashboard/annotations.json` hygiene: the duplicate copies are gone.  The file was resolved to
      `port/cft`'s version during the merge and exactly two entries re-added, root-level only (the

@@ -79,6 +79,7 @@ noncomputable def indTraceCoinv :
     coinvariantsTensorIndHom S.subtype C (Rep.trivial k G k) ≫
     (coinvTensorTrivialIso C).hom
 
+omit [DecidableEq G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Crux: degree-`0` augmentation naturality across the Shapiro coinvariants iso.**
 

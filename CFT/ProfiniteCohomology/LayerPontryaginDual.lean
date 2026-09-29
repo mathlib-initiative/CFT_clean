@@ -73,10 +73,10 @@ theorem ratCircleToRealCircle_injective : Function.Injective ratCircleToRealCirc
 noncomputable def qCircleHom : Multiplicative (AddCircle (1 : ℚ)) →* Circle where
   toFun x := AddCircle.toCircle (ratCircleToRealCircle x.toAdd)
   map_one' := by
-    show AddCircle.toCircle (ratCircleToRealCircle (0 : AddCircle (1 : ℚ))) = 1
+    change AddCircle.toCircle (ratCircleToRealCircle (0 : AddCircle (1 : ℚ))) = 1
     rw [map_zero, toCircle_zero]
   map_mul' a b := by
-    show AddCircle.toCircle (ratCircleToRealCircle (a.toAdd + b.toAdd)) = _
+    change AddCircle.toCircle (ratCircleToRealCircle (a.toAdd + b.toAdd)) = _
     rw [map_add, toCircle_add]
 
 theorem qCircleHom_injective : Function.Injective qCircleHom :=
@@ -104,9 +104,9 @@ noncomputable def characterModuleToPontryaginDualHom :
   map_mul' a b := by
     apply ContinuousMonoidHom.ext
     intro x
-    simp only [ContinuousMonoidHom.mul_apply]
     exact map_mul qCircleHom _ _
 
+omit [Finite M] in
 theorem characterModuleToPontryaginDualHom_injective :
     Function.Injective (characterModuleToPontryaginDualHom M) := by
   intro a b hab
@@ -138,7 +138,7 @@ theorem card_pontryaginDual :
   classical
   rw [Nat.card_congr (pontryaginDualEquivAddChar M)]
   rw [Nat.card_congr (AddChar.circleEquivComplex (α := M)).toEquiv]
-  haveI := Fintype.ofFinite M
+  have := Fintype.ofFinite M
   rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
   exact AddChar.card_eq
 
@@ -268,9 +268,10 @@ re-proof of `CFT.FiniteReciprocity.zrepQuotInvIso` (whose proof body uses no
 finiteness), needed here because `G` is profinite/infinite. -/
 -- blueprint.tex foundations:H-2-ab (profinite remark), (ℤ)^U = ℤ at each layer
 noncomputable def layerRepIso :
-    Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) U.toSubgroup ≅ Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ :=
+    Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) U.toSubgroup
+      ≅ Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ :=
   haveI : Representation.IsTrivial
-      ((Rep.trivial ℤ G ℤ).ρ.comp U.toSubgroup.subtype) := ⟨fun g => by ext x; simp⟩
+      ((Rep.trivial ℤ G ℤ).ρ.comp U.toSubgroup.subtype) := ⟨fun g => by ext; simp⟩
   Rep.mkIso <| Representation.Equiv.mk
     ((LinearEquiv.ofEq _ _
         (Representation.invariants_eq_top
@@ -284,13 +285,14 @@ noncomputable instance instFiniteQuotientOpenNormalSubgroup :
     Finite (G ⧸ U.toSubgroup) :=
   Subgroup.quotient_finite_of_isOpen U.toSubgroup U.toOpenSubgroup.isOpen'
 
+omit [TotallyDisconnectedSpace G] in
 /-- Finiteness of the trivial-quotient layer `H²(G ⧸ U, ℤ)` (finite group,
 f.g. coefficients): `Ĥ²(G ⧸ U, ℤ)` is finite by `CFT.Foundations.finite_tateCohomology`
 and `Ĥ² ≅ H²` (`tateCohomologyIsoGroupCohomology`). -/
 theorem finite_hTwoTrivialLayer :
     Finite (groupCohomology (Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ) 2) := by
   classical
-  letI := Fintype.ofFinite (G ⧸ U.toSubgroup)
+  let := Fintype.ofFinite (G ⧸ U.toSubgroup)
   have : Finite (tateCohomology (Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ) 2) :=
     CFT.Foundations.finite_tateCohomology (Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ) 2
   exact Finite.of_equiv _
@@ -304,11 +306,12 @@ noncomputable def layerCohIso :
       groupCohomology (Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ) 2 :=
   ((groupCohomology.functor ℤ (G ⧸ U.toSubgroup) 2).mapIso (layerRepIso G U)).toLinearEquiv
 
+omit [TotallyDisconnectedSpace G] in
 /-- Finiteness of the finite-layer `H²(ℤ^U)` itself, transported from
 `finite_hTwoTrivialLayer` along `layerCohIso`. -/
 theorem finite_hTwoLayer :
     Finite (groupCohomology (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) U.toSubgroup) 2) := by
-  haveI := finite_hTwoTrivialLayer G U
+  have := finite_hTwoTrivialLayer G U
   exact Finite.of_equiv _ (layerCohIso G U).symm.toEquiv
 
 /-- **Factor 1 of the layer duality (finite-level clause).** The finite-level
@@ -409,6 +412,7 @@ noncomputable def layerPontryaginDualEquiv :
       continuous_toFun := continuous_of_discreteTopology
       continuous_invFun := continuous_of_discreteTopology }
 
+omit [TotallyDisconnectedSpace G] in
 /-- The underlying `MulEquiv` of `layerPontryaginDualEquiv` is definitionally the
 factor chain `layerPontryaginDualMulEquiv`. -/
 @[simp] theorem layerPontryaginDualEquiv_toMulEquiv :
@@ -418,6 +422,7 @@ factor chain `layerPontryaginDualMulEquiv`. -/
     (layerPontryaginDualEquiv G U).toMulEquiv = layerPontryaginDualMulEquiv G U :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Computation lemma for the layer duality.** The applied equivalence
 `layerPontryaginDualMulEquiv G U χ` unwinds, through its four factors, as
 `MulEquiv.multiplicativeAdditive ∘ layerDualAddEquiv.toMultiplicative ∘

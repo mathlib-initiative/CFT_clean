@@ -81,10 +81,12 @@ noncomputable def shiftedInhomogeneousChains : ChainComplex (ModuleCat.{u} k) �
     (fun n => groupHomology.inhomogeneousChains.d A (n + 1))
     (fun n => groupHomology.inhomogeneousChains.d_comp_d A (n + 1))
 
+omit [Finite G] in
 @[simp]
 theorem shiftedInhomogeneousChains_X (n : ℕ) :
     (shiftedInhomogeneousChains A).X n = (groupHomology.inhomogeneousChains A).X (n + 1) := rfl
 
+omit [Finite G] in
 theorem shiftedInhomogeneousChains_d (n : ℕ) :
     (shiftedInhomogeneousChains A).d (n + 1) n = groupHomology.inhomogeneousChains.d A (n + 1) := by
   simp [shiftedInhomogeneousChains]
@@ -134,14 +136,15 @@ private lemma negD_partialProd_transpose (n : ℕ) (x : Fin (n + 1) → G) :
     simp only [Fin.consEquiv, Equiv.coe_fn_mk, Fin.cons_succ, Fin.cons_zero]
     have hcollapse : ∀ g : G,
         (∑ x' : Fin (n + 1) → G, if (fun t => x' t) = x then
-            MonoidAlgebra.single (fun t => g⁻¹ * Fin.partialProd (Fin.cons g x' : Fin (n + 2) → G) t)
+            MonoidAlgebra.single
+              (fun t => g⁻¹ * Fin.partialProd (Fin.cons g x' : Fin (n + 2) → G) t)
               (1 : k) else 0)
           = MonoidAlgebra.single (Fin.insertNth 0 g⁻¹ (Fin.partialProd x)) (1 : k) := by
       intro g
       rw [Finset.sum_ite_eq' Finset.univ x
         (fun x' => MonoidAlgebra.single
           (fun t => g⁻¹ * Fin.partialProd (Fin.cons g x' : Fin (n + 2) → G) t) (1 : k))]
-      simp only [Finset.mem_univ, if_true, hfun]
+      simp only [Finset.mem_univ, ite_true, hfun]
     simp only [hcollapse]
     exact Fintype.sum_bijective (Inv.inv) inv_bijective _ _ (fun g => rfl)
   · -- `contractNth` deletion terms match the `p = j.succ` insertion terms.
@@ -171,25 +174,27 @@ private lemma negD_partialProd_transpose (n : ℕ) (x : Fin (n + 1) → G) :
       Finsupp.finsetSum_apply]
     have hR2 : (∑ τ : G,
           (MonoidAlgebra.single (Fin.insertNth j.succ τ (Fin.partialProd x)) (1 : k)).coeff w)
-        = (if (Fin.removeNth j.succ w : Fin (n + 2) → G) = Fin.partialProd x then (1 : k) else 0) := by
+        = (if (Fin.removeNth j.succ w : Fin (n + 2) → G) = Fin.partialProd x then (1 : k)
+            else 0) := by
       simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply]
       by_cases hw : (Fin.removeNth j.succ w : Fin (n + 2) → G) = Fin.partialProd x
-      · rw [if_pos hw, Finset.sum_eq_single_of_mem (w j.succ) (Finset.mem_univ _)]
-        · rw [if_pos]
+      · rw [ite_eq_left hw, Finset.sum_eq_single_of_mem (w j.succ) (Finset.mem_univ _)]
+        · rw [ite_eq_left]
           rw [← hw, Fin.insertNth_self_removeNth]
         · intro τ _ hτ
-          rw [if_neg]
+          rw [ite_eq_right]
           intro hcon
           exact hτ (by rw [← hcon, Fin.insertNth_apply_same])
-      · rw [if_neg hw, Finset.sum_eq_zero]
+      · rw [ite_eq_right hw, Finset.sum_eq_zero]
         intro τ _
-        rw [if_neg]
+        rw [ite_eq_right]
         intro hcon
         exact hw (by rw [← hcon, Fin.removeNth_insertNth])
     have hL2 : (∑ i2 : Fin (n + 2) → G,
           ((if Fin.contractNth j (· * ·) i2 = x then
               MonoidAlgebra.single (Fin.partialProd i2) (1 : k) else 0).coeff w))
-        = (if (Fin.removeNth j.succ w : Fin (n + 2) → G) = Fin.partialProd x then (1 : k) else 0) := by
+        = (if (Fin.removeNth j.succ w : Fin (n + 2) → G) = Fin.partialProd x then (1 : k)
+            else 0) := by
       have hcontr : ∀ i2 : Fin (n + 2) → G,
           Fin.removeNth j.succ (Fin.partialProd i2)
             = Fin.partialProd (Fin.contractNth j (· * ·) i2) := by
@@ -198,7 +203,7 @@ private lemma negD_partialProd_transpose (n : ℕ) (x : Fin (n + 1) → G) :
         MonoidAlgebra.coeff_zero, Finsupp.coe_zero, Pi.zero_apply, MonoidAlgebra.coeff_single,
         Finsupp.single_apply]
       by_cases hw : (Fin.removeNth j.succ w : Fin (n + 2) → G) = Fin.partialProd x
-      · rw [if_pos hw]
+      · rw [ite_eq_left hw]
         have hw0 : w 0 = 1 := by
           have h0 := congrFun hw 0
           rw [Fin.removeNth_apply, Fin.partialProd_zero,
@@ -215,20 +220,20 @@ private lemma negD_partialProd_transpose (n : ℕ) (x : Fin (n + 1) → G) :
           rw [← hcontr, hpp]
           exact hw
         rw [Finset.sum_eq_single_of_mem i2₀ (Finset.mem_univ _)]
-        · rw [if_pos hcx, if_pos hpp]
+        · rw [ite_eq_left hcx, ite_eq_left hpp]
         · intro i2 _ hne
           by_cases hc : Fin.contractNth j (· * ·) i2 = x
-          · rw [if_pos hc, if_neg]
+          · rw [ite_eq_left hc, ite_eq_right]
             intro hp
             exact hne (hinj (hp.trans hpp.symm))
-          · rw [if_neg hc]
-      · rw [if_neg hw, Finset.sum_eq_zero]
+          · rw [ite_eq_right hc]
+      · rw [ite_eq_right hw, Finset.sum_eq_zero]
         intro i2 _
         by_cases hc : Fin.contractNth j (· * ·) i2 = x
-        · rw [if_pos hc, if_neg]
+        · rw [ite_eq_left hc, ite_eq_right]
           intro hp
           exact hw (by rw [← hp, hcontr, hc])
-        · rw [if_neg hc]
+        · rw [ite_eq_right hc]
     rw [hL2, hR2]
 
 -- BUMP: A.1 — `truncHomTermLEquiv_apply` / `Rep.hom_comm_apply` rewrite through the
@@ -258,7 +263,8 @@ theorem truncHomTermIso_comm (n : ℕ) :
   ext f x
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply]
   -- RHS reduces to `f.hom` applied to `negD` of a single generator.
-  have hR : ((ModuleCat.Hom.hom (truncHomTermIso A n).hom) ((ModuleCat.Hom.hom (truncHomD A n)) f)) x
+  have hR : ((ModuleCat.Hom.hom (truncHomTermIso A n).hom)
+      ((ModuleCat.Hom.hom (truncHomD A n)) f)) x
       = f.hom (negD (n + 2) (MonoidAlgebra.single (Fin.partialProd x) (1 : k))) := by
     change truncHomTermLEquiv A n ((truncHomD A n).hom f) x = _
     rw [truncHomTermLEquiv_apply]
@@ -292,16 +298,16 @@ theorem truncHomTermIso_comm (n : ℕ) :
     congr 1
     · rw [apply_ite f.hom, map_zero]
       by_cases h : (fun t => i t.succ) = x
-      · rw [if_pos h, if_pos h, hFval i, ← Rep.hom_comm_apply]
+      · rw [ite_eq_left h, ite_eq_left h, hFval i, ← Rep.hom_comm_apply]
         congr 1
         rw [Representation.ofMulAction_single]
         rfl
-      · rw [if_neg h, if_neg h]
+      · rw [ite_eq_right h, ite_eq_right h]
     · refine Finset.sum_congr rfl fun j _ => ?_
       rw [Finsupp.smul_apply, Finsupp.single_apply, map_smul, apply_ite f.hom, map_zero]
       by_cases h : Fin.contractNth j (· * ·) i = x
-      · rw [if_pos h, if_pos h, hFval i]
-      · rw [if_neg h, if_neg h]
+      · rw [ite_eq_left h, ite_eq_left h, hFval i]
+      · rw [ite_eq_right h, ite_eq_right h]
   rw [Finset.sum_congr rfl fun i _ => hL i, ← map_sum]
   exact congrArg _ (negD_partialProd_transpose n x)
 
@@ -376,12 +382,12 @@ noncomputable def shiftedSc'Iso (n : ℕ) :
   -- differentials agree after unfolding `ChainComplex.of` (`hf`, `hg`).
   have hf : ((shiftedInhomogeneousChains A).sc' (n + 2) (n + 1) n).f
       = ((groupHomology.inhomogeneousChains A).sc' (n + 3) (n + 2) (n + 1)).f := by
-    show (shiftedInhomogeneousChains A).d (n + 1 + 1) (n + 1)
+    change (shiftedInhomogeneousChains A).d (n + 1 + 1) (n + 1)
       = (groupHomology.inhomogeneousChains A).d (n + 2 + 1) (n + 2)
     rw [shiftedInhomogeneousChains_d, groupHomology.inhomogeneousChains.d_def]
   have hg : ((shiftedInhomogeneousChains A).sc' (n + 2) (n + 1) n).g
       = ((groupHomology.inhomogeneousChains A).sc' (n + 3) (n + 2) (n + 1)).g := by
-    show (shiftedInhomogeneousChains A).d (n + 1) n
+    change (shiftedInhomogeneousChains A).d (n + 1) n
       = (groupHomology.inhomogeneousChains A).d (n + 1 + 1) (n + 1)
     rw [shiftedInhomogeneousChains_d, groupHomology.inhomogeneousChains.d_def]
   exact ShortComplex.isoMk (eqToIso (by rfl)) (eqToIso (by rfl)) (eqToIso (by rfl))
@@ -511,8 +517,10 @@ deflation on inhomogeneous chains `coinf ≫ (N_U)_*` (see `deflShifted_f_eq`). 
 -- shiftedInhomogeneousChains, transported from deflCochain)
 noncomputable def deflShifted :
     shiftedInhomogeneousChains A ⟶ shiftedInhomogeneousChains (Rep.quotientToInvariants A U) :=
-  (truncHomComplexIso A).inv ≫ deflCochain A U ≫ (truncHomComplexIso (Rep.quotientToInvariants A U)).hom
+  (truncHomComplexIso A).inv ≫ deflCochain A U
+    ≫ (truncHomComplexIso (Rep.quotientToInvariants A U)).hom
 
+omit [Finite ↥U] in
 /-- **Chain-agreement lemma** for `deflShifted` (`profinite-cohom:deflation-chain`):
 conjugating `deflShifted A U` back by `truncHomComplexIso` recovers `deflCochain A U`,
 i.e. the transport square
@@ -528,6 +536,7 @@ theorem truncHomComplexIso_hom_deflShifted :
 -- truth in `Deflation.lean` (upstream, imported transitively via
 -- `HomologyDualityTermIso`); reused here rather than redefined.
 
+omit [Finite G] in
 /-- A monoid hom commutes with `Fin.partialProd`:
 `φ (partialProd f i) = partialProd (φ ∘ f) i`.  Combinatorial helper for
 `deflShifted_f_eq` (`profinite-cohom:deflation-chain`): the coordinatewise quotient
@@ -586,11 +595,12 @@ theorem deflShifted_f_eq (m : ℕ) :
   intro z
   apply Subtype.ext
   rw [Finsupp.single_apply]
-  have hRcoe : (↑(if πx = z then (deflCoeff A U).hom a else (0 : (Rep.quotientToInvariants A U).V)) : A.V)
+  have hRcoe : (↑(if πx = z then (deflCoeff A U).hom a
+        else (0 : (Rep.quotientToInvariants A U).V)) : A.V)
       = if πx = z then normEndo A U a else 0 := by
     by_cases hz : πx = z
-    · rw [if_pos hz, if_pos hz]; exact deflCoeff_hom_apply A U a
-    · rw [if_neg hz, if_neg hz]; rfl
+    · rw [ite_eq_left hz, ite_eq_left hz]; exact deflCoeff_hom_apply A U a
+    · rw [ite_eq_right hz, ite_eq_right hz]; rfl
   rw [hRcoe]
   rw [truncHomTermLEquiv_apply, Finsupp.linearEquivFunOnFinite_symm_apply,
     diagonalHomEquiv_apply, deflHomDeg_apply]
@@ -613,11 +623,11 @@ theorem deflShifted_f_eq (m : ℕ) :
     rw [apply_ite (((truncHomTermLEquiv A m).symm (Finsupp.single x a)).hom.toLinearMap),
       map_zero]
     by_cases hg : (fun j => (QuotientGroup.mk (g j) : G ⧸ U)) = Fin.partialProd z
-    · rw [if_pos hg, if_pos hg, Representation.IntertwiningMap.coe_toLinearMap,
+    · rw [ite_eq_left hg, ite_eq_left hg, Representation.IntertwiningMap.coe_toLinearMap,
         truncHomTermLEquiv_symm_apply, diagonalHomEquiv_symm_apply,
         Finsupp.linearEquivFunOnFinite_apply, Finsupp.single_apply, apply_ite (A.ρ (g 0)),
         map_zero]
-    · rw [if_neg hg, if_neg hg]
+    · rw [ite_eq_right hg, ite_eq_right hg]
   rw [Finset.sum_congr rfl (fun g _ => hterm g)]
   -- The map `c ↦ (fun t => c • partialProd x t)` bijects `G` onto the tuples with `Δg = x`.
   set φ : G → (Fin (m + 2) → G) := fun c t => c * Fin.partialProd x t with hφ
@@ -642,7 +652,7 @@ theorem deflShifted_f_eq (m : ℕ) :
       rw [← hx] at hli
       have hlit := congrFun hli t
       simpa [hφ, Pi.smul_apply, smul_eq_mul] using hlit
-    simp only [hFsum, if_neg hxne, ite_self]
+    simp only [hFsum, ite_eq_right hxne, ite_self]
   rw [← Finset.sum_subset (Finset.subset_univ _)
       (fun g _ hg2 => hzero g (Finset.mem_sdiff.mpr ⟨Finset.mem_univ g, hg2⟩))]
   rw [Finset.sum_image (fun c₁ _ c₂ _ h => hφinj h)]
@@ -653,7 +663,7 @@ theorem deflShifted_f_eq (m : ℕ) :
     intro c
     have hdelta : (fun i => ((φ c) i.castSucc)⁻¹ * (φ c) i.succ) = x := by
       funext i
-      show (c * Fin.partialProd x i.castSucc)⁻¹ * (c * Fin.partialProd x i.succ) = x i
+      change (c * Fin.partialProd x i.castSucc)⁻¹ * (c * Fin.partialProd x i.succ) = x i
       have hg : (c * Fin.partialProd x i.castSucc)⁻¹ * (c * Fin.partialProd x i.succ)
           = (Fin.partialProd x i.castSucc)⁻¹ * Fin.partialProd x i.succ := by group
       rw [hg, Fin.partialProd_right_inv]
@@ -664,11 +674,11 @@ theorem deflShifted_f_eq (m : ℕ) :
       simp only [hφ, QuotientGroup.mk'_apply] at hmp ⊢
       rw [QuotientGroup.mk_mul, hmp, ← hπx]
     have hφ0 : (φ c) 0 = c := by simp [hφ, Fin.partialProd_zero]
-    simp only [hFsum, hpi, hdelta, hφ0, if_true]
+    simp only [hFsum, hpi, hdelta, hφ0, ite_true]
   simp only [hFval]
   -- Split on whether `z = πx` (the RHS condition).
   by_cases hz : πx = z
-  · rw [if_pos hz, ← hz]
+  · rw [ite_eq_left hz, ← hz]
     -- Condition holds iff `mk c = 1`, i.e. `c ∈ U`.
     have hcond : ∀ c : G,
         ((fun t => (QuotientGroup.mk c : G ⧸ U) * Fin.partialProd πx t) = Fin.partialProd πx)
@@ -689,10 +699,10 @@ theorem deflShifted_f_eq (m : ℕ) :
     simp only [hstep]
     rw [← Finset.sum_filter, normEndo_apply]
     exact Finset.sum_subtype (Finset.univ.filter (· ∈ U)) (by simp) (fun c => A.ρ c a)
-  · rw [if_neg hz]
+  · rw [ite_eq_right hz]
     apply Finset.sum_eq_zero
     intro c _
-    rw [if_neg]
+    rw [ite_eq_right]
     intro hc
     apply hz
     -- `mk c = 1` (from `t = 0`), then `partialProd πx = partialProd z`, so `πx = z`.
@@ -721,10 +731,10 @@ private lemma deflShifted_chain_sc'_τ₂ (n : ℕ) :
               (groupHomology.chainsMap (QuotientGroup.mk' U) (deflCoeff A U))).τ₂ := by
   simp only [ShortComplex.comp_τ₂, HomologicalComplex.shortComplexFunctor'_map_τ₂]
   unfold shiftedSc'Iso
-  simp only [ShortComplex.isoMk_hom_τ₂, eqToIso.hom, eqToHom_refl, Category.comp_id,
-    Category.id_comp]
+  simp only [ShortComplex.isoMk_hom_τ₂]
   exact deflShifted_f_eq A U (n + 1)
 
+omit [Finite G] in
 /-- Expansion of `(shiftedHomologyIso A n).hom` into its three constituent
 factors, proved by `rfl` (keeps native instances, unlike `dsimp`). -/
 private lemma shiftedHomologyIso_hom' (n : ℕ) :
@@ -759,7 +769,8 @@ private lemma deflShifted_shiftedHomology_eq (n : ℕ) :
   -- defeqs (and the `Iso.trans` unfolding of `shiftedHomologyIso`) all at once.
   have key :
       HomologicalComplex.homologyMap (deflShifted A U) (n + 1)
-        ≫ (((shiftedInhomogeneousChains (Rep.quotientToInvariants A U)).homologyIsoSc' (n + 2) (n + 1) n
+        ≫ (((shiftedInhomogeneousChains (Rep.quotientToInvariants A U)).homologyIsoSc'
+              (n + 2) (n + 1) n
               (ChainComplex.prev ℕ (n + 1)) (ChainComplex.next_nat_succ n)).hom
             ≫ ShortComplex.homologyMap (shiftedSc'Iso (Rep.quotientToInvariants A U) n).hom
             ≫ ((groupHomology.inhomogeneousChains (Rep.quotientToInvariants A U)).homologyIsoSc'
@@ -814,8 +825,7 @@ theorem truncHomToHomology_deflCochain_eq_deflationHomology (n : ℕ) :
         (truncHomHomologyToHomology (Rep.quotientToInvariants A U) n).hom
       = deflationHomology A U (n + 2) := by
   rw [deflationHomology_eq_map, ← deflShifted_shiftedHomology_eq A U n]
-  simp only [truncHomHomologyToHomology, deflShifted, Iso.trans_inv, Iso.trans_hom,
-    Functor.mapIso_inv, Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map,
+  simp only [truncHomHomologyToHomology, deflShifted,
     HomologicalComplex.homologyMap_comp, Category.assoc]
   rfl
 

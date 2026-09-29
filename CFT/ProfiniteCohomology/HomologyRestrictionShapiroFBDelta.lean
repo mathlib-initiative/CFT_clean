@@ -93,7 +93,8 @@ theorem inhomogeneousChainsIso_inv_coeff_naturality {C D : Rep k H} (f : C ⟶ D
     simp only [hα, HomologicalComplex.comp_f, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
       LinearMap.comp_apply, groupHomology.inhomogeneousChainsIso,
       HomologicalComplex.Hom.isoOfComponents_hom_f, NatTrans.mapHomologicalComplex_app_f,
-      Iso.symm_hom, LinearEquiv.toModuleIso_inv, LinearEquiv.ofLinear_symm_toLinearMap]
+      Iso.symm_hom, LinearEquiv.toModuleIso_inv, LinearEquiv.symm_ofLinearMap,
+      LinearEquiv.toLinearMap_ofLinearMap]
     erw [groupHomology.chainsMap_f_single, finsuppToCoinvariantsTensorFree_single,
       finsuppToCoinvariantsTensorFree_single, hmap]
   rw [Iso.comp_inv_eq, Category.assoc, chainNat, ← Category.assoc, Iso.inv_hom_id,

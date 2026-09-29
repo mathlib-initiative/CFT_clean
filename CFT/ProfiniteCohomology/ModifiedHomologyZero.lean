@@ -57,6 +57,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Fintype G]
 /-- The norm kernel `{}_{N_G}A = {a ∈ A | N_G a = 0}` of a `G`-representation
 `A`, i.e. the kernel of `Representation.norm A.ρ`. -/
 -- blueprint.tex profinite-cohom:homology ({}_{N_G}A = ker N_G)
+@[implicit_reducible]
 noncomputable def normKer (A : Rep k G) : Submodule k A.V :=
   LinearMap.ker (Representation.norm A.ρ)
 
@@ -74,6 +75,7 @@ theorem coinvariantsKer_le_normKer (A : Rep k G) :
 kernel modulo the augmentation submodule (viewed inside the norm kernel via
 `coinvariantsKer_le_normKer`). -/
 -- blueprint.tex profinite-cohom:homology (Ĥ₀ = {}_{N_G}A / I_G A)
+@[implicit_reducible]
 noncomputable def modifiedHomologyZero (A : Rep k G) : ModuleCat k :=
   ModuleCat.of k
     (↥(normKer A) ⧸ (Representation.Coinvariants.ker A.ρ).comap (normKer A).subtype)
@@ -84,6 +86,7 @@ incoming map is the chain boundary `d₁₀`; the composite vanishes by
 `Rep.comp_eq_zero`. This is the degree-`(-1)` slice of the Tate complex
 transported along `chainsIso₀`/`cochainsIso₀` (see `tateComplexScNegOneIso`). -/
 -- blueprint.tex profinite-cohom:homology-rk (Θ⁻¹ slice)
+@[implicit_reducible]
 noncomputable def normShortComplex (A : Rep k G) : ShortComplex (ModuleCat k) :=
   ShortComplex.mk (d₁₀ A) A.norm.toModuleCatHom (Rep.comp_eq_zero A)
 
@@ -91,6 +94,7 @@ noncomputable def normShortComplex (A : Rep k G) : ShortComplex (ModuleCat k) :=
 `(tateComplex A).sc' (-2) (-1) 0`, is isomorphic to `normShortComplex A` via
 `chainsIso₁`, `chainsIso₀`, `cochainsIso₀`: the incoming square is `comp_d₁₀_eq`
 and the outgoing square unfolds `Rep.tateNorm`. -/
+@[implicit_reducible]
 noncomputable def tateComplexScNegOneIso (A : Rep k G) :
     (tateComplex A).sc' (-2) (-1) 0 ≅ normShortComplex A :=
   ShortComplex.isoMk (chainsIso₁ A) (chainsIso₀ A) (cochainsIso₀ A)
@@ -105,6 +109,7 @@ noncomputable def tateComplexScNegOneIso (A : Rep k G) :
 Representation.Coinvariants.ker` (`range_d₁₀_eq_coinvariantsKer`) sitting inside
 the norm kernel `ker N_G` coincides with the boundaries
 `range (moduleCatToCycles)`. -/
+@[implicit_reducible]
 noncomputable def modifiedHomologyZeroIsoNormShortComplexH (A : Rep k G) :
     modifiedHomologyZero A ≅ (normShortComplex A).moduleCatLeftHomologyData.H :=
   (Submodule.quotEquivOfEq _ _ (by

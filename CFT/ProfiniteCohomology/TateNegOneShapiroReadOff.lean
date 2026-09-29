@@ -140,19 +140,32 @@ lemma readOff_collapse (B : Rep k ↥H) :
     Category.assoc]
   rfl
 
-set_option maxRecDepth 4000 in
-/-- **Factorization of `fNegNegOne ≫ (dual-bridge singleton)` through `fNegMid`.**
-Composing the degree-`(-1)` comparison component `fNegNegOne` with the negative-bridge
-transpose `(dualHomChainsXEquiv B 0).symm (single default b)` factors, after the
-`↥H`-side self-duality cancellation, through the identity-coset evaluation `fNegMid`
-transported only on the `G` side.
-
-This is the genuinely new module-level cancellation isolated by the parent read-off
-proof: it is the sole step that must bridge the definitional identification
-`(completeStandardComplex k ↥H).X (-1) = (dualStandardComplex k ↥H).X 0` across a
-`≫`-reassociation.  The surrounding read-off (`readOffChainMap_negOne_eval`) is
-machine-checked modulo this lemma. -/
+-- Composing the degree-`(-1)` comparison component `fNegNegOne` with the negative-bridge
+-- transpose `(dualHomChainsXEquiv B 0).symm (single default b)` factors, after the
+-- `↥H`-side self-duality cancellation, through the identity-coset evaluation `fNegMid`
+-- transported only on the `G` side.  This is the genuinely new module-level cancellation
+-- isolated by the parent read-off proof: it is the sole step that must bridge the
+-- definitional identification `(completeStandardComplex k ↥H).X (-1) =
+-- (dualStandardComplex k ↥H).X 0` across a `≫`-reassociation.  The surrounding read-off
+-- (`readOffChainMap_negOne_eval`) is machine-checked modulo this lemma.
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-cor-res (Prop. 1.20)
+-- LONG PROOF (47 lines, of which ~25 are the reduction log below, PORT_STANDARD rule 6): the
+-- length is necessary and already minimal — the tactic script is 9 steps; the two
+-- `Subsingleton.elim` instance normalisations in front of them are what keeps the residual
+-- `↥H`-side self-duality cancellation syntactic (see the log).  Nothing further to extract: this
+-- lemma *is* the extraction of the parent read-off's only reusable step, and the strategy is not
+-- circular (it consumes `fNegNegOne_comp_gen` and `dualHomChainsXEquiv_symm_apply` only).
+-- DECLARED SEAM (PORT_STANDARD rule 2): that identification unfolds
+-- `CFT.Foundations.completeStandardComplex`, whose `@[implicit_reducible]` tag is verified
+-- but blocked on task `port-cup-l01-1-1` (see
+-- dashboard/definitions/CFT.Foundations.completeStandardComplex.json); annotated in
+-- dashboard/annotations.json.  The prose above was this lemma's docstring in `port-source`;
+-- it is a comment here so that the marker can sit where the seam checker reads it (Lean
+-- rejects `set_option … in` between a docstring and its declaration).
+set_option maxRecDepth 4000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- **Factorization of `fNegNegOne ≫ (dual-bridge singleton)` through `fNegMid`**
+(full statement rationale in the comment block above). -/
 lemma fNegNegOne_comp_dualHomChains_symm (B : Rep k ↥H) (b : B.V) :
     CFT.Foundations.fNegNegOne H
         ≫ (CFT.Foundations.dualHomChainsXEquiv B 0).symm (Finsupp.single default b)
@@ -198,6 +211,19 @@ lemma fNegNegOne_comp_dualHomChains_symm (B : Rep k ↥H) (b : B.V) :
 
 -- Performance: measured proof cost ~500 heartbeats (`hygiene-heartbeats-20`);
 -- the former `maxHeartbeats 1600000` override was retired (default budget suffices).
+-- LONG PROOF (110 lines, PORT_STANDARD rule 6).  Is the length necessary?  Yes: the proof is a
+-- single elementwise read-off of the `Res ⊣ Coind` transpose of the explicit comparison map, and
+-- its bulk is the `by_cases g * x 0 ∈ H` computation of both sides at every `g : G` (`hLHSval`,
+-- `hRHSval`) plus the adjunction-naturality bookkeeping — there is no repetition to factor out.
+-- Is there a general lemma to extract?  The one genuinely reusable step, the
+-- `fNegNegOne ≫ (dual-bridge singleton)` cancellation, is already extracted above as
+-- `fNegNegOne_comp_dualHomChains_symm` (the extraction rule 6 asks for; done in `port-source`),
+-- and the adjunction/naturality steps used here (`Rep.resCoindHomEquiv_apply`,
+-- `CFT.Foundations.fNegMid_hom_single_mem/_not_mem`, `diagonalHomEquiv_symm_apply`) are already
+-- API lemmas of the upstream modules.  Is the strategy suboptimal or circular?  No: it is the
+-- shortest available route (transpose once, evaluate pointwise, transport back); the alternative
+-- — comparing chain maps degreewise before transposing — was what forced the divergent
+-- `X (-1) = dualX 0` boundary defeq that the extracted lemma now isolates.
 set_option maxRecDepth 4000 in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree-`(-1)` evaluation-iso reading of the readOff chain map's middle map.**
@@ -386,6 +412,15 @@ lemma readOffChainMap_scNegOne_τ₂ (B : Rep k ↥H) :
   exact readOffChainMap_negOne_eval B
 
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-cor-res (Prop. 1.20) -/
+-- LONG PROOF (79 lines, PORT_STANDARD rule 6).  Is the length necessary?  Yes: it is the
+-- assembly of the degree-`(-1)` read-off out of four already-isolated pieces (`readOff_collapse`,
+-- `presentation_conj_homologyMap`, the two `completeStandardHomScNegOneIso_*_τ₂` component
+-- lemmas) plus the `Submodule.mapQ`/left-homology-data identification of the resulting
+-- `ShortComplex.homologyMap`, and every step is used once.  Is there a general lemma to extract?
+-- The reusable part was already extracted: `presentation_conj_homologyMap` above is the general
+-- presentation-conjugation reduction for an arbitrary chain map, and the τ₂ read-offs are
+-- separate lemmas.  Is the strategy suboptimal or circular?  No: conjugate once, reduce to the
+-- norm short complexes, then compare the two `mapQ`s on representatives — the direct route.
 theorem shapiroNegOne_readOff_core (B : Rep k ↥H) :
     (modifiedHomologyZeroIsoNormShortComplexH B).hom ≫
         (normShortComplex B).moduleCatHomologyIso.inv ≫

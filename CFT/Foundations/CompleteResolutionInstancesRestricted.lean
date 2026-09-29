@@ -70,6 +70,7 @@ H.subtype`) applied to the two-sided complete standard resolution
 
 blueprint.tex `foundations:restr-complete` (Lemma 1.19). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
+@[implicit_reducible]
 noncomputable def completeStandardComplexRestricted : ChainComplex (Rep k ↥H) ℤ :=
   ((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)
 

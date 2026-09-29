@@ -84,7 +84,8 @@ notes: |
     linear equivalence `indEquivResLinearEquiv` (iso relabel). Effect: the unfolding lemma
     `indEquivRes_hom_mk` moved from bucket `ours` to `upstream` (`needs` = [`Rep.mkIso`,
     `Representation.Equiv.mk`], both Mathlib, neither `implicit_reducible` upstream).
-    Verdict recorded in dashboard/definitions.json.
+    Verdict recorded in dashboard/definitions/CFT.ProfiniteCohomology.indEquivRes.json
+    (revised 2026-09-30: the seam is now GONE, not rebucketed - see the revision entry below).
   * Seams removed rather than declared: the source's
     `set_option backward.isDefEq.respectTransparency false in` on
     `coinvariantsTensorFreeFinsupp_apply_gen` and on
@@ -171,3 +172,47 @@ notes: |
     implicit type arguments of `DFunLike.coe` (functor-obj carrier vs `Coinvariants … .ρ`), not in
     the `DecidableEq α` instance as the first session guessed; `set_option pp.explicit true in
     trace_state` is useless here (the goal prints with `⋯` elisions).
+
+  2026-09-30 REVISION session #2 (reviewer `request_changes` on criteria 2 and 5).  All three
+  requested changes made; merged `port/cft` first (the branch had advanced by ~20 commits, incl. the
+  merge-base gate, `dashboard/seam-baseline.json`, the per-definition verdict directory
+  `dashboard/definitions/`, and `mode: attempt`).
+
+  1. `IndAlongEquiv.indEquivRes_hom_mk` (criteria 2 + 5): the reviewer is right - `Rep.mkIso_hom_hom`
+     / `Rep.mkIso_hom_hom_apply` (Mathlib/RepresentationTheory/Rep/Basic.lean) and
+     `Representation.Equiv.toLinearMap_mk'` (Intertwining.lean) exist, so the first session's claim
+     of a Mathlib API gap was false.  The `change` is gone; the proof is now
+     `simp only [indEquivRes]; rw [Rep.mkIso_hom_hom_apply, Representation.Equiv.toLinearMap_mk',
+     LinearEquiv.coe_coe, indEquivResLinearEquiv_apply, indEquivResFwd_mk]` (`LinearEquiv.coe_coe`
+     is needed to strip the `LinearEquiv -> LinearMap` coercion that `toLinearMap_mk'` leaves).
+     Measured effect (`.lake/rev-iae.json`): the declaration is no longer a seam at all - seamcheck
+     reports IndAlongEquiv ok 3 / fail 2 with `indEquivRes_hom_mk` among the OKs - so the annotation
+     `IndAlongEquiv::change::indEquivRes_hom_mk` was DELETED rather than reworded.  The
+     `attribute [implicit_reducible] indEquivRes` tag is kept: without it the same lemma FAILs with
+     minimised needs exactly `[CFT.ProfiniteCohomology.indEquivRes]`.
+  2. `InvLimPrimaryFiniteSylow.exists_stabilising_openNormal` (criterion 5): the four
+     `have … := rfl` index equations are gone.  `hi1`/`hr` now use `Subgroup.index_eq_card`
+     directly; `e1`/`e2` are `by simp only [hg, Subgroup.index_eq_card]`.  `Subgroup.index` is no
+     longer in the theorem's load-bearing set.  The three-questions comment was re-checked and
+     updated (length ~48 tactic lines, same structure, extractions unchanged).
+  3. `dashboard/annotations.json` hygiene: the duplicate copies are gone.  The file was resolved to
+     `port/cft`'s version during the merge and exactly two entries re-added, root-level only (the
+     convention every other port chunk follows and the only place `scripts/port_gate_check.py`
+     reads): the `HomologyRestrictionShapiroMidSES::erw::…` entry, whose `needs` array is now
+     verbatim seamcheck's 12-constant minimised set (the two hand-added constants
+     `Representation.Coinvariants.map` / `MonoidalCategory.tensorRight` were dropped), and the
+     `HomologyRestriction::…types=false::homologyRes_eq_map_unit_indIso` entry (unchanged, plus a
+     sentence on why no CFT definition unfolds).  Verdicts moved out of the legacy
+     `dashboard/definitions.json` into per-definition files
+     `dashboard/definitions/CFT.ProfiniteCohomology.{indEquivRes,indEquivResFwd}.json`
+     (`definitions.json` is back to `port/cft`'s content, so it can never conflict again).
+  4. Reviewer's non-blocking item (`hidden_needs_ours: 1` on IndAlongEquiv) RESOLVED: the culprit was
+     `indEquivResFwd_mk_tmul`, whose uncaptured/truncated needs list contained
+     `CFT.ProfiniteCohomology.indEquivResFwd`.  `indEquivResFwd` is a transparent wrapper (Mathlib's
+     `Representation.Coinvariants.lift` of an explicitly given `TensorProduct.lift`), so it is tagged
+     `attribute [implicit_reducible]` in its defining module; afterwards the module reports
+     `hidden_needs_ours 0` and that lemma's record contains no CFT name (its residual `.implicit`
+     failure is Mathlib's Finsupp/TensorProduct/Coinvariants coercion tower, NOT-CAPTURED).  Verdict:
+     `dashboard/definitions/CFT.ProfiniteCohomology.indEquivResFwd.json`.
+  5. Child task `port-profinitecohomology-l01-4-1` (seamcheck wall clock) is still open and still
+     accurate; its "re-measure the `needs`" instruction is now already done for this session.

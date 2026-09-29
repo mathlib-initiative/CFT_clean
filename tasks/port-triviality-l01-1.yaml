@@ -89,6 +89,13 @@ notes: |
   index" argument was extracted as the new lemma `exists_top_index`; the rest is one-off and
   does not factor further.
 
+  MERGE 2026-09-29: merged `port/cft` into this branch after a merge race. The only conflict was
+  `tasks/sources/retirement_map.json` (two workers appended a new entry at the same list position);
+  resolved by keeping BOTH entries - ours `(continuousCohomology k H n).obj` and port/cft's
+  `fixedRep` -> `Rep.quotientToInvariants`. Nothing else conflicted (`RETIREMENT_MAP.md` and
+  `dashboard/annotations.json` auto-merged; annotation key union verified). Re-verified after the
+  merge: full `lake build` green (3173 jobs), `bash scripts/port-gate.sh` -> GATE PASS.
+
   Remaining seams in these modules involve no `CFT.*` definition, so no marker/annotation is
   required (rule 4). Precisely: `leadFamily_linearIndependent` needs `Finsupp.lapply` and
   `Finsupp.applyAddHom`, and `ihomInvariantsEquiv_naturality` needs

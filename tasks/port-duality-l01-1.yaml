@@ -76,7 +76,10 @@ notes: |
       `AddMonoidHom.nsmul_apply`.
     - Seam: `isCompl_primaryComponent_primeToP` needed `primeToP` to unfold (hidden `ours`).
       Fixed at the definition with the API lemma `mem_primeToP` (`Iff.rfl`) and repointing the two
-      sites; verdict `api-lemma` recorded in `dashboard/definitions.json`. Remaining `needs` in this
+      sites; verdict `api-lemma` recorded in
+      `dashboard/definitions/CFT.Duality.PrimaryComponentExtension.primeToP.json` (moved out of the
+      legacy `dashboard/definitions.json` dict when resolving the merge with `port/cft`, which
+      switched the ledger to one file per definition). Remaining `needs` in this
       module are Mathlib only (`IsCoprime` is the one outside `dashboard/convention.json`; it comes
       from destructuring `Nat.isCoprime_iff_coprime`, Mathlib-grade, left alone).
   * `CFT/Duality/TateNegHomologyIsoSc.lean`
@@ -105,3 +108,10 @@ notes: |
       reads) is the nested `occurrences` object. Irrelevant here (0 declared `ours` seams), but a
       module with a declared `ours` seam will need the key where the gate looks.
   * No `erw` in any of the three modules; no `sorry`/`axiom`; 0 warnings in changed files.
+
+  2026-09-29 session 2 (revision, merge race): merged `port/cft` (ledger split into
+  `dashboard/definitions/<name>.json`). Only conflict was `dashboard/definitions.json`: resolved by
+  keeping `port/cft`'s legacy dict untouched and re-filing this task's single verdict
+  (`CFT.Duality.PrimaryComponentExtension.primeToP`, `api-lemma`) as
+  `dashboard/definitions/CFT.Duality.PrimaryComponentExtension.primeToP.json`. No Lean change; full
+  `lake build` green, `scripts/port-gate.sh` GATE PASS (3 changed files, hidden ours 0).

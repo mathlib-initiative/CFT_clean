@@ -122,3 +122,15 @@ notes: |
   green (2938 jobs) and `scripts/port-gate.sh` → GATE PASS (sorry census 2 licensed / baseline 7,
   rule 1 OK, 0 linter warnings, statements preserved in both files, hidden ours 0,
   declared ours 1).
+
+  2026-09-29 (session 4, merge-race revision 2): `port/cft` advanced to 2a98c88db
+  (worktree_000010 + the port-finitereciprocity re-level merge) and conflicted with this
+  branch in `dashboard/annotations.json`. Merged `port/cft` here and resolved by keeping
+  **both** annotation entries (`CFT.Cup.DiagonalBasis::…::termIso_conj_d_single` from this
+  task and `CFT.ProfiniteCohomology.BilinearColimitDescent::…::bilinDescFun_eq` from
+  port-profinitecohomology-l01-1), in sorted key order.
+  `scripts/port_gate_check.py` auto-merged. No Lean file changed by the merge.
+  Re-verified at the merge commit: full `lake build` green (3131 jobs) and
+  `scripts/port-gate.sh` → GATE PASS (sorry census 3 licensed / baseline 7, rule 1 OK,
+  0 linter warnings, statements preserved in the 2 changed files, seams 23 theorems /
+  hidden ours 0 / declared ours 1, attempt mode).

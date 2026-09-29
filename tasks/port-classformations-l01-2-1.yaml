@@ -77,15 +77,12 @@ notes: |
     lines 1560/1698, `QuotientGroup.instDecidableEqQuotientSubgroupOfDecidablePredMem`); it is now an
     `upstream` seam (Mathlib-only `needs`) and is annotated in dashboard/annotations.json under
     `CFT.Foundations.Induced::backward.isDefEq.respectTransparency=false::isInduced_quotientToCoinvariants_ind`.
-  * Gate infrastructure: `scripts/port_gate_check.py sigdiff` now subtracts signature divergences that are
-    ALREADY on the integration branch (new helper `integration_base()`). Reason: the landed Induced.lean
-    generalised 5 statements inside CFT_clean long before the port (commit c79a71c2e dropped `[Finite G]`
-    from isZero_tateCohomology_ind_{zero,pos,negOne}, isInduced_ihom_ind_right,
-    isZero_groupHomology_quotientToInvariants_res_ind, and weakened `[CommRing k]` to `[Ring k]`), so a
-    seam-cleanup that changes no statement would fail rule 5 on someone else's change. They are printed
-    as `~ …  already divergent on the integration branch`. A genuine new divergence still fails (tested by
-    temporarily adding `[Finite G]` to `isInduced_ind` → PORT GATE FAIL, then reverted).
-    REVIEWER: this is the one change outside the task's remit; check it is not a statement smuggler.
+  * Gate infrastructure: a patch to `scripts/port_gate_check.py sigdiff` (helper `integration_base()`,
+    subtracting already-divergent signatures) was made in session 2 and is WITHDRAWN in revision 3 —
+    see below. Correct model of rule 5: `scripts/port-gate.sh` splits the changed files itself, so a
+    file that already exists on the integration branch is compared against the MERGE BASE and only a
+    genuinely new file is compared against `port-source`. Induced.lean is an old file, hence commit
+    c79a71c2e's pre-port generalisations never enter the comparison and no script change is needed.
   * Result: CFT/Foundations/Induced.lean has 0 hidden `ours` and 0 declared `ours` seams
     (was 17 hidden). `bash scripts/port-gate.sh` → GATE PASS.
 
@@ -109,4 +106,23 @@ notes: |
   * Re-measured: seamcheck CFT.Foundations.Induced → 55 checked, hidden_needs_ours 0
     (16 hidden seams remain, all `upstream_only`). Full `lake build` green (3386 jobs);
     `bash scripts/port-gate.sh` → GATE PASS (1 changed Lean file, rule 5 OK).
+
+  Revision 2026-09-29 #2 (worktree_000027, reviewer request_changes on the gate-script patch only)
+
+  * `scripts/port_gate_check.py` reverted to the integration branch's version
+    (`git checkout port/cft -- scripts/port_gate_check.py`). The premise of the session-2 patch was
+    wrong: `scripts/port-gate.sh` already compares already-landed files (OLDF) with the merge base and
+    only new files (NEWF) with `port-source`, which is what PORT_STANDARD rule 5 prescribes. Verified
+    here: `python3 scripts/port_gate_check.py sigdiff $(git merge-base HEAD port/cft)
+    CFT/Foundations/Induced.lean` → `rule 5 OK`, with the reverted script. The patch was also a
+    one-way relaxation (it exempted declarations from the comparison), so it is not coming back in
+    this form; if a pre-existing-divergence case ever shows up, the right shape is an extra check of
+    the current text against the merge-base text, filed as its own task with a reproducer.
+  * Consequently the wrong rule-5 instruction in `tasks/port-classformations-l01-2-1-1.yaml`
+    (Procedure step 3, "sigdiff port-source CFT/Foundations/Tate.lean … reported but not counted")
+    was rewritten: Tate.lean exists on the integration branch, so it is diffed against the merge base.
+  * `port/cft` merged again (it had advanced by the ProfiniteCohomology l01-7 slab). Conflict only in
+    `scripts/port_gate_check.py`, resolved by taking port/cft's file wholesale;
+    `dashboard/annotations.json` rewritten from port/cft's text plus this task's single entry, so the
+    diff against port/cft is +16 lines and zero reordering. No Lean file changed in this revision.
 

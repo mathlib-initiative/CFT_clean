@@ -29,8 +29,10 @@ description: |
      consumer `CFT.Foundations.isIso_tateH0Norm_of_isInduced` is rewritten accordingly.
   3. Warning (the reason this is a separate task): touching Tate.lean pulls all 2178 lines into the
      gate's changed-file set, so every seam above must be resolved or annotated in one contribution.
-     Check `scripts/port_gate_check.py sigdiff port-source CFT/Foundations/Tate.lean` early: like
-     Induced.lean, the landed file may carry pre-existing signature divergences from `port-source`
-     (those are reported but not counted since port-classformations-l01-2-1; any *new* divergence fails).
+     Rule 5: Tate.lean already exists on the integration branch, so `scripts/port-gate.sh` compares it
+     against the **merge base** (`git merge-base HEAD port/cft`), not against `port-source` — i.e.
+     `python3 scripts/port_gate_check.py sigdiff $(git merge-base HEAD port/cft) CFT/Foundations/Tate.lean`.
+     Every signature in the landed text must still be there; do not compare an already-landed file
+     with `port-source`.
 notes: |
   Filed 2026-09-29 by port-classformations-l01-2-1.

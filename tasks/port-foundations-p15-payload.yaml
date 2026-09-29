@@ -1,0 +1,16 @@
+schema_version: "1"
+id: port-foundations-p15-payload
+title: "Port the 7 Foundations modules and 4 declarations that cft added after the CFT_clean extraction (discharges the CompleteStandardHomIntertwiner sorry)"
+status: open
+priority: high
+depends_on: []
+summary: "cft's Foundations gained CoindHomDualityLeafAssembly, CoindHomTensorIndDuality, DualHomChainsFreeDuality, FreeDualTranspose, FreeTensorHomDualityNaturality, ResBarComparisonLift, ResBarComparisonTranspose (2026-09-22) and 4 declarations in GroupHomologyIsoChangeOfResolution/CompleteStandardHomIntertwiner; the latter discharge the licensed `proof:` sorry in CompleteStandardHomIntertwiner. Bring them into CFT_clean to the port standard."
+description: |
+  Source: `git show port-source:CFT/Foundations/<M>.lean` for the 7 modules; for the 4 declarations diff
+  `git diff prebump-baseline port-source -- CFT/Foundations/GroupHomologyIsoChangeOfResolution.lean CFT/Foundations/CompleteStandardHomIntertwiner.lean`
+  and transplant the new declarations (and the sorry discharge) into this repository's versions of those files, which differ from cft's
+  (cleaned). Add the 7 modules to `CFT/Foundations.lean`. Then `scripts/sorry_check.py --update`-style: the `CompleteStandardHomIntertwiner\tproof`
+  baseline entry disappears when the sorry does — edit `scripts/sorry-baseline.json` to remove exactly that key (this is the one permitted
+  baseline edit; the gate must still pass). Standard rules apply (PORT_STANDARD.md §3; per-definition attempt budget). Full build, `bash scripts/port-gate.sh`, commit.
+notes: |
+  Generated 2026-09-29. These modules are the only cft-side Foundations changes that are not superseded by CFT_clean's cleanup.

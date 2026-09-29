@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# The port gate (PORT_STANDARD.md §3, rules 1-6). Runs in a worktree; exit 1 = not mergeable.
+# Changed files = Lean files under CFT/ that differ from the merge-base with the integration branch.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+LOG=.lake/port-gate-build.log
+TARGET="${PORT_TARGET_BRANCH:-port/cft}"
+BASE="$(git merge-base HEAD "$TARGET" 2>/dev/null || git merge-base HEAD main 2>/dev/null || echo HEAD)"
+mapfile -t CHANGED < <(git diff --name-only "$BASE" -- 'CFT/**/*.lean' CFT.lean | grep '\.lean$' | while read -r f; do [[ -f "$f" ]] && echo "$f"; done)
+echo "== port gate: ${#CHANGED[@]} changed Lean file(s) vs $(git rev-parse --short "$BASE")"
+
+echo "== sorry census"
+python3 scripts/sorry_check.py --check || exit 1
+
+echo "== lake build (full)"
+lake build >"$LOG" 2>&1
+if ! grep -q "Build completed successfully" "$LOG"; then
+  echo "GATE FAIL: build not green"; grep -E "^error" "$LOG" | head -20; exit 1
+fi
+echo "   $(tail -1 "$LOG")"
+
+if [[ ${#CHANGED[@]} -eq 0 ]]; then echo "GATE PASS (no changed Lean files)"; exit 0; fi
+
+echo "== rule 1: file-level options"
+python3 scripts/port_gate_check.py global-options "${CHANGED[@]}" || exit 1
+echo "== rule 5: linter warnings in changed files"
+python3 scripts/port_gate_check.py warnings "$LOG" "${CHANGED[@]}" || exit 1
+echo "== rule 5: statements vs port-source"
+python3 scripts/port_gate_check.py sigdiff port-source "${CHANGED[@]}" || exit 1
+echo "== rules 2-4: seams (proof terms at .implicit transparency)"
+MODS=(); for f in "${CHANGED[@]}"; do m="${f%.lean}"; MODS+=("${m//\//.}"); done
+python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout 1500 --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
+  || { echo "GATE FAIL: seamcheck did not run"; tail -5 .lake/port-seams.log; exit 1; }
+python3 scripts/port_gate_check.py seams .lake/port-seams.json "${CHANGED[@]}" || exit 1
+echo "GATE PASS"

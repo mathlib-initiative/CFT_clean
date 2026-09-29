@@ -1,0 +1,141 @@
+# Alias retirement map: names present in `cft`'s Foundations closure that `CFT_clean` no longer defines
+
+Generated 2026-09-29 from `git grep` over `port-source` (= cft main 79bc17893) vs `CFT_clean` main, replacements mined from `TechDebt.md` (Part I §7, Part III §C3/§C4/§C13). A `?` means: find the replacement yourself — `TechDebt.md` §C3/§C4 tables, then `git log -S'<name>' --oneline` in this repo shows the commit that retired it and its message names the Mathlib replacement. **Statements must be preserved modulo these renames** (`scripts/port_sigdiff.py` applies this map before diffing).
+
+| removed name | downstream files | sites | replacement | TechDebt context |
+|---|---:|---:|---|---|
+| `tateCohomologyFunctor` | 58 | 343 | ? |  |
+| `infTransEquiv` | 35 | 435 | `QuotientGroup.quotientQuotientEquivQuotient` | `QuotientGroup.quotientQuotientEquivQuotient` |
+| `map_hom_congr` | 32 | 84 | ? |  |
+| `tateCohomology` | 30 | 120 | ? |  |
+| `groupHomology_map_hom_congr` | 15 | 31 | ? |  |
+| `cohomology` | 11 | 156 | ? |  |
+| `resFunctor_map_shortExact` | 10 | 32 | ? |  |
+| `restrictedShortComplex_shortExact` | 7 | 104 | ? |  |
+| `H0Iso` | 5 | 18 | `groupCohomology.*` | `groupCohomology.*` |
+| `freeBasis` | 4 | 74 | ? |  |
+| `H1IsoOfIsTrivial` | 4 | 9 | `groupCohomology.*` | `groupCohomology.*` |
+| `shortExact_map_resFunctor` | 4 | 16 | ? |  |
+| `freeDualIso` | 3 | 17 | ? |  |
+| `freeDualTranspose` | 3 | 17 | ? |  |
+| `freeTensorHomDualityEquiv` | 3 | 23 | ? |  |
+| `freeTensorHomDualityIso` | 3 | 10 | ? |  |
+| `kLinearDualFunctor_map_freeDualTranspose` | 3 | 6 | ? |  |
+| `modelCarrierEquiv` | 3 | 23 | `Shrink.{0}, Shrink.mulEquiv, Shrink.linearEquiv` | `Shrink.{0}`, `Shrink.mulEquiv`, `Shrink.linearEquiv` |
+| `ModelGroup` | 3 | 17 | `Shrink.{0}, Shrink.mulEquiv, Shrink.linearEquiv` | `Shrink.{0}`, `Shrink.mulEquiv`, `Shrink.linearEquiv` |
+| `modelMulEquiv` | 3 | 11 | `Shrink.{0}, Shrink.mulEquiv, Shrink.linearEquiv` | `Shrink.{0}`, `Shrink.mulEquiv`, `Shrink.linearEquiv` |
+| `resBarDualComparison` | 3 | 9 | ? |  |
+| `resBarToBar` | 3 | 6 | ? |  |
+| `resBarToBarComponent` | 3 | 10 | ? |  |
+| `resBarToBar_f` | 3 | 3 | ? |  |
+| `toDual_freeBasis_single` | 3 | 8 | ? |  |
+| `barCmpLiftNeg` | 2 | 8 | ? |  |
+| `coindHomDuality_eq_tensorIndTransport` | 2 | 2 | ? |  |
+| `coindHomDualityLeaf` | 2 | 2 | ? |  |
+| `coinvariantsTensor_map_mk_tmul` | 2 | 4 | ? |  |
+| `coinvariantsTensorResProjectiveResolutionIso_inv_f` | 2 | 3 | ? |  |
+| `dualHomChainsXIso_hom_eq_freeTensorHomDuality` | 2 | 3 | ? |  |
+| `freeBasis_apply` | 2 | 9 | ? |  |
+| `freeDualIso_hom_hom_apply` | 2 | 2 | ? |  |
+| `freeDualIso_inv_hom_apply` | 2 | 3 | ? |  |
+| `freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual` | 2 | 6 | ? |  |
+| `freeTensorHomDuality_naturality` | 2 | 2 | ? |  |
+| `homologyMap_map_resolutionToBar_eq` | 2 | 2 | ? |  |
+| `kLinearDualFunctor_map_op_comp` | 2 | 6 | ? |  |
+| `kLinearDualFunctor_map_op_injective_of_iso` | 2 | 2 | ? |  |
+| `kLinearDualFunctor_map_resBarToBarComponent` | 2 | 4 | ? |  |
+| `tensorIndTransport` | 2 | 4 | ? |  |
+| `barCmpLiftNeg_comm` | 1 | 2 | ? |  |
+| `barCmpLiftNegOp` | 1 | 2 | ? |  |
+| `card_modEq_card_fixedPoints` | 1 | 2 | ? |  |
+| `chainComplex_d_negSucc'` | 1 | 3 | ? |  |
+| `chainComplex_d_ofNat'` | 1 | 3 | ? |  |
+| `chainComplex_d_seam'` | 1 | 3 | ? |  |
+| `chainComplex_X_negSucc'` | 1 | 3 | ? |  |
+| `chainComplex_X_ofNat'` | 1 | 3 | ? |  |
+| `cochainComplex` | 1 | 2 | ? |  |
+| `cohomology_def` | 1 | 1 | `cohomology A n = (cochainComplex A).homology n := rfl` | `cohomology A n = (cochainComplex A).homology n := rfl` |
+| `coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm` | 1 | 2 | ? |  |
+| `coinvariantsTensorFreeLEquiv_mk_tmul_single` | 1 | 2 | ? |  |
+| `coinvariantsTensorFreeLEquiv_symm_single` | 1 | 2 | ? |  |
+| `coinvariantsTensorMapEval` | 1 | 2 | ? |  |
+| `completeCoseam_eq_curry'` | 1 | 3 | ? |  |
+| `crossConnectCochainMap_f_negSucc` | 1 | 2 | ? |  |
+| `curry'_comp_pre_app` | 1 | 4 | ? |  |
+| `d_add` | 1 | 2 | ? |  |
+| `dd_complex` | 1 | 8 | ? |  |
+| `diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual` | 1 | 2 | ? |  |
+| `d_sub` | 1 | 2 | ? |  |
+| `dualHomChainsXEquiv_apply_eq` | 1 | 2 | ? |  |
+| `eq_iff_ratios_eq` | 1 | 2 | ? |  |
+| `exists_cochain_lift` | 1 | 3 | ? |  |
+| `exists_cochain_preimage_of_exact` | 1 | 7 | ? |  |
+| `finite_of_fg_of_nsmul_eq_zero` | 1 | 2 | ? |  |
+| `finite_tateComplex_X` | 1 | 2 | ? |  |
+| `freeDualHomEquiv` | 1 | 1 | ? |  |
+| `freeDualIso_hom_comp_dual_isoStandardComplex_inv_f` | 1 | 2 | ? |  |
+| `freeDualTranspose_comp` | 1 | 1 | ? |  |
+| `freeDualTranspose_hom_apply` | 1 | 2 | ? |  |
+| `freeDualTranspose_id` | 1 | 1 | ? |  |
+| `freeDualTranspose_kLinearDualFunctor_map` | 1 | 4 | ? |  |
+| `freeLiftLEquiv_symm_single_apply` | 1 | 3 | ? |  |
+| `freeTensorHomDualityIso_hom_apply` | 1 | 1 | ? |  |
+| `H1Iso` | 1 | 1 | `groupCohomology.*` | `groupCohomology.*` |
+| `H2Iso` | 1 | 1 | `groupCohomology.*` | `groupCohomology.*` |
+| `homologyMap_mapHomologicalComplex_eq_of_lifts` | 1 | 2 | ? |  |
+| `ihomCurryIso_hom_apply` | 1 | 2 | `ihomCurryIso, ihomIndIso, curry_hom_apply` | ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a |
+| `ihomCurryIso_precomp_apply` | 1 | 2 | `ihomCurryIso, ihomIndIso, curry_hom_apply` | ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a |
+| `ihomIndIso` | 1 | 12 | `ihomIndLeftIso B V` | `ihomIndLeftIso B V` (Induced, unchanged) |
+| `ihomIndIso_eq_ihomIndLeftIso` | 1 | 2 | `shiftDownBaseIhomIso_kernelι_compat` | the restated `shiftDownBaseIhomIso_kernelι_compat` |
+| `ihomIndIso_hom_eq` | 1 | 2 | `ihomIndIso` | Unfolding lemma of the deleted `ihomIndIso` composite. |
+| `ihomIndIso_normHom_compat` | 1 | 2 | `ihomIndLeftIso_normHom_compat B V` | `ihomIndLeftIso_normHom_compat B V` |
+| `ihomIndIso_shiftUpHom_compat` | 1 | 2 | `ihomIndLeftIso_shiftUpHom_compat B V` | `ihomIndLeftIso_shiftUpHom_compat B V` |
+| `ihomTensorIso` | 1 | 5 | `(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z, ihomIndIso` | `(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z`, a composite |
+| `infResH1` | 1 | 6 | ? |  |
+| `infResH1_exact` | 1 | 3 | ? |  |
+| `infResH1_mono` | 1 | 5 | ? |  |
+| `instTorsionFreeAugmentationIdealV` | 1 | 1 | `Module.IsTorsionFree k (augmentationIdeal k G).V, Free, inferInstance, [CommRing k] [IsDomain k], toIntModule, letI := (augmentationIdeal ℤ G).hV2` | Mathlib derives `Module.IsTorsionFree k (augmentationIdeal k G).V` over any domain from the new `Fre |
+| `isIso_groupCohomology_map_of_mulEquiv` | 1 | 1 | ? |  |
+| `isoStandardComplex_inv_f` | 1 | 2 | ? |  |
+| `kLinearDualFunctor_map_eq_pre_app` | 1 | 4 | ? |  |
+| `kLinearDualFunctor_map_op_injective` | 1 | 4 | ? |  |
+| `kLinearDualMapLinear` | 1 | 2 | ? |  |
+| `mk_coe_mul_rep` | 1 | 2 | ? |  |
+| `preservesFiniteColimits_resFunctor` | 1 | 1 | `Rep.instPreservesColimitsResFunctor` | Mathlib `Rep.instPreservesColimitsResFunctor` |
+| `preservesFiniteLimits_resFunctor` | 1 | 1 | `Rep.instPreservesLimitsResFunctor, PreservesLimits.preservesFiniteLimits` | Mathlib `Rep.instPreservesLimitsResFunctor` (finite limits via `PreservesLimits.preservesFiniteLimit |
+| `quotient_liftOn_eq_out` | 1 | 2 | ? |  |
+| `resBarDualComparison_comm` | 1 | 2 | ? |  |
+| `resBarToBarComponent_comm` | 1 | 2 | ? |  |
+| `res_curry'` | 1 | 2 | ? |  |
+| `resFreeIso_inv_single` | 1 | 2 | ? |  |
+| `res_kLinearDualFunctor_map` | 1 | 1 | ? |  |
+| `res_kLinearDualFunctor_obj` | 1 | 1 | ? |  |
+| `tensorIndChain_mk_tmul_single` | 1 | 2 | ? |  |
+| `tensorZDualAugmentationIdeal_iso` | 1 | 1 | `tensorDualAugmentationIdealIso` | `tensorDualAugmentationIdealIso` |
+| `tensorZDualNormQuotient_iso` | 1 | 1 | `tensorDualNormQuotientIso` | `tensorDualNormQuotientIso` |
+| `toDual_comp_freeLiftLEquiv_symm_single` | 1 | 2 | ? |  |
+| `toDual_comp_resFreeIso_inv` | 1 | 2 | ? |  |
+| `toDual_freeDualTranspose_hom_apply` | 1 | 3 | ? |  |
+| `toDual_symm_apply` | 1 | 4 | ? |  |
+| `toDual_toDualEquiv_symm_apply` | 1 | 3 | ? |  |
+| `ZDual` | 1 | 8 | `pre` | A second name for one spelling of the dual (Part I §1.16). Statements spell the object out, or go th |
+| `zdualAugmentationHom_eq_normElementHom` | 1 | 2 | `dual_augmentationHom_eq_normElementHom, pre_augmentationHom_comp_dualLeftRegularIso_hom` | `dual_augmentationHom_eq_normElementHom` (+ square form `pre_augmentationHom_comp_dualLeftRegularIso |
+| `zdualAugmentationIdeal_iso` | 1 | 1 | `dualAugmentationIdealIso, pre_kernelι_comp_dualAugmentationIdealIso_hom` | `dualAugmentationIdealIso` (+ `pre_kernelι_comp_dualAugmentationIdealIso_hom`) |
+| `zdualAugmentation_shortExact` | 1 | 2 | `kLinearDual_augmentation_shortExact, V = k, pre_augmentation_shortExact, V` | `kLinearDual_augmentation_shortExact` (`V = k`) / `pre_augmentation_shortExact` (any `V`) |
+| `zdualAugmentation_shortExact_generic` | 1 | 2 | `kLinearDual_augmentation_shortExact` | `kLinearDual_augmentation_shortExact` |
+| `zdualLeftRegular_iso` | 1 | 33 | `dualLeftRegularIso` | `dualLeftRegularIso` |
+| `zdualLeftRegular_iso_hom_apply` | 1 | 5 | `dualLeftRegularIso_hom_apply_coeff` | `dualLeftRegularIso_hom_apply_coeff` |
+| `zdualLeftRegular_iso_hom_augmentation` | 1 | 2 | `dualLeftRegularIso_hom_augmentation` | `dualLeftRegularIso_hom_augmentation` |
+| `zdualLeftRegular_iso_inv_hom_apply` | 1 | 2 | `dualLeftRegularIso_inv_hom_apply, leftRegularDualEquiv_apply` | `dualLeftRegularIso_inv_hom_apply` + `leftRegularDualEquiv_apply` |
+| `zdualNormElementHom_eq_augmentationHom` | 1 | 2 | `dual_normElementHom_eq_augmentationHom, pre_normElementHom_comp_dualUnitIso_hom` | `dual_normElementHom_eq_augmentationHom` (+ `pre_normElementHom_comp_dualUnitIso_hom`) |
+| `zdualNormQuotient_iso` | 1 | 1 | `dualNormQuotientIso, dualNormQuotientIso_hom_comp_kernelι` | `dualNormQuotientIso` (+ `dualNormQuotientIso_hom_comp_kernelι`) |
+| `zdualNorm_shortExact` | 1 | 2 | `kLinearDual_norm_shortExact, pre_norm_shortExact` | `kLinearDual_norm_shortExact` / `pre_norm_shortExact` |
+| `zdualNorm_shortExact_aux` | 1 | 2 | `kLinearDual_norm_shortExact` | `kLinearDual_norm_shortExact` |
+| `zdual_shortExact_of_forgetSplitting` | 1 | 3 | `kLinearDual_shortExact_of_forgetSplitting` | `kLinearDual_shortExact_of_forgetSplitting` |
+| `zdualTensorIhom_iso` | 1 | 3 | `ihomTrivialTensorFiniteFree_iso` | `ihomTrivialTensorFiniteFree_iso` |
+| `zdualTensorIhom_iso_hom_hom_toLinearMap` | 1 | 2 | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` | `ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap` |
+| `zdualUnit_iso` | 1 | 15 | `dualUnitIso, dualUnitIso_hom_hom_apply` | `dualUnitIso` (+ `dualUnitIso_hom_hom_apply`) |
+
+## Removed names with no downstream code reference
+
+`baked`, `curry'_`, `free_`, `les_exact_at_X`, `resBarToBar_comp_`, `resBarToBarComponent_zero_comp_`, `resolutionToBar_comp_`

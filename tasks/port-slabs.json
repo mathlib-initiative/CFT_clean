@@ -1,0 +1,5452 @@
+{
+ "CFT.ClassFormations.AxiomsSubstrate": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-1"
+ },
+ "CFT.ClassFormations.DeflationChainsTerm": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-1"
+ },
+ "CFT.ClassFormations.EquivariantTorsionFreeSES": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-1"
+ },
+ "CFT.ClassFormations.LevelCompact": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-1"
+ },
+ "CFT.ClassFormations.PontryaginSeparation": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-1"
+ },
+ "CFT.ClassFormations.ProfiniteInverseLimit": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-1"
+ },
+ "CFT.ClassFormations.ProfinitePSylow": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-2"
+ },
+ "CFT.ClassFormations.ProfiniteSurjectionSection": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-2"
+ },
+ "CFT.ClassFormations.ReciprocityLayerTransport": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-2"
+ },
+ "CFT.ClassFormations.RelativeInflation": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-2"
+ },
+ "CFT.ClassFormations.RelativeTNCoeffId": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-2"
+ },
+ "CFT.ClassFormations.RelativeTNCoinduced": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-2"
+ },
+ "CFT.ClassFormations.SnakeInputDeltaContinuity": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-classformations-l01-3"
+ },
+ "CFT.Cup.Basic": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-cup-l01-1"
+ },
+ "CFT.Cup.DiagonalBasis": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-cup-l01-1"
+ },
+ "CFT.Cyclic.Augmentation": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-cyclic-l01-1"
+ },
+ "CFT.Cyclic.Herbrand": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-cyclic-l01-1"
+ },
+ "CFT.Duality.HomRep": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-duality-l01-1"
+ },
+ "CFT.Duality.PrimaryComponentExtension": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-duality-l01-1"
+ },
+ "CFT.Duality.TateNegHomologyIsoSc": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-duality-l01-1"
+ },
+ "CFT.FiniteReciprocity.NakayamaMap": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-finitereciprocity-l01-1"
+ },
+ "CFT.Foundations.FreeTensorHomDualityNaturality": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-foundations-l01-1"
+ },
+ "CFT.Foundations.LowDegree": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-foundations-l01-1"
+ },
+ "CFT.ProfiniteCohomology.Abelianization": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-1"
+ },
+ "CFT.ProfiniteCohomology.AdditiveColimitDescent": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-1"
+ },
+ "CFT.ProfiniteCohomology.BilinearColimitDescent": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-1"
+ },
+ "CFT.ProfiniteCohomology.CharacterDual": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-1"
+ },
+ "CFT.ProfiniteCohomology.ClosedSubgroupCofinal": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-1"
+ },
+ "CFT.ProfiniteCohomology.CompactBoundedExponent": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousCohomologyBasic": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-2"
+ },
+ "CFT.ProfiniteCohomology.ContinuousCohomologyTransport": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-2"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDiagram": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-2"
+ },
+ "CFT.ProfiniteCohomology.DiscreteContinuousComparison": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-2"
+ },
+ "CFT.ProfiniteCohomology.DiscreteContinuousMap": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-2"
+ },
+ "CFT.ProfiniteCohomology.DiscreteHomology": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-2"
+ },
+ "CFT.ProfiniteCohomology.FilteredColimitExact": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-3"
+ },
+ "CFT.ProfiniteCohomology.FunctorLimit": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-3"
+ },
+ "CFT.ProfiniteCohomology.HomologyBarResolutionBridge": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-3"
+ },
+ "CFT.ProfiniteCohomology.HomologyDualityTermIso": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-3"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoBaseNormalForm": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-3"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyDeflationBase": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-3"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestriction": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-4"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-4"
+ },
+ "CFT.ProfiniteCohomology.IndAlongEquiv": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-4"
+ },
+ "CFT.ProfiniteCohomology.IndComp": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-4"
+ },
+ "CFT.ProfiniteCohomology.InvLimPrimaryFiniteSylow": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-4"
+ },
+ "CFT.ProfiniteCohomology.LiftHomotopyAcyclic": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-4"
+ },
+ "CFT.ProfiniteCohomology.ModuleColimit": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-5"
+ },
+ "CFT.ProfiniteCohomology.NestedInvariants": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-5"
+ },
+ "CFT.ProfiniteCohomology.NormSnake": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-5"
+ },
+ "CFT.ProfiniteCohomology.PadicKrull": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-5"
+ },
+ "CFT.ProfiniteCohomology.PadicUnitAbsorption": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-5"
+ },
+ "CFT.ProfiniteCohomology.ProfiniteQuotientSection": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-5"
+ },
+ "CFT.ProfiniteCohomology.QuotientCoinvariantsInd": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-6"
+ },
+ "CFT.ProfiniteCohomology.QuotientRelabel": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-6"
+ },
+ "CFT.ProfiniteCohomology.RepForgetExact": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-6"
+ },
+ "CFT.ProfiniteCohomology.RestrictedBarResolution": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-6"
+ },
+ "CFT.ProfiniteCohomology.TateCohomologyZeroCoind": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-6"
+ },
+ "CFT.ProfiniteCohomology.TateLimitExact": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-6"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneCounit": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-7"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneShapiro": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-7"
+ },
+ "CFT.ProfiniteCohomology.TateShapiroNegDeltaRHS": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-7"
+ },
+ "CFT.ProfiniteCohomology.TateShapiroNegDesc": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-7"
+ },
+ "CFT.ProfiniteCohomology.UniversalNorms": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecohomology-l01-7"
+ },
+ "CFT.ProfiniteCup.ContinuousDelta": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-profinitecup-l01-1"
+ },
+ "CFT.Triviality.Basic": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-triviality-l01-1"
+ },
+ "CFT.Triviality.IhomInvariants": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-triviality-l01-1"
+ },
+ "CFT.Triviality.SubmoduleFreePID": {
+  "slab": 1,
+  "budget": 10,
+  "chunk": "port-triviality-l01-1"
+ },
+ "CFT.ClassFormations.Axioms": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-classformations-l02-1"
+ },
+ "CFT.ClassFormations.CompactPSylowLift": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-classformations-l02-1"
+ },
+ "CFT.ClassFormations.FinitePSylowProjector": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-classformations-l02-1"
+ },
+ "CFT.ClassFormations.InflationRestrictionDegTwo": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-classformations-l02-1"
+ },
+ "CFT.ClassFormations.ProfinitePSylowMap": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-classformations-l02-1"
+ },
+ "CFT.ClassFormations.RelativeInflationDelta": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-classformations-l02-1"
+ },
+ "CFT.ClassFormations.RelativeTNSyzygy": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-classformations-l02-2"
+ },
+ "CFT.ClassFormations.UniversalNorms": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-classformations-l02-2"
+ },
+ "CFT.Cup.DiagonalDifferential": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-cup-l02-1"
+ },
+ "CFT.Cup.DiagonalDifferentialPos": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-cup-l02-1"
+ },
+ "CFT.Cup.DiagonalDifferentialSeam": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-cup-l02-1"
+ },
+ "CFT.Cup.DiagonalPlusMinus": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-cup-l02-1"
+ },
+ "CFT.Cup.Properties": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-cup-l02-1"
+ },
+ "CFT.Cup.TateExplicitHomog": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-cup-l02-1"
+ },
+ "CFT.Cup.TateNegOneExt": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-cup-l02-2"
+ },
+ "CFT.Duality.PrimeToPTorsionVanish": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-duality-l02-1"
+ },
+ "CFT.Duality.TorsionTensorPadic": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-duality-l02-1"
+ },
+ "CFT.FiniteReciprocity.Reciprocity": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-finitereciprocity-l02-1"
+ },
+ "CFT.Foundations.CoindHomTensorIndDuality": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-foundations-l02-1"
+ },
+ "CFT.Foundations.DualHomChainsFreeDuality": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-foundations-l02-1"
+ },
+ "CFT.Foundations.FreeDualTranspose": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-foundations-l02-1"
+ },
+ "CFT.ProfiniteCohomology.ClosedSubgroupTransport": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-1"
+ },
+ "CFT.ProfiniteCohomology.ColimitBridge": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-1"
+ },
+ "CFT.ProfiniteCohomology.CompactTateLimitExact": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousCohomologyTransportInf": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousDimensionShift": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResErrorLayer": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-2"
+ },
+ "CFT.ProfiniteCohomology.DeflationHomologyRelabel": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-2"
+ },
+ "CFT.ProfiniteCohomology.DiscreteHomogeneousCochains": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-2"
+ },
+ "CFT.ProfiniteCohomology.FiniteGroupCohomologyColimit": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-2"
+ },
+ "CFT.ProfiniteCohomology.HomologyCochainColimit": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-2"
+ },
+ "CFT.ProfiniteCohomology.HomologyDuality": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-2"
+ },
+ "CFT.ProfiniteCohomology.HomologyDualityChainIso": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-3"
+ },
+ "CFT.ProfiniteCohomology.HomologyDualityFunctor": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-3"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-3"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-3"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroFBDelta": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-3"
+ },
+ "CFT.ProfiniteCohomology.LayerPontryaginDual": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-3"
+ },
+ "CFT.ProfiniteCohomology.NormSnakeDeflation": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-4"
+ },
+ "CFT.ProfiniteCohomology.NormSnakeInputHomNegOne": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-4"
+ },
+ "CFT.ProfiniteCohomology.NormSnakeSeamMorphism": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-4"
+ },
+ "CFT.ProfiniteCohomology.TateCohomologyZeroRes": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-4"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneCounitShapiroInverse": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-4"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneShapiroCrux": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-4"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-5"
+ },
+ "CFT.ProfiniteCohomology.TateNormSnakeMorphism": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-profinitecohomology-l02-5"
+ },
+ "CFT.Triviality.PElementary": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-triviality-l02-1"
+ },
+ "CFT.Triviality.SubmoduleFree": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-triviality-l02-1"
+ },
+ "CFT.Triviality.TwoOutOfThreeGeneral": {
+  "slab": 2,
+  "budget": 8,
+  "chunk": "port-triviality-l02-1"
+ },
+ "CFT.ClassFormations.FiniteLayerDeflation": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l03-1"
+ },
+ "CFT.ClassFormations.FiniteLayerPontryaginBridge": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l03-1"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTatePontryagin": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l03-1"
+ },
+ "CFT.ClassFormations.FiniteSyzygy": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l03-1"
+ },
+ "CFT.ClassFormations.InvariantsCompact": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l03-1"
+ },
+ "CFT.ClassFormations.ProfinitePSylowRetraction": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l03-1"
+ },
+ "CFT.ClassFormations.RestrictionLayerSubstrate": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l03-2"
+ },
+ "CFT.ClassFormations.TateLESLimitExact": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l03-2"
+ },
+ "CFT.ClassFormations.TorsionCharacterPontryaginBridge": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l03-2"
+ },
+ "CFT.ClassFormations.WholeGroupLayers": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l03-2"
+ },
+ "CFT.Cup.DiagonalMixedLHS": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-cup-l03-1"
+ },
+ "CFT.Cup.TateComparison": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-cup-l03-1"
+ },
+ "CFT.Duality.AlgDualPontryagin": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-duality-l03-1"
+ },
+ "CFT.FiniteReciprocity.Naturality": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-finitereciprocity-l03-1"
+ },
+ "CFT.FiniteReciprocity.NaturalityGroupIso": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-finitereciprocity-l03-1"
+ },
+ "CFT.Foundations.ResBarComparisonTranspose": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-foundations-l03-1"
+ },
+ "CFT.ProfiniteCohomology.ColimitReflect": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInducedLayerAcyclic": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInducedRestrictionModule": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerFunctor": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-1"
+ },
+ "CFT.ProfiniteCohomology.FiniteDiscreteComparison": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-1"
+ },
+ "CFT.ProfiniteCohomology.FiniteGroupCohomology": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyDualityChains": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-2"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroBarBridge": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-2"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroFADelta": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-2"
+ },
+ "CFT.ProfiniteCohomology.IndIsoBaseDegree": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-2"
+ },
+ "CFT.ProfiniteCohomology.LayerAgreement": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-2"
+ },
+ "CFT.ProfiniteCohomology.LayerCohIsoNaturality": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-2"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneCounitConj": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-3"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneShapiroConj": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-3"
+ },
+ "CFT.ProfiniteCohomology.TateNormSnakeInputHom": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l03-3"
+ },
+ "CFT.Triviality.FreeResolution": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-triviality-l03-1"
+ },
+ "CFT.Triviality.TorTorsion": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-triviality-l03-1"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTateReciprocity": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l04-1"
+ },
+ "CFT.ClassFormations.ProfinitePSylowExact": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l04-1"
+ },
+ "CFT.ClassFormations.RestrictionLayerCoeff": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l04-1"
+ },
+ "CFT.ClassFormations.UniversalNormLimits": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-classformations-l04-1"
+ },
+ "CFT.Cup.DiagonalDifferentialNeg": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-cup-l04-1"
+ },
+ "CFT.FiniteReciprocity.NakayamaMapNaturality": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-finitereciprocity-l04-1"
+ },
+ "CFT.FiniteReciprocity.NaturalityGroupIsoZMod": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-finitereciprocity-l04-1"
+ },
+ "CFT.Foundations.CoindHomDualityLeafAssembly": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-foundations-l04-1"
+ },
+ "CFT.Foundations.ResBarComparisonLift": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-foundations-l04-1"
+ },
+ "CFT.ProfiniteCohomology.Colimit": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousCohomologyBiproductZero": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousCohomologyTransportFinite": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInducedAcyclic": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerDeltaNat": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInvariantsEv1": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDegOneAssembly": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-2"
+ },
+ "CFT.ProfiniteCohomology.ShapiroHomologyDelta": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-2"
+ },
+ "CFT.ProfiniteCohomology.TateCoindNegOneNaturality": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-2"
+ },
+ "CFT.ProfiniteCohomology.TateDeltaNegOneSeam": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-2"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneCorestriction": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-profinitecohomology-l04-2"
+ },
+ "CFT.Triviality.HomTensorTor": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-triviality-l04-1"
+ },
+ "CFT.Triviality.Step1": {
+  "slab": 3,
+  "budget": 6,
+  "chunk": "port-triviality-l04-1"
+ },
+ "CFT.ClassFormations.FlexibilityProduct": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l05-1"
+ },
+ "CFT.ClassFormations.RestrictedTateDeltaZeroSeam": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l05-1"
+ },
+ "CFT.ClassFormations.RestrictionFormationModule": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l05-1"
+ },
+ "CFT.Cup.DiagonalSeamSubstrate": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-cup-l05-1"
+ },
+ "CFT.Duality.FiniteLayerCompact": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-duality-l05-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousCochainShortExact": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-1"
+ },
+ "CFT.ProfiniteCohomology.HSideColimit": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyCoindDeltaLHS": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroIndIsoBarPresentationDegOne": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-1"
+ },
+ "CFT.ProfiniteCohomology.JointSurjectivity": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-1"
+ },
+ "CFT.ProfiniteCohomology.LayerAnnihilation": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-1"
+ },
+ "CFT.ProfiniteCohomology.RestrictionLimit": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-2"
+ },
+ "CFT.ProfiniteCohomology.Tate": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-2"
+ },
+ "CFT.ProfiniteCohomology.TateDeltaDeflationNegOne": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-2"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneResNaturality": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-2"
+ },
+ "CFT.ProfiniteCohomology.TateShapiroCompleteStandardPresentationDegOne": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l05-2"
+ },
+ "CFT.Triviality.HomVanish": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-triviality-l05-1"
+ },
+ "CFT.ClassFormations.LayerUniversalNorms": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l06-1"
+ },
+ "CFT.ClassFormations.ThreadNormImage": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l06-1"
+ },
+ "CFT.Cup.Diagonal": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-cup-l06-1"
+ },
+ "CFT.Duality.DeflationChainMapNeg": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-duality-l06-1"
+ },
+ "CFT.Duality.FiniteLayerCupNegBridge": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-duality-l06-1"
+ },
+ "CFT.Duality.PresentationBridgeNegOne": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-duality-l06-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousDimensionShiftLES": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousRestriction": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-1"
+ },
+ "CFT.ProfiniteCohomology.CorestrictionLimit": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-1"
+ },
+ "CFT.ProfiniteCohomology.HSideLimit": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-1"
+ },
+ "CFT.ProfiniteCohomology.HTwoProfiniteZ": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroRestrictedResolutionComparisonDegOne": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-1"
+ },
+ "CFT.ProfiniteCohomology.LayerIso": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-2"
+ },
+ "CFT.ProfiniteCohomology.RestrictionColimit": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-2"
+ },
+ "CFT.ProfiniteCohomology.TateFunctor": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-2"
+ },
+ "CFT.ProfiniteCohomology.TateProfiniteGrpTransport": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-2"
+ },
+ "CFT.ProfiniteCohomology.TateProfiniteZeroInvLim": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-2"
+ },
+ "CFT.ProfiniteCohomology.TopologyFiniteLayers": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-2"
+ },
+ "CFT.ProfiniteCohomology.Torsion": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l06-3"
+ },
+ "CFT.Triviality.Criterion": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-triviality-l06-1"
+ },
+ "CFT.ClassFormations.LayerTateZeroIso": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l07-1"
+ },
+ "CFT.ClassFormations.RelativeTNCohTrivialLayer": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l07-1"
+ },
+ "CFT.ClassFormations.ResNoMinimalOpenNormal": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l07-1"
+ },
+ "CFT.ClassFormations.ResWLayerFixedRepBridge": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l07-1"
+ },
+ "CFT.ClassFormations.TateLESDefs": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l07-1"
+ },
+ "CFT.ClassFormations.TateZeroInvariantsSurjection": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l07-1"
+ },
+ "CFT.ClassFormations.UniversalNormColumns": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-classformations-l07-2"
+ },
+ "CFT.Cup.Cochain": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-cup-l07-1"
+ },
+ "CFT.Cup.DiagonalChainPlusMinus": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-cup-l07-1"
+ },
+ "CFT.Cup.DiagonalComposite": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-cup-l07-1"
+ },
+ "CFT.Cup.DiagonalMinusPlusBoundary": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-cup-l07-1"
+ },
+ "CFT.Cup.DiagonalMixedRHS": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-cup-l07-1"
+ },
+ "CFT.Duality.DeflNegHomologyMap": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-duality-l07-1"
+ },
+ "CFT.Duality.DeflationChainMapAssembly": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-duality-l07-1"
+ },
+ "CFT.Duality.DeflationChainMapNegContinuous": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-duality-l07-1"
+ },
+ "CFT.Duality.DeflationChainMapPos": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-duality-l07-1"
+ },
+ "CFT.Duality.ProfiniteDeflationLimPass": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-duality-l07-1"
+ },
+ "CFT.Duality.ThirdIsoReconcile": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-duality-l07-1"
+ },
+ "CFT.ProfiniteCohomology.CoinvariantsIndCorLayer": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousChangeCompat": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousDimensionShiftIso": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousRestrictionConjugation": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-1"
+ },
+ "CFT.ProfiniteCohomology.CorestrictionColimit": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-1"
+ },
+ "CFT.ProfiniteCohomology.DoubleCosetIndex": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-1"
+ },
+ "CFT.ProfiniteCohomology.FiniteLayerResSquare": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-2"
+ },
+ "CFT.ProfiniteCohomology.InvariantsLeftExact": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-2"
+ },
+ "CFT.ProfiniteCohomology.LayerAgreementDelta": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-2"
+ },
+ "CFT.ProfiniteCohomology.LayerBridge": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-2"
+ },
+ "CFT.ProfiniteCohomology.LayerCoefficients": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-2"
+ },
+ "CFT.ProfiniteCohomology.LayerShortExact": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-2"
+ },
+ "CFT.ProfiniteCohomology.PontryaginColimitLimit": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-3"
+ },
+ "CFT.ProfiniteCohomology.PrimeToOrderVanishing": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-3"
+ },
+ "CFT.ProfiniteCohomology.TateCorInvariants": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-3"
+ },
+ "CFT.ProfiniteCohomology.TatePositiveExact": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-3"
+ },
+ "CFT.ProfiniteCohomology.TateProfiniteNormMult": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-3"
+ },
+ "CFT.ProfiniteCohomology.TateRestrictionColimit": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-3"
+ },
+ "CFT.ProfiniteCohomology.TateRestrictionLimit": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l07-4"
+ },
+ "CFT.ProfiniteCup.HomLayerFinGen": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-profinitecup-l07-1"
+ },
+ "CFT.Triviality.CriterionGeneral": {
+  "slab": 4,
+  "budget": 4,
+  "chunk": "port-triviality-l07-1"
+ },
+ "CFT.ClassFormations.CofinalH1ZeroResFormation": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-1"
+ },
+ "CFT.ClassFormations.CofinalTrivializingSubsystem": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-1"
+ },
+ "CFT.ClassFormations.DeflationNormBridge": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-1"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTatePontryaginNat": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-1"
+ },
+ "CFT.ClassFormations.FlexibilityAugLimit": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-1"
+ },
+ "CFT.ClassFormations.NegOneNormKernelLimit": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-1"
+ },
+ "CFT.ClassFormations.RelativeTNDimShift": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-2"
+ },
+ "CFT.ClassFormations.ResWLayerCofinalNorms": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-2"
+ },
+ "CFT.ClassFormations.RestrictedDeflation": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-2"
+ },
+ "CFT.ClassFormations.SurjectivityColumn": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-2"
+ },
+ "CFT.ClassFormations.TateLESConnectingPosGen": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-2"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroIsoQuot": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-2"
+ },
+ "CFT.ClassFormations.TransitionNormColumn": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l08-3"
+ },
+ "CFT.Cup.CochainDescent": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l08-1"
+ },
+ "CFT.Cup.DiagonalCornerBridge": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l08-1"
+ },
+ "CFT.Cup.DiagonalMixedAW": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l08-1"
+ },
+ "CFT.Cup.DiagonalMixedBridge": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l08-1"
+ },
+ "CFT.Cup.DiagonalMixedCancel": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l08-1"
+ },
+ "CFT.Cup.DiagonalNegEdgeBridge": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l08-1"
+ },
+ "CFT.Cup.DiagonalNegPos": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l08-2"
+ },
+ "CFT.Duality.DeflationCoeffCochainNegOne": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-duality-l08-1"
+ },
+ "CFT.Duality.DeflationLayerPreservation": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-duality-l08-1"
+ },
+ "CFT.Duality.DualPreValue": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-duality-l08-1"
+ },
+ "CFT.Duality.FreePresentation": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-duality-l08-1"
+ },
+ "CFT.ProfiniteCohomology.CoeffColimitIso": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInvariantsShortExact": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-1"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoinvShortComplex": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-1"
+ },
+ "CFT.ProfiniteCohomology.DiscreteFinTrivialize": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-1"
+ },
+ "CFT.ProfiniteCohomology.DoubleCosetMatching": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-1"
+ },
+ "CFT.ProfiniteCohomology.FiniteLayerCoeffTrace": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-2"
+ },
+ "CFT.ProfiniteCohomology.LayerBridgeTate": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-2"
+ },
+ "CFT.ProfiniteCohomology.LayerPontryaginDualNatural": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-2"
+ },
+ "CFT.ProfiniteCohomology.LayerTransport": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-2"
+ },
+ "CFT.ProfiniteCohomology.TateCorCoinvariants": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-2"
+ },
+ "CFT.ProfiniteCohomology.TateSeamH1ChangeOfGroup": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-2"
+ },
+ "CFT.ProfiniteCohomology.TateSeamNormLift": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-3"
+ },
+ "CFT.ProfiniteCohomology.TruncHomRelabel": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l08-3"
+ },
+ "CFT.ProfiniteCup.CtsDeltaWholeGroup": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecup-l08-1"
+ },
+ "CFT.ProfiniteCup.HomLayerFinGenRep": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecup-l08-1"
+ },
+ "CFT.ClassFormations.FiniteHeartADeflationDelta": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l09-1"
+ },
+ "CFT.ClassFormations.FlexibleFamilyResidual": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l09-1"
+ },
+ "CFT.ClassFormations.LayerTateNegOneIso": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l09-1"
+ },
+ "CFT.ClassFormations.RelativeTNDimShiftIso": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l09-1"
+ },
+ "CFT.ClassFormations.RestrictedDeflationNeg": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l09-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeDeflationKerMap": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l09-1"
+ },
+ "CFT.ClassFormations.TateLESExactA''Pos": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l09-2"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroIsoQuotNaturality": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l09-2"
+ },
+ "CFT.ClassFormations.TateSurjInflationDelta": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-classformations-l09-2"
+ },
+ "CFT.Cup.DegreeZeroCModelBridge": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l09-1"
+ },
+ "CFT.Cup.DiagonalChainPlusMinusBoundary": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l09-1"
+ },
+ "CFT.Cup.DiagonalCornerBridgeRHS1": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l09-1"
+ },
+ "CFT.Cup.DiagonalMixedCancelMinusPlus": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l09-1"
+ },
+ "CFT.Cup.DiagonalNegNeg": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l09-1"
+ },
+ "CFT.Cup.HomComplexConnecting": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l09-1"
+ },
+ "CFT.Cup.TateCupCochainDefs": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l09-2"
+ },
+ "CFT.Cup.TateNegChainRepr": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l09-2"
+ },
+ "CFT.Cup.TateNegTwoChainRepr": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-cup-l09-2"
+ },
+ "CFT.Duality.ConcreteLayerDeflationNonpos": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-duality-l09-1"
+ },
+ "CFT.Duality.ConcreteLayerTransition": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-duality-l09-1"
+ },
+ "CFT.Duality.DeflationZeroCyclesMap": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-duality-l09-1"
+ },
+ "CFT.Duality.PrimeToPTorsion": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-duality-l09-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResContShiftLayerDelta": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResContShiftLayerSES": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInflationDelta": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-1"
+ },
+ "CFT.ProfiniteCohomology.HMinusTwoAbelianization": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayer": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeInfTrans": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyHonestSES": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-2"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyMatching": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-2"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportCont": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-2"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportRes": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-2"
+ },
+ "CFT.ProfiniteCohomology.ResSylow": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-2"
+ },
+ "CFT.ProfiniteCohomology.TransportTailNormalForm": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l09-2"
+ },
+ "CFT.ProfiniteCup.CompatPosDiscRepr": {
+  "slab": 5,
+  "budget": 4,
+  "chunk": "port-profinitecup-l09-1"
+ },
+ "CFT.ClassFormations.RestrictedDeflationTransition": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l10-1"
+ },
+ "CFT.ClassFormations.TateProfiniteNegOneInvLim": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l10-1"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumn": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l10-1"
+ },
+ "CFT.ClassFormations.UniversalNormFlexibleFamily": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l10-1"
+ },
+ "CFT.Cup.DiagonalChain": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-cup-l10-1"
+ },
+ "CFT.Cup.TateCocycleICycles": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-cup-l10-1"
+ },
+ "CFT.Cup.TateConnectingCochain": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-cup-l10-1"
+ },
+ "CFT.Cup.TateNegOneTargetFactor": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-cup-l10-1"
+ },
+ "CFT.Cup.TateNegTwoFirstFactor": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-cup-l10-1"
+ },
+ "CFT.Duality.ConcreteLayerTransitionNegContinuous": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-duality-l10-1"
+ },
+ "CFT.Duality.ConcreteLayerTransitionZeroContinuous": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-duality-l10-1"
+ },
+ "CFT.ProfiniteCohomology.CompleteStandardHomIsoGroupHomologyChainRepr": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l10-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResContShiftLayerDeltaNat": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l10-1"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l10-1"
+ },
+ "CFT.ProfiniteCohomology.FiniteLayerCorSquare": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l10-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeySides": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l10-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionDelta": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l10-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportSystems": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l10-2"
+ },
+ "CFT.ProfiniteCohomology.MixedLayerRes": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l10-2"
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibility": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-1"
+ },
+ "CFT.ClassFormations.FlexibilityFibreSystem": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-1"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-1"
+ },
+ "CFT.ClassFormations.GeneralDegreePresentation": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-1"
+ },
+ "CFT.ClassFormations.NegOneNormImageProductFibre": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-1"
+ },
+ "CFT.ClassFormations.NegOneNormPreimageASubFibre": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-1"
+ },
+ "CFT.ClassFormations.RelBaseVThread": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-2"
+ },
+ "CFT.ClassFormations.RestrictedNormCycleLift": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-2"
+ },
+ "CFT.ClassFormations.RestrictedNormSnake": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-2"
+ },
+ "CFT.ClassFormations.RestrictedNormSnake'": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-2"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeLayer": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-2"
+ },
+ "CFT.ClassFormations.TrivialLayerTateTransition": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-2"
+ },
+ "CFT.ClassFormations.UNFibreSystem": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-3"
+ },
+ "CFT.ClassFormations.UNFlexibleFamilyResidual": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-3"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnBoundary": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-classformations-l11-3"
+ },
+ "CFT.Cup.TateBase": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-cup-l11-1"
+ },
+ "CFT.Cup.TateNegCupCochainICycles": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-cup-l11-1"
+ },
+ "CFT.Cup.TateNegTwoDiagonalValue": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-cup-l11-1"
+ },
+ "CFT.Duality.ConcreteLayerTransitionContinuous": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-duality-l11-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResContShiftFinalNatIso": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRightUSide": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-1"
+ },
+ "CFT.ProfiniteCohomology.HSideColimitModule": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBase": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBridge": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyInvariantsSideBase": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeySidesDelta": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-2"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-2"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportCokerCoeff": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-2"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportNaturalityOrdinary": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-2"
+ },
+ "CFT.ProfiniteCohomology.MixedTargetCocone": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-2"
+ },
+ "CFT.ProfiniteCohomology.RestrictedOpHomDualityDegNegTwoChainRepr": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-2"
+ },
+ "CFT.ProfiniteCohomology.USideCochainColimit": {
+  "slab": 6,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l11-3"
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityLimit": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-1"
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityResidualCompact": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-1"
+ },
+ "CFT.ClassFormations.FlexibilityAugSurj": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-1"
+ },
+ "CFT.ClassFormations.GeneralDegreeInclusionSquare": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-1"
+ },
+ "CFT.ClassFormations.GeneralDegreeNormImageFactor": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-1"
+ },
+ "CFT.ClassFormations.IhomDimShiftDeflationDelta": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-1"
+ },
+ "CFT.ClassFormations.LayerNormTransitionHomologyFunctoriality": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-2"
+ },
+ "CFT.ClassFormations.LayerUniversalNormsIntermediateSurj": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-2"
+ },
+ "CFT.ClassFormations.LevelCompactMap": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-2"
+ },
+ "CFT.ClassFormations.NegOneFibreSystem": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-2"
+ },
+ "CFT.ClassFormations.NegOneNormPreimageASubDescentSeam": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-2"
+ },
+ "CFT.ClassFormations.RelBaseVWholeGroup": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-2"
+ },
+ "CFT.ClassFormations.RestrictedDeflationZero": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-3"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixed": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-3"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakePresentation": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-3"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakePresentationMiddle": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-3"
+ },
+ "CFT.ClassFormations.UNSurjective": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-3"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnLayerIso": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-3"
+ },
+ "CFT.ClassFormations.WholeLayerCompact": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l12-4"
+ },
+ "CFT.Cup.TateUniqueness": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-cup-l12-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResContShiftMidColim": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l12-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l12-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l12-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportColimHomology": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l12-1"
+ },
+ "CFT.ClassFormations.AugLimitJFibreSystem": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-1"
+ },
+ "CFT.ClassFormations.DeflationTermCompact": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-1"
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityCompareAlg": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-1"
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityFibreSystem": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-1"
+ },
+ "CFT.ClassFormations.GeneralDegreeNormKernelThread": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-1"
+ },
+ "CFT.ClassFormations.HomologyFibreSet": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-1"
+ },
+ "CFT.ClassFormations.LayerTateCompact": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-2"
+ },
+ "CFT.ClassFormations.NegOneFlexibilityLimit": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-2"
+ },
+ "CFT.ClassFormations.NegOneQuotResidualCompact": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-2"
+ },
+ "CFT.ClassFormations.NegOneSurjective": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-2"
+ },
+ "CFT.ClassFormations.NormImageHomologyCompact": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-2"
+ },
+ "CFT.ClassFormations.RelBaseVCloser": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-2"
+ },
+ "CFT.ClassFormations.RelBaseVUSlice": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-3"
+ },
+ "CFT.ClassFormations.RestrictedDeflationZeroIdentity": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-3"
+ },
+ "CFT.ClassFormations.RestrictedNormSnakeDeflation": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-3"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeDescent": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-3"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedHom": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-3"
+ },
+ "CFT.ClassFormations.TateLESLimitExactNormSideSurjFibre": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-3"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroLayerProjection": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-4"
+ },
+ "CFT.ClassFormations.TateSfTermPullbackContinuity": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-4"
+ },
+ "CFT.ClassFormations.TateSgTermSectionContinuity": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-4"
+ },
+ "CFT.ClassFormations.TateSnakeRepr": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-4"
+ },
+ "CFT.ClassFormations.UNDescentPinnedFibre": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-4"
+ },
+ "CFT.ClassFormations.UNFlexibleFamily": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-4"
+ },
+ "CFT.ClassFormations.UNRelFibreSystem": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-5"
+ },
+ "CFT.ClassFormations.UNRelNegOneFibreSystem": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-5"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnBoundaryFlex": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-5"
+ },
+ "CFT.ClassFormations.WeakImageDatum": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-classformations-l13-5"
+ },
+ "CFT.Cup.TateCupGeneralRepr": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-cup-l13-1"
+ },
+ "CFT.Cup.TateUnitor": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-cup-l13-1"
+ },
+ "CFT.Cup.TransportApi": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-cup-l13-1"
+ },
+ "CFT.ProfiniteCohomology.ContCochainLayerColim": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l13-1"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l13-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l13-1"
+ },
+ "CFT.ProfiniteCohomology.IndIsoBaseDegreeCyclesReadoff": {
+  "slab": 7,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l13-1"
+ },
+ "CFT.ClassFormations.DeflationTermCompactNeg": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-1"
+ },
+ "CFT.ClassFormations.DeflationTermCompactNegOne": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-1"
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityResidualLift": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-1"
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilitySurjective": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-1"
+ },
+ "CFT.ClassFormations.LayerTateProfiniteGrp": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-1"
+ },
+ "CFT.ClassFormations.NegOneQuotFibreSystem": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-1"
+ },
+ "CFT.ClassFormations.NormImageHomologyFibreSystem": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-2"
+ },
+ "CFT.ClassFormations.ResidualFamilyClosed": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-2"
+ },
+ "CFT.ClassFormations.RestrictedNormSnakeDeflation'": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-2"
+ },
+ "CFT.ClassFormations.RestrictedNormSnakeDeflationKerMap": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-2"
+ },
+ "CFT.ClassFormations.RestrictedTatePresReconcile": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-2"
+ },
+ "CFT.ClassFormations.TateDeltaLayerContinuity": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-2"
+ },
+ "CFT.ClassFormations.TateLESLimitExactNormSideExactFibre": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-3"
+ },
+ "CFT.ClassFormations.TateLESUNNormQuotIntersection": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-3"
+ },
+ "CFT.ClassFormations.TateProfiniteNegOneIsoQuot": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-3"
+ },
+ "CFT.ClassFormations.TransportTermContinuity": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-3"
+ },
+ "CFT.ClassFormations.UNDegreeZeroFlexibility": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-3"
+ },
+ "CFT.ClassFormations.UNExactNegOneFibreSystem": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-3"
+ },
+ "CFT.ClassFormations.UNMapSurjective": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-4"
+ },
+ "CFT.ClassFormations.UNRelNegOneFibreNonempty": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-4"
+ },
+ "CFT.ClassFormations.UNResidualFixedClosed": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-4"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnTransitionSquare": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l14-4"
+ },
+ "CFT.Cup.TateAssocSlotA": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-cup-l14-1"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransport": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l14-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionBaseTransferSum": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l14-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroChainIdentityDegOne": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l14-1"
+ },
+ "CFT.ProfiniteCohomology.UContCochainLayerColim": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l14-1"
+ },
+ "CFT.ClassFormations.DeflationLayerNegLift": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-1"
+ },
+ "CFT.ClassFormations.DeflationLayerNegOne": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-1"
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityCompare": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-1"
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftFibre": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-1"
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-1"
+ },
+ "CFT.ClassFormations.LayerUniversalNormsSurj": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-1"
+ },
+ "CFT.ClassFormations.NegOneFlexibilityCompare": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-2"
+ },
+ "CFT.ClassFormations.NormImageTowerLimit": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-2"
+ },
+ "CFT.ClassFormations.NormImageTransitionContinuity": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-2"
+ },
+ "CFT.ClassFormations.NormImageTrivialTermCompact": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-2"
+ },
+ "CFT.ClassFormations.RestrictedDeflationTateZeroLE": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-2"
+ },
+ "CFT.ClassFormations.RestrictedNormSnakeDeltaTransport": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-2"
+ },
+ "CFT.ClassFormations.TateCoeffMapContinuity": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-3"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroDeflationProjBridge": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-3"
+ },
+ "CFT.ClassFormations.TateSgTermContinuitySurj": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-3"
+ },
+ "CFT.ClassFormations.TransportReindexContinuity": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-3"
+ },
+ "CFT.ClassFormations.UNDegreeZeroFlexibilityLimit": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-3"
+ },
+ "CFT.ClassFormations.UNResidualInvariantsCompact": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-3"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnBoundaryCone": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-4"
+ },
+ "CFT.ClassFormations.UNWholeGroupKernelSES": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-classformations-l15-4"
+ },
+ "CFT.Cup.TateAssocShiftRight": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-cup-l15-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyDoubleCoset": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l15-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyInvariantsSideBaseAssembly": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l15-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDegOneKernel": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l15-1"
+ },
+ "CFT.ProfiniteCohomology.WhiskerEvalColim": {
+  "slab": 8,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l15-1"
+ },
+ "CFT.ClassFormations.DualTorsionFreeSESHom": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-1"
+ },
+ "CFT.ClassFormations.NegOneFlexibilityQuot": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-1"
+ },
+ "CFT.ClassFormations.NormImageChainsTermLimit": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-1"
+ },
+ "CFT.ClassFormations.ResidualTrivialTermCompact": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-1"
+ },
+ "CFT.ClassFormations.RestrictedNormSESDeltaNaturalityLE": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-1"
+ },
+ "CFT.ClassFormations.TateLESQuotZeroInput": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-1"
+ },
+ "CFT.ClassFormations.TateLESUNNormQuotZeroInput": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-2"
+ },
+ "CFT.ClassFormations.TransportLayerContinuity": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-2"
+ },
+ "CFT.ClassFormations.UNDegreeZeroFlexibilityCompareAlg": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-2"
+ },
+ "CFT.ClassFormations.UNResidualFaithfulLayerCompact": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-2"
+ },
+ "CFT.ClassFormations.UNResidualFibreSystem": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-2"
+ },
+ "CFT.ClassFormations.UNResidualLayerZeroNormSurj": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-2"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnBoundaryConeZero": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-3"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnCofinal": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-3"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnCompositeZero": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-3"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnFiniteLayerBridge": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-3"
+ },
+ "CFT.ClassFormations.UNWholeGroupKernelTateZeroBridge": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l16-3"
+ },
+ "CFT.Cup.TateAssocShiftUpA": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-cup-l16-1"
+ },
+ "CFT.Cup.TateDualShiftBridge": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-cup-l16-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyDoubleCosetDelta": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l16-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyBaseEquality": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l16-1"
+ },
+ "CFT.ProfiniteCohomology.TateShapiroNegBaseDegOne": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l16-1"
+ },
+ "CFT.ProfiniteCup.LayerDualColumn": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecup-l16-1"
+ },
+ "CFT.ClassFormations.FlexibilityNegOneCompatSquare": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-1"
+ },
+ "CFT.ClassFormations.NormImageCyclesLimit": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-1"
+ },
+ "CFT.ClassFormations.SurjColumnBoundaryContinuity": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-1"
+ },
+ "CFT.ClassFormations.TateLESQuotZeroLimitIso": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-1"
+ },
+ "CFT.ClassFormations.TateLESUNNormQuotZeroLimit": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-1"
+ },
+ "CFT.ClassFormations.TateTransitionContinuity": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-1"
+ },
+ "CFT.ClassFormations.UNDegreeZeroFlexibilitySurjective": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-2"
+ },
+ "CFT.ClassFormations.UNFlexibilityLimitCoeffMap": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-2"
+ },
+ "CFT.ClassFormations.UNResidualLayerZeroVanish": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-2"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnBoundaryConeZeroLayerTopology": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-2"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnCofinalZero": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l17-2"
+ },
+ "CFT.Cup.TateAssocShiftUpB": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-cup-l17-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyCoindTateShDimShift": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l17-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyGeneralEquality": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l17-1"
+ },
+ "CFT.ProfiniteCup.LayerDualColumnDeltaNaturality": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecup-l17-1"
+ },
+ "CFT.ClassFormations.NormImageShortComplexDiagram": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l18-1"
+ },
+ "CFT.ClassFormations.RestrictedNormCycleLiftSurj": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l18-1"
+ },
+ "CFT.ClassFormations.TateLESLimitExactInput": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l18-1"
+ },
+ "CFT.ClassFormations.TateProfiniteGrpLC": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l18-1"
+ },
+ "CFT.ClassFormations.UNDegreeZeroFlexibilityCompare": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l18-1"
+ },
+ "CFT.ClassFormations.WholeLayerHomologyCompact": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l18-1"
+ },
+ "CFT.Cup.TateAssocSlotB": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-cup-l18-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyDeflationRestrictionLayer": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l18-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionBridge": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l18-1"
+ },
+ "CFT.ClassFormations.CoeffFiltrationHomologyCompact": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l19-1"
+ },
+ "CFT.ClassFormations.GeneralDegreeHomologyThread": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l19-1"
+ },
+ "CFT.ClassFormations.NegOneUNKernelLayerDiagram": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l19-1"
+ },
+ "CFT.ClassFormations.NormImageChainCycleCompact": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l19-1"
+ },
+ "CFT.ClassFormations.TateLESLimitExactInputDelta": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l19-1"
+ },
+ "CFT.ClassFormations.TateLESLimitExactInputZero": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l19-1"
+ },
+ "CFT.ClassFormations.TateProfiniteTopologyLC": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l19-2"
+ },
+ "CFT.ClassFormations.UNDegreeZeroFlexibilityQuot": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l19-2"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnResidualEndpoint": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-classformations-l19-2"
+ },
+ "CFT.Cup.Tate": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-cup-l19-1"
+ },
+ "CFT.ProfiniteCohomology.ShapiroHomologyIsoNegBridge": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l19-1"
+ },
+ "CFT.ProfiniteCohomology.TateDeflationRestrictionFinite": {
+  "slab": 9,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l19-1"
+ },
+ "CFT.ClassFormations.GeneralDegreeHomologyDescent": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l20-1"
+ },
+ "CFT.ClassFormations.LayerUniversalNormsCoherence": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l20-1"
+ },
+ "CFT.ClassFormations.NormImageInjective": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l20-1"
+ },
+ "CFT.ClassFormations.TateLESLimitExactZero": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l20-1"
+ },
+ "CFT.ClassFormations.TateProfiniteGrpMapLC": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l20-1"
+ },
+ "CFT.ClassFormations.UNResidualTermCompact": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l20-1"
+ },
+ "CFT.ClassFormations.UNSnakeTermMapContinuity": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l20-2"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnTermContinuitySurj": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l20-2"
+ },
+ "CFT.Cup.Cohomology": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-cup-l20-1"
+ },
+ "CFT.Cyclic.Periodicity": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-cyclic-l20-1"
+ },
+ "CFT.ProfiniteCohomology.DeflationCompatiblePair": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l20-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyCoindIsoCoinf": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l20-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridge": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l20-1"
+ },
+ "CFT.Triviality.HomTensor": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-triviality-l20-1"
+ },
+ "CFT.ClassFormations.GeneralDegreeNormKernelInjective": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l21-1"
+ },
+ "CFT.ClassFormations.GeneralDegreeUniversalNormCarrier": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l21-1"
+ },
+ "CFT.ClassFormations.TateLESLimitExactLevelInput": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l21-1"
+ },
+ "CFT.ClassFormations.TateLESMapContinuityLC": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l21-1"
+ },
+ "CFT.ClassFormations.TateLESUNNormQuotZeroTermIso": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l21-1"
+ },
+ "CFT.Cup.ChangeOfGroup": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-cup-l21-1"
+ },
+ "CFT.Cup.GradedCommShift": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-cup-l21-1"
+ },
+ "CFT.Cyclic.HerbrandG": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-cyclic-l21-1"
+ },
+ "CFT.Duality.DeflationCompatPairBridge": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-duality-l21-1"
+ },
+ "CFT.ProfiniteCohomology.CoeffNormCoindBridge": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l21-1"
+ },
+ "CFT.ProfiniteCohomology.TateCorLayerCoeffTransport": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l21-1"
+ },
+ "CFT.ProfiniteCohomology.TateDeflationRestrictionCompat": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l21-1"
+ },
+ "CFT.TateNakayama.ClassModule": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-tatenakayama-l21-1"
+ },
+ "CFT.TateNakayama.Duality": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-tatenakayama-l21-1"
+ },
+ "CFT.ClassFormations.CleanFiniteTateDuality": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l22-1"
+ },
+ "CFT.ClassFormations.FiniteLayerClassModule": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l22-1"
+ },
+ "CFT.ClassFormations.GeneralDegreeNormKernelDescent": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l22-1"
+ },
+ "CFT.ClassFormations.TateLESLimitExactNormSideExact": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l22-1"
+ },
+ "CFT.ClassFormations.TateLESLimitExactResidualFibre": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l22-1"
+ },
+ "CFT.Cup.Functorial": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-cup-l22-1"
+ },
+ "CFT.Cup.TateExplicit": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-cup-l22-1"
+ },
+ "CFT.Cup.TateGroupIso": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-cup-l22-1"
+ },
+ "CFT.Duality.PresentationHomologyIso": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-duality-l22-1"
+ },
+ "CFT.ProfiniteCohomology.CupColimit": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l22-1"
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l22-1"
+ },
+ "CFT.ProfiniteCohomology.TateRestrictionLimitAssembly": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l22-1"
+ },
+ "CFT.TateNakayama.SplittingModule": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-tatenakayama-l22-1"
+ },
+ "CFT.ClassFormations.FlexibilityResidualTransition": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l23-1"
+ },
+ "CFT.ClassFormations.NegOneCoreTateH0PullbackId": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l23-1"
+ },
+ "CFT.ClassFormations.RelBaseVJPullback": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l23-1"
+ },
+ "CFT.ClassFormations.ResidualClassModule": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l23-1"
+ },
+ "CFT.ClassFormations.TateLESLimitExactResidualFibreSystem": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l23-1"
+ },
+ "CFT.ClassFormations.TransitionNormColumnLimitMiddleExact": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l23-1"
+ },
+ "CFT.ClassFormations.UNSurjColumnResidualLayerTateH0": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-classformations-l23-2"
+ },
+ "CFT.Cup.HomogNormalization": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-cup-l23-1"
+ },
+ "CFT.Duality.FiniteLayerCompatSquare": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-duality-l23-1"
+ },
+ "CFT.Duality.ThirdIsoPresentationCompat": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-duality-l23-1"
+ },
+ "CFT.FiniteReciprocity.Inflation": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-finitereciprocity-l23-1"
+ },
+ "CFT.ProfiniteCohomology.CupColimitCont": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l23-1"
+ },
+ "CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l23-1"
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimitReindex": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l23-1"
+ },
+ "CFT.ProfiniteCohomology.TateRestriction": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l23-1"
+ },
+ "CFT.ProfiniteCohomology.TensorCoeffNaturality": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l23-1"
+ },
+ "CFT.ProfiniteCup.DeflationTateNegBridge": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecup-l23-1"
+ },
+ "CFT.ProfiniteCup.TateNegOnePresentation": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-profinitecup-l23-1"
+ },
+ "CFT.TateNakayama.Theorem": {
+  "slab": 10,
+  "budget": 4,
+  "chunk": "port-tatenakayama-l23-1"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTateCupIso": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l24-1"
+ },
+ "CFT.ClassFormations.FlexibilityResidualTransitionFunctoriality": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l24-1"
+ },
+ "CFT.ClassFormations.InvMap": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l24-1"
+ },
+ "CFT.ClassFormations.NormSystemMittagLeffler": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l24-1"
+ },
+ "CFT.ClassFormations.ReciprocityInflationBridge": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l24-1"
+ },
+ "CFT.ClassFormations.RelativeTateNakayama": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l24-1"
+ },
+ "CFT.ClassFormations.ResidualHomologyCompact": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l24-2"
+ },
+ "CFT.ClassFormations.TransitionNormColumnDelta": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l24-2"
+ },
+ "CFT.Cup.TateNegCupClass": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-cup-l24-1"
+ },
+ "CFT.Duality.FiniteLayerHomologyTransitionContinuous": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-duality-l24-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResMidColimit": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l24-1"
+ },
+ "CFT.ProfiniteCohomology.CupProfinite": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l24-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l24-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportNaturality": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l24-1"
+ },
+ "CFT.ProfiniteCohomology.TateRestrictionLimitPi": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l24-1"
+ },
+ "CFT.ProfiniteCup.DeflationTateNeg": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecup-l24-1"
+ },
+ "CFT.ProfiniteCup.DeflationTateNegOne": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecup-l24-1"
+ },
+ "CFT.TateNakayama.FiniteCoeffFiniteness": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-tatenakayama-l24-1"
+ },
+ "CFT.TateNakayama.SplittingModuleGroupIso": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-tatenakayama-l24-1"
+ },
+ "CFT.TateNakayama.TensorSes": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-tatenakayama-l24-1"
+ },
+ "CFT.ClassFormations.ReciprocityLayerData": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l25-1"
+ },
+ "CFT.ClassFormations.RelativeNakayamaTatePontryaginFaithful": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l25-1"
+ },
+ "CFT.ClassFormations.ResidualHomologyFibreSet": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l25-1"
+ },
+ "CFT.ClassFormations.ResidualNakayamaTatePontryagin": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l25-1"
+ },
+ "CFT.ClassFormations.TransitionNormColumnDeltaMap": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l25-1"
+ },
+ "CFT.Duality.ProfiniteAssembly": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-duality-l25-1"
+ },
+ "CFT.FiniteReciprocity.Explicit": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-finitereciprocity-l25-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousLayerTransportRes": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l25-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportCochainId": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l25-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportTermKernel": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l25-1"
+ },
+ "CFT.ProfiniteCohomology.MixedTargetColimitIso": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l25-1"
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionNaturality": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l25-1"
+ },
+ "CFT.ProfiniteCup.DeflationFiberSum": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecup-l25-1"
+ },
+ "CFT.TateNakayama.ModDFiniteness": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-tatenakayama-l25-1"
+ },
+ "CFT.TateNakayama.SplitDeltaSqGroupIso": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-tatenakayama-l25-1"
+ },
+ "CFT.ClassFormations.FiniteLayerHomTN": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l26-1"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTatePontryaginApply": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l26-1"
+ },
+ "CFT.ClassFormations.ReciprocityDomainBridge": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l26-1"
+ },
+ "CFT.ClassFormations.ReciprocityInflGamma": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l26-1"
+ },
+ "CFT.ClassFormations.ReciprocityLayerProj": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l26-1"
+ },
+ "CFT.ClassFormations.TransitionNormColumnDeltaExact": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l26-1"
+ },
+ "CFT.ClassFormations.TransitionNormColumnLimitSystem": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-classformations-l26-2"
+ },
+ "CFT.Duality.HomRepProfiniteTopologyLC": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-duality-l26-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportCokerCochainColim": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l26-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportColimHomologyU": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l26-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportHSideOrdinaryColim": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l26-1"
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimitAssembly": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l26-1"
+ },
+ "CFT.ProfiniteCup.Basic": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecup-l26-1"
+ },
+ "CFT.ProfiniteCup.CompatLeibnizCore": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-profinitecup-l26-1"
+ },
+ "CFT.TateNakayama.InvGroupIso": {
+  "slab": 11,
+  "budget": 4,
+  "chunk": "port-tatenakayama-l26-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchMid": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l27-1"
+ },
+ "CFT.ClassFormations.CofinalLayerNakayamaTatePontryagin": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l27-1"
+ },
+ "CFT.ClassFormations.FiniteLayerDegOneTNChar": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l27-1"
+ },
+ "CFT.ClassFormations.FlexibilityUNCarrierBridge": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l27-1"
+ },
+ "CFT.ClassFormations.GenuineHomFixedRepIso": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l27-1"
+ },
+ "CFT.ClassFormations.HomLayerCoeffReduction": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l27-1"
+ },
+ "CFT.ClassFormations.HomLayerDegreeOneCoeffTransport": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l27-2"
+ },
+ "CFT.ClassFormations.HomReductionIso": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l27-2"
+ },
+ "CFT.ClassFormations.ReciprocitySurjInflGamma": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l27-2"
+ },
+ "CFT.ClassFormations.RelativeTNFgDualBase": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l27-2"
+ },
+ "CFT.Duality.TopologicalPairing": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l27-1"
+ },
+ "CFT.FiniteReciprocity.InvTopGroupIso": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-finitereciprocity-l27-1"
+ },
+ "CFT.ProfiniteCohomology.DeflationH0Seam": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l27-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportColimitInjective": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l27-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l27-1"
+ },
+ "CFT.ProfiniteCup.CompatNegDiscRepr": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l27-1"
+ },
+ "CFT.ProfiniteCup.CompatPosDiscBothHeart": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l27-1"
+ },
+ "CFT.ProfiniteCup.CorestrictionNaturality": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l27-1"
+ },
+ "CFT.ProfiniteCup.LayerCupToDiagonal": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l27-1"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridge": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l27-1"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l27-1"
+ },
+ "CFT.ProfiniteCup.RestrictionNaturality": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l27-2"
+ },
+ "CFT.ProfiniteCup.TatePosLayerCoproj": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l27-2"
+ },
+ "CFT.ProfiniteCup.UNLayerFunctorialBridge": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l27-2"
+ },
+ "CFT.ClassFormations.FiniteLayerDegOneTNCharApply": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l28-1"
+ },
+ "CFT.ClassFormations.FiniteLayerDegOneTNPontryagin": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l28-1"
+ },
+ "CFT.ClassFormations.FlexibilityResidualNormImageFactor": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l28-1"
+ },
+ "CFT.ClassFormations.FlexibilityResidualNormImageFibreSystem": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l28-1"
+ },
+ "CFT.ClassFormations.HomLayerReducedInflation": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l28-1"
+ },
+ "CFT.ClassFormations.RelativeTNFaithful": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l28-1"
+ },
+ "CFT.ClassFormations.UNCarrierHomologyCompact": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l28-2"
+ },
+ "CFT.Cup.FunctorialTate": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-cup-l28-1"
+ },
+ "CFT.Duality.DualPreContinuity": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l28-1"
+ },
+ "CFT.Duality.FiniteLayerC2Compact": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l28-1"
+ },
+ "CFT.Duality.FiniteLayerCupTNAgreement": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l28-1"
+ },
+ "CFT.Duality.FiniteLayerDegOneInvMapBridge": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l28-1"
+ },
+ "CFT.Duality.HomRepPrimeToPTorsion": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l28-1"
+ },
+ "CFT.Duality.PrimaryComponent": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l28-1"
+ },
+ "CFT.FiniteReciprocity.NaturalityGroupIsoTnZeroDual": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-finitereciprocity-l28-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportColimitHomologyIdentify": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l28-1"
+ },
+ "CFT.ProfiniteCohomology.TateDeltaDeflationZeroOne": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l28-1"
+ },
+ "CFT.ProfiniteCup.CompatDeflLayerBotRelabel": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l28-1"
+ },
+ "CFT.ProfiniteCup.CompatNegDiscReprBridge": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l28-1"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlphaSeam": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l28-1"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l28-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualNTRecon": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjection": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-1"
+ },
+ "CFT.ClassFormations.FlexibilityResidualLimitComparison": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-1"
+ },
+ "CFT.ClassFormations.HomLayerCoeffReductionInfNat": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-1"
+ },
+ "CFT.ClassFormations.NegOneUNBridgeRepresentative": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-1"
+ },
+ "CFT.ClassFormations.RelativeHomTN": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-1"
+ },
+ "CFT.ClassFormations.ResidualNormImageHomologyCompact": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-2"
+ },
+ "CFT.ClassFormations.ResidualUNInclusionLayerCompact": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-2"
+ },
+ "CFT.ClassFormations.UNCoeffLayerContinuity": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-2"
+ },
+ "CFT.ClassFormations.UNFlexibilityLimitTopology": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-2"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnBoundaryContinuity": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-classformations-l29-2"
+ },
+ "CFT.Duality.EvalCupModuleCompat": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l29-1"
+ },
+ "CFT.Duality.FiniteLayerCupNegMap": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l29-1"
+ },
+ "CFT.Duality.FiniteLayerCupNegOne": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l29-1"
+ },
+ "CFT.Duality.FiniteLayerCupTNAgreementNonpos": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l29-1"
+ },
+ "CFT.Duality.FiniteLayerDegOneCharCoord": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l29-1"
+ },
+ "CFT.Duality.HomRepLayerSES": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-duality-l29-1"
+ },
+ "CFT.FiniteReciprocity.InvTopGroupIsoZmodQZ": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-finitereciprocity-l29-1"
+ },
+ "CFT.FiniteReciprocity.NaturalityGroupIsoReciprocity": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-finitereciprocity-l29-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportColimitSurjective": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l29-1"
+ },
+ "CFT.ProfiniteCohomology.TateLayerDeltaSquare": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l29-1"
+ },
+ "CFT.ProfiniteCup.CompatCommonLayer": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l29-1"
+ },
+ "CFT.ProfiniteCup.CompatCommonLayerNegOne": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l29-1"
+ },
+ "CFT.ProfiniteCup.CompatDeflLayerBothProfinite": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l29-1"
+ },
+ "CFT.ProfiniteCup.LayerCorProjection": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l29-1"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsionDelta": {
+  "slab": 12,
+  "budget": 4,
+  "chunk": "port-profinitecup-l29-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegOne": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNegSucc": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-1"
+ },
+ "CFT.ClassFormations.DeflationSurjNegCochain": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-1"
+ },
+ "CFT.ClassFormations.FlexibilityResidualLimitLiftClass": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-1"
+ },
+ "CFT.ClassFormations.HomLayerProfiniteFinite": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-1"
+ },
+ "CFT.ClassFormations.NegOneUNColumnDeltaValue": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-2"
+ },
+ "CFT.ClassFormations.ReciprocityRecNaturality": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-2"
+ },
+ "CFT.ClassFormations.RelativeTNFaithfulPontryagin": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-2"
+ },
+ "CFT.ClassFormations.ResidualNormImageTowerLimit": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-2"
+ },
+ "CFT.ClassFormations.TateLESExactA''Limit": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-2"
+ },
+ "CFT.ClassFormations.TateLESExactA''ZeroLimit": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-2"
+ },
+ "CFT.ClassFormations.UNResidualLayerCompact": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l30-3"
+ },
+ "CFT.Duality.FiniteLayerCupCochainZero": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-duality-l30-1"
+ },
+ "CFT.Duality.FiniteLayerCupNegContinuity": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-duality-l30-1"
+ },
+ "CFT.Duality.FiniteLayerCupTNAgreementPos": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-duality-l30-1"
+ },
+ "CFT.Duality.FiniteLayerDegOnePontryaginCoord": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-duality-l30-1"
+ },
+ "CFT.Duality.HomRepLayerPPartIso": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-duality-l30-1"
+ },
+ "CFT.ProfiniteCohomology.LayerTransportColimitIso": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l30-1"
+ },
+ "CFT.ProfiniteCohomology.TateConnecting": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l30-1"
+ },
+ "CFT.ProfiniteCup.CompatDeflLayerBothProfiniteNegOne": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecup-l30-1"
+ },
+ "CFT.ProfiniteCup.CompatPosLayerDatumBridge": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecup-l30-1"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingAssembly": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecup-l30-1"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsionDeltaGeneric": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecup-l30-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGen": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l31-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionLeg": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l31-1"
+ },
+ "CFT.ClassFormations.GenuineCoeffDescent": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l31-1"
+ },
+ "CFT.ClassFormations.HomLayerReductionIsoPair": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l31-1"
+ },
+ "CFT.ClassFormations.NakayamaTateProfiniteTarget": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l31-1"
+ },
+ "CFT.ClassFormations.NegOneNormPreimageASubStep2Delta": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l31-1"
+ },
+ "CFT.ClassFormations.RelativeHomTNPontryagin": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l31-2"
+ },
+ "CFT.ClassFormations.ResidualNormImageChainsTermLimit": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l31-2"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroPadicBridge": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l31-2"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnLayerIsoContinuity": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l31-2"
+ },
+ "CFT.Duality.FiniteLayerCupCochainZeroHomology": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-duality-l31-1"
+ },
+ "CFT.Duality.HomRepLayerPPartInflNaturality": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-duality-l31-1"
+ },
+ "CFT.Duality.HomRepLayerPPartIsoDeflationNat": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-duality-l31-1"
+ },
+ "CFT.ProfiniteCohomology.ClosedSubgroupColimit": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l31-1"
+ },
+ "CFT.ProfiniteCohomology.MixedTargetColimitReflect": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l31-1"
+ },
+ "CFT.ProfiniteCohomology.SeamLayerPrimaryExact": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l31-1"
+ },
+ "CFT.ProfiniteCohomology.TateColimitExact": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l31-1"
+ },
+ "CFT.ProfiniteCohomology.TateSeamLayer": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l31-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage1": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecup-l31-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage1NegOne": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecup-l31-1"
+ },
+ "CFT.ProfiniteCup.CompatPosLayerModelBridgeInf": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecup-l31-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionNakayama": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l32-1"
+ },
+ "CFT.ClassFormations.LayerHomTNNatural": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l32-1"
+ },
+ "CFT.ClassFormations.PontryaginColimitLimitGeneral": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l32-1"
+ },
+ "CFT.ClassFormations.PontryaginLimitColimit": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l32-1"
+ },
+ "CFT.ClassFormations.ResidualNormImageCyclesLimit": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l32-1"
+ },
+ "CFT.ClassFormations.TateLESAMiddleLimitCompact": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l32-1"
+ },
+ "CFT.ClassFormations.TateProfiniteSeamZeroDelta": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l32-2"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnBoundaryConeContinuity": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-classformations-l32-2"
+ },
+ "CFT.Duality.HomRepPPartIsoProf": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-duality-l32-1"
+ },
+ "CFT.Duality.TateFunctorialityContinuity": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-duality-l32-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResUSideColimit": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l32-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInflationRestriction": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l32-1"
+ },
+ "CFT.ProfiniteCohomology.InvLimPrimaryStabEquiv": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l32-1"
+ },
+ "CFT.ProfiniteCohomology.ResSylowClosed": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l32-1"
+ },
+ "CFT.ProfiniteCohomology.TateLES": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l32-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass": {
+  "slab": 13,
+  "budget": 4,
+  "chunk": "port-profinitecup-l32-1"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDefl": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l33-1"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTatePontryaginNatInfl": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l33-1"
+ },
+ "CFT.ClassFormations.HomStationaryLeg": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l33-1"
+ },
+ "CFT.ClassFormations.InflationIsoTrivialLayer": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l33-1"
+ },
+ "CFT.ClassFormations.LayerHomTNNaturalPos": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l33-1"
+ },
+ "CFT.ClassFormations.ResidualNormImageChainCycleCompact": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l33-1"
+ },
+ "CFT.ClassFormations.ResidualNormImageCyclesToHomology": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l33-2"
+ },
+ "CFT.ClassFormations.TateLESExactA'Limit": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l33-2"
+ },
+ "CFT.ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l33-2"
+ },
+ "CFT.ClassFormations.TateProfiniteSeamZeroDeltaLayerIndep": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l33-2"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConj": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l33-1"
+ },
+ "CFT.ProfiniteCohomology.SeamStabBridge": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l33-1"
+ },
+ "CFT.ProfiniteCohomology.SylowVanish": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l33-1"
+ },
+ "CFT.ProfiniteCohomology.TateSeamH1System": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l33-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2NegFactor": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecup-l33-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PassNegOneBridge": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecup-l33-1"
+ },
+ "CFT.ProfiniteCup.CompatPosLayerModelBridgeLayerModel": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecup-l33-1"
+ },
+ "CFT.ClassFormations.AStationaryLeg": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l34-1"
+ },
+ "CFT.ClassFormations.DualFreeBiproductIso": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l34-1"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuine": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l34-1"
+ },
+ "CFT.ClassFormations.LayerHomTNPosPerU": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l34-1"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualNTRecon": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l34-1"
+ },
+ "CFT.ClassFormations.ResidualGeneralDegreeHomologyDescent": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l34-1"
+ },
+ "CFT.ClassFormations.TateProfiniteSeamZeroKerRange": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l34-2"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColim": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l34-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSES": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l34-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l34-1"
+ },
+ "CFT.ProfiniteCohomology.SeamStabBridgeDelta": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l34-1"
+ },
+ "CFT.ProfiniteCohomology.TateSeamH1TargetBridge": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l34-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamZeroRepr": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecup-l34-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2NegFactorNegOne": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecup-l34-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PassNegOne": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecup-l34-1"
+ },
+ "CFT.ProfiniteCup.CompatPosLayerModelBridgeComparison": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecup-l34-1"
+ },
+ "CFT.ClassFormations.CofinalH1ZeroDualHomFormation": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposCoeffTransportMor": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposRecon": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPos": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualNTReconSpec": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-1"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineRecon": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-1"
+ },
+ "CFT.ClassFormations.FlexibilityUNCarrierDescent": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-2"
+ },
+ "CFT.ClassFormations.GenuineCSlotCollapse": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-2"
+ },
+ "CFT.ClassFormations.HomLayerReductionEquivNat": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-2"
+ },
+ "CFT.ClassFormations.InflationForwardMorphismNTNat": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-2"
+ },
+ "CFT.ClassFormations.LayerHomTNPosPerUHomCoeff": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-2"
+ },
+ "CFT.ClassFormations.LayerHomTNPosPerUHomTransition": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-2"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualCSideOrdinarySquare": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-3"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualCoeffIsoBridge": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-classformations-l35-3"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l35-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l35-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResUSideConjDelta": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l35-1"
+ },
+ "CFT.ProfiniteCohomology.SeamPSylowForward": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l35-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamZeroReprAt": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecup-l35-1"
+ },
+ "CFT.ProfiniteCup.CompatPosLayerModelBridge": {
+  "slab": 14,
+  "budget": 4,
+  "chunk": "port-profinitecup-l35-1"
+ },
+ "CFT.ClassFormations.CofinalHomLayerReductionEquivNat": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l36-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonpos": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l36-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffClause": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l36-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuinePairingBridge": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l36-1"
+ },
+ "CFT.ClassFormations.DeflationForwardMorphismNTNat": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l36-1"
+ },
+ "CFT.ClassFormations.FlexibilityUNCarrierSection": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l36-1"
+ },
+ "CFT.ClassFormations.GenuineCoeffDescentReconcile": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l36-2"
+ },
+ "CFT.FiniteReciprocity.NakayamaPairingGroupIso": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-finitereciprocity-l36-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColimGeneric": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l36-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeftComponent": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l36-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aChain": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecup-l36-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2bFactor": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecup-l36-1"
+ },
+ "CFT.ProfiniteCup.UNSurjHypProvider": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecup-l36-1"
+ },
+ "CFT.ClassFormations.CofinalLayerF2Collapse": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l37-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuine": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l37-1"
+ },
+ "CFT.ClassFormations.FlexibilityNormImage": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l37-1"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualCollapse": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l37-1"
+ },
+ "CFT.ClassFormations.ResidualResClassInputs": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l37-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeftMatch": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l37-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecup-l37-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2AhatConn": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecup-l37-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PosConn": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecup-l37-1"
+ },
+ "CFT.ClassFormations.CofinalLayerCodomainBridge": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l38-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposDomain": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l38-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualASideMatch": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l38-1"
+ },
+ "CFT.ClassFormations.CofinalResidualQuotConjugation": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l38-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupled": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l38-1"
+ },
+ "CFT.ClassFormations.FlexibilityEpiFibreSystem": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l38-1"
+ },
+ "CFT.ClassFormations.ResidualNTAsideTransport": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l38-2"
+ },
+ "CFT.ClassFormations.ResidualReciprocityBridge": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l38-2"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l38-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeftMatchWholeU": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l38-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecup-l38-1"
+ },
+ "CFT.ClassFormations.CofinalLayerF2DomainCoeff": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l39-1"
+ },
+ "CFT.ClassFormations.CofinalLayerF2ResidualCore": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l39-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l39-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualCoeffTransportFactor": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l39-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledBase": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l39-1"
+ },
+ "CFT.ClassFormations.ResidualTateSurjInflationTransport": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l39-1"
+ },
+ "CFT.ClassFormations.TateLES": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l39-2"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecColim": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l39-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2NegOne": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecup-l39-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l40-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l40-1"
+ },
+ "CFT.ClassFormations.DeflationCupProjectionGenuineDecoupledRange": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l40-1"
+ },
+ "CFT.ClassFormations.FlexibilityProjectionNaturality": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l40-1"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposLayerNatural": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l40-1"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualHgamma": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l40-1"
+ },
+ "CFT.ClassFormations.ResidualInflationHgamma": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l40-2"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnake": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l40-2"
+ },
+ "CFT.ClassFormations.UNFlexibilityIso": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-classformations-l40-2"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResExact": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l40-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric": {
+  "slab": 15,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l40-1"
+ },
+ "CFT.ClassFormations.CofinalLayerCodomainBridgeCompat": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-1"
+ },
+ "CFT.ClassFormations.CofinalLayerF2Bridged": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposGenuineCoeffClause": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeStepA": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosResidualNTNatural": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-2"
+ },
+ "CFT.ClassFormations.CofinalNonposGenuineGammaRel": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-2"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineCup": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-2"
+ },
+ "CFT.ClassFormations.FlexibilityCoeffNaturality": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-2"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualASideLeg": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-2"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZero": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-2"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeCoeff": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-3"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedU": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-3"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-3"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-3"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-3"
+ },
+ "CFT.ClassFormations.TateLESResidualNormColumnTate": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-3"
+ },
+ "CFT.ClassFormations.TateLESUNNormQuotZeroLimitExact": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-4"
+ },
+ "CFT.ClassFormations.UNRelSourceZeroFibreSystem": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-4"
+ },
+ "CFT.ClassFormations.UNSourceFlexibilityContinuity": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l41-4"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResFixedRep": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l41-1"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResStabilisation": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l41-1"
+ },
+ "CFT.ProfiniteCup.LayerTerm2FirstFactor": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-profinitecup-l41-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposApply": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualNTNatural": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFree": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposStepBCodomain": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposStepBDomain": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosRelativeNTNatural": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-1"
+ },
+ "CFT.ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineNat": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-2"
+ },
+ "CFT.ClassFormations.FlexibilityConeLegProjection": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-2"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposGenuineASideClause": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-2"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposLayerResidualNTEquiv": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-2"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposResidualASideReconcile": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-2"
+ },
+ "CFT.ClassFormations.TateLESBoundary": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-2"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-3"
+ },
+ "CFT.ClassFormations.TateLESUNResidualIntersection": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-3"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroSnakeTargetProjection": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-3"
+ },
+ "CFT.ClassFormations.UNNormZeroLiftFibreSystem": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l42-3"
+ },
+ "CFT.Triviality.Sylow": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-triviality-l42-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposASideTransportRecon": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l43-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposCoeffClause": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l43-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNPosApply": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l43-1"
+ },
+ "CFT.ClassFormations.CofinalPosLayerTransitionNaturality": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l43-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryNegContinuity": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l43-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryPeel": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l43-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeDeltaContinuity": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l43-2"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedTargetReconcile": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l43-2"
+ },
+ "CFT.ClassFormations.TateLESCompositeZero": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l43-2"
+ },
+ "CFT.ClassFormations.TateLESUNResidualQuotZeroTermIso": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-classformations-l43-2"
+ },
+ "CFT.Duality.FiniteLayerPairingReconcileHomSlotNonpos": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-duality-l43-1"
+ },
+ "CFT.ProfiniteCup.LayerColumnDelta": {
+  "slab": 16,
+  "budget": 4,
+  "chunk": "port-profinitecup-l43-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposRelativeNTNatural": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l44-1"
+ },
+ "CFT.ClassFormations.NakayamaTatePosColimitLeg": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l44-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryPeelZero": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l44-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeCoeffCompZero": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l44-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeExactInput": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l44-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeFactoredLimitContinuity": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l44-1"
+ },
+ "CFT.ClassFormations.TateLESLimitExactInputZeroA''": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l44-2"
+ },
+ "CFT.ClassFormations.TateLESStatement": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l44-2"
+ },
+ "CFT.Duality.FiniteLayerPairingReconcileSlotsPos": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l44-1"
+ },
+ "CFT.Duality.FiniteLayerPairingResidualCollapseNonpos": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l44-1"
+ },
+ "CFT.ProfiniteCup.LayerColumnDeltaProfinitePi": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l44-1"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposLimitLeg": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l45-1"
+ },
+ "CFT.ClassFormations.NakayamaTatePosLayerConeLeg": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l45-1"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcrete": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l45-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeContinuity": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l45-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeExactATargetLimit": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l45-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetIotaVanish": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l45-1"
+ },
+ "CFT.ClassFormations.TateLESExactA'": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l45-2"
+ },
+ "CFT.ClassFormations.TateLESExactAPos": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l45-2"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnFiniteLayerBridgeZero": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l45-2"
+ },
+ "CFT.ClassFormations.LayerShortExactLC": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l46-1"
+ },
+ "CFT.ClassFormations.NakayamaTateNonposLimitLegConeLeg": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l46-1"
+ },
+ "CFT.ClassFormations.SeamCompactTie": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l46-1"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcreteGen": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l46-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryContinuity": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l46-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l46-1"
+ },
+ "CFT.ClassFormations.TateLESStatementTwoSided": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l46-2"
+ },
+ "CFT.ClassFormations.TateLESThreadSourceClass": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l46-2"
+ },
+ "CFT.ProfiniteCup.Compat": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l46-1"
+ },
+ "CFT.ProfiniteCup.SeamCtsEngineInputS": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l46-1"
+ },
+ "CFT.ClassFormations.DualLayerShortExactLC": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l47-1"
+ },
+ "CFT.ClassFormations.NegOneNormPreimageASubStep2GImage": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l47-1"
+ },
+ "CFT.ClassFormations.Reciprocity": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l47-1"
+ },
+ "CFT.ClassFormations.SeamCompactLayer": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l47-1"
+ },
+ "CFT.ClassFormations.TateDeltaZeroConcreteUnbounded": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l47-1"
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeExact": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l47-1"
+ },
+ "CFT.ClassFormations.TateLESConnectingUnbounded": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l47-2"
+ },
+ "CFT.Duality.TopologicalDual": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l47-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDisc": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l47-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamZeroPackage": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l47-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaFstLCCore": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l47-1"
+ },
+ "CFT.ProfiniteCup.CompatLayerDeltaBothPosLC": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l47-1"
+ },
+ "CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosLC": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l47-1"
+ },
+ "CFT.ProfiniteCup.ResCupCompat": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l47-1"
+ },
+ "CFT.ProfiniteCup.SeamCtsEngineInputT": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l47-2"
+ },
+ "CFT.ProfiniteCup.TatePosDeltaReconcile": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l47-2"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposStepBAssembly": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l48-1"
+ },
+ "CFT.ClassFormations.SeamKerDivisionLift": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l48-1"
+ },
+ "CFT.ClassFormations.SeamPSylowAssembly": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l48-1"
+ },
+ "CFT.ClassFormations.TateLESExactA''Unbounded": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l48-1"
+ },
+ "CFT.ClassFormations.TateLESExactA'Unbounded": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l48-1"
+ },
+ "CFT.ClassFormations.TateLESExactA'Zero": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-classformations-l48-1"
+ },
+ "CFT.Duality.CodomainDualBridge": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-1"
+ },
+ "CFT.Duality.CoordinateAgreementPosLayerSurj": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-1"
+ },
+ "CFT.Duality.CoordinateAgreementPosThetaLayer": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-1"
+ },
+ "CFT.Duality.FiniteLayerPairingReconcileNonpos": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-1"
+ },
+ "CFT.Duality.FiniteLayerPairingReconcilePos": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-1"
+ },
+ "CFT.Duality.FreeBijectivityOne": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-1"
+ },
+ "CFT.Duality.PSylowDualExactRow": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-2"
+ },
+ "CFT.Duality.PairingCompatQuotient": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-2"
+ },
+ "CFT.Duality.PrimeToPTorsionTateVanish": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-2"
+ },
+ "CFT.Duality.TargetDualIdentificationPos": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-2"
+ },
+ "CFT.Duality.TateProfiniteOnePadicPrimaryBridge": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-2"
+ },
+ "CFT.Duality.TopologicalIsoPackaging": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-2"
+ },
+ "CFT.Duality.TopologicalPairingSeamBridge": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-3"
+ },
+ "CFT.Duality.TopologicalPairingSwappedBridge": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-duality-l48-3"
+ },
+ "CFT.ProfiniteCup.CompatDeflLayerBothProfiniteApply": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l48-1"
+ },
+ "CFT.ProfiniteCup.CompatDeltaFstLC": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l48-1"
+ },
+ "CFT.ProfiniteCup.CompatEvalDeltaDivisiblePosLC": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l48-1"
+ },
+ "CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosCts": {
+  "slab": 17,
+  "budget": 4,
+  "chunk": "port-profinitecup-l48-1"
+ },
+ "CFT.ClassFormations.CofinalLayerHomTNNonposStepC": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-classformations-l49-1"
+ },
+ "CFT.ClassFormations.SeamPSylowAssemblyGen": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-classformations-l49-1"
+ },
+ "CFT.ClassFormations.TateDeltaZeroPSylow": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-classformations-l49-1"
+ },
+ "CFT.Duality.CoordinateAgreementNonpos": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l49-1"
+ },
+ "CFT.Duality.CoordinateAgreementPosRHSLayer": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l49-1"
+ },
+ "CFT.Duality.DualExactRow": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l49-1"
+ },
+ "CFT.Duality.HomRepCokerTateVanish": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l49-1"
+ },
+ "CFT.Duality.PrimaryComponentOneIso": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l49-1"
+ },
+ "CFT.Duality.PrimaryComponentPackaging": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l49-1"
+ },
+ "CFT.Duality.PrimeToPTorsionPPartIsoDisc": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l49-2"
+ },
+ "CFT.Duality.TateLESDeltaRungPos": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l49-2"
+ },
+ "CFT.ProfiniteCup.CompatEvalDeltaDivisibleSeamLC": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-profinitecup-l49-1"
+ },
+ "CFT.ClassFormations.ReciprocityNakayama": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-classformations-l50-1"
+ },
+ "CFT.ClassFormations.TateDeltaZeroBoundaryPMap": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-classformations-l50-1"
+ },
+ "CFT.ClassFormations.TateDeltaZeroBoundaryPMapGen": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-classformations-l50-1"
+ },
+ "CFT.Duality.CoordinateAgreementPos": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l50-1"
+ },
+ "CFT.Duality.FreeBijectivityNonpos": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l50-1"
+ },
+ "CFT.Duality.FreeBijectivityOnePrimary": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l50-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosDualSES": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l50-1"
+ },
+ "CFT.Duality.HomRepPPartIsoDisc": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l50-1"
+ },
+ "CFT.Duality.PPrimaryReductionCapstone": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l50-1"
+ },
+ "CFT.Duality.PrimeToPTorsionPPartIsoProf": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l50-2"
+ },
+ "CFT.Duality.TateLESDeltaRungOne": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l50-2"
+ },
+ "CFT.Duality.TateLESDeltaRungPosSquare": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l50-2"
+ },
+ "CFT.ClassFormations.TateLESFiveLemmaPackage": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-classformations-l51-1"
+ },
+ "CFT.ClassFormations.TateLESStatementPPart": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-classformations-l51-1"
+ },
+ "CFT.Duality.FreeBijectivityPos": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l51-1"
+ },
+ "CFT.Duality.TateLESDeltaRungOneSquare": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l51-1"
+ },
+ "CFT.ClassFormations.TateLESDeltaRung": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-classformations-l52-1"
+ },
+ "CFT.ClassFormations.TerminalSegmentCorrected": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-classformations-l52-1"
+ },
+ "CFT.Duality.GeneralBijectivityLadder": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l53-1"
+ },
+ "CFT.Duality.GeneralBijectivityNonposPrimary": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l54-1"
+ },
+ "CFT.Duality.GeneralBijectivityRows": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l54-1"
+ },
+ "CFT.Duality.GeneralBijectivityNonpos": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l55-1"
+ },
+ "CFT.Duality.GeneralBijectivityNonposPrimarySquares": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l55-1"
+ },
+ "CFT.Duality.Abstract": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l56-1"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimary": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l57-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosPrimary": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l57-1"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimaryRows": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l58-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosPrimaryDeltaF2": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l58-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosPrimaryDeltaTransport": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l58-1"
+ },
+ "CFT.Duality.PSylowANegExactRow": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l58-1"
+ },
+ "CFT.Duality.PosFunctorialitySquares": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l58-1"
+ },
+ "CFT.Duality.SeamConnectingPrimary": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l58-1"
+ },
+ "CFT.Duality.SeamZeroPSylowComapCtsMap": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l58-2"
+ },
+ "CFT.Duality.EvalCupModuleCompatPosSwapped": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l59-1"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimaryLowerRow": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l59-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosBoundary": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l59-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquareLHS": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l59-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosPrimarySquares": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l59-1"
+ },
+ "CFT.Duality.PSylowDualFunctionExactRows": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l59-1"
+ },
+ "CFT.Duality.SeamRangePrimary": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l59-2"
+ },
+ "CFT.Duality.SeamZeroDeltaLadderRung": {
+  "slab": 18,
+  "budget": 4,
+  "chunk": "port-duality-l59-2"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimaryDeltaSquare": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l60-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosBoundaryDeltaSquare": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l60-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosPrimaryDeltaSquare": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l60-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosPrimaryRows": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l60-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosReduction": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l60-1"
+ },
+ "CFT.Duality.OneFunctorialitySquares": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l60-1"
+ },
+ "CFT.Duality.SeamZeroPSylowComapRange": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l60-2"
+ },
+ "CFT.Duality.GeneralBijectivityNonposPrimaryRows": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l61-1"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimaryDeltaSquareLCInstantiable": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l61-1"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimaryExactRows": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l61-1"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimarySquares": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l61-1"
+ },
+ "CFT.Duality.GeneralBijectivityOneReduction": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l61-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosBoundaryRows": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l61-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosBoundarySquares": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l61-2"
+ },
+ "CFT.Duality.GeneralBijectivityPosPrimaryRaisedTransport": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l61-2"
+ },
+ "CFT.Duality.GeneralBijectivityNonposPrimaryAssembly": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l62-1"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l62-1"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimaryLowerExactRows": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l62-1"
+ },
+ "CFT.Duality.GeneralBijectivityOnePrimaryAssembly": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l63-1"
+ },
+ "CFT.Duality.GeneralBijectivityPosBoundaryAssembly": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l64-1"
+ },
+ "CFT.Duality.GeneralBijectivityPos": {
+  "slab": 19,
+  "budget": 4,
+  "chunk": "port-duality-l65-1"
+ }
+}

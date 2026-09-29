@@ -1,0 +1,3 @@
+{
+ "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition."
+}

@@ -21,3 +21,6 @@ rev = "main"
 
 [[lean_lib]]
 name = "CFT"
+# Build every module under CFT/, not only what CFT.lean imports: ported modules are reachable
+# through their part aggregators only at the end of the port, and the gate must check them.
+globs = ["CFT.+"]

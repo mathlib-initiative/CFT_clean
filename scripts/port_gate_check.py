@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Port-standard checks that need Python (called by scripts/port-gate.sh). Exit 1 on any failure.
+
+  global-options <files…>       rule 1: no file-level set_option / attribute [-instance] / [local instance]
+  sigdiff <ref> <files…>        rule 5: declaration signatures unchanged vs <ref>:<file>, modulo the
+                                retirement map (tasks/sources/retirement_map.json)
+  warnings <buildlog> <files…>  rule 5: zero linter warnings in changed files
+  seams <seams.json> <files…>   rules 2-4: hidden `ours` = 0; every declared `ours` annotated; then, per
+                                dashboard/port-gate.json `mode`:
+                                  "count":   declared `ours` per 100 theorems <= slab budget (tasks/port-slabs.json)
+                                  "attempt": every declared `ours` annotation carries an attempt record for
+                                             each CFT definition it needs (tried / reason / evidence); no count cap
+"""
+import json, re, subprocess, sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+
+def fail(msg):
+    print("PORT GATE FAIL: " + msg); sys.exit(1)
+
+def sig_set(src: str) -> set[str]:
+    decl = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                      r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
+    lines = src.split("\n"); out = set()
+    for m in decl.finditer(src):
+        start = src.count("\n", 0, m.start()); buf = []
+        for l in lines[start:start + 40]:
+            s = l.split("--")[0]
+            cut = re.search(r'(:=|\bwhere\b|\bby\b|^\s*\|)', s)
+            if cut: buf.append(s[:cut.start()]); break
+            buf.append(s)
+        sig = " ".join(" ".join(buf).split())
+        if sig: out.add(sig)
+    return out
+
+def cmd_global(files):
+    bad = []
+    for f in files:
+        for i, l in enumerate(Path(f).read_text(encoding="utf-8", errors="ignore").split("\n"), 1):
+            if re.match(r"^set_option\s", l) and not re.search(r"\sin(\s+--.*)?\s*$", l):
+                bad.append(f"{f}:{i}: file-level {l.strip()[:80]}")
+            if re.match(r"^attribute\s*\[\s*(-instance|local instance|-simp|local simp)", l):
+                bad.append(f"{f}:{i}: file-level {l.strip()[:80]}")
+    if bad: fail("file-level options/attributes (rule 1):\n  " + "\n  ".join(bad))
+    print(f"   rule 1 OK: no file-level options in {len(files)} file(s)")
+
+def cmd_sigdiff(ref, files):
+    rmap = {r["removed"]: r["replacement"] for r in json.load(open(REPO / "tasks/sources/retirement_map.json"))
+            if r.get("replacement") and "," not in r["replacement"] and "*" not in r["replacement"]}
+    total = 0
+    for f in files:
+        try:
+            src = subprocess.run(["git", "show", f"{ref}:{f}"], capture_output=True, text=True, check=True).stdout
+        except subprocess.CalledProcessError:
+            print(f"   (new module, no source to compare: {f})"); continue
+        for a, b in rmap.items():
+            src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
+        a = sig_set(src); b = sig_set(Path(f).read_text(encoding="utf-8", errors="ignore"))
+        gone = sorted(a - b); new = sorted(b - a)
+        if gone:
+            total += len(gone)
+            print(f"   {f}: {len(gone)} signature(s) changed or removed vs {ref} (modulo retirement map):")
+            for s in gone[:6]: print("      - " + s[:150])
+            for s in new[:6]: print("      + " + s[:150])
+    if total: fail(f"{total} statement(s) differ from port-source (rule 5). A legitimate rename goes into tasks/sources/retirement_map.json with a TechDebt reference.")
+    print(f"   rule 5 OK: statements preserved in {len(files)} file(s)")
+
+def cmd_warnings(log, files):
+    text = Path(log).read_text(encoding="utf-8", errors="ignore")
+    bad = [l for l in text.split("\n") if l.startswith("warning:") and any(("warning: " + f + ":") in l for f in files)
+           and "declaration uses 'sorry'" not in l]
+    if bad: fail(f"{len(bad)} linter warning(s) in changed files (rule 5):\n  " + "\n  ".join(b[:160] for b in bad[:10]))
+    print("   rule 5 OK: 0 warnings in changed files")
+
+RFL = ("rfl", "by rfl", "Iso.refl _", ".rfl", "Iff.rfl", "HEq.rfl", "le_rfl", "(rfl)")
+
+def cmd_seams(seams_json, files):
+    d = json.load(open(seams_json))
+    conv = set(json.load(open(REPO / "dashboard/convention.json"))["constants"])
+    cfg = json.load(open(REPO / "dashboard/port-gate.json")) if (REPO / "dashboard/port-gate.json").exists() else {"mode": "count"}
+    slabs = json.load(open(REPO / "tasks/port-slabs.json")); ann = json.load(open(REPO / "dashboard/annotations.json"))
+    ledger = json.load(open(REPO / "dashboard/definitions.json")) if (REPO / "dashboard/definitions.json").exists() else {}
+    mods = [f[:-5].replace("/", ".") for f in files]
+    budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
+    hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0
+    for m in d["modules"]:
+        theorems += m["ok"] + m["fail"]
+        p = Path(m["module"].replace(".", "/") + ".lean")
+        src = p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
+        for f in m["fails"]:
+            if not f.get("captured"): continue
+            res = set(f.get("needs") or []) - conv
+            ours = sorted(c for c in res if (c.startswith("CFT.") or c.startswith("_private.CFT.")))
+            if not ours: continue                                    # convention / upstream: not budgeted
+            short = f["name"].split(".")[-1]
+            body = re.search(r"(theorem|lemma)\s+" + re.escape(short) + r"\b.*?:=\s*(.{0,20})", src, re.S)
+            if body and body.group(2).strip().split("\n")[0].strip() in RFL: continue   # definitional API lemma
+            if not f["declared"]:
+                hidden.append((m["module"], short, ours)); continue
+            declared.append((m["module"], short))
+            keys = [k for k in ann if k.startswith(m["module"] + "::") and (k.endswith("::" + short) or ("::" + short + "::") in k)]
+            entries = [ann[k] for k in keys if isinstance(ann[k], dict) and ann[k].get("cause") in ("construction", "upstream", "perf")]
+            if not entries:
+                unannotated.append((m["module"], short)); continue
+            if cfg.get("mode") == "attempt":
+                # every CFT definition the proof needs must have a complete verdict in the ledger
+                # (or, as a fallback, an attempt record inline in this annotation)
+                e = entries[0]
+                inline = {t.get("definition") for t in (e.get("tried") or []) if isinstance(t, dict) and t.get("outcome") and t.get("evidence")}
+                def complete(defn):
+                    v = ledger.get(defn)
+                    if isinstance(v, dict) and v.get("verdict") in ("tagged", "api-lemma", "restructured"): return True
+                    if isinstance(v, dict) and v.get("verdict") == "difficult":
+                        return bool(v.get("tried")) and bool(v.get("reason")) and all(t.get("outcome") and t.get("evidence") for t in v["tried"] if isinstance(t, dict))
+                    return defn in inline and bool(e.get("reason"))
+                missing = [c for c in ours if not complete(c)]
+                if missing:
+                    bad_attempt.append((m["module"], short, missing))
+    print(f"   seams: {theorems} theorems in {len(d['modules'])} module(s); hidden ours {len(hidden)}; declared ours {len(declared)}; mode {cfg.get('mode')}")
+    if hidden:
+        fail("hidden `ours` seams (rule 2) — remove at the definition (@[implicit_reducible] on a transparent wrapper, or an API lemma), or mark the theorem and annotate it:\n  "
+             + "\n  ".join(f"{m}::{t}  needs {c}" for m, t, c in hidden[:20]))
+    if unannotated:
+        fail("declared `ours` seams without an annotation (rule 2): add dashboard/annotations.json entries (cause construction|upstream|perf):\n  "
+             + "\n  ".join(f"{m}::{t}" for m, t in unannotated[:20]))
+    if cfg.get("mode") == "attempt":
+        if bad_attempt:
+            fail("declared `ours` seams whose definitions have no complete verdict (rule 3, attempt mode): each CFT definition in `needs` needs a dashboard/definitions.json entry — tagged | api-lemma | restructured, or difficult with tried[{fix,outcome,evidence}] + reason:\n  "
+                 + "\n  ".join(f"{m}::{t}  missing for {c}" for m, t, c in bad_attempt[:20]))
+    elif theorems and 100 * len(declared) / theorems > budget:
+        fail(f"declared `ours` seams {len(declared)} exceed the slab budget {budget} per 100 theorems over {theorems} theorems (rule 3, count mode).")
+    print("   rules 2-4 OK")
+
+if __name__ == "__main__":
+    sub, args = sys.argv[1], sys.argv[2:]
+    {"global-options": lambda: cmd_global(args), "sigdiff": lambda: cmd_sigdiff(args[0], args[1:]),
+     "warnings": lambda: cmd_warnings(args[0], args[1:]), "seams": lambda: cmd_seams(args[0], args[1:])}[sub]()

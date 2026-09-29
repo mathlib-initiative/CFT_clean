@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Seam check (v2 oracle): re-typecheck compiled proof terms at `.implicit` transparency.
+
+Why not the tactic probe (seamcount.py)? `with_implicit t` only constrains the outermost unification:
+the elaborator raises transparency for application ARGUMENTS, so `exact ⟨rfl, h⟩`, `exact congrArg f rfl`
+or `exact id rfl` pass at `.implicit` while the same `rfl` as the whole term is caught. A seam hidden
+inside an argument -- the shape a laundering agent produces -- escapes. Source rewriting is also fragile.
+
+This tool takes each theorem's STORED proof term from the built .olean and runs `Meta.check` on it under
+`withTransparency .implicit`. The checker re-verifies every application node -- nested or not, tactic- or
+term-mode -- and may unfold only `[reducible]`, `[instance_reducible]`, `[implicit_reducible]` definitions.
+A failure means the proof relies on unfolding a plain `def` somewhere (TechDebt Part II §8's notion of a
+defeq seam), whatever the surface syntax. A second check at `.default` records which non-implicit
+constants were unfolded (a superset; not minimised), split into `ours` (CFT.*) and `upstream`.
+
+Per declaration the driver joins the source markers (core `set_option … in` above/inside, `erw`,
+`change`, file-level core option) and classifies FAIL declarations as `declared` or `hidden`.
+Only Prop-typed constants are checked (theorems / lemmas; `def` bodies are data). Internal names
+(`_proof_`, `match_`, equation lemmas, …) are skipped.
+
+Usage:
+    python3 dashboard/tools/seamcheck.py --repo . --jobs 12 --out check.json  CFT.Foundations.Tate …
+    python3 dashboard/tools/seamcheck.py --repo . --out ml.json Mathlib.RepresentationTheory.Rep.Basic   # noise floor
+Module arguments may be dotted names or paths.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+LEAN_TEMPLATE = r'''import @@MODULE@@
+set_option maxHeartbeats 0
+open Lean Meta Elab Command
+
+namespace SeamCheck
+
+def internalName (n : Name) : Bool :=
+  n.isInternal || [ "_proof_", ".proof_", "match_", "_eq_", ".eq_", "_cstage", "_unsafe_rec", "_sunfold",
+    ".injEq", ".sizeOf_spec", ".noConfusion", "_private" ].any (fun s => (n.toString.splitOn s).length > 1)
+
+/-- The kernel's application rule, under the AMBIENT transparency (`Meta.check` forces `.all`, which is
+why it cannot serve as a strictness oracle): every argument's type must be defeq to the parameter type,
+and every function type must expose a `∀` under `whnf`. Shared subterms are visited once. -/
+partial def strict (visited : IO.Ref (Std.HashSet Expr)) (e : Expr) : MetaM Unit := do
+  if (← visited.get).contains e then return
+  visited.modify (·.insert e)
+  match e with
+  | .app .. =>
+    e.withApp fun f args => do
+      strict visited f
+      let mut fType ← inferType f
+      for a in args do
+        strict visited a
+        let fType' ← whnf fType
+        match fType' with
+        | .forallE _ d b _ =>
+          let aType ← inferType a
+          unless ← isDefEq d aType do
+            throwError (← (← addMessageContext m!"ARG {a} : {aType} ≠ {d}").toString)
+          fType := b.instantiate1 a
+        | _ => throwError (← (← addMessageContext m!"NOT-A-PI {fType'}").toString)
+  | .lam n d b bi => do strict visited d; withLocalDecl n bi d fun x => strict visited (b.instantiate1 x)
+  | .forallE n d b bi => do strict visited d; withLocalDecl n bi d fun x => strict visited (b.instantiate1 x)
+  | .letE n t v b _ => do
+      strict visited t; strict visited v
+      let vT ← inferType v
+      unless ← isDefEq t vT do throwError (← (← addMessageContext m!"LET {v} : {vT} ≠ {t}").toString)
+      withLetDecl n t v fun x => strict visited (b.instantiate1 x)
+  | .mdata _ b => strict visited b
+  | .proj _ _ b => strict visited b
+  | _ => pure ()
+
+/-- Run `x` with its own heartbeat budget so one pathological `isDefEq` cannot hang the module; the
+budget exception surfaces to the caller as `HB-TIMEOUT`. `units` is in `maxHeartbeats`-option units
+(the context stores ×1000). -/
+def withHB (units : Nat) (x : MetaM α) : MetaM α := do
+  let start ← IO.getNumHeartbeats
+  withTheReader Core.Context (fun c => { c with initHeartbeats := start, maxHeartbeats := units * 1000 }) x
+
+def run (e : Expr) (mode : TransparencyMode) (rec? : Option (IO.Ref NameSet)) (allow : NameSet := {})
+    (units : Nat := 400000) : MetaM (Option String) := withHB units do
+  let visited ← IO.mkRef ({} : Std.HashSet Expr)
+  -- `tryCatchRuntimeEx`, not `try`: CoreM's `tryCatch` deliberately rethrows runtime exceptions
+  -- (heartbeats, recursion depth), which is exactly what the per-declaration budget produces.
+  tryCatchRuntimeEx
+    (do
+      withoutModifyingState do
+        withTransparency mode do
+          withCanUnfoldPred (fun cfg info => do
+            let ok ← canUnfoldDefault cfg info
+            if ok then
+              if let some ref := rec? then
+                unless (← canUnfoldDefault { cfg with transparency := .implicit } info) do
+                  ref.modify (·.insert info.name)
+              return true
+            -- measurement semantics: a constant in `allow` may unfold at any transparency Lean asks for
+            return allow.contains info.name) (strict visited e)
+      pure (none : Option String))
+    (fun ex => match ex with
+      | .error _ md => do pure (some (← md.toString))
+      | .internal id _ => do pure (some s!"INTERNAL:{(← id.getName)}"))
+
+/-- Leave-one-out minimisation of the recorded set: drop a constant whenever the strict check still
+passes at `.implicit` with the rest allowed. Returns the load-bearing set (may be empty when the
+superset was not enough: `NOT-CAPTURED`). -/
+def minimise (e : Expr) (s0 : NameSet) : MetaM (Option (List Name)) := do
+  unless (← run e .implicit none s0).isNone do return none
+  let mut s := s0
+  for c in s0.toList do
+    let s' := s.erase c
+    if (← run e .implicit none s' (units := 200000)).isNone then s := s'
+  return some s.toList
+
+end SeamCheck
+
+def SeamCheck.assume : NameSet := ([@@ASSUME@@] : List Name).foldl (fun s n => s.insert n) {}
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let env ← getEnv
+  let some idx := env.getModuleIdx? `@@MODULE@@ | throwError "module not found: @@MODULE@@"
+  let names := env.header.moduleData[idx]!.constNames
+  for n in names do
+    if SeamCheck.internalName n then continue
+    let some ci := env.find? n | continue
+    let (kind, val?) := match ci with
+      | .thmInfo t => ("thm", some t.value)
+      | .defnInfo d => ("def", some d.value)
+      | _ => ("other", none)
+    let some v := val? | continue
+    let isPropTy ← try Meta.isProp ci.type catch _ => pure false
+    unless isPropTy do continue
+    let t0 ← IO.monoMsNow
+    let failMsg? ← SeamCheck.run v .implicit none SeamCheck.assume
+    let t1 ← IO.monoMsNow
+    let clean := fun (x : String) => ((x.replace "\n" " ").replace "\t" " ")
+    match failMsg? with
+    | none => logInfo m!"SEAMCHECK\t{n}\t{kind}\tOK\t{t1 - t0}"
+    | some msg =>
+      if (msg.splitOn "(deterministic) timeout").length > 1 then
+        logInfo m!"SEAMCHECK\t{n}\t{kind}\tHB-TIMEOUT\t{t1 - t0}"
+      else
+        let ref ← IO.mkRef ({} : NameSet)
+        let dflt ← SeamCheck.run v .default (some ref)
+        let s0 ← ref.get
+        let min? ← SeamCheck.minimise v s0
+        let needs := ", ".intercalate ((match min? with | some l => l | none => s0.toList).map toString)
+        let cap := if min?.isNone then "NOT-CAPTURED" else "min"
+        let head ← if min?.isNone then do
+            let e2 ← SeamCheck.run v .implicit none s0
+            pure (toString ((clean (e2.getD msg)).take 300))
+          else pure (toString ((clean msg).take 200))
+        logInfo m!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}"
+'''
+
+DECL_RE = re.compile(
+    r"^(?:@\[[^\]]*\]\s*)?"
+    r"(?:private\s+|protected\s+|scoped\s+|local\s+|noncomputable\s+|unsafe\s+|partial\s+)*"
+    r"(theorem|lemma|def|instance|abbrev|structure|class|inductive|opaque|example)\b\s*"
+    r"([^\s:({\[⦃]+)?")
+CORE_OPT_RE = re.compile(r"^\s*set_option\s+((?:backward|maxHeartbeats|synthInstance|maxRecDepth)[\w.]*)\s+\S+(\s+in\b)?")
+FILE_CORE_RE = re.compile(r"^set_option\s+(?:backward|maxHeartbeats|synthInstance|maxRecDepth)\S*\s+\S+\s*(--.*)?$", re.M)
+
+
+def source_markers(path: Path) -> tuple[dict, bool, int]:
+    """name-suffix -> marker flags for every top-level declaration in the file."""
+    if not path.exists():
+        return {}, False, 0
+    src = path.read_text(encoding="utf-8", errors="ignore")
+    lines = src.split("\n")
+    decls = []
+    for i, l in enumerate(lines):
+        m = DECL_RE.match(l)
+        if m and not l.startswith((" ", "\t")) and m.group(2):
+            decls.append({"kind": m.group(1), "name": m.group(2), "start": i})
+    out = {}
+    for k, d in enumerate(decls):
+        end = decls[k + 1]["start"] if k + 1 < len(decls) else len(lines)
+        body = "\n".join(lines[d["start"]:end])
+        above = "\n".join(lines[max(0, d["start"] - 3):d["start"]])
+        out[d["name"]] = {
+            "line": d["start"] + 1, "kind": d["kind"],
+            "marker_core": bool(CORE_OPT_RE.search(above) or CORE_OPT_RE.search(body)),
+            "marker_erw": bool(re.search(r"\berw\b", body)),
+            "marker_change": bool(re.search(r"^\s*change\b", body, re.M)),
+            "lines": end - d["start"],
+        }
+    return out, bool(FILE_CORE_RE.search(src)), len(lines)
+
+
+def lookup(markers: dict, fullname: str):
+    parts = fullname.split(".")
+    for k in range(len(parts)):
+        cand = ".".join(parts[k:])
+        if cand in markers:
+            return markers[cand]
+    return None
+
+
+ASSUME: list[str] = []
+
+
+def check_module(repo: Path, module: str, timeout: int) -> dict:
+    script_dir = repo / ".lake" / "seamcheck"
+    script_dir.mkdir(parents=True, exist_ok=True)
+    script = script_dir / (module + ".lean")
+    assume = ", ".join(f"`{c}" for c in ASSUME)   # raw Name literals: the def may live downstream of the checked module
+    script.write_text(LEAN_TEMPLATE.replace("@@MODULE@@", module).replace("@@ASSUME@@", assume), encoding="utf-8")
+    env = dict(os.environ)
+    env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
+    timed_out = False
+    try:
+        r = subprocess.run(["lake", "env", "lean", str(script)], cwd=repo, capture_output=True, text=True,
+                           timeout=timeout, env=env)
+        out = r.stdout + r.stderr
+    except subprocess.TimeoutExpired as e:
+        out = (e.stdout or "") if isinstance(e.stdout, str) else ""
+        timed_out = True
+    rows = []
+    for line in out.split("\n"):
+        if not line.startswith("SEAMCHECK\t"):
+            continue
+        f = line.split("\t")
+        row = {"name": f[1], "kind": f[2], "status": f[3], "ms": int(f[4]) if f[4].isdigit() else -1}
+        if row["status"] == "FAIL":
+            needs = [c.strip() for c in f[5].strip("[]").split(",") if c.strip()] if len(f) > 5 else []
+            row["needs"] = needs
+            row["needs_ours"] = [c for c in needs if c.startswith("CFT.")]
+            row["default"] = f[6] if len(f) > 6 else ""
+            row["captured"] = (f[7] == "min") if len(f) > 7 else False
+            row["err"] = f[8] if len(f) > 8 else ""
+        rows.append(row)
+    timeouts = [r for r in rows if r["status"] == "HB-TIMEOUT"]
+    script_errors = [l[:160] for l in out.split("\n") if ": error:" in l]
+    src_path = repo / (module.replace(".", "/") + ".lean")
+    markers, file_core, nlines = source_markers(src_path)
+    fails = [r for r in rows if r["status"] == "FAIL"]
+    for r in fails:
+        mk = lookup(markers, r["name"])
+        r["src"] = mk
+        r["declared"] = bool(file_core or (mk and (mk["marker_core"] or mk["marker_erw"] or mk["marker_change"])))
+    consts = Counter(c for r in fails for c in r["needs"])
+    return {
+        "module": module, "lines": nlines, "timed_out": timed_out, "script_errors": script_errors[:3],
+        "checked": len(rows), "ok": sum(1 for r in rows if r["status"] == "OK"), "fail": len(fails), "hb_timeout": len(timeouts),
+        "fail_declared": sum(1 for r in fails if r["declared"]), "fail_hidden": sum(1 for r in fails if not r["declared"]),
+        "fail_default_fail": sum(1 for r in fails if r.get("default") == "DEFAULT-FAIL"),
+        "hidden_needs_ours": sum(1 for r in fails if not r["declared"] and r["needs_ours"]),
+        "hidden_needs_upstream_only": sum(1 for r in fails if not r["declared"] and r["needs"] and not r["needs_ours"]),
+        "hidden_needs_none_recorded": sum(1 for r in fails if not r["declared"] and not r["needs"]),
+        "check_ms_total": sum(max(r["ms"], 0) for r in rows), "check_ms_max": max([r["ms"] for r in rows], default=0),
+        "top_consts": consts.most_common(10),
+        "not_captured": sum(1 for r in fails if not r.get("captured")),
+        "fails": [{"name": r["name"], "declared": r["declared"], "line": (r["src"] or {}).get("line"),
+                   "needs": r["needs"][:12], "captured": r.get("captured"), "default": r.get("default"), "err": r["err"][:160]} for r in fails],
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--timeout", type=int, default=1500)
+    ap.add_argument("--out")
+    ap.add_argument("--assume", default="", help="comma-separated constants to treat as implicit_reducible (what-if)")
+    ap.add_argument("modules", nargs="+")
+    a = ap.parse_args()
+    global ASSUME
+    ASSUME = [c.strip() for c in a.assume.split(",") if c.strip()]
+    repo = Path(a.repo).resolve()
+    mods = []
+    for m in a.modules:
+        if m.endswith(".lean"):
+            p = Path(m)
+            rel = p.resolve().relative_to(repo) if p.is_absolute() else Path(m)
+            mods.append(str(rel)[:-5].replace("/", "."))
+        else:
+            mods.append(m)
+    results = []
+    with ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        futs = {ex.submit(check_module, repo, m, a.timeout): m for m in mods}
+        for fut in as_completed(futs):
+            r = fut.result()
+            results.append(r)
+            print(f"{r['module']:62} checked={r['checked']:4} FAIL={r['fail']:4} hidden={r['fail_hidden']:4} declared={r['fail_declared']:3} "
+                  f"ms={r['check_ms_total']:7}{' TIMEOUT' if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}",
+                  file=sys.stderr, flush=True)
+    results.sort(key=lambda r: r["module"])
+    T = lambda k: sum(r[k] for r in results)
+    consts = Counter()
+    for r in results:
+        for c, n in r["top_consts"]:
+            consts[c] += n
+    lines = T("lines")
+    summary = {
+        "modules": len(results), "lines": lines, "checked": T("checked"), "ok": T("ok"), "fail": T("fail"), "hb_timeout": T("hb_timeout"),
+        "fail_declared": T("fail_declared"), "fail_hidden": T("fail_hidden"), "fail_default_fail": T("fail_default_fail"),
+        "hidden_needs_ours": T("hidden_needs_ours"), "hidden_needs_upstream_only": T("hidden_needs_upstream_only"),
+        "hidden_needs_none_recorded": T("hidden_needs_none_recorded"),
+        "fail_rate": round(T("fail") / max(T("ok") + T("fail"), 1), 4), "not_captured": T("not_captured"),
+        "hidden_per_100_lines": round(100 * T("fail_hidden") / max(lines, 1), 3) if lines else None,
+        "check_ms_total": T("check_ms_total"), "timed_out": sum(r["timed_out"] for r in results),
+        "script_errors": sum(1 for r in results if r["script_errors"]),
+        "top_unfolded_consts": consts.most_common(30),
+    }
+    print(json.dumps(summary, indent=1))
+    if a.out:
+        Path(a.out).write_text(json.dumps({"summary": summary, "modules": results}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

@@ -46,9 +46,9 @@ coinduced/induced and the whole obstruction disappears.
 
 open CategoryTheory Rep CFT.Foundations
 -- `CFT.ProfiniteCohomology.fixedRep` was retired in favour of Mathlib's
--- `Rep.quotientToInvariants` (TechDebt.md §C4); the ported statements below keep the
--- short name through an `open … renaming`, so no declaration reintroduces the alias.
-open Rep renaming quotientToInvariants → fixedRep
+-- `Rep.quotientToInvariants` (TechDebt.md §C4; the `fixedRep` row of
+-- tasks/sources/retirement_map.json).  Each `fixedRep X U` of the ported source
+-- is therefore spelled `Rep.quotientToInvariants X U` below: the same term.
 
 namespace CFT.ClassFormations
 
@@ -97,19 +97,19 @@ theorem finite_tateCohomology_fixedRep_ihom_of_isInduced
     {P : Rep.{0} ℤ Γ} (hP : IsInduced P) (D : Rep.{0} ℤ Γ)
     (i : ℤ) :
     Finite ((_root_.tateCohomologyFunctor i).obj
-      (fixedRep ((Rep.ihom P).obj D) N)) := by
+      (Rep.quotientToInvariants ((Rep.ihom P).obj D) N)) := by
   -- `Hom(P,D)` is induced over `Γ`.
   have hHom : IsInduced ((Rep.ihom P).obj D) :=
     isInduced_ihom_of_isInduced_left P D hP
   obtain ⟨B, ⟨eB⟩⟩ := isInduced_iff_exists_iso_ind.mp hHom
   -- `Hom(P,D)^N ≅ (ind B)^N` over `Γ/N`, and the latter is induced over `Γ/N`.
-  have hInd : IsInduced (fixedRep ((Rep.ihom P).obj D) N) :=
+  have hInd : IsInduced (Rep.quotientToInvariants ((Rep.ihom P).obj D) N) :=
     (isInduced_quotientToInvariants_ind B N).of_iso
       ((Rep.quotientToInvariantsFunctor (k := ℤ) N).mapIso eB)
   -- Induced over `Γ/N` ⇒ Tate-acyclic ⇒ subsingleton ⇒ finite.
   have hz := isZero_tateCohomology_of_isInduced hInd i
   have : Subsingleton ((_root_.tateCohomologyFunctor i).obj
-      (fixedRep ((Rep.ihom P).obj D) N)) :=
+      (Rep.quotientToInvariants ((Rep.ihom P).obj D) N)) :=
     ModuleCat.subsingleton_of_isZero hz
   exact Finite.of_subsingleton
 

@@ -26,7 +26,7 @@ through the coinvariants `A_N = A / I_N·A`.  Hence
 (A*)^N  =  Hom_k(A_N, k)  =  (A_N)*      (k-dual of the *coinvariants*, not (A^N)*).
 ```
 The identification is a **`Q = G ⧸ N`-representation isomorphism**: on the left
-the residual `Q`-action is the one on `fixedRep (A*) N`, and on the right it is
+the residual `Q`-action is the one on `Rep.quotientToInvariants (A*) N`, and on the right it is
 the internal-Hom `Q`-action on `Hom_k(A_N, k)` where `A_N` is the residual
 `Q`-representation `Rep.quotientToCoinvariants A N`.
 
@@ -47,9 +47,9 @@ module (cycle discipline).
 
 open CategoryTheory Rep Representation
 -- `CFT.ProfiniteCohomology.fixedRep` was retired in favour of Mathlib's
--- `Rep.quotientToInvariants` (TechDebt.md §C4); the ported statements below keep the
--- short name through an `open … renaming`, so no declaration reintroduces the alias.
-open Rep renaming quotientToInvariants → fixedRep
+-- `Rep.quotientToInvariants` (TechDebt.md §C4; the `fixedRep` row of
+-- tasks/sources/retirement_map.json).  Each `fixedRep X U` of the ported source
+-- is therefore spelled `Rep.quotientToInvariants X U` below: the same term.
 
 namespace CFT.ClassFormations
 
@@ -120,7 +120,7 @@ theorem dualCoinvToFixed_bijective : Function.Bijective (dualCoinvToFixed A N) :
   · intro φ ψ h
     apply Coinvariants.hom_ext
     have h2 := congrArg
-      (fun z : (fixedRep ((Rep.ihom A).obj (Rep.trivial k G k)) N).V =>
+      (fun z : (Rep.quotientToInvariants ((Rep.ihom A).obj (Rep.trivial k G k)) N).V =>
         ((z : ↑((Rep.ihom A).obj (Rep.trivial k G k))) : A.V →ₗ[k] k)) h
     simp only [dualCoinvToFixed_coe] at h2
     exact h2
@@ -150,7 +150,7 @@ theorem dualCoinvToFixed_bijective : Function.Bijective (dualCoinvToFixed A N) :
 theorem dualCoinvToFixed_equivariant (q : G ⧸ N) :
     (dualCoinvToFixed A N) ∘ₗ ((Rep.ihom (coinvariantsRep A N)).obj
         (Rep.trivial k (G ⧸ N) k)).ρ q
-      = (fixedRep ((Rep.ihom A).obj (Rep.trivial k G k)) N).ρ q
+      = (Rep.quotientToInvariants ((Rep.ihom A).obj (Rep.trivial k G k)) N).ρ q
         ∘ₗ (dualCoinvToFixed A N) := by
   refine QuotientGroup.induction_on q fun g => ?_
   -- Pin `φ` at the canonical carrier `(A_N).V →ₗ[k] k` (only `default`-defeq to the `ihom`
@@ -177,7 +177,7 @@ For a group `G`, a normal subgroup `N ⊴ G`, and a `G`-module `A`, the `N`-fixe
 layer of the dual `A* = Hom_k(A, k)` is isomorphic, as a `G ⧸ N`-representation,
 to the `k`-dual of the `N`-coinvariants `A_N`:
 ```
-fixedRep ((Rep.ihom A).obj (Rep.trivial k G k)) N
+Rep.quotientToInvariants ((Rep.ihom A).obj (Rep.trivial k G k)) N
   ≅ (Rep.ihom (A_N)).obj (Rep.trivial k (G ⧸ N) k).
 ```
 The isomorphism is precomposition with the coinvariants projection `A → A_N`;
@@ -189,7 +189,7 @@ Specialised to `k = ℤ` this is the ingredient `[3]` consumed by
 -- blueprint.tex tn:nakayama-tate (trivial coefficient identification for the
 -- relative `N`-fixed layer: dual of coinvariants; new theory).
 noncomputable def fixedRepDualCoinvariantsIso :
-    fixedRep ((Rep.ihom A).obj (Rep.trivial k G k)) N
+    Rep.quotientToInvariants ((Rep.ihom A).obj (Rep.trivial k G k)) N
       ≅ (Rep.ihom (coinvariantsRep A N)).obj (Rep.trivial k (G ⧸ N) k) :=
   (Rep.mkIso (Representation.Equiv.mk
       (LinearEquiv.ofBijective (dualCoinvToFixed A N) (dualCoinvToFixed_bijective A N))
@@ -201,7 +201,7 @@ the deliverable carried explicitly (they are not needed for the identification
 itself). -/
 noncomputable def fixedRepDualCoinvariantsIsoZ (A : Rep ℤ G) (N : Subgroup G) [N.Normal]
     [Module.Finite ℤ A] [Module.Free ℤ A] :
-    fixedRep ((Rep.ihom A).obj (Rep.trivial ℤ G ℤ)) N
+    Rep.quotientToInvariants ((Rep.ihom A).obj (Rep.trivial ℤ G ℤ)) N
       ≅ (Rep.ihom (coinvariantsRep A N)).obj (Rep.trivial ℤ (G ⧸ N) ℤ) :=
   fixedRepDualCoinvariantsIso A N
 

@@ -18,7 +18,8 @@ Put `Γ := G ⧸ U`, `Δ := K.map (mk' U)` (the image `K/U` of `K` in `Γ`, norm
 
 The main result `layerQuotientInvariantsIso` is a `Rep k (Γ ⧸ Δ)` isomorphism
 
-  `(fixedRep A U).quotientToInvariants Δ  ≅  Rep.res e.toMonoidHom (fixedRep A K)`
+  `(Rep.quotientToInvariants A U).quotientToInvariants Δ  ≅
+      Rep.res e.toMonoidHom (Rep.quotientToInvariants A K)`
 
 identifying the iterated fixed module `((A^U)^Δ)` with `A^K` (the identity on
 underlying `A`-vectors) and intertwining the two `Γ ⧸ Δ`-actions across `e`.
@@ -34,9 +35,9 @@ pattern), but additionally transports the group action along the third-iso `e`
 
 open CategoryTheory Rep groupCohomology
 -- `CFT.ProfiniteCohomology.fixedRep` was retired in favour of Mathlib's
--- `Rep.quotientToInvariants` (TechDebt.md §C4); the ported statements below keep the
--- short name through an `open … renaming`, so no declaration reintroduces the alias.
-open Rep renaming quotientToInvariants → fixedRep
+-- `Rep.quotientToInvariants` (TechDebt.md §C4; the `fixedRep` row of
+-- tasks/sources/retirement_map.json).  Each `fixedRep X U` of the ported source
+-- is therefore spelled `Rep.quotientToInvariants X U` below: the same term.
 
 namespace CFT.ClassFormations
 
@@ -55,7 +56,7 @@ vectors. -/
 -- blueprint.tex cf:rec (domain identification `((A^U)^Δ) = A^K`, forward membership)
 lemma mem_invariants_K_of_fixedByDelta
     (y : Representation.invariants
-      ((fixedRep A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype)) :
+      ((Rep.quotientToInvariants A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype)) :
     (y.1.1 : A) ∈ Representation.invariants (A.ρ.comp K.subtype) := by
   rw [Representation.mem_invariants]
   intro s
@@ -83,7 +84,7 @@ lemma mem_fixedByDelta_of_mem_invariants_K (h : U ≤ K)
     (⟨x.1, mem_invariants_U_of_mem_invariants_K A h x⟩ :
         Representation.invariants (A.ρ.comp U.subtype)) ∈
       Representation.invariants
-        ((fixedRep A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype) := by
+        ((Rep.quotientToInvariants A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype) := by
   rw [Representation.mem_invariants]
   rintro ⟨d, hd⟩
   obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.1 hd
@@ -98,7 +99,7 @@ forward, `⟨a, _⟩ ↦ ⟨⟨a, _⟩, _⟩` backward. -/
 -- blueprint.tex cf:rec (domain identification `((A^U)^Δ) = A^K`, linear part)
 noncomputable def layerQuotientInvariantsLinearEquiv (h : U ≤ K) :
     Representation.invariants
-        ((fixedRep A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype) ≃ₗ[k]
+        ((Rep.quotientToInvariants A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype) ≃ₗ[k]
       Representation.invariants (A.ρ.comp K.subtype) where
   toFun y := ⟨y.1.1, mem_invariants_K_of_fixedByDelta A y⟩
   map_add' _ _ := rfl
@@ -112,7 +113,7 @@ omit [K.Normal] in
 @[simp]
 lemma layerQuotientInvariantsLinearEquiv_coe (h : U ≤ K)
     (y : Representation.invariants
-      ((fixedRep A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype)) :
+      ((Rep.quotientToInvariants A U).ρ.comp (K.map (QuotientGroup.mk' U)).subtype)) :
     ((layerQuotientInvariantsLinearEquiv A h y : _) : A) = (y.1.1 : A) :=
   rfl
 
@@ -120,17 +121,18 @@ lemma layerQuotientInvariantsLinearEquiv_coe (h : U ≤ K)
 `((A^U)^Δ) ≅ A^K` transported along the third-isomorphism iso
 `e : Γ ⧸ Δ ≃* G ⧸ K`.  As an iso of `Rep k (Γ ⧸ Δ)`:
 
-  `(fixedRep A U).quotientToInvariants Δ  ≅  Rep.res e.toMonoidHom (fixedRep A K)`.
+  `(Rep.quotientToInvariants A U).quotientToInvariants Δ  ≅
+      Rep.res e.toMonoidHom (Rep.quotientToInvariants A K)`.
 
 On underlying vectors it is the identity `((A^U)^Δ) = A^K` inside `A`
 (`layerQuotientInvariantsLinearEquiv`); equivariance across `e` follows because
 both `Γ ⧸ Δ`-actions are ultimately `A.ρ g` on representatives
 `q = mk (mk g)`. -/
--- blueprint.tex cf:rec (layer-rep identification `(fixedRep A U)^Δ ≅ (fixedRep A K)|_e`)
+-- blueprint.tex cf:rec (layer-rep identification `(A^U)^Δ ≅ (A^K)|_e`)
 noncomputable def layerQuotientInvariantsIso (h : U ≤ K) :
-    (fixedRep A U).quotientToInvariants (K.map (QuotientGroup.mk' U)) ≅
+    (Rep.quotientToInvariants A U).quotientToInvariants (K.map (QuotientGroup.mk' U)) ≅
       Rep.res (QuotientGroup.quotientQuotientEquivQuotient U K h).toMonoidHom
-        (fixedRep A K) :=
+        (Rep.quotientToInvariants A K) :=
   Rep.mkIso <| Representation.Equiv.mk (layerQuotientInvariantsLinearEquiv A h) <| by
     intro q
     refine LinearMap.ext fun y => ?_

@@ -147,11 +147,25 @@ substitutes on the *spelling* that appears in `port-source`:
 | `Foundations.tateCohomology` | `tateCohomology` (Mathlib root) | §C4 table + finding 2: the CFT name *shadowed* the identical Mathlib name, so deletion repointed every bare use and left only qualified sites. Sites: `tateInflation`, `tateInflationHom` |
 | `AddMonoid.IsTorsion` | `IsAddTorsion` | **Not** a CFT retirement: Mathlib's own deprecated alias (`Mathlib/GroupTheory/Torsion.lean:60`, `@[deprecated (since := "2026-07-01")] alias AddMonoid.IsTorsion := IsAddTorsion`). Keeping the old spelling emits a deprecation warning, which the gate's rule 5 forbids; same constant. TechDebt.md §12, row "deprecated names". Site: `ProfinitePSylow.exact_primaryComponentMap` |
 
-`CFT.ProfiniteCohomology.fixedRep` (retired in favour of `Rep.quotientToInvariants`, §C4, 433 sites) is deliberately
-**not** in the map: `CFT/ClassFormations/RelativeInflation.lean` declares its own `fixedRep` with the arguments in the
-other order (`fixedRep N M = M.quotientToInvariants N`), so a name-keyed global substitution would corrupt that module's
-signatures. The three modules that consumed the retired `CFT.ProfiniteCohomology.fixedRep` keep the ported statements
-verbatim through `open Rep renaming quotientToInvariants → fixedRep`, which introduces no declaration.
+### `fixedRep` and the homonym in `RelativeInflation.lean`
+
+`CFT.ProfiniteCohomology.fixedRep` (retired in favour of `Rep.quotientToInvariants`, §C4) *is* in the map
+(row added by the ProfiniteCohomology slab). The three `ClassFormations` modules that consumed the retired
+alias — `ReciprocityLayerTransport`, `RelativeTNCoeffId`, `RelativeTNCoinduced` — therefore spell every
+`fixedRep X U` of `port-source` as `Rep.quotientToInvariants X U` (the same term; the map's replacement).
+
+`CFT/ClassFormations/RelativeInflation.lean` is different: it *declares its own* `fixedRep`, with the
+arguments in the other order (`abbrev fixedRep N M := M.quotientToInvariants N`), so inside that module
+every occurrence resolves to its own live declaration and the name-keyed substitution would both rename a
+declaration of the module being ported (a statement change) and produce the ill-typed
+`Rep.quotientToInvariants N M`. `scripts/port_gate_check.py sigdiff` handles this in general: a map entry
+is **not** applied to a module when *both* the `port-source` text and the ported file declare the retired
+name (`declares()`, with the reasoning in the comment there). Requiring the declaration on both sides keeps
+the exemption narrow — the module that really gave the name up (here `CFT/ProfiniteCohomology/FiniteLayers.lean`)
+still has the entry applied to its references, and across the 190 modules already in this repository
+`RelativeInflation.lean`/`fixedRep` is the only pair that qualifies. Skipping is also the conservative
+direction: `port-source`'s own spelling stays the expectation, so no signature a map entry would have
+accepted becomes acceptable.
 
 ## Removed names with no downstream code reference
 

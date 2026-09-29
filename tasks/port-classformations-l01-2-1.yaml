@@ -40,3 +40,9 @@ description: |
   `port-classformations-l01-2` left it alone.
 notes: |
   Filed 2026-09-29 by task port-classformations-l01-2 (revision session 2), at the reviewer's suggestion.
+  Priority corrected to `default` on 2026-09-29 (the value `normal` is not in the schema enum
+  and failed post-merge task validation for `port-classformations-l01-2`).
+  Note for whoever picks this up: the parent chunk's three consumer modules now spell
+  `Rep.quotientToInvariants` directly (the retirement map's `fixedRep` row landed on
+  port/cft), so `isInduced_iff_exists_iso_ind` in
+  `CFT/ClassFormations/RelativeTNCoinduced.lean` is unchanged but its neighbours are.

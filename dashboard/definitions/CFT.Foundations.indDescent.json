@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.indDescent",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.indDescent`, a one-line `fun τ => A.ρ τ⁻¹ (x τ)`.",
+   "outcome": "tag landed; the declared seam `indDescent_ind_apply` (which carried `set_option backward.isDefEq.respectTransparency false in`) is no longer `ours`; full build green.",
+   "evidence": "seamcheck CFT.Foundations.Induced in this worktree: before = ok 28 / fail 26, 17 hidden `ours`; after tagging `IsInduced` = ok 33 / fail 22, 6 hidden `ours`; after tagging indRep/indMap/indDescent/indQuotInvOfMap/indNormLift/ihomIndRightEquiv = 1 hidden `ours`; after the `tateH0Norm` API lemma = ok 35 / fail 20, **0** hidden `ours` and 0 declared `ours`. Full `lake build` green (3300 jobs)."
+  }
+ ],
+ "reason": "One-line transparent wrapper (a lambda of known maps); nothing is hidden behind it.",
+ "task": "port-classformations-l01-2-1",
+ "date": "2026-09-29"
+}

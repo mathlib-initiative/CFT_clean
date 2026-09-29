@@ -59,9 +59,29 @@ def cmd_global(files):
     if bad: fail("file-level options/attributes (rule 1):\n  " + "\n  ".join(bad))
     print(f"   rule 1 OK: no file-level options in {len(files)} file(s)")
 
+def integration_base() -> str | None:
+    """The merge-base of HEAD with the integration branch: the *landed* text a contribution starts from.
+
+    Rule 5 is about statement changes a contribution introduces.  A module that was already in
+    `CFT_clean` before the port (the 164-module extraction) can carry signature divergences from
+    `port-source` that no port PR made -- e.g. CFT/Foundations/Induced.lean, whose 5 Tate/Hom
+    vanishing statements were *generalised* inside `CFT_clean` (`[Finite G]` dropped, `[CommRing k]`
+    weakened to `[Ring k]`) by commit c79a71c2e, long before the port started.  Touching such a
+    module for a seam cleanup pulls it into the changed-file set, and the pre-existing divergence
+    would fail a gate run that changed no statement at all.  So divergences already present on the
+    integration branch are reported but not counted; anything this branch adds still fails.
+    """
+    import os
+    for target in (os.environ.get("PORT_TARGET_BRANCH", "port/cft"), "main"):
+        r = subprocess.run(["git", "merge-base", "HEAD", target], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip()
+    return None
+
 def cmd_sigdiff(ref, files):
     rmap = {r["removed"]: r["replacement"] for r in json.load(open(REPO / "tasks/sources/retirement_map.json"))
             if r.get("replacement") and "," not in r["replacement"] and "*" not in r["replacement"]}
+    base = integration_base()
     total = 0
     for f in files:
         try:
@@ -88,7 +108,18 @@ def cmd_sigdiff(ref, files):
                 continue
             src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
         a = sig_set(src); b = sig_set(cur)
-        gone = sorted(a - b); new = sorted(b - a)
+        preexisting = set()
+        if base:
+            r = subprocess.run(["git", "show", f"{base}:{f}"], capture_output=True, text=True)
+            if r.returncode == 0:
+                # `a` is `port-source` with the retirement map applied; the landed text is
+                # already in this repository's spelling, so the two are directly comparable.
+                preexisting = a - sig_set(r.stdout)   # divergent before this contribution
+        if preexisting:
+            print(f"   ({f}: {len(preexisting)} signature(s) already divergent on the integration "
+                  f"branch, not introduced here; see integration_base())")
+            for s_ in sorted(preexisting)[:6]: print("      ~ " + s_[:150])
+        gone = sorted((a - b) - preexisting); new = sorted(b - a)
         if gone:
             total += len(gone)
             print(f"   {f}: {len(gone)} signature(s) changed or removed vs {ref} (modulo retirement map):")

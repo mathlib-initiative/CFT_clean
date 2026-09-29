@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.finitePSylowProjector",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] finitePSylowProjector (CFT/ClassFormations/FinitePSylowProjector.lean, right after the def)",
+   "outcome": "seam removed: `finitePSylowProjector_naturality` now passes at .implicit transparency outright, and `finitePSylowProjector_idem`'s residual `needs` is `['Nat.rawCast']`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams-fp.json CFT.ClassFormations.FinitePSylowProjector — before: finitePSylowProjector_naturality needs ['CFT.ClassFormations.finitePSylowProjector'], finitePSylowProjector_idem needs ['Nat.rawCast','…finitePSylowProjector']; after: naturality ok, idem ['Nat.rawCast']"
+  }
+ ],
+ "reason": "Transparent wrapper: the bundled `AddMonoidHom` of `x ↦ projConst p H • x` (`finitePSylowProjector_apply` is its `rfl` API lemma); the two structure fields are `smul_zero`/`smul_add`.",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-29"
+}

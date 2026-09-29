@@ -1006,5 +1006,12 @@
   "sites": 4,
   "replacement": "tateCohomology",
   "techdebt": "TechDebt.md §C4 table: `tateCohomology`, `tateCohomologyFunctor` were shadowed Mathlib names — deletion alone repointed every *bare* use, leaving only qualified sites (`Foundations.tateCohomology`), which map to Mathlib's root `tateCohomology` (§7.9, §C4 finding 2). Added by task port-classformations-l01-2."
+ },
+ {
+  "removed": "tateδ",
+  "files": 1,
+  "sites": 24,
+  "replacement": "TateCohomology.δ",
+  "techdebt": "TechDebt.md Part III §C4 alias table (line ~2112): `tateδ` → `TateCohomology.δ`, 109 code + 102 doc sites; the thin `noncomputable abbrev tateδ hS n := TateCohomology.δ hS n` of `CFT/Foundations/Tate.lean` was deleted by the 2026-08-18 \"Delete every literal Mathlib duplication; use the upstream names\" sweep (commit 79319596f, `git log -S'abbrev tateδ'`). Same term, no statement change. Added by task port-classformations-l02-1 for CFT/ClassFormations/RelativeInflationDelta.lean."
  }
 ]

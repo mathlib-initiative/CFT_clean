@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.infResComplexHigher",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] infResComplexHigher (CFT/Foundations/InflationRestriction.lean, right after the def)",
+   "outcome": "seam removed: `CFT.Foundations.injective_tateInflation_two` no longer needs it (it reads the short complex's `.f` off the `ShortComplex.mk`); full `lake build` green with the tag",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams-ir.json CFT.ClassFormations.InflationRestrictionDegTwo CFT.ClassFormations.RelativeInflationDelta CFT.ClassFormations.RelativeInflation — before: injective_tateInflation_two needs [... 'CFT.Foundations.infResComplexHigher']; after: Mathlib constants only"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (inf A H n) (ModuleCat.ofHom (resToInvariantsHigher A H n)) (proof)` — `ShortComplex.mk` of two known maps, the first example PORT_STANDARD.md §5 gives for a taggable wrapper.",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-29"
+}

@@ -1,3 +1,16 @@
 {
- "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition."
+ "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition.",
+ "CFT.ProfiniteCohomology.indEquivRes": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "attribute [implicit_reducible] indEquivRes (transparent wrapper: Rep.mkIso of Representation.Equiv.mk of the linear equivalence indEquivResLinearEquiv - an iso relabel carrying no new data)",
+    "outcome": "seam no longer names a CFT definition: seamcheck `needs` for indEquivRes_hom_mk went from [CFT.ProfiniteCohomology.indEquivRes, Rep.mkIso, Representation.Equiv.mk] to [Rep.mkIso, Representation.Equiv.mk] (bucket ours -> upstream); full build stays green",
+    "evidence": ".lake/seams-iae.json after the tag; `lake build` green"
+   }
+  ],
+  "reason": "Transparent wrapper, tagged. The attribute is written as a standalone `attribute [implicit_reducible] indEquivRes` line (not `@[...]` on the def) so that the declaration's signature stays byte-identical to port-source for the sigdiff check.",
+  "task": "port-profinitecohomology-l01-4",
+  "date": "2026-09-29"
+ }
 }

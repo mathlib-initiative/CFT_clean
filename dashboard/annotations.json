@@ -4195,7 +4195,75 @@
    "depends_on": [
     "CFT.Foundations.Tate"
    ]
+  },
+  "CFT.ProfiniteCohomology.IndAlongEquiv::change::indEquivRes_hom_mk": {
+   "cause": "upstream",
+   "needs": [
+    "Rep.mkIso",
+    "Representation.Equiv.mk"
+   ],
+   "note": "Unfolding lemma of `indEquivRes`. Our own definition was taken off the default-transparency path by `attribute [implicit_reducible] indEquivRes` (transparent wrapper: `Rep.mkIso` of `Representation.Equiv.mk` of the linear equivalence `indEquivResLinearEquiv`; see dashboard/definitions.json). The residual `change` step still needs Mathlib's `Rep.mkIso` and `Representation.Equiv.mk` to unfold to see `(mkIso e).hom.hom = e.toLinearMap`; Mathlib offers no `Rep.mkIso_hom_hom` API lemma and neither definition is `implicit_reducible` upstream.",
+   "task": "port-profinitecohomology-l01-4",
+   "date": "2026-09-29"
+  },
+  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES::erw::coinvariantsTensor_flip_free_preservesFiniteLimits": {
+   "cause": "upstream",
+   "needs": [
+    "Representation.Coinvariants.map",
+    "CategoryTheory.MonoidalCategory.tensorRight",
+    "Representation.IntertwiningMap.rTensor",
+    "MonoidAlgebra.coeffEquiv"
+   ],
+   "note": "Two `erw`s remain (checked: plain `rw` fails, see the errors quoted in the task report): `Representation.Coinvariants.map_mk` and `coinvariantsTensorFreeFinsupp_apply_gen` must be applied across the `((tensorRight (Rep.free k S a)).obj X).rho` vs `X.rho.tprod (Representation.free k S a)` presentation of the same representation - a Mathlib-side functor-obj vs `tprod` seam with no API lemma. Load-bearing set contains no CFT definition (seamcheck: `LinearMap.mk2`, `MonoidAlgebra.coeffEquiv`, `Representation.IntertwiningMap.tensor/rTensor`, ...), so this is `upstream`, not budgeted. The source's `backward.isDefEq.respectTransparency false` marker was removed as non-load-bearing; the `maxHeartbeats 400000 in` that remains is perf only.",
+   "task": "port-profinitecohomology-l01-4",
+   "date": "2026-09-29"
+  },
+  "CFT.ProfiniteCohomology.HomologyRestriction::backward.isDefEq.respectTransparency.types=false::homologyRes_eq_map_unit_indIso": {
+   "cause": "upstream",
+   "needs": [
+    "groupHomology",
+    "groupHomology.map",
+    "groupHomology.indIso",
+    "Rep.indCoindIso"
+   ],
+   "note": "BUMP carry-over (tasks/sources/bump-notes/bump-recon-homology-api.md): v4.35 flipped `backward.isDefEq.respectTransparency.types` to true and the residual step that identifies the `groupHomology.indIso` baked into `homologyCoindIso` (elaborated under `classical`) with the one in the statement (elaborated under `open Classical`) no longer unifies. Verified load-bearing: removing the marker gives `simp made no progress` at line 112 with the note `The target expression is not type-correct under the implicit transparency level`. Only Mathlib definitions (`groupHomology`, `groupHomology.map`, `groupHomology.indIso`, `Rep.indCoindIso`) have to unfold; no CFT definition does, hence `upstream`. Not visible to seamcheck: the tool's `Meta.isProp` probe on this declaration's (enormous) statement fails, so the module reports checked=0.",
+   "task": "port-profinitecohomology-l01-4",
+   "date": "2026-09-29"
   }
  },
- "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned."
+ "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
+ "CFT.ProfiniteCohomology.IndAlongEquiv::change::indEquivRes_hom_mk": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.mkIso",
+   "Representation.Equiv.mk"
+  ],
+  "note": "Unfolding lemma of `indEquivRes`. Our own definition was taken off the default-transparency path by `attribute [implicit_reducible] indEquivRes` (transparent wrapper: `Rep.mkIso` of `Representation.Equiv.mk` of the linear equivalence `indEquivResLinearEquiv`; see dashboard/definitions.json). The residual `change` step still needs Mathlib's `Rep.mkIso` and `Representation.Equiv.mk` to unfold to see `(mkIso e).hom.hom = e.toLinearMap`; Mathlib offers no `Rep.mkIso_hom_hom` API lemma and neither definition is `implicit_reducible` upstream.",
+  "task": "port-profinitecohomology-l01-4",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroMidSES::erw::coinvariantsTensor_flip_free_preservesFiniteLimits": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.Coinvariants.map",
+   "CategoryTheory.MonoidalCategory.tensorRight",
+   "Representation.IntertwiningMap.rTensor",
+   "MonoidAlgebra.coeffEquiv"
+  ],
+  "note": "Two `erw`s remain (checked: plain `rw` fails, see the errors quoted in the task report): `Representation.Coinvariants.map_mk` and `coinvariantsTensorFreeFinsupp_apply_gen` must be applied across the `((tensorRight (Rep.free k S a)).obj X).rho` vs `X.rho.tprod (Representation.free k S a)` presentation of the same representation - a Mathlib-side functor-obj vs `tprod` seam with no API lemma. Load-bearing set contains no CFT definition (seamcheck: `LinearMap.mk2`, `MonoidAlgebra.coeffEquiv`, `Representation.IntertwiningMap.tensor/rTensor`, ...), so this is `upstream`, not budgeted. The source's `backward.isDefEq.respectTransparency false` marker was removed as non-load-bearing; the `maxHeartbeats 400000 in` that remains is perf only.",
+  "task": "port-profinitecohomology-l01-4",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestriction::backward.isDefEq.respectTransparency.types=false::homologyRes_eq_map_unit_indIso": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology",
+   "groupHomology.map",
+   "groupHomology.indIso",
+   "Rep.indCoindIso"
+  ],
+  "note": "BUMP carry-over (tasks/sources/bump-notes/bump-recon-homology-api.md): v4.35 flipped `backward.isDefEq.respectTransparency.types` to true and the residual step that identifies the `groupHomology.indIso` baked into `homologyCoindIso` (elaborated under `classical`) with the one in the statement (elaborated under `open Classical`) no longer unifies. Verified load-bearing: removing the marker gives `simp made no progress` at line 112 with the note `The target expression is not type-correct under the implicit transparency level`. Only Mathlib definitions (`groupHomology`, `groupHomology.map`, `groupHomology.indIso`, `Rep.indCoindIso`) have to unfold; no CFT definition does, hence `upstream`. Not visible to seamcheck: the tool's `Meta.isProp` probe on this declaration's (enormous) statement fails, so the module reports checked=0.",
+  "task": "port-profinitecohomology-l01-4",
+  "date": "2026-09-29"
+ }
 }

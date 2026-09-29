@@ -115,3 +115,10 @@ notes: |
   (`CFT.Duality.PrimaryComponentExtension.primeToP`, `api-lemma`) as
   `dashboard/definitions/CFT.Duality.PrimaryComponentExtension.primeToP.json`. No Lean change; full
   `lake build` green, `scripts/port-gate.sh` GATE PASS (3 changed files, hidden ours 0).
+
+  2026-09-29 session 3 (revision, second merge race): merged `port/cft` again. Only conflict was
+  `tasks/sources/retirement_map.json` (both sides appended a final entry): resolved by keeping
+  BOTH entries — `port/cft`'s `les_δ -> groupCohomology.δ` and this task's
+  `AddMonoid.IsTorsion -> IsAddTorsion`. No Lean change; `git diff port/cft...HEAD` on that file
+  is exactly the one added entry. Full `lake build` green (3133 jobs), `scripts/port-gate.sh`
+  GATE PASS (3 changed Lean files, hidden ours 0, declared ours 0).

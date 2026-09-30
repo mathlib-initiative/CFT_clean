@@ -49,7 +49,8 @@ is the constant list, not a seamcheck output, so it cannot be `--mathlib`; the 6
 
 * 49 modules, 20 528 lines, theorems checked **542**, strict-check failures **226** (41.7%; Mathlib's own noise
   floor is 30.6%): declared 36, hidden 190; `hb_timeout` 0.
-* Captured failures, bucketed (`seam_report.py`): **ours 1** (declared: `PElementary.restrictHom_surjective` on
+* Failures bucketed by `seam_report.py` (definitional API lemmas excluded; it files uncaptured rows under
+  `unknown` or by their raw trace, so its `ours` count is not the §4 check): **ours 1** (declared: `PElementary.restrictHom_surjective` on
   `ihomShortComplex`, `api-lemma` verdict), upstream 91, convention 107, unknown 18; hidden only: **ours 0**,
   upstream 72, convention 103, unknown 10. Definitional API lemmas excluded: 9.
 * **19 rows are `captured: false`** (leave-one-out minimisation failed; `needs` is the raw trace). The gate

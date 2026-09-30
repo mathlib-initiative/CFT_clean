@@ -33,6 +33,10 @@ description: |
      candidates, or build a scratch copy with `maxRecDepth`/heartbeats raised (TechDebt.md Part II §20,
      "Iterate fast"). The `_mk` rows look like the definitions' own unfolding lemmas: if the proof is the
      definition's characterisation, an `rfl`-style proof or a tag on a transparent wrapper removes the row.
+     (Checked by the finalize: `indBaseChangeUnderlying_{mk,indVmk}` are `simp [indBaseChangeUnderlying, …]` and
+     `DfUnderlying_mk` is `simp only [DfUnderlying, Coinvariants.lift_mk, …]`, i.e. the definitions' own generator
+     formulas. If the minimised set is just the definition itself, the precedent is slab 1's
+     `BilinearColimitDescent.bilinDescFun_eq`: the lemma IS the API, verdict `api-lemma`, declare + annotate.)
   2. Per definition (<= 25 tool calls each): tag if it is a transparent wrapper (Part II §8 wrapper licence),
      else API lemma, else small restructure; write `dashboard/definitions/<FQN>.json`.
   3. Declared rows that stay: annotate in `dashboard/annotations.json` (key

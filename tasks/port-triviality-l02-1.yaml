@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-triviality-l02-1
 title: "Port 3 Triviality module(s), import level 2, slab 2: PElementary, SubmoduleFree, TwoOutOfThreeGeneral"
-status: open
+status: complete
 priority: high
 depends_on: [port-foundations-p15-payload, port-triviality-l01-1]
 summary: "Port 3 module(s) of CFT.Triviality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,47 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+
+  2026-09-30 (session 2, completed; GATE PASS). All three modules are present, green and gate-clean.
+
+  * `SubmoduleFree.lean`: byte-identical to `port-source`; no seams, no warnings.
+  * `TwoOutOfThreeGeneral.lean` (repointings done in session 1, verified here): retired
+    `CFT.Foundations.shortExact_map_resFunctor` -> `(Rep.shortExact_res H.subtype).2`,
+    `CFT.Foundations.tate_exact₁` -> `TateCohomology.exact₁`; the file-level
+    `attribute [local instance] Fintype.ofFinite` became a local `let : Fintype H := Fintype.ofFinite H`
+    in the one proof that needs it.  Its single seam (`tateTrivial_of_shortExact_mid_right_general`,
+    needs `CFT.TateTrivial`) was removed by tagging `TateTrivial` in `CFT/Triviality/Basic.lean`.
+  * `PElementary.lean`: retired `CFT.Foundations.tateCohomology` -> bare Mathlib `tateCohomology`
+    (4 statement sites; the map's existing `Foundations.tateCohomology` row cannot cover the
+    fully qualified spelling because sigdiff's rewrite has a `(?<![\w.])` lookbehind, so a
+    `CFT.Foundations.tateCohomology` row was added to `tasks/sources/retirement_map.json`,
+    mirroring the existing `CFT.Foundations.tateCohomologyFunctor` row, TechDebt Part III §C4),
+    `CFT.Foundations.les_exact₃/les_δ` -> `groupCohomology.mapShortComplex₃_exact` /
+    `groupCohomology.δ` (session 1).
+    Rule 1: the four file-level attribute lines are gone — `Fintype.ofFinite` became the named
+    `noncomputable local instance instFintypeOfFinitePElementary` (the Deflation.lean idiom), and
+    the three `attribute [local instance 100000] Rep.hV2` lines were simply deleted (since Mathlib
+    #44219 `Rep.hV2` already outranks `AddCommGroup.toIntModule`; the build confirms).
+    Warnings 24 -> 0: 18 `omit [...] in` lines (iterated to a fixed point, 4 rounds),
+    3 `show` -> `change`, 3 unused simp args, `dif_pos`/`dif_neg` -> `dite_eq_left`/`dite_eq_right`,
+    and the `linter.flexible` `simp [DFinsupp.basis]` -> the `simp?`-minimised `simp only [...]`.
+    Definitions tagged `@[implicit_reducible]` (all transparent wrappers, verdict files under
+    `dashboard/definitions/`): `V`, `genFpG`, `genV`, `repCoprodModuleIso`, `repCoprodVEquiv`,
+    `invSubRep`, `invInclusion`, `quotientByInv`, `invSES`, `invariantsCoprodEquiv`,
+    `basisRegularFpGInv`, `dist`; plus `CFT.TateTrivial` in `Triviality/Basic.lean`.
+    `isIso_dist` was restructured so it no longer unfolds `dist`: the
+    `have h1 : ⇑(ConcreteCategory.hom (dist …)) = g.toFun := rfl` / `rw` ladder was replaced by a
+    `ZMod p`-linear packaging of `dist.hom` (`ZMod.map_smul`) compared with the basis-to-basis
+    equivalence through the API lemma `dist_invBasis`.
+    One declared seam remains: `restrictHom_surjective`
+    (`CFT.Triviality.PElementary::backward.isDefEq.respectTransparency=false::restrictHom_surjective`,
+    cause construction, needs `CFT.Foundations.ihomShortComplex` / `ihomPrecomp` — both already have
+    `api-lemma` verdicts saying the tag belongs in `CFT/Foundations/IhomShortExact.lean`, so the
+    budget was not spent twice).
+    Long proofs: `restrictHom_surjective` (59 lines) and `isInduced_of_isPGroup_of_pSMul_eq_zero_one`
+    (81) carry the three-questions comment; from the second, the general step
+    `isIso_groupCohomology_map_zero_of_isIso_invariantsMap` (H⁰ of a map is iso when the invariants
+    map is) was extracted as a private lemma.  No `erw` anywhere in the three modules.
+    Dead ends: tagging is done in the defining module, so no child task was filed; tagging
+    `ihomShortComplex`/`ihomPrecomp` upstream in Foundations was deliberately NOT attempted (their
+    verdicts already record the analysis).

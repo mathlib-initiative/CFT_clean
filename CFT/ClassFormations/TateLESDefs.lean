@@ -108,6 +108,10 @@ restricting the `G/U`-action on `A^U = Rep.quotientToInvariants A U` to `A(U)`. 
 noncomputable def residualRep (U : OpenNormalSubgroup G) : Rep k (G ⧸ U.toSubgroup) :=
   Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) (F.sub U) (F.sub_le_comap U)
 
+-- A transparent wrapper: `Rep.subrepresentation` of the known layer `A^U` and submodule
+-- `A(U)`.  Tagged post hoc so the declaration header stays `port-source`'s.
+attribute [implicit_reducible] residualRep
+
 /-- The carrier of `residualRep` is (defeq to) the submodule `A(U)`. -/
 @[simp]
 theorem residualRep_V (U : OpenNormalSubgroup G) :

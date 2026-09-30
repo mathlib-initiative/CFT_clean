@@ -158,13 +158,22 @@ def hbarPreimageHom (N : Subgroup Γ) [N.Normal] (Hbar : Subgroup (Γ ⧸ N)) :
   map_mul' x y := by ext; simp
 
 omit [Finite Γ] in
+/-- `hbarPreimageHom` on underlying cosets is `mk' N`; the API its consumers rewrite with. -/
+theorem hbarPreimageHom_apply_coe (N : Subgroup Γ) [N.Normal] (Hbar : Subgroup (Γ ⧸ N))
+    (x : Hbar.comap (QuotientGroup.mk' N)) :
+    ((hbarPreimageHom N Hbar x : Hbar) : Γ ⧸ N) = QuotientGroup.mk' N x.1 :=
+  rfl
+
+omit [Finite Γ] in
 theorem hbarPreimageHom_surjective (N : Subgroup Γ) [N.Normal] (Hbar : Subgroup (Γ ⧸ N)) :
     Function.Surjective (hbarPreimageHom N Hbar) := by
   rintro ⟨y, hy⟩
   obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective N y
   refine ⟨⟨g, ?_⟩, ?_⟩
   · rw [Subgroup.mem_comap, hg]; exact hy
-  · ext; exact hg
+  · apply Subtype.ext
+    rw [hbarPreimageHom_apply_coe]
+    exact hg
 
 omit [Finite Γ] in
 theorem hbarPreimageHom_ker (N : Subgroup Γ) [N.Normal] (Hbar : Subgroup (Γ ⧸ N)) :
@@ -174,12 +183,14 @@ theorem hbarPreimageHom_ker (N : Subgroup Γ) [N.Normal] (Hbar : Subgroup (Γ �
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
   constructor
   · intro h
-    have hx : QuotientGroup.mk' N x.1 = 1 := congrArg Subtype.val h
-    rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
+    have hx := congrArg Subtype.val h
+    rwa [hbarPreimageHom_apply_coe, OneMemClass.coe_one, QuotientGroup.mk'_apply,
+      QuotientGroup.eq_one_iff] at hx
   · intro h
     apply Subtype.ext
-    change QuotientGroup.mk' N x.1 = 1
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]; exact h
+    rw [hbarPreimageHom_apply_coe, OneMemClass.coe_one, QuotientGroup.mk'_apply,
+      QuotientGroup.eq_one_iff]
+    exact h
 
 /-- **The layer group isomorphism** `↥H ⧸ (N.subgroupOf H) ≃* ↥Hbar` for
 `H = Hbar.comap (mk' N)`, via the first isomorphism theorem applied to the
@@ -201,8 +212,8 @@ theorem hbarQuotEquiv_mk (N : Subgroup Γ) [N.Normal] (Hbar : Subgroup (Γ ⧸ N
       (QuotientGroup.mk h) = QuotientGroup.mk h := by
     apply (QuotientGroup.quotientMulEquivOfEq (hbarPreimageHom_ker N Hbar)).injective
     rw [MulEquiv.apply_symm_apply, QuotientGroup.quotientMulEquivOfEq_mk]
-  simp only [hbarQuotEquiv, MulEquiv.trans_apply, hsymm]
-  exact QuotientGroup.kerLift_mk (hbarPreimageHom N Hbar) h
+  rw [hbarQuotEquiv, MulEquiv.trans_apply, hsymm, QuotientGroup.quotientKerEquivOfSurjective,
+    QuotientGroup.quotientKerEquivOfRightInverse_apply, QuotientGroup.kerLift_mk]
 
 open Rep Representation in
 /-- **Restriction↔fixed-point linear identification** `(res_H X)^N ≃ₗ X^N`, the

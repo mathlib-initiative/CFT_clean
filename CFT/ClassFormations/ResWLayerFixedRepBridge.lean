@@ -93,6 +93,11 @@ def resOpenNormalSubgroup (hVW : V ≤ W) : OpenNormalSubgroup ↥(W : Subgroup 
       isOpen' := isOpen_subgroupOf_coe W V }
   isNormal' := inferInstance
 
+-- A transparent wrapper: the `OpenNormalSubgroup` bundle of the known subgroup
+-- `V.subgroupOf W` (openness and normality are proofs), so consumers may see through it at
+-- `.implicit` transparency.  Tagged post hoc so the declaration header stays `port-source`'s.
+attribute [implicit_reducible] resOpenNormalSubgroup
+
 omit [IsTopologicalGroup G] in
 @[simp]
 theorem resOpenNormalSubgroup_toSubgroup (hVW : V ≤ W) :
@@ -192,10 +197,10 @@ noncomputable def resDeckEquiv (hVW : V ≤ W) (hUW : U ≤ W) (hVU : V ≤ U) :
           (Subgroup.subgroupOfEquivOfLe
             (show (U : Subgroup G) ≤ (W : Subgroup G) from hUW)).apply_symm_apply y⟩)
 
--- The statement composes `resFixedRepLinearEquiv` across the `resOpenNormalSubgroup`-layer
--- and `subgroupOf`-layer carriers, which are only `default`-defeq; every proof step inherits
--- that defeq, so the rewrites need `default`-transparency unification (BUMP, cause A).
-set_option backward.isDefEq.respectTransparency false in
+-- A transparent wrapper: `QuotientGroup.congr` of the known `Subgroup.subgroupOfEquivOfLe`
+-- (the last argument is a proof).  Tagged post hoc so the header stays `port-source`'s.
+attribute [implicit_reducible] resDeckEquiv
+
 /-- **`layerNormTransition` res-compatibility (carrier commutativity).**  Under the
 `Rep.quotientToInvariants`-res carrier identifications `resFixedRepLinearEquiv` at the `V`- and
 `U`-layers, the finite `↑W`-layer norm transition `N_{↑U/↑V}(res C)` corresponds to

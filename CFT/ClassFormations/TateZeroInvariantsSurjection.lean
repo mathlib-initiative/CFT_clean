@@ -219,10 +219,9 @@ theorem tateZeroFromInvariantsToInvLimGen_surjective (hlc : IsLevelCompact A) :
       (W : Subgroup G) ≤ (V : Subgroup G) → t W ⊆ t V := by
     intro V W hWV m hm
     have hmk : (QuotientAddGroup.mk m : A.ρ.invariants ⧸ normFiltration A W) = x W := hm
-    have hcompat := hx W V (normFiltration_mono A hWV)
+    have hcompat := (mem_invLim_iff _ x).mp hx W V (normFiltration_mono A hWV)
     change (QuotientAddGroup.mk m : A.ρ.invariants ⧸ normFiltration A V) = x V
-    rw [← hcompat, ← hmk]
-    rfl
+    rw [← hcompat, ← hmk, qm_mk]
   have htd : Directed (· ⊇ ·) t := by
     intro V W
     refine ⟨V ⊓ W, ?_, ?_⟩
@@ -233,6 +232,7 @@ theorem tateZeroFromInvariantsToInvLimGen_surjective (hlc : IsLevelCompact A) :
   refine ⟨m, ?_⟩
   apply Subtype.ext
   funext V
+  rw [tateZeroFromInvariantsToInvLimGen_coe]
   exact Set.mem_iInter.mp hm V
 
 omit [TotallyDisconnectedSpace G] in
@@ -253,14 +253,16 @@ theorem tateZeroFromInvariantsToInvLimGen_ker :
   · intro h V
     rw [← normFiltration_normImage_iff]
     have hval : (QuotientAddGroup.mk m : A.ρ.invariants ⧸ normFiltration A V) = 0 := by
-      have h1 := congrArg (fun z : ↥(invLim (normFiltration A)) => z.1 V) h
-      simpa using h1
+      have h1 : (tateZeroFromInvariantsToInvLimGen A m).1 V =
+          (0 : ↥(invLim (normFiltration A))).1 V := by
+        rw [h]
+      rwa [tateZeroFromInvariantsToInvLimGen_coe, ZeroMemClass.coe_zero, Pi.zero_apply] at h1
     exact (QuotientAddGroup.eq_zero_iff m).mp hval
   · intro h
     apply Subtype.ext
     funext V
     have hmem : m ∈ normFiltration A V := (normFiltration_normImage_iff A V m).mpr (h V)
-    change (QuotientAddGroup.mk m : A.ρ.invariants ⧸ normFiltration A V) = 0
+    rw [tateZeroFromInvariantsToInvLimGen_coe, ZeroMemClass.coe_zero, Pi.zero_apply]
     exact (QuotientAddGroup.eq_zero_iff m).mpr hmem
 
 /-- **General-`k` compact-invariants coset map** `q : (A)^G →+ Θ⁰(G, A) =
@@ -404,10 +406,9 @@ theorem tateZeroFromInvariantsToInvLim_surjective (hlc : IsLevelCompact A) :
       (W : Subgroup G) ≤ (V : Subgroup G) → t W ⊆ t V := by
     intro V W hWV m hm
     have hmk : (QuotientAddGroup.mk m : (tateInvariants A) ⧸ normFiltration A W) = x W := hm
-    have hcompat := hx W V (normFiltration_mono A hWV)
+    have hcompat := (mem_invLim_iff _ x).mp hx W V (normFiltration_mono A hWV)
     change (QuotientAddGroup.mk m : (tateInvariants A) ⧸ normFiltration A V) = x V
-    rw [← hcompat, ← hmk]
-    rfl
+    rw [← hcompat, ← hmk, qm_mk]
   have htd : Directed (· ⊇ ·) t := by
     intro V W
     refine ⟨V ⊓ W, ?_, ?_⟩
@@ -418,6 +419,7 @@ theorem tateZeroFromInvariantsToInvLim_surjective (hlc : IsLevelCompact A) :
   refine ⟨m, ?_⟩
   apply Subtype.ext
   funext V
+  rw [tateZeroFromInvariantsToInvLim_coe]
   exact Set.mem_iInter.mp hm V
 
 omit [TotallyDisconnectedSpace G] in
@@ -459,14 +461,16 @@ theorem tateZeroFromInvariantsToInvLim_ker :
     rw [← normFiltration_normImage_iff]
     -- `q₀ m = 0` in the inverse limit, so its `V`-component `[m]` is `0`.
     have hval : (QuotientAddGroup.mk m : (tateInvariants A) ⧸ normFiltration A V) = 0 := by
-      have h1 := congrArg (fun z : ↥(invLim (normFiltration A)) => z.1 V) h
-      simpa using h1
+      have h1 : (tateZeroFromInvariantsToInvLim A m).1 V =
+          (0 : ↥(invLim (normFiltration A))).1 V := by
+        rw [h]
+      rwa [tateZeroFromInvariantsToInvLim_coe, ZeroMemClass.coe_zero, Pi.zero_apply] at h1
     exact (QuotientAddGroup.eq_zero_iff m).mp hval
   · intro h
     apply Subtype.ext
     funext V
     have hmem : m ∈ normFiltration A V := (normFiltration_normImage_iff A V m).mpr (h V)
-    change (QuotientAddGroup.mk m : (tateInvariants A) ⧸ normFiltration A V) = 0
+    rw [tateZeroFromInvariantsToInvLim_coe, ZeroMemClass.coe_zero, Pi.zero_apply]
     exact (QuotientAddGroup.eq_zero_iff m).mpr hmem
 
 end IntegerCase

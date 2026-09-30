@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.shiftedHomologyIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] shiftedHomologyIso` right after the def in CFT/ProfiniteCohomology/HomologyDualityChainIso.lean",
+   "outcome": "seam removed: the definition no longer appears in the consuming theorem's load-bearing set; residual is Mathlib-only",
+   "evidence": "python3 scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDualityChainIso deflShifted_shiftedHomology_eq \"deflShifted_chain_sc'_τ₂\" truncHomToHomology_deflCochain_eq_deflationHomology — `deflShifted_shiftedHomology_eq`: before FAIL [groupHomology, CFT.ProfiniteCohomology.shiftedHomologyIso, CategoryTheory.ShortComplex.homologyMapIso]; after FAIL [groupHomology, CategoryTheory.ShortComplex.homologyMapIso] (Mathlib-only). Full `lake build` green with the tags."
+  }
+ ],
+ "reason": "Transparent wrapper: iso composite `homologyIsoSc' ≪≫ homologyMapIso (shiftedSc'Iso A n) ≪≫ (homologyIsoSc')`.symm — an iso relabel, the case PORT_STANDARD.md §5 names.",
+ "task": "port-slab-02-fix-5",
+ "date": "2026-10-01"
+}

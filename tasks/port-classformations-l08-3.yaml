@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l08-3
 title: "Port 1 ClassFormations module(s), import level 8, slab 5: TransitionNormColumn"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l06-1, port-classformations-l07-2]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,24 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 8).
+  2026-10-01 (port-classformations-l08-3 session): TransitionNormColumn ported, green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row, §C4); no other renames, no map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` removed (rule 1): only section FiniteTateNegOne
+    (`Representation.norm` over `[Finite H]`) needed it; replaced by the named
+    `noncomputable local instance instFintypeTransitionNormColumn` inside that section.
+  - Scoped `set_option backward.isDefEq.respectTransparency.types false in` on `resQuotFragment` was not
+    load-bearing: removed. Its T1/T2/T3 `Eq.trans` ladder golfed to one term
+    `((resFunctor _).map_comp _ _).symm.trans ((congrArg _ h0).trans (Functor.map_zero _ _ _))`
+    (a plain `rw [← Functor.map_comp]` fails: carriers `resQuotRepObj` vs `(resFunctor _).obj` differ syntactically).
+  - Tagged `@[implicit_reducible]` (transparent wrappers defined here): resQuotRepObj (Rep.res relabel),
+    resQuotMap (functor map), resQuotFragment and repTateNegOneColumn (ShortComplex.mk of known maps),
+    repNormKerRep (Rep.subrepresentation relabel), repAugInNormKer (Submodule.comap). Hidden ours 4 -> 0.
+  - `omit [...] in` above the docstrings (unusedSectionVars, disclosed since sigdiff cannot see it):
+    `[IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]` on resQuotRepObj_ρ,
+    resQuotMap_hom_toLinearMap, resQuotFragment_f_mono, resQuotFragment_exact; `[Finite H]` on repAugSub_le_comap.
+  - No erw, no sorry, no proof > 40 lines. Remaining hidden seams are Mathlib-only.
+  Lessons:
+  - Next time, try deleting a `BUMP: A.1` scoped `respectTransparency.types` option before keeping it: here it was
+    dead once the module built against `Rep.quotientToInvariants` (one targeted build, ~4 s, settles it).
+  - Next time, when an `Eq.trans` ladder exists only to bridge a wrapper carrier, tag the wrapper
+    `@[implicit_reducible]` and collapse the ladder to one term; `rw` still fails on the syntactic carrier mismatch.

@@ -98,7 +98,7 @@ already coincides with `φneg`'s; the residual domain/`X.d` degree casts
 (`-1+q+1` vs `Int.negSucc b`) are bridged by `eqToHom` proof irrelevance.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, LHS co-face sum). -/
--- Proof length (PORT_STANDARD rule 7, ~48 lines): necessary — degree-frame transport onto
+-- Proof length (PORT_STANDARD rule 7, ~50 lines): necessary — degree-frame transport onto
 -- `φneg_comp_dcomp_negSucc_single` (reduce to `r = 1` by pulling `r •` out of both sides, collapse
 -- `reindexDiag`, peel the permutation `eqToHom` with `eqToHom_ofMulAction_single`).  The former
 -- restated scalar-1 copy `key1` of the statement is gone (task port-cup-l08-1-1).  Not circular.

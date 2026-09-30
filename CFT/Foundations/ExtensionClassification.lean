@@ -9,6 +9,9 @@ import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.Algebra.Group.Equiv.TypeTags
 import Mathlib.Topology.Algebra.Group.Basic
 import Mathlib.Algebra.Group.MinimalAxioms
+import Mathlib.Topology.Algebra.OpenSubgroup
+import Mathlib.Topology.Separation.Profinite
+import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
 # Foundations: topological group extensions (definitions layer)
@@ -1637,6 +1640,63 @@ theorem nonempty_continuousNormalizedSection_of_finite_group
            continuous_toFun := continuous_of_discreteTopology
            map_one := by simp only [hs, ite_eq_left rfl] }⟩
 
+/-- In a profinite group, a finite subgroup `N` meets some open subgroup only in `1`. -/
+private theorem exists_openSubgroup_inf_eq_one
+    [CompactSpace E] [T2Space E] [TotallyDisconnectedSpace E]
+    (N : Subgroup E) (hN : (N : Set E).Finite) :
+    ∃ U : OpenSubgroup E, ∀ x ∈ U, x ∈ N → x = 1 := by
+  have hVopen : IsOpen ((N : Set E) \ {1})ᶜ := hN.sdiff.isClosed.isOpen_compl
+  obtain ⟨V, ⟨h1V, hVclopen⟩, hVsub⟩ :=
+    (nhds_basis_clopen (1 : E)).mem_iff.mp (hVopen.mem_nhds (by simp))
+  obtain ⟨U, hU⟩ := IsTopologicalGroup.exist_openSubgroup_sub_clopen_nhds_of_one hVclopen h1V
+  exact ⟨U, fun x hxU hxN ↦ of_not_not fun hx ↦ hVsub (hU hxU) ⟨hxN, hx⟩⟩
+
+/-- **A closed transversal of the fibres.** If `π : Ĝ → H` is a surjective homomorphism and
+the open subgroup `U` meets `ker π` only in `1`, then choosing a representative `r e` of each
+coset `e (U ⊔ ker π)`, the closed set `T = {e | (r e)⁻¹ e ∈ U}` meets every fibre of `π`
+exactly once. -/
+private theorem exists_isClosed_transversal {H : Type*} [Group H] (π : E →* H)
+    (hπ : Function.Surjective π) (U : OpenSubgroup E) (hUN : ∀ x ∈ U, x ∈ π.ker → x = 1) :
+    ∃ T : Set E, IsClosed T ∧ Function.Bijective (fun e : T ↦ π e) := by
+  classical
+  set W : Subgroup E := (U : Subgroup E) ⊔ π.ker with hW
+  have hWopen : IsOpen (W : Set E) := Subgroup.isOpen_mono le_sup_left U.isOpen
+  set r : E → E := fun e ↦ (QuotientGroup.mk e : E ⧸ W).out with hr
+  have hr_cont : Continuous r := by
+    have := QuotientGroup.discreteTopology hWopen
+    exact (continuous_of_discreteTopology (f := fun q : E ⧸ W ↦ q.out)).comp
+      continuous_quotient_mk'
+  have hr_mem : ∀ e, (r e)⁻¹ * e ∈ W := fun e ↦
+    QuotientGroup.eq.mp (QuotientGroup.out_eq' (QuotientGroup.mk e : E ⧸ W))
+  have hr_eq : ∀ e e', e⁻¹ * e' ∈ W → r e = r e' := fun e e' h ↦ by
+    simp only [hr, QuotientGroup.eq.mpr h]
+  refine ⟨{e | (r e)⁻¹ * e ∈ U}, U.isClosed.preimage (hr_cont.inv.mul continuous_id), ?_, ?_⟩
+  · rintro ⟨e₁, h₁⟩ ⟨e₂, h₂⟩ heq
+    have hmem : e₁⁻¹ * e₂ ∈ π.ker := by
+      rw [MonoidHom.mem_ker, map_mul, map_inv]
+      exact inv_mul_eq_one.mpr heq
+    have h₂' : (r e₁)⁻¹ * e₂ ∈ U := hr_eq _ _ (Subgroup.mem_sup_right hmem) ▸ h₂
+    have hU₁₂ : e₁⁻¹ * e₂ ∈ U := by
+      simpa [mul_assoc] using U.mul_mem (U.inv_mem h₁) h₂'
+    exact Subtype.ext (inv_mul_eq_one.mp (hUN _ hU₁₂ hmem))
+  · intro g
+    obtain ⟨e, rfl⟩ := hπ g
+    have hmem := hr_mem e
+    rw [← SetLike.mem_coe, hW, Subgroup.mul_normal] at hmem
+    obtain ⟨u, hu, n, hn, hun⟩ := hmem
+    have hun' : u * n = (r e)⁻¹ * e := hun
+    have hn' : (r e * u)⁻¹ * e = n := by
+      rw [mul_inv_rev, mul_assoc, ← hun', inv_mul_cancel_left]
+    have hre : r (r e * u) = r e := hr_eq _ _ (hn' ▸ Subgroup.mem_sup_right hn)
+    refine ⟨⟨r e * u, ?_⟩, ?_⟩
+    · change (r (r e * u))⁻¹ * (r e * u) ∈ U
+      rw [hre, inv_mul_cancel_left]
+      exact hu
+    · change π (r e * u) = π e
+      have he : e = r e * u * n := by rw [← hn', mul_inv_cancel_left]
+      conv_rhs => rw [he]
+      rw [map_mul π (r e * u) n, (MonoidHom.mem_ker).mp hn, mul_one]
+
 /-- **Case (2): `A` finite.** A continuous surjection of profinite groups with
 finite kernel admits a continuous section; hence when `A` (the kernel) is finite
 and the ambient groups `Ĝ`, `G` are profinite, every topological extension
@@ -1646,12 +1706,33 @@ theorem nonempty_continuousNormalizedSection_of_finite_kernel
     [Finite A] [CompactSpace E] [T2Space E] [TotallyDisconnectedSpace E]
     [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
     (S : TopologicalGroupExtension A E) :
-    Nonempty S.ContinuousNormalizedSection :=
-  -- A continuous surjection of profinite groups with finite kernel admits a
-  -- continuous (normalized) section: a standard fact about profinite groups,
-  -- invoked without proof by the blueprint for case (2), not in Mathlib.
-  -- Serre, Galois Cohomology I.1.2 Prop. 1; Ribes-Zalesskii, Profinite Groups 2.2.2.
-  sorry -- cited: continuous sections of profinite surjections with finite kernel exist
+    Nonempty S.ContinuousNormalizedSection := by
+  -- Serre, Galois Cohomology I.1.2 Prop. 1 (finite-kernel case): the projection restricts
+  -- to a homeomorphism from a closed transversal `T` onto `G` (compact to Hausdorff); its
+  -- inverse is a continuous section, normalized at the end.
+  set π := S.toGroupExtension.rightHom with hπ
+  have hNfin : (π.ker : Set E).Finite := by
+    rw [hπ, ← S.toGroupExtension.range_inl_eq_ker_rightHom, MonoidHom.coe_range]
+    exact Set.finite_range _
+  obtain ⟨U, hUN⟩ := exists_openSubgroup_inf_eq_one π.ker hNfin
+  obtain ⟨T, hTclosed, hbij⟩ :=
+    exists_isClosed_transversal π S.toGroupExtension.rightHom_surjective U hUN
+  have : CompactSpace T := isCompact_iff_compactSpace.mp hTclosed.isCompact
+  have hcont : Continuous (Equiv.ofBijective _ hbij) := by
+    rw [Equiv.coe_ofBijective]
+    exact S.continuous_rightHom.comp' continuous_subtype_val
+  obtain ⟨h, hh⟩ : ∃ h : T ≃ₜ G, h.toEquiv = Equiv.ofBijective _ hbij :=
+    ⟨_, Continuous.toEquiv_homeoOfEquivCompactToT2 hcont⟩
+  have hs' : ∀ g, π (h.symm g) = g := fun g ↦ by
+    have := h.apply_symm_apply g
+    rwa [← Homeomorph.coe_toEquiv, hh, Equiv.coe_ofBijective] at this
+  set s : G → E := fun g ↦ (h.symm g : E) * (h.symm 1 : E)⁻¹ with hs
+  have hsec : ∀ g, π (s g) = g := fun g ↦ by
+    simp only [hs, map_mul, map_inv, hs', inv_one, mul_one]
+  exact ⟨{ toSection := { toFun := s, rightInverse_rightHom := hsec }
+           continuous_toFun :=
+             (continuous_subtype_val.comp h.symm.continuous).mul continuous_const
+           map_one := mul_inv_cancel _ }⟩
 
 end TopologicalGroupExtension
 

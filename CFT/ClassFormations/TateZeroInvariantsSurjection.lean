@@ -88,6 +88,44 @@ that would otherwise surface when `k = ℤ`: for general `k` there is a unique
 `Module k ↑A`.
 -/
 
+/-- **Compactness gives global representatives in an inverse limit of quotients.**  For a
+compact topological additive group `M` and a downward-directed family of closed subgroups
+`B l`, every compatible thread `x ∈ varprojlim_l (M / B l)` is the image of one `m : M`: the
+cosets `{m | [m] = x l}` are nonempty, closed (hence compact) and directed, so their
+intersection is nonempty.  The common core of `tateZeroFromInvariantsToInvLimGen_surjective`
+and `tateZeroFromInvariantsToInvLim_surjective`. -/
+theorem exists_mk_eq_of_mem_invLim {M : Type*} [AddCommGroup M] [TopologicalSpace M]
+    [IsTopologicalAddGroup M] [CompactSpace M] {Λ : Type*} [Nonempty Λ]
+    (B : Λ → AddSubgroup M) (hcl : ∀ l, IsClosed (B l : Set M))
+    (hdir : ∀ l l', ∃ n, B n ≤ B l ∧ B n ≤ B l')
+    {x : ∀ l, M ⧸ B l} (hx : x ∈ invLim B) :
+    ∃ m : M, ∀ l, (QuotientAddGroup.mk m : M ⧸ B l) = x l := by
+  set t : Λ → Set M := fun l => {m | (QuotientAddGroup.mk m : M ⧸ B l) = x l} with ht
+  have htn : ∀ l, (t l).Nonempty := fun l => QuotientAddGroup.mk_surjective (x l)
+  -- Each `t l` is closed: it is a coset of the closed subgroup `B l`.
+  have htcl : ∀ l, IsClosed (t l) := by
+    intro l
+    obtain ⟨m₀, hm₀⟩ := QuotientAddGroup.mk_surjective (x l)
+    have hset : t l = (fun m => m - m₀) ⁻¹' (B l : Set M) := by
+      ext m
+      simp only [ht, Set.mem_ofPred_eq, Set.mem_preimage, SetLike.mem_coe]
+      rw [← hm₀, QuotientAddGroup.eq_iff_sub_mem]
+    rw [hset]
+    exact (hcl l).preimage (continuous_id.sub continuous_const)
+  -- The family is directed downward, by compatibility of the thread.
+  have hsub : ∀ {l l'}, B l' ≤ B l → t l' ⊆ t l := by
+    intro l l' h m hm
+    have hmk : (QuotientAddGroup.mk m : M ⧸ B l') = x l' := hm
+    change (QuotientAddGroup.mk m : M ⧸ B l) = x l
+    rw [← (mem_invLim_iff B x).mp hx l' l h, ← hmk, qm_mk]
+  have htd : Directed (· ⊇ ·) t := by
+    intro l l'
+    obtain ⟨n, hn, hn'⟩ := hdir l l'
+    exact ⟨n, hsub hn, hsub hn'⟩
+  obtain ⟨m, hm⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed t htd htn
+    (fun l => (htcl l).isCompact) htcl
+  exact ⟨m, fun l => Set.mem_iInter.mp hm l⟩
+
 section GeneralK
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
@@ -193,47 +231,17 @@ theorem tateZeroFromInvariantsToInvLimGen_surjective (hlc : IsLevelCompact A) :
     Function.Surjective (tateZeroFromInvariantsToInvLimGen A) := by
   let := invariantsTopology hlc
   have := invariants_compactSpace hlc
-  have := invariants_t2Space hlc
   have := invariants_topologicalAddGroup hlc
   have : Nonempty (OpenNormalSubgroup G) := ⟨topOpenNormal⟩
   rintro ⟨x, hx⟩
-  set t : OpenNormalSubgroup G → Set (A.ρ.invariants) :=
-    fun V => {m | (QuotientAddGroup.mk m : A.ρ.invariants ⧸ normFiltration A V) = x V}
-    with ht
-  have htn : ∀ V, (t V).Nonempty := by
-    intro V
-    obtain ⟨m, hm⟩ := QuotientAddGroup.mk_surjective (x V)
-    exact ⟨m, hm⟩
-  have htcl : ∀ V, IsClosed (t V) := by
-    intro V
-    obtain ⟨m₀, hm₀⟩ := QuotientAddGroup.mk_surjective (x V)
-    have hset : t V = (fun m => m - m₀) ⁻¹' (SetLike.coe (normFiltration A V)) := by
-      ext m
-      simp only [ht, Set.mem_ofPred_eq, Set.mem_preimage, SetLike.mem_coe]
-      rw [← hm₀, QuotientAddGroup.eq_iff_sub_mem]
-    rw [hset]
-    exact IsClosed.preimage (continuous_id.sub continuous_const)
-      (normFiltration_isClosed A hlc V)
-  have htc : ∀ V, IsCompact (t V) := fun V => (htcl V).isCompact
-  have hsub : ∀ {V W : OpenNormalSubgroup G},
-      (W : Subgroup G) ≤ (V : Subgroup G) → t W ⊆ t V := by
-    intro V W hWV m hm
-    have hmk : (QuotientAddGroup.mk m : A.ρ.invariants ⧸ normFiltration A W) = x W := hm
-    have hcompat := (mem_invLim_iff _ x).mp hx W V (normFiltration_mono A hWV)
-    change (QuotientAddGroup.mk m : A.ρ.invariants ⧸ normFiltration A V) = x V
-    rw [← hcompat, ← hmk, qm_mk]
-  have htd : Directed (· ⊇ ·) t := by
-    intro V W
-    refine ⟨V ⊓ W, ?_, ?_⟩
-    · exact hsub (fun _ hz => (inf_le_left : (V ⊓ W : OpenNormalSubgroup G) ≤ V) hz)
-    · exact hsub (fun _ hz => (inf_le_right : (V ⊓ W : OpenNormalSubgroup G) ≤ W) hz)
-  obtain ⟨m, hm⟩ :=
-    IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed t htd htn htc htcl
-  refine ⟨m, ?_⟩
-  apply Subtype.ext
-  funext V
+  obtain ⟨m, hm⟩ := exists_mk_eq_of_mem_invLim (normFiltration A) (normFiltration_isClosed A hlc)
+    (fun V W => ⟨V ⊓ W,
+      normFiltration_mono A (fun _ hz => (inf_le_left : (V ⊓ W : OpenNormalSubgroup G) ≤ V) hz),
+      normFiltration_mono A (fun _ hz => (inf_le_right : (V ⊓ W : OpenNormalSubgroup G) ≤ W) hz)⟩)
+    hx
+  refine ⟨m, Subtype.ext (funext fun V => ?_)⟩
   rw [tateZeroFromInvariantsToInvLimGen_coe]
-  exact Set.mem_iInter.mp hm V
+  exact hm V
 
 omit [TotallyDisconnectedSpace G] in
 /-- **General-`k` kernel of the inverse-limit coset map.**  The kernel of
@@ -375,52 +383,17 @@ theorem tateZeroFromInvariantsToInvLim_surjective (hlc : IsLevelCompact A) :
     Function.Surjective (tateZeroFromInvariantsToInvLim A) := by
   let := invariantsTopology hlc
   have := invariants_compactSpace hlc
-  have := invariants_t2Space hlc
   have := invariants_topologicalAddGroup hlc
   have : Nonempty (OpenNormalSubgroup G) := ⟨topOpenNormal⟩
   rintro ⟨x, hx⟩
-  -- The closed cosets cut out by the compatible thread `x`.
-  set t : OpenNormalSubgroup G → Set ((tateInvariants A)) :=
-    fun V => {m | (QuotientAddGroup.mk m : (tateInvariants A) ⧸ normFiltration A V) = x V}
-    with ht
-  -- Each `t V` is nonempty (`mk` is onto).
-  have htn : ∀ V, (t V).Nonempty := by
-    intro V
-    obtain ⟨m, hm⟩ := QuotientAddGroup.mk_surjective (x V)
-    exact ⟨m, hm⟩
-  -- Each `t V` is closed: it is a coset of the closed subgroup `B_V`.
-  have htcl : ∀ V, IsClosed (t V) := by
-    intro V
-    obtain ⟨m₀, hm₀⟩ := QuotientAddGroup.mk_surjective (x V)
-    have hset : t V = (fun m => m - m₀) ⁻¹' (SetLike.coe (normFiltration A V)) := by
-      ext m
-      simp only [ht, Set.mem_ofPred_eq, Set.mem_preimage, SetLike.mem_coe]
-      rw [← hm₀, QuotientAddGroup.eq_iff_sub_mem]
-    rw [hset]
-    exact IsClosed.preimage (continuous_id.sub continuous_const)
-      (normFiltration_isClosed A hlc V)
-  -- Each `t V` is compact (closed in a compact space).
-  have htc : ∀ V, IsCompact (t V) := fun V => (htcl V).isCompact
-  -- The family is directed downward: `t (V ⊓ W) ⊆ t V` and `⊆ t W`.
-  have hsub : ∀ {V W : OpenNormalSubgroup G},
-      (W : Subgroup G) ≤ (V : Subgroup G) → t W ⊆ t V := by
-    intro V W hWV m hm
-    have hmk : (QuotientAddGroup.mk m : (tateInvariants A) ⧸ normFiltration A W) = x W := hm
-    have hcompat := (mem_invLim_iff _ x).mp hx W V (normFiltration_mono A hWV)
-    change (QuotientAddGroup.mk m : (tateInvariants A) ⧸ normFiltration A V) = x V
-    rw [← hcompat, ← hmk, qm_mk]
-  have htd : Directed (· ⊇ ·) t := by
-    intro V W
-    refine ⟨V ⊓ W, ?_, ?_⟩
-    · exact hsub (fun _ hz => (inf_le_left : (V ⊓ W : OpenNormalSubgroup G) ≤ V) hz)
-    · exact hsub (fun _ hz => (inf_le_right : (V ⊓ W : OpenNormalSubgroup G) ≤ W) hz)
-  obtain ⟨m, hm⟩ :=
-    IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed t htd htn htc htcl
-  refine ⟨m, ?_⟩
-  apply Subtype.ext
-  funext V
+  obtain ⟨m, hm⟩ := exists_mk_eq_of_mem_invLim (normFiltration A) (normFiltration_isClosed A hlc)
+    (fun V W => ⟨V ⊓ W,
+      normFiltration_mono A (fun _ hz => (inf_le_left : (V ⊓ W : OpenNormalSubgroup G) ≤ V) hz),
+      normFiltration_mono A (fun _ hz => (inf_le_right : (V ⊓ W : OpenNormalSubgroup G) ≤ W) hz)⟩)
+    hx
+  refine ⟨m, Subtype.ext (funext fun V => ?_)⟩
   rw [tateZeroFromInvariantsToInvLim_coe]
-  exact Set.mem_iInter.mp hm V
+  exact hm V
 
 omit [TotallyDisconnectedSpace G] in
 /-- **The compact-invariants surjection** `q : (A)^G ↠ Θ⁰(G, A)` for

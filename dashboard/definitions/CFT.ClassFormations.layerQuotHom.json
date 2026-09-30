@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerQuotHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (in its defining module)",
+   "outcome": "seam removed: seamcheck reports hidden `ours` = 0 on the consuming modules and the full build stays green",
+   "evidence": "CFT/ClassFormations/ProfinitePSylowRetraction.lean; scripts/port-gate.sh GATE PASS (hidden ours 0, declared ours 0)"
+  }
+ ],
+ "reason": "Bundled hom whose data is `a ↦ ofMul (QuotientGroup.mk (ofAdd a))` (all fields `rfl`). Removal test (2026-10-01): untagged, `pSylowRetraction_of_mem` is hidden `ours` again.",
+ "task": "port-classformations-l03-1",
+ "date": "2026-10-01"
+}

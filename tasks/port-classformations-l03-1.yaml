@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l03-1
 title: "Port 5 ClassFormations module(s), import level 3, slab 3: FiniteLayerDeflation, FiniteLayerPontryaginBridge, FiniteSyzygy, InvariantsCompact, ProfinitePSylowRetraction"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l02-1, port-classformations-l02-2, port-finitereciprocity-l01-1, port-profinitecohomology-l01-6, port-profinitecohomology-l02-3]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -57,5 +57,38 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-01 (worker, session 1): all 5 modules ported, green, warning-free, gate PASS (hidden ours 0,
+  declared ours 0 across the 9 touched modules; no `respectTransparency` marker left in any of them).
+  * Retired names: `fixedRep` -> `Rep.quotientToInvariants` (FiniteLayerDeflation, InvariantsCompact,
+    doc of FiniteLayerPontryaginBridge); `CFT.Foundations.map_hom_congr` -> `groupCohomology.map_congr`
+    (TechDebt §C8: `φ ψ` now implicit, so `map_congr ?_ _ _ ?_ 2` -> `map_congr ?_ ?_ 2`). The theorem name
+    `fixedRep_rho_coe_val` is kept (statement name, not a use of the alias).
+  * File-level options removed: FiniteSyzygy's `attribute [local instance] Fintype.ofFinite` (nothing needs
+    it). The source's three declaration-level `respectTransparency false` (FiniteLayerDeflation, BUMP A.1)
+    are gone: `fixedPreimage` was restructured to a structure literal + `@[implicit_reducible]`, the
+    `inf_square` proof now goes through `formationModuleFixedInv_apply` (moved above it) instead of two
+    `have … := rfl` unfoldings + a goal-changing `show`, and `res_square` no longer needs local comap
+    normality instances.
+  * Tagged `@[implicit_reducible]` (verdict files under dashboard/definitions/, 30 of them):
+    AxiomsSubstrate `layerCohH1`, `layerInf`; ProfiniteInverseLimit `asProfiniteGrp`, `quotientDiagram`,
+    `quotientLimit`, `mulEquivQuotientLimit`, `presentation`; UniversalNorms `normImage`; LevelCompact
+    `sigmaMap` (the `LinearMap.restrict` spelling makes it noncomputable, which would change the landed
+    signature); FiniteLayerDeflation `deflationPreimageHom`, `deflationLayerHom`, `deflationLayerQuotEquiv`,
+    `deflationLayerCoeffLinearEquiv`, `deflationLayerCoeffIso`, `resQuotHom`, `resCoeffHom`, `fixedPreimage`;
+    ProfinitePSylowRetraction `layerConst`, `retVal`, `retLimitHom`, `retAddHom`, `pSylowRetraction`,
+    `inducedIndex`, `inducedLayerHom`, `inducedLimitVal`, `inducedLimitHom`, `layerQuotHom`;
+    InvariantsCompact `invariantsEquivTop`, `invariantsHomeomorph`, `layerNormToTop`. The six bundled-hom
+    tags (retLimitHom, inducedLimitHom, layerQuotHom, layerNormToTop, deflationPreimageHom,
+    deflationLayerCoeffLinearEquiv) were removal-tested: each untagged brings hidden `ours` seams back.
+    `invariantsTopology` got `@[instance_reducible]` (the classDefReducibility lint).
+  * Long proofs: `tateZeroDenom_isClosed` (71 lines) re-proved the continuity of `layerNormToTop` inline;
+    now reuses `layerNormToTop`/`layerNormToTop_continuous` (34 lines). ProfinitePSylowRetraction had the
+    same 8-line order-bound calc four times; extracted as private `addOrderOf_ofMul_map_dvd_exponent`
+    (all proofs now <= 40 lines).
+  * Lint: `omit … in` for unused section instances; three `set_option linter.unusedVariables false in`
+    (ProfinitePSylowRetraction `presentation_toMul_val`'s `p`, `layerQuotHom`'s `p`, and
+    `retLimitHom_mdvd`'s `hm`) keep port-source's binder names (rule 5) — precedent
+    port-profinitecohomology-contcochain-api. `show`s that changed the goal became `change`.
+  * Remaining hidden seams are upstream/convention only (no annotation required by the gate).
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 47. Moved to `port-classformations-l47-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).

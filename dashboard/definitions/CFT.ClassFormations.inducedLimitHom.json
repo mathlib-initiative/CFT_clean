@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.inducedLimitHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (in its defining module)",
+   "outcome": "seam removed: seamcheck reports hidden `ours` = 0 on the consuming modules and the full build stays green",
+   "evidence": "CFT/ClassFormations/ProfinitePSylowRetraction.lean; scripts/port-gate.sh GATE PASS (hidden ours 0, declared ours 0)"
+  }
+ ],
+ "reason": "Bundled hom whose data is `l ↦ ⟨inducedLimitVal X f hf l, _⟩`; the tag lets the `toFun` projection reduce. Removal test (2026-10-01): untagged, `exists_inducedLimitHom` is hidden `ours` again.",
+ "task": "port-classformations-l03-1",
+ "date": "2026-10-01"
+}

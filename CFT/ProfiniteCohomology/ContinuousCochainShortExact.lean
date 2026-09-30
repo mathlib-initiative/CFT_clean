@@ -20,7 +20,7 @@ profinite group) and a short exact sequence `X : ShortComplex (Rep k H)` of
 via `discreteModel`, this module proves that applying, in each cohomological
 degree `n`, the composite
 
-  `discreteModelFunctor ⋙ homogeneousCochains k H ⋙ forgetCochainComplex k ⋙
+  `discreteModelFunctor ⋙ homogeneousCochainsFunctor k H ⋙ forgetCochainComplex k ⋙
     HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℕ) n`
 
 to `X` yields a `ShortComplex (ModuleCat k)` that is `ShortComplex.ShortExact`.
@@ -190,13 +190,23 @@ for an exact short complex `X` with `X.f` a mono, `X.X₁` *is* the kernel of `X
 
 We assemble `PreservesFiniteLimits (forgottenContCochainFunctor n)` from the
 limit-preservation of each factor of the composite
-`discreteModelFunctor ⋙ homogeneousCochains k H ⋙ forgetCochainComplex k ⋙ eval n`.
-The formal plumbing (evaluation of complexes, `mapHomologicalComplex`, the
-degree-reindexing `restrictionFunctor`, the functorial complex `asFunctor`, and
-the composite structure) is discharged here. It rests on three genuinely
-topological base facts — each an independent follow-up task — that the
-iterated continuous-function functor `I k H = C(H, -)`, the `H`-invariants functor,
-and the discrete-model functor each preserve finite limits.
+`discreteModelFunctor ⋙ homogeneousCochainsFunctor k H ⋙ forgetCochainComplex k ⋙ eval n`.
+The formal plumbing (evaluation of complexes, `mapHomologicalComplex`, the layers
+`resolutionXFunctor k H i`, and the composite structure) is discharged here. It rests on
+three genuinely topological base facts: the continuous-function functor
+`coind₁Functor k H = C(H, -)`, the `H`-invariants functor, and the discrete-model functor
+each preserve finite limits.
+
+## Reshape (`tasks/sources/CONTCOHOM_TOPREP.md` §2)
+
+At `port-source` this module was stated on `Action (TopModuleCat k) H` with the functors
+`I k H`, `MultiInd.functor k H i`, `invariants k H` and the functor-level
+`homogeneousCochains k H`. Mathlib #41144 upstreamed that API as `TopRep k H`,
+`coind₁Functor k H`, the object-level `resolutionX X i`, `invariantsFunctor k H` and the
+object-level `homogeneousCochains X`. The functor-level objects the statements need are
+packaged here as `resolutionXFunctor k H i` and `homogeneousCochainsFunctor k H` (Mathlib's
+`resolutionMap` / `cochainsMap` along the identity of `H`); limits in `TopRep k H` are
+transported along the equivalence `toActionTopModFunc`.
 -/
 
 /-- The degree-reindexing `restrictionFunctor` for the shift `embeddingUp'Add 1 1`
@@ -218,11 +228,16 @@ instance restrictionFunctor_preservesFiniteLimits :
 
 /-- The postcomposition functor `C(H, -)` on `TopModuleCat k`: it sends a topological
 `k`-module `M` to `C(H, M)` (compact-open topology) and a continuous linear map `phi` to
-`ContinuousLinearMap.compLeftContinuous` (post-composition). This is `I k H` followed by
-the forgetful functor `Action.forget`, but presented directly on `TopModuleCat k` so that
+`ContinuousLinearMap.compLeftContinuous` (post-composition). This is `coind₁Functor k H`
+followed by the forgetful functor, but presented directly on `TopModuleCat k` so that
 its kernel-preservation can be established without the `H`-action layer (and without the
-circular route through `I_preservesKernel`). -/
+circular route through `I_preservesKernel`).
+
+`@[implicit_reducible]`: a transparent wrapper — `Functor.mk` of `TopModuleCat.of k C(H, M)` and
+`TopModuleCat.ofHom` of `ContinuousLinearMap.compLeftContinuous`, the functor laws being
+pointwise `rfl`; consumers read `(contMapFunctor.map φ).hom f` as `φ ∘ f` without a seam. -/
 -- blueprint.tex foundations:les (underlying continuous-function functor `C(H,-)`)
+@[implicit_reducible]
 noncomputable def contMapFunctor : TopModuleCat k ⥤ TopModuleCat k where
   obj M := .of k C(H, M)
   map {M N} phi := TopModuleCat.ofHom (ContinuousLinearMap.compLeftContinuous k H phi.hom)
@@ -272,36 +287,18 @@ compact-open topology of `C(H, ker g)` follows from the inducing property
 (`IsInducing.continuous_iff`), since post-composing it with the inclusion recovers the
 (continuous) competitor map. -/
 -- blueprint.tex foundations:les (the continuous-cochain layer preserves kernels)
+-- Length (≈60 lines): necessary — the lift into `C(H, ker g)` must be built by hand (pointwise
+-- corestriction, continuity through `ContinuousMap.isInducing_postcomp`) and `fac`/`uniq` are
+-- pointwise. Extracted: the concrete kernel limit is Mathlib's `TopModuleCat.isLimitKer` (the
+-- `port-source` proof rebuilt it inline, ≈25 lines). No construction at fault; direct, not
+-- circular. What is left is Mathlib material (`C(H, -)` preserves kernels in `TopModuleCat`).
 theorem contMapFunctor_preservesKernel {M N : TopModuleCat k} (g : M ⟶ N) :
     PreservesLimit (parallelPair g 0) (contMapFunctor (k := k) (H := H)) := by
-  -- Concrete kernel of `g` in `TopModuleCat k`: the module kernel with subspace topology.
-  set Ksub : Submodule k M := LinearMap.ker g.hom.toLinearMap with hKsub
-  let ι : TopModuleCat.of k Ksub ⟶ M := TopModuleCat.ofHom Ksub.subtypeL
-  have w : ι ≫ g = 0 := by
-    apply ConcreteCategory.ext
-    apply ContinuousLinearMap.ext
-    rintro ⟨x, hx⟩
-    rw [hKsub, LinearMap.mem_ker] at hx
-    simpa [ι] using hx
-  -- The concrete kernel fork is a limit.
-  have hc : IsLimit (KernelFork.ofι ι w) := by
-    refine KernelFork.IsLimit.ofι _ _ ?_ ?_ ?_
-    · intro W' g' hg'
-      have hmem : ∀ x, g'.hom x ∈ Ksub := by
-        intro x
-        have hx : (g' ≫ g).hom x = 0 := by rw [hg']; rfl
-        rw [hKsub, LinearMap.mem_ker]
-        simpa using hx
-      exact TopModuleCat.ofHom (g'.hom.codRestrict Ksub hmem)
-    · intro W' g' hg'
-      apply ConcreteCategory.ext
-      apply ContinuousLinearMap.ext; intro x; rfl
-    · intro W' g' hg' m hm
-      apply ConcreteCategory.ext
-      apply ContinuousLinearMap.ext; intro x
-      apply Subtype.ext
-      have := DFunLike.congr_fun (congrArg TopModuleCat.Hom.hom hm) x
-      simpa [ι] using this
+  -- Mathlib's concrete kernel of `g` in `TopModuleCat k`: the module kernel with subspace
+  -- topology (`TopModuleCat.isLimitKer`).
+  set Ksub : Submodule k M := g.hom.ker with hKsub
+  have w : TopModuleCat.kerι g ≫ g = 0 := TopModuleCat.kerι_comp g
+  have hc : IsLimit (KernelFork.ofι (TopModuleCat.kerι g) w) := TopModuleCat.isLimitKer g
   -- Transport the limit through `contMapFunctor`.
   refine preservesLimit_of_preserves_limit_cone hc ?_
   refine (isLimitMapConeForkEquiv' (contMapFunctor (k := k) (H := H)) w).symm ?_
@@ -350,7 +347,7 @@ theorem contMapFunctor_preservesKernel {M N : TopModuleCat k} (g : M ⟶ N) :
     apply ContinuousLinearMap.ext; intro p
     apply ContinuousMap.ext; intro h
     apply Subtype.ext
-    have e1 : ((m ≫ (contMapFunctor (k := k) (H := H)).map ι).hom p : C(H, M))
+    have e1 : ((m ≫ (contMapFunctor (k := k) (H := H)).map (TopModuleCat.kerι g)).hom p : C(H, M))
         = (g'.hom p : C(H, M)) :=
       DFunLike.congr_fun (congrArg TopModuleCat.Hom.hom hm) p
     exact congrFun (congrArg (fun φ : C(H, M) => (φ : H → M)) e1) h
@@ -463,6 +460,13 @@ instance invariants_preservesFiniteLimits :
 (kernel/product) of discrete models is again discrete (a subspace/product of
 discrete spaces is discrete), so `discreteModelFunctor` preserves finite limits. -/
 -- blueprint.tex foundations:les (viewing a representation as a discrete module is left exact)
+-- Length (≈55 lines): necessary — the limit is computed in `ModuleCat k` and re-topologised
+-- (`TopModuleCat.isLimit`), and the discreteness of the induced topology on a finite limit of
+-- discrete spaces is proved inline (embedding into the finite product). A general lemma
+-- ("a finite limit of discrete spaces in `TopModuleCat` is discrete") would be the extraction,
+-- but it has no second consumer in the tree. Two reductions (along `toActionTopModFunc`, then
+-- `Action.preservesLimitsOfShape_of_preserves`) are forced by `TopRep` having no direct
+-- limit-creation API upstream. Direct, not circular; no construction at fault.
 instance discreteModelFunctor_preservesFiniteLimits :
     PreservesFiniteLimits (discreteModelFunctor : Rep.{w} k H ⥤ TopRep.{w} k H) := by
   refine ⟨fun J _ _ => ?_⟩
@@ -695,7 +699,7 @@ discrete such a smooth lift can fail to exist. (Counterexample: `H = ∏_ℕ �
 *discontinuous* homomorphism `φ : H → 𝔽₂`, `p (x,y) = y`; the class `1 ∈ C` is
 smooth but every preimage `(x,1)` has stabiliser `ker φ`, which is not open, so
 `p : B^{sm} → C^{sm}` is not surjective and `forgottenContCochain_epi` fails at
-`n = 0`.) With `IsDiscrete X.X₂`, every vector of every `MultiInd.functor` layer of
+`n = 0`.) With `IsDiscrete X.X₂`, every vector of every `resolutionX` layer of
 `discreteModel X.X₂` is smooth (`isDiscrete_contInd` iterated), the invariants recover
 the full base, and the compactness-driven locally-constant lift finishes the proof. -/
 -- blueprint.tex foundations:les (the sole non-formal point of the exactness proof;

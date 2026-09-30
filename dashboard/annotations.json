@@ -4994,5 +4994,29 @@
    "Representation.Coinvariants.ker"
   ],
   "note": "Hidden seam with no CFT definition in its load-bearing set after `corNormKerMap` was tagged `@[implicit_reducible]` (dashboard/definitions/CFT.ProfiniteCohomology.corNormKerMap.json; seamcheck .lake/seams3.json, task port-profinitecohomology-l04-2). The residue is (a) `hmap`: Mathlib's `homologyFunctor_map` does not fire through `tateCohomologyFunctor`'s object frame (flagged unused by the linter), closed by `rfl`; (b) the element-level `rfl` folding two `Submodule.mapQ` on a quotient representative (Mathlib `mapQ`/`liftQ`/`Quotient.mk`; `simp only [Submodule.mapQ_apply]` does not fire, tried this session); (c) the object-frame `exact key` against `tateCor`'s `restrictedTateComplex` frame. The former `maxHeartbeats 400000` on `shapiroNegOne_conj_coind` and the `hiso := rfl` step are gone."
+ },
+ "CFT.Duality.PresentationBridgeNegOne::backward.isDefEq.respectTransparency=false::moduleCatHomologyIso_hom_homologyMap_mkQ'": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.subtype",
+   "Function.Injective"
+  ],
+  "note": "Mathlib-only load-bearing set (seamcheck, .lake/seams3.json): the concrete `Zⁱ/Bⁱ` reading of `homologyMap` crosses `↑S.moduleCatLeftHomologyData.K ≡ ↥(LinearMap.ker S.g.hom)`. Without the marker the `ModuleCat.comp_apply` / `moduleCatCyclesIso_inv_iCycles_apply` rewrites fail (`Did not find an occurrence of the pattern (ConcreteCategory.hom ?g) ((ConcreteCategory.hom ?f) ?x)` against `ModuleCat.Hom.hom …`, lines 84/89/101), measured in task port-duality-l06-1. No CFT definition is involved.",
+  "task": "port-duality-l06-1"
+ },
+ "CFT.Duality.PresentationBridgeNegOne::backward.isDefEq.respectTransparency=false::presentationBridgeAux": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyIsoSc'",
+   "HomologicalComplex.natIsoSc'",
+   "HomologicalComplex.shortComplexFunctor'",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.quotEquivOfEq",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "After tagging `CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne` @[implicit_reducible] (dashboard/definitions/), the load-bearing set is Mathlib-only (seamcheck .lake/seams3.json: homologyIsoSc'/natIsoSc'/shortComplexFunctor' index bookkeeping of `sc (-1)` vs `sc' (-2) (-1) 0`, moduleCatLeftHomologyData, quotEquivOfEq, Tate functors). Removing the marker breaks the `ModuleCat.comp_apply` rewrite in `hchain` (`Did not find (ConcreteCategory.hom ?g) ((ConcreteCategory.hom ?f) ?x)`, line 145), task port-duality-l06-1.",
+  "task": "port-duality-l06-1"
  }
 }

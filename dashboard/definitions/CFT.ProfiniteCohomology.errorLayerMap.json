@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.errorLayerMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed",
+   "evidence": "lake build CFT.ProfiniteCohomology.ContinuousInfResErrorLayer → green; seamcheck: errorLayerMap_refl/_comp no longer need it"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom (LinearMap.intertwiningMap_of_isIntertwiningMap _ _ (layerInfResRawInfl …).hom _)` — `Rep.ofHom` of a known linear map, a wrapper.",
+ "task": "port-profinitecohomology-l02-2",
+ "date": "2026-10-02"
+}

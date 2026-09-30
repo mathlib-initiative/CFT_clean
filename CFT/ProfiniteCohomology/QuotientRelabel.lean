@@ -66,6 +66,7 @@ variable (e : G₁ ≃* G₂) (U₂ : Subgroup G₂) [U₂.Normal]
 descent of `e` to the quotients (via `QuotientGroup.congr` along `e`, using
 `(U₂.comap e).map e = U₂`). -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — quotient descent of a group iso
+@[implicit_reducible]
 noncomputable def quotRelabelEquiv :
     G₁ ⧸ (U₂.comap e.toMonoidHom) ≃* G₂ ⧸ U₂ :=
   QuotientGroup.congr (U₂.comap e.toMonoidHom) U₂ e
@@ -171,6 +172,15 @@ theorem fixedRepCompatIso_hom_apply_coe (x : invariants (B.ρ.comp U₂.subtype)
     (((fixedRepCompatIso e U₂ φ).hom.hom x :
         invariants (A.ρ.comp (U₂.comap e.toMonoidHom).subtype)) : A)
       = φ.hom.hom x.1 :=
+  rfl
+
+/-- Carrier lemma pinning `(fixedRepCompatIso φ).inv` on underlying vectors to
+`φ.inv`, the `.inv` twin of `fixedRepCompatIso_hom_apply_coe`. -/
+@[simp]
+theorem fixedRepCompatIso_inv_apply_coe
+    (y : invariants (A.ρ.comp (U₂.comap e.toMonoidHom).subtype)) :
+    (((fixedRepCompatIso e U₂ φ).inv.hom y : invariants (B.ρ.comp U₂.subtype)) : B)
+      = φ.inv.hom y.1 :=
   rfl
 
 end Coeff

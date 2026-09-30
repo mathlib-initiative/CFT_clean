@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.shCounitNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] shCounitNatTrans` right after the definition (CFT/Foundations/Shapiro.lean:693; the `attribute` form, not `@[...]`, so `scripts/port_gate_check.py sigdiff` sees an unchanged signature).",
+   "outcome": "Worked. `shCounit_δ` builds the SES morphism `X.map (Res ⋙ Coind) ⟶ X` whose `comm₁₂`/`comm₂₃` fields are `((shCounitNatTrans H).naturality _).symm`; before the tag the stored proof term needed `shCounitNatTrans` unfolded to see `(shCounitNatTrans H).app B ≡ shCounit H B`, which is exactly the wrapper's projection. After the tag `shCounit_δ`'s minimised `needs` is `[groupCohomology.functor]` only — no CFT definition left, so the seam is upstream-only and `CFT.Foundations.Shapiro` has zero declared `ours` seams.",
+   "evidence": "`lake build CFT.Foundations.Shapiro` green; seamcheck of CFT.Foundations.Shapiro (.lake/seam-shapiro2.json) reports `shCounit_δ` FAIL with needs `[groupCohomology.functor]` (ours = []), where the pre-tag run (.lake/seam-shapiro.json) had needs `[groupCohomology.functor, CFT.Foundations.shCounitNatTrans]`; module totals unchanged at 26 ok / 13 fail, hidden ours = 2 (both in dashboard/seam-baseline.json). `shCounit_δ` removed from dashboard/seam-baseline.json (shrink-only)."
+  }
+ ],
+ "reason": "Transparent wrapper: `NatTrans.mk` of the already-defined `shCounit` (app) and its already-proved naturality lemma `shCounit_naturality` (naturality field); it packages no new data, and `shCounitNatTrans_app` is already a `rfl` simp lemma. Tagging it lets consumers see the projection at `.implicit` transparency.",
+ "task": "port-profinitecohomology-l01-7-1-1",
+ "date": "2026-10-01"
+}

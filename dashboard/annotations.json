@@ -5186,5 +5186,125 @@
   "note": "New lemma (task port-profinitecohomology-l01-6-1-1-1): degree-`(-1)` mirror of `homologyMap_normShortComplexZero_comp_presentation`, shared by `tateNegOne_coeffMap_conj`, `tateCohomologyIsoOfCompatiblePair_negOne_conj` and `shapiroNegOne_readOff_core`. The proof is the ForMathlib square `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` plus a quotient-level `ext` through the API lemmas `moduleCatHomologyMap_mk`/`moduleCatCyclesMap_apply_coe` (the ForMathlib wrappers do not unfold). The marker is load-bearing because after the square the goal composes `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) with `ModuleCat.ofHom (moduleCatHomologyMap ψ)` (source `ker ⧸ range`): Mathlib's plain `def` `ShortComplex.moduleCatLeftHomologyData` must unfold. No CFT definition involved (`normShortComplex`, `normKer`, `modifiedHomologyZeroIsoNormShortComplexH` are tagged).",
   "evidence": "seamcheck (.lake/seams-merged.json): declared, `needs` only Mathlib (moduleCatLeftHomologyData, Submodule.quotEquivOfEq, mapQ, …). Without the marker (`lake env lean`): the first step `rw [← Category.assoc, ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom, Category.assoc]` fails, 'Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h … not type-correct under the implicit transparency level'.",
   "task": "port-profinitecohomology-l01-6-1-1-1"
+ },
+ "CFT.Cup.DegreeZeroCModelBridge::backward.isDefEq.respectTransparency.types=false::invariantCochainZero_cocyclesIso₀_cocyclesMk": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.standardComplex.ε",
+   "TypeCat.endEquiv"
+  ],
+  "note": "Declared seam kept (removing the scoped `.types` flag breaks `apply_fun` at the `cocyclesIso₀_hom_comp_f` step and the `diagonalHomEquiv_apply` rewrite: the `X.X 0 ⟶ C` vs `Rep.diagonal k G (0+1) ⟶ C` type identification). After repointing the proof to the API lemmas `invariantCochainZero_apply` / `invariantTrivialHom_hom_apply` (this task; verdict dashboard/definitions/CFT.Cup.invariantTrivialHom.json) the load-bearing set is Mathlib-only: `Rep.standardComplex.ε` and `TypeCat.endEquiv`.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DegreeZeroCModelBridge::upstream::tateCohomologyIsoLinearYonedaHomology_inv_homologyπ_eq_tateH0ToTateZero": {
+  "cause": "upstream",
+  "needs": [
+   "TypeCat.endEquiv"
+  ],
+  "note": "Only Mathlib's `TypeCat.endEquiv` (behind `groupCohomology.cocyclesIso₀`/`H0Iso` element evaluation) must unfold; no CFT definition in the load-bearing set.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalChainPlusMinusBoundary::upstream::d_eqToHom_phiPlusMinus_int_single": {
+  "cause": "upstream",
+  "needs": [
+   "finCongr"
+  ],
+  "note": "`finCongr` (Mathlib, a plain `def` over `Fin.cast`) must unfold to identify the `finCongr`-reindexed basis tuple with the `Fin.cast`-reindexed one produced by the `eqToHom`/`termIso` transports; no CFT definition in the load-bearing set.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalChainPlusMinusBoundary::upstream::phiPlusMinus_one_comp_dTensorOne_reindexDiag_termIso_inv_single": {
+  "cause": "upstream",
+  "needs": [
+   "HMul.hMul",
+   "Quiver.Hom"
+  ],
+  "note": "After the closing `rfl` was replaced by `simp only [eqToHom_refl, Rep.hom_id, …, Fin.cast_cast, finCongr_apply, Function.comp_def]` (this task) the load-bearing set is Mathlib/core only (`HMul.hMul`, `Quiver.Hom`: the `single_r` rescaling and the `Rep` hom-type identification); no CFT definition. Measuring this module takes ~15 min (the minimiser re-checks a ~130-constant default unfold set leave-one-out).",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalChainPlusMinusBoundary::upstream::term2_reindexDiag_boundary_termIso_inv_single": {
+  "cause": "upstream",
+  "needs": [
+   "finCongr"
+  ],
+  "note": "`finCongr` (Mathlib, a plain `def` over `Fin.cast`) must unfold to identify the `finCongr`-reindexed basis tuple with the `Fin.cast`-reindexed one produced by the `eqToHom`/`termIso` transports; no CFT definition in the load-bearing set.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalCornerBridgeRHS1::upstream::phiPlusMinus_dTensorOne_reindexDiag_corner_termIso_inv_single": {
+  "cause": "upstream",
+  "needs": [
+   "finCongr"
+  ],
+  "note": "`finCongr` (Mathlib, a plain `def` over `Fin.cast`) must unfold to identify the `finCongr`-reindexed basis tuple with the `Fin.cast`-reindexed one produced by the `eqToHom`/`termIso` transports; no CFT definition in the load-bearing set.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalMixedCancelMinusPlus::upstream::append_rev_castAdd_succAbove": {
+  "cause": "upstream",
+  "needs": [
+   "Fin.removeNth",
+   "finCongr"
+  ],
+  "note": "Pure `Fin` combinatorics (extracted from `mixedTauCancelMinusPlus_split`): the `Fin.append_left`/`Fin.append_right` reads and the closing `rfl` unfold Mathlib's `Fin.removeNth` and `finCongr` (plain `def`s). No CFT definition involved; the identical seam is in the landed `DiagonalMixedCancel` twin.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalNegNeg::upstream::diagonalφ_neg_seam_interior_AW_match": {
+  "cause": "upstream",
+  "needs": [
+   "Fin.removeNth"
+  ],
+  "note": "The interior Alexander–Whitney face match reads `Fin.removeNth` entries through a `change`; Mathlib's `Fin.removeNth` (plain `def` = `p ∘ i.succAbove`) must unfold. No CFT definition involved.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalNegNeg::upstream::tuple_cast_finCongr_id": {
+  "cause": "upstream",
+  "needs": [
+   "finCongr"
+  ],
+  "note": "The `Fin.cast`-reindexed tuple equals the `finCongr`-reindexed one: needs Mathlib's `finCongr` (a plain `def` over `Fin.cast`) to unfold. No CFT definition involved.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.HomComplexConnecting::upstream::homComplexFunctor_map_eq": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Linear.rightComp"
+  ],
+  "note": "After `homComplexFunctor` was tagged `@[implicit_reducible]` (this task) and the proof repointed to the API lemma `homCochainComplexMap_f_hom_apply`, the residual step identifies Mathlib's `linearYoneda` map with post-composition, i.e. unfolds `CategoryTheory.Linear.rightComp` (plain `def`).",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.HomComplexConnecting::upstream::homComplexFunctor_preservesZeroMorphisms": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Linear.rightComp"
+  ],
+  "note": "`homComplexFunctor.map 0 = 0` degreewise is post-composition by `0`, i.e. Mathlib's `CategoryTheory.Linear.rightComp` (plain `def`) must unfold after `homComplexFunctor` itself was tagged (this task).",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.HomComplexConnecting::upstream::linearYonedaFlip_map_shortExact": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Linear.rightComp"
+  ],
+  "note": "The mono/epi/exactness of `S.map ((linearYoneda k _).flip.obj (op W))` are read off post-composition, which is Mathlib's `CategoryTheory.Linear.rightComp` (plain `def`) behind `linearYoneda`'s `map`. No CFT definition involved.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.HomComplexConnecting::upstream::tateCohomologyIsoLinearYonedaHomology_homologyδ_Hom": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor"
+  ],
+  "note": "After tagging `homComplexFunctor`, `tateToHomComplexNatTrans` and `bridgeShortComplexHom` (this task), the only remaining unfolding is Mathlib's `tateCohomologyFunctor` (its `obj` must reduce to `tateCohomology`), the upstream design point PORT_STANDARD.md §2 lists (`tateCohomologyFunctor`×15). [2026-10-01 revision: the `have … := rfl` restatements of `TateCohomology.δ`/`homologyδ_Hom` (both `abbrev`s) and of the two `eqToHom (tateCohomology_def _ _) = 𝟙 _` were removed together with the `erw [Category.id_comp ×2]`; the proof is `rw [tateCohomologyIsoLinearYonedaHomology_hom ×2]` then `exact hnat.symm`, whose closing check is exactly this upstream unfolding (`eqToHom_refl` cannot fire: no `tateCohomologyFunctor_obj` lemma upstream). seamcheck .lake/seams7.json: needs_ours [], captured.]",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
  }
 }

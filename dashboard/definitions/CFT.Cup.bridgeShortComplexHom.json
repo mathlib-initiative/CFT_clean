@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.bridgeShortComplexHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `bridgeShortComplexHom` (CFT/Cup/HomComplexConnecting.lean, on the def)",
+   "outcome": "seam removed: `tateCohomologyIsoLinearYonedaHomology_homologyδ_Hom` no longer lists `CFT.Cup.bridgeShortComplexHom` in `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams3.json CFT.Cup.HomComplexConnecting — before/after as for CFT.Cup.tateToHomComplexNatTrans (same theorem; after: ['tateCohomologyFunctor'] only). Targeted build green."
+  }
+ ],
+ "reason": "Transparent wrapper: the one-liner `S.mapNatTrans tateToHomComplexNatTrans` (Mathlib's `ShortComplex.mapNatTrans` applied to our natural transformation).",
+ "task": "port-cup-l09-1",
+ "date": "2026-09-30"
+}

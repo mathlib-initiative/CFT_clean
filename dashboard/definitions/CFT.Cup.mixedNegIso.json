@@ -1,0 +1,20 @@
+{
+ "definition": "CFT.Cup.mixedNegIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "API lemma `CFT.Cup.mixedNegIso_inv : (mixedNegIso k H p q).inv = eqToHom _ ≫ (termIso k H (-p - q)).inv` next to the definition (CFT/Cup/DiagonalBasis.lean); `diagonalφ_neg_seam_matching` rewrites with it instead of `rw [mixedNegIso, Iso.trans_inv, …, eqToIso.inv]`",
+   "outcome": "not sufficient alone: seamcheck still listed `CFT.Cup.mixedNegIso` in the (partial, NOT-CAPTURED) unfolding set of `diagonalφ_neg_seam_matching`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams7.json CFT.Cup.DiagonalNegNeg …: needs_ours ['CFT.Cup.mixedNegIso', 'Rep.ofMulActionDualIso']"
+  },
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/DiagonalBasis.lean, keeping the API lemma",
+   "outcome": "seam on this definition cleared; full `lake build` green (all CFT.Cup dependents, incl. DiagonalComposite whose `rw [mixedNegIso, …]` still fires through the equation lemma)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams8.json CFT.Cup.DiagonalNegNeg CFT.Cup.DiagonalBasis: `diagonalφ_neg_seam_matching` needs_ours ['Rep.ofMulActionDualIso'] only (verdict api-lemma, dashboard/definitions/Rep.ofMulActionDualIso.json); no theorem of either module lists CFT.Cup.mixedNegIso"
+  }
+ ],
+ "reason": "Transparent wrapper: the iso composite `termIso k H (-p - q) ≪≫ eqToIso _` (an iso relabel, PORT_STANDARD §5), exactly the shape of the already-tagged `mixedDomainIso` (dashboard/definitions/CFT.Cup.mixedDomainIso.json) and `mixedPosIso`.",
+ "wrapper": "iso composite `termIso k H (-p - q) ≪≫ eqToIso _` (iso relabel)",
+ "task": "port-cup-l09-1",
+ "date": "2026-10-01"
+}

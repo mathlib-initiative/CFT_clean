@@ -160,6 +160,11 @@ run_cmd Lean.Elab.Command.liftTermElabM do
             pure (toString ((clean (e2.getD msg)).take 300))
           else pure (toString ((clean msg).take 200))
         logInfo m!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}"
+  -- Completion sentinel: the driver reached the end of the module's constant list.  Without it a
+  -- module with no Prop-typed declarations (only `def`/`abbrev` data, e.g.
+  -- CFT.ProfiniteCohomology.RestrictedBarResolution) is indistinguishable from a run that died or
+  -- was killed by the wall-clock timeout, and the gate must reject the latter (rule 2).
+  logInfo m!"SEAMCHECK-DONE\t{names.size}"
 '''
 
 DECL_RE = re.compile(
@@ -301,6 +306,7 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
             row["err"] = f[8] if len(f) > 8 else ""
         rows.append(row)
     timeouts = [r for r in rows if r["status"] == "HB-TIMEOUT"]
+    completed = any(l.startswith("SEAMCHECK-DONE") for l in out.split("\n"))
     script_errors = [l[:160] for l in out.split("\n") if ": error:" in l]
     src_path = repo / (module.replace(".", "/") + ".lean")
     markers, file_core, nlines = source_markers(src_path)
@@ -315,7 +321,8 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
         r["weak_markers"] = sorted(n for n in ("change", "erw") if mk and mk["marker_" + n])
     consts = Counter(c for r in fails for c in r["needs"])
     return {
-        "module": module, "lines": nlines, "timed_out": timed_out, "script_errors": script_errors[:3],
+        "module": module, "lines": nlines, "timed_out": timed_out, "completed": completed,
+        "script_errors": script_errors[:3],
         "checked": len(rows), "ok": sum(1 for r in rows if r["status"] == "OK"), "fail": len(fails), "hb_timeout": len(timeouts),
         "fail_declared": sum(1 for r in fails if r["declared"]), "fail_hidden": sum(1 for r in fails if not r["declared"]),
         # hidden seams whose proof merely uses `change`/`erw` — what the old disjunction counted as declared

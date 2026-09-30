@@ -336,7 +336,14 @@ def cmd_seams(seams_json, files):
     timed_out_new = []
     for m in d["modules"]:
         theorems += m["ok"] + m["fail"]
-        if m.get("timed_out") or (m.get("checked", 0) == 0 and (m.get("ok", 0) + m.get("fail", 0)) == 0):
+        # `completed` (seamcheck's SEAMCHECK-DONE sentinel) is the authoritative signal that the
+        # driver walked the module's whole constant list.  A module with no Prop-typed declarations
+        # (data only: `def`/`abbrev`) legitimately reports checked == 0 and must pass rule 2
+        # vacuously; before the sentinel existed it was indistinguishable from a killed run, so the
+        # zero-theorem case falls back to the old heuristic only for JSON without the key.
+        done = m.get("completed")
+        if m.get("timed_out") or done is False or (
+                done is None and m.get("checked", 0) == 0 and (m.get("ok", 0) + m.get("fail", 0)) == 0):
             # the checker did not finish this module: nothing below can be trusted for it
             mp = Path(m["module"].replace(".", "/") + ".lean")
             if base and show(base, str(mp)) is not None:

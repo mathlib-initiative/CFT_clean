@@ -75,6 +75,7 @@ instance instFiniteFiniteLayerTwo (U : (OpenNormalSubgroup G)ᵒᵖ) :
 as a `ContinuousMonoidHom` on the multiplicative groups.  Continuity is automatic
 because the source carries the discrete topology. -/
 -- blueprint.tex foundations:H-2-ab (profinite remark)
+@[implicit_reducible]
 def layerHomToMulCont {X Y : ModuleCat ℤ}
     [TopologicalSpace (Multiplicative ↥X)] [DiscreteTopology (Multiplicative ↥X)]
     [TopologicalSpace (Multiplicative ↥Y)] (g : X ⟶ Y) :
@@ -97,6 +98,7 @@ transition `finiteLayerSystem` map (which runs `op K ⟶ op U`), dualization
 reversing the arrow so the diagram is covariant on `OpenNormalSubgroup G` —
 matching the direction of `abelianizedDiagram`. -/
 -- blueprint.tex foundations:H-2-ab (profinite remark)
+@[implicit_reducible]
 noncomputable def finiteLayerPontryaginDualFunctor :
     OpenNormalSubgroup G ⥤ FiniteGrp where
   obj U := FiniteGrp.of
@@ -139,6 +141,7 @@ omit [TotallyDisconnectedSpace G] in
 ℤ)^∨` carries the discrete topology).  This is the diagram whose cofiltered limit
 the blueprint identifies with `H²(G, ℤ)^∨`. -/
 -- blueprint.tex foundations:H-2-ab (profinite remark)
+@[implicit_reducible]
 noncomputable def finiteLayerPontryaginDualDiagram :
     OpenNormalSubgroup G ⥤ ProfiniteGrp.{0} :=
   finiteLayerPontryaginDualFunctor G ⋙ forget₂ FiniteGrp ProfiniteGrp
@@ -175,6 +178,7 @@ open scoped CFT in
 inclusion `H²(G/U, ℤ) → H²(G, ℤ)`, a continuous character of `H²(G, ℤ)` restricted
 to the layer `H²(G/U, ℤ)`. -/
 -- blueprint.tex foundations:H-2-ab (profinite remark)
+@[implicit_reducible]
 noncomputable def finiteLayerPontryaginDualLeg (U : OpenNormalSubgroup G) :
     letI : TopologicalSpace ↥(hTwoProfiniteZ G) := hTwoProfiniteZTopology G
     ContinuousMonoidHom (PontryaginDual (Multiplicative ↥(hTwoProfiniteZ G)))
@@ -227,6 +231,17 @@ noncomputable def finiteLayerPontryaginDualComparison :
       exact (IsLocallyConstant.iff_continuous (finiteLayerPontryaginDualLeg G U)).mpr
         (finiteLayerPontryaginDualLeg G U).continuous_toFun }
 
+omit [TotallyDisconnectedSpace G] in
+/-- The `U`-component of the comparison map is the `U`-leg — the API at the intended unfolding
+point of `finiteLayerPontryaginDualComparison`. -/
+theorem finiteLayerPontryaginDualComparison_apply_val
+    (χ : letI : TopologicalSpace ↥(hTwoProfiniteZ G) := hTwoProfiniteZTopology G
+      PontryaginDual (Multiplicative ↥(hTwoProfiniteZ G)))
+    (U : OpenNormalSubgroup G) :
+    letI : TopologicalSpace ↥(hTwoProfiniteZ G) := hTwoProfiniteZTopology G
+    (finiteLayerPontryaginDualComparison G χ).val U = finiteLayerPontryaginDualLeg G U χ :=
+  rfl
+
 /-! ## Bijectivity of the comparison map -/
 
 /-- Cancellation of a pair of inverse `eqToHom`s at the element level. -/
@@ -272,8 +287,9 @@ theorem finiteLayerPontryaginDualComparison_injective :
   intro χ χ' h
   refine PontryaginDual.ext (fun a => ?_)
   obtain ⟨U, y, hy⟩ := colimitLayerιHom_jointly_surjective G (Multiplicative.toAdd a)
-  have hval : finiteLayerPontryaginDualLeg G U χ = finiteLayerPontryaginDualLeg G U χ' :=
-    congrFun (congrArg Subtype.val h) U
+  have hval : finiteLayerPontryaginDualLeg G U χ = finiteLayerPontryaginDualLeg G U χ' := by
+    rw [← finiteLayerPontryaginDualComparison_apply_val,
+      ← finiteLayerPontryaginDualComparison_apply_val, h]
   have hval' := DFunLike.congr_fun hval (Multiplicative.ofAdd y)
   simpa only [finiteLayerPontryaginDualLeg,
     PontryaginDual.map_apply, layerHomToMulCont_apply, toAdd_ofAdd, hy, ofAdd_toAdd]
@@ -283,12 +299,14 @@ theorem finiteLayerPontryaginDualComparison_injective :
 
 /-- `Additive Circle` as a `ℤ`-module object, the target of the descent character. -/
 -- blueprint.tex foundations:H-2-ab (profinite remark)
+@[implicit_reducible]
 noncomputable def circleModule : ModuleCat.{0} ℤ := ModuleCat.of ℤ (Additive Circle)
 
 /-- View the `U`-component of a limit element as an honest Pontryagin-dual
 character of the layer `H²(G/U, ℤ)` (definitionally the same element, but with
 `FunLike` available). -/
 -- blueprint.tex foundations:H-2-ab (profinite remark)
+@[implicit_reducible]
 noncomputable def dualElt
     (z : ProfiniteGrp.limit (finiteLayerPontryaginDualDiagram G))
     (U : OpenNormalSubgroup G) :
@@ -403,8 +421,7 @@ omit [TotallyDisconnectedSpace G] in
     (z : ProfiniteGrp.limit (finiteLayerPontryaginDualDiagram G))
     (a : ↥(hTwoProfiniteZ G)) :
     letI : TopologicalSpace ↥(hTwoProfiniteZ G) := hTwoProfiniteZTopology G
-    descCharacter G z (Multiplicative.ofAdd a) = Additive.toMul ((descHom G z).hom a) := by
-  change Additive.toMul ((descHom G z).hom.toAddMonoidHom a) = Additive.toMul ((descHom G z).hom a)
+    descCharacter G z (Multiplicative.ofAdd a) = Additive.toMul ((descHom G z).hom a) :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -420,6 +437,7 @@ theorem finiteLayerPontryaginDualComparison_surjective :
   intro z
   refine ⟨descCharacter G z, ?_⟩
   apply Subtype.ext; funext U
+  rw [finiteLayerPontryaginDualComparison_apply_val]
   change finiteLayerPontryaginDualLeg G U (descCharacter G z) = dualElt G z U
   refine PontryaginDual.ext (fun w => ?_)
   simp only [finiteLayerPontryaginDualLeg, PontryaginDual.map_apply, layerHomToMulCont_apply]

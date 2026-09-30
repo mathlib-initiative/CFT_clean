@@ -138,6 +138,13 @@ import CFT.Foundations.HomologyRestrictionShapiroStandardBridge
 import CFT.Foundations.HomologyIsoOpRestrictedStandardSeam
 import CFT.Foundations.HomologyIsoOpRestrictedStandardDuality
 import CFT.Foundations.RestrictedOpHomDualityDegNegTwoPresentation
+import CFT.Foundations.CoindHomDualityLeafAssembly
+import CFT.Foundations.CoindHomTensorIndDuality
+import CFT.Foundations.DualHomChainsFreeDuality
+import CFT.Foundations.FreeDualTranspose
+import CFT.Foundations.FreeTensorHomDualityNaturality
+import CFT.Foundations.ResBarComparisonLift
+import CFT.Foundations.ResBarComparisonTranspose
 
 /-!
 # Foundations (aggregator)

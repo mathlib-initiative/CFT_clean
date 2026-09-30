@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.resBarToBarComponent",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.resBarToBarComponent` at its definition site (CFT/Foundations/ResBarComparisonTranspose.lean); it is the composite `(resFreeIso …).hom ≫ freeDualTranspose (resBarDualComparison K n)` of two known maps (coset relabel followed by the dual transpose), with its read-off lemma `resBarToBar_f` stated `:= rfl` right below it",
+   "outcome": "applied and kept",
+   "evidence": "Together with the `freeDualTranspose` tag it removes the hidden seam `ResBarComparisonLift::resBarToBarComponent_zero_comp_ε`.  full `lake build` green (3550 jobs, .lake/p15r3-build2.log); `bash scripts/port-gate.sh` -> hidden `ours` 0 over the 9 changed modules (.lake/port-seams.json).  The tag is a separate `attribute` command, so the declaration signature stays byte-identical to `port-source` (rule 5 `sigdiff` OK on the 9 changed files); the defining module is rule-1 and rule-5 clean (`python3 scripts/port_gate_check.py global-options|sigdiff port-source CFT/Foundations/ResBarComparisonTranspose.lean` -> OK).  Review round 3, after merging port/cft: the module whose hidden seam this tag cleared (`ResBarComparisonLift`) is now port/cft's l04 version, which declares that seam itself; the tag stays as a wrapper-level debt removal in this contribution, re-verified green in the 3552-job build (.lake/p15r3-build3.log)."
+  }
+ ],
+ "reason": "transparent wrapper, tagged in this contribution (review round 3 of task port-foundations-p15-payload): it is the composite `(resFreeIso …).hom ≫ freeDualTranspose (resBarDualComparison K n)` of two known maps (coset relabel followed by the dual transpose), with its read-off lemma `resBarToBar_f` stated `:= rfl` right below it",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-10-01"
+}

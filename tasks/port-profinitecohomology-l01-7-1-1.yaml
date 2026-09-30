@@ -57,3 +57,16 @@ description: |
 notes: |
   Filed 2026-09-30 by the worker of `port-profinitecohomology-l01-7-1`, which verified the fix
   and left the two seams declared + annotated meanwhile.
+
+  --- 2026-09-30, added by port-foundations-tag-pass-1-1 ---
+  Fold in the twelfth tag of `port-foundations-tag-pass-1`: `shResLinYonedaFunctor`
+  (`attribute [implicit_reducible] shResLinYonedaFunctor` right after the definition,
+  CFT/Foundations/ShapiroGlue.lean:447; deferred verdict already in
+  `dashboard/definitions/CFT.Foundations.shResLinYonedaFunctor.json`, measured to clear 8 seams).
+  Mandatory when it lands: the global tag makes the two pre-existing
+  `attribute [local implicit_reducible] shResLinYonedaFunctor` lines illegal
+  (ShapiroGlue.lean:772, Shapiro.lean:216 — Lean: "failed to set `[local implicit_reducible]`,
+  … is currently `[implicit_reducible]`"); delete both, the global tag subsumes them.
+  Tooling: `scripts/seamprobe.py <module> <decl>… [--assume <def>]` (added 2026-09-30) measures one
+  declaration in ~20 s, including the what-if for a tag not yet written.
+

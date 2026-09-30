@@ -3,7 +3,7 @@ id: port-foundations-tag-pass-1-1
 title: "Unblock the Foundations tag pass: clear the pre-existing gate debt of the six Foundations files the twelve tags must be written into"
 status: open
 priority: high
-depends_on: []
+depends_on: [port-foundations-tag-pass-1-1-1, port-foundations-tag-pass-1-1-2, port-classformations-l02-1-1, port-profinitecohomology-l01-7-1-1]
 summary: >
   The twelve `@[implicit_reducible]` tags of `port-foundations-tag-pass-1` are written, built and
   measured: with all twelve in place the whole tree is green and all twelve definitions vanish from
@@ -109,3 +109,51 @@ notes: |
   `shRes` and `linYonedaMap` already have `deferred` verdicts on `port/cft`
   (task port-profinitecohomology-l01-7-1-1) and `completeStandardHomComplex` a `tagged` one — do
   not rewrite those files.
+
+  --- session 2 (2026-09-30, worktree_000048): DimensionShift landed, the rest handed off ---
+
+  DONE and committed on this branch (gate: GATE PASS, `lake build` green, 3552 jobs):
+  * `CFT/Foundations/DimensionShift.lean` is now rule-1 clean: the file-level
+    `attribute [local instance] Fintype.ofFinite` became the named
+    `private noncomputable local instance instFintypeOfFiniteLocal`.
+  * 15 `@[implicit_reducible]` tags in that file, written as `attribute [implicit_reducible] <n>`
+    lines right after each definition: the two of the tag pass (`shiftUpShortComplex`,
+    `shiftDownShortComplex`) plus `constLinearMap`, `shiftUpHom`, `shiftUpMapIso`,
+    `normLinearMap`, `normHom`, `augmentationHom`, `normElementHom`, `restrictNeOne`,
+    `extendNeOne`, `augmentationIdealBasis`, `leftRegularDualEquiv`, `shiftUpBaseIhomIso`,
+    `shiftDownBaseIhomIso` (all transparent wrappers), and the recursive `shiftUpIter`
+    (TechDebt §8's "separate decision": measured necessary — the four `shiftUpIter_δ_*` proofs
+    need the recursion equation inside an implicit argument, where `shiftUpIter_succ` cannot be
+    applied — and the whole tree builds unchanged).
+  * The operator decision the last session asked for was resolved by option 2, cheaply: the 24
+    un-baselined hidden `ours` seams of the module were cleared **at their definitions**
+    (24 → 6 with thirteen tags, → 1 with `shiftUpIter` and two consumer fixes), so
+    `dashboard/seam-baseline.json` did not have to grow. It in fact SHRANK by one entry
+    (`preShortComplex_shiftDown_shortExact`, no longer a seam).
+  * Two consumer-side fixes: new `rfl`-API lemma `preShortComplex_eq_ihomShortComplex`
+    (kills the `ihomShortComplex`/`ihomPrecomp` seam without touching IhomShortExact.lean), and
+    the one remaining seam, `ihomIndLeftIso_shiftUpHom_compat`, is declared + annotated
+    (`CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::ihomIndLeftIso_shiftUpHom_compat`,
+    verdict `difficult` for `ihomIndLeftIso`: the load-bearing set is minimal and six of its eight
+    members are Mathlib's, `Rep.ihom` / `CategoryTheory.ihom` above all).
+    NB the marker sits on the proof's closing `exact`, not above the docstring: at declaration
+    level the option re-routes the `Semiring k` instance path and `rw [normHom_hom_apply]` stops
+    matching (error text in the verdict file).
+  * New tool `scripts/seamprobe.py <module> <decl>… [--assume <def>]`: seamcheck's oracle on a few
+    declarations (~20 s instead of ~8 min per module), `--assume` = the what-if for a tag not yet
+    written. This is what made the 25-call budgets affordable here.
+
+  REMAINING (each handed to an owner, none duplicated — `grep -l` first):
+  * `Foundations/TotalComplexQuasiIso.lean` (`column`) → new child port-foundations-tag-pass-1-1-1
+  * `Foundations/TateGroupIso.lean` (`relabelTateIso`, `tateComplexIsoOfCompatiblePair`, rule 1)
+    → new child port-foundations-tag-pass-1-1-2
+  * `Foundations/InflationRestriction.lean` (`shiftUpInvariantsShortComplex`, `invSESa`, `invSESb`,
+    rule 1, 14 declared seams) → existing open task port-classformations-l02-1-1, notes extended
+  * `Foundations/ShapiroGlue.lean` + `Shapiro.lean` (`shResLinYonedaFunctor` and the two now-illegal
+    `attribute [local implicit_reducible]` lines) → existing open task
+    port-profinitecohomology-l01-7-1-1, notes extended
+  Those four tasks are now this task's `depends_on`; when they are complete, all twelve tags of
+  port-foundations-tag-pass-1 are in and that task can be closed too. Note for each of them: the
+  `needs` sets they inherited shrink a lot now that the fifteen DimensionShift definitions are
+  tagged — re-measure before writing annotations.
+

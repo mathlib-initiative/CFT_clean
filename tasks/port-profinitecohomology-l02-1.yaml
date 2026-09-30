@@ -58,6 +58,35 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  ## Session 1 (2026-09-30, worktree_000068) — 3 of 6 modules landed; the other 3 split into children
+  ### Landed (green, 0 warnings, 0 hidden `ours` seams)
+  * `CompactTateLimitExact.lean` — port-source verbatim up to lint: `haveI`/`letI` → `have`/`let` on Prop goals,
+    `Set.mem_setOf_eq` → `Set.mem_ofPred_eq` (deprecated 2026-07-09). Long proofs (85/90 lines) shared their whole
+    Kőnig step: extracted `exists_limMap_eq_of_compact_fibres` (+ the fibre functor `limitFibreSystem`, tagged,
+    and `limitFibreSystem_map_val`); both theorems now only prove fibre compactness/nonemptiness (< 40 lines).
+  * `ContinuousDimensionShift.lean` — same lint fixes. Tagged `@[implicit_reducible]`: `contInd` (`Rep.of`),
+    `contShiftUpHom` (`Rep.ofHom`), `contShiftUp` (`cokernel`), `contShiftUpShortComplex` (`ShortComplex.mk`);
+    API lemma `contIndRepr_apply_apply` (rfl) for the non-wrapper `contIndRepr`. Hidden `ours` 4 → 0. Long proofs:
+    the stabiliser subgroup was built by hand three times → `repStab` + `mem_repStab`/`coe_repStab`; the tube-lemma
+    step → `exists_isOpen_forall_mul_eq`. No proof > 40 lines left.
+  * `ContinuousInfResDimShiftSES.lean` — retired names: `fixedRep` → `Rep.quotientToInvariants` (map),
+    `CFT.Foundations.les_δ` → `groupCohomology.δ` (NEW map row, TechDebt §C4 alias table), `CFT.Foundations.cohomology`
+    → `groupCohomology` (map), `CFT.Foundations.map_hom_congr` → `groupCohomology.map_congr` (map; §C8 binder order),
+    `shiftUpInvariantsShortComplex.{u, u}` → `.{u}` (one universe here). Lint: 80 `haveI/letI`, 20 unused simp args,
+    2 deprecations (`LinearMap.restrict_coe_apply`, `IntertwiningMap.coe_eq_toLinearMap`), 11 `omit [TopologicalSpace G]`,
+    27 long lines; two unused binders kept (statement text) and referenced (`have _ := hVU`; `haveI _ := h` in
+    `layerInfResSESaLayerHom`, inlined). Flags: 11 → 6 (5 + 1 not load-bearing, removed; 1 new on the extracted
+    `H0Iso_inv_comp_map`, Mathlib's `shortComplexH0` seam). Tagged 47 wrappers of this module plus `layerInfResMid`,
+    `layerInfResInf` in ContinuousInfResDiagram; API lemma `invConnecting_forget₂_map` for `CFT.Foundations.invConnecting`
+    (not tagged: it would re-elaborate InflationRestriction's whole downstream for one seam). Hidden `ours` 35 → 0,
+    declared `ours` 4 → 0; the declared seams left need only Mathlib (annotated `upstream`). Long proofs: the two
+    > 40 (54, 43) shrank below 40 (extracted `H0Iso_inv_comp_map`; group-hom side golfed to `ext; simp`).
+  * Seamcheck on SES takes ~23 min (95 theorems); budget the gate accordingly.
+  ### Split off (no Lean left behind)
+  * `ColimitBridge.lean` → `port-profinitecohomology-l02-1-1` (reshaped rebase of 1752 lines onto TopRep).
+  * `ClosedSubgroupTransport.lean`, `ContinuousCohomologyTransportInf.lean` → `port-profinitecohomology-l02-1-2`
+    (both import `ContinuousCohomologyTransport`, not landed; owned by `port-profinitecohomology-l01-2-1`).
+  This task stays `open` until both children are complete.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).

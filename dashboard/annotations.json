@@ -4860,5 +4860,35 @@
   "note": "Two steps of the proof cross field seams of `ihomShortComplex`: `exact hr0 x` reads the retraction condition through `(invSES A).X₂ ≡ A` inside `ihomShortComplex_shortExact`'s hypothesis, and the final `congrArg` reads `T.X₂ ≡ (ihom A).obj W` / `T.g ≡ ihomPrecomp (invInclusion A) W` (`MonoidalClosed.pre`). Both definitions already have verdicts: dashboard/definitions/CFT.Foundations.ihomShortComplex.json and CFT.Foundations.ihomPrecomp.json (verdict api-lemma, tasks port-foundations-tag-pass-1-1 / port-foundations-l02-1) record that the clean fix is `@[implicit_reducible]` in the defining module CFT/Foundations/IhomShortExact.lean, left to whoever cleans that file; the consumer-side `rfl` bridges they added (`preShortComplex_eq_ihomShortComplex`) do not cover the `X₂`/`g` field projections this proof needs. Budget not spent twice (PORT_STANDARD.md rule 3).",
   "task": "port-triviality-l02-1",
   "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::H0Iso_inv_comp_map": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.shortComplexH0"
+  ],
+  "note": "Inverse form of Mathlib's `groupCohomology.map_H0Iso_hom_f` (Mathlib/RepresentationTheory/Homological/GroupCohomology/Functoriality.lean:258), which Mathlib itself declares under `respectTransparency false`: its statement composes `(H0Iso B).hom : H0 B ⟶ ↧B.ρ.invariants` with `(shortComplexH0 B).f`, whose source `(shortComplexH0 B).X₁` is `↧B.ρ.invariants` only after unfolding the Mathlib definition `groupCohomology.shortComplexH0`. The `cancel_mono (shortComplexH0 C).f` rewrite needs the same unfolding; `refine (cancel_mono _).1` + `simp` (tried) cannot fire `map_H0Iso_hom_f` at `.instances`. Extracted by task port-profinitecohomology-l02-1 out of `layerInfResSESbGApp_naturality_H0`."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::layerInfResSESbGApp_naturality_H0": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.shortComplexH0",
+   "groupCohomology.H0Iso",
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Inherited from port-source. seamcheck reports `captured: false` (88-constant unfold trace, no `CFT.*` constant in it); the needs listed are the Mathlib definitions the step actually crosses: the `simpa only [resH0NatIso, NatIso.ofComponents_inv_app] using H0Iso_inv_comp_map …` transport matches `resH0NatIso`'s component `H0Iso (Rep.res H.subtype X)` against the `(shiftUpShortComplex _).X₃` spelling of the object, i.e. unfolds `Rep.quotientToInvariantsFunctor`/`shortComplexH0` (removing the flag: `Type mismatch: After simplification`). No CFT definition is load-bearing after the tags of this task."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::layerInfResSESaX1CohMap_refl": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Inherited from port-source. The two `layerInfResLeftIso` factors are stated on `(Rep.quotientToInvariants A V).quotientToInvariants (U/V)` while `layerInfResSESaX1CohObj` is `groupCohomology (invSESa _ _).X₁`, and `(invSESa _ _).X₁ = (Rep.quotientToInvariantsFunctor k H).obj _` reduces to that object only by unfolding Mathlib's `Rep.quotientToInvariantsFunctor`; `simp only [layerInfResSESaX1CohMap, Iso.hom_inv_id]` leaves `unsolved goals` without the flag."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::layerInfResSESaX1CohMap_comp": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Same seam as `layerInfResSESaX1CohMap_refl`: `Iso.inv_hom_id_assoc` must match the middle `layerInfResLeftIso` across the `(invSESa _ _).X₁` vs `Rep.quotientToInvariants` spelling, i.e. through Mathlib's `Rep.quotientToInvariantsFunctor` (without the flag: `unsolved goals`)."
  }
 }

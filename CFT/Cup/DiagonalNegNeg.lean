@@ -552,8 +552,9 @@ theorem diagonalφ_neg_seam_matching (p q : ℤ) (hp : p ≤ -2) (hqb : q = -1)
       -- PERFORMANCE (hygiene-heartbeats-23-1): strip the `eqToHom ⊗ₘ eqToHom` codomain
       -- transport off the whole tensor in ONE `erw [eqToHom_tensor_termIso_inv_single_local …]`
       -- against the already-elaborated generic helper, instead of splitting with
-      -- `Rep.hom_tensorHom` and rewriting each factor with `eqToHom_termIso_inv_single'` — the per-factor `erw` triggered a
-      -- pathological `.toNat`/`negSucc` `whnf` costing ~51s (~1.3M heartbeats) on its own
+      -- `Rep.hom_tensorHom` and rewriting each factor with `eqToHom_termIso_inv_single'` —
+      -- the per-factor `erw` triggered a pathological
+      -- `.toNat`/`negSucc` `whnf` costing ~51s (~1.3M heartbeats) on its own
       -- (ELABORATION.md techniques 9 + 11).
       simp only [map_sum, map_smul]
       refine Finset.sum_congr rfl fun i _ => ?_

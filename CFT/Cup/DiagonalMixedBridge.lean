@@ -127,131 +127,6 @@ lemma termEntries_of_neg (q : ℤ) (hq : q ≤ -1) : termEntries q = (-q).toNat 
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = Int.negSucc m := ⟨(-q).toNat - 1, by omega⟩
   rw [termEntries_negSucc]; omega
 
-variable (k H)
-
-/-- Degree-cast congruence for `phiPlusMinus`: at equal natural arguments the
-two morphisms differ only by `eqToHom` reindexing of domain and codomain. -/
-lemma phiPlusMinus_cast (n m n' m' : ℕ) (hm : 1 ≤ m) (hn : n = n') (hmm : m = m') :
-    phiPlusMinus k H n m hm
-      = eqToHom (by rw [hn]) ≫ phiPlusMinus k H n' m' (hmm ▸ hm)
-          ≫ eqToHom (by rw [hn, hmm]) := by
-  subst hn; subst hmm; simp
-
-/-- **LHS `reindexDiag` transport bridge** (`cup:tate`, interior `q ≤ -2`).
-
-For `0 ≤ p`, `q ≤ -1`, `0 ≤ p+q`, the left-hand side of the interior mixed chain
-identity `X.d (p+q+1) (p+q) ≫ reindexDiag(…) (phiPlusMinus (p+q).toNat (-q).toNat)`
-— the assembled diagonal `diagonalφ_{p,q}` precomposed with the standard
-differential — evaluated on a basis single tuple `single c r` (transported through
-`termIso (p+q+1)`) and pushed through the codomain permutation-module
-identification `tensorIso (termIso p) (termIso q) ≪≫ ofMulActionTensorIso` at the
-target degrees `(p, q)`, equals the explicit LHS normal form
-`phiPlusMinus_d_single` with `a = (p+q).toNat`, `b = (-q).toNat`:
-
-  `∑_{i} ∑_{τ} single ((c'∘i.succAbove) ⌢ τ, τ∘rev) (r·(-1)^i)`,
-
-where `c' = c ∘ finCongr` is the domain tuple recast to `Fin ((p+q).toNat+1+1)`.
-
-The `reindexDiag` (`eqToHom`) degree transports collapse because, at the target
-degrees, `p = ((p+q).toNat + (-q).toNat : ℤ)` and `q = -((-q).toNat : ℤ)`, so the
-codomain identification already coincides with the one used by
-`phiPlusMinus_d_single`; the residual domain/`X.d` degree cast (`p+q+1` vs
-`(p+q).toNat + 1`) is bridged by `termIso_eqToIso`.
-
-blueprint.tex `cup:tate` (proof, mixed degree formula LHS, ~lines 2045–2049). -/
--- Proof length (PORT_STANDARD rule 7, ~66 lines): necessary — degree-frame transport of the LHS
--- formula.  Extracted: `dgen`/`tigen`/`teq` → the shared DiagonalComposite lemmas.
--- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
--- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
--- Not circular.
-theorem lhs_reindexDiag_single (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 0 ≤ p + q)
-    (c : Fin (termEntries (p + q + 1)) → H) (r : k) :
-    (tensorIso (termIso k H p) (termIso k H q)
-        ≪≫ ofMulActionTensorIso (k := k) (H := H)
-            (Fin (termEntries p) → H) (Fin (termEntries q) → H)).hom.hom
-      (((X).d (p + q + 1) (p + q)
-          ≫ reindexDiag k H (by omega) (by omega) (by omega)
-              (phiPlusMinus k H (p + q).toNat (-q).toNat (by omega))).hom
-        ((termIso k H (p + q + 1)).inv.hom (MonoidAlgebra.single c r)))
-      = ∑ i : Fin ((p + q).toNat + 1 + 1), ∑ τ : Fin (-q).toNat → H,
-          MonoidAlgebra.single
-            ( (fun j : Fin (termEntries p) => Fin.append
-                ((c ∘ finCongr (by
-                    rw [termEntries_of_nonneg (p + q + 1) (by omega)]; omega)) ∘ i.succAbove) τ
-                (finCongr (by
-                    rw [termEntries_of_nonneg p hp]; omega) j)),
-              (fun j : Fin (termEntries q) =>
-                τ (Fin.rev (finCongr (termEntries_of_neg q hq) j))) )
-            (r * (-1 : k) ^ (i : ℕ)) := by
-  -- Route (see `tasks/cup-12-1-2-3-1-3-1-1-1.yaml`): subst `q = -↑b`,
-  -- `p = ↑A + ↑b` (so `a = (p+q).toNat = A`, `b = (-q).toNat`), then bridge the
-  -- residual degree casts `↑A + ↑b + -↑b` ↔ `↑A` in the dependent `X.X`/`termIso`
-  -- positions via `termIso_eqToIso` + the `dgen` differential-cast pattern
-  -- (template `CFT.Cup.mixedNegIso_conj_d_single`), collapse `reindexDiag`
-  -- (`reindexDiag_rfl`, proof-irrelevant `eqToHom`), apply
-  -- `CFT.Cup.phiPlusMinus_d_single`, and reconcile the `finCongr` reindexings.
-  obtain ⟨b, rfl⟩ : ∃ b : ℕ, q = -(b : ℤ) := ⟨(-q).toNat, by omega⟩
-  obtain ⟨A, rfl⟩ : ∃ A : ℕ, p = (A : ℤ) + (b : ℤ) := ⟨(p + -(b : ℤ)).toNat, by omega⟩
-  have hb : 1 ≤ b := by omega
-  have hgt : ((A:ℤ)+↑b+ -↑b).toNat = A := by omega
-  have hbt : (- -(b:ℤ)).toNat = b := by omega
-  rw [phiPlusMinus_cast k H ((↑A+↑b+ -↑b : ℤ).toNat) ((- -(↑b : ℤ)).toNat) A b
-        (by omega) (by omega) (by omega)]
-  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (↑A+↑b+ -↑b+1)) (b := (↑A+↑b+ -↑b))
-      (a' := (↑A+1)) (b' := (↑A)) (by ring) (by ring)]
-  rw [termIso_eqToIso k (↑A+↑b+ -↑b+1) (↑A+1) (by ring)]
-  simp only [reindexDiag, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp]
-  rw [← Rep.comp_apply, ← Rep.comp_apply]
-  simp only [Iso.trans_inv, Iso.trans_hom, eqToIso.inv, Category.assoc,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  -- Collapse the codomain `eqToHom` transports (all identities at matching degrees).
-  simp only [tensorHom_eqToHom_eqToHom, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp]
-  -- The leading `eqToHom` on the permutation module reindexes the tuple by `finCongr`.
-  have eqfree : ∀ {a b : ℕ} (h : a = b) (cc : Fin a → H) (rr : k),
-      (eqToHom (show Rep.ofMulAction k H (Fin a → H)
-            = Rep.ofMulAction k H (Fin b → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
-        = MonoidAlgebra.single (fun i => cc (finCongr h.symm i)) rr := by
-    intro a b h cc rr; subst h; simp
-  have heq : termEntries ((A : ℤ) + ↑b + -↑b + 1) = termEntries ((A : ℤ) + 1) := by
-    rw [show ((A : ℤ) + ↑b + -↑b + 1) = (A : ℤ) + 1 from by ring]
-  -- BUMP (A.1, `.types`): feed the core lemma a tuple relabelled by a `finCongr` whose
-  -- source is literally `Fin (A + 1 + 1)` (the binder type of `phiPlusMinus_d_single`), not
-  -- `Fin (termEntries (↑A + 1))`: otherwise the closing index computation carries a
-  -- `finCongr` applied across the `termEntries` `def` seam, which `simp` can no longer see
-  -- through at `reducible` (`Fin.val_cast`/`finCongr_apply` fail to unify the argument type).
-  have heq2 : A + 1 + 1 = termEntries ((A : ℤ) + ↑b + -↑b + 1) := by
-    rw [heq, termEntries_of_nonneg _ (by omega)]; omega
-  have key := phiPlusMinus_d_single k H A b hb (fun i => c (finCongr heq2 i)) r
-  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, Iso.trans_hom,
-    eqfree heq] at key ⊢
-  refine key.trans ?_
-  refine Fintype.sum_equiv
-    (finCongr (by omega : A + 1 + 1 = ((A:ℤ) + (b:ℤ) + -(b:ℤ)).toNat + 1 + 1)) _ _ (fun i => ?_)
-  refine Fintype.sum_equiv
-    (Equiv.arrowCongr (finCongr (by omega : b = (- -(b:ℤ)).toNat)) (Equiv.refl H)) _ _ (fun τ => ?_)
-  refine congr_arg₂ MonoidAlgebra.single (Prod.ext ?_ ?_) ?_
-  · funext j
-    simp only [Function.comp_apply, finCongr_apply, Equiv.arrowCongr_apply, Equiv.coe_refl,
-      Fin.append, Fin.addCases, hgt, eq_rec_constant, Fin.val_cast]
-    split
-    · congr 1
-      apply Fin.ext
-      simp only [Fin.succAbove, Fin.lt_def, Fin.val_cast, Fin.val_castLT, apply_ite Fin.val,
-        Fin.val_succ, Fin.val_castSucc]
-    · congr 1
-      apply Fin.ext
-      simp
-  · funext j
-    simp only [Function.comp_apply, finCongr_apply, Equiv.arrowCongr_apply, Equiv.coe_refl]
-    congr 1
-    apply Fin.ext
-    simp [Fin.val_rev]
-  · simp
-
-variable {k H}
-
 /-- **Degree transport of a basis single.**  An `eqToHom : X_a ⟶ X_b` (any proof `e` of the
 object equality, so it matches every `reindexDiag`/degree-cast frame) applied to a `termIso a`
 basis single `single c r` is the `termIso b` basis single of the `finCongr`-recast tuple.  The
@@ -301,12 +176,95 @@ lemma d_termIso_inv_single_of_eq_ofNat {a b : ℤ} (n : ℕ)
     ((X).d a b).hom ((termIso k H a).inv.hom (MonoidAlgebra.single f r))
       = (termIso k H b).inv.hom (∑ i : Fin (n + 1 + 1),
           MonoidAlgebra.single
-            (fun x => f (finCongr (by rw [ha, show (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ) by push_cast; ring,
-                termEntries_ofNat]) (i.succAbove (finCongr (by rw [hb, termEntries_ofNat]) x))))
+            (fun x => f (finCongr (by
+                rw [ha, show (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ) by push_cast; ring, termEntries_ofNat])
+              (i.succAbove (finCongr (by rw [hb, termEntries_ofNat]) x))))
             (r * (-1 : k) ^ (i : ℕ))) := by
   subst ha hb
   rw [← Rep.inv_hom_apply (e := termIso k H _) (x := ((X).d _ _).hom _), termIso_d_ofNat k H n f r]
   rfl
+
+/-- `Fin.append` is insensitive to a `Fin.cast` reindexing of its left block (pointwise, at
+indices with equal values). -/
+lemma append_cast_left_apply {α : Type*} {n n' m : ℕ} (h : n' = n) (xs : Fin n → α)
+    (ys : Fin m → α) (j : Fin (n' + m)) (j' : Fin (n + m)) (hj : (j : ℕ) = j') :
+    Fin.append (fun y => xs (Fin.cast h y)) ys j = Fin.append xs ys j' := by
+  subst h
+  obtain rfl := Fin.ext hj
+  simp only [Fin.cast_eq_self]
+
+variable (k H)
+
+/-- Degree-cast congruence for `phiPlusMinus`: at equal natural arguments the
+two morphisms differ only by `eqToHom` reindexing of domain and codomain. -/
+lemma phiPlusMinus_cast (n m n' m' : ℕ) (hm : 1 ≤ m) (hn : n = n') (hmm : m = m') :
+    phiPlusMinus k H n m hm
+      = eqToHom (by rw [hn]) ≫ phiPlusMinus k H n' m' (hmm ▸ hm)
+          ≫ eqToHom (by rw [hn, hmm]) := by
+  subst hn; subst hmm; simp
+
+/-- **LHS `reindexDiag` transport bridge** (`cup:tate`, interior `q ≤ -2`).
+
+For `0 ≤ p`, `q ≤ -1`, `0 ≤ p+q`, the left-hand side of the interior mixed chain
+identity `X.d (p+q+1) (p+q) ≫ reindexDiag(…) (phiPlusMinus (p+q).toNat (-q).toNat)`
+— the assembled diagonal `diagonalφ_{p,q}` precomposed with the standard
+differential — evaluated on a basis single tuple `single c r` (transported through
+`termIso (p+q+1)`) and pushed through the codomain permutation-module
+identification `tensorIso (termIso p) (termIso q) ≪≫ ofMulActionTensorIso` at the
+target degrees `(p, q)`, equals the explicit LHS normal form
+`phiPlusMinus_d_single` with `a = (p+q).toNat`, `b = (-q).toNat`:
+
+  `∑_{i} ∑_{τ} single ((c'∘i.succAbove) ⌢ τ, τ∘rev) (r·(-1)^i)`,
+
+where `c' = c ∘ finCongr` is the domain tuple recast to `Fin ((p+q).toNat+1+1)`.
+
+The `reindexDiag` (`eqToHom`) degree transports collapse because, at the target
+degrees, `p = ((p+q).toNat + (-q).toNat : ℤ)` and `q = -((-q).toNat : ℤ)`, so the
+codomain identification already coincides with the one used by
+`phiPlusMinus_d_single`; the residual domain/`X.d` degree cast (`p+q+1` vs
+`(p+q).toNat + 1`) is bridged by `termIso_eqToIso`.
+
+blueprint.tex `cup:tate` (proof, mixed degree formula LHS, ~lines 2045–2049). -/
+-- Element-level transport (task port-cup-l08-1-1): differential, `reindexDiag` frames and the
+-- codomain identification are each one rewrite at the statement's own `ℤ` degrees.
+theorem lhs_reindexDiag_single (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 0 ≤ p + q)
+    (c : Fin (termEntries (p + q + 1)) → H) (r : k) :
+    (tensorIso (termIso k H p) (termIso k H q)
+        ≪≫ ofMulActionTensorIso (k := k) (H := H)
+            (Fin (termEntries p) → H) (Fin (termEntries q) → H)).hom.hom
+      (((X).d (p + q + 1) (p + q)
+          ≫ reindexDiag k H (by omega) (by omega) (by omega)
+              (phiPlusMinus k H (p + q).toNat (-q).toNat (by omega))).hom
+        ((termIso k H (p + q + 1)).inv.hom (MonoidAlgebra.single c r)))
+      = ∑ i : Fin ((p + q).toNat + 1 + 1), ∑ τ : Fin (-q).toNat → H,
+          MonoidAlgebra.single
+            ( (fun j : Fin (termEntries p) => Fin.append
+                ((c ∘ finCongr (by
+                    rw [termEntries_of_nonneg (p + q + 1) (by omega)]; omega)) ∘ i.succAbove) τ
+                (finCongr (by
+                    rw [termEntries_of_nonneg p hp]; omega) j)),
+              (fun j : Fin (termEntries q) =>
+                τ (Fin.rev (finCongr (termEntries_of_neg q hq) j))) )
+            (r * (-1 : k) ^ (i : ℕ)) := by
+  simp only [reindexDiag, Iso.trans_hom, tensorIso_hom, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply]
+  rw [d_termIso_inv_single_of_eq_ofNat (p + q).toNat (by omega) (by omega)]
+  simp only [map_sum]
+  refine Fintype.sum_congr _ _ (fun i => ?_)
+  rw [eqToHom_termIso_inv_single_smul (b := ((p + q).toNat : ℤ)) (by omega),
+    phiPlusMinus_hom_termIso_inv_single]
+  simp only [map_sum]
+  refine Fintype.sum_congr _ _ (fun τ => ?_)
+  rw [tensorHom_apply_tmul, tensorHom_apply_tmul,
+    eqToHom_termIso_inv_single_smul (b := p) (by omega),
+    eqToHom_termIso_inv_single_smul (b := q) (by omega),
+    Rep.hom_inv_apply, Rep.hom_inv_apply, ofMulActionTensorIso_hom_single, mul_one]
+  simp only [plusMinusFront, plusMinusBack, Function.comp_def, finCongr_apply, Fin.cast_cast]
+  refine congr_arg₂ MonoidAlgebra.single (Prod.ext (funext fun j => ?_) rfl) rfl
+  exact append_cast_left_apply _ (fun x => c (Fin.cast _ (i.succAbove x))) τ _ _
+    (by simp only [Fin.val_cast])
+
+variable {k H}
 
 /-- **RHS family 2 (`1 ⊗ ∂`) `reindexDiag` transport bridge** (`cup:tate`, interior
 `q ≤ -2`).
@@ -470,7 +428,8 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
     tensorHom_apply_tmul, Rep.hom_inv_apply, Rep.hom_inv_apply, TensorProduct.sum_tmul, map_sum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [ofMulActionTensorIso_hom_single, mul_one]
-  simp only [faceDrop, plusMinusBack, Function.comp_def, finCongr_symm, finCongr_apply, Fin.cast_cast]
+  simp only [faceDrop, plusMinusBack, Function.comp_def, finCongr_symm, finCongr_apply,
+    Fin.cast_cast]
 
 /-- **posNeg chain case-B RHS leg 1 transport bridge** (`hp : 0 ≤ p`,
 `hc : p + q = -1`, `hb : q ≤ -2`).
@@ -491,8 +450,8 @@ case-B leaf then produces the explicit `τ`-sum.
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg case-B RHS leg 1). -/
 -- Proof length (PORT_STANDARD rule 7, ~60 lines): necessary — degree-frame transport onto
 -- `rhsFamily1_reindexDiag_termIso_inv_single`; shared cast helpers extracted.
--- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
--- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
+-- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
 -- Not circular.
 lemma phiPlusMinus_caseB_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1) (hb : q ≤ -2)
     (c : Fin (termEntries (p + q + 1)) → H) :
@@ -577,8 +536,8 @@ transports `X_{↑P+↑(R+1)} → X_p`, `X_{-↑(R+2)} → X_q`.
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg case-B RHS leg 2). -/
 -- Proof length (PORT_STANDARD rule 7, ~57 lines): necessary — degree-frame transport onto
 -- `rhsFamily2_reindexDiag_termIso_inv_single`; shared cast helpers extracted.
--- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
--- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
+-- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
 -- Not circular.
 lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1) (hb : q ≤ -2)
     (c : Fin (termEntries (p + q + 1)) → H) :

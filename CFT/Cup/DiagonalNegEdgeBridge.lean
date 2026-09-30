@@ -219,8 +219,8 @@ trailing `reindexDiag` codomain `eqToHom` `dC` on the (unchanged) right factor.
 blueprint.tex `cup:tate` (proof, the norm seam `∂₀ = ε ≫ μ`). -/
 -- Proof length (PORT_STANDARD rule 7, ~61 lines): necessary — degree-frame transport of the seam
 -- term.
--- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
--- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
+-- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
 -- Not circular.
 theorem rhsTerm1_seam_reindexDiag_single (q : ℤ) (hq : q ≤ -2)
     [NeZero (-q).toNat]
@@ -314,8 +314,8 @@ of the back differential (`negSucc (n+1)+1 = negSucc n`) via an `eqToHom` on
 blueprint.tex `cup:tate` (proof, negative degree formula, back co-face sum). -/
 -- Proof length (PORT_STANDARD rule 7, ~61 lines): necessary — degree-frame transport onto
 -- `φneg_comp_oneTensorD_termIso_inv_single`; shared cast helpers extracted.
--- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
--- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
+-- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
 -- Not circular.
 theorem rhsTerm2_reindexDiag_negEdge_single (n : ℕ)
     (c : Fin (termEntries (-1 + Int.negSucc (n + 1) + 1)) → H) :

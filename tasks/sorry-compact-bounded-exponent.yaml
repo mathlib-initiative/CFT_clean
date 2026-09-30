@@ -1,0 +1,57 @@
+schema_version: '1'
+id: sorry-compact-bounded-exponent
+title: 'Fill the licensed sorry in CFT.ProfiniteCohomology.CompactBoundedExponent: connected compact abelian groups
+  are divisible'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/ProfiniteCohomology/CompactBoundedExponent.lean, theorem `connectedComponent_zero_eq_of_compact_boundedExponent`
+  (line ~54; `sorry -- cited: divisibility of connected compact abelian groups (Hewitt-Ross, AHA I, Thm 24.25)`).
+  Two-session budget; proof or memo.'
+description: |
+  Fill `connectedComponent_zero_eq_of_compact_boundedExponent` in `CFT/ProfiniteCohomology/CompactBoundedExponent.lean`
+  (the `sorry -- cited: divisibility of connected compact abelian groups (Hewitt-Ross, AHA I, Thm 24.25)` near line 65).
+
+  Mathematics: a compact abelian group of bounded exponent is totally disconnected (its identity component is
+  trivial). The cited route is Hewitt–Ross 24.25: the identity component of a compact abelian group is divisible;
+  a divisible group of bounded exponent is trivial. Divisibility of the connected component is usually proved through
+  Pontryagin duality (the dual of a connected compact group is torsion-free, and duality turns torsion-free into
+  divisible), which makes this sorry adjacent to the MAJOR one (task sorry-pontryagin-separation) — but a direct
+  argument may exist for the bounded-exponent case: `n · G` is a compact subgroup, `G[n] = G` for the exponent `n`, and
+  the identity component of a compact group is the intersection of its open subgroups (`Mathlib`: profinite quotients,
+  `ConnectedComponents`, `IsTotallyDisconnected`).
+
+  Where to look first (Mathlib 8de4fb72): `Mathlib/Topology/Algebra/PontryaginDual.lean`, `Mathlib/Topology/Algebra/
+  Group/*` (identity component, `Subgroup.connectedComponentOfOne`), `Monoid.ExponentExists`, `AddCommGroup.Divisible`,
+  `Mathlib/Topology/Algebra/OpenSubgroup.lean` (compact group: identity component = intersection of open subgroups),
+  `Mathlib/Topology/Algebra/Group/Compact.lean`. If the only route is full Pontryagin duality, say so in the memo and
+  stop after session 2.
+
+  ## Rules for this task (Edison, 2026-09-30)
+
+  * **Attempt budget: two worker sessions.** Session 1: survey, then attempt. Session 2: finish or write the memo.
+    A third session is not allowed: leave the task `complete` with the memo (below) instead.
+  * **Step 1 is a Mathlib survey, not a proof.** `grep -rn` the pinned Mathlib under `.lake/packages/mathlib` for the
+    result, its name-variants, and the theory it needs (search by concept: Pontryagin dual, Peter-Weyl, profinite
+    sections, divisible groups, connected compact groups). If Mathlib has it, the task is a one-line proof. If Mathlib
+    has the ingredients, list them by name in `notes:` before proving.
+  * **Outcome A — proved.** Replace the `sorry` line with the proof; the statement stays byte-identical (rule 5).
+    Then remove exactly this module's entry from `scripts/sorry-baseline.json`:
+    `python3 scripts/sorry_check.py --discharge CFT.ProfiniteCohomology.CompactBoundedExponent cited` does that and refuses any other change (it also
+    refuses while the sorry is still in the tree, and while this module holds any other hole it did not hold at the
+    merge base: a discharge contribution adds no `sorry -- proof:` hole to the module). Never run `sorry_check.py --update` — it regenerates the file from
+    the tree, and the baseline carries two entries reserved for modules not yet ported, `CFT.ProfiniteCohomology.CorLayerCoeffTransport` (slab 8) and `CFT.ProfiniteCup.ResCupCompat` (slab 17); the gate compares
+    the baseline with its version at the merge base and rejects any change other than a real discharge, and the
+    reviewer (2d) permits only that one-line removal. `bash scripts/port-gate.sh` must pass; set `status: complete`.
+  * **Outcome B — memo.** If two sessions do not prove it, do not leave a half-proof: restore the licensed `sorry`
+    line exactly, and write `tasks/sources/sorries/<this task id>.md` (create the directory) with: the statement;
+    what Mathlib has and lacks (names, files); what you tried and where each attempt failed (error text, or the
+    missing lemma stated in Lean); the smallest Mathlib addition that would make the proof routine, stated
+    precisely enough to become a Mathlib PR (this is the Part IV TODO the slab finalize harvests; you do not edit
+    `TechDebt.md` yourself). Set `status: complete` with `notes:` pointing at the memo.
+  * Only this module's proof and the memo change; no other Lean file, no task file but this one. Statements and
+    hypotheses are untouchable. `axiom` is never a substitute, nor are `admit`, `stop` or `sorryAx` (the gate counts
+    them as bare `sorry`).
+  * End `notes:` with a `Lessons:` block (rule of the run).
+notes: 'Filed 2026-09-30 by the operator on Edison''s decision: fill the licensed sorries with tend, in the same
+  run, with a two-session attempt budget and a memo as the fallback outcome (see description).'

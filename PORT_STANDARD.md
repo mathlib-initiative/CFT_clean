@@ -151,7 +151,7 @@ of the following holds. Rules 1–6 are machine-checked in the merge worktree; 7
    `difficult` list and its trend; it *is* the roadmap of construction problems to fix later.
 4. **`upstream` seams** are unlimited but must be annotated `cause: upstream` with the Mathlib
    declaration named; a slab adding > 20 gets an attention flag (roadmap check), not a block.
-5. **Zeros that cannot be laundered:** new `sorry` (licensed list frozen at 6), new `axiom`,
+5. **Zeros that cannot be laundered:** new bare or `cited` `sorry` (`admit`, `stop` and `sorryAx` are bare `sorry`, whatever comment follows; licensed list frozen at 6 against the merge base — an entry may only be removed, by `python3 scripts/sorry_check.py --discharge <Module> <tag>`, once its sorry is really gone, and a `cited` → `proof:` retag is not a discharge; a substantive proof may be deferred as `sorry -- proof: <task-id>` with the follow-up task filed in the same contribution — absent at the merge base, kept `open`, naming the module in its title/summary/description, never a slab finalize — tracked by `scripts/sorry_check.py`, never counted as licensed, and never allowed into a slab PR: every slab finalize blocks until `--tracked-json` prints `[]`; the bump's `BUMP:` form is retired; Edison's decision of 2026-09-30, ff-core's convention), new `axiom`,
    linter warnings in changed files (`CFT_clean` sits at 2), statement changes — new files vs the `cft` source, files that already
    existed here vs the merge base — modulo the alias-retirement map (`scripts/sigdiff.sh`-style check), `erw` where `rw` works
    (`dashboard/tools/sweep_erw.py` decides).

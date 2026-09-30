@@ -2272,6 +2272,9 @@ theorem layerInfResSESa_comm₂₃ {V V' : LayerInfResIndexCat U}
   simp only [ModuleCat.hom_comp] at key
   exact key
 
+-- Flag needed for elaboration: without it `rw [Iso.comp_inv_eq]` below fails
+-- ("did not find pattern `?f ≫ Iso.inv ?α`": the hom-type objects `layerInfResSESaX1CohObj`
+-- vs the left iso's `groupCohomology` objects only match after unfolding).
 set_option backward.isDefEq.respectTransparency false in
 /-- **The SES-(a) first-term cohomology transition is the change-of-group map.**
 For `V' ≤ V ≤ U`, `layerInfResSESaX1CohMap` (defined via the left-iso
@@ -2445,6 +2448,9 @@ new hypotheses on `A`.  The finite error term relating this to the honest
 `layerInfResDiagram (shiftUp A) m U` inflation leg is handled by sibling `-1-3`
 (the `δ_{G/V}` leg here stays over `A^V` and introduces no such error). -/
 
+-- Flag needed for elaboration: without it `rw [Category.assoc]` below fails
+-- ("did not find pattern `(?f ≫ ?g) ≫ ?h`": the hom-type objects `layerInfResSESaX1CohObj`
+-- vs `groupCohomology` only match after unfolding).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Natural iso `R₁ ≅ layerInfResLeft (n+1)`.** The SES-(a) first-term
 cohomology functor `layerInfResSESaX1Coh A n U`

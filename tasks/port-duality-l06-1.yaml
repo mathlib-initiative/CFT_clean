@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l06-1
 title: "Port 3 Duality module(s), import level 6, slab 4: DeflationChainMapNeg, FiniteLayerCupNegBridge, PresentationBridgeNegOne"
-status: open
+status: complete
 priority: default
 depends_on: [port-duality-l05-1]
 summary: "Port 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 6).
+
+  2026-10-01 (worker, one session): all three modules ported, green, GATE PASS.
+  - Retired names repointed (map): `infTransEquiv V U hVU` -> `QuotientGroup.quotientQuotientEquivQuotient V U hVU`,
+    `fixedRep X V` -> `Rep.quotientToInvariants X V` (token rename; declaration name
+    `infTransEquiv_comp_mk'_eq_deflProj` kept). No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` removed in all three: dead in DeflationChainMapNeg;
+    replaced by a module-named `private noncomputable local instance instFintypeOfFinite<Module>` in
+    FiniteLayerCupNegBridge and PresentationBridgeNegOne (statements need `Fintype` from `[Finite _]`).
+  - `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Finite (G ⧸ (W : Subgroup G))] in` on
+    `finiteLayerHomologyEquiv_modifiedHomologyZeroIsoTateNegOne` (zero-warning rule: all three were auto-included
+    but unused; port-source omitted only `Module.Finite`). Disclosed: sigdiff cannot see `omit` lines.
+  - Tagged `@[implicit_reducible]` `CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne` (iso composite of four
+    named isos); verdict dashboard/definitions/CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne.json.
+  - `CFT.Duality.expand` (a real LinearMap structure): `continuous_expand` repointed at the rfl lemma
+    `expand_coe_apply` via `Continuous.congr`; verdict `api-lemma`.
+  - Declared seams kept (Mathlib-only needs, annotated `cause: upstream`): PresentationBridgeNegOne
+    `moduleCatHomologyIso_hom_homologyMap_mkQ'`, `presentationBridgeAux` (removing the markers breaks the
+    `ModuleCat.comp_apply` rewrites against `ModuleCat.Hom.hom`).
+  - `presentationBridgeAux` proof ≈45 lines: three-questions comment added; `hid`+`hchain` merged.
+  Lessons:
+  - Next time, when a `simp only [foo_coe_apply]` reports the rfl API lemma "unused" under a binder
+    (`Continuous fun a ↦ ↑(f a) τ`), close with `(…).congr fun w => (foo_coe_apply …).symm` instead: it removes
+    the definition from seamcheck's `needs` without any `change`/defeq ladder.
+  - Watch for `omit` cascades: dropping the blanket `Fintype.ofFinite` makes further auto-included instance
+    variables unused (here `[Finite (G ⧸ W)]` after `[TotallyDisconnectedSpace G]`); rebuild after each `omit`.
+  - Next time, insert `dashboard/annotations.json` entries textually (the file is not globally key-sorted);
+    `json.dump(sorted(...))` rewrites ~9000 lines.

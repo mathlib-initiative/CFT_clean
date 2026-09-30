@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousCohomologyResRoundTripRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "works: removed from the load-bearing set of CFT.ProfiniteCohomology.forget_continuousCohomologyResNatIso_eq (remaining needs are Mathlib-only homology/ShortComplex constants)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-tf.json CFT.ProfiniteCohomology.ContinuousCohomologyTransportFinite: CFT needs [continuousCohomologyResRoundTripRep] -> []; lake build CFT.ProfiniteCohomology.ContinuousCohomologyTransportFinite green"
+  }
+ ],
+ "reason": "`Rep.ofHom ⟨LinearMap.id, equivariance proof⟩` — the identity-underlying coefficient morphism; a transparent wrapper whose underlying map consumers must see (the `hcf : ∀ a, cf.hom a = cfHom.hom a` side condition of finiteGroupCohomologyIso_groupHom_naturality is `rfl`).",
+ "task": "port-profinitecohomology-l04-1",
+ "date": "2026-09-30"
+}

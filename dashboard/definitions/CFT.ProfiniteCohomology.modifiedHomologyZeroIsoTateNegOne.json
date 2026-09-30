@@ -6,10 +6,15 @@
    "fix": "`attribute [implicit_reducible] modifiedHomologyZeroIsoTateNegOne` at the definition site (CFT/ProfiniteCohomology/ModifiedHomologyZero.lean), post hoc so the header stays byte-identical",
    "outcome": "WORKS",
    "evidence": "seamcheck of CFT.Foundations.CompleteResolutionTateBridgeNegOne before the tag (.lake/zc-seams.json): `modifiedHomologyZeroIsoTateNegOne_comp_homologyMap` (re-proved in this task via the extracted `HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap`) was a hidden `ours` seam needing it; after the tag (.lake/zc-seams2.json) its `needs` are Mathlib-only (`HomologicalComplex.homologyFunctor`, `tateComplexFunctor`, `tateCohomologyFunctor`). Full `lake build` green."
+  },
+  {
+   "fix": "`@[implicit_reducible]` at the definition in CFT/ProfiniteCohomology/ModifiedHomologyZero.lean (transparent wrapper: the iso composite `modifiedHomologyZeroIsoNormShortComplexH A ≪≫ (normShortComplex A).moduleCatHomologyIso.symm ≪≫ (homologyMapIso (tateComplexScNegOneIso A)).symm ≪≫ (homologyIsoSc' …).symm` of named isos; the neighbouring `modifiedHomologyZeroIsoNormShortComplexH` carries the same tag).",
+   "outcome": "WORKS: removed from the load-bearing set of `presentationBridgeAux` (CFT.Duality.PresentationBridgeNegOne); remaining needs are Mathlib-only. All direct importers (TateNegOneShapiro, TateNegOneNaturality, TateNegOneCounit, Deflation, CompleteResolutionTateBridgeNegOne, PresentationBridgeNegOne) rebuild green, and the full build is green.",
+   "evidence": "seamcheck CFT.Duality.PresentationBridgeNegOne before (.lake/seams.json): presentationBridgeAux needs [..., CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne]; after (.lake/seams3.json): no CFT.* in needs. `lake build` of the six importers: `Build completed successfully`."
   }
  ],
- "reason": "Transparent wrapper: a `≪≫`-composite of four named presentation isos (`modifiedHomologyZeroIsoNormShortComplexH`, `moduleCatHomologyIso`, `homologyMapIso`, `homologyIsoSc'`); the degree-`(-1)` mirror of the tagged `tateCohomologyZeroIso`.",
- "task": "port-profinitecohomology-l01-6-1-1",
- "date": "2026-10-01",
- "wrapper": "a `≪≫`-composite of four named presentation isos (`modifiedHomologyZeroIsoNormShortComplexH`, `moduleCatHomologyIso`, `homologyMapIso`, `homologyIsoSc'`); the degree-`(-1)` mirror of the tagged `tateCohomologyZeroIso`."
+ "reason": "Transparent wrapper: a `≪≫`-composite of four named presentation isos (`modifiedHomologyZeroIsoNormShortComplexH`, `moduleCatHomologyIso`, `homologyMapIso`, `homologyIsoSc'`); the degree-`(-1)` mirror of the tagged `tateCohomologyZeroIso`. Tagged in its defining module (PORT_STANDARD rule 3); the two tasks raced on the same tag, the landed form is port-duality-l06-1's `@[implicit_reducible]` on the definition (the duplicate post-hoc `attribute` line of port-profinitecohomology-l01-6-1-1 was removed at merge).",
+ "wrapper": "a `≪≫`-composite of four named presentation isos (`modifiedHomologyZeroIsoNormShortComplexH`, `moduleCatHomologyIso`, `homologyMapIso`, `homologyIsoSc'`); the degree-`(-1)` mirror of the tagged `tateCohomologyZeroIso`.",
+ "task": "port-profinitecohomology-l01-6-1-1, port-duality-l06-1",
+ "date": "2026-10-01"
 }

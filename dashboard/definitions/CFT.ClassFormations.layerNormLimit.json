@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormLimit",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`augLimit_transition` reads the coherence through `rw [layerNormLimit, mem_AddInvLim] at hcoh` (equation lemma + the existing `mem_AddInvLim`) instead of applying the membership proof directly",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityProduct CFT.ClassFormations.UniversalNormLimits — augLimit_transition passes at .implicit (before: needs ['CFT.ClassFormations.AddInvLim','CFT.ClassFormations.augLimit','CFT.ClassFormations.layerNormLimit'])"
+  }
+ ],
+ "reason": "An instance of `AddInvLim`; its equation lemma plus `mem_AddInvLim` is the membership API.",
+ "task": "port-classformations-l05-1",
+ "date": "2026-10-05"
+}

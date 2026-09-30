@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.finiteLayerCocone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "works: removed from the load-bearing set of CFT.ProfiniteCohomology.isColimit_forget_finiteLayerCocone (remaining needs are Mathlib-only: HomologicalComplex.homologyFunctor, ConcreteCategory.hom)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-col.json CFT.ProfiniteCohomology.Colimit: needs [homologyFunctor, ConcreteCategory.hom, finiteLayerCocone, finiteLayerBridgeNatIso] -> [homologyFunctor, ConcreteCategory.hom]; lake build CFT.ProfiniteCohomology.Colimit green"
+  }
+ ],
+ "reason": "a `Cocone` structure literal whose fields are existing maps (pt := continuousCohomology n (discreteModel A), ι.app := continuousInf …); a transparent wrapper, so consumers may see its `pt`/`ι` at implicit transparency.",
+ "task": "port-profinitecohomology-l04-1",
+ "date": "2026-09-30"
+}

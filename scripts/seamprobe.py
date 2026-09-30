@@ -19,11 +19,12 @@ def main():
     if "--assume" in args:
         i = args.index("--assume"); assume = [c for c in args[i + 1].split(",") if c]; del args[i:i + 2]
     module, decls = args[0], args[1:]
-    tmpl = seamcheck.LEAN_TEMPLATE.replace("@@MODULE@@", module).replace(
-        "@@ASSUME@@", ", ".join(f"`{c}" for c in assume))
+    tmpl = seamcheck.render_template(module, ", ".join(f"`{c}" for c in assume))
     want = "[" + ", ".join(f'"{d}"' for d in decls) + "]"
-    tmpl = tmpl.replace("    if SeamCheck.internalName n then continue",
-                        f"    if SeamCheck.internalName n then continue\n"
+    anchor = "    if SeamCheck.internalName env n then continue"
+    if anchor not in tmpl:   # a silent no-op here would probe the WHOLE module
+        sys.exit("seamprobe: driver-loop anchor not found in seamcheck's template; update scripts/seamprobe.py")
+    tmpl = tmpl.replace(anchor, anchor + "\n"
                         f"    unless ({want} : List String).any (fun s => n.toString.endsWith s) do continue")
     p = Path(".lake/seamprobe.lean"); p.write_text(tmpl, encoding="utf-8")
     env = dict(os.environ); env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")

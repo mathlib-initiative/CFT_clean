@@ -18,8 +18,9 @@ declaration -- anywhere in its attached docstring/attribute block -- or inside i
 and classifies FAIL declarations as `declared` or `hidden`.  `erw`/`change` in a proof are recorded in
 `weak_markers` but do NOT declare a seam (they say nothing about relying on a `def` unfolding; `erw` has
 its own rule).
-Only Prop-typed constants are checked (theorems / lemmas; `def` bodies are data). Internal names
-(`_proof_`, `match_`, equation lemmas, …) are skipped.
+Only Prop-typed constants are checked (theorems / lemmas; `def` bodies are data). Compiler-generated
+names (`_proof_1`, `match_1`, equation lemmas, constructor `injEq`, …) are skipped, judged structurally on
+the user name (`INTERNAL_NAME_LEAN`): `private` theorems and names that merely contain `_eq_` ARE checked.
 
 Usage:
     python3 dashboard/tools/seamcheck.py --repo . --jobs 12 --out check.json  CFT.Foundations.Tate …
@@ -70,15 +71,36 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+# Which constants are compiler-generated (skipped) -- judged STRUCTURALLY, never by substring.
+# Until 2026-10 this was `n.isInternal || [..., "_eq_", ".eq_", "match_", "_private", ...].any (substring of
+# n.toString)`: every user theorem whose name merely CONTAINS `_eq_` (`primaryComponent_eq_bot_of_killedBy`)
+# and every `private theorem` (compiled as `_private.<Module>.0.<decl>`, whose `_private` component also
+# trips `isInternal`) was never checked -- 75 of 557 theorems in slab 2 (task port-slab-02-finalize-1).
+# Now: unwrap the private prefix and judge the USER name; `Name.isInternalDetail` (Lean's own notion:
+# some component starts with `_` or is numeric, or the last one is `eq_<n>`/`match_<n>`/`proof_<n>`/
+# `omega_<n>` -- covers `_proof_1`, `_sunfold`, `_cstage1`, `_unsafe_rec`, `_auxLemma.3`, `_simp_1`);
+# constructor lemmas `C.inj`/`C.injEq`/`C.sizeOf_spec` only when `C` IS a constructor; `noConfusion`
+# only when Lean registered it as one; reserved-name lemmas (`f.eq_def`, `f.induct`, `f.congr_simp`, ...)
+# only when the parent is a constant. Self-test: dashboard/tools/test_seamcheck_names.py (run by the gate).
+INTERNAL_NAME_LEAN = r'''/-- Compiler-generated constants, skipped by the driver (see `INTERNAL_NAME_LEAN` in seamcheck.py). -/
+def internalName (env : Environment) (n : Name) : Bool :=
+  let u := privateToUserName n
+  u.isInternalDetail || isNoConfusion env n ||
+    match n with
+    | .str p s =>
+      (["inj", "injEq", "sizeOf_spec"].contains s && env.isConstructor p) ||
+      (["eq_def", "eq_unfold", "induct", "induct_unfolding", "mutual_induct", "fun_cases", "fun_cases_unfolding",
+        "congr_simp", "partial_correctness", "fixpoint_induct", "coinduct"].contains s && (env.find? p).isSome)
+    | _ => false
+'''
+
 LEAN_TEMPLATE = r'''import @@MODULE@@
 set_option maxHeartbeats 0
 open Lean Meta Elab Command
 
 namespace SeamCheck
 
-def internalName (n : Name) : Bool :=
-  n.isInternal || [ "_proof_", ".proof_", "match_", "_eq_", ".eq_", "_cstage", "_unsafe_rec", "_sunfold",
-    ".injEq", ".sizeOf_spec", ".noConfusion", "_private" ].any (fun s => (n.toString.splitOn s).length > 1)
+@@INTERNAL_NAME@@
 
 /-- The kernel's application rule, under the AMBIENT transparency (`Meta.check` forces `.all`, which is
 why it cannot serve as a strictness oracle): every argument's type must be defeq to the parameter type,
@@ -184,7 +206,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   let some idx := env.getModuleIdx? `@@MODULE@@ | throwError "module not found: @@MODULE@@"
   let names := env.header.moduleData[idx]!.constNames
   for n in names do
-    if SeamCheck.internalName n then continue
+    if SeamCheck.internalName env n then continue
     let some ci := env.find? n | continue
     let (kind, val?) := match ci with
       | .thmInfo t => ("thm", some t.value)
@@ -220,6 +242,12 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   -- was killed by the wall-clock timeout, and the gate must reject the latter (rule 2).
   SeamCheck.emit rows s!"SEAMCHECK-DONE\t{names.size}"
 '''
+
+def render_template(module: str, assume: str) -> str:
+    """The driver script for one module (`assume`: comma-separated raw Name literals)."""
+    return (LEAN_TEMPLATE.replace("@@INTERNAL_NAME@@", INTERNAL_NAME_LEAN)
+            .replace("@@MODULE@@", module).replace("@@ASSUME@@", assume))
+
 
 DECL_RE = re.compile(
     r"^(?:@\[[^\]]*\]\s*)?"
@@ -334,7 +362,7 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
     script_dir.mkdir(parents=True, exist_ok=True)
     script = script_dir / (module + ".lean")
     assume = ", ".join(f"`{c}" for c in ASSUME)   # raw Name literals: the def may live downstream of the checked module
-    script.write_text(LEAN_TEMPLATE.replace("@@MODULE@@", module).replace("@@ASSUME@@", assume), encoding="utf-8")
+    script.write_text(render_template(module, assume), encoding="utf-8")
     env = dict(os.environ)
     env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
     # The rows go to a real file, flushed per declaration: a `run_cmd`'s stdout and message log are

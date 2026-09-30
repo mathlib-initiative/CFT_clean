@@ -1,0 +1,136 @@
+/-
+Copyright (c) 2024 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.Duality.FiniteLayerCompact
+import CFT.ProfiniteCohomology.Deflation
+import CFT.Foundations.ChangeOfGroup
+
+/-!
+# Duality — the folded negative-degree deflation coefficient morphism
+
+This module provides the coefficient-level `Rep ℤ (G ⧸ V)`-morphism underlying
+the *chains-side* deflation term maps of the concrete finite-layer deflation
+cochain map (parent task `dual-3-2-2-2-1-1-1`).
+
+For `A C : Rep ℤ G` and normal subgroups `V ≤ U` we build
+
+  `deflCoeffNeg A C hVU :
+     Rep.quotientToInvariants (homRep A C) V ⟶
+       Rep.res π (Rep.quotientToInvariants (homRep A C) U)`
+
+where `π := QuotientGroup.map V U (MonoidHom.id G) hVU : (G ⧸ V) →* (G ⧸ U)` is
+the natural projection.  This is the *folded* single coefficient morphism
+obtained (at the level of coefficients) from the honest three-step chains route
+of `deflationHomology (Rep.quotientToInvariants (homRep A C) V) (quotOfQuot V U)` followed by the
+third-isomorphism-theorem coefficient transport:
+
+1. **coinflation coinvariants** — `Rep.toCoinvariantsMkQ` for the quotient
+   subgroup `quotOfQuot V U ≤ G ⧸ V`;
+2. **coefficient norm** — `CFT.ProfiniteCohomology.coeffNorm`;
+3. **third-iso transport** — `CFT.Foundations.infTransCoeffIso`, re-oriented from
+   `res e.symm (nested) ≅ coeffM U` into `nested ⟶ res e (coeffM U)`.
+
+The three underlying group homomorphisms compose to `π`
+(`CFT.Foundations.infTransEquiv_comp_mk'_mk'` folded over `G ⧸ V`), which is what
+makes this the single coefficient morphism the downstream chains map consumes.
+-/
+
+open CategoryTheory Rep Representation CFT.ProfiniteCohomology CFT.Foundations
+
+namespace CFT.Duality
+
+universe u
+
+variable {G : Type} [Group G]
+
+section DeflCoeffNeg
+
+variable (A C : Rep ℤ G) {V U : Subgroup G} [V.Normal] [U.Normal]
+
+/-- The natural projection `(G ⧸ V) →* (G ⧸ U)` for `V ≤ U`, `[u] ↦ [u]`. -/
+-- blueprint.tex profinite-cohom:deflation — projection `G/V ↠ G/U`
+abbrev deflProj (hVU : V ≤ U) : (G ⧸ V) →* (G ⧸ U) :=
+  QuotientGroup.map V U (MonoidHom.id G) (by simpa using hVU)
+
+/-- Compatibility of the folded three-step quotient maps with `deflProj`:
+`e ∘ mk'(V/… i.e. quotOfQuot V U) = deflProj` as maps `(G ⧸ V) →* (G ⧸ U)`,
+where `e = QuotientGroup.quotientQuotientEquivQuotient V U hVU`.  This is
+`infTransEquiv_comp_mk'_mk'` folded
+over `G ⧸ V` (the case where the outer group is already `G ⧸ V`). -/
+-- blueprint.tex foundations:inf (Def. 1.15) — folded quotient-map compatibility
+theorem infTransEquiv_comp_mk'_eq_deflProj (hVU : V ≤ U) :
+    (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom.comp
+        (QuotientGroup.mk' (quotOfQuot V U)) = deflProj hVU := by
+  refine MonoidHom.ext fun x => ?_
+  refine QuotientGroup.induction_on x fun a => ?_
+  simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, deflProj]
+  exact QuotientGroup.quotientQuotientEquivQuotientAux_mk_mk V U hVU a
+
+/-- The third-isomorphism coefficient morphism re-oriented for the *chains* side:
+`(coeffM V)^{U/V} ⟶ res e (coeffM U)`, where
+`e = QuotientGroup.quotientQuotientEquivQuotient V U hVU`.
+
+Its underlying linear map is the identity-on-underlying-vectors linear equivalence
+`infTransCoeffLinearEquiv`, i.e. the same underlying map as
+`(infTransCoeffIso …).hom`; only the equivariance group is transported from
+`G ⧸ U` (over `res e.symm`) to `(G ⧸ V) ⧸ (quotOfQuot V U)` (over `res e`) using
+`e.symm (e g') = g'`. -/
+-- blueprint.tex foundations:inf (Def. 1.15) — re-oriented coefficient morphism
+noncomputable def deflCoeffThird (hVU : V ≤ U) :
+    (Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U) ⟶
+      Rep.res (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom
+        (Rep.quotientToInvariants (homRep A C) U) :=
+  eqToHom (by
+      have hid : (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm.toMonoidHom.comp
+          (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom = MonoidHom.id _ := by
+        ext x; simp
+      -- `res e (res e.symm nested)` is defeq `res (e.symm.comp e) nested`; then `hid`
+      -- reduces the group hom to the identity, and `res id` is defeq the object.
+      refine Eq.trans ?_ (congrArg
+        (fun m => (Rep.resFunctor m).obj
+          ((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U)))
+        hid.symm)
+      rfl) ≫
+    (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom).map
+      (infTransCoeffIso (homRep A C) V U hVU).hom
+
+/-- **Folded negative-degree deflation coefficient morphism**
+(`dual-3-2-2-2-1-1-1-1`).  The coefficient-level `Rep ℤ (G ⧸ V)`-morphism
+`coeffM V ⟶ res π (coeffM U)` underlying the chains-side deflation term maps,
+`π = deflProj hVU`.  It is the composite of the coinvariant projection, the
+coefficient norm, and the re-oriented third-iso transport `deflCoeffThird`,
+transported along `infTransEquiv_comp_mk'_eq_deflProj`. -/
+-- blueprint.tex profinite-cohom:deflation — folded deflation coefficient morphism
+noncomputable def deflCoeffNeg [Finite (G ⧸ V)] (hVU : V ≤ U) :
+    Rep.quotientToInvariants (homRep A C) V ⟶
+      Rep.res (deflProj hVU) (Rep.quotientToInvariants (homRep A C) U) :=
+  haveI : Fintype (quotOfQuot V U) := Fintype.ofFinite _
+  (Rep.toCoinvariantsMkQ (Rep.quotientToInvariants (homRep A C) V) (quotOfQuot V U) ≫
+    (Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V U))).map
+      (coeffNorm (Rep.quotientToInvariants (homRep A C) V) (quotOfQuot V U) ≫
+        deflCoeffThird A C hVU)) ≫
+    eqToHom (congrArg (fun m => (Rep.resFunctor m).obj (Rep.quotientToInvariants (homRep A C) U))
+      (infTransEquiv_comp_mk'_eq_deflProj hVU))
+
+/-- **Negative-degree deflation term maps** (`dual-3-2-2-2-1-1-1-2`).  For each
+`n : ℕ`, the ℤ-linear degree-`-(n+1)` term map of the chains-side deflation
+cochain map, `(tateComplex (coeffM V)).X (-(n+1)) ⟶ (tateComplex (coeffM U)).X (-(n+1))`,
+obtained by wrapping the folded coefficient morphism `deflCoeffNeg` into
+`groupHomology.chainsMap` along the projection `π = deflProj hVU`.
+
+The target is stated with the `(tateComplex _).X (-(↑n+1))` signature (so the
+assembly child can plug it in directly); it is defeq to `(inhomogeneousChains _).X n`
+via `(tateComplex M).X (Int.negSucc n) = (inhomogeneousChains M).X n`
+(cf. `tateComplex.evalNeg`), and `-(↑n+1) = Int.negSucc n`. -/
+-- blueprint.tex profinite-cohom:deflation — negative-degree deflation term maps
+noncomputable def deflNegTermMap [Finite (G ⧸ V)] [Finite (G ⧸ U)]
+    (hVU : V ≤ U) (n : ℕ) :
+    (tateComplex (Rep.quotientToInvariants (homRep A C) V)).X (-(n + 1 : ℤ)) ⟶
+      (tateComplex (Rep.quotientToInvariants (homRep A C) U)).X (-(n + 1 : ℤ)) :=
+  (groupHomology.chainsMap (deflProj hVU) (deflCoeffNeg A C hVU)).f n
+
+end DeflCoeffNeg
+
+end CFT.Duality

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.cochainCup",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/Cochain.lean",
+   "outcome": "seams on this definition cleared; all CFT.Cup dependents and the full `lake build` green",
+   "evidence": "python3 dashboard/tools/seamcheck.py on CFT.Cup.{Cochain,DiagonalChainPlusMinus,DiagonalMinusPlusBoundary,DiagonalMixedRHS,DiagonalComposite}: before tagging 9 theorems of CFT.Cup.Cochain (cochainCup_add_left/right, _smul_left/right, _leibniz, _comp_left/right/target, _delta_left_heart) failed hidden with needs = [CFT.Cup.cochainCup]; after tagging CFT.Cup.Cochain has 0 FAIL (.lake/seams.json → .lake/seams3.json: hidden_needs_ours 17 → 0)"
+  }
+ ],
+ "reason": "Load-bearing for the listed theorems; the definition is a composite of known morphisms `D.φ p q ≫ tensorHom f g ≫ pairing`, so tagging (not an API lemma) is the fix at the definition.",
+ "wrapper": "composite of known morphisms `D.φ p q ≫ tensorHom f g ≫ pairing`",
+ "task": "port-cup-l07-1",
+ "date": "2026-09-30"
+}

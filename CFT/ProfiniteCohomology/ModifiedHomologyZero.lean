@@ -125,17 +125,13 @@ degree-`(-1)` Tate cohomology of `foundations:tate-def`. Together with
 norm (`tateComplex_d_neg_one`) and whose incoming differential `d(-2) (-1)` is
 the chain boundary `d₁₀`; hence `Θ⁻¹ = ker(N_G)/im(d₁₀) = {}_{N_G}A / I_G A`. -/
 -- blueprint.tex profinite-cohom:homology-rk (Ĥ₀ ≅ Θ⁻¹)
+@[implicit_reducible]
 noncomputable def modifiedHomologyZeroIsoTateNegOne (A : Rep k G) :
     modifiedHomologyZero A ≅ (tateCohomologyFunctor (-1)).obj A :=
   modifiedHomologyZeroIsoNormShortComplexH A ≪≫
     (normShortComplex A).moduleCatHomologyIso.symm ≪≫
       (ShortComplex.homologyMapIso (tateComplexScNegOneIso A)).symm ≪≫
         ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).symm
-
--- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
--- wrapper — the composite of four named isos, the degree-`(-1)` mirror of the tagged
--- `tateCohomologyZeroIso`.  Applied post hoc so the header stays byte-identical to `port-source`.
-attribute [implicit_reducible] modifiedHomologyZeroIsoTateNegOne
 
 /-- **Degree-`0` boundary of `profinite-cohom:homology-duality`.**
 

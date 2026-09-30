@@ -42,11 +42,21 @@ noncomputable def prop_def (n : Nat) : n = n := rfl
 theorem thm_edited (n : Nat) : n + 0 = n := by
   simp
 
+theorem primed' (n : Nat) : n = n := rfl
+
+theorem Sub.dotted (n : Nat) : n = n := rfl
+
+theorem pair (n : Nat) : n = n := rfl
+
+theorem pair' (n : Nat) : n + 0 = n := by
+  simp
+
 end CFT.Test
 """
 
 CUR = BASE.replace("theorem thm_edited (n : Nat) : n + 0 = n := by\n  simp",
-                   "theorem thm_edited (n : Nat) : n + 0 = n := by\n  omega")
+                   "theorem thm_edited (n : Nat) : n + 0 = n := by\n  omega").replace(
+                   "theorem pair' (n : Nat) : n + 0 = n := by\n  simp", "theorem pair' (n : Nat) : n + 0 = n := by\n  omega")
 
 
 def main() -> int:
@@ -62,6 +72,12 @@ def main() -> int:
     expect("prop_def", True)                  # a Prop-typed `def` is checked by seamcheck as well
     expect("thm_edited", False)               # the PR rewrote the proof: charged, as before
     expect("no_such_decl", False)
+    # regression (port-slab-02-finalize-1): `\b` after a trailing `'` never matched, and a dotted
+    # declaration name `theorem Sub.dotted` was not found by its short name -- both were charged.
+    expect("primed'", True)
+    expect("dotted", True)
+    expect("pair", True)                      # `pair` must not be read off the block of `pair'`
+    expect("pair'", False)                    # ... and `pair'` is the edited one
     if inherited_theorem(None, CUR, "thm_unchanged"):
         bad.append("a module absent from the merge base must never be treated as inherited")
 
@@ -78,7 +94,7 @@ def main() -> int:
     if bad:
         print("FAIL:\n  " + "\n  ".join(bad))
         return 1
-    print("OK: 9 inherited-declaration cases")
+    print("OK: 13 inherited-declaration cases")
     return 0
 
 

@@ -107,6 +107,9 @@ notes: |
   no captured theorem needs a `CFT.*` definition, incl. both `tateConj_tateShift{Up,Down}Step_naturality`. The
   evidence of the seven verdict files (five tags + two `tateShift{Up,Down}StepIso` API lemmas) now cites that run;
   the `|`-joined double `reason` of restrictedRes.json / tateRes.json was tidied.
+  Second merge of port/cft in round 3: port-duality-l06-1 had meanwhile tagged `modifiedHomologyZeroIsoTateNegOne`
+  with `@[implicit_reducible]` on the definition; my duplicate post-hoc `attribute` line was removed (the file is now
+  identical to port/cft), the verdict records were union-merged and the double `reason` tidied.
   Lessons:
   - next time, run seamcheck on TateChangeOfGroup-sized modules (2100 lines) in the background *before* editing
     and never `lake build` its import closure while it runs; it took ~25 min per run here, and killing it with

@@ -226,6 +226,9 @@ along the norm transition maps: the coherent families in `layerNormLimit` all of
 whose components lie in `augSub`. Since `augSub ≤ normKer` (`augSub_le_normKer`),
 `I_G C ≤ 𝔫_G C` (`augLimit_le_negOneLimit`). -/
 -- blueprint.tex cf:universal-norms (`I_G C = varprojlim_U I_{G/U}C^U`)
+-- Tagged (as `negOneLimit`): `FlexibilityProduct`'s fibre statements project `hx.2 U` out of
+-- membership, which is only well-typed at `.implicit` when the carrier is visible.
+@[implicit_reducible]
 noncomputable def augLimit :
     AddSubgroup (∀ U : (OpenNormalSubgroup G)ᵒᵈ,
       Rep.quotientToInvariants A (OrderDual.ofDual U).toSubgroup) where

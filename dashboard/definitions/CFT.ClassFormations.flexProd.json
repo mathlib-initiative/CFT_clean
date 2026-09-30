@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexProd",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `def flexProd A U V : Type u := G ⧸ U.toSubgroup → Rep.quotientToInvariants A V.toSubgroup` (CFT/ClassFormations/FlexibilityProduct.lean)",
+   "outcome": "`continuous_flexFU`, `continuous_flexNTilde`, `flexFV_fibre_nonempty` no longer list `flexProd` in `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityProduct CFT.ClassFormations.UniversalNormLimits — before: continuous_flexFU needs ['CFT.ClassFormations.flexFU','CFT.ClassFormations.flexProd'], continuous_flexNTilde needs ['CFT.ClassFormations.flexProd','CFT.ClassFormations.flexNTilde']; after: FlexibilityProduct has no failing theorem with a CFT.* need"
+  }
+ ],
+ "reason": "Transparent wrapper: a type synonym for a pi type (the product `∏_{σ∈G/U} A^V`); consumers apply its elements and use the pi-type topology API, exactly as the `@[reducible]` `flexProdTopology` already presupposes.",
+ "task": "port-classformations-l05-1",
+ "date": "2026-10-05"
+}

@@ -1,8 +1,8 @@
 schema_version: "1"
 id: port-profinitecohomology-l02-3-1
 title: "Tag truncHomTerm / deflCochain @[implicit_reducible] in Deflation.lean (with its rule-1 cleanup)"
-status: open
-priority: normal
+status: complete
+priority: default
 depends_on: [port-profinitecohomology-l02-3]
 summary: "Remove the two declared seams of CFT/ProfiniteCohomology/HomologyDualityChainIso.lean by tagging the two transparent wrappers in their defining module, which first needs that module's two pre-existing file-level `attribute [local instance] Fintype.ofFinite` lines converted to named local instances."
 description: |
@@ -50,3 +50,24 @@ description: |
      six baselined hidden seams exempt) then apply to it.
 notes: |
   Filed 2026-09-30 by port-profinitecohomology-l02-3.
+
+  2026-10-01 — COMPLETE, in two halves, no work left.
+
+  * Step 1 (the rule-1 cleanup of `CFT/ProfiniteCohomology/Deflation.lean`) and the
+    `@[implicit_reducible] truncHomTerm` tag landed on `port/cft` in task
+    `port-profinitecohomology-contcochain-api-2-1` (verdict file
+    `dashboard/definitions/CFT.ProfiniteCohomology.truncHomTerm.json`, now `tagged`).
+    `Deflation.lean` has no file-level `attribute`/`set_option` left.
+  * Steps 2-4 landed in the revision session of `port-profinitecohomology-l02-3` (after merging
+    `port/cft` into that worktree): `@[implicit_reducible]` on `deflCochain`, both
+    `set_option backward.isDefEq.respectTransparency.types false in` markers plus their comments
+    deleted from `HomologyDualityChainIso.lean`, both matching `dashboard/annotations.json`
+    entries deleted, `dashboard/definitions/CFT.ProfiniteCohomology.deflCochain.json` flipped
+    `deferred` -> `tagged`.
+    Evidence: `lake build CFT.ProfiniteCohomology.HomologyDualityChainIso` green (2605 jobs),
+    full `lake build` green, seamcheck of that module: ok 9 / fail 2 with **no** `CFT.*`
+    load-bearing definition (`.lake/w35-seams.json`).
+
+  Caveat for whoever re-measures the dashboard: `CFT.ProfiniteCohomology.Deflation`'s own
+  inherited hidden seams are understated by `dashboard/seam-baseline.json`; that is tracked
+  separately by `port-profinitecohomology-contcochain-api-2-1-1`, not here.

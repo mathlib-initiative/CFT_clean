@@ -96,3 +96,22 @@ notes: |
 
   Dead ends: `attribute [implicit_reducible]` cannot be set cross-module without `local`, and a `local`
   tag is invisible to seamcheck — so a wrapper's tag really must live in its defining module.
+
+  2026-10-01 (revision session 2) — feedback fix + the deferred tag landed.
+
+  1. The returned merge failed only on task validation: `tasks/port-profinitecohomology-l02-3-1.yaml`
+     had `priority: normal`, which is not in the enum (`default` | `high` | `max`). Now `default`.
+     Re-validated all 449 `tasks/*.yaml` locally: allowed key set, `status`/`priority` enums,
+     id==filename, every `depends_on` target exists, dependency graph acyclic — all OK.
+  2. Merged `port/cft` (120 commits ahead). One conflict, `dashboard/definitions/`
+     `CFT.ProfiniteCohomology.truncHomTerm.json` (add/add): kept `port/cft`'s side, whose verdict is
+     the landed `tagged` (task port-profinitecohomology-contcochain-api-2-1 did that file's rule-1
+     cleanup and the tag) and supersedes this task's `deferred` record.
+  3. Because `Deflation.lean` is now rule-1 clean upstream, the deferred half of this task landed here:
+     `@[implicit_reducible]` on `deflCochain` (a `ChainComplex.ofHom` of the known `deflHomDeg` maps —
+     transparent wrapper), both `set_option backward.isDefEq.respectTransparency.types false in`
+     markers and their comments removed from `HomologyDualityChainIso.lean`, both
+     `dashboard/annotations.json` entries removed, `deflCochain.json` verdict `deferred` -> `tagged`.
+     Seamcheck of `HomologyDualityChainIso`: ok 9 / fail 2, **zero** `CFT.*` load-bearing definitions
+     (`.lake/w35-seams.json`). Task `port-profinitecohomology-l02-3-1` is therefore `complete`.
+     This contribution now has **no declared `ours` seams at all**.

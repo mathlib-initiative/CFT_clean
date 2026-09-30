@@ -251,12 +251,6 @@ private lemma negD_partialProd_transpose (n : ℕ) (x : Fin (n + 1) → G) :
         · rw [ite_eq_right hc]
     rw [hL2, hR2]
 
--- BUMP: A.1 — `truncHomTermLEquiv_apply` / `Rep.hom_comm_apply` rewrite through the
--- `truncHomTerm` / `inhomogeneousChains.X` carriers only at `default` transparency.
--- Declared seam (PORT_STANDARD.md §3 rule 2): the proof must unfold `truncHomTerm` /
--- `deflCochain`, whose tags belong in `Deflation.lean` (see dashboard/definitions/, verdict
--- `deferred`, task port-profinitecohomology-l02-3-1).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Differential compatibility (transpose identity).** Under the degree-wise
 duality iso `truncHomTermIso`, the truncHom differential `truncHomD A n`
 (precomposition with `negDiff (n+2)`) corresponds to the group-homology
@@ -586,8 +580,6 @@ private theorem partialProd_injective {H : Type*} [Group H] {m : ℕ} :
   have h := congrArg (fun w : Fin (m + 1) → H => (w i.castSucc)⁻¹ * w i.succ) hab
   simpa [Fin.partialProd_right_inv] using h
 set_option maxRecDepth 8000 in
--- Declared seam (rule 2): needs `deflCochain` / `truncHomTerm` unfolded; see the annotation.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degreewise identification of `deflShifted` with `coinf ≫ (N_U)_*`**
 (`profinite-cohom:deflation-chain`, deliverable (a) of
 `profinite-cohom-3-3-3-3-3-1`).  In degree `n+1`,

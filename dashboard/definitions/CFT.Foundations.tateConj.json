@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.tateConj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateConj` at the definition site (CFT/Foundations/TateChangeOfGroup.lean), post hoc so the header stays byte-identical to `port-source`",
+   "outcome": "WORKS: the consumers no longer unfold it",
+   "evidence": "`lake build` (full, 3713 jobs) green with the tag (.lake/worker-build.log). seamcheck of CFT.Foundations.TateChangeOfGroup before the tags (.lake/tcg-seams0.json) listed this definition in the load-bearing set of tateConj_mul_mem, tateConj_tateShiftUpStep_naturality, tateConj_tateShiftDownStep_naturality; after the tags (.lake/tcg-seams1.json) none of those theorems has any `CFT.*` entry in `needs` (hidden_needs_ours 9 → 3, the remaining 3 being tateShiftUp/DownStepIso — fixed by API lemmas in the same task — and the uncaptured `tateδ_comp_tateCor`)."
+  }
+ ],
+ "reason": "Transparent wrapper: `tateCohomologyIsoOfCompatiblePair (MulAut.conjNormal σ).symm (conjNormalCoeff A H σ) n`: a named iso at named arguments (relabel).",
+ "task": "port-profinitecohomology-l01-6-1-1",
+ "date": "2026-10-01",
+ "wrapper": "`tateCohomologyIsoOfCompatiblePair (MulAut.conjNormal σ).symm (conjNormalCoeff A H σ) n`: a named iso at named arguments (relabel)."
+}

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.tateRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateRes` at the definition site (CFT/Foundations/TateChangeOfGroup.lean), post hoc so the header stays byte-identical to `port-source`",
+   "outcome": "WORKS: the consumers no longer unfold it",
+   "evidence": "`lake build` (full, 3713 jobs) green with the tag (.lake/worker-build.log). seamcheck of CFT.Foundations.TateChangeOfGroup before the tags (.lake/tcg-seams0.json) listed this definition in the load-bearing set of tateRes_naturality, tateRes_comp_tateδ (declared); after the tags (.lake/tcg-seams1.json) none of those theorems has any `CFT.*` entry in `needs` (hidden_needs_ours 9 → 3, the remaining 3 being tateShiftUp/DownStepIso — fixed by API lemmas in the same task — and the uncaptured `tateδ_comp_tateCor`)."
+  }
+ ],
+ "reason": "Transparent wrapper: `homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`: `homologyMap` of one named chain map followed by one named iso; mirror of the tagged `tateCor`.",
+ "task": "port-profinitecohomology-l01-6-1-1",
+ "date": "2026-10-01",
+ "wrapper": "`homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`: `homologyMap` of one named chain map followed by one named iso; mirror of the tagged `tateCor`."
+}

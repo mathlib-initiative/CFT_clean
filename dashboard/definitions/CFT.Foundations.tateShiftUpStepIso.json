@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateShiftUpStepIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Not a wrapper (a tactic-built iso: short exactness of the restricted shift SES, Tate-acyclicity of `Ind`, mono+epi ⇒ `asIso δ`), so no tag. Added the API lemma `tateShiftUpStepIso_hom_eq` in CFT/Foundations/DimensionShift.lean next to the definition: `(tateShiftUpStepIso A H n).hom = (eqToIso hpf).hom ≫ (asIso (TateCohomology.δ hSE (n - 1))).inv` for arbitrary short-exactness / IsIso witnesses, `:= rfl`; repointed tateConj_tateShiftUpStep_naturality (its `have hstep … := rfl` replaced by the lemma).",
+   "outcome": "WORKS: builds green; the consumer no longer unfolds the definition in its own proof term (the unfolding sits in the rfl-bodied API lemma, bucket `rfl-api`)",
+   "evidence": ".lake/tcg-seams1.json (before): the consumer's `needs` = [tateShiftUp/DownStepIso, …]; full `lake build` green after the repoint; re-measured in the gate run (.lake/port-seams.json)."
+  }
+ ],
+ "reason": "Tactic-built iso (proof-carrying `asIso`), not a transparent wrapper; the API lemma is its intended unfolding point.",
+ "task": "port-profinitecohomology-l01-6-1-1",
+ "date": "2026-10-01"
+}

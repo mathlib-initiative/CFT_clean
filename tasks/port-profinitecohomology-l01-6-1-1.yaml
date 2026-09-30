@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-6-1-1
 title: "Extract the two degree-0 presentation lemmas behind TateCohomologyZeroCoind's long proofs, and sweep TateChangeOfGroup's hidden ours seams"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Follow-up from port-profinitecohomology-l01-6-1 (review round 1): do the lemma extractions that PORT_STANDARD rule 7 mandates for two long proofs of CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean, and do step 4 of the parent (the defining module CFT/Foundations/TateChangeOfGroup.lean's own hidden `ours` seams)."
@@ -51,3 +51,45 @@ notes: |
   (the checker's re-check hits a `whnf` heartbeat timeout even at default transparency), so its
   36-entry `needs` is the unminimised noise set, not a measured seam: re-check it with a larger
   heartbeat budget before acting on it.
+
+  Session 1 (2026-10-01) — done:
+  - Item 2: new staged-for-Mathlib module `CFT/ForMathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean`
+    (`HomologicalComplex.homologyIsoSc'_hom_naturality`, `…_inv_naturality`,
+    `homologyMapIso_inv_homologyIsoSc'_inv_homologyMap`; one Mathlib-convention marker, annotated `upstream`).
+    `tateCohomologyZeroIso_inv_comp_homologyMap` 67 → 14 lines and its degree `-1` mirror
+    `modifiedHomologyZeroIsoTateNegOne_comp_homologyMap` 70 → 9 lines (both: `have tail := <lemma>`,
+    `rw [← completeStandardHomSc{Zero,NegOne}Iso] at tail`, unfold the presentation isos, `congrArg`). The
+    old `have hmap := rfl; rw [hmap]` ladders are gone (`Functor.mapIso_hom, homologyFunctor_map`). The mirror
+    then needed `modifiedHomologyZeroIsoTateNegOne` (ours) → tagged in ModifiedHomologyZero.
+  - Item 1: `homologyMap_normShortComplexZero_comp_presentation` in `CFT/ProfiniteCohomology/TateCohomologyZero.lean`
+    (next to `normShortComplexZero`; marker `upstream`, Mathlib's `moduleCatLeftHomologyData`).
+    `barCmpLift_transported_zero_eq_shEval1` 164 → ~65 lines; its marker re-tested: still load-bearing
+    (KEY' `Category.assoc` rw, hLHS `homologyMap_comp` rw). The degree `-1` mirror named in the description
+    presents `normShortComplex`, not `normShortComplexZero`, so it does not use this lemma (it used item 2's).
+    Not done (optional): `TateCohomologyZeroNat.lean` builds the same `LeftHomologyMapData` twice (lines ~214,
+    ~429) and could be repointed to the new lemma.
+  - Item 3: tagged `restrictedRes`, `tateRes`, `shapiroHomologyIsoNeg`, `tateCorHomologyNeg`, `rhoLinearEquiv`,
+    `conjNormalCoeff`, `tateConj` (TateChangeOfGroup) and the four short-complex wrappers of
+    `tateCohomologyCoindIso_naturality_δ` (`CompleteResolution.coeffShortComplex`, `completeStandardHomShortComplex`,
+    `completeStandardHomComplexRestrictedMap`, `completeStandardHomShortComplexRestricted`); API lemmas
+    `tateShiftUpStepIso_hom_eq`, `tateShiftDownStepIso_hom_eq` (DimensionShift) with the two
+    `tateConj_tateShift{Up,Down}Step_naturality` repointed. Verdicts under dashboard/definitions/.
+    Measured: hidden `ours` in TateChangeOfGroup 9 → 3 after the TateChangeOfGroup tags (.lake/tcg-seams1.json); the
+    last 3 addressed by the API lemmas and remaining tags (gate run .lake/port-seams.json).
+    `tateδ_comp_tateCor` is still `captured: false` / DEFAULT-FAIL (seamcheck's own whnf heartbeat limit; the tool
+    has no heartbeat flag, only `--timeout`), so its 36-entry `needs` is still unminimised noise.
+  Lessons:
+  - next time, run seamcheck on TateChangeOfGroup-sized modules (2100 lines) in the background *before* editing
+    and never `lake build` its import closure while it runs; it took ~25 min per run here, and killing it with
+    `pkill -f <pattern>` also kills the calling bash tool if the pattern occurs in the command line — kill by PID.
+  - next time, when a proof passes a local hypothesis to an extracted lemma and elaboration hits
+    `maximum recursion depth` at that argument, pass `(fun x => ?_)` and discharge it as a side goal: the same
+    statement elaborated against the lemma's expected type (with `set`-abbreviated `ψ`) succeeded instantly.
+  - next time, a `have hstep : (tacticBuiltIso …).hom = … := rfl` in a consumer is an `ours` seam on a non-wrapper:
+    add a `_hom_eq` API lemma at the definition that quantifies over the Prop witnesses (short exactness, `IsIso`)
+    so the consumer can pass its own — proof irrelevance makes the lemma `rfl`.
+  - next time, `HomologicalComplex.homologyIsoSc'` naturality exists in Mathlib only as the functor-level
+    `homologyFunctorIso'` (needs `CategoryWithHomology`); the object-level lemmas are now in
+    `CFT/ForMathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean` — use them instead of re-deriving
+    `sq1` from `natIsoSc'` (four more copies remain in TateCohomologyZeroNat/TateNegOne*).
+

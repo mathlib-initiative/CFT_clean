@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-foundations-tag-pass-1
 title: "Foundations tag pass 1: give the 12 most load-bearing untagged Foundations definitions their verdict (tag / API lemma / difficult)"
-status: open
+status: complete
 priority: high
 depends_on: [port-foundations-tag-pass-1-1]
 summary: "Pre-port measurement: 733 hidden `ours` seams in this repository need one of 293 untagged CFT.Foundations definitions unfolded; the 12 below account for 192. Chunk workers keep re-discovering them one at a time and colliding on the same Foundations files (4 Lean merge conflicts in the last hour). Settle them once, centrally."
@@ -86,3 +86,25 @@ notes: |
     (task port-profinitecohomology-l01-7-1-1, which owns ShapiroGlue.lean). No verdict file was
     written for those three, to avoid conflicting with port/cft. The other nine are recorded as
     `deferred` in dashboard/definitions/, naming port-foundations-tag-pass-1-1.
+
+  --- session 2 (2026-10-01, worktree_000065): CLOSED — step 5 (measure + shrink baseline) ---
+  All twelve definitions have `tagged` verdict files (landed by the four children of
+  port-foundations-tag-pass-1-1 and by l02-5 / l01-7-1-1; see that task's session-3 note for the
+  file:line of every tag). No Lean change in this session.
+  Measurement: seamcheck's own oracle (dashboard/tools/seamcheck.py LEAN_TEMPLATE, filtered to the
+  baseline names of each module, the scripts/seamprobe.py idiom run in parallel, 16 jobs, ~17 min)
+  on all 236 entries of dashboard/seam-baseline.json in 73 modules, every run completed
+  (SEAMCHECK-DONE sentinel), none timed out:
+    * each of the twelve definitions is in the `needs` of 0 failing baseline theorems;
+    * 93 entries are no longer hidden `ours` seams and were REMOVED from the baseline
+      (27 now OK; 31 fail only on Mathlib/convention constants; 40 now carry a declared marker
+      — judged by the annotation rules, not the baseline); 143 entries remain hidden `ours`.
+    * biggest remaining `needs` among the 143: ExtensionClassification's private `secFun` (7),
+      `kerInfShiftKerPcatFunctor` (5), `TotalComplexAssembly.colEmb` (5),
+      `relabelDualStandardComplexHom` (4), `completeStandardComplexRelabelIso` (4),
+      `shiftDownIter` (4), `CFT.quotientProj` (4) — candidates for a later tag pass
+      (not in port-foundations-tag-pass-2's list? check before filing).
+  Removal criterion (conservative): an entry is removed only if every matching row is OK, or
+  FAIL with no CFT constant in `needs` after dashboard/convention.json, or FAIL on a declaration
+  with a core `set_option … in` marker; HB-TIMEOUT / NOT-CAPTURED ours rows keep the entry.
+  Gate: GATE PASS (no changed Lean files; tasks OK; sorry census 4/6; full build 3696 jobs green).

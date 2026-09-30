@@ -2,7 +2,7 @@ schema_version: '1'
 id: sorry-extension-classification-section
 title: 'Fill the licensed sorry in CFT.Foundations.ExtensionClassification: continuous normalized sections of profinite
   surjections with finite kernel'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/ExtensionClassification.lean, theorem `nonempty_continuousNormalizedSection_of_finite_kernel`
@@ -59,5 +59,30 @@ description: |
     hypotheses are untouchable. `axiom` is never a substitute, nor are `admit`, `stop` or `sorryAx` (the gate counts
     them as bare `sorry`).
   * End `notes:` with a `Lessons:` block (rule of the run).
-notes: 'Filed 2026-09-30 by the operator on Edison''s decision: fill the licensed sorries with tend, in the same
-  run, with a two-session attempt budget and a memo as the fallback outcome (see description).'
+notes: |
+  Filed 2026-09-30 by the operator on Edison's decision: fill the licensed sorries with tend, in the same
+  run, with a two-session attempt budget and a memo as the fallback outcome (see description).
+
+  Session 1 (outcome A, proved): the sorry is replaced by a proof; statement byte-identical; baseline entry
+  `CFT.Foundations.ExtensionClassification\tcited` removed with `sorry_check.py --discharge`.
+  Mathlib survey: no profinite-section theorem in Mathlib 8de4fb72; ingredients used, by name:
+  `nhds_basis_clopen` (Topology/Separation/Profinite), `IsTopologicalGroup.exist_openSubgroup_sub_clopen_nhds_of_one`
+  (Topology/Algebra/OpenSubgroup), `Subgroup.isOpen_mono`, `OpenSubgroup.isClosed`, `QuotientGroup.discreteTopology`,
+  `QuotientGroup.out_eq'`, `QuotientGroup.eq`, `Subgroup.mul_normal`, `Continuous.homeoOfEquivCompactToT2` with
+  `Continuous.toEquiv_homeoOfEquivCompactToT2`.
+  Proof shape (no covering-map theory needed): open subgroup `U` with `U ∩ ker = 1`; representatives `r e` of the
+  cosets of the open subgroup `W = U ⊔ ker`; the closed set `T = {e | (r e)⁻¹ e ∈ U}` is a transversal of the fibres,
+  so `rightHom : T → G` is a continuous bijection compact → T2, hence a homeomorphism; inverse, then normalize by
+  `s g * (s 1)⁻¹` (no topological-group structure on `G` is needed). Two private helper lemmas
+  (`exists_openSubgroup_inf_eq_one`, `exists_isClosed_transversal`) keep every proof under 40 lines.
+  Imports added: Mathlib.Topology.Algebra.OpenSubgroup, Mathlib.Topology.Separation.Profinite,
+  Mathlib.Topology.Homeomorph.Lemmas. Seamcheck: the main theorem passes at .implicit; the two helpers fail only on
+  Mathlib-convention constants (Set.diff/Set.Subset/Set.singleton; Function.Bijective/Injective/Surjective, Set.image2).
+
+  Lessons:
+  - next time, for "continuous section of a finite-fibre map of profinite spaces", skip covering-map theory: build a
+    closed transversal from an open subgroup avoiding the kernel and apply `Continuous.homeoOfEquivCompactToT2`.
+  - next time, the simps lemma of `Continuous.homeoOfEquivCompactToT2` is `Continuous.toEquiv_homeoOfEquivCompactToT2`
+    (not `_toEquiv` suffix); obtain the homeomorph with `⟨_, that lemma⟩` so later coercion facts are `rw`s, not seams.
+  - watch for `rw [he]` with `he : e = …` when `e` also occurs inside other terms of the goal (it rewrites all of
+    them); use `conv_rhs => rw [he]`.

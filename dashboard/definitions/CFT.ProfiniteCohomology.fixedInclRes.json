@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.fixedInclRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/RestrictionLimit.lean, with a comment saying why it is a wrapper",
+   "outcome": "works: the definition is `Rep.ofHom ⟨Submodule.inclusion invariants_le_res, _⟩` (same shape as the tagged `fixedIncl`), equivariance a Prop side goal; it hides no choice, limit or proof-relevant construction. After the tag it left the load-bearing set of coeffTraceRes_comp_fixedInclRes; left the needs of layerRes_comp_canonicalInf / layerRes_eq_res_layerImage.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams.json CFT.ProfiniteCohomology.{RestrictionLimit,Tate,TateDeltaDeflationNegOne,TateNegOneResNaturality,TateShapiroCompleteStandardPresentationDegOne} + scripts/port_gate_check.py seams: hidden ours 17 -> 0 after the tags; lake build of the five modules green"
+  }
+ ],
+ "reason": "transparent wrapper: `Rep.ofHom ⟨Submodule.inclusion invariants_le_res, _⟩` (same shape as the tagged `fixedIncl`), equivariance a Prop side goal",
+ "task": "port-profinitecohomology-l05-2",
+ "date": "2026-09-30"
+}

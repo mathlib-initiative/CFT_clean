@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.restrictionQuotientMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/RestrictionLimit.lean, with a comment saying why it is a wrapper",
+   "outcome": "works: the definition is a `QuotientGroup.map (U.subgroupOf H) U H.subtype le_rfl` literal; it hides no choice, limit or proof-relevant construction. After the tag it left the load-bearing set of restrictionQuotientMap_comp_mk', restrictionQuotientMap_range, restrictionQuotientMap_injective, restrictionQuotientMap_comp_infl.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams.json CFT.ProfiniteCohomology.{RestrictionLimit,Tate,TateDeltaDeflationNegOne,TateNegOneResNaturality,TateShapiroCompleteStandardPresentationDegOne} + scripts/port_gate_check.py seams: hidden ours 17 -> 0 after the tags; lake build of the five modules green"
+  },
+  {
+   "fix": "proof argument `le_rfl` ascribed `(show U.subgroupOf H ≤ U.comap H.subtype from le_rfl)` (review round 2)",
+   "outcome": "works: the bare `le_rfl` had type `U.subgroupOf H ≤ U.subgroupOf H`, so the body was ill-typed at `.implicit` and `rw [QuotientGroup.map_mk]` failed on consumers (coeffTraceRes `htgt`); with the ascription `simp [restrictionQuotientMap]` closes it",
+   "evidence": "lake env lean CFT/ProfiniteCohomology/RestrictionLimit.lean (clean); bash scripts/port-gate.sh -> GATE PASS"
+  }
+ ],
+ "reason": "transparent wrapper: a `QuotientGroup.map (U.subgroupOf H) U H.subtype _` literal (proof argument ascribed to its expected type)",
+ "task": "port-profinitecohomology-l05-2",
+ "date": "2026-09-30"
+}

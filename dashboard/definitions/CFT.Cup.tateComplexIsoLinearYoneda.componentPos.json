@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.tateComplexIsoLinearYoneda.componentPos",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/TateComparison.lean",
+   "outcome": "seams on this definition cleared; full `lake build` green (Build completed successfully)",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.TateComparison: before tagging, the failing theorems tateComplexIsoLinearYoneda.componentPos_comm, comm_seam listed `CFT.Cup.tateComplexIsoLinearYoneda.componentPos` in `needs`; after tagging no failing theorem of the module has a CFT.* definition in its residual"
+  }
+ ],
+ "reason": "Load-bearing for tateComplexIsoLinearYoneda.componentPos_comm, comm_seam. Body: `(HomologicalComplex.eval _ _ n).mapIso (inhomogeneousCochainsStandardIso A)` — functor image of a known iso.",
+ "wrapper": "functor mapIso relabel",
+ "task": "port-cup-l03-1",
+ "date": "2026-10-01"
+}

@@ -138,8 +138,10 @@ theorem inhomogeneousCochainsStandardIso_hom_f_zero (A : Rep k G)
     HomologicalComplex.Hom.isoOfComponents_hom_f]
   simp only [Iso.symm_hom, LinearEquiv.toModuleIso_inv]
   simp only [Rep.diagonalHomEquiv, LinearEquiv.trans_symm, LinearEquiv.trans_apply]
-  erw [Linear.homCongr_symm_apply, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
-    Linear.homCongr_apply]
+  rw [Linear.homCongr_symm_apply, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom]
+  -- `erw` kept: plain `rw` cannot find `(homCongr _ _ _) _` — its carrier is
+  -- `eval.obj barComplex ⟶ A`, only default-defeq to `(linearYonedaObj …).X 0` (upstream).
+  erw [Linear.homCongr_apply]
   simp only [Iso.refl_hom, Iso.refl_inv, Category.comp_id, Functor.mapIso_inv,
     HomologicalComplex.eval_map]
   rw [Rep.barComplex.isoStandardComplex]
@@ -169,9 +171,12 @@ theorem inhomogeneousCochainsStandardIso_hom_f (A : Rep k G) (n : ℕ)
   simp only [groupCohomology.inhomogeneousCochainsIso, linearYonedaBarStandardIso,
     HomologicalComplex.Hom.isoOfComponents_hom_f]
   simp only [Iso.symm_hom, LinearEquiv.toModuleIso_inv]
-  erw [LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom, Linear.homCongr_apply]
+  rw [LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom]
+  -- `erw` kept: plain `rw` cannot find `(homCongr _ _ _) _` — its carrier is
+  -- `eval.obj barComplex ⟶ A`, only default-defeq to `(linearYonedaObj …).X n` (upstream).
+  erw [Linear.homCongr_apply]
   simp only [Iso.refl_hom, Category.comp_id, Functor.mapIso_inv, HomologicalComplex.eval_map]
-  erw [ModuleCat.hom_ofHom]
+  rw [ModuleCat.hom_ofHom]
   rfl
 
 -- Coefficient naturality of the free-module lift equivalence is provided by the
@@ -273,6 +278,34 @@ lemma tateComplexIsoLinearYoneda.componentNegEquiv_eq (A : Rep k G) (m : ℕ)
     Linear.homCongr_symm_apply, Iso.refl_inv, Category.comp_id]
 
 open scoped Classical in
+/-- **Common tail of the first-slot value bridges.**  If `v` is sent by the self-duality
+`dualStandardComplex_xIso.hom` to the permutation-basis single `single u 1`, then
+`componentNegEquiv A n (reduce A n x)` takes the value `ρ(u 0) (x (partialProd …))` on `v`.
+Both `componentNegEquiv_reduce_termIso_inv_single` and `…_dsx_inv_single` are this lemma
+applied to their own element-level cancellation `key` (extracted per PORT_STANDARD.md rule 7:
+the two proofs shared this 15-line tail verbatim). -/
+lemma tateComplexIsoLinearYoneda.componentNegEquiv_reduce_apply_of_xIso_hom
+    (A : Rep k G) (n : ℕ)
+    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G)) (u : Fin (n + 1) → G)
+    (v : (CFT.Foundations.dualStandardComplex k G).X n)
+    (hv : (CFT.Foundations.dualStandardComplex_xIso k G n).hom.hom v
+      = MonoidAlgebra.single u 1) :
+    (Rep.Hom.hom (tateComplexIsoLinearYoneda.componentNegEquiv A n
+          (CFT.Foundations.reduce A n x))) v
+      = A.ρ (u 0) ((x : (Fin (n + 1) → G) → A)
+          (Fin.partialProd (fun i : Fin n => (u i.castSucc)⁻¹ * u i.succ))) := by
+  classical
+  rw [tateComplexIsoLinearYoneda.componentNegEquiv_eq, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply, hv, CFT.Foundations.diagonalHomEquiv_symm_apply]
+  -- Identify `linearEquivFunOnFinite (reduce A n x)` on the tuple with `x ∘ partialProd`.
+  congr 1
+  rw [Finsupp.linearEquivFunOnFinite_apply, CFT.Foundations.reduce_apply_single_sum,
+    Finsupp.coe_finsetSum, Finset.sum_apply]
+  simp only [Finsupp.single_apply]
+  rw [Finset.sum_ite_eq']
+  simp
+
+open scoped Classical in
 /-- **First-slot negative-degree value bridge.**  The value of the negative-degree
 dualisation map `componentNegEquiv A n (reduce A n x)` on a `termIso (Int.negSucc n)`
 permutation-basis single `single u 1` is the `ρ`-twisted evaluation of the
@@ -303,12 +336,6 @@ lemma tateComplexIsoLinearYoneda.componentNegEquiv_reduce_termIso_inv_single
         ((Rep.Hom.hom (termIso k G (Int.negSucc n)).inv) (MonoidAlgebra.single u 1))
       = A.ρ (u 0) ((x : (Fin (n + 1) → G) → A)
           (Fin.partialProd (fun i : Fin n => (u i.castSucc)⁻¹ * u i.succ))) := by
-  classical
-  rw [tateComplexIsoLinearYoneda.componentNegEquiv_eq]
-  set symmF :=
-    (Rep.diagonalHomEquiv k G n A).symm
-      (Finsupp.linearEquivFunOnFinite k A (Fin n → G) (CFT.Foundations.reduce A n x))
-    with hsymmF
   -- `dualStandardComplex_xIso.hom` cancels `termIso.inv` at the morphism level.
   have hmor : (termIso k G (Int.negSucc n)).inv ≫
         (CFT.Foundations.dualStandardComplex_xIso k G n).hom
@@ -328,23 +355,7 @@ lemma tateComplexIsoLinearYoneda.componentNegEquiv_reduce_termIso_inv_single
     have h := congrArg (fun m => (Rep.Hom.hom m) (MonoidAlgebra.single u 1)) hmor
     simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at h
     exact h
-  -- Bridge the composite application `(dualStd.hom ≫ symmF).hom v` to
-  -- `symmF.hom (dualStd.hom.hom v)` by `rfl` (structural `Rep.hom_comp`; the
-  -- inner `dualStd.hom.hom v` juxtaposition is the cheap `key`-style defeq only).
-  have hbridge :
-      (Rep.Hom.hom ((CFT.Foundations.dualStandardComplex_xIso k G n).hom ≫ symmF))
-          ((Rep.Hom.hom (termIso k G (Int.negSucc n)).inv) (MonoidAlgebra.single u 1))
-        = (Rep.Hom.hom symmF)
-          ((CFT.Foundations.dualStandardComplex_xIso k G n).hom.hom
-            ((Rep.Hom.hom (termIso k G (Int.negSucc n)).inv) (MonoidAlgebra.single u 1))) := rfl
-  rw [hbridge, key, hsymmF, CFT.Foundations.diagonalHomEquiv_symm_apply]
-  -- Identify `linearEquivFunOnFinite (reduce A n x)` on the tuple with `x ∘ partialProd`.
-  congr 1
-  rw [Finsupp.linearEquivFunOnFinite_apply, CFT.Foundations.reduce_apply_single_sum,
-    Finsupp.coe_finsetSum, Finset.sum_apply]
-  simp only [Finsupp.single_apply]
-  rw [Finset.sum_ite_eq']
-  simp
+  exact tateComplexIsoLinearYoneda.componentNegEquiv_reduce_apply_of_xIso_hom A n x u _ key
 
 open scoped Classical in
 /-- **Native first-slot value on the `dualStandardComplex_xIso` single.**  The
@@ -369,38 +380,17 @@ lemma tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single
           (MonoidAlgebra.single u 1))
       = A.ρ (u 0) ((x : (Fin (n + 1) → G) → A)
           (Fin.partialProd (fun i : Fin n => (u i.castSucc)⁻¹ * u i.succ))) := by
-  classical
-  rw [tateComplexIsoLinearYoneda.componentNegEquiv_eq]
-  set symmF :=
-    (Rep.diagonalHomEquiv k G n A).symm
-      (Finsupp.linearEquivFunOnFinite k A (Fin n → G) (CFT.Foundations.reduce A n x))
-    with hsymmF
   -- Element-level cancellation: `dualStandardComplex_xIso.hom` undoes its own `.inv`
-  -- on the basis single — the native analogue of `key`, straight from `inv_hom_id`.
+  -- on the basis single, straight from `inv_hom_id`.
   have key : (CFT.Foundations.dualStandardComplex_xIso k G n).hom.hom
         ((Rep.Hom.hom (CFT.Foundations.dualStandardComplex_xIso k G n).inv)
           (MonoidAlgebra.single u 1))
       = MonoidAlgebra.single u 1 := by
     have h := congrArg (fun m => (Rep.Hom.hom m) (MonoidAlgebra.single u 1))
       (CFT.Foundations.dualStandardComplex_xIso k G n).inv_hom_id
-    simp only [Rep.hom_comp, Rep.hom_id, Representation.IntertwiningMap.comp_apply,
-      Representation.IntertwiningMap.id_apply] at h
+    simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at h
     exact h
-  have hbridge :
-      (Rep.Hom.hom ((CFT.Foundations.dualStandardComplex_xIso k G n).hom ≫ symmF))
-          ((Rep.Hom.hom (CFT.Foundations.dualStandardComplex_xIso k G n).inv)
-            (MonoidAlgebra.single u 1))
-        = (Rep.Hom.hom symmF)
-          ((CFT.Foundations.dualStandardComplex_xIso k G n).hom.hom
-            ((Rep.Hom.hom (CFT.Foundations.dualStandardComplex_xIso k G n).inv)
-              (MonoidAlgebra.single u 1))) := rfl
-  rw [hbridge, key, hsymmF, CFT.Foundations.diagonalHomEquiv_symm_apply]
-  congr 1
-  rw [Finsupp.linearEquivFunOnFinite_apply, CFT.Foundations.reduce_apply_single_sum,
-    Finsupp.coe_finsetSum, Finset.sum_apply]
-  simp only [Finsupp.single_apply]
-  rw [Finset.sum_ite_eq']
-  simp
+  exact tateComplexIsoLinearYoneda.componentNegEquiv_reduce_apply_of_xIso_hom A n x u _ key
 
 omit [Finite G] in
 /-- Underlying-map description of `MonoidalClosed.pre i` in `Rep k G`:
@@ -462,6 +452,17 @@ this lowest-degree instance of the insertion↔inhomogeneous-chains transpose is
 not covered by `CFT.ProfiniteCohomology.truncHomTermIso_comm` and is proved
 directly (`negD 1` inserts at the two positions `p = 0, 1`, matching the
 first-face and single `Fin.contractNth` deletion terms of `d A 0`). -/
+-- Long proof (≈88 tactic lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Yes: this is the degree-0 base case that the general transpose
+--   machinery (`truncHomTermIso_comm`, degrees ≥ 1) does not cover, so it is a direct
+--   computation: evaluate both sides on generators `single w 1` (8 lines), name the two insertion
+--   positions `p = 0, 1` (`hval*`/`hfun*`, 16 lines), reduce by `k`-linearity to `c = single g a`
+--   (8 lines), and select the unique surviving term of each `∑ τ ∈ G` (`S1`/`S2`, 24 lines).
+-- * A general lemma to extract, or a construction to fix? The only repeated shape is `S1`/`S2`,
+--   but they select through different translations (`x⁻¹ * w 0` vs `(w 0)⁻¹ * x`) under
+--   different outer maps, so a common lemma would take as many lines to instantiate as it saves.
+--   No construction is at fault: `negD`/`negDiff` are tagged transparent wrappers.
+-- * Suboptimal or circular? No; nothing used here depends on the degree ≥ 1 kernel below.
 lemma tateComplexIsoLinearYoneda.componentNegEquiv_transposeComm_zero (A : Rep k G)
     (c : (Fin 1 → G) →₀ A) :
     CFT.ProfiniteCohomology.negDiff (k := k) (G := G) 1 ≫
@@ -667,6 +668,15 @@ On the Tate complex the differential `d (-1) 0` is the Tate norm `Rep.tateNorm`
 `completeStandardComplex.d_zero_negOne_eq`), again the norm `N_G`.  This is the
 seam square consumed by the assembly task `cup-12-2-1-1-1-4`. -/
 -- blueprint.tex cup:tate (norm seam: `d (-1) 0` matches on both complexes)
+-- Long proof (≈53 tactic lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Mostly: the square is `N_G` on both sides, but each side reaches it
+--   through its own carrier — `(tateComplex A).X (-1)` (the evaluated Tate norm `htn`, 8 lines)
+--   and `(standardComplex k G).X 0` (ext on generators, then reindex `g ↦ g * c 0`, 25 lines).
+-- * A general lemma to extract, or a construction to fix? The seam-side input is already the
+--   extracted `completeSeam_comp_dualXIso_eq_norm`; the remaining `change`s are forced by Mathlib's
+--   `tateComplex`/`linearYonedaObj` carriers (upstream, not ours — seamcheck residual has no
+--   `CFT.*` definition after tagging `completeStandardComplexConnectData`).
+-- * Suboptimal or circular? No: the degree-0 value lemmas it uses are proved independently above.
 theorem tateComplexIsoLinearYoneda.comm_seam (A : Rep k G) :
     (tateComplexIsoLinearYoneda.componentNeg A 0).hom ≫
         ((CFT.Foundations.completeStandardResolution k G).complex.linearYonedaObj k A).d

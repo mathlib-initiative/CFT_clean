@@ -151,6 +151,18 @@ theorem resFixedRepLinearEquiv_apply_val (hVW : V ≤ W)
   rfl
 
 omit [IsTopologicalGroup G] in
+/-- `resFixedRepLinearEquiv x` is `x`'s underlying vector with the transported membership proof:
+the form in which consumers rewrite it, so that no proof step has to unfold the equivalence
+(only proof irrelevance is used downstream). -/
+theorem resFixedRepLinearEquiv_eq_mk (hVW : V ≤ W)
+    (x : (Rep.quotientToInvariants (Rep.res (W : Subgroup G).subtype C)
+        ((V : Subgroup G).subgroupOf (W : Subgroup G))).V) :
+    resFixedRepLinearEquiv C W V hVW x =
+      ⟨x.1, resFixedRepLinearEquiv_apply_val C W V hVW x ▸
+        (resFixedRepLinearEquiv C W V hVW x).2⟩ :=
+  Subtype.ext (resFixedRepLinearEquiv_apply_val C W V hVW x)
+
+omit [IsTopologicalGroup G] in
 /-- The inverse carrier map of `resFixedRepLinearEquiv` is the identity on underlying
 `C`-vectors (`Subtype.val`-compatibility into `|C|`). -/
 @[simp]
@@ -217,7 +229,8 @@ theorem resFixedRepLinearEquiv_layerNormTransition (hVW : V ≤ W) (hUW : U ≤ 
           (resOpenNormalSubgroup_mono W hVW hUW hVU) a)
       = layerNormTransition (A := C) hVU (resFixedRepLinearEquiv C W V hVW a) := by
   apply Subtype.ext
-  rw [resFixedRepLinearEquiv_apply_val, layerNormTransition_coe, layerNormTransition_coe]
+  rw [resFixedRepLinearEquiv_apply_val, layerNormTransition_coe, layerNormTransition_coe,
+    resFixedRepLinearEquiv_eq_mk]
   -- Expand both `Representation.norm`s to finite sums of residual actions, and push
   -- `Subtype.val` through the sum; then match summands along `resDeckEquiv`.
   simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply,

@@ -71,6 +71,41 @@
   "date": "2026-09-30",
   "evidence": ".lake/seams1.json"
  },
+ "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.CompleteResolution.homologyIsoOp",
+   "CFT.Foundations.CompleteResolution.homotopyEquiv"
+  ],
+  "note": "Statement-level `(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` seam of `CompleteResolution.homologyIsoOp`, reached through `modifiedHomologyZeroIsoCompleteRestrictedHomNegOne`: without the `.types` opt-out the final `rw [hSiso, Iso.trans_inv, …] at hcoset` fails (`Tactic rewrite failed: Did not find an occurrence of the pattern`, line 116, measured by deleting the marker and rebuilding). Both load-bearing definitions already carry `difficult` verdicts (dashboard/definitions/CFT.Foundations.CompleteResolution.homologyIsoOp.json, …homotopyEquiv.json: a `.choose` selection, not a wrapper), so no budget is spent again. Measured with a copy of seamcheck that does not skip names containing `_eq_` (the shipped tool treats this theorem name as internal and never checks it).",
+  "task": "port-profinitecohomology-l03-3",
+  "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.TateNormSnakeInputHom::backward.isDefEq.respectTransparency=false::tateComplex_homologyπ_zero_eq": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "Submodule.Quotient.equiv",
+   "LinearEquiv.ofEq",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
+  ],
+  "note": "seamcheck: load-bearing set is Mathlib-only (`(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0`, and the ModuleCat left-homology quotient presentation); `hidden_needs_ours = 0`. The marker is load-bearing for elaboration: removing it breaks `rw [HomologicalComplex.π_homologyIsoSc'_hom_assoc, …]` (line 100, `Did not find an occurrence of the pattern`).",
+  "task": "port-profinitecohomology-l03-3",
+  "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.TateNormSnakeInputHom::backward.isDefEq.respectTransparency=false::tateNormSnake_comm₂₃_seam": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "seamcheck: load-bearing set is Mathlib-only (`(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0`). Marker is load-bearing: without it `rw [tateComplex_homologyπ_zero_eq, …]` fails (`Did not find an occurrence of the pattern`).",
+  "task": "port-profinitecohomology-l03-3",
+  "date": "2026-10-02"
+ },
  "_comment": "Curated analysis per set_option/sorry occurrence, keyed by module::option=value::decl. generate.py joins these onto the live scan; keys with no matching occurrence are reported as resolved.",
  "updated": "2026-08-25",
  "critic_notes": "Overall quality is high: reasons are specific and mechanism-level throughout (no boilerplate found worth rewriting — spot-checks of cited line numbers, measured-heartbeat comments, def sites (e.g. completeStandardHomComplex at CompleteResolutionTateBridge.lean:646 with no DecidableEq binder, ChangeOfGroup's resInfCoeffIso rfl at line 617, ChangeCompat's fails-at-200000/passes-at-300000 comment) all checked out), every sampled depends_on list is a subset of the module's recomputed upstream_debt, added_by_bump attribution matches the cause taxonomy in every sampled case, and the ledger's 'ExtResolutionComparison probably genuine' verdict is correctly respected. The two defects corrected: (1) mis-assigned monoidalgebra-refactor on Tate.lean and HomologyGroupIso.lean, which have zero MonoidAlgebra tokens at HEAD and at baseline bc6ec4e; (2) a systematic policy contradiction on scoped flags shadowed by a bump file-level flag — Tate/Deflation/DimensionShift/InflationRestriction scoped entries said 'delete now (no-op)' while their own file-level annotations rely on those scoped copies as the survivor/attribution map — harmonized to the dominant keep-the-narrowing policy (20 entries). RestrictedFree's fix referenced a sibling maxHeartbeats that no longer exists (the ledger's priority-1 droppable heartbeats in RestrictedFree and DiagonalHomEquivComp are already gone from the tree). No expected key is unannotated — the merged set covers all 309 scan keys — but the scanner itself misses 8 real occurrences, so 8 keys are missing from scan AND annotations: NegativeStandardComplex.lean:13 and TateCohomologyZero.lean:15 (both original-19 file-level respectTransparency flags, the latter blast 39; skipped because '/-' embedded in a '--' line comment ('-6-4/-10') permanently desyncs generate.py's block-comment counter), Deflation.lean:6164 maxHeartbeats=400000 on tateδ_comp_deflation_negTwo (same counter bug via '-2/-1'), Shapiro.lean:1134/1186/1327 maxHeartbeats=400000 on tateCor_tateSh_eq_succ_of / tateCor_tateSh_eq_pred_aux / sh_zero (SET_OPTION_RE rejects trailing '-- comment' after 'in'), and CompleteResolutionTateBridgeCoind.lean:389-390 tactic-level 'set_option ... in rw [...]' (regex rejects trailing tactic text; would be keys ::rw::2 and ::rw::3). generate.py's scanner needs those two parsing fixes before the dashboard can claim full coverage.",

@@ -304,7 +304,6 @@ composed with the coefficient iso, so its degree-`0` homology map splits
 degree-`0` map at `coind B` followed by `resCoindHomologyZeroIso`; apply the
 standard-bridge result `tateCohomologyZeroIso_inv_comp_homologyMap` at `coind B`. -/
 omit [Finite ↥H] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` module presentation of the coinduced Hom bridge (sub-step (b))** — see above. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11), foundations:restr-complete (Lemma 1.19)
 theorem tateCohomologyZeroIso_inv_comp_homologyMap_coind :
@@ -525,7 +524,6 @@ version since `standardHomEvalZeroIso` is an isomorphism. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11)
 theorem completeStandardHomScZeroIso_inv_τ₂ :
     (completeStandardHomScZeroIso C).inv.τ₂ = (standardHomEvalZeroIso C).inv := by
-  set_option backward.isDefEq.respectTransparency false in
   have key : (completeStandardHomScZeroIso C).hom.τ₂ ≫ (completeStandardHomScZeroIso C).inv.τ₂
       = 𝟙 _ := by
     rw [← ShortComplex.comp_τ₂, Iso.hom_inv_id]; rfl

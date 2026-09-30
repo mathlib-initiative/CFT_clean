@@ -96,6 +96,12 @@ noncomputable def tateCohomologyIsoGroupCohomology (A : Rep k G) (n : ℕ) [NeZe
     tateCohomology A (n : ℤ) ≅ groupCohomology A n :=
   (TateCohomology.isoGroupCohomology n).app A
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): the `.app A` of Mathlib's natural isomorphism
+-- `TateCohomology.isoGroupCohomology n`.  Tagging it removes the transparency seam of
+-- `CFT.Foundations.TateGroupIso.tateCohomologyIsoGroupCohomology_eq`; see
+-- `dashboard/definitions/CFT.Foundations.tateCohomologyIsoGroupCohomology.json`.
+attribute [implicit_reducible] tateCohomologyIsoGroupCohomology
+
 /-- For `n ≥ 1` the `(-n-1)`-th Tate cohomology agrees with group homology:
 `Ĥ⁻ⁿ⁻¹(G, A) ≅ Hₙ(G, A)`. Wrapper over `TateCohomology.isoGroupHomology`,
 evaluated at `A`.

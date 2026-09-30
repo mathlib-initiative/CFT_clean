@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.relabelTate",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] relabelTate` right after the definition in CFT/Foundations/TateGroupIso.lean (transparent wrapper: `CochainComplex.ConnectData.map _ _ (relabelChains e B) (relabelCochains e B) h` — the `ConnectData.map` assembly of the two known chain maps; the tactic block only discharges the norm-seam compatibility side goal `h`.)",
+   "outcome": "Tagged and landed; the tree stays green and the definition leaves every load-bearing `needs` set in the module. Seams it was load-bearing for: relabelTate_f_isIso, relabelTate_refl, relabelTate_naturality, tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology/isoGroupHomology.",
+   "evidence": "Landed in CFT/Foundations/TateGroupIso.lean as a separate `attribute [implicit_reducible] <name>` command right after the definition (declaration text byte-identical for sigdiff). Full tree green: `lake build` -> `Build completed successfully (3552 jobs)` (.lake/worker-build2.log, 0 errors). Seamcheck of CFT.Foundations.TateGroupIso before the six tags (.lake/seams.json): `hidden_needs_ours 9`, declared ours 5; after (.lake/seams2.json): `hidden_needs_ours 0`, declared ours 1 (only `tateCohomologyIsoGroupCohomology_eq`, which needs `CFT.Foundations.tateCohomologyIsoGroupCohomology` from CFT/Foundations/Tate.lean). The definition appears in 0 load-bearing `needs` sets afterwards."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): `CochainComplex.ConnectData.map _ _ (relabelChains e B) (relabelCochains e B) h` — the `ConnectData.map` assembly of the two known chain maps; the tactic block only discharges the norm-seam compatibility side goal `h`. Tagging it is the fix; no proof had to change.",
+ "wrapper": "`CochainComplex.ConnectData.map _ _ (relabelChains e B) (relabelCochains e B) h` — the `ConnectData.map` assembly of the two known chain maps; the tactic block only discharges the norm-seam compatibility side goal `h`.",
+ "task": "port-foundations-tag-pass-1-1-2",
+ "date": "2026-10-01"
+}

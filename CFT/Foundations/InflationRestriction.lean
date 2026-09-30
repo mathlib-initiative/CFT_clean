@@ -2626,9 +2626,6 @@ theorem shiftUp_hvanish_of (n : ℕ)
     (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
       i (i + 1) rfl) hiso)
 
--- Declared seam (dashboard/annotations.json, cause `construction`): the res/δ square's
--- `change` step needs `CFT.Foundations.shiftUpShortComplex` to unfold.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Restriction/δ dimension-shift square, `ShortComplex`-morphism form.** The
 corestricted restriction commutes with the connecting isos: the `G`-level
 dimension-shift `groupCohomology.δ` (degree `m+1 → m+2`) followed by `resToInvariantsHigher`
@@ -2651,9 +2648,6 @@ theorem resToInvariantsHigher_dimShift_square (m : ℕ) :
   rw [← conjInvariantsDimShiftEquiv_resToInvariantsHigher A H (m + 1) (by omega) y,
     LinearEquiv.symm_apply_apply]
 
--- Declared seam (dashboard/annotations.json, cause `construction`): the tg/δ square's
--- `change` steps need `CFT.Foundations.shiftUpShortComplex` to unfold.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Transgression dimension-shift square, `ShortComplex`-morphism form.** The
 degree-`(m+2)` transgression for `A` factors, through the connecting isos, as the
 degree-`(m+1)` transgression for `shiftUp A`: precomposing with
@@ -3133,9 +3127,6 @@ lemma inf_invSESa_δ (A : Rep k G) (H : Subgroup G) [H.Normal] (n : ℕ) :
         (quotientToInvariants_lift_naturality H (shiftUpShortComplex A).g))
     n (n + 1) rfl).symm
 
--- Declared seam (dashboard/annotations.json, cause `construction`): this proof needs
--- `CFT.Foundations.conjEndo` to unfold.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` `G/H`-equivariance of the `H⁰(H, -) ≅ (-)ᴴ` identification.**
 
 For `X : Rep k G`, the natural isomorphism `resH0NatIso` identifies
@@ -3989,6 +3980,11 @@ lemma kerInfShiftKerCompπ_codomain (A : Rep k G) (H : Subgroup G) [H.Normal] (m
     kernel (inf (shiftUp A) H (m + 1))
       = (kerInflationFunctor H (m + 1)).obj (shiftUp A) := rfl
 
+-- Declared seam (dashboard/annotations.json, cause `upstream`): elaborating the `cancel_mono`
+-- rewrite and the closing `kernel.condition` needs Mathlib's `kernel` /
+-- `HomologicalComplex.HomologySequence.snakeInput` / `groupCohomology` to unfold; no `CFT.*`
+-- definition is load-bearing any more (`CFT.Foundations.shiftUpShortComplex` is
+-- `@[implicit_reducible]`).
 set_option backward.isDefEq.respectTransparency false in
 /-- The composite `kerInfShiftKerCompMono ≫ kerInfShiftKerCompπ = 0`. -/
 lemma kerInfShiftKerComp_comp_zero (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
@@ -4411,6 +4407,10 @@ noncomputable def kerInfShiftKeyRHSNatTrans (H : Subgroup G) [H.Normal] (m : ℕ
       = kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)
         ≫ groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl := rfl
 
+-- Declared seam (dashboard/annotations.json, cause `upstream`): the `change` to the componentwise
+-- identity unfolds Mathlib's `groupCohomology.functor` / `cochainsFunctor` /
+-- `HomologicalComplex.homologyFunctor`; the `CFT.*` wrappers (`shiftUpFunctor`,
+-- `shiftUpShortComplex`) are `@[implicit_reducible]`.
 set_option backward.isDefEq.respectTransparency false in
 /-- **The compatibility square of the dimension-shift reduction, natural in `A`.**
 
@@ -4705,6 +4705,9 @@ lemma kerInfShiftCompFunctor_map_comp_ι (H : Subgroup G) [H.Normal] (m : ℕ)
         ≫ (invSESbX₁Functor (k := k) H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ :=
   kernel.lift_ι _ _ _
 
+-- Declared seam (dashboard/annotations.json, cause `upstream`): the `slice_lhs`/`kernel.lift_ι`
+-- peeling is elaborated against Mathlib's `kernel` / `SnakeInput.L₂'` / `groupCohomology`
+-- spellings; no `CFT.*` definition is load-bearing any more.
 set_option backward.isDefEq.respectTransparency false in
 /-- The forward map of `kerInflationShiftIso`, postcomposed with the kernel
 inclusion of the RHS composite and then with the `(a)`-connecting iso

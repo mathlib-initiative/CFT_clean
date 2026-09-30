@@ -60,3 +60,18 @@ notes: |
   Filed 2026-09-30 by port-foundations-tag-pass-2. The tags themselves are known-good; the cost of
   this task is the rule-1 cleanup of four large Foundations modules (InflationRestriction is ~4.7k
   lines) and the 12 unbaselined seams of TateChangeOfGroup.
+
+  2026-10-01 (port-foundations-tag-pass-1-1-2): the **TateGroupIso.lean half of this task is
+  already done** — do not redo it. That contribution converted the file-level
+  `attribute [local instance] Fintype.ofFinite` (line 43) into the named
+  `private noncomputable local instance instFintypeOfFiniteLocal` idiom and landed six
+  `attribute [implicit_reducible]` tags in the file: `resSymmResHom` and
+  `tateCohomologyIsoOfCompatiblePair` (the two of this task's table), plus `relabelTateIso`,
+  `tateComplexIsoOfCompatiblePair` (port-foundations-tag-pass-1), `relabelChains`,
+  `relabelCochains`, `relabelTate` and `relabelH0`. All eight verdict files in
+  `dashboard/definitions/` now read `tagged`; the module's `dashboard/seam-baseline.json` entry
+  was deleted because seamcheck finds 0 hidden `ours` and only one declared `ours` seam there
+  (`tateCohomologyIsoGroupCohomology_eq`, which needs `CFT.Foundations.tateCohomologyIsoGroupCohomology`
+  from CFT/Foundations/Tate.lean). So this task's remaining scope is
+  CompleteStandardComplexGroupIso.lean, InflationRestriction.lean and TateChangeOfGroup.lean
+  (4 tags) — rebase before starting, the TateGroupIso rows of the table are obsolete.

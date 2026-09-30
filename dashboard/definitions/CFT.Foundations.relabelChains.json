@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.relabelChains",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] relabelChains` right after the definition in CFT/Foundations/TateGroupIso.lean (transparent wrapper: `groupHomology.chainsMap e.symm.toMonoidHom (resSymmResHom e B)` — `chainsMap` of the group relabeling and the known coefficient morphism `resSymmResHom e B`.)",
+   "outcome": "Tagged and landed; the tree stays green and the definition leaves every load-bearing `needs` set in the module. Seams it was load-bearing for: relabelChains_f_isIso, relabelChains_refl, relabelChains_comp, relabelTate_naturality, tateCohomologyIsoOfCompatiblePair_trans.",
+   "evidence": "Landed in CFT/Foundations/TateGroupIso.lean as a separate `attribute [implicit_reducible] <name>` command right after the definition (declaration text byte-identical for sigdiff). Full tree green: `lake build` -> `Build completed successfully (3552 jobs)` (.lake/worker-build2.log, 0 errors). Seamcheck of CFT.Foundations.TateGroupIso before the six tags (.lake/seams.json): `hidden_needs_ours 9`, declared ours 5; after (.lake/seams2.json): `hidden_needs_ours 0`, declared ours 1 (only `tateCohomologyIsoGroupCohomology_eq`, which needs `CFT.Foundations.tateCohomologyIsoGroupCohomology` from CFT/Foundations/Tate.lean). The definition appears in 0 load-bearing `needs` sets afterwards."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): `groupHomology.chainsMap e.symm.toMonoidHom (resSymmResHom e B)` — `chainsMap` of the group relabeling and the known coefficient morphism `resSymmResHom e B`. Tagging it is the fix; no proof had to change.",
+ "wrapper": "`groupHomology.chainsMap e.symm.toMonoidHom (resSymmResHom e B)` — `chainsMap` of the group relabeling and the known coefficient morphism `resSymmResHom e B`.",
+ "task": "port-foundations-tag-pass-1-1-2",
+ "date": "2026-10-01"
+}

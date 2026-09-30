@@ -49,11 +49,9 @@ Everything downstream — the passage to `TotallyDisconnectedSpace` and to a
 -- blueprint.tex dual:topological-pairing (a)
 -/
 
+namespace CFT.ProfiniteCohomology.CompactBoundedExponent
+
 open Topology
-
-namespace CFT.ProfiniteCohomology
-
-namespace CompactBoundedExponent
 
 section Spectral
 
@@ -451,22 +449,31 @@ theorem exists_bump_mul_translate_eq_zero {M : Type*} [AddCommGroup M] [Topologi
     · simp [hfs hy']
   · simp [hfs hy]
 
-end CompactBoundedExponent
+end CFT.ProfiniteCohomology.CompactBoundedExponent
 
-open CompactBoundedExponent
-open scoped BoundedContinuousFunction
+/-!
+## Compact abelian groups of bounded exponent are totally disconnected
+
+The blueprint statements, deduced from the compact-operator
+lemma. -/
+
+open Topology
+
+namespace CFT.ProfiniteCohomology
 
 /-- **Deep content (blueprint.tex dual:topological-pairing (a)).** A compact
 Hausdorff abelian topological group of finite exponent has trivial identity
 component: `connectedComponent (0 : M) = {0}`.
 
-The blueprint argument goes through the divisibility of connected compact abelian
-groups (Hewitt–Ross, AHA I, Thm 24.25), which needs Pontryagin duality. We argue
-directly instead (see the module docstring): for `x₀ ≠ 0` in the identity component,
-the compact correlation operator `B` of a bump function separating `x₀` from `0` on
-`L²(M, Haar)` would have to be invariant under translation by `x₀`
-(`compact_comp_translate_eq_of_mem_connectedComponent`), which the bump forbids
-(`toLp_innerCLM_translate_ne`). -/
+The blueprint argument: the identity component `M⁰ = connectedComponent 0` is a
+connected compact abelian group killed by `n`; a connected compact abelian group
+is divisible (Hewitt–Ross, AHA I, Thm 24.25), so `n • ·` is surjective on `M⁰`,
+forcing `M⁰ = n • M⁰ = 0`. Divisibility needs Pontryagin duality, which Mathlib
+lacks, so we argue directly instead (see the module docstring): for `x₀ ≠ 0` in the
+identity component, the compact correlation operator `B` of a bump function
+separating `x₀` from `0` on `L²(M, Haar)` would have to be invariant under
+translation by `x₀` (`compact_comp_translate_eq_of_mem_connectedComponent`), which
+the bump forbids (`toLp_innerCLM_translate_ne`). -/
 theorem connectedComponent_zero_eq_of_compact_boundedExponent
     (M : Type) [AddCommGroup M] [TopologicalSpace M] [CompactSpace M]
     [T2Space M] [IsTopologicalAddGroup M] {n : ℕ} (hn : 0 < n)
@@ -476,9 +483,10 @@ theorem connectedComponent_zero_eq_of_compact_boundedExponent
   by_contra hne
   let _ : MeasurableSpace M := borel M
   have _ : BorelSpace M := ⟨rfl⟩
-  obtain ⟨φ, hφ0, hsupp⟩ := exists_bump_mul_translate_eq_zero hne
+  obtain ⟨φ, hφ0, hsupp⟩ := CompactBoundedExponent.exists_bump_mul_translate_eq_zero hne
   let F : C(M × M, ℝ) := φ.comp ⟨fun p => p.2 - p.1, by fun_prop⟩
-  let ψ : M → M →ᵇ ℝ := fun b => BoundedContinuousFunction.mkOfCompact (F.curry b)
+  let ψ : M → BoundedContinuousFunction M ℝ := fun b =>
+    BoundedContinuousFunction.mkOfCompact (F.curry b)
   have hψ : Continuous ψ :=
     (ContinuousMap.isometryEquivBoundedOfCompact M ℝ).continuous.comp F.curry.continuous
   have hψv : ∀ b y, ψ b y = φ (y - b) := fun _ _ => rfl
@@ -487,25 +495,28 @@ theorem connectedComponent_zero_eq_of_compact_boundedExponent
     rw [BoundedContinuousFunction.compContinuous_apply, ContinuousMap.coe_addLeft, hψv, hψv,
       show g + y - x = y - (x - g) by abel]
   let μ : MeasureTheory.Measure M := MeasureTheory.Measure.addHaar
-  obtain ⟨B₀, hB₀⟩ := exists_innerCLM (μ := μ) ψ hψ
+  obtain ⟨B₀, hB₀⟩ := CompactBoundedExponent.exists_innerCLM (μ := μ) ψ hψ
   have hBc : IsCompactOperator ((BoundedContinuousFunction.toLp (E := ℝ) 2 μ ℝ).comp B₀) := by
     rw [ContinuousLinearMap.coe_comp]
-    exact (isCompactOperator_innerCLM ψ hψ B₀ hB₀).clm_comp _
+    exact (CompactBoundedExponent.isCompactOperator_innerCLM ψ hψ B₀ hB₀).clm_comp _
   let T : M → MeasureTheory.Lp ℝ 2 μ →ₗᵢ[ℝ] MeasureTheory.Lp ℝ 2 μ := fun g =>
     MeasureTheory.Lp.compMeasurePreservingₗᵢ ℝ (fun x => g + x)
       (MeasureTheory.measurePreserving_add_left μ g)
-  have h1 : ∀ v, T 0 v = v := fun v => translate_zero v
-  have h2 : ∀ a b v, T a (T b v) = T (a + b) v := fun a b v => translate_add a b v
+  have h1 : ∀ v, T 0 v = v := fun v => CompactBoundedExponent.translate_zero v
+  have h2 : ∀ a b v, T a (T b v) = T (a + b) v := fun a b v =>
+    CompactBoundedExponent.translate_add a b v
   let B := (BoundedContinuousFunction.toLp (E := ℝ) 2 μ ℝ).comp B₀
-  have h3 : ∀ g v, T g (B v) = B (T g v) := fun g v => translate_innerCLM ψ hψt B₀ hB₀ g v
+  have h3 : ∀ g v, T g (B v) = B (T g v) := fun g v =>
+    CompactBoundedExponent.translate_innerCLM ψ hψt B₀ hB₀ g v
   have h4 : ∀ ε > 0, ∀ᶠ g in 𝓝 (0 : M), ∀ v, ‖T g (B v) - B v‖ ≤ ε * ‖v‖ :=
-    fun ε hε => translate_innerCLM_sub_le ψ hψ hψt B₀ hB₀ ε hε
-  have key := compact_comp_translate_eq_of_mem_connectedComponent T h1 h2 hn hexp B hBc h3 h4 hx₀
-    (BoundedContinuousFunction.toLp (E := ℝ) 2 μ ℝ (ψ 0))
+    fun ε hε => CompactBoundedExponent.translate_innerCLM_sub_le ψ hψ hψt B₀ hB₀ ε hε
+  have key := CompactBoundedExponent.compact_comp_translate_eq_of_mem_connectedComponent
+    T h1 h2 hn hexp B hBc h3 h4 hx₀ (BoundedContinuousFunction.toLp (E := ℝ) 2 μ ℝ (ψ 0))
   simp only [B, T, ContinuousLinearMap.comp_apply] at key
-  refine toLp_innerCLM_translate_ne ψ B₀ hB₀ (x₀ := x₀) (fun y => ?_) (fun h => ?_) key
+  refine CompactBoundedExponent.toLp_innerCLM_translate_ne ψ B₀ hB₀ (x₀ := x₀)
+    (fun y => ?_) (fun h => ?_) key
   · simp only [hψv, sub_zero, hsupp]
-  · have := congrArg (fun f : M →ᵇ ℝ => f 0) h
+  · have := congrArg (fun f : BoundedContinuousFunction M ℝ => f 0) h
     simp [hψv, hφ0] at this
 
 /-- A compact Hausdorff abelian topological group of finite exponent is totally

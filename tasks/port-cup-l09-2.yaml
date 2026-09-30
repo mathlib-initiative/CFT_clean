@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l09-2
 title: "Port 3 Cup module(s), import level 9, slab 5: TateCupCochainDefs, TateNegChainRepr, TateNegTwoChainRepr"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l01-1, port-cup-l03-1, port-cup-l08-1]
 summary: "Port 3 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 9).
+  2026-10-01 (port-cup-l09-2, session 1): all three modules ported, full build green, GATE PASS.
+  - Retired names: `CFT.Foundations.tateCohomology` -> Mathlib root `tateCohomology` (map row
+    `Foundations.tateCohomology`), in `tateCocycleClass` (TateCupCochainDefs).
+  - Rule 1: each file's `attribute [local instance] Fintype.ofFinite` replaced by a named
+    `noncomputable local instance fintypeOfFinite<Module> : Fintype G := Fintype.ofFinite G` after the
+    `variable` line (the CochainDescent/Diagonal idiom); all three need it (without it: `failed to
+    synthesize Fintype`).
+  - Warnings: `omit [DecidableEq G] in` on `homologyπ_negTateCyclesIso` and
+    `negTateCyclesIso_inv_iCycles` (above docstring/marker); unused simp arg `Category.assoc` dropped.
+  - Seams: `iCycles_tateNegClassHomCochainCycle` repointed to the API lemma
+    `tateComplexIsoLinearYoneda_hom_f_negSucc` (verdict dashboard/definitions/CFT.Cup.tateComplexIsoLinearYoneda.json,
+    api-lemma, cited); `homologyπ_tateNegTwoTateCycle`: `unfold` -> `rw` (verdict
+    CFT.Cup.tateNegTwoTateCycle.json, api-lemma). Hidden ours 0. Declared (inherited marker)
+    `negTateCyclesIso_inv_iCycles` is Mathlib-only -> annotated `cause: upstream` (removal tried: fails).
+  - erw: 3 of 6 lemma uses demoted to `rw` (the `at hel` ones); kept 3 (`homologyπ_restrictionHomologyIso_inv_assoc`
+    + `homologyπ_naturality` in homologyπ_negTateCyclesIso, and the final `ModuleCat.inv_hom_apply` in both
+    `homologyπ_tate*TateCycle`), each with a site comment: `rw` finds no occurrence because the goal is typed
+    only through Mathlib's `ConnectData.X` / `tateCohomology` unfolding.
+  - No proof over 40 lines.
+  Lessons:
+  - Next time, when `rw` fails on a goal whose error note says "not type-correct under the implicit
+    transparency level", do not chase the `erw` further: the ill-typedness sits in the port-source
+    *statement* (e.g. `homologyπ ≫ (tateCohomologyIsoGroupHomology …).hom`), which a port may not restate.
+  - Next time, replace `unfold <our def>` by `rw [<our def>]` first: it removed an `ours` seam at no cost
+    (seamcheck .lake/seams.json vs .lake/seams2.json).
+  - Next time, check `dashboard/definitions/` for a sibling API lemma (`_hom_f_negSucc`) before touching a
+    `simp only [<iso def>, isoOfComponents_hom_f, …]; rfl` step — it was already there from port-cup-l08-1.

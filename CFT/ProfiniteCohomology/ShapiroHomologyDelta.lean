@@ -43,6 +43,19 @@ namespace CFT.ProfiniteCohomology
 
 variable {k G : Type u} [CommRing k] [Group G]
 
+open Classical in
+/-- **Two-factor form of the Shapiro isomorphism** (definitional API lemma for Mathlib's
+`groupHomology.indIso`, which has none): `(indIso S C n).hom = FA C n ≫ FB C n` with
+`FA C n = homologyMap (shapiroFAChainMap S C) n` and
+`FB C n = (groupHomologyIso C n (resBarResolution S)).inv`.  It is the one intended unfolding
+point of `indIso` here; consumers rewrite with it instead of unfolding (`groupHomology` itself
+is a plain Mathlib `def`, so `rw [groupHomology.indIso, Iso.trans_hom]` does not fire). -/
+theorem indIso_hom_eq_shapiroFA_comp (S : Subgroup G) (C : Rep.{u} k S) (n : ℕ) :
+    (groupHomology.indIso S C n).hom
+      = HomologicalComplex.homologyMap (shapiroFAChainMap S C) n
+          ≫ (groupHomologyIso C n (resBarResolution S)).inv :=
+  rfl
+
 -- We follow the `open Classical` convention of the factor lemmas `shapiroFA_δ_square` and
 -- `shapiroFAChainMap` (whose `inhomogeneousChains`/`δ` carry the `Classical.propDecidable`
 -- instance), mirroring the Tate analogue `tateCohomologyCoindIso_naturality_δ` which likewise
@@ -74,15 +87,8 @@ theorem _root_.groupHomology.indIso_naturality_δ (S : Subgroup G)
     groupHomology.δ hInd i j hij ≫ (groupHomology.indIso S S₀.X₁ j).hom
       = (groupHomology.indIso S S₀.X₃ i).hom ≫ groupHomology.δ hS₀ i j hij := by
   classical
-  -- Two-factor identity `(indIso S C n).hom = homologyMap (shapiroFAChainMap S C) n ≫ FB C n`,
-  -- the `hom_eq` local of `groupHomology.indIso_naturality`, holding here by `rfl`.
-  have homA : (groupHomology.indIso S S₀.X₁ j).hom
-      = HomologicalComplex.homologyMap (shapiroFAChainMap S S₀.X₁) j
-          ≫ (groupHomologyIso S₀.X₁ j (resBarResolution S)).inv := rfl
-  have homC : (groupHomology.indIso S S₀.X₃ i).hom
-      = HomologicalComplex.homologyMap (shapiroFAChainMap S S₀.X₃) i
-          ≫ (groupHomologyIso S₀.X₃ i (resBarResolution S)).inv := rfl
-  rw [homA, homC]
+  -- Two-factor identity `(indIso S C n).hom = homologyMap (shapiroFAChainMap S C) n ≫ FB C n`.
+  rw [indIso_hom_eq_shapiroFA_comp, indIso_hom_eq_shapiroFA_comp]
   -- Abbreviate every homology / connecting map so the reassociation below is a purely formal
   -- computation on opaque morphisms (avoids re-typechecking the resolution objects).
   set dInd := groupHomology.δ hInd i j hij with hdInd

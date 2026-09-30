@@ -48,6 +48,13 @@ private noncomputable local instance instFintypeOfFiniteTateDeltaNegOneSeam (α 
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
+/-- The snake connecting map of the `(-1,0)` Tate snake input is the Tate connecting map
+`TateCohomology.δ hT (-1)` (definitional API lemma: Mathlib's `ShortExact.δ` is the plain `def`
+`(snakeInput hS i j hij).δ`, stated at `j = -1 + 1`, which has no unfolding lemma upstream). -/
+theorem tateSnakeNegOneZero_δ (hT : T.ShortExact) :
+    (tateSnakeNegOneZero hT).δ = TateCohomology.δ hT (-1) :=
+  rfl
+
 set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex profinite-cohom:tate-les (final (-1,0) Tate-δ norm seam)
 /-- **The final `-1 → 0` Tate-δ norm seam lemma.** The degree-`(-1)` Tate
@@ -64,12 +71,10 @@ theorem tateδNegOne_seam (hT : T.ShortExact) :
   -- Naturality of `δ` along `φ`: `S1.δ ≫ φ.f₃.τ₁ = φ.f₀.τ₃ ≫ S2.δ`.
   have h := ShortComplex.SnakeInput.naturality_δ (tateNormSnakeInputHom hT)
   rw [tateNormSnakeInputHom_f₀_τ₃ hT, tateNormSnakeInputHom_f₃_τ₁ hT] at h
-  -- The snake δ's are (defeq) `TateCohomology.δ hT (-1)` and `normSnakeδ hT`.
-  have hδ1 : (tateSnakeNegOneZero hT).δ = TateCohomology.δ hT (-1) := rfl
-  have hδ2 : (normSnakeInput hT).δ = normSnakeδ hT := rfl
-  rw [hδ1, hδ2] at h
+  -- The snake δ's are `TateCohomology.δ hT (-1)` and `normSnakeδ hT`.
+  rw [tateSnakeNegOneZero_δ] at h
   -- Move the source kernel iso to the RHS and unfold `normSESδ`.
-  rw [Iso.inv_comp_eq, normSESδ, ← cancel_mono (normSnakeL₃X₁Iso hT).inv]
+  rw [Iso.inv_comp_eq, normSESδ, normSnakeδ, ← cancel_mono (normSnakeL₃X₁Iso hT).inv]
   simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
   simp only [Category.assoc] at h ⊢
   exact h

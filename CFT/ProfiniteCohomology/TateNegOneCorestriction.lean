@@ -84,6 +84,7 @@ trace `coeffMapNormKer (coindResTrace A H) = N_{G/H}`
 (`{}_{N_G}(Coind (A↓H)) → {}_{N_G}A`).  It is exactly the cycle-level action of
 `tateCor A H (-1)` on the norm-kernel presentation. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-(-1) corestriction on norm kernels
+@[implicit_reducible]
 noncomputable def corNormKerMap (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
     normKer (Rep.res H.subtype A) →ₗ[k] normKer A :=
   coeffMapNormKer (coindResTrace A H) ∘ₗ shapiroNegOneNormKer (Rep.res H.subtype A)
@@ -110,15 +111,6 @@ lemma corNormKerMap_augmentation_le (A : Rep k G) (H : Subgroup G) [Finite ↥H]
   exact h2
 
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20); foundations:shapiro-neg-one
-set_option maxHeartbeats 400000 in
--- PERFORMANCE (hygiene-heartbeats-20-1): this lemma isolates the single
--- `restrictedTateComplex`-vs-`tateComplex (Coind ...)` object-frame defeq
--- crossing on the whole `≪≫` homology composite.  That crossing forces
--- `isDefEq`/`whnf` on the homology objects and genuinely exceeds the default
--- budget (a full-composite crossing measured >800000); isolating it here lets
--- the downstream bridge `tateNegOne_cor_conj` run override-free.  Measured to
--- pass at 400000 (the ideal ceiling); `tasks/sources/TRANSPORT-API.md` has no
--- object-frame-seam bridge for `restrictedTateComplex`.
 /-- **Shapiro bridge in the coinduction frame (degree `-1`).**
 
 The Shapiro concentration bridge `shapiroNegOne_conj`, restated with its middle
@@ -128,16 +120,10 @@ isos are definitionally equal on `.inv` (`restrictedTateComplexHomologyIso A H n
 is by construction `tateCohomologyCoindIso (Rep.res H.subtype A) n`), so the
 statement is closed directly by `shapiroNegOne_conj A H`.
 
-PERFORMANCE (hygiene-heartbeats-20-1): this defeq crosses the
-`restrictedTateComplex`-vs-`tateComplex (Coind …)` *object-frame seam* on the
-whole `≫`-composite, which `isDefEq` can only discharge by `whnf`'ing the
-homology objects.  That crossing is genuinely costly (it does not fit the
-default budget) but is isolated *here* in a single, self-contained lemma with a
-bounded `maxHeartbeats 400000` override (measured to pass at 400000; the
-transport API of `tasks/sources/TRANSPORT-API.md` has no object-frame-seam
-bridge for `restrictedTateComplex`).  Consuming this lemma downstream is then a
-cheap *syntactic* rewrite in the clean coinduction frame — in particular the main
-bridge `tateNegOne_cor_conj` no longer needs any override. -/
+This used to need a `maxHeartbeats 400000` override (the `.inv` identification was a
+whole-composite `whnf`); since `restrictedTateComplexHomologyIso` and `tateCohomologyCoindIso` are
+`@[implicit_reducible]` it runs at the default budget, and consumers rewrite with this lemma in the
+coinduction frame. -/
 theorem shapiroNegOne_conj_coind (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
       (modifiedHomologyZeroIsoTateNegOne (Rep.res H.subtype A)).hom ≫
           (tateCohomologyCoindIso (Rep.res H.subtype A) (-1)).inv ≫
@@ -171,6 +157,11 @@ the resolution-independence iso and the coset-sum trace factor of `tateCor`, the
 rewrites the first block with the Tate–Shapiro bridge `shapiroNegOne_conj` and
 the second with the coefficient bridge `tateNegOne_coeffMap_conj (coindResTrace A H)`,
 and folds the two `Submodule.mapQ` maps via `Submodule.mapQ_comp`. -/
+-- Length (~45 lines, a third of them comments): necessary as an assembly — it glues the two
+-- proven bridges (`shapiroNegOne_conj_coind`, `tateNegOne_coeffMap_conj`) by inserting
+-- `M(Coind).inv ≫ M(Coind).hom` and folds the two `mapQ`s on a representative.  The reusable
+-- part is already extracted (`shapiroNegOne_conj_coind`); `hmap`/`key` are instantiations with no
+-- further general content.  Not circular: it consumes only the two upstream bridges.
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20); foundations:restr-complete (Lemma 1.19)
 theorem tateNegOne_cor_conj (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
     (modifiedHomologyZeroIsoTateNegOne (Rep.res H.subtype A)).hom ≫
@@ -180,40 +171,12 @@ theorem tateNegOne_cor_conj (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
           (normKer (Rep.res H.subtype A)).subtype)
         ((Representation.Coinvariants.ker A.ρ).comap (normKer A).subtype)
         (corNormKerMap A H) (corNormKerMap_augmentation_le A H)) := by
-  -- PERFORMANCE (hygiene-heartbeats-20-1): the former `maxHeartbeats 1600000`
-  -- override was retired by a pure structural refactor (no statement/hypothesis
-  -- change).  The old proof restated *both* the Shapiro bridge and the goal into
-  -- the coinduction frame (`tateCohomologyCoindIso`/`tateComplex (Coind …)`) with
-  -- `show ... = _`; each such restatement forces `isDefEq` to `whnf` the *whole*
-  -- big `≪≫` homology-iso composite to cross the `restrictedTateComplex`-vs-
-  -- `tateComplex (Coind …)` object-frame seam (MEASURED: a single full-composite
-  -- crossing already exceeds 800000 heartbeats; two of them force the 1600000
-  -- override).
-  --
-  -- The single expensive object-frame crossing on the Shapiro bridge is now
-  -- isolated in `shapiroNegOne_conj_coind` (a self-contained lemma bounded at
-  -- `maxHeartbeats 400000`).  Everything below runs at the *default* budget:
-  --   * `key` assembles the identity entirely in the clean coinduction/functor
-  --     frame, consuming `shapiroNegOne_conj_coind` and the coefficient bridge
-  --     `tateNegOne_coeffMap_conj` by ordinary syntactic `reassoc`/`rw` (no seam
-  --     is crossed: all objects are already `tateCohomologyCoindIso`-frame);
-  --   * the final transport `rw [tateCor, hmap, hiso]; exact key` reshapes the
-  --     goal's *morphisms* into `key`'s shape by cheap syntactic rewrites
-  --     (`tateCor`/`restrictedCor` unfolds and the `.inv`-only `hiso` `rfl`),
-  --     leaving only the `≫` *object* arguments defeq-but-stale; `exact` then
-  --     discharges those by local per-object defeqs (the same cheap check that
-  --     lets `hiso` be `rfl`), NOT a whole-composite `whnf`.
-  --
-  -- The resolution-independence iso is defeq (on `.inv`) to `tateCohomologyCoindIso`.
-  have hiso : (restrictedTateComplexHomologyIso A H (-1)).inv
-      = (tateCohomologyCoindIso (Rep.res H.subtype A) (-1)).inv := rfl
   -- The chain-level cor's homology map is defeq to the Tate-cohomology functor on
   -- the trace (`restrictedCor = tateComplex.map (coindResTrace)`).
   have hmap : HomologicalComplex.homologyMap (restrictedCor A H) (-1)
       = (_root_.tateCohomologyFunctor (-1)).map (coindResTrace A H) := by
     simp only [restrictedCor,
-      _root_.tateCohomologyFunctor, Functor.comp_map,
-      HomologicalComplex.homologyFunctor_map, tateComplexFunctor_map]
+      _root_.tateCohomologyFunctor, Functor.comp_map, tateComplexFunctor_map]
     rfl
   -- The coefficient bridge for the coset-sum trace `coindResTrace A H`.
   have e2 := tateNegOne_coeffMap_conj (coindResTrace A H)
@@ -247,7 +210,7 @@ theorem tateNegOne_cor_conj (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
     rfl
   -- Transport the native `restrictedTateComplex`-frame goal onto `key` by cheap
   -- syntactic rewrites; `exact` closes the residual object-frame defeq locally.
-  rw [tateCor, hmap, hiso]
+  rw [tateCor, hmap]
   exact key
 
 end CFT.ProfiniteCohomology

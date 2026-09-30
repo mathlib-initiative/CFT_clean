@@ -68,6 +68,19 @@ private noncomputable local instance instFintypeOfFiniteCoindNegOneNat (α : Typ
     Fintype α :=
   Fintype.ofFinite α
 
+/-- **Generic `Iso`-algebra behind `tateCohomologyCoindIso_negOne_conj`** (the `.hom` twin of
+`iso_conj_cancel_aux` in `TateNegOneShapiroConj.lean`): if `tc = cc ≪≫ oo ≪≫ ss⁻¹`,
+`m1 ≪≫ ss = e1` and `mc ≪≫ cc = e2`, then `mc ≪≫ tc ≪≫ m1⁻¹ = e2 ≪≫ oo ≪≫ e1⁻¹`.  Stated on
+abstract isos so that no `reshape`/`homologyFunctor.obj` seam blocks the `simp` normalisation;
+the consumer instantiates it at the concrete isos. -/
+private lemma iso_conj_cancel_hom_aux {P Q R T U V : ModuleCat.{u} k}
+    (m1 : P ≅ Q) (mc : V ≅ R) (cc : R ≅ T) (oo : T ≅ U) (ss : Q ≅ U)
+    (e1 : P ≅ U) (e2 : V ≅ T) (tc : R ≅ Q)
+    (htc : tc = cc ≪≫ oo ≪≫ ss.symm) (he1 : m1 ≪≫ ss = e1) (he2 : mc ≪≫ cc = e2) :
+    mc ≪≫ tc ≪≫ m1.symm = e2 ≪≫ oo ≪≫ e1.symm := by
+  subst htc he1 he2
+  simp only [Iso.trans_symm, Iso.trans_assoc]
+
 -- The statement's `cosetSumNormKer` needs `DecidableEq` on `G` and `↥H`; the source opened
 -- `Classical` file-wide (with the `openClassical` linter switched off), here it is scoped to the
 -- one declaration.
@@ -113,24 +126,16 @@ theorem tateCohomologyCoindIso_negOne_conj (B : Rep k ↥H) :
         (Rep.coind H.subtype B : Rep.{u, u, u} k G)) ≪≫ C
       = modifiedHomologyZeroIsoCompleteRestrictedHomNegOne B :=
     Iso.ext (modifiedHomologyZeroIsoTateNegOne_comp_homologyMap_coind B)
-  -- `tateCohomologyCoindIso B (-1)` is *by definition* `C ≪≫ O ≪≫ S.symm`.
+  -- `tateCohomologyCoindIso B (-1)` is *by definition* `C ≪≫ O ≪≫ S.symm` (the definition is
+  -- `@[implicit_reducible]`; the residual defeq is Mathlib's `tateCohomology`/`homologyMapIso`
+  -- object frame — `ext1; rw [tateCohomologyCoindIso_hom_factors]; simp [Iso.trans_hom]` stalls
+  -- on it, so this is an `upstream` seam, see `dashboard/annotations.json`).
   have htCCI : tateCohomologyCoindIso B (-1) = C ≪≫ O ≪≫ S.symm := by
     rw [hC, hO, hS]; rfl
   -- The middle-factor identification (coset-sum direction, `.hom` of `homologyIsoOp`).
   have hmid := cosetSumModHomZero_eq_homologyIsoOp_hom_conj (H := H) B
   rw [← hO] at hmid
-  -- **Generic** (seam-free) `Iso`-algebra: conjugate the threefold composite `.hom` and cancel.
-  -- Instantiating at the concrete isos crosses the `ComplexShape.up`/`down.symm` defeq seam once,
-  -- by unification, exactly as in `shapiroNegOne_conj`.
-  have key : ∀ {P Q R T U V : ModuleCat k}
-      (m1 : P ≅ Q) (mc : V ≅ R) (cc : R ≅ T) (oo : T ≅ U) (ss : Q ≅ U)
-      (e1 : P ≅ U) (e2 : V ≅ T) (tc : R ≅ Q),
-      tc = cc ≪≫ oo ≪≫ ss.symm → m1 ≪≫ ss = e1 → mc ≪≫ cc = e2 →
-      mc ≪≫ tc ≪≫ m1.symm = e2 ≪≫ oo ≪≫ e1.symm := by
-    intro P Q R T U V m1 mc cc oo ss e1 e2 tc htc he1 he2
-    subst htc he1 he2
-    simp only [Iso.trans_symm, Iso.trans_assoc]
-  have hΦ := key (modifiedHomologyZeroIsoTateNegOne B)
+  have hΦ := iso_conj_cancel_hom_aux (modifiedHomologyZeroIsoTateNegOne B)
     (modifiedHomologyZeroIsoTateNegOne (Rep.coind H.subtype B : Rep.{u, u, u} k G)) C O S
     (modifiedHomologyZeroIsoCompleteStandardHomNegOne B)
     (modifiedHomologyZeroIsoCompleteRestrictedHomNegOne B)

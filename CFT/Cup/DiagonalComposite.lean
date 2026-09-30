@@ -270,6 +270,17 @@ lemma tensorHom_apply_tmul {W₁ W₂ Y₁ Y₂ : Rep k H} (f : W₁ ⟶ Y₁) (
     (b : W₂) : (f ⊗ₘ g) (a ⊗ₜ[k] b) = f a ⊗ₜ[k] g b :=
   rfl
 
+omit [Finite H] [DecidableEq H] in
+/-- A left-factor morphism `f ⊗ 𝟙` after a pair of degree frames `eqToHom ⊗ eqToHom` whose left
+frame is trivial: the right frame commutes past `f ⊗ 𝟙` (element-level form, so a consumer can
+reach an `f ⊗ 𝟙` normal form without folding composites). -/
+lemma tensorHom_id_apply_tensorHom_eqToHom {A B Z Z' : Rep k H} (f : A ⟶ B) (hA : A = A)
+    (hZ : Z = Z') (y : (A ⊗ Z : Rep k H)) :
+    (f ⊗ₘ 𝟙 Z').hom ((eqToHom hA ⊗ₘ eqToHom hZ).hom y)
+      = (𝟙 B ⊗ₘ eqToHom hZ).hom ((f ⊗ₘ 𝟙 Z).hom y) := by
+  subst hZ
+  simp
+
 /-- **The strictly-negative differential on a basis single, at arbitrary `ℤ` degrees.**  For
 `a = negSucc (n-1)`, `b = negSucc n` (`1 ≤ n`), `X.d a b` sends the `termIso a` basis single
 `single f r` to the `termIso b` image of the co-face insertion sum over `pos : Fin (n+1)`, `σ : H`,

@@ -181,10 +181,10 @@ on the `finCongr`-reindexed tuple), leaving the seam composite
 trailing `reindexDiag` codomain `eqToHom` `dC` on the (unchanged) right factor.
 
 blueprint.tex `cup:tate` (proof, the norm seam `∂₀ = ε ≫ μ`). -/
--- Proof length (PORT_STANDARD rule 7, ~61 lines): degree-frame transport of the seam term.
--- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
--- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
--- Not circular.
+-- Element-level transport (task port-cup-l08-1-1-1): the domain frames go through
+-- `eqToHom_termIso_inv_single_smul`/`eqToHom_termIso_inv_single`, the codomain frame `dC` is
+-- commuted past `X.d 0 (-1) ⊗ 𝟙` by `tensorHom_id_apply_tensorHom_eqToHom`, then the seam composite
+-- `phiPosNeg_comp_seamTensorOne_mixedIso_inv_single` fires.
 theorem rhsTerm1_seam_reindexDiag_single (q : ℤ) (hq : q ≤ -2)
     [NeZero (-q).toNat]
     (c : Fin (termEntries ((-1 : ℤ) + q + 1)) → H) (r : k) :
@@ -207,52 +207,20 @@ theorem rhsTerm1_seam_reindexDiag_single (q : ℤ) (hq : q ≤ -2)
                 ((mixedNegIso k H 0 (-q).toNat).inv.hom
                   (MonoidAlgebra.single (Fin.append (fun j : Fin 0 => t j.rev)
                     (fun i => c (finCongr (termEntries_negEdge q hq).symm i))) (1 : k))))) := by
-  -- Pull the scalar `r` out of every (linear) leg.
-  have hsingle : MonoidAlgebra.single c r = r • MonoidAlgebra.single c (1 : k) := by
-    rw [MonoidAlgebra.smul_single', mul_one]
-  rw [hsingle]
+  rw [show MonoidAlgebra.single c r = r • MonoidAlgebra.single c (1 : k) by
+    rw [MonoidAlgebra.smul_single', mul_one]]
   simp only [map_smul]
   refine congrArg (fun z => r • z) ?_
   refine congrArg _ ?_
-  -- Degree data.
-  have hobj : (X).X ((-1 : ℤ) + q + 1) = (X).X (-((((-q).toNat : ℕ)) : ℤ)) := by
-    congr 1; omega
-  have dC : (X).X (-(0 : ℤ) - ((-q).toNat : ℤ)) = (X).X q := by congr 1; omega
-  -- Morphism-level normal form: fold the outer `eqToHom` with the `reindexDiag`
-  -- domain `eqToHom`, collapse the trivial codomain `eqToHom dB` (`0 = 0`), and
-  -- keep the right-factor `eqToHom dC` (`-(0)-q' = q`).
-  have hmor :
-      (eqToHom (show (X).X ((-1 : ℤ) + q + 1) = (X).X (((-1 : ℤ) + 1) + q) by
-            rw [show ((-1 : ℤ) + q + 1) = ((-1 : ℤ) + 1) + q by ring])
-          ≫ reindexDiag k H (by omega) (by omega) (by omega)
-              (phiPosNeg k H 0 (-q).toNat))
-          ≫ MonoidalCategory.tensorHom ((X).d 0 (-1)) (𝟙 ((X).X q))
-        = eqToHom hobj ≫ phiPosNeg k H 0 (-q).toNat
-            ≫ MonoidalCategory.tensorHom ((X).d 0 (-1)) (eqToHom dC) := by
-    rw [reindexDiag]
-    simp only [Category.assoc, eqToHom_trans_assoc,
-      MonoidalCategory.tensorHom_comp_tensorHom,
-      eqToHom_refl, Category.id_comp, Category.comp_id]
-  rw [hmor]
-  rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-    Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
-  rw [eqToHom_termIso_inv_single k ((-1 : ℤ) + q + 1) ((-q).toNat) (by omega) hobj
-    (termEntries_negEdge q hq) c]
-  -- Factor the differential tensor to expose the norm-seam composite.
-  have hfac : MonoidalCategory.tensorHom ((X).d 0 (-1)) (eqToHom dC)
-      = MonoidalCategory.tensorHom ((X).d 0 (-1))
-            (𝟙 ((X).X (-(0 : ℤ) - ((-q).toNat : ℤ))))
-          ≫ MonoidalCategory.tensorHom (𝟙 ((X).X (-1 : ℤ))) (eqToHom dC) := by
-    simp only [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]
-  rw [hfac, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-    phiPosNeg_comp_seamTensorOne_mixedIso_inv_single k (-q).toNat
-      (fun i => c (finCongr (termEntries_negEdge q hq).symm i))]
-  rw [map_sum]
-  refine Finset.sum_congr rfl (fun t _ => ?_)
-  rw [Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
-  refine congr_arg₂ (· ⊗ₜ[k] ·) ?_ rfl
-  rw [show (𝟙 ((X).X (-1 : ℤ))).hom = Representation.IntertwiningMap.id _ from rfl,
-    Representation.IntertwiningMap.id_apply]
+  simp only [reindexDiag, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  rw [eqToHom_termIso_inv_single_smul (a := -1 + q + 1) (b := -1 + 1 + q) (by ring),
+    eqToHom_termIso_inv_single k (-1 + 1 + q) (-q).toNat (by omega) _
+      (by rw [← termEntries_negEdge q hq]; ring_nf)]
+  rw [tensorHom_id_apply_tensorHom_eqToHom (Z := (X).X (-(0 : ℤ) - ((-q).toNat : ℤ))),
+    phiPosNeg_comp_seamTensorOne_mixedIso_inv_single k, map_sum]
+  refine Fintype.sum_congr _ _ fun t => ?_
+  rw [tensorHom_apply_tmul, Rep.id_apply]
+  simp only [finCongr_apply, Fin.cast_cast]
 
 /-- **RHS second-term `reindexDiag` transport bridge** (`cup:tate`, edge
 `p = -1, q ≤ -2`, written `q = negSucc (n+1)`).

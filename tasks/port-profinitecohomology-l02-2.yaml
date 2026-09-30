@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l02-2
 title: "Port 6 ProfiniteCohomology module(s), import level 2, slab 2: ContinuousInfResErrorLayer, DeflationHomologyRelabel, DiscreteHomogeneousCochains, FiniteGroupCohomologyColimit, HomologyCochainColimit, HomologyDuali"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-1, port-profinitecohomology-l01-2, port-profinitecohomology-l01-3, port-profinitecohomology-l01-6, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -58,6 +58,25 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-02 (worker, session 1): all 6 modules ported, green, warning-free, gate-clean.
+  Retired names: `fixedRep` -> `Rep.quotientToInvariants` (map row exists; ContinuousInfResErrorLayer,
+  DeflationHomologyRelabel); `groupHomology_map_hom_congr` -> Mathlib `groupHomology.map_congr` (proof only,
+  `refine groupHomology.map_congr ?_ ?_ n`).
+  Reshaped (CONTCOHOM_TOPREP §2): DiscreteHomogeneousCochains — `(MultiInd.functor k H m).obj X` ->
+  `TopRep.resolutionX X m`, `(homogeneousCochains k H).obj X` -> `TopRep.homogeneousCochains X`; import of the
+  retired ContinuousCohomologyBasic dropped; both declarations kept (nothing dropped).
+  File-level `attribute [local instance] Fintype.ofFinite` removed in 3 files (DeflationHomologyRelabel and
+  HomologyDuality did not need it; FiniteGroupCohomologyColimit: `let _ : Fintype ι := Fintype.ofFinite ι` in the
+  two proofs that enumerate). 4 `linter.unusedFintypeInType false in` were dead and removed.
+  Tagged @[implicit_reducible] (wrappers): HomologyDuality {charDualFunctor, tensoredStandardComplex,
+  dualTensoredComplex, tensoredAug, dualAug, tensoredAugShortComplex}; CharacterDual.qmodzRep;
+  ContinuousInfResErrorLayer {errorLayerObj, errorLayerMap}; QuotientRelabel.quotRelabelEquiv.
+  API lemmas: `powTypeFunctorObjEquiv` + `powTypeFunctor_map_apply` (FiniteGroupCohomologyColimit);
+  `fixedRepCompatIso_inv_apply_coe` (QuotientRelabel). Verdicts in dashboard/definitions/.
+  Freed flags: respectTransparency on errorLayer_isIntertwining and repHomEquivCoinvariantsHom (after the tags).
+  Declared seams: none. Remaining hidden seams are upstream/convention only.
+  Long proofs: dualAug_mono 54 -> ~25 lines by extracting the general `mono_pre_app_of_epi`;
+  standardComplex_tensorRight_exactAt_succ (~45) carries the three-questions comment.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).

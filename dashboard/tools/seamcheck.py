@@ -25,10 +25,42 @@ Usage:
     python3 dashboard/tools/seamcheck.py --repo . --jobs 12 --out check.json  CFT.Foundations.Tate …
     python3 dashboard/tools/seamcheck.py --repo . --out ml.json Mathlib.RepresentationTheory.Rep.Basic   # noise floor
 Module arguments may be dotted names or paths.
+
+Cache (2026-09-30): `--cache DIR|none|auto` (default `auto`). A module's measurement is a pure function of
+its built .olean and of everything it imports (an `@[implicit_reducible]` added upstream changes what may
+unfold), so the cache key is lake's `depHash` from `.lake/build/lib/lean/<Module>.trace` -- which covers
+the source and every transitive import, Mathlib included, AS OF THE MODULE'S LAST BUILD -- plus the trace's
+.olean output hash, the sha256 of the .olean NOW ON DISK (lake writes a module's new .olean before it
+rewrites the .trace, so a killed build leaves a new .olean under an old trace; the measurement is of the
+.olean `lean` loads, so a hit must require the same olean bytes), the sha256 of the LIVE `<Module>.lean`
+(the `declared`/`line` classification is read from the working tree at check time, while the trace knows
+the source only as of the last successful build), this file's own hash (any checker fix invalidates
+everything) and the `--assume` list. The trace cannot see a PARTIAL build: `lake build CFT.D` after an
+edit rebuilds D but never its dependents, and `lake env lean` then loads the NEW D.olean under the module's
+OLD trace, so the key would stay identical while the measurement changed. The cache is therefore used --
+read or written -- only when `lake build --no-build <Module>` exits 0 (lake recomputes the depHash of the
+whole closure and writes no artifact), checked before and after the measurement. Only COMPLETE
+measurements are stored (sentinel seen, no timeout, no script error), and only when the key, the module's
+.olean and the absence of a running `lake build` in the tree are the same before and after the measurement;
+otherwise the result is returned with `"cache_skipped"` and not stored. A hit is returned verbatim with
+`"cached": true`. The freshness probes cost one no-op lake trace pass per module before and after, and
+only when a cache directory is in use (never with `--cache none`, so the gate's cost is unchanged).
+`auto` resolves to $SEAMCHECK_CACHE (`none` honoured), else `<tend root>/.seamcache` when the repo is a
+tend worktree (`<root>/worktrees/<id>`), else `<repo>/.lake/seamcache`; the tend staging clone
+(`<root>/staging`) never reads the shared directory.
+
+TRUST MODEL. Every worker runs as the same user and can write any cache directory, so a record is a
+claim, not a measurement: it may be trusted only by the party that made it. The merge gate therefore
+passes `--cache none` whenever it is invoked by the orchestrator (scripts/port-gate.sh: no
+TEND_WORKTREE_ID in the environment) -- the validation gate in the worker's worktree and the pre-merge
+gate in the staging clone always measure. Runs inside a worker session may use the shared cache; a
+poisoned or stale record there can mislead that worker's own run and nothing else. The slab finalize's
+slab-level report run is cache-free as well (its numbers are what the PR is merged on).
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -389,6 +421,153 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
     }
 
 
+CHECKER_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16]
+_STAGING_DIRNAME = "staging"  # tend's merge-validation clone: <root>/staging
+
+
+def cache_dir(repo: Path, arg: str | None) -> Path | None:
+    """Resolve --cache: an explicit directory, `none`, or `auto` (see the module docstring)."""
+    if arg == "none":
+        return None
+    if arg and arg != "auto":
+        return Path(arg)
+    env = os.environ.get("SEAMCHECK_CACHE")
+    if env:
+        return None if env == "none" else Path(env)
+    if repo.name == _STAGING_DIRNAME:
+        # The trusted pre-merge clone: never read what worker sessions wrote; keep a private cache of its own.
+        return repo / ".lake" / "seamcache"
+    for cand in (repo.parent.parent / ".seamcache",):
+        if cand.is_dir():
+            return cand
+    return repo / ".lake" / "seamcache"
+
+
+def cache_key(repo: Path, module: str) -> str | None:
+    """None when the module has no lake trace (not built): nothing to key on, nothing to cache.
+
+    The trace's depHash covers the source AS OF THE LAST SUCCESSFUL BUILD; the `declared`/`line`
+    classification is read from the LIVE source at check time, so the live source's hash is part of
+    the key too (an edit without a rebuild must miss, not replay the old classification)."""
+    rel = module.replace(".", "/")
+    lib = repo / ".lake" / "build" / "lib" / "lean"
+    trace = lib / (rel + ".trace")
+    try:
+        t = json.loads(trace.read_text(encoding="utf-8"))
+        dep = t.get("depHash")
+        olean = (t.get("outputs") or {}).get("o")
+        if not isinstance(dep, str) or not olean:
+            return None
+        src = hashlib.sha256((repo / (rel + ".lean")).read_bytes()).hexdigest()
+        # The trace's `outputs.o` is the olean hash as of the last COMPLETED build; lake writes the new .olean
+        # before the new .trace, so a killed build leaves a new .olean under an old trace and lake's
+        # up-to-date check (depHash + existence) does not repair it. The measurement is of the .olean that
+        # `lake env lean` loads, so its live bytes are in the key (OSError when unbuilt -> None).
+        olean_live = hashlib.sha256((lib / (rel + ".olean")).read_bytes()).hexdigest()
+        return hashlib.sha256(json.dumps([dep, olean, src, olean_live, CHECKER_HASH, sorted(ASSUME)]).encode()).hexdigest()[:24]
+    except (ValueError, OSError):
+        return None
+
+
+def _tree_up_to_date(repo: Path, module: str) -> bool:
+    """Is the module AND its whole transitive closure up to date? `lake build --no-build <M>` recomputes
+    every depHash from the live tree and exits 0 only then (3 when something needs a rebuild; it writes no
+    artifact, at most a `.trace.nobuild` note). The module's own trace cannot tell: it records its imports
+    as of ITS last build, so after `edit D; lake build CFT.D` the dependents' traces are stale while `lean`
+    already loads the new D.olean. Any failure (out of date, unknown target, timeout) makes the module
+    uncacheable -- the measurement is still returned, just not read from or written to the cache."""
+    env = dict(os.environ)
+    env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
+    try:
+        r = subprocess.run(["lake", "build", "--no-build", module], cwd=repo, capture_output=True,
+                           timeout=900, env=env)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0
+
+
+def _olean_stamp(repo: Path, module: str):
+    p = repo / ".lake" / "build" / "lib" / "lean" / (module.replace(".", "/") + ".olean")
+    try:
+        st = p.stat()
+        return (st.st_ino, st.st_size, st.st_mtime_ns)
+    except OSError:
+        return None
+
+
+def _build_in_progress(repo: Path) -> bool:
+    """Is a `lake build` (or `lake env lean` compile) running with its cwd inside this repo? Lake writes a
+    module's new .olean BEFORE its .trace, so a measurement taken while a build runs may pair a new olean
+    with an old key; such results are returned but never stored. Processes we cannot inspect are ignored."""
+    root = str(repo.resolve())
+    try:
+        for pid in os.listdir("/proc"):
+            if not pid.isdigit() or int(pid) == os.getpid():
+                continue
+            try:
+                cwd = os.readlink(f"/proc/{pid}/cwd")
+                if cwd != root and not cwd.startswith(root + "/"):
+                    continue
+                with open(f"/proc/{pid}/cmdline", "rb") as fh:
+                    argv = fh.read().split(b"\0")
+            except OSError:
+                continue
+            # `lake build --no-build` is our own freshness probe (see `_tree_up_to_date`); it writes no artifact.
+            if argv and argv[0].rsplit(b"/", 1)[-1] == b"lake" and b"build" in argv[1:] and b"--no-build" not in argv[1:]:
+                return True
+    except OSError:
+        pass
+    return False
+
+
+def complete(r: dict) -> bool:
+    return bool(r.get("completed")) and not r.get("timed_out") and not r.get("script_errors") and not r.get("partial")
+
+
+def check_module_cached(repo: Path, module: str, timeout: int, cdir: Path | None) -> dict:
+    key = cache_key(repo, module) if cdir is not None else None
+    cf = cdir / f"{module}.{key}.json" if key else None
+    # Freshness precondition: the key describes the tree only if nothing in the module's closure is newer
+    # than its trace. A stale tree neither reads (the record would describe other imports) nor writes.
+    stale = cf is not None and not _tree_up_to_date(repo, module)
+    if cf is not None and not stale and cf.exists():
+        try:
+            r = json.loads(cf.read_text(encoding="utf-8"))
+            if isinstance(r, dict) and r.get("module") == module and complete(r):
+                r["cached"] = True
+                r["cache_key"] = key
+                return r
+        except (ValueError, OSError):
+            pass
+    stamp_before = _olean_stamp(repo, module) if cf is not None else None
+    build_before = _build_in_progress(repo) if cf is not None else False
+    r = check_module(repo, module, timeout)
+    r["cached"] = False
+    if cf is not None and complete(r):
+        # Store only a measurement whose inputs provably did not move underneath it (TOCTOU guard).
+        skip = None
+        if stale or not _tree_up_to_date(repo, module):
+            skip = "tree not up to date (`lake build --no-build` failed): an import may be newer than the module's trace"
+        elif build_before or _build_in_progress(repo):
+            skip = "lake build running in this tree during the measurement"
+        elif cache_key(repo, module) != key:
+            skip = "key changed during the measurement"
+        elif _olean_stamp(repo, module) != stamp_before:
+            skip = ".olean replaced during the measurement"
+        if skip:
+            r["cache_skipped"] = skip
+        else:
+            r["cache_key"] = key
+            try:
+                cf.parent.mkdir(parents=True, exist_ok=True)
+                tmp = cf.with_name(cf.name + f".{os.getpid()}.tmp")
+                tmp.write_text(json.dumps(r, indent=1), encoding="utf-8")
+                tmp.replace(cf)  # atomic: two runs measuring the same key never see a torn file
+            except OSError:
+                pass
+    return r
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True)
@@ -396,6 +575,7 @@ def main() -> None:
     ap.add_argument("--timeout", type=int, default=1500)
     ap.add_argument("--out")
     ap.add_argument("--assume", default="", help="comma-separated constants to treat as implicit_reducible (what-if)")
+    ap.add_argument("--cache", default="auto", help="result cache directory, `none`, or `auto` (see module docstring)")
     ap.add_argument("modules", nargs="+")
     a = ap.parse_args()
     global ASSUME
@@ -409,14 +589,20 @@ def main() -> None:
             mods.append(str(rel)[:-5].replace("/", "."))
         else:
             mods.append(m)
+    cdir = cache_dir(repo, a.cache)
+    if cdir is not None:
+        try:
+            cdir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            cdir = None
     results = []
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
-        futs = {ex.submit(check_module, repo, m, a.timeout): m for m in mods}
+        futs = {ex.submit(check_module_cached, repo, m, a.timeout, cdir): m for m in mods}
         for fut in as_completed(futs):
             r = fut.result()
             results.append(r)
             print(f"{r['module']:62} checked={r['checked']:4} FAIL={r['fail']:4} hidden={r['fail_hidden']:4} declared={r['fail_declared']:3} "
-                  f"ms={r['check_ms_total']:7}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}",
+                  f"ms={r['check_ms_total']:7}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}{' CACHED' if r.get('cached') else ''}",
                   file=sys.stderr, flush=True)
     results.sort(key=lambda r: r["module"])
     T = lambda k: sum(r[k] for r in results)
@@ -437,6 +623,8 @@ def main() -> None:
         "partial": sum(r["partial"] for r in results),   # timed out but measured a prefix
         "unmeasured_modules": sorted(r["module"] for r in results if r["timed_out"] or r["script_errors"]),
         "script_errors": sum(1 for r in results if r["script_errors"]),
+        "cached": sum(1 for r in results if r.get("cached")),
+        "cache_dir": str(cdir) if cdir is not None else None,
         "top_unfolded_consts": consts.most_common(30),
     }
     print(json.dumps(summary, indent=1))

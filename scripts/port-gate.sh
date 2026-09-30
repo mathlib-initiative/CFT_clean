@@ -48,7 +48,13 @@ MODS=(); for f in "${CHANGED[@]}"; do m="${f%.lean}"; MODS+=("${m//\//.}"); done
 # ~45 min of checking), and a timed-out module used to be reported as 0 seams — a silent pass. The
 # budget is per module and modules run in parallel, so raising it costs wall clock only where needed;
 # `port_gate_check.py seams` now fails on a module it could not measure.
-python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
+# Seam cache trust rule (2026-09-30): a cache record is a worker's claim. Gates the ORCHESTRATOR invokes -- this
+# script run as tend's validation command in the worker's worktree, or as the pre-merge command in the staging
+# clone -- carry no agent environment and must measure for themselves (`--cache none`). Inside a worker session
+# (TEND_WORKTREE_ID set) the shared cache may be used: a poisoned record can then mislead only that worker's own
+# run. PORT_GATE_SEAM_CACHE overrides (a directory, `none`, or `auto`).
+SEAM_CACHE="${PORT_GATE_SEAM_CACHE:-}"; if [[ -z "$SEAM_CACHE" ]]; then if [[ -n "${TEND_WORKTREE_ID:-}" ]]; then SEAM_CACHE=auto; else SEAM_CACHE=none; fi; fi
+python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --cache "$SEAM_CACHE" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
   || { echo "GATE FAIL: seamcheck did not run"; tail -5 .lake/port-seams.log; exit 1; }
 python3 scripts/port_gate_check.py seams .lake/port-seams.json "${CHANGED[@]}" || exit 1
 echo "GATE PASS"

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.CompleteResolution.homotopyEquiv",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CompleteResolution.homotopyEquiv` (CFT/Foundations/CompleteResolutionUniqueness.lean:87-100).",
+   "outcome": "rejected without applying it: the definition is NOT a wrapper, so the tag would be a standard violation rather than a fix (PORT_STANDARD §5 licenses the tag for transparent wrappers only).",
+   "evidence": "Its body selects data with choice: `let f := (P.lift Q (𝟙 _)).choose; let g := (Q.lift P (𝟙 _)).choose; { hom := f, inv := g, homotopyHomInvId := (P.liftHomotopy P (𝟙 _) (f ≫ g) (𝟙 _) hfg _).some, homotopyInvHomId := (Q.liftHomotopy …).some }`.  Exposing `.choose`/`.some` at `.implicit` would let downstream proofs depend definitionally on an arbitrary lift — the same shape as the `barCmpDown`/`barCmpFamily`/`barCmpLift` verdicts (`difficult`).  Named in the `.default` over-approximation of `CompleteStandardHomIntertwiner::…_intertwines_resCoindYoneda_residual` (.lake/seams-tags2.json, `captured: false`)."
+  }
+ ],
+ "reason": "intrinsic: the definition has content (a choice of comparison maps and homotopies), not a relabelling.  A proof that must unfold it depends on which lift was chosen; the cure is an API lemma at the point of use (`homologyIsoOp_hom_eq_g_general` / `homologyIsoOp_inv_eq_f_general` are exactly that and already exist), not a transparency tag.",
+ "task": "port-foundations-p15-seamtags",
+ "date": "2026-10-02"
+}

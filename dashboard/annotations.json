@@ -4555,15 +4555,6 @@
   "task": "port-classformations-l02-1",
   "date": "2026-09-29"
  },
- "CFT.ClassFormations.InflationRestrictionDegTwo::backward.isDefEq.respectTransparency=false::mono_inflation_two": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.infResComplexHigher"
-  ],
-  "note": "`mono_inflation_two` transports `Mono ((infResComplexHigher A N 2 _ hvanish).f)` (Mathlib-side degree-2 inflation–restriction mono, `infResComplexHigher_mono`) to `Mono (RelativeInflation.inflation N A 2)`.  The map is read off the short complex through the `rfl` API lemma `infResComplexHigher_f'` stated in this module, but the identification is type-level (the complex's `X₁` against `groupCohomology (fixedRep N A) 2`), so the `ShortComplex.mk` wrapper `CFT.Foundations.infResComplexHigher` still has to unfold.  The seam is isolated in this one small lemma so that its consumer `injective_tateInflation_two` is seam-free (its residual `needs` is `['LinearMap.toAddMonoidHom', 'Nat.rawCast']`, both Mathlib convention constants).  The fix is `@[implicit_reducible]` on `infResComplexHigher` (a `ShortComplex.mk` of two known maps): measured to clear the seam with the full tree green (3536 jobs), with rule 1 and rule 5 satisfied (signatures of files already present here are compared against the merge base, so the tag itself costs nothing under rule 5), but not taken because the tag can only be written in the defining module (Lean rejects a global reducibility attribute on an imported `def`), and making `CFT/Foundations/InflationRestriction.lean` a changed file brings that module's own 14 pre-existing *declared* seams under rule 2 — `dashboard/seam-baseline.json` exempts hidden seams only — which in attempt mode would need verdicts for the 38 definitions they unfold.  Exact gate output in the `deferred` record dashboard/definitions/CFT.Foundations.infResComplexHigher.json; landing task port-classformations-l02-1-1.",
-  "task": "port-classformations-l02-1-1",
-  "date": "2026-09-29"
- },
  "CFT.Foundations.DualHomChainsFreeDuality::change::diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual": {
   "cause": "construction",
   "needs": [
@@ -4809,9 +4800,9 @@
    "inhomogeneousCochains.d"
   ],
   "note": "Re-measured minimised (`captured: min`) in review round 3 after tagging the wrapper `completeStandardHomComplexMap` (CompleteResolutionTateBridge.lean; verdict `tagged`) and after port/cft's tags on `completeStandardHomComplex`/`dualStandardComplexHomComplex` (port-profinitecohomology-l02-5): **no CFT definition is load-bearing any more** — the list above is Mathlib-only (`Rep.coind`/`Representation.IntertwiningMap`/`MonoidalClosed`/`groupHomology` machinery).  Unlike the round-2 record of this repository, this list is not truncated: the merged `seamcheck.py` no longer slices `needs` to 12 entries, and the seam was minimised successfully. Source of the measurement: .lake/p15r3-csi2.json.",
-  "reason": "declared seam with an upstream cause: after the wrapper tags of this contribution nothing of ours needs to unfold; the `set_option` stays because the proof still needs Mathlib definitions unfolded, and there is nothing left for us to fix.",
-  "task": "port-foundations-p15-payload",
-  "date": "2026-10-01",
+  "reason": "seam with an upstream cause: after the wrapper tags nothing of ours needs to unfold.  Task port-foundations-p15-seamtags (2026-10-02) then DELETED the `set_option backward.isDefEq.respectTransparency false in` marker of this theorem — the proof compiles without it (full build green, 3552 jobs) — so the row is now an undeclared upstream seam, re-measured minimised with the same Mathlib-only load-bearing set (.lake/seams-tags2.json).  The entry is kept, per rule 6, because the checker still finds the seam; only its cause and its (now absent) marker changed.",
+  "task": "port-foundations-p15-seamtags",
+  "date": "2026-10-02",
   "minimised": true
  },
  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual": {
@@ -4823,20 +4814,28 @@
    "CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution"
   ],
   "note": "The sorry-discharged residual (the > 200-line proof flagged for review).  IMPORTANT: this row is NOT minimised -- seamcheck's minimisation template exhausts its `maxHeartbeats` on this proof term, so the four definitions above are the `.default` over-approximation of the load-bearing set (a superset, not a truncation), and no per-definition verdict is owed yet under rule 3 (`scripts/port_gate_check.py:353` skips rows with `captured: false`).  Per-definition assessment, read off the bodies (do NOT treat this list as 'four wrappers' -- the round-3 wording of this note said that and it was wrong): (1) `completeStandardHomComplexIsoGroupHomology` (CompleteStandardHomologyIsoGroupHomology.lean:74-78) is an iso composite of known isos (`(homologyFunctor _ _ (-2)).mapIso (tateComplexStandardHomIso M)).symm ≪≫ tateCohomologyIsoGroupHomology M (-2) 1 _`) -- a tag candidate, untagged and unmeasured here; (2) `CompleteResolution.homologyIsoOp` (CompleteResolutionUniqueness.lean:146) is thin -- `(G.mapHomotopyEquiv (P.homotopyEquiv Q).op).toHomologyIso n` -- but it is thin *over* `CompleteResolution.homotopyEquiv`, so tagging it would expose that definition's choice content at `.implicit`; not proposed as a tag; (3) **`CompleteResolution.homotopyEquiv` (CompleteResolutionUniqueness.lean:87-100) must NOT be tagged**: its body is `let f := (P.lift Q (𝟙 _)).choose; let g := (Q.lift P (𝟙 _)).choose; { hom := f, inv := g, homotopyHomInvId := (P.liftHomotopy …).some, … }` -- a `.choose`/`.some` selection of comparison maps and homotopies, i.e. the same shape the `barCmpDown`/`barCmpFamily`/`barCmpLift` verdict files refuse to tag; (4) `completeStandardRestrictedPosResolution` (HomologyRestrictionShapiroStandardResolution.lean:81-83, namespace CFT.ProfiniteCohomology) is the one-application functor image `(Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.standardResolution k G)` -- shape of a wrapper, but unassessed as a tag (never measured load-bearing).  Measurement source: .lake/p15r3-csi2.json (review round 3, where the declaring `set_option` is detected after the rule-7 length comment was moved above the option block).  The gate skips this row; it is recorded for the reviewer and handed to task port-foundations-p15-seamtags for re-minimisation.",
-  "reason": "declared seam, construction cause, verdicts NOT yet owed: the row is a non-minimised `.default` over-approximation, so rule 3's per-definition verdict check does not run on it and none of the four definitions above currently has a file under dashboard/definitions/ (this sentence replaces the round-3 claim that 'each carries a verdict', which was false for all four).  The verdicts get assigned when the row minimises: task port-foundations-p15-seamtags owns the item (re-run seamcheck on this theorem with a raised minimisation heartbeat budget, then record one verdict per definition of the minimised set, with `CompleteResolution.homotopyEquiv` pre-judged non-taggable -- see `note`).  The `set_option` cannot be dropped here in any case: the residual is the sorry-discharged assembly proof and the defeq it relies on lives in the complete-standard/Tate iso composites it names.",
-  "task": "port-foundations-p15-payload",
-  "date": "2026-10-01",
+  "reason": "declared seam, construction cause.  Round-4 hand-over settled by task port-foundations-p15-seamtags (2026-10-02) WITHOUT minimising the row: the row stays `captured: false` because seamcheck's capture run on this proof term dies with `(deterministic) timeout at whnf, maximum number of heartbeats (400000) has been reached` (dashboard/tools/seamcheck.py `run`, default `units := 400000`), so rule 3 still skips it (scripts/port_gate_check.py:353).  Instead every definition of the `.default` OVER-APPROXIMATION (a superset of any minimised set) now carries a verdict, which is the conservative discharge of the same obligation: `completeStandardHomComplexIsoGroupHomology` -> `tagged` (iso composite, tagged in CompleteStandardHomologyIsoGroupHomology.lean), `CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution` -> `tagged` (functor image, tagged in HomologyRestrictionShapiroStandardResolution.lean), `CompleteResolution.homotopyEquiv` -> `difficult` (its body is a `.choose`/`.some` selection: tagging it would expose an arbitrary lift at `.implicit`), `CompleteResolution.homologyIsoOp` -> `difficult` (thin, but thin over `homotopyEquiv`, so tagging it launders the same seam).  Files: dashboard/definitions/{CFT.Foundations.completeStandardHomComplexIsoGroupHomology, CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution, CFT.Foundations.CompleteResolution.homotopyEquiv, CFT.Foundations.CompleteResolution.homologyIsoOp}.json.  The `needs` list above is the pre-tag over-approximation and is kept for provenance.  The `set_option` cannot be dropped here in any case: the residual is the sorry-discharged assembly proof and the defeq it relies on lives in the complete-standard/Tate iso composites it names.",
+  "task": "port-foundations-p15-seamtags",
+  "date": "2026-10-02",
   "minimised": false
  },
  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::crossResolutionBridge_homologyIsoNeg_bridge": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.Foundations.crossConnectMap"
+   "ComplexShape.down",
+   "ComplexShape.down'",
+   "ComplexShape.up",
+   "ComplexShape.up'",
+   "FreeAddMonoid.ofList",
+   "FreeAddMonoid.toList",
+   "HomologicalComplex.reshape",
+   "LinearMap.mk₂",
+   "LinearMap.toAddMonoidHom"
   ],
-  "note": "Re-measured minimised in review round 3 (.lake/p15r3-csi2.json): exactly one CFT definition is load-bearing, the `ConnectData.map` wrapper `crossConnectMap`.  Its tag is measured working but its defining module CompleteStandardHomCrossConnectData.lean carries a pre-existing file-level `attribute [local instance] Fintype.ofFinite` (rule 1, reproduced in the verdict file), so it is `deferred` to task port-foundations-p15-seamtags.  `completeStandardHomComplex` left this set when port-profinitecohomology-l02-5 tagged it.",
-  "reason": "declared seam: one CFT wrapper unfolds; the fix is a tag whose defining module needs a rule-1 repair first (verdict `deferred` with the reproduced blocker).",
-  "task": "port-foundations-p15-payload",
-  "date": "2026-10-01",
+  "note": "Task port-foundations-p15-seamtags (2026-10-02) tagged `crossConnectMap` `implicit_reducible` in its defining module (dashboard/definitions/CFT.Foundations.crossConnectMap.json, verdict `tagged`), together with its legs `crossConnectFK`/`crossConnectFL` and the upstream wrappers `crossConnectCochainMap`/`crossConnectChainMap`/`csHomComplexIso`/`csHomConnectData`/`crossResolutionBridge`.  Re-measured after the tags (.lake/seams-tags2.json): **no CFT definition is load-bearing any more** — the minimised set above is Mathlib-only.  The rule-1 blocker recorded in round 3 was a misreading: `scripts/port_gate_check.py global-options` charges only file-level lines a PR *adds*; the module's `attribute [local instance] Fintype.ofFinite` is present at the merge base and is reported as inherited.  The marker is KEPT because the proof does not elaborate without it: removing it makes the `rw [homologyMap_reshapeMap]` step fail with `Did not find an occurrence of the pattern HomologicalComplex.homologyMap (HomologicalComplex.reshapeMap ⋯ ?f) ?i` (CompleteStandardHomIntertwiner.lean:452) — `rw` unification, not the proof term, is what needs the lax transparency here.",
+  "reason": "declared seam with an upstream cause: after this task's wrapper tags nothing of ours needs to unfold, and the retained `set_option` is required only by `rw`'s unifier against Mathlib's reshape/ConnectData spellings.",
+  "task": "port-foundations-p15-seamtags",
+  "date": "2026-10-02",
   "minimised": true
  },
  "CFT.Foundations.GroupHomologyIsoChangeOfResolution::backward.isDefEq.respectTransparency=false::groupHomologyIso_inv_eq": {
@@ -4852,7 +4851,6 @@
   "date": "2026-10-01",
   "minimised": true
  },
-
  "CFT.ProfiniteCohomology.TateCohomologyZeroRes::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateRes": {
   "cause": "construction",
   "needs": [
@@ -4866,5 +4864,15 @@
   "task": "port-profinitecohomology-l02-4",
   "date": "2026-10-01",
   "minimised": true
+ },
+ "CFT.Triviality.PElementary::backward.isDefEq.respectTransparency=false::restrictHom_surjective": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.ihomShortComplex",
+   "CFT.Foundations.ihomPrecomp"
+  ],
+  "note": "Two steps of the proof cross field seams of `ihomShortComplex`: `exact hr0 x` reads the retraction condition through `(invSES A).X₂ ≡ A` inside `ihomShortComplex_shortExact`'s hypothesis, and the final `congrArg` reads `T.X₂ ≡ (ihom A).obj W` / `T.g ≡ ihomPrecomp (invInclusion A) W` (`MonoidalClosed.pre`). Both definitions already have verdicts: dashboard/definitions/CFT.Foundations.ihomShortComplex.json and CFT.Foundations.ihomPrecomp.json (verdict api-lemma, tasks port-foundations-tag-pass-1-1 / port-foundations-l02-1) record that the clean fix is `@[implicit_reducible]` in the defining module CFT/Foundations/IhomShortExact.lean, left to whoever cleans that file; the consumer-side `rfl` bridges they added (`preShortComplex_eq_ihomShortComplex`) do not cover the `X₂`/`g` field projections this proof needs. Budget not spent twice (PORT_STANDARD.md rule 3).",
+  "task": "port-triviality-l02-1",
+  "date": "2026-09-30"
  }
 }

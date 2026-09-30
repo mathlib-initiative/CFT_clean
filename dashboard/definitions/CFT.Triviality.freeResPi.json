@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.freeResPi",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the declaration of freeResPi in CFT/Triviality/FreeResolution.lean (transparent wrapper: `Rep.ofHom (LinearMap.intertwiningMap_of_isIntertwiningMap … (freeResLinearMap A) …)` — a relabelling of `freeResLinearMap` as a `Rep` morphism)",
+   "outcome": "seam removed; full `lake build` stays green",
+   "evidence": "`freeResPi_surjective` needed it unfolded; after the tag its residual `needs` (minus `dashboard/convention.json`) is empty"
+  }
+ ],
+ "reason": "Transparent wrapper (`Rep.ofHom (LinearMap.intertwiningMap_of_isIntertwiningMap … (freeResLinearMap A) …)` — a relabelling of `freeResLinearMap` as a `Rep` morphism), so the fix belongs at the definition: tagging it lets consumers see through it at `.implicit` transparency and no declared seam is needed.",
+ "task": "port-triviality-l03-1",
+ "date": "2026-10-02"
+}

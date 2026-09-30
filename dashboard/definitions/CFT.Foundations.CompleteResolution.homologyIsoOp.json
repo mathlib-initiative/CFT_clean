@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.CompleteResolution.homologyIsoOp",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CompleteResolution.homologyIsoOp` (CFT/Foundations/CompleteResolutionUniqueness.lean:146): syntactically thin — `(G.mapHomotopyEquiv (P.homotopyEquiv Q).op).toHomologyIso n`.",
+   "outcome": "rejected without applying it: thin, but thin OVER `CompleteResolution.homotopyEquiv`, whose body is a `.choose`/`.some` selection (verdict `difficult`).  Tagging `homologyIsoOp` while `homotopyEquiv` stays semireducible would make the choice reachable at `.implicit` one step later, i.e. launder the same seam.",
+   "evidence": "Body read off CompleteResolutionUniqueness.lean:146 and 87-100; the hand-over analysis in tasks/port-foundations-p15-seamtags.yaml (review round 4) reaches the same conclusion.  Named in the `.default` over-approximation of the intertwiner residual row (.lake/seams-tags2.json, `captured: false`)."
+  }
+ ],
+ "reason": "intrinsic while `CompleteResolution.homotopyEquiv` is: the usable API is the pair of de-opacifying lemmas `homologyMap_completeStdComparisonOpMap(Rev)_eq_homologyIsoOp_{inv,hom}` (ShapiroNaturalityCoreComplete.lean), which consumers already use instead of unfolding this definition.",
+ "task": "port-foundations-p15-seamtags",
+ "date": "2026-10-02"
+}

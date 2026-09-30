@@ -176,6 +176,12 @@ def cmd_sigdiff(ref, files):
     # same policy hold for a hand-run `sigdiff port-source <all files>`, and the two agree: with
     # `ref` = the base, both branches compare the base against the worktree.
     base = os.environ.get("PORT_GATE_BASE", "")
+    # Reshaped subsystem (Edison's ruling 2026-09-30, PORT_STANDARD rule 5): modules whose statement
+    # specification is `port-source` modulo the correspondence table of tasks/sources/CONTCOHOM_TOPREP.md §2.
+    rj = REPO / "tasks/sources/reshaped_modules.json"
+    rmod = json.load(open(rj)) if rj.exists() else {}
+    reshaped = rmod.get("modules", {}) or {}
+    new_ok = rmod.get("new_modules", {}) or {}
     total = 0
     for f in files:
         src = show(ref, f)
@@ -194,7 +200,22 @@ def cmd_sigdiff(ref, files):
                     for s in pre[:6]: print("      ~ " + s[:150])
         else:
             if src is None:
-                print(f"   (new module, no source to compare: {f})"); continue
+                # No `port-source` counterpart. Upstream-staging files live under CFT/ForMathlib/; any other
+                # new CFT/ module must be recorded (path -> reason) under `new_modules` in
+                # tasks/sources/reshaped_modules.json, so that a reshaped deliverable cannot dodge rule 5
+                # by changing its module name (Edison's ruling 2026-09-30).
+                if f.startswith("CFT/ForMathlib/") or f == "CFT/ForMathlib.lean":
+                    print(f"   (new upstream-staging module, no source to compare: {f})"); continue
+                if f in new_ok:
+                    print(f"   (new module recorded in tasks/sources/reshaped_modules.json new_modules — {new_ok[f]}: {f})"); continue
+                if not f.startswith("CFT/"):
+                    print(f"   (new module, no source to compare: {f})"); continue
+                total += 1
+                print(f"   {f}: NEW CFT module with no port-source counterpart (rule 5). A ported module keeps its "
+                      f"port-source path; a genuinely new module needs an entry under `new_modules` in "
+                      f"tasks/sources/reshaped_modules.json (path -> reason, checked by the reviewer); upstream-staging "
+                      f"files go under CFT/ForMathlib/.")
+                continue
             a = source_sigs(src, cur_text, f)
             gone = sorted(a - cur); new = sorted(cur - a)
             spec = ref
@@ -236,12 +257,46 @@ def cmd_sigdiff(ref, files):
                 gone.remove(s)
                 print(f"   ({f}: skipping the removed `{nm.group(1)}` — moved verbatim, same "
                       f"signature, to {home})")
+        if f in reshaped and base_src is None:
+            # Reshaped subsystem: the specification is `port-source` modulo the correspondence table, so a
+            # changed statement is not a failure here -- it is printed for the reviewer, who checks it against
+            # the table (names, hypotheses and content preserved). What DOES fail: a declaration of the source
+            # module that is gone without being recorded as dropped (a duplicate of upstream), or porting a
+            # module the ruling retired outright.
+            entry = reshaped[f]
+            if entry.get("retired"):
+                total += 1
+                print(f"   {f}: RETIRED module ({entry.get('note', '')}) -- it must not be ported; its names go "
+                      f"through tasks/sources/retirement_map.json")
+                continue
+            dropped = entry.get("dropped", {}) or {}
+            prefixes = tuple(entry.get("dropped_prefixes", []) or [])
+            src_names = [n for n, _ in sig_items(src) if n]
+            def _short(n): return n.rsplit(".", 1)[-1]
+            def _recorded(n): return n in dropped or _short(n) in dropped or bool(prefixes and (n.startswith(prefixes) or _short(n).startswith(prefixes)))
+            missing = [n for n in src_names if not declares(cur_text, n) and n not in retired and _short(n) not in retired and not _recorded(n)]
+            recorded = [n for n in src_names if not declares(cur_text, n) and _recorded(n)]
+            print(f"   {f}: RESHAPED (tasks/sources/reshaped_modules.json -- {entry.get('ruling', '')}; table {entry.get('table', '')}):")
+            print(f"      {len(gone)} statement(s) differ from {spec}; the reviewer checks each against the table:")
+            for s_ in gone[:40]: print("      - " + s_[:170])
+            for s_ in new[:40]: print("      + " + s_[:170])
+            if recorded:
+                print(f"      {len(recorded)} declaration(s) dropped as recorded (duplicates of upstream / no consumer): "
+                      + ", ".join(recorded[:25]) + (" ..." if len(recorded) > 25 else ""))
+            if missing:
+                total += len(missing)
+                print(f"      {len(missing)} declaration(s) of {ref}:{f} are GONE and NOT recorded: "
+                      + ", ".join(missing[:25]) + (" ..." if len(missing) > 25 else ""))
+                print(f"      A reshaped declaration keeps its name. A deleted one is recorded under this module's `dropped` "
+                      f"(name -> why: duplicate of which Mathlib declaration / no consumer) or `dropped_prefixes` in "
+                      f"tasks/sources/reshaped_modules.json.")
+            continue
         if gone:
             total += len(gone)
             print(f"   {f}: {len(gone)} signature(s) changed or removed vs {spec} (modulo retirement map):")
             for s in gone[:6]: print("      - " + s[:150])
             for s in new[:6]: print("      + " + s[:150])
-    if total: fail(f"{total} statement(s) differ from their specification (rule 5). A legitimate rename goes into tasks/sources/retirement_map.json with a TechDebt reference.")
+    if total: fail(f"{total} statement(s) differ from their specification (rule 5). A legitimate rename goes into tasks/sources/retirement_map.json with a TechDebt reference; the reshaped continuous-cohomology subsystem is governed by tasks/sources/reshaped_modules.json (Edison's ruling 2026-09-30).")
     print(f"   rule 5 OK: statements preserved in {len(files)} file(s)")
 
 def cmd_warnings(log, files):

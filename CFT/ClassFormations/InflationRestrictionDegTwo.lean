@@ -72,11 +72,10 @@ that `ShortComplex.mk`): it is the inflation of `RelativeInflation`.  Stated her
 than in `CFT/Foundations/InflationRestriction.lean` because `RelativeInflation.inflation`
 sits above `CFT/Foundations/` in the import DAG (see the file location note above), so the
 consumers below read the short complex through a lemma instead of through a defeq step
-(PORT_STANDARD.md rule 2).  The definition itself is a transparent wrapper and the real fix
-is `attribute [implicit_reducible] infResComplexHigher` next to that `def`; it is verified
-and deferred (not forbidden) — see the `deferred` record
-`dashboard/definitions/CFT.Foundations.infResComplexHigher.json` and task
-`port-classformations-l02-1-1` for the measured cost of landing it. -/
+(PORT_STANDARD.md rule 2).  The definition itself is a transparent wrapper and is now
+`@[implicit_reducible]` at its `def` (CFT/Foundations/InflationRestriction.lean), landed by
+task `port-classformations-l02-1-1`, so the former declared seam below is gone; this lemma
+is kept because it is the readable API spelling of the first map. -/
 private theorem infResComplexHigher_f' (n : ℕ) (hn : 1 ≤ n)
     (hvanish : ∀ i, 1 ≤ i → i ≤ n - 1 →
       IsZero (groupCohomology (Rep.res N.subtype A) i)) :
@@ -84,20 +83,16 @@ private theorem infResComplexHigher_f' (n : ℕ) (hn : 1 ≤ n)
       = CFT.ClassFormations.RelativeInflation.inflation N A n := rfl
 
 omit [Finite Γ] [Finite ↥N] [Finite (Γ ⧸ N)] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-2 inflation is a monomorphism**, read off the first map of the
-inflation–restriction short complex (declared seam; see the annotation). -/
+inflation–restriction short complex. -/
 theorem mono_inflation_two
     (hvanish : ∀ i, 1 ≤ i → i ≤ 2 - 1 →
       IsZero (groupCohomology (Rep.res N.subtype A) i)) :
     Mono (CFT.ClassFormations.RelativeInflation.inflation N A 2) := by
-  -- The seam: transporting `Mono` along the `rfl` lemma `infResComplexHigher_f'` identifies
-  -- the short complex's `X₁` with `groupCohomology (fixedRep N A) 2`, which needs the
-  -- `ShortComplex.mk` wrapper `CFT.Foundations.infResComplexHigher` to unfold.  The fix is
-  -- `@[implicit_reducible]` on that definition — measured to work and to keep the tree green,
-  -- deferred because it must be written in the home module, whose own 14 inherited *declared*
-  -- seams then come under rule 2 (see the `deferred` verdict under dashboard/definitions/ and
-  -- task port-classformations-l02-1-1).
+  -- Transporting `Mono` along the `rfl` lemma `infResComplexHigher_f'` identifies the short
+  -- complex's `X₁` with `groupCohomology (fixedRep N A) 2`.  That identification used to be a
+  -- declared seam; `CFT.Foundations.infResComplexHigher` is now `@[implicit_reducible]` at its
+  -- `def` (a `ShortComplex.mk` of two known maps), so the step is seam-free.
   have hmono := infResComplexHigher_mono A N 2 (by norm_num) hvanish
   rwa [infResComplexHigher_f'] at hmono
 
@@ -128,8 +123,8 @@ theorem injective_tateInflation_two
   -- `H²(Γ/N, Aᴺ) → H²(Γ, A)` is a monomorphism (`infResComplexHigher_mono` at `n = 2`).
   -- `(infResComplexHigher A N 2 …).f = inf A N 2 = RelativeInflation.inflation N A 2`,
   -- read off through the API lemma above rather than by unfolding the short complex.
-  -- `(infResComplexHigher A N 2 …).f = RelativeInflation.inflation N A 2` (the declared seam
-  -- is isolated in `mono_inflation_two`, just above).
+  -- `(infResComplexHigher A N 2 …).f = RelativeInflation.inflation N A 2` (see
+  -- `mono_inflation_two`, just above).
   have hmonoInfl : Mono (CFT.ClassFormations.RelativeInflation.inflation N A 2) :=
     mono_inflation_two N A hvanish
   -- Tate inflation is ordinary inflation flanked by the (iso) Tate↔ordinary bridges,

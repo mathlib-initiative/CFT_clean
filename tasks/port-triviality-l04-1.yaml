@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-triviality-l04-1
 title: "Port 2 Triviality module(s), import level 4, slab 3: HomTensorTor, Step1"
-status: open
+status: complete
 priority: default
 depends_on: [port-foundations-p15-payload, port-triviality-l01-1, port-triviality-l02-1, port-triviality-l03-1]
 summary: "Port 2 module(s) of CFT.Triviality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,20 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 4).
+  2026-10-02 (worker session 1): both modules ported, full build green, GATE PASS.
+  Retired names: `CFT.Foundations.tateCohomology` -> Mathlib `tateCohomology` (map row); `CFT.Foundations.tateδ`
+  -> `TateCohomology.δ` (map row); `CFT.Foundations.tate_exact₁/₃` -> `TateCohomology.exact₁/₃` (TechDebt §C4 table);
+  `CFT.Foundations.resFunctor_map_shortExact f hS` -> `(Rep.shortExact_res f).2 hS` (TechDebt line ~3007).
+  File-level options removed: `set_option linter.unusedFintypeInType false` and `attribute [local instance] Fintype.ofFinite`
+  in both files (neither was load-bearing: the statements spell `Fintype.ofFinite` out); `omit [Finite G] in` on the
+  theorems the unused-section-vars linter named (signature text unchanged).
+  Tagged `@[implicit_reducible]` (transparent wrappers; verdict files under dashboard/definitions/): HomTensorTor's
+  presF, presCounit, presR, presIota, presShortComplex, presIotaTensor, presCounitTensor, presTor, presRBtoK,
+  presRightShortComplex, presLeftShortComplex; FreeResolution's modP (cokernel relabel). presK left untagged (no seam).
+  Prop predicates PrimeTorsionFreeDvdOrder / TwoConsecutiveDegreesHypothesis: verdict api-lemma (consumers
+  `rw [Def] at h` through the equation lemma). No declared seams, no annotations, no erw.
+  Long proofs: Step1 `isInduced_res_modP_freeResKernel` ~40 lines with the three-question comment (δ-iso blocks
+  collapsed to one `hshift` needing only epi); HomTensorTor proofs shortened below 40 (injective_smul_presTor,
+  isTorsion_presTor, bijective_nsmul_of_injective_zsmul_of_isTorsion).
+  `isZero_tateCohomology_presTor_of_isPGroup`: the source proof never used `hp`/`hpG`/`hP` (unused-variable warnings);
+  the proof now derives `q = p` from `IsPGroup.iff_card` as the docstring says, instead of renaming binders.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.completeStandardHomComplexIsoGroupHomology",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] completeStandardHomComplexIsoGroupHomology` at its definition site (CFT/Foundations/CompleteStandardHomologyIsoGroupHomology.lean:74-78); transparent wrapper: the iso composite `((homologyFunctor _ _ (-2)).mapIso (tateComplexStandardHomIso M)).symm ≪≫ tateCohomologyIsoGroupHomology M (-2) 1 _` of two known isos.",
+   "outcome": "applied and kept; full `lake build` green (3552 jobs, .lake/worker-build2.log), the module and its dependents (including CompleteStandardHomIntertwiner) recompiled.",
+   "evidence": "It is one of the four definitions in the `.default` OVER-APPROXIMATION of the load-bearing set of `CFT.Foundations.CompleteStandardHomIntertwiner::…completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual` (that row is `captured: false`: seamcheck's capture run dies with `(deterministic) timeout at whnf, maximum number of heartbeats (400000) has been reached`, see .lake/seams-tags2.json).  Tagging it removes it from that set whether or not it is genuinely load-bearing, which is why it is settled here instead of waiting for the row to minimise."
+  }
+ ],
+ "reason": "transparent wrapper (composite of two known isos), tagged in its defining module.",
+ "task": "port-foundations-p15-seamtags",
+ "date": "2026-10-02"
+}

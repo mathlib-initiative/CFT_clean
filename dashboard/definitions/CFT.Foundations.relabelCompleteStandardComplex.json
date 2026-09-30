@@ -1,14 +1,19 @@
 {
  "definition": "CFT.Foundations.relabelCompleteStandardComplex",
- "verdict": "deferred",
+ "verdict": "tagged",
  "tried": [
   {
    "fix": "`attribute [implicit_reducible] relabelCompleteStandardComplex` immediately after the definition in CFT/Foundations/CompleteStandardComplexGroupIso.lean (transparent wrapper: `asIso (relabelCompleteStandardComplexHom e)` — `asIso` of a known chain map (iso relabel).).",
    "outcome": "The tag WORKS mathematically and for the seams: the tree stays green and all 6 hidden seams that needed `CFT.Foundations.relabelCompleteStandardComplex` lose it. It cannot LAND in this contribution: CFT/Foundations/CompleteStandardComplexGroupIso.lean carries a pre-existing file-level `attribute [local instance] Fintype.ofFinite`, so adding one attribute line turns the file into a changed file and the gate fails rule 1 (file-level options) on debt that is not this task's. Reverted here; the tag plus the rule-1 cleanup of the defining module is task port-foundations-tag-pass-2-1.",
    "evidence": "Tag verified at commit 581ba8ad2 of this worktree: full `lake build` = `Build completed successfully (3548 jobs)` (.lake/worker-build.log, 0 errors) and seamcheck over the 25 modules holding the measured seams (.lake/tagpass.json) shows the definition in 0 `needs` afterwards. `CFT.Foundations.relabelCompleteStandardComplex` occurred in the `needs` of 6 hidden seams before (2026-09-29, /tmp/seams/check_clean.json, modules CFT.Foundations.{CompleteResolutionTateBridgeGroupIsoRelabel, CompleteStandardComplexRelabelIso}) and 0 after. `bash scripts/port-gate.sh` on the tagged tree (.lake/gate.log): sorry census PASS, `Build completed successfully (3548 jobs)`, then `PORT GATE FAIL: file-level options/attributes (rule 1): CFT/Foundations/CompleteStandardComplexGroupIso.lean:45 / InflationRestriction.lean:49 / TateChangeOfGroup.lean:98 and :572 (`[local instance 10000]`) / TateGroupIso.lean:43: file-level attribute [local instance] Fintype.ofFinite`."
+  },
+  {
+   "fix": "Landed the verified tag: `attribute [implicit_reducible] relabelCompleteStandardComplex` immediately after the definition in CFT/Foundations/CompleteStandardComplexGroupIso.lean (same one-line form as at 581ba8ad2).",
+   "outcome": "LANDED. Rule 1 no longer blocks it: the gate was changed on 2026-09-30 (commit 9b80a6a81, PORT_STANDARD.md rule 1 as amended) to charge a pre-existing module only for the file-level lines the PR *adds*, so the module's inherited `attribute [local instance] Fintype.ofFinite` is tracked as dashboard debt instead of blocking the tag. The blanket attribute was therefore left untouched (touching it is a separate module-cleanup job, not required by the standard).",
+   "evidence": "task port-foundations-tag-pass-2-1: full `lake build` = `Build completed successfully (3552 jobs)` (.lake/worker-build.log); `bash scripts/port-gate.sh` = GATE PASS, with `rule 1 OK: no file-level options added in 4 file(s) (5 inherited line(s) in pre-existing files, tracked by the dashboard)`."
   }
  ],
- "reason": "Transparent wrapper (`asIso (relabelCompleteStandardComplexHom e)` — `asIso` of a known chain map (iso relabel).); the `@[implicit_reducible]` tag is verified to remove all 6 seams with a green full build, but landing it requires first converting the defining module's file-level `attribute [local instance] Fintype.ofFinite` into narrow section/declaration-local instances (PORT_STANDARD.md rule 1), which is a module-cleanup job of its own. Deferred to port-foundations-tag-pass-2-1, not difficult.",
+ "reason": "Transparent wrapper (`asIso (relabelCompleteStandardComplexHom e)` — `asIso` of a known chain map (iso relabel).); the `@[implicit_reducible]` tag removes all 6 seams that needed it, with a green full build. Tagged and landed by port-foundations-tag-pass-2-1 (the rule-1 blocker recorded by port-foundations-tag-pass-2 was removed by the 2026-09-30 gate amendment).",
  "wrapper": "`asIso (relabelCompleteStandardComplexHom e)` — `asIso` of a known chain map (iso relabel).",
  "task": "port-foundations-tag-pass-2-1",
  "filed_by": "port-foundations-tag-pass-2",

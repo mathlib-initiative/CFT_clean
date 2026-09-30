@@ -137,6 +137,11 @@ def TateTrivial [Group G] [Finite G] (A : Rep k G) : Prop :=
     haveI : Fintype H := Fintype.ofFinite H
     IsZero (tateCohomology (Rep.res H.subtype A) n)
 
+-- Transparent wrapper: `TateTrivial` is a plain `∀`-statement over `tateCohomology` with no
+-- structure of its own, so consumers may unfold it at `.implicit` transparency
+-- (PORT_STANDARD.md rule 3).
+attribute [implicit_reducible] TateTrivial
+
 /-
 The equivalence of the two forms for finite discrete `G`
 (`CFT.cohomologicallyTrivial_iff_tateTrivial`) is the content of

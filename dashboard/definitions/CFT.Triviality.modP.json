@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.modP",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the declaration of modP in CFT/Triviality/FreeResolution.lean (transparent wrapper: `cokernel (mulByP M p)` — a categorical-cokernel relabel (same shape as the already-tagged `freeResKernel`/`mulByPShortComplex`))",
+   "outcome": "seam removed; `lake build` of the module and its dependents stays green",
+   "evidence": "seamcheck named `CFT.Triviality.modP` in the load-bearing set of `CFT.isInduced_res_modP_freeResKernel` (Step1); after the tag no failing theorem of CFT.Triviality.HomTensorTor / Step1 / FreeResolution has a `CFT.*` definition in `needs` (.lake/seams.json)"
+  }
+ ],
+ "reason": "Transparent wrapper (`cokernel (mulByP M p)` — a categorical-cokernel relabel (same shape as the already-tagged `freeResKernel`/`mulByPShortComplex`)), so the fix belongs at the definition: tagging it lets consumers see through it at `.implicit` transparency and no declared seam is needed.",
+ "task": "port-triviality-l04-1",
+ "date": "2026-10-02"
+}

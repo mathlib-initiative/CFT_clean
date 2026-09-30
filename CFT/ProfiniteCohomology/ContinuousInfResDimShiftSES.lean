@@ -899,7 +899,6 @@ theorem layerInfResSESbX2RawFull_comp {W V' V : Subgroup G} [V.Normal] [V'.Norma
   congr 1
   rw [← LinearMap.comp_apply, layerInfResSESaX2Raw_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **General intertwining of the raw coinduced change-of-group map along the
 layer-group tower**: for `u' ∈ U/V'`, `raw (Ind_V.ρ (rangeMap u') x) =
 Ind_{V'}.ρ u' (raw x)`.  Content: equivariance of the coefficient inclusion
@@ -1269,7 +1268,6 @@ noncomputable def layerInfResSESbGShift (V : LayerInfResIndexCat U) :
       (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
       (layerImgQuot U (V.obj.unop : Subgroup G))).g
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`proj_V ≫ f_b(V) = gShift V`**: the SES-(a) image factorisation
 `Iᴴ ↠ B_V` (`layerInfResSESaX3Proj`, `forget₂` of `factorThruImage g`) followed by
 the SES-(b) image inclusion `B_V ↪ (A₁^V)^{U/V}` (`layerInfResSESbFApp`, `forget₂`
@@ -1337,7 +1335,6 @@ theorem layerInfResSESbX2Map_apply {V V' : LayerInfResIndexCat U}
   have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`gShift` naturality against the change-of-group tower** (the module-level
 commuting square feeding the SES-(b) `f`-naturality).  For `V' ≤ V ≤ U`,
 `X₂ᵃmap h ≫ gShift V' = gShift V ≫ X₂ᵇmap h`, where `X₂ᵃmap = layerInfResSESaX2Map`
@@ -1870,7 +1867,6 @@ noncomputable def layerInfResSESaLayerHom {V V' : LayerInfResIndexCat U}
   (layerQuotQuotEquiv V.property).symm.toMonoidHom.comp
     (layerQuotQuotEquiv V'.property).toMonoidHom
 
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — value of the layer group hom on cosets
 theorem layerInfResSESaLayerHom_mk_mk {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) (g : G) :
@@ -1926,7 +1922,6 @@ theorem layerInfResCoeffIncl_equivariant {V' V : Subgroup G} [V.Normal] [V'.Norm
   | _ g => rfl
 
 omit [TopologicalSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- Change-of-group equivariance of the raw coinduced map, at the `ind` level,
 along `p = QuotientGroup.map V' V id`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — coinduced change-of-group equivariance

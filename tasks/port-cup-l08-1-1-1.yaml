@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l08-1-1-1
 title: "Cup diagonal bridges: apply the element-level degree-transport idiom to the remaining 40-100-line bridges"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Follow-up of port-cup-l08-1-1 (PORT_STANDARD rule 7, suboptimal strategy): six reindexDiag bridges of 48-61 lines still collapse eqToHom degree frames at the morphism level; the element-level lemmas that shortened the rhsFamily/lhs bridges of DiagonalMixedBridge to 13-17 lines should shorten them too."
@@ -42,3 +42,35 @@ description: |
   `bash scripts/port-gate.sh` passes.
 notes: |
   Filed 2026-10-01 by port-cup-l08-1-1.
+  Done 2026-10-01 (this task).  All six bridges redone element-level, each now 10-35 proof lines
+  (was 48-61); statements unchanged.
+  - The five helpers (`eqToHom_termIso_inv_single_smul`, `tensorHom_apply_tmul`,
+    `d_termIso_inv_single_of_eq_negSucc` (now proved from `termIso_conj_d_negSucc_single`, since
+    DiagonalComposite does not import DiagonalMixedRHS), `d_termIso_inv_single_of_eq_ofNat`,
+    `append_cast_left_apply`) moved verbatim to CFT/Cup/DiagonalComposite.lean,
+    `section ElementTransport` (with `variable {k}`, so call sites are unchanged).
+  - New helpers there: `append_cast_right_apply` (right-block recast of `Fin.append`, given by
+    values), `tensorHom_id_apply_tensorHom_eqToHom` (commute a right `eqToHom` frame past `f ⊗ 𝟙`),
+    `d_termIso_inv_single_of_eq_seam` (seam differential at an arbitrary source degree),
+    `φneg_hom_termIso_inv_single_of_termEntries` (`φneg_hom_termIso_hom_single'` with the tuple
+    typed by `termEntries`, the form `eqToHom_termIso_inv_single_smul` produces).
+  - Every local `eqfree`/`hcod`/`wgen`/`hidu` copy is gone, and so are the two `erw`s of
+    NegEdgeBridge and the two of MixedBridge's caseB bridges.  `phiPlusMinus_cast`/`phiNonneg_cast`
+    are kept (declarations, no longer used by these proofs).
+  - Seamcheck: none of the redone proofs has a captured `ours` seam; the caseB bridges and
+    `lhs_reindexDiag_negEdge_single`/`rhsTerm2_…` are `not captured` (default re-check too big), as
+    their predecessors and the ℕ-frame lemmas they used (`φneg_comp_dcomp_negSucc_single`) were.
+  Lessons:
+  - Next time, instantiate `d_termIso_inv_single_of_eq_*` at the *same* `n` on both sides of an
+    equation (any `n` the degree hypotheses allow, e.g. `P + S` rather than `p.toNat`): then the
+    face sums share their index type and only the `τ`-sum needs `Fintype.sum_equiv`.
+  - Watch for implicit degree arguments fixed by a `by rw [Int.negSucc_eq]` proof: the
+    tactic runs with `?b` unassigned and closes by `rfl`, assigning `?b := -↑n - 1`, and the later
+    rewrite silently fails to match.  Pass `(a := …) (b := …)` explicitly.
+  - `rw` cannot rewrite under the `∑` binders and `simp only` failed to use
+    `phiPlusMinus_hom_termIso_inv_single`/`φneg_…` (dependent tuple types): open the sums with
+    `Fintype.sum_congr _ _ fun pos => …` first, then `rw`.
+  - `Equiv.arrowCongr_apply` is the unapplied `e₂ ∘ f ∘ e₁.symm` form; under `Fin.append` pass the
+    recast block by values (`append_cast_right_apply`'s `hys`) instead of rewriting it.
+  - Measured: iterating on a scratch file `lake env lean .lake/scratch/X.lean` importing the built
+    module costs ~3-5 s per attempt here, far cheaper than rebuilding the module.

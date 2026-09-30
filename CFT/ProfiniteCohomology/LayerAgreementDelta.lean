@@ -13,7 +13,7 @@ import CFT.ProfiniteCohomology.LayerAgreement
 # Natural chain-iso `forgottenContCochainComplex ≅ cochainsFunctor` over finite discrete `Q`
 
 For a group `Q` carrying the profinite-group instances
-(`IsTopologicalGroup`, `CompactSpace`, `T2Space`, `TotallyDisconnectedSpace`)
+(`IsTopologicalGroup`, `CompactSpace`, `TotallyDisconnectedSpace`)
 together with `DiscreteTopology Q` — the situation of a finite discrete quotient
 `Q = G ⧸ U` — this module assembles the two existing chain-level identifications
 into a **natural isomorphism of functors** `Rep k Q ⥤ CochainComplex (ModuleCat k) ℕ`
@@ -22,7 +22,7 @@ into a **natural isomorphism of functors** `Rep k Q ⥤ CochainComplex (ModuleCa
     `forgottenContCochainComplex (k := k) (H := Q) ≅ groupCohomology.cochainsFunctor k Q`
 
 where
-`forgottenContCochainComplex = discreteModelFunctor ⋙ homogeneousCochains k Q ⋙
+`forgottenContCochainComplex = discreteModelFunctor ⋙ homogeneousCochainsFunctor k Q ⋙
 forgetCochainComplex k` (`ContinuousDimensionShiftLES.lean`) sends `A` to the
 forgotten continuous homogeneous cochain complex of the discrete model of `A`,
 and `groupCohomology.cochainsFunctor k Q` sends `A` to `inhomogeneousCochains A`.
@@ -42,6 +42,14 @@ coefficient-naturality lemmas
 `homogInhomogCochainIso_naturality` and `finiteContCochainComplexIso_naturality`;
 no new mathematical content is required, so the natural iso is fully proved (no
 `sorry`).
+
+This module is stated on Mathlib's `TopRep` / object-level continuous-cohomology API
+(Mathlib #41144; Edison's ruling of 2026-09-30, `tasks/sources/CONTCOHOM_TOPREP.md` §2):
+`fixedRep B U` is Mathlib's `Rep.quotientToInvariants B U`, `fixedRepTop B U` is
+`(relInvariantsFunctor k U).obj (discreteModel B)`, identified with
+`discreteModel (Rep.quotientToInvariants B U)` by `relInvariantsDiscreteModelIso` (Part (2)).
+Declaration names and content are unchanged; the only hypotheses dropped are section instance
+binders the proofs no longer use (`[T2Space Q]`, and `omit … in` on single declarations).
 
 -- blueprint.tex foundations:les / profinite-cohom:colim
 -/
@@ -64,7 +72,7 @@ instance (priority := 100) : Finite Q := finite_of_compact_of_discrete
 /-- **Degreewise/complex-level component of the natural iso on `A : Rep k Q`.**
 
 `forgottenContCochainComplex.obj A =
-(forgetCochainComplex k).obj ((homogeneousCochains k Q).obj (discreteModel A))`
+(forgetCochainComplex k).obj (homogeneousCochains (discreteModel A))`
 is identified with `inhomogeneousCochains A = (cochainsFunctor k Q).obj A` by
 composing the homogeneous↔inhomogeneous change of variables with the
 finite-group "all cochains continuous" identification. -/
@@ -203,22 +211,23 @@ The concrete δ instance (`-5-4-1-2-2`) needs to compose the general Part (1)
 δ-naturality (`forgottenContCochainComplexNatIso_δ_naturality`, at `Q = G ⧸ U`)
 with the finite-layer agreement isos `layerContAgreementIso`.  The bridge is that
 `layerContAgreementIso B U n` (definitionally `bridgeU B U n`, `ColimitBridge.lean`)
-composed after `forgottenContCohomologyObjIso n (Rep.quotientToInvariants B U)` equals
-`homologyMap` of `forgottenContCochainComplexNatIso` at the layer term.
+composed after `forgottenContCohomologyObjIso n (Rep.quotientToInvariants B U)` and the
+identification `relInvariantsDiscreteModelIso B U` of the discrete model of `B^U` with the
+finite layer (on continuous cohomology) equals `homologyMap` of
+`forgottenContCochainComplexNatIso` at the layer term.
 
-Both `forgottenContCohomologyObjIso` and the leading factor of `bridgeU` are the
-**same** homology-preservation iso
-`(forgetHomologyNatIso n).app ((homogeneousCochains k (G ⧸ U)).obj (fixedRepTop B U))`
-(cheap `rfl`s `e1`, `e2` below, because `discreteModelFunctor.obj (Rep.quotientToInvariants B U)`
-and `fixedRepTop B U` are both `discreteModel (Rep.quotientToInvariants B U)`, and
-`continuousCohomology k (G ⧸ U) n = homogeneousCochains ⋙ homologyFunctor n`).
-Composing them cancels that iso against its inverse (`Iso.hom_inv_id_assoc`),
-leaving exactly `homologyMap` of the finite-layer chain iso — which coincides,
-degreewise, with the natural iso's component `forgottenContCochainComplexIso`.
+`forgottenContCohomologyObjIso` and the leading factor of `bridgeU` are the
+homology-preservation iso `forgetHomologyNatIso n` at the homogeneous cochains of the discrete
+model resp. of the finite layer; its naturality moves the coefficient iso inside, the iso cancels
+against its inverse (`Iso.hom_inv_id_app_assoc`), and what is left is `homologyMap` of the
+finite-layer chain iso — which is, degreewise, the coefficient chain iso followed by the natural
+iso's component `forgottenContCochainComplexIso` (`finiteLayer_chainIso_hom_eq`).
 
-This keeps every definitional seam **local** (each `rfl` is discharged before the
-objects are buried inside a larger composite), so the elaborator never has to
-`whnf` the homogeneous-cochain differentials.
+(Reshaped, `tasks/sources/CONTCOHOM_TOPREP.md` §2: at `port-source` the finite layer
+`fixedRepTop B U` was *definitionally* `discreteModel (fixedRep B U)`, so the two factors were
+the same iso and the coefficient identification was invisible; on Mathlib's `TopRep` API the
+finite layer is `(relInvariantsFunctor k U).obj (discreteModel B)`, only isomorphic to it, and
+the δ-compatibility statements below carry the coefficient iso explicitly.)
 -/
 
 section Concrete
@@ -504,8 +513,8 @@ theorem layerContAgreementIso_groupCohomologyδ_eq_contδ
 -- 200000 — so no `maxHeartbeats` override is used here.
 -- The layer-SES objects `(S.map (quotientToInvariantsFunctor U)).X{1,3}` are
 -- only *definitionally* (not syntactically) `Rep.quotientToInvariants S.X{1,3} U` (unfolding
--- `ShortComplex.map` / the functor `.obj`), and the `discreteModel _`/`fixedRepTop`
--- seam inside the agreement isos is likewise a `rfl`.  Both make the intermediate
+-- `ShortComplex.map` / the functor `.obj`), and the composite-functor objects of
+-- `forgottenContCohomologyObjIso` are likewise only definitionally the discrete models.  Both make the intermediate
 -- `rw`-rewritten composites ill-typed at `instances` transparency; relaxing the
 -- backward `isDefEq` transparency (as Mathlib's `quotientToInvariantsFunctor`
 -- itself does) lets the seam defeqs be crossed.

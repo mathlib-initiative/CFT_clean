@@ -28,7 +28,7 @@
    "evidence": "`lake build CFT.ProfiniteCohomology.TateCohomologyZeroRes` green without the marker (.lake/zr.log); `python3 dashboard/tools/seamcheck.py --repo . --out .lake/zr-seams.json CFT.ProfiniteCohomology.TateCohomologyZeroRes`: checked 3, fail 1 (hidden, upstream-only), hidden_needs_ours 0; full `lake build` + `bash scripts/port-gate.sh` green."
   }
  ],
- "reason": "Transparent wrapper: `homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`: `homologyMap` of one named chain map followed by one named iso; mirror of the tagged `tateCor`. | Transparent wrapper: `HomologicalComplex.homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom` — a composite of two known maps; no data of its own. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean.",
+ "reason": "Transparent wrapper: `homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`: `homologyMap` of one named chain map followed by one named iso; mirror of the tagged `tateCor`. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (tag landed by port-profinitecohomology-l02-4).",
  "wrapper": "`homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`: `homologyMap` of one named chain map followed by one named iso; mirror of the tagged `tateCor`.",
  "task": "port-profinitecohomology-l01-6-1-1, port-profinitecohomology-l02-4",
  "filed_by": "port-profinitecohomology-l02-4",

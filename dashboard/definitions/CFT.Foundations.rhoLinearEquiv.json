@@ -5,7 +5,7 @@
   {
    "fix": "`attribute [implicit_reducible] rhoLinearEquiv` at the definition site (CFT/Foundations/TateChangeOfGroup.lean), post hoc so the header stays byte-identical to `port-source`",
    "outcome": "WORKS: the consumers no longer unfold it",
-   "evidence": "`lake build` (full, 3713 jobs) green with the tag (.lake/worker-build.log). seamcheck of CFT.Foundations.TateChangeOfGroup before the tags (.lake/tcg-seams0.json) listed this definition in the load-bearing set of conjNormalCoeff_naturality, tateConj_hom_comp_isoGroupCohomology, tateConj_mul_mem; after the tags (.lake/tcg-seams1.json) none of those theorems has any `CFT.*` entry in `needs` (hidden_needs_ours 9 → 3, the remaining 3 being tateShiftUp/DownStepIso — fixed by API lemmas in the same task — and the uncaptured `tateδ_comp_tateCor`)."
+   "evidence": "Re-measured after review round 3 restored the change lost in merge a7b862a4b (commit 64ad6bd18, then a clean merge of port/cft 3b625c1ae): full `lake build` green (3755 jobs, .lake/build-full.log); `python3 dashboard/tools/seamcheck.py --repo . --out .lake/tcg-seams2.json CFT.Foundations.TateChangeOfGroup`: checked 35, fail_hidden 16, hidden_needs_upstream_only 15, hidden_needs_ours 1 (only the uncaptured DEFAULT-FAIL `tateδ_comp_tateCor`, whose 36-entry `needs` is unminimised); no captured theorem has a `CFT.*` entry in `needs`, in particular not conjNormalCoeff_naturality, tateConj_hom_comp_isoGroupCohomology, tateConj_mul_mem. Before the change: .lake/tcg-seams0.json listed this definition in the load-bearing set of those theorems."
   }
  ],
  "reason": "Transparent wrapper: `LinearEquiv.ofLinearMap (A.ρ σ) (A.ρ σ⁻¹) _ _`: two known maps, the remaining fields are proofs.",

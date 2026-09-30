@@ -28,7 +28,7 @@
    "evidence": "`lake build CFT.ProfiniteCohomology.TateCohomologyZeroRes` green without the marker (.lake/zr.log); `python3 dashboard/tools/seamcheck.py --repo . --out .lake/zr-seams.json CFT.ProfiniteCohomology.TateCohomologyZeroRes`: checked 3, fail 1 (hidden, upstream-only), hidden_needs_ours 0; full `lake build` + `bash scripts/port-gate.sh` green."
   }
  ],
- "reason": "Transparent wrapper: `tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)`: `tateComplex.map` of the adjunction unit — a functor applied to a named morphism; mirror of the tagged `restrictedCor`. | Transparent wrapper: `tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)` — the Tate-complex functor applied to the adjunction unit; no data of its own. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean.",
+ "reason": "Transparent wrapper: `tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)`: `tateComplex.map` of the adjunction unit — a functor applied to a named morphism; mirror of the tagged `restrictedCor`. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (tag landed by port-profinitecohomology-l02-4).",
  "wrapper": "`tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)`: `tateComplex.map` of the adjunction unit — a functor applied to a named morphism; mirror of the tagged `restrictedCor`.",
  "task": "port-profinitecohomology-l01-6-1-1, port-profinitecohomology-l02-4",
  "filed_by": "port-profinitecohomology-l02-4",

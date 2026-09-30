@@ -94,10 +94,19 @@ notes: |
     left in place — whether their tactic elaboration still needs them is that module's own pass).
     `tateδ_comp_tateCor` is still `captured: false` / DEFAULT-FAIL (seamcheck's own whnf heartbeat limit; the tool
     has no heartbeat flag, only `--timeout`), so its 36-entry `needs` is still unminimised noise.
-  Merge race (orchestrator round 5): merged port/cft; the only conflict was the two PORT comments above
-  `attribute [implicit_reducible] restrictedRes` / `tateRes` in CFT/Foundations/TateChangeOfGroup.lean, which
-  port-profinitecohomology-l02-4 had tagged identically; took port/cft's side. Verdict JSONs union-merged
-  (both `tagged`). Full build green, gate PASS (hidden ours 0, declared ours 1).
+  Merge race (orchestrator round 5), corrected in review round 3: the round-5 merge (a7b862a4b) resolved the
+  TateChangeOfGroup conflict by taking port/cft's side of the *whole file*, not only the two PORT comments above
+  `attribute [implicit_reducible] restrictedRes` / `tateRes` (which port-profinitecohomology-l02-4 had tagged
+  identically). That silently dropped the five tags `shapiroHomologyIsoNeg`, `tateCorHomologyNeg`,
+  `rhoLinearEquiv`, `conjNormalCoeff`, `tateConj` and reverted the two `tateConj_tateShift{Up,Down}Step_naturality`
+  repoints to `have hstep … := rfl`. The gate did not notice: TateChangeOfGroup was then identical to port/cft,
+  so it was not among the measured modules, and the earlier "hidden ours 0" claim covered only the 10 diffed
+  modules. Round 3 restored the file from 6bca25cf4 with port/cft's l02-4 comments on `restrictedRes`/`tateRes`
+  (commit 64ad6bd18), merged port/cft again (clean), rebuilt, and re-measured TateChangeOfGroup:
+  .lake/tcg-seams2.json — checked 35, hidden_needs_ours 1 (only the uncaptured DEFAULT-FAIL `tateδ_comp_tateCor`),
+  no captured theorem needs a `CFT.*` definition, incl. both `tateConj_tateShift{Up,Down}Step_naturality`. The
+  evidence of the seven verdict files (five tags + two `tateShift{Up,Down}StepIso` API lemmas) now cites that run;
+  the `|`-joined double `reason` of restrictedRes.json / tateRes.json was tidied.
   Lessons:
   - next time, run seamcheck on TateChangeOfGroup-sized modules (2100 lines) in the background *before* editing
     and never `lake build` its import closure while it runs; it took ~25 min per run here, and killing it with
@@ -108,14 +117,13 @@ notes: |
   - next time, a `have hstep : (tacticBuiltIso …).hom = … := rfl` in a consumer is an `ours` seam on a non-wrapper:
     add a `_hom_eq` API lemma at the definition that quantifies over the Prop witnesses (short exactness, `IsIso`)
     so the consumer can pass its own — proof irrelevance makes the lemma `rfl`.
-  - next time, `HomologicalComplex.homologyIsoSc'` naturality exists in Mathlib only as the functor-level
-    `homologyFunctorIso'` (needs `CategoryWithHomology`); the object-level lemmas are now in
-    `CFT/ForMathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean` — use them instead of re-deriving
-    `sq1` from `natIsoSc'` (four more copies remain in TateCohomologyZeroNat/TateNegOne*).
-  - next time, for "homology map in the explicit `ker ⧸ range` presentation" use
-    `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` (ForMathlib/.../ShortComplex/ModuleCat.lean);
-    watch for: a `LeftHomologyMapData` on `moduleCatLeftHomologyData` elaborates with `rfl` fields, but
+  - next time, use the ForMathlib object-level `homologyIsoSc'` naturality lemmas
+    (`CFT/ForMathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean`; Mathlib has only the functor-level
+    `homologyFunctorIso'`) instead of re-deriving `sq1` from `natIsoSc'`, and for "homology map in the `ker ⧸ range`
+    presentation" use `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom`; watch for: a `LeftHomologyMapData` on
+    `moduleCatLeftHomologyData` elaborates with `rfl` fields, but
     `rw`/`ModuleCat.hom_comp` on its fields fails (`K` is not reducibly `↧ker`) — prove the fields as
     `rfl` / `ModuleCat.hom_ext <LinearMap equation>` rather than `ext`+`rw`.
-  - next time, before tagging a wrapper in a shared landed module, `git log port/cft -S'implicit_reducible] <name>'`
-    — a parallel task may already have landed the same tag (a merge-conflict-only race here).
+  - next time, when a merge conflicts in a shared landed module (a parallel task tagged the same wrapper), resolve
+    hunk by hunk and then check `git diff <pre-merge-commit> HEAD -- <file>`: taking one side resolves the whole
+    file, and the gate does not measure a file that ends up identical to port/cft (lost 5 tags + 2 repoints here).

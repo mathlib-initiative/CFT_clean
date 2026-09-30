@@ -116,11 +116,11 @@ noncomputable def invariantTrivialHom (A : Rep k G) :
       simp only [LinearMap.toSpanSingleton_apply, map_smul, a.2 g, Representation.trivial_apply]))
   map_add' a b := by
     apply Rep.hom_ext
-    ext x
+    ext
     simp [Rep.add_hom, LinearMap.toSpanSingleton_apply]
   map_smul' r a := by
     apply Rep.hom_ext
-    ext x
+    ext
     simp [Rep.smul_hom, LinearMap.toSpanSingleton_apply, smul_smul, mul_comm]
 
 /-- The degree-`0` cochain `X₀ ⟶ A` attached to a `G`-invariant `a ∈ Aᴳ`: the
@@ -150,7 +150,7 @@ noncomputable def invariantsToHomCochainCyclesH0 (A : Rep k G) :
       apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro a
-      show (completeStandardResolution k G).complex.d 1 0 ≫ invariantCochainZero A a = 0
+      change (completeStandardResolution k G).complex.d 1 0 ≫ invariantCochainZero A a = 0
       have hrfl : invariantCochainZero A a
           = (completeStandardResolution k G).augmentation ≫ invariantTrivialHom A a := rfl
       rw [hrfl, ← Category.assoc, completeStandardComplex_d_one_zero_comp_augmentation,
@@ -325,16 +325,18 @@ noncomputable def cochainCupBilin (D : DiagonalApprox k G) {A B C : Rep k G}
     (cochainCup_add_right D φ p q)
     (fun r f g => cochainCup_smul_right D φ p q r f g)
 
+omit [Finite G] in
 /-- Vanishing of the chain-level cup on a zero first argument. -/
 theorem cochainCup_zero_left (D : DiagonalApprox k G) {A B C : Rep k G}
     (φ : A ⊗ B ⟶ C) (p q : ℤ) (g : (X).X q ⟶ B) : cochainCup D φ p q 0 g = 0 := by
-  simpa using cochainCup_smul_left D φ p q (0 : k) 0 g
+  simp
 -- (the zero scalar collapses the bilinear cup on the left)
 
+omit [Finite G] in
 /-- Vanishing of the chain-level cup on a zero second argument. -/
 theorem cochainCup_zero_right (D : DiagonalApprox k G) {A B C : Rep k G}
     (φ : A ⊗ B ⟶ C) (p q : ℤ) (f : (X).X p ⟶ A) : cochainCup D φ p q f 0 = 0 := by
-  simpa using cochainCup_smul_right D φ p q (0 : k) f 0
+  simp
 
 /-- The chain-level cup as a `ModuleCat k` morphism out of the tensor product of
 the cochain modules `Hom_G(X_p, A) ⊗ Hom_G(X_q, B) ⟶ Hom_G(X_{p+q}, C)`,
@@ -449,7 +451,7 @@ theorem homologyπ_cyclesCup_boundary_left (D : DiagonalApprox k G) {A B C : Rep
       have h := congr($hLmap (((homCochainComplex A).toCycles r (r + 1) y) ⊗ₜ[k] zb))
       rw [ModuleCat.comp_apply, ModuleCat.comp_apply] at h
       rw [h]
-      show cochainCup D φ (r + 1) q
+      change cochainCup D φ (r + 1) q
           ((homCochainComplex A).iCycles (r + 1) ((homCochainComplex A).toCycles r (r + 1) y))
           ((homCochainComplex B).iCycles q zb)
         = cochainCup D φ (r + 1) q ((X).d (r + 1) r ≫ y) g
@@ -749,6 +751,7 @@ noncomputable def invariantsCup (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
     ModuleCat.ofHom (TensorProduct.lift (invariantsBilin A B C φ)) ≫
     (groupCohomology.H0Iso C).inv
 
+omit [Finite G] in
 /-- **Augmentation normalisation of the chain-level cup in bidegree `(0,0)`**
 (`cup:tate` (ii), `eq:cup-diag-aug`).  A `G`-invariant of `A` is the same datum as
 a morphism `aHat : 𝟙_ (Rep k G) ⟶ A` out of the monoidal unit (`= Aᴳ`); via the
@@ -1045,6 +1048,7 @@ theorem tateCupOfDiagonal_functorial (D : DiagonalApprox k G)
       (HomologicalComplex.homologyMap (homCochainComplexMap fB) q)),
     hcup, Category.assoc, hC']
 
+omit [Finite G] in
 /-- **Invariants-pairing normalisation of the invariant degree-`0` cochains**
 (`cup:tate` (ii), `eq:cup-diag-aug`).  The chain-level cup of the two degree-`0`
 cochains `ε ≫ (x ↦ x • a)` and `ε ≫ (x ↦ x • b)` attached to invariants
@@ -1058,7 +1062,7 @@ private theorem leftUnitor_tensorHom_invariantTrivialHom (A B C : Rep k G)
           (invariantTrivialHom A a) (invariantTrivialHom B b) ≫ φ
       = invariantTrivialHom C (invariantsBilin A B C φ a b) := by
   apply Rep.hom_ext
-  ext x
+  ext
   dsimp only [invariantTrivialHom]
   simp only [Rep.hom_comp, Rep.hom_tensorHom,
     Representation.IntertwiningMap.toLinearMap_apply,

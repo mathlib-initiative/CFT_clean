@@ -237,6 +237,7 @@ theorem aw_insertNth_finCongr {m n : ℕ} (hmn : m = n) (f : Fin n → A) (τ : 
 
 end AWSeamHelpers
 
+omit [Group H] [DecidableEq H] in
 /-- **Front-insertion c/t-region split for the negPos interior seam (pure
 `Fin.append`/`Fin.insertNth` combinatorial core).**
 
@@ -306,6 +307,7 @@ theorem negPos_AW_front_ct_split (P Q : ℕ) (σ : Fin Q → H) (t : Fin P → H
     refine Finset.sum_congr rfl (fun τ _ => ?_)
     rw [hsign, hpos, aw_append_insertNth Q P σ t j τ]
 
+omit [Group H] [DecidableEq H] in
 /-- **Front-insertion c/t-region split in the `P+Q` (`mixedNegIso`-domain) frame.**
 
 The negPos interior `term1` (RHS negative `(p+1,q)` leg) is stated with the AW
@@ -392,6 +394,7 @@ theorem negPos_AW_front_ct_split_pq (P Q : ℕ) (σ : Fin Q → H) (t : Fin P �
     rw [Finsupp.mapDomain_single, hg]
     rfl
 
+omit [Group H] [DecidableEq H] in
 /-- **Seam boundary (`i = 0`) slice.**  The `i = 0` front-face term of `term1`
 (deleting vertex `0 = c 0` from `cons (c 0) t`, `t : Fin (p+1)`) reproduces the
 normalized seam contribution: front `cons τ t'` and back `insertNth p τ`, under
@@ -450,6 +453,7 @@ theorem diagonalAW_seam_i0 (p n : ℕ) [NeZero n] (c : Fin n → H) :
     congr 1
   rw [front_arg, coeff, back_arg]
 
+omit [Group H] [DecidableEq H] in
 /-- **Seam interior (`i ≥ 1`) cancellation — the Alexander–Whitney crux.**  The
 interior front-face terms of `term1` (deleting a vertex `i ≥ 1` from
 `cons (c 0) t`) cancel, with signs, against the entire low back-coface insertion
@@ -546,6 +550,7 @@ theorem diagonalAW_seam_interior (p n : ℕ) [NeZero n] (c : Fin n → H) :
         by rw [Finsupp.smul_single, smul_eq_mul, mul_one],
       TensorProduct.smul_tmul]
 
+omit [Group H] [DecidableEq H] in
 /-- **Seam (front/back boundary) identity — the combinatorial crux of case D.**
 
 This is the `pos = 0` slice of the LHS of `diagonalAW_finsupp_identity` matched
@@ -635,6 +640,7 @@ theorem diagonalAW_seam_identity (p n : ℕ) [NeZero n] (c : Fin n → H) :
   rw [hnorm, hsplit, diagonalAW_seam_i0, diagonalAW_seam_interior]
   abel
 
+omit [Group H] [DecidableEq H] in
 /-- **Back-coface index split.**  The full back co-face insertion `τ`-sum over
 `Fin (p+n+1)` splits (by reindexing `Fin (p+n+1) ≃ Fin ((p+1)+n)`) into the low
 block `P ∈ {0,…,p}` (embedded by `Fin.castLE`) and the high block
@@ -659,7 +665,7 @@ theorem backCoface_split (p n : ℕ) (d : Fin (p + n) → H) :
         = Fin.castLE (by omega) i := by
       apply Fin.ext; simp
     refine Finset.sum_congr rfl (fun τ _ => ?_)
-    rw [hpos]; congr 2 <;> simp
+    rw [hpos]; congr 2
   · refine Finset.sum_congr rfl (fun j _ => ?_)
     have hpos : ((finCongr he).symm (Fin.natAdd (p + 1) j) : Fin (p + (n + 1)))
         = Fin.natAdd p j.succ := by
@@ -667,6 +673,7 @@ theorem backCoface_split (p n : ℕ) (d : Fin (p + n) → H) :
     refine Finset.sum_congr rfl (fun τ _ => ?_)
     rw [hpos]
 
+omit [Group H] [DecidableEq H] in
 /-- **Pure Finsupp Alexander–Whitney τ-sum identity — case D core.**
 
 With `N := n + 1` (`n ≥ 1`, so `N ≥ 2`), the LHS is the domain-differential
@@ -722,9 +729,12 @@ theorem diagonalAW_finsupp_identity (p n : ℕ) [NeZero n] (c : Fin n → H) :
   -- `Aint = HI`.  Normalize the interior LHS with Lemmas A/C.
   have hA : (∑ i : Fin (m + 1), ∑ τ : H, ∑ t : Fin p → H,
         (-1 : k) ^ ((i.succ : Fin (m + 1 + 1)) : ℕ) •
-          (Finsupp.single (Fin.cons ((Fin.insertNth i.succ τ c : Fin (m + 1 + 1) → H) 0) t : Fin (p + 1) → H) (1 : k)
+          (Finsupp.single
+              (Fin.cons ((Fin.insertNth i.succ τ c : Fin (m + 1 + 1) → H) 0) t : Fin (p + 1) → H)
+              (1 : k)
             ⊗ₜ[k] Finsupp.single
-              (Fin.append (fun j => t j.rev) (Fin.insertNth i.succ τ c : Fin (m + 1 + 1) → H)) (1 : k)))
+              (Fin.append (fun j => t j.rev) (Fin.insertNth i.succ τ c : Fin (m + 1 + 1) → H))
+              (1 : k)))
       = ∑ t : Fin p → H, ∑ i : Fin (m + 1), ∑ τ : H,
           (-1 : k) ^ ((i.succ : Fin (m + 1 + 1)) : ℕ) •
             (Finsupp.single (Fin.cons (c 0) t : Fin (p + 1) → H) (1 : k)
@@ -763,7 +773,8 @@ theorem diagonalAW_finsupp_identity (p n : ℕ) [NeZero n] (c : Fin n → H) :
           = ((1 : k) * (-1 : k) ^ ((Fin.natAdd p i.succ : Fin (p + (m + 1 + 1))) : ℕ)) •
               Finsupp.single
                 (Fin.insertNth (Fin.natAdd p i.succ : Fin (p + (m + 1 + 1))) τ
-                  (Fin.append (fun j => t j.rev) c : Fin (p + (m + 1)) → H) : Fin (p + (m + 1 + 1)) → H) (1 : k)
+                  (Fin.append (fun j => t j.rev) c : Fin (p + (m + 1)) → H) :
+                    Fin (p + (m + 1 + 1)) → H) (1 : k)
           from by rw [Finsupp.smul_single, smul_eq_mul, mul_one]]
     rw [TensorProduct.tmul_smul, smul_smul]
     congr 1

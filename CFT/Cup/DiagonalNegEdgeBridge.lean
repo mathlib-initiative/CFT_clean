@@ -236,7 +236,7 @@ attribute [local irreducible] CFT.Foundations.dualStandardComplex_xIso
 lemma termEntries_negEdge (q : ℤ) (hq : q ≤ -2) :
     termEntries ((-1 : ℤ) + q + 1) = (-q).toNat := by
   rw [show ((-1 : ℤ) + q + 1) = q by ring,
-    show q = Int.negSucc ((-q).toNat - 1) by rw [Int.negSucc_eq]; push_cast; omega,
+    show q = Int.negSucc ((-q).toNat - 1) by rw [Int.negSucc_eq]; omega,
     termEntries_negSucc]
   omega
 

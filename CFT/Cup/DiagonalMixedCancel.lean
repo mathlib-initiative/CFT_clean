@@ -75,6 +75,7 @@ private lemma val_succAbove_aux {n : ℕ} (p : Fin (n + 1)) (i : Fin n) :
   · have h' : (p : ℕ) ≤ (i : ℕ) := by simpa [Fin.le_def] using h
     rw [Fin.succAbove_of_le_castSucc _ _ h, Fin.val_succ, ite_eq_right (by omega)]
 
+omit [Group H] [DecidableEq H] in
 /-- **`family1` c-block / τ-block split** (`cup:tate`, `q ≤ -2`).
 
 Splitting the `family1` face sum `Σ_τ Σ_{i'}` by whether the dropped position
@@ -214,6 +215,7 @@ theorem mixedTauCancel_split (P Q' : ℕ) (c : Fin (P + 2) → H) (r : k) :
   congr 1
   exact Finset.sum_comm
 
+omit [Group H] [DecidableEq H] in
 /-- **τ-block reversal bijection + sign alignment** (`cup:tate`, `q ≤ -2`).
 
 The `τ`-block part of `family1` equals `-family2` (i.e. `-(ε • core)`), via the
@@ -280,6 +282,7 @@ theorem mixedTauCancel_bij (P Q' : ℕ) (c : Fin (P + 2) → H) (r ε : k)
     congr 1
     exact Prod.ext rfl hcomp
 
+omit [Group H] [DecidableEq H] in
 /-- **Interior mixed chain τ-sum cancellation** (`cup:tate`, `q ≤ -2`).
 
 The standalone `Finsupp` identity `LHS = family1 + family2` matching the LHS

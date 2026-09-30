@@ -320,7 +320,7 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
                           finCongr (termEntries_neg_arity (-(q + 1)).toNat (by omega)).symm) ∘
                       finCongr (show termEntries q = (-(q + 1)).toNat + 1 by
                         rw [show q = Int.negSucc (-(q + 1)).toNat by
-                          rw [Int.negSucc_eq]; push_cast
+                          rw [Int.negSucc_eq]
                           rw [Int.toNat_of_nonneg (show (0 : ℤ) ≤ -(q + 1) by omega)]; ring]
                         simp only [termEntries_negSucc]; omega))
                     ((1 : k) * (-1 : k) ^ (pos : ℕ)))) := by
@@ -437,7 +437,8 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
     rw [tinvE ((↑(A + 1) : ℤ) + ↑(R + 1)) ((A : ℤ) + ↑(R + 2))
           (by push_cast; ring) _ (1 : k)]
     rw [← map_smul, MonoidAlgebra.smul_single', mul_one]
-    refine congr_arg (fun z => (termIso k H ((A : ℤ) + ↑(R + 2))).inv.hom (MonoidAlgebra.single z r)) ?_
+    refine congr_arg
+      (fun z => (termIso k H ((A : ℤ) + ↑(R + 2))).inv.hom (MonoidAlgebra.single z r)) ?_
     funext i
     simp only [Function.comp_apply, finCongr_apply, Equiv.arrowCongr_apply, Equiv.coe_refl,
       plusMinusFront, Fin.append, Fin.addCases]
@@ -453,7 +454,8 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
     refine congr_arg (fun z => (termIso k H (-(↑(R + 2) : ℤ))).inv.hom z) ?_
     have e2 : (-(-(↑(R + 2) : ℤ) + 1)).toNat = R + 1 := by omega
     refine Fintype.sum_equiv
-      (finCongr (show R + 1 + 1 = (-(-(↑(R + 2) : ℤ) + 1)).toNat + 1 by rw [e2])) _ _ (fun pos => ?_)
+      (finCongr (show R + 1 + 1 = (-(-(↑(R + 2) : ℤ) + 1)).toNat + 1 by rw [e2])) _ _
+      (fun pos => ?_)
     refine Finset.sum_congr rfl (fun ν _ => ?_)
     refine congr_arg₂ MonoidAlgebra.single ?_ (by rw [finCongr_apply, Fin.val_cast])
     funext j
@@ -465,9 +467,6 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
         | (exfalso
            simp only [Fin.ext_iff, Fin.lt_def, Fin.val_cast] at *
            omega)
-        | (refine congr_arg (fun z => τ (Fin.rev z)) ?_
-           apply Fin.ext
-           simp only [finCongr_symm, finCongr_apply, Fin.val_cast, Fin.coe_castPred, Fin.val_pred])
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option maxRecDepth 8000 in
@@ -612,7 +611,8 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
   --
   --   `codomainIso.hom.hom
   --      ((eqR ⊗ₘ 𝟙).hom
-  --        (∑ τ, (termIso ↑(A+1+m)).inv (∑ i, single (faceDrop i (plusMinusFront (A+1) (m+1) σ τ)) (r·(-1)ⁱ))
+  --        (∑ τ, (termIso ↑(A+1+m)).inv
+  --           (∑ i, single (faceDrop i (plusMinusFront (A+1) (m+1) σ τ)) (r·(-1)ⁱ))
   --              ⊗ₜ (termIso (-↑(m+1))).inv (single (plusMinusBack (m+1) τ) 1)))`
   --   `= ∑ τ ∑ i, single (faceDrop i (front(c,τ)), back(τ)) (r·(-1)ⁱ)`
   --
@@ -652,7 +652,8 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
   have hte : termEntries ((A + 1 + m : ℕ) : ℤ) = termEntries ((A : ℤ) + ↑(m + 1)) := by
     congr 1; push_cast; ring
   refine Fintype.sum_equiv
-    (finCongr (show A + 1 + m + 1 + 1 = ((A : ℤ) + ↑(m + 1)).toNat + 1 + 1 by omega)) _ _ (fun i => ?_)
+    (finCongr (show A + 1 + m + 1 + 1 = ((A : ℤ) + ↑(m + 1)).toNat + 1 + 1 by omega)) _ _
+    (fun i => ?_)
   rw [eqfree hte, ofMulActionTensorIso_hom_single, mul_one]
   refine congr_arg₂ MonoidAlgebra.single (Prod.ext ?_ ?_) (by rw [finCongr_apply, Fin.val_cast])
   · -- Front block.  Reduces to a purely combinatorial `Fin`-index identity
@@ -918,7 +919,7 @@ theorem rhsFamily2_codomain_single
                         finCongr (termEntries_neg_arity (-(q + 1)).toNat (by omega)).symm) ∘
                     finCongr (show termEntries q = (-(q + 1)).toNat + 1 by
                       rw [show q = Int.negSucc (-(q + 1)).toNat by
-                        rw [Int.negSucc_eq]; push_cast
+                        rw [Int.negSucc_eq]
                         rw [Int.toNat_of_nonneg (show (0 : ℤ) ≤ -(q + 1) by omega)]; ring]
                       simp only [termEntries_negSucc]; omega)) )
                 (r * ((1 : k) * (-1 : k) ^ (pos : ℕ))) := by

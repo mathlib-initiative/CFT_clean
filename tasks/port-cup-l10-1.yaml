@@ -58,3 +58,8 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 10).
+  Pointer from port-cup-l09-1-1 (2026-10-01): `diagonalφ_chain_neg` (port-source DiagonalChain.lean
+  ~line 908) has the same `termEntries`/`Fin.cast` bookkeeping as the old `diagonalφ_neg_seam_matching`.
+  CFT/Cup/DiagonalNegNeg.lean now shows the fix: state each branch residual as a lemma whose arities
+  are bound naturals tied only by the relabel equations (`negneg_seam_interior_frame`,
+  `negneg_seam_face_frame`), `subst` them to one frame inside, close the branch by `exact … (by omega) rfl`.

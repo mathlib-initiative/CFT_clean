@@ -1,0 +1,44 @@
+schema_version: "1"
+id: port-cup-l08-1-1-1
+title: "Cup diagonal bridges: apply the element-level degree-transport idiom to the remaining 40-100-line bridges"
+status: open
+priority: default
+depends_on: []
+summary: "Follow-up of port-cup-l08-1-1 (PORT_STANDARD rule 7, suboptimal strategy): six reindexDiag bridges of 48-61 lines still collapse eqToHom degree frames at the morphism level; the element-level lemmas that shortened the rhsFamily/lhs bridges of DiagonalMixedBridge to 13-17 lines should shorten them too."
+description: |
+  port-cup-l08-1-1 replaced the morphism-level `eqToHom`-frame collapse (parametrise the ℤ degrees by ℕ,
+  `phiPlusMinus_cast` / `d_eq_eqToHom_comp_d_comp_eqToHom` / `termIso_eqToIso`, merge and cancel frames,
+  then the ℕ core lemma) by an *element-level* transport, in CFT/Cup/DiagonalMixedBridge.lean:
+  `simp only [reindexDiag, Iso.trans_hom, tensorIso_hom, Rep.hom_comp, IntertwiningMap.comp_apply]`, then
+  one rewrite per map at the statement's own ℤ degrees with
+  `eqToHom_termIso_inv_single_smul` (any `eqToHom` on a `termIso` basis single),
+  `d_termIso_inv_single_of_eq_ofNat` / `d_termIso_inv_single_of_eq_negSucc` (the differential on a basis
+  single at arbitrary ℤ degrees), `phiPlusMinus_hom_termIso_inv_single`, `tensorHom_apply_tmul`,
+  `Rep.hom_inv_apply`, `ofMulActionTensorIso_hom_single`, and a closing
+  `simp only [plusMinusFront, plusMinusBack, faceDrop, Function.comp_def, finCongr_symm, finCongr_apply,
+  Fin.cast_cast]` (+ `append_cast_left_apply` when a `Fin.append` left block is recast).  See
+  `lhs_reindexDiag_single`, `rhsFamily1_reindexDiag_termIso_inv_single`,
+  `rhsFamily2_reindexDiag_termIso_inv_single` there.
+
+  Remaining proofs to redo the same way (all carry a comment pointing here):
+  - CFT/Cup/DiagonalMixedBridge.lean: `phiPlusMinus_caseB_rhs1_bridge` (~60 lines),
+    `phiPlusMinus_caseB_rhs2_bridge` (~57).  Their statements are morphism-level on both sides (RHS is an
+    ℕ-frame composite applied to a `termIso` single): evaluate both sides with the lemmas above; the τ-sums
+    are over `Fin (-q).toNat → H` vs `Fin ((-q).toNat - 1 + 1) → H`, so expect one
+    `Fintype.sum_equiv (Equiv.arrowCongr (finCongr _) (Equiv.refl H))`.
+  - CFT/Cup/DiagonalNegEdgeBridge.lean: `rhsTerm1_seam_reindexDiag_single` (~61),
+    `rhsTerm2_reindexDiag_negEdge_single` (~61), `lhs_reindexDiag_negEdge_single` (~48; its local
+    `hcod` is a copy of `eqToHom_termIso_inv_single_smul` — replace it by that lemma once moved, and
+    redo the `d_eq_eqToHom_comp_d_comp_eqToHom`/`termIso_eqToIso`/`← Rep.comp_apply` folding with
+    `d_termIso_inv_single_of_eq_negSucc`; the kept `erw [Rep.inv_hom_apply]` should then disappear).
+  - CFT/Cup/DiagonalCornerBridge.lean: `rhsLeg2_corner_reindexDiag_termIso_inv_single` (~55).
+  NegEdge/Corner do not import DiagonalMixedBridge: first move the five helper lemmas (with their
+  docstrings) from DiagonalMixedBridge to CFT/Cup/DiagonalComposite.lean (all three import it), and
+  delete the local `eqfree` copies (`eqToHom_termIso_inv_single_smul` / `eqToHom_ofMulAction_single`
+  cover them).  Statements must not change (scripts/port_gate_check.py sigdiff); a hypothesis that becomes
+  unused is referenced with `have _ := h` plus a comment (precedent CFT/Cup/Diagonal.lean:1006).
+
+  Done when each listed proof is <= 40 lines or its comment says why not, full build green,
+  `bash scripts/port-gate.sh` passes.
+notes: |
+  Filed 2026-10-01 by port-cup-l08-1-1.

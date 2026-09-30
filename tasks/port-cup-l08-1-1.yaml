@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l08-1-1
 title: "Cup diagonal bridges: shorten the degree-frame transport proofs (reindexDiag eqToHom frames / termEntries casts)"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Follow-up of port-cup-l08-1 (PORT_STANDARD rule 7): the reindexDiag bridge proofs in CFT/Cup/DiagonalMixedBridge.lean (rhsFamily2_reindexDiag_termIso_inv_single ~179 lines, rhsFamily1_reindexDiag_termIso_inv_single ~173) and CFT/Cup/DiagonalNegEdgeBridge.lean (lhs_reindexDiag_negEdge_single ~105) are > 100 lines because every bridge re-derives the same eqToHom degree-frame transport by hand."
@@ -25,3 +25,46 @@ notes: |
   Filed 2026-09-30 by port-cup-l08-1 (the port of these modules). That task already replaced the local
   `dgen`/`tigen`/`teq` helpers by the shared DiagonalComposite lemmas (-7 lines per proof); the rest of each
   proof is the frame-by-frame transport described above.
+
+  2026-10-01 (port-cup-l08-1-1 worker): DONE.  Proof lengths: rhsFamily2_reindexDiag_termIso_inv_single
+  179 -> 15, rhsFamily1_reindexDiag_termIso_inv_single 173 -> 19, lhs_reindexDiag_negEdge_single 105 -> 48
+  (still morphism-level eqToHom-frame collapse, > 40 lines: element-level rewrite deferred to
+  port-cup-l08-1-1-1),
+  and (not required) lhs_reindexDiag_single 66 -> 17.  No statement changed, no map entry, no tag.
+  - Fix = element-level transport instead of the morphism-level eqToHom-frame collapse.  New lemmas in
+    CFT/Cup/DiagonalMixedBridge.lean (before `phiPlusMinus_cast`): `eqToHom_termIso_inv_single_smul`
+    (any `eqToHom` on a `termIso` basis single, any scalar, object-equality proof left free so it matches
+    every `reindexDiag`/cast frame), `d_termIso_inv_single_of_eq_ofNat` / `_of_eq_negSucc` (the differential
+    on a basis single at arbitrary ℤ degrees), `tensorHom_apply_tmul` (rfl API), `append_cast_left_apply`.
+    None of the ℕ reparametrisation, `phiPlusMinus_cast`, `d_eq_eqToHom_comp_d_comp_eqToHom`,
+    `termIso_eqToIso` or `hmid`/`hmerge` commutations is needed any more; `phiPlusMinus_cast` and
+    `phiPlusMinus_comp_dTensorOne_termIso_inv_single_smul` are kept (port-source declarations; the caseB
+    bridges still use the former).
+  - lhs_reindexDiag_negEdge_single: the restated scalar-1 copy `key1` of the whole statement is replaced by
+    `simp only [← MonoidAlgebra.smul_single', ← Finset.smul_sum]; refine congrArg (r • ·) ?_`; local
+    `eqfree` -> `eqToHom_ofMulAction_single`; the `set_option maxRecDepth 8000 in` was not needed and is
+    removed.  Its `erw [Rep.inv_hom_apply]` stays (`termIso (-1)` vs `termIso (-↑(0+1))`, default-only; rw
+    finds no instance), commented.
+  - Hypotheses the new proofs no longer use (`hp` in rhsFamily2, `hb` in rhsFamily1) are referenced with
+    `have _ := h` + comment (precedent CFT/Cup/Diagonal.lean:1006) - renaming the binder is a statement-text
+    change.
+  - seamcheck (.lake/port-seams.json): the three rewritten bridges now fail only on Mathlib
+    `IntertwiningMap.comp`/`finCongr` (were 154/171-constant uncaptured traces); hidden ours 0.
+  - Remaining 55-61-line bridges (caseB rhs1/rhs2, NegEdge rhsTerm1/rhsTerm2, Corner rhsLeg2) filed as
+    port-cup-l08-1-1-1 with the recipe; their comments point there.
+  - Review round 1 (2026-10-01): lhs_reindexDiag_negEdge_single's comment now says "suboptimal strategy"
+    (not "necessary") and the proof is listed in port-cup-l08-1-1-1; the five sibling comments no longer
+    say both "necessary" and "suboptimal".  Comment-only revision, no Lean proof changed.
+  Lessons:
+  - Next time a proof transports along `eqToHom` degree frames, work on elements, not morphisms: one
+    `eqToHom`-on-basis-single lemma with the object-equality proof as a free argument, plus the core
+    formula restated at arbitrary ℤ degrees (`ha : a = …` hypotheses, proved by `subst`), turns each frame
+    into one `rw` at the statement's own degrees; 170-line bridges became 15.
+  - Watch for `Representation.IntertwiningMap.tensor_apply` not firing on `(f ⊗ₘ g).hom (a ⊗ₜ b)` in `Rep`
+    after `Rep.hom_tensorHom`; a `rfl` lemma `(f ⊗ₘ g) (a ⊗ₜ b) = f a ⊗ₜ g b` stated on `Rep` rewrites
+    reliably.
+  - `lake env lean File.lean` does not run the style linters (100-char lines); only `lake build` shows them,
+    so check warnings with `lake build <Module>` before the gate.
+  - seamcheck on two Cup modules takes ~7 min (`python3 dashboard/tools/seamcheck.py … CFT.Cup.X CFT.Cup.Y`,
+    418 s measured); run the gate in the background (`nohup bash scripts/port-gate.sh > .lake/gate.log &`)
+    since it exceeds the 600 s tool cap.

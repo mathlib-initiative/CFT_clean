@@ -603,7 +603,8 @@ theorem tateCohomologyZeroIsoCompleteStandardHom_inv_eq
 
 -- The seam marker below is load-bearing: without it the `ShortComplex`/`homologyMap` rewrites
 -- in this proof no longer typecheck (re-measured after the extraction: removing it breaks the
--- `Category.assoc` rewrite of `KEY'` and the `homologyMap_comp` rewrite of `hLHS`).  It is elaboration-only: seamcheck finds no seam in the finished proof term (entry
+-- `Category.assoc` rewrite of `KEY'` and the `homologyMap_comp` rewrite of `hLHS`).  It is
+-- elaboration-only: seamcheck finds no seam in the finished proof term (entry
 -- `…::barCmpLift_transported_zero_eq_shEval1` in dashboard/annotations.json, with the error).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Invariants-level identification of the barCmpLift-transported degree-0 map.**

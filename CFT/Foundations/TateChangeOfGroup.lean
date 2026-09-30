@@ -135,6 +135,11 @@ noncomputable def restrictedRes (A : Rep k G) (H : Subgroup G) :
     tateComplex A ⟶ restrictedTateComplex A H :=
   tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)
 
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — `tateComplex.map` of the adjunction unit at `A`; the mirror of the tagged
+-- `restrictedCor`.
+attribute [implicit_reducible] restrictedRes
+
 /-- The finite-index **trace** (norm) map `Coind^{↥H}_G (Res^G_H A) → A`,
 dual to the adjunction unit.  On the underlying `H`-equivariant functions it is
 the sum over a set of right coset representatives `c̄ ∈ H\G`,
@@ -647,6 +652,11 @@ noncomputable def tateRes (A : Rep k G) (H : Subgroup G) [Finite ↥H] (n : ℤ)
   HomologicalComplex.homologyMap (restrictedRes A H) n ≫
     (restrictedTateComplexHomologyIso A H n).hom
 
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — `homologyMap` of one named chain map followed by one named iso; the mirror of
+-- the tagged `tateCor`.
+attribute [implicit_reducible] tateRes
+
 /-- **Naturality of the Tate restriction `tateRes` in the coefficient module**
 (`foundations:tate-cor-res`, Prop. 1.20).  For a morphism `f : A ⟶ B` of
 `G`-modules and any degree `n ∈ ℤ`, the square
@@ -746,6 +756,10 @@ noncomputable def shapiroHomologyIsoNeg {H : Subgroup G} [Finite ↥H]
     ≪≫ (tateCohomologyCoindIso B m).symm
     ≪≫ tateCohomologyIsoGroupHomology (Rep.coind H.subtype B) m n hmn
 
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — a `≪≫`-composite of three named isos.
+attribute [implicit_reducible] shapiroHomologyIsoNeg
+
 /-- **Shapiro-side naturality of the negative-degree homology Shapiro iso**
 (`foundations:tate-cor-res`, Prop. 1.20; `foundations:restr-complete`, Lemma
 1.19).  The iso `shapiroHomologyIsoNeg` is natural in the coefficient
@@ -812,6 +826,10 @@ noncomputable def tateCorHomologyNeg (A : Rep k G) (H : Subgroup G) [Finite ↥H
     groupHomology (Rep.res H.subtype A) n ⟶ groupHomology A n :=
   (shapiroHomologyIsoNeg (Rep.res H.subtype A) m n hmn).hom ≫
     groupHomology.map (MonoidHom.id G) (coindResTrace A H) n
+
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — one named iso followed by `groupHomology.map` of one named morphism.
+attribute [implicit_reducible] tateCorHomologyNeg
 
 /-- **Bridge: finite Tate corestriction at negative degree is a `groupHomology`
 map** (`foundations:tate-cor-res`, Prop. 1.20).  Conjugating `tateCor A H m` at
@@ -1481,6 +1499,11 @@ noncomputable def rhoLinearEquiv (σ : G) : A.V ≃ₗ[k] A.V :=
     (by ext v; simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq,
         ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
 
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — `LinearEquiv.ofLinearMap` of the two known maps `A.ρ σ`, `A.ρ σ⁻¹` (the fields
+-- beyond them are proofs).
+attribute [implicit_reducible] rhoLinearEquiv
+
 omit [Finite G] in
 @[simp] lemma rhoLinearEquiv_apply (σ : G) (v : A.V) :
     rhoLinearEquiv A σ v = A.ρ σ v := rfl
@@ -1508,6 +1531,11 @@ noncomputable def conjNormalCoeff [H.Normal] (σ : G) :
     congr 2
     group
 
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — `Rep.mkIso` of `Representation.Equiv.mk` of the named equivalence `rhoLinearEquiv A σ`
+-- (the remaining field is the equivariance proof).
+attribute [implicit_reducible] conjNormalCoeff
+
 /-- **Conjugation endomorphism `σ_* : Ĥⁿ(H, Res A) ≅ Ĥⁿ(H, Res A)`** for a
 normal subgroup `H ◁ G` and `σ ∈ G`, on the full Tate range `n ∈ ℤ`.
 
@@ -1521,6 +1549,10 @@ noncomputable def tateConj [Finite ↥H] [H.Normal] (σ : G) (n : ℤ) :
     _root_.tateCohomology (Rep.res H.subtype A) n ≅
       _root_.tateCohomology (Rep.res H.subtype A) n :=
   tateCohomologyIsoOfCompatiblePair (MulAut.conjNormal σ).symm (conjNormalCoeff A H σ) n
+
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — `tateCohomologyIsoOfCompatiblePair` at named arguments (an iso relabel).
+attribute [implicit_reducible] tateConj
 
 omit [Finite G] in
 /-- Definitional bridge: the conjugation Tate iso `tateConj` is `homologyMap` of

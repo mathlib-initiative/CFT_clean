@@ -132,6 +132,11 @@ noncomputable def modifiedHomologyZeroIsoTateNegOne (A : Rep k G) :
       (ShortComplex.homologyMapIso (tateComplexScNegOneIso A)).symm ≪≫
         ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).symm
 
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — the composite of four named isos, the degree-`(-1)` mirror of the tagged
+-- `tateCohomologyZeroIso`.  Applied post hoc so the header stays byte-identical to `port-source`.
+attribute [implicit_reducible] modifiedHomologyZeroIsoTateNegOne
+
 /-- **Degree-`0` boundary of `profinite-cohom:homology-duality`.**
 
 The general homology–duality correspondence `Ĥₙ(G, A) ≅ Θ^{-n-1}(G, A)`

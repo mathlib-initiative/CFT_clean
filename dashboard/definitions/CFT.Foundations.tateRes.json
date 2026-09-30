@@ -3,6 +3,11 @@
  "verdict": "tagged",
  "tried": [
   {
+   "fix": "`attribute [implicit_reducible] tateRes` at the definition site (CFT/Foundations/TateChangeOfGroup.lean), post hoc so the header stays byte-identical to `port-source`",
+   "outcome": "WORKS: the consumers no longer unfold it",
+   "evidence": "`lake build` (full, 3713 jobs) green with the tag (.lake/worker-build.log). seamcheck of CFT.Foundations.TateChangeOfGroup before the tags (.lake/tcg-seams0.json) listed this definition in the load-bearing set of tateRes_naturality, tateRes_comp_tateδ (declared); after the tags (.lake/tcg-seams1.json) none of those theorems has any `CFT.*` entry in `needs` (hidden_needs_ours 9 → 3, the remaining 3 being tateShiftUp/DownStepIso — fixed by API lemmas in the same task — and the uncaptured `tateδ_comp_tateCor`)."
+  },
+  {
    "fix": "tag it from the consuming module (`attribute [implicit_reducible] CFT.Foundations.tateRes` in CFT/ProfiniteCohomology/TateCohomologyZeroRes.lean)",
    "outcome": "not possible in Lean: a reducibility attribute cannot be set globally outside the defining module, and the `local` form is a file-level attribute (gate rule 1) that does not reach the environment seamcheck re-checks",
    "evidence": "recorded for the same module by task port-profinitecohomology-l01-6 (dashboard/definitions/CFT.Foundations.restrictedTateComplex.json, first `tried` entry: `failed to set reducibility status, ... has not been defined in this file`)"
@@ -23,9 +28,9 @@
    "evidence": "`lake build CFT.ProfiniteCohomology.TateCohomologyZeroRes` green without the marker (.lake/zr.log); `python3 dashboard/tools/seamcheck.py --repo . --out .lake/zr-seams.json CFT.ProfiniteCohomology.TateCohomologyZeroRes`: checked 3, fail 1 (hidden, upstream-only), hidden_needs_ours 0; full `lake build` + `bash scripts/port-gate.sh` green."
   }
  ],
- "reason": "Transparent wrapper: `HomologicalComplex.homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom` — a composite of two known maps; no data of its own. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean.",
- "wrapper": "`HomologicalComplex.homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom` — a composite of two known maps; no data of its own.",
- "task": "port-profinitecohomology-l02-4",
+ "reason": "Transparent wrapper: `homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`: `homologyMap` of one named chain map followed by one named iso; mirror of the tagged `tateCor`. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (tag landed by port-profinitecohomology-l02-4).",
+ "wrapper": "`homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`: `homologyMap` of one named chain map followed by one named iso; mirror of the tagged `tateCor`.",
+ "task": "port-profinitecohomology-l01-6-1-1, port-profinitecohomology-l02-4",
  "filed_by": "port-profinitecohomology-l02-4",
  "date": "2026-10-01"
 }

@@ -5070,5 +5070,33 @@
   "note": "Marker added by this task (the source had none; the seam was hidden). The negative-degree branch goes through the rfl API lemma `tateComplexIsoLinearYoneda_hom_f_negSucc`, so `tateComplexIsoLinearYoneda` no longer appears in the checker's minimal `needs` (.lake/seams7.json: only `CFT.Cup.homCochainComplexMap`). The nonnegative-degree branch evaluates elementwise on `g : (tateComplex A).X (Int.ofNat n)`, whose carrier is `(Fin n → G) → A` only through Mathlib's `CochainComplex.ConnectData.X` (first failing step: NOT-A-PI `((tateComplex A).X (Int.ofNat n)).1`), and `homCochainComplexMap_f_hom_apply` is stated on the `homCochainComplex` carrier, so the postcomposition by `fA` is read across the two carriers. Verdict: dashboard/definitions/CFT.Cup.homCochainComplexMap.json (api-lemma).",
   "task": "port-cup-l08-1",
   "date": "2026-09-30"
+ },
+ "CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex::backward.isDefEq.respectTransparency=false::homologyIsoSc'_hom_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "mathlib": "HomologicalComplex.shortComplexFunctor' / HomologicalComplex.cyclesIsoSc'_hom_iCycles",
+  "note": "Staged-for-Mathlib lemma (task port-profinitecohomology-l01-6-1-1). `(K.sc' i j k).X₂` and `K.X j` agree only after unfolding Mathlib's `HomologicalComplex.shortComplexFunctor'`; Mathlib's own sibling lemmas in Mathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean (`cyclesIsoSc'_hom_iCycles`, `pOpcycles_opcyclesIsoSc'_inv`, …) carry the same `set_option … in` for the same reason. No CFT definition involved.",
+  "evidence": ".lake/zc-seams.json: the only failing theorem of the module, `needs` = [HomologicalComplex.shortComplexFunctor']; without the marker the final `simp [cyclesMap_i]` / `rw [cyclesIsoSc'_hom_iCycles_assoc]` fails ('Did not find an occurrence … not type-correct under the implicit transparency level').",
+  "task": "port-profinitecohomology-l01-6-1-1"
+ },
+ "CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat::backward.isDefEq.respectTransparency=false::homologyMap_comp_moduleCatHomologyIso_hom": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
+  ],
+  "mathlib": "CategoryTheory.ShortComplex.moduleCatLeftHomologyData / CategoryTheory.ShortComplex.moduleCatLeftHomologyData_descH_hom",
+  "note": "Staged-for-Mathlib lemma (task port-profinitecohomology-l01-6-1-1, revision 1). The statement composes `S.moduleCatHomologyIso.hom` (target `S.moduleCatLeftHomologyData.H`) with `ModuleCat.ofHom (moduleCatHomologyMap φ)` (source `↧(ker ⧸ range)`); these objects agree only by unfolding Mathlib's plain `def` `ShortComplex.moduleCatLeftHomologyData` (seamcheck ARG error on `ModuleCat.ofHom (moduleCatHomologyMap φ)`). Mathlib's own `moduleCatLeftHomologyData_descH_hom`/`_liftK_hom` are stated at the same mixed types. No CFT definition involved.",
+  "evidence": ".lake/fm-seams.json: declared, needs [CategoryTheory.ShortComplex.moduleCatLeftHomologyData] only.",
+  "task": "port-profinitecohomology-l01-6-1-1"
+ },
+ "CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::homologyMap_normShortComplexZero_comp_presentation": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "CategoryTheory.ShortComplex.moduleCatHomologyIso / CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+  "note": "Extracted lemma (task port-profinitecohomology-l01-6-1-1). After revision 1 the proof is the general ForMathlib square `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` plus a quotient-level `ext`. The marker is load-bearing for the statement itself: it composes `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) with the `Submodule.Quotient.equiv` out of `LinearMap.ker _ ⧸ LinearMap.range _`, and the two objects agree only after unfolding Mathlib's `ShortComplex.moduleCatLeftHomologyData`. No CFT definition involved (normShortComplexZero is tagged). [Revision 2, after the checker began classifying `CFT/ForMathlib` definitions as ours: the final quotient-level step no longer unfolds the ForMathlib wrappers `ShortComplex.moduleCatHomologyMap` / `moduleCatCyclesMap`; it goes through their API lemmas `moduleCatHomologyMap_mk` and `moduleCatCyclesMap_apply_coe`. seamcheck (.lake/tcz-seams.json) now lists only Mathlib definitions in `needs` (moduleCatLeftHomologyData, Submodule.Quotient.equiv, mapQ, …).]",
+  "evidence": "Without the marker (revision 1, `lake env lean` on the file): the first step `rw [← Category.assoc, ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom, Category.assoc]` fails with 'Tactic `rewrite` failed: Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h' on the statement's own composite.",
+  "task": "port-profinitecohomology-l01-6-1-1"
  }
 }

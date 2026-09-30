@@ -75,6 +75,117 @@ private lemma val_succAbove_aux {n : ℕ} (p : Fin (n + 1)) (i : Fin n) :
   · have h' : (p : ℕ) ≤ (i : ℕ) := by simpa [Fin.le_def] using h
     rw [Fin.succAbove_of_le_castSucc _ _ h, Fin.val_succ, ite_eq_right (by omega)]
 
+omit [Group H] [Finite H] [DecidableEq H] in
+/-- Per-`τ` core of `mixedTauCancel_split` (extracted from its proof): for a fixed `τ`, the
+face sum over `i'` splits into the `c`-block and the `τ`-block contributions. -/
+theorem mixedTauCancel_split_fixed (P Q' : ℕ) (c : Fin (P + 2) → H) (r : k)
+    (τ : Fin (Q' + 1) → H) (hA : P + 1 + (Q' + 1) + 1 = P + 2 + (Q' + 1))
+    (hB : P + 1 + (Q' + 1) = P + 2 + Q') :
+    (∑ i' : Fin (P + 1 + (Q' + 1) + 1),
+        Finsupp.single
+          ( (fun x => Fin.append c τ (finCongr hA x)) ∘ i'.succAbove,
+            (fun j => τ (Fin.rev j)) )
+          (r * (-1 : k) ^ (i' : ℕ)))
+      = (∑ i : Fin (P + 2),
+          Finsupp.single
+            ( Fin.append (c ∘ i.succAbove) τ,
+              (fun j => τ (Fin.rev j)) )
+            (r * (-1 : k) ^ (i : ℕ)))
+        + (∑ j : Fin (Q' + 1),
+            Finsupp.single
+              ( (fun x => Fin.append c (Fin.removeNth j τ) (finCongr hB x)),
+                (fun l => τ (Fin.rev l)) )
+              (r * (-1 : k) ^ (P + 2 + (j : ℕ)))) := by
+  -- `finCongr hA` commutes with `succAbove`, dropping to `finCongr hB` on the
+  -- reduced index type (both are order isos, so they respect the gap).
+  have Lm : ∀ (i' : Fin (P + 1 + (Q' + 1) + 1)) (κ : Fin (P + 1 + (Q' + 1))),
+      finCongr hA (i'.succAbove κ)
+        = (finCongr hA i').succAbove (finCongr hB κ) := by
+    intro i' κ
+    apply Fin.ext
+    simp only [finCongr_apply, Fin.val_cast, val_succAbove_aux]
+  -- c-block combinatorics: dropping a `c`-position of `c ⌢ τ` = `(drop c) ⌢ τ`.
+  have Cid : ∀ i : Fin (P + 2),
+      Fin.append c τ ∘ (fun κ => (Fin.castAdd (Q' + 1) i).succAbove (finCongr hB κ))
+        = Fin.append (c ∘ i.succAbove) τ := by
+    intro i
+    funext κ
+    simp only [Function.comp_apply]
+    induction κ using Fin.addCases with
+    | left k1 =>
+      have hpos : (Fin.castAdd (Q' + 1) i).succAbove (finCongr hB (Fin.castAdd (Q' + 1) k1))
+          = Fin.castAdd (Q' + 1) (i.succAbove k1) := by
+        apply Fin.ext
+        simp only [val_succAbove_aux, finCongr_apply, Fin.val_cast, Fin.val_castAdd]
+      rw [hpos, Fin.append_left, Fin.append_left]
+      rfl
+    | right k2 =>
+      have hpos : (Fin.castAdd (Q' + 1) i).succAbove (finCongr hB (Fin.natAdd (P + 1) k2))
+          = Fin.natAdd (P + 2) k2 := by
+        apply Fin.ext
+        have := i.isLt
+        simp only [val_succAbove_aux, finCongr_apply, Fin.val_cast, Fin.val_castAdd,
+          Fin.val_natAdd]
+        split_ifs <;> omega
+      rw [hpos, Fin.append_right, Fin.append_right]
+  -- τ-block combinatorics: dropping a `τ`-position of `c ⌢ τ` = `c ⌢ (removeNth τ)`.
+  have Tid' : ∀ (j : Fin (Q' + 1)) (x : Fin (P + 2 + Q')),
+      Fin.append c τ ((Fin.natAdd (P + 2) j).succAbove x)
+        = Fin.append c (Fin.removeNth j τ) x := by
+    intro j x
+    induction x using Fin.addCases with
+    | left x1 =>
+      rw [Fin.append_left]
+      have hpos : (Fin.natAdd (P + 2) j).succAbove (Fin.castAdd Q' x1)
+          = Fin.castAdd (Q' + 1) x1 := by
+        apply Fin.ext
+        have := x1.isLt
+        simp only [val_succAbove_aux, Fin.val_castAdd, Fin.val_natAdd]
+        split_ifs <;> omega
+      rw [hpos, Fin.append_left]
+    | right x2 =>
+      rw [Fin.append_right]
+      have hpos : (Fin.natAdd (P + 2) j).succAbove (Fin.natAdd (P + 2) x2)
+          = Fin.natAdd (P + 2) (j.succAbove x2) := by
+        apply Fin.ext
+        simp only [val_succAbove_aux, Fin.val_natAdd]
+        split_ifs <;> omega
+      rw [hpos, Fin.append_right]
+      rfl
+  have Tid : ∀ j : Fin (Q' + 1),
+      Fin.append c τ ∘ (fun κ => (Fin.natAdd (P + 2) j).succAbove (finCongr hB κ))
+        = (fun κ => Fin.append c (Fin.removeNth j τ) (finCongr hB κ)) := by
+    intro j
+    funext κ
+    simp only [Function.comp_apply]
+    exact Tid' j (finCongr hB κ)
+  -- Step 1: reindex the inner `i'`-sum through `finCongr hA`.
+  have e1 : (∑ i' : Fin (P + 1 + (Q' + 1) + 1),
+        Finsupp.single
+          ( (fun x => Fin.append c τ (finCongr hA x)) ∘ i'.succAbove,
+            (fun j => τ (Fin.rev j)) )
+          (r * (-1 : k) ^ (i' : ℕ)))
+      = ∑ m : Fin (P + 2 + (Q' + 1)),
+          Finsupp.single
+            ( Fin.append c τ ∘ (fun κ => m.succAbove (finCongr hB κ)),
+              (fun j => τ (Fin.rev j)) )
+            (r * (-1 : k) ^ (m : ℕ)) := by
+    apply Fintype.sum_equiv (finCongr hA)
+    intro i'
+    refine congrArg₂ Finsupp.single ?_ ?_
+    · have hfun : (fun x => Fin.append c τ (finCongr hA x)) ∘ i'.succAbove
+          = Fin.append c τ ∘ (fun κ => (finCongr hA i').succAbove (finCongr hB κ)) := by
+        funext κ
+        simp only [Function.comp_apply]
+        rw [Lm i' κ]
+      rw [hfun]
+    · rw [finCongr_apply, Fin.val_cast]
+  -- Step 2: split the reindexed sum into the c-block and τ-block.
+  rw [e1, Fin.sum_univ_add]
+  congr 1
+  · exact Finset.sum_congr rfl (fun i _ => by rw [Cid i, Fin.val_castAdd])
+  · exact Finset.sum_congr rfl (fun j _ => by rw [Tid j, Fin.val_natAdd])
+
 omit [Group H] [DecidableEq H] in
 /-- **`family1` c-block / τ-block split** (`cup:tate`, `q ≤ -2`).
 
@@ -103,115 +214,8 @@ theorem mixedTauCancel_split (P Q' : ℕ) (c : Fin (P + 2) → H) (r : k) :
               (r * (-1 : k) ^ (P + 2 + (j : ℕ)))) := by
   have hA : P + 1 + (Q' + 1) + 1 = P + 2 + (Q' + 1) := by omega
   have hB : P + 1 + (Q' + 1) = P + 2 + Q' := by omega
-  -- `finCongr hA` commutes with `succAbove`, dropping to `finCongr hB` on the
-  -- reduced index type (both are order isos, so they respect the gap).
-  have Lm : ∀ (i' : Fin (P + 1 + (Q' + 1) + 1)) (κ : Fin (P + 1 + (Q' + 1))),
-      finCongr hA (i'.succAbove κ)
-        = (finCongr hA i').succAbove (finCongr hB κ) := by
-    intro i' κ
-    apply Fin.ext
-    simp only [finCongr_apply, Fin.val_cast, val_succAbove_aux]
-  -- Prove the identity per fixed `τ`, then reassemble the outer `∑_τ`.
-  have key : ∀ τ : Fin (Q' + 1) → H,
-      (∑ i' : Fin (P + 1 + (Q' + 1) + 1),
-          Finsupp.single
-            ( (fun x => Fin.append c τ (finCongr hA x)) ∘ i'.succAbove,
-              (fun j => τ (Fin.rev j)) )
-            (r * (-1 : k) ^ (i' : ℕ)))
-        = (∑ i : Fin (P + 2),
-            Finsupp.single
-              ( Fin.append (c ∘ i.succAbove) τ,
-                (fun j => τ (Fin.rev j)) )
-              (r * (-1 : k) ^ (i : ℕ)))
-          + (∑ j : Fin (Q' + 1),
-              Finsupp.single
-                ( (fun x => Fin.append c (Fin.removeNth j τ) (finCongr hB x)),
-                  (fun l => τ (Fin.rev l)) )
-                (r * (-1 : k) ^ (P + 2 + (j : ℕ)))) := by
-    intro τ
-    -- c-block combinatorics: dropping a `c`-position of `c ⌢ τ` = `(drop c) ⌢ τ`.
-    have Cid : ∀ i : Fin (P + 2),
-        Fin.append c τ ∘ (fun κ => (Fin.castAdd (Q' + 1) i).succAbove (finCongr hB κ))
-          = Fin.append (c ∘ i.succAbove) τ := by
-      intro i
-      funext κ
-      simp only [Function.comp_apply]
-      induction κ using Fin.addCases with
-      | left k1 =>
-        have hpos : (Fin.castAdd (Q' + 1) i).succAbove (finCongr hB (Fin.castAdd (Q' + 1) k1))
-            = Fin.castAdd (Q' + 1) (i.succAbove k1) := by
-          apply Fin.ext
-          simp only [val_succAbove_aux, finCongr_apply, Fin.val_cast, Fin.val_castAdd]
-        rw [hpos, Fin.append_left, Fin.append_left]
-        rfl
-      | right k2 =>
-        have hpos : (Fin.castAdd (Q' + 1) i).succAbove (finCongr hB (Fin.natAdd (P + 1) k2))
-            = Fin.natAdd (P + 2) k2 := by
-          apply Fin.ext
-          have := i.isLt
-          simp only [val_succAbove_aux, finCongr_apply, Fin.val_cast, Fin.val_castAdd,
-            Fin.val_natAdd]
-          split_ifs <;> omega
-        rw [hpos, Fin.append_right, Fin.append_right]
-    -- τ-block combinatorics: dropping a `τ`-position of `c ⌢ τ` = `c ⌢ (removeNth τ)`.
-    have Tid' : ∀ (j : Fin (Q' + 1)) (x : Fin (P + 2 + Q')),
-        Fin.append c τ ((Fin.natAdd (P + 2) j).succAbove x)
-          = Fin.append c (Fin.removeNth j τ) x := by
-      intro j x
-      induction x using Fin.addCases with
-      | left x1 =>
-        rw [Fin.append_left]
-        have hpos : (Fin.natAdd (P + 2) j).succAbove (Fin.castAdd Q' x1)
-            = Fin.castAdd (Q' + 1) x1 := by
-          apply Fin.ext
-          have := x1.isLt
-          simp only [val_succAbove_aux, Fin.val_castAdd, Fin.val_natAdd]
-          split_ifs <;> omega
-        rw [hpos, Fin.append_left]
-      | right x2 =>
-        rw [Fin.append_right]
-        have hpos : (Fin.natAdd (P + 2) j).succAbove (Fin.natAdd (P + 2) x2)
-            = Fin.natAdd (P + 2) (j.succAbove x2) := by
-          apply Fin.ext
-          simp only [val_succAbove_aux, Fin.val_natAdd]
-          split_ifs <;> omega
-        rw [hpos, Fin.append_right]
-        rfl
-    have Tid : ∀ j : Fin (Q' + 1),
-        Fin.append c τ ∘ (fun κ => (Fin.natAdd (P + 2) j).succAbove (finCongr hB κ))
-          = (fun κ => Fin.append c (Fin.removeNth j τ) (finCongr hB κ)) := by
-      intro j
-      funext κ
-      simp only [Function.comp_apply]
-      exact Tid' j (finCongr hB κ)
-    -- Step 1: reindex the inner `i'`-sum through `finCongr hA`.
-    have e1 : (∑ i' : Fin (P + 1 + (Q' + 1) + 1),
-          Finsupp.single
-            ( (fun x => Fin.append c τ (finCongr hA x)) ∘ i'.succAbove,
-              (fun j => τ (Fin.rev j)) )
-            (r * (-1 : k) ^ (i' : ℕ)))
-        = ∑ m : Fin (P + 2 + (Q' + 1)),
-            Finsupp.single
-              ( Fin.append c τ ∘ (fun κ => m.succAbove (finCongr hB κ)),
-                (fun j => τ (Fin.rev j)) )
-              (r * (-1 : k) ^ (m : ℕ)) := by
-      apply Fintype.sum_equiv (finCongr hA)
-      intro i'
-      refine congrArg₂ Finsupp.single ?_ ?_
-      · have hfun : (fun x => Fin.append c τ (finCongr hA x)) ∘ i'.succAbove
-            = Fin.append c τ ∘ (fun κ => (finCongr hA i').succAbove (finCongr hB κ)) := by
-          funext κ
-          simp only [Function.comp_apply]
-          rw [Lm i' κ]
-        rw [hfun]
-      · rw [finCongr_apply, Fin.val_cast]
-    -- Step 2: split the reindexed sum into the c-block and τ-block.
-    rw [e1, Fin.sum_univ_add]
-    congr 1
-    · exact Finset.sum_congr rfl (fun i _ => by rw [Cid i, Fin.val_castAdd])
-    · exact Finset.sum_congr rfl (fun j _ => by rw [Tid j, Fin.val_natAdd])
-  -- Reassemble: `∑_τ (Aτ + Bτ) = (∑_τ Aτ) + (∑_τ Bτ)`, then commute the first.
-  rw [Finset.sum_congr rfl (fun τ _ => key τ), Finset.sum_add_distrib]
+  rw [Finset.sum_congr rfl (fun τ _ => mixedTauCancel_split_fixed P Q' c r τ hA hB),
+    Finset.sum_add_distrib]
   congr 1
   exact Finset.sum_comm
 

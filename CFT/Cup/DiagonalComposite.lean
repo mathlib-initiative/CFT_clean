@@ -141,10 +141,10 @@ theorem φneg_hom_termIso_hom_single (a b : ℕ) (σ : Fin (a + b + 2) → H) :
   rw [Rep.hom_inv_apply]
   -- BUMP (A.1): `freeHom_hom_single` / `Rep.hom_comp` unify only at `default` across the
   -- `termEntries` carrier; one lemma per `erw`.
-  erw [freeHom_hom_single]
+  rw [freeHom_hom_single]
   rw [one_smul]
   erw [Rep.hom_comp]
-  erw [Representation.IntertwiningMap.comp_apply]
+  rw [Representation.IntertwiningMap.comp_apply]
   erw [ofMulActionTensorIso_inv_single]
   erw [Representation.IntertwiningMap.tensor_apply]
   rfl
@@ -517,13 +517,13 @@ theorem φneg_zero_hom_single (σ : Fin (0 + 0 + 2) → H) (r : k) :
   rw [φneg,
     Rep.hom_comp, Representation.IntertwiningMap.comp_apply, Rep.hom_inv_apply,
     Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
-  erw [freeHom_hom_single]
-  erw [Rep.hom_comp]
-  erw [Representation.IntertwiningMap.comp_apply]
+  rw [freeHom_hom_single]
+  rw [Rep.hom_comp]
+  rw [Representation.IntertwiningMap.comp_apply]
   rw [map_smul, map_smul]
   refine congrArg (fun z => r • z) ?_
   rw [tensorIso_inv]
-  erw [ofMulActionTensorIso_inv_single k H (negSplitFun 0 0 σ).1 (negSplitFun 0 0 σ).2,
+  rw [ofMulActionTensorIso_inv_single k H (negSplitFun 0 0 σ).1 (negSplitFun 0 0 σ).2,
     Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
 
 /-- **LHS of the seam corner `(p,q) = (-1,-1)` on a domain basis single.** -/
@@ -543,13 +543,13 @@ theorem φneg_zero_comp_d_negSucc_single (c : Fin 1 → H) :
   have h2 := congrArg (fun x => (termIso k H (Int.negSucc 1)).inv.hom x) hd
   rw [Rep.inv_hom_apply] at h2
   rw [h2]
-  erw [← Rep.comp_apply, map_sum]
+  rw [← Rep.comp_apply, map_sum]
   refine Finset.sum_congr rfl (fun pos _ => ?_)
-  erw [map_sum]
+  rw [map_sum]
   refine Finset.sum_congr rfl (fun τ _ => ?_)
   -- `φneg 0 0` on the inserted length-`2` tuple, via the clean basis-single lemma
   -- (the `Int.negSucc 1` codomain degree is defeq to `φneg`'s `-(0+0+2)`).
-  erw [Rep.comp_apply]
+  rw [Rep.comp_apply]
   rw [show (1 : k) * (-1 : k) ^ (pos : ℕ) = (-1 : k) ^ (pos : ℕ) from one_mul _]
   exact φneg_zero_hom_single k (H := H) (Fin.insertNth pos τ c) ((-1 : k) ^ (pos : ℕ))
 
@@ -1470,8 +1470,7 @@ theorem diagonalφ_neg_lhs_single (p q : ℤ) (hp : p ≤ -2) (hq : q ≤ -2)
   -- The inner `φneg ∘ eqToHom ∘ X.d ∘ termIso.inv` on the single is exactly the
   -- integer-frame kernel; the trailing tensor transports then coincide on both
   -- sides (proof-irrelevant `eqToHom`s between the same objects).
-  erw [φneg_comp_dcomp_negInt_single k (-p - 1).toNat (-q - 1).toNat (p + q)
-    (by omega) c]
+  rw [φneg_comp_dcomp_negInt_single k (-p - 1).toNat (-q - 1).toNat (p + q) (by omega) c]
 
 /-- **Interior `posNeg` RHS leg 2 (`1⊗d`, co-face neighbour, `negOnePow` sign) on a
 single basis tuple (case-D transport bridge).**

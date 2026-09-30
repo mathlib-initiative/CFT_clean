@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l02-1-1
 title: "Annotate/verdict CFT/Foundations/InflationRestriction.lean's inherited declared seams, then tag infResComplexHigher @[implicit_reducible]"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-1]
 summary: "Follow-up filed by port-classformations-l02-1: the transparent wrapper `CFT.Foundations.infResComplexHigher` has a verified `@[implicit_reducible]` fix, but it can only be written in its (already-landed) home module, and touching that module brings its 14 inherited *declared* seams under rule 2."
@@ -56,6 +56,49 @@ notes: |
   Filed 2026-09-29 by task port-classformations-l02-1; rescoped 2026-09-30 in that task's second
   revision.  The reviewer was right that rule 5 costs nothing here (merge-base comparison) — the
   revision applied the tag for real, ran the whole gate, and found rule 2 on the home module's
-  inherited *declared* seams instead; that measurement is what step 1 above now scopes.  Nothing in
-  port-classformations-l02-1 is blocked by this task: the six level-2 ClassFormations modules are
-  green and gate-clean with the seam declared and annotated.
+  inherited *declared* seams instead; that measurement is what step 1 above scoped.  Nothing in
+  port-classformations-l02-1 was blocked by this task.
+
+  DONE 2026-09-30 (this session, worktree_000041, commit "InflationRestriction: tag 35 transparent
+  wrappers …").  GATE PASS: `seams: 183 theorems in 3 module(s); hidden ours 0; declared ours 6;
+  mode attempt` + `rules 2-4 OK`; full `lake build` = 3548 jobs, 0 warnings, 5 licensed sorries.
+
+  What was done, and why it is cheaper than the plan in the description:
+  * Instead of annotating all 14 inherited declared seams and writing 38 verdicts, the module's own
+    wrappers were TAGGED: 35 `@[implicit_reducible]` tags in CFT/Foundations/InflationRestriction.lean
+    (resToInvariants, secTau, conjH, conjElem, conjCocycleFun, conjCocycle, extendedCochain,
+    DefiningRelation, partialCoboundary, quotientCocycle, rawTransgression, transgression,
+    tgInfComplex, shiftUpInvariantsShortComplex, resH0NatIso, infResComplexHigher, invSESa, invSESb,
+    kerInfShiftPcat, infShiftUpNatTrans, shiftUpδGNatTrans, kerInflationShiftIso,
+    kerInfShiftKerCompMono, kerInfShiftKerCompπ, shiftUpShortComplexFunctor,
+    shiftUpInvariantsSCFunctor, invSESaFunctor, invSESaδSourceFunctor, invSESaδNatTrans,
+    invSESbX₁Functor, invSESbX₂Functor, invSESbFNatTrans, kerInfShiftPcatNatTrans,
+    kerInfShiftKeyLHSNatTrans, kerInfShiftKeyRHSNatTrans) + shiftUpFunctor in
+    CFT/Foundations/DimensionShiftFunctor.lean.  Result (seamcheck): declared `ours` 14 → 6,
+    hidden `ours` 59 → 41 (all baselined), fail 83 → 73.  One verdict file per definition under
+    dashboard/definitions/ (verdict `tagged`).
+  * The file-level `attribute [local instance] Fintype.ofFinite` of InflationRestriction.lean was
+    deleted (free, as the earlier measurement said).  DimensionShiftFunctor.lean had no file-level
+    options.
+  * The 6 surviving declared seams are annotated (`cause: construction`) with keys
+    CFT.Foundations.InflationRestriction::change::{resToInvariantsHigher_dimShift_square,
+    transgressionHigher_dimShift_square, resH0NatIso_hom_conjEndo_comm} and
+    ::backward.isDefEq.respectTransparency=false::{kerInfShiftKerComp_comp_zero,
+    kerInfShiftKey_natTrans, kerInflationShiftIso_hom_comp_ι_δ}.  Each needs exactly ONE untagged CFT
+    definition: `shiftUpShortComplex` (5) or `conjEndo` (1).
+  * Both are verified-`deferred`, measured by temporarily tagging them (.lake/seams-ir3.json):
+    with those two tags the module has **0 declared ours seams** and hidden ours 41 → 26.  They were
+    reverted because
+      - DimensionShift.lean's file-level `attribute [local instance] Fintype.ofFinite` is load-bearing
+        *in statements* (deleting it: `failed to synthesize Fintype G` at 172/187/190/203/311/319…),
+        so rule 1 blocks the tag until that module gets the named-section-instance treatment
+        → task port-classformations-l02-1-2;
+      - ChangeCompat.lean (2360 lines, 7 scoped set_options, 21 erw/change) would bring its own
+        declared seams under rules 2/3 → task port-classformations-l02-1-3.
+  * Step 3 done: CFT/ClassFormations/InflationRestrictionDegTwo.lean lost the `set_option` above
+    `mono_inflation_two`, its deferral comments and its annotation entry; the `rfl` API lemma
+    `infResComplexHigher_f'` is kept (readable spelling).  dashboard/definitions/
+    CFT.Foundations.infResComplexHigher.json re-verdicted `tagged`.
+  * NOT done (deliberately): the 8 declared seams that the tags *cleared* still carry their
+    `change`/`set_option` markers where those are part of the proof text; removing them is proof
+    rewriting, not required by the gate (they are no longer seams and no longer need annotations).

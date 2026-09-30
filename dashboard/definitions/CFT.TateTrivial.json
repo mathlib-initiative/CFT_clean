@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateTrivial",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible]` on the definition (written after the `def` so the declaration's signature text is untouched for the gate's sigdiff), then rebuild the module and re-run seamcheck.",
+   "outcome": "seam removed in `CFT.tateTrivial_of_shortExact_mid_right_general` (CFT/Triviality/TwoOutOfThreeGeneral.lean)",
+   "evidence": "seamcheck CFT.Triviality.TwoOutOfThreeGeneral before (.lake/seams.json): 1 fail, needs ['CFT.TateTrivial']; after (.lake/seams2.json): 0 fails; full build green."
+  }
+ ],
+ "reason": "Transparent wrapper: `TateTrivial A` is a plain `∀ (H : Subgroup G) (n : ℤ), IsZero (tateCohomology (Rep.res H.subtype A) n)` — a definitional abbreviation for a statement, with no structure of its own, in the same class as `CFT.Foundations.IsInduced` (PORT_STANDARD.md §2 names `IsInduced` as a tag target). The tag lives in `CFT/Triviality/Basic.lean`, the defining module (PORT_STANDARD.md §5).",
+ "task": "port-triviality-l02-1",
+ "date": "2026-09-30"
+}

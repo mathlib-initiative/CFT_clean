@@ -14,8 +14,10 @@ Staged for a Mathlib PR (not yet opened).  Target:
 Mathlib states the naturality of `K.homology j ≅ (K.sc' i j k).homology` only at the level of
 functors (`homologyFunctorIso'`, which needs `CategoryWithHomology`).  This file gives the
 object-level square for a single chain map (`homologyIsoSc'_hom_naturality`,
-`homologyIsoSc'_inv_naturality`, under the `HasHomology` instances only), and its consequence
-for presentations: if the degree-`j` short complex of `K` is presented by
+`homologyIsoSc'_inv_naturality`, under the `HasHomology` instances only), the same square pasted
+with the `homologyMapIso` squares of two short-complex presentations `K.sc' i j k ≅ S`,
+`L.sc' i j k ≅ T` (`homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom`), and its
+consequence for presentations: if the degree-`j` short complex of `K` is presented by
 `e : K.sc' i j k ≅ S`, then transporting `homologyMap φ.hom j` along a chain isomorphism
 `φ : K ≅ L` gives the presentation of `L` by the transported short complex iso
 (`homologyMapIso_inv_homologyIsoSc'_inv_homologyMap`).  This is the reusable step
@@ -59,6 +61,24 @@ lemma homologyIsoSc'_inv_naturality (φ : K ⟶ L) :
         (L.homologyIsoSc' i j k hi hk).inv := by
   rw [Iso.inv_comp_eq, ← Category.assoc, ← homologyIsoSc'_hom_naturality, Category.assoc,
     Iso.hom_inv_id, Category.comp_id]
+
+/-- Naturality of a short-complex presentation `homologyIsoSc' ≪≫ homologyMapIso e` of the
+degree-`j` homology, for a single chain map: presenting `K.sc' i j k` by `eK` and
+`L.sc' i j k` by `eL`, the map `homologyMap φ j` becomes the homology map of the transported
+short-complex map `eK.inv ≫ sc'(φ) ≫ eL.hom`.  This is the `homologyIsoSc'` square
+(`homologyIsoSc'_hom_naturality`) pasted with the `homologyMapIso` square. -/
+@[reassoc]
+lemma homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom (φ : K ⟶ L)
+    {S T : ShortComplex C} [S.HasHomology] [T.HasHomology] (eK : K.sc' i j k ≅ S)
+    (eL : L.sc' i j k ≅ T) :
+    homologyMap φ j ≫ (L.homologyIsoSc' i j k hi hk).hom ≫
+        (ShortComplex.homologyMapIso eL).hom =
+      (K.homologyIsoSc' i j k hi hk).hom ≫ (ShortComplex.homologyMapIso eK).hom ≫
+        ShortComplex.homologyMap (eK.inv ≫ (shortComplexFunctor' C c i j k).map φ ≫ eL.hom) := by
+  rw [homologyIsoSc'_hom_naturality_assoc]
+  congr 1
+  simp only [ShortComplex.homologyMapIso_hom, ← ShortComplex.homologyMap_comp,
+    Iso.hom_inv_id_assoc]
 
 /-- Transport of a short-complex presentation of `K.homology j` along a chain isomorphism
 `φ : K ≅ L`: presenting `(K.sc' i j k)` by `e` and following `homologyMap φ.hom j` is the same

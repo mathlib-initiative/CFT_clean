@@ -72,37 +72,12 @@ lemma presentation_conj_homologyMap {Γ₁ Γ₂ : Type u} [Group Γ₁] [Fintyp
             (completeStandardHomScNegOneIso B₂).hom) ≫
         (normShortComplex B₂).moduleCatHomologyIso.hom ≫
         (modifiedHomologyZeroIsoNormShortComplexH B₂).inv := by
-  have hprev : (ComplexShape.up ℤ).prev (-1) = -2 := by simp
-  have hnext : (ComplexShape.up ℤ).next (-1) = 0 := by simp
-  set Φsc := (HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ)
-    (-2) (-1) 0).map Φ with hΦsc
-  -- Naturality of `homologyIsoSc'`.
-  have sqnat : HomologicalComplex.homologyMap Φ (-1) ≫
-        ((completeStandardHomComplex B₂).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom
-      = ((completeStandardHomComplex B₁).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom ≫
-        ShortComplex.homologyMap Φsc :=
-    (HomologicalComplex.homologyFunctorIso' (ModuleCat k) (ComplexShape.up ℤ) (-2) (-1) 0
-      hprev hnext).hom.naturality Φ
-  -- Middle chunk: `isoSc'₁.inv ≫ homologyMap Φ ≫ isoSc'₂.hom = homologyMap Φsc`.
-  have hmiddle : ((completeStandardHomComplex B₁).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv ≫
-        HomologicalComplex.homologyMap Φ (-1) ≫
-        ((completeStandardHomComplex B₂).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom
-      = ShortComplex.homologyMap Φsc := by
-    rw [Iso.inv_comp_eq]
-    exact sqnat
-  -- Transport through the two `completeStandardHomScNegOneIso`.
-  have htransport : (ShortComplex.homologyMapIso (completeStandardHomScNegOneIso B₁)).inv ≫
-        ShortComplex.homologyMap Φsc ≫
-        (ShortComplex.homologyMapIso (completeStandardHomScNegOneIso B₂)).hom
-      = ShortComplex.homologyMap ((completeStandardHomScNegOneIso B₁).inv ≫ Φsc ≫
-          (completeStandardHomScNegOneIso B₂).hom) := by
-    simp only [ShortComplex.homologyMapIso_inv, ShortComplex.homologyMapIso_hom,
-      ← ShortComplex.homologyMap_comp]
-  -- Assemble, unfolding both presentations.
+  -- Unfold both presentations; paste the `homologyIsoSc'` and `homologyMapIso` squares.
   simp only [modifiedHomologyZeroIsoCompleteStandardHomNegOne, Iso.trans_hom, Iso.trans_inv,
     Iso.symm_hom, Iso.symm_inv, Category.assoc]
-  rw [← htransport, ← hmiddle]
-  simp only [Category.assoc]
+  rw [HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
+    (eK := completeStandardHomScNegOneIso B₁) (eL := completeStandardHomScNegOneIso B₂)]
+  simp only [Iso.inv_hom_id_assoc]
 
 /-- The composite degree-`(-1)` chain map `Φ` between the two Hom-complexes: the
 explicit comparison `G.map (opFunctor.map f.op)` (from `completeStandardHomComplex

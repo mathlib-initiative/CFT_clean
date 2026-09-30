@@ -619,16 +619,16 @@ degree-`0` action of `barCmpLift` (`single c r ↦ single (H.subtype ∘ c) r`) 
 through the invariants-quotient presentations, to evaluation-at-`1`.
 
 blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19) -/
--- Length (~65 lines, PORT_STANDARD rule 7; 164 before the extraction).  Necessary?  Now yes: what
--- remains is the setup of the merged chain map `F`/`ψ`, the two outer naturality squares
--- (`sq1` is the extracted `HomologicalComplex.homologyIsoSc'_hom_naturality`, `sq2` the
--- short-complex transport) and the reduction of the restricted presentation (`hres`, `hLHS`).
--- General lemma?  Extracted (task port-profinitecohomology-l01-6-1-1): the left-homology /
+-- Length (~58 lines, PORT_STANDARD rule 7; 164 before the extractions).  Necessary?  Now yes: what
+-- remains is the setup of the merged chain map `F`/`ψ` and the reduction of the restricted
+-- presentation (`hres`, `hLHS`).  General lemma?  Extracted: the two outer naturality squares
+-- are `HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom`
+-- (`CFT.ForMathlib`, task port-profinitecohomology-l01-6-1-1-1), and the left-homology /
 -- `Submodule.mapQ` half is `homologyMap_normShortComplexZero_comp_presentation` in
--- `TateCohomologyZero`, next to `normShortComplexZero`.  Strategy suboptimal or circular?  Not
--- circular — as the docstring of `restrictedTateZeroπ` records, only the honest coinduced
--- presentation is used, never the bridge being characterised; the squares are closed by
--- naturality lemmas rather than by defeq ladders.
+-- `TateCohomologyZero`, next to `normShortComplexZero` (task port-profinitecohomology-l01-6-1-1).
+-- Strategy suboptimal or circular?  Not circular — as the docstring of `restrictedTateZeroπ`
+-- records, only the honest coinduced presentation is used, never the bridge being
+-- characterised; the squares are closed by naturality lemmas rather than by defeq ladders.
 theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥H)] :
     (tateCohomologyZeroIsoCompleteStandardHomRestricted B).hom ≫
         HomologicalComplex.homologyMap
@@ -654,23 +654,6 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
   -- The genuinely new fact: `ψ.τ₂` is evaluation-at-`1` (from the prerequisite child).
   have hτ₂ : ψ.τ₂ = ModuleCat.ofHom (shEval1Underlying H B) :=
     barCmpLift_scZero_τ₂_eq_shEval1Underlying H B
-  -- The two outer naturality squares; the inner two are
-  -- `homologyMap_normShortComplexZero_comp_presentation`.
-  have sq1 : HomologicalComplex.homologyMap F 0 ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom
-      = ((completeStandardHomComplex (Rep.coind H.subtype B : Rep.{u, u, u} k G)).homologyIsoSc'
-            (-1) 0 1 (by simp) (by simp)).hom ≫ ShortComplex.homologyMap Fsc :=
-    HomologicalComplex.homologyIsoSc'_hom_naturality _ _ _ _ _ F
-  have sq2 : ShortComplex.homologyMap Fsc ≫
-        (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).hom
-      = (ShortComplex.homologyMapIso
-          (completeStandardHomScZeroIso (Rep.coind H.subtype B : Rep.{u, u, u} k G))).hom ≫
-        ShortComplex.homologyMap ψ := by
-    simp only [ShortComplex.homologyMapIso_hom]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    rw [hψ]
-    simp
   -- `KEY'`: `homologyMap F 0 ≫ (StandardHom B).inv = (StandardHom coind).inv ≫ mapQ`.
   have KEY' : HomologicalComplex.homologyMap F 0 ≫
         (tateCohomologyZeroIsoCompleteStandardHom B).inv
@@ -682,7 +665,11 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
     rw [tateCohomologyZeroIsoCompleteStandardHom_inv_eq B,
       tateCohomologyZeroIsoCompleteStandardHom_inv_eq
         (Rep.coind H.subtype B : Rep.{u, u, u} k G)]
-    rw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% sq1, reassoc_of% sq2]
+    -- The two outer naturality squares (`homologyIsoSc'`, `homologyMapIso`).
+    rw [Category.assoc, Category.assoc, Category.assoc,
+      HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
+        (eK := completeStandardHomScZeroIso (Rep.coind H.subtype B : Rep.{u, u, u} k G))
+        (eL := completeStandardHomScZeroIso B)]
     -- The inner two squares; the side goal is `ψ.τ₂ = shEval1` on invariants.
     have key := homologyMap_normShortComplexZero_comp_presentation ψ (CFT.Foundations.shEval1 H B)
         (shEval1_norm_le H B) (fun x => ?_)

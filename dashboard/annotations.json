@@ -4227,14 +4227,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.ProfiniteCohomology.TateNegOneCoeffNaturality::backward.isDefEq.respectTransparency=false::tateNegOne_coeffMap_conj": {
-   "cause": "upstream",
-   "needs": [],
-   "mathlib": "tateCohomologyFunctor / tateComplexFunctor (CochainComplex.ConnectData) / HomologicalComplex.shortComplexFunctor'",
-   "note": "Revised by task port-profinitecohomology-l01-6-1-1-1: the hand-built `LeftHomologyMapData` and the `homologyFunctorIso'` square are gone; the proof is `HomologicalComplex.homologyIsoSc'_hom_naturality` + the transport square + the new degree-`(-1)` lemma `homologyMap_normShortComplex_comp_presentation` (ModifiedHomologyZero; side goal via `coeffMapNormKer_coe`). `coeffMapNormKer` no longer appears in `needs`. The marker remains for Mathlib's `tateCohomologyFunctor (-1)`/`homology (tateComplex _) (-1)` identification after `hTate`.",
-   "evidence": "seamcheck (.lake/seams-merged.json, task port-profinitecohomology-l01-6-1-1-1): declared; `needs` lists only Mathlib definitions (tateCohomologyFunctor, tateComplexFunctor, CochainComplex.ConnectData.*, shortComplexFunctor', ShortComplex.homMk/isoMk/Hom.comp); no `CFT.*` definition. Without the marker (`lake env lean`) the proof fails: (tested on the sibling `tateCohomologyIsoOfCompatiblePair_negOne_conj`, identical texture) `rw [hTate, reassoc_of% sq1]` fails, 'target expression is not type-correct under the implicit transparency level'.",
-   "task": "port-profinitecohomology-l01-6-1-1-1"
-  },
   "CFT.ProfiniteCohomology.TateNegOneNaturality::backward.isDefEq.respectTransparency=false::normShortComplex_range_toCycles": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `normShortComplex_range_toCycles` needs it. Degree-(-1) sibling of TateCohomologyZeroNat with the same proof texture and no MonoidAlgebra sites: tateComplexIsoOfCompatiblePair_hom_f_negOne unfolds TateGroupIso's compatible-pair iso via 'rw [h1]; rfl' (line 155) plus an erw over chainsMap_f_0_comp_chainsIso₀, and the main conj theorem pins its homologyMap bridge by rfl (line 251) with change-steps on Representation.norm kernels (208-209) and terminal rfl on quotient representatives. Unlike ZeroNat, no scoped flags exist here yet, so the file-level flag is the only carrier.",
@@ -4256,14 +4248,6 @@
     "CFT.Foundations.TateGroupIso"
    ],
    "note": "derived-from-file-level"
-  },
-  "CFT.ProfiniteCohomology.TateNegOneNaturality::backward.isDefEq.respectTransparency=false::tateCohomologyIsoOfCompatiblePair_negOne_conj": {
-   "cause": "upstream",
-   "needs": [],
-   "mathlib": "tateCohomologyFunctor / tateComplexFunctor (CochainComplex.ConnectData) / HomologicalComplex.shortComplexFunctor'",
-   "note": "Revised by task port-profinitecohomology-l01-6-1-1-1: the hand-built `LeftHomologyMapData` and the `homologyFunctorIso'` square are gone (`homologyIsoSc'_hom_naturality` + `homologyMap_normShortComplex_comp_presentation`, side goal via `compatibleNormKerMap_coe`); `compatibleNormKerMap` no longer appears in `needs`. The marker remains for Mathlib's `tateCohomologyFunctor (-1)`/`homology (tateComplex _) (-1)` identification after `hTate`.",
-   "evidence": "seamcheck (.lake/seams-merged.json, task port-profinitecohomology-l01-6-1-1-1): declared; `needs` lists only Mathlib definitions (tateCohomologyFunctor, tateComplexFunctor, CochainComplex.ConnectData.*, shortComplexFunctor', ShortComplex.homMk/isoMk/Hom.comp); no `CFT.*` definition. Without the marker (`lake env lean`) the proof fails: the unfolding `simp only [modifiedHomologyZeroIsoTateNegOne, Iso.trans_inv, …]` stops early, and with `rw [modifiedHomologyZeroIsoTateNegOne]` instead, `rw [hTate, reassoc_of% sq1]` fails: 'target expression is not type-correct under the implicit transparency level'.",
-   "task": "port-profinitecohomology-l01-6-1-1-1"
   },
   "CFT.ProfiniteCohomology.Deflation::maxHeartbeats=400000::tateδ_comp_deflation_negTwo": {
    "cause": "perf-timeout",

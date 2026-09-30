@@ -192,29 +192,16 @@ theorem tateCohomologyIsoOfCompatiblePair_zero_conj (e : H₁ ≃* H₂) {A : Re
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
   have hTate : (tateCohomologyIsoOfCompatiblePair e φ 0).hom
       = HomologicalComplex.homologyMap F 0 := rfl
-  -- The four naturality squares of the presentation iso factors.
-  have sq1 : HomologicalComplex.homologyMap F 0 ≫
-        ((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom
-      = ((tateComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom ≫
-        ShortComplex.homologyMap Fsc :=
-    HomologicalComplex.homologyIsoSc'_hom_naturality _ _ _ _ _ F
-  have sq2 : ShortComplex.homologyMap Fsc ≫
-        (ShortComplex.homologyMapIso (tateComplexScZeroIso A)).hom
-      = (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).hom ≫
-        ShortComplex.homologyMap ψ := by
-    simp only [ShortComplex.homologyMapIso_hom]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    rw [hψ]
-    simp
   -- The inner two squares: the module presentation of `homologyMap ψ`.
   have key := homologyMap_normShortComplexZero_comp_presentation ψ (compatibleInvariantsMap e φ)
     (compatibleInvariantsMap_norm_le e φ) fun x => by
-      rw [hτ₂, ModuleCat.hom_ofHom, compatibleInvariantsMap_coe]; rfl
+      rw [hτ₂, ModuleCat.hom_ofHom, compatibleInvariantsMap_coe]
+      exact Representation.IntertwiningMap.toLinearMap_apply _ _ φ.hom.hom _
+  -- The outer two squares (`homologyIsoSc'`, `homologyMapIso`), then the inner two.
   rw [hTate, tateCohomologyZeroIso, tateCohomologyZeroIso]
   simp only [Iso.trans_hom, Category.assoc]
-  rw [reassoc_of% sq1, reassoc_of% sq2]
-  exact congrArg (_ ≫ _ ≫ ·) key
+  exact (HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
+    _ _ _ _ _ F _ _ _).trans (congrArg (_ ≫ _ ≫ ·) key)
 
 /-- **Degree-0 naturality bridge (`tateZeroπ` form).**  The canonical surjection
 `tateZeroπ` intertwines the degree-`0` compatible-pair Tate map with the
@@ -333,28 +320,16 @@ theorem tateCohomologyFunctor_map_zero_conj (f : A ⟶ B) :
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
   have hTate : (_root_.tateCohomologyFunctor 0).map f
       = HomologicalComplex.homologyMap F 0 := rfl
-  have sq1 : HomologicalComplex.homologyMap F 0 ≫
-        ((tateComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom
-      = ((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom ≫
-        ShortComplex.homologyMap Fsc :=
-    HomologicalComplex.homologyIsoSc'_hom_naturality _ _ _ _ _ F
-  have sq2 : ShortComplex.homologyMap Fsc ≫
-        (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).hom
-      = (ShortComplex.homologyMapIso (tateComplexScZeroIso A)).hom ≫
-        ShortComplex.homologyMap ψ := by
-    simp only [ShortComplex.homologyMapIso_hom]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    rw [hψ]
-    simp
   -- The inner two squares: the module presentation of `homologyMap ψ`.
   have key := homologyMap_normShortComplexZero_comp_presentation ψ (coeffInvariantsMap f)
     (coeffInvariantsMap_norm_le f) fun x => by
-      rw [hτ₂, ModuleCat.hom_ofHom, coeffInvariantsMap_coe]; rfl
+      rw [hτ₂, ModuleCat.hom_ofHom, coeffInvariantsMap_coe]
+      exact Representation.IntertwiningMap.toLinearMap_apply _ _ f.hom _
+  -- The outer two squares (`homologyIsoSc'`, `homologyMapIso`), then the inner two.
   rw [hTate, tateCohomologyZeroIso, tateCohomologyZeroIso]
   simp only [Iso.trans_hom, Category.assoc]
-  rw [reassoc_of% sq1, reassoc_of% sq2]
-  exact congrArg (_ ≫ _ ≫ ·) key
+  exact (HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
+    _ _ _ _ _ F _ _ _).trans (congrArg (_ ≫ _ ≫ ·) key)
 
 /-- **Degree-0 coefficient naturality bridge (`tateZeroπ` form).**  The canonical
 surjection `tateZeroπ` intertwines the degree-`0` Tate functor map with the

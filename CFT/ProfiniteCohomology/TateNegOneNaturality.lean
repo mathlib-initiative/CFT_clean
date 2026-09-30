@@ -160,7 +160,6 @@ lemma tateComplexIsoOfCompatiblePair_hom_f_negOne (e : H₁ ≃* H₂) {A : Rep 
   erw [groupHomology.chainsMap_f_0_comp_chainsIso₀]
   congr 1
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`(-1)` naturality bridge (conjugated `mapQ` form).**  For a group
 isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`, `B : Rep k H₂`, and a compatible
 coefficient iso `φ : Rep.res e B ≅ A`, the degree-`(-1)` compatible-pair Tate map
@@ -204,32 +203,16 @@ theorem tateCohomologyIsoOfCompatiblePair_negOne_conj (e : H₁ ≃* H₂) {A : 
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
   have hTate : (tateCohomologyIsoOfCompatiblePair e φ (-1)).hom
       = HomologicalComplex.homologyMap F (-1) := rfl
-  -- Shared `ComplexShape` proof obligations for `homologyIsoSc'` (so `sq1` and
-  -- `key` reference syntactically identical proof terms).
-  have hprev : (ComplexShape.up ℤ).prev (-1) = -2 := by simp
-  have hnext : (ComplexShape.up ℤ).next (-1) = 0 := by simp
-  -- Naturality square of `homologyIsoSc'`.
-  have sq1 : HomologicalComplex.homologyMap F (-1) ≫
-        ((tateComplex A).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom
-      = ((tateComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom ≫
-        ShortComplex.homologyMap Fsc :=
-    HomologicalComplex.homologyIsoSc'_hom_naturality _ _ _ hprev hnext F
-  -- Naturality square of `homologyMapIso (tateComplexScNegOneIso _)`.
-  have sq2 : ShortComplex.homologyMap Fsc ≫
-        (ShortComplex.homologyMapIso (tateComplexScNegOneIso A)).hom
-      = (ShortComplex.homologyMapIso (tateComplexScNegOneIso B)).hom ≫
-        ShortComplex.homologyMap ψ := by
-    simp only [ShortComplex.homologyMapIso_hom]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    rw [hψ]
-    simp
   -- The inner two squares: the module presentation of `homologyMap ψ`.
   have key := homologyMap_normShortComplex_comp_presentation ψ (compatibleNormKerMap e φ)
     (compatibleNormKerMap_augmentation_le e φ) fun x => by
-      rw [hτ₂, ModuleCat.hom_ofHom, compatibleNormKerMap_coe]; rfl
-  -- Unfold the two presentation isos and paste the squares.
+      rw [hτ₂, ModuleCat.hom_ofHom, compatibleNormKerMap_coe]
+      exact Representation.IntertwiningMap.toLinearMap_apply _ _ φ.hom.hom _
+  -- Unfold the two presentation isos; paste the outer two squares (`homologyIsoSc'`,
+  -- `homologyMapIso`), then the inner two.
   simp only [modifiedHomologyZeroIsoTateNegOne, Iso.trans_inv, Iso.symm_inv, Category.assoc]
-  rw [hTate, reassoc_of% sq1, reassoc_of% sq2, key]
+  rw [hTate]
+  exact (HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
+    _ _ _ _ _ F _ _ _).trans (congrArg (_ ≫ _ ≫ ·) key)
 
 end CFT.ProfiniteCohomology

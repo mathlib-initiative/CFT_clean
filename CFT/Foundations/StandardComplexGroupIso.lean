@@ -107,6 +107,10 @@ noncomputable def resDiagCongr (e : G₁ ≃* G₂) (m : ℕ) :
           MonoidAlgebra.single c 1
     simp only [MonoidAlgebra.mapDomainLinearMap_single, Equiv.apply_symm_apply]
 
+-- Transparent wrapper: an `Iso` whose `hom`/`inv` are `MonoidAlgebra.mapDomainLinearMap` of the
+-- known reindexing `relabelPi e m` (the iso laws are proofs).
+attribute [implicit_reducible] resDiagCongr
+
 @[simp] lemma relabelPi_comp_succAbove (e : G₁ ≃* G₂) {n : ℕ} (c : Fin (n + 1) → G₂)
     (p : Fin (n + 1)) :
     relabelPi e n (c ∘ p.succAbove) = (relabelPi e (n + 1) c) ∘ p.succAbove := rfl

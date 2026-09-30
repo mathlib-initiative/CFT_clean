@@ -650,6 +650,9 @@ so only the leading factor `A.ρ (corRep H q)⁻¹` survives). -/
 noncomputable def corNormRaw : Module.End k A :=
   Finset.univ.sum fun q : Quotient (QuotientGroup.rightRel H) => A.ρ (corRep H q)⁻¹
 
+-- Transparent wrapper: the finite sum `∑_{q} A.ρ (corRep H q)⁻¹` of known endomorphisms.
+attribute [implicit_reducible] corNormRaw
+
 -- blueprint.tex foundations:cor (`N_{G/H} C^H ⊆ C^G`)
 /-- The norm of an `H`-invariant is `G`-invariant: `N_{G/H}(Aᴴ) ⊆ Aᴳ`. -/
 theorem corNormRaw_mem_invariants (a : (Rep.res H.subtype A).ρ.invariants) :
@@ -1011,6 +1014,10 @@ noncomputable def corResProdSection :
     Quotient (QuotientGroup.rightRel F) → G :=
   fun q => (H.subtype (corRep (F.subgroupOf H) (corResProdCosetF hFH q)))
     * corRep H (corResProdCosetH hFH q)
+
+-- Transparent wrappers: `corResProdCosetH`/`corResProdCosetF` are `Quotient.map` / `Quotient.liftOn`
+-- of known functions, `corResProdSection` is the product of the two known representatives.
+attribute [implicit_reducible] corResProdCosetH corResProdCosetF corResProdSection
 
 -- blueprint.tex foundations:cor (transitivity: the product transversal is a section)
 /-- `corResProdSection` is a genuine section of `F \ G`: it represents the coset

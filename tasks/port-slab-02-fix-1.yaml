@@ -74,7 +74,19 @@ notes: |
     keyed to a (T)/(H)/(C)/(L)/(B) legend in the module header.
   - Gate: GATE PASS; full build green.
 
+  Revision 2026-09-30 (worktree_000090, gate bounce after port/cft moved to 6ab9bbf21): the merged-in seamcheck
+  now checks `private` theorems and names containing `_eq_` (port-slab-02-finalize-1), which surfaced two declared
+  rows needing `barMapψ`: stepC_barMapψ_covers_aug (private) and barCoinvψ_eq_coinvChangeMap. Merged port/cft,
+  tagged `barMapψ` `@[implicit_reducible]` (HomologicalComplex.Hom literal of barFreeMapψ, same shape as barMapφ;
+  verdict dashboard/definitions/CFT.ProfiniteCohomology.barMapψ.json). barCoinvψ_eq_coinvChangeMap is now OK at
+  .implicit -> its respectTransparency option and a now-redundant `rfl` removed (the `erw` still needed: `rw` fails).
+  stepC_barMapψ_covers_aug still fails, Mathlib-only trace -> declared marker kept, not budgeted.
+
   Lessons:
+  - Next time the gate bounces on seams in a module you did not touch since the last pass, diff
+    `dashboard/tools/seamcheck.py` between your merge base and port/cft first: a checker change (here: private and
+    `_eq_` names no longer skipped) is the likely cause; `scripts/seamprobe.py <Module> <decl>...` re-measures just
+    the named rows in ~2 min instead of the module-wide ~25 min.
   - Next time a seamcheck row is `captured: false`, do not trust its `needs`: re-run the strict checker on just that
     theorem with the candidate definitions allowed and compare the failure message — identical message = not
     load-bearing, moved message = (partly) load-bearing. A scratch copy of seamcheck's LEAN_TEMPLATE restricted to

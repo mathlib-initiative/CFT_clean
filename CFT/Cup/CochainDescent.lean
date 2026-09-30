@@ -127,10 +127,25 @@ noncomputable def invariantTrivialHom (A : Rep k G) :
 augmentation `ε : X₀ ⟶ k` of the complete standard resolution followed by the
 `G`-map `k → A` determined by `a` (`invariantTrivialHom`).  `k`-linear in `a`. -/
 -- blueprint.tex cup:tate (proof (ii)) — degree-0 cochain of an invariant
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, the
+-- composite `Linear.leftComp _ _ ε ∘ₗ invariantTrivialHom A` of two known maps.
+@[implicit_reducible]
 noncomputable def invariantCochainZero (A : Rep k G) :
     A.ρ.invariants →ₗ[k] ((completeStandardResolution k G).complex.X 0 ⟶ A) :=
   (Linear.leftComp k A ((completeStandardResolution k G).augmentation)) ∘ₗ
     invariantTrivialHom A
+
+omit [Finite G] in
+/-- Value of `invariantTrivialHom`: the `G`-map attached to `a ∈ Aᴳ` sends `x ↦ x • a`. -/
+theorem invariantTrivialHom_hom_apply (A : Rep k G) (a : A.ρ.invariants) (x : k) :
+    (invariantTrivialHom A a).hom x = x • (a : A) :=
+  rfl
+
+/-- `invariantCochainZero A a` is the augmentation followed by `invariantTrivialHom A a`. -/
+theorem invariantCochainZero_apply (A : Rep k G) (a : A.ρ.invariants) :
+    invariantCochainZero A a
+      = (completeStandardResolution k G).augmentation ≫ invariantTrivialHom A a :=
+  rfl
 
 /-- `∂₁ ≫ ε = 0` for the complete standard resolution: the first differential
 `X₁ ⟶ X₀` composed with the augmentation vanishes.  Reindexed from
@@ -151,10 +166,8 @@ noncomputable def invariantsToHomCochainCyclesH0 (A : Rep k G) :
       apply LinearMap.ext
       intro a
       change (completeStandardResolution k G).complex.d 1 0 ≫ invariantCochainZero A a = 0
-      have hrfl : invariantCochainZero A a
-          = (completeStandardResolution k G).augmentation ≫ invariantTrivialHom A a := rfl
-      rw [hrfl, ← Category.assoc, completeStandardComplex_d_one_zero_comp_augmentation,
-        Limits.zero_comp])
+      rw [invariantCochainZero_apply, ← Category.assoc,
+        completeStandardComplex_d_one_zero_comp_augmentation, Limits.zero_comp])
 
 /-- **Bridge-independent invariants → degree-`0` homology map.** Sends a
 `G`-invariant `a ∈ Aᴳ` to the class of its degree-`0` cocycle
@@ -233,9 +246,7 @@ lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
   rw [hlhs]
   -- RHS: `invariantCochainZero A a = augmentation ≫ (x ↦ x • a)`.
   change (Rep.diagonalHomEquiv k G 0 A).symm f = invariantCochainZero A a
-  have hrfl : invariantCochainZero A a
-      = (completeStandardResolution k G).augmentation ≫ invariantTrivialHom A a := rfl
-  rw [hrfl]
+  rw [invariantCochainZero_apply]
   -- Compare both `G`-maps via `diagonalHomEquiv` (injective).
   apply (Rep.diagonalHomEquiv k G 0 A).injective
   rw [LinearEquiv.apply_symm_apply]
@@ -254,7 +265,7 @@ lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
     simp [Rep.standardComplex.ε, Finsupp.linearCombination_single]]
   rw [Subsingleton.elim y default, ← hrel]
   -- `invariantTrivialHom A a` is `x ↦ x • a.1`, so its value at `1` is `a.1`.
-  simp [invariantTrivialHom, LinearMap.toSpanSingleton_apply]
+  rw [invariantTrivialHom_hom_apply, one_smul]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` comparison bridge = norm-quotient / invariants identification**
@@ -632,6 +643,7 @@ noncomputable def linearYonedaCupHomology (D : DiagonalApprox k G) {A B C : Rep 
       ((TensorProduct.map ((homCochainComplex A).homologyπ p).hom
         ((homCochainComplex B).homologyπ q).hom).quotKerEquivOfSurjective he).symm.toLinearMap)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Descent characterization of `linearYonedaCupHomology` on chain-level classes**
 (`cup:tate`, proof: "the product of cocycles is a cocycle whose class depends only
 on the classes of the factors").  On the class `⟦za⟧ ⊗ₜ ⟦zb⟧` of a pair of cocycles
@@ -670,6 +682,9 @@ bidegree `(p, q)`, the `ModuleCat k` morphism
 The stated return type is definitionally `CFT.Cup.TateCupFamily k G` (see the
 module docstring); it is written out to avoid importing `CFT.Cup.Tate`. -/
 -- blueprint.tex cup:tate (proof: "this defines the cup")
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, the
+-- composite `(bridge ⊗ bridge) ≫ linearYonedaCupHomology D φ p q ≫ bridge⁻¹` of known maps.
+@[implicit_reducible]
 noncomputable def tateCupOfDiagonal (D : DiagonalApprox k G) :
     ∀ (A B C : Rep k G), (A ⊗ B ⟶ C) → ∀ p q : ℤ,
       (tateCohomology A p ⊗ tateCohomology B q ⟶
@@ -833,6 +848,7 @@ private lemma componentNegEquiv_naturality {A A' : Rep k G} (fA : A ⟶ A') (n :
   rw [diagonalHomEquiv_comp_apply, LinearEquiv.apply_symm_apply]
   simp [Finsupp.linearEquivFunOnFinite_apply, groupHomology.chainsMap_id_f_hom_eq_mapRange]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-level naturality of the comparison of complexes** (`cup:tate` (i),
 helper).  The comparison isomorphism `tateComplexIsoLinearYoneda` is natural in
 the coefficient module `A`: the coefficient chain map `tateComplex.map fA` (on
@@ -877,9 +893,12 @@ theorem tateComplexIsoLinearYoneda_naturality {A A' : Rep k G} (fA : A ⟶ A') :
       -- is `(chainsMap (.id G) fA).f n` (ConnectData.map on `negSucc`), and the iso
       -- components are `componentNeg`; the square is coefficient naturality of
       -- `componentNegEquiv`.
-      rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f]
+      rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+        tateComplexIsoLinearYoneda_hom_f_negSucc, tateComplexIsoLinearYoneda_hom_f_negSucc]
       apply ModuleCat.hom_ext
       refine LinearMap.ext fun c => ?_
+      rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+        homCochainComplexMap_f_hom_apply]
       exact componentNegEquiv_naturality fA n c
 
 /-- **Naturality of the comparison bridge** (`cup:tate` (i), helper).  The

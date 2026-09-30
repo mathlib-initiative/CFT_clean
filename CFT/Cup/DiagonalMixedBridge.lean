@@ -127,72 +127,6 @@ lemma termEntries_of_neg (q : ℤ) (hq : q ≤ -1) : termEntries q = (-q).toNat 
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = Int.negSucc m := ⟨(-q).toNat - 1, by omega⟩
   rw [termEntries_negSucc]; omega
 
-/-- **Degree transport of a basis single.**  An `eqToHom : X_a ⟶ X_b` (any proof `e` of the
-object equality, so it matches every `reindexDiag`/degree-cast frame) applied to a `termIso a`
-basis single `single c r` is the `termIso b` basis single of the `finCongr`-recast tuple.  The
-scalar-general, `ℤ`-degree form of `eqToHom_termIso_inv_single'` (`CFT/Cup/Diagonal.lean`). -/
-lemma eqToHom_termIso_inv_single_smul {a b : ℤ} (h : a = b) (e : (X).X a = (X).X b)
-    (c : Fin (termEntries a) → H) (r : k) :
-    (eqToHom e).hom ((termIso k H a).inv.hom (MonoidAlgebra.single c r))
-      = (termIso k H b).inv.hom
-          (MonoidAlgebra.single (fun i => c (finCongr (congrArg termEntries h).symm i)) r) := by
-  subst h; simp
-
-omit [Finite H] [DecidableEq H] in
-/-- A tensor product of `Rep` morphisms on a pure tensor (definitional). -/
-lemma tensorHom_apply_tmul {W₁ W₂ Y₁ Y₂ : Rep k H} (f : W₁ ⟶ Y₁) (g : W₂ ⟶ Y₂) (a : W₁)
-    (b : W₂) : (f ⊗ₘ g) (a ⊗ₜ[k] b) = f a ⊗ₜ[k] g b :=
-  rfl
-
-/-- **The strictly-negative differential on a basis single, at arbitrary `ℤ` degrees.**  For
-`a = negSucc (n-1)`, `b = negSucc n` (`1 ≤ n`), `X.d a b` sends the `termIso a` basis single
-`single f r` to the `termIso b` image of the co-face insertion sum over `pos : Fin (n+1)`, `σ : H`,
-the tuples recast by `finCongr`.  The degree-frame form of `termIso_d_negSucc_single`
-(`CFT/Cup/DiagonalMixedRHS.lean`): consumers rewrite with it at their own degrees instead of
-first normalising `X.d` by `eqToHom` conjugation. -/
-lemma d_termIso_inv_single_of_eq_negSucc {a b : ℤ} (n : ℕ) (hn : 1 ≤ n)
-    (ha : a = Int.negSucc (n - 1)) (hb : b = Int.negSucc n)
-    (f : Fin (termEntries a) → H) (r : k) :
-    ((X).d a b).hom ((termIso k H a).inv.hom (MonoidAlgebra.single f r))
-      = (termIso k H b).inv.hom (∑ pos : Fin (n + 1), ∑ σ : H,
-          MonoidAlgebra.single
-            (Fin.insertNth pos σ (f ∘ finCongr (by rw [ha, termEntries_negSucc]; omega)) ∘
-              finCongr (by rw [hb, termEntries_negSucc]))
-            (r * (-1 : k) ^ (pos : ℕ))) := by
-  obtain ⟨R, rfl⟩ : ∃ R, n = R + 1 := ⟨n - 1, by omega⟩
-  simp only [Nat.add_sub_cancel] at ha
-  subst ha hb
-  rw [← Rep.inv_hom_apply (e := termIso k H _) (x := ((X).d _ _).hom _),
-    termIso_d_negSucc_single k H R f r]
-  rfl
-
-/-- **The nonnegative differential on a basis single, at arbitrary `ℤ` degrees.**  For
-`a = ↑n + 1`, `b = ↑n`, `X.d a b` sends the `termIso a` basis single `single f r` to the
-`termIso b` image of the alternating face sum over `i : Fin (n+2)`, the tuples recast by
-`finCongr`.  The degree-frame form of `termIso_d_ofNat` (`CFT/Cup/DiagonalDifferential.lean`). -/
-lemma d_termIso_inv_single_of_eq_ofNat {a b : ℤ} (n : ℕ)
-    (ha : a = (n : ℤ) + 1) (hb : b = n)
-    (f : Fin (termEntries a) → H) (r : k) :
-    ((X).d a b).hom ((termIso k H a).inv.hom (MonoidAlgebra.single f r))
-      = (termIso k H b).inv.hom (∑ i : Fin (n + 1 + 1),
-          MonoidAlgebra.single
-            (fun x => f (finCongr (by
-                rw [ha, show (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ) by push_cast; ring, termEntries_ofNat])
-              (i.succAbove (finCongr (by rw [hb, termEntries_ofNat]) x))))
-            (r * (-1 : k) ^ (i : ℕ))) := by
-  subst ha hb
-  rw [← Rep.inv_hom_apply (e := termIso k H _) (x := ((X).d _ _).hom _), termIso_d_ofNat k H n f r]
-  rfl
-
-/-- `Fin.append` is insensitive to a `Fin.cast` reindexing of its left block (pointwise, at
-indices with equal values). -/
-lemma append_cast_left_apply {α : Type*} {n n' m : ℕ} (h : n' = n) (xs : Fin n → α)
-    (ys : Fin m → α) (j : Fin (n' + m)) (j' : Fin (n + m)) (hj : (j : ℕ) = j') :
-    Fin.append (fun y => xs (Fin.cast h y)) ys j = Fin.append xs ys j' := by
-  subst h
-  obtain rfl := Fin.ext hj
-  simp only [Fin.cast_eq_self]
-
 variable (k H)
 
 /-- Degree-cast congruence for `phiPlusMinus`: at equal natural arguments the
@@ -448,11 +382,9 @@ A single further `rw [phiPlusMinus_comp_dTensorOne_termIso_inv_single]` from the
 case-B leaf then produces the explicit `τ`-sum.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg case-B RHS leg 1). -/
--- Proof length (PORT_STANDARD rule 7, ~60 lines): degree-frame transport onto
--- `rhsFamily1_reindexDiag_termIso_inv_single`; shared cast helpers extracted.
--- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
--- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
--- Not circular.
+-- Element-level transport (task port-cup-l08-1-1-1): both sides are evaluated on the single with
+-- the degree-frame lemmas at their own `ℤ` degrees; the two `τ`-sums (`Fin (-q).toNat` vs
+-- `Fin ((-q).toNat - 1 + 1)`) are matched by one `Fintype.sum_equiv`.
 lemma phiPlusMinus_caseB_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1) (hb : q ≤ -2)
     (c : Fin (termEntries (p + q + 1)) → H) :
     (MonoidalCategory.tensorHom ((X).d (p + 1) p) (𝟙 ((X).X q))).hom
@@ -475,53 +407,35 @@ lemma phiPlusMinus_caseB_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
                   (fun i => c (finCongr
                     (show termEntries (((p + 1 + q).toNat : ℕ) : ℤ) = termEntries (p + q + 1) by
                       congr 1; omega) i)) (1 : k))))) := by
-  obtain ⟨b, rfl⟩ : ∃ b : ℕ, q = -(b : ℤ) := ⟨(-q).toNat, by omega⟩
-  obtain ⟨A, rfl⟩ : ∃ A : ℕ, p = (A : ℤ) := ⟨p.toNat, by omega⟩
-  have hAb : A + 1 = b := by omega
-  have eqfree : ∀ {a d : ℕ} (h : a = d) (cc : Fin a → H) (rr : k),
-      (eqToHom (show Rep.ofMulAction k H (Fin a → H)
-            = Rep.ofMulAction k H (Fin d → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
-        = MonoidAlgebra.single (fun i => cc (finCongr h.symm i)) rr := by
-    intro a d h cc rr; subst h; simp
-  rw [phiPlusMinus_cast k H (((A : ℤ) + 1 + -(b : ℤ)).toNat) ((-(-(b : ℤ))).toNat)
-        ((A : ℤ) + 1 + -(b : ℤ)).toNat (((-(-(b : ℤ))).toNat - 1) + 1)
-        (by omega) rfl (by omega)]
-  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := ((A : ℤ) + 1)) (b := (A : ℤ))
-      (a' := ((((A : ℤ) + 1 + -(b : ℤ)).toNat : ℤ) + (((((-(-(b : ℤ))).toNat - 1) + 1 : ℕ)) : ℤ)))
-      (b' := (((((A : ℤ) + 1 + -(b : ℤ)).toNat + ((-(-(b : ℤ))).toNat - 1)) : ℕ) : ℤ))
-      (by omega) (by omega)]
-  rw [termIso_eqToIso k ((A : ℤ) + -(b : ℤ) + 1) (((((A : ℤ) + 1 + -(b : ℤ)).toNat : ℕ)) : ℤ)
-      (by omega)]
-  simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, ← Rep.comp_apply, Category.assoc]
-  simp only [Category.id_comp, eqToHom_trans_assoc, eqToHom_refl]
-  rw [← Rep.comp_apply]
-  simp only [tensorHom_eqToHom_eqToHom]
-  rw [← Rep.comp_apply]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp]
-  rw [Rep.comp_apply]
-  rw [eqfree (by congr 1; omega)]
-  rw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]; erw [Rep.comp_apply]
-  rw [← Rep.comp_apply, ← Rep.comp_apply, ← Rep.comp_apply]
-  congr 1
-  simp only [MonoidalCategory.tensorHom_id]
-  congr 1
-  simp only [← MonoidalCategory.tensorHom_id]
-  congr 1
-  congr 1
-  simp only [MonoidalCategory.tensorHom_def, MonoidalCategory.comp_whiskerRight,
-    MonoidalCategory.eqToHom_whiskerRight,
-    MonoidalCategory.whiskerLeft_id,
-    eqToHom_trans_assoc,
-    Category.comp_id]
-  have wgen : ∀ {W V : Rep k H} (f : W ⟶ V) (Z Z' : Rep k H) (h : Z = Z'),
-      MonoidalCategory.whiskerRight f Z
-        = eqToHom (by rw [h]) ≫ MonoidalCategory.whiskerRight f Z' ≫ eqToHom (by rw [h]) := by
-    intro W V f Z Z' h; subst h; simp
-  rw [wgen _ ((X).X (-(b : ℤ))) ((X).X (-(((((-(-(b : ℤ))).toNat - 1) + 1 : ℕ)) : ℤ)))
-    (by congr 1; omega)]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp]
+  -- `hp` is part of the `port-source` statement but implied by `hc`, `hb`; reference it so the
+  -- unused-variables linter is satisfied without renaming the binder (a statement-text change).
+  have _ := hp
+  simp only [reindexDiag, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  rw [eqToHom_termIso_inv_single_smul (a := p + q + 1) (b := p + 1 + q) (by ring),
+    eqToHom_termIso_inv_single_smul (a := p + 1 + q) (b := ((p + 1 + q).toNat : ℤ)) (by omega)]
+  rw [phiPlusMinus_hom_termIso_inv_single, phiPlusMinus_hom_termIso_inv_single]
+  simp only [map_sum, tensorHom_apply_tmul, Rep.id_apply,
+    eqToHom_termIso_inv_single_smul (a := ((p + 1 + q).toNat : ℤ) + ((-q).toNat : ℤ)) (b := p + 1)
+      (by omega),
+    eqToHom_termIso_inv_single_smul (a := -((-q).toNat : ℤ)) (b := q) (by omega),
+    d_termIso_inv_single_of_eq_ofNat (a := p + 1) (b := p) ((p + 1 + q).toNat + ((-q).toNat - 1))
+      (by omega) (by omega),
+    d_termIso_inv_single_of_eq_ofNat (a := ((p + 1 + q).toNat : ℤ) + (((-q).toNat - 1 + 1 : ℕ) : ℤ))
+      ((p + 1 + q).toNat + ((-q).toNat - 1)) (by omega) rfl,
+    eqToHom_termIso_inv_single_smul (a := (((p + 1 + q).toNat + ((-q).toNat - 1) : ℕ) : ℤ)) (b := p)
+      (by omega),
+    eqToHom_termIso_inv_single_smul (a := -(((-q).toNat - 1 + 1 : ℕ) : ℤ)) (b := q) (by omega)]
+  refine Fintype.sum_equiv (Equiv.arrowCongr (finCongr (by omega)) (Equiv.refl H)) _ _
+    (fun τ => congr_arg₂ (· ⊗ₜ[k] ·) (Finset.sum_congr rfl fun i _ => ?_) ?_)
+  all_goals refine congrArg _ (congr_arg₂ MonoidAlgebra.single (funext fun j => ?_) rfl)
+  · simp only [plusMinusFront, finCongr_apply, Fin.cast_cast]
+    refine (append_cast_right_apply (by omega) _ τ _ (fun y => ?_) _ _
+      (by simp only [Fin.val_cast])).symm
+    simp only [Equiv.arrowCongr_apply, Function.comp_apply, Equiv.refl_apply, finCongr_symm,
+      finCongr_apply]
+  · simp only [plusMinusBack, Equiv.arrowCongr_apply, Equiv.refl_apply, Function.comp_def,
+      finCongr_symm, finCongr_apply, Fin.cast_cast]
+    exact congrArg τ (Fin.ext (by simp only [Fin.val_rev, Fin.val_cast]; omega))
 
 /-- **posNeg chain case-B RHS leg 2 transport bridge** (`hp : 0 ≤ p`,
 `hc : p + q = -1`, `hb : q ≤ -2`).
@@ -534,11 +448,8 @@ The `(p,q+1)` neighbour has sum `p+(q+1) = 0`, so `diagonalφ_plusMinus` produce
 transports `X_{↑P+↑(R+1)} → X_p`, `X_{-↑(R+2)} → X_q`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg case-B RHS leg 2). -/
--- Proof length (PORT_STANDARD rule 7, ~57 lines): degree-frame transport onto
--- `rhsFamily2_reindexDiag_termIso_inv_single`; shared cast helpers extracted.
--- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
--- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
--- Not circular.
+-- Element-level transport as for `phiPlusMinus_caseB_rhs1_bridge` (task port-cup-l08-1-1-1),
+-- with `d_termIso_inv_single_of_eq_negSucc` for the right-factor differential.
 lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1) (hb : q ≤ -2)
     (c : Fin (termEntries (p + q + 1)) → H) :
     (MonoidalCategory.tensorHom (𝟙 ((X).X p)) ((X).d (q + 1) q)).hom
@@ -562,51 +473,41 @@ lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
                   (fun i => c (finCongr
                     (show termEntries (((p + (q + 1)).toNat : ℕ) : ℤ) = termEntries (p + q + 1) by
                       congr 1; omega) i)) (1 : k))))) := by
-  obtain ⟨b, rfl⟩ : ∃ b : ℕ, q = -(b : ℤ) := ⟨(-q).toNat, by omega⟩
-  obtain ⟨A, rfl⟩ : ∃ A : ℕ, p = (A : ℤ) := ⟨p.toNat, by omega⟩
-  have hAb : A + 1 = b := by omega
-  have eqfree : ∀ {a d : ℕ} (h : a = d) (cc : Fin a → H) (rr : k),
-      (eqToHom (show Rep.ofMulAction k H (Fin a → H)
-            = Rep.ofMulAction k H (Fin d → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
-        = MonoidAlgebra.single (fun i => cc (finCongr h.symm i)) rr := by
-    intro a d h cc rr; subst h; simp
-  rw [phiPlusMinus_cast k H (((A : ℤ) + (-(b : ℤ) + 1)).toNat) ((-(-(b : ℤ) + 1)).toNat)
-        ((A : ℤ) + (-(b : ℤ) + 1)).toNat (((-(-(b : ℤ) + 1)).toNat - 1) + 1)
-        (by omega) rfl (by omega)]
-  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (-(b : ℤ) + 1)) (b := (-(b : ℤ)))
-      (a' := (-((((((-(-(b : ℤ) + 1)).toNat - 1) + 1 : ℕ)) : ℤ)))) (b' :=
-      (-((((((-(-(b : ℤ) + 1)).toNat - 1) + 2 : ℕ)) : ℤ))))
-      (by omega) (by omega)]
-  rw [termIso_eqToIso k ((A : ℤ) + -(b : ℤ) + 1) (((((A : ℤ) + (-(b : ℤ) + 1)).toNat : ℕ)) : ℤ)
+  -- `hp` is part of the `port-source` statement but implied by `hc`, `hb`; reference it so the
+  -- unused-variables linter is satisfied without renaming the binder (a statement-text change).
+  have _ := hp
+  simp only [reindexDiag, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  rw [eqToHom_termIso_inv_single_smul (a := p + q + 1) (b := p + (q + 1)) (by ring),
+    eqToHom_termIso_inv_single_smul (a := p + (q + 1)) (b := ((p + (q + 1)).toNat : ℤ)) (by omega),
+    phiPlusMinus_hom_termIso_inv_single, phiPlusMinus_hom_termIso_inv_single]
+  simp only [map_sum, tensorHom_apply_tmul, Rep.id_apply,
+    eqToHom_termIso_inv_single_smul (a := ((p + (q + 1)).toNat : ℤ) + ((-(q + 1)).toNat : ℤ))
+      (b := p) (by omega),
+    eqToHom_termIso_inv_single_smul (a := -((-(q + 1)).toNat : ℤ)) (b := q + 1) (by omega),
+    d_termIso_inv_single_of_eq_negSucc (a := q + 1) (b := q) ((-(q + 1)).toNat - 1 + 1) (by omega)
+      (by rw [Int.negSucc_eq]; omega) (by rw [Int.negSucc_eq]; omega),
+    d_termIso_inv_single_of_eq_negSucc (a := -(((-(q + 1)).toNat - 1 + 1 : ℕ) : ℤ))
+      (b := -(((-(q + 1)).toNat - 1 + 2 : ℕ) : ℤ)) ((-(q + 1)).toNat - 1 + 1) (by omega)
+      (by rw [Int.negSucc_eq]; omega) (by rw [Int.negSucc_eq]; omega),
+    eqToHom_termIso_inv_single_smul
+      (a := (((p + (q + 1)).toNat : ℕ) : ℤ) + ((((-(q + 1)).toNat - 1) + 1 : ℕ) : ℤ)) (b := p)
+      (by omega),
+    eqToHom_termIso_inv_single_smul (a := -((((-(q + 1)).toNat - 1) + 2 : ℕ) : ℤ)) (b := q)
       (by omega)]
-  simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, ← Rep.comp_apply, Category.assoc]
-  simp only [Category.id_comp, eqToHom_trans_assoc, eqToHom_refl]
-  rw [← Rep.comp_apply]
-  simp only [tensorHom_eqToHom_eqToHom]
-  rw [← Rep.comp_apply]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp]
-  rw [Rep.comp_apply]
-  rw [eqfree (by congr 1; omega)]
-  rw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]; erw [Rep.comp_apply]
-  rw [← Rep.comp_apply, ← Rep.comp_apply, ← Rep.comp_apply]
-  congr 1
-  congr 1
-  congr 1
-  simp only [MonoidalCategory.tensorHom_def,
-    MonoidalCategory.whiskerLeft_comp,
-    MonoidalCategory.whiskerLeft_eqToHom,
-    MonoidalCategory.id_whiskerRight,
-    eqToHom_trans_assoc,
-    Category.id_comp]
-  have wgenL : ∀ {W V : Rep k H} (f : W ⟶ V) (Z Z' : Rep k H) (h : Z = Z'),
-      MonoidalCategory.whiskerLeft Z f
-        = eqToHom (by rw [h]) ≫ MonoidalCategory.whiskerLeft Z' f ≫ eqToHom (by rw [h]) := by
-    intro W V f Z Z' h; subst h; simp
-  rw [wgenL _ ((X).X (A : ℤ)) ((X).X ((((A : ℤ) + (-(b : ℤ) + 1)).toNat : ℤ)
-        + ((((-(-(b : ℤ) + 1)).toNat - 1) + 1 : ℕ) : ℤ))) (by congr 1; omega)]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp]
+  refine Fintype.sum_equiv (Equiv.arrowCongr (finCongr (by omega)) (Equiv.refl H)) _ _
+    (fun τ => congr_arg₂ (· ⊗ₜ[k] ·) ?_
+      (Finset.sum_congr rfl fun pos _ => Finset.sum_congr rfl fun σ _ => ?_))
+  all_goals refine congrArg _ (congr_arg₂ MonoidAlgebra.single (funext fun j => ?_) rfl)
+  · simp only [plusMinusFront, finCongr_apply, Fin.cast_cast]
+    refine (append_cast_right_apply (by omega) _ τ _ (fun y => ?_) _ _
+      (by simp only [Fin.val_cast])).symm
+    simp only [Equiv.arrowCongr_apply, Function.comp_apply, Equiv.refl_apply, finCongr_symm,
+      finCongr_apply]
+  · simp only [Function.comp_apply, finCongr_apply, Fin.cast_cast]
+    refine congrArg (fun g => Fin.insertNth (α := fun _ => H) pos σ g _) (funext fun y => ?_)
+    simp only [plusMinusBack, Equiv.arrowCongr_apply, Equiv.refl_apply, Function.comp_apply,
+      finCongr_symm, finCongr_apply, Fin.cast_cast]
+    exact congrArg τ (Fin.ext (by simp only [Fin.val_rev, Fin.val_cast]; omega))
 
 /-- **RHS family 2 codomain identification** (`cup:tate`, interior `q ≤ -2`).
 

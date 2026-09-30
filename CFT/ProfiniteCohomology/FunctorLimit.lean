@@ -173,6 +173,7 @@ theorem grpTrans_proj_apply ⦃i j : S.I⦄ (h : i ≤ j) (g : G) :
 (for `i ≤ j`): the same underlying linear map as `modTrans h`, which is
 `G`-equivariant because `φⱼ` factors `φᵢ` through `Gⱼ ↠ Gᵢ`. -/
 -- blueprint.tex profinite-cohom:functor-limit (Aᵢ inflated along φᵢ)
+@[implicit_reducible]
 noncomputable def inflTrans ⦃i j : S.I⦄ (h : i ≤ j) :
     Rep.res (S.proj i).toMonoidHom (S.mod i) ⟶ Rep.res (S.proj j).toMonoidHom (S.mod j) :=
   Rep.ofHom <| LinearMap.intertwiningMap_of_isIntertwiningMap _ _

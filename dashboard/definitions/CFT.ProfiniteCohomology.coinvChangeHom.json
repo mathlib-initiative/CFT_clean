@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coinvChangeHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "what-if: allow `coinvChangeHom` to unfold at .implicit (equivalent to tagging it `@[implicit_reducible]`)",
+   "outcome": "no effect: coinvChangeHom_dNext and coinvChangeHom_map_comp fail(s) at exactly the same application node with the definition allowed as without it, so the definition is not load-bearing there (the failing node is the `erw [coinvChangeHom_mk]` / `erw [coinvTensorObj_map_mk]` step, where the goal's `Coinvariants.mk` is indexed by `((curriedTensor (Rep k S)).obj A).obj X).ρ` and the lemma's by `A.ρ.tprod X.ρ`)",
+   "evidence": "scratch probe .lake/probe/Probe.lean (seamcheck.py's `strict` checker, run on the stored proof terms with an explicit allow-list): the .implicit re-check with the 7 CFT definitions of the finalize's traces allowed to unfold reports the identical ARG failure for coinvChangeHom_dNext and coinvChangeHom_map_comp (probe.rows `[none]` vs `[ours]` lines); seamcheck (.lake/seams.json, 2026-09-30) marks the rows `captured: false`, i.e. its raw default-transparency trace, not a load-bearing set."
+  }
+ ],
+ "reason": "Not a transparent wrapper: a `Representation.Coinvariants.lift` carrying a well-definedness proof (S₁-invariance), so tagging is not licensed. Its API is the generator formula `coinvChangeHom_mk` (proved from the equation lemma + `Coinvariants.lift_mk`), which every consumer uses instead of unfolding. The recorded rows that mention it are Mathlib-side seams (see the per-theorem annotations in dashboard/annotations.json).",
+ "task": "port-slab-02-fix-1",
+ "date": "2026-09-30"
+}

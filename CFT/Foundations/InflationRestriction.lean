@@ -1112,6 +1112,25 @@ theorem transgression_apply (A : Rep k G) (H : Subgroup G) [H.Normal]
         (exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
           (transgressionSection_one H) ξ).choose_spec.choose_spec.2.2 := rfl
 
+/-- **Choice-free characterisation of the transgression.** For *any* section `s` of the
+quotient map and *any* transgression datum `(x, y₀, hrel)` representing `ξ`, the
+transgression of `ξ` is the raw transgression of that datum — no reference to the datum
+chosen inside the definition.  This is the form downstream consumers should use: it hides
+the `Exists.choose` of `transgression` completely (its well-definedness is exactly
+`rawTransgression_repr_indep`), where `transgression_apply` above still exposes it. -/
+theorem transgression_eq_of_datum (A : Rep k G) (H : Subgroup G) [H.Normal]
+    (ξ : (conjQuotientRepresentation A H 1).invariants)
+    (s : G ⧸ H → G) (hs : ∀ γ, mk' H (s γ) = γ)
+    (x : cocycles₁ (Rep.res H.subtype A)) (y₀ : G ⧸ H → A.V)
+    (hcohom : H1π (Rep.res H.subtype A) x = ξ.val)
+    (hrel : DefiningRelation s x y₀) :
+    transgression A H ξ = rawTransgression s hs x y₀ hrel := by
+  have hval := (exists_transgression_datum (transgressionSection H)
+    (transgressionSection_spec H) (transgressionSection_one H) ξ).choose_spec.choose_spec.1
+  rw [transgression_apply]
+  exact rawTransgression_repr_indep _ (transgressionSection_spec H) _ _ s hs x y₀
+    (hval.trans hcohom.symm) _ hrel
+
 end Transgression
 
 /-! ## Exactness at `H²(G/H, Aᴴ)`: `im(tg) = ker(inf₂)`
@@ -2189,6 +2208,7 @@ around the term `Hⁿ(G, A)` of the degree-`n` five-term inflation–restriction
 sequence. The first map is `CFT.Foundations.inf … n`, the second is
 `resToInvariantsHigher` (corestriction of `resⁿ` into the `G/H`-invariants). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — degree-n inf/res complex
+@[implicit_reducible]
 noncomputable def infResComplexHigher (n : ℕ) (hn : 1 ≤ n)
     (hvanish : ∀ i, 1 ≤ i → i ≤ n - 1 →
       CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i)) :

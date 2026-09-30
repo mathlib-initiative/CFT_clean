@@ -352,6 +352,24 @@ noncomputable def coeffTraceLin :
       invariants (A.ρ.comp W.subtype) :=
   (coeffTraceLinAux (A := A) (H := H) (W := W)).codRestrict _ coeffTraceLinAux_mem
 
+omit [Finite (W ⧸ H.subgroupOf W)] in
+/-- Conjugation by `h ∈ H`, `w ↦ h⁻¹ w h` (an automorphism of `W` since `W ⊴ G`), preserves
+`H ∩ W` and hence **permutes the cosets** `W ⧸ (H ∩ W)`. -/
+-- blueprint.tex foundations:res-sylow (equivariance of the coefficient trace: reindexing)
+def conjCosetPerm (h : H) : (W ⧸ H.subgroupOf W) ≃ (W ⧸ H.subgroupOf W) :=
+  Quotient.congr (MulAut.conjNormal (H.subtype h)⁻¹).toEquiv fun x y => by
+    rw [QuotientGroup.leftRel_apply, QuotientGroup.leftRel_apply, MulEquiv.toEquiv_eq_coe,
+      MulEquiv.coe_toEquiv, ← map_inv, ← map_mul, Subgroup.mem_subgroupOf,
+      Subgroup.mem_subgroupOf, MulAut.conjNormal_apply, inv_inv, Subgroup.coe_subtype,
+      Subgroup.mul_mem_cancel_right H h.2, Subgroup.mul_mem_cancel_left H (H.inv_mem h.2)]
+
+omit [Finite (W ⧸ H.subgroupOf W)] in
+/-- `conjCosetPerm h ⟦w⟧ = ⟦h⁻¹ w h⟧`. -/
+-- blueprint.tex foundations:res-sylow (equivariance of the coefficient trace: reindexing)
+theorem conjCosetPerm_mk (h : H) (w : W) :
+    conjCosetPerm h (w : W ⧸ H.subgroupOf W)
+      = ((MulAut.conjNormal (H.subtype h)⁻¹ w : W) : W ⧸ H.subgroupOf W) := rfl
+
 /-- The coefficient **trace** as a morphism of `H/(H∩W)`-representations
 `A^{H∩W} ⟶ A^W`. The `H/(H∩W)`-equivariance holds because conjugation by
 `h ∈ H` permutes the transversal `W/(H∩W)` (`W ⊴ G` gives `h⁻¹Wh = W`, and
@@ -360,11 +378,11 @@ noncomputable def coeffTraceLin :
 -- Transparent wrapper: `Rep.ofHom` of `coeffTraceLin`, the equivariance a `Prop` side goal.
 -- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
--- Length (> 40 lines, rule 6): the equivariance proof is long because it builds, inline, the
--- permutation of `W ⧸ (H ⊓ W)` induced by conjugation with `h ∈ H` (`φ`, `hHconj`, `hrel`, `e`).
--- That permutation is a general group-theoretic lemma (independent of `A`) and is the extraction
--- candidate (follow-up port-profinitecohomology-l05-2-1). Strategy is the standard one
--- (reindex the transversal sum); not circular.
+-- Length (> 40 lines, rule 6): the equivariance proof reindexes the transversal sum by the
+-- conjugation permutation of `W ⧸ (H ⊓ W)`; that permutation, formerly built inline, is extracted
+-- as `conjCosetPerm` (task port-profinitecohomology-l05-2-1). What remains (expanding the trace on
+-- both sides, the `H ∩ W`-factor fixing `a`) is specific to this map. Standard strategy; not
+-- circular.
 noncomputable def coeffTraceRes :
     Rep.quotientToInvariants (Rep.res H.subtype A) (W.subgroupOf H) ⟶
       Rep.res (restrictionQuotientMap H W) (Rep.quotientToInvariants A W) :=
@@ -401,30 +419,12 @@ noncomputable def coeffTraceRes :
       map_sum]
     -- Goal: `∑_w A.ρ w.out (A.ρ h a) = ∑_w A.ρ h (A.ρ w.out a)`, i.e.
     -- `∑_w A.ρ (w.out * h) a = ∑_w A.ρ (h * w.out) a`.
-    -- Conjugation by `h` permutes `W/(H∩W)`; build that permutation.
-    -- The conjugation automorphism `x ↦ h⁻¹ x h` of `W` (valid since `W ⊴ G`).
+    -- Conjugation by `h` permutes `W/(H∩W)` (`conjCosetPerm`): `⟦w⟧ ↦ ⟦h⁻¹ w h⟧`.
     set φ : W ≃* W := MulAut.conjNormal (H.subtype h)⁻¹ with hφ
-    -- `φ` and its inverse preserve `N = H ∩ W`, so they descend to `W/(H∩W)`.
     have hφmem : ∀ z : W, ((φ z : W) : G) = (H.subtype h)⁻¹ * (z : G) * (H.subtype h) := by
       intro z
       simp [hφ]
-    have hHconj : ∀ z : W, (z : G) ∈ H ↔ ((φ z : W) : G) ∈ H := by
-      intro z
-      rw [hφmem]
-      constructor
-      · intro hz
-        exact H.mul_mem (H.mul_mem (H.inv_mem h.2) hz) h.2
-      · intro hz
-        have : (H.subtype h) * ((H.subtype h)⁻¹ * (z : G) * (H.subtype h)) * (H.subtype h)⁻¹
-            ∈ H := H.mul_mem (H.mul_mem h.2 hz) (H.inv_mem h.2)
-        simpa [mul_assoc] using this
-    -- The conjugation permutation of `W ⧸ N`.
-    have hrel : ∀ x y : W, (QuotientGroup.leftRel (H.subgroupOf W)) x y ↔
-        (QuotientGroup.leftRel (H.subgroupOf W)) (φ x) (φ y) := by
-      intro x y
-      rw [QuotientGroup.leftRel_apply, QuotientGroup.leftRel_apply, ← map_inv, ← map_mul]
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, ← hHconj]
-    let e : (W ⧸ H.subgroupOf W) ≃ (W ⧸ H.subgroupOf W) := Quotient.congr φ.toEquiv hrel
+    let e : (W ⧸ H.subgroupOf W) ≃ (W ⧸ H.subgroupOf W) := conjCosetPerm h
     -- Reindex the RHS sum by the conjugation permutation `e`.
     refine Fintype.sum_bijective e e.bijective
       (fun w => A.ρ ((Quotient.out w : W) : G) (A.ρ (H.subtype h) (a : A)))
@@ -432,8 +432,8 @@ noncomputable def coeffTraceRes :
       (fun w => ?_)
     -- `e w = ⟦h⁻¹ w.out h⟧`, so `(e w).out = (h⁻¹ w.out h) * c` with `c ∈ N`.
     have hew : e w = QuotientGroup.mk (φ (Quotient.out w)) := by
-      conv_lhs => rw [← Quotient.out_eq w]
-      rfl
+      conv_lhs => rw [← QuotientGroup.out_eq' w]
+      exact conjCosetPerm_mk h _
     obtain ⟨c, hc⟩ := QuotientGroup.mk_out_eq_mul (H.subgroupOf W) (φ (Quotient.out w))
     -- `c ∈ N` fixes `a` (as `a` is `(H∩W)`-invariant).
     have hcfix : A.ρ ((c : W) : G) (a : A) = (a : A) := by

@@ -4794,5 +4794,69 @@
    "Rep.quotientToInvariantsFunctor"
   ],
   "note": "Same seam as `layerInfResSESaX1CohMap_refl`: `Iso.inv_hom_id_assoc` must match the middle `layerInfResLeftIso` across the `(invSESa _ _).X₁` vs `Rep.quotientToInvariants` spelling, i.e. through Mathlib's `Rep.quotientToInvariantsFunctor` (without the flag: `unsolved goals`)."
+ },
+ "CFT.Cup.TateComparison::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsStandardIso_hom_f": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unop",
+   "ChainComplex.linearYonedaObj",
+   "groupCohomology.inhomogeneousCochainsIso",
+   "HomologicalComplex.comp",
+   "CategoryTheory.linearYoneda"
+  ],
+  "note": "Only Mathlib definitions are load-bearing: the component isos of `linearYonedaBarStandardIso` are `Linear.homCongr` maps on `↧(eval.obj barComplex ⟶ A)`, which is only default-defeq to Mathlib's `((Rep.barComplex k G).linearYonedaObj k A).X i` (`ChainComplex.linearYonedaObj` / `CategoryTheory.linearYoneda` / `HomologicalComplex.unop`), so the definition body itself is ill-typed at `.implicit`. Our own wrappers (`linearYonedaBarStandardIso`, `inhomogeneousCochainsStandardIso`) are tagged `@[implicit_reducible]` in this contribution and no longer appear in the seamcheck residual. Removal TRIED (task port-cup-l03-1): deleting the marker gives `simp made no progress` with the note `The target expression is not type-correct under the implicit transparency level`. One `erw [Linear.homCongr_apply]` kept: `rw` fails (`Did not find an occurrence of the pattern (homCongr ?k ?f₁ ?f₂) ?f`); the other two rewrites and the trailing `erw [ModuleCat.hom_ofHom]` were demoted to `rw` (dashboard/tools/sweep_erw.py).",
+  "task": "port-cup-l03-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.TateComparison::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsStandardIso_hom_f_zero": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unop",
+   "Equiv.trans",
+   "ChainComplex.linearYonedaObj",
+   "groupCohomology.inhomogeneousCochainsIso",
+   "MulAction.toEndHom",
+   "MulEquiv.toMonoidHom",
+   "Representation.ofMulAction",
+   "classifyingSpaceUniversalCover",
+   "HomologicalComplex.comp",
+   "Rep.standardComplex",
+   "CategoryTheory.linearYoneda",
+   "MonoidAlgebra.mapDomainLinearMap",
+   "Action.ofMulAction",
+   "LinearEquiv.trans",
+   "Representation.linearize",
+   "TypeCat.endEquiv"
+  ],
+  "note": "Only Mathlib definitions are load-bearing: the component isos of `linearYonedaBarStandardIso` are `Linear.homCongr` maps on `↧(eval.obj barComplex ⟶ A)`, which is only default-defeq to Mathlib's `((Rep.barComplex k G).linearYonedaObj k A).X i` (`ChainComplex.linearYonedaObj` / `CategoryTheory.linearYoneda` / `HomologicalComplex.unop`), so the definition body itself is ill-typed at `.implicit`. Our own wrappers (`linearYonedaBarStandardIso`, `inhomogeneousCochainsStandardIso`) are tagged `@[implicit_reducible]` in this contribution and no longer appear in the seamcheck residual. Removal TRIED (task port-cup-l03-1): deleting the marker gives `simp made no progress` with the note `The target expression is not type-correct under the implicit transparency level`. One `erw [Linear.homCongr_apply]` kept: `rw` fails (`Did not find an occurrence of the pattern (homCongr ?k ?f₁ ?f₂) ?f`); the other three rewrites of the source's `erw` were demoted to `rw` (dashboard/tools/sweep_erw.py).",
+  "task": "port-cup-l03-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.TateComparison::backward.isDefEq.respectTransparency=false::linearYonedaBarStandardIso": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
+   "Rep.barComplex.isoStandardComplex"
+  ],
+  "note": "Definition-level marker (BUMP A.1 carry-over). The differential square rewrites `Linear.leftComp_apply`/`Linear.homCongr_apply` through the carrier `↧(eval.obj barComplex ⟶ A)`, only default-defeq to Mathlib's `(linearYonedaObj k A).X i`. Removal TRIED (task port-cup-l03-1): without the marker `rw`/`erw` fail with `Did not find an occurrence of the pattern (Linear.leftComp ?R ?Z ?f) ?g` (application type mismatch at `.implicit`). The `erw` is kept for the same reason (plain `rw [Linear.leftComp_apply]` fails with that message; splitting to `erw [Linear.leftComp_apply]; rw [Linear.homCongr_apply, …]` fails on `homCongr_apply` likewise).",
+  "task": "port-cup-l03-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ProfiniteCohomology.ContinuousCohomologyTransportInf::upstream::continuousInf_comp_continuousCohomologyTransport": {
+  "cause": "upstream",
+  "needs": [
+   "ContinuousMonoidHom.toContinuousMonoidHom",
+   "ContIntertwiningMap.comp",
+   "ContIntertwiningMap.restrict",
+   "ContinuousMonoidHom.comp",
+   "ContinuousLinearMap.id",
+   "ContinuousLinearMap.comp",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "Hidden seam with no CFT definition in its load-bearing set (same needs/cause as ContinuousCohomologyTransport::upstream::continuousCohomologyHomogeneousCochainsPull_square). Two sites: (1) the local `ht`, whose `rw [continuousCohomologyTransport, Functor.mapIso_hom, homologyFunctor_map, continuousCohomologyCochainsTransport]` closes by rfl through `homologyFunctor.mapIso` with implicit objects `res (contHom ψ.symm) (res (contHom ψ) B')` built from Mathlib's `ContinuousMonoidHom.toContinuousMonoidHom` coercion (not in the convention set) and `ContinuousMonoidHom.comp`; (2) the terminal `have h := DFunLike.congr_fun (congrArg TopRep.Hom.hom hcoeff) x; exact h`, where `h` (restrictions along `contHom φ`, `resSquareCoeff`) matches the goal (restrictions along `contHom φ.symm`, `continuousCohomologyResRoundTrip`) only through `ContIntertwiningMap.restrict/comp` and `ContinuousLinearMap.id/comp`. Tried `simpa only [TopRep.hom_comp] using h`: type mismatch remains (restrict along φ vs φ.symm plus round trip), as Mathlib has no `_apply` normal form bridging them. Nothing of ours to tag (`contHom` is an abbrev; `resSquareCoeff`, `continuousCohomologyResRoundTrip` already tagged by l01-2-1). Fix is upstream: reducible `ContinuousMulEquiv -> ContinuousMonoidHom` coercion or a `ContIntertwiningMap.restrict_comp`/`restrict_id` simp normal form.",
+  "task": "port-profinitecohomology-l02-1-2",
+  "date": "2026-10-01"
  }
 }

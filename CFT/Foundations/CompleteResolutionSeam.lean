@@ -224,4 +224,8 @@ noncomputable def completeStandardComplexConnectData :
   comp_d₀ := standardComplex_d_comp_completeSeam k H
   d₀_comp := completeSeam_comp_dual_d k H
 
+-- Transparent wrapper (a `ChainComplex.ConnectData` literal of the known seam `completeSeam`
+-- and its two vanishing proofs), so `completeStandardComplex` unfolds to known data.
+attribute [implicit_reducible] completeStandardComplexConnectData
+
 end CFT.Foundations

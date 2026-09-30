@@ -231,3 +231,18 @@ notes: |
   valid, sorry census PASS 5/7, full build 3558 jobs green, rule 1 OK, 0 warnings, statements
   preserved in 8 files, seams 41 theorems in 8 modules, hidden `ours` 0, declared `ours` 5, all
   verdicts complete).
+  Fifth `port/cft` merge (base `37a749297`): one content conflict, in
+  `dashboard/tools/seamcheck.py`.  `port/cft` had meanwhile moved the FAIL row from `logInfo` to
+  `SeamCheck.emit rows` (rows file, flushed per declaration, so a timed-out run keeps its prefix)
+  and added the `partial` / `timeout_s` fields; this branch had added the `SEAMCHECK-DONE`
+  completion sentinel.  Resolution keeps **both**: the FAIL row is emitted with
+  `SeamCheck.emit rows`, the sentinel is emitted the same way (`SeamCheck.emit rows
+  s!"SEAMCHECK-DONE\t{names.size}"`, not `logInfo`, since a `run_cmd`'s message log is released only
+  when the command ends), and `check_module` scans `row_text + out` for the sentinel rather than
+  `out` alone; the result dict keeps `completed` (this branch) next to `partial` / `timeout_s`
+  (`port/cft`).  `dashboard/annotations.json` and `scripts/port_gate_check.py` auto-merged.
+  Re-verified after the merge: sentinel sanity run on `RestrictedBarResolution` gives
+  `completed: true, checked: 0, partial: false`; full `lake build` green (3558 jobs);
+  `bash scripts/port-gate.sh` -> **GATE PASS** (.lake/gate-merge.log: 465 task files valid,
+  checker self-tests OK, sorry census PASS 4/6, rule 1 OK, 0 linter warnings, statements preserved
+  in 8 files, seams 41 theorems in 8 modules, hidden `ours` 0, declared `ours` 5).

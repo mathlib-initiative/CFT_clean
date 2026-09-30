@@ -164,7 +164,8 @@ theorem contCochainComplexMap_f_hom_val (M N : Rep.{u} k G) (f : M ⟶ N) (i : �
       = ((groupCohomology.cochainsMap (MonoidHom.id G) f).f i).hom e.val := rfl
 
 -- `respectTransparency false`: measured necessary — without it
--- `rw [contCochainInflation_comp_inclusion]` does not find `contCochainInflation ?U ≫ contCochainInclusion _` (the goal carries the
+-- `rw [contCochainInflation_comp_inclusion]` does not find
+-- `contCochainInflation ?U ≫ contCochainInclusion _` (the goal carries the
 -- `OpenNormalSubgroup → OpenSubgroup → Subgroup` coercion chain `↑U.toOpenSubgroup`); only
 -- Mathlib definitions unfold (annotated `upstream`). Length (≈40 lines): two degreewise-`rfl`
 -- compatibilities and a mono cancellation around the ambient square

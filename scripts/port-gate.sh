@@ -15,6 +15,11 @@ echo "== port gate: ${#CHANGED[@]} changed Lean file(s) vs $(git rev-parse --sho
 echo "== task files (schema, priorities, deps, cycles — what tend's post-merge validation checks)"
 python3 scripts/port_gate_check.py tasks || exit 1
 
+echo "== checker self-tests (the seam checker decides rules 2-4; a broken checker is a silent pass)"
+python3 dashboard/tools/test_seamcheck_markers.py || exit 1
+python3 scripts/test_port_gate_unmeasured.py || exit 1
+python3 scripts/test_port_gate_inherited.py || exit 1
+
 echo "== sorry census"
 python3 scripts/sorry_check.py --check || exit 1
 
@@ -39,7 +44,11 @@ NEWF=(); OLDF=(); for f in "${CHANGED[@]}"; do if git cat-file -e "$BASE:$f" 2>/
 [[ ${#OLDF[@]} -gt 0 ]] && { python3 scripts/port_gate_check.py sigdiff "$BASE" "${OLDF[@]}" || exit 1; }
 echo "== rules 2-4: seams (proof terms at .implicit transparency)"
 MODS=(); for f in "${CHANGED[@]}"; do m="${f%.lean}"; MODS+=("${m//\//.}"); done
-python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-2400}" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
+# Per-module budget. 1500 s was not enough for the largest modules (CFT.ProfiniteCohomology.Deflation:
+# ~45 min of checking), and a timed-out module used to be reported as 0 seams — a silent pass. The
+# budget is per module and modules run in parallel, so raising it costs wall clock only where needed;
+# `port_gate_check.py seams` now fails on a module it could not measure.
+python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
   || { echo "GATE FAIL: seamcheck did not run"; tail -5 .lake/port-seams.log; exit 1; }
 python3 scripts/port_gate_check.py seams .lake/port-seams.json "${CHANGED[@]}" || exit 1
 echo "GATE PASS"

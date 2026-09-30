@@ -121,11 +121,33 @@ def minimise (e : Expr) (s0 : NameSet) : MetaM (Option (List Name)) := do
     if (← run e .implicit none s' (units := 200000)).isNone then s := s'
   return some s.toList
 
+/-- Where the result rows go.  NOT `logInfo`, and not `IO.getStdout`: inside a `run_cmd` both the
+message log and the standard streams are isolated by the command elaborator and released only when
+the whole command has finished (measured 2026-09-30: a `run_cmd` that writes `IO.getStdout` and then
+sleeps 12 s shows the line after 12 s; a write to a real file handle shows it at once).  So a
+driver-side timeout on a large module threw away every row already computed: on
+`CFT.ProfiniteCohomology.Deflation` (6829 lines, ~45 min) the gate's 1500 s run produced ZERO rows,
+and the gate then reported `hidden ours 0` -- a timeout was silently a pass.
+
+With `SEAMCHECK_ROWS=<path>` in the environment the rows are written to that file, one per
+declaration, flushed, so a timed-out run still yields the prefix it managed to check and
+`check_module` reports it as a PARTIAL measurement.  Without the variable the rows go to the
+(isolated) stdout as before, which keeps the generated script usable by hand. -/
+def openRows : IO IO.FS.Stream := do
+  match ← IO.getEnv "SEAMCHECK_ROWS" with
+  | some p => return IO.FS.Stream.ofHandle (← IO.FS.Handle.mk p IO.FS.Mode.write)
+  | none => IO.getStdout
+
+def emit (rows : IO.FS.Stream) (s : String) : IO Unit := do
+  rows.putStrLn s
+  rows.flush
+
 end SeamCheck
 
 def SeamCheck.assume : NameSet := ([@@ASSUME@@] : List Name).foldl (fun s n => s.insert n) {}
 
 run_cmd Lean.Elab.Command.liftTermElabM do
+  let rows ← SeamCheck.openRows
   let env ← getEnv
   let some idx := env.getModuleIdx? `@@MODULE@@ | throwError "module not found: @@MODULE@@"
   let names := env.header.moduleData[idx]!.constNames
@@ -144,10 +166,10 @@ run_cmd Lean.Elab.Command.liftTermElabM do
     let t1 ← IO.monoMsNow
     let clean := fun (x : String) => ((x.replace "\n" " ").replace "\t" " ")
     match failMsg? with
-    | none => logInfo m!"SEAMCHECK\t{n}\t{kind}\tOK\t{t1 - t0}"
+    | none => SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tOK\t{t1 - t0}"
     | some msg =>
       if (msg.splitOn "(deterministic) timeout").length > 1 then
-        logInfo m!"SEAMCHECK\t{n}\t{kind}\tHB-TIMEOUT\t{t1 - t0}"
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tHB-TIMEOUT\t{t1 - t0}"
       else
         let ref ← IO.mkRef ({} : NameSet)
         let dflt ← SeamCheck.run v .default (some ref)
@@ -159,7 +181,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
             let e2 ← SeamCheck.run v .implicit none s0
             pure (toString ((clean (e2.getD msg)).take 300))
           else pure (toString ((clean msg).take 200))
-        logInfo m!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}"
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}"
 '''
 
 DECL_RE = re.compile(
@@ -278,18 +300,36 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
     script.write_text(LEAN_TEMPLATE.replace("@@MODULE@@", module).replace("@@ASSUME@@", assume), encoding="utf-8")
     env = dict(os.environ)
     env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
+    # The rows go to a real file, flushed per declaration: a `run_cmd`'s stdout and message log are
+    # isolated until the command ends, so a timeout used to discard the whole measurement.
+    # pid in the name: two seamcheck runs in the same worktree (a worker's background run and the
+    # gate, say) must not truncate each other's rows.
+    rows_file = script_dir / f"{module}.{os.getpid()}.rows"
+    rows_file.unlink(missing_ok=True)
+    env["SEAMCHECK_ROWS"] = str(rows_file)
     timed_out = False
     try:
         r = subprocess.run(["lake", "env", "lean", str(script)], cwd=repo, capture_output=True, text=True,
                            timeout=timeout, env=env)
         out = r.stdout + r.stderr
     except subprocess.TimeoutExpired as e:
-        out = (e.stdout or "") if isinstance(e.stdout, str) else ""
+        # `subprocess.run` attaches the output read so far to the exception, but as BYTES even in
+        # text mode (CPython `Popen._communicate`), so an `isinstance(..., str)` test would throw it
+        # away; the rows file below is the reliable partial record either way.
+        raw = e.stdout
+        if isinstance(raw, (bytes, bytearray)):
+            raw = raw.decode("utf-8", "replace")
+        out = raw or ""
         timed_out = True
     rows = []
-    for line in out.split("\n"):
+    seen_rows = set()
+    row_text = rows_file.read_text(encoding="utf-8", errors="replace") if rows_file.exists() else ""
+    for line in (row_text + "\n" + out).split("\n"):
         if not line.startswith("SEAMCHECK\t"):
             continue
+        if line in seen_rows:     # the rows file wins; a hand-run script may also echo them on stdout
+            continue
+        seen_rows.add(line)
         f = line.split("\t")
         row = {"name": f[1], "kind": f[2], "status": f[3], "ms": int(f[4]) if f[4].isdigit() else -1}
         if row["status"] == "FAIL":
@@ -316,6 +356,9 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
     consts = Counter(c for r in fails for c in r["needs"])
     return {
         "module": module, "lines": nlines, "timed_out": timed_out, "script_errors": script_errors[:3],
+        # a timed-out run that still produced rows measured a PREFIX of the module: the rows are
+        # trustworthy, the absence of a row is not (consumers must not read "0 hidden" off it).
+        "partial": timed_out and bool(rows), "timeout_s": timeout,
         "checked": len(rows), "ok": sum(1 for r in rows if r["status"] == "OK"), "fail": len(fails), "hb_timeout": len(timeouts),
         "fail_declared": sum(1 for r in fails if r["declared"]), "fail_hidden": sum(1 for r in fails if not r["declared"]),
         # hidden seams whose proof merely uses `change`/`erw` — what the old disjunction counted as declared
@@ -364,7 +407,7 @@ def main() -> None:
             r = fut.result()
             results.append(r)
             print(f"{r['module']:62} checked={r['checked']:4} FAIL={r['fail']:4} hidden={r['fail_hidden']:4} declared={r['fail_declared']:3} "
-                  f"ms={r['check_ms_total']:7}{' TIMEOUT' if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}",
+                  f"ms={r['check_ms_total']:7}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}",
                   file=sys.stderr, flush=True)
     results.sort(key=lambda r: r["module"])
     T = lambda k: sum(r[k] for r in results)
@@ -382,6 +425,8 @@ def main() -> None:
         "fail_rate": round(T("fail") / max(T("ok") + T("fail"), 1), 4), "not_captured": T("not_captured"),
         "hidden_per_100_lines": round(100 * T("fail_hidden") / max(lines, 1), 3) if lines else None,
         "check_ms_total": T("check_ms_total"), "timed_out": sum(r["timed_out"] for r in results),
+        "partial": sum(r["partial"] for r in results),   # timed out but measured a prefix
+        "unmeasured_modules": sorted(r["module"] for r in results if r["timed_out"] or r["script_errors"]),
         "script_errors": sum(1 for r in results if r["script_errors"]),
         "top_unfolded_consts": consts.most_common(30),
     }

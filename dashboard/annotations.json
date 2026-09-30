@@ -4637,5 +4637,67 @@
   "note": "Degree-0 `G/H`-equivariance of `H⁰(H, -) ≅ (-)ᴴ`. The `ours` part of this seam is gone: `CFT.Foundations.shiftUpShortComplex`, `CFT.Foundations.shiftUpFunctor` and `CFT.Foundations.conjEndo` are now all `@[implicit_reducible]` (dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpFunctor,conjEndo}.json, verdict `tagged`), and seamcheck's minimised load-bearing set for this theorem contains only Mathlib constants (.lake/seams-a.json, task port-profinitecohomology-l01-2-2-1). Its marker was DELETED in that task (the proof elaborates without it) — tagging `CFT.Foundations.conjEndo` `@[implicit_reducible]` was exactly the fix. The residual constants are Mathlib's residual-action plumbing (`Representation.ofQuotient` through `Con.lift`/`Quotient.liftOn'`, `LinearMap.restrict`-family, `groupCohomology.shortComplexH0`). Nothing for us to fix at a definition.",
   "task": "port-profinitecohomology-l01-2-2-1",
   "date": "2026-09-30"
+ },
+ "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.down",
+   "ComplexShape.down'",
+   "ComplexShape.up",
+   "ComplexShape.up'",
+   "HMul.hMul",
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.op",
+   "HomologicalComplex.reshape",
+   "LinearMap.mk₂",
+   "LinearMap.ofClass",
+   "LinearMap.toAddMonoidHom",
+   "Representation.Coinvariants.instAddCommGroup._aux_8",
+   "Representation.ind",
+   "inhomogeneousCochains.d"
+  ],
+  "note": "Re-measured minimised (`captured: min`) in review round 3 after tagging the wrapper `completeStandardHomComplexMap` (CompleteResolutionTateBridge.lean; verdict `tagged`) and after port/cft's tags on `completeStandardHomComplex`/`dualStandardComplexHomComplex` (port-profinitecohomology-l02-5): **no CFT definition is load-bearing any more** — the list above is Mathlib-only (`Rep.coind`/`Representation.IntertwiningMap`/`MonoidalClosed`/`groupHomology` machinery).  Unlike the round-2 record of this repository, this list is not truncated: the merged `seamcheck.py` no longer slices `needs` to 12 entries, and the seam was minimised successfully. Source of the measurement: .lake/p15r3-csi2.json.",
+  "reason": "declared seam with an upstream cause: after the wrapper tags of this contribution nothing of ours needs to unfold; the `set_option` stays because the proof still needs Mathlib definitions unfolded, and there is nothing left for us to fix.",
+  "task": "port-foundations-p15-payload",
+  "date": "2026-10-01",
+  "minimised": true
+ },
+ "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.CompleteResolution.homologyIsoOp",
+   "CFT.Foundations.CompleteResolution.homotopyEquiv",
+   "CFT.Foundations.completeStandardHomComplexIsoGroupHomology",
+   "CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution"
+  ],
+  "note": "The sorry-discharged residual (the > 200-line proof flagged for review).  IMPORTANT: this row is NOT minimised -- seamcheck's minimisation template exhausts its `maxHeartbeats` on this proof term, so the four definitions above are the `.default` over-approximation of the load-bearing set (a superset, not a truncation), and no per-definition verdict is owed yet under rule 3 (`scripts/port_gate_check.py:353` skips rows with `captured: false`).  Per-definition assessment, read off the bodies (do NOT treat this list as 'four wrappers' -- the round-3 wording of this note said that and it was wrong): (1) `completeStandardHomComplexIsoGroupHomology` (CompleteStandardHomologyIsoGroupHomology.lean:74-78) is an iso composite of known isos (`(homologyFunctor _ _ (-2)).mapIso (tateComplexStandardHomIso M)).symm ≪≫ tateCohomologyIsoGroupHomology M (-2) 1 _`) -- a tag candidate, untagged and unmeasured here; (2) `CompleteResolution.homologyIsoOp` (CompleteResolutionUniqueness.lean:146) is thin -- `(G.mapHomotopyEquiv (P.homotopyEquiv Q).op).toHomologyIso n` -- but it is thin *over* `CompleteResolution.homotopyEquiv`, so tagging it would expose that definition's choice content at `.implicit`; not proposed as a tag; (3) **`CompleteResolution.homotopyEquiv` (CompleteResolutionUniqueness.lean:87-100) must NOT be tagged**: its body is `let f := (P.lift Q (𝟙 _)).choose; let g := (Q.lift P (𝟙 _)).choose; { hom := f, inv := g, homotopyHomInvId := (P.liftHomotopy …).some, … }` -- a `.choose`/`.some` selection of comparison maps and homotopies, i.e. the same shape the `barCmpDown`/`barCmpFamily`/`barCmpLift` verdict files refuse to tag; (4) `completeStandardRestrictedPosResolution` (HomologyRestrictionShapiroStandardResolution.lean:81-83, namespace CFT.ProfiniteCohomology) is the one-application functor image `(Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.standardResolution k G)` -- shape of a wrapper, but unassessed as a tag (never measured load-bearing).  Measurement source: .lake/p15r3-csi2.json (review round 3, where the declaring `set_option` is detected after the rule-7 length comment was moved above the option block).  The gate skips this row; it is recorded for the reviewer and handed to task port-foundations-p15-seamtags for re-minimisation.",
+  "reason": "declared seam, construction cause, verdicts NOT yet owed: the row is a non-minimised `.default` over-approximation, so rule 3's per-definition verdict check does not run on it and none of the four definitions above currently has a file under dashboard/definitions/ (this sentence replaces the round-3 claim that 'each carries a verdict', which was false for all four).  The verdicts get assigned when the row minimises: task port-foundations-p15-seamtags owns the item (re-run seamcheck on this theorem with a raised minimisation heartbeat budget, then record one verdict per definition of the minimised set, with `CompleteResolution.homotopyEquiv` pre-judged non-taggable -- see `note`).  The `set_option` cannot be dropped here in any case: the residual is the sorry-discharged assembly proof and the defeq it relies on lives in the complete-standard/Tate iso composites it names.",
+  "task": "port-foundations-p15-payload",
+  "date": "2026-10-01",
+  "minimised": false
+ },
+ "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::crossResolutionBridge_homologyIsoNeg_bridge": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.crossConnectMap"
+  ],
+  "note": "Re-measured minimised in review round 3 (.lake/p15r3-csi2.json): exactly one CFT definition is load-bearing, the `ConnectData.map` wrapper `crossConnectMap`.  Its tag is measured working but its defining module CompleteStandardHomCrossConnectData.lean carries a pre-existing file-level `attribute [local instance] Fintype.ofFinite` (rule 1, reproduced in the verdict file), so it is `deferred` to task port-foundations-p15-seamtags.  `completeStandardHomComplex` left this set when port-profinitecohomology-l02-5 tagged it.",
+  "reason": "declared seam: one CFT wrapper unfolds; the fix is a tag whose defining module needs a rule-1 repair first (verdict `deferred` with the reproduced blocker).",
+  "task": "port-foundations-p15-payload",
+  "date": "2026-10-01",
+  "minimised": true
+ },
+ "CFT.Foundations.GroupHomologyIsoChangeOfResolution::backward.isDefEq.respectTransparency=false::groupHomologyIso_inv_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "groupHomology",
+   "HomologicalComplex.single"
+  ],
+  "note": "Measured (minimised, `captured: true`, .lake/port-seams.json review round 4 — exactly these three constants; the six-entry list carried here in round 3 was the wider pre-minimisation `.default` set and is superseded): NO CFT definition is load-bearing — `resolutionToBar`, the only candidate, is `@[implicit_reducible]` in this module (dashboard/definitions/CFT.Foundations.resolutionToBar.json), and what is left is Mathlib's `ProjectiveResolution.lift`/`mapHomologicalComplex`/`barResolution` machinery.  Flag width: `port-source` declares the narrower `backward.isDefEq.respectTransparency.types false`; measured here, the `.types` variant fails this proof with `unsolved goals` at the two `simp` steps of `comm`/`hlift`, because CFT_clean's cleaned `ShapiroGlueHomology` states its input lemma with different `Fintype`/`DecidableEq` binders — the reason is recorded in the file above the flag.",
+  "reason": "declared seam with an upstream cause: the residual load-bearing set is Mathlib-only, so there is nothing of ours left to fix; the flag stays and is declared.",
+  "task": "port-foundations-p15-payload",
+  "date": "2026-10-01",
+  "minimised": true
  }
 }

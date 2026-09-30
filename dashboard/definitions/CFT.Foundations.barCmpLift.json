@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.barCmpLift",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "definition": "CFT.Foundations.barCmpLift",
+   "fix": "`@[implicit_reducible]` on the definition (transparent-wrapper route)",
+   "outcome": "rejected on inspection: `barCmpLift` is not a transparent wrapper but a tactic-built `ChainComplex.ofHom` over the explicit `barCmpFamily` with a downward `liftStepDown` recursion, so tagging it would expose a recursor-driven body at `.implicit` transparency instead of an API surface; the API route (`barCmpLift_f_zero/_f_one/_f_negOne` read-off lemmas) already exists and this proof needs the *seam* component `barCmpLiftNeg 0`, whose read-off lemma is the statement being proved",
+   "evidence": "CFT/Foundations/SubtypeBarComparison.lean:325-340 (`refine ChainComplex.ofHom … (barCmpFamily H) ?_` under `classical`)"
+  }
+ ],
+ "reason": "rejected on inspection: `barCmpLift` is not a transparent wrapper but a tactic-built `ChainComplex.ofHom` over the explicit `barCmpFamily` with a downward `liftStepDown` recursion, so tagging it would expose a recursor-driven body at `.implicit` transparency instead of an API surface; the API route (`barCmpLift_f_zero/_f_one/_f_negOne` read-off lemmas) already exists and this proof needs the *seam* component `barCmpLiftNeg 0`, whose read-off lemma is the statement being proved",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-09-30"
+}

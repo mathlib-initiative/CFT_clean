@@ -1231,3 +1231,11 @@ theorem completeStandardHomComplexMap_homologyMap_naturality_inv {B C : Rep k H}
 end Assembly
 
 end CFT.Foundations
+
+-- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency tag
+-- for the transparent wrapper `completeStandardHomComplexMap` (the `NatTrans.mapHomologicalComplex`
+-- image of `(linearYoneda k (Rep k H)).map f`, applied at the known complex
+-- `(completeStandardResolution k H).complex.op`).  Written as a separate `attribute` command so the
+-- declaration signature stays byte-identical (rule 5).  Verdict:
+-- dashboard/definitions/CFT.Foundations.completeStandardHomComplexMap.json.
+attribute [implicit_reducible] CFT.Foundations.completeStandardHomComplexMap

@@ -181,9 +181,8 @@ explicit postcomposition chain map `CFT.Cup.homCochainComplexMap` used in
 -- blueprint.tex cup:tate (proof) — identifying the two forms of coefficient functoriality
 lemma homComplexFunctor_map_eq {A A' : Rep k G} (f : A ⟶ A') :
     homComplexFunctor.map f = homCochainComplexMap f := by
-  apply HomologicalComplex.hom_ext
-  intro i
-  ext g
+  ext i g
+  rw [homCochainComplexMap_f_hom_apply]
   rfl
 
 /-- **Representative computation of `homComplexδ` (`cup:tate`).** The snake-lemma
@@ -424,6 +423,75 @@ private lemma homCochainComplex_X_eqToHom_apply {M : Rep k G} {a b : ℤ} (h : a
       = eqToHom (congrArg (fun n => (completeStandardComplex k G).X n) h.symm) ≫ u := by
   subst h; simp
 
+/-- Degreewise differential of `homCochainComplex A` is precomposition with the
+resolution differential: `∂ f = (X).d m n ≫ f`. -/
+private lemma homCochainComplex_d_apply {A : Rep k G} (n m : ℤ)
+    (f : (homCochainComplex A).X n) :
+    ((homCochainComplex A).d n m).hom f = (X).d m n ≫ f := by
+  simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]
+  rfl
+
+/-- Underlying cochain of the cocycle-level cup `cyclesCup` is the cochain-level
+cup of the underlying cocycles. -/
+private lemma iCycles_cyclesCup {A B C : Rep k G} (D : DiagonalApprox k G)
+    (φ : A ⊗ B ⟶ C) (p q : ℤ)
+    (za : (homCochainComplex A).cycles p) (zb : (homCochainComplex B).cycles q) :
+    ((homCochainComplex C).iCycles (p + q)).hom ((cyclesCup D φ p q).hom (za ⊗ₜ[k] zb))
+      = cochainCup D φ p q (((homCochainComplex A).iCycles p).hom za)
+          (((homCochainComplex B).iCycles q).hom zb) := by
+  rw [← ModuleCat.comp_apply]
+  simp only [cyclesCup, HomologicalComplex.liftCycles_i, cochainCupMap, cochainCupBilin]
+  rfl
+
+/-- `iCycles` of a `cyclesMk` element recovers the underlying cochain. -/
+private lemma iCycles_cyclesMk {M : Rep k G} (i j : ℤ)
+    (hj : (ComplexShape.up ℤ).next i = j) (x : (homCochainComplex M).X i)
+    (hx : ((homCochainComplex M).d i j).hom x = 0) :
+    ((homCochainComplex M).iCycles i).hom ((homCochainComplex M).cyclesMk x j hj hx) = x :=
+  (homCochainComplex M).i_cyclesMk x j hj hx
+
+/-- A cycle of `homCochainComplex M` is a cocycle on the resolution side: its underlying
+cochain vanishes on the differential. -/
+private lemma d_comp_iCycles_hom {M : Rep k G} (a : ℤ) (z : (homCochainComplex M).cycles a) :
+    (X).d (a + 1) a ≫ ((homCochainComplex M).iCycles a).hom z = 0 := by
+  have h := congr($((homCochainComplex M).iCycles_d a (a + 1)) z)
+  simp only [homCochainComplex, ChainComplex.linearYonedaObj_d,
+    ModuleCat.hom_zero, LinearMap.zero_apply] at h
+  exact h
+
+/-- **Connecting representative of `homComplexδ`** (extracted from the two δ-Leibniz descents
+below, which each built it by hand).  For a short exact `S` and a degree-`n` cycle `z` of
+`Hom_G(X_•, S.X₃)`, there are a lift `y` of `iCycles z` along `S.g` (projectivity of `X_n`)
+and a pullback `w` of `d y` along `S.f`, whose `cyclesMk` class is `homComplexδ hS n` of the
+class of `z`. -/
+private lemma homComplexδ_rep {S : ShortComplex (Rep k G)} (hS : S.ShortExact) (n : ℤ)
+    (z : (homCochainComplex S.X₃).cycles n) :
+    ∃ (y : (X).X n ⟶ S.X₂) (w : (X).X (n + 1) ⟶ S.X₁)
+      (_ : y ≫ S.g = ((homCochainComplex S.X₃).iCycles n).hom z)
+      (_ : w ≫ S.f = (X).d (n + 1) n ≫ y)
+      (hw0 : ((homCochainComplex S.X₁).d (n + 1) (n + 2)).hom w = 0),
+      (homComplexδ hS n).hom (((homCochainComplex S.X₃).homologyπ n).hom z)
+        = ((homCochainComplex S.X₁).homologyπ (n + 1)).hom
+            ((homCochainComplex S.X₁).cyclesMk w (n + 2) (by simp; ring) hw0) := by
+  have : Epi S.g := hS.epi_g
+  have : Mono S.f := hS.mono_f
+  set x3 : (X).X n ⟶ S.X₃ := ((homCochainComplex S.X₃).iCycles n).hom z
+  set y : (X).X n ⟶ S.X₂ := Projective.factorThru x3 S.g
+  have hy : y ≫ S.g = x3 := Projective.factorThru_comp x3 S.g
+  have hdyg : ((X).d (n + 1) n ≫ y) ≫ S.g = 0 := by
+    rw [Category.assoc, hy]; exact d_comp_iCycles_hom n z
+  set w : (X).X (n + 1) ⟶ S.X₁ := hS.exact.liftFromProjective _ hdyg
+  have hwf : w ≫ S.f = (X).d (n + 1) n ≫ y := hS.exact.liftFromProjective_comp _ hdyg
+  have hw0 : ((homCochainComplex S.X₁).d (n + 1) (n + 2)).hom w = 0 := by
+    have hchain : ((X).d (n + 2) (n + 1) ≫ w) ≫ S.f = 0 := by
+      rw [Category.assoc, hwf, ← Category.assoc, HomologicalComplex.d_comp_d, zero_comp]
+    exact (homCochainComplex_d_apply (n + 1) (n + 2) w).trans
+      ((cancel_mono S.f).1 (hchain.trans zero_comp.symm))
+  refine ⟨y, w, hy, hwf, hw0, homComplexδ_homologyπ hS n z y ?_ w ?_ hw0⟩
+  · exact (homCochainComplexMap_f_hom_apply S.g n y).trans hy
+  · exact (homCochainComplexMap_f_hom_apply S.f (n + 1) w).trans
+      (hwf.trans (homCochainComplex_d_apply n (n + 1) y).symm)
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **First-slot chain-level `δ`-Leibniz descent (`cup:tate` (iii)).** At the level
 of `Hom_G(X_•, -)` homology — i.e. *before* transport through the comparison
@@ -448,6 +516,13 @@ with `g` a cocycle the second term drops, so cupping the lift and taking `∂`
 matches cupping the connecting representative; `linearYonedaCupHomology_homologyπ_tmul`
 descends this equality of cocycles to the homology classes. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(iii) clause; via cochainCup_leibniz (cup:delta)
+-- Length (75 lines; port-cup-l09-1).  Necessary: two connecting representatives (SA-side for
+-- `za`, SC-side for the cup) plus the Leibniz computation linking them.  Extracted: the
+-- SA-side representative (`homComplexδ_rep`, shared with the second-slot proof), the cocycle
+-- fact `d_comp_iCycles_hom`, and the local copies of `homCochainComplex_d_apply` /
+-- `iCycles_cyclesCup` (123 → 75 lines).  The SC-side block is not an instance of
+-- `homComplexδ_rep` (its lift is the cup `cochainCup D φ p q y g`, not a `factorThru`), so it
+-- stays.  Not circular; no construction to fix.
 theorem linearYonedaCupHomology_delta_left (D : DiagonalApprox k G)
     {SA SC : ShortComplex (Rep k G)} (hSA : SA.ShortExact) (hSC : SC.ShortExact)
     (B : Rep k G)
@@ -459,28 +534,7 @@ theorem linearYonedaCupHomology_delta_left (D : DiagonalApprox k G)
         linearYonedaCupHomology D φ' (p + 1) q =
       linearYonedaCupHomology D φ'' p q ≫ homComplexδ hSC (p + q) ≫
         eqToHom (by rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring]) := by
-  -- Degree bookkeeping and the differential representative of the `Hom`-complex `d`.
   have hdeg : ((p + q) + 1 : ℤ) = (p + 1) + q := by ring
-  have hd : ∀ {M : Rep k G} (a : ℤ) (u : (completeStandardComplex k G).X a ⟶ M),
-      ((homCochainComplex M).d a (a + 1)).hom u
-        = (completeStandardComplex k G).d (a + 1) a ≫ u := by
-    intro M a u
-    rfl
-  -- `iCycles` of a cocycle cup is the chain-level cup on the underlying cochains.
-  have hcupI : ∀ {A' B' C' : Rep k G} (ψ : A' ⊗ B' ⟶ C') (r s : ℤ)
-      (u : (homCochainComplex A').cycles r) (v : (homCochainComplex B').cycles s),
-      ((homCochainComplex C').iCycles (r + s)).hom ((cyclesCup D ψ r s).hom (u ⊗ₜ[k] v))
-        = cochainCup D ψ r s (((homCochainComplex A').iCycles r).hom u)
-            (((homCochainComplex B').iCycles s).hom v) := by
-    intro A' B' C' ψ r s u v
-    have hLi : cyclesCup D ψ r s ≫ (homCochainComplex C').iCycles (r + s)
-        = MonoidalCategory.tensorHom ((homCochainComplex A').iCycles r)
-            ((homCochainComplex B').iCycles s) ≫ cochainCupMap D ψ r s := by
-      simp only [cyclesCup, HomologicalComplex.liftCycles_i]
-    have hL := congr($hLi (u ⊗ₜ[k] v))
-    rw [ModuleCat.comp_apply, ModuleCat.comp_apply] at hL
-    rw [hL, ModuleCat.MonoidalCategory.tensorHom_tmul]
-    rfl
   -- Reduce to pure tensors of homology classes.
   have hπA : Function.Surjective ((homCochainComplex SA.X₃).homologyπ p).hom :=
     (ModuleCat.epi_iff_surjective _).mp inferInstance
@@ -490,52 +544,24 @@ theorem linearYonedaCupHomology_delta_left (D : DiagonalApprox k G)
   obtain ⟨za, rfl⟩ := hπA ha
   obtain ⟨zb, rfl⟩ := hπB hb
   -- ===== SA-side connecting representative of `za`. =====
-  have : Epi SA.g := hSA.epi_g
-  have : Mono SA.f := hSA.mono_f
-  set x3 : (completeStandardComplex k G).X p ⟶ SA.X₃ :=
-    ((homCochainComplex SA.X₃).iCycles p).hom za with hx3def
-  have hx3cocy : (completeStandardComplex k G).d (p + 1) p ≫ x3 = 0 := by
-    have h := congr($((homCochainComplex SA.X₃).iCycles_d p (p + 1)) za)
-    simp only [homCochainComplex, ChainComplex.linearYonedaObj_d, ModuleCat.comp_apply,
-      ModuleCat.hom_zero, LinearMap.zero_apply] at h
-    exact h
-  set y : (completeStandardComplex k G).X p ⟶ SA.X₂ := Projective.factorThru x3 SA.g with hydef
-  have hy : y ≫ SA.g = x3 := Projective.factorThru_comp x3 SA.g
-  set dy : (completeStandardComplex k G).X (p + 1) ⟶ SA.X₂ :=
-    (completeStandardComplex k G).d (p + 1) p ≫ y with hdydef
-  have hdyg : dy ≫ SA.g = 0 := by rw [hdydef, Category.assoc, hy]; exact hx3cocy
-  set w : (completeStandardComplex k G).X (p + 1) ⟶ SA.X₁ :=
-    hSA.exact.liftFromProjective dy hdyg with hwdef
-  have hwf : w ≫ SA.f = dy := hSA.exact.liftFromProjective_comp dy hdyg
-  have hw0SA : ((homCochainComplex SA.X₁).d (p + 1) (p + 2)).hom w = 0 := by
-    have hchain : ((completeStandardComplex k G).d (p + 2) (p + 1) ≫ w) ≫ SA.f = 0 := by
-      rw [Category.assoc, hwf, hdydef, ← Category.assoc, HomologicalComplex.d_comp_d, zero_comp]
-    exact (cancel_mono SA.f).1 (hchain.trans zero_comp.symm)
-  have hδSA := homComplexδ_homologyπ hSA p za y
-    (by exact hy) w
-    (by exact (hwf.trans hdydef).trans (hd p y).symm) hw0SA
+  obtain ⟨y, w, hy, hwf, hw0SA, hδSA⟩ := homComplexδ_rep hSA p za
   set cwSA : (homCochainComplex SA.X₁).cycles (p + 1) :=
     (homCochainComplex SA.X₁).cyclesMk w (p + 2) (by simp; ring) hw0SA with hcwSAdef
-  have hicwSA : ((homCochainComplex SA.X₁).iCycles (p + 1)).hom cwSA = w := by
-    have := (homCochainComplex SA.X₁).i_cyclesMk w (p + 2) (by simp; ring) hw0SA
-    simpa only [forget₂Ab_apply, hcwSAdef] using this
+  have hicwSA : ((homCochainComplex SA.X₁).iCycles (p + 1)).hom cwSA = w :=
+    iCycles_cyclesMk _ _ _ w hw0SA
   -- ===== SC-side connecting representative of the cup `zC`. =====
   have : Mono SC.f := hSC.mono_f
   set g : (completeStandardComplex k G).X q ⟶ B :=
     ((homCochainComplex B).iCycles q).hom zb with hgdef
-  have hgcocy : (completeStandardComplex k G).d (q + 1) q ≫ g = 0 := by
-    have h := congr($((homCochainComplex B).iCycles_d q (q + 1)) zb)
-    simp only [homCochainComplex, ChainComplex.linearYonedaObj_d, ModuleCat.comp_apply,
-      ModuleCat.hom_zero, LinearMap.zero_apply] at h
-    exact h
+  have hgcocy : (completeStandardComplex k G).d (q + 1) q ≫ g = 0 := d_comp_iCycles_hom q zb
   set Y : (completeStandardComplex k G).X (p + q) ⟶ SC.X₂ := cochainCup D φ p q y g with hYdef
   have hY : Y ≫ SC.g
       = ((homCochainComplex SC.X₃).iCycles (p + q)).hom
           ((cyclesCup D φ'' p q).hom (za ⊗ₜ[k] zb)) := by
-    rw [hcupI φ'' p q za zb, hYdef,
+    rw [iCycles_cyclesCup D φ'' p q za zb, hYdef,
       show cochainCup D φ p q y g ≫ SC.g = cochainCup D (φ ≫ SC.g) p q y g by
         simp only [cochainCup_def, Category.assoc],
-      _hφ'', ← cochainCup_comp_left, hy, ← hx3def]
+      _hφ'', ← cochainCup_comp_left, hy]
   set hXobj : (completeStandardComplex k G).X (p + q + 1)
       = (completeStandardComplex k G).X ((p + 1) + q) :=
     congrArg (fun n => (completeStandardComplex k G).X n) hdeg with hXobjdef
@@ -545,13 +571,14 @@ theorem linearYonedaCupHomology_delta_left (D : DiagonalApprox k G)
     rw [hWdef, hYdef, Category.assoc,
       show cochainCup D φ' (p + 1) q w g ≫ SC.f = cochainCup D (φ' ≫ SC.f) (p + 1) q w g by
         simp only [cochainCup_def, Category.assoc],
-      ← _hφ', ← cochainCup_comp_left, hwf, hdydef]
+      ← _hφ', ← cochainCup_comp_left, hwf]
     have hleib := cochainCup_leibniz D φ p q y g
     rw [hgcocy, cochainCup_zero_right, comp_zero, smul_zero, add_zero] at hleib
     rw [hleib]
   have hWf : ((homCochainComplexMap SC.f).f (p + q + 1)).hom W
       = ((homCochainComplex SC.X₂).d (p + q) (p + q + 1)).hom Y := by
-    exact hWfm.trans (hd (p + q) Y).symm
+    exact (homCochainComplexMap_f_hom_apply SC.f (p + q + 1) W).trans
+      (hWfm.trans (homCochainComplex_d_apply (p + q) (p + q + 1) Y).symm)
   have hW0 : ((homCochainComplex SC.X₁).d (p + q + 1) (p + q + 2)).hom W = 0 := by
     have hchain : ((completeStandardComplex k G).d (p + q + 2) (p + q + 1) ≫ W) ≫ SC.f = 0 := by
       rw [Category.assoc, hWfm, ← Category.assoc, HomologicalComplex.d_comp_d, zero_comp]
@@ -579,36 +606,9 @@ theorem linearYonedaCupHomology_delta_left (D : DiagonalApprox k G)
   congr 1
   apply (ModuleCat.mono_iff_injective ((homCochainComplex SC.X₁).iCycles ((p + 1) + q))).mp
     inferInstance
-  rw [hcupI φ' (p + 1) q cwSA zb, hicwSA, ← hgdef,
+  rw [iCycles_cyclesCup D φ' (p + 1) q cwSA zb, hicwSA, ← hgdef,
     iCycles_comp_eqToHom_apply hdeg, hicW, homCochainComplex_X_eqToHom_apply hdeg, hWdef,
     ← Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp]
-
-/-- Degreewise differential of `homCochainComplex A` is precomposition with the
-resolution differential: `∂ f = (X).d m n ≫ f`. -/
-private lemma homCochainComplex_d_apply {A : Rep k G} (n m : ℤ)
-    (f : (homCochainComplex A).X n) :
-    ((homCochainComplex A).d n m).hom f = (X).d m n ≫ f := by
-  simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]
-  rfl
-
-/-- Underlying cochain of the cocycle-level cup `cyclesCup` is the cochain-level
-cup of the underlying cocycles. -/
-private lemma iCycles_cyclesCup {A B C : Rep k G} (D : DiagonalApprox k G)
-    (φ : A ⊗ B ⟶ C) (p q : ℤ)
-    (za : (homCochainComplex A).cycles p) (zb : (homCochainComplex B).cycles q) :
-    ((homCochainComplex C).iCycles (p + q)).hom ((cyclesCup D φ p q).hom (za ⊗ₜ[k] zb))
-      = cochainCup D φ p q (((homCochainComplex A).iCycles p).hom za)
-          (((homCochainComplex B).iCycles q).hom zb) := by
-  rw [← ModuleCat.comp_apply]
-  simp only [cyclesCup, HomologicalComplex.liftCycles_i, cochainCupMap, cochainCupBilin]
-  rfl
-
-/-- `iCycles` of a `cyclesMk` element recovers the underlying cochain. -/
-private lemma iCycles_cyclesMk {M : Rep k G} (i j : ℤ)
-    (hj : (ComplexShape.up ℤ).next i = j) (x : (homCochainComplex M).X i)
-    (hx : ((homCochainComplex M).d i j).hom x = 0) :
-    ((homCochainComplex M).iCycles i).hom ((homCochainComplex M).cyclesMk x j hj hx) = x :=
-  (homCochainComplex M).i_cyclesMk x j hj hx
 
 /-- The homology class of a `ℤ`-scaled `cyclesMk` cocycle scales accordingly. -/
 private lemma homologyπ_cyclesMk_zsmul {M : Rep k G} (c : ℤ) (i j : ℤ)
@@ -678,6 +678,12 @@ the Tate-level identity.  It is proved by descending the chain-level Leibniz rul
 the `(-1)ᵖ f·(∂g)` term reproduces the second-slot connecting map, the coboundary
 terms being killed by `homologyπ_cyclesCup_boundary_left/right`. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(iv) (delta_right), Hom-complex homology level
+-- Length (83 lines; port-cup-l09-1).  Necessary for the same reason as
+-- `linearYonedaCupHomology_delta_left` (whose extracted helpers `homComplexδ_rep`,
+-- `d_comp_iCycles_hom`, `iCycles_cyclesCup` it now shares; 129 → 83 lines), plus the sign
+-- `(-1)ᵖ` reconciliation (`neg_one_pow_natAbs_zsmul_negOnePow`, already a lemma).  The SC-side
+-- block's lift is the cup `cochainCup D φ p q fA y`, so it is not a `homComplexδ_rep`
+-- instance.  Not circular; no construction to fix.
 theorem linearYonedaCupHomology_homComplexδ_right (D : DiagonalApprox k G)
     (A : Rep k G) {SB SC : ShortComplex (Rep k G)} (hSB : SB.ShortExact)
     (hSC : SC.ShortExact)
@@ -692,25 +698,6 @@ theorem linearYonedaCupHomology_homComplexδ_right (D : DiagonalApprox k G)
           (homComplexδ hSB q) ≫
         linearYonedaCupHomology D φ' p (q + 1) := by
   have hdeg : ((p + q) + 1 : ℤ) = p + (q + 1) := by ring
-  have hd : ∀ {M : Rep k G} (a : ℤ) (u : (completeStandardComplex k G).X a ⟶ M),
-      ((homCochainComplex M).d a (a + 1)).hom u
-        = (completeStandardComplex k G).d (a + 1) a ≫ u := by
-    intro M a u
-    rfl
-  have hcupI : ∀ {A' B' C' : Rep k G} (ψ : A' ⊗ B' ⟶ C') (r s : ℤ)
-      (u : (homCochainComplex A').cycles r) (v : (homCochainComplex B').cycles s),
-      ((homCochainComplex C').iCycles (r + s)).hom ((cyclesCup D ψ r s).hom (u ⊗ₜ[k] v))
-        = cochainCup D ψ r s (((homCochainComplex A').iCycles r).hom u)
-            (((homCochainComplex B').iCycles s).hom v) := by
-    intro A' B' C' ψ r s u v
-    have hLi : cyclesCup D ψ r s ≫ (homCochainComplex C').iCycles (r + s)
-        = MonoidalCategory.tensorHom ((homCochainComplex A').iCycles r)
-            ((homCochainComplex B').iCycles s) ≫ cochainCupMap D ψ r s := by
-      simp only [cyclesCup, HomologicalComplex.liftCycles_i]
-    have hL := congr($hLi (u ⊗ₜ[k] v))
-    rw [ModuleCat.comp_apply, ModuleCat.comp_apply] at hL
-    rw [hL, ModuleCat.MonoidalCategory.tensorHom_tmul]
-    rfl
   have hπA : Function.Surjective ((homCochainComplex A).homologyπ p).hom :=
     (ModuleCat.epi_iff_surjective _).mp inferInstance
   have hπB : Function.Surjective ((homCochainComplex SB.X₃).homologyπ q).hom :=
@@ -719,50 +706,22 @@ theorem linearYonedaCupHomology_homComplexδ_right (D : DiagonalApprox k G)
   obtain ⟨za, rfl⟩ := hπA ha
   obtain ⟨zb, rfl⟩ := hπB hb
   -- ===== SB-side connecting representative of `zb` (the second slot). =====
-  have : Epi SB.g := hSB.epi_g
-  have : Mono SB.f := hSB.mono_f
-  set x3 : (completeStandardComplex k G).X q ⟶ SB.X₃ :=
-    ((homCochainComplex SB.X₃).iCycles q).hom zb with hx3def
-  have hx3cocy : (completeStandardComplex k G).d (q + 1) q ≫ x3 = 0 := by
-    have h := congr($((homCochainComplex SB.X₃).iCycles_d q (q + 1)) zb)
-    simp only [homCochainComplex, ChainComplex.linearYonedaObj_d, ModuleCat.comp_apply,
-      ModuleCat.hom_zero, LinearMap.zero_apply] at h
-    exact h
-  set y : (completeStandardComplex k G).X q ⟶ SB.X₂ := Projective.factorThru x3 SB.g with hydef
-  have hy : y ≫ SB.g = x3 := Projective.factorThru_comp x3 SB.g
-  set dy : (completeStandardComplex k G).X (q + 1) ⟶ SB.X₂ :=
-    (completeStandardComplex k G).d (q + 1) q ≫ y with hdydef
-  have hdyg : dy ≫ SB.g = 0 := by rw [hdydef, Category.assoc, hy]; exact hx3cocy
-  set w : (completeStandardComplex k G).X (q + 1) ⟶ SB.X₁ :=
-    hSB.exact.liftFromProjective dy hdyg with hwdef
-  have hwf : w ≫ SB.f = dy := hSB.exact.liftFromProjective_comp dy hdyg
-  have hw0SB : ((homCochainComplex SB.X₁).d (q + 1) (q + 2)).hom w = 0 := by
-    have hchain : ((completeStandardComplex k G).d (q + 2) (q + 1) ≫ w) ≫ SB.f = 0 := by
-      rw [Category.assoc, hwf, hdydef, ← Category.assoc, HomologicalComplex.d_comp_d, zero_comp]
-    exact (cancel_mono SB.f).1 (hchain.trans zero_comp.symm)
-  have hδSB := homComplexδ_homologyπ hSB q zb y
-    (by exact hy) w
-    (by exact (hwf.trans hdydef).trans (hd q y).symm) hw0SB
+  obtain ⟨y, w, hy, hwf, hw0SB, hδSB⟩ := homComplexδ_rep hSB q zb
   set cwSB : (homCochainComplex SB.X₁).cycles (q + 1) :=
     (homCochainComplex SB.X₁).cyclesMk w (q + 2) (by simp; ring) hw0SB with hcwSBdef
-  have hicwSB : ((homCochainComplex SB.X₁).iCycles (q + 1)).hom cwSB = w := by
-    have := (homCochainComplex SB.X₁).i_cyclesMk w (q + 2) (by simp; ring) hw0SB
-    simpa only [forget₂Ab_apply, hcwSBdef] using this
+  have hicwSB : ((homCochainComplex SB.X₁).iCycles (q + 1)).hom cwSB = w :=
+    iCycles_cyclesMk _ _ _ w hw0SB
   -- ===== `za` is a cocycle in the fixed first slot `A`. =====
   set fA : (completeStandardComplex k G).X p ⟶ A :=
     ((homCochainComplex A).iCycles p).hom za with hfAdef
-  have hfAcocy : (completeStandardComplex k G).d (p + 1) p ≫ fA = 0 := by
-    have h := congr($((homCochainComplex A).iCycles_d p (p + 1)) za)
-    simp only [homCochainComplex, ChainComplex.linearYonedaObj_d, ModuleCat.comp_apply,
-      ModuleCat.hom_zero, LinearMap.zero_apply] at h
-    exact h
+  have hfAcocy : (completeStandardComplex k G).d (p + 1) p ≫ fA = 0 := d_comp_iCycles_hom p za
   -- ===== SC-side connecting representative of the cup `za ∢ zb`. =====
   have : Mono SC.f := hSC.mono_f
   set Y : (completeStandardComplex k G).X (p + q) ⟶ SC.X₂ := cochainCup D φ p q fA y with hYdef
   have hY : Y ≫ SC.g
       = ((homCochainComplex SC.X₃).iCycles (p + q)).hom
           ((cyclesCup D φ'' p q).hom (za ⊗ₜ[k] zb)) := by
-    rw [hcupI φ'' p q za zb, hYdef,
+    rw [iCycles_cyclesCup D φ'' p q za zb, hYdef,
       show cochainCup D φ p q fA y ≫ SC.g = cochainCup D (φ ≫ SC.g) p q fA y by
         simp only [cochainCup_def, Category.assoc],
       _hφ'', ← cochainCup_comp_right, hy]
@@ -777,13 +736,14 @@ theorem linearYonedaCupHomology_homComplexδ_right (D : DiagonalApprox k G)
     rw [hWdef, hYdef, Preadditive.zsmul_comp, Category.assoc, hVdef,
       show cochainCup D φ' p (q + 1) fA w ≫ SC.f = cochainCup D (φ' ≫ SC.f) p (q + 1) fA w by
         simp only [cochainCup_def, Category.assoc],
-      ← _hφ', ← cochainCup_comp_right, hwf, hdydef]
+      ← _hφ', ← cochainCup_comp_right, hwf]
     have hleib := cochainCup_leibniz D φ p q fA y
     rw [hfAcocy, cochainCup_zero_left, comp_zero, zero_add] at hleib
     rw [hleib]
   have hWf : ((homCochainComplexMap SC.f).f (p + q + 1)).hom W
       = ((homCochainComplex SC.X₂).d (p + q) (p + q + 1)).hom Y := by
-    exact hWfm.trans (hd (p + q) Y).symm
+    exact (homCochainComplexMap_f_hom_apply SC.f (p + q + 1) W).trans
+      (hWfm.trans (homCochainComplex_d_apply (p + q) (p + q + 1) Y).symm)
   have hW0 : ((homCochainComplex SC.X₁).d (p + q + 1) (p + q + 2)).hom W = 0 := by
     have hchain : ((completeStandardComplex k G).d (p + q + 2) (p + q + 1) ≫ W) ≫ SC.f = 0 := by
       rw [Category.assoc, hWfm, ← Category.assoc, HomologicalComplex.d_comp_d, zero_comp]
@@ -813,7 +773,7 @@ theorem linearYonedaCupHomology_homComplexδ_right (D : DiagonalApprox k G)
       = (Int.negOnePow p : ℤ) • (cyclesCup D φ' p (q + 1)).hom (za ⊗ₜ[k] cwSB) := by
     apply (ModuleCat.mono_iff_injective
       ((homCochainComplex SC.X₁).iCycles (p + (q + 1)))).mp inferInstance
-    rw [map_zsmul, hcupI φ' p (q + 1) za cwSB, hicwSB, ← hfAdef,
+    rw [map_zsmul, iCycles_cyclesCup D φ' p (q + 1) za cwSB, hicwSB, ← hfAdef,
       iCycles_comp_eqToHom_apply hdeg, hicW, homCochainComplex_X_eqToHom_apply hdeg, hWdef,
       Preadditive.comp_zsmul, ← Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp,
       hVdef]

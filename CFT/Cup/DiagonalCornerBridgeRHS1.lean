@@ -114,12 +114,12 @@ lemma phiPlusMinus_dTensorOne_reindexDiag_corner_termIso_inv_single
   rw [dgen (((0 : ℕ) : ℤ) + (((0 + 1 : ℕ)) : ℤ)) (((0 + 0 : ℕ)) : ℤ) ((0 : ℤ) + 1) 0
       (by norm_num) (by norm_num)]
   simp only [Category.id_comp, Category.comp_id, eqToHom_refl]
-  -- BUMP (A.1): `simp` now collapses the codomain `eqToHom`s to `𝟙 ⊗ₘ 𝟙` whose objects agree
-  -- with the differential's source only at `default`, so `Category.id_comp` does not fire
-  -- inside `simp only`; strip the residual identity by `erw` (see the bump-note of
-  -- `bump-catalogue-consolidate-6-1-2-9`, `DiagonalCornerBridge`).
+  -- BUMP (A.1): `simp` now collapses the codomain `eqToHom`s to `𝟙 ⊗ₘ 𝟙`, and
+  -- `Category.id_comp` does not fire inside `simp only`; strip the residual identity by a
+  -- separate `rw` (see the bump-note of `bump-catalogue-consolidate-6-1-2-9`,
+  -- `DiagonalCornerBridge`).
   simp only [MonoidalCategory.id_tensorHom_id]
-  erw [Category.id_comp]
+  rw [Category.id_comp]
   rfl
 
 end CFT.Cup

@@ -66,6 +66,158 @@ variable {k : Type u} [CommRing k] {H : Type u} [Group H] [Finite H] [DecidableE
 -- not leak downstream — exactly as the already-ported `CFT/Cup/Diagonal.lean` does.
 noncomputable local instance fintypeOfFiniteMixedCancelMinusPlus : Fintype H := Fintype.ofFinite H
 
+-- `Fin.succAbove` val idiom (private in `DiagonalMixedCancel.lean`, re-derived; extracted from
+-- the proof of `mixedTauCancelMinusPlus_split`).
+private lemma val_succAbove_aux {n : ℕ} (p : Fin (n + 1)) (i : Fin n) :
+    (p.succAbove i : ℕ) = if (i : ℕ) < (p : ℕ) then (i : ℕ) else (i : ℕ) + 1 := by
+  rcases lt_or_ge (Fin.castSucc i) p with h | h
+  · have h' : (i : ℕ) < (p : ℕ) := by simpa [Fin.lt_def] using h
+    rw [Fin.succAbove_of_castSucc_lt _ _ h, Fin.val_castSucc, ite_eq_left h']
+  · have h' : (p : ℕ) ≤ (i : ℕ) := by simpa [Fin.le_def] using h
+    rw [Fin.succAbove_of_le_castSucc _ _ h, Fin.val_succ, ite_eq_right (by omega)]
+
+omit [CommRing k] [Group H] [Finite H] [DecidableEq H] in
+/-- c-block combinatorics of `mixedTauCancelMinusPlus_split` (extracted from its proof):
+dropping a `c`-position (`natAdd`) of `(τ∘rev) ⌢ c` drops it from `c`. -/
+private lemma append_rev_comp_natAdd_succAbove {P Q' : ℕ} (c : Fin (P + 2) → H)
+    (τ : Fin (Q' + 1) → H) (i : Fin (P + 2)) :
+    Fin.append (fun l => τ (Fin.rev l)) c
+        ∘ (fun κ => (Fin.natAdd (Q' + 1) i).succAbove κ)
+      = Fin.append (fun l => τ (Fin.rev l)) (c ∘ i.succAbove) := by
+  funext κ
+  simp only [Function.comp_apply]
+  induction κ using Fin.addCases with
+  | left k1 =>
+    have hpos : (Fin.natAdd (Q' + 1) i).succAbove (Fin.castAdd (P + 1) k1)
+        = Fin.castAdd (P + 2) k1 := by
+      apply Fin.ext
+      have := k1.isLt
+      simp only [val_succAbove_aux, Fin.val_castAdd, Fin.val_natAdd]
+      split_ifs <;> omega
+    rw [hpos, Fin.append_left, Fin.append_left]
+  | right k2 =>
+    have hpos : (Fin.natAdd (Q' + 1) i).succAbove (Fin.natAdd (Q' + 1) k2)
+        = Fin.natAdd (Q' + 1) (i.succAbove k2) := by
+      apply Fin.ext
+      have := i.isLt
+      simp only [val_succAbove_aux, Fin.val_natAdd]
+      split_ifs <;> omega
+    rw [hpos, Fin.append_right, Fin.append_right]
+    rfl
+
+omit [CommRing k] [Group H] [Finite H] [DecidableEq H] in
+/-- τ∘rev-block combinatorics of `mixedTauCancelMinusPlus_split` (extracted from its proof):
+dropping a reversed-`τ` position (`castAdd`) of `(τ∘rev) ⌢ c`, stated on the post-`finCongr hB`
+variable `x` (clean block boundaries: `castAdd` = `removeNth`-block `Fin Q'`, `natAdd` =
+`c`-block). -/
+private lemma append_rev_castAdd_succAbove {P Q' : ℕ} (c : Fin (P + 2) → H)
+    (τ : Fin (Q' + 1) → H) (hB : (Q' + 1) + (P + 1) = Q' + (P + 2))
+    (j : Fin (Q' + 1)) (x : Fin (Q' + (P + 2))) :
+    Fin.append (fun l => τ (Fin.rev l)) c
+        ((Fin.castAdd (P + 2) j).succAbove ((finCongr hB).symm x))
+      = Fin.append (Fin.removeNth j (fun l => τ (Fin.rev l))) c x := by
+  induction x using Fin.addCases with
+  | left x1 =>
+    rw [Fin.append_left]
+    have hpos : (Fin.castAdd (P + 2) j).succAbove
+          ((finCongr hB).symm (Fin.castAdd (P + 2) x1))
+        = Fin.castAdd (P + 2) (j.succAbove x1) := by
+      apply Fin.ext
+      have := x1.isLt
+      simp only [val_succAbove_aux, finCongr_symm, finCongr_apply, Fin.val_cast,
+        Fin.val_castAdd]
+    rw [hpos, Fin.append_left]
+    rfl
+  | right x2 =>
+    rw [Fin.append_right]
+    have hpos : (Fin.castAdd (P + 2) j).succAbove
+          ((finCongr hB).symm (Fin.natAdd Q' x2))
+        = Fin.natAdd (Q' + 1) x2 := by
+      apply Fin.ext
+      have := j.isLt
+      simp only [val_succAbove_aux, finCongr_symm, finCongr_apply, Fin.val_cast,
+        Fin.val_castAdd, Fin.val_natAdd]
+      split_ifs <;> omega
+    rw [hpos, Fin.append_right]
+
+-- Length (50 lines; port-cup-l09-1): necessary — it is the reindex-and-split of a face sum
+-- (`finCongr` reindexing + `Fin.sum_univ_add`), with the two block combinatorics already
+-- extracted as `append_rev_comp_natAdd_succAbove` / `append_rev_castAdd_succAbove`; the
+-- remaining `Lm`/`Bid`/`e1` steps are local to this goal shape.  Not circular (only the
+-- extracted Fin lemmas are used); the strategy mirrors the landed `mixedTauCancel_split_fixed`.
+omit [Group H] [Finite H] [DecidableEq H] in
+/-- Per-`τ` core of `mixedTauCancelMinusPlus_split` (extracted from its proof): for a fixed `τ`,
+the face sum over `i'` splits into the `τ∘rev`-block and the `c`-block contributions. -/
+theorem mixedTauCancelMinusPlus_split_fixed (P Q' : ℕ) (c : Fin (P + 2) → H) (r : k)
+    (τ : Fin (Q' + 1) → H) (hA : (Q' + 1) + (P + 1) + 1 = (Q' + 1) + (P + 2))
+    (hB : (Q' + 1) + (P + 1) = Q' + (P + 2)) :
+    (∑ i' : Fin ((Q' + 1) + (P + 1) + 1),
+        Finsupp.single
+          ( τ,
+            (fun x => Fin.append (fun l => τ (Fin.rev l)) c (finCongr hA x))
+              ∘ i'.succAbove )
+          (r * (-1 : k) ^ (i' : ℕ)))
+      = (∑ j : Fin (Q' + 1),
+          Finsupp.single
+            ( τ,
+              (fun κ => Fin.append (Fin.removeNth j (fun l => τ (Fin.rev l))) c
+                (finCongr hB κ)) )
+            (r * (-1 : k) ^ (j : ℕ)))
+        + (∑ i : Fin (P + 2),
+            Finsupp.single
+              ( τ, Fin.append (fun l => τ (Fin.rev l)) (c ∘ i.succAbove) )
+              (r * (-1 : k) ^ ((Q' + 1) + (i : ℕ)))) := by
+  -- `finCongr hA` commutes with `succAbove` (same reduced arity `(Q'+1)+(P+1)`,
+  -- so no `finCongr hB` is needed on the dropped index here — mirror asymmetry).
+  have Lm : ∀ (i' : Fin ((Q' + 1) + (P + 1) + 1)) (κ : Fin ((Q' + 1) + (P + 1))),
+      finCongr hA (i'.succAbove κ)
+        = (finCongr hA i').succAbove κ := by
+    intro i' κ
+    apply Fin.ext
+    -- BUMP (A.3): `simp only` now closes the goal; the trailing `split_ifs <;> rfl` is gone.
+    simp only [finCongr_apply, Fin.val_cast, val_succAbove_aux]
+  have Bid : ∀ j : Fin (Q' + 1),
+      Fin.append (fun l => τ (Fin.rev l)) c
+          ∘ (fun κ => (Fin.castAdd (P + 2) j).succAbove κ)
+        = (fun κ => Fin.append (Fin.removeNth j (fun l => τ (Fin.rev l))) c
+            (finCongr hB κ)) := by
+    intro j
+    funext κ
+    simp only [Function.comp_apply]
+    have h := append_rev_castAdd_succAbove c τ hB j (finCongr hB κ)
+    rwa [Equiv.symm_apply_apply] at h
+  -- Step 1: reindex the inner `i'`-sum through `finCongr hA`.
+  have e1 : (∑ i' : Fin ((Q' + 1) + (P + 1) + 1),
+        Finsupp.single
+          ( τ,
+            (fun x => Fin.append (fun l => τ (Fin.rev l)) c (finCongr hA x))
+              ∘ i'.succAbove )
+          (r * (-1 : k) ^ (i' : ℕ)))
+      = ∑ m : Fin ((Q' + 1) + (P + 2)),
+          Finsupp.single
+            ( τ,
+              Fin.append (fun l => τ (Fin.rev l)) c
+                ∘ (fun κ => m.succAbove κ) )
+            (r * (-1 : k) ^ (m : ℕ)) := by
+    apply Fintype.sum_equiv (finCongr hA)
+    intro i'
+    refine congrArg₂ Finsupp.single ?_ ?_
+    · have hfun : (fun x => Fin.append (fun l => τ (Fin.rev l)) c (finCongr hA x))
+            ∘ i'.succAbove
+          = Fin.append (fun l => τ (Fin.rev l)) c
+              ∘ (fun κ => (finCongr hA i').succAbove κ) := by
+        funext κ
+        simp only [Function.comp_apply]
+        rw [Lm i' κ]
+      exact Prod.ext rfl hfun
+    · rw [finCongr_apply, Fin.val_cast]
+  -- Step 2: split the reindexed sum into the τ∘rev-block and c-block.
+  rw [e1, Fin.sum_univ_add]
+  congr 1
+  · exact Finset.sum_congr rfl (fun j _ => by rw [Bid j, Fin.val_castAdd])
+  · exact Finset.sum_congr rfl (fun i _ => by
+      rw [append_rev_comp_natAdd_succAbove c τ i, Fin.val_natAdd])
+
 omit [Group H] [DecidableEq H] in
 /-- **`term2` `τ∘rev`-block / `c`-block split** (`cup:tate`, `p ≤ -2`, mirror).
 
@@ -96,140 +248,8 @@ theorem mixedTauCancelMinusPlus_split (P Q' : ℕ) (c : Fin (P + 2) → H) (r : 
               (r * (-1 : k) ^ (j : ℕ))) := by
   have hA : (Q' + 1) + (P + 1) + 1 = (Q' + 1) + (P + 2) := by omega
   have hB : (Q' + 1) + (P + 1) = Q' + (P + 2) := by omega
-  -- `Fin.succAbove` val idiom (private in `DiagonalMixedCancel.lean`, re-derived).
-  have val_succAbove_aux : ∀ {n : ℕ} (p : Fin (n + 1)) (i : Fin n),
-      (p.succAbove i : ℕ) = if (i : ℕ) < (p : ℕ) then (i : ℕ) else (i : ℕ) + 1 := by
-    intro n p i
-    rcases lt_or_ge (Fin.castSucc i) p with h | h
-    · have h' : (i : ℕ) < (p : ℕ) := by simpa [Fin.lt_def] using h
-      rw [Fin.succAbove_of_castSucc_lt _ _ h, Fin.val_castSucc, ite_eq_left h']
-    · have h' : (p : ℕ) ≤ (i : ℕ) := by simpa [Fin.le_def] using h
-      rw [Fin.succAbove_of_le_castSucc _ _ h, Fin.val_succ, ite_eq_right (by omega)]
-  -- `finCongr hA` commutes with `succAbove` (same reduced arity `(Q'+1)+(P+1)`,
-  -- so no `finCongr hB` is needed on the dropped index here — mirror asymmetry).
-  have Lm : ∀ (i' : Fin ((Q' + 1) + (P + 1) + 1)) (κ : Fin ((Q' + 1) + (P + 1))),
-      finCongr hA (i'.succAbove κ)
-        = (finCongr hA i').succAbove κ := by
-    intro i' κ
-    apply Fin.ext
-    -- BUMP (A.3): `simp only` now closes the goal; the trailing `split_ifs <;> rfl` is gone.
-    simp only [finCongr_apply, Fin.val_cast, val_succAbove_aux]
-  have key : ∀ τ : Fin (Q' + 1) → H,
-      (∑ i' : Fin ((Q' + 1) + (P + 1) + 1),
-          Finsupp.single
-            ( τ,
-              (fun x => Fin.append (fun l => τ (Fin.rev l)) c (finCongr hA x))
-                ∘ i'.succAbove )
-            (r * (-1 : k) ^ (i' : ℕ)))
-        = (∑ j : Fin (Q' + 1),
-            Finsupp.single
-              ( τ,
-                (fun κ => Fin.append (Fin.removeNth j (fun l => τ (Fin.rev l))) c
-                  (finCongr hB κ)) )
-              (r * (-1 : k) ^ (j : ℕ)))
-          + (∑ i : Fin (P + 2),
-              Finsupp.single
-                ( τ, Fin.append (fun l => τ (Fin.rev l)) (c ∘ i.succAbove) )
-                (r * (-1 : k) ^ ((Q' + 1) + (i : ℕ)))) := by
-    intro τ
-    -- c-block combinatorics: dropping a `c`-position (natAdd) of `(τ∘rev) ⌢ c`.
-    have Aid : ∀ i : Fin (P + 2),
-        Fin.append (fun l => τ (Fin.rev l)) c
-            ∘ (fun κ => (Fin.natAdd (Q' + 1) i).succAbove κ)
-          = Fin.append (fun l => τ (Fin.rev l)) (c ∘ i.succAbove) := by
-      intro i
-      funext κ
-      simp only [Function.comp_apply]
-      induction κ using Fin.addCases with
-      | left k1 =>
-        have hpos : (Fin.natAdd (Q' + 1) i).succAbove (Fin.castAdd (P + 1) k1)
-            = Fin.castAdd (P + 2) k1 := by
-          apply Fin.ext
-          have := k1.isLt
-          simp only [val_succAbove_aux, Fin.val_castAdd, Fin.val_natAdd]
-          split_ifs <;> omega
-        rw [hpos, Fin.append_left, Fin.append_left]
-      | right k2 =>
-        have hpos : (Fin.natAdd (Q' + 1) i).succAbove (Fin.natAdd (Q' + 1) k2)
-            = Fin.natAdd (Q' + 1) (i.succAbove k2) := by
-          apply Fin.ext
-          have := i.isLt
-          simp only [val_succAbove_aux, Fin.val_natAdd]
-          split_ifs <;> omega
-        rw [hpos, Fin.append_right, Fin.append_right]
-        rfl
-    -- τ∘rev-block combinatorics: dropping a reversed-`τ` position (castAdd).
-    -- Prove the identity on the post-`finCongr hB` variable `x` (clean block
-    -- boundaries: `castAdd = removeNth`-block `Fin Q'`, `natAdd = c`-block).
-    have Bid2 : ∀ (j : Fin (Q' + 1)) (x : Fin (Q' + (P + 2))),
-        Fin.append (fun l => τ (Fin.rev l)) c
-            ((Fin.castAdd (P + 2) j).succAbove ((finCongr hB).symm x))
-          = Fin.append (Fin.removeNth j (fun l => τ (Fin.rev l))) c x := by
-      intro j x
-      induction x using Fin.addCases with
-      | left x1 =>
-        rw [Fin.append_left]
-        have hpos : (Fin.castAdd (P + 2) j).succAbove
-              ((finCongr hB).symm (Fin.castAdd (P + 2) x1))
-            = Fin.castAdd (P + 2) (j.succAbove x1) := by
-          apply Fin.ext
-          have := x1.isLt
-          simp only [val_succAbove_aux, finCongr_symm, finCongr_apply, Fin.val_cast,
-            Fin.val_castAdd]
-        rw [hpos, Fin.append_left]
-        rfl
-      | right x2 =>
-        rw [Fin.append_right]
-        have hpos : (Fin.castAdd (P + 2) j).succAbove
-              ((finCongr hB).symm (Fin.natAdd Q' x2))
-            = Fin.natAdd (Q' + 1) x2 := by
-          apply Fin.ext
-          have := j.isLt
-          simp only [val_succAbove_aux, finCongr_symm, finCongr_apply, Fin.val_cast,
-            Fin.val_castAdd, Fin.val_natAdd]
-          split_ifs <;> omega
-        rw [hpos, Fin.append_right]
-    have Bid : ∀ j : Fin (Q' + 1),
-        Fin.append (fun l => τ (Fin.rev l)) c
-            ∘ (fun κ => (Fin.castAdd (P + 2) j).succAbove κ)
-          = (fun κ => Fin.append (Fin.removeNth j (fun l => τ (Fin.rev l))) c
-              (finCongr hB κ)) := by
-      intro j
-      funext κ
-      simp only [Function.comp_apply]
-      have h := Bid2 j (finCongr hB κ)
-      rwa [Equiv.symm_apply_apply] at h
-    -- Step 1: reindex the inner `i'`-sum through `finCongr hA`.
-    have e1 : (∑ i' : Fin ((Q' + 1) + (P + 1) + 1),
-          Finsupp.single
-            ( τ,
-              (fun x => Fin.append (fun l => τ (Fin.rev l)) c (finCongr hA x))
-                ∘ i'.succAbove )
-            (r * (-1 : k) ^ (i' : ℕ)))
-        = ∑ m : Fin ((Q' + 1) + (P + 2)),
-            Finsupp.single
-              ( τ,
-                Fin.append (fun l => τ (Fin.rev l)) c
-                  ∘ (fun κ => m.succAbove κ) )
-              (r * (-1 : k) ^ (m : ℕ)) := by
-      apply Fintype.sum_equiv (finCongr hA)
-      intro i'
-      refine congrArg₂ Finsupp.single ?_ ?_
-      · have hfun : (fun x => Fin.append (fun l => τ (Fin.rev l)) c (finCongr hA x))
-              ∘ i'.succAbove
-            = Fin.append (fun l => τ (Fin.rev l)) c
-                ∘ (fun κ => (finCongr hA i').succAbove κ) := by
-          funext κ
-          simp only [Function.comp_apply]
-          rw [Lm i' κ]
-        exact Prod.ext rfl hfun
-      · rw [finCongr_apply, Fin.val_cast]
-    -- Step 2: split the reindexed sum into the τ∘rev-block and c-block.
-    rw [e1, Fin.sum_univ_add]
-    congr 1
-    · exact Finset.sum_congr rfl (fun j _ => by rw [Bid j, Fin.val_castAdd])
-    · exact Finset.sum_congr rfl (fun i _ => by rw [Aid i, Fin.val_natAdd])
-  rw [Finset.sum_congr rfl (fun τ _ => key τ), Finset.sum_add_distrib]
+  rw [Finset.sum_congr rfl (fun τ _ => mixedTauCancelMinusPlus_split_fixed P Q' c r τ hA hB),
+    Finset.sum_add_distrib]
   have hA2 : (∑ τ : Fin (Q' + 1) → H, ∑ i : Fin (P + 2),
         Finsupp.single
           ( τ, Fin.append (fun l => τ (Fin.rev l)) (c ∘ i.succAbove) )
@@ -249,6 +269,11 @@ theorem mixedTauCancelMinusPlus_split (P Q' : ℕ) (c : Fin (P + 2) → H) (r : 
   rw [hA2]
   abel
 
+-- Length (60 lines; port-cup-l09-1): necessary — one `Finset.sum_nbij'` whose three
+-- obligations (two inverse laws, the term match) are each short; the term match carries the
+-- `removeNth`/`rev` component identity and a parity computation, both specific to this
+-- bijection.  No general lemma beyond Mathlib's `Fin.insertNth_comp_rev` (already used); no
+-- construction to fix; not circular.  Mirror of the landed `mixedTauCancel_bij`.
 omit [Group H] [DecidableEq H] in
 /-- **`τ∘rev`-block reversal bijection + sign alignment** (`cup:tate`, `p ≤ -2`,
 mirror).

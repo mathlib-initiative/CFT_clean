@@ -123,6 +123,10 @@ sides are `homologyπ` of degree-`0` cycles with the *same* underlying cochain
 `invariantCochainZero_cocyclesIso₀_cocyclesMk`), whence equal because `iCycles` is
 mono. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(ii) / cup:tate-explicit (Prop. 2.14) — deg-0 C-model bridge
+-- Length (45 lines; port-cup-l09-1): necessary — it chains four independent identifications
+-- (bridge on the tie map, `π_comp_H0Iso_hom`, the `iCycles` dictionary, mono-cancellation),
+-- each already a named lemma; the proof is their glue.  No further general lemma to extract,
+-- no construction to fix, not circular (the dictionary lemma above is proved independently).
 theorem tateCohomologyIsoLinearYonedaHomology_inv_homologyπ_eq_tateH0ToTateZero
     (C : Rep k G) (z : (homCochainComplex C).cycles 0)
     (w : (Fin (0 + 1) → G) → C)

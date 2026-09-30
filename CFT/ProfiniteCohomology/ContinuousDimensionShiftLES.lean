@@ -132,8 +132,12 @@ after forgetting the topology (`forgottenContCohomologyFunctor i`) agrees,
 naturally, with taking continuous cohomology in `TopModuleCat k` and then
 forgetting: `forgottenContCohomologyFunctor i ≅ discreteModelFunctor ⋙
 ContinuousCohomology.functor k H i ⋙ forgetTopModuleCat k`. Assembled from the
-homology-preservation natural iso `forgetHomologyNatIso` (ColimitBridge). -/
+homology-preservation natural iso `forgetHomologyNatIso` (ColimitBridge).
+
+`@[implicit_reducible]`: a transparent wrapper — `Functor.isoWhiskerLeft` of
+`forgetHomologyNatIso`. -/
 -- blueprint.tex foundations:les / profinite-cohom:colim (forget₂ commutes with homology)
+@[implicit_reducible]
 noncomputable def forgottenContCohomologyNatIso (i : ℕ) :
     forgottenContCohomologyFunctor (k := k) (H := H) i ≅
       discreteModelFunctor ⋙ ContinuousCohomology.functor k H i ⋙ forgetTopModuleCat k :=
@@ -142,8 +146,12 @@ noncomputable def forgottenContCohomologyNatIso (i : ℕ) :
 
 /-- The forgotten continuous cohomology at degree `i` of a representation `A` is
 isomorphic to the forgotten continuous cohomology (in `TopModuleCat k`, then
-forgotten) of its discrete model `discreteModel A`. -/
+forgotten) of its discrete model `discreteModel A`.
+
+`@[implicit_reducible]`: an iso relabel — the component of `forgottenContCohomologyNatIso`
+at `A`. -/
 -- blueprint.tex foundations:les
+@[implicit_reducible]
 noncomputable def forgottenContCohomologyObjIso (i : ℕ) (A : Rep.{u} k H) :
     (forgottenContCohomologyFunctor i).obj A ≅
       (forgetTopModuleCat k).obj (continuousCohomology i (discreteModel A)) :=

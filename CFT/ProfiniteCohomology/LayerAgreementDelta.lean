@@ -265,7 +265,10 @@ theorem finiteLayer_chainIso_hom_eq (B : Rep k G) (U : OpenNormalSubgroup G)
             (Rep.quotientToInvariants B (U : Subgroup G))).hom := by
   rw [Iso.trans_hom, finiteLayerContCochainIso_hom, forgottenContCochainComplexIso_hom,
     fixedLayerHomogInhomogCochainIso, Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
-  congr 2
+  refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_)
+  apply HomologicalComplex.hom_ext
+  intro n
+  rw [contCochainInclusion_f, finiteContCochainComplexIso_hom_f]
 
 omit [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Reconciliation of `layerContAgreementIso` (= `bridgeU`) with the natural
@@ -514,10 +517,10 @@ theorem layerContAgreementIso_groupCohomologyδ_eq_contδ
 -- The layer-SES objects `(S.map (quotientToInvariantsFunctor U)).X{1,3}` are
 -- only *definitionally* (not syntactically) `Rep.quotientToInvariants S.X{1,3} U` (unfolding
 -- `ShortComplex.map` / the functor `.obj`), and the composite-functor objects of
--- `forgottenContCohomologyObjIso` are likewise only definitionally the discrete models.  Both make the intermediate
--- `rw`-rewritten composites ill-typed at `instances` transparency; relaxing the
--- backward `isDefEq` transparency (as Mathlib's `quotientToInvariantsFunctor`
--- itself does) lets the seam defeqs be crossed.
+-- `forgottenContCohomologyObjIso` are likewise only definitionally the discrete models.
+-- Both make the intermediate `rw`-rewritten composites ill-typed at `instances`
+-- transparency; relaxing the backward `isDefEq` transparency (as Mathlib's
+-- `quotientToInvariantsFunctor` itself does) lets the seam defeqs be crossed.
 omit [T2Space G] [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **General-SES δ-compatibility over `Q = G ⧸ U`.**  For an *arbitrary* short

@@ -59,9 +59,12 @@ The isomorphism is exposed in `ModuleCat k`, after applying the forgetful bridge
 `forgetTopModuleCat k` to the `TopModuleCat`-valued continuous cohomology. It is
 literally the homology-level bridge `bridgeU A U n`: its target
 `(inhomogeneousCochains (Rep.quotientToInvariants A U)).homology n` is, by definition of
-`groupCohomology`, the object `groupCohomology (Rep.quotientToInvariants A U) n`. -/
+`groupCohomology`, the object `groupCohomology (Rep.quotientToInvariants A U) n`.
+
+`@[implicit_reducible]`: an iso relabel — literally `bridgeU A U n`. -/
 -- blueprint.tex profinite-cohom:colim / profinite-cohom:torsion
 --   (continuous cohomology of the finite quotient `G ⧸ U` = ordinary group cohomology)
+@[implicit_reducible]
 noncomputable def layerContAgreementIso (A : Rep k G) (U : OpenNormalSubgroup G) (n : ℕ) :
     (forgetTopModuleCat k).obj
         (continuousCohomology n ((relInvariantsFunctor k (U : Subgroup G)).obj (discreteModel A))) ≅

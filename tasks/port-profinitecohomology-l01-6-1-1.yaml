@@ -94,6 +94,10 @@ notes: |
     left in place — whether their tactic elaboration still needs them is that module's own pass).
     `tateδ_comp_tateCor` is still `captured: false` / DEFAULT-FAIL (seamcheck's own whnf heartbeat limit; the tool
     has no heartbeat flag, only `--timeout`), so its 36-entry `needs` is still unminimised noise.
+  Merge race (orchestrator round 5): merged port/cft; the only conflict was the two PORT comments above
+  `attribute [implicit_reducible] restrictedRes` / `tateRes` in CFT/Foundations/TateChangeOfGroup.lean, which
+  port-profinitecohomology-l02-4 had tagged identically; took port/cft's side. Verdict JSONs union-merged
+  (both `tagged`). Full build green, gate PASS (hidden ours 0, declared ours 1).
   Lessons:
   - next time, run seamcheck on TateChangeOfGroup-sized modules (2100 lines) in the background *before* editing
     and never `lake build` its import closure while it runs; it took ~25 min per run here, and killing it with
@@ -113,4 +117,5 @@ notes: |
     watch for: a `LeftHomologyMapData` on `moduleCatLeftHomologyData` elaborates with `rfl` fields, but
     `rw`/`ModuleCat.hom_comp` on its fields fails (`K` is not reducibly `↧ker`) — prove the fields as
     `rfl` / `ModuleCat.hom_ext <LinearMap equation>` rather than `ext`+`rw`.
-
+  - next time, before tagging a wrapper in a shared landed module, `git log port/cft -S'implicit_reducible] <name>'`
+    — a parallel task may already have landed the same tag (a merge-conflict-only race here).

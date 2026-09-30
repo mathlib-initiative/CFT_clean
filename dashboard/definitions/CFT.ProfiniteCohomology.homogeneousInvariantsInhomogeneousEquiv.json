@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.homogeneousInvariantsInhomogeneousEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "evaluation lemma `homogeneousInvariantsInhomogeneousEquiv_apply` (rfl); the square consumes it through `homogeneousCochainsDiscreteModelEquiv_eq_partialProd`",
+   "outcome": "seam removed together with `homogeneousCochainsDiscreteModelEquiv` (same theorem, same measurement)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.DiscreteContinuousComparison CFT.ProfiniteCohomology.TopologicalModels (task port-profinitecohomology-l01-2-1)"
+  }
+ ],
+ "reason": "A hand-built `LinearEquiv` (the classical homogeneous ↔ inhomogeneous change of variables); evaluation lemma is the API.",
+ "task": "port-profinitecohomology-l01-2-1",
+ "date": "2026-09-30"
+}

@@ -7,6 +7,19 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.ProfiniteCohomology.ContinuousCohomologyTransport::upstream::continuousCohomologyHomogeneousCochainsPull_square": {
+  "cause": "upstream",
+  "needs": [
+   "ContinuousMonoidHom.toContinuousMonoidHom",
+   "ContIntertwiningMap.comp",
+   "ContIntertwiningMap.restrict",
+   "ContinuousMonoidHom.comp",
+   "ContIntertwiningMap.id"
+  ],
+  "note": "Hidden seam with no CFT definition in its load-bearing set: the square compares `res (q) (res (contHom φU) B)`-style restrictions whose group homs are built with Mathlib's `ContinuousMonoidHom.toContinuousMonoidHom` (the coercion `P ≃ₜ* Q → P →ₜ* Q`, not in the convention set) and `ContinuousMonoidHom.comp`; the local `contHom` is an `abbrev` for it. Nothing of ours to tag; fix is upstream (make the `ContinuousMulEquiv → ContinuousMonoidHom` coercion reducible or give `res` a `comp` simp-normal form).",
+  "task": "port-profinitecohomology-l01-2-1",
+  "date": "2026-09-30"
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "construction",
   "needs": [],

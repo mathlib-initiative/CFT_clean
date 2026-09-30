@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-foundations-l04-1
 title: "Port 2 Foundations module(s), import level 4, slab 3: CoindHomDualityLeafAssembly, ResBarComparisonLift"
-status: open
+status: complete
 priority: default
 depends_on: [port-foundations-l02-1, port-foundations-l03-1]
 summary: "Port 2 module(s) of CFT.Foundations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,52 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 4).
+
+  2026-09-30 (session 1, port-foundations-l04-1): DONE — both modules ported, green, GATE PASS.
+
+  * No retired names: both modules elaborated against this repository's Foundations unchanged
+    (the whole import closure was already here).  No statement changes; no retirement-map entries
+    added.
+  * Rule 1: the source's file-level `attribute [local instance] Fintype.ofFinite` is removed from
+    both files.  `ResBarComparisonLift` needs no replacement (the ambient instances suffice);
+    `CoindHomDualityLeafAssembly` needs exactly one, declared as
+    `noncomputable local instance : Fintype G := Fintype.ofFinite _` (same value, same pattern as
+    the ported `CoindHomTensorIndDuality`).  A `Fintype ↥K` instance turned out not to be needed.
+  * `CoindHomDualityLeafAssembly`:
+      - `crossConnectCochainMap_f_negSucc`: proof `simp only […]; rfl` replaced by plain `rfl`.
+        It is now the `rfl`-API read-off of the bridge and PASSES seamcheck at `.implicit`
+        (it previously failed with 9 CFT definitions in `needs`).
+      - `coindHomDualityLeaf`: dropped the source's `set_option maxHeartbeats 800000 in` and
+        `set_option backward.defeqAttrib.useBackward true in` (both verified unnecessary by
+        rebuild); kept `backward.isDefEq.respectTransparency false` (without it the first
+        `rw [resBarToBarComponent]` fails).  One of the three `erw`s is now a plain `rw`; the
+        other two were each retested and `rw` fails, with the reason written next to them.
+        Three-questions comment added above the (46-line) proof.
+        Annotation key:
+        `CFT.Foundations.CoindHomDualityLeafAssembly::backward.isDefEq.respectTransparency=false::coindHomDualityLeaf`
+        (cause construction).  seamcheck cannot minimise this theorem (kernel
+        `maximum recursion depth`, `captured: false`), so the gate does not budget it and the
+        `needs` list in the annotation is the raw unfold trace, not a load-bearing set.
+  * `ResBarComparisonLift`:
+      - `curry'_ε_comp_barCmpLiftNeg_zero`: the source retyped `h` to `… ≫ (barCmpLift K).f (-1)`
+        and immediately rewrote it back with `barCmpLift_f_negOne`, and closed with `exact h`,
+        which made the kernel unfold `barCmpLift` through its private recursive family
+        (`barCmpFamily` / `barCmpDown`).  Removed the round trip and moved the
+        `barCmpLift_f_negOne` rewrite onto the goal instead.  With the two tags below the
+        theorem's CFT residual is now empty (`ours = []`).
+      - Tagged `@[implicit_reducible]` (both transparent wrappers, verdict files written):
+        `CFT.Foundations.completeAugmentation` (= `Rep.standardComplex.ε k H`) in
+        `CompleteResolutionSeam.lean`, and `CFT.Foundations.completeStandardComplex.coaugmentation`
+        (= `completeCoseam k H`) in `CompleteStandardComplex.lean` — the sibling
+        `completeStandardComplexRestricted.coaugmentation` was tagged the same way by
+        port-cup-l01-1-1.
+      - `resBarToBarComponent_zero_comp_ε` keeps `backward.isDefEq.respectTransparency false`
+        (verified load-bearing); its prose was moved from the docstring into a `--` comment so
+        that the marker lands inside the three-line window seamcheck scans above a declaration
+        (otherwise the theorem reads as a hidden seam).  Annotation key:
+        `CFT.Foundations.ResBarComparisonLift::backward.isDefEq.respectTransparency=false::resBarToBarComponent_zero_comp_ε`.
+      - `curry'_comp_pre_app` is an `upstream` seam on Mathlib's `MonoidalClosed.curry'`,
+        annotated under `CFT.Foundations.ResBarComparisonLift::upstream::curry'_comp_pre_app`.
+  * Dead end recorded: `rw` in place of the two surviving `erw`s of `coindHomDualityLeaf`, and
+    removing `backward.isDefEq.respectTransparency false` from either module — all three fail
+    with "Did not find an occurrence of the pattern".

@@ -167,9 +167,11 @@ DECL_RE = re.compile(
     r"(?:private\s+|protected\s+|scoped\s+|local\s+|noncomputable\s+|unsafe\s+|partial\s+)*"
     r"(theorem|lemma|def|instance|abbrev|structure|class|inductive|opaque|example)\b\s*"
     r"([^\s:({\[⦃]+)?")
-# `re.M`: the marker is searched line-by-line inside a multi-line block (it used to be anchored
-# with a bare `^` over a joined 3-line window, so it only matched when it happened to be the first
-# line of that window -- i.e. exactly three lines above the `theorem`).
+# `re.M`: the marker is searched line-by-line inside a multi-line block.  It used to be anchored
+# with a bare `^` over a joined 3-line window above the declaration, so it only matched when it
+# happened to be the first line of that window -- i.e. exactly three lines above the `theorem`; a
+# `set_option backward… in` one or two lines above it (or inside the proof) was silently NOT counted
+# as a marker and the declaration was reported as a hidden seam.
 CORE_OPT_RE = re.compile(r"^\s*set_option\s+((?:backward|maxHeartbeats|synthInstance|maxRecDepth)[\w.]*)\s+\S+(\s+in\b)?", re.M)
 FILE_CORE_RE = re.compile(r"^set_option\s+(?:backward|maxHeartbeats|synthInstance|maxRecDepth)\S*\s+\S+\s*(--.*)?$", re.M)
 

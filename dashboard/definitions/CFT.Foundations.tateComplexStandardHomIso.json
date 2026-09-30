@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.tateComplexStandardHomIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (transparent wrapper: HomologicalComplex.Hom.isoOfComponents (tateComplexStandardXIso B))",
+   "outcome": "WORKS: needed by completeStandardHomScNegOneIso_hom_τ₂; the whole tree stays green.",
+   "evidence": "full `lake build` green after the tag sweep: `.lake/worker-build.log` → `Build completed successfully (3532 jobs)`; seamcheck (dashboard/tools/seamcheck.py) on CFT.ProfiniteCohomology.TateNegOneShapiroReadOff: hidden `ours` seams 6 → 1 after the first tag round (.lake/seams.json vs .lake/seams2.json); port-gate seamcheck over the 9 changed modules: 78 theorems, hidden ours 2 (.lake/port-seams.json)"
+  }
+ ],
+ "reason": "Transparent wrapper, tagged in its defining module (PORT_STANDARD §0/rule 3: tag wrappers in their defining module even when it already exists here). The tag is verified on the full tree and removes the seam at the definition instead of declaring it at the consumers.",
+ "wrapper": "HomologicalComplex.Hom.isoOfComponents (tateComplexStandardXIso B)",
+ "task": "port-profinitecohomology-l02-5",
+ "date": "2026-09-30"
+}

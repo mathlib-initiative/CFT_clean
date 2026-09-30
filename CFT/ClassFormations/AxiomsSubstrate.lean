@@ -167,6 +167,11 @@ noncomputable def layerResCoeff (A : Rep k G) (U V W : OpenSubgroup G) (hVU : V 
   Rep.ofHom ⟨Submodule.inclusion (layerCoeff_invariants_le A U V W hVU),
     fun g => QuotientGroup.induction_on g fun _ => rfl⟩
 
+-- Transparent wrapper (`Rep.ofHom` of the identity-on-vectors `Submodule.inclusion`, exactly the
+-- shape of `layerCorCoeff` below): tagged so proofs need no defeq marker to see through it
+-- (port standard rule 2).
+attribute [implicit_reducible] layerResCoeff
+
 /-- The finite-layer **restriction** `Ĥ²(U/W, C^W) → Ĥ²(V/W, C^W)` for a chain
 `W ⊆ V ⊆ U` of open subgroups normal in `U`, along the injection `V/W ↪ U/W`
 (`layerResHom`) paired with the coefficient identification `C^W ≅ C^W`
@@ -479,6 +484,10 @@ inflation square of `cf:axioms` axiom (II), for `m = [U:V]`, `n = [U:W]`). -/
 def cyclicIncl {m n : ℕ} (h : m ∣ n) (hn : n ≠ 0) : cyclicTarget m →+ cyclicTarget n :=
   AddSubgroup.inclusion (cyclicTarget_dvd_le h hn)
 
+-- Transparent wrapper (`AddSubgroup.inclusion` of the subgroup inequality):
+-- tagged so proofs need no defeq marker to see through it (port standard rule 2).
+attribute [implicit_reducible] cyclicIncl
+
 /-- Scaling by `a` maps `(1/(a·q))ℤ/ℤ` into `(1/q)ℤ/ℤ`. -/
 theorem nsmul_mem_cyclicTarget {a q : ℕ} (ha : a ≠ 0) (hq : q ≠ 0)
     {x : QModZ} (hx : x ∈ cyclicTarget (a * q)) : a • x ∈ cyclicTarget q := by
@@ -497,6 +506,11 @@ def cyclicMul (a q : ℕ) (ha : a ≠ 0) (hq : q ≠ 0) :
   toFun x := ⟨a • (x : QModZ), nsmul_mem_cyclicTarget ha hq x.2⟩
   map_zero' := by ext; simp
   map_add' x y := by ext; simp [smul_add]
+
+-- Transparent wrapper (the bundled `AddMonoidHom` of `x ↦ a • x` on the cyclic targets;
+-- `coe_cyclicMul` is its API lemma): tagged so proofs need no defeq marker to see through
+-- it (port standard rule 2).
+attribute [implicit_reducible] cyclicMul
 
 /-- Underlying `ℚ/ℤ`-value of `cyclicMul`: `cyclicMul a q _ _ x = a • (x : ℚ/ℤ)`. -/
 theorem coe_cyclicMul (a q : ℕ) (ha : a ≠ 0) (hq : q ≠ 0) (x : cyclicTarget (a * q)) :

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.completeAugmentation",
+ "verdict": "tagged",
+ "wrapper": "`Rep.standardComplex.ε k H` — a one-line retyping of Mathlib's augmentation at `(Rep.standardComplex k H).X 0`",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.completeAugmentation` (CompleteResolutionSeam.lean): transparent wrapper, the body is literally `Rep.standardComplex.ε k H`.",
+   "outcome": "WORKS: `CFT.Foundations.curry'_ε_comp_barCmpLiftNeg_zero` (ResBarComparisonLift.lean) no longer needs any CFT definition unfolded — its residual load-bearing set at `.implicit` is Mathlib-only (`ours = []` in .lake/seams4.json, was ['barCmpFamily', 'completeStandardComplex.coaugmentation', 'barCmpLift', 'completeAugmentation', 'barCmpDown']).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams4.json CFT.Foundations.ResBarComparisonLift: curry'_ε_comp_barCmpLiftNeg_zero declared=True captured=True ours=[]; full `lake build` green (.lake/worker-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md rule 3 / §5); tagged in its defining module, full build stays green.",
+ "task": "port-foundations-l04-1",
+ "date": "2026-09-30"
+}

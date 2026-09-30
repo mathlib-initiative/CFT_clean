@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.kLinearDualMapLinear",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] kLinearDualMapLinear` in `CFT/Foundations/FreeTensorHomDualityNaturality.lean`. Transparent wrapper: bundles `h ↦ (kLinearDualFunctor k G).map h.op` as a `LinearMap`; the two remaining fields are the additivity/homogeneity proofs (same shape as the tagged `coinvariantsTensorMapEval` in the same file).",
+   "outcome": "Tagged; `lake build CFT.Foundations.FreeTensorHomDualityNaturality` green. The declared seam `freeTensorHomDuality_naturality` keeps only `CFT.Foundations.ihomPrecomp` (which has its own verdict, dashboard/definitions/CFT.Foundations.ihomPrecomp.json) plus Mathlib constants.",
+   "evidence": "seamcheck before: `freeTensorHomDuality_naturality` (declared) needs ['CFT.Foundations.kLinearDualMapLinear','CFT.Foundations.ihomPrecomp'] (.lake/audit.json); after: needs ['CFT.Foundations.ihomPrecomp'] only (.lake/two.json)."
+  }
+ ],
+ "reason": "Transparent wrapper (a `LinearMap` bundling of the dual functor's action on morphisms); the statement of the naturality square is about the bundled map, so the consumer cannot avoid seeing through it.",
+ "task": "port-profinitecohomology-contcochain-api-2",
+ "date": "2026-09-30"
+}

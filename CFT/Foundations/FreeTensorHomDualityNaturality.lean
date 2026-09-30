@@ -216,6 +216,11 @@ noncomputable def kLinearDualMapLinear (X Y : Rep k G) :
     rw [show (r • h).hom.toLinearMap = r • h.hom.toLinearMap from rfl, LinearMap.comp_smul]
     rfl
 
+-- Transparent wrapper: bundles `h ↦ (kLinearDualFunctor k G).map h.op` as a `LinearMap`
+-- (the two fields are linearity proofs); tagged `implicit_reducible` like
+-- `coinvariantsTensorMapEval` below (see the ledger verdict for `kLinearDualMapLinear`).
+attribute [implicit_reducible] kLinearDualMapLinear
+
 variable {β γ : Type u} [Finite β] [DecidableEq β] [Finite γ] [DecidableEq γ]
 
 /-- Evaluation `h ↦ (C ⊗ h)_G x` at a fixed `x`, bundled as a `k`-linear map in `h`. -/

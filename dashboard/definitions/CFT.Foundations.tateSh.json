@@ -1,19 +1,19 @@
 {
  "definition": "CFT.Foundations.tateSh",
- "verdict": "difficult",
+ "verdict": "tagged",
  "tried": [
   {
-   "fix": "consumer-side API lemma: prove `tateSh_eq_tateCohomologyCoindIso` (`:= rfl`) in the porting module and rewrite with it instead of `simp only [tateSh]`; keep `hNeg` in its native `tateCohomologyIsoGroupHomology` spelling instead of `simp only [tateCohomologyIsoGroupHomology] at hNeg`, and `set` the abbreviations at that spelling",
-   "outcome": "partial: it removed every proof-term unfolding and made the module's `set_option backward.isDefEq.respectTransparency false` unnecessary for elaboration, but seamcheck still reports both definitions — the residual need is in the *statement* (`(tateSh K M i).hom ≫ (tateNegIsoHomology M i n _).hom` after `TateCohomology.δ hcoind (-(n+2))`), which the port may not change (PORT_STANDARD prime directive)",
-   "evidence": "lake build green without the flag; .lake/seams6.json: tateSh_comp_tateNegIsoHomology_delta_square still needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh']"
+   "fix": "consumer-side API lemma: prove `tateSh_eq_tateCohomologyCoindIso` (`:= rfl`) in the porting module (CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean) and rewrite with it instead of `simp only [tateSh]`; keep `hNeg` in its native `tateCohomologyIsoGroupHomology` spelling",
+   "outcome": "partial (task port-profinitecohomology-l01-7): it removed every proof-term unfolding and made the module's transparency flag unnecessary for elaboration, but seamcheck still reported both definitions - the residual need was in the *statement* (`(tateSh K M i).hom >> (tateNegIsoHomology M i n _).hom` after `TateCohomology.delta hcoind (-(n+2))`), which a port may not restate",
+   "evidence": ".lake/seams6.json (task port-profinitecohomology-l01-7): tateSh_comp_tateNegIsoHomology_delta_square still needs ['CFT.Foundations.tateCohomologyIsoGroupHomology','groupHomology.functor','CFT.Foundations.tateSh']"
   },
   {
-   "fix": "@[implicit_reducible] at the definition (the correct fix: both are one-line wrappers)",
-   "outcome": "not attempted in this slab: both definitions live in already-landed modules (CFT/Foundations/Shapiro.lean, CFT/Foundations/Tate.lean) whose downstream closure is 87 of the repository's 169 CFT modules; editing those files also pulls them into the gate's changed-file set, which would require clearing their own (pre-port, ungated) seams. Filed as task port-profinitecohomology-l01-7-1.",
-   "evidence": "reverse-import closure computed over CFT/**/*.lean: 87 modules downstream of CFT.Foundations.Tate"
+   "fix": "`attribute [implicit_reducible] tateSh` right after the definition in CFT/Foundations/Shapiro.lean (attribute form, so `scripts/port_gate_check.py sigdiff` sees an unchanged signature)",
+   "outcome": "success: full `lake build` green (all 87 downstream modules rebuilt), and the consumer seam in CFT.ProfiniteCohomology.TateShapiroNegDeltaRHS disappeared, so its `set_option backward.isDefEq.respectTransparency false in` marker and its dashboard/annotations.json entry were removed",
+   "evidence": ".lake/seams-rhs.json: hidden_needs_ours = 0, top_unfolded_consts = [['groupHomology.functor',1]]; `bash scripts/port-gate.sh` -> GATE PASS"
   }
  ],
- "reason": "Transparent wrapper (`tateSh H B n := tateCohomologyCoindIso B n`, CFT/Foundations/Shapiro.lean:402) but it is not this slab's file: the seam is statement-level in CFT.ProfiniteCohomology.TateShapiroNegDeltaRHS and the definition-level tag belongs to a Foundations-scoped task (port-profinitecohomology-l01-7-1). Declared + annotated meanwhile.",
- "task": "port-profinitecohomology-l01-7",
- "date": "2026-09-29"
+ "reason": "Transparent wrapper (`tateSh H B n := tateCohomologyCoindIso B n`, CFT/Foundations/Shapiro.lean:402): the tag is the PORT_STANDARD 2/5 fix and it removes the statement-level seam of CFT.ProfiniteCohomology.TateShapiroNegDeltaRHS::tateSh_comp_tateNegIsoHomology_delta_square (seamcheck after the tag: hidden ours = 0 for that module; the only residual need is the Mathlib constant `groupHomology.functor`). The marker and its annotation were deleted in this task. Cost of touching the defining modules: CFT/Foundations/Shapiro.lean and CFT/Foundations/Tate.lean have 87 modules downstream and carried a file-level `attribute [local instance] Fintype.ofFinite`, which rule 1 forbids in a changed file; that attribute was replaced by a named `private noncomputable local instance instFintypeOfFiniteLocal` (instance-reducible, so it still unfolds at `.implicit` transparency) in Shapiro.lean, plus the section-scoped priority-10000 variant for the cor-correspondence section; in Tate.lean the same rule-1 conversion landed independently via task port-classformations-l01-2-1-1 (merged from port/cft) and this contribution keeps that spelling.",
+ "task": "port-profinitecohomology-l01-7-1",
+ "date": "2026-09-30"
 }

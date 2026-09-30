@@ -83,6 +83,7 @@ to the degree-`(-1)` homology of the standard Hom-complex
 `Hom_H(Q.complex.op, B)`, via the same left-homology / `homologyIsoSc'` plumbing
 that presents `modifiedHomologyZeroIsoTateNegOne`. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`(-1)` Hom presentation
+@[implicit_reducible]
 noncomputable def modifiedHomologyZeroIsoCompleteStandardHomNegOne (B : Rep k H) :
     modifiedHomologyZero B ≅ (completeStandardHomComplex B).homology (-1) :=
   modifiedHomologyZeroIsoNormShortComplexH B ≪≫
@@ -183,6 +184,7 @@ theorem modifiedHomologyZeroIsoTateNegOne_comp_homologyMap (B : Rep k H) :
 it is determined by its unique value.  Assembled from `Finsupp.linearEquivFunOnFinite`
 and `LinearEquiv.funUnique`. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`(-1)` singleton evaluation
+@[implicit_reducible]
 noncomputable def finsuppFinZeroEquiv (B : Rep k H) :
     ((Fin 0 → H) →₀ B) ≃ₗ[k] B :=
   Finsupp.linearEquivFunOnFinite k B (Fin 0 → H) ≪≫ₗ LinearEquiv.funUnique (Fin 0 → H) k B
@@ -195,6 +197,7 @@ into `B` is `k`-linearly equivalent to `B`.  This is the degree-`(-1)` analog of
 equivalence `dualHomChainsXEquiv B 0` and the singleton evaluation
 `finsuppFinZeroEquiv`. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`(-1)` evaluation
+@[implicit_reducible]
 noncomputable def standardHomEvalNegOneEquiv (B : Rep k H) :
     ((completeStandardComplex k H).X (-1) ⟶ B) ≃ₗ[k] B :=
   dualHomChainsXEquiv B 0 ≪≫ₗ finsuppFinZeroEquiv B

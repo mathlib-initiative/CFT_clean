@@ -64,6 +64,12 @@ description: |
   3. Once (1) lands, the docstring split in `ContinuousInfResDiagram.lean` (and its explanatory comment)
      can be reverted.
 notes: |
+  2026-09-30 01:15 (operator): FIXED in dashboard/tools/seamcheck.py on port/cft — CORE_OPT_RE is MULTILINE, a marker is
+  searched in the declaration's whole preamble (docstring, comments, attributes, further `… in` lines) and in its own
+  body only (never the next declaration's preamble); `declared` = core marker only, `erw`/`change` no longer declare.
+  Verified on CFT.ProfiniteCohomology.ContinuousInfResDiagram (the one remaining marker, line 572, is detected; the
+  `change`-only theorems are now hidden). If you are the worker of worktree_000039 rebasing: keep the port/cft versions of
+  seamcheck.py and this file, add any further findings to the notes, and report complete.
   Filed 2026-09-30 by the worker of port-profinitecohomology-l01-2 (session 2). The gate is green in that
   worktree with the workaround in place; this task is about the checker, not about that module.
 

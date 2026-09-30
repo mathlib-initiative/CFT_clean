@@ -1,0 +1,111 @@
+schema_version: "1"
+id: port-foundations-tag-pass-1-1
+title: "Unblock the Foundations tag pass: clear the pre-existing gate debt of the six Foundations files the twelve tags must be written into"
+status: open
+priority: high
+depends_on: []
+summary: >
+  The twelve `@[implicit_reducible]` tags of `port-foundations-tag-pass-1` are written, built and
+  measured: with all twelve in place the whole tree is green and all twelve definitions vanish from
+  every load-bearing `needs` set (192 seams). They cannot be landed because writing them edits six
+  pre-existing Foundations files, and the port gate then charges those files' *own* pre-existing
+  seam debt to the PR. This task clears that debt, file by file, and then lands the tags.
+description: |
+  ## State (measured 2026-09-30 in worktree_000043, task port-foundations-tag-pass-1)
+
+  All twelve tags applied (as `attribute [implicit_reducible] <name>` lines right after each
+  definition, signatures untouched):
+
+    * `lake build` → `Build completed successfully (3548 jobs)` (`.lake/worker-build3.log`);
+    * seamcheck over the 80 modules of `dashboard/seam-baseline.json` (`.lake/tagpass.json`,
+      ~35 min with `--jobs 10`, 3 modules time out at 1500 s: `Foundations.AcyclicResolution`,
+      `Foundations.InflationRestrictionGroupChange`, `ProfiniteCohomology.Deflation`):
+      each of the twelve definitions appears in the `needs` of **0** failing theorems,
+      against 39/24/19/18/17/16/15/11/9/8/8/8 before (`/tmp/seams/check_clean.json`);
+      hidden `ours` over those modules 327 → 282; 83 `seam-baseline.json` entries become removable.
+
+  Two side effects of the tags, both mandatory when they land:
+
+    * the global tag on `shResLinYonedaFunctor` makes two pre-existing
+      `attribute [local implicit_reducible] shResLinYonedaFunctor` lines illegal
+      (`CFT/Foundations/ShapiroGlue.lean:772`, `CFT/Foundations/Shapiro.lean:216`;
+      Lean: "failed to set `[local implicit_reducible]`, … is currently `[implicit_reducible]`").
+      Delete them — the global tag subsumes both. This pulls `Shapiro.lean` in as well.
+    * `CFT.Foundations.completeStandardHomComplex` is **already tagged on `port/cft`**
+      (commit of task `port-profinitecohomology-l02-5`, `@[implicit_reducible]` prefix in
+      `CFT/Foundations/CompleteResolutionTateBridge.lean`, verdict file already present). Do not
+      add a second tag: two attributes on one declaration is a build error.
+
+  ## What the gate charges, per file (`bash scripts/port-gate.sh`, mode `attempt`)
+
+  | file | rule 1 | declared `ours` (unannotated) | hidden `ours` | baselined |
+  |---|---|---:|---:|---:|
+  | `Foundations/DimensionShift.lean` | file-level `attribute [local instance] Fintype.ofFinite` | 0 | 24 | **1** |
+  | `Foundations/InflationRestriction.lean` | same | 12 | 46 | 59 ✓ |
+  | `Foundations/TotalComplexQuasiIso.lean` | — | 4 | 17 | 29 ✓ |
+  | `Foundations/TateGroupIso.lean` | same | 5 | 10 | 12 ✓ |
+  | `Foundations/ShapiroGlue.lean` | — | 3 | 3 | 5 ✓ |
+  | `Foundations/Shapiro.lean` | 2 lines (already fixed on `port/cft`) | 2 | 3 | 6 ✓ |
+
+  So the *hidden* debt is covered by `dashboard/seam-baseline.json` everywhere **except
+  `DimensionShift.lean`**, and the real work is the *declared* seams.
+
+  ### (a) `DimensionShift.lean` — a broken baseline row, not new debt
+  `dashboard/seam-baseline.json` lists one theorem for this module. The run it was made from
+  (`/tmp/seams/check_clean.json`, 2026-09-29) records `"checked": 3` for
+  `CFT.Foundations.DimensionShift` — it measured 3 of the module's 124 theorems and the other 121
+  were never looked at. Today's checker reports `124 theorems … hidden ours 24; declared ours 0`
+  (`.lake/gate2.log`), on a file whose text differs from the merge base only by the two
+  `attribute` lines and the `Fintype` conversion. The 24 are inherited debt that was never
+  measured, not debt this PR creates.
+  **Operator decision needed** (the baseline is shrink-only by PORT_STANDARD.md rule 2, so a
+  worker must not grow it): either
+    1. re-measure `dashboard/seam-baseline.json` for the modules whose 2026-09-29 row came from a
+       partial run (`checked` far below the module's theorem count) and correct those rows, or
+    2. clear the 24 at their definitions in the same PR. 21 of them need only definitions that
+       live in `DimensionShift.lean` itself (`constLinearMap`, `shiftUpHom`, `extendNeOne`,
+       `restrictNeOne`, `normHom`, `normLinearMap`, `shiftUpIter` (recursive — TechDebt §8 warns
+       against tagging recursive defs), `shiftDownBaseIhomIso`, `normElementHom`,
+       `augmentationIdealBasis`, `leftRegularDualEquiv`, `shiftUpMapIso`, `augmentationHom`,
+       `shiftUpBaseIhomIso`); the remaining 2 theorems need `ihomPrecomp`, `ihomShortComplex`,
+       `ihomIndLeftIso`, which live in other modules and cascade.
+  Option 1 is far cheaper and is what the measurement supports.
+
+  ### (b) the declared seams
+  Each declared `ours` seam needs a `dashboard/annotations.json` entry (`cause: construction`) plus
+  a complete verdict for every CFT definition in its `needs`. Better, where the definition is a
+  wrapper: tag it and delete the now-dead `set_option backward.isDefEq.respectTransparency false in`
+  marker (rule 6, TechDebt §14). The definitions with no verdict today, per file, are listed in
+  the seam dump `.lake/tagpass.json` (`declared: true` entries); the largest block is
+  `InflationRestriction.lean` (≈35 definitions, mostly the `kerInfShift*` / `invSES*Functor`
+  natural-transformation family and the `transgression` cochain family).
+
+  ### (c) rule 1
+  The gate's rule-1 regex rejects any line starting with `attribute [local instance`, including the
+  per-declaration `… in` form. Use the landed idiom
+  (`CFT/Foundations/{Shapiro,Tate}.lean`, commit 91624976f):
+
+      private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+        Fintype.ofFinite α
+
+  Verified in this session for `DimensionShift.lean`: the conversion builds green and the gate's
+  rules 1 and 5 pass on it (`.lake/gate2.log`).
+
+  ## Suggested split
+  One child per file (they are independent once the tags are applied as a set); `DimensionShift`
+  first, since it carries the two biggest definitions (`shiftUpShortComplex` 39 seams,
+  `shiftDownShortComplex` 19) and needs only the baseline decision.
+  `ShapiroGlue.lean`/`Shapiro.lean` are already owned by `port-profinitecohomology-l01-7-1-1`
+  (which holds the `deferred` verdicts of `shRes`, `linYonedaMap`, `shPhi`, `shEval1` on
+  `port/cft`): fold `shResLinYonedaFunctor` into that task rather than filing a twin.
+notes: |
+  Filed 2026-09-30 by the worker of port-foundations-tag-pass-1 after applying, building and
+  measuring all twelve tags and then reverting them (nothing half-finished is left in Lean).
+  The nine `deferred` verdicts written by that session
+  (`dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpInvariantsShortComplex,
+  shiftDownShortComplex,TotalComplexQuasiIso.column,invSESb,invSESa,relabelTateIso,
+  tateComplexIsoOfCompatiblePair,shResLinYonedaFunctor}.json`) name this task, and carry the exact
+  tag text and the measurement, so the landing session does not repeat the 35-minute seamcheck.
+  `shRes` and `linYonedaMap` already have `deferred` verdicts on `port/cft`
+  (task port-profinitecohomology-l01-7-1-1) and `completeStandardHomComplex` a `tagged` one — do
+  not rewrite those files.

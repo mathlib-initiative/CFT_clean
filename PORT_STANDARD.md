@@ -54,12 +54,13 @@ tool, never hand-edited). Most frequent: `Function.Injective`, `Set.Subset`, `Se
 `Quotient.mk`, `Eq.mpr`, `CategoryTheory.eqToHom`.
 
 Cross-cut: **declared** (the theorem carries a core `set_option … in` marker — anywhere in the
-block Lean attaches to it, since the marker must sit *above* the docstring — or inside its proof,
-or its file carries a file-level core option) vs **hidden** (no marker). `erw` and `change` are
-**not** declarations of a transparency seam (corrected 2026-10-01, task
-`port-profinitecohomology-l01-2-3`: a proof that happens to use `change` says nothing about relying
-on a `def` unfolding, and counting it accepted unmarked seams; `erw` has rule 5). They are still
-reported, per failing theorem, in `weak_markers`.
+block Lean attaches to it, since the marker must sit *above* the docstring and attributes — or
+inside its proof, or its file carries a file-level core option) vs **hidden** (no marker). `erw` and
+`change` are recorded but do **not** declare a transparency seam: a `change` anywhere in a proof
+must not launder an unfolding of one of our definitions (checker bug found by a worker on
+2026-09-30; the classifier itself was corrected on 2026-10-01 in task
+`port-profinitecohomology-l01-2-3`, where `erw`/`change` stopped implying `declared` — `erw` has
+rule 5). They are still reported, per failing theorem, in `weak_markers`.
 
 Cost: ~2 ms per theorem; loading a module dominates (20–60 s, one process per module; a whole
 slab can be checked from one process that imports the slab's aggregate module).
@@ -112,18 +113,21 @@ Mathlib design points (`Rep.barResolution`×18, `tateCohomologyFunctor`×15,
 A port PR is one import-closed slab of modules (proposed: 50–120). It is **unmergeable** if any
 of the following holds. Rules 1–6 are machine-checked in the merge worktree; 7–8 are the reviewer's.
 
-1. **Global options.** Any file-level `set_option` (core *or* linter) in a changed file; any
-   file-level `attribute [-instance]` / `attribute [local instance]`. Zero tolerance.
+1. **Global options.** Any file-level `set_option` (core *or* linter) or file-level `attribute [-instance]` /
+   `attribute [local instance]` that a PR *adds*. Zero tolerance for new ones; a line that a pre-existing module
+   already had at the merge base is inherited debt the dashboard tracks (added 2026-09-30: touching an existing
+   Foundations module to tag a wrapper must not require clearing its inherited file-level lines first).
 2. **Hidden `ours` seams.** Every theorem in the slab whose load-bearing set contains a `CFT.*`
    definition must be *declared*: either the definition is tagged `@[implicit_reducible]` (then it
    is no longer a seam) or the theorem carries the visible marker **and** an entry in
    `dashboard/annotations.json` with `cause: construction` naming the definition and the restructure
    task. Undeclared `ours` seam → fail. Hidden seams that a module *already had* before the port
-   (`dashboard/seam-baseline.json`, 372 theorems in 84 pre-existing modules, measured 2026-09-29 — and,
-   since 2026-10-01, any seam whose declaration is byte-identical to the merge base, which is the same
-   judgement computed instead of listed) are inherited
+   (`dashboard/seam-baseline.json`, 372 theorems in 84 pre-existing modules, measured 2026-09-29) are inherited
    debt tracked by the dashboard, not this PR's: touching an existing module to tag a wrapper does not
-   oblige the PR to clear that module's inherited seams. The baseline only shrinks. This is the rule that makes laundering pointless: the
+   oblige the PR to clear that module's inherited seams. The baseline only shrinks. Because the 2026-09-29 baseline run was partial for 44 modules (early checker bugs),
+   the gate also exempts any theorem whose source text is unchanged since the merge base: an unchanged theorem
+   cannot have gained a seam from the PR. The same exemption covers pre-existing *declared* seams that were
+   never annotated. This is the rule that makes laundering pointless: the
    checker sees the seam whatever the surface syntax.
 3. **Attempt budget per definition** (decided 2026-09-29, replacing the count ratchet). The unit of
    debt is the **load-bearing definition** the checker names, not the theorem: 39 theorems that
@@ -189,10 +193,13 @@ request_changes in 449).
 `set_option … in` is now found wherever Lean accepts it (the old regex required it to sit exactly
 three lines above the `theorem`, so a normal multi-line docstring hid it), and `erw`/`change` no
 longer imply `declared`. So that no landed module goes red because the *classifier* changed, the
-gate now treats a seam as inherited — dashboard-tracked, not charged — when its declaration is
+gate treats a seam as inherited — dashboard-tracked, not charged — when its declaration is
 **byte-identical to the merge base** (`dashboard/seam-baseline.json`'s judgement, computed instead
-of listed), and consults that before the declared/annotated branch. A declaration the PR edits is
-charged exactly as before. Measured fallout on the 17 ProfiniteCohomology/Cup modules that have
+of listed), on both the hidden and the declared-but-unannotated branch
+(`scripts/port_gate_check.py`'s `inherited_theorem`, landed concurrently by
+`port-profinitecohomology-contcochain-api-2`'s sibling session and kept as the single
+implementation when the two branches merged). A declaration the PR edits is charged exactly as
+before. Measured fallout on the 17 ProfiniteCohomology/Cup modules that have
 `change`/`erw`-only proofs with failing seams: 1 seam reclassified hidden
 (`NegativeStandardComplex::negDiff_comp_negDiff`, needs `negDiff`) and 1 reclassified declared
 (`TateNegOneNaturality::normShortComplex_range_toCycles`, already baselined); the repo-wide

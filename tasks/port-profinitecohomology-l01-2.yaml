@@ -6,6 +6,7 @@ priority: high
 depends_on:
   - port-profinitecohomology-l01-2-1
   - port-profinitecohomology-l01-2-2
+  - port-ruling-contcohom-toprep
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 1 · chunk `port-profinitecohomology-l01-2` · import level 1 (all imports are already in this repository or in chunks this task depends on).
@@ -60,6 +61,11 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
+  subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
+  2026-09-30 01:20 (operator): depends_on set to the two children the last session named as blockers, so this chunk is not
+  re-dispatched into a blocked report before they land. When both are complete: finish the remaining modules, full build,
+  gate, `status: complete`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
 
   ## Session 1 (2026-09-30, worktree_000011) — 3 of 6 modules landed, 3 blocked

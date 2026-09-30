@@ -159,6 +159,7 @@ function (`shapiroCoeff_norm_apply`), hence `0` in `Coind B`.  This is the
 concrete cycle-level action of the *inverse* Tate-Shapiro iso on the
 modified-homology presentation. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-(-1) inverse Tate-Shapiro
+@[implicit_reducible]
 noncomputable def shapiroNegOneNormKer (B : Rep k ↥H) :
     normKer B →ₗ[k] normKer (Rep.coind H.subtype B) :=
   (shapiroCoeff B ∘ₗ (normKer B).subtype).codRestrict (normKer (Rep.coind H.subtype B))

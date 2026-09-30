@@ -117,6 +117,12 @@ noncomputable def truncHomTermIso (n : ℕ) :
     truncHomTerm A n ≅ (groupHomology.inhomogeneousChains A).X (n + 1) :=
   (truncHomTermLEquiv A n).toModuleIso
 
+-- `truncHomTerm A n` is `ModuleCat.of k (negTerm k G (n+2) ⟶ A)`, so the statement only typechecks
+-- with that carrier visible: the wrapper has to unfold here.  The repair is
+-- `@[implicit_reducible]` on the definition in `CFT/ProfiniteCohomology/Deflation.lean` (verified
+-- to clear this seam), blocked on that module's rule-1 debt — task
+-- port-profinitecohomology-contcochain-api-2-1.
+set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem truncHomTermIso_hom_apply (n : ℕ) (f : negTerm k G (n + 2) ⟶ A) :
     (truncHomTermIso A n).hom f = truncHomTermLEquiv A n f := rfl

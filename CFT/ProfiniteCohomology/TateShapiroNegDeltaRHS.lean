@@ -70,48 +70,39 @@ proof below rewrites with, instead of unfolding the definition inside the proof 
 lemma tateSh_eq_tateCohomologyCoindIso (H : Subgroup G) [Finite ↥H] (B : Rep k ↥H) (n : ℤ) :
     tateSh H B n = tateCohomologyCoindIso B n := rfl
 
--- **RHS-composite δ-square (complete-resolution side).**
---
--- For a short exact sequence `S : ShortComplex (Rep k ↥K)` (the intended model is
--- `Foundations.shiftDownShortComplex M` with `S.X₃ = M`) together with its coinduced
--- short exact sequence over `G`
--- (`hcoind : (S.map (Rep.coindFunctor k K.subtype)).ShortExact`), the RHS Shapiro
--- composite `RHS(M, m) = (tateSh K M i).hom ≫ (tateNegIsoHomology M i m _).hom`
--- (`i = -(m+1)`) intertwines the Tate connecting map `TateCohomology.δ hcoind (-(n+2))` over
--- `G` of the coinduced sequence with the ordinary group-homology connecting map
--- `groupHomology.δ hS (n+1) n` over `K`:
---
---   `TateCohomology.δ hcoind (-(n+2)) ≫ RHS(S.X₁, n)`
---   `  = RHS(S.X₃, n+1) ≫ groupHomology.δ hS (n+1) n rfl`
---
--- (degree-(n+1) instance of RHS uses `i = -(n+2)`, degree-`n` instance uses
--- `i = -(n+1)`).
---
--- Tiled from the two cited δ-squares by `Category.assoc` + two rewrites, exactly as
--- `groupHomology.indIso_naturality_δ`.
---
--- blueprint.tex foundations:shapiro (Prop 1.13); foundations:restr-complete (Lemma 1.19);
---   foundations:tate-les (Thm 1.12) — RHS Shapiro composite intertwines δ
---
 -- Length (50 lines, PORT_STANDARD rule 6): necessary and already minimal. (1) yes, but only
 -- because the seven morphisms of the square are spelled out by `set` so that the closing
 -- `Eq.trans` chain is purely formal; (2) nothing to extract — both mathematical inputs are cited
 -- lemmas (`tateCohomologyCoindIso_naturality_δ`, `tateδ_comp_isoGroupHomology`); (3) the strategy
 -- is the tiling idiom of `groupHomology.indIso_naturality_δ`, and it is not circular.
--- Declared seam (PORT_STANDARD §2; annotation key: this module ::
--- backward.isDefEq.respectTransparency=false :: tateSh_comp_tateNegIsoHomology_delta_square):
--- the *statement* composes `(tateSh K M i).hom ≫ (tateNegIsoHomology M i n _).hom`, whose two
--- Tate objects are interchangeable only after the transparent wrappers `Foundations.tateSh` and
--- `Foundations.tateCohomologyIsoGroupHomology` unfold.  The proof itself no longer unfolds them
--- (it rewrites with `tateSh_eq_tateCohomologyCoindIso` above); the residual seam is statement-level
--- and can only be removed by tagging the two wrappers at their definitions -- see
--- `dashboard/definitions/CFT.Foundations.tateSh.json`.
--- The docstring below is deliberately short: the seam marker must sit within three lines of the
--- declaration for `dashboard/tools/seamcheck.py` to see it, and Lean requires it above the
--- docstring.
-set_option backward.isDefEq.respectTransparency false in
-/-- **RHS-composite δ-square (complete-resolution side)**: the RHS Shapiro composite
-intertwines the Tate connecting map with `groupHomology.δ` (details in the comment above). -/
+--
+-- No seam marker: the two wrappers this statement composes, `Foundations.tateSh` and
+-- `Foundations.tateCohomologyIsoGroupHomology`, are tagged `@[implicit_reducible]` at their
+-- definitions (`CFT/Foundations/Shapiro.lean`, `CFT/Foundations/Tate.lean`; task
+-- `port-profinitecohomology-l01-7-1`), so the statement-level defeq is available at `.implicit`
+-- transparency and the proof needs no transparency flag.
+/-- **RHS-composite δ-square (complete-resolution side).**
+
+For a short exact sequence `S : ShortComplex (Rep k ↥K)` (the intended model is
+`Foundations.shiftDownShortComplex M` with `S.X₃ = M`) together with its coinduced
+short exact sequence over `G`
+(`hcoind : (S.map (Rep.coindFunctor k K.subtype)).ShortExact`), the RHS Shapiro
+composite `RHS(M, m) = (tateSh K M i).hom ≫ (tateNegIsoHomology M i m _).hom`
+(`i = -(m+1)`) intertwines the Tate connecting map `TateCohomology.δ hcoind (-(n+2))` over
+`G` of the coinduced sequence with the ordinary group-homology connecting map
+`groupHomology.δ hS (n+1) n` over `K`:
+
+  `TateCohomology.δ hcoind (-(n+2)) ≫ RHS(S.X₁, n)
+     = RHS(S.X₃, n+1) ≫ groupHomology.δ hS (n+1) n rfl`
+
+(degree-(n+1) instance of RHS uses `i = -(n+2)`, degree-`n` instance uses
+`i = -(n+1)`).
+
+Tiled from the two cited δ-squares by `Category.assoc` + two rewrites, exactly as
+`groupHomology.indIso_naturality_δ`.
+
+-- blueprint.tex foundations:shapiro (Prop 1.13); foundations:restr-complete (Lemma 1.19);
+--   foundations:tate-les (Thm 1.12) — RHS Shapiro composite intertwines δ -/
 theorem tateSh_comp_tateNegIsoHomology_delta_square (K : Subgroup G) [Finite ↥K]
     {S : ShortComplex (Rep k ↥K)} (hS : S.ShortExact)
     (hcoind : (S.map (Rep.coindFunctor k K.subtype)).ShortExact)

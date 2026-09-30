@@ -1,0 +1,68 @@
+schema_version: "1"
+id: port-profinitecohomology-contcochain-api-2-1
+title: "Clean CFT/ProfiniteCohomology/Deflation.lean to rule 1 and land the three verified @[implicit_reducible] tags (truncHomTerm, normToInvariants, coeffNorm)"
+status: open
+priority: default
+depends_on: []
+summary: >-
+  Three transparent wrappers defined in `CFT/ProfiniteCohomology/Deflation.lean` need
+  `@[implicit_reducible]` to clear seams in two landed modules. The tags are verified (build green,
+  seams gone) but cannot land until Deflation.lean itself meets PORT_STANDARD.md rule 1: it carries
+  two file-level `attribute [local instance] Fintype.ofFinite` (lines 75 and 1852), and any edit to
+  the file makes `scripts/port-gate.sh` check it.
+description: |
+  Filed by `port-profinitecohomology-contcochain-api-2` (the seamcheck `needs[:12]` re-audit).
+
+  **What is verified.** Tagging
+    * `truncHomTerm` (`ModuleCat.of k (negTerm k G (n+2) ⟶ A)`),
+    * `normToInvariants` (`LinearMap.codRestrict _ (normEndo A U) _`),
+    * `coeffNorm` (`Rep.ofHom` of `Coinvariants.lift _ (normToInvariants A U) _`)
+  `@[implicit_reducible]` makes
+    * `CFT.ProfiniteCohomology.HomologyDualityTermIso` completely seam-free (it clears
+      `truncHomTermIso_hom_apply`), and
+    * `CFT.ProfiniteCohomology.deflationHomology_H0Iso_base` free of any `CFT.*` load-bearing
+      definition (residual seam upstream: `Representation.Coinvariants.lift`, `Submodule.liftQ`, …),
+  with a green full `lake build` (3386 jobs). Evidence: `.lake/audit.json` (before) vs `.lake/fix.json`
+  (after) in the filing worktree; the verdict files
+  `dashboard/definitions/CFT.ProfiniteCohomology.{truncHomTerm,normToInvariants,coeffNorm}.json`
+  carry the details and are currently `deferred` with `task: port-profinitecohomology-contcochain-api-2-1`.
+
+  **Why it was reverted.** `CFT/ProfiniteCohomology/Deflation.lean` (6826 lines, 233 declarations) has
+  two file-level `attribute [local instance] Fintype.ofFinite` (line 75 file-wide, line 1852 inside a
+  `section` with priority 10000). `scripts/port-gate.sh` checks rule 1 on every changed file, so the
+  one-line tag edits fail the gate on pre-existing debt:
+
+      PORT GATE FAIL: file-level options/attributes (rule 1):
+        CFT/ProfiniteCohomology/Deflation.lean:75: file-level attribute [local instance] Fintype.ofFinite
+        CFT/ProfiniteCohomology/Deflation.lean:1852: file-level attribute [local instance 10000] Fintype.ofFinite
+
+  Note the second one exists for a documented reason (comment above line 1852: the priority keeps
+  `normToInvariants_layer_shift_profinite` free of `[Finite G]`), so per-declaration
+  `attribute [local instance 10000] Fintype.ofFinite in` must preserve the priority.
+
+  ## Procedure
+  1. Turn both file-level attributes into per-declaration `attribute [local instance …] Fintype.ofFinite in`
+     (TechDebt.md Part I §14 mechanises the sweep: drop the file-level line, rebuild, and re-add the
+     attribute only above the declarations the build proves need it; expect a dozen or so).
+  2. Add `@[implicit_reducible]` to `truncHomTerm`, `normToInvariants`, `coeffNorm` (wrapper
+     justification is in the three verdict files).
+  3. Remove the now-redundant declared seams and their annotations (PORT_STANDARD rule 6):
+     * `set_option backward.isDefEq.respectTransparency false in` above
+       `truncHomTermIso_hom_apply` in `CFT/ProfiniteCohomology/HomologyDualityTermIso.lean`
+       (and the explanatory comment block above it),
+     * the tactic-level `set_option … in` before the final `rfl` of `deflationHomology_H0Iso_base`
+       in `CFT/ProfiniteCohomology/HomologyMackeyDeflationBase.lean`,
+     * the two `dashboard/annotations.json` entries keyed
+       `…HomologyDualityTermIso::…::truncHomTermIso_hom_apply` and
+       `…HomologyMackeyDeflationBase::…::deflationHomology_H0Iso_base`.
+  4. Re-verdict the three definitions from `deferred` to `tagged`.
+  5. `lake build` (full) + `bash scripts/port-gate.sh`; seamcheck on Deflation.lean takes ~10 min, so
+     run the gate in the background and poll.
+notes: |
+  Created 2026-09-30 by port-profinitecohomology-contcochain-api-2.
+  Dead end to save you a session: the tags cannot be applied from the consumer modules —
+  `attribute [implicit_reducible] CFT.ProfiniteCohomology.truncHomTerm` in an importing file is
+  rejected by Lean ("failed to set reducibility status, … has not been defined in this file"), and the
+  `attribute [local implicit_reducible] truncHomTerm in <decl>` form does not help either: seamcheck
+  re-typechecks the stored proof term in a fresh environment, where a file-local reducibility
+  setting is not in effect (verified: `.lake/t1.json`, still `hidden 1`).

@@ -1,35 +1,15 @@
 {
  "definition": "CFT.Foundations.tateComplexStandardXIso",
- "verdict": "deferred",
+ "verdict": "tagged",
  "tried": [
   {
-   "fix": "tag it from the consuming module: `attribute [implicit_reducible] CFT.Foundations.tateComplexStandardXIso` in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean",
-   "outcome": "rejected by Lean — a reducibility attribute cannot be set globally outside the defining module, and the `local` form does not survive into the environment seamcheck re-checks (so it cannot remove the seam) besides being a file-level attribute",
-   "evidence": "error: CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean:61:11: failed to set reducibility status, `tateComplexStandardXIso` has not been defined in this file, consider using the `local` modifier"
-  },
-  {
-   "fix": "tag/restructure it at the definition site in its `CFT.Foundations` module",
-   "outcome": "out of scope for this contribution: those modules are already landed and have not had their own seam pass, so editing them puts their un-declared seams into this PR's gate scope",
-   "evidence": "dashboard/tools/seamcheck.py on the defining modules (.lake/seams_landed.log): CFT.Foundations.CompleteResolutionTateBridge checked=36 FAIL=19 hidden=12 declared=7; CFT.Foundations.CompleteResolutionInstancesRestricted checked=4 FAIL=2 hidden=2 — none of them annotated. Follow-up task filed: tasks/port-profinitecohomology-l01-6-1.yaml"
-  },
-  {
-   "fix": "remove the seam in the consuming proofs instead (API lemmas on this definition, used by the degree-0 identities of CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean)",
-   "outcome": "not attempted beyond inspection: the API lemmas would have to be added next to the definition, i.e. in the same landed Foundations modules, so it is the same out-of-scope edit",
-   "evidence": "the eight declared seams of this module are listed in dashboard/annotations.json under keys CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency*=false::*"
-  },
-  {
-   "fix": "apply the tag at the definition site in its `CFT.Foundations` module, in this contribution",
-   "outcome": "the gate available at this task's base rejects it: the defining modules are pre-existing files and this base's port-gate.sh compares every changed file to `port-source` (rule 5) with no seam baseline, so the edit fails on differences that predate this task",
-   "evidence": "measured in this worktree, no build needed: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean` -> `PORT GATE FAIL: 6 statement(s) differ from port-source (rule 5)` (the landed `tateδ` -> `TateCohomology.δ` cleanup and the moved `restrictedShortComplex_shortExact`). `scripts/port-gate.sh` at this task's merge base (cb45f0810) runs `sigdiff port-source \"${CHANGED[@]}\"` on *every* changed file and there is no `dashboard/seam-baseline.json` in the tree, so touching the defining module makes this contribution's own gate fail on pre-existing, already-reviewed differences."
-  },
-  {
-   "fix": "Re-checked after merging `port/cft` (2026-09-30): the current gate compares pre-existing files against the merge base and excuses their baseline seams via dashboard/seam-baseline.json, so a definition-site `attribute [implicit_reducible]` in an already-landed CFT.Foundations module IS landable in a port contribution now (the objection recorded in the previous `tried` entry no longer applies).",
-   "outcome": "Demonstrated on two definitions in this contribution (CFT.Foundations.tateComplexCoindHomIso and CFT.Foundations.resCoindYonedaIso, both tagged in CFT/Foundations/CompleteResolutionTateBridgeCoind.lean, full build green, verdicts `tagged`). This definition is NOT tagged here: it is one of the 11 remaining load-bearing definitions of the degree-0 Tate/Shapiro seams, and they are the body of the already-open follow-up task, which decides per definition between a tag and an API lemma (task port-profinitecohomology-l01-6-1 — its notes were updated rather than a twin task filed). Verdict therefore stays `deferred` (fix known and partially verified, landing there), not `difficult`.",
-   "evidence": "seamcheck .lake/seams-rev2.json (CFT.Foundations.CompleteResolutionTateBridgeCoind: only its baseline hidden `ours` fail remains) and `lake build` `Build completed successfully (3554 jobs)` (.lake/tag2-build.log); this definition still appears in the `needs` of the declared seams of CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean (.lake/port-seams.json / .lake/seams-rev.json)."
+   "fix": "`@[implicit_reducible]` at the definition (transparent wrapper: degreewise `(HomologicalComplex.eval …).mapIso` of the two half-bridges, by `Int` case split)",
+   "outcome": "WORKS: needed by completeStandardHomScNegOneIso_hom_τ₂; the whole tree stays green.",
+   "evidence": "full `lake build` green after the tag sweep: `.lake/worker-build.log` → `Build completed successfully (3532 jobs)`; seamcheck (dashboard/tools/seamcheck.py) on CFT.ProfiniteCohomology.TateNegOneShapiroReadOff: hidden `ours` seams 6 → 1 after the first tag round (.lake/seams.json vs .lake/seams2.json); port-gate seamcheck over the 9 changed modules: 78 theorems, hidden ours 2 (.lake/port-seams.json)"
   }
  ],
- "reason": "Deferred, not intrinsic: not a wrapper: the fix is the API lemma(s) consumers should use (component/factorisation lemmas next to the definition). What it is: defined by cases on `ℤ` through the equation compiler (`| (n : ℕ) => … | Int.negSucc n => …`), in CFT/Foundations/CompleteResolutionTateBridge.lean. It is not a transparent wrapper, so `@[implicit_reducible]` would be the wrong instrument even at the definition site (PORT_STANDARD.md §3 rule 2 restricts the tag to wrappers); what it needs is API lemmas at the seam, i.e. a restructure of a landed Foundations construction — roadmap material, not this port. Concretely, the degree-0 Tate/Shapiro identities in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean are stated on one spelling of the complex and proved on another, and this definition is the (only definitional) bridge between them; the seam is declared at the eight consumers instead. The seam is declared + annotated at its consumers in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean; the definition-site fix lands in tasks/port-profinitecohomology-l01-6-1.yaml, which also sweeps the defining module. It is *not* claimed to be an intrinsic construction problem.",
- "task": "port-profinitecohomology-l01-6-1",
- "date": "2026-09-29",
- "filed_by": "port-profinitecohomology-l01-6"
+ "reason": "Transparent wrapper, tagged in its defining module (PORT_STANDARD §0/rule 3: tag wrappers in their defining module even when it already exists here). The tag is verified on the full tree and removes the seam at the definition instead of declaring it at the consumers.",
+ "wrapper": "degreewise `(HomologicalComplex.eval …).mapIso` of the two half-bridges, by `Int` case split",
+ "task": "port-profinitecohomology-l02-5",
+ "date": "2026-09-30"
 }

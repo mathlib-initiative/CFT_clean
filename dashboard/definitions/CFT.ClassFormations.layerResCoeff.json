@@ -6,9 +6,14 @@
    "fix": "attribute [implicit_reducible] on the definition (transparent wrapper), next to the already-tagged twin `layerCorCoeff`",
    "outcome": "seam removed: the only consumer that needed it unfolded (`layerCor_comp_layerRes`) now has a purely Mathlib load-bearing set (`MonoidHom.ofInjective`/`Equiv.ofBijective`/`Submodule.inclusion`/…), so its declared seam is honestly `upstream`; seamcheck for CFT.ClassFormations.AxiomsSubstrate reports hidden_needs_ours 0 and the full build stays green (3536 jobs)",
    "evidence": "CFT/ClassFormations/AxiomsSubstrate.lean: `attribute [implicit_reducible] layerResCoeff` after the def; .lake/seams-axsub.json: layerCor_comp_layerRes needs = [LinearMap.ofClass, Subgroup.subtype, Representation.IntertwiningMap.comp, MonoidHom.codRestrict, Submodule.inclusion, MulEquiv.toMonoidHom, MulEquiv.ofBijective, Equiv.ofBijective, Submodule.subtype, LinearMap.codRestrict, MonoidHom.ofInjective, Representation.IntertwiningMap.id] — no CFT.* left"
+  },
+  {
+   "fix": "`attribute [implicit_reducible] layerResCoeff` in `CFT/ClassFormations/AxiomsSubstrate.lean`. Transparent wrapper: `Rep.ofHom ⟨Submodule.inclusion (layerCoeff_invariants_le …), fun g => QuotientGroup.induction_on g fun _ => rfl⟩` — the identity on vectors, exactly the shape of the already-tagged sibling `layerCorCoeff`. (Independent, concurrent attempt from task port-profinitecohomology-contcochain-api-2; same fix, same outcome.)",
+   "outcome": "Tagged; `lake build CFT.ClassFormations.AxiomsSubstrate` green. It was the last `CFT.*` definition load-bearing in the declared seam `layerCor_comp_layerRes`, whose annotation (`CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes`, cause `upstream`, needs `MonoidHom.ofInjective`) already claimed the whole wrapper family was tagged; the tag makes that annotation true.",
+   "evidence": "seamcheck before: `layerCor_comp_layerRes` (declared) needs ['CFT.ClassFormations.layerResCoeff'] (.lake/audit.json); after: CFT.ClassFormations.AxiomsSubstrate fail 7, fail_declared 1, no fail with a non-empty `ours` list (.lake/two.json)."
   }
  ],
  "reason": "Transparent wrapper: `Rep.ofHom ⟨Submodule.inclusion (layerCoeff_invariants_le …), fun g => QuotientGroup.induction_on g fun _ => rfl⟩` — the identity-on-vectors coefficient inclusion `C^W|_{V/W} ⟶ C^W`, structurally identical to its already-`tagged` mirror `CFT.ClassFormations.layerCorCoeff`. Tagged rather than declared, per PORT_STANDARD.md (wrapper tagging allowed, reviewer confirms).",
- "task": "port-classformations-l02-1",
+ "task": "port-classformations-l02-1 (same fix independently verified by port-profinitecohomology-contcochain-api-2)",
  "date": "2026-09-30"
 }

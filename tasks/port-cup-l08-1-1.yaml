@@ -27,7 +27,9 @@ notes: |
   proof is the frame-by-frame transport described above.
 
   2026-10-01 (port-cup-l08-1-1 worker): DONE.  Proof lengths: rhsFamily2_reindexDiag_termIso_inv_single
-  179 -> 15, rhsFamily1_reindexDiag_termIso_inv_single 173 -> 19, lhs_reindexDiag_negEdge_single 105 -> 50,
+  179 -> 15, rhsFamily1_reindexDiag_termIso_inv_single 173 -> 19, lhs_reindexDiag_negEdge_single 105 -> 48
+  (still morphism-level eqToHom-frame collapse, > 40 lines: element-level rewrite deferred to
+  port-cup-l08-1-1-1),
   and (not required) lhs_reindexDiag_single 66 -> 17.  No statement changed, no map entry, no tag.
   - Fix = element-level transport instead of the morphism-level eqToHom-frame collapse.  New lemmas in
     CFT/Cup/DiagonalMixedBridge.lean (before `phiPlusMinus_cast`): `eqToHom_termIso_inv_single_smul`
@@ -50,6 +52,9 @@ notes: |
     `IntertwiningMap.comp`/`finCongr` (were 154/171-constant uncaptured traces); hidden ours 0.
   - Remaining 55-61-line bridges (caseB rhs1/rhs2, NegEdge rhsTerm1/rhsTerm2, Corner rhsLeg2) filed as
     port-cup-l08-1-1-1 with the recipe; their comments point there.
+  - Review round 1 (2026-10-01): lhs_reindexDiag_negEdge_single's comment now says "suboptimal strategy"
+    (not "necessary") and the proof is listed in port-cup-l08-1-1-1; the five sibling comments no longer
+    say both "necessary" and "suboptimal".  Comment-only revision, no Lean proof changed.
   Lessons:
   - Next time a proof transports along `eqToHom` degree frames, work on elements, not morphisms: one
     `eqToHom`-on-basis-single lemma with the object-equality proof as a free argument, plus the core

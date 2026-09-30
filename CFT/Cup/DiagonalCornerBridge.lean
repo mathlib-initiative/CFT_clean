@@ -102,7 +102,7 @@ degree transports collapse because every degree here is `0` or `-1`: `p = 0`,
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, `p=0,q=-1` corner, RHS leg
 2 seam on right). -/
--- Proof length (PORT_STANDARD rule 7, ~55 lines): necessary — a degree-frame transport of the
+-- Proof length (PORT_STANDARD rule 7, ~55 lines): a degree-frame transport of the
 -- corner formula.  Extracted: the local `dgen`/`tigen`/`teq` helpers are now the shared
 -- `d_eq_eqToHom_comp_d_comp_eqToHom`/`termIso_eqToIso`/`tensorHom_eqToHom_eqToHom`.
 -- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of

@@ -448,7 +448,7 @@ A single further `rw [phiPlusMinus_comp_dTensorOne_termIso_inv_single]` from the
 case-B leaf then produces the explicit `τ`-sum.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg case-B RHS leg 1). -/
--- Proof length (PORT_STANDARD rule 7, ~60 lines): necessary — degree-frame transport onto
+-- Proof length (PORT_STANDARD rule 7, ~60 lines): degree-frame transport onto
 -- `rhsFamily1_reindexDiag_termIso_inv_single`; shared cast helpers extracted.
 -- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
 -- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
@@ -534,7 +534,7 @@ The `(p,q+1)` neighbour has sum `p+(q+1) = 0`, so `diagonalφ_plusMinus` produce
 transports `X_{↑P+↑(R+1)} → X_p`, `X_{-↑(R+2)} → X_q`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg case-B RHS leg 2). -/
--- Proof length (PORT_STANDARD rule 7, ~57 lines): necessary — degree-frame transport onto
+-- Proof length (PORT_STANDARD rule 7, ~57 lines): degree-frame transport onto
 -- `rhsFamily2_reindexDiag_termIso_inv_single`; shared cast helpers extracted.
 -- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
 -- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.

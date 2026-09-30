@@ -98,10 +98,14 @@ already coincides with `φneg`'s; the residual domain/`X.d` degree casts
 (`-1+q+1` vs `Int.negSucc b`) are bridged by `eqToHom` proof irrelevance.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, LHS co-face sum). -/
--- Proof length (PORT_STANDARD rule 7, ~50 lines): necessary — degree-frame transport onto
+-- Proof length (PORT_STANDARD rule 7, ~48 lines): degree-frame transport onto
 -- `φneg_comp_dcomp_negSucc_single` (reduce to `r = 1` by pulling `r •` out of both sides, collapse
 -- `reindexDiag`, peel the permutation `eqToHom` with `eqToHom_ofMulAction_single`).  The former
--- restated scalar-1 copy `key1` of the statement is gone (task port-cup-l08-1-1).  Not circular.
+-- restated scalar-1 copy `key1` of the statement is gone (task port-cup-l08-1-1).
+-- Suboptimal strategy: morphism-level `eqToHom`-frame collapse (`d_eq_eqToHom_comp_d_comp_eqToHom`,
+-- `termIso_eqToIso`, `← Rep.comp_apply` folding, and the local `hcod`, a copy of
+-- `eqToHom_termIso_inv_single_smul`).  The element-level idiom of `CFT.Cup.lhs_reindexDiag_single`
+-- (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.  Not circular.
 theorem lhs_reindexDiag_negEdge_single (q : ℤ) (hq : q ≤ -2)
     (c : Fin (termEntries (-1 + q + 1)) → H) (r : k) :
     (tensorIso (termIso k H (-1)) (termIso k H q)
@@ -132,10 +136,7 @@ theorem lhs_reindexDiag_negEdge_single (q : ℤ) (hq : q ≤ -2)
                     obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = Int.negSucc m := ⟨(-q).toNat - 1, by omega⟩
                     rw [termEntries_negSucc]; omega) j)) )
             (r * (-1 : k) ^ (pos : ℕ)) := by
-  -- Substitute the strict-negative witness `q = -(↑(b+1))` so that the codomain
-  -- degrees `-1 = -(↑(0+1))` and `q = -(↑(b+1))` coincide with `φneg`'s
-  -- definitionally, leaving only the domain degree cast to bridge.
-  -- Abbreviation for the domain arity.
+  -- Abbreviation for the domain arity `B`, so that `q = -(↑(B+1))` (used by `hcod` below).
   set B := (-q - 1).toNat with hB
   -- Reduce to the scalar-`1` case by linearity of the whole composite.
   rw [show MonoidAlgebra.single c r = r • MonoidAlgebra.single c (1 : k) by
@@ -217,8 +218,7 @@ on the `finCongr`-reindexed tuple), leaving the seam composite
 trailing `reindexDiag` codomain `eqToHom` `dC` on the (unchanged) right factor.
 
 blueprint.tex `cup:tate` (proof, the norm seam `∂₀ = ε ≫ μ`). -/
--- Proof length (PORT_STANDARD rule 7, ~61 lines): necessary — degree-frame transport of the seam
--- term.
+-- Proof length (PORT_STANDARD rule 7, ~61 lines): degree-frame transport of the seam term.
 -- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
 -- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
 -- Not circular.
@@ -312,7 +312,7 @@ of the back differential (`negSucc (n+1)+1 = negSucc n`) via an `eqToHom` on
 `φneg_comp_oneTensorD_termIso_inv_single`.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, back co-face sum). -/
--- Proof length (PORT_STANDARD rule 7, ~61 lines): necessary — degree-frame transport onto
+-- Proof length (PORT_STANDARD rule 7, ~61 lines): degree-frame transport onto
 -- `φneg_comp_oneTensorD_termIso_inv_single`; shared cast helpers extracted.
 -- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
 -- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.

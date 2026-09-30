@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.negSplitFun",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/DiagonalBasis.lean",
+   "outcome": "seams on this definition cleared; all CFT.Cup dependents and the full `lake build` green",
+   "evidence": "python3 dashboard/tools/seamcheck.py on CFT.Cup.{Cochain,DiagonalChainPlusMinus,DiagonalMinusPlusBoundary,DiagonalMixedRHS,DiagonalComposite}: before tagging CFT.Cup.φneg_hom_termIso_hom_single (DiagonalComposite) failed hidden with needs [CFT.Cup.φneg, CFT.Cup.negSplitFun, …]; after tagging its needs are Mathlib convention constants only (.lake/seams.json → .lake/seams3.json: hidden_needs_ours 17 → 0)"
+  }
+ ],
+ "reason": "Load-bearing for the listed theorems; the definition is a explicit tuple formula `fun f => (fun i => f ⟨i, _⟩, fun j => f ⟨a + 1 + j, _⟩)`, so tagging (not an API lemma) is the fix at the definition.",
+ "wrapper": "explicit tuple formula `fun f => (fun i => f ⟨i, _⟩, fun j => f ⟨a + 1 + j, _⟩)`",
+ "task": "port-cup-l07-1",
+ "date": "2026-09-30"
+}

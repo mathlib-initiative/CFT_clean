@@ -69,7 +69,14 @@ notes: |
     in CFT/ClassFormations/LayerUniversalNorms.lean (wrappers of Rep.subrepresentation / Rep.subtype).
     `ValuedInLayerNorms` (existing api-lemma verdict): repointed through `valuedInLayerNorms_iff`.
     `layerHomLinearEquiv`: api-lemma verdict (use `layerHomFixedRepIso_hom_hom_apply`).
-    `layerHomFwd_rho` lost its `respectTransparency false` marker via a new `homApply_ext` lemma.
+    `layerHomFwd_rho` lost its `respectTransparency false` marker via a new `homApply_ext` lemma; its
+    trailing `rfl` hid an upstream seam on `Representation.subrepresentation` (review round 1), now replaced by
+    `simp only [layerUniversalNormsRep, Rep.of_ρ, Representation.subrepresentation_apply,
+    LinearMap.coe_restrict_apply, Representation.ofQuotient_coe_apply]`; the remaining hidden failure
+    (ofQuotient/Con.lift/restrict) is convention-only (.lake/rev-seams.json).
+    `layerHomFixedRepIso_compat_apply`: declared upstream seam (marker + annotation, cause upstream, needs
+    `Rep.subtype`): Mathlib's `Rep.subtype` has no apply lemma and unfolding it at `.implicit` hits the
+    `Submodule.module` vs `Rep.hV2` ℤ-module diamond (errors pasted in the annotation's evidence).
     `omit [...] in` added on `layerHomMk_coe`, `homRep_coe_apply`, `homApply_ext` (unused-section-vars lint).
   Lessons:
   - Next time, when dropping a file-level `attribute [local instance] Submodule.module`, build first: only the
@@ -80,3 +87,7 @@ notes: |
   - Next time, replace `refine LinearMap.ext …; rw [← coe_apply_lemma …]` on internal-hom (`Rep.ihom`)
     carriers by an ext lemma stated through the evaluation wrapper (`homApply_ext`): the `rw` needed
     `respectTransparency false`, the ext lemma needs nothing.
+  - Next time, do not close a value goal on `Rep.subrepresentation`/`Rep.quotientToInvariants` carriers with
+    `rfl`: it hides an upstream seam; `simp only [<our wrapper>, Rep.of_ρ, Representation.subrepresentation_apply,
+    LinearMap.coe_restrict_apply, Representation.ofQuotient_coe_apply]` closes it at `.implicit`. Check the
+    port-seams `needs` against dashboard/convention.json, not just `hidden_needs_ours`.

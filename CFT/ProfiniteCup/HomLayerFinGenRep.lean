@@ -368,7 +368,8 @@ theorem homApply_ext (M C : Rep ℤ G) {f g : ↑(homRep M C)}
 /-- **`G`-equivariance of the forward hom** (values-only): the image hom of the
 residual `⟦a⟧`-translate of `Φ` is the `homRep M C`-`ρ a`-translate of the image hom.
 Stated at the `homLM`/`homApply` level so the iso's intertwining condition reduces to
-it; the proof descends to values through `layerHomApplyMV_rho` and `homApply_rho`. -/
+it; the proof descends to values through `layerHomApplyMV_rho` and `homApply_rho`, and
+closes with Mathlib's `subrepresentation_apply` / `ofQuotient_coe_apply`. -/
 theorem layerHomFwd_rho [Module.Finite ℤ M] [Module.Free ℤ M] (a : G)
     (Φ : ↑(homRep (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V))) :
     layerHomFwd M C V hVfix
@@ -381,7 +382,8 @@ theorem layerHomFwd_rho [Module.Finite ℤ M] [Module.Free ℤ M] (a : G)
     apply Subtype.ext
     rw [← QuotientGroup.mk_inv, fixedRep_ρ_mk_coe, layerHomMk_coe, layerHomMk_coe]
   rw [layerHomFwd_apply, layerHomApplyMV_rho, homApply_rho, layerHomFwd_apply, harg]
-  rfl
+  simp only [layerUniversalNormsRep, Rep.of_ρ, Representation.subrepresentation_apply,
+    LinearMap.coe_restrict_apply, Representation.ofQuotient_coe_apply]
 
 @[implicit_reducible]
 noncomputable def layerHomFixedRepIso [Module.Finite ℤ M] [Module.Free ℤ M] :
@@ -408,6 +410,11 @@ forward direction of `layerHomFixedRepIso` is the packaged forward image
     (φ : ↑(homRep (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V))) :
     (layerHomFixedRepIso M C V hVfix).hom.hom φ = layerHomFwdRep M C V hVfix φ := rfl
 
+-- Declared upstream seam: `Rep.subtype` carries its sub-`ℤ`-module through
+-- `Submodule.module` while the target carries `Rep.hV2`; at `.implicit` the unfolded
+-- `Rep.subtype` term is ill-typed (instance diamond `AddCommGroup.toIntModule` vs
+-- `hV2`), so no rewrite chain through `Rep.hom_ofHom` closes it. See annotations.json.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Value-level compatibility square** (consumed by `profinite-cup-10-5-3-3-2`).
 Composing the forward iso with the target's universal-norms inclusion
 `layerUniversalNormsSubtype (homRep M C) V` recovers, at each `m : M`, the value

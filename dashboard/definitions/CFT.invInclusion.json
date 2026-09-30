@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.invInclusion",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible]` on the definition (written after the `def` so the declaration's signature text is untouched for the gate's sigdiff), then rebuild the module and re-run seamcheck.",
+   "outcome": "seam removed in `distLift_map`",
+   "evidence": "seamcheck CFT.Triviality.PElementary before/after (.lake/seams.json → .lake/seams6.json): hidden `ours` 12 → 1; the theorems listed below no longer have a CFT definition in `needs`, and `lake build CFT.Triviality.PElementary` stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: `(Rep.invariantsAdjunction ℤ G).counit.app A`, a named component of a Mathlib adjunction.",
+ "task": "port-triviality-l02-1",
+ "date": "2026-09-30"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.dist",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible]` on the definition (written after the `def` so the declaration's signature text is untouched for the gate's sigdiff), then rebuild the module and re-run seamcheck.",
+   "outcome": "seams removed in `dist_invBasis` (the definition's API lemma) and, together with the restructure recorded below, in `isIso_dist`",
+   "evidence": "seamcheck before (.lake/seams.json): `dist_invBasis` and `isIso_dist` both FAIL with needs ['CFT.dist']; after the `isIso_dist` restructure (.lake/seams5.json) only `dist_invBasis` remained; after the tag (.lake/seams6.json) neither fails and the module is green."
+  }
+ ],
+ "reason": "Transparent wrapper: `ModuleCat.ofHom` of the `𝔽_p`-linear map `(invBasis p A hpA).constr (ZMod p) (fun i => genV p A hpA i)`, repackaged with the ambient `ℤ`-module structure (`toFun := g.toFun`, `map_smul'` by `map_intCast_smul`). The data is exactly `Basis.constr`'s function; the definition adds no new construction. Independently, `isIso_dist` was rewritten so that it no longer unfolds `dist` at all: the `have h1 : ⇑(ConcreteCategory.hom (dist …)) = g.toFun := rfl` / `rw` ladder of the source was replaced by a `ZMod p`-linear packaging `d` of `dist.hom` (`ZMod.map_smul`) that is compared with the basis-to-basis equivalence through the API lemma `dist_invBasis` and `Module.Basis.ext`.",
+ "task": "port-triviality-l02-1",
+ "date": "2026-09-30"
+}

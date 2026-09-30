@@ -4851,5 +4851,15 @@
   "task": "port-foundations-p15-payload",
   "date": "2026-10-01",
   "minimised": true
+ },
+ "CFT.Triviality.PElementary::backward.isDefEq.respectTransparency=false::restrictHom_surjective": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.ihomShortComplex",
+   "CFT.Foundations.ihomPrecomp"
+  ],
+  "note": "Two steps of the proof cross field seams of `ihomShortComplex`: `exact hr0 x` reads the retraction condition through `(invSES A).X₂ ≡ A` inside `ihomShortComplex_shortExact`'s hypothesis, and the final `congrArg` reads `T.X₂ ≡ (ihom A).obj W` / `T.g ≡ ihomPrecomp (invInclusion A) W` (`MonoidalClosed.pre`). Both definitions already have verdicts: dashboard/definitions/CFT.Foundations.ihomShortComplex.json and CFT.Foundations.ihomPrecomp.json (verdict api-lemma, tasks port-foundations-tag-pass-1-1 / port-foundations-l02-1) record that the clean fix is `@[implicit_reducible]` in the defining module CFT/Foundations/IhomShortExact.lean, left to whoever cleans that file; the consumer-side `rfl` bridges they added (`preShortComplex_eq_ihomShortComplex`) do not cover the `X₂`/`g` field projections this proof needs. Budget not spent twice (PORT_STANDARD.md rule 3).",
+  "task": "port-triviality-l02-1",
+  "date": "2026-09-30"
  }
 }

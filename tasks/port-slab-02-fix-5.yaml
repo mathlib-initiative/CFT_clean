@@ -1,0 +1,34 @@
+schema_version: '1'
+id: port-slab-02-fix-5
+title: 'Slab 2 fix: verdicts for the 6 `ours` seams the corrected seamcheck newly exposes in slab-2 modules already on main (InflationRestrictionDegTwo, HomologyDualityChainIso, PElementary, TateNegOneShapiroReadOff)'
+status: open
+priority: high
+depends_on: []
+summary: "The slab-2 re-measurement with the corrected seamcheck (port-slab-02-finalize-1: private and `_eq_` theorems are checked; port-slab-02-fix-3-1: `ours` by declaring module) exposes 5 hidden `ours` rows and 1 declared-unannotated `ours` row in slab-2 modules that went out in PR #21. The gate exempts them as inherited (theorem text unchanged since main), so nothing bounces, but the named definitions have no verdict. Same situation as port-slab-01-remeasure: spend the per-definition attempt and write the verdicts."
+description: |
+  Source: `.lake/slab-02-seams.json` of port-slab-02-finalize session 2 (command in tasks/sources/slab-02-report.md §10).
+  All rows are captured (minimised `needs`). For each CFT definition below: tag if a transparent wrapper, else an
+  API lemma and repoint the proof, else a small restructure (<= 25 tool calls each), then write
+  `dashboard/definitions/<Fully.Qualified.Name>.json` and re-measure the row
+  (`python3 scripts/seamprobe.py <Module> <decl>`, ~2 min).
+
+  | module | theorem (line) | needs_ours | first `.implicit` failure |
+  |---|---|---|---|
+  | `CFT.ClassFormations.InflationRestrictionDegTwo` | `range_tateInflation_two_eq_ker_res` (171) | `CFT.ClassFormations.RelativeInflation.tateInflationHom` (CFT/ClassFormations/RelativeInflation.lean:145) | `ARG Eq.refl (comp (tateCohomologyIsoGroupCohomology (fixedRe…` |
+  | `CFT.ProfiniteCohomology.HomologyDualityChainIso` | private `deflShifted_shiftedHomology_eq` (786) | `shiftedHomologyIso` (same file :430) | `ARG key : comp (homologyMap (deflShifted A U) (n + 1)) …` |
+  | `CFT.ProfiniteCohomology.HomologyDualityChainIso` | private `deflShifted_chain_sc'_τ₂` (755) | `shiftedSc'Iso` (:397) | `ARG (deflShifted A U).f (n + 1) : (shiftedInhomogeneousChains A).X (n + 1) ⟶ …` |
+  | `CFT.ProfiniteCohomology.HomologyDualityChainIso` | `truncHomToHomology_deflCochain_eq_deflationHomology` (853) | `truncHomHomologyToHomology` (:453) | `ARG (homologyFunctor …).mapIso (truncHomComplexIso A) …` |
+  | `CFT.Triviality.PElementary` | private `invCoprodIncl_invCoprodEquivAux` (745) | private `invCoprodEquivAux` (:734) | `ARG Eq.mpr (… LinearEquiv.trans_apply x) …` |
+  | `CFT.ProfiniteCohomology.TateNegOneShapiroReadOff` | `fNegNegOne_comp_dualHomChains_symm` (181), declared, NO annotation | `Rep.ofMulActionDualIso` (verdict `api-lemma` exists) | `ARG Eq.refl (Rep.resMap H.subtype (dualStandardComplex_xIso k G 0).hom) …` |
+
+  The last row: seamcheck counts it as declared although the comment above it says "NO SEAM MARKER NEEDED"; find what
+  declares it, then either remove the seam with the fix-3 recipe (`dualStandardComplex_xIso_hom` rfl API lemma) or
+  add the annotation `CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::<marker key>::fNegNegOne_comp_dualHomChains_symm`
+  and correct the comment. `shiftedSc'Iso`/`shiftedHomologyIso` are iso relabels (tag candidates; check their
+  consumers in HomologyDualityChainIso and HomologyDualityFunctor still build). Full `lake build` green; statements
+  unchanged; gate pass.
+notes: |
+  Filed 2026-09-30 by port-slab-02-finalize (session 2). `grep -l "tateInflationHom\|shiftedHomologyIso\|shiftedSc'Iso\|truncHomHomologyToHomology\|invCoprodEquivAux\|fNegNegOne_comp_dualHomChains_symm" tasks/*.yaml`:
+  no task. None of these rows is charged by the gate (all six theorems are byte-identical to main); they block the
+  slab finalize because a slab report may not record an `ours` seam without a verdict (slab-1 precedent:
+  port-slab-01-remeasure).

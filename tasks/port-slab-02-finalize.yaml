@@ -22,6 +22,8 @@ depends_on:
 - port-slab-02-fix-1
 - port-slab-02-fix-2
 - port-slab-02-fix-3
+- port-slab-02-fix-4
+- port-slab-02-fix-5
 summary: All 12 chunks of slab 2 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md,
   run seamcheck over all 49 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/,
   and write tasks/sources/slab-02-report.md for the PR.
@@ -85,3 +87,29 @@ notes: |
     went out in PR #21 and 15 later-slab modules ride in this one.
   - Measured: slab-level seamcheck of 49 modules / 20.5 kloc = 27 min wall at `--jobs 8` (HomologyRestrictionShapiroDesc
     and ContinuousInfResDimShiftSES are the tail); start it first, under nohup, and write the report while it runs.
+
+  2026-09-30, session 2 (worktree_000121) — BLOCKED on port-slab-02-fix-4, -fix-5 (step 3 failed again).
+  fix-1/2/3/3-1/3-1-1 and finalize-1 all complete. Step 1: `lake build` 3801 jobs green, `bash scripts/port-gate.sh`
+  GATE PASS, `sorry_check.py --tracked-json` = []. PR diff vs 57b9180c8 is now 159 Lean files (105 new/54 edited):
+  rule 1, warnings, sigdiff all OK (`.lake/pr-checks.sh`; 17 reshaped modules print 154 statements). Step 2:
+  seamcheck --cache none --jobs 10 over the 49 + CompleteResolutionSeam, 20:11-20:48 UTC, `.lake/slab-02-seams.json`:
+  584 theorems, 267 fail, 26 uncaptured. `PORT_GATE_BASE=port/cft ... seams` OK; `PORT_GATE_BASE=57b9180c8` FAILS:
+  layerInfResSESaX1CohMap_eq_map and xInv_comp_gNegOne are declared `ours`, unannotated, in modules new vs main
+  (-> fix-4, which also takes the uncaptured declared negOneFwd_apply_eval). Five captured hidden `ours` rows and one
+  declared-unannotated row (fNegNegOne_comp_dualHomChains_symm) in modules already on main, all inherited, all naming
+  definitions without verdicts (-> fix-5). Report rewritten (tasks/sources/slab-02-report.md, BLOCKED header, §4
+  lists every row). dashboard/slabs/slab-02.json still NOT written (numbers move when fix-4/5 land). TechDebt.md:
+  §20 tool gotchas sharpened in place from the fix tasks' lessons (captured:false recipe, ours-by-module,
+  --assume, gate regex, filter now fixed), §8 membership-projection bullet, §P2 re-measure bullet; net +114 lines
+  over the slab (budget 120: do not add more). Next session: after fix-4/5 land, re-run step 2 (same command, 37 min),
+  `python3 tasks/sources/slab-02-analyse.py` must show every needs_ours row with verdicts and,
+  if declared, an annotation; run the seams check with BOTH bases; drop the BLOCKED header, update §1/§3/§4/§5, write
+  dashboard/slabs/slab-02.json (date = re-run day), set status complete.
+  Lessons:
+  - Next time, run the slab-level `port_gate_check.py seams` with `PORT_GATE_BASE=$(git merge-base main HEAD)` as
+    well as the default: the worker gate exempts any theorem byte-identical to port/cft, so a declared seam that is
+    new vs main passes every chunk gate and fails only when the PR is cut (2 rows here).
+  - Next time a checker change lands mid-slab (filter, classifier), re-measure the whole slab before recording it:
+    it moved this slab from "hidden ours 0, declared 1" to 5 captured hidden + 4 declared `ours`.
+  - Measured: the corrected filter made the slab seamcheck 37 min at --jobs 10 (27 min at --jobs 8 before);
+    CoindHomTensorIndDuality went from seconds to 13 min once its private theorems were checked.

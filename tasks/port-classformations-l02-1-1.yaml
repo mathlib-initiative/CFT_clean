@@ -102,3 +102,47 @@ notes: |
   * NOT done (deliberately): the 8 declared seams that the tags *cleared* still carry their
     `change`/`set_option` markers where those are part of the proof text; removing them is proof
     rewriting, not required by the gate (they are no longer seams and no longer need annotations).
+
+  REVISION 2026-09-30 (same worktree, third commit) after reviewer `request_changes` on exactly one
+  of the 36 tags: `@[implicit_reducible] noncomputable def transgression` (InflationRestriction.lean
+  :1009) is NOT a transparent wrapper — its `toFun` is `rawTransgression … h.choose …` for
+  `h := exists_transgression_datum …` under `open Classical in`, i.e. a `Classical.choose` of a
+  datum whose well-definedness is the content of `rawTransgression_datum_indep` /
+  `_repr_indep`.  The reviewer's option 1 (the `rfl`-API route) was taken; the other 35 tags, the 6
+  annotations, both `deferred` verdicts and the two child tasks were accepted and are untouched.
+
+  * Tag dropped.  Two API lemmas added next to the `def`:
+      - `transgression_apply` (`:= rfl`) — the *intended* unfolding point (PORT_STANDARD.md §1
+        bucket `rfl-api`, which `scripts/port_gate_check.py` excludes by its RFL body check);
+      - `transgression_eq_of_datum` — the **choice-free** characterisation: for ANY section `s` and
+        ANY datum `(x, y₀, hrel)` with `H1π x = ξ.val`, `transgression A H ξ = rawTransgression s hs
+        x y₀ hrel`.  Proved from `transgression_apply` + `rawTransgression_repr_indep`.  This is the
+        lemma downstream proofs use, so the chosen datum never appears in a consumer.
+  * All four in-module consumers repointed (no proof now unfolds `transgression`):
+      - `tgInfComplex`'s zero-composition: `dsimp only [transgression]` → `change (inf A H 2).hom
+        (transgression A H ξ) = 0` + `rw [transgression_apply]` (`change`, not `show`: the style
+        linter rejects a goal-changing `show`);
+      - `transgression_resToInvariants`: the `change rawTransgression s hs hdatum.choose … = 0` and
+        the later `rw [rawTransgression_repr_indep …]` collapse into one
+        `rw [transgression_eq_of_datum A H ξ s hs xH y₀ hcohom hrel]`; the chosen-datum bookkeeping
+        (`set hs1`, `set hdatum`, the `hcohom` massaging) is deleted;
+      - `exists_transgression_preimage`: same collapse on the datum `(x₀, y₀)` it constructs
+        (`set hs1`/`set hd` deleted);
+      - `resTgComplex_exact`: its hypothesis is read through the API lemma,
+        `(transgression_apply A H ξ).symm.trans hg`, instead of `change rawTransgression … at hg`.
+        Note `rw [transgression_apply] at hg` does NOT work there: `ξ : ↑(resTgComplex A H).X₂`, so
+        the rewrite's type unification fails at reducible transparency — hence the `.trans` spelling
+        with an explicit type ascription on `ξ`.
+  * Measured (`.lake/seams-ir5.json`, full `lake build` = 3548 jobs green, 0 warnings):
+    CFT.Foundations.InflationRestriction checked=166 FAIL=73 hidden=60 declared=13,
+    hidden_needs_ours=41 (all baselined), captured declared `ours` = the same 6 annotated seams.
+    `CFT.Foundations.transgression` appears in NO captured seam's load-bearing set any more.
+    Intermediate `.lake/seams-ir4.json` (tag dropped, consumers not yet repointed) shows what the
+    tag had been paying for: `exists_transgression_preimage` + `resTgComplex_exact` needed it.
+    Verdict re-written: dashboard/definitions/CFT.Foundations.transgression.json = `api-lemma`.
+  * Reviewer's two non-blocking notes done as well:
+    (a) the bogus `Rep.quotientToInvariantsFunctor` in the `needs` of the annotation
+        `…::change::resToInvariantsHigher_dimShift_square` replaced by that theorem's measured needs;
+    (b) `dashboard/seam-baseline.json` shrunk for this module, 59 → 41 names (the 18 hidden seams the
+        tags fixed: 9 now pass outright, 9 no longer need any CFT definition).  The 41 kept names are
+        exactly the module's current hidden `ours` seams.

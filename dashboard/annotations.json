@@ -4431,7 +4431,10 @@
   "cause": "construction",
   "needs": [
    "CFT.Foundations.shiftUpShortComplex",
-   "Rep.quotientToInvariantsFunctor"
+   "groupCohomology",
+   "LinearEquiv.toModuleIso",
+   "CategoryTheory.ShortComplex.homology",
+   "HomologicalComplex.homology"
   ],
   "note": "The `change` presents the `δ`/`resToInvariantsHigher` square elementwise; the two sides only match once the dimension-shift SES `shiftUpShortComplex A` exposes its `X₃ = shiftUp A`. `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606) is `ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A))` — a transparent wrapper whose `@[implicit_reducible]` tag is verified to clear this seam, but the tag can only be written in DimensionShift.lean, whose file-level `attribute [local instance] Fintype.ofFinite` (rule 1) is load-bearing in statements; see the `deferred` verdict dashboard/definitions/CFT.Foundations.shiftUpShortComplex.json and task port-classformations-l02-1-2. This contribution tagged 35 transparent wrappers of this module `@[implicit_reducible]` (see dashboard/definitions/), which removed 8 of the module's 14 inherited declared `ours` seams and 18 of its hidden ones; the six survivors each hang on exactly one definition that lives in a module this contribution cannot clean.",
   "task": "port-classformations-l02-1-1",

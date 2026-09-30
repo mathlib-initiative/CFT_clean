@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corNormKerMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site in CFT/ProfiniteCohomology/TateNegOneCorestriction.lean",
+   "outcome": "seam removed: `corNormKerMap_augmentation_le` passes the strict check and `tateNegOne_cor_conj` no longer has any CFT.* constant in its load-bearing set; module and full build green",
+   "evidence": "before: .lake/seams.json listed corNormKerMap_augmentation_le needs ['CFT.ProfiniteCohomology.corNormKerMap'] and tateNegOne_cor_conj needs [..., 'CFT.ProfiniteCohomology.corNormKerMap', ...] (both hidden); after tagging: .lake/seams2.json / .lake/seams3.json — corNormKerMap_augmentation_le OK, tateNegOne_cor_conj needs only Mathlib constants"
+  }
+ ],
+ "reason": "Transparent wrapper: the body is the linear-map composite `coeffMapNormKer (coindResTrace A H) ∘ₗ shapiroNegOneNormKer (Rep.res H.subtype A)` of two named maps, no case split and no proof obligation.",
+ "wrapper": "`coeffMapNormKer (coindResTrace A H) ∘ₗ shapiroNegOneNormKer (Rep.res H.subtype A)`",
+ "task": "port-profinitecohomology-l04-2",
+ "date": "2026-10-01"
+}

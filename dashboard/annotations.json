@@ -4947,5 +4947,52 @@
   "note": "Declared by task port-slab-02-fix-3 (the row was hidden, `captured: false`, trace of 139-152 constants in .lake/seams.json / .lake/seams-fix.json). The whole-proof trace is not minimised by seamcheck, so it was split with dashboard/tools/seamprobe.lean on a probe copy (.lake/tmp/Probe5.lean): `change` in `hcoseam` NEEDS [Rep.ihom, Rep.tensorHomEquiv, MonoidalClosed.curry, ihom.adjunction, Adjunction.homEquiv/mkOfHomEquiv, TensorProduct.curry/lcurry, TensorProduct.lift.equiv, LinearMap.flip/llcomp/compr₂ₛₗ/lcompₛₗ/mk₂'ₛₗ, IntertwiningMap.comp/id] (Mathlib's curry in Rep); `change` in `hφ` NEEDS [MonoidAlgebra.basis, MonoidAlgebra.coeffLinearEquiv/coeffAddEquiv/coeffEquiv, AddEquiv.linearEquiv, Equiv.addEquiv]; `change` in `hac` NEEDS [Rep.standardComplex.ε, classifyingSpaceUniversalCover, Action.ofMulAction]; the closing `rfl` of `hcoseam` is NOT-CAPTURED with a Mathlib-only recorded set (TensorProduct.liftAux, Representation.TensorProduct.lid, FreeAddMonoid/AddCon quotient machinery: the pure-tensor reduction of `λ_`); the final `exact Rep.inv_hom_apply` is OK-IMPLICIT; the final transport `change` exhausts the probe's heartbeats (2 000 000) and is not measured step-wise. No CFT definition in any measured step (every CFT wrapper involved -- completeSeamTensor, completeCoseam, completeSeam, completeStandardComplex, dualStandardComplex_xIso, termIso -- is tagged). `Rep.ofMulActionDualIso` (ours, CFT/Foundations/DualStandardComplex.lean, not `CFT.`-prefixed so seamcheck counts it upstream) occurs in the unminimised trace but is not load-bearing: the final transport was rewritten to stop at the tagged `dualStandardComplex_xIso` and reach the self-duality through its rfl API lemma `dualStandardComplex_xIso_hom`, and the theorem elaborates with `attribute [local irreducible] Rep.ofMulActionDualIso in` (.lake/tmp/Probe6.lean, no error); its residual occurrence in the whole-term trace is projection reduction of `Iso.inv (ofMulActionDualIso _)` during the checker's default re-check. Verdict: dashboard/definitions/Rep.ofMulActionDualIso.json. Roadmap: consumer-side `MonoidAlgebra.coeff`/`ε`-on-single API lemmas would remove the `hφ`/`hac` steps; the curry step is Mathlib's `Rep` closed structure.",
   "task": "port-slab-02-fix-3",
   "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.ShapiroHomologyDelta::upstream::indIso_naturality_δ": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology",
+   "ComplexShape.down",
+   "ComplexShape.down'",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj"
+  ],
+  "note": "Hidden seam with no CFT definition in its load-bearing set (seamcheck .lake/seams2.json, task port-profinitecohomology-l04-2). The two-factor form of Mathlib's `groupHomology.indIso` is now the rfl API lemma `indIso_hom_eq_shapiroFA_comp` (was a `have := rfl`/`rw` pair); what remains is the final `Eq.trans` chain whose morphism types mix `groupHomology X n` (a plain Mathlib `def`) with the homology of `midShortComplex`/`coinvariantsTensorObj` complexes over `ComplexShape.down ℕ`. `rw [groupHomology.indIso, Iso.trans_hom]` does not fire on the unfolded composite for the same reason (the `Iso.hom` and `Iso.trans` object arguments differ by the `groupHomology` unfolding). Fix upstream: an `indIso` hom lemma / `groupHomology` reducible."
+ },
+ "CFT.ProfiniteCohomology.TateCoindNegOneNaturality::upstream::tateCohomologyCoindIso_negOne_conj": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.homologyMapIso",
+   "HomologicalComplex.reshape",
+   "ComplexShape.up",
+   "ComplexShape.up'",
+   "ComplexShape.down",
+   "ComplexShape.down'"
+  ],
+  "note": "Hidden seam with no CFT definition in its load-bearing set (seamcheck .lake/seams3.json, task port-profinitecohomology-l04-2): `CFT.Foundations.tateCohomologyCoindIso` is already `@[implicit_reducible]` (dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json). The residual defeq in `htCCI` identifies Mathlib's `tateCohomology`/`tateCohomologyFunctor` object frame with `HomologicalComplex.homology` of the reshaped Hom complexes; `ext1; rw [tateCohomologyCoindIso_hom_factors]; simp only [Iso.trans_hom, homologyMapIso_hom]` stalls on exactly that object mismatch (tried this session). Same upstream seam as TateCohomologyZeroCoind::homologyIsoOp_zero_intertwines_homZeroπ."
+ },
+ "CFT.ProfiniteCohomology.TateDeltaNegOneSeam::backward.isDefEq.respectTransparency=false::tateδNegOne_seam": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.HomologySequence.snakeInput",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Declared seam, Mathlib-only load-bearing set (seamcheck .lake/seams2.json, task port-profinitecohomology-l04-2). The `(tateSnakeNegOneZero hT).δ = TateCohomology.δ hT (-1)` step is now the rfl API lemma `tateSnakeNegOneZero_δ` (Mathlib's `ShortComplex.ShortExact.δ` is a plain `def` with no unfolding lemma) and `normSnakeδ`/`normSESδ` are unfolded by `rw` (both `@[implicit_reducible]`). What remains: `snakeInput`'s `L₀.X₃` is `(tateCohomologyFunctor (-1)).obj T.X₃` only after unfolding Mathlib's `HomologySequence.snakeInput`; without the marker `simp only [Category.assoc] at h` makes no progress and `exact h` fails with a `(tateSnakeNegOneZero hT).L₀.X₃ ⟶ …` vs `(tateCohomologyFunctor (-1)).obj T.X₃ ⟶ …` type mismatch (tried this session)."
+ },
+ "CFT.ProfiniteCohomology.TateNegOneCorestriction::upstream::tateNegOne_cor_conj": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "Submodule.mapQ",
+   "Submodule.liftQ",
+   "Submodule.mkQ",
+   "Submodule.Quotient.mk",
+   "Representation.Coinvariants.ker"
+  ],
+  "note": "Hidden seam with no CFT definition in its load-bearing set after `corNormKerMap` was tagged `@[implicit_reducible]` (dashboard/definitions/CFT.ProfiniteCohomology.corNormKerMap.json; seamcheck .lake/seams3.json, task port-profinitecohomology-l04-2). The residue is (a) `hmap`: Mathlib's `homologyFunctor_map` does not fire through `tateCohomologyFunctor`'s object frame (flagged unused by the linter), closed by `rfl`; (b) the element-level `rfl` folding two `Submodule.mapQ` on a quotient representative (Mathlib `mapQ`/`liftQ`/`Quotient.mk`; `simp only [Submodule.mapQ_apply]` does not fire, tried this session); (c) the object-frame `exact key` against `tateCor`'s `restrictedTateComplex` frame. The former `maxHeartbeats 400000` on `shapiroNegOne_conj_coind` and the `hiso := rfl` step are gone."
  }
 }

@@ -93,6 +93,7 @@ noncomputable def finiteLayerSystemCont (n : ℕ) :
 and structure maps the canonical inflations `continuousInf`. Cocone compatibility
 is `continuousInflationMap_comp_continuousInf`. -/
 -- blueprint.tex profinite-cohom:colim (the canonical maps `Hⁿ(G/U,A^U) → Hⁿ(G,A)`)
+@[implicit_reducible]
 noncomputable def finiteLayerCocone (n : ℕ) : Cocone (finiteLayerSystemCont A n) where
   pt := continuousCohomology n (discreteModel A)
   ι :=

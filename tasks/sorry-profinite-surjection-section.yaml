@@ -2,7 +2,7 @@ schema_version: '1'
 id: sorry-profinite-surjection-section
 title: 'Fill the licensed sorry in CFT.ClassFormations.ProfiniteSurjectionSection: continuous sections of surjections
   of profinite groups'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ClassFormations/ProfiniteSurjectionSection.lean, theorem `exists_continuous_section_of_surjective_profinite`
@@ -56,5 +56,30 @@ description: |
     hypotheses are untouchable. `axiom` is never a substitute, nor are `admit`, `stop` or `sorryAx` (the gate counts
     them as bare `sorry`).
   * End `notes:` with a `Lessons:` block (rule of the run).
-notes: 'Filed 2026-09-30 by the operator on Edison''s decision: fill the licensed sorries with tend, in the same
-  run, with a two-session attempt budget and a memo as the fallback outcome (see description).'
+notes: |
+  Filed 2026-09-30 by the operator on Edison's decision: fill the licensed sorries with tend, in the same
+  run, with a two-session attempt budget and a memo as the fallback outcome (see description).
+
+  Session 1 (outcome A, proved). Mathlib survey: no continuous-section-of-profinite-surjection lemma
+  (grep for `continuous section`, Profinite projectives are only the extremally disconnected spaces).
+  Ingredients used, by name: `zorn_ge_nonempty₀` (Mathlib/Order/Zorn.lean),
+  `IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed`,
+  `exists_isClopen_of_totally_separated` (+ the compact-T2 `TotallySeparatedSpace` instance),
+  `IsTopologicalAddGroup.exist_openAddSubgroup_sub_clopen_nhds_of_zero` (Mathlib/Topology/Algebra/OpenSubgroup.lean,
+  new import), `QuotientAddGroup.mk_out_eq_add` / `QuotientAddGroup.eq` (coset representatives),
+  `Continuous.continuous_symm_of_equiv_compact_to_t2`. Statement byte-identical; four `private` helpers
+  (`SectionData` structure, `SectionData.exists_lowerBound`, `exists_cosetRep`, `isClosed_of_forall_sub_mem`,
+  `SectionData.exists_refine`); longest tactic proof < 40 lines. Seamcheck: 0 hidden `ours`; three hidden
+  Mathlib-convention seams (Set.inter/Set.Nonempty/Directed membership unfolding), nothing to annotate.
+
+  Lessons:
+  - Next time, check the task's proof sketch before formalising it: the "minimal closed subgroup surjecting onto
+    H is mapped injectively" sketch in this task's description is false (Z_p → Z/p); the correct Serre argument
+    is Zorn on pairs (subgroup S ≤ ker f, closed S-stable transversal set T), refined by S ⊓ U for open U.
+  - Next time, avoid quotient spaces in Zorn-over-quotients arguments: encode "continuous section of M/S → N" as a
+    closed S-saturated set T ⊆ M meeting each fibre in one S-coset; closedness of S is then never needed and the
+    final homeomorphism is `Continuous.continuous_symm_of_equiv_compact_to_t2` on `T → N`.
+  - Next time, make a Zorn invariant a `structure … : Prop`, not a `def … : Prop := A ∧ B ∧ …`: projections
+    `.isClosed`, `.surj` need no unfolding of a CFT definition, so seamcheck reports no `ours` seam.
+  - Next time, watch for `obtain ⟨x, hx⟩ := lemma … ?_ (fun p ↦ ?_)`: the `?_` side goals were silently
+    not exposed as bullets ("No goals to be solved"); prove side conditions as `have`s first.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.torsionCharacterToPontryaginHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rewrite with the existing `rfl`-API lemma `torsionCharacterToPontryaginHom_apply_apply` (`rw ... at h` in `_injective`, `refine (… _apply_apply M _ x).trans ?_` in `_surjective`) before touching `qCircleHom`",
+   "outcome": "worked: `torsionCharacterToPontryaginHom` left both load-bearing sets; the residual needs are Mathlib-only (`CharacterModule`, `Multiplicative`, `AddMonoidHom.toMultiplicative`, `Function.Injective`)",
+   "evidence": "seamcheck CFT.ClassFormations.TorsionCharacterPontryaginBridge -> hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Bundled `MonoidHom` with `ContinuousMonoidHom` values; the `_apply_apply` simp lemma is its API, consumers rewrite with it.",
+ "task": "port-classformations-l03-2",
+ "date": "2026-10-03"
+}

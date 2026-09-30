@@ -104,8 +104,7 @@ noncomputable def layerInf (A : Rep k G) (U V W : OpenSubgroup G)
   inflationMap (A := Rep.res (U : Subgroup G).subtype A)
     (V := (W : Subgroup G).subgroupOf (U : Subgroup G))
     (U := (V : Subgroup G).subgroupOf (U : Subgroup G))
-    (Subgroup.comap_mono (f := (U : Subgroup G).subtype)
-      (show (W : Subgroup G) ≤ V from hWV)) 2
+    (Subgroup.subgroupOf_mono (U : Subgroup G) (show (W : Subgroup G) ≤ V from hWV)) 2
 
 -- Transparent wrapper (`inflationMap` at the layer subgroups), the twin of `layerRes`:
 -- tagged so proofs need no defeq marker to see through it (port standard rule 2).

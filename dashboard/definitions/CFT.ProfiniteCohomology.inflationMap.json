@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.inflationMap",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "`simp only [layerInf, inflationMap, …]` in `wholeGroupLayerIso_inf_compat` replaced by `rw [layerInf, inflationMap, inflationMap]`",
+   "outcome": "first failed: `Failed to rewrite using equation theorems for inflationMap` — the `inflationMap` inside `layerInf`'s body was not type-correct at `.implicit` (its `h` argument was `Subgroup.comap_mono …`, of type `comap U.subtype W ≤ comap U.subtype V`, not `W.subgroupOf U ≤ V.subgroupOf U`), which is what made `inflationMap` load-bearing",
+   "evidence": "lake env lean CFT/ClassFormations/WholeGroupLayers.lean: `error: Failed to rewrite using equation theorems for inflationMap`; the rw error note: `Application type mismatch: The argument layerInf._proof_1 ⊤ V W hWV has type … Subgroup.comap (↑⊤).subtype ↑W …`"
+  },
+  {
+   "fix": "repair the construction: `layerInf` (CFT/ClassFormations/AxiomsSubstrate.lean) now passes `Subgroup.subgroupOf_mono (U : Subgroup G) hWV` (Mathlib) instead of `Subgroup.comap_mono`, so its body is well-typed at `.implicit`; then the `rw` above works",
+   "outcome": "worked: `inflationMap` and `Subgroup.subgroupOf` left the load-bearing set of `wholeGroupLayerIso_inf_compat`; no tag on `inflationMap` needed",
+   "evidence": "seamcheck --cache none CFT.ClassFormations.WholeGroupLayers -> hidden_needs_ours 0; residual needs Mathlib-only (QuotientGroup.map/congr, Submodule.inclusion, …)"
+  }
+ ],
+ "reason": "Not a wrapper problem: the seam came from an ill-typed-at-implicit proof argument in the consumer definition `layerInf`; fixed there. `inflationMap`'s equation lemma is the intended unfolding point.",
+ "task": "port-classformations-l03-2",
+ "date": "2026-10-03"
+}

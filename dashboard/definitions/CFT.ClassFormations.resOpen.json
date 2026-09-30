@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.resOpen",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `resOpen_le` / `resOpen_mono` through the existing `rfl`-API lemma `resOpen_toSubgroup` (`(resOpen U U' : Subgroup G) = U'.toSubgroup.map U.subtype`) with `Eq.trans_le` / `LE.le.trans_eq` instead of letting `OpenSubgroup.toSubgroup_le.mp` see through the structure",
+   "outcome": "worked: both theorems pass the `.implicit` check",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ClassFormations.RestrictionLayerSubstrate -> resOpen_le, resOpen_mono no longer in `fails`; hidden_needs_ours 0"
+  }
+ ],
+ "reason": "`resOpen` is an `OpenSubgroup` structure with a proof field; its `_toSubgroup` API lemma is the intended unfolding point, so consumers use it rather than tagging.",
+ "task": "port-classformations-l03-2",
+ "date": "2026-10-03"
+}

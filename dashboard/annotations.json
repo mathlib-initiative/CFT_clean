@@ -19,6 +19,19 @@
   "task": "port-slab-02-fix-1",
   "date": "2026-09-30"
  },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::changeOfGroupNormalFormWitness_eq_coinvChangeMap": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.resFunctor",
+   "Rep.trivial",
+   "CategoryTheory.MonoidalCategory.curriedTensor",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj",
+   "Representation.tprod"
+  ],
+  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` [coinvChangeMap, coinvChangeHom] is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe2.lean, task notes): with nothing allowed, with `coinvChangeMap` allowed, and with `coinvChangeMap` + `coinvChangeHom` allowed, the first failure is identical and Mathlib-only: the argument `(Rep.resFunctor S₁.subtype).mapProjectiveResolution (Rep.barResolution k G₁)` has type `ProjectiveResolution ((Rep.resFunctor S₁.subtype).obj (Rep.trivial k G₁ k))` where the statement's `changeOfGroupNormalFormWitness` slot expects `ProjectiveResolution (Rep.trivial k ↥S₁ k)` (restriction of the trivial rep is the trivial rep only by unfolding Mathlib's `Rep.resFunctor`/`Rep.trivial`). With the whole trace allowed the next failure is the `(T)` tensor diamond at the `coinvTensorObj_map_mk` step (`Coinvariants.mk` indexed by `((curriedTensor (Rep k S₂)).obj A₂).obj X).ρ` vs `A₂.ρ.tprod X.ρ`), as coinvChangeHom_map_comp. `coinvChangeMap` is now tagged `@[implicit_reducible]` (verdict dashboard/definitions/CFT.ProfiniteCohomology.coinvChangeMap.json) and drops out of the trace; `coinvChangeHom` has an api-lemma verdict (allowing it changes nothing here). The marker stays for the two Mathlib-side seams.",
+  "task": "port-slab-02-fix-1",
+  "date": "2026-09-30"
+ },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::coinvChangeHom_dNext": {
   "cause": "upstream",
   "needs": [

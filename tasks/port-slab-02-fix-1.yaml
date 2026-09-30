@@ -82,6 +82,18 @@ notes: |
   .implicit -> its respectTransparency option and a now-redundant `rfl` removed (the `erw` still needed: `rw` fails).
   stepC_barMapψ_covers_aug still fails, Mathlib-only trace -> declared marker kept, not budgeted.
 
+  Revision 2026-09-30 (reviewer, turn 5): the gate's .lake/port-seams.json also had the declared row
+  changeOfGroupNormalFormWitness_eq_coinvChangeMap with `captured: false` and needs [coinvChangeMap, coinvChangeHom].
+  The gate skips uncaptured rows, so it passed. Tagged `coinvChangeMap` `@[implicit_reducible]`: a
+  HomologicalComplex.Hom literal of `ModuleCat.ofHom (coinvChangeHom …)`, the same shape as barMapψ. Full build green;
+  verdict dashboard/definitions/CFT.ProfiniteCohomology.coinvChangeMap.json. Probe (.lake/probe/Probe2.lean): the
+  first .implicit failure is identical with [none], [coinvChangeMap] and [coinvChangeMap, coinvChangeHom], and it is
+  Mathlib-only: `ProjectiveResolution ((Rep.resFunctor S₁.subtype).obj (Rep.trivial k G₁ k))` vs
+  `ProjectiveResolution (Rep.trivial k ↥S₁ k)`. With the whole trace allowed, the next failure is the (T) tensor
+  diamond at coinvTensorObj_map_mk. So the row is annotated `upstream` and its marker stays. Final check: every row
+  in port-seams.json with a CFT.* constant in `needs` now has a verdict for each such constant and an annotation
+  (declared rows: the respectTransparency key; hidden rows: `::upstream::`).
+
   Lessons:
   - Next time the gate bounces on seams in a module you did not touch since the last pass, diff
     `dashboard/tools/seamcheck.py` between your merge base and port/cft first: a checker change (here: private and
@@ -96,5 +108,7 @@ notes: |
     proof in compile k): one whole-file compile then tests a site in every proof at once.
   - Watch for `erw` inside `def` bodies (Prop fields like `comm'`): sweep_erw.py leaves them as
     `needs-downstream-check` without `--include-defs`, so "sweep survivor" does not mean "`rw` fails" there.
+  - Next time you close a seam task, list every port-seams.json row with a CFT.* constant in `needs`, including
+    `captured: false` ones: the gate only enforces captured rows, and the reviewer checks all of them.
   - Next time you kill a background build, do not `pkill -f "<lake build args>"` from the tool shell: the pattern
     matches the shell's own command line and SIGTERMs it; start builds from a script file and kill by PID.

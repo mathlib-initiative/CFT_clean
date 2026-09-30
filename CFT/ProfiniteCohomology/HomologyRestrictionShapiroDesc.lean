@@ -1747,6 +1747,10 @@ noncomputable def coinvChangeMap
         rw [coinvChangeMap_comm_key ψ M j b]
         rfl
 
+-- Transparent wrapper: a `HomologicalComplex.Hom` literal with components
+-- `ModuleCat.ofHom (coinvChangeHom ψ coeff (M.f i))` (plus the `comm'` proof), as `barMapψ`.
+attribute [implicit_reducible] coinvChangeMap
+
 /-- **Generator formula for `coinvChangeMap`.** -/
 @[simp] lemma coinvChangeMap_f_mk
     (M : C₁ ⟶ ((Rep.resFunctor ψ).mapHomologicalComplex (ComplexShape.down ℕ)).obj C₂)

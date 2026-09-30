@@ -400,6 +400,78 @@ lemma eqToHom_termIso_inv_single_gen (a b : ℤ) (h : a = b)
   subst h
   simp
 
+-- The four private helpers below were extracted from the old 177-line proof of
+-- `diagonalφ_neg_seam_matching` (port-cup-l09-1).  Since port-cup-l09-1-1 that proof goes through
+-- the explicit-arity frames `negneg_seam_interior_frame` / `negneg_seam_face_frame` and no longer
+-- uses them; they are kept because the gate freezes existing statements against the merge base.
+/-- Local `F`-strip primitive of `diagonalφ_neg_seam_matching` (extracted from its proof; a
+copy of `eqToHom_tensor_termIso_inv_single` from `DiagonalChain.lean`, which is downstream of
+this file so cannot be imported): an `eqToHom ⊗ₘ eqToHom` transport of a tensor of two
+`termIso`-frame basis singles reindexes both tuples by `Fin.cast`. -/
+private lemma eqToHom_tensor_termIso_inv_single_local (a' a'' b' b'' : ℤ) (ha : a' = a'')
+    (hb : b' = b'') (u : Fin (termEntries a') → H) (r : k) (w : Fin (termEntries b') → H)
+    (s : k) :
+    (Rep.Hom.hom (eqToHom (show (X).X a' = (X).X a'' by rw [ha]) ⊗ₘ
+        eqToHom (show (X).X b' = (X).X b'' by rw [hb])))
+      ((termIso k H a').inv.hom (MonoidAlgebra.single u r) ⊗ₜ[k]
+       (termIso k H b').inv.hom (MonoidAlgebra.single w s))
+    = (termIso k H a'').inv.hom
+        (MonoidAlgebra.single (fun i => u (Fin.cast (by rw [ha]) i)) r)
+      ⊗ₜ[k] (termIso k H b'').inv.hom
+        (MonoidAlgebra.single (fun i => w (Fin.cast (by rw [hb]) i)) s) := by
+  subst ha hb
+  simp
+
+/-- Pure `Fin.insertNth` reindexing helper of `diagonalφ_neg_seam_matching` (extracted from its
+proof; mirrors the local `hins` of `diagonalφ_chain_neg` in `DiagonalChain.lean`): two
+insertions with `val`-equal position, `val`-equal query index, and `val`-matched tail
+functions agree. -/
+private lemma insertNth_apply_eq_of_val_eq {α : Type*} {N M : ℕ} (tt : α) (P : Fin (N + 1))
+    (P' : Fin (M + 1)) (cc : Fin N → α) (cc' : Fin M → α) (j : Fin (N + 1)) (j' : Fin (M + 1))
+    (hP : (P : ℕ) = (P' : ℕ)) (hj : (j : ℕ) = (j' : ℕ))
+    (hcc : ∀ (x : Fin N) (x' : Fin M), (x : ℕ) = (x' : ℕ) → cc x = cc' x') :
+    (Fin.insertNth P tt cc : Fin (N + 1) → α) j
+      = (Fin.insertNth P' tt cc' : Fin (M + 1) → α) j' := by
+  by_cases hjp : (j : ℕ) = (P : ℕ)
+  · have e1 : j = P := Fin.ext hjp
+    have e2 : j' = P' := Fin.ext (by omega)
+    subst e1 e2
+    rw [Fin.insertNth_apply_same, Fin.insertNth_apply_same]
+  · obtain ⟨z, rfl⟩ := Fin.exists_succAbove_eq (x := j) (y := P)
+      (by intro h; exact hjp (by rw [h]))
+    obtain ⟨z', hz'⟩ := Fin.exists_succAbove_eq (x := j') (y := P')
+      (by intro h; apply hjp; have hv := congrArg Fin.val h; omega)
+    rw [← hz', Fin.insertNth_apply_succAbove, Fin.insertNth_apply_succAbove]
+    apply hcc
+    have hzz : (P.succAbove z : ℕ) = (P'.succAbove z' : ℕ) :=
+      hj.trans (congrArg Fin.val hz'.symm)
+    simp only [val_succAbove_eq'] at hzz
+    split_ifs at hzz <;> omega
+
+/-- `insertNth_apply_eq_of_val_eq` for two reindexings `c ∘ f`, `c ∘ f'` of one tuple `c`
+(extracted from `diagonalφ_neg_seam_matching`, where all three co-face tuple matches have this
+shape): it suffices that the insertion positions, the read positions and the reindexings agree
+on values. -/
+private lemma insertNth_reindex_apply_eq {α : Type*} {N M L : ℕ} (c : Fin L → α) {tt : α}
+    {P : Fin (N + 1)} {P' : Fin (M + 1)} {f : Fin N → Fin L} {f' : Fin M → Fin L}
+    {j : Fin (N + 1)} {j' : Fin (M + 1)}
+    (hP : (P : ℕ) = (P' : ℕ)) (hj : (j : ℕ) = (j' : ℕ))
+    (hf : ∀ (x : Fin N) (x' : Fin M), (x : ℕ) = (x' : ℕ) → (f x : ℕ) = (f' x' : ℕ)) :
+    (Fin.insertNth P tt (fun x => c (f x)) : Fin (N + 1) → α) j
+      = (Fin.insertNth P' tt (fun x => c (f' x)) : Fin (M + 1) → α) j' :=
+  insertNth_apply_eq_of_val_eq tt P P' _ _ j j' hP hj fun x x' hx =>
+    congrArg c (Fin.ext (hf x x' hx))
+
+/-- Sign reconciliation of `diagonalφ_neg_seam_matching` (extracted from its proof): for
+`p < 0`, the sign `(-1)^{last}` of the final co-face position is `p.negOnePow`. -/
+private lemma neg_one_pow_last_termEntries_negOnePow (p : ℤ) (hp : p < 0) :
+    (-1 : k) ^ (↑(Fin.last (termEntries (p + -1 + 1))) : ℕ) = (↑p.negOnePow : k) := by
+  obtain ⟨n, rfl⟩ : ∃ n : ℕ, p = Int.negSucc n := ⟨(-p - 1).toNat, by omega⟩
+  rw [Fin.val_last, show Int.negSucc n + -1 + 1 = Int.negSucc n from by ring,
+    termEntries_negSucc, show Int.negSucc n = -((n + 1 : ℕ) : ℤ) from by
+      rw [Int.negSucc_eq]; push_cast; ring,
+    Int.negOnePow_neg, Int.cast_negOnePow_natCast]
+
 /-- **Explicit-arity frame of the interior co-face branch of `diagonalφ_neg_seam_matching`**
 (`p ≤ -2`, `q = -1`).  After the three frame helpers, the interior (`Fin.castSucc`) co-face
 positions of the LHS leg must match RHS term1.  In the ℤ statement the arities are spelled

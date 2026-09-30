@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.resDiagCongr",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] resDiagCongr` right after the definition in CFT/Foundations/StandardComplexGroupIso.lean (with a comment saying what it wraps).",
+   "outcome": "WORKS. The definition is a transparent wrapper: an `Iso` of `Rep`s whose `hom`/`inv` are `MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m)` and its inverse (the iso laws are proofs) — a relabel iso of known maps. After the tag the seam is gone: the theorems that needed it no longer fail the strict check, so their declared markers/`change` steps no longer hide an `ours` dependence.",
+   "evidence": "Full `lake build`: `Build completed successfully (3548 jobs)`. seamcheck before: the gate reported 4 declared `ours` seams in the two modules (`CFT.Foundations.StandardComplexGroupIso::resDiagCongr_hom_single` and `::resDiagCongr_inv_single` (both declared via their `change` step) among them) needing this definition; after the tags, `python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/tagpass3.json CFT.Foundations.Corestriction CFT.Foundations.StandardComplexGroupIso` reports 0 declared `ours` seams in both modules (the only remaining `ours` seams are the hidden pre-existing ones listed in dashboard/seam-baseline.json)."
+  }
+ ],
+ "reason": "Transparent wrapper (an `Iso` of `Rep`s whose `hom`/`inv` are `MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m)` and its inverse (the iso laws are proofs) — a relabel iso of known maps.); tagged, build green, the declared `ours` seams that needed it are cleared.",
+ "wrapper": "an `Iso` of `Rep`s whose `hom`/`inv` are `MonoidAlgebra.mapDomainLinearMap k k (relabelPi e m)` and its inverse (the iso laws are proofs) — a relabel iso of known maps.",
+ "task": "port-foundations-tag-pass-2",
+ "date": "2026-09-30"
+}

@@ -13,11 +13,8 @@
    "instMonoModuleCatTateH0Norm"
   ],
   "CFT.Foundations.ChangeCompat": [
-   "conjCoeff_naturality",
    "conjEndo_mul",
    "conj_inf",
-   "conj_naturality",
-   "conj_res",
    "conj_shiftUpIter_\u03b4_naturality",
    "corRes_shiftUpIter_\u03b4_naturality",
    "corRes_shiftUp_\u03b4_naturality",
@@ -43,9 +40,7 @@
    "cochainsMapOfCompatiblePair_f_isIso"
   ],
   "CFT.Foundations.CompleteResolutionComparison": [
-   "lift",
-   "liftHomotopy",
-   "nullHomotopyOfCoversZero"
+   "lift"
   ],
   "CFT.Foundations.CompleteResolutionComparisonExplicit": [
    "cosetRep_smul",
@@ -82,7 +77,6 @@
    "standardHomZero\u03c0_surjective"
   ],
   "CFT.Foundations.CompleteResolutionUniqueness": [
-   "comp",
    "homologyIsoOp_naturality"
   ],
   "CFT.Foundations.CompleteStandardBarComparison": [
@@ -173,13 +167,6 @@
    "exists_coboundary_of_cohomologyClass_eq",
    "inlHom_injective",
    "rightHomHom_surjective"
-  ],
-  "CFT.Foundations.FiniteRepZeroModelCochain": [
-   "res_ModelRep_\u03c1_apply"
-  ],
-  "CFT.Foundations.FiniteRepZeroModelTate": [
-   "chainCarrierEquiv_single",
-   "norm_comm"
   ],
   "CFT.Foundations.GroupHomologyIsoChangeOfResolution": [
    "groupHomologyIso_inv_eq"
@@ -299,11 +286,6 @@
   ],
   "CFT.Foundations.ShapiroThetaStdReindex": [
    "homologyMap_Theta_reindex"
-  ],
-  "CFT.Foundations.StandardComplexGroupIso": [
-   "relabelStandardComplexHom_f_isIso",
-   "standardComplexRelabelIso_hom_f",
-   "standardComplexRelabelIso_inv_f"
   ],
   "CFT.Foundations.SubtypeBarComparison": [
    "barCmpLift_covers",

@@ -78,3 +78,22 @@ notes: |
     Three-questions comments on componentNegEquiv_transposeComm_zero (88 lines) and comm_seam (53).
   - Dead end: `rw [ModuleCat.hom_comp]` in comm_seam cannot fire (carrier mismatch at instances
     transparency), so its `change` stays; the seam is upstream.
+  - Follow-up (not filed as a task; small): a `termIso_negSucc_inv` API lemma in
+    CFT/Cup/DiagonalBasis.lean (`(termIso k G (Int.negSucc n)).inv = (dualStandardComplex_xIso k G n).inv ≫
+    eqToHom (completeStandardComplex.X_negSucc k G n).symm`) would remove the single-step
+    `have ht : termIso.inv = … := rfl; rw [ht]` in
+    TateComparison.componentNegEquiv_reduce_termIso_inv_single (~line 343). Left as is to avoid a full
+    rebuild during review round 1.
+  Lessons:
+  - Next time, when seamcheck names a load-bearing CFT.* wrapper that lives in an already-ported module
+    (here negD, truncHomD, truncHomTermLEquiv, completeStandardComplexConnectData), tag it
+    `@[implicit_reducible]` in its defining module first: it is cheap (inherited seams are baselined) and
+    here it cleared every `ours` seam in TateComparison at once.
+  - Watch for the `eval.obj barComplex ⟶ A` vs `(linearYonedaObj …).X i` carrier mismatch: `rw
+    [ModuleCat.hom_comp]` / `rw [Linear.homCongr_apply]` cannot fire across it, so the remaining
+    `change`/`erw` there are upstream (Mathlib-only needs) — do not spend definition budget on them.
+  - Next time, replace a `show … from rfl` bridge that hits max recursion with the definition's
+    `*_hom_apply` API lemma (here `truncHomTermIso_hom_apply`), not with a `have := rfl` ladder.
+  - Measured cost: the gate's seamcheck on a changed Deflation.lean (6833 lines) takes ~30 min; run
+    `nohup bash scripts/port-gate.sh > .lake/gate.log 2>&1 &` and poll the log instead of blocking on
+    the 600 s bash cap.

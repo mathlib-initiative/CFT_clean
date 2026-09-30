@@ -70,7 +70,7 @@ notes: |
     unusedDecidableInType (statements get more general; sigdiff cannot see `omit`).
   - CorestrictionLimit: `fixedRep` → `Rep.quotientToInvariants` (map row); file-level
     `Fintype.ofFinite` attribute → private named local instance `instFintypeOfFiniteCorestrictionLimit`
-    (TechDebt Part II idiom); tagged `corLayerEquiv`, `corLayerCoeff`, `layerCor`, `repBar`; API lemma
+    (TechDebt Part II idiom); tagged `corLayerSubgroup`, `corLayerEquiv`, `corLayerCoeff`, `layerCor`, `repBar`; API lemma
     `corCosetEquiv_symm_mk` (corCosetEquiv is a genuine Equiv, not tagged). Long proofs: `corLayerFintype`'s
     47-line Finite witness replaced by the 10-line surjectivity lemma `finite_quotient_corLayerSubgroup`
     (the injective route of port-source is not needed; `have _ := hUH` keeps the statement's unused `hUH`);

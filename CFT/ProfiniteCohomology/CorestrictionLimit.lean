@@ -86,8 +86,11 @@ section Corestriction
 variable {k G : Type u} [CommRing k] [Group G] (A : Rep k G) (H : Subgroup G)
 
 /-- The finite-layer subgroup `H/U = H.map (mk' U) ⊆ G/U` for an open normal
-`U ⊴ G` with `U ⊆ H`. When `U ⊆ H` this has index `[G/U : H/U] = [G:H]`. -/
+`U ⊴ G` with `U ⊆ H`. When `U ⊆ H` this has index `[G/U : H/U] = [G:H]`.
+
+`@[implicit_reducible]`: a transparent wrapper — the literal `H.map (QuotientGroup.mk' U)`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (`H/U ⊆ G/U`, index `[G:H]`)
+@[implicit_reducible]
 def corLayerSubgroup (U : Subgroup G) [U.Normal] : Subgroup (G ⧸ U) :=
   H.map (QuotientGroup.mk' U)
 

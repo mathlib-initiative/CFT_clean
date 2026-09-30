@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerSubgroup",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ProfiniteCohomology/CorestrictionLimit.lean)",
+   "outcome": "seam removed: finite_quotient_corLayerSubgroup (hidden `ours` 1 → 0; residual Mathlib-only quotient API)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams6.json CFT.ProfiniteCohomology.CorestrictionLimit; lake build green"
+  }
+ ],
+ "reason": "Transparent wrapper: the literal `H.map (QuotientGroup.mk' U)`; the module already relies on this definitional equality (it is the RHS of `restrictionQuotientMap_range`).",
+ "task": "port-profinitecohomology-l06-1",
+ "date": "2026-10-03"
+}

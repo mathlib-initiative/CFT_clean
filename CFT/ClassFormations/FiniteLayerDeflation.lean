@@ -78,6 +78,10 @@ noncomputable def deflationLayerHom :
   (QuotientGroup.mk' (V.subgroupOf U)).comp (deflationPreimageHom K U)
 
 omit [((V.comap (QuotientGroup.mk' K)).subgroupOf (U.comap (QuotientGroup.mk' K))).Normal] in
+@[simp] theorem deflationLayerHom_apply (x : U.comap (QuotientGroup.mk' K)) :
+    deflationLayerHom K U V x = QuotientGroup.mk (deflationPreimageHom K U x) := rfl
+
+omit [((V.comap (QuotientGroup.mk' K)).subgroupOf (U.comap (QuotientGroup.mk' K))).Normal] in
 theorem deflationLayerHom_surjective :
     Function.Surjective (deflationLayerHom K U V) := by
   intro y
@@ -85,7 +89,7 @@ theorem deflationLayerHom_surjective :
   obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective K u.1
   refine ⟨⟨g, ?_⟩, ?_⟩
   · rw [Subgroup.mem_comap, hg]; exact u.2
-  · change QuotientGroup.mk' _ (deflationPreimageHom K U ⟨g, _⟩) = QuotientGroup.mk' _ u
+  · rw [deflationLayerHom_apply]
     congr 1
     ext
     exact hg
@@ -191,9 +195,7 @@ theorem deflationLayerQuotEquiv_symm_mk (x : U.comap (QuotientGroup.mk' K)) :
       = QuotientGroup.mk (deflationPreimageHom K U x) := by
   apply (deflationLayerQuotEquiv K U V).injective
   rw [MulEquiv.apply_symm_apply]
-  have h : QuotientGroup.mk (deflationPreimageHom K U x)
-      = deflationLayerHom K U V x := rfl
-  rw [h, deflationLayerQuotEquiv_deflationLayerHom]
+  rw [← deflationLayerHom_apply, deflationLayerQuotEquiv_deflationLayerHom]
 
 omit [(V.subgroupOf U).Normal]
   [((V.comap (QuotientGroup.mk' K)).subgroupOf (U.comap (QuotientGroup.mk' K))).Normal] in

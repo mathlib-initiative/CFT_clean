@@ -114,5 +114,28 @@ notes: |
   * Removal test for bundled-hom tags (untag, rebuild, rerun seamcheck) showed six of them
     (retLimitHom, inducedLimitHom, layerQuotHom, layerNormToTop, deflationPreimageHom,
     deflationLayerCoeffLinearEquiv) are load-bearing: do not drop them as "unused" in a later cleanup.
+  2026-10-01 (worker, session 3, reviewer round 2): the session-2 note was incomplete: three
+  restatements over our definitions were still there; now removed. (1) FiniteLayerDeflation
+  `deflationLayerQuotEquiv_symm_mk`: the `have h … := rfl; rw [h, …]` ladder is now
+  `rw [← deflationLayerHom_apply, …]` (new `@[simp] deflationLayerHom_apply`, rfl, next to the def).
+  (2) `deflationLayerHom_surjective`: its `change` is now `rw [deflationLayerHom_apply]`.
+  (3) ProfinitePSylowRetraction `pSylowRetraction_of_mem`: the `hzeq … := rfl; rw [hzeq]` ladder is now
+  `rw [← layerQuotHom_eq_presentation_val]`. That rfl-API lemma states layerQuotHom as the
+  `U`-component of `presentation`. `@[simp] layerQuotHom_apply` (the `ofMul (mk (ofAdd x))` form) was
+  also added, but `rw [presentation_toMul_val, ← layerQuotHom_apply]` fails: the goal's `ofMul` is at
+  the carrier `((quotientDiagram X).obj U)` and the `mk` is at `Multiplicative X ⧸ U`, so the rewrite
+  motive is ill-typed. Folded in: InvariantsCompact `hΦ_val` now ends `exact layerNormToTop_coe U a`, not
+  `rfl`. Not done: `formationModuleFixedInfSquare`'s `hbridge` ascription. `rw [natx]` fails because
+  `natx` is phrased via `inflationMap`/`ConcreteCategory.hom`, while the goal uses
+  `layerInf`/`ModuleCat.Hom.hom`. `layerInf` is tagged, so the ascription is not a hidden seam.
+  Hand-off: `fixedPreimage` is now a structure literal. Downstream ports that apply `OpenSubgroup.comap`
+  lemmas to it must first `rw [fixedPreimage_toSubgroup]` (rfl) or go through its `_toSubgroup` form.
+  Lessons:
+  * Next time, when adding an `_apply` rfl-lemma for a wrapper whose codomain is a category-object
+    carrier (`(quotientDiagram X).obj U`), state the RHS in the form the consumer's goal already has
+    (here the `presentation` component), not the "unfolded" form: the two carriers are only defeq
+    through the wrapper, and `rw` cannot bridge them.
+  * Next time, grep the whole slab for `^\s+have .*:= rfl` and `^\s+change ` before claiming the ladders
+    are gone: a per-file fix missed one in session 2.
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 47. Moved to `port-classformations-l47-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).

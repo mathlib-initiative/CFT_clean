@@ -187,7 +187,7 @@ theorem tateZeroDenom_isClosed {A : Rep k G} (hlc : IsLevelCompact A)
       = ((layerNorm A U a : A)) := by
     intro a
     simp only [hΦ_def, invariantsEquivTop, LinearEquiv.ofEq_symm, LinearEquiv.coe_ofEq_apply]
-    rfl
+    exact layerNormToTop_coe U a
   -- `range Φ` is exactly the pulled-back denominator
   have hrange : Set.range Φ =
       SetLike.coe ((normImage A U).comap (invariants A.ρ).subtype) := by

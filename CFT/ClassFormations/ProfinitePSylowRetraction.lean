@@ -248,6 +248,17 @@ noncomputable def layerQuotHom (p : ℕ) (U : OpenNormalSubgroup (asProfiniteGrp
     rfl
 
 omit [T2Space X] in
+@[simp] theorem layerQuotHom_apply (p : ℕ) (U : OpenNormalSubgroup (asProfiniteGrp X)) (x : X) :
+    layerQuotHom X p U x = Additive.ofMul (α := (quotientDiagram X).obj U)
+      (QuotientGroup.mk (Multiplicative.ofAdd x)) := rfl
+
+omit [T2Space X] in
+/-- `layerQuotHom X p U x` is the `U`-component of the presentation of `x`. -/
+theorem layerQuotHom_eq_presentation_val (p : ℕ) (U : OpenNormalSubgroup (asProfiniteGrp X))
+    (x : X) : layerQuotHom X p U x
+      = Additive.ofMul ((Additive.toMul ((presentation X).toAddEquiv x)).val U) := rfl
+
+omit [T2Space X] in
 /-- **The retraction is idempotent** (blueprint `cf:tate-les-lc`(iii)). -/
 -- blueprint.tex cf:tate-les-lc(iii): pSylowRetraction idempotent
 theorem pSylowRetraction_idem (p : ℕ) (hp : p.Prime) (x : X) :
@@ -420,9 +431,7 @@ theorem pSylowRetraction_of_mem (p : ℕ) (hp : p.Prime) {x : X}
     -- projector `finitePSylowProjector = (· ^ layerConst)` is the identity.
     have hmem : Additive.ofMul ((Additive.toMul ((presentation X).toAddEquiv x)).val U)
         ∈ AddCommGroup.primaryComponent (Additive ((quotientDiagram X).obj U)) p := by
-      have hzeq : Additive.ofMul ((Additive.toMul ((presentation X).toAddEquiv x)).val U)
-          = layerQuotHom X p U x := rfl
-      rw [hzeq]
+      rw [← layerQuotHom_eq_presentation_val X p U x]
       apply mem_primaryComponent_of_coprime_dvd hp
       intro m hm hpm
       obtain ⟨y, hy⟩ := (mem_abelianProfinitePSylow.mp hx) m hm hpm

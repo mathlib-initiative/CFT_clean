@@ -70,7 +70,7 @@ notes: |
   Lessons:
   - Watch for the rule-5 sigdiff: for a file already on port/cft it diffs against the merge base, not
     against port-source, so a private helper the previous session added cannot be deleted even
-    when it becomes dead.  Keep it with a comment, or record the deletion some other way first.
+    when it becomes dead: keep it, with a comment saying it is unused.
   - Next time a branch residual is a long `termEntries`/`.toNat`-arity goal, make it a lemma with
     each arity a bound `ℕ` and each `finCongr`/`Fin.cast` proof a hypothesis (`e : N + b + 2 = L + 1`).
     `subst` inside the lemma removes all the relabel bookkeeping, and the caller's

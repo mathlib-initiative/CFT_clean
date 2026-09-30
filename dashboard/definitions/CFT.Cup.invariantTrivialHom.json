@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.invariantTrivialHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `invariantTrivialHom_hom_apply : (invariantTrivialHom A a).hom x = x • a`; the consumer's closing `simp [invariantTrivialHom, LinearMap.toSpanSingleton_apply]` became `rw [invariantTrivialHom_hom_apply, one_smul]`",
+   "outcome": "seam on this definition cleared in its only failing consumer",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent: before, `iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero` needs contained CFT.Cup.invariantTrivialHom; after, it does not (.lake/seams3.json)"
+  }
+ ],
+ "reason": "A `LinearMap` structure (`toFun`/`map_add'`/`map_smul'`) building a `Rep` morphism, not a transparent wrapper; the value lemma is the right interface.",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

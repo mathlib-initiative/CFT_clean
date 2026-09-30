@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.cyclesCup",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new `@[reassoc (attr := simp)] cyclesCup_i : cyclesCup D φ p q ≫ iCycles (p+q) = (iCycles p ⊗ iCycles q) ≫ cochainCupMap D φ p q` (term proof `liftCycles_i`); the four consumer sites that ran `simp only [cyclesCup, HomologicalComplex.liftCycles_i]` (homologyπ_cyclesCup_boundary_left `hLmap`, …_right_aux `hiw`, linearYonedaCupHomology_naturality `hLi`, invariantsToHomCochainH0_cup_zero `hiC`) now use `congr($(cyclesCup_i …) t)` + `rw [ModuleCat.comp_apply, tensorHom_tmul, cochainCupMap_tmul] at h`",
+   "outcome": "`CFT.Cup.cyclesCup` gone from every consumer's needs; the three previously NOT-CAPTURED failures are now captured with Mathlib-only needs",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent (.lake/seams7.json): before (.lake/seams5.json) boundary_right_aux / linearYonedaCupHomology_naturality / invariantsToHomCochainH0_cup_zero NOT-CAPTURED with CFT.Cup.cyclesCup in the closure; after, all captured, no CFT.* in needs"
+  }
+ ],
+ "reason": "A `liftCycles` construction with a cocycle-condition proof obligation, not a transparent wrapper (tagging would expose the Leibniz proof term); its interface is the `_i` lemma.",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.tateComplexIsoLinearYoneda",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `tateComplexIsoLinearYoneda_hom_f_negSucc` in CFT/Cup/TateComparison.lean (sibling of the existing `tateComplexIsoLinearYoneda_hom_f_ofNat`); the negative-degree branch of `tateComplexIsoLinearYoneda_naturality` rewrites with it instead of reducing the `isoOfComponents`/`match`",
+   "outcome": "negative-degree branch no longer unfolds the definition; the two consumers stay declared because their nonnegative / degree-0 steps evaluate on Mathlib's `tateComplex` carrier",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent (.lake/seams4.json): `tateComplexIsoLinearYoneda_naturality` first fails at NOT-A-PI `((tateComplex A).X (Int.ofNat n)).1` (ofNat branch, Mathlib `CochainComplex.ConnectData.X`); `iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero` at ARG `(tateComplexIsoLinearYoneda A).hom.f 0` (`0` vs `Int.ofNat 0`)"
+  },
+  {
+   "fix": "new degree-0 API lemma `tateComplexIsoLinearYoneda_hom_f_zero : ((tateComplexIsoLinearYoneda A).hom.f 0).hom f = (Rep.diagonalHomEquiv k G 0 A).symm f` (term proof `inhomogeneousCochainsStandardIso_hom_f_zero`), stated at the literal `0 : ℤ` the consumer produces; `iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero` drops its `rw [show … from rfl]` step and uses `exact tateComplexIsoLinearYoneda_hom_f_zero A f`",
+   "outcome": "`CFT.Cup.tateComplexIsoLinearYoneda` gone from the needs of both consumers (the degree-0 lemma and `tateComplexIsoLinearYoneda_naturality`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent (.lake/seams7.json): `iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero` needs are now Mathlib-only (CochainComplex.ConnectData.X, groupCohomology.cochainsIso₀, …); `tateComplexIsoLinearYoneda_naturality` needs only CFT.Cup.homCochainComplexMap"
+  }
+ ],
+ "reason": "`HomologicalComplex.Hom.isoOfComponents` over a `match` on `ℤ` — not a wrapper, so tagging does not apply; its interface is the degreewise lemmas `_hom_f_ofNat` (existing), `_hom_f_negSucc` and `_hom_f_zero` (added). No consumer's minimal needs contain it any more; what remains is the elementwise use of Mathlib's `tateComplex` carrier (upstream).",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

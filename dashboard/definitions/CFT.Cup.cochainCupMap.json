@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.cochainCupMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl `@[simp] cochainCupMap_tmul : (cochainCupMap D φ p q).hom (f ⊗ₜ g) = cochainCup D φ p q f g`, stated with `f g` on the `homCochainComplex` carrier (the spelling `congr($(cyclesCup_i …) t)` produces; the first draft on `(X).X p ⟶ A` did not fire under simp); replaces `simp only [cochainCupMap, cochainCupBilin]` (boundary_right_aux, invariantsToHomCochainH0_cup_zero) and the `change cochainCup …` restatements (boundary_left `hL`, linearYonedaCupHomology_naturality `hmap`)",
+   "outcome": "`CFT.Cup.cochainCupMap` gone from every consumer's needs",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent (.lake/seams7.json)"
+  }
+ ],
+ "reason": "`ModuleCat.ofHom (TensorProduct.lift (cochainCupBilin …))`; the value on pure tensors is the interface consumers need, supplied by an rfl lemma (tagging would not help: `TensorProduct.lift` itself does not reduce at implicit transparency).",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

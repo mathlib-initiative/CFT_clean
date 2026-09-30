@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l02-1-2
 title: "Port ClosedSubgroupTransport and ContinuousCohomologyTransportInf (need ContinuousCohomologyTransport from l01-2-1)"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-2-1]
 summary: "Split out of port-profinitecohomology-l02-1: both modules import CFT.ProfiniteCohomology.ContinuousCohomologyTransport, which is not in this repository yet (it is the deliverable of port-profinitecohomology-l01-2-1, draft in tasks/sources/drafts/ContinuousCohomologyTransport.lean)."
@@ -25,3 +25,37 @@ description: |
   seamcheck, verdicts, long-proof rule, full build, gate.
 notes: |
   Filed 2026-09-30 by port-profinitecohomology-l02-1 (session 1). Not started: its only import is missing.
+
+  Session 2 (2026-10, worktree_000073): both modules landed, full build green, GATE PASS.
+  * ClosedSubgroupTransport: statements mention the retired API (`Action.res (TopModuleCat k)`,
+    functor-level `(continuousCohomology k S n).obj`), so it was added to
+    `tasks/sources/reshaped_modules.json` (dropped: none). `discreteModelResSubgroupMapIso` now targets
+    `TopRep.res (contHom (subgroupMapContinuousMulEquiv H S))`, the shape `continuousCohomologyTransport`
+    takes; its body is `Iso.refl _` (the two TopRep objects are defeq; seamcheck OK).
+  * ContinuousCohomologyTransportInf: reshaped per CONTCOHOM_TOPREP §2 — `fixedRepTop A W` ->
+    `(relInvariantsFunctor k W).obj (discreteModel A)`, `Action.res` -> `TopRep.res`/`resFunctor`,
+    `hdesc` stated for `QuotientTopGroup.mk W` / `contHom` (bundled `→ₜ*`, as in the landed
+    `…HomogeneousCochainsPull_square`), and the `eqToHom (congrArg …)` in `hcoeff` is `resSquareCoeff`.
+    Dropped: none. Both port-source flags (`respectTransparency false`, `maxHeartbeats 400000`) gone:
+    the proof is 31 lines (map_comp on each side + `ContinuousCohomology.map_congr`).
+  * Seams: 0 ours. One hidden upstream-only seam in the Inf theorem (needs
+    `HomologicalComplex.homologyFunctor`, `ContIntertwiningMap.comp/restrict`, `ContinuousMonoidHom.comp`,
+    `ContinuousLinearMap.id/comp`) — the same Mathlib-convention pattern as the landed
+    `continuousCohomologyTransport_hom`; not budgeted, not annotated.
+  * No retirement-map entries, no tags, no erw.
+
+  Lessons:
+  - Next time, import `CFT.ProfiniteCohomology.TopologicalModels` explicitly when porting a consumer of
+    `ContinuousCohomologyTransport`: the landed module imports only `Inflation`, so `discreteModel`/`Rep`
+    are no longer transitively in scope (port-source's version pulled them in).
+  - Next time, to turn a transport/inflation square into one `map` equation, unfold the transport to a
+    single `ContinuousCohomology.map (contHom φ.symm) (resFunctor.map e.hom ≫ roundTrip.hom)` (rw with
+    the def's equation lemma, then `continuousCohomologyCochainsTransport`) instead of
+    `continuousCohomologyTransport_hom`: the latter introduces `map (ContinuousMonoidHom.id P) e.hom`
+    whose implicit `X` is not syntactically `A`, and `rw [← map_comp]` then silently fails to match.
+  - Watch for `dsimp only [continuousInf]`/`set`: they rewrite `(relInvariantsFunctor k W).obj X` into
+    `of (…relInvariantsInfl …)` and break keyed rewriting; use `rw [continuousInf]` (abbrev equation).
+  - Next time, prove the coefficient side of `map_congr` with
+    `have h := DFunLike.congr_fun (congrArg TopRep.Hom.hom hcoeff) x; exact h` — an inline
+    `congrArg (fun f => f.hom x) hcoeff` against the goal elaborates a bogus motive (kernel error).
+

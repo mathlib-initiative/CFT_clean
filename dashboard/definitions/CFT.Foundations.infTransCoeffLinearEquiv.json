@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.infTransCoeffLinearEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `infTransCoeffLinearEquiv` (CFT/Foundations/ChangeOfGroup.lean, alongside its `@[simps]`), together with `infTransCoeffIso`; rebuild dependents; delete the consumer markers",
+   "outcome": "works: TateFunctor.infTransCoeffIso_hom_naturality and TateProfiniteZeroInvLim.layerZeroGen_compat_apply elaborate without the marker; full `lake build` green; seamcheck no longer names the definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams_new.json CFT.ProfiniteCohomology.TateFunctor CFT.ProfiniteCohomology.TateProfiniteZeroInvLim CFT.ProfiniteCohomology.TateCohomologyZeroNat -> summary hidden_needs_ours = 0; no theorem of the three modules has a CFT constant in `needs_ours`"
+  }
+ ],
+ "reason": "transparent wrapper: a `LinearEquiv` structure literal whose data fields are subtype re-packagings of the identity on underlying vectors (`x ↦ ⟨x.1.1, _⟩`, `y ↦ ⟨⟨y.1, _⟩, _⟩`); the remaining fields are proofs",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.finiteLayerCoconeDiscrete",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: a `Cocone` with apex `groupCohomology A n` and legs the known maps `canonicalInf A U n`)",
+   "outcome": "works: the definition no longer appears in any `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.ProfiniteCohomology.RestrictionColimit: the definition left the load-bearing set of isColimitMap_layerResNatTrans_eq_res (its marker was deleted); lake build of the module and its dependents green"
+  }
+ ],
+ "reason": "transparent wrapper: a `Cocone` with apex `groupCohomology A n` and legs the known maps `canonicalInf A U n`",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.deflation",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "replace the `have hunfold : tateProfiniteTransition … = deflationTateZero B P ≫ … := rfl` ladder (TateProfiniteZeroInvLim, two theorems) by `rw [tateProfiniteTransition_eq, deflation_apply_zero]`",
+   "outcome": "works: `deflation` left the (partial) load-bearing set of `tateProfiniteTransition_zero_eq_quotientMap`/`_coeffMapGen`; not a wrapper (a case split on the degree with casts), its API is `deflation_apply_zero`/`_negOne`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams3.json CFT.ProfiniteCohomology.TateProfiniteZeroInvLim: `deflation` absent from both theorems' needs (they remain declared on infTransCoeffIso/compatibleInvariantsMap)"
+  }
+ ],
+ "reason": "not a transparent wrapper; the API lemmas consumers should use exist and the failing proofs were repointed to them",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

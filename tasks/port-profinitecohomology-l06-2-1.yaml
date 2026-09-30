@@ -1,0 +1,34 @@
+schema_version: "1"
+id: port-profinitecohomology-l06-2-1
+title: "Deduplicate the ProfiniteGrp transport of Tate.lean and TopologyFiniteLayers.lean"
+status: open
+priority: default
+depends_on: []
+summary: >
+  `CFT.ProfiniteCohomology.Tate.tateProfiniteTransportGrp` (Tate.lean, `[Module.Finite ℤ A]`) and
+  `CFT.ProfiniteCohomology.TopologyFiniteLayers.tateProfiniteTransportGrpOfFinite`
+  (TopologyFiniteLayers.lean, finite-layer hypothesis `TateProfiniteLayersFinite A i hi`) are ~80-line
+  verbatim mirrors (PORT_STANDARD §3 rule 6 duplication). Extract the shared construction once.
+description: |
+  Both definitions build the section-wise bijection `e : ↥(limit F) ≃ ↥(limit D)` between the limit
+  of a finite-layer diagram `F ⋙ forget₂ FiniteGrp ProfiniteGrp` (in `ProfiniteGrp`) and the limit
+  `D = tateProfiniteDiagram A i hi` (in `ModuleCat ℤ`), keep the projection fact
+  `limit.π D U (e a) = limit.π F U a`, and compose with the `eqToHom` identification
+  `tateProfinite A i = limit D`. The only difference is where the finite layers come from:
+  `tateProfiniteFiniteDiagram` (from `[Module.Finite ℤ A]`) vs `tateProfiniteFiniteDiagramOfFinite`
+  (from `hfin`).
+
+  TopologyFiniteLayers imports Tate, so the OfFinite version cannot be used in Tate.lean. Approach:
+  1. In Tate.lean (or a new `CFT/ForMathlib/` file upstream of it), state the construction for an
+     arbitrary functor `F : OpenNormalSubgroup G ⥤ FiniteGrp` together with a natural iso /
+     objectwise identification `F ⋙ (carrier) ≅ D ⋙ (carrier)` (as `Multiplicative` of the layers),
+     i.e. a general "limits of `D` and `D ⋙ Multiplicative` agree, compatibly with the projections".
+  2. Derive `tateProfiniteTransportGrp` and `tateProfiniteTransportGrpOfFinite` from it (each a few
+     lines: plug in the diagram and its object identification).
+  3. Statements of both definitions and of their consumers (`tateProfinite_addEquiv_profiniteGrp`,
+     `tateProfinite_addEquiv_profiniteGrpOfFinite`, the `π_apply` users) stay as they are.
+  4. Keep the `.types` marker only where it is still load-bearing (the `ModuleCat.comp_apply`
+     across the `eqToHom` seam); re-run seamcheck on both modules and update the annotations.
+  Full `lake build`, then `bash scripts/port-gate.sh`.
+notes: |
+  Filed 2026-10-02 by port-profinitecohomology-l06-2 (review round 2 fold-in).

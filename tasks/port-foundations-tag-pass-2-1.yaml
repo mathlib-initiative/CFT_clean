@@ -103,3 +103,27 @@ notes: |
   TateCorGroupIso, TateCorNaturality, TateResCorBridge, TateGroupIsoNegOne,
   CompleteResolutionTateBridgeGroupIsoRelabel, CompleteStandardComplexRelabelIso,
   ProfiniteCohomology.TateNegOneNaturality — a cheap follow-up for whoever next touches them.
+
+  REVISION 2026-09-30 (merge race with port/cft, pre-merge validation failure).  The staged merge of
+  this contribution failed `lake build` with
+    InflationRestriction.lean:414:11 / :4145:11 `failed to set [implicit_reducible], DefiningRelation
+    / invSESaFunctor is not currently [semireducible] nor [instance_reducible]`
+  because port/cft had meanwhile landed `@[implicit_reducible]` directly on those two definitions
+  (task port-profinitecohomology-l01-2-2, InflationRestriction.lean:408 and :4111), so the merged
+  file tagged each of them twice.  Fix: merged port/cft into this worktree and DELETED this task's
+  two now-duplicate `attribute [implicit_reducible] …` lines (plus their comments) from
+  CFT/Foundations/InflationRestriction.lean; the tags themselves stay in the tree, as port/cft's
+  attribute-on-definition form.  The module is therefore no longer a changed file of this
+  contribution; what it still lands is the four tags nobody else has:
+    restrictedTateComplex (TateChangeOfGroup.lean:125), resSymmResHom and
+    tateCohomologyIsoOfCompatiblePair (TateGroupIso.lean:67/184), relabelCompleteStandardComplex
+    (CompleteStandardComplexGroupIso.lean:371).
+  Conflict resolution: dashboard/seam-baseline.json was resolved with the repo's own merge driver
+  (`python3 scripts/json_union_merge.py` on the three index stages) — the result is the intersection
+  of both sides' shrinks, 318 base -> 277 entries, no entry re-added.  The two verdict files
+  (CFT.Foundations.DefiningRelation.json, CFT.Foundations.invSESaFunctor.json) keep BOTH sides'
+  `tried` records; verdict stays `tagged`, and this task's record now says the tag was superseded by
+  port/cft's concurrent landing.
+  Re-verified after the merge: full `lake build` = `Build completed successfully (3552 jobs)`;
+  `bash scripts/port-gate.sh` = GATE PASS (3 changed Lean files, rule 1 OK, rule 5 OK / statements
+  preserved, seams: 69 theorems in 3 modules, hidden ours 0, declared ours 12).

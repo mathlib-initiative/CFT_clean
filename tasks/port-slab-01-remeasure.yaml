@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-01-remeasure
 title: 'Slab 1 re-measurement: remove or annotate the 3 hidden `ours` seams the corrected seam checker exposed
   (FunctorLimit 1, UniversalNorms 2)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCohomology/FunctorLimit.lean `exists_modTrans_eq_zero` (needs `CofilteredSystem.inflTrans`);
@@ -60,6 +60,30 @@ description: |
   `dashboard/slabs/slab-01.json`, mark this task `complete`, and end `notes:` with a `Lessons:` block (rule of the run;
   e.g. whether private theorems hide seams more often than public ones, and which of the three definitions was a
   wrapper).
-notes: 'Filed 2026-09-30 21:00 by the operator on Edison''s decision to re-measure slabs 1–2 with the corrected seam checker
+notes: |
+  Filed 2026-09-30 21:00 by the operator on Edison's decision to re-measure slabs 1–2 with the corrected seam checker
   (slab 2 is re-measured by its own finalize). Measurement: 64 modules, 486 theorems, `--cache none`, 24 jobs, 15 min,
-  at port/cft e1db6f439.'
+  at port/cft e1db6f439.
+
+  Done (worker, 2026-09-30): all three definitions were transparent wrappers and are tagged `@[implicit_reducible]`
+  at their definitions; no theorem declared, no annotation, statements untouched.
+  * `CofilteredSystem.inflTrans` (FunctorLimit) — `Rep.ofHom` of `intertwiningMap_of_isIntertwiningMap` on
+    `(modTrans h).hom.toLinearMap`: the only data is the linear map of `modTrans h`.
+  * `padicToQuot`, `adicEvalZMod` (UniversalNorms) — each one `RingHom.comp` of two named maps.
+  Verdicts: `dashboard/definitions/<name>.json`, verdict `tagged`. After the tags
+  `PORT_GATE_BASE=b205f5a port_gate_check.py seams .lake/remeasure-fix.json <2 files>` prints `hidden ours 0`
+  (was 3). The three theorems still fail at `.implicit`, but only on Mathlib constants
+  (`LinearMap.intertwiningMap_of_isIntertwiningMap`, `RingHomClass.toRingHom`) — upstream/convention, not budgeted.
+  Residue outside the task: the private `padicChain_naturality` (UniversalNorms:1033) is `captured: false` in
+  seamcheck, so the gate never judges it; its `needs_ours` lists `quotSpanPowEquivZMod`,
+  `padicIntAddEquivAdicCompletion`, `padicIntEquivAdicCompletion` (padicToQuot dropped out with the tag).
+  `dashboard/slabs/slab-01.json`: `remeasured.hidden_ours_open: 0`, `fixed_in: port-slab-01-remeasure`.
+
+  Lessons:
+  * Next time, when the seamcheck summary's `hidden_needs_ours` disagrees with the gate's `hidden ours`, look for
+    rows with `captured: false` (here `padicChain_naturality`): the gate skips them silently, so a real `ours`
+    seam can sit unjudged — the seam checker, not the proof, needs work for those.
+  * Next time, tag a `RingHom.comp`/`Rep.ofHom` wrapper first: all three seams here went in one edit and a
+    ~13 s incremental full build (`lake build`), well under the 25-call budget.
+  * Private theorems exposed 2 of 3 seams here, all against a wrapper `def` in the same file that the private
+    lemma exists to characterise — watch such `_compat` lemmas ending in `rfl` or `simp only [<def>]`.

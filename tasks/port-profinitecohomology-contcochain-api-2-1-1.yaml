@@ -149,3 +149,15 @@ notes: |
     `--jobs 1`; budget it as a background run started at the top of the session
     (`nohup setsid python3 dashboard/tools/seamcheck.py … &`, poll with `ps`), not as a foreground
     call — the bash tool caps at 600 s.
+  * Merge race with `port/cft` (2026-09-30, second resolution): conflicts in `scripts/port-gate.sh`
+    and `scripts/port_gate_check.py`, both in the timeout logic.  Resolved by keeping BOTH sides:
+    the per-module seam budget stays `${PORT_GATE_SEAM_TIMEOUT:-3600}` (this branch's raise, needed
+    for Deflation), and `cmd_seams` now runs this branch's `unmeasured_modules()` failure *and*
+    port/cft's `timed_out_new` check (a NEW module with zero rows and no `timed_out` flag).  The
+    NEW-module failure respects `PORT_GATE_ALLOW_UNMEASURED=1` and defers to the unmeasured block
+    when that already reports the module, so exactly one message with the re-run recipe is printed.
+    Verified: `scripts/test_port_gate_unmeasured.py` (5 cases), `scripts/test_port_gate_inherited.py`
+    (9 cases), `dashboard/tools/test_seamcheck_markers.py` (6 cases), plus an ad-hoc zero-rows NEW
+    module case (fails without the env var, WARNs with it); full `lake build` green (3552 jobs) and
+    `bash scripts/port-gate.sh` -> GATE PASS (0 changed Lean files; this contribution is tooling
+    plus the Deflation re-measurement only).

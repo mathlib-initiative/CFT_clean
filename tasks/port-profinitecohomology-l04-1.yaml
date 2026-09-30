@@ -3,7 +3,7 @@ id: port-profinitecohomology-l04-1
 title: "Port 6 ProfiniteCohomology module(s), import level 4, slab 3: Colimit, ContinuousCohomologyBiproductZero, ContinuousCohomologyTransportFinite, ContinuousInducedAcyclic, ContinuousInfResShiftLayerDeltaNat, Continu"
 status: open
 priority: default
-depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l03-1, port-ruling-contcohom-toprep]
+depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l03-1, port-ruling-contcohom-toprep, port-profinitecohomology-l04-1-1, port-profinitecohomology-l04-1-2]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 3 · chunk `port-profinitecohomology-l04-1` · import level 4 (all imports are already in this repository or in chunks this task depends on).
@@ -61,3 +61,37 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 4).
+  2026-09-30 (worker, session 1, worktree_000085): 4 of 6 modules landed, green, gate-checked;
+  ContinuousInvariantsEv1 and ContinuousInducedAcyclic split into port-profinitecohomology-l04-1-1 / -1-2
+  (full TopRep rewrites of 409 / 670 lines; this task now depends on them and closes when they land).
+  - ContinuousInfResShiftLayerDeltaNat (not reshaped): `les_δ` → `groupCohomology.δ`, `fixedRep A V` →
+    `Rep.quotientToInvariants A V` (map rows). `shiftUp_δ_G_iso` does not exist here (only the
+    subgroup form `shiftUp_δ_iso`): inlined as `groupCohomology.isIso_δ_of_isZero … isZero_groupCohomology_ind_top`
+    (its port-source proof). `omit [TopologicalSpace G] in` on `layerInfResShiftCoindCoeffIncl_hom_toLinearMap`.
+  - Colimit (not reshaped, but on reshaped deps): leg is `continuousInf (discreteModel A) n U`; the
+    `set_option … in` on `isColimit_forget_finiteLayerCocone` is gone (proof via simp only + `Iso.comp_inv_eq`).
+    Tagged `finiteLayerCocone` (FiniteLayerCocone.lean, Cocone literal) and `finiteLayerBridgeNatIso`
+    (NatIso.ofComponents) @[implicit_reducible]; remaining seam is Mathlib-only (homologyFunctor,
+    ConcreteCategory.hom). `omit [T2Space G] in` on both theorems (linter-forced; disclosed).
+  - ContinuousCohomologyTransportFinite (reshaped): `(continuousCohomologyResNatIso φ n).hom.app X` →
+    `(continuousCohomologyResNatIso φ n X).hom`; `Action.res … φ` → `TopRep.res (contHom φ)`;
+    `(continuousCohomology k P n).map e.hom` → `ContinuousCohomology.map (ContinuousMonoidHom.id P) e.hom n`.
+    Tagged `continuousCohomologyResRoundTripRep` (Rep.ofHom ⟨LinearMap.id, _⟩).
+  - ContinuousCohomologyBiproductZero (reshaped): `continuousCohomology_additive` is now on
+    `ContinuousCohomology.functor ℤ H n`; new ForMathlib lemmas `resolutionMap_add`, `cochainsMap_add`,
+    `map_coeff_add`; the ForMathlib `functor` was universe-generalised to `TopRep.{max v w} k G` so the
+    statement keeps port-source's universe-free `M : Fin r → Rep ℤ H`. Dropped (recorded):
+    multiInd_functor_additive, multiInd_complex_X_additive, homogeneousCochains_additive. The file-level
+    `attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts` became two named
+    `private local instance`s (Rep.{w} ℤ H, TopModuleCat.{w} ℤ).
+  Lessons:
+  - next time, `git add` explicit paths only: `git add -A CFT` swept the raw, unported port-source copies of
+    the two deferred modules into a commit (fixed by a deletion commit).
+  - next time, name ForMathlib additivity lemmas away from root names: `ContinuousCohomology.map_add` made
+    `map_add` ambiguous in every module that `open`s `ContinuousCohomology` (ColimitBridge broke) — use
+    `map_coeff_add`.
+  - watch for Mathlib's `continuousCohomology` universe: it lands in `max (group) (carrier)`, so a functor
+    `TopRep.{v} k G ⥤ TopModuleCat.{v} k` pins carrier = group universe; `TopRep.{max v w}` keeps statements
+    universe-general and existing `w = v` consumers still elaborate.
+  - `attribute [local instance] X in` still counts as file-level for rule 1 (port_gate_check FILE_LEVEL_RE
+    ignores `in`); a named `private local instance` is the accepted replacement.

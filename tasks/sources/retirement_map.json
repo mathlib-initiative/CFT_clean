@@ -1036,6 +1036,13 @@
   "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18): `tateδ` → `TateCohomology.δ`, 109 code + 102 doc sites; CFT_clean no longer defines the alias."
  },
  {
+  "removed": "CFT.Foundations.tateδ",
+  "files": 1,
+  "sites": 2,
+  "replacement": "TateCohomology.δ",
+  "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18): `tateδ` → `TateCohomology.δ`, the same retirement as the bare `tateδ` row above; fully-qualified spelling, because the map's word-boundary substitution does not fire after a dot (precedent: the `CFT.Foundations.cohomology` row). The alias was the thin `noncomputable abbrev tateδ {S} (hS : S.ShortExact) (n : ℤ) := TateCohomology.δ hS n` (`git log -S'abbrev tateδ' --oneline`, commit `79319596f`): same term, no statement change. Added by task port-profinitecohomology-l04-2 for CFT/ProfiniteCohomology/TateDeltaNegOneSeam.lean (`tateδNegOne_seam`)."
+ },
+ {
   "removed": "CFT.Foundations.tateCohomologyFunctor",
   "files": 2,
   "sites": 3,

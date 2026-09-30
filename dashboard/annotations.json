@@ -1,4 +1,13 @@
 {
+ "CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::diagonalφ_counit_hom_single": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.diagonalφ"
+  ],
+  "note": "Proof-internal markers on the two carrier-crossing rewrites (`rw [hcomp]`, `rw [one_smul]`; the source had `erw` there, `rw` works under the marker). The tmul emitted by `diagonalφ_zero_zero_hom_single` lives at the raw `H¹₀`-`Finsupp` carrier while the counit tail `hcomp` is stated at `↑(X.X 0)`; bridging them is Mathlib's `Action.ofMulAction`/`Rep.standardComplex`/`classifyingSpaceUniversalCover` carrier identification. seamcheck could not minimise the load-bearing set (captured=false); `CFT.Cup.diagonalφ` is the only CFT constant in it. `diagonalφ` is a six-way case split, not a wrapper: verdict api-lemma, dashboard/definitions/CFT.Cup.diagonalφ.json. A whole-theorem marker breaks the `LinearMap.rTensor_tmul` rewrites of `hcomp`, hence the tactic-level placement.",
+  "task": "port-cup-l06-1",
+  "date": "2026-10-01"
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

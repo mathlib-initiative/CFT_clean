@@ -83,8 +83,14 @@ omit [Fintype H] in
 @[simp] lemma X_negOne :
     (completeStandardComplex k H).X (-1) = (dualStandardComplex k H).X 0 := rfl
 
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, the
+-- augmentation is literally `completeAugmentation k H` retyped at
+-- `(completeStandardComplex k H).X 0` (sibling of `coaugmentation` below).  Tagged by task
+-- port-cup-l06-1 (verdict:
+-- dashboard/definitions/CFT.Foundations.completeStandardComplex.augmentation.json).
 /-- The **augmentation** `ε : X₀ ⟶ k` of the complete standard resolution,
 transported through `X_zero`. -/
+@[implicit_reducible]
 noncomputable def augmentation :
     (completeStandardComplex k H).X 0 ⟶ Rep.trivial k H k :=
   completeAugmentation k H

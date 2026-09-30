@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.mixedPosIso",
+ "verdict": "tagged",
+ "wrapper": "`termIso k H (p : ℤ)` — a rename of a known iso (sibling of the tagged `mixedDomainIso`)",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Cup.mixedPosIso` (CFT/Cup/DiagonalBasis.lean).",
+   "outcome": "WORKS: `CFT.Cup.phiNegPos_comp_oneTensorSeam_mixedDomainIso_inv_single` (CFT.Cup.Diagonal) no longer names it (seamcheck .lake/seams.json).",
+   "evidence": "lake build CFT.Cup.Diagonal (rebuilds DiagonalBasis and dependents): Build completed successfully; full lake build green."
+  }
+ ],
+ "reason": "Transparent wrapper, tagged (PORT_STANDARD.md rule 3 / §5).",
+ "task": "port-cup-l06-1",
+ "date": "2026-10-01"
+}

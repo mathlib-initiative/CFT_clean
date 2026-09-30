@@ -131,7 +131,12 @@ local notation3 "H¹₀" =>
 between the indexing integers, produce the corresponding
 `X_{A'} ⟶ X_{B'} ⊗ X_{C'}` by inserting `eqToHom` reindexing isomorphisms.  Pure
 bookkeeping (all `eqToHom`s), used to glue the six explicit degree-range
-formulas into a single family. -/
+formulas into a single family.
+
+PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, literally
+the composite `eqToHom ≫ f ≫ (eqToHom ⊗ eqToHom)` of known maps (verdict:
+`dashboard/definitions/CFT.Cup.reindexDiag.json`). -/
+@[implicit_reducible]
 noncomputable def reindexDiag {A A' B B' C C' : ℤ}
     (hA : A' = A) (hB : B = B') (hC : C = C')
     (f : (X).X A ⟶ (X).X B ⊗ (X).X C) :
@@ -195,7 +200,7 @@ theorem diagonalφ_pos (p q : ℤ) (hp : 0 ≤ p) (hq : 0 ≤ q) :
     diagonalφ k H p q
       = reindexDiag k H (by omega) (by omega) (by omega)
           (phiNonneg k H p.toNat q.toNat) := by
-  unfold diagonalφ
+  rw [diagonalφ]
   rw [dite_eq_left hp, dite_eq_left hq]
 
 /-- **Branch reduction of `diagonalφ` on the mixed range `p ≥ 0, q ≤ -1, p+q < 0`.**
@@ -209,7 +214,7 @@ theorem diagonalφ_posNeg (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : p + q
     diagonalφ k H p q
       = reindexDiag k H (by omega) (by omega) (by omega)
           (phiPosNeg k H p.toNat (-(p + q)).toNat) := by
-  unfold diagonalφ
+  rw [diagonalφ]
   rw [dite_eq_left hp, dite_eq_right (show ¬ (0 : ℤ) ≤ q by omega),
       dite_eq_right (show ¬ (0 : ℤ) ≤ p + q by omega)]
 
@@ -222,7 +227,7 @@ theorem diagonalφ_plusMinus (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 0 
     diagonalφ k H p q
       = reindexDiag k H (by omega) (by omega) (by omega)
           (phiPlusMinus k H (p + q).toNat (-q).toNat (by omega)) := by
-  unfold diagonalφ
+  rw [diagonalφ]
   rw [dite_eq_left hp, dite_eq_right (show ¬ (0 : ℤ) ≤ q by omega), dite_eq_left hs]
 
 /-- **Branch reduction of `diagonalφ` on the negative range `p, q ≤ -1`.**  For
@@ -235,7 +240,7 @@ theorem diagonalφ_neg (p q : ℤ) (hp : p ≤ -1) (hq : q ≤ -1) :
     diagonalφ k H p q
       = reindexDiag k H (by omega) (by omega) (by omega)
           (φneg k H (-p - 1).toNat (-q - 1).toNat) := by
-  unfold diagonalφ
+  rw [diagonalφ]
   rw [dite_eq_right (show ¬ (0 : ℤ) ≤ p by omega), dite_eq_right (show ¬ (0 : ℤ) ≤ q by omega)]
 
 /-- **Branch reduction of `diagonalφ` on the mixed range `p ≤ -1, q ≥ 0,
@@ -251,7 +256,7 @@ theorem diagonalφ_negPos (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q) (hs : p + q
     diagonalφ k H p q
       = reindexDiag k H (by omega) (by omega) (by omega)
           (phiNegPos k H q.toNat (-(p + q)).toNat) := by
-  unfold diagonalφ
+  rw [diagonalφ]
   rw [dite_eq_right (by omega : ¬ (0 : ℤ) ≤ p), dite_eq_left hq,
     dite_eq_right (by omega : ¬ (0 : ℤ) ≤ p + q)]
 
@@ -356,49 +361,11 @@ lemma d_comp_phiNonneg_termIso_inv_single (P Q : ℕ) (c : Fin (P + Q + 1 + 1) �
   have hd := termIso_d_ofNat k H (P + Q) c r
   have h2 := congrArg (fun x => (termIso k H (((P + Q : ℕ) : ℤ))).inv.hom x) hd
   rw [Rep.inv_hom_apply] at h2
-  rw [h2]
-  have hsum : (phiNonneg k H P Q).hom
-        ((termIso k H (((P + Q : ℕ) : ℤ))).inv.hom
-          (Finset.univ.sum fun i : Fin (P + Q + 1 + 1) =>
-            MonoidAlgebra.single (c ∘ i.succAbove) (r * (-1 : k) ^ (i : ℕ))))
-      = ∑ i : Fin (P + Q + 1 + 1), (phiNonneg k H P Q).hom
-          ((termIso k H (((P + Q : ℕ) : ℤ))).inv.hom
-            (MonoidAlgebra.single (c ∘ i.succAbove) (r * (-1 : k) ^ (i : ℕ)))) := by
-    rw [map_sum, map_sum]
-  refine hsum.trans ?_
+  rw [h2, map_sum, map_sum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
-  -- Abbreviations for the scalar and the two truncated basis tuples.
-  set s : k := r * (-1 : k) ^ (i : ℕ) with hsdef
-  set fr := (phiNonnegBasis (H := H) P Q (c ∘ i.succAbove)).1 with hfr
-  set bk := (phiNonnegBasis (H := H) P Q (c ∘ i.succAbove)).2 with hbk
-  -- Every step that touches a `termEntries`-typed argument of `termIso.inv`
-  -- is done with `congrArg`/`map_smul` as *terms* (never `rw`), because `rw`
-  -- would need to re-unify `termEntries ↑_ ≡ _ + 1` at `instances` transparency.
-  have hsingle : MonoidAlgebra.single (c ∘ i.succAbove) s
-      = s • MonoidAlgebra.single (c ∘ i.succAbove) (1 : k) := by
-    rw [MonoidAlgebra.smul_single', mul_one]
   have key := phiNonneg_hom_termIso_inv_single k H P Q (c ∘ i.succAbove)
-  rw [← hfr, ← hbk] at key
-  -- Pull the scalar `s` out through `termIso.inv` and `phiNonneg.hom`.
-  have t1 : (termIso k H (((P + Q : ℕ)) : ℤ)).inv.hom (MonoidAlgebra.single (c ∘ i.succAbove) s)
-      = s • (termIso k H (((P + Q : ℕ)) : ℤ)).inv.hom
-          (MonoidAlgebra.single (c ∘ i.succAbove) (1 : k)) :=
-    (congrArg (termIso k H (((P + Q : ℕ)) : ℤ)).inv.hom hsingle).trans
-      (map_smul _ s _)
-  have goalL : (phiNonneg k H P Q).hom
-        ((termIso k H (((P + Q : ℕ)) : ℤ)).inv.hom (MonoidAlgebra.single (c ∘ i.succAbove) s))
-      = s • (phiNonneg k H P Q).hom
-          ((termIso k H (((P + Q : ℕ)) : ℤ)).inv.hom
-            (MonoidAlgebra.single (c ∘ i.succAbove) (1 : k))) :=
-    (congrArg (phiNonneg k H P Q).hom t1).trans (map_smul _ s _)
-  refine goalL.trans ?_
-  refine (congrArg (fun z => s • z) key).trans ?_
-  rw [TensorProduct.smul_tmul']
-  -- Reduce to the front factor: `s • termIso.inv (single fr 1) = termIso.inv (single fr s)`.
-  refine congr_arg₂ (· ⊗ₜ[k] ·) ?_ rfl
-  refine (map_smul (termIso k H (↑P)).inv.hom s (MonoidAlgebra.single fr (1 : k))).symm.trans ?_
-  refine congrArg (termIso k H (↑P)).inv.hom ?_
-  rw [MonoidAlgebra.smul_single', mul_one]
+  rw [← mul_one (r * (-1 : k) ^ (i : ℕ)), ← smul_eq_mul, ← MonoidAlgebra.smul_single, map_smul,
+    map_smul, key, TensorProduct.smul_tmul', ← map_smul, MonoidAlgebra.smul_single]
 
 /-- **Degree-transport bridge for the LHS leg of the positive chain identity.**
 For any two ℤ-degrees with `a = b`, the leading `eqToHom : X_a ≅ X_b` inserted by
@@ -509,7 +476,7 @@ theorem diagonalφ_minusPlus (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q) (hs : 0 
     diagonalφ k H p q
       = reindexDiag k H (by omega) (by omega) (by omega)
           (phiMinusPlus k H (p + q).toNat (-p).toNat (by omega)) := by
-  unfold diagonalφ
+  rw [diagonalφ]
   rw [dite_eq_right (by omega : ¬ (0 : ℤ) ≤ p), dite_eq_left hq, dite_eq_left hs]
 
 /-- **RHS term 1 composite `φ_{-q,p+q} ≫ (∂ ⊗ 1)` on a basis single, negative
@@ -1316,6 +1283,15 @@ unit-tensor module instances make `whnf` diverge); the full normalisation
 unitor via `leftUnitor_naturality`.
 
 blueprint.tex `cup:tate` (eq. `cup-diag-aug`). -/
+-- PORT (PORT_STANDARD.md rule 2): declared seam — the tmul emitted by
+-- `diagonalφ_zero_zero_hom_single` lives at the raw `H¹₀`-`Finsupp` carrier while `hcomp` is
+-- stated at `↑(X.X 0)`, so the `hcomp`/`one_smul` rewrites only typecheck through the
+-- `Action.ofMulAction`/`Rep.standardComplex` carrier identification (seamcheck: not captured,
+-- `CFT.Cup.diagonalφ` in the unfolded set).  Annotation:
+-- `CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::diagonalφ_counit_hom_single`.
+-- The marker sits on the two carrier-crossing steps inside the proof (it replaces the source's
+-- `erw`s, which become plain `rw` under it): on the whole theorem it changes how the `hcomp`
+-- rewrites (`LinearMap.rTensor_tmul`) unify and breaks them.
 /-- The counit composite `φ_{0,0} ≫ (ε ▷ X₀) ≫ λ` evaluated on the
 permutation-basis element `single σ 1` returns `single σ 1`.  Indexed by the
 degree-0 vertex type `H¹₀` (rather than the defeq `Fin (0+1) → H`) so that the
@@ -1354,7 +1330,12 @@ lemma diagonalφ_counit_hom_single (σ : H¹₀) :
   change (((completeStandardComplex.augmentation k H) ▷ ((X).X 0))
         ≫ (λ_ ((X).X 0)).hom).hom ((diagonalφ k H 0 0).hom (MonoidAlgebra.single σ (1 : k)))
       = MonoidAlgebra.single σ (1 : k)
-  erw [diagonalφ_zero_zero_hom_single, hcomp, augmentation_hom_single, one_smul]
+  rw [diagonalφ_zero_zero_hom_single]
+  set_option backward.isDefEq.respectTransparency false in
+  rw [hcomp]
+  rw [augmentation_hom_single]
+  set_option backward.isDefEq.respectTransparency false in
+  rw [one_smul]
 
 @[reassoc]
 lemma diagonalφ_counit :
@@ -1388,6 +1369,10 @@ theorem diagonalφ_aug :
       = completeStandardComplex.augmentation k H := by
   rw [MonoidalCategory.tensorHom_def]
   simp only [Category.assoc]
+  -- `erw` kept (PORT_STANDARD.md rule 5, `rw` tried): the whiskered unit is spelled
+  -- `Rep.trivial k H k` (the codomain of `augmentation`), not `𝟙_ (Rep k H)`, so `rw` cannot
+  -- match `leftUnitor_naturality`, and the `𝟙 (X.X 0)` left by `diagonalφ_counit_assoc` is not
+  -- syntactically `Category.id_comp`'s either (both: "did not find an occurrence").
   erw [MonoidalCategory.leftUnitor_naturality]
   rw [diagonalφ_counit_assoc]
   erw [Category.id_comp]

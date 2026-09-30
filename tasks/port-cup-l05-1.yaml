@@ -81,6 +81,6 @@ notes: |
     vs `Fin (n+1)` then unifies at instance transparency).
   - Watch for `erw [Rep.hom_tensorHom, …]` after a `simp only [..., Rep.hom_tensorHom]`: it errors
     "did not find" once the simp set already did the step — drop it rather than keep erw.
-  - Next time, keep the source's anonymous `[Finite H]` and write the local instance body
-    `Fintype.ofFinite H`; naming it `[hfinH : Finite H]` + `include` triggers unusedSectionVars on
-    theorems that never needed it.
+  - Watch for unusedSectionVars on lemmas that never used the enumeration once the file-level
+    `attribute [local instance] Fintype.ofFinite` becomes a local instance: add `[Finite H]` to the
+    lemma's existing `omit … in` (the source's anonymous binder warns just like a named one).

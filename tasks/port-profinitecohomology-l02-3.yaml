@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l02-3
 title: "Port 6 ProfiniteCohomology module(s), import level 2, slab 2: HomologyDualityChainIso, HomologyDualityFunctor, HomologyIndIsoBaseCoinvariants, HomologyRestrictionShapiroDesc, HomologyRestrictionShapiroFBDelta, La"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-1, port-profinitecohomology-l01-3, port-profinitecohomology-l01-4]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,40 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+
+  2026-09-30 (worker session 1) — DONE: all 6 modules ported, green, GATE PASS.
+
+  Retired names repointed (map):
+    * `fixedRep A U` -> `Rep.quotientToInvariants A U` (HomologyDualityChainIso, LayerPontryaginDual).
+    * `CFT.Foundations.tateCohomology` -> Mathlib root `tateCohomology` (LayerPontryaginDual,
+      `finite_hTwoTrivialLayer`); the `haveI := Fintype.ofFinite _` there had to become `letI`/`let`,
+      otherwise the opaque `this` did not match the `Fintype.ofFinite _` baked into
+      `CFT.Foundations.finite_tateCohomology`'s statement.
+    * `CFT.Foundations.resFunctor_map_shortExact ψ hS` -> `(Rep.shortExact_res ψ).2 hS`
+      (TechDebt.md §C3 table row, HomologyRestrictionShapiroDesc). No new map entries were needed.
+
+  Rule 1: both file-level `attribute [local instance] Fintype.ofFinite` (ChainIso, ShapiroDesc) became
+  named `noncomputable local instance instFintypeOfFiniteLocal`, the TateShapiroNegDeltaRHS idiom.
+  25 of the 26 scoped `maxHeartbeats 400000` in ShapiroDesc were dropped as obsolete; the survivor
+  (`indIso_homologyIsoNaturality`) is at a re-measured 250000 (fails at 200000).
+
+  Tagged `@[implicit_reducible]` (all transparent wrappers; one verdict file each under
+  dashboard/definitions/): shiftedInhomogeneousChains, deflShifted, truncHomComplexIso (ChainIso),
+  truncHomTermIso (HomologyDualityTermIso), negDiff (NegativeStandardComplex), charModuleFunctor
+  (DualityFunctor), D, freeMapφ, barFreeMapψ, stepCTargetπ, barCoinvψ (ShapiroDesc), fbShortComplexHom
+  (FBDelta), midShortComplex (MidSES, pre-existing module), characterModuleToPontryaginDualHom,
+  multiplicativeCtsHom (LayerPontryaginDual). That took hidden `ours` from 15 to 0.
+
+  Declared seams (2, both in HomologyDualityChainIso, annotated in dashboard/annotations.json):
+  `truncHomTermIso_comm`, `deflShifted_f_eq` — they need `truncHomTerm` / `deflCochain`, whose tags are
+  verified but must land in `Deflation.lean`, which carries two pre-existing file-level
+  `attribute [local instance]` lines that rule 1 would charge to this PR. Verdict `deferred`, follow-up
+  task `port-profinitecohomology-l02-3-1`.
+
+  Caveat for the next session/reviewer: the gate's own seamcheck (`--timeout 1500`) TIMES OUT on
+  `HomologyRestrictionShapiroDesc` (2.3 kloc, 61 theorems) and reports it as unmeasured. It was measured
+  separately at `--timeout 2400` (.lake/seams2.json): 30 fails, 0 hidden `ours`, 12 declared with
+  Mathlib-only load-bearing sets.
+
+  Dead ends: `attribute [implicit_reducible]` cannot be set cross-module without `local`, and a `local`
+  tag is invisible to seamcheck — so a wrapper's tag really must live in its defining module.

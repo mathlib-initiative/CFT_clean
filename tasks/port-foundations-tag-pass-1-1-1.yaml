@@ -63,3 +63,13 @@ notes: |
   convention-grade seam; removing the flags is elaboration-risk work for another task).
   dashboard/seam-baseline.json: the module's 29 entries are all gone (shrink-only; textual edit,
   rest of the file untouched).  No task files created; no sigdiff/statement changes.
+
+  2026-10-01 (merge race): `port/cft` had moved on (InflationRestriction / Deflation /
+  contcochain verdicts + the two new gate checks), so this branch was merged with
+  `git merge port/cft` (commit "Merge port/cft into worktree_000050").  The merge was clean —
+  the only file both sides touched is dashboard/seam-baseline.json and the hunks are disjoint
+  (their rewrite of the ProfiniteCohomology/Foundations blocks vs our shrink of the
+  CFT.Foundations.TotalComplexQuasiIso entry to `[]`).  Re-verified after the merge: full
+  `lake build` green (3552 jobs) and `scripts/port-gate.sh` GATE PASS under the *new* gate
+  (task-file schema check 463/463 valid, seams 56 theorems / hidden ours 0 / declared ours 0).
+  Nothing in the Lean changed.

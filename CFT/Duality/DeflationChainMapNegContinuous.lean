@@ -169,8 +169,10 @@ theorem coeffTopology_continuous_deflCoeffNeg :
         = (deflCoeffNeg A C hVU).hom.toLinearMap x from rfl, deflCoeffNeg]
     rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
       hE (infTransEquiv_comp_mk'_eq_deflProj hVU)]
-    erw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, resMap_hom_toLinearMap,
-      Rep.hom_comp_toLinearMap, LinearMap.comp_apply, hT]
+    erw [Rep.hom_comp_toLinearMap]
+    rw [LinearMap.comp_apply]
+    erw [resMap_hom_toLinearMap]
+    rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, hT]
     rw [show ((Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).toCoinvariantsMkQ
           (quotOfQuot (V : Subgroup G) (U : Subgroup G))).hom.toLinearMap x
         = Coinvariants.mk _ x from rfl, coeffNorm_hom_apply_mk]

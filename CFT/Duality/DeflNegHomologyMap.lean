@@ -97,7 +97,7 @@ theorem homologyMap_chainsMap_deflCoeffNeg [Finite (G ⧸ V)] (hVU : V ≤ U) (n
   -- rewriting
   -- `deflProj = QuotientGroup.quotientQuotientEquivQuotient.comp (mk' (quotOfQuot V U))`).
   rw [deflCoeffNeg]
-  erw [map_res_eqToHom _ _ (infTransEquiv_comp_mk'_eq_deflProj hVU)]
+  rw [map_res_eqToHom _ _ (infTransEquiv_comp_mk'_eq_deflProj hVU)]
   -- Split the coefficient (`Functor.map_comp`), fuse via `map_comp`, and refold the
   -- `mk'`-part as `deflationHomology`, letting `simp` absorb the `toCoinvariants`
   -- defeq and the `Fintype` instance bookkeeping.

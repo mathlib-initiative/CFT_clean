@@ -71,8 +71,12 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 /-- The inclusion of the cofinal sub-poset `{U ⊴ G open normal : U ⊆ H}` (opposite
 category) into the `G`-side finite-layer index `(OpenNormalSubgroup G)ᵒᵖ`. Pulling
 `finiteLayerSystem A n` back along it produces the corestriction *target* system,
-whose colimit is `Hⁿ(G, A)` by finality. -/
+whose colimit is `Hⁿ(G, A)` by finality.
+
+`@[implicit_reducible]`: a transparent wrapper — the opposite of `Monotone.functor` of the subtype
+coercion. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (the cofinal index `{U ⊆ H}`)
+@[implicit_reducible]
 def corIndexInclusion (H : Subgroup G) :
     ({U : OpenNormalSubgroup G // (U : Subgroup G) ≤ H})ᵒᵖ ⥤ (OpenNormalSubgroup G)ᵒᵖ :=
   (Subtype.mono_coe (fun U : OpenNormalSubgroup G => (U : Subgroup G) ≤ H)).functor.op
@@ -82,8 +86,12 @@ def corIndexInclusion (H : Subgroup G) :
 index `(OpenNormalSubgroup H)ᵒᵖ`. Pulling `finiteLayerSystem (Rep.res H.subtype A) n`
 back along it produces the corestriction *source* system, whose colimit is
 `Hⁿ(H, A↓H)` by finality. Built from `restrictionONS` / `restrictionONS_mono` of
-`HSideColimit.lean`. -/
+`HSideColimit.lean`.
+
+`@[implicit_reducible]`: a transparent wrapper — the opposite of `Monotone.functor` of
+`restrictionONS H`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (reindexing `U ↦ H∩U`, `U ⊆ H`)
+@[implicit_reducible]
 def corIndexToH (H : Subgroup G) :
     ({U : OpenNormalSubgroup G // (U : Subgroup G) ≤ H})ᵒᵖ ⥤ (OpenNormalSubgroup H)ᵒᵖ :=
   (show Monotone (fun p : {U : OpenNormalSubgroup G // (U : Subgroup G) ≤ H} =>
@@ -174,8 +182,12 @@ The `U`-component is the finite-layer corestriction
 `layerCor A H U hUH n : Hⁿ(H/(H∩U), A^{H∩U}) ⟶ Hⁿ(G/U, A^U)`. Naturality is the
 compatibility of the layer corestrictions with the inflation transitions of both
 systems — the analogue of `layerResNatTrans`'s naturality for the corestriction
-direction, ultimately `cor` commuting with inflation (`cor_comp_inflation`). -/
+direction, ultimately `cor` commuting with inflation (`cor_comp_inflation`).
+
+`@[implicit_reducible]`: a transparent wrapper — a `NatTrans.mk` whose components are the known maps
+`layerCor`, naturality a `Prop` field. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (layerCor as a natural transformation)
+@[implicit_reducible]
 noncomputable def layerCorNatTrans (n : ℕ) [Finite (G ⧸ H)] :
     (corIndexToH H ⋙ finiteLayerSystem (Rep.res H.subtype A) n) ⟶
       (corIndexInclusion H ⋙ finiteLayerSystem A n) where

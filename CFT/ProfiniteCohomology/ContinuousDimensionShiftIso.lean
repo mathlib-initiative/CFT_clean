@@ -69,8 +69,12 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 /-- The defining short exact sequence `0 → A → contInd A → contShiftUp A → 0`
 (`contShiftUpShortComplex`) restricted along `H.subtype : ↥H →* G`, as a short
 complex of `↥H`-representations. Its degree-`i` term at each spot is
-`Rep.res H.subtype (·)` of the corresponding `G`-module. -/
+`Rep.res H.subtype (·)` of the corresponding `G`-module.
+
+`@[implicit_reducible]`: a transparent wrapper — `ShortComplex.map` of a known short complex along
+`Rep.resFunctor`. -/
 -- blueprint.tex foundations:dim-shift (restricted defining sequence)
+@[implicit_reducible]
 noncomputable def resContShiftUpShortComplex (A : Rep.{u} k G) (H : Subgroup G) :
     ShortComplex (Rep.{u} k ↥H) :=
   (contShiftUpShortComplex A).map (Rep.resFunctor.{u} H.subtype)

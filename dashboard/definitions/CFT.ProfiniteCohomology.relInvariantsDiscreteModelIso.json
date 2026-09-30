@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.relInvariantsDiscreteModelIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck (in ColimitBridge)",
+   "outcome": "no longer named by seamcheck for forget_continuousLayerRes_eq_conj (whose remaining need is ContRepresentation.relInvariants, see that verdict)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.ContinuousRestrictionConjugation (1 hidden `ours` on this definition before, 0 after); full `lake build` green"
+  }
+ ],
+ "reason": "Iso relabel: both components are `ConcreteCategory.ofHom` of the identity on underlying vectors of `A` (only the subtype membership proofs are repackaged), the other fields `Prop`s — the same shape as `continuousCohomologyResRoundTrip` (tagged in ContinuousCohomologyTransport).",
+ "task": "port-profinitecohomology-l07-1",
+ "date": "2026-10-03"
+}

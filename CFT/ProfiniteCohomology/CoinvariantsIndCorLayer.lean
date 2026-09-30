@@ -63,9 +63,13 @@ variable {k : Type u} [CommRing k] {G : Type u} [Group G]
 /-- The `G/U`-side coefficient object `B` for the cross-quotient `Ind`/coinvariants
 base change: the `corLayerEquiv`-relabelled `U`-coinvariants of `C = Rep.res K.subtype A`.
 Mirrors the transport used in `corLayerCoeff`, but on `quotientToCoinvariants`
-(coinvariants) rather than `fixedRep` (invariants). Single source of truth for `B`. -/
+(coinvariants) rather than `fixedRep` (invariants). Single source of truth for `B`.
+
+`@[implicit_reducible]`: a transparent wrapper — `Rep.res` of a known representation along a known
+group iso. -/
 -- blueprint.tex profinite-cohom:functor-limit (c)
 -- (corLayer-transported U-coinvariants of `res_K A`)
+@[implicit_reducible]
 noncomputable def corLayerCoinvCoeff : Rep k (corLayerSubgroup K U) :=
   Rep.res (corLayerEquiv K U).symm.toMonoidHom
     (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))

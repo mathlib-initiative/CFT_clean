@@ -92,8 +92,12 @@ theorem cochainsMap_comp_cochainsMap_congr {G₁ G₂ G₃ G₄ : Type u} [Group
 group-pullback-plus-coefficient chain map
 `ContinuousCohomology.cochainsMap (contSubtype H) (continuousCoeffRes B H)` — the very chain map
 whose `homologyMap` is `continuousRes B H n`. As a morphism of forgotten
-continuous cochain complexes it goes `C^•_cont(G, B) ⟶ C^•_cont(↥H, res B)`. -/
+continuous cochain complexes it goes `C^•_cont(G, B) ⟶ C^•_cont(↥H, res B)`.
+
+`@[implicit_reducible]`: a transparent wrapper — `forgetCochainComplex k` applied to one upstream
+`cochainsMap`. -/
 -- blueprint.tex foundations:change-compat (Prop. 1.20) — restriction chain map
+@[implicit_reducible]
 noncomputable def resForgottenCochainMap (B : Rep.{u} k G) :
     (forgottenContCochainComplex (k := k) (H := G)).obj B ⟶
       (forgottenContCochainComplex (k := k) (H := ↥H)).obj (Rep.res H.subtype B) :=
@@ -157,7 +161,7 @@ theorem homologyMap_resForgottenCochainMap (B : Rep.{u} k G) (n : ℕ) :
   have hnat := (forgetHomologyNatIso (k := k) n).hom.naturality
     (cochainsMap (contSubtype H) (continuousCoeffRes B H))
   simp only [Functor.comp_map, HomologicalComplex.homologyFunctor_map] at hnat
-  simp only [forgottenContCohomologyObjIso, forgottenContCohomologyNatIso, resForgottenCochainMap]
+  rw [forgottenContCohomologyObjIso_hom, forgottenContCohomologyObjIso_hom]
   exact hnat
 
 omit [CompactSpace G] [CompactSpace ↥H] in

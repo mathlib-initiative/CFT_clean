@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corIndexInclusion",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed from corIndexInclusion_full, corIndexInclusion_final, cor_eq_of_layerCor",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.CorestrictionColimit (3 hidden `ours` on this definition before, 0 after); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: `(Subtype.mono_coe _).functor.op`, the opposite of the monotone-map functor of the subtype coercion.",
+ "task": "port-profinitecohomology-l07-1",
+ "date": "2026-10-03"
+}

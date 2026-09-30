@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerLiftToG",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed from corLayerRightCosetEquiv_liftToG",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.DoubleCosetIndex (1 hidden `ours` on this definition before, 0 after); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `Quotient.out (Quotient.out c)` of two choice functions, no content of its own.",
+ "task": "port-profinitecohomology-l07-1",
+ "date": "2026-10-03"
+}

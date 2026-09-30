@@ -111,8 +111,11 @@ theorem corLayerRightCosetEquiv_mk (x : G ⧸ U) :
 
 /-- The double-`Quotient.out` lift `rightCosets (corLayerSubgroup K U) → G`:
 first `Quotient.out` to the layer representative in `G/U`, then `Quotient.out`
-to `G`. -/
+to `G`.
+
+`@[implicit_reducible]`: a transparent wrapper — a composite of two `Quotient.out`s. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) — double-out transversal lift
+@[implicit_reducible]
 noncomputable def corLayerLiftToG (c : rightCosets (corLayerSubgroup K U)) : G :=
   Quotient.out (Quotient.out c : G ⧸ U)
 

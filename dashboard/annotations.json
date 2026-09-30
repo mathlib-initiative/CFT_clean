@@ -4446,15 +4446,6 @@
   "task": "port-classformations-l02-1",
   "date": "2026-09-29"
  },
- "CFT.ClassFormations.InflationRestrictionDegTwo::backward.isDefEq.respectTransparency=false::mono_inflation_two": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.infResComplexHigher"
-  ],
-  "note": "`mono_inflation_two` transports `Mono ((infResComplexHigher A N 2 _ hvanish).f)` (Mathlib-side degree-2 inflation–restriction mono, `infResComplexHigher_mono`) to `Mono (RelativeInflation.inflation N A 2)`.  The map is read off the short complex through the `rfl` API lemma `infResComplexHigher_f'` stated in this module, but the identification is type-level (the complex's `X₁` against `groupCohomology (fixedRep N A) 2`), so the `ShortComplex.mk` wrapper `CFT.Foundations.infResComplexHigher` still has to unfold.  The seam is isolated in this one small lemma so that its consumer `injective_tateInflation_two` is seam-free (its residual `needs` is `['LinearMap.toAddMonoidHom', 'Nat.rawCast']`, both Mathlib convention constants).  The fix is `@[implicit_reducible]` on `infResComplexHigher` (a `ShortComplex.mk` of two known maps): measured to clear the seam with the full tree green (3536 jobs), with rule 1 and rule 5 satisfied (signatures of files already present here are compared against the merge base, so the tag itself costs nothing under rule 5), but not taken because the tag can only be written in the defining module (Lean rejects a global reducibility attribute on an imported `def`), and making `CFT/Foundations/InflationRestriction.lean` a changed file brings that module's own 14 pre-existing *declared* seams under rule 2 — `dashboard/seam-baseline.json` exempts hidden seams only — which in attempt mode would need verdicts for the 38 definitions they unfold.  Exact gate output in the `deferred` record dashboard/definitions/CFT.Foundations.infResComplexHigher.json; landing task port-classformations-l02-1-1.",
-  "task": "port-classformations-l02-1-1",
-  "date": "2026-09-29"
- },
  "CFT.Foundations.DualHomChainsFreeDuality::change::diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual": {
   "cause": "construction",
   "needs": [
@@ -4759,6 +4750,19 @@
   ],
   "note": "Two steps of the proof cross field seams of `ihomShortComplex`: `exact hr0 x` reads the retraction condition through `(invSES A).X₂ ≡ A` inside `ihomShortComplex_shortExact`'s hypothesis, and the final `congrArg` reads `T.X₂ ≡ (ihom A).obj W` / `T.g ≡ ihomPrecomp (invInclusion A) W` (`MonoidalClosed.pre`). Both definitions already have verdicts: dashboard/definitions/CFT.Foundations.ihomShortComplex.json and CFT.Foundations.ihomPrecomp.json (verdict api-lemma, tasks port-foundations-tag-pass-1-1 / port-foundations-l02-1) record that the clean fix is `@[implicit_reducible]` in the defining module CFT/Foundations/IhomShortExact.lean, left to whoever cleans that file; the consumer-side `rfl` bridges they added (`preShortComplex_eq_ihomShortComplex`) do not cover the `X₂`/`g` field projections this proof needs. Budget not spent twice (PORT_STANDARD.md rule 3).",
   "task": "port-triviality-l02-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.ContinuousCohomologyTransport::upstream::continuousCohomologyHomogeneousCochainsPull_square": {
+  "cause": "upstream",
+  "needs": [
+   "ContinuousMonoidHom.toContinuousMonoidHom",
+   "ContIntertwiningMap.comp",
+   "ContIntertwiningMap.restrict",
+   "ContinuousMonoidHom.comp",
+   "ContIntertwiningMap.id"
+  ],
+  "note": "Hidden seam with no CFT definition in its load-bearing set: the square compares `res (q) (res (contHom φU) B)`-style restrictions whose group homs are built with Mathlib's `ContinuousMonoidHom.toContinuousMonoidHom` (the coercion `P ≃ₜ* Q → P →ₜ* Q`, not in the convention set) and `ContinuousMonoidHom.comp`; the local `contHom` is an `abbrev` for it. Nothing of ours to tag; fix is upstream (make the `ContinuousMulEquiv → ContinuousMonoidHom` coercion reducible or give `res` a `comp` simp-normal form).",
+  "task": "port-profinitecohomology-l01-2-1",
   "date": "2026-09-30"
  }
 }

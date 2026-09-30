@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.presRightShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the declaration of presRightShortComplex in CFT/Triviality/HomTensorTor.lean (transparent wrapper: `ShortComplex.kernelSequence (presCounitTensor B A)` — a `ShortComplex.mk`-of-known-maps wrapper)",
+   "outcome": "seam removed; `lake build` of the module and its dependents stays green",
+   "evidence": "seamcheck named `CFT.Triviality.presRightShortComplex` in the load-bearing set of `presRightShortComplex_shortExact`; after the tag no failing theorem of CFT.Triviality.HomTensorTor / Step1 / FreeResolution has a `CFT.*` definition in `needs` (.lake/seams.json)"
+  }
+ ],
+ "reason": "Transparent wrapper (`ShortComplex.kernelSequence (presCounitTensor B A)` — a `ShortComplex.mk`-of-known-maps wrapper), so the fix belongs at the definition: tagging it lets consumers see through it at `.implicit` transparency and no declared seam is needed.",
+ "task": "port-triviality-l04-1",
+ "date": "2026-10-02"
+}

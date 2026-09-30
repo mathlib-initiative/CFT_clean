@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.discreteModel",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "API lemma `discreteModel_ρ_apply : (discreteModel A).ρ g x = A.ρ g x := rfl` in TopologicalModels, repointing the base case of `multiIndDiscreteModuleEquiv_ρ` through it",
+   "outcome": "insufficient: the lemma's own statement and every consumer still need `(discreteModel A).V = A` (seamcheck: `discreteModel_ρ_apply` ARG `x : ↑A ≠ ↑(discreteModel A)`; `multiIndDiscreteModuleEquiv_ρ` ARG `… : ↑(resolutionX (discreteModel B) 0) ≠ ↑B`) — the carrier identification is the seam, not the action",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.DiscreteContinuousComparison CFT.ProfiniteCohomology.TopologicalModels (task port-profinitecohomology-l01-2-1)"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `discreteModel` (kept `discreteModel_ρ_apply` as the action's API lemma), rebuilt TopologicalModels and every dependent (full `lake build` green)",
+   "outcome": "seam removed: TopologicalModels 2 fails → 0 (including the pre-existing `discreteModel_discreteTopology`), DiscreteContinuousComparison has no `discreteModel` in any `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.DiscreteContinuousComparison CFT.ProfiniteCohomology.TopologicalModels (task port-profinitecohomology-l01-2-1)"
+  }
+ ],
+ "reason": "Transparent wrapper: `TopRep.of` (an abbrev) of `ContRepresentation.ofMonoidHom (g ↦ ⟨A.ρ g, continuous_of_discreteTopology⟩)` on the carrier of `A` itself, with the discrete topology installed by `letI`; consumers must see `(discreteModel A).V = A`, which is exactly what the tag exposes.",
+ "task": "port-profinitecohomology-l01-2-1",
+ "date": "2026-09-30"
+}

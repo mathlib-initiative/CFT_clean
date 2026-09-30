@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-triviality-l05-1
 title: "Port 1 Triviality module(s), import level 5, slab 4: HomVanish"
-status: open
+status: complete
 priority: default
 depends_on: [port-foundations-p15-payload, port-triviality-l01-1, port-triviality-l02-1, port-triviality-l03-1, port-triviality-l04-1]
 summary: "Port 1 module(s) of CFT.Triviality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,19 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 5).
+  2026 session (worker port-triviality-l05-1): CFT/Triviality/HomVanish.lean ported, full build green, GATE PASS.
+  - Retired names: `CFT.Foundations.tateCohomology(Functor)` -> Mathlib root `tateCohomology(Functor)` (map rows);
+    `CFT.Foundations.resFunctor_map_shortExact f h` -> `(Rep.shortExact_res f).2 h` (as in Step1);
+    `tateCohomologyFunctor (k := ℤ)` -> `(R := ℤ)` (Mathlib binder name); `unfold _root_.tateCohomologyFunctor` -> `unfold tateCohomologyFunctor`.
+  - File-level `attribute [local instance] Fintype.ofFinite` replaced by the named `noncomputable local instance
+    instFintypeOfFiniteHomVanish` (PElementary / FreeResolution idiom); the two `set_option linter.unusedFintypeInType false in`
+    were dead and removed; `omit [Finite G] in` added above `isInduced_ihom_of_isInduced_right` (unusedSectionVars, §12 cookbook).
+  - Long proof `isZero_tateCohomology_ihom_freeResKernel_one` (≈115 -> ≈44 lines): extracted
+    `isZero_of_epi_nsmul_id_of_pow_smul_eq_zero` and `mulByP_eq_nsmul_id`; three-questions comment above it.
+  - Seams: 0 `ours`. Two hidden upstream-only: `isInduced_res_ihom_of_isInduced_res` (Iso.refl; needs Rep.ihom,
+    Representation.linHom, Subgroup.subtype) and the main theorem (needs ShortComplex.cokernelSequence — the X₁ = X₂
+    identification of `mulByPShortComplex` in the `change` — and tateCohomologyFunctor). Tried replacing the `change` by
+    `rw`/`simp only` with `ShortComplex.map_f`/`cokernelSequence_f` simps lemmas: `rw` hits "motive is not type correct"
+    (dependent X₂ in `𝟙 (tateCohomology _ 1)`), `simp only` unfolds to `Rep.resMap` and loses the `Functor.map_nsmul` shape.
+  - No definitions tagged, no verdict files needed, no map entries added, no erw.
+

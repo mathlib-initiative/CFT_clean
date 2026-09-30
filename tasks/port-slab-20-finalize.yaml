@@ -1,10 +1,22 @@
-schema_version: "1"
+schema_version: '1'
 id: port-slab-20-finalize
-title: "Slab 20 finalize: verify the 21 landed modules as a whole, check the definition ledger (4/100), write the PR report"
+title: 'Slab 20 finalize: verify the 21 landed modules as a whole, check the definition ledger (4/100), write the
+  PR report'
 status: open
 priority: high
-depends_on: [port-duality-l82-1, port-duality-l82-2, port-duality-l83-1, port-duality-l83-2, port-duality-l84-1, port-duality-l85-1, port-duality-l86-1, port-duality-l87-1]
-summary: "All 8 chunks of slab 20 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 21 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/, and write tasks/sources/slab-20-report.md for the PR."
+depends_on:
+- port-duality-l82-1
+- port-duality-l82-2
+- port-duality-l83-1
+- port-duality-l83-2
+- port-duality-l84-1
+- port-duality-l85-1
+- port-duality-l86-1
+- port-duality-l87-1
+- port-slab-19-finalize
+summary: All 8 chunks of slab 20 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md,
+  run seamcheck over all 21 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/,
+  and write tasks/sources/slab-20-report.md for the PR.
 description: |
   Do NOT regenerate the dashboard here (single writer: the PR-cutting script does it). Do NOT change Lean unless the slab-level check fails.
   1. `lake build` to a completion marker; `bash scripts/port-gate.sh` must pass (it sees no changed files → checks the build and census).
@@ -15,5 +27,24 @@ description: |
      `port-slab-20-fix-<n>.yaml` (one per module group) with the offending theorems listed, add them to this task's `depends_on`, commit, report `blocked`.
   4. Write `tasks/sources/slab-20-report.md`: per module — theorems checked, hidden/declared seams, definitions tagged, long-proof notes,
      retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Commit. Set `status: complete`.
+  5. **Harvest the slab's lessons into `TechDebt.md` — curated, not accumulated (you are its single writer for
+     this slab; Edison's rule: pick the most valuable and unique lessons, the file must not become millions of
+     lines).** Sources: the `Lessons:` block (and "lesson" / "gotcha" / "dead end" notes) in the `notes:` of every
+     chunk and child task of slab 20 (`grep -l` the chunk ids in this task's `depends_on`, plus `tasks/<chunk>-*.yaml`
+     children), the `reason` of every `difficult` / `deferred` verdict written during the slab, and the gate / tool
+     commits of the slab (`git log --since=<slab start> -- scripts/ dashboard/tools/ PORT_STANDARD.md`).
+     Curate first: merge overlapping lessons into one; for each candidate `grep -n -i` two or three of its key
+     phrases in `TechDebt.md` — if the file already says it, sharpen that entry in place or add a one-line
+     cross-reference, never restate it; keep only what passes the header's admission test ("next time, do X /
+     watch for Y") AND is new to the file. Budget for this slab: the log entry ≤ 40 added lines; at most 3
+     failures, ≤ 15 lines each, only where a new rule came out of it; a field note only for a topic the file
+     does not cover yet (otherwise ≤ 5 lines inside the existing §); Part I sharpened in place, never appended;
+     net growth ≤ 120 lines (`git diff --stat TechDebt.md` before you commit) — cut the least valuable items to
+     fit. Then write: (a) `### P20. Port slab 20 — <one-line verdict> (<date>)` under `## P. The cft → CFT_clean
+     port` (after `## E`; `### P1` comes from `port-slab-01-lessons`): scope, cost with the command that measured
+     it, what it taught, with pointers to the notes you touched; (b) failures as `### F<next>` under `## E`, each
+     ending in its rule; (c) field notes within the budget; (d) Part I sharpening. Never copy a generated number
+     without date and command. Update the header's "Last updated" line. Commit `TechDebt.md` with the report.
+     No other task edits `TechDebt.md`.
 notes: |
   Regenerated 2026-09-29 after the operator re-level (slab bands from level 44 recut to <= 100 modules). Modules: Duality.GeneralBijectivityNonposPrimaryAssembly, Duality.GeneralBijectivityNonposPrimaryRows, Duality.GeneralBijectivityOnePrimaryAssembly, Duality.GeneralBijectivityOnePrimaryDeltaSquare, Duality.GeneralBijectivityOnePrimaryDeltaSquareLCInstantiable, Duality.GeneralBijectivityOnePrimaryExactRows, Duality.GeneralBijectivityOnePrimaryLowerDiscExactRows, Duality.GeneralBijectivityOnePrimaryLowerExactRows, Duality.GeneralBijectivityOnePrimarySquares, Duality.GeneralBijectivityOneReduction, Duality.GeneralBijectivityPos, Duality.GeneralBijectivityPosBoundaryAssembly, Duality.GeneralBijectivityPosBoundaryDeltaSquare, Duality.GeneralBijectivityPosBoundaryRows, Duality.GeneralBijectivityPosBoundarySquares, Duality.GeneralBijectivityPosPrimaryDeltaSquare, Duality.GeneralBijectivityPosPrimaryRaisedTransport, Duality.GeneralBijectivityPosPrimaryRows, Duality.GeneralBijectivityPosReduction, Duality.OneFunctorialitySquares, Duality.SeamZeroPSylowComapRange

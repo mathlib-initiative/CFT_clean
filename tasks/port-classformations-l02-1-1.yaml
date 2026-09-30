@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l02-1-1
 title: "Annotate/verdict CFT/Foundations/InflationRestriction.lean's inherited declared seams, then tag infResComplexHigher @[implicit_reducible]"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-1]
 summary: "Follow-up filed by port-classformations-l02-1: the transparent wrapper `CFT.Foundations.infResComplexHigher` has a verified `@[implicit_reducible]` fix, but it can only be written in its (already-landed) home module, and touching that module brings its 14 inherited *declared* seams under rule 2."
@@ -56,9 +56,96 @@ notes: |
   Filed 2026-09-29 by task port-classformations-l02-1; rescoped 2026-09-30 in that task's second
   revision.  The reviewer was right that rule 5 costs nothing here (merge-base comparison) — the
   revision applied the tag for real, ran the whole gate, and found rule 2 on the home module's
-  inherited *declared* seams instead; that measurement is what step 1 above now scopes.  Nothing in
-  port-classformations-l02-1 is blocked by this task: the six level-2 ClassFormations modules are
-  green and gate-clean with the seam declared and annotated.
+  inherited *declared* seams instead; that measurement is what step 1 above scoped.  Nothing in
+  port-classformations-l02-1 was blocked by this task.
+
+  DONE 2026-09-30 (this session, worktree_000041, commit "InflationRestriction: tag 35 transparent
+  wrappers …").  GATE PASS: `seams: 183 theorems in 3 module(s); hidden ours 0; declared ours 6;
+  mode attempt` + `rules 2-4 OK`; full `lake build` = 3548 jobs, 0 warnings, 5 licensed sorries.
+
+  What was done, and why it is cheaper than the plan in the description:
+  * Instead of annotating all 14 inherited declared seams and writing 38 verdicts, the module's own
+    wrappers were TAGGED: 35 `@[implicit_reducible]` tags in CFT/Foundations/InflationRestriction.lean
+    (resToInvariants, secTau, conjH, conjElem, conjCocycleFun, conjCocycle, extendedCochain,
+    DefiningRelation, partialCoboundary, quotientCocycle, rawTransgression, transgression,
+    tgInfComplex, shiftUpInvariantsShortComplex, resH0NatIso, infResComplexHigher, invSESa, invSESb,
+    kerInfShiftPcat, infShiftUpNatTrans, shiftUpδGNatTrans, kerInflationShiftIso,
+    kerInfShiftKerCompMono, kerInfShiftKerCompπ, shiftUpShortComplexFunctor,
+    shiftUpInvariantsSCFunctor, invSESaFunctor, invSESaδSourceFunctor, invSESaδNatTrans,
+    invSESbX₁Functor, invSESbX₂Functor, invSESbFNatTrans, kerInfShiftPcatNatTrans,
+    kerInfShiftKeyLHSNatTrans, kerInfShiftKeyRHSNatTrans) + shiftUpFunctor in
+    CFT/Foundations/DimensionShiftFunctor.lean.  Result (seamcheck): declared `ours` 14 → 6,
+    hidden `ours` 59 → 41 (all baselined), fail 83 → 73.  One verdict file per definition under
+    dashboard/definitions/ (verdict `tagged`).
+  * The file-level `attribute [local instance] Fintype.ofFinite` of InflationRestriction.lean was
+    deleted (free, as the earlier measurement said).  DimensionShiftFunctor.lean had no file-level
+    options.
+  * The 6 surviving declared seams are annotated (`cause: construction`) with keys
+    CFT.Foundations.InflationRestriction::change::{resToInvariantsHigher_dimShift_square,
+    transgressionHigher_dimShift_square, resH0NatIso_hom_conjEndo_comm} and
+    ::backward.isDefEq.respectTransparency=false::{kerInfShiftKerComp_comp_zero,
+    kerInfShiftKey_natTrans, kerInflationShiftIso_hom_comp_ι_δ}.  Each needs exactly ONE untagged CFT
+    definition: `shiftUpShortComplex` (5) or `conjEndo` (1).
+  * Both are verified-`deferred`, measured by temporarily tagging them (.lake/seams-ir3.json):
+    with those two tags the module has **0 declared ours seams** and hidden ours 41 → 26.  They were
+    reverted because
+      - DimensionShift.lean's file-level `attribute [local instance] Fintype.ofFinite` is load-bearing
+        *in statements* (deleting it: `failed to synthesize Fintype G` at 172/187/190/203/311/319…),
+        so rule 1 blocks the tag until that module gets the named-section-instance treatment
+        → task port-classformations-l02-1-2;
+      - ChangeCompat.lean (2360 lines, 7 scoped set_options, 21 erw/change) would bring its own
+        declared seams under rules 2/3 → task port-classformations-l02-1-3.
+  * Step 3 done: CFT/ClassFormations/InflationRestrictionDegTwo.lean lost the `set_option` above
+    `mono_inflation_two`, its deferral comments and its annotation entry; the `rfl` API lemma
+    `infResComplexHigher_f'` is kept (readable spelling).  dashboard/definitions/
+    CFT.Foundations.infResComplexHigher.json re-verdicted `tagged`.
+  * NOT done (deliberately): the 8 declared seams that the tags *cleared* still carry their
+    `change`/`set_option` markers where those are part of the proof text; removing them is proof
+    rewriting, not required by the gate (they are no longer seams and no longer need annotations).
+
+  REVISION 2026-09-30 (same worktree, third commit) after reviewer `request_changes` on exactly one
+  of the 36 tags: `@[implicit_reducible] noncomputable def transgression` (InflationRestriction.lean
+  :1009) is NOT a transparent wrapper — its `toFun` is `rawTransgression … h.choose …` for
+  `h := exists_transgression_datum …` under `open Classical in`, i.e. a `Classical.choose` of a
+  datum whose well-definedness is the content of `rawTransgression_datum_indep` /
+  `_repr_indep`.  The reviewer's option 1 (the `rfl`-API route) was taken; the other 35 tags, the 6
+  annotations, both `deferred` verdicts and the two child tasks were accepted and are untouched.
+
+  * Tag dropped.  Two API lemmas added next to the `def`:
+      - `transgression_apply` (`:= rfl`) — the *intended* unfolding point (PORT_STANDARD.md §1
+        bucket `rfl-api`, which `scripts/port_gate_check.py` excludes by its RFL body check);
+      - `transgression_eq_of_datum` — the **choice-free** characterisation: for ANY section `s` and
+        ANY datum `(x, y₀, hrel)` with `H1π x = ξ.val`, `transgression A H ξ = rawTransgression s hs
+        x y₀ hrel`.  Proved from `transgression_apply` + `rawTransgression_repr_indep`.  This is the
+        lemma downstream proofs use, so the chosen datum never appears in a consumer.
+  * All four in-module consumers repointed (no proof now unfolds `transgression`):
+      - `tgInfComplex`'s zero-composition: `dsimp only [transgression]` → `change (inf A H 2).hom
+        (transgression A H ξ) = 0` + `rw [transgression_apply]` (`change`, not `show`: the style
+        linter rejects a goal-changing `show`);
+      - `transgression_resToInvariants`: the `change rawTransgression s hs hdatum.choose … = 0` and
+        the later `rw [rawTransgression_repr_indep …]` collapse into one
+        `rw [transgression_eq_of_datum A H ξ s hs xH y₀ hcohom hrel]`; the chosen-datum bookkeeping
+        (`set hs1`, `set hdatum`, the `hcohom` massaging) is deleted;
+      - `exists_transgression_preimage`: same collapse on the datum `(x₀, y₀)` it constructs
+        (`set hs1`/`set hd` deleted);
+      - `resTgComplex_exact`: its hypothesis is read through the API lemma,
+        `(transgression_apply A H ξ).symm.trans hg`, instead of `change rawTransgression … at hg`.
+        Note `rw [transgression_apply] at hg` does NOT work there: `ξ : ↑(resTgComplex A H).X₂`, so
+        the rewrite's type unification fails at reducible transparency — hence the `.trans` spelling
+        with an explicit type ascription on `ξ`.
+  * Measured (`.lake/seams-ir5.json`, full `lake build` = 3548 jobs green, 0 warnings):
+    CFT.Foundations.InflationRestriction checked=166 FAIL=73 hidden=60 declared=13,
+    hidden_needs_ours=41 (all baselined), captured declared `ours` = the same 6 annotated seams.
+    `CFT.Foundations.transgression` appears in NO captured seam's load-bearing set any more.
+    Intermediate `.lake/seams-ir4.json` (tag dropped, consumers not yet repointed) shows what the
+    tag had been paying for: `exists_transgression_preimage` + `resTgComplex_exact` needed it.
+    Verdict re-written: dashboard/definitions/CFT.Foundations.transgression.json = `api-lemma`.
+  * Reviewer's two non-blocking notes done as well:
+    (a) the bogus `Rep.quotientToInvariantsFunctor` in the `needs` of the annotation
+        `…::change::resToInvariantsHigher_dimShift_square` replaced by that theorem's measured needs;
+    (b) `dashboard/seam-baseline.json` shrunk for this module, 59 → 41 names (the 18 hidden seams the
+        tags fixed: 9 now pass outright, 9 no longer need any CFT definition).  The 41 kept names are
+        exactly the module's current hidden `ours` seams.
 
   --- 2026-09-30, added by port-foundations-tag-pass-1-1 (DimensionShift landed) ---
   Two of the definitions your 14 declared seams unfold are now TAGGED and landed on this branch:
@@ -78,3 +165,125 @@ notes: |
   (added 2026-09-30) re-measures a single declaration in ~20 s instead of a whole-module run,
   with `--assume <def>` as the what-if for a tag you have not written yet.
 
+  MERGE RACE resolved 2026-09-30 (merge of `port/cft` 4a0228a87 into this worktree):
+  * 6 add/add verdict-file conflicts (`DefiningRelation`, `invSESa`, `invSESaFunctor`, `invSESb`,
+    `shiftUpInvariantsShortComplex`, `shiftUpShortComplex`) resolved with the repository's own
+    driver, `python3 scripts/json_union_merge.py` on the three stages — the stronger verdict wins
+    and `tried`/`task` are unioned; all six ended `tagged` (both sides had tagged the same
+    wrappers, ours in InflationRestriction.lean, theirs in DimensionShift.lean).
+  * `dashboard/seam-baseline.json`, `dashboard/annotations.json` auto-merged (union driver);
+    this task file: both sides' notes kept.
+  * Consequence: `CFT.Foundations.shiftUpShortComplex` is now TAGGED on the branch (task
+    port-foundations-tag-pass-1-1), so the child task `port-classformations-l02-1-2` filed for it
+    is closed `complete` (superseded, see its notes).  `port-classformations-l02-1-3` (`conjEndo`
+    in ChangeCompat.lean) was still open and still needed *at the time this paragraph was written*;
+    it has since been closed the same way — see the REVISION 5 block at the end of these notes.
+
+  FINAL GATE (post-merge, .lake/gate-rev3.log): `3 changed Lean file(s) vs 4a0228a87`,
+  tasks OK (463), sorry census PASS (5 licensed, baseline 7), full `lake build` = 3552 jobs green,
+  rule 1 OK, rule 5 OK (0 warnings; statements preserved in 3 files),
+  `seams: 184 theorems in 3 module(s); hidden ours 0; declared ours 2; mode attempt` → GATE PASS.
+  The two remaining declared `ours` seams of the module are `invSESb_shortExact` (needs
+  `invMidComplex`) and `invConnectingNaturality` (needs `conjQuotientHom`, `invConnecting`,
+  `shiftUpShortComplexHom`) — both annotated and verdicted on the branch already (they became
+  *declared* rather than hidden only with the merged seamcheck, whose `declared` no longer counts
+  `change`/`erw`).  `resH0NatIso_hom_conjEndo_comm` is now classified hidden by that same change and
+  passes as an *inherited* theorem (text unchanged since the merge base) — the `conjEndo` tag of task
+  port-classformations-l02-1-3 was the fix *at the time this paragraph was written*; that tag has
+  since landed on port/cft (task port-profinitecohomology-l01-2-2-1,
+  CFT/Foundations/ChangeCompat.lean:2227), so l02-1-3 is now closed `complete` — see the REVISION 5
+  block at the end of these notes.
+  NOTE for the next reader: the 5 annotations this task wrote for the `shiftUpShortComplex` seams are
+  now redundant (that definition is tagged upstream, so those theorems have no CFT need left); they
+  are harmless and were left in place rather than churning `dashboard/annotations.json`.
+  Baseline shrunk twice with measurements: 59 → 41 (this task's tags) → 28 (post-merge, the upstream
+  DimensionShift tags); only names that still fail *and* still need a CFT definition were kept.
+
+  SECOND MERGE RACE, resolved 2026-09-30 (merge of `port/cft` f51471988):
+  port/cft meanwhile landed task `port-profinitecohomology-l01-2-2`'s answer to the *same* review
+  point in the *same* file — 35 tags, no tag on `transgression`, an identically-stated
+  `transgression_apply` (`:= rfl`), the three consumers repointed, and
+  `set_option backward.isDefEq.respectTransparency false in` markers added to
+  `resToInvariantsHigher_dimShift_square`, `transgressionHigher_dimShift_square`,
+  `resH0NatIso_hom_conjEndo_comm` (needed because the merged seamcheck no longer counts `change`
+  or `erw` as a *declaration*).  Resolution: the Lean file is taken from `port/cft`
+  (`git checkout --theirs`) — it is the integrated, reviewed spelling — and this worktree's only
+  remaining Lean delta is the additive choice-free lemma `transgression_eq_of_datum`
+  (`transgression A H ξ = rawTransgression s hs x y₀ hrel` for ANY section/datum representing `ξ`),
+  the "better" form the reviewer named: `transgression_apply` still exposes the chosen datum,
+  this one does not.  Nothing else of this task's Lean work is lost: the 35 tags, the
+  `attribute [local instance] Fintype.ofFinite` deletion and the InflationRestrictionDegTwo cleanup
+  are all in `port/cft` already (via that task or via tend's merge of this worktree's first commit).
+  `dashboard/definitions/CFT.Foundations.transgression.json` merged with the repository's union
+  driver: verdict `api-lemma`, both tasks' `tried` records, reason updated to name both sessions.
+  TRAP found while resolving it (worth knowing for the next `--theirs` resolution): port/cft's
+  version of the file tags `resToInvariantsHigher` but NOT `infResComplexHigher`, so taking their
+  file wholesale silently dropped the one tag this task was filed for and the gate came back
+  `hidden ours 1: CFT.ClassFormations.InflationRestrictionDegTwo::mono_inflation_two needs
+  CFT.Foundations.infResComplexHigher`.  Re-added (commit "Restore the @[implicit_reducible] tag on
+  infResComplexHigher…"); final gate `.lake/gate-rev6.log`:
+  `seams: 184 theorems in 3 module(s); hidden ours 0; declared ours 3; mode attempt` → GATE PASS,
+  full `lake build` 3552 jobs green.  The 3 declared `ours` seams are port/cft's own newly marked
+  ones (`resToInvariantsHigher_dimShift_square`, `transgressionHigher_dimShift_square`,
+  `resH0NatIso_hom_conjEndo_comm`), all annotated on that branch.
+
+  REVISION 4, 2026-10-03 (worktree_000041, after the pre-merge validation failure at discussion
+  turn 5): the trial merge failed on `lake build` with
+  `CFT/Foundations/DimensionShiftFunctor.lean:147:11: failed to set [implicit_reducible],
+  shiftUpFunctor is not currently [semireducible] nor [instance_reducible], but
+  [implicit_reducible]` — the classic *duplicate tag* after a merge race: port/cft had landed
+  `attribute [implicit_reducible] shiftUpFunctor` as a separate command (line 146) while this
+  worktree still carried `@[implicit_reducible]` on the `def`, and Lean rejects the second
+  attribute.  Fixed by dropping this worktree's copy (commit 61001ea99, made after the trial merge
+  was staged) and then merging the current `port/cft` (37a749297) into the worktree: the file is now
+  byte-identical to port/cft's and `lake build CFT.Foundations.DimensionShiftFunctor` is clean.
+  Lesson for the next merge race on a tag: after `git merge port/cft`, grep the touched module for
+  BOTH tag spellings (`@[implicit_reducible]` on the `def` and `attribute [implicit_reducible] <name>`)
+  — a clean textual merge can leave both.
+
+  The Lean delta of this contribution vs port/cft 37a749297 is now exactly three things:
+    * `@[implicit_reducible]` on `infResComplexHigher` (CFT/Foundations/InflationRestriction.lean
+      :2211) — the tag this task was filed for; port/cft's own version of the file still lacks it;
+    * the additive choice-free lemma `transgression_eq_of_datum` next to `transgression_apply`
+      (documented in dashboard/definitions/CFT.Foundations.transgression.json);
+    * CFT/ClassFormations/InflationRestrictionDegTwo.lean: the declared seam on
+      `mono_inflation_two` removed (`set_option backward.isDefEq.respectTransparency false in`,
+      the deferral comments), `infResComplexHigher_f'` kept as the readable API spelling.
+  `dashboard/annotations.json`: the now-unreachable entry
+  `CFT.ClassFormations.InflationRestrictionDegTwo::…::mono_inflation_two` stays deleted (its
+  `set_option` is gone), and this session ALSO deleted the three stale `::change::` entries this
+  task had written for `resToInvariantsHigher_dimShift_square`,
+  `transgressionHigher_dimShift_square`, `resH0NatIso_hom_conjEndo_comm`: port/cft carries
+  up-to-date `::upstream::` entries for the same three theorems (correctly, since
+  `shiftUpShortComplex` / `shiftUpFunctor` / `conjEndo` are all tagged now), so keeping a second
+  entry with `cause: construction` and tagged definitions in `needs` would have been a dishonest
+  cause.  Top-level annotation count 41 → 40.
+  FINAL MEASUREMENT (this revision): full `lake build` = 3552 jobs green, 0 warnings;
+  `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --timeout 3600 --out .lake/port-seams.json
+  CFT.ClassFormations.InflationRestrictionDegTwo CFT.Foundations.InflationRestriction`
+  → DegTwo checked=4 FAIL=1 hidden=1 declared=0 (the one hidden failure is upstream-only:
+  `LinearMap.toAddMonoidHom`/`Nat.rawCast`), InflationRestriction checked=166 FAIL=69 hidden=62
+  declared=7; `PORT_GATE_BASE=$(git merge-base HEAD port/cft) python3 scripts/port_gate_check.py
+  seams …` → `hidden ours 0; declared ours 2; mode attempt` / `rules 2-4 OK` (the two declared
+  `ours` seams are the inherited `invSESb_shortExact` and `invConnectingNaturality`, whose text is
+  unchanged since the merge base).  Whole-gate log: `.lake/gate-rev7.log`.
+
+  REVISION 5, 2026-10-03 (worktree_000041, reviewer feedback at discussion turn 7): NO Lean edits.
+  The only defect found was in the task graph — the child task `port-classformations-l02-1-3`
+  (tag `conjEndo` in CFT/Foundations/ChangeCompat.lean) was still `status: open` although its whole
+  deliverable is already on the merge base 37a749297:
+  `attribute [implicit_reducible] conjEndo` at CFT/Foundations/ChangeCompat.lean:2227 (landed by
+  task `port-profinitecohomology-l01-2-2-1`), `dashboard/definitions/CFT.Foundations.conjEndo.json`
+  already verdict `tagged`, and its step 3 pointed at the annotation key
+  `CFT.Foundations.InflationRestriction::change::resH0NatIso_hom_conjEndo_comm` which revision 4 of
+  this task deleted as stale.  Fixed exactly as `port-classformations-l02-1-2` was: l02-1-3 is now
+  `status: complete` with a SUPERSEDED note recording where the tag landed and that no work was done
+  there.  The two paragraphs above that said l02-1-3 was "still open and still needed" / "still the
+  fix" are corrected in place to point here.  Also folded in the reviewer's three optional notes:
+  `dashboard/definitions/CFT.Foundations.infResComplexHigher.json`'s `wrapper` field now just
+  describes the wrapper shape (the "landing blocked by rule 2" clause was stale — the tag is
+  landed); the second `tried` entry of `dashboard/definitions/CFT.Foundations.transgression.json`
+  now says the landed consumers go through port/cft's `transgression_apply` spelling (matching what
+  its `reason` field already said) and that `transgression_eq_of_datum` is additive API with no
+  consumer in the tree; and `port-classformations-l02-1-3` is dropped from the `task` field of
+  `dashboard/definitions/CFT.Foundations.conjEndo.json` (it stays in the historical `tried` record).

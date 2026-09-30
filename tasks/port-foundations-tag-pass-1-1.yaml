@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-foundations-tag-pass-1-1
 title: "Unblock the Foundations tag pass: clear the pre-existing gate debt of the six Foundations files the twelve tags must be written into"
-status: open
+status: complete
 priority: high
 depends_on: [port-foundations-tag-pass-1-1-1, port-foundations-tag-pass-1-1-2, port-classformations-l02-1-1, port-profinitecohomology-l01-7-1-1]
 summary: >
@@ -171,3 +171,16 @@ notes: |
   `bash scripts/port-gate.sh` → GATE PASS (.lake/gate-merge2.log: 1 changed Lean file vs
   78b098dca, sorry census 5/7, rule 1 OK, 0 linter warnings, statements preserved,
   "124 theorems in 1 module; hidden ours 0; declared ours 1").
+
+  --- session 3 (2026-10-01, worktree_000064): CLOSED, no Lean change ---
+  All four dependencies are `status: complete`. Verified on this branch (ancestor of port/cft
+  acebad071) that all twelve tags of port-foundations-tag-pass-1 are present in Lean and have
+  `tagged` verdict files: shiftUpShortComplex, shiftDownShortComplex (DimensionShift.lean:666/968,
+  this task); TotalComplexQuasiIso.column (TotalComplexQuasiIso.lean:68, -1-1-1); relabelTateIso,
+  tateComplexIsoOfCompatiblePair (TateGroupIso.lean:182/200, -1-1-2); shiftUpInvariantsShortComplex,
+  invSESa, invSESb (`@[implicit_reducible]` prefixes in InflationRestriction.lean, l02-1-1);
+  linYonedaMap, shRes, shResLinYonedaFunctor (ShapiroGlue.lean:107/138/470, l01-7-1-1; the two
+  `[local implicit_reducible]` lines are gone); completeStandardHomComplex
+  (CompleteResolutionTateBridge.lean, l02-5). Full `lake build` green (3695 jobs,
+  .lake/worker-build.log). Remaining for the parent port-foundations-tag-pass-1: its step 5
+  (re-measure the baseline modules and shrink dashboard/seam-baseline.json), then close it.

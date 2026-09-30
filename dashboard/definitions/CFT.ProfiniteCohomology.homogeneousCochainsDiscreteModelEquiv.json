@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.homogeneousCochainsDiscreteModelEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "evaluation lemmas `homogeneousCochainsDiscreteModelEquiv_apply` (pointwise) and `homogeneousCochainsDiscreteModelEquiv_eq_partialProd` (function-level, for rewriting under the binder of the inhomogeneous differential's sum), both rfl, used by `rw` (not `simp`, whose dsimp step for rfl lemmas re-hides the unfolding) in the extracted square `homogeneousCochainsDiscreteModelEquiv_comm`",
+   "outcome": "seam removed: `homogeneousCochainsDiscreteModelEquiv_comm` passes at .implicit (before: needs [homogeneousCochainsDiscreteModelEquiv, homogeneousInvariantsInhomogeneousEquiv, LinearEquiv.trans])",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.DiscreteContinuousComparison CFT.ProfiniteCohomology.TopologicalModels (task port-profinitecohomology-l01-2-1)"
+  }
+ ],
+ "reason": "A composite of two linear equivalences (`invariantsHomogeneousCochainsEquiv ≪≫ₗ homogeneousInvariantsInhomogeneousEquiv`); its evaluation lemma is the intended unfolding point.",
+ "task": "port-profinitecohomology-l01-2-1",
+ "date": "2026-09-30"
+}

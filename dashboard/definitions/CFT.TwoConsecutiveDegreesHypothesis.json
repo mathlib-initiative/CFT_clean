@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TwoConsecutiveDegreesHypothesis",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the definition's own equation lemma: `rw [TwoConsecutiveDegreesHypothesis] at hyp` (the definition's equation lemma) before the application",
+   "outcome": "seam removed; module builds",
+   "evidence": "`isInduced_res_modP_freeResKernel` applied `hyp : TwoConsecutiveDegreesHypothesis A` as a function (`hyp p hp P`), which needs the Prop-valued `def` unfolded (NOT-A-PI at `.implicit`); after the rewrite the theorem's residual `needs` contains no `CFT.*` definition (.lake/seams.json)"
+  }
+ ],
+ "reason": "A Prop-valued predicate `def` is not a transparent data wrapper, so it is not tagged; consumers unfold it through its equation lemma (`rw [Def] at h` / `unfold`), which the seam checker accepts. That is the API consumers should use.",
+ "task": "port-triviality-l04-1",
+ "date": "2026-10-02"
+}

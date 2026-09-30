@@ -8,6 +8,10 @@ import CFT.ProfiniteCohomology.Inflation
 /-!
 # DRAFT (not built by lake): `ContinuousCohomologyTransport` rebased onto Mathlib's `TopRep` API
 
+**LANDED 2026-09-30** (task `port-profinitecohomology-l01-2-1`, session 5) as
+`CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean`; that file is authoritative, this
+copy is kept only as the worked example of the rebase idiom cited by the port prompts.
+
 **Status.** This is the option-(b) deliverable of `tasks/port-profinitecohomology-l01-2-1.yaml`,
 written and *verified to compile* (session 4, 2026-10-02) with
 

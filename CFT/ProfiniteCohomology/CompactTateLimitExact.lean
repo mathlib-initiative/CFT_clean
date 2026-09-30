@@ -91,6 +91,72 @@ variable {R : Type u} [Ring R]
 variable {F₁ F₂ F₃ : J ⥤ ModuleCat.{u} R}
 variable (α : F₁ ⟶ F₂) (β : F₂ ⟶ F₃)
 
+omit [IsCofiltered J] in
+/-- The fibres `{y | φ.app V y = π V x}` of a natural transformation over a point `x` of the
+limit form a system of types along the transition maps of the source diagram. -/
+-- blueprint.tex cf:flexibility (varprojlim exactness on compact groups)
+@[simps obj]
+def limitFibreSystem {P Q : J ⥤ ModuleCat.{u} R} (φ : P ⟶ Q) (x : ↑(limit Q)) : J ⥤ Type u where
+  obj V := { y : P.obj V // (φ.app V) y = limit.π Q V x }
+  map {V W} f := TypeCat.ofHom fun y =>
+    ⟨P.map f y.1, by rw [NatTrans.naturality_apply φ f y.1, y.2, limit.w_apply]⟩
+  map_id V := by ext y; simp
+  map_comp f g := by ext y; simp
+
+omit [IsCofiltered J] in
+@[simp]
+theorem limitFibreSystem_map_val {P Q : J ⥤ ModuleCat.{u} R} (φ : P ⟶ Q) (x : ↑(limit Q))
+    {V W : J} (f : V ⟶ W) (y : (limitFibreSystem φ x).obj V) :
+    ((limitFibreSystem φ x).map f y).1 = P.map f y.1 :=
+  rfl
+
+/-- **Kőnig lifting through a natural transformation.** Let `φ : P ⟶ Q` be a natural
+transformation of cofiltered diagrams of `R`-modules and `x ∈ lim Q`. If each `P.obj V` carries
+a Hausdorff topology with continuous transition maps, and each fibre
+`{y | φ.app V y = π V x}` is compact and nonempty, then `x` lies in the image of `limMap φ`.
+
+This is the common Kőnig step of `shortComplex_limit_exact_of_compact` (fibres of `α` over a
+cycle) and `limMap_surjective_of_compact` (fibres of `β`); the two callers only differ in how
+they prove the fibres compact and nonempty. -/
+-- blueprint.tex cf:flexibility (varprojlim exactness on compact groups)
+theorem exists_limMap_eq_of_compact_fibres {P Q : J ⥤ ModuleCat.{u} R} (φ : P ⟶ Q)
+    (top : ∀ V : J, TopologicalSpace (P.obj V))
+    (t2 : ∀ V : J, @T2Space _ (top V))
+    (cont_map : ∀ {V W : J} (f : V ⟶ W), @Continuous _ _ (top V) (top W) (P.map f))
+    (x : ↑(limit Q))
+    (compact : ∀ V : J, @IsCompact _ (top V) { y : P.obj V | (φ.app V) y = limit.π Q V x })
+    (ne : ∀ V : J, ∃ y : P.obj V, (φ.app V) y = limit.π Q V x) :
+    ∃ y, limMap φ y = x := by
+  let G := limitFibreSystem φ x
+  let topG : ∀ V : J, TopologicalSpace (G.obj V) := fun V =>
+    letI := top V
+    (inferInstance : TopologicalSpace { y : P.obj V // (φ.app V) y = limit.π Q V x })
+  have compactG : ∀ V : J, @CompactSpace _ (topG V) := fun V => by
+    let := top V
+    exact isCompact_iff_compactSpace.1 (compact V)
+  have t2G : ∀ V : J, @T2Space _ (topG V) := fun V => by
+    let := top V
+    have := t2 V
+    exact Topology.IsEmbedding.subtypeVal.t2Space
+  have contG : ∀ {V W : J} (f : V ⟶ W), @Continuous _ _ (topG V) (topG W) (G.map f) := by
+    intro V W f
+    let := top V
+    let := top W
+    exact Continuous.subtype_mk ((cont_map f).comp continuous_subtype_val) _
+  obtain ⟨σ, hσ⟩ := nonempty_sections_of_compact_t2_cofiltered_system G topG compactG t2G
+    (fun V => (ne V).elim fun y hy => ⟨⟨y, hy⟩⟩) contG
+  -- Assemble the section into an element of `limit P`.
+  let e := Types.isLimitEquivSections
+    (isLimitOfPreserves (forget (ModuleCat.{u} R)) (limit.isLimit P))
+  have hsec : (fun V => (σ V).1) ∈ (P ⋙ forget (ModuleCat.{u} R)).sections :=
+    fun f => (limitFibreSystem_map_val φ x f _).symm.trans (congrArg Subtype.val (hσ f))
+  refine ⟨e.symm ⟨fun V => (σ V).1, hsec⟩, Concrete.limit_ext Q _ _ fun V => ?_⟩
+  have hπ : limit.π P V (e.symm ⟨fun V => (σ V).1, hsec⟩) = (σ V).1 :=
+    Types.isLimitEquivSections_symm_apply
+      (isLimitOfPreserves (forget (ModuleCat.{u} R)) (limit.isLimit P)) ⟨fun V => (σ V).1, hsec⟩ V
+  rw [limMap_π_apply, hπ]
+  exact (σ V).2
+
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups)
 omit [IsCofiltered J] in
 /-- Universe/ring-polymorphic version of `limMap_comp_eq_zero`: the induced map on
@@ -142,81 +208,19 @@ theorem shortComplex_limit_exact_of_compact
     have := limMap_π_apply β V x
     rw [hx] at this
     simpa using this.symm
-  -- The fiber system over `x` inside `F₁`.
-  let G : J ⥤ Type u :=
-    { obj := fun V => { y : F₁.obj V // (α.app V) y = limit.π F₂ V x }
-      map := fun {V W} f => TypeCat.ofHom
-        (fun (y : { y : F₁.obj V // (α.app V) y = limit.π F₂ V x }) =>
-          (⟨F₁.map f y.1, by
-            have hnat := NatTrans.naturality_apply α f y.1
-            rw [hnat, y.2, limit.w_apply]⟩ :
-            { y : F₁.obj W // (α.app W) y = limit.π F₂ W x }))
-      map_id := fun V => by
-        ext y
-        simp
-      map_comp := fun {V W X} f g => by
-        ext y
-        simp }
-  -- Each fiber is a *closed* (hence compact) Hausdorff nonempty subspace of `F₁.obj V`.
-  let topG : ∀ V : J, TopologicalSpace (G.obj V) := fun V =>
-    letI := top₁ V
-    (inferInstance : TopologicalSpace { y : F₁.obj V // (α.app V) y = limit.π F₂ V x })
-  have hclosed : ∀ V : J,
-      @IsClosed _ (top₁ V) { y : F₁.obj V | (α.app V) y = limit.π F₂ V x } := by
-    intro V
-    let := top₁ V
+  -- Lift `x` through `α` by Kőnig: each fibre of `α` over `x` is closed in the compact
+  -- `F₁.obj V` (hence compact), and nonempty by termwise exactness.
+  refine exists_limMap_eq_of_compact_fibres α top₁ t2₁ cont_map₁ x (fun V => ?_) (fun V => ?_)
+  · let := top₁ V
     let := top₂ V
     have := t2₂ V
+    have := compact₁ V
     have hpre : { y : F₁.obj V | (α.app V) y = limit.π F₂ V x }
         = (α.app V) ⁻¹' {limit.π F₂ V x} := by
       ext y; simp [Set.mem_preimage]
     rw [hpre]
-    exact IsClosed.preimage (cont_α V) (isClosed_singleton)
-  have compactG : ∀ V : J, @CompactSpace _ (topG V) := by
-    intro V
-    let := top₁ V
-    have := compact₁ V
-    have hc := (hclosed V).isCompact
-    rw [isCompact_iff_compactSpace] at hc
-    exact hc
-  have t2G : ∀ V : J, @T2Space _ (topG V) := by
-    intro V
-    let := top₁ V
-    have := t2₁ V
-    exact Topology.IsEmbedding.subtypeVal.t2Space
-  have contG : ∀ {V W : J} (f : V ⟶ W), @Continuous _ _ (topG V) (topG W) (G.map f) := by
-    intro V W f
-    let := top₁ V
-    let := top₁ W
-    simp only [G, TypeCat.ofHom, ConcreteCategory.hom_ofHom]
-    exact Continuous.subtype_mk ((cont_map₁ f).comp continuous_subtype_val) _
-  -- Each fiber is nonempty by termwise exactness.
-  have neG : ∀ V : J, Nonempty (G.obj V) := by
-    intro V
-    obtain ⟨y, hy⟩ :=
-      (ShortComplex.moduleCat_exact_iff _).1 (hexact V) (limit.π F₂ V x) (hβV V)
-    exact ⟨⟨y, hy⟩⟩
-  -- Topological Kőnig: the compact cofiltered fiber system has a section.
-  obtain ⟨σ, hσ⟩ :=
-    nonempty_sections_of_compact_t2_cofiltered_system G topG compactG t2G neG contG
-  -- Assemble the section into an element of `limit F₁`.
-  let e₁ := Types.isLimitEquivSections
-    (isLimitOfPreserves (forget (ModuleCat.{u} R)) (limit.isLimit F₁))
-  have hsec : (fun V => (σ V).1) ∈ (F₁ ⋙ forget (ModuleCat.{u} R)).sections := by
-    intro V W f
-    have h := congrArg Subtype.val (hσ f)
-    simp only [G, TypeCat.ofHom, ConcreteCategory.hom_ofHom] at h
-    exact h
-  refine ⟨e₁.symm ⟨fun V => (σ V).1, hsec⟩, ?_⟩
-  apply Concrete.limit_ext F₂
-  intro V
-  rw [limMap_π_apply]
-  have hπ : limit.π F₁ V (e₁.symm ⟨fun V => (σ V).1, hsec⟩) = (σ V).1 :=
-    Types.isLimitEquivSections_symm_apply
-      (isLimitOfPreserves (forget (ModuleCat.{u} R)) (limit.isLimit F₁))
-      ⟨fun V => (σ V).1, hsec⟩ V
-  rw [hπ]
-  exact (σ V).2
+    exact (IsClosed.preimage (cont_α V) isClosed_singleton).isCompact
+  · exact (ShortComplex.moduleCat_exact_iff _).1 (hexact V) (limit.π F₂ V x) (hβV V)
 
 /-- **Compact cofiltered-limit surjectivity** (`R¹lim = 0` right-exactness).
 
@@ -260,89 +264,32 @@ theorem limMap_surjective_of_compact
   intro y
   -- Choose a levelwise preimage `z₀ V` of `π₃ V y` under the epi `β.app V`.
   choose z₀ hz₀ using fun V => hepi V (limit.π F₃ V y)
-  -- The fibre system over `y` inside `F₂`.
-  let G : J ⥤ Type u :=
-    { obj := fun V => { z : F₂.obj V // (β.app V) z = limit.π F₃ V y }
-      map := fun {V W} f => TypeCat.ofHom
-        (fun (z : { z : F₂.obj V // (β.app V) z = limit.π F₃ V y }) =>
-          (⟨F₂.map f z.1, by
-            have hnat := NatTrans.naturality_apply β f z.1
-            rw [hnat, z.2, limit.w_apply]⟩ :
-            { z : F₂.obj W // (β.app W) z = limit.π F₃ W y }))
-      map_id := fun V => by
-        ext z
-        simp
-      map_comp := fun {V W X} f g => by
-        ext z
-        simp }
-  let topG : ∀ V : J, TopologicalSpace (G.obj V) := fun V =>
-    letI := top₂ V
-    (inferInstance : TopologicalSpace { z : F₂.obj V // (β.app V) z = limit.π F₃ V y })
-  -- Each fibre set is the continuous image `w ↦ z₀ + α w` of the compact `F₁.obj V`.
-  have hIsCompactS : ∀ V : J,
-      @IsCompact _ (top₂ V) { z : F₂.obj V | (β.app V) z = limit.π F₃ V y } := by
-    intro V
-    let := top₁ V
-    let := top₂ V
-    have := compact₁ V
-    have := contAdd₂ V
-    have hφ : Continuous (fun w : F₁.obj V => z₀ V + (α.app V) w) :=
-      continuous_const.add (cont_α V)
-    have h0 : α.app V ≫ β.app V = 0 := by rw [← NatTrans.comp_app, hαβ, zero_app]
-    have hset : { z : F₂.obj V | (β.app V) z = limit.π F₃ V y }
-        = Set.range (fun w : F₁.obj V => z₀ V + (α.app V) w) := by
-      ext z
-      simp only [Set.mem_ofPred_eq, Set.mem_range]
-      constructor
-      · intro hz
-        have hb : (β.app V) (z - z₀ V) = 0 := by rw [map_sub, hz, hz₀ V, sub_self]
-        obtain ⟨w, hw⟩ :=
-          (ShortComplex.moduleCat_exact_iff _).1 (hexact V) (z - z₀ V) hb
-        exact ⟨w, by rw [hw]; abel⟩
-      · rintro ⟨w, rfl⟩
-        have hcomp : (β.app V) ((α.app V) w) = 0 := by
-          rw [← ModuleCat.comp_apply, h0]; simp
-        rw [map_add, hz₀ V, hcomp, add_zero]
-    rw [hset]
-    exact isCompact_range hφ
-  have compactG : ∀ V : J, @CompactSpace _ (topG V) := by
-    intro V
-    let := top₂ V
-    have hc := hIsCompactS V
-    rw [isCompact_iff_compactSpace] at hc
-    exact hc
-  have t2G : ∀ V : J, @T2Space _ (topG V) := by
-    intro V
-    let := top₂ V
-    have := t2₂ V
-    exact Topology.IsEmbedding.subtypeVal.t2Space
-  have contG : ∀ {V W : J} (f : V ⟶ W), @Continuous _ _ (topG V) (topG W) (G.map f) := by
-    intro V W f
-    let := top₂ V
-    let := top₂ W
-    simp only [G, TypeCat.ofHom, ConcreteCategory.hom_ofHom]
-    exact Continuous.subtype_mk ((cont_map₂ f).comp continuous_subtype_val) _
-  have neG : ∀ V : J, Nonempty (G.obj V) := fun V => ⟨⟨z₀ V, hz₀ V⟩⟩
-  -- Topological Kőnig: the compact cofiltered fibre system has a section.
-  obtain ⟨σ, hσ⟩ :=
-    nonempty_sections_of_compact_t2_cofiltered_system G topG compactG t2G neG contG
-  -- Assemble the section into an element of `limit F₂`.
-  let e₂ := Types.isLimitEquivSections
-    (isLimitOfPreserves (forget (ModuleCat.{u} R)) (limit.isLimit F₂))
-  have hsec : (fun V => (σ V).1) ∈ (F₂ ⋙ forget (ModuleCat.{u} R)).sections := by
-    intro V W f
-    have h := congrArg Subtype.val (hσ f)
-    simp only [G, TypeCat.ofHom, ConcreteCategory.hom_ofHom] at h
-    exact h
-  refine ⟨e₂.symm ⟨fun V => (σ V).1, hsec⟩, ?_⟩
-  apply Concrete.limit_ext F₃
-  intro V
-  rw [limMap_π_apply]
-  have hπ : limit.π F₂ V (e₂.symm ⟨fun V => (σ V).1, hsec⟩) = (σ V).1 :=
-    Types.isLimitEquivSections_symm_apply
-      (isLimitOfPreserves (forget (ModuleCat.{u} R)) (limit.isLimit F₂))
-      ⟨fun V => (σ V).1, hsec⟩ V
-  rw [hπ]
-  exact (σ V).2
+  -- Lift `y` through `β` by Kőnig: each fibre of `β` over `y` is the continuous image
+  -- `w ↦ z₀ + α w` of the compact `F₁.obj V` (level exactness), hence compact.
+  refine exists_limMap_eq_of_compact_fibres β top₂ t2₂ cont_map₂ y (fun V => ?_)
+    (fun V => ⟨z₀ V, hz₀ V⟩)
+  let := top₁ V
+  let := top₂ V
+  have := compact₁ V
+  have := contAdd₂ V
+  have hφ : Continuous (fun w : F₁.obj V => z₀ V + (α.app V) w) :=
+    continuous_const.add (cont_α V)
+  have h0 : α.app V ≫ β.app V = 0 := by rw [← NatTrans.comp_app, hαβ, zero_app]
+  have hset : { z : F₂.obj V | (β.app V) z = limit.π F₃ V y }
+      = Set.range (fun w : F₁.obj V => z₀ V + (α.app V) w) := by
+    ext z
+    simp only [Set.mem_ofPred_eq, Set.mem_range]
+    constructor
+    · intro hz
+      have hb : (β.app V) (z - z₀ V) = 0 := by rw [map_sub, hz, hz₀ V, sub_self]
+      obtain ⟨w, hw⟩ :=
+        (ShortComplex.moduleCat_exact_iff _).1 (hexact V) (z - z₀ V) hb
+      exact ⟨w, by rw [hw]; abel⟩
+    · rintro ⟨w, rfl⟩
+      have hcomp : (β.app V) ((α.app V) w) = 0 := by
+        rw [← ModuleCat.comp_apply, h0]; simp
+      rw [map_add, hz₀ V, hcomp, add_zero]
+  rw [hset]
+  exact isCompact_range hφ
 
 end CFT.ProfiniteCohomology

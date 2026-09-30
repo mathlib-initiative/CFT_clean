@@ -1343,7 +1343,7 @@ theorem homogInhomogCochainDeg_comm (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) 
   rw [homogCochainDeg_d_val,
     ← nestedUncurryAt_succ A (n + 1),
     nestedUncurry_d_alt A (n + 1)]
-  simp only [nestedUncurryAt_succ, ← hF]
+  rw [nestedUncurryAt_succ A n, ← hF]
   -- Compare the two alternating sums term by term (mirrors
   -- `homogeneousCochainsDiscreteModelComplexIso`).
   conv_rhs => rw [Fin.sum_univ_succ]

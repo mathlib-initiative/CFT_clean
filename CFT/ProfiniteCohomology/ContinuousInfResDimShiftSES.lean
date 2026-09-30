@@ -2006,7 +2006,6 @@ theorem layerInfResSESaX2RepMap_hom_toLinearMap {V V' : LayerInfResIndexCat U}
     (layerInfResSESaX2RepMap A U h).hom.toLinearMap = (layerInfResSESaX2Map A U h).hom :=
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Pointwise intertwining of the SES-(a) image-term transition map, derived from
 the middle-term intertwining and the image factorisation. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — X₃ term intertwining along f

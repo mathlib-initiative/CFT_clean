@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.augInNormKer",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in UniversalNormColumns.lean (`(augSub A U).comap (normKer A U).subtype`: a Submodule.comap of known data)",
+   "outcome": "seam removed from augInNormKer_le_comap, normKerRepMap_mem_augInNormKer; full build green",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormColumns -> hidden_needs_ours 4 before the tags, 0 after; full lake build green; port-gate GATE PASS"
+  }
+ ],
+ "reason": "Transparent wrapper.",
+ "task": "port-classformations-l07-2",
+ "date": "2026-09-30"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normKerRepMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in UniversalNormColumns.lean (`Rep.ofHom ⟨LinearMap.restrict (fixedRepMap …).hom _, _⟩`: a restriction of the known coefficient map)",
+   "outcome": "seam removed from normKerRepMap_mem_augInNormKer; full build green",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormColumns -> hidden_needs_ours 4 before the tags, 0 after; full lake build green; port-gate GATE PASS"
+  }
+ ],
+ "reason": "Transparent wrapper.",
+ "task": "port-classformations-l07-2",
+ "date": "2026-09-30"
+}

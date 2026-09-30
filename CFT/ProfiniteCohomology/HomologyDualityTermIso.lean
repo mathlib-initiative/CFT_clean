@@ -117,6 +117,9 @@ noncomputable def truncHomTermIso (n : ℕ) :
     truncHomTerm A n ≅ (groupHomology.inhomogeneousChains A).X (n + 1) :=
   (truncHomTermLEquiv A n).toModuleIso
 
+-- Transparent wrapper (iso relabel of the known linear equivalence `truncHomTermLEquiv`).
+attribute [implicit_reducible] truncHomTermIso
+
 @[simp]
 theorem truncHomTermIso_hom_apply (n : ℕ) (f : negTerm k G (n + 2) ⟶ A) :
     (truncHomTermIso A n).hom f = truncHomTermLEquiv A n f := rfl

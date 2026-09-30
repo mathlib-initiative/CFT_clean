@@ -253,7 +253,6 @@ private lemma negD_partialProd_transpose (n : ℕ) (x : Fin (n + 1) → G) :
 
 -- BUMP: A.1 — `truncHomTermLEquiv_apply` / `Rep.hom_comm_apply` rewrite through the
 -- `truncHomTerm` / `inhomogeneousChains.X` carriers only at `default` transparency.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Differential compatibility (transpose identity).** Under the degree-wise
 duality iso `truncHomTermIso`, the truncHom differential `truncHomD A n`
 (precomposition with `negDiff (n+2)`) corresponds to the group-homology
@@ -347,6 +346,9 @@ noncomputable def truncHomComplexIso :
       obtain rfl : j + 1 = i := hij
       rw [shiftedInhomogeneousChains_d, truncHomComplex_d]
       exact truncHomTermIso_comm A j)
+
+-- Transparent wrapper (`isoOfComponents` of the known degreewise isos `truncHomTermIso`).
+attribute [implicit_reducible] truncHomComplexIso
 
 @[simp]
 theorem truncHomComplexIso_hom_f (n : ℕ) :
@@ -579,8 +581,6 @@ private theorem partialProd_injective {H : Type*} [Group H] {m : ℕ} :
   funext i
   have h := congrArg (fun w : Fin (m + 1) → H => (w i.castSucc)⁻¹ * w i.succ) hab
   simpa [Fin.partialProd_right_inv] using h
-
-set_option backward.isDefEq.respectTransparency.types false in
 set_option maxRecDepth 8000 in
 /-- **Degreewise identification of `deflShifted` with `coinf ≫ (N_U)_*`**
 (`profinite-cohom:deflation-chain`, deliverable (a) of

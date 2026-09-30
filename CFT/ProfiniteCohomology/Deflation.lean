@@ -969,6 +969,10 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
 noncomputable def truncHomTerm (n : ℕ) : ModuleCat.{u} k :=
   ModuleCat.of k (negTerm k G (n + 2) ⟶ A)
 
+-- Transparent wrapper (`ModuleCat.of` of a known Hom-type): tagged so the duality-iso
+-- lemmas downstream (`HomologyDualityChainIso`) are Mathlib-grade (PORT_STANDARD.md §3 rule 3).
+attribute [implicit_reducible] truncHomTerm
+
 /-- The differential `X_{n+1} ⟶ X_n` of `τ_{≤-2} Hom_G(X•,A)`: precomposition with
 the negative differential `∂_{-(n+2)} : X_{-(n+2)} ⟶ X_{-(n+3)}`, i.e. the
 `k`-linear `leftComp` sending `f : X_{-(n+3)} ⟶ A` to `∂_{-(n+2)} ≫ f`. -/
@@ -1216,6 +1220,9 @@ noncomputable def deflCochain :
     (fun i => by
       rw [truncHomComplex_d, truncHomComplex_d]
       exact deflCochain_comm A U i)
+
+-- Transparent wrapper (`ChainComplex.ofHom` of the known degreewise maps `deflHomDeg`).
+attribute [implicit_reducible] deflCochain
 
 end DeflationCochain
 

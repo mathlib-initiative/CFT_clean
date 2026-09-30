@@ -135,6 +135,10 @@ noncomputable def restrictedRes (A : Rep k G) (H : Subgroup G) :
     tateComplex A ⟶ restrictedTateComplex A H :=
   tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)
 
+-- PORT (PORT_STANDARD.md §3 rule 3, tasks/port-profinitecohomology-l02-4): transparent
+-- wrapper — `tateComplex.map` of the `Res ⊣ Coind` unit.
+attribute [implicit_reducible] restrictedRes
+
 /-- The finite-index **trace** (norm) map `Coind^{↥H}_G (Res^G_H A) → A`,
 dual to the adjunction unit.  On the underlying `H`-equivariant functions it is
 the sum over a set of right coset representatives `c̄ ∈ H\G`,
@@ -646,6 +650,10 @@ noncomputable def tateRes (A : Rep k G) (H : Subgroup G) [Finite ↥H] (n : ℤ)
     _root_.tateCohomology A n ⟶ _root_.tateCohomology (Rep.res H.subtype A) n :=
   HomologicalComplex.homologyMap (restrictedRes A H) n ≫
     (restrictedTateComplexHomologyIso A H n).hom
+
+-- PORT (PORT_STANDARD.md §3 rule 3, tasks/port-profinitecohomology-l02-4): transparent
+-- wrapper — a composite of `homologyMap (restrictedRes A H) n` and a known iso.
+attribute [implicit_reducible] tateRes
 
 /-- **Naturality of the Tate restriction `tateRes` in the coefficient module**
 (`foundations:tate-cor-res`, Prop. 1.20).  For a morphism `f : A ⟶ B` of

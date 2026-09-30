@@ -340,6 +340,7 @@ variable {G : Type u} [Group G] [Finite G] {A B : Rep k G} (f : A ⟶ B)
 /-- The invariants map `A^G → B^G` induced by a coefficient morphism `f : A ⟶ B`
 of `G`-representations (same group): `(Rep.invariantsFunctor k G).map f`. -/
 -- blueprint.tex profinite-cohom:deflation (coefficient naturality, degree 0)
+@[implicit_reducible]
 noncomputable def coeffInvariantsMap (f : A ⟶ B) :
     A.ρ.invariants →ₗ[k] B.ρ.invariants :=
   ((Rep.invariantsFunctor k G).map f).hom

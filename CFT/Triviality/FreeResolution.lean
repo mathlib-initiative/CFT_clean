@@ -424,6 +424,10 @@ internal-hom functor `Hom(A,-) = (Rep.ihom A)` to the free resolution
 noncomputable def ihomFreeResShortComplex : ShortComplex (Rep ℤ G) :=
   (Rep.ihom A).mapShortComplex.obj (freeResShortComplex A)
 
+-- Transparent wrapper (a functor's `mapShortComplex` applied to `freeResShortComplex A`): tagged so
+-- consumers see its `X₁`/`g` at `.implicit` transparency (`CFT.freeResPi_postcomp_surjective`).
+attribute [implicit_reducible] ihomFreeResShortComplex
+
 /-- **The internal-hom sequence `0 → Hom(A,R) → Hom(A,F) → Hom(A,A) → 0` is short
 exact** when `A` is `ℤ`-free.  `Hom(A,-)` is a right adjoint (in the closed
 monoidal structure `A ⊗ - ⊣ Hom(A,-)`), so it is left exact: it preserves the

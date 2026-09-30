@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-triviality-l06-1
 title: "Port 1 Triviality module(s), import level 6, slab 4: Criterion"
-status: open
+status: complete
 priority: default
 depends_on: [port-foundations-p15-payload, port-profinitecohomology-l03-1, port-triviality-l01-1, port-triviality-l02-1, port-triviality-l03-1, port-triviality-l04-1, port-triviality-l05-1]
 summary: "Port 1 module(s) of CFT.Triviality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,28 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 6).
+
+  Session 2026-10-02 (port-triviality-l06-1): CFT/Triviality/Criterion.lean ported, green, GATE PASS.
+  - Retired names repointed: `CFT.Foundations.tateCohomology(Functor)` → Mathlib's bare names (map rows
+    `CFT.Foundations.tateCohomology`/`...Functor`); `CFT.Foundations.tateδ`/`tate_exact₁`/`tate_exact₃` →
+    `TateCohomology.δ`/`exact₁`/`exact₃`; `CFT.Foundations.shortExact_map_resFunctor hS H` →
+    `(Rep.shortExact_res H.subtype).2 hS` (as in TwoOutOfThreeGeneral). No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` → named `local instance
+    instFintypeOfFiniteCriterion` (PElementary idiom); the eight in-proof `letI : Fintype _ := Fintype.ofFinite _`
+    became redundant (haveILetI linter) and were deleted.
+  - Seams: `CFT.Triviality.ihomFreeResShortComplex` tagged `@[implicit_reducible]` (attribute line after the def in
+    FreeResolution.lean; wrapper = `(Rep.ihom A).mapShortComplex.obj (freeResShortComplex A)`);
+    `CFT.IsDirectSummandOfFreeZG` verdict api-lemma (equation-lemma `rw`); `CFT.TwoConsecutiveDegreesHypothesis`
+    cited (existing api-lemma verdict, `rw [TwoConsecutiveDegreesHypothesis] at hyp ⊢`). 0 declared, 0 hidden ours.
+  - `freeResTateStepIso` had the identical statement and proof of `freeResTateShiftIso`; its body is now
+    `freeResTateShiftIso A H n`. `freeResPi_postcomp_surjective` (~50 lines) carries the three-questions comment.
+
+  Lessons:
+  - Next time, when a ported module has two declarations with the same statement, define the later one as the
+    earlier (statements are fixed, proofs are free) — halves the file's proof surface for free.
+  - Next time, after replacing a file-level `Fintype.ofFinite` local instance with a named `local instance`,
+    delete the in-proof `letI : Fintype _ := Fintype.ofFinite _` lines outright: they become redundant and the
+    `haveILetI` linter flags every one of them (rule 5).
+  - Prop-valued predicate defs (`IsDirectSummandOfFreeZG`, `TwoConsecutiveDegreesHypothesis`): `rw [Def] at h ⊢`
+    before `intro`/`obtain`/`refine ⟨…⟩` clears the NOT-A-PI / ARG seam in one line; no tag needed.
+

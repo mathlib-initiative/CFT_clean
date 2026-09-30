@@ -11,5 +11,5 @@
  "reason": "Transparent wrapper: the composite `(restrictedTateComplexHomologyIso A H n).inv ≫ HomologicalComplex.homologyMap (restrictedCor A H) n` of one named iso's inverse with `homologyMap` of one named chain map. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean.",
  "task": "port-profinitecohomology-l01-6-1",
  "date": "2026-09-30",
- "wrapper": "the composite `(restrictedTateComplexHomologyIso A H n)"
+ "wrapper": "the composite `(restrictedTateComplexHomologyIso A H n).inv ≫ HomologicalComplex.homologyMap (restrictedCor A H) n` of two named maps; no data of its own."
 }

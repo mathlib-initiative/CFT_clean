@@ -6,10 +6,15 @@
    "fix": "`attribute [implicit_reducible] <def>` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (landing the `deferred` verdict filed by port-profinitecohomology-l01-6; the gate now compares pre-existing files to the merge base and baselines their seams, so the tag is landable in a port contribution)",
    "outcome": "WORKS: the whole tree stays green and the degree-0 Tate/Shapiro consumers in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean no longer have any `CFT.*` definition in their load-bearing sets; the two seam markers on `tateCohomologyCoindIso_zero_conj` and `coeffInvariantsMap_coindResTrace_eq` were deleted with their annotations (PORT_STANDARD §3 rule 6), and the four markers that remain are now `cause: upstream` (root-level `tateCohomologyFunctor`/`tateComplexFunctor` vs `HomologicalComplex.homology`).",
    "evidence": "`lake build CFT.Foundations.TateChangeOfGroup` and `lake build CFT.ProfiniteCohomology.TateCohomologyZeroCoind` green with the tags in place; full `lake build` green (.lake/worker-build.log); seamcheck of CFT.ProfiniteCohomology.TateCohomologyZeroCoind after the tags (.lake/seams1.json): 11 FAIL, `hidden_needs_ours` = 0 and **no** remaining `CFT.*` entry in any failing theorem's `needs` (before: .lake/seams0.json had 5 theorems needing these definitions)."
+  },
+  {
+   "fix": "Revision 2: companion API lemma `homologyMap_restrictedCor : HomologicalComplex.homologyMap (restrictedCor A H) n = (tateCohomologyFunctor n).map (coindResTrace A H)` (`rfl`), next to the tag.",
+   "outcome": "WORKS: `tateδ_comp_tateCor` and `tateZeroπ_comp_tateCor_zero_aux` rewrite with it instead of relying on / restating the definitional reading.",
+   "evidence": "targeted builds of CFT.Foundations.TateChangeOfGroup and CFT.ProfiniteCohomology.TateCohomologyZeroCoind green."
   }
  ],
  "reason": "Transparent wrapper: the functor image `tateComplex.map (coindResTrace A H)` of one known map. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean.",
  "task": "port-profinitecohomology-l01-6-1",
  "date": "2026-09-30",
- "wrapper": "the functor image `tateComplex"
+ "wrapper": "the functor image `tateComplex.map (coindResTrace A H)` of the named trace morphism `coindResTrace A H : coind (res A) ⟶ A`; no data of its own."
 }

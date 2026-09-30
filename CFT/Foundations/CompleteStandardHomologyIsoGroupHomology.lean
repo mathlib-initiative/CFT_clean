@@ -77,6 +77,14 @@ noncomputable def completeStandardHomComplexIsoGroupHomology
   ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) (-2 : ℤ)).mapIso
       (tateComplexStandardHomIso M)).symm ≪≫ tateCohomologyIsoGroupHomology M (-2) 1 (by norm_num)
 
+-- PORT_STANDARD.md §3 rule 2 / §5 (task port-foundations-p15-seamtags): transparent wrapper — an
+-- iso composite of the two known isos `tateComplexStandardHomIso` (transported by the homology
+-- functor) and Mathlib's `tateCohomologyIsoGroupHomology`; no data of its own.  It is one of the
+-- four definitions in the `.default` over-approximation of the load-bearing set of
+-- `CompleteStandardHomIntertwiner::…_intertwines_resCoindYoneda_residual`, so the tag removes it
+-- from that set whether or not it is genuinely load-bearing there.
+attribute [implicit_reducible] completeStandardHomComplexIsoGroupHomology
+
 /-- **Homology-side crux assembly.**  The complete-standard Hom bridge homology
 map at degree `-2`, composed with the negative-degree reduction
 `completeStandardHomComplexIsoGroupHomology`, agrees with the Tate `ConnectData`

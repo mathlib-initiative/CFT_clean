@@ -139,9 +139,10 @@ complex. -/
 -- duplicated by the degree `-1` mirror
 -- `Foundations.modifiedHomologyZeroIsoTateNegOne_comp_homologyMap`;
 -- it belongs beside `homologyIsoSc'`/`normShortComplexZero` (landed Foundations/TateCohomologyZero
--- material), so it is filed with tasks/port-profinitecohomology-l01-6-1.yaml rather than duplicated
--- here.  Strategy suboptimal or circular?  Neither: every step is a named naturality/functoriality
--- lemma (no defeq ladder), and nothing here refers to the theorem's own conclusion.
+-- material), so it is filed as item 2 of tasks/port-profinitecohomology-l01-6-1-1.yaml (open)
+-- rather than duplicated here.  Strategy suboptimal or circular?  Neither: every step is a named
+-- naturality/functoriality lemma (no defeq ladder), and nothing here refers to the theorem's own
+-- conclusion.
 theorem tateCohomologyZeroIso_inv_comp_homologyMap (B : Rep k H) :
     (tateCohomologyZeroIso B).inv ≫
         ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
@@ -661,7 +662,8 @@ theorem tateCohomologyZeroIsoCompleteStandardHom_inv_eq
 
 -- The seam marker below is load-bearing: without it the `ShortComplex`/`homologyMap` rewrites
 -- in this proof no longer typecheck (measured: removing it breaks the build at the `sq2`/`sq3`
--- squares).  Its `needs` are Mathlib definitions only (see dashboard/annotations.json).
+-- squares).  It is elaboration-only: seamcheck finds no seam in the finished proof term (entry
+-- `…::barCmpLift_transported_zero_eq_shEval1` in dashboard/annotations.json, with the error).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Invariants-level identification of the barCmpLift-transported degree-0 map.**
 The explicit identity-covering comparison lift `barCmpLift H`, transported by
@@ -686,8 +688,8 @@ blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemm
 -- (`Foundations.modifiedHomologyZeroIsoCompleteStandardHomNegOne`), but it has to live next to
 -- `normShortComplexZero` in the landed `TateCohomologyZero`, i.e. in the same out-of-scope
 -- modules as
--- the seams this file declares; it is filed as step 3 of tasks/port-
--- profinitecohomology-l01-6-1.yaml.
+-- the seams this file declares; it is filed as item 1 of
+-- tasks/port-profinitecohomology-l01-6-1-1.yaml (open), which then shortens this proof.
 -- Strategy suboptimal or circular?  Not circular — as the docstring of `restrictedTateZeroπ`
 -- records,
 -- only the honest coinduced presentation is used, never the bridge being characterised; and the
@@ -860,10 +862,13 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
 -- instances that `tateCohomologyCoindIso` bakes in with `letI` (a subsingleton substitution, needed
 -- so the degree-`0` unfolding matches), and the rest is the three-factor unfolding plus the two
 -- component identities proved above.  A general lemma to extract?  The instance pinning is the
--- recurring nuisance, not a lemma: the real fix is at `tateCohomologyCoindIso` (verdict
--- `difficult` in dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json, step 2 of
--- tasks/port-profinitecohomology-l01-6-1.yaml).  Strategy?  Direct and non-circular; it consumes
--- `barCmpLift_transported_zero_eq_shEval1` and the presentation identities, nothing downstream.
+-- recurring nuisance, not a lemma.  `tateCohomologyCoindIso` is now tagged `implicit_reducible`
+-- (verdict `tagged`, dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json), so no
+-- `CFT.*` definition unfolds here any more; what is left is Mathlib's shape identification
+-- (`(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` under `HomologicalComplex.reshape`), an
+-- upstream matter, plus the instance pinning forced by the `letI` in that definition.
+-- Strategy?  Direct and non-circular; it consumes `barCmpLift_transported_zero_eq_shEval1` and
+-- the presentation identities, nothing downstream.
 /-- **Main degree-0 conjugation identity for the Tate–Shapiro bridge.**  The
 degree-`0` component of the resolution-independence isomorphism
 `Foundations.tateCohomologyCoindIso B`, conjugated through the invariants-quotient
@@ -945,11 +950,11 @@ theorem tateZeroπ_comp_tateCohomologyCoindIso :
 -- `tateCohomologyCoindIso_zero_conj`: the ambient `DecidableEq` instances must be replaced by the
 -- `Classical.decEq` ones baked into the resolution-independence iso before the two
 -- `π`-compatibility
--- rewrites can meet, and the remaining lines are those rewrites.  A general lemma to extract?  The
--- honest fix is again at the definition (`CompleteResolution.homologyIsoOp` /
--- `tateCohomologyCoindIso`
--- API lemmas, tasks/port-profinitecohomology-l01-6-1.yaml); no lemma of this file's own is
--- duplicated.
+-- rewrites can meet, and the remaining lines are those rewrites.  A general lemma to extract?  No
+-- lemma of this file's own is duplicated.  The `CFT.*` side is done (`tateCohomologyCoindIso` is
+-- tagged `implicit_reducible`); what is left is the upstream shape identification
+-- (`(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` under Mathlib's `HomologicalComplex.reshape`
+-- / `tateCohomologyFunctor`), which is what the marker below covers.
 -- Strategy?  Non-circular (it proves the `π`-form from the already-established degree-`0`
 -- presentation
 -- identities); the instance substitution is what keeps the `isDefEq` cheap rather than a golf
@@ -1089,8 +1094,9 @@ attribute [implicit_reducible] restrictedTateZeroπ
 
 
 -- The seam marker below is load-bearing: the `Category.assoc` / `IsIso.inv_hom_id` rewrites of
--- this proof need `tateCohomology`/`tateCohomologyFunctor` (root-level, not `CFT.*`) to unfold
--- to `HomologicalComplex.homology`; see dashboard/annotations.json.
+-- this proof need Mathlib's `tateCohomology`/`tateCohomologyFunctor` (Mathlib/RepresentationTheory/
+-- Homological/TateCohomology/Basic.lean) to unfold to `HomologicalComplex.homology`; see
+-- dashboard/annotations.json.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` bridge compatibility.**  The honest invariants presentation
 `restrictedTateZeroπ A H` of the restricted Tate complex, followed by the
@@ -1158,11 +1164,7 @@ theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
   have hcor := CFT.Foundations.corInvariants_coe_apply' A H
     (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x)
   -- Assemble.
-  rw [coeffInvariantsMap_coe, LinearMap.comp_apply]
-  -- `Hom.hom f v` and `(Hom.hom f).toLinearMap v` differ only by the `IntertwiningMap`
-  -- coercion (a Mathlib bundling step, no `CFT` definition unfolds here).
-  change (CFT.Foundations.coindResTrace A H).hom.toLinearMap (x.1 : _) = _
-  rw [htrace, hcor]
+  rw [coeffInvariantsMap_coe, LinearMap.comp_apply, htrace, hcor]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   rw [hconst q.out, CFT.Foundations.shEval1_coe_apply]
 
@@ -1212,11 +1214,9 @@ theorem tateZeroπ_comp_tateCor_zero_aux
   -- (2) Rewrite `tateZeroπ (Res A)` via the bridge compatibility and cancel.
   rw [← restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso A H, Category.assoc, hbt]
   -- (3) `homologyMap (restrictedCor) 0 = (tateCohomologyFunctor 0).map (coindResTrace)`
-  -- (definitional: `restrictedCor = tateComplex.map (coindResTrace)`); normalise the
-  -- objects to functor form so the naturality rewrite applies.
-  change restrictedTateZeroπ A H ≫
-      (_root_.tateCohomologyFunctor 0).map (CFT.Foundations.coindResTrace A H)
-    = ModuleCat.ofHom (CFT.Foundations.corInvariants A H) ≫ tateZeroπ A
+  -- (the API lemma `homologyMap_restrictedCor` at the definition), so the naturality
+  -- rewrite applies.
+  rw [CFT.Foundations.homologyMap_restrictedCor]
   -- (4) Degree-0 coefficient naturality + the invariants identity.
   rw [hrz, Category.assoc,
       tateZeroπ_comp_tateCohomologyFunctor_map (CFT.Foundations.coindResTrace A H),

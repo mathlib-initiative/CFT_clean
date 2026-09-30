@@ -11,5 +11,5 @@
  "reason": "Transparent wrapper after inspection (the earlier `deferred` record classified it as a non-wrapper because its body is a `by` block; measured here, the body is `letI : DecidableEq G := Classical.decEq G; exact iso₁ ≪≫ iso₂ ≪≫ iso₃.symm` — a `≪≫`-composite of three already-named isomorphisms (`HomologicalComplex.homologyMapIso (tateComplexCoindHomIso B) n`, `CompleteResolution.homologyIsoOp …`, `(HomologicalComplex.homologyMapIso (tateComplexStandardHomIso B) n).symm`) under one delta-transparent `letI`; no case split and no proof obligation is hidden in it, which is exactly PORT_STANDARD §5's `iso relabel / functor composite` licence). Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean.",
  "task": "port-profinitecohomology-l01-6-1",
  "date": "2026-09-30",
- "wrapper": "DecidableEq G := Classical"
+ "wrapper": "`letI : DecidableEq G := Classical.decEq G; homologyMapIso (tateComplexCoindHomIso B) ≪≫ CompleteResolution.homologyIsoOp … ≪≫ (homologyMapIso (tateComplexStandardHomIso B)).symm`, a composite of three named isomorphisms; no case split and no hidden proof obligation."
 }

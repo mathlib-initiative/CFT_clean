@@ -109,9 +109,13 @@ notes: |
   mismatch `(ComplexShape.down ℤ).symm` vs `up ℤ`):
   `barCmpLift_transported_zero_eq_shEval1`, `homologyIsoOp_zero_intertwines_homZeroπ`,
   `restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso`,
-  `tateZeroπ_comp_tateCor_zero_aux`.  Their annotations were re-measured and reclassified
-  `cause: construction` → `cause: upstream`: what is left to unfold is the **root-level** (not
-  `CFT.*`) `tateCohomologyFunctor` / `tateComplexFunctor` vs `HomologicalComplex.homology`
+  `tateZeroπ_comp_tateCor_zero_aux`.  [Corrected in revision 2: the four *annotated* markers are
+  the last three plus `completeStandardHomScZeroIso_hom_τ₂` (`respectTransparency.types`); the
+  `barCmpLift` marker is elaboration-only — see revision 2 below.]  Their annotations were
+  re-measured and reclassified `cause: construction` → `cause: upstream`: what is left to unfold
+  is Mathlib's `tateCohomologyFunctor` / `tateComplexFunctor` (plain `def`s in
+  Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140/:132 — *not* ours; an
+  earlier wording "root-level, CFT/Foundations/Tate.lean" was wrong) vs `HomologicalComplex.homology`
   identification plus Mathlib's `HomologicalComplex.reshape`/`homologyFunctor`.  Dead end worth
   recording: the split `/-! prose -/` + one-line docstring shape exists only to host a marker, and
   a docstring may **not** precede an `omit … in` line (`unexpected token 'omit'`), so the two
@@ -119,3 +123,30 @@ notes: |
   Step 4 (sweeping the defining modules' own hidden seams) was **not** done and is not needed for
   this task's deliverable: those are baseline seams of pre-existing modules
   (`dashboard/seam-baseline.json`), unchanged by this contribution.
+
+  ## Revision 2 (2026-09-30, after reviewer round 1)
+  * Merged `port/cft`: it already carried `attribute [implicit_reducible] restrictedTateComplex`
+    (port-foundations-tag-pass-2-1); exactly one tag kept, and the verdict file keeps port/cft's
+    `tried` history with this task's entry added (json_union_merge).  `wrapper` fields of the five
+    `tagged` verdict files rewritten as full one-line descriptions.
+  * `coindResTrace_hom_apply` restated in the form consumers meet, `(coindResTrace A H).hom v = …`
+    (proof: `← IntertwiningMap.toLinearMap_apply` + `coindResTrace_hom_toLinearMap`); the
+    §C18 `change` in `coeffInvariantsMap_coindResTrace_eq` is gone (a single `rw` now).
+  * Repointed to the API: `coindResTrace_naturality` (its local verbatim `htrace` copy deleted),
+    `coindResTrace_comp_unit` (its `htrace` + `change … rfl` deleted), and `tateδ_comp_tateCor`
+    via a new rfl API lemma `homologyMap_restrictedCor : homologyMap (restrictedCor A H) n =
+    (tateCohomologyFunctor n).map (coindResTrace A H)`, which also replaced the goal-restating
+    `change` in `tateZeroπ_comp_tateCor_zero_aux`.
+  * Annotation notes fixed (Mathlib declarations named with their file).  `barCmpLift` marker:
+    seamcheck finds no seam in the proof term (theorem absent from `fails`), but removing the marker
+    breaks elaboration (`rewrite failed … ShortComplex.homologyMap ?φ₁ ≫ ShortComplex.homologyMap
+    ?φ₂` at :789, and the same at :838/:854) — recorded as an honest `upstream` entry with empty
+    `needs` and that error.  The build error for `homologyIsoOp_zero_intertwines_homZeroπ` is the
+    `rewrite (?f ≫ ?g) ≫ ?h` failure described above.
+  * Rule-7 extractions for `barCmpLift_transported_zero_eq_shEval1` (164 lines) and
+    `tateCohomologyZeroIso_inv_comp_homologyMap` (67 lines), and step 4 (TateChangeOfGroup's
+    remaining hidden `ours` seams), are owned by the child task
+    `port-profinitecohomology-l01-6-1-1` (open); both proof comments point to it.  Stale
+    three-questions comments on `tateCohomologyCoindIso_zero_conj` /
+    `homologyIsoOp_zero_intertwines_homZeroπ` updated: the CFT side is done, what is left is
+    Mathlib's `(down ℤ).symm` vs `up ℤ` shape identification.

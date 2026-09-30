@@ -1,0 +1,47 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-6-1-1
+title: "Extract the two degree-0 presentation lemmas behind TateCohomologyZeroCoind's long proofs, and sweep TateChangeOfGroup's hidden ours seams"
+status: open
+priority: default
+depends_on: []
+summary: "Follow-up from port-profinitecohomology-l01-6-1 (review round 1): do the lemma extractions that PORT_STANDARD rule 7 mandates for two long proofs of CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean, and do step 4 of the parent (the defining module CFT/Foundations/TateChangeOfGroup.lean's own hidden `ours` seams)."
+description: |
+  The parent task removed every `ours` seam of
+  `CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean` at the definitions (tags and API lemmas in
+  `CFT/Foundations/TateChangeOfGroup.lean`).  Two things it did not do; they are owned here.
+
+  ## 1. Extraction for `barCmpLift_transported_zero_eq_shEval1` (164 lines, rule 7 > 100: mandatory)
+  Reusable statement: "a `ShortComplex.LeftHomologyMapData` for a map of `normShortComplexZero`s
+  whose `τ₂` is `f` induces `Submodule.mapQ … f` on the invariants/norm presentation
+  (`normShortComplexZero C).moduleCatHomologyIso` + `Submodule.Quotient.equiv`)".  It belongs next
+  to `normShortComplexZero` (landed `CFT/Foundations/TateCohomologyZero*` material) and is shared
+  with the degree `-1` mirror `Foundations.modifiedHomologyZeroIsoCompleteStandardHomNegOne`.
+  Extract it, repoint both proofs (expected: ~90 lines fewer in the 164-line proof), and update
+  the three-questions comment above the proof (TateCohomologyZeroCoind.lean, "Length (164 lines").
+
+  ## 2. Extraction for `tateCohomologyZeroIso_inv_comp_homologyMap` (67 lines)
+  Reusable statement: "transport a `homologyMap` through `homologyIsoSc'` and
+  `homologyMapIso`" — duplicated by `Foundations.modifiedHomologyZeroIsoTateNegOne_comp_homologyMap`.
+  Put it beside `homologyIsoSc'`/`normShortComplexZero`, repoint both, update the comment
+  ("Length (67 lines").
+
+  ## 3. Step 4 of the parent: hidden `ours` seams of `CFT.Foundations.TateChangeOfGroup`
+  Measured by the parent's gate (.lake/port-seams.json, before its revision 2):
+  `tateRes_naturality`, `tateRes_comp_tateδ` (declared), `tateCor_comp_tateRes` (declared) — need
+  `restrictedRes`, `tateRes`; `conjNormalCoeff_naturality`, `tateConj_hom_comp_isoGroupCohomology`,
+  `tateConj_mul_mem` — need `rhoLinearEquiv`, `conjNormalCoeff` (`tateConj`);
+  `tateCohomologyIsoGroupHomology_inv_comp_tateCor_comp_hom` — `shapiroHomologyIsoNeg`,
+  `tateCorHomologyNeg`; `shapiroHomologyIsoNeg_naturality`; `tateConj_tateShiftDownStep_naturality`
+  / `tateConj_tateShiftUpStep_naturality` — `tateConj`, `tateShift{Down,Up}StepIso`;
+  `tateCohomologyCoindIso_naturality_δ` (declared) — the `completeStandardHom*` short-complex
+  wrappers.  The three that needed only `coindResTrace` (`coindResTrace_naturality`,
+  `coindResTrace_comp_unit`, `tateδ_comp_tateCor`) were repointed to its API lemmas
+  (`coindResTrace_hom_apply`, new `homologyMap_restrictedCor`) by the parent's revision 2 — re-measure
+  them first.  Per definition: tag if a transparent wrapper (`tateRes` is the mirror of the tagged
+  `tateCor`; `restrictedRes` is `tateComplex.map` of the adjunction unit), else API lemma; write
+  `dashboard/definitions/<def>.json`.  Note `seamcheck` on this module takes > 10 minutes: run it
+  in the background (`nohup … &`) and poll.
+notes: |
+  Filed 2026-09-30 by port-profinitecohomology-l01-6-1 (review round 1, items 5 and 7).
+  Nothing else covers these: port-foundations-tag-pass-2-1 is complete without a TateChangeOfGroup
+  seam item (`grep -l TateChangeOfGroup tasks/*.yaml`).

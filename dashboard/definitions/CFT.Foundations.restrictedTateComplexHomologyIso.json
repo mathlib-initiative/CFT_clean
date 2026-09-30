@@ -11,5 +11,5 @@
  "reason": "Transparent wrapper: a plain alias, `tateCohomologyCoindIso (Rep.res H.subtype A) n`. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean.",
  "task": "port-profinitecohomology-l01-6-1",
  "date": "2026-09-30",
- "wrapper": "a plain alias, `tateCohomologyCoindIso (Rep"
+ "wrapper": "a plain alias: `restrictedTateComplexHomologyIso A H n := tateCohomologyCoindIso (Rep.res H.subtype A) n`; no data of its own."
 }

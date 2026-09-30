@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.crossConnectFL",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] crossConnectFL` as a separate attribute command at its definition site (CFT/Foundations/CompleteStandardHomCrossConnectData.lean); transparent wrapper: the `ConnectData.restrictionGEIso` conjugate of the restriction of the known map `crossConnectCochainMap` (the positive-half twin of `crossConnectFK`).",
+   "outcome": "applied and kept (task port-foundations-p15-seamtags); the seam is gone and the full build stays green.",
+   "evidence": "landed in this task's worktree: full `lake build` green after the tag (`Build completed successfully (3552 jobs)`, .lake/worker-build.log), and the tagged definition no longer appears in any `needs` set of the re-measured modules (.lake/seams-tags2.json). The round-2/round-3 blocker (rule 1: the defining module's pre-existing file-level `attribute [local instance] Fintype.ofFinite`) does not in fact bite: `scripts/port_gate_check.py global-options` charges only file-level lines this PR *adds* — a line already present at the merge base is reported as `inherited` (port_gate_check.py:100-109, the 2026-09-30 amendment to rule 1 that exists exactly so that touching a landed Foundations module to tag a wrapper need not clear its inherited lines first). Verified by running the full gate in this worktree."
+  }
+ ],
+ "reason": "transparent wrapper (the `ConnectData.restrictionGEIso` conjugate of the restriction of the known map `crossConnectCochainMap` (the positive-half twin of `crossConnectFK`)), tagged `implicit_reducible` in its defining module CFT/Foundations/CompleteStandardHomCrossConnectData.lean.",
+ "task": "port-foundations-p15-seamtags",
+ "date": "2026-10-02"
+}

@@ -63,6 +63,13 @@ noncomputable def csHomConnectData (M : Rep k Γ) :
   comp_d₀ := (completeStandardHomComplex M).d_comp_d (Int.negSucc 1) (Int.negSucc 0) 0
   d₀_comp := (completeStandardHomComplex M).d_comp_d (Int.negSucc 0) 0 1
 
+-- PORT_STANDARD.md §3 rule 2 / §5 (task port-foundations-p15-seamtags): transparent wrapper — a
+-- `ConnectData` structure literal whose three fields are the known differential/`d_comp_d` data of
+-- `completeStandardHomComplex` (itself already `implicit_reducible`).  Written as a separate
+-- `attribute` command rather than `@[...]` on the declaration, because `sig_set` in
+-- scripts/port_gate_check.py folds an attribute prefix into the signature string (rule 5).
+attribute [implicit_reducible] csHomConnectData
+
 /-- **Reshape iso identifying the packaged complex with `completeStandardHomComplex`.**
 Degreewise the objects agree definitionally (`completeStandardComplex.X_ofNat`/
 `X_negSucc` transported through `linearYonedaObj`), and the differentials agree
@@ -82,6 +89,11 @@ noncomputable def csHomComplexIso (M : Rep k Γ) :
       | (n : ℕ) => simp only [Iso.refl_hom]; rfl
       | Int.negSucc 0 => simp only [Iso.refl_hom]; rfl
       | Int.negSucc (n + 1) => simp only [Iso.refl_hom]; rfl)
+
+-- PORT_STANDARD.md §3 rule 2 / §5: transparent wrapper — an `isoOfComponents` relabel whose
+-- components are all `Iso.refl` (the objects agree definitionally); only the commutation proof is
+-- content, and proofs are irrelevant for defeq.
+attribute [implicit_reducible] csHomComplexIso
 
 /-- **`tateComplexStandardHomIso` as a `ConnectData.map`.**  Composed with the
 reshape iso `(csHomComplexIso M).symm`, the full Tate/complete-standard chain

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] completeStandardRestrictedPosResolution` at its definition site (CFT/Foundations/HomologyRestrictionShapiroStandardResolution.lean:81-83, namespace CFT.ProfiniteCohomology); transparent wrapper: the one-application functor image `(Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.standardResolution k G)`.",
+   "outcome": "applied and kept; full `lake build` green (3552 jobs, .lake/worker-build2.log).",
+   "evidence": "Same row as `completeStandardHomComplexIsoGroupHomology`: a member of the non-minimised `.default` over-approximation of the intertwiner residual's load-bearing set (.lake/seams-tags2.json, `captured: false`).  The tag settles it without needing the row to minimise."
+  }
+ ],
+ "reason": "transparent wrapper (functor image of a known projective resolution), tagged in its defining module.",
+ "task": "port-foundations-p15-seamtags",
+ "date": "2026-10-02"
+}

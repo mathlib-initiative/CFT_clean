@@ -169,6 +169,9 @@ noncomputable def negDiff (i : ℕ) : negTerm k G i ⟶ negTerm k G (i + 1) :=
         refine LinearMap.ext fun x => ?_
         exact negD_comm i g x }
 
+-- Transparent wrapper (`Rep.ofHom` of the known linear map `negD i`).
+attribute [implicit_reducible] negDiff
+
 @[simp]
 theorem negDiff_hom_apply (i : ℕ) (x : MonoidAlgebra k (Fin i → G)) :
     (negDiff (k := k) (G := G) i).hom x = negD i x := rfl

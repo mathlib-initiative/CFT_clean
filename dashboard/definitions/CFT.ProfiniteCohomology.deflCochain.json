@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.deflCochain",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] deflCochain` in its defining module CFT/ProfiniteCohomology/Deflation.lean, together with the tags of `truncHomTermIso`, `negDiff`, `truncHomComplexIso`",
+   "outcome": "verified to work: with the tag in Deflation.lean the full `lake build` was green (3669 jobs) and BOTH declared seams of HomologyDualityChainIso disappeared — `truncHomTermIso_comm` and `deflShifted_f_eq` compile with their `set_option backward.isDefEq.respectTransparency.types false in` markers deleted. The tag was nevertheless reverted in the first session: `Deflation.lean` is a module this repository already had and it then carried two *pre-existing* file-level `attribute [local instance] Fintype.ofFinite` lines (75, 1850), which PORT_STANDARD.md §3 rule 1 charges to every PR that touches the file — the port gate failed exactly there. Verdict was `deferred` to task port-profinitecohomology-l02-3-1.",
+   "evidence": ".lake/gate1.log (session 1): `PORT GATE FAIL: file-level options/attributes (rule 1): CFT/ProfiniteCohomology/Deflation.lean:75 …:1850`; .lake/w21.log: full build green with the tags in place."
+  },
+  {
+   "fix": "`@[implicit_reducible]` landed on the def in CFT/ProfiniteCohomology/Deflation.lean (revision session, after merging port/cft, which had already done that file's rule-1 cleanup and tagged `truncHomTerm` in task port-profinitecohomology-contcochain-api-2-1).",
+   "outcome": "green: `lake build CFT.ProfiniteCohomology.HomologyDualityChainIso` (2605 jobs) with BOTH `set_option backward.isDefEq.respectTransparency.types false in` markers and both dashboard/annotations.json entries of HomologyDualityChainIso deleted; full `lake build` green; seamcheck of HomologyDualityChainIso reports no `ours` seam.",
+   "evidence": ".lake/w35-b2.log (module build), .lake/w35-build*.log (full build), .lake/w35-seams.json (seamcheck)."
+  }
+ ],
+ "reason": "Transparent wrapper — `ChainComplex.ofHom` of the known degreewise maps `ModuleCat.ofHom (deflHomDeg A U (i+2))`, no data of its own; consumers that evaluate the deflation cochain degreewise must see through it, so no API lemma can hide it. Verdict `tagged`: the tag is in the defining module and the full build is green.",
+ "task": "port-profinitecohomology-l02-3",
+ "date": "2026-10-01"
+}

@@ -121,10 +121,7 @@ noncomputable def restrictedTateComplex (A : Rep k G) (H : Subgroup G) :
     CochainComplex (ModuleCat k) ℤ :=
   tateComplex (Rep.coind H.subtype (Rep.res H.subtype A))
 
--- PORT (PORT_STANDARD.md §3 rule 3 / §5, tasks/port-profinitecohomology-l01-6-1): transparent
--- wrapper — a plain alias for `tateComplex (coind H.subtype (res H.subtype A))`, so consumers
--- may see through it at `.implicit` transparency instead of declaring a seam.  The `attribute`
--- form (not `@[…]`) keeps the declaration's signature byte-identical for `sigdiff`.
+-- Transparent wrapper: `tateComplex` applied to the known coinduced representation.
 attribute [implicit_reducible] restrictedTateComplex
 
 /-- The chain-level **restriction** `res^G_H : Hom_G(X_•(G), A) → Hom_H(X_•(G), A)`:
@@ -246,15 +243,17 @@ lemma coindResTrace_hom_toLinearMap (A : Rep k G) (H : Subgroup G) :
   rfl
 
 /-- The value of the coset-sum trace `coindResTrace` on an element of the coinduced module:
-`f ↦ Σ_{c ∈ H\G} c̄⁻¹ · f(c̄)`.  Companion to `coindResTrace_hom_toLinearMap`; together they are
-the API that replaces unfolding the definition. -/
+`f ↦ Σ_{c ∈ H\G} c̄⁻¹ · f(c̄)`, stated for the `IntertwiningMap` coercion
+`(coindResTrace A H).hom v` that consumers meet.  Companion to `coindResTrace_hom_toLinearMap`;
+together they are the API that replaces unfolding the definition. -/
 lemma coindResTrace_hom_apply (A : Rep k G) (H : Subgroup G)
     (v : (((Rep.res H.subtype A).ρ).coindV H.subtype)) :
     letI : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
-    (coindResTrace A H).hom.toLinearMap v
+    (coindResTrace A H).hom v
       = ∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹ (v.1 q.out) := by
-  show (coindResTrace A H).hom.toLinearMap v = _
-  rw [coindResTrace_hom_toLinearMap, LinearMap.sum_apply]
+  show (coindResTrace A H).hom v = _
+  rw [← Representation.IntertwiningMap.toLinearMap_apply, coindResTrace_hom_toLinearMap,
+    LinearMap.sum_apply]
   simp
 
 /-- The chain-level **corestriction** `cor^H_G = N_{G/H} : Hom_H(X_•(G), A) →
@@ -272,6 +271,15 @@ noncomputable def restrictedCor (A : Rep k G) (H : Subgroup G) :
 -- wrapper — the functor image `tateComplex.map` of one known map.
 attribute [implicit_reducible] restrictedCor
 
+/-- On Tate cohomology, the chain-level corestriction is the Tate-cohomology functor applied to
+the coset-sum trace: `H^n(restrictedCor A H) = Ĥⁿ(coindResTrace A H)`.  API lemma for
+`restrictedCor` (its definition read through Mathlib's `tateCohomologyFunctor`), so that consumers
+rewrite instead of restating the goal. -/
+lemma homologyMap_restrictedCor (A : Rep k G) (H : Subgroup G) (n : ℤ) :
+    HomologicalComplex.homologyMap (restrictedCor A H) n
+      = (_root_.tateCohomologyFunctor n).map (coindResTrace A H) :=
+  rfl
+
 /-- **Module-naturality of the coset-sum trace `coindResTrace`**
 (`foundations:tate-cor-res`, Prop. 1.20).  The finite-index trace
 `coindResTrace : Coind(Res A) ⟶ A` is a natural transformation `Coind ∘ Res ⟹ id`:
@@ -286,23 +294,15 @@ lemma coindResTrace_naturality {A B : Rep k G} (ψ : A ⟶ B) (H : Subgroup G) :
       = coindResTrace A H ≫ ψ := by
   classical
   let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
-  have htrace : ∀ (X : Rep k G) (v : (Rep.coind H.subtype (Rep.res H.subtype X)).V),
-      (coindResTrace X H).hom.toLinearMap v
-        = ∑ q : Quotient (QuotientGroup.rightRel H), X.ρ (q.out)⁻¹ (v.1 q.out) := by
-    intro X v
-    change (∑ q : Quotient (QuotientGroup.rightRel H),
-        X.ρ (q.out)⁻¹ ∘ₗ LinearMap.proj (R := k) q.out ∘ₗ
-          (((Rep.res H.subtype X).ρ).coindV H.subtype).subtype) v = _
-    rw [LinearMap.sum_apply]; rfl
   refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun w => ?_))
   change (coindResTrace B H).hom.toLinearMap
         (((Rep.coindFunctor k H.subtype).map ((Rep.resFunctor H.subtype).map ψ)).hom.toLinearMap w)
       = ψ.hom.toLinearMap ((coindResTrace A H).hom.toLinearMap w)
-  rw [htrace B, htrace A, map_sum]
+  simp only [Representation.IntertwiningMap.toLinearMap_apply]
+  rw [coindResTrace_hom_apply B, coindResTrace_hom_apply A, map_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
   have hcm : (((Rep.coindFunctor k H.subtype).map
-        ((Rep.resFunctor H.subtype).map ψ)).hom.toLinearMap w).1 q.out
-      = ψ.hom.toLinearMap (w.1 q.out) := rfl
+        (Rep.resMap H.subtype ψ)).hom w).1 q.out = ψ.hom (w.1 q.out) := rfl
   rw [hcm]
   exact (Rep.hom_comm_apply ψ (q.out)⁻¹ (w.1 q.out)).symm
 
@@ -1014,16 +1014,6 @@ lemma coindResTrace_comp_unit (A : Rep k G) (H : Subgroup G) :
   -- composition matches `coindResTrace`'s domain syntactically.
   set u : A ⟶ Rep.coind H.subtype (Rep.res H.subtype A) :=
     (Rep.resCoindAdjunction k H.subtype).unit.app A with hu
-  -- The underlying linear map of the trace on a coinduced element is the coset sum.
-  have htrace : ∀ w : (Rep.coind H.subtype (Rep.res H.subtype A)).V,
-      (coindResTrace A H).hom.toLinearMap w
-        = ∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹ (w.1 q.out) := by
-    intro w
-    change (∑ q : Quotient (QuotientGroup.rightRel H),
-        A.ρ (q.out)⁻¹ ∘ₗ LinearMap.proj (R := k) q.out ∘ₗ
-          (((Rep.res H.subtype A).ρ).coindV H.subtype).subtype) w = _
-    rw [LinearMap.sum_apply]
-    rfl
   refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun c => ?_))
   -- Left side: apply the composite to `c`.
   rw [Rep.hom_comp_toLinearMap]
@@ -1034,8 +1024,9 @@ lemma coindResTrace_comp_unit (A : Rep k G) (H : Subgroup G) :
     rw [hu, ← Adjunction.homEquiv_id]
     simp only [Adjunction.mkOfHomEquiv_homEquiv]
     rfl
-  rw [htrace]
+  -- The trace on a coinduced element is the coset sum (API lemma `coindResTrace_hom_apply`).
   simp only [Representation.IntertwiningMap.toLinearMap_apply]
+  rw [coindResTrace_hom_apply]
   -- Each coset term simplifies to `c`.
   have hterm : ∀ q : Quotient (QuotientGroup.rightRel H),
       A.ρ (q.out)⁻¹ ((u.hom c).1 q.out) = c := by
@@ -1374,11 +1365,12 @@ theorem tateδ_comp_tateCor {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
       comm₂₃ := (coindResTrace_naturality S.g H).symm }
   -- Square (1): naturality of `TateCohomology.δ` over `G` for the SES morphism `Gcor`.
   -- `homologyMap (restrictedCor X H) m = (tateCohomologyFunctor m).map (coindResTrace X H)`
-  -- (rfl, since `restrictedCor = tateComplex.map (coindResTrace)`).
+  -- (the API lemma `homologyMap_restrictedCor`).
   have hsquare1 :
       TateCohomology.δ hcoind n ≫ HomologicalComplex.homologyMap (restrictedCor S.X₁ H) (n + 1) =
-        HomologicalComplex.homologyMap (restrictedCor S.X₃ H) n ≫ TateCohomology.δ hS n :=
-    TateCohomology.δ_naturality hcoind hS Gcor n
+        HomologicalComplex.homologyMap (restrictedCor S.X₃ H) n ≫ TateCohomology.δ hS n := by
+    rw [homologyMap_restrictedCor, homologyMap_restrictedCor]
+    exact TateCohomology.δ_naturality hcoind hS Gcor n
   -- Square (a'): the resolution-independence iso commutes with `δ`, in `inv` form.
   -- Term-mode (defeq-tolerant, unlike `rw`'s motive check on the `up ℤ`/`down ℤ`
   -- homology shapes).  `ha : dG ≫ iA.hom = iC.hom ≫ dHc`.

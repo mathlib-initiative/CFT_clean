@@ -177,6 +177,12 @@ noncomputable def completeStdComparisonOpMapRev :
       (completeStandardResolution k ↥H).complex.op :=
   (HomologicalComplex.opFunctor (Rep k ↥H) (ComplexShape.down ℤ)).map (g (k := k) H).op
 
+-- PORT_STANDARD.md §3 rule 2 / §5 (task port-foundations-p15-seamtags): transparent wrapper — the
+-- functor image (`opFunctor.map`) of the known comparison chain map `g`, no data of its own.
+-- Written as a separate `attribute` command rather than `@[...]` on the declaration, because
+-- `sig_set` in scripts/port_gate_check.py folds an attribute prefix into the signature (rule 5).
+attribute [implicit_reducible] completeStdComparisonOpMapRev
+
 /-- **De-opacified homology handle for the forward comparison transport.**  The
 homology-functor image (in degree `n`) of the coefficient-functor image of
 `completeStdComparisonOpMap` equals the inverse of the abstract `homologyIsoOp`
@@ -229,6 +235,10 @@ noncomputable def resCompletionRcyInvG :=
   (NatIso.mapHomologicalComplex (resCoindYonedaIso C) (ComplexShape.down ℤ).symm).inv.app
     ((completeStandardResolution k G).complex.op)
 
+-- PORT_STANDARD.md §3 rule 2 / §5: transparent wrapper — the value at one object of the inverse of
+-- a known natural iso (`resCoindYonedaIso` transported by `mapHomologicalComplex`).
+attribute [implicit_reducible] resCompletionRcyInvG
+
 /-- **The cross-resolution coind Hom-duality bridge chain map.**  The composite of the
 coind Hom-duality transport `resCompletionRcyInvG` (from the coind `Hom`-complex over
 `completeStandardResolution k G` to the `H`-Hom complex over
@@ -244,6 +254,10 @@ noncomputable def crossResolutionBridge :=
   resCompletionRcyInvG C
     ≫ (((linearYoneda k (Rep k ↥H)).obj C).mapHomologicalComplex (ComplexShape.down ℤ).symm).map
         (completeStdComparisonOpMapRev (k := k) (H := H))
+
+-- PORT_STANDARD.md §3 rule 2 / §5: transparent wrapper — the composite of the two known maps
+-- `resCompletionRcyInvG` and the coefficient-functor image of `completeStdComparisonOpMapRev`.
+attribute [implicit_reducible] crossResolutionBridge
 
 omit [DecidableEq G] in
 /-- **Homology-level `homologyMap_comp` split of the cross-resolution bridge.**  The

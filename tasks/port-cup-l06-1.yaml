@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l06-1
 title: "Port 1 Cup module(s), import level 6, slab 4: Diagonal"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l02-1, port-cup-l04-1, port-cup-l05-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,38 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 6).
+
+  2026-10-01 (worker session 1): CFT/Cup/Diagonal.lean ported, green, 0 warnings, GATE PASS.
+  - Rule 1: file-level `attribute [local instance] Fintype.ofFinite` -> named
+    `noncomputable local instance fintypeOfFiniteDiagonal` (DiagonalBasis idiom).
+  - Tagged `@[implicit_reducible]` (verdicts in dashboard/definitions/): `CFT.Cup.reindexDiag`
+    (eqToHom ≫ f ≫ eqToHom⊗eqToHom), `CFT.Cup.mixedPosIso` (DiagonalBasis; = termIso k H p),
+    `CFT.Foundations.completeStandardComplex.augmentation` (= completeAugmentation retyped;
+    sibling of the tagged coaugmentation). Full build green.
+  - `CFT.Cup.diagonalφ` (case split, not a wrapper): verdict api-lemma — the six branch lemmas
+    now use `rw [diagonalφ]` instead of `unfold diagonalφ`, which removed their seams.
+  - Declared: `diagonalφ_counit_hom_single` (annotation
+    CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::diagonalφ_counit_hom_single):
+    tactic-level markers on the two carrier-crossing rewrites; under them the source's two
+    `erw`s became `rw`. Two `erw` kept in `diagonalφ_aug` (`Rep.trivial k H k` vs `𝟙_`; `rw` fails).
+  - `d_comp_phiNonneg_termIso_inv_single` (50-line proof) golfed to 9 lines: after the tags
+    the `congrArg`/`map_smul` term ladder is a single `rw` chain.
+  - Warnings: dif_pos/dif_neg -> dite_eq_left/right, unused simp args dropped, `omit [Finite H]
+    [DecidableEq H] in` on 4 lemmas (+[Finite H] on 4 existing omits), `show` -> `change`,
+    trailing `rfl`s after now-closing `rw` removed; unused statement binder `hq` of
+    `reindexDiag_phiMinusPlus_comp_d_termIso_inv_single` referenced by `have _ := hq`
+    (renaming to `_hq` would change the statement text; `clear hq` does not satisfy the linter).
+  Lessons:
+  - Next time, replace `unfold f` by `rw [f]` in branch-reduction lemmas of a `by_cases`/`dite`
+    definition: `unfold` leaves a delta seam seamcheck charges to `f`, the equation lemma does not
+    (6 seams on `diagonalφ` gone, measured with seamcheck on CFT.Cup.Diagonal).
+  - Watch for a whole-theorem `set_option backward.isDefEq.respectTransparency false in`
+    breaking an otherwise-green proof (`LinearMap.rTensor_tmul` rewrite stopped matching);
+    the tactic-level `set_option … in` on the crossing step still counts as declared, and under
+    it `erw` often becomes `rw`.
+  - Watch for "Variable name `h` is not explicitly referenced" on a statement binder that a
+    caller passes positionally: `clear h` does not silence it, `have _ := h` does, without a
+    sigdiff-visible rename.
+  - Next time, re-try the "terms, never rw" ladders a BUMP-era proof uses to cross `termEntries`
+    once the `phi*`/`reindex*` wrappers are tagged: here a 40-line ladder collapsed to one `rw`.
+

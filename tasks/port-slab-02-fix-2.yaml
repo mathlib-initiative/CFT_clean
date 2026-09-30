@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-slab-02-fix-2
 title: "Slab 2 fix: verdicts for the `CFT.*` definitions named by the annotation of TateNegOneShapiroReadOff::readOffChainMap_negOne_eval (fNeg family, readOffChainMap)"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "The declared seam `CFT.ProfiniteCohomology.readOffChainMap_negOne_eval` is annotated `cause: construction` with an 11-definition non-minimised `needs` list (seamcheck NOT-CAPTURED, maxRecDepth); seven of those definitions have no verdict under dashboard/definitions/. The gate skips uncaptured rows, so it passed. Minimise the set, then give each remaining `CFT.*` definition a verdict."
@@ -28,3 +28,29 @@ description: |
 notes: |
   Filed 2026-09-30 by port-slab-02-finalize. No open task names readOffChainMap or the fNeg family
   (`grep -l "readOffChainMap\|fNegNegOne\|fNegMid" tasks/*.yaml`: only the complete port-profinitecohomology-l02-5).
+
+  ## Session 2026-10-01 (port-slab-02-fix-2) — done
+  Minimised: the stock seamcheck row is NOT-CAPTURED only because the `.default` re-check hits
+  maxRecDepth. Probe = seamcheck's LEAN_TEMPLATE with `set_option maxRecDepth 200000` and the row
+  loop filtered to the one declaration (`lake env lean .lake/scratch/probe.lean`, ~100 s): default-ok,
+  minimised set had four `CFT.*`: `CFT.Foundations.f`, `fNeg`, `fNegDown`,
+  `CFT.ProfiniteCohomology.readOffChainMap`, all via the `hmid := rfl` step. fNegMid, fNegMidMap,
+  fNegNegOne, shapiroCoeff, completeStandardComplex, completeStandardResolutionRestricted,
+  resCoindYonedaIso were never load-bearing (no verdict needed).
+  Fix: rfl-API lemma `readOffChainMap_f_negOne_apply` right after `readOffChainMap`; `hmid` uses it.
+  Re-probe: minimised set is Mathlib-only (28 constants; outside convention.json only
+  `HomologicalComplex.reshape`, `Representation.coind`). Annotation switched to `cause: upstream`
+  with that set. Verdicts `api-lemma` written for the four definitions.
+  Both markers stay load-bearing (measured by removing each): `respectTransparency.types false`
+  (`rw [ModuleCat.hom_comp]` motive fails on the `completeStandardHomComplex … X (-1)` carrier) and
+  `maxRecDepth 4000` (`hnat`: `Adjunction.homEquiv_naturality_left` vs `Rep.resCoindHomEquiv`).
+
+  Lessons:
+  - Next time a seamcheck row is NOT-CAPTURED with DEFAULT-FAIL "maximum recursion depth", do not
+    annotate the partial trace: re-run the template with a raised `maxRecDepth` filtered to the one
+    declaration — here the 11-name superset collapsed to 4 `CFT.*`, fixed by one rfl-API lemma.
+  - Tool gap: seamcheck's template sets `maxHeartbeats 0` but not `maxRecDepth`, so any proof that
+    itself needs `set_option maxRecDepth … in` is uncaptured and silently skipped by the gate.
+  - Next time a `have h : … := rfl` unfolds a composite chain map's component, lift it to an rfl-API
+    lemma next to the definition: it clears every definition in the chain (here f/fNeg/fNegDown too).
+

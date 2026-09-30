@@ -11,7 +11,8 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-09-30** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 2 re-measured
+Last updated: **2026-09-30** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 2 closed
+(§P2 final numbers; fix-4/-5 lessons in Part II §8, §20), slab 2 re-measured
 (§P2; the slab-2 fix lessons in Part II §8, §20), slab 2
 (§P2, §F31–§F32; sharpened Part I §6A.10, Part II §8, §10, §20, §21). Before that, day one
 of the `cft` → `CFT_clean` port, slab 1 (§P1): Part I §6A.10, Part II §20 (measuring seams), §21
@@ -871,7 +872,9 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   When a displayed pattern will not match, stop trying tactic variants after the first two and
   read `set_option pp.explicit true`. Most "identical" failures are one of three things:
   - Instance arguments. `Pi.module` against the `Rep`'s own module looked like a lost carrier
-    defeq during the bump.
+    defeq during the bump. A seam whose only `needs` takes `[Fintype G]` (`Rep.ofMulActionDualIso`)
+    is usually ambient `[Fintype G]` vs `Fintype.ofFinite`: rewrite or `subst` with `Subsingleton.elim`
+    over the two instances, no tag (`port-slab-02-fix-4`, `-fix-5` notes).
   - Objects that are defeq but not syntactic. `Functor.map_comp` needs all three objects to be
     literally `F.obj _`; one was stored as `(Rep.ihom trivial).obj A`, inherited from
     `Rep.unitIsoSelf`'s type.
@@ -2052,7 +2055,8 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     block, excluding docstring prose; a 3-line window without `re.M` saw it only under two-line
     docstrings, and three docstrings were shortened to fit (`port-foundations-p15-seamtags`).
   - `erw` and `change` do **not** declare a seam; counting them hid the `ihomPrecomp` seam §P1
-    found.
+    found. Any core `set_option … in` does (`maxRecDepth` too): compile without it first; 3 of 3
+    such markers re-tested in slab 2 were dead (`port-slab-02-fix-4`, `-fix-5`).
   - A `captured: false` row (minimisation failed; `needs` is the raw trace) is skipped by the
     gate but judged by the reviewer, so it needs verdicts and, if declared, an annotation. Do not
     annotate the raw trace. If the default re-check hit "maximum recursion depth", re-run the
@@ -4521,7 +4525,8 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   --jobs 10` over the 49 + `CompleteResolutionSeam`, 37 min; report §1, §4): 584 theorems;
   worker gate OK, but `PORT_GATE_BASE=57b9180c8` fails on two declared rows the worker base
   exempts as byte-identical to `port/cft`; 6 inherited rows newly `ours` (`fix-4`, `fix-5`).
-  **Next time**, run the slab-level seams check against `git merge-base main HEAD`.
+  **Next time**, run the slab-level seams check against `git merge-base main HEAD`. Final (session
+  3, same command, 37 min): 585 theorems, `hidden ours 0; declared ours 2` against both bases.
 - **Cost in sessions** (task notes): `port-classformations-l02-1-1` took five revisions for one
   tag (§F31); two chunks bounced on a missing `Lessons:` block, two on an out-of-enum
   `priority` (`low`, `normal`: §F25); a parent whose children had landed closed in one

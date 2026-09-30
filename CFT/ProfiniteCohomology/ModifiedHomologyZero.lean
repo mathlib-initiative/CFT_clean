@@ -125,6 +125,7 @@ degree-`(-1)` Tate cohomology of `foundations:tate-def`. Together with
 norm (`tateComplex_d_neg_one`) and whose incoming differential `d(-2) (-1)` is
 the chain boundary `d₁₀`; hence `Θ⁻¹ = ker(N_G)/im(d₁₀) = {}_{N_G}A / I_G A`. -/
 -- blueprint.tex profinite-cohom:homology-rk (Ĥ₀ ≅ Θ⁻¹)
+@[implicit_reducible]
 noncomputable def modifiedHomologyZeroIsoTateNegOne (A : Rep k G) :
     modifiedHomologyZero A ≅ (tateCohomologyFunctor (-1)).obj A :=
   modifiedHomologyZeroIsoNormShortComplexH A ≪≫

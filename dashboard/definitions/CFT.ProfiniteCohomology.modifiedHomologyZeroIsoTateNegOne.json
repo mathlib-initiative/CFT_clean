@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition in CFT/ProfiniteCohomology/ModifiedHomologyZero.lean (transparent wrapper: the iso composite `modifiedHomologyZeroIsoNormShortComplexH A ≪≫ (normShortComplex A).moduleCatHomologyIso.symm ≪≫ (homologyMapIso (tateComplexScNegOneIso A)).symm ≪≫ (homologyIsoSc' …).symm` of named isos; the neighbouring `modifiedHomologyZeroIsoNormShortComplexH` carries the same tag).",
+   "outcome": "WORKS: removed from the load-bearing set of `presentationBridgeAux` (CFT.Duality.PresentationBridgeNegOne); remaining needs are Mathlib-only. All direct importers (TateNegOneShapiro, TateNegOneNaturality, TateNegOneCounit, Deflation, CompleteResolutionTateBridgeNegOne, PresentationBridgeNegOne) rebuild green, and the full build is green.",
+   "evidence": "seamcheck CFT.Duality.PresentationBridgeNegOne before (.lake/seams.json): presentationBridgeAux needs [..., CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne]; after (.lake/seams3.json): no CFT.* in needs. `lake build` of the six importers: `Build completed successfully`."
+  }
+ ],
+ "reason": "Transparent wrapper (a composite of named isos), tagged in its defining module (PORT_STANDARD rule 3).",
+ "wrapper": "iso composite `≪≫` of four named isos",
+ "task": "port-duality-l06-1",
+ "date": "2026-10-01"
+}

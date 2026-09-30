@@ -657,7 +657,7 @@ theorem diagonalφ_neg_seam_matching (p q : ℤ) (hp : p ≤ -2) (hqb : q = -1)
         Representation.IntertwiningMap.comp_apply, eqToIso.inv,
         eqToHom_ofMulAction_single_smul]
       · -- The tuple is typed `Fin ((-p-1).toNat + 1) → H` while the lemma expects
-        -- `Fin (termEntries _) → H`; `sweep_erw.py` (2026-10) showed the outer rewrite fires as
+        -- `Fin (termEntries _) → H`; `sweep_erw.py` (2026-09-30) showed the outer rewrite fires as
         -- `rw`, the inner one still needs `erw` (plain `rw` fails to find the pattern).
         rw [eqToHom_termIso_inv_single' (k := k) (H := H)]
         · erw [eqToHom_termIso_inv_single' (k := k) (H := H)]

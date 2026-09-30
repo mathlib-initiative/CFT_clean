@@ -4867,6 +4867,23 @@
   "task": "port-cup-l03-1",
   "date": "2026-10-01"
  },
+ "CFT.Cup.TateNegChainRepr::backward.isDefEq.respectTransparency=false::negTateCyclesIso_inv_iCycles": {
+  "cause": "upstream",
+  "needs": [
+   "Eq.mpr",
+   "ComplexShape.embeddingUpIntLE",
+   "CategoryTheory.eqToHom",
+   "CategoryTheory.eqToIso",
+   "ComplexShape.Embedding.mk'",
+   "HomologicalComplex.restriction",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "HomologicalComplex.restrictionXIso"
+  ],
+  "note": "Marker inherited from port-source. Only Mathlib definitions are load-bearing (seamcheck .lake/seams2.json, task port-cup-l09-2): after `restrictionCyclesIso_hom_iCycles` / `cyclesMap_i_assoc` / `restrictionLEIso_inv_f` / `restrictionXIso` the goal is `iCycles ≫ eqToHom _ ≫ eqToHom _ = groupHomology.iCycles A n`, and the two `eqToHom`s compose only across `(tateComplexConnectData A).cochainComplex.X (Int.negSucc n)` vs `↧((Fin n → G) →₀ A)`, i.e. through Mathlib's `CochainComplex.ConnectData.X` carrier. Removal TRIED: without the marker `eqToHom_trans` does not fire (`unsolved goals ⊢ iCycles … ≫ eqToHom ⋯ ≫ eqToHom ⋯ = groupHomology.iCycles A n`) and a trailing `simp` makes no progress (`The target expression is not type-correct under the implicit transparency level`).",
+  "task": "port-cup-l09-2",
+  "date": "2026-10-01"
+ },
  "CFT.ProfiniteCohomology.ContinuousCohomologyTransportInf::upstream::continuousInf_comp_continuousCohomologyTransport": {
   "cause": "upstream",
   "needs": [

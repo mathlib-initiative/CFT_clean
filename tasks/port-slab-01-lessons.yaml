@@ -89,30 +89,30 @@ notes: |
   Filed 2026-09-30 09:45 by the operator on Edison's request. Runs concurrently with slab-2 chunks; the slab-2
   finalize depends on this task so TechDebt.md has one writer at a time.
 
-  2026-09-30 (worker, worktree_000070) - DONE. Only TechDebt.md and this file edited. Added:
+  2026-09-30 (worker, worktree_000070) - DONE. Only TechDebt.md and this file edited.
+  Revision 1 (reviewer, criterion 7b: 462 added lines against a 250 budget, repeats): cut to 250 added lines
+  (`git diff port/cft...HEAD --numstat -- TechDebt.md`) by merging repeats, not deleting facts. Final sections:
   * Header "Last updated" -> 2026-09-30, listing this pass.
-  * Part I §6A.10 "Running a swarm against one integration branch": one writer per shared file (verdict file per
-    definition, TechDebt single writer = slab finalize, grep before filing a twin), union merge drivers, no commit to
-    the entrypoint mid-batch (safe-commit-port.sh), gate runs every post-merge check first (task schema), a check that
-    did not finish fails, judge a PR on what it adds (merge-base spec, shrink-only baselines), per-definition attempt
-    budget instead of count caps, park human decisions explicitly, no backgrounded process holding stdout, provider
-    403 storm, pricing roles/model (Opus 5.5 repricing), critical-path estimate.
-  * Part II §8: one sharpened sentence in the "Fix" bullet (local tags do not satisfy the seam gate) and a new bullet
-    "Which definitions may be tagged: the wrapper licence after slab 1" (wrapper vs choice/recursor/`by classical`
-    definitions, the characterisation-lemma cure, where a tag can live, tag families, verify load-bearing then sweep
-    freed markers, spell it on the declaration, statement-level seams).
-  * Part II §20 "Seams: measuring what a proof unfolds" (method, oracles that do not work, tool gotchas incl. run_cmd
-    stream isolation / tryCatchRuntimeEx / MessageData wrapping / isProp throw / _eq_ filter / marker attachment /
-    erw-change, buckets, the tagging cover 173 of 632, elaboration-vs-term markers, inherited baseline, fast probe loop).
-  * Part II §21 "Porting against an upstreamed API" (retirement map and its traps, what it cannot carry, the TopRep
-    ruling mechanism, spike-before-estimate, reshape traps, merge-base spec, omit-in disclosure, Fintype.ofFinite
-    rule-1 idioms, aggregator levelling).
-  * Part III §E failures F24-F30 (NOT F23..: F23 "§F5 again, through a pipe" already existed): merge-race economics,
-    task-schema bounces, silent seamcheck pass, commit mid-batch, tool-timeout hang, human-only task dispatched,
-    plus F30 the gate that charged a PR for the file's history (the revert-verified-tags episodes). Each ends in a
-    rule pointing at Part I §6A.10.
-  * Part III new section "## P. The cft -> CFT_clean port (2026-09-29 ->)" with "### P1. Slab 1 - 63 modules, hidden
-    ours 0 (2026-09-30)" (scope, result, ledger, cost, the finalize's one Lean change, pointers).
+  * Part I §6A.2 (sharpened in place): one writer per shared file (file per record, TechDebt via the slab finalize,
+    grep before filing a twin task).
+  * Part I §6A.6 (sharpened in place): a `( ... ) &` holding stdout defeats the tool timeout; `setsid nohup`.
+  * Part I §6A.10 (~21 lines, new rules only, each pointing to its failure): union merge drivers, no commits mid-batch,
+    gate runs post-merge checks first, unfinished check fails, judge a PR on what it adds (-> §F30), per-definition
+    attempt budget, park human decisions, price roles (figures in §P1), critical path. The 403-storm bullet was
+    dropped (no action to take).
+  * Part II §8: a one-line cross-reference in "Fix" and the bullet "Which definitions may be tagged: the wrapper
+    licence after slab 1" (wrapper / non-wrapper lists as one sentence each, characterisation-lemma cure, "Where a
+    tag can live" = the single statement that local tags do not reach the gate, tag families, load-bearing check,
+    spelling and statement-level seams).
+  * Part II §20 "Seams: measuring what a proof unfolds": method, oracles (local tag -> §8), tool gotchas (the single
+    home of the run_cmd / $SEAMCHECK_ROWS / SEAMCHECK-DONE mechanism), buckets, tagging cover, elaboration vs term,
+    inherited baseline (-> §F30), fast probe loop.
+  * Part II §21 "Porting against an upstreamed API": map and traps, what it cannot carry, the TopRep ruling, spike,
+    reshape traps, merge-base spec (-> §F30) and omit-in disclosure in one bullet, Fintype.ofFinite idioms, levelling.
+  * Part III §E failures F24-F30 (F23 already existed). F26-F28 are 3-4 lines pointing at their rule; F30 holds the
+    full merge-base / judge-what-the-PR-adds story.
+  * Part III "## P. The cft -> CFT_clean port" with "### P1. Slab 1": scope and result, cost (the only home of the
+    spend figures, incl. cache share and Opus 5.5 repricing), the finalize's one Lean change, honest ledger.
   Facts not verifiable in git (spend, bounce counts, 403 storm, tool-timeout hang, commit-mid-batch, repricing,
   scheduling estimate) are cited as "operator log 2026-09-30"; git-verifiable ones cite the commit.
 
@@ -125,3 +125,6 @@ notes: |
   * Next time, check each operator-supplied fact against `git log --all --grep=<keyword>` before writing it: for
     the parking failure git supplied the task ids, the dropped-cycle commit (`89e3cb41e`) and the unparking commit,
     which turned a generic anecdote into an actionable rule (F29).
+  * Next time, budget TechDebt.md lines before drafting: write each fact once where it belongs (rule in Part I,
+    mechanism in Part II, incident in Part III) and cross-reference; the first draft stated four rules three or four
+    times each and needed a full revision to fit 250 lines.

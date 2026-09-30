@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.homogeneousInvariants",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "membership lemma `mem_homogeneousInvariants … := Iff.rfl`, used in `homogeneousInvariants_partialProd_succAbove_zero` instead of applying `G.2` directly",
+   "outcome": "seam removed (needs [homogeneousInvariants, Fin.tail] → [Fin.tail])",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.DiscreteContinuousComparison CFT.ProfiniteCohomology.TopologicalModels (task port-profinitecohomology-l01-2-1)"
+  }
+ ],
+ "reason": "A `Submodule` given by a carrier literal: its own membership predicate; the cure is the `Iff.rfl` membership lemma.",
+ "task": "port-profinitecohomology-l01-2-1",
+ "date": "2026-09-30"
+}

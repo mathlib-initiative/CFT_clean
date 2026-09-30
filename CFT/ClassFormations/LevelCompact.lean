@@ -69,6 +69,12 @@ theorem mem_invSub {A : Rep k G} {U : OpenSubgroup G} {a : A} :
 `V ⊆ σ U σ⁻¹`, i.e. `σ⁻¹ v σ ∈ U` for all `v ∈ V`. It restricts the linear
 endomorphism `A.ρ σ` of `C` to a map of fixed submodules. -/
 -- blueprint.tex cf:level-compact (the maps `σ : C^U → C^V`, `a ↦ σ a`)
+--
+-- A transparent wrapper: this is `(A.ρ σ).restrict _` (Mathlib's `LinearMap.restrict`) spelled
+-- out as a literal, because the `restrict` spelling makes the definition noncomputable (it
+-- depends on `invSub`). Tagged so consumers need no defeq marker to see through it
+-- (port standard rule 2).
+@[implicit_reducible]
 def sigmaMap (A : Rep k G) {U V : OpenSubgroup G} (σ : G)
     (hσ : ∀ v : G, v ∈ V → σ⁻¹ * v * σ ∈ U) :
     invSub A U →ₗ[k] invSub A V where

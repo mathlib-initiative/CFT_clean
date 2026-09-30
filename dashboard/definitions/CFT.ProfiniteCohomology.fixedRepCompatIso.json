@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.fixedRepCompatIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma(s) and repointed proof",
+   "outcome": "seam removed",
+   "evidence": "lake build CFT.ProfiniteCohomology.QuotientRelabel CFT.ProfiniteCohomology.DeflationHomologyRelabel → green; seamcheck: deflationHomology_compatiblePair_naturality `ours` = [] (was fixedRepCompatIso, fixedRepCompatLinearEquiv)"
+  }
+ ],
+ "reason": "`Rep.mkIso` of a `Representation.Equiv.mk` with an intertwining proof — a construction, not a wrapper. It already had `fixedRepCompatIso_hom_apply_coe`; added its `.inv` twin `fixedRepCompatIso_inv_apply_coe` (rfl) in QuotientRelabel.lean and repointed `deflationHomology_compatiblePair_naturality`: `simp only [Rep.hom_comp, …, Rep.resMap_hom_toLinearMap]; rw [fixedRepCompatIso_inv_apply_coe]` before the remaining `change`, which now unfolds only Mathlib constants.",
+ "task": "port-profinitecohomology-l02-2",
+ "date": "2026-10-02"
+}

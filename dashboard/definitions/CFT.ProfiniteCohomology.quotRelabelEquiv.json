@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.quotRelabelEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed",
+   "evidence": "lake build CFT.ProfiniteCohomology.QuotientRelabel CFT.ProfiniteCohomology.DeflationHomologyRelabel → green; seamcheck: deflationHomology_compatiblePair_naturality no longer needs it"
+  }
+ ],
+ "reason": "Transparent wrapper: `QuotientGroup.congr … e …` — a relabel of a Mathlib equivalence, a wrapper.",
+ "task": "port-profinitecohomology-l02-2",
+ "date": "2026-10-02"
+}

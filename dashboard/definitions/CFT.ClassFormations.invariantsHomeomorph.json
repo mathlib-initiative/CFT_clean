@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.invariantsHomeomorph",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (in its defining module)",
+   "outcome": "seam removed: seamcheck reports hidden `ours` = 0 on the consuming modules and the full build stays green",
+   "evidence": "CFT/ClassFormations/InvariantsCompact.lean; scripts/port-gate.sh GATE PASS (hidden ours 0, declared ours 0)"
+  }
+ ],
+ "reason": "Transparent wrapper: `(invariantsEquivTop A).toEquiv.toHomeomorphOfIsInducing ⟨rfl⟩`.",
+ "task": "port-classformations-l03-1",
+ "date": "2026-10-01"
+}

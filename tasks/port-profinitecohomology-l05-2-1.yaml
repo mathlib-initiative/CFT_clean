@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l05-2-1
 title: "Measure and attempt the unmeasured seams of Tate / TateDeltaDeflationNegOne"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l05-2]
 summary: >
@@ -35,3 +35,37 @@ description: |
      tateδ_comp_deflationTateZero_eq` in dashboard/annotations.json with the measured `needs`.
 notes: |
   Filed 2026-09-30 by port-profinitecohomology-l05-2.
+  2026-09-30 (worker, session 1): done.
+  - Measurement: seamcheck.py has no heartbeat option; a local variant at 4000000 heartbeats still had
+    not finished the `.default` re-check of the first theorem after 8 min. Measured instead with the new
+    dashboard/tools/seam_allow_probe.py (strict `.implicit` re-check with a candidate allow-set, then
+    leave-one-out): tateδ_comp_deflationTateZero_eq -> [Rep.quotientToInvariantsFunctor] (upstream only);
+    tateProfiniteTransition_comp -> [CFT.ProfiniteCohomology.deflationTransportIso];
+    _self_zero / _self_negOne: the 8 partial-capture candidates were not enough (the `hid` step
+    `ext x; rfl` / `change` unfolds them together with Mathlib structure).
+  - Fixes: deflationTransportIso tagged @[implicit_reducible] in Deflation.lean (a relabel of
+    tateCohomologyIsoOfCompatiblePair); `hid` in _self_zero/_self_negOne repointed to the rfl API
+    lemmas compatibleInvariantsMap_coe / compatibleNormKerMap_coe / coeffNormNormKer_coe /
+    infTransCoeffIso_hom_hom_apply_coe (verdicts `api-lemma`). seamcheck (--cache none) now reports all
+    three Tate theorems OK; Tate's remaining fails are Mathlib-only.
+  - tateδ_comp_deflationTateZero_eq: annotation re-classified `construction` -> `upstream`
+    (needs [Rep.quotientToInvariantsFunctor]); the marker stays (without it `rw` fails at `h1`:
+    "did not find (?f ≫ ?g) ≫ ?h"). kernelBridgeNegOne, tateZeroCokernelIso,
+    tateCohomologyNegOneIsoKerNorm are NOT load-bearing: no verdict needed. The official seamcheck still
+    reports it captured=false (DEFAULT-FAIL), so the gate still skips it.
+  - Extractions: (a) RestrictionLimit.conjCosetPerm (+ rfl lemma conjCosetPerm_mk), the conjugation
+    permutation of `W ⧸ H.subgroupOf W`, used by coeffTraceRes; (b) Tate.ofHom_mapQ_comp_ofHom_mapQ_eq_id,
+    the `hmapQ` step shared by _self_zero/_self_negOne. No single transport lemma covers all three
+    `_self_*` clauses: the conjugation bridges live on different presentations and _self_neg goes
+    through homology (its trivial-layer identity is already deflationHomology_quotOfQuot_self_transport).
+  Lessons:
+  - Next time seamcheck reports DEFAULT-FAIL/captured=false, do not raise heartbeats (4M ran > 8 min
+    without finishing one theorem): run dashboard/tools/seam_allow_probe.py with the partial capture's
+    CFT names as candidates; it answers in about a second and minimises.
+  - Next time a partial capture lists many CFT defs, expect most not to be load-bearing: here 11 names
+    shrank to one tag (deflationTransportIso) plus existing `_coe` rfl lemmas at two `hid` steps.
+  - Next time a proof ends `ext x; rfl` / `change …` on a `codRestrict`-built map, look for its `_coe`
+    rfl lemma and `rw` with it (the `set … with hφ` equation must be rewritten first so the lemma's LHS
+    matches).
+  - Next time you `pkill -f <pattern>` from the bash tool, the pattern matches the tool's own shell
+    command line and kills it (exit -15); kill by PID from `ps` instead.

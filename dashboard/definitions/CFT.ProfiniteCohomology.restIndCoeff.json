@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.restIndCoeff",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `restIndCoeff` (CFT/ProfiniteCohomology/ContinuousInducedRestrictionModule.lean) plus the rfl API lemma `restIndCoeffRepr_apply` for its action, used by `isDiscrete_restIndCoeff` via `rw [← restIndCoeffRepr_apply]` instead of unfolding",
+   "outcome": "seam removed: `isDiscrete_restIndCoeff` needs only `Set.range` (convention)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInducedRestrictionModule before (.lake/seams.json: needs restIndCoeff, Set.range, restIndCoeffRepr) / after (.lake/seams2.json: needs Set.range); module builds warning-free"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.of (restIndCoeffRepr A H)` with the discrete topology on `A` installed by `letI`; the tag exposes the carrier `C(G ⧸ H, A)` and the action.",
+ "task": "port-profinitecohomology-l03-1",
+ "date": "2026-10-02"
+}

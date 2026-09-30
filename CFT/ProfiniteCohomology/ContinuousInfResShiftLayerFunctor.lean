@@ -188,8 +188,9 @@ theorem layerInfResShiftInflMap_comp {W V' V : Subgroup G} [W.Normal] [V'.Normal
   rw [layerInfResShiftInflMap, layerInfResShiftInflMap, layerInfResShiftInflMap]
   refine hcomp.symm.trans ?_
   refine groupCohomology.map_congr hf ?_ n
-  ext x
-  exact LinearMap.congr_fun (layerInfResSESbX2RawFull_comp A h₁ h₂) x
+  rw [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap,
+    layerInfResShiftCoeffIncl_hom_toLinearMap, layerInfResShiftCoeffIncl_hom_toLinearMap,
+    layerInfResShiftCoeffIncl_hom_toLinearMap, layerInfResSESbX2RawFull_comp A h₁ h₂]
 
 /-! ## The finite-shift layer cohomology functor over `LayerInfResIndexCat U` -/
 

@@ -100,6 +100,15 @@ noncomputable def restIndCoeffRepr (A : Rep k G) (H : Subgroup G)
     rw [Subgroup.coe_mul, map_mul]
     rfl
 
+omit [CompactSpace G] in
+/-- The value of the pointwise action `restIndCoeffRepr` (API lemma: consumers rewrite with it
+instead of unfolding `restIndCoeffRepr`). -/
+theorem restIndCoeffRepr_apply (A : Rep k G) (H : Subgroup G)
+    [TopologicalSpace A] [DiscreteTopology A] [IsTopologicalAddGroup A]
+    [ContinuousConstSMul k A] (h : H) (f : C(G ⧸ H, A)) (q : G ⧸ H) :
+    restIndCoeffRepr A H h f q = A.ρ (h : G) (f q) :=
+  rfl
+
 /-- **The discrete `H`-module `B_H = C(G ⧸ H, A)`** (blueprint `foundations:ind`,
 stability clause of `foundations:ind-acyclic`): for a profinite group `G`, a
 discrete `G`-module `A` and a (closed) subgroup `H`, the `k`-module `C(G ⧸ H, A)`
@@ -108,8 +117,13 @@ pointwise action `(h · f)(q) = A.ρ (h : G) (f q)`.
 
 This is the coefficient module for which `Rep.res H.subtype (contInd A) ≅
 contInd (restIndCoeff A H)` (assembled in `-4-2-1-3`); see the orientation note in
-the module header for why the action is exactly this pointwise one. -/
+the module header for why the action is exactly this pointwise one.
+
+`@[implicit_reducible]`: a transparent wrapper — `Rep.of (restIndCoeffRepr A H)` with the
+discrete topology on `A` installed by `letI`, so consumers see the carrier `C(G ⧸ H, A)` and the
+action `restIndCoeffRepr A H` without a transparency seam. -/
 -- blueprint.tex foundations:ind-acyclic (restriction-stability coefficient module `B_H`)
+@[implicit_reducible]
 noncomputable def restIndCoeff (A : Rep k G) (H : Subgroup G) : Rep k H :=
   letI : TopologicalSpace A := ⊥
   haveI : DiscreteTopology A := ⟨rfl⟩
@@ -154,11 +168,14 @@ theorem isDiscrete_restIndCoeff {A : Rep k G} (hA : IsDiscrete A) (H : Subgroup 
     constructor
     · intro hh a ha
       obtain ⟨q, rfl⟩ := ha
+      rw [← restIndCoeffRepr_apply]
       exact ContinuousMap.congr_fun hh q
     · intro hh
       apply ContinuousMap.ext
       intro q
-      exact hh (fc q) ⟨q, rfl⟩
+      have hq := hh (fc q) ⟨q, rfl⟩
+      rw [← restIndCoeffRepr_apply] at hq
+      exact hq
   change IsOpen {h : H | (restIndCoeff A H).ρ h f = f}
   rw [hset]
   refine hfin.isOpen_biInter (fun a _ => ?_)

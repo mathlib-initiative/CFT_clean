@@ -109,6 +109,14 @@ This mirrors `CFT.Foundations.isInduced_quotientToInvariants_ind` for the full
 function space, the extra ingredient being continuity of the comparison map
 (`isLocallyConstant_rho_quot`). -/
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10, quotient clause; continuous model)
+-- Length (≈ 95 lines): necessary — it builds an explicit linear equivalence and discharges five
+-- independent obligations (continuity + `V`-invariance of the image, additivity/linearity,
+-- injectivity, surjectivity with the `liftOn'` well-definedness, `G ⧸ V`-equivariance), each a
+-- short coset computation. Extraction: the natural lemma, `toMap` as a standalone def, would have
+-- to carry the discrete topology on `A` (installed by `letI`, `A` has no ambient topology) in its
+-- statement, so it is kept local; the coset identities use Mathlib (`QuotientGroup.mk_mul`,
+-- `QuotientGroup.eq_one_iff`). Strategy: the direct `Map(G⧸V, A) ≅ C(G, A)^V` comparison of the
+-- blueprint, not circular (mirrors `isInduced_quotientToInvariants_ind`).
 noncomputable def contIndFixedIso :
     Rep.quotientToInvariants (contInd A) V ≅ ind (Rep.trivial k (G ⧸ V) A) := by
   letI : TopologicalSpace A := ⊥
@@ -132,10 +140,7 @@ noncomputable def contIndFixedIso :
           refine ContinuousMap.ext fun τ => ?_
           change A.ρ g (A.ρ (g⁻¹ * τ) (y ((g⁻¹ * τ : G) : G ⧸ V))) = A.ρ τ (y (τ : G ⧸ V))
           have hcoset : ((g⁻¹ * τ : G) : G ⧸ V) = (τ : G ⧸ V) := by
-            rw [QuotientGroup.eq]
-            have h2 := ‹V.Normal›.conj_mem g hg τ⁻¹
-            have heq : τ⁻¹ * g * τ⁻¹⁻¹ = (g⁻¹ * τ)⁻¹ * τ := by group
-            rwa [heq] at h2
+            rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).mpr (inv_mem hg), one_mul]
           rw [hcoset, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]⟩
       map_add' := fun y y' => by
         refine Subtype.ext (ContinuousMap.ext fun σ => ?_)

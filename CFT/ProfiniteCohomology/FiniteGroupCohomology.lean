@@ -254,14 +254,15 @@ theorem finiteContCochainComplexIso_naturality [DiscreteTopology H] [Finite H]
           groupCohomology.cochainsMap (MonoidHom.id H) f := by
   apply HomologicalComplex.hom_ext
   intro n
-  simp only [HomologicalComplex.comp_f, contCochainComplexPost_f,
-    finiteContCochainComplexIso_hom_f]
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, contCochainComplexPost_f,
+    finiteContCochainComplexIso_hom_f, finiteContCochainComplexIso_hom_f]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
   -- Both sides are `f.hom.toLinearMap.compLeft _` applied to `x.val`.
-  simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply,
-    contCochainPost, cochainsMap_id_f_hom_eq_compLeft]
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+    ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearMap.comp_apply, Submodule.subtype_apply,
+    Submodule.subtype_apply, contCochainPost_val, cochainsMap_id_f_hom_eq_compLeft]
   rfl
 
 end FiniteIso
@@ -443,14 +444,18 @@ theorem finiteContCochainComplexIso_groupHom_naturality
           groupCohomology.cochainsMap φ cf := by
   apply HomologicalComplex.hom_ext
   intro n
-  simp only [HomologicalComplex.comp_f, finiteContCochainComplexIso_hom_f]
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, finiteContCochainComplexIso_hom_f,
+    finiteContCochainComplexIso_hom_f]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  -- Both legs evaluate to `((cochainsMap φ cf).f n).hom x.val`; on the left the
-  -- `contCochainComplexMap` is the codRestrict of `cochainsMap` and the iso is
-  -- the subtype inclusion, so the subtype forgets the restriction witness.
-  simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply]
+  funext g
+  -- Both legs evaluate to `cf (x (φ ∘ g))`: on the left by `contCochainComplexMap_f_apply`
+  -- (the iso is the subtype inclusion), on the right by Mathlib's `cochainsMap_f_hom`.
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+    LinearMap.comp_apply, LinearMap.comp_apply, Submodule.subtype_apply, Submodule.subtype_apply,
+    contCochainComplexMap_f_apply, groupCohomology.cochainsMap_f_hom, LinearMap.comp_apply,
+    LinearMap.compLeft_apply]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in

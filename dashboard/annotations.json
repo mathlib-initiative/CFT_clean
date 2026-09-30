@@ -4734,19 +4734,6 @@
   "date": "2026-10-01",
   "minimised": true
  },
- "CFT.ProfiniteCohomology.TateCohomologyZeroRes::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateRes": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.restrictedRes",
-   "CFT.Foundations.restrictedTateComplexHomologyIso",
-   "CFT.Foundations.tateRes"
-  ],
-  "note": "Degree-0 form of the subgroup Tate restriction, ported new in task port-profinitecohomology-l02-4. The marker `set_option backward.isDefEq.respectTransparency false in` comes from `port-source` and is still load-bearing: the statement is about `CFT.Foundations.tateRes A H 0` while the proof works on its definitional expansion `HomologicalComplex.homologyMap (restrictedRes A H) 0 ≫ (restrictedTateComplexHomologyIso A H 0).hom`, with `restrictedRes = tateComplex.map η` for the `Res ⊣ Coind` unit η, so the two degree-0 bridges (`tateZeroπ_comp_tateCohomologyFunctor_map`, `tateZeroπ_comp_tateCohomologyCoindIso`) only apply across that identification. The load-bearing definitions all live in the already-landed CFT/Foundations/TateChangeOfGroup.lean and are transparent wrappers. A fourth one, `restrictedTateComplex`, was tagged there by port-foundations-tag-pass-2-1 (now complete), and after merging port/cft it is no longer in `needs` (.lake/rev-seams.json). The three that remain are all `deferred` to the open task port-profinitecohomology-l01-6-1: `restrictedTateComplexHomologyIso` (verdict filed by port-profinitecohomology-l01-6), and `restrictedRes` and `tateRes` (verdicts filed here; that task's notes were extended with them). That task owns the module's remaining tags and its file-level `attribute [local instance] Fintype.ofFinite` lines (98, 572). When it lands the three tags, this marker and this entry should go.",
-  "reason": "declared construction seam: the three remaining load-bearing definitions are transparent wrappers in a landed Foundations module whose tags are deferred to task port-profinitecohomology-l01-6-1; tagging only part of them would not remove the marker.",
-  "task": "port-profinitecohomology-l02-4",
-  "date": "2026-10-01",
-  "minimised": true
- },
  "CFT.ProfiniteCohomology.TateNegOneShapiroCrux::backward.isDefEq.respectTransparency.types=false::negOneFwd_apply": {
   "cause": "construction",
   "needs": [],

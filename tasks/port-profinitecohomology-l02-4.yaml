@@ -157,6 +157,23 @@ notes: |
   3. The tag list above gains `CFT.Foundations.standardHomEvalNegOneIso`
      (CompleteResolutionTateBridgeNegOne.lean).
 
+
+  2026-10-01 (revision 3, reviewer request_changes round 2: missing Lessons block) — added the
+  Lessons block below and one sentence to the negOneFwd_apply annotation (why `construction` with
+  empty `needs`).  Merged port/cft (22 commits; conflict in l01-6-1's notes, both sides kept).
+  That merge showed port-profinitecohomology-l01-6-1 had closed after tagging
+  `restrictedTateComplexHomologyIso` but not `restrictedRes`/`tateRes`, so their `deferred`
+  verdicts had no live owner.  I therefore TAGGED both in CFT/Foundations/TateChangeOfGroup.lean
+  (`attribute [implicit_reducible]` form, signatures unchanged; both are transparent wrappers:
+  `tateComplex.map` of the adjunction unit, and `homologyMap … ≫ iso.hom`).  With the tags the
+  marker on TateCohomologyZeroRes::tateZeroπ_comp_tateRes was deleted, and its annotation entry
+  removed.  The theorem is now a hidden seam with Mathlib-only `needs` (tateComplexFunctor,
+  tateCohomologyFunctor, homologyFunctor, Adjunction.mk', Rep.resCoindHomEquiv;
+  .lake/zr-seams.json, hidden_needs_ours = 0).  Verdicts for restrictedRes/tateRes are now
+  `tagged`, task = this one.  The earlier claim that a TateChangeOfGroup tag needs the rule-1
+  cleanup first was wrong: rule 1 only judges file-level lines *added* to a pre-existing file.
+  Declared `ours` seams left in this task's modules: 2 (the TateNegOneShapiroCrux `.types` pair).
+
   Lessons:
   - Next time, before tagging a definition in an already-landed module, grep
     `dashboard/seam-baseline.json` for that module: with no entry, touching the file pulls all of

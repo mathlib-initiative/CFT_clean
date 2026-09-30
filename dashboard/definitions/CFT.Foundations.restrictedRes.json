@@ -1,6 +1,6 @@
 {
  "definition": "CFT.Foundations.restrictedRes",
- "verdict": "deferred",
+ "verdict": "tagged",
  "tried": [
   {
    "fix": "tag it from the consuming module (`attribute [implicit_reducible] CFT.Foundations.restrictedRes` in CFT/ProfiniteCohomology/TateCohomologyZeroRes.lean)",
@@ -16,11 +16,16 @@
    "fix": "API lemma in the consumer instead of unfolding (a degree-0 `tateRes` identity stated on the `tateZeroπ` presentation)",
    "outcome": "rejected on inspection: such a lemma would have to live next to the definition (same landed Foundations module) and would still need the two `deferred` definitions unfolded at its own proof, i.e. the same seam one step up; the theorem `tateZeroπ_comp_tateRes` IS that API lemma for downstream users",
    "evidence": "the proof of tateZeroπ_comp_tateRes (CFT/ProfiniteCohomology/TateCohomologyZeroRes.lean, marker `set_option backward.isDefEq.respectTransparency false in`) already reduces the statement to `tateZeroπ_comp_tateCohomologyFunctor_map` + `tateZeroπ_comp_tateCohomologyCoindIso`; what remains is exactly the definitional identification of `tateRes A H 0` with `homologyMap (restrictedRes A H) 0 ≫ (restrictedTateComplexHomologyIso A H 0).hom`"
+  },
+  {
+   "fix": "`attribute [implicit_reducible] restrictedRes` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (revision 3 of port-profinitecohomology-l02-4, after merging port/cft: port-profinitecohomology-l01-6-1 closed having tagged `restrictedTateComplexHomologyIso` but not this definition, so the deferral had no owner). Landed together with the companion tag on `tateRes`.",
+   "outcome": "WORKS: with both tags, the `set_option backward.isDefEq.respectTransparency false in` marker on CFT.ProfiniteCohomology.TateCohomologyZeroRes::tateZeroπ_comp_tateRes was deleted and the module builds; seamcheck lists no CFT.* constant in that theorem's `needs` any more (only Mathlib's tateComplexFunctor / tateCohomologyFunctor / homologyFunctor / Adjunction.mk' / Rep.resCoindHomEquiv), `hidden_needs_ours` = 0. The annotation entry for that marker was removed. The rule-1 concern recorded above does not apply: rule 1 judges pre-existing files only on added file-level lines.",
+   "evidence": "`lake build CFT.ProfiniteCohomology.TateCohomologyZeroRes` green without the marker (.lake/zr.log); `python3 dashboard/tools/seamcheck.py --repo . --out .lake/zr-seams.json CFT.ProfiniteCohomology.TateCohomologyZeroRes`: checked 3, fail 1 (hidden, upstream-only), hidden_needs_ours 0; full `lake build` + `bash scripts/port-gate.sh` green."
   }
  ],
- "reason": "Deferred, not intrinsic: transparent wrapper — `tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)` — the Tate-complex functor applied to the adjunction unit; no data of its own. The one-line `attribute [implicit_reducible]` at the definition site is the fix. It lands with the other remaining TateChangeOfGroup.lean tag of this seam (`restrictedTateComplexHomologyIso`) in the open task port-profinitecohomology-l01-6-1, together with that module's rule-1 cleanup. Until then the seam is declared and annotated at its single consumer (dashboard/annotations.json key CFT.ProfiniteCohomology.TateCohomologyZeroRes::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateRes).",
+ "reason": "Transparent wrapper: `tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)` — the Tate-complex functor applied to the adjunction unit; no data of its own. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean.",
  "wrapper": "`tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)` — the Tate-complex functor applied to the adjunction unit; no data of its own.",
- "task": "port-profinitecohomology-l01-6-1",
+ "task": "port-profinitecohomology-l02-4",
  "filed_by": "port-profinitecohomology-l02-4",
  "date": "2026-10-01"
 }

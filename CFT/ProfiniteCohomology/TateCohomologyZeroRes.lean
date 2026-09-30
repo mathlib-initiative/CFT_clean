@@ -71,9 +71,6 @@ lemma invariantsResSubgroupMap_coe (A : Rep k G) (H : Subgroup G)
 
 -- Performance: measured proof cost ~450 heartbeats (`hygiene-heartbeats-20`);
 -- the former `maxHeartbeats 1000000` override was retired (default budget suffices).
--- The `respectTransparency false` toggle below is still needed for the cross-
--- definitional `tateRes`/Shapiro-bridge matching.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 `tateZeroπ`-form of the subgroup Tate restriction.**  The canonical
 degree-`0` surjection `tateZeroπ` intertwines the subgroup Tate restriction
 `CFT.Foundations.tateRes A H 0` with the invariants inclusion

@@ -83,3 +83,7 @@ notes: |
     `.isClosed`, `.surj` need no unfolding of a CFT definition, so seamcheck reports no `ours` seam.
   - Next time, watch for `obtain ⟨x, hx⟩ := lemma … ?_ (fun p ↦ ?_)`: the `?_` side goals were silently
     not exposed as bullets ("No goals to be solved"); prove side conditions as `have`s first.
+  - Next time you edit a module docstring, watch for a line that begins with `lemma`/`def`/`theorem`: the rule-5
+    sigdiff (`scripts/port_gate_check.py` `sig_items`, regex anchored at line start) reads it as a declaration, so
+    rewording it fails the gate as a "changed signature" — keep such lines verbatim or rewrap so no line starts
+    with a keyword.

@@ -9,7 +9,7 @@
   },
   {
    "fix": "@[implicit_reducible] on `compatibleInvariantsMap` (CFT/ProfiniteCohomology/TateCohomologyZeroNat.lean); rebuild dependents; delete the markers on layerZeroGen_compat_apply and tateProfiniteTransition_zero_eq_coeffMapGen",
-   "outcome": "works: both elaborate without the marker, full `lake build` green; seamcheck no longer names the definition in TateCohomologyZeroNat, TateFunctor or TateProfiniteZeroInvLim; tateProfiniteTransition_zero_eq_quotientMap keeps its port-source `.types` marker, now upstream-only (Module ℤ quotient diamond)",
+   "outcome": "works: both elaborate without the marker, full `lake build` green; seamcheck no longer names the definition in TateCohomologyZeroNat, TateFunctor or TateProfiniteZeroInvLim; tateProfiniteTransition_zero_eq_quotientMap keeps its port-source `.types` marker, now upstream-only (Module ℤ quotient diamond) (on merging port/cft the header attribute was dropped: port-profinitecohomology-l01-6-1-1-1 landed the same tag as the post-hoc `attribute` line below, and tagging twice is an error)",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams_new.json CFT.ProfiniteCohomology.TateFunctor CFT.ProfiniteCohomology.TateProfiniteZeroInvLim CFT.ProfiniteCohomology.TateCohomologyZeroNat -> summary hidden_needs_ours = 0; no theorem of the three modules has a CFT constant in `needs_ours`"
   },
   {

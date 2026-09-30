@@ -256,8 +256,6 @@ theorem lhs_reindexDiag_single (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 
 
 variable {k H}
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option maxRecDepth 8000 in
 /-- **RHS family 2 (`1 ⊗ ∂`) `reindexDiag` transport bridge** (`cup:tate`, interior
 `q ≤ -2`).
 
@@ -468,8 +466,6 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
            simp only [Fin.ext_iff, Fin.lt_def, Fin.val_cast] at *
            omega)
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option maxRecDepth 8000 in
 /-- **RHS family 1 (`∂ ⊗ 1`) `reindexDiag` transport bridge** (`cup:tate`, interior
 `q ≤ -2`).
 
@@ -870,7 +866,6 @@ lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
 
-set_option maxRecDepth 8000 in
 /-- **RHS family 2 codomain identification** (`cup:tate`, interior `q ≤ -2`).
 
 Pushes the family 2 (`1 ⊗ ∂`) bridge output of

@@ -333,7 +333,6 @@ theorem rhsTerm1_seam_reindexDiag_single (q : ℤ) (hq : q ≤ -2)
   rw [show (𝟙 ((X).X (-1 : ℤ))).hom = Representation.IntertwiningMap.id _ from rfl,
     Representation.IntertwiningMap.id_apply]
 
-set_option maxRecDepth 8000 in
 /-- **RHS second-term `reindexDiag` transport bridge** (`cup:tate`, edge
 `p = -1, q ≤ -2`, written `q = negSucc (n+1)`).
 

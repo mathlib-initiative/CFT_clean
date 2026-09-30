@@ -1075,7 +1075,6 @@ private theorem leftUnitor_tensorHom_invariantTrivialHom (A B C : Rep k G)
     LinearMap.toIntertwiningMap]
   simp
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-level core of the degree-`(0,0)` cup** (`cup:tate` (ii)).  Through the
 bridge-independent invariants→homology maps `invariantsToHomCochainH0`, the
 descended cup `linearYonedaCupHomology D φ 0 0` is the invariants pairing
@@ -1106,7 +1105,6 @@ theorem invariantsToHomCochainH0_cup_zero (D : DiagonalApprox k G) {A B C : Rep 
         ≫ invariantsToHomCochainH0 C).hom (a ⊗ₜ[k] b)
       = (invariantsToHomCochainH0 C).hom c := by
     rw [ModuleCat.comp_apply, ModuleCat.ofHom_apply, TensorProduct.lift.tmul, ← hc]
-    rfl
   -- The two representing cocycles agree.
   have hcyc : (cyclesCup D φ 0 0).hom (za ⊗ₜ[k] zb)
       = (invariantsToHomCochainCyclesH0 C).hom c := by
@@ -1122,9 +1120,7 @@ theorem invariantsToHomCochainH0_cup_zero (D : DiagonalApprox k G) {A B C : Rep 
               ((homCochainComplex B).iCycles 0) ≫ cochainCupMap D φ 0 0 := by
         simp only [cyclesCup, HomologicalComplex.liftCycles_i]
       have := congr($h (za ⊗ₜ[k] zb))
-      simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, cochainCupMap,
-        cochainCupBilin]
-        at this
+      simp only [ModuleCat.comp_apply, cochainCupMap, cochainCupBilin] at this
       exact this
     -- the underlying cochains of the invariant cocycles are the augmentation cochains
     have hiA : ((homCochainComplex A).iCycles 0).hom za
@@ -1150,7 +1146,6 @@ theorem invariantsToHomCochainH0_cup_zero (D : DiagonalApprox k G) {A B C : Rep 
   exact hR.symm
 
 -- blueprint.tex cup:tate (Prop. 2.13)(ii) ("from eq:cup-diag-aug")
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`(0,0)` normalisation (clause (ii)) of `tateCupOfDiagonal`**
 (`cup:tate` (ii)).  In bidegree `(0, 0)` the cup is induced by the invariants
 pairing `Aᴳ × Bᴳ → Cᴳ` (`invariantsCup`) through the norm quotients

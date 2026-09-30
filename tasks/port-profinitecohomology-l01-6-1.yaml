@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-l01-6-1
 title: "Tag/restructure the 15 landed CFT.Foundations definitions behind the degree-0 Tate/Shapiro seams"
 status: open
-priority: normal
+priority: default
 depends_on: []
 summary: "Follow-up from port-profinitecohomology-l01-6: remove the seams declared in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean at their definitions, in the landed CFT.Foundations modules, and sweep those modules."
 description: |

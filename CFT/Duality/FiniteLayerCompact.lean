@@ -292,10 +292,6 @@ theorem termTopology_continuous_cochain_d (n : ℕ) :
       ((-1 : ℤ) ^ ((j : ℕ) + 1)) (a (Fin.contractNth j (· * ·) g))
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
--- BUMP (A.1): the `tateComplex … .X (-(m+2))` carrier vs its `Finsupp` presentation is only
--- `default`-defeq; `simp only [Function.comp_apply]` no longer unifies across it (Lean's
--- `backward.isDefEq.respectTransparency` now defaults to `true`).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Continuity of the strictly-negative-degree Tate differential** (chain
 boundary). For each `m : ℕ`, the inhomogeneous-chain differential
 `(inhomogeneousChains M).d (m+1) m` — the `Finsupp` boundary, transported through
@@ -306,6 +302,14 @@ product topologies. -/
 theorem termTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (termTopology A C hlc U (-(m + 2 : ℤ))) (termTopology A C hlc U (-(m + 1 : ℤ)))
       ⇑((tateComplex (coeffM A C U)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom := by
+  -- Length (~80 lines). Necessary as written: the negative-degree terms are `Finsupp`s whose
+  -- topology is transported through `Finsupp.addEquivFunOnFinite`, so continuity goes
+  -- coordinatewise, through the singleton decomposition of `x`, and then summand by summand of
+  -- `d_single` (the inverse-action face and the alternating `contractNth` faces, the latter
+  -- bridged from the `Rep` ℤ-action to `zsmul`). Extractable: "a linear map between finite
+  -- `Finsupp`s with the transported product topologies is continuous iff it is on singletons"
+  -- — a Mathlib-shaped lemma with this one consumer, not extracted here. Construction: the
+  -- non-instance `termTopology` forces the `@Continuous` bookkeeping. Strategy: direct.
   classical
   let τM : TopologicalSpace (coeffMod A C U) := coeffTopology A C hlc U
   have : IsTopologicalAddGroup (coeffMod A C U) :=
@@ -350,7 +354,6 @@ theorem termTopology_continuous_chain_d (m : ℕ) :
   -- Continuity into the induced codomain reduces to each coordinate `t`.
   rw [hCodEq]
   refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  simp only [Function.comp_apply]
   -- Reduce `(d M m x) t` to a finite sum of continuous singleton contributions.
   have hcoord : (fun x : (Fin (m + 1) → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U =>
         (eC ((groupHomology.inhomogeneousChains.d (coeffM A C U) m).hom x)) t)
@@ -394,7 +397,6 @@ theorem termTopology_continuous_chain_d (m : ℕ) :
     · simp only [ite_eq_right h]; exact continuous_const
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Continuity of the norm-seam Tate differential** `d (-1) 0 = Rep.tateNorm M`.
 The Tate norm `Σ_{h ∈ G/U} h·(-)` is a finite sum of continuous action maps
 (`coeffTopology_continuous_rho`), hence continuous for the product topologies. -/
@@ -402,6 +404,11 @@ The Tate norm `Σ_{h ∈ G/U} h·(-)` is a finite sum of continuous action maps
 theorem termTopology_continuous_tateNorm :
     @Continuous _ _ (termTopology A C hlc U (-1)) (termTopology A C hlc U 0)
       ⇑((tateComplex (coeffM A C U)).d (-1) 0).hom := by
+  -- Length (~50 lines). Necessary: the norm seam goes through the `Unique` index
+  -- `Fin 0 → G/U`, so the Tate norm is computed on a chain (`hval`) before the transported
+  -- topology can be compared with the product one. No general lemma beyond `hnorm` (continuity
+  -- of `ρ.norm` from that of each `ρ h`, a one-line `continuous_finsetSum`); no construction
+  -- problem; direct strategy.
   let : TopologicalSpace (coeffMod A C U) := coeffTopology A C hlc U
   let : IsTopologicalAddGroup (coeffMod A C U) :=
     coeffTopology_topologicalAddGroup A C hlc U
@@ -635,11 +642,9 @@ theorem termTopology_continuous_moduleCatToCycles :
   exact termTopology_continuous_d A C hlc U ((ComplexShape.up ℤ).prev i) i
 
 -- blueprint.tex dual:topological-pairing (a) (concrete coboundaries Bⁱ)
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Coboundaries `Bⁱ = range moduleCatToCycles`** as a submodule of the cocycles
-`Zⁱ = finiteLayerCycles`. The `set_option`s keep the `ℤ`-module instance on the
-`ker`-carrier consistent with the `Submodule`-`.module` instance used by
+`Zⁱ = finiteLayerCycles`. The explicit `.module` argument keeps the `ℤ`-module instance on
+the `ker`-carrier consistent with the `Submodule`-`.module` instance used by
 `moduleCatToCycles` (avoiding the `AddCommGroup.toIntModule` diamond), matching
 `finiteLayerQuot`'s `moduleCatLeftHomologyData` quotient. -/
 noncomputable abbrev finiteLayerBoundaries :=
@@ -678,8 +683,6 @@ theorem termTopology_isClosed_boundaries :
   exact (@isCompact_range _ _ tX₁ tCyc hcompact _ hcont).isClosed
 
 -- blueprint.tex dual:topological-pairing (a) (quotient topology on Zⁱ/Bⁱ)
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Quotient topology on the concrete finite layer `Zⁱ/Bⁱ`**
 (`dual:topological-pairing`(a), blueprint.tex ~8218–8235). `finiteLayerQuot A C U i`
 is defeq to the `Submodule` quotient `↥(finiteLayerCycles A C U i) ⧸ Bⁱ`, where
@@ -827,9 +830,6 @@ directly on underlying vectors, which is definitionally the same identity map. -
 variable (A C : Rep ℤ G) {V U : OpenNormalSubgroup G}
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
--- BUMP (A.1): `simpa using h` closes a goal that differs from `h` only by the
--- `ρ.comp subtype u` vs `ρ ↑u` unfolding (`default`-defeq only).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Cross-level degree-0 identity-on-`Hom^G` invariants coefficient map**
 (`dual-3-2-2-2-1-2-2-1`, blueprint.tex `profinite-cohom:deflation` (ii)).
 The ℤ-linear map `(coeffM A C V).ρ.invariants → (coeffM A C U).ρ.invariants`
@@ -987,6 +987,28 @@ variable (A C : Rep ℤ G) [Module.Finite ℤ A]
   (hlc : IsLevelCompact (homRep A C)) {V U : OpenNormalSubgroup G}
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [IsTopologicalGroup G] [CompactSpace G] in
+/-- The `G/W`-invariants of the coefficient module `Hom(A,C)^W` form a closed subset for
+`coeffTopology`: they are the intersection over `q : G/W` of the equalisers of the continuous
+action map `(coeffM A C W).ρ q` (`coeffTopology_continuous_rho`) and the identity. Extracted
+from `coeffTopology_continuous_deflZeroInvMap`, where it gives the compactness of `Hom^G`. -/
+-- blueprint.tex profinite-cohom:deflation (ii): invariants closed in the compact layer
+theorem coeffTopology_isClosed_invariants (W : OpenNormalSubgroup G) :
+    letI := (coeffM A C W).hV2
+    @IsClosed _ (coeffTopology A C hlc W) (SetLike.coe (coeffM A C W).ρ.invariants) := by
+  let := (coeffM A C W).hV2
+  let : TopologicalSpace ↥(coeffM A C W) := coeffTopology A C hlc W
+  have : T2Space ↥(coeffM A C W) := coeffTopology_t2Space A C hlc W
+  have hset : SetLike.coe (coeffM A C W).ρ.invariants
+      = ⋂ q, {a : ↥(coeffM A C W) | (coeffM A C W).ρ q a = a} := by
+    ext a
+    constructor
+    · intro ha; exact Set.mem_iInter.2 (fun q => (Representation.mem_invariants _ _).1 ha q)
+    · intro ha; exact (Representation.mem_invariants _ _).2 (fun q => Set.mem_iInter.1 ha q)
+  rw [hset]
+  exact isClosed_iInter (fun q =>
+    isClosed_eq (coeffTopology_continuous_rho A C hlc W q) continuous_id)
+
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [IsTopologicalGroup G] [CompactSpace G] in
 /-- **Continuity of the degree-0 identity-on-`Hom^G` coefficient inclusion**
 (`dual-3-2-2-2-2-3-2-2`, blueprint.tex `profinite-cohom:deflation` (ii)). The
 cross-level identity-on-`Hom^G` invariants map `deflZeroInvMap A C hVU` is
@@ -1012,6 +1034,12 @@ theorem coeffTopology_continuous_deflZeroInvMap
         (Subtype.val : ↥((coeffM A C U).ρ.invariants) → ↥(coeffM A C U))
         (coeffTopology A C hlc U))
       ⇑(deflZeroInvMap A C hVU) := by
+  -- Length (~80 lines, after extracting `coeffTopology_isClosed_invariants`). Necessary: the
+  -- compact→T2 trick needs the bijection `Hom^G(U) ≃ Hom^G(V)` built with both inverse laws on
+  -- underlying vectors. The remaining bulk is that `Equiv`; it would vanish if `deflZeroInvMap`
+  -- were *defined* as the inverse of the restricted `sigmaMap 1`, but the norm-submodule API
+  -- (`deflZeroInvMap_coe`, `…_normSubmodule_le_comap`) wants the identity-on-vectors definition.
+  -- Strategy: direct, not circular (the map's continuity is not used to build it).
   let := (coeffM A C V).hV2
   let := (coeffM A C U).hV2
   let := (homRep A C).hV2
@@ -1024,16 +1052,12 @@ theorem coeffTopology_continuous_deflZeroInvMap
   let τVi : TopologicalSpace ↥((coeffM A C V).ρ.invariants) :=
     TopologicalSpace.induced Subtype.val τVc
   have hcpU : @CompactSpace _ τUc := coeffTopology_compactSpace A C hlc U
-  have ht2U : @T2Space _ τUc := coeffTopology_t2Space A C hlc U
   have ht2V : @T2Space _ τVc := coeffTopology_t2Space A C hlc V
   -- `sigmaMap 1 : Hom^U → Hom^V`, using `V ≤ U`.
-  have hσ1 : ∀ v : G, v ∈ U.toOpenSubgroup → (1 : G)⁻¹ * v * (1 : G) ∈ V.toOpenSubgroup →
-      True := fun _ _ _ => trivial
   have hσ1' : ∀ v : G, v ∈ V.toOpenSubgroup → (1 : G)⁻¹ * v * (1 : G) ∈ U.toOpenSubgroup := by
     intro v hv
     have hvV : v ∈ (V : Subgroup G) := hv
     simpa using hVU hvV
-  clear hσ1
   set s1 : ↥(coeffM A C U) → ↥(coeffM A C V) :=
     ⇑(sigmaMap (homRep A C) (U := U.toOpenSubgroup) (V := V.toOpenSubgroup) (1 : G) hσ1')
     with hs1def
@@ -1089,16 +1113,8 @@ theorem coeffTopology_continuous_deflZeroInvMap
     rw [hval]
     exact hs1cont.comp continuous_induced_dom
   -- `Hom^G` is compact for `τUi` (closed invariants of the compact `U`-layer).
-  have hclosed : @IsClosed _ τUc (SetLike.coe (coeffM A C U).ρ.invariants) := by
-    have hset : SetLike.coe (coeffM A C U).ρ.invariants
-        = ⋂ q, {a : ↥(coeffM A C U) | (coeffM A C U).ρ q a = a} := by
-      ext a
-      constructor
-      · intro ha; exact Set.mem_iInter.2 (fun q => (Representation.mem_invariants _ _).1 ha q)
-      · intro ha; exact (Representation.mem_invariants _ _).2 (fun q => Set.mem_iInter.1 ha q)
-    rw [hset]
-    exact isClosed_iInter (fun q =>
-      isClosed_eq (coeffTopology_continuous_rho A C hlc U q) continuous_id)
+  have hclosed : @IsClosed _ τUc (SetLike.coe (coeffM A C U).ρ.invariants) :=
+    coeffTopology_isClosed_invariants A C hlc U
   have hcpUi : @CompactSpace _ τUi := by
     have hc : IsCompact (X := ↥(coeffM A C U)) (SetLike.coe (coeffM A C U).ρ.invariants) :=
       hclosed.isCompact

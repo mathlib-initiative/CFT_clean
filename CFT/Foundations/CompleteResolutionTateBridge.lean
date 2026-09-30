@@ -1039,6 +1039,10 @@ noncomputable def completeStandardHomShortComplex (S : ShortComplex (Rep k H)) :
   ShortComplex.mk (completeStandardHomComplexMap S.f) (completeStandardHomComplexMap S.g)
     (by rw [← completeStandardHomComplexMap_comp, S.zero, completeStandardHomComplexMap_zero])
 
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — `ShortComplex.mk` of the two known chain maps `completeStandardHomComplexMap S.f/g`.
+attribute [implicit_reducible] completeStandardHomShortComplex
+
 /-- The bridge isomorphisms assemble `S.map (tateComplexFunctor k H)` into the
 Hom-side short complex `completeStandardHomShortComplex S`. -/
 -- blueprint.tex foundations:tate-les (Thm. 1.12) — SES bridge iso

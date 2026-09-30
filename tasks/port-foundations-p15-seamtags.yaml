@@ -86,3 +86,30 @@ notes: |
       tactic-level `set_option … in` is never seen. Long-docstring theorems therefore read as
       `hidden` however they are marked.
   (2) `sig_set` (rule 5) treats an added attribute as a changed signature (see above).
+
+  2026-10-01 (parent task, review round 3 — this task's scope shrank, twice):
+  * Already done elsewhere, remove from this task's list: `completeStandardComplex`,
+    `completeStandardComplexRestricted(+.augmentation/.coaugmentation)`,
+    `completeStandardComplex.coaugmentation`, `compatiblePairSubEquiv`,
+    `completeStandardComplexRestrictedRelabelIso` (port-cup-l01-1-1), `dualStandardComplex`,
+    `dualHomChainsXEquiv`, `ihomPrecomp` (port-foundations-l02-1), `barCmpLiftNeg`,
+    `freeDualTranspose`, `completeAugmentation` (port-foundations-l03-1 / l04-1),
+    `completeStandardHomComplex`, `dualStandardComplexHomComplex`
+    (port-profinitecohomology-l02-5) and `completeStandardHomComplexMap`,
+    `resBarToBarComponent`, `resFree{IndexEquiv,ProdEquiv,LinearEquiv,Iso,Lift}`
+    (port-foundations-p15-payload, review round 3).
+  * **The remaining blocker is rule 1 only.** The round-2 framing of this task ("rule-5 sigdiff
+    divergences in CompleteResolutionTateBridge / CompleteResolutionInstancesRestricted /
+    StandardResolution / RestrictedStandardComplex / DualStandardComplex") was based on the wrong
+    comparison: `scripts/port_gate_check.py` (lines 152-157) charges an already-landed module
+    against the **integration baseline**, not against `port-source`, so a tag-only change to such
+    a module does not have to repair its inherited statement drift.  What is genuinely left for
+    this task is scoping the file-level `attribute [local instance] Fintype.ofFinite` of
+    `CompleteStandardHomCrossConnectData.lean:58`, `CompleteStandardHomConnectData.lean:42`,
+    `ShapiroNaturalityCoreComplete.lean:87` (rule 1 applies to every file in the changed set) and
+    then tagging `crossConnectMap`, `crossConnect{Chain,Cochain}Map`, `csHomComplexIso`,
+    `resCompletionRcyInvG`, `completeStdComparisonOpMapRev`, `crossResolutionBridge` — the six
+    definitions that still carry a `deferred` verdict pointing at this task.  The only seam left in
+    the parent's own files is `CompleteStandardHomIntertwiner::crossResolutionBridge_homologyIsoNeg_bridge`
+    (needs `crossConnectMap`).
+

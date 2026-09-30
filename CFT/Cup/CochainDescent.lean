@@ -313,11 +313,11 @@ theorem tateH0ToTateZero_comp_tateCohomologyIsoLinearYonedaHomology_zero (A : Re
   -- Both sides: `homologyπ ≫ homologyι = iCycles ≫ pOpcycles`.
   rw [HomologicalComplex.homology_π_ι_assoc, HomologicalComplex.homology_π_ι]
   -- Tate side: collapse the seam through `pOpcycles` naturality.
-  erw [CFT.Foundations.pOpcycles_tateSnakeSeamOpcycles_assoc,
-    HomologicalComplex.p_opcyclesMap]
+  erw [CFT.Foundations.pOpcycles_tateSnakeSeamOpcycles_assoc]
+  rw [HomologicalComplex.p_opcyclesMap]
   -- Invariants side: `invCyc ≫ iCycles = invariantCochainZero`; `π ≫ H0Iso.hom = cocyclesIso₀`.
   rw [← Category.assoc (invariantsToHomCochainCyclesH0 A), invariantsToHomCochainCyclesH0_i]
-  erw [← Category.assoc ((groupCohomology.inhomogeneousCochains A).homologyπ 0),
+  rw [← Category.assoc ((groupCohomology.inhomogeneousCochains A).homologyπ 0),
     groupCohomology.π_comp_H0Iso_hom]
   -- Reduce to the degree-`0` cocycle↔augmentation-cochain identity.
   rw [← Category.assoc ((groupCohomology.inhomogeneousCochains A).iCycles 0), hcrisp,
@@ -666,9 +666,10 @@ theorem linearYonedaCupHomology_homologyπ_tmul (D : DiagonalApprox k G) {A B C 
   -- Rewrite the source class as `e (za ⊗ₜ zb)` for `e = homologyπ ⊗ homologyπ`.
   rw [← TensorProduct.map_tmul]
   unfold linearYonedaCupHomology
-  erw [ModuleCat.hom_ofHom, LinearMap.comp_apply,
-    LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply,
-    LinearMap.comp_apply]
+  rw [ModuleCat.hom_ofHom, LinearMap.comp_apply]
+  erw [LinearMap.quotKerEquivOfSurjective_symm_apply]
+  rw [Submodule.liftQ_apply]
+  erw [LinearMap.comp_apply]
 
 /-- **The Tate cup family of a diagonal approximation** (`cup:tate`, existence).
 From a diagonal approximation `D` on the complete standard resolution, the

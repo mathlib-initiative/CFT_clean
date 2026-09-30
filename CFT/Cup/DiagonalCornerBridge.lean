@@ -148,8 +148,8 @@ theorem rhsLeg2_corner_reindexDiag_termIso_inv_single
   -- (`termEntries (0 + -1 + 1) ≡ termEntries 0` by `rfl`), so the old `eqfree heq`
   -- step has nothing to rewrite; only the residual `𝟙 ⊗ₘ 𝟙` frame remains.
   simp only [MonoidalCategory.id_tensorHom_id, Category.id_comp]
-  erw [Rep.comp_apply]
-  erw [Rep.comp_apply]
+  rw [Rep.comp_apply]
+  rw [Rep.comp_apply]
   -- The remaining composite `.hom` and residual codomain `eqToHom` casts are
   -- between definitionally-equal objects, so `exact` discharges them by proof
   -- irrelevance against the corner helper.

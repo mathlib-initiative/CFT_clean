@@ -555,9 +555,9 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
   rw [← Rep.comp_apply]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
-  erw [Rep.comp_apply]
+  rw [Rep.comp_apply]
   rw [eqfree (by congr 1; push_cast; ring)]
-  erw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]
+  rw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]
   -- Reduced (verified by `trace_state`) to the RHS family 1 core applied through the
   -- codomain identification, modulo three `eqToHom` degree casts:
   --   `codomainIso.hom.hom
@@ -593,7 +593,7 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
   erw [hmerge (((A : ℤ) + ↑(m + 1) + 1 + -(↑(m + 1) : ℤ)).toNat) ((- -(↑(m + 1) : ℤ)).toNat)
     (by omega) (by omega)]
   rw [← Rep.comp_apply, ← Rep.comp_apply]
-  erw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]
+  rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]
   simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rw [MonoidalCategory.tensorHom_id, MonoidalCategory.comp_whiskerRight,
     ← MonoidalCategory.tensorHom_id, ← MonoidalCategory.tensorHom_id, Rep.comp_apply,
@@ -754,9 +754,9 @@ lemma phiPlusMinus_caseB_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
   rw [← Rep.comp_apply]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
-  erw [Rep.comp_apply]
+  rw [Rep.comp_apply]
   rw [eqfree (by congr 1; omega)]
-  erw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]
+  rw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]; erw [Rep.comp_apply]
   rw [← Rep.comp_apply, ← Rep.comp_apply, ← Rep.comp_apply]
   congr 1
   simp only [MonoidalCategory.tensorHom_id]
@@ -844,9 +844,9 @@ lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
   rw [← Rep.comp_apply]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
-  erw [Rep.comp_apply]
+  rw [Rep.comp_apply]
   rw [eqfree (by congr 1; omega)]
-  erw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]
+  rw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]; erw [Rep.comp_apply]
   rw [← Rep.comp_apply, ← Rep.comp_apply, ← Rep.comp_apply]
   congr 1
   congr 1

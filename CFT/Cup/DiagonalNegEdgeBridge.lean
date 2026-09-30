@@ -198,9 +198,9 @@ theorem lhs_reindexDiag_negEdge_single (q : ℤ) (hq : q ≤ -2)
       obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = Int.negSucc m := ⟨(-q).toNat - 1, by omega⟩
       rw [show (-1 + Int.negSucc m + 1 : ℤ) = Int.negSucc m by
             rw [Int.negSucc_eq]; ring, termEntries_negSucc, hB]; omega
-    erw [eqfree hce c]
+    rw [eqfree hce c]
     -- Apply the negative composite expansion, then the codomain wrapper.
-    erw [φneg_comp_dcomp_negSucc_single k 0 B (fun i => c (finCongr hce.symm i))]
+    rw [φneg_comp_dcomp_negSucc_single k 0 B (fun i => c (finCongr hce.symm i))]
     -- Codomain reconciliation: `termIso q .hom ∘ eqToHom ∘ termIso D .inv` on a single
     -- reindexes the tuple by `finCongr` (`D = -↑(B+1) = q`).
     have hcod : ∀ (D : ℤ) (hD : D = q) (s : Fin (termEntries D) → H),
@@ -218,8 +218,8 @@ theorem lhs_reindexDiag_negEdge_single (q : ℤ) (hq : q ≤ -2)
     erw [Rep.inv_hom_apply]
     -- BUMP (A.1): `hcod` unifies its tuple argument only at `default` (`Fin (B+1)` vs
     -- `Fin (termEntries (-↑(B+1)))`).
-    erw [hcod (-↑(B + 1)) (by rw [hB]; omega)]
-    erw [ofMulActionTensorIso_hom_single]
+    rw [hcod (-↑(B + 1)) (by rw [hB]; omega)]
+    rw [ofMulActionTensorIso_hom_single]
     rw [mul_one, MonoidAlgebra.smul_single', mul_one]
     refine congr_arg₂ MonoidAlgebra.single (Prod.ext ?_ ?_) rfl
     · funext j; rfl
@@ -426,12 +426,12 @@ theorem rhsTerm2_reindexDiag_negEdge_single (n : ℕ)
   -- residual identity morphisms it left behind (`(𝟙 Y).hom u = u` is `rfl`; the
   -- `𝟙 ≫ 𝟙 ≫ d` leg needs `erw` because the objects agree only at `default`).
   have hidu : ∀ (Y : Rep k H) (u : Y), (Rep.Hom.hom (𝟙 Y)) u = u := fun _ _ => rfl
-  erw [hidu, hidu, hidu]
+  rw [hidu, hidu, hidu]
   have hd : (𝟙 ((X).X (-↑(n + 1))) ≫ 𝟙 ((X).X (Int.negSucc (n + 1) + 1))
         ≫ (X).d (Int.negSucc n) (Int.negSucc (n + 1)))
       = (X).d (Int.negSucc n) (Int.negSucc (n + 1)) := by
-    erw [Category.id_comp, Category.id_comp]
-  erw [hd]
+    rw [Category.id_comp]; erw [Category.id_comp]
+  rw [hd]
   exact φneg_comp_oneTensorD_termIso_inv_single k 0 n _
 
 end CFT.Cup

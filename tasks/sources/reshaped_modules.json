@@ -79,7 +79,7 @@
     "continuousCohomologyFunctorPull_comm": "MultiInd-tower induction of the hand-built pullback engine; upstream ContinuousCohomology.map / cochainsMap (Mathlib #41144) provides it; no consumer in port-source (memo §5)",
     "continuousCohomologyComplexPull": "MultiInd-tower induction of the hand-built pullback engine; upstream ContinuousCohomology.map / cochainsMap (Mathlib #41144) provides it; no consumer in port-source (memo §5)",
     "continuousCohomologyFunctorPull_hom_eq_pull": "MultiInd-tower induction of the hand-built pullback engine; upstream ContinuousCohomology.map / cochainsMap (Mathlib #41144) provides it; no consumer in port-source (memo §5)",
-    "continuousCohomologyHomogeneousCochainsPull_hom_app": "MultiInd-tower induction of the hand-built pullback engine; upstream ContinuousCohomology.map / cochainsMap (Mathlib #41144) provides it; no consumer in port-source (memo §5)"
+    "continuousCohomologyHomogeneousCochainsPull_hom_app": "replaced by the rfl lemma CFT.ProfiniteCohomology.continuousCohomologyHomogeneousCochainsPull_hom (same module): (continuousCohomologyHomogeneousCochainsPull φ B).hom = ContinuousCohomology.cochainsMap (contHom φ.symm) (continuousCohomologyResRoundTrip φ B).hom — port-source's continuousGroupPullbackCochains ≫ homogeneousCochains.map roundTrip is now a single upstream cochainsMap (Mathlib #41144), so the MultiInd-tower induction is vacuous. Port-source consumers ContinuousCohomologyTransportFinite.lean:95, MixedTargetCocone.lean:639,1125, MixedTargetColimitIso.lean:208,524 must rewrite with continuousCohomologyHomogeneousCochainsPull_hom (and, for the full transport, continuousCohomologyTransport_hom / continuousCohomologyCochainsTransport_hom)"
    },
    "dropped_prefixes": []
   },

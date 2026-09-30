@@ -215,6 +215,36 @@ noncomputable def continuousCohomologyTransport (φ : P ≃ₜ* Q) (n : ℕ) {A 
     continuousCohomology n A ≅ continuousCohomology n B :=
   (HomologicalComplex.homologyFunctor _ _ n).mapIso (continuousCohomologyCochainsTransport φ e)
 
+/-- **The cochain-level transport factors through the group transport**: it is the coefficient
+map `e.hom` (a `cochainsMap` along the identity) followed by
+`continuousCohomologyHomogeneousCochainsPull φ B`. -/
+-- blueprint.tex sec:profinite-cohom (transport = coefficient map, then group transport)
+lemma continuousCohomologyCochainsTransport_hom (φ : P ≃ₜ* Q) {A : TopRep.{u} k P}
+    {B : TopRep.{u} k Q} (e : A ≅ res ((contHom φ : P →ₜ* Q) : P →* Q) B) :
+    (continuousCohomologyCochainsTransport φ e).hom =
+      ContinuousCohomology.cochainsMap (ContinuousMonoidHom.id P) e.hom ≫
+        (continuousCohomologyHomogeneousCochainsPull φ B).hom := by
+  have h := ContinuousCohomology.cochainsMap_comp (ContinuousMonoidHom.id P) (contHom φ.symm)
+    (X := A) e.hom (continuousCohomologyResRoundTrip φ B).hom
+  rw [continuousCohomologyHomogeneousCochainsPull_hom, ← h, continuousCohomologyCochainsTransport]
+  exact ContinuousCohomology.cochainsMap_congr (ContinuousMonoidHom.ext fun _ => rfl)
+    (by ext x; rfl)
+
+/-- **The transport factors as `port-source` defined it**: `mapIso e ≪≫ ResNatIso.app B`, i.e.
+the coefficient map `e.hom` on continuous cohomology followed by
+`continuousCohomologyResNatIso φ n B`.  Consumers that unfolded `continuousCohomologyTransport`
+expecting that factorisation rewrite with this lemma instead. -/
+-- blueprint.tex sec:profinite-cohom (transport = coefficient map, then group transport)
+lemma continuousCohomologyTransport_hom (φ : P ≃ₜ* Q) (n : ℕ) {A : TopRep.{u} k P}
+    {B : TopRep.{u} k Q} (e : A ≅ res ((contHom φ : P →ₜ* Q) : P →* Q) B) :
+    (continuousCohomologyTransport φ n e).hom =
+      ContinuousCohomology.map (ContinuousMonoidHom.id P) e.hom n ≫
+        (continuousCohomologyResNatIso φ n B).hom := by
+  rw [continuousCohomologyTransport, continuousCohomologyResNatIso, Functor.mapIso_hom,
+    Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map,
+    HomologicalComplex.homologyFunctor_map, continuousCohomologyCochainsTransport_hom,
+    HomologicalComplex.homologyMap_comp]
+
 /-!
 ## Group-side naturality of the transport along a commuting square
 

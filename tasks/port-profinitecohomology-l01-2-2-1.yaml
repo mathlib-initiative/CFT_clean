@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-2-2-1
 title: "Tag shiftUpShortComplex / shiftUpFunctor / conjEndo @[implicit_reducible] and clear the declared seams of their three modules"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -44,3 +44,38 @@ notes: |
   Filed 2026-09-30 by the worker of port-profinitecohomology-l01-2-2, which tagged the 34 in-module
   wrappers of InflationRestriction.lean and reduced its declared `ours` seams to the six above, all of
   them blocked only on these three external definitions.
+
+  DONE 2026-09-30 (this session).
+  * `CFT.Foundations.shiftUpShortComplex` was **already** tagged at the merge base (landed by
+    port-foundations-tag-pass-1-1, CFT/Foundations/DimensionShift.lean:666), so DimensionShift.lean was
+    not touched. Only two tags were missing; both landed as separate `attribute` commands right after
+    their definitions (declaration text byte-identical, so rule-5 sigdiff sees nothing):
+    `attribute [implicit_reducible] shiftUpFunctor` (CFT/Foundations/DimensionShiftFunctor.lean) and
+    `attribute [implicit_reducible] conjEndo` (CFT/Foundations/ChangeCompat.lean).
+  * Measured effect (`.lake/seams-a.json`, seamcheck of InflationRestriction / ChangeCompat /
+    DimensionShiftFunctor after the tags): **none of the six theorems has a `CFT.*` constant in its
+    load-bearing set any more**. What is left is Mathlib: `Rep.quotientToInvariantsFunctor`,
+    `groupCohomology`, `HomologicalComplex.homologyFunctor`, `ShortComplex.SnakeInput.L₂'`,
+    `HomologicalComplex.HomologySequence.snakeInput`, `groupCohomology.cochainsFunctor`, `Eq.mpr`,
+    `Representation.ofQuotient`, … — i.e. `cause: upstream`.
+  * Markers: three of the six now **elaborate without** the option and their
+    `set_option backward.isDefEq.respectTransparency false in` lines were deleted
+    (`resToInvariantsHigher_dimShift_square`, `transgressionHigher_dimShift_square`,
+    `resH0NatIso_hom_conjEndo_comm`). The other three still fail to elaborate without it
+    (`kerInfShiftKerComp_comp_zero`: `Type mismatch` on the closing `kernel.condition`;
+    `kerInfShiftKey_natTrans`: `rewrite` cannot find the pattern after the `change`;
+    `kerInflationShiftIso_hom_comp_ι_δ`: `simp made no progress`) — because Mathlib's `kernel` /
+    snake-input / `groupCohomology` spellings must unfold, not ours. They keep the marker and their
+    annotations were re-caused `construction` → `upstream` with the Mathlib constants named. Rule 6 is
+    respected: the annotations of the three marker-free theorems were re-keyed
+    `…::upstream::<decl>` (the `…::backward.isDefEq.respectTransparency=false::<decl>` key no longer
+    describes the file) and still document the residual upstream seam.
+  * `dashboard/definitions/CFT.Foundations.{shiftUpFunctor,conjEndo}.json` flipped `deferred` → `tagged`
+    with the landing evidence; `CFT.Foundations.shiftUpShortComplex.json` was already `tagged`.
+  * The other seams of the three touched modules are pre-existing and their theorem text is unchanged
+    since the merge base, so `scripts/port_gate_check.py`'s `inherited_theorem` exemption covers them
+    (ChangeCompat: 30 hidden / 4 declared `ours`; InflationRestriction: 59 hidden / 2 declared `ours`
+    — `invSESb_shortExact`, `invConnectingNaturality`; DimensionShiftFunctor: 1 hidden on
+    `cokerFunctorChangeApp`). Nothing there was touched.
+  * Cost note for the next session: seamcheck of these three modules together is ~15 min wall clock
+    with `--jobs 3`; the full `lake build` after the two tags rebuilt 3552 jobs in ~6 min.

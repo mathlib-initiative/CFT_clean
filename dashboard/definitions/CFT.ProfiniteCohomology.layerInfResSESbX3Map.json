@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResSESbX3Map",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (attribute line above the `def`; the signature is untouched for sigdiff), rebuild the module and re-run seamcheck",
+   "outcome": "no seam named this definition in the pre-tag run; tagged with its siblings so that the module's consumers reduce the whole wrapper chain at `.implicit` (no seam appeared after tagging)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES before/after tagging the module's wrappers (.lake/seams_ses.json → .lake/seams_all.json): hidden `ours` 35 → 1 (the remaining one, `layerInfResSESbGApp_eq`, needed `CFT.Foundations.invConnecting` and was then cleared by the API lemma `invConnecting_forget₂_map`); declared `ours` 4 → 0; `lake build` of the module and of the full tree green, no warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `layerInfResRawInfl A U h 1`, the landed raw inflation at degree 1. No choice, limit or construction of its own.",
+ "task": "port-profinitecohomology-l02-1",
+ "date": "2026-09-30"
+}

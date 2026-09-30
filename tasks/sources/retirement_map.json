@@ -1041,5 +1041,12 @@
   "sites": 4,
   "replacement": "tateCohomology",
   "techdebt": "TechDebt.md Part III §C4 alias table: `tateCohomology` shadowed Mathlib's identical name (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140); deleting the CFT alias repointed every *bare* use, and the fully qualified sites simply lose the `CFT.Foundations.` prefix. The existing `Foundations.tateCohomology` row cannot cover them: sigdiff's rewrite has a `(?<![\\w.])` lookbehind, so it never matches inside `CFT.Foundations.tateCohomology` — exactly the sibling situation of the `CFT.Foundations.tateCohomologyFunctor` row above. Added by task port-triviality-l02-1 for the 4 statement sites in CFT/Triviality/PElementary.lean."
+ },
+ {
+  "removed": "CFT.Foundations.les_δ",
+  "files": 1,
+  "sites": 5,
+  "replacement": "groupCohomology.δ",
+  "techdebt": "TechDebt.md Part III §C4 alias table (row `les_δ` → `groupCohomology.δ`, 235 sites): port-source's `CFT/Foundations/LongExactSequence.lean` declared `noncomputable abbrev les_δ (i j : ℕ) (hij : i + 1 = j) := groupCohomology.δ hX i j hij`, a thin re-export deleted by the 2026-08-18 sweep (commit 79319596f). Same term, no statement change. Fully-qualified spelling because sigdiff's `(?<![\\w.])` lookbehind never matches after a dot. Added by task port-profinitecohomology-l02-1 for the statement sites in CFT/ProfiniteCohomology/ContinuousInfResDimShiftSES.lean (`layerInfResSESbGApp_eq`, `layerInfResSESbGApp_naturality_δ`)."
  }
 ]

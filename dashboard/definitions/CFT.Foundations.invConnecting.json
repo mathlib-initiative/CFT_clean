@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.invConnecting",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `invConnecting_forget₂_map : (forget₂ _ (ModuleCat k)).map (invConnecting B H) = (resH0NatIso H).inv.app _ ≫ groupCohomology.δ _ 0 1 rfl := rfl` (in CFT/ProfiniteCohomology/ContinuousInfResDimShiftSES.lean, its only consumer here), and `layerInfResSESbGApp_eq` repointed from `simp only [invConnecting]; rfl` to `exact invConnecting_forget₂_map _ _`",
+   "outcome": "seam removed in `layerInfResSESbGApp_eq`",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES: `layerInfResSESbGApp_eq` needs `[HomologicalComplex.homologyFunctor, Rep.quotientToInvariantsFunctor, groupCohomology.functor, CFT.Foundations.invConnecting]` in .lake/seams_all.json, no CFT constant in .lake/seams_all2.json; build green."
+  }
+ ],
+ "reason": "`invConnecting` is `Rep.ofHom` of a bundled intertwining map whose `isIntertwining'` field is a ~40-line tactic proof in CFT/Foundations/InflationRestriction.lean; it could also be tagged, but that re-elaborates every downstream module of InflationRestriction for one consumer seam, so the consumer-facing API lemma was given instead (the lemma could move to InflationRestriction.lean in a later Foundations pass).",
+ "task": "port-profinitecohomology-l02-1",
+ "date": "2026-09-30"
+}

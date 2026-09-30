@@ -3,7 +3,7 @@ id: port-profinitecohomology-l02-1
 title: "Port 6 ProfiniteCohomology module(s), import level 2, slab 2: ClosedSubgroupTransport, ColimitBridge, CompactTateLimitExact, ContinuousCohomologyTransportInf, ContinuousDimensionShift, ContinuousInfResDimShiftSES"
 status: open
 priority: high
-depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-6, port-ruling-contcohom-toprep]
+depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-6, port-ruling-contcohom-toprep, port-profinitecohomology-l02-1-1, port-profinitecohomology-l02-1-2]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 2 · chunk `port-profinitecohomology-l02-1` · import level 2 (all imports are already in this repository or in chunks this task depends on).
@@ -58,6 +58,55 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  ## Session 1 (2026-09-30, worktree_000068) — 3 of 6 modules landed; the other 3 split into children
+  ### Landed (green, 0 warnings, 0 hidden `ours` seams)
+  * `CompactTateLimitExact.lean` — port-source verbatim up to lint: `haveI`/`letI` → `have`/`let` on Prop goals,
+    `Set.mem_setOf_eq` → `Set.mem_ofPred_eq` (deprecated 2026-07-09). Long proofs (85/90 lines) shared their whole
+    Kőnig step: extracted `exists_limMap_eq_of_compact_fibres` (+ the fibre functor `limitFibreSystem`, tagged,
+    and `limitFibreSystem_map_val`); both theorems now only prove fibre compactness/nonemptiness (< 40 lines).
+  * `ContinuousDimensionShift.lean` — same lint fixes. Tagged `@[implicit_reducible]`: `contInd` (`Rep.of`),
+    `contShiftUpHom` (`Rep.ofHom`), `contShiftUp` (`cokernel`), `contShiftUpShortComplex` (`ShortComplex.mk`);
+    API lemma `contIndRepr_apply_apply` (rfl) for the non-wrapper `contIndRepr`. Hidden `ours` 4 → 0. Long proofs:
+    the stabiliser subgroup was built by hand three times → `repStab` + `mem_repStab`/`coe_repStab`; the tube-lemma
+    step → `exists_isOpen_forall_mul_eq`. No proof > 40 lines left.
+  * `ContinuousInfResDimShiftSES.lean` — retired names: `fixedRep` → `Rep.quotientToInvariants` (map),
+    `CFT.Foundations.les_δ` → `groupCohomology.δ` (NEW map row, TechDebt §C4 alias table), `CFT.Foundations.cohomology`
+    → `groupCohomology` (map), `CFT.Foundations.map_hom_congr` → `groupCohomology.map_congr` (map; §C8 binder order),
+    `shiftUpInvariantsShortComplex.{u, u}` → `.{u}` (one universe here). Lint: 80 `haveI/letI`, 20 unused simp args,
+    2 deprecations (`LinearMap.restrict_coe_apply`, `IntertwiningMap.coe_eq_toLinearMap`), 11 `omit [TopologicalSpace G]`,
+    27 long lines; two unused binders kept (statement text) and referenced (`have _ := hVU`; `haveI _ := h` in
+    `layerInfResSESaLayerHom`, inlined). Flags: 11 → 6 (5 + 1 not load-bearing, removed; 1 new on the extracted
+    `H0Iso_inv_comp_map`, Mathlib's `shortComplexH0` seam). Tagged 47 wrappers of this module plus `layerInfResMid`,
+    `layerInfResInf` in ContinuousInfResDiagram; API lemma `invConnecting_forget₂_map` for `CFT.Foundations.invConnecting`
+    (not tagged: it would re-elaborate InflationRestriction's whole downstream for one seam). Hidden `ours` 35 → 0,
+    declared `ours` 4 → 0. Six `respectTransparency` markers remain, all accounted for: 4 declared seams needing only
+    Mathlib (annotated `upstream`: `H0Iso_inv_comp_map`, `layerInfResSESaX1CohMap_refl`, `_comp`,
+    `layerInfResSESbGApp_naturality_H0`) and 2 needed for elaboration only (stored terms pass seamcheck / is a def):
+    `layerInfResSESaX1CohMap_eq_map` (without it: `rw [Iso.comp_inv_eq]` "did not find pattern `?f ≫ Iso.inv ?α`") and
+    the def `layerInfResSESaX1CohLeftIso` (without it: `rw [Category.assoc]` "did not find pattern `(?f ≫ ?g) ≫ ?h`");
+    both verified in session 2 by deleting the flag and rebuilding, and commented above the marker. Long proofs: the two
+    > 40 (54, 43) shrank below 40 (extracted `H0Iso_inv_comp_map`; group-hom side golfed to `ext; simp`).
+  ### For Edison (statement items, TechDebt §12: judgement warnings go to Edison as a list)
+  * `ContinuousInfResDimShiftSES.lean` ~l.220, `layerInfResSESaX2Raw_maps_invariants`: hypothesis `hVU` is unused; kept and fake-used
+    (`have _ := hVU`) to silence the unused-variable linter.
+  * `ContinuousInfResDimShiftSES.lean` ~l.1898, `layerInfResSESaLayerHom`: hypothesis `h` is unused; kept and
+    fake-used (`haveI _ := h`). Dropping either hypothesis is a statement change — Edison's decision.
+  ### Split off (no Lean left behind)
+  * `ColimitBridge.lean` → `port-profinitecohomology-l02-1-1` (reshaped rebase of 1752 lines onto TopRep).
+  * `ClosedSubgroupTransport.lean`, `ContinuousCohomologyTransportInf.lean` → `port-profinitecohomology-l02-1-2`
+    (both import `ContinuousCohomologyTransport`, not landed; owned by `port-profinitecohomology-l01-2-1`).
+  This task stays `open` until both children are complete.
+  Lessons:
+  * Next time, budget the gate for seamcheck's cost on big modules: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4
+    --out .lake/seams_ses.json CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES` took ~23 min for 95 theorems
+    (2026-09-30); run it once per batch of tags, not per tag.
+  * Next time, tag a structure-literal functor rather than giving it an `rfl` API lemma: seamcheck re-checks the stored term,
+    so `limitFibreSystem_map_val := rfl` was still flagged until `limitFibreSystem` itself was `@[implicit_reducible]`.
+  * Watch for markers seamcheck cannot justify: a `rw` can need `respectTransparency false` to *elaborate* even when the
+    stored term passes (and defs are not checked at all). Test each such marker by deleting it and rebuilding; keep it
+    only with the error quoted in a comment above the marker.
+  * Watch for sigdiff comparing binder names textually: an unused hypothesis cannot be renamed `_h` (that is a statement
+    diff). Keep the name, silence the linter by a use (`have _ := h`), and list it for Edison as a statement item.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).

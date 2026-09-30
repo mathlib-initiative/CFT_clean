@@ -5106,13 +5106,11 @@
   "note": "Upstream seam. After tagging `restrictionQuotientMap`, `restrictionLayerEquiv`, `fixedInclRes` (dashboard/definitions/, task port-profinitecohomology-l05-2) no CFT definition is load-bearing; the proof's `← groupCohomology.map_comp` must identify `Rep.res (f.comp g) A` with `Rep.res g (Rep.res f A)` and the coefficient composite `ψ ≫ (Rep.resFunctor g).map φ`, which only holds up to unfolding Mathlib's `Rep.res`/`IntertwiningMap.comp`/`MulEquiv` constructions. Tried: deleting the marker -> `Tactic rewrite failed: Did not find an occurrence of the pattern map ?f ?φ ?n ≫ map ?g ?ψ ?n`."
  },
  "CFT.ProfiniteCohomology.TateDeltaDeflationNegOne::backward.isDefEq.respectTransparency=false::tateδ_comp_deflationTateZero_eq": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.ProfiniteCohomology.kernelBridgeNegOne",
-   "CFT.ProfiniteCohomology.tateZeroCokernelIso",
-   "CFT.Foundations.tateCohomologyNegOneIsoKerNorm",
    "Rep.quotientToInvariantsFunctor"
   ],
-  "note": "Declared seam that seamcheck could not measure: re-checking the proof term at default transparency times out (`whnf`/`isDefEq`, 400000 heartbeats), so the load-bearing set is not minimised and the gate skips it (captured=false). The partial capture names the CFT definitions listed in `needs`. Marker kept from port-source; follow-up task port-profinitecohomology-l05-2-1 measures it with a larger budget and spends the per-definition attempts. Also carries `maxHeartbeats 800000` (the `seam1` ascription `(T.map F).Xᵢ` ↔ `Rep.quotientToInvariants Tᵢ P`; 200000 times out, measured this session)."
+  "mathlib": "Rep.quotientToInvariantsFunctor (no `@[simps]`/`_obj` lemma: `(quotientToInvariantsFunctor S).obj X` ≡ `X.quotientToInvariants S` holds only by unfolding it)",
+  "note": "Measured (task port-profinitecohomology-l05-2-1): seamcheck's default-transparency re-check times out even at 4000000 heartbeats (>8 min, killed), so the load-bearing set was measured directly: the stored proof term re-checks at `.implicit` with {kernelBridgeNegOne, tateZeroCokernelIso, tateCohomologyNegOneIsoKerNorm, Rep.quotientToInvariantsFunctor} allowed to unfold, and leave-one-out minimisation leaves exactly [Rep.quotientToInvariantsFunctor] (probe: dashboard/tools/seam_allow_probe.py, 855 ms). No CFT definition is load-bearing. The seam is the `seam1` ascription `(T.map (Rep.quotientToInvariantsFunctor P)).Xᵢ` ↔ `Rep.quotientToInvariants T.Xᵢ P` (Mathlib's functor has no `obj` simp/rfl lemma at reducible transparency). Tried: deleting the marker -> `Tactic rewrite failed: Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h` at `h1` (the Category instance on `Rep k (G ⧸ P)` reached through the functor spelling). Also carries `maxHeartbeats 800000` (the same ascription defeq; 400000 fails, measured by port-profinitecohomology-l05-2)."
  }
 }

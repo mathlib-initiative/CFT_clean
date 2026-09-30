@@ -97,6 +97,25 @@ namespace CFT.ProfiniteCohomology
 
 universe u
 
+/-- Two coefficient `Submodule.mapQ`s whose underlying linear maps compose to the identity
+compose to the identity of the source quotient in `ModuleCat`. This is the step the trivial-layer
+clauses `tateProfiniteTransition_self_zero` / `_self_negOne` share (the degree `≤ -2` clause goes
+through homology instead, `deflationHomology_quotOfQuot_self_transport`). -/
+-- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, coefficient step)
+theorem ofHom_mapQ_comp_ofHom_mapQ_eq_id {k M N : Type u} [CommRing k] [AddCommGroup M]
+    [Module k M] [AddCommGroup N] [Module k N] {p : Submodule k M} {q : Submodule k N}
+    (f : M →ₗ[k] N) (g : N →ₗ[k] M) (hf : p ≤ q.comap f) (hg : q ≤ p.comap g)
+    (hgf : g ∘ₗ f = LinearMap.id) :
+    ModuleCat.ofHom (p.mapQ q f hf) ≫ ModuleCat.ofHom (q.mapQ p g hg)
+      = 𝟙 (ModuleCat.of k (M ⧸ p)) := by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
+    Submodule.mapQ_apply, ModuleCat.hom_id, LinearMap.id_coe, id_eq]
+  exact congrArg Submodule.Quotient.mk (LinearMap.congr_fun hgf x)
+
 section ProfiniteTate
 
 variable {k G : Type u} [CommRing k]
@@ -170,13 +189,13 @@ Proof deferred (per degree) to the three clause children
 `deflationTateNeg`). The main theorem is assembled from the three clauses by the
 same `i ≤ 0` case split used for `deflation`/`deflation_comp_deflation`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, degree 0)
--- Length (> 40 lines, rule 6): necessary as written — it assembles the degree-0 clause from the
--- presentation
--- isos (`tateCohomologyZeroIso`) and two `Submodule.mapQ` identities. General lemma: the three
--- `_self_*` clauses share the pattern "transport ∘ coefficient map = id on the trivial layer"; a
--- lemma stating it once for `tateCohomologyIsoOfCompatiblePair` at `quotOfQuot U U = ⊥` would cut
--- all three (follow-up port-profinitecohomology-l05-2-1). Not circular; the unfolding goes through
--- the API equations `tateProfiniteTransition_eq`/`deflation_apply_zero`/`deflationTateZero_eq`.
+-- Length (~40 lines, rule 6): it assembles the degree-0 clause from the presentation isos
+-- (`tateCohomologyZeroIso`) and the coefficient `mapQ` pair. The step it shares with `_self_negOne`
+-- ("two coefficient `mapQ`s composing to the identity") is extracted as
+-- `ofHom_mapQ_comp_ofHom_mapQ_eq_id`; the rest is degree-specific (the conjugation bridges live on
+-- different presentations, and `_self_neg` goes through homology), so no single transport lemma
+-- covers the three clauses. Not circular; the unfolding goes through the API equations
+-- `tateProfiniteTransition_eq`/`deflation_apply_zero`/`deflationTateZero_eq`.
 theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h0 : i = 0) :
     tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi
@@ -203,6 +222,8 @@ theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (
   -- The composite of the two coefficient maps on invariants is the identity.
   have hid : (compatibleInvariantsMap e φ).comp (invariantsInclToFixed B P) = LinearMap.id := by
     ext x
+    rw [LinearMap.comp_apply, compatibleInvariantsMap_coe, hφ, infTransCoeffIso_hom_hom_apply_coe,
+      LinearMap.id_apply]
     rfl
   -- The two coefficient `mapQ`s compose to the identity on the degree-0 quotient.
   have hmapQ : ModuleCat.ofHom (Submodule.mapQ (normSubmodule B)
@@ -211,14 +232,8 @@ theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (
         ≫ ModuleCat.ofHom (Submodule.mapQ (normSubmodule (Rep.quotientToInvariants B P))
             (normSubmodule B)
           (compatibleInvariantsMap e φ) (compatibleInvariantsMap_norm_le e φ))
-      = 𝟙 (ModuleCat.of k (B.ρ.invariants ⧸ normSubmodule B)) := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro q
-    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
-      Submodule.mapQ_apply, ModuleCat.hom_id, LinearMap.id_coe, id_eq]
-    exact congrArg Submodule.Quotient.mk (LinearMap.congr_fun hid x)
+      = 𝟙 (ModuleCat.of k (B.ρ.invariants ⧸ normSubmodule B)) :=
+    ofHom_mapQ_comp_ofHom_mapQ_eq_id _ _ _ _ hid
   -- Assemble: the mapQ composite collapses to the identity, sandwiched by the presentation iso.
   rw [Category.assoc, Category.assoc, hconj, ← Category.assoc (ModuleCat.ofHom _),
     hmapQ, Category.id_comp, Iso.hom_inv_id]
@@ -232,8 +247,9 @@ identity on `Ĥ⁻¹(G/U, A^U)`.
 Proof deferred to `profinite-cohom-4-1-1-1-2`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, degree -1)
 -- Length (> 40 lines, rule 6): same shape as `_self_zero` (degree -1 via
--- `modifiedHomologyZeroIsoTateNegOne`); same extraction candidate, filed in
--- port-profinitecohomology-l05-2-1. Not circular; the unfolding goes through the API equations
+-- `modifiedHomologyZeroIsoTateNegOne`); the shared `mapQ` step is
+-- `ofHom_mapQ_comp_ofHom_mapQ_eq_id`.
+-- Not circular; the unfolding goes through the API equations
 -- `tateProfiniteTransition_eq`/`deflation_apply_negOne`.
 theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h1 : i = -1) :
@@ -266,21 +282,15 @@ theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ)
   -- the compatible-pair map is the identity on underlying vectors of `A`.
   have hid : (compatibleNormKerMap e φ).comp (coeffNormNormKer B P) = LinearMap.id := by
     ext x
-    change ((normEndo B P (x : B.V)) : A.V) = ((x : B.V) : A.V)
-    rw [normEndo_of_eq_bot B hPbot]
+    rw [LinearMap.comp_apply, compatibleNormKerMap_coe, hφ, infTransCoeffIso_hom_hom_apply_coe,
+      coeffNormNormKer_coe, normEndo_of_eq_bot B hPbot, LinearMap.id_apply]
   -- The two coefficient `mapQ`s compose to the identity on the modified-homology quotient.
   have hmapQ : ModuleCat.ofHom (Submodule.mapQ _ _ (coeffNormNormKer B P)
           (coeffNormNormKer_augmentation_le B P))
         ≫ ModuleCat.ofHom (Submodule.mapQ _ _ (compatibleNormKerMap e φ)
           (compatibleNormKerMap_augmentation_le e φ))
-      = 𝟙 (modifiedHomologyZero B) := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro q
-    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
-      Submodule.mapQ_apply]
-    exact congrArg Submodule.Quotient.mk (LinearMap.congr_fun hid x)
+      = 𝟙 (modifiedHomologyZero B) :=
+    ofHom_mapQ_comp_ofHom_mapQ_eq_id _ _ _ _ hid
   -- Assemble: the mapQ composite collapses to the identity, sandwiched by the presentation iso.
   -- (`hmapQ` names its target `modifiedHomologyZero B` so that `Category.id_comp` matches the
   -- source of `(modifiedHomologyZeroIsoTateNegOne B).hom` syntactically; with `𝟙 _` the plain
@@ -299,9 +309,9 @@ Proof deferred to `profinite-cohom-4-1-1-1-3`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, degrees ≤ -2)
 -- Length (> 40 lines, rule 6): the degree ≤ -2 clause goes through homology duality
 -- (`tateNegIsoHomology`, `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology`); the
--- statement `hbridge` is spelled out only to fix the `groupHomology.map` form. Same extraction
--- candidate as `_self_zero` (port-profinitecohomology-l05-2-1). Not circular; the unfolding goes
--- through the API equations `tateProfiniteTransition_eq`/`deflation_apply_neg`.
+-- statement `hbridge` is spelled out only to fix the `groupHomology.map` form; the trivial-layer
+-- identity itself is the extracted `deflationHomology_quotOfQuot_self_transport`. Not circular; the
+-- unfolding goes through the API equations `tateProfiniteTransition_eq`/`deflation_apply_neg`.
 theorem tateProfiniteTransition_self_neg {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h2 : i ≤ -2) :
     tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi

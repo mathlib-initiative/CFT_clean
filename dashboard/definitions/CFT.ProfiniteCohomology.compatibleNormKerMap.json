@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.compatibleNormKerMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint the consumer (tateProfiniteTransition_self_negOne, its `hid` step: `ext x; rfl` / `ext x; change …`) to the existing rfl API lemma `compatibleNormKerMap_coe` via `rw`",
+   "outcome": "seam removed: the consumer passes the strict check",
+   "evidence": "before: allow-set probe (dashboard/tools/seam_allow_probe.py) with this definition among 8 allowed candidates still FAILED on the `hid` `Eq.refl`/`change` step (the step unfolds it together with Mathlib `Subtype`/`Rep` structure); after the repoint `seamcheck.py --cache none CFT.ProfiniteCohomology.Tate` reports tateProfiniteTransition_self_negOne OK"
+  }
+ ],
+ "reason": "Not a pure wrapper (a `codRestrict`/`Rep.mkIso` with a proof obligation); its underlying-vector value is exposed by the rfl lemma `compatibleNormKerMap_coe`, which consumers should use instead of unfolding.",
+ "task": "port-profinitecohomology-l05-2-1",
+ "date": "2026-09-30"
+}

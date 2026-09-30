@@ -59,6 +59,7 @@ holds when `[Module.Finite ℤ A]` (`finite_tateProfiniteLayer`), and also for
 def TateProfiniteLayersFinite (A : Rep ℤ G) (i : ℤ) (hi : i ≤ 0) : Prop :=
   ∀ U : OpenNormalSubgroup G, Finite ↥((tateProfiniteDiagram A i hi).obj U)
 
+omit [TotallyDisconnectedSpace G] in
 /-- `[Module.Finite ℤ A]` supplies the abstract layer-finiteness hypothesis, via
 `finite_tateProfiniteLayer`. -/
 theorem tateProfiniteLayersFinite_of_moduleFinite (A : Rep ℤ G) [Module.Finite ℤ A]
@@ -94,20 +95,16 @@ noncomputable def tateProfiniteFiniteDiagramOfFinite (A : Rep ℤ G)
     FiniteGrp.ofHom
       (((tateProfiniteDiagram A i hi).map f).hom.toAddMonoidHom.toMultiplicative)
   map_id U := by
-    haveI : Finite ↥((tateProfiniteDiagram A i hi).obj U) := hfin U
+    have : Finite ↥((tateProfiniteDiagram A i hi).obj U) := hfin U
     ext x
-    simp only [CategoryTheory.Functor.map_id, FiniteGrp.ofHom_apply,
-      AddMonoidHom.coe_toMultiplicative, Function.comp_apply, ModuleCat.hom_id,
-      LinearMap.toAddMonoidHom_coe, LinearMap.id_coe, id_eq]
+    simp only [CategoryTheory.Functor.map_id, ModuleCat.hom_id]
     rfl
   map_comp {V U W} f g := by
-    haveI : Finite ↥((tateProfiniteDiagram A i hi).obj V) := hfin V
-    haveI : Finite ↥((tateProfiniteDiagram A i hi).obj U) := hfin U
-    haveI : Finite ↥((tateProfiniteDiagram A i hi).obj W) := hfin W
+    have : Finite ↥((tateProfiniteDiagram A i hi).obj V) := hfin V
+    have : Finite ↥((tateProfiniteDiagram A i hi).obj U) := hfin U
+    have : Finite ↥((tateProfiniteDiagram A i hi).obj W) := hfin W
     ext x
-    simp only [CategoryTheory.Functor.map_comp, ModuleCat.hom_comp,
-      FiniteGrp.ofHom_apply, AddMonoidHom.coe_toMultiplicative, Function.comp_apply,
-      LinearMap.toAddMonoidHom_coe, LinearMap.coe_comp]
+    simp only [CategoryTheory.Functor.map_comp, ModuleCat.hom_comp]
     rfl
 
 /-- **Profinite structure on `Ĥⁱ(G, A)` for `i ≤ 0`** (`profinite-cohom:topology`(i),
@@ -121,6 +118,7 @@ noncomputable def tateProfiniteProfiniteGrpOfFinite (A : Rep ℤ G)
     (i : ℤ) (hi : i ≤ 0) (hfin : TateProfiniteLayersFinite A i hi) : ProfiniteGrp.{0} :=
   limit (tateProfiniteFiniteDiagramOfFinite A i hi hfin ⋙ forget₂ FiniteGrp ProfiniteGrp)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Faithfulness of the profinite structure** (`profinite-cohom:topology`(i)):
 the underlying additive group of the profinite group `tateProfiniteProfiniteGrp A i`
 is (additively) `Ĥⁱ(G, A) = tateProfinite A i`. Both are the cofiltered limit of
@@ -157,7 +155,7 @@ theorem tateProfinite_addEquiv_profiniteGrpOfFinite (A : Rep ℤ G)
   set D := tateProfiniteDiagram A i hi with hDdef
   set F := tateProfiniteFiniteDiagramOfFinite A i hi hfin ⋙ forget₂ FiniteGrp ProfiniteGrp
     with hFdef
-  haveI := hpres F
+  have := hpres F
   let tP := isLimitOfPreserves (forget ProfiniteGrp) (limit.isLimit F)
   let tM := isLimitOfPreserves (forget (ModuleCat ℤ)) (limit.isLimit D)
   -- underlying-set ≃ sections, on each side
@@ -232,7 +230,8 @@ projection `tateProfiniteπ A i hi U` recovers the underlying function of the
 `Classical.choice` of the `Nonempty` form, and is what makes the Hom-side layer
 projections of `cf:nakayama-tate-profinite` computable through the faithfulness
 transport `homTateContinuousAddEquiv`. -/
--- blueprint.tex profinite-cohom:topology (i) (projection-compatible transport, `i ≤ 0`, abstracted)
+-- blueprint.tex profinite-cohom:topology (i)
+-- (projection-compatible transport, `i ≤ 0`, abstracted)
 structure TateProfiniteTransportGrpOfFinite (A : Rep ℤ G) (i : ℤ) (hi : i ≤ 0)
     (hfin : TateProfiniteLayersFinite A i hi) where
   /-- The transport additive equivalence `Additive ↥(Ĥⁱ_prof) ≃+ Ĥⁱ(G,A)`. -/
@@ -246,7 +245,8 @@ structure TateProfiniteTransportGrpOfFinite (A : Rep ℤ G) (i : ℤ) (hi : i �
       = limit.π (tateProfiniteFiniteDiagramOfFinite A i hi hfin ⋙
           forget₂ FiniteGrp ProfiniteGrp) U a
 
--- BUMP: A.1 — `ModuleCat.comp_apply` across the `tateProfinite A i ≡ limit (tateProfiniteDiagram A i hi)` `eqToHom` seam; Mathlib's knob.
+-- BUMP: A.1 — `ModuleCat.comp_apply` across the
+-- `tateProfinite A i ≡ limit (tateProfiniteDiagram A i hi)` `eqToHom` seam; Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Construction of the projection-compatible transport** for the finite-layer
 profinite structure (`profinite-cohom:topology`(i), `i ≤ 0`, abstracted).
@@ -256,7 +256,8 @@ of `tateProfinite_addEquiv_profiniteGrpOfFinite`, *keeping* the
 projection-commutation fact `hchar : limit.π D U (e a) = limit.π F U a` that the
 `Nonempty` statement discards, and composes with the `eqToHom` identification
 `Ĥⁱ(G,A) = limit D`. Verbatim mirror of `tateProfiniteTransportGrp`. -/
--- blueprint.tex profinite-cohom:topology (i) (projection-compatible transport, `i ≤ 0`, abstracted)
+-- blueprint.tex profinite-cohom:topology (i)
+-- (projection-compatible transport, `i ≤ 0`, abstracted)
 noncomputable def tateProfiniteTransportGrpOfFinite (A : Rep ℤ G) (i : ℤ) (hi : i ≤ 0)
     (hfin : TateProfiniteLayersFinite A i hi) :
     TateProfiniteTransportGrpOfFinite A i hi hfin := by
@@ -340,11 +341,13 @@ noncomputable def tateProfiniteTransportGrpOfFinite (A : Rep ℤ G) (i : ℤ) (h
   rw [hcancel]
   exact hchar a U
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Layerwise formula for the transported layer projection** for the
 finite-layer profinite structure (`profinite-cohom:topology`(i), `i ≤ 0`,
 abstracted). Pointwise consequence of `π_apply`; the abstract-finiteness mirror
 of `tateProfiniteπ_eq_limitπ_Grp`. -/
--- blueprint.tex profinite-cohom:topology (i) (transported layer projection = limit projection, abstracted)
+-- blueprint.tex profinite-cohom:topology (i)
+-- (transported layer projection = limit projection, abstracted)
 theorem tateProfiniteπ_eq_limitπ_GrpOfFinite (A : Rep ℤ G) (i : ℤ) (hi : i ≤ 0)
     (hfin : TateProfiniteLayersFinite A i hi) (U : OpenNormalSubgroup G)
     (v : ↥(tateProfinite A i)) :

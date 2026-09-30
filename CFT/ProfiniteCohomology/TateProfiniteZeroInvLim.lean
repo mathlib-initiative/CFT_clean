@@ -24,11 +24,11 @@ It introduces the objects that later scaffold/proof tasks
 * `CFT.ProfiniteCohomology.invariantsOfInvariantsEquiv A V` — the
   invariants-of-invariants identification `(A^V)^{G/V} = A^G` for `V` normal in
   `G`, as a `k`-linear equivalence
-  `((fixedRep A V).ρ).invariants ≃ₗ[k] A.ρ.invariants`.
+  `((Rep.quotientToInvariants A V).ρ).invariants ≃ₗ[k] A.ρ.invariants`.
 
 * `CFT.ProfiniteCohomology.normFiltration A V` — the norm filtration
   `B_V := N_{G/V} A^V ⊆ A^G`, an `AddSubgroup` of `A^G = A.ρ.invariants`, obtained
-  by transporting the norm submodule `normSubmodule (fixedRep A V)` of the finite
+  by transporting the norm submodule `normSubmodule (Rep.quotientToInvariants A V)` of the finite
   quotient `G/V` acting on the layer coefficients `A^V` along
   `invariantsOfInvariantsEquiv`.
 
@@ -39,7 +39,7 @@ It introduces the objects that later scaffold/proof tasks
 
 ## Reuse
 
-* `fixedRep`, `invariants_comp_subtype_mono` — `FiniteLayers.lean`.
+* `Rep.quotientToInvariants`, `invariants_comp_subtype_mono` — `FiniteLayers.lean`.
 * `normSubmodule`, `tateNormToInvariants` — `TateCohomologyZero.lean`.
 * `Representation.invariants` / `Rep.invariantsFunctor` — Mathlib
   `RepresentationTheory/Invariants.lean`.
@@ -67,7 +67,8 @@ underlying vector is fixed by *all* of `G`. This is the set-level identity
 -- blueprint.tex profinite-cohom:topology (ii) ((A^V)^{G/V} = A^G) -/
 theorem mem_invariants_quotientToInvariants
     (y : invariants (A.ρ.comp V.subtype)) :
-    y ∈ (fixedRep A V).ρ.invariants ↔ ∀ g : G, A.ρ g (y : A.V) = (y : A.V) := by
+    y ∈ (Rep.quotientToInvariants A V).ρ.invariants ↔
+      ∀ g : G, A.ρ g (y : A.V) = (y : A.V) := by
   rw [Representation.mem_invariants]
   constructor
   · intro h g
@@ -85,7 +86,7 @@ subgroup `V ≤ G`, as a `k`-linear equivalence. Both sides are the submodule of
 `A` cut out by `ρ g x = x` for all `g`; the map is the underlying-vector map.
 -- blueprint.tex profinite-cohom:topology (ii) ((A^V)^{G/V} = A^G) -/
 noncomputable def invariantsOfInvariantsEquiv :
-    (fixedRep A V).ρ.invariants ≃ₗ[k] A.ρ.invariants where
+    (Rep.quotientToInvariants A V).ρ.invariants ≃ₗ[k] A.ρ.invariants where
   toFun y := ⟨(y.1 : A.V),
     (mem_invariants_quotientToInvariants A V y.1).1 y.2⟩
   invFun x := ⟨⟨(x : A.V), fun v => x.2 v⟩,
@@ -97,7 +98,7 @@ noncomputable def invariantsOfInvariantsEquiv :
 
 @[simp]
 theorem invariantsOfInvariantsEquiv_apply_coe
-    (y : (fixedRep A V).ρ.invariants) :
+    (y : (Rep.quotientToInvariants A V).ρ.invariants) :
     ((invariantsOfInvariantsEquiv A V y : A.ρ.invariants) : A.V) = (y.1 : A.V) :=
   rfl
 
@@ -105,7 +106,7 @@ theorem invariantsOfInvariantsEquiv_apply_coe
 homomorphism (the `AddMonoidHom` shadow of `invariantsOfInvariantsEquiv`, used to
 transport additive subgroups without invoking the `k`-module structure). -/
 noncomputable def invariantsOfInvariantsAddHom :
-    (fixedRep A V).ρ.invariants →+ A.ρ.invariants where
+    (Rep.quotientToInvariants A V).ρ.invariants →+ A.ρ.invariants where
   toFun y := ⟨(y.1 : A.V),
     (mem_invariants_quotientToInvariants A V y.1).1 y.2⟩
   map_zero' := by apply Subtype.ext; rfl
@@ -116,7 +117,7 @@ equivalence (the `AddEquiv` shadow of `invariantsOfInvariantsEquiv`). Used to
 transport quotients without invoking the `k`-module structure, which for
 `k = ℤ` and `A : Rep ℤ G` triggers a genuine `Module ℤ` diamond. -/
 noncomputable def invariantsOfInvariantsAddEquiv :
-    (fixedRep A V).ρ.invariants ≃+ A.ρ.invariants where
+    (Rep.quotientToInvariants A V).ρ.invariants ≃+ A.ρ.invariants where
   toFun := invariantsOfInvariantsAddHom A V
   invFun x := ⟨⟨(x : A.V), fun v => x.2 v⟩,
     (mem_invariants_quotientToInvariants A V _).2 (fun g => x.2 g)⟩
@@ -136,14 +137,15 @@ variable (A : Rep k G)
 /-- The **norm filtration** `B_V := N_{G/V} A^V ⊆ A^G`: the image, under the
 invariants-of-invariants identification `(A^V)^{G/V} = A^G`, of the norm
 submodule `N_{G/V} A^V` of the finite quotient `G/V` acting on the layer
-coefficients `A^V = fixedRep A V`.
+coefficients `A^V = Rep.quotientToInvariants A V`.
 -- blueprint.tex profinite-cohom:topology (ii) (B_V = N_{G/V} A^V ⊆ A^G) -/
 noncomputable def normFiltration (V : OpenNormalSubgroup G) :
     AddSubgroup A.ρ.invariants :=
   haveI : (V : Subgroup G).Normal := V.isNormal'
-  (normSubmodule (fixedRep A (V : Subgroup G))).toAddSubgroup.map
+  (normSubmodule (Rep.quotientToInvariants A (V : Subgroup G))).toAddSubgroup.map
     (invariantsOfInvariantsAddHom A (V : Subgroup G))
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Monotonicity of the norm filtration**: `V ≤ U ⇒ N_{G/V} A^V ⊆ N_{G/U} A^U`,
 so `normFiltration A` is a valid inverse-system filtration for
 `UniversalNorms.invLim`. This is the filtration-inclusion the blueprint uses; it
@@ -166,7 +168,7 @@ theorem normFiltration_mono {V U : OpenNormalSubgroup G}
   rw [Submodule.mem_toAddSubgroup, normSubmodule, LinearMap.mem_range] at hz
   obtain ⟨y, rfl⟩ := hz
   rw [normFiltration, AddSubgroup.mem_map]
-  refine ⟨tateNormToInvariants (fixedRep A (U : Subgroup G))
+  refine ⟨tateNormToInvariants (Rep.quotientToInvariants A (U : Subgroup G))
         (CFT.ClassFormations.layerNormTransition (A := A) hle y), ?_, ?_⟩
   · rw [Submodule.mem_toAddSubgroup, normSubmodule, LinearMap.mem_range]
     exact ⟨_, rfl⟩
@@ -190,7 +192,7 @@ instance (V : OpenNormalSubgroup G) : (V : Subgroup G).Normal := V.isNormal'
 invariants-of-invariants identification `invariantsOfInvariantsEquiv`, as an
 additive equivalence. The right-hand quotient is by the norm filtration
 `normFiltration A V = B_V`, which is by construction the image of
-`normSubmodule (fixedRep A V)` under `invariantsOfInvariantsAddHom`.
+`normSubmodule (Rep.quotientToInvariants A V)` under `invariantsOfInvariantsAddHom`.
 
 We stay purely additive here to avoid the genuine `Module ℤ` diamond on
 `A : Rep ℤ G` (see the module docstring / the sibling defs task notes): the
@@ -198,7 +200,7 @@ underlying map is the additive shadow `invariantsOfInvariantsAddHom`.
 -- blueprint.tex profinite-cohom:topology (ii) ((A^V)^{G/V}/N ≃ A^G/B_V) -/
 noncomputable def tateProfiniteLayerZeroQuotEquiv (V : OpenNormalSubgroup G) :=
   QuotientAddGroup.congr
-    (normSubmodule (fixedRep A (V : Subgroup G))).toAddSubgroup
+    (normSubmodule (Rep.quotientToInvariants A (V : Subgroup G))).toAddSubgroup
     (normFiltration A V)
     (invariantsOfInvariantsAddEquiv A (V : Subgroup G))
     rfl
@@ -206,19 +208,19 @@ noncomputable def tateProfiniteLayerZeroQuotEquiv (V : OpenNormalSubgroup G) :=
 /-- **Per-layer degree-`0` Tate identification** for step (a) of
 `profinite-cohom:topology` (ii): for each open normal `V ≤ G`, the degree-`0`
 Tate cohomology of the finite quotient `G/V` with coefficients in the layer
-`A^V = fixedRep A V` is `A^G / N_{G/V} A^V = A^G / B_V`.
+`A^V = Rep.quotientToInvariants A V` is `A^G / N_{G/V} A^V = A^G / B_V`.
 
-Built from `tateCohomologyZeroIso (fixedRep A V)` — which gives
+Built from `tateCohomologyZeroIso (Rep.quotientToInvariants A V)` — which gives
 `Ĥ⁰(G/V, A^V) ≅ (A^V)^{G/V} / N_{G/V} A^V` — composed with the quotient transport
 `tateProfiniteLayerZeroQuotEquiv` carrying `(A^V)^{G/V}/N_{G/V}A^V` to
 `A^G / B_V` along `invariantsOfInvariantsEquiv`.
 -- blueprint.tex profinite-cohom:topology (ii)
 -- blueprint.tex profinite-cohom:tate-profinite -/
 noncomputable def tateProfiniteLayerZeroIso (V : OpenNormalSubgroup G) :
-    (tateCohomologyFunctor 0).obj (fixedRep A (V : Subgroup G)) ≅
+    (tateCohomologyFunctor 0).obj (Rep.quotientToInvariants A (V : Subgroup G)) ≅
       ModuleCat.of ℤ (↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A V) :=
   -- Construction: compose
-  --   `tateCohomologyZeroIso (fixedRep A V)`
+  --   `tateCohomologyZeroIso (Rep.quotientToInvariants A V)`
   --     : Ĥ⁰(G/V, A^V) ≅ ModuleCat.of ℤ ((A^V)^{G/V} ⧸ N_{G/V} A^V)
   -- with the quotient transport `tateProfiniteLayerZeroQuotEquiv A V`
   --     : (A^V)^{G/V} ⧸ N_{G/V} A^V ≃+ A^G ⧸ B_V.
@@ -231,9 +233,13 @@ noncomputable def tateProfiniteLayerZeroIso (V : OpenNormalSubgroup G) :
   -- them via `int_smul_eq_zsmul`. Composing the existing *terms* (rather than
   -- rewriting any `.ρ.invariants` type annotation) avoids materializing the
   -- nested `Rep ℤ` module diamond, so the assembly typechecks directly.
-  tateCohomologyZeroIso (fixedRep A (V : Subgroup G)) ≪≫
+  tateCohomologyZeroIso (Rep.quotientToInvariants A (V : Subgroup G)) ≪≫
     (tateProfiniteLayerZeroQuotEquiv A V).toIntLinearEquiv.toModuleIso
 
+-- Pin the carrier universe of `A` to one variable: left to the section variable, the
+-- `HasQuotient` universes elaborate to `max u_1 u_2` (the `checkUnivs` linter warning).
+omit A in
+variable (A : Rep.{u} ℤ G) in
 /-- The **canonical quotient projection** `A^G / B_V → A^G / B_U` (for `V ≤ U`),
 induced by the identity of `A^G = A^G` and the filtration inclusion
 `normFiltration_mono : B_V ⊆ B_U`. This is exactly the transition map cutting out
@@ -253,6 +259,7 @@ noncomputable def normFiltrationQuotientMap {V U : OpenNormalSubgroup G}
 -- construction comment there) is baked into the definition; `rw [Iso.trans_inv]`, `slice_lhs`
 -- and `Category.assoc` no longer unify across it at `.implicit` transparency.
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Transition-map compatibility for step (a)** of `profinite-cohom:topology`
 (ii): under the per-layer isos `tateProfiniteLayerZeroIso`, the degree-`0`
 deflation transition `tateProfiniteTransition A hVU 0` corresponds to the
@@ -281,10 +288,11 @@ theorem tateProfiniteTransition_zero_eq_quotientMap {V U : OpenNormalSubgroup G}
   -- Abbreviations for the layer objects and the third-isomorphism transport pair,
   -- exactly mirroring `tateProfiniteTransition_self_zero` in `Tate.lean` but for the
   -- genuine `V ≤ U` transition (not the identity layer).
-  set B := fixedRep A (V : Subgroup G) with hB
-  set C := fixedRep A (U : Subgroup G) with hC
+  set B := Rep.quotientToInvariants A (V : Subgroup G) with hB
+  set C := Rep.quotientToInvariants A (U : Subgroup G) with hC
   set P := Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G) with hP
-  set e := (Foundations.infTransEquiv (V : Subgroup G) (U : Subgroup G) hVU).symm with he
+  set e := (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G)
+    hVU).symm with he
   set φ := Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU with hφ
   -- Unfold the degree-`0` transition to `deflationTateZero + third-iso transport`.
   have hunfold : tateProfiniteTransition A hVU (0 : ℤ) (le_refl (0 : ℤ))
@@ -321,6 +329,7 @@ theorem tateProfiniteTransition_zero_eq_quotientMap {V U : OpenNormalSubgroup G}
   -- blueprint.tex profinite-cohom:tate-profinite
   -- blueprint.tex profinite-cohom:deflation
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The inverse-limit presentation of `Ĥ⁰(G, A)`** for step (a) of
 `profinite-cohom:topology` (ii): as an additive group, the degree-`0` profinite
 Tate group `tateProfinite A 0` — the categorical limit
@@ -358,6 +367,7 @@ private theorem layerZero_compat_apply {V U : OpenNormalSubgroup G}
 
 -- The underlying additive map of `normFiltrationQuotientMap` is the raw quotient
 -- transition `QuotientAddGroup.map … (id)` cutting out `invLim`.
+omit [TotallyDisconnectedSpace G] in
 private theorem normFiltrationQuotientMap_apply {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (z : ↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A V) :
@@ -367,6 +377,7 @@ private theorem normFiltrationQuotientMap_apply {V U : OpenNormalSubgroup G}
   rfl
 
 -- Composition of the raw quotient transition maps cutting out `invLim`.
+omit [TotallyDisconnectedSpace G] in
 private theorem qmap_comp {a b c : OpenNormalSubgroup G}
     (hab : normFiltration A a ≤ normFiltration A b)
     (hbc : normFiltration A b ≤ normFiltration A c)
@@ -387,6 +398,7 @@ noncomputable def invLimEval (V : OpenNormalSubgroup G) :
       (↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A V) :=
   (Pi.evalAddMonoidHom _ V).comp (invLim (normFiltration A)).subtype
 
+omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem invLimEval_apply (V : OpenNormalSubgroup G)
     (t : ↥(invLim (normFiltration A))) :
@@ -400,6 +412,7 @@ private noncomputable def invLimSectionFun
     ↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A V :=
   (tateProfiniteLayerZeroIso A V).hom ((s.π.app V) x)
 
+omit [TotallyDisconnectedSpace G] in
 @[simp]
 private theorem invLimSectionFun_def
     (s : CategoryTheory.Limits.Cone (tateProfiniteDiagram A 0 (le_refl 0)))
@@ -407,6 +420,7 @@ private theorem invLimSectionFun_def
     invLimSectionFun A s x V = (tateProfiniteLayerZeroIso A V).hom ((s.π.app V) x) := rfl
 
 -- Compatibility of `invLimSectionFun` along a *subgroup* inclusion `X ≤ Y`.
+omit [TotallyDisconnectedSpace G] in
 private theorem invLimSectionFun_forward
     (s : CategoryTheory.Limits.Cone (tateProfiniteDiagram A 0 (le_refl 0)))
     (x : s.pt) {X Y : OpenNormalSubgroup G} (hXY : (X : Subgroup G) ≤ (Y : Subgroup G)) :
@@ -454,6 +468,7 @@ private noncomputable def invLimCone :
 
 -- The layer-transported section of a cone `s` really lies in the inverse limit:
 -- the full `invLim` cutting condition holds by refining through `V ⊓ U`.
+omit [TotallyDisconnectedSpace G] in
 private theorem invLimSection_mem
     (s : CategoryTheory.Limits.Cone (tateProfiniteDiagram A 0 (le_refl 0))) (x : s.pt) :
     (fun V => invLimSectionFun A s x V) ∈ invLim (normFiltration A) := by
@@ -519,6 +534,7 @@ noncomputable def tateProfinite_zero_addEquiv_invLim :
       (CategoryTheory.Limits.limit.isoLimitCone
         ⟨invLimCone A, invLimIsLimit A⟩)).toLinearEquiv.toAddEquiv
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Compatibility of the deflation-limit leg with the inverse-limit model.**
 Under the concrete inverse-limit identification `tateProfinite_zero_addEquiv_invLim`,
@@ -573,6 +589,7 @@ theorem tateProfiniteπ_layerZeroIso_hom_apply (U : OpenNormalSubgroup G)
   rw [hx]
   exact happ
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Integral kernel description of the deflation-limit leg at `U₀`.**
 Blueprint `profinite-cohom:tate-les` / `profinite-cohom:topology`(ii): the leg
 `tateProfiniteπ A 0 le_rfl U₀ : Ĥ⁰(G, A) → Ĥ⁰(G/U₀, A^{U₀}) = A^G / B_{U₀}`
@@ -708,11 +725,11 @@ invariants identification.  Same body as the ℤ version (the construction is
 additive), stated for general `k`. -/
 -- blueprint.tex profinite-cohom:topology (ii) ((A^V)^{G/V}/N ≃ A^G/B_V, general k)
 noncomputable def tateProfiniteLayerZeroQuotEquivGen (V : OpenNormalSubgroup G) :
-    ((fixedRep A (V : Subgroup G)).ρ.invariants
-        ⧸ (normSubmodule (fixedRep A (V : Subgroup G))).toAddSubgroup)
+    ((Rep.quotientToInvariants A (V : Subgroup G)).ρ.invariants
+        ⧸ (normSubmodule (Rep.quotientToInvariants A (V : Subgroup G))).toAddSubgroup)
       ≃+ (↥(A.ρ.invariants) ⧸ normFiltration A V) :=
   QuotientAddGroup.congr
-    (normSubmodule (fixedRep A (V : Subgroup G))).toAddSubgroup
+    (normSubmodule (Rep.quotientToInvariants A (V : Subgroup G))).toAddSubgroup
     (normFiltration A V)
     (invariantsOfInvariantsAddEquiv A (V : Subgroup G))
     rfl
@@ -720,42 +737,45 @@ noncomputable def tateProfiniteLayerZeroQuotEquivGen (V : OpenNormalSubgroup G) 
 /-- **General-`k` additive per-layer degree-`0` Tate identification** for step (a)
 of `profinite-cohom:topology` (ii): the image under `Gk = forget₂` of the layer
 Tate cohomology `Ĥ⁰(G/V, A^V)` is `A^G / B_V` as an object of `AddCommGrpCat`.
-Built from `Gk.mapIso (tateCohomologyZeroIso (fixedRep A V))` composed with the
+Built from `Gk.mapIso (tateCohomologyZeroIso (Rep.quotientToInvariants A V))` composed with the
 additive quotient transport `tateProfiniteLayerZeroQuotEquivGen`.  General-`k`,
 `AddCommGrpCat`-valued sibling of `tateProfiniteLayerZeroIso`.
 -- blueprint.tex profinite-cohom:topology (ii)
 -- blueprint.tex profinite-cohom:tate-profinite -/
 noncomputable def tateProfiniteLayerZeroIsoAddGen (V : OpenNormalSubgroup G) :
     (forgetToAddCommGrp k).obj
-        ((tateCohomologyFunctor 0).obj (fixedRep A (V : Subgroup G))) ≅
+        ((tateCohomologyFunctor 0).obj (Rep.quotientToInvariants A (V : Subgroup G))) ≅
       AddCommGrpCat.of (↥(A.ρ.invariants) ⧸ normFiltration A V) :=
-  (forgetToAddCommGrp k).mapIso (tateCohomologyZeroIso (fixedRep A (V : Subgroup G))) ≪≫
+  (forgetToAddCommGrp k).mapIso
+      (tateCohomologyZeroIso (Rep.quotientToInvariants A (V : Subgroup G))) ≪≫
     (tateProfiniteLayerZeroQuotEquivGen A V).toAddCommGrpIso
 
 /-- The `k`-linear coefficient map underlying the degree-`0` deflation transition
 `A^V ⇝ A^U`: `compatibleInvariantsMap e φ ∘ invariantsInclToFixed`. -/
 noncomputable def genTransCoeff {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
-    (fixedRep A (V : Subgroup G)).ρ.invariants →ₗ[k]
-      (fixedRep A (U : Subgroup G)).ρ.invariants :=
+    (Rep.quotientToInvariants A (V : Subgroup G)).ρ.invariants →ₗ[k]
+      (Rep.quotientToInvariants A (U : Subgroup G)).ρ.invariants :=
   (compatibleInvariantsMap
-      (Foundations.infTransEquiv (V : Subgroup G) (U : Subgroup G) hVU).symm
+      (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
       (Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU)).comp
-    (invariantsInclToFixed (fixedRep A (V : Subgroup G))
+    (invariantsInclToFixed (Rep.quotientToInvariants A (V : Subgroup G))
       (Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G)))
 
+omit [TotallyDisconnectedSpace G] in
 lemma genTransCoeff_norm_le {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
-    normSubmodule (fixedRep A (V : Subgroup G))
+    normSubmodule (Rep.quotientToInvariants A (V : Subgroup G))
       ≤ Submodule.comap (genTransCoeff A hVU)
-          (normSubmodule (fixedRep A (U : Subgroup G))) := by
-  refine le_trans (normSubmodule_le_comap (fixedRep A (V : Subgroup G))
+          (normSubmodule (Rep.quotientToInvariants A (U : Subgroup G))) := by
+  refine le_trans (normSubmodule_le_comap (Rep.quotientToInvariants A (V : Subgroup G))
     (Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G))) ?_
   intro x hx
   rw [Submodule.mem_comap] at hx
   rw [Submodule.mem_comap, genTransCoeff, LinearMap.comp_apply]
   exact compatibleInvariantsMap_norm_le _ _ hx
 
+omit [TotallyDisconnectedSpace G] in
 /-- **General-`k` coefficient-level transition identity** (`ModuleCat k`).  The
 degree-`0` deflation transition `tateProfiniteTransition A hVU 0`, conjugated
 through the *untransported* presentation isos `tateCohomologyZeroIso`, is the
@@ -766,15 +786,17 @@ it below by transporting through `invariantsOfInvariantsAddEquiv`. -/
 -- blueprint.tex profinite-cohom:tate-profinite / profinite-cohom:deflation (general k)
 theorem tateProfiniteTransition_zero_eq_coeffMapGen {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
-    (tateCohomologyZeroIso (fixedRep A (V : Subgroup G))).inv
+    (tateCohomologyZeroIso (Rep.quotientToInvariants A (V : Subgroup G))).inv
         ≫ tateProfiniteTransition A hVU 0 (le_refl (0 : ℤ))
-        ≫ (tateCohomologyZeroIso (fixedRep A (U : Subgroup G))).hom
-      = ModuleCat.ofHom (Submodule.mapQ (normSubmodule (fixedRep A (V : Subgroup G)))
-          (normSubmodule (fixedRep A (U : Subgroup G)))
+        ≫ (tateCohomologyZeroIso (Rep.quotientToInvariants A (U : Subgroup G))).hom
+      = ModuleCat.ofHom
+        (Submodule.mapQ (normSubmodule (Rep.quotientToInvariants A (V : Subgroup G)))
+          (normSubmodule (Rep.quotientToInvariants A (U : Subgroup G)))
           (genTransCoeff A hVU) (genTransCoeff_norm_le A hVU)) := by
-  set B := fixedRep A (V : Subgroup G) with hB
+  set B := Rep.quotientToInvariants A (V : Subgroup G) with hB
   set P := Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G) with hP
-  set e := (Foundations.infTransEquiv (V : Subgroup G) (U : Subgroup G) hVU).symm with he
+  set e := (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G)
+    hVU).symm with he
   set φ := Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU with hφ
   have hunfold : tateProfiniteTransition A hVU (0 : ℤ) (le_refl (0 : ℤ))
       = deflationTateZero B P
@@ -789,21 +811,24 @@ theorem tateProfiniteTransition_zero_eq_coeffMapGen {V U : OpenNormalSubgroup G}
   induction z using QuotientAddGroup.induction_on with
   | H x => rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- Pointwise action of `(tateProfiniteLayerZeroIsoAddGen A V).hom`. -/
 theorem tateProfiniteLayerZeroIsoAddGen_hom_apply (V : OpenNormalSubgroup G)
     (w : ↥((forgetToAddCommGrp k).obj
-        ((tateCohomologyFunctor 0).obj (fixedRep A (V : Subgroup G))))) :
+        ((tateCohomologyFunctor 0).obj (Rep.quotientToInvariants A (V : Subgroup G))))) :
     (tateProfiniteLayerZeroIsoAddGen A V).hom w
       = tateProfiniteLayerZeroQuotEquivGen A V
-          ((tateCohomologyZeroIso (fixedRep A (V : Subgroup G))).hom w) := rfl
+          ((tateCohomologyZeroIso (Rep.quotientToInvariants A (V : Subgroup G))).hom w) := rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- Pointwise action of `(tateProfiniteLayerZeroIsoAddGen A V).inv`. -/
 theorem tateProfiniteLayerZeroIsoAddGen_inv_apply (V : OpenNormalSubgroup G)
     (z : ↥(A.ρ.invariants) ⧸ normFiltration A V) :
     (tateProfiniteLayerZeroIsoAddGen A V).inv z
-      = (tateCohomologyZeroIso (fixedRep A (V : Subgroup G))).inv
+      = (tateCohomologyZeroIso (Rep.quotientToInvariants A (V : Subgroup G))).inv
           ((tateProfiniteLayerZeroQuotEquivGen A V).symm z) := rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **General-`k` transition-map compatibility** (pointwise): under the additive
 per-layer isos `tateProfiniteLayerZeroIsoAddGen`, the degree-`0` deflation
 transition corresponds to the canonical quotient projection `A^G/B_V → A^G/B_U`.
@@ -821,12 +846,13 @@ theorem layerZeroGen_compat_apply {V U : OpenNormalSubgroup G}
   -- Collapse the ModuleCat-`k` core `zeroIso.inv ≫ t ≫ zeroIso.hom` via `hcore`.
   -- BUMP (A.1, translation 4): `simp only [comp_apply] at hcore` no longer fires across the
   -- `tateCohomology _ 0` presentation seam; state the pointwise form directly (it is `rfl`).
-  have hcore : (tateCohomologyZeroIso (fixedRep A (U : Subgroup G))).hom
+  have hcore : (tateCohomologyZeroIso (Rep.quotientToInvariants A (U : Subgroup G))).hom
         ((tateProfiniteTransition A hVU 0 (le_refl 0))
-          ((tateCohomologyZeroIso (fixedRep A (V : Subgroup G))).inv
+          ((tateCohomologyZeroIso (Rep.quotientToInvariants A (V : Subgroup G))).inv
             ((tateProfiniteLayerZeroQuotEquivGen A V).symm z)))
-      = ModuleCat.ofHom (Submodule.mapQ (normSubmodule (fixedRep A (V : Subgroup G)))
-          (normSubmodule (fixedRep A (U : Subgroup G)))
+      = ModuleCat.ofHom
+        (Submodule.mapQ (normSubmodule (Rep.quotientToInvariants A (V : Subgroup G)))
+          (normSubmodule (Rep.quotientToInvariants A (U : Subgroup G)))
           (genTransCoeff A hVU) (genTransCoeff_norm_le A hVU))
           ((tateProfiniteLayerZeroQuotEquivGen A V).symm z) :=
     congrArg (fun m => m ((tateProfiniteLayerZeroQuotEquivGen A V).symm z))
@@ -846,6 +872,7 @@ noncomputable def invLimEvalGen (V : OpenNormalSubgroup G) :
       (↥(A.ρ.invariants) ⧸ normFiltration A V) :=
   (Pi.evalAddMonoidHom _ V).comp (invLim (normFiltration A)).subtype
 
+omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem invLimEvalGen_apply (V : OpenNormalSubgroup G)
     (t : ↥(invLim (normFiltration A))) :
@@ -860,6 +887,7 @@ private noncomputable def invLimSectionFunGen
     ↥(A.ρ.invariants) ⧸ normFiltration A V :=
   (tateProfiniteLayerZeroIsoAddGen A V).hom ((s.π.app V) x)
 
+omit [TotallyDisconnectedSpace G] in
 private theorem invLimSectionFunGen_def
     (s : CategoryTheory.Limits.Cone
       (tateProfiniteDiagram A 0 (le_refl 0) ⋙ forgetToAddCommGrp k))
@@ -868,6 +896,7 @@ private theorem invLimSectionFunGen_def
       = (tateProfiniteLayerZeroIsoAddGen A V).hom ((s.π.app V) x) := rfl
 
 -- Compatibility of `invLimSectionFunGen` along a *subgroup* inclusion `X ≤ Y`.
+omit [TotallyDisconnectedSpace G] in
 private theorem invLimSectionFunGen_forward
     (s : CategoryTheory.Limits.Cone
       (tateProfiniteDiagram A 0 (le_refl 0) ⋙ forgetToAddCommGrp k))
@@ -912,6 +941,7 @@ private noncomputable def invLimConeGen :
         exact hc'.symm }
 
 -- Composition of the raw quotient transition maps cutting out `invLim` (general k).
+omit [TotallyDisconnectedSpace G] in
 private theorem qmap_compGen {a b c : OpenNormalSubgroup G}
     (hab : normFiltration A a ≤ normFiltration A b)
     (hbc : normFiltration A b ≤ normFiltration A c)
@@ -926,6 +956,7 @@ private theorem qmap_compGen {a b c : OpenNormalSubgroup G}
   | _ w => rfl
 
 -- The layer-transported section of a cone `s` really lies in the inverse limit.
+omit [TotallyDisconnectedSpace G] in
 private theorem invLimSection_memGen
     (s : CategoryTheory.Limits.Cone
       (tateProfiniteDiagram A 0 (le_refl 0) ⋙ forgetToAddCommGrp k)) (x : s.pt) :
@@ -988,6 +1019,7 @@ noncomputable def tateProfinite_zero_addEquiv_invLimGen :
           (CategoryTheory.Limits.limit.isLimit (tateProfiniteDiagram A 0 (le_refl 0))))
         (invLimConeGenIsLimit A)).addCommGroupIsoToAddEquiv
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **General-`k` compatibility of the deflation-limit leg with the inverse-limit
 model.**  Under `tateProfinite_zero_addEquiv_invLimGen`, the degree-`0` projection
@@ -1029,6 +1061,7 @@ theorem tateProfiniteπ_layerZeroIsoGen_hom_apply (U : OpenNormalSubgroup G)
   rw [(tateProfiniteLayerZeroIsoAddGen A U).inv_hom_id_apply] at hfin
   exact hfin.symm
 
+omit [TotallyDisconnectedSpace G] in
 /-- **General-`k` kernel description of the deflation-limit leg at `U₀`.**  The leg
 `tateProfiniteπ A 0 le_rfl U₀` kills exactly the compatible families whose
 `U₀`-component lies in the norm subgroup `B_{U₀}`.  General-`k` sibling of

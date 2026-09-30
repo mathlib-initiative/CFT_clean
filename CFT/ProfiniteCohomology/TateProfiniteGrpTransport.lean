@@ -82,6 +82,7 @@ noncomputable def tateProfiniteContinuousAddEquivOfGrp
   letI := tateProfiniteTopologyOfGrp e
   ContinuousAddEquiv.mk' (tateProfiniteHomeomorphOfGrp e) (map_add e.symm)
 
+omit [TotallyDisconnectedSpace G] in
 /-- With the transported topology, `Ĥⁱ(G, A)` (`i ≤ 0`) is **compact**
 (`profinite-cohom:topology`(i)). -/
 -- blueprint.tex profinite-cohom:topology (i) (`Ĥⁱ(G,A)` compact, `i ≤ 0`)
@@ -91,6 +92,7 @@ theorem compactSpace_tateProfiniteOfGrp
   letI := tateProfiniteTopologyOfGrp e
   (tateProfiniteHomeomorphOfGrp e).symm.compactSpace
 
+omit [TotallyDisconnectedSpace G] in
 /-- With the transported topology, `Ĥⁱ(G, A)` (`i ≤ 0`) is **Hausdorff**
 (`profinite-cohom:topology`(i)). -/
 -- blueprint.tex profinite-cohom:topology (i) (`Ĥⁱ(G,A)` Hausdorff, `i ≤ 0`)
@@ -100,6 +102,7 @@ theorem t2Space_tateProfiniteOfGrp
   letI := tateProfiniteTopologyOfGrp e
   (tateProfiniteHomeomorphOfGrp e).symm.t2Space
 
+omit [TotallyDisconnectedSpace G] in
 /-- With the transported topology, `Ĥⁱ(G, A)` (`i ≤ 0`) is **totally
 disconnected** (`profinite-cohom:topology`(i)). -/
 -- blueprint.tex profinite-cohom:topology (i) (`Ĥⁱ(G,A)` totally disconnected, `i ≤ 0`)
@@ -109,6 +112,7 @@ theorem totallyDisconnectedSpace_tateProfiniteOfGrp
   letI := tateProfiniteTopologyOfGrp e
   (tateProfiniteHomeomorphOfGrp e).symm.totallyDisconnectedSpace
 
+omit [TotallyDisconnectedSpace G] in
 /-- With the transported topology, `Ĥⁱ(G, A)` (`i ≤ 0`) is a **topological
 additive group** (`profinite-cohom:topology`(i)). -/
 -- blueprint.tex profinite-cohom:topology (i) (`Ĥⁱ(G,A)` topological additive group, `i ≤ 0`)

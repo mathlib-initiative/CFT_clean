@@ -55,6 +55,7 @@ variable {G : Type u} [Group G] [TopologicalSpace G] (H : Subgroup G) (U : OpenN
 map `QuotientGroup.mk' U`. Its kernel is `H ∩ U = U.subgroupOf H`
 (`layerHom_ker`) and its range is the image `HU/U` of `H` in `G ⧸ U`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (the map `H ↪ G → G/U`)
+@[implicit_reducible]
 def layerHom : ↥H →* G ⧸ (U : Subgroup G) :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
   (QuotientGroup.mk' (U : Subgroup G)).comp H.subtype
@@ -67,7 +68,7 @@ theorem layerHom_apply (x : ↥H) :
 -- blueprint.tex profinite-cohom:functor-limit (b) (`ker(H → G/U) = H ∩ U`)
 theorem layerHom_ker : (layerHom H U).ker = (U : Subgroup G).subgroupOf H := by
   ext x
-  simp [layerHom, MonoidHom.mem_ker, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
+  simp [MonoidHom.mem_ker, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
 
 /-- **Second isomorphism theorem, layer form** (`profinite-cohom:functor-limit`
 clause (b)). The group iso `↥H ⧸ (H ∩ U) ≅ HU/U`, where `HU/U` is the range of

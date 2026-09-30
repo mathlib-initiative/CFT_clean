@@ -105,6 +105,7 @@ theorem invariantsOfInvariantsEquiv_apply_coe
 /-- The underlying-vector inclusion `(A^V)^{G/V} ↪ A^G` as an additive-group
 homomorphism (the `AddMonoidHom` shadow of `invariantsOfInvariantsEquiv`, used to
 transport additive subgroups without invoking the `k`-module structure). -/
+@[implicit_reducible]
 noncomputable def invariantsOfInvariantsAddHom :
     (Rep.quotientToInvariants A V).ρ.invariants →+ A.ρ.invariants where
   toFun y := ⟨(y.1 : A.V),
@@ -116,6 +117,7 @@ noncomputable def invariantsOfInvariantsAddHom :
 equivalence (the `AddEquiv` shadow of `invariantsOfInvariantsEquiv`). Used to
 transport quotients without invoking the `k`-module structure, which for
 `k = ℤ` and `A : Rep ℤ G` triggers a genuine `Module ℤ` diamond. -/
+@[implicit_reducible]
 noncomputable def invariantsOfInvariantsAddEquiv :
     (Rep.quotientToInvariants A V).ρ.invariants ≃+ A.ρ.invariants where
   toFun := invariantsOfInvariantsAddHom A V
@@ -279,6 +281,13 @@ computation `tateProfiniteTransition_self_zero` in `Tate.lean`), rewrite through
 coefficient `mapQ` (the norm/quotient map on `A^G`) with `QuotientAddGroup.map`.
 -- blueprint.tex profinite-cohom:tate-profinite
 -- blueprint.tex profinite-cohom:deflation -/
+-- Length (46 lines, rule 6): necessary — unfold the transition (`tateProfiniteTransition_eq`,
+-- `deflation_apply_zero`, `deflationTateZero_eq`), cancel the presentation isos, then one
+-- element chase on quotient representatives; the conjugation step is already the extracted
+-- `tateCohomologyIsoOfCompatiblePair_zero_conj`. The general-`k` coefficient identity
+-- `tateProfiniteTransition_zero_eq_coeffMapGen` below is the same computation before the
+-- additive transport; deriving this `ℤ` statement from it would cross the `Module ℤ` diamond the
+-- `…Gen` section avoids, so the two stay separate. No circularity.
 theorem tateProfiniteTransition_zero_eq_quotientMap {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
     (tateProfiniteLayerZeroIso A V).inv
@@ -297,7 +306,8 @@ theorem tateProfiniteTransition_zero_eq_quotientMap {V U : OpenNormalSubgroup G}
   -- Unfold the degree-`0` transition to `deflationTateZero + third-iso transport`.
   have hunfold : tateProfiniteTransition A hVU (0 : ℤ) (le_refl (0 : ℤ))
       = deflationTateZero B P
-        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ 0).hom := rfl
+        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ 0).hom := by
+    rw [tateProfiniteTransition_eq, deflation_apply_zero]
   -- Expand the two layer isos into `tateCohomologyZeroIso` + additive quotient transport.
   rw [hunfold, deflationTateZero_eq, tateProfiniteLayerZeroIso, tateProfiniteLayerZeroIso,
     Iso.trans_inv, Iso.trans_hom]
@@ -406,6 +416,7 @@ theorem invLimEval_apply (V : OpenNormalSubgroup G)
 
 /-- The `V`-component of the layer-transported section of a cone `s` over the
 degree-`0` deflation diagram: `secFun s x V = (layerIso V) ((s.π.app V) x)`. -/
+@[implicit_reducible]
 private noncomputable def invLimSectionFun
     (s : CategoryTheory.Limits.Cone (tateProfiniteDiagram A 0 (le_refl 0)))
     (x : s.pt) (V : OpenNormalSubgroup G) :
@@ -443,6 +454,7 @@ private theorem invLimSectionFun_forward
 
 /-- The explicit limit cone over the degree-`0` deflation inverse system
 `tateProfiniteDiagram A 0` with cone point `invLim (normFiltration A)`. -/
+@[implicit_reducible]
 private noncomputable def invLimCone :
     CategoryTheory.Limits.Cone (tateProfiniteDiagram A 0 (le_refl 0)) where
   pt := ModuleCat.of ℤ ↥(invLim (normFiltration A))
@@ -528,6 +540,7 @@ the layer-transported projections, is a limit cone over `tateProfiniteDiagram A 
 hence canonically isomorphic to the categorical limit `tateProfinite A 0`.
 -- blueprint.tex profinite-cohom:topology (ii)
 -- blueprint.tex profinite-cohom:tate-profinite -/
+@[implicit_reducible]
 noncomputable def tateProfinite_zero_addEquiv_invLim :
     ↥(tateProfinite A 0) ≃+ ↥(invLim (normFiltration A)) :=
   ((CategoryTheory.eqToIso (tateProfinite_of_nonpos A 0 (le_refl 0))).trans
@@ -724,6 +737,7 @@ transport `((A^V)^{G/V}) / N_{G/V} A^V ≃+ A^G / B_V` along the invariants-of-
 invariants identification.  Same body as the ℤ version (the construction is
 additive), stated for general `k`. -/
 -- blueprint.tex profinite-cohom:topology (ii) ((A^V)^{G/V}/N ≃ A^G/B_V, general k)
+@[implicit_reducible]
 noncomputable def tateProfiniteLayerZeroQuotEquivGen (V : OpenNormalSubgroup G) :
     ((Rep.quotientToInvariants A (V : Subgroup G)).ρ.invariants
         ⧸ (normSubmodule (Rep.quotientToInvariants A (V : Subgroup G))).toAddSubgroup)
@@ -752,6 +766,7 @@ noncomputable def tateProfiniteLayerZeroIsoAddGen (V : OpenNormalSubgroup G) :
 
 /-- The `k`-linear coefficient map underlying the degree-`0` deflation transition
 `A^V ⇝ A^U`: `compatibleInvariantsMap e φ ∘ invariantsInclToFixed`. -/
+@[implicit_reducible]
 noncomputable def genTransCoeff {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
     (Rep.quotientToInvariants A (V : Subgroup G)).ρ.invariants →ₗ[k]
@@ -776,6 +791,7 @@ lemma genTransCoeff_norm_le {V U : OpenNormalSubgroup G}
   exact compatibleInvariantsMap_norm_le _ _ hx
 
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **General-`k` coefficient-level transition identity** (`ModuleCat k`).  The
 degree-`0` deflation transition `tateProfiniteTransition A hVU 0`, conjugated
 through the *untransported* presentation isos `tateCohomologyZeroIso`, is the
@@ -800,7 +816,8 @@ theorem tateProfiniteTransition_zero_eq_coeffMapGen {V U : OpenNormalSubgroup G}
   set φ := Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU with hφ
   have hunfold : tateProfiniteTransition A hVU (0 : ℤ) (le_refl (0 : ℤ))
       = deflationTateZero B P
-        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ 0).hom := rfl
+        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ 0).hom := by
+    rw [tateProfiniteTransition_eq, deflation_apply_zero]
   rw [hunfold, deflationTateZero_eq]
   slice_lhs 1 2 => rw [Iso.inv_hom_id]
   rw [Category.id_comp]
@@ -829,6 +846,7 @@ theorem tateProfiniteLayerZeroIsoAddGen_inv_apply (V : OpenNormalSubgroup G)
           ((tateProfiniteLayerZeroQuotEquivGen A V).symm z) := rfl
 
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **General-`k` transition-map compatibility** (pointwise): under the additive
 per-layer isos `tateProfiniteLayerZeroIsoAddGen`, the degree-`0` deflation
 transition corresponds to the canonical quotient projection `A^G/B_V → A^G/B_U`.
@@ -880,6 +898,7 @@ theorem invLimEvalGen_apply (V : OpenNormalSubgroup G)
 
 /-- The `V`-component of the layer-transported section of a cone `s` over
 `tateProfiniteDiagram A 0 ⋙ Gk`. -/
+@[implicit_reducible]
 private noncomputable def invLimSectionFunGen
     (s : CategoryTheory.Limits.Cone
       (tateProfiniteDiagram A 0 (le_refl 0) ⋙ forgetToAddCommGrp k))
@@ -919,6 +938,7 @@ private theorem invLimSectionFunGen_forward
 /-- The explicit limit cone over `tateProfiniteDiagram A 0 ⋙ Gk` with cone point
 `AddCommGrpCat.of (invLim (normFiltration A))` (general-`k` sibling of
 `invLimCone`). -/
+@[implicit_reducible]
 private noncomputable def invLimConeGen :
     CategoryTheory.Limits.Cone
       (tateProfiniteDiagram A 0 (le_refl 0) ⋙ forgetToAddCommGrp k) where
@@ -1010,6 +1030,7 @@ the categorical limit along `forget₂ (ModuleCat k) AddCommGrpCat` (which prese
 limits) and comparing to the explicit additive cone `invLimConeGen`.
 -- blueprint.tex profinite-cohom:topology (ii)
 -- blueprint.tex profinite-cohom:tate-profinite -/
+@[implicit_reducible]
 noncomputable def tateProfinite_zero_addEquiv_invLimGen :
     ↥(tateProfinite A 0) ≃+ ↥(invLim (normFiltration A)) :=
   ((forgetToAddCommGrp k).mapIso

@@ -58,7 +58,6 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   (A : Rep k G) (H : Subgroup G)
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Clause (b), colimit characterisation of restriction** (core form).
 For any colimit witness `hcolG` of the `G`-side finite-layer cocone
 `finiteLayerCocone A n`, the map on colimits induced by the restriction natural

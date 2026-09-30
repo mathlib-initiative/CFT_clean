@@ -99,6 +99,7 @@ on `U`-fixed points `A^U ⟶ B^U` of a morphism of discrete `G`-modules
 `f : A ⟶ B`, viewed as a morphism of `G/U`-representations. This is the
 coefficient functoriality `Rep.quotientToInvariantsFunctor` of `A^U = Rep.quotientToInvariants`. -/
 -- blueprint.tex profinite-cohom:tate-profinite (coefficient functoriality on the layers)
+@[implicit_reducible]
 noncomputable def fixedRepMap (A B : Rep k G) (f : A ⟶ B) (U : Subgroup G) [U.Normal] :
     Rep.quotientToInvariants A U ⟶ Rep.quotientToInvariants B U :=
   (Rep.quotientToInvariantsFunctor (k := k) U).map f
@@ -129,13 +130,13 @@ theorem fixedRepMap_zero (A B : Rep k G) (U : Subgroup G) [U.Normal] :
   exact Functor.map_zero _ _ _
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient naturality of the third-isomorphism identification.** The
 coefficient Rep-isomorphism `infTransCoeffIso` (the identity on underlying
 vectors, `\label{foundations:inf}`) is natural in the coefficient module: the
 double-fixed layer map `(A^V)^{U/V} ⟶ (B^V)^{U/V}` induced by `f`, transported
 through `infTransCoeffIso`, agrees with the single-fixed layer map `A^U ⟶ B^U`. -/
--- blueprint.tex profinite-cohom:tate-profinite
--- (coefficient naturality of the 3rd-iso identification)
+-- blueprint.tex profinite-cohom:tate-profinite (coefficient naturality, 3rd-iso identification)
 theorem infTransCoeffIso_hom_naturality (A B : Rep k G) (f : A ⟶ B)
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
     (Rep.resFunctor
@@ -193,6 +194,12 @@ finite-layer Tate functoriality `(tateCohomologyFunctor i).map (fixedRepMap …)
 Naturality (commutation with the deflation transitions `tateProfiniteTransition`)
 is deferred to `profinite-cohom-4-1-2-1`. -/
 -- blueprint.tex profinite-cohom:tate-profinite (functoriality of the deflation limit)
+-- Length of `naturality` (rule 6): necessary — two named squares (deflation naturality,
+-- `deflation_naturality`; transport naturality,
+-- `tateCohomologyIsoOfCompatiblePair_infTransCoeff_naturality`) pasted along the unfolding
+-- `tateProfiniteTransition_eq`; both squares are already extracted lemmas, and most of the
+-- remaining lines are the statement of the first one. No circularity.
+@[implicit_reducible]
 noncomputable def tateProfiniteDiagramNatTrans (A B : Rep k G) (f : A ⟶ B)
     (i : ℤ) (hi : i ≤ 0) :
     tateProfiniteDiagram A i hi ⟶ tateProfiniteDiagram B i hi where
@@ -206,21 +213,6 @@ noncomputable def tateProfiniteDiagramNatTrans (A B : Rep k G) (f : A ⟶ B)
         ≫ (_root_.tateCohomologyFunctor i).map (fixedRepMap A B f (U : Subgroup G))
       = (_root_.tateCohomologyFunctor i).map (fixedRepMap A B f (V : Subgroup G))
         ≫ tateProfiniteTransition B hVU i hi
-    -- Definitional unfolding of both deflation transitions.
-    have hA : tateProfiniteTransition A hVU i hi
-        = deflation (Rep.quotientToInvariants A (V : Subgroup G))
-            (quotOfQuot (V : Subgroup G) (U : Subgroup G)) i hi
-          ≫ (tateCohomologyIsoOfCompatiblePair
-              (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G)
-                hVU).symm
-              (infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU) i).hom := rfl
-    have hB : tateProfiniteTransition B hVU i hi
-        = deflation (Rep.quotientToInvariants B (V : Subgroup G))
-            (quotOfQuot (V : Subgroup G) (U : Subgroup G)) i hi
-          ≫ (tateCohomologyIsoOfCompatiblePair
-              (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G)
-                hVU).symm
-              (infTransCoeffIso B (V : Subgroup G) (U : Subgroup G) hVU) i).hom := rfl
     -- (1) `deflation` is natural in the coefficient module (profinite-cohom-4-1-2-1-1);
     -- the middle map is the double-fixed layer map (defeq to the functor image).
     have l1 : deflation (Rep.quotientToInvariants A (V : Subgroup G))
@@ -239,7 +231,8 @@ noncomputable def tateProfiniteDiagramNatTrans (A B : Rep k G) (f : A ⟶ B)
     -- (profinite-cohom-4-1-2-1-2).
     have l2 := tateCohomologyIsoOfCompatiblePair_infTransCoeff_naturality A B f hVU i
     -- Compose the deflation square then the iso square.
-    rw [hA, hB, Category.assoc, ← l2, ← Category.assoc, l1, Category.assoc]
+    rw [tateProfiniteTransition_eq, tateProfiniteTransition_eq, Category.assoc, ← l2,
+      ← Category.assoc, l1, Category.assoc]
 
 omit [TotallyDisconnectedSpace G] in
 @[simp]
@@ -255,6 +248,7 @@ Its `U`-component is `(groupCohomology.functor k (G/U) n).map (fixedRepMap …)`
 Naturality (commutation with the inflation transitions `inflationMap`) is
 deferred to `profinite-cohom-4-1-2-2`. -/
 -- blueprint.tex profinite-cohom:tate-profinite (functoriality of the inflation colimit)
+@[implicit_reducible]
 noncomputable def finiteLayerSystemNatTrans (A B : Rep k G) (f : A ⟶ B) (n : ℕ) :
     finiteLayerSystem A n ⟶ finiteLayerSystem B n where
   app U := (groupCohomology.functor k (G ⧸ (U.unop : Subgroup G)) n).map
@@ -306,7 +300,8 @@ theorem tateProfiniteMap_of_nonpos (A B : Rep k G) (f : A ⟶ B) (i : ℤ) (hi :
       = eqToHom (tateProfinite_of_nonpos A i hi)
         ≫ limMap (tateProfiniteDiagramNatTrans A B f i hi)
         ≫ eqToHom (tateProfinite_of_nonpos B i hi).symm := by
-  simp only [tateProfiniteMap, hi, ↓reduceDIte]
+  rw [tateProfiniteMap.eq_1]
+  simp only [hi, ↓reduceDIte]
 
 omit [TotallyDisconnectedSpace G] in
 theorem tateProfiniteMap_of_pos (A B : Rep k G) (f : A ⟶ B) (i : ℤ) (hi : ¬ i ≤ 0) :
@@ -314,7 +309,8 @@ theorem tateProfiniteMap_of_pos (A B : Rep k G) (f : A ⟶ B) (i : ℤ) (hi : ¬
       = eqToHom (tateProfinite_of_pos A i hi)
         ≫ colimMap (finiteLayerSystemNatTrans A B f i.toNat)
         ≫ eqToHom (tateProfinite_of_pos B i hi).symm := by
-  simp only [tateProfiniteMap, hi, ↓reduceDIte]
+  rw [tateProfiniteMap.eq_1]
+  simp only [hi, ↓reduceDIte]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Functor law (identity).** The map induced by the identity coefficient

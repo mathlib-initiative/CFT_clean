@@ -208,6 +208,7 @@ theorem nestedObj_succ (A : Rep k G) (n : ℕ) :
 `nestedObj A 0` is `A` itself. Both sides are literally `A`, so the equivalence
 is the identity. -/
 -- blueprint.tex profinite-cohom:colim (underlying module, base)
+@[implicit_reducible]
 noncomputable def nestedCarrierZero (A : Rep k G) :
     (nestedObj A 0).V ≃ₗ[k] A :=
   LinearEquiv.refl k _
@@ -217,6 +218,7 @@ noncomputable def nestedCarrierZero (A : Rep k G) :
 `X.coind₁` has `.V = C(G, X.V)`, both sides are definitionally
 equal and the equivalence is the identity. -/
 -- blueprint.tex profinite-cohom:colim (underlying module, step)
+@[implicit_reducible]
 noncomputable def nestedCarrierSucc (A : Rep k G) (n : ℕ) :
     (nestedObj A (n + 1)).V ≃ₗ[k] C(G, (nestedObj A n).V) :=
   LinearEquiv.refl k _
@@ -262,6 +264,7 @@ arbitrary `TopRep k G` coefficient `X` (not necessarily a
 general coefficient so it can be applied to the intermediate coefficient
 `TopRep.res f B` appearing in the group-pullback `ContinuousCohomology.resolutionMap`. -/
 -- blueprint.tex profinite-cohom:colim (underlying module unfolding, generic coefficient)
+@[implicit_reducible]
 noncomputable def genCarrierSucc (X : TopRep k G) (n : ℕ) :
     (resolutionX X (n + 1)).V ≃ₗ[k] C(G, (resolutionX X n).V) :=
   LinearEquiv.refl k _
@@ -298,6 +301,17 @@ theorem genUncurry_succ_apply (X : TopRep k G) (n : ℕ)
       genUncurry X n (genCarrierSucc X (n + 1) f (x 0)) (Fin.tail x) := rfl
 
 omit [DiscreteTopology k] in
+/-- One layer of Mathlib's group-pullback tower read through `genCarrierSucc`:
+`resolutionMap φ f (n+1)` sends `F` to `resolutionMap φ f n ∘ F ∘ φ`. -/
+theorem genCarrierSucc_resolutionMap {H : Type u} [Group H] [TopologicalSpace H]
+    [IsTopologicalGroup H] (φ : H →ₜ* G) {X : TopRep k G} {Y : TopRep k H}
+    (f : TopRep.res (φ : H →* G) X ⟶ Y) (n : ℕ) (x : (resolutionX X (n + 1)).V) (t : H) :
+    genCarrierSucc Y n ((resolutionMap φ f (n + 1)).hom x) t =
+      (resolutionMap φ f n).hom (genCarrierSucc X n x (φ t)) := by
+  rw [resolutionMap_succ]
+  rfl
+
+omit [DiscreteTopology k] in
 /-- **Compatibility of `genUncurry` with Mathlib's group-pullback tower.** For a continuous
 group homomorphism `φ : H →ₜ* G` and a coefficient morphism `f : res φ X ⟶ Y`, reading off an
 `(n+1)`-ary slot of `ContinuousCohomology.resolutionMap φ f (n+1)` applied to `x` at `g` is `f`
@@ -312,10 +326,12 @@ theorem genUncurry_resolutionMap {H : Type u} [Group H] [TopologicalSpace H]
     genUncurry Y n ((resolutionMap φ f (n + 1)).hom x) g =
       f.hom (genUncurry X n x (fun i => φ (g i))) := by
   induction n with
-  | zero => rfl
+  | zero =>
+    rw [genUncurry_zero_apply, genUncurry_zero_apply, genCarrierSucc_resolutionMap,
+      resolutionMap_zero]
   | succ n ih =>
-    rw [genUncurry_succ_apply, genUncurry_succ_apply]
-    exact ih _ _
+    rw [genUncurry_succ_apply, genUncurry_succ_apply, genCarrierSucc_resolutionMap, ih]
+    rfl
 
 omit [DiscreteTopology k] in
 /-- **Naturality of `genUncurry` in the coefficient.** For a morphism
@@ -522,14 +538,22 @@ theorem nestedUncurry_continuous (A : Rep k G) (n : ℕ) :
   | zero =>
     -- The value is definitionally `p.1 (p.2 0)` (the carrier equivs are `refl`);
     -- close by evaluation continuity of `C(G, -)`.
-    change Continuous fun p : (nestedObj A (0 + 1)).V × (Fin (0 + 1) → G) =>
-      (nestedCarrierSucc A 0 p.1) (p.2 0)
+    have e : (fun p : (nestedObj A (0 + 1)).V × (Fin (0 + 1) → G) =>
+        (nestedCarrierZero A).symm (nestedUncurry A 0 p.1 p.2)) =
+          fun p => nestedCarrierSucc A 0 p.1 (p.2 0) := by
+      funext p
+      rw [nestedUncurry_zero_apply, LinearEquiv.symm_apply_apply]
+    rw [e]
     exact Continuous.eval ((continuous_nestedCarrierSucc A 0).comp continuous_fst)
       ((continuous_apply 0).comp continuous_snd)
   | succ n ih =>
-    change Continuous fun p : (nestedObj A (n + 2)).V × (Fin (n + 2) → G) =>
-      (nestedCarrierZero A).symm
-        (nestedUncurry A n (nestedCarrierSucc A (n + 1) p.1 (p.2 0)) (Fin.tail p.2))
+    have e : (fun p : (nestedObj A (n + 1 + 1)).V × (Fin (n + 1 + 1) → G) =>
+        (nestedCarrierZero A).symm (nestedUncurry A (n + 1) p.1 p.2)) =
+          fun p => (nestedCarrierZero A).symm
+            (nestedUncurry A n (nestedCarrierSucc A (n + 1) p.1 (p.2 0)) (Fin.tail p.2)) := by
+      funext p
+      rw [nestedUncurry_succ_apply]
+    rw [e]
     refine ih.comp (Continuous.prodMk ?_ ?_)
     · exact Continuous.eval ((continuous_nestedCarrierSucc A (n + 1)).comp continuous_fst)
         ((continuous_apply 0).comp continuous_snd)
@@ -678,6 +702,20 @@ theorem nestedUncurryEquiv_apply_coe (A : Rep k G) (hA : IsDiscrete A) (n : ℕ)
 
 end Image
 
+/-- The `C(G, -)` action read through `nestedCarrierSucc`:
+`(g • f)(t) = g • f(g⁻¹ t)` (`ContRepresentation.coind₁_apply_apply`). -/
+theorem nestedCarrierSucc_ρ (A : Rep k G) (n : ℕ) (g : G) (f : (nestedObj A (n + 1)).V)
+    (t : G) :
+    nestedCarrierSucc A n ((nestedObj A (n + 1)).ρ g f) t =
+      (nestedObj A n).ρ g (nestedCarrierSucc A n f (g⁻¹ * t)) :=
+  ContRepresentation.coind₁_apply_apply _ g f t
+
+/-- The action of the degree-`0` nested model read through `nestedCarrierZero` is the action
+of `A` (`discreteModel_ρ_apply`). -/
+theorem nestedCarrierZero_ρ (A : Rep k G) (g : G) (x : (nestedObj A 0).V) :
+    nestedCarrierZero A ((nestedObj A 0).ρ g x) = A.ρ g (nestedCarrierZero A x) :=
+  discreteModel_ρ_apply A g x
+
 /-- **Action-transport lemma for the uncurry equivalence.**
 
 For a discrete `A : Rep k G`, the homogeneous `G`-action on the nested model
@@ -697,14 +735,13 @@ theorem nestedUncurry_ρ (A : Rep k G) (n : ℕ) (g : G)
       A.ρ g (nestedUncurry A n f (fun i => g⁻¹ * x i)) := by
   induction n with
   | zero =>
-    -- degree 0: `nestedObj A 1 = Iobj (nestedObj A 0)`, `nestedObj A 0 = discreteModel A`.
-    -- `nestedCarrierZero`/`nestedCarrierSucc` are the identity equivalences and
-    -- `Iobj_ρ_apply` holds by `rfl`, so the whole equation is definitional.
-    rfl
+    rw [nestedUncurry_zero_apply, nestedUncurry_zero_apply, nestedCarrierSucc_ρ,
+      nestedCarrierZero_ρ]
   | succ n ih =>
-    -- Strip the outer `C(G, -)` action (`Iobj_ρ_apply` is `rfl`), then apply the IH to the
+    -- Strip the outer `C(G, -)` action (`coind₁_apply_apply`), then apply the IH to the
     -- inner degree-`n` model on the head-shifted argument.
-    exact ih (nestedCarrierSucc A (n + 1) f (g⁻¹ * x 0)) (Fin.tail x)
+    rw [nestedUncurry_succ_apply, nestedUncurry_succ_apply, nestedCarrierSucc_ρ, ih]
+    rfl
 
 /-- **Uncurry at every degree** (including the base). For `m = 0` this is the
 identification `(nestedObj A 0).V = A ≃ (Fin 0 → G) → A` (the constant function);
@@ -893,9 +930,7 @@ argument is invariant under diagonal left-translation, and the head twists cance
 theorem covBackLin_ρ (A : Rep k G) (n : ℕ) (φ : (Fin n → G) → A) (g : G)
     (x : Fin (n + 1) → G) :
     A.ρ g (covBackLin A n φ (fun i => g⁻¹ * x i)) = covBackLin A n φ x := by
-  change A.ρ g (A.ρ (g⁻¹ * x 0)
-        (φ fun i => (g⁻¹ * x i.castSucc)⁻¹ * (g⁻¹ * x i.succ)))
-      = A.ρ (x 0) (φ fun i => (x i.castSucc)⁻¹ * x i.succ)
+  rw [covBackLin_apply, covBackLin_apply]
   have harg : (fun i : Fin n => (g⁻¹ * x i.castSucc)⁻¹ * (g⁻¹ * x i.succ))
       = (fun i : Fin n => (x i.castSucc)⁻¹ * x i.succ) := by
     funext i; group
@@ -1214,6 +1249,11 @@ noncomputable def homogInhomogCochainDegIso (A : Rep k G) (hA : IsDiscrete A) (n
         rw [LinearMap.comp_apply, LinearMap.id_apply]
         exact inhomogToHomogDeg_homogToInhomogDeg A hA n x)).toModuleIso
 
+/-- The forward map of `homogInhomogCochainDegIso` is the forward change of variables
+(API lemma). -/
+theorem homogInhomogCochainDegIso_hom (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) :
+    (homogInhomogCochainDegIso A hA n).hom = ModuleCat.ofHom (homogToInhomogDeg A hA n) := rfl
+
 end DegIso
 section HomogeneousInhomogeneous
 
@@ -1254,6 +1294,7 @@ theorem homogInhomogCochainDeg_comm (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) 
             (homogeneousCochains (discreteModel A))).d
             n (n + 1)
           ≫ (homogInhomogCochainDegIso A hA (n + 1)).hom := by
+  rw [homogInhomogCochainDegIso_hom, homogInhomogCochainDegIso_hom]
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun g => ?_
   -- Reduce the continuous coboundary `(contCochainComplex A).d` to `contCoboundary A n`
@@ -1282,7 +1323,7 @@ theorem homogInhomogCochainDeg_comm (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) 
   rw [contCoboundaryMap, LinearMap.coe_restrict_apply, inhomogeneousCochains.d_hom_apply]
   rw [homogToInhomogDeg_coe_forget, homogToInhomogDeg_coe_forget]
   rw [homogCochainDeg_d_val,
-    show nestedUncurry A (n + 1) = nestedUncurryAt A (n + 2) from rfl,
+    ← nestedUncurryAt_succ A (n + 1),
     nestedUncurry_d_alt A (n + 1)]
   simp only [nestedUncurryAt_succ, ← hF]
   -- Compare the two alternating sums term by term (mirrors
@@ -1338,6 +1379,11 @@ linear map `homogToInhomogDeg A hA n`
 theorem homogInhomogCochainIso_hom_f (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) :
     (homogInhomogCochainIso A hA).hom.f n
       = ModuleCat.ofHom (homogToInhomogDeg A hA n) := rfl
+
+/-- The degree-`n` component of `Ψ_A` is the degreewise iso `homogInhomogCochainDegIso`
+(API lemma). -/
+theorem homogInhomogCochainIso_hom_f_eq (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) :
+    (homogInhomogCochainIso A hA).hom.f n = (homogInhomogCochainDegIso A hA n).hom := rfl
 
 /-- **Degreewise formula for `Ψ_A⁻¹`.** The degree-`n` component of the inverse
 direction is the backward change-of-variables linear map `inhomogToHomogDeg A hA n`
@@ -1705,6 +1751,7 @@ theorem bridgeU_comp_contCochainInflation (A : Rep k G) (hA : IsDiscrete A)
       Hm.map ((forgetCochainComplex k).map (continuousInfCochainMap A U)) ≫
         Hm.map (homogInhomogCochainIso A hA).hom := by
     rw [← Functor.map_comp, ← homogInhomogCochainIso_inflation A hA U, Functor.map_comp]
+  rw [bridgeU_hom, bridgeG_hom]
   -- Term-mode reassociation: `rw` cannot see through the composite functor
   -- `forgetCochainComplex ⋙ Hm` in the objects of the composites.
   exact (Category.assoc _ _ _).trans <|
@@ -1788,6 +1835,7 @@ theorem continuousInflationMap_comp_bridgeV (A : Rep k G) {V U : OpenNormalSubgr
           Hm.map (cochainInflationMap A h) := by
     rw [← Functor.map_comp, continuousInflationCochainMap_comp_bridgeV_chain A h,
       Functor.map_comp]
+  rw [bridgeU_hom, bridgeU_hom]
   -- Term-mode reassociation: `rw` cannot see through the composite functor
   -- `forgetCochainComplex ⋙ Hm` in the objects of the composites.
   exact (Category.assoc _ _ _).symm.trans <|
@@ -1869,7 +1917,8 @@ theorem homogInhomogCochainIso_general_naturality
         contCochainComplexMap φ hφ cf := by
   apply HomologicalComplex.hom_ext
   intro n
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f]
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, homogInhomogCochainIso_hom_f_eq,
+    homogInhomogCochainIso_hom_f_eq]
   exact homogInhomogCochainDeg_naturality A₀ hA₀ A₁ hA₁ φ hφ cfHom cf hcf n
 
 end GeneralNaturality

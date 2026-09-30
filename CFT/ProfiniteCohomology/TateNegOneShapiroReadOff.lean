@@ -184,7 +184,8 @@ lemma fNegNegOne_comp_dualHomChains_symm (B : Rep k ↥H) (b : B.V) :
   -- `dualHomChainsXEquiv_symm_apply` is this file's ambient `[Fintype ↥H]` variable, while the
   -- one from `fNegNegOne_comp_gen` is `CFT.Foundations.instFintypeSubgroup`.  They are equal by
   -- `Subsingleton (Fintype _)`, so normalize the ambient instance to the subgroup instance up
-  -- front (and likewise `Fintype G` to `Fintype.ofFinite`, for the `G`-side factor); then both `.inv`/`.hom` share one iso and `Iso.inv_hom_id_assoc` fires syntactically
+  -- front (and likewise `Fintype G` to `Fintype.ofFinite`, for the `G`-side factor); then both
+  -- `.inv`/`.hom` share one iso and `Iso.inv_hom_id_assoc` fires syntactically
   -- (avoiding the divergent whnf defeq check that `exact`/`rw` across the mismatch triggers).
   have hfinG : Finite G := Finite.of_fintype G
   have hFinG : (‹Fintype G›) = @Fintype.ofFinite G hfinG :=

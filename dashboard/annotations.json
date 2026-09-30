@@ -7,191 +7,69 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
- "CFT.ProfiniteCohomology.ContinuousCohomologyTransport::upstream::continuousCohomologyHomogeneousCochainsPull_square": {
+ "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [
-   "ContinuousMonoidHom.toContinuousMonoidHom",
-   "ContIntertwiningMap.comp",
-   "ContIntertwiningMap.restrict",
-   "ContinuousMonoidHom.comp",
-   "ContIntertwiningMap.id"
+   "HomologicalComplex.reshape",
+   "HomologicalComplex.op",
+   "HomologicalComplex.shortComplexFunctor'",
+   "ChainComplex.linearYonedaObj",
+   "Rep.standardComplex",
+   "Representation.ofMulAction",
+   "groupCohomology.cochainsIso₀"
   ],
-  "note": "Hidden seam with no CFT definition in its load-bearing set: the square compares `res (q) (res (contHom φU) B)`-style restrictions whose group homs are built with Mathlib's `ContinuousMonoidHom.toContinuousMonoidHom` (the coercion `P ≃ₜ* Q → P →ₜ* Q`, not in the convention set) and `ContinuousMonoidHom.comp`; the local `contHom` is an `abbrev` for it. Nothing of ours to tag; fix is upstream (make the `ContinuousMulEquiv → ContinuousMonoidHom` coercion reducible or give `res` a `comp` simp-normal form).",
-  "task": "port-profinitecohomology-l01-2-1",
+  "note": "Re-measured in task port-profinitecohomology-l01-6-1 after `CFT.Foundations.tateComplexStandardXIso` / `tateComplexStandardHomIso` were tagged `implicit_reducible` at their definition sites (verdicts `tagged`, dashboard/definitions/): the load-bearing set of this proof no longer contains any `CFT.*` definition. What still has to unfold is Mathlib's Hom-complex bookkeeping (`HomologicalComplex.reshape`/`op`/`shortComplexFunctor'`, `ChainComplex.linearYonedaObj`, `Rep.standardComplex`), i.e. the middle-component reading of a degree-0 short complex of a reshaped opposite Hom-complex. Cause reclassified `construction` -> `upstream`.",
+  "task": "port-profinitecohomology-l01-6-1",
+  "date": "2026-09-30",
+  "evidence": ".lake/seams1.json (CFT.ProfiniteCohomology.TateCohomologyZeroCoind: 11 FAIL, hidden_needs_ours = 0; this theorem's `needs` are Mathlib-only)"
+ },
+ "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency=false::barCmpLift_transported_zero_eq_shEval1": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Elaboration-only marker. seamcheck re-typechecks the finished proof term of `barCmpLift_transported_zero_eq_shEval1` at `.implicit` transparency and reports NO seam (the theorem is absent from the module's `fails`, .lake/rev-seams.json, task port-profinitecohomology-l01-6-1 revision 2), so no definition — ours or Mathlib's — is load-bearing in the proof term and `needs` is empty. The marker is nevertheless required by the tactic elaboration: with it removed, `rw` can no longer match Mathlib's composition lemmas against the Mathlib homology API terms in the goal (`ShortComplex.homologyMap_comp` against `ShortComplex.homologyMap ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).map F) ≫ ShortComplex.homologyMap (HomologicalComplex.isoSc' …).hom`, `Category.assoc`, `HomologicalComplex.homologyMap_comp`), i.e. the rewrite-motive unification unfolds Mathlib's `HomologicalComplex.shortComplexFunctor`/`isoSc'`/`homologyIsoSc'` bookkeeping. No `CFT.*` definition is involved.",
+  "evidence": "Marker removed and rebuilt (`lake build CFT.ProfiniteCohomology.TateCohomologyZeroCoind`): `error: CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean:789:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern ShortComplex.homologyMap ?φ₁ ≫ ShortComplex.homologyMap ?φ₂`, plus the same failure for `(?f ≫ ?g) ≫ ?h` at :838 and `HomologicalComplex.homologyMap (?φ ≫ ?ψ) ?i` at :854; marker restored.",
+  "task": "port-profinitecohomology-l01-6-1",
   "date": "2026-09-30"
  },
- "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
-  "cause": "construction",
-  "needs": [],
-  "note": "`tateComplexStandardXIso` is defined by cases on `ℤ` (equation compiler) and `tateComplexStandardHomIso` is `isoOfComponents` of it; the middle-component reading of the degree-0 short-complex iso must unfold both, plus the glued `completeStandardComplex`, to see that the seam object is `Hom_H(X₀, C)`. Fix is at the definition, in an already-landed `CFT.Foundations` module: tagging there is deferred to tasks/port-profinitecohomology-l01-6-1.yaml, not intrinsic: a downstream `attribute [implicit_reducible]` is rejected by Lean, and at this task's merge base `scripts/port-gate.sh` compares *every* changed file to `port-source` and has no `dashboard/seam-baseline.json`, so editing the (pre-existing) defining module fails rule 5 on 6 signature differences that predate this task (measured: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean`); see the per-definition verdicts under dashboard/definitions/ and the follow-up task tasks/port-profinitecohomology-l01-6-1.yaml. [Re-measured 2026-09-30 after the definition-site tags landed by port/cft (`completeStandardComplex`, `completeStandardComplexRestricted`, `completeStandardResolution`, `completeStandardResolutionRestricted`) and by this session (`CFT.Foundations.tateComplexCoindHomIso`, `CFT.Foundations.resCoindYonedaIso`, `CFT.ProfiniteCohomology.tateComplexScZeroIso`, `CFT.ProfiniteCohomology.resCoindHomologyZeroIso`): `needs` was [CFT.Foundations.completeStandardComplex, CFT.Foundations.tateComplexStandardHomIso, CFT.Foundations.tateComplexStandardXIso] and is now the list above; the remaining definitions are handled by tasks/port-profinitecohomology-l01-6-1.yaml. The rule-5 objection quoted above applied to this task's first base only: the current gate compares pre-existing files to the merge base and baselines their seams, which is how the two CFT.Foundations tags above were landed here.] [2026-09-30, after `port/cft` tagged `CFT.Foundations.{completeStandardHomComplex,tateComplexStandardHomIso,tateComplexStandardXIso}` (task port-profinitecohomology-l02-5) and this session tagged `CFT.ProfiniteCohomology.tateComplexScZeroIso`: seamcheck no longer reports this theorem at all (.lake/port-seams.json), i.e. the proof *term* now typechecks at `.implicit` transparency, hence the empty `needs`. The marker is kept because tactic *elaboration* still needs it: removing it gives `error: unsolved goals` at the `ShortComplex.isoMk` τ₂ projection plus a failed `rewrite` in the derived lemma (measured: `lake build CFT.ProfiniteCohomology.TateCohomologyZeroCoind` -> errors at :497 and :507). The two sibling markers whose seams disappeared (`tateCohomologyZeroIso_inv_comp_homologyMap_coind`, `completeStandardHomScZeroIso_inv_τ₂`) were deleted from the file together with their annotation entries.",
-  "task": "port-profinitecohomology-l01-6",
-  "definitions": "dashboard/definitions/",
-  "date": "2026-09-29",
-  "reason": "Every definition in `needs` lives in an already-landed `CFT.Foundations` module; each has a per-definition verdict under dashboard/definitions/<name>.json (verdict `deferred`, task `port-profinitecohomology-l01-6-1`, with the attempted fixes, the Lean error that blocks a downstream tag and the measured rule-5 cost of editing the defining module at this base). The seam is declared here because the fix belongs to those modules' own seam pass.",
-  "tried": [
-   {
-    "definition": "CFT.Foundations.completeStandardComplex",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.completeStandardComplex.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   },
-   {
-    "definition": "CFT.Foundations.tateComplexStandardHomIso",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.tateComplexStandardHomIso.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   },
-   {
-    "definition": "CFT.Foundations.tateComplexStandardXIso",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.tateComplexStandardXIso.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   }
-  ]
- },
- "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency=false::coeffInvariantsMap_coindResTrace_eq": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.coindResTrace",
-   "CFT.Foundations.corInvariants",
-   "CFT.Foundations.shEval1"
-  ],
-  "note": "`coindResTrace` and `corInvariants` are tactic-built (`by classical … refine`) linear maps and `shEval1` is a bundled `LinearMap` structure literal; the degree-0 shadow identity computes with their underlying coset sums, which is exactly unfolding them (the `change` steps in the proof make the spelling visible). Fix is at the definition, in an already-landed `CFT.Foundations` module: tagging there is deferred to tasks/port-profinitecohomology-l01-6-1.yaml, not intrinsic: a downstream `attribute [implicit_reducible]` is rejected by Lean, and at this task's merge base `scripts/port-gate.sh` compares *every* changed file to `port-source` and has no `dashboard/seam-baseline.json`, so editing the (pre-existing) defining module fails rule 5 on 6 signature differences that predate this task (measured: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean`); see the per-definition verdicts under dashboard/definitions/ and the follow-up task tasks/port-profinitecohomology-l01-6-1.yaml.",
-  "task": "port-profinitecohomology-l01-6",
-  "definitions": "dashboard/definitions/",
-  "date": "2026-09-29",
-  "reason": "Every definition in `needs` lives in an already-landed `CFT.Foundations` module; each has a per-definition verdict under dashboard/definitions/<name>.json (verdict `deferred`, task `port-profinitecohomology-l01-6-1`, with the attempted fixes, the Lean error that blocks a downstream tag and the measured rule-5 cost of editing the defining module at this base). The seam is declared here because the fix belongs to those modules' own seam pass.",
-  "tried": [
-   {
-    "definition": "CFT.Foundations.coindResTrace",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.coindResTrace.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   },
-   {
-    "definition": "CFT.Foundations.corInvariants",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.corInvariants.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   },
-   {
-    "definition": "CFT.Foundations.shEval1",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.shEval1.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   }
-  ]
- },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency=false::homologyIsoOp_zero_intertwines_homZeroπ": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.Foundations.completeStandardHomComplex",
-   "CFT.Foundations.tateCohomologyCoindIso"
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.homologyMapIso",
+   "HomologicalComplex.reshape",
+   "ComplexShape.down'",
+   "ComplexShape.up'"
   ],
-  "note": "Same seam as `tateCohomologyCoindIso_zero_conj`: the degree-0 `π`-intertwining statement is read off the `letI`-pinned construction of `tateCohomologyCoindIso` through the reshaped Hom-complex. Fix is at the definition, in an already-landed `CFT.Foundations` module: tagging there is deferred to tasks/port-profinitecohomology-l01-6-1.yaml, not intrinsic: a downstream `attribute [implicit_reducible]` is rejected by Lean, and at this task's merge base `scripts/port-gate.sh` compares *every* changed file to `port-source` and has no `dashboard/seam-baseline.json`, so editing the (pre-existing) defining module fails rule 5 on 6 signature differences that predate this task (measured: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean`); see the per-definition verdicts under dashboard/definitions/ and the follow-up task tasks/port-profinitecohomology-l01-6-1.yaml.",
-  "task": "port-profinitecohomology-l01-6",
-  "definitions": "dashboard/definitions/",
-  "date": "2026-09-29",
-  "reason": "Every definition in `needs` lives in an already-landed `CFT.Foundations` module; each has a per-definition verdict under dashboard/definitions/<name>.json (verdict `deferred`, task `port-profinitecohomology-l01-6-1`, with the attempted fixes, the Lean error that blocks a downstream tag and the measured rule-5 cost of editing the defining module at this base). The seam is declared here because the fix belongs to those modules' own seam pass.",
-  "tried": [
-   {
-    "definition": "CFT.Foundations.completeStandardHomComplex",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.completeStandardHomComplex.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   },
-   {
-    "definition": "CFT.Foundations.tateCohomologyCoindIso",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   }
-  ]
+  "note": "Re-measured in task port-profinitecohomology-l01-6-1 after `CFT.Foundations.tateCohomologyCoindIso` (and the four restricted-complex wrappers) were tagged `implicit_reducible` at their definition sites: no `CFT.*` definition is load-bearing any more. The residual seam is Mathlib's Tate bookkeeping (`tateComplexFunctor` and `tateCohomologyFunctor`, plain `def`s in Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:132 and :140; `tateCohomology` is an `abbrev` of the latter) together with Mathlib's `HomologicalComplex.homologyFunctor`/`reshape` and the `(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` shape identification: the proof's `Category.assoc` rewrites need `(tateCohomologyFunctor n).obj X` and `(tateComplex X).homology n` to be interchangeable. Marker verified load-bearing: removing it breaks the build (the rewrite `(?f ≫ ?g) ≫ ?h` no longer matches).",
+  "task": "port-profinitecohomology-l01-6-1",
+  "date": "2026-09-30",
+  "evidence": ".lake/seams1.json; the build error when the marker is removed is recorded in tasks/port-profinitecohomology-l01-6-1.yaml notes"
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency=false::restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.Foundations.restrictedTateComplex",
-   "CFT.Foundations.restrictedTateComplexHomologyIso"
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor"
   ],
-  "note": "`restrictedTateComplex A H` is *by definition* `tateComplex (coind H.subtype (res H.subtype A))` and `restrictedTateComplexHomologyIso` is *by definition* `tateCohomologyCoindIso (res H.subtype A) n`; the honest degree-0 presentation identity is stated on the restricted complex and proved on the coinduced one, so both aliases must unfold. Fix is at the definition, in an already-landed `CFT.Foundations` module: tagging there is deferred to tasks/port-profinitecohomology-l01-6-1.yaml, not intrinsic: a downstream `attribute [implicit_reducible]` is rejected by Lean, and at this task's merge base `scripts/port-gate.sh` compares *every* changed file to `port-source` and has no `dashboard/seam-baseline.json`, so editing the (pre-existing) defining module fails rule 5 on 6 signature differences that predate this task (measured: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean`); see the per-definition verdicts under dashboard/definitions/ and the follow-up task tasks/port-profinitecohomology-l01-6-1.yaml.",
-  "task": "port-profinitecohomology-l01-6",
-  "definitions": "dashboard/definitions/",
-  "date": "2026-09-29",
-  "reason": "Every definition in `needs` lives in an already-landed `CFT.Foundations` module; each has a per-definition verdict under dashboard/definitions/<name>.json (verdict `deferred`, task `port-profinitecohomology-l01-6-1`, with the attempted fixes, the Lean error that blocks a downstream tag and the measured rule-5 cost of editing the defining module at this base). The seam is declared here because the fix belongs to those modules' own seam pass.",
-  "tried": [
-   {
-    "definition": "CFT.Foundations.restrictedTateComplex",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.restrictedTateComplex.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   },
-   {
-    "definition": "CFT.Foundations.restrictedTateComplexHomologyIso",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.restrictedTateComplexHomologyIso.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   }
-  ]
- },
- "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_zero_conj": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.completeStandardHomComplex",
-   "CFT.Foundations.tateCohomologyCoindIso"
-  ],
-  "note": "`tateCohomologyCoindIso` is the Tate-Shapiro core, built by a `by`-block that pins `Classical.decEq` instances with `letI` precisely so that its factorisation lemma closes by `rfl`; the degree-0 conjugation identity consumes exactly that factorisation, hence unfolds the definition. Fix is at the definition, in an already-landed `CFT.Foundations` module: tagging there is deferred to tasks/port-profinitecohomology-l01-6-1.yaml, not intrinsic: a downstream `attribute [implicit_reducible]` is rejected by Lean, and at this task's merge base `scripts/port-gate.sh` compares *every* changed file to `port-source` and has no `dashboard/seam-baseline.json`, so editing the (pre-existing) defining module fails rule 5 on 6 signature differences that predate this task (measured: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean`); see the per-definition verdicts under dashboard/definitions/ and the follow-up task tasks/port-profinitecohomology-l01-6-1.yaml.",
-  "task": "port-profinitecohomology-l01-6",
-  "definitions": "dashboard/definitions/",
-  "date": "2026-09-29",
-  "reason": "Every definition in `needs` lives in an already-landed `CFT.Foundations` module; each has a per-definition verdict under dashboard/definitions/<name>.json (verdict `deferred`, task `port-profinitecohomology-l01-6-1`, with the attempted fixes, the Lean error that blocks a downstream tag and the measured rule-5 cost of editing the defining module at this base). The seam is declared here because the fix belongs to those modules' own seam pass.",
-  "tried": [
-   {
-    "definition": "CFT.Foundations.completeStandardHomComplex",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.completeStandardHomComplex.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   },
-   {
-    "definition": "CFT.Foundations.tateCohomologyCoindIso",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   }
-  ]
+  "note": "Re-measured in task port-profinitecohomology-l01-6-1: `CFT.Foundations.restrictedTateComplex` and `restrictedTateComplexHomologyIso` are now tagged `implicit_reducible` at their definition site, so they no longer appear in the load-bearing set. What remains is Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` (plain `def`s, Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140 and :132) vs `HomologicalComplex.homology` identification, which the `Category.assoc`/`IsIso.inv_hom_id` rewrites need. Marker verified load-bearing: removing it breaks the build.",
+  "task": "port-profinitecohomology-l01-6-1",
+  "date": "2026-09-30",
+  "evidence": ".lake/seams1.json"
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateCor_zero_aux": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.Foundations.restrictedCor",
-   "CFT.Foundations.restrictedTateComplex",
-   "CFT.Foundations.tateCor"
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor"
   ],
-  "note": "`tateCor` is the composite `(restrictedTateComplexHomologyIso _).inv ≫ homologyMap (restrictedCor A H) n` and `restrictedCor` is `tateComplex.map (coindResTrace A H)`; the degree-0 coset-sum identity is proved on that composite, so the three aliases unfold. Fix is at the definition, in an already-landed `CFT.Foundations` module: tagging there is deferred to tasks/port-profinitecohomology-l01-6-1.yaml, not intrinsic: a downstream `attribute [implicit_reducible]` is rejected by Lean, and at this task's merge base `scripts/port-gate.sh` compares *every* changed file to `port-source` and has no `dashboard/seam-baseline.json`, so editing the (pre-existing) defining module fails rule 5 on 6 signature differences that predate this task (measured: `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean`); see the per-definition verdicts under dashboard/definitions/ and the follow-up task tasks/port-profinitecohomology-l01-6-1.yaml.",
-  "task": "port-profinitecohomology-l01-6",
-  "definitions": "dashboard/definitions/",
-  "date": "2026-09-29",
-  "reason": "Every definition in `needs` lives in an already-landed `CFT.Foundations` module; each has a per-definition verdict under dashboard/definitions/<name>.json (verdict `deferred`, task `port-profinitecohomology-l01-6-1`, with the attempted fixes, the Lean error that blocks a downstream tag and the measured rule-5 cost of editing the defining module at this base). The seam is declared here because the fix belongs to those modules' own seam pass.",
-  "tried": [
-   {
-    "definition": "CFT.Foundations.restrictedCor",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.restrictedCor.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   },
-   {
-    "definition": "CFT.Foundations.restrictedTateComplex",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.restrictedTateComplex.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   },
-   {
-    "definition": "CFT.Foundations.tateCor",
-    "fix": "tag `implicit_reducible` from this module, then at the definition site in CFT/Foundations",
-    "outcome": "downstream tag rejected by Lean; definition-site tag/restructure deferred to tasks/port-profinitecohomology-l01-6-1.yaml (the rule-5 cost of touching the pre-existing defining module was measured at this base)",
-    "evidence": "dashboard/definitions/CFT.Foundations.tateCor.json (verdict `deferred`: quoted Lean error `failed to set reducibility status, ... has not been defined in this file`, plus the seamcheck counts for the defining modules in .lake/seams_landed.log)"
-   }
-  ]
+  "note": "Re-measured in task port-profinitecohomology-l01-6-1: `CFT.Foundations.tateCor`, `restrictedCor` and `restrictedTateComplex` are now tagged `implicit_reducible` at their definition site and are no longer load-bearing. The residual seam is again Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` (plain `def`s, Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140 and :132) vs `HomologicalComplex.homology` identification. Marker verified load-bearing: removing it breaks the build.",
+  "task": "port-profinitecohomology-l01-6-1",
+  "date": "2026-09-30",
+  "evidence": ".lake/seams1.json"
  },
  "_comment": "Curated analysis per set_option/sorry occurrence, keyed by module::option=value::decl. generate.py joins these onto the live scan; keys with no matching occurrence are reported as resolved.",
  "updated": "2026-08-25",
@@ -4872,6 +4750,19 @@
   ],
   "note": "Two steps of the proof cross field seams of `ihomShortComplex`: `exact hr0 x` reads the retraction condition through `(invSES A).X₂ ≡ A` inside `ihomShortComplex_shortExact`'s hypothesis, and the final `congrArg` reads `T.X₂ ≡ (ihom A).obj W` / `T.g ≡ ihomPrecomp (invInclusion A) W` (`MonoidalClosed.pre`). Both definitions already have verdicts: dashboard/definitions/CFT.Foundations.ihomShortComplex.json and CFT.Foundations.ihomPrecomp.json (verdict api-lemma, tasks port-foundations-tag-pass-1-1 / port-foundations-l02-1) record that the clean fix is `@[implicit_reducible]` in the defining module CFT/Foundations/IhomShortExact.lean, left to whoever cleans that file; the consumer-side `rfl` bridges they added (`preShortComplex_eq_ihomShortComplex`) do not cover the `X₂`/`g` field projections this proof needs. Budget not spent twice (PORT_STANDARD.md rule 3).",
   "task": "port-triviality-l02-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.ContinuousCohomologyTransport::upstream::continuousCohomologyHomogeneousCochainsPull_square": {
+  "cause": "upstream",
+  "needs": [
+   "ContinuousMonoidHom.toContinuousMonoidHom",
+   "ContIntertwiningMap.comp",
+   "ContIntertwiningMap.restrict",
+   "ContinuousMonoidHom.comp",
+   "ContIntertwiningMap.id"
+  ],
+  "note": "Hidden seam with no CFT definition in its load-bearing set: the square compares `res (q) (res (contHom φU) B)`-style restrictions whose group homs are built with Mathlib's `ContinuousMonoidHom.toContinuousMonoidHom` (the coercion `P ≃ₜ* Q → P →ₜ* Q`, not in the convention set) and `ContinuousMonoidHom.comp`; the local `contHom` is an `abbrev` for it. Nothing of ours to tag; fix is upstream (make the `ContinuousMulEquiv → ContinuousMonoidHom` coercion reducible or give `res` a `comp` simp-normal form).",
+  "task": "port-profinitecohomology-l01-2-1",
   "date": "2026-09-30"
  }
 }

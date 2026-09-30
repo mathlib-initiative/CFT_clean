@@ -19,6 +19,9 @@ depends_on:
 - port-profinitecohomology-l02-5
 - port-triviality-l02-1
 - port-slab-01-lessons
+- port-slab-02-fix-1
+- port-slab-02-fix-2
+- port-slab-02-fix-3
 summary: All 12 chunks of slab 2 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md,
   run seamcheck over all 49 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/,
   and write tasks/sources/slab-02-report.md for the PR.
@@ -53,3 +56,32 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.Axioms, ClassFormations.CompactPSylowLift, ClassFormations.FinitePSylowProjector, ClassFormations.InflationRestrictionDegTwo, ClassFormations.ProfinitePSylowMap, ClassFormations.RelativeInflationDelta, ClassFormations.RelativeTNSyzygy, ClassFormations.UniversalNorms, Cup.DiagonalDifferential, Cup.DiagonalDifferentialPos, Cup.DiagonalDifferentialSeam, Cup.DiagonalPlusMinus, Cup.Properties, Cup.TateExplicitHomog, Cup.TateNegOneExt, Duality.PrimeToPTorsionVanish, Duality.TorsionTensorPadic, FiniteReciprocity.Reciprocity, Foundations.CoindHomTensorIndDuality, Foundations.DualHomChainsFreeDuality, Foundations.FreeDualTranspose, ProfiniteCohomology.ClosedSubgroupTransport, ProfiniteCohomology.ColimitBridge, ProfiniteCohomology.CompactTateLimitExact, ProfiniteCohomology.ContinuousCohomologyTransportInf, ProfiniteCohomology.ContinuousDimensionShift, ProfiniteCohomology.Continuous
+
+  2026-09-30, session 1 (worktree_000080) — BLOCKED on port-slab-02-fix-1..3 (step 3 failed).
+  Done: step 1 (`lake build` 3728 jobs green; `bash scripts/port-gate.sh` GATE PASS), step 2 (seamcheck over the
+  49 landed modules — Reciprocity was re-levelled to l47 — `--cache none --jobs 8`, 27 min, `.lake/slab-02-seams.json`:
+  542 theorems, fail 226, `port_gate_check.py seams` with PORT_GATE_BASE=57b9180c8 -> hidden ours 0, declared ours 1,
+  rules 2-4 OK; rule 1 / warnings / sigdiff over all 57 PR Lean files OK), step 4 as a report DRAFT
+  (tasks/sources/slab-02-report.md, header says BLOCKED; dashboard/slabs/slab-02.json deliberately NOT written yet,
+  its numbers change when the fixes land), step 5 (TechDebt.md: §P2, §F31, §F32, Part I §6A.10 bullet,
+  Part II §8/§10/§20/§21 sharpened in place; +97/-7 lines).
+  Step 3 failure: `cmd_seams` skips `captured: false` rows; 19 such rows, 10 with `CFT.*` constants in the trace,
+  9 of them (HomologyRestrictionShapiroDesc 7 incl. 3 declared-unannotated; TateNegOneShapiroReadOff
+  readOffChainMap_negOne_eval; Cup.DiagonalDifferential termIso_d_seam) cite definitions with no verdict.
+  Child tasks: port-slab-02-fix-1 (ShapiroDesc + its erw site evidence), -fix-2 (ReadOff: fNeg family,
+  readOffChainMap), -fix-3 (tag completeSeamTensor/completeCoseam/completeSeam). Tool gap filed, NOT a dependency:
+  port-slab-02-finalize-1 (`internalName` skips `_eq_` and `private` theorems: 75 of 557).
+  Next session: after the three fixes land, re-run step 2 on the 49 modules plus CFT.Foundations.CompleteResolutionSeam
+  (and CompleteResolutionComparisonExplicit if fix-2 tags there), re-read the uncaptured rows (the python one-liner in
+  the report's §10), update the report's §1/§3/§4/§5 numbers and drop the BLOCKED header, write
+  dashboard/slabs/slab-02.json (date = that re-run's day), refresh the §P2 numbers in TechDebt.md (do not re-harvest),
+  set status complete. `.lake/slab-02-extra-seams.json` covers the 36 non-slab PR modules (report §7 addendum).
+  Lessons:
+  - Next time, read every `captured: false` row of the slab-level seamcheck JSON yourself: the gate skips them, so
+    a declared-but-unannotated seam and a hidden `ours` seam both pass (9 rows here).
+  - Watch `checked` per module against the file's theorem count: seamcheck's `internalName` substring filter skips
+    `_eq_` and `private` names (`PrimeToPTorsionVanish` reads checked = 0).
+  - Next time, compute the PR diff against `git merge-base main HEAD`, not the chunk list: 31 of this slab's modules
+    went out in PR #21 and 15 later-slab modules ride in this one.
+  - Measured: slab-level seamcheck of 49 modules / 20.5 kloc = 27 min wall at `--jobs 8` (HomologyRestrictionShapiroDesc
+    and ContinuousInfResDimShiftSES are the tail); start it first, under nohup, and write the report while it runs.

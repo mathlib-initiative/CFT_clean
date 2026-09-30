@@ -1,0 +1,48 @@
+schema_version: "1"
+id: port-slab-02-fix-1
+title: "Slab 2 fix: classify HomologyRestrictionShapiroDesc's 7 uncaptured seams with `CFT.*` constants in their traces (3 declared, unannotated), and put the rw evidence at its 35 surviving `erw` sites"
+status: open
+priority: high
+depends_on: []
+summary: "The slab-2 seamcheck (port-slab-02-finalize) found 8 `captured: false` rows in CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean; 7 of them have `CFT.*` definitions in their non-minimised unfold trace, none of those definitions has a verdict, and the 3 declared ones have no annotation. `port_gate_check.py seams` skips uncaptured rows, so the gate passed them. Classify each (load-bearing set, verdicts, annotation or removal), and document the surviving erw sites of ShapiroDesc and ShapiroFBDelta."
+description: |
+  ## Measured (port-slab-02-finalize, 2026-09-30, worktree_000080)
+  `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 8 --timeout 3600 --out .lake/slab-02-seams.json <49 slab modules>`
+  -> HomologyRestrictionShapiroDesc: checked 61, fail 30 (declared 14, hidden 16), 8 rows `captured: false`
+  (leave-one-out minimisation failed: the `.implicit` recheck still fails with the whole recorded set allowed,
+  so `needs` is the raw trace, a superset). The rows whose trace contains `CFT.*` definitions:
+
+  | theorem (line) | declared? | `CFT.*` in the trace | verdict |
+  |---|---|---|---|
+  | `coinvChangeHom_dNext` (1758) | yes (`respectTransparency`), NO annotation | `coinvChangeHom` | none |
+  | `coinvChangeHom_map_comp` (1789) | yes, NO annotation | `coinvChangeHom` | none |
+  | `stepCLhsComm` (2149) | yes, NO annotation | `barFreeMapφ`, `barMapφ`, `stepCPsiRelabel` | none |
+  | `DfUnderlying_mk` (300) | hidden | `DfUnderlying` | none |
+  | `indBaseChangeUnderlying_indVmk` (186) | hidden | `indBaseChangeUnderlying` | none |
+  | `indBaseChangeUnderlying_mk` (192) | hidden | `indBaseChangeUnderlying` | none |
+  | `barCoinvψUnderlying_mk` (1453) | hidden | `barCoinvψUnderlying` | none |
+
+  (`indIso_homologyIsoNaturality`, the 8th uncaptured row, has `DEFAULT-FAIL` and a Mathlib-only trace.)
+  All seven definitions are defined in this module. The module is already on `main` (it went out in
+  PR #21), so the gate also treats these theorems as inherited; that does not change what the slab-level
+  check requires (`PORT_STANDARD.md` rules 2-3: every `ours` seam declared and annotated, every
+  definition with a verdict).
+
+  ## Work
+  1. For each row, find the real load-bearing set: `seamcheck.py --assume <defs>` (what-if tagging) on the
+     candidates, or build a scratch copy with `maxRecDepth`/heartbeats raised (TechDebt.md Part II §20,
+     "Iterate fast"). The `_mk` rows look like the definitions' own unfolding lemmas: if the proof is the
+     definition's characterisation, an `rfl`-style proof or a tag on a transparent wrapper removes the row.
+  2. Per definition (<= 25 tool calls each): tag if it is a transparent wrapper (Part II §8 wrapper licence),
+     else API lemma, else small restructure; write `dashboard/definitions/<FQN>.json`.
+  3. Declared rows that stay: annotate in `dashboard/annotations.json` (key
+     `CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::<decl>`,
+     cause/needs/note; splice the text in sorted order, do not `json.dump(sort_keys=True)` the file).
+  4. `erw`: 30 survivors in ShapiroDesc and 5 in HomologyRestrictionShapiroFBDelta.lean carry no site comment;
+     the evidence that `rw` fails is only commit `5329c9c2c`'s message (`sweep_erw.py` run+apply). Add a one-line
+     comment per site (or one per proof) naming that run, re-testing any site the new tags may have freed.
+  5. Re-run seamcheck on the module (budget ~25 min wall; run under nohup and poll), full `lake build`,
+     `bash scripts/port-gate.sh`.
+notes: |
+  Filed 2026-09-30 by port-slab-02-finalize. `grep -l "HomologyRestrictionShapiroDesc\|coinvChangeHom\|DfUnderlying" tasks/*.yaml`
+  found only the complete chunk tasks port-profinitecohomology-l02-3 / -3-1, so this is not a twin.

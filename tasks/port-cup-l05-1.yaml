@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l05-1
 title: "Port 1 Cup module(s), import level 5, slab 4: DiagonalSeamSubstrate"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l02-1, port-cup-l04-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,33 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 5).
+
+  2026-09-30 (worker session 1): CFT/Cup/DiagonalSeamSubstrate.lean ported, green, GATE PASS.
+  - Rule 1: file-level `attribute [local instance] Fintype.ofFinite` replaced by the named
+    `noncomputable local instance fintypeOfFiniteSeamSubstrate : Fintype H := Fintype.ofFinite H`
+    (sibling idiom of DiagonalDifferentialSeam). With the anonymous `[Finite H]` variable kept, no
+    `include` is needed (the instance body mentions it).
+  - `ofMulActionTensorIso_hom_single` / `_inv_single`: `omit [DecidableEq H] in` widened to
+    `omit [Finite H] [DecidableEq H] in` (unusedSectionVars linter; the hypothesis was unused;
+    sigdiff is text-level and unchanged).
+  - Tagged `@[implicit_reducible]` (transparent wrappers, verdicts in dashboard/definitions/):
+    `actionOfMulActionProdIso` (Action.mkIso of Iso.refl), `ofMulActionTensorIso` (iso composite),
+    `mixedDomainIso` (termIso ≪≫ eqToIso), `phiNegPos`, `phiNonneg` (DiagonalBasis) and
+    `phiMinusPlus` (DiagonalPlusMinus) — composites of known morphisms, siblings of the already
+    tagged `phiPlusMinus`. After tagging, hidden ours = 0 for the module.
+  - erw: `erw [freeHom_hom_single, one_smul]` and `erw [phiMinusPlus_hom_termIso_inv_single, map_sum]`
+    demoted to `rw` (works once the defs are tagged); a dead `erw [Rep.hom_tensorHom, …]; rfl` step
+    became `rw [tensor_apply]`. One `erw [μ_apply_single_single]` kept: carrier `S` vs
+    `(Action.ofMulAction H S).V` (Mathlib's type-changing linearize carriers).
+  - Remaining hidden seams are Mathlib-only (convention; `ofMulActionTensorIso_hom_single` is
+    upstream: Action.mkIso, Representation.linearizeOfMulActionIso), left unmarked like Mathlib's own
+    `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`. No proof > 40 lines.
+  Lessons:
+  - Next time, tag the `def`s a Cup diagonal module unfolds (phi*/mixed*Iso families) before touching
+    its `erw`s: the tags alone turned two BUMP-era `erw`s into `rw` (carrier `Fin (termEntries ↑n)`
+    vs `Fin (n+1)` then unifies at instance transparency).
+  - Watch for `erw [Rep.hom_tensorHom, …]` after a `simp only [..., Rep.hom_tensorHom]`: it errors
+    "did not find" once the simp set already did the step — drop it rather than keep erw.
+  - Next time, keep the source's anonymous `[Finite H]` and write the local instance body
+    `Fintype.ofFinite H`; naming it `[hfinH : Finite H]` + `include` triggers unusedSectionVars on
+    theorems that never needed it.

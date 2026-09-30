@@ -236,11 +236,10 @@ equals the same identification applied to the completed composite normal form
 tensored with the back co-face insertion `τ`-sum, all carrying the outer sign
 `Int.negOnePow (-1)`.
 
-Route: collapse the outer `eqToHom` (`-1+q+1 = -1+(q+1)`), bridge the domain
-`termIso`/degree cast via `termIso_eqToIso`, reconcile the `negSucc` degree cast
-of the back differential (`negSucc (n+1)+1 = negSucc n`) via an `eqToHom` on
-`X.d`, unfold `reindexDiag`, collapse the residual identity `eqToHom`s, and apply
-`φneg_comp_oneTensorD_termIso_inv_single`.
+Route: evaluate on the single — the outer and `reindexDiag` `eqToHom` frames by
+`eqToHom_termIso_inv_single_smul`, `φneg` by `φneg_hom_termIso_inv_single_of_termEntries`, the
+back differential by `d_termIso_inv_single_of_eq_negSucc` — and compare the two explicit
+tensors.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, back co-face sum). -/
 -- Element-level transport (task port-cup-l08-1-1-1), as for `lhs_reindexDiag_negEdge_single`;

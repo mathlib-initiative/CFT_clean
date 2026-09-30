@@ -305,6 +305,17 @@ lemma d_termIso_inv_single_of_eq_negSucc {a b : ℤ} (n : ℕ) (hn : 1 ≤ n)
   rw [← Rep.inv_hom_apply (e := termIso k H _) (x := ((X).d _ _).hom _), h]
   rfl
 
+/-- **The seam differential on a basis single, at an arbitrary source degree.**  For `a = 0`,
+`X.d a (-1)` sends the `termIso a` basis single `single f r` to the `termIso (-1)` image of the
+norm sum `∑_h single (fun _ => h) r`.  The degree-frame form of `termIso_d_seam`
+(`CFT/Cup/DiagonalDifferential.lean`). -/
+lemma d_termIso_inv_single_of_eq_seam {a : ℤ} (ha : a = 0)
+    (f : Fin (termEntries a) → H) (r : k) :
+    ((X).d a (-1)).hom ((termIso k H a).inv.hom (MonoidAlgebra.single f r))
+      = (termIso k H (-1)).inv.hom (∑ h : H, MonoidAlgebra.single (fun _ : Fin 1 => h) r) := by
+  subst ha
+  rw [← Rep.inv_hom_apply (e := termIso k H _) (x := ((X).d _ _).hom _), termIso_d_seam k H f r]
+
 /-- **The nonnegative differential on a basis single, at arbitrary `ℤ` degrees.**  For
 `a = ↑n + 1`, `b = ↑n`, `X.d a b` sends the `termIso a` basis single `single f r` to the
 `termIso b` image of the alternating face sum over `i : Fin (n+2)`, the tuples recast by

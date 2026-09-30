@@ -39,13 +39,12 @@ norm-seam LHS leg of the `p = 0, q = -1` corner into the bare
 ## Reuse
 
 `cup:tate` is a `build` node.  These bridges are thin transports over
-`CFT.Cup.reindexDiag` (`CFT/Cup/Diagonal.lean`), `CFT.Cup.termIso_eqToIso`
+`CFT.Cup.reindexDiag` (`CFT/Cup/Diagonal.lean`), the element-level degree-transport
+lemmas `CFT.Cup.eqToHom_termIso_inv_single_smul` / `CFT.Cup.d_termIso_inv_single_of_eq_seam`
 (`CFT/Cup/DiagonalComposite.lean`), the degree-cast helper
 `CFT.Cup.eqToHom_d_termIso_inv_single` (`CFT/Cup/Diagonal.lean`), and the
-completed normal form
-`CFT.Cup.phiNonneg00_comp_oneTensorSeam_termIso_inv_single_corner`, mirroring the
-`dgen` + `termIso_eqToIso` + `tensorHom_eqToHom_eqToHom`/`eqfree` technique of
-`CFT/Cup/DiagonalMixedBridge.lean`.
+completed normal forms `CFT.Cup.phiNonneg_hom_termIso_inv_single` /
+`CFT.Cup.phiNonneg00_comp_oneTensorSeam_termIso_inv_single_corner`.
 
 ## Main declarations
 
@@ -102,12 +101,10 @@ degree transports collapse because every degree here is `0` or `-1`: `p = 0`,
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, `p=0,q=-1` corner, RHS leg
 2 seam on right). -/
--- Proof length (PORT_STANDARD rule 7, ~55 lines): a degree-frame transport of the
--- corner formula.  Extracted: the local `dgen`/`tigen`/`teq` helpers are now the shared
--- `d_eq_eqToHom_comp_d_comp_eqToHom`/`termIso_eqToIso`/`tensorHom_eqToHom_eqToHom`.
--- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
--- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
--- Not circular.
+-- Element-level transport (task port-cup-l08-1-1-1): every `eqToHom` frame is absorbed by
+-- `eqToHom_termIso_inv_single_smul`, `phiNonneg` by `phiNonneg_hom_termIso_inv_single` and the seam
+-- by `d_termIso_inv_single_of_eq_seam`; the closing `rfl` identifies `phiNonnegBasis (Int.toNat 0)
+-- (-1 + 1).toNat` with `phiNonnegBasis 0 0` (closed numerals).
 theorem rhsLeg2_corner_reindexDiag_termIso_inv_single
     (c : Fin (termEntries (0 + -1 + 1)) → H) :
     (Int.negOnePow (0 : ℤ) : ℤ) •
@@ -122,37 +119,16 @@ theorem rhsLeg2_corner_reindexDiag_termIso_inv_single
               (phiNonnegBasis (H := H) 0 0 (fun i => c (finCongr (by rfl) i))).1 (1 : k)))
           ⊗ₜ[k] ((termIso k H (-1 : ℤ)).inv.hom
             (∑ h : H, MonoidAlgebra.single (fun _ : Fin 1 => h) (1 : k))) := by
-  have hsign : (Int.negOnePow (0 : ℤ) : ℤ) = 1 := by simp
-  rw [hsign, one_smul]
-  -- Generic degree-cast transport helpers (templates from `DiagonalMixedBridge`).
-  have eqfree : ∀ {a b : ℕ} (h : a = b) (cc : Fin a → H) (rr : k),
-      (eqToHom (show Rep.ofMulAction k H (Fin a → H)
-            = Rep.ofMulAction k H (Fin b → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
-        = MonoidAlgebra.single (fun i => cc (finCongr h.symm i)) rr := by
-    intro a b h cc rr; subst h; simp
-  -- Normalise `phiNonneg (Int.toNat 0) (-1+1).toNat` to the clean `phiNonneg 0 0`.
-  rw [phiNonneg_cast k H ((0 : ℤ).toNat) ((-1 + 1 : ℤ).toNat) 0 0 (by omega) (by omega)]
-  -- Normalise the seam differential `X.d (-1+1) (-1)` to `X.d 0 (-1)`.
-  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (-1 + 1)) (b := (-1))
-      (a' := 0) (b' := (-1)) (by ring) rfl]
-  -- Bridge the domain `termIso` degree cast `0+-1+1 = 0`.
-  rw [termIso_eqToIso k (0 + -1 + 1) 0 (by ring)]
-  -- Merge every applied morphism into a single composite acting on the base
-  -- permutation single, collapsing the `eqToHom` degree transports.
-  simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, Category.assoc]
-  simp only [Category.id_comp, Category.comp_id, eqToHom_refl]
-  rw [← Rep.comp_apply]
-  -- BUMP (A.1): `simp` now already collapses the leading permutation `eqToHom`
-  -- (`termEntries (0 + -1 + 1) ≡ termEntries 0` by `rfl`), so the old `eqfree heq`
-  -- step has nothing to rewrite; only the residual `𝟙 ⊗ₘ 𝟙` frame remains.
-  simp only [MonoidalCategory.id_tensorHom_id, Category.id_comp]
-  rw [Rep.comp_apply]
-  rw [Rep.comp_apply]
-  -- The remaining composite `.hom` and residual codomain `eqToHom` casts are
-  -- between definitionally-equal objects, so `exact` discharges them by proof
-  -- irrelevance against the corner helper.
-  exact phiNonneg00_comp_oneTensorSeam_termIso_inv_single_corner (k := k) (H := H)
-    (fun i => c (finCongr rfl i))
+  rw [show (Int.negOnePow (0 : ℤ) : ℤ) = 1 by simp, one_smul]
+  simp only [reindexDiag, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  rw [eqToHom_termIso_inv_single_smul (a := 0 + -1 + 1) (b := 0 + (-1 + 1)) (by ring),
+    eqToHom_termIso_inv_single_smul (b := (((0 : ℤ).toNat + (-1 + 1 : ℤ).toNat : ℕ) : ℤ))
+      (by rfl),
+    phiNonneg_hom_termIso_inv_single, tensorHom_apply_tmul, tensorHom_apply_tmul, Rep.id_apply,
+    eqToHom_termIso_inv_single_smul (b := 0) (by rfl),
+    eqToHom_termIso_inv_single_smul (b := -1 + 1) (by rfl),
+    d_termIso_inv_single_of_eq_seam (by ring)]
+  rfl
 
 variable {k H}
 

@@ -1083,7 +1083,6 @@ construction`; per-definition verdicts under `dashboard/definitions/`).  The fla
 the docstring (TechDebt Part I §9 trap 1) and the seam scanner only looks three lines up, so the
 long prose of the docstring is kept verbatim in the block comment above it. -/
 open scoped Classical in
-set_option backward.isDefEq.respectTransparency false in
 /-- **The ℤ Hom ↔ tensor-coinvariants duality intertwiner (item ii)**; statement, consumers and
 proof sketch in the block comment above. -/
 theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda :

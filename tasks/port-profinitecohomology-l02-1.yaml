@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l02-1
 title: "Port 6 ProfiniteCohomology module(s), import level 2, slab 2: ClosedSubgroupTransport, ColimitBridge, CompactTateLimitExact, ContinuousCohomologyTransportInf, ContinuousDimensionShift, ContinuousInfResDimShiftSES"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-6, port-ruling-contcohom-toprep, port-profinitecohomology-l02-1-1, port-profinitecohomology-l02-1-2]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -110,3 +110,11 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+  Session 3 (2026-10, worktree_000078): closing session. Both children complete (`-1-1` ColimitBridge,
+  `-1-2` ClosedSubgroupTransport + ContinuousCohomologyTransportInf), so all six modules are present on port/cft.
+  Verified: full `lake build` green (3727 jobs), no file-level option / sorry / erw in the six files (the six
+  `respectTransparency … in` markers in ContinuousInfResDimShiftSES are the session-1 ones, annotated/commented),
+  `bash scripts/port-gate.sh` → GATE PASS. No Lean changes this session; status → complete.
+  Lessons:
+  * Next time, a parent whose children have all landed needs only a verify pass: `lake build` + `bash scripts/port-gate.sh`
+    ran in ~8 s total on a cached tree (2026-10) — do not re-run seamcheck on modules the children's gates already covered.

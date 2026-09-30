@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l04-1
 title: "Port 3 ClassFormations module(s), import level 4, slab 3: ProfinitePSylowExact, RestrictionLayerCoeff, UniversalNormLimits"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-2, port-classformations-l03-1, port-classformations-l03-2, port-finitereciprocity-l02-1]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,28 @@ description: |
 notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTateReciprocity.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 48. Moved to `port-classformations-l48-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 4).
+  2026-10-04 (worker, session 1): all three modules ported, full build green, `bash scripts/port-gate.sh` -> GATE PASS
+  (47 theorems in 5 modules, hidden ours 0, declared ours 0; 0 warnings; statements preserved).
+  Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row; `open CFT.ProfiniteCohomology (fixedRep)` dropped);
+  `CFT.Foundations.map_hom_congr ?_ _ _ ?_ 2` -> `groupCohomology.map_congr ?_ ?_ 2` (map row, §C8). The theorem *name*
+  `fixedRep_ρ_mk_coe` is port-source's and kept.
+  Tags (@[implicit_reducible]): pSylowMap, resLayerCoeffLinearEquiv, resLayerCoeffIso (twins of the tagged deflation defs;
+  removal test confirmed both load-bearing), quotInclHom, resQuotRep, negOneLimit, topOpenNormal, tateZeroLimit (new modules);
+  augSub (UniversalNorms.lean) and resOpen (RestrictionLayerSubstrate.lean; its old api-lemma verdict updated — the seam was
+  statement-forced by `resLayerQuotEquiv_symm_mk`). resLayerCohH2Iso and tateNegOneLimit were tagged then untagged (not
+  load-bearing). API lemmas added: mem_negOneLimit, mem_augLimit. Extraction: `cosetDecomp_bijective` out of
+  `layerNormTransition_comp` (112 -> 45 lines); `layerNorm_comp_normTransition` shortened to 39 lines via
+  `Subgroup.quotientEquivProdOfLE'` and the (moved-up) `_coe_sum` lemmas. Three-question comments on the four >40-line proofs.
+  Warnings fixed: `omit` for unused section instances (they cascade: omitting in `resLayerQuotEquiv_symm_mk` exposed two more),
+  `show`->`change` (linter), `simpa`->`simp`, `letI/haveI`->`let/have`, `Set.mem_setOf_eq`->`Set.mem_ofPred_eq`,
+  line wraps after the longer `Rep.quotientToInvariants`; `h` of `layerNormTransition` is unused but kept for the
+  signature under a commented `set_option linter.unusedVariables false in` (precedent: ProfinitePSylowRetraction).
+  Lessons:
+  - Next time a seam names a `CFT.*` def whose `_apply`/`_hom` rfl-lemma is already used, check for `simp only [that_lemma]`:
+    simp applies rfl-lemmas as dsimp steps (checked by defeq), so `rw [that_lemma]` removes the seam with no tag
+    (freed resLayerCohH2Iso, groupCohomologyIsoOfCompatiblePair, cochainsIsoOfCompatiblePair, tateZeroDiag, tateNegOneDiag here).
+  - Next time an existing `api-lemma` verdict is on a def that a *statement* uses as a type (`↥(resOpen U U')` fed to a
+    function expecting the unfolded carrier), the API lemma cannot reach it; the tag is the fix — record it as a new `tried`.
+  - Watch for `rw [foo_toSubgroup] at h` failing with "motive is not type correct" when the rewritten term also occurs in the
+    type of a bound variable; `(SetLike.ext_iff.mp (foo_toSubgroup ..) x).mp h` rewrites only the membership.
+  - Measured: seamcheck on 3 small modules takes ~190-240 s (module load dominates); batch them in one call.

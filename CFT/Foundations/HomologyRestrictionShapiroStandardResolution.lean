@@ -82,6 +82,13 @@ noncomputable def completeStandardRestrictedPosResolution :
     ProjectiveResolution (Rep.trivial k ↥K k) :=
   (Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.standardResolution k G)
 
+-- PORT_STANDARD.md §3 rule 2 / §5 (task port-foundations-p15-seamtags): transparent wrapper — the
+-- one-application functor image `(Rep.resFunctor K.subtype).mapProjectiveResolution
+-- (Rep.standardResolution k G)` of a known projective resolution; no data of its own.  Tagged for
+-- the same reason as `completeStandardHomComplexIsoGroupHomology` (over-approximated load-bearing
+-- set of the intertwiner residual).
+attribute [implicit_reducible] completeStandardRestrictedPosResolution
+
 omit [Finite G] [Finite ↥K] [DecidableEq ↥K] in
 /-- The complex of `completeStandardRestrictedPosResolution K` at a nonnegative
 degree `n : ℕ` is definitionally the degree-`(n : ℤ)` object of

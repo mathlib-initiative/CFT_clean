@@ -54,6 +54,12 @@ chain complex of representations, obtained by gluing the positive half
 at the norm seam `∂₀ = ε ≫ μ`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — this is a transparent wrapper
+-- (`ChainComplex.ConnectData.chainComplex` of the known `completeStandardComplexConnectData k H`,
+-- itself already `@[implicit_reducible]` in `ChainComplexConnect.lean`), and the tag is what turns
+-- the `ours` seams on it (32 theorems in `CFT_clean`, plus `CFT.Cup.DiagonalBasis`) into
+-- Mathlib-grade ones. Verdict: dashboard/definitions/CFT.Foundations.completeStandardComplex.json.
+@[implicit_reducible]
 noncomputable def completeStandardComplex : ChainComplex (Rep k H) ℤ :=
   (completeStandardComplexConnectData k H).chainComplex
 
@@ -83,8 +89,13 @@ noncomputable def augmentation :
     (completeStandardComplex k H).X 0 ⟶ Rep.trivial k H k :=
   completeAugmentation k H
 
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, the
+-- coaugmentation is literally `completeCoseam k H` retyped at
+-- `(completeStandardComplex k H).X (-1)`.  Tagged by task port-foundations-l04-1 (verdict:
+-- dashboard/definitions/CFT.Foundations.completeStandardComplex.coaugmentation.json).
 /-- The **coaugmentation** `μ : k ⟶ X₋₁` (the `H`-norm) of the complete standard
 resolution, transported through `X_negOne`. -/
+@[implicit_reducible]
 noncomputable def coaugmentation :
     Rep.trivial k H k ⟶ (completeStandardComplex k H).X (-1) :=
   completeCoseam k H

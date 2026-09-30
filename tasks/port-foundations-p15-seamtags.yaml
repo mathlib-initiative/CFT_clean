@@ -1,0 +1,209 @@
+schema_version: "1"
+id: port-foundations-p15-seamtags
+title: "Land the measured `implicit_reducible` tag campaign for the complete-standard / Tate wrapper definitions (32 definitions, 21 modules)"
+status: complete
+priority: default
+depends_on: [port-foundations-p15-payload]
+summary: "Tagging 32 transparent wrapper definitions (complete-standard resolution, Tate Hom bridge, ConnectData packagings, cross-group legs) takes the hidden `ours` seams of the 21-module neighbourhood from 14 to 0 with a green full build. Measured in the p15-payload worktree, then reverted: the campaign cannot land module-by-module because each defining module joins the gate's changed-file set and trips a pre-existing rule 1 / rule 5 condition. Land it as one slab."
+description: |
+  Measured (2026-09-30, worktree of task port-foundations-p15-payload; `.lake/seams3..5.json` of that
+  session): tagging the definitions below, in three rounds, kept `lake build` green
+  (`Build completed successfully`, 2938 jobs) and took the changed-file seam count from
+  `hidden ours 14` -> `5` -> `0` over the 21 touched modules, leaving a single declared seam
+  (`ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero`, whose definitions `barCmpLift` /
+  `barCmpFamily` are genuinely not wrappers).
+
+  ALREADY LANDED in task port-foundations-p15-payload (review round 2, 2026-10-01) — do not redo:
+    CompleteStandardComplex.lean:        completeStandardComplex, completeStandardComplex.coaugmentation
+    IhomShortExact.lean:                 ihomPrecomp, ihomShortComplex
+    TateCorRestrictedRelabel.lean:       compatiblePairSubEquiv,
+                                         completeStandardComplexRestrictedRelabelIso
+  Their verdict files say `tagged`; the two `rfl` deletions in TateCorRestrictedRelabel.lean and
+  that module's rule-1 repair are done too.  What that module still needs from this task: once
+  `completeStandardComplexRestricted` (+ `.augmentation`, `.coaugmentation`) is tagged, the six
+  `set_option backward.isDefEq.respectTransparency false in` markers added to its relabel-component
+  lemmas (and their six `dashboard/annotations.json` entries) must be deleted — they exist only
+  because that one definition could not be tagged from the payload worktree.
+
+  Definitions to tag (all transparent wrappers: functor images, iso relabels, `ConnectData`
+  packagings, structure literals):
+    CompleteResolutionInstances.lean:    completeStandardResolution
+    CompleteResolutionInstancesRestricted.lean: completeStandardComplexRestricted,
+                                         completeStandardComplexRestricted.augmentation,
+                                         completeStandardComplexRestricted.coaugmentation,
+                                         completeStandardResolutionRestricted
+    CompleteResolutionTateBridge.lean:   inhomogeneousCochainsStandardHomIso, dualHomChainsXEquiv,
+                                         dualHomChainsXIso, dualStandardComplexHomComplex,
+                                         inhomogeneousChainsDualHomIso, completeStandardHomComplex,
+                                         tateComplexStandardXIso, tateComplexStandardHomIso,
+                                         completeStandardHomComplexMap
+    CompleteStandardHomConnectData.lean: csHomConnectData, csHomComplexIso
+    CompleteStandardHomCrossConnectData.lean: crossConnectChainMap, crossConnectCochainMap,
+                                         crossConnectFK, crossConnectMap
+    DualStandardComplex.lean:            dualStandardComplex
+    RestrictedStandardComplex.lean:      restrictedStandardComplex
+    ShapiroNaturalityCoreComplete.lean:  completeStdComparisonOpMapRev, resCompletionRcyInvG,
+                                         crossResolutionBridge
+    StandardResolution.lean:             standardCochain
+
+  Collateral that the measurement already worked out:
+  * `TateCorRestrictedRelabel.lean`: all four trailing `rfl`s after `rw [...]` become
+    "No goals to be solved" once the complete-standard complexes are tagged; the payload task
+    already deleted them (two when `completeStandardComplex` was tagged, two more when the six
+    seams were declared).
+  * Rule 1: `CompleteResolutionInstances`, `CompleteStandardHomConnectData`,
+    `CompleteStandardHomCrossConnectData`, `ShapiroNaturalityCoreComplete`,
+    `TateCorRestrictedRelabel` carry a file-level `attribute [local instance] Fintype.ofFinite`.
+    Replace it by **narrow** named instances, one per carrier the file's statements actually need
+    (`noncomputable local instance instFintypeH… : Fintype H := Fintype.ofFinite H`, likewise for
+    `↥K`, `Quotient …`, …), as `CompleteResolutionInstances.lean:64`,
+    `CoindHomDualityLeafAssembly.lean:75` and `CoindHomTensorIndDuality.lean:129` already do.
+    Do **not** use a generic `{α} [Finite α] : Fintype α` local instance: that is the same ambient
+    instance rule 1 bans, only respelled so the gate's syntactic check cannot see it (rejected in
+    review round 3 of the parent task; the parent's `CompleteStandardHomIntertwiner.lean:87-88` now
+    carries the two narrow instances `Fintype G` / `Fintype ↥K` instead, full build green).
+  * Rule 5 blockers that must be settled before this campaign can pass the gate — these modules'
+    CFT_clean text already differs from `port-source` in declaration signatures, so they fail
+    `port_gate_check.py sigdiff` the moment they are touched at all:
+      CompleteResolutionTateBridge.lean (12), CompleteResolutionInstancesRestricted.lean (2,
+      `[Finite G]` binders from the Route-P refactor), StandardResolution.lean (2),
+      RestrictedStandardComplex.lean (1), DualStandardComplex.lean (1: the pre-existing
+      `@[implicit_reducible]` on `kLinearDualFunctor`, which `sig_set` folds into the signature).
+    Decide per module whether the divergence is intended (then the gate needs a per-file waiver or
+    a retirement-map entry) or a real statement drift to repair.
+  * Write each tag as a separate `attribute [implicit_reducible] <name>` command in the defining
+    module (not as `@[implicit_reducible]` on the declaration line): `sig_set` in
+    `scripts/port_gate_check.py` includes an attribute prefix in the signature string, so the
+    `@[...]` form fails rule 5 on every tagged declaration.
+notes: |
+  2026-10-01: six of the 32 definitions are done (see the ALREADY LANDED block); 26 remain, and the
+  hard part of this task is unchanged — it is the rule-5 divergence decision on
+  CompleteResolutionTateBridge (12 signatures), CompleteResolutionInstancesRestricted (2),
+  StandardResolution (2), RestrictedStandardComplex (1), DualStandardComplex (1), because every
+  remaining tag lives in one of those modules or in a rule-1 `Fintype.ofFinite` module whose own
+  seams then need a tag in them.  `dashboard/definitions/*.json` records the 12 blocked definitions
+  as `deferred` with this task's id and the blocker reproduced in `evidence`.
+
+  Two gate-tooling observations from the same session, worth deciding on before this task runs:
+  (1) `dashboard/tools/seamcheck.py` decides `declared` from `CORE_OPT_RE.search(above)` where
+      `above` is the three lines above the declaration and `CORE_OPT_RE` is compiled without
+      `re.M` — so a correctly placed `set_option … in` (which must sit *above* the docstring,
+      TechDebt Part I §9 trap 1) is only seen when the docstring is exactly two lines, and a
+      tactic-level `set_option … in` is never seen. Long-docstring theorems therefore read as
+      `hidden` however they are marked.
+  (2) `sig_set` (rule 5) treats an added attribute as a changed signature (see above).
+
+  2026-10-01 (parent task, review round 3 — this task's scope shrank, twice):
+  * Already done elsewhere, remove from this task's list: `completeStandardComplex`,
+    `completeStandardComplexRestricted(+.augmentation/.coaugmentation)`,
+    `completeStandardComplex.coaugmentation`, `compatiblePairSubEquiv`,
+    `completeStandardComplexRestrictedRelabelIso` (port-cup-l01-1-1), `dualStandardComplex`,
+    `dualHomChainsXEquiv`, `ihomPrecomp` (port-foundations-l02-1), `barCmpLiftNeg`,
+    `freeDualTranspose`, `completeAugmentation` (port-foundations-l03-1 / l04-1),
+    `completeStandardHomComplex`, `dualStandardComplexHomComplex`
+    (port-profinitecohomology-l02-5) and `completeStandardHomComplexMap`,
+    `resBarToBarComponent`, `resFree{IndexEquiv,ProdEquiv,LinearEquiv,Iso,Lift}`
+    (port-foundations-p15-payload, review round 3).
+  * **The remaining blocker is rule 1 only.** The round-2 framing of this task ("rule-5 sigdiff
+    divergences in CompleteResolutionTateBridge / CompleteResolutionInstancesRestricted /
+    StandardResolution / RestrictedStandardComplex / DualStandardComplex") was based on the wrong
+    comparison: `scripts/port_gate_check.py` (lines 152-157) charges an already-landed module
+    against the **integration baseline**, not against `port-source`, so a tag-only change to such
+    a module does not have to repair its inherited statement drift.  What is genuinely left for
+    this task is scoping the file-level `attribute [local instance] Fintype.ofFinite` of
+    `CompleteStandardHomCrossConnectData.lean:58`, `CompleteStandardHomConnectData.lean:42`,
+    `ShapiroNaturalityCoreComplete.lean:87` (rule 1 applies to every file in the changed set) and
+    then tagging `crossConnectMap`, `crossConnect{Chain,Cochain}Map`, `csHomComplexIso`,
+    `resCompletionRcyInvG`, `completeStdComparisonOpMapRev`, `crossResolutionBridge` — the six
+    definitions that still carry a `deferred` verdict pointing at this task.  The only seam left in
+    the parent's own files is `CompleteStandardHomIntertwiner::crossResolutionBridge_homologyIsoNeg_bridge`
+    (needs `crossConnectMap`).
+
+  2026-10-01 (parent task, review round 4 — one extra item handed over, ledger-only in the parent):
+  * Re-minimise the seam row
+    `CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual`
+    and then record one `dashboard/definitions/*.json` verdict per definition of the *minimised*
+    load-bearing set.  Today the row is `captured: false` in `.lake/port-seams.json`: seamcheck's
+    minimisation template exhausts its `maxHeartbeats` on this proof term, so its `needs` list is
+    the `.default` over-approximation
+    (`CompleteResolution.homologyIsoOp`, `CompleteResolution.homotopyEquiv`,
+    `completeStandardHomComplexIsoGroupHomology`,
+    `CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution`) and rule 3 never checks it
+    (`scripts/port_gate_check.py:353` skips non-captured rows), so none of the four has a verdict
+    and the parent's annotation now says so explicitly instead of claiming they do.
+    Procedure: raise the minimisation heartbeat budget in `dashboard/tools/seamcheck.py`'s template
+    (or minimise by hand, dropping one candidate at a time and re-typechecking the proof term at
+    `.implicit`), then write the verdicts.
+  * **Do not tag `CFT.Foundations.CompleteResolution.homotopyEquiv`** (CompleteResolutionUniqueness.lean:87-100).
+    Its body selects the comparison maps and homotopies with `.choose`/`.some`
+    (`(P.lift Q (𝟙 _)).choose`, `(P.liftHomotopy …).some`), i.e. it is a construction with content,
+    the same shape as `barCmpDown`/`barCmpFamily`/`barCmpLift` (verdict `difficult`).  The thin
+    wrapper above it, `CompleteResolution.homologyIsoOp`
+    (`(G.mapHomotopyEquiv (P.homotopyEquiv Q).op).toHomologyIso n`), must therefore not be tagged
+    either while `homotopyEquiv` stays semireducible — tagging it would expose the choice at
+    `.implicit`.  The two plausible tag candidates in that row are
+    `completeStandardHomComplexIsoGroupHomology` (iso composite,
+    CompleteStandardHomologyIsoGroupHomology.lean:74-78) and
+    `completeStandardRestrictedPosResolution`
+    (`(Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.standardResolution k G)`,
+    HomologyRestrictionShapiroStandardResolution.lean:81-83), and neither is known to be
+    load-bearing until the row minimises.
+
+  2026-10-02 (this task, session 1 — DONE; the task is complete).
+  * **The rule-1 blocker was not real.**  `scripts/port_gate_check.py global-options`
+    (lines 100-109) charges only file-level lines a PR *adds*: a line already present at the merge
+    base is counted as `inherited` and printed as dashboard-tracked debt — the 2026-09-30 amendment
+    to PORT_STANDARD rule 1, written exactly so that touching a landed Foundations module to tag a
+    wrapper need not clear its inherited lines first.  The three modules'
+    `attribute [local instance] Fintype.ofFinite` lines (CompleteStandardHomCrossConnectData:58,
+    CompleteStandardHomConnectData:42, ShapiroNaturalityCoreComplete:87, plus
+    CompleteStandardHomologyIsoGroupHomology:54 and
+    HomologyRestrictionShapiroStandardResolution:55) are all present at the base, so the gate reports
+    `rule 1 OK: no file-level options added in 6 file(s) (5 inherited line(s) …)` and **no instance
+    scoping was needed**.  They remain inherited debt; scoping them is a hygiene item for whoever
+    next changes those files' statements, not a prerequisite for a tag.
+  * Tags landed (all separate `attribute [implicit_reducible] <name>` commands with a justifying
+    comment at the definition site; full build green, 3552 jobs):
+      CompleteStandardHomCrossConnectData.lean: crossConnectChainMap, crossConnectCochainMap,
+                                                crossConnectFK, crossConnectFL, crossConnectMap
+      CompleteStandardHomConnectData.lean:      csHomConnectData, csHomComplexIso
+      ShapiroNaturalityCoreComplete.lean:       completeStdComparisonOpMapRev, resCompletionRcyInvG,
+                                                crossResolutionBridge
+      CompleteStandardHomologyIsoGroupHomology.lean: completeStandardHomComplexIsoGroupHomology
+      HomologyRestrictionShapiroStandardResolution.lean: completeStandardRestrictedPosResolution
+    Each has a `dashboard/definitions/<name>.json` verdict `tagged` (the seven `deferred` records
+    were rewritten in place, keeping their earlier `tried` entries).
+  * Markers: `CompleteStandardHomIntertwiner::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda`
+    no longer needs its `set_option backward.isDefEq.respectTransparency false in` — removed, build
+    green; its annotation is kept (rule 6: the seam is still found, now upstream-only) with the
+    change recorded.  Three marker removals were TRIED AND REVERTED because the proofs do not
+    elaborate without them — `rw`/`simp` unification, not the proof term, is what needs the laxity:
+      - CompleteStandardHomCrossConnectData::crossConnectMap_eq_cochainMap and ::crossConnectFK_f —
+        `omega could not prove the goal` at the `simp [ComplexShape.embeddingUpIntLE]; omega` steps;
+      - CompleteStandardHomIntertwiner::crossResolutionBridge_homologyIsoNeg_bridge —
+        `rewrite failed: Did not find an occurrence of the pattern
+         HomologicalComplex.homologyMap (HomologicalComplex.reshapeMap ⋯ ?f) ?i` (line 452).
+    All three rows are now Mathlib-only in their minimised `needs`, so they are declared upstream
+    seams, not `ours`.
+  * Round-4 hand-over (re-minimise the `_residual` row) discharged conservatively, WITHOUT raising
+    seamcheck's heartbeat budget: the row is `captured: false` because the capture run dies with
+    `(deterministic) timeout at whnf, maximum number of heartbeats (400000)` (seamcheck.py `run`,
+    default `units := 400000`), and rule 3 skips it.  Instead every definition of the `.default`
+    over-approximation (a superset of any minimised set) now has a verdict:
+    `completeStandardHomComplexIsoGroupHomology` and
+    `CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution` are `tagged` (both wrappers,
+    tagged here), `CompleteResolution.homotopyEquiv` and `CompleteResolution.homologyIsoOp` are
+    `difficult` (choice content / thin over choice content — do not tag them, per review round 4).
+  * Measurement after the tags (.lake/seams-tags2.json, and the gate's own .lake/port-seams.json):
+    `hidden ours 0; declared ours 0` over the six changed modules; GATE PASS.
+    Two residual rows are unchanged, pre-existing and not charged:
+    `CompleteStandardHomCrossConnectData::crossConnectSeam` (hidden, `captured: false`, text
+    unchanged since the merge base) and the intertwiner residual above.
+  * Observation for the dashboard, not a blocker: seamcheck reports `checked = 0` for
+    `CFT.Foundations.CompleteStandardHomologyIsoGroupHomology` (112 lines, one theorem,
+    `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg`), with no script error and no timeout,
+    both inside the gate and in a standalone `--jobs 1` run (.lake/seams-csig.json).  The gate then
+    treats the module as unmeasured/inherited, which is safe here (the theorem's text is untouched by
+    this task), but the driver's declaration enumeration should be investigated by whoever owns the
+    tooling.
+

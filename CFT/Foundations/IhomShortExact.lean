@@ -60,6 +60,10 @@ noncomputable def ihomPrecomp {N M : Rep k G} (i : N ⟶ M) (V : Rep k G) :
     (Rep.ihom M).obj V ⟶ (Rep.ihom N).obj V :=
   (MonoidalClosed.pre i).app V
 
+-- Transparent wrapper (`(MonoidalClosed.pre i).app V`): tagged so that consumers do not need a
+-- default-transparency unfolding to see through it (PORT_STANDARD.md §3 rule 2).
+attribute [implicit_reducible] ihomPrecomp
+
 lemma ihomPrecomp_id (M V : Rep k G) :
     ihomPrecomp (𝟙 M) V = 𝟙 ((Rep.ihom M).obj V) := by
   rw [ihomPrecomp, MonoidalClosed.pre_id]; rfl

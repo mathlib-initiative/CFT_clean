@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.crossConnectCochainMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.crossConnectCochainMap` at its definition site (CFT/Foundations/CompleteStandardHomCrossConnectData.lean); it is a transparent wrapper: an iso conjugate `csHomComplexIso.hom ≫ crossConnectChainMap ≫ csHomComplexIso.inv`",
+   "outcome": "works (the seam disappears, full build green) but the tag cannot land in this contribution: its defining module CFT/Foundations/CompleteStandardHomCrossConnectData.lean trips a pre-existing gate condition the moment it joins the changed-file set (see `evidence`). Deferred - fix verified, landing in task `port-foundations-p15-seamtags` together with that module's rule 1/rule 5 repair.",
+   "evidence": "measured in this worktree: the tag removes the seam and the full `lake build` stays green (tag rounds 1-3, `.lake/seams3.json`-`.lake/seams5.json`: hidden `ours` 14 -> 5 -> 0); blocker reproduced read-only: `python3 scripts/port_gate_check.py global-options CFT/Foundations/CompleteStandardHomCrossConnectData.lean` -> `PORT GATE FAIL: file-level options/attributes (rule 1): CompleteStandardHomCrossConnectData.lean:58: file-level attribute [local instance] Fintype.ofFinite`; scoping it pulls the module into the changed set, and its own pre-existing seams then need tags in CompleteResolutionTateBridge.lean (those two, `completeStandardHomComplex` and `dualStandardComplexHomComplex`, have since been tagged by task port-profinitecohomology-l02-5, so only the rule-1 scoping is left)"
+  },
+  {
+   "fix": "`attribute [implicit_reducible] crossConnectCochainMap` as a separate attribute command at its definition site (CFT/Foundations/CompleteStandardHomCrossConnectData.lean); transparent wrapper: the conjugate of the known map `crossConnectChainMap` by the two known isos `csHomComplexIso` (iso relabel).",
+   "outcome": "applied and kept (task port-foundations-p15-seamtags); the seam is gone and the full build stays green.",
+   "evidence": "landed in this task's worktree: full `lake build` green after the tag (`Build completed successfully (3552 jobs)`, .lake/worker-build.log), and the tagged definition no longer appears in any `needs` set of the re-measured modules (.lake/seams-tags2.json). The round-2/round-3 blocker (rule 1: the defining module's pre-existing file-level `attribute [local instance] Fintype.ofFinite`) does not in fact bite: `scripts/port_gate_check.py global-options` charges only file-level lines this PR *adds* — a line already present at the merge base is reported as `inherited` (port_gate_check.py:100-109, the 2026-09-30 amendment to rule 1 that exists exactly so that touching a landed Foundations module to tag a wrapper need not clear its inherited lines first). Verified by running the full gate in this worktree."
+  }
+ ],
+ "reason": "transparent wrapper (the conjugate of the known map `crossConnectChainMap` by the two known isos `csHomComplexIso` (iso relabel)), tagged `implicit_reducible` in its defining module CFT/Foundations/CompleteStandardHomCrossConnectData.lean.  Supersedes this file's earlier `deferred` record (the rule-1 blocker recorded there was a misreading: an inherited file-level line is not charged).",
+ "task": "port-foundations-p15-seamtags",
+ "date": "2026-10-02"
+}

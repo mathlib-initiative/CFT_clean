@@ -106,6 +106,19 @@ noncomputable def tateComplexCoindHomIso {H : Subgroup G} [Fintype ↥H] (B : Re
     ((NatIso.mapHomologicalComplex (resCoindYonedaIso B) (ComplexShape.down ℤ).symm).app
       ((completeStandardResolution k G).complex.op)).symm
 
+/-!
+`resCoindYonedaIso` and `tateComplexCoindHomIso` are transparent wrappers: a
+`NatIso.ofComponents` whose components are the known `Rep.resCoindHomEquiv`, and a `≪≫`
+relabelling of two known isos
+(`tateComplexStandardHomIso` at `coind B` and the `mapHomologicalComplex` image of the
+coefficient iso `resCoindYonedaIso`).  Its consumers (the degree-`0` Tate/Shapiro identities
+in `CFT.ProfiniteCohomology.TateCohomologyZeroCoind`) have to see through it, so the seam is
+removed at the definition (PORT_STANDARD.md §3 rule 2) rather than declared at each consumer.
+The attribute is applied post hoc, not as an `@[...]` prefix, so the declaration headers stay
+byte-identical to `port-source`.
+-/
+attribute [implicit_reducible] resCoindYonedaIso tateComplexCoindHomIso
+
 /-- **Coefficient action of the restricted complete-standard Hom complex.**  For a
 morphism `f : B ⟶ C` of `H`-modules, the induced chain map
 `Hom_H(Res^G_H X_•, B) ⟶ Hom_H(Res^G_H X_•, C)` between the contravariant

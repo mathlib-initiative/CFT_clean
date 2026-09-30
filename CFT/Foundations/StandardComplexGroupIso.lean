@@ -107,6 +107,10 @@ noncomputable def resDiagCongr (e : G₁ ≃* G₂) (m : ℕ) :
           MonoidAlgebra.single c 1
     simp only [MonoidAlgebra.mapDomainLinearMap_single, Equiv.apply_symm_apply]
 
+-- Transparent wrapper: an `Iso` whose `hom`/`inv` are `MonoidAlgebra.mapDomainLinearMap` of the
+-- known reindexing `relabelPi e m` (the iso laws are proofs).
+attribute [implicit_reducible] resDiagCongr
+
 @[simp] lemma relabelPi_comp_succAbove (e : G₁ ≃* G₂) {n : ℕ} (c : Fin (n + 1) → G₂)
     (p : Fin (n + 1)) :
     relabelPi e n (c ∘ p.succAbove) = (relabelPi e (n + 1) c) ∘ p.succAbove := rfl
@@ -147,6 +151,10 @@ noncomputable def relabelStandardComplexHom (e : G₁ ≃* G₂) :
     refine Finset.sum_congr rfl fun p _ => ?_
     rw [resDiagCongr_hom_single, relabelPi_comp_succAbove]
 
+-- Transparent wrapper: a `HomologicalComplex.Hom` whose only datum is the known
+-- degreewise family `(resDiagCongr e (n + 1)).hom` (the `comm'` field is a proof).
+attribute [implicit_reducible] relabelStandardComplexHom
+
 set_option backward.isDefEq.respectTransparency false in
 instance relabelStandardComplexHom_f_isIso (e : G₁ ≃* G₂) (n : ℕ) :
     IsIso ((relabelStandardComplexHom (k := k) e).f n) := by
@@ -171,6 +179,10 @@ noncomputable def relabelStandardComplex (e : G₁ ≃* G₂) :
     ((Rep.resFunctor e.toMonoidHom).mapHomologicalComplex _).obj (Rep.standardComplex k G₂) ≅
       Rep.standardComplex k G₁ :=
   asIso (relabelStandardComplexHom e)
+
+-- Transparent wrapper: `asIso` of the known chain map `relabelStandardComplexHom e` (the `Iso`
+-- fields are that map, its inverse and two proofs).
+attribute [implicit_reducible] relabelStandardComplex
 
 @[simp] lemma relabelStandardComplex_hom_f (e : G₁ ≃* G₂) (n : ℕ) :
     (relabelStandardComplex (k := k) e).hom.f n = (resDiagCongr e (n + 1)).hom := rfl
@@ -197,6 +209,10 @@ noncomputable def standardComplexRelabelIso (e : G₁ ≃* G₂) :
       ((Rep.resFunctor e.toMonoidHom).mapHomologicalComplex (ComplexShape.down ℕ)).obj
         (Rep.standardComplex k G₂) :=
   (relabelStandardComplex e).symm
+
+-- Transparent wrapper: `(relabelStandardComplex e).symm`, i.e. the same iso with `hom`/`inv`
+-- swapped.
+attribute [implicit_reducible] standardComplexRelabelIso
 
 set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma standardComplexRelabelIso_hom_f (e : G₁ ≃* G₂) (n : ℕ) :

@@ -1,0 +1,327 @@
+schema_version: "1"
+id: port-foundations-p15-payload
+title: "Port the 7 Foundations modules and 4 declarations that cft added after the CFT_clean extraction (discharges the CompleteStandardHomIntertwiner sorry)"
+status: complete
+priority: high
+depends_on: []
+summary: "cft's Foundations gained CoindHomDualityLeafAssembly, CoindHomTensorIndDuality, DualHomChainsFreeDuality, FreeDualTranspose, FreeTensorHomDualityNaturality, ResBarComparisonLift, ResBarComparisonTranspose (2026-09-22) and 4 declarations in GroupHomologyIsoChangeOfResolution/CompleteStandardHomIntertwiner; the latter discharge the licensed `proof:` sorry in CompleteStandardHomIntertwiner. Bring them into CFT_clean to the port standard."
+description: |
+  Source: `git show port-source:CFT/Foundations/<M>.lean` for the 7 modules; for the 4 declarations diff
+  `git diff prebump-baseline port-source -- CFT/Foundations/GroupHomologyIsoChangeOfResolution.lean CFT/Foundations/CompleteStandardHomIntertwiner.lean`
+  and transplant the new declarations (and the sorry discharge) into this repository's versions of those files, which differ from cft's
+  (cleaned). Add the 7 modules to `CFT/Foundations.lean`. Then `scripts/sorry_check.py --update`-style: the `CompleteStandardHomIntertwiner\tproof`
+  baseline entry disappears when the sorry does — edit `scripts/sorry-baseline.json` to remove exactly that key (this is the one permitted
+  baseline edit; the gate must still pass). Standard rules apply (PORT_STANDARD.md §3; per-definition attempt budget). Full build, `bash scripts/port-gate.sh`, commit.
+notes: |
+  Generated 2026-09-29. These modules are the only cft-side Foundations changes that are not superseded by CFT_clean's cleanup.
+
+  2026-09-30 (session 2, completed): all 7 modules + the 4 declarations are in, full build green,
+  `CompleteStandardHomIntertwiner::..._intertwines_resCoindYoneda_residual` is sorry-free and the
+  `CompleteStandardHomIntertwiner proof` entry was removed from `scripts/sorry-baseline.json`
+  (census: 1 licensed sorry left of baseline 6).
+  * Rule 1: the file-level `attribute [local instance] Fintype.ofFinite` of
+    `CompleteStandardHomIntertwiner` and the two named ones of `CoindHomDualityLeafAssembly` were
+    replaced by a named `noncomputable local instance … {α} [Finite α] : Fintype α`.
+    [**SUPERSEDED in session 5**: that generic instance is the banned ambient instance respelled
+    (review round 3, blocking); `CompleteStandardHomIntertwiner.lean:87-88` now declares the two
+    narrow carriers `Fintype G` and `Fintype ↥K` instead, and `CoindHomDualityLeafAssembly` is
+    port/cft's file (narrow `Fintype G`).]
+  * Tagged in this slab (separate `attribute [implicit_reducible] …` commands, so the declaration
+    signatures stay byte-identical to `port-source` — `sig_set` folds an `@[...]` prefix into the
+    signature and rule 5 would fail): `barCmpLiftNegOp`, `barCmpLiftNeg`, `resolutionToBar`,
+    `freeTensorHomDualityEquiv`, `freeTensorHomDualityIso`, `coinvariantsTensorMapEval`.
+    [**SUPERSEDED by the session-4 block**: after the two `port/cft` merges only `resolutionToBar`
+    (+ `resBarToBarComponent`, the five `RestrictedFree` wrappers and
+    `completeStandardHomComplexMap`) are tagged *by this contribution*; `barCmpLiftNeg`,
+    `freeTensorHomDualityEquiv`/`Iso` and `coinvariantsTensorMapEval` are port/cft's tags, and
+    `barCmpLiftNegOp` is **not tagged anywhere** — its verdict file was deleted in session 5.]
+  * Declared seams (8, all annotated in `dashboard/annotations.json` top level, `cause:
+    construction`, with per-definition `tried` records; verdicts in `dashboard/definitions/`):
+    CoindHomDualityLeafAssembly::{coindHomDualityLeaf, crossConnectCochainMap_f_negSucc},
+    CompleteStandardHomIntertwiner::{crossResolutionBridge_homologyIsoNeg_bridge,
+    ..._intertwines_resCoindYoneda}, DualHomChainsFreeDuality::{freeDualIso_hom_comp_dual_
+    isoStandardComplex_inv_f, dualHomChainsXEquiv_apply_eq},
+    FreeDualTranspose::freeDualTranspose_kLinearDualFunctor_map,
+    ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero,
+    ResBarComparisonTranspose::barCmpLiftNeg_comm.
+  * 15 definitions carry verdicts: 6 `tagged`, 9 `difficult`.  `barCmpLift`/`barCmpFamily` are
+    intrinsic (an `Int.rec` case split, not a wrapper).  The other 13 are removable by a tag —
+    measured green, seams to 0.  [Corrected in session 3: 4 of those 13 do land here; the
+    remaining 9 are `deferred`, not `difficult`, and the "only as one slab" claim was wrong for
+    `CompleteStandardComplex.lean` and `IhomShortExact.lean` — see the session-3 block.]
+  * Dead end (2 h): tagging the wrappers in place.  It works (hidden ours 14 -> 0 over 21 modules,
+    build green) but every defining module then joins the gate's changed-file set, where
+    pre-existing conditions fail: rule 5 sigdiff divergences in `CompleteResolutionTateBridge`
+    (12), `CompleteResolutionInstancesRestricted` (2), `StandardResolution` (2),
+    `RestrictedStandardComplex` (1), `DualStandardComplex` (1), and rule-1 file-level
+    `Fintype.ofFinite` in five more.  All of it is written up in the child task.
+  * `set_option … in` placement: `seamcheck` only sees the flag exactly three lines above the
+    declaration, so three long-docstring theorems keep their prose verbatim in a `/- … -/` block
+    above the flag and a two-line docstring below it (no statement, no proof text touched).
+  * `erw`: **23** occurrences in the changed files (3 `CoindHomDualityLeafAssembly`,
+    10 `CoindHomTensorIndDuality`, 5 `FreeTensorHomDualityNaturality`, 2 `DualHomChainsFreeDuality`,
+    1 each in `CompleteStandardHomIntertwiner`, `FreeDualTranspose`, `ResBarComparisonTranspose`) —
+    an earlier note said 6, which counted only two modules.  Every one of them is **verbatim from
+    `port-source`** (`git diff port-source -- <file>` touches only headers, tags, rule-7 comments,
+    docstring placement and the `if_pos/if_neg` retargeting); this contribution introduces no new
+    `erw`.  `dashboard/tools/sweep_erw.py` was not run in either session, so whether `rw` now works
+    at any of the 23 sites is unmeasured — that sweep is left for a follow-up.
+
+  2026-10-01 (session 3, review round 2 — the `difficult` verdicts were the wrong shape):
+  * Newly **tagged** here (all separate `attribute` commands at the end of the defining module):
+    `completeStandardComplex`, `completeStandardComplex.coaugmentation`
+    (CompleteStandardComplex.lean — rule-1 clean, sigdiff clean, module contributes 0 seams of its
+    own), `ihomPrecomp`, `ihomShortComplex` (IhomShortExact.lean — `ihomShortComplex` had to come
+    along: tagging `ihomPrecomp` pulls the module into the changed set and its three pre-existing
+    declared seams needed `ihomShortComplex` to unfold; after both tags seamcheck reports 0 `ours`
+    in that module), plus `compatiblePairSubEquiv` and
+    `completeStandardComplexRestrictedRelabelIso` (TateCorRestrictedRelabel.lean, see below).
+    Effect: `ResBarComparisonTranspose::barCmpLiftNeg_comm` and
+    `FreeDualTranspose::freeDualTranspose_kLinearDualFunctor_map` are gone from the CFT ledger
+    (the latter's `set_option` marker was deleted — measured build-green — and its annotation with
+    it; the former keeps its inherited `change` and is re-annotated `cause: upstream`, its `needs`
+    are now Mathlib-only: `MonoidalClosed.pre`, `Adjunction.mk'`, `Rep.ihom`, …), and four further
+    seams' `needs` shrank.
+  * Collateral of the `completeStandardComplex` tag: two `rfl` steps in
+    `TateCorRestrictedRelabel.lean` now close early (`No goals to be solved`), so they had to go —
+    and that put the module into the changed-file set, where its file-level
+    `attribute [local instance] Fintype.ofFinite` (rule 1) had to be replaced by the same named
+    section-local instance used elsewhere in this slab, and its 6 pre-existing **hidden** seams had
+    to be handled.  Two of the three definitions they need are the file's own wrappers (tagged
+    here); what remains is `completeStandardComplexRestricted` (+ `.augmentation`,
+    `.coaugmentation`), whose module is rule-5 blocked, so those 6 seams are now **declared**
+    (`set_option … in` above their docstrings) and annotated with the reproduced blocker.
+  * Verdicts reshaped: 12 definitions are `deferred` with `task: port-foundations-p15-seamtags`
+    and the blocker reproduced read-only in `evidence` (`sigdiff` output for
+    CompleteResolutionTateBridge 12 / CompleteResolutionInstancesRestricted 2 / DualStandardComplex
+    1, `global-options` output for CompleteStandardHomConnectData:42 /
+    CompleteStandardHomCrossConnectData:58 / ShapiroNaturalityCoreComplete:87).  Only
+    `barCmpLift` and the private `barCmpFamily` stay `difficult` (intrinsic `Int.rec` case split /
+    tactic-built `ChainComplex.ofHom`; the read-off lemma at the seam degree *is* the theorem).
+  * Not attempted again: repairing the rule-5 divergences of the blocked modules.  They are
+    pre-existing CFT_clean-vs-`port-source` statement drifts (`[Finite G]`/`[DecidableEq H]`
+    binders from the Route-P refactor, an `@[implicit_reducible]` prefix folded into `sig_set`'s
+    signature string) and changing them is a statement decision for the child task, not for this
+    payload port.
+
+  2026-10-01 (session 4, review round 3 — criterion 2: an `upstream` label that was false):
+  * **Merge first.** `port/cft` had meanwhile landed 5 of this task's 7 modules through the slab
+    tasks that own their import level (`port-foundations-l01-1`, `l02-1`, `l03-1`,
+    `port-cup-l01-1-1`): CoindHomTensorIndDuality, DualHomChainsFreeDuality, FreeDualTranspose,
+    FreeTensorHomDualityNaturality, ResBarComparisonTranspose, plus tags for
+    `completeStandardComplex`, `completeStandardComplexRestricted(+.augmentation/.coaugmentation)`,
+    `dualStandardComplex`, `compatiblePairSubEquiv`, `completeStandardComplexRestrictedRelabelIso`,
+    `barCmpLiftNeg`, `freeTensorHomDuality*`, `coinvariantsTensorMapEval`, `ihomPrecomp`
+    (api-lemma), `dualHomChainsXEquiv` (api-lemma) and their verdict files.  `git merge port/cft`
+    produced 19 add/add conflicts; **all were resolved in favour of port/cft's landed versions**
+    (reviewed there) and this contribution was reduced to its genuinely unique payload:
+    `CoindHomDualityLeafAssembly`, `ResBarComparisonLift`, the 4 declarations + the sorry discharge
+    in `GroupHomologyIsoChangeOfResolution`/`CompleteStandardHomIntertwiner`, and the wrapper tags
+    listed below.  My round-2 edits to `CompleteStandardComplex.lean`, `IhomShortExact.lean` and
+    `TateCorRestrictedRelabel.lean` were dropped in favour of theirs (`ihomShortComplex.json`
+    verdict deleted with them), and the now-stale annotation entries of modules this contribution
+    no longer changes were removed: 6 × `TateCorRestrictedRelabel::…` (port/cft's file carries no
+    `set_option` at all) and 2 × `DualHomChainsFreeDuality::…`.
+  * **The rejected claim is gone and the cause is fixed.**  My entry
+    `ResBarComparisonTranspose::change::barCmpLiftNeg_comm` (labelled `cause: upstream`) was
+    removed: the module is port/cft's now, and there the same seam is keyed
+    `ResBarComparisonTranspose::upstream::barCmpLiftNeg_comm` by task `port-foundations-l03-1` —
+    with the four CFT definitions (`completeStandardComplexRestricted`,
+    `completeStandardResolutionRestricted`, `completeStandardResolution`, `completeStandardComplex`)
+    actually `@[implicit_reducible]`, which is what makes an `upstream` label true there.  The
+    reviewer's root cause is confirmed: `dashboard/tools/seamcheck.py` used to dump
+    `r["needs"][:12]`, so a row with exactly 12 entries was a truncated row.  The merged tool no
+    longer truncates, so **every `needs` list in my annotations was re-measured untruncated in this
+    session**: `CoindHomDualityLeafAssembly::crossConnectCochainMap_f_negSucc` 6 → 8 (adds
+    `completeStdComparisonOpMapRev`, `crossResolutionBridge`, `dualStandardComplexHomComplex`;
+    `completeStandardComplexRestricted` left it, now tagged upstream of us),
+    `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero` 5 → 3, and the two
+    `CompleteStandardHomIntertwiner` rows 2 each.  The false sentence was also deleted from
+    `dashboard/definitions/CFT.Foundations.completeStandardComplex.coaugmentation.json`
+    (`completeStandardComplex.json` is port/cft's file now), and this notes block replaces the
+    session-3 paragraph that repeated it.
+  * **New hidden seam, found by the merged tool, fixed at the definitions.**  port/cft's seamcheck
+    no longer counts `erw`/`change` as declaring a seam, which exposed
+    `ResBarComparisonLift::resBarToBarComponent_zero_comp_ε` (needed `freeDualTranspose` +
+    `resBarToBarComponent`).  Fixed at the definitions rather than declared: **9 transparent
+    wrappers tagged** in rule-1/rule-5-clean modules — `freeDualTranspose` (FreeDualTranspose),
+    `resBarToBarComponent` (ResBarComparisonTranspose), `resFreeIndexEquiv`, `resFreeProdEquiv`,
+    `resFreeLinearEquiv`, `resFreeIso`, `resFreeLift` (RestrictedFree), `completeAugmentation`
+    (CompleteResolutionSeam), `completeStandardComplex.coaugmentation` (CompleteStandardComplex).
+    Result: hidden `ours` 0, declared `ours` 6 over the 9 changed modules, and `RestrictedFree`'s
+    own two declared `ours` seams (`resFreeLift_hom_single`,
+    `resFreeLinearEquiv_single_single` — surfaced because the tags put that module in the changed
+    set) are gone instead of annotated.  Verdict files: 9 `tagged`, 3 new `deferred`
+    (`dualStandardComplexHomComplex` — CompleteResolutionTateBridge has 12 pre-existing rule-5
+    divergences; `completeStdComparisonOpMapRev`, `crossResolutionBridge` —
+    ShapiroNaturalityCoreComplete.lean:87 file-level `Fintype.ofFinite`), 1 new `difficult`
+    (private `barCmpDown`: `Nat.rec` + `.choose`, same intrinsic recursion as
+    `barCmpFamily`/`barCmpLift`).
+  * Two rows are **not minimised** and the gate therefore skips them; both are annotated anyway and
+    say so: `coindHomDualityLeaf` (seamcheck's minimisation dies with `maximum recursion depth`)
+    and the discharged residual (minimisation hits the template's `maxHeartbeats`).  Their `needs`
+    are `.default` supersets, i.e. over-approximations, not truncations.
+  * Non-blocking items from the review, folded in: the `set_option` width in
+    `GroupHomologyIsoChangeOfResolution` is now justified **in the file** — `port-source` uses
+    `backward.isDefEq.respectTransparency.types false`, and measured here the `.types` variant
+    fails this proof with `unsolved goals` at the two `simp` steps of `comm`/`hlift` (CFT_clean's
+    cleaned `ShapiroGlueHomology` states the input lemma with different `Fintype`/`DecidableEq`
+    binders), so the full flag stays; the rule-7 length comment that had landed *inside* the
+    docstring of the residual was moved above the `set_option` block (the
+    `FreeTensorHomDualityNaturality` one is moot — that file is port/cft's now); and the added
+    `omit [DecidableEq H] in` lines in `GroupHomologyIsoChangeOfResolution`/
+    `CompleteStandardHomIntertwiner` are recorded here: they only drop an *unused* instance binder
+    (a generalisation of the port-source statement, CFT_clean style, rule-5 `sigdiff` clean).
+  * Still not done (unchanged from session 3): `dashboard/tools/sweep_erw.py` was not run, so
+    whether `rw` now works at any of the inherited `erw` sites is unmeasured; every `erw` in the
+    two modules this contribution still owns is verbatim from `port-source`.
+  * Second merge race, same session: while the gate was running, `port/cft` also landed this task's
+    last two modules — `d024a1777 port(foundations l04): CoindHomDualityLeafAssembly,
+    ResBarComparisonLift` — plus tags for `completeAugmentation`,
+    `completeStandardComplex.coaugmentation`, `freeDualTranspose` (l04-1) and
+    `completeStandardHomComplex`, `dualStandardComplexHomComplex`
+    (port-profinitecohomology-l02-5).  Merged again, taking port/cft's versions of both modules and
+    of the five duplicated verdict files, and deleting this task's now-duplicate tag blocks in
+    CompleteResolutionSeam.lean / CompleteStandardComplex.lean / FreeDualTranspose.lean and the two
+    annotation entries whose theorems belong to port/cft's l04 files
+    (`CoindHomDualityLeafAssembly::crossConnectCochainMap_f_negSucc`,
+    `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero`; l04-1 annotates its own versions).
+    **What is left of this task as a contribution**: the 4 declarations and the discharged `sorry`
+    in `GroupHomologyIsoChangeOfResolution`/`CompleteStandardHomIntertwiner` (the reason the task
+    exists), the `resolutionToBar` + `resBarToBarComponent` + 5 `RestrictedFree` wrapper tags, and
+    the `completeStandardHomComplexMap` tag below.  Everything else this task ported has landed
+    through the slab tasks that own those import levels; the modules themselves are byte-identical
+    to port/cft's.
+  * **A round-2 `deferred` verdict was based on the wrong comparison, and is now `tagged`.**
+    `completeStandardHomComplexMap` was recorded as blocked by the 12 `sigdiff`-vs-`port-source`
+    divergences of CompleteResolutionTateBridge.lean.  That is not the gate's test for a module that
+    already exists here: `scripts/port_gate_check.py` (lines 152-157) charges an already-landed file
+    against the **integration baseline**, so its inherited drift is not this PR's, and the file is
+    rule-1 clean.  The tag is landed here (full build green, 3552 jobs) and, together with
+    l02-5's `completeStandardHomComplex` tag, it takes
+    `CompleteStandardHomIntertwiner::…_intertwines_resCoindYoneda` down to **no CFT definition at
+    all** — that annotation is now `cause: upstream` with a measured, minimised, untruncated
+    `needs` of 14 Mathlib constants.  The still-`deferred` neighbours
+    (`crossConnectMap`, `csHomComplexIso`, `crossConnect{Chain,Cochain}Map`, `resCompletionRcyInvG`,
+    `completeStdComparisonOpMapRev`, `crossResolutionBridge`) are blocked by **rule 1**, not rule 5:
+    their modules carry file-level `attribute [local instance] Fintype.ofFinite`
+    (CompleteStandardHomCrossConnectData.lean:58, CompleteStandardHomConnectData.lean:42,
+    ShapiroNaturalityCoreComplete.lean:87 — reproduced read-only in each verdict file), and rule 1
+    does apply to every file in the changed set.  That repair is task
+    `port-foundations-p15-seamtags`.
+  * Final seam state of the two modules this contribution still owns:
+    `CompleteStandardHomIntertwiner` — 7 OK, 5 failing at `.implicit`: two upstream-only hidden
+    rows (`coinvariantsTensorResProjectiveResolutionIso_inv_f{,_one}`), one declared upstream
+    (`…_intertwines_resCoindYoneda`), one declared construction with a single `deferred` definition
+    (`crossResolutionBridge_homologyIsoNeg_bridge` / `crossConnectMap`), and the non-minimised
+    residual; `GroupHomologyIsoChangeOfResolution` — one declared row, measured Mathlib-only
+    (`cause: upstream`), because `resolutionToBar` is tagged here.
+
+  2026-10-02 (session 5, review round 3 — two blocking items, both fixed):
+  * **Rule 1 laundering removed.** `CompleteStandardHomIntertwiner.lean` no longer declares the
+    generic `noncomputable local instance {α} [Finite α] : Fintype α` (semantically the banned
+    file-level `attribute [local instance] Fintype.ofFinite`, invisible to the gate's syntactic
+    check).  It now declares exactly the two carriers its statements need —
+    `instFintypeGIntertwiner : Fintype G` and `instFintypeKIntertwiner : Fintype ↥K`, both
+    `Fintype.ofFinite _` — matching the already-reviewed narrow repairs in
+    `CompleteResolutionInstances.lean:64` / `CoindHomDualityLeafAssembly.lean:75` /
+    `CoindHomTensorIndDuality.lean:129`.  Measured: `lake build
+    CFT.Foundations.CompleteStandardHomIntertwiner` green with 0 warnings with only these two, so
+    no third carrier fails to synthesise; the file comment above them now describes the code, and
+    the residual's diagnosis comment at ~line 821 names the two instances.  The child task
+    `port-foundations-p15-seamtags` was amended to prescribe the narrow form (and to forbid the
+    generic one) for the five modules it still has to scope.
+  * **False ledger record deleted.** `dashboard/definitions/CFT.Foundations.barCmpLiftNegOp.json`
+    claimed `verdict: tagged`, `outcome: landed`, but the l04 merge took port/cft's
+    `CoindHomDualityLeafAssembly.lean`, which carries no `implicit_reducible` on
+    `barCmpLiftNegOp` (the consumer `crossConnectCochainMap_f_negSucc` is a plain `rfl` there).
+    The definition is load-bearing in no seam row of the merged tree (`.lake/port-seams.json`,
+    5 modules; `barCmpLiftNegOp` appears in no `needs`), so the record was removed rather than
+    rewritten — the honest verdict vocabulary has no value for "not load-bearing", and a stale
+    `tagged` is exactly what lets a later session stop spending its budget.
+  * Fix-alongs: the `GroupHomologyIsoChangeOfResolution::…::groupHomologyIso_inv_eq` annotation's
+    `needs` is re-measured to the three constants the minimised row actually lists
+    (`Rep.barResolution`, `groupHomology`, `HomologicalComplex.single`; the six-entry round-3 list
+    was the wider `.default` set and is flagged as superseded in the note) — the `cause: upstream`
+    label is unchanged and still true.  The private `barCmpDown` verdict's second `tried` no longer
+    cites the vanished seam key `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero`
+    `captured: min`: it now cites port/cft's key `…::resBarToBarComponent_zero_comp_ε`, whose own
+    annotation records minimisation as *aborted* (`captured: false`, kernel max recursion depth),
+    states that `.lake/port-seams.json` covers only this task's five modules, and rests the
+    `difficult` verdict on the definition's body (SubtypeBarComparison.lean:286-305) plus the
+    module's rule-1 blocker, which are both verifiable read-only.
+  * Not re-litigated: nothing.  No Lean statement changed in this session; the only Lean edit is
+    the instance replacement and two comment lines in `CompleteStandardHomIntertwiner.lean`.
+
+  2026-10-01 (review round 4 — task-file validation only, no Lean change):
+  * The round-3 merge was rejected by post-merge *task validation*, not by the gate:
+    `tasks/port-foundations-p15-seamtags.yaml` (the child task this session filed) carried
+    `priority: medium`, which is not in the allowed enum `default` / `high` / `max`.  Fixed to
+    `priority: default` — the value `scripts/relevel_port_graph.py` emits and 402 of 460 task
+    files use; the parent (this file) keeps `priority: high`, so the child still sorts after it.
+  * Nothing else in the child file changed: same `id`, `status: open`, `depends_on:
+    [port-foundations-p15-payload]`, same description/notes, no extra top-level keys.
+  * Re-validated all 460 `tasks/*.yaml`: every file parses as a mapping, all top-level keys are
+    within the allowed set, every `status` is `open`/`complete`, every `priority` is in the enum,
+    every `notes` is a string, the `depends_on` graph has no dangling edge and no cycle.
+  * Re-verified the contribution is otherwise untouched: full `lake build` green (3552 jobs,
+    fully replayed) and `scripts/port-gate.sh` → GATE PASS (5 changed files; sorry census 4
+    licensed vs baseline 6; rule 1 OK; 0 linter warnings; statements preserved vs port-source;
+    seams 70 theorems / 5 modules, hidden ours 0, declared ours 1).
+
+  2026-10-01 (session 5 — merge race only, no Lean or dashboard change by hand):
+  * Round-4 merge failed with `git merge --ff-only b4b839cef` "Not possible to fast-forward":
+    `port/cft` had advanced 21 commits (tip `f51471988`, "Gate: a module the seam checker did not
+    finish is not silently passed") while this branch was 14 ahead of the shared base
+    `4c1ee485c`.  Pure merge race — no reviewer criterion was at fault.
+  * Resolved with `git merge port/cft` in this worktree: **clean, zero conflicts**.  The usual
+    conflict sites were handled by the repo's `jsonunion` merge driver
+    (`.gitattributes` → `scripts/json_union_merge.py`), which is exactly what commit `4c1ee485c`
+    added: `dashboard/annotations.json` merged to 41 entries keeping both sides, and the ~60
+    `dashboard/definitions/*.json` verdict files incoming from `port/cft` (augmentationHom,
+    transgression, shiftUp*, kerInfShift*, invSES*, …) landed add/add alongside this task's 16.
+    No `tasks/*.yaml` conflict.
+  * Incoming Lean from `port/cft` (Foundations/{DimensionShift,InflationRestriction,Shapiro,
+    ShapiroGlue,ShapiroUnitBridge}, ProfiniteCohomology/{ContinuousInfResDiagram,Deflation,
+    HomologyDualityTermIso,HomologyMackeyDeflationBase}) is disjoint from this task's 5 files,
+    so nothing had to be re-proved.
+  * Re-validated after the merge: full `lake build` green (3552 jobs, exit 0; the only warnings
+    are the 4 licensed baseline sorries in ExtensionClassification / ProfiniteSurjectionSection /
+    PontryaginSeparation / CompactBoundedExponent, none in this task's files) and
+    `scripts/port-gate.sh` → **GATE PASS** (464 task files valid; sorry census 4 licensed vs
+    baseline 6, 0 bare, 0 axioms; rule 1 OK; 0 linter warnings; statements preserved vs
+    port-source in all 5 files; seams 70 theorems / 5 modules, hidden ours 0, declared ours 1).
+  * Nothing carried over for the next session: the `@[implicit_reducible]` tags an interrupted
+    edit at the end of session 4 would have added to FreeTensorHomDualityNaturality,
+    GroupHomologyIsoChangeOfResolution, ResBarComparisonTranspose and CoindHomDualityLeafAssembly
+    were already committed earlier in those modules as `attribute [implicit_reducible] …` lines,
+    so the lost edit was redundant; the worktree is clean and the task stays `status: complete`.
+  * `port/cft` advanced a second time (to `03141fced`) during the 7-minute gate run, so the merge
+    was repeated: `git merge port/cft` again clean (incoming Lean: Foundations/{Tate,TateGroupIso,
+    TotalComplexQuasiIso}, plus relabel*/tateCohomologyIsoGroupCohomology verdict files, all
+    disjoint from this task's files).  Re-verified on that base: full `lake build` green (3552
+    jobs) and `scripts/port-gate.sh` → GATE PASS against `03141fced`; HEAD is now 17 ahead /
+    0 behind `port/cft`, i.e. fast-forwardable.
+
+  2026-10-01 (review round 4 — single blocking item, criterion 2, ledger text only; no Lean change):
+  * Fixed the `note` and `reason` of the one annotation row the reviewer rejected,
+    `CompleteStandardHomIntertwiner::…::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual`.
+    Two false sentences are gone: (a) "each carries a verdict in dashboard/definitions/" — none of
+    the four definitions of that row has a verdict file, confirmed; the `reason` now states the
+    truth, that the row is a non-minimised `.default` over-approximation so rule 3 owes no
+    per-definition verdict yet (`scripts/port_gate_check.py:353` skips `captured: false` rows) and
+    names the task that will assign them; (b) "all four are complete-standard/Tate wrappers" — the
+    `note` now gives a per-definition reading of the bodies and states explicitly that
+    `CFT.Foundations.CompleteResolution.homotopyEquiv` (CompleteResolutionUniqueness.lean:87-100)
+    is a `.choose`/`.some` construction that **must not be tagged**, and that
+    `CompleteResolution.homologyIsoOp` is thin only *over* it, so it must not be tagged either
+    while `homotopyEquiv` stays semireducible.
+  * Owner assigned: task port-foundations-p15-seamtags gained a round-4 notes block with the
+    re-minimisation procedure for that row (raise seamcheck's minimisation heartbeat budget, then
+    record one verdict per definition of the minimised set) and the tagging prohibition above.
+    No new task filed: `grep -l` showed no other open task covering these definitions, and the
+    existing child is the right home.
+  * No verdict files were written for the four definitions on purpose: `deferred` requires a
+    verified fix and `difficult` requires an intrinsic-seam argument with `tried`/`evidence`, and
+    neither is true of definitions that are not yet known to be load-bearing — writing them would
+    be the same kind of over-claim the reviewer caught.  This is option (a) of the feedback.

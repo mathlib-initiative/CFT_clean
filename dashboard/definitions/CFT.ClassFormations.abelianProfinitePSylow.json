@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.abelianProfinitePSylow",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (as `attribute [implicit_reducible] abelianProfinitePSylow` after the def, so the declaration's signature text is untouched for the gate's sigdiff)",
+   "outcome": "seam removed: `mem_abelianProfinitePSylow` (the definition's API lemma) no longer needs a default-transparency unfolding; module rebuilt green",
+   "evidence": "seamcheck CFT.ClassFormations.ProfinitePSylow: before = `mem_abelianProfinitePSylow` FAIL with needs ['CFT.ClassFormations.abelianProfinitePSylow']; after = the theorem passes and no fail in the module has a CFT definition in `needs`"
+  }
+ ],
+ "reason": "Transparent one-line wrapper: `⨅ m : {m // 0 < m ∧ ¬ p ∣ m}, (nsmulAddMonoidHom m).range` — an indexed infimum of the ranges of known Mathlib maps, with `mem_abelianProfinitePSylow` as its intended API lemma.",
+ "task": "port-classformations-l01-2",
+ "date": "2026-09-29"
+}

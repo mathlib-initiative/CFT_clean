@@ -1,0 +1,122 @@
+schema_version: "1"
+id: port-finitereciprocity-l01-1
+title: "Port 0 FiniteReciprocity module(s), import level 1, slab 1: "
+status: complete
+priority: high
+depends_on: []
+summary: "Port 0 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
+description: |
+  Slab 1 · chunk `port-finitereciprocity-l01-1` · import level 1 (all imports are already in this repository or in chunks this task depends on).
+
+  ## Modules (copy from the source ref, then make them meet the standard)
+
+  ## Procedure
+  1. Read `PORT_STANDARD.md`, then `TechDebt.md` Part I (§1-§3, §7-§14) and `tasks/sources/RETIREMENT_MAP.md`.
+  2. For each module: `git show port-source:CFT/Part/Module.lean > CFT/Part/Module.lean`. The source is on v4.35.0-rc3 / Mathlib 8de4fb72
+     already (same pin as this repo), so it should elaborate up to (a) names this repo retired — repoint them with the map (a `?` entry:
+     `TechDebt.md` §C3/§C4 tables, then `git log -S'<name>' --oneline` here names the retiring commit) — and (b) the few rc3 idioms in
+     `tasks/sources/BUMP.md` §A.1.
+  3. `lake build CFT.Part.Module 2>&1 | grep -E "^error" | head` (timeout_seconds: 600; re-run on timeout, lake is incremental).
+  4. Clean to the standard (rules above). First remove every file-level option; then run
+     `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Part.Module` and read `.lake/seams.json`:
+     each FAIL lists the definitions the proof must unfold (`needs`). If a `CFT.*` definition is a transparent wrapper, tag it
+     `@[implicit_reducible]` (note it in your summary); otherwise fix the proof to use API lemmas, or declare + annotate.
+     `erw` → try `rw` first. Long proofs: rule 6.
+  5. Full `lake build` (several 600 s calls until `Build completed successfully`), then `bash scripts/port-gate.sh` — it must print GATE PASS.
+  6. Commit everything (uncommitted work is discarded). Set `status: complete` only when every module above is present, green and gate-clean;
+     otherwise leave `open` and write `notes:` (what is done, what blocks, exact errors).
+
+  ## The standard (PORT_STANDARD.md; binding)
+  1. No file-level `set_option` (core or linter) and no file-level `attribute [-instance]`/`[local instance]` in any file you touch.
+  2. Every theorem whose proof needs one of OUR definitions unfolded (`scripts/port-gate.sh` finds them with
+     `dashboard/tools/seamcheck.py`, whatever the surface syntax) must be either fixed at the definition
+     (`@[implicit_reducible]` on a transparent-wrapper `def`; the reviewer confirms it is a wrapper) or
+     declared: visible marker on the theorem (`set_option backward.isDefEq.respectTransparency false in`)
+     **plus** an entry in `dashboard/annotations.json` keyed `<Module>::backward.isDefEq.respectTransparency=false::<decl>`
+     with `{"cause": "construction"|"upstream"|"perf", "needs": [...], "note": "..."}`. Hidden seams fail the gate — except those a pre-existing module already had (`dashboard/seam-baseline.json`): tagging a wrapper in an existing module does not oblige you to clear its inherited seams.
+  3. **Attempt budget per definition** (the unit of debt is the load-bearing DEFINITION the checker names, not the theorem).
+     Each `CFT.*` definition a proof must unfold gets the same attempt — **at most 25 tool calls, within this session**: tag it
+     `@[implicit_reducible]` if it is a transparent wrapper and rebuild dependents; or give it the API lemma(s) consumers should use
+     and repoint the failing proofs; or a small restructure. Write the outcome ONCE in `dashboard/definitions.json`
+     (`verdict: tagged | api-lemma | restructured | deferred | difficult`; `deferred` = fix verified, lands in another task (`task` required); `difficult` = intrinsic only, needs `tried: [{fix, outcome, evidence}]`, `reason`, `task`, `date`).
+     If the definition already has a verdict there, cite it and move on — never spend the budget twice. There is no count cap.
+  4. Seams whose load-bearing set is only Mathlib definitions are `upstream` (annotate, unlimited) or Mathlib-convention (nothing to do).
+  5. Zero: new `sorry`, `axiom`, linter warnings in changed files, statement changes (new files vs `port-source`; files already here vs the merge base) beyond `tasks/sources/RETIREMENT_MAP.md`, `erw` where `rw` works.
+  6. Long tactic proofs: > 40 lines → answer the three questions in a comment above the proof (is the length necessary? if yes, is there a
+     general lemma to extract or a construction to fix? is the strategy suboptimal or circular?) and act on it; > 100 lines → an
+     extraction attempt is mandatory or the intrinsic length is justified in writing; > 200 lines → do not merge it, report `needs_review`.
+  7. TechDebt.md Part I §3 (bulk edits), §8 (defeq), §9 (`set_option … in` placement), §10 (`erw`), §12 (warnings), §13 (golf) as written;
+     no terminal default-transparency `exact` tricks, no `have := rfl`/`rw` defeq ladders — the checker sees through them.
+
+  ## Report
+  `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
+  (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
+notes: |
+  2026-09-29 (operator re-level): `CFT/FiniteReciprocity/NakayamaMap.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 46. Moved to `port-finitereciprocity-l46-1`. This chunk is now EMPTY and is marked complete — nothing to port here. If you are a worker rebasing onto this file: keep this version and report complete.
+  Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29, session 1 (BLOCKED, no Lean landed). The level-1 classification is wrong and the
+  module cannot be ported yet.
+
+  * `CFT/FiniteReciprocity/NakayamaMap.lean` imports the *part aggregators*
+    `CFT.TateNakayama`, `CFT.Foundations`, `CFT.Cup`. Only `CFT/Foundations.lean` exists here;
+    `CFT/TateNakayama.lean` and `CFT/Cup.lean` are deferred to the very last task
+    (`port-aggregators`, `depends_on: [port-slab-19-finalize]`). Evidence:
+    `git show port-source:CFT/FiniteReciprocity/NakayamaMap.lean > CFT/FiniteReciprocity/NakayamaMap.lean`
+    then `lake build CFT.FiniteReciprocity.NakayamaMap` →
+    `error: CFT/FiniteReciprocity/NakayamaMap.lean: bad import 'CFT.TateNakayama'` and
+    `bad import 'CFT.Cup'` (`no such file or directory`, `CFT/TateNakayama.lean`, `CFT/Cup.lean`).
+    The copied file was removed again; the worktree carries no Lean change.
+  * The generator resolved aggregator imports as `already present`, so the real closure was never
+    counted: expanding the aggregates over `port-source`, the closure of this module is 390 modules
+    of which **227 are absent from this repository** (ProfiniteCohomology 128, Cup 64,
+    Triviality 16, TateNakayama 10, ProfiniteCup 6, Cyclic 2, ClassFormations 1) — plus 8
+    `CFT.Foundations.*` modules this repository retired (the `freeDualTranspose` / `resBarToBar`
+    family of `tasks/sources/RETIREMENT_MAP.md`: `CoindHomDualityLeafAssembly`,
+    `CoindHomTensorIndDuality`, `DualHomChainsFreeDuality`, `FreeDualTranspose`,
+    `FreeTensorHomDualityNaturality`, `LowDegree`, `ResBarComparisonLift`,
+    `ResBarComparisonTranspose`), which must not be imported at all.
+  * What the module really uses, and where it lives in `port-source`:
+    `Zrep`, `evalPairing` → `CFT/TateNakayama/Duality.lean`; `IsClassModule`,
+    `IsFundamentalClass` → `CFT/TateNakayama/ClassModule.lean` (both `port-tatenakayama-l21-1`);
+    `nakayamaAdjoint`, `tn_nakayama_tate`, `tn_nakayama_tate_naturality`, `inv`,
+    `tateClassOfCocycle`, `nakayamaPairing` → `CFT/TateNakayama/Theorem.lean`
+    (`port-tatenakayama-l23-1`); `CFT.Cup.tateCup`, `CFT.Cup.tateCup_isTateCup` →
+    `CFT/Cup/TateUniqueness.lean` lines 288/293 (`port-cup-l12-1`); `CFT.Cup.IsTateCup`
+    (incl. the field `IsTateCup.functorial`) and `CFT.Cup.TateCupFamily` →
+    `CFT/Cup/TateBase.lean` lines 103/129/132 (`port-cup-l11-1`). No other Cup name is used —
+    in particular `CFT/Cup/FunctorialTate.lean` is *not* used, and `trivPairing` is local to
+    `NakayamaMap.lean` (source line 405). Everything else it needs
+    (`tateCohomology`, `tateCohomologyFunctor`, `tateCohomologyIsoNormQuotient`,
+    `tateCohomologyResTopIso`, `tateH0Norm`, `card_smul_tateCohomology`,
+    `hTwoZDualIsoAbelianization`, `hTwoZIsoHOneQModZ`, `qModAddCircleEquiv`) is already in
+    `CFT/Foundations/*` here.
+  * Correction (session 2, after review): an earlier version of this note attributed `tateCup` /
+    `tateCup_isTateCup` to `CFT/Cup/FunctorialTate.lean` (`port-cup-l28-1`). That was wrong; they
+    live in `CFT/Cup/TateUniqueness.lean` (`port-cup-l12-1`), with `IsTateCup` / `TateCupFamily`
+    in `CFT/Cup/TateBase.lean` (`port-cup-l11-1`). The real chunk prerequisites of this task are
+    therefore `port-cup-l11-1`, `port-cup-l12-1`, `port-tatenakayama-l21-1`,
+    `port-tatenakayama-l23-1` — not `port-cup-l28-1`.
+  * Cycle status, re-derived with the corrected edge: under the generator's aggregate semantics
+    (`import CFT.Cup` ⇒ all of Cup) the chunk graph is cyclic via
+    `port-cup-l28-1 → port-profinitecohomology-l27-1 → port-profinitecup-l26-1 →
+    port-profinitecohomology-l06-2 → port-classformations-l04-1 → port-classformations-l03-1 →
+    port-finitereciprocity-l01-1 → port-cup-l28-1`
+    (`CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` imports `NakayamaMap`). With the
+    aggregator imports rewritten to the concrete modules, the Cup leg disappears: in the current
+    chunk graph neither `port-cup-l11-1`, `port-cup-l12-1`, `port-tatenakayama-l21-1` nor
+    `port-tatenakayama-l23-1` reaches `port-finitereciprocity-l01-1` (checked by transitive
+    closure over the `depends_on` edges of `tasks/*.yaml`; only `port-cup-l28-1` does). So no
+    cycle is asserted at the corrected level; the only remaining suspect leg is via
+    `port-tatenakayama-l23-1` (`CFT/TateNakayama/Theorem.lean`), itself one of the 13
+    aggregator-importing modules, whose real dependencies must be re-checked after re-leveling.
+    Either way the levels are a chunking artefact of the aggregator bug, so the dependency is on
+    the graph-fix task `port-finitereciprocity-l01-1-1`, which also lists the other 12
+    aggregate-importing modules.
+  * When the graph is fixed, the port itself still has two known standard items: the file-level
+    `attribute [local instance] Fintype.ofFinite` (line 62 of the source) must go (rule 1), and
+    the declarations whose bodies exceed 40 lines in the source need the three-questions comment.
+    By source line span these are `tnZeroDual` (276-329, ~53), `charEval` (523-595, ~72) and
+    `finrec_nakayama_map_spec` (595-671, ~76); `nakayamaCup_eq_evalPairing` (461-493, ~32) is
+    *under* the threshold (an earlier version of this note over-flagged it). Measure again after
+    the copy, since the cleanup may change the line counts.

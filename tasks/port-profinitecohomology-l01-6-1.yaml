@@ -1,0 +1,77 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-6-1
+title: "Tag/restructure the 15 landed CFT.Foundations definitions behind the degree-0 Tate/Shapiro seams"
+status: open
+priority: default
+depends_on: []
+summary: "Follow-up from port-profinitecohomology-l01-6: remove the seams declared in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean at their definitions, in the landed CFT.Foundations modules, and sweep those modules."
+description: |
+  `port-profinitecohomology-l01-6` declared eight `ours` seams in
+  `CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean` (keys
+  `CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency*=false::*` in
+  `dashboard/annotations.json`).  Every load-bearing definition behind them lives in an
+  already-landed `CFT.Foundations` module, so the fix could not be applied from the consuming
+  module: a reducibility attribute cannot be set globally outside the defining module
+  (`failed to set reducibility status, ... has not been defined in this file`).
+
+  Why it was not taken in the defining module either (measured, not assumed): at
+  `port-profinitecohomology-l01-6`'s merge base `cb45f0810`, `scripts/port-gate.sh` runs
+  `port_gate_check.py sigdiff port-source "${CHANGED[@]}"` on *every* changed file (no
+  new-file/old-file split) and the tree has no `dashboard/seam-baseline.json`.  So editing e.g.
+  `CFT/Foundations/TateChangeOfGroup.lean` fails rule 5 on differences that predate the task:
+  `python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/TateChangeOfGroup.lean`
+  -> `PORT GATE FAIL: 6 statement(s) differ from port-source (rule 5)` (the landed
+  `tateδ` -> `TateCohomology.δ` cleanup, the moved `restrictedShortComplex_shortExact`), and the
+  defining modules' own un-swept seams would enter that PR's scope
+  (`CFT.Foundations.CompleteResolutionTateBridge` 12 hidden `ours`,
+  `CFT.Foundations.CompleteResolutionInstancesRestricted` 2).  On a base that has the newer gate
+  (old files compared to the merge base, seams baselined) the tags cost nothing and should simply
+  be taken — that is this task.  The 15 verdict files are therefore `deferred` with
+  `task: port-profinitecohomology-l01-6-1`, not `difficult`: none of these seams is intrinsic.
+
+  ## What to do
+  1. Transparent wrappers — tag `implicit_reducible` at the definition site and rebuild dependents:
+     `CFT.Foundations.completeStandardHomComplex`, `restrictedTateComplex`, `restrictedCor`,
+     `restrictedTateComplexHomologyIso`, `tateCor`, `completeStandardComplexRestricted`,
+     `completeStandardComplex` (verdict files under `dashboard/definitions/` record why each is a wrapper).
+  2. Non-wrappers — `completeStandardResolution`, `completeStandardResolutionRestricted`,
+     `tateCohomologyCoindIso`, `coindResTrace`, `corInvariants`, `shEval1`,
+     `tateComplexStandardXIso`, `tateComplexStandardHomIso`: these need API lemmas at the seam
+     (`_X`, `_f`, `_apply`, component/factorisation lemmas), not a tag.
+  3. Then re-run `python3 dashboard/tools/seamcheck.py` on
+     `CFT.ProfiniteCohomology.TateCohomologyZeroCoind` and delete every annotation the checker no
+     longer finds (PORT_STANDARD.md §3 rule 6), together with the now-unneeded in-proof
+     `set_option backward.isDefEq.respectTransparency false in` markers.
+  4. While in those modules, sweep their own hidden `ours` seams.
+notes: |
+  Filed 2026-09-29 by port-profinitecohomology-l01-6.  Not a blocker for that task: the seams are
+  declared and annotated, and each definition has a `deferred` verdict with the attempt record.
+
+  ## Update 2026-09-30 (port-profinitecohomology-l01-6 revision session; scope shrunk, do not file a twin)
+  After merging `port/cft`, the gate compares pre-existing files against the *merge base* and
+  excuses their baseline seams via `dashboard/seam-baseline.json`, so a definition-site
+  `attribute [implicit_reducible]` in an already-landed `CFT.Foundations` module is landable in a
+  port contribution.  Two of the load-bearing definitions were therefore tagged there and then,
+  in `CFT/Foundations/CompleteResolutionTateBridgeCoind.lean`, and are **done** (verdict `tagged`,
+  full build green, `dashboard/definitions/CFT.Foundations.{tateComplexCoindHomIso,resCoindYonedaIso}.json`):
+    * `CFT.Foundations.tateComplexCoindHomIso` - `≪≫` of two known isos;
+    * `CFT.Foundations.resCoindYonedaIso` - `NatIso.ofComponents` of `Rep.resCoindHomEquiv`
+      (its own naturality lemma is now an `upstream`-cause seam).
+  Also already `tagged` by other landed tasks (port-cup-l01-1-1 / port-foundations-l03-1), so drop
+  them from item 1/2 of the list above: `completeStandardComplex`,
+  `completeStandardComplexRestricted`, `completeStandardResolution`,
+  `completeStandardResolutionRestricted`.
+  **Remaining scope (11 definitions, all still `deferred`)**: `completeStandardHomComplex`,
+  `restrictedTateComplex`, `restrictedCor`, `restrictedTateComplexHomologyIso`, `tateCor`
+  (wrapper candidates - tag) and `tateCohomologyCoindIso`, `coindResTrace`, `corInvariants`,
+  `shEval1`, `tateComplexStandardXIso`, `tateComplexStandardHomIso` (API lemmas).  Clearing them
+  clears the 8 declared seams of `CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean` (step 3
+  above still applies: delete the markers and the annotation entries the checker no longer finds).
+  Note `CFT.Foundations.tateComplexCoindHomIso_naturality` is a *baseline* hidden seam of
+  `CompleteResolutionTateBridgeCoind` (needs `completeStandardHomComplex`); it goes away with the
+  same tag.
+
+  ## Update 2026-10-01
+  This file's `priority` was `normal`, which is not in the task schema enum
+  (`default` | `high` | `max`) and bounced the parent contribution's post-merge validation; it is
+  now `priority: default`.  Scope and description are unchanged (11 definitions still `deferred`).

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.compatiblePairSubEquiv",
+ "verdict": "tagged",
+ "wrapper": "a `MulEquiv` structure literal whose `toFun`/`invFun` are `e` resp. `e.symm` on the subtype coercion, with `rfl`-level field proofs — no content beyond the restriction of a known equivalence",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.compatiblePairSubEquiv` (transparent wrapper: a `MulEquiv` structure literal whose `toFun`/`invFun` are `e` resp. `e.symm` on the subtype coercion, with `rfl`-level field proofs — no content beyond the restriction of a known equivalence).",
+   "outcome": "WORKS: the four degreewise lemmas and the coaugmentation square of TateCorRestrictedRelabel lose it from their load-bearing sets; the file's `rfl` coe-simp lemma `compatiblePairSubEquiv_coe_apply` and its downstream consumers (ProfiniteCohomology/TateDeflationRestrictionCompat) are unaffected — full build green.",
+   "evidence": "lake build (full, 3169 jobs): `Build completed successfully` with all five tags in place (.lake/worker-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper, tagged; the tag is the standard's own fix (PORT_STANDARD.md rule 3 / §5) and the full build stays green.",
+ "task": "port-cup-l01-1-1",
+ "date": "2026-09-30"
+}

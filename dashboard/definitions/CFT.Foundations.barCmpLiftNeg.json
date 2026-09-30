@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.barCmpLiftNeg",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `barCmpLiftNeg` in CFT/Foundations/ResBarComparisonTranspose.lean. It is a transparent retyping wrapper: the body is exactly `(barCmpLift K).f (Int.negSucc n)`, ascribed to the defeq spelling `(kLinearDualFunctor k K).obj (op ((standardComplex k K).X n)) ⟶ (kLinearDualFunctor k K).obj (op ((resFunctor K.subtype).obj ((standardComplex k G).X n)))` so that `Category.assoc`/`rw` see syntactic objects.",
+   "outcome": "WORKS. `CFT.Foundations.barCmpLiftNeg` disappears from the load-bearing set of `barCmpLiftNeg_comm` (the only captured seam of the module); the residual `ours` need is `CFT.Foundations.completeStandardComplex` alone, which already carries a verdict. The module and the full tree stay green.",
+   "evidence": "seamcheck before the tag: `barCmpLiftNeg_comm` FAIL, needs ['CFT.Foundations.completeStandardComplex', 'CFT.Foundations.barCmpLiftNeg', …]; after the tag: FAIL, needs ['CFT.Foundations.completeStandardComplex'] only (.lake/seams.json vs .lake/seams2.json). `lake build`: Build completed successfully."
+  }
+ ],
+ "reason": "Transparent wrapper (a type ascription of one component of `barCmpLift`); tagging it is the standard's own fix and costs nothing (no downstream breakage, full build green).",
+ "wrapper": "type-ascribed component `(barCmpLift K).f (Int.negSucc n)`",
+ "task": "port-foundations-l03-1",
+ "date": "2026-09-30"
+}

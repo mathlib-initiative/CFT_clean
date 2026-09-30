@@ -1,0 +1,20 @@
+{
+ "definition": "CFT.Foundations.conjEndo",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] conjEndo` on its own line right after the definition in CFT/Foundations/ChangeCompat.lean (a separate `attribute` command, so the declaration text stays byte-identical for `scripts/port_gate_check.py sigdiff`).",
+   "outcome": "LANDED in task port-profinitecohomology-l01-2-2-1 (the `deferred` verdict is discharged). Whole-tree `lake build` green; `CFT.Foundations.InflationRestriction::resH0NatIso_hom_conjEndo_comm` has no `CFT.*` constant in its load-bearing set any more, and its `set_option backward.isDefEq.respectTransparency false in` marker could be deleted outright (the proof elaborates without it).",
+   "evidence": "lake build -> `Build completed successfully (3552 jobs)` with both tags in place; `python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams-a.json CFT.Foundations.InflationRestriction CFT.Foundations.ChangeCompat CFT.Foundations.DimensionShiftFunctor` -> InflationRestriction checked=166 FAIL=69 hidden=59 declared=10, and the `needs` (load-bearing) sets of all six target theorems contain no `CFT.*` constant any more (before the tags they were {shiftUpShortComplex}, {shiftUpShortComplex, shiftUpFunctor}, {conjEndo})."
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.conjEndo` (CFT/Foundations/ChangeCompat.lean:2218): `conj A H σ n ≫ eqToHom (by rw [conjSubgroup_eq_self H σ])` — an `eqToHom` relabel of `conj`",
+   "outcome": "not landed in this contribution: the tag has to go in its defining module, and touching that module puts it in the gate's changed set, where rule 2 demands an annotation plus per-definition verdicts for that module's pre-existing **declared** `ours` seams (dashboard/seam-baseline.json exempts inherited *hidden* seams only, scripts/port_gate_check.py:150) — a module-cleanup contribution of its own, filed as port-profinitecohomology-l01-2-2-1. That the tag removes the seam is already measured: seamcheck's load-bearing sets are *minimised* leave-one-out, i.e. the strict `.implicit` check passes as soon as the listed constants may unfold, and after this task's 34 in-module tags the minimised set of `resH0NatIso_hom_conjEndo_comm` is exactly {`CFT.Foundations.conjEndo`}.",
+   "evidence": "lake build → `Build completed successfully (3541 jobs)` with all 34 tags in place; `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams2.json CFT.Foundations.InflationRestriction` → checked 165 fail 73 hidden 60 declared 13, hidden `ours` 41, declared `ours` 6 (before the tags, same command/worktree: fail 83 hidden 68 declared 15, hidden `ours` 59, declared `ours` 14). This definition appears in no load-bearing (`needs`) set afterwards."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): `conj A H σ n ≫ eqToHom (by rw [conjSubgroup_eq_self H σ])`, an `eqToHom` relabel of `conj` with no data of its own. Tagging it removed the seam of `CFT.Foundations.InflationRestriction::resH0NatIso_hom_conjEndo_comm` (marker deleted).",
+ "task": "port-profinitecohomology-l01-2-2-1",
+ "date": "2026-09-30",
+ "wrapper": "`conj A H σ n ≫ eqToHom (by rw [conjSubgroup_eq_self H σ])` — an `eqToHom` transport of the already-defined `conj`."
+}

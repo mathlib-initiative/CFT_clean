@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.tateCohomologyIsoGroupCohomology",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateCohomologyIsoGroupCohomology` on its own line right after the definition in CFT/Foundations/Tate.lean:95 (a separate `attribute` command, so the declaration text stays byte-identical for `scripts/port_gate_check.py sigdiff`)",
+   "outcome": "Tagged and landed. It was the last CFT definition left in a load-bearing `needs` set of CFT.Foundations.TateGroupIso (the declared seam `tateCohomologyIsoGroupCohomology_eq`); after the tag that module has 0 `ours` seams, hidden and declared. Tate.lean is imported by 110 of the 246 modules of the tree and all of them rebuilt clean.",
+   "evidence": "`lake build` after the tag -> `Build completed successfully (3552 jobs)`, 0 errors and no new warnings (.lake/worker-build3.log; the 5 warnings are the licensed sorries of unrelated modules). Seamcheck of CFT.Foundations.TateGroupIso before the tag (.lake/seams2.json): `declared ours 1` = tateCohomologyIsoGroupCohomology_eq needing this definition; after (.lake/seams3.json): `hidden_needs_ours 0` and no failing theorem lists any CFT definition in `needs`."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): `(TateCohomology.isoGroupCohomology n).app A` — the `.app` of Mathlib's natural isomorphism `TateCohomology.isoGroupCohomology n`, i.e. an iso relabel with no content of its own (the docstring says \"Wrapper over `TateCohomology.isoGroupCohomology`, evaluated at `A`\"). Tagging it is the fix; no proof had to change.",
+ "wrapper": "`(TateCohomology.isoGroupCohomology n).app A` — the `.app` of Mathlib's natural isomorphism `TateCohomology.isoGroupCohomology n`, i.e. an iso relabel with no content of its own (the docstring says \"Wrapper over `TateCohomology.isoGroupCohomology`, evaluated at `A`\").",
+ "task": "port-foundations-tag-pass-1-1-2",
+ "date": "2026-10-01"
+}

@@ -68,6 +68,9 @@ def CompleteResolution.Covers (P Q : CompleteResolution k H)
   f.f 0 ≫ Q.augmentation = P.augmentation ≫ φ ∧
     P.coaugmentation ≫ f.f (-1) = φ ≫ Q.coaugmentation
 
+-- Transparent wrapper: a `Prop` abbreviation naming the two displayed squares.
+attribute [implicit_reducible] CompleteResolution.Covers
+
 set_option backward.isDefEq.respectTransparency false in
 -- omit [Finite H] in
 /-- **Fundamental lemma / degreewise-lifting engine.**  Given a representation

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.tateComplexCoindHomIso",
+ "verdict": "tagged",
+ "wrapper": "`tateComplexStandardHomIso (coind B) ≪≫ ((NatIso.mapHomologicalComplex (resCoindYonedaIso B) _).app _).symm` — a `≪≫` relabelling of two known isos (CFT/Foundations/CompleteResolutionTateBridgeCoind.lean).",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateComplexCoindHomIso` in its defining (already-landed) module CFT/Foundations/CompleteResolutionTateBridgeCoind.lean — possible now that the gate compares pre-existing files against the merge base and uses dashboard/seam-baseline.json (it was not, at this task's first base; see the `tried` record below).",
+   "outcome": "WORKS: `CFT.ProfiniteCohomology.TateCohomologyZeroCoind::tateCohomologyZeroIso_inv_comp_homologyMap_coind` loses it from `needs`, the defining module's only remaining hidden `ours` fail is its baseline entry `tateComplexCoindHomIso_naturality` (needs `completeStandardHomComplex`, itself carrying a verdict), and the full tree stays green with no dependent adjustment.",
+   "evidence": "full `lake build`: `Build completed successfully (3554 jobs)` (.lake/tag2-build.log); seamcheck .lake/seams-rev2.json on CFT.Foundations.CompleteResolutionTateBridgeCoind: 10 fails, exactly one with a CFT residual and it is the baseline one."
+  }
+ ],
+ "reason": "Transparent wrapper; tagged `@[implicit_reducible]` at the definition site (PORT_STANDARD.md §3 rule 2), which removes the seam for every consumer instead of declaring it.",
+ "task": "port-profinitecohomology-l01-6",
+ "date": "2026-09-30"
+}

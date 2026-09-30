@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# The port gate (PORT_STANDARD.md §3, rules 1-6). Runs in a worktree; exit 1 = not mergeable.
+# Changed files = Lean files under CFT/ that differ from the merge-base with the integration branch.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+LOG=.lake/port-gate-build.log
+TARGET="${PORT_TARGET_BRANCH:-port/cft}"
+BASE="$(git merge-base HEAD "$TARGET" 2>/dev/null || git merge-base HEAD main 2>/dev/null || echo HEAD)"
+# Exported for the sigdiff check: a module already present at BASE is not being ported by this PR,
+# so a statement that differs from `port-source` *already at BASE* is pre-existing (CFT_clean's own
+# modules never came from port-source); only what this PR changes is charged. See port_gate_check.py.
+export PORT_GATE_BASE="$BASE"
+mapfile -t CHANGED < <(git diff --name-only "$BASE" -- 'CFT/**/*.lean' CFT.lean | grep '\.lean$' | while read -r f; do [[ -f "$f" ]] && echo "$f"; done)
+echo "== port gate: ${#CHANGED[@]} changed Lean file(s) vs $(git rev-parse --short "$BASE")"
+echo "== task files (schema, priorities, deps, cycles — what tend's post-merge validation checks)"
+python3 scripts/port_gate_check.py tasks || exit 1
+
+echo "== checker self-tests (the seam checker decides rules 2-4; a broken checker is a silent pass)"
+python3 dashboard/tools/test_seamcheck_markers.py || exit 1
+python3 scripts/test_port_gate_unmeasured.py || exit 1
+python3 scripts/test_port_gate_inherited.py || exit 1
+
+echo "== sorry census"
+python3 scripts/sorry_check.py --check || exit 1
+
+echo "== lake build (full)"
+lake build >"$LOG" 2>&1
+if ! grep -q "Build completed successfully" "$LOG"; then
+  echo "GATE FAIL: build not green"; grep -E "^error" "$LOG" | head -20; exit 1
+fi
+echo "   $(tail -1 "$LOG")"
+
+if [[ ${#CHANGED[@]} -eq 0 ]]; then echo "GATE PASS (no changed Lean files)"; exit 0; fi
+
+echo "== rule 1: file-level options"
+python3 scripts/port_gate_check.py global-options "${CHANGED[@]}" || exit 1
+echo "== rule 5: linter warnings in changed files"
+python3 scripts/port_gate_check.py warnings "$LOG" "${CHANGED[@]}" || exit 1
+echo "== rule 5: statements vs port-source"
+# statements: files new to this repository are compared with port-source; files that already existed
+# here (cleaned Foundations / Part 7 modules) are compared with the merge base — their divergence from cft is intended.
+NEWF=(); OLDF=(); for f in "${CHANGED[@]}"; do if git cat-file -e "$BASE:$f" 2>/dev/null; then OLDF+=("$f"); else NEWF+=("$f"); fi; done
+[[ ${#NEWF[@]} -gt 0 ]] && { python3 scripts/port_gate_check.py sigdiff port-source "${NEWF[@]}" || exit 1; }
+[[ ${#OLDF[@]} -gt 0 ]] && { python3 scripts/port_gate_check.py sigdiff "$BASE" "${OLDF[@]}" || exit 1; }
+echo "== rules 2-4: seams (proof terms at .implicit transparency)"
+MODS=(); for f in "${CHANGED[@]}"; do m="${f%.lean}"; MODS+=("${m//\//.}"); done
+# Per-module budget. 1500 s was not enough for the largest modules (CFT.ProfiniteCohomology.Deflation:
+# ~45 min of checking), and a timed-out module used to be reported as 0 seams — a silent pass. The
+# budget is per module and modules run in parallel, so raising it costs wall clock only where needed;
+# `port_gate_check.py seams` now fails on a module it could not measure.
+python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
+  || { echo "GATE FAIL: seamcheck did not run"; tail -5 .lake/port-seams.log; exit 1; }
+python3 scripts/port_gate_check.py seams .lake/port-seams.json "${CHANGED[@]}" || exit 1
+echo "GATE PASS"

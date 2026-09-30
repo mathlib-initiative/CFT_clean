@@ -86,7 +86,13 @@ The only `ℤ`-specific content is the character module `ℚ/ℤ` (`QZMod`) and 
 injectivity, and the `p`-torsion lemmas `pSMul_*`.
 -/
 
-attribute [local instance] Fintype.ofFinite
+-- `Fintype` out of `[Finite]`: the source carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
+-- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
+-- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
+-- the neighbouring modules (the idiom of `CFT/Foundations/Shapiro.lean`).
+private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -107,6 +113,10 @@ noncomputable def constLinearMap [Monoid G] (A : Rep.{u} k G) : A →ₗ[k] (G �
   map_add' a b := by ext; simp
   map_smul' c a := by ext; simp
 
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): a `LinearMap.mk` of the explicit formula `a ↦ fun _ => a`.
+attribute [implicit_reducible] constLinearMap
+
 variable [Group G]
 
 /-- The inclusion of constants `A ↪ Ind_G(A)`, `a ↦ (σ ↦ a)`, as a morphism of
@@ -118,6 +128,10 @@ noncomputable def shiftUpHom (A : Rep.{u} k G) : A ⟶ ind A :=
       intro g a
       ext τ
       simp [constLinearMap])
+
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): `Rep.ofHom` of the named map `constLinearMap A`.
+attribute [implicit_reducible] shiftUpHom
 
 /-- The inclusion of constants sends `a` to the constant function `τ ↦ a`. -/
 @[simp] lemma shiftUpHom_hom_apply (A : Rep.{u} k G) (a : A) (τ : G) :
@@ -133,6 +147,14 @@ noncomputable def shiftUp (A : Rep.{u} k G) : Rep.{u} k G := cokernel (shiftUpHo
 noncomputable def shiftUpIter (A : Rep.{u} k G) : ℕ → Rep.{u} k G
   | 0 => A
   | (p + 1) => shiftUp (shiftUpIter A p)
+
+-- Tagged (task port-foundations-tag-pass-1-1) although it is a *recursive* definition
+-- (TechDebt.md Part I §8 makes that a separate decision, not a default): the four `shiftUpIter_δ_*`
+-- proofs below must see the recursion equation `A_{p+1} = shiftUp A_p` inside the *type* of the
+-- iterated connecting map, which neither `shiftUpIter_succ` nor any other API lemma can supply
+-- (the unfolding happens in an implicit argument, not in the goal). Measured with
+-- `scripts/seamprobe.py … --assume CFT.Foundations.shiftUpIter`: the four go from FAIL to OK.
+attribute [implicit_reducible] shiftUpIter
 
 @[simp] lemma shiftUpIter_zero (A : Rep.{u} k G) : shiftUpIter A 0 = A := rfl
 
@@ -160,6 +182,10 @@ noncomputable def shiftUpMapIso {A B : Rep.{u} k G} (f : A ≅ B) :
     ((indFunctor (k := k) (G := G)).mapIso f) (by
       rw [Functor.mapIso_hom]; exact shiftUpHom_naturality f.hom)
 
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): a `cokernel.mapIso` relabel.
+attribute [implicit_reducible] shiftUpMapIso
+
 end Up
 
 section Down
@@ -174,6 +200,10 @@ noncomputable def normLinearMap [Monoid G] (A : Rep.{u} k G) : (G → A) →ₗ[
   map_add' x y := by simp [Finset.sum_add_distrib]
   map_smul' c x := by simp [Finset.smul_sum]
 
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): a `LinearMap.mk` of the explicit formula `x ↦ ∑ σ, x σ`.
+attribute [implicit_reducible] normLinearMap
+
 variable [Group G]
 
 /-- The norm map `ν : Ind_G(A) → A`, `x ↦ Σ_{σ∈G} x(σ)`, as a morphism of
@@ -186,6 +216,10 @@ noncomputable def normHom (A : Rep.{u} k G) : ind A ⟶ A :=
       intro g x
       simp only [normLinearMap, LinearMap.coe_mk, AddHom.coe_mk, indRep_apply, map_sum]
       exact Fintype.sum_equiv (Equiv.mulLeft g⁻¹) _ _ (fun τ => by simp))
+
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): `Rep.ofHom` of the named map `normLinearMap A`.
+attribute [implicit_reducible] normHom
 
 @[simp] lemma normHom_hom_apply (A : Rep.{u} k G) (x : G → A) :
     (normHom A).hom x = ∑ σ : G, x σ := rfl
@@ -289,6 +323,10 @@ noncomputable def augmentationHom : Rep.leftRegular k G ⟶ Rep.trivial k G k :=
       simp [Representation.ofMulAction_def, Finsupp.linearCombination_mapDomain,
         Function.comp_def])
 
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): `Rep.ofHom` of a composite of two named linear maps.
+attribute [implicit_reducible] augmentationHom
+
 /-- The augmentation ideal `I_G = ker(ε : k[G] → k)` as a `G`-module. The
 blueprint uses `k = ℤ`; we state it over any ring `k` and any monoid `G`.
 -- blueprint.tex foundations:dim-shift (Prop.) -/
@@ -318,6 +356,10 @@ noncomputable def normElementHom [Finite G] :
       rw [map_sum]
       simp only [Representation.ofMulAction_single]
       exact Fintype.sum_equiv (Equiv.mulLeft g⁻¹) _ _ (fun h => by simp))
+
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): `Rep.ofHom` of the explicit map `n ↦ ∑ g, single g n`.
+attribute [implicit_reducible] normElementHom
 
 /-- The norm cokernel `J_G = coker(k →[N_G] k[G])` as a `G`-module (finite `G`).
 The blueprint uses `k = ℤ`; we state it over any ring `k`.
@@ -385,9 +427,17 @@ variable {k G : Type*} [Semiring k] [One G]
 noncomputable def restrictNeOne : MonoidAlgebra k G →ₗ[k] ((({1}ᶜ : Set G)) →₀ k) :=
   Finsupp.lsubtypeDomain _ ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap
 
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): a composite of two Mathlib linear maps.
+attribute [implicit_reducible] restrictNeOne
+
 /-- Extension by zero at `1` of a coefficient family on `G ∖ {1}`. -/
 noncomputable def extendNeOne : ((({1}ᶜ : Set G)) →₀ k) →ₗ[k] MonoidAlgebra k G :=
   (MonoidAlgebra.coeffLinearEquiv k).symm.toLinearMap ∘ₗ Finsupp.lmapDomain k k Subtype.val
+
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): a composite of two Mathlib linear maps.
+attribute [implicit_reducible] extendNeOne
 
 @[simp] lemma restrictNeOne_extendNeOne (c : ({1}ᶜ : Set G) →₀ k) :
     restrictNeOne (extendNeOne c) = c := by
@@ -484,6 +534,10 @@ noncomputable def augmentationIdealEquiv :
 noncomputable def augmentationIdealBasis :
     Module.Basis ({1}ᶜ : Set G) k (augmentationIdeal k G).V :=
   Finsupp.basisSingleOne.map augmentationIdealEquiv.symm
+
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): `Basis.map` of `Finsupp.basisSingleOne`.
+attribute [implicit_reducible] augmentationIdealBasis
 
 lemma augmentationIdealIncl_augmentationIdealBasis (i : ({1}ᶜ : Set G)) :
     augmentationIdealIncl (augmentationIdealBasis (k := k) i)
@@ -605,6 +659,11 @@ realised as the cokernel sequence of the inclusion of constants (`shiftUp A` is
 -- blueprint.tex foundations:dim-shift (Prop.) -/
 noncomputable def shiftUpShortComplex (A : Rep.{u} k G) : ShortComplex (Rep.{u} k G) :=
   ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)
+
+-- Transparent wrapper (PORT_STANDARD.md §5): a `ShortComplex.mk` of two already-defined maps,
+-- with no data of its own. Tagging it lets consumers see `X₁`/`X₂`/`X₃`/`f`/`g` at `.implicit`
+-- transparency instead of unfolding the definition in a proof (task port-foundations-tag-pass-1).
+attribute [implicit_reducible] shiftUpShortComplex
 
 /-- The sequence `0 → A → Ind_G(A) → A₁ → 0` is short exact: exactness is the
 cokernel-sequence exactness, `mono_f` is `mono_shiftUpHom`, and `epi_g` is the
@@ -903,6 +962,10 @@ variable {k G : Type u} [Ring k] [Group G] [Finite G]
 -- blueprint.tex foundations:dim-shift (Prop.) -/
 noncomputable def shiftDownShortComplex (A : Rep k G) : ShortComplex (Rep k G) :=
   ShortComplex.mk (kernel.ι (normHom A)) (normHom A) (kernel.condition _)
+
+-- Transparent wrapper (PORT_STANDARD.md §5): a `ShortComplex.mk` of two already-defined maps,
+-- with no data of its own (task port-foundations-tag-pass-1).
+attribute [implicit_reducible] shiftDownShortComplex
 
 /-- The defining sequence `0 → A₋₁ → Ind_G(A) → A → 0` is short exact (finite
 `G`): `A₋₁ = ker(ν)` and the norm map `ν : Ind_G(A) → A` is an epimorphism.
@@ -1631,14 +1694,21 @@ noncomputable abbrev preShortComplex (X : ShortComplex (Rep k G)) (V : Rep k G) 
   ShortComplex.mk ((pre X.g).app V) ((pre X.f).app V) (by
     rw [← NatTrans.comp_app, ← pre_map, X.zero, pre_zero, NatTrans.app_zero])
 
+/-- The `(pre _).app V` spelling of the reversed complex **is** `ihomShortComplex X V`: the
+intended unfolding point of `ihomShortComplex` (whose `f`/`g` are `ihomPrecomp _ V`, i.e.
+`(pre _).app V` by definition), so that the consumers below never unfold either definition
+inside a proof. -/
+lemma preShortComplex_eq_ihomShortComplex (X : ShortComplex (Rep k G)) (V : Rep k G) :
+    preShortComplex X V = ihomShortComplex X V := rfl
+
 /-- `Hom(-, V)` of a short exact sequence whose first map has a `k`-linear
 retraction is short exact. -/
 theorem preShortComplex_shortExact_of_retraction {X : ShortComplex (Rep k G)}
     (hX : X.ShortExact) (V : Rep k G) (r : X.X₂ →ₗ[k] X.X₁)
     (hr : r ∘ₗ X.f.hom.toLinearMap = LinearMap.id) :
-    (preShortComplex X V).ShortExact :=
-  ShortComplex.shortExact_of_iso (ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _))
-    (ihomShortComplex_shortExact hX V r hr)
+    (preShortComplex X V).ShortExact := by
+  rw [preShortComplex_eq_ihomShortComplex]
+  exact ihomShortComplex_shortExact hX V r hr
 
 /-- `Hom(-, V)` of a short exact sequence whose second map has a `k`-linear
 section is short exact. -/
@@ -1752,6 +1822,17 @@ lemma ihomIndLeftIso_normHom_compat (B V : Rep k G) :
     Representation.IntertwiningMap.toLinearMap_apply,
     shiftUpHom_hom_apply ((Rep.ihom B).obj V) φ τ]
 
+-- Declared defeq seam (PORT_STANDARD.md rule 2; annotation
+-- key `CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::
+-- ihomIndLeftIso_shiftUpHom_compat`).
+-- The load-bearing set is `{ihomIndLeftIso, Rep.ihom, CategoryTheory.ihom, Rep.mkIso,
+-- LinearEquiv.ofLinearMap, LinearMap.single, Representation.Equiv.mk,
+-- LinearMap.intertwiningMap_of_isIntertwiningMap}` and is minimal: the `Hom(ind B, V)` end of
+-- `(pre (shiftUpHom B)).app V` is spelled with Mathlib's `CategoryTheory.ihom`, the iso's with
+-- `Rep.ihom`, and neither is `implicit_reducible` upstream (the file's two
+-- `attribute [local implicit_reducible]` lines do not survive into a stored proof term).
+-- Tagging our `ihomIndLeftIso` alone does not remove it -- measured, see
+-- dashboard/definitions/CFT.Foundations.ihomIndLeftIso.json.
 /-- Under `ihomIndLeftIso B V`, the dual `Hom(shiftUpHom B, V)` of the inclusion of
 constants is the norm map of `Hom(B, V)`.
 -- blueprint.tex foundations:dim-shift (Prop., dual clause, tex line 695) -/
@@ -1769,6 +1850,13 @@ lemma ihomIndLeftIso_shiftUpHom_compat (B V : Rep k G) :
   simp only [ihomIndLeftIso_hom_hom_apply, LinearMap.comp_apply]
   rw [← map_sum]
   congr 1
+  -- The seam marker (see the comment above the docstring) sits on this closing step rather than
+  -- on the declaration: the option is declarative -- the proof elaborates with or without it, the
+  -- defeq dependence lives in the *stored proof term* -- while at declaration level (or on the
+  -- opening `rw [Iso.inv_comp_eq]`) it re-routes the `Semiring k` instance of the goal
+  -- (`Ring.toSemiring` vs `CommSemiring.toSemiring`), after which `rw [normHom_hom_apply]` no
+  -- longer matches syntactically.
+  set_option backward.isDefEq.respectTransparency false in
   exact (Finset.univ_sum_single (fun _ : G => b)).symm
 
 /-- **Dual base lemma** `shiftUp Hom(B, V) ≅ Hom(shiftDown B, V)` (finite `G`), the
@@ -1787,6 +1875,10 @@ noncomputable def shiftUpBaseIhomIso (B V : Rep k G) :
         rw [Iso.refl_hom, Category.id_comp, Iso.symm_hom, Iso.comp_inv_eq]
         exact (ihomIndLeftIso_normHom_compat B V).symm) ≪≫
     (ihomShiftDownCokernelIso B V).symm
+
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): a `cokernel.mapIso` relabel composed with a named iso.
+attribute [implicit_reducible] shiftUpBaseIhomIso
 
 /-- `shiftUpBaseIhomIso` on the cokernel projection: the projection of
 `shiftUpHom Hom(B, V)` goes to `Hom(kernel.ι ν, V)` through `ihomIndLeftIso`. -/
@@ -1844,6 +1936,10 @@ noncomputable def shiftDownBaseIhomIso (B V : Rep k G) :
         rw [Iso.refl_hom, Category.comp_id, Iso.symm_hom]
         exact (ihomIndLeftIso_shiftUpHom_compat B V).symm) ≪≫
     (ihomShiftUpKernelIso B V).symm
+
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): a `kernel.mapIso` relabel composed with a named iso.
+attribute [implicit_reducible] shiftDownBaseIhomIso
 
 /-- **Compatibility of `shiftDownBaseIhomIso` with the kernel inclusion**: through
 `ihomIndLeftIso`, the inclusion `kernel.ι (normHom Hom(B, V))` is the dual
@@ -1906,6 +2002,10 @@ noncomputable def leftRegularDualEquiv :
     (Finsupp.linearEquivFunOnFinite k k G) ≪≫ₗ
     (LinearEquiv.piCongrRight (fun _ : G => (LinearMap.ringLmapEquivSelf k k k).symm)) ≪≫ₗ
     (Finsupp.lsum k) ≪≫ₗ (MonoidAlgebra.coeffLinearEquiv k).dualMap
+
+-- Transparent wrapper (PORT_STANDARD.md §5), tagged so consumers need not unfold it in a proof
+-- (task port-foundations-tag-pass-1-1): a composite of Mathlib linear equivalences.
+attribute [implicit_reducible] leftRegularDualEquiv
 
 /-- The regular pairing: `⟨v, w⟩ = Σ_h w(h) · v(h)`. -/
 @[simp] lemma leftRegularDualEquiv_apply (v w : MonoidAlgebra k G) :

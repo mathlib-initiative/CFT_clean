@@ -1,0 +1,1045 @@
+[
+ {
+  "removed": "tateCohomologyFunctor",
+  "files": 58,
+  "sites": 343,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "infTransEquiv",
+  "files": 35,
+  "sites": 435,
+  "replacement": "QuotientGroup.quotientQuotientEquivQuotient",
+  "techdebt": "`QuotientGroup.quotientQuotientEquivQuotient`"
+ },
+ {
+  "removed": "map_hom_congr",
+  "files": 32,
+  "sites": 84,
+  "replacement": "groupCohomology.map_congr",
+  "techdebt": "TechDebt.md Part III §C8 (commit 36717c2c8: the `*_hom_congr` re-proofs of Mathlib's `map_congr` were retired; the binder-order trap there: `{φ ψ}` are implicit and come before `hfg`). Filled in by task port-classformations-l01-1."
+ },
+ {
+  "removed": "tateCohomology",
+  "files": 30,
+  "sites": 120,
+  "replacement": "tateCohomology",
+  "techdebt": "TechDebt.md Part III §C4 alias table (line ~2115): `tateCohomology`, `tateCohomologyFunctor` shadowed Mathlib names - deletion alone repointed every bare use; only fully qualified `CFT.Foundations.tateCohomology` sites need rewriting to the bare Mathlib name."
+ },
+ {
+  "removed": "groupHomology_map_hom_congr",
+  "files": 15,
+  "sites": 31,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "cohomology",
+  "files": 11,
+  "sites": 156,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "resFunctor_map_shortExact",
+  "files": 10,
+  "sites": 32,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact",
+  "files": 7,
+  "sites": 104,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "H0Iso",
+  "files": 5,
+  "sites": 18,
+  "replacement": "groupCohomology.*",
+  "techdebt": "`groupCohomology.*`"
+ },
+ {
+  "removed": "freeBasis",
+  "files": 4,
+  "sites": 74,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "H1IsoOfIsTrivial",
+  "files": 4,
+  "sites": 9,
+  "replacement": "groupCohomology.*",
+  "techdebt": "`groupCohomology.*`"
+ },
+ {
+  "removed": "shortExact_map_resFunctor",
+  "files": 4,
+  "sites": 16,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeDualIso",
+  "files": 3,
+  "sites": 17,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeDualTranspose",
+  "files": 3,
+  "sites": 17,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeTensorHomDualityEquiv",
+  "files": 3,
+  "sites": 23,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeTensorHomDualityIso",
+  "files": 3,
+  "sites": 10,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "kLinearDualFunctor_map_freeDualTranspose",
+  "files": 3,
+  "sites": 6,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "modelCarrierEquiv",
+  "files": 3,
+  "sites": 23,
+  "replacement": "Shrink.{0}, Shrink.mulEquiv, Shrink.linearEquiv",
+  "techdebt": "`Shrink.{0}`, `Shrink.mulEquiv`, `Shrink.linearEquiv`"
+ },
+ {
+  "removed": "ModelGroup",
+  "files": 3,
+  "sites": 17,
+  "replacement": "Shrink.{0}, Shrink.mulEquiv, Shrink.linearEquiv",
+  "techdebt": "`Shrink.{0}`, `Shrink.mulEquiv`, `Shrink.linearEquiv`"
+ },
+ {
+  "removed": "modelMulEquiv",
+  "files": 3,
+  "sites": 11,
+  "replacement": "Shrink.{0}, Shrink.mulEquiv, Shrink.linearEquiv",
+  "techdebt": "`Shrink.{0}`, `Shrink.mulEquiv`, `Shrink.linearEquiv`"
+ },
+ {
+  "removed": "resBarDualComparison",
+  "files": 3,
+  "sites": 9,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "resBarToBar",
+  "files": 3,
+  "sites": 6,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "resBarToBarComponent",
+  "files": 3,
+  "sites": 10,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "resBarToBar_f",
+  "files": 3,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "toDual_freeBasis_single",
+  "files": 3,
+  "sites": 8,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "barCmpLiftNeg",
+  "files": 2,
+  "sites": 8,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "coindHomDuality_eq_tensorIndTransport",
+  "files": 2,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "coindHomDualityLeaf",
+  "files": 2,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "coinvariantsTensor_map_mk_tmul",
+  "files": 2,
+  "sites": 4,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "coinvariantsTensorResProjectiveResolutionIso_inv_f",
+  "files": 2,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "dualHomChainsXIso_hom_eq_freeTensorHomDuality",
+  "files": 2,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeBasis_apply",
+  "files": 2,
+  "sites": 9,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeDualIso_hom_hom_apply",
+  "files": 2,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeDualIso_inv_hom_apply",
+  "files": 2,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual",
+  "files": 2,
+  "sites": 6,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeTensorHomDuality_naturality",
+  "files": 2,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "homologyMap_map_resolutionToBar_eq",
+  "files": 2,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "kLinearDualFunctor_map_op_comp",
+  "files": 2,
+  "sites": 6,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "kLinearDualFunctor_map_op_injective_of_iso",
+  "files": 2,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "kLinearDualFunctor_map_resBarToBarComponent",
+  "files": 2,
+  "sites": 4,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "tensorIndTransport",
+  "files": 2,
+  "sites": 4,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "barCmpLiftNeg_comm",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "barCmpLiftNegOp",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "card_modEq_card_fixedPoints",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "chainComplex_d_negSucc'",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "chainComplex_d_ofNat'",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "chainComplex_d_seam'",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "chainComplex_X_negSucc'",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "chainComplex_X_ofNat'",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "cochainComplex",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "cohomology_def",
+  "files": 1,
+  "sites": 1,
+  "replacement": "cohomology A n = (cochainComplex A).homology n := rfl",
+  "techdebt": "`cohomology A n = (cochainComplex A).homology n := rfl`"
+ },
+ {
+  "removed": "coinvariantsTensorFreeLEquiv_freeTensorHomDualityEquiv_symm",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "coinvariantsTensorFreeLEquiv_mk_tmul_single",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "coinvariantsTensorFreeLEquiv_symm_single",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "coinvariantsTensorMapEval",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "completeCoseam_eq_curry'",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "crossConnectCochainMap_f_negSucc",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "curry'_comp_pre_app",
+  "files": 1,
+  "sites": 4,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "d_add",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "dd_complex",
+  "files": 1,
+  "sites": 8,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "d_sub",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "dualHomChainsXEquiv_apply_eq",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "eq_iff_ratios_eq",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "exists_cochain_lift",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "exists_cochain_preimage_of_exact",
+  "files": 1,
+  "sites": 7,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "finite_of_fg_of_nsmul_eq_zero",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "finite_tateComplex_X",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeDualHomEquiv",
+  "files": 1,
+  "sites": 1,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeDualIso_hom_comp_dual_isoStandardComplex_inv_f",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeDualTranspose_comp",
+  "files": 1,
+  "sites": 1,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeDualTranspose_hom_apply",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeDualTranspose_id",
+  "files": 1,
+  "sites": 1,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeDualTranspose_kLinearDualFunctor_map",
+  "files": 1,
+  "sites": 4,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeLiftLEquiv_symm_single_apply",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "freeTensorHomDualityIso_hom_apply",
+  "files": 1,
+  "sites": 1,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "H1Iso",
+  "files": 1,
+  "sites": 1,
+  "replacement": "groupCohomology.*",
+  "techdebt": "`groupCohomology.*`"
+ },
+ {
+  "removed": "H2Iso",
+  "files": 1,
+  "sites": 1,
+  "replacement": "groupCohomology.*",
+  "techdebt": "`groupCohomology.*`"
+ },
+ {
+  "removed": "homologyMap_mapHomologicalComplex_eq_of_lifts",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "ihomCurryIso_hom_apply",
+  "files": 1,
+  "sites": 2,
+  "replacement": "ihomCurryIso, ihomIndIso, curry_hom_apply",
+  "techdebt": "ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
+ },
+ {
+  "removed": "ihomCurryIso_precomp_apply",
+  "files": 1,
+  "sites": 2,
+  "replacement": "ihomCurryIso, ihomIndIso, curry_hom_apply",
+  "techdebt": "ℤ-only element lemmas for Mathlib's `ihomCurryIso`, used only in `ihomIndIso`'s proofs. `curry_hom_a"
+ },
+ {
+  "removed": "ihomIndIso",
+  "files": 1,
+  "sites": 12,
+  "replacement": "ihomIndLeftIso B V",
+  "techdebt": "`ihomIndLeftIso B V` (Induced, unchanged)"
+ },
+ {
+  "removed": "ihomIndIso_eq_ihomIndLeftIso",
+  "files": 1,
+  "sites": 2,
+  "replacement": "shiftDownBaseIhomIso_kernelι_compat",
+  "techdebt": "the restated `shiftDownBaseIhomIso_kernelι_compat`"
+ },
+ {
+  "removed": "ihomIndIso_hom_eq",
+  "files": 1,
+  "sites": 2,
+  "replacement": "ihomIndIso",
+  "techdebt": "Unfolding lemma of the deleted `ihomIndIso` composite."
+ },
+ {
+  "removed": "ihomIndIso_normHom_compat",
+  "files": 1,
+  "sites": 2,
+  "replacement": "ihomIndLeftIso_normHom_compat B V",
+  "techdebt": "`ihomIndLeftIso_normHom_compat B V`"
+ },
+ {
+  "removed": "ihomIndIso_shiftUpHom_compat",
+  "files": 1,
+  "sites": 2,
+  "replacement": "ihomIndLeftIso_shiftUpHom_compat B V",
+  "techdebt": "`ihomIndLeftIso_shiftUpHom_compat B V`"
+ },
+ {
+  "removed": "ihomTensorIso",
+  "files": 1,
+  "sites": 5,
+  "replacement": "(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z, ihomIndIso",
+  "techdebt": "`(internalHom.flip.obj Z).mapIso (β_ X Y).symm.op ≪≫ MonoidalClosed.ihomCurryIso Y X Z`, a composite"
+ },
+ {
+  "removed": "infResH1",
+  "files": 1,
+  "sites": 6,
+  "replacement": "groupCohomology.H1InfRes",
+  "techdebt": "TechDebt.md §C4 table: `infResH1{,_exact,_mono}` → `groupCohomology.H1InfRes*` (round-2 alias sweep, 2026-08-18)"
+ },
+ {
+  "removed": "infResH1_exact",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "infResH1_mono",
+  "files": 1,
+  "sites": 5,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "instTorsionFreeAugmentationIdealV",
+  "files": 1,
+  "sites": 1,
+  "replacement": "Module.IsTorsionFree k (augmentationIdeal k G).V, Free, inferInstance, [CommRing k] [IsDomain k], toIntModule, letI := (augmentationIdeal ℤ G).hV2",
+  "techdebt": "Mathlib derives `Module.IsTorsionFree k (augmentationIdeal k G).V` over any domain from the new `Fre"
+ },
+ {
+  "removed": "isIso_groupCohomology_map_of_mulEquiv",
+  "files": 1,
+  "sites": 1,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "isoStandardComplex_inv_f",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "kLinearDualFunctor_map_eq_pre_app",
+  "files": 1,
+  "sites": 4,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "kLinearDualFunctor_map_op_injective",
+  "files": 1,
+  "sites": 4,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "kLinearDualMapLinear",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "mk_coe_mul_rep",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "preservesFiniteColimits_resFunctor",
+  "files": 1,
+  "sites": 1,
+  "replacement": "Rep.instPreservesColimitsResFunctor",
+  "techdebt": "Mathlib `Rep.instPreservesColimitsResFunctor`"
+ },
+ {
+  "removed": "preservesFiniteLimits_resFunctor",
+  "files": 1,
+  "sites": 1,
+  "replacement": "Rep.instPreservesLimitsResFunctor, PreservesLimits.preservesFiniteLimits",
+  "techdebt": "Mathlib `Rep.instPreservesLimitsResFunctor` (finite limits via `PreservesLimits.preservesFiniteLimit"
+ },
+ {
+  "removed": "quotient_liftOn_eq_out",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "resBarDualComparison_comm",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "resBarToBarComponent_comm",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "res_curry'",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "resFreeIso_inv_single",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "res_kLinearDualFunctor_map",
+  "files": 1,
+  "sites": 1,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "res_kLinearDualFunctor_obj",
+  "files": 1,
+  "sites": 1,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "tensorIndChain_mk_tmul_single",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "tensorZDualAugmentationIdeal_iso",
+  "files": 1,
+  "sites": 1,
+  "replacement": "tensorDualAugmentationIdealIso",
+  "techdebt": "`tensorDualAugmentationIdealIso`"
+ },
+ {
+  "removed": "tensorZDualNormQuotient_iso",
+  "files": 1,
+  "sites": 1,
+  "replacement": "tensorDualNormQuotientIso",
+  "techdebt": "`tensorDualNormQuotientIso`"
+ },
+ {
+  "removed": "toDual_comp_freeLiftLEquiv_symm_single",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "toDual_comp_resFreeIso_inv",
+  "files": 1,
+  "sites": 2,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "toDual_freeDualTranspose_hom_apply",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "toDual_symm_apply",
+  "files": 1,
+  "sites": 4,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "toDual_toDualEquiv_symm_apply",
+  "files": 1,
+  "sites": 3,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "ZDual",
+  "files": 1,
+  "sites": 8,
+  "replacement": "pre",
+  "techdebt": "A second name for one spelling of the dual (Part I §1.16). Statements spell the object out, or go th"
+ },
+ {
+  "removed": "zdualAugmentationHom_eq_normElementHom",
+  "files": 1,
+  "sites": 2,
+  "replacement": "dual_augmentationHom_eq_normElementHom, pre_augmentationHom_comp_dualLeftRegularIso_hom",
+  "techdebt": "`dual_augmentationHom_eq_normElementHom` (+ square form `pre_augmentationHom_comp_dualLeftRegularIso"
+ },
+ {
+  "removed": "zdualAugmentationIdeal_iso",
+  "files": 1,
+  "sites": 1,
+  "replacement": "dualAugmentationIdealIso, pre_kernelι_comp_dualAugmentationIdealIso_hom",
+  "techdebt": "`dualAugmentationIdealIso` (+ `pre_kernelι_comp_dualAugmentationIdealIso_hom`)"
+ },
+ {
+  "removed": "zdualAugmentation_shortExact",
+  "files": 1,
+  "sites": 2,
+  "replacement": "kLinearDual_augmentation_shortExact, V = k, pre_augmentation_shortExact, V",
+  "techdebt": "`kLinearDual_augmentation_shortExact` (`V = k`) / `pre_augmentation_shortExact` (any `V`)"
+ },
+ {
+  "removed": "zdualAugmentation_shortExact_generic",
+  "files": 1,
+  "sites": 2,
+  "replacement": "kLinearDual_augmentation_shortExact",
+  "techdebt": "`kLinearDual_augmentation_shortExact`"
+ },
+ {
+  "removed": "zdualLeftRegular_iso",
+  "files": 1,
+  "sites": 33,
+  "replacement": "dualLeftRegularIso",
+  "techdebt": "`dualLeftRegularIso`"
+ },
+ {
+  "removed": "zdualLeftRegular_iso_hom_apply",
+  "files": 1,
+  "sites": 5,
+  "replacement": "dualLeftRegularIso_hom_apply_coeff",
+  "techdebt": "`dualLeftRegularIso_hom_apply_coeff`"
+ },
+ {
+  "removed": "zdualLeftRegular_iso_hom_augmentation",
+  "files": 1,
+  "sites": 2,
+  "replacement": "dualLeftRegularIso_hom_augmentation",
+  "techdebt": "`dualLeftRegularIso_hom_augmentation`"
+ },
+ {
+  "removed": "zdualLeftRegular_iso_inv_hom_apply",
+  "files": 1,
+  "sites": 2,
+  "replacement": "dualLeftRegularIso_inv_hom_apply, leftRegularDualEquiv_apply",
+  "techdebt": "`dualLeftRegularIso_inv_hom_apply` + `leftRegularDualEquiv_apply`"
+ },
+ {
+  "removed": "zdualNormElementHom_eq_augmentationHom",
+  "files": 1,
+  "sites": 2,
+  "replacement": "dual_normElementHom_eq_augmentationHom, pre_normElementHom_comp_dualUnitIso_hom",
+  "techdebt": "`dual_normElementHom_eq_augmentationHom` (+ `pre_normElementHom_comp_dualUnitIso_hom`)"
+ },
+ {
+  "removed": "zdualNormQuotient_iso",
+  "files": 1,
+  "sites": 1,
+  "replacement": "dualNormQuotientIso, dualNormQuotientIso_hom_comp_kernelι",
+  "techdebt": "`dualNormQuotientIso` (+ `dualNormQuotientIso_hom_comp_kernelι`)"
+ },
+ {
+  "removed": "zdualNorm_shortExact",
+  "files": 1,
+  "sites": 2,
+  "replacement": "kLinearDual_norm_shortExact, pre_norm_shortExact",
+  "techdebt": "`kLinearDual_norm_shortExact` / `pre_norm_shortExact`"
+ },
+ {
+  "removed": "zdualNorm_shortExact_aux",
+  "files": 1,
+  "sites": 2,
+  "replacement": "kLinearDual_norm_shortExact",
+  "techdebt": "`kLinearDual_norm_shortExact`"
+ },
+ {
+  "removed": "zdual_shortExact_of_forgetSplitting",
+  "files": 1,
+  "sites": 3,
+  "replacement": "kLinearDual_shortExact_of_forgetSplitting",
+  "techdebt": "`kLinearDual_shortExact_of_forgetSplitting`"
+ },
+ {
+  "removed": "zdualTensorIhom_iso",
+  "files": 1,
+  "sites": 3,
+  "replacement": "ihomTrivialTensorFiniteFree_iso",
+  "techdebt": "`ihomTrivialTensorFiniteFree_iso`"
+ },
+ {
+  "removed": "zdualTensorIhom_iso_hom_hom_toLinearMap",
+  "files": 1,
+  "sites": 2,
+  "replacement": "ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap",
+  "techdebt": "`ihomTrivialTensorFiniteFree_iso_hom_hom_toLinearMap`"
+ },
+ {
+  "removed": "zdualUnit_iso",
+  "files": 1,
+  "sites": 15,
+  "replacement": "dualUnitIso, dualUnitIso_hom_hom_apply",
+  "techdebt": "`dualUnitIso` (+ `dualUnitIso_hom_hom_apply`)"
+ },
+ {
+  "removed": "baked",
+  "files": 0,
+  "sites": 0,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "curry'_",
+  "files": 0,
+  "sites": 0,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "free_",
+  "files": 0,
+  "sites": 0,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "les_exact_at_X",
+  "files": 0,
+  "sites": 0,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "resBarToBar_comp_",
+  "files": 0,
+  "sites": 0,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "resBarToBarComponent_zero_comp_",
+  "files": 0,
+  "sites": 0,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "resolutionToBar_comp_",
+  "files": 0,
+  "sites": 0,
+  "replacement": "",
+  "techdebt": ""
+ },
+ {
+  "removed": "fixedRep",
+  "files": 3,
+  "sites": 18,
+  "replacement": "Rep.quotientToInvariants",
+  "techdebt": "TechDebt.md Part III §C4 table (alias sweep 2026-08-18, commit 79319596f `Delete every literal Mathlib duplication; use the upstream names`: `fixedRep` -> `Rep.quotientToInvariants`, 433 sites); retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term. Entry added independently by tasks port-profinitecohomology-l01-3 (HomologyMackeyDeflationBase), port-profinitecohomology-l01-5 and port-classformations-l01-1 (AxiomsSubstrate, DeflationChainsTerm); counts are the union."
+ },
+ {
+  "removed": "CFT.Foundations.cohomology",
+  "files": 1,
+  "sites": 4,
+  "replacement": "groupCohomology",
+  "techdebt": "`groupCohomology` — CFT_clean main commit fefdf4ea5 \"Delete the cochainComplex/cohomology aliases, use Mathlib directly\" (see also the `cohomology_def` row: `cohomology A n = (cochainComplex A).homology n := rfl`). Fully-qualified spelling, because the map's word-boundary substitution does not fire after a dot."
+ },
+ {
+  "removed": "les_δ",
+  "files": 1,
+  "sites": 1,
+  "replacement": "groupCohomology.δ",
+  "techdebt": "TechDebt.md §C4 table: `les_δ` → `groupCohomology.δ` (235 sites); thin re-export deleted by the 2026-08-18 alias sweep (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\")."
+ },
+ {
+  "removed": "AddMonoid.IsTorsion",
+  "files": 1,
+  "sites": 1,
+  "replacement": "IsAddTorsion",
+  "techdebt": "Mathlib deprecation, not a CFT retirement: `@[deprecated (since := \"2026-07-01\")] alias AddMonoid.IsTorsion := IsAddTorsion` (Mathlib/GroupTheory/Torsion.lean:60) — the alias is the same constant, and the deprecated spelling would emit a linter warning, which PORT_STANDARD rule 5 forbids (TechDebt.md Part I §12)."
+ },
+ {
+  "removed": "(continuousCohomology k H n).obj",
+  "files": 1,
+  "sites": 2,
+  "replacement": "continuousCohomology n",
+  "techdebt": "cft's own functor `_root_.continuousCohomology (R G) (n) : Action (TopModuleCat R) G ⥤ TopModuleCat R` (port-source `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean`) is retired here in favour of upstream Mathlib's value-level abbrev `continuousCohomology (n : ℕ) (A : TopRep k G) : TopModuleCat k` (`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`, moved upstream by #41144 - TechDebt.md Part I §B 'a missing import file may be a move'; §C12 notes Mathlib keeps `continuousCohomology` as an `abbrev`). This repository's already-ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already speak the Mathlib spelling, so `(continuousCohomology k H n).obj X` becomes `continuousCohomology n X` with no other change to the statement. Added by task port-triviality-l01-1."
+ },
+ {
+  "removed": "Foundations.infResH1",
+  "files": 1,
+  "sites": 1,
+  "replacement": "groupCohomology.H1InfRes",
+  "techdebt": "TechDebt.md §C4 (`infResH1` → `groupCohomology.H1InfRes`) + §7.9: partially qualified references (`Foundations.X`) resolve through the `CFT.` prefix and need their own map key. Added by task port-classformations-l01-2 for CFT/ClassFormations/RelativeInflation.lean."
+ },
+ {
+  "removed": "Foundations.tateCohomology",
+  "files": 1,
+  "sites": 4,
+  "replacement": "tateCohomology",
+  "techdebt": "TechDebt.md §C4 table: `tateCohomology`, `tateCohomologyFunctor` were shadowed Mathlib names — deletion alone repointed every *bare* use, leaving only qualified sites (`Foundations.tateCohomology`), which map to Mathlib's root `tateCohomology` (§7.9, §C4 finding 2). Added by task port-classformations-l01-2."
+ },
+ {
+  "removed": "cochainsMap_hom_congr",
+  "files": 1,
+  "sites": 4,
+  "replacement": "groupCohomology.cochainsMap_congr",
+  "techdebt": "TechDebt.md §C8 (\"Retiring the `*_hom_congr` re-proofs of Mathlib's `map_congr`\", commit 36717c2c8): `cochainsMap_hom_congr` in `CFT/ProfiniteCohomology/ContinuousCochain.lean` was a verbatim re-proof of Mathlib's `groupCohomology.cochainsMap_congr` (same statement, `{φ ψ}` implicit there); it was deleted and its three call sites repointed. Pure rename; the only care needed is the binder order noted in §C8 (name `f`/`g` as well when passing `φ`/`ψ`)."
+ },
+ {
+  "removed": "tateδ",
+  "files": 2,
+  "sites": 8,
+  "replacement": "TateCohomology.δ",
+  "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18): `tateδ` → `TateCohomology.δ`, 109 code + 102 doc sites; CFT_clean no longer defines the alias."
+ },
+ {
+  "removed": "CFT.Foundations.tateCohomologyFunctor",
+  "files": 2,
+  "sites": 3,
+  "replacement": "tateCohomologyFunctor",
+  "techdebt": "TechDebt.md Part III §C4: `tateCohomology`/`tateCohomologyFunctor` shadowed identical Mathlib names (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140) — deleting the CFT aliases repointed every bare use, and the few fully qualified sites simply lose the `CFT.Foundations.` prefix."
+ },
+ {
+  "removed": "CFT.Foundations.tateCohomology",
+  "files": 1,
+  "sites": 4,
+  "replacement": "tateCohomology",
+  "techdebt": "TechDebt.md Part III §C4 alias table: `tateCohomology` shadowed Mathlib's identical name (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140); deleting the CFT alias repointed every *bare* use, and the fully qualified sites simply lose the `CFT.Foundations.` prefix. The existing `Foundations.tateCohomology` row cannot cover them: sigdiff's rewrite has a `(?<![\\w.])` lookbehind, so it never matches inside `CFT.Foundations.tateCohomology` — exactly the sibling situation of the `CFT.Foundations.tateCohomologyFunctor` row above. Added by task port-triviality-l02-1 for the 4 statement sites in CFT/Triviality/PElementary.lean."
+ }
+]

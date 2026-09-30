@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coeffNorm",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in `CFT/ProfiniteCohomology/Deflation.lean` (`Rep.ofHom { toLinearMap := Coinvariants.lift _ (normToInvariants A U) _, isIntertwining' := _ }`): the only datum is the `Coinvariants.lift` of the already-tagged `normToInvariants`, the second field is a proof.",
+   "outcome": "Tagged together with `normToInvariants`; `lake build CFT.ProfiniteCohomology.HomologyMackeyDeflationBase` green, `deflationHomology_H0Iso_base` now needs no `CFT.*` definition. Tag verified and then REVERTED for the same reason as `truncHomTerm`: Deflation.lean is not rule-1 clean. Seam declared + annotated at the consumer meanwhile (`CFT.ProfiniteCohomology.HomologyMackeyDeflationBase::backward.isDefEq.respectTransparency=false::deflationHomology_H0Iso_base`).",
+   "evidence": "Same run as the `normToInvariants` record: .lake/audit.json (before) vs .lake/fix.json (after). The consumer-side alternative via the existing `@[simp] coeffNorm_hom_apply_mk` is impossible here because the folded statement `deflationHomology_as_map` is only type-correct at default transparency (error quoted in the `normToInvariants` record)."
+  },
+  {
+   "fix": "`@[implicit_reducible]` landed on the def in `CFT/ProfiniteCohomology/Deflation.lean` (task port-profinitecohomology-contcochain-api-2-1), with the rule-1 cleanup of that file.",
+   "outcome": "`lake build` full green (3550 jobs); `deflationHomology_H0Iso_base` closes with a plain `rfl` (no transparency flag) and its residual seam needs no `CFT.*` definition.",
+   "evidence": "`.lake/seams.json` of task port-profinitecohomology-contcochain-api-2-1."
+  }
+ ],
+ "reason": "Transparent wrapper (`Rep.ofHom` of a `Coinvariants.lift`); its value API (`coeffNorm_hom_apply_mk`) exists but cannot be reached from the consumer whose goal is not type-correct at `implicit` transparency, so the tag is the fix. Verdict `tagged`: the tag is in the defining module and the full build is green.",
+ "task": "port-profinitecohomology-contcochain-api-2-1",
+ "date": "2026-09-30"
+}

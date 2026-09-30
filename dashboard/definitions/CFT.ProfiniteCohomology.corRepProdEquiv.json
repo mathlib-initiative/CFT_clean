@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corRepProdEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] corRepProdEquiv` at the definition site (CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean), applied post hoc rather than as an `@[…]` prefix so the declaration header stays byte-identical to `port-source` for the rule-5 signature check",
+   "outcome": "accepted; the seams that needed it are gone",
+   "evidence": "lake build CFT.ProfiniteCohomology.TateCohomologyZeroCoind (and the full lake build) green; dashboard/tools/seamcheck.py (.lake/s3.json) no longer lists this definition in any `needs` set of the module's failures"
+  }
+ ],
+ "reason": "Transparent wrapper: a bundled `Equiv` structure literal (`toFun`/`invFun` are `(h,q) ↦ h * corRep q` and its inverse); the proofs carry no data.",
+ "task": "port-profinitecohomology-l01-6",
+ "date": "2026-09-29"
+}

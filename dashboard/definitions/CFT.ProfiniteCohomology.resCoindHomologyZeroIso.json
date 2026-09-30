@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.resCoindHomologyZeroIso",
+ "verdict": "tagged",
+ "wrapper": "`(HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso (resCoindHomIso B)` — the functor image of the known iso `resCoindHomIso` (CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean). No data of its own.",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] resCoindHomologyZeroIso` directly under the definition (same module).",
+   "outcome": "WORKS: it leaves the load-bearing set of `tateCohomologyZeroIso_inv_comp_homologyMap_coind` (`needs` shrinks from ['CFT.Foundations.completeStandardHomComplex', 'CFT.ProfiniteCohomology.resCoindHomologyZeroIso', 'CFT.Foundations.tateComplexCoindHomIso'] to ['CFT.Foundations.completeStandardHomComplex']) and no proof in the tree needed adjusting.",
+   "evidence": "full `lake build`: `Build completed successfully (3554 jobs)` (.lake/tag2-build.log); seamcheck .lake/seams-rev.json."
+  }
+ ],
+ "reason": "Transparent wrapper; tagged `@[implicit_reducible]` at the definition site (PORT_STANDARD.md §3 rule 2), which removes the seam for every consumer instead of declaring it.",
+ "task": "port-profinitecohomology-l01-6",
+ "date": "2026-09-30"
+}

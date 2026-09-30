@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.Foundations.ihomIndLeftIso",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "What-if tag: `scripts/seamprobe.py CFT.Foundations.DimensionShift ihomIndLeftIso_shiftUpHom_compat --assume CFT.Foundations.ihomIndLeftIso` (the measurement the `@[implicit_reducible]` tag would produce, without touching CFT/Foundations/Induced.lean).",
+   "outcome": "Still FAIL — the tag does not remove the seam.",
+   "evidence": "`SEAMCHECK CFT.Foundations.ihomIndLeftIso_shiftUpHom_compat thm FAIL 5 [Rep.ihom, LinearMap.single, Rep.mkIso, Representation.Equiv.mk, CFT.Foundations.ihomIndLeftIso, LinearEquiv.ofLinearMap, CategoryTheory.ihom, LinearMap.intertwiningMap_of_isIntertwiningMap] default-ok min`; the set is leave-one-out minimal, so the Mathlib members are load-bearing too."
+  },
+  {
+   "fix": "What-if on the Mathlib side: `--assume Rep.ihom,CategoryTheory.ihom`.",
+   "outcome": "Still FAIL (the failure moves to `Eq.symm (Finset.u…`).",
+   "evidence": "probe output, same session."
+  },
+  {
+   "fix": "Declare the seam instead: `set_option backward.isDefEq.respectTransparency false in` on the closing `exact` of `ihomIndLeftIso_shiftUpHom_compat`, plus the annotation `CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::ihomIndLeftIso_shiftUpHom_compat`.",
+   "outcome": "Done (that is the declared seam this verdict serves). At declaration level the option re-routes the `Semiring k` instance path (`Ring.toSemiring` vs `CommSemiring.toSemiring`) and `rw [normHom_hom_apply]` stops matching, so the marker sits on the closing tactic.",
+   "evidence": "build error with the declaration-level marker: `Tactic `rewrite` failed: Did not find an occurrence of the pattern (Rep.Hom.hom (normHom (B.ihom.obj V))) ((Rep.Hom.hom (ihomIndLeftIso B V).hom).toLinearMap φ)` — the same term is present in the goal, with the other `Semiring k` path (`set_option pp.all true` trace)."
+  }
+ ],
+ "reason": "Not a transparent wrapper: `ihomIndLeftIso` is a `by classical` construction (hand-built `fwd`/`bwd` linear equivalence, `LinearEquiv.ofLinearMap`, `Rep.mkIso`). The one consumer that needs it, `ihomIndLeftIso_shiftUpHom_compat`, needs six Mathlib definitions unfolded as well — `Rep.ihom` and `CategoryTheory.ihom` above all, which are not `implicit_reducible` upstream (TechDebt.md Part I §8 / Part II: the module compiles only thanks to two `attribute [local implicit_reducible]` lines for exactly those two, and local attributes do not survive into the stored proof term). So the seam is intrinsic here: it is the `Rep.ihom` vs `CategoryTheory.ihom` spelling boundary, and the CFT definition is only one of its eight load-bearing constants. It becomes removable when Mathlib tags `ihom` (roadmap: the same upstream item as dashboard/roadmap.json's ihom entries).",
+ "task": "port-foundations-tag-pass-1-1",
+ "date": "2026-09-30"
+}

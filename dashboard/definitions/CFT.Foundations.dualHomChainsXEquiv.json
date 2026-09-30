@@ -1,0 +1,25 @@
+{
+ "definition": "CFT.Foundations.dualHomChainsXEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "Tagging `@[implicit_reducible]` was rejected: the def lives in the already-landed `CFT/Foundations/CompleteResolutionTateBridge.lean`, which carries 6 pre-existing hidden `ours` seams (5 of them on `completeStandardHomComplex`, no verdict) and 5 declared-but-unannotated ones; editing that file pulls all of them into the gate. Instead the definition was given its `rfl`-API unfolding point and the consumer repointed at it.",
+   "outcome": "Added `dualHomChainsXEquiv_eq : dualHomChainsXEquiv B n = (Linear.homCongr k (dualStandardComplex_xIso k H n) (Iso.refl B) ≪≫ₗ Rep.diagonalHomEquiv k H n B ≪≫ₗ (Finsupp.linearEquivFunOnFinite k B (Fin n → H)).symm) := rfl` in `CFT/Foundations/DualHomChainsFreeDuality.lean` and replaced `simp only [dualHomChainsXEquiv, …]` in `dualHomChainsXEquiv_apply_eq` by `rw [dualHomChainsXEquiv_eq]` followed by the same `simp only` without the def. Note: keeping the def name inside the `simp only` set (even as `simp only [dualHomChainsXEquiv_eq, …]`) was not enough — simp closed the goal with a default-transparency `rfl`; the explicit `rw` is what removes the seam.",
+   "evidence": "seamcheck before (.lake/seams.json): `dualHomChainsXEquiv_apply_eq` needs ['CFT.Foundations.dualHomChainsXEquiv', 'CategoryTheory.Linear.homCongr', …]; after the `simp only`-with-rfl-lemma attempt it still needed it; after the `rw` (.lake/seams_dhc.json, second run): `dualHomChainsXEquiv_apply_eq … OURS []`."
+  },
+  {
+   "fix": "`@[implicit_reducible]` at the definition (transparent wrapper: Linear.homCongr k (dualStandardComplex_xIso k H n) (Iso.refl B) ≪≫ₗ Rep.diagonalHomEquiv k H n B ≪≫ₗ (Finsupp.linearEquivFunOnFinite k B (Fin n → H)).symm), now possible because this task already touches CFT/Foundations/CompleteResolutionTateBridge.lean and the merge-base gate baselines that module's inherited seams.",
+   "outcome": "WORKS: the hidden seam of dualHomChainsXEquiv_symm_apply in the defining module is cleared and the tree stays green.",
+   "evidence": "full `lake build` green (.lake/worker-build2.log); port-gate seamcheck .lake/port-seams.json"
+  }
+ ],
+ "reason": "The earlier `api-lemma` verdict (port-foundations-l02-1) already noted that tagging the definition is the better global fix and belongs to a cleanup of CompleteResolutionTateBridge.lean; this task performs exactly that cleanup, so the verdict is upgraded to `tagged` (the `dualHomChainsXEquiv_eq` API lemma stays).",
+ "wrapper": "LinearEquiv composite (homCongr ≪≫ₗ diagonalHomEquiv ≪≫ₗ linearEquivFunOnFinite.symm)",
+ "previous_verdict": {
+  "verdict": "api-lemma",
+  "task": "port-foundations-l02-1",
+  "reason": "The consumer was the unfolding lemma of the definition; naming the defining composite once as a `:= rfl` lemma is the intended unfolding point (PORT_STANDARD.md §1, `rfl-api`). Tagging the definition itself is still the better global fix and belongs to a cleanup of `CompleteResolutionTateBridge.lean`."
+ },
+ "task": "port-profinitecohomology-l02-5",
+ "date": "2026-09-30"
+}

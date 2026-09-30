@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.charModuleFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] charModuleFunctor` in its defining module CFT/ProfiniteCohomology/HomologyDualityFunctor.lean (transparent wrapper), then rebuild every dependent",
+   "outcome": "seam removed: the consuming theorems now typecheck at `.implicit` transparency (seamcheck reports 0 hidden `ours` for the module) and the full `lake build` stays green",
+   "evidence": ".lake/seams.json (before) listed charModuleFunctor_preservesHomology with needs [\"CFT.ProfiniteCohomology.charModuleFunctor\"]; .lake/seams2.json / the port-gate run after the tag no longer reports it. Tag site: CFT/ProfiniteCohomology/HomologyDualityFunctor.lean."
+  }
+ ],
+ "reason": "Transparent wrapper — functor literal: `obj M = ModuleCat.of ℤ (CharacterModule M.unop)`, `map f = CharacterModule.dual f.unop.hom`. Tagged rather than declared, per PORT_STANDARD.md §5 (wrapper tagging allowed, reviewer confirms).",
+ "task": "port-profinitecohomology-l02-3",
+ "date": "2026-09-30"
+}

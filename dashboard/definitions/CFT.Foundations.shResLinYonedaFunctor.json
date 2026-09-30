@@ -1,0 +1,20 @@
+{
+ "definition": "CFT.Foundations.shResLinYonedaFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] shResLinYonedaFunctor` on its own line right after the definition (CFT/Foundations/ShapiroGlue.lean:447); a separate `attribute` command rather than an `@[\u2026]` prefix so the declaration's signature text stays byte-identical for `scripts/port_gate_check.py sigdiff`",
+   "outcome": "VERIFIED to work, but NOT landed here. With all twelve tags of this task in place the whole tree builds (`lake build` -> `Build completed successfully (3548 jobs)`, .lake/worker-build3.log) and a seamcheck of the 80 modules of dashboard/seam-baseline.json shows the definition in the load-bearing `needs` set of 0 failing theorems (was: see `reason`). Reverted in this session because the gate charges the *declared* `ours` seams and (for DimensionShift) the un-baselined *hidden* seams of the pre-existing Foundations file the tag has to be written into: `bash scripts/port-gate.sh` with only CFT/Foundations/DimensionShift.lean changed fails rule 2 with 24 hidden `ours` seams, because the 2026-09-29 seam-baseline for that module was measured on a run that checked 3 of its 124 theorems (`checked: 3` in /tmp/seams/check_clean.json) and therefore lists 1. The other five files each carry 2-12 pre-existing *declared* `ours` seams with no annotation and no verdict for the ~35 definitions they need. See task port-foundations-tag-pass-1-1.",
+   "evidence": "pre-port seamcheck /tmp/seams/check_clean.json: `CFT.Foundations.shResLinYonedaFunctor` is in the load-bearing set of 8 failing theorems (6 of them hidden). Post-tag seamcheck .lake/tagpass.json (same 80 modules, all twelve tags applied, tree green): 0. Gate evidence: .lake/gate.log (rule 1, five file-level `attribute [local instance] Fintype.ofFinite` lines in the touched files) and .lake/gate2.log (DimensionShift alone: `seams: 124 theorems in 1 module(s); hidden ours 24; declared ours 0` -> rule 2 fail)."
+  },
+  {
+   "fix": "`attribute [implicit_reducible] shResLinYonedaFunctor` at the definition (CFT/Foundations/ShapiroGlue.lean)",
+   "outcome": "`attribute [implicit_reducible] shResLinYonedaFunctor` written right after the definition in CFT/Foundations/ShapiroGlue.lean; needed because tagging the first four turned CFT/Foundations/ShapiroGlue.lean into a changed file, whose declared seams then had to be cleared: this tag removes them at the definition instead of annotating each consumer. It also cleared the hidden baselined seams `resLinYonedaFunctor_additive`, `isoExt_inv_ext\u03b4_assoc` (ShapiroGlue) and `shPhi_\u03b4`, `sh_comm_\u03b4`, `groupCohomologyIsoExt_inv_ext\u03b4` (Shapiro).",
+   "evidence": "full `lake build` green (3548 jobs, .lake/worker-build.log: `Build completed successfully`); seamcheck of CFT.Foundations.{Shapiro,ShapiroGlue,ShapiroUnitBridge} with the tags in place (.lake/seams2.json) reports zero declared `ours` seams and no hidden `ours` seam outside dashboard/seam-baseline.json; `sh_zero` and `shPhi_naturality` no longer have any CFT definition in their `needs`, so their annotations were deleted (rule 6)."
+  }
+ ],
+ "reason": "Transparent wrapper: packages `A \u21a6 (shRes H).complex.linearYonedaObj k A` / `f \u21a6 linYonedaMap (shRes H).complex f` as a functor; no data beyond those two. Tagged: consumers no longer need it to unfold at default transparency. Previously recorded `deferred` by task port-foundations-tag-pass-1-1 (tag verified green there but not landed); this task owns CFT/Foundations/ShapiroGlue.lean and landed the tag, clearing that file's declared and baselined `ours` seams, so the verdict is now `tagged`.",
+ "task": "port-profinitecohomology-l01-7-1-1",
+ "date": "2026-09-30",
+ "wrapper": "a `Functor` whose `obj`/`map` fields are literally `(shRes H).complex.linearYonedaObj k \u2013` and `linYonedaMap (shRes H).complex \u2013`; `map_id`/`map_comp` are proof fields."
+}

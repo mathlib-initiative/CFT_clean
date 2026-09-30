@@ -70,6 +70,12 @@ H.subtype`) applied to the two-sided complete standard resolution
 
 blueprint.tex `foundations:restr-complete` (Lemma 1.19). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
+-- PORT (PORT_STANDARD.md rule 3 / §5): transparent wrapper — the image of the known object
+-- `completeStandardComplex k G` under the functor composite
+-- `(Rep.resFunctor H.subtype).mapHomologicalComplex _`; tagging removes the `ours` seams that
+-- consumers (TateCorRestrictedRelabel, this file) otherwise carry.
+-- Verdict: dashboard/definitions/CFT.Foundations.completeStandardComplexRestricted.json.
+@[implicit_reducible]
 noncomputable def completeStandardComplexRestricted : ChainComplex (Rep k ↥H) ℤ :=
   ((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)
 
@@ -91,6 +97,9 @@ differentials of `X_•(G)`. -/
 resolution, the restriction of the `G`-augmentation.  Note
 `(resFunctor H.subtype).obj (Rep.trivial k G k) = Rep.trivial k ↥H k`
 definitionally (restriction of the trivial module is trivial). -/
+-- PORT (rule 3 / §5): transparent wrapper — the `resFunctor H.subtype`-image of the known map
+-- `completeStandardComplex.augmentation k G`.
+@[implicit_reducible]
 noncomputable def augmentation :
     (completeStandardComplexRestricted (k := k) H).X 0 ⟶ Rep.trivial k ↥H k :=
   (Rep.resFunctor H.subtype).map (completeStandardComplex.augmentation k G)
@@ -98,6 +107,9 @@ noncomputable def augmentation :
 /-- The **coaugmentation** `μ : k ⟶ (Res X)₋₁` (the restricted `G`-norm) of the
 restricted complete standard resolution, the restriction of the
 `G`-coaugmentation. -/
+-- PORT (rule 3 / §5): transparent wrapper — the `resFunctor H.subtype`-image of the known map
+-- `completeStandardComplex.coaugmentation k G`.
+@[implicit_reducible]
 noncomputable def coaugmentation :
     Rep.trivial k ↥H k ⟶ (completeStandardComplexRestricted (k := k) H).X (-1) :=
   (Rep.resFunctor H.subtype).map (completeStandardComplex.coaugmentation k G)
@@ -187,6 +199,7 @@ proof children of `foundations-10-1-3-1-1-1-1-1-3`:
 * `augmentation_epi` / `coaugmentation_mono` — seam exactness at `k`
   (`foundations-10-1-3-1-1-1-1-1-3-3`). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
+@[implicit_reducible]
 noncomputable def completeStandardResolutionRestricted [Finite G] : CompleteResolution k ↥H where
   complex := completeStandardComplexRestricted H
   augmentation := completeStandardComplexRestricted.augmentation H

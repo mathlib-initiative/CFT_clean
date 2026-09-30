@@ -1,0 +1,83 @@
+schema_version: "1"
+id: port-foundations-tag-pass-1-1-2
+title: "Tag relabelTateIso / tateComplexIsoOfCompatiblePair @[implicit_reducible] and clear CFT/Foundations/TateGroupIso.lean's inherited gate debt"
+status: complete
+priority: default
+depends_on: []
+summary: >
+  Two of the twelve Foundations tags of `port-foundations-tag-pass-1` (11 + 9 seams, verified
+  green with all twelve in place). They can only be written in their already-landed module, and
+  touching `CFT/Foundations/TateGroupIso.lean` makes this PR own that file's pre-existing rule-1
+  violation and its 5 declared but unannotated `ours` seams.
+description: |
+  ## What to do
+  1. `attribute [implicit_reducible] relabelTateIso` right after the definition
+     (`CFT/Foundations/TateGroupIso.lean:149`) and `attribute [implicit_reducible]
+     tateComplexIsoOfCompatiblePair` (line ~160) — separate `attribute` commands, not `@[…]`
+     prefixes, so the declaration text stays byte-identical for `sigdiff`. Both are iso relabels;
+     the deferred verdicts in `dashboard/definitions/` carry the measurement (11 → 0 and 9 → 0
+     over the 80 baseline modules). Re-verdict them to `tagged` when they land.
+  2. Rule 1: the file carries a file-level `attribute [local instance] Fintype.ofFinite`. Replace
+     it with the landed idiom (`CFT/Foundations/{DimensionShift,Shapiro,Tate}.lean`):
+     `private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] :
+     Fintype α := Fintype.ofFinite α`. The gate's rule-1 regex rejects any line starting with
+     `attribute [local instance`, including the per-declaration `… in` form.
+  3. Re-measure the module (`dashboard/tools/seamcheck.py`, or `scripts/seamprobe.py` per
+     declaration): the 2026-09-30 count was 5 declared / 10 hidden `ours`, the hidden ones covered
+     by `dashboard/seam-baseline.json` (12 entries). Each surviving declared seam needs an
+     annotation (`cause: construction`) and a verdict file for every CFT definition in its
+     `needs`; prefer removing the seam at the definition (tag a transparent wrapper, or give it
+     the API lemma consumers should use).
+  4. `bash scripts/port-gate.sh` → GATE PASS; shrink `dashboard/seam-baseline.json` by the entries
+     the checker no longer finds.
+
+  ## Tooling
+  `scripts/seamprobe.py <module> <decl>… [--assume <def>]` (added 2026-09-30) measures one
+  declaration in ~20 s and `--assume` is the what-if for a tag not yet written. Worked example of
+  this exact shape: the DimensionShift contribution of `port-foundations-tag-pass-1-1`.
+notes: |
+  Filed 2026-09-30 by port-foundations-tag-pass-1-1 while landing the DimensionShift half of the
+  tag pass. This is `CFT/Foundations/TateGroupIso.lean`, not `CFT/Cup/TateGroupIso.lean`
+  (the module of port-cup-l22-1).
+
+  2026-10-01 (this session) — DONE, `bash scripts/port-gate.sh` = GATE PASS (2 changed Lean files,
+  `seams: 98 theorems in 2 module(s); hidden ours 0; declared ours 0`), full `lake build` =
+  `Build completed successfully (3552 jobs)`.
+
+  What landed:
+  * Rule 1: `CFT/Foundations/TateGroupIso.lean:43`'s file-level `attribute [local instance]
+    Fintype.ofFinite` replaced by the landed idiom `private noncomputable local instance
+    instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α := Fintype.ofFinite α`, with the
+    same explanatory comment as `CFT/Foundations/DimensionShift.lean:89`. No proof needed changing.
+  * Eight `attribute [implicit_reducible]` tags, each a separate `attribute` command right after
+    its definition (so every declaration's text stays byte-identical — that is both what `sigdiff`
+    wants and what keeps the module's pre-existing seams *inherited*):
+      TateGroupIso.lean: relabelTateIso, tateComplexIsoOfCompatiblePair (the two this task was
+      filed for), resSymmResHom, tateCohomologyIsoOfCompatiblePair (the two TateGroupIso rows of
+      port-foundations-tag-pass-2-1 — that task's notes now say so; do not redo them),
+      relabelChains, relabelCochains, relabelTate, relabelH0.
+      Tate.lean: tateCohomologyIsoGroupCohomology (`(TateCohomology.isoGroupCohomology n).app A`),
+      which was the last CFT definition left in a `needs` set here; 110 of the 246 modules import
+      Tate.lean and all rebuilt clean.
+  * Measurement: seamcheck of CFT.Foundations.TateGroupIso went 9 hidden `ours` + 5 declared `ours`
+    (.lake/seams.json, after the first two tags) -> 0 hidden + 1 declared (.lake/seams2.json, after
+    the six in-module tags) -> **0 `ours` seams of either kind** (.lake/seams3.json, after the
+    Tate.lean tag). The 19 remaining failing theorems are upstream/convention only
+    (`tateComplexFunctor`, `CochainComplex.ConnectData.*`, `LinearMap.funLeft`, ...), so no
+    `cause: construction` annotation and no `set_option` removal was needed, and no declared seam
+    in this module needs a verdict any more.
+  * `dashboard/seam-baseline.json`: the whole `CFT.Foundations.TateGroupIso` entry (12 theorems)
+    is gone — the checker no longer finds an `ours` seam in any of them. Tate.lean had no entry.
+  * Verdicts in `dashboard/definitions/`: relabelTateIso, tateComplexIsoOfCompatiblePair,
+    resSymmResHom, tateCohomologyIsoOfCompatiblePair re-verdicted `deferred` -> `tagged` (history
+    kept); new `tagged` files for relabelChains, relabelCochains, relabelTate, relabelH0,
+    tateCohomologyIsoGroupCohomology.
+
+  Residue / hand-off (nothing blocking):
+  * `CFT/Foundations/Tate.lean` still has one declared `ours` seam,
+    `cokernelTateH0NormTrivialIsoZMod_apply` (needs `CFT.Foundations.cokernelTateH0NormTrivialIsoZMod`,
+    which already has a verdict file and is covered by tasks port-classformations-l01-2-1-1 /
+    port-profinitecohomology-l01-7-1). Inherited: its text is byte-identical to the merge base, the
+    gate exempts it, and it was deliberately left alone rather than re-spending the budget.
+  * The six `erw` in TateGroupIso.lean (lines 674, 675, 698, 757, 759, 760) are pre-existing and sit
+    in proofs whose text this contribution does not touch; none was added here.

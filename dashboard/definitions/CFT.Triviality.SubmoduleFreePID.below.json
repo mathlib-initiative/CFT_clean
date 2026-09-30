@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.SubmoduleFreePID.below",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the declaration of below (transparent wrapper: a name for the proposition `∀ j, i < j → b.repr x j = 0`; a pure abbreviation with no API of its own beyond that unfolding)",
+   "outcome": "seam removed; `lake build` of the three Triviality modules stays green",
+   "evidence": "`exists_top_index`, `leadFamily_linearIndependent` and `leadFamily_span` all establish/consume `below` by giving the universally quantified statement directly"
+  }
+ ],
+ "reason": "Transparent wrapper (a name for the proposition `∀ j, i < j → b.repr x j = 0`; a pure abbreviation with no API of its own beyond that unfolding), so the right fix is at the definition: tagging it lets proofs unfold it at `.implicit` transparency without any declared seam.",
+ "task": "port-triviality-l01-1",
+ "date": "2026-09-29"
+}

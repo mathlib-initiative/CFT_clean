@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.shiftUpBaseIhomIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] shiftUpBaseIhomIso` right after the definition in CFT/Foundations/DimensionShift.lean.",
+   "outcome": "Applied and landed; whole-tree `lake build` green, no downstream proof needed a change.",
+   "evidence": "seamcheck of CFT.Foundations.DimensionShift before this contribution (.lake/ds1.json): 124 theorems, 24 hidden `ours` seams; after the thirteen wrapper tags (.lake/ds2.json): 6; after the `shiftUpIter` tag and the two consumer fixes: 1 declared, 0 hidden (.lake/port-seams.json). `lake build` green on the whole tree."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): `cokernel.mapIso` relabel composed with `ihomShiftDownCokernelIso`. Tagged to clear the module's pre-existing hidden `ours` seams (the 2026-09-29 seam baseline for this module was measured on a partial run — `checked: 3` of 124 theorems — so those 24 seams were unlisted inherited debt; they are cleared at the definitions instead of grown into the baseline).",
+ "wrapper": "`cokernel.mapIso` relabel composed with `ihomShiftDownCokernelIso`.",
+ "task": "port-foundations-tag-pass-1-1",
+ "date": "2026-09-30"
+}

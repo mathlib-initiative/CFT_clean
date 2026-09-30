@@ -165,6 +165,7 @@ up ℕ`) and then applying the covariant lift of the contravariant dual functor
 `Rep.kLinearDualFunctor k H`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
+@[implicit_reducible]
 noncomputable def dualStandardComplex : CochainComplex (Rep k H) ℕ :=
   ((kLinearDualFunctor k H).mapHomologicalComplex (ComplexShape.up ℕ)).obj
     ((HomologicalComplex.opFunctor (Rep k H) (ComplexShape.down ℕ)).obj
@@ -195,6 +196,13 @@ lemma dualStandardComplex_d (n : ℕ) :
     (dualStandardComplex k H).d n (n + 1) =
       (MonoidalClosed.pre ((Rep.standardComplex k H).d (n + 1) n)).app
         (Rep.trivial k H k) := rfl
+
+/-- `dualStandardComplex k H` *is* `standardCochain (trivial k H k)` — the `rfl`-API unfolding
+point of the two wrappers, so that the coresolution transfer below does not have to unfold
+either `def` (PORT_STANDARD.md rule 2/3; added by task `port-foundations-l02-1` together with
+the `implicit_reducible` tag on `dualStandardComplex`). -/
+lemma dualStandardComplex_eq_standardCochain :
+    dualStandardComplex k H = CFT.Foundations.standardCochain (Rep.trivial k H k) := rfl
 
 /-- **The underlying `k`-module complex of the negative (dual) half is a `k`-split
 coresolution of `k`.**  The complex of `k`-modules obtained by forgetting the
@@ -230,7 +238,8 @@ theorem dualStandardComplex_forget₂_homotopyEquiv :
         (dualStandardComplex k H))
       ((HomologicalComplex.single (ModuleCat k) (ComplexShape.up ℕ) 0).obj
         ((forget₂ (Rep k H) (ModuleCat k)).obj (Rep.trivial k H k)))) :=
-  ⟨CFT.Foundations.standardCochain_forget₂_homotopyEquiv (Rep.trivial k H k)⟩
+  dualStandardComplex_eq_standardCochain k H ▸
+    ⟨CFT.Foundations.standardCochain_forget₂_homotopyEquiv (Rep.trivial k H k)⟩
 
 variable [Fintype H] [DecidableEq H]
 
@@ -247,6 +256,7 @@ The iso is assembled from the contravariant dual functor applied to the standard
 identification `Rep.standardComplex.xIso` (`X_n ≅ k[H^{n+1}]`) followed by the
 self-duality `Rep.ofMulActionDualIso` of the finite permutation module
 `k[H^{n+1}]`. -/
+@[implicit_reducible]
 noncomputable def dualStandardComplex_xIso (n : ℕ) :
     (dualStandardComplex k H).X n ≅ Rep.ofMulAction k H (Fin (n + 1) → H) :=
   (kLinearDualFunctor k H).mapIso (Rep.standardComplex.xIso k H n).symm.op ≪≫

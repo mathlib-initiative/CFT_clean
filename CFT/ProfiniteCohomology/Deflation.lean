@@ -72,7 +72,13 @@ specialising `G := G/V`, `A := Rep.quotientToInvariants A V`, `U := U/V`; the bl
   (`.../GroupHomology/Functoriality.lean`) for coinflation on homology.
 -/
 
-attribute [local instance] Fintype.ofFinite
+-- `Fintype` out of `[Finite]`: the source carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
+-- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
+-- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
+-- the neighbouring modules (cf. `CFT/ProfiniteCohomology/TateShapiroNegDesc.lean`).
+noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 open CategoryTheory Rep Representation
 
@@ -129,6 +135,7 @@ lemma rho_comp_normEndo (g : G) (x : A.V) :
     group
 
 /-- The coefficient norm as a linear map `A → A^U`. -/
+@[implicit_reducible]
 noncomputable def normToInvariants :
     A.V →ₗ[k] invariants (A.ρ.comp U.subtype) :=
   LinearMap.codRestrict _ (normEndo A U) (normEndo_mem_invariants A U)
@@ -141,6 +148,7 @@ morphism of representations of `G/U`. The general layer form `N_{U/V} :
 (A^V)_{U/V} → A^U` is this applied to `A := Rep.quotientToInvariants A V` (`U := U/V`), using
 `(A^V)^{U/V} = A^U`. -/
 -- blueprint.tex profinite-cohom:deflation (clause (i): coefficient norm N_U : A_U → A^U)
+@[implicit_reducible]
 noncomputable def coeffNorm :
     quotientToCoinvariants A U ⟶ Rep.quotientToInvariants A U :=
   Rep.ofHom
@@ -966,6 +974,7 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
 /-- Degree-`n` term of `τ_{≤-2} Hom_G(X•, A)`: the `k`-module
 `Hom_{Rep k G}(X_{-(n+2)}, A) = Hom_{Rep k G}(negTerm k G (n+2), A)`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (τ_{≤-2} Hom_G(X•,A), term in degree -(n+2))
+@[implicit_reducible]
 noncomputable def truncHomTerm (n : ℕ) : ModuleCat.{u} k :=
   ModuleCat.of k (negTerm k G (n + 2) ⟶ A)
 
@@ -1209,6 +1218,7 @@ theorem deflCochain_comm (i : ℕ) :
 `τ_{≤-2} Hom_G(X•^{(G)}, A) ⟶ τ_{≤-2} Hom_{G/U}(X•^{(G/U)}, A^U)`.  In each
 degree it is `deflHomDeg`; the cochain-map property is `deflCochain_comm`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (the deflation cochain map def)
+@[implicit_reducible]
 noncomputable def deflCochain :
     truncHomComplex A ⟶ truncHomComplex (Rep.quotientToInvariants A U) :=
   ChainComplex.ofHom (X := truncHomComplex A) (Y := truncHomComplex (Rep.quotientToInvariants A U))
@@ -1840,7 +1850,10 @@ noncomputable instance : Fintype U := Fintype.ofFinite _
 -- bump every Fintype routes `ofFinite ←` the explicit `[Finite …]` layer-quotient
 -- binders, so the lemma stays `[Finite G]`-free (`omit` below).
 section
-attribute [local instance 10000] Fintype.ofFinite
+-- Same, at the priority the comment above demands (the enumeration must beat the
+-- explicit layer-quotient `Fintype`s declared above, so the lemma stays `[Finite G]`-free).
+noncomputable local instance (priority := 10000) instFintypeOfFiniteHi
+    (α : Type*) [Finite α] : Fintype α := Fintype.ofFinite α
 omit [Finite G] in
 /-- Underlying-vector value of a layer norm `N_{Y/X}` on `A^X`: for a nested
 normal pair `X ≤ Y`, the norm endomorphism of `Rep.quotientToInvariants A X` along

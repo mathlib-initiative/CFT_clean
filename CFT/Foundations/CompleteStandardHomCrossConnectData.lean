@@ -74,6 +74,14 @@ noncomputable def crossConnectChainMap :
   HomologicalComplex.reshapeMap (rfl : (ComplexShape.down ℤ).symm = ComplexShape.up ℤ)
     (crossResolutionBridge (Rep.res K.subtype A))
 
+-- PORT_STANDARD.md §3 rule 2 / §5 (task port-foundations-p15-seamtags): transparent wrapper —
+-- `HomologicalComplex.reshapeMap` of the known map `crossResolutionBridge` along a `rfl` shape
+-- equality, no data of its own.  Tagging it lets consumers' proof terms typecheck at `.implicit`
+-- instead of declaring a seam.  Written as a separate `attribute` command, not `@[...]` on the
+-- declaration: `sig_set` in scripts/port_gate_check.py folds an attribute prefix into the
+-- signature string, so the `@[...]` form would read as a statement change (rule 5).
+attribute [implicit_reducible] crossConnectChainMap
+
 /-- **The cross-resolution bridge, transported onto the `ConnectData` cochain
 complexes.**  Conjugating `crossConnectChainMap` by the reshape isos
 `csHomComplexIso` presents the bridge as a chain map between the packaged
@@ -87,6 +95,10 @@ noncomputable def crossConnectCochainMap :
   (csHomComplexIso (Rep.coind K.subtype (Rep.res K.subtype A))).hom
     ≫ crossConnectChainMap A K
     ≫ (csHomComplexIso (Rep.res K.subtype A)).inv
+
+-- PORT_STANDARD.md §3 rule 2 / §5: transparent wrapper — a composite of two known isos with the
+-- known map `crossConnectChainMap` (iso relabel), no data of its own.
+attribute [implicit_reducible] crossConnectCochainMap
 
 /-- **The positive-degree leg (`fL`) of the cross-group `ConnectData.map`.**  The
 restriction of the packaged bridge `crossConnectCochainMap` to degrees `≥ 0`
@@ -103,6 +115,10 @@ noncomputable def crossConnectFL :
         (ComplexShape.embeddingUpIntGE 0)
     ≫ (csHomConnectData (Rep.res K.subtype A)).restrictionGEIso.hom
 
+-- PORT_STANDARD.md §3 rule 2 / §5: transparent wrapper — the `restrictionGEIso` conjugate of the
+-- known map `crossConnectCochainMap`, the positive-half twin of `crossConnectFK`.
+attribute [implicit_reducible] crossConnectFL
+
 /-- **The negative-degree leg (`fK`) of the cross-group `ConnectData.map`.**  The
 restriction of the packaged bridge `crossConnectCochainMap` to degrees `≤ -1`
 (via the `ConnectData` `restrictionLEIso`), a chain map of the negative halves
@@ -117,6 +133,10 @@ noncomputable def crossConnectFK :
     ≫ HomologicalComplex.restrictionMap (crossConnectCochainMap A K)
         (ComplexShape.embeddingUpIntLE (-1))
     ≫ (csHomConnectData (Rep.res K.subtype A)).restrictionLEIso.hom
+
+-- PORT_STANDARD.md §3 rule 2 / §5: transparent wrapper — the `restrictionLEIso` conjugate of the
+-- known map `crossConnectCochainMap`, i.e. a composite of known morphisms.
+attribute [implicit_reducible] crossConnectFK
 
 omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **Seam commutation of the two cross-group `ConnectData.map` legs.**  The
@@ -157,6 +177,12 @@ noncomputable def crossConnectMap :
   (csHomConnectData (Rep.coind K.subtype (Rep.res K.subtype A))).map
     (csHomConnectData (Rep.res K.subtype A))
     (crossConnectFK A K) (crossConnectFL A K) (crossConnectSeam A K)
+
+-- PORT_STANDARD.md §3 rule 2 / §5: transparent wrapper — `CochainComplex.ConnectData.map` applied
+-- to the two known legs `crossConnectFK` / `crossConnectFL` and the seam proof; it packages, it
+-- does not construct.  Removes the only remaining `ours` seam of
+-- `CompleteStandardHomIntertwiner::crossResolutionBridge_homologyIsoNeg_bridge`.
+attribute [implicit_reducible] crossConnectMap
 
 /-- Conjugating a chain map's degree-`j` component by the object `eqToHom`s for an
 index equality `i = j` recovers its degree-`i` component.  Used to identify the

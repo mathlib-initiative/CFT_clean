@@ -138,6 +138,13 @@ noncomputable def shiftUpFunctor : Rep k G ⥤ Rep k G where
   map_id A := shiftUpMap_id A
   map_comp f g := shiftUpMap_comp f g
 
+-- Transparent wrapper (PORT_STANDARD.md §5): a functor record whose two fields are the
+-- already-defined `shiftUp` / `shiftUpMap` (it is `cokerFunctor shiftUpι`, itself tagged).
+-- Tagged so that downstream naturality proofs (`CFT.Foundations.InflationRestriction`) need not
+-- unfold it at default transparency. Kept as a separate `attribute` command so the declaration
+-- text stays byte-identical for the gate's signature diff.
+attribute [implicit_reducible] shiftUpFunctor
+
 @[simp]
 lemma shiftUpFunctor_obj (A : Rep k G) :
     (shiftUpFunctor (k := k) (G := G)).obj A = shiftUp A := rfl

@@ -1,0 +1,7 @@
+dashboard/definitions.json merge=jsonunion
+dashboard/annotations.json merge=jsonunion
+dashboard/seam-baseline.json merge=jsonunion
+dashboard/definitions/*.json merge=jsonunion
+tasks/sources/retirement_map.json merge=jsonunion
+tasks/sources/reshaped_modules.json merge=jsonunion
+tasks/sources/*.md merge=union

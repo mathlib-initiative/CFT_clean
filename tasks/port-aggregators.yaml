@@ -1,0 +1,13 @@
+schema_version: "1"
+id: port-aggregators
+title: "Port the part aggregator modules (ClassFormations, Triviality, Cup, TateNakayama, Duality, FiniteReciprocity, Cyclic, ProfiniteCup, ProfiniteCohomology) and wire CFT.lean once every slab has landed"
+status: open
+priority: default
+depends_on: [port-slab-20-finalize]
+summary: "The lakefile builds every module under CFT/ (globs), so the aggregators were not needed during the port; port them last from `port-source`, drop imports of modules this repository retired, and make `CFT.lean` import every part. Gate must pass."
+description: |
+  For each of `CFT/ClassFormations.lean`, `CFT/Triviality.lean`, `CFT/Cup.lean`, `CFT/TateNakayama.lean`, `CFT/Duality.lean`, `CFT/FiniteReciprocity.lean`, `CFT/Cyclic.lean`, `CFT/ProfiniteCup.lean`, `CFT/ProfiniteCohomology.lean`: `git show port-source:<path> > <path>`, remove `import` lines for modules that
+  no longer exist here (retired aliases), add any module this repository has that cft did not (CFT/ForMathlib/*, HomotopyEquivSingle), then `CFT.lean`
+  imports all parts. Full build, `bash scripts/port-gate.sh`, commit, `status: complete`.
+notes: |
+  Generated 2026-09-29.

@@ -1,0 +1,23 @@
+{
+ "definition": "CFT.Foundations.completeAugmentation",
+ "verdict": "tagged",
+ "wrapper": "`Rep.standardComplex.ε k H` — a one-line retyping of Mathlib's augmentation at `(Rep.standardComplex k H).X 0`",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.completeAugmentation` (CompleteResolutionSeam.lean): transparent wrapper, the body is literally `Rep.standardComplex.ε k H`.",
+   "outcome": "WORKS: `CFT.Foundations.curry'_ε_comp_barCmpLiftNeg_zero` (ResBarComparisonLift.lean) no longer needs any CFT definition unfolded — its residual load-bearing set at `.implicit` is Mathlib-only (`ours = []` in .lake/seams4.json, was ['barCmpFamily', 'completeStandardComplex.coaugmentation', 'barCmpLift', 'completeAugmentation', 'barCmpDown']).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams4.json CFT.Foundations.ResBarComparisonLift: curry'_ε_comp_barCmpLiftNeg_zero declared=True captured=True ours=[]; full `lake build` green (.lake/worker-build.log).",
+   "task": "port-foundations-l04-1"
+  },
+  {
+   "fix": "Independently re-verified in the Foundations tag pass: `implicit_reducible` on `completeAugmentation` in CFT/Foundations/CompleteResolutionSeam.lean.",
+   "outcome": "WORKS. The definition is a transparent wrapper: `Rep.standardComplex.ε k H` under a new name — a `def` that merely names another term. After the tag it no longer appears in the load-bearing set of any theorem, and the whole tree stays green.",
+   "evidence": "Full `lake build` after the tag pass: `Build completed successfully (3548 jobs)` (.lake/worker-build.log, 0 errors). seamcheck re-run over the 25 modules that held the measured seams (`python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --out .lake/tagpass.json ...`, .lake/tagpass.json): `CFT.Foundations.completeAugmentation` occurred in the `needs` of 5 hidden seams before (measured 2026-09-29, modules CFT.Foundations.{CompleteResolutionSeam, CompleteResolutionSeamExact, CompleteStandardComplexContractible, CompleteStandardComplexGroupIso, CompleteStandardComplexRelabelIso}) and in 0 after.",
+   "task": "port-foundations-tag-pass-2"
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md rule 3 / §5); tagged in its defining module, full build stays green. Two tasks (port-foundations-l04-1 and port-foundations-tag-pass-2) reached the same verdict independently; this file is the merge of both records and the tag is present exactly once in CompleteResolutionSeam.lean.",
+ "task": "port-foundations-l04-1",
+ "date": "2026-09-30",
+ "note": "port-foundations-tag-pass-2 also verified 6 further tags — restrictedTateComplex, tateCohomologyIsoOfCompatiblePair, resSymmResHom, relabelCompleteStandardComplex, invSESaFunctor, DefiningRelation — which had to be reverted because their defining modules carry a pre-existing file-level `attribute [local instance] Fintype.ofFinite` (gate rule 1); they are `deferred` to port-foundations-tag-pass-2-1."
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.completeStandardHomComplexMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.completeStandardHomComplexMap` at its definition site (CFT/Foundations/CompleteResolutionTateBridge.lean, end of file); it is a transparent wrapper: `(NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k H)).map f) _).app ((completeStandardResolution k H).complex.op)` — the functor image of a known natural transformation at a known complex.",
+   "outcome": "applied and kept (review round 3; it supersedes this file's round-2 `deferred` record).",
+   "evidence": "full `lake build` green (3552 jobs, .lake/p15r3-build3.log).  Why it can land now, where round 2 recorded it as blocked: the round-2 blocker was `sigdiff` against `port-source` (12 pre-existing `[DecidableEq H]` binder divergences in CompleteResolutionTateBridge.lean).  That comparison was the wrong one — `scripts/port_gate_check.py` charges an already-landed module against the *integration baseline*, not against `port-source` (port_gate_check.py:152-157), so a module's inherited drift is not this PR's; the file is also rule-1 clean.  Two sibling wrappers in the same module (`completeStandardHomComplex`, `dualStandardComplexHomComplex`) were tagged the same way by task `port-profinitecohomology-l02-5`.  This tag is what leaves `CompleteStandardHomIntertwiner::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda` with no untagged CFT definition."
+  }
+ ],
+ "reason": "transparent wrapper (functor image of a natural transformation), tagged in its defining module.",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-10-01"
+}

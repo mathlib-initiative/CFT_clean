@@ -618,6 +618,12 @@ theorem coe_conjHom_apply (τ' : conjSubgroup H σ) :
 
 Equivariance is `ρ(σ)·ρ(σ⁻¹τ'σ) = ρ(τ'σ) = ρ(τ')·ρ(σ)` for `τ' ∈ σHσ⁻¹`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18)
+-- Transparent wrapper: `Rep.ofHom` of the known map `A.ρ σ`, viewed as an intertwining map; the
+-- equivariance is a `Prop` side goal.  It hides no construction, choice or limit, so it is declared
+-- `implicit_reducible`; that clears the `ours` seam in
+-- `CFT.ProfiniteCohomology.ContinuousInfResDiagram.layerInfResRawInfl_conjEndo_naturality`
+-- (`PORT_STANDARD.md` §3 rule 3, `verdict: tagged` in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def conjCoeff :
     Rep.res (conjHom H σ) (Rep.res H.subtype A) ⟶
       Rep.res (conjSubgroup H σ).subtype A :=

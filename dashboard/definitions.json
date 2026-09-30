@@ -1,0 +1,177 @@
+{
+ "_comment": "Per-definition verdict ledger for the port (PORT_STANDARD.md rule 3). Key = fully qualified CFT definition a proof must unfold (from seamcheck `needs`). verdict: tagged | api-lemma | restructured | difficult. A `difficult` entry needs tried[] (fix, outcome, evidence), reason, task, date. Written once, cited by every later seam on the definition.",
+ "CFT.commutatorClosure": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.Abelianization green; seamcheck .lake/seams3.json: 0 `ours` seams left in the module (was 6 theorems)"
+   }
+  ],
+  "reason": "Transparent wrapper: `(commutator G).topologicalClosure`, a single Mathlib call with no extra data (the docstring says so). Tagging it lets `toAbelianizedLimit_injective` handle `Gᵃᵇ = G ⧸ commutatorClosure G` at implicit transparency.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.profiniteAbelianization.mk": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.Abelianization green; seamcheck .lake/seams3.json: 0 `ours` seams left in the module (was 6 theorems)"
+   }
+  ],
+  "reason": "Transparent wrapper: `QuotientGroup.mk' (commutatorClosure G)`.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.profiniteAbelianization.lift": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.Abelianization green; seamcheck .lake/seams3.json: 0 `ours` seams left in the module (was 6 theorems)"
+   }
+  ],
+  "reason": "Transparent wrapper: `QuotientGroup.lift (commutatorClosure G) f (commutatorClosure_le_ker hf)` — Mathlib's quotient lift at fixed arguments. Clears lift_comp_mk / lift_unique / continuous_lift.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.profiniteAbelianization.abelianizedProjHom": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.Abelianization green; seamcheck .lake/seams3.json: 0 `ours` seams left in the module (was 6 theorems)"
+   }
+  ],
+  "reason": "Transparent wrapper: the composite `Abelianization.of ∘* QuotientGroup.mk' U.toSubgroup` of two known maps.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.profiniteAbelianization.abelianizedProj": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.Abelianization green; seamcheck .lake/seams3.json: 0 `ours` seams left in the module (was 6 theorems)"
+   }
+  ],
+  "reason": "Transparent wrapper: `QuotientGroup.lift (commutatorClosure G) (abelianizedProjHom G U) _`, i.e. `abelianizedProjHom` factored through the quotient.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.profiniteAbelianization.abelianizedDiagram": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.Abelianization green; seamcheck .lake/seams3.json: 0 `ours` seams left in the module (was 6 theorems)"
+   }
+  ],
+  "reason": "Functor composite `abelianizedFiniteQuotientFunctor G ⋙ forget₂ FiniteGrp ProfiniteGrp` — the wrapper case PORT_STANDARD §5 names explicitly.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.profiniteAbelianization.abelianizedFiniteQuotientFunctor": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.Abelianization green; seamcheck .lake/seams3.json: 0 `ours` seams left in the module (was 6 theorems)"
+   }
+  ],
+  "reason": "Functor literal built from known maps only: `obj U := FiniteGrp.of (Abelianization (G ⧸ U.toSubgroup))`, `map f := FiniteGrp.ofHom (Abelianization.map (QuotientGroup.map … (leOfHom f)))`; the remaining fields are proofs. No recursion, no data of its own.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.profiniteAbelianization.toAbelianizedLimit": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.Abelianization green; seamcheck .lake/seams3.json: 0 `ours` seams left in the module (was 6 theorems)"
+   }
+  ],
+  "reason": "Bundling wrapper: the `MonoidHom` whose `toFun x` is `fun U => abelianizedProj G U x` into `ProfiniteGrp.limit`, with `map_one'`/`map_mul'` proofs. Unfolds to the already-tagged `abelianizedProj` components.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.closedSubgroupReindexObj": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.ClosedSubgroupCofinal green; seamcheck .lake/seams2.json: 0 `ours` seams left in the module (was 2 theorems)"
+   }
+  ],
+  "reason": "Transparent wrapper: the `OpenNormalSubgroup ↥H` literal `⟨U.toOpenSubgroup.comap H.subtype continuous_subtype_val, U.isNormal'.comap H.subtype⟩` — a Mathlib comap plus its normality proof.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.closedSubgroupReindex": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.ClosedSubgroupCofinal green; seamcheck .lake/seams2.json: 0 `ours` seams left in the module (was 2 theorems)"
+   }
+  ],
+  "reason": "Transparent wrapper: the `OrderHom` literal over `closedSubgroupReindexObj` (`toFun`, `monotone'` = the proved lemma).",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.closedSubgroupReindexFunctor": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on the def",
+    "outcome": "seam removed; module and full build green",
+    "evidence": "lake build CFT.ProfiniteCohomology.ClosedSubgroupCofinal green; seamcheck .lake/seams2.json: 0 `ours` seams left in the module (was 2 theorems)"
+   }
+  ],
+  "reason": "Functor relabel: `(closedSubgroupReindex H).monotone.functor.op`, a composite of Mathlib constructions on the already-tagged monotone map.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.ProfiniteCohomology.BilinearColimitDescent.bilinDescFun": {
+  "verdict": "api-lemma",
+  "tried": [
+   {
+    "fix": "give the definition the API lemma consumers use (`bilinDescFun_eq`: the value computed from any common-index representatives) and check that every other proof routes through it",
+    "outcome": "works: `bilinDesc` (all four `LinearMap.mk₂` obligations) and `bilinDesc_ι` use only `bilinDescFun_eq` and pass at .implicit transparency; the single remaining seam is `bilinDescFun_eq` itself, which is declared (`set_option backward.isDefEq.respectTransparency false in`) and annotated",
+    "evidence": "seamcheck .lake/seams2.json: CFT.ProfiniteCohomology.BilinearColimitDescent 6 ok / 1 fail, the fail being bilinDescFun_eq with needs=[bilinDescFun]"
+   },
+   {
+    "fix": "@[implicit_reducible] on `bilinDescFun`",
+    "outcome": "clears the seam (module green, 7 ok / 0 fail) but rejected as out of licence: the definition is a `Classical.choice` construction (`(exists_common_rep hF hF' x x').choose`), not a transparent wrapper, and tagging would expose `Exists.choose` terms to every downstream defeq check",
+    "evidence": "experiment recorded in .lake/seams4.json (7 ok / 0 fail) with the tag applied; reverted"
+   }
+  ],
+  "reason": "The seam is the definition's own unfolding point: `bilinDescFun` picks representatives by choice, so its characterisation lemma cannot avoid unfolding the choice. One declared seam, no consumer seams.",
+  "task": "port-profinitecohomology-l01-1",
+  "date": "2026-09-29"
+ },
+ "CFT.Cyclic.augmentation": {
+  "verdict": "tagged",
+  "tried": [
+   {
+    "fix": "@[implicit_reducible] on `CFT.Cyclic.augmentation` (a transparent wrapper: the body is exactly `MonoidAlgebra.lift ℤ ℤ G 1`, a single Mathlib term with no data of its own)",
+    "outcome": "seam removed: `CFT.Cyclic.augmentation_single` goes FAIL -> OK at .implicit transparency; full `lake build` stays green",
+    "evidence": "seamcheck before: `CFT.Cyclic.augmentation_single thm FAIL [CFT.Cyclic.augmentation] default-ok min`; after tagging: `CFT.Cyclic.augmentation_single thm OK`"
+   }
+  ],
+  "reason": "Thin `MonoidAlgebra.lift` wrapper; its intended API (`augmentation_single`, `mem_augmentationIdeal`) is proved by unfolding it once, so making it implicit_reducible is the intended unfolding point rather than debt.",
+  "task": "port-cyclic-l01-1",
+  "date": "2026-09-29"
+ }
+}

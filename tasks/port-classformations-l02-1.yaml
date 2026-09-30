@@ -1,0 +1,151 @@
+schema_version: "1"
+id: port-classformations-l02-1
+title: "Port 6 ClassFormations module(s), import level 2, slab 2: Axioms, CompactPSylowLift, FinitePSylowProjector, InflationRestrictionDegTwo, ProfinitePSylowMap, RelativeInflationDelta"
+status: complete
+priority: high
+depends_on: [port-classformations-l01-1, port-classformations-l01-2]
+summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
+description: |
+  Slab 2 · chunk `port-classformations-l02-1` · import level 2 (all imports are already in this repository or in chunks this task depends on).
+
+  ## Modules (copy from the source ref, then make them meet the standard)
+    - `CFT/ClassFormations/Axioms.lean` (203 lines)
+    - `CFT/ClassFormations/CompactPSylowLift.lean` (284 lines)
+    - `CFT/ClassFormations/FinitePSylowProjector.lean` (634 lines)
+    - `CFT/ClassFormations/InflationRestrictionDegTwo.lean` (217 lines)
+    - `CFT/ClassFormations/ProfinitePSylowMap.lean` (59 lines)
+    - `CFT/ClassFormations/RelativeInflationDelta.lean` (187 lines)
+
+  ## Procedure
+  1. Read `PORT_STANDARD.md`, then `TechDebt.md` Part I (§1-§3, §7-§14) and `tasks/sources/RETIREMENT_MAP.md`.
+  2. For each module: `git show port-source:CFT/Part/Module.lean > CFT/Part/Module.lean`. The source is on v4.35.0-rc3 / Mathlib 8de4fb72
+     already (same pin as this repo), so it should elaborate up to (a) names this repo retired — repoint them with the map (a `?` entry:
+     `TechDebt.md` §C3/§C4 tables, then `git log -S'<name>' --oneline` here names the retiring commit) — and (b) the few rc3 idioms in
+     `tasks/sources/BUMP.md` §A.1.
+  3. `lake build CFT.Part.Module 2>&1 | grep -E "^error" | head` (timeout_seconds: 600; re-run on timeout, lake is incremental).
+  4. Clean to the standard (rules above). First remove every file-level option; then run
+     `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Part.Module` and read `.lake/seams.json`:
+     each FAIL lists the definitions the proof must unfold (`needs`). If a `CFT.*` definition is a transparent wrapper, tag it
+     `@[implicit_reducible]` (note it in your summary); otherwise fix the proof to use API lemmas, or declare + annotate.
+     `erw` → try `rw` first. Long proofs: rule 6.
+  5. Full `lake build` (several 600 s calls until `Build completed successfully`), then `bash scripts/port-gate.sh` — it must print GATE PASS.
+  6. Commit everything (uncommitted work is discarded). Set `status: complete` only when every module above is present, green and gate-clean;
+     otherwise leave `open` and write `notes:` (what is done, what blocks, exact errors).
+
+  ## The standard (PORT_STANDARD.md; binding)
+  1. No file-level `set_option` (core or linter) and no file-level `attribute [-instance]`/`[local instance]` in any file you touch.
+  2. Every theorem whose proof needs one of OUR definitions unfolded (`scripts/port-gate.sh` finds them with
+     `dashboard/tools/seamcheck.py`, whatever the surface syntax) must be either fixed at the definition
+     (`@[implicit_reducible]` on a transparent-wrapper `def`; the reviewer confirms it is a wrapper) or
+     declared: visible marker on the theorem (`set_option backward.isDefEq.respectTransparency false in`)
+     **plus** an entry in `dashboard/annotations.json` keyed `<Module>::backward.isDefEq.respectTransparency=false::<decl>`
+     with `{"cause": "construction"|"upstream"|"perf", "needs": [...], "note": "..."}`. Hidden seams fail the gate.
+  3. **Attempt budget per definition** (the unit of debt is the load-bearing DEFINITION the checker names, not the theorem).
+     Each `CFT.*` definition a proof must unfold gets the same attempt — **at most 25 tool calls, within this session**: tag it
+     `@[implicit_reducible]` if it is a transparent wrapper and rebuild dependents; or give it the API lemma(s) consumers should use
+     and repoint the failing proofs; or a small restructure. Write the outcome ONCE as `dashboard/definitions/<Fully.Qualified.Name>.json` (one file per definition; never append to a shared JSON file — that causes merge races)
+     (`verdict: tagged | api-lemma | restructured | difficult`; a `difficult` entry needs `tried: [{fix, outcome, evidence}]`, `reason`, `task`, `date`).
+     If the definition already has a verdict there, cite it and move on — never spend the budget twice. There is no count cap.
+  4. Seams whose load-bearing set is only Mathlib definitions are `upstream` (annotate, unlimited) or Mathlib-convention (nothing to do).
+  5. Zero: new `sorry`, `axiom`, linter warnings in changed files, statement changes vs `port-source` beyond `tasks/sources/RETIREMENT_MAP.md`, `erw` where `rw` works.
+  6. Long tactic proofs: > 40 lines → answer the three questions in a comment above the proof (is the length necessary? if yes, is there a
+     general lemma to extract or a construction to fix? is the strategy suboptimal or circular?) and act on it; > 100 lines → an
+     extraction attempt is mandatory or the intrinsic length is justified in writing; > 200 lines → do not merge it, report `needs_review`.
+  7. TechDebt.md Part I §3 (bulk edits), §8 (defeq), §9 (`set_option … in` placement), §10 (`erw`), §12 (warnings), §13 (golf) as written;
+     no terminal default-transparency `exact` tricks, no `have := rfl`/`rw` defeq ladders — the checker sees through them.
+
+  ## Report
+  `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
+  (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
+notes: |
+  Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+
+  DONE 2026-09-29 (session port-classformations-l02-1): all six modules are present, green and
+  GATE PASS (`bash scripts/port-gate.sh`: 8 changed files, full build 3306 jobs, rule 1 OK,
+  0 warnings, statements preserved, hidden ours 0 / declared ours 1, mode attempt).
+
+  * Retired names repointed: `tateδ` → `TateCohomology.δ` (24 sites in RelativeInflationDelta.lean;
+    map row added to tasks/sources/retirement_map.json + RETIREMENT_MAP.md with the TechDebt §C4
+    alias-table reference, commit 79319596f).  No other retired name appeared in these six modules.
+  * File-level options removed: `attribute [local instance] Fintype.ofFinite` in Axioms.lean,
+    InflationRestrictionDegTwo.lean (both simply unnecessary) and RelativeInflationDelta.lean
+    (replaced by the two narrow named `local instance`s `instFintypeGammaRelInflΔ` /
+    `instFintypeQuotRelInflΔ`, the pattern RelativeInflation.lean already uses).
+  * Definitions tagged `@[implicit_reducible]` (all transparent wrappers; verdict files under
+    dashboard/definitions/): layerIndex, cyclicIncl, cyclicMul (AxiomsSubstrate), projConst,
+    mrootConst, pkrootConst, finitePSylowProjector, RelativeInflation.inflation,
+    RelativeInflation.tateInflation.  These cleared every `ours` seam of the slab except one, and
+    turned the three `erw` of `tateInflation_comp_tateδ` into plain `rw`.
+  * Declared seams: `CFT.Foundations.mono_inflation_two` (new one-lemma isolation of the
+    `infResComplexHigher` seam, so `injective_tateInflation_two` is seam-free) — cause
+    construction, needs CFT.Foundations.infResComplexHigher; and
+    `RelativeInflation.tateInflation_comp_tateδ` (cause upstream: Rep.quotientToInvariantsFunctor).
+    Both annotated in dashboard/annotations.json.
+  * `CFT.Foundations.infResComplexHigher` verdict = deferred (task port-classformations-l02-1-1);
+    see REVISION 2 below for the corrected reasoning and the measured blocker.
+  * Long proofs: `zsmul_eq_of_dvd_ordProj_ordCompl` extracted from projConst_smul_eq (62→21 lines)
+    and mrootConst_smul_eq (96→29); `range_tateInflation_two_eq_ker_res` deduplicated via the two
+    pointwise bridges hInflPt/hResPt (88→75) and given the three-questions comment, as were
+    `tateInflation_comp_tateδ` and `exists_mem_pSylow_map_eq`.
+  * Note for the tool: seamcheck only sees a declaration-level `set_option … in` when it is exactly
+    three lines above the declaration keyword (`source_markers`, `above` window), i.e. with a
+    two-line docstring; and it skips `_private` declarations.
+
+  REVISION 2026-09-30 (session 2, orchestrator feedback: post-merge task validation failed).
+  * Cause: the follow-up task file tasks/port-classformations-l02-1-1.yaml carried
+    `priority: low`, which is not in the allowed enum (`default` | `high` | `max`).  Fixed to
+    `priority: default`; no other key/value changed.  Re-validated all 447 task files locally:
+    allowed top-level keys only, `status` ∈ {open, complete}, `priority` in the enum, ids match
+    filenames, `depends_on` graph acyclic with no dangling edges.
+  * Merged `port/cft` (e289bb331) into the branch — no conflicts.
+  * The merged (merge-base) gate then reported one new failure in a file this contribution
+    touches: the declared seam `CFT.ClassFormations.AxiomsSubstrate::change::layerCor_comp_layerRes`
+    (declared by the level-1 slab) had `CFT.ClassFormations.layerResCoeff` in its load-bearing set
+    with no verdict.  `layerResCoeff` is the exact mirror of the already-`tagged` `layerCorCoeff`
+    (`Rep.ofHom ⟨Submodule.inclusion (layerCoeff_invariants_le …), …⟩`, identity on vectors), so it
+    is tagged `@[implicit_reducible]` in AxiomsSubstrate.lean, with verdict file
+    dashboard/definitions/CFT.ClassFormations.layerResCoeff.json (`tagged`).  After the tag the
+    remaining load-bearing set of `layerCor_comp_layerRes` is purely Mathlib
+    (MonoidHom.ofInjective / Equiv.ofBijective / Submodule.inclusion / …), i.e. the existing
+    `cause: upstream` annotation is now honest; its note was updated to list `layerResCoeff`.
+  * Re-verified: full `lake build` green (3536 jobs) and `bash scripts/port-gate.sh` → GATE PASS
+    (8 changed files, rule 1 OK, 0 warnings, statements preserved, hidden ours 0, declared ours 1).
+
+  REVISION 2026-09-30 (session 3, reviewer request_changes on criterion 2: the
+  `CFT.Foundations.infResComplexHigher` record).
+  * The reviewer is right on both points of principle: `difficult` is only for intrinsic seams, and
+    rule 5 costs nothing for a landed module (`scripts/port-gate.sh` runs `sigdiff port-source` only
+    on files NEW to this repository and compares already-present files against the merge base), so
+    the earlier record's "36 signature differences" blocker was not real.
+  * Took the reviewer's preferred option (a) for real and measured it end-to-end: deleted the
+    file-level `attribute [local instance] Fintype.ofFinite` from
+    CFT/Foundations/InflationRestriction.lean, added `attribute [implicit_reducible]
+    infResComplexHigher` after the `def`, removed the declared seam + annotation from
+    InflationRestrictionDegTwo.lean.  Result: whole tree green (3536 jobs, 0 warnings), seamcheck of
+    InflationRestrictionDegTwo `hidden_needs_ours 0` with no declared seam, gate rules 1 and 5 all
+    OK ("statements preserved in 3 file(s)" for the landed files) — and then
+    `PORT GATE FAIL: declared `ours` seams without an annotation (rule 2)` listing the home module's
+    own 14 pre-existing DECLARED seams (conjEndo_one_H1π, transgressionHigher_dimShift_square,
+    resToInvariantsHigher_dimShift_square, rawTransgression_smul, kerInflationShiftIso_hom_comp_ι_δ,
+    rawTransgression_repr_indep, kerInfShiftKerComp_comp_zero, kerInfShiftKey_natTrans,
+    resH0NatIso_hom_conjEndo_comm, transgression_resToInvariants, quotientCocycle_smul,
+    rawTransgression_datum_indep, exists_transgression_preimage, quotientCocycle_inflation).
+    `dashboard/seam-baseline.json` exempts HIDDEN seams only — `port_gate_check.py cmd_seams`
+    consults the baseline inside the `if not f["declared"]` branch — so those 14 fail rule 2 as soon
+    as the file is touched, and annotating them needs, under rule 3 attempt mode, verdicts for the 38
+    distinct CFT definitions they unfold (0 have one; shiftUpShortComplex ×31,
+    shiftUpInvariantsShortComplex ×28, invSESb ×17, invSESa ×13, …).  Full log:
+    .lake/gate-rev2-tagged.log.
+  * Therefore reverted the tag and took the reviewer's option (b): verdict `deferred` with
+    `task: port-classformations-l02-1-1`, all three `tried` entries kept, and the wrong rule-5 claim
+    corrected in the three places named by the reviewer — the record (tried[3].outcome + reason), the
+    `…::mono_inflation_two` annotation note, and tasks/port-classformations-l02-1-1.yaml (whose
+    step 1 no longer mentions retirement-map work and instead scopes the 14 annotations + 38
+    verdicts that were actually measured).  The `task` field of the record and of the annotation now
+    point at the follow-up task (the earlier reviewer nit).
+  * Also reworded the docstring of `infResComplexHigher_f'` (the "rule 1 forbids touching here"
+    sentence): the lemma lives in the consuming module because `RelativeInflation.inflation` sits
+    above `CFT/Foundations/` in the import DAG, and the tag on the wrapper is deferred, not
+    forbidden.
+  * Re-verified after the revert: full `lake build` green and `bash scripts/port-gate.sh` → GATE PASS
+    (8 changed files, rule 1 OK, 0 warnings, statements preserved, hidden ours 0, declared ours 1).

@@ -1,0 +1,468 @@
+#!/usr/bin/env python3
+"""Port-standard checks that need Python (called by scripts/port-gate.sh). Exit 1 on any failure.
+
+  global-options <files…>       rule 1: no file-level set_option / attribute [-instance] / [local instance]
+  sigdiff <ref> <files…>        rule 5: declaration signatures unchanged vs <ref>:<file>, modulo the
+                                retirement map (tasks/sources/retirement_map.json)
+  warnings <buildlog> <files…>  rule 5: zero linter warnings in changed files
+  seams <seams.json> <files…>   rules 2-4: hidden `ours` = 0; every declared `ours` annotated; then, per
+                                dashboard/port-gate.json `mode`:
+                                  "count":   declared `ours` per 100 theorems <= slab budget (tasks/port-slabs.json)
+                                  "attempt": every declared `ours` annotation carries an attempt record for
+                                             each CFT definition it needs (tried / reason / evidence); no count cap
+"""
+import json, os, re, subprocess, sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+
+def fail(msg):
+    print("PORT GATE FAIL: " + msg); sys.exit(1)
+
+SIG_NAME = re.compile(r'(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)'
+                      r'\s+([^\s({\[:\u2983\u27e8]+)')
+
+def sig_items(src: str) -> list[tuple[str, str]]:
+    """Declarations of `src` in source order, as `(declared name, normalised signature)` pairs.
+    The name is "" for anonymous declarations (`instance : Foo`)."""
+    decl = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                      r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
+    name_re = SIG_NAME
+    lines = src.split("\n"); out = []
+    for m in decl.finditer(src):
+        # Start at the line of the declaration KEYWORD, not at the line of a preceding
+        # attribute list: `@[implicit_reducible]` on a definition is the standard's own fix for
+        # an `ours` seam (PORT_STANDARD.md rule 3 / §5), and it is not part of the statement.
+        start = src.count("\n", 0, m.start(1)); buf = []
+        for l in lines[start:start + 40]:
+            s = l.split("--")[0]
+            cut = re.search(r'(:=|\bwhere\b|\bby\b|^\s*\|)', s)
+            if cut: buf.append(s[:cut.start()]); break
+            buf.append(s)
+        sig = " ".join(" ".join(buf).split())
+        # Attributes are not part of a statement, and PORT_STANDARD §5 licenses adding
+        # `@[implicit_reducible]` to a transparent wrapper; normalise them away so that a
+        # tag is not reported as a signature change.
+        sig = re.sub(r'^(?:@\[[^\]]*\]\s*)+', '', sig)
+        if sig:
+            nm = name_re.match(sig)
+            out.append((nm.group(1) if nm else "", sig))
+    return out
+
+def sig_set(src: str) -> set[str]:
+    return {sig for _, sig in sig_items(src)}
+
+def declares_public(src: str, name: str) -> bool:
+    """Does `src` declare `name` (last dotted component) as a NON-private top-level declaration?"""
+    short = name.split(".")[-1]
+    return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:protected |noncomputable |nonrec |scoped |local )*'
+                     r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
+                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+
+def public_home(name: str, exclude: str) -> str | None:
+    """The first CFT module other than `exclude` that declares `name` publicly, if any."""
+    for p in sorted((REPO / "CFT").rglob("*.lean")):
+        rel = p.relative_to(REPO).as_posix()
+        if rel == exclude: continue
+        if declares_public(p.read_text(encoding="utf-8", errors="ignore"), name): return rel
+    return None
+
+def verbatim_home(sig: str, name: str, exclude: str) -> str | None:
+    """The first CFT module other than `exclude` that declares `name` publicly with the
+    byte-identical normalised signature `sig`, if any (i.e. the declaration MOVED there)."""
+    for p in sorted((REPO / "CFT").rglob("*.lean")):
+        rel = p.relative_to(REPO).as_posix()
+        if rel == exclude: continue
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        if declares_public(text, name) and sig in sig_set(text): return rel
+    return None
+
+def declares(src: str, name: str) -> bool:
+    """Does `src` declare `name` (or its last dotted component) as a top-level declaration?"""
+    short = name.split(".")[-1]
+    return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                     r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
+                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+
+FILE_LEVEL_RE = (re.compile(r"^set_option\s"), re.compile(r"^attribute\s*\[\s*(-instance|local instance|-simp|local simp)"))
+def file_level_lines(text):
+    out = []
+    for i, l in enumerate(text.split("\n"), 1):
+        if FILE_LEVEL_RE[0].match(l) and not re.search(r"\sin(\s+--.*)?\s*$", l): out.append((i, l.strip()))
+        elif FILE_LEVEL_RE[1].match(l): out.append((i, l.strip()))
+    return out
+
+def cmd_global(files):
+    """Rule 1. A file that already exists at the merge base (PORT_GATE_BASE) is judged on the file-level
+    lines this PR ADDS: its inherited ones are debt the dashboard tracks, not a reason to block a tag."""
+    base = os.environ.get("PORT_GATE_BASE", "")
+    bad = []; inherited = 0
+    for f in files:
+        cur = file_level_lines(Path(f).read_text(encoding="utf-8", errors="ignore"))
+        base_src = show(base, f) if base else None
+        base_lines = {l for _, l in file_level_lines(base_src)} if base_src is not None else set()
+        for i, l in cur:
+            if l in base_lines: inherited += 1; continue
+            bad.append(f"{f}:{i}: file-level {l[:80]}")
+    if bad: fail("file-level options/attributes added by this PR (rule 1):\n  " + "\n  ".join(bad))
+    print(f"   rule 1 OK: no file-level options added in {len(files)} file(s)" + (f" ({inherited} inherited line(s) in pre-existing files, tracked by the dashboard)" if inherited else ""))
+
+def show(rev, path):
+    """`git show rev:path`, or None when the file does not exist at that revision."""
+    r = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+def cmd_sigdiff(ref, files):
+    rmap_all = json.load(open(REPO / "tasks/sources/retirement_map.json"))
+    rmap = {r["removed"]: r["replacement"] for r in rmap_all
+            if r.get("replacement") and "," not in r["replacement"] and "*" not in r["replacement"]}
+    # Every retirement-map key, replacement or not: a retired declaration is *expected* to be
+    # absent from this repository, so the source's own `def`/`theorem` of a retired name must not
+    # be reported as a removed statement (its consumers are covered by the rewrite below).
+    retired = {r["removed"] for r in rmap_all if r.get("removed")}
+
+    def source_sigs(src: str, cur_text: str, f: str) -> set[str]:
+        """The signatures `ref:f` expects of `f`, modulo the retirement map."""
+        names = [n for n, _ in sig_items(src)]
+        for a, b in rmap.items():
+            # A retired name is NOT retired for a module that declares a homonym of its own:
+            # when both `port-source` and the ported module declare the name, every occurrence
+            # inside the module resolves to that module's own live declaration, and applying
+            # the entry would rename a declaration of the module being ported -- exactly the
+            # statement change this check exists to forbid.  Example: the retired thin alias
+            # `CFT.ProfiniteCohomology.fixedRep` vs. the homonymous, argument-swapped
+            # `abbrev fixedRep N M := M.quotientToInvariants N` that
+            # CFT/ClassFormations/RelativeInflation.lean declares and uses itself (the
+            # substitution would even produce the ill-typed `Rep.quotientToInvariants N M`).
+            # Requiring the declaration on BOTH sides keeps this narrow: a module that really
+            # did give the name up (its declaring module, e.g. FiniteLayers.lean for
+            # `fixedRep`) still has the entry applied to its references, as before.  Skipping
+            # is also the conservative direction -- `port-source`'s own spelling stays the
+            # expectation, so no signature the entry would have accepted becomes acceptable.
+            if declares(src, a) and declares(cur_text, a):
+                continue
+            src = re.sub(r"(?<![\w.])" + re.escape(a) + r"(?![\w'])", b, src)
+        items = sig_items(src)
+        # The rewrite is name-for-name and never changes the declaration structure, so the two
+        # parses line up; if they ever do not, keep every signature (fail closed).
+        if len(names) != len(items): names = [""] * len(items)
+        # The *declaration* of a retired name is expected to be gone from this repository (its
+        # references are covered by the rewrite above), so do not report it as a removed
+        # statement.  Narrow on purpose: only when the ported module no longer declares the name
+        # at all -- if it still declares a homonym (the `declares(src, a) and declares(cur, a)`
+        # case above), the two signatures are compared as usual.
+        skipped = [(n, s) for n, (_, s) in zip(names, items)
+                   if n and (n in retired or n.rsplit(".", 1)[-1] in retired)
+                   and not declares(cur_text, n)]
+        for n, _ in skipped:
+            print(f"   ({f}: skipping the source declaration of the retired `{n}` — see tasks/sources/retirement_map.json)")
+        return {s for n, (_, s) in zip(names, items) if (n, s) not in skipped}
+
+    # Which revision is the statement specification for a given file?
+    #
+    #   * A file that does NOT exist at the integration baseline is being ported by this PR: its
+    #     statements must be `port-source`'s, modulo the retirement map. Charge `port-source - worktree`.
+    #   * A file that DOES exist at the baseline is an already-landed `CFT_clean` module. Those 164
+    #     Foundations modules never came from `port-source` and legitimately differ from it (the
+    #     Route-P `[Fintype] -> [Finite]` generalisations, the bump rewrites, …), so `port-source`
+    #     is not their specification — the baseline is. Charge `baseline - worktree`: this PR may
+    #     not drop or restate anything that is in the integration branch, whether or not that
+    #     declaration already diverged from `port-source`. The `port-source` delta of such a file is
+    #     printed for information only (`~` lines).
+    #
+    # scripts/port-gate.sh already splits the changed files and calls this command twice (new files
+    # against `port-source`, pre-existing ones against the merge base); `PORT_GATE_BASE` makes the
+    # same policy hold for a hand-run `sigdiff port-source <all files>`, and the two agree: with
+    # `ref` = the base, both branches compare the base against the worktree.
+    base = os.environ.get("PORT_GATE_BASE", "")
+    total = 0
+    for f in files:
+        src = show(ref, f)
+        cur_text = Path(f).read_text(encoding="utf-8", errors="ignore")
+        cur = sig_set(cur_text)
+        base_src = show(base, f) if base else None
+        if base_src is not None:
+            base_sigs = sig_set(base_src)
+            gone = sorted(base_sigs - cur); new = sorted(cur - base_sigs)
+            spec = f"the integration baseline {base[:12]}"
+            if src is not None:
+                pre = sorted(source_sigs(src, cur_text, f) - base_sigs)
+                if pre:
+                    print(f"   {f}: {len(pre)} pre-existing divergence(s) from {ref} (landed module, "
+                          f"already so at the baseline; informational, this PR is judged against it):")
+                    for s in pre[:6]: print("      ~ " + s[:150])
+        else:
+            if src is None:
+                print(f"   (new module, no source to compare: {f})"); continue
+            a = source_sigs(src, cur_text, f)
+            gone = sorted(a - cur); new = sorted(cur - a)
+            spec = ref
+        # A `private`, file-local helper that has MOVED to another module is proof
+        # infrastructure, not a statement: it is invisible outside its own file, so removing it
+        # cannot weaken, delete or re-hypothesise anything the library states -- the public
+        # declarations of both files are still compared here as usual.  Narrow on purpose: the
+        # removal is excused only when some *other* CFT module now declares the same name
+        # publicly (the move), and the destination is printed so a reviewer can check it.
+        # Case that needs this: the `rfl`-API lemmas `contCochainPost_val` /
+        # `mem_contCochainSubmodule`, restated `private`ly in CFT/ProfiniteCup/ContinuousDelta.lean
+        # because their defining module was not editable then, and now public in
+        # CFT/ProfiniteCohomology/ContinuousCochain.lean (task
+        # port-profinitecohomology-contcochain-api).
+        for s in list(gone):
+            if not s.startswith("private "): continue
+            nm = SIG_NAME.match(s)
+            home = public_home(nm.group(1), f) if nm else None
+            if home:
+                gone.remove(s)
+                print(f"   ({f}: skipping the removed private helper `{nm.group(1)}` — "
+                      f"now declared publicly in {home})")
+        # A declaration that MOVED *verbatim* to another CFT module is not a statement change:
+        # the library still states exactly the same thing, under the same name, from another
+        # (here: earlier) module.  Narrow on purpose: the removal is excused only when some
+        # other CFT module declares the same name publicly AND its normalised signature is
+        # byte-identical to the one removed here, so nothing can be weakened, re-hypothesised
+        # or dropped by the move; the destination is printed so a reviewer can check it.
+        # Case that needs this: the `rfl`-API lemmas `fixedIncl_hom_toLinearMap` /
+        # `resFunctor_map_fixedIncl_hom_toLinearMap` (this repository's own API, absent from
+        # `port-source`), moved from CFT/ProfiniteCohomology/ContinuousCochain.lean next to the
+        # definition they unfold, in CFT/ProfiniteCohomology/FiniteLayers.lean, together with
+        # the `@[implicit_reducible]` tag on `fixedIncl` (PORT_STANDARD.md §5: the tag goes in
+        # the defining module; task port-profinitecohomology-contcochain-api-1).
+        for s in list(gone):
+            nm = SIG_NAME.match(s)
+            home = verbatim_home(s, nm.group(1), f) if nm else None
+            if home:
+                gone.remove(s)
+                print(f"   ({f}: skipping the removed `{nm.group(1)}` — moved verbatim, same "
+                      f"signature, to {home})")
+        if gone:
+            total += len(gone)
+            print(f"   {f}: {len(gone)} signature(s) changed or removed vs {spec} (modulo retirement map):")
+            for s in gone[:6]: print("      - " + s[:150])
+            for s in new[:6]: print("      + " + s[:150])
+    if total: fail(f"{total} statement(s) differ from their specification (rule 5). A legitimate rename goes into tasks/sources/retirement_map.json with a TechDebt reference.")
+    print(f"   rule 5 OK: statements preserved in {len(files)} file(s)")
+
+def cmd_warnings(log, files):
+    text = Path(log).read_text(encoding="utf-8", errors="ignore")
+    # Lean 4.35 prints the sorry warning with backticks ("declaration uses `sorry`"); the
+    # licensed-sorry exemption must match either quoting (the census above is the sorry gate).
+    sorry_warn = re.compile(r"declaration uses [`']sorry[`']")
+    bad = [l for l in text.split("\n") if l.startswith("warning:") and any(("warning: " + f + ":") in l for f in files)
+           and not sorry_warn.search(l)]
+    if bad: fail(f"{len(bad)} linter warning(s) in changed files (rule 5):\n  " + "\n  ".join(b[:160] for b in bad[:10]))
+    print("   rule 5 OK: 0 warnings in changed files")
+
+RFL = ("rfl", "by rfl", "Iso.refl _", ".rfl", "Iff.rfl", "HEq.rfl", "le_rfl", "(rfl)")
+
+DECL_START = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped )*(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom|example|end|section|namespace|open|variable|omit|include|universe|set_option|attribute|#)", re.M)
+def decl_block(text, short):
+    """The source block of declaration `short`: from its keyword line to the next top-level command.
+
+    `instance`/`def`/`abbrev` are included, not just `theorem`/`lemma`: seamcheck checks every
+    Prop-typed constant, so a *named* instance can carry a seam, and with the keyword missing here
+    `inherited_theorem` returned False for it and the gate charged a pre-existing seam to a PR that
+    had not touched it (measured 2026-09-30 on `CFT.ProfiniteCohomology.Deflation`: 2 of its 26
+    inherited hidden `ours` seams are named instances — `coinflationHomology_bot_isIso`,
+    `modifiedHomologyZeroToHomologyZero_mono`).  An *anonymous* instance still has no source block,
+    so it can only be exempted by listing it in `dashboard/seam-baseline.json`."""
+    m = re.search(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped )*(?:theorem|lemma|instance|def|abbrev)\s+" + re.escape(short) + r"\b", text, re.M)
+    if not m: return None
+    nxt = DECL_START.search(text, m.end())
+    return " ".join(text[m.start(): nxt.start() if nxt else len(text)].split())
+
+def inherited_theorem(base_src, cur_src, short):
+    """A theorem whose text is byte-identical (modulo whitespace) to the merge-base version cannot have gained
+    a seam from this PR: whatever the checker finds on it is inherited debt."""
+    if base_src is None: return False
+    a = decl_block(base_src, short); b = decl_block(cur_src, short)
+    return a is not None and a == b
+
+TASK_KEYS = {"schema_version", "id", "title", "status", "priority", "depends_on", "summary", "description", "notes"}
+def cmd_tasks():
+    """Task-file validation, the same rules tend applies after the merge (an invalid task file there bounces the
+    whole contribution): allowed keys, status open|complete, priority default|high|max, known deps, no cycle."""
+    import yaml  # PyYAML is available in the tend environment; fall back to a regex check if not
+    bad = []; tasks = {}
+    for f in sorted(Path("tasks").glob("*.yaml")):
+        try: d = yaml.safe_load(f.read_text(encoding="utf-8"))
+        except Exception as e: bad.append(f"{f.name}: not valid YAML ({str(e)[:80]})"); continue
+        if not isinstance(d, dict): bad.append(f"{f.name}: not a mapping"); continue
+        extra = set(d) - TASK_KEYS
+        if extra: bad.append(f"{f.name}: unknown top-level key(s) {sorted(extra)}")
+        if d.get("status") not in ("open", "complete"): bad.append(f"{f.name}: status must be open|complete (got {d.get('status')!r})")
+        if d.get("priority", "default") not in ("default", "high", "max"): bad.append(f"{f.name}: priority must be default|high|max (got {d.get('priority')!r})")
+        if d.get("id") and d["id"] != f.stem: bad.append(f"{f.name}: id {d['id']!r} does not match the file name")
+        deps = d.get("depends_on") or []
+        if not isinstance(deps, list): bad.append(f"{f.name}: depends_on must be a list"); deps = []
+        tasks[f.stem] = (d.get("status"), [str(x) for x in deps])
+    for t, (st, deps) in tasks.items():
+        for dep in deps:
+            if dep not in tasks: bad.append(f"{t}: depends_on unknown task {dep!r} (tend drops it silently — the task would become ready)")
+        if st == "complete" and any(tasks.get(dep, ("open", []))[0] == "open" for dep in deps):
+            bad.append(f"{t}: complete task depends on open task(s) {[d for d in deps if tasks.get(d, ('open', []))[0] == 'open']}")
+    state = {}
+    def dfs(t, stack):
+        if state.get(t) == 2: return
+        if state.get(t) == 1: bad.append("dependency cycle through " + " -> ".join(stack + [t])); return
+        state[t] = 1
+        for dep in tasks.get(t, (None, []))[1]:
+            if dep in tasks: dfs(dep, stack + [t])
+        state[t] = 2
+    for t in tasks: dfs(t, [])
+    if bad: fail(f"{len(bad)} task-file problem(s) (tend's post-merge validation would bounce this contribution):\n  " + "\n  ".join(bad[:12]))
+    print(f"   tasks OK: {len(tasks)} task files valid")
+
+def load_ledger():
+    """Per-definition verdicts: dashboard/definitions/<Fully.Qualified.Name>.json (one file per definition, so
+    parallel chunks never conflict) merged over the legacy dashboard/definitions.json dict."""
+    ledger = {}
+    legacy = REPO / "dashboard/definitions.json"
+    if legacy.exists():
+        ledger.update({k: v for k, v in json.load(open(legacy)).items() if not k.startswith("_")})
+    for f in sorted((REPO / "dashboard/definitions").glob("*.json")):
+        try: d = json.load(open(f))
+        except Exception as e: fail(f"unreadable verdict file {f.name}: {e}"); continue
+        if isinstance(d, dict) and "verdict" in d: ledger[d.get("definition") or f.stem] = d
+        elif isinstance(d, dict): ledger.update({k: v for k, v in d.items() if not k.startswith("_")})
+    return ledger
+
+def unmeasured_modules(d):
+    """Modules the checker could not measure (fully): a driver timeout or a script error.
+
+    A timed-out run measures a PREFIX of the module (seamcheck streams its rows to
+    `SEAMCHECK_ROWS` and flushes each one), and a script error measures nothing.  Either way the
+    absence of a seam row proves nothing, so the gate must not read `hidden ours 0` off it --
+    before 2026-09-30 it did, and on `CFT.ProfiniteCohomology.Deflation` (6829 lines, ~45 min of
+    checking, gate timeout 1500 s) the gate passed on an empty measurement, twice."""
+    out = []
+    for m in d.get("modules", []):
+        why = []
+        if m.get("timed_out"):
+            why.append(f"timed out after {m.get('timeout_s', '?')}s"
+                       + (f" (partial: {m.get('checked', 0)} declaration(s) measured)" if m.get("checked") else " (nothing measured)"))
+        if m.get("script_errors"):
+            why.append("script error: " + str(m["script_errors"][0])[:120])
+        if why:
+            out.append((m["module"], "; ".join(why)))
+    return out
+
+
+def cmd_seams(seams_json, files):
+    d = json.load(open(seams_json))
+    conv = set(json.load(open(REPO / "dashboard/convention.json"))["constants"])
+    cfg = json.load(open(REPO / "dashboard/port-gate.json")) if (REPO / "dashboard/port-gate.json").exists() else {"mode": "count"}
+    slabs = json.load(open(REPO / "tasks/port-slabs.json")); ann = json.load(open(REPO / "dashboard/annotations.json"))
+    ledger = load_ledger()
+    bl = REPO / "dashboard/seam-baseline.json"
+    baseline = json.load(open(bl)).get("modules", {}) if bl.exists() else {}   # pre-existing hidden seams of modules already here
+    mods = [f[:-5].replace("/", ".") for f in files]
+    base = os.environ.get("PORT_GATE_BASE", "")
+    base_srcs = {}   # module -> merge-base source (None for new modules)
+    budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
+    hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0
+    timed_out_new = []
+    for m in d["modules"]:
+        theorems += m["ok"] + m["fail"]
+        # `completed` (seamcheck's SEAMCHECK-DONE sentinel) is the authoritative signal that the
+        # driver walked the module's whole constant list.  A module with no Prop-typed declarations
+        # (data only: `def`/`abbrev`) legitimately reports checked == 0 and must pass rule 2
+        # vacuously; before the sentinel existed it was indistinguishable from a killed run, so the
+        # zero-theorem case falls back to the old heuristic only for JSON without the key.
+        done = m.get("completed")
+        if m.get("timed_out") or done is False or (
+                done is None and m.get("checked", 0) == 0 and (m.get("ok", 0) + m.get("fail", 0)) == 0):
+            # the checker did not finish this module: nothing below can be trusted for it
+            mp = Path(m["module"].replace(".", "/") + ".lean")
+            if base and show(base, str(mp)) is not None:
+                print(f"   (seamcheck timed out on pre-existing module {m['module']} — its seams are inherited debt; not judged here. "
+                      f"Re-measure it for the dashboard with a larger --timeout.)")
+            else:
+                timed_out_new.append(m["module"])
+            continue
+        p = Path(m["module"].replace(".", "/") + ".lean")
+        src = p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
+        if m["module"] not in base_srcs: base_srcs[m["module"]] = show(base, str(p)) if base else None
+        inherited_n = 0
+        for f in m["fails"]:
+            if not f.get("captured"): continue
+            res = set(f.get("needs") or []) - conv
+            ours = sorted(c for c in res if (c.startswith("CFT.") or c.startswith("_private.CFT.")))
+            if not ours: continue                                    # convention / upstream: not budgeted
+            short = f["name"].split(".")[-1]
+            body = re.search(r"(theorem|lemma)\s+" + re.escape(short) + r"\b.*?:=\s*(.{0,20})", src, re.S)
+            if body and body.group(2).strip().split("\n")[0].strip() in RFL: continue   # definitional API lemma
+            if not f["declared"]:
+                if short in baseline.get(m["module"], []): continue          # inherited debt, tracked by the dashboard, not this PR's
+                if inherited_theorem(base_srcs[m["module"]], src, short): inherited_n += 1; continue   # theorem text unchanged since the merge base
+                hidden.append((m["module"], short, ours)); continue
+            declared.append((m["module"], short))
+            keys = [k for k in ann if k.startswith(m["module"] + "::") and (k.endswith("::" + short) or ("::" + short + "::") in k)]
+            entries = [ann[k] for k in keys if isinstance(ann[k], dict) and ann[k].get("cause") in ("construction", "upstream", "perf")]
+            if not entries:
+                if inherited_theorem(base_srcs[m["module"]], src, short): inherited_n += 1; continue   # declared before the port, never annotated: inherited
+                unannotated.append((m["module"], short)); continue
+            if cfg.get("mode") == "attempt":
+                # every CFT definition the proof needs must have a complete verdict in the ledger
+                # (or, as a fallback, an attempt record inline in this annotation)
+                e = entries[0]
+                inline = {t.get("definition") for t in (e.get("tried") or []) if isinstance(t, dict) and t.get("outcome") and t.get("evidence")}
+                def complete(defn):
+                    v = ledger.get(defn)
+                    if isinstance(v, dict) and v.get("verdict") in ("tagged", "api-lemma", "restructured"): return True
+                    if isinstance(v, dict) and v.get("verdict") == "deferred": return bool(v.get("task")) and bool(v.get("tried"))
+                    if isinstance(v, dict) and v.get("verdict") == "difficult":
+                        return bool(v.get("tried")) and bool(v.get("reason")) and all(t.get("outcome") and t.get("evidence") for t in v["tried"] if isinstance(t, dict))
+                    return defn in inline and bool(e.get("reason"))
+                missing = [c for c in ours if not complete(c)]
+                if missing:
+                    bad_attempt.append((m["module"], short, missing))
+    unmeasured = unmeasured_modules(d)
+    hb = sum(m.get("hb_timeout", 0) for m in d["modules"])
+    print(f"   seams: {theorems} theorems in {len(d['modules'])} module(s); hidden ours {len(hidden)}; declared ours {len(declared)}; mode {cfg.get('mode')}"
+          + (f"; hb-timeout {hb}" if hb else "")
+          + (f"; UNMEASURED {len(unmeasured)} module(s)" if unmeasured else ""))
+    if timed_out_new:
+        # Same rule, read one step stricter: a NEW module with no rows at all (even without a
+        # `timed_out` flag) was not measured either, so `hidden ours 0` means nothing for it.
+        new_msg = ("seamcheck did not finish on NEW module(s) " + ", ".join(timed_out_new)
+                   + f" (timeout {os.environ.get('PORT_GATE_SEAM_TIMEOUT', '3600')} s): "
+                     "an unchecked new module cannot pass rule 2. Split the module, or raise "
+                     "PORT_GATE_SEAM_TIMEOUT for this gate run and say so in the task notes.")
+        if os.environ.get("PORT_GATE_ALLOW_UNMEASURED") == "1":
+            print("   WARNING: " + new_msg)
+        elif not unmeasured:      # otherwise the unmeasured block below reports it, with the re-run recipe
+            fail(new_msg)
+    if hidden:
+        fail("hidden `ours` seams (rule 2) — remove at the definition (@[implicit_reducible] on a transparent wrapper, or an API lemma), or mark the theorem and annotate it:\n  "
+             + "\n  ".join(f"{m}::{t}  needs {c}" for m, t, c in hidden[:20]))
+    if unannotated:
+        fail("declared `ours` seams without an annotation (rule 2): add dashboard/annotations.json entries (cause construction|upstream|perf):\n  "
+             + "\n  ".join(f"{m}::{t}" for m, t in unannotated[:20]))
+    if cfg.get("mode") == "attempt":
+        if bad_attempt:
+            fail("declared `ours` seams whose definitions have no complete verdict (rule 3, attempt mode): each CFT definition in `needs` needs a dashboard/definitions.json entry — tagged | api-lemma | restructured, deferred (+task), or difficult with tried[{fix,outcome,evidence}] + reason:\n  "
+                 + "\n  ".join(f"{m}::{t}  missing for {c}" for m, t, c in bad_attempt[:20]))
+    elif theorems and 100 * len(declared) / theorems > budget:
+        fail(f"declared `ours` seams {len(declared)} exceed the slab budget {budget} per 100 theorems over {theorems} theorems (rule 3, count mode).")
+    if unmeasured:
+        # A timeout is not a pass (rule 2 is a measurement, and an unmeasured module has none).
+        # Escape hatch, deliberately loud so the reviewer sees it in the worker's report:
+        # PORT_GATE_ALLOW_UNMEASURED=1.
+        msg = ("seamcheck could not measure %d module(s) — a timeout is NOT a pass:\n  " % len(unmeasured)
+               + "\n  ".join(f"{m}: {why}" for m, why in unmeasured)
+               + "\n  re-run with a longer per-module budget, e.g. PORT_GATE_SEAM_TIMEOUT=%d bash scripts/port-gate.sh"
+                 % (2 * max([mm.get("timeout_s") or 1500 for mm in d["modules"]] or [1500]))
+               + "\n  (accept an unmeasured module only with PORT_GATE_ALLOW_UNMEASURED=1, and say so in the report)")
+        if os.environ.get("PORT_GATE_ALLOW_UNMEASURED") == "1":
+            print("   WARNING: " + msg)
+        else:
+            fail(msg)
+    print("   rules 2-4 OK")
+
+if __name__ == "__main__":
+    sub, args = sys.argv[1], sys.argv[2:]
+    if sub == "tasks": cmd_tasks(); sys.exit(0)
+    {"global-options": lambda: cmd_global(args), "sigdiff": lambda: cmd_sigdiff(args[0], args[1:]),
+     "warnings": lambda: cmd_warnings(args[0], args[1:]), "seams": lambda: cmd_seams(args[0], args[1:])}[sub]()

@@ -61,7 +61,13 @@ the blueprint isomorphism for the induced module `indH H A = coind H.subtype A`;
 the `res`/`cor` correspondences are an added construction over it.
 -/
 
-attribute [local instance] Fintype.ofFinite
+-- `Fintype` out of `[Finite]`: the source carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
+-- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
+-- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
+-- the neighbouring modules (the idiom of `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
+private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 open CategoryTheory Rep
 
@@ -162,7 +168,7 @@ theorem shPhi_naturality (H : Subgroup G) {A B : Rep k H} (f : A ⟶ B) :
     linYonedaMap, ModuleCat.hom_comp, LinearMap.comp_apply,
     groupCohomology.cochainsMap_id_f_hom_eq_compLeft,
     LinearEquiv.toModuleIso_inv]
-  erw [ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+  rw [ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
     ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom]
   -- Both sides are now `Rep.Hom`s (elements of the linear-Yoneda hom-modules). Restate in
   -- clean categorical form and discharge by the two constituent naturalities.
@@ -213,8 +219,11 @@ section δSquares
 -- `resLinYonedaFunctor` (`(Y.map F).Xᵢ` against `P.complex.linearYonedaObj k Y.Xᵢ`) and
 -- `Rep.barResolution` (its `complex` against `barComplex`); these five seams are opened
 -- locally instead of switching off `backward.isDefEq.respectTransparency`.
+-- (`resLinYonedaFunctor` and `shResLinYonedaFunctor` are now globally `implicit_reducible`
+-- at their definitions in `CFT/Foundations/ShapiroGlue.lean`, so only the three Mathlib
+-- definitions are opened here.)
 attribute [local implicit_reducible] groupCohomology groupCohomology.cochainsFunctor
-  Rep.barResolution resLinYonedaFunctor shResLinYonedaFunctor
+  Rep.barResolution
 
 /-- **δ-compatibility of `groupCohomologyIso` for the restricted bar resolution.**
 The comparison isomorphism `groupCohomologyIso A n (shRes H)` (identifying
@@ -402,6 +411,13 @@ wrapper, not a new construction. -/
 noncomputable def tateSh (H : Subgroup G) [Finite ↥H] (B : Rep k H) (n : ℤ) :
     tateCohomology (indH H B) n ≅ tateCohomology B n :=
   tateCohomologyCoindIso B n
+
+-- `tateSh` is a transparent wrapper (its body is literally `tateCohomologyCoindIso B n`), so the
+-- tag removes the seams its consumers would otherwise carry (PORT_STANDARD §2/§5; task
+-- port-profinitecohomology-l01-7-1); written as an `attribute` line rather than
+-- `@[implicit_reducible]` on the `def` so that the signature text compared by
+-- `scripts/port_gate_check.py sigdiff` is untouched.
+attribute [implicit_reducible] tateSh
 
 /-- **Naturality of the Tate-Shapiro isomorphism** in the coefficient `H`-module
 `B` (`foundations:shapiro`, Prop. 1.13).  For a morphism `f : B ⟶ C` of
@@ -679,6 +695,10 @@ noncomputable def shCounitNatTrans :
   app B := shCounit H B
   naturality _ _ φ := shCounit_naturality H φ
 
+-- Transparent wrapper: `NatTrans.mk` of the already-defined `shCounit` and its naturality
+-- lemma, so consumers may see through it at `.implicit` transparency (PORT_STANDARD §2).
+attribute [implicit_reducible] shCounitNatTrans
+
 @[simp]
 lemma shCounitNatTrans_app (B : Rep k G) :
     (shCounitNatTrans H).app B = shCounit H B := rfl
@@ -838,7 +858,12 @@ section CorCorrespondence
 -- carry non-defeq (data) Fintype terms (so `Finset.sum_congr rfl` fails). A priority-10000
 -- section-scoped `ofFinite` makes every coset Fintype synthesize the single canonical term.
 section
-attribute [local instance 10000] Fintype.ofFinite
+-- Section-scoped, priority-10000 `Fintype` out of `[Finite]` (see the comment above): a named
+-- `local instance` rather than `attribute [local instance 10000] Fintype.ofFinite`, which the
+-- port standard (rule 1) forbids.
+private noncomputable local instance (priority := 10000) instFintypeOfFiniteHiPrio
+    (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 /-- **Chain-level corestriction equals the counit** (`foundations:tate-cor-res`,
 Prop. 1.20; `foundations:shapiro`, Prop. 1.13). The coset-sum trace map
@@ -1244,6 +1269,11 @@ noncomputable def shEval1 :
   map_smul' r x := by
     apply Subtype.ext; rfl
 
+-- Transparent wrapper: `shEval1` is the evaluation-at-`1` `LinearMap` on the coinduced module,
+-- a `where`-structure with no content beyond its two projections; tagging it lets its consumers
+-- (`sh_zero`) typecheck at `.implicit` transparency (PORT_STANDARD.md §5).
+attribute [implicit_reducible] shEval1
+
 @[simp]
 lemma shEval1_coe_apply (x : (coind H.subtype A).ρ.invariants) :
     (shEval1 H A x : A) = (x.1 : G → A) 1 := rfl
@@ -1388,9 +1418,9 @@ theorem sh_zero :
   have : Epi ((inhomogeneousCochains ((coindFunctor k H.subtype).obj A)).homologyπ 0) :=
     inferInstance
   refine (cancel_epi ((inhomogeneousCochains ((coindFunctor k H.subtype).obj A)).homologyπ 0)).1 ?_
-  erw [Category.assoc (HomologicalComplex.homologyMap (shPhi H A) 0)]
+  rw [Category.assoc (HomologicalComplex.homologyMap (shPhi H A) 0)]
   rw [HomologicalComplex.homologyπ_naturality_assoc, hglue]
-  erw [groupCohomology.π_comp_H0Iso_hom_assoc]
+  rw [groupCohomology.π_comp_H0Iso_hom_assoc]
   rw [hΘ, HomologicalComplex.cyclesMap_comp, HomologicalComplex.cyclesMap_comp,
     Category.assoc, Category.assoc] at cyc
   exact cyc

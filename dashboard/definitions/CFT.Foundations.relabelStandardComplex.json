@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.relabelStandardComplex",
+ "verdict": "tagged",
+ "wrapper": "`asIso (relabelStandardComplexHom e)` — the `Iso` packaging of the already-tagged chain map `relabelStandardComplexHom` (hom, inverse and two proof fields, no new data).",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] relabelStandardComplex` on its own line immediately after the definition in CFT/Foundations/StandardComplexGroupIso.lean, together with the same tag on `standardComplexRelabelIso`.",
+   "outcome": "WORKS. Both definitions drop out of the load-bearing set of every theorem of the module: `standardComplexRelabelIso_hom_f` (declared) and `standardComplexRelabelIso_inv_f` (hidden, baseline entry) go from `ours = ['CFT.Foundations.standardComplexRelabelIso', 'CFT.Foundations.relabelStandardComplex']` to `ours = []`, i.e. their residual unfoldings are Mathlib convention constants (`Rep.standardComplex`, `Representation.ofMulAction`, `MonoidAlgebra.mapDomainLinearMap`, …). The declared marker on `standardComplexRelabelIso_hom_f` has to stay: removing it makes the module fail to elaborate — after `simp only [...]` the goal is `inv (resDiagCongr e (n+1)).hom = (resDiagCongr e (n+1)).inv` and `IsIso (resDiagCongr e (n+1)).hom` is then not synthesizable (`failed to synthesize instance of type class IsIso (resDiagCongr e (n + 1)).hom`, even with a `letI` of exactly that instance in scope), because the goal's occurrence sits in the res-functor image category. That residual need is Mathlib-side, so the theorem now reports `ours = []`.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seam-scgi2.json CFT.Foundations.StandardComplexGroupIso — all 4 failing theorems report ours=[] (before, .lake/seam-scgi.json: standardComplexRelabelIso_hom_f and standardComplexRelabelIso_inv_f needed ['CFT.Foundations.standardComplexRelabelIso','CFT.Foundations.relabelStandardComplex']). Full `lake build`: green."
+  }
+ ],
+ "reason": "Transparent wrapper (`asIso` of a known chain map) — tagged in its defining module; it is no longer load-bearing for any theorem and the full build is green.",
+ "task": "port-foundations-tag-pass-2",
+ "date": "2026-09-30"
+}

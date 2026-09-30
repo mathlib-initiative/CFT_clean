@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.freeTensorHomDualityIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (transparent wrapper: `(freeTensorHomDualityEquiv C β).toModuleIso`, a ModuleCat relabel of the linear equivalence)",
+   "outcome": "tagged; full module build green, definition gone from `needs` of freeTensorHomDuality_naturality",
+   "evidence": ".lake/seams.json (needs contained CFT.Foundations.freeTensorHomDualityIso) vs .lake/seams2.json (needs has no CFT.*)"
+  }
+ ],
+ "reason": "Pure `LinearEquiv.toModuleIso` relabel of `freeTensorHomDualityEquiv`. Applied as a file-local `attribute [implicit_reducible] …` line next to the definition rather than an `@[implicit_reducible]` prefix, because scripts/port_gate_check.py sigdiff reads the attribute prefix as part of the signature and would report a (nonexistent) statement change.",
+ "task": "port-foundations-l01-1",
+ "date": "2026-09-29"
+}

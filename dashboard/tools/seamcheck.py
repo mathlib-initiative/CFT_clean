@@ -1,0 +1,448 @@
+#!/usr/bin/env python3
+"""Seam check (v2 oracle): re-typecheck compiled proof terms at `.implicit` transparency.
+
+Why not the tactic probe (seamcount.py)? `with_implicit t` only constrains the outermost unification:
+the elaborator raises transparency for application ARGUMENTS, so `exact ⟨rfl, h⟩`, `exact congrArg f rfl`
+or `exact id rfl` pass at `.implicit` while the same `rfl` as the whole term is caught. A seam hidden
+inside an argument -- the shape a laundering agent produces -- escapes. Source rewriting is also fragile.
+
+This tool takes each theorem's STORED proof term from the built .olean and runs `Meta.check` on it under
+`withTransparency .implicit`. The checker re-verifies every application node -- nested or not, tactic- or
+term-mode -- and may unfold only `[reducible]`, `[instance_reducible]`, `[implicit_reducible]` definitions.
+A failure means the proof relies on unfolding a plain `def` somewhere (TechDebt Part II §8's notion of a
+defeq seam), whatever the surface syntax. A second check at `.default` records which non-implicit
+constants were unfolded (a superset; not minimised), split into `ours` (CFT.*) and `upstream`.
+
+Per declaration the driver looks for the core marker (`set_option backward…/maxHeartbeats… in` on the
+declaration -- anywhere in its attached docstring/attribute block -- or inside its body, or file-level)
+and classifies FAIL declarations as `declared` or `hidden`.  `erw`/`change` in a proof are recorded in
+`weak_markers` but do NOT declare a seam (they say nothing about relying on a `def` unfolding; `erw` has
+its own rule).
+Only Prop-typed constants are checked (theorems / lemmas; `def` bodies are data). Internal names
+(`_proof_`, `match_`, equation lemmas, …) are skipped.
+
+Usage:
+    python3 dashboard/tools/seamcheck.py --repo . --jobs 12 --out check.json  CFT.Foundations.Tate …
+    python3 dashboard/tools/seamcheck.py --repo . --out ml.json Mathlib.RepresentationTheory.Rep.Basic   # noise floor
+Module arguments may be dotted names or paths.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+LEAN_TEMPLATE = r'''import @@MODULE@@
+set_option maxHeartbeats 0
+open Lean Meta Elab Command
+
+namespace SeamCheck
+
+def internalName (n : Name) : Bool :=
+  n.isInternal || [ "_proof_", ".proof_", "match_", "_eq_", ".eq_", "_cstage", "_unsafe_rec", "_sunfold",
+    ".injEq", ".sizeOf_spec", ".noConfusion", "_private" ].any (fun s => (n.toString.splitOn s).length > 1)
+
+/-- The kernel's application rule, under the AMBIENT transparency (`Meta.check` forces `.all`, which is
+why it cannot serve as a strictness oracle): every argument's type must be defeq to the parameter type,
+and every function type must expose a `∀` under `whnf`. Shared subterms are visited once. -/
+partial def strict (visited : IO.Ref (Std.HashSet Expr)) (e : Expr) : MetaM Unit := do
+  if (← visited.get).contains e then return
+  visited.modify (·.insert e)
+  match e with
+  | .app .. =>
+    e.withApp fun f args => do
+      strict visited f
+      let mut fType ← inferType f
+      for a in args do
+        strict visited a
+        let fType' ← whnf fType
+        match fType' with
+        | .forallE _ d b _ =>
+          let aType ← inferType a
+          unless ← isDefEq d aType do
+            throwError (← (← addMessageContext m!"ARG {a} : {aType} ≠ {d}").toString)
+          fType := b.instantiate1 a
+        | _ => throwError (← (← addMessageContext m!"NOT-A-PI {fType'}").toString)
+  | .lam n d b bi => do strict visited d; withLocalDecl n bi d fun x => strict visited (b.instantiate1 x)
+  | .forallE n d b bi => do strict visited d; withLocalDecl n bi d fun x => strict visited (b.instantiate1 x)
+  | .letE n t v b _ => do
+      strict visited t; strict visited v
+      let vT ← inferType v
+      unless ← isDefEq t vT do throwError (← (← addMessageContext m!"LET {v} : {vT} ≠ {t}").toString)
+      withLetDecl n t v fun x => strict visited (b.instantiate1 x)
+  | .mdata _ b => strict visited b
+  | .proj _ _ b => strict visited b
+  | _ => pure ()
+
+/-- Run `x` with its own heartbeat budget so one pathological `isDefEq` cannot hang the module; the
+budget exception surfaces to the caller as `HB-TIMEOUT`. `units` is in `maxHeartbeats`-option units
+(the context stores ×1000). -/
+def withHB (units : Nat) (x : MetaM α) : MetaM α := do
+  let start ← IO.getNumHeartbeats
+  withTheReader Core.Context (fun c => { c with initHeartbeats := start, maxHeartbeats := units * 1000 }) x
+
+def run (e : Expr) (mode : TransparencyMode) (rec? : Option (IO.Ref NameSet)) (allow : NameSet := {})
+    (units : Nat := 400000) : MetaM (Option String) := withHB units do
+  let visited ← IO.mkRef ({} : Std.HashSet Expr)
+  -- `tryCatchRuntimeEx`, not `try`: CoreM's `tryCatch` deliberately rethrows runtime exceptions
+  -- (heartbeats, recursion depth), which is exactly what the per-declaration budget produces.
+  tryCatchRuntimeEx
+    (do
+      withoutModifyingState do
+        withTransparency mode do
+          withCanUnfoldPred (fun cfg info => do
+            let ok ← canUnfoldDefault cfg info
+            if ok then
+              if let some ref := rec? then
+                unless (← canUnfoldDefault { cfg with transparency := .implicit } info) do
+                  ref.modify (·.insert info.name)
+              return true
+            -- measurement semantics: a constant in `allow` may unfold at any transparency Lean asks for
+            return allow.contains info.name) (strict visited e)
+      pure (none : Option String))
+    (fun ex => match ex with
+      | .error _ md => do pure (some (← md.toString))
+      | .internal id _ => do pure (some s!"INTERNAL:{(← id.getName)}"))
+
+/-- Leave-one-out minimisation of the recorded set: drop a constant whenever the strict check still
+passes at `.implicit` with the rest allowed. Returns the load-bearing set (may be empty when the
+superset was not enough: `NOT-CAPTURED`). -/
+def minimise (e : Expr) (s0 : NameSet) : MetaM (Option (List Name)) := do
+  unless (← run e .implicit none s0).isNone do return none
+  let mut s := s0
+  for c in s0.toList do
+    let s' := s.erase c
+    if (← run e .implicit none s' (units := 200000)).isNone then s := s'
+  return some s.toList
+
+/-- Where the result rows go.  NOT `logInfo`, and not `IO.getStdout`: inside a `run_cmd` both the
+message log and the standard streams are isolated by the command elaborator and released only when
+the whole command has finished (measured 2026-09-30: a `run_cmd` that writes `IO.getStdout` and then
+sleeps 12 s shows the line after 12 s; a write to a real file handle shows it at once).  So a
+driver-side timeout on a large module threw away every row already computed: on
+`CFT.ProfiniteCohomology.Deflation` (6829 lines, ~45 min) the gate's 1500 s run produced ZERO rows,
+and the gate then reported `hidden ours 0` -- a timeout was silently a pass.
+
+With `SEAMCHECK_ROWS=<path>` in the environment the rows are written to that file, one per
+declaration, flushed, so a timed-out run still yields the prefix it managed to check and
+`check_module` reports it as a PARTIAL measurement.  Without the variable the rows go to the
+(isolated) stdout as before, which keeps the generated script usable by hand. -/
+def openRows : IO IO.FS.Stream := do
+  match ← IO.getEnv "SEAMCHECK_ROWS" with
+  | some p => return IO.FS.Stream.ofHandle (← IO.FS.Handle.mk p IO.FS.Mode.write)
+  | none => IO.getStdout
+
+def emit (rows : IO.FS.Stream) (s : String) : IO Unit := do
+  rows.putStrLn s
+  rows.flush
+
+end SeamCheck
+
+def SeamCheck.assume : NameSet := ([@@ASSUME@@] : List Name).foldl (fun s n => s.insert n) {}
+
+run_cmd Lean.Elab.Command.liftTermElabM do
+  let rows ← SeamCheck.openRows
+  let env ← getEnv
+  let some idx := env.getModuleIdx? `@@MODULE@@ | throwError "module not found: @@MODULE@@"
+  let names := env.header.moduleData[idx]!.constNames
+  for n in names do
+    if SeamCheck.internalName n then continue
+    let some ci := env.find? n | continue
+    let (kind, val?) := match ci with
+      | .thmInfo t => ("thm", some t.value)
+      | .defnInfo d => ("def", some d.value)
+      | _ => ("other", none)
+    let some v := val? | continue
+    let isPropTy ← try Meta.isProp ci.type catch _ => pure false
+    unless isPropTy do continue
+    let t0 ← IO.monoMsNow
+    let failMsg? ← SeamCheck.run v .implicit none SeamCheck.assume
+    let t1 ← IO.monoMsNow
+    let clean := fun (x : String) => ((x.replace "\n" " ").replace "\t" " ")
+    match failMsg? with
+    | none => SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tOK\t{t1 - t0}"
+    | some msg =>
+      if (msg.splitOn "(deterministic) timeout").length > 1 then
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tHB-TIMEOUT\t{t1 - t0}"
+      else
+        let ref ← IO.mkRef ({} : NameSet)
+        let dflt ← SeamCheck.run v .default (some ref)
+        let s0 ← ref.get
+        let min? ← SeamCheck.minimise v s0
+        let needs := ", ".intercalate ((match min? with | some l => l | none => s0.toList).map toString)
+        let cap := if min?.isNone then "NOT-CAPTURED" else "min"
+        let head ← if min?.isNone then do
+            let e2 ← SeamCheck.run v .implicit none s0
+            pure (toString ((clean (e2.getD msg)).take 300))
+          else pure (toString ((clean msg).take 200))
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}"
+  -- Completion sentinel: the driver reached the end of the module's constant list.  Without it a
+  -- module with no Prop-typed declarations (only `def`/`abbrev` data, e.g.
+  -- CFT.ProfiniteCohomology.RestrictedBarResolution) is indistinguishable from a run that died or
+  -- was killed by the wall-clock timeout, and the gate must reject the latter (rule 2).
+  SeamCheck.emit rows s!"SEAMCHECK-DONE\t{names.size}"
+'''
+
+DECL_RE = re.compile(
+    r"^(?:@\[[^\]]*\]\s*)?"
+    r"(?:private\s+|protected\s+|scoped\s+|local\s+|noncomputable\s+|unsafe\s+|partial\s+)*"
+    r"(theorem|lemma|def|instance|abbrev|structure|class|inductive|opaque|example)\b\s*"
+    r"([^\s:({\[⦃]+)?")
+# `re.M`: the marker is searched line-by-line inside a multi-line block.  It used to be anchored
+# with a bare `^` over a joined 3-line window above the declaration, so it only matched when it
+# happened to be the first line of that window -- i.e. exactly three lines above the `theorem`; a
+# `set_option backward… in` one or two lines above it (or inside the proof) was silently NOT counted
+# as a marker and the declaration was reported as a hidden seam.
+CORE_OPT_RE = re.compile(r"^\s*set_option\s+((?:backward|maxHeartbeats|synthInstance|maxRecDepth)[\w.]*)\s+\S+(\s+in\b)?", re.M)
+FILE_CORE_RE = re.compile(r"^set_option\s+(?:backward|maxHeartbeats|synthInstance|maxRecDepth)\S*\s+\S+\s*(--.*)?$", re.M)
+
+# Lines that Lean attaches to the declaration below them, and that a marker may be separated from
+# the `theorem` line by: `set_option … in` (which must sit ABOVE the docstring), `open … in`,
+# attributes, and lone modifiers.  Docstrings/comments are handled separately by `attached_block`
+# (their text is deliberately NOT searched for markers: a docstring may quote one in prose).
+IN_COMBINATOR_RE = re.compile(
+    r"^\s*(?:set_option|open|attribute|variable|omit|include|local|scoped|universe|with_reducible"
+    r"|suppress_compilation)\b.*\bin\s*(?:--.*)?$")
+ATTR_LINE_RE = re.compile(r"^\s*@\[")
+MODIFIER_LINE_RE = re.compile(r"^\s*(?:private|protected|noncomputable|unsafe|partial|nonrec|scoped|local)\s*$")
+
+
+def attached_block(lines: list[str], start: int) -> tuple[int, str]:
+    """The block Lean attaches to the declaration whose keyword line is `lines[start]`.
+
+    Walks *upwards* from the declaration over its docstring / comments / attributes / `… in`
+    combinators and stops at the first line that cannot belong to that block, so a
+    `set_option backward.isDefEq.respectTransparency false in` is found wherever Lean accepts it
+    (Lean requires it above the docstring; a fixed window missed exactly that, the natural layout).
+
+    Returns `(index of the first attached line, the attached CODE lines joined top-to-bottom)`.
+    Comment and docstring lines are part of the block (they extend it upwards) but are not part of
+    the returned text: prose that merely mentions `set_option …` must not count as a marker.
+    """
+    i = start - 1
+    code: list[str] = []
+    while i >= 0:
+        t = lines[i].strip()
+        if t == "":                                   # blank lines inside the block are legal
+            i -= 1
+            continue
+        if t.endswith("-/"):                          # docstring / block comment: skip to its opener
+            j = i
+            while j >= 0 and "/-" not in lines[j]:
+                j -= 1
+            if j < 0:
+                break
+            i = j - 1
+            continue
+        if t.startswith("--"):
+            i -= 1
+            continue
+        if ATTR_LINE_RE.match(lines[i]) or IN_COMBINATOR_RE.match(lines[i]) or MODIFIER_LINE_RE.match(lines[i]):
+            code.append(lines[i])
+            i -= 1
+            continue
+        break
+    return i + 1, "\n".join(reversed(code))
+
+
+def source_markers(path: Path) -> tuple[dict, bool, int]:
+    """name-suffix -> marker flags for every top-level declaration in the file.
+
+    `marker_core` is the only *declaration* of a transparency seam (rule 2); `marker_erw` /
+    `marker_change` are reported but no longer imply `declared` -- a proof that happens to use
+    `change` or `erw` says nothing about relying on a `def` unfolding, and treating it as a
+    declaration silently accepted unmarked seams (`erw` has its own rule, 5)."""
+    if not path.exists():
+        return {}, False, 0
+    src = path.read_text(encoding="utf-8", errors="ignore")
+    lines = src.split("\n")
+    decls = []
+    for i, l in enumerate(lines):
+        m = DECL_RE.match(l)
+        if m and not l.startswith((" ", "\t")) and m.group(2):
+            pre, above = attached_block(lines, i)
+            decls.append({"kind": m.group(1), "name": m.group(2), "start": i, "pre": pre, "above": above})
+    out = {}
+    for k, d in enumerate(decls):
+        # The body stops where the NEXT declaration's attached block starts: its marker/docstring
+        # lines belong to that declaration, not to this one.
+        end = decls[k + 1]["pre"] if k + 1 < len(decls) else len(lines)
+        end = max(end, d["start"] + 1)
+        body = "\n".join(lines[d["start"]:end])
+        out[d["name"]] = {
+            "line": d["start"] + 1, "kind": d["kind"],
+            "marker_core": bool(CORE_OPT_RE.search(d["above"]) or CORE_OPT_RE.search(body)),
+            "marker_erw": bool(re.search(r"\berw\b", body)),
+            "marker_change": bool(re.search(r"^\s*change\b", body, re.M)),
+            "lines": end - d["start"],
+        }
+    return out, bool(FILE_CORE_RE.search(src)), len(lines)
+
+
+def lookup(markers: dict, fullname: str):
+    parts = fullname.split(".")
+    for k in range(len(parts)):
+        cand = ".".join(parts[k:])
+        if cand in markers:
+            return markers[cand]
+    return None
+
+
+ASSUME: list[str] = []
+
+
+def check_module(repo: Path, module: str, timeout: int) -> dict:
+    script_dir = repo / ".lake" / "seamcheck"
+    script_dir.mkdir(parents=True, exist_ok=True)
+    script = script_dir / (module + ".lean")
+    assume = ", ".join(f"`{c}" for c in ASSUME)   # raw Name literals: the def may live downstream of the checked module
+    script.write_text(LEAN_TEMPLATE.replace("@@MODULE@@", module).replace("@@ASSUME@@", assume), encoding="utf-8")
+    env = dict(os.environ)
+    env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
+    # The rows go to a real file, flushed per declaration: a `run_cmd`'s stdout and message log are
+    # isolated until the command ends, so a timeout used to discard the whole measurement.
+    # pid in the name: two seamcheck runs in the same worktree (a worker's background run and the
+    # gate, say) must not truncate each other's rows.
+    rows_file = script_dir / f"{module}.{os.getpid()}.rows"
+    rows_file.unlink(missing_ok=True)
+    env["SEAMCHECK_ROWS"] = str(rows_file)
+    timed_out = False
+    try:
+        r = subprocess.run(["lake", "env", "lean", str(script)], cwd=repo, capture_output=True, text=True,
+                           timeout=timeout, env=env)
+        out = r.stdout + r.stderr
+    except subprocess.TimeoutExpired as e:
+        # `subprocess.run` attaches the output read so far to the exception, but as BYTES even in
+        # text mode (CPython `Popen._communicate`), so an `isinstance(..., str)` test would throw it
+        # away; the rows file below is the reliable partial record either way.
+        raw = e.stdout
+        if isinstance(raw, (bytes, bytearray)):
+            raw = raw.decode("utf-8", "replace")
+        out = raw or ""
+        timed_out = True
+    rows = []
+    seen_rows = set()
+    row_text = rows_file.read_text(encoding="utf-8", errors="replace") if rows_file.exists() else ""
+    for line in (row_text + "\n" + out).split("\n"):
+        if not line.startswith("SEAMCHECK\t"):
+            continue
+        if line in seen_rows:     # the rows file wins; a hand-run script may also echo them on stdout
+            continue
+        seen_rows.add(line)
+        f = line.split("\t")
+        row = {"name": f[1], "kind": f[2], "status": f[3], "ms": int(f[4]) if f[4].isdigit() else -1}
+        if row["status"] == "FAIL":
+            needs = [c.strip() for c in f[5].strip("[]").split(",") if c.strip()] if len(f) > 5 else []
+            row["needs"] = needs
+            row["needs_ours"] = [c for c in needs if c.startswith("CFT.")]
+            row["default"] = f[6] if len(f) > 6 else ""
+            row["captured"] = (f[7] == "min") if len(f) > 7 else False
+            row["err"] = f[8] if len(f) > 8 else ""
+        rows.append(row)
+    timeouts = [r for r in rows if r["status"] == "HB-TIMEOUT"]
+    # The sentinel goes to the rows file (like every other row), so look for it in BOTH texts: a
+    # `run_cmd`'s stdout is released only when the command ends, the rows file is flushed per line.
+    completed = any(l.startswith("SEAMCHECK-DONE") for l in (row_text + "\n" + out).split("\n"))
+    script_errors = [l[:160] for l in out.split("\n") if ": error:" in l]
+    src_path = repo / (module.replace(".", "/") + ".lean")
+    markers, file_core, nlines = source_markers(src_path)
+    fails = [r for r in rows if r["status"] == "FAIL"]
+    for r in fails:
+        mk = lookup(markers, r["name"])
+        r["src"] = mk
+        # A seam is DECLARED by a core `set_option … in` marker (on the declaration or file-level),
+        # and by nothing else.  `erw`/`change` are recorded in `weak_markers` for the dashboard and
+        # for `dashboard/tools/sweep_erw.py`, but they are not declarations of a transparency seam.
+        r["declared"] = bool(file_core or (mk and mk["marker_core"]))
+        r["weak_markers"] = sorted(n for n in ("change", "erw") if mk and mk["marker_" + n])
+    consts = Counter(c for r in fails for c in r["needs"])
+    return {
+        "module": module, "lines": nlines, "timed_out": timed_out, "completed": completed,
+        "script_errors": script_errors[:3],
+        # a timed-out run that still produced rows measured a PREFIX of the module: the rows are
+        # trustworthy, the absence of a row is not (consumers must not read "0 hidden" off it).
+        "partial": timed_out and bool(rows), "timeout_s": timeout,
+        "checked": len(rows), "ok": sum(1 for r in rows if r["status"] == "OK"), "fail": len(fails), "hb_timeout": len(timeouts),
+        "fail_declared": sum(1 for r in fails if r["declared"]), "fail_hidden": sum(1 for r in fails if not r["declared"]),
+        # hidden seams whose proof merely uses `change`/`erw` — what the old disjunction counted as declared
+        "fail_weak_only": sum(1 for r in fails if not r["declared"] and r["weak_markers"]),
+        "fail_default_fail": sum(1 for r in fails if r.get("default") == "DEFAULT-FAIL"),
+        "hidden_needs_ours": sum(1 for r in fails if not r["declared"] and r["needs_ours"]),
+        "hidden_needs_upstream_only": sum(1 for r in fails if not r["declared"] and r["needs"] and not r["needs_ours"]),
+        "hidden_needs_none_recorded": sum(1 for r in fails if not r["declared"] and not r["needs"]),
+        "check_ms_total": sum(max(r["ms"], 0) for r in rows), "check_ms_max": max([r["ms"] for r in rows], default=0),
+        "top_consts": consts.most_common(10),
+        "not_captured": sum(1 for r in fails if not r.get("captured")),
+        "fails": [{"name": r["name"], "declared": r["declared"], "weak_markers": r["weak_markers"],
+                   "line": (r["src"] or {}).get("line"),
+                   # The full list, not a prefix: `scripts/port_gate_check.py seams` decides
+                   # `ours` vs `upstream` from this field, so truncating it hid every seam whose
+                   # load-bearing set had more than 12 constants (found by review of
+                   # CFT.ProfiniteCohomology.ContinuousCochain, where `fixedIncl` was 14th).
+                   "needs": r["needs"], "captured": r.get("captured"), "default": r.get("default"), "err": r["err"][:160]} for r in fails],
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--timeout", type=int, default=1500)
+    ap.add_argument("--out")
+    ap.add_argument("--assume", default="", help="comma-separated constants to treat as implicit_reducible (what-if)")
+    ap.add_argument("modules", nargs="+")
+    a = ap.parse_args()
+    global ASSUME
+    ASSUME = [c.strip() for c in a.assume.split(",") if c.strip()]
+    repo = Path(a.repo).resolve()
+    mods = []
+    for m in a.modules:
+        if m.endswith(".lean"):
+            p = Path(m)
+            rel = p.resolve().relative_to(repo) if p.is_absolute() else Path(m)
+            mods.append(str(rel)[:-5].replace("/", "."))
+        else:
+            mods.append(m)
+    results = []
+    with ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        futs = {ex.submit(check_module, repo, m, a.timeout): m for m in mods}
+        for fut in as_completed(futs):
+            r = fut.result()
+            results.append(r)
+            print(f"{r['module']:62} checked={r['checked']:4} FAIL={r['fail']:4} hidden={r['fail_hidden']:4} declared={r['fail_declared']:3} "
+                  f"ms={r['check_ms_total']:7}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}",
+                  file=sys.stderr, flush=True)
+    results.sort(key=lambda r: r["module"])
+    T = lambda k: sum(r[k] for r in results)
+    consts = Counter()
+    for r in results:
+        for c, n in r["top_consts"]:
+            consts[c] += n
+    lines = T("lines")
+    summary = {
+        "modules": len(results), "lines": lines, "checked": T("checked"), "ok": T("ok"), "fail": T("fail"), "hb_timeout": T("hb_timeout"),
+        "fail_declared": T("fail_declared"), "fail_hidden": T("fail_hidden"), "fail_weak_only": T("fail_weak_only"),
+        "fail_default_fail": T("fail_default_fail"),
+        "hidden_needs_ours": T("hidden_needs_ours"), "hidden_needs_upstream_only": T("hidden_needs_upstream_only"),
+        "hidden_needs_none_recorded": T("hidden_needs_none_recorded"),
+        "fail_rate": round(T("fail") / max(T("ok") + T("fail"), 1), 4), "not_captured": T("not_captured"),
+        "hidden_per_100_lines": round(100 * T("fail_hidden") / max(lines, 1), 3) if lines else None,
+        "check_ms_total": T("check_ms_total"), "timed_out": sum(r["timed_out"] for r in results),
+        "partial": sum(r["partial"] for r in results),   # timed out but measured a prefix
+        "unmeasured_modules": sorted(r["module"] for r in results if r["timed_out"] or r["script_errors"]),
+        "script_errors": sum(1 for r in results if r["script_errors"]),
+        "top_unfolded_consts": consts.most_common(30),
+    }
+    print(json.dumps(summary, indent=1))
+    if a.out:
+        Path(a.out).write_text(json.dumps({"summary": summary, "modules": results}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

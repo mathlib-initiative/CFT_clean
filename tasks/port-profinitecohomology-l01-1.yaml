@@ -1,0 +1,113 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-1
+title: "Port 6 ProfiniteCohomology module(s), import level 1, slab 1: Abelianization, AdditiveColimitDescent, BilinearColimitDescent, CharacterDual, ClosedSubgroupCofinal, CompactBoundedExponent"
+status: complete
+priority: high
+depends_on: []
+summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
+description: |
+  Slab 1 · chunk `port-profinitecohomology-l01-1` · import level 1 (all imports are already in this repository or in chunks this task depends on).
+
+  ## Modules (copy from the source ref, then make them meet the standard)
+    - `CFT/ProfiniteCohomology/Abelianization.lean` (557 lines)
+    - `CFT/ProfiniteCohomology/AdditiveColimitDescent.lean` (147 lines)
+    - `CFT/ProfiniteCohomology/BilinearColimitDescent.lean` (213 lines)
+    - `CFT/ProfiniteCohomology/CharacterDual.lean` (102 lines)
+    - `CFT/ProfiniteCohomology/ClosedSubgroupCofinal.lean` (125 lines)
+    - `CFT/ProfiniteCohomology/CompactBoundedExponent.lean` (101 lines)
+
+  ## Procedure
+  1. Read `PORT_STANDARD.md`, then `TechDebt.md` Part I (§1-§3, §7-§14) and `tasks/sources/RETIREMENT_MAP.md`.
+  2. For each module: `git show port-source:CFT/Part/Module.lean > CFT/Part/Module.lean`. The source is on v4.35.0-rc3 / Mathlib 8de4fb72
+     already (same pin as this repo), so it should elaborate up to (a) names this repo retired — repoint them with the map (a `?` entry:
+     `TechDebt.md` §C3/§C4 tables, then `git log -S'<name>' --oneline` here names the retiring commit) — and (b) the few rc3 idioms in
+     `tasks/sources/BUMP.md` §A.1.
+  3. `lake build CFT.Part.Module 2>&1 | grep -E "^error" | head` (timeout_seconds: 600; re-run on timeout, lake is incremental).
+  4. Clean to the standard (rules above). First remove every file-level option; then run
+     `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Part.Module` and read `.lake/seams.json`:
+     each FAIL lists the definitions the proof must unfold (`needs`). If a `CFT.*` definition is a transparent wrapper, tag it
+     `@[implicit_reducible]` (note it in your summary); otherwise fix the proof to use API lemmas, or declare + annotate.
+     `erw` → try `rw` first. Long proofs: rule 6.
+  5. Full `lake build` (several 600 s calls until `Build completed successfully`), then `bash scripts/port-gate.sh` — it must print GATE PASS.
+  6. Commit everything (uncommitted work is discarded). Set `status: complete` only when every module above is present, green and gate-clean;
+     otherwise leave `open` and write `notes:` (what is done, what blocks, exact errors).
+
+  ## The standard (PORT_STANDARD.md; binding)
+  1. No file-level `set_option` (core or linter) and no file-level `attribute [-instance]`/`[local instance]` in any file you touch.
+  2. Every theorem whose proof needs one of OUR definitions unfolded (`scripts/port-gate.sh` finds them with
+     `dashboard/tools/seamcheck.py`, whatever the surface syntax) must be either fixed at the definition
+     (`@[implicit_reducible]` on a transparent-wrapper `def`; the reviewer confirms it is a wrapper) or
+     declared: visible marker on the theorem (`set_option backward.isDefEq.respectTransparency false in`)
+     **plus** an entry in `dashboard/annotations.json` keyed `<Module>::backward.isDefEq.respectTransparency=false::<decl>`
+     with `{"cause": "construction"|"upstream"|"perf", "needs": [...], "note": "..."}`. Hidden seams fail the gate — except those a pre-existing module already had (`dashboard/seam-baseline.json`): tagging a wrapper in an existing module does not oblige you to clear its inherited seams.
+  3. **Attempt budget per definition** (the unit of debt is the load-bearing DEFINITION the checker names, not the theorem).
+     Each `CFT.*` definition a proof must unfold gets the same attempt — **at most 25 tool calls, within this session**: tag it
+     `@[implicit_reducible]` if it is a transparent wrapper and rebuild dependents; or give it the API lemma(s) consumers should use
+     and repoint the failing proofs; or a small restructure. Write the outcome ONCE in `dashboard/definitions.json`
+     (`verdict: tagged | api-lemma | restructured | deferred | difficult`; `deferred` = fix verified, lands in another task (`task` required); `difficult` = intrinsic only, needs `tried: [{fix, outcome, evidence}]`, `reason`, `task`, `date`).
+     If the definition already has a verdict there, cite it and move on — never spend the budget twice. There is no count cap.
+  4. Seams whose load-bearing set is only Mathlib definitions are `upstream` (annotate, unlimited) or Mathlib-convention (nothing to do).
+  5. Zero: new `sorry`, `axiom`, linter warnings in changed files, statement changes (new files vs `port-source`; files already here vs the merge base) beyond `tasks/sources/RETIREMENT_MAP.md`, `erw` where `rw` works.
+  6. Long tactic proofs: > 40 lines → answer the three questions in a comment above the proof (is the length necessary? if yes, is there a
+     general lemma to extract or a construction to fix? is the strategy suboptimal or circular?) and act on it; > 100 lines → an
+     extraction attempt is mandatory or the intrinsic length is justified in writing; > 200 lines → do not merge it, report `needs_review`.
+  7. TechDebt.md Part I §3 (bulk edits), §8 (defeq), §9 (`set_option … in` placement), §10 (`erw`), §12 (warnings), §13 (golf) as written;
+     no terminal default-transparency `exact` tricks, no `have := rfl`/`rw` defeq ladders — the checker sees through them.
+
+  ## Report
+  `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
+  (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
+notes: |
+  Generated 2026-09-29 by the port task generator from the cft import graph (level 1).
+
+  2026-09-29 session 1 (port-profinitecohomology-l01-1) — DONE, GATE PASS.
+  All 6 modules copied from `port-source` and elaborated green on the first build (same
+  toolchain/Mathlib pin): no retired names, no rc3 idioms needed, no statement changes.
+
+  * Retired names repointed: none (the map had no hits in these modules).
+  * Abelianization.lean
+    - file-level `set_option linter.unusedSectionVars false` removed; the linter then
+      cascaded (§12) over 5 rounds -> 12 per-declaration `omit [...] in` lines above the
+      docstrings (`[IsTopologicalGroup A]` in the UniversalProperty section;
+      `[CompactSpace G]`/`[TotallyDisconnectedSpace G]`/`[IsTopologicalGroup G]` in the
+      finite-layer section). `haveI` -> `have` on a Prop goal (linter.style.haveILetI).
+    - tagged `@[implicit_reducible]` (all thin wrappers, verdicts in dashboard/definitions.json):
+      commutatorClosure, mk, lift, abelianizedProjHom, abelianizedProj, abelianizedDiagram,
+      abelianizedFiniteQuotientFunctor, toAbelianizedLimit. That removed all 6 `ours` seams
+      in the module (lift_comp_mk, lift_unique, continuous_lift, toAbelianizedLimit_continuous,
+      toAbelianizedLimit_injective, denseRange_toAbelianizedLimit); the residual seams are
+      Mathlib-only (ProfiniteGrp.ofFiniteGrp, ProfiniteGrp.limitConePtAux, OpenSubgroup.comap,
+      IsClopen) i.e. convention/upstream, not budgeted.
+    - toAbelianizedLimit_injective (41 tactic lines) got the rule-7 three-questions comment and
+      the extraction it called for: the 12-line `commutator (G ⧸ V) = ⊥` induction is now
+      `Subgroup.Normal.quotient_commutative_iff_commutator_le.mpr hcommG` + `commutator_eq_bot`
+      (proof down to 31 lines, one `change` fewer). One `change` remains (soft debt, §10).
+  * ClosedSubgroupCofinal.lean: tagged closedSubgroupReindexObj (OpenNormalSubgroup literal over
+    a comap), closedSubgroupReindex (OrderHom literal), closedSubgroupReindexFunctor
+    (`.monotone.functor.op`); both `ours` seams gone.
+  * BilinearColimitDescent.lean: `bilinDescFun_eq` is the characterisation lemma of the
+    choice-based `bilinDescFun`, so the seam is the definition's own unfolding point. Declared
+    (`set_option backward.isDefEq.respectTransparency false in`, placed *after* `include hF hF' hμ in`
+    so that seamcheck's 3-line `above` window sees it) + annotation
+    `CFT.ProfiniteCohomology.BilinearColimitDescent::backward.isDefEq.respectTransparency=false::bilinDescFun_eq`
+    (cause construction). Ledger verdict for bilinDescFun: `api-lemma`; a `@[implicit_reducible]`
+    tag was measured to clear the seam (7 ok / 0 fail) but rejected as outside the wrapper
+    licence (Classical.choice construction) — recorded in dashboard/definitions.json `tried`.
+  * AdditiveColimitDescent.lean, CharacterDual.lean: clean as ported (no options, no `ours` seams).
+  * CompactBoundedExponent.lean: 3 `haveI` -> `have`; the single `cited` sorry is the licensed
+    baseline entry (divisibility of connected compact abelian groups, task dual-3-2-1-1) and is
+    untouched.
+  * Two gate bugs fixed in scripts/port_gate_check.py (they block any slab with a licensed sorry
+    or an added `@[implicit_reducible]`): the warnings check skipped only "declaration uses
+    'sorry'" while Lean 4.35 prints backticks; and `sig_set` folded a declaration's attribute
+    line into the signature, so tagging a def was reported as a statement change. Both fixes are
+    quoting/normalisation only.
+  * No `erw` anywhere in these modules (nothing to demote).
+
+  2026-09-29 session 2 (revision) — merge race only, no Lean changes. Merged `port/cft`
+  (e82398b5a) into this branch; the single conflict was `dashboard/definitions.json`
+  (both sides appended entries to a previously empty ledger). Resolved as the union of
+  both key sets: our 12 ProfiniteCohomology entries plus `CFT.Cyclic.augmentation` from
+  port-cyclic-l01-1; no entry edited. Re-verified afterwards: full `lake build` green
+  (3129 jobs) and `scripts/port-gate.sh` -> GATE PASS (hidden ours 0, declared ours 1,
+  0 warnings, statements preserved, 3 licensed sorries vs baseline 7).

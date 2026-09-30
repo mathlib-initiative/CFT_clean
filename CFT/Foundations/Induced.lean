@@ -79,7 +79,14 @@ modules under restriction to a subgroup and under finite direct sums need only
 `[CommRing k]`.
 -/
 
-attribute [local instance] Fintype.ofFinite
+-- Mathlib's norm/Tate API binds `[Fintype _]` while the statements below bind `[Finite _]`;
+-- the enumeration is supplied from `Fintype.ofFinite`.  Declared as a named `local instance`
+-- rather than a file-level `attribute [local instance] Fintype.ofFinite`
+-- (PORT_STANDARD.md rule 1); the instance term is the same `Fintype.ofFinite _`, which an
+-- `instance` declaration unfolds to at reducible transparency, so the pinned instances in
+-- the statements below are unchanged.
+noncomputable local instance instFintypeOfFiniteInduced (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 open CategoryTheory
 
@@ -106,6 +113,7 @@ variable {k : Type*} {G : Type*} [Ring k] [Group G]
 `Ind_G(A) = Map(G, A)` for a `G`-module `A`: the `k`-module of maps `G → A`
 equipped with the `G`-action `(σ x)(τ) = σ · x(σ⁻¹ τ)`.
 -- blueprint.tex foundations:ind (Def. 1.9) -/
+@[implicit_reducible]
 noncomputable def indRep (A : Rep k G) : Representation k G (G → A) where
   toFun σ := (A.ρ σ).compLeft G ∘ₗ LinearMap.funLeft k A (σ⁻¹ * ·)
   map_one' := by
@@ -150,6 +158,7 @@ given by post-composition on the functions `G → A`. The intertwining property 
 inherited from `f`'s equivariance (`hom_comm_apply`), since the `G`-action on
 `Ind_G` twists both the argument and the value uniformly.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
+@[implicit_reducible]
 noncomputable def indMap {A B : Rep k G} (f : A ⟶ B) : ind A ⟶ ind B :=
   Rep.ofHom <| (f.hom.toLinearMap.compLeft G).intertwiningMap_of_isIntertwiningMap
     (indRep A) (indRep B) (by
@@ -227,7 +236,15 @@ some `G`-module `A`, i.e. `M ≅ Ind_G(A)` in the blueprint's notation. This is
 the hypothesis appearing in the stability clauses of `foundations:ind-acyclic`
 ("... is induced").
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
+@[implicit_reducible]
 def IsInduced (M : Rep k G) : Prop := ∃ A : Rep k G, Nonempty (M ≅ ind A)
+
+-- The `Iff.rfl` API characterisation of `IsInduced`
+-- (`CFT.ClassFormations.isInduced_iff_exists_iso_ind`, stated in
+-- `CFT/ClassFormations/RelativeTNCoinduced.lean`) belongs here next to the definition, but
+-- moving it would remove a `port-source` statement from that file (rule 5 compares
+-- signatures per file); it stays at its source location.  The seam it worked around is gone:
+-- `IsInduced` is `@[implicit_reducible]` above, so consumers no longer need it to unfold.
 
 /-- `Ind_G(A)` is induced, for every `G`-module `A`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
@@ -292,6 +309,7 @@ lemma indInvariants_liftOn_wellDefined (A : Rep k G) (H : Subgroup G) [H.Normal]
 /-- The comparison map `Map(G/H, A) → (Ind_G(A))^H`, `y ↦ (σ ↦ σ · y(σ̄))`,
 landing in the `H`-invariants of `Ind_G(A)`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) -/
+@[implicit_reducible]
 noncomputable def indQuotInvOfMap (A : Rep k G) (H : Subgroup G) [H.Normal] :
     ((G ⧸ H) → A) →ₗ[k] Representation.invariants ((ind A).ρ.comp H.subtype) where
   toFun y := ⟨fun σ => A.ρ σ (y σ), by
@@ -800,6 +818,7 @@ lemma mk_eq_single_norm (A : Rep k G) [Finite G] [DecidableEq G] (x : G → A.V)
 open Representation in
 /-- The `k`-linear map underlying `normCoinvariantsToInvariants (ind A)`:
 `Ind_G(A)_G → Ind_G(A)^G`, `[x] ↦ ∑_g g·x`. -/
+@[implicit_reducible]
 noncomputable def indNormLift (A : Rep k G) [Finite G] :
     Coinvariants (ind A).ρ →ₗ[k] ((ind A).ρ.invariants) :=
   Coinvariants.lift (ind A).ρ
@@ -875,9 +894,7 @@ theorem isIso_tateH0Norm_of_isInduced [Finite G] {M : Rep.{u} k G} (hM : IsInduc
   have hM' : IsIso (normCoinvariantsToInvariants M) :=
     @IsIso.of_isIso_comp_right _ _ _ _ _ (normCoinvariantsToInvariants M)
       ((Rep.invariantsFunctor k G).map e.hom) hiniso hprod
-  have hT : tateH0Norm M = (groupHomology.H0Iso M).hom ≫ normCoinvariantsToInvariants M ≫
-      (groupCohomology.H0Iso M).inv := rfl
-  rw [hT]; infer_instance
+  rw [tateH0Norm_eq_H0Iso_comp]; infer_instance
 
 /-- **Tate acyclicity of induced modules**, degree-0 clause: for a group
 `G`, a `G`-module `A` and every finite subgroup `H ⊆ G`, the Tate cohomology
@@ -1221,6 +1238,7 @@ lemma ihomIndLeftIso_hom_hom_apply [Finite G] (A B : Rep.{u} k G)
 product `Map(G, -) = ∏_G (-)`, which is an isomorphism for arbitrary index `G`
 (no finiteness required): `Hom(A, ∏_τ Bτ) ≅ ∏_τ Hom(A, Bτ)`.
 -- blueprint.tex foundations:ind-acyclic (Prop. 1.10) (iii) -/
+@[implicit_reducible]
 noncomputable def ihomIndRightEquiv (A B : Rep.{u} k G) :
     (A →ₗ[k] (G → B)) ≃ₗ[k] (G → (A →ₗ[k] B)) where
   toFun f := fun τ => (LinearMap.proj τ).comp f
@@ -1266,8 +1284,14 @@ universe u
 
 variable {k : Type*} {G : Type u} [Ring k] [Group G]
 
--- `Rep k G` is abelian, hence has all finite biproducts (finite direct sums).
-attribute [local instance] Limits.HasFiniteBiproducts.of_hasFiniteProducts
+-- `Rep k G` is abelian, hence has all finite biproducts (finite direct sums).  Declared as a
+-- named `local instance` rather than a file-level
+-- `attribute [local instance] Limits.HasFiniteBiproducts.of_hasFiniteProducts`
+-- (PORT_STANDARD.md rule 1); `HasFiniteBiproducts` is a `Prop` class, so the instance term is
+-- irrelevant to the statements.
+local instance instHasFiniteBiproductsRepInduced :
+    Limits.HasFiniteBiproducts (Rep.{u} k G) :=
+  Limits.HasFiniteBiproducts.of_hasFiniteProducts
 
 /-- The induction functor `A ↦ Ind_G(A)` is additive: `indMap` is post-composition
 by a `G`-map, hence additive in the map.
@@ -1444,6 +1468,7 @@ lemma coe_mul_mem_left {H : Subgroup G} [hN : H.Normal] {h : G} (hh : h ∈ H) (
 
 /-- The *descent* underlying the coinvariants comparison map: `d(x)(τ) = τ⁻¹·x(τ)`.
 Not coset-invariant itself, but its sum over each `H`-coset is (`φ`, below). -/
+@[implicit_reducible]
 noncomputable def indDescent (A : Rep k G) (x : G → A) : G → A :=
   fun τ => A.ρ τ⁻¹ (x τ)
 

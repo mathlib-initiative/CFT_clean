@@ -296,3 +296,9 @@ notes: |
     GroupHomologyIsoChangeOfResolution, ResBarComparisonTranspose and CoindHomDualityLeafAssembly
     were already committed earlier in those modules as `attribute [implicit_reducible] …` lines,
     so the lost edit was redundant; the worktree is clean and the task stays `status: complete`.
+  * `port/cft` advanced a second time (to `03141fced`) during the 7-minute gate run, so the merge
+    was repeated: `git merge port/cft` again clean (incoming Lean: Foundations/{Tate,TateGroupIso,
+    TotalComplexQuasiIso}, plus relabel*/tateCohomologyIsoGroupCohomology verdict files, all
+    disjoint from this task's files).  Re-verified on that base: full `lake build` green (3552
+    jobs) and `scripts/port-gate.sh` → GATE PASS against `03141fced`; HEAD is now 17 ahead /
+    0 behind `port/cft`, i.e. fast-forwardable.

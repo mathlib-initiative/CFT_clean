@@ -45,3 +45,9 @@ notes: |
   Filed 2026-09-30 by port-profinitecohomology-l01-6-1 (review round 1, items 5 and 7).
   Nothing else covers these: port-foundations-tag-pass-2-1 is complete without a TateChangeOfGroup
   seam item (`grep -l TateChangeOfGroup tasks/*.yaml`).
+  Parent revision 2 gate run (.lake/port-seams.json, GATE PASS): `coindResTrace_naturality` and
+  `coindResTrace_comp_unit` no longer need any `CFT.*` definition.  `tateδ_comp_tateCor` still
+  lists `CFT.Foundations.coindResTrace`, but that row is `captured: false`, `default: DEFAULT-FAIL`
+  (the checker's re-check hits a `whnf` heartbeat timeout even at default transparency), so its
+  36-entry `needs` is the unminimised noise set, not a measured seam: re-check it with a larger
+  heartbeat budget before acting on it.

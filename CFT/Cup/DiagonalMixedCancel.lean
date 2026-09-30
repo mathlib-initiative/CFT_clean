@@ -78,6 +78,9 @@ private lemma val_succAbove_aux {n : ℕ} (p : Fin (n + 1)) (i : Fin n) :
 omit [Group H] [Finite H] [DecidableEq H] in
 /-- Per-`τ` core of `mixedTauCancel_split` (extracted from its proof): for a fixed `τ`, the
 face sum over `i'` splits into the `c`-block and the `τ`-block contributions. -/
+-- Proof length (PORT_STANDARD rule 7, ~89 lines): extracted from `mixedTauCancel_split` (which was
+-- 113 lines, now 8).  Necessary: reindex the face sum through `finCongr`, then split it into the
+-- c-block and τ-block with the local `Cid`/`Tid` block identities.  Not circular.
 theorem mixedTauCancel_split_fixed (P Q' : ℕ) (c : Fin (P + 2) → H) (r : k)
     (τ : Fin (Q' + 1) → H) (hA : P + 1 + (Q' + 1) + 1 = P + 2 + (Q' + 1))
     (hB : P + 1 + (Q' + 1) = P + 2 + Q') :
@@ -227,6 +230,8 @@ reversal bijection `(τ, j) ↔ (τ' = removeNth j τ, P' = rev j, σ = τ j)`. 
 `single` components match (`c ⌢ (removeNth j τ) = c ⌢ τ'`,
 `τ∘rev = insertNth P' σ (τ'∘rev)`) and the signs align:
 `(-1)^{P+2+j} = -ε·(-1)^{P'}` with `P' = Q'-j` and `ε = (-1)^{P+Q'+1}`. -/
+-- Proof length (PORT_STANDARD rule 7, ~44 lines): necessary — the reversal bijection of
+-- `Finset.sum_nbij'` needs its four maps/inverse proofs spelled out.  Not circular.
 theorem mixedTauCancel_bij (P Q' : ℕ) (c : Fin (P + 2) → H) (r ε : k)
     (hε : ε = (-1 : k) ^ (P + Q' + 1)) :
     (∑ τ : Fin (Q' + 1) → H, ∑ j : Fin (Q' + 1),

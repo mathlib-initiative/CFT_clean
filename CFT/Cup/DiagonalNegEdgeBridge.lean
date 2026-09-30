@@ -99,6 +99,13 @@ already coincides with `φneg`'s; the residual domain/`X.d` degree casts
 (`-1+q+1` vs `Int.negSucc b`) are bridged by `eqToHom` proof irrelevance.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, LHS co-face sum). -/
+-- Proof length (PORT_STANDARD rule 7, ~105 lines, > 100): extraction attempted — the local
+-- `dgen`/`tigen` helpers are now the shared DiagonalComposite lemmas (-7 lines); the scalar-1
+-- bridge `key1` is stated at the frame of this theorem only.  The remaining length is the
+-- degree-frame transport onto `φneg_comp_dcomp_negSucc_single` (reduce to `r = 1`, collapse
+-- `reindexDiag`, peel the permutation `eqToHom`s).  Not circular (the target lemma is earlier).
+-- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
+-- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
 theorem lhs_reindexDiag_negEdge_single (q : ℤ) (hq : q ≤ -2)
     (c : Fin (termEntries (-1 + q + 1)) → H) (r : k) :
     (tensorIso (termIso k H (-1)) (termIso k H q)
@@ -256,6 +263,11 @@ on the `finCongr`-reindexed tuple), leaving the seam composite
 trailing `reindexDiag` codomain `eqToHom` `dC` on the (unchanged) right factor.
 
 blueprint.tex `cup:tate` (proof, the norm seam `∂₀ = ε ≫ μ`). -/
+-- Proof length (PORT_STANDARD rule 7, ~61 lines): necessary — degree-frame transport of the seam
+-- term.
+-- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
+-- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Not circular.
 theorem rhsTerm1_seam_reindexDiag_single (q : ℤ) (hq : q ≤ -2)
     [NeZero (-q).toNat]
     (c : Fin (termEntries ((-1 : ℤ) + q + 1)) → H) (r : k) :
@@ -346,6 +358,11 @@ of the back differential (`negSucc (n+1)+1 = negSucc n`) via an `eqToHom` on
 `φneg_comp_oneTensorD_termIso_inv_single`.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, back co-face sum). -/
+-- Proof length (PORT_STANDARD rule 7, ~61 lines): necessary — degree-frame transport onto
+-- `φneg_comp_oneTensorD_termIso_inv_single`; shared cast helpers extracted.
+-- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
+-- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Not circular.
 theorem rhsTerm2_reindexDiag_negEdge_single (n : ℕ)
     (c : Fin (termEntries (-1 + Int.negSucc (n + 1) + 1)) → H) :
     (tensorIso (termIso k H (-1)) (termIso k H (Int.negSucc (n + 1)))

@@ -214,6 +214,8 @@ reindexed `f`.  This is the pure frame-bridge between the `Q+P` natural-append
 frame (`negPos_AW_front_ct_split`) and the `P+Q` frame in which the negPos
 interior `term1` is actually stated (base `append σ t ∘ finCongr (add_comm P Q)`,
 see `phiNegPos_comp_dTensorOne_mixedDomainIso_inv_single`). -/
+-- Proof length (PORT_STANDARD rule 7, ~41 lines): necessary — `Fin.insertNth` through a `finCongr`
+-- recast, split by position; pure `Fin` index arithmetic.  Not circular.
 theorem aw_insertNth_finCongr {m n : ℕ} (hmn : m = n) (f : Fin n → A) (τ : A)
     (pos : Fin (n + 1)) :
     Fin.insertNth (finCongr (show n + 1 = m + 1 by omega) pos) τ
@@ -327,6 +329,8 @@ inside the negative `σ`-block, matching the parent glue's `LHS_rest`) and the
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, negPos interior seam, AW
 front-insertion c/t split, `P+Q` mixedNegIso frame). -/
+-- Proof length (PORT_STANDARD rule 7, ~51 lines): necessary — `negPos_AW_front_ct_split` re-framed
+-- in the `P+Q` domain; the length is the `finCongr` recast of both sums.  Not circular.
 theorem negPos_AW_front_ct_split_pq (P Q : ℕ) (σ : Fin Q → H) (t : Fin P → H) :
     (∑ pos : Fin (P + Q + 1), ∑ τ : H,
         Finsupp.single (Fin.insertNth pos τ
@@ -461,6 +465,9 @@ sum (`P ∈ {0,…,p}`), via the bijection trading a deleted front vertex for an
 inserted back vertex.
 
 blueprint.tex `cup:tate` (proof, posNeg interior sign cancellation). -/
+-- Proof length (PORT_STANDARD rule 7, ~70 lines): necessary — the Alexander–Whitney interior
+-- cancellation; the `Fin` building blocks are already extracted above (`aw_*` lemmas), what remains
+-- is the sum reindexing and sign matching specific to this seam.  Not circular.
 theorem diagonalAW_seam_interior (p n : ℕ) [NeZero n] (c : Fin n → H) :
     (∑ t : Fin (p + 1) → H, ∑ i : Fin (p + 1),
         Finsupp.single
@@ -562,6 +569,8 @@ boundary contributions.  Low back-coface positions `P ∈ {0,…,p}` are embedde
 into `Fin (p + (n+1))` via `Fin.castLE`.
 
 blueprint.tex `cup:tate` (proof, posNeg interior, front/back seam). -/
+-- Proof length (PORT_STANDARD rule 7, ~52 lines): necessary — assembles `diagonalAW_seam_i0` and
+-- `diagonalAW_seam_interior` (extracted) after splitting the face sum at `i = 0`.  Not circular.
 theorem diagonalAW_seam_identity (p n : ℕ) [NeZero n] (c : Fin n → H) :
     (∑ τ : H, ∑ t : Fin p → H,
         (Finsupp.single
@@ -690,6 +699,9 @@ The interior insertion/deletion terms cancel in pairs, leaving exactly the two
 boundary contributions.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg interior). -/
+-- Proof length (PORT_STANDARD rule 7, ~68 lines): necessary — the case-D core: normalises the two
+-- sides with the extracted `backCoface_split` / `diagonalAW_seam_identity` and matches the
+-- remaining τ-sums; the `hA`/`hB` normalisations are statement-specific.  Not circular.
 theorem diagonalAW_finsupp_identity (p n : ℕ) [NeZero n] (c : Fin n → H) :
     (∑ pos : Fin (n + 1), ∑ τ : H, ∑ t : Fin p → H,
         (-1 : k) ^ (pos : ℕ) •

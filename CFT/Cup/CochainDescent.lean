@@ -215,6 +215,11 @@ tateComplexIsoLinearYoneda.componentPos A 0` on the constant/invariant cochain v
 `inhomogeneousCochainsStandardIso_hom_f_zero`, in analogy with
 `barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso`. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(ii) — degree-0 cocycle ↦ augmentation cochain
+-- Proof length (PORT_STANDARD rule 7, ~46 lines): necessary — two independent elementwise
+-- computations (the `cocyclesIso₀` value and the degree-0 comparison) glued at the augmentation.
+-- Extracted here: `invariantCochainZero_apply`, `invariantTrivialHom_hom_apply` (were
+-- `have … := rfl` ladders).  The remaining length is the degree-0 component of `tateComplexIsoLinearYoneda`, which
+-- has elementwise API only at `Int.ofNat n` (declared seam, see annotation).  Not circular.
 lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
     (groupCohomology.inhomogeneousCochains A).iCycles 0 ≫
         (tateComplexIsoLinearYoneda A).hom.f 0
@@ -409,6 +414,11 @@ class.  This is `cochainCup_leibniz` with `∂ (of the other factor) = 0`: the
 product `(∂ y) · zb` equals `∂ (y · zb)` up to sign, hence a coboundary, hence
 zero in homology. -/
 -- blueprint.tex cup:tate (proof: coboundary in first slot ↦ trivial class)
+-- Proof length (PORT_STANDARD rule 7, ~64 lines): necessary — the Leibniz rule at cycles level plus
+-- the degree reindexing `p + 1 + q` vs `p + q + 1` (`homologyπ` of a boundary).  The symmetric
+-- right-hand case shares the idea but not the degree frame (`_right_aux`), so a common lemma would
+-- have to abstract the reindexing; not attempted beyond the shared `cochainCup_leibniz`.
+-- Not circular.
 theorem homologyπ_cyclesCup_boundary_left (D : DiagonalApprox k G) {A B C : Rep k G}
     (φ : A ⊗ B ⟶ C) (p q : ℤ)
     (y : (homCochainComplex A).X ((ComplexShape.up ℤ).prev p))
@@ -489,6 +499,9 @@ set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:tate (proof: coboundary in second slot ↦ trivial class)
 -- Auxiliary version with the coboundary degree `i` and its successor `j` free variables
 -- linked by `hij : i + 1 = j`, so that `subst` removes all dependent-index rewriting.
+-- Proof length (PORT_STANDARD rule 7, ~56 lines): necessary — mirror of
+-- `homologyπ_cyclesCup_boundary_left` in the other degree frame (`p + (i + 1)` vs `p + i + 1`);
+-- already factored as the `_aux` of `homologyπ_cyclesCup_boundary_right`.  Not circular.
 private theorem homologyπ_cyclesCup_boundary_right_aux (D : DiagonalApprox k G) {A B C : Rep k G}
     (φ : A ⊗ B ⟶ C) (p i j : ℤ) (hij : i + 1 = j)
     (za : (homCochainComplex A).cycles p)
@@ -592,6 +605,9 @@ homologyπ`, whose kernel is spanned by those coboundary subspaces
 (`TensorProduct.map_ker`, right-exactness of `⊗`). -/
 -- blueprint.tex cup:tate (proof: "the product of cocycles is a cocycle whose
 -- class depends only on the classes of the factors")
+-- Length (PORT_STANDARD rule 7, ~42 lines): necessary — first isomorphism theorem through
+-- `homologyπ ⊗ homologyπ` (right-exactness of `⊗`).  Extracted: `exact_toCycles_homologyπ`
+-- (was two copies of the same 8-line block).  Not circular: the boundary lemmas come first.
 noncomputable def linearYonedaCupHomology (D : DiagonalApprox k G) {A B C : Rep k G}
     (φ : A ⊗ B ⟶ C) (p q : ℤ) :
     (homCochainComplex A).homology p ⊗ (homCochainComplex B).homology q ⟶
@@ -937,6 +953,11 @@ from the chain-level cup: `cochainCup D φ' (f ≫ fA) (g ≫ fB) = cochainCup D
 ≫ fC` (by the square), and both the cocycle restriction and the homology descent
 are natural; see `cup-12-2-4-1-2`. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(i) — descent naturality (chain-level cup)
+-- Proof length (PORT_STANDARD rule 7, ~78 lines): necessary — the chain-level identity
+-- `(f ≫ fA) · (g ≫ fB) = (f · g) ≫ fC` pushed through `homologyπ` on both sides and through the
+-- descent characterization `linearYonedaCupHomology_homologyπ_tmul`; each step is a separate
+-- elementwise identity.  A general "descent is natural" lemma for `Submodule.liftQ` descents would
+-- shorten it; not extracted (single consumer).  Not circular.
 theorem linearYonedaCupHomology_naturality (D : DiagonalApprox k G)
     {A B C A' B' C' : Rep k G} (fA : A ⟶ A') (fB : B ⟶ B') (fC : C ⟶ C')
     (φ : A ⊗ B ⟶ C) (φ' : A' ⊗ B' ⟶ C')
@@ -1097,6 +1118,9 @@ descended cup `linearYonedaCupHomology D φ 0 0` is the invariants pairing
 `invariantsBilin`.  This is the `(-)ᴳ`-model identity feeding the assembly
 `tateCupOfDiagonal_degree_zero`; it is `cochainCup_zero_zero_aug` transported to
 homology classes via `linearYonedaCupHomology_homologyπ_tmul`. -/
+-- Proof length (PORT_STANDARD rule 7, ~57 lines): necessary — the degree-(0,0) chain identity
+-- `cochainCup_zero_zero_aug` transported through four cocycle representatives (`hiA`, `hiB`,
+-- `hiC`, `hiZC`), each a `congr` of an existing API lemma.  Not circular.
 theorem invariantsToHomCochainH0_cup_zero (D : DiagonalApprox k G) {A B C : Rep k G}
     (φ : A ⊗ B ⟶ C) :
     MonoidalCategory.tensorHom (invariantsToHomCochainH0 A) (invariantsToHomCochainH0 B)

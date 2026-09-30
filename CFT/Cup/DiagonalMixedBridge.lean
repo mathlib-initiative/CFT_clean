@@ -159,6 +159,11 @@ codomain identification already coincides with the one used by
 `(p+q).toNat + 1`) is bridged by `termIso_eqToIso`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula LHS, ~lines 2045–2049). -/
+-- Proof length (PORT_STANDARD rule 7, ~66 lines): necessary — degree-frame transport of the LHS
+-- formula.  Extracted: `dgen`/`tigen`/`teq` → the shared DiagonalComposite lemmas.
+-- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
+-- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Not circular.
 theorem lhs_reindexDiag_single (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 0 ≤ p + q)
     (c : Fin (termEntries (p + q + 1)) → H) (r : k) :
     (tensorIso (termIso k H p) (termIso k H q)
@@ -278,6 +283,16 @@ bridge the domain `termIso`/degree cast via `termIso_eqToIso`, apply
 
 blueprint.tex `cup:tate` (proof, mixed degree formula RHS family 2, ~lines
 2045–2049). -/
+-- Proof length (PORT_STANDARD rule 7, ~179 lines, > 100): extraction attempted — the local
+-- `dgen`/`tigen`/`teq` helpers are now the shared `d_eq_eqToHom_comp_d_comp_eqToHom`,
+-- `termIso_eqToIso`, `tensorHom_eqToHom_eqToHom` (-7 lines).  The rest is intrinsic to the current
+-- construction: parametrise `p = A + b`, normalise `phiPlusMinus`/`X.d`/`termIso` to ℕ-clean
+-- degrees, collapse the `eqToHom` frames, apply the ℕ core lemma
+-- `phiPlusMinus_comp_oneTensorD_termIso_inv_single`, and reconcile the `finCongr` reindexings; each
+-- step depends on the frame produced by the previous one, so the intermediate states are not
+-- reusable statements.  Suboptimal, not circular: the ℕ core lemma is proved earlier.
+-- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
+-- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
 theorem rhsFamily2_reindexDiag_termIso_inv_single
     (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 0 ≤ p + q) (hb : q ≠ -1)
     (c : Fin (termEntries (p + q + 1)) → H) (r : k) :
@@ -480,6 +495,13 @@ then distribute the codomain identification over the `τ`/face double sum
 
 blueprint.tex `cup:tate` (proof, mixed degree formula RHS family 1, ~lines
 2045–2049). -/
+-- Proof length (PORT_STANDARD rule 7, ~173 lines, > 100): extraction attempted as for
+-- `rhsFamily2_reindexDiag_termIso_inv_single` (shared cast helpers, -7 lines); the `hmerge`
+-- commutation is specific to this degree frame.  The remaining length is the same frame-by-frame
+-- transport onto the ℕ core lemma `phiPlusMinus_comp_dTensorOne_termIso_inv_single_smul`.
+-- Suboptimal, not circular (the core lemma is proved earlier).
+-- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
+-- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
 theorem rhsFamily1_reindexDiag_termIso_inv_single
     (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 0 ≤ p + q) (hb : q ≠ -1)
     (c : Fin (termEntries (p + q + 1)) → H) (r : k) :
@@ -678,6 +700,11 @@ A single further `rw [phiPlusMinus_comp_dTensorOne_termIso_inv_single]` from the
 case-B leaf then produces the explicit `τ`-sum.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg case-B RHS leg 1). -/
+-- Proof length (PORT_STANDARD rule 7, ~60 lines): necessary — degree-frame transport onto
+-- `rhsFamily1_reindexDiag_termIso_inv_single`; shared cast helpers extracted.
+-- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
+-- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Not circular.
 lemma phiPlusMinus_caseB_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1) (hb : q ≤ -2)
     (c : Fin (termEntries (p + q + 1)) → H) :
     (MonoidalCategory.tensorHom ((X).d (p + 1) p) (𝟙 ((X).X q))).hom
@@ -759,6 +786,11 @@ The `(p,q+1)` neighbour has sum `p+(q+1) = 0`, so `diagonalφ_plusMinus` produce
 transports `X_{↑P+↑(R+1)} → X_p`, `X_{-↑(R+2)} → X_q`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg case-B RHS leg 2). -/
+-- Proof length (PORT_STANDARD rule 7, ~57 lines): necessary — degree-frame transport onto
+-- `rhsFamily2_reindexDiag_termIso_inv_single`; shared cast helpers extracted.
+-- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
+-- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Not circular.
 lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1) (hb : q ≤ -2)
     (c : Fin (termEntries (p + q + 1)) → H) :
     (MonoidalCategory.tensorHom (𝟙 ((X).X p)) ((X).d (q + 1) q)).hom

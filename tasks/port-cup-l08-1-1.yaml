@@ -1,0 +1,27 @@
+schema_version: "1"
+id: port-cup-l08-1-1
+title: "Cup diagonal bridges: shorten the degree-frame transport proofs (reindexDiag eqToHom frames / termEntries casts)"
+status: open
+priority: default
+depends_on: []
+summary: "Follow-up of port-cup-l08-1 (PORT_STANDARD rule 7): the reindexDiag bridge proofs in CFT/Cup/DiagonalMixedBridge.lean (rhsFamily2_reindexDiag_termIso_inv_single ~179 lines, rhsFamily1_reindexDiag_termIso_inv_single ~173) and CFT/Cup/DiagonalNegEdgeBridge.lean (lhs_reindexDiag_negEdge_single ~105) are > 100 lines because every bridge re-derives the same eqToHom degree-frame transport by hand."
+description: |
+  Suspected construction problem (PORT_STANDARD.md §3 rule 7): the `reindexDiag` wrapper (DiagonalBasis/Diagonal)
+  and the `termEntries`/`.toNat` degree casts force each `*_reindexDiag_*` bridge to (1) parametrise the ℤ
+  degrees by ℕ, (2) rewrite `X.d`, `termIso` and `phiPlusMinus`/`φneg` to ℕ-clean degrees
+  (`d_eq_eqToHom_comp_d_comp_eqToHom`, `termIso_eqToIso`, `phiPlusMinus_cast`), (3) collapse the `eqToHom`
+  frames and (4) reconcile `finCongr` reindexings, before the ℕ core lemma applies.
+
+  Candidate fixes, in order:
+  - a single transport lemma "`reindexDiag` of an `eqToHom`-conjugated map on a `termIso` single = the core
+    map on the `finCongr`-recast single" stated once for the six degree ranges, so each bridge is one `rw`;
+  - or a `HEq`/`cast`-based statement of the ℕ core lemmas at ℤ degrees (so steps (1)-(2) disappear);
+  - generalise `eqToHom_ofMulAction_single` (DiagonalComposite) to an arbitrary coefficient `r` and delete the
+    four local `eqfree` copies in DiagonalCornerBridge / DiagonalMixedBridge / DiagonalNegEdgeBridge.
+
+  Done when the three proofs above are <= 100 lines (ideally <= 40) with the full build green and no new
+  hidden `ours` seam (scripts/port-gate.sh).
+notes: |
+  Filed 2026-09-30 by port-cup-l08-1 (the port of these modules). That task already replaced the local
+  `dgen`/`tigen`/`teq` helpers by the shared DiagonalComposite lemmas (-7 lines per proof); the rest of each
+  proof is the frame-by-frame transport described above.

@@ -11,5 +11,5 @@
  "reason": "Load-bearing for CFT.Cup.ofMulActionTensorIso_hom_single (CFT.Cup.DiagonalSeamSubstrate); body is `Action.mkIso (Iso.refl _) (fun _ => rfl)` — an iso relabel (identity on carriers).",
  "wrapper": "`Action.mkIso (Iso.refl _) (fun _ => rfl)` — an iso relabel (identity on carriers)",
  "task": "port-cup-l05-1",
- "date": "2026-10-01"
+ "date": "2026-09-30"
 }

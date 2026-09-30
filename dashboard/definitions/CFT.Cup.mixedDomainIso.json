@@ -11,5 +11,5 @@
  "reason": "Load-bearing for CFT.Cup.phiNegPos_comp_dcomp_seam_single (CFT.Cup.DiagonalSeamSubstrate); body is iso composite `termIso k H (-q) ≪≫ eqToIso _` (iso relabel).",
  "wrapper": "iso composite `termIso k H (-q) ≪≫ eqToIso _` (iso relabel)",
  "task": "port-cup-l05-1",
- "date": "2026-10-01"
+ "date": "2026-09-30"
 }

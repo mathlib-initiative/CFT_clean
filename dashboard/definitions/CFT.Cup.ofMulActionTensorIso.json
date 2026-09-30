@@ -11,5 +11,5 @@
  "reason": "Load-bearing for CFT.Cup.ofMulActionTensorIso_hom_single (CFT.Cup.DiagonalSeamSubstrate); body is iso composite `tensorIso (linearizationOfMulActionIso ..).symm (..).symm ≪≫ μIso ≪≫ (linearization).mapIso (actionOfMulActionProdIso) ≪≫ linearizationOfMulActionIso` of known Mathlib isos.",
  "wrapper": "iso composite `tensorIso (linearizationOfMulActionIso ..).symm (..).symm ≪≫ μIso ≪≫ (linearization).mapIso (actionOfMulActionProdIso) ≪≫ linearizationOfMulActionIso` of known Mathlib isos",
  "task": "port-cup-l05-1",
- "date": "2026-10-01"
+ "date": "2026-09-30"
 }

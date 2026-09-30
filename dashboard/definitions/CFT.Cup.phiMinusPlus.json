@@ -11,5 +11,5 @@
  "reason": "Load-bearing for CFT.Cup.phiMinusPlus_hom_termIso_inv_single (CFT.Cup.DiagonalSeamSubstrate); body is composite of known morphisms `(termIso k H p).hom ≫ freeHom (phiMinusPlusFun ..) _ ≫ (tensorIso (termIso _) (termIso _) ≪≫ ofMulActionTensorIso _ _).inv` — the sibling of the already-tagged `phiPlusMinus`.",
  "wrapper": "composite of known morphisms `(termIso k H p).hom ≫ freeHom (phiMinusPlusFun ..) _ ≫ (tensorIso (termIso _) (termIso _) ≪≫ ofMulActionTensorIso _ _).inv` — the sibling of the already-tagged `phiPlusMinus`",
  "task": "port-cup-l05-1",
- "date": "2026-10-01"
+ "date": "2026-09-30"
 }

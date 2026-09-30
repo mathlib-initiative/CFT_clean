@@ -11,5 +11,5 @@
  "reason": "Load-bearing for CFT.Cup.phiNonneg_hom_termIso_inv_single (CFT.Cup.DiagonalSeamSubstrate); body is composite of known morphisms `(termIso ..).hom ≫ freeHom _ _ ≫ (ofMulActionTensorIso ..).inv ≫ tensorHom (termIso ..).inv (termIso ..).inv`.",
  "wrapper": "composite of known morphisms `(termIso ..).hom ≫ freeHom _ _ ≫ (ofMulActionTensorIso ..).inv ≫ tensorHom (termIso ..).inv (termIso ..).inv`",
  "task": "port-cup-l05-1",
- "date": "2026-10-01"
+ "date": "2026-09-30"
 }

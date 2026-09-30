@@ -40,7 +40,13 @@ group by a bijection.  We assemble them with `CochainComplex.ConnectData.map`
 and upgrade to an isomorphism via `HomologicalComplex.isIso_of_components`.
 -/
 
-attribute [local instance] Fintype.ofFinite
+-- `Fintype` out of `[Finite]`: the source carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
+-- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
+-- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
+-- the neighbouring modules (the idiom of `CFT/Foundations/{DimensionShift,Shapiro,Tate}.lean`).
+private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 
@@ -150,6 +156,12 @@ noncomputable def relabelTateIso (e : H₁ ≃* H₂) (B : Rep k H₂) :
     tateComplex B ≅ tateComplex (Rep.res e.toMonoidHom B) :=
   asIso (relabelTate e B)
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): an iso relabel, `asIso` of the already-defined
+-- chain map `relabelTate e B`.  Tagging it removes the seam at the definition for the 11 theorems
+-- (8 of them hidden) across the Foundations slab whose proofs had to unfold it; see
+-- `dashboard/definitions/CFT.Foundations.relabelTateIso.json`.
+attribute [implicit_reducible] relabelTateIso
+
 /-- **The Tate-complex isomorphism induced by a compatible pair `(e, φ)`.**  For
 a group isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`, `B : Rep k H₂`, and a
 compatible coefficient isomorphism `φ : Rep.res e.toMonoidHom B ≅ A`, an
@@ -161,6 +173,12 @@ noncomputable def tateComplexIsoOfCompatiblePair (e : H₁ ≃* H₂) {A : Rep k
     {B : Rep k H₂} (φ : Rep.res e.toMonoidHom B ≅ A) :
     tateComplex B ≅ tateComplex A :=
   relabelTateIso e B ≪≫ (tateComplexFunctor k H₁).mapIso φ
+
+-- Transparent wrapper (`PORT_STANDARD.md` §5): the `≪≫` composite of the two known isos
+-- `relabelTateIso e B` and `(tateComplexFunctor k H₁).mapIso φ`.  Tagging it removes the seam at
+-- the definition for the 9 theorems (6 hidden) that had to unfold it; see
+-- `dashboard/definitions/CFT.Foundations.tateComplexIsoOfCompatiblePair.json`.
+attribute [implicit_reducible] tateComplexIsoOfCompatiblePair
 
 /-- **The natural isomorphism `Ĥⁿ(H₂, B) ≅ Ĥⁿ(H₁, A)` induced by a compatible
 pair `(e, φ)`.**  For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`,

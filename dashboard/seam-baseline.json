@@ -362,10 +362,8 @@
    "relabelTate_naturality",
    "tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology",
    "tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology",
-   "tateCohomologyIsoOfCompatiblePair_naturality",
    "tateCohomologyIsoOfCompatiblePair_trans",
-   "tateCohomologyIsoOfCompatiblePair_\u03b4_naturality",
-   "tateComplexIsoOfCompatiblePair_naturality"
+   "tateCohomologyIsoOfCompatiblePair_\u03b4_naturality"
   ],
   "CFT.Foundations.TateNegHomology": [
    "completeNegHomologyIso_completeNegReduceClass"

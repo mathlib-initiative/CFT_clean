@@ -197,6 +197,10 @@ theorem deflCoeffNeg_hom_coe [Finite (G ⧸ V)] (hVU : V ≤ U)
       = (deflCoeffNeg A C hVU).hom.toLinearMap y from rfl, deflCoeffNeg]
   rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
     hE (infTransEquiv_comp_mk'_eq_deflProj hVU)]
+  -- `erw` kept (dashboard/tools/sweep_erw.py: 0/2 demotable): the inner factor is
+  -- `(Rep.resFunctor _).map _`, which `rw` does not see as Mathlib's `Rep.resMap _ _` (the
+  -- `resFunctor` abbrev's `map` field; no rewrite lemma upstream), nor its source object as the
+  -- `Rep` composite that `Rep.hom_comp_toLinearMap` is stated on.
   erw [Rep.hom_comp_toLinearMap]
   rw [LinearMap.comp_apply]
   erw [resMap_hom_toLinearMap]

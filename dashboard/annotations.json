@@ -1,4 +1,65 @@
 {
+ "CFT.Duality.DeflationChainMapAssembly::upstream::deflCoeffNeg_norm_mapsTo_ker": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.ofQuotient",
+   "Quotient.liftOn'",
+   "Subgroup.subtype",
+   "LinearMap.restrict",
+   "Quotient.mk",
+   "LinearMap.domRestrict",
+   "Con.liftOn",
+   "Representation.subrepresentation",
+   "Submodule.subtype",
+   "LinearMap.codRestrict",
+   "Con.lift"
+  ],
+  "note": "Hidden, Mathlib-only load-bearing set (seamcheck .lake/seams3.json): the `rfl` closing each `norm = ∑ ρ(out t)` expansion reads the `G ⧸ W`-action on `W`-invariants (`Representation.ofQuotient` on `Representation.subrepresentation`) at a representative (`Quotient.liftOn'`). No CFT definition is involved: the vector-level unfolding of `deflCoeffNeg` goes through the API lemma `deflCoeffNeg_hom_coe`. Design point: Mathlib's `Rep.quotientToInvariants` has no `ρ_mk` coercion lemma on invariant vectors.",
+  "task": "port-duality-l07-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationChainMapNegContinuous::upstream::termTopology_continuous_deflNegTermMap": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.equivFunOnFinite",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Finsupp.addEquivFunOnFinite",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Hidden, Mathlib-only load-bearing set after `CFT.Duality.deflNegTermMap` was tagged `implicit_reducible` (verdict dashboard/definitions/CFT.Duality.deflNegTermMap.json): the degree `-(n+1)` object of Mathlib's `tateComplex` is a `CochainComplex.ConnectData.X`, only definitionally the `Finsupp` carrier `(Fin n → G⧸V) →₀ M`, and the term topology is only definitionally the induced product topology along `Finsupp.addEquivFunOnFinite`. Design point: `CochainComplex.ConnectData.X` is not implicit_reducible upstream.",
+  "task": "port-duality-l07-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.ProfiniteDeflationLimPass::upstream::eq_zero_of_nsmul_primaryComponent": {
+  "cause": "upstream",
+  "needs": [
+   "IsCoprime"
+  ],
+  "note": "Hidden, Mathlib-only: `obtain ⟨a, b, hab⟩ : IsCoprime (m : ℤ) _` destructures Mathlib's `IsCoprime` (a plain `def` for `∃ a b, a * x + b * y = 1`). No CFT definition involved.",
+  "task": "port-duality-l07-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.ProfiniteDeflationLimPass::upstream::exists_nsmul_primaryComponent": {
+  "cause": "upstream",
+  "needs": [
+   "IsCoprime"
+  ],
+  "note": "Hidden, Mathlib-only: `obtain ⟨a, b, hab⟩ : IsCoprime (m : ℤ) _` destructures Mathlib's `IsCoprime` (a plain `def` for `∃ a b, a * x + b * y = 1`). No CFT definition involved.",
+  "task": "port-duality-l07-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.ProfiniteDeflationLimPass::upstream::exists_tateProfinite_of_compatible": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.eqToIso",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.ofLinearMap",
+   "CategoryTheory.Functor.sections"
+  ],
+  "note": "Hidden, Mathlib-only load-bearing set (seamcheck .lake/seams3.json): the section condition is checked against `Functor.sections` of `tateProfiniteDiagram ⋙ forget` (whose `map` is the transition; `tateProfiniteDiagram` itself is not load-bearing), and the transport along `tateProfinite_of_nonpos` reads `(eqToIso _).toLinearEquiv` as the underlying `eqToHom`. Design point: Mathlib's `Iso.toLinearEquiv` / `Functor.sections` are not implicit_reducible. Lemma extracted in this port from `mem_abelianProfinitePSylow_of_forall_layer_primaryComponent` / `tateProfiniteMapPSylow_surjective`.",
+  "task": "port-duality-l07-1",
+  "date": "2026-10-01"
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

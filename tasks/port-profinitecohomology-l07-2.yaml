@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l07-2
 title: "Port 6 ProfiniteCohomology module(s), import level 7, slab 4: FiniteLayerResSquare, InvariantsLeftExact, LayerAgreementDelta, LayerBridge, LayerCoefficients, LayerShortExact"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-5, port-profinitecohomology-l02-1, port-profinitecohomology-l03-1, port-profinitecohomology-l03-2, port-profinitecohomology-l05-2, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -58,6 +58,47 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-04 (worker, port session): all six modules ported, green, gate-clean.
+  - InvariantsLeftExact, LayerShortExact: verbatim. LayerShortExact: tagged `IsFixedBy` (named formula) and
+    `trivializingIncl` (`Monotone.functor` of `Subtype.val`) `@[implicit_reducible]` (7 hidden `ours` -> 0).
+  - LayerBridge: verbatim + two `omit [U.Normal] in` (unusedSectionVars).
+  - LayerCoefficients: retired `fixedRep A U` -> `Rep.quotientToInvariants A U` (map row); `layerGroupEquiv_symm_mk`
+    repointed to the rfl-API `layerGroupEquiv_mk` (verdict api-lemma).
+  - FiniteLayerResSquare (reshaped, CONTCOHOM_TOPREP §2): `discreteModelResMap` now `TopRep.res φ (discreteModel B) ⟶
+    discreteModel T` (tagged); `continuousGroupPullbackCochains φ _ X ≫ (homogeneousCochains k _).map f` ->
+    `ContinuousCohomology.cochainsMap ⟨φ,_⟩ f`; `fixedRepTop A V` -> `(relInvariantsFunctor k V).obj (discreteModel A)`,
+    and wherever port-source used `fixedRepTop A V = discreteModel (fixedRep A V)` definitionally the statements now
+    carry `relInvariantsDiscreteModelIso` (chain level: `homogeneousCochainsCoeffIso (…)`.hom; homology level:
+    `(ContinuousCohomology.functor k _ n).map (…).hom`). `continuousCoeffLayerRes_eq_discreteModelResMap` is now the
+    square `continuousCoeffLayerRes ≫ e_H.hom = (resFunctor _).map e_G.hom ≫ discreteModelResMap _ fixedInclRes` (rfl).
+    `homogInhomogCochainIso_groupPullback` / `finiteContCochainComplexIso_groupPullback` are one-line instances of the
+    landed `homogInhomogCochainIso_general_naturality` / `finiteContCochainComplexIso_groupHom_naturality`;
+    `finiteLayerResSquare` is proved pointwise, `finiteLayerResSquareHomology` by `map_comp_map_congr` +
+    `finiteGroupCohomologyIso_groupHom_naturality`. No marker left (port-source had 3). Nothing dropped.
+  - LayerAgreementDelta (reshaped): same coefficient-iso insertion in `finiteLayer_chainIso_hom_eq`,
+    `forgottenContCohomologyObjIso_layerContAgreementIso` and both δ lemmas; `[T2Space Q]` dropped from the section
+    (unused); `maxHeartbeats 800000` dropped (not needed once the composites are well-typed); the two δ lemmas keep
+    their declared `respectTransparency false` marker (annotated, needs have verdicts). All three `erw` -> `rw`
+    (one `exact Category.comp_id _` closes the last step). Long proof (93 lines) of the concrete δ lemma: three
+    questions answered in the comment above it.
+  - Tagged in landed modules (transparent wrappers, full build green): ColimitBridge `relInvariantsDiscreteModelIso`,
+    `sccompatForget`, `forgetHomologyNatIso`; ContinuousDimensionShiftLES `forgottenContCohomologyNatIso`,
+    `forgottenContCohomologyObjIso`; LayerAgreement `layerContAgreementIso`. Verdict files under dashboard/definitions/.
+  Lessons:
+  - Next time a reshaped statement needs `ContinuousCohomology.map (ContinuousMonoidHom.id _) e.hom n`, write
+    `(ContinuousCohomology.functor k _ n).map e.hom` instead: the `res ↑(ContinuousMonoidHom.id G) X` vs `X` mismatch
+    then lives inside the (implicit_reducible) functor, not in the statement, so the statement is seam-free and only
+    the proof step that `rw [ContinuousCohomology.functor_map]`s pays (upstream `ContinuousMonoidHom.id`).
+  - Next time `rw`/`simp` report "target expression is not type-correct under the implicit transparency level",
+    look for a composite whose middle object is a `(F ⋙ G).obj X` (Mathlib's `Functor.comp` is a plain def) — prove
+    the identity as a `have` on cleanly typed terms and close with `exact (Category.assoc _ _ _).symm.trans key`, or
+    use `Iso.inv_hom_id_assoc (F.mapIso e) _` in term mode; tagging our own wrappers does not help there.
+  - Next time a port-source proof relied on `fixedRepTop A U = discreteModel (fixedRep A U)`, insert
+    `relInvariantsDiscreteModelIso` (tagged now) rather than fighting the defeq: the carriers are different subtypes.
+  - Watch for `Functor.map_id` resolving to the *monad* `Functor.map_id` inside `namespace CFT…` with `open
+    CategoryTheory`: spell `CategoryTheory.Functor.map_id`.
+  - Measured: seamcheck on FiniteLayerResSquare took ~15 min wall (default-transparency minimisation of
+    `finiteLayerResSquare`), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_b.json …`.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 7).

@@ -109,7 +109,7 @@ theorem eq_of_pow_eq_one_of_norm_sub_le {E : Type*} [NormedAddCommGroup E] [Norm
     nlinarith
   exact hw
 
-/-- Adjoint commutation. -/
+/-- An operator commuting with an isometric group action has an adjoint commuting with it. -/
 theorem translate_adjoint_comm (T : M → E →ₗᵢ[ℝ] E) (hT0 : ∀ v, T 0 v = v)
     (hTadd : ∀ a b v, T a (T b v) = T (a + b) v)
     (B : E →L[ℝ] E) (hTB : ∀ g v, T g (B v) = B (T g v)) (g : M) (w : E) :
@@ -124,6 +124,7 @@ theorem translate_adjoint_comm (T : M → E →ₗᵢ[ℝ] E) (hT0 : ∀ v, T 0 
     _ = inner ℝ u ((adjoint B) (T g w)) := by rw [hTneg, adjoint_inner_right]
 
 omit [CompleteSpace E] in
+/-- Powers of the action operator `T g` are the action of the multiples of `g`. -/
 theorem translate_pow_apply (T : M → E →ₗᵢ[ℝ] E) (hT0 : ∀ v, T 0 v = v)
     (hTadd : ∀ a b v, T a (T b v) = T (a + b) v) (g : M) (k : ℕ) (w : E) :
     ((T g).toLinearMap ^ k) w = T (k • g) w := by
@@ -171,6 +172,8 @@ theorem eventually_translate_eigen_eq [TopologicalSpace M] (T : M → E →ₗ�
     (by field_simp; norm_num) v (hstep _ ?_)
   simp only [LinearIsometry.coe_toLinearMap, map_sub, hv, hK v hv, smul_sub]
 
+/-- Eigenvectors of `B† B` for a nonzero eigenvalue are fixed by the identity component: their
+stabiliser is an open, hence clopen, subgroup. -/
 theorem translate_eigen_eq_of_mem_connectedComponent [TopologicalSpace M]
     [IsTopologicalAddGroup M] (T : M → E →ₗᵢ[ℝ] E) (hT0 : ∀ v, T 0 v = v)
     (hTadd : ∀ a b v, T a (T b v) = T (a + b) v)
@@ -247,11 +250,13 @@ open MeasureTheory BoundedContinuousFunction
 variable {M : Type*} [AddCommGroup M] [TopologicalSpace M] [IsTopologicalAddGroup M]
   [MeasurableSpace M] [BorelSpace M] {μ : Measure M} [μ.IsAddLeftInvariant]
 
+/-- Translation by `0` on `L²` is the identity. -/
 theorem translate_zero (v : Lp ℝ 2 μ) :
     Lp.compMeasurePreservingₗᵢ ℝ (fun x => 0 + x) (measurePreserving_add_left μ 0) v = v :=
   Lp.ext ((Lp.coeFn_compMeasurePreserving _ _).trans
     (Filter.EventuallyEq.of_eq (by funext x; simp)))
 
+/-- Translation on `L²` is an action: `τ a ∘ τ b = τ (a + b)`. -/
 theorem translate_add (a b : M) (v : Lp ℝ 2 μ) :
     Lp.compMeasurePreservingₗᵢ ℝ (fun x => a + x) (measurePreserving_add_left μ a)
       (Lp.compMeasurePreservingₗᵢ ℝ (fun x => b + x) (measurePreserving_add_left μ b) v) =
@@ -267,6 +272,7 @@ theorem translate_add (a b : M) (v : Lp ℝ 2 μ) :
 
 variable [IsFiniteMeasure μ]
 
+/-- Translation on `L²` of a bounded continuous function is the class of its translate. -/
 theorem translate_toLp (g : M) (u : M →ᵇ ℝ) :
     Lp.compMeasurePreservingₗᵢ ℝ (fun x => g + x) (measurePreserving_add_left μ g)
       (BoundedContinuousFunction.toLp (E := ℝ) 2 μ ℝ u) =
@@ -281,6 +287,8 @@ theorem translate_toLp (g : M) (u : M →ᵇ ℝ) :
 
 
 omit [IsTopologicalAddGroup M] [μ.IsAddLeftInvariant] in
+/-- For a continuous family `ψ` of bounded continuous functions, `v ↦ (x ↦ ⟪ψ x, v⟫)` is a
+continuous linear map `L² → (M →ᵇ ℝ)`. -/
 theorem exists_innerCLM [CompactSpace M] (ψ : M → M →ᵇ ℝ) (hψ : Continuous ψ) :
     ∃ B₀ : Lp ℝ 2 μ →L[ℝ] (M →ᵇ ℝ), ∀ v x,
       B₀ v x = inner ℝ (BoundedContinuousFunction.toLp (E := ℝ) 2 μ ℝ (ψ x)) v := by
@@ -298,6 +306,7 @@ theorem exists_innerCLM [CompactSpace M] (ψ : M → M →ᵇ ℝ) (hψ : Contin
   exact (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right (hC x trivial) (norm_nonneg _))
 
 omit [AddCommGroup M] [IsTopologicalAddGroup M] [μ.IsAddLeftInvariant] in
+/-- The operator `v ↦ (x ↦ ⟪ψ x, v⟫)` is compact (Arzelà–Ascoli). -/
 theorem isCompactOperator_innerCLM [CompactSpace M] (ψ : M → M →ᵇ ℝ) (hψ : Continuous ψ)
     (B₀ : Lp ℝ 2 μ →L[ℝ] (M →ᵇ ℝ))
     (hB₀ : ∀ v x, B₀ v x = inner ℝ (BoundedContinuousFunction.toLp (E := ℝ) 2 μ ℝ (ψ x)) v) :
@@ -326,6 +335,7 @@ theorem isCompactOperator_innerCLM [CompactSpace M] (ψ : M → M →ᵇ ℝ) (h
       _ ≤ ‖_‖ * 1 := by gcongr
       _ < ε := by rw [mul_one, ← dist_eq_norm, dist_comm]; exact hx
 
+/-- The correlation operator commutes with translations when `ψ` is translation-covariant. -/
 theorem translate_innerCLM [CompactSpace M] (ψ : M → M →ᵇ ℝ)
     (hψt : ∀ g x, (ψ x).compContinuous (ContinuousMap.addLeft g) = ψ (x - g))
     (B₀ : Lp ℝ 2 μ →L[ℝ] (M →ᵇ ℝ))
@@ -343,6 +353,8 @@ theorem translate_innerCLM [CompactSpace M] (ψ : M → M →ᵇ ℝ)
       (measurePreserving_add_left μ g)).inner_map_map,
     translate_toLp, hψt, add_sub_cancel_left]
 
+/-- The image of the correlation operator is uniformly continuous under translation:
+`‖τ g (B v) - B v‖ ≤ ε ‖v‖` for `g` near `0`, uniformly in `v`. -/
 theorem translate_innerCLM_sub_le [CompactSpace M] (ψ : M → M →ᵇ ℝ) (hψ : Continuous ψ)
     (hψt : ∀ g x, (ψ x).compContinuous (ContinuousMap.addLeft g) = ψ (x - g))
     (B₀ : Lp ℝ 2 μ →L[ℝ] (M →ᵇ ℝ))
@@ -382,6 +394,7 @@ theorem translate_innerCLM_sub_le [CompactSpace M] (ψ : M → M →ᵇ ℝ) (h�
     _ = ε * ‖v‖ := by rw [one_mul]
 
 omit [AddCommGroup M] [IsTopologicalAddGroup M] [μ.IsAddLeftInvariant] in
+/-- The `L²` inner product of two bounded continuous functions. -/
 theorem inner_toLp_toLp (a b : M →ᵇ ℝ) :
     inner ℝ (BoundedContinuousFunction.toLp (E := ℝ) 2 μ ℝ a)
       (BoundedContinuousFunction.toLp (E := ℝ) 2 μ ℝ b) = ∫ y, a y * b y ∂μ := by

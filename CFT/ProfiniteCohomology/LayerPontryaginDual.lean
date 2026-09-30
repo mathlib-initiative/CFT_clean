@@ -79,6 +79,12 @@ noncomputable def qCircleHom : Multiplicative (AddCircle (1 : ℚ)) →* Circle 
     change AddCircle.toCircle (ratCircleToRealCircle (a.toAdd + b.toAdd)) = _
     rw [map_add, toCircle_add]
 
+/-- Unfolding API for `qCircleHom`: its value is `toCircle ∘ ratCircleToRealCircle` on the
+additive point. Consumers rewrite with this instead of unfolding the bundled hom. -/
+theorem qCircleHom_apply (x : Multiplicative (AddCircle (1 : ℚ))) :
+    qCircleHom x = AddCircle.toCircle (ratCircleToRealCircle x.toAdd) :=
+  rfl
+
 theorem qCircleHom_injective : Function.Injective qCircleHom :=
   (AddCircle.injective_toCircle (by norm_num)).comp
     (ratCircleToRealCircle_injective.comp Multiplicative.toAdd.injective)

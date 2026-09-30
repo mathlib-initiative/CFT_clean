@@ -37,3 +37,31 @@ notes: |
   Created 2026-09-30 by port-profinitecohomology-contcochain-api (reviewer request: "report the
   needs[:12] truncation upstream"). Not a blocker: the gate only checks changed files, so nothing
   currently in flight regresses; this is an audit of what already landed.
+
+  2026-10-01 (worker of port-profinitecohomology-l01-2-3): the same repo-wide sweep now has a
+  second reason, so do both in one run rather than twice.  `dashboard/tools/seamcheck.py`'s marker
+  detection was fixed in both directions (that task): a core `set_option … in` is now found
+  wherever Lean accepts it (the old regex needed it exactly three lines above the `theorem`), and
+  `erw`/`change` no longer imply `declared` (they are reported in the new per-failure
+  `weak_markers` field and the per-module `fail_weak_only` counter).  Consequences for this audit:
+
+    * Every seam count published before 2026-10-01 — PORT_STANDARD.md §2's table,
+      `dashboard/index.html`, `dashboard/SUMMARY.md`, `dashboard/seam-baseline.json` — was computed
+      with the buggy classifier and must be regenerated in this sweep, not patched by hand.
+    * A 235-module run with the corrected tool was made in worktree_000039 and its driver was
+      killed (OOM, 4 concurrent `lake env lean`) after 234 modules, losing the JSON; the aggregate
+      it did print, under the corrected classifier, is FAIL 1183 / hidden 943 / declared 240 over
+      235 modules.  Re-run it in batches (`--jobs 2-3`, one `--out` per batch of ~5 modules) or the
+      result is lost again.
+    * Source analysis says 89 modules / 308 declarations are `change`/`erw`-marked with no core
+      marker; 85 of those modules have failing seams, i.e. they are the only candidates for a seam
+      that the old disjunction accepted as declared.  17 of them (ProfiniteCohomology / Cup) were
+      measured: exactly one genuine reclassification, `CFT.ProfiniteCohomology.NegativeStandardComplex::negDiff_comp_negDiff`
+      (needs `CFT.ProfiniteCohomology.negDiff`, no ledger verdict yet — fix at the definition or
+      declare+annotate it in that module's own follow-up), plus
+      `CFT.ProfiniteCohomology.TateNegOneNaturality::normShortComplex_range_toCycles`, which the
+      fix turns from hidden into declared and which is already in `dashboard/seam-baseline.json`.
+      The other 68 candidate modules are unmeasured — that is the remaining work here.
+    * Nothing goes red meanwhile: `scripts/port_gate_check.py seams` now skips a seam whose
+      declaration is byte-identical to the merge base (inherited debt, same rule the static
+      baseline encodes), so a landed module only pays for declarations the PR actually edits.

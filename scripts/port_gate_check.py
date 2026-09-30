@@ -244,6 +244,25 @@ def cmd_warnings(log, files):
 
 RFL = ("rfl", "by rfl", "Iso.refl _", ".rfl", "Iff.rfl", "HEq.rfl", "le_rfl", "(rfl)")
 
+sys.path.insert(0, str(REPO / "dashboard/tools"))
+from seamcheck import DECL_RE, attached_block          # noqa: E402  (one source-marker parser, not two)
+
+def decl_block(src: str, short: str) -> str | None:
+    """The source text of the top-level declaration named `short` (its attached docstring /
+    marker block included), or None when the file does not contain exactly one such declaration."""
+    lines = src.split("\n")
+    decls = []
+    for i, l in enumerate(lines):
+        m = DECL_RE.match(l)
+        if m and not l.startswith((" ", "\t")) and m.group(2):
+            decls.append((i, m.group(2)))
+    hits = [k for k, (_, nm) in enumerate(decls) if nm.split(".")[-1] == short]
+    if len(hits) != 1: return None
+    k = hits[0]
+    start, _ = attached_block(lines, decls[k][0])
+    end = attached_block(lines, decls[k + 1][0])[0] if k + 1 < len(decls) else len(lines)
+    return "\n".join(lines[start:max(end, decls[k][0] + 1)]).strip()
+
 def load_ledger():
     """Per-definition verdicts: dashboard/definitions/<Fully.Qualified.Name>.json (one file per definition, so
     parallel chunks never conflict) merged over the legacy dashboard/definitions.json dict."""
@@ -266,6 +285,8 @@ def cmd_seams(seams_json, files):
     ledger = load_ledger()
     bl = REPO / "dashboard/seam-baseline.json"
     baseline = json.load(open(bl)).get("modules", {}) if bl.exists() else {}   # pre-existing hidden seams of modules already here
+    base = os.environ.get("PORT_GATE_BASE", "")
+    inherited = 0
     mods = [f[:-5].replace("/", ".") for f in files]
     budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
     hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0
@@ -273,6 +294,14 @@ def cmd_seams(seams_json, files):
         theorems += m["ok"] + m["fail"]
         p = Path(m["module"].replace(".", "/") + ".lean")
         src = p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
+        # A declaration this PR did not write is this PR's problem only if the PR changed it.
+        # `dashboard/seam-baseline.json` says this for the 80 pre-port modules by name; the same
+        # judgement, computed instead of listed, is what keeps every already-landed module green
+        # when the seam classifier itself is corrected (2026-10-01: `erw`/`change` stopped counting
+        # as declarations and markers across a docstring started counting). A seam whose
+        # declaration is byte-identical to the merge base is inherited debt: the dashboard tracks
+        # it, this PR is not charged for it.
+        base_src = show(base, str(p)) if base else None
         for f in m["fails"]:
             if not f.get("captured"): continue
             res = set(f.get("needs") or []) - conv
@@ -288,6 +317,10 @@ def cmd_seams(seams_json, files):
             # annotation from the next PR to touch the module would turn inherited debt into a
             # blocker — the opposite of what the baseline is for.
             if short in baseline.get(m["module"], []): continue
+            if base_src is not None:
+                here = decl_block(src, short)
+                if here is not None and here == decl_block(base_src, short):
+                    inherited += 1; continue
             if not f["declared"]:
                 hidden.append((m["module"], short, ours)); continue
             declared.append((m["module"], short))
@@ -310,7 +343,8 @@ def cmd_seams(seams_json, files):
                 missing = [c for c in ours if not complete(c)]
                 if missing:
                     bad_attempt.append((m["module"], short, missing))
-    print(f"   seams: {theorems} theorems in {len(d['modules'])} module(s); hidden ours {len(hidden)}; declared ours {len(declared)}; mode {cfg.get('mode')}")
+    print(f"   seams: {theorems} theorems in {len(d['modules'])} module(s); hidden ours {len(hidden)}; "
+          f"declared ours {len(declared)}; inherited (unchanged vs base) {inherited}; mode {cfg.get('mode')}")
     if hidden:
         fail("hidden `ours` seams (rule 2) — remove at the definition (@[implicit_reducible] on a transparent wrapper, or an API lemma), or mark the theorem and annotate it:\n  "
              + "\n  ".join(f"{m}::{t}  needs {c}" for m, t, c in hidden[:20]))

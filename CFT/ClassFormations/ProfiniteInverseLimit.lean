@@ -59,6 +59,10 @@ open subgroups of `X`. -/
 -- blueprint.tex cf:tate-les-lc(iii) (the varprojlim_U X_U presentation)
 noncomputable def asProfiniteGrp : ProfiniteGrp.{u} := ProfiniteGrp.of (Multiplicative X)
 
+-- Transparent wrapper (`ProfiniteGrp.of (Multiplicative X)`):
+-- tagged so proofs need no defeq marker to see through it (port standard rule 2).
+attribute [implicit_reducible] asProfiniteGrp
+
 /-- The canonical inverse system `U ↦ X ⧸ U` of finite abelian quotients of `X`,
 indexed by the open (normal) subgroups `U`, with the canonical transition maps
 `X ⧸ U → X ⧸ V` for `V ≤ U`.  This is Mathlib's `ProfiniteGrp.diagram` on
@@ -67,11 +71,20 @@ indexed by the open (normal) subgroups `U`, with the canonical transition maps
 noncomputable def quotientDiagram : OpenNormalSubgroup (asProfiniteGrp X) ⥤ ProfiniteGrp.{u} :=
   ProfiniteGrp.diagram (asProfiniteGrp X)
 
+-- Transparent wrapper (Mathlib's `ProfiniteGrp.diagram`):
+-- tagged so proofs need no defeq marker to see through it (port standard rule 2).
+attribute [implicit_reducible] quotientDiagram
+
 /-- The inverse limit `varprojlim_U (X ⧸ U)` of the finite abelian quotients,
 as a type. -/
 -- blueprint.tex cf:tate-les-lc(iii)
 noncomputable def quotientLimit : Type u :=
   (ProfiniteGrp.limit (quotientDiagram X) : ProfiniteGrp.{u})
+
+-- Transparent wrapper (the carrier of Mathlib's `ProfiniteGrp.limit`; instance search
+-- runs at `instances` transparency and does not see through the tag):
+-- tagged so proofs need no defeq marker to see through it (port standard rule 2).
+attribute [implicit_reducible] quotientLimit
 
 noncomputable instance : Group (quotientLimit X) :=
   inferInstanceAs (Group (ProfiniteGrp.limit (quotientDiagram X) : ProfiniteGrp.{u}))
@@ -84,6 +97,10 @@ noncomputable instance : TopologicalSpace (quotientLimit X) :=
 noncomputable def mulEquivQuotientLimit :
     Multiplicative X ≃ₜ* quotientLimit X :=
   ProfiniteGrp.continuousMulEquivLimittoFiniteQuotientFunctor (asProfiniteGrp X)
+
+-- Transparent wrapper (Mathlib's `continuousMulEquivLimittoFiniteQuotientFunctor`):
+-- tagged so proofs need no defeq marker to see through it (port standard rule 2).
+attribute [implicit_reducible] mulEquivQuotientLimit
 
 /-- **Inverse-limit presentation of a profinite abelian group** (blueprint
 `\label{cf:tate-les-lc}`(iii), blueprint.tex ~7560–7575).  The canonical
@@ -99,5 +116,10 @@ noncomputable def presentation :
   __ := MulEquiv.toAdditiveRight (mulEquivQuotientLimit X).toMulEquiv
   continuous_toFun := (mulEquivQuotientLimit X).continuous_toFun
   continuous_invFun := (mulEquivQuotientLimit X).continuous_invFun
+
+-- Transparent wrapper (a relabel of `MulEquiv.toAdditiveRight` of `mulEquivQuotientLimit`,
+-- with its continuity fields): tagged so proofs need no defeq marker to see through it
+-- (port standard rule 2).
+attribute [implicit_reducible] presentation
 
 end CFT.ClassFormations

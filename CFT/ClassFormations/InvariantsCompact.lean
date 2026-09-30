@@ -51,6 +51,7 @@ theorem invariants_eq_invSub_top (A : Rep k G) :
   exact ⟨fun h u => h u, fun h g => h ⟨g, trivial⟩⟩
 
 /-- The linear equivalence `C^G ≃ₗ C^⊤` induced by `invariants_eq_invSub_top`. -/
+@[implicit_reducible]
 noncomputable def invariantsEquivTop (A : Rep k G) :
     invariants A.ρ ≃ₗ[k] invSub A (⊤ : OpenSubgroup G) :=
   LinearEquiv.ofEq _ _ (invariants_eq_invSub_top A)
@@ -65,6 +66,7 @@ noncomputable def invariantsTopology {A : Rep k G} (hlc : IsLevelCompact A) :
 
 /-- `invariantsEquivTop` is a homeomorphism between `C^G` (with `invariantsTopology`)
 and `C^⊤` (with its level-compact topology). -/
+@[implicit_reducible]
 noncomputable def invariantsHomeomorph {A : Rep k G} (hlc : IsLevelCompact A) :
     @Homeomorph (invariants A.ρ) (invSub A (⊤ : OpenSubgroup G))
       (invariantsTopology hlc) (hlc.topology ⊤) := by
@@ -104,6 +106,7 @@ theorem invariants_topologicalAddGroup {A : Rep k G} (hlc : IsLevelCompact A) :
 `N_{G/U} : C^U → C^G` through the level-compact top layer, giving access to the
 `hlc.topology ⊤` used to transport `invariantsTopology`. -/
 -- blueprint.tex cf:universal-norms-lc (the norm `N_{G/U} : C^U → C^⊤`)
+@[implicit_reducible]
 noncomputable def layerNormToTop {A : Rep k G} (U : OpenNormalSubgroup G) :
     Rep.quotientToInvariants A U.toSubgroup →ₗ[k] invSub A (⊤ : OpenSubgroup G) where
   toFun a := ⟨(layerNorm A U a : A), fun u => by
@@ -146,8 +149,10 @@ theorem layerNormToTop_continuous {A : Rep k G} (hlc : IsLevelCompact A)
   have hincl_inj : Function.Injective incl := by
     intro a b hab
     apply Subtype.ext
-    have := congrArg (Subtype.val) hab
-    simpa [hincl_def, sigmaMap_apply] using this
+    have := congrArg Subtype.val hab
+    rw [hincl_def, sigmaMap_apply, sigmaMap_apply, map_one, Module.End.one_apply,
+      Module.End.one_apply] at this
+    exact this
   have hincl_emb : @Topology.IsEmbedding _ _ tT tU incl :=
     (hincl_cont.isClosedEmbedding hincl_inj).isEmbedding
   have hcomp : (incl : invSub A (⊤ : OpenSubgroup G) → invSub A U.toOpenSubgroup)
@@ -184,8 +189,10 @@ theorem tateZeroDenom_isClosed {A : Rep k G} (hlc : IsLevelCompact A)
   have hincl_inj : Function.Injective incl := by
     intro a b hab
     apply Subtype.ext
-    have := congrArg (Subtype.val) hab
-    simpa [hincl_def, sigmaMap_apply] using this
+    have := congrArg Subtype.val hab
+    rw [hincl_def, sigmaMap_apply, sigmaMap_apply, map_one, Module.End.one_apply,
+      Module.End.one_apply] at this
+    exact this
   have hincl_emb : @Topology.IsEmbedding _ _ tT tU incl :=
     (hincl_cont.isClosedEmbedding hincl_inj).isEmbedding
   -- the norm as a map `C^U → C^⊤`

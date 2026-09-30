@@ -92,6 +92,7 @@ noncomputable def layerNorm (A : Rep k G) (U : OpenNormalSubgroup G) :
 /-- The norm image `N_{G/U} C^U`, as a submodule of the ambient module `C` (it
 lies in `C^G ⊆ C`). -/
 -- blueprint.tex cf:universal-norms (`N_{G/U}C^U ⊆ C^G`)
+@[implicit_reducible]
 noncomputable def normImage (A : Rep k G) (U : OpenNormalSubgroup G) : Submodule k A :=
   (LinearMap.range (layerNorm A U)).map
     (invariants (A.ρ.comp U.toSubgroup.subtype)).subtype

@@ -71,6 +71,7 @@ of the (additive) layer `X ⧸ U`, so that multiplication by it is the finite
 projector `finitePSylowProjector p (X ⧸ U)`. Multiplicatively, the layer map is
 `g ↦ g ^ (layerConst X p U)`. -/
 -- blueprint.tex cf:tate-les-lc(iii) (~7570-7580): finite-layer Sylow projector exponent
+@[implicit_reducible]
 noncomputable def layerConst (p : ℕ) (U : OpenNormalSubgroup (asProfiniteGrp X)) : ℤ :=
   projConst p (Additive ((quotientDiagram X).obj U))
 
@@ -109,6 +110,7 @@ variable {X}
 
 /-- The underlying family of the assembled retraction: on layer `U`, raise the
 `U`-component to the power `layerConst X p U`. -/
+@[implicit_reducible]
 noncomputable def retVal (p : ℕ) (l : quotientLimit X) :
     Π U : OpenNormalSubgroup (asProfiniteGrp X), (quotientDiagram X).obj U :=
   fun U => (l.val U) ^ (layerConst X p U)
@@ -149,6 +151,7 @@ variable (X)
 finite-abelian projector `g ↦ g ^ (layerConst X p U)`; compatibility across
 layers is `retVal_compat`. -/
 -- blueprint.tex cf:tate-les-lc(iii): limit of the finite-layer Sylow projectors
+@[implicit_reducible]
 noncomputable def retLimitHom (p : ℕ) (hp : p.Prime) :
     quotientLimit X →* quotientLimit X where
   toFun l := ⟨retVal p l, fun _ _ π => retVal_compat p hp l π⟩
@@ -168,6 +171,7 @@ noncomputable def retLimitHom (p : ℕ) (hp : p.Prime) :
 
 /-- The assembled projector as an additive homomorphism on the additive type-tag
 of the inverse limit. -/
+@[implicit_reducible]
 noncomputable def retAddHom (p : ℕ) (hp : p.Prime) :
     Additive (quotientLimit X) →+ Additive (quotientLimit X) :=
   (retLimitHom X p hp).toAdditive
@@ -179,6 +183,7 @@ through the inverse-limit presentation `X ≃ₜ+ varprojlim (X ⧸ U)`. A canon
 choice-free, continuous idempotent endomorphism of `X` with image
 `abelianProfinitePSylow p X`. -/
 -- blueprint.tex cf:tate-les-lc(iii): the profinite p-Sylow retraction
+@[implicit_reducible]
 noncomputable def pSylowRetraction (p : ℕ) (hp : p.Prime) : X →+ X :=
   (presentation X).toAddEquiv.symm.toAddMonoidHom.comp
     ((retAddHom X p hp).comp (presentation X).toAddEquiv.toAddMonoidHom)
@@ -225,6 +230,7 @@ theorem presentation_toMul_val (p : ℕ) (x : X) (U : OpenNormalSubgroup (asProf
 set_option linter.unusedVariables false in
 /-- The additive quotient homomorphism `X →+ Additive (X ↧ U)` onto the finite
 layer, sending `x` to the `U`-component of `presentation X x`. -/
+@[implicit_reducible]
 noncomputable def layerQuotHom (p : ℕ) (U : OpenNormalSubgroup (asProfiniteGrp X)) :
     X →+ Additive ((quotientDiagram X).obj U) where
   toFun a := Additive.ofMul (QuotientGroup.mk (Multiplicative.ofAdd a))
@@ -481,6 +487,7 @@ variable {Y : Type u} [AddCommGroup Y] [TopologicalSpace Y] [IsTopologicalAddGro
 `f` is continuous and `V` is open; normal because `Multiplicative X` is
 commutative. This is the index-map underlying inverse-limit functoriality. -/
 -- blueprint.tex cf:tate-les-lc(iii) (~7575-7583): f⁻¹(V) as a finite-layer index
+@[implicit_reducible]
 noncomputable def inducedIndex (f : X →+ Y) (hf : Continuous f)
     (V : OpenNormalSubgroup (asProfiniteGrp Y)) : OpenNormalSubgroup (asProfiniteGrp X) where
   toOpenSubgroup := V.toOpenSubgroup.comap f.toMultiplicative hf
@@ -489,6 +496,7 @@ noncomputable def inducedIndex (f : X →+ Y) (hf : Continuous f)
 /-- The induced finite-layer map `X ⧸ f⁻¹(V) → Y ⧸ V` (`QuotientGroup.map` of the
 multiplicative `f`). -/
 -- blueprint.tex cf:tate-les-lc(iii): induced map of finite layers
+@[implicit_reducible]
 noncomputable def inducedLayerHom (f : X →+ Y) (hf : Continuous f)
     (V : OpenNormalSubgroup (asProfiniteGrp Y)) :
     (quotientDiagram X).obj (inducedIndex X f hf V) →* (quotientDiagram Y).obj V :=
@@ -497,6 +505,7 @@ noncomputable def inducedLayerHom (f : X →+ Y) (hf : Continuous f)
 /-- The underlying compatible family of the induced limit map: on layer `V`,
 apply `inducedLayerHom` to the `f⁻¹(V)`-component. -/
 -- blueprint.tex cf:tate-les-lc(iii): value of the induced limit map
+@[implicit_reducible]
 noncomputable def inducedLimitVal (f : X →+ Y) (hf : Continuous f) (l : quotientLimit X) :
     Π V : OpenNormalSubgroup (asProfiniteGrp Y), (quotientDiagram Y).obj V :=
   fun V => inducedLayerHom X f hf V (l.val (inducedIndex X f hf V))
@@ -521,6 +530,7 @@ theorem inducedLimitVal_compat (f : X →+ Y) (hf : Continuous f) (l : quotientL
 /-- **The induced homomorphism on inverse limits** `g : varprojlim (X ⧸ U) →*
 varprojlim (Y ⧸ V)`, assembled from the layer maps `inducedLayerHom`. -/
 -- blueprint.tex cf:tate-les-lc(iii): passage to the limit of the induced maps
+@[implicit_reducible]
 noncomputable def inducedLimitHom (f : X →+ Y) (hf : Continuous f) :
     quotientLimit X →* quotientLimit Y where
   toFun l := ⟨inducedLimitVal X f hf l, fun _ _ π => inducedLimitVal_compat X f hf l π⟩

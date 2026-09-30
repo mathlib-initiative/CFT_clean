@@ -61,6 +61,7 @@ variable [((V.comap (QuotientGroup.mk' K)).subgroupOf (U.comap (QuotientGroup.mk
 `mk' : Γ ↠ Γ ⧸ K`: an element `x` of the preimage `Ũ = U.comap mk'` maps to
 `mk' x ∈ U`. -/
 -- blueprint.tex foundations:conj — restriction of the deflation map to preimage subgroups
+@[implicit_reducible]
 def deflationPreimageHom :
     (U.comap (QuotientGroup.mk' K)) →* U where
   toFun x := ⟨QuotientGroup.mk' K x.1, Subgroup.mem_comap.mp x.2⟩
@@ -70,6 +71,7 @@ def deflationPreimageHom :
 /-- The surjection `↥Ũ ↠ ↥U ⧸ (V.subgroupOf U)`: deflate into `↥U`, then project
 to the finite layer `U/V`. Its kernel is exactly `Ṽ.subgroupOf Ũ`. -/
 -- blueprint.tex foundations:conj — the layer-level deflation surjection
+@[implicit_reducible]
 noncomputable def deflationLayerHom :
     (U.comap (QuotientGroup.mk' K)) →*
       (↥U ⧸ (V.subgroupOf U)) :=
@@ -105,6 +107,7 @@ theorem deflationLayerHom_ker :
 index groups. First isomorphism theorem for the surjection `deflationLayerHom`
 whose kernel is `Ṽ.subgroupOf Ũ`. -/
 -- blueprint.tex foundations:conj — layer group iso `U/V ≅ Ũ/Ṽ` for deflation
+@[implicit_reducible]
 noncomputable def deflationLayerQuotEquiv :
     (↥U ⧸ (V.subgroupOf U)) ≃*
       (↥(U.comap (QuotientGroup.mk' K)) ⧸
@@ -268,6 +271,7 @@ identification of the layer coefficients: the `Ṽ.subgroupOf Ũ`-invariants of 
 equal the `V.subgroupOf U`-invariants of `(D^K)|_U`, both being `{v ∈ D : v` fixed by
 `Ṽ}` (using `K ≤ Ṽ` so `Ṽ`-fixed ⟺ `K`-fixed and `V`-fixed). -/
 -- blueprint.tex foundations:conj / cf:axioms — `(D^K)^V = D^Ṽ` on vectors
+@[implicit_reducible]
 noncomputable def deflationLayerCoeffLinearEquiv :
     Representation.invariants
       (((D.ρ.comp (U.comap (QuotientGroup.mk' K)).subtype).comp
@@ -297,6 +301,7 @@ omit [(V.subgroupOf U).Normal]
   layerCoeff (D^K) U V`, i.e. `((D^K)|_U)^{V.subgroupOf U} ≅ (D|_Ũ)^{Ṽ.subgroupOf Ũ}`
 transported along the layer group iso `U/V ≅ Ũ/Ṽ`.  Identity-on-`D` on vectors. -/
 -- blueprint.tex foundations:conj / cf:axioms — deflation coefficient iso
+@[implicit_reducible]
 noncomputable def deflationLayerCoeffIso :
     Rep.res (deflationLayerQuotEquiv K U V).toMonoidHom
         (Rep.quotientToInvariants (Rep.res (U.comap (QuotientGroup.mk' K)).subtype D)
@@ -441,6 +446,7 @@ variable [(W.subgroupOf U).Normal] [(W.subgroupOf V).Normal]
 (W.subgroupOf U)`, induced by the inclusion `V ↪ U` (for a chain `W ⊆ V ⊆ U`).
 Plain-`Subgroup` analogue of `AxiomsSubstrate.layerResHom`. -/
 -- blueprint.tex foundations:inf-res (Def. 1.14) — the injection `V/W ↪ U/W`
+@[implicit_reducible]
 noncomputable def resQuotHom :
     (↥V ⧸ (W.subgroupOf V)) →* (↥U ⧸ (W.subgroupOf U)) :=
   QuotientGroup.map (W.subgroupOf V) (W.subgroupOf U)
@@ -471,6 +477,7 @@ theorem res_invariants_le :
 `V/W`-equivariant identity-on-vectors inclusion.  Plain-`Subgroup` analogue of
 `AxiomsSubstrate.layerResCoeff`. -/
 -- blueprint.tex foundations:inf-res (Def. 1.14) — coefficient morphism for restriction
+@[implicit_reducible]
 noncomputable def resCoeffHom :
     Rep.res (resQuotHom U V W hVU)
         (Rep.quotientToInvariants (Rep.res U.subtype A) (W.subgroupOf U)) ⟶

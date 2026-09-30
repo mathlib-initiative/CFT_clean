@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.f",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "No new lemma needed: its API lemma `f_f : (f H).f i = fNeg H i` (rfl) already exists in CFT/Foundations/CompleteResolutionComparisonExplicit.lean. It was load-bearing only through the `hmid := rfl` unfolding of `readOffChainMap` (degree-(-1) component), now routed through `readOffChainMap_f_negOne_apply`.",
+   "outcome": "seam removed: `readOffChainMap_negOne_eval`'s minimised load-bearing set no longer contains this definition (nor any CFT.* definition); module and full build green",
+   "evidence": "Probe: seamcheck LEAN_TEMPLATE for CFT.ProfiniteCohomology.TateNegOneShapiroReadOff with `set_option maxRecDepth 200000` added and the row loop filtered to readOffChainMap_negOne_eval (`lake env lean .lake/scratch/probe.lean`). Before: FAIL default-ok min, minimised set contains CFT.Foundations.f, CFT.Foundations.fNeg, CFT.Foundations.fNegDown, CFT.ProfiniteCohomology.readOffChainMap (+24 Mathlib constants). After replacing `hmid := rfl` by `readOffChainMap_f_negOne_apply B ψ`: minimised set contains no CFT.* constant (28 Mathlib constants, only HomologicalComplex.reshape and Representation.coind outside dashboard/convention.json)."
+  }
+ ],
+ "reason": "`f` is `ChainComplex.ofHom` of the family `fNeg`; its component API `f_f` exists. The only seam that needed it went through `readOffChainMap`, and the new rfl-API lemma there removes it (probe evidence).",
+ "task": "port-slab-02-fix-2",
+ "date": "2026-10-01"
+}

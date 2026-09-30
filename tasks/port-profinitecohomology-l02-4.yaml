@@ -156,3 +156,19 @@ notes: |
      the file records this.
   3. The tag list above gains `CFT.Foundations.standardHomEvalNegOneIso`
      (CompleteResolutionTateBridgeNegOne.lean).
+
+  Lessons:
+  - Next time, before tagging a definition in an already-landed module, grep
+    `dashboard/seam-baseline.json` for that module: with no entry, touching the file pulls all of
+    its hidden `ours` seams into your gate (CompleteResolutionRestrictedLift: 7 seams, so the
+    `gNegOne` tag had to be deferred to a child task).
+  - Watch for `captured: false` declared rows (`.types` markers where the `.implicit` re-check hits
+    max recursion): the gate skips them, but they still need an annotation; use the trace's CFT
+    constants as a non-minimised superset for `needs`.
+  - Next time, read the `task` field of every `dashboard/definitions/<name>.json` in a seam's
+    `needs` before writing a hand-off: the verdicts may point at different tasks
+    (restrictedTateComplexHomologyIso was on l01-6-1, not tag-pass-2-1).
+  - Measured cost: touching CFT/ProfiniteCohomology/Deflation.lean makes the gate's seamcheck take
+    ~45 min on that module alone; run `bash scripts/port-gate.sh` under nohup and poll the log.
+  - Trap: rewriting `dashboard/annotations.json` with `json.dump(sort_keys=True)` reorders ~4700
+    lines; splice new entries in as text.

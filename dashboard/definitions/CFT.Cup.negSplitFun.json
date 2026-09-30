@@ -11,5 +11,5 @@
  "reason": "Load-bearing for the listed theorems; the definition is a explicit tuple formula `fun f => (fun i => f ⟨i, _⟩, fun j => f ⟨a + 1 + j, _⟩)`, so tagging (not an API lemma) is the fix at the definition.",
  "wrapper": "explicit tuple formula `fun f => (fun i => f ⟨i, _⟩, fun j => f ⟨a + 1 + j, _⟩)`",
  "task": "port-cup-l07-1",
- "date": "2026-10-02"
+ "date": "2026-09-30"
 }

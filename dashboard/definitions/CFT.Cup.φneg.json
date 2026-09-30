@@ -11,5 +11,5 @@
  "reason": "Load-bearing for the listed theorems; the definition is a composite of known morphisms `(termIso _).hom ≫ freeHom _ _ ≫ (ofMulActionTensorIso _ _).inv ≫ (tensorIso (termIso _) (termIso _)).inv` (sibling of the tagged `phiNegPos`), so tagging (not an API lemma) is the fix at the definition.",
  "wrapper": "composite of known morphisms `(termIso _).hom ≫ freeHom _ _ ≫ (ofMulActionTensorIso _ _).inv ≫ (tensorIso (termIso _) (termIso _)).inv` (sibling of the tagged `phiNegPos`)",
  "task": "port-cup-l07-1",
- "date": "2026-10-02"
+ "date": "2026-09-30"
 }

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.phiPosNeg",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/DiagonalBasis.lean",
+   "outcome": "seams on this definition cleared; all CFT.Cup dependents and the full `lake build` green",
+   "evidence": "python3 dashboard/tools/seamcheck.py on CFT.Cup.{Cochain,DiagonalChainPlusMinus,DiagonalMinusPlusBoundary,DiagonalMixedRHS,DiagonalComposite}: before tagging CFT.Cup.phiPosNeg_hom_mixedDomainIso_inv_single (DiagonalComposite) failed hidden with needs [CFT.Cup.phiPosNeg, Representation.IntertwiningMap.comp]; uncaptured phiPosNeg_comp_dcomp_negSucc_single / _negInt_single had CFT.Cup.phiPosNeg in their unfolded set; after tagging no CFT.* constant remains (.lake/seams.json → .lake/seams3.json: hidden_needs_ours 17 → 0)"
+  }
+ ],
+ "reason": "Load-bearing for the listed theorems; the definition is a composite of known morphisms `(mixedDomainIso).hom ≫ freeHom _ _ ≫ (ofMulActionTensorIso ..).inv ≫ tensorHom (mixedPosIso).inv (mixedNegIso).inv` (mirror of the tagged `phiNegPos`), so tagging (not an API lemma) is the fix at the definition.",
+ "wrapper": "composite of known morphisms `(mixedDomainIso).hom ≫ freeHom _ _ ≫ (ofMulActionTensorIso ..).inv ≫ tensorHom (mixedPosIso).inv (mixedNegIso).inv` (mirror of the tagged `phiNegPos`)",
+ "task": "port-cup-l07-1",
+ "date": "2026-10-02"
+}

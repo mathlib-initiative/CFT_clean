@@ -1,0 +1,19 @@
+{
+ "definition": "ContRepresentation.relInvariantsInfl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "restructure the consumer proof only: a generic `map_comp_map_congr` over variable coefficients (CFT/ProfiniteCohomology/ContinuousRestriction.lean) instead of `map_comp` + `map_congr` at the concrete `relInvariantsFunctor … (discreteModel A)` coefficients",
+   "outcome": "partial: removed the heartbeat timeout of the `.implicit` re-check (was `(deterministic) timeout at whnf`, DEFAULT-FAIL) but continuousInflationMap_comp_continuousLayerRes still needed `ContRepresentation.relInvariantsInfl` (the only `ours` constant in its load-bearing set)",
+   "evidence": "seamcheck --cache none CFT.ProfiniteCohomology.ContinuousRestriction → .lake/seams4.json"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `relInvariantsInfl` in CFT/ForMathlib/RepresentationTheory/Homological/ContCohomology/Inflation.lean; full `lake build` (3807 jobs, green)",
+   "outcome": "seam removed: ContinuousRestriction hidden `ours` 1 → 0; ForMathlib Inflation and ProfiniteCohomology.Inflation keep 0 hidden `ours` (their residuals are Mathlib-only)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams5.json CFT.ProfiniteCohomology.ContinuousRestriction CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Inflation CFT.ProfiniteCohomology.Inflation"
+  }
+ ],
+ "reason": "Transparent wrapper: `⟨QuotientGroup.lift N (ρ.relInvariantsRho N) (ρ.le_relInvariantsRho_ker N)⟩`, the ContRepresentation structure on a known monoid hom with a Prop argument; consumers comparing `res φ ((relInvariantsFunctor R N).obj X)` along composite group homs must see through it. Staged file (Mathlib #41545): the tag should go upstream with the PR.",
+ "task": "port-profinitecohomology-l06-1",
+ "date": "2026-10-03"
+}

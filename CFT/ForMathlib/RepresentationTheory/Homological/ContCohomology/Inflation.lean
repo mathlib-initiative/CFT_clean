@@ -103,7 +103,13 @@ lemma le_relInvariantsRho_ker : N ≤ (ρ.relInvariantsRho N).toMonoidHom.ker :=
   simpa using (mem_relInvariants ρ N).1 hv n hn
 
 /-- The representation of `G ⧸ N` on the `N`-invariants `ρ.relInvariants N`, obtained by
-factoring `ρ.relInvariantsRho N` through the quotient map `G → G ⧸ N`. -/
+factoring `ρ.relInvariantsRho N` through the quotient map `G → G ⧸ N`.
+
+`implicit_reducible`: a transparent wrapper (the `ContRepresentation` structure on
+`QuotientGroup.lift` of `relInvariantsRho`, the kernel condition a `Prop` argument), so that
+restrictions of `(relInvariantsFunctor R N).obj X` along composite group homomorphisms are
+compared without a transparency seam (`CFT.ProfiniteCohomology.ContinuousRestriction`). -/
+@[implicit_reducible]
 def relInvariantsInfl : ContRepresentation R (G ⧸ N) (ρ.relInvariants N) :=
   ⟨QuotientGroup.lift N (ρ.relInvariantsRho N) (ρ.le_relInvariantsRho_ker N)⟩
 

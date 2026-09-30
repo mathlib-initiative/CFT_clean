@@ -922,6 +922,16 @@ For the fixed projective resolution `Res(S)(barResolution)` of the trivial
 homology with the homology of `(· ⊗ P)_S` is natural in the coefficient `A`.
 
 -- blueprint.tex foundations:shapiro (Prop 1.13) -/
+-- Long proof (~110 lines; rule 7). Necessary? Yes: it walks `groupHomologyIso` through its
+-- definition chain (`groupHomologyIsoTor` → `Tor` → `leftDerived` → the projective-resolution
+-- comparison) once for each of the two coefficient objects, and each hop needs its own
+-- naturality square; the derived-functor API offers no single lemma for the composite.
+-- Extraction attempted: the reusable halves are Mathlib's (`NatTrans.leftDerived`,
+-- `ProjectiveResolution.isoLeftDerivedObj`), and the module-local halves (`chainsIso_hom_f_single`,
+-- `resIso_inv_f`) are already separate lemmas above; what remains is the linear chain of
+-- rewrites, which is why the declaration also carries the measured `maxHeartbeats 250000`.
+-- Construction wrong? No — `groupHomologyIso` is Mathlib's. Not circular: only the lemmas above
+-- are used.
 theorem indIso_homologyIsoNaturality {G : Type u} [Group G] (S : Subgroup G)
     {A B : Rep.{u} k S} (f : A ⟶ B) (n : ℕ) :
     HomologicalComplex.homologyMap
@@ -1077,6 +1087,12 @@ open Classical in
 /-- **Non-existential change-of-group naturality of `groupHomologyIso` for the named
 witness `changeOfGroupNormalFormWitness`.** -/
 -- blueprint.tex foundations:shapiro (Prop 1.13) -/
+-- Long proof (~65 lines; rule 7). Necessary? Yes: the witness is a four-factor composite
+-- (comparison lift, `barMapφ`, `res φ` of the second comparison lift, coinvariants tensor), and
+-- the naturality square must be checked factor by factor against `groupHomology.map`. Lemma to
+-- extract? The per-factor facts are the `set`-bound abbreviations' own lemmas proved above
+-- (`indIso_homologyIsoNaturality`, `barMapψ_chainNaturality`); the assembly is what this lemma
+-- *is*. No construction problem; not circular (it consumes only earlier results).
 theorem changeOfGroupNormalFormWitness_naturality
     {G₁ G₂ : Type u} [Group G₁] [Group G₂] [DecidableEq G₁] [DecidableEq G₂]
     (φ : G₁ →* G₂) {A₁ : Rep.{u} k G₁} {A₂ : Rep.{u} k G₂}
@@ -1876,6 +1892,11 @@ comparison lifts are matched on coinvariants generators via `coinvTensorObj_map_
 `coinvChangeMap_f_mk`.
 
 -- blueprint.tex foundations:shapiro (Prop 1.13) -/
+-- Long proof (~45 lines; rule 7). Necessary? Yes: it identifies a five-factor composite with
+-- the generic `coinvChangeMap`, and the middle collapse plus the two outer comparison lifts are
+-- three separate rewrites checked on coinvariants generators. Lemma to extract? Already done —
+-- `barMapψ_chainNaturality`, `barCoinvψ_eq_coinvChangeMap`, `coinvChangeMap_f_mk` are the
+-- extracted pieces this proof composes. Not circular.
 theorem changeOfGroupNormalFormWitness_eq_coinvChangeMap
     [DecidableEq ↥S₁] [DecidableEq ↥S₂] :
     changeOfGroupNormalFormWitness ψ coeff
@@ -2117,6 +2138,12 @@ lemma stepCSourceP₁π_f0_single (x : Fin 0 → G₁) (g : G₁) (r : k) :
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **STEP C.2 DELIVERABLE 2: LHS lifts `f`.** -/
+-- Long proof (~45 lines; rule 7). Necessary? Yes: both sides are maps into a
+-- `ChainComplex.single₀`, so the proof must pass through `ChainComplex.toSingle₀Equiv` and then
+-- evaluate the degree-0 augmentation on a free generator. Lemma to extract? The generator
+-- evaluations were extracted above (`stepCTargetπ_f0_single`, `stepCSourceP₁π_f0_single`,
+-- `barPi_f0_single`, `singleMapHC_down_hom_app_f0`); this proof is their assembly. Not circular:
+-- those lemmas do not use this one.
 theorem stepCLhsComm :
     barMapφ φ ψ hψ ≫ stepCTargetπ (k := k) ψ
       = (stepCSourceP₁ (k := k) ψ).π ≫

@@ -109,6 +109,17 @@ The `p = 0` insertion term of `negD` matches the first-face term (via
 `Fin.cons`/`partialProd_succ'`), and the `p = j+1` insertion terms match the
 `contractNth` terms (via `Fin.partialProd_contractNth`). -/
 -- blueprint.tex profinite-cohom:homology-duality (transpose kernel)
+-- Long proof (~120 lines; PORT_STANDARD.md §3 rule 7). Necessary? Yes: the statement *is* a
+-- combinatorial identity between two sums over `Gⁿ⁺²` — the `negD` insertion sum and the
+-- `inhomogeneousChains.d` first-face/`contractNth` deletion sum — and the proof is one
+-- `Finset.sum` bijection per face, each with its own `ite` bookkeeping; there is no shorter
+-- route that does not simply hide the same case analysis. Lemma to extract? The reusable
+-- combinatorial pieces are already separate (`monoidHom_partialProd`, `partialProd_injective`
+-- below, and Mathlib's `Fin.partialProd_*`/`Fin.sum_univ_succ`); what remains is the
+-- face-by-face matching, which is specific to this pair of differentials. Construction wrong?
+-- No: `negD` (the complete/negative complex differential) and `inhomogeneousChains.d` are both
+-- fixed upstream, and this lemma is exactly the transpose bridge between them, used once by
+-- `truncHomTermIso_comm`. Strategy is not circular: nothing below is used to prove it.
 private lemma negD_partialProd_transpose (n : ℕ) (x : Fin (n + 1) → G) :
     (∑ i : Fin (n + 2) → G,
         ((if (fun t => i t.succ) = x then
@@ -260,6 +271,11 @@ The proof is a combinatorial transpose computation: via `Rep.diagonalHomEquiv`
 `negD_single` (insertion at each position summed over `G`). -/
 -- blueprint.tex profinite-cohom:homology-duality (differential-compatibility square:
 -- negDiff is transpose to the deletion faces of inhomogeneousChains.d)
+-- Long proof (~50 lines; rule 7). Necessary? Yes, but only just: after `ext f x` both sides
+-- are transported through `Rep.diagonalHomEquiv`, and the two `have`s (`hR`, `hL`) are the
+-- normal forms of the two composites. The combinatorial content was already extracted as
+-- `negD_partialProd_transpose`, which this proof only applies. No construction problem, no
+-- circularity (the helper is proved above, independently).
 theorem truncHomTermIso_comm (n : ℕ) :
     (truncHomTermIso A (n + 1)).hom ≫ groupHomology.inhomogeneousChains.d A (n + 1)
       = truncHomD A n ≫ (truncHomTermIso A n).hom := by
@@ -577,6 +593,16 @@ coefficient norm `N_U : A_U → A^U` (`coeffNorm`) — packaged as the single ch
 map `groupHomology.chainsMap (mk' U) (deflCoeff A U)`, sending
 `single x a ↦ single (mk ∘ x) (N_U a)`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (deflShifted = coinf ≫ (N_U)_* degreewise)
+-- Long proof (~140 lines; rule 7). Necessary? Yes: the claim is a generator-level equality of
+-- two chain maps whose sides are built from four different carriers (`truncHomTermLEquiv`,
+-- `deflHomDeg`, `Finsupp.single`, the `A^U` coercion), so the proof must (i) transport a
+-- generator through the term iso, (ii) evaluate the deflation coefficient-wise, (iii) match the
+-- two `ite`s on `πx = z`. Lemma to extract? The two genuinely general facts were extracted and
+-- are proved above — `monoidHom_partialProd` and `partialProd_injective`; the rest is the
+-- single unavoidable computation (`hL`, `hR`, `hRcoe`) that identifies the transported map with
+-- `chainsMap (mk' U) (deflCoeff A U)`. Construction wrong? No: `deflShifted` is the (tagged)
+-- transparent conjugate of `deflCochain`, and this lemma is its intended API. Strategy is not
+-- circular: it is proved from the helpers above and consumed by the short-complex lemma below.
 theorem deflShifted_f_eq (m : ℕ) :
     (deflShifted A U).f m
       = (groupHomology.chainsMap (QuotientGroup.mk' U) (deflCoeff A U)).f (m + 1) := by

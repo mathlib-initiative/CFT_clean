@@ -97,6 +97,13 @@ coinvariantsTensorIndHom …`, which is exactly the naturality square of
 `coinvariantsTensorIndNatIso.hom` at the bar augmentation `P.π.f 0` (using
 `mapProjectiveResolution_π` to identify `P_res.π.f 0` with `Res(P.π.f 0)`). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree coset-sum)
+-- Long proof (~45 lines; rule 7). Necessary? Yes: the square is stated at the level of
+-- `homologyMap` in degree 0, and the proof is the standard three-step reduction — naturality of
+-- `isoHomologyι₀`, epi-cancellation of `pOpcycles`, then `pOpcycles_comp_aug₀'` on both sides —
+-- after which it is exactly the naturality of `coinvariantsTensorIndNatIso` at the bar
+-- augmentation. Lemma to extract? Those three steps are already Mathlib/`Foundations` lemmas;
+-- what is left is the bookkeeping of the two `aug₀` unfoldings. Strategy not circular: the
+-- consumer is the degree-0 clause of the Shapiro base iso, proved after this.
 theorem coinvIso_homologyMap_zero_comp_aug₀ :
     HomologicalComplex.homologyMap
         (groupHomology.coinvariantsTensorResProjectiveResolutionIso S C

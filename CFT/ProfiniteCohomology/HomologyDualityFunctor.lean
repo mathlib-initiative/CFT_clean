@@ -113,6 +113,12 @@ middle exactness, which uses that `ℚ/ℤ = AddCircle (1 : ℚ)` is an injectiv
 `f` vanishes on `range f = ker g`, hence factors through `range g ⊆ C`, and the
 resulting character on `range g` extends to `C` by injectivity of `ℚ/ℤ`. -/
 -- blueprint.tex profinite-cohom:homology-duality ("ℚ/ℤ injective ⇒ Hom(-,ℚ/ℤ) exact")
+-- Long proof (~50 lines; rule 7). Necessary? Yes: it is the two inclusions of an exactness
+-- statement, and the hard direction is a Baer/injectivity extension argument (`Module.Baer`
+-- for `ℚ/ℤ`) that has to build the extension by hand from `Function.Exact f g`. Lemma to
+-- extract? The general fact — `Hom(-, ℚ/ℤ)` is exact — is Mathlib's `CharacterModule` theory
+-- (`baer_addCircle`), used here; only its `Function.Exact`-to-`Function.Exact` packaging is
+-- local, and it is used by the `preservesHomology` instance below. No circularity.
 theorem characterModule_dual_exact {A B C : Type} [AddCommGroup A] [AddCommGroup B]
     [AddCommGroup C] [Module ℤ A] [Module ℤ B] [Module ℤ C]
     {f : A →ₗ[ℤ] B} {g : B →ₗ[ℤ] C} (h : Function.Exact f g) :

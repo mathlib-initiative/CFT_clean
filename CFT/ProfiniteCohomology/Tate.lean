@@ -126,6 +126,9 @@ Built directly over the finite quotients `G/V`, `G/U`: the deflation of
 `U/V = quotOfQuot V U`, followed by the third-isomorphism transport
 `Ĥⁱ((G/V)/(U/V), (A^V)^{U/V}) ≅ Ĥⁱ(G/U, A^U)`. -/
 -- blueprint.tex profinite-cohom:tate-profinite (deflation transition map)
+-- Transparent wrapper: the composite `deflation … ≫ (tateCohomologyIsoOfCompatiblePair …).hom`.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def tateProfiniteTransition {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) (i : ℤ) (hi : i ≤ 0) :
     (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (V : Subgroup G)) ⟶
@@ -304,15 +307,8 @@ theorem tateProfiniteTransition_self_neg {U : OpenNormalSubgroup G} (i : ℤ) (h
   -- (The transport is the compatible-pair iso directly, *not* `deflationTransportIso`,
   -- since the latter is stated over a `[Fintype G]` ambient whereas here `G` is
   -- profinite; the finite groups in play are the quotients `G/U` and `(G/U)/(U/U)`.)
-  have hunfold : tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi
-      = deflation (Rep.quotientToInvariants A (U : Subgroup G))
-          (quotOfQuot (U : Subgroup G) (U : Subgroup G)) i hi
-        ≫ (tateCohomologyIsoOfCompatiblePair
-            (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
-                le_rfl).symm
-            (infTransCoeffIso A (U : Subgroup G) (U : Subgroup G) le_rfl) i).hom := rfl
   -- Expand `deflation` (degrees ≤ -2) as `tateNegIso.hom ≫ deflationHomology ≫ tateNegIso.inv`.
-  rw [hunfold, deflation_apply_neg (Rep.quotientToInvariants A (U : Subgroup G))
+  rw [tateProfiniteTransition_eq, deflation_apply_neg (Rep.quotientToInvariants A (U : Subgroup G))
       (quotOfQuot (U : Subgroup G) (U : Subgroup G)) i hi n hmn, deflationTateNeg_eq]
   -- Post-compose with the (iso, hence mono) target homology comparison so the
   -- transport iso sits next to a `tateNegIsoHomology.hom` and can be descended.
@@ -432,6 +428,9 @@ Functoriality (`map_id`, `map_comp`) is transitivity of deflation
 (`\label{profinite-cohom:def-comp-def}`); its profinite-layer form is deferred to
 `profinite-cohom-4-1-1`. -/
 -- blueprint.tex profinite-cohom:tate-profinite (the deflation inverse system over `U`)
+-- Transparent wrapper: a `Functor` literal whose `obj`/`map` are known terms.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def tateProfiniteDiagram (i : ℤ) (hi : i ≤ 0) :
     OpenNormalSubgroup G ⥤ ModuleCat.{u} k where
   obj U := (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G))
@@ -463,14 +462,14 @@ omit [TotallyDisconnectedSpace G] in
 inverse system. -/
 theorem tateProfinite_of_nonpos (i : ℤ) (hi : i ≤ 0) :
     tateProfinite A i = limit (tateProfiniteDiagram A i hi) := by
-  simp only [tateProfinite, hi, ↓reduceDIte]
+  rw [tateProfinite, dite_eq_left_of_eq_true (eq_true hi)]
 
 omit [TotallyDisconnectedSpace G] in
 /-- For `i > 0`, `tateProfinite A i` is by definition the inflation colimit,
 i.e. `Hⁱ(G, A)`. -/
 theorem tateProfinite_of_pos (i : ℤ) (hi : ¬ i ≤ 0) :
     tateProfinite A i = colimit (finiteLayerSystem A i.toNat) := by
-  simp only [tateProfinite, hi, ↓reduceDIte]
+  rw [tateProfinite, dite_eq_right_of_eq_false (eq_false hi)]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Torsion in positive degrees over a general coefficient ring** (`profinite-cohom:torsion`).
@@ -511,6 +510,9 @@ theorem isTorsion_tateProfinite_general {i : ℤ} (hi : 1 ≤ i) :
 (`i ≤ 0`): the leg of the limit cone. This is the bundled-limit API consumed by
 `profinite-cohom-4-2` and the downstream parts. -/
 -- blueprint.tex profinite-cohom:tate-profinite (limit projection `Ĥⁱ(G,A) → Ĥⁱ(G/U,A^U)`)
+-- Transparent wrapper: the composite `eqToHom _ ≫ limit.π _ U`.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def tateProfiniteπ (i : ℤ) (hi : i ≤ 0) (U : OpenNormalSubgroup G) :
     tateProfinite A i ⟶ (_root_.tateCohomologyFunctor i).obj
       (Rep.quotientToInvariants A (U : Subgroup G)) :=
@@ -620,6 +622,9 @@ by the Lean-facing note `profinite-cohom:topology-mathlib`; composing with
 `forget₂ FiniteGrp ProfiniteGrp` and taking the cofiltered `limit` exhibits
 `Ĥⁱ(G, A)` (`i ≤ 0`) as a profinite group. -/
 -- blueprint.tex profinite-cohom:topology (i) (finite-layer diagram in `FiniteGrp`)
+-- Transparent wrapper: a `Functor` literal whose `obj`/`map` are known terms.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def tateProfiniteFiniteDiagram (A : Rep ℤ G) [Module.Finite ℤ A]
     (i : ℤ) (hi : i ≤ 0) : OpenNormalSubgroup G ⥤ FiniteGrp.{0} where
   obj U :=
@@ -657,6 +662,9 @@ profinite conclusion). For `A` finitely generated over `ℤ` and `i ≤ 0`, the
 `forget₂ FiniteGrp ProfiniteGrp`). By `profinite-cohom:tate-profinite` this is the
 topological incarnation of `tateProfinite A i` — the profinite group `Ĥⁱ(G, A)`. -/
 -- blueprint.tex profinite-cohom:topology (i) (`Ĥⁱ(G,A)` (i≤0) as a ProfiniteGrp)
+-- Transparent wrapper: `limit` of a known functor composite.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def tateProfiniteProfiniteGrp (A : Rep ℤ G) [Module.Finite ℤ A]
     (i : ℤ) (hi : i ≤ 0) : ProfiniteGrp.{0} :=
   limit (tateProfiniteFiniteDiagram A i hi ⋙ forget₂ FiniteGrp ProfiniteGrp)

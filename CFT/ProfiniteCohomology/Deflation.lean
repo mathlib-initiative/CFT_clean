@@ -6274,6 +6274,9 @@ map `TateCohomology.δ` commutes with the change-of-group deflation
 `deflation` on both the sub-object `B₁ = T.X₁` (at degree `i+1`) and the quotient
 `B₃ = T.X₃` (at degree `i`), degree-generic in `i ≤ -1`. -/
 -- blueprint.tex profinite-cohom:tate-les (δ commutes with deflation; i ≤ -1)
+-- Transparent wrapper: a `Prop` abbreviation for one commuting square.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 def TateδDeflationSquare (i : ℤ) (hi : i ≤ -1) : Prop :=
     TateCohomology.δ hT i ≫ deflation T.X₁ P (i + 1) (by omega)
       = deflation T.X₃ P i (by omega) ≫ TateCohomology.δ hT' i

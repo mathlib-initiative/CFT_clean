@@ -82,6 +82,9 @@ concentration `cosetSumNormKer (Rep.res H.subtype A)`
 (`{}_{N_G}(Coind (A↓H)) → {}_{N_H}(A↓H)`).  It is exactly the cycle-level action
 of `tateRes A H (-1)` on the norm-kernel presentation. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-(-1) restriction on norm kernels
+-- Transparent wrapper: the composite `cosetSumNormKer _ ∘ₗ coeffMapNormKer η_A`.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def resNormKerMap (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
     normKer A →ₗ[k] normKer (Rep.res H.subtype A) :=
   cosetSumNormKer (Rep.res H.subtype A) ∘ₗ

@@ -67,6 +67,9 @@ variable {k G : Type u} [CommRing k] [Group G] (A : Rep k G) (H : Subgroup G)
 `H ↪ G`, where `H ∩ U` is modelled as `U.subgroupOf H`. This is the group map
 underlying the finite-layer restriction of clause (b). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (the layers `H/(H∩U) ↪ G/U`)
+-- Transparent wrapper: a `QuotientGroup.map` literal on the inclusion `H ↪ G`.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def restrictionQuotientMap (U : Subgroup G) [U.Normal] :
     H ⧸ U.subgroupOf H →* G ⧸ U :=
   QuotientGroup.map (U.subgroupOf H) U H.subtype le_rfl
@@ -86,6 +89,10 @@ coefficient morphism of the finite-layer restriction. Its source is the
 `H/(H∩U)`-representation `A^U` obtained by restricting `Rep.quotientToInvariants A U` along
 `restrictionQuotientMap H U`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (coefficient map `A^U ↪ A^{H∩U}`)
+-- Transparent wrapper: `Rep.ofHom` of `Submodule.inclusion` (same shape as `fixedIncl`), the
+-- equivariance a `Prop` side goal.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def fixedInclRes {U : Subgroup G} [U.Normal] :
     Rep.res (restrictionQuotientMap H U) (Rep.quotientToInvariants A U) ⟶
       Rep.quotientToInvariants (Rep.res H.subtype A) (U.subgroupOf H) :=
@@ -147,6 +154,10 @@ recovers `restrictionQuotientMap H U`. This is the factorisation
 restriction map into "res to the finite subgroup `layerImage`, then transport
 along the iso". -/
 -- blueprint.tex foundations:res-sylow (Prop) — `H⧸(H∩U) ≃* HU/U`
+-- Transparent wrapper: the composite `MonoidHom.ofInjective … ≪≫ MulEquiv.subgroupCongr …` of
+-- Mathlib equivalences; no choice or limit.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def restrictionLayerEquiv (U : Subgroup G) [U.Normal] :
     H ⧸ U.subgroupOf H ≃* H.map (QuotientGroup.mk' U) :=
   (MonoidHom.ofInjective (restrictionQuotientMap_injective (H := H) U)).trans
@@ -208,7 +219,6 @@ theorem map_e_fixedInclRes_eq_transport_coeff (U : Subgroup G) [U.Normal] (n : �
   ext x
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Full three-step form of the res–Sylow bridge (2b-ii).** Assembling
 `layerRes_eq_res_layerImage` (step (i)) with `map_e_fixedInclRes_eq_transport_coeff`
 (step (ii)), the abstract finite-layer restriction `layerRes A H U n` is exactly
@@ -278,6 +288,9 @@ variable {W : Subgroup G} [W.Normal] [Finite (W ⧸ H.subgroupOf W)]
 `Quotient.out`). For `(H∩W)`-invariant `a` the value is independent of the
 transversal and lies in `A^W`; see `coeffTraceLinAux_mem`. -/
 -- blueprint.tex foundations:res-sylow (coefficient trace `A^{H∩W} → A^W`)
+-- Transparent wrapper: a closed-form finite sum `∑ w, A.ρ w.out ∘ₗ subtype` of Mathlib linear maps.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def coeffTraceLinAux :
     invariants ((Rep.res H.subtype A).ρ.comp (W.subgroupOf H).subtype) →ₗ[k] A :=
   letI := Fintype.ofFinite (W ⧸ H.subgroupOf W)
@@ -330,6 +343,9 @@ theorem coeffTraceLinAux_mem
 /-- The coefficient **trace** `A^{H∩W} → A^W` as a `k`-linear map (the
 `coeffTraceLinAux` sum corestricted to its image in `A^W`). -/
 -- blueprint.tex foundations:res-sylow (coefficient trace `A^{H∩W} → A^W`)
+-- Transparent wrapper: `LinearMap.codRestrict` of `coeffTraceLinAux`.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def coeffTraceLin :
     invariants ((Rep.res H.subtype A).ρ.comp (W.subgroupOf H).subtype) →ₗ[k]
       invariants (A.ρ.comp W.subtype) :=
@@ -340,6 +356,9 @@ noncomputable def coeffTraceLin :
 `h ∈ H` permutes the transversal `W/(H∩W)` (`W ⊴ G` gives `h⁻¹Wh = W`, and
 `h ∈ H` gives `h⁻¹(H∩W)h = H∩W`). -/
 -- blueprint.tex foundations:res-sylow (coefficient trace as a rep morphism)
+-- Transparent wrapper: `Rep.ofHom` of `coeffTraceLin`, the equivariance a `Prop` side goal.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def coeffTraceRes :
     Rep.quotientToInvariants (Rep.res H.subtype A) (W.subgroupOf H) ⟶
       Rep.res (restrictionQuotientMap H W) (Rep.quotientToInvariants A W) :=

@@ -124,7 +124,9 @@ of the following holds. Rules 1–6 are machine-checked in the merge worktree; 7
    task. Undeclared `ours` seam → fail. Hidden seams that a module *already had* before the port
    (`dashboard/seam-baseline.json`, 372 theorems in 84 pre-existing modules, measured 2026-09-29) are inherited
    debt tracked by the dashboard, not this PR's: touching an existing module to tag a wrapper does not
-   oblige the PR to clear that module's inherited seams. The baseline only shrinks. Because the 2026-09-29 baseline run was partial for 44 modules (early checker bugs),
+   oblige the PR to clear that module's inherited seams. The baseline only shrinks — it understates
+   several modules (re-measurements: `dashboard/remeasure/<Module>.json`; Deflation has 40 hidden
+   `ours`, listed 6), which the computed exemption below makes harmless. Because the 2026-09-29 baseline run was partial for 44 modules (early checker bugs),
    the gate also exempts any theorem whose source text is unchanged since the merge base: an unchanged theorem
    cannot have gained a seam from the PR. The same exemption covers pre-existing *declared* seams that were
    never annotated. This is the rule that makes laundering pointless: the
@@ -206,6 +208,38 @@ before. Measured fallout on the 17 ProfiniteCohomology/Cup modules that have
 re-measurement and the dashboard regeneration are task
 `port-profinitecohomology-contcochain-api-2`. Regression test:
 `python3 dashboard/tools/test_seamcheck_markers.py`.
+
+2026-09-30 (worker `port-profinitecohomology-contcochain-api-2-1-1`, for review): **a seamcheck
+timeout is not a pass, and the seam baseline does not grow.** Two findings, both measured.
+
+*(a) The gate could pass on an empty measurement.* `dashboard/tools/seamcheck.py` reported its rows
+through the Lean `run_cmd`'s message log, and a `run_cmd`'s message log *and* standard streams are
+isolated by the command elaborator until the command finishes (measured: a `run_cmd` that writes
+`IO.getStdout` then sleeps 12 s shows the line after 12 s; a write to a real file handle shows it at
+once). So the driver's `subprocess` timeout killed Lean and collected **zero** rows, and
+`port_gate_check.py seams` read `hidden ours 0` off that. On `CFT.ProfiniteCohomology.Deflation`
+(6829 lines) the full check takes ~44 min against the gate's 1500 s budget, so the gate passed the
+module twice on no evidence. Fixed: rows are streamed, flushed per declaration, to
+`$SEAMCHECK_ROWS` and read back even after a timeout (Deflation at `--timeout 150` now yields 21
+declarations instead of 0); the gate's per-module budget is `${PORT_GATE_SEAM_TIMEOUT:-3600}`; and a
+module that timed out or errored is **unmeasured** and fails rules 2–4, with
+`PORT_GATE_ALLOW_UNMEASURED=1` as an explicit, loudly warned escape that a worker must report.
+Regression tests `scripts/test_port_gate_unmeasured.py`, `scripts/test_port_gate_inherited.py` run
+at the head of `scripts/port-gate.sh` (a broken checker is a silent pass).
+
+*(b) `seam-baseline.json` understates Deflation — and it does not matter.* The full measurement
+(`dashboard/remeasure/CFT.ProfiniteCohomology.Deflation.json`) finds 160 Prop-typed declarations,
+89 failing, **40 hidden `ours`** where the baseline lists 6, plus 12 declared-but-unannotated. The
+gate's verdict on all of them is *inherited*: 6 by the list, 34 + 12 by the computed
+byte-identical-to-merge-base exemption (2026-10-01) — **0 charged**. So rule 2's shrink-only clause
+stands and the list stays as it is; the 40 remain dashboard-tracked debt (load-bearing definitions:
+`Foundations.infTransCoeffIso`/`infTransCoeffLinearEquiv`/`resSymmResHom`,
+`ProfiniteCohomology.DeflationComp`/`DeflationNaturalitySquare`/`coeffNormNormKer`). One real gap
+was found and closed: `decl_block` only recognised `theorem`/`lemma`, so a *named instance* carrying
+an inherited seam was charged anyway (`coinflationHomology_bot_isIso` here); it now recognises
+`instance`/`def`/`abbrev`. An *anonymous* instance still has no source block and can only be
+exempted by the list — that is the one case for which the baseline may need a (shrink-only-violating)
+addition, and none is needed today.
 
 2026-09-29 (Edison): first `ours` budget 10 → 4 per 100 theorems, step 2 per slab — **superseded the same evening by the per-definition attempt budget (rule 3): ≤ 25 tool calls, ≤ 1 session per load-bearing definition, checkable `difficult` records, no count cap**; long-proof
 thresholds 40 / 100 / 200; `implicit_reducible` allowed for transparent wrappers with reviewer

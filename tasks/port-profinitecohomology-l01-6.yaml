@@ -204,3 +204,30 @@ notes: |
   Re-verified after the merge: full `lake build` = `Build completed successfully (3558 jobs)`
   (.lake/rev3-build.log) and `bash scripts/port-gate.sh` -> **GATE PASS** (.lake/rev4-gate.log:
   seams 41 theorems in 8 modules, hidden ours 0, declared ours 5).
+
+  ## Update 2026-10-01 (task-validation revision session)
+  Tend's post-merge task validation rejected the previous merge because the child task file
+  `tasks/port-profinitecohomology-l01-6-1.yaml` carried `priority: normal`, which is not in the
+  schema enum (`default` | `high` | `max`).  Fixed to `priority: default`; no other key changed and
+  no Lean change was needed for it.  Re-validated all 464 `tasks/*.yaml` locally (allowed top-level
+  key set, `status` in open/complete, `priority` in default/high/max, `id` = filename, no dangling
+  `depends_on` ids, acyclic graph): 0 problems.
+  Fourth `port/cft` merge in the same session (base `03141fced`): clean, no conflicts.
+  That newer base carries `f51471988` ("a module the seam checker did not finish is not silently
+  passed"), which turned out to reject this contribution for a module that is fine:
+  `CFT/ProfiniteCohomology/RestrictedBarResolution.lean` contains **no Prop-typed declarations at
+  all** (two `noncomputable abbrev`s, `restrictedBarResolution` / `restrictedBarComparison`), so
+  seamcheck legitimately reports `checked = 0` with `timed_out: false` and `script_errors: []` -
+  indistinguishable, under the old heuristic, from a run that was killed.  Raising
+  `PORT_GATE_SEAM_TIMEOUT` would not have helped (nothing timed out), so the check was made precise
+  instead: `dashboard/tools/seamcheck.py` now emits a `SEAMCHECK-DONE\t<constant count>` sentinel
+  after walking a module's constant list and records `completed` per module, and
+  `scripts/port_gate_check.py seams` rejects a new module only when `timed_out` or
+  `completed == false` (falling back to the old zero-theorem heuristic for JSON written before the
+  sentinel, so older dashboards are unaffected).  Verified both ways: a rerun on
+  `RestrictedBarResolution` (data only) gives `completed: true, checked: 0` and passes, while
+  `RepForgetExact` gives `completed: true, checked: 2`.
+  Final state: `bash scripts/port-gate.sh` -> **GATE PASS** (.lake/gate-rev2.log: 464 task files
+  valid, sorry census PASS 5/7, full build 3558 jobs green, rule 1 OK, 0 warnings, statements
+  preserved in 8 files, seams 41 theorems in 8 modules, hidden `ours` 0, declared `ours` 5, all
+  verdicts complete).

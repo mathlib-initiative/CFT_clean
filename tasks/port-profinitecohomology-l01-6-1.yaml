@@ -70,3 +70,8 @@ notes: |
   Note `CFT.Foundations.tateComplexCoindHomIso_naturality` is a *baseline* hidden seam of
   `CompleteResolutionTateBridgeCoind` (needs `completeStandardHomComplex`); it goes away with the
   same tag.
+
+  ## Update 2026-10-01
+  This file's `priority` was `normal`, which is not in the task schema enum
+  (`default` | `high` | `max`) and bounced the parent contribution's post-merge validation; it is
+  now `priority: default`.  Scope and description are unchanged (11 definitions still `deferred`).

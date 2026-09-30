@@ -122,3 +122,23 @@ notes: |
   (`groupCohomologyIso_inv_extδ`, `tateComplexCoindHomComplexMapUp_comp_barCmpLiftHomComplexMapUp`)
   are still baselined. GATE PASS: 3 changed files, full build green (3552 jobs), rule 1 OK,
   0 warnings, statements preserved, "hidden ours 0; declared ours 0".
+
+  Revision 2026-10-01b (merge race, no Lean change). Merged `port/cft` (tip f592e99f4) into the
+  worktree; two conflicts, both in dashboard JSON, resolved as follows.
+  * dashboard/seam-baseline.json: three-way merge taking *both* sides' removals (the baseline is
+    shrink-only). Removed here: Shapiro/ShapiroGlue/ShapiroUnitBridge entries + shCounit_δ;
+    removed on port/cft: ChangeCompat (conjCoeff_naturality, conj_naturality, conj_res),
+    CompleteResolutionComparison (liftHomotopy, nullHomotopyOfCoversZero),
+    CompleteResolutionUniqueness (comp), FiniteRepZeroModelCochain, FiniteRepZeroModelTate,
+    StandardComplexGroupIso. Result: 76 modules / 309 entries (merge base 80/330); no entry was
+    re-added.
+  * dashboard/definitions/CFT.Foundations.shResLinYonedaFunctor.json (add/add): port/cft's copy,
+    written by task port-foundations-tag-pass-1-1, records verdict `deferred` — the tag was
+    verified green there but deliberately not landed because this file (ShapiroGlue.lean) was
+    owned by this task. This task did land it, so the merged verdict is `tagged`; both `tried`
+    entries are kept (tag-pass-1-1's verification first, this task's landing second) plus its
+    `wrapper` field, and `task` points at this task.
+  After the merge: full `lake build` green (3552 jobs, .lake/merge-build.log) and
+  `bash scripts/port-gate.sh` -> GATE PASS (.lake/gate-merge.log: 3 changed Lean files vs
+  f592e99f4, sorry census 5/7, rule 1 OK, 0 linter warnings, statements preserved,
+  "hidden ours 0; declared ours 0").

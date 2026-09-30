@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.descCharacter",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`descCharacter_ofAdd` restated with body `rfl` (was `change …; rfl`), so it is the definitional API lemma (rfl-api bucket) that consumers rewrite with",
+   "outcome": "works: `finiteLayerPontryaginDualComparison_surjective` uses `descCharacter_ofAdd` and no longer needs `descCharacter` unfolded",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams_pcl.json CFT.ProfiniteCohomology.PontryaginColimitLimit: hidden_needs_ours 6 -> 0 after the tags; removing the tags on layerHomToMulCont / finiteLayerPontryaginDualFunctor / hTwoProfiniteZ again (.lake/seams_pcl2.json) brings back 4 hidden ours seams naming exactly them"
+  }
+ ],
+ "reason": "not a wrapper (a `PontryaginDual` structure with a continuity proof); its value lemma `descCharacter_ofAdd` is the API",
+ "task": "port-profinitecohomology-l07-3",
+ "date": "2026-10-02"
+}

@@ -215,6 +215,22 @@ lemma termIso_eqToIso (D D' : ℤ) (h : D = D') :
     termIso k H D = eqToIso (by rw [h]) ≪≫ termIso k H D' ≪≫ eqToIso (by rw [h]) := by
   subst h; simp
 
+/-- A differential of a homological complex, re-indexed across degree identities `a = a'`,
+`b = b'`: `K.d a b` is `K.d a' b'` conjugated by the two `eqToHom` degree casts.  (Extracted
+from the proofs of `mixedNegIso_conj_d_single` and `phiPosNeg_caseD_rhs2_bridge`.) -/
+lemma d_eq_eqToHom_comp_d_comp_eqToHom {ι V : Type*} [Category V] [Limits.HasZeroMorphisms V]
+    {c : ComplexShape ι} (K : HomologicalComplex V c) {a b a' b' : ι} (ha : a = a')
+    (hb : b = b') :
+    K.d a b = eqToHom (congrArg K.X ha) ≫ K.d a' b' ≫ eqToHom (congrArg K.X hb.symm) := by
+  subst ha hb; simp
+
+/-- The tensor product of two `eqToHom`s is an `eqToHom`.  (Extracted from the proofs of
+`phiPosNeg_caseD_rhs1_bridge` and `phiPosNeg_caseD_rhs2_bridge`.) -/
+lemma tensorHom_eqToHom_eqToHom {C : Type*} [Category C] [MonoidalCategory C]
+    {A A' B B' : C} (h1 : A = A') (h2 : B = B') :
+    MonoidalCategory.tensorHom (eqToHom h1) (eqToHom h2) = eqToHom (by rw [h1, h2]) := by
+  subst h1 h2; simp
+
 /-- **The negative differential on the right (`mixedNegIso`) tensor factor.**
 
 For `q ≥ 1`, the complete-standard differential
@@ -256,13 +272,6 @@ theorem mixedNegIso_conj_d_single (p q : ℕ) [NeZero q] (c : Fin (p + q) → H)
   have hd2 : (-(p : ℤ) - ((q' + 1 + 1 : ℕ) : ℤ)) = Int.negSucc (p + q' + 1) := by
     rw [Int.negSucc_eq]; push_cast; ring
   -- The transpose kernel (co-face insertion sum) at `n = p + q'`.
-  -- A generic cast lemma for the differential across degree identities.
-  have dgen : ∀ (a b a' b' : ℤ) (ha : a = a') (hb : b = b'),
-      (completeStandardComplex k H).d a b
-        = eqToHom (congrArg (completeStandardComplex k H).X ha) ≫
-            (completeStandardComplex k H).d a' b' ≫
-            eqToHom (congrArg (completeStandardComplex k H).X hb.symm) := by
-    intro a b a' b' ha hb; subst ha; subst hb; simp
   -- Morphism-level reduction of the `mixedNegIso` composite to the `termIso
   -- (negSucc _)` composite.
   have hmor :
@@ -277,7 +286,7 @@ theorem mixedNegIso_conj_d_single (p q : ℕ) [NeZero q] (c : Fin (p + q) → H)
     rw [mixedNegIso, mixedNegIso,
       termIso_eqToIso k (-(p : ℤ) - ((q' + 1 : ℕ) : ℤ)) (Int.negSucc (p + q')) hd1,
       termIso_eqToIso k (-(p : ℤ) - ((q' + 1 + 1 : ℕ) : ℤ)) (Int.negSucc (p + q' + 1)) hd2,
-      dgen _ _ _ _ hd1 hd2]
+      d_eq_eqToHom_comp_d_comp_eqToHom _ hd1 hd2]
     simp only [Iso.trans_inv, Iso.trans_hom, eqToIso.inv, eqToIso.hom, Category.assoc,
       eqToHom_trans, eqToHom_trans_assoc]
     rfl
@@ -1158,6 +1167,14 @@ differential domain cast) so the composite matches the frame of
 `phiPosNeg_comp_dTensorOne_mixedIso_inv_single`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg interior RHS leg 1). -/
+-- Proof length (PORT_STANDARD rule 7, ~45 lines): necessary — the statement is a degree-frame
+-- transport, and the proof is the three transport steps it needs (fuse the domain `eqToHom`s into
+-- the `mixedDomainIso` frame, apply the ℕ-frame kernel `key`, peel the two codomain `eqToHom`
+-- wrappers by `HEq`).  Extracted: `tensorHom_eqToHom_eqToHom` (was a local `have`, shared with
+-- `phiPosNeg_caseD_rhs2_bridge`) and `dTensorId_transport_heq`.  Not circular: `key` is the
+-- ℕ-frame lemma proved earlier.  The remaining length is the `hdom` frame statement, which is
+-- specific to this degree frame; the construction to fix would be `reindexDiag`'s `eqToHom`
+-- frames, which the sibling bridges share.
 theorem phiPosNeg_caseD_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hs2 : p + q ≤ -2)
     [NeZero (-(p + 1 + q)).toNat]
     (hE : termEntries (p + q + 1) = (-(p + 1 + q)).toNat)
@@ -1210,26 +1227,25 @@ theorem phiPosNeg_caseD_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hs2 : p + q ≤ 
         (fun j => c (finCongr hE.symm j))
   -- The two `tensorHom (eqToHom) (eqToHom)` transport wrappers act as the identity
   -- up to `HEq` (their factors are `eqToHom`s between definitionally-equal objects,
-  -- so their tensor is a single `eqToHom` by `htens`, hence `hom_eqToHom_apply`).
+  -- so their tensor is a single `eqToHom` by `tensorHom_eqToHom_eqToHom`, hence
+  -- `hom_eqToHom_apply`).
   -- Chain: LHS `≅` (D'⊗𝟙).hom W `= (key)` τ-sum `≅` RHS, then `eq_of_heq`.
-  have htens : ∀ {A A' B B' : Rep k H} (h1 : A = A') (h2 : B = B'),
-      MonoidalCategory.tensorHom (eqToHom h1) (eqToHom h2) = eqToHom (by rw [h1, h2]) := by
-    intro A A' B B' h1 h2; subst h1; subst h2; simp
   apply eq_of_heq
   refine HEq.trans ?_ (HEq.trans (heq_of_eq key) ?_)
   · -- LHS transport square (`HEq`): `(eqToHom wrapper₁ ≡≫ (X.d⊗𝟙)) ≅ (X.d'⊗𝟙')`
     -- applied to the (defeq) domain single.  Merge `wrapper₁` to a single `eqToHom`
-    -- (`htens`) and fold it into the operator via `comp_apply`; what remains is a
+    -- (`tensorHom_eqToHom_eqToHom`) and fold it into the operator via `comp_apply`; what
+    -- remains is a
     -- pure degree-transport `HEq` between the two `X.d ⊗ 𝟙` operators (their
     -- identity factors carry the real degree identity `-↑(P+1) - ↑Q₁ = q`, `hs2`).
-    rw [htens, ← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp]
+    rw [tensorHom_eqToHom_eqToHom, ← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp]
     have hbb : (-(((P + 1 : ℕ) : ℤ)) - (((-((P : ℤ) + 1 + q)).toNat : ℕ) : ℤ)) = q := by
       omega
     exact dTensorId_transport_heq k _ hbb _
-  · -- RHS transport wrapper `wrapper₂` (`= eqToHom` by `htens`) peels to the
+  · -- RHS transport wrapper `wrapper₂` (`= eqToHom` by `tensorHom_eqToHom_eqToHom`) peels to the
     -- identity on the τ-sum (`hom_eqToHom_apply`, defeq objects).
     apply HEq.symm
-    rw [htens]
+    rw [tensorHom_eqToHom_eqToHom]
     exact CFT.Foundations.hom_eqToHom_apply _ _
 
 /-- **`reindexDiag`-transport of the `φneg` back-leg composite (`1 ⊗ ∂`).**
@@ -1498,6 +1514,12 @@ differential (`tensorHom_comp_tensorHom` + a differential domain/codomain cast) 
 match the frame of `phiPosNeg_comp_oneTensorD_mixedIso_inv_single`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, posNeg interior RHS leg 2). -/
+-- Proof length (PORT_STANDARD rule 7, ~50 lines): necessary — as for
+-- `phiPosNeg_caseD_rhs1_bridge`, three transport steps (domain frame `hdom`, ℕ-frame kernel `key`,
+-- codomain legs fused past the differential `hmor`); most lines are the frame statements of `hdom`,
+-- `hdcast`, `hmor`, which are specific to this degree frame.  Extracted:
+-- `d_eq_eqToHom_comp_d_comp_eqToHom` (was a local `have`, shared with `mixedNegIso_conj_d_single`).
+-- Not circular: `key` is the ℕ-frame lemma proved earlier.
 theorem phiPosNeg_caseD_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hs2 : p + q ≤ -2)
     [NeZero (-(p + (q + 1))).toNat]
     (hE : termEntries (p + q + 1) = (-(p + (q + 1))).toNat)
@@ -1556,12 +1578,9 @@ theorem phiPosNeg_caseD_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hs2 : p + q ≤ 
             (-((p.toNat : ℤ)) - (((-(p + (q + 1))).toNat + 1 : ℕ) : ℤ))
           ≫ eqToHom (show (X).X (-((p.toNat : ℤ)) - (((-(p + (q + 1))).toNat + 1 : ℕ) : ℤ))
               = (X).X q by congr 1; omega) := by
-    have dgen : ∀ (a b a' b' : ℤ) (ha : a = a') (hb : b = b'),
-        (X).d a b = eqToHom (congrArg (X).X ha) ≫ (X).d a' b'
-            ≫ eqToHom (congrArg (X).X hb.symm) := by
-      intro a b a' b' ha hb; subst ha; subst hb; simp
-    rw [dgen (q + 1) q (-((p.toNat : ℤ)) - ((-(p + (q + 1))).toNat : ℤ))
-      (-((p.toNat : ℤ)) - (((-(p + (q + 1))).toNat + 1 : ℕ) : ℤ)) (by omega) (by omega)]
+    rw [d_eq_eqToHom_comp_d_comp_eqToHom (X)
+      (a' := -((p.toNat : ℤ)) - ((-(p + (q + 1))).toNat : ℤ))
+      (b' := -((p.toNat : ℤ)) - (((-(p + (q + 1))).toNat + 1 : ℕ) : ℤ)) (by omega) (by omega)]
     simp
   -- Morphism-level identity of the two co-face composites (the outer tensor legs
   -- fused past the differential via `tensorHom_comp_tensorHom` and `hdcast`).

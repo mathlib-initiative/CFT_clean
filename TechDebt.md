@@ -2081,10 +2081,9 @@ textual substitution**, then compares signatures.
   `CFT/` modules must live under `CFT/ForMathlib/` or in `new_modules`. Next time a subsystem is
   upstreamed in a different shape, go straight to this: a rename map cannot express it,
   re-adding the old stack duplicates upstream, parking it strands everything downstream.
-- **Spike the reshape before estimating it.** A 254-line draft of
-  `ContinuousCohomologyTransport` replaced 634 lines (`tasks/sources/drafts/`): the ≈300-line
-  `MultiInd` induction had no consumer in `port-source`, and the headline iso became
-  `ContinuousCohomology.map φ e.inv n`. Reshaping is mostly deletion: grep consumers first.
+- **Spike the reshape before estimating it.** A 254-line `ContinuousCohomologyTransport` draft
+  replaced 634 lines (`tasks/sources/drafts/`): its ≈300-line `MultiInd` induction had no consumer
+  in `port-source`. Reshaping is mostly deletion: grep consumers first.
 - **Traps met in the reshape.** `rw [← cochainsMap_comp]` fails when a hom is
   `ContinuousMonoidHom.id` ("not type-correct under the implicit transparency level"): use the
   cochain-level `ContinuousCohomology.cochainsMap_congr` (`CFT/ForMathlib`), not `eqToHom`/`HEq`.

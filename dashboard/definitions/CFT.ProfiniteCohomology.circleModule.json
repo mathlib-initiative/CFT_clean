@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.circleModule",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition in CFT/ProfiniteCohomology/PontryaginColimitLimit.lean: transparent wrapper — `ModuleCat.of ℤ (Additive Circle)`",
+   "outcome": "works: full module build green, no consumer seam on it left",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams_pcl.json CFT.ProfiniteCohomology.PontryaginColimitLimit: hidden_needs_ours 6 -> 0 after the tags; removing the tags on layerHomToMulCont / finiteLayerPontryaginDualFunctor / hTwoProfiniteZ again (.lake/seams_pcl2.json) brings back 4 hidden ours seams naming exactly them"
+  }
+ ],
+ "reason": "transparent wrapper; tagged in its defining module",
+ "task": "port-profinitecohomology-l07-3",
+ "date": "2026-10-02"
+}

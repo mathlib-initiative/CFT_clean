@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.descCocone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition in CFT/ProfiniteCohomology/PontryaginColimitLimit.lean: transparent wrapper — `Cocone.mk circleModule` of the known legs `descCoconeLeg G z` (naturality proof only)",
+   "outcome": "works: full module build green, no consumer seam on it left",
+   "evidence": "lake build CFT.ProfiniteCohomology.PontryaginColimitLimit: with the tag `descHom_colimitLayerιHom` is proved by plain `rw` (was `erw` + `set_option backward.isDefEq.respectTransparency false in`: the composite `eqToHom _ ≫ colimit.desc _ (descCocone G z)` is typed at `(descCocone G z).pt`, which `ModuleCat.hom_comp` could not match against `circleModule`); seamcheck .lake/seams_pcl.json: no failure names it"
+  }
+ ],
+ "reason": "transparent wrapper; tagged in its defining module",
+ "task": "port-profinitecohomology-l07-3",
+ "date": "2026-10-02"
+}

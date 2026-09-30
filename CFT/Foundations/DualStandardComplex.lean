@@ -256,6 +256,7 @@ The iso is assembled from the contravariant dual functor applied to the standard
 identification `Rep.standardComplex.xIso` (`X_n ≅ k[H^{n+1}]`) followed by the
 self-duality `Rep.ofMulActionDualIso` of the finite permutation module
 `k[H^{n+1}]`. -/
+@[implicit_reducible]
 noncomputable def dualStandardComplex_xIso (n : ℕ) :
     (dualStandardComplex k H).X n ≅ Rep.ofMulAction k H (Fin (n + 1) → H) :=
   (kLinearDualFunctor k H).mapIso (Rep.standardComplex.xIso k H n).symm.op ≪≫

@@ -565,6 +565,10 @@ noncomputable def corCochainMap :
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [Finset.smul_sum]
 
+-- Transparent wrapper: a `HomologicalComplex.Hom` whose only datum is the known
+-- degreewise family `corCochain A H n` (the `comm'` field is a proof).
+attribute [implicit_reducible] corCochainMap
+
 -- blueprint.tex foundations:change-compat (Prop. 1.20) — naturality of the coset
 -- transfer cochain map `corCochainMap` in the coefficient module `A`.
 /-- **Naturality of `corCochainMap` in the module.** A morphism `φ : A ⟶ A'` of
@@ -612,6 +616,9 @@ noncomputable def cor (n : ℕ) :
     groupCohomology (Rep.res H.subtype A) n ⟶ groupCohomology A n :=
   HomologicalComplex.homologyMap (corCochainMap A H) n
 
+-- Transparent wrapper: `homologyMap` of the known cochain map `corCochainMap`.
+attribute [implicit_reducible] cor
+
 -- blueprint.tex foundations:cor ("Build" remark: agreement of the two descriptions)
 /-
 Agreement (blueprint `foundations:cor`, "Build" remark).  The explicit coset
@@ -642,6 +649,9 @@ This is the degree-0 value of `corCochain` (there `corArgs H 0 q σ = Fin.elim0`
 so only the leading factor `A.ρ (corRep H q)⁻¹` survives). -/
 noncomputable def corNormRaw : Module.End k A :=
   Finset.univ.sum fun q : Quotient (QuotientGroup.rightRel H) => A.ρ (corRep H q)⁻¹
+
+-- Transparent wrapper: the finite sum `∑_{q} A.ρ (corRep H q)⁻¹` of known endomorphisms.
+attribute [implicit_reducible] corNormRaw
 
 -- blueprint.tex foundations:cor (`N_{G/H} C^H ⊆ C^G`)
 /-- The norm of an `H`-invariant is `G`-invariant: `N_{G/H}(Aᴴ) ⊆ Aᴳ`. -/
@@ -1004,6 +1014,11 @@ noncomputable def corResProdSection :
     Quotient (QuotientGroup.rightRel F) → G :=
   fun q => (H.subtype (corRep (F.subgroupOf H) (corResProdCosetF hFH q)))
     * corRep H (corResProdCosetH hFH q)
+
+-- Transparent wrappers: `corResProdCosetH`/`corResProdCosetF` are `Quotient.map` /
+-- `Quotient.liftOn`
+-- of known functions, `corResProdSection` is the product of the two known representatives.
+attribute [implicit_reducible] corResProdCosetH corResProdCosetF corResProdSection
 
 -- blueprint.tex foundations:cor (transitivity: the product transversal is a section)
 /-- `corResProdSection` is a genuine section of `F \ G`: it represents the coset

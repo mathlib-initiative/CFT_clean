@@ -1,0 +1,39 @@
+schema_version: "1"
+id: port-foundations-tag-pass-1-1-1
+title: "Tag CFT.Foundations.TotalComplexQuasiIso.column @[implicit_reducible] and clear that file's 4 inherited declared seams"
+status: open
+priority: default
+depends_on: []
+summary: >
+  One of the twelve Foundations tags of `port-foundations-tag-pass-1`. `column` (18 seams,
+  verified green with all twelve tags in place) can only be tagged in its own already-landed
+  module, and touching `CFT/Foundations/TotalComplexQuasiIso.lean` makes this PR own that file's
+  4 pre-existing *declared but unannotated* `ours` seams (rule 2/3).
+description: |
+  ## What to do
+  1. `attribute [implicit_reducible] column` on its own line right after the definition
+     (`CFT/Foundations/TotalComplexQuasiIso.lean:59`; a separate `attribute` command, not an
+     `@[…]` prefix, so the declaration text stays byte-identical for `sigdiff`). The deferred
+     verdict `dashboard/definitions/CFT.Foundations.TotalComplexQuasiIso.column.json` carries the
+     measurement (18 → 0 seams over the 80 baseline modules) — re-verdict it to `tagged` when it
+     lands.
+  2. `python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/tcqi.json
+     CFT.Foundations.TotalComplexQuasiIso` and re-measure: the module's own declared seams may
+     already be cleared by the tag plus the fifteen DimensionShift tags landed by
+     `port-foundations-tag-pass-1-1`. For each declared `ours` seam that survives, an annotation
+     (`cause: construction`) in `dashboard/annotations.json` plus a verdict file for every CFT
+     definition in its `needs` (the 2026-09-30 count was 4 declared / 17 hidden, the hidden ones
+     covered by `dashboard/seam-baseline.json`). Prefer removing the seam at the definition.
+  3. `bash scripts/port-gate.sh` → GATE PASS; remove from `dashboard/seam-baseline.json` every
+     entry of the module the checker no longer finds (shrink-only).
+
+  ## Tooling
+  `scripts/seamprobe.py <module> <decl>… [--assume <def>]` (added 2026-09-30) re-measures a single
+  declaration in ~20 s instead of a whole-module run, and `--assume` is the what-if for a tag you
+  have not written yet. Worked example of this exact shape: the DimensionShift contribution of
+  `port-foundations-tag-pass-1-1` (fifteen tags, one declared seam, GATE PASS).
+notes: |
+  Filed 2026-09-30 by port-foundations-tag-pass-1-1 while landing the DimensionShift half of the
+  tag pass. Per-file split: the six files are independent once the tags are applied one file at a
+  time; InflationRestriction.lean is owned by port-classformations-l02-1-1 and
+  ShapiroGlue/Shapiro.lean by port-profinitecohomology-l01-7-1-1 (both notified in their notes).

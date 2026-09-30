@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l02-1-2
 title: "Tag CFT.Foundations.shiftUpShortComplex @[implicit_reducible]: needs DimensionShift.lean's file-level `attribute [local instance] Fintype.ofFinite` replaced first"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-1-1]
 summary: "`shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606) is a `ShortComplex.mk` of two known maps; tagging it is verified to clear 5 declared seams in CFT/Foundations/InflationRestriction.lean, but the tag makes DimensionShift.lean a changed file and its file-level `attribute [local instance] Fintype.ofFinite` (rule 1) is load-bearing in statements."
@@ -43,3 +43,12 @@ description: |
 notes: |
   Filed 2026-09-30 by port-classformations-l02-1-1.  Nothing in that task is blocked by this one: the
   five seams are declared, annotated (`cause: construction`) and carry this task's id.
+
+  SUPERSEDED / DONE upstream 2026-09-30: task `port-foundations-tag-pass-1-1` landed the rule-1
+  conversion of CFT/Foundations/DimensionShift.lean (named section-local
+  `instFintypeOfFiniteLocal`) together with `@[implicit_reducible]` on `shiftUpShortComplex`
+  (and 14 further DimensionShift wrappers).  Merged into this worktree from `port/cft`
+  (commit 276b64151); `dashboard/definitions/CFT.Foundations.shiftUpShortComplex.json` is now
+  verdict `tagged` (the merge driver joined both task records).  Closed as complete without any
+  further work here; the five declared seams of CFT/Foundations/InflationRestriction.lean that
+  the deferral was about are re-measured in task port-classformations-l02-1-1's final gate run.

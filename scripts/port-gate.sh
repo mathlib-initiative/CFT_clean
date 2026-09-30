@@ -12,6 +12,8 @@ BASE="$(git merge-base HEAD "$TARGET" 2>/dev/null || git merge-base HEAD main 2>
 export PORT_GATE_BASE="$BASE"
 mapfile -t CHANGED < <(git diff --name-only "$BASE" -- 'CFT/**/*.lean' CFT.lean | grep '\.lean$' | while read -r f; do [[ -f "$f" ]] && echo "$f"; done)
 echo "== port gate: ${#CHANGED[@]} changed Lean file(s) vs $(git rev-parse --short "$BASE")"
+echo "== task files (schema, priorities, deps, cycles — what tend's post-merge validation checks)"
+python3 scripts/port_gate_check.py tasks || exit 1
 
 echo "== sorry census"
 python3 scripts/sorry_check.py --check || exit 1

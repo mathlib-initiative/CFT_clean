@@ -72,6 +72,9 @@ noncomputable def modelρ : Representation ℤ (Shrink.{0} Γ) (Shrink.{0} A.V) 
 /-- The Type-0 `ℤ`-model `A₀ : Rep ℤ Γ₀` of `A : Rep k Γ`. -/
 noncomputable def ModelRep : Rep ℤ (Shrink.{0} Γ) := Rep.of (modelρ A)
 
+-- Transparent wrapper: `Rep.of` of the known representation `modelρ A`.
+attribute [implicit_reducible] ModelRep
+
 @[simp] lemma ModelRep_V : (ModelRep A).V = Shrink.{0} A.V := rfl
 
 @[simp] lemma ModelRep_ρ : (ModelRep A).ρ = modelρ A := rfl

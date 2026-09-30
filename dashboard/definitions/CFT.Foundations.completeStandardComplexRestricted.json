@@ -14,9 +14,15 @@
    "outcome": "WORKS. The full tree stays green (no dependent needed adjusting) and the definition leaves the load-bearing set of the consumer seam `CFT.Foundations.ResBarComparisonTranspose::barCmpLiftNeg_comm`, whose `needs` shrinks from ['completeStandardComplex', 'completeStandardComplexRestricted', 'completeStandardResolution', 'completeStandardResolutionRestricted'] to ['completeStandardComplex'] (that one is now itself `tagged`, see dashboard/definitions/CFT.Foundations.completeStandardComplex.json).",
    "evidence": "lake build: `Build completed successfully (3531 jobs)` (.lake/tagtest.log). seamcheck.py on CFT.Foundations.{ResBarComparisonTranspose,CompleteResolutionInstances,CompleteResolutionInstancesRestricted} after the tag (.lake/seams2.json): barCmpLiftNeg_comm ours needs = ['CFT.Foundations.completeStandardComplex']; the defining module keeps exactly its two baseline hidden fails (`d_zero_negOne_eq`, `free_finite`, both in dashboard/seam-baseline.json), no new ones.",
    "task": "port-foundations-l03-1"
+  },
+  {
+   "fix": "`@[implicit_reducible]` at the definition (transparent wrapper: ((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G) — a functor composite)",
+   "outcome": "WORKS: needed by fNegNegOne_comp_dualHomChains_symm's restricted-side identification; the whole tree stays green.",
+   "evidence": "full `lake build` green after the tag sweep: `.lake/worker-build.log` → `Build completed successfully (3532 jobs)`; seamcheck (dashboard/tools/seamcheck.py) on CFT.ProfiniteCohomology.TateNegOneShapiroReadOff: hidden `ours` seams 6 → 1 after the first tag round (.lake/seams.json vs .lake/seams2.json); port-gate seamcheck over the 9 changed modules: 78 theorems, hidden ours 2 (.lake/port-seams.json)"
   }
  ],
  "reason": "Transparent wrapper (functor image); the tag is the standard's own fix (PORT_STANDARD.md rule 3 / §5), landed and verified green by both tasks independently.",
  "task": "port-cup-l01-1-1",
- "date": "2026-09-30"
+ "date": "2026-09-30",
+ "also_verified_by_task": "port-profinitecohomology-l02-5"
 }

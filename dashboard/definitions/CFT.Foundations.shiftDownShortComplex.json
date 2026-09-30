@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.shiftDownShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] shiftDownShortComplex` on its own line right after the definition in CFT/Foundations/DimensionShift.lean (a separate `attribute` command, not an `@[…]` prefix, so the declaration text stays byte-identical for `scripts/port_gate_check.py sigdiff`).",
+   "outcome": "LANDED in this task (the `deferred` verdict of port-foundations-tag-pass-1 is now discharged). Whole-tree `lake build` green; the gate passes on the module.",
+   "evidence": "pre-port seamcheck /tmp/seams/check_clean.json: load-bearing for 19 failing theorems; post-tag seamcheck of the 80 baseline modules (.lake/tagpass.json, port-foundations-tag-pass-1): 0. seamcheck of CFT.Foundations.DimensionShift before this contribution (.lake/ds1.json): 124 theorems, 24 hidden `ours` seams; after the thirteen wrapper tags (.lake/ds2.json): 6; after the `shiftUpIter` tag and the two consumer fixes: 1 declared, 0 hidden (.lake/port-seams.json). `lake build` green on the whole tree."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5). Tagged and landed together with the rule-1 conversion of the file's `attribute [local instance] Fintype.ofFinite` and eleven further wrapper tags of the same module.",
+ "wrapper": "`ShortComplex.mk (kernel.ι (normHom A)) (normHom A) (kernel.condition _)` — a `ShortComplex.mk` of two already-defined maps, no data of its own.",
+ "task": "port-foundations-tag-pass-1-1",
+ "date": "2026-09-30"
+}

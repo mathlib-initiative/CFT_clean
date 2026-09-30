@@ -1,6 +1,6 @@
 {
  "definition": "CFT.Foundations.shiftUpShortComplex",
- "verdict": "deferred",
+ "verdict": "tagged",
  "tried": [
   {
    "fix": "`@[implicit_reducible]` on the `def` in its home module CFT/Foundations/DimensionShift.lean (a downstream tag is impossible: Lean rejects a global reducibility attribute on an imported `def`, and a `local` one is invisible to seamcheck — TechDebt.md Part I §8).",
@@ -16,10 +16,15 @@
    "fix": "Replace the attribute by the port's named-instance idiom (`noncomputable local instance fintypeOfFiniteG : Fintype G := Fintype.ofFinite G` per section, cf. dashboard/definitions/CFT.Foundations.fintypeOfFiniteG₂.json, where the reviewer rejected the blanket `(α) [Finite α]` form).",
    "outcome": "NOT ATTEMPTED HERE — it is a per-section audit of a 2447-line module with ~8 `[Finite G]` sections (lines 169, 516, 863, 900, 932, 1139, …) plus a check that the new constant does not enter exported statements where the merge base has Mathlib's `Fintype.ofFinite`. That is a task of its own, filed as port-classformations-l02-1-2; doing it inside this contribution would put an unrelated 2447-line module into the same review.",
    "evidence": "Scope measured with `grep -n 'variable' CFT/Foundations/DimensionShift.lean` (8 sections carrying `[Finite G]`) and the error list above."
+  },
+  {
+   "fix": "`attribute [implicit_reducible] shiftUpShortComplex` on its own line right after the definition in CFT/Foundations/DimensionShift.lean (a separate `attribute` command, not an `@[…]` prefix, so the declaration text stays byte-identical for `scripts/port_gate_check.py sigdiff`).",
+   "outcome": "LANDED in this task (the `deferred` verdict of port-foundations-tag-pass-1 is now discharged). Whole-tree `lake build` green; the gate passes on the module.",
+   "evidence": "pre-port seamcheck /tmp/seams/check_clean.json: load-bearing for 39 failing theorems; post-tag seamcheck of the 80 baseline modules (.lake/tagpass.json, port-foundations-tag-pass-1): 0. seamcheck of CFT.Foundations.DimensionShift before this contribution (.lake/ds1.json): 124 theorems, 24 hidden `ours` seams; after the thirteen wrapper tags (.lake/ds2.json): 6; after the `shiftUpIter` tag and the two consumer fixes: 1 declared, 0 hidden (.lake/port-seams.json). `lake build` green on the whole tree."
   }
  ],
- "reason": "Transparent wrapper; the `@[implicit_reducible]` tag is verified to clear the five remaining declared seams of CFT/Foundations/InflationRestriction.lean and to keep the build green, so this is `deferred`, not `difficult`. It is deferred because the tag can only be written in CFT/Foundations/DimensionShift.lean, and touching that file triggers rule 1 on its file-level `attribute [local instance] Fintype.ofFinite`, which is load-bearing in statements (measured above) and whose replacement is a per-section refactor of a 2447-line module. Landing task: port-classformations-l02-1-2. Meanwhile the five consumers carry the visible marker and a `cause: construction` annotation naming this definition.",
- "wrapper": "`ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)` (CFT/Foundations/DimensionShift.lean:606) — a `ShortComplex.mk` of two known maps, exactly the shape PORT_STANDARD.md §5 licenses for `@[implicit_reducible]`.",
- "task": "port-classformations-l02-1-2",
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5). Tagged and landed together with the rule-1 conversion of the file's `attribute [local instance] Fintype.ofFinite` and eleven further wrapper tags of the same module.",
+ "wrapper": "`ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)` — a `ShortComplex.mk` of two already-defined maps, no data of its own.",
+ "task": "port-classformations-l02-1-2, port-foundations-tag-pass-1-1",
  "date": "2026-09-30"
 }

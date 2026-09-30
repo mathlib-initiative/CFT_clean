@@ -88,6 +88,10 @@ For `h : (free k G γ)^∨ ⟶ (free k G β)^∨`, the unique `G`-map
 
 i.e. `X → X^∨ → X^∨∨ → Y^∨∨ → Y^∨ → Y`; on the standard basis
 `e_{(i,g)} ↦ ∑_{(j,g')} h(e_{(j,g')}^*)(e_{(i,g)}) • e_{(j,g')}`. -/
+-- Transparent wrapper: a composite of known morphisms (`(freeDualIso _).hom/.inv` and
+-- `(kLinearDualFunctor k G).map _.op`), no data of its own; tagged so that the `rfl`-shaped
+-- API lemmas below and `freeDualTranspose_comp` need no defeq marker.
+@[implicit_reducible]
 noncomputable def freeDualTranspose
     (h : (kLinearDualFunctor k G).obj (Opposite.op (Rep.free k G γ)) ⟶
       (kLinearDualFunctor k G).obj (Opposite.op (Rep.free k G β))) :

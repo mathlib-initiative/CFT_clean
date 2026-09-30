@@ -6,10 +6,16 @@
    "fix": "`@[implicit_reducible]` on the `def` in its defining module (transparent wrapper: a `def … : Prop` that abbreviates a ∀-statement; nothing but a name for the formula.)",
    "outcome": "Works: the tag lands, the whole tree builds green, and the seams that needed this definition disappear from the seamcheck report.",
    "evidence": "Tagged in one pass in its defining module (CFT/Foundations/InflationRestriction.lean, resp. CFT/Foundations/DimensionShiftFunctor.lean for `shiftUpFunctor`), then: `lake build` → 'Build completed successfully (3548 jobs)' with no new warnings (only the 6 licensed sorries), and `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-ir2.json CFT.Foundations.InflationRestriction CFT.Foundations.DimensionShiftFunctor` → CFT.Foundations.InflationRestriction: declared `ours` seams 14 → 6, hidden `ours` 59 → 41 (all 41 in dashboard/seam-baseline.json), fail 83 → 73; the six survivors each need exactly one untagged definition (`shiftUpShortComplex` ×5, `conjEndo` ×1), both of which live in modules that cannot be touched by this contribution (see their own verdict files)."
+  },
+  {
+   "fix": "`attribute [implicit_reducible] DefiningRelation` immediately after the definition in CFT/Foundations/InflationRestriction.lean (transparent wrapper: a `Prop` abbreviation: a `def` that merely names the displayed relation `∀ σ τ, A.ρ (s (mk' H σ)) (x (conjH s σ τ)) - x τ = A.ρ τ (y₀ (mk' H σ)) - y₀ (mk' H σ)`.).",
+   "outcome": "The tag WORKS mathematically and for the seams: the tree stays green and all 6 hidden seams that needed `CFT.Foundations.DefiningRelation` lose it. It cannot LAND in this contribution: CFT/Foundations/InflationRestriction.lean carries a pre-existing file-level `attribute [local instance] Fintype.ofFinite`, so adding one attribute line turns the file into a changed file and the gate fails rule 1 (file-level options) on debt that is not this task's. Reverted here; the tag plus the rule-1 cleanup of the defining module is task port-foundations-tag-pass-2-1.",
+   "evidence": "Tag verified at commit 581ba8ad2 of this worktree: full `lake build` = `Build completed successfully (3548 jobs)` (.lake/worker-build.log, 0 errors) and seamcheck over the 25 modules holding the measured seams (.lake/tagpass.json) shows the definition in 0 `needs` afterwards. `CFT.Foundations.DefiningRelation` occurred in the `needs` of 6 hidden seams before (2026-09-29, /tmp/seams/check_clean.json, modules CFT.Foundations.InflationRestriction) and 0 after. `bash scripts/port-gate.sh` on the tagged tree (.lake/gate.log): sorry census PASS, `Build completed successfully (3548 jobs)`, then `PORT GATE FAIL: file-level options/attributes (rule 1): CFT/Foundations/CompleteStandardComplexGroupIso.lean:45 / InflationRestriction.lean:49 / TateChangeOfGroup.lean:98 and :572 (`[local instance 10000]`) / TateGroupIso.lean:43: file-level attribute [local instance] Fintype.ofFinite`."
   }
  ],
  "reason": "Transparent wrapper — a `def … : Prop` that abbreviates a ∀-statement; nothing but a name for the formula.  PORT_STANDARD.md §5 licenses `@[implicit_reducible]` for exactly this shape; the tag is the permanent fix, so no consumer carries a marker for it any more.",
  "wrapper": "a `def … : Prop` that abbreviates a ∀-statement; nothing but a name for the formula.",
- "task": "port-classformations-l02-1-1",
+ "task": "port-classformations-l02-1-1, port-foundations-tag-pass-2-1",
+ "filed_by": "port-foundations-tag-pass-2",
  "date": "2026-09-30"
 }

@@ -89,8 +89,13 @@ noncomputable def augmentation :
     (completeStandardComplex k H).X 0 ⟶ Rep.trivial k H k :=
   completeAugmentation k H
 
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, the
+-- coaugmentation is literally `completeCoseam k H` retyped at
+-- `(completeStandardComplex k H).X (-1)`.  Tagged by task port-foundations-l04-1 (verdict:
+-- dashboard/definitions/CFT.Foundations.completeStandardComplex.coaugmentation.json).
 /-- The **coaugmentation** `μ : k ⟶ X₋₁` (the `H`-norm) of the complete standard
 resolution, transported through `X_negOne`. -/
+@[implicit_reducible]
 noncomputable def coaugmentation :
     Rep.trivial k H k ⟶ (completeStandardComplex k H).X (-1) :=
   completeCoseam k H

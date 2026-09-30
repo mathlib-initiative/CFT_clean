@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.shRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] shRes` at the definition (CFT/Foundations/ShapiroGlue.lean)",
+   "outcome": "`attribute [implicit_reducible] shRes` written right after the definition in CFT/Foundations/ShapiroGlue.lean (the `attribute` form, not `@[...]`, so `scripts/port_gate_check.py sigdiff` sees an unchanged signature). This is the landing of the `deferred` verdict of task port-profinitecohomology-l01-7-1.",
+   "evidence": "full `lake build` green (3548 jobs, .lake/worker-build.log: `Build completed successfully`); seamcheck of CFT.Foundations.{Shapiro,ShapiroGlue,ShapiroUnitBridge} with the tags in place (.lake/seams2.json) reports zero declared `ours` seams and no hidden `ours` seam outside dashboard/seam-baseline.json; `sh_zero` and `shPhi_naturality` no longer have any CFT definition in their `needs`, so their annotations were deleted (rule 6)."
+  }
+ ],
+ "reason": "Transparent wrapper: the one-term functor image `(resFunctor H.subtype).mapProjectiveResolution (barResolution k G)`. Tagged: consumers no longer need it to unfold at default transparency.",
+ "task": "port-profinitecohomology-l01-7-1-1",
+ "date": "2026-09-30"
+}

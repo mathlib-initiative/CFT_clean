@@ -72,9 +72,6 @@ variable {G : Type} [Group G]
 instance qmodzRep_isTrivial : (qmodzRep G).ρ.IsTrivial :=
   inferInstanceAs (Rep.trivial ℤ G (AddCircle (1 : ℚ))).ρ.IsTrivial
 
--- BUMP: `qmodzRep G` (a `def`) vs `(Rep.trivialFunctor ℤ G).obj (ModuleCat.of ℤ (AddCircle 1))`
--- is a `default`-only defeq baked into the `toFun`/`invFun` fields (BUMP.md A.1, translation 5).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Frobenius reciprocity for the trivial coefficient module** (additive form):
 a `G`-homomorphism `M ⟶ ℚ/ℤ` into the trivial module is exactly the data of a `ℤ`-linear
 map `M_G ⟶ ℚ/ℤ` out of the coinvariants. This is precisely the hom-set bijection of the
@@ -163,6 +160,7 @@ evaluated at `qmodzRep G = ℚ/ℤ`, so `charDualFunctor.obj (op M) = charDual M
 definitionally. This is the vehicle for dualizing the tensored standard
 resolution while turning a chain complex into a cochain complex. -/
 -- blueprint.tex profinite-cohom:homology-duality (the functor `Hom(-, ℚ/ℤ)`)
+@[implicit_reducible]
 noncomputable def charDualFunctor (G : Type) [Group G] : (Rep ℤ G)ᵒᵖ ⥤ Rep ℤ G :=
   MonoidalClosed.internalHom ⋙ (evaluation (Rep ℤ G) (Rep ℤ G)).obj (qmodzRep G)
 
@@ -179,6 +177,7 @@ instance : (charDualFunctor G).Additive := by
 `P• = Rep.standardComplex ℤ G` (`Pₙ = ℤ[Gⁿ⁺¹]`) and `- ⊗ A` is the monoidal
 tensor `tensorRight A` on `Rep ℤ G`. Its `n`-th term is `Pₙ ⊗ A`. -/
 -- blueprint.tex profinite-cohom:homology-duality (the complex `P•⊗A`)
+@[implicit_reducible]
 noncomputable def tensoredStandardComplex (A : Rep ℤ G) : ChainComplex (Rep ℤ G) ℕ :=
   ((MonoidalCategory.tensorRight A).mapHomologicalComplex (ComplexShape.down ℕ)).obj
     (Rep.standardComplex ℤ G)
@@ -194,6 +193,7 @@ yields a complex of shape `up ℕ`, so the result is a genuine `CochainComplex`.
 
 This is the `Y` field of the target `AcyclicResolution (charDual A)`. -/
 -- blueprint.tex profinite-cohom:homology-duality (the dualized cochain complex `Y`)
+@[implicit_reducible]
 noncomputable def dualTensoredComplex (A : Rep ℤ G) : CochainComplex (Rep ℤ G) ℕ :=
   ((charDualFunctor G).mapHomologicalComplex (ComplexShape.up ℕ)).obj
     (tensoredStandardComplex A).op
@@ -205,6 +205,7 @@ noncomputable def dualTensoredComplex (A : Rep ℤ G) : CochainComplex (Rep ℤ 
 unitor `k ⊗ A ≅ A`, where `ε : P₀ = ℤ[G¹] ⟶ k = 𝟙_` is the standard-resolution
 augmentation `Rep.standardComplex.ε`. -/
 -- blueprint.tex profinite-cohom:homology-duality (tensored augmentation `ε ⊗ A`)
+@[implicit_reducible]
 noncomputable def tensoredAug (A : Rep ℤ G) : (tensoredStandardComplex A).X 0 ⟶ A :=
   (Rep.standardComplex.ε ℤ G ▷ A) ≫ (λ_ A).hom
 
@@ -214,6 +215,7 @@ applying the contravariant character functor (`MonoidalClosed.pre`, evaluated at
 `ℚ/ℤ`). This is the `aug` field of the target `AcyclicResolution (charDual A)`,
 with `Y.X 0 = charDual (P₀ ⊗ A)`. -/
 -- blueprint.tex profinite-cohom:homology-duality (augmentation `A* ⟶ (P₀⊗A)*`)
+@[implicit_reducible]
 noncomputable def dualAug (A : Rep ℤ G) : charDual A ⟶ (dualTensoredComplex A).X 0 :=
   (MonoidalClosed.pre (tensoredAug A)).app (qmodzRep G)
 
@@ -249,7 +251,6 @@ theorem isZero_groupCohomology_of_isInduced {M : Rep.{0} ℤ G} (hM : IsInduced 
   exact (isZero_groupCohomology_ind_top B n).of_iso
     ((groupCohomology.functor ℤ G (n + 1)).mapIso e)
 
-set_option linter.unusedFintypeInType false in
 /-- **`Pₘ = ℤ[Gᵐ⁺¹]` is an induced `G`-module** (finite `G`): the `m`-th term of
 the standard resolution `Rep.standardComplex ℤ G` is the free module
 `ℤ[G] ⊗ ℤ[Gᵐ]`, which is `Ind_G(ℤ[Gᵐ])`. Concretely
@@ -271,7 +272,6 @@ theorem isInduced_standardComplex_X [Finite G] (m : ℕ) :
   exact hfree.of_iso
     (Rep.standardComplex.xIso ℤ G m ≪≫ Rep.diagonalSuccIsoFree ℤ G m)
 
-set_option linter.unusedFintypeInType false in
 /-- **`Pₘ ⊗ A` is induced** (finite `G`): the tensor product of the induced module
 `Pₘ = ℤ[Gᵐ⁺¹]` (`isInduced_standardComplex_X`) with any `G`-module `A` is induced
 (`CFT.Foundations.isInduced_ind_tensor`). -/
@@ -281,7 +281,6 @@ theorem isInduced_tensoredStandardComplex_X [Finite G] (A : Rep ℤ G) (m : ℕ)
   obtain ⟨B, ⟨e⟩⟩ := isInduced_standardComplex_X (G := G) m
   exact (isInduced_ind_tensor B A).of_iso (whiskerRightIso e A)
 
-set_option linter.unusedFintypeInType false in
 /-- **The character dual of an induced module is induced** (finite `G`):
 `charDual M = Hom(M, ℚ/ℤ)` of an induced `M ≅ Ind_G(B)` is induced, since `Hom`
 into anything out of an induced module is induced
@@ -293,7 +292,6 @@ theorem isInduced_charDual_of_isInduced [Finite G] {M : Rep.{0} ℤ G} (hM : IsI
   exact (isInduced_ihom_ind_left B (qmodzRep G)).of_iso
     ((charDualFunctor G).mapIso e.op).symm
 
-set_option linter.unusedFintypeInType false in
 /-- **Acyclicity of the dualized induced terms `(Pₘ ⊗ A)*`**
 (`profinite-cohom-1-5-3-1-1-3`): for a finite group `G` each term
 `Y.X m = (dualTensoredComplex A).X m = charDual (Pₘ ⊗ A)` is `G`-acyclic in every
@@ -360,6 +358,19 @@ theorem dualAug_comp (A : Rep ℤ G) :
     tensoredStandardComplex_d_comp_aug]
   simp only [CategoryTheory.Limits.op_zero, Functor.map_zero]
 
+/-- Precomposition with an epimorphism is a monomorphism of internal homs: in a monoidal closed
+category whose right tensor functors preserve epimorphisms, `(MonoidalClosed.pre g).app X` is mono
+for every epi `g`. After uncurrying (`uncurry_pre_app`) the two maps differ by `g ▷ _`, which is
+epi and cancels. -/
+theorem mono_pre_app_of_epi {C : Type*} [Category.{v} C] [MonoidalCategory C] [MonoidalClosed C]
+    [∀ Z : C, (MonoidalCategory.tensorRight Z).PreservesEpimorphisms]
+    {A B : C} (g : B ⟶ A) [Epi g] (X : C) : Mono ((MonoidalClosed.pre g).app X) := by
+  refine ⟨fun {Z} h₁ h₂ hh => MonoidalClosed.uncurry_injective ?_⟩
+  have hZ : Epi (g ▷ Z) := (MonoidalCategory.tensorRight Z).map_epi g
+  exact (cancel_epi (g ▷ Z)).1 ((MonoidalClosed.uncurry_pre_app (f := h₁) (g := g)).symm.trans
+    ((congrArg MonoidalClosed.uncurry hh).trans
+      (MonoidalClosed.uncurry_pre_app (f := h₂) (g := g))))
+
 /-- **The augmentation `A* → (P₀⊗A)*` is mono** (`profinite-cohom-1-5-3-1-1-2`):
 exactness of `0 → A*`. Since `P₀⊗A → A → 0` is (right) exact and `Hom(-,ℚ/ℤ)`
 is exact (`ℚ/ℤ` injective, `baer_addCircle`), the dual `A* → (P₀⊗A)*` is
@@ -384,24 +395,8 @@ theorem dualAug_mono (A : Rep ℤ G) : Mono (dualAug A) := by
   have htens : Epi (tensoredAug A) := by
     change Epi ((Rep.standardComplex.ε ℤ G ▷ A) ≫ (λ_ A).hom)
     exact epi_comp _ _
-  -- Now `dualAug A = (pre (tensoredAug A)).app (ℚ/ℤ)`. If `h₁ ≫ dualAug A = h₂ ≫ dualAug A`,
-  -- uncurrying (`uncurry_pre_app`) turns this into
-  --   `tensoredAug A ▷ _ ≫ uncurry h₁ = tensoredAug A ▷ _ ≫ uncurry h₂`.
-  -- Since `- ⊗ Z` preserves the epi `tensoredAug A`, we may cancel it and conclude
-  -- `uncurry h₁ = uncurry h₂`, hence `h₁ = h₂` (uncurry is injective).
-  refine ⟨fun {Z} h₁ h₂ hh => ?_⟩
-  apply MonoidalClosed.uncurry_injective
-  have hZ : Epi (tensoredAug A ▷ Z) := by
-    have h : Epi ((MonoidalCategory.tensorRight Z).map (tensoredAug A)) := inferInstance
-    exact h
-  -- BUMP (A.1): `charDual A` vs `(ihom A).obj (qmodzRep G)` no longer unifies inside the
-  -- `rw` motive; instantiate `uncurry_pre_app` explicitly and chain the equalities as terms.
-  have key : tensoredAug A ▷ Z ≫ MonoidalClosed.uncurry h₁
-      = tensoredAug A ▷ Z ≫ MonoidalClosed.uncurry h₂ :=
-    (MonoidalClosed.uncurry_pre_app (f := h₁) (g := tensoredAug A)).symm.trans
-      ((congrArg MonoidalClosed.uncurry hh).trans
-        (MonoidalClosed.uncurry_pre_app (f := h₂) (g := tensoredAug A)))
-  exact (cancel_epi (tensoredAug A ▷ Z)).1 key
+  -- `dualAug A = (pre (tensoredAug A)).app (ℚ/ℤ)`, and `pre` of an epi is mono.
+  exact mono_pre_app_of_epi (tensoredAug A) (qmodzRep G)
 
 /-!
 ### Shared helpers for the exactness fields
@@ -429,6 +424,7 @@ opposite of `tensoredAugShortComplex A`.
 dual is the exactness datum at `Y⁰`. Its middle vanishing composite is
 `tensoredStandardComplex_d_comp_aug`. -/
 -- blueprint.tex profinite-cohom:homology-duality (source complex (P₁⊗A)→(P₀⊗A)→A)
+@[implicit_reducible]
 noncomputable def tensoredAugShortComplex (A : Rep ℤ G) : ShortComplex (Rep ℤ G) :=
   ShortComplex.mk ((tensoredStandardComplex A).d 1 0) (tensoredAug A)
     (tensoredStandardComplex_d_comp_aug A)
@@ -594,6 +590,13 @@ complex of `k`-modules, `standardComplex k G → k[0]` admits a contracting homo
 equivalence survives the additive functor `- ⊗ A.V` on `ModuleCat k`, so the
 tensored complex is exact at each positive degree on underlying modules, and the
 forgetful functor `forget₂ (Rep k G) (ModuleCat k)` reflects exactness. -/
+-- Length (~45 lines, a third of them comments): necessary — it chains four independent Mathlib
+-- facts (the `forget₂`/`tensorRight` naturality iso, `Functor.mapHomotopyEquiv` of the contracting
+-- homotopy, exactness of `single₀ ⊗ A` in positive degrees, reflection of exactness along the
+-- faithful `forget₂`). No construction here is wrong: the only local datum `η` is `Iso.refl`
+-- componentwise. The one reusable piece, "an additive functor preserves exactness of a complex
+-- homotopy-equivalent to a `single₀`", is not in Mathlib at this generality; with a single consumer
+-- it stays inline. The strategy is the blueprint's, not circular.
 -- blueprint.tex profinite-cohom:homology-rk (P•⊗A exact at m+1)
 theorem standardComplex_tensorRight_exactAt_succ (A : Rep k G) (m : ℕ) :
     (((MonoidalCategory.tensorRight A).mapHomologicalComplex (ComplexShape.down ℕ)).obj

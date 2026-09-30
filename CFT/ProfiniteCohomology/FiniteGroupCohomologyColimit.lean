@@ -97,6 +97,19 @@ def powTypeFunctor (ι : Type u) : Type u ⥤ Type u where
   map_id X := by ext g i; rfl
   map_comp f h := by ext g i; rfl
 
+/-- An element of `(powTypeFunctor ι).obj X` is an `ι`-indexed family in `X`. This is the
+unfolding point of `powTypeFunctor`: proofs read elements through it instead of unfolding the
+functor. -/
+def powTypeFunctorObjEquiv (ι X : Type u) : (powTypeFunctor ι).obj X ≃ (ι → X) :=
+  Equiv.refl _
+
+@[simp]
+theorem powTypeFunctor_map_apply {ι X Y : Type u} (f : X ⟶ Y) (g : (powTypeFunctor ι).obj X)
+    (i : ι) :
+    powTypeFunctorObjEquiv ι Y ((powTypeFunctor ι).map f g) i =
+      f (powTypeFunctorObjEquiv ι X g i) :=
+  rfl
+
 /-- **Finite-family combination of coequalizers.** In a filtered category `J`, if for each `i`
 in a finite type `ι` the pair `(a i, b i)` in `K.obj j` is coequalized by some map out of `j`,
 then a *single* map `f : j ⟶ k` coequalizes all of them simultaneously. This is the finiteness
@@ -149,31 +162,36 @@ theorem preservesColimitsOfShape_powTypeFunctor
   intro K
   constructor
   intro c hc
+  let e := powTypeFunctorObjEquiv ι
   refine ⟨Types.FilteredColimit.isColimitOf' _ _ ?_ ?_⟩
   · -- surjectivity: a finite tuple `x : ι → c.pt` lifts to a common stage `S`.
     intro x
-    have hlift : ∀ i, ∃ (j : J) (y : K.obj j), c.ι.app j y = x i :=
-      fun i => Types.jointly_surjective_of_isColimit hc (x i)
+    have hlift : ∀ i, ∃ (j : J) (y : K.obj j), c.ι.app j y = e c.pt x i :=
+      fun i => Types.jointly_surjective_of_isColimit hc (e c.pt x i)
     choose jj yy hyy using hlift
     obtain ⟨S, hS⟩ := IsFiltered.sup_objs_exists (Finset.image jj Finset.univ)
     let m : ∀ i, jj i ⟶ S := fun i =>
       (hS (Finset.mem_image_of_mem jj (Finset.mem_univ i))).some
-    refine ⟨S, fun i => K.map (m i) (yy i), ?_⟩
+    refine ⟨S, (e (K.obj S)).symm fun i => K.map (m i) (yy i), ?_⟩
+    apply (e c.pt).injective
     funext i
-    change x i = c.ι.app S (K.map (m i) (yy i))
-    rw [← hyy i]
-    exact (ConcreteCategory.congr_hom (c.w (m i)) (yy i)).symm
+    rw [Functor.mapCocone_ι_app, powTypeFunctor_map_apply, ← hyy i,
+      ← ConcreteCategory.congr_hom (c.w (m i)) (yy i), ConcreteCategory.comp_apply]
+    simp only [e, Equiv.apply_symm_apply]
   · -- injectivity: use `isColimit_eq_iff'` pointwise, then combine over finite `ι`.
     intro j x y hxy
-    have hpt : ∀ i, c.ι.app j (x i) = c.ι.app j (y i) := by
+    have hpt : ∀ i, c.ι.app j (e _ x i) = c.ι.app j (e _ y i) := by
       intro i
-      exact congr_fun hxy i
-    have hpt' : ∀ i, ∃ (k : J) (f : j ⟶ k), K.map f (x i) = K.map f (y i) := by
+      have := congr_fun (congrArg (e c.pt) hxy) i
+      rwa [Functor.mapCocone_ι_app, powTypeFunctor_map_apply, powTypeFunctor_map_apply] at this
+    have hpt' : ∀ i, ∃ (k : J) (f : j ⟶ k), K.map f (e _ x i) = K.map f (e _ y i) := by
       intro i
-      exact (Types.FilteredColimit.isColimit_eq_iff' hc (x i) (y i)).1 (hpt i)
-    obtain ⟨k, f, hf⟩ := exists_forall_map_eq x y hpt'
+      exact (Types.FilteredColimit.isColimit_eq_iff' hc (e _ x i) (e _ y i)).1 (hpt i)
+    obtain ⟨k, f, hf⟩ := exists_forall_map_eq (e _ x) (e _ y) hpt'
     refine ⟨k, f, ?_⟩
+    apply (e _).injective
     funext i
+    rw [Functor.comp_map, powTypeFunctor_map_apply, powTypeFunctor_map_apply]
     exact hf i
 
 /-- The module power functor lies over the type-level power functor along the forgetful functor:

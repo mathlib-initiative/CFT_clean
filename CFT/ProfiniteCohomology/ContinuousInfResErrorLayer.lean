@@ -59,6 +59,7 @@ valid because `V ≤ U`) — i.e. its precomposition with the inverse group iso.
 This is the full residual representation whose invariants are the value of
 `layerInfResRight`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) / foundations:conj (Prop. 1.18)
+@[implicit_reducible]
 noncomputable def errorLayerObj (V : LayerInfResIndexCat U) :
     Rep.{u, u, u} k (G ⧸ (U : Subgroup G)) :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -100,7 +101,6 @@ theorem errorLayerObj_ρ_apply (V : LayerInfResIndexCat U) (σ : G)
       (U : Subgroup G) h σ).symm
   rw [hsymm, CFT.Foundations.conjQuotientRepresentation_mk]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The abstract layer inflation `layerInfResRawInfl` **intertwines** the residual
 `G/U`-conjugation actions of `errorLayerObj`, i.e. it is a morphism of
 `G/U`-representations.  This is the change-of-group naturality
@@ -131,6 +131,7 @@ theorem errorLayer_isIntertwining {V V' : LayerInfResIndexCat U}
 `layerInfResRawInfl A U h n` promoted to a morphism of residual `G/U`-representations
 via `errorLayer_isIntertwining`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — error-term transition map
+@[implicit_reducible]
 noncomputable def errorLayerMap {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     errorLayerObj A U n V ⟶ errorLayerObj A U n V' :=

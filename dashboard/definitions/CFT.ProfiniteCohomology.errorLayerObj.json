@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.errorLayerObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed",
+   "evidence": "lake build CFT.ProfiniteCohomology.ContinuousInfResErrorLayer → green; seamcheck hidden `ours` 3 → 0 and the declared `errorLayer_isIntertwining` lost its flag (builds without it, needs only Mathlib constants)"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.of ((conjQuotientRepresentation …).comp (Noether iso).symm.toMonoidHom)` — `Rep.of` of a composite of known maps, a wrapper.",
+ "task": "port-profinitecohomology-l02-2",
+ "date": "2026-10-02"
+}

@@ -123,6 +123,11 @@ theorem deflationHomology_compatiblePair_naturality (n : ℕ) :
     intro x
     apply Subtype.ext
     -- LHS coe = φ.inv (N_{U₁} x); RHS coe = N_{U₂} (φ.inv x)
+    simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
+      LinearMap.coe_comp, Representation.IntertwiningMap.coe_toLinearMap, Function.comp_apply,
+      Rep.resMap_hom_toLinearMap]
+    -- read `fixedRepCompatIso`'s inverse through its carrier lemma, not by unfolding it
+    rw [fixedRepCompatIso_inv_apply_coe]
     change (φ.inv.hom (normEndo A (U₂.comap e.toMonoidHom) x) : B.V)
       = normEndo B U₂ (φ.inv.hom x)
     rw [normEndo_compat]

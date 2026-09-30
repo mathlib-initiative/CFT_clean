@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.qmodzRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed",
+   "evidence": "lake build CFT.ProfiniteCohomology.CharacterDual CFT.ProfiniteCohomology.HomologyDuality CFT.ProfiniteCohomology.HomologyDualityFunctor → green; seamcheck: `charDualFunctor_map_exact` no longer needs it; `repHomEquivCoinvariantsHom` builds without its flag"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.trivial ℤ G (AddCircle 1)` — a relabel of a Mathlib object, a wrapper. The tag also freed the `respectTransparency` flag on HomologyDuality's `repHomEquivCoinvariantsHom` (its BUMP comment named exactly this `def` vs `Rep.trivialFunctor` defeq).",
+ "task": "port-profinitecohomology-l02-2",
+ "date": "2026-10-02"
+}

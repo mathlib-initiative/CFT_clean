@@ -74,6 +74,7 @@ continuous cochains, forgotten) with `contCochainComplex M` (inhomogeneous
 continuous cochains); passing it through the degree-`m` homology functor gives
 `(forgottenContCohomologyFunctor m).obj M ≅ contCohomology M m`. -/
 -- blueprint.tex profinite-cohom:colim (homogeneous ↔ inhomogeneous continuous model)
+@[implicit_reducible]
 noncomputable def contCohomologyForgottenIso (M : Rep.{u} k G) (hM : IsDiscrete M) (m : ℕ) :
     (forgottenContCohomologyFunctor (k := k) (H := G) m).obj M ≅ contCohomology M m :=
   (homologyFunctorN (k := k) m).mapIso (homogInhomogCochainIso M hM)
@@ -92,6 +93,7 @@ The compatibility of the induced colimit map with the coefficient map
 coefficient maps `finiteLayerSystemNatTrans` with the chain-level coefficient
 map) is `tateProfiniteContCohomologyIso_naturality`. -/
 -- blueprint.tex profinite-cohom:colim (colimit description of positive Tate cohomology)
+@[implicit_reducible]
 noncomputable def tateProfiniteContCohomologyIso (M : Rep.{u} k G) (hM : IsDiscrete M)
     (n : ℤ) (hn : 1 ≤ n) :
     tateProfinite M n ≅ contCohomology M n.toNat :=
@@ -295,6 +297,7 @@ theorem tateProfiniteContCohomologyIso_naturality (M N : Rep.{u} k G)
 n.toNat).obj M`.** This is the spot iso consumed by the exactness transport: it
 lands on the object whose short complex is `mapShortComplex₂`. -/
 -- blueprint.tex profinite-cohom:tate-les / cf:tate-les-lc(ii)
+@[implicit_reducible]
 noncomputable def tateProfiniteForgottenContIso (M : Rep.{u} k G) (hM : IsDiscrete M)
     (n : ℤ) (hn : 1 ≤ n) :
     tateProfinite M n ≅ (forgottenContCohomologyFunctor (k := k) (H := G) n.toNat).obj M :=

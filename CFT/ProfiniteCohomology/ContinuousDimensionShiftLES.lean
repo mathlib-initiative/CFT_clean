@@ -184,8 +184,12 @@ open HomologicalComplex.HomologySequence
 Hʲ_cont(H, discreteModel X.X₁)` (with `j = i + 1`) of the long exact sequence
 associated to the short exact sequence `X : ShortComplex (Rep k H)`. In the
 blueprint notation with `0 → A → B → C → 0` (so `A = X.X₁`, `C = X.X₃`) this is
-`δ : Hⁱ_cont(H, C) → Hⁱ⁺¹_cont(H, A)`. -/
+`δ : Hⁱ_cont(H, C) → Hⁱ⁺¹_cont(H, A)`.
+
+`@[implicit_reducible]`: a transparent wrapper — the `ShortExact.δ` of
+`map_forgottenContCochainComplex_shortExact`. -/
 -- blueprint.tex foundations:les (connecting map δ)
+@[implicit_reducible]
 noncomputable def δ (hX₂ : IsDiscrete X.X₂) (i j : ℕ) (hij : i + 1 = j) :
     (forgottenContCohomologyFunctor i).obj X.X₃ ⟶
       (forgottenContCohomologyFunctor j).obj X.X₁ :=

@@ -30,11 +30,10 @@
  "CFT.Cup.DiagonalChainPlusMinusBoundary::upstream::phiPlusMinus_one_comp_dTensorOne_reindexDiag_termIso_inv_single": {
   "cause": "upstream",
   "needs": [
-   "finCongr",
    "HMul.hMul",
    "Quiver.Hom"
   ],
-  "note": "`finCongr` (Mathlib, a plain `def` over `Fin.cast`) must unfold to identify the `finCongr`-reindexed basis tuple with the `Fin.cast`-reindexed one produced by the `eqToHom`/`termIso` transports; no CFT definition in the load-bearing set. (Measured before the closing `rfl` was replaced by `simp only [eqToHom_refl, …, Fin.cast_cast, finCongr_apply, Function.comp_def]`.)",
+  "note": "After the closing `rfl` was replaced by `simp only [eqToHom_refl, Rep.hom_id, …, Fin.cast_cast, finCongr_apply, Function.comp_def]` (this task) the load-bearing set is Mathlib/core only (`HMul.hMul`, `Quiver.Hom`: the `single_r` rescaling and the `Rep` hom-type identification); no CFT definition. Measuring this module takes ~15 min (the minimiser re-checks a ~130-constant default unfold set leave-one-out).",
   "task": "port-cup-l09-1",
   "date": "2026-09-30"
  },

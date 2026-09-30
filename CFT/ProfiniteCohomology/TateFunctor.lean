@@ -130,7 +130,6 @@ theorem fixedRepMap_zero (A B : Rep k G) (U : Subgroup G) [U.Normal] :
   exact Functor.map_zero _ _ _
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient naturality of the third-isomorphism identification.** The
 coefficient Rep-isomorphism `infTransCoeffIso` (the identity on underlying
 vectors, `\label{foundations:inf}`) is natural in the coefficient module: the
@@ -423,7 +422,6 @@ theorem tateProfiniteMap_zero_all (A B : Rep k G) (i : ℤ) :
 -- `tateProfinite` and its `limit` unfolding block `simp only [eqToHom_trans_assoc, …]` at
 -- `implicit` transparency.
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Compatibility with the limit projections** (`i ≤ 0`): projecting the target
 to the layer `Ĥⁱ(G/U, B^U)` after applying the induced map equals applying the
 layer map after projecting the source. -/

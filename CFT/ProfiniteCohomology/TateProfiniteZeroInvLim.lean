@@ -303,14 +303,10 @@ theorem tateProfiniteTransition_zero_eq_quotientMap {V U : OpenNormalSubgroup G}
   set e := (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G)
     hVU).symm with he
   set φ := Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU with hφ
-  -- Unfold the degree-`0` transition to `deflationTateZero + third-iso transport`.
-  have hunfold : tateProfiniteTransition A hVU (0 : ℤ) (le_refl (0 : ℤ))
-      = deflationTateZero B P
-        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ 0).hom := by
-    rw [tateProfiniteTransition_eq, deflation_apply_zero]
-  -- Expand the two layer isos into `tateCohomologyZeroIso` + additive quotient transport.
-  rw [hunfold, deflationTateZero_eq, tateProfiniteLayerZeroIso, tateProfiniteLayerZeroIso,
-    Iso.trans_inv, Iso.trans_hom]
+  -- Unfold the degree-`0` transition to `deflationTateZero + third-iso transport`, and
+  -- expand the two layer isos into `tateCohomologyZeroIso` + additive quotient transport.
+  rw [tateProfiniteTransition_eq, deflation_apply_zero, deflationTateZero_eq,
+    tateProfiniteLayerZeroIso, tateProfiniteLayerZeroIso, Iso.trans_inv, Iso.trans_hom]
   -- Collapse the presentation isos: `zeroIso B .inv ≫ zeroIso B .hom = 𝟙` and the conj bridge.
   slice_lhs 2 3 => rw [Iso.inv_hom_id]
   rw [Category.id_comp]
@@ -548,7 +544,6 @@ noncomputable def tateProfinite_zero_addEquiv_invLim :
         ⟨invLimCone A, invLimIsLimit A⟩)).toLinearEquiv.toAddEquiv
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Compatibility of the deflation-limit leg with the inverse-limit model.**
 Under the concrete inverse-limit identification `tateProfinite_zero_addEquiv_invLim`,
 the degree-`0` projection leg `tateProfiniteπ A 0 le_rfl U` composed with the
@@ -579,9 +574,8 @@ theorem tateProfiniteπ_layerZeroIso_hom_apply (U : OpenNormalSubgroup G)
     have hpix : (tateProfiniteπ A 0 (le_refl 0) U) x
         = (CategoryTheory.Limits.limit.π (tateProfiniteDiagram A 0 (le_refl 0)) U)
             ((eqToHom (tateProfinite_of_nonpos A 0 (le_refl 0))) x) := by
-      rw [tateProfiniteπ, CategoryTheory.comp_apply]; rfl
+      rw [tateProfiniteπ, CategoryTheory.comp_apply]
     rw [hpix, ← hpi, CategoryTheory.comp_apply]
-    rfl
   -- Morphism identity: `app U ≫ layerIso.hom = ofHom (invLimEval)` (avoids the
   -- `A.ρ.invariants` vs `(invariantsFunctor).obj A` quotient diamond at the
   -- element level, which would surface if we unfolded `app U` on an element).
@@ -791,7 +785,6 @@ lemma genTransCoeff_norm_le {V U : OpenNormalSubgroup G}
   exact compatibleInvariantsMap_norm_le _ _ hx
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **General-`k` coefficient-level transition identity** (`ModuleCat k`).  The
 degree-`0` deflation transition `tateProfiniteTransition A hVU 0`, conjugated
 through the *untransported* presentation isos `tateCohomologyZeroIso`, is the
@@ -814,11 +807,7 @@ theorem tateProfiniteTransition_zero_eq_coeffMapGen {V U : OpenNormalSubgroup G}
   set e := (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G)
     hVU).symm with he
   set φ := Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU with hφ
-  have hunfold : tateProfiniteTransition A hVU (0 : ℤ) (le_refl (0 : ℤ))
-      = deflationTateZero B P
-        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ 0).hom := by
-    rw [tateProfiniteTransition_eq, deflation_apply_zero]
-  rw [hunfold, deflationTateZero_eq]
+  rw [tateProfiniteTransition_eq, deflation_apply_zero, deflationTateZero_eq]
   slice_lhs 1 2 => rw [Iso.inv_hom_id]
   rw [Category.id_comp]
   slice_lhs 2 4 => rw [tateCohomologyIsoOfCompatiblePair_zero_conj e φ]
@@ -846,7 +835,6 @@ theorem tateProfiniteLayerZeroIsoAddGen_inv_apply (V : OpenNormalSubgroup G)
           ((tateProfiniteLayerZeroQuotEquivGen A V).symm z) := rfl
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **General-`k` transition-map compatibility** (pointwise): under the additive
 per-layer isos `tateProfiniteLayerZeroIsoAddGen`, the degree-`0` deflation
 transition corresponds to the canonical quotient projection `A^G/B_V → A^G/B_U`.
@@ -1041,7 +1029,6 @@ noncomputable def tateProfinite_zero_addEquiv_invLimGen :
         (invLimConeGenIsLimit A)).addCommGroupIsoToAddEquiv
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **General-`k` compatibility of the deflation-limit leg with the inverse-limit
 model.**  Under `tateProfinite_zero_addEquiv_invLimGen`, the degree-`0` projection
 leg `tateProfiniteπ A 0 le_rfl U` composed with the per-layer identification

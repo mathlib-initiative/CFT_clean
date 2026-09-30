@@ -54,6 +54,7 @@ coefficient iso `φ : Rep.res e B ≅ A`, the underlying linear map of `φ.hom`
 sends `B^{H₂}` into `A^{H₁}` (it intertwines the two actions through `e`, so
 maps `H₂`-invariants to `H₁`-invariants). -/
 -- blueprint.tex foundations:conj (Prop. 1.18); foundations:tate-cor-res (Prop. 1.20)
+@[implicit_reducible]
 noncomputable def compatibleInvariantsMap (e : H₁ ≃* H₂) {A : Rep k H₁}
     {B : Rep k H₂} (φ : Rep.res e.toMonoidHom B ≅ A) :
     B.ρ.invariants →ₗ[k] A.ρ.invariants :=

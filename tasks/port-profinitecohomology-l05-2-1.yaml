@@ -44,3 +44,12 @@ notes: |
   `((Rep.resFunctor e.symm).obj …).V` and `simp only` does not fire; tagging the two Foundations
   defs `@[implicit_reducible]` (full rebuild) is the untried next step. Re-run seamcheck on those
   modules after any fix here.
+  2026-10-02, port-profinitecohomology-l06-2 (review round 2): CFT.Foundations.infTransCoeffIso,
+  infTransCoeffLinearEquiv and CFT.ProfiniteCohomology.compatibleInvariantsMap are now tagged
+  `@[implicit_reducible]` (verdicts `tagged` in dashboard/definitions/, replacing the earlier
+  `deferred` records): do not spend budget on them again; re-measure Tate /
+  TateDeltaDeflationNegOne, where they may have left the partial captures. The consumer markers in
+  TateFunctor / TateProfiniteZeroInvLim are gone; TateProfiniteZeroInvLim::
+  tateProfiniteTransition_zero_eq_coeffMapGen is now hidden and still not captured (default
+  re-check times out at 400000 heartbeats; its partial capture names no CFT constant).
+

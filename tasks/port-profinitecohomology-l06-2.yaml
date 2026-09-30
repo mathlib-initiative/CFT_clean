@@ -73,11 +73,23 @@ notes: |
   marker of RestrictionColimit.isColimitMap_layerResNatTrans_eq_res.
   api-lemma: tateProfiniteMap (unfolding lemmas via `tateProfiniteMap.eq_1`), deflation
   (`hunfold := rfl` ladders -> `rw [tateProfiniteTransition_eq, deflation_apply_zero]`).
-  Declared (annotated, cause construction): TateFunctor::infTransCoeffIso_hom_naturality,
+  Review round 2 (2026-10-02): tagged `@[implicit_reducible]` CFT.Foundations.infTransCoeffIso
+  (a `Rep.mkIso` of a known linear equiv), CFT.Foundations.infTransCoeffLinearEquiv (identity on
+  vectors, subtype repackaging) and CFT.ProfiniteCohomology.compatibleInvariantsMap (a
+  `codRestrict` of a composite of known maps); verdicts `tagged` (the earlier `deferred` records
+  were wrong: no fix had been verified). With those tags the markers came off
+  TateFunctor::{infTransCoeffIso_hom_naturality, tateProfiniteMap_comp_π} and
   TateProfiniteZeroInvLim::{layerZeroGen_compat_apply, tateProfiniteTransition_zero_eq_coeffMapGen,
-  tateProfiniteTransition_zero_eq_quotientMap}; residual defs infTransCoeffIso,
-  infTransCoeffLinearEquiv, compatibleInvariantsMap are `deferred` to the open
-  port-profinitecohomology-l05-2-1 (notes extended there).
+  tateProfiniteπ_layerZeroIso_hom_apply (two now-redundant `rfl`s removed),
+  tateProfiniteπ_layerZeroIsoGen_hom_apply}; all six are now hidden upstream-only seams (Mathlib
+  `Rep.quotientToInvariantsFunctor`, `eqToHom`, `LinearMap.codRestrict`, …), which need nothing.
+  The only declared seam left in the six modules is the port-source `.types` marker on
+  TateProfiniteZeroInvLim::tateProfiniteTransition_zero_eq_quotientMap (verified load-bearing:
+  `rw [Iso.trans_inv]` fails without it), annotated `cause: upstream` under the corrected key
+  `…::backward.isDefEq.respectTransparency.types=false::…` (Module ℤ quotient diamond; capture
+  partial, the default re-check times out). The `hunfold` ladders are now a direct
+  `rw [tateProfiniteTransition_eq, deflation_apply_zero, deflationTateZero_eq, …]`.
+  Filed port-profinitecohomology-l06-2-1 (dedupe tateProfiniteTransportGrp / …OfFinite).
   Statement-level edits: `omit [..] in` for unused section instances (removes unused hypotheses);
   `normFiltrationQuotientMap` gets `omit A in variable (A : Rep.{u} ℤ G) in` because its
   elaborated carrier universe was `max u_1 u_2` (checkUnivs warning) — same generality, one
@@ -96,8 +108,10 @@ notes: |
     variable: pinning the section variable broke every later declaration that needs `Rep.{0}`.
   - next time a proof unfolds a `dite` def through `simp only [f, hi]`, use `rw [f.eq_1]` first:
     `simp only [f]` delta-unfolds and the seam checker charges `f` (tateProfiniteMap_of_nonpos).
-  - watch for rfl-API lemmas stated on the plain carrier: after `ext x` on a `Rep.res`-morphism the
-    element is typed `((Rep.resFunctor φ).obj X).V`, and `simp only [foo_hom_apply_coe]` silently
-    does not fire (infTransCoeffIso_hom_hom_apply_coe) — budget that as a Foundations fix, not a
-    consumer rewrite.
-
+  - next time an rfl-API lemma does not fire on a `Rep.res` carrier (`((Rep.resFunctor φ).obj X).V`
+    after `ext x`), tag the upstream wrapper instead of rewriting consumers, and do not record
+    `deferred` because "the rebuild is expensive": the Foundations tag rebuilt the chain in ~70 s
+    (`lake build <consumer>`). `seamcheck --assume <defs>` is a cheap what-if, but it reports
+    `needs` from the untagged default run — confirm with a real tag + marker deletion.
+  - next time you tag a wrapper, delete every marker in the consumer modules and rebuild, not only
+    the ones that named it: here three upstream-only markers turned out removable as well.

@@ -407,9 +407,6 @@ def DefiningRelation : Prop :=
   ∀ (σ : G) (τ : H),
     A.ρ (s (mk' H σ)) (x (conjH s σ τ)) - x τ = A.ρ (τ : G) (y₀ (mk' H σ)) - y₀ (mk' H σ)
 
--- Transparent wrapper: a `Prop` abbreviation naming the displayed relation.
-attribute [implicit_reducible] DefiningRelation
-
 /-- Twisted-homomorphism identity, left `H`-translation:
 `y(τ σ) = x τ + τ · y σ` for `τ ∈ H`. This uses the defining relation. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — y(τσ) = xτ + τ·yσ
@@ -4077,10 +4074,6 @@ noncomputable def invSESaFunctor (H : Subgroup G) [H.Normal] :
             CategoryTheory.Functor.map_comp, ShortComplex.comp_τ₃]
       change image.map (invSESaArrow H (φ ≫ ψ)) = _
       rw [harr, image.map_comp, ShortComplex.comp_τ₃, invSESaHom_τ₃, invSESaHom_τ₃]
-
--- Transparent wrapper: a functor whose data are the known `invSESa`/`invSESaHom`
--- (the functor laws are proofs).
-attribute [implicit_reducible] invSESaFunctor
 
 @[simp] lemma invSESaFunctor_obj (H : Subgroup G) [H.Normal] (A : Rep k G) :
     (invSESaFunctor (k := k) H).obj A = invSESa A H := rfl

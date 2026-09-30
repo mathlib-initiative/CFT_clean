@@ -197,6 +197,7 @@
    "conjEndo_comm_shiftUp_\u03b4",
    "conjEndo_naturality",
    "conjInvariantsDimShiftEquiv_resToInvariantsHigher",
+   "definingRelation_smul",
    "exists_transgression_datum",
    "extendedCochain_coe_mem",
    "extendedCochain_mem_mul",
@@ -342,8 +343,11 @@
    "tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass"
   ],
   "CFT.Foundations.TateCorGroupIso": [
+   "resCoindYonedaIso_coindRelabelIso_relabelComponent",
    "restrictedCor_comp_tateComplexIsoOfCompatiblePair",
    "restrictedHomComplexRelabelIso_factor",
+   "restrictedHomComplexRelabelIso_hom_f_apply",
+   "tateCohomologyIsoOfCompatiblePair_bridge",
    "tateComplexCoindHomIso_relabel_compat",
    "tateCor_comp_tateCohomologyIsoOfCompatiblePair",
    "tateRes_comp_tateCohomologyIsoOfCompatiblePair",
@@ -378,6 +382,7 @@
    "tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology",
    "tateCohomologyIsoOfCompatiblePair_naturality",
    "tateCohomologyIsoOfCompatiblePair_trans",
+   "tateCohomologyIsoOfCompatiblePair_\u03b4_naturality",
    "tateComplexIsoOfCompatiblePair_naturality"
   ],
   "CFT.Foundations.TateNegHomology": [

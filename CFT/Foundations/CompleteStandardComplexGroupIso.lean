@@ -367,9 +367,6 @@ noncomputable def relabelCompleteStandardComplex (e : G₁ ≃* G₂) :
         (completeStandardComplex k G₂) ≅ completeStandardComplex k G₁ :=
   asIso (relabelCompleteStandardComplexHom e)
 
--- Transparent wrapper: `asIso` of the known chain map `relabelCompleteStandardComplexHom`.
-attribute [implicit_reducible] relabelCompleteStandardComplex
-
 @[simp] lemma relabelCompleteStandardComplex_hom_f_ofNat (e : G₁ ≃* G₂) (n : ℕ) :
     (relabelCompleteStandardComplex (k := k) e).hom.f n = (relabelStandardComplexHom e).f n := rfl
 

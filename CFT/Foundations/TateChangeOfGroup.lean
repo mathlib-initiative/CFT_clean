@@ -121,9 +121,6 @@ noncomputable def restrictedTateComplex (A : Rep k G) (H : Subgroup G) :
     CochainComplex (ModuleCat k) ℤ :=
   tateComplex (Rep.coind H.subtype (Rep.res H.subtype A))
 
--- Transparent wrapper: `tateComplex` applied to the known coinduced representation.
-attribute [implicit_reducible] restrictedTateComplex
-
 /-- The chain-level **restriction** `res^G_H : Hom_G(X_•(G), A) → Hom_H(X_•(G), A)`:
 a `G`-equivariant cochain on `X_•(G)` is in particular `H`-equivariant.
 

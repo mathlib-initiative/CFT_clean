@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l06-1
 title: "Port 2 ClassFormations module(s), import level 6, slab 4: LayerUniversalNorms, ThreadNormImage"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l04-1, port-classformations-l05-1, port-profinitecohomology-l05-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,21 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 6).
+  Session 1 (complete, GATE PASS): both modules ported.
+  - LayerUniversalNorms: retired `fixedRep A U` -> `Rep.quotientToInvariants A U` (map row; docstrings too).
+    `have … := rfl; rw [this]` coercion ladders in `layerUniversalNormsDivisibleBy` replaced by
+    `AddSubgroupClass.coe_zsmul`. `mem_layerUniversalNorms`: `simp [layerUniversalNorms, …]` was a hidden
+    `ours` seam (needs layerUniversalNorms); `rw [layerUniversalNorms, Submodule.mem_iInf]` is seam-free, so
+    no verdict file was needed. letI/haveI -> let/have (linter), long lines wrapped.
+    Remaining failing theorems (isClosed, invt, transition_le) need only Mathlib constants
+    (Subgroup.subtype, LinearMap.range, Set.range, Submodule.copy): convention/upstream, no action.
+  - ThreadNormImage: `omit [TotallyDisconnectedSpace G] in` on both theorems (unusedSectionVars);
+    sigdiff passes. No seams.
+  No tags, no declared seams, no erw, no long proofs, no map entries added.
+  Lessons:
+  - Next time, fix retired names first and rebuild before reading errors: here one `fixedRep` produced ~30
+    errors/warnings (including bogus "unused tactic" warnings) that all vanished with the map rename.
+  - Next time, for `((n • ⟨y, h⟩ : S) : M) = n • y` with `n : ℤ` on a submodule, use
+    `AddSubgroupClass.coe_zsmul`; `SetLike.val_smul` fails (no `SMulMemClass … ℤ …` instance).
+  - Watch for `simp [myDef, Submodule.mem_iInf]` in a def's own `mem_` lemma: seamcheck flags it as hidden
+    `ours`; `rw [myDef, Submodule.mem_iInf]` goes through the equation lemma and is seam-free.

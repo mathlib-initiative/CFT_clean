@@ -93,16 +93,10 @@ notes: |
   tateConj_tateShiftDownStep_naturality, tateConj_tateShiftUpStep_naturality, tateCor_comp_tateRes,
   tateRes_comp_tateδ.
 
-  Baseline shrunk by 14 theorems that no longer fail (measured, not guessed): InflationRestriction
-  conjInvariantsDimShiftEquiv_resToInvariantsHigher, definingRelation_smul, finite_ker_inflation,
-  infResComplexHigher_exact_one, invConnecting_epi, invMidComplex_exact, isIso_invSESa_δ,
-  kerInfShiftCompFunctor_map_comp_ι, kerInfShiftKerPcatFunctor_map_comp_ι,
-  kerInflationFunctor_map_comp_ι, transgressionSection_one; TateGroupIso relabelCochains_comp,
-  tateCohomologyIsoOfCompatiblePair_naturality, tateCohomologyIsoOfCompatiblePair_δ_naturality.
-  Not re-measured (so not shrunk) although the tags very likely cleared seams there too:
-  TateCorGroupIso, TateCorNaturality, TateResCorBridge, TateGroupIsoNegOne,
-  CompleteResolutionTateBridgeGroupIsoRelabel, CompleteStandardComplexRelabelIso,
-  ProfiniteCohomology.TateNegOneNaturality — a cheap follow-up for whoever next touches them.
+  RETRACTED CLAIM (round 2 said: "baseline shrunk by 14 theorems that no longer fail (measured, not
+  guessed)").  That measurement was wrong for 10 of the 14 entries and has been undone; see the
+  round-3 record at the end of these notes for the per-entry evidence.  Do not reuse the 14-entry
+  list.
 
   REVISION 2026-09-30 (merge race with port/cft, pre-merge validation failure).  The staged merge of
   this contribution failed `lake build` with
@@ -127,3 +121,70 @@ notes: |
   Re-verified after the merge: full `lake build` = `Build completed successfully (3552 jobs)`;
   `bash scripts/port-gate.sh` = GATE PASS (3 changed Lean files, rule 1 OK, rule 5 OK / statements
   preserved, seams: 69 theorems in 3 modules, hidden ours 0, declared ours 12).
+
+  2026-10-01 (port-foundations-tag-pass-1-1-2): the **TateGroupIso.lean half of this task is
+  already done** — do not redo it. That contribution converted the file-level
+  `attribute [local instance] Fintype.ofFinite` (line 43) into the named
+  `private noncomputable local instance instFintypeOfFiniteLocal` idiom and landed six
+  `attribute [implicit_reducible]` tags in the file: `resSymmResHom` and
+  `tateCohomologyIsoOfCompatiblePair` (the two of this task's table), plus `relabelTateIso`,
+  `tateComplexIsoOfCompatiblePair` (port-foundations-tag-pass-1), `relabelChains`,
+  `relabelCochains`, `relabelTate` and `relabelH0`. All eight verdict files in
+  `dashboard/definitions/` now read `tagged`; the module's `dashboard/seam-baseline.json` entry
+  was deleted because seamcheck finds 0 hidden `ours` and only one declared `ours` seam there
+  (`tateCohomologyIsoGroupCohomology_eq`, which needs `CFT.Foundations.tateCohomologyIsoGroupCohomology`
+  from CFT/Foundations/Tate.lean). So this task's remaining scope is
+  CompleteStandardComplexGroupIso.lean, InflationRestriction.lean and TateChangeOfGroup.lean
+  (4 tags) — rebase before starting, the TateGroupIso rows of the table are obsolete.
+
+  REVISION 3, 2026-10-01 (reviewer request_changes: the round-2 baseline shrink was not honest).
+  No Lean proof text changed; what changed is the ledger and the record.
+  1. `dashboard/seam-baseline.json`, CFT.Foundations.InflationRestriction: the 9 entries
+     conjInvariantsDimShiftEquiv_resToInvariantsHigher, infResComplexHigher_exact_one,
+     invConnecting_epi, invMidComplex_exact, isIso_invSESa_δ, kerInfShiftCompFunctor_map_comp_ι,
+     kerInfShiftKerPcatFunctor_map_comp_ι, kerInflationFunctor_map_comp_ι, transgressionSection_one
+     were RESTORED.  They are still live hidden `ours` seams.  The round-2 removal rested on
+     `declared: true` in .lake/seams.json, which came from the PRE-MERGE dashboard/tools/seamcheck.py
+     whose per-declaration body window ran to the next `theorem` keyword and therefore attributed the
+     FOLLOWING declaration's `set_option backward.isDefEq.respectTransparency false in` to the
+     theorem above it.  Re-checked with the classifier now in the tree (the corrected
+     `attached_block` version that the port/cft merge brought in):
+       python3 -c "import importlib.util,pathlib; s=importlib.util.spec_from_file_location('sc','dashboard/tools/seamcheck.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); mk,fc,_=m.source_markers(pathlib.Path('CFT/Foundations/InflationRestriction.lean')); ..."
+     gives file_core=False and marker_core=False for ALL NINE — no marker at all, i.e. hidden, not
+     declared.  And each still needs at least one untagged `CFT.*` definition per the same
+     .lake/seams.json `needs` (needs is computed from the proof term, so it is unaffected by the
+     classifier bug): invConnecting, invMidComplex, invSESa_δ, conjInvariantsDimShiftEquiv,
+     invariantsLinearEquivOfEquivariant, kerInfShiftCompFunctor, shiftUpFunctor,
+     kerInfShiftKerPcatFunctor, kerInflationFunctor, transgressionSection, infResComplexHigher —
+     none of which carries `@[implicit_reducible]` (`grep -n implicit_reducible
+     CFT/Foundations/InflationRestriction.lean`).  Removing a wrapper seam there (e.g. tagging
+     `kerInflationFunctor` or `transgressionSection` and re-measuring the module) is a separate
+     task's budget and was deliberately NOT attempted here.
+  2. The only baseline removal this contribution still claims is
+     CFT.Foundations.InflationRestriction :: finite_ker_inflation, and it is per-entry measured:
+     .lake/seams.json (post-tag run of this task) gives its `needs` as exactly
+     ['CFT.Foundations.shiftUpShortComplex'] among `CFT.*`, and that definition IS tagged in the
+     tree (`CFT/Foundations/DimensionShift.lean:666 attribute [implicit_reducible]
+     shiftUpShortComplex`), so the theorem is no longer an `ours` seam and its entry is dead.
+     (definingRelation_smul does not appear in the module's fail set at all — port/cft's tip had
+     already dropped that entry, so it is not part of this contribution's diff.)
+  3. CFT.Foundations.TateGroupIso: the round-2 claim that relabelCochains_comp,
+     tateCohomologyIsoOfCompatiblePair_naturality and _δ_naturality "no longer fail" is
+     WITHDRAWN for relabelCochains_comp — the gate artifact .lake/port-seams.json reports it
+     `declared: false` with `CFT.Foundations.relabelCochains` in `needs` (the nearby
+     `set_option … in` belongs to the next lemma, `tateCohomologyIsoGroupCohomology_eq`).  The whole
+     TateGroupIso module key was deleted from the baseline by port/cft
+     (port-foundations-tag-pass-1-1-2, which also tagged `relabelCochains`); this contribution now
+     matches port/cft byte for byte there and makes no claim of its own about that module.
+  4. Second merge race, same shape as the first: port/cft (port-foundations-tag-pass-1-1-2) landed
+     BOTH TateGroupIso tags of this task (`resSymmResHom`, `tateCohomologyIsoOfCompatiblePair`) plus
+     the module's rule-1 cleanup.  Merged port/cft again and resolved
+     CFT/Foundations/TateGroupIso.lean entirely in favour of port/cft (`git checkout --theirs`), so
+     the file is identical to port/cft's and carries exactly one tag per definition.  The two verdict
+     files keep both sides' `tried` history and now record the supersession.
+  What this contribution still lands, and nothing else: the two tags nobody else has —
+    `restrictedTateComplex`  (CFT/Foundations/TateChangeOfGroup.lean, after the definition)
+    `relabelCompleteStandardComplex` (CFT/Foundations/CompleteStandardComplexGroupIso.lean)
+  plus the 6 `deferred -> tagged` verdict updates, the single measured baseline removal of item 2,
+  and these notes.  Both remaining tags are transparent wrappers verified in round 1
+  (`tateComplex (Rep.coind …)` at a known object; `asIso (relabelCompleteStandardComplexHom e)`).

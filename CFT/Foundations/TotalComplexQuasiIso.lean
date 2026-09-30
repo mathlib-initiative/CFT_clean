@@ -62,6 +62,11 @@ noncomputable def column
   ((HomologicalComplex.eval C (ComplexShape.up ℕ) q).mapHomologicalComplex
     (ComplexShape.up ℕ)).obj D
 
+-- `column` is a transparent wrapper (a functor composite applied to `D`), so it is tagged
+-- `implicit_reducible`: proofs that need it to unfold are then seam-free
+-- (`dashboard/definitions/CFT.Foundations.TotalComplexQuasiIso.column.json`).
+attribute [implicit_reducible] column
+
 /-! **Column-acyclic assembly principle** (the fact `fixedPointsToTotal_quasiIso`
 and `cochainsToTotal_quasiIso` need but Mathlib does not provide).
 
@@ -216,11 +221,15 @@ def finShapeLE (N : ℕ) : ComplexShape (Fin (N + 1)) where
   next_eq h h' := Fin.ext (h.symm.trans h')
   prev_eq h h' := Fin.ext (by omega)
 
+attribute [implicit_reducible] finShapeLE
+
 /-- The embedding of `finShapeLE N` into `up ℕ` given by `Fin.val`; its image is
 the initial segment `{0, …, N} ⊆ ℕ`. -/
 def embLE (N : ℕ) : (finShapeLE N).Embedding (ComplexShape.up ℕ) :=
   ComplexShape.Embedding.mk' _ _ (Fin.val) Fin.val_injective
     (fun _ _ => Iff.rfl)
+
+attribute [implicit_reducible] embLE
 
 set_option backward.isDefEq.respectTransparency false in
 instance (N : ℕ) : (embLE N).IsRelIff := by
@@ -234,6 +243,8 @@ noncomputable def innerTruncFunctor (N : ℕ) :
     HomologicalComplex C (ComplexShape.up ℕ) ⥤ HomologicalComplex C (ComplexShape.up ℕ) :=
   (embLE N).stupidTruncFunctor C
 
+attribute [implicit_reducible] innerTruncFunctor
+
 instance (N : ℕ) : (innerTruncFunctor (C := C) N).PreservesZeroMorphisms where
   map_zero X Y := by
     change ((embLE N).extendFunctor C).map
@@ -246,6 +257,8 @@ noncomputable def truncLE
     (D : HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ)) (N : ℕ) :
     HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   ((innerTruncFunctor N).mapHomologicalComplex (ComplexShape.up ℕ)).obj D
+
+attribute [implicit_reducible] truncLE
 
 /-- Objectwise: `(truncLE D N).X p` is the inner stupid truncation of `D.X p`. -/
 lemma truncLE_X_eq
@@ -350,12 +363,16 @@ def augBicplxX : ℕ → CochainComplex C ℕ
   | 0 => E
   | (p + 1) => D.X p
 
+attribute [implicit_reducible] augBicplxX
+
 /-- Outer differentials of `augBicplx`: the edge chain map `E ⟶ D.X 0` in outer
 degree `0 → 1`, and `D.d p (p+1)` in outer degree `p+1 → p+2`. -/
 noncomputable def augBicplxd :
     (n : ℕ) → augBicplxX D E n ⟶ augBicplxX D E (n + 1)
   | 0 => edgeChainMap D E e φ hφ
   | (p + 1) => D.d p (p + 1)
+
+attribute [implicit_reducible] augBicplxd
 
 /-- The outer differentials of `augBicplx` compose to zero: in degree `0` from
 the edge-cocycle relation (`edgeChainMap ≫ D.d 0 1 = 0`, degreewise
@@ -390,6 +407,8 @@ noncomputable def augBicplx
     HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   CochainComplex.of (augBicplxX D E) (augBicplxd D E e φ hφ)
     (augBicplxd_comp D E e φ hφ augCol haug)
+
+attribute [implicit_reducible] augBicplx
 
 @[simp] lemma augBicplx_X (augCol haug) (n : ℕ) :
     (augBicplx D E e φ hφ augCol haug).X n = augBicplxX D E n := rfl
@@ -427,6 +446,8 @@ noncomputable def augColColumnX (q : ℕ) : ℕ → C
   | 0 => E.X q
   | (p + 1) => (column D q).X p
 
+attribute [implicit_reducible] augColColumnX
+
 /-- Differentials of the augmented column: the augmentation `augCol q` (through
 `singleObjXSelf`) in degree `0 ⟶ 1`, and the column differentials of `column D q`
 thereafter. -/
@@ -434,6 +455,8 @@ noncomputable def augColColumnd (q : ℕ) :
     (n : ℕ) → augColColumnX D E q n ⟶ augColColumnX D E q (n + 1)
   | 0 => (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 (E.X q)).inv ≫ (augCol q).f 0
   | (p + 1) => (column D q).d p (p + 1)
+
+attribute [implicit_reducible] augColColumnd
 
 omit [D.HasTotal (ComplexShape.up ℕ)] in
 /-- The augmented column differentials square to zero: from `augCol q` being a
@@ -456,6 +479,8 @@ augmentation `augCol q`). -/
 noncomputable def augColColumn (q : ℕ) : CochainComplex C ℕ :=
   CochainComplex.of (augColColumnX D E q) (augColColumnd D E augCol q)
     (augColColumnd_comp D E augCol q)
+
+attribute [implicit_reducible] augColColumn
 
 omit [D.HasTotal (ComplexShape.up ℕ)] in
 @[simp] lemma augColColumn_X (q : ℕ) (n : ℕ) :
@@ -689,6 +714,8 @@ noncomputable def truncLETotalXIso
     rw [HomologicalComplex₂.ι_totalDesc_assoc, Category.assoc,
       HomologicalComplex₂.ι_totalDesc, Iso.inv_hom_id_assoc, comp_id]
 
+attribute [implicit_reducible] truncLETotalXIso
+
 /-! ## Single-column bicomplex: total complex is a shift of the column
 
 This section handles the base case / quotient piece of the acyclic-assembly
@@ -713,6 +740,8 @@ Since `ComplexShape.up ℕ = ComplexShape.up' 1` definitionally, this is Mathlib
 noncomputable def shiftEmb (q₀ : ℕ) :
     ComplexShape.Embedding (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   ComplexShape.embeddingUp'Add 1 q₀
+
+attribute [implicit_reducible] shiftEmb
 
 @[simp] lemma shiftEmb_f (q₀ p : ℕ) : (shiftEmb q₀).f p = p + q₀ := by
   simp [shiftEmb]
@@ -792,6 +821,8 @@ noncomputable def singleColumnTotalHom
       rfl
     · -- vanishing summand: source object is zero
       exact (hS i₁ i₂ hq).eq_of_src _ _
+
+attribute [implicit_reducible] singleColumnTotalHom
 
 set_option backward.isDefEq.respectTransparency false in
 lemma isIso_singleColumnTotalHom_f
@@ -975,6 +1006,8 @@ noncomputable def innerTruncProj (N : ℕ) :
           have := i.2; omega)
       apply hz.eq_of_tgt
 
+attribute [implicit_reducible] innerTruncProj
+
 /-- **Inner-truncation projection of bicomplexes** `truncLE D (N+1) ⟶ truncLE D N`.
 In each outer degree `p` it is `innerTruncProjMap (D.X p) N`: identity on inner
 degrees `q ≤ N`, zero onto inner degree `N+1`.  Its kernel is the single-column
@@ -983,6 +1016,8 @@ noncomputable def truncLEProj
     (D : HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ)) (N : ℕ) :
     truncLE D (N + 1) ⟶ truncLE D N :=
   (NatTrans.mapHomologicalComplex (innerTruncProj N) (ComplexShape.up ℕ)).app D
+
+attribute [implicit_reducible] truncLEProj
 
 /-- **Single-column bicomplex `S`** at inner degree `q₀`: the bicomplex whose
 inner complex at each outer degree `p` is `column D q₀` placed in the single inner
@@ -994,6 +1029,8 @@ noncomputable def singleColumnKer
     HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   ((HomologicalComplex.single C (ComplexShape.up ℕ) q₀).mapHomologicalComplex
     (ComplexShape.up ℕ)).obj (column D q₀)
+
+attribute [implicit_reducible] singleColumnKer
 
 /-- `S = singleColumnKer D q₀` is concentrated in inner degree `q₀`: all
 bidegrees with `q ≠ q₀` are zero objects (so the single-column API applies). -/
@@ -1176,6 +1213,8 @@ noncomputable def truncStepBicplxSES
   ShortComplex.mk (singleColumnKerIncl D N) (truncLEProj D N)
     (singleColumnKerIncl_comp_truncLEProj D N)
 
+attribute [implicit_reducible] truncStepBicplxSES
+
 -- blueprint.tex foundations:acyclic-resolution (bidegree short complex of the truncation step)
 /-- **The truncation-step short complex in a single bidegree `(p, q)`**:
 `S^{p,q} → truncLE(N+1)^{p,q} → truncLE(N)^{p,q}`, i.e. the inner degree-`q`
@@ -1291,6 +1330,8 @@ noncomputable def truncStepTotalSES
   (truncStepBicplxSES D N).map
     (HomologicalComplex₂.totalFunctor C (ComplexShape.up ℕ) (ComplexShape.up ℕ)
       (ComplexShape.up ℕ))
+
+attribute [implicit_reducible] truncStepTotalSES
 
 -- blueprint.tex foundations:acyclic-resolution (truncation-step total SES in a fixed total degree)
 /-- **The truncation-step total SES evaluated in total degree `n`.**  Same maps
@@ -1645,6 +1686,8 @@ noncomputable def outerTrunc1 :
     HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   (augBicplx D E e φ hφ augCol haug).stupidTrunc (shiftEmb 1)
 
+attribute [implicit_reducible] outerTrunc1
+
 /-- In outer degree `0`, `outerTrunc1` is a zero object (no `i` has
 `(shiftEmb 1).f i = 0`, since `i + 1 ≥ 1`). -/
 lemma isZero_outerTrunc1_X_zero :
@@ -1713,6 +1756,8 @@ noncomputable def outerTruncBicplxSES :
   ShortComplex.mk (outerTrunc1Incl D E e φ hφ augCol haug)
     (outerProj D E e φ hφ augCol haug)
     (outerTrunc1Incl_comp_outerProj D E e φ hφ augCol haug)
+
+attribute [implicit_reducible] outerTruncBicplxSES
 
 -- blueprint.tex foundations:acyclic-resolution (bidegree SC of the outer truncation step)
 /-- **The outer truncation-step short complex in a single bidegree `(p, q)`**:
@@ -1817,6 +1862,8 @@ noncomputable def outerTruncStepTotalSES :
     (HomologicalComplex₂.totalFunctor C (ComplexShape.up ℕ) (ComplexShape.up ℕ)
       (ComplexShape.up ℕ))
 
+attribute [implicit_reducible] outerTruncStepTotalSES
+
 -- blueprint.tex foundations:acyclic-resolution
 -- (outer truncation-step total SES in a fixed total degree)
 /-- **The outer truncation-step total SES evaluated in total degree `n`.**  Same
@@ -1893,6 +1940,8 @@ noncomputable def singleOuter :
     HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   (HomologicalComplex.single (CochainComplex C ℕ) (ComplexShape.up ℕ) 0).obj E
 
+attribute [implicit_reducible] singleOuter
+
 -- blueprint.tex foundations:acyclic-resolution
 -- (right-term identification of the outer truncation SES: single outer column = E, no shift)
 set_option backward.isDefEq.respectTransparency false in
@@ -1957,6 +2006,8 @@ noncomputable def singleOuterTotalHom :
     · -- vanishing summand: source object is zero
       exact ((HomologicalComplex.eval C (ComplexShape.up ℕ) i₂).map_isZero
         (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℕ) 0 E i₁ h)).eq_of_src _ _
+
+attribute [implicit_reducible] singleOuterTotalHom
 
 set_option backward.isDefEq.respectTransparency false in
 lemma isIso_singleOuterTotalHom_f (n : ℕ) :
@@ -2151,6 +2202,8 @@ noncomputable def outerTrunc1TotalHom :
       subst h0
       exact ((HomologicalComplex.eval C (ComplexShape.up ℕ) i₂).map_isZero
         (isZero_outerTrunc1_X_zero D E e φ hφ augCol haug)).eq_of_src _ _
+
+attribute [implicit_reducible] outerTrunc1TotalHom
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Each component `(outerTrunc1TotalHom …).f n` is an isomorphism (mirror of

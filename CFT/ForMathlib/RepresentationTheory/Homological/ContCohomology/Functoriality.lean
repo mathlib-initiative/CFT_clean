@@ -86,8 +86,9 @@ variable (k G) in
 `continuousCohomology n X`, on a coefficient morphism `f : X ⟶ Y` the map
 `map (ContinuousMonoidHom.id G) f n`.  The continuous twin of `groupCohomology.functor`; it is
 the object-level replacement of the functor-level `continuousCohomology k G n` that Mathlib #41144
-dropped (`tasks/sources/CONTCOHOM_TOPREP.md` §2). -/
-@[simps]
+dropped (`tasks/sources/CONTCOHOM_TOPREP.md` §2). Tagged `implicit_reducible` (a `Functor.mk` of
+known maps, like Mathlib #42107/#42648): its `@[simps]` lemmas then typecheck at `.implicit`. -/
+@[simps, implicit_reducible]
 noncomputable def functor (n : ℕ) : TopRep.{v} k G ⥤ TopModuleCat.{v} k where
   obj X := continuousCohomology n X
   map f := map (ContinuousMonoidHom.id G) f n

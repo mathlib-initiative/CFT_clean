@@ -57,7 +57,9 @@ variable {G H L : Type u} [Group G] [Group H] [Group L]
 `resFunctor ψ ⋙ resFunctor φ = resFunctor (ψ.comp φ)`.  Both send `A` to the
 representation on `A.V` with action `A.ρ ∘ ψ ∘ φ`; `MonoidHom.comp` is
 definitionally associative, so the two functors coincide up to a componentwise
-identity isomorphism. -/
+identity isomorphism.  Tagged `implicit_reducible`: an iso relabel (`NatIso.ofComponents` of
+`Iso.refl`), so consumers may see through it at `.implicit`. -/
+@[implicit_reducible]
 noncomputable def resFunctorCompIso (φ : G →* H) (ψ : H →* L) :
     resFunctor.{u} (k := k) ψ ⋙ resFunctor.{u} (k := k) φ ≅ resFunctor.{u} (k := k) (ψ.comp φ) :=
   NatIso.ofComponents (fun _ => Iso.refl _)

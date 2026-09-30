@@ -71,8 +71,13 @@ variable {G : Type u} [Group G] [TopologicalSpace G]
 /-- The open normal subgroup `H ∩ U = U.subgroupOf H` of a subgroup `H ⊆ G`,
 for an open normal subgroup `U ⊴ G`. It is open because `H.subtype` is continuous
 and normal because `U` is. These intersections are cofinal among all open normal
-subgroups of `H` (`exists_subgroupOf_le`). -/
+subgroups of `H` (`exists_subgroupOf_le`).
+
+`@[implicit_reducible]`: a transparent wrapper — the `OpenNormalSubgroup` structure on
+`(U : Subgroup G).subgroupOf H`, the openness and normality fields being proofs; consumers read
+membership in `restrictionONS H U` as membership in `U.subgroupOf H` without a seam. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (the layers `H ∩ U`)
+@[implicit_reducible]
 def restrictionONS (H : Subgroup G) (U : OpenNormalSubgroup G) : OpenNormalSubgroup H where
   toSubgroup := (U : Subgroup G).subgroupOf H
   isOpen' := by
@@ -96,8 +101,12 @@ theorem restrictionONS_mono (H : Subgroup G) : Monotone (restrictionONS H) := by
 /-- The reindexing functor `(OpenNormalSubgroup G)ᵒᵖ ⥤ (OpenNormalSubgroup H)ᵒᵖ`
 sending an open normal `U ⊴ G` to `H ∩ U = U.subgroupOf H`. Pulling the H-side
 finite-layer system back along this cofinal functor produces the system indexed
-by `U ⊴ G` appearing in clause (b). -/
+by `U ⊴ G` appearing in clause (b).
+
+`@[implicit_reducible]`: a transparent wrapper — the opposite of the monotone-map functor of
+`restrictionONS_mono H`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (reindexing `U ↦ H∩U`)
+@[implicit_reducible]
 def restrictionIndexFunctor (H : Subgroup G) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ (OpenNormalSubgroup H)ᵒᵖ :=
   (restrictionONS_mono H).functor.op

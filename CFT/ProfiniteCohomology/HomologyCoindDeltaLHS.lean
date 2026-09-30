@@ -202,7 +202,11 @@ coefficients over `G` with the `K`-rep-generalized homology Shapiro iso `homolog
 The index `i` and its proof `hmn : i = -(n+1)` are carried explicitly so the composite splices
 against the connecting maps (whose target Tate degree `i+1` is only *provably* `-(n+1)`).
 
+`@[implicit_reducible]`: a transparent wrapper — the composite of the `hom`s of the two
+isomorphisms `tateNegIsoHomology` and `homologyCoindIsoM`.
+
 -- blueprint.tex foundations:shapiro (Prop 1.13) / foundations:tate-les (Thm. 1.12) -/
+@[implicit_reducible]
 noncomputable def homologyCoindLHS (M : Rep k ↥K) (i : ℤ) (n : ℕ)
     (hmn : i = -((n : ℤ) + 1)) [NeZero n] :
     (tateCohomologyFunctor i).obj (Rep.coind K.subtype M) ⟶ groupHomology M n :=

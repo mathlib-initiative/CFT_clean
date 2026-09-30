@@ -71,26 +71,66 @@ separate lemmas (and separate proof tasks):
 -- continuous-cochain functor on discrete modules over a compact group)
 -/
 
-open CategoryTheory CategoryTheory.Limits ContinuousCohomology
+open CategoryTheory CategoryTheory.Limits ContinuousCohomology TopRep
 
 namespace CFT.ProfiniteCohomology
 
-universe u
+universe u w
 
-/-- Every iterated continuous-induction functor `C(H, C(H, …, C(H, -)))`
-(`MultiInd.functor k H i`) is additive: it is a composite of the additive functor
-`I k H` (`= C(H, -)`) with the identity. Established by induction on `i` so it is
-available for a general degree, which is what lets the homogeneous-cochain functor
-preserve zero morphisms. -/
+section Layers
+
+variable (k : Type u) [CommRing k] [TopologicalSpace k]
+  (H : Type u) [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+
+/-- The degree-`i` layer `X ↦ resolutionX X i = C(H, C(H, …, C(H, X)))` of the continuous
+standard resolution, as a functor `TopRep k H ⥤ TopRep k H`: on morphisms it is Mathlib's
+`resolutionMap` along the identity of `H`. (Reshaped, `tasks/sources/CONTCOHOM_TOPREP.md` §2:
+`port-source`'s functor `MultiInd.functor k H i` is the object-level `TopRep.resolutionX X i`
+upstream; this packages it with its coefficient functoriality.)
+
+`@[implicit_reducible]`: a transparent wrapper — `Functor.mk` of `resolutionX` on objects and
+`resolutionMap (ContinuousMonoidHom.id H)` on morphisms, so consumers read
+`(resolutionXFunctor k H i).map f` as `resolutionMap _ f i` without a transparency seam. -/
+-- blueprint.tex foundations:les (the layers `C(H, …, C(H, -))` of the cochain complex)
+@[implicit_reducible]
+noncomputable def resolutionXFunctor (i : ℕ) : TopRep.{u} k H ⥤ TopRep.{u} k H where
+  obj X := resolutionX X i
+  map f := resolutionMap (ContinuousMonoidHom.id H) f i
+  map_id X := resolutionMap_id X i
+  map_comp f g := resolutionMap_comp (ContinuousMonoidHom.id H) (ContinuousMonoidHom.id H) f g i
+
+/-- The homogeneous continuous cochains `X ↦ homogeneousCochains X` as a functor
+`TopRep k H ⥤ CochainComplex (TopModuleCat k) ℕ`: on morphisms it is Mathlib's `cochainsMap`
+along the identity of `H`. (Reshaped, `tasks/sources/CONTCOHOM_TOPREP.md` §2: `port-source`'s
+functor `homogeneousCochains k H` is object-level upstream, `TopRep.homogeneousCochains X`;
+its coefficient functoriality is `cochainsMap (ContinuousMonoidHom.id H)`, as in the landed
+`FiniteGroupCohomology.homogInhomogCochainIso_naturality`.)
+
+`@[implicit_reducible]`: a transparent wrapper — `Functor.mk` of `homogeneousCochains` and
+`cochainsMap (ContinuousMonoidHom.id H)`, with the functor laws Mathlib's `cochainsMap_id` /
+`cochainsMap_comp`. -/
+-- blueprint.tex foundations:les (the complex `C^•_cont(H, -)`, functorial in the coefficient)
+@[implicit_reducible]
+noncomputable def homogeneousCochainsFunctor :
+    TopRep.{u} k H ⥤ CochainComplex (TopModuleCat.{u} k) ℕ where
+  obj X := homogeneousCochains X
+  map f := cochainsMap (ContinuousMonoidHom.id H) f
+  map_id X := cochainsMap_id X
+  map_comp f g := cochainsMap_comp (ContinuousMonoidHom.id H) (ContinuousMonoidHom.id H) f g
+
+/-- Every layer functor `resolutionXFunctor k H i` (`= C(H, C(H, …, C(H, -)))`, reshaping
+`port-source`'s `MultiInd.functor k H i`) is additive: `resolutionMap` is additive in the
+coefficient (`ContinuousCohomology.resolutionMap_add`). -/
 -- blueprint.tex foundations:les (the cochain functor is additive)
-instance multiIndFunctor_additive {k : Type u} [CommRing k] [TopologicalSpace k]
-    [DiscreteTopology k] {H : Type u} [Group H] [TopologicalSpace H]
-    [IsTopologicalGroup H] :
-    ∀ i, (MultiInd.functor k H i).Additive
-  | 0 => inferInstanceAs (𝟭 (Action (TopModuleCat k) H)).Additive
-  | (n + 1) =>
-      haveI := multiIndFunctor_additive (k := k) (H := H) n
-      inferInstanceAs (MultiInd.functor k H n ⋙ I k H).Additive
+instance multiIndFunctor_additive (i : ℕ) : (resolutionXFunctor k H i).Additive where
+  map_add {_ _ f g} := resolutionMap_add (ContinuousMonoidHom.id H) f g i
+
+/-- The homogeneous-cochain functor is additive: `cochainsMap` is additive in the coefficient
+(`ContinuousCohomology.cochainsMap_add`). -/
+instance homogeneousCochainsFunctor_additive : (homogeneousCochainsFunctor k H).Additive where
+  map_add {_ _ f g} := cochainsMap_add (ContinuousMonoidHom.id H) f g
+
+end Layers
 
 variable {k : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 variable {H : Type u} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
@@ -103,55 +143,39 @@ instance is needed to form the restriction functor appearing in
 noncomputable instance : Limits.HasZeroObject (TopModuleCat k) :=
   Limits.hasZeroObject_of_hasInitial_object
 
-/-- The functorialised complex `(MultiInd.complex k H).asFunctor` preserves zero
-morphisms: degreewise it is the additive functor `MultiInd.functor k H i`. -/
-instance asFunctor_preservesZeroMorphisms :
-    ((MultiInd.complex k H).asFunctor).PreservesZeroMorphisms where
-  map_zero X Y := by
-    apply HomologicalComplex.hom_ext
-    intro i
-    exact (MultiInd.functor k H i).map_zero X Y
-
 /-- The discrete-model functor preserves zero morphisms (its action on morphisms
 is the underlying `k`-linear map, and the zero map is underlain by the zero linear
 map). -/
 instance discreteModelFunctor_preservesZeroMorphisms :
     (discreteModelFunctor (k := k) (H := H)).PreservesZeroMorphisms where
   map_zero M N := by
-    apply Action.hom_ext
-    apply ConcreteCategory.ext
-    refine ContinuousLinearMap.ext fun a => ?_
-    rfl
+    ext a
+    exact discreteModelFunctor_map_hom_apply (0 : M ⟶ N) a
 
-/-- Mathlib's homogeneous-cochain functor preserves zero morphisms. Proved by
-peeling the three composed functors (`asFunctor`, `invariants.mapHomologicalComplex`,
-`restrictionFunctor`), each of which preserves zero morphisms; done via `map_zero`
-directly to avoid a fragile composite `PreservesZeroMorphisms` instance search
-across the `up ℕ` / `up' 1` complex-shape identification. -/
+/-- The homogeneous-cochain functor preserves zero morphisms (it is additive,
+`homogeneousCochainsFunctor_additive`). -/
 instance homogeneousCochains_preservesZeroMorphisms :
-    (homogeneousCochains k H).PreservesZeroMorphisms where
-  map_zero X Y := by
-    change ((ComplexShape.embeddingUp'Add (1 : ℕ) 1).restrictionFunctor (TopModuleCat k)).map
-      (((invariants k H).mapHomologicalComplex (ComplexShape.up ℕ)).map
-        ((MultiInd.complex k H).asFunctor.map (0 : X ⟶ Y))) = 0
-    rw [Functor.map_zero, Functor.map_zero]
-    exact ((ComplexShape.embeddingUp'Add (1 : ℕ) 1).restrictionFunctor
-      (TopModuleCat k)).map_zero _ _
+    (homogeneousCochainsFunctor k H).PreservesZeroMorphisms :=
+  inferInstance
 
 /-- The degree-`n` **forgotten continuous homogeneous cochain functor**
 `Rep k H ⥤ ModuleCat k`: view a representation as a discrete `H`-module
 (`discreteModelFunctor`), form its continuous homogeneous cochain complex
-(`homogeneousCochains k H`), forget the topology degreewise
-(`forgetCochainComplex k`), and evaluate at degree `n`. -/
+(`homogeneousCochainsFunctor k H`), forget the topology degreewise
+(`forgetCochainComplex k`), and evaluate at degree `n`.
+
+`@[implicit_reducible]`: a transparent wrapper — a composite of four functors. -/
 -- blueprint.tex foundations:les (the complex `C^•_cont(H, -)` on discrete modules)
+@[implicit_reducible]
 noncomputable def forgottenContCochainFunctor (n : ℕ) : Rep k H ⥤ ModuleCat k :=
-  discreteModelFunctor ⋙ homogeneousCochains k H ⋙ forgetCochainComplex k ⋙
+  discreteModelFunctor ⋙ homogeneousCochainsFunctor k H ⋙ forgetCochainComplex k ⋙
     HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℕ) n
 
 instance forgottenContCochainFunctor_preservesZeroMorphisms (n : ℕ) :
-    (forgottenContCochainFunctor (k := k) (H := H) n).PreservesZeroMorphisms := by
-  unfold forgottenContCochainFunctor
-  infer_instance
+    (forgottenContCochainFunctor (k := k) (H := H) n).PreservesZeroMorphisms :=
+  inferInstanceAs (discreteModelFunctor ⋙ homogeneousCochainsFunctor k H ⋙
+    forgetCochainComplex k ⋙
+      HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℕ) n).PreservesZeroMorphisms
 
 /-!
 ## Left-exactness of the continuous-cochain functor (kernel preservation)
@@ -219,17 +243,26 @@ instance contMapFunctor_preservesZeroMorphisms :
     apply ContinuousLinearMap.ext; intro f
     apply ContinuousMap.ext; intro h; rfl
 
-/-- The natural isomorphism `I k H ⋙ Action.forget ≅ Action.forget ⋙ contMapFunctor`.
+/-- The forgetful functor `TopRep k H ⥤ TopModuleCat k`, through Mathlib's equivalence
+`TopRep.TopRepEquivActionTop` with `Action (TopModuleCat k) H` followed by `Action.forget`.
+(Reshaping aid, `tasks/sources/CONTCOHOM_TOPREP.md` §2: `port-source` used `Action.forget`
+directly on its coefficient category `Action (TopModuleCat k) H`.) -/
+abbrev topRepForget : TopRep.{w} k H ⥤ TopModuleCat.{w} k :=
+  toActionTopModFunc ⋙ Action.forget (TopModuleCat k) H
+
+/-- The natural isomorphism `coind₁Functor k H ⋙ forget ≅ forget ⋙ contMapFunctor`.
 Both composites send `X` to `C(H, X.V)` and a morphism to post-composition, so the
 components are identities. Presenting the composite the second way lets us reduce
-kernel-preservation of `I k H ⋙ Action.forget` to kernel-preservation of `contMapFunctor`
-on `TopModuleCat k` via `Action.forget` (which creates limits). -/
+kernel-preservation of `coind₁Functor k H ⋙ forget` to kernel-preservation of
+`contMapFunctor` on `TopModuleCat k` via the forgetful functor (which creates limits).
+(Reshaped: `I k H ⋙ Action.forget` at `port-source`.) -/
 -- blueprint.tex foundations:les
 noncomputable def IForgetIsoForgetContMap :
-    I k H ⋙ Action.forget (TopModuleCat k) H ≅
-      Action.forget (TopModuleCat k) H ⋙ contMapFunctor (k := k) (H := H) :=
+    coind₁Functor k H ⋙ topRepForget (k := k) (H := H) ≅
+      topRepForget (k := k) (H := H) ⋙ contMapFunctor (k := k) (H := H) :=
   NatIso.ofComponents (fun _ => Iso.refl _) (by intro X Y phi; rfl)
 
+omit [DiscreteTopology k] in
 /-- **The postcomposition functor `C(H,-)` preserves kernels on `TopModuleCat k`.** This
 is the genuinely topological base fact. The kernel of `g` is the module kernel with the
 subspace topology; its inclusion is a topological embedding, so post-composition
@@ -322,219 +355,206 @@ theorem contMapFunctor_preservesKernel {M N : TopModuleCat k} (g : M ⟶ N) :
       DFunLike.congr_fun (congrArg TopModuleCat.Hom.hom hm) p
     exact congrFun (congrArg (fun φ : C(H, M) => (φ : H → M)) e1) h
 
+omit [DiscreteTopology k] in
 /-- **The underlying-object continuous-function functor preserves kernels.** After
-forgetting the `H`-action, the functor `I k H ⋙ Action.forget = C(H, -)` on
+forgetting the `H`-action, the functor `coind₁Functor k H ⋙ forget = C(H, -)` on
 `TopModuleCat k` sends the kernel of `f` to the kernel of `C(H, f)`. This reduces, via the
-natural isomorphism `IForgetIsoForgetContMap` and the fact that `Action.forget` preserves
-limits, to `contMapFunctor_preservesKernel`. -/
+natural isomorphism `IForgetIsoForgetContMap` and the fact that the forgetful functor
+preserves limits, to `contMapFunctor_preservesKernel`. -/
 -- blueprint.tex foundations:les (the continuous-cochain layer preserves kernels)
-theorem I_forget_preservesKernel {X Y : Action (TopModuleCat k) H} (f : X ⟶ Y) :
+theorem I_forget_preservesKernel {X Y : TopRep.{u} k H} (f : X ⟶ Y) :
     PreservesLimit (parallelPair f 0)
-      (I k H ⋙ Action.forget (TopModuleCat k) H) := by
-  haveI hforget : PreservesLimit (parallelPair f 0) (Action.forget (TopModuleCat k) H) :=
-    inferInstance
-  haveI hcore : PreservesLimit
-      (parallelPair ((Action.forget (TopModuleCat k) H).map f) 0)
+      (coind₁Functor k H ⋙ topRepForget (k := k) (H := H)) := by
+  have hcore : PreservesLimit
+      (parallelPair ((topRepForget (k := k) (H := H)).map f) 0)
       (contMapFunctor (k := k) (H := H)) := contMapFunctor_preservesKernel _
-  let e : parallelPair ((Action.forget (TopModuleCat k) H).map f) 0 ≅
-      parallelPair f 0 ⋙ Action.forget (TopModuleCat k) H :=
+  let e : parallelPair ((topRepForget (k := k) (H := H)).map f) 0 ≅
+      parallelPair f 0 ⋙ topRepForget (k := k) (H := H) :=
     parallelPair.ext (Iso.refl _) (Iso.refl _)
-  haveI hJ : PreservesLimit (parallelPair f 0 ⋙ Action.forget (TopModuleCat k) H)
+  have hJ : PreservesLimit (parallelPair f 0 ⋙ topRepForget (k := k) (H := H))
       (contMapFunctor (k := k) (H := H)) :=
     preservesLimit_of_iso_diagram _ e
   exact preservesLimit_of_natIso _ (IForgetIsoForgetContMap (k := k) (H := H)).symm
 
-/-- `I k H` preserves the kernel of any morphism. Limits in
-`Action (TopModuleCat k) H` are reflected from the underlying `TopModuleCat k`
-(`Action.preservesLimit_of_preserves`), so this follows from
-`I_forget_preservesKernel`. -/
+omit [DiscreteTopology k] in
+/-- `coind₁Functor k H` preserves the kernel of any morphism. Limits in `TopRep k H` are
+reflected along the equivalence `toActionTopModFunc` and, in `Action (TopModuleCat k) H`,
+from the underlying `TopModuleCat k` (`Action.preservesLimit_of_preserves`), so this follows
+from `I_forget_preservesKernel`. (Reshaped: `I k H` at `port-source`.) -/
 -- blueprint.tex foundations:les
-theorem I_preservesKernel {X Y : Action (TopModuleCat k) H} (f : X ⟶ Y) :
-    PreservesLimit (parallelPair f 0) (I k H) :=
-  Action.preservesLimit_of_preserves (I k H) _ (I_forget_preservesKernel f)
+theorem I_preservesKernel {X Y : TopRep.{u} k H} (f : X ⟶ Y) :
+    PreservesLimit (parallelPair f 0) (coind₁Functor k H) := by
+  have : PreservesLimit (parallelPair f 0) (coind₁Functor k H ⋙ toActionTopModFunc) :=
+    Action.preservesLimit_of_preserves _ _ (I_forget_preservesKernel f)
+  exact preservesLimit_of_reflects_of_preserves _ toActionTopModFunc
 
-/-- `Action (TopModuleCat k) H` has binary biproducts: it is preadditive and has
-binary products (limits are created from `TopModuleCat k`). -/
-noncomputable instance : HasBinaryBiproducts (Action (TopModuleCat k) H) :=
+/-- `TopRep k H` has all limits, transported along the equivalence `toActionTopModFunc` with
+`Action (TopModuleCat k) H`. -/
+instance : HasLimits (TopRep.{u} k H) :=
+  Adjunction.has_limits_of_equivalence toActionTopModFunc
+
+/-- `TopRep k H` has all colimits, transported along the equivalence `toActionTopModFunc` with
+`Action (TopModuleCat k) H`. -/
+instance : HasColimits (TopRep.{u} k H) :=
+  Adjunction.has_colimits_of_equivalence toActionTopModFunc
+
+/-- `TopRep k H` has binary biproducts: it is preadditive and has
+binary products. (Reshaped: `Action (TopModuleCat k) H` at `port-source`.) -/
+noncomputable instance : HasBinaryBiproducts (TopRep.{u} k H) :=
   HasBinaryBiproducts.of_hasBinaryProducts
 
-/-- `Action (TopModuleCat k) H` has a zero object: it has an initial object
-(colimits are created from `TopModuleCat k`) in a preadditive category. -/
-noncomputable instance : HasZeroObject (Action (TopModuleCat k) H) :=
+/-- `TopRep k H` has a zero object: it has an initial object in a preadditive category.
+(Reshaped: `Action (TopModuleCat k) H` at `port-source`.) -/
+noncomputable instance : HasZeroObject (TopRep.{u} k H) :=
   Limits.hasZeroObject_of_hasInitial_object
 
 instance I_preservesFiniteLimits :
-    PreservesFiniteLimits (I k H) := by
-  haveI hker : ∀ {X Y : Action (TopModuleCat k) H} (f : X ⟶ Y),
-      PreservesLimit (parallelPair f 0) (I k H) := fun {X Y} f => I_preservesKernel f
+    PreservesFiniteLimits (coind₁Functor k H : TopRep.{u} k H ⥤ TopRep.{u} k H) := by
+  have hker : ∀ {X Y : TopRep.{u} k H} (f : X ⟶ Y),
+      PreservesLimit (parallelPair f 0) (coind₁Functor k H) := fun {X Y} f => I_preservesKernel f
   apply Functor.preservesFiniteLimits_of_preservesKernels
 
-/-- The trivial-action functor `TopModuleCat k ⥤ Action (TopModuleCat k) H`,
-sending a topological module to itself equipped with the trivial `H`-action. It is
-left adjoint to `invariants k H` (`invariantsAdjunction`). -/
--- blueprint.tex foundations:les (trivial-action functor, left adjoint to invariants)
-def trivialActionFunctor : TopModuleCat k ⥤ Action (TopModuleCat k) H where
-  obj M := Action.trivial H M
-  map f := { hom := f
-             comm := fun g => by
-               show (1 : H →* End _) g ≫ f = f ≫ (1 : H →* End _) g
-               simp only [MonoidHom.one_apply, End.one_def, Category.id_comp,
-                 Category.comp_id] }
+/-- The trivial-action functor `TopModuleCat k ⥤ TopRep k H`, sending a topological module to
+itself equipped with the trivial `H`-action. It is left adjoint to `invariantsFunctor k H`
+(`invariantsAdjunction`). (Reshaped: codomain `Action (TopModuleCat k) H` at `port-source`.)
 
-/-- **`invariants k H` is right adjoint to the trivial-action functor.** An
+`@[implicit_reducible]`: a transparent wrapper — `Functor.mk` of `TopRep.of` of
+`ContRepresentation.trivial` and of the identity-carrier `TopRep.ofHom`. -/
+-- blueprint.tex foundations:les (trivial-action functor, left adjoint to invariants)
+@[implicit_reducible]
+def trivialActionFunctor : TopModuleCat.{u} k ⥤ TopRep.{u} k H where
+  obj M := TopRep.of (ContRepresentation.trivial k H M)
+  map f := TopRep.ofHom ⟨f.hom, fun _ => rfl⟩
+
+/-- **`invariantsFunctor k H` is right adjoint to the trivial-action functor.** An
 equivariant continuous-linear map out of a trivially-acted module `X` into `Y` is
 exactly a continuous-linear map from `X` into the invariant submodule `Yᴴ`: the
 unit lands in the invariants because the source has trivial action, and the counit
 is the inclusion of the invariant submodule. -/
 -- blueprint.tex foundations:les (invariants is a right adjoint, hence left exact)
 noncomputable def invariantsAdjunction :
-    trivialActionFunctor (k := k) (H := H) ⊣ invariants k H :=
+    trivialActionFunctor (k := k) (H := H) ⊣ invariantsFunctor k H :=
   Adjunction.mkOfHomEquiv
     { homEquiv := fun X Y =>
-        { toFun := fun φ => (ConcreteCategory.ofHom
-            (φ.hom.hom.codRestrict
-              ({ carrier := { x | ∀ g : H, (Y.ρ g).hom x = x }
-                 add_mem' := fun hx hy g => by simp [hx g, hy g]
-                 zero_mem' := by simp
-                 smul_mem' := fun r x hx g => by simp [hx g] } : Submodule k Y.V)
-              (fun x g => by
-                have h := congr(ConcreteCategory.hom $(φ.comm g) x)
-                simp only [MonoidHom.one_apply,
-                  Category.id_comp, TopModuleCat.hom_comp,
-                  ContinuousLinearMap.coe_comp, Function.comp_apply] at h
-                exact h.symm)) : X ⟶ (invariants k H).obj Y)
-          invFun := fun ψ =>
-            { hom := ConcreteCategory.ofHom ((Submodule.subtypeL _).comp ψ.hom)
-              comm := fun g => by
-                ext x
-                exact ((ψ.hom x).2 g).symm }
-          left_inv := fun φ => by
-            apply Action.hom_ext
-            ext x
-            rfl
-          right_inv := fun ψ => by
-            ext x
-            rfl } }
+        { toFun := fun φ => TopModuleCat.ofHom
+            (φ.hom.toContinuousLinearMap.codRestrict Y.ρ.invariants
+              (fun x g => (TopRep.hom_comm_apply φ g x).symm))
+          invFun := fun ψ => TopRep.ofHom
+            ⟨(Submodule.subtypeL _).comp ψ.hom, fun g => by
+              ext x
+              exact ((ψ.hom x).2 g).symm⟩
+          left_inv := fun φ => rfl
+          right_inv := fun ψ => rfl } }
 
-/-- **The `H`-invariants functor preserves finite limits.** `invariants k H` is a
+/-- **The `H`-invariants functor preserves finite limits.** `invariantsFunctor k H` is a
 left-exact submodule functor `A ↦ A^H`; it preserves kernels and finite products.
-This holds because `invariants k H` is a right adjoint (`invariantsAdjunction`),
+This holds because `invariantsFunctor k H` is a right adjoint (`invariantsAdjunction`),
 and right adjoints preserve all limits. -/
 -- blueprint.tex foundations:les (taking `H`-invariants is left exact)
 noncomputable instance invariants_isRightAdjoint :
-    (invariants k H).IsRightAdjoint :=
+    (invariantsFunctor k H : TopRep.{u} k H ⥤ TopModuleCat.{u} k).IsRightAdjoint :=
   invariantsAdjunction.isRightAdjoint
 
 instance invariants_preservesFiniteLimits :
-    PreservesFiniteLimits (invariants k H) :=
+    PreservesFiniteLimits (invariantsFunctor k H : TopRep.{u} k H ⥤ TopModuleCat.{u} k) :=
   ⟨fun _ _ _ => inferInstance⟩
 
 /-- **The discrete-model functor preserves finite limits.** A finite limit
 (kernel/product) of discrete models is again discrete (a subspace/product of
-discrete spaces is discrete), so `discreteModelFunctor` preserves finite limits.
-This base fact is deferred to a follow-up task. -/
+discrete spaces is discrete), so `discreteModelFunctor` preserves finite limits. -/
 -- blueprint.tex foundations:les (viewing a representation as a discrete module is left exact)
 instance discreteModelFunctor_preservesFiniteLimits :
-    PreservesFiniteLimits (discreteModelFunctor (k := k) (H := H)) := by
+    PreservesFiniteLimits (discreteModelFunctor : Rep.{w} k H ⥤ TopRep.{w} k H) := by
   refine ⟨fun J _ _ => ?_⟩
-  apply Action.preservesLimitsOfShape_of_preserves
-  refine ⟨fun {K} => ?_⟩
-  refine preservesLimit_of_preserves_limit_cone (limit.isLimit K) ?_
-  set c := limit.cone K with hcdef
-  set F := discreteModelFunctor (k := k) (H := H) ⋙ Action.forget (TopModuleCat k) H with hFdef
-  -- The composite `F ⋙ forget₂` is definitionally the underlying-module functor
-  -- `forget₂ (Rep k H) (ModuleCat k)`, which preserves finite limits; so the cone
-  -- obtained by forgetting the topology is a limit in `ModuleCat k`.
-  have hlim : IsLimit ((forget₂ (TopModuleCat k) (ModuleCat k)).mapCone (F.mapCone c)) :=
-    isLimitOfPreserves (forget₂ (Rep k H) (ModuleCat k)) (limit.isLimit K)
-  -- The induced topology on the limit is discrete (finite limit of discrete models):
-  -- the canonical map into the finite product of the (discrete) diagram objects is an
-  -- embedding (jointly injective, and the topology is by definition the initial one),
-  -- and a finite product of discrete spaces is discrete.
-  haveI hdisc : DiscreteTopology (TopModuleCat.ofCone
-      ((forget₂ (TopModuleCat k) (ModuleCat k)).mapCone (F.mapCone c))).pt := by
-    set d := (forget₂ (TopModuleCat k) (ModuleCat k)).mapCone (F.mapCone c) with hd
-    haveI : Finite J := inferInstance
-    haveI hfac : ∀ j, DiscreteTopology ((K ⋙ F).obj j : Type _) := fun j => ⟨rfl⟩
-    let p : ((TopModuleCat.ofCone d).pt : Type _) → ((j : J) → ((K ⋙ F).obj j : Type _)) :=
-      fun x j => d.π.app j x
-    have hinj : Function.Injective p :=
-      Concrete.to_product_injective_of_isLimit _ hlim
-    have hind : Topology.IsInducing p := by
-      rw [Topology.isInducing_iff]
-      simp only [p, Pi.topologicalSpace, induced_iInf, induced_compose, Function.comp_def]
+  have : PreservesLimitsOfShape J
+      ((discreteModelFunctor : Rep.{w} k H ⥤ TopRep.{w} k H) ⋙ toActionTopModFunc) := by
+    apply Action.preservesLimitsOfShape_of_preserves
+    refine ⟨fun {K} => ?_⟩
+    refine preservesLimit_of_preserves_limit_cone (limit.isLimit K) ?_
+    set c := limit.cone K with hcdef
+    set F := (discreteModelFunctor : Rep.{w} k H ⥤ TopRep.{w} k H) ⋙
+      topRepForget (k := k) (H := H) with hFdef
+    -- The composite `F ⋙ forget₂` is definitionally the underlying-module functor
+    -- `forget₂ (Rep k H) (ModuleCat k)`, which preserves finite limits; so the cone
+    -- obtained by forgetting the topology is a limit in `ModuleCat k`.
+    have hlim : IsLimit ((forget₂ (TopModuleCat k) (ModuleCat k)).mapCone (F.mapCone c)) :=
+      isLimitOfPreserves (forget₂ (Rep k H) (ModuleCat k)) (limit.isLimit K)
+    -- The induced topology on the limit is discrete (finite limit of discrete models):
+    -- the canonical map into the finite product of the (discrete) diagram objects is an
+    -- embedding (jointly injective, and the topology is by definition the initial one),
+    -- and a finite product of discrete spaces is discrete.
+    have hdisc : DiscreteTopology (TopModuleCat.ofCone
+        ((forget₂ (TopModuleCat k) (ModuleCat k)).mapCone (F.mapCone c))).pt := by
+      set d := (forget₂ (TopModuleCat k) (ModuleCat k)).mapCone (F.mapCone c) with hd
+      have hfac : ∀ j, DiscreteTopology ((K ⋙ F).obj j : Type _) := fun j => ⟨rfl⟩
+      let p : ((TopModuleCat.ofCone d).pt : Type _) → ((j : J) → ((K ⋙ F).obj j : Type _)) :=
+        fun x j => d.π.app j x
+      have hinj : Function.Injective p :=
+        Concrete.to_product_injective_of_isLimit _ hlim
+      have hind : Topology.IsInducing p := by
+        rw [Topology.isInducing_iff]
+        simp only [p, Pi.topologicalSpace, induced_iInf, induced_compose, Function.comp_def]
+        rfl
+      exact (Topology.IsEmbedding.mk hind hinj).discreteTopology
+    have : DiscreteTopology ((F.mapCone c).pt : Type _) := ⟨rfl⟩
+    refine (TopModuleCat.isLimit hlim).ofIsoLimit (Limits.Cone.ext ?_ ?_)
+    · -- both cone points carry the same underlying module; the induced topology is
+      -- discrete (`hdisc`) and so is the discrete-model topology, so the identity is
+      -- a homeomorphism.
+      exact TopModuleCat.ofIso
+        ({ toFun := fun x => x
+           invFun := fun x => x
+           map_add' := fun _ _ => rfl
+           map_smul' := fun _ _ => rfl
+           left_inv := fun _ => rfl
+           right_inv := fun _ => rfl
+           continuous_toFun := continuous_of_discreteTopology
+           continuous_invFun := continuous_of_discreteTopology } :
+          ((TopModuleCat.ofCone
+              ((forget₂ (TopModuleCat k) (ModuleCat k)).mapCone (F.mapCone c))).pt : Type _) ≃L[k]
+            ((F.mapCone c).pt : Type _))
+    · intro j
+      apply ConcreteCategory.ext
+      refine ContinuousLinearMap.ext fun x => ?_
       rfl
-    exact (Topology.IsEmbedding.mk hind hinj).discreteTopology
-  haveI : DiscreteTopology ((F.mapCone c).pt : Type _) := ⟨rfl⟩
-  refine (TopModuleCat.isLimit hlim).ofIsoLimit (Limits.Cone.ext ?_ ?_)
-  · -- both cone points carry the same underlying module; the induced topology is
-    -- discrete (`hdisc`) and so is the discrete-model topology, so the identity is
-    -- a homeomorphism.
-    exact TopModuleCat.ofIso
-      ({ toFun := fun x => x
-         invFun := fun x => x
-         map_add' := fun _ _ => rfl
-         map_smul' := fun _ _ => rfl
-         left_inv := fun _ => rfl
-         right_inv := fun _ => rfl
-         continuous_toFun := continuous_of_discreteTopology
-         continuous_invFun := continuous_of_discreteTopology } :
-        ((TopModuleCat.ofCone
-            ((forget₂ (TopModuleCat k) (ModuleCat k)).mapCone (F.mapCone c))).pt : Type _) ≃L[k]
-          ((F.mapCone c).pt : Type _))
-  · intro j
-    apply ConcreteCategory.ext
-    refine ContinuousLinearMap.ext fun x => ?_
-    rfl
+  have h2 : ReflectsLimitsOfShape J (toActionTopModFunc (k := k) (G := H)) := inferInstance
+  exact preservesLimitsOfShape_of_reflects_of_preserves _ (toActionTopModFunc (k := k) (G := H))
 
-/-- Every iterated continuous-function functor `MultiInd.functor k H i`
-(`= C(H, C(H, …, C(H, -)))`) preserves finite limits, by induction on `i` from
-`I_preservesFiniteLimits` and the identity functor. -/
+/-- The successor layer is the previous layer followed by `coind₁Functor k H`: both send `X` to
+`C(H, resolutionX X i)`, and `resolutionMap` in degree `i + 1` is post-composition with the
+degree-`i` map (`resolutionMap_succ`), so the components are identities. -/
+noncomputable def resolutionXFunctorSuccIso (i : ℕ) :
+    resolutionXFunctor k H (i + 1) ≅ resolutionXFunctor k H i ⋙ coind₁Functor k H :=
+  NatIso.ofComponents (fun _ => Iso.refl _) (by intro X Y f; rfl)
+
+/-- Every layer functor `resolutionXFunctor k H i` (`= C(H, C(H, …, C(H, -)))`) preserves
+finite limits, by induction on `i` from `I_preservesFiniteLimits` and the identity functor.
+(Reshaped: `MultiInd.functor k H i` at `port-source`.) -/
 -- blueprint.tex foundations:les (each cochain layer is left exact)
 instance multiIndFunctor_preservesFiniteLimits :
-    ∀ i, PreservesFiniteLimits (MultiInd.functor k H i)
-  | 0 => inferInstanceAs (PreservesFiniteLimits (𝟭 (Action (TopModuleCat k) H)))
+    ∀ i, PreservesFiniteLimits (resolutionXFunctor k H i)
+  | 0 => preservesFiniteLimits_of_natIso (F := 𝟭 (TopRep.{u} k H))
+      (NatIso.ofComponents (fun _ => Iso.refl _) (by intro X Y f; rfl))
   | (n + 1) =>
-      haveI := multiIndFunctor_preservesFiniteLimits n
-      comp_preservesFiniteLimits (MultiInd.functor k H n) (I k H)
+      have := multiIndFunctor_preservesFiniteLimits n
+      preservesFiniteLimits_of_natIso (resolutionXFunctorSuccIso n).symm
 
-/-- The functorialised complex `(MultiInd.complex k H).asFunctor` preserves finite
-limits: degreewise it is (naturally isomorphic to) `MultiInd.functor k H i`, which
-preserves finite limits. -/
--- blueprint.tex foundations:les (the cochain complex functor is degreewise left exact)
-instance asFunctor_preservesFiniteLimits :
-    PreservesFiniteLimits ((MultiInd.complex k H).asFunctor) := by
-  constructor
-  intro J _ _
-  apply HomologicalComplex.preservesLimitsOfShape_of_eval
-  intro i
-  haveI : PreservesFiniteLimits (MultiInd.functor k H i) :=
-    multiIndFunctor_preservesFiniteLimits i
-  refine preservesLimitsOfShape_of_natIso (F := MultiInd.functor k H i)
-    (NatIso.ofComponents (fun _ => Iso.refl _) (by intro X Y f; rfl))
-
-/-- Mathlib's homogeneous-cochain functor preserves finite limits. Rather than
-assembling the composite `asFunctor ⋙ invariants.mapHomologicalComplex ⋙
-restrictionFunctor` through `comp_preservesFiniteLimits` (which stalls universe
-unification on the reindexing factor), we argue degreewise via
+/-- The homogeneous-cochain functor preserves finite limits. We argue degreewise via
 `preservesLimitsOfShape_of_eval`: in cohomological degree `i` the functor
-`homogeneousCochains k H ⋙ eval i` is *definitionally* the composite
-`MultiInd.functor k H (e.f i) ⋙ invariants k H`, where `e = embeddingUp'Add 1 1`
-is the degree shift; both factors preserve finite limits
-(`multiIndFunctor_preservesFiniteLimits`, `invariants_preservesFiniteLimits`). -/
+`homogeneousCochainsFunctor k H ⋙ eval i` is (naturally isomorphic, with identity
+components, to) the composite `resolutionXFunctor k H (i + 1) ⋙ invariantsFunctor k H`
+(the homogeneous cochains are the invariants of the shifted resolution); both factors
+preserve finite limits (`multiIndFunctor_preservesFiniteLimits`,
+`invariants_preservesFiniteLimits`). -/
 -- blueprint.tex foundations:les (the continuous-cochain complex functor is left exact)
 instance homogeneousCochains_preservesFiniteLimits :
-    PreservesFiniteLimits (homogeneousCochains k H) := by
+    PreservesFiniteLimits (homogeneousCochainsFunctor k H) := by
   constructor
   intro J _ _
   apply HomologicalComplex.preservesLimitsOfShape_of_eval
   intro i
-  haveI : PreservesFiniteLimits
-      (MultiInd.functor k H ((ComplexShape.embeddingUp'Add (1 : ℕ) 1).f i)) :=
-    multiIndFunctor_preservesFiniteLimits _
   exact preservesLimitsOfShape_of_natIso
-    (F := MultiInd.functor k H ((ComplexShape.embeddingUp'Add (1 : ℕ) 1).f i) ⋙
-      invariants k H)
+    (F := resolutionXFunctor k H (i + 1) ⋙ invariantsFunctor k H)
     (NatIso.ofComponents (fun _ => Iso.refl _) (by intro X Y f; rfl))
 
 /-- The degree-`n` forgotten continuous-cochain functor preserves finite limits:
@@ -550,50 +570,64 @@ instance forgottenContCochainFunctor_preservesFiniteLimits (n : ℕ) :
   unfold forgottenContCochainFunctor
   infer_instance
 
+omit [DiscreteTopology k] [CompactSpace H] in
 /-- **Post-composition preserves injectivity.** The continuous-induction functor
-`I k H = C(H, -)` acts on a morphism `ψ` by post-composing the underlying
-continuous-linear map `ψ.hom.hom`; if that map is injective as a function, so is
+`coind₁Functor k H = C(H, -)` acts on a morphism `ψ` by post-composing the underlying
+continuous-linear map `ψ.hom`; if that map is injective as a function, so is
 the induced map `C(H, M) → C(H, N)` (two continuous maps agreeing after
 post-composition by an injection agree pointwise). -/
 -- blueprint.tex foundations:les
-theorem injective_I_map {M N : Action (TopModuleCat k) H} (ψ : M ⟶ N)
-    (hψ : Function.Injective ⇑ψ.hom.hom) :
-    Function.Injective ⇑((I k H).map ψ).hom.hom := by
+theorem injective_I_map {M N : TopRep.{u} k H} (ψ : M ⟶ N)
+    (hψ : Function.Injective ⇑ψ.hom) :
+    Function.Injective ⇑((coind₁Functor k H).map ψ).hom := by
   intro f g hfg
   apply ContinuousMap.ext
   intro x
   exact hψ (ContinuousMap.congr_fun hfg x)
 
+omit [DiscreteTopology k] [CompactSpace H] in
 /-- **The iterated continuous-induction functor preserves injectivity.**
-`MultiInd.functor k H i = C(H, C(H, …, C(H, -)))` (with `i` copies of `H`) is a
-composite of `I k H`, so injectivity of the underlying map is preserved at every
-degree, by induction on `i`. -/
+`resolutionMap (ContinuousMonoidHom.id H) ψ i` is post-composition with `ψ` in each of the `i`
+layers `C(H, C(H, …, C(H, -)))`, so injectivity of the underlying map is preserved at every
+degree, by induction on `i`. (Reshaped: `(MultiInd.functor k H i).map ψ` at `port-source`.) -/
 -- blueprint.tex foundations:les
-theorem injective_multiIndFunctor_map (i : ℕ) {M N : Action (TopModuleCat k) H}
-    (ψ : M ⟶ N) (hψ : Function.Injective ⇑ψ.hom.hom) :
-    Function.Injective ⇑((MultiInd.functor k H i).map ψ).hom.hom := by
-  induction i generalizing M N with
-  | zero => exact hψ
-  | succ i ih => exact injective_I_map _ (ih ψ hψ)
+theorem injective_multiIndFunctor_map (i : ℕ) {M N : TopRep.{u} k H}
+    (ψ : M ⟶ N) (hψ : Function.Injective ⇑ψ.hom) :
+    Function.Injective ⇑(resolutionMap (ContinuousMonoidHom.id H) ψ i).hom := by
+  induction i with
+  | zero => rwa [resolutionMap_zero (ContinuousMonoidHom.id H) ψ]
+  | succ i ih =>
+    rw [resolutionMap_succ (ContinuousMonoidHom.id H) ψ i, hom_ofHom]
+    intro f g hfg
+    apply ContinuousMap.ext
+    intro x
+    have h := ContinuousMap.congr_fun hfg x
+    rw [ContRepresentation.coind₁ResMap_apply, ContRepresentation.coind₁ResMap_apply] at h
+    exact ih h
 
-/-- **The `H`-invariants functor preserves injectivity.** `invariants k H` sends a
+omit [DiscreteTopology k] [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] in
+/-- **The `H`-invariants functor preserves injectivity.** `invariantsFunctor k H` sends a
 morphism to the restriction of its underlying map to the invariant submodules;
 the restriction of an injective map is injective. -/
 -- blueprint.tex foundations:les
-theorem injective_invariants_map {M N : Action (TopModuleCat k) H} (g : M ⟶ N)
-    (hg : Function.Injective ⇑g.hom.hom) :
-    Function.Injective ⇑((invariants k H).map g).hom := by
+theorem injective_invariants_map {M N : TopRep.{u} k H} (g : M ⟶ N)
+    (hg : Function.Injective ⇑g.hom) :
+    Function.Injective ⇑((invariantsFunctor k H).map g).hom := by
   intro x y hxy
   exact Subtype.ext (hg (congr_arg Subtype.val hxy))
 
+omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] in
 /-- **The discrete-model functor preserves injectivity.** On underlying modules
 `discreteModelFunctor.map φ` is the very same `k`-linear map `φ.hom` (made
 continuous for the discrete topology), so injectivity is unchanged. -/
 -- blueprint.tex foundations:les
 theorem injective_discreteModelFunctor_map {A B : Rep.{u} k H} (φ : A ⟶ B)
     (hφ : Function.Injective ⇑φ.hom) :
-    Function.Injective ⇑(discreteModelFunctor.map φ).hom.hom := hφ
+    Function.Injective ⇑(discreteModelFunctor.map φ).hom := fun a b hab => by
+  rw [discreteModelFunctor_map_hom_apply, discreteModelFunctor_map_hom_apply] at hab
+  exact hφ hab
 
+omit [DiscreteTopology k] in
 /-- **Forgetting the topology preserves injectivity.** `forgetTopModuleCat k` is
 the forgetful functor `TopModuleCat k ⥤ ModuleCat k`; it leaves the underlying
 function unchanged. -/
@@ -602,6 +636,7 @@ theorem injective_forgetTopModuleCat_map {M N : TopModuleCat k} (ψ : M ⟶ N)
     (hψ : Function.Injective ⇑ψ.hom) :
     Function.Injective ⇑((forgetTopModuleCat k).map ψ) := hψ
 
+omit [DiscreteTopology k] in
 /-- **Forgetting the topology preserves surjectivity.** `forgetTopModuleCat k` leaves
 the underlying function unchanged, so surjectivity is preserved. -/
 -- blueprint.tex foundations:les
@@ -609,6 +644,7 @@ theorem surjective_forgetTopModuleCat_map {M N : TopModuleCat k} (ψ : M ⟶ N)
     (hψ : Function.Surjective ⇑ψ.hom) :
     Function.Surjective ⇑((forgetTopModuleCat k).map ψ) := hψ
 
+omit [CompactSpace H] in
 /-- **Left map is mono.** The `X.f`-induced continuous-cochain map is injective
 because `X.f` is mono in `Rep k H` (hence injective on underlying modules) and
 continuous cochains act by post-composition. -/
@@ -622,7 +658,6 @@ theorem forgottenContCochain_mono (X : ShortComplex (Rep.{u} k H))
       (injective_invariants_map _
         (injective_multiIndFunctor_map (n + 1) _
           (injective_discreteModelFunctor_map X.f hφ)))
-  change Mono ((forgottenContCochainFunctor n).map X.f)
   exact ConcreteCategory.mono_of_injective _ key
 
 /-- **Exactness in the middle.** `range = ker` for the forgotten continuous
@@ -635,7 +670,7 @@ theorem forgottenContCochain_exact (X : ShortComplex (Rep.{u} k H))
   -- (`ShortComplex.Exact.fIsKernel`); the forgotten continuous-cochain functor
   -- preserves that kernel (left-exactness), hence sends `X` to a short complex
   -- exact in the middle (`map_of_mono_of_preservesKernel`).
-  haveI := hX.mono_f
+  have := hX.mono_f
   refine hX.exact.map_of_mono_of_preservesKernel _ inferInstance ?_
   exact ((forgottenContCochainFunctor_preservesFiniteLimits
       (k := k) (H := H) n).preservesFiniteLimits WalkingParallelPair).preservesLimit
@@ -671,36 +706,31 @@ theorem forgottenContCochain_epi (X : ShortComplex (Rep.{u} k H))
   -- `X.g` is epi in `Rep k H`, hence surjective on underlying modules; the
   -- discrete-model functor leaves the underlying map unchanged.
   have hg : Function.Surjective ⇑X.g.hom := (Rep.epi_iff_surjective X.g).1 hX.epi_g
-  set χ : discreteModelFunctor.obj X.X₂ ⟶ discreteModelFunctor.obj X.X₃ :=
-    discreteModelFunctor.map X.g with hχ
-  have hχsurj : Function.Surjective ⇑χ.hom.hom := hg
-  -- Underlying spaces of the discrete models carry the discrete topology.
-  haveI hd2 : DiscreteTopology ((discreteModelFunctor.obj X.X₂).V) := ⟨rfl⟩
-  haveI hd3 : DiscreteTopology ((discreteModelFunctor.obj X.X₃).V) := ⟨rfl⟩
+  have hχsurj : Function.Surjective ⇑(discreteModelFunctor.map X.g).hom := fun y => by
+    obtain ⟨x, hx⟩ := hg y
+    exact ⟨x, (discreteModelFunctor_map_hom_apply X.g x).trans hx⟩
   -- `discreteModel X.X₂` is all-smooth because `X.X₂` is a discrete `H`-module.
+  have : DiscreteTopology (discreteModelFunctor.obj X.X₂).V := discreteModel_discreteTopology X.X₂
+  have : DiscreteTopology (discreteModelFunctor.obj X.X₃).V := discreteModel_discreteTopology X.X₃
   have hsm2 : AllSmooth (discreteModelFunctor.obj X.X₂) :=
     (allSmooth_discreteModel_iff X.X₂).2 hX₂
   -- The `n`-fold continuous-induction layer of `discreteModel X.X₂` is all-smooth.
-  have hM : AllSmooth ((MultiInd.functor k H n).obj (discreteModelFunctor.obj X.X₂)) :=
+  have hM : AllSmooth (resolutionX (discreteModelFunctor.obj X.X₂) n) :=
     allSmooth_multiIndFunctor hsm2 n
   -- The `n`-fold layer map is surjective on underlying vectors (compactness lift).
   have hψ : Function.Surjective
-      ⇑((MultiInd.functor k H n).map χ).hom.hom :=
-    surjective_multiIndFunctor_map n χ hsm2 hχsurj
+      ⇑(resolutionMap (ContinuousMonoidHom.id H) (discreteModelFunctor.map X.g) n).hom :=
+    surjective_multiIndFunctor_map n _ hsm2 hχsurj
   -- Assemble the underlying surjectivity of the degree-`n` forgotten cochain map.
-  -- `(forgottenContCochainFunctor n).map X.g` is (defeq to) the forgetful image of
-  -- `(invariants k H).map ((MultiInd.functor k H (n+1)).map χ)` (the `restrictionFunctor`
-  -- shifts the index by one), and `MultiInd.functor k H (n+1) = MultiInd.functor k H n ⋙ I`,
-  -- so the invariants map is `(invariants k H).map ((I k H).map ((MultiInd.functor k H n).map χ))`.
-  -- The payoff lemma (`invariants_map_I_surjective`, via the ev1 identification) makes it
-  -- surjective from all-smoothness of the source and surjectivity of the `n`-fold layer map.
-  have step1 : Function.Surjective
-      ⇑((invariants k H).map ((MultiInd.functor k H (n + 1)).map χ)).hom :=
-    invariants_map_I_surjective _ hM hψ
+  -- `(forgottenContCochainFunctor n).map X.g` is the forgetful image of
+  -- `invariantsResMap _ (resolutionMap _ χ (n + 1))` (the homogeneous cochains are the invariants
+  -- of the shifted resolution), and `resolutionMap _ χ (n + 1)` is `coind₁` of
+  -- `resolutionMap _ χ n` (`resolutionMap_succ`). The payoff lemma
+  -- (`invariants_map_I_surjective`, via the ev1 identification) makes it surjective from
+  -- all-smoothness of the source and surjectivity of the `n`-fold layer map.
+  have step1 := invariants_map_I_surjective _ hM hψ
   have key : Function.Surjective ⇑((forgottenContCochainFunctor n).map X.g) :=
-    surjective_forgetTopModuleCat_map
-      ((invariants k H).map ((MultiInd.functor k H (n + 1)).map χ)) step1
-  change Epi ((forgottenContCochainFunctor n).map X.g)
+    surjective_forgetTopModuleCat_map _ step1
   exact ConcreteCategory.epi_of_surjective _ key
 
 /-- **Degreewise short-exactness of the forgotten continuous homogeneous

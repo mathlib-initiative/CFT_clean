@@ -163,3 +163,31 @@ notes: |
   The 11 still-`deferred` Foundations verdicts got one more `tried` entry recording that the
   definition-site route is now open, and `tasks/port-profinitecohomology-l01-6-1.yaml` (already
   open - notes extended, no twin task filed) now lists exactly those 11 as its remaining scope.
+
+  ### Second merge of port/cft in the same session (it had advanced to 624dcbe34)
+  Conflicts only in `dashboard/definitions/CFT.Foundations.{completeStandardHomComplex,shEval1,tateComplexStandardHomIso,tateComplexStandardXIso}.json`,
+  all resolved in favour of `port/cft` (three are now `tagged` by port-profinitecohomology-l02-5;
+  `shEval1` is `deferred` under port-profinitecohomology-l01-7-1-1, a different task's record - kept
+  as theirs rather than filing a competing verdict).  Those tags dropped this contribution's
+  declared `ours` seams from 9 to **5** (`coeffInvariantsMap_coindResTrace_eq`,
+  `tateCohomologyCoindIso_zero_conj`, `homologyIsoOp_zero_intertwines_homZeroπ`,
+  `restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso`, `tateZeroπ_comp_tateCor_zero_aux`;
+  remaining definitions: `corInvariants`, `shEval1`, `coindResTrace`, `tateCohomologyCoindIso`,
+  `restrictedTateComplex`, `restrictedTateComplexHomologyIso`, `tateCor`, `restrictedCor` - all with
+  a complete `deferred` verdict).
+  Marker hygiene after the tags (PORT_STANDARD.md rule 6): the two `set_option
+  backward.isDefEq.respectTransparency false in` markers of
+  `tateCohomologyZeroIso_inv_comp_homologyMap_coind` (file-level position) and of the inner `have`
+  of `completeStandardHomScZeroIso_inv_τ₂` were **deleted** (module rebuilds clean) and their
+  annotation entries removed.  The `.types` marker of `completeStandardHomScZeroIso_hom_τ₂` was
+  **kept**: seamcheck no longer reports that theorem (its proof term typechecks at `.implicit`),
+  but removing the marker breaks tactic *elaboration* - `unsolved goals` at the `isoMk` τ₂
+  projection (:497) and a failed `rewrite` (:507); the annotation now records exactly that, with
+  `needs: []`.  Same for the inherited marker of
+  `CFT.Foundations.CompleteResolutionTateBridgeCoind::tateCohomologyCoindIso_homologyMap_naturality`,
+  which this contribution had to annotate (rule 2) because it tags two wrappers in that file; its
+  seam is cleared by port/cft's `completeStandardHomComplex` tag, and removing the pre-existing
+  marker belongs to that module's own pass.
+  Final state of this session: `bash scripts/port-gate.sh` -> **GATE PASS** (full build 3558 jobs
+  green, sorry census PASS, rule 1 OK, 0 warnings, statements preserved in 8 files, hidden `ours` 0,
+  declared `ours` 5, all verdicts complete).

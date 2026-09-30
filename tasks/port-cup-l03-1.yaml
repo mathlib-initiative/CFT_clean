@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l03-1
 title: "Port 2 Cup module(s), import level 3, slab 3: DiagonalMixedLHS, TateComparison"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l01-1, port-cup-l02-1, port-profinitecohomology-l02-3]
 summary: "Port 2 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,26 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).
+  2026-10-01 (port-cup-l03-1 worker): both modules ported, green, gate-checked.
+  - Retired names: `CFT.Foundations.tateCohomology` -> Mathlib root `tateCohomology` (map row
+    `Foundations.tateCohomology`); `CFT.Foundations.tateCohomology_def` still exists here, kept.
+  - Rule 1: file-level `attribute [local instance] Fintype.ofFinite` in both files replaced by a
+    named `noncomputable local instance … : Fintype H/G := Fintype.ofFinite _` (DiagonalDifferential
+    idiom). In TateComparison the two theorems `inhomogeneousCochainsStandardIso_hom_f(_zero)` had
+    an unused `[Finite G]` (warning also at port-source); `omit [Finite G] in` per TechDebt §12 table.
+  - Tagged @[implicit_reducible] (all transparent wrappers; verdict files under dashboard/definitions/):
+    CFT.Cup.phiPlusMinus, CFT.Cup.phiPlusMinusFun (DiagonalPlusMinus); TateComparison's own
+    linearYonedaBarStandardIso, inhomogeneousCochainsStandardIso, tateComplexIsoLinearYoneda.componentPos,
+    .componentNegEquiv, .componentNeg; CFT.ProfiniteCohomology.negD (NegativeStandardComplex),
+    truncHomD (Deflation), truncHomTermLEquiv (HomologyDualityTermIso);
+    CFT.Foundations.completeStandardComplexConnectData (CompleteResolutionSeam). Full build green.
+  - Removed the marker on componentNegEquiv_transposeComm (not load-bearing any more). Kept 3 declared
+    markers (linearYonedaBarStandardIso def + inhomogeneousCochainsStandardIso_hom_f(_zero)); residual is
+    Mathlib-only (linearYonedaObj carriers), annotated `cause: upstream` in dashboard/annotations.json.
+  - erw: sweep_erw demoted 5 of 11 rewrites (+ the trailing `erw [ModuleCat.hom_ofHom]`); two single
+    `erw [Linear.homCongr_apply]` and the def-level erw in linearYonedaBarStandardIso are kept (rw fails:
+    carrier `eval.obj barComplex ⟶ A` only default-defeq to `linearYonedaObj.X i`).
+  - Extraction: componentNegEquiv_reduce_apply_of_xIso_hom (shared tail of the two value bridges).
+    Three-questions comments on componentNegEquiv_transposeComm_zero (88 lines) and comm_seam (53).
+  - Dead end: `rw [ModuleCat.hom_comp]` in comm_seam cannot fire (carrier mismatch at instances
+    transparency), so its `change` stays; the seam is upstream.

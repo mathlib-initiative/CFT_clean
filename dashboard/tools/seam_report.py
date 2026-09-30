@@ -50,11 +50,17 @@ def rfl_api(repo, module, name):
             return tail in RFL_BODIES or tail.startswith("rfl\n") or tail == "by\n  rfl"
     return False
 
+def ours_set(f):
+    """`ours` by declaring module (seamcheck's `needs_ours`); the `CFT.` name prefix only for old JSON."""
+    if isinstance(f.get("needs_ours"), list):
+        return set(f["needs_ours"])
+    return {c for c in (f.get("needs") or []) if c.startswith("CFT.") or c.startswith("_private.CFT.")}
+
 def bucket(f, conv):
     L = f.get("needs") or []
     if not f.get("captured") or not L:
         return "unknown"
-    if any((c.startswith("CFT.") or c.startswith("_private.CFT.")) for c in L):
+    if ours_set(f):
         return "ours"
     if all(c in conv for c in L):
         return "convention"
@@ -104,12 +110,12 @@ def main():
                 if not f["declared"]:
                     BH[b] += 1; mbh[b] += 1
                 if b == "ours":
-                    for c in f["needs"]:
-                        if (c.startswith("CFT.") or c.startswith("_private.CFT.")):
-                            ours_consts[c] += 1
+                    for c in ours_set(f):
+                        ours_consts[c] += 1
                 if b == "upstream":
+                    ours_f = ours_set(f)
                     for c in f["needs"]:
-                        if c not in conv_set and not (c.startswith("CFT.") or c.startswith("_private.CFT.")):
+                        if c not in conv_set and c not in ours_f:
                             upstream_consts[c] += 1
             rows.append((m["module"].split(".")[-1], m["lines"], m["ok"] + m["fail"], m["fail"], m["fail_hidden"], mbh["ours"], mbh["upstream"], mbh["convention"], m["hb_timeout"]))
         lines = s["lines"]

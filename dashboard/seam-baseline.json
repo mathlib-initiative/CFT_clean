@@ -1,5 +1,6 @@
 {
  "_comment": "Pre-existing hidden `ours` seams of the modules that were already in CFT_clean before the port (seamcheck 2026-09-29, HEAD before the port). Rule 2 fails only hidden `ours` seams NOT listed here: touching an existing module does not require clearing its inherited debt in the same PR. Shrink-only: remove a name when the seam is gone.",
+ "_comment_reclassified": "2026-09-30, task port-slab-02-fix-3-1: seamcheck now classifies `ours` by DECLARING MODULE, not by the `CFT.` name prefix. Re-measured all 74 modules here (.lake/tmp/bl-seams.json in worktree_000095) and added the 4 pre-existing hidden rows that the old prefix test had counted as upstream and that are still ours after the `HomologicalComplex.reshape` tag: TateConnectingReprNegGeneral::negDegSeamLift_g, ::negDegSeamPullback_equivariant (Rep.EquivariantValueFun), TateConnectingReprNegGeneralClass::groupHomologyδ_π_reduceCycle (Rep.EquivariantValueFun, Rep.mapValueFun), Inflation::continuousInflationMap_comp_continuousInf (TopRep.inflιapp, QuotientTopGroup.mk/map). The reshape rows of CompleteResolutionTateBridgeGroupIsoRelabel, CompleteStandardHomConnectData and TateChangeOfGroup were not added: the tag clears them. Follow-up verdicts: tasks/port-slab-02-fix-3-1-1.yaml. Nothing else was added (rows that are hidden `ours` by both classifiers but absent here are baseline drift, not reclassification).",
  "modules": {
   "CFT.Foundations.AcyclicResolution": [
    "augZZ_condition",
@@ -205,10 +206,14 @@
   "CFT.Foundations.TateConnectingReprNeg": [],
   "CFT.Foundations.TateConnectingReprNegGeneral": [
    "negDegSeamLift_cons_eval",
+   "negDegSeamLift_g",
    "negDegSeamPullbackCanon_isCocycle",
+   "negDegSeamPullback_equivariant",
    "negDegSeamPullback_isCocycle"
   ],
-  "CFT.Foundations.TateConnectingReprNegGeneralClass": [],
+  "CFT.Foundations.TateConnectingReprNegGeneralClass": [
+   "groupHomologyδ_π_reduceCycle"
+  ],
   "CFT.Foundations.TateConnectingReprNegSeam": [
    "shiftDown_tateδ_negOne_seam_inversion"
   ],
@@ -256,6 +261,7 @@
   "CFT.ProfiniteCohomology.HomologyConnecting": [],
   "CFT.ProfiniteCohomology.Inflation": [
    "continuousInflationMap_comp",
+   "continuousInflationMap_comp_continuousInf",
    "continuousInflationMap_refl"
   ],
   "CFT.ProfiniteCohomology.TateCohomologyZero": [],

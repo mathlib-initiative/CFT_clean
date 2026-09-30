@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l06-1
 title: "Port 6 ProfiniteCohomology module(s), import level 6, slab 4: ContinuousDimensionShiftLES, ContinuousRestriction, CorestrictionLimit, HSideLimit, HTwoProfiniteZ, HomologyRestrictionShapiroRestrictedResolutionComp"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -61,3 +61,48 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 6).
+  2026-10-03 (worker, worktree_000119): all six modules ported, green, gate-clean.
+  - HTwoProfiniteZ: `@[instance_reducible]` on `hTwoProfiniteZTopology` (classDefReducibility warning).
+  - HSideLimit: tagged `restrictionIndexFunctorLim` (twin of the tagged `restrictionIndexFunctor`).
+  - HomologyRestrictionShapiroRestrictedResolutionComparisonDegOne: the file-level
+    `attribute [local instance] Fintype.ofFinite` was dead (plain deletion); two
+    `omit [Finite G] [DecidableEq G] [Finite ↥K] in` lines forced by unusedSectionVars /
+    unusedDecidableInType (statements get more general; sigdiff cannot see `omit`).
+  - CorestrictionLimit: `fixedRep` → `Rep.quotientToInvariants` (map row); file-level
+    `Fintype.ofFinite` attribute → private named local instance `instFintypeOfFiniteCorestrictionLimit`
+    (TechDebt Part II idiom); tagged `corLayerEquiv`, `corLayerCoeff`, `layerCor`, `repBar`; API lemma
+    `corCosetEquiv_symm_mk` (corCosetEquiv is a genuine Equiv, not tagged). Long proofs: `corLayerFintype`'s
+    47-line Finite witness replaced by the 10-line surjectivity lemma `finite_quotient_corLayerSubgroup`
+    (the injective route of port-source is not needed; `have _ := hUH` keeps the statement's unused `hUH`);
+    `corCochainMap_comp_inflation_interLayer` 126 → ≈90 lines by extracting `repBar_corCosetEquiv`,
+    `corCosetEquiv_symm_trans_mk`, `repBar_corCosetEquiv_symm_trans`, `corArgs'_repBar_interLayer`;
+    three-questions comments on it and on `corCochainMap_comp_inflation` (≈58). The two inherited
+    `respectTransparency` markers (`cor_comp_inflation`, `layerCor_comp_inflation`) are load-bearing
+    (removal: `rewrite failed` at `homologyMap_comp`) and Mathlib-only (`groupCohomology`): annotated `upstream`.
+  - ContinuousDimensionShiftLES (added to reshaped_modules.json): `homogeneousCochains k H` →
+    `homogeneousCochainsFunctor k H`, functor `continuousCohomology k H i` → `ContinuousCohomology.functor k H i`,
+    `(continuousCohomology k H i).obj X` → `continuousCohomology i X`; tagged `forgottenContCochainComplex`,
+    `forgottenContCohomologyFunctor` (functor composites).
+  - ContinuousRestriction (reshaped): rebuilt on `ContinuousCohomology.map` + `map_comp` + `map_congr`
+    (the `continuousGroupPullbackCochains`/`cgpc_congr` engine is upstream). New helpers `contSubtype`,
+    `contRestrictionQuotientMap` (continuous monoid homs), `map_comp_map_congr` (generic square lemma).
+    The two `_heq` lemmas keep their names but state equality of underlying continuous linear maps
+    (map_congr's hypothesis; no HEq needed on TopRep). `continuousCoeffRes` is `𝟙 _` (the two objects are
+    defeq, as for `discreteModelResSubgroupMapIso`). All four port-source markers dropped (not needed).
+    Tagged every new def (wrappers) and `continuousLayerResNatTrans`; tagged the staged
+    `ContRepresentation.relInvariantsInfl` (CFT/ForMathlib, Mathlib #41545) — the last `ours` seam.
+    `omit` lines: `[IsTopologicalGroup G]` on the two `_heq` lemmas, `[DiscreteTopology k]` on
+    `map_comp_map_congr`, `[CompactSpace G] [TotallyDisconnectedSpace G]` on `res_eq_isColimitMap_layerRes`.
+  Lessons:
+  - Next time, when `ContinuousCohomology.map_congr` after `← map_comp` times out at concrete coefficients
+    (`relInvariantsFunctor … (discreteModel A)`), state the square once over variable coefficients
+    (`map_comp_map_congr` in ContinuousRestriction) and instantiate: the dependent match
+    `res (φ.comp ψ) X ⟶ Z` vs `(resFunctor ψ).map f ≫ g` is then cheap. Also elaborate `map_congr ?_ h n`
+    with the group-hom goal as `?_` (by `ext`, afterwards), never `by ext; rfl` inline: inline, the
+    metavariables made the coefficient hypothesis mis-unify (`Type mismatch`, `whnf` timeout).
+  - Next time, run seamcheck on a reshaped continuous-cohomology module with nohup in the background:
+    ContinuousRestriction took ≈11–13 min (a single theorem whose `.implicit` re-check timed out dominates);
+    a 580 s foreground call dies without writing the JSON.
+  - Next time, a `[Finite …]` witness proved by injecting into `G ⧸ H` may have a shorter surjective proof
+    that drops a hypothesis; the statement keeps it (`have _ := hUH`: `clear` does not silence the
+    unused-variable linter).

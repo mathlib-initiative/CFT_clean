@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-09-30** at `690ae5de9` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-09-30** at `155085b2b` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,17 +8,17 @@ Generated **2026-09-30** at `690ae5de9` · interactive dashboard: `dashboard/ind
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 808 | 142 |
+| change *(soft)* | 811 | 143 |
 | respectTransparency | 476 | 115 |
 | erw | 393 | 61 |
 | linter | 26 | 14 |
 | maxRecDepth | 16 | 12 |
 | maxHeartbeats | 8 | 6 |
-| sorry | 4 | 4 |
 | defeqAttrib | 2 | 1 |
-| **total (strict)** | **925** | **141** |
+| sorry | 2 | 2 |
+| **total (strict)** | **923** | **139** |
 
-Severity: 4 critical · 449 medium · 472 low · 808 soft
+Severity: 2 critical · 449 medium · 472 low · 811 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -86,8 +86,6 @@ Inherited hidden `ours` seams in pre-existing modules: **141** remaining of 372 
 ## Deliberate sorries
 
 - [PontryaginSeparation.lean:63](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/ClassFormations/PontryaginSeparation.lean#L63) `exists_character_separating_closed_subgroup` — MAJOR GAP: Pontryagin faithfulness / Peter-Weyl for compact abelian groups
-- [ProfiniteSurjectionSection.lean:95](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/ClassFormations/ProfiniteSurjectionSection.lean#L95) `exists_continuous_section_of_surjective_profinite` — cited: continuous sections of surjections of profinite groups exist
-- [ExtensionClassification.lean:1654](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/Foundations/ExtensionClassification.lean#L1654) `nonempty_continuousNormalizedSection_of_finite_kernel` — cited: continuous sections of profinite surjections with finite kernel exist — One of the repo's two deliberate sorries: case (2) of the extension-classification remark needs that a continuous surjection of profinite groups with finite ker
 - [CompactBoundedExponent.lean:65](https://github.com/mathlib-initiative/CFT_clean/blob/main/CFT/ProfiniteCohomology/CompactBoundedExponent.lean#L65) `connectedComponent_zero_eq_of_compact_boundedExponent` — cited: divisibility of connected compact abelian groups (Hewitt-Ross, AHA I, Thm 24.25)
 
 ## Quick wins — 6 items worth a plain removal test
@@ -133,7 +131,7 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 | 1 | `Foundations.CompleteResolutionSeam` | 5 | 139 | StandardResolution |
 | 1 | `Foundations.DualStandardComplexDifferential` | 2 | 117 | StandardResolution, IhomShortExact |
 
-…and 159 more modules (see the dashboard).
+…and 160 more modules (see the dashboard).
 
 ## erw defeq bridges — 393 sites in 61 files
 

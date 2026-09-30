@@ -430,6 +430,7 @@ variable {A : Rep.{u} k G} {V U : Subgroup G} [V.Normal] [U.Normal]
 `(G ⧸ V) ⧸ (U ⧸ V) ≃* G ⧸ U`, where `U ⧸ V := U.map (mk' V)`.  Thin wrapper over
 Mathlib's `QuotientGroup.quotientQuotientEquivQuotient`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — (G/V)/(U/V) ≅ G/U
+@[implicit_reducible]
 noncomputable def layerQuotQuotEquiv (h : V ≤ U) :
     ((G ⧸ V) ⧸ U.map (QuotientGroup.mk' V)) ≃* (G ⧸ U) :=
   QuotientGroup.quotientQuotientEquivQuotient V U h
@@ -519,6 +520,7 @@ Built by transporting group cohomology along the compatible pair
 isomorphism `CFT.Foundations.groupCohomologyIsoOfCompatiblePair`.
 
 blueprint.tex foundations:inf-res (Prop. 1.29) -/
+@[implicit_reducible]
 noncomputable def layerInfResLeftIso (h : V ≤ U) (n : ℕ) :
     groupCohomology
         ((Rep.quotientToInvariants A V).quotientToInvariants (U.map (QuotientGroup.mk' V))) n

@@ -3,7 +3,7 @@ id: port-cup-l10-1
 title: "Port 5 Cup module(s), import level 10, slab 6: DiagonalChain, TateCocycleICycles, TateConnectingCochain, TateNegOneTargetFactor, TateNegTwoFirstFactor"
 status: open
 priority: default
-depends_on: [port-cup-l01-1, port-cup-l03-1, port-cup-l06-1, port-cup-l07-1, port-cup-l08-1, port-cup-l08-2, port-cup-l09-1, port-cup-l09-2]
+depends_on: [port-cup-l01-1, port-cup-l03-1, port-cup-l06-1, port-cup-l07-1, port-cup-l08-1, port-cup-l08-2, port-cup-l09-1, port-cup-l09-2, port-cup-l10-1-1]
 summary: "Port 5 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 6 · chunk `port-cup-l10-1` · import level 10 (all imports are already in this repository or in chunks this task depends on).
@@ -58,3 +58,33 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 10).
+  2026-10-01 (port-cup-l10-1, session 1).
+  Landed (green, 0 warnings, rules 1-6 OK on the four files; seamcheck .lake/seams_small2.json: hidden ours 0):
+  - TateCocycleICycles: named `local instance`; `unfold tateCocycleClassHomCochainCycleGen` -> `rw [...]`
+    (verdict CFT.Cup.tateCocycleClassHomCochainCycleGen.json, api-lemma); 2 unused simp args. Marker on
+    `tateCyclesIsoPos_inv_iCycles` is load-bearing (removal: unsolved goals) -> annotated upstream.
+  - TateConnectingCochain: `CFT.Foundations.tateCohomology` -> `tateCohomology`, `tateδ` -> `TateCohomology.δ`
+    (map rows). New API lemmas `homCochainMap_f_hom_apply`, `homCochainMap_eq_homComplexFunctor_map`
+    (verdict CFT.Cup.homCochainMap.json, api-lemma); `homCochainShortComplex` tagged `@[implicit_reducible]`
+    (ShortComplex.mk of known maps; verdict tagged); its `zero` proof and `homCochainShortComplex_shortExact`
+    now go through `homComplexFunctor` (`map_homComplexFunctor_shortExact`), two `.types=false` markers removed.
+    Three remaining `.types=false` markers are load-bearing (removal: rewrite failed) -> annotated
+    (two upstream, `tateCupOfDiagonal_delta_both_heart_class` construction; it is NOT-CAPTURED).
+  - TateNegOneTargetFactor: named `local instance`; `maxHeartbeats 400000` dead, removed.
+  - TateNegTwoFirstFactor: 4 dead `maxHeartbeats` removed; `have hf := rfl` -> `tateComplexIsoLinearYoneda_hom_f_negSucc`;
+    `show` -> `change`; unused `hbridge` and a never-executed `first | rfl | …` removed; missing `end`s added.
+  Not landed: DiagonalChain — green and warning-free, parked at tasks/sources/drafts/port-cup-l10-1/DiagonalChain.lean
+  because six proofs are > 200 lines (rule 7); remainder filed as port-cup-l10-1-1 (this task depends on it).
+  Lessons:
+  - Next time, on a module > 2000 lines, strip every scoped `set_option … in` at once, build, and restore only on
+    the declarations that error (a name -> options map from a script): one 60 s build decided 33 markers here
+    (27 were dead), instead of per-marker probes.
+  - Next time, measure proof lengths (`:= by` to the next declaration) right after copying the module: a > 200-line
+    proof means the module cannot land this session, so plan the child task before spending builds on cleanup.
+  - Watch for `omit [DecidableEq H] in` + `classical` making `[Finite H]` newly "unused": the linter only reports it on
+    the next build; include every unused instance in the same `omit`.
+  - Next time, when a home-module value lemma exists (`componentNegEquiv_reduce_dsx_inv_single`) but applying it
+    whnf-times-out, do not chase it: the basis single is typed through a different iso (`mixedNegIso`); keep the local
+    proof and cite the frame task (port-cup-l09-1-1).
+  - Next time, break long lines at a shallow paren depth (before `(`, after `,`) by script; sigdiff normalises
+    whitespace and cuts at the first `:=`/`by`, so wrapping inside a statement is not a statement change.

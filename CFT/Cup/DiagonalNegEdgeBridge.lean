@@ -77,7 +77,6 @@ local notation3 "X" => completeStandardComplex k H
 
 variable {k H}
 
-set_option maxRecDepth 8000 in
 /-- **LHS `reindexDiag` transport bridge for the `p = -1, q ≤ -2` edge**
 (`cup:tate`, fully-negative branch).
 
@@ -174,6 +173,7 @@ theorem lhs_reindexDiag_negEdge_single (q : ℤ) (hq : q ≤ -2)
   refine Finset.sum_congr rfl (fun pos _ => Finset.sum_congr rfl (fun t _ => ?_))
   rw [Representation.IntertwiningMap.tensor_apply, Rep.id_apply,
     Representation.IntertwiningMap.tensor_apply]
+  -- `erw`: `termIso (-1)` and `termIso (-↑(0+1))` agree only at `default` (`rw` finds no instance).
   erw [Rep.inv_hom_apply]
   -- BUMP (A.1): `hcod` unifies its tuple argument only at `default` (`Fin (B+1)` vs
   -- `Fin (termEntries (-↑(B+1)))`).

@@ -77,6 +77,14 @@ notes: |
     `continuousInf (discreteModel A) n U`); the file-level-looking `set_option
     backward.isDefEq.respectTransparency false in` was not load-bearing and is gone. Seams:
     2 hidden, upstream-only (TopModuleCat.ofCocone/coinduced).
+    Revision 2026-10-02 (pre-merge gate after port/cft gained port-slab-02-fix-3-1's "ours by
+    declaring module" classifier): `exists_le_continuousInflationMap_eq` became hidden-ours (needs
+    ForMathlib `ContRepresentation.relInvariants(Infl)`, `TopRep.inflιapp`, `QuotientTopGroup.mk/map`
+    — an over-attribution; the actual `with_implicit` failure was `key`, equating an element of
+    `(TopModuleCat.ofCocone _).pt` with one of `(colimit.cocone FM).pt`). Fixed by restructuring both
+    proofs onto the existing ModuleCat colimit `isColimit_forget_finiteLayerCocone` + `Concrete.
+    isColimit_exists_rep` / `isColimit_exists_of_rep_eq`: no ofCocone, no apex iso, 7 lines each;
+    seamcheck on the module now reports 0 failing theorems (was 2). No definition changed, so no verdict.
   - LayerAnnihilation (reshaped): same reshape; `fixedRep` → `Rep.quotientToInvariants`; local
     instance deleted (proof already pins `Fintype.ofFinite` locally).
   - ContinuousCochainShortExact (reshaped; ADDED to reshaped_modules.json — it was not on the list):
@@ -103,7 +111,13 @@ notes: |
     toActionTopModFunc`, and `preservesLimit(s)…_of_reflects_of_preserves _ toActionTopModFunc` +
     `Action.preservesLimit(s…)_of_preserves` reduce preservation to `TopModuleCat` — no new API needed.
   - Watch for seamcheck wall-clock on colimit-transport proofs: JointSurjectivity (2 theorems) took
-    >10 min in `seamcheck.py` although it builds in 5 s; run it with nohup and `--timeout 3000`.
+    >10 min in `seamcheck.py` with the ofCocone route although it builds in 5 s (20 s after the
+    restructure); run the gate with nohup and poll the log — it exceeds the 600 s bash cap.
+  - Next time a colimit proof goes TopModuleCat → ModuleCat, look for an existing forgotten-colimit
+    theorem (`isColimit_forget_finiteLayerCocone`) before rebuilding one with `TopModuleCat.ofCocone`:
+    ofCocone has no `ι_app` apply lemma, so every elementwise step through it is a seam.
+  - Watch for gate classifier changes on port/cft between your session and the merge: re-run the gate
+    after `git merge port/cft` (the "ours by declaring module" rule now counts CFT/ForMathlib defs as ours).
   - Mathlib's `TopModuleCat.isLimitKer` / `kerι` (ModuleCat/Topology/Homology.lean) replace
     hand-built concrete kernel forks in `TopModuleCat`.
 

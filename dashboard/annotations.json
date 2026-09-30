@@ -22,7 +22,7 @@
   "task": "port-cup-l10-1",
   "date": "2026-10-01"
  },
- "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::tateCupOfDiagonal_delta_both": {
+ "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::tateCupOfDiagonal_delta_both_heart_class": {
   "cause": "upstream",
   "needs": [
    "ChainComplex.linearYonedaObj",
@@ -30,17 +30,7 @@
    "HomologicalComplex.XIsoOfEq",
    "CategoryTheory.eqToHom"
   ],
-  "note": "Class-level two-sided cup δ-Leibniz assembly; the residual unfolding is Mathlib's `linearYonedaObj` carrier (`↑((homCochainComplex M).X a)` vs `X.X a ⟶ M`) and `XIsoOfEq` degree casts. Removing the marker: `rewrite failed` (lake build). seamcheck: captured, needs_ours [].",
-  "task": "port-cup-l10-1",
-  "date": "2026-10-01"
- },
- "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::tateCupOfDiagonal_delta_both_heart_class": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.linearYonedaCupHomology",
-   "CFT.Cup.tateCohomologyIsoLinearYonedaHomology"
-  ],
-  "note": "SES-free class-level δ-Leibniz engine. Removing the marker: `rewrite failed` (lake build). seamcheck does not capture it (default re-check fails), so `needs` is the unminimised partial set: `linearYonedaCupHomology` (verdict api-lemma, port-cup-l08-1: quotient lift, not a wrapper) and the iso composite `tateCohomologyIsoLinearYonedaHomology` (eqToIso ≪≫ homologyFunctor.mapIso, TateComparison.lean) plus Mathlib's `linearYonedaObj` carrier.",
+  "note": "SES-free class-level δ-Leibniz engine; `tateCupOfDiagonal_delta_both` is proved from it and carries no marker. Revision round 2: after tagging `tateCohomologyIsoLinearYonedaHomology` @[implicit_reducible] (verdict file) and replacing the two `change`-to-`linearYonedaCupHomology` descent steps by the helper `tateCupOfDiagonal_tmul_of_bridge`, seamcheck captures this theorem with needs_ours [] (.lake/seams-r6.json; needs: linearYonedaObj, linearYoneda, HomologicalComplex.unop, XIsoOfEq, eqToIso/eqToHom, ZSMul.zsmul). Removing the marker fails only in the `hbd` tail: `rewrite failed` for `iCycles_cyclesMk'` and `ModuleCat.comp_apply` against Mathlib's `linearYonedaObj` carrier (`↑((homCochainComplex M).X a)` vs `X.X a ⟶ M`, `ModuleCat.Hom.hom` vs `ConcreteCategory.hom`) — the same upstream carrier seam as `homCochainComplex_X_eqToHom_apply'`.",
   "task": "port-cup-l10-1",
   "date": "2026-10-01"
  },

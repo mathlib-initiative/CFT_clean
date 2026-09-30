@@ -808,6 +808,9 @@ The right-hand side is Mathlib's `ChainComplex.linearYonedaObj`, whose degree-`i
 term is the `k`-module `X_i ⟶ A` of `G`-maps.  This is the reusable bridge that
 lets the diagonal approximation of `cup-12-1` act on Tate cohomology. -/
 -- blueprint.tex cup:tate (first sentence: "the identifications `Hom_G(X_•, A)`")
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, an iso
+-- composite `eqToIso ≪≫ homologyFunctor.mapIso` of known isomorphisms.
+@[implicit_reducible]
 noncomputable def tateCohomologyIsoLinearYonedaHomology (A : Rep k G) (n : ℤ) :
     tateCohomology A n ≅
       ((CFT.Foundations.completeStandardResolution k G).complex.linearYonedaObj k A).homology n :=

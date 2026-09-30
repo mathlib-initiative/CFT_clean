@@ -140,8 +140,7 @@ theorem homCochainShortComplex_shortExact {SA : ShortComplex (Rep k G)}
   -- The row is the image of `SA` under the `Hom_G(X_•, -)` functor, whose short-exactness
   -- (degreewise: each `X_p` is projective) is `map_homComplexFunctor_shortExact`.
   have h : homCochainShortComplex SA = SA.map homComplexFunctor := by
-    rw [homCochainShortComplex]
-    simp only [homCochainMap_eq_homComplexFunctor_map]
+    simp only [homCochainShortComplex, homCochainMap_eq_homComplexFunctor_map]
     rfl
   rw [h]
   exact map_homComplexFunctor_shortExact hSA
@@ -266,6 +265,24 @@ at an element agrees with evaluating the underlying linear map; `forget₂_map` 
 private lemma forget₂Ab_apply {M N : ModuleCat k} (f : M ⟶ N) (x : M) :
     (forget₂ (ModuleCat k) Ab).map f x = f.hom x := rfl
 
+/-- The underlying cochain of a cycle of `homCochainComplex M` is a cocycle (in the
+`forget₂ … Ab` form consumed by `cyclesMk`). -/
+private lemma iCycles_d_forget₂' {M : Rep k G} (i : ℤ) (z : (homCochainComplex M).cycles i) :
+    (forget₂ (ModuleCat k) Ab).map ((homCochainComplex M).d i (i + 1))
+      (((homCochainComplex M).iCycles i).hom z) = 0 := by
+  rw [forget₂Ab_apply]
+  have h := congr($((homCochainComplex M).iCycles_d i (i + 1)) z)
+  simpa only [ModuleCat.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply] using h
+
+/-- `cyclesMk` of the underlying cochain of a cycle recovers the cycle. -/
+private lemma cyclesMk_iCycles' {M : Rep k G} (i : ℤ) (z : (homCochainComplex M).cycles i) :
+    (homCochainComplex M).cyclesMk (((homCochainComplex M).iCycles i).hom z) (i + 1)
+      (by simp) (iCycles_d_forget₂' i z) = z := by
+  apply (ModuleCat.mono_iff_injective ((homCochainComplex M).iCycles i)).mp inferInstance
+  have h := (homCochainComplex M).i_cyclesMk (((homCochainComplex M).iCycles i).hom z) (i + 1)
+    (by simp) (iCycles_d_forget₂' i z)
+  simpa only [forget₂Ab_apply] using h
+
 /-- The differential of the `Hom`-cochain complex is precomposition with the
 resolution differential: `∂ f = (X).d (i+1) i ≫ f`. -/
 private lemma homCochainComplex_d_hom {A : Rep k G} (i : ℤ)
@@ -281,6 +298,27 @@ private lemma homCochainComplex_d_hom' {A : Rep k G} (i j : ℤ)
       = (completeStandardComplex k G).d j i ≫ f := by
   simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]
   rfl
+
+/-- The descended cup `tateCupOfDiagonal` of two classes whose bridge images are the
+`homologyπ`-classes of cycles `za`, `zb` is the bridge-inverse of the class of the
+cocycle cup `cyclesCup (za ⊗ zb)`.  Used twice by the SES-free engine
+`tateCupOfDiagonal_delta_both_heart_class`. -/
+private lemma tateCupOfDiagonal_tmul_of_bridge (D : DiagonalApprox k G) {A B C : Rep k G}
+    (φ : A ⊗ B ⟶ C) (p q : ℤ) (x : tateCohomology A p) (y : tateCohomology B q)
+    (za : (homCochainComplex A).cycles p) (zb : (homCochainComplex B).cycles q)
+    (hx : (tateCohomologyIsoLinearYonedaHomology A p).hom.hom x
+      = ((homCochainComplex A).homologyπ p).hom za)
+    (hy : (tateCohomologyIsoLinearYonedaHomology B q).hom.hom y
+      = ((homCochainComplex B).homologyπ q).hom zb) :
+    (tateCupOfDiagonal D A B C φ p q).hom (x ⊗ₜ[k] y)
+      = (tateCohomologyIsoLinearYonedaHomology C (p + q)).inv.hom
+          (((homCochainComplex C).homologyπ (p + q)).hom
+            ((cyclesCup D φ p q).hom (za ⊗ₜ[k] zb))) := by
+  change (tateCohomologyIsoLinearYonedaHomology C (p + q)).inv.hom
+      ((linearYonedaCupHomology D φ p q).hom
+        ((tateCohomologyIsoLinearYonedaHomology A p).hom.hom x
+          ⊗ₜ[k] (tateCohomologyIsoLinearYonedaHomology B q).hom.hom y)) = _
+  rw [hx, hy, linearYonedaCupHomology_homologyπ_tmul]
 
 /-- **Per-slot descent reduction, left slot** (`cup:delta-both`(a), steps 1–3).
 
@@ -450,17 +488,8 @@ theorem exists_tateCohomology_cocycle_repr (M : Rep k G) (p : ℤ)
   have hsurj : Function.Surjective ((homCochainComplex M).homologyπ p).hom :=
     (ModuleCat.epi_iff_surjective _).mp inferInstance
   obtain ⟨z, hz⟩ := hsurj ((tateCohomologyIsoLinearYonedaHomology M p).hom.hom α)
-  set a'' := ((homCochainComplex M).iCycles p).hom z with ha''def
-  have ha'' : (forget₂ (ModuleCat k) Ab).map ((homCochainComplex M).d p (p + 1)) a'' = 0 := by
-    rw [forget₂Ab_apply]
-    have h := congr($((homCochainComplex M).iCycles_d p (p + 1)) z)
-    simpa only [a'', ModuleCat.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply] using h
-  refine ⟨a'', ha'', ?_⟩
-  have hzmk : (homCochainComplex M).cyclesMk a'' (p + 1) (by simp) ha'' = z := by
-    apply (ModuleCat.mono_iff_injective ((homCochainComplex M).iCycles p)).mp inferInstance
-    have h := (homCochainComplex M).i_cyclesMk a'' (p + 1) (by simp) ha''
-    simpa only [forget₂Ab_apply, a''] using h
-  rw [forget₂Ab_apply, forget₂Ab_apply, hzmk]
+  refine ⟨((homCochainComplex M).iCycles p).hom z, iCycles_d_forget₂' p z, ?_⟩
+  rw [forget₂Ab_apply, forget₂Ab_apply, cyclesMk_iCycles']
   exact hz.symm
 
 /-- Degree-reindexing `eqToHom` on homology commutes with `homologyπ` (element
@@ -521,102 +550,6 @@ private lemma iCycles_cyclesMk' {M : Rep k G} (i j : ℤ)
   simpa only [forget₂Ab_apply] using h
 
 set_option backward.isDefEq.respectTransparency.types false in
-/-- **Annihilating two-sided `δ`-compatibility of `tateCupOfDiagonal`**
-(`cup:delta-both-tate`(a), chain-level core).  For short exact sequences `SA`,
-`SB`, a target `C`, and a pairing `φ : SA.X₂ ⊗ SB.X₂ ⟶ C` annihilating
-`SA.X₁ ⊗ SB.X₁` (`hann`) with induced pairings `φ_left`, `φ_right`
-(`hleft`, `hright`), for every `p q : ℤ`,
-`(δα) ∪ β + (-1)ᵖ α ∪ (δβ) = 0` in `Ĥ^{p+q+1}(G, C)`, the target held fixed on
-both summands, with `δ = TateCohomology.δ`.
-
-Relocated here from `CFT.Cup.CochainDescent` (where the statement originally sat
-next to `tateCupOfDiagonal`): the proof consumes `exists_tateδ_cochain_repr` and
-the per-slot descent helpers `tateδ_cup_left_descent` / `tateδ_cup_right_descent`,
-which live in this file and cannot be referenced from `CochainDescent` without an
-import cycle.  Consumed by `CFT.Cup.Tate` (`tateCup_delta_both`). -/
--- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a), chain-level core for tateCupOfDiagonal
--- Rule 7 (~56 lines): the length is the assembly of four already-extracted pieces (the two
--- per-slot descents, the injectivity of the bridge inverse, the chain-level HEART); what remains
--- is the `(-1)^p` sign reconciliation `hsgn` and the degree-cast bookkeeping of `hbd`. The sign
--- step is the same as `neg_one_pow_natAbs_zsmul_negOnePow` (HomComplexConnecting, private there);
--- no construction is wrong. Not circular: the HEART is proved independently in CochainDescent.
-theorem tateCupOfDiagonal_delta_both (D : DiagonalApprox k G)
-    {SA SB : ShortComplex (Rep k G)} (hSA : SA.ShortExact) (hSB : SB.ShortExact)
-    (C : Rep k G)
-    (φ : SA.X₂ ⊗ SB.X₂ ⟶ C)
-    (φ_left : SA.X₃ ⊗ SB.X₁ ⟶ C)
-    (φ_right : SA.X₁ ⊗ SB.X₃ ⟶ C)
-    (_hann : MonoidalCategory.tensorHom SA.f SB.f ≫ φ = 0)
-    (_hleft : MonoidalCategory.tensorHom (𝟙 SA.X₂) SB.f ≫ φ =
-      MonoidalCategory.tensorHom SA.g (𝟙 SB.X₁) ≫ φ_left)
-    (_hright : MonoidalCategory.tensorHom SA.f (𝟙 SB.X₂) ≫ φ =
-      MonoidalCategory.tensorHom (𝟙 SA.X₁) SB.g ≫ φ_right)
-    (p q : ℤ) :
-    MonoidalCategory.tensorHom (TateCohomology.δ hSA p)
-          (𝟙 (tateCohomology SB.X₃ q)) ≫
-        tateCupOfDiagonal D SA.X₁ SB.X₃ C φ_right (p + 1) q ≫
-          eqToHom (by rw [show ((p + 1) + q : ℤ) = p + (q + 1) by ring])
-      + ((-1 : k) ^ p.natAbs) •
-          (MonoidalCategory.tensorHom (𝟙 (tateCohomology SA.X₃ p))
-              (TateCohomology.δ hSB q) ≫
-            tateCupOfDiagonal D SA.X₃ SB.X₁ C φ_left p (q + 1))
-      = 0 := by
-  refine ModuleCat.hom_ext (TensorProduct.ext' fun α β => ?_)
-  obtain ⟨a'', ha'', hα⟩ := exists_tateCohomology_cocycle_repr SA.X₃ p α
-  obtain ⟨b'', hb'', hβ⟩ := exists_tateCohomology_cocycle_repr SB.X₃ q β
-  obtain ⟨a_lift, za, hconnA, hgA, _hbrA, hdescL⟩ :=
-    tateδ_cup_left_descent D hSA φ_right a'' ha'' α hα β b'' hb'' hβ
-  obtain ⟨b_lift, zb, hconnB, hgB, _hbrB, hdescR⟩ :=
-    tateδ_cup_right_descent D hSB φ_left α a'' ha'' hα β b'' hb'' hβ
-  have hL := hdescL
-  rw [ModuleCat.comp_apply] at hL
-  rw [ModuleCat.hom_add, ModuleCat.hom_smul, LinearMap.add_apply, LinearMap.smul_apply,
-    ModuleCat.hom_zero, LinearMap.zero_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
-    hL, hdescR]
-  have hinj : Function.Injective
-      (ModuleCat.Hom.hom (tateCohomologyIsoLinearYonedaHomology C (p + (q + 1))).inv) :=
-    (ModuleCat.mono_iff_injective _).mp inferInstance
-  rw [bridge_inv_eqToHom_apply' C (show (p + 1 + q : ℤ) = p + (q + 1) by ring),
-    ← map_smul, ← map_add,
-    ← map_zero (ModuleCat.Hom.hom (tateCohomologyIsoLinearYonedaHomology C (p + (q + 1))).inv),
-    hinj.eq_iff]
-  rw [homologyπ_comp_eqToHom_apply' (show (p + 1 + q : ℤ) = p + (q + 1) by ring),
-      ← map_smul, ← map_add]
-  have hheart := cochainCup_delta_both_heart D SA.f SA.g SB.f SB.g φ φ_left φ_right
-    _hleft _hright p q a_lift (((homCochainComplex SA.X₁).iCycles (p + 1)).hom za) a''
-    b_lift (((homCochainComplex SB.X₁).iCycles (q + 1)).hom zb) b''
-    hgA hconnA hgB hconnB
-  have hsgn : ((-1 : k) ^ p.natAbs) = ((Int.negOnePow p : ℤ) : k) := by
-    rcases Int.even_or_odd p with hp | hp
-    · rw [(Int.natAbs_even.mpr hp).neg_one_pow, Int.negOnePow_even p hp]; simp
-    · rw [(Int.natAbs_odd.mpr hp).neg_one_pow, Int.negOnePow_odd p hp]; simp
-  have hbd : (eqToHom (congrArg (fun n => (homCochainComplex C).cycles n)
-        (show ((p + 1) + q : ℤ) = p + (q + 1) by ring))).hom
-          ((cyclesCup D φ_right (p + 1) q).hom
-            (za ⊗ₜ[k] (homCochainComplex SB.X₃).cyclesMk b'' (q + 1) (by simp) hb''))
-      + ((-1 : k) ^ p.natAbs) • (cyclesCup D φ_left p (q + 1)).hom
-          ((homCochainComplex SA.X₃).cyclesMk a'' (p + 1) (by simp) ha'' ⊗ₜ[k] zb)
-      = ((homCochainComplex C).toCycles (p + q) (p + (q + 1))).hom
-          (cochainCup D φ p q a_lift b_lift) := by
-    apply (ModuleCat.mono_iff_injective ((homCochainComplex C).iCycles (p + (q + 1)))).mp
-      inferInstance
-    rw [map_add, map_smul,
-      iCycles_comp_eqToHom_apply' (show (p + 1 + q : ℤ) = p + (q + 1) by ring),
-      iCycles_cyclesCup', iCycles_cyclesCup', iCycles_cyclesMk', iCycles_cyclesMk',
-      homCochainComplex_X_eqToHom_apply' (show (p + 1 + q : ℤ) = p + (q + 1) by ring),
-      ← ModuleCat.comp_apply,
-      HomologicalComplex.toCycles_i, homCochainComplex_d_hom']
-    have he : (p + (q + 1) : ℤ) = p + q + 1 := by ring
-    rw [hsgn, Int.cast_smul_eq_zsmul,
-      ← HomologicalComplex.XIsoOfEq_hom_comp_d (completeStandardComplex k G) he (p + q),
-      Category.assoc, ← hheart, Preadditive.comp_add, Linear.comp_smul]
-    simp only [HomologicalComplex.XIsoOfEq, eqToIso.hom, ← Category.assoc, eqToHom_trans,
-      eqToHom_refl, Category.id_comp]
-    rfl
-  rw [hbd, ← ModuleCat.comp_apply, HomologicalComplex.toCycles_comp_homologyπ]
-  simp
-
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **SES-free class-level two-sided cup δ-Leibniz engine** (`cup:delta-both-tate`(a),
 SES-free half).  This is the de-SES-ified version of `tateCupOfDiagonal_delta_both`:
 instead of taking short exact sequences `SA`/`SB` and the Tate connecting maps
@@ -635,17 +568,19 @@ connecting representatives, and the four Tate classes `clA_conn`/`clB''`/`clA''`
 `clB_conn` bridged to the corresponding `homologyπ` classes, the signed sum of the
 two class-level connecting cups vanishes in `Ĥ^{p+q+1}(G, C)`.
 
-Everything after the descent identifications copies
-`tateCupOfDiagonal_delta_both` verbatim (that part is already SES-free): it applies
+After the descent identifications the argument applies
 `cochainCup_delta_both_heart` to the explicit cochains and pushes the coboundary
 RHS to `0` in homology.  This is a strict generalisation of
-`tateCupOfDiagonal_delta_both` (it removes the SES hypotheses), so it introduces no
-strengthened premise. -/
+`tateCupOfDiagonal_delta_both` (it removes the SES hypotheses), which is proved from
+it by instantiating the connecting cochains with the ones the per-slot descents
+produce. -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a), SES-free class-level core
--- Rule 7 (~72 lines): the SES-free twin of `tateCupOfDiagonal_delta_both`; the shared tail
--- (bridge-inverse injectivity + `hbd`) is stated on different data (explicit connecting cochains
--- instead of `obtain`ed ones), so an extraction would take the same eleven hypotheses as the
--- theorem itself. Length is necessary; strategy is the direct one; not circular.
+-- Rule 7 (~45 lines): `tateCupOfDiagonal_delta_both` is now proved from this engine (the former
+-- verbatim ~35-line tail is gone), the two descent identifications are the shared helper
+-- `tateCupOfDiagonal_tmul_of_bridge`, and the sign step is
+-- Mathlib's `Int.coe_negOnePow`. What remains is necessary: bridge-inverse injectivity, the
+-- chain-level HEART, and the `hbd` degree-cast bookkeeping on the cycles. No construction is
+-- wrong; not circular (it uses only `cochainCup_delta_both_heart`).
 theorem tateCupOfDiagonal_delta_both_heart_class (D : DiagonalApprox k G)
     {A₁ A₂ A₃ B₁ B₂ B₃ C : Rep k G}
     (fA : A₁ ⟶ A₂) (gA : A₂ ⟶ A₃) (fB : B₁ ⟶ B₂) (gB : B₂ ⟶ B₃)
@@ -689,30 +624,9 @@ theorem tateCupOfDiagonal_delta_both_heart_class (D : DiagonalApprox k G)
       = 0 := by
   -- Descent identifications: rewrite the two class-level cups as the bridge-inverse
   -- of the `homCochainComplex C`-homology class of the chain-level cocycle cup.
-  have hcupL : (tateCupOfDiagonal D A₁ B₃ C φ_right (p + 1) q).hom (clA_conn ⊗ₜ[k] clB'')
-      = (tateCohomologyIsoLinearYonedaHomology C ((p + 1) + q)).inv.hom
-          (((homCochainComplex C).homologyπ ((p + 1) + q)).hom
-            ((cyclesCup D φ_right (p + 1) q).hom
-              ((homCochainComplex A₁).cyclesMk a_conn (p + 1 + 1) (by simp) ha_conn
-                ⊗ₜ[k] (homCochainComplex B₃).cyclesMk b'' (q + 1) (by simp) hb''))) := by
-    change (tateCohomologyIsoLinearYonedaHomology C ((p + 1) + q)).inv.hom
-        ((linearYonedaCupHomology D φ_right (p + 1) q).hom
-          ((tateCohomologyIsoLinearYonedaHomology A₁ (p + 1)).hom.hom clA_conn
-            ⊗ₜ[k] (tateCohomologyIsoLinearYonedaHomology B₃ q).hom.hom clB'')) = _
-    rw [hclA_conn, hclB'', linearYonedaCupHomology_homologyπ_tmul]
-  have hcupR : (tateCupOfDiagonal D A₃ B₁ C φ_left p (q + 1)).hom (clA'' ⊗ₜ[k] clB_conn)
-      = (tateCohomologyIsoLinearYonedaHomology C (p + (q + 1))).inv.hom
-          (((homCochainComplex C).homologyπ (p + (q + 1))).hom
-            ((cyclesCup D φ_left p (q + 1)).hom
-              ((homCochainComplex A₃).cyclesMk a'' (p + 1) (by simp) ha''
-                ⊗ₜ[k] (homCochainComplex B₁).cyclesMk b_conn (q + 1 + 1) (by simp) hb_conn))) := by
-    change (tateCohomologyIsoLinearYonedaHomology C (p + (q + 1))).inv.hom
-        ((linearYonedaCupHomology D φ_left p (q + 1)).hom
-          ((tateCohomologyIsoLinearYonedaHomology A₃ p).hom.hom clA''
-            ⊗ₜ[k] (tateCohomologyIsoLinearYonedaHomology B₁ (q + 1)).hom.hom clB_conn)) = _
-    rw [hclA'', hclB_conn, linearYonedaCupHomology_homologyπ_tmul]
-  rw [hcupL, hcupR]
-  -- From here on the argument is SES-free and copies `tateCupOfDiagonal_delta_both`.
+  rw [tateCupOfDiagonal_tmul_of_bridge D φ_right (p + 1) q _ _ _ _ hclA_conn hclB'',
+    tateCupOfDiagonal_tmul_of_bridge D φ_left p (q + 1) _ _ _ _ hclA'' hclB_conn]
+  -- From here on: bridge-inverse injectivity, then the chain-level HEART.
   have hinj : Function.Injective
       (ModuleCat.Hom.hom (tateCohomologyIsoLinearYonedaHomology C (p + (q + 1))).inv) :=
     (ModuleCat.mono_iff_injective _).mp inferInstance
@@ -725,10 +639,6 @@ theorem tateCupOfDiagonal_delta_both_heart_class (D : DiagonalApprox k G)
   have hheart := cochainCup_delta_both_heart D fA gA fB gB φ φ_left φ_right
     hleft hright p q a_lift a_conn a'' b_lift b_conn b''
     hga hfa hgb hfb
-  have hsgn : ((-1 : k) ^ p.natAbs) = ((Int.negOnePow p : ℤ) : k) := by
-    rcases Int.even_or_odd p with hp | hp
-    · rw [(Int.natAbs_even.mpr hp).neg_one_pow, Int.negOnePow_even p hp]; simp
-    · rw [(Int.natAbs_odd.mpr hp).neg_one_pow, Int.negOnePow_odd p hp]; simp
   have hbd : (eqToHom (congrArg (fun n => (homCochainComplex C).cycles n)
         (show ((p + 1) + q : ℤ) = p + (q + 1) by ring))).hom
           ((cyclesCup D φ_right (p + 1) q).hom
@@ -749,7 +659,7 @@ theorem tateCupOfDiagonal_delta_both_heart_class (D : DiagonalApprox k G)
       ← ModuleCat.comp_apply,
       HomologicalComplex.toCycles_i, homCochainComplex_d_hom']
     have he : (p + (q + 1) : ℤ) = p + q + 1 := by ring
-    rw [hsgn, Int.cast_smul_eq_zsmul,
+    rw [← Int.coe_negOnePow k p, Int.cast_smul_eq_zsmul,
       ← HomologicalComplex.XIsoOfEq_hom_comp_d (completeStandardComplex k G) he (p + q),
       Category.assoc, ← hheart, Preadditive.comp_add, Linear.comp_smul]
     simp only [HomologicalComplex.XIsoOfEq, eqToIso.hom, ← Category.assoc, eqToHom_trans,
@@ -757,5 +667,62 @@ theorem tateCupOfDiagonal_delta_both_heart_class (D : DiagonalApprox k G)
     rfl
   rw [hbd, ← ModuleCat.comp_apply, HomologicalComplex.toCycles_comp_homologyπ]
   simp
+
+/-- **Annihilating two-sided `δ`-compatibility of `tateCupOfDiagonal`**
+(`cup:delta-both-tate`(a), chain-level core).  For short exact sequences `SA`,
+`SB`, a target `C`, and a pairing `φ : SA.X₂ ⊗ SB.X₂ ⟶ C` annihilating
+`SA.X₁ ⊗ SB.X₁` (`hann`) with induced pairings `φ_left`, `φ_right`
+(`hleft`, `hright`), for every `p q : ℤ`,
+`(δα) ∪ β + (-1)ᵖ α ∪ (δβ) = 0` in `Ĥ^{p+q+1}(G, C)`, the target held fixed on
+both summands, with `δ = TateCohomology.δ`.
+
+Relocated here from `CFT.Cup.CochainDescent` (where the statement originally sat
+next to `tateCupOfDiagonal`): the proof consumes `exists_tateδ_cochain_repr` and
+the per-slot descent helpers `tateδ_cup_left_descent` / `tateδ_cup_right_descent`,
+which live in this file and cannot be referenced from `CochainDescent` without an
+import cycle.  Consumed by `CFT.Cup.Tate` (`tateCup_delta_both`). -/
+-- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a), chain-level core for tateCupOfDiagonal
+-- Proof: instance of the SES-free engine `tateCupOfDiagonal_delta_both_heart_class`, fed the
+-- cocycle representatives (`exists_tateCohomology_cocycle_repr`) and the connecting cochains of
+-- the per-slot descents (`cyclesMk_iCycles'` turns their `homologyπ` bridges into its `hcl…`
+-- hypotheses). Not circular: the engine uses only `cochainCup_delta_both_heart`.
+theorem tateCupOfDiagonal_delta_both (D : DiagonalApprox k G)
+    {SA SB : ShortComplex (Rep k G)} (hSA : SA.ShortExact) (hSB : SB.ShortExact)
+    (C : Rep k G)
+    (φ : SA.X₂ ⊗ SB.X₂ ⟶ C)
+    (φ_left : SA.X₃ ⊗ SB.X₁ ⟶ C)
+    (φ_right : SA.X₁ ⊗ SB.X₃ ⟶ C)
+    (_hann : MonoidalCategory.tensorHom SA.f SB.f ≫ φ = 0)
+    (_hleft : MonoidalCategory.tensorHom (𝟙 SA.X₂) SB.f ≫ φ =
+      MonoidalCategory.tensorHom SA.g (𝟙 SB.X₁) ≫ φ_left)
+    (_hright : MonoidalCategory.tensorHom SA.f (𝟙 SB.X₂) ≫ φ =
+      MonoidalCategory.tensorHom (𝟙 SA.X₁) SB.g ≫ φ_right)
+    (p q : ℤ) :
+    MonoidalCategory.tensorHom (TateCohomology.δ hSA p)
+          (𝟙 (tateCohomology SB.X₃ q)) ≫
+        tateCupOfDiagonal D SA.X₁ SB.X₃ C φ_right (p + 1) q ≫
+          eqToHom (by rw [show ((p + 1) + q : ℤ) = p + (q + 1) by ring])
+      + ((-1 : k) ^ p.natAbs) •
+          (MonoidalCategory.tensorHom (𝟙 (tateCohomology SA.X₃ p))
+              (TateCohomology.δ hSB q) ≫
+            tateCupOfDiagonal D SA.X₃ SB.X₁ C φ_left p (q + 1))
+      = 0 := by
+  refine ModuleCat.hom_ext (TensorProduct.ext' fun α β => ?_)
+  obtain ⟨a'', ha'', hα⟩ := exists_tateCohomology_cocycle_repr SA.X₃ p α
+  obtain ⟨b'', hb'', hβ⟩ := exists_tateCohomology_cocycle_repr SB.X₃ q β
+  obtain ⟨a_lift, za, hconnA, hgA, hbrA, -⟩ :=
+    tateδ_cup_left_descent D hSA φ_right a'' ha'' α hα β b'' hb'' hβ
+  obtain ⟨b_lift, zb, hconnB, hgB, hbrB, -⟩ :=
+    tateδ_cup_right_descent D hSB φ_left α a'' ha'' hα β b'' hb'' hβ
+  have key := tateCupOfDiagonal_delta_both_heart_class D SA.f SA.g SB.f SB.g φ φ_left φ_right
+    _hleft _hright p q a_lift _ a'' b_lift _ b'' hgA hconnA hgB hconnB
+    (iCycles_d_forget₂' (p + 1) za) hb'' ha'' (iCycles_d_forget₂' (q + 1) zb)
+    ((TateCohomology.δ hSA p).hom α) β α ((TateCohomology.δ hSB q).hom β)
+    (by rw [cyclesMk_iCycles', hbrA]) hβ hα (by rw [cyclesMk_iCycles', hbrB])
+  rw [ModuleCat.hom_add, ModuleCat.hom_smul, LinearMap.add_apply, LinearMap.smul_apply,
+    ModuleCat.hom_zero, LinearMap.zero_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply, ModuleCat.id_apply]
+  exact key
 
 end CFT.Cup

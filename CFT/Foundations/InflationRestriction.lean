@@ -2208,6 +2208,7 @@ around the term `Hⁿ(G, A)` of the degree-`n` five-term inflation–restriction
 sequence. The first map is `CFT.Foundations.inf … n`, the second is
 `resToInvariantsHigher` (corestriction of `resⁿ` into the `G/H`-invariants). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — degree-n inf/res complex
+@[implicit_reducible]
 noncomputable def infResComplexHigher (n : ℕ) (hn : 1 ≤ n)
     (hvanish : ∀ i, 1 ≤ i → i ≤ n - 1 →
       CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i)) :

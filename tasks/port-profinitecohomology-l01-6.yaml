@@ -191,3 +191,16 @@ notes: |
   Final state of this session: `bash scripts/port-gate.sh` -> **GATE PASS** (full build 3558 jobs
   green, sorry census PASS, rule 1 OK, 0 warnings, statements preserved in 8 files, hidden `ours` 0,
   declared `ours` 5, all verdicts complete).
+  Third `port/cft` merge (2026-09-30, merge-race revision): the only conflict was an add/add on
+  `dashboard/definitions/CFT.Foundations.restrictedTateComplex.json` - `port-foundations-tag-pass-2`
+  wrote its own `deferred` record for the same definition while this branch was in review.  Resolved
+  by running the repository's own merge driver (`scripts/json_union_merge.py`, whose verdict-record
+  add/add support landed in port/cft commit 4c1ee485c) on the two stages: the result keeps **both**
+  sides' `tried` entries (6 total) and both `reason` texts, verdict stays `deferred`, `task` lists
+  both landing tasks (`port-profinitecohomology-l01-6-1`, `port-foundations-tag-pass-2-1`).  Note for
+  the next session: those two tasks now both own the definition-site tag of `restrictedTateComplex`;
+  `port-foundations-tag-pass-2-1` is the one that also does the rule-1 `Fintype.ofFinite` cleanup of
+  CFT/Foundations/TateChangeOfGroup.lean that the tag needs, so it should be the survivor.
+  Re-verified after the merge: full `lake build` = `Build completed successfully (3558 jobs)`
+  (.lake/rev3-build.log) and `bash scripts/port-gate.sh` -> **GATE PASS** (.lake/rev4-gate.log:
+  seams 41 theorems in 8 modules, hidden ours 0, declared ours 5).

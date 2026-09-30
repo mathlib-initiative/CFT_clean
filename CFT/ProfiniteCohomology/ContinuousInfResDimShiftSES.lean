@@ -60,6 +60,7 @@ i.e. `(A^V)^{U/V}`.  Taken literally as `forget₂` of the SES-(a) term of
 `CFT.Foundations.invSESa`, so it is *definitionally* the first module of SES (a)
 instantiated at this layer. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) first term (A^V)^{U/V}
+@[implicit_reducible]
 noncomputable def layerInfResSESaX1Obj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -107,6 +108,7 @@ induced on the invariants term by the equivariant coefficient inclusion
 `A^V ↪ A^{V'}` (`layerInfResCoeffIncl`), i.e. its restriction to the invariants
 submodules (invariance witnessed by `layerInfResCoeffIncl_maps_invariants`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) first term transition map
+@[implicit_reducible]
 noncomputable def layerInfResSESaX1Map {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     layerInfResSESaX1Obj A U V ⟶ layerInfResSESaX1Obj A U V' :=
@@ -150,6 +152,7 @@ its transition maps are `layerInfResSESaX1Map`, with functoriality laws
 of `layerInfResRight`, but on the underlying module (`forget₂`) rather than on
 cohomology. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) first term functor
+@[implicit_reducible]
 noncomputable def layerInfResSESaX1 : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerInfResSESaX1Obj A U V
   map {P Q} f := layerInfResSESaX1Map A U
@@ -184,6 +187,7 @@ restricted to `(U/V)`-invariants. -/
 `A^V ↪ A^{V'}` (`Submodule.inclusion (invariants_comp_subtype_mono h)`), i.e.
 `x ↦ (τ' ↦ incl (x (q τ')))`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — coinduced change-of-group map
+@[implicit_reducible]
 noncomputable def layerInfResSESaX2Raw {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     ((ind (Rep.quotientToInvariants A V)).V) →ₗ[k] ((ind (Rep.quotientToInvariants A V')).V) :=
@@ -248,6 +252,7 @@ theorem layerInfResSESaX2Raw_maps_invariants {V' V : Subgroup G} [V.Normal] [V'.
 the underlying `ModuleCat k` of the middle term
 `(invSESa (Rep.quotientToInvariants A V) (U/V)).X₂`, i.e. the coinduced-middle module `I^{U/V}`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) middle term I^{U/V}
+@[implicit_reducible]
 noncomputable def layerInfResSESaX2Obj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -270,6 +275,7 @@ theorem layerInfResSESaX2Obj_def (V : LayerInfResIndexCat U) :
 term by the coinduced change-of-group map `layerInfResSESaX2Raw` (invariance
 witnessed by `layerInfResSESaX2Raw_maps_invariants`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) middle term transition map
+@[implicit_reducible]
 noncomputable def layerInfResSESaX2Map {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     layerInfResSESaX2Obj A U V ⟶ layerInfResSESaX2Obj A U V' :=
@@ -316,6 +322,7 @@ theorem layerInfResSESaX2Map_comp {V V' W : LayerInfResIndexCat U}
 abstract inflation–restriction diagram, with the invariants-restricted coinduced
 change-of-group maps as transition maps. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) middle term functor
+@[implicit_reducible]
 noncomputable def layerInfResSESaX2 : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerInfResSESaX2Obj A U V
   map {P Q} f := layerInfResSESaX2Map A U
@@ -351,6 +358,7 @@ map carries `ker proj_V` into `ker proj_{V'}` — `layerInfResSESaX3Proj_ker_le`
 the underlying `ModuleCat k` of the image term `(invSESa (Rep.quotientToInvariants A V) (U/V)).X₃
 = invSESaB (Rep.quotientToInvariants A V) (U/V)`, i.e. the image module `B_V`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) image term B_V
+@[implicit_reducible]
 noncomputable def layerInfResSESaX3Obj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -372,6 +380,7 @@ theorem layerInfResSESaX3Obj_def (V : LayerInfResIndexCat U) :
 SES-(a) middle map `(invSESa (Rep.quotientToInvariants A V) (U/V)).g = factorThruImage`).  This is
 the surjection through which the image-term transition maps are induced. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) image factorisation Iᴴ ↠ B_V
+@[implicit_reducible]
 noncomputable def layerInfResSESaX3Proj (V : LayerInfResIndexCat U) :
     layerInfResSESaX2Obj A U V ⟶ layerInfResSESaX3Obj A U V :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -403,6 +412,7 @@ SES-(a) first map `(invSESa (Rep.quotientToInvariants A V) (U/V)).f = (shiftUpIn
 invariants dimension-shift short complex, whose (unconditional) middle-exactness
 gives `ker g_V = range f_V`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) X₁ → X₂ inclusion Aᴴ ↪ Iᴴ
+@[implicit_reducible]
 noncomputable def layerInfResSESaFMap (V : LayerInfResIndexCat U) :
     layerInfResSESaX1Obj A U V ⟶ layerInfResSESaX2Obj A U V :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -516,6 +526,7 @@ theorem layerInfResSESaX3Proj_ker_le {V V' : LayerInfResIndexCat U}
 characterising square `proj_V ≫ (this) = X₂map ≫ proj_{V'}`
 (`layerInfResSESaX3_fac`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) image term transition map
+@[implicit_reducible]
 noncomputable def layerInfResSESaX3Map {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     layerInfResSESaX3Obj A U V ⟶ layerInfResSESaX3Obj A U V' :=
@@ -578,6 +589,7 @@ maps.  Its object value is `layerInfResSESaX3Obj` (the underlying module of
 `layerInfResSESaX3Map`, with functoriality laws `layerInfResSESaX3Map_refl` /
 `layerInfResSESaX3Map_comp`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) image term functor
+@[implicit_reducible]
 noncomputable def layerInfResSESaX3 : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerInfResSESaX3Obj A U V
   map {P Q} f := layerInfResSESaX3Map A U
@@ -607,6 +619,7 @@ layer `V ≤ U`: the underlying-module map of the finite SES-(a) inclusion
 `(invSESa (Rep.quotientToInvariants A V) (U/V)).f : (A^V)^{U/V} → I^{U/V}` (the invariants of the
 constant inclusion `A ↪ Ind A`), i.e. `forget₂` of `invSESa.f`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) map f componentwise
+@[implicit_reducible]
 noncomputable def layerInfResSESaFApp (V : LayerInfResIndexCat U) :
     layerInfResSESaX1Obj A U V ⟶ layerInfResSESaX2Obj A U V :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -643,6 +656,7 @@ layerInfResSESaX2` of layer functors, componentwise the `forget₂` of the finit
 SES-(a) inclusion `invSESa.f` (`layerInfResSESaFApp`).  Naturality is
 `layerInfResSESaFApp_naturality`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) natural transformation f
+@[implicit_reducible]
 noncomputable def layerInfResSESaF : layerInfResSESaX1 A U ⟶ layerInfResSESaX2 A U where
   app V := layerInfResSESaFApp A U V
   naturality {X Y} f := layerInfResSESaFApp_naturality A U
@@ -658,6 +672,7 @@ layerInfResSESaX3` of layer functors, componentwise the image factorisation epi
 `Iᴴ ↠ B_V` (`layerInfResSESaX3Proj`, the `forget₂` of the finite SES-(a) map
 `invSESa.g`).  Naturality is the characterising square `layerInfResSESaX3_fac`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) natural transformation g
+@[implicit_reducible]
 noncomputable def layerInfResSESaG : layerInfResSESaX2 A U ⟶ layerInfResSESaX3 A U where
   app V := layerInfResSESaX3Proj A U V
   naturality {X Y} f := (layerInfResSESaX3_fac A U
@@ -690,6 +705,7 @@ theorem layerInfResSESaFApp_comp_gApp_zero (V : LayerInfResIndexCat U) :
 `layerInfResSESaFApp_comp_gApp_zero`.  Analogous to `layerInfResDiagram`, but the
 non-vanishing SES (a) `0 → Aᴴ → Iᴴ → B → 0` at module (`forget₂`) level. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the SES (a) layer ShortComplex
+@[implicit_reducible]
 noncomputable def layerInfResSESaDiagram :
     ShortComplex (LayerInfResIndexCat U ⥤ ModuleCat.{u} k) :=
   ShortComplex.mk (layerInfResSESaF A U) (layerInfResSESaG A U) (by
@@ -743,6 +759,7 @@ underlying `k`-linear map of `cokernel.π (shiftUpHom (Rep.quotientToInvariants 
 `shiftUp (Rep.quotientToInvariants A V)` by definition).  This is the surjection through which the
 SES-(b) middle-term change-of-group map is descended. -/
 -- blueprint.tex foundations:dim-shift; foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def layerInfResShiftUpProj (V : Subgroup G) [V.Normal] :
     (ind (Rep.quotientToInvariants A V)).V →ₗ[k] (CFT.Foundations.shiftUp
         (Rep.quotientToInvariants A V)).V :=
@@ -850,6 +867,7 @@ theorem layerInfResSESaX2Raw_comp {W V' V : Subgroup G} [V.Normal] [V'.Normal] [
 surjection `proj_V`, i.e. the unique map with `rawFull ∘ proj_V = proj_{V'} ∘ raw`
 (`layerInfResSESbX2RawFull_fac`), well-defined by `layerInfResShiftUpProj_ker_le`. -/
 -- blueprint.tex foundations:dim-shift; foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def layerInfResSESbX2RawFull {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     (CFT.Foundations.shiftUp (Rep.quotientToInvariants A V)).V →ₗ[k]
@@ -1006,6 +1024,7 @@ intertwining `layerInfResSESbX2RawFull_intertwine`.  This is the degree-`0`
 shifted-term coefficient map used in the change-of-group morphism of the
 invariants dimension-shift defining SES (feeding `map_comm_δ`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — shifted coefficient morphism φ₃
+@[implicit_reducible]
 noncomputable def layerInfResSESbShiftCoeffIncl {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     Rep.res (layerInfResRangeMap U h)
@@ -1022,6 +1041,7 @@ the underlying `ModuleCat k` of `(invSESb (Rep.quotientToInvariants A V) (U/V)).
 (shiftUpInvariantsShortComplex (Rep.quotientToInvariants A V) (U/V)).X₃`, i.e. the
 `(U/V)`-invariants `(A₁^V)^{U/V}` of the shifted module. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) middle term (A₁^V)^{U/V}
+@[implicit_reducible]
 noncomputable def layerInfResSESbX2Obj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   ModuleCat.of k
@@ -1048,6 +1068,7 @@ theorem layerInfResSESbX2Obj_eq (V : LayerInfResIndexCat U) :
 map `layerInfResSESbX2RawFull` restricted to the invariants terms (invariance
 witnessed by `layerInfResSESbX2RawFull_maps_invariants`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) middle term transition map
+@[implicit_reducible]
 noncomputable def layerInfResSESbX2Map {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     layerInfResSESbX2Obj A U V ⟶ layerInfResSESbX2Obj A U V' :=
@@ -1089,6 +1110,7 @@ abstract inflation–restriction diagram, with the invariants-restricted shifted
 change-of-group maps as transition maps.  This is the genuinely functorial
 dimension-shift middle term (analogue of `layerInfResSESaX2` for SES (a)). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) middle term functor
+@[implicit_reducible]
 noncomputable def layerInfResSESbX2 : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerInfResSESbX2Obj A U V
   map {P Q} f := layerInfResSESbX2Map A U
@@ -1130,6 +1152,7 @@ the underlying `ModuleCat k` of the right term
 the SES-(b) `X₃` term of `CFT.Foundations.invSESb`, so it is *definitionally* the
 underlying module of the conjugation representation on `H¹(U/V, A^V)`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) right term H¹(U/V, A^V)
+@[implicit_reducible]
 noncomputable def layerInfResSESbX3Obj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -1160,6 +1183,7 @@ underlying module (the same raw inflation whose invariants-restriction is
 `layerInfResRightMap`; here the restriction-to-invariants step is dropped).  The
 domain/codomain match `layerInfResSESbX3Obj` definitionally. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) right term transition map
+@[implicit_reducible]
 noncomputable def layerInfResSESbX3Map {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     layerInfResSESbX3Obj A U V ⟶ layerInfResSESbX3Obj A U V' :=
@@ -1190,6 +1214,7 @@ are `layerInfResSESbX3Map`, with functoriality laws `layerInfResSESbX3Map_refl` 
 `layerInfResSESbX3Map_comp`.  This mirrors `layerInfResRight` (the invariants
 right term) at the module level, dropping the restriction-to-invariants step. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) right term functor
+@[implicit_reducible]
 noncomputable def layerInfResSESbX3 : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerInfResSESbX3Obj A U V
   map {P Q} f := layerInfResSESbX3Map A U
@@ -1225,6 +1250,7 @@ module of `(invSESb ..).X₁ = invSESaB` (reused SES-(a) image term) and its
 codomain `layerInfResSESbX2Obj` is the underlying module of `(invSESb ..).X₂ =
 (A₁^V)^{U/V}`, both by definitional unfolding. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) map f componentwise (B_V ↪ A₁ᴴ)
+@[implicit_reducible]
 noncomputable def layerInfResSESbFApp (V : LayerInfResIndexCat U) :
     layerInfResSESaX3Obj A U V ⟶ layerInfResSESbX2Obj A U V :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -1243,6 +1269,7 @@ module of `(invSESb ..).X₂ = (A₁^V)^{U/V}` and its codomain `layerInfResSESb
 is the underlying module of `(invSESb ..).X₃ = H¹(U/V, A^V)`, both by definitional
 unfolding. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) map g componentwise (invConnecting)
+@[implicit_reducible]
 noncomputable def layerInfResSESbGApp (V : LayerInfResIndexCat U) :
     layerInfResSESbX2Obj A U V ⟶ layerInfResSESbX3Obj A U V :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -1260,6 +1287,7 @@ factorisation and the SES-(b) inclusion: `proj_V ≫ f_b(V) = gShift V`
 (`layerInfResSESaX3Proj_comp_SESbFApp`), and its underlying map is the
 invariants-restriction of `layerInfResShiftUpProj`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — invariants cokernel projection Iᴴ ↠ A₁ᴴ
+@[implicit_reducible]
 noncomputable def layerInfResSESbGShift (V : LayerInfResIndexCat U) :
     layerInfResSESaX2Obj A U V ⟶ layerInfResSESbX2Obj A U V :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -1402,6 +1430,26 @@ theorem layerInfResSESbGApp_eq (V : LayerInfResIndexCat U) :
     CFT.Foundations.invConnecting]
   rfl
 
+-- Mathlib states `map_H0Iso_hom_f` on `(shortComplexH0 B).f`, whose source `(shortComplexH0 B).X₁`
+-- is `↧B.ρ.invariants` only after unfolding `groupCohomology.shortComplexH0` (Mathlib declares the
+-- lemma under the same flag); the `cancel_mono` rewrite needs that unfolding.
+set_option backward.isDefEq.respectTransparency false in
+/-- Degree-`0` functoriality read through `H0Iso⁻¹`: a map `g` of invariants compatible with a
+coefficient morphism `φ` along the invariants inclusions satisfies
+`g ≫ (H0Iso C).inv = (H0Iso B).inv ≫ map f φ 0`. The inverse form of Mathlib's
+`groupCohomology.map_H0Iso_hom_f`. -/
+theorem H0Iso_inv_comp_map {H K : Type u} [Group H] [Group K] {B : Rep k K} {C : Rep k H}
+    (f : H →* K) (φ : Rep.res f B ⟶ C)
+    (g : ModuleCat.of k B.ρ.invariants ⟶ ModuleCat.of k C.ρ.invariants)
+    (hg : g ≫ (groupCohomology.shortComplexH0 C).f
+      = (groupCohomology.shortComplexH0 B).f ≫ φ.toModuleCatHom) :
+    g ≫ (groupCohomology.H0Iso C).inv
+      = (groupCohomology.H0Iso B).inv ≫ groupCohomology.map f φ 0 := by
+  rw [← cancel_mono (groupCohomology.H0Iso C).hom,
+    ← cancel_mono (groupCohomology.shortComplexH0 C).f]
+  simp only [Category.assoc, groupCohomology.map_H0Iso_hom_f, Iso.inv_hom_id_assoc]
+  exact hg
+
 -- `map_H0Iso_hom_f` (the degree-0 functoriality bridge) is declared under
 -- `backward.isDefEq.respectTransparency false`; match it so `simp` can fire it.
 set_option backward.isDefEq.respectTransparency false in
@@ -1432,55 +1480,18 @@ theorem layerInfResSESbGApp_naturality_H0 {V V' : LayerInfResIndexCat U}
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
-  -- Establish the square in the reduced `H0Iso` form (`resH0NatIso`'s components
-  -- are `H0Iso (Rep.res H.subtype X)`).  Its coefficient reps are
-  -- `A₀ = Rep.res (U/V).subtype (shiftUpSC (A^V)).X₃`, `B₀` the analogue at `V'`.
-  have key :
-      layerInfResSESbX2Map A U h
-          ≫ (groupCohomology.H0Iso
-              (Rep.res (layerImgQuot U (V'.obj.unop : Subgroup G)).subtype
-                (CFT.Foundations.shiftUpShortComplex
-                  (Rep.quotientToInvariants A (V'.obj.unop : Subgroup G))).X₃)).inv
-        = (groupCohomology.H0Iso
-              (Rep.res (layerImgQuot U (V.obj.unop : Subgroup G)).subtype
-                (CFT.Foundations.shiftUpShortComplex
-                  (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))).X₃)).inv
-          ≫ groupCohomology.map (layerInfResRangeMap U h)
-              (layerInfResSESbShiftCoeffIncl A U h) 0 := by
-    -- The pure `k`-linear content: `X₂ᵇmap` (restriction of `φ₃.hom =
-    -- layerInfResSESbX2RawFull` to invariants) followed by the invariants
-    -- inclusion `f_B` equals the inclusion `f_A` followed by `φ₃`.  Both send an
-    -- invariant vector `y` to `layerInfResSESbX2RawFull A h y.1`.
-    have hcontent :
-        layerInfResSESbX2Map A U h
-            ≫ (groupCohomology.shortComplexH0
-                (Rep.res (layerImgQuot U (V'.obj.unop : Subgroup G)).subtype
-                  (CFT.Foundations.shiftUpShortComplex
-                    (Rep.quotientToInvariants A (V'.obj.unop : Subgroup G))).X₃)).f
-          = (groupCohomology.shortComplexH0
-                (Rep.res (layerImgQuot U (V.obj.unop : Subgroup G)).subtype
-                  (CFT.Foundations.shiftUpShortComplex
-                    (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))).X₃)).f
-            ≫ (layerInfResSESbShiftCoeffIncl A U h).toModuleCatHom := by
-      apply ModuleCat.hom_ext
-      refine LinearMap.ext fun y => ?_
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply, groupCohomology.shortComplexH0_f,
-        ModuleCat.hom_ofHom]
-      rfl
-    -- Cancel the iso `(H0Iso B₀).hom` and the mono invariants inclusion
-    -- `(shortComplexH0 B₀).f`, then apply Mathlib's degree-0 functoriality bridge
-    -- `map_H0Iso_hom_f` (`map f φ 0 ≫ H0Iso.hom ≫ f = H0Iso.hom ≫ f ≫ φ`); the
-    -- residual square is exactly `hcontent`.
-    rw [← cancel_mono (groupCohomology.H0Iso _).hom,
-        ← cancel_mono (groupCohomology.shortComplexH0
-          (Rep.res (layerImgQuot U (V'.obj.unop : Subgroup G)).subtype
-            (CFT.Foundations.shiftUpShortComplex
-              (Rep.quotientToInvariants A (V'.obj.unop : Subgroup G))).X₃)).f]
-    simp only [Category.assoc, groupCohomology.map_H0Iso_hom_f, Iso.inv_hom_id_assoc]
-    exact hcontent
-  -- The stated square is `key` transported across `resH0NatIso`'s component
-  -- definition (defeq at the object level).
-  simpa only [CFT.Foundations.resH0NatIso, NatIso.ofComponents_inv_app] using key
+  -- `resH0NatIso`'s components are `H0Iso (Rep.res H.subtype X)`; the square is the degree-`0`
+  -- functoriality `H0Iso_inv_comp_map` applied to the pure `k`-linear content: `X₂ᵇmap`
+  -- followed by the invariants inclusion equals the inclusion followed by `φ₃`, both sending an
+  -- invariant vector `y` to `layerInfResSESbX2RawFull A h y.1`.
+  simpa only [CFT.Foundations.resH0NatIso, NatIso.ofComponents_inv_app] using
+    H0Iso_inv_comp_map (layerInfResRangeMap U h) (layerInfResSESbShiftCoeffIncl A U h)
+      (layerInfResSESbX2Map A U h) (by
+        apply ModuleCat.hom_ext
+        refine LinearMap.ext fun y => ?_
+        simp only [ModuleCat.hom_comp, LinearMap.comp_apply, groupCohomology.shortComplexH0_f,
+          ModuleCat.hom_ofHom]
+        rfl)
 
 /-- **The coinduced middle-term coefficient morphism `φ₂`** `Ind_{G⧸V}(A^V) ⟶
 Ind_{G⧸V'}(A^{V'})` for `V' ≤ V`, equivariant for the layer-group tower map
@@ -1491,6 +1502,7 @@ middle (`X₂`) coefficient map of the change-of-group morphism of the
 `(U/V)`-restricted defining SES `0 → A^V → Ind(A^V) → A₁^V → 0` fed to
 `map_comm_δ` (mirrors `layerInfResSESbShiftCoeffIncl`, the `X₃` shifted map). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — coinduced coefficient morphism φ₂
+@[implicit_reducible]
 noncomputable def layerInfResSESbCoindCoeffIncl {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     Rep.res (layerInfResRangeMap U h)
@@ -1597,6 +1609,7 @@ layerInfResSESbX2` (`X₁ = B_V ⟶ X₂ = (A₁^V)^{U/V}`) of layer functors,
 componentwise the `forget₂` of the finite SES-(b) image inclusion `invSESb.f`
 (`layerInfResSESbFApp`).  Naturality is `layerInfResSESbFApp_naturality`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) natural transformation f
+@[implicit_reducible]
 noncomputable def layerInfResSESbF : layerInfResSESaX3 A U ⟶ layerInfResSESbX2 A U where
   app V := layerInfResSESbFApp A U V
   naturality {X Y} f := layerInfResSESbFApp_naturality A U
@@ -1613,6 +1626,7 @@ componentwise the `forget₂` of the finite SES-(b) connecting map `invSESb.g =
 invConnecting` (`layerInfResSESbGApp`).  Naturality is
 `layerInfResSESbGApp_naturality`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) natural transformation g
+@[implicit_reducible]
 noncomputable def layerInfResSESbG : layerInfResSESbX2 A U ⟶ layerInfResSESbX3 A U where
   app V := layerInfResSESbGApp A U V
   naturality {X Y} f := layerInfResSESbGApp_naturality A U
@@ -1646,6 +1660,7 @@ theorem layerInfResSESbFApp_comp_gApp_zero (V : LayerInfResIndexCat U) :
 the SES-(a) `layerInfResSESaDiagram`, but the non-vanishing SES (b)
 `0 → B_V → (A₁^V)^{U/V} → H¹(U/V, A^V) → 0` at module (`forget₂`) level. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the SES (b) layer ShortComplex
+@[implicit_reducible]
 noncomputable def layerInfResSESbDiagram :
     ShortComplex (LayerInfResIndexCat U ⥤ ModuleCat.{u} k) :=
   ShortComplex.mk (layerInfResSESbF A U) (layerInfResSESbG A U) (by
@@ -1702,6 +1717,7 @@ literally as `groupCohomology` of the `X₃` term of `CFT.Foundations.invSESa`, 
 it is *definitionally* the source object of `CFT.Foundations.invSESa_δ` at this
 layer. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) image-term cohomology
+@[implicit_reducible]
 noncomputable def layerInfResSESaX3CohObj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -1751,6 +1767,7 @@ Functoriality follows by iso cancellation, mirroring `layerInfResRightMap_refl` 
 `groupCohomology (invSESa ..).X₁ (n+1)`, so it is *definitionally* the exact
 target of the finite connecting map `invSESa_δ`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) target Hⁿ⁺¹((G/V)/(U/V), (A^V)^{U/V})
+@[implicit_reducible]
 noncomputable def layerInfResSESaX1CohObj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -1780,6 +1797,7 @@ inflation induces on the SES-(a) first (left) term along the group tower
 `(A^V)^{U/V} ↪ (A^{V'})^{U/V'}` (`inf_comp_layerInfResLeftIso_inv`), stated via
 `layerInfResLeftIso` / `layerCoeffIso` per this task's note. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) first-term cohomology transition
+@[implicit_reducible]
 noncomputable def layerInfResSESaX1CohMap {V V' : LayerInfResIndexCat U}
     (_h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     layerInfResSESaX1CohObj A n U V ⟶ layerInfResSESaX1CohObj A n U V' :=
@@ -1825,6 +1843,7 @@ map `δ^{(a)}`.  Its object value is `layerInfResSESaX1CohObj` (the honest finit
 `Hⁿ⁺¹(G/U, A^U)`), with functoriality laws `layerInfResSESaX1CohMap_refl` /
 `layerInfResSESaX1CohMap_comp`.  This mirrors the shape of `layerInfResRight`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) first-term cohomology functor
+@[implicit_reducible]
 noncomputable def layerInfResSESaX1Coh : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerInfResSESaX1CohObj A n U V
   map {P Q} f := layerInfResSESaX1CohMap A n U
@@ -1859,6 +1878,7 @@ image factorisation `layerInfResSESaX3_fac`. -/
 isos `layerQuotQuotEquiv`, i.e.
 `(layerQuotQuotEquiv h_V).symm ∘ (layerQuotQuotEquiv h_V')`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer group hom (G/V')/(U/V') → (G/V)/(U/V)
+@[implicit_reducible]
 noncomputable def layerInfResSESaLayerHom {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     ((G ⧸ (V'.obj.unop : Subgroup G)) ⧸ layerImgQuot U (V'.obj.unop : Subgroup G)) →*
@@ -1969,6 +1989,7 @@ theorem layerInfResSESaX2_intertwining {V V' : LayerInfResIndexCat U}
 /-- The **Rep-level compatible-pair coefficient morphism on the SES-(a) middle
 term** `res f (X₂_V) ⟶ X₂_{V'}` over the layer group hom `f`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — X₂ compatible-pair coefficient morphism
+@[implicit_reducible]
 noncomputable def layerInfResSESaX2RepMap {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     Rep.res (layerInfResSESaLayerHom U h)
@@ -2039,6 +2060,7 @@ theorem layerInfResSESaX3_intertwining {V V' : LayerInfResIndexCat U}
 term** `res f (X₃_V) ⟶ X₃_{V'}` over the layer group hom `f`.  This is the honest
 coefficient consumed by `groupCohomology.map`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — X₃ compatible-pair coefficient morphism
+@[implicit_reducible]
 noncomputable def layerInfResSESaX3RepMap {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     Rep.res (layerInfResSESaLayerHom U h)
@@ -2084,6 +2106,7 @@ image-term coefficient morphism.  No `G/U` proxy shortcut: the domain/codomain
 are literally `layerInfResSESaX3CohObj` (definitionally `groupCohomology
 (invSESa ..).X₃ n`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) image-term cohomology transition
+@[implicit_reducible]
 noncomputable def layerInfResSESaX3CohMap {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     layerInfResSESaX3CohObj A n U V ⟶ layerInfResSESaX3CohObj A n U V' :=
@@ -2139,6 +2162,7 @@ pair, no `G/U` proxy), with functoriality laws `layerInfResSESaX3CohMap_refl` /
 `layerInfResSESaX3CohMap_comp`.  This mirrors `layerInfResSESaX1Coh` /
 `layerInfResSESbX3` / `layerInfResRight`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) image-term cohomology functor
+@[implicit_reducible]
 noncomputable def layerInfResSESaX3Coh : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerInfResSESaX3CohObj A n U V
   map {P Q} f := layerInfResSESaX3CohMap A n U
@@ -2182,6 +2206,7 @@ theorem layerInfResSESaX1_intertwining {V V' : LayerInfResIndexCat U}
 /-- The **Rep-level compatible-pair coefficient morphism on the SES-(a) first
 term** `res f (X₁_V) ⟶ X₁_{V'}` over the layer group hom `f`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — X₁ compatible-pair coefficient morphism
+@[implicit_reducible]
 noncomputable def layerInfResSESaX1RepMap {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     Rep.res (layerInfResSESaLayerHom U h)
@@ -2324,6 +2349,7 @@ which is *definitionally* `layerInfResSESaX3CohObj A n U V ⟶
 layerInfResSESaX1CohObj A n U V`.  This is the SOURCE-to-TARGET dimension-shift
 map of the finite-layer abstract inflation–restriction diagram. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer connecting map δ^{(a)}
+@[implicit_reducible]
 noncomputable def layerInfResSESaδ :
     layerInfResSESaX3Coh A n U ⟶ layerInfResSESaX1Coh A n U where
   app V :=
@@ -2426,6 +2452,7 @@ transition map `layerInfResSESaX1CohMap = leftIso_V.hom ≫ leftIso_{V'}.inv`
 composed with `leftIso_{V'}.hom` collapses to `leftIso_V.hom` (the constant
 functor's transition is the identity). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — R₁ ≅ constant left functor at degree n+1
+@[implicit_reducible]
 noncomputable def layerInfResSESaX1CohLeftIso :
     layerInfResSESaX1Coh A n U ≅ layerInfResLeft A (n + 1) U :=
   CategoryTheory.NatIso.ofComponents
@@ -2451,6 +2478,7 @@ followed by the finite-layer abstract inflation natural transformation
 `layerInfResInf A (n+1) U`.  Its component at a layer `V` is exactly the abstract
 inflation `inf (A^V) (U/V) (n+1)` (`layerInfResSESaInfLeg_app`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — inflation leg R₁ ⟶ mid at degree n+1
+@[implicit_reducible]
 noncomputable def layerInfResSESaInfLeg :
     layerInfResSESaX1Coh A n U ⟶ layerInfResMid A (n + 1) U :=
   (layerInfResSESaX1CohLeftIso A n U).hom ≫ layerInfResInf A (n + 1) U
@@ -2481,6 +2509,7 @@ of the SES-(a) image-term coefficient map `B_V ↪ (A₁^V)^{U/V}` followed by t
 is reduced, via `inf_invSESa_δ` per layer, to the naturality of the composite
 `layerInfResSESaδ ≫ layerInfResSESaInfLeg`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RHS leg component (B-inflation ≫ δ_{G/V})
+@[implicit_reducible]
 noncomputable def layerInfResSESaδInfRHSApp (V : LayerInfResIndexCat U) :
     (layerInfResSESaX3Coh A n U).obj V ⟶ (layerInfResMid A (n + 1) U).obj V :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -2517,6 +2546,7 @@ explicit `inf_invSESa_δ` right-hand side, `B`-inflation ≫ `δ_{G/V}`).  Natur
 is reduced, via `layerInfResSESaδInfRHSApp_eq` per layer, to the naturality of
 the composite `layerInfResSESaδ ≫ layerInfResSESaInfLeg`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RHS leg (B-inflation ≫ δ_{G/V})
+@[implicit_reducible]
 noncomputable def layerInfResSESaδInfRHS :
     layerInfResSESaX3Coh A n U ⟶ layerInfResMid A (n + 1) U where
   app V := layerInfResSESaδInfRHSApp A n U V

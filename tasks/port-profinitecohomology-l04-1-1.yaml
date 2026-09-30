@@ -30,6 +30,9 @@ description: |
 notes: |
   Filed 2026-09-30 by port-profinitecohomology-l04-1 (which landed Colimit, ContinuousCohomologyBiproductZero,
   ContinuousCohomologyTransportFinite, ContinuousInfResShiftLayerDeltaNat).
-  Available from that task: `ContinuousCohomology.resolutionMap_add` / `cochainsMap_add` / `map_coeff_add` and
-  the universe-general `ContinuousCohomology.functor k G n : TopRep.{max v w} k G ⥤ TopModuleCat.{max v w} k`
-  in CFT/ForMathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean.
+  Available from that task (CFT/ForMathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean):
+  `ContinuousCohomology.resolutionMap_add` / `cochainsMap_add` / `map_coeff_add`.
+  `ContinuousCohomology.functor k G n : TopRep.{v} k G ⥤ TopModuleCat.{v} k` has carrier universe = group
+  universe. Generalising it to `TopRep.{max v w}` is a rule-5 signature change of an existing def (tried and
+  reverted in port-profinitecohomology-l04-1, commit 147e9c8a3). For universe-general statements use the
+  object-level `continuousCohomology n X` / `ContinuousCohomology.map`, or pin the universe port-source had.

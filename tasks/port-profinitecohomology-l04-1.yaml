@@ -86,6 +86,12 @@ notes: |
     multiInd_functor_additive, multiInd_complex_X_additive, homogeneousCochains_additive. The file-level
     `attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts` became two named
     `private local instance`s (Rep.{w} ℤ H, TopModuleCat.{w} ℤ).
+  - Follow-up (not done here, reviewer round 1 optional item): `continuousCohomology_additive`
+    (ContinuousCohomologyBiproductZero) has a hidden seam needing `ContinuousCohomology.functor` (our
+    ForMathlib Functor literal over `ContinuousCohomology.map`). seamcheck counts it `upstream` because the
+    name is outside the `CFT.*` prefix. `functor` is a transparent wrapper, so `@[implicit_reducible]` on it
+    is a legitimate fix; it has ~10 consumer modules (ProfiniteCohomology/*, Foundations/TotalComplexQuasiIso),
+    so it needs a full rebuild + seamcheck re-run of those — do it in whichever task next touches Functoriality.lean.
   Lessons:
   - next time, `git add` explicit paths only: `git add -A CFT` swept the raw, unported port-source copies of
     the two deferred modules into a commit (fixed by a deletion commit).

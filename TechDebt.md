@@ -11,12 +11,11 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-09-28** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: the
-kernel cost won back, §C21, then a lessons pass over the whole cleanup. That pass added Part I
-§6A (delegating to agents) and §6B (working in the owner's tree), Part II §18 (bump triage) and
-§19 (build time), and backfilled what had gone unlogged: §A2, §B4, §C22, §C23 and failures
-§F17–§F23. Part IV records the Mathlib TODOs harvested from PR #19's code and docs, checked
-against Mathlib on 2026-09-28).
+Last updated: **2026-09-30** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: day one
+of the `cft` → `CFT_clean` port, slab 1 (§P1): Part I §6A.10, Part II §20 (measuring seams), §21
+(porting against an upstreamed API), the §8 wrapper licence, failures §F24–§F30. Before that,
+2026-09-28: the kernel cost won back, §C21, Part I §6A/§6B, Part II §18/§19, backfilled §A2, §B4,
+§C22, §C23, §F17–§F23, and Part IV's Mathlib TODOs harvested from PR #19).
 
 **What earns a place here.** Only things that would change what someone does next time: a rule,
 a trap, a measured cost, a method that worked, a failure and the rule taken from it. Not a diary
@@ -618,7 +617,9 @@ Workflows of fixers, reviewers and skeptics did most of §C14–§C21. These rul
      not build, and regressed every time.
    - "Leave it unchanged" is a good outcome. Ask for a confidence field.
    - Give agents disjoint files, or fixed line ranges of a shared file, and check new names for
-     clashes at integration.
+     clashes at integration. In a swarm, one writer per shared file: one ledger file per record,
+     `TechDebt.md` only via the slab finalize (it harvests `Lessons:` blocks), and no twin tasks
+     (`grep -l <name> tasks/*.yaml` first; twins collide on verdict files, §F24).
    - Cross-file fixes need a second round, because new lemmas are visible to other files only
      after the clone is rebuilt.
 3. **Make reviewers return numbers, and check what they cannot see.**
@@ -651,7 +652,8 @@ Workflows of fixers, reviewers and skeptics did most of §C14–§C21. These rul
    - Nine agents once ran 139 concurrent `lean` processes (§F21). Route every compile through a
      `flock` slot wrapper (at most 5 slots) that also applies the lakefile's `-D` options.
    - Forbid `&`, `xargs -P` and backgrounded compiles in briefs. Standalone tool sweeps count
-     against the same budget.
+     against the same budget. A `( … ) &` that keeps stdout open also defeats the agent tool's
+     timeout (§F28); detach fully with `setsid nohup … >log 2>&1 </dev/null &` (item 8).
    - Measure one per-file check before sizing a fan-out (≈18 s and 3 GB here).
    - Put free memory, `/tmp` usage and the owner-tree `git status` in the heartbeat.
    - `/tmp` is a RAM tmpfs. Full traces filled it, and agents and the Read/Write hooks stalled
@@ -702,6 +704,27 @@ Workflows of fixers, reviewers and skeptics did most of §C14–§C21. These rul
    - End every session by stopping the Lean servers and `lake serve` processes the agents
      started, never the owner's.
    - Before removing a toolchain a probe downloaded, check that nothing pins it.
+
+10. **Running a swarm against one integration branch (the port, 2026-09-29 →).** With 12
+    workers and 12 reviewers on `port/cft`, these held beyond item 2's one-writer rule (§F24–§F30).
+    - **Union-merge every shared ledger**: `.gitattributes` routes `dashboard/*.json`,
+      `dashboard/definitions/*.json` and the map/reshape JSON through `jsonunion`
+      (`scripts/json_union_merge.py`: strongest verdict wins, `tried` unioned); `tasks/sources/*.md`
+      uses `union`. Keep entries one per line, sorted.
+    - **No commits to the entrypoint while a batch validates**: use `safe-commit-port.sh` (§F27).
+    - **The gate runs every post-merge check first**, task-file schema included (§F25).
+    - **A check that did not finish fails**: `UNMEASURED`, never zero; self-test the checkers
+      (§F26, §20).
+    - **Judge a PR on what it adds**: the merge base specifies an existing file (§F30).
+    - **Budget attempts per definition, not markers per file**: ≤ 25 tool calls per load-bearing
+      definition, recorded once as a verdict (`tagged`, `api-lemma`, `restructured`, `deferred`,
+      `difficult`); cite an existing one. A count cap invites laundering (§20).
+    - **Park a human decision explicitly**: depend on a distant, non-cyclic open task and add a
+      STOP paragraph (§F29).
+    - **Price roles and model before scaling**: spend per landed module, reviewer and cache-read
+      shares (§P1). **Expect a critical path, not a worker shortage**: list-scheduling with
+      measured durations kept ≈4 of 12 slots busy, so cut bounces and gate time before adding
+      workers (operator log 2026-09-30).
 
 ## 6B. Working in Edison's tree
 
@@ -867,6 +890,7 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
     The same seam shows up as `id (α := …)`, `show T from e`, `change` and `erw`.
   - **Fix.** Put `@[implicit_reducible]` on the `def`. An imported `def` can take only
     `attribute [local implicit_reducible] X` (a global one fails with "not defined in this file").
+    For the port's seam gate a local tag is not enough ("Where a tag can live", below).
     A tag unfolds everywhere downstream, which is the difference from a flag scoped to one
     declaration. The whole build accepted §C16's seven tags unchanged. Still, a tag can break a
     proof that worked by accident: `shiftDownBaseIhomIso_kernelι_compat` failed until `shiftDown`
@@ -1172,6 +1196,35 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   - A `rfl` lemma about our own definition should unfold only that definition. `dualUnitIso`'s
     lemma reached through `unitIsoSelf → unitNatIso → conjugateIsoEquiv` until `dualUnitIso`
     was rebuilt with `Rep.mkIso` (§C16).
+- **Which definitions may be tagged: the wrapper licence after slab 1 (2026-09-30)**, drawn by
+  the review over 365 `tagged` verdicts in `dashboard/definitions/`.
+  - **A wrapper** is one term applied to fixed data: `ShortComplex.mk` of known maps, a functor
+    composite or image, an iso relabel, `(MonoidalClosed.pre i).app V` (`ihomPrecomp`),
+    `MonoidAlgebra.lift ℤ ℤ G 1` (`augmentation`), an eval-at-1 `LinearMap`. Tag it in its
+    defining module, even when that module has already landed.
+  - **Not a wrapper, even when the tag measurably clears the seam:** anything built on
+    `Classical.choice`/`Exists.choose` (`bilinDescFun`, `transgression`), recursor bodies
+    (`barCmpFamily`'s `Int.rec`, `barCmpDown`'s `Nat.rec` with a `.choose` step), `by classical`
+    hand-built equivalences (`ihomIndLeftIso`), definitions whose content is a choice
+    (`CompleteResolution.homotopyEquiv`). The cure is **one** characterisation lemma next to it
+    (`transgression_apply … := h.choose_spec.choose_spec.2.2`, or `:= rfl` where it holds), which
+    consumers `rw` with instead of `change`-ing through the definition. A verdict whose `reason`
+    says "transparent wrapper" while its own `fix` concedes an `Exists.choose` is the tell.
+  - **Where a tag can live.** Only in the defining file. From an importer a global tag is
+    rejected, and a `local` one (even `… in <decl>`) compiles but leaves the seam for the gate,
+    which rechecks the stored term where file-local settings do not apply (verified,
+    `port-profinitecohomology-contcochain-api-2-1`). Once tagged globally, delete later `attribute
+    [local implicit_reducible] X` lines: they error ("…is currently [implicit_reducible]").
+  - **Tags come in families.** Touching a landed module exposes its pre-existing hidden seams,
+    usually cleared by the same family of tags: `port-profinitecohomology-l01-3-1` was asked for
+    5 continuous-cochain wrappers and landed 17, `…-l01-7-1-1` was asked for 4 and landed 8.
+    Budget the whole family.
+  - **Verify that a tag is load-bearing, then sweep the markers it frees.** Dropping the six
+    `UniversalNorms` tags brought back 10 seams; the `NormSnake` tags freed 3 of 4 flags and a
+    `maxHeartbeats 800000`, the `ShapiroGlue` tags 8 of 18 flags.
+  - Write `@[implicit_reducible]` on the declaration (`sig_set` strips leading attributes, so
+    standalone `attribute` lines were never needed). A seam in the *statement*
+    (`tateSh_comp_tateNegIsoHomology_delta_square`) is cured at the definitions or declared.
 
 ## 9. `set_option … in` placement — four parser traps
 
@@ -1948,6 +2001,103 @@ Learned in the 2026-09-27 audit and §C21.
   change by removing defeq abuse in proofs (#43236; #41703 predates rc2 but is the same kind of
   fix), not by reverting. A global instance-priority revert would undo a deliberate upstream
   mitigation, and it needs an up-front warning (Part I §6).
+
+## 20. Seams: measuring what a proof unfolds
+
+A **seam** is a proof step that typechecks only because a plain `def` unfolds at `.default`
+transparency. Marker counts (`set_option`, `erw`, `change`) get laundered: on 2026-09-29, 870
+theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
+(`PORT_STANDARD.md` §0). The port gate counts seams, with `dashboard/tools/seamcheck.py`.
+
+- **The method.** Rerun the kernel's application rule on each theorem's *stored proof term*
+  under `withTransparency .implicit` (argument types against parameter types, function types
+  exposed as `∀`, nested arguments included). Recheck a failure at `.default`, record every
+  non-implicit constant that unfolds, and minimise leave-one-out to the **load-bearing set** `L`.
+  ≈2 ms per theorem after a 20–60 s module load; outliers: a large Mathlib `L`
+  (`HomologyRestrictionShapiroMidSES`, ≈480 s), `Deflation.lean` (≈45 min, commit `f3b375735`).
+- **Oracles that do not work.** `Meta.check` forces `.all`. Tactic-level `with_implicit` (§8)
+  misses seams in application arguments, where the elaborator raises transparency (`exact ⟨…,
+  rfl⟩` passes): fine inside a proof, wrong for auditing a stored term. A `local` tag does not
+  help (§8, "Where a tag can live").
+- **Tool gotchas, each of which cost a session or a silent pass.**
+  - A `run_cmd` holds back its messages *and* standard streams until it finishes, so a timeout
+    discarded every row and the empty result read `hidden ours 0` (§F26). Stream rows to
+    `$SEAMCHECK_ROWS` (one flushed line per declaration, pid-unique name) ending in a
+    `SEAMCHECK-DONE` sentinel, so a legitimate `checked = 0` differs from a killed run
+    (`UNMEASURED`).
+  - CoreM's `try … catch` rethrows runtime exceptions (heartbeats too): use `tryCatchRuntimeEx`.
+  - Parsing `L` from wrapped `MessageData` truncated it (commit `6028b9237`): emit rows.
+  - `Meta.isProp` can throw and skip a declaration (`HomologyRestriction` read `checked = 0`,
+    2026-09-29), and the `internalName` filter also skips user names containing `_eq_` (open on
+    2026-09-30, `port-cyclic-l01-1`). Look at `checked` before trusting a clean module.
+  - Find a marker (above the docstring, §9 trap 1) with `re.MULTILINE` over the whole attached
+    block, excluding docstring prose; a 3-line window without `re.M` saw it only under two-line
+    docstrings, and three docstrings were shortened to fit (`port-foundations-p15-seamtags`).
+  - `erw` and `change` do **not** declare a seam; counting them hid the `ihomPrecomp` seam §P1
+    found.
+- **Buckets, not rates.** Mathlib's own theorems fail the strict check 30.6% of the time (642
+  modules, 21 689 theorems, 2026-09-29; `GroupCohomology.LowDegree` 57%). Bucket by `L`:
+  `rfl-api` (the proof is `:= rfl`); `ours` (a `CFT.*` definition in `L`: we fix it);
+  `convention` (`L` inside the 3057 constants Mathlib's proofs unfold,
+  `dashboard/convention.json`); `upstream` (roadmap). Widening the convention sample from 12 to
+  642 modules moved 106 seams to `convention` and left `ours` at 357: state rules on `ours`.
+- **Tagging covers about a quarter.** Of 632 captured hidden seams (`seam_cover.py`,
+  2026-09-29), 91 are Mathlib-grade, 173 have a residual of our definitions only (tags alone fix
+  them: 25 definitions cover 60, 153 cover all), 194 are mixed, 174 Mathlib-only. Tag the top
+  definitions first; for the rest, API lemmas or upstream.
+- **Removable in the term is not removable in the source.** A `rw` pattern or `rfl` can need
+  `.default` to elaborate while the stored term is clean (`TateCohomologyZeroCoind` keeps one
+  `.types` marker; stripping `Induced`'s 39 broke ≈25 declarations). Decide by building.
+- **Inherited debt is baselined** (§F30); partial rows understate a module (the 2026-09-29 run
+  checked 3 of `DimensionShift`'s 124 theorems; 44 modules had such rows).
+- **Iterate fast**: the checker as a `run_cmd` on a module-prefix copy in `.lake/scratch/` takes
+  ≈13 s per edit (`port-profinitecohomology-l01-4-1`). Defeq-only steps (`simp only
+  [LinearMap.compr₂_apply, …]`, `rw [ModuleCat.comp_apply]`) leave a failing `id (Eq.mpr …)`.
+
+## 21. Porting against an upstreamed API
+
+The port keeps every statement of `port-source` up to a **retirement map** of definitions retired
+in favour of Mathlib's; `scripts/port_gate_check.py sigdiff` applies it as a **name-for-name
+textual substitution**, then compares signatures.
+
+- **What the map can carry, and its traps.** Aliases (`fixedRep` → `Rep.quotientToInvariants`,
+  `les_δ` → `groupCohomology.δ`), each row with its TechDebt reference (§C3/§C4/§C8 or a commit);
+  an unjustified row is a statement change in disguise. Binder changes count
+  (`map_hom_congr ?_ _ _ ?_ 2` → `groupCohomology.map_congr ?_ ?_ 2`, `{φ ψ}` implicit). A module
+  declaring its own homonym (`RelativeInflation.lean`'s swapped `fixedRep N M`, the only case in
+  190 modules) is skipped when both sides declare the name. A retired declaration the tree
+  deleted (`cochainsMap_hom_congr`, §C8) needs a row and an exemption. A clean-rewriting row can
+  still launder: `ContinuousCohomology.I` → `TopRep.coind₁Functor` changes the domain category.
+- **What the map cannot carry.** Mathlib #41144 upstreamed cft's continuous cohomology and
+  *restructured* it: `Action (TopModuleCat k) G` → the structure `TopRep k G`;
+  `(continuousCohomology k G n).obj X` → `continuousCohomology n X`; `fixedRepTop A U` →
+  `(relInvariantsFunctor k U).obj (discreteModel A)`. Forty-five modules (21 026 lines) were
+  stated against the old API (`tasks/sources/CONTCOHOM_TOPREP.md`).
+- **The ruling that worked (Edison, 2026-09-30, option b).** Follow Mathlib's API along a written
+  correspondence table, preserving names, hypotheses and content; delete what duplicates
+  upstream, recording each drop under the module's `dropped` in
+  `tasks/sources/reshaped_modules.json` (the gate fails an unrecorded disappearance and prints
+  every reshaped statement). `sigdiff` skips files with no `port-source` counterpart, so new
+  `CFT/` modules must live under `CFT/ForMathlib/` or in `new_modules`. Next time a subsystem is
+  upstreamed in a different shape, go straight to this: a rename map cannot express it,
+  re-adding the old stack duplicates upstream, parking it strands everything downstream.
+- **Spike the reshape before estimating it.** A 254-line `ContinuousCohomologyTransport` draft
+  replaced 634 lines (`tasks/sources/drafts/`): its ≈300-line `MultiInd` induction had no consumer
+  in `port-source`. Reshaping is mostly deletion: grep consumers first.
+- **Traps met in the reshape.** `rw [← cochainsMap_comp]` fails when a hom is
+  `ContinuousMonoidHom.id` ("not type-correct under the implicit transparency level"): use the
+  cochain-level `ContinuousCohomology.cochainsMap_congr` (`CFT/ForMathlib`), not `eqToHom`/`HEq`.
+  `res φ.symm (res φ B) ⟶ B` is not `𝟙`: the round-trip glue is needed.
+- **An existing file's spec is the merge base** (§F30). Disclose `omit [inst] in` lines (forced
+  by the zero-warning rule) in the PR report: `sigdiff` cannot see them.
+- **Replacing `attribute [local instance] Fintype.ofFinite` (rule 1).** Prefer a `[Fintype G]`
+  `variable` binder when statements mention the instance; else one named
+  `private noncomputable local instance instFintypeOfFiniteLocal (α) [Finite α] : Fintype α :=
+  Fintype.ofFinite α` (`instanceReducible`, so statements stay defeq-interchangeable). Rejected:
+  ≈150 per-declaration `attribute [local instance] … in` lines, `local notation` (`sigdiff`
+  compares text), a blanket section-local `fintypeOfFinite` (the ban renamed).
+- **Level on expanded aggregators.** The generator took `import CFT.<Part>` as present, so
+  `NakayamaMap` (closure: 227 absent modules, real level 46) was scheduled at level 1.
 
 # Part III — Log
 
@@ -4174,6 +4324,97 @@ the heartbeat.
 
 **Rule** (Part I §4): take lake's status from lake (`REAL_EXIT`), use `set -o pipefail` in CI,
 and read the log's own verdict line.
+
+### F24. Merge races ate a fifth of the spend (2026-09-29/30)
+
+In the port's first 12 h, 27 worktrees produced 48 merges and 41 bounces into `port/cft` (worst:
+5); merge-race revision turns cost ≈$163, 20% of the spend (operator log 2026-09-30), 19 bounces
+in the first hour alone (commit `24596d712`). **Why:** every chunk appended to the same shared
+files (`dashboard/definitions.json`, `annotations.json`, `seam-baseline.json`, the map, task
+YAMLs); with a union driver, races moved to add/add on verdict files and concurrent baseline
+shrinks (commit `4c1ee485c`). **Rule** (Part I §6A.2, §6A.10): design shared state for
+concurrency before fanning out.
+
+### F25. Approved work bounced on a task-file schema (2026-09-29/30)
+
+Eleven reviewer-approved contributions (operator log 2026-09-30; nine by commit `9afd24690`)
+bounced in tend's post-merge task validation for filing a child task with `priority: low`,
+`normal` or `medium`; one task needed a sixth session. **Why:** only a post-merge validator knew
+the rule. **Rule** (Part I §6A.10): the workers' gate runs every post-merge check first (keys,
+enums, `id` = file name, known dependencies, no cycles); prompts list allowed values literally.
+
+### F26. A seamcheck timeout read as a clean module (2026-09-30)
+
+On `CFT.ProfiniteCohomology.Deflation` the gate's 1500 s seamcheck produced zero rows, read as
+`hidden ours 0`; the module had 26 pre-existing hidden seams (commits `f3b375735`, `f51471988`).
+§F4/§F5 again, inside a measurement tool. **Rule:** Part I §6A.10; mechanism in Part II §20.
+
+### F27. A commit to the entrypoint mid-batch bounced a whole batch (2026-09-30)
+
+An operator commit moved `port/cft` while a staging batch validated against the old tip, and
+tend bounced every member (operator log 2026-09-30). **Rule:** Part I §6A.10.
+
+### F28. A backgrounded command outlived its tool timeout (2026-09-30)
+
+A `bash` call with a 595 s timeout ran over 40 minutes: a `( … ) &` subshell kept stdout open,
+and the tool waits for EOF (operator log 2026-09-30). **Rule:** Part I §6A.6.
+
+### F29. A human-only task dispatched forever (2026-09-30)
+
+Only Edison could decide how 45 modules land (the TopRep ruling, found by
+`port-profinitecohomology-l01-2-1`). The decision task `port-ruling-contcohom-toprep` was
+"parked" on the last slab finalize, itself downstream of the 33 chunks waiting on the ruling;
+tend silently dropped the back edge and kept dispatching it, each time a `blocked` report, an
+approval and a re-dispatch (commits `373a7f061`, `89e3cb41e`; operator log 2026-09-30).
+**Why:** tend has only `open`/`complete` and removes cycle edges without warning. **Rule** (Part
+I §6A.10): depend on a far-off open task *not* downstream of the parked set
+(`port-profinitecup-l25-1`), run `tend-task verify`, add a STOP paragraph; unpark by editing
+dependencies when the ruling lands (`74a02fb20`).
+
+### F30. A gate that charged a PR for the file's history (2026-09-29/30)
+
+Three times on the first day a worker verified wrapper tags in an already-landed module (tree
+green, seams gone), then had to revert them or record them `difficult`:
+`port-profinitecohomology-l01-3` (five tags), `port-foundations-p15-payload` (a 2-hour dead end,
+14 hidden seams to 0 over 21 modules), `port-foundations-tag-pass-1` (twelve tags, 327 → 282).
+**Why:** the gate treated a touched file as wholly the PR's: `sigdiff` compared the
+already-cleaned module with `port-source` and reported the cleanup as statement changes; rule 1
+charged inherited `attribute [local instance]` lines; rule 2 charged every pre-existing hidden or
+unannotated seam, including 24 in `DimensionShift` the baseline never measured (commits
+`da118a3d6`, `9b80a6a81`, `03b8c4dba`). **Rule** (Part I §6A.10): a gate judges what the PR adds.
+A file that exists at the merge base is specified by the merge base; a declaration
+byte-identical to it is inherited; inherited seams and file-level lines are baselined, the
+baselines only shrink, and only the operator re-measures them (commit `f51471988`). A verified
+fix that the gate blocks is a gate bug: report it, never record it `difficult`.
+
+## P. The cft → CFT_clean port (2026-09-29 →)
+
+The port moves `cft`'s 1090 other modules (`port-source` = cft `main` at `79bc17893`, same Lean
+and Mathlib) into this repository in import order, each held to `PORT_STANDARD.md`. Tend runs it
+as slabs of level-ordered chunks, each ending in a finalize task and a PR from `port/slab-NN`
+merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 is PR #21.
+
+### P1. Slab 1 — 63 modules, hidden ours 0 (2026-09-30)
+
+- **Scope and result.** 17 chunk tasks (one emptied by a re-level) with children, plus the
+  Foundations payload, tag-pass and continuous-cochain API tasks, landed 63 modules (PR: 125
+  files, 88 new against `port-source`, 37 pre-existing against `main`). Over 64 modules and 451
+  theorems (`tasks/sources/slab-01-report.md` §6–§8, base `main`): `hidden ours 0`; `declared
+  ours 6`, all annotated with complete verdicts; 12 `erw` kept, each with its `rw` failure at the
+  site; one ≈180-line proof (`exists_section_lift_local`) flagged for a second opinion; 330
+  verdicts (302 `tagged`, 16 `deferred`, 7 `api-lemma`, 4 `difficult`); 10 new map rows.
+- **Cost.** The first 12 h cost $860 for 106 of 464 tasks and 83 of 1089 planned modules: ≈$9.6
+  per module, $0.73 per KB of source; reviewers 30%, merge races 20% (§F24), cache reads 44%.
+  Repricing the same tokens at Opus 5.5 rates cut 37–38%, so both roles moved to Opus 5.5
+  (operator log 2026-09-30).
+- **The finalize's one Lean change.** Against the PR base `main` instead of the chunk merge
+  bases, the slab had one hidden `ours` seam (`freeTensorHomDuality_naturality` on
+  `ihomPrecomp`), missed at chunk level because `erw`/`change` then counted as declarations.
+  Run the slab-level check against the PR base.
+- **The ledger corrects itself only if its records are honest.** Two false blockers were
+  retracted after a reviewer challenge, and a "transparent wrapper" verdict whose fix conceded an
+  `Exists.choose` was rewritten as `api-lemma`. Keep retracted dead ends as `tried` entries so
+  nobody repeats them.
 
 ---
 

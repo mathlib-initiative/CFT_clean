@@ -11,9 +11,14 @@
    "fix": "repair the construction: `layerInf` (CFT/ClassFormations/AxiomsSubstrate.lean) now passes `Subgroup.subgroupOf_mono (U : Subgroup G) hWV` (Mathlib) instead of `Subgroup.comap_mono`, so its body is well-typed at `.implicit`; then the `rw` above works",
    "outcome": "worked: `inflationMap` and `Subgroup.subgroupOf` left the load-bearing set of `wholeGroupLayerIso_inf_compat`; no tag on `inflationMap` needed",
    "evidence": "seamcheck --cache none CFT.ClassFormations.WholeGroupLayers -> hidden_needs_ours 0; residual needs Mathlib-only (QuotientGroup.map/congr, Submodule.inclusion, …)"
+  },
+  {
+   "fix": "`@[implicit_reducible]`",
+   "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.LayerCohIsoNaturality (layerCohIso_naturality_hom (needs = {inflationMap, hTwoZInduced})); the theorems that still fail at .implicit need only Mathlib constants",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.ProfiniteCohomology.HomologyDualityChains CFT.ProfiniteCohomology.IndIsoBaseDegree CFT.ProfiniteCohomology.LayerCohIsoNaturality -> hidden_needs_ours 6 (before) -> 0; full lake build green"
   }
  ],
- "reason": "Not a wrapper problem: the seam came from an ill-typed-at-implicit proof argument in the consumer definition `layerInf`; fixed there. `inflationMap`'s equation lemma is the intended unfolding point.",
- "task": "port-classformations-l03-2",
+ "reason": "Not a wrapper problem: the seam came from an ill-typed-at-implicit proof argument in the consumer definition `layerInf`; fixed there. `inflationMap`'s equation lemma is the intended unfolding point. | transparent wrapper: literally `groupCohomology.map (QuotientGroup.map U (MonoidHom.id G) _) (fixedIncl h) n` — one Mathlib application.",
+ "task": "port-classformations-l03-2, port-profinitecohomology-l03-2",
  "date": "2026-10-03"
 }

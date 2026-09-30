@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.baseMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the declaration of baseMap in CFT/Triviality/FreeResolution.lean (transparent wrapper: `Finsupp.linearCombination k (fun a : A => a)` under a name — a partial application of a Mathlib definition and nothing else)",
+   "outcome": "seam removed; full `lake build` stays green",
+   "evidence": "`baseMap_single` (its own API lemma, proved by `simp [baseMap, ...]`) needed it unfolded; after the tag `baseMap_single` passes the `.implicit` check outright (seamcheck: it is no longer in `fails`)"
+  }
+ ],
+ "reason": "Transparent wrapper (`Finsupp.linearCombination k (fun a : A => a)` under a name — a partial application of a Mathlib definition and nothing else), so the fix belongs at the definition: tagging it lets consumers see through it at `.implicit` transparency and no declared seam is needed.",
+ "task": "port-triviality-l03-1",
+ "date": "2026-10-02"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-triviality-l03-1
 title: "Port 2 Triviality module(s), import level 3, slab 3: FreeResolution, TorTorsion"
-status: open
+status: complete
 priority: default
 depends_on: [port-foundations-p15-payload, port-triviality-l02-1]
 summary: "Port 2 module(s) of CFT.Triviality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,37 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).
+
+  2026-10-02 (session 1, task port-triviality-l03-1): DONE — both modules are present, green and
+  gate-clean (`bash scripts/port-gate.sh` -> GATE PASS; full `lake build` green, 3564 jobs).
+
+  * Retired names: none. Neither module referenced a name in `tasks/sources/RETIREMENT_MAP.md`;
+    both elaborated against the pinned Mathlib without a single error, so no map entry was added.
+  * `CFT/Triviality/FreeResolution.lean`
+    - rule 1: the source's file-level `attribute [local instance] Fintype.ofFinite` was replaced by
+      the named `noncomputable local instance instFintypeOfFiniteFreeResolution` (the idiom already
+      used by `CFT/Triviality/PElementary.lean`; a named local instance is `instanceReducible`).
+    - rule 5 (warnings, 24 -> 0): `haveI`/`letI` -> `have`/`let` (`linter.style.haveILetI`);
+      `rw [if_neg h]` -> `simp [h]` (deprecated `if_neg`); `AddMonoidHomClass.toAddMonoidHom` ->
+      `AddMonoidHom.ofClass` (deprecation); two `convert … <;> exact Subsingleton.elim _ _` split
+      into two tactics (`<;>`-linter + 100-col limit) and one dead `<;> exact Subsingleton.elim _ _`
+      dropped (`convert … using 2` closes every goal); seven `omit [Finite G] in`
+      (`linter.unusedSectionVars`; `omit` is invisible to `sigdiff`, precedent: PElementary).
+    - rules 2-4: seven transparent wrappers tagged `@[implicit_reducible]` — `baseMap`,
+      `freeResLinearMap`, `freeResPi`, `freeResKernel`, `freeResShortComplex`, `mulByP`,
+      `mulByPShortComplex`. That cleared all six hidden `ours` seams; verdict files
+      `dashboard/definitions/CFT.Triviality.<def>.json` (verdict `tagged`).
+    - remaining hidden fails are convention/upstream only (residual `needs` minus
+      `dashboard/convention.json` is empty), so nothing is declared and no marker was added.
+  * `CFT/Triviality/TorTorsion.lean`
+    - the module carried two near-identical ~70-line copies of one localization argument
+      (`isTorsion_ker_rTensor` and its module-ℤ-explicit variant `isTorsion_ker_rTensor'`). Both
+      statements are kept verbatim; the general one now comes first and the canonical-instance one
+      is the one-line corollary `isTorsion_ker_rTensor' ι hι B x hx` (~70 lines removed). This is
+      the "act on the answer" of rule 7 question 2.
+    - three-questions comments added above `isTorsion_ker_rTensor'` (≈60 tactic lines) and above
+      `ihom_mapShortComplex_shortExact_of_projective` (≈44 lines) in FreeResolution.
+    - `isTorsion_ker_rTensor'` still fails the `.implicit` check with an *uncaptured*,
+      Mathlib-only `needs` (TensorProduct / LocalizedModule internals): upstream, not budgeted,
+      left unannotated (no marker) as the gate does not charge it.
+  * No `erw` in either module; no `sorry`/`axiom`; no statement changes.

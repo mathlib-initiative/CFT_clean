@@ -1002,7 +1002,6 @@ normalised section `transgressionSection H`. Well-definedness (independence of
 the chosen datum/section) and `k`-linearity follow from
 `rawTransgression_datum_indep` and `rawTransgression_repr_indep`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the transgression map tg
-@[implicit_reducible]
 noncomputable def transgression (A : Rep k G) (H : Subgroup G) [H.Normal] :
     (conjQuotientRepresentation A H 1).invariants →ₗ[k]
       H2 (A.quotientToInvariants H) where
@@ -1092,6 +1091,26 @@ noncomputable def transgression (A : Rep k G) (H : Subgroup G) [H.Normal] :
             hξ.choose_spec.choose_spec.2.2 :=
           rawTransgression_smul s hs hξ.choose hξ.choose_spec.choose r
             hξ.choose_spec.choose_spec.2.2 hrelS
+
+/-- **The intended unfolding point of `transgression`** (`rfl`-API lemma): on a
+`G/H`-invariant class `ξ`, `tg ξ` is the raw transgression of the datum that
+`exists_transgression_datum` chooses for the fixed normalised section
+`transgressionSection H`.
+
+`transgression` is deliberately *not* `@[implicit_reducible]`: its value is an
+`Exists.choose`, so unfolding it in unification would expose the arbitrary
+chosen datum that `rawTransgression_datum_indep` / `rawTransgression_repr_indep`
+exist to hide. Consumers that need the datum rewrite with this lemma instead. -/
+theorem transgression_apply (A : Rep k G) (H : Subgroup G) [H.Normal]
+    (ξ : (conjQuotientRepresentation A H 1).invariants) :
+    transgression A H ξ =
+      rawTransgression (transgressionSection H) (transgressionSection_spec H)
+        (exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
+          (transgressionSection_one H) ξ).choose
+        (exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
+          (transgressionSection_one H) ξ).choose_spec.choose
+        (exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
+          (transgressionSection_one H) ξ).choose_spec.choose_spec.2.2 := rfl
 
 end Transgression
 
@@ -1293,10 +1312,14 @@ theorem exists_transgression_preimage
   set ξ : (conjQuotientRepresentation A H 1).invariants :=
     ⟨H1π (Rep.res H.subtype A) x₀, hinv⟩ with hξdef
   change transgression A H ξ = ξ'
-  set hd := exists_transgression_datum s hs hs1 ξ with hddef
-  change rawTransgression s hs hd.choose hd.choose_spec.choose
-    hd.choose_spec.choose_spec.2.2 = ξ'
-  rw [rawTransgression_repr_indep s hs hd.choose hd.choose_spec.choose s hs x₀ y₀
+  -- Pass to the explicit raw-transgression class through the `rfl`-API lemma
+  -- `transgression_apply` (the intended unfolding point of `transgression`),
+  -- rather than unfolding the definition here.
+  rw [transgression_apply]
+  set hd := exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
+    (transgressionSection_one H) ξ with hddef
+  rw [rawTransgression_repr_indep (transgressionSection H) (transgressionSection_spec H)
+    hd.choose hd.choose_spec.choose s hs x₀ y₀
     hd.choose_spec.choose_spec.1 hd.choose_spec.choose_spec.2.2 hrel]
   -- The raw transgression of `(x₀, y₀)` is `[c] = ξ'`.
   rw [← hc, rawTransgression]
@@ -1840,14 +1863,15 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
     transgression A H (resToInvariants A H x) = 0 := by
   -- a genuine `G`-cocycle `X` representing `x`
   obtain ⟨X, hX⟩ := (ModuleCat.epi_iff_surjective (H1π A)).1 inferInstance x
+  -- Reduce to the explicit raw-transgression class through the `rfl`-API lemma
+  -- `transgression_apply` (the intended unfolding point of `transgression`),
+  -- rather than unfolding the definition here.
+  rw [transgression_apply]
   set s := transgressionSection H with hsdef
   set hs := transgressionSection_spec H with hsspec
   set hs1 := transgressionSection_one H with hs1def
   set ξ := resToInvariants A H x with hξdef
   set hdatum := exists_transgression_datum s hs hs1 ξ with hddef
-  -- Reduce the `let`-bound `toFun` to the explicit raw-transgression class.
-  change rawTransgression s hs hdatum.choose hdatum.choose_spec.choose
-      hdatum.choose_spec.choose_spec.2.2 = 0
   -- The restricted cocycle `xH := X|_H`.
   have hxHmem : (fun τ : H => (X : G → A.V) (τ : G))
       ∈ cocycles₁ (Rep.res H.subtype A) := by
@@ -1941,12 +1965,19 @@ of blueprint.tex `\label{foundations:inf-res}` (Prop. 1.29). -/
 theorem resTgComplex_exact : (resTgComplex A H).Exact := by
   rw [ShortComplex.moduleCat_exact_iff]
   intro ξ hg
+  -- `g ξ = 0` is exactly the vanishing of the raw transgression class: the
+  -- `ShortComplex.mk` projection is `change`d away, and the transgression map is
+  -- rewritten through its `rfl`-API lemma `transgression_apply` (the intended
+  -- unfolding point of `transgression`), not unfolded here.
+  change transgression A H ξ = 0 at hg
+  rw [transgression_apply A H ξ] at hg
   -- Fixed normalised section and the chosen transgression datum of `ξ`.
   set s := transgressionSection H with hsdef
   set hs := transgressionSection_spec H with hsspec
   set hs1 := transgressionSection_one H with hs1def
   set hdatum := exists_transgression_datum s hs hs1 ξ with hddef
-  -- `g ξ = 0` is exactly the vanishing of the raw transgression class.
+  -- Fold the section data of `hg` back into those local abbreviations (a
+  -- `zetaDelta` step on let-bound locals: no constant is unfolded here).
   change rawTransgression s hs hdatum.choose hdatum.choose_spec.choose
       hdatum.choose_spec.choose_spec.2.2 = 0 at hg
   -- So the `G/H`-2-cocycle `c` is a coboundary `∂z`, `z : G/H → Aᴴ`.

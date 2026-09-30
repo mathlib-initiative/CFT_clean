@@ -92,10 +92,10 @@ notes: |
   Session of 2026-09-30 (worker, worktree_000038) — DONE, GATE PASS.
   1. Deleted the dead file-level `attribute [local instance] Fintype.ofFinite` (+ its 3 comment lines);
      module and full build stay green with 0 warnings, and no other file needed it (it was `local`).
-  2. `@[implicit_reducible]` on `CFT.Foundations.resToInvariantsHigher` **plus 34 further transparent
+  2. `@[implicit_reducible]` on `CFT.Foundations.resToInvariantsHigher` **plus 33 further transparent
      wrappers of the same module** (subtype constructors `conjElem/conjH/secTau/conjCocycle`, the explicit
      cochains `extendedCochain/conjCocycleFun/partialCoboundary/quotientCocycle`, the `Prop` abbreviation
-     `DefiningRelation`, the corestrictions `resToInvariants`, the classes `rawTransgression/transgression`,
+     `DefiningRelation`, the corestrictions `resToInvariants`, the class `rawTransgression`,
      the `ShortComplex`s `shiftUpInvariantsShortComplex/invSESa/invSESb/tgInfComplex`, the `kernel.map`s
      `kerInfShiftKerCompMono/kerInfShiftKerCompπ`, the iso relabels `kerInflationShiftIso/resH0NatIso`, and
      the functor/natTrans records `infShiftUpNatTrans, invSESaFunctor, invSESaδNatTrans,
@@ -115,3 +115,32 @@ notes: |
      they now carry the explicit `set_option backward.isDefEq.respectTransparency false in` marker.
   4. `CFT.ProfiniteCohomology.inf_resToInvariantsHigher_zero`'s marker and annotation key are gone;
      ContinuousInfResDiagram is at hidden `ours` 0 / declared `ours` 0.
+
+  ---
+  Reviewer-revision session of 2026-10-03 (worker, worktree_000038) — criterion 1 fixed, GATE PASS.
+  The review rejected exactly one of the 35 tags: `CFT.Foundations.transgression` is **not** a transparent
+  wrapper (its `toFun` is `rawTransgression … h.choose …` with `h := exists_transgression_datum …`, i.e. an
+  `Exists.choose`), so making it reducible would expose the arbitrary chosen datum that
+  `rawTransgression_datum_indep` / `rawTransgression_repr_indep` exist to hide. Done here:
+  * the tag is removed (34 tags added by this contribution remain; the other 33 verdict files are unchanged
+    and their measurements still hold — `hidden ours 41`, `declared ours 6`);
+  * the three theorems that were load-bearing on it are closed the `rfl`-API way (PORT_STANDARD rule 3,
+    bucket `rfl-api`): new lemma `transgression_apply : transgression A H ξ = rawTransgression
+    (transgressionSection H) (transgressionSection_spec H) h.choose h.choose_spec.choose
+    h.choose_spec.choose_spec.2.2 := rfl` sits next to the definition as the single intended unfolding
+    point, and `transgression_resToInvariants` / `exists_transgression_preimage` / `resTgComplex_exact`
+    `rw` with it instead of `change`-ing through the definition. Measured: both captured consumers now have
+    an empty `CFT.*` `needs`; `transgression_apply` itself is not even among the module's failures.
+    Traps met on the way: (a) `rw [transgression_apply] at hg` inside `resTgComplex_exact` first failed
+    because `ξ : ↑(resTgComplex A H).X₂` makes the hypothesis ill-typed at `.implicit` transparency —
+    fixed by instantiating the lemma (`rw [transgression_apply A H ξ] at hg`); (b) after that rewrite the
+    later `set s := transgressionSection H` no longer folds the section data *inside a hypothesis*, so one
+    `change rawTransgression s hs hdatum.choose … = 0 at hg` is kept after the `set`s — it only re-folds
+    let-bound locals (`zetaDelta`), it unfolds no constant;
+  * `dashboard/definitions/CFT.Foundations.transgression.json` is rewritten as an honest `api-lemma`
+    record (the old file's `reason` claimed "transparent wrapper" while its own `fix` conceded the
+    `Exists.choose`; that contradiction was the review's tell). No other verdict file had such a
+    contradiction (`grep -l "judgment call" dashboard/definitions/*.json` → only that one).
+  Untouched on purpose, per the review: the other 34 tags, the 6 annotations, the three `deferred`
+  verdicts, the `seam-baseline.json` edit (checked: no *hidden* seam had ever depended on the
+  `transgression` tag — pre-tag .lake/seams.json lists only the three declared ones), the child task.

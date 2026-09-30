@@ -157,3 +157,17 @@ notes: |
   `needs` sets they inherited shrink a lot now that the fifteen DimensionShift definitions are
   tagged — re-measure before writing annotations.
 
+
+  Revision 2026-10-01 (merge race, no Lean change). `git merge port/cft` (tip 78b098dca) into the
+  worktree: one conflict, `tasks/port-profinitecohomology-l01-7-1-1.yaml` notes — resolved by
+  keeping both sides (port/cft's completion record of that task first, then this task's fold-in
+  note, relabelled "SATISFIED … kept for the record" because l01-7-1-1 did land
+  `attribute [implicit_reducible] shResLinYonedaFunctor` and delete the two now-illegal
+  `attribute [local implicit_reducible]` lines exactly as predicted; the merged verdict file
+  `dashboard/definitions/CFT.Foundations.shResLinYonedaFunctor.json` reads `tagged`).
+  `dashboard/annotations.json` and `dashboard/seam-baseline.json` auto-merged (shrink-only for the
+  baseline: both sides' removals kept, including this task's DimensionShift entry). After the
+  merge: full `lake build` green (3552 jobs, .lake/merge2-build.log) and
+  `bash scripts/port-gate.sh` → GATE PASS (.lake/gate-merge2.log: 1 changed Lean file vs
+  78b098dca, sorry census 5/7, rule 1 OK, 0 linter warnings, statements preserved,
+  "124 theorems in 1 module; hidden ours 0; declared ours 1").

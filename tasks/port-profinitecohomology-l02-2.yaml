@@ -77,6 +77,20 @@ notes: |
   Declared seams: none. Remaining hidden seams are upstream/convention only.
   Long proofs: dualAug_mono 54 -> ~25 lines by extracting the general `mono_pre_app_of_epi`;
   standardComplex_tensorRight_exactAt_succ (~45) carries the three-questions comment.
+  2026-10-02 (worker, session 2): reviewer round 1 accepted the Lean; only the missing Lessons block was added
+  (notes-only commit).
+  Lessons:
+  - Next time a BUMP/port-source comment blames "`def X` vs Mathlib object: default-only defeq", check whether X is a
+    wrapper first: tagging `CharacterDual.qmodzRep` (`Rep.trivial ℤ G (AddCircle 1)`) `@[implicit_reducible]` freed
+    the respectTransparency flag on `repHomEquivCoinvariantsHom` with no proof change.
+  - Next time a `where`-structure functor has function-type objects (`powTypeFunctor`), do not tag it: add an
+    `Equiv.refl` unfolding point (`powTypeFunctorObjEquiv`) plus an rfl `_map_apply` lemma, read tuples through the
+    equiv, then `(e _).injective` + `funext`; this removes the seam of applying an object element as a function.
+  - Next time you retire a blanket `attribute [local instance] Fintype.ofFinite`, follow TechDebt.md §12 (try plain
+    removal first): here it was dead in 2 of 3 files, and the third needed a local `let _ : Fintype ι` in only 2 proofs.
+  - Next time you write a terminal type ascription `exact (inferInstance : T)`, watch for: seamcheck does not compare
+    the top-level value type with the declared type, so verify `T` is defeq to the goal at `.implicit` yourself
+    (the reviewer had to run a scratch check).
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).

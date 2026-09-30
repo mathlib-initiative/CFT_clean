@@ -188,3 +188,12 @@ notes: |
   plus the 6 `deferred -> tagged` verdict updates, the single measured baseline removal of item 2,
   and these notes.  Both remaining tags are transparent wrappers verified in round 1
   (`tateComplex (Rep.coind …)` at a known object; `asIso (relabelCompleteStandardComplexHom e)`).
+  5. Third merge of port/cft (tip 37a749297) after the round-3 fix, clean (no conflicts): port/cft
+     had advanced again during the build, but it touches neither of the two remaining tag sites
+     (`git show port/cft:CFT/Foundations/TateChangeOfGroup.lean | grep -c implicit_reducible` = 0,
+     same for CompleteStandardComplexGroupIso.lean), so no third duplicate-tag race.  Baseline delta
+     against that tip is exactly the one measured `finite_ker_inflation` removal.  Re-verified on the
+     merged tree: full `lake build` = `Build completed successfully (3552 jobs)`;
+     `bash scripts/port-gate.sh` = GATE PASS (gate self-tests incl. the new marker-attachment /
+     unmeasured-module / inherited-declaration cases OK; 2 changed Lean files; rule 1 OK; rule 5 OK
+     statements preserved; seams: 43 theorems in 2 modules, hidden ours 0, declared ours 4).

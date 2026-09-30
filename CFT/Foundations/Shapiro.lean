@@ -695,6 +695,10 @@ noncomputable def shCounitNatTrans :
   app B := shCounit H B
   naturality _ _ φ := shCounit_naturality H φ
 
+-- Transparent wrapper: `NatTrans.mk` of the already-defined `shCounit` and its naturality
+-- lemma, so consumers may see through it at `.implicit` transparency (PORT_STANDARD §2).
+attribute [implicit_reducible] shCounitNatTrans
+
 @[simp]
 lemma shCounitNatTrans_app (B : Rep k G) :
     (shCounitNatTrans H).app B = shCounit H B := rfl

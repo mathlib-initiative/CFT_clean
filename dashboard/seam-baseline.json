@@ -275,7 +275,6 @@
   ],
   "CFT.Foundations.Shapiro": [
    "groupCohomologyIso_inv_ext\u03b4",
-   "shCounit_\u03b4",
    "tateComplexCoindHomComplexMapUp_comp_barCmpLiftHomComplexMapUp"
   ],
   "CFT.Foundations.ShapiroGlue": [

@@ -103,3 +103,22 @@ notes: |
     the load-bearing definitions of the two remaining baselined hidden seams of ShapiroGlue
     (`isoExt_inv_extδ`, `barChangeOfGroupComp_gen`); neither is a one-line wrapper and no
     verdict was spent on them here.
+
+  Revision 2026-10-01 (gate failure after the seamcheck fix on port/cft). Merged `port/cft`
+  (624dcbe34) into the worktree; its commit to `dashboard/tools/seamcheck.py` added `re.M` to
+  `CORE_OPT_RE`, so the `set_option backward.isDefEq.respectTransparency false in` line that
+  sits above `sh_comm_δ`'s docstring is now seen inside the *preceding* declaration's body slice
+  (seamcheck's body slice runs to the next decl start) and `shCounit_δ` flipped from *hidden*
+  (baselined) to *declared*, i.e. it owed an annotation. Rather than annotate a marker
+  `shCounit_δ` does not actually carry, the seam itself was removed:
+  `attribute [implicit_reducible] shCounitNatTrans` (Shapiro.lean, right after the def — a
+  `NatTrans.mk` of `shCounit` plus the already-proved `shCounit_naturality`, a textbook
+  transparent wrapper). `shCounit_δ`'s minimised `needs` went from
+  `[groupCohomology.functor, CFT.Foundations.shCounitNatTrans]` to `[groupCohomology.functor]`
+  (upstream only), so no `ours` seam is declared there any more; `shCounit_δ` was dropped from
+  `dashboard/seam-baseline.json` (shrink-only) and
+  `dashboard/definitions/CFT.Foundations.shCounitNatTrans.json` records verdict `tagged`.
+  Module totals unchanged (26 ok / 13 fail); the two remaining hidden `ours` seams of Shapiro
+  (`groupCohomologyIso_inv_extδ`, `tateComplexCoindHomComplexMapUp_comp_barCmpLiftHomComplexMapUp`)
+  are still baselined. GATE PASS: 3 changed files, full build green (3552 jobs), rule 1 OK,
+  0 warnings, statements preserved, "hidden ours 0; declared ours 0".

@@ -1,38 +1,37 @@
 schema_version: "1"
 id: port-profinitecohomology-l05-2-1
-title: "Measure and attempt the two unmeasured declared seams of Tate / TateDeltaDeflationNegOne"
+title: "Measure and attempt the unmeasured seams of Tate / TateDeltaDeflationNegOne"
 status: open
 priority: default
 depends_on: [port-profinitecohomology-l05-2]
 summary: >
-  Follow-up of port-profinitecohomology-l05-2. Two declared seams (and two hidden ones) in the
-  ported modules could not be measured: dashboard/tools/seamcheck.py re-checks their proof terms at
+  Follow-up of port-profinitecohomology-l05-2. One declared seam and three undeclared theorems in
+  the ported modules could not be measured: dashboard/tools/seamcheck.py re-checks their proof terms at
   default transparency and times out (400000 heartbeats), so their load-bearing sets are not
   minimised and scripts/port_gate_check.py skips them (captured=false).
 description: |
-  Theorems (all DEFAULT-FAIL in `.lake/seams.json` of port-profinitecohomology-l05-2):
-    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_self_negOne (declared; three `erw`)
+  Theorems (all DEFAULT-FAIL in `.lake/port-seams.json` of port-profinitecohomology-l05-2, review round 2):
     - CFT.ProfiniteCohomology.TateDeltaDeflationNegOne::tateδ_comp_deflationTateZero_eq
       (declared; `maxHeartbeats 800000`)
-    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_self_zero (hidden)
-    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_comp (hidden)
-  Partial captures name these CFT definitions: compatibleNormKerMap, coeffNormNormKer, deflation,
-  deflationTateNegOne, deflationTransportIso, compatibleInvariantsMap, kernelBridgeNegOne,
-  tateZeroCokernelIso, CFT.Foundations.tateCohomologyNegOneIsoKerNorm, CFT.Foundations.infTransCoeffIso.
+    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_self_zero (undeclared)
+    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_self_negOne (undeclared: its marker and
+      three `erw` were removed in review round 2 — the proof now elaborates with the marker off)
+    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_comp (undeclared)
+  Partial captures name these CFT definitions: compatibleNormKerMap, coeffNormNormKer, normEndo,
+  deflation, deflationTransportIso, compatibleInvariantsMap, kernelBridgeNegOne,
+  tateZeroCokernelIso, CFT.Foundations.tateCohomologyNegOneIsoKerNorm, CFT.Foundations.infTransCoeffIso,
+  CFT.Foundations.infTransCoeffLinearEquiv.
   1. Re-run seamcheck on the two modules with a larger per-theorem heartbeat budget (see the tool's
      options) until the four theorems are captured.
   2. For each `CFT.*` definition then named without a verdict under dashboard/definitions/, spend
-     the per-definition attempt (PORT_STANDARD.md §3 rule 3) and write the verdict file.
-  3. Replace the local `have hunfold : … := rfl` ladders in tateProfiniteTransition_self_zero /
-     _self_negOne by `rw [tateProfiniteTransition_eq, deflation_apply_zero/…_negOne]`
-     (done for _self_neg already), and re-test the three `erw` of _self_negOne with `rw`.
-  4. Long-proof extractions named in the rule-6 comments (PORT_STANDARD §3 rule 6):
+     the per-definition attempt (PORT_STANDARD.md §3 rule 3) and write the verdict file; declare and
+     annotate whatever remains.
+  3. Long-proof extractions named in the rule-6 comments (PORT_STANDARD §3 rule 6):
      (a) RestrictionLimit.coeffTraceRes: the permutation of `W ⧸ H.subgroupOf W` induced by
          conjugation with `h ∈ H` (`φ`, `hHconj`, `hrel`, `e` in the equivariance proof) is a
          general group lemma — extract it; (b) Tate.tateProfiniteTransition_self_{zero,negOne,neg}
          share "compatible-pair transport ∘ coefficient map = 𝟙 on the trivial layer" — one lemma.
-  5. Update the two annotations in dashboard/annotations.json (keys
-     `…::backward.isDefEq.respectTransparency=false::tateProfiniteTransition_self_negOne`,
-     `…::tateδ_comp_deflationTateZero_eq`) with the measured `needs`.
+  4. Update the annotation `…TateDeltaDeflationNegOne::backward.isDefEq.respectTransparency=false::
+     tateδ_comp_deflationTateZero_eq` in dashboard/annotations.json with the measured `needs`.
 notes: |
   Filed 2026-09-30 by port-profinitecohomology-l05-2.

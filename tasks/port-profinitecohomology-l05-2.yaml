@@ -87,7 +87,26 @@ notes: |
   - Long proofs: tateProfinite_addEquiv_profiniteGrp was an 80-line verbatim duplicate of the construction in
     tateProfiniteTransportGrp; now `⟨(tateProfiniteTransportGrp A i hi).addEquiv⟩` (blocks reordered).
     Other 40–100-line proofs carry the rule-6 comment; extraction candidates are in the child task.
-  - `erw` kept (not re-tested, declared theorem, unmeasured): three in tateProfiniteTransition_self_negOne.
+  - `erw` kept (not re-tested, declared theorem, unmeasured): three in tateProfiniteTransition_self_negOne
+    (superseded in review round 2, below).
+  2026-09-30 (worker, review round 2):
+  - Tate _self_zero / _self_negOne: `have hunfold := rfl; rw [hunfold]` replaced by
+    `rw [tateProfiniteTransition_eq, deflation_apply_zero|_negOne, …]`. _self_negOne: the three `erw`
+    are now `rw`; the one that really failed (`Category.id_comp`: "did not find 𝟙 ?m ≫ ?f") was fixed
+    by stating `hmapQ` with target `𝟙 (modifiedHomologyZero B)` instead of `𝟙 _`. Its
+    `respectTransparency false` marker and annotation are deleted (elaborates without them).
+    seamcheck: _self_zero, _self_negOne, _comp still DEFAULT-FAIL (default-transparency timeout,
+    captured=false) -> child task port-profinitecohomology-l05-2-1 (updated; old step 3 done).
+  - RestrictionLimit.coeffTraceRes: `hsrc := rfl` / `htgt := fun _ => rfl` now proved by `simp`
+    (ofQuotient_coe_apply / res_obj_ρ) and `simp [restrictionQuotientMap]` (QuotientGroup.map_mk).
+    The latter exposed a definition bug: `restrictionQuotientMap`'s proof argument `le_rfl` had type
+    `U.subgroupOf H ≤ U.subgroupOf H`, not the expected `≤ U.comap H.subtype`, so the term was
+    ill-typed at `.implicit` and `rw [QuotientGroup.map_mk]` failed; now ascribed
+    `(show U.subgroupOf H ≤ U.comap H.subtype from le_rfl)` (value only; signature unchanged).
+  - TateNegOneResNaturality.tateRes_negOne_conj `hres`: `change …; rfl` -> `rw [hη, restrictedRes]; rfl`.
+    The residual `rfl` is Mathlib-only (`(tateCohomologyFunctor n).map f` vs
+    `homologyMap (tateComplex.map f) n`: `rw [homologyFunctor_map]` fails because the objects stay
+    `(tateComplexFunctor k G).obj _`); seamcheck: captured, default-ok, needs Mathlib only.
   Lessons:
   - Next time a rule-1 named `local instance` makes sigdiff report a changed "class …"/"instance …" signature
     that is really docstring prose, the cause is the sig parser, not the edit (fixed in sig_items; rerun sigdiff).
@@ -95,5 +114,9 @@ notes: |
     theorem from the def (reorder the blocks); it removed an 80-line duplicate here at zero risk.
   - Next time seamcheck reports DEFAULT-FAIL (whnf timeout) the gate skips the theorem (captured=false);
     record it in the notes/annotation and file the measurement follow-up rather than guessing `needs`.
+  - Next time `rw` fails where `erw` works, look for a defeq-but-different type baked in *earlier*:
+    a def's proof argument (`le_rfl` at `subgroupOf ≤ subgroupOf` where `≤ comap` was expected made
+    `rw [QuotientGroup.map_mk]` fail — ascribe it with `show`), or a `𝟙 _` in a `have` (state it as
+    `𝟙 (modifiedHomologyZero B)` and `rw [Category.id_comp]` matches).
   - `rw [def, dite_eq_left_of_eq_true (eq_true h)]` unfolds a `dite` definition without a seam, where
     `simp only [def, h]` left the definition load-bearing (seamcheck tateProfinite_of_nonpos).

@@ -38,21 +38,24 @@ description: |
      `port-slab-11-fix-<n>.yaml` (one per module group) with the offending theorems listed, add them to this task's `depends_on`, commit, report `blocked`.
   4. Write `tasks/sources/slab-11-report.md`: per module — theorems checked, hidden/declared seams, definitions tagged, long-proof notes,
      retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Commit. Set `status: complete`.
-
-  5. **Harvest the slab's lessons into `TechDebt.md` (you are its single writer for this slab).** Read the
-     `Lessons:` block (and any "lesson" / "gotcha" / "dead end" notes) in the `notes:` of every chunk and child
-     task of slab 11 (`grep -l` the chunk ids of this task's `depends_on`, plus `tasks/<chunk>-*.yaml` children),
-     the `reason` of every `difficult` / `deferred` verdict written during the slab, and the gate / tool changes
-     merged during the slab (`git log --since=<slab start> -- scripts/ dashboard/tools/ PORT_STANDARD.md`). Apply
-     the file's admission test (header of `TechDebt.md`: only what changes what someone does next time). Write:
-     (a) one append-only Part III log entry `### P11. Port slab 11 — <one-line verdict> (<date>)` under the
-     section `## P. The cft → CFT_clean port` (create the section after `## E` if it does not exist yet, with
-     `### P1` already there from `port-slab-01-lessons`): what was ported, what it cost (sessions, $, bounces,
-     with the command that measured it), what the slab taught; (b) failures that cost a session or a bounce as
-     `### F<next>` entries under `## E`, each ending in the rule taken from it; (c) a Part II field note where a
-     lesson generalises (new `## <next number>` or a paragraph in an existing §8–§19 topic); (d) sharpen a Part I
-     rule in place if a lesson contradicts or refines it (do not append to Part I). Never copy a generated
-     number without its date and command. Update the "Last updated" line of the header. Commit `TechDebt.md`
-     together with the report. Do not edit `TechDebt.md` from any other task.
+  5. **Harvest the slab's lessons into `TechDebt.md` — curated, not accumulated (you are its single writer for
+     this slab; Edison's rule: pick the most valuable and unique lessons, the file must not become millions of
+     lines).** Sources: the `Lessons:` block (and "lesson" / "gotcha" / "dead end" notes) in the `notes:` of every
+     chunk and child task of slab 11 (`grep -l` the chunk ids in this task's `depends_on`, plus `tasks/<chunk>-*.yaml`
+     children), the `reason` of every `difficult` / `deferred` verdict written during the slab, and the gate / tool
+     commits of the slab (`git log --since=<slab start> -- scripts/ dashboard/tools/ PORT_STANDARD.md`).
+     Curate first: merge overlapping lessons into one; for each candidate `grep -n -i` two or three of its key
+     phrases in `TechDebt.md` — if the file already says it, sharpen that entry in place or add a one-line
+     cross-reference, never restate it; keep only what passes the header's admission test ("next time, do X /
+     watch for Y") AND is new to the file. Budget for this slab: the log entry ≤ 40 added lines; at most 3
+     failures, ≤ 15 lines each, only where a new rule came out of it; a field note only for a topic the file
+     does not cover yet (otherwise ≤ 5 lines inside the existing §); Part I sharpened in place, never appended;
+     net growth ≤ 120 lines (`git diff --stat TechDebt.md` before you commit) — cut the least valuable items to
+     fit. Then write: (a) `### P11. Port slab 11 — <one-line verdict> (<date>)` under `## P. The cft → CFT_clean
+     port` (after `## E`; `### P1` comes from `port-slab-01-lessons`): scope, cost with the command that measured
+     it, what it taught, with pointers to the notes you touched; (b) failures as `### F<next>` under `## E`, each
+     ending in its rule; (c) field notes within the budget; (d) Part I sharpening. Never copy a generated number
+     without date and command. Update the header's "Last updated" line. Commit `TechDebt.md` with the report.
+     No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.FiniteNakayamaTateCupIso, ClassFormations.FlexibilityResidualTransitionFunctoriality, ClassFormations.InvMap, ClassFormations.NormSystemMittagLeffler, ClassFormations.ReciprocityInflationBridge, ClassFormations.RelativeTateNakayama, ClassFormations.ResidualHomologyCompact, ClassFormations.TransitionNormColumnDelta, Cup.TateNegCupClass, Duality.FiniteLayerHomologyTransitionContinuous, ProfiniteCohomology.ContinuousInfResMidColimit, ProfiniteCohomology.CupProfinite, ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull, ProfiniteCohomology.LayerTransportNaturality, ProfiniteCohomology.TateRestrictionLimitPi, ProfiniteCup.DeflationTateNeg, ProfiniteCup.DeflationTateNegOne, TateNakayama.FiniteCoeffFiniteness, TateNakayama.SplittingModuleGroupIso, TateNakayama.TensorSes, ClassFormations.ReciprocityLayerData, ClassFormations.RelativeNakayamaTatePontryaginFaithful, C

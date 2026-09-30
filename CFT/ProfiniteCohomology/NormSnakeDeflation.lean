@@ -129,6 +129,7 @@ variable {T : ShortComplex (Rep k G)} (hT : T.ShortExact)
 /-- The deflation morphism of coinvariants rows `T_G ⟶ T'_{G/P}`, objectwise the
 H₀ coefficient norm `h0CoeffNorm`, with commuting squares from
 `h0CoeffNorm_naturality`. -/
+@[implicit_reducible]
 noncomputable def coinvDeflHom :
     (normSnakeInput hT).L₁ ⟶ (normSnakeInput hT').L₁ :=
   ShortComplex.homMk
@@ -138,6 +139,7 @@ noncomputable def coinvDeflHom :
 /-- The deflation morphism of invariants rows `T^G ⟶ T'^{G/P}`, objectwise the
 identity inclusion `invariantsInclToFixed`, with commuting squares from
 `invariantsInclToFixed_naturality`. -/
+@[implicit_reducible]
 noncomputable def invDeflHom :
     (normSnakeInput hT).L₂ ⟶ (normSnakeInput hT').L₂ :=
   ShortComplex.homMk
@@ -161,6 +163,7 @@ lemma coinvDeflHom_comp_normVert :
 induced by the change of group `G → G/P`: the middle legs are the deflation maps
 `coinvDeflHom` / `invDeflHom`, and the outer legs are the `kernel.map` /
 `cokernel.map` of the tying square `coinvDeflHom_comp_normVert`. -/
+@[implicit_reducible]
 noncomputable def normSnakeHom :
     normSnakeInput hT ⟶ normSnakeInput hT' where
   f₀ := kernel.map (normVert T)

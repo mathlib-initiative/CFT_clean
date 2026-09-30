@@ -1468,6 +1468,7 @@ lemma invariants_mem_GU (x : A.ρ.invariants) :
 identity, using `A^G ⊆ A^U` (`invariants_mem_U`) and
 `(A^U)^{G/U} = A^G` (`invariants_mem_GU`). -/
 -- blueprint.tex profinite-cohom:deflation (ii) (identity A^G → (A^U)^{G/U})
+@[implicit_reducible]
 noncomputable def invariantsInclToFixed :
     A.ρ.invariants →ₗ[k] (Rep.quotientToInvariants A U).ρ.invariants where
   toFun x := ⟨⟨(x : A.V), invariants_mem_U A U x⟩, invariants_mem_GU A U x⟩

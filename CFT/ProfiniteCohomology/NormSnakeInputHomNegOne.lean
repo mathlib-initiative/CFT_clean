@@ -93,6 +93,7 @@ variable {T : ShortComplex (Rep k G)}
 
 /-- The objectwise kernel presentation `(normSnakeInput hT).L₀.X₁ ≅ kernel N_{X₁}`
 via `π₁` preserving kernels (the `X₁` analogue of `normSnakeL₀X₃Iso`). -/
+@[implicit_reducible]
 noncomputable def normSnakeL₀X₁Iso (hT : T.ShortExact) :
     (normSnakeInput hT).L₀.X₁ ≅ kernel (normCoinvariantsToInvariants.{u, u} T.X₁) :=
   PreservesKernel.iso ShortComplex.π₁ (normVert T)

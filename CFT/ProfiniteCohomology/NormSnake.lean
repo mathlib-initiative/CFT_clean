@@ -134,6 +134,7 @@ attribute [implicit_reducible] normSnakeInput
 /-- The iso `(normSnakeInput hT).L₀.X₃ ≅ kernel N_{X₃}` obtained from the fact that
 the projection `ShortComplex.π₃` preserves kernels.  The source is stated through
 the snake-input projection `.L₀.X₃` so that it matches `normSnakeδ` syntactically. -/
+@[implicit_reducible]
 noncomputable def normSnakeL₀X₃Iso (hT : T.ShortExact) :
     (normSnakeInput hT).L₀.X₃ ≅ kernel (normCoinvariantsToInvariants.{u, u} T.X₃) :=
   PreservesKernel.iso ShortComplex.π₃ (normVert T)
@@ -141,6 +142,7 @@ noncomputable def normSnakeL₀X₃Iso (hT : T.ShortExact) :
 /-- The iso `(normSnakeInput hT).L₃.X₁ ≅ cokernel N_{X₁}` obtained from the fact
 that the projection `ShortComplex.π₁` preserves cokernels.  The source is stated
 through the snake-input projection `.L₃.X₁` so that it matches `normSnakeδ`. -/
+@[implicit_reducible]
 noncomputable def normSnakeL₃X₁Iso (hT : T.ShortExact) :
     (normSnakeInput hT).L₃.X₁ ≅ cokernel (normCoinvariantsToInvariants.{u, u} T.X₁) :=
   PreservesCokernel.iso ShortComplex.π₁ (normVert T)
@@ -149,6 +151,7 @@ noncomputable def normSnakeL₃X₁Iso (hT : T.ShortExact) :
 /-- The raw snake connecting map of `normSnakeInput`, with source/target the
 short-complex-level kernel/cokernel objects `(kernel (normVert T)).X₃` and
 `(cokernel (normVert T)).X₁`. -/
+@[implicit_reducible]
 noncomputable def normSnakeδ (hT : T.ShortExact) :
     (normSnakeInput hT).L₀.X₃ ⟶ (normSnakeInput hT).L₃.X₁ :=
   (normSnakeInput hT).δ
@@ -247,6 +250,7 @@ theorem normSESδ_apply (hT : T.ShortExact)
 /-- The iso `(normSnakeInput hT).L₀.X₂ ≅ kernel N_{X₂}` (middle-position analogue of
 `normSnakeL₀X₃Iso`), obtained from the fact that `ShortComplex.π₂` preserves
 kernels.  The source is stated through the snake-input projection `.L₀.X₂`. -/
+@[implicit_reducible]
 noncomputable def normSnakeL₀X₂Iso (hT : T.ShortExact) :
     (normSnakeInput hT).L₀.X₂ ≅ kernel (normCoinvariantsToInvariants.{u, u} T.X₂) :=
   PreservesKernel.iso ShortComplex.π₂ (normVert T)

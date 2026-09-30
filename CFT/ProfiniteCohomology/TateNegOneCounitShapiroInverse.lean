@@ -69,6 +69,7 @@ variable {H : Subgroup G} [Fintype ↥H]
 `shapiroNegOneNormKer_augmentation_le`.  This is the section direction dual to
 `cosetSumModHomZero B`. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — Shapiro concentration quotient map
+@[implicit_reducible]
 noncomputable def shapiroModHomZero (B : Rep k ↥H) :
     (↥(normKer B) ⧸ (Representation.Coinvariants.ker B.ρ).comap (normKer B).subtype) →ₗ[k]
       (↥(normKer (Rep.coind H.subtype B)) ⧸

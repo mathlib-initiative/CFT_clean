@@ -84,12 +84,14 @@ variable {T : ShortComplex (Rep k G)} (hT : T.ShortExact)
 
 /-- The iso `(normSnakeInput hT).L₃.X₂ ≅ cokernel N_{X₂}`, the `X₂`-analogue of
 `normSnakeL₃X₁Iso`. -/
+@[implicit_reducible]
 noncomputable def normSnakeL₃X₂Iso (hT : T.ShortExact) :
     (normSnakeInput hT).L₃.X₂ ≅ cokernel (normCoinvariantsToInvariants.{u, u} T.X₂) :=
   PreservesCokernel.iso ShortComplex.π₂ (normVert T)
 
 /-- The iso `(normSnakeInput hT).L₃.X₃ ≅ cokernel N_{X₃}`, the `X₃`-analogue of
 `normSnakeL₃X₁Iso`. -/
+@[implicit_reducible]
 noncomputable def normSnakeL₃X₃Iso (hT : T.ShortExact) :
     (normSnakeInput hT).L₃.X₃ ≅ cokernel (normCoinvariantsToInvariants.{u, u} T.X₃) :=
   PreservesCokernel.iso ShortComplex.π₃ (normVert T)

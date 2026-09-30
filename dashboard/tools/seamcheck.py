@@ -302,7 +302,9 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
     env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
     # The rows go to a real file, flushed per declaration: a `run_cmd`'s stdout and message log are
     # isolated until the command ends, so a timeout used to discard the whole measurement.
-    rows_file = script_dir / (module + ".rows")
+    # pid in the name: two seamcheck runs in the same worktree (a worker's background run and the
+    # gate, say) must not truncate each other's rows.
+    rows_file = script_dir / f"{module}.{os.getpid()}.rows"
     rows_file.unlink(missing_ok=True)
     env["SEAMCHECK_ROWS"] = str(rows_file)
     timed_out = False

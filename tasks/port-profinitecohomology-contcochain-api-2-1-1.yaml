@@ -124,7 +124,7 @@ notes: |
     `.implicit` re-check plus the leave-one-out minimisation of 89 failures.  Never assume a
     seamcheck timeout means "a big import".
   * `seamcheck.py`: rows go to `$SEAMCHECK_ROWS` (set by the driver to
-    `.lake/seamcheck/<module>.rows`), flushed per declaration; the driver reads that file back after
+    `.lake/seamcheck/<module>.<pid>.rows`), flushed per declaration; the driver reads that file back after
     `TimeoutExpired` (its `e.stdout` is *bytes* even in text mode, which the old code dropped).  New
     per-module fields `partial`, `timeout_s`; new summary fields `partial`, `unmeasured_modules`.
     Evidence: `--timeout 150` on Deflation now yields 21 declarations (was 0).

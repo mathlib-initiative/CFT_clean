@@ -285,11 +285,6 @@ noncomputable def tateCohomologyZeroIsoCompleteStandardHomRestricted :
 attribute [implicit_reducible] tateCohomologyZeroIsoCompleteStandardHomRestricted
 
 
--- Seam-marker placement: the `set_option` below has to sit within the three lines above the
--- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
--- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
--- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
--- own docstring is one line.
 /-! **Degree-`0` module presentation of the coinduced Hom bridge (sub-step (b)).**
 The degree-`0` component of the coinduced Hom-complex bridge
 `tateComplexCoindHomIso B`, conjugated through the invariants-quotient
@@ -664,6 +659,9 @@ theorem tateCohomologyZeroIsoCompleteStandardHom_inv_eq
           (normSubmodule_map_ofEq C)).symm.toModuleIso.hom := by
   rfl
 
+-- The seam marker below is load-bearing: without it the `ShortComplex`/`homologyMap` rewrites
+-- in this proof no longer typecheck (measured: removing it breaks the build at the `sq2`/`sq3`
+-- squares).  Its `needs` are Mathlib definitions only (see dashboard/annotations.json).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Invariants-level identification of the barCmpLift-transported degree-0 map.**
 The explicit identity-covering comparison lift `barCmpLift H`, transported by
@@ -866,12 +864,7 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
 -- `difficult` in dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json, step 2 of
 -- tasks/port-profinitecohomology-l01-6-1.yaml).  Strategy?  Direct and non-circular; it consumes
 -- `barCmpLift_transported_zero_eq_shEval1` and the presentation identities, nothing downstream.
--- Seam-marker placement: the `set_option` below has to sit within the three lines above the
--- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
--- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
--- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
--- own docstring is one line.
-/-! **Main degree-0 conjugation identity for the Tate–Shapiro bridge.**  The
+/-- **Main degree-0 conjugation identity for the Tate–Shapiro bridge.**  The
 degree-`0` component of the resolution-independence isomorphism
 `Foundations.tateCohomologyCoindIso B`, conjugated through the invariants-quotient
 presentation isos `tateCohomologyZeroIso`, is the `Submodule.mapQ` induced by the
@@ -882,8 +875,6 @@ assembled from an abstract `CompleteResolution.homologyIsoOp` rather than a sing
 tate chain map, the degree-`0` computation goes through an explicit
 identity-covering resolution comparison lift
 (`CompleteResolution.homologyIsoOp_hom_eq_of_covers`). -/
-set_option backward.isDefEq.respectTransparency false in
-/-- **Degree-`0` conjugation identity for the Tate–Shapiro bridge** — see above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
 theorem tateCohomologyCoindIso_zero_conj :
     (tateCohomologyZeroIso (Rep.coind H.subtype B)).inv ≫
@@ -963,12 +954,11 @@ theorem tateZeroπ_comp_tateCohomologyCoindIso :
 -- presentation
 -- identities); the instance substitution is what keeps the `isDefEq` cheap rather than a golf
 -- trick.
--- Seam-marker placement: the `set_option` below has to sit within the three lines above the
--- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
--- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
--- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
--- own docstring is one line.
-/-! **Degree-`0` reading of the abstract `homologyIsoOp` on `Hom_H(-, B)`.**
+-- The seam marker below is load-bearing: removing it breaks the `Category.assoc` rewrites of
+-- this proof (the `(down ℤ).symm` vs `up ℤ` shape of the `homologyIsoOp` factor has to be
+-- reconciled definitionally).  See dashboard/annotations.json for its cause.
+set_option backward.isDefEq.respectTransparency false in
+/-- **Degree-`0` reading of the abstract `homologyIsoOp` on `Hom_H(-, B)`.**
 The `.hom` of the abstract complete-resolution homology-transport iso
 `CompleteResolution.homologyIsoOp` — instantiated at the coefficient functor
 `Hom_H(-, B) = (linearYoneda k (Rep k ↥H)).obj B`, the restricted complete
@@ -991,8 +981,6 @@ with the degree-`0` `tateZeroπ`-form of the Tate–Shapiro isomorphism
 `tateCohomologyCoindIso B 0` as `homology(coindHomIso) ≫ homologyIsoOp ≫
 homology(standardHomIso)⁻¹` lets the two Hom-complex handles be substituted for
 the `tateZeroπ`-composites and the transport pinned to `shEval1`. -/
-set_option backward.isDefEq.respectTransparency false in
-/-- **Degree-`0` `π`-compatibility of the resolution-independence iso** — see above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
 theorem homologyIsoOp_zero_intertwines_homZeroπ [instG : DecidableEq G]
     [instH : DecidableEq ↥H] :
@@ -1100,12 +1088,11 @@ noncomputable def restrictedTateZeroπ (A : Rep.{u} k G) (H : Subgroup G) [Finit
 attribute [implicit_reducible] restrictedTateZeroπ
 
 
--- Seam-marker placement: the `set_option` below has to sit within the three lines above the
--- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
--- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
--- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
--- own docstring is one line.
-/-! **Degree-`0` bridge compatibility.**  The honest invariants presentation
+-- The seam marker below is load-bearing: the `Category.assoc` / `IsIso.inv_hom_id` rewrites of
+-- this proof need `tateCohomology`/`tateCohomologyFunctor` (root-level, not `CFT.*`) to unfold
+-- to `HomologicalComplex.homology`; see dashboard/annotations.json.
+set_option backward.isDefEq.respectTransparency false in
+/-- **Degree-`0` bridge compatibility.**  The honest invariants presentation
 `restrictedTateZeroπ A H` of the restricted Tate complex, followed by the
 resolution-independence / Tate–Shapiro bridge iso
 `restrictedTateComplexHomologyIso A H` at degree `0`, is exactly the standard
@@ -1118,8 +1105,6 @@ definitionally, this cancels the Shapiro iso `shEval1` used to define
 the non-sorry degree-`0` handle requested by
 `profinite-cohom-18-5-2-1-1-2-1-1-1`, unblocking the coset-sum reduction of
 `tateZeroπ_comp_tateCor_zero`. -/
-set_option backward.isDefEq.respectTransparency false in
-/-- **Degree-`0` bridge compatibility** — see above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
 theorem restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso
     (A : Rep.{u} k G) (H : Subgroup G) [Finite ↥H] :
@@ -1141,24 +1126,20 @@ degree-`0` Shapiro evaluation-at-`1` iso `shEval1 H (Res A)` and the coset-sum
 its trace `Σ_{c ∈ H\G} c̄⁻¹ · x(c̄)` equals `Σ_{c} c̄⁻¹ · x(1) = corInvariants (x 1)`,
 and `x 1 = shEval1 x`. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-0 shadow of the trace
--- Length (46 lines, PORT_STANDARD rule 7).  Necessary? Yes: it is three element-level computations
--- (`hconst`: a `G`-invariant coinduced element is a constant function; `htrace`: the underlying
--- value
--- of the coset-sum trace; `hcor`: the value of `corInvariants ∘ shEval1`) and then
--- `Finset.sum_congr`.
--- A general lemma to extract?  `hconst` is the only reusable one ("an invariant of `coind` is
--- constant"), and it belongs next to `Rep.coind`/`shEval1` in the landed Foundations modules
--- (tasks/port-profinitecohomology-l01-6-1.yaml, step 2).  Strategy?  Direct; the `change` steps are
--- the visible marker of the declared seam (`coindResTrace`/`corInvariants` are tactic-built maps),
--- not a defeq ladder standing in for a rewrite.
+-- Length (~28 lines after the definition-site API lemmas of
+-- tasks/port-profinitecohomology-l01-6-1 landed; PORT_STANDARD rule 7).  Necessary? Yes: it is
+-- `hconst` (a `G`-invariant coinduced element is a constant function) plus the two value lemmas
+-- `CFT.Foundations.coindResTrace_hom_apply` / `corInvariants_coe_apply'` and a
+-- `Finset.sum_congr`.  A general lemma to extract?  The two value computations *were* extracted,
+-- to the definition site in `CFT/Foundations/TateChangeOfGroup.lean`, which is what removed this
+-- proof's `ours` seam; `hconst` is the only remaining reusable step and is one `rfl`-level fact
+-- about `Rep.coind`.  Strategy?  Direct and non-circular; no defeq ladder remains.
 theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
     [Finite ↥H] :
     coeffInvariantsMap (CFT.Foundations.coindResTrace A H)
       = CFT.Foundations.corInvariants A H ∘ₗ
           CFT.Foundations.shEval1 H (Rep.res H.subtype A) := by
-  set_option backward.isDefEq.respectTransparency false in
   classical
-  let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   ext x
   -- `x.1 : G → A` is a constant function: `x.1 g = x.1 1`.
   have hconst : ∀ g : G, (x.1.1 : G → A.V) g = (x.1.1 : G → A.V) 1 := by
@@ -1170,38 +1151,21 @@ theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
         = x.1.1 (g * g⁻¹) := rfl
     rw [hact, mul_inv_cancel] at h2
     exact h2.symm
-  -- Underlying value of the trace on `x.1` is the coset sum.
-  have htrace : (CFT.Foundations.coindResTrace A H).hom.toLinearMap (x.1 : _)
-      = ∑ q : Quotient (QuotientGroup.rightRel H),
-          A.ρ (q.out)⁻¹ (x.1.1 q.out) := by
-    change (∑ q : Quotient (QuotientGroup.rightRel H),
-        A.ρ (q.out)⁻¹ ∘ₗ LinearMap.proj (R := k) q.out ∘ₗ
-          (((Rep.res H.subtype A).ρ).coindV H.subtype).subtype) (x.1) = _
-    rw [LinearMap.sum_apply]
-    rfl
-  -- Value of `corInvariants` on `shEval1 x`.
-  have hcor : (CFT.Foundations.corInvariants A H
-        (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x) : A.V)
-      = ∑ q : Quotient (QuotientGroup.rightRel H),
-          A.ρ (q.out)⁻¹ (x.1.1 1) := by
-    change (∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹)
-        (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x : A.V) = _
-    rw [LinearMap.sum_apply]
-    rfl
+  -- Underlying value of the trace on `x.1` is the coset sum (API lemma at the definition,
+  -- `CFT/Foundations/TateChangeOfGroup.lean`, so nothing here unfolds `coindResTrace`).
+  have htrace := CFT.Foundations.coindResTrace_hom_apply A H (x.1 : _)
+  -- Value of `corInvariants` on `shEval1 x` (likewise its API lemma at the definition).
+  have hcor := CFT.Foundations.corInvariants_coe_apply' A H
+    (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x)
   -- Assemble.
   rw [coeffInvariantsMap_coe, LinearMap.comp_apply]
-  change (CFT.Foundations.coindResTrace A H).hom.toLinearMap (x.1)
-      = (CFT.Foundations.corInvariants A H
-          (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x) : A.V)
+  -- `Hom.hom f v` and `(Hom.hom f).toLinearMap v` differ only by the `IntertwiningMap`
+  -- coercion (a Mathlib bundling step, no `CFT` definition unfolds here).
+  change (CFT.Foundations.coindResTrace A H).hom.toLinearMap (x.1 : _) = _
   rw [htrace, hcor]
   refine Finset.sum_congr rfl (fun q _ => ?_)
-  rw [hconst q.out]
+  rw [hconst q.out, CFT.Foundations.shEval1_coe_apply]
 
--- Seam-marker placement: the `set_option` below has to sit within the three lines above the
--- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
--- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
--- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
--- own docstring is one line.
 /-! **Degree-`0` invariants form of the Tate corestriction**
 (`foundations:tate-cor-res`, Prop. 1.20).  On the invariants presentation the
 corestriction `tateCor A H 0` is induced by the coset-sum `corInvariants A H`:

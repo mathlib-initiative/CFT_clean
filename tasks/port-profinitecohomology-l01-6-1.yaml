@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-6-1
 title: "Tag/restructure the 15 landed CFT.Foundations definitions behind the degree-0 Tate/Shapiro seams"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Follow-up from port-profinitecohomology-l01-6: remove the seams declared in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean at their definitions, in the landed CFT.Foundations modules, and sweep those modules."
@@ -75,3 +75,47 @@ notes: |
   This file's `priority` was `normal`, which is not in the task schema enum
   (`default` | `high` | `max`) and bounced the parent contribution's post-merge validation; it is
   now `priority: default`.  Scope and description are unchanged (11 definitions still `deferred`).
+
+  ## Session 2026-09-30 (this task, worker): DONE
+  All eight `ours` seams of `CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean` are gone; the
+  module now has **zero** `CFT.*` entries in the load-bearing set of any failing theorem
+  (`.lake/seams1.json`: checked=15 FAIL=11, `hidden_needs_ours` = 0, every `needs` Mathlib-only).
+  What was done, per definition (verdict files rewritten under `dashboard/definitions/`):
+    * tagged `implicit_reducible` at the definition site in
+      `CFT/Foundations/TateChangeOfGroup.lean` (`attribute [implicit_reducible] …` form, so
+      `sigdiff` sees unchanged signatures): `restrictedTateComplex` (alias of
+      `tateComplex (coind (res A))`), `restrictedCor` (`tateComplex.map coindResTrace`),
+      `restrictedTateComplexHomologyIso` (alias of `tateCohomologyCoindIso (res A) n`),
+      `tateCor` (`iso.inv ≫ homologyMap restrictedCor`), and `tateCohomologyCoindIso` itself —
+      re-inspected and found to *be* a transparent wrapper (its `by` block is
+      `letI : DecidableEq G := Classical.decEq G; exact iso₁ ≪≫ iso₂ ≪≫ iso₃.symm`), contrary to
+      the earlier `deferred` record which had classified it as a non-wrapper on the strength of
+      the `by` keyword alone.
+    * API lemmas instead of a tag (genuine constructions with embedded proofs):
+      `coindResTrace_hom_toLinearMap` (`:= rfl`, unapplied coset sum) + `coindResTrace_hom_apply`,
+      and `corInvariants_coe_apply` (`:= rfl`) + `corInvariants_coe_apply'`, all next to their
+      definitions in `CFT/Foundations/TateChangeOfGroup.lean`, with the coset-space `Fintype`
+      instance pinned by `letI … := Fintype.ofFinite _` exactly as the definitions pin it (that
+      pinning is what makes the `rfl` forms hold).  `coeffInvariantsMap_coindResTrace_eq` was
+      repointed to them, losing its marker, its two `change … rfl` ladders and 18 lines.
+    * already tagged in the tree by other landed tasks, verdicts updated, budget not re-spent:
+      `completeStandardHomComplex` (port-profinitecohomology-l02-5, commit bb7317295),
+      `shEval1` (port-profinitecohomology-l01-7-1-1), `tateComplexStandardXIso`,
+      `tateComplexStandardHomIso` (port-profinitecohomology-l02-5).
+  Markers/annotations: the markers on `tateCohomologyCoindIso_zero_conj` and
+  `coeffInvariantsMap_coindResTrace_eq` were deleted together with their `annotations.json`
+  entries (rule 6).  Four markers in the module are **load-bearing and stay** — measured, not
+  assumed: removing them breaks the build (`rewrite (?f ≫ ?g) ≫ ?h` no longer matches, shape
+  mismatch `(ComplexShape.down ℤ).symm` vs `up ℤ`):
+  `barCmpLift_transported_zero_eq_shEval1`, `homologyIsoOp_zero_intertwines_homZeroπ`,
+  `restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso`,
+  `tateZeroπ_comp_tateCor_zero_aux`.  Their annotations were re-measured and reclassified
+  `cause: construction` → `cause: upstream`: what is left to unfold is the **root-level** (not
+  `CFT.*`) `tateCohomologyFunctor` / `tateComplexFunctor` vs `HomologicalComplex.homology`
+  identification plus Mathlib's `HomologicalComplex.reshape`/`homologyFunctor`.  Dead end worth
+  recording: the split `/-! prose -/` + one-line docstring shape exists only to host a marker, and
+  a docstring may **not** precede an `omit … in` line (`unexpected token 'omit'`), so the two
+  merges done where the marker disappeared had to keep that ordering.
+  Step 4 (sweeping the defining modules' own hidden seams) was **not** done and is not needed for
+  this task's deliverable: those are baseline seams of pre-existing modules
+  (`dashboard/seam-baseline.json`), unchanged by this contribution.

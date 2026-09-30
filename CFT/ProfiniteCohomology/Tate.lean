@@ -57,7 +57,8 @@ is the composite of
   (target `Ĥⁱ((G/V)/(U/V), (A^V)^{U/V})`); with
 
 * the third-isomorphism transport isomorphism
-  `tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient V U).symm (infTransCoeffIso …)`,
+  `tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient V U).symm
+      (infTransCoeffIso …)`,
   which identifies `Ĥⁱ((G/V)/(U/V), (A^V)^{U/V}) ≅ Ĥⁱ(G/U, A^U)` via Noether's
   third isomorphism `(G/V)/(U/V) ≅ G/U` and the coefficient identification
   `(A^V)^{U/V} = A^U`.
@@ -129,12 +130,14 @@ noncomputable def tateProfiniteTransition {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) (i : ℤ) (hi : i ≤ 0) :
     (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (V : Subgroup G)) ⟶
       (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G)) := by
-  refine deflation (Rep.quotientToInvariants A (V : Subgroup G)) (quotOfQuot (V : Subgroup G) (U : Subgroup G)) i hi
+  refine deflation (Rep.quotientToInvariants A (V : Subgroup G))
+      (quotOfQuot (V : Subgroup G) (U : Subgroup G)) i hi
     ≫ ?_
   exact (tateCohomologyIsoOfCompatiblePair
         (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
         (infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU) i).hom
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Definitional unfolding** of `tateProfiniteTransition` into its two atoms
 (the finite `deflation` on `G/V` at the layer `U/V`, followed by the
 third-isomorphism transport).  Stated as a cheap `rfl` equation so downstream
@@ -144,11 +147,13 @@ proofs can rewrite without forcing whnf on the definition (which blows up when
 theorem tateProfiniteTransition_eq {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) (i : ℤ) (hi : i ≤ 0) :
     tateProfiniteTransition A hVU i hi
-      = deflation (Rep.quotientToInvariants A (V : Subgroup G)) (quotOfQuot (V : Subgroup G) (U : Subgroup G)) i hi
+      = deflation (Rep.quotientToInvariants A (V : Subgroup G))
+          (quotOfQuot (V : Subgroup G) (U : Subgroup G)) i hi
         ≫ (tateCohomologyIsoOfCompatiblePair
             (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
             (infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU) i).hom := rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Identity layer** of the deflation transition (`\label{profinite-cohom:def-comp-def}`,
 identity/`map_id` case): the deflation for the *trivial* layer subgroup
 `quotOfQuot U U = ⊥ ⊆ G/U` composed with its third-isomorphism transport is the
@@ -170,17 +175,20 @@ theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (
   -- Abbreviations for the layer objects and the third-isomorphism transport pair.
   set B := Rep.quotientToInvariants A (U : Subgroup G) with hB
   set P := quotOfQuot (U : Subgroup G) (U : Subgroup G) with hP
-  set e := (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G) (le_refl _)).symm with he
+  set e := (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
+      (le_refl _)).symm with he
   set φ := Foundations.infTransCoeffIso A (U : Subgroup G) (U : Subgroup G) (le_refl _) with hφ
   -- `deflation … 0` reduces to `deflationTateZero`; the transport is a compatible-pair iso.
   have hunfold : tateProfiniteTransition A (le_refl (U : Subgroup G)) (0 : ℤ) hi
       = deflationTateZero B P
         ≫ (tateCohomologyIsoOfCompatiblePair e φ 0).hom := rfl
   rw [hunfold, deflationTateZero_eq]
-  -- Rewrite `(zeroIso (Rep.quotientToInvariants B P)).inv ≫ transport` via the degree-0 conjugation bridge.
+  -- Rewrite `(zeroIso (Rep.quotientToInvariants B P)).inv ≫ transport` via the degree-0
+  -- conjugation bridge.
   have hconj : (tateCohomologyZeroIso (Rep.quotientToInvariants B P)).inv
         ≫ (tateCohomologyIsoOfCompatiblePair e φ 0).hom
-      = ModuleCat.ofHom (Submodule.mapQ (normSubmodule (Rep.quotientToInvariants B P)) (normSubmodule B)
+      = ModuleCat.ofHom (Submodule.mapQ (normSubmodule (Rep.quotientToInvariants B P))
+          (normSubmodule B)
           (compatibleInvariantsMap e φ) (compatibleInvariantsMap_norm_le e φ))
         ≫ (tateCohomologyZeroIso B).inv := by
     rw [Iso.eq_comp_inv, Category.assoc]
@@ -190,9 +198,11 @@ theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (
     ext x
     rfl
   -- The two coefficient `mapQ`s compose to the identity on the degree-0 quotient.
-  have hmapQ : ModuleCat.ofHom (Submodule.mapQ (normSubmodule B) (normSubmodule (Rep.quotientToInvariants B P))
+  have hmapQ : ModuleCat.ofHom (Submodule.mapQ (normSubmodule B)
+          (normSubmodule (Rep.quotientToInvariants B P))
           (invariantsInclToFixed B P) (normSubmodule_le_comap B P))
-        ≫ ModuleCat.ofHom (Submodule.mapQ (normSubmodule (Rep.quotientToInvariants B P)) (normSubmodule B)
+        ≫ ModuleCat.ofHom (Submodule.mapQ (normSubmodule (Rep.quotientToInvariants B P))
+            (normSubmodule B)
           (compatibleInvariantsMap e φ) (compatibleInvariantsMap_norm_le e φ))
       = 𝟙 (ModuleCat.of k (B.ρ.invariants ⧸ normSubmodule B)) := by
     apply ModuleCat.hom_ext
@@ -206,6 +216,7 @@ theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (
   rw [Category.assoc, Category.assoc, hconj, ← Category.assoc (ModuleCat.ofHom _),
     hmapQ, Category.id_comp, Iso.hom_inv_id]
 
+omit [TotallyDisconnectedSpace G] in
 -- BUMP (A.1, translation 5): the `modifiedHomologyZero` seam is baked into this statement and the
 -- `slice_lhs … erw` chain; `rw [Category.assoc]` motives need the pre-v4.35 defeq check.
 set_option backward.isDefEq.respectTransparency false in
@@ -224,7 +235,8 @@ theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ)
   -- Abbreviations for the layer objects and the third-isomorphism transport pair.
   set B := Rep.quotientToInvariants A (U : Subgroup G) with hB
   set P := quotOfQuot (U : Subgroup G) (U : Subgroup G) with hP
-  set e := (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G) (le_refl _)).symm with he
+  set e := (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
+      (le_refl _)).symm with he
   set φ := Foundations.infTransCoeffIso A (U : Subgroup G) (U : Subgroup G) (le_refl _) with hφ
   -- The trivial layer `quotOfQuot U U = ⊥` (`ChangeOfGroup.quotOfQuot_self`).
   have hPbot : P = ⊥ := quotOfQuot_self (U : Subgroup G)
@@ -248,7 +260,7 @@ theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ)
   -- the compatible-pair map is the identity on underlying vectors of `A`.
   have hid : (compatibleNormKerMap e φ).comp (coeffNormNormKer B P) = LinearMap.id := by
     ext x
-    show ((normEndo B P (x : B.V)) : A.V) = ((x : B.V) : A.V)
+    change ((normEndo B P (x : B.V)) : A.V) = ((x : B.V) : A.V)
     rw [normEndo_of_eq_bot B hPbot]
   -- The two coefficient `mapQ`s compose to the identity on the modified-homology quotient.
   have hmapQ : ModuleCat.ofHom (Submodule.mapQ _ _ (coeffNormNormKer B P)
@@ -261,7 +273,7 @@ theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ)
     intro q
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ q
     simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
-      Submodule.mapQ_apply, ModuleCat.hom_id, LinearMap.id_coe, id_eq]
+      Submodule.mapQ_apply, ModuleCat.hom_id]
     exact congrArg Submodule.Quotient.mk (LinearMap.congr_fun hid x)
   -- Assemble: the mapQ composite collapses to the identity, sandwiched by the presentation iso.
   rw [Category.assoc, Category.assoc]
@@ -269,6 +281,7 @@ theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ)
   slice_lhs 2 3 => erw [hmapQ]
   erw [Category.id_comp, Iso.inv_hom_id]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Degrees `≤ -2` clause** of the trivial-layer identity: over the trivial
 layer `quotOfQuot U U = ⊥`, the deflation is `deflationTateNeg` (homology
 duality + coinflation + norm over the trivial subgroup), and composed with its
@@ -285,16 +298,18 @@ theorem tateProfiniteTransition_self_neg {U : OpenNormalSubgroup G} (i : ℤ) (h
     ⟨(-i - 1).toNat, by
       have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
       push_cast [hcast]; omega⟩
-  haveI : NeZero n := ⟨by omega⟩
+  have : NeZero n := ⟨by omega⟩
   -- `tateProfiniteTransition` over the self-layer is `deflation` on the trivial
   -- layer `quotOfQuot U U` followed by its third-isomorphism transport iso.
   -- (The transport is the compatible-pair iso directly, *not* `deflationTransportIso`,
   -- since the latter is stated over a `[Fintype G]` ambient whereas here `G` is
   -- profinite; the finite groups in play are the quotients `G/U` and `(G/U)/(U/U)`.)
   have hunfold : tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi
-      = deflation (Rep.quotientToInvariants A (U : Subgroup G)) (quotOfQuot (U : Subgroup G) (U : Subgroup G)) i hi
+      = deflation (Rep.quotientToInvariants A (U : Subgroup G))
+          (quotOfQuot (U : Subgroup G) (U : Subgroup G)) i hi
         ≫ (tateCohomologyIsoOfCompatiblePair
-            (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G) le_rfl).symm
+            (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
+                le_rfl).symm
             (infTransCoeffIso A (U : Subgroup G) (U : Subgroup G) le_rfl) i).hom := rfl
   -- Expand `deflation` (degrees ≤ -2) as `tateNegIso.hom ≫ deflationHomology ≫ tateNegIso.inv`.
   rw [hunfold, deflation_apply_neg (Rep.quotientToInvariants A (U : Subgroup G))
@@ -309,19 +324,25 @@ theorem tateProfiniteTransition_self_neg {U : OpenNormalSubgroup G} (i : ℤ) (h
   -- `Foundations` lemma proves this restatement directly.
   have hbridge :
       (tateCohomologyIsoOfCompatiblePair
-          (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G) le_rfl).symm
+          (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
+              le_rfl).symm
           (infTransCoeffIso A (U : Subgroup G) (U : Subgroup G) le_rfl) i).hom
         ≫ (tateNegIsoHomology (Rep.quotientToInvariants A (U : Subgroup G)) i n hmn).hom
       = (tateNegIsoHomology
-            (Rep.quotientToInvariants (Rep.quotientToInvariants A (U : Subgroup G)) (quotOfQuot (U : Subgroup G) (U : Subgroup G)))
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A (U : Subgroup G))
+              (quotOfQuot (U : Subgroup G) (U : Subgroup G)))
             i n hmn).hom
         ≫ groupHomology.map
-            (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G) le_rfl).symm.symm.toMonoidHom
-            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G) le_rfl).symm
+            (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
+                le_rfl).symm.symm.toMonoidHom
+            (resSymmResHom
+                (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
+                  le_rfl).symm
                 ((Rep.quotientToInvariants A (U : Subgroup G)).quotientToInvariants
                   (quotOfQuot (U : Subgroup G) (U : Subgroup G)))
               ≫ (Rep.resFunctor
-                  (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G) le_rfl).symm.symm.toMonoidHom).map
+                  (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G)
+                      le_rfl).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A (U : Subgroup G) (U : Subgroup G) le_rfl).hom) n :=
     tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology
       (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (U : Subgroup G) le_rfl).symm
@@ -332,6 +353,7 @@ theorem tateProfiniteTransition_self_neg {U : OpenNormalSubgroup G} (i : ℤ) (h
   -- Collapse `deflationHomology ≫ transport` to `𝟙` by the trivial-layer HOM identity.
   rw [deflationHomology_quotOfQuot_self_transport A U n, Category.comp_id]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Identity layer** of the deflation transition (`\label{profinite-cohom:def-comp-def}`,
 identity/`map_id` case), assembled from the three degree clauses by case split on
 `i ≤ 0`. -/
@@ -345,6 +367,7 @@ theorem tateProfiniteTransition_self {U : OpenNormalSubgroup G} (i : ℤ) (hi : 
     · exact tateProfiniteTransition_self_negOne A i hi h1
     · exact tateProfiniteTransition_self_neg A i hi (by omega)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Transitivity** of the deflation transition (`\label{profinite-cohom:def-comp-def}`,
 composition/`map_comp` case): for `V ≤ U ≤ W` open normal in `G`, deflating
 `G/V → G/U → G/W` equals the one-step deflation `G/V → G/W`. This is the
@@ -361,15 +384,15 @@ theorem tateProfiniteTransition_comp {V U W : OpenNormalSubgroup G}
     tateProfiniteTransition A hVU i hi ≫ tateProfiniteTransition A hUW i hi
       = tateProfiniteTransition A (hVU.trans hUW) i hi := by
   -- Abbreviations: ambient finite quotient `Ḡ = G/V`, coefficients `A' = A^V`.
-  haveI hVn : (V : Subgroup G).Normal := V.isNormal'
-  haveI hUn : (U : Subgroup G).Normal := U.isNormal'
-  haveI hWn : (W : Subgroup G).Normal := W.isNormal'
+  have hVn : (V : Subgroup G).Normal := V.isNormal'
+  have hUn : (U : Subgroup G).Normal := U.isNormal'
+  have hWn : (W : Subgroup G).Normal := W.isNormal'
   set A' := Rep.quotientToInvariants A (V : Subgroup G) with hA'
   -- The two layer subgroups `U/V`, `W/V ⊆ G/V` are normal (image of a normal
   -- subgroup under the surjection `G ↠ G/V`).
-  haveI hVUn : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
+  have hVUn : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
     hUn.map (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  haveI hVWn : (quotOfQuot (V : Subgroup G) (W : Subgroup G)).Normal :=
+  have hVWn : (quotOfQuot (V : Subgroup G) (W : Subgroup G)).Normal :=
     hWn.map (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
   -- Profinite third-isomorphism naturality of deflation (`profinite-cohom-4-1-1-2-3`):
   --   T_VU ≫ def_UW ≫ T_UW = def_second ≫ T'_bridge ≫ T_VW.
@@ -392,16 +415,7 @@ theorem tateProfiniteTransition_comp {V U W : OpenNormalSubgroup G}
   -- compatible-pair form (definitional expansion), matching `bridge`.
   simp only [deflationTransportIso] at hSA
   -- Assemble.  Unfold both transition maps to `def ≫ (raw compatible-pair iso)`.
-  show (deflation A' (quotOfQuot (V : Subgroup G) (U : Subgroup G)) i hi
-        ≫ (tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
-            (infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU) i).hom)
-      ≫ (deflation (Rep.quotientToInvariants A (U : Subgroup G)) (quotOfQuot (U : Subgroup G) (W : Subgroup G)) i hi
-        ≫ (tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient (U : Subgroup G) (W : Subgroup G) hUW).symm
-            (infTransCoeffIso A (U : Subgroup G) (W : Subgroup G) hUW) i).hom)
-      = deflation A' (quotOfQuot (V : Subgroup G) (W : Subgroup G)) i hi
-        ≫ (tateCohomologyIsoOfCompatiblePair
-            (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (W : Subgroup G) (hVU.trans hUW)).symm
-            (infTransCoeffIso A (V : Subgroup G) (W : Subgroup G) (hVU.trans hUW)) i).hom
+  rw [tateProfiniteTransition_eq, tateProfiniteTransition_eq, tateProfiniteTransition_eq]
   simp only [Category.assoc]
   rw [bridge, ← hSA]
   simp only [Category.assoc]
@@ -444,18 +458,21 @@ noncomputable def tateProfinite (i : ℤ) : ModuleCat.{u} k :=
   else
     colimit (finiteLayerSystem A i.toNat)
 
+omit [TotallyDisconnectedSpace G] in
 /-- For `i ≤ 0`, `tateProfinite A i` is by definition the limit of the deflation
 inverse system. -/
 theorem tateProfinite_of_nonpos (i : ℤ) (hi : i ≤ 0) :
     tateProfinite A i = limit (tateProfiniteDiagram A i hi) := by
-  simp only [tateProfinite, dif_pos hi]
+  simp only [tateProfinite, hi, ↓reduceDIte]
 
+omit [TotallyDisconnectedSpace G] in
 /-- For `i > 0`, `tateProfinite A i` is by definition the inflation colimit,
 i.e. `Hⁱ(G, A)`. -/
 theorem tateProfinite_of_pos (i : ℤ) (hi : ¬ i ≤ 0) :
     tateProfinite A i = colimit (finiteLayerSystem A i.toNat) := by
-  simp only [tateProfinite, dif_neg hi]
+  simp only [tateProfinite, hi, ↓reduceDIte]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Torsion in positive degrees over a general coefficient ring** (`profinite-cohom:torsion`).
 For an arbitrary commutative coefficient ring `k` and `A : Rep k G` (`G` profinite),
 the positive-degree Tate group `Ĥⁱ(G, A) = Hⁱ(G, A)` (`i ≥ 1`) is a torsion abelian
@@ -471,16 +488,16 @@ integer because `G/U` is finite (`exists_pos_smul_eq_zero_groupCohomology`, stat
 general `A : Rep k G` in `CFT/Foundations/Annihilation.lean`). -/
 -- blueprint.tex profinite-cohom:torsion (`Ĥⁱ(G,A)` torsion for `i ≥ 1`, general `k`)
 theorem isTorsion_tateProfinite_general {i : ℤ} (hi : 1 ≤ i) :
-    AddMonoid.IsTorsion (tateProfinite A i) := by
+    IsAddTorsion (tateProfinite A i) := by
   have hpos : ¬ i ≤ 0 := by omega
   have hn : 1 ≤ i.toNat := by omega
   rw [tateProfinite_of_pos A i hpos]
   set n := i.toNat with hndef
   intro x
-  haveI : PreservesColimitsOfShape (OpenNormalSubgroup G)ᵒᵖ (forget (ModuleCat k)) :=
+  have : PreservesColimitsOfShape (OpenNormalSubgroup G)ᵒᵖ (forget (ModuleCat k)) :=
     inferInstance
   obtain ⟨U, y, rfl⟩ := Concrete.colimit_exists_rep (finiteLayerSystem A n) x
-  haveI : (U.unop : Subgroup G).Normal := U.unop.isNormal'
+  have : (U.unop : Subgroup G).Normal := U.unop.isNormal'
   obtain ⟨m, hmpos, hm⟩ :=
     exists_pos_smul_eq_zero_groupCohomology (Rep.quotientToInvariants A (U.unop : Subgroup G))
       (n := n) hn y
@@ -495,9 +512,11 @@ theorem isTorsion_tateProfinite_general {i : ℤ} (hi : 1 ≤ i) :
 `profinite-cohom-4-2` and the downstream parts. -/
 -- blueprint.tex profinite-cohom:tate-profinite (limit projection `Ĥⁱ(G,A) → Ĥⁱ(G/U,A^U)`)
 noncomputable def tateProfiniteπ (i : ℤ) (hi : i ≤ 0) (U : OpenNormalSubgroup G) :
-    tateProfinite A i ⟶ (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G)) :=
+    tateProfinite A i ⟶ (_root_.tateCohomologyFunctor i).obj
+      (Rep.quotientToInvariants A (U : Subgroup G)) :=
   (eqToHom (tateProfinite_of_nonpos A i hi)) ≫ limit.π (tateProfiniteDiagram A i hi) U
 
+omit [TotallyDisconnectedSpace G] in
 /-- Compatibility of the limit projections with the deflation transitions: for
 `V ≤ U`, projecting to `Ĥⁱ(G/V, A^V)` and then deflating to `Ĥⁱ(G/U, A^U)` equals
 projecting directly to `Ĥⁱ(G/U, A^U)`. This is the cone condition of the limit. -/
@@ -550,6 +569,7 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Finiteness of the finite layers** (`profinite-cohom:topology`(i), finite
 case). For `A` finitely generated over `ℤ`, each open normal `U`, and every `i`,
 the finite-layer Tate group `Ĥⁱ(G/U, A^U)` is finite: `G/U` is finite and `A^U`
@@ -560,8 +580,9 @@ profinite. -/
 -- blueprint.tex profinite-cohom:topology (i) (finiteness of `Ĥⁱ(G/U, A^U)`)
 theorem finite_tateProfiniteLayer (A : Rep ℤ G) [Module.Finite ℤ A]
     (U : OpenNormalSubgroup G) (i : ℤ) :
-    Finite ((_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G))) := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
+    Finite ((_root_.tateCohomologyFunctor i).obj
+      (Rep.quotientToInvariants A (U : Subgroup G))) := by
+  have : (U : Subgroup G).Normal := U.isNormal'
   -- `A^U = Rep.quotientToInvariants A U` is a submodule of the f.g. `ℤ`-module `A`, hence f.g.
   -- over the Noetherian ring `ℤ` (`foundations:annihilation`, finite case);
   -- `G/U` is a finite group, so `foundations:annihilation` applies to the finite
@@ -573,16 +594,15 @@ theorem finite_tateProfiniteLayer (A : Rep ℤ G) [Module.Finite ℤ A]
   -- `A.hV2` with `@`, so `Representation.invariants (A.ρ.comp U.subtype)` and its
   -- Noetherian/f.g. facts are all over the same module; a final `convert` absorbs
   -- the harmless (`Subsingleton (Module ℤ ·)`) diamond against the target.
-  haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
+  have hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
+    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
   have hFG := hAnoeth.noetherian
     (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp (U : Subgroup G).subtype))
-  haveI : Module.Finite ℤ (Rep.quotientToInvariants A (U : Subgroup G)) := by
+  have : Module.Finite ℤ (Rep.quotientToInvariants A (U : Subgroup G)) := by
     convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
       (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp (U : Subgroup G).subtype))).mpr hFG using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
+        (A.ρ.comp (U : Subgroup G).subtype))).mpr hFG using 2
+    exact Subsingleton.elim _ _
   exact finite_tateCohomology (Rep.quotientToInvariants A (U : Subgroup G)) i
 
 open scoped Multiplicative in
@@ -614,24 +634,20 @@ noncomputable def tateProfiniteFiniteDiagram (A : Rep ℤ G) [Module.Finite ℤ 
     FiniteGrp.ofHom
       (((tateProfiniteDiagram A i hi).map f).hom.toAddMonoidHom.toMultiplicative)
   map_id U := by
-    haveI : Finite ↥((tateProfiniteDiagram A i hi).obj U) :=
+    have : Finite ↥((tateProfiniteDiagram A i hi).obj U) :=
       finite_tateProfiniteLayer A U i
     ext x
-    simp only [CategoryTheory.Functor.map_id, FiniteGrp.ofHom_apply,
-      AddMonoidHom.coe_toMultiplicative, Function.comp_apply, ModuleCat.hom_id,
-      LinearMap.toAddMonoidHom_coe, LinearMap.id_coe, id_eq]
+    simp only [CategoryTheory.Functor.map_id, ModuleCat.hom_id]
     rfl
   map_comp {V U W} f g := by
-    haveI : Finite ↥((tateProfiniteDiagram A i hi).obj V) :=
+    have : Finite ↥((tateProfiniteDiagram A i hi).obj V) :=
       finite_tateProfiniteLayer A V i
-    haveI : Finite ↥((tateProfiniteDiagram A i hi).obj U) :=
+    have : Finite ↥((tateProfiniteDiagram A i hi).obj U) :=
       finite_tateProfiniteLayer A U i
-    haveI : Finite ↥((tateProfiniteDiagram A i hi).obj W) :=
+    have : Finite ↥((tateProfiniteDiagram A i hi).obj W) :=
       finite_tateProfiniteLayer A W i
     ext x
-    simp only [CategoryTheory.Functor.map_comp, ModuleCat.hom_comp,
-      FiniteGrp.ofHom_apply, AddMonoidHom.coe_toMultiplicative, Function.comp_apply,
-      LinearMap.toAddMonoidHom_coe, LinearMap.coe_comp]
+    simp only [CategoryTheory.Functor.map_comp, ModuleCat.hom_comp]
     rfl
 
 /-- **Profinite structure on `Ĥⁱ(G, A)` for `i ≤ 0`** (`profinite-cohom:topology`(i),
@@ -645,6 +661,7 @@ noncomputable def tateProfiniteProfiniteGrp (A : Rep ℤ G) [Module.Finite ℤ A
     (i : ℤ) (hi : i ≤ 0) : ProfiniteGrp.{0} :=
   limit (tateProfiniteFiniteDiagram A i hi ⋙ forget₂ FiniteGrp ProfiniteGrp)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Faithfulness of the profinite structure** (`profinite-cohom:topology`(i)):
 the underlying additive group of the profinite group `tateProfiniteProfiniteGrp A i`
 is (additively) `Ĥⁱ(G, A) = tateProfinite A i`. Both are the cofiltered limit of
@@ -679,7 +696,7 @@ theorem tateProfinite_addEquiv_profiniteGrp (A : Rep ℤ G) [Module.Finite ℤ A
     rwa [e] at h1
   set D := tateProfiniteDiagram A i hi with hDdef
   set F := tateProfiniteFiniteDiagram A i hi ⋙ forget₂ FiniteGrp ProfiniteGrp with hFdef
-  haveI := hpres F
+  have := hpres F
   let tP := isLimitOfPreserves (forget ProfiniteGrp) (limit.isLimit F)
   let tM := isLimitOfPreserves (forget (ModuleCat ℤ)) (limit.isLimit D)
   -- underlying-set ≃ sections, on each side
@@ -872,6 +889,7 @@ noncomputable def tateProfiniteTransportGrp (A : Rep ℤ G) [Module.Finite ℤ A
   rw [hcancel]
   exact hchar a U
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Layerwise formula for the transported layer projection** for the
 `Module.Finite` profinite structure (`profinite-cohom:topology`(i), `i ≤ 0`).
 
@@ -879,7 +897,8 @@ For `v : Ĥⁱ(G,A)`, the layer projection `tateProfiniteπ A i hi U v` is the
 `U`-component of the `ProfiniteGrp` limit thread obtained by transporting `v`
 across the transport equivalence.  Pointwise consequence of `π_apply`; the bridge
 used by the continuity lemmas. -/
--- blueprint.tex profinite-cohom:topology (i) (transported layer projection = limit projection, `i ≤ 0`)
+-- blueprint.tex profinite-cohom:topology (i) (transported layer projection = limit projection,
+-- `i ≤ 0`)
 theorem tateProfiniteπ_eq_limitπ_Grp (A : Rep ℤ G) [Module.Finite ℤ A]
     (i : ℤ) (hi : i ≤ 0) (U : OpenNormalSubgroup G) (v : ↥(tateProfinite A i)) :
     (tateProfiniteπ A i hi U) v
@@ -896,6 +915,7 @@ theorem tateProfiniteπ_eq_limitπ_Grp (A : Rep ℤ G) [Module.Finite ℤ A]
   rw [harg] at h
   exact h
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Torsion in positive degrees** (`profinite-cohom:topology`(i), `i ≥ 1`
 clause, algebraic core). For a discrete `G`-module `A`, the Tate cohomology
 `Ĥⁱ(G, A) = Hⁱ(G, A)` is torsion for `i ≥ 1` (`profinite-cohom:torsion`); it is
@@ -904,7 +924,7 @@ child). -/
 -- blueprint.tex profinite-cohom:topology (i) (`Ĥⁱ(G,A)` torsion for `i ≥ 1`)
 theorem isTorsion_tateProfinite {A : Rep ℤ G} (_hA : IsDiscrete A) {i : ℤ}
     (hi : 1 ≤ i) :
-    AddMonoid.IsTorsion (tateProfinite A i) :=
+    IsAddTorsion (tateProfinite A i) :=
   -- The argument uses neither `IsDiscrete A` nor the `Rep ℤ` restriction; it is a
   -- specialisation of the general-`k` result `isTorsion_tateProfinite_general`.
   isTorsion_tateProfinite_general A hi
@@ -921,22 +941,24 @@ for `i ≥ 1` the group carries the bottom topology `⊥`. We record it as a
 @[reducible] def tateProfinitePosTopology {A : Rep ℤ G} {i : ℤ} (_hi : 1 ≤ i) :
     TopologicalSpace ↥(tateProfinite A i) := ⊥
 
+omit [TotallyDisconnectedSpace G] in
 /-- The positive-degree topology `tateProfinitePosTopology` on `Ĥⁱ(G, A)`
 (`i ≥ 1`) is discrete (`profinite-cohom:topology`(i), final sentence). -/
 -- blueprint.tex profinite-cohom:topology (i) (positive-degree topology is discrete)
 theorem discreteTopology_tateProfinitePos {A : Rep ℤ G} {i : ℤ} (hi : 1 ≤ i) :
     @DiscreteTopology ↥(tateProfinite A i) (tateProfinitePosTopology (A := A) (i := i) hi) := by
-  letI : TopologicalSpace ↥(tateProfinite A i) := tateProfinitePosTopology (A := A) (i := i) hi
+  let : TopologicalSpace ↥(tateProfinite A i) := tateProfinitePosTopology (A := A) (i := i) hi
   exact ⟨rfl⟩
 
+omit [TotallyDisconnectedSpace G] in
 /-- With the discrete topology, positive-degree Tate cohomology `Ĥⁱ(G, A)`
 (`i ≥ 1`) is a topological additive group (`profinite-cohom:topology`(i)). -/
 -- blueprint.tex profinite-cohom:topology (i) (positive-degree group is a topological group)
 theorem isTopologicalAddGroup_tateProfinitePos {A : Rep ℤ G} {i : ℤ} (hi : 1 ≤ i) :
     @IsTopologicalAddGroup ↥(tateProfinite A i)
       (tateProfinitePosTopology (A := A) (i := i) hi) _ := by
-  letI := tateProfinitePosTopology (A := A) (i := i) hi
-  haveI : DiscreteTopology ↥(tateProfinite A i) := discreteTopology_tateProfinitePos hi
+  let := tateProfinitePosTopology (A := A) (i := i) hi
+  have : DiscreteTopology ↥(tateProfinite A i) := discreteTopology_tateProfinitePos hi
   infer_instance
 
 /- **The degree-0 `p`-primary Tate group is the `p`-adic completion of `A^G`**

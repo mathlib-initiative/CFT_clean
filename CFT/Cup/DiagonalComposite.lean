@@ -174,6 +174,19 @@ theorem φneg_hom_termIso_hom_single' (a b : ℕ) (σ : Fin (a + b + 2) → H) (
     (congrArg (termIso k H (-(↑(a + b + 2) : ℤ))).inv.hom hsingle).trans (map_smul _ r _)
   rw [t1, map_smul, φneg_hom_termIso_hom_single]
 
+
+/-- `φneg_hom_termIso_hom_single'` with the domain tuple typed by `termEntries`, the form produced
+by `eqToHom_termIso_inv_single_smul` at the target degree `-↑(a+b+2)`: consumers rewrite with it
+after an element-level degree transport instead of retyping the tuple. -/
+theorem φneg_hom_termIso_inv_single_of_termEntries (a b : ℕ)
+    (σ : Fin (termEntries (-(↑(a + b + 2) : ℤ))) → H) (r : k) :
+    (φneg k H a b).hom
+        ((termIso k H (-(↑(a + b + 2) : ℤ))).inv.hom (MonoidAlgebra.single σ r))
+      = r • (((termIso k H (-(↑(a + 1) : ℤ))).inv.hom
+            (MonoidAlgebra.single (negSplitFun a b σ).1 (1 : k)))
+        ⊗ₜ[k] ((termIso k H (-(↑(b + 1) : ℤ))).inv.hom
+            (MonoidAlgebra.single (negSplitFun a b σ).2 (1 : k)))) :=
+  φneg_hom_termIso_hom_single' k a b σ r
 /-- **Composite `φ_{p+1,-p-1-q} ≫ (X.d (p+1) p ⊗ 𝟙)` on a domain basis single.**
 
 Post-composing the mixed diagonal family `phiPosNeg (p+1) q` with the

@@ -117,7 +117,7 @@ noncomputable def invariantTrivialHom (A : Rep k G) :
   map_add' a b := by
     apply Rep.hom_ext
     ext x
-    simp [Rep.add_hom, LinearMap.toSpanSingleton_apply, add_smul]
+    simp [Rep.add_hom, LinearMap.toSpanSingleton_apply]
   map_smul' r a := by
     apply Rep.hom_ext
     ext x
@@ -497,7 +497,7 @@ private theorem homologyπ_cyclesCup_boundary_right_aux (D : DiagonalApprox k G)
   have htc : (homCochainComplex B).iCycles (i + 1)
         ((homCochainComplex B).toCycles i (i + 1) y) = (X).d (i + 1) i ≫ y' := by
     rw [← ModuleCat.comp_apply, HomologicalComplex.toCycles_i]
-    simp only [homCochainComplex, ChainComplex.linearYonedaObj_d, ModuleCat.comp_apply]
+    simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]
     rfl
   set w := (cyclesCup D φ p (i + 1))
     (za ⊗ₜ[k] ((homCochainComplex B).toCycles i (i + 1) y)) with hw
@@ -506,8 +506,7 @@ private theorem homologyπ_cyclesCup_boundary_right_aux (D : DiagonalApprox k G)
       = cochainCup D φ p (i + 1) f ((X).d (i + 1) i ≫ y') := by
     rw [hw, ← ModuleCat.comp_apply]
     simp only [cyclesCup, HomologicalComplex.liftCycles_i, ModuleCat.comp_apply,
-      ModuleCat.MonoidalCategory.tensorHom_tmul, cochainCupMap, cochainCupBilin,
-      ModuleCat.ofHom_apply, TensorProduct.lift.tmul, LinearMap.mk₂_apply]
+      ModuleCat.MonoidalCategory.tensorHom_tmul, cochainCupMap, cochainCupBilin]
     rw [← hf, htc]
     rfl
   -- Degree-reindexing witness (`p + (i+1)` versus `p + i + 1`).
@@ -528,7 +527,7 @@ private theorem homologyπ_cyclesCup_boundary_right_aux (D : DiagonalApprox k G)
         ((homCochainComplex C).toCycles (p + i) (p + (i + 1)) z)
       = (X).d (p + (i + 1)) (p + i) ≫ z := by
     rw [← ModuleCat.comp_apply, HomologicalComplex.toCycles_i]
-    simp only [homCochainComplex, ChainComplex.linearYonedaObj_d, ModuleCat.comp_apply]
+    simp only [homCochainComplex, ChainComplex.linearYonedaObj_d]
     rfl
   have hwz : w = (homCochainComplex C).toCycles (p + i) (p + (i + 1)) z := by
     have hinj : Function.Injective ((homCochainComplex C).iCycles (p + (i + 1))) :=
@@ -1063,7 +1062,7 @@ private theorem leftUnitor_tensorHom_invariantTrivialHom (A B C : Rep k G)
   dsimp only [invariantTrivialHom]
   simp only [Rep.hom_comp, Rep.hom_tensorHom,
     Representation.IntertwiningMap.toLinearMap_apply,
-    Representation.IntertwiningMap.comp_apply, Representation.IntertwiningMap.tensor_apply,
+    Representation.IntertwiningMap.comp_apply,
     Rep.hom_inv_leftUnitor, Representation.Equiv.coe_toIntertwiningMap,
     Representation.TensorProduct.lid_symm_apply, LinearMap.coe_mk, AddHom.coe_mk,
     Rep.hom_ofHom, LinearMap.toIntertwiningMap, LinearMap.toSpanSingleton_apply,
@@ -1120,25 +1119,25 @@ theorem invariantsToHomCochainH0_cup_zero (D : DiagonalApprox k G) {A B C : Rep 
         simp only [cyclesCup, HomologicalComplex.liftCycles_i]
       have := congr($h (za ⊗ₜ[k] zb))
       simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, cochainCupMap,
-        cochainCupBilin, ModuleCat.ofHom_apply, TensorProduct.lift.tmul, LinearMap.mk₂_apply]
+        cochainCupBilin]
         at this
       exact this
     -- the underlying cochains of the invariant cocycles are the augmentation cochains
     have hiA : ((homCochainComplex A).iCycles 0).hom za
         = completeStandardComplex.augmentation k G ≫ invariantTrivialHom A a := by
       have := congr($(invariantsToHomCochainCyclesH0_i A) a)
-      simp only [hza, ModuleCat.comp_apply, ModuleCat.ofHom_apply] at this
+      simp only [ModuleCat.comp_apply] at this
       exact this
     have hiB : ((homCochainComplex B).iCycles 0).hom zb
         = completeStandardComplex.augmentation k G ≫ invariantTrivialHom B b := by
       have := congr($(invariantsToHomCochainCyclesH0_i B) b)
-      simp only [hzb, ModuleCat.comp_apply, ModuleCat.ofHom_apply] at this
+      simp only [ModuleCat.comp_apply] at this
       exact this
     have hiZC : ((homCochainComplex C).iCycles (0 + 0)).hom
           ((invariantsToHomCochainCyclesH0 C).hom c)
         = completeStandardComplex.augmentation k G ≫ invariantTrivialHom C c := by
       have := congr($(invariantsToHomCochainCyclesH0_i C) c)
-      simp only [ModuleCat.comp_apply, ModuleCat.ofHom_apply] at this
+      simp only [ModuleCat.comp_apply] at this
       exact this
     rw [hiC, hiA, hiB, cochainCup_zero_zero_aug, hiZC,
       leftUnitor_tensorHom_invariantTrivialHom]

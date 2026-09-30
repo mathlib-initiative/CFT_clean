@@ -201,17 +201,17 @@ theorem lhs_reindexDiag_single (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 
       termIso k H D = eqToIso (by rw [h]) ≪≫ termIso k H D' ≪≫ eqToIso (by rw [h]) := by
     intro D D' h; subst h; simp
   rw [tigen (↑A+↑b+ -↑b+1) (↑A+1) (by ring)]
-  simp only [reindexDiag, Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
+  simp only [reindexDiag, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
   rw [← Rep.comp_apply, ← Rep.comp_apply]
-  simp only [Iso.trans_inv, Iso.trans_hom, eqToIso.inv, eqToIso.hom, Category.assoc,
-    eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Category.comp_id]
+  simp only [Iso.trans_inv, Iso.trans_hom, eqToIso.inv, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   -- Collapse the codomain `eqToHom` transports (all identities at matching degrees).
   have teq : ∀ {W X' Y Z : Rep k H} (h1 : W = Y) (h2 : X' = Z),
       (eqToHom h1 ⊗ₘ eqToHom h2) = eqToHom (by rw [h1, h2]) := by
     intro W X' Y Z h1 h2; subst h1; subst h2; simp
-  simp only [teq, Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
+  simp only [teq, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
   -- The leading `eqToHom` on the permutation module reindexes the tuple by `finCongr`.
   have eqfree : ∀ {a b : ℕ} (h : a = b) (cc : Fin a → H) (rr : k),
       (eqToHom (show Rep.ofMulAction k H (Fin a → H)
@@ -224,7 +224,7 @@ theorem lhs_reindexDiag_single (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 
   -- source is literally `Fin (A + 1 + 1)` (the binder type of `phiPlusMinus_d_single`), not
   -- `Fin (termEntries (↑A + 1))`: otherwise the closing index computation carries a
   -- `finCongr` applied across the `termEntries` `def` seam, which `simp` can no longer see
-  -- through at `reducible` (`Fin.coe_cast`/`finCongr_apply` fail to unify the argument type).
+  -- through at `reducible` (`Fin.val_cast`/`finCongr_apply` fail to unify the argument type).
   have heq2 : A + 1 + 1 = termEntries ((A : ℤ) + ↑b + -↑b + 1) := by
     rw [heq, termEntries_of_nonneg _ (by omega)]; omega
   have key := phiPlusMinus_d_single k H A b hb (fun i => c (finCongr heq2 i)) r
@@ -238,21 +238,21 @@ theorem lhs_reindexDiag_single (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 
   refine congr_arg₂ MonoidAlgebra.single (Prod.ext ?_ ?_) ?_
   · funext j
     simp only [Function.comp_apply, finCongr_apply, Equiv.arrowCongr_apply, Equiv.coe_refl,
-      Fin.append, Fin.addCases, hgt, hbt, eq_rec_constant, Fin.cast_mk, Fin.coe_cast]
+      Fin.append, Fin.addCases, hgt, eq_rec_constant, Fin.val_cast]
     split
     · congr 1
       apply Fin.ext
-      simp only [Fin.succAbove, Fin.lt_def, Fin.coe_cast, Fin.coe_castLT, apply_ite Fin.val,
-        Fin.val_succ, Fin.coe_castSucc]
+      simp only [Fin.succAbove, Fin.lt_def, Fin.val_cast, Fin.val_castLT, apply_ite Fin.val,
+        Fin.val_succ, Fin.val_castSucc]
     · congr 1
       apply Fin.ext
-      simp [Fin.coe_cast, Fin.coe_subNat, hgt]
+      simp
   · funext j
     simp only [Function.comp_apply, finCongr_apply, Equiv.arrowCongr_apply, Equiv.coe_refl]
     congr 1
     apply Fin.ext
-    simp [Fin.val_rev, Fin.coe_cast, hbt]
-  · simp [Fin.coe_cast]
+    simp [Fin.val_rev]
+  · simp
 
 variable {k H}
 
@@ -361,15 +361,12 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
   -- Merge every applied morphism into a single composite acting on the base
   -- permutation single, so the `eqToHom` degree transports can be collapsed at
   -- the morphism level (template `lhs_reindexDiag_single`).
-  simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, ← Rep.comp_apply, Category.assoc]
-  simp only [← MonoidalCategory.tensorHom_comp_tensorHom_assoc,
-    ← MonoidalCategory.tensorHom_comp_tensorHom,
-    Category.assoc, Category.id_comp, Category.comp_id, eqToHom_trans, eqToHom_trans_assoc,
-    eqToHom_refl]
+  simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, Category.assoc]
+  simp only [Category.id_comp, Category.comp_id, eqToHom_trans_assoc, eqToHom_refl]
   -- Merge the base `termIso` composite into the outer morphism and collapse.
   rw [← Rep.comp_apply]
-  simp only [teq, Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
   -- Reduced goal: the composite has collapsed to
   --   `eqToHom_perm ≫ termIso.inv ≫ phiPlusMinus (A+1) (R+1)
   --      ≫ eqToHom_b ≫ (𝟙 X_{↑A+↑(R+2)} ⊗ (eqToHom_e ≫ X.d (-↑(R+1)) (-↑(R+2))))`
@@ -445,13 +442,13 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
     simp only [Function.comp_apply, finCongr_apply, Equiv.arrowCongr_apply, Equiv.coe_refl,
       plusMinusFront, Fin.append, Fin.addCases]
     have e1 : ((A : ℤ) + ↑(R + 2) + (-(↑(R + 2) : ℤ) + 1)).toNat = A + 1 := by omega
-    simp only [e1, Fin.coe_cast]
+    simp only [e1, Fin.val_cast]
     split
     · congr 1
     · simp only [id_eq, eq_rec_constant]
       refine congr_arg τ ?_
       apply Fin.ext
-      simp only [Fin.coe_subNat, Fin.val_cast, finCongr_symm, finCongr_apply, Fin.coe_cast, e1]
+      simp only [Fin.val_subNat, Fin.val_cast, finCongr_symm, finCongr_apply, e1]
   · -- Right factor.
     refine congr_arg (fun z => (termIso k H (-(↑(R + 2) : ℤ))).inv.hom z) ?_
     have e2 : (-(-(↑(R + 2) : ℤ) + 1)).toNat = R + 1 := by omega
@@ -461,7 +458,7 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
     refine congr_arg₂ MonoidAlgebra.single ?_ (by rw [finCongr_apply, Fin.val_cast])
     funext j
     simp only [Function.comp_apply, finCongr_apply, Equiv.arrowCongr_apply, Equiv.coe_refl,
-      plusMinusBack, Fin.insertNth, Fin.succAboveCases, eq_rec_constant, Fin.coe_cast, id_eq]
+      plusMinusBack, Fin.insertNth, Fin.succAboveCases, eq_rec_constant, id_eq]
     split_ifs with h1 h2 h3 h4 h5 <;>
       first
         | rfl
@@ -557,16 +554,12 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
         (by push_cast; ring) (by push_cast; ring)]
   -- Bridge the domain `termIso` degree cast `p+q+1 = ↑(A+1)`.
   rw [tigen ((A : ℤ) + ↑(m + 1) + -(↑(m + 1) : ℤ) + 1) (↑(A + 1)) (by push_cast; ring)]
-  simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, ← Rep.comp_apply, Category.assoc]
-  simp only [← MonoidalCategory.tensorHom_comp_tensorHom_assoc,
-    ← MonoidalCategory.tensorHom_comp_tensorHom,
-    Category.assoc, Category.id_comp, Category.comp_id, eqToHom_trans, eqToHom_trans_assoc,
-    eqToHom_refl]
+  simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, Category.assoc]
+  simp only [eqToHom_trans_assoc, eqToHom_refl]
   rw [← Rep.comp_apply]
-  simp only [teq]
   rw [← Rep.comp_apply]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
   erw [Rep.comp_apply]
   rw [eqfree (by congr 1; push_cast; ring)]
   erw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]
@@ -606,8 +599,7 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
     (by omega) (by omega)]
   rw [← Rep.comp_apply, ← Rep.comp_apply]
   erw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]
-  simp only [eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-    Category.comp_id]
+  simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rw [MonoidalCategory.tensorHom_id, MonoidalCategory.comp_whiskerRight,
     ← MonoidalCategory.tensorHom_id, ← MonoidalCategory.tensorHom_id, Rep.comp_apply,
     Rep.comp_apply, Rep.comp_apply,
@@ -759,36 +751,27 @@ lemma phiPlusMinus_caseB_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
         (by omega) (by omega)]
   rw [tigen ((A : ℤ) + -(b : ℤ) + 1) (((((A : ℤ) + 1 + -(b : ℤ)).toNat : ℕ)) : ℤ) (by omega)]
   simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, ← Rep.comp_apply, Category.assoc]
-  simp only [← MonoidalCategory.tensorHom_comp_tensorHom_assoc,
-    ← MonoidalCategory.tensorHom_comp_tensorHom,
-    Category.assoc, Category.id_comp, Category.comp_id, eqToHom_trans, eqToHom_trans_assoc,
-    eqToHom_refl]
+  simp only [Category.id_comp, eqToHom_trans_assoc, eqToHom_refl]
   rw [← Rep.comp_apply]
   simp only [teq]
   rw [← Rep.comp_apply]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
   erw [Rep.comp_apply]
   rw [eqfree (by congr 1; omega)]
   erw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]
   rw [← Rep.comp_apply, ← Rep.comp_apply, ← Rep.comp_apply]
   congr 1
-  simp only [Category.assoc, ← MonoidalCategory.tensorHom_comp_tensorHom,
-    ← MonoidalCategory.tensorHom_comp_tensorHom_assoc, MonoidalCategory.tensorHom_id,
-    MonoidalCategory.id_tensorHom, Category.id_comp, Category.comp_id,
-    eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl]
+  simp only [MonoidalCategory.tensorHom_id]
   congr 1
-  simp only [Category.assoc, MonoidalCategory.comp_whiskerRight,
-    MonoidalCategory.eqToHom_whiskerRight, eqToHom_trans, eqToHom_trans_assoc,
-    eqToHom_refl, Category.id_comp, Category.comp_id, ← MonoidalCategory.tensorHom_id]
+  simp only [← MonoidalCategory.tensorHom_id]
   congr 1
   congr 1
   simp only [MonoidalCategory.tensorHom_def, MonoidalCategory.comp_whiskerRight,
-    MonoidalCategory.eqToHom_whiskerRight, MonoidalCategory.whiskerLeft_eqToHom,
-    MonoidalCategory.whiskerRight_id, MonoidalCategory.id_whiskerLeft,
-    MonoidalCategory.whiskerLeft_id, MonoidalCategory.whisker_exchange,
-    Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
+    MonoidalCategory.eqToHom_whiskerRight,
+    MonoidalCategory.whiskerLeft_id,
+    eqToHom_trans_assoc,
+    Category.comp_id]
   have wgen : ∀ {W V : Rep k H} (f : W ⟶ V) (Z Z' : Rep k H) (h : Z = Z'),
       MonoidalCategory.whiskerRight f Z
         = eqToHom (by rw [h]) ≫ MonoidalCategory.whiskerRight f Z' ≫ eqToHom (by rw [h]) := by
@@ -796,7 +779,7 @@ lemma phiPlusMinus_caseB_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
   rw [wgen _ ((X).X (-(b : ℤ))) ((X).X (-(((((-(-(b : ℤ))).toNat - 1) + 1 : ℕ)) : ℤ)))
     (by congr 1; omega)]
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
+    Category.id_comp]
 
 /-- **posNeg chain case-B RHS leg 2 transport bridge** (`hp : 0 ≤ p`,
 `hc : p + q = -1`, `hb : q ≤ -2`).
@@ -858,15 +841,12 @@ lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
         (by omega) (by omega)]
   rw [tigen ((A : ℤ) + -(b : ℤ) + 1) (((((A : ℤ) + (-(b : ℤ) + 1)).toNat : ℕ)) : ℤ) (by omega)]
   simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, ← Rep.comp_apply, Category.assoc]
-  simp only [← MonoidalCategory.tensorHom_comp_tensorHom_assoc,
-    ← MonoidalCategory.tensorHom_comp_tensorHom,
-    Category.assoc, Category.id_comp, Category.comp_id, eqToHom_trans, eqToHom_trans_assoc,
-    eqToHom_refl]
+  simp only [Category.id_comp, eqToHom_trans_assoc, eqToHom_refl]
   rw [← Rep.comp_apply]
   simp only [teq]
   rw [← Rep.comp_apply]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
   erw [Rep.comp_apply]
   rw [eqfree (by congr 1; omega)]
   erw [Rep.comp_apply, Rep.comp_apply, Rep.comp_apply, Rep.comp_apply]
@@ -874,13 +854,12 @@ lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
   congr 1
   congr 1
   congr 1
-  simp only [MonoidalCategory.tensorHom_def, MonoidalCategory.comp_whiskerRight,
-    MonoidalCategory.whiskerLeft_comp, MonoidalCategory.eqToHom_whiskerRight,
-    MonoidalCategory.whiskerLeft_eqToHom, MonoidalCategory.whiskerRight_id,
-    MonoidalCategory.id_whiskerLeft, MonoidalCategory.whiskerLeft_id,
-    MonoidalCategory.id_whiskerRight, MonoidalCategory.whisker_exchange,
-    Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
+  simp only [MonoidalCategory.tensorHom_def,
+    MonoidalCategory.whiskerLeft_comp,
+    MonoidalCategory.whiskerLeft_eqToHom,
+    MonoidalCategory.id_whiskerRight,
+    eqToHom_trans_assoc,
+    Category.id_comp]
   have wgenL : ∀ {W V : Rep k H} (f : W ⟶ V) (Z Z' : Rep k H) (h : Z = Z'),
       MonoidalCategory.whiskerLeft Z f
         = eqToHom (by rw [h]) ≫ MonoidalCategory.whiskerLeft Z' f ≫ eqToHom (by rw [h]) := by
@@ -888,7 +867,7 @@ lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
   rw [wgenL _ ((X).X (A : ℤ)) ((X).X ((((A : ℤ) + (-(b : ℤ) + 1)).toNat : ℤ)
         + ((((-(-(b : ℤ) + 1)).toNat - 1) + 1 : ℕ) : ℤ))) (by congr 1; omega)]
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
+    Category.id_comp]
 
 set_option maxRecDepth 8000 in
 /-- **RHS family 2 codomain identification** (`cup:tate`, interior `q ≤ -2`).

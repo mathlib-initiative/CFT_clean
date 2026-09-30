@@ -309,7 +309,7 @@ theorem rhsTerm1_seam_reindexDiag_single (q : ℤ) (hq : q ≤ -2)
         = eqToHom hobj ≫ phiPosNeg k H 0 (-q).toNat
             ≫ MonoidalCategory.tensorHom ((X).d 0 (-1)) (eqToHom dC) := by
     rw [reindexDiag]
-    simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc,
+    simp only [Category.assoc, eqToHom_trans_assoc,
       MonoidalCategory.tensorHom_comp_tensorHom,
       eqToHom_refl, Category.id_comp, Category.comp_id]
   rw [hmor]
@@ -419,7 +419,7 @@ theorem rhsTerm2_reindexDiag_negEdge_single (n : ℕ)
   rw [dgen (Int.negSucc (n + 1) + 1) (Int.negSucc (n + 1)) (Int.negSucc n) (Int.negSucc (n + 1))
     (by omega) (by omega)]
   simp only [reindexDiag, Category.assoc, Iso.trans_inv, eqToIso.inv,
-    Rep.hom_comp, Representation.IntertwiningMap.comp_apply, eqToHom_trans_assoc,
+    Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
     eqToHom_refl, Category.comp_id,
     MonoidalCategory.tensorHom_comp_tensorHom]
   -- BUMP (A.1): `simp` now already collapses the domain `eqToHom` (the two `termEntries`

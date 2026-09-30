@@ -71,9 +71,9 @@ private lemma val_succAbove_aux {n : ℕ} (p : Fin (n + 1)) (i : Fin n) :
     (p.succAbove i : ℕ) = if (i : ℕ) < (p : ℕ) then (i : ℕ) else (i : ℕ) + 1 := by
   rcases lt_or_ge (Fin.castSucc i) p with h | h
   · have h' : (i : ℕ) < (p : ℕ) := by simpa [Fin.lt_def] using h
-    rw [Fin.succAbove_of_castSucc_lt _ _ h, Fin.val_castSucc, if_pos h']
+    rw [Fin.succAbove_of_castSucc_lt _ _ h, Fin.val_castSucc, ite_eq_left h']
   · have h' : (p : ℕ) ≤ (i : ℕ) := by simpa [Fin.le_def] using h
-    rw [Fin.succAbove_of_le_castSucc _ _ h, Fin.val_succ, if_neg (by omega)]
+    rw [Fin.succAbove_of_le_castSucc _ _ h, Fin.val_succ, ite_eq_right (by omega)]
 
 /-- **`family1` c-block / τ-block split** (`cup:tate`, `q ≤ -2`).
 

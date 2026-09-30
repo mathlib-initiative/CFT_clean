@@ -146,9 +146,9 @@ theorem aw_val_succAbove' {m : ℕ} (q : Fin (m + 1)) (i : Fin m) :
     (q.succAbove i : ℕ) = if (i : ℕ) < (q : ℕ) then (i : ℕ) else (i : ℕ) + 1 := by
   rcases lt_or_ge (Fin.castSucc i) q with h | h
   · have h' : (i : ℕ) < (q : ℕ) := by simpa [Fin.lt_def] using h
-    rw [Fin.succAbove_of_castSucc_lt _ _ h, Fin.val_castSucc, if_pos h']
+    rw [Fin.succAbove_of_castSucc_lt _ _ h, Fin.val_castSucc, ite_eq_left h']
   · have h' : (q : ℕ) ≤ (i : ℕ) := by simpa [Fin.le_def] using h
-    rw [Fin.succAbove_of_le_castSucc _ _ h, Fin.val_succ, if_neg (by omega)]
+    rw [Fin.succAbove_of_le_castSucc _ _ h, Fin.val_succ, ite_eq_right (by omega)]
 
 /-- **Key Lemma D (left block).**  A left-block `insertNth` pushed through
 `Fin.append` becomes an `insertNth` on the combined tuple at the (un-shifted)

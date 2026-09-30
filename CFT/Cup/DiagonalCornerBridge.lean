@@ -141,18 +141,13 @@ theorem rhsLeg2_corner_reindexDiag_termIso_inv_single
   rw [tigen (0 + -1 + 1) 0 (by ring)]
   -- Merge every applied morphism into a single composite acting on the base
   -- permutation single, collapsing the `eqToHom` degree transports.
-  simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, ← Rep.comp_apply, Category.assoc]
-  simp only [← MonoidalCategory.tensorHom_comp_tensorHom_assoc,
-    ← MonoidalCategory.tensorHom_comp_tensorHom,
-    Category.assoc, Category.id_comp, Category.comp_id, eqToHom_trans, eqToHom_trans_assoc,
-    eqToHom_refl]
+  simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, Category.assoc]
+  simp only [Category.id_comp, Category.comp_id, eqToHom_refl]
   rw [← Rep.comp_apply]
-  simp only [teq, Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Category.comp_id]
   -- BUMP (A.1): `simp` now already collapses the leading permutation `eqToHom`
   -- (`termEntries (0 + -1 + 1) ≡ termEntries 0` by `rfl`), so the old `eqfree heq`
   -- step has nothing to rewrite; only the residual `𝟙 ⊗ₘ 𝟙` frame remains.
-  simp only [MonoidalCategory.id_tensorHom_id, Category.id_comp, Category.comp_id]
+  simp only [MonoidalCategory.id_tensorHom_id, Category.id_comp]
   erw [Rep.comp_apply]
   erw [Rep.comp_apply]
   -- The remaining composite `.hom` and residual codomain `eqToHom` casts are

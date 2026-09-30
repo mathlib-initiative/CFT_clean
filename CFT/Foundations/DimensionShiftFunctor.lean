@@ -132,7 +132,6 @@ lets `A ↦ shiftUp A` participate as a functor in downstream natural
 transformations (e.g. whiskering inflation/connecting maps against `shiftUp`).
 It is definitionally `cokerFunctor shiftUpι` (`cokerFunctor_shiftUpι`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); foundations:dim-shift (Prop.)
-@[implicit_reducible]
 noncomputable def shiftUpFunctor : Rep k G ⥤ Rep k G where
   obj A := shiftUp A
   map f := shiftUpMap f

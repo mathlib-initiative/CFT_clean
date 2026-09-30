@@ -163,6 +163,12 @@ theorem contCochainComplexMap_f_hom_val (M N : Rep.{u} k G) (f : M ⟶ N) (i : �
     (((contCochainComplexMap (MonoidHom.id G) continuous_id f).f i).hom e).val
       = ((groupCohomology.cochainsMap (MonoidHom.id G) f).f i).hom e.val := rfl
 
+-- `respectTransparency false`: measured necessary — without it
+-- `rw [contCochainInflation_comp_inclusion]` does not find `contCochainInflation ?U ≫ contCochainInclusion _` (the goal carries the
+-- `OpenNormalSubgroup → OpenSubgroup → Subgroup` coercion chain `↑U.toOpenSubgroup`); only
+-- Mathlib definitions unfold (annotated `upstream`). Length (≈40 lines): two degreewise-`rfl`
+-- compatibilities and a mono cancellation around the ambient square
+-- `canonicalChainInf_naturality` (extracted); direct, not circular.
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
@@ -210,10 +216,22 @@ theorem contCochainInflation_naturality (M N : Rep.{u} k G) (f : M ⟶ N)
   apply (cancel_mono ((contCochainInclusion N).f i)).mp
   simpa only [HomologicalComplex.comp_f] using HomologicalComplex.congr_hom key i
 
--- BUMP: `Iso.trans_hom` no longer fires on `(tateProfiniteContCohomologyIso …).hom` because the
--- middle object `colimit (finiteLayerSystem M n.toNat)` and the apex of
--- `isColimit_homology_finiteLayerCochainCocone` are defeq only at `default` transparency
--- (BUMP.md A.1 translation 5); without the unfold `colimit.hom_ext` sees a stuck `HasColimit ?m`.
+-- Why the three `… in` lines (each measured necessary: removing it breaks the build):
+-- * `respectTransparency.types false`: `Iso.trans_hom` does not fire on
+--   `(tateProfiniteContCohomologyIso …).hom` because the middle object
+--   `colimit (finiteLayerSystem M n.toNat)` and the apex of
+--   `isColimit_homology_finiteLayerCochainCocone` are defeq only at `default` transparency
+--   (BUMP.md A.1 translation 5); without it `colimit.hom_ext` sees a stuck `HasColimit ?m`.
+-- * the `Rep.quotientToInvariants` seal (this declaration only): at an `OpenNormalSubgroup`
+--   coercion the defeq `res id (Rep.quotientToInvariants M ↑U) =?= Rep.quotientToInvariants M ↑U`
+--   otherwise unfolds the `abbrev` and the elaboration times out (`whnf`, 200000 heartbeats).
+-- Length (≈60 lines): the argument is one colimit-leg check (`colimit.hom_ext`) reducing to the
+-- chain-level square `contCochainInflation_naturality` (extracted, as is the model-comparison
+-- square `homogInhomog_forgotten_naturality`); what remains is bookkeeping of two `eqToHom`
+-- apex casts and of the defeq-but-not-syntactic diagram `finiteLayerSystem X m` vs
+-- `finiteLayerCochainSystem X ⋙ homologyFunctor m` (hence the two `erw`: plain `rw` fails on
+-- both, "did not find an occurrence" / "motive is not type correct"). A cleaner route would state
+-- `tateProfinite_of_pos` against the cochain-system colimit directly; not circular.
 set_option allowUnsafeReducibility true in
 attribute [local irreducible] Rep.quotientToInvariants in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -254,17 +272,6 @@ theorem tateProfiniteContCohomologyIso_naturality (M N : Rep.{u} k G)
         = (homologyFunctorN m).map (groupCohomology.cochainsMap
             (MonoidHom.id (G ⧸ (U.unop : Subgroup G)))
             (fixedRepMap M N f (U.unop : Subgroup G))) from rfl]
-  -- REMAINING STEP (see task `notes`): the per-`U` goal is now
-  --   `homologyFunctorN.map (cochainsMap (id) (fixedRepMap ↑U)) ≫`
-  --     `colimit.ι (finiteLayerSystem N m) U ≫ eqToHom ⬟ ≫ eqToHom ⬟ ≫ uisoN.hom`
-  --   `= colimit.ι (finiteLayerSystem M m) U ≫ uisoM.hom ≫`
-  --     `homologyFunctorN.map (contCochainComplexMap (id) f)`.
-  -- Fire the colimit leg law `colimit.comp_coconePointUniqueUpToIso_hom(_assoc)` on both
-  -- legs (blocked on the `N` side by two `eqToHom` apex casts that must first be merged
-  -- via `eqToHom_trans` and absorbed into the `colimit.ι`/leg), turning each
-  -- `colimit.ι X U ≫ uisoX.hom` into `homologyMap (contCochainInflation X U)`; then
-  --   `rw [← Functor.map_comp, ← Functor.map_comp, contCochainInflation_naturality M N f U.unop]`
-  -- closes the goal (the chain-level square is now PROVEN above).
   -- Merge and clear the pair of apex `eqToHom` casts sitting between `colimit.ι N U`
   -- and `uisoN.hom` (from `tateProfiniteMap_of_pos` / the leading `eqToIso` of `I_N`).
   simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]

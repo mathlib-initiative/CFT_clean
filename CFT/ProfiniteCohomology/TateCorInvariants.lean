@@ -111,6 +111,10 @@ open CoindFixed
 underlying `Q/N`-representations: `(Coind_K^Q(Res_K B))^N ≃ Coind_{K/N}^{Q/N}(Res(B^N))`.
 The forward map descends an `N`-fixed `K`-equivariant function `f : Q → B` to the
 `corLayerSubgroup K N`-equivariant function `Q/N → B^N`, `\bar g ↦ f g`. -/
+-- Length (≈70 lines, a term-mode `Representation.Equiv.mk`): each field is a short
+-- well-definedness/equivariance/inverse check of the descent `f ↦ (\bar g ↦ f g)`; the reusable
+-- facts (`value_mem_invariants`, `rightN_inv`, `coind_apply'`) are already extracted above.
+-- Necessary, direct, not circular.
 noncomputable def coindFixedEquiv (hNK : N ≤ K) :
     (Rep.quotientToInvariants (Wmod B K) N).ρ.Equiv (Tmod B K N).ρ :=
   Representation.Equiv.mk

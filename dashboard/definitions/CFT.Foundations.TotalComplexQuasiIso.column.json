@@ -1,0 +1,20 @@
+{
+ "definition": "CFT.Foundations.TotalComplexQuasiIso.column",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] column` on its own line right after the definition in CFT/Foundations/TotalComplexQuasiIso.lean (a separate `attribute` command, not an `@[…]` prefix, so the declaration text stays byte-identical for `scripts/port_gate_check.py sigdiff`)",
+   "outcome": "landed; the definition no longer appears in any load-bearing set of this module, and the module's `ours` seam count (hidden + declared) is 0",
+   "evidence": "seamcheck of CFT.Foundations.TotalComplexQuasiIso before the tags (.lake/tcqi.json, 56 decls): fail 29, hidden `ours` 15, declared `ours` 6, load-bearing CFT definitions = the 25 tagged here plus none other. After all 25 tags (.lake/tcqi3.json): fail 26, **hidden `ours` 0, declared `ours` 0** — every residual failure's load-bearing set is Mathlib-only (`Eq.mpr`, `eqToHom`, `eqToIso`, `HomologicalComplex.{id,comp,XIsoOfEq,shortComplexFunctor'}`, `homologyFunctor`, `totalFunctor`, `stupidTrunc*`), all in dashboard/convention.json. Whole tree green: `lake build` -> `Build completed successfully (3552 jobs)` (.lake/worker-build.log); `bash scripts/port-gate.sh` -> GATE PASS."
+  },
+  {
+   "fix": "`attribute [implicit_reducible] column` on its own line right after the definition (CFT/Foundations/TotalComplexQuasiIso.lean:59); a separate `attribute` command rather than an `@[…]` prefix so the declaration's signature text stays byte-identical for `scripts/port_gate_check.py sigdiff`",
+   "outcome": "VERIFIED to work, but NOT landed here. With all twelve tags of this task in place the whole tree builds (`lake build` -> `Build completed successfully (3548 jobs)`, .lake/worker-build3.log) and a seamcheck of the 80 modules of dashboard/seam-baseline.json shows the definition in the load-bearing `needs` set of 0 failing theorems (was: see `reason`). Reverted in this session because the gate charges the *declared* `ours` seams and (for DimensionShift) the un-baselined *hidden* seams of the pre-existing Foundations file the tag has to be written into: `bash scripts/port-gate.sh` with only CFT/Foundations/DimensionShift.lean changed fails rule 2 with 24 hidden `ours` seams, because the 2026-09-29 seam-baseline for that module was measured on a run that checked 3 of its 124 theorems (`checked: 3` in /tmp/seams/check_clean.json) and therefore lists 1. The other five files each carry 2-12 pre-existing *declared* `ours` seams with no annotation and no verdict for the ~35 definitions they need. See task port-foundations-tag-pass-1-1.",
+   "evidence": "pre-port seamcheck /tmp/seams/check_clean.json: `CFT.Foundations.TotalComplexQuasiIso.column` is in the load-bearing set of 18 failing theorems (17 of them hidden). Post-tag seamcheck .lake/tagpass.json (same 80 modules, all twelve tags applied, tree green): 0. Gate evidence: .lake/gate.log (rule 1, five file-level `attribute [local instance] Fintype.ofFinite` lines in the touched files) and .lake/gate2.log (DimensionShift alone: `seams: 124 theorems in 1 module(s); hidden ours 24; declared ours 0` -> rule 2 fail)."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): `((HomologicalComplex.eval C (up ℕ) q).mapHomologicalComplex (up ℕ)).obj D` — a functor composite applied to `D`. Previously `deferred` by port-foundations-tag-pass-1-1 (the tag had to be written into this already-landed Foundations module); landed here, and the module's 4 pre-existing declared `ours` seams are cleared at their definitions at the same time.",
+ "wrapper": "`((HomologicalComplex.eval C (up ℕ) q).mapHomologicalComplex (up ℕ)).obj D` — a functor composite applied to `D`.",
+ "task": "port-foundations-tag-pass-1-1-1",
+ "date": "2026-10-01"
+}

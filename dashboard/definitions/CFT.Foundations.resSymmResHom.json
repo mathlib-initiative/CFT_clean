@@ -1,0 +1,21 @@
+{
+ "definition": "CFT.Foundations.resSymmResHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] resSymmResHom` immediately after the definition in CFT/Foundations/TateGroupIso.lean (transparent wrapper: `Rep.homEquiv.symm` of `LinearMap.intertwiningMap_of_isIntertwiningMap … LinearMap.id` — the identity linear map renamed as a `Rep` morphism (its `rfl` API lemma `resSymmResHom_hom_toLinearMap` is exactly that unfolding).).",
+   "outcome": "The tag WORKS mathematically and for the seams: the tree stays green and all 6 hidden seams that needed `CFT.Foundations.resSymmResHom` lose it. It cannot LAND in this contribution: CFT/Foundations/TateGroupIso.lean carries a pre-existing file-level `attribute [local instance] Fintype.ofFinite`, so adding one attribute line turns the file into a changed file and the gate fails rule 1 (file-level options) on debt that is not this task's. Reverted here; the tag plus the rule-1 cleanup of the defining module is task port-foundations-tag-pass-2-1.",
+   "evidence": "Tag verified at commit 581ba8ad2 of this worktree: full `lake build` = `Build completed successfully (3548 jobs)` (.lake/worker-build.log, 0 errors) and seamcheck over the 25 modules holding the measured seams (.lake/tagpass.json) shows the definition in 0 `needs` afterwards. `CFT.Foundations.resSymmResHom` occurred in the `needs` of 6 hidden seams before (2026-09-29, /tmp/seams/check_clean.json, modules CFT.Foundations.{TateGroupIso, TateGroupIsoNegOne}, CFT.ProfiniteCohomology.TateNegOneNaturality) and 0 after. `bash scripts/port-gate.sh` on the tagged tree (.lake/gate.log): sorry census PASS, `Build completed successfully (3548 jobs)`, then `PORT GATE FAIL: file-level options/attributes (rule 1): CFT/Foundations/CompleteStandardComplexGroupIso.lean:45 / InflationRestriction.lean:49 / TateChangeOfGroup.lean:98 and :572 (`[local instance 10000]`) / TateGroupIso.lean:43: file-level attribute [local instance] Fintype.ofFinite`."
+  },
+  {
+   "fix": "LANDED: `attribute [implicit_reducible] resSymmResHom` right after the definition in CFT/Foundations/TateGroupIso.lean, together with that module's rule-1 cleanup (the file-level `attribute [local instance] Fintype.ofFinite` became a named `private noncomputable local instance instFintypeOfFiniteLocal`), which was the blocker recorded above.",
+   "outcome": "Tag landed, tree green, seam gone. This supersedes the `deferred` record: port-foundations-tag-pass-2-1 no longer has to do these two TateGroupIso tags (its notes were updated).",
+   "evidence": "Landed in CFT/Foundations/TateGroupIso.lean as a separate `attribute [implicit_reducible] <name>` command right after the definition (declaration text byte-identical for sigdiff). Full tree green: `lake build` -> `Build completed successfully (3552 jobs)` (.lake/worker-build2.log, 0 errors). Seamcheck of CFT.Foundations.TateGroupIso before the six tags (.lake/seams.json): `hidden_needs_ours 9`, declared ours 5; after (.lake/seams2.json): `hidden_needs_ours 0`, declared ours 1 (only `tateCohomologyIsoGroupCohomology_eq`, which needs `CFT.Foundations.tateCohomologyIsoGroupCohomology` from CFT/Foundations/Tate.lean). The definition appears in 0 load-bearing `needs` sets afterwards."
+  }
+ ],
+ "reason": "Transparent wrapper (`Rep.homEquiv.symm` of `LinearMap.intertwiningMap_of_isIntertwiningMap … LinearMap.id` — the identity linear map renamed as a `Rep` morphism (its `rfl` API lemma `resSymmResHom_hom_toLinearMap` is exactly that unfolding).); the `@[implicit_reducible]` tag is verified to remove all 6 seams with a green full build, but landing it requires first converting the defining module's file-level `attribute [local instance] Fintype.ofFinite` into narrow section/declaration-local instances (PORT_STANDARD.md rule 1), which is a module-cleanup job of its own. Deferred to port-foundations-tag-pass-2-1, not difficult.",
+ "wrapper": "`Rep.homEquiv.symm` of `LinearMap.intertwiningMap_of_isIntertwiningMap … LinearMap.id` — the identity linear map renamed as a `Rep` morphism (its `rfl` API lemma `resSymmResHom_hom_toLinearMap` is exactly that unfolding).",
+ "task": "port-foundations-tag-pass-1-1-2",
+ "filed_by": "port-foundations-tag-pass-2",
+ "date": "2026-10-01"
+}

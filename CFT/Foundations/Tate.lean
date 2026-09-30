@@ -96,6 +96,12 @@ noncomputable def tateCohomologyIsoGroupCohomology (A : Rep k G) (n : ℕ) [NeZe
     tateCohomology A (n : ℤ) ≅ groupCohomology A n :=
   (TateCohomology.isoGroupCohomology n).app A
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): the `.app A` of Mathlib's natural isomorphism
+-- `TateCohomology.isoGroupCohomology n`.  Tagging it removes the transparency seam of
+-- `CFT.Foundations.TateGroupIso.tateCohomologyIsoGroupCohomology_eq`; see
+-- `dashboard/definitions/CFT.Foundations.tateCohomologyIsoGroupCohomology.json`.
+attribute [implicit_reducible] tateCohomologyIsoGroupCohomology
+
 /-- For `n ≥ 1` the `(-n-1)`-th Tate cohomology agrees with group homology:
 `Ĥ⁻ⁿ⁻¹(G, A) ≅ Hₙ(G, A)`. Wrapper over `TateCohomology.isoGroupHomology`,
 evaluated at `A`.
@@ -104,6 +110,13 @@ noncomputable def tateCohomologyIsoGroupHomology (A : Rep k G) (m : ℤ) (n : �
     (hmn : m = -(n + 1)) [NeZero n] :
     tateCohomology A m ≅ groupHomology A n :=
   (TateCohomology.isoGroupHomology m n hmn).app A
+
+-- Transparent wrapper (a natural-iso component: `(TateCohomology.isoGroupHomology m n hmn).app A`),
+-- so the tag removes the seams its consumers would otherwise carry (PORT_STANDARD §2/§5; task
+-- port-profinitecohomology-l01-7-1); written as an `attribute` line rather than
+-- `@[implicit_reducible]` on the `def` so that the signature text compared by
+-- `scripts/port_gate_check.py sigdiff` is untouched.
+attribute [implicit_reducible] tateCohomologyIsoGroupHomology
 
 /-- Exactness of the Tate long exact sequence at `Ĥⁿ(G, B)` (the *middle*):
 `Ĥⁿ(G, A) --f--> Ĥⁿ(G, B) --g--> Ĥⁿ(G, C)` is exact. Transported from the

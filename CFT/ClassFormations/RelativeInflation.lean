@@ -105,6 +105,11 @@ noncomputable def inflation (n : ℕ) :
     groupCohomology (fixedRep N M) n ⟶ groupCohomology M n :=
   (groupCohomology.infNatTrans (k := ℤ) N n).app M
 
+-- Transparent wrapper (one component of Mathlib's natural transformation
+-- `groupCohomology.infNatTrans`): tagged so consumers need no defeq marker to see
+-- through it (port standard rule 2).
+attribute [implicit_reducible] inflation
+
 /-- In degree `1`, `inflation` recovers the first map of Mathlib's
 inflation–restriction short complex `groupCohomology.H1InfRes`
 (`CFT.Foundations.infResH1`). -/
@@ -127,6 +132,11 @@ noncomputable def tateInflation [Finite Γ] [Finite (Γ ⧸ N)] (n : ℕ) [NeZer
   (Foundations.tateCohomologyIsoGroupCohomology (fixedRep N M) n).hom ≫
     inflation N M n ≫
     (Foundations.tateCohomologyIsoGroupCohomology M n).inv
+
+-- Transparent wrapper (the composite of the two `tateCohomologyIsoGroupCohomology`
+-- relabels with `inflation`): tagged so consumers need no defeq marker to see through it
+-- (port standard rule 2).
+attribute [implicit_reducible] tateInflation
 
 /-- The Tate-level inflation `tateInflation` packaged as an additive group
 homomorphism, matching the shape of the sibling `relRes` /

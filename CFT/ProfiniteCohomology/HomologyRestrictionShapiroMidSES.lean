@@ -98,29 +98,40 @@ private lemma coinvariantsTensorFreeFinsupp_apply_gen (A : Rep.{u} k S) (α : Ty
           (TensorProduct.tmul k x (Finsupp.single i (MonoidAlgebra.single g r))))
       = TensorProduct.tmul k (r • A.ρ g⁻¹ x) (Finsupp.single i (1 : k)) := by
   simp only [LinearEquiv.trans_apply, coinvariantsTensorFreeLEquiv, LinearEquiv.coe_ofLinearMap]
-  erw [coinvariantsTensorFreeToFinsupp_mk_tmul_single]
-  rw [TensorProduct.finsuppScalarRight_symm_apply_single]
+  -- `coinvariantsTensorFreeLEquiv_apply` is Mathlib's `rfl` bridge between the `(A ⊗ free).ρ`
+  -- and the `A.ρ.tprod (free).ρ` presentation of the same coinvariants module; rewriting with it
+  -- backwards puts the goal in the form the `@[simp]` lemma below is stated in, so plain `rw`
+  -- suffices (the source needed `erw` here).
+  rw [← coinvariantsTensorFreeLEquiv_apply, coinvariantsTensorFreeToFinsupp_mk_tmul_single,
+    TensorProduct.finsuppScalarRight_symm_apply_single]
 
--- Long proof (~35 tactic lines; PORT_STANDARD rule 7).  Is the length necessary?  Yes: the
+-- Long proof (~36 tactic lines; PORT_STANDARD rule 7).  Is the length necessary?  Yes: the
 -- naturality square of a natural iso between functors into `ModuleCat k` can only be attacked
--- after four `ext` reductions (`coinvariantsTensor_hom_ext`, `LinearMap.ext`, `Finsupp.lhom_ext'`,
--- `MonoidAlgebra.lhom_ext'`) expose a generator `⟦a ⊗ single i (single g r)⟧`.  Is there a lemma to
--- extract?  It is already extracted: the value of the free-coinvariants identification on a
+-- after `coinvariantsTensor_hom_ext` + two `LinearMap.ext` expose a pure tensor `⟦a ⊗ y⟧`, and
+-- `y : α →₀ k[S]` then has to be reduced to a generator `single i (single g r)`.  Is there a lemma
+-- to extract?  It is already extracted: the value of the free-coinvariants identification on a
 -- generator is the private lemma `coinvariantsTensorFreeFinsupp_apply_gen` above (used twice here,
 -- for `X` and for `Y`), and it does not depend on this theorem.  Is the strategy suboptimal?  No:
 -- the functor is only *isomorphic* to `forget₂ ⋙ tensorRight (α →₀ k)`, not equal, so
 -- `preservesFiniteLimits_of_natIso` with an explicit component iso is the available route.
-set_option maxHeartbeats 400000 in
--- The naturality square is checked on generators `⟦a ⊗ single i (single g r)⟧`; the residual cost
--- is the `erw` bridge crossing the `(tensorRight free).obj Y` vs `Y ⊗ free` seam (functor-obj vs
--- `tprod` form) for `Coinvariants.map_mk`/`coinvariantsTensorFreeFinsupp_apply_gen`, which the
--- transport API does not cover (a monoidal `tensorRight`/coinvariants seam, not a shift transport).
--- Measured ~14s: 100000 heartbeats time out at `whnf`, the 200000 default passes with < 2x
--- headroom, so the source's 400000 is kept.
--- PORT: the source also carried `set_option backward.isDefEq.respectTransparency false in` here and
--- on `coinvariantsTensorFreeFinsupp_apply_gen` above; neither is load-bearing on rc3 and both were
--- removed.  The two `erw`s below are the visible markers for the remaining (Mathlib-side
--- `Coinvariants.map` / `tensorRight`-obj) defeq steps.
+-- PORT/SEAM: the source carried `set_option backward.isDefEq.respectTransparency false in`,
+-- `set_option maxHeartbeats 400000 in` and three `erw`s here; all are gone.  The proof now
+-- typechecks at `.implicit` transparency (`dashboard/tools/seamcheck.py`: OK, ~4 s), which is what
+-- removed the 8-minute seamcheck cost of this module (task
+-- `port-profinitecohomology-l01-4-1`).  Three changes did it, and each is load-bearing:
+--   * the reduction of `(coinvariantsTensorMk X _).compr₂ h a y` is done with explicit
+--     `rw [LinearMap.compr₂_apply, TensorProduct.mk_apply, ModuleCat.hom_comp,
+--     LinearMap.comp_apply]` steps instead of `simp only`, which discharged them as
+--     *definitional* `id`-casts through `LinearMap.mk₂`/`compr₂`/`TensorProduct.mk`;
+--   * `Rep.tensor_ρ` in the `simp only` set rewrites `((tensorRight (free k S α)).obj X).ρ` to
+--     `X.ρ.tprod (free k S α).ρ`, so `Representation.Coinvariants.map_mk`, `Rep.hom_whiskerRight`
+--     and `Representation.IntertwiningMap.rTensor_apply` all apply as plain `rw` (the source
+--     needed `erw` for them), and `LinearEquiv.coe_coe` normalises the `⇑↑e` coercion so the
+--     generator lemma applies as plain `rw` too;
+--   * `y` is reduced by `Finsupp.induction_linear` / `MonoidAlgebra.induction_linear` rather than
+--     by `Finsupp.lhom_ext'` + `MonoidAlgebra.lhom_ext'`, which had pulled `MonoidAlgebra.lsingle`,
+--     `MonoidAlgebra.coeffEquiv`, `coeffAddEquiv`, `Finsupp.singleAddHom`, `AddEquiv.linearEquiv`
+--     and `Equiv.addEquiv` into the load-bearing set.
 /-- **Free case of tensor-coinvariants left-exactness.**  For any index type `α`, the functor
 `A ↦ (A ⊗ free k S α)_S = (coinvariantsTensor k S).flip.obj (free k S α)` preserves finite
 limits.  Mathematically `(A ⊗ free k S α)_S ≅ (α →₀ A)` naturally in `A`
@@ -136,32 +147,40 @@ theorem coinvariantsTensor_flip_free_preservesFiniteLimits (α : Type u) :
       forget₂ (Rep k S) (ModuleCat k) ⋙
         MonoidalCategory.tensorRight (ModuleCat.of k (α →₀ k)) from
     preservesFiniteLimits_of_natIso h.symm
-  -- ROUTE (a) — the `eqToIso rfl` sandwich (below) is the confirmed way to expose the
-  -- component as `ModuleCat.ofHom ↑e` so `ModuleCat.hom_comp`/`hom_ofHom` split cleanly.
-  -- See the task `notes:` for the working reduction prefix and the two remaining wrinkles
-  -- (tensorObj-vs-tprod `mk` domain for the ToFinsupp `simp` lemma; codomain `eqToHom`).
   refine NatIso.ofComponents
     (fun A => (coinvariantsTensorFreeLEquiv A α ≪≫ₗ
       (TensorProduct.finsuppScalarRight k k A α).symm).toModuleIso) ?_
   intro X Y f
+  simp only [Functor.comp_map, LinearEquiv.toModuleIso_hom]
   apply coinvariantsTensor_hom_ext
-  refine LinearMap.ext fun a => ?_
-  refine Finsupp.lhom_ext' fun i => ?_
-  refine MonoidAlgebra.lhom_ext' fun g => LinearMap.ext fun r => ?_
-  simp only [LinearMap.compr₂_apply, LinearMap.comp_apply, Finsupp.lsingle_apply,
-    MonoidAlgebra.lsingle_apply, Functor.comp_map, TensorProduct.mk_apply]
-  simp only [LinearEquiv.toModuleIso_hom]
-  rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
-  simp only [ConcreteCategory.hom_ofHom, Rep.coinvariantsFunctor_map_hom]
-  erw [Representation.Coinvariants.map_mk, Rep.hom_whiskerRight, LinearMap.rTensor_tmul]
-  erw [coinvariantsTensorFreeFinsupp_apply_gen (A := X) (x := a) (i := i) (g := g) (r := r),
-    coinvariantsTensorFreeFinsupp_apply_gen (A := Y) (x := Hom.hom f a) (i := i) (g := g)
-    (r := r), ModuleCat.MonoidalCategory.whiskerRight_apply]
-  -- Goal: `(r • Y.ρ g⁻¹ (f.hom a)) ⊗ single i 1 = f.hom (r • X.ρ g⁻¹ a) ⊗ single i 1`.
-  congr 1
-  rw [map_smul]
-  congr 1
-  exact (Rep.hom_comm_apply f g⁻¹ a).symm
+  refine LinearMap.ext fun a => LinearMap.ext fun y => ?_
+  -- Split both composites into elementwise applications *propositionally* (see the note above):
+  -- two `compr₂` layers per side (`coinvariantsTensorMk = (TensorProduct.mk _).compr₂ mk`).
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.compr₂_apply, LinearMap.compr₂_apply,
+    LinearMap.compr₂_apply, LinearMap.compr₂_apply, TensorProduct.mk_apply, LinearMap.comp_apply,
+    LinearMap.comp_apply]
+  simp only [ConcreteCategory.hom_ofHom, LinearEquiv.coe_coe, Rep.coinvariantsFunctor_map_hom,
+    Functor.flip_obj_obj, Functor.flip_obj_map, MonoidalCategory.curriedTensor_obj_obj,
+    MonoidalCategory.curriedTensor_map_app, Rep.tensor_ρ]
+  rw [Representation.Coinvariants.map_mk, Rep.hom_whiskerRight,
+    Representation.IntertwiningMap.rTensor_apply]
+  induction y using Finsupp.induction_linear with
+  | zero => simp only [TensorProduct.tmul_zero, map_zero]
+  | add p q hp hq => simp only [TensorProduct.tmul_add, map_add, hp, hq]
+  | single i b =>
+    induction b using MonoidAlgebra.induction_linear with
+    | zero => simp only [Finsupp.single_zero, TensorProduct.tmul_zero, map_zero]
+    | add u v hu hv => simp only [Finsupp.single_add, TensorProduct.tmul_add, map_add, hu, hv]
+    | single g r =>
+      rw [coinvariantsTensorFreeFinsupp_apply_gen (A := Y) (x := Hom.hom f a) (i := i) (g := g)
+          (r := r),
+        coinvariantsTensorFreeFinsupp_apply_gen (A := X) (x := a) (i := i) (g := g) (r := r),
+        ModuleCat.MonoidalCategory.whiskerRight_apply]
+      -- Goal: `(r • Y.ρ g⁻¹ (f.hom a)) ⊗ single i 1 = f.hom (r • X.ρ g⁻¹ a) ⊗ single i 1`.
+      congr 1
+      rw [map_smul]
+      congr 1
+      exact (Rep.hom_comm_apply f g⁻¹ a).symm
 
 /-- **Right-exactness of tensor-coinvariants (all `B`).**  `A ↦ (A ⊗ B)_S` is the composite
 `tensorRight B ⋙ coinvariantsFunctor k S`; both factors are left adjoints (`tensorRight B` in

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.compatLinearEquivCohom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] compatLinearEquivCohom compatResSymmHom cochainsMapOfCompatiblePair` in CFT/Foundations/CohomologyGroupIso.lean (line 91), tagged together because the seam in `cochainsMapOfCompatiblePair_f_isIso` needs all three",
+   "outcome": "works. The definition is `LinearEquiv.ofLinearMap φ.inv.hom.toLinearMap φ.hom.hom.toLinearMap _ _`: a transparent relabel of the two carrier maps of an existing `Rep` iso, whose two side goals are `Prop`s discharged by `φ.hom_inv_id` / `φ.inv_hom_id`. No construction, choice or limit is hidden behind the tag, and its rfl API lemma `compatLinearEquivCohom_toLinearMap` already states that the forward map is `φ.inv.hom.toLinearMap`.",
+   "evidence": "lake build CFT.Foundations.CohomologyGroupIso → green, 0 warnings; full lake build green. seamcheck --repo . CFT.Foundations.CohomologyGroupIso → hidden_needs_ours 0 (was 1: `cochainsMapOfCompatiblePair_f_isIso` needing compatResSymmHom + cochainsMapOfCompatiblePair + compatLinearEquivCohom); the surviving hidden fail needs Mathlib definitions only."
+  }
+ ],
+ "reason": "Seam removed at the definition; the tag is a transparent-wrapper tag in the sense of PORT_STANDARD.md §5 (`LinearEquiv.ofLinearMap` of two known maps).",
+ "task": "port-profinitecohomology-l01-2",
+ "date": "2026-10-01"
+}

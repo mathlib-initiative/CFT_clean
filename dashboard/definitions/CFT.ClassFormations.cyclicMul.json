@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cyclicMul",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] cyclicMul (CFT/ClassFormations/AxiomsSubstrate.lean, right after the def)",
+   "outcome": "seam removed from `invMap_cor_square`; AxiomsSubstrate and the full build stay green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams-ax.json CFT.ClassFormations.Axioms CFT.ClassFormations.AxiomsSubstrate — before: invMap_cor_square needs ['…layerIndex','…cyclicMul','…cyclicIncl',…]; after: ['Function.Injective','Function.Surjective'] (both in dashboard/convention.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: the bundled `AddMonoidHom` of `x ↦ a • (x : ℚ/ℤ)` between two `cyclicTarget`s; all of its data is that one scalar multiplication (its API lemma `coe_cyclicMul` is `rfl`). Tagging exposes no proof term beyond the membership proof already carried by the subtype.",
+ "task": "port-classformations-l02-1",
+ "date": "2026-09-29"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-foundations-l03-1
 title: "Port 1 Foundations module(s), import level 3, slab 3: ResBarComparisonTranspose"
-status: open
+status: complete
 priority: default
 depends_on: [port-foundations-l02-1]
 summary: "Port 1 module(s) of CFT.Foundations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,103 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).
+
+  Session 1 (2026-09-30, complete). CFT/Foundations/ResBarComparisonTranspose.lean copied from
+  `port-source` and built green on first try — no retired names, no rc3 idioms needed (all three
+  imports FreeDualTranspose / SubtypeBarComparison / RestrictedFree were already here).
+  Changes made for the standard, nothing else:
+    * removed the file-level `attribute [local instance] Fintype.ofFinite` (rule 1). It turned out
+      to be unnecessary: the module builds without it and no declaration of the module mentions a
+      `Fintype` instance in its statement (checked with `#check @…` on all five declarations —
+      grep for "Fintype" in the pretty-printed signatures is empty), so no statement changed.
+    * `@[implicit_reducible]` on `barCmpLiftNeg` (transparent retyping wrapper: body is exactly
+      `(barCmpLift K).f (Int.negSucc n)` with a defeq type ascription). Verified with seamcheck to
+      drop it out of the load-bearing set of `barCmpLiftNeg_comm`. Verdict:
+      dashboard/definitions/CFT.Foundations.barCmpLiftNeg.json (`tagged`).
+    * `barCmpLiftNeg_comm` declared: `set_option backward.isDefEq.respectTransparency false in`
+      + dashboard/annotations.json key
+      `CFT.Foundations.ResBarComparisonTranspose::backward.isDefEq.respectTransparency=false::barCmpLiftNeg_comm`
+      (cause construction, needs CFT.Foundations.completeStandardComplex). That definition already
+      has the `difficult` verdict (tag verified, blocked on TateCorRestrictedRelabel cleanup,
+      task port-cup-l01-1-1) — cited, budget not spent twice.
+    * the one `erw` (in `kLinearDualFunctor_map_resBarToBarComponent`) was tried as `rw`: it fails,
+      `op_comp`'s pattern `(? ≫ ?).op` does not match because the composite's source object
+      `(mapProjectiveResolution (barResolution k G)).complex.X n` is only defeq to
+      `Rep.res K.subtype (Rep.free k G (Fin n → G))` (Mathlib `Functor.mapProjectiveResolution` /
+      `Rep.barResolution` must unfold — an upstream identification). `erw` kept with that comment.
+  Seamcheck: 7 theorems, 3 ok, 4 fail; 1 captured `ours` (the declared one above); the other three
+  (`resBarDualComparison_comm`, `resBarToBarComponent_comm`,
+  `kLinearDualFunctor_map_resBarToBarComponent`) are not captured — the default-transparency replay
+  hits `maximum recursion depth` on these Rep/ihom-heavy terms, so no load-bearing set exists for
+  them (the gate skips uncaptured fails). Their raw unfolded constants are Mathlib only
+  (`Functor.mapProjectiveResolution`, `Rep.barResolution`, `Rep.ihom`, `AddCon.liftOn`, …).
+  No proof exceeds 40 lines (longest ≈ 25, `resBarDualComparison_comm`), so no three-questions
+  comment was required. No retirement-map entries added; no statements changed.
+  Gate: GATE PASS (build 3387 jobs green, rule 1 / rule 5 / rules 2-4 all OK).
+
+  Session 2 (2026-09-30, revision after merging port/cft 7b2f81bd5). The merge brought the
+  stricter gate, which now captures `barCmpLiftNeg_comm` with a four-element `ours` load-bearing
+  set instead of one: `completeStandardComplex`, `completeStandardComplexRestricted`,
+  `completeStandardResolution`, `completeStandardResolutionRestricted` (the `change … at h`
+  retypes `(completeStandardResolution(Restricted) …).complex.d …`).  Only the first had a
+  verdict, so the gate failed with "declared `ours` seams whose definitions have no complete
+  verdict".  Fix, within the per-definition attempt budget:
+    * `@[implicit_reducible]` on the three missing definitions in their defining modules
+      (CompleteResolutionInstances.lean, CompleteResolutionInstancesRestricted.lean).  All three
+      are transparent packaging wrappers: `completeStandardComplexRestricted` is the functor image
+      `((Rep.resFunctor H.subtype).mapHomologicalComplex _).obj (completeStandardComplex k G)`;
+      `completeStandardResolution` / `completeStandardResolutionRestricted` are `CompleteResolution`
+      structure literals whose fields are already-named components.  Full build stayed green
+      (3531 jobs, nothing needed adjusting) and `barCmpLiftNeg_comm`'s `ours` needs shrank to
+      `['CFT.Foundations.completeStandardComplex']`, which keeps its existing `difficult` verdict
+      (blocked on task port-cup-l01-1-1) — budget not spent twice.  Verdicts written as
+      dashboard/definitions/CFT.Foundations.completeStandard{ComplexRestricted,Resolution,ResolutionRestricted}.json
+      (all `tagged`).
+    * touching CompleteResolutionInstances.lean made it a changed file, and it carried a
+      file-level `attribute [local instance] Fintype.ofFinite` (rule 1).  Replaced by the named
+      `noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+      Fintype.ofFinite α` inside the namespace (precedent: TateShapiroNegDesc.lean); named local
+      instances are `instanceReducible`, build green, rule 5 "statements preserved".
+    * annotation note for `…::barCmpLiftNeg_comm` updated to record the three tags; the in-file
+      comment above the declared seam too.  No new task filed — the notes of the existing open
+      task port-cup-l01-1-1 were extended instead (it owns the `completeStandardComplex` tag and
+      the TateCorRestrictedRelabel cleanup; one of its six listed seams is now gone).
+  Gate after the revision: GATE PASS (3 changed files; hidden ours 0; declared ours 1, annotated,
+  all its definitions carry verdicts).
+
+  Session 3 (2026-09-30, merge-race revision; port/cft had moved to 8a3121276 by the end).
+  Merged port/cft twice (a43cd3223, then 8a3121276 which landed mid-session).  Conflicts and how
+  they were resolved:
+    * CFT/Foundations/CompleteResolutionInstancesRestricted.lean — both sides had added
+      `@[implicit_reducible]` to `completeStandardComplexRestricted` (port/cft from task
+      port-cup-l01-1-1); only the comment block conflicted.  Kept port/cft's longer PORT comment;
+      this branch's extra tag on `completeStandardResolutionRestricted` is untouched by the merge.
+    * dashboard/definitions/CFT.Foundations.completeStandardComplexRestricted.json (add/add) —
+      merged into ONE file with BOTH attempt records (each carrying its own `task` field), a
+      single `verdict: tagged`; the reason now says both tasks verified the tag independently.
+    * tasks/port-cup-l01-1-1.yaml — kept both sides' notes; this branch's paragraph was corrected
+      in place, since port/cft's sessions have meanwhile landed the `completeStandardComplex` tag
+      (so that task's blocking item is no longer open).
+  Two consequences of the merge, both cleanups:
+    * `completeStandardComplex` is now `@[implicit_reducible]` on port/cft, so the declared seam on
+      `barCmpLiftNeg_comm` has no CFT definition left in its load-bearing set.  Verified the proof
+      compiles with the `set_option backward.isDefEq.respectTransparency false in` marker DELETED
+      (`lake build CFT.Foundations.ResBarComparisonTranspose` green), so per rule 6 the marker is
+      gone and the annotation is re-keyed
+      `CFT.Foundations.ResBarComparisonTranspose::upstream::barCmpLiftNeg_comm` with
+      `cause: upstream` and the full 24-constant Mathlib residual seamcheck reports
+      (`Rep.ihom` / `MonoidalClosed.pre` / `mateEquiv` / `ihom.adjunction` … behind
+      `Rep.kLinearDualFunctor`; source `.lake/seams-rev.json`).  The in-file comment says the same.
+      Net: this contribution now declares ZERO `ours` seams (gate: declared ours 0).
+    * Session 2's rule-1 replacement in CompleteResolutionInstances.lean was a blanket
+      `noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α`.
+      The reviewer of port-cup-l01-1-1 rejected exactly that shape as "the banned construct
+      renamed", so it is narrowed here to the single type that needs it:
+      `noncomputable local instance fintypeOfFiniteH : Fintype H := Fintype.ofFinite H`
+      (the DiagonalBasis / merged `fintypeOfFiniteG₂` precedent).  It occurs in no statement of the
+      file (`completeStandardResolution : CompleteResolution k H` mentions no `Fintype`), so no
+      `@[implicit_reducible]` tag is needed and sigdiff is unaffected (gate: statements preserved).
+  Gate after the merge: full `lake build` green (3531 jobs), `bash scripts/port-gate.sh` → GATE
+  PASS (3 changed Lean files vs 8a3121276; rule 1 OK; 0 linter warnings; statements preserved;
+  11 theorems, hidden ours 0, declared ours 0).
+

@@ -13,8 +13,11 @@ A failure means the proof relies on unfolding a plain `def` somewhere (TechDebt 
 defeq seam), whatever the surface syntax. A second check at `.default` records which non-implicit
 constants were unfolded (a superset; not minimised), split into `ours` (CFT.*) and `upstream`.
 
-Per declaration the driver joins the source markers (core `set_option … in` above/inside, `erw`,
-`change`, file-level core option) and classifies FAIL declarations as `declared` or `hidden`.
+Per declaration the driver looks for the core marker (`set_option backward…/maxHeartbeats… in` on the
+declaration -- anywhere in its attached docstring/attribute block -- or inside its body, or file-level)
+and classifies FAIL declarations as `declared` or `hidden`.  `erw`/`change` in a proof are recorded in
+`weak_markers` but do NOT declare a seam (they say nothing about relying on a `def` unfolding; `erw` has
+its own rule).
 Only Prop-typed constants are checked (theorems / lemmas; `def` bodies are data). Internal names
 (`_proof_`, `match_`, equation lemmas, …) are skipped.
 
@@ -164,12 +167,70 @@ DECL_RE = re.compile(
     r"(?:private\s+|protected\s+|scoped\s+|local\s+|noncomputable\s+|unsafe\s+|partial\s+)*"
     r"(theorem|lemma|def|instance|abbrev|structure|class|inductive|opaque|example)\b\s*"
     r"([^\s:({\[⦃]+)?")
-CORE_OPT_RE = re.compile(r"^\s*set_option\s+((?:backward|maxHeartbeats|synthInstance|maxRecDepth)[\w.]*)\s+\S+(\s+in\b)?")
+# `re.M`: the marker is searched line-by-line inside a multi-line block.  It used to be anchored
+# with a bare `^` over a joined 3-line window above the declaration, so it only matched when it
+# happened to be the first line of that window -- i.e. exactly three lines above the `theorem`; a
+# `set_option backward… in` one or two lines above it (or inside the proof) was silently NOT counted
+# as a marker and the declaration was reported as a hidden seam.
+CORE_OPT_RE = re.compile(r"^\s*set_option\s+((?:backward|maxHeartbeats|synthInstance|maxRecDepth)[\w.]*)\s+\S+(\s+in\b)?", re.M)
 FILE_CORE_RE = re.compile(r"^set_option\s+(?:backward|maxHeartbeats|synthInstance|maxRecDepth)\S*\s+\S+\s*(--.*)?$", re.M)
+
+# Lines that Lean attaches to the declaration below them, and that a marker may be separated from
+# the `theorem` line by: `set_option … in` (which must sit ABOVE the docstring), `open … in`,
+# attributes, and lone modifiers.  Docstrings/comments are handled separately by `attached_block`
+# (their text is deliberately NOT searched for markers: a docstring may quote one in prose).
+IN_COMBINATOR_RE = re.compile(
+    r"^\s*(?:set_option|open|attribute|variable|omit|include|local|scoped|universe|with_reducible"
+    r"|suppress_compilation)\b.*\bin\s*(?:--.*)?$")
+ATTR_LINE_RE = re.compile(r"^\s*@\[")
+MODIFIER_LINE_RE = re.compile(r"^\s*(?:private|protected|noncomputable|unsafe|partial|nonrec|scoped|local)\s*$")
+
+
+def attached_block(lines: list[str], start: int) -> tuple[int, str]:
+    """The block Lean attaches to the declaration whose keyword line is `lines[start]`.
+
+    Walks *upwards* from the declaration over its docstring / comments / attributes / `… in`
+    combinators and stops at the first line that cannot belong to that block, so a
+    `set_option backward.isDefEq.respectTransparency false in` is found wherever Lean accepts it
+    (Lean requires it above the docstring; a fixed window missed exactly that, the natural layout).
+
+    Returns `(index of the first attached line, the attached CODE lines joined top-to-bottom)`.
+    Comment and docstring lines are part of the block (they extend it upwards) but are not part of
+    the returned text: prose that merely mentions `set_option …` must not count as a marker.
+    """
+    i = start - 1
+    code: list[str] = []
+    while i >= 0:
+        t = lines[i].strip()
+        if t == "":                                   # blank lines inside the block are legal
+            i -= 1
+            continue
+        if t.endswith("-/"):                          # docstring / block comment: skip to its opener
+            j = i
+            while j >= 0 and "/-" not in lines[j]:
+                j -= 1
+            if j < 0:
+                break
+            i = j - 1
+            continue
+        if t.startswith("--"):
+            i -= 1
+            continue
+        if ATTR_LINE_RE.match(lines[i]) or IN_COMBINATOR_RE.match(lines[i]) or MODIFIER_LINE_RE.match(lines[i]):
+            code.append(lines[i])
+            i -= 1
+            continue
+        break
+    return i + 1, "\n".join(reversed(code))
 
 
 def source_markers(path: Path) -> tuple[dict, bool, int]:
-    """name-suffix -> marker flags for every top-level declaration in the file."""
+    """name-suffix -> marker flags for every top-level declaration in the file.
+
+    `marker_core` is the only *declaration* of a transparency seam (rule 2); `marker_erw` /
+    `marker_change` are reported but no longer imply `declared` -- a proof that happens to use
+    `change` or `erw` says nothing about relying on a `def` unfolding, and treating it as a
+    declaration silently accepted unmarked seams (`erw` has its own rule, 5)."""
     if not path.exists():
         return {}, False, 0
     src = path.read_text(encoding="utf-8", errors="ignore")
@@ -178,15 +239,18 @@ def source_markers(path: Path) -> tuple[dict, bool, int]:
     for i, l in enumerate(lines):
         m = DECL_RE.match(l)
         if m and not l.startswith((" ", "\t")) and m.group(2):
-            decls.append({"kind": m.group(1), "name": m.group(2), "start": i})
+            pre, above = attached_block(lines, i)
+            decls.append({"kind": m.group(1), "name": m.group(2), "start": i, "pre": pre, "above": above})
     out = {}
     for k, d in enumerate(decls):
-        end = decls[k + 1]["start"] if k + 1 < len(decls) else len(lines)
+        # The body stops where the NEXT declaration's attached block starts: its marker/docstring
+        # lines belong to that declaration, not to this one.
+        end = decls[k + 1]["pre"] if k + 1 < len(decls) else len(lines)
+        end = max(end, d["start"] + 1)
         body = "\n".join(lines[d["start"]:end])
-        above = "\n".join(lines[max(0, d["start"] - 3):d["start"]])
         out[d["name"]] = {
             "line": d["start"] + 1, "kind": d["kind"],
-            "marker_core": bool(CORE_OPT_RE.search(above) or CORE_OPT_RE.search(body)),
+            "marker_core": bool(CORE_OPT_RE.search(d["above"]) or CORE_OPT_RE.search(body)),
             "marker_erw": bool(re.search(r"\berw\b", body)),
             "marker_change": bool(re.search(r"^\s*change\b", body, re.M)),
             "lines": end - d["start"],
@@ -244,12 +308,18 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
     for r in fails:
         mk = lookup(markers, r["name"])
         r["src"] = mk
-        r["declared"] = bool(file_core or (mk and (mk["marker_core"] or mk["marker_erw"] or mk["marker_change"])))
+        # A seam is DECLARED by a core `set_option … in` marker (on the declaration or file-level),
+        # and by nothing else.  `erw`/`change` are recorded in `weak_markers` for the dashboard and
+        # for `dashboard/tools/sweep_erw.py`, but they are not declarations of a transparency seam.
+        r["declared"] = bool(file_core or (mk and mk["marker_core"]))
+        r["weak_markers"] = sorted(n for n in ("change", "erw") if mk and mk["marker_" + n])
     consts = Counter(c for r in fails for c in r["needs"])
     return {
         "module": module, "lines": nlines, "timed_out": timed_out, "script_errors": script_errors[:3],
         "checked": len(rows), "ok": sum(1 for r in rows if r["status"] == "OK"), "fail": len(fails), "hb_timeout": len(timeouts),
         "fail_declared": sum(1 for r in fails if r["declared"]), "fail_hidden": sum(1 for r in fails if not r["declared"]),
+        # hidden seams whose proof merely uses `change`/`erw` — what the old disjunction counted as declared
+        "fail_weak_only": sum(1 for r in fails if not r["declared"] and r["weak_markers"]),
         "fail_default_fail": sum(1 for r in fails if r.get("default") == "DEFAULT-FAIL"),
         "hidden_needs_ours": sum(1 for r in fails if not r["declared"] and r["needs_ours"]),
         "hidden_needs_upstream_only": sum(1 for r in fails if not r["declared"] and r["needs"] and not r["needs_ours"]),
@@ -257,7 +327,8 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
         "check_ms_total": sum(max(r["ms"], 0) for r in rows), "check_ms_max": max([r["ms"] for r in rows], default=0),
         "top_consts": consts.most_common(10),
         "not_captured": sum(1 for r in fails if not r.get("captured")),
-        "fails": [{"name": r["name"], "declared": r["declared"], "line": (r["src"] or {}).get("line"),
+        "fails": [{"name": r["name"], "declared": r["declared"], "weak_markers": r["weak_markers"],
+                   "line": (r["src"] or {}).get("line"),
                    # The full list, not a prefix: `scripts/port_gate_check.py seams` decides
                    # `ours` vs `upstream` from this field, so truncating it hid every seam whose
                    # load-bearing set had more than 12 constants (found by review of
@@ -304,7 +375,8 @@ def main() -> None:
     lines = T("lines")
     summary = {
         "modules": len(results), "lines": lines, "checked": T("checked"), "ok": T("ok"), "fail": T("fail"), "hb_timeout": T("hb_timeout"),
-        "fail_declared": T("fail_declared"), "fail_hidden": T("fail_hidden"), "fail_default_fail": T("fail_default_fail"),
+        "fail_declared": T("fail_declared"), "fail_hidden": T("fail_hidden"), "fail_weak_only": T("fail_weak_only"),
+        "fail_default_fail": T("fail_default_fail"),
         "hidden_needs_ours": T("hidden_needs_ours"), "hidden_needs_upstream_only": T("hidden_needs_upstream_only"),
         "hidden_needs_none_recorded": T("hidden_needs_none_recorded"),
         "fail_rate": round(T("fail") / max(T("ok") + T("fail"), 1), 4), "not_captured": T("not_captured"),

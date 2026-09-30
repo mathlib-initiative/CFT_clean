@@ -1,0 +1,21 @@
+{
+ "definition": "CFT.Foundations.invSESaFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] invSESaFunctor` immediately after the definition in CFT/Foundations/InflationRestriction.lean (transparent wrapper: a functor whose data are the known `obj A := invSESa A H`, `map φ := invSESaHom H φ` (the functor laws are proofs).).",
+   "outcome": "The tag WORKS mathematically and for the seams: the tree stays green and all 6 hidden seams that needed `CFT.Foundations.invSESaFunctor` lose it. It cannot LAND in this contribution: CFT/Foundations/InflationRestriction.lean carries a pre-existing file-level `attribute [local instance] Fintype.ofFinite`, so adding one attribute line turns the file into a changed file and the gate fails rule 1 (file-level options) on debt that is not this task's. Reverted here; the tag plus the rule-1 cleanup of the defining module is task port-foundations-tag-pass-2-1.",
+   "evidence": "Tag verified at commit 581ba8ad2 of this worktree: full `lake build` = `Build completed successfully (3548 jobs)` (.lake/worker-build.log, 0 errors) and seamcheck over the 25 modules holding the measured seams (.lake/tagpass.json) shows the definition in 0 `needs` afterwards. `CFT.Foundations.invSESaFunctor` occurred in the `needs` of 6 hidden seams before (2026-09-29, /tmp/seams/check_clean.json, modules CFT.Foundations.InflationRestriction) and 0 after. `bash scripts/port-gate.sh` on the tagged tree (.lake/gate.log): sorry census PASS, `Build completed successfully (3548 jobs)`, then `PORT GATE FAIL: file-level options/attributes (rule 1): CFT/Foundations/CompleteStandardComplexGroupIso.lean:45 / InflationRestriction.lean:49 / TateChangeOfGroup.lean:98 and :572 (`[local instance 10000]`) / TateGroupIso.lean:43: file-level attribute [local instance] Fintype.ofFinite`."
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.invSESaFunctor` (CFT/Foundations/InflationRestriction.lean:4069): functor record `obj A := invSESa A H`, `map φ := invSESaHom …`",
+   "outcome": "tag landed in the defining module; the full build stays green and every seam that was load-bearing on this definition disappears (declared `ours` seams of CFT.Foundations.InflationRestriction 14 → 6, hidden `ours` 59 → 41, all six residual seams now load-bearing only on the three wrappers that live in other modules).",
+   "evidence": "lake build → `Build completed successfully (3541 jobs)` with all 34 tags in place; `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams2.json CFT.Foundations.InflationRestriction` → checked 165 fail 73 hidden 60 declared 13, hidden `ours` 41, declared `ours` 6 (before the tags, same command/worktree: fail 83 hidden 68 declared 15, hidden `ours` 59, declared `ours` 14). This definition appears in no load-bearing (`needs`) set afterwards."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): functor record `obj A := invSESa A H`, `map φ := invSESaHom …`. Tagging it is the standard's own fix, it needs no restatement of any theorem, and the full build is green.",
+ "wrapper": "a functor whose data are the known `obj A := invSESa A H`, `map φ := invSESaHom H φ` (the functor laws are proofs).",
+ "task": "port-foundations-tag-pass-2-1, port-profinitecohomology-l01-2-2",
+ "filed_by": "port-foundations-tag-pass-2",
+ "date": "2026-09-30"
+}

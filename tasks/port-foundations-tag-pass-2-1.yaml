@@ -1,0 +1,77 @@
+schema_version: "1"
+id: port-foundations-tag-pass-2-1
+title: "Land the 6 verified Foundations tags whose defining module must lose its file-level `attribute [local instance] Fintype.ofFinite` first"
+status: open
+priority: high
+depends_on: []
+summary: "port-foundations-tag-pass-2 verified 6 `@[implicit_reducible]` tags (26 hidden `ours` seams cleared, full build green) that cannot land because their defining modules carry a pre-existing file-level `attribute [local instance] Fintype.ofFinite` (gate rule 1). Clean those 4 modules the way CFT/Foundations/TateCorRestrictedRelabel.lean was cleaned, then re-apply the tags."
+description: |
+  ## What is already verified (do not re-measure from scratch)
+  At commit 581ba8ad2 of worktree_000044 (branch of port/cft) the following tags were applied, the full
+  build was green (`Build completed successfully (3548 jobs)`) and seamcheck showed each definition in
+  zero `needs` afterwards (.lake/tagpass.json of that worktree; per-definition records are the
+  `deferred` verdicts in `dashboard/definitions/`):
+
+    | definition | defining module | seams cleared |
+    |---|---|---:|
+    | `CFT.Foundations.restrictedTateComplex` | CFT/Foundations/TateChangeOfGroup.lean | 8 |
+    | `CFT.Foundations.tateCohomologyIsoOfCompatiblePair` | CFT/Foundations/TateGroupIso.lean | 8 |
+    | `CFT.Foundations.resSymmResHom` | CFT/Foundations/TateGroupIso.lean | 6 |
+    | `CFT.Foundations.relabelCompleteStandardComplex` | CFT/Foundations/CompleteStandardComplexGroupIso.lean | 6 |
+    | `CFT.Foundations.invSESaFunctor` | CFT/Foundations/InflationRestriction.lean | 6 |
+    | `CFT.Foundations.DefiningRelation` | CFT/Foundations/InflationRestriction.lean | 6 |
+
+  Each is a transparent wrapper (see the `wrapper` field of its verdict file). The tag itself is one
+  line: `attribute [implicit_reducible] <name>` right after the definition, with a one-line comment.
+
+  ## Why it did not land
+  `bash scripts/port-gate.sh` fails rule 1 on the *pre-existing* file-level attributes of the four
+  modules (the gate charges any changed file):
+
+    CFT/Foundations/CompleteStandardComplexGroupIso.lean:45  attribute [local instance] Fintype.ofFinite
+    CFT/Foundations/InflationRestriction.lean:49             attribute [local instance] Fintype.ofFinite
+    CFT/Foundations/TateChangeOfGroup.lean:98                attribute [local instance] Fintype.ofFinite
+    CFT/Foundations/TateChangeOfGroup.lean:572               attribute [local instance 10000] Fintype.ofFinite
+    CFT/Foundations/TateGroupIso.lean:43                     attribute [local instance] Fintype.ofFinite
+
+  ## Work
+  1. Per module, replace the blanket attribute by the narrow form already used in
+     `CFT/Foundations/TateCorRestrictedRelabel.lean:114`
+     (`noncomputable local instance fintypeOfFiniteX : Fintype X := Fintype.ofFinite X`, inside the
+     section that needs it, `@[implicit_reducible]` if the constant reaches elaborated statements),
+     keeping the build green. `TateChangeOfGroup.lean:572`'s `[local instance 10000]` priority form
+     needs the same treatment with its priority preserved on the declaration.
+  2. Re-apply the six tags, `lake build` to `Build completed successfully`.
+  3. `CFT/Foundations/TateChangeOfGroup.lean` additionally carries 12 hidden `ours` seams that the
+     current seamcheck finds but `dashboard/seam-baseline.json` does not list (the baseline was
+     measured with the pre-2026-09-30 checker, which checked only 3 theorems of that module):
+     conjNormalCoeff_naturality, shapiroHomologyIsoNeg_naturality, tateCohomologyCoindIso_hom_factors,
+     tateCohomologyCoindIso_naturality, tateCohomologyCoindIso_naturality_δ,
+     tateCohomologyIsoGroupHomology_inv_comp_tateCor_comp_hom,
+     tateComplexIsoOfCompatiblePair_conjNormalCoeff_naturality, tateConj_mul_mem,
+     tateConj_tateShiftDownStep_naturality, tateConj_tateShiftUpStep_naturality, tateCor_comp_tateRes,
+     tateRes_comp_tateδ.  Either tag/repair the definitions they need, or declare+annotate them
+     (`cause: construction`, citing the verdicts under `dashboard/definitions/`).  If the operator
+     prefers, this module can be split into its own follow-up and the other three tags landed first.
+  4. Update the six verdict files in `dashboard/definitions/` from `deferred` to `tagged` (keep the
+     `tried` history), shrink `dashboard/seam-baseline.json` for every theorem that stops failing,
+     `bash scripts/port-gate.sh` must print GATE PASS, commit, `status: complete`.
+notes: |
+  Filed 2026-09-30 by port-foundations-tag-pass-2. The tags themselves are known-good; the cost of
+  this task is the rule-1 cleanup of four large Foundations modules (InflationRestriction is ~4.7k
+  lines) and the 12 unbaselined seams of TateChangeOfGroup.
+
+  2026-10-01 (port-foundations-tag-pass-1-1-2): the **TateGroupIso.lean half of this task is
+  already done** — do not redo it. That contribution converted the file-level
+  `attribute [local instance] Fintype.ofFinite` (line 43) into the named
+  `private noncomputable local instance instFintypeOfFiniteLocal` idiom and landed six
+  `attribute [implicit_reducible]` tags in the file: `resSymmResHom` and
+  `tateCohomologyIsoOfCompatiblePair` (the two of this task's table), plus `relabelTateIso`,
+  `tateComplexIsoOfCompatiblePair` (port-foundations-tag-pass-1), `relabelChains`,
+  `relabelCochains`, `relabelTate` and `relabelH0`. All eight verdict files in
+  `dashboard/definitions/` now read `tagged`; the module's `dashboard/seam-baseline.json` entry
+  was deleted because seamcheck finds 0 hidden `ours` and only one declared `ours` seam there
+  (`tateCohomologyIsoGroupCohomology_eq`, which needs `CFT.Foundations.tateCohomologyIsoGroupCohomology`
+  from CFT/Foundations/Tate.lean). So this task's remaining scope is
+  CompleteStandardComplexGroupIso.lean, InflationRestriction.lean and TateChangeOfGroup.lean
+  (4 tags) — rebase before starting, the TateGroupIso rows of the table are obsolete.

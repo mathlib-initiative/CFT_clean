@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.freeDualTranspose",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in `CFT/Foundations/FreeDualTranspose.lean`. Transparent wrapper: a composite of known morphisms, `(freeDualIso β).hom ≫ (kLinearDualFunctor k G).map (freeDualIso β).inv.op ≫ (kLinearDualFunctor k G).map h.op ≫ (kLinearDualFunctor k G).map (freeDualIso γ).hom.op ≫ (freeDualIso γ).inv` — no data of its own (`kLinearDualFunctor` is already `implicit_reducible`).",
+   "outcome": "Tagged; `lake build CFT.Foundations.FreeDualTranspose` green with no other change. The hidden `ours` seam of `freeDualTranspose_comp` (`apply kLinearDualFunctor_map_op_injective; simp only [...]`, whose 68-element load-bearing set contained `CFT.Foundations.freeDualTranspose`) is gone; the module's remaining 7 fails are all upstream-only (`Rep.ihom`, `CategoryTheory.ihom`, `Function.Injective`).",
+   "evidence": "seamcheck before the tag: CFT.Foundations.FreeDualTranspose hidden_needs_ours 1, `freeDualTranspose_comp` needs [... 'CFT.Foundations.freeDualTranspose' ...] (.lake/audit.json); after: checked 14, fail 7, hidden_needs_ours 0, every fail's `ours` list empty (.lake/fix.json)."
+  }
+ ],
+ "reason": "Transparent wrapper (composite of known morphisms). Its own `rfl`-shaped API lemmas (`freeDualTranspose_hom_apply`, `toDual_freeDualTranspose_hom_apply`) and `freeDualTranspose_comp` all need to see the composite, so the tag is the fix rather than a consumer-side API lemma.",
+ "task": "port-profinitecohomology-contcochain-api-2",
+ "date": "2026-09-30"
+}

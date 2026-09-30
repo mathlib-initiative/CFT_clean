@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.resHomChainMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] resHomChainMap` at the definition (CFT/Foundations/ShapiroGlue.lean)",
+   "outcome": "`attribute [implicit_reducible] resHomChainMap` written right after the definition in CFT/Foundations/ShapiroGlue.lean; needed because tagging the first four turned CFT/Foundations/ShapiroGlue.lean into a changed file, whose declared seams then had to be cleared: this tag removes them at the definition instead of annotating each consumer. It also cleared the hidden baselined seams `resLinYonedaFunctor_additive`, `isoExt_inv_extδ_assoc` (ShapiroGlue) and `shPhi_δ`, `sh_comm_δ`, `groupCohomologyIsoExt_inv_extδ` (Shapiro).",
+   "evidence": "full `lake build` green (3548 jobs, .lake/worker-build.log: `Build completed successfully`); seamcheck of CFT.Foundations.{Shapiro,ShapiroGlue,ShapiroUnitBridge} with the tags in place (.lake/seams2.json) reports zero declared `ours` seams and no hidden `ours` seam outside dashboard/seam-baseline.json; `sh_zero` and `shPhi_naturality` no longer have any CFT definition in their `needs`, so their annotations were deleted (rule 6)."
+  }
+ ],
+ "reason": "Transparent wrapper: levelwise `(resFunctor H.subtype).map` on hom-modules, with functoriality as `comm'`. Tagged: consumers no longer need it to unfold at default transparency.",
+ "task": "port-profinitecohomology-l01-7-1-1",
+ "date": "2026-09-30"
+}

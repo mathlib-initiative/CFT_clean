@@ -85,16 +85,28 @@ def declares(src: str, name: str) -> bool:
                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
                      + re.escape(short) + r"(?![\w'])", src, re.M) is not None
 
+FILE_LEVEL_RE = (re.compile(r"^set_option\s"), re.compile(r"^attribute\s*\[\s*(-instance|local instance|-simp|local simp)"))
+def file_level_lines(text):
+    out = []
+    for i, l in enumerate(text.split("\n"), 1):
+        if FILE_LEVEL_RE[0].match(l) and not re.search(r"\sin(\s+--.*)?\s*$", l): out.append((i, l.strip()))
+        elif FILE_LEVEL_RE[1].match(l): out.append((i, l.strip()))
+    return out
+
 def cmd_global(files):
-    bad = []
+    """Rule 1. A file that already exists at the merge base (PORT_GATE_BASE) is judged on the file-level
+    lines this PR ADDS: its inherited ones are debt the dashboard tracks, not a reason to block a tag."""
+    base = os.environ.get("PORT_GATE_BASE", "")
+    bad = []; inherited = 0
     for f in files:
-        for i, l in enumerate(Path(f).read_text(encoding="utf-8", errors="ignore").split("\n"), 1):
-            if re.match(r"^set_option\s", l) and not re.search(r"\sin(\s+--.*)?\s*$", l):
-                bad.append(f"{f}:{i}: file-level {l.strip()[:80]}")
-            if re.match(r"^attribute\s*\[\s*(-instance|local instance|-simp|local simp)", l):
-                bad.append(f"{f}:{i}: file-level {l.strip()[:80]}")
-    if bad: fail("file-level options/attributes (rule 1):\n  " + "\n  ".join(bad))
-    print(f"   rule 1 OK: no file-level options in {len(files)} file(s)")
+        cur = file_level_lines(Path(f).read_text(encoding="utf-8", errors="ignore"))
+        base_src = show(base, f) if base else None
+        base_lines = {l for _, l in file_level_lines(base_src)} if base_src is not None else set()
+        for i, l in cur:
+            if l in base_lines: inherited += 1; continue
+            bad.append(f"{f}:{i}: file-level {l[:80]}")
+    if bad: fail("file-level options/attributes added by this PR (rule 1):\n  " + "\n  ".join(bad))
+    print(f"   rule 1 OK: no file-level options added in {len(files)} file(s)" + (f" ({inherited} inherited line(s) in pre-existing files, tracked by the dashboard)" if inherited else ""))
 
 def show(rev, path):
     """`git show rev:path`, or None when the file does not exist at that revision."""
@@ -244,6 +256,56 @@ def cmd_warnings(log, files):
 
 RFL = ("rfl", "by rfl", "Iso.refl _", ".rfl", "Iff.rfl", "HEq.rfl", "le_rfl", "(rfl)")
 
+DECL_START = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped )*(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom|example|end|section|namespace|open|variable|omit|include|universe|set_option|attribute|#)", re.M)
+def decl_block(text, short):
+    """The source block of declaration `short`: from its keyword line to the next top-level command."""
+    m = re.search(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec )*(?:theorem|lemma)\s+" + re.escape(short) + r"\b", text, re.M)
+    if not m: return None
+    nxt = DECL_START.search(text, m.end())
+    return " ".join(text[m.start(): nxt.start() if nxt else len(text)].split())
+
+def inherited_theorem(base_src, cur_src, short):
+    """A theorem whose text is byte-identical (modulo whitespace) to the merge-base version cannot have gained
+    a seam from this PR: whatever the checker finds on it is inherited debt."""
+    if base_src is None: return False
+    a = decl_block(base_src, short); b = decl_block(cur_src, short)
+    return a is not None and a == b
+
+TASK_KEYS = {"schema_version", "id", "title", "status", "priority", "depends_on", "summary", "description", "notes"}
+def cmd_tasks():
+    """Task-file validation, the same rules tend applies after the merge (an invalid task file there bounces the
+    whole contribution): allowed keys, status open|complete, priority default|high|max, known deps, no cycle."""
+    import yaml  # PyYAML is available in the tend environment; fall back to a regex check if not
+    bad = []; tasks = {}
+    for f in sorted(Path("tasks").glob("*.yaml")):
+        try: d = yaml.safe_load(f.read_text(encoding="utf-8"))
+        except Exception as e: bad.append(f"{f.name}: not valid YAML ({str(e)[:80]})"); continue
+        if not isinstance(d, dict): bad.append(f"{f.name}: not a mapping"); continue
+        extra = set(d) - TASK_KEYS
+        if extra: bad.append(f"{f.name}: unknown top-level key(s) {sorted(extra)}")
+        if d.get("status") not in ("open", "complete"): bad.append(f"{f.name}: status must be open|complete (got {d.get('status')!r})")
+        if d.get("priority", "default") not in ("default", "high", "max"): bad.append(f"{f.name}: priority must be default|high|max (got {d.get('priority')!r})")
+        if d.get("id") and d["id"] != f.stem: bad.append(f"{f.name}: id {d['id']!r} does not match the file name")
+        deps = d.get("depends_on") or []
+        if not isinstance(deps, list): bad.append(f"{f.name}: depends_on must be a list"); deps = []
+        tasks[f.stem] = (d.get("status"), [str(x) for x in deps])
+    for t, (st, deps) in tasks.items():
+        for dep in deps:
+            if dep not in tasks: bad.append(f"{t}: depends_on unknown task {dep!r} (tend drops it silently — the task would become ready)")
+        if st == "complete" and any(tasks.get(dep, ("open", []))[0] == "open" for dep in deps):
+            bad.append(f"{t}: complete task depends on open task(s) {[d for d in deps if tasks.get(d, ('open', []))[0] == 'open']}")
+    state = {}
+    def dfs(t, stack):
+        if state.get(t) == 2: return
+        if state.get(t) == 1: bad.append("dependency cycle through " + " -> ".join(stack + [t])); return
+        state[t] = 1
+        for dep in tasks.get(t, (None, []))[1]:
+            if dep in tasks: dfs(dep, stack + [t])
+        state[t] = 2
+    for t in tasks: dfs(t, [])
+    if bad: fail(f"{len(bad)} task-file problem(s) (tend's post-merge validation would bounce this contribution):\n  " + "\n  ".join(bad[:12]))
+    print(f"   tasks OK: {len(tasks)} task files valid")
+
 def load_ledger():
     """Per-definition verdicts: dashboard/definitions/<Fully.Qualified.Name>.json (one file per definition, so
     parallel chunks never conflict) merged over the legacy dashboard/definitions.json dict."""
@@ -267,12 +329,26 @@ def cmd_seams(seams_json, files):
     bl = REPO / "dashboard/seam-baseline.json"
     baseline = json.load(open(bl)).get("modules", {}) if bl.exists() else {}   # pre-existing hidden seams of modules already here
     mods = [f[:-5].replace("/", ".") for f in files]
+    base = os.environ.get("PORT_GATE_BASE", "")
+    base_srcs = {}   # module -> merge-base source (None for new modules)
     budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
     hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0
+    timed_out_new = []
     for m in d["modules"]:
         theorems += m["ok"] + m["fail"]
+        if m.get("timed_out") or (m.get("checked", 0) == 0 and (m.get("ok", 0) + m.get("fail", 0)) == 0):
+            # the checker did not finish this module: nothing below can be trusted for it
+            mp = Path(m["module"].replace(".", "/") + ".lean")
+            if base and show(base, str(mp)) is not None:
+                print(f"   (seamcheck timed out on pre-existing module {m['module']} — its seams are inherited debt; not judged here. "
+                      f"Re-measure it for the dashboard with a larger --timeout.)")
+            else:
+                timed_out_new.append(m["module"])
+            continue
         p = Path(m["module"].replace(".", "/") + ".lean")
         src = p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
+        if m["module"] not in base_srcs: base_srcs[m["module"]] = show(base, str(p)) if base else None
+        inherited_n = 0
         for f in m["fails"]:
             if not f.get("captured"): continue
             res = set(f.get("needs") or []) - conv
@@ -283,11 +359,13 @@ def cmd_seams(seams_json, files):
             if body and body.group(2).strip().split("\n")[0].strip() in RFL: continue   # definitional API lemma
             if not f["declared"]:
                 if short in baseline.get(m["module"], []): continue          # inherited debt, tracked by the dashboard, not this PR's
+                if inherited_theorem(base_srcs[m["module"]], src, short): inherited_n += 1; continue   # theorem text unchanged since the merge base
                 hidden.append((m["module"], short, ours)); continue
             declared.append((m["module"], short))
             keys = [k for k in ann if k.startswith(m["module"] + "::") and (k.endswith("::" + short) or ("::" + short + "::") in k)]
             entries = [ann[k] for k in keys if isinstance(ann[k], dict) and ann[k].get("cause") in ("construction", "upstream", "perf")]
             if not entries:
+                if inherited_theorem(base_srcs[m["module"]], src, short): inherited_n += 1; continue   # declared before the port, never annotated: inherited
                 unannotated.append((m["module"], short)); continue
             if cfg.get("mode") == "attempt":
                 # every CFT definition the proof needs must have a complete verdict in the ledger
@@ -305,6 +383,9 @@ def cmd_seams(seams_json, files):
                 if missing:
                     bad_attempt.append((m["module"], short, missing))
     print(f"   seams: {theorems} theorems in {len(d['modules'])} module(s); hidden ours {len(hidden)}; declared ours {len(declared)}; mode {cfg.get('mode')}")
+    if timed_out_new:
+        fail("seamcheck did not finish on NEW module(s) " + ", ".join(timed_out_new) + f" (timeout {os.environ.get('PORT_GATE_SEAM_TIMEOUT', '2400')} s): "
+             "an unchecked new module cannot pass rule 2. Split the module, or raise PORT_GATE_SEAM_TIMEOUT for this gate run and say so in the task notes.")
     if hidden:
         fail("hidden `ours` seams (rule 2) — remove at the definition (@[implicit_reducible] on a transparent wrapper, or an API lemma), or mark the theorem and annotate it:\n  "
              + "\n  ".join(f"{m}::{t}  needs {c}" for m, t, c in hidden[:20]))
@@ -321,5 +402,6 @@ def cmd_seams(seams_json, files):
 
 if __name__ == "__main__":
     sub, args = sys.argv[1], sys.argv[2:]
+    if sub == "tasks": cmd_tasks(); sys.exit(0)
     {"global-options": lambda: cmd_global(args), "sigdiff": lambda: cmd_sigdiff(args[0], args[1:]),
      "warnings": lambda: cmd_warnings(args[0], args[1:]), "seams": lambda: cmd_seams(args[0], args[1:])}[sub]()

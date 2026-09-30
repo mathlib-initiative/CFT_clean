@@ -1,0 +1,229 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-2-1
+title: "Rebase the three ContinuousCohomology modules of port-profinitecohomology-l01-2 onto Mathlib's upstreamed ContCohomology API"
+status: open
+priority: high
+depends_on: [port-ruling-contcohom-toprep]
+summary: >
+  `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean` cannot be ported: Mathlib #41144 upstreamed it as
+  `Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean` (+ `RepresentationTheory/Continuous/TopRep.lean`),
+  and `CFT_clean` already deleted the local duplication (main commits 79319596f "Delete every literal Mathlib duplication;
+  use the upstream names", 1d0cd6c82 "Rebuild continuous inflation on Mathlib #41545"). Its two dependents in this slab
+  (`ContinuousCohomologyTransport`, `DiscreteContinuousComparison`) must be rebased onto the upstream names before they
+  can land. This is a rewrite, not a rename, so it needs an explicit decision on statements.
+description: |
+  ## Why the port of these three modules is blocked (measured 2026-09-30, worktree_000011)
+
+  * `git show port-source:CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean` builds green in `CFT_clean`
+    **in isolation**, but it re-defines `_root_.continuousCohomology`, which Mathlib now owns:
+
+    ```
+    import CFT.ProfiniteCohomology.ContinuousCohomologyBasic
+    import CFT.ProfiniteCohomology.TopologicalModels
+    -- error: import Mathlib.RepresentationTheory.Homological.ContCohomology.Basic failed,
+    --        environment already contains 'continuousCohomology'
+    --        from CFT.ProfiniteCohomology.ContinuousCohomologyBasic
+    ```
+
+    `CFT_clean`'s landed `TopologicalModels`/`Inflation`/`FiniteLayerCocone` already import Mathlib's version, so the
+    ported file can never coexist with them. Landing it is impossible; it must be **retired** (TechDebt Part I §B,
+    "Deleting instead of porting" / "A missing import file may be a move", line 1855).
+
+  * Consequently `ContinuousCohomologyTransport.lean` (634 lines) and `DiscreteContinuousComparison.lean` (597 lines),
+    which are written against the *old, local* API, do not elaborate here: `ContinuousCohomology.I`,
+    `ContinuousCohomology.Iobj`, `ContinuousCohomology.const`, `ContinuousCohomology.MultiInd.functor/d/complex/d_zero`,
+    `ContinuousCohomology.invariants`, `ContinuousCohomology.homogeneousCochains`, `continuousCohomology` (functor form),
+    `ComplexShape.embeddingUp'Add`, plus two `stuck at solving universe constraint` errors around
+    `continuousCohomologyHomogeneousCochainsPull`/`continuousGroupPullbackCochains` (~45 errors in Transport,
+    ~20 in Comparison).
+
+  ## The upstream correspondence (found in .lake/packages/mathlib, for whoever takes this)
+
+  | old (port-source, local) | new (Mathlib 8de4fb72) |
+  |---|---|
+  | `Action (TopModuleCat k) G` | `TopRep k G` (`RepresentationTheory/Continuous/TopRep.lean`) |
+  | `ContinuousCohomology.Iobj rep` | `ContRepresentation.coind₁` / `TopRep.coind₁` |
+  | `ContinuousCohomology.I k G` | `TopRep.coind₁Functor k G` |
+  | `ContinuousCohomology.const` | `TopRep.coind₁ι` (`app rep := ofHom rep.ρ.coind₁ι`) |
+  | `MultiInd.functor k G n` | `TopRep.resolutionX X n` (object-level, not functor-level) |
+  | `MultiInd.d`, `MultiInd.complex` | `TopRep.d`, `TopRep.resolution` (`resolution'`, `resolution'd` for the shift) |
+  | `ContinuousCohomology.invariants` | `TopRep.invariantsFunctor k G` |
+  | `ContinuousCohomology.homogeneousCochains` | `TopRep.homogeneousCochains X` (`homogeneousCochains.d_eq/_apply`) |
+  | `continuousCohomology k G n` (functor) | `continuousCohomology n X` (abbrev on objects) |
+  | `ContinuousCohomology.map`/`map_congr`/`map_comp` | same names in `ContCohomology/Functoriality.lean` (#41539 renames to `resMap`) |
+
+  **Note the shape change**: upstream is object-level where the old code is functor-level, and the coefficient category
+  changed. So the statements of the two dependent modules cannot be preserved verbatim; this is exactly what
+  `CFT_clean` already did by hand for `TopologicalModels`/`Inflation`. The port standard's prime directive
+  (statements are `port-source`'s modulo the retirement map) therefore needs an explicit ruling here — either
+  (a) treat the whole `ContinuousCohomology.*` API as a retirement-map family with the table above and accept the
+  reshaped statements, or (b) park these modules and re-derive the two deliverables (group-transport of continuous
+  cohomology along a `ContinuousMulEquiv`; the discrete/continuous cochain comparison) on the upstream API as new work.
+
+  ## Scope
+  1. Decide (a) or (b) above (Edison-level call; it changes statements).
+  2. Port `ContinuousCohomologyTransport.lean` and `DiscreteContinuousComparison.lean` accordingly.
+  3. Do **not** re-add `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean`; instead add the table above to
+     `tasks/sources/retirement_map.json` with the TechDebt reference (Part I §B, #41144), so every later
+     ProfiniteCohomology chunk that imports it gets the same treatment (~10 further modules in the cft graph:
+     ColimitBridge, ContinuousInducedAcyclic, DiscreteHomogeneousCochains, ClosedSubgroupTransport,
+     ContinuousCohomologyTransportFinite/Inf, MixedTargetCocone/ColimitIso, ContinuousInfResUSideColimitConjIntrinsic,
+     CFT/Triviality/Sylow, ContinuousDimensionShiftLES, FiniteDiscreteComparison, PrimeToOrderVanishing).
+notes: |
+  2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
+  subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
+  Filed 2026-09-30 by the worker of port-profinitecohomology-l01-2 (3 of its 6 modules landed; these 3 blocked).
+
+  Session 2 (2026-09-30) re-checked the upstream side against the pinned Mathlib 8de4fb72 before deciding
+  whether option (a) — a retirement-map rename family — could work. It cannot, and here is why:
+
+  * `TopRep k G` is a **structure** (`Mathlib/RepresentationTheory/Continuous/TopRep.lean:31`), not an
+    abbreviation for `Action (TopModuleCat k) G`. The two categories are related only by an explicit
+    equivalence `TopRep.TopRepEquivActionTop : TopRep.{w} k G ≌ Action (TopModuleCat.{w} k) G`
+    (`TopRep.lean:213`, built from `toActionTopModFunc`/`fromActionTopModFunc`). So every old statement
+    about an object/morphism of `Action (TopModuleCat k) G` would have to be transported along an
+    equivalence: that is a change of statement, not a rename.
+  * Upstream `continuousCohomology` is **object-level**:
+    `noncomputable abbrev _root_.continuousCohomology (n : ℕ) (A : TopRep k G)`
+    (`Homological/ContCohomology/Basic.lean:131`), where the port-source version is the functor
+    `continuousCohomology k G n : Action (TopModuleCat k) G ⥤ ModuleCat k`. The other members of the table
+    in the description were re-verified at this pin: `TopRep.coind₁Functor` (TopRep.lean:248),
+    `TopRep.coind₁ι` (258), `resolutionX` (ContCohomology/Basic.lean:54), `d` (60), `resolution` (90),
+    `resolution'X`/`resolution'd`/`resolution'` (94/98/105), `homogeneousCochains` (113),
+    `cocycles` (142), `π` (147); functoriality lives in `ContCohomology/Functoriality.lean`.
+
+  Conclusion for whoever rules: option (a) is not available as a pure map entry — the map can only rename,
+  and this needs a transport. Either the ruling explicitly licenses the reshaped statements for these two
+  modules (and the ~12 later ProfiniteCohomology modules listed above), or option (b) (re-derive the two
+  deliverables on the upstream API as new work, statements written fresh) is the honest route.
+
+  ## Session 3 (2026-10-01, worktree_000037) — the ruling question re-scoped and costed;
+  ## full memo: `tasks/sources/CONTCOHOM_TOPREP.md` (+ module list `contcohom_topterp_modules.txt`)
+
+  No Lean landed (none can, before the ruling). What this session added, all measured here:
+
+  1. **The scope is not 2 modules, it is 45.** `git grep` over `port-source` for the retired
+     Action-based API (`ContinuousCohomology.{I,Iobj,const,MultiInd,invariants,homogeneousCochains}`,
+     `continuousGroupPullbackCochains`, `fixedRepTop`, `Ipull`, `invRes`) finds **48 modules /
+     21 026 lines**; 3 are already landed here in rebased form, **45 are unported** and are owned by
+     ~35 open port tasks (table in the memo; biggest: `ColimitBridge` 1752 lines / 71 sites,
+     `ContinuousRestriction` 424/39, `MixedTargetCocone` 1166/32, `ResSylow` 751/18, plus
+     `ClassFormations/InvMap` and two `ProfiniteCup` modules). So the ruling is a subsystem
+     decision, and every one of those tasks will hit the same wall.
+  2. **The merge base already made the reshape, in this exact subsystem.** `FiniteLayerCocone.lean`
+     (landed, 151→150 lines) keeps every declaration name and reshapes the statements:
+     `(continuousCohomology k G n).obj (discreteModel A)` → `continuousCohomology n (discreteModel A)`,
+     `fixedRepTop A U` → `(relInvariantsFunctor k U).obj (discreteModel A)`. Same for
+     `TopologicalModels` (`discreteModel` is now `TopRep`-valued) and `Inflation` (798 lines / 42
+     decls → 135 / 7). That is the precedent option (b) would follow.
+  3. **Option (c) ("re-add the old API under non-clashing names") was examined and is worse.**
+     Only `_root_.continuousCohomology` actually clashes with Mathlib (the `ContinuousCohomology.*`
+     namespace does not), so the old `Basic` file *could* be re-added under a rename — but
+     `DiscreteContinuousComparison` consumes `discreteModel`, which is `TopRep`-valued at the merge
+     base, and `ContinuousCohomologyTransport`'s second half is stated against
+     `Inflation.continuousGroupPullbackCochains`/`pull`/`Ipull`/`cgpc_congr`, **35 of whose 42
+     declarations no longer exist here**. (c) therefore means re-adding ~1000 lines of
+     Mathlib-duplicating theory *and* bridging it along `TopRep.TopRepEquivActionTop`.
+  4. **Option (b) is cheaper than it looks, because the engine is upstream.** Mathlib
+     `RepresentationTheory/Homological/ContCohomology/Functoriality.lean` already has
+     `resolutionMap` / `cochainsMap` / `cocyclesMap` / `map` along `φ : H →ₜ* G` with
+     `f : res φ X ⟶ Y`, plus `_id`, `_comp`, `_comp_d`, `π_map` — i.e. the whole hand-built
+     group-pullback engine of `port-source`'s `Inflation.lean`. Spike (`lake env lean`, uncommitted):
+     `ContinuousCohomology.map (cmh φ) e.inv n : continuousCohomology n B ⟶ continuousCohomology n A`
+     typechecks in one line; the round-trip glue `res φ.symm (res φ B) ≅ B` is 6 lines (and is
+     still needed: `𝟙` does not typecheck there). The only real work left in the deliverable is a
+     dependent congruence `φ = ψ → HEq f g → map φ f n = map ψ g n` (upstream analogue of
+     `port-source`'s `cgpc_congr`) — and that one **compiles in three lines**
+     (`subst h; cases hfg; rfl`; note `map_congr` is already taken at root). What the spike leaves
+     open is only the bookkeeping of simplifying the coefficient composite under `map`'s dependent
+     argument (`rw [← Functor.map_comp_assoc]` does not fire: "target expression is not type-correct
+     under the implicit transparency level"), i.e. the `eqToHom`/`conj_eqToHom_iff_heq` route that
+     `port-source` used too. Estimate: ≈40–60 lines replace ≈430.
+  5. **Why the retirement map cannot carry it** (sharper than session 2): `cmd_sigdiff` applies the
+     map as a name-for-name `re.sub` on the `port-source` text. `Action (TopModuleCat k) Q → TopRep k Q`
+     is not one identifier; functor→object level reorders/drops arguments; `fixedRepTop A U` needs a
+     definitional reshape. The two rows that *are* textually expressible
+     (`ContinuousCohomology.invariants → TopRep.invariantsFunctor`, `I → coind₁Functor`) would be
+     laundering — same argument shape, different domain category — so they were deliberately NOT
+     added to `tasks/sources/retirement_map.json`.
+
+  ### What the ruling must contain (recommendation: option (b))
+  * a statement ruling: for these 45 modules the specification is `port-source` **modulo the
+     correspondence table** of `tasks/sources/CONTCOHOM_TOPREP.md` §2 (names, hypotheses and
+     mathematical content preserved; only the category/level reshape licensed);
+  * a **gate mechanism**, because rule 5 blocks the reshape: a per-file reshaped-subsystem allowlist
+     read by `scripts/port_gate_check.py cmd_sigdiff` (e.g. `tasks/sources/reshaped_modules.json`,
+     one entry per module with reason + table reference), so a reviewer still sees each reshaped
+     signature. NB `cmd_sigdiff` already skips a file that does not exist at `port-source`, so
+     writing the deliverables under *new module names* would silently dodge rule 5 — the ruling
+     should forbid that route explicitly;
+  * an ordering instruction: `ContinuousCohomologyTransport` + `DiscreteContinuousComparison` first
+     (this task), then re-measure before the other 43 tasks are scheduled.
+
+  Until then this task stays `open`/blocked, and so are the ~35 tasks listed in the memo — none of
+  them was edited from here (in-flight worktrees), that is Tend's call.
+
+  ## Session 4 (2026-10-02, worktree_000042) — the option-(b) deliverable is written and compiles;
+  ## still blocked on the ruling, nothing reshaped landed in `CFT/`
+
+  No ruling had landed (worktree head == `port/cft` head 974edc1de), so this session stopped
+  asking and *built* the recommended option (b) for the first of the two modules, to turn the
+  estimate of session 3 into a measured fact and to make the ruling cheap to execute.
+
+  1. **`ContinuousCohomologyTransport` on the upstream API is done and green**:
+     `tasks/sources/drafts/ContinuousCohomologyTransport.lean`, 254 lines (of which ~90 are
+     header/docstrings), verified with `lake env lean tasks/sources/drafts/ContinuousCohomologyTransport.lean`
+     → exit 0, no `sorry`, no warning, no `set_option` marker. It replaces `port-source`'s 634
+     lines. It is **not** in `CFT/` on purpose: copying it there is the reshape that rule 5 blocks
+     (`sigdiff` would report ~14 `gone` signatures), and the gate mechanism of
+     `tasks/sources/CONTCOHOM_TOPREP.md` §5/§6 does not exist yet. When the ruling lands the file
+     can be copied over as is (drop its DRAFT header block); no proof work remains.
+     Contents (correspondence table in the draft's module docstring):
+     * `continuousCohomologyResRoundTrip φ B` (`@[implicit_reducible]`, an iso relabel: both
+       components are `ofHom (ContinuousLinearMap.id k B.V)`);
+     * `continuousCohomologyHomogeneousCochainsPull φ B` (`@[implicit_reducible]`, iso relabel of
+       two `ContinuousCohomology.cochainsMap`s) + `_hom` (`rfl`), `_naturality`, `_square`;
+     * `continuousCohomologyCochainsTransport`, `continuousCohomologyResNatIso φ n B`,
+       `continuousCohomologyTransport φ n e`;
+     * `resSquareCoeff` — the explicit identity coefficient morphism that replaces `port-source`'s
+       `eqToHom (congrArg …)` in the square, which removes the whole `conj_eqToHom_iff_heq`/`HEq`
+       bookkeeping.
+     The ≈300-line `MultiInd`-tower induction (`continuousCohomologyIPull`, `…FunctorPull`,
+     `…FunctorPull_comm`, `…ComplexPull`, `…HomogeneousCochainsPull` as a tower) is **not** needed:
+     it is Mathlib's `ContinuousCohomology.resolutionMap`/`cochainsMap`. Confirmed with `git grep`
+     over `port-source` that those five have **no consumer outside their own module**; the API the
+     other 43 modules use is exactly `continuousCohomologyResNatIso` (6 modules),
+     `continuousCohomologyTransport` (9), `continuousCohomologyResRoundTrip` (4),
+     `continuousCohomologyHomogeneousCochainsPull` (5), `…_square` (2) — all present in the draft.
+  2. **Session 3's one open technical point is closed.** The dependent-congruence bookkeeping it
+     could not finish (`rw [← Functor.map_comp_assoc]` not firing under `map`'s dependent argument)
+     is not needed at all: merge with `cochainsMap_comp` and close with a **cochain-level**
+     congruence. That congruence, `ContinuousCohomology.cochainsMap_congr`, is the continuous twin
+     of Mathlib's `groupCohomology.cochainsMap_congr`
+     (`GroupCohomology/Functoriality.lean:116`) and **is landed by this session** in
+     `CFT/ForMathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean`, next to
+     the already staged `map_congr` (twin of line 146 there). That file is this repository's own
+     staging file (not a `port-source` module), so the addition is a pure gate-clean addition and
+     is useful to every later module of the subsystem.
+     Trap worth recording: `rw [← cochainsMap_comp]` does **not** fire when one of the two group
+     homs is `ContinuousMonoidHom.id` ("the target expression is not type-correct under the
+     'implicit' transparency level": `res (id) X` and `X` are only defeq). Take the instance as a
+     `have` with `(X := …)` given explicitly and rewrite backwards with it — see
+     `continuousCohomologyHomogeneousCochainsPull_naturality` in the draft.
+  3. `DiscreteContinuousComparison.lean` (597 lines, the finite-discrete comparison
+     `continuousCohomology n (discreteModel B) ≅ groupCohomology B n`) was **not** attempted: it is
+     a session of its own, and it is pointless before the ruling. Its API surface used elsewhere is
+     `isZero_continuousCohomology_discreteModel_iff_groupCohomology` (6 modules),
+     `homogeneousCochainsDiscreteModelComplexIso` (ColimitBridge),
+     `continuousCohomologyDiscreteModelIso` (ContinuousDimensionShiftLES),
+     `multiIndDiscreteModuleEquiv` (ColimitBridge) — the last one is stated about the retired
+     `MultiInd.functor` and becomes `TopRep.resolutionX (discreteModel B) n`.
+
+  **What is still needed from Tend/Edison** (unchanged from session 3 §6, now with the cost
+  measured rather than estimated): (i) the statement ruling for the 45-module subsystem
+  (`port-source` modulo the §2 correspondence table of `tasks/sources/CONTCOHOM_TOPREP.md`);
+  (ii) the `cmd_sigdiff` reshaped-module allowlist (a gate change, not a worker's call), explicitly
+  forbidding the "rename the module and dodge the check" route. With both, this task is: copy the
+  draft into `CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean`, add its allowlist entry,
+  run the gate — then port `DiscreteContinuousComparison` the same way.
+

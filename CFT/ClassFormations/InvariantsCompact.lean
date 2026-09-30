@@ -174,52 +174,15 @@ theorem tateZeroDenom_isClosed {A : Rep k G} (hlc : IsLevelCompact A)
       (SetLike.coe ((normImage A U).comap (invariants A.ρ).subtype)) := by
   let := invariantsTopology hlc
   let tU := hlc.topology U.toOpenSubgroup
-  let tT := hlc.topology (⊤ : OpenSubgroup G)
+  let := hlc.topology (⊤ : OpenSubgroup G)
   have := invariants_t2Space hlc
   have := hlc.compactSpace U.toOpenSubgroup
-  have := hlc.compactSpace (⊤ : OpenSubgroup G)
-  have := hlc.t2Space U.toOpenSubgroup
-  -- the inclusion `C^⊤ → C^U` (action of `1`), a continuous embedding
-  have hincl : ∀ v : G, v ∈ U.toOpenSubgroup →
-      (1 : G)⁻¹ * v * 1 ∈ (⊤ : OpenSubgroup G) := fun v _ => Subgroup.mem_top _
-  set incl : invSub A (⊤ : OpenSubgroup G) →ₗ[k] invSub A U.toOpenSubgroup :=
-    sigmaMap A (1 : G) hincl with hincl_def
-  have hincl_cont : @Continuous _ _ tT tU incl :=
-    hlc.continuous_sigmaMap (⊤ : OpenSubgroup G) U.toOpenSubgroup (1 : G) hincl
-  have hincl_inj : Function.Injective incl := by
-    intro a b hab
-    apply Subtype.ext
-    have := congrArg Subtype.val hab
-    rw [hincl_def, sigmaMap_apply, sigmaMap_apply, map_one, Module.End.one_apply,
-      Module.End.one_apply] at this
-    exact this
-  have hincl_emb : @Topology.IsEmbedding _ _ tT tU incl :=
-    (hincl_cont.isClosedEmbedding hincl_inj).isEmbedding
-  -- the norm as a map `C^U → C^⊤`
-  have hmem_top : ∀ a : Rep.quotientToInvariants A U.toSubgroup,
-      ((layerNorm A U a : A)) ∈ invSub A (⊤ : OpenSubgroup G) := by
-    intro a u
-    have h := congrArg (Subtype.val)
-      (Representation.self_norm_apply (Rep.quotientToInvariants A U.toSubgroup).ρ (u : G) a)
-    exact h
-  set normToTop : Rep.quotientToInvariants A U.toSubgroup →ₗ[k] invSub A (⊤ : OpenSubgroup G) :=
-    { toFun := fun a => ⟨(layerNorm A U a : A), hmem_top a⟩
-      map_add' := fun a b => by apply Subtype.ext; simp
-      map_smul' := fun m a => by apply Subtype.ext; simp } with hnormToTop_def
-  have hcomp : (incl : invSub A (⊤ : OpenSubgroup G) → invSub A U.toOpenSubgroup) ∘ normToTop
-      = ⇑(layerNorm A U) := by
-    funext a
-    apply Subtype.ext
-    simp [hincl_def, hnormToTop_def, sigmaMap_apply]
-  have hnorm_cont : @Continuous _ _ tU tT normToTop := by
-    rw [hincl_emb.continuous_iff, hcomp]
-    exact layerNorm_continuous hlc U
-  -- transport into `C^G` along the homeomorphism
+  -- the norm `N_{G/U} : C^U → C^⊤` (`layerNormToTop`, continuous by
+  -- `layerNormToTop_continuous`), transported into `C^G` along the homeomorphism
   set Φ : Rep.quotientToInvariants A U.toSubgroup → invariants A.ρ :=
-    fun a => (invariantsEquivTop A).symm (normToTop a) with hΦ_def
-  have hΦ_cont : @Continuous _ _ tU (invariantsTopology hlc) Φ := by
-    have hsymm := (invariantsHomeomorph hlc).symm.continuous
-    exact hsymm.comp hnorm_cont
+    fun a => (invariantsEquivTop A).symm (layerNormToTop U a) with hΦ_def
+  have hΦ_cont : @Continuous _ _ tU (invariantsTopology hlc) Φ :=
+    (invariantsHomeomorph hlc).symm.continuous.comp (layerNormToTop_continuous hlc U)
   have hΦ_val : ∀ a, ((Φ a : invariants A.ρ) : A)
       = ((layerNorm A U a : A)) := by
     intro a

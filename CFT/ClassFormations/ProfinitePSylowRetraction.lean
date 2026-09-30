@@ -115,6 +115,16 @@ noncomputable def retVal (p : ℕ) (l : quotientLimit X) :
     Π U : OpenNormalSubgroup (asProfiniteGrp X), (quotientDiagram X).obj U :=
   fun U => (l.val U) ^ (layerConst X p U)
 
+/-- The additive order of the image `φ a` of `a` under a monoid hom divides the exponent of
+the source group: the order bound shared by every layer-compatibility argument below. -/
+private theorem addOrderOf_ofMul_map_dvd_exponent {G H : Type*} [Group G] [Group H]
+    (φ : G →* H) (a : G) :
+    addOrderOf (Additive.ofMul (φ a)) ∣ AddMonoid.exponent (Additive G) :=
+  calc addOrderOf (Additive.ofMul (φ a)) = orderOf (φ a) := addOrderOf_ofMul_eq_orderOf _
+    _ ∣ orderOf a := orderOf_map_dvd φ a
+    _ ∣ Monoid.exponent G := Monoid.order_dvd_exponent a
+    _ = AddMonoid.exponent (Additive G) := rfl
+
 omit [T2Space X] in
 /-- **The layer projectors commute with the transition maps.** For a compatible
 family `l`, the powered family `retVal p l` is again compatible: the transition
@@ -131,14 +141,7 @@ theorem retVal_compat (p : ℕ) (hp : p.Prime) (l : quotientLimit X)
   rw [map_zpow, hval]
   set y : Additive ((quotientDiagram X).obj j) := Additive.ofMul (l.val j) with hy
   have hord : addOrderOf y ∣ AddMonoid.exponent (Additive ((quotientDiagram X).obj i)) := by
-    have h1 : orderOf (l.val j) ∣ orderOf (l.val i) := by
-      rw [← hval]; exact orderOf_map_dvd _ _
-    have h2 : orderOf (l.val i) ∣ Monoid.exponent ((quotientDiagram X).obj i) :=
-      Monoid.order_dvd_exponent _
-    calc addOrderOf y = orderOf (l.val j) := addOrderOf_ofMul_eq_orderOf _
-      _ ∣ orderOf (l.val i) := h1
-      _ ∣ Monoid.exponent ((quotientDiagram X).obj i) := h2
-      _ = AddMonoid.exponent (Additive ((quotientDiagram X).obj i)) := rfl
+    rw [hy, ← hval]; exact addOrderOf_ofMul_map_dvd_exponent _ _
   have hpc := projConst_smul_eq (H := Additive ((quotientDiagram X).obj i))
     (K := Additive ((quotientDiagram X).obj j)) hp (y := y) hord
   have := congrArg Additive.toMul hpc
@@ -293,14 +296,7 @@ theorem retLimitHom_mdvd (p : ℕ) (hp : p.Prime) {m : ℕ} (hm : 0 < m) (hpm : 
     rw [map_zpow, hval]
     set y : Additive ((quotientDiagram X).obj j) := Additive.ofMul (R.val j) with hy
     have hord : addOrderOf y ∣ AddMonoid.exponent (Additive ((quotientDiagram X).obj i)) := by
-      have h1 : orderOf (R.val j) ∣ orderOf (R.val i) := by
-        rw [← hval]; exact orderOf_map_dvd _ _
-      have h2 : orderOf (R.val i) ∣ Monoid.exponent ((quotientDiagram X).obj i) :=
-        Monoid.order_dvd_exponent _
-      calc addOrderOf y = orderOf (R.val j) := addOrderOf_ofMul_eq_orderOf _
-        _ ∣ orderOf (R.val i) := h1
-        _ ∣ Monoid.exponent ((quotientDiagram X).obj i) := h2
-        _ = AddMonoid.exponent (Additive ((quotientDiagram X).obj i)) := rfl
+      rw [hy, ← hval]; exact addOrderOf_ofMul_map_dvd_exponent _ _
     have hpc := mrootConst_smul_eq (H := Additive ((quotientDiagram X).obj i))
       (K := Additive ((quotientDiagram X).obj j)) hp hpm (y := y) hord
     have := congrArg Additive.toMul hpc
@@ -351,14 +347,7 @@ theorem retLimitHom_pkdvd (p : ℕ) (hp : p.Prime) (k : ℕ) {l : quotientLimit 
     have hyp : ¬ p ∣ addOrderOf y :=
       not_dvd_addOrderOf_of_projConst_smul_eq_zero hp (hz j)
     have hord : addOrderOf y ∣ AddMonoid.exponent (Additive ((quotientDiagram X).obj i)) := by
-      have h1 : orderOf (l.val j) ∣ orderOf (l.val i) := by
-        rw [← hval]; exact orderOf_map_dvd _ _
-      have h2 : orderOf (l.val i) ∣ Monoid.exponent ((quotientDiagram X).obj i) :=
-        Monoid.order_dvd_exponent _
-      calc addOrderOf y = orderOf (l.val j) := addOrderOf_ofMul_eq_orderOf _
-        _ ∣ orderOf (l.val i) := h1
-        _ ∣ Monoid.exponent ((quotientDiagram X).obj i) := h2
-        _ = AddMonoid.exponent (Additive ((quotientDiagram X).obj i)) := rfl
+      rw [hy, ← hval]; exact addOrderOf_ofMul_map_dvd_exponent _ _
     have hpc := pkrootConst_smul_eq (H := Additive ((quotientDiagram X).obj i))
       (K := Additive ((quotientDiagram X).obj j)) (k := k) hp hyp hord
     have := congrArg Additive.toMul hpc
@@ -601,14 +590,7 @@ theorem exists_inducedLimitHom (p : ℕ) (hp : p.Prime) (f : X →+ Y)
     -- `w` has order dividing the exponent of the source layer `X ⧸ U`.
     have hord : addOrderOf (Additive.ofMul w)
         ∣ AddMonoid.exponent (Additive ((quotientDiagram X).obj U)) := by
-      have h1 : orderOf w ∣ orderOf (l.val U) := by
-        rw [hw]; exact orderOf_map_dvd _ _
-      have h2 : orderOf (l.val U) ∣ Monoid.exponent ((quotientDiagram X).obj U) :=
-        Monoid.order_dvd_exponent _
-      calc addOrderOf (Additive.ofMul w) = orderOf w := addOrderOf_ofMul_eq_orderOf _
-        _ ∣ orderOf (l.val U) := h1
-        _ ∣ Monoid.exponent ((quotientDiagram X).obj U) := h2
-        _ = AddMonoid.exponent (Additive ((quotientDiagram X).obj U)) := rfl
+      rw [hw]; exact addOrderOf_ofMul_map_dvd_exponent _ _
     have hpc := projConst_smul_eq (H := Additive ((quotientDiagram X).obj U))
       (K := Additive ((quotientDiagram Y).obj V)) hp (y := Additive.ofMul w) hord
     have := congrArg Additive.toMul hpc

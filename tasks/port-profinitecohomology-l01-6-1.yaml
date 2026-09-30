@@ -116,10 +116,7 @@ notes: |
   is Mathlib's `tateCohomologyFunctor` / `tateComplexFunctor` (plain `def`s in
   Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140/:132 — *not* ours; an
   earlier wording "root-level, CFT/Foundations/Tate.lean" was wrong) vs `HomologicalComplex.homology`
-  identification plus Mathlib's `HomologicalComplex.reshape`/`homologyFunctor`.  Dead end worth
-  recording: the split `/-! prose -/` + one-line docstring shape exists only to host a marker, and
-  a docstring may **not** precede an `omit … in` line (`unexpected token 'omit'`), so the two
-  merges done where the marker disappeared had to keep that ordering.
+  identification plus Mathlib's `HomologicalComplex.reshape`/`homologyFunctor`.
   Step 4 (sweeping the defining modules' own hidden seams) was **not** done and is not needed for
   this task's deliverable: those are baseline seams of pre-existing modules
   (`dashboard/seam-baseline.json`), unchanged by this contribution.
@@ -150,3 +147,32 @@ notes: |
     three-questions comments on `tateCohomologyCoindIso_zero_conj` /
     `homologyIsoOp_zero_intertwines_homZeroπ` updated: the CFT side is done, what is left is
     Mathlib's `(down ℤ).symm` vs `up ℤ` shape identification.
+
+  ## Revision 3 (2026-09-30, after reviewer round 2)
+  * `coindResTrace_naturality` (CFT/Foundations/TateChangeOfGroup.lean): the goal-restating
+    `change … .hom.toLinearMap …` + the `simp only [toLinearMap_apply]` undoing it replaced by one
+    `simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, IntertwiningMap.toLinearMap_apply]`;
+    the `have hcm … := rfl; rw [hcm]` ladder replaced by
+    `rw [Rep.coindFunctor_map, Rep.hom_ofHom, Representation.coindMap_coe_apply_apply]`
+    (Mathlib/RepresentationTheory/Coinduced.lean:104).  Statement unchanged.
+
+  Lessons:
+  * Next time, watch for: a docstring may not precede an `omit … in` line (`unexpected token
+    'omit'`); a split `/-! prose -/` + one-line docstring that exists only to host a marker must
+    keep the `omit … in` → docstring → decl order when the marker is deleted.
+  * Next time, decide whether a `respectTransparency` marker is load-bearing by deleting it and
+    rebuilding the module (one `lake build`, decisive); a marker whose theorem is absent from
+    seamcheck's `fails` but whose deletion breaks elaboration is annotated `cause: upstream` with
+    empty `needs` and the rebuild error quoted.
+  * Next time, watch for: the gate skips `captured:false` / `default: DEFAULT-FAIL` rows (whnf
+    heartbeat timeout), so a theorem you edit that lands there is unmeasured — re-measure it with a
+    larger `--timeout` before claiming its seam status (`tateδ_comp_tateCor` here).
+  * Next time, put an `rfl` API lemma next to a tagged wrapper (`homologyMap_restrictedCor :
+    homologyMap (restrictedCor A H) n = (tateCohomologyFunctor n).map (coindResTrace A H)`); it
+    removes the goal-restating `change` in every consumer.  For `Rep.coindFunctor` maps applied
+    pointwise, `rw [Rep.coindFunctor_map, Rep.hom_ofHom, Representation.coindMap_coe_apply_apply]`
+    replaces a `have … := rfl` ladder.
+  * Measured cost (2026-09-30): `python3 dashboard/tools/seamcheck.py --repo .
+    CFT.ProfiniteCohomology.TateCohomologyZeroCoind` ~9.5 min; the same on
+    `CFT.Foundations.TateChangeOfGroup` > 10 min (run it under `nohup … &`, it exceeds the bash
+    600 s cap); `bash scripts/port-gate.sh` ~22 min over several calls.

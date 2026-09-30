@@ -295,15 +295,11 @@ lemma coindResTrace_naturality {A B : Rep k G} (ψ : A ⟶ B) (H : Subgroup G) :
   classical
   let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun w => ?_))
-  change (coindResTrace B H).hom.toLinearMap
-        (((Rep.coindFunctor k H.subtype).map ((Rep.resFunctor H.subtype).map ψ)).hom.toLinearMap w)
-      = ψ.hom.toLinearMap ((coindResTrace A H).hom.toLinearMap w)
-  simp only [Representation.IntertwiningMap.toLinearMap_apply]
+  simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
+    Representation.IntertwiningMap.toLinearMap_apply]
   rw [coindResTrace_hom_apply B, coindResTrace_hom_apply A, map_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
-  have hcm : (((Rep.coindFunctor k H.subtype).map
-        (Rep.resMap H.subtype ψ)).hom w).1 q.out = ψ.hom (w.1 q.out) := rfl
-  rw [hcm]
+  rw [Rep.coindFunctor_map, Rep.hom_ofHom, Representation.coindMap_coe_apply_apply]
   exact (Rep.hom_comm_apply ψ (q.out)⁻¹ (w.1 q.out)).symm
 
 /-! ## Completeness of the restricted standard resolution `Res^G_H X_.(G)`

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.mulByP",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the declaration of mulByP in CFT/Triviality/FreeResolution.lean (transparent wrapper: `(p : k) • 𝟙 M` — a scalar multiple of the identity morphism, no data of its own)",
+   "outcome": "seam removed; full `lake build` stays green",
+   "evidence": "`mulByP_hom_apply` and `mulByPShortComplex_shortExact` needed it unfolded; after the tag neither has a `CFT.*` residual"
+  }
+ ],
+ "reason": "Transparent wrapper (`(p : k) • 𝟙 M` — a scalar multiple of the identity morphism, no data of its own), so the fix belongs at the definition: tagging it lets consumers see through it at `.implicit` transparency and no declared seam is needed.",
+ "task": "port-triviality-l03-1",
+ "date": "2026-10-02"
+}

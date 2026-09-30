@@ -335,20 +335,6 @@
    "tateδ_comp_isoGroupHomology",
    "tateδ_comp_tateNegOneToH0"
   ],
-  "CFT.Foundations.TateGroupIso": [
-   "relabelChains_f_isIso",
-   "relabelChains_refl",
-   "relabelCochains_comp",
-   "relabelCochains_f_isIso",
-   "relabelTate_f_isIso",
-   "relabelTate_naturality",
-   "tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology",
-   "tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology",
-   "tateCohomologyIsoOfCompatiblePair_naturality",
-   "tateCohomologyIsoOfCompatiblePair_trans",
-   "tateCohomologyIsoOfCompatiblePair_δ_naturality",
-   "tateComplexIsoOfCompatiblePair_naturality"
-  ],
   "CFT.Foundations.TateNegHomology": [
    "completeNegHomologyIso_completeNegReduceClass"
   ],

@@ -1,4 +1,49 @@
 {
+ "CFT.Cup.TateCocycleICycles::backward.isDefEq.respectTransparency=false::tateCyclesIsoPos_inv_iCycles": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.restrictionGEIso",
+   "HomologicalComplex.restriction",
+   "ComplexShape.embeddingUpIntGE"
+  ],
+  "note": "Private general-degree compatibility of `tateCyclesIsoPos` with the cycles inclusions. Removing the marker breaks the proof (`unsolved goals` at the final `simp`, lake build CFT.Cup.TateCocycleICycles). seamcheck does not capture it (default re-check); its unminimised set names only Mathlib's `ConnectData`/`restriction`/`embeddingUpIntGE` machinery behind `tateComplex` in degrees >= 0 (needs_ours []).",
+  "task": "port-cup-l10-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply'": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "Degree-reindexing `eqToHom` on the `Hom`-cochain object applied to a cochain `u : X_a ⟶ M`: the element lives on Mathlib's `linearYonedaObj` carrier and must be read as a `Rep` morphism; removing the marker fails the proof (lake build). seamcheck: captured, needs_ours [].",
+  "task": "port-cup-l10-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::tateCupOfDiagonal_delta_both": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.XIsoOfEq",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "Class-level two-sided cup δ-Leibniz assembly; the residual unfolding is Mathlib's `linearYonedaObj` carrier (`↑((homCochainComplex M).X a)` vs `X.X a ⟶ M`) and `XIsoOfEq` degree casts. Removing the marker: `rewrite failed` (lake build). seamcheck: captured, needs_ours [].",
+  "task": "port-cup-l10-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::tateCupOfDiagonal_delta_both_heart_class": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.linearYonedaCupHomology",
+   "CFT.Cup.tateCohomologyIsoLinearYonedaHomology"
+  ],
+  "note": "SES-free class-level δ-Leibniz engine. Removing the marker: `rewrite failed` (lake build). seamcheck does not capture it (default re-check fails), so `needs` is the unminimised partial set: `linearYonedaCupHomology` (verdict api-lemma, port-cup-l08-1: quotient lift, not a wrapper) and the iso composite `tateCohomologyIsoLinearYonedaHomology` (eqToIso ≪≫ homologyFunctor.mapIso, TateComparison.lean) plus Mathlib's `linearYonedaObj` carrier.",
+  "task": "port-cup-l10-1",
+  "date": "2026-10-01"
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

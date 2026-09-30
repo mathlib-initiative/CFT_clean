@@ -1,0 +1,80 @@
+schema_version: "1"
+id: port-profinitecohomology-contcochain-api-2-1-1
+title: "dashboard/seam-baseline.json understates CFT.ProfiniteCohomology.Deflation: 26 hidden `ours` seams, not 6"
+status: open
+priority: default
+depends_on: []
+summary: >-
+  A full seamcheck of the pre-existing module `CFT/ProfiniteCohomology/Deflation.lean` (measured
+  2026-09-30 in task port-profinitecohomology-contcochain-api-2-1, after the `needs[:12]`
+  truncation fix) reports 26 hidden `ours` seams that `dashboard/seam-baseline.json` does not
+  list — it lists 6.  They are inherited debt (the module is one of the 164 that were already here),
+  but any future PR that touches the file will be charged for them by `scripts/port-gate.sh`
+  unless the baseline is re-measured or they are fixed.  Someone with the authority to re-measure
+  the baseline (it "only shrinks", PORT_STANDARD rule 2) has to decide.
+description: |
+  ## Measurement
+
+      python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3300 \
+        --out .lake/defl-seams.json CFT.ProfiniteCohomology.Deflation
+      # checked=160 FAIL=90 hidden=55 declared=35  (~45 min on a loaded machine)
+
+  Of the 55 hidden failures, 26 have a `CFT.*` load-bearing definition and are NOT in
+  `dashboard/seam-baseline.json` (whose Deflation entry has 6 names, all of which do reproduce):
+
+    * `coeffNormNormKer_augmentation_le`
+    * `coinflationHomology_bot_isIso`
+    * `coinflationHomology_comp`
+    * `coinflationHomology_thirdIso_naturality`
+    * `deflCoeff_hom_apply`
+    * `deflationHomology_bot_layer_collapse`
+    * `deflationHomology_comp_layer`
+    * `deflationHomology_thirdIso_naturality`
+    * `deflation_comp_deflation_neg`
+    * `deflation_naturality`
+    * `deflation_naturality_neg`
+    * `deflation_naturality_negOne`
+    * `deflation_naturality_zero`
+    * `deflation_thirdIso_naturality_profinite_neg`
+    * `deflation_thirdIso_naturality_zero`
+    * `modifiedHomologyZeroToHomologyZero_hom_mk`
+    * `modifiedHomologyZeroToHomologyZero_mono`
+    * `normAdjMor_naturality`
+    * `normEndo_apply`
+    * `normToInvariants_layer_mul`
+    * `normToInvariants_layer_shift_profinite`
+    * `normToInvariants_mem_normKer`
+    * `tateHomologySeamTarget_comp_restrictionLEIso`
+    * `tateSnakeComm₀₁`
+    * `tateδ_comp_deflation_neg`
+    * `truncHomComplex_d`
+
+  Most frequent load-bearing definitions:
+
+    * `CFT.Foundations.infTransCoeffLinearEquiv` ×5
+    * `CFT.Foundations.infTransCoeffIso` ×4
+    * `CFT.ProfiniteCohomology.DeflationNaturalitySquare` ×4
+    * `CFT.Foundations.resSymmResHom` ×3
+    * `CFT.ProfiniteCohomology.modifiedHomologyZero` ×3
+    * `CFT.ProfiniteCohomology.invariantsInclToFixed` ×2
+    * `CFT.ProfiniteCohomology.normKer` ×2
+    * `CFT.Foundations.infCoinvCoeffIso` ×2
+    * `CFT.Foundations.infCoinvCoeffLinearEquiv` ×2
+    * `CFT.Foundations.infCoinvInverse` ×2
+
+  ## Why the gate passes today
+
+  `scripts/port-gate.sh` runs seamcheck with `--timeout 1500`; on this 6826-line / 233-declaration
+  module the run TIMES OUT (observed twice on 2026-09-30, both in the gate and standalone), so the
+  module contributes 0 theorems and the gate prints `hidden ours 0`.  This is load-dependent: on a
+  quiet machine the same gate would fail on inherited debt.  Two things to decide:
+    1. re-measure `dashboard/seam-baseline.json` for the pre-existing modules with the fixed
+       (untruncated) `needs`, or accept the list above as inherited;
+    2. raise the gate's seamcheck timeout (or special-case very large modules) so a timeout is not
+       silently a pass.
+notes: |
+  Filed 2026-09-30 by port-profinitecohomology-contcochain-api-2-1, which cleaned Deflation.lean to
+  rule 1 and tagged `truncHomTerm` / `normToInvariants` / `coeffNorm` `@[implicit_reducible]`.  That
+  task's own changes cannot have added seams (two named `local instance`s replacing file-level
+  `attribute [local instance] Fintype.ofFinite`, plus three `implicit_reducible` tags, which only
+  remove seams); the new names are the pre-existing ones the `needs[:12]` truncation used to hide.

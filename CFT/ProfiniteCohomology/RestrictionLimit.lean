@@ -72,7 +72,8 @@ underlying the finite-layer restriction of clause (b). -/
 @[implicit_reducible]
 noncomputable def restrictionQuotientMap (U : Subgroup G) [U.Normal] :
     H ⧸ U.subgroupOf H →* G ⧸ U :=
-  QuotientGroup.map (U.subgroupOf H) U H.subtype le_rfl
+  QuotientGroup.map (U.subgroupOf H) U H.subtype
+    (show U.subgroupOf H ≤ U.comap H.subtype from le_rfl)
 
 variable {A H}
 
@@ -385,13 +386,16 @@ noncomputable def coeffTraceRes :
     -- corestrict to `A` (the invariants inclusion is injective).
     ext a
     -- LHS coercion: `coeffTraceLin (source.ρ ⟦h⟧ a)`; the source action corestricts
-    -- to `A.ρ (h:G)`, so `(source.ρ ⟦h⟧ a : A) = A.ρ (h:G) a`.
+    -- to `A.ρ (h:G)`, so `(source.ρ ⟦h⟧ a : A) = A.ρ (h:G) a` (`ofQuotient_coe_apply`,
+    -- `Rep.res_obj_ρ` via `simp`, not a defeq `rfl`).
     have hsrc : (((Rep.quotientToInvariants (Rep.res H.subtype A) (W.subgroupOf H)).ρ
-        (QuotientGroup.mk h)) a : A) = A.ρ (H.subtype h) (a : A) := rfl
-    -- RHS: the target action corestricts to `A.ρ (h:G)` as well.
+        (QuotientGroup.mk h)) a : A) = A.ρ (H.subtype h) (a : A) := by
+      simp
+    -- RHS: the target action corestricts to `A.ρ (h:G)` as well (`QuotientGroup.map_mk`).
     have htgt : ∀ y : invariants (A.ρ.comp W.subtype),
         (((Rep.res (restrictionQuotientMap H W) (Rep.quotientToInvariants A W)).ρ
-          (QuotientGroup.mk h)) y : A) = A.ρ (H.subtype h) (y : A) := fun _ => rfl
+          (QuotientGroup.mk h)) y : A) = A.ρ (H.subtype h) (y : A) := fun _ => by
+      simp [restrictionQuotientMap]
     -- Rewrite both sides as sums over the transversal.
     rw [LinearMap.comp_apply, LinearMap.comp_apply, htgt, expand, expand, hsrc,
       map_sum]

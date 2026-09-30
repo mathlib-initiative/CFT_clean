@@ -10,5 +10,5 @@
  ],
  "reason": "transparent wrapper: the composite `deflation … ≫ (tateCohomologyIsoOfCompatiblePair …).hom` (its rfl-API `tateProfiniteTransition_eq` is kept and now used by `tateProfiniteTransition_self_neg` instead of a local `have := rfl`)",
  "task": "port-profinitecohomology-l05-2",
- "date": "2026-10-02"
+ "date": "2026-09-30"
 }

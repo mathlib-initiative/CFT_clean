@@ -58,7 +58,7 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 5).
-  2026-10-02 (worker, session 1): all 5 modules landed, green, warning-free, gate-checked.
+  2026-09-30 (worker, session 1): all 5 modules landed, green, warning-free, gate-checked.
   - Retired names repointed via the map: `fixedRep X U` -> `Rep.quotientToInvariants X U` (RestrictionLimit,
     Tate, TateDeltaDeflationNegOne; incl. the nested `fixedRep (fixedRep A U) _`); `map_hom_congr hf φ ψ hφ n`
     -> `groupCohomology.map_congr hf hφ n` (§C8 binder order); `infTransEquiv` / `Foundations.infTransEquiv`

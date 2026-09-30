@@ -175,8 +175,8 @@ same `i ≤ 0` case split used for `deflation`/`deflation_comp_deflation`. -/
 -- isos (`tateCohomologyZeroIso`) and two `Submodule.mapQ` identities. General lemma: the three
 -- `_self_*` clauses share the pattern "transport ∘ coefficient map = id on the trivial layer"; a
 -- lemma stating it once for `tateCohomologyIsoOfCompatiblePair` at `quotOfQuot U U = ⊥` would cut
--- all three (follow-up port-profinitecohomology-l05-2-1). Not circular; the local `have … := rfl`
--- ladder is to be replaced by `tateProfiniteTransition_eq` there (unmeasured seam).
+-- all three (follow-up port-profinitecohomology-l05-2-1). Not circular; the unfolding goes through
+-- the API equations `tateProfiniteTransition_eq`/`deflation_apply_zero`/`deflationTateZero_eq`.
 theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h0 : i = 0) :
     tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi
@@ -189,10 +189,7 @@ theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (
       (le_refl _)).symm with he
   set φ := Foundations.infTransCoeffIso A (U : Subgroup G) (U : Subgroup G) (le_refl _) with hφ
   -- `deflation … 0` reduces to `deflationTateZero`; the transport is a compatible-pair iso.
-  have hunfold : tateProfiniteTransition A (le_refl (U : Subgroup G)) (0 : ℤ) hi
-      = deflationTateZero B P
-        ≫ (tateCohomologyIsoOfCompatiblePair e φ 0).hom := rfl
-  rw [hunfold, deflationTateZero_eq]
+  rw [tateProfiniteTransition_eq, deflation_apply_zero, deflationTateZero_eq]
   -- Rewrite `(zeroIso (Rep.quotientToInvariants B P)).inv ≫ transport` via the degree-0
   -- conjugation bridge.
   have hconj : (tateCohomologyZeroIso (Rep.quotientToInvariants B P)).inv
@@ -227,9 +224,6 @@ theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (
     hmapQ, Category.id_comp, Iso.hom_inv_id]
 
 omit [TotallyDisconnectedSpace G] in
--- BUMP (A.1, translation 5): the `modifiedHomologyZero` seam is baked into this statement and the
--- `slice_lhs … erw` chain; `rw [Category.assoc]` motives need the pre-v4.35 defeq check.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree `-1` clause** of the trivial-layer identity: over the trivial layer
 `quotOfQuot U U = ⊥`, the deflation is `deflationTateNegOne` (the coefficient
 norm `N_⊥ = 𝟙`), and composed with its third-isomorphism transport it is the
@@ -239,7 +233,8 @@ Proof deferred to `profinite-cohom-4-1-1-1-2`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, degree -1)
 -- Length (> 40 lines, rule 6): same shape as `_self_zero` (degree -1 via
 -- `modifiedHomologyZeroIsoTateNegOne`); same extraction candidate, filed in
--- port-profinitecohomology-l05-2-1. Not circular.
+-- port-profinitecohomology-l05-2-1. Not circular; the unfolding goes through the API equations
+-- `tateProfiniteTransition_eq`/`deflation_apply_negOne`.
 theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h1 : i = -1) :
     tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi
@@ -254,9 +249,7 @@ theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ)
   -- The trivial layer `quotOfQuot U U = ⊥` (`ChangeOfGroup.quotOfQuot_self`).
   have hPbot : P = ⊥ := quotOfQuot_self (U : Subgroup G)
   -- `deflation … (-1)` is `deflationTateNegOne`; the transport is a compatible-pair iso.
-  have hunfold : tateProfiniteTransition A (le_refl (U : Subgroup G)) (-1 : ℤ) hi
-      = deflationTateNegOne B P ≫ (tateCohomologyIsoOfCompatiblePair e φ (-1)).hom := rfl
-  rw [hunfold, deflationTateNegOne]
+  rw [tateProfiniteTransition_eq, deflation_apply_negOne, deflationTateNegOne]
   -- Conjugation bridge for the transport: through the modified-homology presentation
   -- `modifiedHomologyZeroIsoTateNegOne`, the transport is the `Submodule.mapQ` of the
   -- compatible-pair norm-kernel map.
@@ -280,19 +273,21 @@ theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ)
           (coeffNormNormKer_augmentation_le B P))
         ≫ ModuleCat.ofHom (Submodule.mapQ _ _ (compatibleNormKerMap e φ)
           (compatibleNormKerMap_augmentation_le e φ))
-      = 𝟙 _ := by
+      = 𝟙 (modifiedHomologyZero B) := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro q
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ q
     simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
-      Submodule.mapQ_apply, ModuleCat.hom_id]
+      Submodule.mapQ_apply]
     exact congrArg Submodule.Quotient.mk (LinearMap.congr_fun hid x)
   -- Assemble: the mapQ composite collapses to the identity, sandwiched by the presentation iso.
-  rw [Category.assoc, Category.assoc]
-  erw [hconj]
-  slice_lhs 2 3 => erw [hmapQ]
-  erw [Category.id_comp, Iso.inv_hom_id]
+  -- (`hmapQ` names its target `modifiedHomologyZero B` so that `Category.id_comp` matches the
+  -- source of `(modifiedHomologyZeroIsoTateNegOne B).hom` syntactically; with `𝟙 _` the plain
+  -- `rw` failed with "did not find an occurrence of the pattern 𝟙 ?m ≫ ?f".)
+  rw [Category.assoc, Category.assoc, hconj]
+  slice_lhs 2 3 => rw [hmapQ]
+  rw [Category.id_comp, Iso.inv_hom_id]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Degrees `≤ -2` clause** of the trivial-layer identity: over the trivial
@@ -305,8 +300,8 @@ Proof deferred to `profinite-cohom-4-1-1-1-3`. -/
 -- Length (> 40 lines, rule 6): the degree ≤ -2 clause goes through homology duality
 -- (`tateNegIsoHomology`, `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology`); the
 -- statement `hbridge` is spelled out only to fix the `groupHomology.map` form. Same extraction
--- candidate as `_self_zero` (port-profinitecohomology-l05-2-1). Not circular; the local rfl ladder
--- was replaced by `tateProfiniteTransition_eq` here.
+-- candidate as `_self_zero` (port-profinitecohomology-l05-2-1). Not circular; the unfolding goes
+-- through the API equations `tateProfiniteTransition_eq`/`deflation_apply_neg`.
 theorem tateProfiniteTransition_self_neg {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h2 : i ≤ -2) :
     tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi

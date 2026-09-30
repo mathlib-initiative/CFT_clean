@@ -10,5 +10,5 @@
  ],
  "reason": "not a wrapper (a three-factor composite through the degree-0 presentation isos), but it already has the API lemma consumers should use (`deflationTateZero_eq`, rfl); tagging is unnecessary",
  "task": "port-profinitecohomology-l05-2",
- "date": "2026-10-02"
+ "date": "2026-09-30"
 }

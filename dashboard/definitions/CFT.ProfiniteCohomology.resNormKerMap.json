@@ -10,5 +10,5 @@
  ],
  "reason": "transparent wrapper: the composite `cosetSumNormKer _ ∘ₗ coeffMapNormKer η_A`",
  "task": "port-profinitecohomology-l05-2",
- "date": "2026-10-02"
+ "date": "2026-09-30"
 }

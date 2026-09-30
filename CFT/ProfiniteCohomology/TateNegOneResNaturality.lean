@@ -168,15 +168,14 @@ theorem tateRes_negOne_conj (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
   -- native domain is `(𝟭).obj A`, defeq to `A`).
   set η : A ⟶ (Rep.coind H.subtype (Rep.res H.subtype A) : Rep.{u, u, u} k G) :=
     (Rep.resCoindAdjunction k H.subtype).unit.app A with hη
-  -- `homologyMap (restrictedRes A H) (-1)` is definitionally
-  -- `(tateCohomologyFunctor (-1)).map η_A` (`restrictedRes = tateComplex.map η_A`).
+  -- `homologyMap (restrictedRes A H) (-1)` is `(tateCohomologyFunctor (-1)).map η_A`
+  -- (`restrictedRes = tateComplex.map η_A`), by the equations of both definitions.
   have hres : HomologicalComplex.homologyMap (restrictedRes A H) (-1)
       = (_root_.tateCohomologyFunctor (-1)).map η := by
-    rw [hη]
-    change HomologicalComplex.homologyMap
-        (tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)) (-1)
-        = (_root_.tateCohomologyFunctor (-1)).map
-          ((Rep.resCoindAdjunction k H.subtype).unit.app A)
+    rw [hη, restrictedRes]
+    -- No Mathlib API states `(tateCohomologyFunctor n).map f = homologyMap (tateComplex.map f) n`;
+    -- `rw [tateCohomologyFunctor, Functor.comp_map, homologyFunctor_map]` fails (the objects stay
+    -- `(tateComplexFunctor k G).obj _`, a plain Mathlib `def`), so this is a Mathlib-only `rfl`.
     rfl
   rw [tateRes, hres]
   -- Restate the goal wall-free: `tateRes` unfolded with its resolution-independence

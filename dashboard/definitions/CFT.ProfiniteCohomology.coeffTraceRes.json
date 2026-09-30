@@ -10,5 +10,5 @@
  ],
  "reason": "transparent wrapper: `Rep.ofHom ⟨coeffTraceLin, _⟩`, equivariance a Prop side goal",
  "task": "port-profinitecohomology-l05-2",
- "date": "2026-10-02"
+ "date": "2026-09-30"
 }

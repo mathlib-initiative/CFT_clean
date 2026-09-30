@@ -10,5 +10,5 @@
  ],
  "reason": "transparent wrapper: `Rep.ofHom ⟨Submodule.inclusion invariants_le_res, _⟩` (same shape as the tagged `fixedIncl`), equivariance a Prop side goal",
  "task": "port-profinitecohomology-l05-2",
- "date": "2026-10-02"
+ "date": "2026-09-30"
 }

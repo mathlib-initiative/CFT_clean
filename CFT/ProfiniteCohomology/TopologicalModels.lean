@@ -58,8 +58,14 @@ With the discrete topology every linear self-map of the module — in particular
 every `A.ρ g` — is continuous (a map out of a discrete space is continuous), so
 the `G`-action lands in the endomorphisms of the topological module and the
 `TopRep k G` data typechecks. This is the topological model of a discrete
-`G`-module. -/
+`G`-module.
+
+`@[implicit_reducible]`: a transparent wrapper — `TopRep.of` (an `abbrev`) of the representation
+`g ↦ A.ρ g` on the carrier of `A` itself, with the discrete topology installed by `letI`; so
+consumers see `(discreteModel A).V = A` and `(discreteModel A).ρ g x = A.ρ g x` without a
+transparency seam. -/
 -- blueprint.tex sec:profinite-cohom (discrete `G`-modules) / profinite-cohom:colim
+@[implicit_reducible]
 def discreteModel (A : Rep k G) : TopRep k G :=
   letI : TopologicalSpace A := ⊥
   haveI : DiscreteTopology A := ⟨rfl⟩
@@ -68,6 +74,12 @@ def discreteModel (A : Rep k G) : TopRep k G :=
     { toFun := fun g => ⟨A.ρ g, continuous_of_discreteTopology⟩
       map_one' := by ext; simp
       map_mul' := fun _ _ => by ext; simp })
+
+/-- The action of `discreteModel A` is the action of `A` (API lemma: consumers rewrite with it
+instead of unfolding `discreteModel`). -/
+-- blueprint.tex sec:profinite-cohom (discrete `G`-modules)
+lemma discreteModel_ρ_apply (A : Rep k G) (g : G) (x : A) :
+    (discreteModel A).ρ g x = A.ρ g x := rfl
 
 /-- The carrier of `discreteModel A` is discrete by construction. -/
 instance discreteModel_discreteTopology (A : Rep k G) :

@@ -1453,6 +1453,10 @@ noncomputable def barMapψ :
           ]
         exact (freeMapφ_comm_barD ψ j x g r).symm
 
+-- Transparent wrapper: the `HomologicalComplex.Hom` literal with components `barFreeMapψ ψ i`
+-- (tagged like `barMapφ` and `barFreeMapψ`).
+attribute [implicit_reducible] barMapψ
+
 /-- **Underlying `k`-linear map of the coinvariants cross-group bar chain map.**
 The `Coinvariants.lift` (along the `ψ`-compatible datum) of
 `Coinvariants.mk ∘ (coeff.hom ⊗ freeMapφ ψ i)`.  This is `barCoinvψ` degreewise: the
@@ -1752,7 +1756,6 @@ noncomputable def coinvChangeMap
       = Coinvariants.mk _ (coeff.hom a ⊗ₜ[k] (M.f i).hom b) :=
   coinvChangeHom_mk ψ coeff (M.f i) a b
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`barCoinvψ` is the generic `coinvChangeMap` of `barMapψ`.**
 
 The middle factor `barCoinvψ ψ coeff` of the change-of-group normal-form witness at the bar
@@ -1782,7 +1785,6 @@ theorem barCoinvψ_eq_coinvChangeMap :
           rw [coinvChangeMap_f_mk ψ coeff (barMapψ ψ) i a (single x (MonoidAlgebra.single g r))]
           -- erw kept (B): stated on `free`/`barFreeMapψ`, the goal has `barResolution`/`barMapψ`
           erw [barFreeMapψ_hom_single]
-          rfl
 
 /-- **Generic generator formula for a `coinvariantsTensorObj` differential.**
 At arbitrary indices `i j`, the differential of `C.coinvariantsTensorObj A` sends a

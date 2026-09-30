@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.barMapψ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] barMapψ` right after its definition in CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean (transparent wrapper), then rebuild every dependent",
+   "outcome": "tag landed, full `lake build` green. barCoinvψ_eq_coinvChangeMap (needs = [barMapψ]) now passes the .implicit re-check, so its `set_option backward.isDefEq.respectTransparency false in` was removed (and the trailing `rfl` after `erw [barFreeMapψ_hom_single]`, which now closes the goal). stepC_barMapψ_covers_aug no longer needs barMapψ; its remaining trace is Mathlib-only (Rep.barResolution, HomologicalComplex.single/comp, Function.Injective, IntertwiningMap.comp/id, LinearMap.ofClass), so its declared marker stays as a non-budgeted upstream/convention seam",
+   "evidence": "python3 scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc stepC_barMapψ_covers_aug barCoinvψ_eq_coinvChangeMap — before: both FAIL with CFT.ProfiniteCohomology.barMapψ in the minimised set; after the tag: barCoinvψ_eq_coinvChangeMap OK, stepC_barMapψ_covers_aug FAIL with no CFT.* constant"
+  }
+ ],
+ "reason": "Transparent wrapper — the `HomologicalComplex.Hom` literal with components `barFreeMapψ ψ i` (plus the `comm'` proof), the same shape as `barMapφ` (tagged, this task) and built on `barFreeMapψ` (tagged, port-profinitecohomology-l02-3).",
+ "task": "port-slab-02-fix-1",
+ "date": "2026-09-30"
+}

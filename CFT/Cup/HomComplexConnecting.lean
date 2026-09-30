@@ -363,21 +363,12 @@ theorem tateCohomologyIsoLinearYonedaHomology_homologyδ_Hom
   have hnat := HomologicalComplex.HomologySequence.δ_naturality
     (bridgeShortComplexHom S) (TateCohomology.map_tateComplexFunctor_shortExact hS)
     (map_homComplexFunctor_shortExact hS) n (n + 1) rfl
-  -- `tateδ` and `homologyδ_Hom` are exactly these two snake boundaries
-  have htate : TateCohomology.δ hS n =
-      (TateCohomology.map_tateComplexFunctor_shortExact hS).δ n (n + 1) rfl := rfl
-  have hhom : homologyδ_Hom hS n =
-      (map_homComplexFunctor_shortExact hS).δ n (n + 1) rfl := rfl
-  -- the induced `homologyMap`s of the bridge components are the bridge `.hom`
+  -- `TateCohomology.δ` and `homologyδ_Hom` are `abbrev`s for exactly these two snake boundaries,
+  -- and the bridge `.hom`s are `eqToHom (tateCohomology_def _ _) ≫ homologyMap _`.  The two
+  -- `eqToHom`s are identities only through Mathlib's plain `def tateCohomologyFunctor` (it has no
+  -- `_obj` lemma; `eqToHom_refl` cannot fire at reducible transparency): this closing step is the
+  -- `upstream` seam annotated for this theorem in dashboard/annotations.json.
   rw [tateCohomologyIsoLinearYonedaHomology_hom, tateCohomologyIsoLinearYonedaHomology_hom]
-  have hEq₁ : eqToHom (CFT.Foundations.tateCohomology_def S.X₁ (n + 1)) =
-      𝟙 ((tateComplex S.X₁).homology (n + 1)) := rfl
-  have hEq₃ : eqToHom (CFT.Foundations.tateCohomology_def S.X₃ n) =
-      𝟙 ((tateComplex S.X₃).homology n) := rfl
-  rw [hEq₁, hEq₃]
-  -- `erw` kept: plain `rw` does not find the pattern (dashboard/tools/sweep_erw.py, 2026-09-30).
-  erw [Category.id_comp, Category.id_comp]
-  rw [htate, hhom]
   exact hnat.symm
 
 /-- **Bridge-compatibility of `tateδ` with the `Hom`-complex connecting map

@@ -115,7 +115,7 @@
   "needs": [
    "tateCohomologyFunctor"
   ],
-  "note": "After tagging `homComplexFunctor`, `tateToHomComplexNatTrans` and `bridgeShortComplexHom` (this task), the only remaining unfolding is Mathlib's `tateCohomologyFunctor` (its `obj` must reduce to `tateCohomology`), the upstream design point PORT_STANDARD.md §2 lists (`tateCohomologyFunctor`×15).",
+  "note": "After tagging `homComplexFunctor`, `tateToHomComplexNatTrans` and `bridgeShortComplexHom` (this task), the only remaining unfolding is Mathlib's `tateCohomologyFunctor` (its `obj` must reduce to `tateCohomology`), the upstream design point PORT_STANDARD.md §2 lists (`tateCohomologyFunctor`×15). [2026-10-01 revision: the `have … := rfl` restatements of `TateCohomology.δ`/`homologyδ_Hom` (both `abbrev`s) and of the two `eqToHom (tateCohomology_def _ _) = 𝟙 _` were removed together with the `erw [Category.id_comp ×2]`; the proof is `rw [tateCohomologyIsoLinearYonedaHomology_hom ×2]` then `exact hnat.symm`, whose closing check is exactly this upstream unfolding (`eqToHom_refl` cannot fire: no `tateCohomologyFunctor_obj` lemma upstream). seamcheck .lake/seams7.json: needs_ours [], captured.]",
   "task": "port-cup-l09-1",
   "date": "2026-09-30"
  },

@@ -318,11 +318,22 @@ noncomputable def mixedDomainIso [NeZero q] :
     (completeStandardComplex k H).X (-(q : ℤ)) ≅ Rep.ofMulAction k H (Fin q → H) :=
   termIso k H (-(q : ℤ)) ≪≫ eqToIso (by rw [termEntries_neg q])
 
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, the iso
+-- composite `termIso ≪≫ eqToIso _` (the same shape as `mixedDomainIso` above; task port-cup-l09-1,
+-- verdict: dashboard/definitions/CFT.Cup.mixedNegIso.json).
 /-- Codomain factor `X_{-p-q} ≅ k[H^{p+q}]` for `q ≥ 1`. -/
+@[implicit_reducible]
 noncomputable def mixedNegIso [NeZero q] :
     (completeStandardComplex k H).X (-(p : ℤ) - (q : ℤ))
       ≅ Rep.ofMulAction k H (Fin (p + q) → H) :=
   termIso k H (-(p : ℤ) - (q : ℤ)) ≪≫ eqToIso (by rw [termEntries_neg_add p q])
+
+/-- `.inv` of `mixedNegIso`: the module reindex `eqToHom` followed by `termIso.inv` — the API
+lemma consumers rewrite with instead of unfolding `mixedNegIso` (port-cup-l09-1). -/
+lemma mixedNegIso_inv [NeZero q] :
+    (mixedNegIso k H p q).inv
+      = eqToHom (by rw [termEntries_neg_add p q]) ≫ (termIso k H (-(p : ℤ) - (q : ℤ))).inv := by
+  rw [mixedNegIso, Iso.trans_inv, eqToIso.inv]
 
 -- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, literally
 -- `termIso k H (p : ℤ)` renamed (task port-cup-l06-1; verdict:

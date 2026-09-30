@@ -75,7 +75,7 @@ notes: |
     removing its only `ours` seam). No declared `ours` seam remains in the six modules.
   - erw: sweep_erw.py demoted 4 (CornerBridgeRHS1 1, NegNeg 3); 7 kept where plain `rw` fails (NegNeg 191-ish
     `reindexDiag_phiNegPos_comp_oneTensorSeam…`, `hten`/`Fstrip` strips, inner `eqToHom_termIso_inv_single'`;
-    ChainPlusMinusBoundary 2; HomComplexConnecting `Category.id_comp` x2).
+    ChainPlusMinusBoundary 2; HomComplexConnecting `Category.id_comp` x2 — removed in session 2).
   - Long proofs: MixedCancelMinusPlus split 154 -> 26 + per-τ core 50 (3 helpers extracted);
     HomComplexConnecting delta_left/right 123/129 -> 75/83 (`homComplexδ_rep`, `d_comp_iCycles_hom`, local
     copies replaced by the file's private lemmas); NegNeg `diagonalφ_neg_seam_matching` 258 -> 190 (3 helpers
@@ -86,6 +86,26 @@ notes: |
     mentions `mixedNegIso`, `seamNorm` via a `have hseam : seamNorm … = ∑ d : Fin (termEntries (-1)) … := rfl`
     ladder, which spells `Fin 1` as `Fin (termEntries (-1))`), `iCycles_cyclesCup`, the two δ-Leibniz
     descents. A later sweep may want to look at these.
+
+  Session 2 (2026-10-01, reviewer round 1: C4 + C5).
+  - Merged `port/cft` (clean).
+  - `diagonalφ_neg_seam_matching`: the `have hseam : seamNorm … := rfl` ladder replaced by the new API
+    lemma `seamNorm_eq_sum` (CFT/Cup/DiagonalDifferentialSeam.lean) + `Equiv.funUnique (Fin 1) H` +
+    `uniqueElim_const`; `rw [mixedNegIso, Iso.trans_inv, …, eqToIso.inv]` replaced by the new API lemma
+    `mixedNegIso_inv` (CFT/Cup/DiagonalBasis.lean); `mixedNegIso` also tagged `@[implicit_reducible]`
+    (iso composite `termIso ≪≫ eqToIso _`, same shape as the tagged `mixedDomainIso`) — the API lemma alone
+    left it in the checker's partial set, the tag removed it. Verdicts: dashboard/definitions/CFT.Cup.seamNorm.json
+    (api-lemma), CFT.Cup.mixedNegIso.json (tagged). The theorem is still NOT-CAPTURED (maxRecDepth in the
+    default re-check); its partial set now names only `Rep.ofMulActionDualIso` (existing api-lemma verdict).
+  - The five terminal `exact rfl` (and three `Fin.ext rfl`) closed by `simp`; the three identical co-face
+    tuple blocks folded into the private lemma `insertNth_reindex_apply_eq` (one call each, e'_2's two
+    factors via `<;>`). 190 -> 177 lines. Rule-7 construction follow-up filed: tasks/port-cup-l09-1-1.yaml
+    (explicit-arity negative-degree frame instead of `termEntries`-indexed tuples; cited in the comment).
+  - `tateCohomologyIsoLinearYonedaHomology_homologyδ_Hom`: the four `have … := rfl` restatements and
+    `erw [Category.id_comp ×2]` removed; `TateCohomology.δ`/`homologyδ_Hom` are `abbrev`s, so after
+    `rw [tateCohomologyIsoLinearYonedaHomology_hom ×2]` the goal is `hnat.symm` up to Mathlib's
+    `tateCohomologyFunctor` (no `_obj` lemma upstream, so `eqToHom_refl` cannot fire) — that step is the
+    existing upstream annotation, note updated; seamcheck: captured, needs_ours [].
 
   Lessons:
   - Next time, check seamcheck's runtime on the heaviest module early: the checker's leave-one-out minimiser
@@ -98,5 +118,9 @@ notes: |
   - Next time, when two proofs in a module rebuild the same snake-lemma connecting representative by hand,
     extract it as an existential lemma (`∃ y w hy hwf hw0, δ … = π (cyclesMk w …)`), and `obtain` it; this
     took 50 lines out of each δ-Leibniz proof here.
+  - Next time, before keeping a BUMP-era `exact rfl` on `Fin.val` bounds, try plain `simp` first: all eight
+    such closers in DiagonalNegNeg went through `simp` on rc3 (the BUMP comment was stale).
+  - Next time, for a seam theorem seamcheck cannot capture (DEFAULT-FAIL/maxRecDepth), still read its
+    partial `needs_ours`: it named `mixedNegIso`, an untagged twin of an already-tagged wrapper.
   - Next time, tag a Functor built from Mathlib composites (`homComplexFunctor`) before touching consumers:
     one `@[implicit_reducible]` removed the `obj`/`map` type seams in five theorems at once.

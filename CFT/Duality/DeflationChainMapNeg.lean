@@ -125,6 +125,7 @@ assembly child can plug it in directly); it is defeq to `(inhomogeneousChains _)
 via `(tateComplex M).X (Int.negSucc n) = (inhomogeneousChains M).X n`
 (cf. `tateComplex.evalNeg`), and `-(↑n+1) = Int.negSucc n`. -/
 -- blueprint.tex profinite-cohom:deflation — negative-degree deflation term maps
+@[implicit_reducible]
 noncomputable def deflNegTermMap [Finite (G ⧸ V)] [Finite (G ⧸ U)]
     (hVU : V ≤ U) (n : ℕ) :
     (tateComplex (Rep.quotientToInvariants (homRep A C) V)).X (-(n + 1 : ℤ)) ⟶

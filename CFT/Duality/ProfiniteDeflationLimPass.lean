@@ -125,6 +125,7 @@ restriction of the finite-layer Tate functoriality
 deflation natural transformation `tateProfiniteDiagramNatTrans`, restricted to
 `p`-primary components. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (layer `p`-primary map, deflation regime)
+@[implicit_reducible]
 noncomputable def deflationLayerPPrimaryMap (U : OpenNormalSubgroup G) (i : ℤ) :
     AddCommGroup.primaryComponent
         ((_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G))) p →+
@@ -253,6 +254,7 @@ theorem tateProfiniteπ_mem_primaryComponent (hp : p.Prime) (i : ℤ) (hi : i �
 every open normal `U`, this bundles the layer projection with its `p`-primary
 membership. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (layer target `p`-primary element, `i ≤ 0`)
+@[implicit_reducible]
 noncomputable def surjTargetLayer (hp : p.Prime) (i : ℤ) (hi : i ≤ 0)
     (y : abelianProfinitePSylow p ↥(tateProfinite B i)) (U : OpenNormalSubgroup G) :
     AddCommGroup.primaryComponent

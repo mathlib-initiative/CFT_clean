@@ -108,6 +108,7 @@ passing the coefficient factor as a *representation morphism* `ψ` and extractin
 is likewise elaborated at abstract `k`, so the strict `isDefEq` check never sees
 the `k = ℤ` `Rep.hV2` vs `AddCommGroup.toIntModule` mismatch.  Taking `ι` a
 singleton recovers `sectionTransferCochain`. -/
+@[implicit_reducible]
 noncomputable def sumTransferCochain {k H' G' : Type u} [CommRing k]
     [Group H'] [Group G'] {A' : Rep k H'} {B' : Rep k G'} (f : H' →* G')
     -- [Finite refactor, p15-finite-refactor-10] `ι` is a generic finite *index* type

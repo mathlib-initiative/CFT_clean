@@ -73,18 +73,6 @@ theorem coeffTopology_continuous_deflCoeffNeg :
     coeffTopology_compactSpace A C hlc U
   have : T2Space (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)) :=
     coeffTopology_t2Space A C hlc V
-  let : Module ℤ (↑(Rep.quotientToInvariants (homRep A C) (V : Subgroup G))) :=
-    (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).hV2
-  let : Module ℤ (↑(Rep.quotientToInvariants (homRep A C) (U : Subgroup G))) :=
-    (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)).hV2
-  let : Module ℤ (↑((Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).quotientToInvariants
-      (quotOfQuot (V : Subgroup G) (U : Subgroup G)))) :=
-    ((Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).quotientToInvariants
-      (quotOfQuot (V : Subgroup G) (U : Subgroup G))).hV2
-  let : Module ℤ (↑((Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).quotientToCoinvariants
-      (quotOfQuot (V : Subgroup G) (U : Subgroup G)))) :=
-    ((Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).quotientToCoinvariants
-      (quotOfQuot (V : Subgroup G) (U : Subgroup G))).hV2
   -- The inclusion `ι : C^U → C^V`, `a ↦ ρ(1) a = a` (σ = 1, available since `V ≤ U`);
   -- continuous by `continuous_sigmaMap`.
   have hισ : ∀ v : G, v ∈ V.toOpenSubgroup →
@@ -123,61 +111,7 @@ theorem coeffTopology_continuous_deflCoeffNeg :
     apply Subtype.ext
     -- underlying vectors: `ι (f x) = f x`, and `f x = normEndo x` on underlying vectors.
     rw [Function.comp_apply, hιcoe]
-    -- The following mirrors `deflCoeffNeg_norm_mapsTo_ker`'s `hT`/`hunf` unfolding.
-    have hT : ∀ (z : ((Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).quotientToInvariants
-          (quotOfQuot (V : Subgroup G) (U : Subgroup G))).V),
-        (((deflCoeffThird A C hVU).hom.toLinearMap z :
-            (Rep.res (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G)
-                hVU).toMonoidHom
-              (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))).V) : homRep A C)
-          = ((z.1 : (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).V) : homRep A C) := by
-      have hEqid : ∀ {W : Rep ℤ ((G ⧸ (V : Subgroup G)) ⧸
-            quotOfQuot (V : Subgroup G) (U : Subgroup G))}
-          (h : (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).quotientToInvariants
-              (quotOfQuot (V : Subgroup G) (U : Subgroup G)) = W)
-          (z' : ((Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).quotientToInvariants
-              (quotOfQuot (V : Subgroup G) (U : Subgroup G))).V),
-          HEq ((Hom.hom (eqToHom h)) z') z' := by
-        rintro W rfl z'; rfl
-      intro z
-      rw [deflCoeffThird, Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
-        resMap_hom_toLinearMap]
-      simp only [infTransCoeffIso, Rep.mkIso_hom_hom_toLinearMap,
-        Representation.IntertwiningMap.coe_toLinearMap]
-      exact congrArg (fun w => ((infTransCoeffLinearEquiv (homRep A C)
-          (V : Subgroup G) (U : Subgroup G) hVU w :
-          (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)).V) : homRep A C))
-              (eq_of_heq (hEqid _ z))
-    have hE : ∀ {φ : (G ⧸ (V : Subgroup G)) →* G ⧸ (U : Subgroup G)}
-        (hh : (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G)
-            hVU).toMonoidHom.comp
-            (QuotientGroup.mk' (quotOfQuot (V : Subgroup G) (U : Subgroup G))) = φ)
-        (z : (Rep.res
-            ((QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G)
-                hVU).toMonoidHom.comp
-            (QuotientGroup.mk' (quotOfQuot (V : Subgroup G) (U : Subgroup G))))
-            (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))).V),
-        ((((eqToHom (congrArg
-              (fun m => (Rep.resFunctor m).obj
-                  (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)))
-              hh)).hom.toLinearMap z :
-            (Rep.res φ (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))).V)) : homRep A C)
-          = ((z : (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)).V) : homRep A C) := by
-      rintro φ rfl z; rfl
-    rw [show ((deflCoeffNeg A C hVU).hom x :
-          (Rep.res (deflProj hVU) (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))).V)
-        = (deflCoeffNeg A C hVU).hom.toLinearMap x from rfl, deflCoeffNeg]
-    rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
-      hE (infTransEquiv_comp_mk'_eq_deflProj hVU)]
-    erw [Rep.hom_comp_toLinearMap]
-    rw [LinearMap.comp_apply]
-    erw [resMap_hom_toLinearMap]
-    rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, hT]
-    rw [show ((Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).toCoinvariantsMkQ
-          (quotOfQuot (V : Subgroup G) (U : Subgroup G))).hom.toLinearMap x
-        = Coinvariants.mk _ x from rfl, coeffNorm_hom_apply_mk]
-    -- [Finite migration] under `Fintype.ofFinite` the two `Fintype` instances coincide,
-    -- so the former `congrArg _ (Subsingleton.elim _ _)` step is now definitionally closed.
+    exact deflCoeffNeg_hom_coe A C hVU x
   rw [hcompose]
   -- [Finite migration] pin the coset Fintype to `ofFinite` BEFORE stating `hsum`, so the
   -- RHS sum in `hsum`'s type and `normEndo_apply`'s sum share one instance (Fintype is

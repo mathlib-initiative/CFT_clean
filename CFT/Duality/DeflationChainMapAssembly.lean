@@ -79,6 +79,60 @@ section Seam
 variable (A C : Rep ℤ G) {V U : Subgroup G} [V.Normal] [U.Normal]
   [Finite (G ⧸ V)] [Finite (G ⧸ U)] (hVU : V ≤ U)
 
+include hVU in
+/-- **Coset decomposition** `(G/U) × (U/V) → G/V`, `(t, s) ↦ [out t · out s]`, is a bijection
+(for `V ≤ U` normal of finite index): injectivity projects to `G/U` and then compares the
+`U/V`-coordinates, surjectivity is the cardinality count `#(G/V) = #(G/U) · #(U/V)`. -/
+-- blueprint.tex profinite-cohom:deflation (iii) — coset decomposition `G/V ≅ (G/U) × (U/V)`
+theorem quotient_prod_quotOfQuot_bijective :
+    Function.Bijective (fun p : (G ⧸ U) × quotOfQuot V U =>
+      (QuotientGroup.mk (Quotient.out p.1 * Quotient.out (p.2 : G ⧸ V)) : G ⧸ V)) := by
+  rw [Fintype.bijective_iff_injective_and_card]
+  refine ⟨?_, ?_⟩
+  · -- `out (s : G/V) ∈ U` because `(s : G/V) ∈ Q` and `Q.comap (mk' V) = U`.
+    have hmemU : ∀ s : quotOfQuot V U, Quotient.out (s : G ⧸ V) ∈ U := by
+      intro s
+      have h1 : Quotient.out (s : G ⧸ V)
+          ∈ (quotOfQuot V U).comap (QuotientGroup.mk' V) := by
+        rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, QuotientGroup.out_eq']; exact s.2
+      rwa [comap_quotOfQuot V U hVU] at h1
+    rintro ⟨t, s⟩ ⟨t', s'⟩ heq
+    dsimp only at heq
+    have hsU := hmemU s
+    have hs'U := hmemU s'
+    -- Project to `G/U` to conclude `t = t'`.
+    have ht : t = t' := by
+      have hmap := congrArg (QuotientGroup.map V U (MonoidHom.id G) hVU) heq
+      -- [BUMP A.1] `hVU : V ≤ U` vs `V ≤ U.comap (MonoidHom.id G)`: instantiate explicitly.
+      rw [QuotientGroup.map_mk V U (MonoidHom.id G) hVU
+          (Quotient.out t * Quotient.out (s : G ⧸ V)),
+        QuotientGroup.map_mk V U (MonoidHom.id G) hVU
+          (Quotient.out t' * Quotient.out (s' : G ⧸ V))] at hmap
+      simp only [MonoidHom.id_apply] at hmap
+      rwa [QuotientGroup.mk_mul_of_mem _ hsU, QuotientGroup.mk_mul_of_mem _ hs'U,
+        QuotientGroup.out_eq', QuotientGroup.out_eq'] at hmap
+    subst ht
+    -- Now conclude `s = s'`.
+    have hV : (Quotient.out (s : G ⧸ V))⁻¹ * Quotient.out (s' : G ⧸ V) ∈ V := by
+      have hh := QuotientGroup.eq.mp heq
+      have hsimp : (Quotient.out t * Quotient.out (s : G ⧸ V))⁻¹ *
+          (Quotient.out t * Quotient.out (s' : G ⧸ V))
+          = (Quotient.out (s : G ⧸ V))⁻¹ * Quotient.out (s' : G ⧸ V) := by group
+      rwa [hsimp] at hh
+    have hs : s = s' := by
+      apply Subtype.ext
+      rw [← QuotientGroup.out_eq' (s : G ⧸ V), ← QuotientGroup.out_eq' (s' : G ⧸ V),
+        QuotientGroup.eq]
+      exact hV
+    subst hs
+    rfl
+  · rw [Fintype.card_prod, ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card,
+      ← Nat.card_eq_fintype_card, Subgroup.card_eq_card_quotient_mul_card_subgroup
+        (quotOfQuot V U)]
+    congr 1
+    exact (Nat.card_congr
+      (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toEquiv).symm
+
 /-- **Coefficient-level norm-tower (transfer factorisation) kernel-preservation.**
 For `y : (coeffM V).V` with vanishing `G/V`-norm `N_{G/V} y = 0`, the `G/U`-norm
 of the folded deflation coefficient morphism `deflCoeffNeg` (the layer transfer
@@ -96,62 +150,6 @@ theorem deflCoeffNeg_norm_mapsTo_ker (y : (Rep.quotientToInvariants (homRep A C)
       (Rep.quotientToInvariants (homRep A C) V).hV2
   let : Module ℤ (↑(Rep.quotientToInvariants (homRep A C) U)) :=
       (Rep.quotientToInvariants (homRep A C) U).hV2
-  let : Module ℤ
-      (↑((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U))) :=
-    ((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U)).hV2
-  let : Module ℤ
-      (↑((Rep.quotientToInvariants (homRep A C) V).quotientToCoinvariants (quotOfQuot V U))) :=
-    ((Rep.quotientToInvariants (homRep A C) V).quotientToCoinvariants (quotOfQuot V U)).hV2
-  -- `deflCoeffThird` is the identity on underlying `M`-vectors (third-iso transport).
-  have hT : ∀
-      (z : ((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U)).V),
-      (((deflCoeffThird A C hVU).hom.toLinearMap z :
-          (Rep.res (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom
-              (Rep.quotientToInvariants (homRep A C) U)).V) : homRep A C)
-        = ((z.1 : (Rep.quotientToInvariants (homRep A C) V).V) : homRep A C) := by
-    have hEqid : ∀ {W : Rep ℤ ((G ⧸ V) ⧸ quotOfQuot V U)}
-        (h : (Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U) = W)
-        (z' : ((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U)).V),
-        HEq ((Hom.hom (eqToHom h)) z') z' := by
-      rintro W rfl z'; rfl
-    intro z
-    rw [deflCoeffThird, Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
-      resMap_hom_toLinearMap]
-    simp only [infTransCoeffIso, Rep.mkIso_hom_hom_toLinearMap,
-      Representation.IntertwiningMap.coe_toLinearMap]
-    exact congrArg (fun w => ((infTransCoeffLinearEquiv (homRep A C) V U hVU w :
-        (Rep.quotientToInvariants (homRep A C) U).V) : homRep A C)) (eq_of_heq (hEqid _ z))
-  -- unfolding: `deflCoeffNeg y` is `N_{U/V} y = normEndo` on underlying `M`-vectors.
-  have hunf : (((deflCoeffNeg A C hVU).hom y :
-        (Rep.res (deflProj hVU) (Rep.quotientToInvariants (homRep A C) U)).V) : homRep A C)
-      = ((normEndo (Rep.quotientToInvariants (homRep A C) V) (quotOfQuot V U) y :
-          (Rep.quotientToInvariants (homRep A C) V).V) : homRep A C) := by
-    -- kill the outer `eqToHom` relabel (it is the identity on underlying `M`-vectors)
-    have hE : ∀ {φ : (G ⧸ V) →* G ⧸ U}
-        (hh : (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom.comp
-            (QuotientGroup.mk' (quotOfQuot V U)) = φ)
-        (z : (Rep.res ((QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom.comp
-            (QuotientGroup.mk' (quotOfQuot V U))) (Rep.quotientToInvariants (homRep A C) U)).V),
-        ((((eqToHom (congrArg
-              (fun m => (Rep.resFunctor m).obj (Rep.quotientToInvariants (homRep A C) U))
-                  hh)).hom.toLinearMap z :
-            (Rep.res φ (Rep.quotientToInvariants (homRep A C) U)).V)) : homRep A C)
-          = ((z : (Rep.quotientToInvariants (homRep A C) U).V) : homRep A C) := by
-      rintro φ rfl z; rfl
-    rw [show ((deflCoeffNeg A C hVU).hom y :
-          (Rep.res (deflProj hVU) (Rep.quotientToInvariants (homRep A C) U)).V)
-        = (deflCoeffNeg A C hVU).hom.toLinearMap y from rfl, deflCoeffNeg]
-    rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
-      hE (infTransEquiv_comp_mk'_eq_deflProj hVU)]
-    erw [Rep.hom_comp_toLinearMap]
-    rw [LinearMap.comp_apply]
-    erw [resMap_hom_toLinearMap]
-    rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, hT]
-    rw [show ((Rep.quotientToInvariants (homRep A C) V).toCoinvariantsMkQ
-        (quotOfQuot V U)).hom.toLinearMap y
-        = Coinvariants.mk _ y from rfl, coeffNorm_hom_apply_mk]
-    -- [Finite migration] under `Fintype.ofFinite` the two `Fintype` instances coincide,
-    -- so the former `congrArg _ (Subsingleton.elim _ _)` step is now definitionally closed.
   -- Expansion of the finite-layer norm `N_{G/S}` as a sum over the deck group `G/S`
   -- on underlying `M`-vectors (`fixedRep_ρ_mk_coe`, cf. `layerNorm_coe_sum`).
   have hexpand : ∀ (w : (Rep.quotientToInvariants (homRep A C) U).V),
@@ -226,54 +224,7 @@ theorem deflCoeffNeg_norm_mapsTo_ker (y : (Rep.quotientToInvariants (homRep A C)
     -- The coset-decomposition bijection `(G/U) × Q → G/V`.
     set φ : (G ⧸ U) × quotOfQuot V U → G ⧸ V :=
       fun p => QuotientGroup.mk (Quotient.out p.1 * Quotient.out (p.2 : G ⧸ V)) with hφdef
-    have hφbij : Function.Bijective φ := by
-      rw [Fintype.bijective_iff_injective_and_card]
-      refine ⟨?_, ?_⟩
-      · rintro ⟨t, s⟩ ⟨t', s'⟩ heq
-        simp only [hφdef] at heq
-        -- `out (s : G/V) ∈ U` because `(s : G/V) ∈ Q` and `Q.comap (mk' V) = U`.
-        have hsU : Quotient.out (s : G ⧸ V) ∈ U := by
-          have h1 : Quotient.out (s : G ⧸ V)
-              ∈ (quotOfQuot V U).comap (QuotientGroup.mk' V) := by
-            rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, QuotientGroup.out_eq']; exact s.2
-          rwa [comap_quotOfQuot V U hVU] at h1
-        have hs'U : Quotient.out (s' : G ⧸ V) ∈ U := by
-          have h1 : Quotient.out (s' : G ⧸ V)
-              ∈ (quotOfQuot V U).comap (QuotientGroup.mk' V) := by
-            rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, QuotientGroup.out_eq']; exact s'.2
-          rwa [comap_quotOfQuot V U hVU] at h1
-        -- Project to `G/U` to conclude `t = t'`.
-        have ht : t = t' := by
-          have hmap := congrArg (QuotientGroup.map V U (MonoidHom.id G) hVU) heq
-          -- [BUMP A.1] `hVU : V ≤ U` vs `V ≤ U.comap (MonoidHom.id G)`: instantiate explicitly.
-          rw [QuotientGroup.map_mk V U (MonoidHom.id G) hVU
-              (Quotient.out t * Quotient.out (s : G ⧸ V)),
-            QuotientGroup.map_mk V U (MonoidHom.id G) hVU
-              (Quotient.out t' * Quotient.out (s' : G ⧸ V))] at hmap
-          simp only [MonoidHom.id_apply] at hmap
-          rwa [QuotientGroup.mk_mul_of_mem _ hsU, QuotientGroup.mk_mul_of_mem _ hs'U,
-            QuotientGroup.out_eq', QuotientGroup.out_eq'] at hmap
-        subst ht
-        -- Now conclude `s = s'`.
-        have hV : (Quotient.out (s : G ⧸ V))⁻¹ * Quotient.out (s' : G ⧸ V) ∈ V := by
-          have hh := QuotientGroup.eq.mp heq
-          have hsimp : (Quotient.out t * Quotient.out (s : G ⧸ V))⁻¹ *
-              (Quotient.out t * Quotient.out (s' : G ⧸ V))
-              = (Quotient.out (s : G ⧸ V))⁻¹ * Quotient.out (s' : G ⧸ V) := by group
-          rwa [hsimp] at hh
-        have hs : s = s' := by
-          apply Subtype.ext
-          rw [← QuotientGroup.out_eq' (s : G ⧸ V), ← QuotientGroup.out_eq' (s' : G ⧸ V),
-            QuotientGroup.eq]
-          exact hV
-        subst hs
-        rfl
-      · rw [Fintype.card_prod, ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card,
-          ← Nat.card_eq_fintype_card, Subgroup.card_eq_card_quotient_mul_card_subgroup
-            (quotOfQuot V U)]
-        congr 1
-        exact (Nat.card_congr
-          (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toEquiv).symm
+    have hφbij : Function.Bijective φ := quotient_prod_quotOfQuot_bijective hVU
     -- Reindex the `G/V`-sum through `φ` and match term by term.
     rw [hLHS, hRHS,
       ← Fintype.sum_bijective φ hφbij
@@ -287,7 +238,7 @@ theorem deflCoeffNeg_norm_mapsTo_ker (y : (Rep.quotientToInvariants (homRep A C)
   -- apply the norm-tower `hcomb`, and conclude with `hy` (`N_{G/V} y = 0`).
   apply Subtype.ext
   rw [ZeroMemClass.coe_zero, Rep.norm_apply, hexpand]
-  simp only [hunf]
+  simp only [deflCoeffNeg_hom_coe A C hVU y]
   rw [hcomb, ← Rep.norm_apply]
   have hy' := congrArg (fun z => ((z : (Rep.quotientToInvariants (homRep A C) V).V) : homRep A C))
       hy

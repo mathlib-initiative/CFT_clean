@@ -320,33 +320,11 @@ theorem tateProfiniteMapPSylow_injective (hp : p.Prime) (hA : IsDiscrete A)
     set πx : ↥((_root_.tateCohomologyFunctor i).obj
         (Rep.quotientToInvariants A (U : Subgroup G))) :=
       (tateProfiniteπ A i hi U).hom (x : ↥(tateProfinite A i)) with hπxdef
-    -- `πx` lies in the *layer* `p`-Sylow (additivity of `π_U`), hence — the finite
-    -- layer being `#(G/U)`-torsion (`card_smul_tateCohomology`, no finiteness of
-    -- `A` needed) — in its `p`-primary component.  Mirrors the finiteness-free
-    -- `tateProfiniteπ_mem_primaryComponent` (the `B`-side analogue).
-    have hmemS : πx ∈ abelianProfinitePSylow p
-        ((_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G))) :=
-      map_mem_abelianProfinitePSylow (tateProfiniteπ A i hi U).hom.toAddMonoidHom p x.2
+    -- `πx` lies in the layer `p`-primary component (the finite layer is torsion):
+    -- `tateProfiniteπ_mem_primaryComponent`, which holds for any coefficient rep.
     have hmemP : πx ∈ AddCommGroup.primaryComponent
-        ((_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G))) p := by
-      set n := Nat.card (G ⧸ (U : Subgroup G)) with hn
-      set k := n.factorization p with hk
-      set m := ordCompl[p] n with hm
-      have hn0 : n ≠ 0 := Nat.card_ne_zero.mpr ⟨inferInstance, inferInstance⟩
-      have hmpos : 0 < m := Nat.ordCompl_pos p hn0
-      have hpm : ¬ p ∣ m := Nat.not_dvd_ordCompl hp hn0
-      have hmk : m * p ^ k = n := by
-        rw [hm, hk, mul_comm]; exact Nat.ordProj_mul_ordCompl_eq_self n p
-      have hann : ∀ h : (_root_.tateCohomologyFunctor i).obj
-          (Rep.quotientToInvariants A (U : Subgroup G)),
-          (m * p ^ k) • h = 0 := by
-        intro h
-        have hc := CFT.Foundations.card_smul_tateCohomology
-            (Rep.quotientToInvariants A (U : Subgroup G)) i h
-        rwa [← Nat.card_eq_fintype_card, ← hn, ← hmk] at hc
-      have hpk : p ^ k • πx = 0 := pow_smul_mem_eq_zero hmpos hpm hann hmemS
-      rw [AddCommGroup.mem_primaryComponent]
-      exact ⟨k, hpk⟩
+        ((_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G))) p :=
+      tateProfiniteπ_mem_primaryComponent A p hp i hi x U
     -- The layer map kills `πx`: the projection-compatibility square applied to `x`,
     -- using `hx0` to vanish the target-side projection.
     have hlayer0 : ((_root_.tateCohomologyFunctor i).map
@@ -430,6 +408,38 @@ theorem exists_nsmul_primaryComponent {X : Type*} [AddCommGroup X] {p m : ℕ}
     _ = w := by rw [hpk', smul_zero, sub_zero]
 
 omit [TotallyDisconnectedSpace G] in
+/-- **Limit points from compatible layer families** (`i ≤ 0`).  A family of layer classes
+`w U ∈ Ĥⁱ(G/U, A^U)` compatible along the deflation transitions is the family of layer
+projections of a point of the deflation limit `Ĥⁱ(G, A)` (`Types.isLimitEquivSections` through
+the forgetful functor, transported along `tateProfinite_of_nonpos`). -/
+-- blueprint.tex profinite-cohom:tate-profinite (deflation limit, i ≤ 0)
+theorem exists_tateProfinite_of_compatible (i : ℤ) (hi : i ≤ 0)
+    (w : ∀ U : OpenNormalSubgroup G,
+      (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G)))
+    (hw : ∀ (V U : OpenNormalSubgroup G) (hVU : (V : Subgroup G) ≤ (U : Subgroup G)),
+      (tateProfiniteTransition A hVU i hi).hom (w V) = w U) :
+    ∃ x : ↥(tateProfinite A i), ∀ U : OpenNormalSubgroup G,
+      (tateProfiniteπ A i hi U).hom x = w U := by
+  let e := Types.isLimitEquivSections
+    (isLimitOfPreserves (forget (ModuleCat.{0} ℤ)) (limit.isLimit (tateProfiniteDiagram A i hi)))
+  have hsec : w ∈ (tateProfiniteDiagram A i hi ⋙ forget (ModuleCat.{0} ℤ)).sections :=
+    fun {V U} φ => hw V U (fun _ hxx => (leOfHom φ) hxx)
+  let eqE : ↥(tateProfinite A i) ≃+ ↥(limit (tateProfiniteDiagram A i hi)) :=
+    (eqToIso (tateProfinite_of_nonpos A i hi)).toLinearEquiv.toAddEquiv
+  refine ⟨eqE.symm (e.symm ⟨w, hsec⟩), fun U => ?_⟩
+  have hc : (eqToHom (tateProfinite_of_nonpos A i hi)).hom (eqE.symm (e.symm ⟨w, hsec⟩))
+      = e.symm ⟨w, hsec⟩ := eqE.apply_symm_apply _
+  -- BUMP (A.1, translation 3): state the pointwise composite directly; `rw [tateProfiniteπ,
+  -- ModuleCat.hom_comp, LinearMap.comp_apply]` does not match across the
+  -- `tateProfinite A i` / `limit D` seam (same shape as `ProfiniteCohomology.Tate:861`).
+  change (limit.π (tateProfiniteDiagram A i hi) U)
+    ((eqToHom (tateProfinite_of_nonpos A i hi)) (eqE.symm (e.symm ⟨w, hsec⟩))) = w U
+  rw [hc]
+  exact Types.isLimitEquivSections_symm_apply
+    (isLimitOfPreserves (forget (ModuleCat.{0} ℤ)) (limit.isLimit (tateProfiniteDiagram A i hi)))
+    ⟨w, hsec⟩ U
+
+omit [TotallyDisconnectedSpace G] in
 /-- **A limit point all of whose layer projections are `p`-primary lies in the
 profinite `p`-Sylow** (`i ≤ 0`), with *no* finiteness hypothesis on `A`.  For `m`
 coprime to `p`, each layer projection — being `p`-primary — has a **unique** `m`-th
@@ -448,104 +458,49 @@ theorem mem_abelianProfinitePSylow_of_forall_layer_primaryComponent
         AddCommGroup.primaryComponent
           ((_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G))) p) :
     x ∈ abelianProfinitePSylow p ↥(tateProfinite A i) := by
-  classical
   rw [mem_abelianProfinitePSylow]
   intro m hm hpm
-  let objf : OpenNormalSubgroup G → Type := fun U =>
-    { z : AddCommGroup.primaryComponent
-        ((_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G))) p //
-      m • (z : (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G)))
-        = (tateProfiniteπ A i hi U).hom x }
-  let Fib : OpenNormalSubgroup G ⥤ Type := {
-    obj := objf
-    map := fun {V U} φ => TypeCat.ofHom (fun (z : objf V) =>
-      (⟨primaryComponentMap
-          (tateProfiniteTransition A (fun _ hxx => (leOfHom φ) hxx) i hi).hom.toAddMonoidHom p
-          z.1, by
-        set hVU : (V : Subgroup G) ≤ (U : Subgroup G) := fun _ hxx => (leOfHom φ) hxx with hVUdef
-        have hcompat : (tateProfiniteTransition A hVU i hi).hom
-            ((tateProfiniteπ A i hi V).hom x) = (tateProfiniteπ A i hi U).hom x := by
-          have hc := congrArg
-            (fun t : (tateProfinite A i ⟶ _) => (ModuleCat.Hom.hom t) x)
-            (tateProfiniteπ_comp_transition A i hi hVU)
-          simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hc
-        change m • ((tateProfiniteTransition A hVU i hi).hom (z.1 : _))
-          = (tateProfiniteπ A i hi U).hom x
-        rw [← map_nsmul, z.2, hcompat]⟩ : objf U))
-    map_id := fun U => by
-      ext z
-      simp only [TypeCat.ofHom, ConcreteCategory.hom_ofHom,
-        primaryComponentMap, AddMonoidHom.codRestrict_apply, AddMonoidHom.coe_comp,
-        Function.comp_apply, AddSubgroup.coe_subtype, LinearMap.toAddMonoidHom_coe]
-      rw [show (tateProfiniteTransition A (fun _ hxx => (leOfHom (𝟙 U)) hxx) i hi)
-            = 𝟙 _ from tateProfiniteTransition_self A i hi]
-      rfl
-    map_comp := fun {V U W} φ ψ => by
-      ext z
-      simp only [TypeCat.ofHom, ConcreteCategory.hom_ofHom,
-        primaryComponentMap, AddMonoidHom.codRestrict_apply, AddMonoidHom.coe_comp,
-        Function.comp_apply, AddSubgroup.coe_subtype, LinearMap.toAddMonoidHom_coe]
-      have hc := tateProfiniteTransition_comp A (fun _ hxx => (leOfHom φ) hxx)
-        (fun _ hxx => (leOfHom ψ) hxx) i hi
-      have happ := congrArg (fun t : (_ ⟶ _) => (ModuleCat.Hom.hom t) z.1.1) hc
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-      exact happ.symm }
-  have hsub : ∀ U : OpenNormalSubgroup G, Subsingleton (Fib.obj U) := by
-    intro U
-    refine ⟨fun z z' => Subtype.ext (Subtype.ext ?_)⟩
+  -- Layerwise: the unique `p`-primary `m`-th divisor of `π_U x` (prime-to-`p` division is
+  -- unique in a `p`-primary group, `eq_zero_of_nsmul_primaryComponent`).
+  choose σ hσmem hσ using fun U : OpenNormalSubgroup G =>
+    exists_nsmul_primaryComponent hp hpm (hx U)
+  have huniq : ∀ (U : OpenNormalSubgroup G) (z : (_root_.tateCohomologyFunctor i).obj
+      (Rep.quotientToInvariants A (U : Subgroup G))),
+      z ∈ AddCommGroup.primaryComponent _ p → m • z = (tateProfiniteπ A i hi U).hom x →
+        z = σ U := by
+    intro U z hz hmz
     apply eq_of_sub_eq_zero
     apply eq_zero_of_nsmul_primaryComponent hp hpm
-      ((AddCommGroup.primaryComponent _ p).sub_mem z.1.2 z'.1.2)
-    rw [smul_sub, z.2, z'.2, sub_self]
-  have hne : ∀ U : OpenNormalSubgroup G, Nonempty (Fib.obj U) := fun U => by
-    obtain ⟨z, hzmem, hz⟩ := exists_nsmul_primaryComponent hp hpm (hx U)
-    exact ⟨⟨⟨z, hzmem⟩, hz⟩⟩
-  let σ : ∀ U : OpenNormalSubgroup G, Fib.obj U := fun U => (hne U).some
-  have hσ : ∀ {V U : OpenNormalSubgroup G} (φ : V ⟶ U), Fib.map φ (σ V) = σ U :=
-    fun {_ _} _ => Subsingleton.elim _ _
-  let e := Types.isLimitEquivSections
-    (isLimitOfPreserves (forget (ModuleCat.{0} ℤ)) (limit.isLimit (tateProfiniteDiagram A i hi)))
-  have hsec : (fun U => ((σ U).1 : _).1) ∈
-      (tateProfiniteDiagram A i hi ⋙ forget (ModuleCat.{0} ℤ)).sections := by
-    intro V U φ
-    exact congrArg (fun t => Subtype.val (Subtype.val t)) (hσ φ)
-  set zlim : ↥(limit (tateProfiniteDiagram A i hi)) := e.symm ⟨fun U => ((σ U).1 : _).1, hsec⟩
-    with hzlimdef
-  let eqE : ↥(tateProfinite A i) ≃+ ↥(limit (tateProfiniteDiagram A i hi)) :=
-    (eqToIso (tateProfinite_of_nonpos A i hi)).toLinearEquiv.toAddEquiv
-  have hπzlim : ∀ U : OpenNormalSubgroup G,
-      limit.π (tateProfiniteDiagram A i hi) U zlim = ((σ U).1 : _).1 := fun U =>
-    Types.isLimitEquivSections_symm_apply
-      (isLimitOfPreserves (forget (ModuleCat.{0} ℤ))
-        (limit.isLimit (tateProfiniteDiagram A i hi)))
-      ⟨fun U => ((σ U).1 : _).1, hsec⟩ U
-  have hπz : ∀ U : OpenNormalSubgroup G,
-      (tateProfiniteπ A i hi U).hom (eqE.symm zlim) = ((σ U).1 : _).1 := by
-    intro U
-    have hc : (eqToHom (tateProfinite_of_nonpos A i hi)).hom (eqE.symm zlim) = zlim := by
-      change eqE (eqE.symm zlim) = zlim
-      exact eqE.apply_symm_apply zlim
-    have hunf : (tateProfiniteπ A i hi U).hom (eqE.symm zlim)
-        = limit.π (tateProfiniteDiagram A i hi) U
-            ((eqToHom (tateProfinite_of_nonpos A i hi)).hom (eqE.symm zlim)) := rfl
-    rw [hunf, hc]
-    exact hπzlim U
-  refine ⟨eqE.symm zlim, ?_⟩
+      ((AddCommGroup.primaryComponent _ p).sub_mem hz (hσmem U))
+    rw [smul_sub, hmz, hσ U, sub_self]
+  -- Uniqueness forces the divisors to be compatible along the deflation transitions.
+  have hcompat : ∀ (V U : OpenNormalSubgroup G) (hVU : (V : Subgroup G) ≤ (U : Subgroup G)),
+      (tateProfiniteTransition A hVU i hi).hom (σ V) = σ U := by
+    intro V U hVU
+    refine huniq U _
+      (map_mem_primaryComponent (tateProfiniteTransition A hVU i hi).hom.toAddMonoidHom p
+        (hσmem V)) ?_
+    have hc := congrArg (fun t : (tateProfinite A i ⟶ _) => (ModuleCat.Hom.hom t) x)
+      (tateProfiniteπ_comp_transition A i hi hVU)
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
+    rw [← map_nsmul, hσ V, hc]
+  obtain ⟨z, hz⟩ := exists_tateProfinite_of_compatible A i hi σ hcompat
+  refine ⟨z, ?_⟩
   have hmono := (ModuleCat.mono_iff_injective (eqToHom (tateProfinite_of_nonpos A i hi))).1
     inferInstance
   apply hmono
   apply Concrete.limit_ext (tateProfiniteDiagram A i hi)
   intro U
   have hL : limit.π (tateProfiniteDiagram A i hi) U
-      (eqToHom (tateProfinite_of_nonpos A i hi) (m • eqE.symm zlim))
-      = (tateProfiniteπ A i hi U).hom (m • eqE.symm zlim) := by
+      (eqToHom (tateProfinite_of_nonpos A i hi) (m • z))
+      = (tateProfiniteπ A i hi U).hom (m • z) := by
     rw [tateProfiniteπ]; rfl
   have hR : limit.π (tateProfiniteDiagram A i hi) U
       (eqToHom (tateProfinite_of_nonpos A i hi) x)
       = (tateProfiniteπ A i hi U).hom x := by
     rw [tateProfiniteπ]; rfl
-  rw [hL, hR, map_nsmul, hπz U]
-  exact (σ U).2
+  rw [hL, hR, map_nsmul, hz U]
+  exact hσ U
 
 -- `hA` is kept for `port-source`'s signature (rule 5); the proof does not use it.
 set_option linter.unusedVariables false in
@@ -565,88 +520,30 @@ theorem tateProfiniteMapPSylow_surjective (hp : p.Prime) (hA : IsDiscrete A)
     (hlayer : ∀ U : OpenNormalSubgroup G,
       Function.Bijective (deflationLayerPPrimaryMap A B f p U i)) :
     Function.Surjective (tateProfiniteMapPSylow A B f p i) := by
-  classical
   intro y
-  let objf : OpenNormalSubgroup G → Type := fun U =>
-    { z : AddCommGroup.primaryComponent
-        ((_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A (U : Subgroup G))) p //
-      deflationLayerPPrimaryMap A B f p U i z = surjTargetLayer B p hp i hi y U }
-  let Fib : OpenNormalSubgroup G ⥤ Type := {
-    obj := objf
-    map := fun {V U} φ => TypeCat.ofHom (fun (z : objf V) =>
-      (⟨primaryComponentMap
-          (tateProfiniteTransition A (fun _ hxx => (leOfHom φ) hxx) i hi).hom.toAddMonoidHom p
-          z.1, by
-        have hnat := DFunLike.congr_fun
-          (deflationLayerPPrimaryMap_transition_naturality A B f p U V
-            (fun _ hxx => (leOfHom φ) hxx) i hi) z.1
-        simp only [AddMonoidHom.coe_comp, Function.comp_apply] at hnat
-        rw [hnat, z.2]
-        exact surjTargetLayer_transition B p hp i hi y (fun _ hxx => (leOfHom φ) hxx)⟩ : objf U))
-    map_id := fun U => by
-      ext z
-      simp only [TypeCat.ofHom, ConcreteCategory.hom_ofHom,
-        primaryComponentMap, AddMonoidHom.codRestrict_apply, AddMonoidHom.coe_comp,
-        Function.comp_apply, AddSubgroup.coe_subtype, LinearMap.toAddMonoidHom_coe]
-      rw [show (tateProfiniteTransition A (fun _ hxx => (leOfHom (𝟙 U)) hxx) i hi)
-            = 𝟙 _ from tateProfiniteTransition_self A i hi]
-      rfl
-    map_comp := fun {V U W} φ ψ => by
-      ext z
-      simp only [TypeCat.ofHom, ConcreteCategory.hom_ofHom,
-        primaryComponentMap, AddMonoidHom.codRestrict_apply, AddMonoidHom.coe_comp,
-        Function.comp_apply, AddSubgroup.coe_subtype, LinearMap.toAddMonoidHom_coe]
-      have hc := tateProfiniteTransition_comp A (fun _ hxx => (leOfHom φ) hxx)
-        (fun _ hxx => (leOfHom ψ) hxx) i hi
-      have happ := congrArg (fun t : (_ ⟶ _) => (ModuleCat.Hom.hom t) z.1.1) hc
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-      exact happ.symm }
-  -- Each fibre is a *subsingleton* (the layer `p`-primary map is injective, so a
-  -- layer preimage of `surjTargetLayer … U` is unique) and nonempty (it is
-  -- surjective).  Hence the unique layer preimages assemble into a section with no
-  -- finiteness / König argument: a transition image lands in the same subsingleton
-  -- fibre as `σ U`, so compatibility is automatic (`Subsingleton.elim`).
-  have hsub : ∀ U : OpenNormalSubgroup G, Subsingleton (Fib.obj U) := fun U =>
-    ⟨fun z z' => Subtype.ext ((hlayer U).1 (z.2.trans z'.2.symm))⟩
-  have hne : ∀ U : OpenNormalSubgroup G, Nonempty (Fib.obj U) := fun U => by
-    obtain ⟨z, hz⟩ := (hlayer U).2 (surjTargetLayer B p hp i hi y U)
-    exact ⟨⟨z, hz⟩⟩
-  let σ : ∀ U : OpenNormalSubgroup G, Fib.obj U := fun U => (hne U).some
-  have hσ : ∀ {V U : OpenNormalSubgroup G} (φ : V ⟶ U), Fib.map φ (σ V) = σ U :=
-    fun {_ _} _ => Subsingleton.elim _ _
-  let e := Types.isLimitEquivSections
-    (isLimitOfPreserves (forget (ModuleCat.{0} ℤ)) (limit.isLimit (tateProfiniteDiagram A i hi)))
-  have hsec : (fun U => ((σ U).1 : _).1) ∈
-      (tateProfiniteDiagram A i hi ⋙ forget (ModuleCat.{0} ℤ)).sections := by
-    intro V U φ
-    exact congrArg (fun t => Subtype.val (Subtype.val t)) (hσ φ)
-  set zlim : ↥(limit (tateProfiniteDiagram A i hi)) := e.symm ⟨fun U => ((σ U).1 : _).1, hsec⟩
-    with hzlimdef
-  let eqE : ↥(tateProfinite A i) ≃+ ↥(limit (tateProfiniteDiagram A i hi)) :=
-    (eqToIso (tateProfinite_of_nonpos A i hi)).toLinearEquiv.toAddEquiv
-  have hπzlim : ∀ U : OpenNormalSubgroup G,
-      limit.π (tateProfiniteDiagram A i hi) U zlim = ((σ U).1 : _).1 := fun U =>
-    Types.isLimitEquivSections_symm_apply
-      (isLimitOfPreserves (forget (ModuleCat.{0} ℤ))
-        (limit.isLimit (tateProfiniteDiagram A i hi)))
-      ⟨fun U => ((σ U).1 : _).1, hsec⟩ U
-  have hπz : ∀ U : OpenNormalSubgroup G,
-      (tateProfiniteπ A i hi U).hom (eqE.symm zlim) = ((σ U).1 : _).1 := by
-    intro U
-    have hc : (eqToHom (tateProfinite_of_nonpos A i hi)).hom (eqE.symm zlim) = zlim := by
-      change eqE (eqE.symm zlim) = zlim
-      exact eqE.apply_symm_apply zlim
-    -- BUMP (A.1, translation 3): state the pointwise composite directly; `rw [tateProfiniteπ,
-    -- ModuleCat.hom_comp, LinearMap.comp_apply]` no longer matches across the
-    -- `tateProfinite A i` / `limit D` seam (same shape as `ProfiniteCohomology.Tate:861`).
-    change (limit.π (tateProfiniteDiagram A i hi) U)
-      ((eqToHom (tateProfinite_of_nonpos A i hi)) (eqE.symm zlim)) = ((σ U).1 : _).1
-    rw [hc]
-    exact hπzlim U
-  have hxmem : eqE.symm zlim ∈ abelianProfinitePSylow p ↥(tateProfinite A i) :=
-    mem_abelianProfinitePSylow_of_forall_layer_primaryComponent A p hp i hi (eqE.symm zlim)
-      (fun U => by rw [hπz U]; exact (σ U).1.2)
-  refine ⟨⟨eqE.symm zlim, hxmem⟩, ?_⟩
+  -- Layerwise: the unique `p`-primary preimage of `surjTargetLayer … U` under the bijective
+  -- layer map.  Injectivity makes these preimages automatically compatible along the
+  -- deflation transitions (naturality of the layer maps), so no finiteness / König
+  -- argument is needed.
+  choose σ hσ using fun U : OpenNormalSubgroup G =>
+    (hlayer U).2 (surjTargetLayer B p hp i hi y U)
+  have hcompat : ∀ (V U : OpenNormalSubgroup G) (hVU : (V : Subgroup G) ≤ (U : Subgroup G)),
+      (tateProfiniteTransition A hVU i hi).hom (σ V : _) = (σ U : _) := by
+    intro V U hVU
+    have h : primaryComponentMap (tateProfiniteTransition A hVU i hi).hom.toAddMonoidHom p (σ V)
+        = σ U := by
+      apply (hlayer U).1
+      have hnat := DFunLike.congr_fun
+        (deflationLayerPPrimaryMap_transition_naturality A B f p U V hVU i hi) (σ V)
+      simp only [AddMonoidHom.coe_comp, Function.comp_apply] at hnat
+      rw [hnat, hσ V, hσ U]
+      exact surjTargetLayer_transition B p hp i hi y hVU
+    exact congrArg Subtype.val h
+  obtain ⟨z, hz⟩ := exists_tateProfinite_of_compatible A i hi (fun U => (σ U : _)) hcompat
+  have hxmem : z ∈ abelianProfinitePSylow p ↥(tateProfinite A i) :=
+    mem_abelianProfinitePSylow_of_forall_layer_primaryComponent A p hp i hi z
+      (fun U => by rw [hz U]; exact (σ U).2)
+  refine ⟨⟨z, hxmem⟩, ?_⟩
   apply Subtype.ext
   rw [tateProfiniteMapPSylow_coe]
   have hmonoB : Function.Injective ⇑(eqToHom (tateProfinite_of_nonpos B i hi)) :=
@@ -655,21 +552,19 @@ theorem tateProfiniteMapPSylow_surjective (hp : p.Prime) (hA : IsDiscrete A)
   apply Concrete.limit_ext (tateProfiniteDiagram B i hi)
   intro U
   have hpUL : limit.π (tateProfiniteDiagram B i hi) U
-      (eqToHom (tateProfinite_of_nonpos B i hi)
-        ((tateProfiniteMap A B f i).hom (eqE.symm zlim)))
-      = (tateProfiniteπ B i hi U).hom ((tateProfiniteMap A B f i).hom (eqE.symm zlim)) := by
+      (eqToHom (tateProfinite_of_nonpos B i hi) ((tateProfiniteMap A B f i).hom z))
+      = (tateProfiniteπ B i hi U).hom ((tateProfiniteMap A B f i).hom z) := by
     rw [tateProfiniteπ]; rfl
   have hpUR : limit.π (tateProfiniteDiagram B i hi) U
       (eqToHom (tateProfinite_of_nonpos B i hi) (y : ↥(tateProfinite B i)))
       = (tateProfiniteπ B i hi U).hom (y : ↥(tateProfinite B i)) := by
     rw [tateProfiniteπ]; rfl
   rw [hpUL, hpUR]
-  have hcomp := congrArg
-    (fun mm : (tateProfinite A i ⟶ _) => (ModuleCat.Hom.hom mm) (eqE.symm zlim))
+  have hcomp := congrArg (fun mm : (tateProfinite A i ⟶ _) => (ModuleCat.Hom.hom mm) z)
     (tateProfiniteMap_comp_π A B f i hi U)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomp
-  rw [hcomp, hπz U]
-  have h2 := congrArg Subtype.val (σ U).2
+  rw [hcomp, hz U]
+  have h2 := congrArg Subtype.val (hσ U)
   simp only [deflationLayerPPrimaryMap, primaryComponentMap, AddMonoidHom.codRestrict_apply,
     AddMonoidHom.coe_comp, Function.comp_apply, AddSubgroup.coe_subtype] at h2
   rw [surjTargetLayer_coe] at h2

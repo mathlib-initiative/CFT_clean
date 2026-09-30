@@ -204,6 +204,7 @@ tensor-of-permutation-modules identification `ofMulActionTensorIso ≫ termIso`
 (codomain).
 
 blueprint.tex `cup:tate` (proof, `φ_{-q,p+q}`, lines ~2048–2049). -/
+@[implicit_reducible]
 noncomputable def phiMinusPlus :
     (X).X (p : ℤ) ⟶ (X).X (-(q : ℤ)) ⊗ (X).X ((p : ℤ) + q) :=
   (termIso k H (p : ℤ)).hom

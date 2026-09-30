@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.actionOfMulActionProdIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/DiagonalBasis.lean",
+   "outcome": "seam on this definition cleared; CFT.Cup.* dependents (DiagonalDifferential*, DiagonalPlusMinus, DiagonalMixedLHS, DiagonalSeamSubstrate, Tate*) build green, full lake build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.DiagonalSeamSubstrate: before tagging, CFT.Cup.ofMulActionTensorIso_hom_single failed hidden with `needs` containing CFT.Cup.actionOfMulActionProdIso; after tagging, no CFT.* constant remains in any `needs` of the module (hidden_needs_ours 0); the tags also let the former `erw [freeHom_hom_single, …]` / `erw [phiMinusPlus_hom_termIso_inv_single, …]` demote to `rw`"
+  }
+ ],
+ "reason": "Load-bearing for CFT.Cup.ofMulActionTensorIso_hom_single (CFT.Cup.DiagonalSeamSubstrate); body is `Action.mkIso (Iso.refl _) (fun _ => rfl)` — an iso relabel (identity on carriers).",
+ "wrapper": "`Action.mkIso (Iso.refl _) (fun _ => rfl)` — an iso relabel (identity on carriers)",
+ "task": "port-cup-l05-1",
+ "date": "2026-10-01"
+}

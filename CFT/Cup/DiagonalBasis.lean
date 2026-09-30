@@ -115,6 +115,7 @@ variable (S T : Type u) [MulAction H S] [MulAction H T]
 `Action.ofMulAction H S ⊗ Action.ofMulAction H T ≅ Action.ofMulAction H (S × T)`:
 the diagonal `H`-action on the categorical (cartesian) product of the two
 `H`-sets is the product `MulAction` on `S × T`. -/
+@[implicit_reducible]
 noncomputable def actionOfMulActionProdIso :
     Action.ofMulAction H S ⊗ Action.ofMulAction H T ≅ Action.ofMulAction H (S × T) :=
   Action.mkIso (Iso.refl _) (fun _ => rfl)
@@ -131,6 +132,7 @@ are `linearizationOfMulActionIso`-identified with linearizations of the type-lev
 product `actionOfMulActionProdIso` is linearized and identified back.
 
 blueprint.tex `cup:tate` (proof, `X_p ⊗ X_q = Z[G^{...}]`). -/
+@[implicit_reducible]
 noncomputable def ofMulActionTensorIso :
     Rep.ofMulAction k H S ⊗ Rep.ofMulAction k H T ≅ Rep.ofMulAction k H (S × T) :=
   tensorIso (Rep.linearizationOfMulActionIso k H S).symm
@@ -311,6 +313,7 @@ theorem phiNegPos_f_equivariant [NeZero q] :
 variable (H)
 
 /-- Domain identification `X_{-q} ≅ k[H^q]` for `q ≥ 1`. -/
+@[implicit_reducible]
 noncomputable def mixedDomainIso [NeZero q] :
     (completeStandardComplex k H).X (-(q : ℤ)) ≅ Rep.ofMulAction k H (Fin q → H) :=
   termIso k H (-(q : ℤ)) ≪≫ eqToIso (by rw [termEntries_neg q])
@@ -345,6 +348,7 @@ hom `X_{-q} ⟶ X_{-p-q} ⊗ X_p` given on basis tuples by
 `(σ₁,…,σ_q) ↦ Σ_τ (σ₁,…,σ_q,τ₁,…,τ_p) ⊗ (τ_p,…,τ₁,σ_q)`.
 
 blueprint.tex `cup:tate` (proof, `φ_{-p-q,p}`, line ~2043). -/
+@[implicit_reducible]
 noncomputable def phiNegPos [NeZero q] :
     (completeStandardComplex k H).X (-(q : ℤ))
       ⟶ (completeStandardComplex k H).X (-(p : ℤ) - (q : ℤ))
@@ -452,6 +456,7 @@ On standard basis tuples this computes
 `φ_{p,q}(σ₀,…,σ_{p+q}) = (σ₀,…,σ_p) ⊗ (σ_p,…,σ_{p+q})`.
 
 blueprint.tex `cup:tate` (proof, `p,q≥0` line ~2036). -/
+@[implicit_reducible]
 noncomputable def phiNonneg (p q : ℕ) :
     (completeStandardComplex k H).X (↑(p + q)) ⟶
       (completeStandardComplex k H).X (p : ℤ) ⊗ (completeStandardComplex k H).X (q : ℤ) :=

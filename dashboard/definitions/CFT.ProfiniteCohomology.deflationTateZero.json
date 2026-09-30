@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.deflationTateZero",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint the consumer to the existing unfolding lemma `deflationTateZero_eq` (Deflation.lean): `rw [hn, ← deflationTateZero_eq T.X₁ P]` before `exact tateδ_comp_deflationTateZero_eq …` in `coeffNormNormKer_invariantsInclToFixed_tateδ_compatible` (TateDeltaDeflationNegOne.lean), instead of relying on the conjugated composite being definitionally `deflationTateZero`",
+   "outcome": "works: `deflationTateZero` left the load-bearing set; the residual is Mathlib's `Rep.quotientToInvariantsFunctor` (the `(T.map F).Xᵢ` vs `Rep.quotientToInvariants Tᵢ P` spelling of `TateCohomology.δ hT'`), and the `respectTransparency false` marker on the theorem could be deleted",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams-td.json CFT.ProfiniteCohomology.TateDeltaDeflationNegOne -> coeffNormNormKer_invariantsInclToFixed_tateδ_compatible needs ['Rep.quotientToInvariantsFunctor']; lake build CFT.ProfiniteCohomology.TateDeltaDeflationNegOne green without the marker"
+  }
+ ],
+ "reason": "not a wrapper (a three-factor composite through the degree-0 presentation isos), but it already has the API lemma consumers should use (`deflationTateZero_eq`, rfl); tagging is unnecessary",
+ "task": "port-profinitecohomology-l05-2",
+ "date": "2026-09-30"
+}

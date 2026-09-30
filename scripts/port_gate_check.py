@@ -23,6 +23,30 @@ SIG_NAME = re.compile(r'(?:private |protected |noncomputable |nonrec |scoped |lo
                       r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)'
                       r'\s+([^\s({\[:\u2983\u27e8]+)')
 
+def _mask_block_comments(src: str) -> str:
+    """`src` with the contents of every (nested) `/- … -/` block replaced by spaces, newlines kept,
+    so that offsets and line numbers are unchanged. Line comments are left alone (the signature
+    reader strips them per line)."""
+    out = list(src); depth = 0; i = 0; n = len(src)
+    while i < n:
+        if src.startswith("/-", i):
+            depth += 1
+            if depth >= 1:
+                out[i] = out[i + 1] = " "
+            i += 2; continue
+        if depth and src.startswith("-/", i):
+            depth -= 1
+            out[i] = out[i + 1] = " "
+            i += 2; continue
+        if depth == 0 and src.startswith("--", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if depth and src[i] != "\n":
+            out[i] = " "
+        i += 1
+    return "".join(out)
+
 def sig_items(src: str) -> list[tuple[str, str]]:
     """Declarations of `src` in source order, as `(declared name, normalised signature)` pairs.
     The name is "" for anonymous declarations (`instance : Foo`)."""
@@ -30,7 +54,13 @@ def sig_items(src: str) -> list[tuple[str, str]]:
                       r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
     name_re = SIG_NAME
     lines = src.split("\n"); out = []
-    for m in decl.finditer(src):
+    # Find declaration keywords outside block comments only: a docstring line that happens to
+    # begin with `class`/`instance`/`def` ("class over the positive-part …") is not a
+    # declaration, and treating it as one made its 40-line "signature" window swallow the next
+    # real declarations, so any code inserted there (e.g. the rule-1 named `local instance`
+    # replacing `attribute [local instance] Fintype.ofFinite`) read as a statement change.
+    # Masking keeps offsets and newlines; the signature text is still read from `lines`.
+    for m in decl.finditer(_mask_block_comments(src)):
         # Start at the line of the declaration KEYWORD, not at the line of a preceding
         # attribute list: `@[implicit_reducible]` on a definition is the standard's own fix for
         # an `ours` seam (PORT_STANDARD.md rule 3 / §5), and it is not part of the statement.

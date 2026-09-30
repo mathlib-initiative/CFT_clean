@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.ValuedInLayerNorms",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Added `valuedInLayerNorms_iff : ValuedInLayerNorms C U x ↔ ∃ y, y ∈ layerUniversalNorms C U ∧ (y : ↑C) = x := Iff.rfl` and repointed the anonymous-constructor introduction (`mem_layerUniversalNorms_homRep_iff`) and the `obtain` elimination (`mem_layerUniversalNorms_homRep_iff_mpr`) through `.mpr`/`.mp`.",
+   "outcome": "`CFT.ProfiniteCup.ValuedInLayerNorms` no longer appears in any `needs` set; the API lemma is `rfl-api`.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.HomLayerFinGen: hidden_needs_ours 0; lake build CFT.ProfiniteCup.HomLayerFinGen green."
+  }
+ ],
+ "reason": "Prop-valued predicate (an `∃`); consumers introduce/eliminate it through its unfolding lemma instead of unfolding the definition.",
+ "task": "port-profinitecup-l07-1",
+ "date": "2026-10-01"
+}

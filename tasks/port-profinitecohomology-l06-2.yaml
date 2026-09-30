@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l06-2
 title: "Port 6 ProfiniteCohomology module(s), import level 6, slab 4: LayerIso, RestrictionColimit, TateFunctor, TateProfiniteGrpTransport, TateProfiniteZeroInvLim, TopologyFiniteLayers"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l04-1, port-profinitecohomology-l01-7, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,45 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 6).
+  2026-10-01 (port-profinitecohomology-l06-2, session 1): all six modules ported, green, GATE PASS.
+  Retired names: `fixedRep` -> `Rep.quotientToInvariants`; and
+  `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient` (also the qualified
+  `Foundations.infTransEquiv` spelling); `map_hom_congr ?_ _ _ ?_ n` -> `groupCohomology.map_congr ?_ ?_ n`.
+  Tagged `@[implicit_reducible]` (verdict files under dashboard/definitions/): fixedRepMap,
+  tateProfiniteDiagramNatTrans, finiteLayerSystemNatTrans (TateFunctor); layerHom (LayerIso);
+  tateProfiniteFiniteDiagramOfFinite, tateProfiniteProfiniteGrpOfFinite (TopologyFiniteLayers);
+  invariantsOfInvariantsAddHom/AddEquiv, genTransCoeff, tateProfiniteLayerZeroQuotEquivGen,
+  invLimSectionFun(Gen), invLimCone(Gen), tateProfinite_zero_addEquiv_invLim(Gen)
+  (TateProfiniteZeroInvLim); reindexedResSystem, layerResNatTrans (RestrictionLimit, landed);
+  finiteLayerCoconeDiscrete (FiniteLayerCocone, landed) — the last three removed the port-source
+  marker of RestrictionColimit.isColimitMap_layerResNatTrans_eq_res.
+  api-lemma: tateProfiniteMap (unfolding lemmas via `tateProfiniteMap.eq_1`), deflation
+  (`hunfold := rfl` ladders -> `rw [tateProfiniteTransition_eq, deflation_apply_zero]`).
+  Declared (annotated, cause construction): TateFunctor::infTransCoeffIso_hom_naturality,
+  TateProfiniteZeroInvLim::{layerZeroGen_compat_apply, tateProfiniteTransition_zero_eq_coeffMapGen,
+  tateProfiniteTransition_zero_eq_quotientMap}; residual defs infTransCoeffIso,
+  infTransCoeffLinearEquiv, compatibleInvariantsMap are `deferred` to the open
+  port-profinitecohomology-l05-2-1 (notes extended there).
+  Statement-level edits: `omit [..] in` for unused section instances (removes unused hypotheses);
+  `normFiltrationQuotientMap` gets `omit A in variable (A : Rep.{u} ℤ G) in` because its
+  elaborated carrier universe was `max u_1 u_2` (checkUnivs warning) — same generality, one
+  universe parameter instead of two. Rule 6: tateProfinite_addEquiv_profiniteGrpOfFinite
+  (81 lines) is now `⟨(tateProfiniteTransportGrpOfFinite …).addEquiv⟩` (moved after the datum);
+  comments on tateProfiniteTransportGrpOfFinite, tateProfiniteDiagramNatTrans.naturality,
+  tateProfiniteTransition_zero_eq_quotientMap.
+  Lessons:
+  - next time, run the `omit` insertion to a fixed point from a fresh build log each round: dropping
+    an unused instance from one lemma exposed 4 more rounds of unusedSectionVars warnings
+    (TechDebt.md Part I unusedSectionVars row already says iterate; the trap here was a docstring
+    whose last line is `-- blueprint … -/`, so a line-based "walk up past `--` comments" script put
+    `omit` inside the docstring — detect `-/` before treating a line as a comment).
+  - next time a `def` elaborates with `max u_1 u_2` universes (checkUnivs), pin it with
+    `omit A in variable (A : Rep.{u} ℤ G) in` above the def rather than retyping the section
+    variable: pinning the section variable broke every later declaration that needs `Rep.{0}`.
+  - next time a proof unfolds a `dite` def through `simp only [f, hi]`, use `rw [f.eq_1]` first:
+    `simp only [f]` delta-unfolds and the seam checker charges `f` (tateProfiniteMap_of_nonpos).
+  - watch for rfl-API lemmas stated on the plain carrier: after `ext x` on a `Rep.res`-morphism the
+    element is typed `((Rep.resFunctor φ).obj X).V`, and `simp only [foo_hom_apply_coe]` silently
+    does not fire (infTransCoeffIso_hom_hom_apply_coe) — budget that as a Foundations fix, not a
+    consumer rewrite.
+

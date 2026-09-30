@@ -1406,6 +1406,17 @@ theorem layerInfResSESbFApp_naturality {V V' : LayerInfResIndexCat U}
     ← Category.assoc, layerInfResSESaX3Proj_comp_SESbFApp]
   exact layerInfResSESbGShift_naturality A U h
 
+/-- The underlying `k`-linear map of the invariants connecting map
+`CFT.Foundations.invConnecting B H` is the composite `resH0NatIso⁻¹ ≫ δ` it is built from: the
+API lemma through which consumers read `invConnecting` (its equivariance field is a `Prop`). -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — underlying map of the invariants δ
+theorem invConnecting_forget₂_map {Q : Type u} [Group Q] (B : Rep k Q) (H : Subgroup Q)
+    [H.Normal] :
+    (forget₂ (Rep k (Q ⧸ H)) (ModuleCat k)).map (CFT.Foundations.invConnecting B H)
+      = (CFT.Foundations.resH0NatIso H).inv.app (CFT.Foundations.shiftUpShortComplex B).X₃
+        ≫ groupCohomology.δ (CFT.Foundations.shiftUpShortComplex_res_shortExact B H) 0 1 rfl :=
+  rfl
+
 /-- **`layerInfResSESbGApp` as `M ≫ δ⁰`.**  At each layer `V ≤ U` the SES-(b)
 connecting component is `forget₂ (invConnecting (Rep.quotientToInvariants A V) (U/V))`, whose
 underlying `k`-linear map is the composite of the identification
@@ -1426,9 +1437,8 @@ theorem layerInfResSESbGApp_eq (V : LayerInfResIndexCat U) :
             (layerImgQuot U (V.obj.unop : Subgroup G))) 0 1 rfl := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
-  simp only [layerInfResSESbGApp, CFT.Foundations.invSESb,
-    CFT.Foundations.invConnecting]
-  rfl
+  simp only [layerInfResSESbGApp, CFT.Foundations.invSESb]
+  exact invConnecting_forget₂_map _ _
 
 -- Mathlib states `map_H0Iso_hom_f` on `(shortComplexH0 B).f`, whose source `(shortComplexH0 B).X₁`
 -- is `↧B.ρ.invariants` only after unfolding `groupCohomology.shortComplexH0` (Mathlib declares the
@@ -2309,14 +2319,8 @@ theorem layerInfResSESaX1CohMap_eq_map {V V' : LayerInfResIndexCat U}
         (layerCoeffIso hV'le).symm) (n + 1)]
   refine groupCohomology.map_congr ?_ ?_ (n + 1)
   · -- Group-hom side: `eV.symm = f.comp eV'.symm` since `eV'.comp eV'.symm = id`.
-    refine MonoidHom.ext fun x => ?_
-    change (layerQuotQuotEquiv hVle).symm x
-      = (layerInfResSESaLayerHom U h) ((layerQuotQuotEquiv hV'le).symm x)
-    rw [layerInfResSESaLayerHom]
-    change (layerQuotQuotEquiv hVle).symm x
-      = (layerQuotQuotEquiv hVle).symm
-          ((layerQuotQuotEquiv hV'le) ((layerQuotQuotEquiv hV'le).symm x))
-    rw [MulEquiv.apply_symm_apply]
+    ext x
+    simp [layerInfResSESaLayerHom]
   · -- Coefficient side: both underlying maps extract the underlying `A`-vector.
     ext x
     rfl

@@ -95,7 +95,7 @@ omit [IsCofiltered J] in
 /-- The fibres `{y | φ.app V y = π V x}` of a natural transformation over a point `x` of the
 limit form a system of types along the transition maps of the source diagram. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups)
-@[simps obj]
+@[simps obj, implicit_reducible]
 def limitFibreSystem {P Q : J ⥤ ModuleCat.{u} R} (φ : P ⟶ Q) (x : ↑(limit Q)) : J ⥤ Type u where
   obj V := { y : P.obj V // (φ.app V) y = limit.π Q V x }
   map {V W} f := TypeCat.ofHom fun y =>

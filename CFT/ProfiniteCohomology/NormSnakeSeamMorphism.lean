@@ -168,6 +168,11 @@ noncomputable def snakeInputHomNegOneL₃ :
             (TateCohomology.map_tateComplexFunctor_shortExact hT) (-1) 0 (by simp)).L₃.f
             = (_root_.tateCohomologyFunctor 0).map T.f := rfl
       rw [hf, Category.assoc, e1, ← Category.assoc, ← Category.assoc]
+      -- `rw [e2]` fails here ("Did not find an occurrence of the pattern") although the LHS of
+      -- `e2` is printed verbatim in the goal: the two spellings of `(tateCohomologyFunctor 0).map
+      -- T.f` differ in an implicit `Fintype`/instance argument and agree only up to default
+      -- transparency, so the syntactic matcher of `rw` cannot see it (PORT_STANDARD rule 5: `erw`
+      -- kept because `rw` was tried and failed).
       erw [e2]
       rfl
     )
@@ -186,6 +191,7 @@ noncomputable def snakeInputHomNegOneL₃ :
             (TateCohomology.map_tateComplexFunctor_shortExact hT) (-1) 0 (by simp)).L₃.g
             = (_root_.tateCohomologyFunctor 0).map T.g := rfl
       rw [hg, Category.assoc, e1, ← Category.assoc, ← Category.assoc]
+      -- `rw [e2]` fails for the same instance-argument reason as in the `f` square above.
       erw [e2]
       rfl
     )

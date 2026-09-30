@@ -75,3 +75,16 @@ notes: |
   from CFT/Foundations/Tate.lean). So this task's remaining scope is
   CompleteStandardComplexGroupIso.lean, InflationRestriction.lean and TateChangeOfGroup.lean
   (4 tags) — rebase before starting, the TateGroupIso rows of the table are obsolete.
+
+  2026-10-01 (port-profinitecohomology-l02-4): two more TateChangeOfGroup.lean definitions belong
+  to this task's tag list — `CFT.Foundations.restrictedRes`
+  (`tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)`) and `CFT.Foundations.tateRes`
+  (`homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`), both
+  transparent wrappers, new `deferred` verdict files in `dashboard/definitions/`. They are the
+  other two load-bearing definitions (besides `restrictedTateComplex` and
+  `restrictedTateComplexHomologyIso`) of the declared seam
+  `CFT.ProfiniteCohomology.TateCohomologyZeroRes::tateZeroπ_comp_tateRes`
+  (annotated in dashboard/annotations.json): tagging all four in this task should let that
+  module drop its `set_option backward.isDefEq.respectTransparency false in` marker and the
+  annotation — please re-check `CFT/ProfiniteCohomology/TateCohomologyZeroRes.lean` when the tags
+  land.

@@ -4851,5 +4851,20 @@
   "task": "port-foundations-p15-payload",
   "date": "2026-10-01",
   "minimised": true
+ },
+
+ "CFT.ProfiniteCohomology.TateCohomologyZeroRes::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateRes": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.restrictedTateComplex",
+   "CFT.Foundations.restrictedTateComplexHomologyIso",
+   "CFT.Foundations.restrictedRes",
+   "CFT.Foundations.tateRes"
+  ],
+  "note": "Degree-0 form of the subgroup Tate restriction, ported new in task port-profinitecohomology-l02-4. The marker `set_option backward.isDefEq.respectTransparency false in` comes from `port-source` and is still load-bearing: the statement is about `CFT.Foundations.tateRes A H 0` while the proof works on its definitional expansion `HomologicalComplex.homologyMap (restrictedRes A H) 0 ≫ (restrictedTateComplexHomologyIso A H 0).hom`, with `restrictedRes = tateComplex.map η` for the `Res ⊣ Coind` unit η, so the two degree-0 bridges (`tateZeroπ_comp_tateCohomologyFunctor_map`, `tateZeroπ_comp_tateCohomologyCoindIso`) only apply across that identification. All four load-bearing definitions live in the already-landed CFT/Foundations/TateChangeOfGroup.lean, each is a transparent wrapper and each has a verdict under dashboard/definitions/ (`restrictedTateComplex`, `restrictedTateComplexHomologyIso` filed by port-profinitecohomology-l01-6; `restrictedRes`, `tateRes` filed here), all `deferred` to the open task port-foundations-tag-pass-2-1 which owns that module (its file-level `attribute [local instance] Fintype.ofFinite` lines and its 12 unbaselined hidden seams). When those four tags land, this marker and this entry should go.",
+  "reason": "declared construction seam: the four load-bearing definitions are transparent wrappers in a landed Foundations module whose tag pass is task port-foundations-tag-pass-2-1; tagging only part of them would not remove the marker.",
+  "task": "port-profinitecohomology-l02-4",
+  "date": "2026-10-01",
+  "minimised": true
  }
 }

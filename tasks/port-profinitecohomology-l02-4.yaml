@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l02-4
 title: "Port 6 ProfiniteCohomology module(s), import level 2, slab 2: NormSnakeDeflation, NormSnakeInputHomNegOne, NormSnakeSeamMorphism, TateCohomologyZeroRes, TateNegOneCounitShapiroInverse, TateNegOneShapiroCrux"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-5, port-profinitecohomology-l01-6, port-profinitecohomology-l01-7]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,56 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+
+  2026-10-01 (session 1) — all 6 modules ported, green, warning-free, gate-clean.
+
+  Retired names repointed:
+    * `Foundations.tateCohomologyFunctor` -> `_root_.tateCohomologyFunctor` (Mathlib's; 4 sites in
+      NormSnakeInputHomNegOne.lean; RETIREMENT_MAP row `tateCohomologyFunctor`, TechDebt §C4 table
+      "shadowed Mathlib names ... only qualified sites need rewriting").
+    * `fixedRep A U` -> `Rep.quotientToInvariants A U` (6 sites incl. comments in
+      NormSnakeDeflation.lean; RETIREMENT_MAP row `fixedRep`, TechDebt §C4, commit 79319596f).
+    No retirement-map entries were added.
+
+  rc3 / bump fallout fixed: `LinearEquiv.ofLinear` -> `ofLinearMap`; `dif_pos/dif_neg/if_pos/if_neg`
+  -> `dite_eq_left/dite_eq_right/ite_eq_left/ite_eq_right` (deprecations); `letI` -> `let` on a Prop
+  goal; a `rfl` after `rw [standardHomEvalNegOneIso_hom_apply]` that rc3 now closes ("No goals");
+  `show` -> `change` where the linter `linter.style.show` demands it (3 sites); `omit [...] in` for
+  auto-included unused section variables (4 sites).
+
+  Rule 1: the file-level `attribute [local instance] Fintype.ofFinite` of 4 modules was replaced by
+  the named `noncomputable local instance instFintypeOfFinite<Module> (α) [Finite α] : Fintype α`
+  idiom (same as CFT/ProfiniteCohomology/TateNormSnakeMorphism.lean); the file-level
+  `set_option linter.style.openClassical false` + `open scoped Classical` of
+  TateNegOneCounitShapiroInverse.lean became two `open scoped Classical in` prefixes.
+
+  Definitions tagged `@[implicit_reducible]` (all transparent wrappers; one verdict file each under
+  dashboard/definitions/, verdict `tagged`): coinvDeflHom, invDeflHom, normSnakeHom (this task's
+  NormSnakeDeflation.lean), normSnakeL₀X₁Iso (NormSnakeInputHomNegOne.lean), normSnakeL₃X₂Iso,
+  normSnakeL₃X₃Iso (NormSnakeSeamMorphism.lean), shapiroModHomZero
+  (TateNegOneCounitShapiroInverse.lean), and in already-landed modules: normSnakeL₀X₂Iso,
+  normSnakeL₀X₃Iso, normSnakeL₃X₁Iso, normSnakeδ, normSESδ (NormSnake.lean), invariantsInclToFixed
+  (Deflation.lean), coeffInvariantsMap (TateCohomologyZeroNat.lean), cosetSumModHomZero
+  (TateNegOneCounit.lean).  Result: hidden `ours` seams 5 -> 0 and declared `ours` 4 -> 1.
+
+  Declared seam that remains: TateCohomologyZeroRes::tateZeroπ_comp_tateRes
+  (`set_option backward.isDefEq.respectTransparency false in`, from port-source), annotation key
+  `CFT.ProfiniteCohomology.TateCohomologyZeroRes::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateRes`,
+  cause construction.  Its 4 load-bearing definitions live in CFT/Foundations/TateChangeOfGroup.lean:
+  `restrictedTateComplex` / `restrictedTateComplexHomologyIso` already had `deferred` verdicts
+  (task port-foundations-tag-pass-2-1); `restrictedRes` / `tateRes` got new `deferred` verdicts to
+  the same task, whose notes were extended (no twin task filed).
+
+  `erw` kept (4 sites, all in NormSnakeSeamMorphism.lean): `rw` was tried on each and fails with
+  "Did not find an occurrence of the pattern" although the pattern prints verbatim — the instance
+  arguments of `PreservesCokernel.iso` / `(tateCohomologyFunctor 0).map` agree only at default
+  transparency.  Removing the two `respectTransparency.types false` markers there was also tried and
+  fails (the closing `PreservesCokernel.π_iso_hom` rewrite no longer unifies), so they stay.
+
+  Long proofs (rule 7): normSESδ_deflation_naturality (~45 lines), shapiroCoeff_cosetSumCoeff_sub_mem
+  (~75), negOneFwd_apply_eval (~65) each carry the three-questions comment; conclusion in all three
+  is that the length is restatement/glue whose general steps are already extracted, the strategies
+  are linear and non-circular, so nothing was restructured.
+
+  Dead ends: tagging `restrictedRes`/`tateRes` at the definition site would not clear the seam here
+  (the other two definitions are deferred to port-foundations-tag-pass-2-1), so it was not done.

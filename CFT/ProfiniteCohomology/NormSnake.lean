@@ -162,6 +162,7 @@ This is the `ShortComplex.SnakeInput.δ` of `normSnakeInput hT`, conjugated by t
 objectwise kernel/cokernel presentations `normSnakeL₀X₃Iso` / `normSnakeL₃X₁Iso`
 so that its source and target are the honest categorical kernel and cokernel of
 the tying norm at `X₃` and `X₁`. -/
+@[implicit_reducible]
 noncomputable def normSESδ (hT : T.ShortExact) :
     kernel (normCoinvariantsToInvariants.{u, u} T.X₃)
       ⟶ cokernel (normCoinvariantsToInvariants.{u, u} T.X₁) :=

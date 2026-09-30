@@ -1,0 +1,26 @@
+{
+ "definition": "CFT.Foundations.restrictedRes",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "tag it from the consuming module (`attribute [implicit_reducible] CFT.Foundations.restrictedRes` in CFT/ProfiniteCohomology/TateCohomologyZeroRes.lean)",
+   "outcome": "not possible in Lean: a reducibility attribute cannot be set globally outside the defining module, and the `local` form is a file-level attribute (gate rule 1) that does not reach the environment seamcheck re-checks",
+   "evidence": "recorded for the same module by task port-profinitecohomology-l01-6 (dashboard/definitions/CFT.Foundations.restrictedTateComplex.json, first `tried` entry: `failed to set reducibility status, ... has not been defined in this file`)"
+  },
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.restrictedRes` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (`tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)` — the Tate-complex functor applied to the adjunction unit; no data of its own.)",
+   "outcome": "not landed here, and it would not clear this task's seam even if it were: the load-bearing set of CFT.ProfiniteCohomology.TateCohomologyZeroRes::tateZeroπ_comp_tateRes is {restrictedTateComplex, restrictedTateComplexHomologyIso, restrictedRes, tateRes}, and the first two already carry `deferred` verdicts pointing at task port-foundations-tag-pass-2-1 (which owns this defining module: it must first replace the module's pre-existing file-level `attribute [local instance] Fintype.ofFinite` lines and settle the module's 12 hidden `ours` seams that predate the baseline). Tagging only the other two would leave the theorem declared with the same marker, so the four tags belong in one pass — that pass is port-foundations-tag-pass-2-1, whose notes were extended with these two definitions rather than filing a twin task.",
+   "evidence": "grep: CFT/Foundations/TateChangeOfGroup.lean:98 `attribute [local instance] Fintype.ofFinite`, :569 `attribute [local instance 10000] Fintype.ofFinite`; the seam's `needs` are in .lake/seams2.json (CFT.ProfiniteCohomology.TateCohomologyZeroRes::tateZeroπ_comp_tateRes); the two companion verdicts are dashboard/definitions/CFT.Foundations.restrictedTateComplex.json and CFT.Foundations.restrictedTateComplexHomologyIso.json (verdict `deferred`, task port-foundations-tag-pass-2-1)"
+  },
+  {
+   "fix": "API lemma in the consumer instead of unfolding (a degree-0 `tateRes` identity stated on the `tateZeroπ` presentation)",
+   "outcome": "rejected on inspection: such a lemma would have to live next to the definition (same landed Foundations module) and would still need the two `deferred` definitions unfolded at its own proof, i.e. the same seam one step up; the theorem `tateZeroπ_comp_tateRes` IS that API lemma for downstream users",
+   "evidence": "the proof of tateZeroπ_comp_tateRes (CFT/ProfiniteCohomology/TateCohomologyZeroRes.lean, marker `set_option backward.isDefEq.respectTransparency false in`) already reduces the statement to `tateZeroπ_comp_tateCohomologyFunctor_map` + `tateZeroπ_comp_tateCohomologyCoindIso`; what remains is exactly the definitional identification of `tateRes A H 0` with `homologyMap (restrictedRes A H) 0 ≫ (restrictedTateComplexHomologyIso A H 0).hom`"
+  }
+ ],
+ "reason": "Deferred, not intrinsic: transparent wrapper — `tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)` — the Tate-complex functor applied to the adjunction unit; no data of its own. The one-line `attribute [implicit_reducible]` at the definition site is the fix, but the defining module CFT/Foundations/TateChangeOfGroup.lean is the body of the already-open task port-foundations-tag-pass-2-1 (file-level `attribute [local instance] Fintype.ofFinite` cleanup + 12 unbaselined hidden `ours` seams + the verified tags for `restrictedTateComplex` and friends). Two of the four definitions this seam needs are already deferred to that task, so the seam is declared and annotated at its single consumer here (dashboard/annotations.json key CFT.ProfiniteCohomology.TateCohomologyZeroRes::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateRes).",
+ "wrapper": "`tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)` — the Tate-complex functor applied to the adjunction unit; no data of its own.",
+ "task": "port-foundations-tag-pass-2-1",
+ "filed_by": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01"
+}

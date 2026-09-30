@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.normSnakeL₃X₁Iso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site",
+   "outcome": "seam removed: the consuming theorems of this task no longer need this definition unfolded (seamcheck .lake/seams2.json / .lake/seams3.json); full build green",
+   "evidence": "tagged in CFT/ProfiniteCohomology/NormSnake.lean; full build green; NormSnakeSeamMorphism's declared seams lost it from `needs` (.lake/seams2.json)"
+  }
+ ],
+ "reason": "Transparent wrapper (PreservesCokernel.iso relabel), tagged in its pre-existing defining module.",
+ "task": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01",
+ "wrapper": "`PreservesCokernel.iso ShortComplex.π₁ (normVert T)` — an iso relabel."
+}

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.normSnakeHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site",
+   "outcome": "seam removed: the consuming theorems of this task no longer need this definition unfolded (seamcheck .lake/seams2.json / .lake/seams3.json); full build green",
+   "evidence": "tagged together with the norm presentation isos; `lake build` green (.lake/w-build4.log) and NormSnakeDeflation's declared seam `normSESδ_deflation_naturality` lost it from its `needs` (.lake/seams2.json)"
+  }
+ ],
+ "reason": "Transparent wrapper (snake-input morphism assembled from known maps), tagged in CFT/ProfiniteCohomology/NormSnakeDeflation.lean.",
+ "task": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01",
+ "wrapper": "A `ShortComplex.SnakeInput.Hom` structure instance whose data fields are `kernel.map`/`cokernel.map` of the tying square and the two middle legs `coinvDeflHom` / `invDeflHom`; the remaining fields are proofs."
+}

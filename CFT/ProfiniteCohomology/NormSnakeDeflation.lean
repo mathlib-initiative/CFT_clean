@@ -184,6 +184,17 @@ noncomputable def normSnakeHom :
     dsimp only [normSnakeInput]
     exact (cokernel.π_desc _ _ _).symm
 
+-- Long proof (PORT_STANDARD rule 7, ~45 tactic lines).  Is the length necessary?  Yes, but
+-- almost all of it is *restatement*: the `change` that puts the tying-square targets in their
+-- `(T.map …).Xᵢ` spelling and the two `have`s that name the transported outer legs; the argument
+-- proper is `hnat` (Mathlib's `SnakeInput.naturality_δ`) plus three rewrites.  Is there a lemma to
+-- extract or a construction to fix?  The two transport steps are already general lemmas
+-- (`preserves_cokernel_iso_comp_cokernel_map`, `kernel_map_comp_preserves_kernel_iso_inv`); what is
+-- left is the explicit argument list of `kernel.map`/`cokernel.map` for the tying square, which
+-- would only shrink behind a one-use abbreviation for those legs — not worth a definition, and the
+-- objects themselves are fixed by the statement.  Is the strategy suboptimal or circular?  Neither:
+-- it is the snake naturality of `normSnakeHom` read through the presentation isos, linear, and no
+-- lemma it uses depends on this theorem.
 set_option maxHeartbeats 500000 in
 -- Measured (hygiene-heartbeats-18): elaborates at 500000 heartbeats, fails at
 -- 450000.  Residual cost is the defeq-heavy `change` restatement of the tying

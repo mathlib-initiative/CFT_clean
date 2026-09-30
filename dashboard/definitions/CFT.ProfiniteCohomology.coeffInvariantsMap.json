@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coeffInvariantsMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site",
+   "outcome": "seam removed: the consuming theorems of this task no longer need this definition unfolded (seamcheck .lake/seams2.json / .lake/seams3.json); full build green",
+   "evidence": "before: NormSnakeSeamMorphism::tateZeroCokernelIso_naturality was a hidden `ours` seam needing it (.lake/seams.json); after tagging in CFT/ProfiniteCohomology/TateCohomologyZeroNat.lean the theorem is Mathlib-grade for `ours` (.lake/seams2.json) and the full build is green"
+  }
+ ],
+ "reason": "Transparent wrapper (`.hom` of a functor image), tagged in its pre-existing defining module.",
+ "task": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01",
+ "wrapper": "`((Rep.invariantsFunctor k G).map f).hom` — the underlying linear map of a functor image."
+}

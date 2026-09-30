@@ -161,6 +161,18 @@ lemma xInv_comp_gNegOne :
 -- default recursion depth is insufficient (hence the `maxRecDepth` bump below).
 -- Performance (`hygiene-heartbeats-20`): measured proof cost ~500 heartbeats, so the
 -- former `maxHeartbeats 1000000` override was retired (default budget suffices).
+-- Long proof (PORT_STANDARD rule 7, ~65 tactic lines).  Is the length necessary?  Yes: it walks
+-- one explicit composite across four different presentations (dual Hom-chains, the diagonal
+-- adjunction, `transferOfMulAction`'s coset fibre, the `Res ⊣ Coind` adjunction inverse) at the
+-- degree-`(-1)`/degree-`0` shape seam, and every step is a different API.  Is there a general lemma
+-- to extract, or a construction to fix?  The extraction has already been done: `negOneFwd_apply`,
+-- `xInv_comp_gNegOne`, `dualHomChainsXEquiv_apply_default` and `partialProd_default_eq` are
+-- separate lemmas above, and the transfer evaluation is isolated here as `hinner`; what remains is
+-- single-use glue whose statements mention only those pieces.  Is the strategy suboptimal or
+-- circular?  The term-level `Eq.trans (congrArg …)` / `Eq.trans (map_sum …)` pushes look unusual
+-- but are deliberate and documented inline (`rw` re-elaborates the `resCoind.symm` application at
+-- `instances` transparency, where the `X (-1) = X 0` identification is invisible); nothing it uses
+-- depends on this lemma.
 set_option maxRecDepth 10000 in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Explicit evaluation of the degree-`(-1)` crux composite.**  The transported

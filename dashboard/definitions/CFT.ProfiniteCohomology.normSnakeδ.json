@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.normSnakeδ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site",
+   "outcome": "seam removed: the consuming theorems of this task no longer need this definition unfolded (seamcheck .lake/seams2.json / .lake/seams3.json); full build green",
+   "evidence": "tagged in CFT/ProfiniteCohomology/NormSnake.lean; full build green"
+  }
+ ],
+ "reason": "Transparent wrapper (`.δ` of `normSnakeInput`, itself tagged — dashboard/definitions/CFT.ProfiniteCohomology.normSnakeInput.json).",
+ "task": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01",
+ "wrapper": "`(normSnakeInput hT).δ` — the snake connecting map of an already-tagged snake input; no data of its own."
+}

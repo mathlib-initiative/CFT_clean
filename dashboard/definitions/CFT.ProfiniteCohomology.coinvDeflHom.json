@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coinvDeflHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site",
+   "outcome": "seam removed: the consuming theorems of this task no longer need this definition unfolded (seamcheck .lake/seams2.json / .lake/seams3.json); full build green",
+   "evidence": "before: NormSnakeDeflation::coinvDeflHom_comp_normVert hidden `ours` needs ['coinvDeflHom','invDeflHom'] (.lake/seams.json); after the tag: `hidden ours 0` for the module (.lake/seams3.json), `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper (ShortComplex.homMk of three known maps), tagged in its defining module CFT/ProfiniteCohomology/NormSnakeDeflation.lean (new in this task).",
+ "task": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01",
+ "wrapper": "`ShortComplex.homMk (h0CoeffNorm T.X₁ P) (h0CoeffNorm T.X₂ P) (h0CoeffNorm T.X₃ P)` with the two squares from `h0CoeffNorm_naturality` — a short-complex morphism assembled from three known maps, no data of its own."
+}

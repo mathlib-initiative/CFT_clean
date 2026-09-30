@@ -122,6 +122,18 @@ lemma cosetSumCoeff_shapiroCoeff_sub_mem (B : Rep k ↥H) (b : B.V) :
   rw [hsum]
   exact Representation.Coinvariants.sub_mem_ker (⟨q₀.out, hq₀⟩ : ↥H) b
 
+-- Long proof (PORT_STANDARD rule 7, ~75 tactic lines).  Is the length necessary?  Yes: it proves
+-- three independent facts about the coset decomposition of `w` — that each coset restriction is
+-- coinduced (`hmem`), that the restrictions sum to `w` (`hsum_e`), and that their right-translates
+-- sum to `shapiroCoeff (cosetSumCoeff w)` (`hsum_trans`) — after which the difference is a sum of
+-- augmentation generators in one line.  Is there a general lemma to extract, or a construction to
+-- fix?  The three facts are all stated in terms of the locally `set` family `e q` (the restriction
+-- of `w` to the coset `q`), so extracting them means promoting `e` to a public definition used
+-- nowhere else; the genuinely general steps are already library lemmas (`Finset.sum_ite_eq`,
+-- `Representation.Coinvariants.sub_mem_ker`, `QuotientGroup.rightRel_apply`).  Is the strategy
+-- suboptimal or circular?  Neither: decompose-translate-reassemble is the standard Shapiro
+-- argument, and the opposite direction (`cosetSumCoeff_shapiroCoeff_sub_mem`) is proved
+-- independently, so nothing here is proved from the theorem it serves.
 open scoped Classical in
 omit [Fintype ↥H] in
 /-- **`shapiro ∘ cosetSum ≡ id` at cycle level.**

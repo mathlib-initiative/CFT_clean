@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.AddInvLim",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `tateZeroDiag_surjective` through the existing `mem_AddInvLim` (Iff.rfl)",
+   "outcome": "worked",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormLimits -> hidden_needs_ours 0 (was 8 before the fixes)"
+  }
+ ],
+ "reason": "Subgroup defined by a carrier; its membership lemma is the intended unfolding point.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.negOneLimit",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "API lemma `mem_negOneLimit` (Iff.rfl) and repointing",
+   "outcome": "insufficient: the port-source statement of `tateNegOneDiag_val_apply` (and the body of `tateNegOneDiag`) contain `x.2.2 U` for `x : negOneLimit A`, which only typechecks if the carrier unfolds",
+   "evidence": "seamcheck: tateNegOneDiag_ker still needed negOneLimit"
+  },
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "worked",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormLimits -> hidden_needs_ours 0 (was 8 before the fixes)"
+  }
+ ],
+ "reason": "Statement-forced: the port-source statements project out of membership, so the carrier must be visible at `.implicit`; `mem_negOneLimit` added as API too.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

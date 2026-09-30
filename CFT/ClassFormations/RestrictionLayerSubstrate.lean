@@ -68,11 +68,15 @@ example (U : OpenSubgroup G) : IsTopologicalGroup ↥(U : Subgroup G) := inferIn
 
 variable (U : OpenSubgroup G)
 
+-- Tagged (2026-10, port-classformations-l04-1): `resLayerQuotEquiv` and the statement of
+-- `resLayerQuotEquiv_symm_mk` feed `↥(resOpen U U')` to `equivMapOfInjective`, whose type is
+-- `↥(U'.map U.subtype)`; with the tag the two agree at `.implicit`.
 /-- **`resOpen U U'` — the push-forward open subgroup.** For an open subgroup
 `U' : OpenSubgroup ↥(U : Subgroup G)`, its image `(U'.toSubgroup).map (U).subtype`
 in `G`, which is open because `↥U ↪ G` is an open embedding (`U` is open). This
 is the restriction analog of the deflation preimage `fixedPreimage K`. -/
 -- blueprint.tex cf:axioms — push-forward of an open subgroup of `↥U` into `G`
+@[implicit_reducible]
 def resOpen (U' : OpenSubgroup ↥(U : Subgroup G)) : OpenSubgroup G where
   toSubgroup := (U'.toSubgroup).map (U : Subgroup G).subtype
   isOpen' := (U.isOpen.isOpenEmbedding_subtypeVal).isOpenMap _ U'.isOpen

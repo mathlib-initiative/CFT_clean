@@ -103,10 +103,12 @@ noncomputable def normKer (A : Rep k G) (U : OpenNormalSubgroup G) :
     Submodule k (Rep.quotientToInvariants A U.toSubgroup) :=
   LinearMap.ker (layerNorm A U)
 
+-- Transparent wrapper (`Representation.Coinvariants.ker` of the layer action).
 /-- The augmentation submodule `I_{G/U}C^U = ⟨σ·a - a⟩`, as a submodule of `C^U`.
 This is `Representation.Coinvariants.ker` of the `G ⧸ U`-representation `C^U`,
 the same object used for the coinvariants `(C^U)_{G/U}`. -/
 -- blueprint.tex cf:universal-norms (`I_{G/U}C^U = ∑_σ (σ-1)C^U`)
+@[implicit_reducible]
 noncomputable def augSub (A : Rep k G) (U : OpenNormalSubgroup G) :
     Submodule k (Rep.quotientToInvariants A U.toSubgroup) :=
   Representation.Coinvariants.ker (Rep.quotientToInvariants A U.toSubgroup).ρ

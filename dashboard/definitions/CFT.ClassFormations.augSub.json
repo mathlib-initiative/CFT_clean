@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.augSub",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in UniversalNorms.lean (`Representation.Coinvariants.ker` of the layer action)",
+   "outcome": "seam removed from layerNormTransition_augSub_le; only consumers are UniversalNorms/UniversalNormLimits; full build green",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormLimits -> hidden_needs_ours 0 (was 8 before the fixes)"
+  }
+ ],
+ "reason": "Transparent wrapper.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

@@ -75,14 +75,17 @@ universe u
 -- Route P (p15-finite-refactor-1): hypothesis-binder [Fintype G]->[Finite G];
 -- any enumeration required by a Mathlib API is supplied locally via
 -- Fintype.ofFinite (proof-irrelevance defeq).  The port standard forbids the file-level
--- `attribute [local instance] Fintype.ofFinite` this file used to carry (rule 1), so the two
--- carriers that need an enumeration in the statements below pin the same canonical instance
--- term as named local instances (they are `instance`s, hence reducible: no transparency seam).
+-- `attribute [local instance] Fintype.ofFinite` this file used to carry (rule 1), and a generic
+-- `[Finite α] : Fintype α` local instance would only respell it, so the two carriers that need an
+-- enumeration in the statements below (`G` and the subgroup `↥K`) pin the canonical instance term
+-- individually, as named local instances (they are `instance`s, hence reducible: no transparency
+-- seam).  Verified: with only these two, a full `lake build` of this module is green with 0
+-- warnings; no further carrier fails to synthesise.
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 variable (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
-noncomputable local instance instFintypeOfFiniteIntertwiner {α : Type*} [Finite α] :
-    Fintype α := Fintype.ofFinite α
+noncomputable local instance instFintypeGIntertwiner : Fintype G := Fintype.ofFinite G
+noncomputable local instance instFintypeKIntertwiner : Fintype ↥K := Fintype.ofFinite ↥K
 
 -- `groupHomology.indIso` (in the statements below) synthesises
 -- `DecidableRel (QuotientGroup.rightRel K)` / `DecidableEq` instances; use the
@@ -815,7 +818,8 @@ theorem completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_re
   -- reconciles the `barComplex`/`barResolution.complex` presentation seam by `isDefEq` in a clean
   -- context (≤800000 hb, ~3s).  BLOCKER (this session): applying that lemma HERE via `rw`/`conv rw`
   -- (motive focused on the block) `whnf`-times-out at 800000 hb.  Diagnosis: the file's
-  -- local `Fintype.ofFinite` instance (`instFintypeOfFiniteIntertwiner`) drives a divergent
+  -- local `Fintype.ofFinite` instances (`instFintypeGIntertwiner`/`instFintypeKIntertwiner`)
+  -- drive a divergent
   -- reduction on the giant coinvariants object when `rw` reconciles the block's boundary defeq
   -- (`homology (inhomogeneousChains (ind C))` ↔ `groupHomology (ind C)` domain, and the internal
   -- `barComplex`/`barResolution.complex` seam) — ELABORATION.md anti-pattern C.  So the fold is

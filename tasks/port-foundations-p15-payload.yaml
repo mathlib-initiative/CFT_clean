@@ -22,10 +22,19 @@ notes: |
   * Rule 1: the file-level `attribute [local instance] Fintype.ofFinite` of
     `CompleteStandardHomIntertwiner` and the two named ones of `CoindHomDualityLeafAssembly` were
     replaced by a named `noncomputable local instance … {α} [Finite α] : Fintype α`.
+    [**SUPERSEDED in session 5**: that generic instance is the banned ambient instance respelled
+    (review round 3, blocking); `CompleteStandardHomIntertwiner.lean:87-88` now declares the two
+    narrow carriers `Fintype G` and `Fintype ↥K` instead, and `CoindHomDualityLeafAssembly` is
+    port/cft's file (narrow `Fintype G`).]
   * Tagged in this slab (separate `attribute [implicit_reducible] …` commands, so the declaration
     signatures stay byte-identical to `port-source` — `sig_set` folds an `@[...]` prefix into the
     signature and rule 5 would fail): `barCmpLiftNegOp`, `barCmpLiftNeg`, `resolutionToBar`,
     `freeTensorHomDualityEquiv`, `freeTensorHomDualityIso`, `coinvariantsTensorMapEval`.
+    [**SUPERSEDED by the session-4 block**: after the two `port/cft` merges only `resolutionToBar`
+    (+ `resBarToBarComponent`, the five `RestrictedFree` wrappers and
+    `completeStandardHomComplexMap`) are tagged *by this contribution*; `barCmpLiftNeg`,
+    `freeTensorHomDualityEquiv`/`Iso` and `coinvariantsTensorMapEval` are port/cft's tags, and
+    `barCmpLiftNegOp` is **not tagged anywhere** — its verdict file was deleted in session 5.]
   * Declared seams (8, all annotated in `dashboard/annotations.json` top level, `cause:
     construction`, with per-definition `tried` records; verdicts in `dashboard/definitions/`):
     CoindHomDualityLeafAssembly::{coindHomDualityLeaf, crossConnectCochainMap_f_negSucc},
@@ -208,3 +217,38 @@ notes: |
     residual; `GroupHomologyIsoChangeOfResolution` — one declared row, measured Mathlib-only
     (`cause: upstream`), because `resolutionToBar` is tagged here.
 
+  2026-10-02 (session 5, review round 3 — two blocking items, both fixed):
+  * **Rule 1 laundering removed.** `CompleteStandardHomIntertwiner.lean` no longer declares the
+    generic `noncomputable local instance {α} [Finite α] : Fintype α` (semantically the banned
+    file-level `attribute [local instance] Fintype.ofFinite`, invisible to the gate's syntactic
+    check).  It now declares exactly the two carriers its statements need —
+    `instFintypeGIntertwiner : Fintype G` and `instFintypeKIntertwiner : Fintype ↥K`, both
+    `Fintype.ofFinite _` — matching the already-reviewed narrow repairs in
+    `CompleteResolutionInstances.lean:64` / `CoindHomDualityLeafAssembly.lean:75` /
+    `CoindHomTensorIndDuality.lean:129`.  Measured: `lake build
+    CFT.Foundations.CompleteStandardHomIntertwiner` green with 0 warnings with only these two, so
+    no third carrier fails to synthesise; the file comment above them now describes the code, and
+    the residual's diagnosis comment at ~line 821 names the two instances.  The child task
+    `port-foundations-p15-seamtags` was amended to prescribe the narrow form (and to forbid the
+    generic one) for the five modules it still has to scope.
+  * **False ledger record deleted.** `dashboard/definitions/CFT.Foundations.barCmpLiftNegOp.json`
+    claimed `verdict: tagged`, `outcome: landed`, but the l04 merge took port/cft's
+    `CoindHomDualityLeafAssembly.lean`, which carries no `implicit_reducible` on
+    `barCmpLiftNegOp` (the consumer `crossConnectCochainMap_f_negSucc` is a plain `rfl` there).
+    The definition is load-bearing in no seam row of the merged tree (`.lake/port-seams.json`,
+    5 modules; `barCmpLiftNegOp` appears in no `needs`), so the record was removed rather than
+    rewritten — the honest verdict vocabulary has no value for "not load-bearing", and a stale
+    `tagged` is exactly what lets a later session stop spending its budget.
+  * Fix-alongs: the `GroupHomologyIsoChangeOfResolution::…::groupHomologyIso_inv_eq` annotation's
+    `needs` is re-measured to the three constants the minimised row actually lists
+    (`Rep.barResolution`, `groupHomology`, `HomologicalComplex.single`; the six-entry round-3 list
+    was the wider `.default` set and is flagged as superseded in the note) — the `cause: upstream`
+    label is unchanged and still true.  The private `barCmpDown` verdict's second `tried` no longer
+    cites the vanished seam key `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero`
+    `captured: min`: it now cites port/cft's key `…::resBarToBarComponent_zero_comp_ε`, whose own
+    annotation records minimisation as *aborted* (`captured: false`, kernel max recursion depth),
+    states that `.lake/port-seams.json` covers only this task's five modules, and rests the
+    `difficult` verdict on the definition's body (SubtypeBarComparison.lean:286-305) plus the
+    module's rule-1 blocker, which are both verifiable read-only.
+  * Not re-litigated: nothing.  No Lean statement changed in this session; the only Lean edit is
+    the instance replacement and two comment lines in `CompleteStandardHomIntertwiner.lean`.

@@ -54,8 +54,14 @@ description: |
   * Rule 1: `CompleteResolutionInstances`, `CompleteStandardHomConnectData`,
     `CompleteStandardHomCrossConnectData`, `ShapiroNaturalityCoreComplete`,
     `TateCorRestrictedRelabel` carry a file-level `attribute [local instance] Fintype.ofFinite`.
-    Replacing it by a named `noncomputable local instance instFintypeOfFinite… {α} [Finite α] :
-    Fintype α := Fintype.ofFinite α` keeps the full build green (measured).
+    Replace it by **narrow** named instances, one per carrier the file's statements actually need
+    (`noncomputable local instance instFintypeH… : Fintype H := Fintype.ofFinite H`, likewise for
+    `↥K`, `Quotient …`, …), as `CompleteResolutionInstances.lean:64`,
+    `CoindHomDualityLeafAssembly.lean:75` and `CoindHomTensorIndDuality.lean:129` already do.
+    Do **not** use a generic `{α} [Finite α] : Fintype α` local instance: that is the same ambient
+    instance rule 1 bans, only respelled so the gate's syntactic check cannot see it (rejected in
+    review round 3 of the parent task; the parent's `CompleteStandardHomIntertwiner.lean:87-88` now
+    carries the two narrow instances `Fintype G` / `Fintype ↥K` instead, full build green).
   * Rule 5 blockers that must be settled before this campaign can pass the gate — these modules'
     CFT_clean text already differs from `port-source` in declaration signatures, so they fail
     `port_gate_check.py sigdiff` the moment they are touched at all:

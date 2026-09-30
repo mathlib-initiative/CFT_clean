@@ -204,14 +204,11 @@
  "CFT.Foundations.GroupHomologyIsoChangeOfResolution::backward.isDefEq.respectTransparency=false::groupHomologyIso_inv_eq": {
   "cause": "upstream",
   "needs": [
-   "CategoryTheory.ProjectiveResolution.lift",
-   "CategoryTheory.Functor.mapHomologicalComplex",
    "Rep.barResolution",
    "groupHomology",
-   "HomologicalComplex.single",
-   "Representation.Equiv.symm"
+   "HomologicalComplex.single"
   ],
-  "note": "Measured (minimised, `captured: min`, .lake/port-seams.json review round 3): NO CFT definition is load-bearing — `resolutionToBar`, the only candidate, is `@[implicit_reducible]` in this module (dashboard/definitions/CFT.Foundations.resolutionToBar.json), and what is left is Mathlib's `ProjectiveResolution.lift`/`mapHomologicalComplex`/`barResolution` machinery.  Flag width: `port-source` declares the narrower `backward.isDefEq.respectTransparency.types false`; measured here, the `.types` variant fails this proof with `unsolved goals` at the two `simp` steps of `comm`/`hlift`, because CFT_clean's cleaned `ShapiroGlueHomology` states its input lemma with different `Fintype`/`DecidableEq` binders — the reason is recorded in the file above the flag.",
+  "note": "Measured (minimised, `captured: true`, .lake/port-seams.json review round 4 \u2014 exactly these three constants; the six-entry list carried here in round 3 was the wider pre-minimisation `.default` set and is superseded): NO CFT definition is load-bearing — `resolutionToBar`, the only candidate, is `@[implicit_reducible]` in this module (dashboard/definitions/CFT.Foundations.resolutionToBar.json), and what is left is Mathlib's `ProjectiveResolution.lift`/`mapHomologicalComplex`/`barResolution` machinery.  Flag width: `port-source` declares the narrower `backward.isDefEq.respectTransparency.types false`; measured here, the `.types` variant fails this proof with `unsolved goals` at the two `simp` steps of `comm`/`hlift`, because CFT_clean's cleaned `ShapiroGlueHomology` states its input lemma with different `Fintype`/`DecidableEq` binders — the reason is recorded in the file above the flag.",
   "reason": "declared seam with an upstream cause: the residual load-bearing set is Mathlib-only, so there is nothing of ours left to fix; the flag stays and is declared.",
   "task": "port-foundations-p15-payload",
   "date": "2026-10-01",

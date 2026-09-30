@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousInfCochainMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`",
+   "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.ColimitBridge",
+   "evidence": "seamcheck: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ColimitBridge -> hidden_needs_ours 11 (first run) -> 1 -> 0; lake build CFT.ProfiniteCohomology.ColimitBridge green"
+  }
+ ],
+ "reason": "literally `cochainsMap (QuotientTopGroup.mk U) (coeffInf _ U)`, the cochain map inside `continuousInf`.",
+ "task": "port-profinitecohomology-l02-1-1",
+ "date": "2026-10-02"
+}

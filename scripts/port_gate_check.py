@@ -83,7 +83,7 @@ def declares(src: str, name: str) -> bool:
     short = name.split(".")[-1]
     return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
-                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+                     r"(?:[\w'.]+\.)?" + re.escape(short) + r"(?![\w'])", src, re.M) is not None
 
 FILE_LEVEL_RE = (re.compile(r"^set_option\s"), re.compile(r"^attribute\s*\[\s*(-instance|local instance|-simp|local simp)"))
 def file_level_lines(text):

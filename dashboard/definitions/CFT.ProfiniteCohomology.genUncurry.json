@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.genUncurry",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rewrite with `genUncurry_zero_apply`/`genUncurry_succ_apply` + `genCarrierSucc_resolutionMap` in `genUncurry_resolutionMap`",
+   "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.ColimitBridge",
+   "evidence": "seamcheck: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ColimitBridge -> hidden_needs_ours 11 (first run) -> 1 -> 0; lake build CFT.ProfiniteCohomology.ColimitBridge green"
+  }
+ ],
+ "reason": "structurally recursive, not a wrapper.",
+ "task": "port-profinitecohomology-l02-1-1",
+ "date": "2026-10-02"
+}

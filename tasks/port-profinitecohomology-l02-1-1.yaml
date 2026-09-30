@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l02-1-1
 title: "Port CFT/ProfiniteCohomology/ColimitBridge.lean (reshaped continuous-cohomology subsystem) onto Mathlib's TopRep API"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Split out of port-profinitecohomology-l02-1: the 1752-line ColimitBridge is on the reshaped list (tasks/sources/reshaped_modules.json) and needs a rebase of its homogeneous/inhomogeneous cochain bridge onto Mathlib #41144's object-level TopRep API, not a mechanical port; it does not fit the parent session."
@@ -39,3 +39,67 @@ description: |
 notes: |
   Filed 2026-09-30 by port-profinitecohomology-l02-1 (session 1), which landed CompactTateLimitExact,
   ContinuousDimensionShift and ContinuousInfResDimShiftSES and did not start this module (no partial Lean left).
+
+  Session 2 (2026-10-02, worktree_000072): DONE. ColimitBridge ported onto Mathlib's TopRep API, every port-source
+  declaration name kept (nothing recorded under `dropped`), 0 warnings, no set_option, no erw, seamcheck hidden
+  `ours` 0 / declared 0.
+  - Reshape (CONTCOHOM_TOPREP §2): `nestedObj A n := resolutionX (discreteModel A) n`; `genCarrierSucc`/`genUncurry`
+    over `X : TopRep k G`; `(MultiInd.functor (n+1)).map φ` -> `resolutionMap (ContinuousMonoidHom.id G) φ (n+1)`;
+    `pull f hf B` -> `resolutionMap ⟨f, hf⟩ (𝟙 (res f B))`; `MultiInd.d` -> `TopRep.d`; `fixedRepTop A U` ->
+    `(relInvariantsFunctor k U).obj (discreteModel A)`; `fixedRep` -> `Rep.quotientToInvariants` (retirement map);
+    `continuousGroupPullbackCochains φ hφ X ≫ (homogeneousCochains k H).map f` -> `cochainsMap ⟨φ, hφ⟩ f`
+    (general naturality keeps the hypotheses `(φ : G₁ →* G₀) (hφ : Continuous φ)`); `continuousInf A n U` ->
+    `continuousInf (discreteModel A) n U`. Unused section instances are `omit`ted (T2Space G dropped from the
+    section variables: never used).
+  - Not definitional any more: the finite layer is no longer `discreteModel (fixedRep A U)`. New
+    `relInvariantsDiscreteModelIso A U : relInv-layer ≅ discreteModel (Rep.quotientToInvariants A U)` (identity on
+    vectors, carriers are different subtypes) and `homogeneousCochainsCoeffIso e` (cochainsMap along id both ways);
+    `fixedLayerHomogInhomogCochainIso` = coefficient iso ≫ `homogInhomogCochainIso`. `fixedRepTopForgetIso_hom_hom`
+    / `_inv_hom` now state the identity on underlying vectors (`= 𝟙 _` is ill-typed with distinct carriers).
+  - New API: `genUncurry_resolutionMap` (the one lemma behind genUncurry_map/_pull), `genCarrierSucc_resolutionMap`,
+    `nestedCarrierSucc_ρ/_d_zero/_d_succ`, `nestedCarrierZero_ρ`, `nestedUncurryAt_zero`, `mem_homogInvSub`,
+    `homogToInhomogDeg_coe_forget`, `homogInhomogCochainDegIso_hom(_apply)`, `homogInhomogCochainIso_hom_f_eq/_apply`,
+    `forget_cochainsMap_f_val` (+ `_id_`), `fixedLayerHomogInhomogCochainIso_hom_f_apply`,
+    `finiteLayerContCochainIso_hom(_f_apply)`, `contCochainInclusion_f_apply`, `contCochainInflation_f_apply`,
+    `bridgeG_hom`, `bridgeU_hom`, `partialProd_comp_monoidHom`.
+  - Tagged `@[implicit_reducible]` (wrappers): nestedCarrierZero/Succ, genCarrierSucc (LinearEquiv.refl relabels),
+    homogInvSub (= ρ.invariants), homogeneousCochainsCoeffIso, continuousInfCochainMap,
+    continuousInflationCochainMap (literal cochainsMaps), and `coeffInfl` in its defining module Inflation.lean.
+    Verdicts under dashboard/definitions/ (tagged / api-lemma for the recursive defs).
+  - Gate fix: `scripts/port_gate_check.py` `declares` (reshaped-module presence check) did not recognise a dotted
+    declaration name (`theorem MonoidHom.map_partialProd`), reporting it GONE; it now allows a namespace prefix.
+  - Long proofs: six > 40 lines (max ≈95, isContinuousCochain_of_continuous), three-question comments in place.
+
+  Session 3 (review round 2): seamcheck on the module now reports hidden `ours` 0 / declared 0 and hidden
+  non-convention `upstream` 0 (the only two non-convention reports, `fixedRepTopForgetIso_hom_hom`/`_inv_hom`, are
+  `:= rfl` API bodies, exempt). Removed, not annotated:
+  - `homogInhomogCochainIso_inflation` (needed `TopRep.inflιapp`, `QuotientTopGroup.mk`): terminal `rfl` ->
+    `exact TopRep.inflιapp_apply _`; `key` no longer rides `QuotientTopGroup.mk ≡ QuotientGroup.mk'` — proved from
+    `partialProd_comp_monoidHom (↑(QuotientTopGroup.mk U))` + `MonoidHom.coe_ofClass`, `QuotientTopGroup.coe_mk`,
+    `QuotientGroup.mk'_apply`.
+  - `continuousInflationCochainMap_comp_bridgeV_chain` (needed `QuotientTopGroup.map`): a pointwise `hq`
+    (`QuotientTopGroup.map … (.id G) h y = QuotientGroup.map … (MonoidHom.id G) h y`) from
+    `DFunLike.congr_fun (QuotientTopGroup.coe_map …)`, then `simp only [hq]; rfl` (remaining needs all convention:
+    `ContinuousMonoidHom.id`, `Subgroup.comap`, `codRestrict`, `subtypeL`, …).
+  - `isContinuousCochain_of_continuous`: the chart lookup duplicated in both conclusions hoisted into one `cover` step.
+  - Stale docstring fixed: the homogeneous↔inhomogeneous iso docstring was attached to `homogInhomogCochainDeg_comm`
+    (and mentioned a `sorry`/deferred proof); moved to `homogInhomogCochainIso`, `_comm` got its own docstring.
+  Lessons:
+  - Next time, when a statement passes a plain morphism `f : X ⟶ Y` where upstream expects `res φ X ⟶ Y` (φ = id),
+    state an `_id` twin of each API lemma (`forget_cochainsMap_id_f_val`, `genUncurry_map`): `rw` with the general
+    lemma fails because the argument's type only matches `res ↑id X ⟶ _` at default transparency.
+  - Next time, reassociate composites that pass through `α.app` of a natural iso between composite functors
+    (`forgetCochainComplex ⋙ homologyFunctor`) with a term-mode `Eq.trans` chain, not `rw [Category.assoc]` nor
+    `calc` (the objects differ by `Functor.comp_obj`, so `rw` finds no instance and `calc` finds no `Trans`).
+  - Watch for `simp only [foo_succ]` where `foo_succ` is an `rfl` lemma about one of our recursive defs: simp uses it
+    as a dsimp step and the seam checker charges the def (`nestedUncurryAt`); `rw [foo_succ A n]` with explicit
+    arguments rewrites under binders too (closed pattern) and leaves no seam.
+  - Watch for simp lemmas stated with `n + 2` against goals with `n + 1 + 1` (and `1` vs `0 + 1` after `induction`):
+    the discrimination tree misses them silently; use `rw` inside a `funext` `have`.
+  - Next time, rewrite a `ContinuousMonoidHom` application into its `MonoidHom` form with
+    `rw [← MonoidHom.coe_ofClass]` then `DFunLike.congr_fun (coe_map …)` via `exact`; `rw [coe_map]` fails when the
+    map's proof argument (`h : V ≤ U` for `V ≤ comap id U`) is only well-typed at default transparency.
+  - Next time, compare each seamcheck `needs` list against `dashboard/convention.json` `constants` before reporting:
+    non-convention `upstream` seams (e.g. our `CFT/ForMathlib` `QuotientTopGroup.mk`) need removal or annotation too.
+  - Measured: seamcheck on this 1880-line module takes 3.5-8 min
+    (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ColimitBridge`).

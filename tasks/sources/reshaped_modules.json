@@ -57,7 +57,11 @@
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
-   "dropped": {},
+   "dropped": {
+    "multiInd_functor_additive": "MultiInd-tower additivity: port-source's functor-level MultiInd.functor / MultiInd.complex / ContinuousCohomology.homogeneousCochains are object-level on the upstream API (TopRep.resolutionX X n, TopRep.homogeneousCochains X; Mathlib #41144, CONTCOHOM_TOPREP.md §2), so there is no functor to be additive; their only use was the additivity of the functor-level continuousCohomology, now continuousCohomology_additive on ContinuousCohomology.functor via ContinuousCohomology.map_coeff_add (CFT/ForMathlib/.../ContCohomology/Functoriality.lean); no consumer outside this module (git grep port-source)",
+    "multiInd_complex_X_additive": "MultiInd-tower additivity: port-source's functor-level MultiInd.functor / MultiInd.complex / ContinuousCohomology.homogeneousCochains are object-level on the upstream API (TopRep.resolutionX X n, TopRep.homogeneousCochains X; Mathlib #41144, CONTCOHOM_TOPREP.md §2), so there is no functor to be additive; their only use was the additivity of the functor-level continuousCohomology, now continuousCohomology_additive on ContinuousCohomology.functor via ContinuousCohomology.map_coeff_add (CFT/ForMathlib/.../ContCohomology/Functoriality.lean); no consumer outside this module (git grep port-source)",
+    "homogeneousCochains_additive": "MultiInd-tower additivity: port-source's functor-level MultiInd.functor / MultiInd.complex / ContinuousCohomology.homogeneousCochains are object-level on the upstream API (TopRep.resolutionX X n, TopRep.homogeneousCochains X; Mathlib #41144, CONTCOHOM_TOPREP.md §2), so there is no functor to be additive; their only use was the additivity of the functor-level continuousCohomology, now continuousCohomology_additive on ContinuousCohomology.functor via ContinuousCohomology.map_coeff_add (CFT/ForMathlib/.../ContCohomology/Functoriality.lean); no consumer outside this module (git grep port-source)"
+   },
    "dropped_prefixes": []
   },
   "CFT/ProfiniteCohomology/ContinuousCohomologyTransportFinite.lean": {

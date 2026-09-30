@@ -271,6 +271,41 @@ def inherited_theorem(base_src, cur_src, short):
     a = decl_block(base_src, short); b = decl_block(cur_src, short)
     return a is not None and a == b
 
+TASK_KEYS = {"schema_version", "id", "title", "status", "priority", "depends_on", "summary", "description", "notes"}
+def cmd_tasks():
+    """Task-file validation, the same rules tend applies after the merge (an invalid task file there bounces the
+    whole contribution): allowed keys, status open|complete, priority default|high|max, known deps, no cycle."""
+    import yaml  # PyYAML is available in the tend environment; fall back to a regex check if not
+    bad = []; tasks = {}
+    for f in sorted(Path("tasks").glob("*.yaml")):
+        try: d = yaml.safe_load(f.read_text(encoding="utf-8"))
+        except Exception as e: bad.append(f"{f.name}: not valid YAML ({str(e)[:80]})"); continue
+        if not isinstance(d, dict): bad.append(f"{f.name}: not a mapping"); continue
+        extra = set(d) - TASK_KEYS
+        if extra: bad.append(f"{f.name}: unknown top-level key(s) {sorted(extra)}")
+        if d.get("status") not in ("open", "complete"): bad.append(f"{f.name}: status must be open|complete (got {d.get('status')!r})")
+        if d.get("priority", "default") not in ("default", "high", "max"): bad.append(f"{f.name}: priority must be default|high|max (got {d.get('priority')!r})")
+        if d.get("id") and d["id"] != f.stem: bad.append(f"{f.name}: id {d['id']!r} does not match the file name")
+        deps = d.get("depends_on") or []
+        if not isinstance(deps, list): bad.append(f"{f.name}: depends_on must be a list"); deps = []
+        tasks[f.stem] = (d.get("status"), [str(x) for x in deps])
+    for t, (st, deps) in tasks.items():
+        for dep in deps:
+            if dep not in tasks: bad.append(f"{t}: depends_on unknown task {dep!r} (tend drops it silently — the task would become ready)")
+        if st == "complete" and any(tasks.get(dep, ("open", []))[0] == "open" for dep in deps):
+            bad.append(f"{t}: complete task depends on open task(s) {[d for d in deps if tasks.get(d, ('open', []))[0] == 'open']}")
+    state = {}
+    def dfs(t, stack):
+        if state.get(t) == 2: return
+        if state.get(t) == 1: bad.append("dependency cycle through " + " -> ".join(stack + [t])); return
+        state[t] = 1
+        for dep in tasks.get(t, (None, []))[1]:
+            if dep in tasks: dfs(dep, stack + [t])
+        state[t] = 2
+    for t in tasks: dfs(t, [])
+    if bad: fail(f"{len(bad)} task-file problem(s) (tend's post-merge validation would bounce this contribution):\n  " + "\n  ".join(bad[:12]))
+    print(f"   tasks OK: {len(tasks)} task files valid")
+
 def load_ledger():
     """Per-definition verdicts: dashboard/definitions/<Fully.Qualified.Name>.json (one file per definition, so
     parallel chunks never conflict) merged over the legacy dashboard/definitions.json dict."""
@@ -354,5 +389,6 @@ def cmd_seams(seams_json, files):
 
 if __name__ == "__main__":
     sub, args = sys.argv[1], sys.argv[2:]
+    if sub == "tasks": cmd_tasks(); sys.exit(0)
     {"global-options": lambda: cmd_global(args), "sigdiff": lambda: cmd_sigdiff(args[0], args[1:]),
      "warnings": lambda: cmd_warnings(args[0], args[1:]), "seams": lambda: cmd_seams(args[0], args[1:])}[sub]()

@@ -9,13 +9,18 @@
   },
   {
    "fix": "Landed the verified tag: `attribute [implicit_reducible] DefiningRelation` immediately after the definition in CFT/Foundations/InflationRestriction.lean (same one-line form as at 581ba8ad2).",
-   "outcome": "LANDED. Rule 1 no longer blocks it: the gate was changed on 2026-09-30 (commit 9b80a6a81, PORT_STANDARD.md rule 1 as amended) to charge a pre-existing module only for the file-level lines the PR *adds*, so the module's inherited `attribute [local instance] Fintype.ofFinite` is tracked as dashboard debt instead of blocking the tag. The blanket attribute was therefore left untouched (touching it is a separate module-cleanup job, not required by the standard).",
-   "evidence": "task port-foundations-tag-pass-2-1: full `lake build` = `Build completed successfully (3552 jobs)` (.lake/worker-build.log); `bash scripts/port-gate.sh` = GATE PASS, with `rule 1 OK: no file-level options added in 4 file(s) (5 inherited line(s) in pre-existing files, tracked by the dashboard)`."
+   "outcome": "Superseded by the concurrent landing on port/cft (task port-profinitecohomology-l01-2-2, `@[implicit_reducible]` directly on the definition at InflationRestriction.lean:408). port-foundations-tag-pass-2-1 had added a second, equivalent `attribute [implicit_reducible] DefiningRelation` line; after merging port/cft the two tags collided (`failed to set [implicit_reducible], DefiningRelation is not currently [semireducible]`), so this task's duplicate line was removed and port/cft's tag is the one in the tree.",
+   "evidence": "task port-foundations-tag-pass-2-1: with the duplicate line, merged build failed with `CFT/Foundations/InflationRestriction.lean:414:11: failed to set `[implicit_reducible]``; after removing it the full `lake build` is green again and the definition carries exactly one tag."
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.DefiningRelation` (CFT/Foundations/InflationRestriction.lean:409): a named `Prop`: the `∀ σ τ, …` defining relation itself (unfolding it is its only use)",
+   "outcome": "tag landed in the defining module; the full build stays green and every seam that was load-bearing on this definition disappears (declared `ours` seams of CFT.Foundations.InflationRestriction 14 → 6, hidden `ours` 59 → 41, all six residual seams now load-bearing only on the three wrappers that live in other modules).",
+   "evidence": "lake build → `Build completed successfully (3541 jobs)` with all 34 tags in place; `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams2.json CFT.Foundations.InflationRestriction` → checked 165 fail 73 hidden 60 declared 13, hidden `ours` 41, declared `ours` 6 (before the tags, same command/worktree: fail 83 hidden 68 declared 15, hidden `ours` 59, declared `ours` 14). This definition appears in no load-bearing (`needs`) set afterwards."
   }
  ],
- "reason": "Transparent wrapper (a `Prop` abbreviation: a `def` that merely names the displayed relation `∀ σ τ, A.ρ (s (mk' H σ)) (x (conjH s σ τ)) - x τ = A.ρ τ (y₀ (mk' H σ)) - y₀ (mk' H σ)`.); the `@[implicit_reducible]` tag removes all 6 seams that needed it, with a green full build. Tagged and landed by port-foundations-tag-pass-2-1 (the rule-1 blocker recorded by port-foundations-tag-pass-2 was removed by the 2026-09-30 gate amendment).",
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): a named `Prop`: the `∀ σ τ, …` defining relation itself (unfolding it is its only use). Tagging it is the standard's own fix, it needs no restatement of any theorem, and the full build is green.",
  "wrapper": "a `Prop` abbreviation: a `def` that merely names the displayed relation `∀ σ τ, A.ρ (s (mk' H σ)) (x (conjH s σ τ)) - x τ = A.ρ τ (y₀ (mk' H σ)) - y₀ (mk' H σ)`.",
- "task": "port-foundations-tag-pass-2-1",
+ "task": "port-foundations-tag-pass-2-1, port-profinitecohomology-l01-2-2",
  "filed_by": "port-foundations-tag-pass-2",
  "date": "2026-09-30"
 }

@@ -53,10 +53,14 @@ Each failing theorem is bucketed by `L`:
 tool, never hand-edited). Most frequent: `Function.Injective`, `Set.Subset`, `Set.range`,
 `Quotient.mk`, `Eq.mpr`, `CategoryTheory.eqToHom`.
 
-Cross-cut: **declared** (the theorem carries a core `set_option … in` marker in its preamble — above
-its docstring and attributes — or inside its proof) vs **hidden** (no marker). `erw` and `change` are
-recorded but do *not* declare a seam: a `change` anywhere in a proof must not launder an unfolding of
-one of our definitions (checker bug found by a worker on 2026-09-30 and fixed the same night).
+Cross-cut: **declared** (the theorem carries a core `set_option … in` marker — anywhere in the
+block Lean attaches to it, since the marker must sit *above* the docstring and attributes — or
+inside its proof, or its file carries a file-level core option) vs **hidden** (no marker). `erw` and
+`change` are recorded but do **not** declare a transparency seam: a `change` anywhere in a proof
+must not launder an unfolding of one of our definitions (checker bug found by a worker on
+2026-09-30; the classifier itself was corrected on 2026-10-01 in task
+`port-profinitecohomology-l01-2-3`, where `erw`/`change` stopped implying `declared` — `erw` has
+rule 5). They are still reported, per failing theorem, in `weak_markers`.
 
 Cost: ~2 ms per theorem; loading a module dominates (20–60 s, one process per module; a whole
 slab can be checked from one process that imports the slab's aggregate module).
@@ -184,6 +188,24 @@ that is the expected case, and rules 2 and 5 are written so that it costs nothin
 request_changes in 449).
 
 ## 6. Decisions log
+
+2026-10-01: `dashboard/tools/seamcheck.py` marker detection fixed in both directions — a core
+`set_option … in` is now found wherever Lean accepts it (the old regex required it to sit exactly
+three lines above the `theorem`, so a normal multi-line docstring hid it), and `erw`/`change` no
+longer imply `declared`. So that no landed module goes red because the *classifier* changed, the
+gate treats a seam as inherited — dashboard-tracked, not charged — when its declaration is
+**byte-identical to the merge base** (`dashboard/seam-baseline.json`'s judgement, computed instead
+of listed), on both the hidden and the declared-but-unannotated branch
+(`scripts/port_gate_check.py`'s `inherited_theorem`, landed concurrently by
+`port-profinitecohomology-contcochain-api-2`'s sibling session and kept as the single
+implementation when the two branches merged). A declaration the PR edits is charged exactly as
+before. Measured fallout on the 17 ProfiniteCohomology/Cup modules that have
+`change`/`erw`-only proofs with failing seams: 1 seam reclassified hidden
+(`NegativeStandardComplex::negDiff_comp_negDiff`, needs `negDiff`) and 1 reclassified declared
+(`TateNegOneNaturality::normShortComplex_range_toCycles`, already baselined); the repo-wide
+re-measurement and the dashboard regeneration are task
+`port-profinitecohomology-contcochain-api-2`. Regression test:
+`python3 dashboard/tools/test_seamcheck_markers.py`.
 
 2026-09-29 (Edison): first `ours` budget 10 → 4 per 100 theorems, step 2 per slab — **superseded the same evening by the per-definition attempt budget (rule 3): ≤ 25 tool calls, ≤ 1 session per load-bearing definition, checkable `difficult` records, no count cap**; long-proof
 thresholds 40 / 100 / 200; `implicit_reducible` allowed for transparent wrappers with reviewer

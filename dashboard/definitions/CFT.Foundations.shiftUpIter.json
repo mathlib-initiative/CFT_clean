@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.shiftUpIter",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "API lemmas first: the module already has `shiftUpIter_zero` / `shiftUpIter_succ` (`:= rfl`), and they do not help — the four `shiftUpIter_δ_*` proofs need the recursion equation inside the *type* of `shiftUpIter_δ` (an implicit argument of `groupCohomology.δ`), not in the goal, so no `rw` can reach it.",
+   "outcome": "Not sufficient; the seams remained (4 theorems).",
+   "evidence": ".lake/ds2.json: `shiftUpIter_δ_iso`, `shiftUpIter_δ_surjective`, `shiftUpIter_δ_G_iso`, `shiftUpIter_δ_G_surjective` all FAIL with minimised `needs = [CFT.Foundations.shiftUpIter]`, error `ARG groupCohomology.δ ⋯ : groupCohomology ((shiftUpShortComplex (shiftUpIter A p)).map (resFunctor H.subtype)).X₃ n ⟶ …`."
+  },
+  {
+   "fix": "`attribute [implicit_reducible] shiftUpIter`, although the definition is *recursive* (TechDebt.md Part I §8: tagging a recursive definition is a separate decision, not a default; the warning there is about a statement that mentions the definition at a numeral, which is not the shape here — these four proofs need the symbolic `p + 1` equation).",
+   "outcome": "Works. What-if first (`scripts/seamprobe.py … --assume CFT.Foundations.shiftUpIter`): all four go FAIL → OK. Then applied: module rebuild green, whole-tree `lake build` green, and the probe reports the four as OK with the real tag.",
+   "evidence": "probe before: 4 × FAIL [CFT.Foundations.shiftUpIter]; with `--assume`: 4 × OK; after the tag: `SEAMCHECK … shiftUpIter_δ_iso thm OK`, likewise the other three."
+  }
+ ],
+ "reason": "Simple structural recursion on ℕ over `shiftUp` (`A_0 = A`, `A_{p+1} = shiftUp A_p`), tagged because the four iterated-δ proofs need the recursion equation in an implicit argument where no API lemma can be applied. Tagging is safe here: the whole tree builds unchanged.",
+ "task": "port-foundations-tag-pass-1-1",
+ "date": "2026-09-30"
+}

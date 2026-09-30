@@ -1,0 +1,46 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-2-2-1
+title: "Tag shiftUpShortComplex / shiftUpFunctor / conjEndo @[implicit_reducible] and clear the declared seams of their three modules"
+status: open
+priority: default
+depends_on: []
+summary: >
+  Three transparent wrappers outside `CFT/Foundations/InflationRestriction.lean` are the only remaining
+  load-bearing definitions of that module's six residual declared `ours` seams:
+  `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606, a `ShortComplex.mk` of
+  `shiftUpHom` and `cokernel.π`), `CFT.Foundations.shiftUpFunctor`
+  (CFT/Foundations/DimensionShiftFunctor.lean:135, a functor record on `shiftUp`) and
+  `CFT.Foundations.conjEndo` (CFT/Foundations/ChangeCompat.lean:2218, `conj ≫ eqToHom`).
+  Tagging them `@[implicit_reducible]` removes those seams (measured: after
+  port-profinitecohomology-l01-2-2's 34 in-module tags, `seamcheck`'s *minimised* load-bearing sets for the
+  six theorems are exactly `{shiftUpShortComplex}`, `{shiftUpShortComplex, shiftUpFunctor}` and
+  `{conjEndo}` — minimisation means the strict `.implicit` check passes once those constants may unfold).
+  The tags were not landed there because each pulls its defining module into the gate's changed set, where
+  rule 2 demands annotations + per-definition verdicts for that module's pre-existing **declared** `ours`
+  seams (the hidden-seam baseline covers only hidden ones). That cleanup is this task.
+description: |
+  ## Scope
+  1. `@[implicit_reducible]` on the three definitions above (reviewer confirms each is a transparent
+     wrapper; all three are `ShortComplex.mk` / functor record / `eqToHom` relabel shapes that
+     PORT_STANDARD.md §5 licenses).
+  2. Full `lake build` green, then `python3 dashboard/tools/seamcheck.py` on
+     `CFT.Foundations.DimensionShift`, `CFT.Foundations.DimensionShiftFunctor`,
+     `CFT.Foundations.ChangeCompat` and `CFT.Foundations.InflationRestriction`: for every **declared**
+     `ours` seam of the three newly-touched modules either remove it at the definition or add the
+     `dashboard/annotations.json` entry (`cause: construction`) plus a
+     `dashboard/definitions/<Name>.json` verdict for each `CFT.*` definition it needs.
+  3. In `CFT/Foundations/InflationRestriction.lean` the six theorems
+     `transgressionHigher_dimShift_square`, `resToInvariantsHigher_dimShift_square`,
+     `kerInflationShiftIso_hom_comp_ι_δ`, `kerInfShiftKerComp_comp_zero`, `kerInfShiftKey_natTrans`,
+     `resH0NatIso_hom_conjEndo_comm` then stop being seams: delete their
+     `set_option backward.isDefEq.respectTransparency false in` markers (three of them only carry a
+     `change` in the proof body, which is what `seamcheck` currently counts as a declaration) and their
+     `dashboard/annotations.json` entries, and flip
+     `dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpFunctor,conjEndo}.json` from
+     `deferred` to `tagged`.
+  4. Note the seamcheck cost: `CFT.Foundations.InflationRestriction` alone takes ~25 min (165 theorems),
+     `ChangeCompat`/`DimensionShift` are comparable — run them detached and poll.
+notes: |
+  Filed 2026-09-30 by the worker of port-profinitecohomology-l01-2-2, which tagged the 34 in-module
+  wrappers of InflationRestriction.lean and reduced its declared `ours` seams to the six above, all of
+  them blocked only on these three external definitions.

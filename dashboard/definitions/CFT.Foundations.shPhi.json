@@ -1,14 +1,14 @@
 {
  "definition": "CFT.Foundations.shPhi",
- "verdict": "deferred",
+ "verdict": "tagged",
  "tried": [
   {
-   "fix": "`attribute [implicit_reducible] shPhi` at the definition (CFT/Foundations/ShapiroUnitBridge.lean:47), together with the other three of shEval1 / shPhi / shRes / linYonedaMap",
-   "outcome": "verified to work: with all four tagged, `lake build CFT.Foundations.Shapiro` is green and both declared `ours` seams of CFT/Foundations/Shapiro.lean (`sh_zero`, `shPhi_naturality`) disappear; no new hidden seam appears (every remaining hidden `ours` failure of the module is in dashboard/seam-baseline.json). The tags on shPhi / shRes / linYonedaMap were then reverted in this task, because they live in CFT/Foundations/ShapiroUnitBridge.lean and CFT/Foundations/ShapiroGlue.lean, and editing those files pulls them into the port gate's changed-file set, where their own 20 declared seams (18 `set_option backward.isDefEq.respectTransparency false in` in ShapiroGlue.lean, 2 in ShapiroUnitBridge.lean) would each need an annotation and a per-definition verdict -- a separate, Foundations-scoped job. Filed as task port-profinitecohomology-l01-7-1-1.",
-   "evidence": ".lake/seams-shap.json (seamcheck of CFT.Foundations.Shapiro with the four tags in place): 26 ok / 13 fail, and the `ours` failures are exactly the six baselined hidden ones -- `sh_zero` and `shPhi_naturality` are gone; `grep -c 'set_option backward' CFT/Foundations/ShapiroGlue.lean` = 18, ShapiroUnitBridge.lean = 2"
+   "fix": "`attribute [implicit_reducible] shPhi` at the definition (CFT/Foundations/ShapiroUnitBridge.lean)",
+   "outcome": "`attribute [implicit_reducible] shPhi` written right after the definition in CFT/Foundations/ShapiroUnitBridge.lean (the `attribute` form, not `@[...]`, so `scripts/port_gate_check.py sigdiff` sees an unchanged signature). This is the landing of the `deferred` verdict of task port-profinitecohomology-l01-7-1.",
+   "evidence": "full `lake build` green (3548 jobs, .lake/worker-build.log: `Build completed successfully`); seamcheck of CFT.Foundations.{Shapiro,ShapiroGlue,ShapiroUnitBridge} with the tags in place (.lake/seams2.json) reports zero declared `ours` seams and no hidden `ours` seam outside dashboard/seam-baseline.json; `sh_zero` and `shPhi_naturality` no longer have any CFT definition in their `needs`, so their annotations were deleted (rule 6)."
   }
  ],
- "reason": "Transparent wrapper (`Iso.trans` of `inhomogeneousCochainsIso` and `linearYonedaObjResProjectiveResolutionIso` -- an iso relabel); the tag is verified to remove both consumer seams, but it lands in task port-profinitecohomology-l01-7-1-1 (see the outcome above). Meanwhile the two consumers stay declared and annotated (dashboard/annotations.json, `CFT.Foundations.Shapiro::erw::sh_zero` and `::shPhi_naturality`).",
+ "reason": "Transparent wrapper: `Iso.trans` of `inhomogeneousCochainsIso` and `linearYonedaObjResProjectiveResolutionIso`, i.e. an iso relabel. Tagged: consumers no longer need it to unfold at default transparency.",
  "task": "port-profinitecohomology-l01-7-1-1",
  "date": "2026-09-30"
 }

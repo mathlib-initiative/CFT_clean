@@ -757,8 +757,7 @@ noncomputable def limitAddEquivOfForgetIso (F : J ⥤ ProfiniteGrp.{0}) (D : J �
     (hmul : ∀ (j : J) (x y : ↥(F.obj j)), h.hom.app j (x * y) = h.hom.app j x + h.hom.app j y) :
     Additive ↥(limit F) ≃+ ↥(limit D) :=
   AddEquiv.mk' (Additive.toMul.trans (limitForgetIsoOfForgetIso F D h).toEquiv) fun x y => by
-    change (limitForgetIsoOfForgetIso F D h).hom (x.toMul * y.toMul) =
-      (limitForgetIsoOfForgetIso F D h).hom x.toMul + (limitForgetIsoOfForgetIso F D h).hom y.toMul
+    rw [Equiv.trans_apply, Equiv.trans_apply, Equiv.trans_apply, toMul_add, Iso.toEquiv_fun]
     apply Concrete.limit_ext D
     intro j
     rw [map_add, limitForgetIsoOfForgetIso_hom_π, limitForgetIsoOfForgetIso_hom_π,

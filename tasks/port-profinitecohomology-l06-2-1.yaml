@@ -44,6 +44,9 @@ notes: |
   `NatIso.ofComponents (Multiplicative.toAdd.toIso) (fun _ => rfl)`, `hmul` = `rfl`. The `.types`
   marker in TopologyFiniteLayers was not load-bearing any more and is gone; both modules: hidden ours 0,
   no new seams (seamcheck: all six new theorems OK). Statements unchanged (gate rule 5).
+  Review round 1 (§C18): the `change` restating the `map_add` goal in `limitAddEquivOfForgetIso` was
+  replaced by `rw [Equiv.trans_apply ×3, toMul_add, Iso.toEquiv_fun]` (one `Iso.toEquiv_fun` rewrites
+  all three occurrences).
   Lessons:
   - next time, transport between limits in two concrete categories with the same underlying
     Type-functor by `preservesLimitIso G F ≪≫ HasLimit.isoOfNatIso h ≪≫ (preservesLimitIso G' D).symm`
@@ -54,4 +57,6 @@ notes: |
     apply lemma; build the AddEquiv with `toFun := eqToHom _` literally instead.
   - next time, give the `eqToHom`-transport target explicitly (`toFun := eqToHom p.symm`) rather than
     `(eqToIso p).toLinearEquiv.toAddEquiv.symm`: it removes the `change eqE (eqE.symm _)` seam.
+  - next time, before writing `change` to expose a bundled-equiv goal, try
+    `rw [Equiv.trans_apply, …, Iso.toEquiv_fun]` — reviewers reject a `change` the API lemmas give (§C18).
 

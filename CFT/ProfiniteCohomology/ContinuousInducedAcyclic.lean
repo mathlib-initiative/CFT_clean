@@ -323,10 +323,11 @@ lemma coindExtra_chainHomotopyId (X : TopRep k G) (n : ℕ) :
       + (resolution X.coind₁).d (n+2) (n+3) ≫ coindExtraHtpy X (n+2)
       = 𝟙 ((resolution X.coind₁).X (n+2)) := by
   have h := coindExtra_htpyId X (n+1)
-  simp only [coindExtraHtpy, Preadditive.zsmul_comp, Preadditive.comp_zsmul]
-  have e1 : (-1 : ℤ) ^ (n+1) + (-1 : ℤ) ^ (n+2) = 0 := by rw [pow_succ]; ring
+  rw [coindExtraHtpy, coindExtraHtpy, Preadditive.zsmul_comp, Preadditive.comp_zsmul]
+  have e1 : (-1 : ℤ) ^ (n+1) + (-1 : ℤ) ^ (n+2) = 0 := by
+    rw [pow_succ (-1 : ℤ) (n+1), mul_neg_one, add_neg_cancel]
   have e2 : (-1 : ℤ) ^ (n+2) * (-1 : ℤ) ^ (n+2) = 1 := by
-    rw [← pow_add]; exact Even.neg_one_pow ⟨n+2, rfl⟩
+    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
   rw [sub_eq_iff_eq_add] at h
   rw [h, smul_add, smul_smul, e2, one_smul, add_comm (𝟙 _), ← add_assoc, ← add_smul, e1,
     zero_smul, zero_add]
@@ -422,6 +423,24 @@ theorem isZero_continuousCohomology_of_iso {X Y : TopRep k G} (e : X ≅ Y) (n :
   rw [← hcomp, h.eq_of_src (ContinuousCohomology.map (ContinuousMonoidHom.id G) e.inv n) 0,
     comp_zero]
 
+/-- **Uniform local constancy** of a continuous map from a compact topological group into a
+discrete space: there is an open neighbourhood `u` of `1` such that `x (w * τ) = x τ` for every
+`w ∈ u` and every `τ` (tube lemma for the open set `{(w, τ) | x (w τ) = x τ} ⊇ {1} × G`). -/
+theorem exists_isOpen_one_mem_forall_mul_eq {A : Type*} [TopologicalSpace A]
+    [DiscreteTopology A] (x : C(G, A)) :
+    ∃ u : Set G, IsOpen u ∧ (1 : G) ∈ u ∧ ∀ w ∈ u, ∀ τ, x (w * τ) = x τ := by
+  have hn_open : IsOpen {p : G × G | x (p.1 * p.2) = x p.2} := by
+    have hc : Continuous fun p : G × G => (x (p.1 * p.2), x p.2) :=
+      (x.continuous.comp (continuous_fst.mul continuous_snd)).prodMk
+        (x.continuous.comp continuous_snd)
+    exact hc.isOpen_preimage {q : A × A | q.1 = q.2} (isOpen_discrete _)
+  obtain ⟨u, v, huo, _, h1u, hunivv, hsubn⟩ :=
+    generalized_tube_lemma (isCompact_singleton (x := (1 : G))) isCompact_univ hn_open (by
+      rintro ⟨w, τ⟩ ⟨hw, -⟩
+      simp only [Set.mem_singleton_iff] at hw
+      simp [hw])
+  exact ⟨u, huo, h1u rfl, fun w hw τ => hsubn (Set.mk_mem_prod hw (hunivv (Set.mem_univ τ)))⟩
+
 section DiscreteModel
 
 variable [DiscreteTopology k] [TotallyDisconnectedSpace G]
@@ -486,6 +505,13 @@ open ContinuousMap
 
 variable [T2Space G]
 
+-- Length (~80 lines): the body is the currying equivalence `C(G, A) ≃ C(H, C(G ⧸ H, A))` along
+-- the splitting `H × (G ⧸ H) ≃ₜ G`, written out field by field (the discrete-topology instances,
+-- the local-constancy proof of the forward map, `map_add'`/`map_smul'`/inverses, continuity of
+-- the inverse, equivariance). Necessary: Mathlib has no curried `ContinuousMap` equivalence along
+-- a product homeomorphism into a *discrete* codomain `C(G ⧸ H, A)`. The general step, uniform
+-- local constancy on a compact group, is extracted as `exists_isOpen_one_mem_forall_mul_eq`; the
+-- construction itself (`contInd`, `restIndCoeff`) is not at fault and the strategy is direct.
 /-- **Restriction-stability isomorphism** (blueprint `foundations:ind-acyclic`,
 stability clause; `foundations:ind` twist iso): for a profinite group `G`, a
 discrete `G`-module `A` and a closed subgroup `H`, the restricted continuous
@@ -543,21 +569,7 @@ noncomputable def resContIndIso (A : Rep k G) (_hA : IsDiscrete A)
     rw [_root_.IsLocallyConstant.iff_exists_open]
     intro h₀
     -- Uniform local constancy of `x` (compact `G`, discrete `A`).
-    have hxcont : Continuous (x : G → A) := x.continuous
-    have hn_open : IsOpen {p : G × G | (x (p.1 * p.2) : A) = x p.2} := by
-      have hc : Continuous fun p : G × G => ((x (p.1 * p.2), x p.2) : A × A) :=
-        (hxcont.comp (continuous_fst.mul continuous_snd)).prodMk (hxcont.comp continuous_snd)
-      exact hc.isOpen_preimage {q : A × A | q.1 = q.2} (isOpen_discrete _)
-    obtain ⟨u, v, huo, _, h1u, hunivv, hsubn⟩ :=
-      generalized_tube_lemma (X := G) (Y := G) (isCompact_singleton (x := (1 : G)))
-        isCompact_univ hn_open (by
-          rintro ⟨w, τ⟩ ⟨hw, -⟩
-          simp only [Set.mem_singleton_iff] at hw
-          change (x (w * τ) : A) = x τ
-          rw [hw, one_mul])
-    have hV1 : (1 : G) ∈ u := h1u rfl
-    have hVfix : ∀ w ∈ u, ∀ τ, (x (w * τ) : A) = x τ := fun w hw τ =>
-      hsubn (Set.mk_mem_prod hw (hunivv (Set.mem_univ τ)))
+    obtain ⟨u, huo, hV1, hVfix⟩ := exists_isOpen_one_mem_forall_mul_eq x
     refine ⟨{h' : H | ((h' : G) * (h₀ : G)⁻¹) ∈ u}, ?_, ?_, ?_⟩
     · exact huo.preimage ((continuous_subtype_val.mul continuous_const))
     · change ((h₀ : G) * (h₀ : G)⁻¹) ∈ u

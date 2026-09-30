@@ -7,6 +7,42 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.ProfiniteCohomology.ContinuousInducedAcyclic::upstream::coindMul_map_const": {
+  "cause": "upstream",
+  "needs": [
+   "ContinuousLinearMap.id",
+   "ContinuousMap.const",
+   "ContIntertwiningMap.id"
+  ],
+  "note": "Hidden, Mathlib-only seam (no CFT.* definition load-bearing; `coindMul` is read through its rfl API lemma `coindMul_hom_apply`). The closing `simp` evaluates `(𝟙 X.coind₁).hom h g` through Mathlib's `TopRep.hom_id`/`ContIntertwiningMap.toContinuousLinearMap_id`/`ContinuousLinearMap.id_apply`, i.e. the FunLike coercion of `ContIntertwiningMap.id` (Mathlib/RepresentationTheory/Continuous/Basic.lean:102) is only defeq to the identity after unfolding `ContIntertwiningMap.id` and `ContinuousLinearMap.id`, and `TopRep.coind₁ι`'s value through `ContinuousMap.const`. Mathlib has no `ContIntertwiningMap.id_apply`-compatible simp form for the ConcreteCategory coercion (`TopRep.id_apply` does not match the ContIntertwiningMap coercion produced by `ext`; tried, `rewrite` failed).",
+  "task": "port-profinitecohomology-l04-1-2",
+  "date": "2026-09-30",
+  "evidence": ".lake/seams.json (seamcheck on CFT.ProfiniteCohomology.ContinuousInducedAcyclic: 20 checked, 3 FAIL, hidden_needs_ours = 0)"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInducedAcyclic::upstream::const_app_comp_coindMul": {
+  "cause": "upstream",
+  "needs": [
+   "ContinuousLinearMap.id",
+   "ContinuousMap.const",
+   "ContIntertwiningMap.id"
+  ],
+  "note": "Same Mathlib-only seam as `coindMul_map_const`: evaluating `(𝟙 X.coind₁).hom h g` and `TopRep.coind₁ι` on elements unfolds Mathlib's `ContIntertwiningMap.id`, `ContinuousLinearMap.id` and `ContinuousMap.const` (Mathlib/RepresentationTheory/Continuous/Basic.lean:102, :595). No CFT.* definition is load-bearing.",
+  "task": "port-profinitecohomology-l04-1-2",
+  "date": "2026-09-30",
+  "evidence": ".lake/seams.json (seamcheck on CFT.ProfiniteCohomology.ContinuousInducedAcyclic)"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInducedAcyclic::upstream::isZero_continuousCohomology_of_iso": {
+  "cause": "upstream",
+  "needs": [
+   "ContIntertwiningMap.restrict",
+   "ContinuousMonoidHom.comp",
+   "ContinuousMonoidHom.id"
+  ],
+  "note": "Mathlib-only seam: `ContinuousCohomology.map (ContinuousMonoidHom.id G) e.hom n` (Mathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean:148) takes a coefficient morphism `res (id G) X ⟶ Y`, and `e.hom : X ⟶ Y` has that type only after unfolding `ContRepresentation.restrict`/`ContIntertwiningMap.restrict` along `ContinuousMonoidHom.id` (same idiom as the landed `CFT.ProfiniteCohomology.homogeneousCochainsCoeffIso`, ColimitBridge.lean). Mathlib has no identity-restriction iso `res (id G) X ≅ X`; the universe-pinned `ContinuousCohomology.functor k G n` (CFT/ForMathlib, carrier universe = group universe) cannot be used for the carrier-universe-general statement.",
+  "task": "port-profinitecohomology-l04-1-2",
+  "date": "2026-09-30",
+  "evidence": ".lake/seams.json (seamcheck on CFT.ProfiniteCohomology.ContinuousInducedAcyclic)"
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [

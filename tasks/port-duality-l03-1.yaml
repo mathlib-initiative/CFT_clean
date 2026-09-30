@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l03-1
 title: "Port 1 Duality module(s), import level 3, slab 3: AlgDualPontryagin"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-profinitecohomology-l02-3]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,6 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).
+  Session 1: copied verbatim from port-source; built green with no edits (no retired names,
+  no file-level options, no erw). seamcheck: module has no theorems (one noncomputable def),
+  0 seams. No tags, no annotations, no map entries.

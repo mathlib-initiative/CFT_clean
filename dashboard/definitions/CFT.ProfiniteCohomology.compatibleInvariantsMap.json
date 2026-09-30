@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.compatibleInvariantsMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] compatibleInvariantsMap` right after the definition (CFT/ProfiniteCohomology/TateCohomologyZeroNat.lean), post hoc so the declaration header stays byte-identical for the rule-5 signature check",
+   "outcome": "accepted; `compatibleInvariantsMap_norm_le` (hidden, needs [compatibleInvariantsMap, …]) no longer lists it, and no theorem of the module needs it",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.ProfiniteCohomology.TateCohomologyZeroNat: .lake/seams2.json (before: compatibleInvariantsMap_norm_le HIDDEN needs CFT.ProfiniteCohomology.compatibleInvariantsMap) vs .lake/seams3.json (after: needs only Mathlib LinearMap.range/Submodule.subtype/…); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: `(φ.hom.hom.toLinearMap ∘ₗ B.ρ.invariants.subtype).codRestrict A.ρ.invariants _` — the codRestrict of a known map, the compatible-pair mirror of the already-tagged same-group `coeffInvariantsMap` (`((Rep.invariantsFunctor k G).map f).hom`). Consumers are also given `compatibleInvariantsMap_coe` (rfl, @[simp]), which the conj theorem now uses.",
+ "task": "port-profinitecohomology-l01-6-1-1-1",
+ "date": "2026-10-01"
+}

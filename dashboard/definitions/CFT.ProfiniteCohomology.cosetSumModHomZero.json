@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.cosetSumModHomZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site",
+   "outcome": "seam removed: the consuming theorems of this task no longer need this definition unfolded (seamcheck .lake/seams2.json / .lake/seams3.json); full build green",
+   "evidence": "before: the two inverse-pair theorems of TateNegOneCounitShapiroInverse were hidden `ours` seams needing ['cosetSumModHomZero','shapiroModHomZero'] (.lake/seams.json); after tagging (this one in CFT/ProfiniteCohomology/TateNegOneCounit.lean) the module has hidden ours 0 (.lake/seams2.json); full build green"
+  }
+ ],
+ "reason": "Transparent wrapper (`Submodule.mapQ` of a known map), tagged in its pre-existing defining module.",
+ "task": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01",
+ "wrapper": "`Submodule.mapQ _ _ (cosetSumNormKer B) (cosetSumNormKer_augmentation_le B)` — the quotient of a known linear map."
+}

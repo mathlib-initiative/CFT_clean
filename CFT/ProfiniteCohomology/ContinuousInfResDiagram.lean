@@ -90,6 +90,7 @@ transition maps.  It is the restriction of the existing `finiteLayerSystem A n`
 along the inclusion `J ↪ (OpenNormalSubgroup G)ᵒᵖ`; the transition maps are the
 finite-layer inflations `inflationMap`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — middle term Hⁿ(G/V, A^V)
+@[implicit_reducible]
 noncomputable def layerInfResMid : LayerInfResIndexCat U ⥤ ModuleCat.{u} k :=
   (layerInfResIndex U).ι ⋙ finiteLayerSystem A n
 
@@ -652,6 +653,7 @@ Naturality is the inflation-commutes-with-inflation square: via
 `inflationMap (V ≤ U) n`, so naturality reduces to inflation transitivity
 (`inflationMap_comp`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — inflation natural transformation
+@[implicit_reducible]
 noncomputable def layerInfResInf : layerInfResLeft A n U ⟶ layerInfResMid A n U where
   app V := layerInfResInfApp A n U V
   naturality := by

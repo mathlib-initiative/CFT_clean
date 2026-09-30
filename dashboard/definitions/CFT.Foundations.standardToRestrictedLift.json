@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.standardToRestrictedLift",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing rfl API lemmas `standardToRestrictedLift_f_zero` / `standardToRestrictedLift_f_negOne` (moved above the consumer) in `standardToRestrictedLift_covers` instead of `change liftFamily H 0 ≫ …`",
+   "outcome": "seamcheck: standardToRestrictedLift_covers passes the `.implicit` check",
+   "evidence": "full `lake build` = Build completed successfully (3725 jobs) (.lake/worker-build.log); seamcheck .lake/seams2.json: CFT.Foundations.CompleteResolutionRestrictedLift hidden_needs_ours = 0 (was 7 in .lake/seams.json), CFT.ProfiniteCohomology.TateNegOneShapiroCrux hidden_needs_ours = 0"
+  }
+ ],
+ "reason": "Not tagged: `ChainComplex.ofHom … (liftFamily H) (liftFamily_comm H)` over a private `Int.rec` family; its `_f_zero/_f_negOne/_f_negTwo` rfl lemmas are the intended unfolding points, so consumers use them.",
+ "task": "port-profinitecohomology-l02-4-1",
+ "date": "2026-10-01"
+}

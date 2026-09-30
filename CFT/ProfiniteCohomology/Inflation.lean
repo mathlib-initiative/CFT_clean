@@ -65,8 +65,13 @@ variable (X : TopRep.{u} k G)
 
 /-- The `G ⧸ V`-equivariant coefficient inclusion `X^U ↪ X^V` for normal `V ≤ U`: a morphism
 of topological `G ⧸ V`-representations from the restriction of `X^U` along
-`QuotientTopGroup.map V U (.id G) h : G ⧸ V ↠ G ⧸ U` to `X^V`. -/
+`QuotientTopGroup.map V U (.id G) h : G ⧸ V ↠ G ⧸ U` to `X^V`.
+
+`@[implicit_reducible]`: a transparent wrapper — `TopRep.ofHom` of the codomain restriction of
+the subspace inclusion `X^U ↪ X`, with the intertwining a `Prop` side goal; consumers read
+`(coeffInfl X h).hom x` as `x` in `X` without a transparency seam. -/
 -- blueprint.tex profinite-cohom:colim (coefficient inclusion `A^U ↪ A^V`)
+@[implicit_reducible]
 def coeffInfl {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
     res (QuotientTopGroup.map V U (.id G) h) ((relInvariantsFunctor k U).obj X) ⟶
       (relInvariantsFunctor k V).obj X :=

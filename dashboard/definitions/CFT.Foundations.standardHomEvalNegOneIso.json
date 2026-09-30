@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.standardHomEvalNegOneIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site (CFT/Foundations/CompleteResolutionTateBridgeNegOne.lean)",
+   "outcome": "the definition leaves the unfold trace of CFT.ProfiniteCohomology.TateNegOneShapiroCrux::negOneFwd_apply (its only CFT constant before); full build green",
+   "evidence": "before: .lake/port-seams.json negOneFwd_apply needs ∋ CFT.Foundations.standardHomEvalNegOneIso (captured: false); after: .lake/rev-seams.json / .lake/rev-seams2.json negOneFwd_apply has no CFT.* constant in `needs`; `lake build` = Build completed successfully (3705 jobs) (.lake/rev-build.log). CompleteResolutionTateBridgeNegOne's own seam set is unchanged (baseline modifiedHomologyZeroIsoTateNegOne_comp_homologyMap; declared+annotated standardHomEvalNegOneEquiv_symm_apply)."
+  }
+ ],
+ "reason": "Transparent wrapper: `(standardHomEvalNegOneEquiv B).toModuleIso`, the ModuleCat repackaging of an already-tagged linear equivalence; no data of its own.",
+ "wrapper": "`(standardHomEvalNegOneEquiv B).toModuleIso`",
+ "task": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01"
+}

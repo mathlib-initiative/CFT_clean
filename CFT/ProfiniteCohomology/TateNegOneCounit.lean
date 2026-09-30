@@ -331,6 +331,7 @@ lemma cosetSumNormKer_augmentation_le (B : Rep k ↥H) :
 transversal-independent forward (counit/evaluation) direction of the
 Tate-Shapiro isomorphism on the `{}_N(-)/I(-)` presentation. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — induced modified-homology map
+@[implicit_reducible]
 noncomputable def cosetSumModHomZero (B : Rep k ↥H) :
     (↥(normKer (Rep.coind H.subtype B)) ⧸
         (Representation.Coinvariants.ker (Rep.coind H.subtype B).ρ).comap

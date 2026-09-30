@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.normSESδ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site",
+   "outcome": "seam removed: the consuming theorems of this task no longer need this definition unfolded (seamcheck .lake/seams2.json / .lake/seams3.json); full build green",
+   "evidence": "before: NormSnakeDeflation::normSESδ_deflation_naturality was a declared `ours` seam needing ['CFT.ProfiniteCohomology.normSESδ'] (.lake/seams2.json); after tagging in CFT/ProfiniteCohomology/NormSnake.lean its `ours` needs are empty (.lake/seams3.json) and `lake build` is green"
+  }
+ ],
+ "reason": "Transparent wrapper (composite of known maps), tagged in its pre-existing defining module.",
+ "task": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01",
+ "wrapper": "`(normSnakeL₀X₃Iso hT).inv ≫ normSnakeδ hT ≫ (normSnakeL₃X₁Iso hT).hom` — a composite of two presentation isos with `normSnakeδ`."
+}

@@ -168,6 +168,7 @@ lemma standardHomEvalNegOneEquiv_symm_apply (B : Rep k H) (b : B) :
 isomorphism, where `X₋₁ = (completeStandardComplex k H).X (-1)`.  The degree-`(-1)`
 analog of `standardHomEvalZeroIso`. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`(-1)` evaluation iso
+@[implicit_reducible]
 noncomputable def standardHomEvalNegOneIso (B : Rep k H) :
     ((linearYoneda k (Rep k H)).obj B).obj
         (Opposite.op ((completeStandardComplex k H).X (-1))) ≅ ModuleCat.of k B.V :=

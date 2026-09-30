@@ -16,6 +16,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/ClosedSubgroupTransport.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): discreteModelResSubgroupMapIso's codomain is Action.res (TopModuleCat k) φ, and continuousCohomology_res_subgroupMap_iso / isZero_continuousCohomology_res_subgroupOf_iff use the functor-level (continuousCohomology k S n).obj; added by port-profinitecohomology-l02-1-2 as the task description prescribes (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/ColimitBridge.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

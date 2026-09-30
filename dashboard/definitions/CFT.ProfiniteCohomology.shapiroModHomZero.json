@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.shapiroModHomZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site",
+   "outcome": "seam removed: the consuming theorems of this task no longer need this definition unfolded (seamcheck .lake/seams2.json / .lake/seams3.json); full build green",
+   "evidence": "tagged together with cosetSumModHomZero; .lake/seams2.json: TateNegOneCounitShapiroInverse hidden ours 0; full build green"
+  }
+ ],
+ "reason": "Transparent wrapper (`Submodule.mapQ` of a known map), tagged in CFT/ProfiniteCohomology/TateNegOneCounitShapiroInverse.lean (new module of this task).",
+ "task": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01",
+ "wrapper": "`Submodule.mapQ _ _ (shapiroNegOneNormKer B) (shapiroNegOneNormKer_augmentation_le B)` — the quotient of a known linear map."
+}

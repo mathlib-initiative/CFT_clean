@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResInf",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean (its defining, already-landed module)",
+   "outcome": "seam removed in `layerInfResSESaInfLeg_app` (CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES before/after (.lake/seams_ses.json → .lake/seams_all.json); `lake build` of the full tree green (ContinuousInfResDiagram's own 14 hidden fails need only Mathlib constants after the tag)."
+  }
+ ],
+ "reason": "Transparent wrapper: natural transformation whose `app` is the already-tagged `layerInfResInfApp` and whose `naturality` is a `Prop` field. No choice, limit or construction of its own.",
+ "task": "port-profinitecohomology-l02-1",
+ "date": "2026-09-30"
+}

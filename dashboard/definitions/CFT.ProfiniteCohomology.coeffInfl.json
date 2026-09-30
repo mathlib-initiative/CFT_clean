@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coeffInfl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in its defining module CFT/ProfiniteCohomology/Inflation.lean",
+   "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.ColimitBridge",
+   "evidence": "seamcheck: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ColimitBridge -> hidden_needs_ours 11 (first run) -> 1 -> 0; lake build CFT.ProfiniteCohomology.ColimitBridge green"
+  }
+ ],
+ "reason": "`TopRep.ofHom ⟨(Submodule.subtypeL _).codRestrict _ _, _⟩`, the subspace inclusion `X^U ↪ X^V` with the intertwining a Prop side goal; a transparent wrapper. Removed it from the load-bearing set of continuousInflationCochainMap_comp_bridgeV_chain; full build green.",
+ "task": "port-profinitecohomology-l02-1-1",
+ "date": "2026-10-02"
+}

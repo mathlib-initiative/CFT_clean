@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.completeStandardComplexConnectData",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Foundations/CompleteResolutionSeam.lean",
+   "outcome": "seams on this definition cleared; full `lake build` green (Build completed successfully)",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.TateComparison: before tagging, the failing theorems CFT.Cup.TateComparison: tateComplexIsoLinearYoneda.comm_seam listed `CFT.Foundations.completeStandardComplexConnectData` in `needs`; after tagging no failing theorem of the module has a CFT.* definition in its residual"
+  }
+ ],
+ "reason": "Load-bearing for CFT.Cup.TateComparison: tateComplexIsoLinearYoneda.comm_seam. Body: `ChainComplex.ConnectData` structure literal with `d₀ := completeSeam k H` and its two vanishing proofs; `completeStandardComplex` (already tagged) is its `.chainComplex`.",
+ "wrapper": "ConnectData literal of known data",
+ "task": "port-cup-l03-1",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.transferLinear",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `transferLinear`",
+   "outcome": "seamcheck: hSquare1 and transfer_coface_core no longer name it",
+   "evidence": "full `lake build` = Build completed successfully (3725 jobs) (.lake/worker-build.log); seamcheck .lake/seams2.json: CFT.Foundations.CompleteResolutionRestrictedLift hidden_needs_ours = 0 (was 7 in .lake/seams.json), CFT.ProfiniteCohomology.TateNegOneShapiroCrux hidden_needs_ours = 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `Finsupp.linearCombination k (fun d => ∑ c ∈ cosetFiber H n d, single c 1) ∘ₗ (MonoidAlgebra.coeffLinearEquiv k).toLinearMap`, a composite of known linear maps.",
+ "task": "port-profinitecohomology-l02-4-1",
+ "date": "2026-10-01"
+}

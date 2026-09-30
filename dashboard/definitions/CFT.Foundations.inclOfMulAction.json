@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.inclOfMulAction",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `inclOfMulAction`",
+   "outcome": "seamcheck: inclOfMulAction_hom_single residual = `LinearMap.intertwiningMap_of_isIntertwiningMap` (Mathlib) only",
+   "evidence": "full `lake build` = Build completed successfully (3725 jobs) (.lake/worker-build.log); seamcheck .lake/seams2.json: CFT.Foundations.CompleteResolutionRestrictedLift hidden_needs_ours = 0 (was 7 in .lake/seams.json), CFT.ProfiniteCohomology.TateNegOneShapiroCrux hidden_needs_ours = 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom (LinearMap.intertwiningMap_of_isIntertwiningMap _ _ (f := MonoidAlgebra.mapDomainLinearMap k k (inclCoord H n)) _)`, the known map with its equivariance proof.",
+ "task": "port-profinitecohomology-l02-4-1",
+ "date": "2026-10-01"
+}

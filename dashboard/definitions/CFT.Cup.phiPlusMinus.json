@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.phiPlusMinus",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/DiagonalPlusMinus.lean",
+   "outcome": "seam on this definition cleared; CFT.Cup.DiagonalPlusMinus and CFT.Cup.DiagonalMixedLHS green",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.DiagonalMixedLHS: before, phiPlusMinus_d_single failed hidden with needs [CFT.Cup.phiPlusMinus, CFT.Cup.phiPlusMinusFun, Representation.IntertwiningMap.comp]; after tagging both and rewriting with Rep.hom_comp/IntertwiningMap.comp_apply instead of simp, 0 failures"
+  }
+ ],
+ "reason": "Load-bearing for `phiPlusMinus_d_single` (CFT.Cup.DiagonalMixedLHS); body is `(termIso k H p).hom ≫ freeHom (phiPlusMinusFun p q hq) _ ≫ (tensorIso (termIso _) (termIso _) ≪≫ ofMulActionTensorIso _ _).inv` — a composite of known morphisms.",
+ "wrapper": "composite of known morphisms (iso relabels around freeHom)",
+ "task": "port-cup-l03-1",
+ "date": "2026-10-01"
+}

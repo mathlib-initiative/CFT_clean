@@ -197,3 +197,13 @@ notes: |
      `bash scripts/port-gate.sh` = GATE PASS (gate self-tests incl. the new marker-attachment /
      unmeasured-module / inherited-declaration cases OK; 2 changed Lean files; rule 1 OK; rule 5 OK
      statements preserved; seams: 43 theorems in 2 modules, hidden ours 0, declared ours 4).
+
+  2026-10-01 (port-profinitecohomology-l02-4, corrected in its revision): an earlier version of
+  this paragraph pointed `CFT.Foundations.restrictedRes` and `CFT.Foundations.tateRes`
+  (TateChangeOfGroup.lean) here, and said that tagging them together with `restrictedTateComplex`
+  and `restrictedTateComplexHomologyIso` in this task would clear the declared seam
+  `CFT.ProfiniteCohomology.TateCohomologyZeroRes::tateZeroπ_comp_tateRes`. That was inaccurate.
+  `restrictedTateComplexHomologyIso` was never on this task's list: its verdict is deferred to
+  port-profinitecohomology-l01-6-1. This task has also completed, having tagged
+  `restrictedTateComplex`. The two definitions' verdicts now point at
+  port-profinitecohomology-l01-6-1, whose notes list all three remaining tags. Nothing is owed here.

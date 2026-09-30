@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.wholeGroupCoeffHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def, same shape as the tagged `CFT.ProfiniteCohomology.fixedIncl`",
+   "outcome": "worked; left the needs of `wholeGroupLayerIso_inf_compat`",
+   "evidence": "seamcheck --cache none CFT.ClassFormations.WholeGroupLayers -> hidden_needs_ours 0"
+  }
+ ],
+ "reason": "`Rep.ofHom ⟨Submodule.inclusion _, _⟩` — a transparent wrapper (equivariance is a Prop field).",
+ "task": "port-classformations-l03-2",
+ "date": "2026-10-03"
+}

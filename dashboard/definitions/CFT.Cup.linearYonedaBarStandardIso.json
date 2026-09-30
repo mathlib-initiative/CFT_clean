@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.linearYonedaBarStandardIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/TateComparison.lean",
+   "outcome": "seams on this definition cleared; full `lake build` green (Build completed successfully)",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.TateComparison: before tagging, the failing theorems inhomogeneousCochainsStandardIso_hom_f_zero / _hom_f (residual after tagging is Mathlib-only: ChainComplex.linearYonedaObj, linearYoneda; declared cause upstream) listed `CFT.Cup.linearYonedaBarStandardIso` in `needs`; after tagging no failing theorem of the module has a CFT.* definition in its residual"
+  }
+ ],
+ "reason": "Load-bearing for inhomogeneousCochainsStandardIso_hom_f_zero / _hom_f (residual after tagging is Mathlib-only: ChainComplex.linearYonedaObj, linearYoneda; declared cause upstream). Body: `HomologicalComplex.Hom.isoOfComponents` of the known component isos `(Linear.homCongr k (eval.mapIso isoStandardComplex) (Iso.refl A)).toModuleIso`.",
+ "wrapper": "isoOfComponents of known component isos",
+ "task": "port-cup-l03-1",
+ "date": "2026-10-01"
+}

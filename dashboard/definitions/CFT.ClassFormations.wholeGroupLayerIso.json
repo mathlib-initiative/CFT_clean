@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.wholeGroupLayerIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def",
+   "outcome": "worked; left the needs of `wholeGroupLayerIso_inf_compat` (the proof still `simp only [wholeGroupLayerIso]`s to expose `.hom`)",
+   "evidence": "seamcheck --cache none CFT.ClassFormations.WholeGroupLayers -> hidden_needs_ours 0"
+  }
+ ],
+ "reason": "An `Iso` built from two known `groupCohomology.map`s, inverse laws being Prop fields — a transparent wrapper.",
+ "task": "port-classformations-l03-2",
+ "date": "2026-10-03"
+}

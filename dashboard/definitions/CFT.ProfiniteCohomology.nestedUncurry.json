@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.nestedUncurry",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rewrite with `nestedUncurry_zero_apply`/`nestedUncurry_succ_apply` (via `funext`-`have` when under a binder) instead of `change`",
+   "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.ColimitBridge",
+   "evidence": "seamcheck: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ColimitBridge -> hidden_needs_ours 11 (first run) -> 1 -> 0; lake build CFT.ProfiniteCohomology.ColimitBridge green"
+  }
+ ],
+ "reason": "structurally recursive, not a wrapper; the equation lemmas are the unfolding point.",
+ "task": "port-profinitecohomology-l02-1-1",
+ "date": "2026-10-02"
+}

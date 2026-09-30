@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.cosetFiber",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `cosetFiber`",
+   "outcome": "seamcheck: mem_cosetFiber passes; transferOfMulAction_zero_norm residual has no CFT constant",
+   "evidence": "full `lake build` = Build completed successfully (3725 jobs) (.lake/worker-build.log); seamcheck .lake/seams2.json: CFT.Foundations.CompleteResolutionRestrictedLift hidden_needs_ours = 0 (was 7 in .lake/seams.json), CFT.ProfiniteCohomology.TateNegOneShapiroCrux hidden_needs_ours = 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `Finset.univ.filter (fun c => (fun i => cosetRep H (c i)) = d)`.",
+ "task": "port-profinitecohomology-l02-4-1",
+ "date": "2026-10-01"
+}

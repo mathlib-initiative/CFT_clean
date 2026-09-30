@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-slab-02-fix-3
 title: "Slab 2 fix: Cup.DiagonalDifferential::termIso_d_seam became a hidden seam on the completeSeam wrappers; tag them in CompleteResolutionSeam.lean"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "`CFT.Cup.termIso_d_seam` counted as declared while `change` counted as a declaration; since the classifier correction it is a hidden seam, `captured: false`, whose trace names `completeSeamTensor`, `completeCoseam`, `completeSeam` (CFT/Foundations/CompleteResolutionSeam.lean), none with a verdict. The gate skips uncaptured rows. The three are composites of known maps: tag them and re-measure."
@@ -32,3 +32,24 @@ description: |
 notes: |
   Filed 2026-09-30 by port-slab-02-finalize. `grep -l "completeSeam\b\|completeCoseam\|termIso_d_seam" tasks/*.yaml`:
   only complete tasks (port-cup-l01-1-1, port-profinitecohomology-contcochain-api-2), so this is not a twin.
+
+  Done 2026-09-30 (port-slab-02-fix-3): tagged `completeSeamTensor`, `completeCoseam`, `completeSeam`
+  `@[implicit_reducible]` in CFT/Foundations/CompleteResolutionSeam.lean (verdicts: tagged, one file each under
+  dashboard/definitions/). Full build green (3744 jobs). Re-measured
+  (`seamcheck.py ... CFT.Cup.DiagonalDifferential CFT.Foundations.CompleteResolutionSeam`, .lake/seams.json):
+  hidden_needs_ours = 0 in both modules; `termIso_d_seam` and `completeSeamTensor_hom_tmul` are still
+  `captured: false` / `default-ok`, but their needs are Mathlib-only (convention, nothing to declare).
+  Tried dropping the three remaining `set_option backward.isDefEq.respectTransparency false in` of
+  CompleteResolutionSeam: `rw [completeSeam, ← Category.assoc, …]` fails ("target expression is not
+  type-correct under the implicit transparency"): `completeSeam`'s declared codomain
+  `(dualStandardComplex k H).X 0` only matches its body's `(ihom X₀).obj k` through HomologicalComplex.op /
+  MonoidalClosed.internalHom (Mathlib); kept, existing annotations stand. `bash scripts/port-gate.sh`: GATE PASS.
+
+  Lessons:
+  - Next time, when tagging a wrapper whose declared type is a *restated* object (`(dualStandardComplex k H).X 0`)
+    but whose body lives at the unfolded object (`(ihom X₀).obj k`), expect the tag to clear the `CFT.*` needs
+    but not the flag: `rw [thatDef]` then yields a goal that is ill-typed at `implicit`. Removing the flag needs
+    the body to insert the `X`-iso (`dualStandardComplex_xIso`), which is a definition change, not a tag.
+  - Next time, when the parent's measured trace names a family of wrappers, re-run seamcheck on the defining
+    module too: the defining module's own `captured: false` rows (here `completeSeamTensor_hom_tmul`) are cleared
+    by the same tag at no extra cost (one ~2 min seamcheck call for both modules).

@@ -31,7 +31,7 @@ description: |
   3. Slab-level check: every declared `ours` seam in the slab cites a complete verdict under `dashboard/definitions/` (one file per definition; legacy `dashboard/definitions.json` too); list the `difficult` definitions and their reasons in the report. If any verdict is missing or hollow, file child tasks
      `port-slab-02-fix-<n>.yaml` (one per module group) with the offending theorems listed, add them to this task's `depends_on`, commit, report `blocked`.
   4. Write `tasks/sources/slab-02-report.md`: per module — theorems checked, hidden/declared seams, definitions tagged, long-proof notes,
-     retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Commit. Set `status: complete`.
+     retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Also write `dashboard/slabs/slab-02.json`, the machine-readable twin the dashboard renders (schema in `dashboard/README.md`): {"slab": 2, "date": "<day of the slab-level seamcheck>", "modules": <landed>, "theorems_checked": <n>, "hidden_ours_charged": <n>, "declared_ours": <n>, "tags_landed": <n>, "report": "tasks/sources/slab-02-report.md", "source": "<the seamcheck command and output file the numbers come from>"} (add `modules_measured` if the measured set differs from the landed set; the operator fills `pr` when the PR is cut; do NOT regenerate the dashboard). Commit. Set `status: complete`.
   5. **Harvest the slab's lessons into `TechDebt.md` — curated, not accumulated (you are its single writer for
      this slab; Edison's rule: pick the most valuable and unique lessons, the file must not become millions of
      lines).** Sources: the `Lessons:` block (and "lesson" / "gotcha" / "dead end" notes) in the `notes:` of every

@@ -1,0 +1,13 @@
+{
+ "slab": 1,
+ "date": "2026-09-30",
+ "modules": 63,
+ "modules_measured": 64,
+ "theorems_checked": 451,
+ "hidden_ours_charged": 0,
+ "declared_ours": 6,
+ "tags_landed": 112,
+ "report": "tasks/sources/slab-01-report.md",
+ "pr": 21,
+ "source": "tasks/sources/slab-01-report.md §1 and §3: `PORT_GATE_BASE=main python3 scripts/port_gate_check.py seams .lake/slab-01-seams-final.json <64 modules>` -> `451 theorems in 64 modules; hidden ours 0; declared ours 6; mode attempt` (worktree_000057, commit 861f0789d, 2026-09-30). 64 measured = the 63 landed slab modules + CFT/Foundations/IhomShortExact.lean (17 theorems; its 3 hidden ours are inherited and exempt, 0 charged). Input: `python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --out .lake/slab-01-seams.json <65 modules>` merged with .lake/ihom-seams.json (.lake/ is gitignored; the report is the durable record). tags_landed 112 from §3. Seeded by the operator on 2026-09-30 because the slab-1 finalize predates dashboard/slabs/."
+}

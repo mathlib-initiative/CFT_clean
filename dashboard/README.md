@@ -57,6 +57,22 @@ file per module so parallel workers never touch the same file. The first entry,
 because all of them are unchanged since the merge base. That is the evidence for leaving the
 baseline alone rather than growing it.
 
+## Port seams (`definitions/`, `definitions.json`, `slabs/`)
+
+The cft → CFT_clean port (`PORT_STANDARD.md` rules 2–4) adds a debt kind the scanners above cannot see: a
+*seam*, a proof step that typechecks only because a `CFT.*` definition unfolds (`tools/seamcheck.py`).
+`definitions/<Fully.Qualified.Name>.json` holds one verdict per definition (`tagged` / `api-lemma` /
+`restructured` / `deferred` / `difficult`, with `tried`, `reason`, `task`, `date`); `definitions.json` is the
+legacy dict the directory supersedes, and `generate.py` reads both exactly as the gate's `load_ledger()` does.
+`slabs/slab-NN.json` is written by slab NN's finalize task — the machine-readable twin of
+`tasks/sources/slab-NN-report.md`: `{"slab", "date", "modules", "theorems_checked", "hidden_ours_charged",
+"declared_ours", "tags_landed", "report", "pr", "source"}`, where `date` is the day the slab-level seamcheck
+was run, `modules` counts the modules that landed, the optional `modules_measured` the (possibly larger) set the
+seamcheck covered, `source` names the command and output file the numbers come from, and `pr` is filled when
+the PR is cut. `generate.py` renders all of this as the "Port seams" section of `SUMMARY.md` and one tile in
+`index.html`; the inherited-seam launch count and module denominator are recomputed from the commit that added
+`seam-baseline.json`, never stored.
+
 ## Regenerating
 
 ```

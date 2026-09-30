@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.resLayerCohH2Iso",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "tag @[implicit_reducible]",
+   "outcome": "not needed: after the consumer fix below the removal test showed it is not load-bearing, so the tag was dropped",
+   "evidence": "seamcheck on the build without the tag: needs no longer mention resLayerCohH2Iso"
+  },
+  {
+   "fix": "consumers `resLayerCohH2Iso_naturality_inf/_res`: `simp only [layerInf, inflationMap, …, resLayerCohH2Iso, groupCohomologyIsoOfCompatiblePair_hom]` replaced by `rw [...]` (propositional equation lemmas instead of dsimp-by-defeq)",
+   "outcome": "worked",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.RestrictionLayerCoeff -> hidden_needs_ours 0 (was 4)"
+  }
+ ],
+ "reason": "The equation lemma is the intended unfolding point; simp's rfl-lemma steps were what needed default transparency.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

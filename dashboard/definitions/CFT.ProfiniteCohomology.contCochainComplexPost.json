@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contCochainComplexPost",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`finiteContCochainComplexIso_naturality` rewrites with the existing rfl API lemma `contCochainComplexPost_f` and `contCochainPost_val` instead of `simp only [..., contCochainPost]` + `rfl`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck .lake/seams.json → .lake/seams2.json"
+  }
+ ],
+ "reason": "Chain map with a hand-proved `comm'`; `contCochainComplexPost_f` is its API.",
+ "task": "port-profinitecohomology-l03-1",
+ "date": "2026-10-02"
+}

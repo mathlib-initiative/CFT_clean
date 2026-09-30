@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.finiteContCochainComplexIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers `finiteContCochainComplexIso_naturality` / `_groupHom_naturality` repointed to `rw [finiteContCochainComplexIso_hom_f]` (the existing rfl API lemma) instead of `simp only [...]` + terminal `rfl` (simp's rfl-lemma steps leave a defeq cast that unfolds the definition), then Mathlib value lemmas (`Submodule.subtype_apply`, `contCochainPost_val`, `contCochainComplexMap_f_apply`, `groupCohomology.cochainsMap_f_hom`)",
+   "outcome": "seam removed from both theorems (remaining needs: `LinearMap.compLeft` resp. `LinearMap.funLeft`, Mathlib)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.FiniteGroupCohomology .lake/seams.json → .lake/seams2.json"
+  }
+ ],
+ "reason": "A tactic-built `isoOfComponents` of subtype equivalences — not a transparent wrapper; `finiteContCochainComplexIso_hom_f` is its API.",
+ "task": "port-profinitecohomology-l03-1",
+ "date": "2026-10-02"
+}

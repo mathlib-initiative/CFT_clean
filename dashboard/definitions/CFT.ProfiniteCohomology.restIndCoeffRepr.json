@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.restIndCoeffRepr",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `restIndCoeffRepr_apply : restIndCoeffRepr A H h f q = A.ρ (h : G) (f q)`; `isDiscrete_restIndCoeff` rewrites with it (both directions of the stabiliser set equality)",
+   "outcome": "seam removed",
+   "evidence": "seamcheck .lake/seams.json → .lake/seams2.json, `isDiscrete_restIndCoeff` needs [Set.range] only"
+  }
+ ],
+ "reason": "Not a wrapper (a hand-built `Representation` literal), so not tagged; the value lemma is the intended unfolding point.",
+ "task": "port-profinitecohomology-l03-1",
+ "date": "2026-10-02"
+}

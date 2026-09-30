@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.groupCohomologyIsoOfCompatiblePair",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "consumers `resLayerCohH2Iso_naturality_inf/_res` rewrite with `groupCohomologyIsoOfCompatiblePair_hom` via `rw` instead of `simp only` (a `rfl` lemma used by simp is a dsimp step, checked by defeq)",
+   "outcome": "worked: definition left the load-bearing set",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.RestrictionLayerCoeff -> hidden_needs_ours 0 (was 4)"
+  }
+ ],
+ "reason": "`_hom` is the intended API; no change to the definition needed.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

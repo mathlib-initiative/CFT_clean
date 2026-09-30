@@ -76,6 +76,8 @@ required by `groupCohomology.map` to build inflation for the *trivial* modules
 /-- The identity-on-`M` coefficient morphism `res φ (trivial B M) ⟶ trivial A M`
 for a trivial module `M`, used to build inflation along `φ`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — inflation coefficient
+-- `@[implicit_reducible]`: transparent wrapper, `Rep.ofHom` of the identity linear map.
+@[implicit_reducible]
 noncomputable def trivialResHom (M : Type) [AddCommGroup M] [Module ℤ M] :
     Rep.res φ (Rep.trivial ℤ B M) ⟶ Rep.trivial ℤ A M :=
   Rep.ofHom ⟨LinearMap.id, fun _ => rfl⟩
@@ -85,6 +87,8 @@ noncomputable def trivialResHom (M : Type) [AddCommGroup M] [Module ℤ M] :
 /-- Inflation `H²(B, ℤ) → H²(A, ℤ)` along `φ` (contravariant), `groupCohomology.map`
 for the trivial module `ℤ`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — H²(-,ℤ) inflation
+-- `@[implicit_reducible]`: transparent wrapper, a single `groupCohomology.map` application.
+@[implicit_reducible]
 noncomputable def hTwoZInduced :
     groupCohomology (Rep.trivial ℤ B ℤ) 2 ⟶ groupCohomology (Rep.trivial ℤ A ℤ) 2 :=
   groupCohomology.map φ (trivialResHom φ ℤ) 2

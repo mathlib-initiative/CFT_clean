@@ -1,0 +1,34 @@
+schema_version: "1"
+id: port-slab-02-fix-3
+title: "Slab 2 fix: Cup.DiagonalDifferential::termIso_d_seam became a hidden seam on the completeSeam wrappers; tag them in CompleteResolutionSeam.lean"
+status: open
+priority: high
+depends_on: []
+summary: "`CFT.Cup.termIso_d_seam` counted as declared while `change` counted as a declaration; since the classifier correction it is a hidden seam, `captured: false`, whose trace names `completeSeamTensor`, `completeCoseam`, `completeSeam` (CFT/Foundations/CompleteResolutionSeam.lean), none with a verdict. The gate skips uncaptured rows. The three are composites of known maps: tag them and re-measure."
+description: |
+  ## Measured (port-slab-02-finalize, 2026-09-30)
+  `.lake/slab-02-seams.json`: `CFT.Cup.termIso_d_seam` (CFT/Cup/DiagonalDifferential.lean:163), hidden
+  (its only marker is `change`, which no longer declares a seam: TechDebt.md Part II §20), `captured: false`,
+  `default-ok`, 142-constant trace. `CFT.*` constants in the trace: `CFT.Foundations.completeSeamTensor`,
+  `CFT.Foundations.completeCoseam`, `CFT.Foundations.completeSeam` (no verdicts); the complete tasks
+  port-cup-l01-1-1 / port-profinitecohomology-contcochain-api-2 recorded the full family
+  (`completeStandardComplexConnectData`, `completeAugmentation`, `dualStandardComplex_xIso`,
+  `completeStandardComplex`), and those four are tagged now.
+  The same classifier-change casualty as slab 1's `freeTensorHomDuality_naturality`
+  (tasks/sources/slab-01-report.md §6).
+
+  ## Work
+  1. `completeSeamTensor := (completeAugmentation k H ▷ _) ≫ (λ_ _).hom`,
+     `completeCoseam := MonoidalClosed.curry (completeSeamTensor k H)`,
+     `completeSeam := completeAugmentation k H ≫ completeCoseam k H` are single-term composites of known maps
+     (wrapper licence, Part II §8): tag each `@[implicit_reducible]` in CompleteResolutionSeam.lean (a landed
+     module already touched by this PR: `attribute [implicit_reducible] completeStandardComplexConnectData`).
+  1b. The same family shows up in the defining module itself: `.lake/slab-02-extra-seams.json` has
+     `CFT.Foundations.completeSeamTensor_hom_tmul` (CompleteResolutionSeam.lean) hidden, `captured: false`, trace
+     `completeSeamTensor` — re-measure it with the tags too.
+  2. Rebuild dependents (`lake build`), re-run seamcheck on CFT.Cup.DiagonalDifferential and
+     CFT.Foundations.CompleteResolutionSeam; if the row is still a failure, declare + annotate it with the
+     minimised needs. Write one verdict file per definition. `bash scripts/port-gate.sh`.
+notes: |
+  Filed 2026-09-30 by port-slab-02-finalize. `grep -l "completeSeam\b\|completeCoseam\|termIso_d_seam" tasks/*.yaml`:
+  only complete tasks (port-cup-l01-1-1, port-profinitecohomology-contcochain-api-2), so this is not a twin.

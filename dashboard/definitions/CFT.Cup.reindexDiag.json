@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.reindexDiag",
+ "verdict": "tagged",
+ "wrapper": "`eqToHom (by rw [hA]) ≫ f ≫ (eqToHom _ ⊗ₘ eqToHom _)` — a composite of known maps",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Cup.reindexDiag` (CFT/Cup/Diagonal.lean).",
+   "outcome": "WORKS: `reindexDiag_rfl`, `reindexDiag_phiNonneg_seamTensorOne_termIso_inv_single`, `reindexDiag_phiMinusPlus_dcomp_conj_d_single` and the six `diagonalφ_*` branch lemmas no longer name it (seamcheck .lake/seams.json: CFT.Cup.Diagonal hidden_needs_ours = 0).",
+   "evidence": "lake build CFT.Cup.Diagonal: Build completed successfully; full lake build green (.lake/worker-build.log)."
+  }
+ ],
+ "reason": "Transparent wrapper, tagged (PORT_STANDARD.md rule 3 / §5).",
+ "task": "port-cup-l06-1",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateNegOneDiag",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`simp only [tateNegOneDiag_val_apply, …]` replaced by `rw [...]` in `tateNegOneDiag_ker`",
+   "outcome": "worked",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormLimits -> hidden_needs_ours 0 (was 8 before the fixes)"
+  }
+ ],
+ "reason": "`tateNegOneDiag_val_apply` is the API; simp used it by defeq.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

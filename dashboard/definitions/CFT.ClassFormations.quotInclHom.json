@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.quotInclHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (`QuotientGroup.map` of the inclusion)",
+   "outcome": "seam removed from layerNormTransition_coe_sum / layerNorm_comp_normTransition",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormLimits -> hidden_needs_ours 0 (was 8 before the fixes)"
+  }
+ ],
+ "reason": "Transparent wrapper.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

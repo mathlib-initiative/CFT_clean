@@ -268,3 +268,31 @@ notes: |
     fully replayed) and `scripts/port-gate.sh` → GATE PASS (5 changed files; sorry census 4
     licensed vs baseline 6; rule 1 OK; 0 linter warnings; statements preserved vs port-source;
     seams 70 theorems / 5 modules, hidden ours 0, declared ours 1).
+
+  2026-10-01 (session 5 — merge race only, no Lean or dashboard change by hand):
+  * Round-4 merge failed with `git merge --ff-only b4b839cef` "Not possible to fast-forward":
+    `port/cft` had advanced 21 commits (tip `f51471988`, "Gate: a module the seam checker did not
+    finish is not silently passed") while this branch was 14 ahead of the shared base
+    `4c1ee485c`.  Pure merge race — no reviewer criterion was at fault.
+  * Resolved with `git merge port/cft` in this worktree: **clean, zero conflicts**.  The usual
+    conflict sites were handled by the repo's `jsonunion` merge driver
+    (`.gitattributes` → `scripts/json_union_merge.py`), which is exactly what commit `4c1ee485c`
+    added: `dashboard/annotations.json` merged to 41 entries keeping both sides, and the ~60
+    `dashboard/definitions/*.json` verdict files incoming from `port/cft` (augmentationHom,
+    transgression, shiftUp*, kerInfShift*, invSES*, …) landed add/add alongside this task's 16.
+    No `tasks/*.yaml` conflict.
+  * Incoming Lean from `port/cft` (Foundations/{DimensionShift,InflationRestriction,Shapiro,
+    ShapiroGlue,ShapiroUnitBridge}, ProfiniteCohomology/{ContinuousInfResDiagram,Deflation,
+    HomologyDualityTermIso,HomologyMackeyDeflationBase}) is disjoint from this task's 5 files,
+    so nothing had to be re-proved.
+  * Re-validated after the merge: full `lake build` green (3552 jobs, exit 0; the only warnings
+    are the 4 licensed baseline sorries in ExtensionClassification / ProfiniteSurjectionSection /
+    PontryaginSeparation / CompactBoundedExponent, none in this task's files) and
+    `scripts/port-gate.sh` → **GATE PASS** (464 task files valid; sorry census 4 licensed vs
+    baseline 6, 0 bare, 0 axioms; rule 1 OK; 0 linter warnings; statements preserved vs
+    port-source in all 5 files; seams 70 theorems / 5 modules, hidden ours 0, declared ours 1).
+  * Nothing carried over for the next session: the `@[implicit_reducible]` tags an interrupted
+    edit at the end of session 4 would have added to FreeTensorHomDualityNaturality,
+    GroupHomologyIsoChangeOfResolution, ResBarComparisonTranspose and CoindHomDualityLeafAssembly
+    were already committed earlier in those modules as `attribute [implicit_reducible] …` lines,
+    so the lost edit was redundant; the worktree is clean and the task stays `status: complete`.

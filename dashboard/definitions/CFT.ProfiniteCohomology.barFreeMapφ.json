@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.barFreeMapφ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] barFreeMapφ` in its defining module CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean (transparent wrapper), then rebuild every dependent",
+   "outcome": "tag landed, full `lake build` green. It does not by itself clear stepCLhsComm (the only row whose trace named it): that row still fails with the definition allowed to unfold, at `Function.Injective` (convention, the `apply (toSingle₀Equiv …).injective` step) and then at the `erw [LinearMap.map_zero]` FunLike carrier step (Mathlib)",
+   "evidence": "scratch probe .lake/probe/Probe.lean (seamcheck.py's `strict` checker, run on the stored proof terms with an explicit allow-list): the .implicit re-check with the 7 CFT definitions of the finalize's traces allowed to unfold reports the same `NOT-A-PI Function.Injective` failure for stepCLhsComm under `[none]` and `[ours]` (.lake/probe/probe.rows); tag site: CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean"
+  }
+ ],
+ "reason": "Transparent wrapper — `Rep.ofHom ⟨freeMapφ φ i, equivariance proof⟩` of the known linear map `freeMapφ`. Tagged like its ψ-side counterparts `barFreeMapψ` / `barCoinvψ` (verdicts tagged, port-profinitecohomology-l02-3), per PORT_STANDARD.md §5 (wrapper tagging allowed, reviewer confirms).",
+ "task": "port-slab-02-fix-1",
+ "date": "2026-09-30"
+}

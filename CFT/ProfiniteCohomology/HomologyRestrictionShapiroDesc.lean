@@ -40,7 +40,7 @@ where Mathlib's `groupHomology.indIso` is built via the bar-resolution /
 ## `erw` sites (PORT_STANDARD rule 5)
 
 Every surviving `erw` was tested for demotion by `dashboard/tools/sweep_erw.py` (run + apply,
-commit `5329c9c2c`) and re-tested by hand on 2026-10-01 (task `port-slab-02-fix-1`: each call
+commit `5329c9c2c`) and re-tested by hand on 2026-09-30 (task `port-slab-02-fix-1`: each call
 replaced by `rw` in a scratch copy, whole file compiled); at every site `rw` fails with
 "did not find an occurrence of the pattern".  The one-line comment at each site names the cause:
 
@@ -202,12 +202,18 @@ noncomputable def indBaseChangeUnderlying :
               simp [tprod_apply, Representation.ofMulAction_single]]
         rw [Coinvariants.mk_self_apply])
 
+-- Declared seam: this generator formula is `indBaseChangeUnderlying`'s characterisation (its
+-- intended unfolding point, the API every consumer uses); see dashboard/annotations.json.
+set_option backward.isDefEq.respectTransparency false in
 /-- Generator formula for `indBaseChangeUnderlying`, phrased via `IndV.mk`. -/
 lemma indBaseChangeUnderlying_indVmk (g₁ : G₁) (a : A₁) :
     indBaseChangeUnderlying φ ψ hψ coeff (IndV.mk S₁.subtype A₁.ρ g₁ a)
       = IndV.mk S₂.subtype A₂.ρ (φ g₁) (coeff.hom a) := by
   simp [indBaseChangeUnderlying, IndV.mk, MonoidAlgebra.mapDomainLinearMap_single]
 
+-- Declared seam: this generator formula is `indBaseChangeUnderlying`'s characterisation (its
+-- intended unfolding point, the API every consumer uses); see dashboard/annotations.json.
+set_option backward.isDefEq.respectTransparency false in
 /-- Generator formula for `indBaseChangeUnderlying`. -/
 lemma indBaseChangeUnderlying_mk (g₁ : G₁) (a : A₁) :
     indBaseChangeUnderlying φ ψ hψ coeff
@@ -608,6 +614,10 @@ noncomputable def barMapφ :
       Functor.mapHomologicalComplex_obj_d, resMap_hom_toLinearMap,
       resBar_d_hom_toLinearMap S₂, resBar_d_hom_toLinearMap S₁]
     exact (freeMapφ_comm (k := k) φ j).symm
+
+-- Transparent wrappers, tagged like the `ψ`-side `barFreeMapψ`/`barCoinvψ`: `barFreeMapφ` is
+-- `Rep.ofHom` of the known map `freeMapφ`, `barMapφ` the `HomologicalComplex.Hom` literal of it.
+attribute [implicit_reducible] barFreeMapφ barMapφ
 
 /-- **Generator formula for `barFreeMapφ` on `single x (single g r)`.** -/
 @[simp] lemma barFreeMapφ_hom_single (i : ℕ) (x : Fin i → G₁) (g : G₁) (r : k) :
@@ -2058,6 +2068,9 @@ noncomputable def stepCPsiRelabel :
   Rep.ofHom ⟨LinearMap.id, fun s => by
     refine LinearMap.ext fun v => ?_
     simp⟩
+
+-- Transparent wrapper: `Rep.ofHom` of `LinearMap.id` with its equivariance proof.
+attribute [implicit_reducible] stepCPsiRelabel
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Bar/standard iso on the degree-0 free generator: the tensor/`μ` structural step.**

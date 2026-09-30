@@ -36,7 +36,7 @@ short exact sequences of chain complexes
 by `HomologicalComplex.HomologySequence.δ_naturality`.
 
 `erw` sites (PORT_STANDARD rule 5): each was tested for demotion by `dashboard/tools/sweep_erw.py`
-(run + apply, commit `5329c9c2c`) and re-tested by hand on 2026-10-01 (task `port-slab-02-fix-1`,
+(run + apply, commit `5329c9c2c`) and re-tested by hand on 2026-09-30 (task `port-slab-02-fix-1`,
 `rw` substituted in a scratch copy, whole file compiled): `rw` fails with "did not find an
 occurrence of the pattern" at every site, for the reason named in the comment above it (the
 cause letters are those of `HomologyRestrictionShapiroDesc`'s header).

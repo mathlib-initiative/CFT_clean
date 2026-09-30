@@ -1,0 +1,14 @@
+{
+ "definition": "HomologicalComplex.reshapeMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition. Transparent wrapper: the chain map with the same components `f.f i` over the reshaped complexes (`comm'` is `f.comm'`).",
+   "outcome": "applied and kept: full build green; the definition drops out of every measured load-bearing set.",
+   "evidence": "Measured in a scratch copy of this worktree (.lake/scratch, same sources + build, only the three tags added): `lake build` -> `Build completed successfully (3753 jobs)`, 85 modules rebuilt, no new warning. Then applied in the worktree itself and the full build re-run (.lake/worker-build.log). seamcheck before/after on the five modules whose rows named `HomologicalComplex.reshape` (CompleteResolutionTateBridge, CompleteResolutionTateBridgeCoind, CompleteStandardHomIntertwiner, ProfiniteCohomology.TateCohomologyZeroCoind, ProfiniteCohomology.TateNegOneShapiroReadOff): .lake/tmp/rs-base.json (untagged: 22 captured FAIL rows list `HomologicalComplex.reshape` in their minimised load-bearing set, 11 of them hidden; the whole-tree run .lake/tmp/other-seams.json + .lake/tmp/bl-seams.json finds 47 captured rows in 18 modules whose `needs_ours` name `reshape`/`reshapeMap`/`reshapeFunctor`; the post-tag re-measurement of every module the tag rebuilt is .lake/tmp/post-seams.json) vs .lake/tmp/rs-tag.json (tagged: `HomologicalComplex.reshape`/`reshapeMap`/`reshapeFunctor` in no `needs` set; every one of those rows is left with a Mathlib-only residual -- empty modulo dashboard/convention.json, or `CategoryTheory.Linear.rightComp`, `tateCohomologyFunctor`, `HomologicalComplex.homologyMapIso`, `TypeCat.endEquiv`, `FreeAddMonoid.ofList/toList`, `Representation.ind`). The rows still FAIL: the tag moves them from `ours` to Mathlib convention/upstream, it does not make the Mathlib shape bookkeeping (`ComplexShape.up'`/`down'`, `HomologicalComplex.op`) reducible."
+  }
+ ],
+ "reason": "transparent wrapper (componentwise identical to `f`, the companion of `reshape`), tagged `implicit_reducible` together with `reshape`, so that a `homologyMap (reshapeMap h f)` unfolds exactly as far as its objects do.",
+ "task": "port-slab-02-fix-3-1",
+ "date": "2026-09-30"
+}

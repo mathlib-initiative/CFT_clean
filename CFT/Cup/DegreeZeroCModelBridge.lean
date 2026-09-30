@@ -84,9 +84,7 @@ lemma invariantCochainZero_cocyclesIso₀_cocyclesMk (C : Rep k G)
       _ = f default := by rw [hmk]
   -- Compare both `G`-maps via `diagonalHomEquiv` (injective), as in
   -- `iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero`.
-  have hrfl : invariantCochainZero C a
-      = (completeStandardResolution k G).augmentation ≫ invariantTrivialHom C a := rfl
-  rw [hrfl]
+  rw [invariantCochainZero_apply]
   apply (Rep.diagonalHomEquiv k G 0 C).injective
   rw [LinearEquiv.apply_symm_apply]
   funext y
@@ -100,7 +98,7 @@ lemma invariantCochainZero_cocyclesIso₀_cocyclesMk (C : Rep k G)
         (MonoidAlgebra.single (Fin.partialProd y) (1 : k)) = 1
     simp [Rep.standardComplex.ε, Finsupp.linearCombination_single]]
   rw [Subsingleton.elim y default, ← hrel]
-  simp [invariantTrivialHom, LinearMap.toSpanSingleton_apply]
+  rw [invariantTrivialHom_hom_apply, one_smul]
 
 /-- **Degree-`0` `C`-model bridge** (piece (3b) of the δ-free discharge of
 `tateCup_explicit_pNeg_q0`, blueprint `cup:tate-explicit` Prop. 2.14, via the

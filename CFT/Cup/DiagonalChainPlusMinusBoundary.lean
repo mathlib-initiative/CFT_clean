@@ -168,7 +168,8 @@ lemma phiPlusMinus_one_comp_dTensorOne_reindexDiag_termIso_inv_single (P : ℕ)
         (by omega) (by omega) (by omega)]
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, tensor_eqToHom]
   rw [eqToHom_hom3]
-  rfl
+  simp only [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply, Fin.cast_cast,
+    finCongr_apply, Function.comp_def]
 
 /-- **RHS term-2 (`1 ⊗ ∂`, norm seam) `reindexDiag` transport bridge at the
 boundary `q = -1`** (`cup:tate`).

@@ -298,10 +298,6 @@
    "cochainsMap_unit_comp_shPhi",
    "linYonedaMap_unit_comp_iso_inv"
   ],
-  "CFT.Foundations.StandardComplexGroupIso": [
-   "standardComplexRelabelIso_hom_f",
-   "standardComplexRelabelIso_inv_f"
-  ],
   "CFT.Foundations.SubtypeBarComparison": [
    "barCmpLift_covers",
    "barCmp_f_one_single",

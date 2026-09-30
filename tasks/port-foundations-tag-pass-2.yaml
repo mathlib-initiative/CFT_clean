@@ -71,6 +71,29 @@ notes: |
   (ChangeCompat 3, CompleteResolutionComparison 2, CompleteResolutionUniqueness 1, FiniteRepZeroModelCochain 1,
   FiniteRepZeroModelTate 2, StandardComplexGroupIso 1), re-measured after the partial revert (.lake/tagpass2.json).
   Dead end: removing the two `set_option backward.isDefEq.respectTransparency false in` of
-  StandardComplexGroupIso (lines 158, 209) fails even after tagging relabelStandardComplex and
-  standardComplexRelabelIso ("failed to synthesize instance of type class" at both sites); left in place.
+  StandardComplexGroupIso fails even after tagging relabelStandardComplex and standardComplexRelabelIso
+  ("failed to synthesize instance of type class" at both sites); the markers stay. Concretely, after the
+  `simp only` of `standardComplexRelabelIso_hom_f` the goal is
+  `inv (resDiagCongr e (n+1)).hom = (resDiagCongr e (n+1)).inv` and `IsIso (resDiagCongr e (n+1)).hom`
+  is not synthesizable there (not even with a `letI` of exactly that instance in scope) - the occurrence
+  sits in the res-functor image category, so the residual need is Mathlib-side.
   `bash scripts/port-gate.sh` = GATE PASS (5 changed files, hidden ours 0, declared ours 0).
+
+  ---
+  2026-09-30, revision after a merge race (same worktree). Merged port/cft: the only conflict was
+  dashboard/definitions/CFT.Foundations.completeAugmentation.json (add/add - port-foundations-l04-1 had
+  reached the same `tagged` verdict independently); that file now carries both `tried` records, and the
+  duplicate `attribute [implicit_reducible] completeAugmentation` line in CompleteResolutionSeam.lean was
+  dropped in favour of the `@[implicit_reducible]` that came in with port/cft (the tag is present exactly
+  once). After the merge the gate flagged the *pre-existing declared* seam
+  `CFT.Foundations.StandardComplexGroupIso::standardComplexRelabelIso_hom_f` (no annotation anywhere; the
+  only annotations.json key for it is the legacy mangled `::(standardComplexRelabelIso`). Fixed at the
+  definitions rather than annotated: `relabelStandardComplex` (= `asIso (relabelStandardComplexHom e)`)
+  and `standardComplexRelabelIso` (= `(relabelStandardComplex e).symm`) are now tagged
+  `implicit_reducible`, which takes both that theorem and the hidden `standardComplexRelabelIso_inv_f`
+  from `ours = [standardComplexRelabelIso, relabelStandardComplex]` to `ours = []` (.lake/seam-scgi2.json
+  vs .lake/seam-scgi.json). Verdicts: dashboard/definitions/CFT.Foundations.relabelStandardComplex.json,
+  dashboard/definitions/CFT.Foundations.standardComplexRelabelIso.json. Both StandardComplexGroupIso
+  entries removed from dashboard/seam-baseline.json (baseline only shrinks). Full `lake build` green
+  (3552 jobs), `bash scripts/port-gate.sh` = GATE PASS (4 changed files vs the new merge base,
+  hidden ours 0, declared ours 0).

@@ -180,6 +180,10 @@ noncomputable def relabelStandardComplex (e : G₁ ≃* G₂) :
       Rep.standardComplex k G₁ :=
   asIso (relabelStandardComplexHom e)
 
+-- Transparent wrapper: `asIso` of the known chain map `relabelStandardComplexHom e` (the `Iso`
+-- fields are that map, its inverse and two proofs).
+attribute [implicit_reducible] relabelStandardComplex
+
 @[simp] lemma relabelStandardComplex_hom_f (e : G₁ ≃* G₂) (n : ℕ) :
     (relabelStandardComplex (k := k) e).hom.f n = (resDiagCongr e (n + 1)).hom := rfl
 
@@ -205,6 +209,10 @@ noncomputable def standardComplexRelabelIso (e : G₁ ≃* G₂) :
       ((Rep.resFunctor e.toMonoidHom).mapHomologicalComplex (ComplexShape.down ℕ)).obj
         (Rep.standardComplex k G₂) :=
   (relabelStandardComplex e).symm
+
+-- Transparent wrapper: `(relabelStandardComplex e).symm`, i.e. the same iso with `hom`/`inv`
+-- swapped.
+attribute [implicit_reducible] standardComplexRelabelIso
 
 set_option backward.isDefEq.respectTransparency false in
 @[simp] lemma standardComplexRelabelIso_hom_f (e : G₁ ≃* G₂) (n : ℕ) :

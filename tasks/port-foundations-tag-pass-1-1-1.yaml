@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-foundations-tag-pass-1-1-1
 title: "Tag CFT.Foundations.TotalComplexQuasiIso.column @[implicit_reducible] and clear that file's 4 inherited declared seams"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -37,3 +37,39 @@ notes: |
   tag pass. Per-file split: the six files are independent once the tags are applied one file at a
   time; InflationRestriction.lean is owned by port-classformations-l02-1-1 and
   ShapiroGlue/Shapiro.lean by port-profinitecohomology-l01-7-1-1 (both notified in their notes).
+
+  2026-10-01 (this task, DONE — GATE PASS, whole tree green): landed the `column` tag **and**
+  cleared the file's inherited declared seams at their definitions instead of annotating them.
+  25 `attribute [implicit_reducible] <def>` lines, each on its own line right after its definition
+  (separate `attribute` commands, so every declaration stays byte-identical for sigdiff):
+  column, finShapeLE, embLE, innerTruncFunctor, truncLE, augBicplxX, augBicplxd, augBicplx,
+  augColColumnX, augColColumnd, augColColumn, truncLETotalXIso, shiftEmb, singleColumnTotalHom,
+  innerTruncProj, truncLEProj, singleColumnKer, truncStepBicplxSES, truncStepTotalSES,
+  outerTrunc1, outerTruncBicplxSES, outerTruncStepTotalSES, singleOuter, singleOuterTotalHom,
+  outerTrunc1TotalHom.  All are transparent wrappers (functor/NatTrans composites, `mk'`/`of`/
+  `ShortComplex.mk`/`ShortComplex.map` of known maps, two-case ℕ-match relabels, iso/hom literals
+  whose only non-data field is the `comm'` proof); one verdict file each under
+  dashboard/definitions/ (verdict `tagged`, with the before/after measurement), and column.json
+  re-verdicted deferred -> tagged keeping the 2026-09-30 `tried` record.
+  Measurement: .lake/tcqi.json (before) fail 29 / hidden ours 15 / declared ours 6 ->
+  .lake/tcqi3.json (after) fail 26 / **hidden ours 0 / declared ours 0**; every residual failure is
+  Mathlib-only (Eq.mpr, eqToHom, eqToIso, HomologicalComplex.{id,comp,XIsoOfEq,shortComplexFunctor'},
+  homologyFunctor, totalFunctor, stupidTrunc*), all in dashboard/convention.json.
+  So no new annotations were needed: the 4 declared seams (isIso_singleColumnTotalHom_f,
+  isIso_singleOuterTotalHom_f, isIso_outerTrunc1TotalHom_f, augColColumn_exactAt_zero) and
+  singleColumnKerIncl_comp_truncLEProj are no longer `ours`.  Their scoped
+  `set_option backward.isDefEq.respectTransparency false in` markers and the legacy
+  `port-defeq-debt` annotations were left in place (rule 6: the checker still finds the
+  convention-grade seam; removing the flags is elaboration-risk work for another task).
+  dashboard/seam-baseline.json: the module's 29 entries are all gone (shrink-only; textual edit,
+  rest of the file untouched).  No task files created; no sigdiff/statement changes.
+
+  2026-10-01 (merge race): `port/cft` had moved on (InflationRestriction / Deflation /
+  contcochain verdicts + the two new gate checks), so this branch was merged with
+  `git merge port/cft` (commit "Merge port/cft into worktree_000050").  The merge was clean —
+  the only file both sides touched is dashboard/seam-baseline.json and the hunks are disjoint
+  (their rewrite of the ProfiniteCohomology/Foundations blocks vs our shrink of the
+  CFT.Foundations.TotalComplexQuasiIso entry to `[]`).  Re-verified after the merge: full
+  `lake build` green (3552 jobs) and `scripts/port-gate.sh` GATE PASS under the *new* gate
+  (task-file schema check 463/463 valid, seams 56 theorems / hidden ours 0 / declared ours 0).
+  Nothing in the Lean changed.

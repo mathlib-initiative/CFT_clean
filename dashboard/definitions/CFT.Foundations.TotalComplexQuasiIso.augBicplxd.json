@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.TotalComplexQuasiIso.augBicplxd",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] augBicplxd` on its own line right after the definition in CFT/Foundations/TotalComplexQuasiIso.lean (a separate `attribute` command, not an `@[…]` prefix, so the declaration text stays byte-identical for `scripts/port_gate_check.py sigdiff`)",
+   "outcome": "landed; the definition no longer appears in any load-bearing set of this module, and the module's `ours` seam count (hidden + declared) is 0",
+   "evidence": "seamcheck of CFT.Foundations.TotalComplexQuasiIso before the tags (.lake/tcqi.json, 56 decls): fail 29, hidden `ours` 15, declared `ours` 6, load-bearing CFT definitions = the 25 tagged here plus none other. After all 25 tags (.lake/tcqi3.json): fail 26, **hidden `ours` 0, declared `ours` 0** — every residual failure's load-bearing set is Mathlib-only (`Eq.mpr`, `eqToHom`, `eqToIso`, `HomologicalComplex.{id,comp,XIsoOfEq,shortComplexFunctor'}`, `homologyFunctor`, `totalFunctor`, `stupidTrunc*`), all in dashboard/convention.json. Whole tree green: `lake build` -> `Build completed successfully (3552 jobs)` (.lake/worker-build.log); `bash scripts/port-gate.sh` -> GATE PASS."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): two-case `ℕ`-match relabel of the known maps `edgeChainMap` and `D.d p (p+1)`.",
+ "wrapper": "two-case `ℕ`-match relabel of the known maps `edgeChainMap` and `D.d p (p+1)`.",
+ "task": "port-foundations-tag-pass-1-1-1",
+ "date": "2026-10-01"
+}

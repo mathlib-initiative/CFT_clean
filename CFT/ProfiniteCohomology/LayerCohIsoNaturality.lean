@@ -91,8 +91,8 @@ the trivial-module inflation `hTwoZInduced φ`, with `φ = layerQuotMap h`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20)
 theorem layerCohIso_naturality_hom {U K : OpenNormalSubgroup G}
     (h : U.toSubgroup ≤ K.toSubgroup) :
-    have := Fintype.ofFinite (G ⧸ U.toSubgroup)
-    have := Fintype.ofFinite (G ⧸ K.toSubgroup)
+    haveI := Fintype.ofFinite (G ⧸ U.toSubgroup)
+    haveI := Fintype.ofFinite (G ⧸ K.toSubgroup)
     inflationMap (A := Rep.trivial ℤ G ℤ) h 2 ≫
         groupCohomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (layerRepIso G U).hom 2 =
       groupCohomology.map (MonoidHom.id (G ⧸ K.toSubgroup)) (layerRepIso G K).hom 2 ≫
@@ -117,8 +117,8 @@ factor consumed by the glue task `foundations-14-3-4-3-1-2-4`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20)
 theorem layerCohIso_naturality {U K : OpenNormalSubgroup G} (f : U ⟶ K)
     (x : (finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (op K)) :
-    have := Fintype.ofFinite (G ⧸ U.toSubgroup)
-    have := Fintype.ofFinite (G ⧸ K.toSubgroup)
+    haveI := Fintype.ofFinite (G ⧸ U.toSubgroup)
+    haveI := Fintype.ofFinite (G ⧸ K.toSubgroup)
     (layerCohIso G U) (((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).map f.op) x)
       = (hTwoZInduced (layerQuotMap (leOfHom f))) ((layerCohIso G K) x) := by
   have := Fintype.ofFinite (G ⧸ U.toSubgroup)

@@ -89,47 +89,8 @@ theorem shapiroFA_δ_square (S : Subgroup G)
     { τ₁ := shapiroFAChainMap S S₀.X₁
       τ₂ := shapiroFAChainMap S S₀.X₂
       τ₃ := shapiroFAChainMap S S₀.X₃
-      comm₁₂ := by
-        -- Convert both endpoints to the exact syntactic form of `indIso_chainNaturality S₀.f`
-        -- via `rfl`-rewrites (cheap, one-step abbrev/def unfolds), avoiding a heartbeat-heavy
-        -- defeq check on the large projective-resolution term.
-        have e1 : (midShortComplex S₀).f
-            = (NatTrans.mapHomologicalComplex ((Rep.coinvariantsTensor k S).map S₀.f)
-                (ComplexShape.down ℕ)).app
-              ((Rep.resFunctor.{u} S.subtype).mapProjectiveResolution
-                (barResolution k G)).complex := rfl
-        have e2 : ((S₀.map (Rep.indFunctor k S.subtype)).map
-              (groupHomology.chainsFunctor k G)).f
-            = groupHomology.chainsMap (MonoidHom.id G) (Rep.indMap S.subtype S₀.f) := rfl
-        have e3 : shapiroFAChainMap S S₀.X₁
-            = (groupHomology.inhomogeneousChainsIso (Rep.ind.{_, _, _, u} S.subtype S₀.X₁)).hom
-              ≫ (groupHomology.coinvariantsTensorResProjectiveResolutionIso S S₀.X₁
-                  (barResolution k G)).inv := rfl
-        have e4 : shapiroFAChainMap S S₀.X₂
-            = (groupHomology.inhomogeneousChainsIso (Rep.ind.{_, _, _, u} S.subtype S₀.X₂)).hom
-              ≫ (groupHomology.coinvariantsTensorResProjectiveResolutionIso S S₀.X₂
-                  (barResolution k G)).inv := rfl
-        rw [e1, e2, e3, e4]
-        exact (indIso_chainNaturality S S₀.f).symm
-      comm₂₃ := by
-        have e1 : (midShortComplex S₀).g
-            = (NatTrans.mapHomologicalComplex ((Rep.coinvariantsTensor k S).map S₀.g)
-                (ComplexShape.down ℕ)).app
-              ((Rep.resFunctor.{u} S.subtype).mapProjectiveResolution
-                (barResolution k G)).complex := rfl
-        have e2 : ((S₀.map (Rep.indFunctor k S.subtype)).map
-              (groupHomology.chainsFunctor k G)).g
-            = groupHomology.chainsMap (MonoidHom.id G) (Rep.indMap S.subtype S₀.g) := rfl
-        have e3 : shapiroFAChainMap S S₀.X₂
-            = (groupHomology.inhomogeneousChainsIso (Rep.ind.{_, _, _, u} S.subtype S₀.X₂)).hom
-              ≫ (groupHomology.coinvariantsTensorResProjectiveResolutionIso S S₀.X₂
-                  (barResolution k G)).inv := rfl
-        have e4 : shapiroFAChainMap S S₀.X₃
-            = (groupHomology.inhomogeneousChainsIso (Rep.ind.{_, _, _, u} S.subtype S₀.X₃)).hom
-              ≫ (groupHomology.coinvariantsTensorResProjectiveResolutionIso S S₀.X₃
-                  (barResolution k G)).inv := rfl
-        rw [e1, e2, e3, e4]
-        exact (indIso_chainNaturality S S₀.g).symm }
+      comm₁₂ := (indIso_chainNaturality S S₀.f).symm
+      comm₂₃ := (indIso_chainNaturality S S₀.g).symm }
   exact HomologicalComplex.HomologySequence.δ_naturality Φ
     (groupHomology.map_chainsFunctor_shortExact hInd)
     (midShortComplex_shortExact S₀ hS₀) i j hij

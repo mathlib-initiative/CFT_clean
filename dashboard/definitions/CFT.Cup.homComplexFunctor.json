@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.homComplexFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `homComplexFunctor` (CFT/Cup/HomComplexConnecting.lean, on the def)",
+   "outcome": "seam removed: `map_homComplexFunctor_shortExact`, `homComplexFunctor_preservesZeroMorphisms`, `homComplexδ_liftCycles`, `homComplexδ_homologyπ` and `tateCohomologyIsoLinearYonedaHomology_homologyδ_Hom` no longer list any CFT definition in `needs` (the last keeps only Mathlib's `tateCohomologyFunctor`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams3.json CFT.Cup.HomComplexConnecting — before (.lake/seams2.json): map_homComplexFunctor_shortExact needs ['CFT.Cup.homComplexFunctor', 'HomologicalComplex.unop', 'ChainComplex.linearYonedaObj', 'CategoryTheory.NatTrans.mapHomologicalComplex', 'HomologicalComplex.unopFunctor'], homComplexδ_liftCycles needs ['CFT.Cup.homComplexFunctor', \"ComplexShape.up'\", 'ComplexShape.up']; after: no CFT constant in either. Targeted `lake build CFT.Cup.HomComplexConnecting` green with the tag (no module downstream of it exists yet in this repository)."
+  }
+ ],
+ "reason": "Transparent wrapper: a functor whose `obj` is Mathlib's `ChainComplex.linearYonedaObj` of the resolution and whose `map` is the Mathlib composite `unopFunctor.map ((NatTrans.mapHomologicalComplex (NatTrans.rightOp ((linearYoneda k _).map f)) _).app _).op` — Mathlib's linear-Yoneda functoriality packaged, no new data (the 'functor composite' case of PORT_STANDARD.md §5). `homComplexFunctor_obj` is `rfl`.",
+ "task": "port-cup-l09-1",
+ "date": "2026-09-30"
+}

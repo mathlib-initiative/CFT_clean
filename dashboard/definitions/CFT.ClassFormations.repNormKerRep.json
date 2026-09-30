@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.repNormKerRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in TransitionNormColumn.lean (`Rep.subrepresentation M (repNormKer M) _`: a subrepresentation relabel)",
+   "outcome": "seam removed from its consumers in TransitionNormColumn; module and full build green",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.TransitionNormColumn -> hidden_needs_ours 4 before the tags, 0 after"
+  }
+ ],
+ "reason": "Transparent wrapper.",
+ "task": "port-classformations-l08-3",
+ "date": "2026-10-01"
+}

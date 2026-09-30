@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.fixedRepMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: `(Rep.quotientToInvariantsFunctor U).map f` — a functor-application wrapper)",
+   "outcome": "works: the definition no longer appears in any `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.ProfiniteCohomology.TateFunctor: the definition left the load-bearing set of fixedRepMap_comp, infTransCoeffIso_hom_naturality; lake build of the module and its dependents green"
+  }
+ ],
+ "reason": "transparent wrapper: `(Rep.quotientToInvariantsFunctor U).map f` — a functor-application wrapper",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

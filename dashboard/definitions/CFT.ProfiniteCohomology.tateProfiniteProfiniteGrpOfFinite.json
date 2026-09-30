@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteProfiniteGrpOfFinite",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: `limit (tateProfiniteFiniteDiagramOfFinite … ⋙ forget₂ FiniteGrp ProfiniteGrp)` — a limit of a functor composite)",
+   "outcome": "works: the definition no longer appears in any `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.ProfiniteCohomology.TopologyFiniteLayers: the definition left the load-bearing set of tateProfinite_addEquiv_profiniteGrpOfFinite, tateProfiniteπ_eq_limitπ_GrpOfFinite; lake build of the module and its dependents green"
+  }
+ ],
+ "reason": "transparent wrapper: `limit (tateProfiniteFiniteDiagramOfFinite … ⋙ forget₂ FiniteGrp ProfiniteGrp)` — a limit of a functor composite",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

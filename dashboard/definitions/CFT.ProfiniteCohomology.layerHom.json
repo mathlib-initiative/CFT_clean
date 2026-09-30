@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: the composite `(QuotientGroup.mk' U).comp H.subtype`)",
+   "outcome": "works: the definition no longer appears in any `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.ProfiniteCohomology.LayerIso: the definition left the load-bearing set of layerHom_ker; lake build of the module and its dependents green"
+  }
+ ],
+ "reason": "transparent wrapper: the composite `(QuotientGroup.mk' U).comp H.subtype`",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

@@ -1,14 +1,29 @@
 {
  "definition": "CFT.ProfiniteCohomology.compatibleInvariantsMap",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
   {
    "fix": "repoint the consumer (tateProfiniteTransition_self_zero, its `hid` step: `ext x; rfl` / `ext x; change …`) to the existing rfl API lemma `compatibleInvariantsMap_coe` via `rw`",
    "outcome": "seam removed: the consumer passes the strict check",
    "evidence": "before: allow-set probe (dashboard/tools/seam_allow_probe.py) with this definition among 8 allowed candidates still FAILED on the `hid` `Eq.refl`/`change` step (the step unfolds it together with Mathlib `Subtype`/`Rep` structure); after the repoint `seamcheck.py --cache none CFT.ProfiniteCohomology.Tate` reports tateProfiniteTransition_self_zero OK"
+  },
+  {
+   "fix": "API lemma: use the existing @[simp] rfl lemma `compatibleInvariantsMap_coe` (TateCohomologyZeroNat.lean) in the element chases instead of `Subtype.ext … rfl`",
+   "outcome": "superseded, not needed: with the tag below (and the Foundations tags on infTransCoeffIso/infTransCoeffLinearEquiv) the `Subtype.ext; rfl` steps of layerZeroGen_compat_apply and tateProfiniteTransition_zero_eq_{quotientMap,coeffMapGen} no longer charge this definition, so there is no seam left for the API lemma to remove",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams_new.json CFT.ProfiniteCohomology.TateFunctor CFT.ProfiniteCohomology.TateProfiniteZeroInvLim CFT.ProfiniteCohomology.TateCohomologyZeroNat -> summary hidden_needs_ours = 0; no theorem of the three modules has a CFT constant in `needs_ours`"
+  },
+  {
+   "fix": "@[implicit_reducible] on `compatibleInvariantsMap` (CFT/ProfiniteCohomology/TateCohomologyZeroNat.lean); rebuild dependents; delete the markers on layerZeroGen_compat_apply and tateProfiniteTransition_zero_eq_coeffMapGen",
+   "outcome": "works: both elaborate without the marker, full `lake build` green; seamcheck no longer names the definition in TateCohomologyZeroNat, TateFunctor or TateProfiniteZeroInvLim; tateProfiniteTransition_zero_eq_quotientMap keeps its port-source `.types` marker, now upstream-only (Module ℤ quotient diamond) (on merging port/cft the header attribute was dropped: port-profinitecohomology-l01-6-1-1-1 landed the same tag as the post-hoc `attribute` line below, and tagging twice is an error)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams_new.json CFT.ProfiniteCohomology.TateFunctor CFT.ProfiniteCohomology.TateProfiniteZeroInvLim CFT.ProfiniteCohomology.TateCohomologyZeroNat -> summary hidden_needs_ours = 0; no theorem of the three modules has a CFT constant in `needs_ours`"
+  },
+  {
+   "fix": "`attribute [implicit_reducible] compatibleInvariantsMap` right after the definition (CFT/ProfiniteCohomology/TateCohomologyZeroNat.lean), post hoc so the declaration header stays byte-identical for the rule-5 signature check",
+   "outcome": "accepted; `compatibleInvariantsMap_norm_le` (hidden, needs [compatibleInvariantsMap, …]) no longer lists it, and no theorem of the module needs it",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.ProfiniteCohomology.TateCohomologyZeroNat: .lake/seams2.json (before: compatibleInvariantsMap_norm_le HIDDEN needs CFT.ProfiniteCohomology.compatibleInvariantsMap) vs .lake/seams3.json (after: needs only Mathlib LinearMap.range/Submodule.subtype/…); full `lake build` green"
   }
  ],
- "reason": "Not a pure wrapper (a `codRestrict`/`Rep.mkIso` with a proof obligation); its underlying-vector value is exposed by the rfl lemma `compatibleInvariantsMap_coe`, which consumers should use instead of unfolding.",
- "task": "port-profinitecohomology-l05-2-1",
- "date": "2026-09-30"
+ "reason": "Transparent wrapper: `(φ.hom.hom.toLinearMap ∘ₗ B.ρ.invariants.subtype).codRestrict A.ρ.invariants _` — the codRestrict of a known map (only extra argument the membership proof), the compatible-pair mirror of the already-tagged same-group `coeffInvariantsMap`; Mathlib's `LinearMap.codRestrict` stays opaque. Tagged `@[implicit_reducible]` (post-hoc `attribute` line). Consumers also have the rfl @[simp] lemma `compatibleInvariantsMap_coe`, which Tate::tateProfiniteTransition_self_zero uses.",
+ "task": "port-profinitecohomology-l05-2-1, port-profinitecohomology-l06-2, port-profinitecohomology-l01-6-1-1-1",
+ "date": "2026-10-02"
 }

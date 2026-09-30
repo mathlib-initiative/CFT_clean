@@ -1,0 +1,85 @@
+schema_version: "1"
+id: port-cup-l09-1-1
+title: "Cup diagonal: explicit-arity negative-degree basis frame, so diagonalφ_neg_seam_matching (CFT.Cup.DiagonalNegNeg) stops carrying termEntries Fin.cast bookkeeping"
+status: complete
+priority: default
+depends_on: []
+summary: "PORT_STANDARD rule 7 construction follow-up of port-cup-l09-1: CFT.Cup.DiagonalNegNeg's diagonalφ_neg_seam_matching (177 lines) is long because basis tuples in negative degrees are indexed by `Fin (termEntries p)` (termIso, CFT/Cup/DiagonalBasis.lean), so every summand match needs Fin.cast/finCongr bookkeeping; give the negative-degree frame an explicit arity and redo the proof on it."
+description: |
+  ## Where
+  - Construction: `CFT.Cup.termEntries` and `CFT.Cup.termIso` in `CFT/Cup/DiagonalBasis.lean`
+    (`termIso : ∀ p : ℤ, X_p ≅ Rep.ofMulAction k H (Fin (termEntries p) → H)`, a two-branch match on `ℤ`;
+    both are `@[implicit_reducible]`, verdicts in dashboard/definitions/).
+  - Consumer 1 (landed): `CFT.Cup.diagonalφ_neg_seam_matching` in `CFT/Cup/DiagonalNegNeg.lean`
+    (177 lines, three-questions comment above it cites this task).
+  - Consumer 2 (not yet ported; port-source `CFT/Cup/DiagonalChain.lean` ~line 908):
+    `diagonalφ_chain_neg`, same shape.  Do it once that module is on `port/cft`, or leave a pointer
+    in its port task.
+
+  ## Why it is long
+  The statement quantifies over `p : ℤ` with `p ≤ -2`, `q = -1`.  After the basis reduction the tuple is
+  `c : Fin (termEntries (p + -1 + 1)) → H`; the proof must `obtain ⟨a, rfl⟩ : p = Int.negSucc (a+1)`,
+  build `hc : a + 2 = termEntries (Int.negSucc (a + 1) + -1 + 1)` and feed `fun i => c (Fin.cast hc i)` to
+  the ℕ-indexed core `diagonalφ_neg_seam_interior_AW_match`; then the two `convert` residuals (`e'_2`,
+  `e'_3`) and the seam face each re-match co-face insertion tuples whose arities differ only by
+  `.toNat`/`negSucc` arithmetic (`finCongr hlen`, `Fin.val_cast`, `insertNth_reindex_apply_eq`), and two
+  `erw`s remain because the dependent `termEntries` arity blocks syntactic matching
+  (`eqToHom_tensor_termIso_inv_single_local`, `negneg_seam_Fstrip_sumL`, the inner
+  `eqToHom_termIso_inv_single'`).
+
+  ## Fix (suggested order)
+  1. In `CFT/Cup/DiagonalBasis.lean` add an explicit-arity frame for negative degrees, e.g.
+     `termIsoNeg k H (n : ℕ) : X_{Int.negSucc n} ≅ Rep.ofMulAction k H (Fin (n + 1) → H)` (it is the
+     `negSucc` branch of `termIso`, so `termIso k H (Int.negSucc n) = termIsoNeg k H n` is `rfl` at the
+     definition; state that as an API lemma) and the element-level lemmas for it
+     (`eqToHom` on a basis single, the differential on a basis single at `negSucc` degrees; the ℤ-degree
+     versions `d_termIso_inv_single_of_eq_negSucc` / `eqToHom_termIso_inv_single_smul` are the model).
+  2. Restate the ℕ core of `diagonalφ_neg_seam_matching` with `a : ℕ`, degrees `Int.negSucc (a+1)`,
+     `Int.negSucc 0`, and tuples `Fin (a + 2) → H` throughout (no `termEntries`), proving it on
+     `termIsoNeg`; derive the ℤ theorem by one `obtain ⟨a, rfl⟩` plus one transport.  Its statement must
+     not change (`scripts/port_gate_check.py sigdiff`).
+  3. Alternatively (lighter): the element-level degree-transport idiom of task port-cup-l08-1-1-1
+     (open; its description lists the lemmas) applied to the three legs, which may already remove the
+     `Fin.cast` layers without a new frame.  Check that task first to avoid duplicate helpers.
+
+  Done when `diagonalφ_neg_seam_matching` is <= 100 lines (or its comment says why not), no new seam
+  (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.DiagonalNegNeg`),
+  full build green, `bash scripts/port-gate.sh` passes.
+notes: |
+  Filed 2026-10-01 by port-cup-l09-1 (reviewer request, rule 7: construction problem at >100 lines).
+  Related open task: port-cup-l08-1-1-1 (other reindexDiag bridges, same frame bookkeeping).
+  Done 2026-10-01 (this task).  `diagonalφ_neg_seam_matching` is now 34 proof lines (was 177);
+  statement unchanged.  Route taken: neither a `termIsoNeg` frame nor new DiagonalBasis API was
+  needed.  The two branch residuals after `Fin.sum_univ_castSucc` are stated as standalone lemmas in
+  CFT/Cup/DiagonalNegNeg.lean, `negneg_seam_interior_frame` (interior co-faces vs RHS term1) and
+  `negneg_seam_face_frame` (seam face vs RHS term2).  Every arity of the ℤ goal (`termEntries (p+-1+1)`,
+  `(-p-1).toNat`, `(-(p+1)-1).toNat`, `(- -1-1).toNat`) is a bound ℕ, and every `eqToHom` frame target
+  is a bound degree, tied only by the equations the `finCongr`/`Fin.cast` relabels already carry.
+  Inside, `subst`/`obtain rfl` collapse them to one `Fin (M+2)` frame, and the caller closes each branch
+  by `exact lemma k H c _ … (by omega) rfl` (unification fills in the arities).  The four private
+  helpers of port-cup-l09-1 (`eqToHom_tensor_termIso_inv_single_local`, `insertNth_apply_eq_of_val_eq`,
+  `insertNth_reindex_apply_eq`, `neg_one_pow_last_termEntries_negOnePow`) are now unused but kept, with
+  a comment: the gate's sigdiff compares existing files against the merge base, so deleting even an
+  unused private helper fails rule 5.  The `erw`s go from 5 to 2: the pre-existing one on
+  `reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single`, and one in
+  `negneg_seam_interior_frame`.  That one is needed because the RHS singles sit at
+  `termIso (Int.negSucc (M+1))` while the frame helpers' `eqToHom` starts at `X.X (-↑(M+2))`, which is
+  defeq only through `Int.neg`, so `rw`/`simp only` do not match.  Seamcheck: no captured seam;
+  `negneg_seam_face_frame` is `not captured`, like the main theorem.
+  Consumer 2 (`diagonalφ_chain_neg`, DiagonalChain): a pointer is in tasks/port-cup-l10-1.yaml notes.
+  Lessons:
+  - Watch for the rule-5 sigdiff: for a file already on port/cft it diffs against the merge base, not
+    against port-source, so a private helper the previous session added cannot be deleted even
+    when it becomes dead: keep it, with a comment saying it is unused.
+  - Next time a branch residual is a long `termEntries`/`.toNat`-arity goal, make it a lemma with
+    each arity a bound `ℕ` and each `finCongr`/`Fin.cast` proof a hypothesis (`e : N + b + 2 = L + 1`).
+    `subst` inside the lemma removes all the relabel bookkeeping, and the caller's
+    `exact lemma … (by omega) rfl` unifies with the goal as elaborated.  That is 177 -> 34 lines here,
+    without restating the goal in its elaborated `.toNat` spellings.
+  - Watch for `tensorHom_apply_tmul` (stated with the `ConcreteCategory.hom` coercion): after it,
+    `rw [eqToHom_termIso_inv_single_smul …]` misses on the right factor, while `simp only [...]` with
+    the same lemmas matches both.
+  - Watch for defeq-only degree mismatches (`Int.negSucc (M+1)` vs `-↑(M+2)`) between the element's
+    `termIso` and the enclosing `eqToHom` source.  They come from helper statements and need one
+    `erw` (or a restated helper); choosing the bound target degree `P := Int.negSucc _` by
+    `obtain rfl` keeps it to one place.

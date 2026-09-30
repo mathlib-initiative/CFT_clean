@@ -174,6 +174,19 @@ theorem φneg_hom_termIso_hom_single' (a b : ℕ) (σ : Fin (a + b + 2) → H) (
     (congrArg (termIso k H (-(↑(a + b + 2) : ℤ))).inv.hom hsingle).trans (map_smul _ r _)
   rw [t1, map_smul, φneg_hom_termIso_hom_single]
 
+
+/-- `φneg_hom_termIso_hom_single'` with the domain tuple typed by `termEntries`, the form produced
+by `eqToHom_termIso_inv_single_smul` at the target degree `-↑(a+b+2)`: consumers rewrite with it
+after an element-level degree transport instead of retyping the tuple. -/
+theorem φneg_hom_termIso_inv_single_of_termEntries (a b : ℕ)
+    (σ : Fin (termEntries (-(↑(a + b + 2) : ℤ))) → H) (r : k) :
+    (φneg k H a b).hom
+        ((termIso k H (-(↑(a + b + 2) : ℤ))).inv.hom (MonoidAlgebra.single σ r))
+      = r • (((termIso k H (-(↑(a + 1) : ℤ))).inv.hom
+            (MonoidAlgebra.single (negSplitFun a b σ).1 (1 : k)))
+        ⊗ₜ[k] ((termIso k H (-(↑(b + 1) : ℤ))).inv.hom
+            (MonoidAlgebra.single (negSplitFun a b σ).2 (1 : k)))) :=
+  φneg_hom_termIso_hom_single' k a b σ r
 /-- **Composite `φ_{p+1,-p-1-q} ≫ (X.d (p+1) p ⊗ 𝟙)` on a domain basis single.**
 
 Post-composing the mixed diagonal family `phiPosNeg (p+1) q` with the
@@ -230,6 +243,118 @@ lemma tensorHom_eqToHom_eqToHom {C : Type*} [Category C] [MonoidalCategory C]
     {A A' B B' : C} (h1 : A = A') (h2 : B = B') :
     MonoidalCategory.tensorHom (eqToHom h1) (eqToHom h2) = eqToHom (by rw [h1, h2]) := by
   subst h1 h2; simp
+
+section ElementTransport
+
+/-! Element-level degree transport of `termIso` basis singles (moved from
+`CFT/Cup/DiagonalMixedBridge.lean`, task port-cup-l08-1-1-1): consumers rewrite `eqToHom`
+frames and differentials at their own `ℤ` degrees instead of collapsing `eqToHom` frames at the
+morphism level. -/
+
+variable {k}
+
+/-- **Degree transport of a basis single.**  An `eqToHom : X_a ⟶ X_b` (any proof `e` of the
+object equality, so it matches every `reindexDiag`/degree-cast frame) applied to a `termIso a`
+basis single `single c r` is the `termIso b` basis single of the `finCongr`-recast tuple.  The
+scalar-general, `ℤ`-degree form of `eqToHom_termIso_inv_single'` (`CFT/Cup/Diagonal.lean`). -/
+lemma eqToHom_termIso_inv_single_smul {a b : ℤ} (h : a = b) (e : (X).X a = (X).X b)
+    (c : Fin (termEntries a) → H) (r : k) :
+    (eqToHom e).hom ((termIso k H a).inv.hom (MonoidAlgebra.single c r))
+      = (termIso k H b).inv.hom
+          (MonoidAlgebra.single (fun i => c (finCongr (congrArg termEntries h).symm i)) r) := by
+  subst h; simp
+
+omit [Finite H] [DecidableEq H] in
+/-- A tensor product of `Rep` morphisms on a pure tensor (definitional). -/
+lemma tensorHom_apply_tmul {W₁ W₂ Y₁ Y₂ : Rep k H} (f : W₁ ⟶ Y₁) (g : W₂ ⟶ Y₂) (a : W₁)
+    (b : W₂) : (f ⊗ₘ g) (a ⊗ₜ[k] b) = f a ⊗ₜ[k] g b :=
+  rfl
+
+omit [Finite H] [DecidableEq H] in
+/-- A left-factor morphism `f ⊗ 𝟙` after a pair of degree frames `eqToHom ⊗ eqToHom` whose left
+frame is trivial: the right frame commutes past `f ⊗ 𝟙` (element-level form, so a consumer can
+reach an `f ⊗ 𝟙` normal form without folding composites). -/
+lemma tensorHom_id_apply_tensorHom_eqToHom {A B Z Z' : Rep k H} (f : A ⟶ B) (hA : A = A)
+    (hZ : Z = Z') (y : (A ⊗ Z : Rep k H)) :
+    (f ⊗ₘ 𝟙 Z').hom ((eqToHom hA ⊗ₘ eqToHom hZ).hom y)
+      = (𝟙 B ⊗ₘ eqToHom hZ).hom ((f ⊗ₘ 𝟙 Z).hom y) := by
+  subst hZ
+  simp
+
+/-- **The strictly-negative differential on a basis single, at arbitrary `ℤ` degrees.**  For
+`a = negSucc (n-1)`, `b = negSucc n` (`1 ≤ n`), `X.d a b` sends the `termIso a` basis single
+`single f r` to the `termIso b` image of the co-face insertion sum over `pos : Fin (n+1)`, `σ : H`,
+the tuples recast by `finCongr`.  The degree-frame form of `termIso_d_negSucc_single`
+(`CFT/Cup/DiagonalMixedRHS.lean`; proved here from `termIso_conj_d_negSucc_single`): consumers
+rewrite with it at their own degrees instead of first normalising `X.d` by `eqToHom`
+conjugation. -/
+lemma d_termIso_inv_single_of_eq_negSucc {a b : ℤ} (n : ℕ) (hn : 1 ≤ n)
+    (ha : a = Int.negSucc (n - 1)) (hb : b = Int.negSucc n)
+    (f : Fin (termEntries a) → H) (r : k) :
+    ((X).d a b).hom ((termIso k H a).inv.hom (MonoidAlgebra.single f r))
+      = (termIso k H b).inv.hom (∑ pos : Fin (n + 1), ∑ σ : H,
+          MonoidAlgebra.single
+            (Fin.insertNth pos σ (f ∘ finCongr (by rw [ha, termEntries_negSucc]; omega)) ∘
+              finCongr (by rw [hb, termEntries_negSucc]))
+            (r * (-1 : k) ^ (pos : ℕ))) := by
+  obtain ⟨R, rfl⟩ : ∃ R, n = R + 1 := ⟨n - 1, by omega⟩
+  simp only [Nat.add_sub_cancel] at ha
+  subst ha hb
+  have h := termIso_conj_d_negSucc_single k H R f r
+  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at h
+  rw [← Rep.inv_hom_apply (e := termIso k H _) (x := ((X).d _ _).hom _), h]
+  rfl
+
+/-- **The seam differential on a basis single, at an arbitrary source degree.**  For `a = 0`,
+`X.d a (-1)` sends the `termIso a` basis single `single f r` to the `termIso (-1)` image of the
+norm sum `∑_h single (fun _ => h) r`.  The degree-frame form of `termIso_d_seam`
+(`CFT/Cup/DiagonalDifferential.lean`). -/
+lemma d_termIso_inv_single_of_eq_seam {a : ℤ} (ha : a = 0)
+    (f : Fin (termEntries a) → H) (r : k) :
+    ((X).d a (-1)).hom ((termIso k H a).inv.hom (MonoidAlgebra.single f r))
+      = (termIso k H (-1)).inv.hom (∑ h : H, MonoidAlgebra.single (fun _ : Fin 1 => h) r) := by
+  subst ha
+  rw [← Rep.inv_hom_apply (e := termIso k H _) (x := ((X).d _ _).hom _), termIso_d_seam k H f r]
+
+/-- **The nonnegative differential on a basis single, at arbitrary `ℤ` degrees.**  For
+`a = ↑n + 1`, `b = ↑n`, `X.d a b` sends the `termIso a` basis single `single f r` to the
+`termIso b` image of the alternating face sum over `i : Fin (n+2)`, the tuples recast by
+`finCongr`.  The degree-frame form of `termIso_d_ofNat` (`CFT/Cup/DiagonalDifferential.lean`). -/
+lemma d_termIso_inv_single_of_eq_ofNat {a b : ℤ} (n : ℕ)
+    (ha : a = (n : ℤ) + 1) (hb : b = n)
+    (f : Fin (termEntries a) → H) (r : k) :
+    ((X).d a b).hom ((termIso k H a).inv.hom (MonoidAlgebra.single f r))
+      = (termIso k H b).inv.hom (∑ i : Fin (n + 1 + 1),
+          MonoidAlgebra.single
+            (fun x => f (finCongr (by
+                rw [ha, show (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ) by push_cast; ring, termEntries_ofNat])
+              (i.succAbove (finCongr (by rw [hb, termEntries_ofNat]) x))))
+            (r * (-1 : k) ^ (i : ℕ))) := by
+  subst ha hb
+  rw [← Rep.inv_hom_apply (e := termIso k H _) (x := ((X).d _ _).hom _), termIso_d_ofNat k H n f r]
+  rfl
+
+/-- `Fin.append` is insensitive to a `Fin.cast` reindexing of its left block (pointwise, at
+indices with equal values). -/
+lemma append_cast_left_apply {α : Type*} {n n' m : ℕ} (h : n' = n) (xs : Fin n → α)
+    (ys : Fin m → α) (j : Fin (n' + m)) (j' : Fin (n + m)) (hj : (j : ℕ) = j') :
+    Fin.append (fun y => xs (Fin.cast h y)) ys j = Fin.append xs ys j' := by
+  subst h
+  obtain rfl := Fin.ext hj
+  simp only [Fin.cast_eq_self]
+
+/-- `Fin.append` is insensitive to a `Fin.cast` reindexing of its right block (pointwise, at
+indices with equal values); the recast block `ys'` is given by its values. -/
+lemma append_cast_right_apply {α : Type*} {n m m' : ℕ} (h : m' = m) (xs : Fin n → α)
+    (ys : Fin m → α) (ys' : Fin m' → α) (hys : ∀ y, ys' y = ys (Fin.cast h y))
+    (j : Fin (n + m')) (j' : Fin (n + m)) (hj : (j : ℕ) = j') :
+    Fin.append xs ys' j = Fin.append xs ys j' := by
+  subst h
+  obtain rfl := Fin.ext hj
+  simp only [Fin.cast_eq_self] at hys
+  rw [funext hys]
+
+end ElementTransport
 
 /-- **The negative differential on the right (`mixedNegIso`) tensor factor.**
 

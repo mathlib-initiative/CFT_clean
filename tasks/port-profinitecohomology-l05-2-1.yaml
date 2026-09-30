@@ -35,6 +35,23 @@ description: |
      tateδ_comp_deflationTateZero_eq` in dashboard/annotations.json with the measured `needs`.
 notes: |
   Filed 2026-09-30 by port-profinitecohomology-l05-2.
+  2026-10-01, port-profinitecohomology-l06-2: three more consumers are declared on
+  `CFT.Foundations.infTransCoeffIso` / `infTransCoeffLinearEquiv` / `compatibleInvariantsMap`
+  (verdict files now `deferred` to this task): TateFunctor::infTransCoeffIso_hom_naturality,
+  TateProfiniteZeroInvLim::layerZeroGen_compat_apply, ::tateProfiniteTransition_zero_eq_coeffMapGen
+  (and the port-source-declared ::tateProfiniteTransition_zero_eq_quotientMap). The API-lemma
+  route via `infTransCoeffIso_hom_hom_apply_coe` failed there: after `ext x` the element lives in
+  `((Rep.resFunctor e.symm).obj …).V` and `simp only` does not fire; tagging the two Foundations
+  defs `@[implicit_reducible]` (full rebuild) is the untried next step. Re-run seamcheck on those
+  modules after any fix here.
+  2026-10-02, port-profinitecohomology-l06-2 (review round 2): CFT.Foundations.infTransCoeffIso,
+  infTransCoeffLinearEquiv and CFT.ProfiniteCohomology.compatibleInvariantsMap are now tagged
+  `@[implicit_reducible]` (verdicts `tagged` in dashboard/definitions/, replacing the earlier
+  `deferred` records): do not spend budget on them again; re-measure Tate /
+  TateDeltaDeflationNegOne, where they may have left the partial captures. The consumer markers in
+  TateFunctor / TateProfiniteZeroInvLim are gone; TateProfiniteZeroInvLim::
+  tateProfiniteTransition_zero_eq_coeffMapGen is now hidden and still not captured (default
+  re-check times out at 400000 heartbeats; its partial capture names no CFT constant).
   2026-09-30 (worker, session 1): done.
   - Measurement: seamcheck.py has no heartbeat option; a local variant at 4000000 heartbeats still had
     not finished the `.default` re-check of the first theorem after 8 min. Measured instead with the new
@@ -58,6 +75,10 @@ notes: |
     the `hmapQ` step shared by _self_zero/_self_negOne. No single transport lemma covers all three
     `_self_*` clauses: the conjugation bridges live on different presentations and _self_neg goes
     through homology (its trivial-layer identity is already deflationHomology_quotOfQuot_self_transport).
+  2026-10-02 (worker, merge of port/cft): port/cft landed `@[implicit_reducible]` on
+  infTransCoeffIso / infTransCoeffLinearEquiv / compatibleInvariantsMap (port-profinitecohomology-l06-2).
+  Their verdict files are now `tagged` (the tag is the fix); this task's `_coe` repoint in
+  Tate::tateProfiniteTransition_self_{zero,negOne} is kept as a tried entry.
   Lessons:
   - Next time seamcheck reports DEFAULT-FAIL/captured=false, do not raise heartbeats (4M ran > 8 min
     without finishing one theorem): run dashboard/tools/seam_allow_probe.py with the partial capture's

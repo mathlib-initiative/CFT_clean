@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l07-1
 title: "Port 1 ProfiniteCup module(s), import level 7, slab 4: HomLayerFinGen"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l06-1, port-duality-l01-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,27 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 7).
+  2026-10-01 (port-profinitecup-l07-1): `CFT/ProfiniteCup/HomLayerFinGen.lean` ported, full build green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map entry exists).
+  - Tagged `@[implicit_reducible]`: `CFT.ProfiniteCup.homApply` (`DFunLike.coe (F := homLM M C) f m`, a
+    transparent evaluation wrapper). Added API lemma `valuedInLayerNorms_iff` (`Iff.rfl`) for the predicate
+    `ValuedInLayerNorms`; both proofs that introduced/eliminated it anonymously now go through it.
+    Verdicts: `dashboard/definitions/CFT.ProfiniteCup.{homApply,ValuedInLayerNorms}.json`. Hidden ours 0; the 7
+    remaining hidden seams are upstream-only (`Rep.ihom`, `Subgroup.subtype`, `QuotientGroup.map`, ...).
+  - File-level `attribute [local instance 100000] Rep.hV2` deleted outright (global priority 1100 suffices,
+    TechDebt.md §C17); the `letI`s were unneeded except the four `Module ℤ (quotientToInvariants _ _).V` pins in
+    `homApply_layerNormTransition`, kept as `let` — later deleted with the duplicated `hT`/`hTC` expansions, which
+    are exactly `layerNormTransition_coe_sum` (UniversalNormLimits).
+  - `omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] in` on the five evaluation lemmas
+    (unusedSectionVars); `show` replaced by `rw [homApply, …]` / `rw [MonoidHom.comp_apply, Subgroup.coe_subtype]`.
+  - Long proofs: `mem_layerUniversalNorms_homRep_iff_mpr` golfed 49 -> ~41 lines, three-questions comment added
+    (length necessary; norm step already extracted). No `erw`, no sorry.
+  Lessons:
+  - Next time, before porting a hand-rolled norm/coset-sum expansion, grep the landed dependency for an
+    already-extracted lemma (`layerNormTransition_coe_sum` replaced two 9-line `have`s here).
+  - Next time, try deleting a file-level `attribute [local instance N] Rep.hV2` outright before scoping it:
+    since TechDebt.md §C17 (priority 1100) it is often dead, and only a few `Module ℤ` pins on
+    `quotientToInvariants` carriers stay load-bearing.
+  - Next time, for a Prop-valued `∃` predicate that proofs build with `⟨…⟩`/`obtain`, add an `Iff.rfl` `_iff`
+    lemma and route through `.mpr`/`.mp`: it clears the `ours` seam without tagging.
+

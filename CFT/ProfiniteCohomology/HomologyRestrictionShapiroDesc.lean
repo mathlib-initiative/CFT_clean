@@ -37,6 +37,25 @@ where Mathlib's `groupHomology.indIso` is built via the bar-resolution /
   `groupHomology.indIso_naturality` (deferred to child
   `profinite-cohom-18-2-4-1-1-1-3-1-2-1-2-1`).
 
+## `erw` sites (PORT_STANDARD rule 5)
+
+Every surviving `erw` was tested for demotion by `dashboard/tools/sweep_erw.py` (run + apply,
+commit `5329c9c2c`) and re-tested by hand on 2026-09-30 (task `port-slab-02-fix-1`: each call
+replaced by `rw` in a scratch copy, whole file compiled); at every site `rw` fails with
+"did not find an occurrence of the pattern".  The one-line comment at each site names the cause:
+
+* **(T)** the `Rep` tensor diamond: the goal's `Coinvariants.mk` is indexed by
+  `(((curriedTensor (Rep k S)).obj A).obj X).ρ`, the lemma's by `A.ρ.tprod X.ρ` (the two agree
+  only after unfolding Mathlib's monoidal structure on `Rep`);
+* **(H)** the goal applies `ModuleCat.Hom.hom`, the lemma `ConcreteCategory.hom` (or the argument
+  is `Finsupp.lsingle g a`, the lemma's `Finsupp.single g a`);
+* **(C)** a composite whose intermediate objects agree with the lemma's only up to defeq, so the
+  `≫`-pattern (associativity, `homologyMap_comp`, a `reassoc_of%` equation) does not match;
+* **(L)** `LinearMap.map_zero`/`map_add` on `(Hom.hom f).toLinearMap` of a `Rep` morphism, whose
+  `FunLike` instance is found only up to unfolding the carrier;
+* **(B)** the element lives in `(barResolution k S).complex.X i` / `(barMapψ ψ).f i`, the lemma
+  is stated on `free k S (Fin i → S)` / `barFreeMapψ ψ i`.
+
 -- blueprint.tex foundations:shapiro (Prop 1.13)
 -/
 
@@ -130,6 +149,7 @@ private lemma indHom_coinvTensorMap_gen {G : Type u} [Group G] (S : Subgroup G)
       = Coinvariants.mk _ (a ⊗ₜ[k] Y.ρ h w) from
         Rep.coinvariantsTensorIndHom_mk_tmul_indVMk S.subtype h a w]
   simp only [Rep.coinvariantsTensor, Functor.postcompose₂_obj_obj_map_app]
+  -- erw kept (H): `ModuleCat.Hom.hom` vs `ConcreteCategory.hom` / `lsingle` vs `single`
   erw [ModuleCat.ofHom_apply]
 
 /-- `indMap` on a generator `⟦h ⊗ₜ a⟧`. -/
@@ -182,12 +202,18 @@ noncomputable def indBaseChangeUnderlying :
               simp [tprod_apply, Representation.ofMulAction_single]]
         rw [Coinvariants.mk_self_apply])
 
+-- Declared seam: this generator formula is `indBaseChangeUnderlying`'s characterisation (its
+-- intended unfolding point, the API every consumer uses); see dashboard/annotations.json.
+set_option backward.isDefEq.respectTransparency false in
 /-- Generator formula for `indBaseChangeUnderlying`, phrased via `IndV.mk`. -/
 lemma indBaseChangeUnderlying_indVmk (g₁ : G₁) (a : A₁) :
     indBaseChangeUnderlying φ ψ hψ coeff (IndV.mk S₁.subtype A₁.ρ g₁ a)
       = IndV.mk S₂.subtype A₂.ρ (φ g₁) (coeff.hom a) := by
   simp [indBaseChangeUnderlying, IndV.mk, MonoidAlgebra.mapDomainLinearMap_single]
 
+-- Declared seam: this generator formula is `indBaseChangeUnderlying`'s characterisation (its
+-- intended unfolding point, the API every consumer uses); see dashboard/annotations.json.
+set_option backward.isDefEq.respectTransparency false in
 /-- Generator formula for `indBaseChangeUnderlying`. -/
 lemma indBaseChangeUnderlying_mk (g₁ : G₁) (a : A₁) :
     indBaseChangeUnderlying φ ψ hψ coeff
@@ -424,14 +450,17 @@ lemma Df_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → G₁) (g : G₁) 
               (barResolution k G₁)).complex.coinvariantsTensorObj A₁).d (j + 1) j)
           (Coinvariants.mk _ (a ⊗ₜ[k] single x (MonoidAlgebra.single g r)))) := by
   rw [Df_mk]
+  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
   erw [coinvResBarD_mk (G := G₂) (S := S₂) (A := A₂)]
   rw [coinvResBarD_mk (G := G₁) (S := S₁) (A := A₁), barD_single, barD_single]
   simp only [tmul_add, tmul_sum, map_add, map_sum]
   refine congr_arg₂ (· + ·) ?_ ?_
+  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
   · erw [Df_mk]
     rw [map_mul]
     rfl
   · refine Finset.sum_congr rfl fun jj _ => ?_
+    -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
     erw [Df_mk]
     rw [Fin.comp_contractNth (· * ·) (· * ·) (f := ⇑φ) φ.map_mul]
 
@@ -585,6 +614,10 @@ noncomputable def barMapφ :
       Functor.mapHomologicalComplex_obj_d, resMap_hom_toLinearMap,
       resBar_d_hom_toLinearMap S₂, resBar_d_hom_toLinearMap S₁]
     exact (freeMapφ_comm (k := k) φ j).symm
+
+-- Transparent wrappers, tagged like the `ψ`-side `barFreeMapψ`/`barCoinvψ`: `barFreeMapφ` is
+-- `Rep.ofHom` of the known map `freeMapφ`, `barMapφ` the `HomologicalComplex.Hom` literal of it.
+attribute [implicit_reducible] barFreeMapφ barMapφ
 
 /-- **Generator formula for `barFreeMapφ` on `single x (single g r)`.** -/
 @[simp] lemma barFreeMapφ_hom_single (i : ℕ) (x : Fin i → G₁) (g : G₁) (r : k) :
@@ -757,6 +790,7 @@ lemma crossIndHom_Df_gen (i : ℕ) (h : G₁) (a : A₁) (g : Fin i → G₁) :
   rw [show ((barComplex k G₁).X i).ρ h (Finsupp.single g (MonoidAlgebra.single (1 : G₁) (1 : k)))
         = Finsupp.single g (MonoidAlgebra.single h (1 : k)) from by
       rw [Representation.free_single_single]; rw [mul_one]]
+  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
   erw [Df_mk]
   rfl
 
@@ -1005,8 +1039,10 @@ theorem indIso_homologyIsoNaturality {G : Type u} [Group G] (S : Subgroup G)
       HomologicalComplex.Hom.isoOfComponents_hom_f, NatTrans.mapHomologicalComplex_app_f,
       Iso.symm_hom, LinearEquiv.toModuleIso_inv, LinearEquiv.symm_ofLinearMap,
       LinearEquiv.toLinearMap_ofLinearMap]
+    -- erw kept (H): `ModuleCat.Hom.hom` vs `ConcreteCategory.hom` / `lsingle` vs `single`
     erw [groupHomology.chainsMap_f_single]
     rw [finsuppToCoinvariantsTensorFree_single]
+    -- erw kept (H): `ModuleCat.Hom.hom` vs `ConcreteCategory.hom` / `lsingle` vs `single`
     erw [finsuppToCoinvariantsTensorFree_single, hmap]
   have chainNatInv :
       (α.mapHomologicalComplex (ComplexShape.down ℕ)).app (barComplex k S)
@@ -1047,9 +1083,11 @@ theorem indIso_homologyIsoNaturality {G : Type u} [Group G] (S : Subgroup G)
         ≫ (groupHomologyIsoTor B n).inv
       = (groupHomologyIsoTor A n).inv ≫ groupHomology.map (MonoidHom.id S) f n := by
     rw [gtor A, gtor B]
+    -- erw kept (C): the composite's intermediate objects match the lemma only up to defeq
     erw [reassoc_of% e2, Category.assoc, key, Category.assoc]
   -- assembly
   rw [giso A, giso B]
+  -- erw kept (C): the composite's intermediate objects match the lemma only up to defeq
   erw [reassoc_of% e1]; rw [appeq]; erw [star, Category.assoc]
 
 -- The change-of-group derived-functor/chain-level assembly is heartbeat-heavy.
@@ -1252,6 +1290,7 @@ theorem _root_.groupHomology.indIso_naturality {G : Type u} [Group G] (S : Subgr
     fun φ => rfl
   rw [hom_eq A, hom_eq B]
   rw [map_eq (Rep.indMap S.subtype f)]
+  -- erw kept (C): the composite's intermediate objects match the lemma only up to defeq
   erw [← HomologicalComplex.homologyMap_comp_assoc]
   rw [indIso_chainNaturality S f, HomologicalComplex.homologyMap_comp_assoc,
     indIso_homologyIsoNaturality S f n]
@@ -1414,6 +1453,10 @@ noncomputable def barMapψ :
           ]
         exact (freeMapφ_comm_barD ψ j x g r).symm
 
+-- Transparent wrapper: the `HomologicalComplex.Hom` literal with components `barFreeMapψ ψ i`
+-- (tagged like `barMapφ` and `barFreeMapψ`).
+attribute [implicit_reducible] barMapψ
+
 /-- **Underlying `k`-linear map of the coinvariants cross-group bar chain map.**
 The `Coinvariants.lift` (along the `ψ`-compatible datum) of
 `Coinvariants.mk ∘ (coeff.hom ⊗ freeMapφ ψ i)`.  This is `barCoinvψ` degreewise: the
@@ -1486,14 +1529,17 @@ lemma barCoinvψ_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → S₁) (g 
           (((barComplex k S₁).coinvariantsTensorObj A₁).d (j + 1) j)
           (Coinvariants.mk _ (a ⊗ₜ[k] single x (MonoidAlgebra.single g r)))) := by
   rw [barCoinvψUnderlying_mk]
+  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
   erw [coinvBarD_mk (G := S₂) (A := A₂)]
   rw [coinvBarD_mk (G := S₁) (A := A₁), barD_single, barD_single]
   simp only [tmul_add, tmul_sum, map_add, map_sum]
   congr 1
+  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
   · erw [barCoinvψUnderlying_mk]
     rw [map_mul]
     congr 2
   · refine Finset.sum_congr rfl fun jj _ => ?_
+    -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
     erw [barCoinvψUnderlying_mk]
     rw [Fin.comp_contractNth (· * ·) (· * ·) (f := ⇑ψ) ψ.map_mul]
     rfl
@@ -1571,6 +1617,7 @@ theorem barMapψ_chainNaturality [DecidableEq S₁] [DecidableEq S₂] :
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
     Finsupp.lsingle_apply]
   rw [chainsIso_hom_f_single', groupHomology.chainsMap_f_single, chainsIso_hom_f_single']
+  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
   erw [barCoinvψ_f_mk]
   rw [map_one]
 
@@ -1691,13 +1738,18 @@ noncomputable def coinvChangeMap
       induction t using TensorProduct.inductionOn with
       | add p q hp hq => simp only [map_add, hp, hq]
       | tmul a b =>
-        simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-          ]
+        simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
+        -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
         erw [coinvChange_d_mk (S := S₂) (A := A₂) (C := C₂) j (coeff.hom a) ((M.f (j + 1)).hom b)]
-        erw [coinvChange_d_mk (S := S₁) (A := A₁) (C := C₁) j a b]
+        rw [coinvChange_d_mk (S := S₁) (A := A₁) (C := C₁) j a b]
+        -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
         erw [coinvChangeHom_mk]
         rw [coinvChangeMap_comm_key ψ M j b]
         rfl
+
+-- Transparent wrapper: a `HomologicalComplex.Hom` literal with components
+-- `ModuleCat.ofHom (coinvChangeHom ψ coeff (M.f i))` (plus the `comm'` proof), as `barMapψ`.
+attribute [implicit_reducible] coinvChangeMap
 
 /-- **Generator formula for `coinvChangeMap`.** -/
 @[simp] lemma coinvChangeMap_f_mk
@@ -1708,7 +1760,6 @@ noncomputable def coinvChangeMap
       = Coinvariants.mk _ (coeff.hom a ⊗ₜ[k] (M.f i).hom b) :=
   coinvChangeHom_mk ψ coeff (M.f i) a b
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`barCoinvψ` is the generic `coinvChangeMap` of `barMapψ`.**
 
 The middle factor `barCoinvψ ψ coeff` of the change-of-group normal-form witness at the bar
@@ -1736,8 +1787,8 @@ theorem barCoinvψ_eq_coinvChangeMap :
         | single g r =>
           rw [barCoinvψ_f_mk]
           rw [coinvChangeMap_f_mk ψ coeff (barMapψ ψ) i a (single x (MonoidAlgebra.single g r))]
+          -- erw kept (B): stated on `free`/`barFreeMapψ`, the goal has `barResolution`/`barMapψ`
           erw [barFreeMapψ_hom_single]
-          rfl
 
 /-- **Generic generator formula for a `coinvariantsTensorObj` differential.**
 At arbitrary indices `i j`, the differential of `C.coinvariantsTensorObj A` sends a
@@ -1770,6 +1821,7 @@ lemma coinvChangeHom_dNext
     | tmul a b =>
       rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
       rw [coinvChange_d_mk' (C := C₁) i (i - 1) a b]
+      -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
       erw [coinvChangeHom_mk, coinvChangeHom_mk]
 
 /-- `prevD` on a `ChainComplex _ ℕ` (down shape) in the explicit composition form, with a
@@ -1797,6 +1849,7 @@ lemma coinvChangeHom_map_comp {X : Rep.{u} k S₁} {Y Y' : Rep.{u} k S₂}
     | add p q hp hq => simp only [map_add, hp, hq]
     | tmul a b =>
       rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom, coinvChangeHom_mk]
+      -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
       erw [coinvTensorObj_map_mk (k := k) (S := S₂) (A := A₂) θ (coeff.hom a) (η.hom b)]
 
 /-- **`coinvChangeHom` transports `prevD`.**
@@ -1949,8 +2002,11 @@ theorem changeOfGroupNormalFormWitness_eq_coinvChangeMap
     | add p q hp hq => simp only [map_add, hp, hq]
     | tmul a b =>
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hc₁, hc₂]
+      -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
       erw [coinvTensorObj_map_mk (k := k) (S := ↥S₁) (A := A₁) (cmp₁.f i) a b]
+      -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
       erw [coinvChangeMap_f_mk ψ coeff (barMapψ ψ) i a ((cmp₁.f i).hom b)]
+      -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
       erw [coinvTensorObj_map_mk (k := k) (S := ↥S₂) (A := A₂) (cmp₂.f i)
         (coeff.hom a) ((barMapψ ψ).f i |>.hom ((cmp₁.f i).hom b))]
       -- The RHS `coinvChangeMap RHS_rep` generator is `⟦coeff.hom a ⊗ (RHS_rep.f i).hom b⟧`
@@ -2018,6 +2074,9 @@ noncomputable def stepCPsiRelabel :
   Rep.ofHom ⟨LinearMap.id, fun s => by
     refine LinearMap.ext fun v => ?_
     simp⟩
+
+-- Transparent wrapper: `Rep.ofHom` of `LinearMap.id` with its equivariance proof.
+attribute [implicit_reducible] stepCPsiRelabel
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Bar/standard iso on the degree-0 free generator: the tensor/`μ` structural step.**
@@ -2173,15 +2232,19 @@ theorem stepCLhsComm :
   -- evaluate the composite through `comp_apply`, collapsing the degree-0 augmentation glue
   -- (`singleMapHC_down_hom_app_f0`) and consuming `barMapφ_f_single`/`barPi_f0_single`.
   induction z using Finsupp.induction_linear with
+    -- erw kept (L): `LinearMap.map_*` on a `Rep`-morphism `.toLinearMap` (carrier `FunLike`)
   | zero => erw [LinearMap.map_zero]
   | add p q hp hq =>
+    -- erw kept (L): `LinearMap.map_*` on a `Rep`-morphism `.toLinearMap` (carrier `FunLike`)
     erw [LinearMap.map_add, LinearMap.map_add]
     rw [hp, hq]
   | single x c =>
     induction c using MonoidAlgebra.induction_linear with
+      -- erw kept (L): `LinearMap.map_*` on a `Rep`-morphism `.toLinearMap` (carrier `FunLike`)
     | zero => rw [Finsupp.single_zero]; erw [LinearMap.map_zero]
     | add p q hp hq =>
       rw [single_add]
+      -- erw kept (L): `LinearMap.map_*` on a `Rep`-morphism `.toLinearMap` (carrier `FunLike`)
       erw [LinearMap.map_add, LinearMap.map_add]
       rw [hp, hq]
     | single g r =>
@@ -2230,6 +2293,7 @@ private lemma stepC_barMapψ_covers_aug :
       simp only [barMapψ]
       simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
         Representation.IntertwiningMap.toLinearMap_apply, ]
+      -- erw kept (B): stated on `free`/`barFreeMapψ`, the goal has `barResolution`/`barMapψ`
       erw [barFreeMapψ_hom_single, barPi_f0_single, barPi_f0_single]
       rfl
 

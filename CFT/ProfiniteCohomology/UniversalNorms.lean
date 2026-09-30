@@ -359,6 +359,7 @@ private theorem ringHom_ext_intQuot {J : Ideal ℤ} {S : Type*} [NonAssocSemirin
 
 /-- The `n`-th component `ℤ_[p] →+* ℤ ⧸ (span {p})ⁿ` of the bridge: reduce mod
 `pⁿ` and transport along `quotSpanPowEquivZMod`. -/
+@[implicit_reducible]
 noncomputable def padicToQuot (n : ℕ) :
     ℤ_[p] →+* (ℤ ⧸ (Ideal.span {(p : ℤ)}) ^ n) :=
   ((quotSpanPowEquivZMod p n).symm : ZMod (p ^ n) →+* _).comp (PadicInt.toZModPow n)
@@ -410,6 +411,7 @@ private theorem evalₐ_factorPow_padic {m n : ℕ} (hle : m ≤ n)
 
 /-- The `n`-th projection `AdicCompletion (span {p}) ℤ →+* ZMod (pⁿ)`, used to
 build the inverse of the bridge via `PadicInt.lift`. -/
+@[implicit_reducible]
 noncomputable def adicEvalZMod (n : ℕ) :
     AdicCompletion (Ideal.span {(p : ℤ)}) ℤ →+* ZMod (p ^ n) :=
   ((quotSpanPowEquivZMod p n) : (ℤ ⧸ (Ideal.span {(p : ℤ)}) ^ n) →+* ZMod (p ^ n)).comp

@@ -495,6 +495,7 @@ openness of `H∩U` in `H` — that cofinality analysis is the separate task
 `profinite-cohom-1-3-2-1-1`; here we only need the modules and their inflation
 transitions, which are indexed by open normal `U ⊴ G`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (the reindexed system `Hⁿ(H/(H∩U), A^{H∩U})`)
+@[implicit_reducible]
 noncomputable def reindexedResSystem (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k where
   obj U := groupCohomology
@@ -513,6 +514,7 @@ of `groupCohomology.map` exactly as `layerRes_comp_canonicalInf`. Together with
 the `H`-side colimit identification (`profinite-cohom-1-3-2-1-1`) this exhibits
 `res^G_H` as the colimit of the `layerRes` (`profinite-cohom-1-3-2-1-3`). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (layerRes as a natural transformation)
+@[implicit_reducible]
 noncomputable def layerResNatTrans (n : ℕ) :
     finiteLayerSystem A n ⟶ reindexedResSystem A H n where
   app U := layerRes A H (U.unop : Subgroup G) n

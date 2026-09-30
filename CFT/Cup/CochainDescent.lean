@@ -218,8 +218,9 @@ tateComplexIsoLinearYoneda.componentPos A 0` on the constant/invariant cochain v
 -- Proof length (PORT_STANDARD rule 7, ~46 lines): necessary — two independent elementwise
 -- computations (the `cocyclesIso₀` value and the degree-0 comparison) glued at the augmentation.
 -- Extracted here: `invariantCochainZero_apply`, `invariantTrivialHom_hom_apply` (were
--- `have … := rfl` ladders).  The remaining length is the degree-0 component of `tateComplexIsoLinearYoneda`, which
--- has elementwise API only at `Int.ofNat n` (declared seam, see annotation).  Not circular.
+-- `have … := rfl` ladders).  The remaining length is the degree-0 component of
+-- `tateComplexIsoLinearYoneda`, which has elementwise API only at `Int.ofNat n` (declared seam,
+-- see annotation).  Not circular.
 lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
     (groupCohomology.inhomogeneousCochains A).iCycles 0 ≫
         (tateComplexIsoLinearYoneda A).hom.f 0

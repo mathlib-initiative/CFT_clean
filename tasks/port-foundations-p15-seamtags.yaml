@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-foundations-p15-seamtags
 title: "Land the measured `implicit_reducible` tag campaign for the complete-standard / Tate wrapper definitions (32 definitions, 21 modules)"
 status: open
-priority: medium
+priority: default
 depends_on: [port-foundations-p15-payload]
 summary: "Tagging 32 transparent wrapper definitions (complete-standard resolution, Tate Hom bridge, ConnectData packagings, cross-group legs) takes the hidden `ours` seams of the 21-module neighbourhood from 14 to 0 with a green full build. Measured in the p15-payload worktree, then reverted: the campaign cannot land module-by-module because each defining module joins the gate's changed-file set and trips a pre-existing rule 1 / rule 5 condition. Land it as one slab."
 description: |

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-slab-02-fix-1
 title: "Slab 2 fix: classify HomologyRestrictionShapiroDesc's 7 uncaptured seams with `CFT.*` constants in their traces (3 declared, unannotated), and put the rw evidence at its 35 surviving `erw` sites"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "The slab-2 seamcheck (port-slab-02-finalize) found 8 `captured: false` rows in CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean; 7 of them have `CFT.*` definitions in their non-minimised unfold trace, none of those definitions has a verdict, and the 3 declared ones have no annotation. `port_gate_check.py seams` skips uncaptured rows, so the gate passed them. Classify each (load-bearing set, verdicts, annotation or removal), and document the surviving erw sites of ShapiroDesc and ShapiroFBDelta."
@@ -50,3 +50,39 @@ description: |
 notes: |
   Filed 2026-09-30 by port-slab-02-finalize. `grep -l "HomologyRestrictionShapiroDesc\|coinvChangeHom\|DfUnderlying" tasks/*.yaml`
   found only the complete chunk tasks port-profinitecohomology-l02-3 / -3-1, so this is not a twin.
+
+  Session 2026-09-30 (worktree_000090) — done:
+  - Classification of the 7 uncaptured rows with a targeted probe: seamcheck's `strict`/`run` code copied
+    into a scratch `.lake/probe/Probe.lean` that imports the module and re-checks only the named theorems,
+    at .implicit with (a) nothing, (b) the 7 CFT definitions, (c) the whole recorded trace allowed
+    (9 s wall, vs ~25 min for the module-wide seamcheck). Result: with the CFT definitions allowed the
+    failure is IDENTICAL for coinvChangeHom_dNext / _map_comp (Rep tensor diamond `curriedTensor`/`tprod`
+    at the `erw [coinvChangeHom_mk]` / `erw [coinvTensorObj_map_mk]` step), stepCLhsComm (`Function.Injective`,
+    then `LinearMap.map_zero` FunLike carrier), DfUnderlying_mk / barCoinvψUnderlying_mk (`freeMapφ_single_single`
+    typed on the Finsupp carrier, used on the `Rep.free` carrier) -> not ours, annotated `cause: upstream`
+    (hidden ones under `<Module>::upstream::<decl>`). For indBaseChangeUnderlying_{indVmk,mk} the failure MOVES
+    (lift.congr_simp -> mapDomainLinearMap_single): partly load-bearing; generator formula = intended unfolding
+    point (bilinDescFun_eq precedent) -> declared with `set_option backward.isDefEq.respectTransparency false in`,
+    annotated `construction`.
+  - Verdicts: coinvChangeHom, DfUnderlying, barCoinvψUnderlying, indBaseChangeUnderlying = api-lemma (Coinvariants.lift
+    with a well-definedness proof, not wrappers; the `_mk` lemmas are the API). barFreeMapφ, barMapφ, stepCPsiRelabel
+    = tagged `@[implicit_reducible]` (Rep.ofHom of a known map / Hom literal / Rep.ofHom LinearMap.id; like the ψ-side
+    barFreeMapψ/barCoinvψ). Tagging them removed them from stepCLhsComm's trace; the row stays (Mathlib remainder).
+  - erw: every site re-tested by hand (each call -> `rw` in a scratch copy, one converted site per proof per compile,
+    5 compiles of ~24 s). One site freed: coinvChangeMap's second `coinvChange_d_mk` (in a `def`'s `comm'` field, which
+    sweep_erw skips without --include-defs) -> `rw`. The other 28 (+5 in FBDelta) carry a one-line cause comment
+    keyed to a (T)/(H)/(C)/(L)/(B) legend in the module header.
+  - Gate: GATE PASS; full build green.
+
+  Lessons:
+  - Next time a seamcheck row is `captured: false`, do not trust its `needs`: re-run the strict checker on just that
+    theorem with the candidate definitions allowed and compare the failure message — identical message = not
+    load-bearing, moved message = (partly) load-bearing. A scratch copy of seamcheck's LEAN_TEMPLATE restricted to
+    named theorems does it in seconds; write rows to an `IO.FS.Handle` and flush (run_cmd output is buffered), and
+    remember `let some x := e | alt` in a `do` block exits the whole block unless `alt` ends in `continue`.
+  - Next time you re-test `erw` sites by hand, convert at most one site per proof per compile (k-th site of every
+    proof in compile k): one whole-file compile then tests a site in every proof at once.
+  - Watch for `erw` inside `def` bodies (Prop fields like `comm'`): sweep_erw.py leaves them as
+    `needs-downstream-check` without `--include-defs`, so "sweep survivor" does not mean "`rw` fails" there.
+  - Next time you kill a background build, do not `pkill -f "<lake build args>"` from the tool shell: the pattern
+    matches the shell's own command line and SIGTERMs it; start builds from a script file and kill by PID.

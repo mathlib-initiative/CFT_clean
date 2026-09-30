@@ -58,8 +58,10 @@ notes: |
   negDegSeamLift_cons_eval, TateNegModel's IsCompleteResolutionCocycle/Coboundary/dualityCoinvMap/normEquivariantLift rows.
   The residual seam of the three Inflation theorems is upstream in the *statements*: `coeffInfl`/`continuousInflationMap` pass
   `h : V ≤ U` where `V ≤ U.comap ↑(ContinuousMonoidHom.id G)` is expected, so `rw`/`simp` refuse those goals at `.implicit`.
-  Long re-measurement of AcyclicResolution / InflationRestrictionGroupChange / Deflation (--timeout 5400): see the final
-  report of this task (.lake/s-long.json in worktree_000105).
+  Long re-measurement (`seamcheck.py --cache none --jobs 3 --timeout 5400`, ~50 min wall, .lake/s-long.json in
+  worktree_000105), all three COMPLETE (not partial): AcyclicResolution 140 checked / 92 FAIL / 63 hidden,
+  InflationRestrictionGroupChange 91 / 48 / 48, Deflation 159 / 98 / 76. No FAIL row in any of them has a non-`CFT.`-named
+  constant in `needs_ours`: the module classifier reclassifies nothing there, so nothing is added to the baseline.
 
   Lessons:
   - Next time a proof applies a Submodule membership proof as a function (`x.2 g s`, seamcheck `NOT-A-PI … toAddSubsemigroup.1`),

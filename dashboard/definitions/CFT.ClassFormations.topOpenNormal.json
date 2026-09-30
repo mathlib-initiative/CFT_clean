@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.topOpenNormal",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (`⟨⊤, normal_top⟩`)",
+   "outcome": "seam removed from layerNormTransition_top_coe (`Subgroup.topEquiv : ↥⊤ ≃* G` used at `topOpenNormal.toSubgroup` by `topQuotEquiv`)",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormLimits -> hidden_needs_ours 0 (was 8 before the fixes)"
+  }
+ ],
+ "reason": "Structure-instance wrapper of `⊤`; the consumer definition `topQuotEquiv` (port-source) needs its carrier.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

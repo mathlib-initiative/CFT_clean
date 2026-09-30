@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.augLimit",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new `mem_augLimit` (Iff.rfl); `augLimit_le_negOneLimit`, `tateNegOneDiag_ker` repointed",
+   "outcome": "worked",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormLimits -> hidden_needs_ours 0 (was 8 before the fixes)"
+  }
+ ],
+ "reason": "Subgroup defined by a carrier; the membership lemma is the API.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

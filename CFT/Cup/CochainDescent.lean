@@ -215,12 +215,13 @@ tateComplexIsoLinearYoneda.componentPos A 0` on the constant/invariant cochain v
 `inhomogeneousCochainsStandardIso_hom_f_zero`, in analogy with
 `barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso`. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(ii) — degree-0 cocycle ↦ augmentation cochain
--- Proof length (PORT_STANDARD rule 7, ~46 lines): necessary — two independent elementwise
+-- Proof length (PORT_STANDARD rule 7, ~44 lines): necessary — two independent elementwise
 -- computations (the `cocyclesIso₀` value and the degree-0 comparison) glued at the augmentation.
 -- Extracted here: `invariantCochainZero_apply`, `invariantTrivialHom_hom_apply` (were
--- `have … := rfl` ladders).  The remaining length is the degree-0 component of
--- `tateComplexIsoLinearYoneda`, which has elementwise API only at `Int.ofNat n` (declared seam,
--- see annotation).  Not circular.
+-- `have … := rfl` ladders) and `tateComplexIsoLinearYoneda_hom_f_zero` (was a `rw [show … from
+-- rfl]` through the comparison).  The remaining length is the elementwise reading of Mathlib's
+-- `cocyclesIso₀` and augmentation (declared `.types` seam, Mathlib carriers only; see annotation).
+-- Not circular.
 lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
     (groupCohomology.inhomogeneousCochains A).iCycles 0 ≫
         (tateComplexIsoLinearYoneda A).hom.f 0
@@ -246,9 +247,7 @@ lemma iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) :
   -- Degree-`0` comparison acts as `(diagonalHomEquiv 0 A).symm` on cochains.
   have hlhs : ((tateComplexIsoLinearYoneda A).hom.f 0).hom f
       = (Rep.diagonalHomEquiv k G 0 A).symm f := by
-    rw [show ((tateComplexIsoLinearYoneda A).hom.f 0).hom f
-        = ((inhomogeneousCochainsStandardIso A).hom.f 0).hom f from rfl]
-    exact inhomogeneousCochainsStandardIso_hom_f_zero A f
+    exact tateComplexIsoLinearYoneda_hom_f_zero A f
   rw [hlhs]
   -- RHS: `invariantCochainZero A a = augmentation ≫ (x ↦ x • a)`.
   change (Rep.diagonalHomEquiv k G 0 A).symm f = invariantCochainZero A a
@@ -365,6 +364,14 @@ noncomputable def cochainCupMap (D : DiagonalApprox k G) {A B C : Rep k G}
       (homCochainComplex C).X (p + q) :=
   ModuleCat.ofHom (TensorProduct.lift (cochainCupBilin D φ p q))
 
+/-- `cochainCupMap` on a pure tensor is the chain-level cup `cochainCup`.  The consumer-facing
+API of `cochainCupMap`/`cochainCupBilin`: proofs rewrite with it instead of unfolding. -/
+@[simp]
+theorem cochainCupMap_tmul (D : DiagonalApprox k G) {A B C : Rep k G}
+    (φ : A ⊗ B ⟶ C) (p q : ℤ) (f : (homCochainComplex A).X p) (g : (homCochainComplex B).X q) :
+    (cochainCupMap D φ p q).hom (f ⊗ₜ[k] g) = cochainCup D φ p q f g :=
+  rfl
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle-level cup** (`cup:tate`, existence, first descent bullet: "the
 product of cocycles is a cocycle").  The chain-level cup `cochainCupMap` restricts
@@ -406,6 +413,17 @@ noncomputable def cyclesCup (D : DiagonalApprox k G) {A B C : Rep k G}
       rw [cochainCup_leibniz, hcaz, hcbz, cochainCup_zero_left, cochainCup_zero_right]
       simp)
 
+/-- The underlying cochain of the cocycle-level cup: `cyclesCup` followed by the inclusion of
+cocycles is the chain-level cup `cochainCupMap` on the two cocycle representatives.  The
+consumer-facing API of `cyclesCup` (its `liftCycles` construction need not be unfolded). -/
+@[reassoc (attr := simp)]
+theorem cyclesCup_i (D : DiagonalApprox k G) {A B C : Rep k G}
+    (φ : A ⊗ B ⟶ C) (p q : ℤ) :
+    cyclesCup D φ p q ≫ (homCochainComplex C).iCycles (p + q)
+      = MonoidalCategory.tensorHom ((homCochainComplex A).iCycles p)
+          ((homCochainComplex B).iCycles q) ≫ cochainCupMap D φ p q :=
+  HomologicalComplex.liftCycles_i _ _ _ _ _
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Well-definedness of the cup on classes, first factor** (`cup:tate`, proof:
 "class depends only on the classes of the factors").  If the first cocycle factor
@@ -415,7 +433,7 @@ class.  This is `cochainCup_leibniz` with `∂ (of the other factor) = 0`: the
 product `(∂ y) · zb` equals `∂ (y · zb)` up to sign, hence a coboundary, hence
 zero in homology. -/
 -- blueprint.tex cup:tate (proof: coboundary in first slot ↦ trivial class)
--- Proof length (PORT_STANDARD rule 7, ~64 lines): necessary — the Leibniz rule at cycles level plus
+-- Proof length (PORT_STANDARD rule 7, ~57 lines): necessary — the Leibniz rule at cycles level plus
 -- the degree reindexing `p + 1 + q` vs `p + q + 1` (`homologyπ` of a boundary).  The symmetric
 -- right-hand case shares the idea but not the degree frame (`_right_aux`), so a common lemma would
 -- have to abstract the reindexing; not attempted beyond the shared `cochainCup_leibniz`.
@@ -461,23 +479,16 @@ theorem homologyπ_cyclesCup_boundary_left (D : DiagonalApprox k G) {A B C : Rep
       have h := congr($((homCochainComplex C).toCycles_i (r + q) (r + 1 + q)) w')
       simp only [homCochainComplex, ChainComplex.linearYonedaObj_d, ModuleCat.comp_apply] at h
       exact h
-    -- Left-hand side: `iCycles (cyclesCup t) = cochainCup (∂ y) g` via `liftCycles_i`.
-    have hLmap : (cyclesCup D φ (r + 1) q) ≫ (homCochainComplex C).iCycles (r + 1 + q)
-        = MonoidalCategory.tensorHom ((homCochainComplex A).iCycles (r + 1))
-            ((homCochainComplex B).iCycles q) ≫ cochainCupMap D φ (r + 1) q := by
-      simp only [cyclesCup, HomologicalComplex.liftCycles_i]
+    -- Left-hand side: `iCycles (cyclesCup t) = cochainCup (∂ y) g` via `cyclesCup_i`.
     have hL : (homCochainComplex C).iCycles (r + 1 + q)
           ((cyclesCup D φ (r + 1) q)
             (((homCochainComplex A).toCycles r (r + 1) y) ⊗ₜ[k] zb))
         = cochainCup D φ (r + 1) q ((X).d (r + 1) r ≫ y) g := by
-      have h := congr($hLmap (((homCochainComplex A).toCycles r (r + 1) y) ⊗ₜ[k] zb))
-      rw [ModuleCat.comp_apply, ModuleCat.comp_apply] at h
-      rw [h]
-      change cochainCup D φ (r + 1) q
-          ((homCochainComplex A).iCycles (r + 1) ((homCochainComplex A).toCycles r (r + 1) y))
-          ((homCochainComplex B).iCycles q zb)
-        = cochainCup D φ (r + 1) q ((X).d (r + 1) r ≫ y) g
-      rw [hdy, ← hg]
+      have h := congr($(cyclesCup_i D φ (r + 1) q)
+        (((homCochainComplex A).toCycles r (r + 1) y) ⊗ₜ[k] zb))
+      rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+        cochainCupMap_tmul] at h
+      rw [h, hdy, ← hg]
     rw [hL, hR]
     -- Leibniz rule at bidegree `(r, q)`: the second summand vanishes (`∂ g = 0`).
     have hleib := cochainCup_leibniz D φ r q y g
@@ -531,11 +542,11 @@ private theorem homologyπ_cyclesCup_boundary_right_aux (D : DiagonalApprox k G)
   -- The underlying cochain of the cocycle-level cup is the cochain-level cup.
   have hiw : (homCochainComplex C).iCycles (p + (i + 1)) w
       = cochainCup D φ p (i + 1) f ((X).d (i + 1) i ≫ y') := by
-    rw [hw, ← ModuleCat.comp_apply]
-    simp only [cyclesCup, HomologicalComplex.liftCycles_i, ModuleCat.comp_apply,
-      ModuleCat.MonoidalCategory.tensorHom_tmul, cochainCupMap, cochainCupBilin]
-    rw [← hf, htc]
-    rfl
+    have h := congr($(cyclesCup_i D φ p (i + 1))
+      (za ⊗ₜ[k] ((homCochainComplex B).toCycles i (i + 1) y)))
+    rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+      cochainCupMap_tmul] at h
+    rw [hw, h, ← hf, htc]
   -- Degree-reindexing witness (`p + (i+1)` versus `p + i + 1`).
   have hqi : (p + (i + 1) : ℤ) = p + i + 1 := by ring
   have hdreix : (X).d (p + (i + 1)) (p + i)
@@ -770,6 +781,15 @@ noncomputable def invariantsBilin (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
       ext
       simp only [SetLike.val_smul, TensorProduct.tmul_smul, map_smul])
 
+omit [Finite G] in
+/-- Value of `invariantsBilin`: the invariant `φ(a ⊗ b)`.  The consumer-facing API of
+`invariantsBilin` (its `LinearMap.mk₂` construction need not be unfolded). -/
+@[simp]
+theorem invariantsBilin_apply_coe (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (a : A.ρ.invariants) (b : B.ρ.invariants) :
+    (invariantsBilin A B C φ a b : C) = φ.hom ((a : A) ⊗ₜ[k] (b : B)) :=
+  rfl
+
 /-- The degree-`0` cup pairing `H⁰(G, A) ⊗ H⁰(G, B) ⟶ H⁰(G, C)` induced by a
 pairing `φ : A ⊗ B ⟶ C`, obtained from `invariantsBilin` by transporting along
 the invariants identification `groupCohomology.H0Iso` (`H⁰ ≅ (-)ᴳ`). -/
@@ -954,11 +974,11 @@ from the chain-level cup: `cochainCup D φ' (f ≫ fA) (g ≫ fB) = cochainCup D
 ≫ fC` (by the square), and both the cocycle restriction and the homology descent
 are natural; see `cup-12-2-4-1-2`. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(i) — descent naturality (chain-level cup)
--- Proof length (PORT_STANDARD rule 7, ~78 lines): necessary — the chain-level identity
+-- Proof length (PORT_STANDARD rule 7, ~67 lines): necessary — the chain-level identity
 -- `(f ≫ fA) · (g ≫ fB) = (f · g) ≫ fC` pushed through `homologyπ` on both sides and through the
--- descent characterization `linearYonedaCupHomology_homologyπ_tmul`; each step is a separate
--- elementwise identity.  A general "descent is natural" lemma for `Submodule.liftQ` descents would
--- shorten it; not extracted (single consumer).  Not circular.
+-- descent characterization `linearYonedaCupHomology_homologyπ_tmul`; the cocycle step uses the
+-- shared `cyclesCup_i`/`cochainCupMap_tmul` API.  A general "descent is natural" lemma for
+-- `Submodule.liftQ` descents would shorten it; not extracted (single consumer).  Not circular.
 theorem linearYonedaCupHomology_naturality (D : DiagonalApprox k G)
     {A B C A' B' C' : Rep k G} (fA : A ⟶ A') (fB : B ⟶ B') (fC : C ⟶ C')
     (φ : A ⊗ B ⟶ C) (φ' : A' ⊗ B' ⟶ C')
@@ -969,20 +989,15 @@ theorem linearYonedaCupHomology_naturality (D : DiagonalApprox k G)
         linearYonedaCupHomology D φ' p q =
       linearYonedaCupHomology D φ p q ≫
         HomologicalComplex.homologyMap (homCochainComplexMap fC) (p + q) := by
-  -- (0) `cyclesCup ≫ iCycles` computes as the chain-level cup on cocycle reps.
-  have hLi : ∀ {A B C : Rep k G} (ψ : A ⊗ B ⟶ C) (r s : ℤ),
-      cyclesCup D ψ r s ≫ (homCochainComplex C).iCycles (r + s)
-        = MonoidalCategory.tensorHom ((homCochainComplex A).iCycles r)
-            ((homCochainComplex B).iCycles s) ≫ cochainCupMap D ψ r s := by
-    intro A B C ψ r s
-    simp only [cyclesCup, HomologicalComplex.liftCycles_i]
   -- (1) The tautological cochain-level identity `f · g ↦ (f ≫ fA) · (g ≫ fB) = (f · g) ≫ fC`.
   have hmap : MonoidalCategory.tensorHom ((homCochainComplexMap fA).f p)
         ((homCochainComplexMap fB).f q) ≫ cochainCupMap D φ' p q
       = cochainCupMap D φ p q ≫ (homCochainComplexMap fC).f (p + q) := by
     refine ModuleCat.hom_ext (TensorProduct.ext' fun x y => ?_)
-    -- Both sides reduce definitionally to the chain-level cup on cochains.
-    change cochainCup D φ' p q (x ≫ fA) (y ≫ fB) = cochainCup D φ p q x y ≫ fC
+    -- Both sides are the chain-level cup on cochains (`cochainCupMap_tmul`).
+    rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+      homCochainComplexMap_f_hom_apply, homCochainComplexMap_f_hom_apply, cochainCupMap_tmul,
+      cochainCupMap_tmul, homCochainComplexMap_f_hom_apply]
     rw [cochainCup_def, cochainCup_def, ← MonoidalCategory.tensorHom_comp_tensorHom_assoc,
       _hcomm]
     simp only [Category.assoc]
@@ -991,9 +1006,10 @@ theorem linearYonedaCupHomology_naturality (D : DiagonalApprox k G)
         (HomologicalComplex.cyclesMap (homCochainComplexMap fA) p)
         (HomologicalComplex.cyclesMap (homCochainComplexMap fB) q) ≫ cyclesCup D φ' p q
       = cyclesCup D φ p q ≫ HomologicalComplex.cyclesMap (homCochainComplexMap fC) (p + q) := by
-    rw [← cancel_mono ((homCochainComplex C').iCycles (p + q)), Category.assoc, hLi φ',
-      Category.assoc, HomologicalComplex.cyclesMap_i, ← Category.assoc (cyclesCup D φ p q),
-      hLi φ, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
+    rw [← cancel_mono ((homCochainComplex C').iCycles (p + q)), Category.assoc,
+      cyclesCup_i D φ' p q, Category.assoc, HomologicalComplex.cyclesMap_i,
+      ← Category.assoc (cyclesCup D φ p q),
+      cyclesCup_i D φ p q, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
       HomologicalComplex.cyclesMap_i, HomologicalComplex.cyclesMap_i,
       ← MonoidalCategory.tensorHom_comp_tensorHom_assoc, hmap, Category.assoc]
   -- (3) Descend (2) to homology using surjectivity of `homologyπ` in each factor and the
@@ -1012,7 +1028,8 @@ theorem linearYonedaCupHomology_naturality (D : DiagonalApprox k G)
       = (HomologicalComplex.cyclesMap (homCochainComplexMap fC) (p + q)).hom
           ((cyclesCup D φ p q).hom (za ⊗ₜ[k] zb)) := by
     have h := congr($hcycM (za ⊗ₜ[k] zb))
-    simpa only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] using h
+    rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at h
+    exact h
   -- Naturality of `homologyπ` in the three coefficient chain maps, in `.hom` form.
   have hnA : (HomologicalComplex.homologyMap (homCochainComplexMap fA) p).hom
         (((homCochainComplex A).homologyπ p).hom za)
@@ -1034,17 +1051,9 @@ theorem linearYonedaCupHomology_naturality (D : DiagonalApprox k G)
     have h := congr($(HomologicalComplex.homologyπ_naturality (homCochainComplexMap fC) (p + q))
         ((cyclesCup D φ p q).hom (za ⊗ₜ[k] zb)))
     simpa only [ModuleCat.comp_apply] using h
-  -- Reduce the tensored homology maps and `linearYonedaCupHomology` on classes definitionally.
-  change (linearYonedaCupHomology D φ' p q).hom
-        ((HomologicalComplex.homologyMap (homCochainComplexMap fA) p).hom
-            (((homCochainComplex A).homologyπ p).hom za) ⊗ₜ[k]
-          (HomologicalComplex.homologyMap (homCochainComplexMap fB) q).hom
-            (((homCochainComplex B).homologyπ q).hom zb))
-      = (HomologicalComplex.homologyMap (homCochainComplexMap fC) (p + q)).hom
-          ((linearYonedaCupHomology D φ p q).hom
-            ((((homCochainComplex A).homologyπ p).hom za) ⊗ₜ[k]
-              (((homCochainComplex B).homologyπ q).hom zb)))
-  rw [hnA, hnB, linearYonedaCupHomology_homologyπ_tmul,
+  -- Evaluate the tensored homology maps and the composites on the class `⟦za⟧ ⊗ ⟦zb⟧`.
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+    hnA, hnB, linearYonedaCupHomology_homologyπ_tmul,
     linearYonedaCupHomology_homologyπ_tmul, hnC]
   exact congrArg _ hcycE
 
@@ -1052,9 +1061,8 @@ theorem linearYonedaCupHomology_naturality (D : DiagonalApprox k G)
 For a commuting square of pairings `(fA ⊗ fB) ≫ φ' = φ ≫ fC`, the Tate cup family
 `tateCupOfDiagonal D` is natural in all three coefficient modules.  Tautological
 from the construction: the cochain cup is natural in the coefficient functor
-`Hom_G(X_•, -)` (`linearYonedaCupHomology_naturality`; the `simp only` calls in
-its proof carry `rfl`-lemmas that unfold `cochainCupMap`/`cochainCupBilin` on
-`tmul`s, which the `unusedSimpArgs` linter mis-reports), and the comparison bridge
+`Hom_G(X_•, -)` (`linearYonedaCupHomology_naturality`, through the API lemmas
+`cyclesCup_i` and `cochainCupMap_tmul`), and the comparison bridge
 is natural (`tateCohomologyIsoLinearYonedaHomology_naturality`), so naturality
 passes through.  This is exactly the shape of `CFT.Cup.IsTateCup.functorial` for
 `F := tateCupOfDiagonal D`. -/
@@ -1101,17 +1109,14 @@ private theorem leftUnitor_tensorHom_invariantTrivialHom (A B C : Rep k G)
       = invariantTrivialHom C (invariantsBilin A B C φ a b) := by
   apply Rep.hom_ext
   ext
-  dsimp only [invariantTrivialHom]
   simp only [Rep.hom_comp, Rep.hom_tensorHom,
     Representation.IntertwiningMap.toLinearMap_apply,
     Representation.IntertwiningMap.comp_apply,
     Rep.hom_inv_leftUnitor, Representation.Equiv.coe_toIntertwiningMap,
-    Representation.TensorProduct.lid_symm_apply, LinearMap.coe_mk, AddHom.coe_mk,
-    Rep.hom_ofHom, LinearMap.toIntertwiningMap, LinearMap.toSpanSingleton_apply,
-    invariantsBilin, LinearMap.mk₂_apply, one_smul]
-  rw [Representation.IntertwiningMap.tensor_apply, LinearMap.toIntertwiningMap,
-    LinearMap.toIntertwiningMap]
-  simp
+    Representation.TensorProduct.lid_symm_apply]
+  rw [Representation.IntertwiningMap.tensor_apply, invariantTrivialHom_hom_apply,
+    invariantTrivialHom_hom_apply, invariantTrivialHom_hom_apply, invariantsBilin_apply_coe,
+    one_smul, one_smul, one_smul]
 
 /-- **Chain-level core of the degree-`(0,0)` cup** (`cup:tate` (ii)).  Through the
 bridge-independent invariants→homology maps `invariantsToHomCochainH0`, the
@@ -1119,7 +1124,7 @@ descended cup `linearYonedaCupHomology D φ 0 0` is the invariants pairing
 `invariantsBilin`.  This is the `(-)ᴳ`-model identity feeding the assembly
 `tateCupOfDiagonal_degree_zero`; it is `cochainCup_zero_zero_aug` transported to
 homology classes via `linearYonedaCupHomology_homologyπ_tmul`. -/
--- Proof length (PORT_STANDARD rule 7, ~57 lines): necessary — the degree-(0,0) chain identity
+-- Proof length (PORT_STANDARD rule 7, ~54 lines): necessary — the degree-(0,0) chain identity
 -- `cochainCup_zero_zero_aug` transported through four cocycle representatives (`hiA`, `hiB`,
 -- `hiC`, `hiZC`), each a `congr` of an existing API lemma.  Not circular.
 theorem invariantsToHomCochainH0_cup_zero (D : DiagonalApprox k G) {A B C : Rep k G}
@@ -1156,13 +1161,10 @@ theorem invariantsToHomCochainH0_cup_zero (D : DiagonalApprox k G) {A B C : Rep 
           ((cyclesCup D φ 0 0).hom (za ⊗ₜ[k] zb))
         = cochainCup D φ 0 0 (((homCochainComplex A).iCycles 0).hom za)
             (((homCochainComplex B).iCycles 0).hom zb) := by
-      have h : cyclesCup D φ 0 0 ≫ (homCochainComplex C).iCycles (0 + 0)
-          = MonoidalCategory.tensorHom ((homCochainComplex A).iCycles 0)
-              ((homCochainComplex B).iCycles 0) ≫ cochainCupMap D φ 0 0 := by
-        simp only [cyclesCup, HomologicalComplex.liftCycles_i]
-      have := congr($h (za ⊗ₜ[k] zb))
-      simp only [ModuleCat.comp_apply, cochainCupMap, cochainCupBilin] at this
-      exact this
+      have h := congr($(cyclesCup_i D φ 0 0) (za ⊗ₜ[k] zb))
+      rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+        cochainCupMap_tmul] at h
+      exact h
     -- the underlying cochains of the invariant cocycles are the augmentation cochains
     have hiA : ((homCochainComplex A).iCycles 0).hom za
         = completeStandardComplex.augmentation k G ≫ invariantTrivialHom A a := by
@@ -1182,9 +1184,9 @@ theorem invariantsToHomCochainH0_cup_zero (D : DiagonalApprox k G) {A B C : Rep 
       exact this
     rw [hiC, hiA, hiB, cochainCup_zero_zero_aug, hiZC,
       leftUnitor_tensorHom_invariantTrivialHom]
-  refine hL.trans ?_
-  rw [hcyc]
-  exact hR.symm
+  rw [hL, hR, hcyc, invariantsToHomCochainH0_eq_homologyπ, ModuleCat.comp_apply]
+  -- `homologyπ (0 + 0)` vs `homologyπ 0`: the degree `0 + 0` of the descended cup (`Int` numerals).
+  rfl
 
 -- blueprint.tex cup:tate (Prop. 2.13)(ii) ("from eq:cup-diag-aug")
 /-- **Degree-`(0,0)` normalisation (clause (ii)) of `tateCupOfDiagonal`**

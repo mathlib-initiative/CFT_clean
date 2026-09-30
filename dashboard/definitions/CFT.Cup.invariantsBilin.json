@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.invariantsBilin",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl `@[simp] invariantsBilin_apply_coe : (invariantsBilin A B C φ a b : C) = φ.hom (a ⊗ₜ b)`; `leftUnitor_tensorHom_invariantTrivialHom` (private, newly checked by the updated seamcheck) no longer runs `dsimp only [invariantTrivialHom]` / `simp only […, invariantsBilin, LinearMap.mk₂_apply, LinearMap.toIntertwiningMap …]` but rewrites with `invariantTrivialHom_hom_apply` and `invariantsBilin_apply_coe`",
+   "outcome": "`CFT.Cup.invariantsBilin` and `CFT.Cup.invariantTrivialHom` gone from its needs (residual: Mathlib `TensorProduct.lid`/`Representation.IntertwiningMap.comp`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent (.lake/seams7.json): before (.lake/seams5.json) HIDDEN with needs [CFT.Cup.invariantsBilin, CFT.Cup.invariantTrivialHom]; after, Mathlib-only"
+  }
+ ],
+ "reason": "`LinearMap.mk₂` of a subtype-valued map with an invariance proof, not a wrapper; the value lemma is the interface.",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

@@ -787,6 +787,17 @@ theorem tateComplexIsoLinearYoneda_hom_f_negSucc (A : Rep k G) (n : ℕ) :
       = (tateComplexIsoLinearYoneda.componentNeg A n).hom :=
   rfl
 
+/-- **Degree-`0` action of `tateComplexIsoLinearYoneda`.** In degree `0` the comparison
+isomorphism acts on a `0`-cochain `f : (Fin 0 → G) → A` as `(diagonalHomEquiv 0 A).symm f`
+(the degree-`0` component of `inhomogeneousCochainsStandardIso`).  The degree-`0` sibling of
+`tateComplexIsoLinearYoneda_hom_f_ofNat`, spelled at the literal `0 : ℤ` that degree-`0`
+consumers produce, so they need not unfold `tateComplexIsoLinearYoneda`. -/
+-- blueprint.tex cup:tate (first sentence) — degree-0 action
+theorem tateComplexIsoLinearYoneda_hom_f_zero (A : Rep k G) (f : (Fin 0 → G) → A) :
+    ((tateComplexIsoLinearYoneda A).hom.f 0).hom f
+      = (Rep.diagonalHomEquiv k G 0 A).symm f :=
+  inhomogeneousCochainsStandardIso_hom_f_zero A f
+
 /-- **Comparison bridge (`cup:tate`, first sentence).** For a finite group `G`,
 Tate cohomology `Ĥⁿ(G, A)` is canonically isomorphic to the `n`-th cohomology of
 the cochain complex `Hom_G(X_•, A)` obtained by applying the contravariant

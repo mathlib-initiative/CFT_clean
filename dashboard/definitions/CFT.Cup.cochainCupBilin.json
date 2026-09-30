@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.cochainCupBilin",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "covered by `cochainCupMap_tmul` (its rfl proof is the single unfolding point of `cochainCupBilin` via `LinearMap.mk₂`); the two consumer sites that unfolded `cochainCupBilin` by simp now rewrite with `cochainCupMap_tmul`",
+   "outcome": "`CFT.Cup.cochainCupBilin` gone from every consumer's needs",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent (.lake/seams7.json)"
+  }
+ ],
+ "reason": "`LinearMap.mk₂` with bilinearity proofs; only consumed through `cochainCupMap`, whose tmul lemma is the interface.",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

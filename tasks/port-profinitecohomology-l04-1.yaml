@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l04-1
 title: "Port 6 ProfiniteCohomology module(s), import level 4, slab 3: Colimit, ContinuousCohomologyBiproductZero, ContinuousCohomologyTransportFinite, ContinuousInducedAcyclic, ContinuousInfResShiftLayerDeltaNat, Continu"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l03-1, port-ruling-contcohom-toprep, port-profinitecohomology-l04-1-1, port-profinitecohomology-l04-1-2]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -104,3 +104,12 @@ notes: |
     fits; pin the universe port-source had (`Rep.{0}`) instead of changing `functor` (rule 5 on ForMathlib).
   - `attribute [local instance] X in` still counts as file-level for rule 1 (port_gate_check FILE_LEVEL_RE
     ignores `in`); a named `private local instance` is the accepted replacement.
+  Session 2 (2026-10-02, worktree_000102): closing session. Both split children are complete
+  (-1-1 ContinuousInvariantsEv1, -1-2 ContinuousInducedAcyclic, landed on port/cft); all 6 modules present.
+  Full `lake build` green (3778 jobs), `bash scripts/port-gate.sh` re-run from this worktree. No Lean edits.
+  The optional `ContinuousCohomology.functor` follow-up above is covered by the open
+  port-slab-02-fix-3-1 (ForMathlib definitions classified as `ours`, lists `ContinuousCohomology.functor`):
+  not filed twice; tag it there.
+  Lessons:
+  - next time a parent only waits on split children, check `grep -E '^status' tasks/<child>.yaml` and the
+    child commits on port/cft first: closing is then build + gate + notes, no porting session needed.

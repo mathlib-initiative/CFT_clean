@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.presentation",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (in its defining module)",
+   "outcome": "seam removed: seamcheck reports hidden `ours` = 0 on the consuming modules and the full build stays green",
+   "evidence": "CFT/ClassFormations/ProfiniteInverseLimit.lean; scripts/port-gate.sh GATE PASS (hidden ours 0, declared ours 0)"
+  }
+ ],
+ "reason": "Relabel: `MulEquiv.toAdditiveRight` of `mulEquivQuotientLimit` with its two continuity fields copied over. Load-bearing for `pSylowRetraction_of_mem`, `exists_inducedLimitHom`.",
+ "task": "port-classformations-l03-1",
+ "date": "2026-10-01"
+}

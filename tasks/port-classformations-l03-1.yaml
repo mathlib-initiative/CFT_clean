@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l03-1
 title: "Port 5 ClassFormations module(s), import level 3, slab 3: FiniteLayerDeflation, FiniteLayerPontryaginBridge, FiniteSyzygy, InvariantsCompact, ProfinitePSylowRetraction"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l02-1, port-classformations-l02-2, port-finitereciprocity-l01-1, port-profinitecohomology-l01-6, port-profinitecohomology-l02-3]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -57,5 +57,85 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-01 (worker, session 1): all 5 modules ported, green, warning-free, gate PASS (hidden ours 0,
+  declared ours 0 across the 9 touched modules; no `respectTransparency` marker left in any of them).
+  * Retired names: `fixedRep` -> `Rep.quotientToInvariants` (FiniteLayerDeflation, InvariantsCompact,
+    doc of FiniteLayerPontryaginBridge); `CFT.Foundations.map_hom_congr` -> `groupCohomology.map_congr`
+    (TechDebt §C8: `φ ψ` now implicit, so `map_congr ?_ _ _ ?_ 2` -> `map_congr ?_ ?_ 2`). The theorem name
+    `fixedRep_rho_coe_val` is kept (statement name, not a use of the alias).
+  * File-level options removed: FiniteSyzygy's `attribute [local instance] Fintype.ofFinite` (nothing needs
+    it). The source's three declaration-level `respectTransparency false` (FiniteLayerDeflation, BUMP A.1)
+    are gone: `fixedPreimage` was restructured to a structure literal + `@[implicit_reducible]`, the
+    `inf_square` proof now goes through `formationModuleFixedInv_apply` (moved above it) instead of two
+    `have … := rfl` unfoldings + a goal-changing `show`, and `res_square` no longer needs local comap
+    normality instances.
+  * Tagged `@[implicit_reducible]` (verdict files under dashboard/definitions/, 30 of them):
+    AxiomsSubstrate `layerCohH1`, `layerInf`; ProfiniteInverseLimit `asProfiniteGrp`, `quotientDiagram`,
+    `quotientLimit`, `mulEquivQuotientLimit`, `presentation`; UniversalNorms `normImage`; LevelCompact
+    `sigmaMap` (the `LinearMap.restrict` spelling makes it noncomputable, which would change the landed
+    signature); FiniteLayerDeflation `deflationPreimageHom`, `deflationLayerHom`, `deflationLayerQuotEquiv`,
+    `deflationLayerCoeffLinearEquiv`, `deflationLayerCoeffIso`, `resQuotHom`, `resCoeffHom`, `fixedPreimage`;
+    ProfinitePSylowRetraction `layerConst`, `retVal`, `retLimitHom`, `retAddHom`, `pSylowRetraction`,
+    `inducedIndex`, `inducedLayerHom`, `inducedLimitVal`, `inducedLimitHom`, `layerQuotHom`;
+    InvariantsCompact `invariantsEquivTop`, `invariantsHomeomorph`, `layerNormToTop`. The six bundled-hom
+    tags (retLimitHom, inducedLimitHom, layerQuotHom, layerNormToTop, deflationPreimageHom,
+    deflationLayerCoeffLinearEquiv) were removal-tested: each untagged brings hidden `ours` seams back.
+    `invariantsTopology` got `@[instance_reducible]` (the classDefReducibility lint).
+  * Long proofs: `tateZeroDenom_isClosed` (71 lines) re-proved the continuity of `layerNormToTop` inline;
+    now reuses `layerNormToTop`/`layerNormToTop_continuous` (34 lines). ProfinitePSylowRetraction had the
+    same 8-line order-bound calc four times; extracted as private `addOrderOf_ofMul_map_dvd_exponent`
+    (all proofs now <= 40 lines).
+  * Lint: `omit … in` for unused section instances; three `set_option linter.unusedVariables false in`
+    (ProfinitePSylowRetraction `presentation_toMul_val`'s `p`, `layerQuotHom`'s `p`, and
+    `retLimitHom_mdvd`'s `hm`) keep port-source's binder names (rule 5) — precedent
+    port-profinitecohomology-contcochain-api. `show`s that changed the goal became `change`.
+  * Remaining hidden seams are upstream/convention only (no annotation required by the gate).
+  2026-10-01 (worker, session 2, reviewer round 1): removed the §C18 defeq ladders in
+  ProfinitePSylowRetraction. New rfl-api lemmas `retLimitHom_val`, `inducedLimitHom_val` (@[simp]);
+  `retLimitHom`/`inducedLimitHom` map_one'/map_mul' now `dsimp only [retVal|inducedLimitVal]` +
+  Mathlib's `ProfiniteGrp.limit_one_val`/`limit_mul_val`; the `have … := rfl; rw` ladders in
+  `retLimitHom_pkdvd`/`exists_inducedLimitHom` became `rw [retLimitHom_val, …]`; every `change` after
+  `limit_ext` / on compatibility goals is gone (`beta_reduce` / `dsimp only` / the `_val` lemmas);
+  `continuous_pSylowRetraction` does `rw [pSylowRetraction, AddMonoidHom.coe_comp]` instead of a
+  `change`. The presentation-compatibility branch uses `Additive.toMul.injective` instead of
+  `congrArg Additive.ofMul ?_` (the latter forced unification to unfold `presentation`).
+  Lessons:
+  * Next time, before writing `have h : (1 : L).val j = 1 := rfl` for a `ProfiniteGrp.limit` (or a type
+    synonym of one), use Mathlib's `ProfiniteGrp.limit_one_val` / `limit_mul_val`: `rw` finds them through
+    an `@[implicit_reducible]` synonym such as `quotientLimit`, but `simp only [limit_mul_val]` makes no
+    progress there (measured: scratch file under `.lake/scratch`, `lake env lean`).
+  * Next time you bundle a hom into a limit (`toFun l := ⟨family l, compat⟩`), add the `@[simp] _val`
+    rfl-lemma next to it at once; every consumer otherwise grows a `change`/`:= rfl` restatement.
+  * Watch for `refine congrArg Additive.ofMul ?_` against a goal whose RHS is an equivalence applied
+    (`(presentation Y).toAddEquiv y`): unification unfolds the tagged wrapper and the `_val` lemmas stop
+    matching; `apply Additive.toMul.injective; rw [toMul_ofMul]` keeps the goal syntactic.
+  * A def spelled as a structure literal plus `@[implicit_reducible]` has reducible projections; this is
+    what removed FiniteLayerDeflation's three BUMP A.1 `respectTransparency` markers on `fixedPreimage`.
+  * Removal test for bundled-hom tags (untag, rebuild, rerun seamcheck) showed six of them
+    (retLimitHom, inducedLimitHom, layerQuotHom, layerNormToTop, deflationPreimageHom,
+    deflationLayerCoeffLinearEquiv) are load-bearing: do not drop them as "unused" in a later cleanup.
+  2026-10-01 (worker, session 3, reviewer round 2): the session-2 note was incomplete: three
+  restatements over our definitions were still there; now removed. (1) FiniteLayerDeflation
+  `deflationLayerQuotEquiv_symm_mk`: the `have h … := rfl; rw [h, …]` ladder is now
+  `rw [← deflationLayerHom_apply, …]` (new `@[simp] deflationLayerHom_apply`, rfl, next to the def).
+  (2) `deflationLayerHom_surjective`: its `change` is now `rw [deflationLayerHom_apply]`.
+  (3) ProfinitePSylowRetraction `pSylowRetraction_of_mem`: the `hzeq … := rfl; rw [hzeq]` ladder is now
+  `rw [← layerQuotHom_eq_presentation_val]`. That rfl-API lemma states layerQuotHom as the
+  `U`-component of `presentation`. `@[simp] layerQuotHom_apply` (the `ofMul (mk (ofAdd x))` form) was
+  also added, but `rw [presentation_toMul_val, ← layerQuotHom_apply]` fails: the goal's `ofMul` is at
+  the carrier `((quotientDiagram X).obj U)` and the `mk` is at `Multiplicative X ⧸ U`, so the rewrite
+  motive is ill-typed. Folded in: InvariantsCompact `hΦ_val` now ends `exact layerNormToTop_coe U a`, not
+  `rfl`. Not done: `formationModuleFixedInfSquare`'s `hbridge` ascription. `rw [natx]` fails because
+  `natx` is phrased via `inflationMap`/`ConcreteCategory.hom`, while the goal uses
+  `layerInf`/`ModuleCat.Hom.hom`. `layerInf` is tagged, so the ascription is not a hidden seam.
+  Hand-off: `fixedPreimage` is now a structure literal. Downstream ports that apply `OpenSubgroup.comap`
+  lemmas to it must first `rw [fixedPreimage_toSubgroup]` (rfl) or go through its `_toSubgroup` form.
+  Lessons:
+  * Next time, when adding an `_apply` rfl-lemma for a wrapper whose codomain is a category-object
+    carrier (`(quotientDiagram X).obj U`), state the RHS in the form the consumer's goal already has
+    (here the `presentation` component), not the "unfolded" form: the two carriers are only defeq
+    through the wrapper, and `rw` cannot bridge them.
+  * Next time, grep the whole slab for `^\s+have .*:= rfl` and `^\s+change ` before claiming the ladders
+    are gone: a per-file fix missed one in session 2.
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTatePontryagin.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 47. Moved to `port-classformations-l47-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).

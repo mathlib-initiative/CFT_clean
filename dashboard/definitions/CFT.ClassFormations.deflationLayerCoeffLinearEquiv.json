@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.deflationLayerCoeffLinearEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (in its defining module)",
+   "outcome": "seam removed: seamcheck reports hidden `ours` = 0 on the consuming modules and the full build stays green",
+   "evidence": "CFT/ClassFormations/FiniteLayerDeflation.lean; scripts/port-gate.sh GATE PASS (hidden ours 0, declared ours 0)"
+  }
+ ],
+ "reason": "Identity-on-vectors relabel between the two spellings of the invariant submodule (every field is `Subtype.ext … rfl`); same shape as the tagged `layerResCoeff`. Removal test (2026-10-01): untagged, `deflationLayerCohH2Iso_naturality_inf/_res` are hidden `ours` again.",
+ "task": "port-classformations-l03-1",
+ "date": "2026-10-01"
+}

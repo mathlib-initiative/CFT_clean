@@ -92,7 +92,35 @@ notes: |
     -> 8 + 89). 22 proofs > 40 lines carry the three-questions comment; three remain > 100
     (rhsFamily2/rhsFamily1 ~179/173, lhs_reindexDiag_negEdge_single ~105), justified in writing,
     construction follow-up filed as port-cup-l08-1-1.
+  2026-09-30 (worker session 2, reviewer round 1):
+  - New API lemmas (CochainDescent): `cyclesCup_i` (`@[reassoc (attr := simp)]`, term `liftCycles_i`),
+    `cochainCupMap_tmul` (rfl, `f g` on the `homCochainComplex` carrier), `invariantsBilin_apply_coe`
+    (rfl); (TateComparison) `tateComplexIsoLinearYoneda_hom_f_zero`. Repointed every
+    `simp only [cyclesCup, liftCycles_i]` / `[cochainCupMap, cochainCupBilin]` / `change cochainCup …`
+    site and the `rw [show … from rfl]` through `tateComplexIsoLinearYoneda` at degree 0.
+  - Verdicts written: CFT.Cup.{cyclesCup,cochainCupMap,cochainCupBilin,invariantsBilin} (api-lemma);
+    tateComplexIsoLinearYoneda.json gained the degree-0 attempt.
+  - Result (.lake/seams7.json, `--cache none`): 0 NOT-CAPTURED (was 3). `invariantsToHomCochainH0_cup_zero`,
+    `homologyπ_cyclesCup_boundary_left/_right_aux`, `linearYonedaCupHomology_naturality`,
+    `iCycles_comp_…_hom_f_zero`, `leftUnitor_tensorHom_invariantTrivialHom` still fail but with no
+    `CFT.*` in their minimal needs (Mathlib carriers `linearYonedaObj`/`ConnectData.X`,
+    `Function.Injective/Surjective`): Mathlib-convention. So `invariantsToHomCochainH0_cup_zero` keeps no
+    marker (the reviewer's alternative (a): seam on our definitions removed, checker shows no CFT need).
+    The iCycles_zero annotation was re-keyed to its real `.types=false` marker and set to `upstream`;
+    `tateComplexIsoLinearYoneda_naturality` needs refreshed to `[CFT.Cup.homCochainComplexMap]`.
+  - What turned NOT-CAPTURED into captured: replacing `simp only [...] at h` / `simpa using h` /
+    `change` on `congr($(lemma) (x ⊗ₜ y))` by explicit `rw [ModuleCat.comp_apply, …,
+    ModuleCat.MonoidalCategory.tensorHom_tmul, cochainCupMap_tmul] at h`, and the final `exact hR.symm`
+    by `rw [invariantsToHomCochainH0_eq_homologyπ, ModuleCat.comp_apply]; rfl`.
   Lessons:
+  - Next time, treat a NOT-CAPTURED seamcheck failure as a proof-shape problem, not as noise: the gate
+    skips it, but on the ModuleCat monoidal tensor it came from `simp … at h`/`simpa`/`change` on
+    `congr($f (x ⊗ₜ y))`; explicit `rw [ModuleCat.comp_apply, tensorHom_tmul, <tmul lemma>] at h`
+    made all three captured and CFT-free.
+  - Next time, state an rfl `_tmul` API lemma on the carrier the consumer's goal uses
+    (`(homCochainComplex A).X p`, not `(X).X p ⟶ A`): the latter elaborates but simp never fires on it.
+  - Watch for the merged seamcheck now checking `private` theorems: re-run it after `git merge port/cft`
+    (here `leftUnitor_tensorHom_invariantTrivialHom` newly surfaced as hidden `ours`).
   - Next time, remove unused simp arguments with a script that reads `This simp argument is unused`
     positions from the build log and deletes right-to-left per file (120 sites here, one rebuild);
     then re-join `simp only [` lists the deletions left split.

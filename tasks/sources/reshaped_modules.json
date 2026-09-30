@@ -104,6 +104,13 @@
    },
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/ContinuousDimensionShiftLES.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): forgottenContCochainComplex / forgottenContCohomologyNatIso use the functor-level homogeneousCochains k H and continuousCohomology k H i, and forgottenContCohomologyObjIso / isZero_forgottenContCohomology_iff / isIso_δ_of_isZero_continuousCohomology the functor-level (continuousCohomology k H n).obj; added by port-profinitecohomology-l06-1 (not on the original list — it imports the reshaped ContinuousCochainShortExact)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/ContinuousInducedAcyclic.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

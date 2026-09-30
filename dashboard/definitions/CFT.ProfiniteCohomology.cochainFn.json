@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.cochainFn",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `def cochainFn` (CFT/ProfiniteCohomology/ContinuousInvariantsEv1.lean)",
+   "outcome": "seam removed: `invariants_ext` (whose `Subtype.ext` goal `w.1 τ = w'.1 τ` is closed with `invariants_Iobj_apply`, stated on `cochainFn`) no longer fails the strict check",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInvariantsEv1 — before: invariants_ext needs ['CFT.ProfiniteCohomology.cochainFn']; after: invariants_ext passes. Module build green."
+  }
+ ],
+ "reason": "Transparent wrapper: the subtype projection `w.1` of an invariant cochain to `C(H, N.V)`.",
+ "task": "port-profinitecohomology-l04-1-1",
+ "date": "2026-10-02"
+}

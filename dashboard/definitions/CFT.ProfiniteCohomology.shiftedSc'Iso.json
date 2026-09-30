@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.shiftedSc'Iso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] shiftedSc'Iso` right after the def in CFT/ProfiniteCohomology/HomologyDualityChainIso.lean",
+   "outcome": "seam removed: the definition no longer appears in the consuming theorem's load-bearing set; residual is Mathlib-only",
+   "evidence": "python3 scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDualityChainIso deflShifted_shiftedHomology_eq \"deflShifted_chain_sc'_τ₂\" truncHomToHomology_deflCochain_eq_deflationHomology — `deflShifted_chain_sc'_τ₂`: before FAIL [Eq.mpr, HomologicalComplex.shortComplexFunctor', CategoryTheory.eqToHom, CategoryTheory.eqToIso, CFT.ProfiniteCohomology.shiftedSc'Iso, CategoryTheory.ShortComplex.Hom.comp]; after FAIL [Eq.mpr, HomologicalComplex.shortComplexFunctor', CategoryTheory.eqToHom, CategoryTheory.eqToIso, CategoryTheory.ShortComplex.Hom.comp] (Mathlib-only). Full `lake build` green with the tags."
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.isoMk` of three `eqToIso rfl` components (the two short complexes are literally the same three-term complex `X(n+3) → X(n+2) → X(n+1)`); the commutativity proofs are Props. No data beyond known maps.",
+ "task": "port-slab-02-fix-5",
+ "date": "2026-10-01"
+}

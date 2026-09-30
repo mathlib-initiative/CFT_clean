@@ -741,6 +741,11 @@ private noncomputable def invCoprodEquivAux (hpA : ∀ a : A.V, (p : ℤ) • a 
       (LinearEquiv.ofInjective (invCoprodIncl p A hpA)
         (invCoprodIncl_injective p A hpA)).symm)).toAddEquiv
 
+-- Transparent wrapper (the additive equivalence underlying a composite of three Mathlib
+-- linear equivalences `submoduleMap`, `ofEq`, `(ofInjective _ _).symm`): tagged so its
+-- characterising lemma below needs no defeq marker to see through it (port standard rule 2).
+attribute [implicit_reducible] invCoprodEquivAux
+
 omit [Finite G] in
 private lemma invCoprodIncl_invCoprodEquivAux (hpA : ∀ a : A.V, (p : ℤ) • a = 0) :
     letI := (V p A hpA).hV2

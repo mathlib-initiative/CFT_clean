@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.Triviality.PElementary.0.CFT.invCoprodEquivAux",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] invCoprodEquivAux (CFT/Triviality/PElementary.lean, right after the private def)",
+   "outcome": "seam removed: `invCoprodIncl_invCoprodEquivAux` now passes the strict check (its only load-bearing constant was this definition)",
+   "evidence": "python3 scripts/seamprobe.py CFT.Triviality.PElementary invCoprodIncl_invCoprodEquivAux — before: FAIL [_private.CFT.Triviality.PElementary.0.CFT.invCoprodEquivAux]; after: OK. Full `lake build` green with the tag."
+  }
+ ],
+ "reason": "Transparent wrapper: `.toAddEquiv` of the composite of three Mathlib linear equivalences (`LinearEquiv.submoduleMap`, `LinearEquiv.ofEq`, `(LinearEquiv.ofInjective _ _).symm`) under local instance `letI`s; no data of its own.",
+ "task": "port-slab-02-fix-5",
+ "date": "2026-10-01"
+}

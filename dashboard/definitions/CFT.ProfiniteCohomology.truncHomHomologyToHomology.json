@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.truncHomHomologyToHomology",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] truncHomHomologyToHomology` right after the def in CFT/ProfiniteCohomology/HomologyDualityChainIso.lean",
+   "outcome": "seam removed: the definition no longer appears in the consuming theorem's load-bearing set; residual is Mathlib-only",
+   "evidence": "python3 scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDualityChainIso deflShifted_shiftedHomology_eq \"deflShifted_chain_sc'_τ₂\" truncHomToHomology_deflCochain_eq_deflationHomology — `truncHomToHomology_deflCochain_eq_deflationHomology`: before FAIL [HomologicalComplex.homologyFunctor, CFT.ProfiniteCohomology.truncHomHomologyToHomology]; after FAIL [HomologicalComplex.homologyFunctor] (Mathlib-only). Full `lake build` green with the tags."
+  }
+ ],
+ "reason": "Transparent wrapper: iso composite `(homologyFunctor _ _ (n+1)).mapIso (truncHomComplexIso A) ≪≫ shiftedHomologyIso A n` — a functor image of a chain iso followed by an iso relabel.",
+ "task": "port-slab-02-fix-5",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.RelativeInflation.tateInflationHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] tateInflationHom (CFT/ClassFormations/RelativeInflation.lean, right after the def)",
+   "outcome": "seam removed: `range_tateInflation_two_eq_ker_res`'s load-bearing set lost `tateInflationHom`; the residual is Mathlib-only (`LinearMap.toAddMonoidHom`, `Rep.quotientToInvariantsFunctor`, `Zero.zero`, `groupCohomology.infNatTrans`)",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.InflationRestrictionDegTwo range_tateInflation_two_eq_ker_res — before: FAIL [LinearMap.toAddMonoidHom, Rep.quotientToInvariantsFunctor, Zero.zero, CFT.ClassFormations.RelativeInflation.tateInflationHom, groupCohomology.infNatTrans]; after: FAIL [LinearMap.toAddMonoidHom, Rep.quotientToInvariantsFunctor, Zero.zero, groupCohomology.infNatTrans]. Full `lake build` green with the tag."
+  }
+ ],
+ "reason": "Transparent wrapper: `(tateInflation N M n).hom.toAddMonoidHom` — the underlying additive map of the (already tagged) `tateInflation`, no data or proof of its own.",
+ "task": "port-slab-02-fix-5",
+ "date": "2026-10-01"
+}

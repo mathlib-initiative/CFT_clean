@@ -71,6 +71,7 @@ variable {k H}
 /-- The front block `(σ₀,…,σ_p,τ₁,…,τ_q)` of the `phiPlusMinus` `τ`-sum, indexed
 by `Fin (termEntries (↑p+↑q))`.  This is the first component of the basis pair in
 `phiPlusMinusFun`. -/
+@[implicit_reducible]
 def plusMinusFront (p q : ℕ) (σ : Fin (termEntries (p : ℤ)) → H) (τ : Fin q → H) :
     Fin (termEntries ((p : ℤ) + q)) → H :=
   fun i => Fin.append σ τ (finCongr (termEntries_add_left_arity p q) i)
@@ -78,6 +79,7 @@ def plusMinusFront (p q : ℕ) (σ : Fin (termEntries (p : ℤ)) → H) (τ : Fi
 /-- The reversed back block `(τ_q,…,τ₁)` of the `phiPlusMinus` `τ`-sum, indexed
 by `Fin (termEntries (-↑q))`.  This is the second component of the basis pair in
 `phiPlusMinusFun`. -/
+@[implicit_reducible]
 def plusMinusBack (q : ℕ) (hq : 1 ≤ q) (τ : Fin q → H) :
     Fin (termEntries (-(q : ℤ))) → H :=
   fun i => τ (Fin.rev (finCongr (termEntries_neg_arity q hq) i))

@@ -71,6 +71,7 @@ for `f : X_p ⟶ A` and `g : X_q ⟶ B` (degree-`p` and degree-`q` elements of t
 cochain complexes `Hom_H(X_•, A)`, `Hom_H(X_•, B)`).
 
 blueprint.tex `cup:tate` (proof, existence: `(f, g) ↦ (f ⊗ g) φ`). -/
+@[implicit_reducible]
 noncomputable def cochainCup (D : DiagonalApprox k H) (pairing : A ⊗ B ⟶ C)
     (p q : ℤ) (f : (X).X p ⟶ A) (g : (X).X q ⟶ B) : (X).X (p + q) ⟶ C :=
   D.φ p q ≫ MonoidalCategory.tensorHom f g ≫ pairing

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.nestedCarrierZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (ColimitBridge.lean)",
+   "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.ColimitBridge",
+   "evidence": "seamcheck: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ColimitBridge -> hidden_needs_ours 11 (first run) -> 1 -> 0; lake build CFT.ProfiniteCohomology.ColimitBridge green"
+  }
+ ],
+ "reason": "`LinearEquiv.refl k _` relabelling `(nestedObj A 0).V = A`; a transparent wrapper. The tag removed it from the load-bearing sets of contCochainSubmodule_le_range, nestedUncurry_ρ, nestedUncurry_continuous, nestedUncurry_isContinuousCochain.",
+ "task": "port-profinitecohomology-l02-1-1",
+ "date": "2026-10-02"
+}

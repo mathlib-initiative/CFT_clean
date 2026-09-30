@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.homogToInhomogDeg",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemmas `homogToInhomogDeg_coe` / `homogToInhomogDeg_coe_forget` (the latter for elements of the forgotten complex); `homogInhomogCochainDeg_comm` now states its per-face identity in the `homogToInhomogDeg` spelling and rewrites with them instead of unfolding under the sum binder",
+   "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.ColimitBridge",
+   "evidence": "seamcheck: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ColimitBridge -> hidden_needs_ours 11 (first run) -> 1 -> 0; lake build CFT.ProfiniteCohomology.ColimitBridge green"
+  }
+ ],
+ "reason": "a `codRestrict` of a recursive uncurry: not a wrapper, so no tag; consumers rewrite with the coe lemmas.",
+ "task": "port-profinitecohomology-l02-1-1",
+ "date": "2026-10-02"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-6-1-1-1
 title: "Repoint the hand-built moduleCat LeftHomologyMapData / sq1 copies to the ForMathlib presentation lemmas"
-status: open
+status: complete
 priority: default
 depends_on:
   - port-profinitecohomology-l01-6-1-1
@@ -34,3 +34,38 @@ description: |
 notes: |
   Filed by port-profinitecohomology-l01-6-1-1 revision 1 at the reviewer's request (the duplicates
   had been recorded only in that task's notes).
+
+  Session 1 (2026-10-01) — done (proof-only; statements unchanged, sigdiff OK):
+  - New degree-`(-1)` sibling `homologyMap_normShortComplex_comp_presentation` in
+    `CFT/ProfiniteCohomology/ModifiedHomologyZero.lean` (next to `normShortComplex` /
+    `modifiedHomologyZeroIsoNormShortComplexH`; generalised over a second group `G'` because the Shapiro
+    read-off maps `Rep k H` to `Rep k G`).  Shared by all three `-1` sites.  Declared marker, annotated
+    `cause: upstream` (Mathlib's `moduleCatLeftHomologyData`, exactly as the degree-0 sibling); the final
+    quotient step goes through `moduleCatHomologyMap_mk` so the ForMathlib wrapper does not unfold.
+  - TateCohomologyZeroNat (both conj theorems), TateNegOneNaturality, TateNegOneCoeffNaturality: `γ`,
+    `hker`, `φKlin`/`fKlin`, `hrange`, `hcommi`, `sq3`, `sq4`, `key` deleted; `sq1` is
+    `HomologicalComplex.homologyIsoSc'_hom_naturality _ _ _ _ _ F`; the inner squares are the degree-0 /
+    degree-`(-1)` presentation lemma with side goal `rw [hτ₂, ModuleCat.hom_ofHom, <map>_coe]; rfl`.
+    Degree 0 closes with `exact congrArg (_ ≫ _ ≫ ·) key`, not `rw [key]`: the unfolded body of
+    `tateCohomologyZeroIso` spells the `ofEq` target `ker (d₀₁ B)`, the lemma `ker (normShortComplexZero B).g`
+    (defeq at `.implicit` since `normShortComplexZero` is tagged, but not syntactically).
+  - TateNegOneShapiroReadOff `shapiroNegOne_readOff_core`: 79 → 13 lines, no longer fails seamcheck at
+    all; the LONG PROOF comment is removed and a docstring added (the declaration had none).
+  - The four conj theorems keep their markers (re-tested: removing them breaks `hcomp`'s `rfl` and the
+    `hTate`/`sq1` paste — Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` identification); their
+    `needs` no longer contain any `CFT.*` definition (before: `compatibleInvariantsMap`, `coeffMapNormKer`,
+    `compatibleNormKerMap`), so their legacy annotations were rewritten to `cause: upstream` with evidence.
+  - Tagged `compatibleInvariantsMap` (codRestrict wrapper, mirror of the tagged `coeffInvariantsMap`):
+    clears the pre-existing hidden `ours` seam of `compatibleInvariantsMap_norm_le`
+    (dashboard/definitions/CFT.ProfiniteCohomology.compatibleInvariantsMap.json).
+  Lessons:
+  - Next time a presentation lemma is stated with `LinearEquiv.ofEq _ _ h`, expect `rw [lemma]` to miss the
+    unfolded definition body whose `_` elaborated to a different (defeq) spelling of the kernel; close with
+    `exact congrArg (_ ≫ _ ≫ ·) lemma` (passes `.implicit` when the wrapper is tagged) instead of adding a
+    `_hom_eq` rfl lemma.
+  - Next time a proof side goal is `ψ.τ₂.hom x = (f x).1` for a `codRestrict` map `f`, discharge it with
+    the map's `_coe` lemma, never a bare `rfl`: the `rfl` makes the map itself a load-bearing `ours`
+    definition in seamcheck's `needs` (measured: three conj theorems lost their `CFT.*` needs this way).
+  - Next time you touch a module whose annotations carry legacy causes (`port-defeq-debt`,
+    `transparency-drift`), budget for rewriting them: the gate re-checks a changed file's declared seams
+    and only accepts `construction|upstream|perf`.

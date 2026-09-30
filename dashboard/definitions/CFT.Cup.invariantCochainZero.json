@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.invariantCochainZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) + rfl API lemma `invariantCochainZero_apply` replacing two `have hrfl : … := rfl; rw [hrfl]` ladders",
+   "outcome": "seam cleared; module and full `lake build` green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent: before, `iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero` listed CFT.Cup.invariantCochainZero in needs; after, its needs contain no CFT constant other than CFT.Cup.tateComplexIsoLinearYoneda (.lake/seams3.json)"
+  }
+ ],
+ "reason": "Body is `Linear.leftComp k A ε ∘ₗ invariantTrivialHom A` — a composite of two known linear maps.",
+ "wrapper": "composite of known linear maps",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

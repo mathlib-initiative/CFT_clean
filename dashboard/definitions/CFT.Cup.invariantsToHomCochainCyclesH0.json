@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.invariantsToHomCochainCyclesH0",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing API lemma `invariantsToHomCochainCyclesH0_i` (its `liftCycles_i` characterization) in every consumer; the lemma itself is the unfolding point",
+   "outcome": "only the API lemma itself still lists the definition; no consumer does. The API lemma stays declared (`.types false` marker inherited from port-source, annotated)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent (.lake/seams4.json): the only captured failure naming CFT.Cup.invariantsToHomCochainCyclesH0 is `invariantsToHomCochainCyclesH0_i`, with residual [HomologicalComplex.unop, ChainComplex.linearYonedaObj, CategoryTheory.linearYoneda] (first failing step: ARG `ModuleCat.ofHom (invariantCochainZero A)` against the `linearYonedaObj` carrier)"
+  }
+ ],
+ "reason": "A `liftCycles` construction (not a wrapper): the `_i` lemma is its interface, and consumers already use it. The residual seam of the lemma is the carrier of Mathlib's `ChainComplex.linearYonedaObj`, which no change to this definition removes.",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

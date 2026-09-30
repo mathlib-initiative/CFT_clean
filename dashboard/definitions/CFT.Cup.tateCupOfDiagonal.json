@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.tateCupOfDiagonal",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/CochainDescent.lean",
+   "outcome": "seam cleared; module and full `lake build` green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent: before tagging `tateCupOfDiagonal_functorial` failed hidden with needs [CFT.Cup.tateCupOfDiagonal] (only); after tagging it passes (.lake/seams.json -> .lake/seams3.json)"
+  }
+ ],
+ "reason": "Body is `fun A B C φ p q => tensorHom (bridge A p).hom (bridge B q).hom ≫ linearYonedaCupHomology D φ p q ≫ (bridge C (p+q)).inv` — a composite of known morphisms, so tagging is the fix at the definition.",
+ "wrapper": "composite of known morphisms",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

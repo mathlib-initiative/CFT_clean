@@ -1,4 +1,41 @@
 {
+ "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency.types=false::invariantsToHomCochainCyclesH0_i": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.invariantsToHomCochainCyclesH0"
+  ],
+  "note": "This lemma IS the API lemma of `invariantsToHomCochainCyclesH0` (a `liftCycles` construction): its proof is the one intended unfolding point (`simp [invariantsToHomCochainCyclesH0]`, then `liftCycles_i`). The residual seam is the carrier of Mathlib's `ChainComplex.linearYonedaObj` (`↥((homCochainComplex A).X 0)` vs `X.X 0 ⟶ A`, needs `HomologicalComplex.unop`, `ChainComplex.linearYonedaObj`, `CategoryTheory.linearYoneda`), which is why the source already carried the per-declaration `.types false` marker (BUMP A.1). Consumers rewrite with this lemma. Verdict: dashboard/definitions/CFT.Cup.invariantsToHomCochainCyclesH0.json (api-lemma).",
+  "task": "port-cup-l08-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency=false::iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateComplexIsoLinearYoneda"
+  ],
+  "note": "Marker inherited from port-source. After this task's API lemmas (`invariantCochainZero_apply`, `invariantTrivialHom_hom_apply`, tag on `invariantCochainZero`) the only CFT definition left in the load-bearing set is `tateComplexIsoLinearYoneda`: the degree-`0` component `(tateComplexIsoLinearYoneda A).hom.f 0` is identified with `(inhomogeneousCochainsStandardIso A).hom.f 0` across the `0` vs `Int.ofNat 0` spelling and the `CochainComplex.ConnectData.X` carrier of Mathlib's `tateComplex` (the elementwise API `tateComplexIsoLinearYoneda_hom_f_ofNat` is stated at `Int.ofNat n` and on that carrier). Verdict: dashboard/definitions/CFT.Cup.tateComplexIsoLinearYoneda.json.",
+  "task": "port-cup-l08-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency=false::linearYonedaCupHomology_homologyπ_tmul": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.linearYonedaCupHomology"
+  ],
+  "note": "This theorem IS the characterization (API) lemma of `linearYonedaCupHomology`, a quotient-lift (`Submodule.liftQ` through `quotKerEquivOfSurjective`) built in tactic mode; every consumer uses this lemma, and its own proof is the intended unfolding point (`unfold linearYonedaCupHomology`). The residual seam is Mathlib's: the argument lives in the monoidal `ModuleCat` tensor of the homology objects, only default-defeq to the `TensorProduct` that `LinearMap.quotKerEquivOfSurjective_symm_apply` / `LinearMap.comp_apply` are stated on (`erw` kept for those two; `rw` fails, sweep_erw verdict). Marker added by this task (the source had none; the seam was hidden). Verdict: dashboard/definitions/CFT.Cup.linearYonedaCupHomology.json (api-lemma).",
+  "task": "port-cup-l08-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency=false::tateComplexIsoLinearYoneda_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateComplexIsoLinearYoneda",
+   "CFT.Cup.homCochainComplexMap"
+  ],
+  "note": "Marker added by this task (the source had none; the seam was hidden). The negative-degree branch now goes through the new rfl API lemma `tateComplexIsoLinearYoneda_hom_f_negSucc` and `homCochainComplexMap_f_hom_apply`; the nonnegative-degree branch evaluates elementwise on `g : (tateComplex A).X (Int.ofNat n)`, whose carrier is `(Fin n → G) → A` only through Mathlib's `CochainComplex.ConnectData.X` (first failing step: NOT-A-PI `((tateComplex A).X (Int.ofNat n)).1`), and the API lemmas `tateComplexIsoLinearYoneda_hom_f_ofNat` / `homCochainComplexMap_f_hom_apply` are stated on that carrier. Verdicts: dashboard/definitions/CFT.Cup.tateComplexIsoLinearYoneda.json, CFT.Cup.homCochainComplexMap.json.",
+  "task": "port-cup-l08-1",
+  "date": "2026-09-30"
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

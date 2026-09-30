@@ -1,0 +1,38 @@
+schema_version: "1"
+id: port-slab-02-fix-3-1-1
+title: "Verdicts for the non-`CFT.`-named definitions the module classifier newly counts as ours (Rep.*ValueFun, Rep.freeBasis/freeDualIso, Rep.resFunctorCompIso, ContRepresentation.relInvariants*, ContinuousCohomology.functor, TopRep.inflιapp, QuotientTopGroup.mk/map)"
+status: open
+priority: default
+depends_on: []
+summary: "Since port-slab-02-fix-3-1, seamcheck/port-gate classify `ours` by declaring module. Measured over every module of the tree (untagged state), the hidden rows below were `upstream` under the old name-prefix test and are now hidden `ours`: they fail rule 2 the next time their module is touched and the theorem text changes. Spend the per-definition attempt (tag if transparent wrapper, else API lemma, else small restructure) and write one verdict file per definition."
+description: |
+  ## Measured (port-slab-02-fix-3-1, 2026-09-30, `seamcheck.py --cache none`, module classifier)
+  `.lake/tmp/other-seams.json` (247 non-baseline modules) and `.lake/tmp/bl-seams.json` (74 baseline modules)
+  in worktree_000095. Captured hidden rows whose `needs_ours` contains a non-`CFT.`-named constant, after the
+  `HomologicalComplex.reshape` tag (which cleared every reshape row):
+  - `Rep.EquivariantValueFun` (declared in CFT.Foundations.TateNegModel, as are `Rep.mapValueFun` and `Rep.ofMulActionValueEquiv`; `Rep.freeBasis`/`Rep.freeDualIso` in CFT.Foundations.FreeTensorHomDualityNaturality): Cup.TateExplicitHomog::isHomogeneous_coe_equivariantValueFun,
+    Foundations.TateNegModel::reduce_surjective, ::reduce_injective; baseline module Foundations.TateConnectingReprNegGeneral::negDegSeamLift_g,
+    ::negDegSeamPullback_equivariant; Foundations.TateConnectingReprNegGeneralClass::groupHomologyδ_π_reduceCycle (with `Rep.mapValueFun`).
+  - `Rep.mapValueFun`: TateNegModel::reduce_mapValueFun; with `Rep.ofMulActionValueEquiv`: ::ofMulActionValueEquiv_symm_mapValueFun.
+  - `Rep.ofMulActionValueEquiv`: TateNegModel::reduce_dualStandardComplexValueEquiv, ::dualDiffLift_hom_comp_normHom.
+  - `Rep.freeBasis`: Foundations.FreeTensorHomDualityNaturality::freeBasis_apply. (`Rep.freeDualIso` appears only in uncaptured rows:
+    FreeDualTranspose::freeDualTranspose_comp, ResBarComparisonTranspose::resBarToBarComponent_comm / kLinearDualFunctor_map_resBarToBarComponent.)
+  - `Rep.resFunctorCompIso` (CFT/ProfiniteCohomology/IndComp.lean:61): ProfiniteCohomology.IndComp::indComp_hom_mk.
+  - `ContRepresentation.relInvariants` / `relInvariantsRho` (CFT.ForMathlib...ContCohomology.Inflation): ::rho_mem_relInvariants, ::le_relInvariantsRho_ker.
+  - `ContinuousCohomology.functor` (CFT.ForMathlib...ContCohomology.Functoriality): its `@[simps]` lemma `functor_map`.
+  - `TopRep.inflιapp`, `QuotientTopGroup.mk`, `QuotientTopGroup.map` (CFT.ForMathlib): baseline module
+    ProfiniteCohomology.Inflation::continuousInflationMap_comp_continuousInf.
+  The four baseline-module rows were added to dashboard/seam-baseline.json by port-slab-02-fix-3-1 (inherited debt, reclassified,
+  not new); remove each name there when its seam is gone.
+
+  ## Work
+  Per definition: look up dashboard/definitions/ first (`Rep.ofMulActionDualIso` already has `api-lemma`: do not redo it).
+  Tag transparent wrappers in their defining module (`TechDebt.md` §8), else give the API lemma and repoint the proofs above;
+  re-measure the listed modules with `python3 dashboard/tools/seamcheck.py --repo . --cache none --out … <modules>`;
+  write `dashboard/definitions/<Name>.json`. Also re-measure the three baseline modules that timed out at seamcheck's default
+  1500 s in that run (CFT.Foundations.AcyclicResolution, CFT.Foundations.InflationRestrictionGroupChange,
+  CFT.ProfiniteCohomology.Deflation: use `--timeout 5400`) for reclassified rows the partial run could not see.
+notes: |
+  Filed 2026-09-30 by port-slab-02-fix-3-1. `grep -l` of each definition name over tasks/*.yaml: only complete tasks mention
+  `TopRep.inflιapp`/`QuotientTopGroup.map` (port-profinitecohomology-l02-1-1, other theorems) and `ContinuousCohomology.functor`
+  (port-profinitecohomology-l03-1, its creation); no open twin.

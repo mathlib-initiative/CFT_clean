@@ -324,7 +324,11 @@ noncomputable def mixedNegIso [NeZero q] :
       ≅ Rep.ofMulAction k H (Fin (p + q) → H) :=
   termIso k H (-(p : ℤ) - (q : ℤ)) ≪≫ eqToIso (by rw [termEntries_neg_add p q])
 
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, literally
+-- `termIso k H (p : ℤ)` renamed (task port-cup-l06-1; verdict:
+-- dashboard/definitions/CFT.Cup.mixedPosIso.json).
 /-- Codomain factor `X_p ≅ k[H^{p+1}]` for `p ≥ 0`. -/
+@[implicit_reducible]
 noncomputable def mixedPosIso :
     (completeStandardComplex k H).X (p : ℤ) ≅ Rep.ofMulAction k H (Fin (p + 1) → H) :=
   termIso k H (p : ℤ)

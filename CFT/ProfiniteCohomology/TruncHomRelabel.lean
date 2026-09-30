@@ -57,8 +57,10 @@ variable (e : H ≃* K)
 /-- Coordinatewise relabelling of a tuple `σ : Fin i → K` to `Fin i → H` by the
 inverse group isomorphism `e.symm`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (relabelling of the fibre variables)
-@[implicit_reducible]
 def relabelFun (i : ℕ) (σ : Fin i → K) : Fin i → H := fun j => e.symm (σ j)
+
+-- Transparent wrapper (coordinatewise `e.symm ∘ σ`).
+attribute [implicit_reducible] relabelFun
 
 /-- The `k`-linear relabelling of the negative-degree term `k[Kⁱ] → k[Hⁱ]`,
 `MonoidAlgebra.mapDomainLinearMap` of the coordinatewise `e.symm` (`relabelFun`).  This is the
@@ -67,7 +69,6 @@ isomorphism `e`. -/
 -- blueprint.tex foundations:tate-def / profinite-cohom:deflation-chain (relabel of X_{-i})
 -- BUMP (B.1): `k[Kⁱ]` is now a one-field structure over `Finsupp`; `Finsupp.lmapDomain k k f`
 -- on the group layer becomes `MonoidAlgebra.mapDomainLinearMap k k f`.
-@[implicit_reducible]
 noncomputable def relabelLin (i : ℕ) :
     MonoidAlgebra k (Fin i → K) →ₗ[k] MonoidAlgebra k (Fin i → H) :=
   MonoidAlgebra.mapDomainLinearMap k k (relabelFun e i)
@@ -140,10 +141,12 @@ variable (e : H ≃* K) {B : Rep k H} {A : Rep k K}
 
 /-- The relabelled value `φ(f(relabel x))` lands in `A` and is `K`-equivariant;
 this is its underlying `k`-linear map `k[Kⁱ] → A.V`. -/
-@[implicit_reducible]
 noncomputable def relabelHomLin (i : ℕ) (f : negTerm k H i ⟶ B) :
     MonoidAlgebra k (Fin i → K) →ₗ[k] A.V :=
   φ.hom.hom.toLinearMap ∘ₗ f.hom.toLinearMap ∘ₗ relabelLin (k := k) e i
+
+-- Transparent wrapper (the composite `φ.hom ∘ₗ f.hom ∘ₗ relabelLin e i` of known linear maps).
+attribute [implicit_reducible] relabelHomLin
 
 /-- The degree-`i` component of the relabelling map on a single Hom term: given a
 `H`-morphism `f : X_{-i}^{(H)} ⟶ B`, produce the `K`-morphism
@@ -151,7 +154,6 @@ noncomputable def relabelHomLin (i : ℕ) (f : negTerm k H i ⟶ B) :
 `relabelLin_ofMulAction`, the `H`-equivariance of `f`, and the intertwining
 property of the coefficient isomorphism `φ`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (relabel of a Hom term, degree -i)
-@[implicit_reducible]
 noncomputable def relabelHomMor (i : ℕ) (f : negTerm k H i ⟶ B) :
     negTerm k K i ⟶ A :=
   Rep.ofHom
@@ -170,6 +172,10 @@ noncomputable def relabelHomMor (i : ℕ) (f : negTerm k H i ⟶ B) :
         rw [hf]
         exact hom_comm_apply φ.hom q (f.hom.toLinearMap (relabelLin e i x)) }
 
+-- Transparent wrapper (`Rep.ofHom` of the intertwining map whose underlying linear map is
+-- `relabelHomLin e φ i f`).
+attribute [implicit_reducible] relabelHomMor
+
 omit [Finite H] [Finite K] in
 @[simp]
 lemma relabelHomMor_hom_apply (i : ℕ) (f : negTerm k H i ⟶ B) (x : MonoidAlgebra k (Fin i → K)) :
@@ -179,7 +185,6 @@ lemma relabelHomMor_hom_apply (i : ℕ) (f : negTerm k H i ⟶ B) (x : MonoidAlg
 /-- The degree-`i` relabelling as a `k`-linear map on the Hom-modules
 `Hom_H(X_{-i}^{(H)}, B) →ₗ[k] Hom_K(X_{-i}^{(K)}, A)`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (relabelling on Hom, degree -i)
-@[implicit_reducible]
 noncomputable def relabelHomDeg (i : ℕ) :
     (negTerm k H i ⟶ B) →ₗ[k] (negTerm k K i ⟶ A) where
   toFun f := relabelHomMor e φ i f
@@ -237,7 +242,6 @@ by a group isomorphism `e : H ≃* K` and the coefficient isomorphism
 `relabelHomDeg`; the cochain-map property is `relabelHom_comm`.  This is the
 cross-group analogue of `deflCochain`. -/
 -- blueprint.tex profinite-cohom:deflation-chain / foundations:inf (relabelling chain map)
-@[implicit_reducible]
 noncomputable def relabelHomComplex :
     truncHomComplex B ⟶ truncHomComplex A :=
   ChainComplex.ofHom (X := truncHomComplex B) (Y := truncHomComplex A)
@@ -274,7 +278,6 @@ This is the `truncHomComplex`-layer bridge across `QuotientGroup.quotientQuotien
 `groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient …) (deflCoeffThird …)` under
 `truncHomHomologyToHomology` is the companion deliverable. -/
 -- blueprint.tex foundations:inf (Def. 1.15) / profinite-cohom:homology-duality
-@[implicit_reducible]
 noncomputable def infTransTruncHomComplex :
     truncHomComplex
         ((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U))
@@ -294,13 +297,16 @@ variable {G : Type} [Group G] [Finite G] (A C : Rep ℤ G)
 /-- Transported inflation-transitivity relabelling on the shifted inhomogeneous
 chain complexes. Cross-group analogue of `deflShifted`. -/
 -- blueprint.tex foundations:inf (Def. 1.15) / profinite-cohom:homology-duality
-@[implicit_reducible]
 noncomputable def infTransShifted :
     shiftedInhomogeneousChains
         ((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U))
       ⟶ shiftedInhomogeneousChains (Rep.quotientToInvariants (homRep A C) U) :=
   (truncHomComplexIso _).inv ≫ infTransTruncHomComplex A C V U hVU
     ≫ (truncHomComplexIso _).hom
+
+-- Transparent wrapper (the conjugate
+-- `(truncHomComplexIso _).inv ≫ infTransTruncHomComplex ≫ (truncHomComplexIso _).hom`).
+attribute [implicit_reducible] infTransShifted
 
 -- The `rfl` unfolds the `QuotientGroup.quotientQuotientEquivQuotient` layer of the carriers
 -- (measured: fails at the default `maxRecDepth`); this API lemma is the one place that pays it.

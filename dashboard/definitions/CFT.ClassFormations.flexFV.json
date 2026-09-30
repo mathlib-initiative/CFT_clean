@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexFV",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new `flexFV_coe` (rfl): underlying value of `flexFV h a` as the coset sum of norms; `flexFV_fibre_nonempty` does `rw [flexFV_coe, hb, augLimit_transition hx h]` instead of `change`",
+   "outcome": "worked (a first attempt via `flexFV_apply` + `flexFU_coe` + `simp only [flexNTilde_apply]` still left `flexNTilde` in `needs`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityProduct CFT.ClassFormations.UniversalNormLimits — flexFV_fibre_nonempty needs now ['OrderDual.toDual','OrderDual.ofDual','Set.Nonempty','Equiv.refl'] (Mathlib only, forced by the statement's `x (toDual U) : A^(ofDual (toDual U))`)"
+  }
+ ],
+ "reason": "Composite `flexFU U ∘ flexNTilde h`; its coercion lemma is the API.",
+ "task": "port-classformations-l05-1",
+ "date": "2026-10-05"
+}

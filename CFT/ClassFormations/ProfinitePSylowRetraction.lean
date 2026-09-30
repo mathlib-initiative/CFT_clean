@@ -161,16 +161,21 @@ noncomputable def retLimitHom (p : ℕ) (hp : p.Prime) :
   map_one' := by
     apply ProfiniteGrp.limit_ext
     intro U
-    change ((1 : quotientLimit X).val U) ^ layerConst X p U = (1 : quotientLimit X).val U
-    have h1 : (1 : quotientLimit X).val U = 1 := rfl
-    rw [h1, one_zpow]
+    dsimp only [retVal]
+    rw [ProfiniteGrp.limit_one_val, one_zpow]
   map_mul' x y := by
     apply ProfiniteGrp.limit_ext
     intro U
-    change ((x * y).val U) ^ layerConst X p U
-        = (x.val U) ^ layerConst X p U * (y.val U) ^ layerConst X p U
-    have hm : (x * y).val U = x.val U * y.val U := rfl
-    rw [hm, mul_zpow]
+    rw [ProfiniteGrp.limit_mul_val]
+    dsimp only [retVal]
+    rw [ProfiniteGrp.limit_mul_val, mul_zpow]
+
+omit [T2Space X] in
+/-- The `U`-component of `retLimitHom l` is `(l.val U) ^ layerConst X p U`. -/
+@[simp]
+theorem retLimitHom_val (p : ℕ) (hp : p.Prime) (l : quotientLimit X)
+    (U : OpenNormalSubgroup (asProfiniteGrp X)) :
+    (retLimitHom X p hp l).val U = (l.val U) ^ layerConst X p U := rfl
 
 /-- The assembled projector as an additive homomorphism on the additive type-tag
 of the inverse limit. -/
@@ -199,7 +204,6 @@ theorem retLimitHom_idem (p : ℕ) (hp : p.Prime) (l : quotientLimit X) :
     retLimitHom X p hp (retLimitHom X p hp l) = retLimitHom X p hp l := by
   apply ProfiniteGrp.limit_ext
   intro U
-  change ((l.val U) ^ layerConst X p U) ^ layerConst X p U = (l.val U) ^ layerConst X p U
   have hidem := finitePSylowProjector_idem (H := Additive ((quotientDiagram X).obj U)) hp
     (Additive.ofMul (l.val U))
   simp only [finitePSylowProjector_apply] at hidem
@@ -276,22 +280,21 @@ theorem retLimitHom_mdvd (p : ℕ) (hp : p.Prime) {m : ℕ} (hm : 0 < m) (hpm : 
   -- Layerwise `m`-th root of `R := retLimitHom l`: raise each `p`-primary
   -- component `R.val U` to the Bézout exponent `mrootConst p m (Additive layer)`.
   set R := retLimitHom X p hp l with hRdef
-  have hRU : ∀ U, R.val U = (l.val U) ^ (layerConst X p U) := fun _ => rfl
+  have hRU : ∀ U, R.val U = (l.val U) ^ (layerConst X p U) := retLimitHom_val X p hp l
   -- each component lies in the layer's `p`-primary component
   have hmem : ∀ U, Additive.ofMul (R.val U)
       ∈ AddCommGroup.primaryComponent (Additive ((quotientDiagram X).obj U)) p := by
     intro U
     rw [hRU]
     have hof : Additive.ofMul ((l.val U) ^ (layerConst X p U))
-        = projConst p (Additive ((quotientDiagram X).obj U)) • Additive.ofMul (l.val U) := rfl
+        = projConst p (Additive ((quotientDiagram X).obj U)) • Additive.ofMul (l.val U) := by
+      rw [ofMul_zpow, layerConst]
     rw [hof]
     exact projConst_smul_mem hp (Additive.ofMul (l.val U))
   refine ⟨⟨fun U => (R.val U) ^ (mrootConst p m (Additive ((quotientDiagram X).obj U))), ?_⟩, ?_⟩
   · -- compatibility across transition maps
     intro i j π
-    change (quotientDiagram X).map π
-          ((R.val i) ^ (mrootConst p m (Additive ((quotientDiagram X).obj i))))
-        = (R.val j) ^ (mrootConst p m (Additive ((quotientDiagram X).obj j)))
+    beta_reduce
     have hval : (quotientDiagram X).map π (R.val i) = R.val j := R.2 π
     rw [map_zpow, hval]
     set y : Additive ((quotientDiagram X).obj j) := Additive.ofMul (R.val j) with hy
@@ -305,7 +308,7 @@ theorem retLimitHom_mdvd (p : ℕ) (hp : p.Prime) {m : ℕ} (hm : 0 < m) (hpm : 
     apply ProfiniteGrp.limit_ext
     intro U
     refine (quotientLimit_pow_val X _ m U).trans ?_
-    change ((R.val U) ^ (mrootConst p m (Additive ((quotientDiagram X).obj U)))) ^ m = R.val U
+    dsimp only
     have hroot := nsmul_mrootConst_smul_of_mem
       (H := Additive ((quotientDiagram X).obj U)) hp hpm (hmem U)
     have := congrArg Additive.toMul hroot
@@ -329,18 +332,14 @@ theorem retLimitHom_pkdvd (p : ℕ) (hp : p.Prime) (k : ℕ) {l : quotientLimit 
     intro U
     have hcomp : (retLimitHom X p hp l).val U = (1 : quotientLimit X).val U :=
       congrArg (fun r : quotientLimit X => r.val U) hl
-    have hlhs : (retLimitHom X p hp l).val U = (l.val U) ^ (layerConst X p U) := rfl
-    have hrhs : (1 : quotientLimit X).val U = 1 := rfl
-    rw [hlhs, hrhs] at hcomp
+    rw [retLimitHom_val, ProfiniteGrp.limit_one_val] at hcomp
     have h2 := congrArg Additive.ofMul hcomp
     rw [ofMul_zpow, ofMul_one] at h2
     exact h2
   refine ⟨⟨fun U => (l.val U) ^ (pkrootConst p k (Additive ((quotientDiagram X).obj U))), ?_⟩, ?_⟩
   · -- compatibility across transition maps
     intro i j π
-    change (quotientDiagram X).map π
-          ((l.val i) ^ (pkrootConst p k (Additive ((quotientDiagram X).obj i))))
-        = (l.val j) ^ (pkrootConst p k (Additive ((quotientDiagram X).obj j)))
+    beta_reduce
     have hval : (quotientDiagram X).map π (l.val i) = l.val j := l.2 π
     rw [map_zpow, hval]
     set y : Additive ((quotientDiagram X).obj j) := Additive.ofMul (l.val j) with hy
@@ -356,8 +355,7 @@ theorem retLimitHom_pkdvd (p : ℕ) (hp : p.Prime) (k : ℕ) {l : quotientLimit 
     apply ProfiniteGrp.limit_ext
     intro U
     refine (quotientLimit_pow_val X _ (p ^ k) U).trans ?_
-    change ((l.val U) ^ (pkrootConst p k (Additive ((quotientDiagram X).obj U)))) ^ (p ^ k)
-        = l.val U
+    dsimp only
     have hroot := nsmul_pkrootConst_smul_of_projConst_smul_eq_zero
       (H := Additive ((quotientDiagram X).obj U)) (k := k) hp (hz U)
     have := congrArg Additive.toMul hroot
@@ -417,8 +415,7 @@ theorem pSylowRetraction_of_mem (p : ℕ) (hp : p.Prime) {x : X}
       = Additive.toMul ((presentation X).toAddEquiv x) := by
     apply ProfiniteGrp.limit_ext
     intro U
-    change ((Additive.toMul ((presentation X).toAddEquiv x)).val U) ^ layerConst X p U
-        = (Additive.toMul ((presentation X).toAddEquiv x)).val U
+    rw [retLimitHom_val]
     -- The `U`-component lies in the layer's `p`-primary component, on which the
     -- projector `finitePSylowProjector = (· ^ layerConst)` is the identity.
     have hmem : Additive.ofMul ((Additive.toMul ((presentation X).toAddEquiv x)).val U)
@@ -460,9 +457,7 @@ theorem continuous_pSylowRetraction (p : ℕ) (hp : p.Prime) :
   -- same topology, hence continuous.
   have hadd : Continuous (retAddHom X p hp) := hret
   -- Assemble with the two continuous legs of the presentation isomorphism.
-  change Continuous (⇑((presentation X).toAddEquiv.symm.toAddMonoidHom.comp
-    ((retAddHom X p hp).comp (presentation X).toAddEquiv.toAddMonoidHom)))
-  simp only [AddMonoidHom.coe_comp]
+  rw [pSylowRetraction, AddMonoidHom.coe_comp, AddMonoidHom.coe_comp]
   exact ((presentation X).continuous_invFun).comp
     (hadd.comp (presentation X).continuous_toFun)
 
@@ -526,16 +521,23 @@ noncomputable def inducedLimitHom (f : X →+ Y) (hf : Continuous f) :
   map_one' := by
     apply ProfiniteGrp.limit_ext
     intro V
-    change inducedLayerHom X f hf V ((1 : quotientLimit X).val (inducedIndex X f hf V)) = 1
-    rw [show (1 : quotientLimit X).val (inducedIndex X f hf V) = 1 from rfl, map_one]
+    dsimp only [inducedLimitVal]
+    rw [ProfiniteGrp.limit_one_val, ProfiniteGrp.limit_one_val, map_one]
   map_mul' l l' := by
     apply ProfiniteGrp.limit_ext
     intro V
-    change inducedLayerHom X f hf V ((l * l').val (inducedIndex X f hf V))
-      = inducedLayerHom X f hf V (l.val (inducedIndex X f hf V))
-        * inducedLayerHom X f hf V (l'.val (inducedIndex X f hf V))
-    rw [show (l * l').val (inducedIndex X f hf V)
-        = l.val (inducedIndex X f hf V) * l'.val (inducedIndex X f hf V) from rfl, map_mul]
+    rw [ProfiniteGrp.limit_mul_val]
+    dsimp only [inducedLimitVal]
+    rw [ProfiniteGrp.limit_mul_val, map_mul]
+
+omit [T2Space X] [T2Space Y] in
+/-- The `V`-component of `inducedLimitHom l` is `inducedLayerHom` applied to the
+`f⁻¹(V)`-component of `l`. -/
+@[simp]
+theorem inducedLimitHom_val (f : X →+ Y) (hf : Continuous f) (l : quotientLimit X)
+    (V : OpenNormalSubgroup (asProfiniteGrp Y)) :
+    (inducedLimitHom X f hf l).val V = inducedLayerHom X f hf V (l.val (inducedIndex X f hf V)) :=
+  rfl
 
 omit [T2Space X] [T2Space Y] in
 /-- **The induced map on inverse-limit presentations.** A *continuous* additive
@@ -564,13 +566,12 @@ theorem exists_inducedLimitHom (p : ℕ) (hp : p.Prime) (f : X →+ Y)
   · -- Presentation compatibility: canonicity of `toLimit`.
     intro x
     simp only [MonoidHom.coe_toAdditive, Function.comp_apply]
-    refine congrArg Additive.ofMul ?_
+    apply Additive.toMul.injective
+    rw [toMul_ofMul]
     apply ProfiniteGrp.limit_ext
     intro V
-    change inducedLayerHom X f hf V
-        ((Additive.toMul ((presentation X).toAddEquiv x)).val (inducedIndex X f hf V))
-      = (Additive.toMul ((presentation Y).toAddEquiv (f x))).val V
-    rw [presentation_toMul_val (X := X) p x, presentation_toMul_val (X := Y) p (f x)]
+    rw [inducedLimitHom_val, presentation_toMul_val (X := X) p x,
+      presentation_toMul_val (X := Y) p (f x)]
     rfl
   · -- Commutation with the assembled projectors: layerwise `projConst_smul_eq`.
     intro a
@@ -579,14 +580,11 @@ theorem exists_inducedLimitHom (p : ℕ) (hp : p.Prime) (f : X →+ Y)
     set l : quotientLimit X := Additive.toMul a with hl
     apply ProfiniteGrp.limit_ext
     intro V
-    set U : OpenNormalSubgroup (asProfiniteGrp X) := inducedIndex X f hf V with hU
     -- LHS component: `f̄_V ((l.val U) ^ layerConst X p U)`.
-    change inducedLayerHom X f hf V ((l.val U) ^ layerConst X p U)
-      = ((inducedLimitHom X f hf) l).val V ^ layerConst Y p V
-    rw [map_zpow]
+    rw [toMul_ofMul, toMul_ofMul, retLimitHom_val, inducedLimitHom_val X f hf l,
+      inducedLimitHom_val X f hf (retLimitHom X p hp l), retLimitHom_val, map_zpow]
+    set U : OpenNormalSubgroup (asProfiniteGrp X) := inducedIndex X f hf V with hU
     set w : (quotientDiagram Y).obj V := inducedLayerHom X f hf V (l.val U) with hw
-    have hval : ((inducedLimitHom X f hf) l).val V = w := rfl
-    rw [hval]
     -- `w` has order dividing the exponent of the source layer `X ⧸ U`.
     have hord : addOrderOf (Additive.ofMul w)
         ∣ AddMonoid.exponent (Additive ((quotientDiagram X).obj U)) := by

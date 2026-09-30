@@ -75,7 +75,10 @@ notes: |
     `tateShiftUpStepIso_hom_eq`, `tateShiftDownStepIso_hom_eq` (DimensionShift) with the two
     `tateConj_tateShift{Up,Down}Step_naturality` repointed. Verdicts under dashboard/definitions/.
     Measured: hidden `ours` in TateChangeOfGroup 9 → 3 after the TateChangeOfGroup tags (.lake/tcg-seams1.json); the
-    last 3 addressed by the API lemmas and remaining tags (gate run .lake/port-seams.json).
+    last ones addressed by the API lemmas and the four short-complex tags. Gate run (.lake/port-seams.json, GATE PASS):
+    no theorem of TateChangeOfGroup has a captured `CFT.*` entry in `needs` any more (incl. the declared
+    `tateRes_comp_tateδ`, `tateCor_comp_tateRes`, `tateCohomologyCoindIso_naturality_δ`, whose inherited markers were
+    left in place — whether their tactic elaboration still needs them is that module's own pass).
     `tateδ_comp_tateCor` is still `captured: false` / DEFAULT-FAIL (seamcheck's own whnf heartbeat limit; the tool
     has no heartbeat flag, only `--timeout`), so its 36-entry `needs` is still unminimised noise.
   Lessons:

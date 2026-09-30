@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteFiniteDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/Tate.lean, with a comment saying why it is a wrapper",
+   "outcome": "works: the definition is a `Functor` literal into `FiniteGrp` (`obj`/`map` known terms); it hides no choice, limit or proof-relevant construction. After the tag it left the load-bearing set of tateProfinite_addEquiv_profiniteGrp, tateProfiniteπ_eq_limitπ_Grp.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams.json CFT.ProfiniteCohomology.{RestrictionLimit,Tate,TateDeltaDeflationNegOne,TateNegOneResNaturality,TateShapiroCompleteStandardPresentationDegOne} + scripts/port_gate_check.py seams: hidden ours 17 -> 0 after the tags; lake build of the five modules green"
+  }
+ ],
+ "reason": "transparent wrapper: a `Functor` literal into `FiniteGrp` (`obj`/`map` known terms)",
+ "task": "port-profinitecohomology-l05-2",
+ "date": "2026-10-02"
+}

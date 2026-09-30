@@ -1,0 +1,33 @@
+schema_version: "1"
+id: port-profinitecohomology-l05-2-1
+title: "Measure and attempt the two unmeasured declared seams of Tate / TateDeltaDeflationNegOne"
+status: open
+priority: default
+depends_on: [port-profinitecohomology-l05-2]
+summary: >
+  Follow-up of port-profinitecohomology-l05-2. Two declared seams (and two hidden ones) in the
+  ported modules could not be measured: dashboard/tools/seamcheck.py re-checks their proof terms at
+  default transparency and times out (400000 heartbeats), so their load-bearing sets are not
+  minimised and scripts/port_gate_check.py skips them (captured=false).
+description: |
+  Theorems (all DEFAULT-FAIL in `.lake/seams.json` of port-profinitecohomology-l05-2):
+    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_self_negOne (declared; three `erw`)
+    - CFT.ProfiniteCohomology.TateDeltaDeflationNegOne::tateδ_comp_deflationTateZero_eq
+      (declared; `maxHeartbeats 800000`)
+    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_self_zero (hidden)
+    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_comp (hidden)
+  Partial captures name these CFT definitions: compatibleNormKerMap, coeffNormNormKer, deflation,
+  deflationTateNegOne, deflationTransportIso, compatibleInvariantsMap, kernelBridgeNegOne,
+  tateZeroCokernelIso, CFT.Foundations.tateCohomologyNegOneIsoKerNorm, CFT.Foundations.infTransCoeffIso.
+  1. Re-run seamcheck on the two modules with a larger per-theorem heartbeat budget (see the tool's
+     options) until the four theorems are captured.
+  2. For each `CFT.*` definition then named without a verdict under dashboard/definitions/, spend
+     the per-definition attempt (PORT_STANDARD.md §3 rule 3) and write the verdict file.
+  3. Replace the local `have hunfold : … := rfl` ladders in tateProfiniteTransition_self_zero /
+     _self_negOne by `rw [tateProfiniteTransition_eq, deflation_apply_zero/…_negOne]`
+     (done for _self_neg already), and re-test the three `erw` of _self_negOne with `rw`.
+  4. Update the two annotations in dashboard/annotations.json (keys
+     `…::backward.isDefEq.respectTransparency=false::tateProfiniteTransition_self_negOne`,
+     `…::tateδ_comp_deflationTateZero_eq`) with the measured `needs`.
+notes: |
+  Filed 2026-10-02 by port-profinitecohomology-l05-2.

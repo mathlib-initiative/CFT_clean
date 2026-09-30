@@ -7,6 +7,46 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.ProfiniteCohomology.RestrictionLimit::backward.isDefEq.respectTransparency=false::layerRes_comp_canonicalInf": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "groupCohomology.functor",
+   "Representation.IntertwiningMap.comp",
+   "groupCohomology.map_comp"
+  ],
+  "note": "Upstream seam. After tagging `restrictionQuotientMap`, `fixedInclRes` (dashboard/definitions/, task port-profinitecohomology-l05-2) no CFT definition is load-bearing; the proof's `← groupCohomology.map_comp` must identify `Rep.res (f.comp g) A` with `Rep.res g (Rep.res f A)` and the coefficient composite `ψ ≫ (Rep.resFunctor g).map φ`, which only holds up to unfolding Mathlib's `Rep.res`/`IntertwiningMap.comp`/`MulEquiv` constructions. Tried: deleting the marker -> `Tactic rewrite failed: Did not find an occurrence of the pattern map ?f ?φ ?n ≫ map ?g ?ψ ?n`."
+ },
+ "CFT.ProfiniteCohomology.RestrictionLimit::backward.isDefEq.respectTransparency=false::layerRes_eq_res_layerImage": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp",
+   "MulEquiv.subgroupCongr",
+   "MonoidHom.ofInjective",
+   "groupCohomology.map_comp"
+  ],
+  "note": "Upstream seam. After tagging `restrictionQuotientMap`, `restrictionLayerEquiv`, `fixedInclRes` (dashboard/definitions/, task port-profinitecohomology-l05-2) no CFT definition is load-bearing; the proof's `← groupCohomology.map_comp` must identify `Rep.res (f.comp g) A` with `Rep.res g (Rep.res f A)` and the coefficient composite `ψ ≫ (Rep.resFunctor g).map φ`, which only holds up to unfolding Mathlib's `Rep.res`/`IntertwiningMap.comp`/`MulEquiv` constructions. Tried: deleting the marker -> `Tactic rewrite failed: Did not find an occurrence of the pattern map ?f ?φ ?n ≫ map ?g ?ψ ?n`."
+ },
+ "CFT.ProfiniteCohomology.RestrictionLimit::backward.isDefEq.respectTransparency=false::map_e_fixedInclRes_eq_transport_coeff": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp",
+   "MulEquiv.subgroupCongr",
+   "MonoidHom.ofInjective",
+   "groupCohomology.map_comp"
+  ],
+  "note": "Upstream seam. After tagging `restrictionQuotientMap`, `restrictionLayerEquiv`, `fixedInclRes` (dashboard/definitions/, task port-profinitecohomology-l05-2) no CFT definition is load-bearing; the proof's `← groupCohomology.map_comp` must identify `Rep.res (f.comp g) A` with `Rep.res g (Rep.res f A)` and the coefficient composite `ψ ≫ (Rep.resFunctor g).map φ`, which only holds up to unfolding Mathlib's `Rep.res`/`IntertwiningMap.comp`/`MulEquiv` constructions. Tried: deleting the marker -> `Tactic rewrite failed: Did not find an occurrence of the pattern map ?f ?φ ?n ≫ map ?g ?ψ ?n`."
+ },
+ "CFT.ProfiniteCohomology.Tate::backward.isDefEq.respectTransparency=false::tateProfiniteTransition_self_negOne": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.compatibleNormKerMap",
+   "CFT.ProfiniteCohomology.coeffNormNormKer",
+   "CFT.ProfiniteCohomology.deflation",
+   "CFT.ProfiniteCohomology.deflationTateNegOne"
+  ],
+  "note": "Declared seam that seamcheck could not measure: re-checking the proof term at default transparency times out (`whnf`/`isDefEq`, 400000 heartbeats), so the load-bearing set is not minimised and the gate skips it (captured=false). The partial capture names the CFT definitions listed in `needs`. Marker kept from port-source; follow-up task port-profinitecohomology-l05-2-1 measures it with a larger budget and spends the per-definition attempts. The proof also keeps three `erw` (hconj, hmapQ, `Category.id_comp`/`Iso.inv_hom_id`) on the modifiedHomologyZero seam (port-source comment `BUMP A.1 translation 5`); not re-tested with `rw` here."
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [
@@ -70,6 +110,16 @@
   "task": "port-profinitecohomology-l01-6-1",
   "date": "2026-09-30",
   "evidence": ".lake/seams1.json"
+ },
+ "CFT.ProfiniteCohomology.TateDeltaDeflationNegOne::backward.isDefEq.respectTransparency=false::tateδ_comp_deflationTateZero_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.kernelBridgeNegOne",
+   "CFT.ProfiniteCohomology.tateZeroCokernelIso",
+   "CFT.Foundations.tateCohomologyNegOneIsoKerNorm",
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Declared seam that seamcheck could not measure: re-checking the proof term at default transparency times out (`whnf`/`isDefEq`, 400000 heartbeats), so the load-bearing set is not minimised and the gate skips it (captured=false). The partial capture names the CFT definitions listed in `needs`. Marker kept from port-source; follow-up task port-profinitecohomology-l05-2-1 measures it with a larger budget and spends the per-definition attempts. Also carries `maxHeartbeats 800000` (the `seam1` ascription `(T.map F).Xᵢ` ↔ `Rep.quotientToInvariants Tᵢ P`; 200000 times out, measured this session)."
  },
  "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
   "cause": "construction",

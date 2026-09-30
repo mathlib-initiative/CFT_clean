@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.TateδDeflationSquare",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/Deflation.lean, with a comment saying why it is a wrapper",
+   "outcome": "works: the definition is a `Prop` abbreviation for one commuting square (`δ ≫ deflation = deflation ≫ δ`); it hides no choice, limit or proof-relevant construction. After the tag it left the load-bearing set of tateδ_comp_deflation, tateδ_comp_deflation_negOne (TateDeltaDeflationNegOne); residual needs are Mathlib's `Rep.quotientToInvariantsFunctor` only.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams.json CFT.ProfiniteCohomology.{RestrictionLimit,Tate,TateDeltaDeflationNegOne,TateNegOneResNaturality,TateShapiroCompleteStandardPresentationDegOne} + scripts/port_gate_check.py seams: hidden ours 17 -> 0 after the tags; lake build of the five modules green"
+  }
+ ],
+ "reason": "transparent wrapper: a `Prop` abbreviation for one commuting square (`δ ≫ deflation = deflation ≫ δ`)",
+ "task": "port-profinitecohomology-l05-2",
+ "date": "2026-10-02"
+}

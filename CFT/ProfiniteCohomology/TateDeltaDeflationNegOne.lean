@@ -106,7 +106,6 @@ theorem tateδ_comp_deflationTateZero_eq :
   rw [← h1]
 
 -- blueprint.tex profinite-cohom:tate-les (δ-compatibility of the coefficient norm, -1 → 0)
-set_option backward.isDefEq.respectTransparency false in
 theorem coeffNormNormKer_invariantsInclToFixed_tateδ_compatible :
     TateCohomology.δ hT (-1) ≫
         ((tateCohomologyZeroIso T.X₁).hom ≫
@@ -129,9 +128,9 @@ theorem coeffNormNormKer_invariantsInclToFixed_tateδ_compatible :
     rw [← deflationTateNegOne_conj T.X₃ P]
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
       Category.comp_id]
-  rw [hn]
-  -- The degree-`0` leg is, definitionally, `deflationTateZero T.X₁ P`, so the
-  -- goal is defeq to the packaged clean square.
+  -- The degree-`0` leg is `deflationTateZero T.X₁ P` (its unfolding lemma
+  -- `deflationTateZero_eq`), so the goal is the packaged clean square.
+  rw [hn, ← deflationTateZero_eq T.X₁ P]
   exact tateδ_comp_deflationTateZero_eq hT P hT'
 
 /-- **Degree `-1` clause** of Tate-δ deflation naturality: source deflation is

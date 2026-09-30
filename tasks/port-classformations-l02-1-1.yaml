@@ -212,4 +212,14 @@ notes: |
   are all in `port/cft` already (via that task or via tend's merge of this worktree's first commit).
   `dashboard/definitions/CFT.Foundations.transgression.json` merged with the repository's union
   driver: verdict `api-lemma`, both tasks' `tried` records, reason updated to name both sessions.
+  TRAP found while resolving it (worth knowing for the next `--theirs` resolution): port/cft's
+  version of the file tags `resToInvariantsHigher` but NOT `infResComplexHigher`, so taking their
+  file wholesale silently dropped the one tag this task was filed for and the gate came back
+  `hidden ours 1: CFT.ClassFormations.InflationRestrictionDegTwo::mono_inflation_two needs
+  CFT.Foundations.infResComplexHigher`.  Re-added (commit "Restore the @[implicit_reducible] tag on
+  infResComplexHigher…"); final gate `.lake/gate-rev6.log`:
+  `seams: 184 theorems in 3 module(s); hidden ours 0; declared ours 3; mode attempt` → GATE PASS,
+  full `lake build` 3552 jobs green.  The 3 declared `ours` seams are port/cft's own newly marked
+  ones (`resToInvariantsHigher_dimShift_square`, `transgressionHigher_dimShift_square`,
+  `resH0NatIso_hom_conjEndo_comm`), all annotated on that branch.
 

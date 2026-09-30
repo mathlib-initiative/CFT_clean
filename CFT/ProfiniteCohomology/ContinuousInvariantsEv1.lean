@@ -260,7 +260,9 @@ theorem surjective_multiIndFunctor_map (i : ℕ)
     (hφ : Function.Surjective ⇑φ.hom) :
     Function.Surjective ⇑(resolutionMap (ContinuousMonoidHom.id H) φ i).hom := by
   induction i with
-  | zero => exact hφ
+  | zero =>
+    rw [resolutionMap_zero (ContinuousMonoidHom.id H) φ]
+    exact hφ
   | succ i ih =>
     -- The target layer has discrete underlying space, so every target cochain is
     -- locally constant.
@@ -276,7 +278,7 @@ theorem surjective_multiIndFunctor_map (i : ℕ)
       (hgc_lc.comp (Function.surjInv ih)).continuous
     refine ⟨(⟨fun x => Function.surjInv ih (gc x), hcont⟩ : C(H, (resolutionX M i).V)), ?_⟩
     refine ContinuousMap.ext fun x => ?_
-    rw [ContRepresentation.coind₁ResMap_apply]
+    rw [ContRepresentation.coind₁ResMap_apply, ContinuousMonoidHom.coe_id, id_eq]
     exact Function.surjInv_eq ih (gc x)
 
 end Compact
@@ -346,7 +348,7 @@ noncomputable def ev1 {N : TopRep k H} (hN : AllSmooth N) :
       refine ContinuousMap.ext fun τ => ?_
       rw [orbitMap_apply]
       exact (invariants_Iobj_apply w τ).symm
-  right_inv m := rho_one_apply N m
+  right_inv m := (orbitMap_apply hN m 1).trans (rho_one_apply N m)
 
 @[simp]
 theorem ev1_apply {N : TopRep k H} (hN : AllSmooth N)

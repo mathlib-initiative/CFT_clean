@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-foundations-tag-pass-2-1
 title: "Land the 6 verified Foundations tags whose defining module must lose its file-level `attribute [local instance] Fintype.ofFinite` first"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "port-foundations-tag-pass-2 verified 6 `@[implicit_reducible]` tags (26 hidden `ours` seams cleared, full build green) that cannot land because their defining modules carry a pre-existing file-level `attribute [local instance] Fintype.ofFinite` (gate rule 1). Clean those 4 modules the way CFT/Foundations/TateCorRestrictedRelabel.lean was cleaned, then re-apply the tags."
@@ -60,3 +60,46 @@ notes: |
   Filed 2026-09-30 by port-foundations-tag-pass-2. The tags themselves are known-good; the cost of
   this task is the rule-1 cleanup of four large Foundations modules (InflationRestriction is ~4.7k
   lines) and the 12 unbaselined seams of TateChangeOfGroup.
+
+  DONE 2026-09-30 by port-foundations-tag-pass-2-1.  The rule-1 cleanup turned out NOT to be needed:
+  commit 9b80a6a81 ("Gate: judge pre-existing files on what the PR adds (rules 1 and 2)") and the
+  matching amendment of PORT_STANDARD.md rule 1 charge a pre-existing module only for the file-level
+  lines a PR *adds*; the gate now prints "rule 1 OK: no file-level options added in 4 file(s)
+  (5 inherited line(s) in pre-existing files, tracked by the dashboard)".  So the five
+  `attribute [local instance] Fintype.ofFinite` lines of the four modules were LEFT UNTOUCHED
+  (inherited debt the dashboard tracks); converting them to narrow `local instance` declarations in
+  the style of TateCorRestrictedRelabel.lean:114 is still a worthwhile hygiene job, but it is no
+  longer a blocker and was deliberately not attempted here (InflationRestriction is ~4.7k lines and
+  the blanket instance is load-bearing across the whole file).
+
+  What landed: the six one-line tags exactly as verified at 581ba8ad2 (re-applied with
+  `git show 581ba8ad2 -- <4 paths> | git apply --3way`, clean):
+    restrictedTateComplex (TateChangeOfGroup.lean:124), tateCohomologyIsoOfCompatiblePair and
+    resSymmResHom (TateGroupIso.lean:66/182), relabelCompleteStandardComplex
+    (CompleteStandardComplexGroupIso.lean:370), DefiningRelation and invSESaFunctor
+    (InflationRestriction.lean:410/4081).  Full `lake build` = Build completed successfully
+    (3552 jobs); seamcheck over the four modules (.lake/seams.json) shows all six definitions in
+    ZERO `needs` afterwards.  The six verdict files went deferred -> tagged (history kept).
+
+  Item 3 of the description (the 12 unbaselined hidden seams of TateChangeOfGroup) needed no work:
+  two of them (conjNormalCoeff_naturality, tateCohomologyCoindIso_naturality) lost their `ours`
+  status with the tags, and the remaining 10 are exempt under the amended rule 2 — the gate skips a
+  hidden seam whose theorem text is byte-identical to the merge base, and this contribution only
+  inserts attribute lines.  They remain inherited debt of that module (NOT added to
+  dashboard/seam-baseline.json — the baseline is shrink-only): shapiroHomologyIsoNeg_naturality,
+  tateCohomologyCoindIso_hom_factors, tateCohomologyCoindIso_naturality_δ,
+  tateCohomologyIsoGroupHomology_inv_comp_tateCor_comp_hom,
+  tateComplexIsoOfCompatiblePair_conjNormalCoeff_naturality, tateConj_mul_mem,
+  tateConj_tateShiftDownStep_naturality, tateConj_tateShiftUpStep_naturality, tateCor_comp_tateRes,
+  tateRes_comp_tateδ.
+
+  Baseline shrunk by 14 theorems that no longer fail (measured, not guessed): InflationRestriction
+  conjInvariantsDimShiftEquiv_resToInvariantsHigher, definingRelation_smul, finite_ker_inflation,
+  infResComplexHigher_exact_one, invConnecting_epi, invMidComplex_exact, isIso_invSESa_δ,
+  kerInfShiftCompFunctor_map_comp_ι, kerInfShiftKerPcatFunctor_map_comp_ι,
+  kerInflationFunctor_map_comp_ι, transgressionSection_one; TateGroupIso relabelCochains_comp,
+  tateCohomologyIsoOfCompatiblePair_naturality, tateCohomologyIsoOfCompatiblePair_δ_naturality.
+  Not re-measured (so not shrunk) although the tags very likely cleared seams there too:
+  TateCorGroupIso, TateCorNaturality, TateResCorBridge, TateGroupIsoNegOne,
+  CompleteResolutionTateBridgeGroupIsoRelabel, CompleteStandardComplexRelabelIso,
+  ProfiniteCohomology.TateNegOneNaturality — a cheap follow-up for whoever next touches them.

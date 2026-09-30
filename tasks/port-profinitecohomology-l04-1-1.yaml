@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l04-1-1
 title: "Port CFT/ProfiniteCohomology/ContinuousInvariantsEv1.lean onto the TopRep API (reshaped module)"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -36,3 +36,28 @@ notes: |
   universe. Generalising it to `TopRep.{max v w}` is a rule-5 signature change of an existing def (tried and
   reverted in port-profinitecohomology-l04-1, commit 147e9c8a3). For universe-general statements use the
   object-level `continuousCohomology n X` / `ContinuousCohomology.map`, or pin the universe port-source had.
+
+  Session 1 (2026-10-02, worktree_000099): landed. Module ported onto TopRep along CONTCOHOM_TOPREP.md §2;
+  every port-source declaration kept under its name (nothing dropped, so reshaped_modules.json `dropped` stays
+  empty). Translation used: `Action (TopModuleCat k) H` → `TopRep k H`, `(M.ρ g).hom x` → `M.ρ g x`,
+  `Iobj N` → `coind₁ N`, `Iobj_ρ_apply` → `ContRepresentation.coind₁_apply_apply`, `(invariants k H)` →
+  `invariantsFunctor k H`, `(I k H).map` → `(coind₁Functor k H).map`, `(MultiInd.functor k H i).obj N` →
+  `resolutionX N i`, `.map φ` → `resolutionMap (ContinuousMonoidHom.id H) φ i` (succ step via
+  `resolutionMap_succ` + `coind₁ResMap_apply`), `⇑φ.hom.hom` → `⇑φ.hom`.
+  Section variables split (Stabilizer: only `[Group H]`; `[TopologicalSpace H]` then `[IsTopologicalGroup H]`
+  introduced where first used; `[DiscreteTopology k]` only on `allSmooth_discreteModel_iff`) — the only
+  consumer of `DiscreteTopology k` here; the others triggered the unused-section-variable linter.
+  `surjective_multiIndFunctor_map`'s unused `hM` renamed `_hM` (unused-variable linter; kept for API).
+  Tagged `@[implicit_reducible]`: `AllSmooth` (predicate, like `IsDiscrete`), `cochainFn` (subtype projection);
+  verdicts in dashboard/definitions/. Extracted `exists_isOpen_one_mem_forall_mul_eq` (tube-lemma uniform
+  local constancy) so `allSmooth_Iobj` is < 40 lines. Remaining hidden seams are convention/upstream only:
+  `surjective_multiIndFunctor_map` needs `ContinuousCohomology.resolutionMap`, `ContinuousMonoidHom.id`
+  (feeding `φ : M ⟶ N` as `res id M ⟶ N` — intrinsic to Mathlib's functoriality-along-id).
+  Lessons:
+  - next time, for a reshaped TopRep module try the straight translation first: this 409-line module
+    compiled after one pass (TopRep's `ρ` is a MonoidHom into `V →L[k] V`, so `map_mul`/`map_one` +
+    root `mul_apply_eq_comp`/`one_apply_eq_self` replace the `Action.ρ_one`/`End.mul_def` ladders).
+  - watch for rc3 deprecations in port-source proofs: `ContinuousLinearMap.mul_apply`/`one_apply` →
+    root `mul_apply_eq_comp`/`one_apply_eq_self`; `Set.mem_setOf_eq` → `Set.mem_ofPred_eq`.
+  - watch for `rw [resolutionMap_succ]` failing to find `resolutionMap ?φ ?f (?i + 1)` under
+    `Function.Surjective ⇑(…).hom`; giving the arguments explicitly (`resolutionMap_succ (ContinuousMonoidHom.id H) φ i`) fixes it.

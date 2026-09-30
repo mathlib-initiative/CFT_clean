@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l09-1
 title: "Port 6 Cup module(s), import level 9, slab 5: DegreeZeroCModelBridge, DiagonalChainPlusMinusBoundary, DiagonalCornerBridgeRHS1, DiagonalMixedCancelMinusPlus, DiagonalNegNeg, HomComplexConnecting"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l01-1, port-cup-l02-1, port-cup-l06-1, port-cup-l07-1, port-cup-l08-1, port-cup-l08-2]
 summary: "Port 6 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,44 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 9).
+
+  Session 1 (2026-09-30), all six modules ported, full build green, gate run at the end.
+  - File-level `attribute [local instance] Fintype.ofFinite` (all six) -> a named
+    `noncomputable local instance fintypeOfFinite<Module> : Fintype _ := Fintype.ofFinite _`, as the
+    landed Cup modules do.
+  - Retired names (HomComplexConnecting): `CFT.Foundations.tateδ` -> `TateCohomology.δ`,
+    `CFT.Foundations.tateCohomology` -> Mathlib's `tateCohomology` (both already in the map).
+  - Tagged `@[implicit_reducible]` (HomComplexConnecting): `homComplexFunctor` (a functor built only from
+    Mathlib's linear-Yoneda pieces), `tateToHomComplexNatTrans` (NatTrans of the `tateComplexIsoLinearYoneda`
+    homs), `bridgeShortComplexHom` (`S.mapNatTrans _`). Verdicts in dashboard/definitions/. That cleared every
+    `ours` seam in the module (5 theorems).
+  - Repointed to existing API lemmas: `homCochainComplexMap_f_hom_apply` (homComplexFunctor_map_eq,
+    homComplexδ_rep), `invariantCochainZero_apply` / `invariantTrivialHom_hom_apply` (DegreeZeroCModelBridge,
+    removing its only `ours` seam). No declared `ours` seam remains in the six modules.
+  - erw: sweep_erw.py demoted 4 (CornerBridgeRHS1 1, NegNeg 3); 7 kept where plain `rw` fails (NegNeg 191-ish
+    `reindexDiag_phiNegPos_comp_oneTensorSeam…`, `hten`/`Fstrip` strips, inner `eqToHom_termIso_inv_single'`;
+    ChainPlusMinusBoundary 2; HomComplexConnecting `Category.id_comp` x2).
+  - Long proofs: MixedCancelMinusPlus split 154 -> 26 + per-τ core 50 (3 helpers extracted);
+    HomComplexConnecting delta_left/right 123/129 -> 75/83 (`homComplexδ_rep`, `d_comp_iCycles_hom`, local
+    copies replaced by the file's private lemmas); NegNeg `diagonalφ_neg_seam_matching` 258 -> 190 (3 helpers
+    extracted), the rest justified in its comment (goal-shaped `convert` residuals).
+  - Upstream seams annotated (`cause: upstream`, 13 entries): `finCongr`, `Fin.removeNth`,
+    `Linear.rightComp`, `tateCohomologyFunctor`, `TypeCat.endEquiv`.
+  - Not captured by seamcheck (the gate skips them): `diagonalφ_neg_seam_matching` (its unminimised set
+    mentions `mixedNegIso`, `seamNorm` via a `have hseam : seamNorm … = ∑ d : Fin (termEntries (-1)) … := rfl`
+    ladder, which spells `Fin 1` as `Fin (termEntries (-1))`), `iCycles_cyclesCup`, the two δ-Leibniz
+    descents. A later sweep may want to look at these.
+
+  Lessons:
+  - Next time, check seamcheck's runtime on the heaviest module early: the checker's leave-one-out minimiser
+    costs ~10 s per unfolded constant, so a theorem whose default-level unfold set has ~130 constants took
+    ~15 min (`DiagonalChainPlusMinusBoundary`, `phiPlusMinus_one_comp_dTensorOne_reindexDiag_termIso_inv_single`).
+    It is slow, not hung; a copy of the generated `.lake/seamcheck/<M>.<pid>.lean` with a `START` row emitted
+    before each declaration shows which one.
+  - Next time, never `pkill -f <pattern>` from the bash tool when the pattern appears in the command itself:
+    it kills the tool's own shell (exit -15). Kill by the pid list from `pgrep`, skipping `$$`.
+  - Next time, when two proofs in a module rebuild the same snake-lemma connecting representative by hand,
+    extract it as an existential lemma (`∃ y w hy hwf hw0, δ … = π (cyclesMk w …)`), and `obtain` it; this
+    took 50 lines out of each δ-Leibniz proof here.
+  - Next time, tag a Functor built from Mathlib composites (`homComplexFunctor`) before touching consumers:
+    one `@[implicit_reducible]` removed the `obj`/`map` type seams in five theorems at once.

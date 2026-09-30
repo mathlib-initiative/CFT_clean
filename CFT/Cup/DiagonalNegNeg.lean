@@ -529,6 +529,7 @@ theorem diagonalφ_neg_seam_matching (p q : ℤ) (hp : p ≤ -2) (hqb : q = -1)
   -- `phiNegPos ∘ (1⊗seam)` frame helper.
   rw [eqToHom_termIso_inv_single' k H (p + -1 + 1) (p + (-1 + 1)) (by ring) c,
     ← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp]
+  -- `erw` kept: plain `rw` does not find the pattern (dashboard/tools/sweep_erw.py, 2026-09-30).
   erw [reindexDiag_phiNegPos_comp_oneTensorSeam_termIso_inv_single (k := k) (H := H)
     (Q := (-(p + (-1 + 1))).toNat)]
   -- What remains is the combinatorial Alexander–Whitney seam identity at `q → q+1 = 0`

@@ -375,6 +375,7 @@ theorem tateCohomologyIsoLinearYonedaHomology_homologyδ_Hom
   have hEq₃ : eqToHom (CFT.Foundations.tateCohomology_def S.X₃ n) =
       𝟙 ((tateComplex S.X₃).homology n) := rfl
   rw [hEq₁, hEq₃]
+  -- `erw` kept: plain `rw` does not find the pattern (dashboard/tools/sweep_erw.py, 2026-09-30).
   erw [Category.id_comp, Category.id_comp]
   rw [htate, hhom]
   exact hnat.symm

@@ -328,6 +328,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/Torsion.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (continuousCohomology k G n).obj (discreteModel A) (Mathlib #41144 upstreamed it as the object-level continuousCohomology n X on TopRep k G); consumes the reshaped JointSurjectivity / LayerAnnihilation / Colimit; added by port-profinitecohomology-l06-3 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCup/CompatPosLayerModelBridgeInf.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

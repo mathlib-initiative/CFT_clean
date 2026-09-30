@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l07-1
 title: "Port 6 ProfiniteCohomology module(s), import level 7, slab 4: CoinvariantsIndCorLayer, ContinuousChangeCompat, ContinuousDimensionShiftIso, ContinuousRestrictionConjugation, CorestrictionColimit, DoubleCosetIndex"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-4, port-profinitecohomology-l01-6, port-profinitecohomology-l01-7, port-profinitecohomology-l02-1, port-profinitecohomology-l03-1, port-profinitecohomology-l04-1, port-profinitecohomology-l05-1, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -58,6 +58,47 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-03 (worker, port-profinitecohomology-l07-1): all 6 modules ported, full build green, GATE PASS
+  (hidden ours 0, declared ours 0).
+  - Reshaped onto the TopRep API (added to tasks/sources/reshaped_modules.json, nothing dropped):
+    ContinuousChangeCompat (continuousGroupPullbackCochains H.subtype _ (discreteModel B) ≫
+    (homogeneousCochains k ↥H).map c  ⇒  ContinuousCohomology.cochainsMap (contSubtype H) c; the
+    port-source `set_option backward.isDefEq.respectTransparency false in` on
+    resForgottenCochainMap_naturality is gone; new helper cochainsMap_comp_cochainsMap_congr);
+    ContinuousDimensionShiftIso ((continuousCohomology k ↥H n).obj X ⇒ continuousCohomology n X);
+    ContinuousRestrictionConjugation (fixedRep ⇒ Rep.quotientToInvariants per the map; the statement
+    now conjugates by (ContinuousCohomology.functor k _ n).map (relInvariantsDiscreteModelIso …) on both
+    ends, because port-source's defeq fixedRepTop A U = discreteModel (fixedRep A U) is a genuine iso now).
+  - Not reshaped: CoinvariantsIndCorLayer (as is; 3 erw kept — sweep_erw.py: 0/3 demotable),
+    CorestrictionColimit (file-level `attribute [local instance] Fintype.ofFinite` deleted outright, dead),
+    DoubleCosetIndex (file-level openClassical option + `open scoped Classical` + local Fintype.ofFinite
+    deleted; one `have := Fintype.ofFinite (rightCosets (K ⊔ U))` inside card_rightCosets_K_eq_mul).
+  - `omit … in` added (zero-warning rule; disclose): resContShiftUpShortComplex_shortExact,
+    cor_eq_of_layerCor, resForgottenCochainMap_naturality, homologyMap_resForgottenCochainMap,
+    forget_continuousRes_eq (the reshape made [CompactSpace G]/[CompactSpace ↥H] unused).
+  - Tagged @[implicit_reducible] (verdicts under dashboard/definitions/): corIndexInclusion, corIndexToH,
+    layerCorNatTrans, resForgottenCochainMap, resContShiftUpShortComplex, corLayerLiftToG,
+    corLayerCoinvCoeff, relInvariantsDiscreteModelIso (in ColimitBridge). API lemma:
+    forgottenContCohomologyObjIso_hom (rfl, in ContinuousDimensionShiftLES).
+  - Unknown bucket (seamcheck "captured: false", its default re-check hits the 400000 hb limit, so the
+    gate does not judge them): homologyMap_resForgottenCochainMap (err: the `.hom` of
+    forgottenContCohomologyObjIso against `(forgetCC ⋙ homologyFunctor n).obj _` — a Functor.comp
+    object reduction, convention-class; what-if --assume forgetHomologyNatIso,sccompatForget did not
+    clear it) and forget_continuousLayerRes_eq_conj (what-if --assume ContRepresentation.relInvariants
+    did not clear it). Re-measure with a larger heartbeat budget for the dashboard.
+  Lessons:
+  - Next time a `map_comp_map_congr`/`cochainsMap_congr` application at concrete coefficients times out,
+    pass the four group homs explicitly (`(φ₁ := …) (ψ₁ := …)`): unifying `↑?φ =?= restrictionQuotientMap H U`
+    (a coercion of a metavariable against a plain def) is what blows up, not the coefficient matching.
+  - Next time a reshaped module needs a cochain-level two-vs-two composite, state the congruence on
+    variables (cochainsMap_comp_cochainsMap_congr in ContinuousChangeCompat) — the same trick as
+    ContinuousRestriction's map_comp_map_congr; `(cochainsMap_comp …).symm.trans …` at discrete-model
+    coefficients hit the 200000 hb limit.
+  - Watch for consumers of port-source's defeq fixedRepTop A U = discreteModel (fixedRep A U): each such
+    statement must be conjugated by relInvariantsDiscreteModelIso, so it is a reshaped module even if no
+    retired identifier appears in it (ContinuousRestrictionConjugation was not on the list).
+  - Next time seamcheck reports `captured: false` on a new theorem, know that port_gate_check.py skips it
+    (line ~512): record it in the notes as unknown rather than reading "hidden ours 0" as clean.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 7).

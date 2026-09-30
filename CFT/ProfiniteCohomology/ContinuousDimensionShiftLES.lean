@@ -150,6 +150,16 @@ noncomputable def forgottenContCohomologyObjIso (i : ℕ) (A : Rep.{u} k H) :
   (forgottenContCohomologyNatIso i).app A
 
 omit [CompactSpace H] in
+/-- The forward map of `forgottenContCohomologyObjIso` is the component of the
+homology-preservation iso `forgetHomologyNatIso` at the homogeneous cochains of the discrete
+model. The API lemma through which consumers read `forgottenContCohomologyObjIso`, instead of
+unfolding it and the whiskered `forgottenContCohomologyNatIso`. -/
+theorem forgottenContCohomologyObjIso_hom (i : ℕ) (A : Rep.{u} k H) :
+    (forgottenContCohomologyObjIso i A).hom =
+      (forgetHomologyNatIso (k := k) i).hom.app (TopRep.homogeneousCochains (discreteModel A)) :=
+  rfl
+
+omit [CompactSpace H] in
 /-- Vanishing of the forgotten continuous cohomology is detected by vanishing of
 the continuous cohomology of the discrete model (`isZero_forget₂_iff` +
 `forgottenContCohomologyObjIso`). Used to state the `δ`-iso corollary in terms of

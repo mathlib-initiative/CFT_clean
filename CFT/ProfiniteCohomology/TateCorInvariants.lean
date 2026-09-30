@@ -244,8 +244,8 @@ the identity. -/
 -- term along `corCosetEquiv`. The group-theoretic core (representatives of matched cosets lie in
 -- one right `K`-coset) is extracted as `out_mul_inv_mem_of_mk_eq_corCosetEquiv_out`, and both
 -- coset-sum values come from the API lemmas `coindResTrace_hom_apply` /
--- `coindFixedIso_hom_apply_mk` instead of unfolding the definitions. The strategy (evaluate both sides pointwise, reindex) is
--- the direct one; nothing circular.
+-- `coindFixedIso_hom_apply_mk` instead of unfolding the definitions. The strategy (evaluate
+-- both sides pointwise, reindex) is the direct one; nothing circular.
 theorem coindResTrace_comp_coindFixedIso (hNK : N ≤ K) :
     (coindFixedIso B K N hNK).hom
         ≫ coindResTrace (Rep.quotientToInvariants B N) (corLayerSubgroup K N)

@@ -274,19 +274,13 @@
    "subsingleton_fixedPoints_iff"
   ],
   "CFT.Foundations.Shapiro": [
-   "groupCohomologyIsoExt_inv_ext\u03b4",
    "groupCohomologyIso_inv_ext\u03b4",
    "shCounit_\u03b4",
-   "shPhi_\u03b4",
-   "sh_comm_\u03b4",
    "tateComplexCoindHomComplexMapUp_comp_barCmpLiftHomComplexMapUp"
   ],
   "CFT.Foundations.ShapiroGlue": [
    "barChangeOfGroupComp_gen",
-   "isoExt_inv_ext\u03b4",
-   "isoExt_inv_ext\u03b4_assoc",
-   "isoExt_inv_naturality_general",
-   "resLinYonedaFunctor_additive"
+   "isoExt_inv_ext\u03b4"
   ],
   "CFT.Foundations.ShapiroNaturalityCoreComplete": [
    "homologyMap_crossResolutionBridge"
@@ -306,10 +300,6 @@
   ],
   "CFT.Foundations.ShapiroThetaStdReindex": [
    "homologyMap_Theta_reindex"
-  ],
-  "CFT.Foundations.ShapiroUnitBridge": [
-   "cochainsMap_unit_comp_shPhi",
-   "linYonedaMap_unit_comp_iso_inv"
   ],
   "CFT.Foundations.StandardComplexGroupIso": [
    "relabelStandardComplexHom_f_isIso",

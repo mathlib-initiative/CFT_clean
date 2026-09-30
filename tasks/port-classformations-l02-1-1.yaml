@@ -223,3 +223,43 @@ notes: |
   ones (`resToInvariantsHigher_dimShift_square`, `transgressionHigher_dimShift_square`,
   `resH0NatIso_hom_conjEndo_comm`), all annotated on that branch.
 
+  REVISION 4, 2026-10-03 (worktree_000041, after the pre-merge validation failure at discussion
+  turn 5): the trial merge failed on `lake build` with
+  `CFT/Foundations/DimensionShiftFunctor.lean:147:11: failed to set [implicit_reducible],
+  shiftUpFunctor is not currently [semireducible] nor [instance_reducible], but
+  [implicit_reducible]` — the classic *duplicate tag* after a merge race: port/cft had landed
+  `attribute [implicit_reducible] shiftUpFunctor` as a separate command (line 146) while this
+  worktree still carried `@[implicit_reducible]` on the `def`, and Lean rejects the second
+  attribute.  Fixed by dropping this worktree's copy (commit 61001ea99, made after the trial merge
+  was staged) and then merging the current `port/cft` (37a749297) into the worktree: the file is now
+  byte-identical to port/cft's and `lake build CFT.Foundations.DimensionShiftFunctor` is clean.
+  Lesson for the next merge race on a tag: after `git merge port/cft`, grep the touched module for
+  BOTH tag spellings (`@[implicit_reducible]` on the `def` and `attribute [implicit_reducible] <name>`)
+  — a clean textual merge can leave both.
+
+  The Lean delta of this contribution vs port/cft 37a749297 is now exactly three things:
+    * `@[implicit_reducible]` on `infResComplexHigher` (CFT/Foundations/InflationRestriction.lean
+      :2211) — the tag this task was filed for; port/cft's own version of the file still lacks it;
+    * the additive choice-free lemma `transgression_eq_of_datum` next to `transgression_apply`
+      (documented in dashboard/definitions/CFT.Foundations.transgression.json);
+    * CFT/ClassFormations/InflationRestrictionDegTwo.lean: the declared seam on
+      `mono_inflation_two` removed (`set_option backward.isDefEq.respectTransparency false in`,
+      the deferral comments), `infResComplexHigher_f'` kept as the readable API spelling.
+  `dashboard/annotations.json`: the now-unreachable entry
+  `CFT.ClassFormations.InflationRestrictionDegTwo::…::mono_inflation_two` stays deleted (its
+  `set_option` is gone), and this session ALSO deleted the three stale `::change::` entries this
+  task had written for `resToInvariantsHigher_dimShift_square`,
+  `transgressionHigher_dimShift_square`, `resH0NatIso_hom_conjEndo_comm`: port/cft carries
+  up-to-date `::upstream::` entries for the same three theorems (correctly, since
+  `shiftUpShortComplex` / `shiftUpFunctor` / `conjEndo` are all tagged now), so keeping a second
+  entry with `cause: construction` and tagged definitions in `needs` would have been a dishonest
+  cause.  Top-level annotation count 41 → 40.
+  FINAL MEASUREMENT (this revision): full `lake build` = 3552 jobs green, 0 warnings;
+  `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --timeout 3600 --out .lake/port-seams.json
+  CFT.ClassFormations.InflationRestrictionDegTwo CFT.Foundations.InflationRestriction`
+  → DegTwo checked=4 FAIL=1 hidden=1 declared=0 (the one hidden failure is upstream-only:
+  `LinearMap.toAddMonoidHom`/`Nat.rawCast`), InflationRestriction checked=166 FAIL=69 hidden=62
+  declared=7; `PORT_GATE_BASE=$(git merge-base HEAD port/cft) python3 scripts/port_gate_check.py
+  seams …` → `hidden ours 0; declared ours 2; mode attempt` / `rules 2-4 OK` (the two declared
+  `ours` seams are the inherited `invSESb_shortExact` and `invConnectingNaturality`, whose text is
+  unchanged since the merge base).  Whole-gate log: `.lake/gate-rev7.log`.

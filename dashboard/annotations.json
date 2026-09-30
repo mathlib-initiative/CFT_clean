@@ -4374,44 +4374,6 @@
   "task": "port-classformations-l02-1",
   "date": "2026-09-29"
  },
- "CFT.Foundations.InflationRestriction::change::resToInvariantsHigher_dimShift_square": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.shiftUpShortComplex",
-   "groupCohomology",
-   "LinearEquiv.toModuleIso",
-   "CategoryTheory.ShortComplex.homology",
-   "HomologicalComplex.homology"
-  ],
-  "note": "The `change` presents the `δ`/`resToInvariantsHigher` square elementwise; the two sides only match once the dimension-shift SES `shiftUpShortComplex A` exposes its `X₃ = shiftUp A`. `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606) is `ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A))` — a transparent wrapper whose `@[implicit_reducible]` tag is verified to clear this seam, but the tag can only be written in DimensionShift.lean, whose file-level `attribute [local instance] Fintype.ofFinite` (rule 1) is load-bearing in statements; see the `deferred` verdict dashboard/definitions/CFT.Foundations.shiftUpShortComplex.json and task port-classformations-l02-1-2. This contribution tagged 35 transparent wrappers of this module `@[implicit_reducible]` (see dashboard/definitions/), which removed 8 of the module's 14 inherited declared `ours` seams and 18 of its hidden ones; the six survivors each hang on exactly one definition that lives in a module this contribution cannot clean.",
-  "task": "port-classformations-l02-1-1",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.InflationRestriction::change::transgressionHigher_dimShift_square": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.shiftUpShortComplex",
-   "Rep.quotientToInvariantsFunctor"
-  ],
-  "note": "Morphism form of `transgressionHigher_succ`: the connecting map `shiftUpInvariants_δ` is typed at `(shiftUpInvariantsShortComplex A H).X₃`, which is the `quotientToInvariants` image of `(shiftUpShortComplex A).X₃`, so the `ShortComplex.mk` of the defining SES has to unfold. `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606) is `ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A))` — a transparent wrapper whose `@[implicit_reducible]` tag is verified to clear this seam, but the tag can only be written in DimensionShift.lean, whose file-level `attribute [local instance] Fintype.ofFinite` (rule 1) is load-bearing in statements; see the `deferred` verdict dashboard/definitions/CFT.Foundations.shiftUpShortComplex.json and task port-classformations-l02-1-2. This contribution tagged 35 transparent wrappers of this module `@[implicit_reducible]` (see dashboard/definitions/), which removed 8 of the module's 14 inherited declared `ours` seams and 18 of its hidden ones; the six survivors each hang on exactly one definition that lives in a module this contribution cannot clean.",
-  "task": "port-classformations-l02-1-1",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.InflationRestriction::change::resH0NatIso_hom_conjEndo_comm": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.conjEndo",
-   "Representation.ofQuotient",
-   "Rep.quotientToInvariantsFunctor",
-   "groupCohomology.shortComplexH0",
-   "LinearMap.restrict",
-   "LinearMap.codRestrict",
-   "Con.lift"
-  ],
-  "note": "Degree-0 equivariance of `H⁰(H,-) ≅ (-)ᴴ`: the proof cancels the invariants inclusion and must see `conjEndo X H σ 0` as `conj ≫ eqToHom` (the rest of the residual set is the Mathlib `Representation.Coinvariants`/`quotientToInvariants` tower, i.e. upstream). `CFT.Foundations.conjEndo` (CFT/Foundations/ChangeCompat.lean:2218) is `conj A H σ n ≫ eqToHom _` — a transparent wrapper whose `@[implicit_reducible]` tag is verified to clear this seam, but it must be written in ChangeCompat.lean, a 2360-line module with 7 declared `set_option` seams and 21 erw/change sites that this contribution cannot bring under rules 2/3; see the `deferred` verdict dashboard/definitions/CFT.Foundations.conjEndo.json and task port-classformations-l02-1-3. This contribution tagged 35 transparent wrappers of this module `@[implicit_reducible]` (see dashboard/definitions/), which removed 8 of the module's 14 inherited declared `ours` seams and 18 of its hidden ones; the six survivors each hang on exactly one definition that lives in a module this contribution cannot clean.",
-  "task": "port-classformations-l02-1-1",
-  "date": "2026-09-30"
- },
  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerComp_comp_zero": {
   "cause": "upstream",
   "needs": [

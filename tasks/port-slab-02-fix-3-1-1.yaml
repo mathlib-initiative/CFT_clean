@@ -14,7 +14,9 @@ description: |
     Foundations.TateNegModel::reduce_surjective, ::reduce_injective; baseline module Foundations.TateConnectingReprNegGeneral::negDegSeamLift_g,
     ::negDegSeamPullback_equivariant; Foundations.TateConnectingReprNegGeneralClass::groupHomologyδ_π_reduceCycle (with `Rep.mapValueFun`).
   - `Rep.mapValueFun`: TateNegModel::reduce_mapValueFun; with `Rep.ofMulActionValueEquiv`: ::ofMulActionValueEquiv_symm_mapValueFun.
-  - `Rep.ofMulActionValueEquiv`: TateNegModel::reduce_dualStandardComplexValueEquiv, ::dualDiffLift_hom_comp_normHom.
+  - `Rep.ofMulActionValueEquiv`: TateNegModel::reduce_dualStandardComplexValueEquiv, ::dualDiffLift_hom_comp_normHom;
+    baseline module Foundations.TateConnectingReprNegGeneral::dualStandardComplexValueEquiv_comp_apply, ::dualStandardComplexValueEquiv_d_apply
+    (post-tag run .lake/tmp/post-seams.json: their only ours need; absent from dashboard/seam-baseline.json -- baseline drift).
   - `Rep.freeBasis`: Foundations.FreeTensorHomDualityNaturality::freeBasis_apply. (`Rep.freeDualIso` appears only in uncaptured rows:
     FreeDualTranspose::freeDualTranspose_comp, ResBarComparisonTranspose::resBarToBarComponent_comm / kLinearDualFunctor_map_resBarToBarComponent.)
   - `Rep.resFunctorCompIso` (CFT/ProfiniteCohomology/IndComp.lean:61): ProfiniteCohomology.IndComp::indComp_hom_mk.

@@ -35,21 +35,48 @@ notes: |
 
   Done 2026-09-30 (port-slab-02-fix-3): tagged `completeSeamTensor`, `completeCoseam`, `completeSeam`
   `@[implicit_reducible]` in CFT/Foundations/CompleteResolutionSeam.lean (verdicts: tagged, one file each under
-  dashboard/definitions/). Full build green (3744 jobs). Re-measured
-  (`seamcheck.py ... CFT.Cup.DiagonalDifferential CFT.Foundations.CompleteResolutionSeam`, .lake/seams.json):
-  hidden_needs_ours = 0 in both modules; `termIso_d_seam` and `completeSeamTensor_hom_tmul` are still
-  `captured: false` / `default-ok`, but their needs are Mathlib-only (convention, nothing to declare).
-  Tried dropping the three remaining `set_option backward.isDefEq.respectTransparency false in` of
-  CompleteResolutionSeam: `rw [completeSeam, ← Category.assoc, …]` fails ("target expression is not
-  type-correct under the implicit transparency"): `completeSeam`'s declared codomain
+  dashboard/definitions/). Full build green. Tried dropping the three remaining
+  `set_option backward.isDefEq.respectTransparency false in` of CompleteResolutionSeam: `rw [completeSeam, ← Category.assoc, …]`
+  fails ("target expression is not type-correct under the implicit transparency"): `completeSeam`'s declared codomain
   `(dualStandardComplex k H).X 0` only matches its body's `(ihom X₀).obj k` through HomologicalComplex.op /
-  MonoidalClosed.internalHom (Mathlib); kept, existing annotations stand. `bash scripts/port-gate.sh`: GATE PASS.
+  MonoidalClosed.internalHom (Mathlib); kept, existing annotations stand.
+
+  CORRECTION (revision 1, after review): the first round's claim that the remaining `captured: false` rows have
+  "Mathlib-only needs, i.e. convention, nothing to declare" was wrong on both counts. (a) `termIso_d_seam`'s trace
+  contains our `Rep.ofMulActionDualIso` (CFT/Foundations/DualStandardComplex.lean), which seamcheck's `CFT.`-prefix
+  classifier counts as upstream. (b) Uncaptured rows are unminimised (PORT_STANDARD §3 `unknown`): 51/139 and 32/84 of
+  their traced constants are outside dashboard/convention.json. The three verdict files' evidence is corrected.
+  Revision work:
+  - `CFT.Cup.termIso_d_seam`: split with dashboard/tools/seamprobe.lean on a probe copy. Per-step NEEDS: `hcoseam`
+    change → Mathlib's curry in Rep (Rep.ihom, Rep.tensorHomEquiv, MonoidalClosed.curry, TensorProduct.curry, ...);
+    `hφ` change → MonoidAlgebra.basis/coeffLinearEquiv; `hac` change → Rep.standardComplex.ε,
+    classifyingSpaceUniversalCover, Action.ofMulAction; `hcoseam` closing rfl NOT-CAPTURED, Mathlib-only recorded set;
+    final transport change exhausts the probe (2M heartbeats). `Rep.ofMulActionDualIso` is not load-bearing: the final
+    transport now `change`s to `(dualStandardComplex_xIso k H 0).hom.hom …` (tagged) and rewrites with its rfl API lemma
+    `dualStandardComplex_xIso_hom`, closing with `Rep.inv_hom_apply` (seamprobe OK-IMPLICIT); the theorem elaborates
+    with `attribute [local irreducible] Rep.ofMulActionDualIso in` (old and new proof). Its residual appearance in the
+    whole-term trace (152 constants, still `captured: false`) is projection reduction in the checker's default re-check.
+    Verdict dashboard/definitions/Rep.ofMulActionDualIso.json (`api-lemma`). The theorem remains a failing row with
+    Mathlib-only measured needs, so it is now declared (core marker) and annotated `cause: upstream` in
+    dashboard/annotations.json with the probe-measured Mathlib declarations.
+  - `CFT.Foundations.completeSeamTensor_hom_tmul`: inspected; its closing rfl is NOT-CAPTURED by seamprobe with a
+    Mathlib-only recorded set (TensorProduct.liftAux, Representation.TensorProduct.lid, AddCon quotient machinery,
+    Rep.standardComplex.ε): an uncaptured, upstream-looking row, left hidden (not convention).
+  - Child task port-slab-02-fix-3-1 (tooling): classify `ours` by declaring module; lists the 30-odd non-`CFT.`-named
+    definitions in CFT modules (Rep.ofMulActionDualIso, Rep.kLinearDualFunctor, Rep.freeDualIso, HomologicalComplex.reshape,
+    ChainComplex.ConnectData.*, ...) and four existing `upstream` annotations that name `HomologicalComplex.reshape`.
 
   Lessons:
   - Next time, when tagging a wrapper whose declared type is a *restated* object (`(dualStandardComplex k H).X 0`)
     but whose body lives at the unfolded object (`(ihom X₀).obj k`), expect the tag to clear the `CFT.*` needs
     but not the flag: `rw [thatDef]` then yields a goal that is ill-typed at `implicit`. Removing the flag needs
     the body to insert the `X`-iso (`dualStandardComplex_xIso`), which is a definition change, not a tag.
-  - Next time, when the parent's measured trace names a family of wrappers, re-run seamcheck on the defining
-    module too: the defining module's own `captured: false` rows (here `completeSeamTensor_hom_tmul`) are cleared
-    by the same tag at no extra cost (one ~2 min seamcheck call for both modules).
+  - Next time, never read `hidden_needs_ours = 0` as "no ours": seamcheck counts `ours` by the `CFT.` name prefix, so
+    our definitions under `namespace Rep`/`HomologicalComplex`/`ChainComplex.ConnectData` are invisible (until
+    port-slab-02-fix-3-1 lands). Resolve every trace constant's declaring module with a `run_cmd` over
+    `env.getModuleIdxFor?` (2 s, cf. .lake/tmp/Mods.lean pattern) before calling a row upstream.
+  - Next time, never call a `captured: false` row "convention": convention means L ⊆ dashboard/convention.json and an
+    uncaptured trace has no L. Split it with seamprobe (one `seam_change`/`seam_rfl` per step) to get per-step NEEDS.
+  - Next time, to prove a definition in an unminimised trace is not load-bearing, compile the theorem with
+    `attribute [local irreducible] D in` in a probe copy (one ~5 s `lake env lean`); if the seam probe itself times out on a
+    big `change`, that test is the cheap substitute.

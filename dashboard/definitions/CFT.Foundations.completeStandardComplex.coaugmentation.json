@@ -1,14 +1,15 @@
 {
  "definition": "CFT.Foundations.completeStandardComplex.coaugmentation",
  "verdict": "tagged",
+ "wrapper": "`completeCoseam k H` — the coaugmentation of the complete standard complex is literally the seam map, retyped at `(completeStandardComplex k H).X (-1)`",
  "tried": [
   {
-   "fix": "`attribute [implicit_reducible] CFT.Foundations.completeStandardComplex.coaugmentation` at its definition site (CFT/Foundations/CompleteStandardComplex.lean); it is an alias for `completeCoseam k H` (the `H`-norm), no content",
-   "outcome": "applied and kept",
-   "evidence": "Drops out of `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero`'s `needs`.  (Review round 3 correction: the round-2 record of this file claimed the sibling tag on `completeStandardComplex` removed `ResBarComparisonTranspose::barCmpLiftNeg_comm` from the ledger outright because its `needs` were then Mathlib-only.  That claim was read off a `needs` list truncated to 12 entries by the then-current `seamcheck.py` and was wrong: four CFT definitions sat past the cut.  That module is now port/cft's (task port-foundations-l03-1, which tagged the four) and the claim is not repeated here.)  full `lake build` green (3550 jobs, .lake/p15r3-build2.log); `bash scripts/port-gate.sh` -> hidden `ours` 0 over the 9 changed modules (.lake/port-seams.json).  The tag is a separate `attribute` command, so the declaration signature stays byte-identical to `port-source` (rule 5 `sigdiff` OK on the 9 changed files); the defining module is rule-1 and rule-5 clean (`python3 scripts/port_gate_check.py global-options|sigdiff port-source CFT/Foundations/CompleteStandardComplex.lean` -> OK)."
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.completeStandardComplex.coaugmentation` (CompleteStandardComplex.lean): transparent wrapper, the body is literally `completeCoseam k H`.  Mirrors the already-tagged sibling `completeStandardComplexRestricted.coaugmentation` (verdict file from port-cup-l01-1-1).",
+   "outcome": "WORKS: together with the `completeAugmentation` tag and the removal of a `barCmpLift` round trip in the proof, `CFT.Foundations.curry'_ε_comp_barCmpLiftNeg_zero` has an empty CFT residual (ours = [] in .lake/seams4.json).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams4.json CFT.Foundations.ResBarComparisonLift: ours=[] on curry'_ε_comp_barCmpLiftNeg_zero; full `lake build` green (.lake/worker-build.log)."
   }
  ],
- "reason": "transparent wrapper, tagged in this contribution (review round 3 of task port-foundations-p15-payload): it is an alias for `completeCoseam k H` (the `H`-norm), no content",
- "task": "port-foundations-p15-payload",
- "date": "2026-10-01"
+ "reason": "Transparent wrapper (PORT_STANDARD.md rule 3 / §5); tagged in its defining module, full build stays green.",
+ "task": "port-foundations-l04-1",
+ "date": "2026-09-30"
 }

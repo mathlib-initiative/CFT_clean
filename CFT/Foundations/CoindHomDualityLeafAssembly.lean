@@ -50,9 +50,10 @@ with definitional seams between the presentations of the same object (`(csHomCon
 `backward.isDefEq.respectTransparency` these seams make `rw`/`simp` fail even on syntactically
 present patterns (the target is not type-correct at `instances` transparency); the proof therefore
 runs with `backward.isDefEq.respectTransparency false` (as the residual theorem itself does) and
-crosses the two remaining seams with `erw`.  Hand-typed morphisms mentioning `Rep k ↥K` can pick a
-different `Monoid ↥K` instance path than the goal's; every cancellation is therefore done with `_`
-(unified from the goal) rather than with a retyped term.
+crosses the two remaining seams with `erw` (each checked: plain `rw` fails there).  Hand-typed
+morphisms mentioning `Rep k ↥K` can pick a different `Monoid ↥K` instance path than the goal's;
+every cancellation is therefore done with `_` (unified from the goal) rather than with a retyped
+term.
 
 This is the last step of `p15-degree-one-anchor-1-4-1-4-1` (see that task's notes S24–S26).
 -/
@@ -66,13 +67,12 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
 variable (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
--- The complete standard complexes and the Tate dualities need `Fintype` on `G` and on `↥K`
--- (in the statements below, not only in their proofs).  The source module got it from a
--- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard forbids
--- (rule 1); pin the same canonical instance term as named local instances (they are
--- `instance`s, hence reducible, so they introduce no transparency seam).
-noncomputable local instance instFintypeOfFiniteLeafAssembly {α : Type*} [Finite α] :
-    Fintype α := Fintype.ofFinite α
+-- The complete standard complexes and the coinduced/induced comparison need `Fintype`; as
+-- everywhere in this stack, the canonical `Fintype.ofFinite` instance is used (proof-irrelevance
+-- defeq).  PORT_STANDARD.md rule 1 forbids the source's file-level
+-- `attribute [local instance] Fintype.ofFinite`, so the one instance it supplied here
+-- (`Fintype G`) is declared directly, with the same value.
+noncomputable local instance : Fintype G := Fintype.ofFinite _
 
 omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **`g_{-(n+1)} = (barCmpLift K).f (Int.negSucc n)`, retyped as an `op`-morphism** from the
@@ -98,24 +98,33 @@ lemma crossConnectCochainMap_f_negSucc (n : ℕ) :
     (crossConnectCochainMap A K).f (Int.negSucc n)
       = (resCoindYonedaIso (Rep.res K.subtype A)).inv.app
           (op ((completeStandardComplex k G).X (Int.negSucc n)))
-        ≫ ((linearYoneda k (Rep k ↥K)).obj (Rep.res K.subtype A)).map (barCmpLiftNegOp K n) := by
-  simp only [crossConnectCochainMap, HomologicalComplex.comp_f, csHomComplexIso,
-    HomologicalComplex.Hom.isoOfComponents_hom_f, HomologicalComplex.Hom.isoOfComponents_inv_f,
-    Iso.refl_hom, Iso.refl_inv]
+        ≫ ((linearYoneda k (Rep k ↥K)).obj (Rep.res K.subtype A)).map (barCmpLiftNegOp K n) :=
   rfl
 
--- Length (PORT_STANDARD.md §3 rule 7, ~67 lines): necessary — the leaf crosses four
--- presentations (Tate dual Hom, free tensor-Hom duality, ind/tensor chains, coind Yoneda) and
--- each crossing is one rewrite; the reusable content was already extracted into
--- `FreeTensorHomDualityNaturality`, `DualHomChainsFreeDuality`, `CoindHomTensorIndDuality` and
--- `ResBarComparisonTranspose` (this file is the assembly of those four lemmas).  Strategy is not
--- circular: every lemma used is proved upstream of this module, and the consumer
--- (`CompleteStandardHomIntertwiner`) is downstream.
-set_option maxHeartbeats 800000 in
--- `maxHeartbeats 800000`: the leaf composes ~15 closed-form factors across the definitional seams
--- described in the module docstring (each `erw`/`rfl` seam crossing is a genuine defeq cost, not a
--- loop); the `backward.*` options match the residual theorem that consumes it.
-set_option backward.defeqAttrib.useBackward true in
+-- PORT: the source's `set_option maxHeartbeats 800000 in` and
+-- `set_option backward.defeqAttrib.useBackward true in` are both dropped — the proof elaborates
+-- within the default heartbeat budget without them (verified by rebuilding this module).  The
+-- remaining `backward.isDefEq.respectTransparency false` IS load-bearing: without it the very
+-- first `rw [resBarToBarComponent]` fails ("Did not find an occurrence of the pattern"), because
+-- the composite is typed through `(mapProjectiveResolution (barResolution k G)).complex.X n`,
+-- only defeq to `res (free k G (Fin n → G))`.  Annotated as
+-- `CFT.Foundations.CoindHomDualityLeafAssembly::
+--   backward.isDefEq.respectTransparency=false::coindHomDualityLeaf`.
+--
+-- Long proof (46 lines), the three questions.  (a) Is the length necessary?  Yes: the identity is
+-- an equality of two ~15-factor closed-form composites and the proof is one linear pass — open
+-- the closed forms (1), cancel the shared outer factors (2), replace the eight-factor ind/tensor
+-- chain by the packaged coind Hom-duality component (3), move that component along naturality and
+-- cancel the bar/standard conjugation (4).  There is no repetition to compress.  (b) A general
+-- lemma to extract, or a construction to fix?  Every reusable step is already a named lemma of an
+-- earlier module (`dualHomChainsXIso_hom_eq_freeTensorHomDuality`,
+-- `freeTensorHomDuality_naturality`, `kLinearDualFunctor_map_freeDualTranspose`,
+-- `coindHomDuality_eq_tensorIndTransport`); what is
+-- left here is the assembly itself, which is the leaf's content.  The one piece that was extracted
+-- during the port is the bridge read-off `crossConnectCochainMap_f_negSucc` above, now a plain
+-- `rfl` API lemma.  (c) Suboptimal or circular strategy?  Not circular (all four inputs are proved
+-- upstream of this module, none from this leaf); the strategy is the cheapest available — the
+-- alternative, rewriting on the packaged `crossConnectMap`, would re-derive `crossConnectFK`.
 set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
 /-- **The degree-`n` coind Hom-duality leaf.**  The negative-degree component of the coind
@@ -147,8 +156,9 @@ theorem coindHomDualityLeaf (n : ℕ) :
           (Rep.res K.subtype A).indCoindIso.inv.hom.toLinearMap) :=
     ModuleCat.hom_ext (groupHomology.chainsMap_id_f_hom_eq_mapRange n _)
   rw [resBarToBarComponent]
-  -- `erw`: the composite inside `resBarToBarComponent` is typed through `P.complex.X n`
-  erw [Functor.map_comp ((coinvariantsTensor k ↥K).obj (Rep.res K.subtype A))]
+  -- PORT: the source used `erw` here; plain `rw` succeeds under the scoped
+  -- `backward.isDefEq.respectTransparency false`.
+  rw [Functor.map_comp ((coinvariantsTensor k ↥K).obj (Rep.res K.subtype A))]
   rw [hcm, dualHomChainsXIso_hom_eq_freeTensorHomDuality,
     dualHomChainsXIso_hom_eq_freeTensorHomDuality]
   -- (2) cancel the shared trailing `coinvariantsTensorFreeLEquiv`, move the `K`-side duality to
@@ -163,7 +173,9 @@ theorem coindHomDualityLeaf (n : ℕ) :
   simp only [resBarDualComparison, op_comp, Functor.map_comp, Category.assoc]
   -- (3) the eight-factor ind/tensor chain on `free_G (Fin n → G)` is the coind Hom-duality
   -- component there (`coindHomDuality_eq_tensorIndTransport`); `erw` crosses the
-  -- `(barResolution k G).complex.X n` / `free k G (Fin n → G)` seam.
+  -- `(barResolution k G).complex.X n` / `free k G (Fin n → G)` seam.  `rw` fails here
+  -- ("Did not find an occurrence of the pattern"): the two spellings of that object are only
+  -- defeq, so `erw` is kept.
   have h3 := coindHomDuality_eq_tensorIndTransport K (Rep.res K.subtype A) (Fin n → G)
   rw [tensorIndTransport] at h3
   erw [← reassoc_of% h3]
@@ -181,6 +193,9 @@ theorem coindHomDualityLeaf (n : ℕ) :
       CategoryTheory.Functor.map_id]
   slice_rhs 2 3 =>
     rw [← Functor.map_comp, ← op_comp, hid, op_id]
+    -- `rw` fails on this `Functor.map_id` (the identity produced by `op_id` sits at the
+    -- `res (…)^∨` spelling of the object, not the `(res …)^∨` one the lemma instantiates to);
+    -- `erw` is kept.
     erw [CategoryTheory.Functor.map_id]
   simp only [Category.assoc]
   -- both sides are now `rcy.app _ ≫ Hom(g_{-(n+1)}, C) ≫ Hom((isoStandardComplex⁻¹)^∨, C)` up to
@@ -189,9 +204,3 @@ theorem coindHomDualityLeaf (n : ℕ) :
   rfl
 
 end CFT.Foundations
-
--- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
--- tags for the transparent wrapper definitions above (functor/iso composites, `ConnectData`
--- and structure literals).  They are written as a separate `attribute` command so that the
--- declaration signatures stay byte-identical to `port-source` (rule 5, `sigdiff`).
-attribute [implicit_reducible] CFT.Foundations.barCmpLiftNegOp

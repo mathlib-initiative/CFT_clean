@@ -1,14 +1,15 @@
 {
  "definition": "CFT.Foundations.dualStandardComplexHomComplex",
- "verdict": "deferred",
+ "verdict": "tagged",
  "tried": [
   {
-   "fix": "`attribute [implicit_reducible] CFT.Foundations.dualStandardComplexHomComplex` at its definition site (CFT/Foundations/CompleteResolutionTateBridge.lean); it is a functor composite: `(((linearYoneda k (Rep k H)).obj B).rightOp.mapHomologicalComplex (up ℕ)).obj (dualStandardComplex k H) |>.unop`",
-   "outcome": "cannot land in this contribution: the moment CFT/Foundations/CompleteResolutionTateBridge.lean joins the gate's changed-file set it trips a pre-existing condition (see `evidence`).  Deferred to task port-foundations-p15-seamtags, which owns that module's rule-1/rule-5 repair plus the tag.",
-   "evidence": "`python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/CompleteResolutionTateBridge.lean` -> `PORT GATE FAIL: 12 statement(s) differ from their specification (rule 5)` (pre-existing `[DecidableEq H]` binder drift of `dualHomChainsXIso_*`/`tateComplexStandardXIso_comm_*` from CFT_clean's Route-P refactor, not something this payload port may change)."
+   "fix": "`@[implicit_reducible]` at the definition (transparent wrapper: (((linearYoneda k (Rep k H)).obj B).rightOp.mapHomologicalComplex (up ℕ)).obj (dualStandardComplex k H)).unop — a functor composite)",
+   "outcome": "WORKS: pre-existing declared seams dualStandardComplexHomComplex_d_apply / dualHomChainsXIso_symm_comm in the same module; the whole tree stays green.",
+   "evidence": "full `lake build` green after the tag sweep: `.lake/worker-build.log` → `Build completed successfully (3532 jobs)`; seamcheck (dashboard/tools/seamcheck.py) on CFT.ProfiniteCohomology.TateNegOneShapiroReadOff: hidden `ours` seams 6 → 1 after the first tag round (.lake/seams.json vs .lake/seams2.json); port-gate seamcheck over the 9 changed modules: 78 theorems, hidden ours 2 (.lake/port-seams.json)"
   }
  ],
- "reason": "deferred, not difficult: the removal is a one-line `implicit_reducible` tag on a transparent wrapper, but its defining module is blocked for this contribution by a pre-existing gate condition reproduced read-only in `tried.evidence`; the tag lands with task port-foundations-p15-seamtags.",
- "task": "port-foundations-p15-seamtags",
- "date": "2026-10-01"
+ "reason": "Transparent wrapper, tagged in its defining module (PORT_STANDARD §0/rule 3: tag wrappers in their defining module even when it already exists here). The tag is verified on the full tree and removes the seam at the definition instead of declaring it at the consumers.",
+ "wrapper": "(((linearYoneda k (Rep k H)).obj B).rightOp.mapHomologicalComplex (up ℕ)).obj (dualStandardComplex k H)).unop — a functor composite",
+ "task": "port-profinitecohomology-l02-5",
+ "date": "2026-09-30"
 }

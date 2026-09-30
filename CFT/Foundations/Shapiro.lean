@@ -61,7 +61,13 @@ the blueprint isomorphism for the induced module `indH H A = coind H.subtype A`;
 the `res`/`cor` correspondences are an added construction over it.
 -/
 
-attribute [local instance] Fintype.ofFinite
+-- `Fintype` out of `[Finite]`: the source carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
+-- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
+-- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
+-- the neighbouring modules (the idiom of `CFT/ProfiniteCohomology/TateShapiroNegDeltaRHS.lean`).
+private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 open CategoryTheory Rep
 
@@ -402,6 +408,13 @@ wrapper, not a new construction. -/
 noncomputable def tateSh (H : Subgroup G) [Finite ↥H] (B : Rep k H) (n : ℤ) :
     tateCohomology (indH H B) n ≅ tateCohomology B n :=
   tateCohomologyCoindIso B n
+
+-- `tateSh` is a transparent wrapper (its body is literally `tateCohomologyCoindIso B n`), so the
+-- tag removes the seams its consumers would otherwise carry (PORT_STANDARD §2/§5; task
+-- port-profinitecohomology-l01-7-1); written as an `attribute` line rather than
+-- `@[implicit_reducible]` on the `def` so that the signature text compared by
+-- `scripts/port_gate_check.py sigdiff` is untouched.
+attribute [implicit_reducible] tateSh
 
 /-- **Naturality of the Tate-Shapiro isomorphism** in the coefficient `H`-module
 `B` (`foundations:shapiro`, Prop. 1.13).  For a morphism `f : B ⟶ C` of
@@ -838,7 +851,12 @@ section CorCorrespondence
 -- carry non-defeq (data) Fintype terms (so `Finset.sum_congr rfl` fails). A priority-10000
 -- section-scoped `ofFinite` makes every coset Fintype synthesize the single canonical term.
 section
-attribute [local instance 10000] Fintype.ofFinite
+-- Section-scoped, priority-10000 `Fintype` out of `[Finite]` (see the comment above): a named
+-- `local instance` rather than `attribute [local instance 10000] Fintype.ofFinite`, which the
+-- port standard (rule 1) forbids.
+private noncomputable local instance (priority := 10000) instFintypeOfFiniteHiPrio
+    (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 /-- **Chain-level corestriction equals the counit** (`foundations:tate-cor-res`,
 Prop. 1.20; `foundations:shapiro`, Prop. 1.13). The coset-sum trace map

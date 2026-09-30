@@ -156,6 +156,28 @@ notes: |
   7b2f81bd5), so there is no merge race either. If the gate is killed again, the cause is a cold
   `lake build` / machine contention consuming the harness budget before seamcheck, not this branch;
   re-running the gate in the same worktree (build cache warm) takes about a minute.
+  2026-09-30, added by port-profinitecohomology-contcochain-api-2 (the `needs[:12]` re-audit of the
+  59 modules the port has landed; result: `hidden_needs_ours = 0` everywhere, artefact
+  `dashboard/seams-port-audit.json`). One declared seam of that audit belongs to this task's
+  construction family and is the only `ours` row left without a ledger verdict:
+
+    * `CFT.Cup.DiagonalDifferential::change::termIso_d_seam` (declared through its `change` steps,
+      so rule 2 never saw it; rule 3 *would* fail the module if it were edited, because the
+      annotation is missing from `dashboard/annotations.json`). Its full load-bearing `CFT.*` set is
+      `completeStandardComplexConnectData`, `completeStandardComplex`, `completeSeamTensor`,
+      `completeCoseam`, `completeSeam`, `completeAugmentation`, `dualStandardComplex_xIso` — i.e.
+      the whole `completeStandardComplex` gluing family, of which only `completeStandardComplex`
+      has a verdict (`difficult`, blocked on this task).
+
+  So when this task lands the `@[implicit_reducible]` tag, please also:
+    1. re-run `python3 dashboard/tools/seamcheck.py --repo . --out .lake/s.json CFT.Cup.DiagonalDifferential`
+       and see which of the six siblings remain load-bearing (the ConnectData fields are transparent
+       wrappers of the same shape, so tagging `completeStandardComplexConnectData`, `completeSeam`,
+       `completeCoseam`, `completeSeamTensor`, `completeAugmentation` is the expected fix);
+    2. write one `dashboard/definitions/<name>.json` verdict per definition that stays load-bearing;
+    3. either drop the seam (preferred) or add the missing
+       `CFT.Cup.DiagonalDifferential::change::termIso_d_seam` annotation.
+  Do not file a separate task for these: they collide with this one on the same verdict files.
 
   Update 2026-09-30 (task port-foundations-l03-1): `completeStandardComplexRestricted`,
   `completeStandardResolution` and `completeStandardResolutionRestricted` are now tagged

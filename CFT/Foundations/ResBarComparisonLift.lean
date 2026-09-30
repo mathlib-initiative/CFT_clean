@@ -72,7 +72,6 @@ theorem kLinearDualFunctor_map_eq_pre_app {X Y : Rep k G} (u : X ⟶ Y) :
 
 variable [Finite G] [DecidableEq G] (K : Subgroup G) [DecidableEq ↥K]
 
-
 omit [DecidableEq G] [DecidableEq ↥K] in
 /-- **The coaugmentation square of `g` in dual-functor form:**
 `curry' ε_K ≫ g₋₁ = curry' (res ε_G)` where `g₋₁ = barCmpLiftNeg K 0` and
@@ -83,21 +82,40 @@ theorem curry'_ε_comp_barCmpLiftNeg_zero :
       = curry' ((Rep.resFunctor K.subtype).map (Rep.standardComplex.ε k G)) := by
   have h := barCmpNegOne_coaug_square (k := k) K
   rw [Category.id_comp] at h
-  change (completeStandardResolution k ↥K).coaugmentation ≫ (barCmpLift (k := k) K).f (-1)
-    = (Rep.resFunctor K.subtype).map (completeStandardComplex.coaugmentation k G) at h
-  rw [barCmpLift_f_negOne] at h
+  -- PORT: the source retyped `h` to `… ≫ (barCmpLift K).f (-1)` and immediately rewrote it back
+  -- with `barCmpLift_f_negOne`; that round trip made the kernel unfold `barCmpLift` through its
+  -- private recursive family (`barCmpFamily`/`barCmpDown`) for nothing.  Dropped.
   change completeCoseam k ↥K ≫ barCmpNegOne K
     = (Rep.resFunctor K.subtype).map (completeCoseam k G) at h
   rw [completeCoseam_eq_curry', completeCoseam_eq_curry', res_curry'] at h
+  -- PORT: the source closed with `exact h`, which made the kernel identify `barCmpLiftNeg K 0`
+  -- with `barCmpNegOne K` by unfolding `barCmpLift` through its private recursive family
+  -- (`barCmpFamily`/`barCmpDown`) — a genuine `ours` seam on three definitions.  Going through
+  -- the `rfl`-API lemma `barCmpLift_f_negOne` instead removes it: the `change` only has to see
+  -- through the `@[implicit_reducible]` retyping `barCmpLiftNeg` and the `ℤ`-numeral
+  -- `-1 = Int.negSucc 0`.
+  change curry' (Rep.standardComplex.ε k ↥K) ≫ (barCmpLift (k := k) K).f (-1)
+      = curry' ((Rep.resFunctor K.subtype).map (Rep.standardComplex.ε k G))
+  rw [barCmpLift_f_negOne]
   exact h
 
+-- `ℓ₀ ≫ (isoStandardComplex k K).hom.f 0 ≫ ε_K = res ((isoStandardComplex k G).hom.f 0 ≫ ε_G)`.
+-- Proved by injectivity of the unit-transpose `curry'`: dualizing turns the identity into the
+-- coaugmentation square `curry'_ε_comp_barCmpLiftNeg_zero` after the
+-- `isoStandardComplex`/`resFreeIso` conjugation isos cancel.
+--
+-- The scoped `backward.isDefEq.respectTransparency false` is load-bearing: without it
+-- `rw [kLinearDualFunctor_map_resBarToBarComponent]` fails ("Did not find an occurrence of the
+-- pattern"), because `resBarToBarComponent K 0` is typed through
+-- `(mapProjectiveResolution (barResolution k G)).complex.X 0`, only defeq to the
+-- `Rep.free k ↥K` spelling the lemma is stated at.  Annotated as
+-- `CFT.Foundations.ResBarComparisonLift::
+--   backward.isDefEq.respectTransparency=false::resBarToBarComponent_zero_comp_ε`.
+-- (The prose above was moved out of the docstring so that the marker sits inside the three-line
+-- window `dashboard/tools/seamcheck.py` scans above a declaration.)
 set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
-/-- **Degree-`0` augmentation compatibility of the transposed comparison:**
-`ℓ₀ ≫ (isoStandardComplex k K).hom.f 0 ≫ ε_K = res ((isoStandardComplex k G).hom.f 0 ≫ ε_G)`.
-Proved by injectivity of the unit-transpose `curry'`: dualizing turns the identity into the
-coaugmentation square `curry'_completeAugmentation_comp_barCmpLiftNeg_zero` after the
-`isoStandardComplex`/`resFreeIso` conjugation isos cancel. -/
+/-- **Degree-`0` augmentation compatibility of the transposed comparison.** -/
 theorem resBarToBarComponent_zero_comp_ε :
     resBarToBarComponent K 0
         ≫ (Rep.barComplex.isoStandardComplex k ↥K).hom.f 0 ≫ Rep.standardComplex.ε k ↥K

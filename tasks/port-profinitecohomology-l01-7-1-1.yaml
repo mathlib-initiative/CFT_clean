@@ -1,0 +1,59 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-7-1-1
+title: "Tag shPhi / shRes / linYonedaMap / shEval1 @[implicit_reducible] and clear the ShapiroGlue + ShapiroUnitBridge fallout"
+status: open
+priority: default
+depends_on: []
+summary: >
+  Remove the two declared `ours` seams of CFT/Foundations/Shapiro.lean
+  (`sh_zero`, `shPhi_naturality`) by tagging the four wrappers they must unfold at their
+  definitions, and clear the port-gate fallout in the two Foundations modules that the tags
+  pull into the gate's changed-file set (CFT/Foundations/ShapiroGlue.lean,
+  CFT/Foundations/ShapiroUnitBridge.lean).
+description: |
+  ## Why
+  After `port-profinitecohomology-l01-7-1`, `CFT/Foundations/Shapiro.lean` still carries two
+  declared `ours` seams (annotated in `dashboard/annotations.json` as
+  `CFT.Foundations.Shapiro::erw::sh_zero` and `::shPhi_naturality`). Their `needs` are
+
+    * `CFT.Foundations.shEval1` — `CFT/Foundations/Shapiro.lean:1243`;
+    * `CFT.Foundations.shPhi` — `CFT/Foundations/ShapiroUnitBridge.lean:47`
+      (`Iso.trans` of `inhomogeneousCochainsIso` and
+      `linearYonedaObjResProjectiveResolutionIso`);
+    * `CFT.Foundations.shRes` — `CFT/Foundations/ShapiroGlue.lean:126`
+      (`(resFunctor H.subtype).mapProjectiveResolution (barResolution …)`);
+    * `CFT.Foundations.linYonedaMap` — `CFT/Foundations/ShapiroGlue.lean:96`.
+
+  ## What is already verified (task port-profinitecohomology-l01-7-1)
+  Tagging all four `@[implicit_reducible]` (as `attribute [implicit_reducible] <name>` lines
+  right after each definition, so that `scripts/port_gate_check.py sigdiff` sees an unchanged
+  signature) keeps `lake build CFT.Foundations.Shapiro` green and makes **both** seams
+  disappear: seamcheck of `CFT.Foundations.Shapiro` then reports 26 ok / 13 fail with the
+  `ours` failures being exactly the six hidden ones already in
+  `dashboard/seam-baseline.json` — no new hidden seam. See the `deferred` verdicts in
+  `dashboard/definitions/CFT.Foundations.{shEval1,shPhi,shRes,linYonedaMap}.json`.
+
+  ## Why it was not done there
+  `CFT/Foundations/ShapiroGlue.lean` carries 18 `set_option backward.isDefEq.respectTransparency
+  false in` markers and 4 `erw`s, `CFT/Foundations/ShapiroUnitBridge.lean` 2 markers. Editing
+  them pulls both modules into the port gate's changed-file set, where every *declared* `ours`
+  seam needs a `dashboard/annotations.json` entry plus a complete per-definition verdict
+  (the gate's baseline exemption covers hidden seams only). That is a Foundations-scoped
+  cleanup, not a tagging task.
+
+  ## Procedure
+  1. Add the four `attribute [implicit_reducible] …` lines after their definitions.
+  2. Full `lake build` (Shapiro's downstream closure) — must stay green.
+  3. Delete the two annotations `CFT.Foundations.Shapiro::erw::sh_zero` and
+     `::shPhi_naturality` once seamcheck no longer finds the seams (rule 6), and rewrite the four
+     definition records to verdict `tagged`.
+  4. `bash scripts/port-gate.sh`: ShapiroGlue.lean and ShapiroUnitBridge.lean are now changed
+     files, so their own declared seams must be annotated (with verdicts for the definitions they
+     need) or removed, their `erw`s re-tested against `rw`, and rule 1 checked — that is the bulk
+     of the work. Note the gate's rule-1 regex rejects any line starting with
+     `attribute [local instance`, including the per-declaration `… in` form: use a named
+     `private noncomputable local instance` declaration instead (the idiom now in
+     `CFT/Foundations/{Shapiro,Tate}.lean`).
+notes: |
+  Filed 2026-09-30 by the worker of `port-profinitecohomology-l01-7-1`, which verified the fix
+  and left the two seams declared + annotated meanwhile.

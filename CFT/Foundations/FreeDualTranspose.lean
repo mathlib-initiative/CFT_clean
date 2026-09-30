@@ -88,6 +88,10 @@ For `h : (free k G γ)^∨ ⟶ (free k G β)^∨`, the unique `G`-map
 
 i.e. `X → X^∨ → X^∨∨ → Y^∨∨ → Y^∨ → Y`; on the standard basis
 `e_{(i,g)} ↦ ∑_{(j,g')} h(e_{(j,g')}^*)(e_{(i,g)}) • e_{(j,g')}`. -/
+-- Transparent wrapper: a composite of known morphisms (`(freeDualIso _).hom/.inv` and
+-- `(kLinearDualFunctor k G).map _.op`), no data of its own; tagged so that the `rfl`-shaped
+-- API lemmas below and `freeDualTranspose_comp` need no defeq marker.
+@[implicit_reducible]
 noncomputable def freeDualTranspose
     (h : (kLinearDualFunctor k G).obj (Opposite.op (Rep.free k G γ)) ⟶
       (kLinearDualFunctor k G).obj (Opposite.op (Rep.free k G β))) :
@@ -255,9 +259,3 @@ theorem res_kLinearDualFunctor_map (K : Subgroup G) {X Y : Rep k G} (f : X ⟶ Y
       = (kLinearDualFunctor k ↥K).map ((Rep.resFunctor K.subtype).map f).op := rfl
 
 end Rep
-
--- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
--- tag(s) for the transparent wrapper definition(s) named below.  Written as separate
--- `attribute` commands so the declaration signatures stay byte-identical to `port-source`
--- (rule 5, `sigdiff`).  Why each is a wrapper: see dashboard/definitions/<name>.json.
-attribute [implicit_reducible] CFT.Foundations.freeDualTranspose

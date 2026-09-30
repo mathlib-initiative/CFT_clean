@@ -75,6 +75,10 @@ variable (k : Type u) [CommRing k] (H : Type u) [Group H] [Fintype H]
 term `X₀` (as witnessed by `Rep.standardComplex.xIso 0 = Iso.refl`).
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, the
+-- augmentation is literally `Rep.standardComplex.ε k H`.  Tagged by task port-foundations-l04-1
+-- (verdict: dashboard/definitions/CFT.Foundations.completeAugmentation.json).
+@[implicit_reducible]
 noncomputable def completeAugmentation :
     (Rep.standardComplex k H).X 0 ⟶ Rep.trivial k H k :=
   Rep.standardComplex.ε k H
@@ -221,9 +225,3 @@ noncomputable def completeStandardComplexConnectData :
   d₀_comp := completeSeam_comp_dual_d k H
 
 end CFT.Foundations
-
--- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
--- tag(s) for the transparent wrapper definition(s) named below.  Written as separate
--- `attribute` commands so the declaration signatures stay byte-identical to `port-source`
--- (rule 5, `sigdiff`).  Why each is a wrapper: see dashboard/definitions/<name>.json.
-attribute [implicit_reducible] CFT.Foundations.completeAugmentation

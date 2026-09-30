@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.hbarPreimageHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl lemma `hbarPreimageHom_apply_coe` (RelativeTNCohTrivialLayer.lean); `hbarPreimageHom_surjective` / `hbarPreimageHom_ker` rewrite with it instead of `ext; exact` / `congrArg Subtype.val` / `change`",
+   "outcome": "works: both theorems left the `ours` bucket (residual `Function.Surjective` only)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules> -> hbarPreimageHom_ker passes; hbarPreimageHom_surjective needs ['Function.Surjective']"
+  }
+ ],
+ "reason": "a `MonoidHom` structure with a subtype-valued `toFun`, not a wrapper; the coercion lemma is its API",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

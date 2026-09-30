@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroTransition",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl lemma `tateZeroTransition_mk` in its defining module UniversalNormLimits.lean; `profiniteLayerTateZeroIso_naturality` rewrites with it (rw, not simp: a simp-unfold of the def goes through dsimp and is still a seam)",
+   "outcome": "works: definition absent from every needs set of the slab",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules> -> no theorem needs CFT.ClassFormations.tateZeroTransition"
+  }
+ ],
+ "reason": "`Submodule.mapQ _ _ LinearMap.id _`: tagging would expose Mathlib's `mapQ` instead; the `_mk` lemma is the API",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

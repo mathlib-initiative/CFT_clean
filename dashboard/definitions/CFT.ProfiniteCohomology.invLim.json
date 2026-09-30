@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.invLim",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing `mem_invLim_iff` (+ `qm_mk`) instead of applying the membership proof as a function and closing by `rfl`; the step now lives in the extracted `exists_mk_eq_of_mem_invLim` (TateZeroInvariantsSurjection.lean)",
+   "outcome": "works: `invLim` absent from every needs set of the module",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules> -> exists_mk_eq_of_mem_invLim needs ['Directed','Set.Subset','Set.Nonempty','Function.Surjective']"
+  }
+ ],
+ "reason": "an `AddSubgroup` given by a carrier predicate, not a wrapper; `mem_invLim_iff` is the API",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

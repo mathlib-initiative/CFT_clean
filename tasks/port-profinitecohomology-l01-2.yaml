@@ -1,21 +1,15 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-2
-title: "Port 6 ProfiniteCohomology module(s), import level 1, slab 1: ContinuousCohomologyBasic, ContinuousCohomologyTransport, ContinuousInfResDiagram, DiscreteContinuousComparison, DiscreteContinuousMap, DiscreteHomolo"
-status: open
+title: "Port 3 ProfiniteCohomology module(s), import level 1, slab 1: ContinuousCohomologyBasic, ContinuousCohomologyTransport, ContinuousInfResDiagram, DiscreteContinuousComparison, DiscreteContinuousMap, DiscreteHomolo"
+status: complete
 priority: high
-depends_on:
-  - port-profinitecohomology-l01-2-1
-  - port-profinitecohomology-l01-2-2
-  - port-ruling-contcohom-toprep
-summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
+depends_on: [port-profinitecohomology-l01-2-2]
+summary: "Port 3 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 1; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 1 · chunk `port-profinitecohomology-l01-2` · import level 1 (all imports are already in this repository or in chunks this task depends on).
 
   ## Modules (copy from the source ref, then make them meet the standard)
-    - `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean` (214 lines)
-    - `CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean` (634 lines)
     - `CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean` (750 lines)
-    - `CFT/ProfiniteCohomology/DiscreteContinuousComparison.lean` (597 lines)
     - `CFT/ProfiniteCohomology/DiscreteContinuousMap.lean` (70 lines)
     - `CFT/ProfiniteCohomology/DiscreteHomology.lean` (99 lines)
 
@@ -61,6 +55,7 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-09-30 06:35 (operator re-scope, so slab 1 can finalize): dropped from this chunk — `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean` (retired: it IS Mathlib #41144 (ContCohomology) — never ported); `CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean` (moved to port-profinitecohomology-l01-2-1 (continuous-cohomology subsystem, parked behind port-ruling-contcohom-toprep)); `CFT/ProfiniteCohomology/DiscreteContinuousComparison.lean` (moved to port-profinitecohomology-l01-2-1 (same)). The remaining modules are all on port/cft (8a66f6751 and follow-ups), l01-2-2 is complete, so this chunk is complete.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   2026-09-30 01:20 (operator): depends_on set to the two children the last session named as blockers, so this chunk is not

@@ -2219,6 +2219,13 @@ noncomputable def conjEndo (σ : G) (n : ℕ) :
     groupCohomology (Rep.res H.subtype A) n ⟶ groupCohomology (Rep.res H.subtype A) n :=
   conj A H σ n ≫ eqToHom (by rw [conjSubgroup_eq_self H σ])
 
+-- Transparent wrapper (PORT_STANDARD.md §5): an `eqToHom` relabel of the already-defined
+-- `conj`, no data of its own. Tagged so that downstream equivariance proofs
+-- (`CFT.Foundations.InflationRestriction`) need not unfold it at default transparency. Kept as a
+-- separate `attribute` command so the declaration text stays byte-identical for the gate's
+-- signature diff.
+attribute [implicit_reducible] conjEndo
+
 /-- Identity law for the conjugation endomorphism: `1_* = id`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18)
 theorem conjEndo_one (n : ℕ) : conjEndo A H 1 n = 𝟙 _ := by

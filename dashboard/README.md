@@ -40,6 +40,23 @@ files it joins in:
   the generator recounts alias users from the tree on every run (comments excluded), so the queue
   cannot go stale about numbers.
 
+## Seam measurements (`seam-baseline.json`, `remeasure/`)
+
+`seam-baseline.json` lists the hidden `ours` seams the 84 pre-existing modules already had on
+2026-09-29 (rule 2's inherited debt; **shrink-only**). It is not a complete census: the run was
+partial for 44 modules, and the `needs[:12]` truncation hid seams with large load-bearing sets.
+Since 2026-10-01 the gate does not depend on the list being complete — it also exempts any
+declaration whose source text is byte-identical to the merge base
+(`scripts/port_gate_check.py`'s `inherited_theorem`), which is inherited debt by construction.
+
+`remeasure/<Module>.json` records a full re-measurement of such a module together with the gate's
+verdict per theorem (`<Module>.seams.json` is the raw seamcheck output it was computed from), one
+file per module so parallel workers never touch the same file. The first entry,
+`CFT.ProfiniteCohomology.Deflation` (2026-09-30, 44 min, 160 Prop-typed declarations): 40 hidden
+`ours` seams where the baseline lists 6, 12 declared-but-unannotated ones — and **0 charged**,
+because all of them are unchanged since the merge base. That is the evidence for leaving the
+baseline alone rather than growing it.
+
 ## Regenerating
 
 ```

@@ -3654,20 +3654,15 @@
   "chunk": "port-profinitecohomology-l05-1",
   "slab": 4
  },
- "CFT.ProfiniteCohomology.ContinuousCohomologyBasic": {
-  "budget": 10,
-  "chunk": "port-profinitecohomology-l01-2",
-  "slab": 1
- },
  "CFT.ProfiniteCohomology.ContinuousCohomologyBiproductZero": {
   "budget": 6,
   "chunk": "port-profinitecohomology-l04-1",
   "slab": 3
  },
  "CFT.ProfiniteCohomology.ContinuousCohomologyTransport": {
-  "budget": 10,
-  "chunk": "port-profinitecohomology-l01-2",
-  "slab": 1
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l01-2-1",
+  "slab": 99
  },
  "CFT.ProfiniteCohomology.ContinuousCohomologyTransportFinite": {
   "budget": 6,
@@ -3955,9 +3950,9 @@
   "slab": 2
  },
  "CFT.ProfiniteCohomology.DiscreteContinuousComparison": {
-  "budget": 10,
-  "chunk": "port-profinitecohomology-l01-2",
-  "slab": 1
+  "budget": 4,
+  "chunk": "port-profinitecohomology-l01-2-1",
+  "slab": 99
  },
  "CFT.ProfiniteCohomology.DiscreteContinuousMap": {
   "budget": 10,

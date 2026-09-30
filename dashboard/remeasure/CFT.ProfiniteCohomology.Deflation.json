@@ -1,0 +1,479 @@
+{
+ "_comment": "Full re-measurement of the pre-existing module CFT.ProfiniteCohomology.Deflation and the gate's verdict on it, per theorem. Recorded because the 2026-09-29 seam baseline lists 6 hidden `ours` seams for this module and the real number is 40 (task port-profinitecohomology-contcochain-api-2-1-1). The other 34 are not charged to any PR: their source text is unchanged since the merge base, which `scripts/port_gate_check.py`'s `inherited_theorem` computes (PORT_STANDARD.md §6, 2026-10-01). So the baseline does NOT need to grow, and rule 2's shrink-only clause stands.",
+ "module": "CFT.ProfiniteCohomology.Deflation",
+ "date": "2026-09-30",
+ "task": "port-profinitecohomology-contcochain-api-2-1-1",
+ "measured_at_commit": "f3b375735b551cd950491bf4eb46247c68c6139e",
+ "source_identical_to_merge_base": true,
+ "merge_base": "d053c0973f23bfb8766991e80e7089538f831d98",
+ "command": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 5400 --out .lake/remeasure/defl-seams.json CFT.ProfiniteCohomology.Deflation",
+ "wall_clock_s": 2629,
+ "summary": {
+  "lines": 6830,
+  "checked": 160,
+  "ok": 71,
+  "fail": 89,
+  "fail_declared": 19,
+  "fail_hidden": 70,
+  "hb_timeout": 0,
+  "hidden_needs_ours": 40,
+  "hidden_needs_upstream_only": 30,
+  "not_captured": 3,
+  "timed_out": false
+ },
+ "gate_verdict_counts": {
+  "hidden_ours_charged": 0,
+  "hidden_ours_baselined": 6,
+  "hidden_ours_inherited_by_text": 34,
+  "declared_ours_inherited_by_text": 12,
+  "declared_ours_annotated_or_charged": 0,
+  "convention_or_upstream": 34,
+  "rfl_api": 0,
+  "not_captured": 3
+ },
+ "gate_verdict": {
+  "hidden_ours_charged": [],
+  "hidden_ours_baselined": [
+   {
+    "theorem": "deflation_comp_deflation",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.DeflationComp"
+    ]
+   },
+   {
+    "theorem": "deflation_thirdIso_naturality",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.ThirdIsoNat"
+    ]
+   },
+   {
+    "theorem": "deflation_thirdIso_naturality_neg",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.ThirdIsoNat"
+    ]
+   },
+   {
+    "theorem": "deflation_thirdIso_naturality_profinite",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.ThirdIsoNatProfinite"
+    ]
+   },
+   {
+    "theorem": "normToInvariants_layer_shift",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffLinearEquiv"
+    ]
+   },
+   {
+    "theorem": "range_normCoinvariantsToInvariants",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.normSubmodule",
+     "CFT.ProfiniteCohomology.tateNormToInvariants"
+    ]
+   }
+  ],
+  "hidden_ours_inherited_by_text": [
+   {
+    "theorem": "alphaNeg_chain_map",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.alphaNeg",
+     "CFT.ProfiniteCohomology.negDiff"
+    ]
+   },
+   {
+    "theorem": "coeffNormNormKer_augmentation_le",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.coeffNormNormKer"
+    ]
+   },
+   {
+    "theorem": "coeffNormNormKer_bot_coe",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.coeffNormNormKer"
+    ]
+   },
+   {
+    "theorem": "coeffNormNormKer_naturality",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.coeffMapNormKer",
+     "CFT.ProfiniteCohomology.coeffNormNormKer"
+    ]
+   },
+   {
+    "theorem": "coinflationHomology_bot_isIso",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.botLayerCoinvCoeffIso",
+     "CFT.ProfiniteCohomology.botLayerCoinvCoeffLinearEquiv"
+    ]
+   },
+   {
+    "theorem": "deflCochain_comm",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.alphaCompMor",
+     "CFT.ProfiniteCohomology.negDiff"
+    ]
+   },
+   {
+    "theorem": "deflCoeff_hom_apply",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.deflCoeff"
+    ]
+   },
+   {
+    "theorem": "deflationHomology_bot_layer_collapse",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.infTransCoeffLinearEquiv",
+     "CFT.Foundations.resSymmResHom",
+     "CFT.ProfiniteCohomology.botLayerSourceCoeffIso",
+     "CFT.ProfiniteCohomology.botLayerSourceCoeffLinearEquiv"
+    ]
+   },
+   {
+    "theorem": "deflationHomology_comp",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.infTransCoeffLinearEquiv"
+    ]
+   },
+   {
+    "theorem": "deflationHomology_comp_layer",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.resSymmResHom"
+    ]
+   },
+   {
+    "theorem": "deflationTateNegOne_kernelMap",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.coeffNormNormKer",
+     "CFT.ProfiniteCohomology.deflationTateNegOne"
+    ]
+   },
+   {
+    "theorem": "deflationTateNeg_naturality",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.coinflationHomology",
+     "CFT.ProfiniteCohomology.deflationHomology",
+     "CFT.ProfiniteCohomology.deflationTateNeg"
+    ]
+   },
+   {
+    "theorem": "deflation_bot_layer",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.BotLayerDeflation"
+    ]
+   },
+   {
+    "theorem": "deflation_bot_layer_neg",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.BotLayerDeflation",
+     "CFT.ProfiniteCohomology.botLayerSourceIso"
+    ]
+   },
+   {
+    "theorem": "deflation_bot_layer_zero",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.infTransCoeffLinearEquiv",
+     "CFT.ProfiniteCohomology.BotLayerDeflation",
+     "CFT.ProfiniteCohomology.botLayerSourceCoeffIso",
+     "CFT.ProfiniteCohomology.botLayerSourceCoeffLinearEquiv",
+     "CFT.ProfiniteCohomology.botLayerSourceIso",
+     "CFT.ProfiniteCohomology.compatibleInvariantsMap",
+     "CFT.ProfiniteCohomology.deflation",
+     "CFT.ProfiniteCohomology.deflationTransportIso",
+     "CFT.ProfiniteCohomology.invariantsInclToFixed"
+    ]
+   },
+   {
+    "theorem": "deflation_comp_deflation_neg",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.DeflationComp"
+    ]
+   },
+   {
+    "theorem": "deflation_comp_deflation_zero",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.infTransCoeffLinearEquiv",
+     "CFT.ProfiniteCohomology.DeflationComp",
+     "CFT.ProfiniteCohomology.compatibleInvariantsMap",
+     "CFT.ProfiniteCohomology.deflationTransportIso",
+     "CFT.ProfiniteCohomology.invariantsInclToFixed"
+    ]
+   },
+   {
+    "theorem": "deflation_naturality",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.DeflationNaturalitySquare"
+    ]
+   },
+   {
+    "theorem": "deflation_naturality_neg",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.DeflationNaturalitySquare",
+     "CFT.ProfiniteCohomology.deflation"
+    ]
+   },
+   {
+    "theorem": "deflation_thirdIso_naturality_profinite_neg",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.ThirdIsoNatProfinite"
+    ]
+   },
+   {
+    "theorem": "deflation_thirdIso_naturality_profinite_zero",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.infTransCoeffLinearEquiv",
+     "CFT.ProfiniteCohomology.ThirdIsoNatProfinite",
+     "CFT.ProfiniteCohomology.compatibleInvariantsMap",
+     "CFT.ProfiniteCohomology.invariantsInclToFixed"
+    ]
+   },
+   {
+    "theorem": "deflation_thirdIso_naturality_zero",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.infTransCoeffLinearEquiv",
+     "CFT.ProfiniteCohomology.ThirdIsoNat",
+     "CFT.ProfiniteCohomology.compatibleInvariantsMap",
+     "CFT.ProfiniteCohomology.deflationTransportIso",
+     "CFT.ProfiniteCohomology.invariantsInclToFixed"
+    ]
+   },
+   {
+    "theorem": "h0CoeffNorm_apply_mk",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.h0CoeffNorm"
+    ]
+   },
+   {
+    "theorem": "invariantsInclToFixed_tateNorm",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.invariantsInclToFixed",
+     "CFT.ProfiniteCohomology.tateNormToInvariants"
+    ]
+   },
+   {
+    "theorem": "modifiedHomologyZeroToHomologyZero_comp_deflationHomology",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.coeffNormNormKer",
+     "CFT.ProfiniteCohomology.deflCoeff"
+    ]
+   },
+   {
+    "theorem": "modifiedHomologyZeroToHomologyZero_mk",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.modifiedHomologyZeroToHomologyZero"
+    ]
+   },
+   {
+    "theorem": "normAdjMor_naturality",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.normAdjMor"
+    ]
+   },
+   {
+    "theorem": "normCoinvariantsToInvariants_comp_invariantsInclToFixed",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.tateNormToInvariants"
+    ]
+   },
+   {
+    "theorem": "normEndo_apply",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.normEndo"
+    ]
+   },
+   {
+    "theorem": "normToInvariants_layer_mul",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffLinearEquiv"
+    ]
+   },
+   {
+    "theorem": "normToInvariants_layer_shift_profinite",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffLinearEquiv"
+    ]
+   },
+   {
+    "theorem": "tateSnakeComm₀₁",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.tateSnakeHomF₀",
+     "CFT.ProfiniteCohomology.tateSnakeOpcyclesF₁"
+    ]
+   },
+   {
+    "theorem": "tateδ_comp_deflation_neg",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.TateδDeflationSquare"
+    ]
+   },
+   {
+    "theorem": "truncHomComplex_d",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.truncHomComplex"
+    ]
+   }
+  ],
+  "declared_ours_inherited_by_text": [
+   {
+    "theorem": "coinflationHomology_comp",
+    "needs_ours": [
+     "CFT.Foundations.infCoinvCoeffIso",
+     "CFT.Foundations.infCoinvCoeffLinearEquiv",
+     "CFT.Foundations.infCoinvInverse",
+     "CFT.Foundations.infCoinvWLift"
+    ]
+   },
+   {
+    "theorem": "coinflationHomology_thirdIso_naturality",
+    "needs_ours": [
+     "CFT.Foundations.infCoinvCoeffIso",
+     "CFT.Foundations.infCoinvCoeffLinearEquiv",
+     "CFT.Foundations.infCoinvInverse",
+     "CFT.Foundations.infCoinvWLift",
+     "CFT.ProfiniteCohomology.coinflationHomology"
+    ]
+   },
+   {
+    "theorem": "deflationHomology_quotOfQuot_self_transport",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.infTransCoeffLinearEquiv",
+     "CFT.Foundations.resSymmResHom"
+    ]
+   },
+   {
+    "theorem": "deflationHomology_thirdIso_naturality",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.infTransCoeffLinearEquiv",
+     "CFT.Foundations.resSymmResHom"
+    ]
+   },
+   {
+    "theorem": "deflationHomology_thirdIso_naturality_profinite",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.infTransCoeffLinearEquiv",
+     "CFT.Foundations.resSymmResHom"
+    ]
+   },
+   {
+    "theorem": "deflationTateNegOne_conj",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.deflationTateNegOne"
+    ]
+   },
+   {
+    "theorem": "deflation_bot_layer_negOne",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.Foundations.infTransCoeffLinearEquiv",
+     "CFT.ProfiniteCohomology.BotLayerDeflation",
+     "CFT.ProfiniteCohomology.botLayerSourceCoeffIso",
+     "CFT.ProfiniteCohomology.botLayerSourceCoeffLinearEquiv",
+     "CFT.ProfiniteCohomology.botLayerSourceIso",
+     "CFT.ProfiniteCohomology.coeffNormNormKer",
+     "CFT.ProfiniteCohomology.compatibleNormKerMap",
+     "CFT.ProfiniteCohomology.deflationTransportIso"
+    ]
+   },
+   {
+    "theorem": "deflation_comp_deflation_negOne",
+    "needs_ours": [
+     "CFT.Foundations.infTransCoeffIso",
+     "CFT.ProfiniteCohomology.DeflationComp",
+     "CFT.ProfiniteCohomology.coeffNormNormKer",
+     "CFT.ProfiniteCohomology.compatibleNormKerMap",
+     "CFT.ProfiniteCohomology.deflationTateNegOne"
+    ]
+   },
+   {
+    "theorem": "deflation_naturality_negOne",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.DeflationNaturalitySquare",
+     "CFT.ProfiniteCohomology.deflationTateNegOne"
+    ]
+   },
+   {
+    "theorem": "deflation_naturality_zero",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.DeflationNaturalitySquare",
+     "CFT.ProfiniteCohomology.coeffInvariantsMap",
+     "CFT.ProfiniteCohomology.invariantsInclToFixed"
+    ]
+   },
+   {
+    "theorem": "tateSnake_seam_δ_transport",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.tateSnakeHom",
+     "CFT.ProfiniteCohomology.tateSnakeHomF₀"
+    ]
+   },
+   {
+    "theorem": "tateδ_comp_deflation_negTwo",
+    "needs_ours": [
+     "CFT.ProfiniteCohomology.TateδDeflationSquare"
+    ]
+   }
+  ],
+  "declared_ours_annotated_or_charged": [],
+  "convention_or_upstream": [
+   "alphaComp_mem_invariants",
+   "alphaNegD_comp_negD",
+   "alphaNegD_single",
+   "coeffNormNormKer_mapQ_naturality",
+   "coeffNorm_naturality",
+   "coinflationHomology_comp_δ",
+   "coinflationHomology_naturality_functor",
+   "cokernelπ_comp_tateZeroCokernelIso_hom",
+   "deflHomDeg_homNorm",
+   "deflationHomology_as_map",
+   "deflation_subgroup_congr",
+   "groupHomology_map_δ_naturality",
+   "groupHomology_δ_comp_deflationHomology",
+   "homologyπ_comp_tateHomologySeamTarget",
+   "invariants_mem_GU",
+   "invariants_mem_U",
+   "modifiedHomologyZeroIsoTateNegOne_inv_comp_modifiedHomologyZeroToHomologyZero",
+   "modifiedHomologyZeroToHomologyZero_mono",
+   "normEndo_comp_rho",
+   "normEndo_mem_invariants",
+   "normEndo_of_le",
+   "normShortComplexHomologyToHomologyZero_homologyπ",
+   "normToInvariants_coinvariantsKer_le",
+   "normToInvariants_mem_normKer",
+   "norm_fixedRep_normToInvariants",
+   "quotientToCoinvariantsFunctor_preservesZeroMorphisms",
+   "restrictedTateShortExact",
+   "tateCyclesSeamTarget_target_pres",
+   "tateZeroπ_comp_deflationTateZero",
+   "toCoinvariantsMkQ_naturality",
+   "toCycles_comp_tateCyclesSeamTarget",
+   "δ_comp_coeffNorm",
+   "δ_comp_coinflationHomology",
+   "δ_comp_deflationHomology"
+  ],
+  "rfl_api": [],
+  "not_captured": [
+   "deflation_thirdIso_naturality_negOne",
+   "deflation_thirdIso_naturality_profinite_negOne",
+   "tateHomologySeamTarget_comp_restrictionLEIso"
+  ]
+ },
+ "baseline_entry_2026_09_29": [
+  "deflation_comp_deflation",
+  "deflation_thirdIso_naturality",
+  "deflation_thirdIso_naturality_neg",
+  "deflation_thirdIso_naturality_profinite",
+  "normToInvariants_layer_shift",
+  "range_normCoinvariantsToInvariants"
+ ],
+ "baseline_entry_reproduces": true,
+ "conclusion": "0 seams charged: the gate PASSES on this module once it is actually measured. Two of the inherited hidden `ours` seams are named instances (coinflationHomology_bot_isIso, modifiedHomologyZeroToHomologyZero_mono), which `decl_block` did not recognise before this task, so they WOULD have been charged; that is fixed. The 40 hidden `ours` seams remain dashboard-tracked debt: the frequent load-bearing definitions are CFT.Foundations.infTransCoeffIso/infTransCoeffLinearEquiv/resSymmResHom and CFT.ProfiniteCohomology.DeflationComp/DeflationNaturalitySquare/coeffNormNormKer."
+}

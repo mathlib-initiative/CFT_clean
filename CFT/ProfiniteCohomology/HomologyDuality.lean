@@ -79,6 +79,8 @@ adjunction `coinvariantsFunctor ⊣ trivialFunctor` (`Rep.coinvariantsAdjunction
 `ℚ/ℤ`; we record it as an `AddEquiv` (its additivity is all that is needed downstream, and
 keeping it additive sidesteps the `↑M` / `M_G` `Module ℤ`-instance diamonds). -/
 -- blueprint.tex profinite-cohom:homology-duality (Hom(M,ℚ/ℤ)^G ≅ Hom(M_G,ℚ/ℤ), Frobenius step)
+-- `@[implicit_reducible]`: transparent wrapper, the adjunction `homEquiv` repackaged as `≃+`.
+@[implicit_reducible]
 noncomputable def repHomEquivCoinvariantsHom (M : Rep ℤ G) :
     (M ⟶ qmodzRep G) ≃+
       ((Rep.coinvariantsFunctor ℤ G).obj M ⟶ ModuleCat.of ℤ (AddCircle (1 : ℚ))) where
@@ -102,6 +104,8 @@ noncomputable def repHomEquivCoinvariantsHom (M : Rep ℤ G) :
 `ModuleCat` module instance (avoiding the `AddCommGroup.toIntModule` diamond that
 `addMonoidHomLequivInt` / a `Type`-parametrised version would introduce on the
 coinvariants quotient). -/
+-- `@[implicit_reducible]`: transparent wrapper, `f ↦ f.hom.toAddMonoidHom` and its inverse.
+@[implicit_reducible]
 noncomputable def moduleCatCharEquiv (X : ModuleCat ℤ) :
     (X ⟶ ModuleCat.of ℤ (AddCircle (1 : ℚ))) ≃+ CharacterModule (X : Type) where
   toFun f := f.hom.toAddMonoidHom
@@ -126,6 +130,8 @@ noncomputable def moduleCatCharEquiv (X : ModuleCat ℤ) :
 * `repHomEquivCoinvariantsHom` (Frobenius reciprocity `M ⟶ ℚ/ℤ  ≃ₗ  (M_G ⟶ ℚ/ℤ)`), and
 * `moduleCatCharEquiv` (`(M_G ⟶ ℚ/ℤ)  ≃ₗ  CharacterModule M_G`). -/
 -- blueprint.tex profinite-cohom:homology-duality (invariants of dual ≅ char.module of coinv.)
+-- `@[implicit_reducible]`: transparent wrapper, a composite of three known equivalences.
+@[implicit_reducible]
 noncomputable def invariantsCharDualLEquiv (M : Rep ℤ G) :
     (charDual M).ρ.invariants ≃ₗ[ℤ]
       CharacterModule ((Rep.coinvariantsFunctor ℤ G).obj M : Type) :=
@@ -724,6 +730,8 @@ coinvariants, `CharacterModule (M_G)`:
 The right-hand `coinvariants` is the project/Mathlib coinvariants object
 `(Rep.coinvariantsFunctor ℤ G).obj M` (`= H₀(G, M)` up to `homologyZeroIso`). -/
 -- blueprint.tex profinite-cohom:homology-duality (invariants of dual ≅ char.module of coinv.)
+-- `@[implicit_reducible]`: transparent wrapper, `LinearEquiv.toModuleIso` of the equivalence above.
+@[implicit_reducible]
 noncomputable def invariantsCharDualIso (M : Rep ℤ G) :
     (Rep.invariantsFunctor ℤ G).obj (charDual M) ≅
       ModuleCat.of ℤ (CharacterModule ((Rep.coinvariantsFunctor ℤ G).obj M : Type)) :=

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.seamNorm",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `CFT.Cup.seamNorm_eq_sum : seamNorm k H = ∑ d : Fin 1 → H, MonoidAlgebra.single d 1` next to the definition (CFT/Cup/DiagonalDifferentialSeam.lean, proved by `rw [seamNorm]`); `diagonalφ_neg_seam_matching` (CFT/Cup/DiagonalNegNeg.lean) now rewrites with it instead of the former `have hseam : seamNorm k H = ∑ d : Fin (termEntries (-1)) → H, … := rfl` restatement, and reindexes with `Equiv.funUnique (Fin 1) H` (the local `Unique (Fin (termEntries (-1)))` instance and `Unique.eq_default` step became `uniqueElim_const`)",
+   "outcome": "seam on this definition removed; module and full `lake build` green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams7.json CFT.Cup.DiagonalNegNeg …: before (.lake/port-seams.json) `diagonalφ_neg_seam_matching` needs_ours ['CFT.Cup.mixedNegIso', 'Rep.ofMulActionDualIso', 'CFT.Cup.seamNorm']; after: ['CFT.Cup.mixedNegIso', 'Rep.ofMulActionDualIso'] (and ['Rep.ofMulActionDualIso'] after the `mixedNegIso` tag, .lake/seams8.json). The theorem stays NOT-CAPTURED (default re-check hits maxRecDepth), so its `needs` is the partial unfolding set."
+  }
+ ],
+ "reason": "`seamNorm` is a closed sum `∑ d : Fin 1 → H, single d 1`, not a wrapper of an existing construction; the consumer only needs its defining equation, which is now an API lemma. The other in-repo consumers (CFT/Cup/DiagonalComposite.lean `rw [h2, seamNorm]`) already unfold it through the equation lemma, not by defeq.",
+ "task": "port-cup-l09-1",
+ "date": "2026-10-01"
+}

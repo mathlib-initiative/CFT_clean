@@ -83,6 +83,12 @@ blueprint.tex `foundations:tate-def` (Def. 1.11), the `H`-norm. -/
 noncomputable def seamNorm : MonoidAlgebra k (Fin 1 → H) :=
   ∑ d : (Fin 1 → H), MonoidAlgebra.single d (1 : k)
 
+omit [Group H] [DecidableEq H] in
+/-- `seamNorm` is the sum of all basis singles of `k[H^1]`: the API lemma consumers rewrite with
+instead of unfolding `seamNorm` by a `rfl` restatement (port-cup-l09-1). -/
+lemma seamNorm_eq_sum : seamNorm k H = ∑ d : (Fin 1 → H), MonoidAlgebra.single d (1 : k) := by
+  rw [seamNorm]
+
 /-- **Basis-level seam differential.**  The `termIso`-conjugated seam
 `X.d 0 (-1)` sends a basis tuple `single c 1` (`c : Fin 1 → H`) to the norm
 element `∑_d single d 1`, independently of `c`: the augmentation `ε` collapses

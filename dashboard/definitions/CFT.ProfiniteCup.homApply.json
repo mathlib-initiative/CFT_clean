@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.homApply",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition, then rebuild the module and re-run seamcheck.",
+   "outcome": "`CFT.ProfiniteCup.homApply` no longer appears in any `needs` set; `homApply_add`/`homApply_zero`/`homApply_rho`/`mem_layerUniversalNorms_homRep_iff_mpr` now need only Mathlib constants (`Rep.ihom`, `Representation.linHom`, `Subgroup.subtype`, ...).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.HomLayerFinGen: hidden_needs_ours 4 -> 0 (with the ValuedInLayerNorms API lemma); lake build CFT.ProfiniteCup.HomLayerFinGen green."
+  }
+ ],
+ "reason": "Transparent wrapper: `homApply M C f m = DFunLike.coe (F := homLM M C) f m`, the evaluation of the internal-hom element at the pinned linear-map type it definitionally is (local copy of `CFT.Duality.homRepApply`).",
+ "task": "port-profinitecup-l07-1",
+ "date": "2026-10-01"
+}

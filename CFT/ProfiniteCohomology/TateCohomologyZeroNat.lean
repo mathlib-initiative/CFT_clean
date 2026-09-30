@@ -3,6 +3,7 @@ Copyright (c) 2024 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import CFT.ProfiniteCohomology.TateCohomologyZero
 import CFT.Foundations.TateGroupIso
 
@@ -63,6 +64,11 @@ noncomputable def compatibleInvariantsMap (e : H₁ ≃* H₂) {A : Rep k H₁}
       have h := Rep.hom_comm_apply φ.hom g c
       rw [show ((Rep.res e.toMonoidHom B).ρ g) c = c from hc (e g)] at h
       exact h.symm)
+
+-- A transparent wrapper (the `codRestrict` of `φ.hom` to the invariants), like its same-group
+-- sibling `coeffInvariantsMap`; the verdict is dashboard/definitions/
+-- CFT.ProfiniteCohomology.compatibleInvariantsMap.json.
+attribute [implicit_reducible] compatibleInvariantsMap
 
 omit [Finite H₁] [Finite H₂] in
 @[simp]
@@ -185,111 +191,18 @@ theorem tateCohomologyIsoOfCompatiblePair_zero_conj (e : H₁ ≃* H₂) {A : Re
       exact (Iso.eq_comp_inv _).2 (tateComplexIsoOfCompatiblePair_hom_f_zero e φ)
     rw [hcomp, hFf0]
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-  -- `φ.hom` sends `ker (d₀₁ B)` into `ker (d₀₁ A)`.
-  have hker : ∀ x ∈ LinearMap.ker (normShortComplexZero B).g.hom,
-      φ.hom.hom x ∈ LinearMap.ker (normShortComplexZero A).g.hom := by
-    intro x hx
-    have hxinv : x ∈ B.ρ.invariants := by rw [invariants_eq_ker_d₀₁ B]; exact hx
-    have hmem : φ.hom.hom x ∈ A.ρ.invariants :=
-      (compatibleInvariantsMap e φ ⟨x, hxinv⟩).2
-    rw [invariants_eq_ker_d₀₁ A] at hmem; exact hmem
-  -- The induced map on cycles `ker (d₀₁ B) → ker (d₀₁ A)`.
-  set φKlin : LinearMap.ker (normShortComplexZero B).g.hom →ₗ[k]
-      LinearMap.ker (normShortComplexZero A).g.hom :=
-    LinearMap.codRestrict _ (φ.hom.hom.toLinearMap.comp
-      (LinearMap.ker (normShortComplexZero B).g.hom).subtype)
-      (fun x => hker x.1 x.2) with hφKlin
-  -- The induced map carries boundaries to boundaries.
-  have hrange : LinearMap.range (normShortComplexZero B).moduleCatToCycles ≤
-      Submodule.comap φKlin (LinearMap.range (normShortComplexZero A).moduleCatToCycles) := by
-    rintro c ⟨y, rfl⟩
-    refine ⟨φ.hom.hom y, ?_⟩
-    apply Subtype.ext
-    simp only [hφKlin, ShortComplex.moduleCatToCycles, LinearMap.codRestrict_apply]
-    exact (compatible_hom_norm e φ y).symm
-  -- Commutation of `φKlin` with the kernel inclusions.
-  have hcommi : ModuleCat.ofHom φKlin ≫ (normShortComplexZero A).moduleCatLeftHomologyData.i
-      = (normShortComplexZero B).moduleCatLeftHomologyData.i ≫ ψ.τ₂ := by
-    rw [hτ₂]; apply ModuleCat.hom_ext; ext x; rfl
-  -- The left-homology map data for `ψ` on the concrete module presentations.
-  set γ : ShortComplex.LeftHomologyMapData ψ
-      (normShortComplexZero B).moduleCatLeftHomologyData
-      (normShortComplexZero A).moduleCatLeftHomologyData :=
-    { φK := ModuleCat.ofHom φKlin
-      φH := ModuleCat.ofHom (Submodule.mapQ _ _ φKlin hrange)
-      commi := hcommi
-      commf' := by
-        apply ModuleCat.hom_ext
-        ext y
-        apply Subtype.ext
-        change φ.hom.hom ((normShortComplexZero B).f.hom y)
-          = (normShortComplexZero A).f.hom (ψ.τ₁ y)
-        have h := congr($(ψ.comm₁₂) y)
-        simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at h
-        rw [h, hτ₂]
-        rfl
-      commπ := by
-        apply ModuleCat.hom_ext
-        ext x
-        rfl } with hγ
   have hTate : (tateCohomologyIsoOfCompatiblePair e φ 0).hom
       = HomologicalComplex.homologyMap F 0 := rfl
-  -- The four naturality squares of the presentation iso factors.
-  have sq1 : HomologicalComplex.homologyMap F 0 ≫
-        ((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom
-      = ((tateComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom ≫
-        ShortComplex.homologyMap Fsc := by
-    simp only [HomologicalComplex.homologyIsoSc', ShortComplex.homologyMapIso_hom,
-      HomologicalComplex.homologyMap]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    exact (HomologicalComplex.natIsoSc' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1
-      (by simp) (by simp)).hom.naturality F
-  have sq2 : ShortComplex.homologyMap Fsc ≫
-        (ShortComplex.homologyMapIso (tateComplexScZeroIso A)).hom
-      = (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).hom ≫
-        ShortComplex.homologyMap ψ := by
-    simp only [ShortComplex.homologyMapIso_hom]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    rw [hψ]
-    simp
-  have sq3 : ShortComplex.homologyMap ψ ≫ (normShortComplexZero A).moduleCatHomologyIso.hom
-      = (normShortComplexZero B).moduleCatHomologyIso.hom ≫ γ.φH :=
-    γ.homologyMap_comm
-  have sq4 : γ.φH ≫ (Submodule.Quotient.equiv _ _
-        (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A))
-        (normSubmodule_map_ofEq A)).symm.toModuleIso.hom
-      = (Submodule.Quotient.equiv _ _
-        (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B))
-        (normSubmodule_map_ofEq B)).symm.toModuleIso.hom
-        ≫ ModuleCat.ofHom (Submodule.mapQ (normSubmodule B) (normSubmodule A)
-          (compatibleInvariantsMap e φ) (compatibleInvariantsMap_norm_le e φ)) := by
-    rw [hγ]
-    apply ModuleCat.hom_ext
-    refine LinearMap.ext fun z => ?_
-    obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
-      LinearEquiv.toModuleIso_hom, Submodule.Quotient.equiv_symm]
-    rfl
-  -- Assemble the four squares in the `homology (tateComplex _)` typing.
-  have key : HomologicalComplex.homologyMap F 0 ≫
-        (((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom ≫
-          (ShortComplex.homologyMapIso (tateComplexScZeroIso A)).hom ≫
-            (normShortComplexZero A).moduleCatHomologyIso.hom ≫
-              (Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A))
-                (normSubmodule_map_ofEq A)).symm.toModuleIso.hom)
-      = (((tateComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom ≫
-          (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).hom ≫
-            (normShortComplexZero B).moduleCatHomologyIso.hom ≫
-              (Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B))
-                (normSubmodule_map_ofEq B)).symm.toModuleIso.hom)
-        ≫ ModuleCat.ofHom (Submodule.mapQ (normSubmodule B) (normSubmodule A)
-            (compatibleInvariantsMap e φ) (compatibleInvariantsMap_norm_le e φ)) := by
-    rw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% sq1, reassoc_of% sq2,
-      reassoc_of% sq3, sq4]
-  rw [hTate]
-  exact key
+  -- The inner two squares: the module presentation of `homologyMap ψ`.
+  have key := homologyMap_normShortComplexZero_comp_presentation ψ (compatibleInvariantsMap e φ)
+    (compatibleInvariantsMap_norm_le e φ) fun x => by
+      rw [hτ₂, ModuleCat.hom_ofHom, compatibleInvariantsMap_coe]
+      exact Representation.IntertwiningMap.toLinearMap_apply _ _ φ.hom.hom _
+  -- The outer two squares (`homologyIsoSc'`, `homologyMapIso`), then the inner two.
+  rw [hTate, tateCohomologyZeroIso, tateCohomologyZeroIso]
+  simp only [Iso.trans_hom, Category.assoc]
+  exact (HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
+    _ _ _ _ _ F _ _ _).trans (congrArg (_ ≫ _ ≫ ·) key)
 
 /-- **Degree-0 naturality bridge (`tateZeroπ` form).**  The canonical surjection
 `tateZeroπ` intertwines the degree-`0` compatible-pair Tate map with the
@@ -406,102 +319,18 @@ theorem tateCohomologyFunctor_map_zero_conj (f : A ⟶ B) :
       exact (Iso.eq_comp_inv _).2 (tateComplexFunctor_map_f_zero f)
     rw [hcomp, hFf0]
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-  have hker : ∀ x ∈ LinearMap.ker (normShortComplexZero A).g.hom,
-      f.hom x ∈ LinearMap.ker (normShortComplexZero B).g.hom := by
-    intro x hx
-    have hxinv : x ∈ A.ρ.invariants := by rw [invariants_eq_ker_d₀₁ A]; exact hx
-    have hmem : f.hom x ∈ B.ρ.invariants :=
-      (coeffInvariantsMap f ⟨x, hxinv⟩).2
-    rw [invariants_eq_ker_d₀₁ B] at hmem; exact hmem
-  set fKlin : LinearMap.ker (normShortComplexZero A).g.hom →ₗ[k]
-      LinearMap.ker (normShortComplexZero B).g.hom :=
-    LinearMap.codRestrict _ (f.hom.toLinearMap.comp
-      (LinearMap.ker (normShortComplexZero A).g.hom).subtype)
-      (fun x => hker x.1 x.2) with hfKlin
-  have hrange : LinearMap.range (normShortComplexZero A).moduleCatToCycles ≤
-      Submodule.comap fKlin (LinearMap.range (normShortComplexZero B).moduleCatToCycles) := by
-    rintro c ⟨y, rfl⟩
-    refine ⟨f.hom y, ?_⟩
-    apply Subtype.ext
-    simp only [hfKlin, ShortComplex.moduleCatToCycles, LinearMap.codRestrict_apply]
-    exact (coeff_hom_norm f y).symm
-  have hcommi : ModuleCat.ofHom fKlin ≫ (normShortComplexZero B).moduleCatLeftHomologyData.i
-      = (normShortComplexZero A).moduleCatLeftHomologyData.i ≫ ψ.τ₂ := by
-    rw [hτ₂]; apply ModuleCat.hom_ext; ext x; rfl
-  set γ : ShortComplex.LeftHomologyMapData ψ
-      (normShortComplexZero A).moduleCatLeftHomologyData
-      (normShortComplexZero B).moduleCatLeftHomologyData :=
-    { φK := ModuleCat.ofHom fKlin
-      φH := ModuleCat.ofHom (Submodule.mapQ _ _ fKlin hrange)
-      commi := hcommi
-      commf' := by
-        apply ModuleCat.hom_ext
-        ext y
-        apply Subtype.ext
-        change f.hom ((normShortComplexZero A).f.hom y)
-          = (normShortComplexZero B).f.hom (ψ.τ₁ y)
-        have h := congr($(ψ.comm₁₂) y)
-        simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at h
-        rw [h, hτ₂]
-        rfl
-      commπ := by
-        apply ModuleCat.hom_ext
-        ext x
-        rfl } with hγ
   have hTate : (_root_.tateCohomologyFunctor 0).map f
       = HomologicalComplex.homologyMap F 0 := rfl
-  have sq1 : HomologicalComplex.homologyMap F 0 ≫
-        ((tateComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom
-      = ((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom ≫
-        ShortComplex.homologyMap Fsc := by
-    simp only [HomologicalComplex.homologyIsoSc', ShortComplex.homologyMapIso_hom,
-      HomologicalComplex.homologyMap]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    exact (HomologicalComplex.natIsoSc' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1
-      (by simp) (by simp)).hom.naturality F
-  have sq2 : ShortComplex.homologyMap Fsc ≫
-        (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).hom
-      = (ShortComplex.homologyMapIso (tateComplexScZeroIso A)).hom ≫
-        ShortComplex.homologyMap ψ := by
-    simp only [ShortComplex.homologyMapIso_hom]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    rw [hψ]
-    simp
-  have sq3 : ShortComplex.homologyMap ψ ≫ (normShortComplexZero B).moduleCatHomologyIso.hom
-      = (normShortComplexZero A).moduleCatHomologyIso.hom ≫ γ.φH :=
-    γ.homologyMap_comm
-  have sq4 : γ.φH ≫ (Submodule.Quotient.equiv _ _
-        (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B))
-        (normSubmodule_map_ofEq B)).symm.toModuleIso.hom
-      = (Submodule.Quotient.equiv _ _
-        (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A))
-        (normSubmodule_map_ofEq A)).symm.toModuleIso.hom
-        ≫ ModuleCat.ofHom (Submodule.mapQ (normSubmodule A) (normSubmodule B)
-          (coeffInvariantsMap f) (coeffInvariantsMap_norm_le f)) := by
-    rw [hγ]
-    apply ModuleCat.hom_ext
-    refine LinearMap.ext fun z => ?_
-    obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z
-    rfl
-  have key : HomologicalComplex.homologyMap F 0 ≫
-        (((tateComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom ≫
-          (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).hom ≫
-            (normShortComplexZero B).moduleCatHomologyIso.hom ≫
-              (Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B))
-                (normSubmodule_map_ofEq B)).symm.toModuleIso.hom)
-      = (((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom ≫
-          (ShortComplex.homologyMapIso (tateComplexScZeroIso A)).hom ≫
-            (normShortComplexZero A).moduleCatHomologyIso.hom ≫
-              (Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A))
-                (normSubmodule_map_ofEq A)).symm.toModuleIso.hom)
-        ≫ ModuleCat.ofHom (Submodule.mapQ (normSubmodule A) (normSubmodule B)
-            (coeffInvariantsMap f) (coeffInvariantsMap_norm_le f)) := by
-    rw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% sq1, reassoc_of% sq2,
-      reassoc_of% sq3, sq4]
-  rw [hTate]
-  exact key
+  -- The inner two squares: the module presentation of `homologyMap ψ`.
+  have key := homologyMap_normShortComplexZero_comp_presentation ψ (coeffInvariantsMap f)
+    (coeffInvariantsMap_norm_le f) fun x => by
+      rw [hτ₂, ModuleCat.hom_ofHom, coeffInvariantsMap_coe]
+      exact Representation.IntertwiningMap.toLinearMap_apply _ _ f.hom _
+  -- The outer two squares (`homologyIsoSc'`, `homologyMapIso`), then the inner two.
+  rw [hTate, tateCohomologyZeroIso, tateCohomologyZeroIso]
+  simp only [Iso.trans_hom, Category.assoc]
+  exact (HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
+    _ _ _ _ _ F _ _ _).trans (congrArg (_ ≫ _ ≫ ·) key)
 
 /-- **Degree-0 coefficient naturality bridge (`tateZeroπ` form).**  The canonical
 surjection `tateZeroπ` intertwines the degree-`0` Tate functor map with the

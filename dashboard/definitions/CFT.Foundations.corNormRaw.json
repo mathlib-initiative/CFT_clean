@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.corNormRaw",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] corNormRaw` right after the definition in CFT/Foundations/Corestriction.lean (with a comment saying what it wraps).",
+   "outcome": "WORKS. The definition is a transparent wrapper: `Finset.univ.sum fun q => A.ρ (corRep H q)⁻¹` — a finite sum of known endomorphisms, no data of its own. After the tag the seam is gone: the theorems that needed it no longer fail the strict check, so their declared markers/`change` steps no longer hide an `ours` dependence.",
+   "evidence": "Full `lake build`: `Build completed successfully (3548 jobs)`. seamcheck before: the gate reported 4 declared `ours` seams in the two modules (`CFT.Foundations.Corestriction::corNormRaw_mem_invariants` among them) needing this definition; after the tags, `python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/tagpass3.json CFT.Foundations.Corestriction CFT.Foundations.StandardComplexGroupIso` reports 0 declared `ours` seams in both modules (the only remaining `ours` seams are the hidden pre-existing ones listed in dashboard/seam-baseline.json)."
+  }
+ ],
+ "reason": "Transparent wrapper (`Finset.univ.sum fun q => A.ρ (corRep H q)⁻¹` — a finite sum of known endomorphisms, no data of its own.); tagged, build green, the declared `ours` seams that needed it are cleared.",
+ "wrapper": "`Finset.univ.sum fun q => A.ρ (corRep H q)⁻¹` — a finite sum of known endomorphisms, no data of its own.",
+ "task": "port-foundations-tag-pass-2",
+ "date": "2026-09-30"
+}

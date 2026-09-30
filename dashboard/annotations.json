@@ -7,6 +7,22 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.ProfiniteCohomology.CorestrictionLimit::backward.isDefEq.respectTransparency=false::cor_comp_inflation": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "groupCohomology.functor",
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Marker inherited from port-source (task port-profinitecohomology-l06-1). The proof unfolds `groupCohomology.map` to `HomologicalComplex.homologyMap` and folds composites with `homologyMap_comp`; the `rw` only matches once Mathlib's `groupCohomology A n` (a plain def over `(inhomogeneousCochains A).homology n`) and `infNatTrans_app`'s `groupCohomology.functor` / `Rep.quotientToInvariantsFunctor` objects are unfolded (without the marker: `rewrite failed: did not find an occurrence of the pattern` at the `homologyMap_comp` step). No CFT definition in the load-bearing set (seamcheck, the ours ones `layerCor`/`corLayerCoeff`/`repBar` were tagged in this task)."
+ },
+ "CFT.ProfiniteCohomology.CorestrictionLimit::backward.isDefEq.respectTransparency=false::layerCor_comp_inflation": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology"
+  ],
+  "note": "Marker inherited from port-source (task port-profinitecohomology-l06-1). Same mechanism as `cor_comp_inflation`: after `unfold groupCohomology.map` the `homologyMap_comp` rewrite needs Mathlib's `groupCohomology A n` unfolded to `(inhomogeneousCochains A).homology n` (without the marker: `rewrite failed: did not find an occurrence of the pattern`). `layerCor` (ours) was tagged `implicit_reducible` in this task and left the load-bearing set."
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [

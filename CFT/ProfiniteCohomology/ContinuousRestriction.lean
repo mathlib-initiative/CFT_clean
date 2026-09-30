@@ -120,6 +120,31 @@ noncomputable def continuousCoeffLayerRes (U : OpenNormalSubgroup G) :
   ofHom ⟨(Submodule.subtypeL _).codRestrict _ fun x h hh => x.2 h hh,
     fun g => QuotientGroup.induction_on g fun _ => rfl⟩
 
+omit [DiscreteTopology k] in
+/-- Two composites of continuous-cohomology pullback maps agree when the composite group
+homomorphisms agree and the composite coefficient morphisms have the same underlying
+continuous linear map: `ContinuousCohomology.map_comp` on both sides, then
+`ContinuousCohomology.map_congr`. Stated for arbitrary coefficients, so that the dependent
+matching of `map_congr`'s coefficient argument (of type `res (φ.comp ψ) X ⟶ Z`) against the
+composite `(resFunctor ψ).map f ≫ g` happens on variables; at the concrete coefficients of
+this file (`relInvariantsFunctor` of a `discreteModel`) that matching unfolds the whole
+coefficient representation and times out. The square-shaped use of `map_comp` + `map_congr`
+that `port-source` did with `cgpc_congr`. -/
+theorem map_comp_map_congr {G₁ G₂ G₃ G₄ : Type u} [Group G₁] [TopologicalSpace G₁]
+    [IsTopologicalGroup G₁] [Group G₂] [TopologicalSpace G₂] [IsTopologicalGroup G₂]
+    [Group G₃] [TopologicalSpace G₃] [IsTopologicalGroup G₃]
+    [Group G₄] [TopologicalSpace G₄] [IsTopologicalGroup G₄]
+    {X : TopRep.{u} k G₁} {Y₁ : TopRep.{u} k G₂} {Y₂ : TopRep.{u} k G₃} {Z : TopRep.{u} k G₄}
+    {φ₁ : G₂ →ₜ* G₁} {ψ₁ : G₄ →ₜ* G₂} {φ₂ : G₃ →ₜ* G₁} {ψ₂ : G₄ →ₜ* G₃}
+    {f₁ : res φ₁ X ⟶ Y₁} {g₁ : res ψ₁ Y₁ ⟶ Z} {f₂ : res φ₂ X ⟶ Y₂} {g₂ : res ψ₂ Y₂ ⟶ Z}
+    (h : φ₁.comp ψ₁ = φ₂.comp ψ₂)
+    (hfg : ((resFunctor (ψ₁ : G₄ →* G₂)).map f₁ ≫ g₁).hom.toContinuousLinearMap =
+      ((resFunctor (ψ₂ : G₄ →* G₃)).map f₂ ≫ g₂).hom.toContinuousLinearMap) (n : ℕ) :
+    ContinuousCohomology.map φ₁ f₁ n ≫ ContinuousCohomology.map ψ₁ g₁ n =
+      ContinuousCohomology.map φ₂ f₂ n ≫ ContinuousCohomology.map ψ₂ g₂ n := by
+  rw [← ContinuousCohomology.map_comp, ← ContinuousCohomology.map_comp]
+  exact ContinuousCohomology.map_congr h hfg n
+
 variable (n : ℕ)
 
 /-- **Continuous finite-layer restriction**
@@ -208,19 +233,21 @@ theorem continuousInflationMap_comp_continuousLayerRes {V U : OpenNormalSubgroup
         continuousInflationMap (discreteModel (Rep.res H.subtype A)) n
           (show ((restrictionONS H V : Subgroup H)) ≤ (restrictionONS H U : Subgroup H) from
             Subgroup.subgroupOf_mono H h) := by
-  rw [continuousLayerRes, continuousLayerRes, ← ContinuousCohomology.map_comp,
-    ← ContinuousCohomology.map_comp]
-  refine ContinuousCohomology.map_congr ?_ ?_ n
-  · ext ⟨_⟩
-    rfl
-  · exact continuousCoeffLayerRes_infl_heq A H h
+  rw [continuousLayerRes, continuousLayerRes]
+  refine map_comp_map_congr ?_ (continuousCoeffLayerRes_infl_heq A H h) n
+  ext ⟨_⟩
+  rfl
 
 /-- **Continuous finite-layer restriction natural transformation.** Assembles the
 per-layer continuous restrictions `continuousLayerRes A H n U` over the open
 normal `U ⊴ G` into a natural transformation between the continuous finite-layer
 systems, with naturality given by `continuousInflationMap_comp_continuousLayerRes`.
-Continuous analogue of `layerResNatTrans` (`RestrictionLimit.lean`). -/
+Continuous analogue of `layerResNatTrans` (`RestrictionLimit.lean`).
+
+`@[implicit_reducible]`: a transparent wrapper — `NatTrans.mk` of the known components
+`continuousLayerRes A H n U.unop`, naturality a `Prop` field. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (continuous restriction natural transformation)
+@[implicit_reducible]
 noncomputable def continuousLayerResNatTrans :
     finiteLayerSystemCont A n ⟶
       restrictionIndexFunctor H ⋙ finiteLayerSystemCont (Rep.res H.subtype A) n where
@@ -262,12 +289,10 @@ theorem continuousLayerRes_comp_continuousInf (U : OpenNormalSubgroup G) :
     continuousLayerRes A H n U ≫
         continuousInf (discreteModel (Rep.res H.subtype A)) n (restrictionONS H U : Subgroup H)
       = continuousInf (discreteModel A) n (U : Subgroup G) ≫ continuousRes A H n := by
-  rw [continuousLayerRes, continuousRes, ← ContinuousCohomology.map_comp,
-    ← ContinuousCohomology.map_comp]
-  refine ContinuousCohomology.map_congr ?_ ?_ n
-  · ext
-    rfl
-  · exact continuousCoeffRes_res_heq A H U
+  rw [continuousLayerRes, continuousRes]
+  refine map_comp_map_congr ?_ (continuousCoeffRes_res_heq A H U) n
+  ext
+  rfl
 
 end ContinuousRestriction
 

@@ -245,5 +245,5 @@ python3 .lake/seamprobe_rd.py CFT.Cup.TateComparison componentNegEquiv_transpose
 ```
 
 `.lake/` is gitignored; this report is the durable record. `.lake/pr-checks.sh` rebuilds the warnings log from
-`.lake/build/lib/lean/**/<Module>.trace` (`log` entries of level `warning`/`error`), because a no-op `lake build`
-prints nothing for up-to-date modules.
+`.lake/build/lib/lean/**/<Module>.trace` (`log` entries of level `warning`/`error`): the stored build logs of the 203
+files, independent of which modules the last `lake build` actually recompiled.

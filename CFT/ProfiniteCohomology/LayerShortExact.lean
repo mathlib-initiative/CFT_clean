@@ -71,8 +71,12 @@ variable {k : Type*} {G : Type u} [CommRing k] [Group G]
 /-- A representation `A` of `G` is **fixed by** a subgroup `U` when `U` acts
 trivially on `A`, i.e. `A^U = A`. This is the "trivializing" condition of the
 profinite Tate long exact sequence: below such a `U`, taking `U`-invariants is
-the identity, hence exact. -/
+the identity, hence exact.
+
+`@[implicit_reducible]`: a transparent wrapper — a named formula (`∀ a, ∀ g ∈ U, …`) that
+consumers apply and build as a function without a transparency seam. -/
 -- blueprint.tex profinite-cohom:tate-les (the trivializing `U₀`, ~L5555)
+@[implicit_reducible]
 def IsFixedBy (A : Rep k G) (U : Subgroup G) : Prop :=
   ∀ (a : A), ∀ g ∈ U, A.ρ g a = a
 
@@ -216,8 +220,11 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 
 /-- The **trivializing subsystem** functor: the inclusion of the down-set
 `{V : OpenNormalSubgroup G // V ≤ U₀}` into `OpenNormalSubgroup G`, as a functor
-of the induced preorder categories. -/
+of the induced preorder categories.
+
+`@[implicit_reducible]`: a transparent wrapper — `Monotone.functor` of `Subtype.val`. -/
 -- blueprint.tex profinite-cohom:tate-les (restrict to `V ⊆ U₀`)
+@[implicit_reducible]
 def trivializingIncl (U₀ : OpenNormalSubgroup G) :
     {V : OpenNormalSubgroup G // V ≤ U₀} ⥤ OpenNormalSubgroup G :=
   (Monotone.functor (f := (Subtype.val : {V : OpenNormalSubgroup G // V ≤ U₀} → _))

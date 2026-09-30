@@ -74,7 +74,7 @@ to the class `[h]`. -/
 theorem layerGroupEquiv_symm_mk (h : ↥H) :
     haveI : (U : Subgroup G).Normal := U.isNormal'
     (layerGroupEquiv H U).symm ⟨layerHom H U h, ⟨h, rfl⟩⟩ = QuotientGroup.mk h :=
-  (layerGroupEquiv H U).symm_apply_eq.mpr (Subtype.ext rfl)
+  (layerGroupEquiv H U).symm_apply_eq.mpr (layerGroupEquiv_mk H U h).symm
 
 /-- **Coefficient comparison map** for the second-isomorphism layer iso
 (`triviality:sylow` clause (2), citing `prop:colim-finite`).

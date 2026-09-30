@@ -142,8 +142,10 @@ continuous) intertwines the inhomogeneous **continuous**-cochain group-pullback
 Degreewise `(finiteContCochainComplexIso _).hom.f n` is the subtype inclusion of
 continuous cochains into all cochains, and `(contCochainsMap φ hφ c).f n` is
 `(cochainsMap φ c).f n` restricted (via `codRestrict`) to that submodule, so the
-square is definitional degreewise. This is the group-argument analogue of the
-coefficient-only `finiteContCochainComplexIso_naturality`. -/
+square commutes degreewise; it is `finiteContCochainComplexIso_groupHom_naturality`
+(`FiniteGroupCohomology.lean`), `contCochainComplexMap` being an abbreviation of
+`contCochainsMap`. This is the group-argument analogue of the coefficient-only
+`finiteContCochainComplexIso_naturality`. -/
 -- blueprint.tex foundations:res-sylow (Prop)
 -- blueprint.tex profinite-cohom:colim
 theorem finiteContCochainComplexIso_groupPullback
@@ -153,18 +155,8 @@ theorem finiteContCochainComplexIso_groupPullback
     (φ : H₁ →* H₂) (hφ : Continuous φ) {A' : Rep k H₂} {B' : Rep k H₁}
     (c : Rep.res φ A' ⟶ B') :
     contCochainsMap φ hφ c ≫ (finiteContCochainComplexIso B').hom
-      = (finiteContCochainComplexIso A').hom ≫ groupCohomology.cochainsMap φ c := by
-  apply HomologicalComplex.hom_ext
-  intro n
-  simp only [HomologicalComplex.comp_f, contCochainsMap_f,
-    finiteContCochainComplexIso_hom_f]
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  -- LHS: subtype (restrict of `(cochainsMap φ c).f n` to the submodule) applied to `x`;
-  -- RHS: `(cochainsMap φ c).f n` applied to `subtype x`. Both are
-  -- `((cochainsMap φ c).f n).hom x.val`.
-  rfl
+      = (finiteContCochainComplexIso A').hom ≫ groupCohomology.cochainsMap φ c :=
+  finiteContCochainComplexIso_groupHom_naturality φ hφ c
 
 end FiniteIntertwine
 
@@ -400,15 +392,15 @@ theorem finiteLayerResSquareHomology (A : Rep k G) (H : Subgroup G)
     [Finite (G ⧸ (V : Subgroup G))]
     [Finite (H ⧸ ((V : Subgroup G).subgroupOf H))] :
     ((forgetTopModuleCat k).map
-          (ContinuousCohomology.map (ContinuousMonoidHom.id _)
-            (relInvariantsDiscreteModelIso A (V : Subgroup G)).hom n) ≫
+          ((ContinuousCohomology.functor k _ n).map
+            (relInvariantsDiscreteModelIso A (V : Subgroup G)).hom) ≫
         (finiteGroupCohomologyIso (Rep.quotientToInvariants A (V : Subgroup G)) n).hom) ≫
         groupCohomology.map (restrictionQuotientMap H (V : Subgroup G)) fixedInclRes n
       = (forgetTopModuleCat k).map (continuousLayerRes A H n V) ≫
         ((forgetTopModuleCat k).map
-            (ContinuousCohomology.map (ContinuousMonoidHom.id _)
+            ((ContinuousCohomology.functor k _ n).map
               (relInvariantsDiscreteModelIso (Rep.res H.subtype A)
-                ((V : Subgroup G).subgroupOf H)).hom n) ≫
+                ((V : Subgroup G).subgroupOf H)).hom) ≫
           (finiteGroupCohomologyIso
             (Rep.quotientToInvariants (Rep.res H.subtype A)
               ((V : Subgroup G).subgroupOf H)) n).hom) := by
@@ -423,7 +415,8 @@ theorem finiteLayerResSquareHomology (A : Rep k G) (H : Subgroup G)
     (g₂ := (relInvariantsDiscreteModelIso (Rep.res H.subtype A)
       ((V : Subgroup G).subgroupOf H)).hom)
     (ContinuousMonoidHom.ext fun _ => rfl) (by ext; rfl) n
-  rw [Category.assoc, ← finiteGroupCohomologyIso_groupHom_naturality _ _ _
+  rw [ContinuousCohomology.functor_map, ContinuousCohomology.functor_map, Category.assoc,
+    ← finiteGroupCohomologyIso_groupHom_naturality _ _ _
     continuous_of_discreteTopology
     (discreteModelResMap (restrictionQuotientMap H (V : Subgroup G)) fixedInclRes) fixedInclRes
     (fun _ => rfl) n, ← Category.assoc,
@@ -457,8 +450,8 @@ theorem finiteLayerResSquareFoundations (A : Rep k G) (H : Subgroup G)
     [Finite (G ⧸ (V : Subgroup G))]
     [Finite (H ⧸ ((V : Subgroup G).subgroupOf H))] :
     ((forgetTopModuleCat k).map
-          (ContinuousCohomology.map (ContinuousMonoidHom.id _)
-            (relInvariantsDiscreteModelIso A (V : Subgroup G)).hom n) ≫
+          ((ContinuousCohomology.functor k _ n).map
+            (relInvariantsDiscreteModelIso A (V : Subgroup G)).hom) ≫
         (finiteGroupCohomologyIso (Rep.quotientToInvariants A (V : Subgroup G)) n).hom) ≫
         (CFT.Foundations.res (Rep.quotientToInvariants A (V : Subgroup G))
             (corLayerSubgroup H (V : Subgroup G)) n ≫
@@ -472,9 +465,9 @@ theorem finiteLayerResSquareFoundations (A : Rep k G) (H : Subgroup G)
                   ((V : Subgroup G).subgroupOf H))) n)
       = (forgetTopModuleCat k).map (continuousLayerRes A H n V) ≫
         ((forgetTopModuleCat k).map
-            (ContinuousCohomology.map (ContinuousMonoidHom.id _)
+            ((ContinuousCohomology.functor k _ n).map
               (relInvariantsDiscreteModelIso (Rep.res H.subtype A)
-                ((V : Subgroup G).subgroupOf H)).hom n) ≫
+                ((V : Subgroup G).subgroupOf H)).hom) ≫
           (finiteGroupCohomologyIso
             (Rep.quotientToInvariants (Rep.res H.subtype A)
               ((V : Subgroup G).subgroupOf H)) n).hom) := by

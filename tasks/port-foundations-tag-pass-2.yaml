@@ -1,9 +1,10 @@
 schema_version: "1"
 id: port-foundations-tag-pass-2
 title: "Foundations tag pass 2: give the 12 most load-bearing untagged Foundations definitions their verdict (tag / API lemma / difficult)"
-status: open
+status: complete
 priority: high
 depends_on: []
+# follow-up (not a blocker for this task): port-foundations-tag-pass-2-1
 summary: "Pre-port measurement: 733 hidden `ours` seams in this repository need one of 293 untagged CFT.Foundations definitions unfolded; the 12 below account for 74. Chunk workers keep re-discovering them one at a time and colliding on the same Foundations files (4 Lean merge conflicts in the last hour). Settle them once, centrally."
 description: |
   ## Why
@@ -52,3 +53,24 @@ description: |
 notes: |
   Filed 2026-09-30 01:20 by the operator from /tmp/seams/check_clean.json (pre-port seamcheck of this repository)
   minus the verdicts already in dashboard/definitions/ on port/cft.
+
+  ---
+  2026-09-30 (port-foundations-tag-pass-2, worktree_000044). All 12 definitions have a verdict under
+  dashboard/definitions/. Six tags LANDED here (ModelRep, corCochainMap, cor, relabelStandardComplexHom,
+  CompleteResolution.Covers, completeAugmentation) + five extra wrappers that the gate surfaced in the two
+  modules they live in (resDiagCongr, corNormRaw, corResProdCosetH, corResProdCosetF, corResProdSection),
+  clearing the 4 declared `ours` seams of CFT.Foundations.{Corestriction, StandardComplexGroupIso}.
+  Six tags are VERIFIED-BUT-DEFERRED to port-foundations-tag-pass-2-1 (restrictedTateComplex,
+  tateCohomologyIsoOfCompatiblePair, resSymmResHom, relabelCompleteStandardComplex, invSESaFunctor,
+  DefiningRelation): each works (green full build, 0 residual `needs`) but its defining module carries a
+  pre-existing file-level `attribute [local instance] Fintype.ofFinite`, so touching the file fails gate
+  rule 1 on debt this task does not own; TateChangeOfGroup additionally has 12 hidden `ours` seams that the
+  current checker finds and the (stale) baseline does not list.
+  Measured: with all 12 tags applied, all 74 hidden seams that needed one of the 12 definitions lost it
+  (.lake/tagpass.json vs /tmp/seams/check_clean.json). In the landed state 10 baseline entries were removed
+  (ChangeCompat 3, CompleteResolutionComparison 2, CompleteResolutionUniqueness 1, FiniteRepZeroModelCochain 1,
+  FiniteRepZeroModelTate 2, StandardComplexGroupIso 1), re-measured after the partial revert (.lake/tagpass2.json).
+  Dead end: removing the two `set_option backward.isDefEq.respectTransparency false in` of
+  StandardComplexGroupIso (lines 158, 209) fails even after tagging relabelStandardComplex and
+  standardComplexRelabelIso ("failed to synthesize instance of type class" at both sites); left in place.
+  `bash scripts/port-gate.sh` = GATE PASS (5 changed files, hidden ours 0, declared ours 0).

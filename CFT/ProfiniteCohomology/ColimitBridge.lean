@@ -420,6 +420,12 @@ normal `U` making `φ` constant on `Uⁿ`-cosets with all (finitely many) values
 fixed by `U`. This is the general-arity form of the degree ≤ 2 continuity
 bridges in `CFT.Foundations.ContinuousExtensionClass`. -/
 -- blueprint.tex profinite-cohom:colim (continuous cochains factor through `(G/U)^n`)
+-- Length (≈95 lines): necessary — this is the compactness argument itself (pointwise local
+-- constancy on an open box around each point, a finite subcover of the compact `Gⁿ`, and one
+-- open normal subgroup inside the finitely many witnesses and stabilisers).  No general lemma to
+-- extract: Mathlib has no uniform-open-normal-subgroup form of `IsLocallyConstant` for maps out of
+-- a profinite power, and the three steps share their local data.  Direct strategy, not circular;
+-- no construction is at fault.
 theorem isContinuousCochain_of_continuous {A : Rep k G} [TopologicalSpace A]
     [DiscreteTopology A] (hA : IsDiscrete A) {n : ℕ} (φ : (Fin n → G) → A)
     (hφ : Continuous φ) : IsContinuousCochain A φ := by
@@ -603,6 +609,9 @@ omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Surjectivity onto continuous cochains.** Every continuous inhomogeneous
 `(n+1)`-cochain arises from a nested continuous map. -/
 -- blueprint.tex profinite-cohom:colim (continuous cochains lie in the image of the uncurry map)
+-- Length (≈70 lines): necessary — induction on the arity, currying the first argument; the two
+-- coset-constancy computations already share the extracted `fin_cons_mul` and
+-- `continuous_of_cosetConst`.  Direct strategy, not circular; no construction is at fault.
 theorem contCochainSubmodule_le_range (A : Rep k G) (_hA : IsDiscrete A) (n : ℕ) :
     contCochainSubmodule A (n + 1) ≤ LinearMap.range (nestedUncurry A n) := by
   induction n with
@@ -800,6 +809,10 @@ induction peeling one `TopRep.d` layer at a time
 `resolution_d_succ_apply`), reusing the uncurry unfoldings `nestedUncurryAt_cons`
 in place of `multiIndDiscreteModuleEquiv_succ_apply`. -/
 -- blueprint.tex profinite-cohom:colim (alternating-sum formula for the homogeneous differential)
+-- Length (≈45 lines): the same face-by-face induction as `multiIndDiscreteModuleEquiv_d_app`
+-- (`DiscreteContinuousComparison`); the two towers read the layers through different carriers
+-- (`C(G, -)` here, plain functions there), so a common lemma would need an abstraction over the
+-- carrier identification that is longer than the proof.  Not circular.
 theorem nestedUncurry_d_alt (A : Rep k G) :
     ∀ (m : ℕ) (x : (resolutionX (discreteModel A) m).V) (y : Fin (m + 1) → G),
       nestedUncurryAt A (m + 1) ((TopRep.d (discreteModel A) m).hom x) y
@@ -949,6 +962,9 @@ continuity is transported from `nestedUncurry_isContinuousCochain` across the
 `Fin.partialProd` change of variables using normality of the witnessing open
 normal `U` (`profinite-cohom-1-2-1-1-2-2`). -/
 -- blueprint.tex profinite-cohom:colim (forward degreewise cochain map)
+-- Length (≈45 lines, the continuity side goal): necessary — the partial products of `σ * u`
+-- differ from those of `σ` by factors in `U` (an induction using normality).  Direct, not
+-- circular; the construction is the classical change of variables.
 noncomputable def homogToInhomogDeg (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) :
     ↥(homogInvSub A n) →ₗ[k] ↥(contCochainSubmodule A n) :=
   LinearMap.codRestrict (contCochainSubmodule A n)
@@ -1004,6 +1020,9 @@ continuity of `covBackLin φ`, the inner argument differing by a factor in `Uⁿ
 (normality) and the head twist absorbed by `U`-invariance of the values
 (`profinite-cohom-1-2-1-1-2-2`). -/
 -- blueprint.tex profinite-cohom:colim (backward change of variables preserves continuity)
+-- Length (≈45 lines, the continuity side goal): necessary — the mirror image of the forward
+-- continuity transport (normality moves the coset factor past `γ`, `U`-invariance absorbs the
+-- head twist).  Direct, not circular.
 noncomputable def covBack (A : Rep k G) (_hA : IsDiscrete A) (n : ℕ) :
     ↥(contCochainSubmodule A n) →ₗ[k] ↥(contCochainSubmodule A (n + 1)) :=
   LinearMap.codRestrict (contCochainSubmodule A (n + 1))
@@ -1288,6 +1307,10 @@ differential-compatibility square `homogInhomogCochainDeg_comm`, via
 -- homogeneous coboundary (pushed to invariants and forgotten into `ModuleCat k`),
 -- under the `f_hom ↔ f_inh` change of variables. This is the classical comparison
 -- computation; its proof is deferred to `profinite-cohom-1-2-1-1-2-3-2`.
+-- Length (≈55 lines): the classical face-by-face comparison, as in
+-- `homogeneousCochainsDiscreteModelEquiv_comm`: peel the `0`-th face (invariance) and match each
+-- remaining face with a `contractNth` merge; the alternating-sum engine is the separate
+-- `nestedUncurry_d_alt`.  No further lemma to extract; not circular.
 theorem homogInhomogCochainDeg_comm (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) :
     (homogInhomogCochainDegIso A hA n).hom ≫ (contCochainComplex A).d n (n + 1)
       = ((forgetCochainComplex k).obj
@@ -1313,13 +1336,8 @@ theorem homogInhomogCochainDeg_comm (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) 
     have hru := nestedUncurry_ρ A n γ g.1 z
     rw [hmem γ] at hru
     exact hru.symm
-  -- Express both sides with named functions (`ModuleCat.hom_comp` is `rfl`, so the composites
-  -- unfold to plain applications), then rewrite the differentials.
-  change (contCoboundaryMap A n (homogToInhomogDeg A hA n g)).1 h
-      = (homogToInhomogDeg A hA (n + 1)
-          ((((forgetCochainComplex k).obj
-              (homogeneousCochains (discreteModel A))).d n (n + 1)).hom
-            g)).1 h
+  -- Express both sides with named functions, then rewrite the differentials.
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom, contCoboundary]
   rw [contCoboundaryMap, LinearMap.coe_restrict_apply, inhomogeneousCochains.d_hom_apply]
   rw [homogToInhomogDeg_coe_forget, homogToInhomogDeg_coe_forget]
   rw [homogCochainDeg_d_val,
@@ -1345,12 +1363,13 @@ theorem homogInhomogCochainDeg_comm (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) 
   have esucc : ∀ l : Fin (n + 1),
       (-1 : k) ^ ((l.succ : Fin (n + 2)) : ℕ) •
           F (fun j => Fin.partialProd h ((l.succ).succAbove j))
-        = (-1 : k) ^ ((l : ℕ) + 1) • F (Fin.partialProd (Fin.contractNth l (· * ·) h)) := by
+        = (-1 : k) ^ ((l : ℕ) + 1) • ((homogToInhomogDeg A hA n g : ↥(contCochainSubmodule A n)) :
+            (Fin n → G) → A) (Fin.contractNth l (· * ·) h) := by
     intro l
     have hc : (fun j => Fin.partialProd h ((l.succ).succAbove j))
         = Fin.partialProd (Fin.contractNth l (· * ·) h) :=
       (Fin.partialProd_contractNth h l).symm
-    rw [Fin.val_succ, hc]
+    rw [Fin.val_succ, hc, homogToInhomogDeg_coe_forget]
   rw [e0]
   congr 1
   exact (Finset.sum_congr rfl (fun l _ => esucc l)).symm

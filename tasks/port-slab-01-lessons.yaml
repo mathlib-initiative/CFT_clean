@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-01-lessons
 title: Record slab 1 and the port's first-day lessons in TechDebt.md (Part II field notes, Part III log, Part I
   sharpening)
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: 'Edison, 2026-09-30: TechDebt.md must keep collecting what we learn; the port had only read it. Slab 1''s
@@ -85,5 +85,43 @@ description: |
     park human decisions explicitly, per-definition attempt budget instead of count caps.
   - Update the header's "Last updated" line. Commit. Set this task `status: complete` with `notes:` listing the
     sections you added and ending with your own `Lessons:` block.
-notes: Filed 2026-09-30 09:45 by the operator on Edison's request. Runs concurrently with slab-2 chunks; the slab-2
+notes: |
+  Filed 2026-09-30 09:45 by the operator on Edison's request. Runs concurrently with slab-2 chunks; the slab-2
   finalize depends on this task so TechDebt.md has one writer at a time.
+
+  2026-09-30 (worker, worktree_000070) - DONE. Only TechDebt.md and this file edited. Added:
+  * Header "Last updated" -> 2026-09-30, listing this pass.
+  * Part I §6A.10 "Running a swarm against one integration branch": one writer per shared file (verdict file per
+    definition, TechDebt single writer = slab finalize, grep before filing a twin), union merge drivers, no commit to
+    the entrypoint mid-batch (safe-commit-port.sh), gate runs every post-merge check first (task schema), a check that
+    did not finish fails, judge a PR on what it adds (merge-base spec, shrink-only baselines), per-definition attempt
+    budget instead of count caps, park human decisions explicitly, no backgrounded process holding stdout, provider
+    403 storm, pricing roles/model (Opus 5.5 repricing), critical-path estimate.
+  * Part II §8: one sharpened sentence in the "Fix" bullet (local tags do not satisfy the seam gate) and a new bullet
+    "Which definitions may be tagged: the wrapper licence after slab 1" (wrapper vs choice/recursor/`by classical`
+    definitions, the characterisation-lemma cure, where a tag can live, tag families, verify load-bearing then sweep
+    freed markers, spell it on the declaration, statement-level seams).
+  * Part II §20 "Seams: measuring what a proof unfolds" (method, oracles that do not work, tool gotchas incl. run_cmd
+    stream isolation / tryCatchRuntimeEx / MessageData wrapping / isProp throw / _eq_ filter / marker attachment /
+    erw-change, buckets, the tagging cover 173 of 632, elaboration-vs-term markers, inherited baseline, fast probe loop).
+  * Part II §21 "Porting against an upstreamed API" (retirement map and its traps, what it cannot carry, the TopRep
+    ruling mechanism, spike-before-estimate, reshape traps, merge-base spec, omit-in disclosure, Fintype.ofFinite
+    rule-1 idioms, aggregator levelling).
+  * Part III §E failures F24-F30 (NOT F23..: F23 "§F5 again, through a pipe" already existed): merge-race economics,
+    task-schema bounces, silent seamcheck pass, commit mid-batch, tool-timeout hang, human-only task dispatched,
+    plus F30 the gate that charged a PR for the file's history (the revert-verified-tags episodes). Each ends in a
+    rule pointing at Part I §6A.10.
+  * Part III new section "## P. The cft -> CFT_clean port (2026-09-29 ->)" with "### P1. Slab 1 - 63 modules, hidden
+    ours 0 (2026-09-30)" (scope, result, ledger, cost, the finalize's one Lean change, pointers).
+  Facts not verifiable in git (spend, bounce counts, 403 storm, tool-timeout hang, commit-mid-batch, repricing,
+  scheduling estimate) are cited as "operator log 2026-09-30"; git-verifiable ones cite the commit.
+
+  Lessons:
+  * Next time, grep the target file's existing numbering before taking section/failure numbers from a task text:
+    the description said "F1-F22" and "### F23..." but F23 already existed (`grep -n "^### F" TechDebt.md`).
+  * Next time, harvest with `grep -n -i -E "lesson|gotcha|dead end|trap|next session"` over the task notes plus the
+    gate/tool commit messages: the ~540 KB of slab-1 notes reduce to ~25 hits, and the commit bodies of
+    scripts/ and dashboard/tools/ carried the best-written lessons.
+  * Next time, check each operator-supplied fact against `git log --all --grep=<keyword>` before writing it: for
+    the parking failure git supplied the task ids, the dropped-cycle commit (`89e3cb41e`) and the unparking commit,
+    which turned a generic anecdote into an actionable rule (F29).

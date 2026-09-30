@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.transferOfMulAction",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `transferOfMulAction`",
+   "outcome": "seamcheck: transferOfMulAction_hom_single, hSquare1, transferOfMulAction_zero_norm no longer name a CFT constant",
+   "evidence": "full `lake build` = Build completed successfully (3725 jobs) (.lake/worker-build.log); seamcheck .lake/seams2.json: CFT.Foundations.CompleteResolutionRestrictedLift hidden_needs_ours = 0 (was 7 in .lake/seams.json), CFT.ProfiniteCohomology.TateNegOneShapiroCrux hidden_needs_ours = 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom (LinearMap.intertwiningMap_of_isIntertwiningMap _ _ (f := transferLinear H n) _)`, the known map with its equivariance proof.",
+ "task": "port-profinitecohomology-l02-4-1",
+ "date": "2026-10-01"
+}

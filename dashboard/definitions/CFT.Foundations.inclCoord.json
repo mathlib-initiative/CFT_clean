@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.inclCoord",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `inclCoord`",
+   "outcome": "seamcheck: inclCoord_smul no longer needs a CFT constant (residual `Subgroup.subtype`)",
+   "evidence": "full `lake build` = Build completed successfully (3725 jobs) (.lake/worker-build.log); seamcheck .lake/seams2.json: CFT.Foundations.CompleteResolutionRestrictedLift hidden_needs_ours = 0 (was 7 in .lake/seams.json), CFT.ProfiniteCohomology.TateNegOneShapiroCrux hidden_needs_ours = 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `fun c => H.subtype ∘ c`.",
+ "task": "port-profinitecohomology-l02-4-1",
+ "date": "2026-10-01"
+}

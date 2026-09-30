@@ -44,16 +44,17 @@ This module supplies the reusable inclusion-induced permutation-module map
   the identity `φ` (definitionally `hAugRaw`).
 -/
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory
 
 universe u
 
 namespace CFT.Foundations
+
+-- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
+-- automatically from the [Finite] binders below at the tier boundary
+-- (Fintype.ofFinite; proof-irrelevance defeq).
+noncomputable local instance instFintypeOfFiniteCRRLift (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G] (H : Subgroup G)
 
@@ -62,6 +63,7 @@ noncomputable local instance instFintypeSubgroupCRRLift : Fintype ↥H := Fintyp
 /-- The coordinatewise inclusion `↥H^{n+1} → G^{n+1}`, `c ↦ H.subtype ∘ c`.  It is
 `↥H`-equivariant because `↥H` acts on `G` through its inclusion `H.subtype`. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
+@[implicit_reducible]
 def inclCoord (n : ℕ) : (Fin (n + 1) → ↥H) → (Fin (n + 1) → G) :=
   fun c => H.subtype ∘ c
 
@@ -89,6 +91,7 @@ underlying `k`-modules it is `MonoidAlgebra.mapDomainLinearMap k k (inclCoord H 
 
 blueprint.tex `foundations:restr-complete` (Lemma 1.19). -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
+@[implicit_reducible]
 noncomputable def inclOfMulAction (n : ℕ) :
     Rep.ofMulAction k ↥H (Fin (n + 1) → ↥H) ⟶
       (Rep.resFunctor H.subtype).obj (Rep.ofMulAction k G (Fin (n + 1) → G)) :=
@@ -192,6 +195,7 @@ variable [DecidableEq G]
 
 open scoped Classical in
 /-- The fiber of the coset-representative index map over `d`. -/
+@[implicit_reducible]
 noncomputable def cosetFiber (n : ℕ) (d : Fin (n + 1) → ↥H) : Finset (Fin (n + 1) → G) :=
   Finset.univ.filter (fun c => (fun i => cosetRep H (c i)) = d)
 
@@ -202,6 +206,7 @@ lemma mem_cosetFiber (n : ℕ) (d : Fin (n + 1) → ↥H) (c : Fin (n + 1) → G
 
 open scoped Classical in
 /-- The transfer (preimage-sum) `k`-linear map, transpose of the coset map. -/
+@[implicit_reducible]
 noncomputable def transferLinear (n : ℕ) :
     MonoidAlgebra k (Fin (n + 1) → ↥H) →ₗ[k] MonoidAlgebra k (Fin (n + 1) → G) :=
   Finsupp.linearCombination k
@@ -248,6 +253,7 @@ lemma transferLinear_ofMulAction_single (n : ℕ) (h : ↥H) (d : Fin (n + 1) �
 
 open scoped Classical in
 /-- The reusable transfer map on permutation modules, transpose of `fPosComponent n`. -/
+@[implicit_reducible]
 noncomputable def transferOfMulAction (n : ℕ) :
     Rep.ofMulAction k ↥H (Fin (n + 1) → ↥H) ⟶
       (Rep.resFunctor H.subtype).obj (Rep.ofMulAction k G (Fin (n + 1) → G)) :=
@@ -270,6 +276,7 @@ open scoped Classical in
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
 /-- The degree `-1` component `gNegOne : Q.X (-1) ⟶ P.X (-1)`, transpose of `fPosComponent 0`
 transported through `dualStandardComplex_xIso`. -/
+@[implicit_reducible]
 noncomputable def gNegOne :
     (completeStandardResolution k ↥H).complex.X (-1)
       ⟶ (completeStandardResolutionRestricted (k := k) H).complex.X (-1) :=
@@ -704,6 +711,15 @@ noncomputable def standardToRestrictedLift :
     (Y := (completeStandardResolutionRestricted (k := k) H).complex)
     (liftFamily (k := k) H) (liftFamily_comm H)
 
+@[simp] lemma standardToRestrictedLift_f_zero :
+    (standardToRestrictedLift (k := k) H).f 0 = gZero H := rfl
+
+@[simp] lemma standardToRestrictedLift_f_negOne :
+    (standardToRestrictedLift (k := k) H).f (-1) = gNegOne H := rfl
+
+@[simp] lemma standardToRestrictedLift_f_negTwo :
+    (standardToRestrictedLift (k := k) H).f (-2) = gNegTwo H := rfl
+
 -- blueprint.tex foundations:restr-complete (Lemma 1.19)
 /-- The identity `φ = 𝟙` is covered by `standardToRestrictedLift`: the two
 `CompleteResolution.Covers` squares reduce to `hAug` and `hCoaug` (the `≫ φ` /
@@ -713,20 +729,7 @@ theorem standardToRestrictedLift_covers :
       (completeStandardResolutionRestricted (k := k) H)
       (𝟙 (Rep.trivial k ↥H k)) (standardToRestrictedLift H) := by
   refine ⟨?_, ?_⟩
-  · change liftFamily (k := k) H 0 ≫ (completeStandardResolutionRestricted (k := k) H).augmentation
-      = (completeStandardResolution k ↥H).augmentation ≫ 𝟙 _
-    rw [liftFamily_zero, Category.comp_id, hAug]
-  · change (completeStandardResolution k ↥H).coaugmentation ≫ liftFamily (k := k) H (-1)
-      = 𝟙 _ ≫ (completeStandardResolutionRestricted (k := k) H).coaugmentation
-    rw [liftFamily_negOne, Category.id_comp, hCoaug]
-
-@[simp] lemma standardToRestrictedLift_f_zero :
-    (standardToRestrictedLift (k := k) H).f 0 = gZero H := rfl
-
-@[simp] lemma standardToRestrictedLift_f_negOne :
-    (standardToRestrictedLift (k := k) H).f (-1) = gNegOne H := rfl
-
-@[simp] lemma standardToRestrictedLift_f_negTwo :
-    (standardToRestrictedLift (k := k) H).f (-2) = gNegTwo H := rfl
+  · rw [standardToRestrictedLift_f_zero, Category.comp_id, hAug]
+  · rw [standardToRestrictedLift_f_negOne, Category.id_comp, hCoaug]
 
 end CFT.Foundations

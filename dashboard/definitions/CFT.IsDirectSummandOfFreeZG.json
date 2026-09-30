@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.IsDirectSummandOfFreeZG",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the definition's own equation lemma: `rw [IsDirectSummandOfFreeZG] at h` before destructuring (`tateTrivial_of_isDirectSummandOfFreeZG`) and `rw [IsDirectSummandOfFreeZG]` before the anonymous-constructor `refine` (`isDirectSummandOfFreeZG_of_twoConsecutiveDegrees`)",
+   "outcome": "seam removed; module builds",
+   "evidence": "seamcheck CFT.Triviality.Criterion before: both theorems FAIL with needs ['CFT.IsDirectSummandOfFreeZG'(, 'Function.Surjective')]; after (.lake/seams.json): `tateTrivial_of_isDirectSummandOfFreeZG` passes, `isDirectSummandOfFreeZG_of_twoConsecutiveDegrees` residual needs ['Function.Surjective'] only (Mathlib convention)"
+  }
+ ],
+ "reason": "A Prop-valued predicate `def` (an existential), not a transparent data wrapper, so it is not tagged; consumers unfold it through its equation lemma, which the seam checker accepts — same verdict and idiom as `CFT.TwoConsecutiveDegreesHypothesis` (port-triviality-l04-1).",
+ "task": "port-triviality-l06-1",
+ "date": "2026-10-02"
+}

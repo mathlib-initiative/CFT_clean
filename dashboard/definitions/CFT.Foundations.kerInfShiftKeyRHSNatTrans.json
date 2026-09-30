@@ -6,10 +6,15 @@
    "fix": "`@[implicit_reducible]` on the `def` in its defining module (transparent wrapper: composite of three known natural transformations.)",
    "outcome": "Works: the tag lands, the whole tree builds green, and the seams that needed this definition disappear from the seamcheck report.",
    "evidence": "Tagged in one pass in its defining module (CFT/Foundations/InflationRestriction.lean, resp. CFT/Foundations/DimensionShiftFunctor.lean for `shiftUpFunctor`), then: `lake build` → 'Build completed successfully (3548 jobs)' with no new warnings (only the 6 licensed sorries), and `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-ir2.json CFT.Foundations.InflationRestriction CFT.Foundations.DimensionShiftFunctor` → CFT.Foundations.InflationRestriction: declared `ours` seams 14 → 6, hidden `ours` 59 → 41 (all 41 in dashboard/seam-baseline.json), fail 83 → 73; the six survivors each need exactly one untagged definition (`shiftUpShortComplex` ×5, `conjEndo` ×1), both of which live in modules that cannot be touched by this contribution (see their own verdict files)."
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.kerInfShiftKeyRHSNatTrans` (CFT/Foundations/InflationRestriction.lean:4345): `NatTrans` record assembled from known components",
+   "outcome": "tag landed in the defining module; the full build stays green and every seam that was load-bearing on this definition disappears (declared `ours` seams of CFT.Foundations.InflationRestriction 14 → 6, hidden `ours` 59 → 41, all six residual seams now load-bearing only on the three wrappers that live in other modules).",
+   "evidence": "lake build → `Build completed successfully (3541 jobs)` with all 34 tags in place; `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams2.json CFT.Foundations.InflationRestriction` → checked 165 fail 73 hidden 60 declared 13, hidden `ours` 41, declared `ours` 6 (before the tags, same command/worktree: fail 83 hidden 68 declared 15, hidden `ours` 59, declared `ours` 14). This definition appears in no load-bearing (`needs`) set afterwards."
   }
  ],
- "reason": "Transparent wrapper — composite of three known natural transformations.  PORT_STANDARD.md §5 licenses `@[implicit_reducible]` for exactly this shape; the tag is the permanent fix, so no consumer carries a marker for it any more.",
- "wrapper": "composite of three known natural transformations.",
- "task": "port-classformations-l02-1-1",
- "date": "2026-09-30"
+ "reason": "Transparent wrapper — composite of three known natural transformations.  PORT_STANDARD.md §5 licenses `@[implicit_reducible]` for exactly this shape; the tag is the permanent fix, so no consumer carries a marker for it any more. | Transparent wrapper (PORT_STANDARD.md §5): `NatTrans` record assembled from known components. Tagging it is the standard's own fix, it needs no restatement of any theorem, and the full build is green.",
+ "task": "port-classformations-l02-1-1, port-profinitecohomology-l01-2-2",
+ "date": "2026-09-30",
+ "wrapper": "composite of three known natural transformations."
 }

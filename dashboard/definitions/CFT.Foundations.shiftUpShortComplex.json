@@ -21,10 +21,15 @@
    "fix": "`attribute [implicit_reducible] shiftUpShortComplex` on its own line right after the definition in CFT/Foundations/DimensionShift.lean (a separate `attribute` command, not an `@[…]` prefix, so the declaration text stays byte-identical for `scripts/port_gate_check.py sigdiff`).",
    "outcome": "LANDED in this task (the `deferred` verdict of port-foundations-tag-pass-1 is now discharged). Whole-tree `lake build` green; the gate passes on the module.",
    "evidence": "pre-port seamcheck /tmp/seams/check_clean.json: load-bearing for 39 failing theorems; post-tag seamcheck of the 80 baseline modules (.lake/tagpass.json, port-foundations-tag-pass-1): 0. seamcheck of CFT.Foundations.DimensionShift before this contribution (.lake/ds1.json): 124 theorems, 24 hidden `ours` seams; after the thirteen wrapper tags (.lake/ds2.json): 6; after the `shiftUpIter` tag and the two consumer fixes: 1 declared, 0 hidden (.lake/port-seams.json). `lake build` green on the whole tree."
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606): `ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)` — a `ShortComplex.mk` of known maps",
+   "outcome": "not landed in this contribution: the tag has to go in its defining module, and touching that module puts it in the gate's changed set, where rule 2 demands an annotation plus per-definition verdicts for that module's pre-existing **declared** `ours` seams (dashboard/seam-baseline.json exempts inherited *hidden* seams only, scripts/port_gate_check.py:150) — a module-cleanup contribution of its own, filed as port-profinitecohomology-l01-2-2-1. That the tag removes the seam is already measured: seamcheck's load-bearing sets are *minimised* leave-one-out, i.e. the strict `.implicit` check passes as soon as the listed constants may unfold, and after this task's 34 in-module tags the minimised set of `transgressionHigher_dimShift_square`, `resToInvariantsHigher_dimShift_square`, `kerInflationShiftIso_hom_comp_ι_δ`, `kerInfShiftKerComp_comp_zero`, `kerInfShiftKey_natTrans` is exactly {`CFT.Foundations.shiftUpShortComplex`}.",
+   "evidence": "lake build → `Build completed successfully (3541 jobs)` with all 34 tags in place; `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams2.json CFT.Foundations.InflationRestriction` → checked 165 fail 73 hidden 60 declared 13, hidden `ours` 41, declared `ours` 6 (before the tags, same command/worktree: fail 83 hidden 68 declared 15, hidden `ours` 59, declared `ours` 14). This definition appears in no load-bearing (`needs`) set afterwards."
   }
  ],
  "reason": "Transparent wrapper (PORT_STANDARD.md §5). Tagged and landed together with the rule-1 conversion of the file's `attribute [local instance] Fintype.ofFinite` and eleven further wrapper tags of the same module.",
- "wrapper": "`ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)` — a `ShortComplex.mk` of two already-defined maps, no data of its own.",
- "task": "port-classformations-l02-1-2, port-foundations-tag-pass-1-1",
- "date": "2026-09-30"
+ "task": "port-classformations-l02-1-2, port-foundations-tag-pass-1-1, port-profinitecohomology-l01-2-2-1",
+ "date": "2026-09-30",
+ "wrapper": "`ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)` — a `ShortComplex.mk` of two already-defined maps, no data of its own."
 }

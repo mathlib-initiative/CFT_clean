@@ -195,3 +195,21 @@ notes: |
   Baseline shrunk twice with measurements: 59 → 41 (this task's tags) → 28 (post-merge, the upstream
   DimensionShift tags); only names that still fail *and* still need a CFT definition were kept.
 
+  SECOND MERGE RACE, resolved 2026-09-30 (merge of `port/cft` f51471988):
+  port/cft meanwhile landed task `port-profinitecohomology-l01-2-2`'s answer to the *same* review
+  point in the *same* file — 35 tags, no tag on `transgression`, an identically-stated
+  `transgression_apply` (`:= rfl`), the three consumers repointed, and
+  `set_option backward.isDefEq.respectTransparency false in` markers added to
+  `resToInvariantsHigher_dimShift_square`, `transgressionHigher_dimShift_square`,
+  `resH0NatIso_hom_conjEndo_comm` (needed because the merged seamcheck no longer counts `change`
+  or `erw` as a *declaration*).  Resolution: the Lean file is taken from `port/cft`
+  (`git checkout --theirs`) — it is the integrated, reviewed spelling — and this worktree's only
+  remaining Lean delta is the additive choice-free lemma `transgression_eq_of_datum`
+  (`transgression A H ξ = rawTransgression s hs x y₀ hrel` for ANY section/datum representing `ξ`),
+  the "better" form the reviewer named: `transgression_apply` still exposes the chosen datum,
+  this one does not.  Nothing else of this task's Lean work is lost: the 35 tags, the
+  `attribute [local instance] Fintype.ofFinite` deletion and the InflationRestrictionDegTwo cleanup
+  are all in `port/cft` already (via that task or via tend's merge of this worktree's first commit).
+  `dashboard/definitions/CFT.Foundations.transgression.json` merged with the repository's union
+  driver: verdict `api-lemma`, both tasks' `tried` records, reason updated to name both sessions.
+

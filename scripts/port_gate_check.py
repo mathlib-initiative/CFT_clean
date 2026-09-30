@@ -333,8 +333,18 @@ def cmd_seams(seams_json, files):
     base_srcs = {}   # module -> merge-base source (None for new modules)
     budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
     hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0
+    timed_out_new = []
     for m in d["modules"]:
         theorems += m["ok"] + m["fail"]
+        if m.get("timed_out") or (m.get("checked", 0) == 0 and (m.get("ok", 0) + m.get("fail", 0)) == 0):
+            # the checker did not finish this module: nothing below can be trusted for it
+            mp = Path(m["module"].replace(".", "/") + ".lean")
+            if base and show(base, str(mp)) is not None:
+                print(f"   (seamcheck timed out on pre-existing module {m['module']} — its seams are inherited debt; not judged here. "
+                      f"Re-measure it for the dashboard with a larger --timeout.)")
+            else:
+                timed_out_new.append(m["module"])
+            continue
         p = Path(m["module"].replace(".", "/") + ".lean")
         src = p.read_text(encoding="utf-8", errors="ignore") if p.exists() else ""
         if m["module"] not in base_srcs: base_srcs[m["module"]] = show(base, str(p)) if base else None
@@ -373,6 +383,9 @@ def cmd_seams(seams_json, files):
                 if missing:
                     bad_attempt.append((m["module"], short, missing))
     print(f"   seams: {theorems} theorems in {len(d['modules'])} module(s); hidden ours {len(hidden)}; declared ours {len(declared)}; mode {cfg.get('mode')}")
+    if timed_out_new:
+        fail("seamcheck did not finish on NEW module(s) " + ", ".join(timed_out_new) + f" (timeout {os.environ.get('PORT_GATE_SEAM_TIMEOUT', '2400')} s): "
+             "an unchecked new module cannot pass rule 2. Split the module, or raise PORT_GATE_SEAM_TIMEOUT for this gate run and say so in the task notes.")
     if hidden:
         fail("hidden `ours` seams (rule 2) — remove at the definition (@[implicit_reducible] on a transparent wrapper, or an API lemma), or mark the theorem and annotate it:\n  "
              + "\n  ".join(f"{m}::{t}  needs {c}" for m, t, c in hidden[:20]))

@@ -43,10 +43,6 @@ No placeholder is committed for the transgression map itself: a weak stand-in fo
 definition is deferred to `foundations-15-1` rather than stubbed here.
 -/
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-
 open CategoryTheory
 
 namespace CFT.Foundations
@@ -1096,15 +1092,15 @@ noncomputable def transgression (A : Rep k G) (H : Subgroup G) [H.Normal] :
           rawTransgression_smul s hs hξ.choose hξ.choose_spec.choose r
             hξ.choose_spec.choose_spec.2.2 hrelS
 
-/-- **The intended unfolding point of `transgression`** (`rfl`-API lemma, PORT_STANDARD.md
-§1 bucket `rfl-api`): on a class `ξ` the transgression is the raw transgression of the
-datum *chosen* by `exists_transgression_datum` for the normalised section
+/-- **The intended unfolding point of `transgression`** (`rfl`-API lemma): on a
+`G/H`-invariant class `ξ`, `tg ξ` is the raw transgression of the datum that
+`exists_transgression_datum` chooses for the fixed normalised section
 `transgressionSection H`.
 
-`transgression` is deliberately **not** `@[implicit_reducible]`: its `toFun` makes a
-`Classical` choice of datum, and making that choice term unfoldable for every downstream
-consumer is not a relabel. Consumers use this lemma, or — better, because it mentions no
-chosen datum at all — `transgression_eq_of_datum` below. -/
+`transgression` is deliberately *not* `@[implicit_reducible]`: its value is an
+`Exists.choose`, so unfolding it in unification would expose the arbitrary
+chosen datum that `rawTransgression_datum_indep` / `rawTransgression_repr_indep`
+exist to hide. Consumers that need the datum rewrite with this lemma instead. -/
 theorem transgression_apply (A : Rep k G) (H : Subgroup G) [H.Normal]
     (ξ : (conjQuotientRepresentation A H 1).invariants) :
     transgression A H ξ =
@@ -1117,11 +1113,11 @@ theorem transgression_apply (A : Rep k G) (H : Subgroup G) [H.Normal]
           (transgressionSection_one H) ξ).choose_spec.choose_spec.2.2 := rfl
 
 /-- **Choice-free characterisation of the transgression.** For *any* section `s` of the
-quotient map and *any* transgression datum `(x, y₀, hrel)` whose class is `ξ`, the
+quotient map and *any* transgression datum `(x, y₀, hrel)` representing `ξ`, the
 transgression of `ξ` is the raw transgression of that datum — no reference to the datum
-chosen inside the definition. This is the lemma downstream proofs should use: it makes
-the `Classical.choose` inside `transgression` invisible (its well-definedness is exactly
-`rawTransgression_repr_indep`). -/
+chosen inside the definition.  This is the form downstream consumers should use: it hides
+the `Exists.choose` of `transgression` completely (its well-definedness is exactly
+`rawTransgression_repr_indep`), where `transgression_apply` above still exposes it. -/
 theorem transgression_eq_of_datum (A : Rep k G) (H : Subgroup G) [H.Normal]
     (ξ : (conjQuotientRepresentation A H 1).invariants)
     (s : G ⧸ H → G) (hs : ∀ γ, mk' H (s γ) = γ)
@@ -1175,12 +1171,9 @@ noncomputable def tgInfComplex : ShortComplex (ModuleCat k) :=
     (inf A H 2)
     (by
       -- `im(tg) ⊆ ker(inf₂)`: applied to any class `ξ`, `tg ξ` is a raw
-      -- transgression, and `inf₂` kills every raw transgression class.  The first
-      -- step is the API lemma `transgression_apply`, not an unfolding of the
-      -- definition (whose `toFun` chooses a datum classically).
+      -- transgression, and `inf₂` kills every raw transgression class.
       refine ModuleCat.hom_ext (LinearMap.ext fun ξ => ?_)
-      change (inf A H 2).hom (transgression A H ξ) = 0
-      rw [transgression_apply]
+      dsimp only [transgression]
       exact inf_rawTransgression_eq_zero (transgressionSection H)
         (transgressionSection_spec H) _ _
         (exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
@@ -1238,6 +1231,7 @@ theorem exists_transgression_preimage
   -- Fixed normalised section.
   set s := transgressionSection H with hsdef
   set hs := transgressionSection_spec H with hsspec
+  set hs1 := transgressionSection_one H with hs1def
   -- STEP 1: a normalised 2-cocycle representative `c` of `ξ'` with `c(1,1) = 0`.
   obtain ⟨c, hc, hc11⟩ := exists_normalized_representative (A.quotientToInvariants H) ξ'
   -- Inflation of `ξ'` vanishes ⇒ the inflated cocycle is a 2-coboundary `∂b`.
@@ -1337,10 +1331,15 @@ theorem exists_transgression_preimage
   set ξ : (conjQuotientRepresentation A H 1).invariants :=
     ⟨H1π (Rep.res H.subtype A) x₀, hinv⟩ with hξdef
   change transgression A H ξ = ξ'
-  -- Evaluate `tg ξ` on the datum `(x₀, y₀)` constructed above through the choice-free
-  -- API lemma `transgression_eq_of_datum` (which is `rawTransgression_repr_indep` applied
-  -- to the datum chosen inside the definition): no step here unfolds `transgression`.
-  rw [transgression_eq_of_datum A H ξ s hs x₀ y₀ rfl hrel]
+  -- Pass to the explicit raw-transgression class through the `rfl`-API lemma
+  -- `transgression_apply` (the intended unfolding point of `transgression`),
+  -- rather than unfolding the definition here.
+  rw [transgression_apply]
+  set hd := exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
+    (transgressionSection_one H) ξ with hddef
+  rw [rawTransgression_repr_indep (transgressionSection H) (transgressionSection_spec H)
+    hd.choose hd.choose_spec.choose s hs x₀ y₀
+    hd.choose_spec.choose_spec.1 hd.choose_spec.choose_spec.2.2 hrel]
   -- The raw transgression of `(x₀, y₀)` is `[c] = ξ'`.
   rw [← hc, rawTransgression]
   congr 1
@@ -1883,9 +1882,15 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
     transgression A H (resToInvariants A H x) = 0 := by
   -- a genuine `G`-cocycle `X` representing `x`
   obtain ⟨X, hX⟩ := (ModuleCat.epi_iff_surjective (H1π A)).1 inferInstance x
+  -- Reduce to the explicit raw-transgression class through the `rfl`-API lemma
+  -- `transgression_apply` (the intended unfolding point of `transgression`),
+  -- rather than unfolding the definition here.
+  rw [transgression_apply]
   set s := transgressionSection H with hsdef
   set hs := transgressionSection_spec H with hsspec
+  set hs1 := transgressionSection_one H with hs1def
   set ξ := resToInvariants A H x with hξdef
+  set hdatum := exists_transgression_datum s hs hs1 ξ with hddef
   -- The restricted cocycle `xH := X|_H`.
   have hxHmem : (fun τ : H => (X : G → A.V) (τ : G))
       ∈ cocycles₁ (Rep.res H.subtype A) := by
@@ -1903,8 +1908,11 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
       show res A H 1 = groupCohomology.map H.subtype (𝟙 (Rep.res H.subtype A)) 1 from rfl,
       groupCohomology.H1π_comp_map_apply]
     congr 1
-  -- the constructed datum represents `ξ` (`ξ.val` *is* `(res A H 1).hom x`)
-  have hcohom : H1π (Rep.res H.subtype A) xH = ξ.val := hHval
+  -- classes of the chosen and constructed data agree
+  have hcohom : H1π (Rep.res H.subtype A) hdatum.choose
+      = H1π (Rep.res H.subtype A) xH := by
+    rw [hdatum.choose_spec.choose_spec.1]
+    exact hHval.symm
   -- the constructed datum satisfies the defining relation
   have hrel : DefiningRelation s xH y₀ := by
     intro σ τ
@@ -1917,10 +1925,9 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
     rw [hc (τ : G) sγ, hc sγ ((sγ)⁻¹ * (τ : G) * sγ)] at key
     rw [sub_eq_sub_iff_add_eq_add]
     exact key.symm
-  -- Evaluate `tg ξ` on the *constructed* datum through the choice-free API lemma
-  -- `transgression_eq_of_datum` (which is `rawTransgression_repr_indep` applied to the
-  -- datum chosen inside the definition); no step of this proof unfolds `transgression`.
-  rw [transgression_eq_of_datum A H ξ s hs xH y₀ hcohom hrel]
+  -- swap the chosen datum for the constructed one
+  rw [rawTransgression_repr_indep s hs hdatum.choose hdatum.choose_spec.choose
+    s hs xH y₀ hcohom hdatum.choose_spec.choose_spec.2.2 hrel]
   -- the extended cochain equals `X`
   have hy : ∀ σ : G, extendedCochain s hs xH y₀ σ = (X : G → A.V) σ := by
     intro σ
@@ -1977,17 +1984,21 @@ of blueprint.tex `\label{foundations:inf-res}` (Prop. 1.29). -/
 theorem resTgComplex_exact : (resTgComplex A H).Exact := by
   rw [ShortComplex.moduleCat_exact_iff]
   intro ξ hg
+  -- `g ξ = 0` is exactly the vanishing of the raw transgression class: the
+  -- `ShortComplex.mk` projection is `change`d away, and the transgression map is
+  -- rewritten through its `rfl`-API lemma `transgression_apply` (the intended
+  -- unfolding point of `transgression`), not unfolded here.
+  change transgression A H ξ = 0 at hg
+  rw [transgression_apply A H ξ] at hg
   -- Fixed normalised section and the chosen transgression datum of `ξ`.
   set s := transgressionSection H with hsdef
   set hs := transgressionSection_spec H with hsspec
   set hs1 := transgressionSection_one H with hs1def
   set hdatum := exists_transgression_datum s hs hs1 ξ with hddef
-  -- `g ξ = 0` is exactly the vanishing of the raw transgression class of the datum
-  -- chosen by the definition; that identification is the API lemma
-  -- `transgression_apply`, not an unfolding of `transgression`.
-  replace hg : rawTransgression s hs hdatum.choose hdatum.choose_spec.choose
-      hdatum.choose_spec.choose_spec.2.2 = 0 :=
-    (transgression_apply A H (ξ : (conjQuotientRepresentation A H 1).invariants)).symm.trans hg
+  -- Fold the section data of `hg` back into those local abbreviations (a
+  -- `zetaDelta` step on let-bound locals: no constant is unfolded here).
+  change rawTransgression s hs hdatum.choose hdatum.choose_spec.choose
+      hdatum.choose_spec.choose_spec.2.2 = 0 at hg
   -- So the `G/H`-2-cocycle `c` is a coboundary `∂z`, `z : G/H → Aᴴ`.
   rw [rawTransgression, groupCohomology.H2π_eq_zero_iff, coboundaries₂,
     LinearMap.mem_range] at hg
@@ -2159,6 +2170,7 @@ analog of `CFT.Foundations.resToInvariants`, obtained from `res A H n` by
 five-term inflation–restriction sequence, landing in its true target, the
 `G/H`-invariants domain `(conjQuotientRepresentation A H n).invariants`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def resToInvariantsHigher (n : ℕ) :
     groupCohomology A n →ₗ[k] (conjQuotientRepresentation A H n).invariants where
   toFun x := ⟨(res A H n).hom x, res_mem_invariantsHigher A H n x⟩
@@ -2196,7 +2208,6 @@ around the term `Hⁿ(G, A)` of the degree-`n` five-term inflation–restriction
 sequence. The first map is `CFT.Foundations.inf … n`, the second is
 `resToInvariantsHigher` (corestriction of `resⁿ` into the `G/H`-invariants). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — degree-n inf/res complex
-@[implicit_reducible]
 noncomputable def infResComplexHigher (n : ℕ) (hn : 1 ≤ n)
     (hvanish : ∀ i, 1 ≤ i → i ≤ n - 1 →
       CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i)) :
@@ -2614,6 +2625,9 @@ theorem shiftUp_hvanish_of (n : ℕ)
     (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
       i (i + 1) rfl) hiso)
 
+-- Declared seam (dashboard/annotations.json, cause `construction`): the res/δ square's
+-- `change` step needs `CFT.Foundations.shiftUpShortComplex` to unfold.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Restriction/δ dimension-shift square, `ShortComplex`-morphism form.** The
 corestricted restriction commutes with the connecting isos: the `G`-level
 dimension-shift `groupCohomology.δ` (degree `m+1 → m+2`) followed by `resToInvariantsHigher`
@@ -2636,6 +2650,9 @@ theorem resToInvariantsHigher_dimShift_square (m : ℕ) :
   rw [← conjInvariantsDimShiftEquiv_resToInvariantsHigher A H (m + 1) (by omega) y,
     LinearEquiv.symm_apply_apply]
 
+-- Declared seam (dashboard/annotations.json, cause `construction`): the tg/δ square's
+-- `change` steps need `CFT.Foundations.shiftUpShortComplex` to unfold.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Transgression dimension-shift square, `ShortComplex`-morphism form.** The
 degree-`(m+2)` transgression for `A` factors, through the connecting isos, as the
 degree-`(m+1)` transgression for `shiftUp A`: precomposing with
@@ -3115,6 +3132,9 @@ lemma inf_invSESa_δ (A : Rep k G) (H : Subgroup G) [H.Normal] (n : ℕ) :
         (quotientToInvariants_lift_naturality H (shiftUpShortComplex A).g))
     n (n + 1) rfl).symm
 
+-- Declared seam (dashboard/annotations.json, cause `construction`): this proof needs
+-- `CFT.Foundations.conjEndo` to unfold.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` `G/H`-equivariance of the `H⁰(H, -) ≅ (-)ᴴ` identification.**
 
 For `X : Rep k G`, the natural isomorphism `resH0NatIso` identifies

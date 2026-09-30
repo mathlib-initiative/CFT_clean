@@ -41,13 +41,28 @@ This is a named standard result:
   section of a profinite surjection);
 * Ribes–Zalesskii, *Profinite Groups* (2nd ed.), Prop. 2.2.2.
 
-## Reuse audit and proof
+## Reuse audit (Mathlib-absent)
 
-Mathlib (at the pinned revision) has no continuous-section-of-profinite-surjection
-lemma: projectives in `Profinite` are the extremally disconnected spaces
-(`Mathlib/Topology/Category/Profinite/Projective.lean`), so a general profinite object
-is *not* projective, and the naive "cofiltered limit of finite-level sections" route
-fails because finite-level sections do not descend along the transition maps.
+Searched: `Mathlib/Topology/Category/Profinite/{Projective,EffectiveEpi}.lean`
+(projectives in `Profinite` are the extremally disconnected spaces, so a general
+profinite object is *not* projective — this does not give the section),
+`Mathlib/Topology/Algebra/ClopenNhdofOne.lean` and the profinite-group category,
+and for `Continuous`/`Function.RightInverse` section lemmas throughout
+`Mathlib/Topology`. Mathlib has no continuous-section-of-profinite-surjection
+lemma. The naive route "assemble a section as a cofiltered limit of finite-level
+sections" fails: continuous (locally constant) sections do **not** form a closed
+subset of the pointwise-limit space, and the finite-level sections `N/f(U) →
+M/U` do not descend along the transition maps (they refine the *wrong* way), so
+`nonempty_sections_of_finite_cofiltered_system` does not apply directly. The
+actual proof is the transfinite/Zorn refinement of Serre / Ribes–Zalesskii.
+
+Per `SOURCE.md` sorry-policy clause 2 (genuinely external and Mathlib-absent
+standard fact, invoked as such by the blueprint) it is stated faithfully and
+was closed with a `cited` sorry (as the repository still does for
+`nonempty_continuousNormalizedSection_of_finite_kernel` in
+`CFT/Foundations/ExtensionClassification.lean`) until the proof below.
+
+## Proof
 
 The proof here is Serre's Zorn refinement, written without quotient spaces. A
 *section datum* (`SectionData`) is a pair `(S, T)`: a subgroup `S ≤ ker f` and a closed

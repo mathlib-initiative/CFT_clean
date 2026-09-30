@@ -1,4 +1,61 @@
 {
+ "CFT.Cup.DegreeZeroCModelBridge::backward.isDefEq.respectTransparency.types=false::invariantCochainZero_cocyclesIso₀_cocyclesMk": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.standardComplex.ε",
+   "TypeCat.endEquiv"
+  ],
+  "note": "Declared seam kept (removing the scoped `.types` flag breaks `apply_fun` at the `cocyclesIso₀_hom_comp_f` step and the `diagonalHomEquiv_apply` rewrite: the `X.X 0 ⟶ C` vs `Rep.diagonal k G (0+1) ⟶ C` type identification). After repointing the proof to the API lemmas `invariantCochainZero_apply` / `invariantTrivialHom_hom_apply` (this task; verdict dashboard/definitions/CFT.Cup.invariantTrivialHom.json) the load-bearing set is Mathlib-only: `Rep.standardComplex.ε` and `TypeCat.endEquiv`.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DegreeZeroCModelBridge::upstream::tateCohomologyIsoLinearYonedaHomology_inv_homologyπ_eq_tateH0ToTateZero": {
+  "cause": "upstream",
+  "needs": [
+   "TypeCat.endEquiv"
+  ],
+  "note": "Only Mathlib's `TypeCat.endEquiv` (behind `groupCohomology.cocyclesIso₀`/`H0Iso` element evaluation) must unfold; no CFT definition in the load-bearing set.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalChainPlusMinusBoundary::upstream::d_eqToHom_phiPlusMinus_int_single": {
+  "cause": "upstream",
+  "needs": [
+   "finCongr"
+  ],
+  "note": "`finCongr` (Mathlib, a plain `def` over `Fin.cast`) must unfold to identify the `finCongr`-reindexed basis tuple with the `Fin.cast`-reindexed one produced by the `eqToHom`/`termIso` transports; no CFT definition in the load-bearing set.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalChainPlusMinusBoundary::upstream::phiPlusMinus_one_comp_dTensorOne_reindexDiag_termIso_inv_single": {
+  "cause": "upstream",
+  "needs": [
+   "finCongr",
+   "HMul.hMul",
+   "Quiver.Hom"
+  ],
+  "note": "`finCongr` (Mathlib, a plain `def` over `Fin.cast`) must unfold to identify the `finCongr`-reindexed basis tuple with the `Fin.cast`-reindexed one produced by the `eqToHom`/`termIso` transports; no CFT definition in the load-bearing set. (Measured before the closing `rfl` was replaced by `simp only [eqToHom_refl, …, Fin.cast_cast, finCongr_apply, Function.comp_def]`.)",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalChainPlusMinusBoundary::upstream::term2_reindexDiag_boundary_termIso_inv_single": {
+  "cause": "upstream",
+  "needs": [
+   "finCongr"
+  ],
+  "note": "`finCongr` (Mathlib, a plain `def` over `Fin.cast`) must unfold to identify the `finCongr`-reindexed basis tuple with the `Fin.cast`-reindexed one produced by the `eqToHom`/`termIso` transports; no CFT definition in the load-bearing set.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Cup.DiagonalCornerBridgeRHS1::upstream::phiPlusMinus_dTensorOne_reindexDiag_corner_termIso_inv_single": {
+  "cause": "upstream",
+  "needs": [
+   "finCongr"
+  ],
+  "note": "`finCongr` (Mathlib, a plain `def` over `Fin.cast`) must unfold to identify the `finCongr`-reindexed basis tuple with the `Fin.cast`-reindexed one produced by the `eqToHom`/`termIso` transports; no CFT definition in the load-bearing set.",
+  "task": "port-cup-l09-1",
+  "date": "2026-09-30"
+ },
  "CFT.Cup.DiagonalMixedCancelMinusPlus::upstream::append_rev_castAdd_succAbove": {
   "cause": "upstream",
   "needs": [

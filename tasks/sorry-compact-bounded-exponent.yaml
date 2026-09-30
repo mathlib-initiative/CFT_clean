@@ -2,7 +2,7 @@ schema_version: '1'
 id: sorry-compact-bounded-exponent
 title: 'Fill the licensed sorry in CFT.ProfiniteCohomology.CompactBoundedExponent: connected compact abelian groups
   are divisible'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCohomology/CompactBoundedExponent.lean, theorem `connectedComponent_zero_eq_of_compact_boundedExponent`
@@ -53,5 +53,46 @@ description: |
     hypotheses are untouchable. `axiom` is never a substitute, nor are `admit`, `stop` or `sorryAx` (the gate counts
     them as bare `sorry`).
   * End `notes:` with a `Lessons:` block (rule of the run).
-notes: 'Filed 2026-09-30 by the operator on Edison''s decision: fill the licensed sorries with tend, in the same
-  run, with a two-session attempt budget and a memo as the fallback outcome (see description).'
+notes: |
+  Filed 2026-09-30 by the operator on Edison's decision: fill the licensed sorries with tend, in the same
+  run, with a two-session attempt budget and a memo as the fallback outcome (see description).
+
+  Session 1 (worker): OUTCOME A — proved, no Pontryagin duality needed. The statement of
+  `connectedComponent_zero_eq_of_compact_boundedExponent` is byte-identical; the licensed `cited` entry was
+  removed with `sorry_check.py --discharge CFT.ProfiniteCohomology.CompactBoundedExponent cited`.
+
+  Survey: Mathlib 8de4fb72 has no Peter-Weyl and only finite Pontryagin duality, but it does have the
+  spectral theorem for compact self-adjoint operators on a Hilbert space
+  (`ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot`, Analysis/InnerProductSpace/Spectrum),
+  Arzela-Ascoli for bounded continuous functions (`BoundedContinuousFunction.arzela_ascoli`), translations on
+  Lp (`Lp.compMeasurePreservingₗᵢ`, `measurePreserving_add_left`), `BoundedContinuousFunction.toLp` with
+  `toLp_injective` (open-positive measures), Urysohn (`exists_continuous_zero_one_of_isClosed`), Haar measure
+  `Measure.addHaar`. That is enough for a Peter-Weyl-lite argument (see the module docstring):
+  correlation operator `B v = (x ↦ ⟪φ(· - x), v⟫)` on `L²(M, Haar)` is compact and translation-equivariant;
+  eigenvectors of `B† B` (nonzero eigenvalue) are nearly fixed by small translations, and a finite-order
+  isometry that nearly fixes a vector fixes it (this is where the bounded exponent enters); stabilisers are
+  open, hence contain the identity component; spectral theorem ⇒ `B ∘ τ c = B` for `c` in the identity
+  component; a bump function with disjoint translate contradicts it for `c ≠ 0`.
+  No Fubini, no second countability, no finite-dimensionality of eigenspaces needed: the symmetric operator
+  is `B† ∘ B` (Mathlib adjoint), which is what sidesteps the product-measurability problem on
+  non-second-countable `M`.
+
+  New helper lemmas live in namespace `CFT.ProfiniteCohomology.CompactBoundedExponent` (16 lemmas, all
+  <= 40-line proofs). No new `def`s (all objects are passed as hypotheses/existentials), so seamcheck reports
+  0 hidden `ours`; the 14 hidden fails are upstream-only (Mathlib `mkOfCompact`, `LinearMap.mkContinuous`, …).
+
+  Lessons:
+  - Next time a "needs Pontryagin duality / Peter-Weyl" sorry concerns bounded-exponent or torsion compact
+    groups, try the compact-operator route first: `B† ∘ B` with `B` a correlation operator into `M →ᵇ ℝ` is
+    automatically self-adjoint, so no Fubini/product-measurability on a non-second-countable group is needed.
+  - Next time, to avoid `ours` seams in auxiliary constructions, do not introduce `def`s: state the helper
+    lemmas over an abstract operator given by an existential (`∃ B₀ : _ →L[ℝ] _, ∀ v x, B₀ v x = …`) and pass
+    the characterising equation as a hypothesis — seamcheck then sees only Mathlib constants.
+  - Watch for: `set w := A v - v` followed by `map_sub` rewrites the abbreviation back inside `A w`
+    (the unfolded `w` reappears); prove the step for an arbitrary `w` and instantiate instead.
+  - Watch for: a final `refine lemma … key` whose `key` mentions a `let`-bound CLM composite
+    (`(toLp).comp B₀`) timed out at `whnf` (200000 heartbeats); `simp only [B, T, comp_apply] at key` first.
+  - Watch for: `port_gate_check.py sig_items` treats any line *starting* with `lemma`/`def`/`theorem` — even
+    inside a docstring (here the base module doc ended in a line `lemma. -/`) — as a declaration, so rewriting
+    that docstring makes rule 5 report a phantom "signature removed". Keep such lines (and the following
+    lines up to the first `by`/`:=`) verbatim, or check with `sig_set(base) - sig_set(cur)` before the gate.

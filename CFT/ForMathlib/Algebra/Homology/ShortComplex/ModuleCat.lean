@@ -1,0 +1,108 @@
+/-
+Copyright (c) 2024 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+
+/-!
+# For Mathlib: homology maps in the explicit module presentation
+
+Staged for a Mathlib PR (not yet opened).  Target:
+`Mathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`, next to `moduleCatHomologyIso`.
+
+Mathlib presents the homology of a short complex `S` of modules as
+`LinearMap.ker S.g ⧸ LinearMap.range S.moduleCatToCycles` (`moduleCatLeftHomologyData`,
+`moduleCatHomologyIso`) but gives no description of `homologyMap φ` in that presentation.
+This file supplies it: `φ.τ₂` restricts to the kernels (`moduleCatCyclesMap φ`), the
+restriction descends to the quotients (`moduleCatHomologyMap φ`), and the resulting
+`LeftHomologyMapData` (`moduleCatLeftHomologyMapData φ`) gives the square
+`homologyMap_comp_moduleCatHomologyIso_hom`.
+
+**Delete this file when the bump containing the PR lands.**
+-/
+
+namespace CategoryTheory.ShortComplex
+
+variable {R : Type*} [Ring R] {S₁ S₂ : ShortComplex (ModuleCat R)} (φ : S₁ ⟶ S₂)
+
+@[simp]
+lemma moduleCatToCycles_apply_coe (S : ShortComplex (ModuleCat R)) (x : S.X₁) :
+    (S.moduleCatToCycles x : S.X₂) = S.f.hom x :=
+  LinearMap.codRestrict_apply ..
+
+/-- The map `ker S₁.g → ker S₂.g` induced by a morphism `φ : S₁ ⟶ S₂` of short complexes of
+modules (the restriction of `φ.τ₂`). -/
+def moduleCatCyclesMap : LinearMap.ker S₁.g.hom →ₗ[R] LinearMap.ker S₂.g.hom :=
+  φ.τ₂.hom.restrict fun x hx => by
+    rw [LinearMap.mem_ker] at hx ⊢
+    have h := congr($(φ.comm₂₃).hom x)
+    rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply, hx,
+      map_zero] at h
+    exact h
+
+@[simp]
+lemma moduleCatCyclesMap_apply_coe (x : LinearMap.ker S₁.g.hom) :
+    (moduleCatCyclesMap φ x : S₂.X₂) = φ.τ₂.hom x :=
+  LinearMap.coe_restrict_apply _ x
+
+lemma moduleCatCyclesMap_comp_moduleCatToCycles :
+    moduleCatCyclesMap φ ∘ₗ S₁.moduleCatToCycles = S₂.moduleCatToCycles ∘ₗ φ.τ₁.hom := by
+  ext y
+  simp only [LinearMap.comp_apply, moduleCatCyclesMap_apply_coe, moduleCatToCycles_apply_coe]
+  have h := congr($(φ.comm₁₂).hom y)
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply] at h
+  exact h.symm
+
+lemma moduleCatToCycles_range_le_comap :
+    LinearMap.range S₁.moduleCatToCycles ≤
+      (LinearMap.range S₂.moduleCatToCycles).comap (moduleCatCyclesMap φ) := by
+  intro c hc
+  obtain ⟨y, rfl⟩ := LinearMap.mem_range.1 hc
+  rw [Submodule.mem_comap, ← LinearMap.comp_apply, moduleCatCyclesMap_comp_moduleCatToCycles,
+    LinearMap.comp_apply]
+  exact LinearMap.mem_range_self _ _
+
+/-- The map `ker S₁.g ⧸ im S₁.f → ker S₂.g ⧸ im S₂.f` induced by a morphism `φ : S₁ ⟶ S₂` of
+short complexes of modules: `homologyMap φ` in the presentation `moduleCatHomologyIso`
+(`homologyMap_comp_moduleCatHomologyIso_hom`). -/
+def moduleCatHomologyMap :
+    (LinearMap.ker S₁.g.hom ⧸ LinearMap.range S₁.moduleCatToCycles) →ₗ[R]
+      (LinearMap.ker S₂.g.hom ⧸ LinearMap.range S₂.moduleCatToCycles) :=
+  Submodule.mapQ _ _ (moduleCatCyclesMap φ) (moduleCatToCycles_range_le_comap φ)
+
+@[simp]
+lemma moduleCatHomologyMap_mk (x : LinearMap.ker S₁.g.hom) :
+    moduleCatHomologyMap φ (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (moduleCatCyclesMap φ x) :=
+  rfl
+
+/-- The left homology map data of `φ : S₁ ⟶ S₂` on the explicit module presentations
+`moduleCatLeftHomologyData`. -/
+def moduleCatLeftHomologyMapData :
+    LeftHomologyMapData φ S₁.moduleCatLeftHomologyData S₂.moduleCatLeftHomologyData where
+  φK := ModuleCat.ofHom (moduleCatCyclesMap φ)
+  φH := ModuleCat.ofHom (moduleCatHomologyMap φ)
+  commi := rfl
+  commf' := ModuleCat.hom_ext (moduleCatCyclesMap_comp_moduleCatToCycles φ)
+  commπ := rfl
+
+@[simp]
+lemma moduleCatLeftHomologyMapData_φH :
+    (moduleCatLeftHomologyMapData φ).φH = ModuleCat.ofHom (moduleCatHomologyMap φ) :=
+  rfl
+
+-- The statement composes `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) with a
+-- morphism out of `ker ⧸ range`; these agree only by unfolding Mathlib's
+-- `moduleCatLeftHomologyData` (`cause: upstream`, as for Mathlib's own
+-- `moduleCatLeftHomologyData_descH_hom`).
+set_option backward.isDefEq.respectTransparency false in
+/-- `homologyMap φ` in the explicit module presentation `moduleCatHomologyIso`. -/
+@[reassoc]
+lemma homologyMap_comp_moduleCatHomologyIso_hom :
+    homologyMap φ ≫ S₂.moduleCatHomologyIso.hom =
+      S₁.moduleCatHomologyIso.hom ≫ ModuleCat.ofHom (moduleCatHomologyMap φ) := by
+  rw [← moduleCatLeftHomologyMapData_φH, moduleCatHomologyIso, moduleCatHomologyIso]
+  exact (moduleCatLeftHomologyMapData φ).homologyMap_comm
+
+end CategoryTheory.ShortComplex

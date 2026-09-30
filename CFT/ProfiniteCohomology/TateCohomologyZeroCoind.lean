@@ -688,6 +688,9 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
         (shEval1_norm_le H B) (fun x => ?_)
     · rw [key]
     · rw [hτ₂, shEval1_coe_eq_shEval1Underlying]
+      -- Adding `ModuleCat.hom_ofHom` to the `rw` leaves `shEval1Underlying H B ↑x = … ↑x`, whose
+      -- sides differ only in the carrier spelling (`(normShortComplexZero _).X₂` vs the `Rep`), so
+      -- `rw`'s reducible `rfl` fails there; this `rfl` passes seamcheck at `.implicit`.
       rfl
   -- Reduce the restricted presentation iso to the standard one merged with `homologyMap F 0`.
   have hres : (tateCohomologyZeroIsoCompleteStandardHomRestricted B).hom

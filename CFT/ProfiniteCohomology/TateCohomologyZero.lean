@@ -10,6 +10,7 @@ Authors: CFT contributors
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
 import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
 import Mathlib.RepresentationTheory.Invariants
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 import CFT.ProfiniteCohomology.Homology
 
 /-!
@@ -180,8 +181,10 @@ invariants map `f : A^G → B^{G'}` (`hψ`) induces, on the invariants/norm pres
 factors of `tateCohomologyZeroIso`), the map `Submodule.mapQ … f`.
 
 This is the reusable half of every degree-`0` "homology map in the invariants-quotient
-presentation" computation: it builds the `ShortComplex.LeftHomologyMapData` of `ψ` on the two
-module presentations and commutes it past the presentation isos. -/
+presentation" computation: the general module-presentation square
+`ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` (`CFT.ForMathlib`), followed by the
+identification of `ShortComplex.moduleCatHomologyMap ψ` with `mapQ … f` across the
+`Submodule.Quotient.equiv` presentation isos. -/
 theorem homologyMap_normShortComplexZero_comp_presentation {G' : Type u} [Group G'] [Fintype G']
     {A : Rep k G} {B : Rep k G'} (ψ : normShortComplexZero A ⟶ normShortComplexZero B)
     (f : A.ρ.invariants →ₗ[k] B.ρ.invariants)
@@ -198,52 +201,12 @@ theorem homologyMap_normShortComplexZero_comp_presentation {G' : Type u} [Group 
           (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A))
           (normSubmodule_map_ofEq A)).symm.toModuleIso.hom ≫
         ModuleCat.ofHom (Submodule.mapQ (normSubmodule A) (normSubmodule B) f hf) := by
-  -- `ψ.τ₂` carries the cycles `ker d₀₁ = A^G` to the cycles `ker d₀₁ = B^{G'}`.
-  have hker : ∀ x ∈ LinearMap.ker (normShortComplexZero A).g.hom,
-      ψ.τ₂.hom x ∈ LinearMap.ker (normShortComplexZero B).g.hom := by
-    intro x hx
-    have hxinv : x ∈ A.ρ.invariants := by rw [invariants_eq_ker_d₀₁ A]; exact hx
-    have hmem : ψ.τ₂.hom x ∈ B.ρ.invariants := by rw [hψ ⟨x, hxinv⟩]; exact (f ⟨x, hxinv⟩).2
-    rw [invariants_eq_ker_d₀₁ B] at hmem; exact hmem
-  -- The induced map on cycles, and its compatibility with the boundaries.
-  set fK : LinearMap.ker (normShortComplexZero A).g.hom →ₗ[k]
-      LinearMap.ker (normShortComplexZero B).g.hom :=
-    LinearMap.codRestrict _ (ψ.τ₂.hom.comp (LinearMap.ker (normShortComplexZero A).g.hom).subtype)
-      (fun x => hker x.1 x.2)
-  have hrange : LinearMap.range (normShortComplexZero A).moduleCatToCycles ≤
-      Submodule.comap fK (LinearMap.range (normShortComplexZero B).moduleCatToCycles) := by
-    rintro c ⟨y, rfl⟩
-    obtain ⟨w, hw⟩ := hf ⟨y, rfl⟩
-    refine ⟨w, Subtype.ext ?_⟩
-    have hwv := congrArg Subtype.val hw
-    rw [← hψ] at hwv
-    exact hwv
-  -- The left-homology map data of `ψ` on the module presentations.
-  let γ : ShortComplex.LeftHomologyMapData ψ (normShortComplexZero A).moduleCatLeftHomologyData
-      (normShortComplexZero B).moduleCatLeftHomologyData :=
-    { φK := ModuleCat.ofHom fK
-      φH := ModuleCat.ofHom (Submodule.mapQ _ _ fK hrange)
-      commi := by apply ModuleCat.hom_ext; ext x; rfl
-      commf' := by
-        apply ModuleCat.hom_ext
-        ext y
-        apply Subtype.ext
-        change ψ.τ₂.hom ((normShortComplexZero A).f.hom y)
-          = (normShortComplexZero B).f.hom (ψ.τ₁.hom y)
-        exact congr($(ψ.comm₁₂) y).symm
-      commπ := by
-        apply ModuleCat.hom_ext
-        ext x
-        rfl }
-  -- `moduleCatHomologyIso` is Mathlib's name for `moduleCatLeftHomologyData.homologyIso`.
-  have sq : ShortComplex.homologyMap ψ ≫ (normShortComplexZero B).moduleCatHomologyIso.hom
-      = (normShortComplexZero A).moduleCatHomologyIso.hom ≫ γ.φH :=
-    γ.homologyMap_comm
-  rw [← Category.assoc, sq, Category.assoc]
+  rw [← Category.assoc, ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom, Category.assoc]
   congr 1
   apply ModuleCat.hom_ext
   apply Submodule.linearMap_qext
   ext x
   exact congrArg (Submodule.Quotient.mk (p := normSubmodule B)) (Subtype.ext
     (hψ ((LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A)).symm x)))
+
 end CFT.ProfiniteCohomology

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.padicToQuot",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed: `padicToQuot_compat` no longer needs `CFT.ProfiniteCohomology.padicToQuot` at `.implicit` transparency; `PORT_GATE_BASE=b205f5a port_gate_check.py seams` reports hidden ours 0 for FunctorLimit + UniversalNorms; full `lake build` green",
+   "evidence": "CFT/ProfiniteCohomology/UniversalNorms.lean: @[implicit_reducible] above `noncomputable def padicToQuot`; .lake/remeasure-fix.json (seamcheck --cache auto)"
+  }
+ ],
+ "reason": "Transparent wrapper: `((quotSpanPowEquivZMod p n).symm : _ →+* _).comp (PadicInt.toZModPow n)` -- one `RingHom.comp` of two named maps. The consumer `padicToQuot_compat` ends its calc with `rfl` against that composite; after the tag the theorem typechecks at `.implicit` transparency with no remaining needs.",
+ "task": "port-slab-01-remeasure",
+ "date": "2026-09-30"
+}

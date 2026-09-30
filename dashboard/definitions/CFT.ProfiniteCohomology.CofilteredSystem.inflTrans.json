@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.CofilteredSystem.inflTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed: `CofilteredSystem.exists_modTrans_eq_zero` no longer needs `CFT.ProfiniteCohomology.CofilteredSystem.inflTrans` at `.implicit` transparency; `PORT_GATE_BASE=b205f5a port_gate_check.py seams` reports hidden ours 0 for FunctorLimit + UniversalNorms; full `lake build` green",
+   "evidence": "CFT/ProfiniteCohomology/FunctorLimit.lean: @[implicit_reducible] above `noncomputable def inflTrans`; .lake/remeasure-fix.json (seamcheck --cache auto)"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom (LinearMap.intertwiningMap_of_isIntertwiningMap _ _ (S.modTrans h).hom.toLinearMap _)` -- a bundled Rep morphism whose only data is the underlying linear map of `modTrans h` (the remaining field is a proof). The consumer `exists_modTrans_eq_zero` closes `(forget₂ _ _).map (inflTrans h) v = (modTrans h).hom v` by `exact`, which needs that unfolding; tagged rather than declared (PORT_STANDARD §2, wrapper tagging). Residual need of the theorem is Mathlib's `LinearMap.intertwiningMap_of_isIntertwiningMap` only (upstream/convention, not budgeted).",
+ "task": "port-slab-01-remeasure",
+ "date": "2026-09-30"
+}

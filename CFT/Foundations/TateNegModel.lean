@@ -83,6 +83,14 @@ lemma mem_equivariantValueFun {x : S → A} :
     x ∈ EquivariantValueFun A S ↔ ∀ (g : G) (s : S), x (g • s) = A.ρ g (x s) :=
   Iff.rfl
 
+variable {A S} in
+/-- The equivariance of an equivariant value function, as a named lemma: consumers use it
+instead of applying the membership proof `x.2` as a function, which unfolds the carrier of
+`EquivariantValueFun` (a transparency seam). -/
+lemma EquivariantValueFun.apply_smul (x : EquivariantValueFun A S) (g : G) (s : S) :
+    (x : S → A) (g • s) = A.ρ g ((x : S → A) s) :=
+  (mem_equivariantValueFun A S).1 x.2 g s
+
 /-- **Permutation-module universal property (value-function form).**  A
 `Rep`-morphism out of the permutation module `k[S] = Rep.ofMulAction k G S` is
 `k`-linearly equivalent to its equivariant value function `s ↦ f (MonoidAlgebra.single s 1)`;
@@ -127,6 +135,14 @@ noncomputable def ofMulActionValueEquiv :
     refine Subtype.ext (funext (fun s => ?_))
     change Finsupp.linearCombination k (x : S → A) (Finsupp.single s (1 : k)) = (x : S → A) s
     rw [Finsupp.linearCombination_single, one_smul]
+
+/-- The value function of a `Rep`-morphism `f` out of the permutation module is
+`s ↦ f (MonoidAlgebra.single s 1)`: the pointwise API of `ofMulActionValueEquiv`, which
+consumers use instead of unfolding it. -/
+lemma ofMulActionValueEquiv_apply_coe (f : ofMulAction k G S ⟶ A) (s : S) :
+    ((ofMulActionValueEquiv A S f : EquivariantValueFun A S) : S → A) s
+      = f.hom (MonoidAlgebra.single s (1 : k)) :=
+  rfl
 
 /-- The morphism recovered from an equivariant value function `x` by
 `Rep.ofMulActionValueEquiv A S`'s inverse takes the basis tuple `MonoidAlgebra.single s 1` back to
@@ -178,9 +194,8 @@ lemma ofMulActionValueEquiv_symm_mapValueFun {A B : Rep k G} {S : Type u} [MulAc
   apply (ofMulActionValueEquiv B S).injective
   rw [LinearEquiv.apply_symm_apply]
   refine Subtype.ext (funext fun s => ?_)
-  change φ.hom ((x : S → A) s)
-    = ((ofMulActionValueEquiv A S).symm x ≫ φ).hom (MonoidAlgebra.single s (1 : k))
-  rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
+  rw [mapValueFun_coe, ofMulActionValueEquiv_apply_coe, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply,
     ofMulActionValueEquiv_symm_hom_single]
 
 end Rep
@@ -206,6 +221,17 @@ noncomputable def dualStandardComplexValueEquiv (A : Rep k G) (n : ℕ) :
       Rep.EquivariantValueFun A (Fin (n + 1) → G) :=
   (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A)) ≪≫ₗ
     Rep.ofMulActionValueEquiv A (Fin (n + 1) → G)
+
+/-- Pointwise API of `dualStandardComplexValueEquiv`: the value function of a cochain `f` at a
+tuple `c` is `f` (transported along `dualStandardComplex_xIso`) on the basis tuple
+`MonoidAlgebra.single c 1`.  Consumers rewrite with it instead of unfolding the equivalence. -/
+lemma dualStandardComplexValueEquiv_apply_coe (A : Rep k G) (n : ℕ)
+    (f : (dualStandardComplex k G).X n ⟶ A) (c : Fin (n + 1) → G) :
+    (dualStandardComplexValueEquiv A n f : (Fin (n + 1) → G) → A) c
+      = (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A) f).hom
+          (MonoidAlgebra.single c 1) := by
+  rw [dualStandardComplexValueEquiv, LinearEquiv.trans_apply,
+    Rep.ofMulActionValueEquiv_apply_coe]
 
 open MonoidalCategory Finsupp
 
@@ -376,8 +402,10 @@ lemma reduce_injective (A : Rep k G) (n : ℕ) :
   refine Subtype.ext (funext fun τ => ?_)
   have hτ : (τ 0 : G) • (Fin.partialProd fun i => (τ i.castSucc)⁻¹ * τ i.succ) = τ :=
     Fin.partialProd_left_inv τ
-  have e1 := x₁.2 (τ 0) (Fin.partialProd fun i => (τ i.castSucc)⁻¹ * τ i.succ)
-  have e2 := x₂.2 (τ 0) (Fin.partialProd fun i => (τ i.castSucc)⁻¹ * τ i.succ)
+  have e1 := EquivariantValueFun.apply_smul x₁ (τ 0)
+    (Fin.partialProd fun i => (τ i.castSucc)⁻¹ * τ i.succ)
+  have e2 := EquivariantValueFun.apply_smul x₂ (τ 0)
+    (Fin.partialProd fun i => (τ i.castSucc)⁻¹ * τ i.succ)
   rw [hτ] at e1 e2
   rw [e1, e2, hcoeff]
 
@@ -613,10 +641,9 @@ lemma reduce_dualStandardComplexValueEquiv (A : Rep k G) (n : ℕ)
       = (dualStandardComplexValueEquiv A n f : (Fin (n + 1) → G) → A)
           (Fin.partialProd y0) := by
     simp [Finset.sum_apply', Finsupp.single_apply, Finset.sum_ite_eq']
-  rw [hL]
-  change (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A) f).hom
-        (MonoidAlgebra.single (Fin.partialProd y0) (1 : k)) = _
-  rw [dualHomChainsXEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+  rw [hL, dualStandardComplexValueEquiv, LinearEquiv.trans_apply,
+    Rep.ofMulActionValueEquiv_apply_coe, dualHomChainsXEquiv, LinearEquiv.trans_apply,
+    LinearEquiv.trans_apply,
     Finsupp.linearEquivFunOnFinite_symm_apply, diagonalHomEquiv_apply]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -857,10 +884,9 @@ lemma dualDiffLift_hom_comp_normHom (A : Rep k G) (n : ℕ) [NeZero n]
         (dualDiffLift A n x) ≫ normHom A).hom (MonoidAlgebra.single c (1 : k)))
       = (normHom A).hom (((Rep.ofMulActionValueEquiv (ind A) (Fin (n + 1) → G)).symm
           (dualDiffLift A n x)).hom (MonoidAlgebra.single c (1 : k))) := by
-    rw [Rep.hom_comp]; rfl
-  change (((Rep.ofMulActionValueEquiv (ind A) (Fin (n + 1) → G)).symm
-        (dualDiffLift A n x) ≫ normHom A).hom (MonoidAlgebra.single c (1 : k))) = 0
-  rw [hlhs, Rep.ofMulActionValueEquiv_symm_hom_single, normHom_hom_dualDiffLift A n x hx]
+    rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  rw [Rep.ofMulActionValueEquiv_apply_coe, Submodule.coe_zero, Pi.zero_apply, hlhs,
+    Rep.ofMulActionValueEquiv_symm_hom_single, normHom_hom_dualDiffLift A n x hx]
 
 /-- **The seam-shifted value function `x' = d* F` on `shiftDown A = ker ν`.**
 Packaging step of the Tate dimension-shift chase: since each `y(c) = (d*F)(c)`
@@ -1052,7 +1078,8 @@ via the explicit formula `reduce_apply_single_sum`. -/
 lemma reduce_surjective (A : Rep k G) (n : ℕ) :
     Function.Surjective (reduce A n) := by
   intro w
-  refine ⟨⟨fun τ => A.ρ (τ 0) (w (fun i => (τ i.castSucc)⁻¹ * τ i.succ)), ?_⟩, ?_⟩
+  refine ⟨⟨fun τ => A.ρ (τ 0) (w (fun i => (τ i.castSucc)⁻¹ * τ i.succ)),
+    (mem_equivariantValueFun A _).2 ?_⟩, ?_⟩
   · -- equivariance of the extended value function
     intro g τ
     have hpt : ∀ j, (g • τ) j = g * τ j := fun j => rfl
@@ -1230,7 +1257,7 @@ lemma reduce_mapValueFun {A B : Rep k G} (φ : A ⟶ B) (n : ℕ)
       = Finsupp.mapRange.linearMap φ.hom.toLinearMap (reduce A n x) := by
   rw [reduce_apply_single_sum, reduce_apply_single_sum, map_sum]
   refine Finset.sum_congr rfl fun y _ => ?_
-  rw [Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single]
+  rw [Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single, Rep.mapValueFun_coe]
   rfl
 
 /-- **Coefficient naturality of the reduce-cycle** (blueprint.tex

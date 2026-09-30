@@ -96,7 +96,8 @@ theorem groupHomologyδ_π_reduceCycle
     ComplexShape.next_eq' (ComplexShape.down ℕ) rfl
   -- The equivariant `S.g`-section lift of the representative, as a value function on `S.X₂`.
   set xLift : Rep.EquivariantValueFun S.X₂ (Fin (n + 2) → G) :=
-    ⟨negDegSeamLift hS n x, fun g τ => negDegSeamLift_equivariant hS n x g τ⟩ with hxLift
+    ⟨negDegSeamLift hS n x, (mem_equivariantValueFun _ _).2 fun g τ =>
+      negDegSeamLift_equivariant hS n x g τ⟩ with hxLift
   -- Source chain `z = reduce x` is a cycle (its inhomogeneous differential vanishes).
   have hz : (groupHomology.inhomogeneousChains S.X₃).d (n + 1) n (reduce S.X₃ (n + 1) x) = 0 := by
     have h := (reduce_d_eq_zero_iff S.X₃ (n + 1) x).mpr hx
@@ -104,6 +105,7 @@ theorem groupHomologyδ_π_reduceCycle
   -- The lift covers the representative: `S.g ∘ xLift = x` as value functions.
   have hg_lift : Rep.mapValueFun S.g xLift = x := by
     refine Subtype.ext (funext fun τ => ?_)
+    rw [mapValueFun_coe]
     exact negDegSeamLift_g hS n x τ
   -- `hy`: the chains map along `S.g` sends the lift chain to the source cycle chain.
   have hy : (groupHomology.chainsMap (MonoidHom.id G) S.g).f (n + 1)
@@ -228,7 +230,6 @@ section-independent `TateCohomology.δ …`, giving the bridge equality downstre
 
 section NegDegSeamCanonClass
 
-set_option backward.isDefEq.respectTransparency false in
 omit hS in
 /-- **Section-FREE homology-level connecting map on the explicit cycle**
 (blueprint.tex `foundations:dim-shift`; `cup:tate-explicit` Prop. 2.14 case
@@ -259,7 +260,8 @@ theorem groupHomologyδ_π_reduceCycle_canon (A : Rep k G) (n : ℕ)
   have hnext : (ComplexShape.down ℕ).next (n + 1) = n :=
     ComplexShape.next_eq' (ComplexShape.down ℕ) rfl
   set xLift : Rep.EquivariantValueFun (shiftDownShortComplex A).X₂ (Fin (n + 2) → G) :=
-    ⟨negDegSeamLiftCanon A n x, fun g τ => negDegSeamLiftCanon_equivariant A n x g τ⟩
+    ⟨negDegSeamLiftCanon A n x, (mem_equivariantValueFun _ _).2 fun g τ =>
+      negDegSeamLiftCanon_equivariant A n x g τ⟩
     with hxLift
   have hz : (groupHomology.inhomogeneousChains (shiftDownShortComplex A).X₃).d (n + 1) n
       (reduce (shiftDownShortComplex A).X₃ (n + 1) x) = 0 := by
@@ -267,6 +269,7 @@ theorem groupHomologyδ_π_reduceCycle_canon (A : Rep k G) (n : ℕ)
     rwa [hnext] at h
   have hg_lift : Rep.mapValueFun (shiftDownShortComplex A).g xLift = x := by
     refine Subtype.ext (funext fun τ => ?_)
+    rw [mapValueFun_coe]
     exact normHom_negDegSeamLiftCanon A n x τ
   have hy : (groupHomology.chainsMap (MonoidHom.id G) (shiftDownShortComplex A).g).f (n + 1)
         (reduce (shiftDownShortComplex A).X₂ (n + 1) xLift)

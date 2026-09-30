@@ -62,9 +62,14 @@ def relInvariants : Submodule R V where
   zero_mem' _ _       := map_zero _
   smul_mem' _ _ h _ _ := by rwa [map_smul, h]
 
+/-- Membership in `ρ.relInvariants N`: the API through which consumers see the carrier. -/
+@[simp] lemma mem_relInvariants {v : V} : v ∈ ρ.relInvariants N ↔ ∀ n ∈ N, ρ n v = v :=
+  Iff.rfl
+
 variable [hN : N.Normal]
 lemma rho_mem_relInvariants {v : V} (hv : v ∈ ρ.relInvariants N) (g : G) :
     ρ g v ∈ ρ.relInvariants N := by
+  rw [mem_relInvariants] at hv ⊢
   intro n hn
   rw [← mul_apply_eq_comp, ← map_mul, show n * g = g * (g⁻¹ * n * g) by simp [mul_assoc],
     map_mul, mul_apply_eq_comp, hv _ (hN.conj_mem' n hn g)]
@@ -94,8 +99,8 @@ def relInvariantsIntertwining (f : ρ →ⁱL ρ') :
 lemma le_relInvariantsRho_ker : N ≤ (ρ.relInvariantsRho N).toMonoidHom.ker := by
   intro n hn
   rw [MonoidHom.mem_ker]
-  ext ⟨_,hv⟩
-  apply hv _ hn
+  ext ⟨v, hv⟩
+  simpa using (mem_relInvariants ρ N).1 hv n hn
 
 /-- The representation of `G ⧸ N` on the `N`-invariants `ρ.relInvariants N`, obtained by
 factoring `ρ.relInvariantsRho N` through the quotient map `G → G ⧸ N`. -/
@@ -125,7 +130,11 @@ abbrev relInvariantsFunctor : TopRep R G ⥤ TopRep R (G ⧸ N) where
 
 variable {R} in
 /-- The inclusion into `π` of the `N`-invariants of `π`, regarded as a `G`-representation by
-restriction along the quotient map `G → G ⧸ N`. This is the component at `π` of `inflι`. -/
+restriction along the quotient map `G → G ⧸ N`. This is the component at `π` of `inflι`.
+
+`implicit_reducible`: a transparent wrapper (`TopRep.ofHom` of `Subtype.val`, every other field
+`rfl`), the twin of the tagged `CFT.ProfiniteCohomology.coeffInfl`. -/
+@[implicit_reducible]
 def inflιapp (π : TopRep R G) :
     (res (QuotientGroup.mk' N)) ((relInvariantsFunctor R N).obj π) ⟶ π :=
   TopRep.ofHom {

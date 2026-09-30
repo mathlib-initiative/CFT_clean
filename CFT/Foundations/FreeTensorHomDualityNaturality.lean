@@ -51,7 +51,8 @@ noncomputable def freeBasis (β : Type u) :
 @[simp]
 lemma freeBasis_apply (β : Type u) (i : β × G) :
     freeBasis (k := k) (G := G) β i = Finsupp.single i.1 (MonoidAlgebra.single i.2 1) := by
-  simp [freeBasis, Module.Basis.reindex_apply, MonoidAlgebra.basis_apply]
+  rw [freeBasis]
+  simp [Module.Basis.reindex_apply, MonoidAlgebra.basis_apply]
 
 /-- The `G`-action on `free k G β` permutes the standard basis:
 `g • e_{(i, h)} = e_{(i, g h)}`. -/

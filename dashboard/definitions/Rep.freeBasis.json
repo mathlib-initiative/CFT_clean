@@ -1,0 +1,19 @@
+{
+ "definition": "Rep.freeBasis",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`freeBasis_apply` (the API lemma consumers already use) now opens the definition with its equation lemma `rw [freeBasis]` instead of `simp [freeBasis, ..]` delta-unfolding it.",
+   "outcome": "WORKS: `Rep.freeBasis` leaves the load-bearing set; the residual seam is Mathlib's (`MonoidAlgebra.basis`, `MonoidAlgebra.coeffLinearEquiv`, `AddEquiv.linearEquiv`).",
+   "evidence": ".lake/s-fb.json (seamcheck --cache none CFT.Foundations.FreeTensorHomDualityNaturality): Rep.freeBasis_apply needs_ours []."
+  },
+  {
+   "fix": "`@[implicit_reducible]` (considered)",
+   "outcome": "Unnecessary: the only row is its own API lemma.",
+   "evidence": "CFT/Foundations/FreeTensorHomDualityNaturality.lean:47-54"
+  }
+ ],
+ "reason": "A reindexed Mathlib basis; its point-evaluation lemma `freeBasis_apply` is the interface.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

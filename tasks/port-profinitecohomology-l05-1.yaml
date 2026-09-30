@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l05-1
 title: "Port 6 ProfiniteCohomology module(s), import level 5, slab 4: ContinuousCochainShortExact, HSideColimit, HomologyCoindDeltaLHS, HomologyRestrictionShapiroIndIsoBarPresentationDegOne, JointSurjectivity, LayerAnnih"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-6, port-profinitecohomology-l02-1, port-profinitecohomology-l02-3, port-profinitecohomology-l03-1, port-profinitecohomology-l03-2, port-profinitecohomology-l04-1, port-profinitecohomology-l04-2, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -61,3 +61,49 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 5).
+  2026-10-02 (worker, port-profinitecohomology-l05-1): all six modules ported, green, gate-clean.
+  - HSideColimit: statements unchanged; `omit [TopologicalSpace k] [DiscreteTopology k]` added to
+    `isDiscrete_res` (unused-section-vars; strengthening, invisible to sigdiff). Tagged
+    `@[implicit_reducible]`: `restrictionONS` (OpenNormalSubgroup structure over `subgroupOf`,
+    other fields proofs) and `restrictionIndexFunctor` (`(mono).functor.op`).
+  - HomologyCoindDeltaLHS: `CFT.Foundations.tateδ` → `TateCohomology.δ` (existing map row);
+    file-level `attribute [local instance] Fintype.ofFinite` → private named local instance
+    `instFintypeOfFiniteHomologyCoindDeltaLHS` (TechDebt §21). Tagged `homologyCoindLHS`
+    (composite of two isos' `hom`s).
+  - HomologyRestrictionShapiroIndIsoBarPresentationDegOne: local-instance line was dead (deleted);
+    `omit [Finite G] [Finite ↥K] in` on its only theorem.
+  - JointSurjectivity (reshaped): statements along CONTCOHOM_TOPREP §2 (`continuousCohomology n X`,
+    `(relInvariantsFunctor k U).obj (discreteModel A)` for `fixedRepTop A U`,
+    `continuousInf (discreteModel A) n U`); the file-level-looking `set_option
+    backward.isDefEq.respectTransparency false in` was not load-bearing and is gone. Seams:
+    2 hidden, upstream-only (TopModuleCat.ofCocone/coinduced).
+  - LayerAnnihilation (reshaped): same reshape; `fixedRep` → `Rep.quotientToInvariants`; local
+    instance deleted (proof already pins `Fintype.ofFinite` locally).
+  - ContinuousCochainShortExact (reshaped; ADDED to reshaped_modules.json — it was not on the list):
+    `Action (TopModuleCat k) H`→`TopRep k H`, `I k H`→`coind₁Functor k H`,
+    `MultiInd.functor k H i`→new `resolutionXFunctor k H i` (map = `resolutionMap id`), functor-level
+    `homogeneousCochains k H`→new `homogeneousCochainsFunctor k H` (map = `cochainsMap id`),
+    `invariants k H`→`invariantsFunctor k H`, `Action.forget`→`topRepForget` (= toActionTopModFunc ⋙
+    Action.forget). Limits in TopRep transported along `toActionTopModFunc` (new anonymous HasLimits /
+    HasColimits instances). Dropped (recorded): `asFunctor_preservesZeroMorphisms`,
+    `asFunctor_preservesFiniteLimits` (MultiInd.complex has no upstream counterpart). mono/exact/epi/
+    shortExact statements unchanged. New defs tagged (wrappers): resolutionXFunctor,
+    homogeneousCochainsFunctor, forgottenContCochainFunctor, trivialActionFunctor, contMapFunctor
+    (the last was named by seamcheck). `contMapFunctor_preservesKernel` now uses Mathlib's
+    `TopModuleCat.isLimitKer` instead of an inline kernel (≈25 lines saved). Seams: 0 ours, 15
+    upstream-only hidden. Downstream consumer ContinuousDimensionShiftLES (port-source) uses
+    `forgottenContCochainComplex := discreteModelFunctor ⋙ homogeneousCochains k H ⋙ …` → reshape to
+    `homogeneousCochainsFunctor k H`.
+  Lessons:
+  - Next time a reshaped statement quantifies over a functor whose domain is `Rep k H` (carrier
+    universe free), pin it in `have`s as `(F : Rep.{w} k H ⥤ TopRep.{w} k H)`: an un-pinned `have`
+    gets a fresh universe and `preservesLimitsOfShape_of_reflects_of_preserves` then reports
+    "failed to synthesize" for the very instance just proved (cost 4 builds).
+  - Next time you need limits in `TopRep k H`: `Adjunction.has_limits_of_equivalence
+    toActionTopModFunc`, and `preservesLimit(s)…_of_reflects_of_preserves _ toActionTopModFunc` +
+    `Action.preservesLimit(s…)_of_preserves` reduce preservation to `TopModuleCat` — no new API needed.
+  - Watch for seamcheck wall-clock on colimit-transport proofs: JointSurjectivity (2 theorems) took
+    >10 min in `seamcheck.py` although it builds in 5 s; run it with nohup and `--timeout 3000`.
+  - Mathlib's `TopModuleCat.isLimitKer` / `kerι` (ModuleCat/Topology/Homology.lean) replace
+    hand-built concrete kernel forks in `TopModuleCat`.
+

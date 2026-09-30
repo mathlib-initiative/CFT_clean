@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contMapFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (in its defining module), rebuild the module and re-run seamcheck.",
+   "outcome": "seam removed in contMapFunctor_preservesKernel, contMapFunctor_preservesZeroMorphisms",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ProfiniteCohomology.ContinuousCochainShortExact: the listed theorems named `CFT.ProfiniteCohomology.contMapFunctor` in `needs` before the tag and no longer do after it; `lake build CFT.ProfiniteCohomology.ContinuousCochainShortExact` stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: `Functor.mk` of `TopModuleCat.of k C(H, M)` on objects and `TopModuleCat.ofHom (ContinuousLinearMap.compLeftContinuous k H φ.hom)` on morphisms, functor laws pointwise `rfl`.",
+ "task": "port-profinitecohomology-l05-1",
+ "date": "2026-10-02"
+}

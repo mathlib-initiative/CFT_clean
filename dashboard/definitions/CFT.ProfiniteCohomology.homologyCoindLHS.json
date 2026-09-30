@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.homologyCoindLHS",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (in its defining module), rebuild the module and re-run seamcheck.",
+   "outcome": "seam removed in homologyCoindLHS_δ_square",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ProfiniteCohomology.HomologyCoindDeltaLHS: the listed theorems named `CFT.ProfiniteCohomology.homologyCoindLHS` in `needs` before the tag and no longer do after it; `lake build CFT.ProfiniteCohomology.HomologyCoindDeltaLHS` stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `(tateNegIsoHomology …).hom ≫ (homologyCoindIsoM K M n).hom` of two isomorphisms' `hom`s.",
+ "task": "port-profinitecohomology-l05-1",
+ "date": "2026-10-02"
+}

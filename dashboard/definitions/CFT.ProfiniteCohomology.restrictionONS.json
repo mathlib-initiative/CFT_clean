@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.restrictionONS",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (in its defining module), rebuild the module and re-run seamcheck.",
+   "outcome": "seam removed in restrictionONS_mono, exists_subgroupOf_le (membership `x ∈ restrictionONS H U` read as `x ∈ (U : Subgroup G).subgroupOf H`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ProfiniteCohomology.HSideColimit: the listed theorems named `CFT.ProfiniteCohomology.restrictionONS` in `needs` before the tag and no longer do after it; `lake build CFT.ProfiniteCohomology.HSideColimit` stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: the `OpenNormalSubgroup` structure on `(U : Subgroup G).subgroupOf H`, whose other two fields are proofs (openness, normality); `restrictionONS_toSubgroup` is its rfl API lemma.",
+ "task": "port-profinitecohomology-l05-1",
+ "date": "2026-10-02"
+}

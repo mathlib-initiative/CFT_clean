@@ -1,10 +1,49 @@
-schema_version: "1"
+schema_version: '1'
 id: port-slab-19-finalize
-title: "Slab 19 finalize: verify the 96 landed modules as a whole, check the definition ledger (4/100), write the PR report"
+title: 'Slab 19 finalize: verify the 96 landed modules as a whole, check the definition ledger (4/100), write the
+  PR report'
 status: open
 priority: high
-depends_on: [port-classformations-l60-1, port-classformations-l61-1, port-classformations-l61-2, port-classformations-l62-1, port-classformations-l63-1, port-classformations-l64-1, port-classformations-l64-2, port-classformations-l65-1, port-classformations-l65-2, port-classformations-l66-1, port-classformations-l67-1, port-classformations-l68-1, port-classformations-l69-1, port-classformations-l70-1, port-classformations-l71-1, port-classformations-l72-1, port-classformations-l73-1, port-classformations-l74-1, port-duality-l66-1, port-duality-l67-1, port-duality-l68-1, port-duality-l69-1, port-duality-l71-1, port-duality-l72-1, port-duality-l73-1, port-duality-l74-1, port-duality-l75-1, port-duality-l76-1, port-duality-l77-1, port-duality-l78-1, port-duality-l79-1, port-duality-l80-1, port-duality-l80-2, port-duality-l81-1, port-duality-l81-2]
-summary: "All 35 chunks of slab 19 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 96 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/, and write tasks/sources/slab-19-report.md for the PR."
+depends_on:
+- port-classformations-l60-1
+- port-classformations-l61-1
+- port-classformations-l61-2
+- port-classformations-l62-1
+- port-classformations-l63-1
+- port-classformations-l64-1
+- port-classformations-l64-2
+- port-classformations-l65-1
+- port-classformations-l65-2
+- port-classformations-l66-1
+- port-classformations-l67-1
+- port-classformations-l68-1
+- port-classformations-l69-1
+- port-classformations-l70-1
+- port-classformations-l71-1
+- port-classformations-l72-1
+- port-classformations-l73-1
+- port-classformations-l74-1
+- port-duality-l66-1
+- port-duality-l67-1
+- port-duality-l68-1
+- port-duality-l69-1
+- port-duality-l71-1
+- port-duality-l72-1
+- port-duality-l73-1
+- port-duality-l74-1
+- port-duality-l75-1
+- port-duality-l76-1
+- port-duality-l77-1
+- port-duality-l78-1
+- port-duality-l79-1
+- port-duality-l80-1
+- port-duality-l80-2
+- port-duality-l81-1
+- port-duality-l81-2
+- port-slab-18-finalize
+summary: All 35 chunks of slab 19 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md,
+  run seamcheck over all 96 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/,
+  and write tasks/sources/slab-19-report.md for the PR.
 description: |
   Do NOT regenerate the dashboard here (single writer: the PR-cutting script does it). Do NOT change Lean unless the slab-level check fails.
   1. `lake build` to a completion marker; `bash scripts/port-gate.sh` must pass (it sees no changed files → checks the build and census).
@@ -15,5 +54,21 @@ description: |
      `port-slab-19-fix-<n>.yaml` (one per module group) with the offending theorems listed, add them to this task's `depends_on`, commit, report `blocked`.
   4. Write `tasks/sources/slab-19-report.md`: per module — theorems checked, hidden/declared seams, definitions tagged, long-proof notes,
      retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Commit. Set `status: complete`.
+
+  5. **Harvest the slab's lessons into `TechDebt.md` (you are its single writer for this slab).** Read the
+     `Lessons:` block (and any "lesson" / "gotcha" / "dead end" notes) in the `notes:` of every chunk and child
+     task of slab 19 (`grep -l` the chunk ids of this task's `depends_on`, plus `tasks/<chunk>-*.yaml` children),
+     the `reason` of every `difficult` / `deferred` verdict written during the slab, and the gate / tool changes
+     merged during the slab (`git log --since=<slab start> -- scripts/ dashboard/tools/ PORT_STANDARD.md`). Apply
+     the file's admission test (header of `TechDebt.md`: only what changes what someone does next time). Write:
+     (a) one append-only Part III log entry `### P19. Port slab 19 — <one-line verdict> (<date>)` under the
+     section `## P. The cft → CFT_clean port` (create the section after `## E` if it does not exist yet, with
+     `### P1` already there from `port-slab-01-lessons`): what was ported, what it cost (sessions, $, bounces,
+     with the command that measured it), what the slab taught; (b) failures that cost a session or a bounce as
+     `### F<next>` entries under `## E`, each ending in the rule taken from it; (c) a Part II field note where a
+     lesson generalises (new `## <next number>` or a paragraph in an existing §8–§19 topic); (d) sharpen a Part I
+     rule in place if a lesson contradicts or refines it (do not append to Part I). Never copy a generated
+     number without its date and command. Update the "Last updated" line of the header. Commit `TechDebt.md`
+     together with the report. Do not edit `TechDebt.md` from any other task.
 notes: |
   Regenerated 2026-09-29 after the operator re-level (slab bands from level 44 recut to <= 100 modules). Modules: ClassFormations.CofinalLayerCodomainBridge, ClassFormations.CofinalLayerCodomainBridgeCompat, ClassFormations.CofinalLayerF2Bridged, ClassFormations.CofinalLayerF2Collapse, ClassFormations.CofinalLayerF2DomainCoeff, ClassFormations.CofinalLayerF2ResidualCore, ClassFormations.CofinalLayerHomTNNonposASideTransportRecon, ClassFormations.CofinalLayerHomTNNonposApply, ClassFormations.CofinalLayerHomTNNonposCoeffClause, ClassFormations.CofinalLayerHomTNNonposDomain, ClassFormations.CofinalLayerHomTNNonposGenuineCoeffClause, ClassFormations.CofinalLayerHomTNNonposRelativeNTNatural, ClassFormations.CofinalLayerHomTNNonposResidualNTNatural, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatch, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchGenuine, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFree, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeBridge, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeDefs, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeReconcile, ClassFormations.CofinalLayerHomTNNonposResidualPrimalMatchHfixCFreeStepA, ClassFormations.CofinalLayerHomTNNonposStepBAssembly, ClassFormations.CofinalLayerHomTNNonposStepBCodomain, ClassFormations.CofinalLayerHomTNNonposStepBDomain, ClassFormations.CofinalLayerHomTNNonposStepC, ClassFormations.CofinalLayerHomTNPosApply, ClassFormations.CofinalLayerHomTNPosRelativeNTNatural, ClassFormations.CofinalLayerHomTNPosResidualASideMatch, ClassFormations.CofinalLayerHomTNPosResidualCoeffTransportFactor, ClassFormations.CofinalLayerHomTNPosResidualNTNatural, ClassFormations.CofinalNonposGenuineGammaRel, ClassFormations.CofinalPosLayerTransitionNaturality, ClassFormations.CofinalResidualQuotConjugation, ClassFormations.DeflationCupProjectionGenuineDecoupledBase, ClassFormations.DeflationCupProjectionGenuineDecoupledRange, ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineCup, ClassFormations.FiniteNakayamaTatePontryaginNatDeflGenuineNat, ClassFormations.NakayamaTateNonposGenuineASideClause, ClassFormations.NakayamaTateNonposLayerNatural, ClassFormations.NakayamaTateNonposLayerResidualNTEquiv, ClassFormations.NakayamaTateNonposLimitLeg, ClassFormations.NakayamaTateNonposLimitLegConeLeg, ClassFormations.NakayamaTateNonposResidualASideLeg, ClassFormations.NakayamaTateNonposResidualASideReconcile, ClassFormations.NakayamaTateNonposResidualCollapse, ClassFormations.NakayamaTateNonposResidualHgamma, ClassFormations.NakayamaTatePosColimitLeg, ClassFormations.NakayamaTatePosLayerConeLeg, ClassFormations.Reciprocity, ClassFormations.ReciprocityNakayama, ClassFormations.ResidualInflationHgamma, ClassFormations.ResidualNTAsideTransport, ClassFormations.ResidualReciprocityBridge, ClassFormations.ResidualResClassInputs, ClassFormations.ResidualTateSurjInflationTransport, ClassFormations.TateLESDeltaRung, ClassFormations.TateLESFiveLemmaPackage, ClassFormations.TerminalSegmentCorrected, Duality.Abstract, Duality.CoordinateAgreementNonpos, Duality.CoordinateAgreementPos, Duality.CoordinateAgreementPosLayerSurj, Duality.CoordinateAgreementPosRHSLayer, Duality.EvalCupModuleCompatPosSwapped, Duality.FiniteLayerPairingReconcileHomSlotNonpos, Duality.FiniteLayerPairingReconcileNonpos, Duality.FiniteLayerPairingReconcilePos, Duality.FiniteLayerPairingReconcileSlotsPos, Duality.FiniteLayerPairingResidualCollapseNonpos, Duality.FreeBijectivityNonpos, Duality.FreeBijectivityOne, Duality.FreeBijectivityOnePrimary, Duality.FreeBijectivityPos, Duality.GeneralBijectivityLadder, Duality.GeneralBijectivityNonpos, Duality.GeneralBijectivityNonposPrimary, Duality.GeneralBijectivityNonposPrimarySquares, Duality.GeneralBijectivityOnePrimary, Duality.GeneralBijectivityOnePrimaryLowerRow, Duality.GeneralBijectivityOnePrimaryRows, Duality.GeneralBijectivityPosBoundary, Duality.GeneralBijectivityPosDualSES, Duality.GeneralBijectivityPosPrimary, Duality.GeneralBijectivityPosPrimaryDeltaF2, Duality.GeneralBijectivityPosPrimaryDeltaSquareLHS, Duality.GeneralBijectivityPosPrimaryDeltaTransport, Duality.GeneralBijectivityPosPrimarySquares, Duality.GeneralBijectivityRows, Duality.PSylowANegExactRow, Duality.PSylowDualFunctionExactRows, Duality.PosFunctorialitySquares, Duality.PrimaryComponentOneIso, Duality.SeamConnectingPrimary, Duality.SeamRangePrimary, Duality.SeamZeroDeltaLadderRung, Duality.SeamZeroPSylowComapCtsMap, Duality.TargetDualIdentificationPos

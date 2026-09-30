@@ -1,10 +1,37 @@
-schema_version: "1"
+schema_version: '1'
 id: port-slab-04-finalize
-title: "Slab 4 finalize: verify the 76 landed modules as a whole, check the definition ledger (4/100), write the PR report"
+title: 'Slab 4 finalize: verify the 76 landed modules as a whole, check the definition ledger (4/100), write the
+  PR report'
 status: open
 priority: high
-depends_on: [port-classformations-l05-1, port-cup-l05-1, port-duality-l05-1, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2, port-triviality-l05-1, port-classformations-l06-1, port-cup-l06-1, port-duality-l06-1, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-profinitecohomology-l06-3, port-triviality-l06-1, port-classformations-l07-1, port-classformations-l07-2, port-cup-l07-1, port-duality-l07-1, port-profinitecohomology-l07-1, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecohomology-l07-4, port-profinitecup-l07-1, port-triviality-l07-1]
-summary: "All 23 chunks of slab 4 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 76 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/, and write tasks/sources/slab-04-report.md for the PR."
+depends_on:
+- port-classformations-l05-1
+- port-cup-l05-1
+- port-duality-l05-1
+- port-profinitecohomology-l05-1
+- port-profinitecohomology-l05-2
+- port-triviality-l05-1
+- port-classformations-l06-1
+- port-cup-l06-1
+- port-duality-l06-1
+- port-profinitecohomology-l06-1
+- port-profinitecohomology-l06-2
+- port-profinitecohomology-l06-3
+- port-triviality-l06-1
+- port-classformations-l07-1
+- port-classformations-l07-2
+- port-cup-l07-1
+- port-duality-l07-1
+- port-profinitecohomology-l07-1
+- port-profinitecohomology-l07-2
+- port-profinitecohomology-l07-3
+- port-profinitecohomology-l07-4
+- port-profinitecup-l07-1
+- port-triviality-l07-1
+- port-slab-03-finalize
+summary: All 23 chunks of slab 4 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md,
+  run seamcheck over all 76 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/,
+  and write tasks/sources/slab-04-report.md for the PR.
 description: |
   Do NOT regenerate the dashboard here (single writer: the PR-cutting script does it). Do NOT change Lean unless the slab-level check fails.
   1. `lake build` to a completion marker; `bash scripts/port-gate.sh` must pass (it sees no changed files → checks the build and census).
@@ -15,5 +42,21 @@ description: |
      `port-slab-04-fix-<n>.yaml` (one per module group) with the offending theorems listed, add them to this task's `depends_on`, commit, report `blocked`.
   4. Write `tasks/sources/slab-04-report.md`: per module — theorems checked, hidden/declared seams, definitions tagged, long-proof notes,
      retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Commit. Set `status: complete`.
+
+  5. **Harvest the slab's lessons into `TechDebt.md` (you are its single writer for this slab).** Read the
+     `Lessons:` block (and any "lesson" / "gotcha" / "dead end" notes) in the `notes:` of every chunk and child
+     task of slab 4 (`grep -l` the chunk ids of this task's `depends_on`, plus `tasks/<chunk>-*.yaml` children),
+     the `reason` of every `difficult` / `deferred` verdict written during the slab, and the gate / tool changes
+     merged during the slab (`git log --since=<slab start> -- scripts/ dashboard/tools/ PORT_STANDARD.md`). Apply
+     the file's admission test (header of `TechDebt.md`: only what changes what someone does next time). Write:
+     (a) one append-only Part III log entry `### P4. Port slab 4 — <one-line verdict> (<date>)` under the
+     section `## P. The cft → CFT_clean port` (create the section after `## E` if it does not exist yet, with
+     `### P1` already there from `port-slab-01-lessons`): what was ported, what it cost (sessions, $, bounces,
+     with the command that measured it), what the slab taught; (b) failures that cost a session or a bounce as
+     `### F<next>` entries under `## E`, each ending in the rule taken from it; (c) a Part II field note where a
+     lesson generalises (new `## <next number>` or a paragraph in an existing §8–§19 topic); (d) sharpen a Part I
+     rule in place if a lesson contradicts or refines it (do not append to Part I). Never copy a generated
+     number without its date and command. Update the "Last updated" line of the header. Commit `TechDebt.md`
+     together with the report. Do not edit `TechDebt.md` from any other task.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.FlexibilityProduct, ClassFormations.RestrictedTateDeltaZeroSeam, ClassFormations.RestrictionFormationModule, Cup.DiagonalSeamSubstrate, Duality.FiniteLayerCompact, ProfiniteCohomology.ContinuousCochainShortExact, ProfiniteCohomology.HSideColimit, ProfiniteCohomology.HomologyCoindDeltaLHS, ProfiniteCohomology.HomologyRestrictionShapiroIndIsoBarPresentationDegOne, ProfiniteCohomology.JointSurjectivity, ProfiniteCohomology.LayerAnnihilation, ProfiniteCohomology.RestrictionLimit, ProfiniteCohomology.Tate, ProfiniteCohomology.TateDeltaDeflationNegOne, ProfiniteCohomology.TateNegOneResNaturality, ProfiniteCohomology.TateShapiroCompleteStandardPresentationDegOne, Triviality.HomVanish, ClassFormations.LayerUniversalNorms, ClassFormations.ThreadNormImage, Cup.Diagonal, Duality.DeflationChainMapNeg, Duality.FiniteLayerCupNegBridge, Duality.PresentationBridgeNegOne, ProfiniteCohomol

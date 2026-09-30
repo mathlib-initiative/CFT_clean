@@ -1,0 +1,89 @@
+schema_version: '1'
+id: port-slab-01-lessons
+title: Record slab 1 and the port's first-day lessons in TechDebt.md (Part II field notes, Part III log, Part I
+  sharpening)
+status: open
+priority: high
+depends_on: []
+summary: 'Edison, 2026-09-30: TechDebt.md must keep collecting what we learn; the port had only read it. Slab 1''s
+  finalize already ran without a lessons step, so this task backfills it: harvest the Lessons/gotcha notes of every
+  slab-1 task, the verdict reasons, the gate and tool changes of the first day, and the operator-provided run-level
+  facts below, into TechDebt.md as its single writer. No Lean changes.'
+description: |
+  You edit exactly two files: `TechDebt.md` and this task file. No Lean, no other task, no dashboard files.
+  Read the header of `TechDebt.md` first: Part I is curated (sharpen in place), Part II is field notes by topic,
+  Part III is an append-only log (sections A–E; E holds failures F1–F22), Part IV Mathlib TODOs. The admission
+  test: an entry must read as "next time, do X" or "next time, watch for Y"; a diary of actions belongs in commit
+  messages. Never copy a generated number without its date and the command that produced it.
+
+  ## Sources to harvest
+
+  1. Every slab-1 task: the 17 chunk ids in `tasks/port-slab-01-finalize.yaml` `depends_on`, their children
+     (`tasks/<chunk>-*.yaml`), `port-foundations-p15-payload`, `port-foundations-p15-seamtags`,
+     `port-foundations-tag-pass-1*`, `port-foundations-tag-pass-2*`, `port-profinitecohomology-contcochain-api*`.
+     Read each `notes:` (look for "Lesson", "gotcha", "dead end", "trap", "what the next session should know").
+  2. `tasks/sources/slab-01-report.md` §5–§9 and `tasks/sources/CONTCOHOM_TOPREP.md` (the TopRep memo and ruling).
+  3. Verdicts: `dashboard/definitions/*.json` with `difficult` or `deferred` — their `reason` / `tried`.
+  4. Tool and gate history of the first day: `git log --since=2026-09-29 --format='%h %ad %s' --date=short --
+     scripts/ dashboard/tools/ PORT_STANDARD.md .gitattributes` and read the commit messages (they were written as
+     lessons: silent-pass seamcheck timeouts, `CORE_OPT_RE` without `re.M`, `erw`/`change` counted as declared,
+     inherited-seam baseline, sigdiff baseline-vs-source policy, union merge drivers, one verdict file per
+     definition, task-schema validation in the gate).
+  5. Operator-provided run-level facts (2026-09-30, from the orchestrator database and the operator's session
+     logs; verify against git where possible, otherwise cite "operator log 2026-09-30"):
+     - Swarm: 12 workers / 12 reviewers, first 12 h: $860, 106/464 tasks, 83/1089 planned modules landed,
+       ≈$9.6 per module all-in, $0.73 per KB of source; reviewer share 30%; repricing the same tokens at
+       Opus 5.5 rates = 37–38% less (cache reads were 44% of spend) → both agent roles moved to Opus 5.5.
+     - Merge races: 41 bounces against 48 merges in 12 h, 27 worktrees, worst worktree 5 bounces; ≈$163 =
+       20% of spend went into merge-race revision turns. Causes: one integration branch, every chunk touching
+       the same shared files (definitions ledger, annotations, seam baseline, task yaml). Fixes that worked:
+       one verdict file per definition; `.gitattributes` `jsonunion` driver for the JSON ledgers, `union` for
+       tasks/sources/*.md; never commit to the entrypoint while a staging batch is validating
+       (`safe-commit-port.sh` waits for a merge-idle window; a commit mid-batch bounced a whole batch).
+     - Task files: 11 approved contributions bounced on post-merge task validation because children used
+       `priority: low|normal|medium` (only default|high|max exist) → the gate now validates task files first.
+     - Parking a human decision: tend has only open/complete; a ready human-only task is dispatched forever
+       (worker reports blocked, reviewer approves, re-dispatch) and tend drops cycle back-edges silently, so
+       parking = a dependency on a far-off but non-cyclic open task, plus a STOP paragraph for workers.
+     - Gate design: a check that compares a pre-existing (already cleaned) module against `port-source` reports
+       the cleanup as a statement change — spec for a file existing at the merge base is the merge base;
+       inherited hidden seams are baselined (shrink-only), not charged; a seamcheck that times out on a module
+       must fail, not pass (Deflation takes ~44 min at jobs=1).
+     - Seam measurement method (PORT_STANDARD §0–§2): re-typecheck stored proof terms at `.implicit`
+       transparency; `Meta.check` forces `.all`; the tactic-level `with_implicit` probe cannot see seams inside
+       application arguments; `MessageData` wraps long lists; CoreM `try/catch` rethrows heartbeat exceptions —
+       use `tryCatchRuntimeEx`; Mathlib's own theorems fail the strict check 31% of the time, so the absolute
+       rate is not a metric — bucket into ours / convention / upstream. Tagging `@[implicit_reducible]` fixes
+       173 of 632 hidden seams alone (25 definitions → 60 theorems): not a silver bullet.
+     - tend-agent tool timeouts are not enforced when a command backgrounds `( … ) &` that keeps stdout open
+       (a 595 s call ran 40+ min); detach with `setsid nohup … >log 2>&1 </dev/null &` or run in the foreground.
+     - A provider 403 storm (3 min) made tend restart dead agents in a tight loop (30 restarts / 3 min, $0);
+       it self-healed; there is no backoff.
+     - The TopRep ruling: 45 modules stated against an API Mathlib #41144 upstreamed and restructured; the
+       retirement map (name-for-name) cannot express a binder-category change; the ruling (option b) is
+       "follow Mathlib's API, names/hypotheses/content preserved, duplicates of upstream deleted and each drop
+       recorded", enforced by `tasks/sources/reshaped_modules.json` + `port_gate_check.py sigdiff` RESHAPED
+       output; a compiled draft (254 lines replacing 634) proved the reshape is mostly deletion.
+     - Slab PRs: head is a stable branch `port/slab-NN` at the finalize batch tip, base `main`, merge with a
+       merge commit so `port/cft` stays an ancestor of `main`; PR #21 is slab 1.
+     - Estimate method: list-scheduling the task graph with measured per-task durations showed the run is
+       critical-path bound (≈4 of 12 slots busy), so bounces and gate time, not worker count, set the finish.
+
+  ## What to write
+
+  - Part III: new section `## P. The cft → CFT_clean port (2026-09-29 →)` after `## E`, with
+    `### P1. Slab 1 — 63 modules, hidden ours 0 (2026-09-30)`: scope, cost, what it taught (pointers to the
+    Part II notes you add). Then failures `### F23…` under `## E` for: the merge-race economics, the task-schema
+    bounces, the silent seamcheck pass, the commit-mid-batch bounce, the tool-timeout hang, the dispatched
+    human-only task — each ending in the rule taken from it.
+  - Part II: a new topic `## 20. Seams: measuring what a proof unfolds` (method, gotchas, buckets, the tagging
+    cover result) and a new topic `## 21. Porting against an upstreamed API` (retirement map vs reshape,
+    the allowlist mechanism, "delete duplicates, record drops"); a paragraph in §8 if the `implicit_reducible`
+    wrapper criterion gained nuance during slab 1.
+  - Part I: sharpen §6A (delegating to agents) with the swarm rules that held: one writer per shared file,
+    union merge drivers for ledgers, never commit to the entrypoint mid-batch, validate task files in the gate,
+    park human decisions explicitly, per-definition attempt budget instead of count caps.
+  - Update the header's "Last updated" line. Commit. Set this task `status: complete` with `notes:` listing the
+    sections you added and ending with your own `Lessons:` block.
+notes: Filed 2026-09-30 09:45 by the operator on Edison's request. Runs concurrently with slab-2 chunks; the slab-2
+  finalize depends on this task so TechDebt.md has one writer at a time.

@@ -3387,18 +3387,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.TateConnectingReprNegGeneral::backward.isDefEq.respectTransparency=false::normHom_negDegSeamLiftCanon": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `normHom_negDegSeamLiftCanon` needs it. The value-function model evaluates dual-standard-complex cochains on MonoidAlgebra.single c 1 generators throughout (lines 82-130), including the MonoidAlgebra.smul_single' arithmetic that is one of the ledger's named refactor recipes, and mediates via dualStandardComplexValueEquiv / Linear.homCongr change-steps (line 81) resting on dualStandardComplex_xIso_conj_d from DualStandardComplexDifferential. These generator computations cross the refactored Finsupp/MonoidAlgebra structure boundary; the bump-added file-level flag absorbs that.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: After DualStandardComplexDifferential's flag is unwound, test removal here; the expected residue is at the homCongr change-steps — add @[simp] evaluation lemmas for dualStandardComplexValueEquiv on MonoidAlgebra.single (the ledger's 'name the composite, prove one coeff rfl-lemma' recipe) rather than re-adding the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DualStandardComplexDifferential",
-    "CFT.Foundations.TateConnectingReprNeg"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.TateConnectingReprNegGeneral::backward.isDefEq.respectTransparency=false::negDegSeamLiftCanon_equivariant": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `negDegSeamLiftCanon_equivariant` needs it. The value-function model evaluates dual-standard-complex cochains on MonoidAlgebra.single c 1 generators throughout (lines 82-130), including the MonoidAlgebra.smul_single' arithmetic that is one of the ledger's named refactor recipes, and mediates via dualStandardComplexValueEquiv / Linear.homCongr change-steps (line 81) resting on dualStandardComplex_xIso_conj_d from DualStandardComplexDifferential. These generator computations cross the refactored Finsupp/MonoidAlgebra structure boundary; the bump-added file-level flag absorbs that.",
@@ -3408,18 +3396,6 @@
    "depends_on": [
     "CFT.Foundations.DualStandardComplexDifferential",
     "CFT.Foundations.TateConnectingReprNeg"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateConnectingReprNegGeneralClass::backward.isDefEq.respectTransparency=false::groupHomologyδ_π_reduceCycle_canon": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupHomologyδ_π_reduceCycle_canon` needs it. A 377-line class-level assembly with no MonoidAlgebra/Finsupp sites: it transports tateδ through tateCohomologyIsoGroupHomology using tateδ_comp_isoGroupHomology (TateGroupHomologyDelta) and unfolds tateNegClass definitionally — the header states 'tateNegClass is, by definition, (isoGH).inv.hom (π (reduceCycle ...))' — i.e. wrapper-unfolding defeq over the Tate comparison isos, not boundary crossing. The flag came from the bump's blanket sweep.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal test after TateGroupHomologyDelta and the NegGeneral chain are clean: delete line 9 and rebuild (blast 1, so a failure attributes cleanly); if the tateNegClass unfolding is the residue, add its equation lemma in TateNegModel and rewrite instead of relying on defeq.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupHomologyDelta"
    ],
    "note": "derived-from-file-level"
   },

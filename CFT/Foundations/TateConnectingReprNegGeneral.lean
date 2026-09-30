@@ -76,11 +76,8 @@ lemma dualStandardComplexValueEquiv_comp_apply (A B : Rep k G) (n : ℕ)
     (F : (dualStandardComplex k G).X n ⟶ A) (φ : A ⟶ B) (c : Fin (n + 1) → G) :
     (dualStandardComplexValueEquiv B n (F ≫ φ) : (Fin (n + 1) → G) → B) c
       = φ.hom ((dualStandardComplexValueEquiv A n F : (Fin (n + 1) → G) → A) c) := by
-  change (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl B) (F ≫ φ)).hom
-        (MonoidAlgebra.single c 1)
-      = φ.hom ((Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A) F).hom
-        (MonoidAlgebra.single c 1))
-  rw [Linear.homCongr_apply, Linear.homCongr_apply]
+  rw [dualStandardComplexValueEquiv_apply_coe, dualStandardComplexValueEquiv_apply_coe,
+    Linear.homCongr_apply, Linear.homCongr_apply]
   simp only [Iso.refl_hom, Category.comp_id]
   rw [← Category.assoc, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
 
@@ -105,11 +102,8 @@ lemma dualStandardComplexValueEquiv_d_apply (A : Rep k G) (n : ℕ)
     rw [dualStandardComplexValueEquiv, LinearEquiv.symm_trans_apply,
       Linear.homCongr_symm_apply]
     simp [hg₀]
-  change (Linear.homCongr k (dualStandardComplex_xIso k G n) (Iso.refl A)
-        ((dualStandardComplex k G).d n (n + 1) ≫
-          (dualStandardComplexValueEquiv A (n + 1)).symm y)).hom (MonoidAlgebra.single c 1)
-      = _
-  rw [hf, Linear.homCongr_apply, Iso.refl_hom, Category.comp_id]
+  rw [dualStandardComplexValueEquiv_apply_coe, hf, Linear.homCongr_apply, Iso.refl_hom,
+    Category.comp_id]
   have hcompose : ((dualStandardComplex_xIso k G n).inv ≫
         (dualStandardComplex k G).d n (n + 1) ≫
           (dualStandardComplex_xIso k G (n + 1)).hom ≫ g₀).hom
@@ -153,7 +147,8 @@ lemma negDegSeamLift_g (τ : Fin (n + 2) → G) :
     S.g.hom (negDegSeamLift hS n x τ) = (x : (Fin (n + 2) → G) → S.X₃) τ := by
   rw [negDegSeamLift, Rep.hom_comm_apply, negSeamSection_spec,
     show (x : (Fin (n + 2) → G) → S.X₃) ((τ 0)⁻¹ • τ)
-        = S.X₃.ρ (τ 0)⁻¹ ((x : (Fin (n + 2) → G) → S.X₃) τ) from x.2 (τ 0)⁻¹ τ,
+        = S.X₃.ρ (τ 0)⁻¹ ((x : (Fin (n + 2) → G) → S.X₃) τ)
+      from Rep.EquivariantValueFun.apply_smul x (τ 0)⁻¹ τ,
     ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
 
 omit [Finite G] [DecidableEq G] in
@@ -252,7 +247,7 @@ lemma negDegSeamPullback_equivariant
     (hx : IsCompleteResolutionCocycle S.X₃ (n + 1) x) (g : G) (c : Fin (n + 1) → G) :
     (negDegSeamPullback hS n x hx : (Fin (n + 1) → G) → S.X₁) (g • c)
       = S.X₁.ρ g ((negDegSeamPullback hS n x hx : (Fin (n + 1) → G) → S.X₁) c) :=
-  (negDegSeamPullback hS n x hx).2 g c
+  Rep.EquivariantValueFun.apply_smul (negDegSeamPullback hS n x hx) g c
 
 /-- **The seam-shifted value function `x'` is a complete-resolution cocycle**
 (blueprint.tex `cup:tate-explicit` Prop. 2.14 case `p ≤ -2`; `foundations:dim-shift`).
@@ -271,7 +266,8 @@ lemma negDegSeamPullback_isCocycle
   have : Mono S.f := hS.mono_f
   -- the equivariant lift packaged as a degree-`(n+1)` value function on `S.X₂`
   set xLift : Rep.EquivariantValueFun S.X₂ (Fin (n + 2) → G) :=
-    ⟨negDegSeamLift hS n x, fun g τ => negDegSeamLift_equivariant hS n x g τ⟩ with hxLift
+    ⟨negDegSeamLift hS n x, (mem_equivariantValueFun _ _).2 fun g τ =>
+      negDegSeamLift_equivariant hS n x g τ⟩ with hxLift
   -- key cochain-morphism identity: `x'.symm ≫ S.f = d n (n+1) ≫ xLift.symm`
   have hkey : (dualStandardComplexValueEquiv S.X₁ n).symm (negDegSeamPullback hS n x hx) ≫ S.f
       = (dualStandardComplex k G).d n (n + 1) ≫
@@ -600,7 +596,6 @@ noncomputable def negDegSeamLiftCanon (τ : Fin (n + 2) → G) : (ind A) :=
   (ind A).ρ (τ 0)
     (negSeamCanonSingle A ((x : (Fin (n + 2) → G) → A) ((τ 0)⁻¹ • τ)))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The canonical lift covers `x`: `ν (negDegSeamLiftCanon τ) = x τ`.
 Analogue of `normHom_negDegSeamLift`, section-free (via `normHom_negSeamCanonSingle`). -/
 lemma normHom_negDegSeamLiftCanon (τ : Fin (n + 2) → G) :
@@ -608,7 +603,8 @@ lemma normHom_negDegSeamLiftCanon (τ : Fin (n + 2) → G) :
       = (x : (Fin (n + 2) → G) → A) τ := by
   rw [negDegSeamLiftCanon, Rep.hom_comm_apply, normHom_negSeamCanonSingle,
     show (x : (Fin (n + 2) → G) → A) ((τ 0)⁻¹ • τ)
-        = A.ρ (τ 0)⁻¹ ((x : (Fin (n + 2) → G) → A) τ) from x.2 (τ 0)⁻¹ τ,
+        = A.ρ (τ 0)⁻¹ ((x : (Fin (n + 2) → G) → A) τ)
+      from Rep.EquivariantValueFun.apply_smul x (τ 0)⁻¹ τ,
     ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -725,7 +721,8 @@ lemma negDegSeamPullbackCanon_isCocycle
       (negDegSeamPullbackCanon A n x hx) := by
   have : Mono (shiftDownShortComplex A).f := (shiftDownShortComplex_shortExact A).mono_f
   set xLift : Rep.EquivariantValueFun (shiftDownShortComplex A).X₂ (Fin (n + 2) → G) :=
-    ⟨negDegSeamLiftCanon A n x, fun g τ => negDegSeamLiftCanon_equivariant A n x g τ⟩
+    ⟨negDegSeamLiftCanon A n x, (mem_equivariantValueFun _ _).2 fun g τ =>
+      negDegSeamLiftCanon_equivariant A n x g τ⟩
     with hxLift
   have hkey : (dualStandardComplexValueEquiv (shiftDownShortComplex A).X₁ n).symm
         (negDegSeamPullbackCanon A n x hx) ≫ (shiftDownShortComplex A).f

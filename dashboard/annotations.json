@@ -4391,28 +4391,6 @@
   "task": "port-classformations-l02-1-1",
   "date": "2026-09-29"
  },
- "CFT.Foundations.Shapiro::erw::sh_zero": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.shEval1",
-   "CFT.Foundations.shPhi",
-   "CFT.Foundations.shRes"
-  ],
-  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (not introduced by this task; the module entered the gate's changed-file set only because this task tags `tateSh` there). The degree-0 Shapiro statement equates the assembled cochain map with `ModuleCat.ofHom (shEval1 H A)`, so the proof must unfold the evaluation-at-1 linear map `shEval1` and the two chain-level wrappers `shPhi` (ShapiroUnitBridge.lean) and `shRes` (ShapiroGlue.lean). Verified fix: tagging all four of `shEval1`, `shPhi`, `shRes`, `linYonedaMap` `@[implicit_reducible]` makes this theorem (and `shPhi_naturality`) pass at `.implicit` transparency with `lake build CFT.Foundations.Shapiro` green — measured in this task, see the `deferred` verdicts. Not landed here because `shPhi`/`shRes`/`linYonedaMap` live in CFT/Foundations/ShapiroUnitBridge.lean and CFT/Foundations/ShapiroGlue.lean, whose own 20 declared seams would then enter the gate; filed as task port-profinitecohomology-l01-7-1-1.",
-  "task": "port-profinitecohomology-l01-7-1",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.Shapiro::erw::shPhi_naturality": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.linYonedaMap",
-   "CFT.Foundations.shPhi",
-   "CFT.Foundations.shRes"
-  ],
-  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (see the `sh_zero` entry: same three wrappers, same verified fix, same follow-up task port-profinitecohomology-l01-7-1-1). The statement is the naturality square of the chain-level Shapiro map `shPhi` against `linYonedaMap (shRes H).complex f`, so both wrappers must unfold; the proof closes with `change` into the `Rep.resCoindHomEquiv` form and the two constituent naturality lemmas.",
-  "task": "port-profinitecohomology-l01-7-1",
-  "date": "2026-09-30"
- },
  "CFT.ProfiniteCohomology.HomologyDualityTermIso::backward.isDefEq.respectTransparency=false::truncHomTermIso_hom_apply": {
   "cause": "construction",
   "needs": [

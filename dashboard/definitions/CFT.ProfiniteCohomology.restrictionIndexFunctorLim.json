@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.restrictionIndexFunctorLim",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed from restrictionIndexFunctorLim_initial (HSideLimit: 1 hidden `ours` → 0 fails)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CorestrictionLimit CFT.ProfiniteCohomology.HSideLimit (before/after the tag); `lake build` of the module green"
+  }
+ ],
+ "reason": "Transparent wrapper: `(restrictionONS_mono H).functor`, the monotone-map functor; the limit-regime twin of the tagged `restrictionIndexFunctor` (verdict port-profinitecohomology-l05-1).",
+ "task": "port-profinitecohomology-l06-1",
+ "date": "2026-10-03"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.forgottenContCochainComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed from map_forgottenContCochainComplex_shortExact and forgottenContCochainComplex_preservesZeroMorphisms",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ProfiniteCohomology.ContinuousDimensionShiftLES (6 hidden `ours` before, 0 after); `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: the functor composite `discreteModelFunctor ⋙ homogeneousCochainsFunctor k H ⋙ forgetCochainComplex k`.",
+ "task": "port-profinitecohomology-l06-1",
+ "date": "2026-10-03"
+}

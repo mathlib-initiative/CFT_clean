@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed: `CFT.ProfiniteCohomology.corLayerEquiv` left the `needs` of subtype_comp_corLayerEquiv (remaining needs are Mathlib-only)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CorestrictionLimit CFT.ProfiniteCohomology.HSideLimit (before/after the tag); `lake build` of the module green"
+  }
+ ],
+ "reason": "Transparent wrapper: `restrictionLayerEquiv (H := H) U` re-typed through the definitional equality `corLayerSubgroup H U = H.map (mk' U)` — an iso relabel.",
+ "task": "port-profinitecohomology-l06-1",
+ "date": "2026-10-03"
+}

@@ -99,6 +99,7 @@ private lemma append_smul_apply {m n : ℕ} (h : H) (a : Fin m → H) (b : Fin n
 module `k[(Fin (termEntries (↑p+↑q)) → H) × (Fin (termEntries (-↑q)) → H)]`.
 
 blueprint.tex `cup:tate` (proof, `φ_{p+q,-q}`, lines ~2045–2047). -/
+@[implicit_reducible]
 noncomputable def phiPlusMinusFun (σ : Fin (termEntries (p : ℤ)) → H) :
     Rep.ofMulAction k H
       ((Fin (termEntries ((p : ℤ) + q)) → H) × (Fin (termEntries (-(q : ℤ))) → H)) :=
@@ -185,6 +186,7 @@ tensor-of-permutation-modules identification `ofMulActionTensorIso ≫ termIso`
 (codomain).
 
 blueprint.tex `cup:tate` (proof, `φ_{p+q,-q}`, lines ~2045–2047). -/
+@[implicit_reducible]
 noncomputable def phiPlusMinus :
     (X).X (p : ℤ) ⟶ (X).X ((p : ℤ) + q) ⊗ (X).X (-(q : ℤ)) :=
   (termIso k H (p : ℤ)).hom

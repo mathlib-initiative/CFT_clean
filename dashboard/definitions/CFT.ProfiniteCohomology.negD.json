@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.negD",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/ProfiniteCohomology/NegativeStandardComplex.lean",
+   "outcome": "seams on this definition cleared; full `lake build` green (Build completed successfully)",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.TateComparison: before tagging, the failing theorems CFT.Cup.TateComparison: componentNegEquiv_transposeComm_zero, componentNegEquiv_transposeE, componentNegEquiv_transposeComm listed `CFT.ProfiniteCohomology.negD` in `needs`; after tagging no failing theorem of the module has a CFT.* definition in its residual"
+  }
+ ],
+ "reason": "Load-bearing for CFT.Cup.TateComparison: componentNegEquiv_transposeComm_zero, componentNegEquiv_transposeE, componentNegEquiv_transposeComm. Body: `(Finsupp.lift _ k _ (explicit insertion sum)).comp (MonoidAlgebra.coeffLinearEquiv k).toLinearMap` — the same shape as the tagged `CFT.Cup.freeHom`.",
+ "wrapper": "Finsupp.lift of an explicit formula composed with a known equivalence",
+ "task": "port-cup-l03-1",
+ "date": "2026-10-01"
+}

@@ -985,6 +985,9 @@ the negative differential `∂_{-(n+2)} : X_{-(n+2)} ⟶ X_{-(n+3)}`, i.e. the
 noncomputable def truncHomD (n : ℕ) : truncHomTerm A (n + 1) ⟶ truncHomTerm A n :=
   ModuleCat.ofHom (Linear.leftComp k A (negDiff (k := k) (G := G) (n + 2)))
 
+-- Transparent wrapper (`ModuleCat.ofHom` of precomposition with the known `negDiff`).
+attribute [implicit_reducible] truncHomD
+
 lemma truncHomD_hom_apply (n : ℕ) (f : negTerm k G (n + 1 + 2) ⟶ A) :
     (truncHomD A n).hom f = negDiff (k := k) (G := G) (n + 2) ≫ f := rfl
 

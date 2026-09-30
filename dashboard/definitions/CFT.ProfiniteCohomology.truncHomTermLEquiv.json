@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.truncHomTermLEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/ProfiniteCohomology/HomologyDualityTermIso.lean",
+   "outcome": "seams on this definition cleared; full `lake build` green (Build completed successfully)",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.TateComparison: before tagging, the failing theorems CFT.Cup.TateComparison: componentNegEquiv_transposeComm listed `CFT.ProfiniteCohomology.truncHomTermLEquiv` in `needs`; after tagging no failing theorem of the module has a CFT.* definition in its residual"
+  }
+ ],
+ "reason": "Load-bearing for CFT.Cup.TateComparison: componentNegEquiv_transposeComm. Body: `Rep.diagonalHomEquiv k G (n + 1) A ≪≫ₗ (Finsupp.linearEquivFunOnFinite k A _).symm` — composite of known equivalences.",
+ "wrapper": "composite of known linear equivalences",
+ "task": "port-cup-l03-1",
+ "date": "2026-10-01"
+}

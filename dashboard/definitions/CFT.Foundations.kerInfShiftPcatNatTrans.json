@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.kerInfShiftPcatNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in its defining module (transparent wrapper: `Functor.whiskerRight (invSESbFNatTrans H) (groupCohomology.functor k (G ⧸ H) (m+1))`.)",
+   "outcome": "Works: the tag lands, the whole tree builds green, and the seams that needed this definition disappear from the seamcheck report.",
+   "evidence": "Tagged in one pass in its defining module (CFT/Foundations/InflationRestriction.lean, resp. CFT/Foundations/DimensionShiftFunctor.lean for `shiftUpFunctor`), then: `lake build` → 'Build completed successfully (3548 jobs)' with no new warnings (only the 6 licensed sorries), and `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-ir2.json CFT.Foundations.InflationRestriction CFT.Foundations.DimensionShiftFunctor` → CFT.Foundations.InflationRestriction: declared `ours` seams 14 → 6, hidden `ours` 59 → 41 (all 41 in dashboard/seam-baseline.json), fail 83 → 73; the six survivors each need exactly one untagged definition (`shiftUpShortComplex` ×5, `conjEndo` ×1), both of which live in modules that cannot be touched by this contribution (see their own verdict files)."
+  }
+ ],
+ "reason": "Transparent wrapper — `Functor.whiskerRight (invSESbFNatTrans H) (groupCohomology.functor k (G ⧸ H) (m+1))`.  PORT_STANDARD.md §5 licenses `@[implicit_reducible]` for exactly this shape; the tag is the permanent fix, so no consumer carries a marker for it any more.",
+ "wrapper": "`Functor.whiskerRight (invSESbFNatTrans H) (groupCohomology.functor k (G ⧸ H) (m+1))`.",
+ "task": "port-classformations-l02-1-1",
+ "date": "2026-09-30"
+}

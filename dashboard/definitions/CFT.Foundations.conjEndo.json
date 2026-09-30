@@ -1,0 +1,20 @@
+{
+ "definition": "CFT.Foundations.conjEndo",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in its home module CFT/Foundations/ChangeCompat.lean.",
+   "outcome": "The tag WORKS: it removes `CFT.Foundations.conjEndo` from the load-bearing set of `CFT.Foundations.resH0NatIso_hom_conjEndo_comm`, the last declared `ours` seam of CFT/Foundations/InflationRestriction.lean that is not about `shiftUpShortComplex` (the theorem still fails the strict check, but only on Mathlib's `Representation.ofQuotient` / `Con.lift` / `LinearMap.codRestrict` / `groupCohomology.shortComplexH0` tower, i.e. `upstream`), with the module green.",
+   "evidence": "With both tags temporarily in place (`@[implicit_reducible]` on `shiftUpShortComplex` in CFT/Foundations/DimensionShift.lean and on `conjEndo` in CFT/Foundations/ChangeCompat.lean, on top of this contribution's 35 tags), `lake build CFT.Foundations.InflationRestriction` is green and `python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams-ir3.json CFT.Foundations.InflationRestriction` reports **0 declared `ours` seams** (13 declared failures, every one with an empty CFT residual) and hidden `ours` 41 → 26, fail 73 → 69. Without the tags (.lake/seams-ir2.json, the state that ships) the same run reports 6 declared `ours` seams. Both tags were then reverted, for the reasons in `reason` below."
+  },
+  {
+   "fix": "Land the tag in this contribution.",
+   "outcome": "NOT TAKEN. ChangeCompat.lean satisfies rule 1 already (its 7 `set_option backward.isDefEq.respectTransparency false in` lines are all scoped), but it is a 2360-line module with those 7 declared markers plus 21 `erw`/`change` sites: touching it brings its own declared `ours` seams under rule 2 and their definitions under rule 3, which needs its own seamcheck run and verdict pass. Filed as port-classformations-l02-1-3.",
+   "evidence": "`grep -c 'set_option backward' CFT/Foundations/ChangeCompat.lean` → 7; `grep -c 'erw \\|change ' CFT/Foundations/ChangeCompat.lean` → 21; `grep -n '^set_option\\|^attribute' …` → none file-level."
+  }
+ ],
+ "reason": "Transparent wrapper (`conj ≫ eqToHom`); the tag is verified to clear the seam and keep the tree green, so `deferred`, not `difficult`. Deferred because it must be written in CFT/Foundations/ChangeCompat.lean, whose own declared seams would then come under rules 2/3 in this review; landing task port-classformations-l02-1-3. Meanwhile `resH0NatIso_hom_conjEndo_comm` carries the `change` marker and a `cause: construction` annotation naming this definition.",
+ "wrapper": "`conj A H σ n ≫ eqToHom (by rw [conjSubgroup_eq_self H σ])` (CFT/Foundations/ChangeCompat.lean:2218) — a known map composed with an `eqToHom` relabel.",
+ "task": "port-classformations-l02-1-3",
+ "date": "2026-09-30"
+}

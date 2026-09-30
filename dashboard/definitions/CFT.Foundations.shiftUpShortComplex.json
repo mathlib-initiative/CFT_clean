@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.shiftUpShortComplex",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606): `ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)` — a `ShortComplex.mk` of known maps",
+   "outcome": "not landed in this contribution: the tag has to go in its defining module, and touching that module puts it in the gate's changed set, where rule 2 demands an annotation plus per-definition verdicts for that module's pre-existing **declared** `ours` seams (dashboard/seam-baseline.json exempts inherited *hidden* seams only, scripts/port_gate_check.py:150) — a module-cleanup contribution of its own, filed as port-profinitecohomology-l01-2-2-1. That the tag removes the seam is already measured: seamcheck's load-bearing sets are *minimised* leave-one-out, i.e. the strict `.implicit` check passes as soon as the listed constants may unfold, and after this task's 34 in-module tags the minimised set of `transgressionHigher_dimShift_square`, `resToInvariantsHigher_dimShift_square`, `kerInflationShiftIso_hom_comp_ι_δ`, `kerInfShiftKerComp_comp_zero`, `kerInfShiftKey_natTrans` is exactly {`CFT.Foundations.shiftUpShortComplex`}.",
+   "evidence": "lake build → `Build completed successfully (3541 jobs)` with all 34 tags in place; `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams2.json CFT.Foundations.InflationRestriction` → checked 165 fail 73 hidden 60 declared 13, hidden `ours` 41, declared `ours` 6 (before the tags, same command/worktree: fail 83 hidden 68 declared 15, hidden `ours` 59, declared `ours` 14). This definition appears in no load-bearing (`needs`) set afterwards."
+  }
+ ],
+ "reason": "Not intrinsic: one `@[implicit_reducible]` tag on this transparent wrapper removes the remaining seams of `CFT.Foundations.InflationRestriction::transgressionHigher_dimShift_square`, `CFT.Foundations.InflationRestriction::resToInvariantsHigher_dimShift_square`, `CFT.Foundations.InflationRestriction::kerInflationShiftIso_hom_comp_ι_δ`, `CFT.Foundations.InflationRestriction::kerInfShiftKerComp_comp_zero`, `CFT.Foundations.InflationRestriction::kerInfShiftKey_natTrans`. Deferred, not difficult: the tag belongs in its own module, whose pre-existing declared seams must be cleared in the same contribution (task port-profinitecohomology-l01-2-2-1). Until then those theorems stay declared with `cause: construction`.",
+ "task": "port-profinitecohomology-l01-2-2-1",
+ "date": "2026-09-30"
+}

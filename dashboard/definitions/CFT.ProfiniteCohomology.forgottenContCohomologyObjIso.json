@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.forgottenContCohomologyObjIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "tagged; removes the definition from the load-bearing set of LayerAgreementDelta.forgottenContCohomologyObjIso_layerContAgreementIso and of the two declared δ-compatibility theorems (see .lake/seams_c.json / the annotation entries)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_c.json CFT.ProfiniteCohomology.LayerAgreementDelta; full `lake build` green"
+  }
+ ],
+ "reason": "Iso relabel: `(forgottenContCohomologyNatIso i).app A`.",
+ "task": "port-profinitecohomology-l07-2",
+ "date": "2026-10-04"
+}

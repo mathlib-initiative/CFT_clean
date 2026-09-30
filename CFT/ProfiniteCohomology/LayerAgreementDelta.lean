@@ -414,6 +414,16 @@ theorem layerContAgreementIso_groupCohomologyδ_eq_contδ
         eqToHom (congrArg (fun R => (forgottenContCohomologyFunctor (m + 1)).obj R)
           (contShiftUpInvariants_X1_eq A U).symm)
       = δ hSES hX₂ m (m + 1) rfl := by
+  -- Long proof (≈90 lines), the three questions: (1) the length is the explicit restatement
+  -- of the composites (`comb3`, `part1'`, `comb1fwd`, `comb1expl`, `comb1`): the `eqToHom`
+  -- object bridges along `contShiftUpInvariants_X{1,3}_eq` keep the cokernel `contShiftUp A`
+  -- from being `whnf`ed, and `rw` cannot reassociate across them, so each step is stated on
+  -- the spelled-out composite. (2) The reusable content is already extracted: the two
+  -- reconciliation squares (`forgottenContCohomologyObjIso_layerContAgreementIso`) and the
+  -- δ-naturality (`forgottenContCochainComplexNatIso_δ_naturality`); the generic-`S` twin
+  -- `_gen` needs no bridges and is 15 lines. The bridges are a property of the statement
+  -- (`port-source`'s), not of a construction here. (3) Not circular: every ingredient is
+  -- proved above without this theorem; the strategy is the `_gen` one plus bridge bookkeeping.
   have recX3 := forgottenContCohomologyObjIso_layerContAgreementIso
     (contShiftUp A : Rep.{u} k G) U m
   have recX1 := forgottenContCohomologyObjIso_layerContAgreementIso A U (m + 1)

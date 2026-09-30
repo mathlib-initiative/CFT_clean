@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.forgottenContCochainComplexIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing API lemma `forgottenContCochainComplexIso_hom` (the `.hom` as `homogInhomogCochainIso … ≫ finiteContCochainComplexIso …`) instead of unfolding",
+   "outcome": "consumers in LayerAgreementDelta (`forgottenContCochainComplexIso_naturality`, `finiteLayer_chainIso_hom_eq`) rewrite with it",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.LayerAgreementDelta (.lake/seams_c.json)"
+  }
+ ],
+ "reason": "A composite of two isos (`homogInhomogCochainIso A _ ≪≫ finiteContCochainComplexIso A`) over a type whose source is a composite-functor object; the `_hom` lemma is its unfolding point (as for `bridgeU`).",
+ "task": "port-profinitecohomology-l07-2",
+ "date": "2026-10-04"
+}

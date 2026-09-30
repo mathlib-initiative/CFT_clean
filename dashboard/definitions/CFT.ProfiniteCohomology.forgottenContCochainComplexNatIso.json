@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.forgottenContCochainComplexNatIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing simp API `forgottenContCochainComplexNatIso_hom_app` / `_inv_app`",
+   "outcome": "consumers rewrite with `_hom_app`",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.LayerAgreementDelta (.lake/seams_c.json)"
+  }
+ ],
+ "reason": "`NatIso.ofComponents` of `forgottenContCochainComplexIso`; the component lemmas are the unfolding point.",
+ "task": "port-profinitecohomology-l07-2",
+ "date": "2026-10-04"
+}

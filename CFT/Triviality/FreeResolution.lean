@@ -194,6 +194,7 @@ noncomputable def mulByP : M ⟶ M := (p : k) • 𝟙 M
 multiplication by `p`. When `M` is `ℤ`-free (so `M →ᵖ M` is injective) this is
 the right-hand term of the short exact sequence `(‡) 0 → M →ᵖ M → M/pM → 0`.
 -- blueprint.tex triviality:two-degree (sequence ‡) -/
+@[implicit_reducible]
 noncomputable def modP : Rep k G := cokernel (mulByP M p)
 
 /-- The mult-by-`p` complex `M →ᵖ M → M/pM`, packaged as a

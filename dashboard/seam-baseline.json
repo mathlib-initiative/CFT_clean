@@ -5,8 +5,8 @@
    "augZZ_condition",
    "dimShiftIso_zero_hom",
    "interiorForwardSnakeStageA",
-   "\u03b4_interior_single_step",
-   "\u03b4_naturality_one"
+   "δ_interior_single_step",
+   "δ_naturality_one"
   ],
   "CFT.Foundations.Annihilation": [
    "instEpiModuleCatTateH0Norm",
@@ -15,21 +15,21 @@
   "CFT.Foundations.ChangeCompat": [
    "conjEndo_mul",
    "conj_inf",
-   "conj_shiftUpIter_\u03b4_naturality",
-   "corRes_shiftUpIter_\u03b4_naturality",
-   "corRes_shiftUp_\u03b4_naturality",
-   "dcTerm_shiftUpIter_\u03b4_naturality",
-   "dcTerm_shiftUp_\u03b4_naturality",
-   "dcTransport_shiftUp_\u03b4_naturality",
+   "conj_shiftUpIter_δ_naturality",
+   "corRes_shiftUpIter_δ_naturality",
+   "corRes_shiftUp_δ_naturality",
+   "dcTerm_shiftUpIter_δ_naturality",
+   "dcTerm_shiftUp_δ_naturality",
+   "dcTransport_shiftUp_δ_naturality",
    "infCorCochainMap_comp_inf",
    "infCorHrepBar",
    "inf_cor_transport_id",
    "inf_res",
-   "resCor_shiftUpIter_\u03b4_naturality",
-   "resCor_shiftUp_\u03b4_naturality",
+   "resCor_shiftUpIter_δ_naturality",
+   "resCor_shiftUp_δ_naturality",
    "res_comp_cor",
    "res_zero_H0Iso",
-   "shiftUp_\u03b4_eqToHom_subgroup"
+   "shiftUp_δ_eqToHom_subgroup"
   ],
   "CFT.Foundations.ChangeOfGroup": [
    "conjCoeff_one",
@@ -73,8 +73,8 @@
    "modifiedHomologyZeroIsoTateNegOne_comp_homologyMap"
   ],
   "CFT.Foundations.CompleteResolutionTateBridgeZero": [
-   "standardHomZero\u03c0_comp_standardHomZeroIso_hom",
-   "standardHomZero\u03c0_surjective"
+   "standardHomZeroπ_comp_standardHomZeroIso_hom",
+   "standardHomZeroπ_surjective"
   ],
   "CFT.Foundations.CompleteResolutionUniqueness": [
    "homologyIsoOp_naturality"
@@ -118,11 +118,11 @@
    "cor_zero"
   ],
   "CFT.Foundations.CorestrictionDimensionShift": [
-   "cor_les_\u03b4",
-   "cor_les_\u03b4_shiftUp"
+   "cor_les_δ",
+   "cor_les_δ_shiftUp"
   ],
   "CFT.Foundations.CorestrictionResolutionMap": [
-   "corBarTau_comp_\u03c0",
+   "corBarTau_comp_π",
    "corResolutionMap_f"
   ],
   "CFT.Foundations.CorestrictionShapiroCochain": [
@@ -135,11 +135,8 @@
   "CFT.Foundations.CorestrictionTransferAssembly": [
    "coindResTrace_realizes_cor_chain"
   ],
-  "CFT.Foundations.DimensionShift": [
-   "preShortComplex_shiftDown_shortExact"
-  ],
   "CFT.Foundations.DimensionShiftFunctor": [
-   "map_cokernel\u03c0_cokerFunctorChangeApp"
+   "map_cokernelπ_cokerFunctorChangeApp"
   ],
   "CFT.Foundations.DoubleCoset": [
    "dcTerm_zero_transport"
@@ -163,7 +160,7 @@
    "cohomologyClass_eq",
    "continuous_aOf",
    "continuous_cocycleOfSection_uncurry",
-   "continuous_\u03c1MulAut",
+   "continuous_ρMulAut",
    "exists_coboundary_of_cohomologyClass_eq",
    "inlHom_injective",
    "rightHomHom_surjective"
@@ -175,74 +172,56 @@
    "characterModuleReflexive_apply"
   ],
   "CFT.Foundations.HomologyDimensionShift": [
-   "shiftDownIter_\u03b4_G_iso",
-   "shiftDownIter_\u03b4_G_mono",
-   "shiftDown_\u03b4_G_iso",
-   "shiftDown_\u03b4_G_mono"
+   "shiftDownIter_δ_G_iso",
+   "shiftDownIter_δ_G_mono",
+   "shiftDown_δ_G_iso",
+   "shiftDown_δ_G_mono"
   ],
   "CFT.Foundations.HomologyDimensionShiftRes": [
-   "shiftDownIter_\u03b4_res_iso",
-   "shiftDownIter_\u03b4_res_mono",
-   "shiftDown_\u03b4_res_iso",
-   "shiftDown_\u03b4_res_mono"
+   "shiftDownIter_δ_res_iso",
+   "shiftDownIter_δ_res_mono",
+   "shiftDown_δ_res_iso",
+   "shiftDown_δ_res_mono"
   ],
   "CFT.Foundations.HomologyGroupIso": [
    "chainsMapOfCompatiblePair_f_isIso",
    "groupHomologyIsoOfCompatiblePair_trans"
   ],
   "CFT.Foundations.InflationRestriction": [
-   "conjCocycleFun_mem",
-   "conjCocycle_one",
-   "conjElem_mul",
-   "conjEndo_comm_shiftUp_\u03b4",
+   "conjEndo_comm_shiftUp_δ",
    "conjEndo_naturality",
    "conjInvariantsDimShiftEquiv_resToInvariantsHigher",
-   "definingRelation_smul",
-   "exists_transgression_datum",
-   "extendedCochain_coe_mem",
-   "extendedCochain_mem_mul",
-   "extendedCochain_mul_mem",
-   "extendedCochain_smul",
-   "finite_ker_cohomologyMap_invSESb_f",
    "finite_ker_inflation",
    "finite_ker_inflation_shift_step",
    "infResComplexHigher_exact",
    "infResComplexHigher_exact_one",
    "infResComplexHigher_mono",
-   "inf_invSESa_\u03b4",
-   "inf_shiftUpInvariants_\u03b4",
+   "inf_invSESa_δ",
+   "inf_shiftUpInvariants_δ",
    "inf_shiftUp_dimShift_square",
    "invConnectingNaturality",
    "invConnecting_epi",
    "invMidComplex_exact",
-   "invSESa_shortExact",
    "invSESb_shortExact",
-   "isIso_invSESa_\u03b4",
-   "isIso_shiftUpInvariants_\u03b4",
-   "kerInfShiftCompFunctor_map_comp_\u03b9",
-   "kerInfShiftCompFunctor_map_comp_\u03b9_assoc",
+   "isIso_invSESa_δ",
+   "isIso_shiftUpInvariants_δ",
+   "kerInfShiftCompFunctor_map_comp_ι",
+   "kerInfShiftCompFunctor_map_comp_ι_assoc",
    "kerInfShiftKerCompMono_mono",
    "kerInfShiftKerCompNatTrans_comp_zero",
    "kerInfShiftKerComp_exact",
-   "kerInfShiftKerPcatFunctor_map_comp_\u03b9",
-   "kerInfShiftKerPcatFunctor_map_comp_\u03b9_assoc",
+   "kerInfShiftKerPcatFunctor_map_comp_ι",
+   "kerInfShiftKerPcatFunctor_map_comp_ι_assoc",
    "kerInfShiftLeftEpiNatTrans_app_epi",
-   "kerInfShiftLeftEpi_comp_\u03b9",
-   "kerInfShiftLeftEpi_comp_\u03b9_assoc",
    "kerInfShift_key",
-   "kerInflationFunctor_map_comp_\u03b9",
-   "kerInflationFunctor_map_comp_\u03b9_assoc",
+   "kerInflationFunctor_map_comp_ι",
+   "kerInflationFunctor_map_comp_ι_assoc",
    "kerInflationRecMonoNatTrans_app_mono",
    "kerInflationRec_comp_zero",
-   "kerInflationShiftIso_hom_comp_\u03b9_\u03b4_assoc",
+   "kerInflationShiftIso_hom_comp_ι_δ_assoc",
    "kerInflationShiftNatIso_naturality",
-   "partialCoboundary_smul",
-   "quotientCocycle_mem",
-   "rawTransgression_add",
    "resTgComplexHigher_exact",
    "resTgComplexHigher_exact_one",
-   "sec_mul_secTau",
-   "shiftUpInvariantsShortComplex_mono_f_and_exact",
    "shiftUpInvariantsShortComplex_shortExact",
    "shiftUp_hvanish_of",
    "tgInfComplexHigher_exact",
@@ -261,19 +240,12 @@
    "subsingleton_fixedPoints_iff"
   ],
   "CFT.Foundations.Shapiro": [
-   "groupCohomologyIsoExt_inv_ext\u03b4",
-   "groupCohomologyIso_inv_ext\u03b4",
-   "shCounit_\u03b4",
-   "shPhi_\u03b4",
-   "sh_comm_\u03b4",
+   "groupCohomologyIso_inv_extδ",
    "tateComplexCoindHomComplexMapUp_comp_barCmpLiftHomComplexMapUp"
   ],
   "CFT.Foundations.ShapiroGlue": [
    "barChangeOfGroupComp_gen",
-   "isoExt_inv_ext\u03b4",
-   "isoExt_inv_ext\u03b4_assoc",
-   "isoExt_inv_naturality_general",
-   "resLinYonedaFunctor_additive"
+   "isoExt_inv_extδ"
   ],
   "CFT.Foundations.ShapiroNaturalityCoreComplete": [
    "homologyMap_crossResolutionBridge"
@@ -294,10 +266,6 @@
   "CFT.Foundations.ShapiroThetaStdReindex": [
    "homologyMap_Theta_reindex"
   ],
-  "CFT.Foundations.ShapiroUnitBridge": [
-   "cochainsMap_unit_comp_shPhi",
-   "linYonedaMap_unit_comp_iso_inv"
-  ],
   "CFT.Foundations.SubtypeBarComparison": [
    "barCmpLift_covers",
    "barCmp_f_one_single",
@@ -313,7 +281,7 @@
    "tateRes_naturality"
   ],
   "CFT.Foundations.TateConnectingRepr": [
-   "cokernel\u03c0_comp_tate\u03b4_zero"
+   "cokernelπ_comp_tateδ_zero"
   ],
   "CFT.Foundations.TateConnectingReprNeg": [
    "tateCohomologyNegOneIsoKerNorm_hom_subtype"
@@ -328,14 +296,14 @@
    "negDegSeamPullback_isCocycle"
   ],
   "CFT.Foundations.TateConnectingReprNegGeneralClass": [
-   "groupHomology\u03b4_\u03c0_reduceCycle_canon"
+   "groupHomologyδ_π_reduceCycle_canon"
   ],
   "CFT.Foundations.TateConnectingReprNegSeam": [
-   "shiftDown_tate\u03b4_negOne_seam_inversion"
+   "shiftDown_tateδ_negOne_seam_inversion"
   ],
   "CFT.Foundations.TateConnectingReprNegTwo": [
-   "homology\u03c0_tateCohomologyIsoGroupHomology_negTwo",
-   "negTwoCyclesIsoCycles\u2081_inv_iCycles",
+   "homologyπ_tateCohomologyIsoGroupHomology_negTwo",
+   "negTwoCyclesIsoCycles₁_inv_iCycles",
    "tateCohomologyNegOneIsoKerNorm_hom_moduleCatHomologyClass"
   ],
   "CFT.Foundations.TateCorGroupIso": [
@@ -363,23 +331,9 @@
   "CFT.Foundations.TateGroupHomologyDelta": [
    "restrictionOpcyclesIso_inv_comp_opcyclesToCycles",
    "tateNegOneRestrictionCyclesMap_naturality",
-   "tateNegOneRestrictionIncl_comp_homology\u03b9",
-   "tate\u03b4_comp_isoGroupHomology",
-   "tate\u03b4_comp_tateNegOneToH0"
-  ],
-  "CFT.Foundations.TateGroupIso": [
-   "relabelChains_f_isIso",
-   "relabelChains_refl",
-   "relabelCochains_comp",
-   "relabelCochains_f_isIso",
-   "relabelTate_f_isIso",
-   "relabelTate_naturality",
-   "tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology",
-   "tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology",
-   "tateCohomologyIsoOfCompatiblePair_naturality",
-   "tateCohomologyIsoOfCompatiblePair_trans",
-   "tateCohomologyIsoOfCompatiblePair_\u03b4_naturality",
-   "tateComplexIsoOfCompatiblePair_naturality"
+   "tateNegOneRestrictionIncl_comp_homologyι",
+   "tateδ_comp_isoGroupHomology",
+   "tateδ_comp_tateNegOneToH0"
   ],
   "CFT.Foundations.TateNegHomology": [
    "completeNegHomologyIso_completeNegReduceClass"
@@ -406,39 +360,9 @@
    "isZero_colTruncQuotient_X",
    "quasiIso_of_augmentedBicomplex_total_acyclic",
    "total_acyclic_of_rows_acyclic",
-   "\u03b9Total_colTruncInclTot"
+   "ιTotal_colTruncInclTot"
   ],
-  "CFT.Foundations.TotalComplexQuasiIso": [
-   "augBicplx_X",
-   "augBicplx_d_succ",
-   "augColColumn_exactAt_one",
-   "augColColumnd_comp",
-   "edge_cocycle",
-   "instHasTotalNatAugBicplxUp",
-   "instIsRelIffFinHAddNatOfNatEmbLE",
-   "instPreservesZeroMorphismsHomologicalComplexNatUpInnerTruncFunctor",
-   "isIso_outerTrunc1TotalHom_f",
-   "isIso_singleColumnTotalHom_f",
-   "isIso_singleOuterTotalHom_f",
-   "isZero_columnTruncLE",
-   "isZero_homology_column_augBicplx",
-   "isZero_homology_total_augBicplx",
-   "isZero_homology_total_truncLE_succ",
-   "isZero_outerTrunc1_X_zero",
-   "isZero_truncLE_X",
-   "outerBideg_f_r",
-   "outerBideg_id",
-   "outerBideg_s_g",
-   "outerTrunc1Incl_comp_outerProj",
-   "outerTruncStepTotalSES_shortExact",
-   "quasiIso_of_columns_resolution",
-   "quasiIso_of_total_augBicplx_acyclic",
-   "shiftEmb_f",
-   "truncLETotalXIso_hom_comm",
-   "truncLEXIso_hom_d",
-   "truncLEd_f_comm",
-   "truncStepTotalSES_shortExact"
-  ],
+  "CFT.Foundations.TotalComplexQuasiIso": [],
   "CFT.ProfiniteCohomology.Deflation": [
    "deflation_comp_deflation",
    "deflation_thirdIso_naturality",
@@ -448,7 +372,7 @@
    "range_normCoinvariantsToInvariants"
   ],
   "CFT.ProfiniteCohomology.HomologyConnecting": [
-   "tateNegIsoHomology_intertwines_\u03b4"
+   "tateNegIsoHomology_intertwines_δ"
   ],
   "CFT.ProfiniteCohomology.Inflation": [
    "continuousInflationMap_comp",
@@ -456,16 +380,16 @@
   ],
   "CFT.ProfiniteCohomology.TateCohomologyZero": [
    "normSubmodule_map_ofEq",
-   "tateZero\u03c0_comp_tateCohomologyZeroIso_hom",
-   "tateZero\u03c0_surjective"
+   "tateZeroπ_comp_tateCohomologyZeroIso_hom",
+   "tateZeroπ_surjective"
   ],
   "CFT.ProfiniteCohomology.TateCohomologyZeroNat": [
    "coeffInvariantsMap_norm_le",
    "compatibleInvariantsMap_comap_norm_le",
    "compatibleInvariantsMap_norm_le",
    "tateComplexIsoOfCompatiblePair_hom_f_zero",
-   "tateZero\u03c0_comp_tateCohomologyFunctor_map",
-   "tateZero\u03c0_comp_tateCohomologyIsoOfCompatiblePair"
+   "tateZeroπ_comp_tateCohomologyFunctor_map",
+   "tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair"
   ],
   "CFT.ProfiniteCohomology.TateNegOneNaturality": [
    "normShortComplex_range_toCycles"

@@ -40,7 +40,13 @@ group by a bijection.  We assemble them with `CochainComplex.ConnectData.map`
 and upgrade to an isomorphism via `HomologicalComplex.isIso_of_components`.
 -/
 
-attribute [local instance] Fintype.ofFinite
+-- `Fintype` out of `[Finite]`: the source carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
+-- A named `local instance` is `instanceReducible`, so it unfolds at `.implicit` transparency and
+-- the statements below stay defeq-interchangeable with the `Fintype.ofFinite _` spelling used by
+-- the neighbouring modules (the idiom of `CFT/Foundations/{DimensionShift,Shapiro,Tate}.lean`).
+private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 open CategoryTheory Rep Representation groupCohomology groupHomology
 
@@ -63,6 +69,12 @@ noncomputable def resSymmResHom (e : H₁ ≃* H₂) (B : Rep k H₂) :
       (fun g v => by
         simp [MulEquiv.apply_symm_apply])
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): `Rep.homEquiv.symm` of
+-- `LinearMap.intertwiningMap_of_isIntertwiningMap … LinearMap.id`, i.e. the identity linear map
+-- renamed as a `Rep` morphism — the `rfl` API lemma `resSymmResHom_hom_toLinearMap` just below is
+-- exactly that unfolding.  See `dashboard/definitions/CFT.Foundations.resSymmResHom.json`.
+attribute [implicit_reducible] resSymmResHom
+
 omit [Finite H₁] [Finite H₂] in
 @[simp]
 lemma resSymmResHom_hom_toLinearMap (e : H₁ ≃* H₂) (B : Rep k H₂) :
@@ -75,12 +87,20 @@ noncomputable def relabelChains (e : H₁ ≃* H₂) (B : Rep k H₂) :
     inhomogeneousChains B ⟶ inhomogeneousChains (Rep.res e.toMonoidHom B) :=
   groupHomology.chainsMap e.symm.toMonoidHom (resSymmResHom e B)
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): `groupHomology.chainsMap` of the group relabeling
+-- and the known coefficient morphism `resSymmResHom e B`.
+attribute [implicit_reducible] relabelChains
+
 /-- The relabeling of inhomogeneous **cochains** along a group isomorphism
 `e : H₁ ≃* H₂`: reindex functions `H₂ⁿ → B` to `H₁ⁿ → B` by `e` in each degree. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20)
 noncomputable def relabelCochains (e : H₁ ≃* H₂) (B : Rep k H₂) :
     inhomogeneousCochains B ⟶ inhomogeneousCochains (Rep.res e.toMonoidHom B) :=
   groupCohomology.cochainsMap e.toMonoidHom (𝟙 (Rep.res e.toMonoidHom B))
+
+-- Transparent wrapper (`PORT_STANDARD.md` §5): `groupCohomology.cochainsMap` of the group
+-- relabeling and the identity coefficient morphism.
+attribute [implicit_reducible] relabelCochains
 
 /-- `Representation.norm` is invariant under relabeling the group by a
 bijection: `∑_{h₁} B.ρ (e h₁) = ∑_{h₂} B.ρ h₂`. -/
@@ -104,6 +124,11 @@ noncomputable def relabelTate (e : H₁ ≃* H₂) (B : Rep k H₂) :
     Finsupp.lsum_single, LinearMap.pi_apply, LinearMap.funLeft_apply,
     LinearMap.compLeft_apply, Function.comp_apply, Rep.hom_id]
   exact LinearMap.congr_fun (norm_res e B) _
+
+-- Transparent wrapper (`PORT_STANDARD.md` §5): `CochainComplex.ConnectData.map` of the two known
+-- chain maps `relabelChains e B` and `relabelCochains e B` (the tactic block only discharges the
+-- norm-seam compatibility side goal; the data is the `ConnectData.map` application).
+attribute [implicit_reducible] relabelTate
 
 /-- Each component of `relabelChains` is an isomorphism (reindexing a finitely
 supported function along the bijection `e.symm` on `H₂ⁿ`). -/
@@ -150,6 +175,12 @@ noncomputable def relabelTateIso (e : H₁ ≃* H₂) (B : Rep k H₂) :
     tateComplex B ≅ tateComplex (Rep.res e.toMonoidHom B) :=
   asIso (relabelTate e B)
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): an iso relabel, `asIso` of the already-defined
+-- chain map `relabelTate e B`.  Tagging it removes the seam at the definition for the 11 theorems
+-- (8 of them hidden) across the Foundations slab whose proofs had to unfold it; see
+-- `dashboard/definitions/CFT.Foundations.relabelTateIso.json`.
+attribute [implicit_reducible] relabelTateIso
+
 /-- **The Tate-complex isomorphism induced by a compatible pair `(e, φ)`.**  For
 a group isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`, `B : Rep k H₂`, and a
 compatible coefficient isomorphism `φ : Rep.res e.toMonoidHom B ≅ A`, an
@@ -161,6 +192,12 @@ noncomputable def tateComplexIsoOfCompatiblePair (e : H₁ ≃* H₂) {A : Rep k
     {B : Rep k H₂} (φ : Rep.res e.toMonoidHom B ≅ A) :
     tateComplex B ≅ tateComplex A :=
   relabelTateIso e B ≪≫ (tateComplexFunctor k H₁).mapIso φ
+
+-- Transparent wrapper (`PORT_STANDARD.md` §5): the `≪≫` composite of the two known isos
+-- `relabelTateIso e B` and `(tateComplexFunctor k H₁).mapIso φ`.  Tagging it removes the seam at
+-- the definition for the 9 theorems (6 hidden) that had to unfold it; see
+-- `dashboard/definitions/CFT.Foundations.tateComplexIsoOfCompatiblePair.json`.
+attribute [implicit_reducible] tateComplexIsoOfCompatiblePair
 
 /-- **The natural isomorphism `Ĥⁿ(H₂, B) ≅ Ĥⁿ(H₁, A)` induced by a compatible
 pair `(e, φ)`.**  For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁`,
@@ -175,6 +212,11 @@ noncomputable def tateCohomologyIsoOfCompatiblePair (e : H₁ ≃* H₂) {A : Re
     tateCohomology B n ≅ tateCohomology A n :=
   (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) n).mapIso
     (tateComplexIsoOfCompatiblePair e φ)
+
+-- Transparent wrapper (`PORT_STANDARD.md` §5): a functor `mapIso` of the known iso
+-- `tateComplexIsoOfCompatiblePair e φ`.  See
+-- `dashboard/definitions/CFT.Foundations.tateCohomologyIsoOfCompatiblePair.json`.
+attribute [implicit_reducible] tateCohomologyIsoOfCompatiblePair
 
 /-- **Module-naturality of the group-relabeling Tate chain map.**  For a group
 isomorphism `e : H₁ ≃* H₂` and a morphism `f : B ⟶ B'` of `H₂`-modules, the
@@ -668,6 +710,10 @@ form is what feeds the degree-`0` clause of the transported Tate cup product. -/
 noncomputable def relabelH0 (e : H₁ ≃* H₂) (X : Rep k H₂) :
     groupCohomology.H0 X ⟶ groupCohomology.H0 ((Rep.resFunctor e.toMonoidHom).obj X) :=
   groupCohomology.map e.toMonoidHom (𝟙 ((Rep.resFunctor e.toMonoidHom).obj X)) 0
+
+-- Transparent wrapper (`PORT_STANDARD.md` §5): `groupCohomology.map` of the group relabeling and
+-- the identity coefficient morphism in degree `0`.
+attribute [implicit_reducible] relabelH0
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` intertwining of the compatible-pair Tate isomorphism.**  For a

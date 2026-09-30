@@ -203,7 +203,7 @@ theorem groupCohomologyIso_barResolution_hom (B : Rep k G) (n : ℕ) :
   rw [groupCohomologyIso_eq_trans, groupCohomologyIsoExt_eq_trans]
   simp only [Rep.barResolution.extIso, Iso.trans_hom, Iso.symm_hom, isoOfQuasiIsoAt_hom,
     Category.assoc]
-  erw [Iso.inv_hom_id, Category.comp_id]
+  rw [Iso.inv_hom_id, Category.comp_id]
   rfl
 
 section IsoExtNaturalityLinear
@@ -264,7 +264,6 @@ theorem isoExt_inv_naturality_general (P : ProjectiveResolution (Rep.trivial k G
             (ComplexShape.down ℕ)).app P.complex).op := rfl
   exact isoExt_inv_naturality_linear k P f n _ hL
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-level naturality square (a).** The complex isomorphism
 `inhomogeneousCochainsIso A : inhomogeneousCochains A ≅ (barComplex).linearYonedaObj A`
 is natural in the coefficient module `A`: the coefficient-functorial cochain map
@@ -452,7 +451,6 @@ theorem map_eq_groupCohomologyIso (P : ProjectiveResolution (Rep.trivial k G k))
   -- `groupCohomology.map (id) f n = homologyMap (cochainsMap (id) f) n` definitionally.
   rw [← Iso.inv_comp_eq, h]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The coefficient functor `A ↦ (shRes H).complex.linearYonedaObj k A` packaged as a
 genuine functor `Rep k H ⥤ CochainComplex (ModuleCat k) ℕ`. Its action on morphisms is
 `linYonedaMap (shRes H).complex` (postcomposition `g ↦ g ≫ f`). The functor laws are the
@@ -471,14 +469,12 @@ noncomputable def shResLinYonedaFunctor (H : Subgroup G) :
 -- functor; tagging it removes the defeq seams in its consumers (PORT_STANDARD.md §5).
 attribute [implicit_reducible] shResLinYonedaFunctor
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `shResLinYonedaFunctor H` is additive (postcomposition is additive), hence preserves
 zero morphisms; this is what lets us `map` short complexes through it. -/
 instance shResLinYonedaFunctor_additive (H : Subgroup G) :
     (shResLinYonedaFunctor (k := k) H).Additive where
   map_add := by intro A B f g; ext i h; change h ≫ (f + g) = h ≫ f + h ≫ g; simp
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Restricted-resolution `linearYonedaObj` preserves short exactness.** For a short
 exact sequence `Y` of `H`-modules, applying the coefficient functor
 `A ↦ (shRes H).complex.linearYonedaObj k A` degreewise yields a short exact sequence of
@@ -1004,7 +1000,6 @@ section ProjResLinYoneda
 
 variable {H : Type u} [Group H]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The coefficient functor `A ↦ P.complex.linearYonedaObj k A` for an arbitrary
 projective resolution `P` of the trivial representation, packaged as a functor
 `Rep k H ⥤ CochainComplex (ModuleCat k) ℕ`. Generalisation of
@@ -1022,12 +1017,10 @@ noncomputable def resLinYonedaFunctor (P : ProjectiveResolution (Rep.trivial k H
 -- removes the defeq seams in its consumers (PORT_STANDARD.md §5).
 attribute [implicit_reducible] resLinYonedaFunctor
 
-set_option backward.isDefEq.respectTransparency false in
 instance resLinYonedaFunctor_additive (P : ProjectiveResolution (Rep.trivial k H k)) :
     (resLinYonedaFunctor (k := k) P).Additive where
   map_add := by intro A B f g; ext i h; change h ≫ (f + g) = h ≫ f + h ≫ g; simp
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`linearYonedaObj` of a projective resolution preserves short exactness.**
 Generalisation of `shRes_linearYonedaObj_map_shortExact` to any projective
 resolution `P`; identical proof (each `P.complex.X i` is projective).
@@ -1067,7 +1060,6 @@ noncomputable def cochainsToBarLinYonedaNatTrans (H : Type u) [Group H] :
 
 end ProjResLinYoneda
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Natural transformation `shRes-`linearYonedaObj `⟶ bar-`linearYonedaObj.**
 The precomposition transformation induced by the change-of-group chain map
 `barChangeOfGroupChainMap H : bar ⟶ shRes`, i.e. `linYonedaPrecomp` in the

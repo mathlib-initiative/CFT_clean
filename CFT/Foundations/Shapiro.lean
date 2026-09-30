@@ -168,7 +168,7 @@ theorem shPhi_naturality (H : Subgroup G) {A B : Rep k H} (f : A ⟶ B) :
     linYonedaMap, ModuleCat.hom_comp, LinearMap.comp_apply,
     groupCohomology.cochainsMap_id_f_hom_eq_compLeft,
     LinearEquiv.toModuleIso_inv]
-  erw [ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+  rw [ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
     ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom]
   -- Both sides are now `Rep.Hom`s (elements of the linear-Yoneda hom-modules). Restate in
   -- clean categorical form and discharge by the two constituent naturalities.
@@ -219,8 +219,11 @@ section δSquares
 -- `resLinYonedaFunctor` (`(Y.map F).Xᵢ` against `P.complex.linearYonedaObj k Y.Xᵢ`) and
 -- `Rep.barResolution` (its `complex` against `barComplex`); these five seams are opened
 -- locally instead of switching off `backward.isDefEq.respectTransparency`.
+-- (`resLinYonedaFunctor` and `shResLinYonedaFunctor` are now globally `implicit_reducible`
+-- at their definitions in `CFT/Foundations/ShapiroGlue.lean`, so only the three Mathlib
+-- definitions are opened here.)
 attribute [local implicit_reducible] groupCohomology groupCohomology.cochainsFunctor
-  Rep.barResolution resLinYonedaFunctor shResLinYonedaFunctor
+  Rep.barResolution
 
 /-- **δ-compatibility of `groupCohomologyIso` for the restricted bar resolution.**
 The comparison isomorphism `groupCohomologyIso A n (shRes H)` (identifying
@@ -1411,9 +1414,9 @@ theorem sh_zero :
   have : Epi ((inhomogeneousCochains ((coindFunctor k H.subtype).obj A)).homologyπ 0) :=
     inferInstance
   refine (cancel_epi ((inhomogeneousCochains ((coindFunctor k H.subtype).obj A)).homologyπ 0)).1 ?_
-  erw [Category.assoc (HomologicalComplex.homologyMap (shPhi H A) 0)]
+  rw [Category.assoc (HomologicalComplex.homologyMap (shPhi H A) 0)]
   rw [HomologicalComplex.homologyπ_naturality_assoc, hglue]
-  erw [groupCohomology.π_comp_H0Iso_hom_assoc]
+  rw [groupCohomology.π_comp_H0Iso_hom_assoc]
   rw [hΘ, HomologicalComplex.cyclesMap_comp, HomologicalComplex.cyclesMap_comp,
     Category.assoc, Category.assoc] at cyc
   exact cyc

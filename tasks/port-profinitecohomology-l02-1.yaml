@@ -3,7 +3,7 @@ id: port-profinitecohomology-l02-1
 title: "Port 6 ProfiniteCohomology module(s), import level 2, slab 2: ClosedSubgroupTransport, ColimitBridge, CompactTateLimitExact, ContinuousCohomologyTransportInf, ContinuousDimensionShift, ContinuousInfResDimShiftSES"
 status: open
 priority: high
-depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-6, port-ruling-contcohom-toprep]
+depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-6, port-ruling-contcohom-toprep, port-profinitecohomology-l02-1-1, port-profinitecohomology-l02-1-2]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 2 · chunk `port-profinitecohomology-l02-1` · import level 2 (all imports are already in this repository or in chunks this task depends on).

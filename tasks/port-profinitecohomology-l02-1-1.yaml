@@ -1,0 +1,41 @@
+schema_version: "1"
+id: port-profinitecohomology-l02-1-1
+title: "Port CFT/ProfiniteCohomology/ColimitBridge.lean (reshaped continuous-cohomology subsystem) onto Mathlib's TopRep API"
+status: open
+priority: high
+depends_on: []
+summary: "Split out of port-profinitecohomology-l02-1: the 1752-line ColimitBridge is on the reshaped list (tasks/sources/reshaped_modules.json) and needs a rebase of its homogeneous/inhomogeneous cochain bridge onto Mathlib #41144's object-level TopRep API, not a mechanical port; it does not fit the parent session."
+description: |
+  ## Module
+    - `CFT/ProfiniteCohomology/ColimitBridge.lean` (port-source: 1752 lines, 78 declarations, 71 code sites of the
+      retired `Action (TopModuleCat k) G` API per `tasks/sources/CONTCOHOM_TOPREP.md` §3).
+
+  ## What it is at port-source
+  Imports `ContinuousCochain`, `Inflation`, `FiniteLayerCocone` (all landed here, the latter two already in the
+  reshaped form) and the retired `ContinuousCohomologyBasic` (must not be imported: it IS Mathlib's
+  `RepresentationTheory/Homological/ContCohomology` now). It builds
+    1. a forgetful layer `TopModuleCat → ModuleCat` (`forgetTopModuleCat`, `forgetCochainComplex`,
+       `discreteModelForgetIso`, `fixedRepTopForgetIso`);
+    2. the nested `MultiInd` tower (`nestedObj`, `nestedUncurry`, `genUncurry`, ...) and the degreewise
+       homogeneous ↔ inhomogeneous cochain isomorphism (`homogToInhomogDeg`, `inhomogToHomogDeg`,
+       `homogInhomogCochainDegIso`, `homogInhomogCochainIso`, `fixedLayerHomogInhomogCochainIso`);
+    3. the homology-level bridge (`forgetHomologyNatIso`, `finiteLayerContCochainIso`, `bridgeG`, `bridgeU`) and
+       its compatibility with inflation (`continuousInfCochainMap`, `homogInhomogCochainIso_inflation`,
+       `continuousInflationMap_comp_bridgeV`, `homogInhomogCochainIso_general_naturality`).
+
+  ## Procedure (Edison's ruling 2026-09-30, option (b))
+  Follow Mathlib's API along the correspondence table `tasks/sources/CONTCOHOM_TOPREP.md` §2
+  (`MultiInd.functor k G n` → `TopRep.resolutionX X n`, `homogeneousCochains` object-level, `fixedRepTop A U` →
+  `(relInvariantsFunctor k U).obj (discreteModel A)`, `continuousGroupPullbackCochains` →
+  `ContinuousCohomology.cochainsMap`). Keep declaration names, hypotheses and content; delete what duplicates
+  Mathlib and record every dropped name under the module's `dropped` in `tasks/sources/reshaped_modules.json`.
+  Precedent: `git diff port-source port/cft -- CFT/ProfiniteCohomology/FiniteLayerCocone.lean`; compiled idiom:
+  `tasks/sources/drafts/ContinuousCohomologyTransport.lean`. First check what Mathlib 8de4fb72 already provides
+  for the homogeneous ↔ inhomogeneous comparison of continuous cochains (grep
+  `Mathlib/RepresentationTheory/Homological/ContCohomology/`), since part 2 may be upstream.
+  Consumers at port-source: `git grep -l ColimitBridge port-source -- CFT` (the `MixedTarget*`, `ColimitReflect`
+  chain) — they decide which declarations are load-bearing.
+  Then the usual standard: no file-level options, seamcheck, verdicts, long-proof rule, full build, gate.
+notes: |
+  Filed 2026-09-30 by port-profinitecohomology-l02-1 (session 1), which landed CompactTateLimitExact,
+  ContinuousDimensionShift and ContinuousInfResDimShiftSES and did not start this module (no partial Lean left).

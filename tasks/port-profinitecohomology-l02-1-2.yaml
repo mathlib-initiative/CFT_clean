@@ -1,0 +1,27 @@
+schema_version: "1"
+id: port-profinitecohomology-l02-1-2
+title: "Port ClosedSubgroupTransport and ContinuousCohomologyTransportInf (need ContinuousCohomologyTransport from l01-2-1)"
+status: open
+priority: high
+depends_on: [port-profinitecohomology-l01-2-1]
+summary: "Split out of port-profinitecohomology-l02-1: both modules import CFT.ProfiniteCohomology.ContinuousCohomologyTransport, which is not in this repository yet (it is the deliverable of port-profinitecohomology-l01-2-1, draft in tasks/sources/drafts/ContinuousCohomologyTransport.lean)."
+description: |
+  ## Modules
+    - `CFT/ProfiniteCohomology/ClosedSubgroupTransport.lean` (port-source: 135 lines; imports only
+      `CFT.ProfiniteCohomology.ContinuousCohomologyTransport`).
+    - `CFT/ProfiniteCohomology/ContinuousCohomologyTransportInf.lean` (port-source: 159 lines, 14 code sites of the
+      retired Action-based API; on the reshaped list `tasks/sources/reshaped_modules.json`; imports only
+      `ContinuousCohomologyTransport`; carries a `set_option maxHeartbeats 400000 in` and a
+      `respectTransparency false in` at port-source).
+
+  ## Procedure
+  Once `CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean` has landed (l01-2-1), port both modules
+  against its reshaped API (`continuousCohomologyTransport`, `continuousCohomologyResNatIso`,
+  `continuousCohomologyResRoundTrip`, ... on `TopRep k G` / object-level `continuousCohomology n X`), following
+  `tasks/sources/CONTCOHOM_TOPREP.md` §2 for ContinuousCohomologyTransportInf (record any dropped declaration under
+  its `dropped`). ClosedSubgroupTransport is not on the reshaped list: check whether its statements mention the
+  retired API; if they do, add it to `reshaped_modules.json` with the reason, as the ruling prescribes.
+  Then the usual standard: no file-level options (re-measure the `maxHeartbeats` budget, TechDebt §12/§15),
+  seamcheck, verdicts, long-proof rule, full build, gate.
+notes: |
+  Filed 2026-09-30 by port-profinitecohomology-l02-1 (session 1). Not started: its only import is missing.

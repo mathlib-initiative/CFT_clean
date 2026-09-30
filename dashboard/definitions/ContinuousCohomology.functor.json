@@ -1,0 +1,14 @@
+{
+ "definition": "ContinuousCohomology.functor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[simps, implicit_reducible]` on the definition (CFT/ForMathlib/.../ContCohomology/Functoriality.lean), the TechDebt §8/§C23 recipe (Mathlib #42107, #42648). Transparent wrapper: a `Functor.mk` whose `obj`/`map` are Mathlib's `continuousCohomology n X` / `map (ContinuousMonoidHom.id G) f n`.",
+   "outcome": "applied: its `@[simps]` lemma `functor_map` (whose statement only typechecked by unfolding the functor) now passes at `.implicit`.",
+   "evidence": ".lake/seams0.json (before: functor_map FAIL, needs_ours [ContinuousCohomology.functor]) vs .lake/s-fun.json (after: functor_map absent from the FAIL list); consumers (ProfiniteCohomology.FiniteGroupCohomology) build; full build green."
+  }
+ ],
+ "reason": "transparent wrapper (Functor.mk of known maps), tagged.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

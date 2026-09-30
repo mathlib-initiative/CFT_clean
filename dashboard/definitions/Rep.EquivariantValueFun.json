@@ -1,0 +1,19 @@
+{
+ "definition": "Rep.EquivariantValueFun",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New API lemma `Rep.EquivariantValueFun.apply_smul (x) (g) (s) : (x : S → A) (g • s) = A.ρ g ((x : S → A) s)` (CFT/Foundations/TateNegModel.lean, next to the existing `mem_equivariantValueFun` Iff.rfl lemma); repointed every consumer that applied the membership proof `x.2 g s` as a function (NOT-A-PI on the Submodule carrier) and every anonymous constructor `⟨f, fun g τ => …⟩` to `(mem_equivariantValueFun _ _).2 fun g τ => …`.",
+   "outcome": "WORKS: `Rep.EquivariantValueFun` is in no load-bearing set of any repointed theorem.",
+   "evidence": "seamcheck --cache none: .lake/seams0.json (before) vs .lake/s-tnm.json / .lake/s-tcr2.json (after). Cleared rows: Cup.TateExplicitHomog::isHomogeneous_coe_equivariantValueFun (now OK), TateNegModel::reduce_surjective, ::reduce_injective (OK), TateConnectingReprNegGeneral::negDegSeamLift_g, ::negDegSeamPullback_equivariant (OK), ::normHom_negDegSeamLiftCanon (OK; its respectTransparency flag and annotation removed, module builds), ::negDegSeamPullback_isCocycle / ::negDegSeamPullbackCanon_isCocycle (EquivariantValueFun gone; residual needs negDegSeamDiff/negDegSeamDiffCanon, baseline), TateConnectingReprNegGeneralClass::groupHomologyδ_π_reduceCycle and ::groupHomologyδ_π_reduceCycle_canon (needs_ours now empty; the _canon flag and annotation removed, module builds)."
+  },
+  {
+   "fix": "`@[implicit_reducible]` (considered, not applied)",
+   "outcome": "Not a transparent wrapper: a `Submodule` structure with its own carrier and closure proofs; the API-lemma route removes every measured seam.",
+   "evidence": "CFT/Foundations/TateNegModel.lean:75-80"
+  }
+ ],
+ "reason": "Consumers read equivariance through `mem_equivariantValueFun` / `EquivariantValueFun.apply_smul` instead of unfolding the carrier. Two uncaptured rows still list it in an unminimised superset (TateNegModel::IsCompleteResolutionCocycle.one_value_relation, TateConnectingReprNegGeneral::negDegSeamPullback_zero_mem_kerN: `fin_cases`/decide machinery dominates the superset); both are unchanged theorems.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

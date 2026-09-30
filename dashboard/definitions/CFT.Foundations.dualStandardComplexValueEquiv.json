@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.dualStandardComplexValueEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New API lemma `dualStandardComplexValueEquiv_apply_coe` (CFT/Foundations/TateNegModel.lean), proved by the equation lemma `rw [dualStandardComplexValueEquiv, LinearEquiv.trans_apply, Rep.ofMulActionValueEquiv_apply_coe]`; the `change` steps that crossed the equivalence in TateNegModel::reduce_dualStandardComplexValueEquiv and TateConnectingReprNegGeneral::dualStandardComplexValueEquiv_comp_apply / ::dualStandardComplexValueEquiv_d_apply replaced by `rw` with it.",
+   "outcome": "WORKS: the definition leaves the load-bearing set of all three rows (dualStandardComplexValueEquiv_d_apply keeps a Mathlib-only residual).",
+   "evidence": ".lake/seams0.json (before: needs_ours [CFT.Foundations.dualStandardComplexValueEquiv, Rep.ofMulActionValueEquiv]) vs .lake/s-tnm.json / .lake/s-tcr2.json (after)."
+  }
+ ],
+ "reason": "Composite `Linear.homCongr … ≪≫ₗ ofMulActionValueEquiv`; consumers use `dualStandardComplexValueEquiv_apply_coe`.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

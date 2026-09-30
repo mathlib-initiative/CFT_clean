@@ -1,0 +1,14 @@
+{
+ "definition": "ContRepresentation.relInvariants",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New Iff.rfl API lemma `ContRepresentation.mem_relInvariants : v ∈ ρ.relInvariants N ↔ ∀ n ∈ N, ρ n v = v` (@[simp]); `rho_mem_relInvariants` now `rw [mem_relInvariants] at hv ⊢` instead of `intro`-ing through the carrier; `le_relInvariantsRho_ker` closes with `(mem_relInvariants ρ N).1 hv n hn` instead of applying `hv` as a function.",
+   "outcome": "WORKS: rho_mem_relInvariants is OK at `.implicit`; le_relInvariantsRho_ker's residual is Mathlib's `ContinuousLinearMap.restrict`/`codRestrict` (convention set).",
+   "evidence": ".lake/s-infl.json / .lake/s-infl3.json (seamcheck --cache none CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Inflation)."
+  }
+ ],
+ "reason": "Submodule of relative invariants; membership API `mem_relInvariants`.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

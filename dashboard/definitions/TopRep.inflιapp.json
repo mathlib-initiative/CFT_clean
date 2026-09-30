@@ -1,0 +1,19 @@
+{
+ "definition": "TopRep.inflιapp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ForMathlib/.../ContCohomology/Inflation.lean). Transparent wrapper: `TopRep.ofHom` of `Subtype.val` with every other field `rfl`; the twin of the already-tagged `CFT.ProfiniteCohomology.coeffInfl`.",
+   "outcome": "applied, with the QuotientTopGroup.mk/map tags: ProfiniteCohomology.Inflation::continuousInflationMap_comp_continuousInf has needs_ours [].",
+   "evidence": ".lake/seams0.json (before: needs_ours [TopRep.inflιapp, QuotientTopGroup.mk, QuotientTopGroup.map]) vs .lake/s-infl3.json (after: []; residual Mathlib-only, dominated by `ContinuousMonoidHom.id`)."
+  },
+  {
+   "fix": "API-lemma route (existing `inflιapp_apply` + new `QuotientTopGroup.mk_apply`/`map_mk`) with `rw`/`simp` in the three Inflation theorems",
+   "outcome": "FAILS: the goals are not type-correct at `.implicit` (`coeffInfl`/`continuousInflationMap` pass `h : V ≤ U` where `V ≤ U.comap ↑(ContinuousMonoidHom.id G)` is expected, an upstream seam in the statements), so `rw` refuses: `Tactic rewrite failed ... The target expression is not type-correct under the implicit transparency level ... argument h has type V ≤ U but is expected to have type V ≤ Subgroup.comap (↑(ContinuousMonoidHom.id G)) U`.",
+   "evidence": "`lake build CFT.ProfiniteCohomology.Inflation` on the probe edit (reverted)."
+  }
+ ],
+ "reason": "transparent wrapper (ofHom of Subtype.val), tagged like its twin coeffInfl.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

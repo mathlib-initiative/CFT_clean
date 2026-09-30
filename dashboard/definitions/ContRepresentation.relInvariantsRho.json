@@ -1,0 +1,14 @@
+{
+ "definition": "ContRepresentation.relInvariantsRho",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`le_relInvariantsRho_ker` now reads the action through its `@[simps]` lemma (`simpa using (mem_relInvariants ρ N).1 hv n hn`, firing `relInvariantsRho_toMonoidHom_apply`) instead of `apply hv _ hn` across the definition.",
+   "outcome": "WORKS: needs_ours empty; residual `ContinuousLinearMap.restrict` & co. are Mathlib's.",
+   "evidence": ".lake/s-infl3.json"
+  }
+ ],
+ "reason": "Consumers use the generated `relInvariantsRho_toMonoidHom_apply`.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

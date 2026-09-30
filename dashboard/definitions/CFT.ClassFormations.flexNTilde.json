@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexNTilde",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new `flexNTilde_apply` (rfl); `continuous_flexNTilde` rewrites `flexNTilde h` to its lambda by `funext` of the lemma instead of `change`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityProduct CFT.ClassFormations.UniversalNormLimits — continuous_flexNTilde passes at .implicit"
+  }
+ ],
+ "reason": "A coordinatewise map defined by a lambda; its application lemma is the API.",
+ "task": "port-classformations-l05-1",
+ "date": "2026-10-05"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coindExtraHtpy",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "In the only consumer `coindExtra_chainHomotopyId`, replace `simp only [coindExtraHtpy, Preadditive.zsmul_comp, Preadditive.comp_zsmul]` (delta-unfolding the definition inside simp) by `rw [coindExtraHtpy, coindExtraHtpy, Preadditive.zsmul_comp, Preadditive.comp_zsmul]`, i.e. rewrite with the definition's equation lemma `coindExtraHtpy.eq_1 : coindExtraHtpy X n = (-1 : ℤ) ^ n • coindExtra X n`.",
+   "outcome": "seam removed: `coindExtra_chainHomotopyId` no longer has `CFT.ProfiniteCohomology.coindExtraHtpy` in `needs` (its residual `Nat.rawCast`/`Even` from `ring`/`Even.neg_one_pow` was removed too, by `pow_succ`/`mul_pow` rewrites); module green.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInducedAcyclic: before 4 FAIL, hidden_needs_ours 1 (coindExtra_chainHomotopyId needs coindExtraHtpy); after: 21 checked, 4 FAIL, hidden_needs_ours 0 (all remaining needs in dashboard/convention.json)."
+  }
+ ],
+ "reason": "The definition is the signed scalar `(-1)^n • coindExtra X n`; its equation lemma is the API consumers should rewrite with. No tag needed (the unfolding was a simp artefact, not an intrinsic seam).",
+ "task": "port-profinitecohomology-l04-1-2",
+ "date": "2026-09-30"
+}

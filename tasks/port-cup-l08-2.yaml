@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l08-2
 title: "Port 1 Cup module(s), import level 8, slab 5: DiagonalNegPos"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l02-1, port-cup-l04-1, port-cup-l06-1, port-cup-l07-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,22 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 8).
+  2026-10 worker session: `CFT/Cup/DiagonalNegPos.lean` ported, green, GATE PASS.
+  - Retired names: none hit.
+  - File-level `attribute [local instance] Fintype.ofFinite` -> named
+    `noncomputable local instance fintypeOfFiniteNegPos` (same idiom as `CFT/Cup/Diagonal.lean`).
+  - Both `erw [phiMinusPlus_hom_termIso_inv_single]` -> `rw [phiMinusPlus_hom_termIso_inv_single']`
+    (the primed restatement in `CFT/Cup/Diagonal.lean` types the tuple as `Fin (p + 1) → H`).
+  - Both `set_option maxRecDepth … in` are load-bearing (removing them: "maximum recursion depth"
+    at the two lemmas); kept as scoped `… in`.
+  - Lint: `omit [Finite H] [DecidableEq H] in` on `eqToHom_ofMulAction_single_smul` (consumers never pass
+    them explicitly); `set_option linter.unusedVariables false in` on `diagonalφ_negPos_seam_lhs_single`
+    (the unused `hq` is part of the port-source statement); dropped unused `id_eq` simp args; wrapped a long line.
+  - seamcheck: 28 theorems, 19 fail, hidden ours 0 (all needs are Mathlib-only:
+    `Representation.IntertwiningMap.{comp,id}`, `eqToHom`, `Eq.mpr`, `finCongr`); nothing tagged, no annotations.
+  - Long proofs: none > 40 lines (max 21).
+  Lessons:
+  - Next time an `erw` carries the "BUMP (A.1): tuple typed `Fin (termEntries ↑p)`" comment, look for the primed
+    `_single'` restatement in `CFT/Cup/Diagonal.lean` first: it turns the `erw` into a plain `rw` for free.
+  - Next time an unused binder is part of the source statement, do not rename it to `_h` (sigdiff is textual and
+    flags the rename); use `set_option linter.unusedVariables false in` above the docstring.

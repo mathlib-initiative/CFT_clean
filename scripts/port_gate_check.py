@@ -322,17 +322,33 @@ def decl_block(text, short):
     inherited hidden `ours` seams are named instances — `coinflationHomology_bot_isIso`,
     `modifiedHomologyZeroToHomologyZero_mono`).  An *anonymous* instance still has no source block,
     so it can only be exempted by listing it in `dashboard/seam-baseline.json`."""
-    m = re.search(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped )*(?:theorem|lemma|instance|def|abbrev)\s+" + re.escape(short) + r"\b", text, re.M)
-    if not m: return None
-    nxt = DECL_START.search(text, m.end())
-    return " ".join(text[m.start(): nxt.start() if nxt else len(text)].split())
+    b = decl_blocks(text, short)
+    return b[0] if b else None
+
+def decl_name_re(short):
+    """`short` as a declaration name: optionally dotted-prefixed (`theorem Foo.bar` declares `bar` of
+    `CFT.X.Foo.bar`) and followed by no name character.  `re.escape(short) + r"\b"` found neither
+    `theorem Foo.bar` nor any name ending in `'` (`\b` needs a word character after `'`), so their
+    inherited seams were charged to the PR (measured 2026-10 on CFT.Foundations.Corestriction
+    `corCochainMap_eq_corCochainMap'`, CompleteResolutionUniqueness `CompleteResolution.homologyIso_*`),
+    and `foo` matched inside `foo'`."""
+    return r"(?:[\w'.]+\.)?" + re.escape(short) + r"(?![\w'.])"
+
+def decl_blocks(text, short):
+    """Every source block declaring `short` (two namespaces may each declare one)."""
+    out = []
+    for m in re.finditer(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped )*(?:theorem|lemma|instance|def|abbrev)\s+" + decl_name_re(short), text, re.M):
+        nxt = DECL_START.search(text, m.end())
+        out.append(" ".join(text[m.start(): nxt.start() if nxt else len(text)].split()))
+    return out
 
 def inherited_theorem(base_src, cur_src, short):
     """A theorem whose text is byte-identical (modulo whitespace) to the merge-base version cannot have gained
-    a seam from this PR: whatever the checker finds on it is inherited debt."""
+    a seam from this PR: whatever the checker finds on it is inherited debt.  When several declarations share
+    the short name, all of them must be unchanged (the checker's row does not say which one it measured)."""
     if base_src is None: return False
-    a = decl_block(base_src, short); b = decl_block(cur_src, short)
-    return a is not None and a == b
+    a = decl_blocks(base_src, short); b = decl_blocks(cur_src, short)
+    return bool(a) and a == b
 
 TASK_KEYS = {"schema_version", "id", "title", "status", "priority", "depends_on", "summary", "description", "notes"}
 def cmd_tasks():
@@ -446,7 +462,7 @@ def cmd_seams(seams_json, files):
             ours = sorted(c for c in res if (c.startswith("CFT.") or c.startswith("_private.CFT.")))
             if not ours: continue                                    # convention / upstream: not budgeted
             short = f["name"].split(".")[-1]
-            body = re.search(r"(theorem|lemma)\s+" + re.escape(short) + r"\b.*?:=\s*(.{0,20})", src, re.S)
+            body = re.search(r"(theorem|lemma)\s+" + decl_name_re(short) + r".*?:=\s*(.{0,20})", src, re.S)
             if body and body.group(2).strip().split("\n")[0].strip() in RFL: continue   # definitional API lemma
             if not f["declared"]:
                 if short in baseline.get(m["module"], []): continue          # inherited debt, tracked by the dashboard, not this PR's

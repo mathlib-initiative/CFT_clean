@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l04-2
 title: "Port 5 ProfiniteCohomology module(s), import level 4, slab 3: HomologyRestrictionShapiroDegOneAssembly, ShapiroHomologyDelta, TateCoindNegOneNaturality, TateDeltaNegOneSeam, TateNegOneCorestriction"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-7, port-profinitecohomology-l02-3, port-profinitecohomology-l03-2, port-profinitecohomology-l03-3]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,33 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 4).
+
+  Session 1 (2026-10-01): all 5 modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS.
+  - Retired names: `CFT.Foundations.tateδ` → `TateCohomology.δ` (TateDeltaNegOneSeam); the qualified
+    spelling needed its own retirement-map row (added, citing TechDebt Part III §C4 / commit 79319596f).
+  - File-level lines removed: 4× `attribute [local instance] Fintype.ofFinite` (dead in
+    HomologyRestrictionShapiroDegOneAssembly; named module-specific private local instances elsewhere),
+    `set_option linter.style.openClassical false` + `open scoped Classical` → `open scoped Classical in`
+    on `tateCohomologyCoindIso_negOne_conj` (its statement's `cosetSumNormKer` needs DecidableEq).
+  - `omit [Finite G] [DecidableEq G] [Finite ↥K] in` on `restrictedBar_completeStandard_sameClass_deg_one`
+    (zero-warning rule; the source had the two unused-variable warnings) — invisible to sigdiff, disclosed.
+  - Tagged `@[implicit_reducible]`: `corNormKerMap` (∘ₗ composite of two named maps); verdict file written.
+  - New rfl API lemmas replacing `have := rfl`/`rw` ladders: `indIso_hom_eq_shapiroFA_comp`
+    (ShapiroHomologyDelta), `tateSnakeNegOneZero_δ` (TateDeltaNegOneSeam). Private
+    `iso_conj_cancel_hom_aux` extracted from the proof of `tateCohomologyCoindIso_negOne_conj`.
+  - `maxHeartbeats 400000` on `shapiroNegOne_conj_coind` dropped (not needed since the
+    restrictedTateComplexHomologyIso / tateCohomologyCoindIso tags); the `hiso := rfl` step of
+    `tateNegOne_cor_conj` dropped for the same reason.
+  - Remaining seams are Mathlib-only (`upstream`), annotated: ShapiroHomologyDelta::indIso_naturality_δ,
+    TateCoindNegOneNaturality::tateCohomologyCoindIso_negOne_conj, TateNegOneCorestriction::tateNegOne_cor_conj
+    (hidden, `::upstream::` keys), TateDeltaNegOneSeam::tateδNegOne_seam (declared marker kept).
+
+  Lessons:
+  - Next time, when the map has a bare `X` row, grep the source for the qualified `CFT.Foundations.X` too:
+    the map's word-boundary substitution does not fire after a dot, so the qualified spelling needs its own
+    row (sigdiff flags it only at the very end of the gate).
+  - Next time, re-test every `maxHeartbeats … in` and every `have h : iso₁ = iso₂ := rfl` after upstream
+    wrappers were tagged `implicit_reducible`: here both became dead (`restrictedTateComplexHomologyIso`).
+  - Next time, watch for `rw [SomeMathlibDef, Iso.trans_hom]` failing on an unfolded Mathlib iso whose
+    stated type uses a plain `def` (`groupHomology`, `tateCohomology`): the `Iso.hom`/`Iso.trans` object
+    arguments differ by that unfolding; state one rfl API lemma for the factorisation instead of a ladder.

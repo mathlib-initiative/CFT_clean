@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l05-1
 title: "Port 3 ClassFormations module(s), import level 5, slab 4: FlexibilityProduct, RestrictedTateDeltaZeroSeam, RestrictionFormationModule"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l04-1, port-profinitecohomology-l04-2]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,32 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 5).
+  2026-10-05 (worker): all three modules ported, full build green, GATE PASS.
+  - Retired names: `fixedRep A U` -> `Rep.quotientToInvariants A U` (FlexibilityProduct; the
+    lemma name `fixedRep_ρ_mk_coe` of UniversalNormLimits is unchanged, so the substitution must
+    skip `fixedRep_`); `CFT.Foundations.tateδ` -> `TateCohomology.δ` (RestrictedTateDeltaZeroSeam);
+    `fixedRep` dropped from `open CFT.ProfiniteCohomology (...)` (RestrictionFormationModule).
+    `Pi.topologicalAddGroup` (deprecated) -> `Pi.isTopologicalAddGroup`.
+  - File-level `attribute [local instance] Fintype.ofFinite` (RestrictedTateDeltaZeroSeam) replaced
+    by a named private local instance, the TateDeltaNegOneSeam idiom. Its declared
+    `respectTransparency` marker was unnecessary (theorem passes at .implicit) and was removed.
+  - Tagged `@[implicit_reducible]`: `flexProd` (type synonym for a pi type) and `augLimit`
+    (UniversalNormLimits; statements here project `hx.2 U` out of membership — same reason as the
+    already-tagged `negOneLimit`; its api-lemma verdict file was updated to `tagged`).
+    API lemmas added: `flexFU_coe`, `flexNTilde_apply`, `flexFV_coe`; `augLimit_transition` goes
+    through `mem_augLimit` + `rw [layerNormLimit, mem_AddInvLim]`. Verdict files written for
+    flexProd, flexFU, flexNTilde, flexFV, layerNormLimit. No declared seams remain; the remaining
+    hidden failures are Mathlib-only (OrderDual.toDual/ofDual forced by the statements).
+  - Long proof: `continuous_layerNormTransition` (~44 lines after golf) carries the three-questions
+    comment (instance registration of bundled fields; no extraction).
+  Lessons:
+  - Next time a statement (not a proof) projects out of a subgroup membership (`hx.2 U`), tag the
+    carrier-literal subgroup `@[implicit_reducible]`: a `mem_` api lemma cannot reach the type.
+  - Next time a `change` goes from a type-synonym-typed map to its lambda, prove the rfl `_coe`/
+    `_apply` lemma at the *composite* level (`flexFV_coe`) and `rw` it; rewriting in stages with
+    `simp only [inner_apply]` left the inner def in the seamcheck `needs`.
+  - Watch for: after tagging a type synonym `implicit_reducible`, instance search still does not
+    see through it — lemmas like `continuous_finsetSum` need an explicit `let tD : TopologicalSpace
+    (flexProd …) := …` once the `change` to the pi type is gone.
+  - Watch for: `perl -pi 's/…tateδ\b/…/'` silently does nothing (byte-mode `\b` after a UTF-8
+    letter); use `sed` or `perl -CSD`.

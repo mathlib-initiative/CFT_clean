@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-2-2
 title: "Clear CFT/Foundations/InflationRestriction.lean's inherited seam debt, then tag resToInvariantsHigher @[implicit_reducible]"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -87,3 +87,31 @@ notes: |
   `dashboard/seam-baseline.json` list, so no new hidden debt) and declared 15, of which the 13 above lack
   annotations; `CFT.ProfiniteCohomology.ContinuousInfResDiagram` drops to hidden_needs_ours 0 with 0 declared
   `ours` seams left once all three tags are in.
+
+  ---
+  Session of 2026-09-30 (worker, worktree_000038) — DONE, GATE PASS.
+  1. Deleted the dead file-level `attribute [local instance] Fintype.ofFinite` (+ its 3 comment lines);
+     module and full build stay green with 0 warnings, and no other file needed it (it was `local`).
+  2. `@[implicit_reducible]` on `CFT.Foundations.resToInvariantsHigher` **plus 34 further transparent
+     wrappers of the same module** (subtype constructors `conjElem/conjH/secTau/conjCocycle`, the explicit
+     cochains `extendedCochain/conjCocycleFun/partialCoboundary/quotientCocycle`, the `Prop` abbreviation
+     `DefiningRelation`, the corestrictions `resToInvariants`, the classes `rawTransgression/transgression`,
+     the `ShortComplex`s `shiftUpInvariantsShortComplex/invSESa/invSESb/tgInfComplex`, the `kernel.map`s
+     `kerInfShiftKerCompMono/kerInfShiftKerCompπ`, the iso relabels `kerInflationShiftIso/resH0NatIso`, and
+     the functor/natTrans records `infShiftUpNatTrans, invSESaFunctor, invSESaδNatTrans,
+     invSESaδSourceFunctor, invSESbFNatTrans, invSESbX₁Functor, invSESbX₂Functor, kerInfShiftKeyLHSNatTrans,
+     kerInfShiftKeyRHSNatTrans, kerInfShiftPcat, kerInfShiftPcatNatTrans, shiftUpInvariantsSCFunctor,
+     shiftUpShortComplexFunctor, shiftUpδGNatTrans`). Measured effect (same command, same worktree):
+     declared `ours` 14 → 6, hidden `ours` 59 → 41; `dashboard/seam-baseline.json` shrunk accordingly
+     (18 inherited hidden seams removed). One verdict file per tagged definition, verdict `tagged`.
+  3. The 6 residual declared `ours` seams are load-bearing **only** on three wrappers that live in other
+     modules: `shiftUpShortComplex` (DimensionShift.lean), `shiftUpFunctor` (DimensionShiftFunctor.lean),
+     `conjEndo` (ChangeCompat.lean). Each has an annotation (top-level keys of
+     `dashboard/annotations.json` — note the gate reads **top-level** keys, not `occurrences`) and a
+     `deferred` verdict pointing at the new child task port-profinitecohomology-l01-2-2-1, which tags
+     those three and clears the declared seams of their modules.
+     `transgressionHigher_dimShift_square`, `resToInvariantsHigher_dimShift_square` and
+     `resH0NatIso_hom_conjEndo_comm` only carried a `change` (which seamcheck counts as a declaration);
+     they now carry the explicit `set_option backward.isDefEq.respectTransparency false in` marker.
+  4. `CFT.ProfiniteCohomology.inf_resToInvariantsHigher_zero`'s marker and annotation key are gone;
+     ContinuousInfResDiagram is at hidden `ours` 0 / declared `ours` 0.

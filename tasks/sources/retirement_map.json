@@ -1034,5 +1034,12 @@
   "sites": 3,
   "replacement": "tateCohomologyFunctor",
   "techdebt": "TechDebt.md Part III §C4: `tateCohomology`/`tateCohomologyFunctor` shadowed identical Mathlib names (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140) — deleting the CFT aliases repointed every bare use, and the few fully qualified sites simply lose the `CFT.Foundations.` prefix."
+ },
+ {
+  "removed": "Foundations.tateCohomologyFunctor",
+  "files": 1,
+  "sites": 4,
+  "replacement": "tateCohomologyFunctor",
+  "techdebt": "TechDebt.md Part III §C4 alias table (line ~2115): `tateCohomology`/`tateCohomologyFunctor` shadowed identical Mathlib names (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean) — deleting the CFT aliases repointed every *bare* use, leaving only the qualified sites, which lose their prefix. §7.9: partially qualified references (`Foundations.X`) resolve through the `CFT.` prefix and need their own map key, exactly like the existing `Foundations.tateCohomology` and `Foundations.infResH1` rows. Added by task port-profinitecohomology-l02-4 for CFT/ProfiniteCohomology/NormSnakeInputHomNegOne.lean (4 sites; the bare Mathlib name elaborates there, verified by `lake build`)."
  }
 ]

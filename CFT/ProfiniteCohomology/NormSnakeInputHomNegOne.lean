@@ -74,7 +74,7 @@ mono and chaining `kernelBridgeNegOne_hom_ι`, `tateNegOneToH0_naturality`, and
 `groupHomology.map_id_comp_H0Iso_hom`. -/
 -- blueprint.tex profinite-cohom:deflation (deg -1 kernel bridge, general naturality)
 lemma kernelBridgeNegOne_naturality {A B : Rep k G} (φ : A ⟶ B) :
-    (_root_.tateCohomologyFunctor (-1)).map φ ≫ (kernelBridgeNegOne B).hom
+    (tateCohomologyFunctor (-1)).map φ ≫ (kernelBridgeNegOne B).hom
       = (kernelBridgeNegOne A).hom
         ≫ kernel.map (normCoinvariantsToInvariants A) (normCoinvariantsToInvariants B)
             ((Rep.coinvariantsFunctor k G).map φ) ((Rep.invariantsFunctor k G).map φ)
@@ -105,15 +105,15 @@ noncomputable def normSnakeL₀X₁Iso (hT : T.ShortExact) :
 bridge `Ĥ⁻¹(G, X_i) ≅ kernel N_{X_i}` composed with the inverse kernel
 presentation `(kernel N_{X_i} ≅ (kernel normVert).X_i)`. -/
 noncomputable def normSnakeInputHomL₀τ₁ (hT : T.ShortExact) :
-    (_root_.tateCohomologyFunctor (-1)).obj T.X₁ ⟶ (normSnakeInput hT).L₀.X₁ :=
+    (tateCohomologyFunctor (-1)).obj T.X₁ ⟶ (normSnakeInput hT).L₀.X₁ :=
   (kernelBridgeNegOne T.X₁).hom ≫ (normSnakeL₀X₁Iso hT).inv
 
 noncomputable def normSnakeInputHomL₀τ₂ (hT : T.ShortExact) :
-    (_root_.tateCohomologyFunctor (-1)).obj T.X₂ ⟶ (normSnakeInput hT).L₀.X₂ :=
+    (tateCohomologyFunctor (-1)).obj T.X₂ ⟶ (normSnakeInput hT).L₀.X₂ :=
   (kernelBridgeNegOne T.X₂).hom ≫ (normSnakeL₀X₂Iso hT).inv
 
 noncomputable def normSnakeInputHomL₀τ₃ (hT : T.ShortExact) :
-    (_root_.tateCohomologyFunctor (-1)).obj T.X₃ ⟶ (normSnakeInput hT).L₀.X₃ :=
+    (tateCohomologyFunctor (-1)).obj T.X₃ ⟶ (normSnakeInput hT).L₀.X₃ :=
   (kernelBridgeNegOne T.X₃).hom ≫ (normSnakeL₀X₃Iso hT).inv
 
 /-- The `X₁` presentation iso composed with the kernel inclusion is the

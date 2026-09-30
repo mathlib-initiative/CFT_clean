@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.ihomShortComplex",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "First choice `@[implicit_reducible]` on the definition was rejected: it lives in the already-landed CFT/Foundations/IhomShortExact.lean, whose three pre-existing declared-but-unannotated `ours` seams would be pulled into this PR's changed-file set (the same reason recorded in dashboard/definitions/CFT.Foundations.ihomPrecomp.json).",
+   "outcome": "Not applied.",
+   "evidence": "dashboard/definitions/CFT.Foundations.ihomPrecomp.json (task port-foundations-l02-1)."
+  },
+  {
+   "fix": "Consumer-side API lemma instead: `preShortComplex_eq_ihomShortComplex : preShortComplex X V = ihomShortComplex X V := rfl` in CFT/Foundations/DimensionShift.lean, the intended unfolding point (the `f`/`g` of `ihomShortComplex` are `ihomPrecomp _ V`, i.e. `(pre _).app V` by definition); `preShortComplex_shortExact_of_retraction` now rewrites with it instead of transporting along `ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)`.",
+   "outcome": "Seam removed at the consumer.",
+   "evidence": "probe before: `preShortComplex_shortExact_of_retraction` FAIL, needs `[CFT.Foundations.ihomPrecomp, CFT.Foundations.ihomShortComplex]`; after: `SEAMCHECK CFT.Foundations.preShortComplex_shortExact_of_retraction thm OK`."
+  }
+ ],
+ "reason": "A `ShortComplex` built field-by-field out of named maps (`ihomPrecomp X.g V`, `ihomPrecomp X.f V`) — a transparent wrapper that should eventually carry the tag in its own module; until IhomShortExact.lean is cleaned, the `rfl` bridge lemma gives consumers the unfolding point.",
+ "task": "port-foundations-tag-pass-1-1",
+ "date": "2026-09-30"
+}

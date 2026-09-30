@@ -59,3 +59,22 @@ notes: |
   inherited *declared* seams instead; that measurement is what step 1 above now scopes.  Nothing in
   port-classformations-l02-1 is blocked by this task: the six level-2 ClassFormations modules are
   green and gate-clean with the seam declared and annotated.
+
+  --- 2026-09-30, added by port-foundations-tag-pass-1-1 (DimensionShift landed) ---
+  Two of the definitions your 14 declared seams unfold are now TAGGED and landed on this branch:
+  `CFT.Foundations.shiftUpShortComplex` (×31 here) and `CFT.Foundations.shiftDownShortComplex`,
+  plus thirteen further DimensionShift wrappers (`shiftUpHom`, `normHom`, `constLinearMap`,
+  `normLinearMap`, `shiftUpMapIso`, `augmentationHom`, `normElementHom`, `restrictNeOne`,
+  `extendNeOne`, `augmentationIdealBasis`, `leftRegularDualEquiv`, `shiftUp{,Down}BaseIhomIso`)
+  and the recursive `shiftUpIter`.  Verdict files under `dashboard/definitions/` now say `tagged`,
+  so those needs should simply disappear from your seam dump — re-measure before annotating, the
+  annotation set may be much smaller than 14.
+  This task also OWNS the three InflationRestriction tags of `port-foundations-tag-pass-1`
+  (`shiftUpInvariantsShortComplex` at line ~1488, `invSESa` ~2927, `invSESb` ~3224; write them as
+  `attribute [implicit_reducible] <name>` right after each definition — verified green in that
+  task, deferred verdicts already in `dashboard/definitions/`): landing them here avoids a second
+  PR touching the same file.  The rule-1 conversion idiom is in `CFT/Foundations/DimensionShift.lean`
+  (private named `local instance instFintypeOfFiniteLocal`), and `scripts/seamprobe.py`
+  (added 2026-09-30) re-measures a single declaration in ~20 s instead of a whole-module run,
+  with `--assume <def>` as the what-if for a tag you have not written yet.
+

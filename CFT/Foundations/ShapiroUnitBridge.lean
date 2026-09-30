@@ -50,6 +50,11 @@ noncomputable def shPhi (H : Subgroup G) (A : Rep k H) :
   (groupCohomology.inhomogeneousCochainsIso (coind H.subtype A) ≪≫
     (groupCohomology.linearYonedaObjResProjectiveResolutionIso (barResolution k G) A).symm).hom
 
+-- Transparent wrapper: `shPhi` is the `hom` of an `Iso.trans` of two Mathlib isos (an iso
+-- relabel); tagging it removes the defeq seams in its consumers in
+-- `CFT/Foundations/Shapiro.lean` (`sh_zero`, `shPhi_naturality`) (PORT_STANDARD.md §5).
+attribute [implicit_reducible] shPhi
+
 /-- Unfolding of Mathlib's `groupCohomology.coindIso` in terms of `shPhi` and the
 inverse of `groupCohomologyIso` for the restricted bar resolution. Definitional. -/
 theorem coindIso_hom_eq_shPhi (H : Subgroup G) (A : Rep k H) (n : ℕ) :

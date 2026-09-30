@@ -208,7 +208,7 @@
    "groupHomology",
    "HomologicalComplex.single"
   ],
-  "note": "Measured (minimised, `captured: true`, .lake/port-seams.json review round 4 \u2014 exactly these three constants; the six-entry list carried here in round 3 was the wider pre-minimisation `.default` set and is superseded): NO CFT definition is load-bearing — `resolutionToBar`, the only candidate, is `@[implicit_reducible]` in this module (dashboard/definitions/CFT.Foundations.resolutionToBar.json), and what is left is Mathlib's `ProjectiveResolution.lift`/`mapHomologicalComplex`/`barResolution` machinery.  Flag width: `port-source` declares the narrower `backward.isDefEq.respectTransparency.types false`; measured here, the `.types` variant fails this proof with `unsolved goals` at the two `simp` steps of `comm`/`hlift`, because CFT_clean's cleaned `ShapiroGlueHomology` states its input lemma with different `Fintype`/`DecidableEq` binders — the reason is recorded in the file above the flag.",
+  "note": "Measured (minimised, `captured: true`, .lake/port-seams.json review round 4 — exactly these three constants; the six-entry list carried here in round 3 was the wider pre-minimisation `.default` set and is superseded): NO CFT definition is load-bearing — `resolutionToBar`, the only candidate, is `@[implicit_reducible]` in this module (dashboard/definitions/CFT.Foundations.resolutionToBar.json), and what is left is Mathlib's `ProjectiveResolution.lift`/`mapHomologicalComplex`/`barResolution` machinery.  Flag width: `port-source` declares the narrower `backward.isDefEq.respectTransparency.types false`; measured here, the `.types` variant fails this proof with `unsolved goals` at the two `simp` steps of `comm`/`hlift`, because CFT_clean's cleaned `ShapiroGlueHomology` states its input lemma with different `Fintype`/`DecidableEq` binders — the reason is recorded in the file above the flag.",
   "reason": "declared seam with an upstream cause: the residual load-bearing set is Mathlib-only, so there is nothing of ours left to fix; the flag stays and is declared.",
   "task": "port-foundations-p15-payload",
   "date": "2026-10-01",
@@ -301,28 +301,6 @@
   "task": "port-cup-l01-1-1",
   "date": "2026-09-30"
  },
- "CFT.Foundations.Shapiro::erw::shPhi_naturality": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.linYonedaMap",
-   "CFT.Foundations.shPhi",
-   "CFT.Foundations.shRes"
-  ],
-  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (see the `sh_zero` entry: same three wrappers, same verified fix, same follow-up task port-profinitecohomology-l01-7-1-1). The statement is the naturality square of the chain-level Shapiro map `shPhi` against `linYonedaMap (shRes H).complex f`, so both wrappers must unfold; the proof closes with `change` into the `Rep.resCoindHomEquiv` form and the two constituent naturality lemmas.",
-  "task": "port-profinitecohomology-l01-7-1",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.Shapiro::erw::sh_zero": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.shEval1",
-   "CFT.Foundations.shPhi",
-   "CFT.Foundations.shRes"
-  ],
-  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (not introduced by this task; the module entered the gate's changed-file set only because this task tags `tateSh` there). The degree-0 Shapiro statement equates the assembled cochain map with `ModuleCat.ofHom (shEval1 H A)`, so the proof must unfold the evaluation-at-1 linear map `shEval1` and the two chain-level wrappers `shPhi` (ShapiroUnitBridge.lean) and `shRes` (ShapiroGlue.lean). Verified fix: tagging all four of `shEval1`, `shPhi`, `shRes`, `linYonedaMap` `@[implicit_reducible]` makes this theorem (and `shPhi_naturality`) pass at `.implicit` transparency with `lake build CFT.Foundations.Shapiro` green — measured in this task, see the `deferred` verdicts. Not landed here because `shPhi`/`shRes`/`linYonedaMap` live in CFT/Foundations/ShapiroUnitBridge.lean and CFT/Foundations/ShapiroGlue.lean, whose own 20 declared seams would then enter the gate; filed as task port-profinitecohomology-l01-7-1-1.",
-  "task": "port-profinitecohomology-l01-7-1",
-  "date": "2026-09-30"
- },
  "CFT.ProfiniteCohomology.BilinearColimitDescent::backward.isDefEq.respectTransparency=false::bilinDescFun_eq": {
   "cause": "construction",
   "needs": [
@@ -330,33 +308,6 @@
   ],
   "note": "`bilinDescFun` is defined by choosing common-index representatives (`(exists_common_rep hF hF' x x').choose`), and `bilinDescFun_eq` is exactly its characterisation lemma: proving it means unfolding the choice, so the seam is at the definition's intended unfolding point and cannot be removed here. All consumers (`bilinDesc`, `bilinDesc_ι`) go through `bilinDescFun_eq` and pass at .implicit transparency (seamcheck: 6 ok / 1 fail, this theorem). A `@[implicit_reducible]` tag on `bilinDescFun` was measured to clear the seam (7 ok / 0 fail, module green) but was not taken: the definition is a Classical-choice construction, not a transparent wrapper, so tagging would expose `Exists.choose` terms to every downstream defeq check. Ledger verdict: api-lemma.",
   "task": "port-profinitecohomology-l01-1"
- },
- "CFT.ProfiniteCohomology.ContinuousInfResDiagram::backward.isDefEq.respectTransparency=false::inf_resToInvariantsHigher_zero": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.resToInvariantsHigher"
-  ],
-  "note": "`Subtype.ext` step: the corestriction `CFT.Foundations.resToInvariantsHigher` (CFT/Foundations/InflationRestriction.lean:2113, a module already in this repository) must unfold for the underlying vector of the invariants element to be `(res B H n).hom x`. `@[implicit_reducible]` on that wrapper removes the seam and was verified in this worktree (module and full build green, seamcheck: this theorem's `needs` become Mathlib-only), but landing the tag pulls InflationRestriction.lean into the gate's changed set, where rule 2 then demands annotations (and per-definition verdicts, attempt mode) for the module's 13 pre-existing *declared* `ours` seams -- the hidden-seam baseline does not cover declared ones. Verdict `deferred`, follow-up task port-profinitecohomology-l01-2-2; see dashboard/definitions/CFT.Foundations.resToInvariantsHigher.json for the exact gate output.",
-  "task": "port-profinitecohomology-l01-2"
- },
- "CFT.ProfiniteCohomology.HomologyDualityTermIso::backward.isDefEq.respectTransparency=false::truncHomTermIso_hom_apply": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.truncHomTerm"
-  ],
-  "note": "`truncHomTerm A n` is the wrapper `ModuleCat.of k (negTerm k G (n+2) ⟶ A)`; the statement `(truncHomTermIso A n).hom f = truncHomTermLEquiv A n f` only typechecks with that carrier visible (`f : negTerm k G (n+2) ⟶ A` has to be an element of `truncHomTerm A n`), so no consumer-side API lemma can avoid the unfolding. The repair is `@[implicit_reducible]` on `truncHomTerm` in `CFT/ProfiniteCohomology/Deflation.lean`: verified in this task (tag ⇒ module seam-free, `lake build` green), but reverted because Deflation.lean carries two file-level `attribute [local instance] Fintype.ofFinite` (rule 1) and touching it makes the gate check that module. Landing in task port-profinitecohomology-contcochain-api-2-1; verdict dashboard/definitions/CFT.ProfiniteCohomology.truncHomTerm.json (`deferred`).",
-  "task": "port-profinitecohomology-contcochain-api-2",
-  "date": "2026-09-30"
- },
- "CFT.ProfiniteCohomology.HomologyMackeyDeflationBase::backward.isDefEq.respectTransparency=false::deflationHomology_H0Iso_base": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.coeffNorm",
-   "CFT.ProfiniteCohomology.normToInvariants"
-  ],
-  "note": "The final `rfl` identifies `coeffNorm A U` applied to `[x]` with the norm lift `⟨normEndo A U x, …⟩`, which unfolds our wrappers `coeffNorm` (`Rep.ofHom` of a `Coinvariants.lift`) and `normToInvariants` (`LinearMap.codRestrict` of `normEndo`). The existing API lemmas `coeffNorm_hom_apply_mk` / `normToInvariants_coe` cannot be routed to from here: after `rw [deflationHomology_as_map, …]` the goal is not type-correct at `implicit` transparency (`(resFunctor (QuotientGroup.mk' U)).obj (A.quotientToCoinvariants U)` vs `A.toCoinvariants U`), so `rw [Rep.hom_comp_toLinearMap]` refuses to fire. The repair is `@[implicit_reducible]` on both definitions in `CFT/ProfiniteCohomology/Deflation.lean`: verified in this task (tags ⇒ no `ours` need left here, `lake build` green), reverted only because Deflation.lean is not rule-1 clean (two file-level `attribute [local instance] Fintype.ofFinite`). Landing in task port-profinitecohomology-contcochain-api-2-1; verdicts dashboard/definitions/CFT.ProfiniteCohomology.{coeffNorm,normToInvariants}.json (`deferred`).",
-  "task": "port-profinitecohomology-contcochain-api-2",
-  "date": "2026-09-30"
  },
  "CFT.ProfiniteCohomology.HomologyRestriction::backward.isDefEq.respectTransparency.types=false::homologyRes_eq_map_unit_indIso": {
   "cause": "upstream",
@@ -4624,5 +4575,69 @@
    "task": "port-duality-l01-1"
   }
  },
- "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned."
+ "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
+ "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::ihomIndLeftIso_shiftUpHom_compat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.ihomIndLeftIso"
+  ],
+  "note": "Load-bearing set (seamcheck, minimised): `{CFT.Foundations.ihomIndLeftIso, Rep.ihom, CategoryTheory.ihom, Rep.mkIso, LinearEquiv.ofLinearMap, LinearMap.single, Representation.Equiv.mk, LinearMap.intertwiningMap_of_isIntertwiningMap}` -- every element is load-bearing (leave-one-out). Only `ihomIndLeftIso` is ours, and tagging it does NOT remove the seam: measured with `scripts/seamprobe.py CFT.Foundations.DimensionShift ihomIndLeftIso_shiftUpHom_compat --assume CFT.Foundations.ihomIndLeftIso` -> still FAIL, because the two ends of `(pre (shiftUpHom B)).app V` are spelled with Mathlib's `CategoryTheory.ihom` while the iso's are spelled with `Rep.ihom`, and neither is `implicit_reducible` upstream (this file already carries the two `attribute [local implicit_reducible]` lines for them, which do not survive into the stored proof term the checker re-checks). Verdict for the CFT definition: dashboard/definitions/CFT.Foundations.ihomIndLeftIso.json (`difficult`). The marker is placed on the closing `exact` rather than on the declaration because at declaration level the option re-routes the `Semiring k` instance path of the goal (`Ring.toSemiring` vs `CommSemiring.toSemiring`) and `rw [normHom_hom_apply]` then fails to match; the proof itself elaborates with or without the option -- the defeq dependence is in the stored proof term.",
+  "task": "port-foundations-tag-pass-1-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::transgressionHigher_dimShift_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shiftUpShortComplex"
+  ],
+  "note": "Morphism form of the tg/δ square: the `change` steps restate the composite through `groupCohomology.δ (shiftUpShortComplex_shortExact A)` and `shiftUpInvariants_δ`. `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606, `ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)`) must unfold for the objects of that short complex to be the `A` / `Ind A` / `shiftUp A` spellings the statement uses (`X₃` is definitionally the cokernel that `shiftUp A` names). `@[implicit_reducible]` on that wrapper removes the seam: after this task's 34 in-module tags the seamcheck load-bearing set printed in `needs` is the *minimised* one, i.e. the strict `.implicit` check passes as soon as those constants may unfold. The tag has to land in its own defining module, which pulls that module's pre-existing *declared* seams into the gate's changed set (the hidden-seam baseline does not cover them), so it is deferred to task port-profinitecohomology-l01-2-2-1; see dashboard/definitions/ for the per-definition verdicts.",
+  "task": "port-profinitecohomology-l01-2-2",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::resToInvariantsHigher_dimShift_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shiftUpShortComplex"
+  ],
+  "note": "Morphism form of the res/δ square: the `change` step puts the goal in the elementwise form of `conjInvariantsDimShiftEquiv_resToInvariantsHigher`. `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606, `ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)`) must unfold for the objects of that short complex to be the `A` / `Ind A` / `shiftUp A` spellings the statement uses (`X₃` is definitionally the cokernel that `shiftUp A` names). `@[implicit_reducible]` on that wrapper removes the seam: after this task's 34 in-module tags the seamcheck load-bearing set printed in `needs` is the *minimised* one, i.e. the strict `.implicit` check passes as soon as those constants may unfold. The tag has to land in its own defining module, which pulls that module's pre-existing *declared* seams into the gate's changed set (the hidden-seam baseline does not cover them), so it is deferred to task port-profinitecohomology-l01-2-2-1; see dashboard/definitions/ for the per-definition verdicts.",
+  "task": "port-profinitecohomology-l01-2-2",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInflationShiftIso_hom_comp_ι_δ": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shiftUpShortComplex"
+  ],
+  "note": "Kernel-comparison identity for the inflation-kernel shift iso; the proof composes `kernel.ι` with `groupCohomology.δ` of the shiftUp SES. `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606, `ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)`) must unfold for the objects of that short complex to be the `A` / `Ind A` / `shiftUp A` spellings the statement uses (`X₃` is definitionally the cokernel that `shiftUp A` names). `@[implicit_reducible]` on that wrapper removes the seam: after this task's 34 in-module tags the seamcheck load-bearing set printed in `needs` is the *minimised* one, i.e. the strict `.implicit` check passes as soon as those constants may unfold. The tag has to land in its own defining module, which pulls that module's pre-existing *declared* seams into the gate's changed set (the hidden-seam baseline does not cover them), so it is deferred to task port-profinitecohomology-l01-2-2-1; see dashboard/definitions/ for the per-definition verdicts.",
+  "task": "port-profinitecohomology-l01-2-2",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerComp_comp_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shiftUpShortComplex"
+  ],
+  "note": "Zero-composite of the two kernel comparison maps `kerInfShiftKerCompMono` / `kerInfShiftKerCompπ` (both tagged `@[implicit_reducible]` by this task); what is left to unfold is the ambient SES. `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606, `ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)`) must unfold for the objects of that short complex to be the `A` / `Ind A` / `shiftUp A` spellings the statement uses (`X₃` is definitionally the cokernel that `shiftUp A` names). `@[implicit_reducible]` on that wrapper removes the seam: after this task's 34 in-module tags the seamcheck load-bearing set printed in `needs` is the *minimised* one, i.e. the strict `.implicit` check passes as soon as those constants may unfold. The tag has to land in its own defining module, which pulls that module's pre-existing *declared* seams into the gate's changed set (the hidden-seam baseline does not cover them), so it is deferred to task port-profinitecohomology-l01-2-2-1; see dashboard/definitions/ for the per-definition verdicts.",
+  "task": "port-profinitecohomology-l01-2-2",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKey_natTrans": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shiftUpFunctor",
+   "CFT.Foundations.shiftUpShortComplex"
+  ],
+  "note": "Naturality of the key kernel-shift transformation, stated between functor composites (all of its own functor and natural-transformation wrappers are tagged by this task). `CFT.Foundations.shiftUpShortComplex` (CFT/Foundations/DimensionShift.lean:606, `ShortComplex.mk (shiftUpHom A) (cokernel.π (shiftUpHom A)) (cokernel.condition _)`) must unfold for the objects of that short complex to be the `A` / `Ind A` / `shiftUp A` spellings the statement uses (`X₃` is definitionally the cokernel that `shiftUp A` names). In addition `CFT.Foundations.shiftUpFunctor` (CFT/Foundations/DimensionShiftFunctor.lean:135, a functor record on `shiftUp`/`shiftUpMap`) must unfold for `(shiftUpFunctor ⋙ …).map φ` to be the component spelling. `@[implicit_reducible]` on that wrapper removes the seam: after this task's 34 in-module tags the seamcheck load-bearing set printed in `needs` is the *minimised* one, i.e. the strict `.implicit` check passes as soon as those constants may unfold. The tag has to land in its own defining module, which pulls that module's pre-existing *declared* seams into the gate's changed set (the hidden-seam baseline does not cover them), so it is deferred to task port-profinitecohomology-l01-2-2-1; see dashboard/definitions/ for the per-definition verdicts.",
+  "task": "port-profinitecohomology-l01-2-2",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::resH0NatIso_hom_conjEndo_comm": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.conjEndo"
+  ],
+  "note": "Commutation of the degree-0 restriction natural iso with the conjugation endomorphism. `CFT.Foundations.conjEndo` (CFT/Foundations/ChangeCompat.lean:2218, `conj A H σ n ≫ eqToHom (by rw [conjSubgroup_eq_self H σ])`) must unfold for the `eqToHom` relabel to be transported through `groupCohomology.H0Iso`; `resH0NatIso` itself is tagged by this task. `@[implicit_reducible]` on that wrapper removes the seam: after this task's 34 in-module tags the seamcheck load-bearing set printed in `needs` is the *minimised* one, i.e. the strict `.implicit` check passes as soon as those constants may unfold. The tag has to land in its own defining module, which pulls that module's pre-existing *declared* seams into the gate's changed set (the hidden-seam baseline does not cover them), so it is deferred to task port-profinitecohomology-l01-2-2-1; see dashboard/definitions/ for the per-definition verdicts.",
+  "task": "port-profinitecohomology-l01-2-2",
+  "date": "2026-09-30"
+ }
 }

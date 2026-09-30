@@ -566,10 +566,6 @@ now build the two natural transformations of the finite-layer abstract
 inflation–restriction diagram and assemble them into a `ShortComplex` in the
 functor category `J ⥤ ModuleCat k` (`foundations:inf-res`, Prop. 1.29). -/
 
--- The `Subtype.ext` step below needs `CFT.Foundations.resToInvariantsHigher` to unfold; the tag
--- that removes this seam is verified but cannot land here (see
--- dashboard/definitions/CFT.Foundations.resToInvariantsHigher.json, verdict `deferred`).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Zero-composite of `inf` and corestricted `res` in positive degree.** For
 any normal `H ⊴ G'` and `n ≥ 1`,
 `inf ≫ ofHom (resToInvariantsHigher) = 0`, i.e. `res ∘ inf = 0` on `Hⁿ` in

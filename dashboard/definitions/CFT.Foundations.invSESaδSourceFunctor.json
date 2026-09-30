@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.invSESaδSourceFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `CFT.Foundations.invSESaδSourceFunctor` (CFT/Foundations/InflationRestriction.lean:4108): functor composite `invSESaFunctor H ⋙ ShortComplex.π₃ ⋙ groupCohomology.functor …`",
+   "outcome": "tag landed in the defining module; the full build stays green and every seam that was load-bearing on this definition disappears (declared `ours` seams of CFT.Foundations.InflationRestriction 14 → 6, hidden `ours` 59 → 41, all six residual seams now load-bearing only on the three wrappers that live in other modules).",
+   "evidence": "lake build → `Build completed successfully (3541 jobs)` with all 34 tags in place; `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams2.json CFT.Foundations.InflationRestriction` → checked 165 fail 73 hidden 60 declared 13, hidden `ours` 41, declared `ours` 6 (before the tags, same command/worktree: fail 83 hidden 68 declared 15, hidden `ours` 59, declared `ours` 14). This definition appears in no load-bearing (`needs`) set afterwards."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): functor composite `invSESaFunctor H ⋙ ShortComplex.π₃ ⋙ groupCohomology.functor …`. Tagging it is the standard's own fix, it needs no restatement of any theorem, and the full build is green.",
+ "task": "port-profinitecohomology-l01-2-2",
+ "date": "2026-09-30"
+}

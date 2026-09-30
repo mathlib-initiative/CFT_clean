@@ -92,14 +92,12 @@ theorem deflationHomology_H0Iso_base (x : A.V) :
   rw [groupHomology.coinvariantsMk_comp_H0Iso_inv_apply,
     groupHomology.H0π_comp_map_apply,
     groupHomology.H0π_comp_H0Iso_hom_apply]
-  -- The remaining value is `[⟨N_U x⟩]`; the two subtype proofs agree by irrelevance.  This last
-  -- step unfolds our wrappers `coeffNorm` / `normToInvariants`; the repair is
-  -- `@[implicit_reducible]` on both (verified to clear the seam) in
-  -- `CFT/ProfiniteCohomology/Deflation.lean`, blocked on that module's rule-1 debt — task
-  -- port-profinitecohomology-contcochain-api-2-1.  It cannot be routed through the existing API
-  -- lemmas `coeffNorm_hom_apply_mk` / `normToInvariants_coe`: after `deflationHomology_as_map`
-  -- the goal is not type-correct at `implicit` transparency, so `rw` refuses to fire.
-  set_option backward.isDefEq.respectTransparency false in
+  -- The remaining value is `[⟨N_U x⟩]`; the two subtype proofs agree by irrelevance.  The
+  -- wrappers `coeffNorm` / `normToInvariants` are `@[implicit_reducible]` in
+  -- `CFT/ProfiniteCohomology/Deflation.lean` (task port-profinitecohomology-contcochain-api-2-1),
+  -- so this step needs no transparency flag.  The residual defeq is upstream only
+  -- (`Representation.Coinvariants`, `Representation.ofQuotient`, `AddCon.lift`,
+  -- `Submodule.Quotient.mk`, `LinearMap.ofClass`), i.e. Mathlib's quotient API.
   rfl
 
 end CFT.ProfiniteCohomology

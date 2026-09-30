@@ -1,0 +1,27 @@
+schema_version: "1"
+id: port-profinitecohomology-l04-1-2
+title: "Port CFT/ProfiniteCohomology/ContinuousInducedAcyclic.lean onto the TopRep API (reshaped module)"
+status: open
+priority: default
+depends_on: []
+summary: >
+  Split out of port-profinitecohomology-l04-1 (one of that chunk's six modules). `ContinuousInducedAcyclic`
+  (670 lines at port-source, three `set_option … in` markers) is listed in tasks/sources/reshaped_modules.json:
+  it imports the retired `CFT.ProfiniteCohomology.ContinuousCohomologyBasic` (now Mathlib #41144's
+  ContCohomology) and states its results on the functor-level `continuousCohomology k G n` and
+  `Action (TopModuleCat k) G`. Port it onto `TopRep` / object-level `continuousCohomology n X` along
+  tasks/sources/CONTCOHOM_TOPREP.md §2 and meet PORT_STANDARD.md.
+description: |
+  `git show port-source:CFT/ProfiniteCohomology/ContinuousInducedAcyclic.lean > CFT/ProfiniteCohomology/ContinuousInducedAcyclic.lean`;
+  drop the `import CFT.ProfiniteCohomology.ContinuousCohomologyBasic` (retired module: the content is
+  `Mathlib.RepresentationTheory.Homological.ContCohomology.*`), then `lake build CFT.ProfiniteCohomology.ContinuousInducedAcyclic`
+  and translate along the §2 table: functor-level `(continuousCohomology k G n).obj X` →
+  `continuousCohomology n X`; `(continuousCohomology k G n).map f` → `ContinuousCohomology.map
+  (ContinuousMonoidHom.id G) f n` (or `(ContinuousCohomology.functor k G n).map f`, CFT/ForMathlib/…/Functoriality.lean);
+  `discreteModelFunctor.mapIso e` still exists (FiniteGroupCohomology, tagged @[implicit_reducible]).
+  The three `set_option backward.isDefEq.respectTransparency false in` must be re-measured with seamcheck
+  (remove where the TopRep API makes them unnecessary; else declare + annotate + verdicts). Record dropped
+  declarations under the module's `dropped`. Long proofs: rule 6. `bash scripts/port-gate.sh` → GATE PASS.
+notes: |
+  Filed 2026-09-30 by port-profinitecohomology-l04-1. Not started (only its import errors were seen:
+  `bad import 'CFT.ProfiniteCohomology.ContinuousCohomologyBasic'`).

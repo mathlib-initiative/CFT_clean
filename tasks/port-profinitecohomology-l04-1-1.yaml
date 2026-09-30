@@ -1,0 +1,38 @@
+schema_version: "1"
+id: port-profinitecohomology-l04-1-1
+title: "Port CFT/ProfiniteCohomology/ContinuousInvariantsEv1.lean onto the TopRep API (reshaped module)"
+status: open
+priority: default
+depends_on: []
+summary: >
+  Split out of port-profinitecohomology-l04-1 (one of that chunk's six modules). `ContinuousInvariantsEv1`
+  (409 lines at port-source) is listed in tasks/sources/reshaped_modules.json: every declaration is stated on
+  `Action (TopModuleCat k) H` with `ContinuousCohomology.Iobj` / `I` / `invariants` / `MultiInd.functor`, all
+  retired by Mathlib #41144. Port it onto `TopRep k H` along tasks/sources/CONTCOHOM_TOPREP.md §2, names and
+  hypotheses preserved, and meet PORT_STANDARD.md.
+description: |
+  `git show port-source:CFT/ProfiniteCohomology/ContinuousInvariantsEv1.lean > CFT/ProfiniteCohomology/ContinuousInvariantsEv1.lean`,
+  then `lake build CFT.ProfiniteCohomology.ContinuousInvariantsEv1` (measured 2026-09-30: ~45 errors, all of the
+  retired-API kind: `Iobj`, `MultiInd.functor`, `invariants`, `I`, `Iobj_ρ_apply`, `allSmooth_Iobj`, and
+  `discreteModelFunctor.obj A : TopRep k H` vs the `Action` binder of `AllSmooth`).
+  Translation (CONTCOHOM_TOPREP.md §2): `Action (TopModuleCat k) H` → `TopRep k H` (`N.ρ g` is a
+  continuous representation, apply it directly; there is no `.hom`), `Iobj N` → `TopRep.coind₁ N`
+  (carrier `C(H, N.V)`), `(I k H).map φ` → `(TopRep.coind₁Functor k H).map φ`, `(invariants k H).obj X` →
+  `(TopRep.invariantsFunctor k H).obj X` / `X.invariants`, `(MultiInd.functor k H i).obj N` →
+  `TopRep.resolutionX N i`, `(MultiInd.functor k H i).map φ` → `ContinuousCohomology.resolutionMap
+  (ContinuousMonoidHom.id H) φ i`. `actionStabilizer`, `rho_mul_apply`, `rho_one_apply` become short
+  (TopRep's ρ is a monoid hom into continuous linear maps). Record every declaration that has no counterpart
+  under the module's `dropped` in tasks/sources/reshaped_modules.json (name → Mathlib replacement or
+  "no consumer"). Consumers at port-source: ContinuousCochainShortExact, ContinuousDimensionShiftIso,
+  ContinuousInvariantsShortExact (all unported; check which declarations they use before dropping any).
+  Then the standard: seamcheck, verdicts under dashboard/definitions/, annotations, 0 warnings,
+  `bash scripts/port-gate.sh` → GATE PASS.
+notes: |
+  Filed 2026-09-30 by port-profinitecohomology-l04-1 (which landed Colimit, ContinuousCohomologyBiproductZero,
+  ContinuousCohomologyTransportFinite, ContinuousInfResShiftLayerDeltaNat).
+  Available from that task (CFT/ForMathlib/RepresentationTheory/Homological/ContCohomology/Functoriality.lean):
+  `ContinuousCohomology.resolutionMap_add` / `cochainsMap_add` / `map_coeff_add`.
+  `ContinuousCohomology.functor k G n : TopRep.{v} k G ⥤ TopModuleCat.{v} k` has carrier universe = group
+  universe. Generalising it to `TopRep.{max v w}` is a rule-5 signature change of an existing def (tried and
+  reverted in port-profinitecohomology-l04-1, commit 147e9c8a3). For universe-general statements use the
+  object-level `continuousCohomology n X` / `ContinuousCohomology.map`, or pin the universe port-source had.

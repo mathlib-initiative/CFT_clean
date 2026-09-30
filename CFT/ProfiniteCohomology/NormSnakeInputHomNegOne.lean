@@ -137,7 +137,6 @@ lemma normSnakeL₀X₃Iso_hom_ι (hT : T.ShortExact) :
   rw [normSnakeL₀X₃Iso, PreservesKernel.iso_hom]
   exact kernelComparison_comp_ι (normVert T) ShortComplex.π₃
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Kernel-row internal `f` vs. objectwise `kernel.map` (X₁ → X₂).** The `L₀.f`
 map of `normSnakeInput`, conjugated by the objectwise kernel presentations, is the
 `kernel.map` of the norm-naturality square at `T.f`. -/
@@ -154,7 +153,6 @@ lemma normSnakeInput_L₀_f_conj (hT : T.ShortExact) :
   simp only [← normSnakeL₀X₁Iso_hom_ι, Category.assoc, Iso.inv_hom_id_assoc]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Kernel-row internal `f` vs. objectwise `kernel.map` (X₂ → X₃).** -/
 lemma normSnakeInput_L₀_g_conj (hT : T.ShortExact) :
     (normSnakeL₀X₂Iso hT).inv ≫ (normSnakeInput hT).L₀.g ≫ (normSnakeL₀X₃Iso hT).hom
@@ -172,6 +170,8 @@ lemma normSnakeInput_L₀_g_conj (hT : T.ShortExact) :
 -- The two naturality squares unfold the norm snake-input projections and chain
 -- `kernelBridgeNegOne_naturality` with the objectwise `kernel.map` identities,
 -- which is heartbeat-intensive.
+-- Marker kept: without it the `simp only [Category.assoc, Iso.inv_hom_id, ...]` step of
+-- `comm₁₂`/`comm₂₃` fails with "`simp` made no progress".
 set_option backward.isDefEq.respectTransparency false in
 /-- **Snake-input column `f₀` (homology at `-1` → kernel `N` row).** The first
 column of the `(-1,0)` Tate → norm-complex snake-input morphism `φ`.  Each `τ`

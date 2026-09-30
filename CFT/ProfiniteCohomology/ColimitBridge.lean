@@ -420,9 +420,10 @@ normal `U` making `φ` constant on `Uⁿ`-cosets with all (finitely many) values
 fixed by `U`. This is the general-arity form of the degree ≤ 2 continuity
 bridges in `CFT.Foundations.ContinuousExtensionClass`. -/
 -- blueprint.tex profinite-cohom:colim (continuous cochains factor through `(G/U)^n`)
--- Length (≈95 lines): necessary — this is the compactness argument itself (pointwise local
+-- Length (≈90 lines): necessary — this is the compactness argument itself (pointwise local
 -- constancy on an open box around each point, a finite subcover of the compact `Gⁿ`, and one
--- open normal subgroup inside the finitely many witnesses and stabilisers).  No general lemma to
+-- open normal subgroup inside the finitely many witnesses and stabilisers); the chart lookup
+-- shared by the two conclusions is hoisted into the single `cover` step.  No general lemma to
 -- extract: Mathlib has no uniform-open-normal-subgroup form of `IsLocallyConstant` for maps out of
 -- a profinite power, and the three steps share their local data.  Direct strategy, not circular;
 -- no construction is at fault.
@@ -494,17 +495,21 @@ theorem isContinuousCochain_of_continuous {A : Rep k G} [TopologicalSpace A]
     have h := (hV (SetLike.mem_coe.mpr hg)).1
     rw [Set.mem_iInter₂] at h
     exact SetLike.mem_coe.mp (h p hps)
-  refine ⟨V, ?_, ?_⟩
-  · -- constancy on `Vⁿ`-cosets
-    intro σ u hu
+  -- Every `σ` lies in some chart `O p` of the subcover, and `φ σ = φ p` there.
+  have cover : ∀ σ : Fin n → G, ∃ p ∈ s, (∀ i, (p i)⁻¹ * σ i ∈ U p) ∧ φ σ = φ p := by
+    intro σ
     have hmemq : σ ∈ ⋃ p ∈ s, O p := hs (Set.mem_univ _)
     rw [Set.mem_iUnion₂] at hmemq
     obtain ⟨p, hps, hp⟩ := hmemq
     have hσ : σ = p * (fun i => (p i)⁻¹ * σ i) := by
       funext i; simp only [Pi.mul_apply]; group
-    have key1 : φ σ = φ p := by
-      conv_lhs => rw [hσ]
-      exact hU p _ hp
+    refine ⟨p, hps, hp, ?_⟩
+    conv_lhs => rw [hσ]
+    exact hU p _ hp
+  refine ⟨V, ?_, ?_⟩
+  · -- constancy on `Vⁿ`-cosets
+    intro σ u hu
+    obtain ⟨p, hps, hp, key1⟩ := cover σ
     have hσu : σ * u = p * (fun i => (p i)⁻¹ * σ i * u i) := by
       funext i; simp only [Pi.mul_apply]; group
     have key2 : φ (σ * u) = φ p := by
@@ -513,14 +518,7 @@ theorem isContinuousCochain_of_continuous {A : Rep k G} [TopologicalSpace A]
     rw [key2, key1]
   · -- values fixed by `V`
     intro σ g hg
-    have hmemq : σ ∈ ⋃ p ∈ s, O p := hs (Set.mem_univ _)
-    rw [Set.mem_iUnion₂] at hmemq
-    obtain ⟨p, hps, hp⟩ := hmemq
-    have hσ : σ = p * (fun i => (p i)⁻¹ * σ i) := by
-      funext i; simp only [Pi.mul_apply]; group
-    have key1 : φ σ = φ p := by
-      conv_lhs => rw [hσ]
-      exact hU p _ hp
+    obtain ⟨p, hps, -, key1⟩ := cover σ
     rw [key1]
     have h := (hV (SetLike.mem_coe.mpr hg)).2
     rw [Set.mem_iInter₂] at h
@@ -1279,34 +1277,13 @@ section HomogeneousInhomogeneous
 variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 variable [CompactSpace G] [TotallyDisconnectedSpace G]
 
-/-- **The homogeneous ↔ inhomogeneous continuous cochain complex isomorphism.**
-
-For a discrete `A : Rep k G` over a topological group `G`, Mathlib's
-`TopRep.homogeneousCochains` (built from the inductive homogeneous model
-`C(G, C(G, …, C(G, M)))` of `TopRep k G`) applied to the
-topological model `discreteModel A`, then pushed into `ModuleCat k` by the
-forgetful functor `forgetCochainComplex k`, is isomorphic **as a cochain complex
-in `ModuleCat k`** to the inhomogeneous continuous cochain complex
-`contCochainComplex A` of `ContinuousCochain.lean`.
-
-This is the standard homogeneous↔inhomogeneous correspondence
-`f_hom(g₀,…,gₙ) = g₀ · f_inh(g₀⁻¹g₁, …)` (and its inverse), which Mathlib itself
-lists as a TODO for its `homogeneousCochains`. The construction assembles the
-degreewise `k`-linear equivalence, the continuity transport (`G` (quasi-)compact,
-`A` discrete), and the differential-compatibility squares; those pieces are the
-subtasks named in the `sorry` below.
-
-It is assembled from the degreewise isomorphisms `homogInhomogCochainDegIso`
-(`profinite-cohom-1-2-1-1-2-1` / `profinite-cohom-1-2-1-1-2-2`) together with the
-differential-compatibility square `homogInhomogCochainDeg_comm`, via
-`HomologicalComplex.Hom.isoOfComponents`. -/
+/-- **Degreewise differential compatibility.** The degreewise isos
+`homogInhomogCochainDegIso` commute with the two coboundaries: the inhomogeneous
+alternating-sum coboundary `contCoboundary A` (= restriction of
+`inhomogeneousCochains.d`) and Mathlib's inductive homogeneous coboundary (pushed to
+invariants and forgotten into `ModuleCat k`), under the `f_hom ↔ f_inh` change of
+variables. This is the classical comparison computation. -/
 -- blueprint.tex profinite-cohom:colim (degreewise differential compatibility)
--- The degreewise isos `homogInhomogCochainDegIso` commute with the two
--- coboundaries: the inhomogeneous alternating-sum coboundary `contCoboundary A`
--- (= restriction of `inhomogeneousCochains.d`) and Mathlib's inductive
--- homogeneous coboundary (pushed to invariants and forgotten into `ModuleCat k`),
--- under the `f_hom ↔ f_inh` change of variables. This is the classical comparison
--- computation; its proof is deferred to `profinite-cohom-1-2-1-1-2-3-2`.
 -- Length (≈55 lines): the classical face-by-face comparison, as in
 -- `homogeneousCochainsDiscreteModelEquiv_comm`: peel the `0`-th face (invariance) and match each
 -- remaining face with a `contractNth` merge; the alternating-sum engine is the separate
@@ -1374,6 +1351,26 @@ theorem homogInhomogCochainDeg_comm (A : Rep k G) (hA : IsDiscrete A) (n : ℕ) 
   congr 1
   exact (Finset.sum_congr rfl (fun l _ => esucc l)).symm
 
+/-- **The homogeneous ↔ inhomogeneous continuous cochain complex isomorphism.**
+
+For a discrete `A : Rep k G` over a topological group `G`, Mathlib's
+`TopRep.homogeneousCochains` (built from the inductive homogeneous model
+`C(G, C(G, …, C(G, M)))` of `TopRep k G`) applied to the
+topological model `discreteModel A`, then pushed into `ModuleCat k` by the
+forgetful functor `forgetCochainComplex k`, is isomorphic **as a cochain complex
+in `ModuleCat k`** to the inhomogeneous continuous cochain complex
+`contCochainComplex A` of `ContinuousCochain.lean`.
+
+This is the standard homogeneous↔inhomogeneous correspondence
+`f_hom(g₀,…,gₙ) = g₀ · f_inh(g₀⁻¹g₁, …)` (and its inverse), which Mathlib itself
+lists as a TODO for its `homogeneousCochains`. The construction assembles the
+degreewise `k`-linear equivalence, the continuity transport (`G` (quasi-)compact,
+`A` discrete), and the differential-compatibility squares.
+
+It is assembled from the degreewise isomorphisms `homogInhomogCochainDegIso`
+(`profinite-cohom-1-2-1-1-2-1` / `profinite-cohom-1-2-1-1-2-2`) together with the
+differential-compatibility square `homogInhomogCochainDeg_comm`, via
+`HomologicalComplex.Hom.isoOfComponents`. -/
 -- blueprint.tex profinite-cohom:colim (homogeneous ↔ inhomogeneous continuous cochains)
 -- The profinite (`CompactSpace`/`T2Space`/`TotallyDisconnectedSpace`) and discreteness
 -- (`hA`) hypotheses are genuinely required: the degreewise input
@@ -1743,10 +1740,13 @@ theorem homogInhomogCochainIso_inflation (A : Rep k G) (hA : IsDiscrete A)
     genUncurry_resolutionMap, contCochainInflation_f_apply, contCochainInclusion_f_apply,
     fixedLayerHomogInhomogCochainIso_hom_f_apply]
   have key : (Fin.partialProd fun i => (h i : G ⧸ (U : Subgroup G))) =
-      fun i => QuotientTopGroup.mk (U : Subgroup G) (Fin.partialProd h i) :=
-    partialProd_comp_monoidHom (QuotientGroup.mk' (U : Subgroup G)) h
+      fun i => QuotientTopGroup.mk (U : Subgroup G) (Fin.partialProd h i) := by
+    have hmk (g : G) : QuotientTopGroup.mk (U : Subgroup G) g = (g : G ⧸ (U : Subgroup G)) := by
+      rw [← MonoidHom.coe_ofClass, QuotientTopGroup.coe_mk, QuotientGroup.mk'_apply]
+    simpa only [MonoidHom.coe_ofClass, hmk] using partialProd_comp_monoidHom
+      (QuotientTopGroup.mk (U : Subgroup G) : G →* G ⧸ (U : Subgroup G)) h
   rw [key]
-  rfl
+  exact TopRep.inflιapp_apply _
 
 /-- **Inflation-leg compatibility square.**
 
@@ -1825,6 +1825,13 @@ theorem continuousInflationCochainMap_comp_bridgeV_chain (A : Rep k G)
     cochainsMap_f_hom_apply]
   refine Eq.trans ?_ (fixedLayerHomogInhomogCochainIso_hom_f_apply A U n c _).symm
   rw [partialProd_comp_monoidHom]
+  have hq (y : G ⧸ (V : Subgroup G)) :
+      QuotientTopGroup.map (V : Subgroup G) (U : Subgroup G) (.id G) h y =
+        QuotientGroup.map (V : Subgroup G) (U : Subgroup G) (MonoidHom.id G) h y := by
+    rw [← MonoidHom.coe_ofClass]
+    exact DFunLike.congr_fun
+      (QuotientTopGroup.coe_map (V : Subgroup G) (U : Subgroup G) (.id G) h) y
+  simp only [hq]
   rfl
 
 omit [TotallyDisconnectedSpace G] in

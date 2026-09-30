@@ -564,6 +564,18 @@ theorem homologyπ_cyclesCup_boundary_right (D : DiagonalApprox k G) {A B C : Re
   refine homologyπ_cyclesCup_boundary_right_aux D φ p ((ComplexShape.up ℤ).prev q) q ?_ za y
   rw [CochainComplex.prev]; ring
 
+omit [Finite G] in
+/-- Exactness of `toCycles → cycles → homology` for a `ModuleCat`-valued cochain complex, as a
+`Function.Exact` of the underlying linear maps: `homology` is the cokernel of `toCycles`.
+(Extracted from the construction of `linearYonedaCupHomology`, where it is used twice.) -/
+theorem exact_toCycles_homologyπ
+    (K : HomologicalComplex (ModuleCat.{u} k) (ComplexShape.up ℤ)) (p : ℤ) :
+    Function.Exact (K.toCycles ((ComplexShape.up ℤ).prev p) p).hom (K.homologyπ p).hom := by
+  rw [LinearMap.exact_iff]
+  exact ((ShortComplex.mk _ _ (K.toCycles_comp_homologyπ ((ComplexShape.up ℤ).prev p) p)
+    ).moduleCat_exact_iff_range_eq_ker.mp (ShortComplex.exact_of_g_is_cokernel _
+      (K.homologyIsCokernel ((ComplexShape.up ℤ).prev p) p rfl))).symm
+
 /-- **Descent of the chain-level cup to homology** (`cup:tate`, existence).
 Given a diagonal approximation `D` and a pairing `φ : A ⊗ B ⟶ C`, the chain-level
 cup product `cochainCup D φ` descends to a `k`-linear map on the cohomology of the
@@ -590,24 +602,8 @@ noncomputable def linearYonedaCupHomology (D : DiagonalApprox k G) {A B C : Rep 
   have hπB : Function.Surjective ((homCochainComplex B).homologyπ q).hom :=
     (ModuleCat.epi_iff_surjective _).mp inferInstance
   -- Exactness `toCycles → cycles → homology`: `homology` is the cokernel of `toCycles`.
-  have hexA : Function.Exact
-      ((homCochainComplex A).toCycles ((ComplexShape.up ℤ).prev p) p).hom
-      ((homCochainComplex A).homologyπ p).hom := by
-    rw [LinearMap.exact_iff]
-    exact ((ShortComplex.mk _ _
-      ((homCochainComplex A).toCycles_comp_homologyπ ((ComplexShape.up ℤ).prev p) p)
-          ).moduleCat_exact_iff_range_eq_ker.mp
-        (ShortComplex.exact_of_g_is_cokernel _
-          ((homCochainComplex A).homologyIsCokernel ((ComplexShape.up ℤ).prev p) p rfl))).symm
-  have hexB : Function.Exact
-      ((homCochainComplex B).toCycles ((ComplexShape.up ℤ).prev q) q).hom
-      ((homCochainComplex B).homologyπ q).hom := by
-    rw [LinearMap.exact_iff]
-    exact ((ShortComplex.mk _ _
-      ((homCochainComplex B).toCycles_comp_homologyπ ((ComplexShape.up ℤ).prev q) q)
-          ).moduleCat_exact_iff_range_eq_ker.mp
-        (ShortComplex.exact_of_g_is_cokernel _
-          ((homCochainComplex B).homologyIsCokernel ((ComplexShape.up ℤ).prev q) q rfl))).symm
+  have hexA := exact_toCycles_homologyπ (homCochainComplex A) p
+  have hexB := exact_toCycles_homologyπ (homCochainComplex B) q
   -- The chain-level cup composed with the projection to homology in the target.
   set L : (((homCochainComplex A).cycles p) ⊗[k] ((homCochainComplex B).cycles q)) →ₗ[k]
       (homCochainComplex C).homology (p + q) :=

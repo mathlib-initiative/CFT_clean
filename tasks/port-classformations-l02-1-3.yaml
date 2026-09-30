@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l02-1-3
 title: "Tag CFT.Foundations.conjEndo @[implicit_reducible] in ChangeCompat.lean (brings that module's declared seams under rules 2/3)"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-1-1]
 summary: "`conjEndo` (CFT/Foundations/ChangeCompat.lean:2218) is `conj A H σ n ≫ eqToHom _`, a transparent wrapper; tagging it clears the last declared `ours` seam of CFT/Foundations/InflationRestriction.lean (`resH0NatIso_hom_conjEndo_comm`), but makes the 2360-line ChangeCompat.lean a changed file."
@@ -35,3 +35,22 @@ description: |
      re-verdict `dashboard/definitions/CFT.Foundations.conjEndo.json` to `tagged`.
 notes: |
   Filed 2026-09-30 by port-classformations-l02-1-1.  Nothing in that task is blocked by this one.
+
+  SUPERSEDED / DONE upstream 2026-10-03, closed `complete` without any work being done here (same
+  treatment as sibling task `port-classformations-l02-1-2`):
+  * The tag landed on `port/cft` in task `port-profinitecohomology-l01-2-2-1` as a separate
+    `attribute [implicit_reducible] conjEndo` command at CFT/Foundations/ChangeCompat.lean:2227
+    (present at merge base 37a749297), i.e. step 2 of the description is done.
+  * `dashboard/definitions/CFT.Foundations.conjEndo.json` already carries verdict `tagged` with that
+    task's measurement (`lake build` 3552 jobs green; the load-bearing set of
+    `CFT.Foundations.InflationRestriction::resH0NatIso_hom_conjEndo_comm` contains no `CFT.*`
+    constant any more), i.e. the re-verdict half of step 3 is done.
+  * Step 3's other half — updating the annotation
+    `CFT.Foundations.InflationRestriction::change::resH0NatIso_hom_conjEndo_comm` — is moot: that
+    key was deleted as stale in revision 4 of `port-classformations-l02-1-1` (port/cft carries an
+    up-to-date `::backward.isDefEq.respectTransparency=false::` / `cause: upstream` entry for the
+    same theorem).
+  * Step 1 (a full seamcheck/annotation pass over CFT/Foundations/ChangeCompat.lean) was the cost of
+    *touching* that module for this tag; since the tag is already landed and the module's own
+    inherited seams are baseline, there is nothing left to pay here.  If a future task does need a
+    ChangeCompat-wide seam pass, file it fresh rather than reopening this one.

@@ -24,7 +24,7 @@
   }
  ],
  "reason": "Transparent wrapper (`ShortComplex.mk` of the two known maps `inf A H n` and `ModuleCat.ofHom (resToInvariantsHigher A H n)`): tagged `@[implicit_reducible]` at its `def`, which is the standard's own fix (PORT_STANDARD.md §5). The earlier `deferred` record below documents why it could not land in task port-classformations-l02-1 (rule 2 on the home module's inherited declared seams); task port-classformations-l02-1-1 cleared that by tagging the home module's wrappers, so the fix is now in the tree and the consumer seam is gone.",
- "wrapper": "ShortComplex.mk of two known maps (tag verified green; landing blocked by rule 2 on the home module's inherited declared seams)",
+ "wrapper": "`ShortComplex.mk (inf A H n) (ModuleCat.ofHom (resToInvariantsHigher A H n)) <zero-composition proof>` — a `ShortComplex.mk` of two already-defined maps, no data of its own; tagged `@[implicit_reducible]` at its `def` in CFT/Foundations/InflationRestriction.lean.",
  "task": "port-classformations-l02-1-1",
  "date": "2026-09-30"
 }

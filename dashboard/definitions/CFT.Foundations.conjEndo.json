@@ -24,7 +24,7 @@
   }
  ],
  "reason": "Transparent wrapper (PORT_STANDARD.md §5): `conj A H σ n ≫ eqToHom (by rw [conjSubgroup_eq_self H σ])`, an `eqToHom` relabel of `conj` with no data of its own. Tagging it removed the seam of `CFT.Foundations.InflationRestriction::resH0NatIso_hom_conjEndo_comm` (marker deleted).",
- "task": "port-classformations-l02-1-3, port-profinitecohomology-l01-2-2-1",
+ "task": "port-profinitecohomology-l01-2-2-1",
  "date": "2026-09-30",
  "wrapper": "`conj A H σ n ≫ eqToHom (by rw [conjSubgroup_eq_self H σ])` — an `eqToHom` transport of the already-defined `conj`."
 }

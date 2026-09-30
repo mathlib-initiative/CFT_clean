@@ -76,32 +76,84 @@
   "task": "port-foundations-l04-1",
   "date": "2026-09-30"
  },
- "CFT.Foundations.CoindHomDualityLeafAssembly::backward.isDefEq.respectTransparency=false::crossConnectCochainMap_f_negSucc": {
+ "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsStandardHomIso_hom_f_zero_single": {
   "cause": "construction",
   "needs": [
-   "CFT.Foundations.completeStandardHomComplex",
-   "CFT.Foundations.completeStdComparisonOpMapRev",
-   "CFT.Foundations.crossConnectChainMap",
-   "CFT.Foundations.crossConnectCochainMap",
-   "CFT.Foundations.crossResolutionBridge",
-   "CFT.Foundations.csHomComplexIso",
-   "CFT.Foundations.dualStandardComplexHomComplex",
-   "CFT.Foundations.resCompletionRcyInvG"
+   "CFT.Foundations.inhomogeneousCochainsStandardHomIso"
   ],
-  "note": "The `f (Int.negSucc n)` read-off of `crossConnectCochainMap` has to see the negative-degree leg of the cross-connect data in its `resCoindYonedaIso`/`linearYoneda` spelling, so the Hom-complex and cross-connect wrappers of the restricted complete standard resolution all unfold.  Re-measured in review round 3 after the merge with port/cft (whose l01/l02/l03/cup tasks tagged `completeStandardComplexRestricted`, `completeStandardComplex`, `dualStandardComplex`): that definition left the set and the honest list is the eight above — the round-2 list of six was read off a `needs` field the then-current `seamcheck.py` truncated to 12 entries.  Per-definition verdicts: dashboard/definitions/<name>.json.  Measured with the merged `seamcheck.py` (which no longer truncates `needs`): the load-bearing set below is the minimised one (`captured: min`) unless stated otherwise.",
-  "reason": "declared seam: the load-bearing definitions are ours; each carries a verdict in dashboard/definitions/ (tagged here, deferred to port-foundations-p15-seamtags when its defining module is blocked by a pre-existing rule-1/rule-5 condition, or difficult when the definition is an intrinsic recursion).",
-  "task": "port-foundations-p15-payload",
-  "date": "2026-10-01",
-  "minimised": true
+  "note": "Pre-existing declared seam of an already-landed module, surfacing in the gate only because this task tags wrappers in it. `inhomogeneousCochainsStandardHomIso` is itself now tagged `@[implicit_reducible]` (verdict `tagged`); the entry is kept for the residual, and the `erw` in the proof is pre-existing (not introduced here)."
+ },
+ "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_naturality_f_negSucc": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "Pre-existing declared seam of an already-landed module (degreewise naturality reads the glued complex in degree `-[n+1]` as the dual complex). `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
+ },
+ "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_naturality_f_ofNat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "Pre-existing declared seam of an already-landed module (degreewise naturality reads the glued complex in degree `n : ℕ` as the standard complex). `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
+ },
+ "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardXIso_comm_seam": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeCoseam",
+   "CFT.Foundations.completeSeam",
+   "CFT.Foundations.completeSeamTensor",
+   "CFT.Foundations.completeStandardComplex",
+   "CFT.Foundations.completeStandardComplexConnectData",
+   "CFT.Foundations.dualHomChainsXEquiv",
+   "CFT.Foundations.inhomogeneousCochainsStandardHomIso",
+   "CFT.Foundations.linYonedaObjMapIso"
+  ],
+  "note": "Pre-existing declared seam of an already-landed module: the norm-seam square of the glued complex, where the ConnectData seam maps are by construction definitional. seamcheck reports NOT-CAPTURED, so the list is a superset. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
+ },
+ "CFT.Foundations.CompleteResolutionTateBridge::change::dualHomChainsXIso_symm_comm": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.dualStandardComplexHomComplex"
+  ],
+  "note": "Pre-existing declared seam of an already-landed module (NOT-CAPTURED in seamcheck): the differential-commutation square is stated against the `unop`-composite Hom-complex. The definition is now tagged `@[implicit_reducible]` (verdict `tagged`)."
+ },
+ "CFT.Foundations.CompleteResolutionTateBridge::change::dualStandardComplexHomComplex_d_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.dualStandardComplexHomComplex"
+  ],
+  "note": "Pre-existing declared seam of an already-landed module: the Hom-complex differential is read off the `rightOp.mapHomologicalComplex … .unop` composite. The definition is now tagged `@[implicit_reducible]` (verdict `tagged`)."
+ },
+ "CFT.Foundations.CompleteResolutionTateBridgeNegOne::backward.isDefEq.respectTransparency=false::standardHomEvalNegOneEquiv_symm_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex",
+   "CFT.Foundations.finsuppFinZeroEquiv",
+   "CFT.Foundations.standardHomEvalNegOneEquiv"
+  ],
+  "note": "Pre-existing declared seam of an already-landed module: the degree-(-1) evaluation equivalence is a composite of two wrappers (both now tagged `@[implicit_reducible]`, verdict `tagged`) over the glued complex's negative half. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
  },
  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda": {
-  "cause": "construction",
+  "cause": "upstream",
   "needs": [
-   "CFT.Foundations.completeStandardHomComplex",
-   "CFT.Foundations.completeStandardHomComplexMap"
+   "ComplexShape.down",
+   "ComplexShape.down'",
+   "ComplexShape.up",
+   "ComplexShape.up'",
+   "HMul.hMul",
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.op",
+   "HomologicalComplex.reshape",
+   "LinearMap.mk₂",
+   "LinearMap.ofClass",
+   "LinearMap.toAddMonoidHom",
+   "Representation.Coinvariants.instAddCommGroup._aux_8",
+   "Representation.ind",
+   "inhomogeneousCochains.d"
   ],
-  "note": "The public intertwiner restates the residual through `completeStandardHomComplexMap`, whose degreewise components are the Hom-complex wrapper's.  Re-measured in review round 3 (full, untruncated `needs`).  Per-definition verdicts: dashboard/definitions/<name>.json.  Measured with the merged `seamcheck.py` (which no longer truncates `needs`): the load-bearing set below is the minimised one (`captured: min`) unless stated otherwise.",
-  "reason": "declared seam: the load-bearing definitions are ours; each carries a verdict in dashboard/definitions/ (tagged here, deferred to port-foundations-p15-seamtags when its defining module is blocked by a pre-existing rule-1/rule-5 condition, or difficult when the definition is an intrinsic recursion).",
+  "note": "Re-measured minimised (`captured: min`) in review round 3 after tagging the wrapper `completeStandardHomComplexMap` (CompleteResolutionTateBridge.lean; verdict `tagged`) and after port/cft's tags on `completeStandardHomComplex`/`dualStandardComplexHomComplex` (port-profinitecohomology-l02-5): **no CFT definition is load-bearing any more** — the list above is Mathlib-only (`Rep.coind`/`Representation.IntertwiningMap`/`MonoidalClosed`/`groupHomology` machinery).  Unlike the round-2 record of this repository, this list is not truncated: the merged `seamcheck.py` no longer slices `needs` to 12 entries, and the seam was minimised successfully. Source of the measurement: .lake/p15r3-csi2.json.",
+  "reason": "declared seam with an upstream cause: after the wrapper tags of this contribution nothing of ours needs to unfold; the `set_option` stays because the proof still needs Mathlib definitions unfolded, and there is nothing left for us to fix.",
   "task": "port-foundations-p15-payload",
   "date": "2026-10-01",
   "minimised": true
@@ -111,13 +163,10 @@
   "needs": [
    "CFT.Foundations.CompleteResolution.homologyIsoOp",
    "CFT.Foundations.CompleteResolution.homotopyEquiv",
-   "CFT.Foundations.completeStandardHomComplex",
    "CFT.Foundations.completeStandardHomComplexIsoGroupHomology",
-   "CFT.Foundations.tateCohomologyIsoGroupHomology",
-   "CFT.Foundations.tateComplexStandardHomIso",
    "CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution"
   ],
-  "note": "The sorry-discharged residual (the > 200-line proof flagged for review).  NOTE: this row is NOT minimised — seamcheck's minimisation pass hits the `maxHeartbeats 400000` whnf budget of its own template on this proof term, so the set above is the `.default` superset filtered to CFT constants and is an over-approximation; seamcheck also does not detect the declaring `set_option` in this decl's preamble (it sits above the `maxHeartbeats` line and an `open scoped Classical in`), so the gate treats the row as hidden-but-skipped. The declaring flag IS in the source (CFT/Foundations/CompleteStandardHomIntertwiner.lean, above the docstring).  Every CFT definition listed is a complete-standard/Tate wrapper whose tag is owned by port-foundations-p15-seamtags.  Per-definition verdicts: dashboard/definitions/<name>.json.  Measured with the merged `seamcheck.py` (which no longer truncates `needs`): the load-bearing set below is the minimised one (`captured: min`) unless stated otherwise.",
+  "note": "The sorry-discharged residual (the > 200-line proof flagged for review).  NOTE: this row is NOT minimised — seamcheck's minimisation hits its template's `maxHeartbeats` on this proof term, so the four CFT definitions above are a `.default` superset (an over-approximation, not a truncation); all four are complete-standard/Tate wrappers, three of them in modules whose rule-1 repair belongs to task port-foundations-p15-seamtags (`CompleteResolution.homologyIsoOp`, `CompleteResolution.homotopyEquiv`, `completeStandardHomComplexIsoGroupHomology`) and one in CFT.ProfiniteCohomology (`completeStandardRestrictedPosResolution`, downstream of this module).  Re-measured in review round 3 (.lake/p15r3-csi2.json), where the declaring `set_option` is now detected (the rule-7 length comment that used to sit inside the docstring was moved above the option block, which also fixed seamcheck's preamble scan).  The gate skips non-minimised rows; the entry is recorded for the reviewer.",
   "reason": "declared seam: the load-bearing definitions are ours; each carries a verdict in dashboard/definitions/ (tagged here, deferred to port-foundations-p15-seamtags when its defining module is blocked by a pre-existing rule-1/rule-5 condition, or difficult when the definition is an intrinsic recursion).",
   "task": "port-foundations-p15-payload",
   "date": "2026-10-01",
@@ -126,14 +175,31 @@
  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::crossResolutionBridge_homologyIsoNeg_bridge": {
   "cause": "construction",
   "needs": [
-   "CFT.Foundations.completeStandardHomComplex",
    "CFT.Foundations.crossConnectMap"
   ],
-  "note": "The bridge identifies the homology of `crossResolutionBridge` with the `csHomConnectData.homologyIsoNeg` transport, which forces the `ConnectData` wrapper `crossConnectMap` and the Hom-complex wrapper `completeStandardHomComplex` to unfold.  Re-measured in review round 3 (full, untruncated `needs`).  Per-definition verdicts: dashboard/definitions/<name>.json.  Measured with the merged `seamcheck.py` (which no longer truncates `needs`): the load-bearing set below is the minimised one (`captured: min`) unless stated otherwise.",
-  "reason": "declared seam: the load-bearing definitions are ours; each carries a verdict in dashboard/definitions/ (tagged here, deferred to port-foundations-p15-seamtags when its defining module is blocked by a pre-existing rule-1/rule-5 condition, or difficult when the definition is an intrinsic recursion).",
+  "note": "Re-measured minimised in review round 3 (.lake/p15r3-csi2.json): exactly one CFT definition is load-bearing, the `ConnectData.map` wrapper `crossConnectMap`.  Its tag is measured working but its defining module CompleteStandardHomCrossConnectData.lean carries a pre-existing file-level `attribute [local instance] Fintype.ofFinite` (rule 1, reproduced in the verdict file), so it is `deferred` to task port-foundations-p15-seamtags.  `completeStandardHomComplex` left this set when port-profinitecohomology-l02-5 tagged it.",
+  "reason": "declared seam: one CFT wrapper unfolds; the fix is a tag whose defining module needs a rule-1 repair first (verdict `deferred` with the reproduced blocker).",
   "task": "port-foundations-p15-payload",
   "date": "2026-10-01",
   "minimised": true
+ },
+ "CFT.Foundations.DualHomChainsFreeDuality::change::diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.ihomPrecomp"
+  ],
+  "note": "The proof bridges the `kLinearDualFunctor`/`Rep.ihom` spellings of the same map through the definitional API lemma `ihomPrecomp_hom`, so the only load-bearing definition of ours is `CFT.Foundations.ihomPrecomp` (`ihomPrecomp i V := (MonoidalClosed.pre i).app V`), verdict `api-lemma` in dashboard/definitions/CFT.Foundations.ihomPrecomp.json: the cleaner fix is `@[implicit_reducible]` on that definition, which is held up by the three pre-existing declared-but-unannotated `ours` seams of `CFT/Foundations/IhomShortExact.lean` (see task port-foundations-l02-1, §`ihomPrecomp`). Nothing left to repair at this consumer; the visible marker is the `change` step. Annotation added by the `needs[:12]` re-audit (port-profinitecohomology-contcochain-api-2): the truncated `needs` list had hidden the `CFT.*` entry, so rule 3 never asked for it.",
+  "task": "port-profinitecohomology-contcochain-api-2",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.FreeTensorHomDualityNaturality::change::freeTensorHomDuality_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.ihomPrecomp"
+  ],
+  "note": "The proof bridges the `kLinearDualFunctor`/`Rep.ihom` spellings of the same map through the definitional API lemma `ihomPrecomp_hom`, so the only load-bearing definition of ours is `CFT.Foundations.ihomPrecomp` (`ihomPrecomp i V := (MonoidalClosed.pre i).app V`), verdict `api-lemma` in dashboard/definitions/CFT.Foundations.ihomPrecomp.json: the cleaner fix is `@[implicit_reducible]` on that definition, which is held up by the three pre-existing declared-but-unannotated `ours` seams of `CFT/Foundations/IhomShortExact.lean` (see task port-foundations-l02-1, §`ihomPrecomp`). Nothing left to repair at this consumer; the visible marker is the `change` step. Annotation added by the `needs[:12]` re-audit (port-profinitecohomology-contcochain-api-2): the truncated `needs` list had hidden the `CFT.*` entry, so rule 3 never asked for it.",
+  "task": "port-profinitecohomology-contcochain-api-2",
+  "date": "2026-09-30"
  },
  "CFT.Foundations.GroupHomologyIsoChangeOfResolution::backward.isDefEq.respectTransparency=false::groupHomologyIso_inv_eq": {
   "cause": "upstream",
@@ -167,18 +233,24 @@
   "task": "port-classformations-l01-2-1",
   "date": "2026-09-29"
  },
- "CFT.Foundations.ResBarComparisonLift::backward.isDefEq.respectTransparency=false::curry'_ε_comp_barCmpLiftNeg_zero": {
+ "CFT.Foundations.ResBarComparisonLift::backward.isDefEq.respectTransparency=false::resBarToBarComponent_zero_comp_ε": {
   "cause": "construction",
   "needs": [
-   "CFT.Foundations.barCmpLift",
-   "_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpDown",
-   "_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpFamily"
+   "CFT.Foundations.freeDualTranspose",
+   "CFT.Foundations.resBarToBarComponent"
   ],
-  "note": "The degree-0 component of the identity-covering lift composed with `ε`.  All three remaining definitions are the same intrinsic recursion (`Int.rec`/`Nat.rec` over the negative degrees with a `.choose` lift step), verdict `difficult` with the argument that the read-off lemma at the seam degree *is* this theorem.  Review round 3: the two other definitions the round-2 record listed (`completeAugmentation`, `completeStandardComplex.coaugmentation`) are `@[implicit_reducible]` as of this contribution and have left the set; re-measured minimised.  Per-definition verdicts: dashboard/definitions/<name>.json.  Measured with the merged `seamcheck.py` (which no longer truncates `needs`): the load-bearing set below is the minimised one (`captured: min`) unless stated otherwise.",
-  "reason": "declared seam: the load-bearing definitions are ours; each carries a verdict in dashboard/definitions/ (tagged here, deferred to port-foundations-p15-seamtags when its defining module is blocked by a pre-existing rule-1/rule-5 condition, or difficult when the definition is an intrinsic recursion).",
-  "task": "port-foundations-p15-payload",
-  "date": "2026-10-01",
-  "minimised": true
+  "note": "Dualising the degree-`0` augmentation identity with `curry'_injective` leaves `rw [kLinearDualFunctor_map_resBarToBarComponent]`, whose pattern is stated at the `Rep.free k ↥K` spelling while the goal carries the `(mapProjectiveResolution (barResolution k G)).complex.X 0` spelling of the same object — only defeq (Mathlib's `Functor.mapProjectiveResolution` / `Rep.barResolution` must unfold).  Without the option the rewrite fails (\"Did not find an occurrence of the pattern\", CFT/Foundations/ResBarComparisonLift.lean:105); the same seam is already recorded on the `erw` inside `kLinearDualFunctor_map_resBarToBarComponent` (ResBarComparisonTranspose.lean).  `needs` is seamcheck's default-transparency unfold trace, not a minimised load-bearing set: minimisation aborts with the kernel's `maximum recursion depth has been reached` (`captured: false` in .lake/seams4.json), so the gate does not budget this theorem.",
+  "task": "port-foundations-l04-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.ResBarComparisonLift::upstream::curry'_comp_pre_app": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.MonoidalClosed.curry'"
+  ],
+  "note": "Naturality of the unit-transpose in the source.  The single load-bearing constant is Mathlib's `CategoryTheory.MonoidalClosed.curry'` (`curry' f = curry ((ρ_ _).hom ≫ f)`), which Mathlib does not tag `@[implicit_reducible]` and whose own `curry_pre_app` is stated on `curry`, so the `simp only [curry', curry_pre_app]` step has to unfold it.  No CFT definition is involved (`ours = []` in .lake/seams4.json); an upstream Mathlib design point, nothing to fix here.",
+  "task": "port-foundations-l04-1",
+  "date": "2026-09-30"
  },
  "CFT.Foundations.ResBarComparisonTranspose::upstream::barCmpLiftNeg_comm": {
   "cause": "upstream",
@@ -232,6 +304,28 @@
   "task": "port-cup-l01-1-1",
   "date": "2026-09-30"
  },
+ "CFT.Foundations.Shapiro::erw::shPhi_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.linYonedaMap",
+   "CFT.Foundations.shPhi",
+   "CFT.Foundations.shRes"
+  ],
+  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (see the `sh_zero` entry: same three wrappers, same verified fix, same follow-up task port-profinitecohomology-l01-7-1-1). The statement is the naturality square of the chain-level Shapiro map `shPhi` against `linYonedaMap (shRes H).complex f`, so both wrappers must unfold; the proof closes with `change` into the `Rep.resCoindHomEquiv` form and the two constituent naturality lemmas.",
+  "task": "port-profinitecohomology-l01-7-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.Shapiro::erw::sh_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shEval1",
+   "CFT.Foundations.shPhi",
+   "CFT.Foundations.shRes"
+  ],
+  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (not introduced by this task; the module entered the gate's changed-file set only because this task tags `tateSh` there). The degree-0 Shapiro statement equates the assembled cochain map with `ModuleCat.ofHom (shEval1 H A)`, so the proof must unfold the evaluation-at-1 linear map `shEval1` and the two chain-level wrappers `shPhi` (ShapiroUnitBridge.lean) and `shRes` (ShapiroGlue.lean). Verified fix: tagging all four of `shEval1`, `shPhi`, `shRes`, `linYonedaMap` `@[implicit_reducible]` makes this theorem (and `shPhi_naturality`) pass at `.implicit` transparency with `lake build CFT.Foundations.Shapiro` green — measured in this task, see the `deferred` verdicts. Not landed here because `shPhi`/`shRes`/`linYonedaMap` live in CFT/Foundations/ShapiroUnitBridge.lean and CFT/Foundations/ShapiroGlue.lean, whose own 20 declared seams would then enter the gate; filed as task port-profinitecohomology-l01-7-1-1.",
+  "task": "port-profinitecohomology-l01-7-1",
+  "date": "2026-09-30"
+ },
  "CFT.ProfiniteCohomology.BilinearColimitDescent::backward.isDefEq.respectTransparency=false::bilinDescFun_eq": {
   "cause": "construction",
   "needs": [
@@ -248,6 +342,25 @@
   "note": "`Subtype.ext` step: the corestriction `CFT.Foundations.resToInvariantsHigher` (CFT/Foundations/InflationRestriction.lean:2113, a module already in this repository) must unfold for the underlying vector of the invariants element to be `(res B H n).hom x`. `@[implicit_reducible]` on that wrapper removes the seam and was verified in this worktree (module and full build green, seamcheck: this theorem's `needs` become Mathlib-only), but landing the tag pulls InflationRestriction.lean into the gate's changed set, where rule 2 then demands annotations (and per-definition verdicts, attempt mode) for the module's 13 pre-existing *declared* `ours` seams -- the hidden-seam baseline does not cover declared ones. Verdict `deferred`, follow-up task port-profinitecohomology-l01-2-2; see dashboard/definitions/CFT.Foundations.resToInvariantsHigher.json for the exact gate output.",
   "task": "port-profinitecohomology-l01-2"
  },
+ "CFT.ProfiniteCohomology.HomologyDualityTermIso::backward.isDefEq.respectTransparency=false::truncHomTermIso_hom_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.truncHomTerm"
+  ],
+  "note": "`truncHomTerm A n` is the wrapper `ModuleCat.of k (negTerm k G (n+2) ⟶ A)`; the statement `(truncHomTermIso A n).hom f = truncHomTermLEquiv A n f` only typechecks with that carrier visible (`f : negTerm k G (n+2) ⟶ A` has to be an element of `truncHomTerm A n`), so no consumer-side API lemma can avoid the unfolding. The repair is `@[implicit_reducible]` on `truncHomTerm` in `CFT/ProfiniteCohomology/Deflation.lean`: verified in this task (tag ⇒ module seam-free, `lake build` green), but reverted because Deflation.lean carries two file-level `attribute [local instance] Fintype.ofFinite` (rule 1) and touching it makes the gate check that module. Landing in task port-profinitecohomology-contcochain-api-2-1; verdict dashboard/definitions/CFT.ProfiniteCohomology.truncHomTerm.json (`deferred`).",
+  "task": "port-profinitecohomology-contcochain-api-2",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyDeflationBase::backward.isDefEq.respectTransparency=false::deflationHomology_H0Iso_base": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.coeffNorm",
+   "CFT.ProfiniteCohomology.normToInvariants"
+  ],
+  "note": "The final `rfl` identifies `coeffNorm A U` applied to `[x]` with the norm lift `⟨normEndo A U x, …⟩`, which unfolds our wrappers `coeffNorm` (`Rep.ofHom` of a `Coinvariants.lift`) and `normToInvariants` (`LinearMap.codRestrict` of `normEndo`). The existing API lemmas `coeffNorm_hom_apply_mk` / `normToInvariants_coe` cannot be routed to from here: after `rw [deflationHomology_as_map, …]` the goal is not type-correct at `implicit` transparency (`(resFunctor (QuotientGroup.mk' U)).obj (A.quotientToCoinvariants U)` vs `A.toCoinvariants U`), so `rw [Rep.hom_comp_toLinearMap]` refuses to fire. The repair is `@[implicit_reducible]` on both definitions in `CFT/ProfiniteCohomology/Deflation.lean`: verified in this task (tags ⇒ no `ours` need left here, `lake build` green), reverted only because Deflation.lean is not rule-1 clean (two file-level `attribute [local instance] Fintype.ofFinite`). Landing in task port-profinitecohomology-contcochain-api-2-1; verdicts dashboard/definitions/CFT.ProfiniteCohomology.{coeffNorm,normToInvariants}.json (`deferred`).",
+  "task": "port-profinitecohomology-contcochain-api-2",
+  "date": "2026-09-30"
+ },
  "CFT.ProfiniteCohomology.HomologyRestriction::backward.isDefEq.respectTransparency.types=false::homologyRes_eq_map_unit_indIso": {
   "cause": "upstream",
   "needs": [
@@ -259,6 +372,30 @@
   "note": "BUMP carry-over (tasks/sources/bump-notes/bump-recon-homology-api.md): v4.35 flipped `backward.isDefEq.respectTransparency.types` to true and the residual step that identifies the `groupHomology.indIso` baked into `homologyCoindIso` (elaborated under `classical`) with the one in the statement (elaborated under `open Classical`) no longer unifies. Verified load-bearing: removing the marker gives `simp made no progress` at line 112 with the note `The target expression is not type-correct under the implicit transparency level`. Only Mathlib definitions (`groupHomology`, `groupHomology.map`, `groupHomology.indIso`, `Rep.indCoindIso`) have to unfold - the proof opens our two definitions with their generated equation lemmas first - so `upstream`. Not visible to seamcheck: the tool's `Meta.isProp` probe on this declaration's (enormous) statement fails, so the module reports checked=0.",
   "task": "port-profinitecohomology-l01-4",
   "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::backward.isDefEq.respectTransparency.types=false::completeStandardHomScNegOneIso_hom_τ₂": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex"
+  ],
+  "note": "The τ₂ read-off of the degree-(-1) short-complex iso identifies the Hom-complex carrier `(completeStandardHomComplex C).X (-1)` with `Hom(X₋₁, C)`, which needs the glued complex's negative half. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
+ },
+ "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::backward.isDefEq.respectTransparency.types=false::readOffChainMap_negOne_eval": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.completeStandardComplex",
+   "CFT.Foundations.completeStandardResolutionRestricted",
+   "CFT.Foundations.f",
+   "CFT.Foundations.fNeg",
+   "CFT.Foundations.fNegDown",
+   "CFT.Foundations.fNegMid",
+   "CFT.Foundations.fNegMidMap",
+   "CFT.Foundations.fNegNegOne",
+   "CFT.Foundations.resCoindYonedaIso",
+   "CFT.ProfiniteCohomology.readOffChainMap",
+   "CFT.ProfiniteCohomology.shapiroCoeff"
+  ],
+  "note": "The explicit comparison map's degree-(-1) read-off: seamcheck reports NOT-CAPTURED (the `.implicit` re-check exceeds maxRecDepth even with the whole recorded set allowed), so the load-bearing set is a superset, not minimised. The proof is the module's core cancellation and runs against the explicit comparison-map cone (`f`/`fNeg`/`fNegMid`/`fNegNegOne`), which is where the construction's definitional content lives. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
  },
  "_comment": "Curated analysis per set_option/sorry occurrence, keyed by module::option=value::decl. generate.py joins these onto the live scan; keys with no matching occurrence are reported as resolved.",
  "updated": "2026-08-25",
@@ -4490,165 +4627,5 @@
    "task": "port-duality-l01-1"
   }
  },
- "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
- "CFT.Foundations.Shapiro::erw::sh_zero": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.shEval1",
-   "CFT.Foundations.shPhi",
-   "CFT.Foundations.shRes"
-  ],
-  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (not introduced by this task; the module entered the gate's changed-file set only because this task tags `tateSh` there). The degree-0 Shapiro statement equates the assembled cochain map with `ModuleCat.ofHom (shEval1 H A)`, so the proof must unfold the evaluation-at-1 linear map `shEval1` and the two chain-level wrappers `shPhi` (ShapiroUnitBridge.lean) and `shRes` (ShapiroGlue.lean). Verified fix: tagging all four of `shEval1`, `shPhi`, `shRes`, `linYonedaMap` `@[implicit_reducible]` makes this theorem (and `shPhi_naturality`) pass at `.implicit` transparency with `lake build CFT.Foundations.Shapiro` green — measured in this task, see the `deferred` verdicts. Not landed here because `shPhi`/`shRes`/`linYonedaMap` live in CFT/Foundations/ShapiroUnitBridge.lean and CFT/Foundations/ShapiroGlue.lean, whose own 20 declared seams would then enter the gate; filed as task port-profinitecohomology-l01-7-1-1.",
-  "task": "port-profinitecohomology-l01-7-1",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.Shapiro::erw::shPhi_naturality": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.linYonedaMap",
-   "CFT.Foundations.shPhi",
-   "CFT.Foundations.shRes"
-  ],
-  "note": "Pre-existing seam of the already-landed CFT/Foundations/Shapiro.lean (see the `sh_zero` entry: same three wrappers, same verified fix, same follow-up task port-profinitecohomology-l01-7-1-1). The statement is the naturality square of the chain-level Shapiro map `shPhi` against `linYonedaMap (shRes H).complex f`, so both wrappers must unfold; the proof closes with `change` into the `Rep.resCoindHomEquiv` form and the two constituent naturality lemmas.",
-  "task": "port-profinitecohomology-l01-7-1",
-  "date": "2026-09-30"
- },
- "CFT.ProfiniteCohomology.HomologyDualityTermIso::backward.isDefEq.respectTransparency=false::truncHomTermIso_hom_apply": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.truncHomTerm"
-  ],
-  "note": "`truncHomTerm A n` is the wrapper `ModuleCat.of k (negTerm k G (n+2) ⟶ A)`; the statement `(truncHomTermIso A n).hom f = truncHomTermLEquiv A n f` only typechecks with that carrier visible (`f : negTerm k G (n+2) ⟶ A` has to be an element of `truncHomTerm A n`), so no consumer-side API lemma can avoid the unfolding. The repair is `@[implicit_reducible]` on `truncHomTerm` in `CFT/ProfiniteCohomology/Deflation.lean`: verified in this task (tag ⇒ module seam-free, `lake build` green), but reverted because Deflation.lean carries two file-level `attribute [local instance] Fintype.ofFinite` (rule 1) and touching it makes the gate check that module. Landing in task port-profinitecohomology-contcochain-api-2-1; verdict dashboard/definitions/CFT.ProfiniteCohomology.truncHomTerm.json (`deferred`).",
-  "task": "port-profinitecohomology-contcochain-api-2",
-  "date": "2026-09-30"
- },
- "CFT.ProfiniteCohomology.HomologyMackeyDeflationBase::backward.isDefEq.respectTransparency=false::deflationHomology_H0Iso_base": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.coeffNorm",
-   "CFT.ProfiniteCohomology.normToInvariants"
-  ],
-  "note": "The final `rfl` identifies `coeffNorm A U` applied to `[x]` with the norm lift `⟨normEndo A U x, …⟩`, which unfolds our wrappers `coeffNorm` (`Rep.ofHom` of a `Coinvariants.lift`) and `normToInvariants` (`LinearMap.codRestrict` of `normEndo`). The existing API lemmas `coeffNorm_hom_apply_mk` / `normToInvariants_coe` cannot be routed to from here: after `rw [deflationHomology_as_map, …]` the goal is not type-correct at `implicit` transparency (`(resFunctor (QuotientGroup.mk' U)).obj (A.quotientToCoinvariants U)` vs `A.toCoinvariants U`), so `rw [Rep.hom_comp_toLinearMap]` refuses to fire. The repair is `@[implicit_reducible]` on both definitions in `CFT/ProfiniteCohomology/Deflation.lean`: verified in this task (tags ⇒ no `ours` need left here, `lake build` green), reverted only because Deflation.lean is not rule-1 clean (two file-level `attribute [local instance] Fintype.ofFinite`). Landing in task port-profinitecohomology-contcochain-api-2-1; verdicts dashboard/definitions/CFT.ProfiniteCohomology.{coeffNorm,normToInvariants}.json (`deferred`).",
-  "task": "port-profinitecohomology-contcochain-api-2",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.DualHomChainsFreeDuality::change::diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.ihomPrecomp"
-  ],
-  "note": "The proof bridges the `kLinearDualFunctor`/`Rep.ihom` spellings of the same map through the definitional API lemma `ihomPrecomp_hom`, so the only load-bearing definition of ours is `CFT.Foundations.ihomPrecomp` (`ihomPrecomp i V := (MonoidalClosed.pre i).app V`), verdict `api-lemma` in dashboard/definitions/CFT.Foundations.ihomPrecomp.json: the cleaner fix is `@[implicit_reducible]` on that definition, which is held up by the three pre-existing declared-but-unannotated `ours` seams of `CFT/Foundations/IhomShortExact.lean` (see task port-foundations-l02-1, §`ihomPrecomp`). Nothing left to repair at this consumer; the visible marker is the `change` step. Annotation added by the `needs[:12]` re-audit (port-profinitecohomology-contcochain-api-2): the truncated `needs` list had hidden the `CFT.*` entry, so rule 3 never asked for it.",
-  "task": "port-profinitecohomology-contcochain-api-2",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.FreeTensorHomDualityNaturality::change::freeTensorHomDuality_naturality": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.ihomPrecomp"
-  ],
-  "note": "The proof bridges the `kLinearDualFunctor`/`Rep.ihom` spellings of the same map through the definitional API lemma `ihomPrecomp_hom`, so the only load-bearing definition of ours is `CFT.Foundations.ihomPrecomp` (`ihomPrecomp i V := (MonoidalClosed.pre i).app V`), verdict `api-lemma` in dashboard/definitions/CFT.Foundations.ihomPrecomp.json: the cleaner fix is `@[implicit_reducible]` on that definition, which is held up by the three pre-existing declared-but-unannotated `ours` seams of `CFT/Foundations/IhomShortExact.lean` (see task port-foundations-l02-1, §`ihomPrecomp`). Nothing left to repair at this consumer; the visible marker is the `change` step. Annotation added by the `needs[:12]` re-audit (port-profinitecohomology-contcochain-api-2): the truncated `needs` list had hidden the `CFT.*` entry, so rule 3 never asked for it.",
-  "task": "port-profinitecohomology-contcochain-api-2",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.ResBarComparisonLift::backward.isDefEq.respectTransparency=false::resBarToBarComponent_zero_comp_ε": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.freeDualTranspose",
-   "CFT.Foundations.resBarToBarComponent"
-  ],
-  "note": "Dualising the degree-`0` augmentation identity with `curry'_injective` leaves `rw [kLinearDualFunctor_map_resBarToBarComponent]`, whose pattern is stated at the `Rep.free k ↥K` spelling while the goal carries the `(mapProjectiveResolution (barResolution k G)).complex.X 0` spelling of the same object — only defeq (Mathlib's `Functor.mapProjectiveResolution` / `Rep.barResolution` must unfold).  Without the option the rewrite fails (\"Did not find an occurrence of the pattern\", CFT/Foundations/ResBarComparisonLift.lean:105); the same seam is already recorded on the `erw` inside `kLinearDualFunctor_map_resBarToBarComponent` (ResBarComparisonTranspose.lean).  `needs` is seamcheck's default-transparency unfold trace, not a minimised load-bearing set: minimisation aborts with the kernel's `maximum recursion depth has been reached` (`captured: false` in .lake/seams4.json), so the gate does not budget this theorem.",
-  "task": "port-foundations-l04-1",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.ResBarComparisonLift::upstream::curry'_comp_pre_app": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.MonoidalClosed.curry'"
-  ],
-  "note": "Naturality of the unit-transpose in the source.  The single load-bearing constant is Mathlib's `CategoryTheory.MonoidalClosed.curry'` (`curry' f = curry ((ρ_ _).hom ≫ f)`), which Mathlib does not tag `@[implicit_reducible]` and whose own `curry_pre_app` is stated on `curry`, so the `simp only [curry', curry_pre_app]` step has to unfold it.  No CFT definition is involved (`ours = []` in .lake/seams4.json); an upstream Mathlib design point, nothing to fix here.",
-  "task": "port-foundations-l04-1",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsStandardHomIso_hom_f_zero_single": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.inhomogeneousCochainsStandardHomIso"
-  ],
-  "note": "Pre-existing declared seam of an already-landed module, surfacing in the gate only because this task tags wrappers in it. `inhomogeneousCochainsStandardHomIso` is itself now tagged `@[implicit_reducible]` (verdict `tagged`); the entry is kept for the residual, and the `erw` in the proof is pre-existing (not introduced here)."
- },
- "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_naturality_f_negSucc": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.completeStandardComplex"
-  ],
-  "note": "Pre-existing declared seam of an already-landed module (degreewise naturality reads the glued complex in degree `-[n+1]` as the dual complex). `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
- },
- "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_naturality_f_ofNat": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.completeStandardComplex"
-  ],
-  "note": "Pre-existing declared seam of an already-landed module (degreewise naturality reads the glued complex in degree `n : ℕ` as the standard complex). `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
- },
- "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardXIso_comm_seam": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.completeCoseam",
-   "CFT.Foundations.completeSeam",
-   "CFT.Foundations.completeSeamTensor",
-   "CFT.Foundations.completeStandardComplex",
-   "CFT.Foundations.completeStandardComplexConnectData",
-   "CFT.Foundations.dualHomChainsXEquiv",
-   "CFT.Foundations.inhomogeneousCochainsStandardHomIso",
-   "CFT.Foundations.linYonedaObjMapIso"
-  ],
-  "note": "Pre-existing declared seam of an already-landed module: the norm-seam square of the glued complex, where the ConnectData seam maps are by construction definitional. seamcheck reports NOT-CAPTURED, so the list is a superset. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
- },
- "CFT.Foundations.CompleteResolutionTateBridge::change::dualHomChainsXIso_symm_comm": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.dualStandardComplexHomComplex"
-  ],
-  "note": "Pre-existing declared seam of an already-landed module (NOT-CAPTURED in seamcheck): the differential-commutation square is stated against the `unop`-composite Hom-complex. The definition is now tagged `@[implicit_reducible]` (verdict `tagged`)."
- },
- "CFT.Foundations.CompleteResolutionTateBridge::change::dualStandardComplexHomComplex_d_apply": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.dualStandardComplexHomComplex"
-  ],
-  "note": "Pre-existing declared seam of an already-landed module: the Hom-complex differential is read off the `rightOp.mapHomologicalComplex … .unop` composite. The definition is now tagged `@[implicit_reducible]` (verdict `tagged`)."
- },
- "CFT.Foundations.CompleteResolutionTateBridgeNegOne::backward.isDefEq.respectTransparency=false::standardHomEvalNegOneEquiv_symm_apply": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.completeStandardComplex",
-   "CFT.Foundations.finsuppFinZeroEquiv",
-   "CFT.Foundations.standardHomEvalNegOneEquiv"
-  ],
-  "note": "Pre-existing declared seam of an already-landed module: the degree-(-1) evaluation equivalence is a composite of two wrappers (both now tagged `@[implicit_reducible]`, verdict `tagged`) over the glued complex's negative half. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
- },
- "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::backward.isDefEq.respectTransparency.types=false::completeStandardHomScNegOneIso_hom_τ₂": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.completeStandardComplex"
-  ],
-  "note": "The τ₂ read-off of the degree-(-1) short-complex iso identifies the Hom-complex carrier `(completeStandardHomComplex C).X (-1)` with `Hom(X₋₁, C)`, which needs the glued complex's negative half. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
- },
- "CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::backward.isDefEq.respectTransparency.types=false::readOffChainMap_negOne_eval": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.completeStandardComplex",
-   "CFT.Foundations.completeStandardResolutionRestricted",
-   "CFT.Foundations.f",
-   "CFT.Foundations.fNeg",
-   "CFT.Foundations.fNegDown",
-   "CFT.Foundations.fNegMid",
-   "CFT.Foundations.fNegMidMap",
-   "CFT.Foundations.fNegNegOne",
-   "CFT.Foundations.resCoindYonedaIso",
-   "CFT.ProfiniteCohomology.readOffChainMap",
-   "CFT.ProfiniteCohomology.shapiroCoeff"
-  ],
-  "note": "The explicit comparison map's degree-(-1) read-off: seamcheck reports NOT-CAPTURED (the `.implicit` re-check exceeds maxRecDepth even with the whole recorded set allowed), so the load-bearing set is a superset, not minimised. The proof is the module's core cancellation and runs against the explicit comparison-map cone (`f`/`fNeg`/`fNegMid`/`fNegNegOne`), which is where the construction's definitional content lives. `completeStandardComplex` is a transparent wrapper whose `@[implicit_reducible]` tag is verified but blocked on task port-cup-l01-1-1 (dashboard/definitions/CFT.Foundations.completeStandardComplex.json); the remaining `ours` needs of this proof were removed by tagging them in this task."
- }
+ "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned."
 }

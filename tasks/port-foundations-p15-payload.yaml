@@ -166,3 +166,45 @@ notes: |
   * Still not done (unchanged from session 3): `dashboard/tools/sweep_erw.py` was not run, so
     whether `rw` now works at any of the inherited `erw` sites is unmeasured; every `erw` in the
     two modules this contribution still owns is verbatim from `port-source`.
+  * Second merge race, same session: while the gate was running, `port/cft` also landed this task's
+    last two modules — `d024a1777 port(foundations l04): CoindHomDualityLeafAssembly,
+    ResBarComparisonLift` — plus tags for `completeAugmentation`,
+    `completeStandardComplex.coaugmentation`, `freeDualTranspose` (l04-1) and
+    `completeStandardHomComplex`, `dualStandardComplexHomComplex`
+    (port-profinitecohomology-l02-5).  Merged again, taking port/cft's versions of both modules and
+    of the five duplicated verdict files, and deleting this task's now-duplicate tag blocks in
+    CompleteResolutionSeam.lean / CompleteStandardComplex.lean / FreeDualTranspose.lean and the two
+    annotation entries whose theorems belong to port/cft's l04 files
+    (`CoindHomDualityLeafAssembly::crossConnectCochainMap_f_negSucc`,
+    `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero`; l04-1 annotates its own versions).
+    **What is left of this task as a contribution**: the 4 declarations and the discharged `sorry`
+    in `GroupHomologyIsoChangeOfResolution`/`CompleteStandardHomIntertwiner` (the reason the task
+    exists), the `resolutionToBar` + `resBarToBarComponent` + 5 `RestrictedFree` wrapper tags, and
+    the `completeStandardHomComplexMap` tag below.  Everything else this task ported has landed
+    through the slab tasks that own those import levels; the modules themselves are byte-identical
+    to port/cft's.
+  * **A round-2 `deferred` verdict was based on the wrong comparison, and is now `tagged`.**
+    `completeStandardHomComplexMap` was recorded as blocked by the 12 `sigdiff`-vs-`port-source`
+    divergences of CompleteResolutionTateBridge.lean.  That is not the gate's test for a module that
+    already exists here: `scripts/port_gate_check.py` (lines 152-157) charges an already-landed file
+    against the **integration baseline**, so its inherited drift is not this PR's, and the file is
+    rule-1 clean.  The tag is landed here (full build green, 3552 jobs) and, together with
+    l02-5's `completeStandardHomComplex` tag, it takes
+    `CompleteStandardHomIntertwiner::…_intertwines_resCoindYoneda` down to **no CFT definition at
+    all** — that annotation is now `cause: upstream` with a measured, minimised, untruncated
+    `needs` of 14 Mathlib constants.  The still-`deferred` neighbours
+    (`crossConnectMap`, `csHomComplexIso`, `crossConnect{Chain,Cochain}Map`, `resCompletionRcyInvG`,
+    `completeStdComparisonOpMapRev`, `crossResolutionBridge`) are blocked by **rule 1**, not rule 5:
+    their modules carry file-level `attribute [local instance] Fintype.ofFinite`
+    (CompleteStandardHomCrossConnectData.lean:58, CompleteStandardHomConnectData.lean:42,
+    ShapiroNaturalityCoreComplete.lean:87 — reproduced read-only in each verdict file), and rule 1
+    does apply to every file in the changed set.  That repair is task
+    `port-foundations-p15-seamtags`.
+  * Final seam state of the two modules this contribution still owns:
+    `CompleteStandardHomIntertwiner` — 7 OK, 5 failing at `.implicit`: two upstream-only hidden
+    rows (`coinvariantsTensorResProjectiveResolutionIso_inv_f{,_one}`), one declared upstream
+    (`…_intertwines_resCoindYoneda`), one declared construction with a single `deferred` definition
+    (`crossResolutionBridge_homologyIsoNeg_bridge` / `crossConnectMap`), and the non-minimised
+    residual; `GroupHomologyIsoChangeOfResolution` — one declared row, measured Mathlib-only
+    (`cause: upstream`), because `resolutionToBar` is tagged here.
+

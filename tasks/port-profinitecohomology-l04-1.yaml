@@ -79,8 +79,10 @@ notes: |
     Tagged `continuousCohomologyResRoundTripRep` (Rep.ofHom ⟨LinearMap.id, _⟩).
   - ContinuousCohomologyBiproductZero (reshaped): `continuousCohomology_additive` is now on
     `ContinuousCohomology.functor ℤ H n`; new ForMathlib lemmas `resolutionMap_add`, `cochainsMap_add`,
-    `map_coeff_add`; the ForMathlib `functor` was universe-generalised to `TopRep.{max v w} k G` so the
-    statement keeps port-source's universe-free `M : Fin r → Rep ℤ H`. Dropped (recorded):
+    `map_coeff_add`. The biproduct theorem pins `M : Fin r → Rep.{0} ℤ H` — port-source's functor-level
+    `continuousCohomology ℤ H 1` forced carrier universe = universe of `H` (Iobj's `C(H, V)` in the same
+    `TopModuleCat`), and so does the ForMathlib `functor`; generalising `functor` to `TopRep.{max v w}` was
+    tried and fails rule 5 (signature change of an existing def vs the merge base). Dropped (recorded):
     multiInd_functor_additive, multiInd_complex_X_additive, homogeneousCochains_additive. The file-level
     `attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts` became two named
     `private local instance`s (Rep.{w} ℤ H, TopModuleCat.{w} ℤ).
@@ -90,8 +92,9 @@ notes: |
   - next time, name ForMathlib additivity lemmas away from root names: `ContinuousCohomology.map_add` made
     `map_add` ambiguous in every module that `open`s `ContinuousCohomology` (ColimitBridge broke) — use
     `map_coeff_add`.
-  - watch for Mathlib's `continuousCohomology` universe: it lands in `max (group) (carrier)`, so a functor
-    `TopRep.{v} k G ⥤ TopModuleCat.{v} k` pins carrier = group universe; `TopRep.{max v w}` keeps statements
-    universe-general and existing `w = v` consumers still elaborate.
+  - watch for universes when a statement leaves the functor-level API: Mathlib's object-level
+    `continuousCohomology n X` accepts any carrier universe, so a port-source statement silently becomes
+    universe-general and a proof through `ContinuousCohomology.functor` (carrier = group universe) no longer
+    fits; pin the universe port-source had (`Rep.{0}`) instead of changing `functor` (rule 5 on ForMathlib).
   - `attribute [local instance] X in` still counts as file-level for rule 1 (port_gate_check FILE_LEVEL_RE
     ignores `in`); a named `private local instance` is the accepted replacement.

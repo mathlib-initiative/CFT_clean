@@ -29,7 +29,7 @@ map `ContinuousCohomology.map`).
 **Delete this file when the bump containing the PR lands.**
 -/
 
-universe u v w
+universe u v
 
 namespace ContinuousCohomology
 
@@ -86,11 +86,9 @@ variable (k G) in
 `continuousCohomology n X`, on a coefficient morphism `f : X ⟶ Y` the map
 `map (ContinuousMonoidHom.id G) f n`.  The continuous twin of `groupCohomology.functor`; it is
 the object-level replacement of the functor-level `continuousCohomology k G n` that Mathlib #41144
-dropped (`tasks/sources/CONTCOHOM_TOPREP.md` §2).  The carrier universe is `max v w`, the
-universe in which `continuousCohomology` lives (`w = v` recovers the equal-universe case; for a
-group in `Type` it is an arbitrary carrier universe). -/
+dropped (`tasks/sources/CONTCOHOM_TOPREP.md` §2). -/
 @[simps]
-noncomputable def functor (n : ℕ) : TopRep.{max v w} k G ⥤ TopModuleCat.{max v w} k where
+noncomputable def functor (n : ℕ) : TopRep.{v} k G ⥤ TopModuleCat.{v} k where
   obj X := continuousCohomology n X
   map f := map (ContinuousMonoidHom.id G) f n
   map_id X := map_id X n

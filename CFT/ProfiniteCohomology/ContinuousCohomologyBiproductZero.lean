@@ -76,10 +76,14 @@ object: if `continuousCohomology 1 (discreteModel (M i))` is `IsZero`
 for every `i`, then so is `continuousCohomology 1 (discreteModel (⨁ M))`.
 
 This is the finite-biproduct additivity input for the free-summand
-continuous-`H¹` vanishing lemma. -/
+continuous-`H¹` vanishing lemma.
+
+The coefficients live in `Type` (`Rep.{0}`), as at `port-source`, where the functor-level
+`continuousCohomology ℤ H 1` on `Action (TopModuleCat ℤ) H` forced the carrier universe to be
+that of `H`; `ContinuousCohomology.functor ℤ H 1` has the same universe constraint. -/
 -- blueprint.tex cf:tate-les-lc-surj (additivity of cohomology over the free-part biproduct)
 theorem isZero_continuousCohomology_discreteModel_biproduct
-    {r : ℕ} (M : Fin r → Rep ℤ H)
+    {r : ℕ} (M : Fin r → Rep.{0} ℤ H)
     (hM : ∀ i, IsZero (continuousCohomology 1 (discreteModel (M i)))) :
     IsZero (continuousCohomology 1 (discreteModel (⨁ M))) := by
   classical

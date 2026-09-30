@@ -1001,6 +1001,13 @@
   "techdebt": "cft's own functor `_root_.continuousCohomology (R G) (n) : Action (TopModuleCat R) G ⥤ TopModuleCat R` (port-source `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean`) is retired here in favour of upstream Mathlib's value-level abbrev `continuousCohomology (n : ℕ) (A : TopRep k G) : TopModuleCat k` (`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`, moved upstream by #41144 - TechDebt.md Part I §B 'a missing import file may be a move'; §C12 notes Mathlib keeps `continuousCohomology` as an `abbrev`). This repository's already-ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already speak the Mathlib spelling, so `(continuousCohomology k H n).obj X` becomes `continuousCohomology n X` with no other change to the statement. Added by task port-triviality-l01-1."
  },
  {
+  "removed": "(continuousCohomology k G n).obj",
+  "files": 1,
+  "sites": 1,
+  "replacement": "continuousCohomology n",
+  "techdebt": "Same retirement as the `(continuousCohomology k H n).obj` row above (the map substitutes on spelling, and port-source's `CFT/ProfiniteCohomology/FiniteDiscreteComparison.lean` names the group `G`): cft's functor `_root_.continuousCohomology (R G) (n) : Action (TopModuleCat R) G ⥤ TopModuleCat R` is retired in favour of Mathlib's value-level abbrev `continuousCohomology (n : ℕ) (A : TopRep k G)` (Mathlib #41144; TechDebt.md Part I §B 'a missing import file may be a move', §C12). `(continuousCohomology k G n).obj X` becomes `continuousCohomology n X`, no other change. Site: `isZero_continuousCohomology_discreteModel_iff`. Added by task port-profinitecohomology-l03-1."
+ },
+ {
   "removed": "Foundations.infResH1",
   "files": 1,
   "sites": 1,

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l03-1
 title: "Port 6 ProfiniteCohomology module(s), import level 3, slab 3: ColimitReflect, ContinuousInducedLayerAcyclic, ContinuousInducedRestrictionModule, ContinuousInfResShiftLayerFunctor, FiniteDiscreteComparison, Finite"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-5, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -61,3 +61,30 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).
+  2026-10-02 (worker, worktree_000082): all six modules ported, green, gate-clean.
+  Repointed: `fixedRep` -> `Rep.quotientToInvariants` (ContinuousInfResShiftLayerFunctor, ContinuousInducedLayerAcyclic);
+  `CFT.Foundations.map_hom_congr` -> `groupCohomology.map_congr` (pass `f`/`g`/`φ`/`ψ` by name, TechDebt §C8 — without
+  `(f := …) (g := …)` the `Eq.trans` with `map_id` times out at whnf); `CFT.Foundations.cohomology` -> `groupCohomology`;
+  `(continuousCohomology k G n).obj` -> `continuousCohomology n` (new map row, same retirement as the `k H n` row);
+  `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq` (Mathlib deprecation).
+  Reshaped (CONTCOHOM_TOPREP §2): ColimitReflect (new general `discreteTopology_continuousCohomology_of_discrete`;
+  finite layers are `(relInvariantsFunctor k U).obj (discreteModel A)`, not discrete models, so the layer lemma uses the
+  general one), FiniteGroupCohomology (`discreteModelFunctor : Rep k H ⥤ TopRep k H`; coefficient chain map =
+  `cochainsMap (ContinuousMonoidHom.id H)`; group pullback = `ContinuousCohomology.map ⟨φ, hφ⟩ cfHom n`; functor-level
+  continuous cohomology = new `ContinuousCohomology.functor k G n` in CFT/ForMathlib/.../ContCohomology/Functoriality.lean).
+  Nothing dropped. `omit [inst] in` added for linter-unused instance binders (TopologicalSpace/DiscreteTopology k,
+  Finite G, TotallyDisconnectedSpace G, TopologicalSpace G cascade in ContinuousInfResShiftLayerFunctor).
+  Tagged `@[implicit_reducible]`: `restIndCoeff`, `discreteModelFunctor`. API lemmas: `restIndCoeffRepr_apply`,
+  `discreteModelFunctor_map_hom_apply`, `finiteGroupCohomologyIso_hom`. Declared seams (upstream-annotated):
+  `finiteGroupCohomologyNatIso`, `finiteGroupCohomologyIso_groupHom_naturality`.
+  Lessons:
+  - next time, replace `simp only [<rfl API lemma>] … ; rfl` by `rw [<rfl API lemma>]`: simp's rfl-lemma steps leave a
+    defeq cast in the proof term that seamcheck charges to the definition (finiteContCochainComplexIso, contCochainComplexPost).
+  - next time, watch for `ContinuousCohomology.map`/`cochainsMap (ContinuousMonoidHom.id G) f` with `f : X ⟶ Y`: the
+    coefficient type is `res id X ⟶ Y`, so `set g := cochainsMap id f` needs `(X := …) (Y := …)` and rewrites against
+    `homologyMap`-forms fail on implicit object arguments; paste squares with `((reassoc_of% h) _).trans ?_` under a
+    declared (upstream) marker instead of `set`-abbreviations, which `rw` cannot see through.
+  - next time, when omitting a linter-unused section instance on a theorem, rebuild: defs whose bodies used that theorem
+    lose the instance too and their own lemmas start warning (3 rounds in ContinuousInfResShiftLayerFunctor, cf. §12 row).
+  - the retirement map substitutes on spelling: a functor-level `(continuousCohomology k G n).obj` needs its own row
+    even when the `k H n` spelling is mapped.

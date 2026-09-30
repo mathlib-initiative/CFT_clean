@@ -1218,6 +1218,7 @@ theorem deflCochain_comm (i : ℕ) :
 `τ_{≤-2} Hom_G(X•^{(G)}, A) ⟶ τ_{≤-2} Hom_{G/U}(X•^{(G/U)}, A^U)`.  In each
 degree it is `deflHomDeg`; the cochain-map property is `deflCochain_comm`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (the deflation cochain map def)
+@[implicit_reducible]
 noncomputable def deflCochain :
     truncHomComplex A ⟶ truncHomComplex (Rep.quotientToInvariants A U) :=
   ChainComplex.ofHom (X := truncHomComplex A) (Y := truncHomComplex (Rep.quotientToInvariants A U))

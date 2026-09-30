@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.freeMapφ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] freeMapφ` in its defining module CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean (transparent wrapper), then rebuild every dependent",
+   "outcome": "seam removed: the consuming theorems now typecheck at `.implicit` transparency (seamcheck reports 0 hidden `ours` for the module) and the full `lake build` stays green",
+   "evidence": ".lake/seams.json (before) listed freeMapφ_single_single with needs [\"CFT.ProfiniteCohomology.freeMapφ\"]; .lake/seams2.json / the port-gate run after the tag no longer reports it. Tag site: CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean."
+  }
+ ],
+ "reason": "Transparent wrapper — composite of two known linear maps (`lmapDomain … ∘ₗ mapRange.linearMap …`). Tagged rather than declared, per PORT_STANDARD.md §5 (wrapper tagging allowed, reviewer confirms).",
+ "task": "port-profinitecohomology-l02-3",
+ "date": "2026-09-30"
+}

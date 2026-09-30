@@ -82,6 +82,7 @@ theorem normSubmodule_map_eq (U : OpenNormalSubgroup G) :
     obtain ⟨y, rfl⟩ := hz
     rw [Submodule.mem_comap, Submodule.subtype_apply, normImage, Submodule.mem_map]
     refine ⟨layerNorm A U y, LinearMap.mem_range_self _ _, ?_⟩
+    rw [LinearEquiv.coe_coe, invariantsOfInvariantsEquiv_apply_coe]
     rfl
   · intro hx
     rw [Submodule.mem_comap, Submodule.subtype_apply, normImage, Submodule.mem_map] at hx
@@ -90,6 +91,7 @@ theorem normSubmodule_map_eq (U : OpenNormalSubgroup G) :
     refine ⟨tateNormToInvariants (Rep.quotientToInvariants A (U : Subgroup G)) y,
       LinearMap.mem_range_self _ _, ?_⟩
     apply Subtype.ext
+    rw [LinearEquiv.coe_coe, invariantsOfInvariantsEquiv_apply_coe]
     exact hwx
 
 /-- The quotient transport `((A^U)^{G/U}) / N_{G/U}A^U ≃ₗ[k] A^G / N_{G/U}A^U`
@@ -103,6 +105,15 @@ noncomputable def layerTateZeroQuotEquiv (U : OpenNormalSubgroup G) :
         normSubmodule (Rep.quotientToInvariants A (U : Subgroup G))) ≃ₗ[k] layerTateZero A U :=
   Submodule.Quotient.equiv _ _
     (invariantsOfInvariantsEquiv A (U : Subgroup G)) (normSubmodule_map_eq A U)
+
+omit [TotallyDisconnectedSpace G] in
+/-- `layerTateZeroQuotEquiv` on a class: it transports the representative along
+`invariantsOfInvariantsEquiv`. -/
+theorem layerTateZeroQuotEquiv_mk (U : OpenNormalSubgroup G)
+    (x : (Rep.quotientToInvariants A (U : Subgroup G)).ρ.invariants) :
+    layerTateZeroQuotEquiv A U (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (invariantsOfInvariantsEquiv A (U : Subgroup G) x) :=
+  rfl
 
 /-- **Per-layer degree-`0` Tate identification** (general `k`) for
 `cf:universal-norms-lc`: for each open normal `U ≤ G`, the degree-`0` Tate
@@ -146,10 +157,8 @@ theorem profiniteLayerTateZeroIso_naturality {V U : OpenNormalSubgroup G}
   set e := (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G)
     hVU).symm with he
   set φ := Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU with hφ
-  have hunfold : tateProfiniteTransition A hVU (0 : ℤ) (le_refl (0 : ℤ))
-      = deflationTateZero B P
-        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ 0).hom := rfl
-  rw [hunfold, deflationTateZero_eq, profiniteLayerTateZeroIso,
+  rw [tateProfiniteTransition_eq, deflation_apply_zero, deflationTateZero_eq,
+    profiniteLayerTateZeroIso,
     profiniteLayerTateZeroIso, Iso.trans_inv, Iso.trans_hom]
   slice_lhs 2 3 => rw [Iso.inv_hom_id]
   rw [Category.id_comp]
@@ -164,14 +173,11 @@ theorem profiniteLayerTateZeroIso_naturality {V U : OpenNormalSubgroup G}
   have hcoef : invariantsOfInvariantsEquiv A (U : Subgroup G)
         (compatibleInvariantsMap e φ (invariantsInclToFixed B P x))
       = invariantsOfInvariantsEquiv A (V : Subgroup G) x := by
-    apply Subtype.ext; rfl
-  change (layerTateZeroQuotEquiv A U)
-        (Submodule.Quotient.mk
-          (compatibleInvariantsMap e φ (invariantsInclToFixed B P x)))
-      = tateZeroTransition (A := A) h
-          ((layerTateZeroQuotEquiv A V) (Submodule.Quotient.mk x))
-  simp only [layerTateZeroQuotEquiv, Submodule.Quotient.equiv_apply,
-    Submodule.mapQ_apply, tateZeroTransition, LinearMap.id_coe, id_eq]
-  exact congrArg Submodule.Quotient.mk hcoef
+    apply Subtype.ext
+    rw [invariantsOfInvariantsEquiv_apply_coe, invariantsOfInvariantsEquiv_apply_coe]
+    rfl
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+    LinearEquiv.toModuleIso_hom, Submodule.mapQ_apply, LinearEquiv.coe_coe]
+  rw [layerTateZeroQuotEquiv_mk, layerTateZeroQuotEquiv_mk, tateZeroTransition_mk, hcoef]
 
 end CFT.ClassFormations

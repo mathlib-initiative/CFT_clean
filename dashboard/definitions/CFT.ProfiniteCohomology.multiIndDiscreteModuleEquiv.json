@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.multiIndDiscreteModuleEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "add the degree-0 evaluation lemma `multiIndDiscreteModuleEquiv_zero_apply` (rfl, next to the existing `_succ_apply`) and repoint the base cases of `multiIndDiscreteModuleEquiv_ρ` / `multiIndDiscreteModuleEquiv_d_app` (`rfl` / `congr 1`) through `rw` with it; replace the `simp …; rfl` / `congr 1` closers of the step case by explicit `rw`s (`Fin.succAbove_zero`, `Fin.tail`)",
+   "outcome": "seam removed: no theorem of DiscreteContinuousComparison lists `multiIndDiscreteModuleEquiv` or `contMapLinearEquivOfDiscrete` in `needs` (before: `_ρ` needs [discreteModel, multiIndDiscreteModuleEquiv, LinearEquiv.funUnique, …], `_d_app` not captured with both)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.DiscreteContinuousComparison CFT.ProfiniteCohomology.TopologicalModels (task port-profinitecohomology-l01-2-1)"
+  }
+ ],
+ "reason": "A recursive definition (by `n`), not a wrapper: the intended unfolding points are its two equation lemmas `_zero_apply` / `_succ_apply`.",
+ "task": "port-profinitecohomology-l01-2-1",
+ "date": "2026-09-30"
+}

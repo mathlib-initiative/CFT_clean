@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-2-1
 title: "Rebase the three ContinuousCohomology modules of port-profinitecohomology-l01-2 onto Mathlib's upstreamed ContCohomology API"
-status: open
+status: complete
 priority: high
 depends_on: [port-ruling-contcohom-toprep]
 summary: >
@@ -226,4 +226,35 @@ notes: |
   forbidding the "rename the module and dodge the check" route. With both, this task is: copy the
   draft into `CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean`, add its allowlist entry,
   run the gate — then port `DiscreteContinuousComparison` the same way.
+
+  ## Session 5 (2026-09-30, worktree_000067) — COMPLETE: both modules landed, GATE PASS
+
+  The ruling (option (b)) had landed (74a02fb20). Done:
+  * `CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean` = the session-4 draft, header
+    rewritten (no proof change). 0 warnings; seamcheck: hidden ours 0; 2 hidden non-ours seams:
+    `…Pull_naturality` (convention) and `…Pull_square` (upstream: `ContinuousMonoidHom.toContinuousMonoidHom`,
+    annotated `…ContinuousCohomologyTransport::upstream::continuousCohomologyHomogeneousCochainsPull_square`).
+    The 8 dropped declarations were already recorded in reshaped_modules.json.
+  * `CFT/ProfiniteCohomology/DiscreteContinuousComparison.lean` rebased: `(MultiInd.functor k H n).obj X`
+    → `TopRep.resolutionX X n`, `(homogeneousCochains k H).obj X` → `TopRep.homogeneousCochains X`,
+    `(continuousCohomology k H i).obj X` → `continuousCohomology i X`, `MultiInd.d` → `TopRep.d`
+    (`d_zero`, `hom_d_succ`), `Iobj_ρ_apply` → `ContRepresentation.coind₁_apply_apply`,
+    `forget₂_homogeneousCochains_d_val` is now Mathlib's `homogeneousCochains.d_apply`. No declaration
+    dropped. Both port-source `set_option backward.isDefEq.respectTransparency false in` markers and the
+    `erw` are gone. `omit [DiscreteTopology k|H] in` added on 5 lemmas whose instance was unused (linter;
+    strengthens, no hypothesis added).
+  * Seams: `CFT.ProfiniteCohomology.discreteModel` tagged `@[implicit_reducible]` in TopologicalModels
+    (transparent wrapper: `TopRep.of` of `g ↦ A.ρ g` on `A`'s own carrier) + API lemma
+    `discreteModel_ρ_apply`; API lemmas `multiIndDiscreteModuleEquiv_zero_apply`, `mem_homogeneousInvariants`,
+    `homogeneousInvariantsInhomogeneousEquiv_apply`, `homogeneousCochainsDiscreteModelEquiv_apply`/
+    `_eq_partialProd`. Verdicts in dashboard/definitions/CFT.ProfiniteCohomology.{discreteModel,
+    multiIndDiscreteModuleEquiv, homogeneousInvariants, homogeneousCochainsDiscreteModelEquiv,
+    homogeneousInvariantsInhomogeneousEquiv}.json. Result: hidden ours 0, declared 0.
+    Trap: `simp only [rfl-lemma]` re-hides the unfolding (dsimp step, no proof term) — use `rw`, and a
+    function-level rfl lemma (`_eq_partialProd`) + `beta_reduce` to rewrite under binders.
+  * Long proofs: the 70-line commutation proof inside `homogeneousCochainsDiscreteModelComplexIso` was
+    extracted as the theorem `homogeneousCochainsDiscreteModelEquiv_comm` (~20 lines) plus
+    `homogeneousInvariants_partialProd_succAbove_zero`; `multiIndDiscreteModuleEquiv_d_app` (55 lines)
+    shrunk to ~30 by extracting `resolution_d_zero_apply`, `resolution_d_succ_apply`,
+    `multiIndDiscreteModuleEquiv_succ_succAbove`. Nothing > 40 lines remains.
 

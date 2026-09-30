@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.truncHomTerm",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] truncHomTerm` in its defining module CFT/ProfiniteCohomology/Deflation.lean, together with the tags of `truncHomTermIso`, `negDiff`, `truncHomComplexIso`",
+   "outcome": "verified to work: with the tag in Deflation.lean the full `lake build` is green (3669 jobs) and BOTH declared seams of HomologyDualityChainIso disappear — `truncHomTermIso_comm` and `deflShifted_f_eq` then compile with their `set_option backward.isDefEq.respectTransparency.types false in` markers deleted. The tag was nevertheless reverted here: `Deflation.lean` is a module this repository already had and it carries two *pre-existing* file-level `attribute [local instance] Fintype.ofFinite` lines (lines 75 and 1850), which PORT_STANDARD.md §3 rule 1 charges to every PR that touches the file — the port gate failed exactly there (`port gate: rule 1 … Deflation.lean:75, :1850`). A reducibility attribute cannot be set from another module without `local`, and a `local` tag is invisible to seamcheck, so the fix must land with that rule-1 cleanup.",
+   "evidence": ".lake/gate1.log: `PORT GATE FAIL: file-level options/attributes (rule 1): CFT/ProfiniteCohomology/Deflation.lean:75 …:1850`; .lake/w21.log: full build green with the tags in place; HomologyDualityChainIso compiled with both markers removed at that commit."
+  }
+ ],
+ "reason": "Transparent wrapper — `ModuleCat.of k (negTerm k G (n+2) ⟶ A)` — an object relabel of a known Hom-module. The tag is the right fix and is verified; it lands with the rule-1 cleanup of Deflation.lean in task port-profinitecohomology-l02-3-1.",
+ "task": "port-profinitecohomology-l02-3-1",
+ "date": "2026-09-30"
+}

@@ -4265,6 +4265,29 @@
   "task": "port-cup-l02-1",
   "date": "2026-09-29"
  },
+ "CFT.ProfiniteCohomology.HomologyDualityChainIso::backward.isDefEq.respectTransparency.types=false::deflShifted_f_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.deflCochain",
+   "CFT.ProfiniteCohomology.truncHomTerm",
+   "CFT.ProfiniteCohomology.truncHomComplexIso",
+   "CFT.ProfiniteCohomology.truncHomTermIso"
+  ],
+  "note": "Declared seam over two transparent wrappers of `CFT/ProfiniteCohomology/Deflation.lean` (`truncHomTerm = ModuleCat.of k (negTerm k G (n+2) ⟶ A)`, `deflCochain = ChainComplex.ofHom` of the known `deflHomDeg` maps). The definition-level fix was verified in this session: with `attribute [implicit_reducible] truncHomTerm deflCochain` in Deflation.lean the full build is green and both markers delete cleanly. It is not landed here because touching Deflation.lean pulls its two pre-existing file-level `attribute [local instance] Fintype.ofFinite` lines (75, 1850) into rule 1 — the gate failed exactly there (.lake/gate1.log) — and a cross-module reducibility attribute must be `local`, which seamcheck does not see. Filed as task port-profinitecohomology-l02-3-1; verdicts in dashboard/definitions/CFT.ProfiniteCohomology.{truncHomTerm,deflCochain}.json. The other CFT definitions these proofs needed (`truncHomTermIso`, `negDiff`, `truncHomComplexIso`) were tagged in this contribution. Here the generator computation transports `Finsupp.single x a` through `truncHomComplexIso` and evaluates `deflCochain` degreewise, so both wrappers have to unfold.",
+  "task": "port-profinitecohomology-l02-3",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.HomologyDualityChainIso::backward.isDefEq.respectTransparency.types=false::truncHomTermIso_comm": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.truncHomTerm",
+   "CFT.ProfiniteCohomology.truncHomTermIso",
+   "CFT.ProfiniteCohomology.negDiff"
+  ],
+  "note": "Declared seam over two transparent wrappers of `CFT/ProfiniteCohomology/Deflation.lean` (`truncHomTerm = ModuleCat.of k (negTerm k G (n+2) ⟶ A)`, `deflCochain = ChainComplex.ofHom` of the known `deflHomDeg` maps). The definition-level fix was verified in this session: with `attribute [implicit_reducible] truncHomTerm deflCochain` in Deflation.lean the full build is green and both markers delete cleanly. It is not landed here because touching Deflation.lean pulls its two pre-existing file-level `attribute [local instance] Fintype.ofFinite` lines (75, 1850) into rule 1 — the gate failed exactly there (.lake/gate1.log) — and a cross-module reducibility attribute must be `local`, which seamcheck does not see. Filed as task port-profinitecohomology-l02-3-1; verdicts in dashboard/definitions/CFT.ProfiniteCohomology.{truncHomTerm,deflCochain}.json. The other CFT definitions these proofs needed (`truncHomTermIso`, `negDiff`, `truncHomComplexIso`) were tagged in this contribution. Here the transpose square is stated between `truncHomD` (precomposition with `negDiff` on `truncHomTerm`) and `inhomogeneousChains.d`, so the carriers match only once `truncHomTerm` unfolds.",
+  "task": "port-profinitecohomology-l02-3",
+  "date": "2026-09-30"
+ },
  "CFT.ProfiniteCohomology.TateShapiroNegDeltaRHS::backward.isDefEq.respectTransparency=false::tateSh_comp_tateNegIsoHomology_delta_square": {
   "cause": "construction",
   "needs": [

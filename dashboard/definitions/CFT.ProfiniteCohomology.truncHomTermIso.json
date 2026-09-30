@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.truncHomTermIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] truncHomTermIso` in its defining module CFT/ProfiniteCohomology/HomologyDualityTermIso.lean (transparent wrapper), then rebuild every dependent",
+   "outcome": "seam removed: the consuming theorems now typecheck at `.implicit` transparency (seamcheck reports 0 hidden `ours` for the module) and the full `lake build` stays green",
+   "evidence": ".lake/seams.json (before) listed truncHomTermIso_comm with needs [\"CFT.ProfiniteCohomology.truncHomTermIso\"]; .lake/seams2.json / the port-gate run after the tag no longer reports it. Tag site: CFT/ProfiniteCohomology/HomologyDualityTermIso.lean."
+  }
+ ],
+ "reason": "Transparent wrapper — iso relabel: `(truncHomTermLEquiv A n).toModuleIso`. Tagged rather than declared, per PORT_STANDARD.md §5 (wrapper tagging allowed, reviewer confirms).",
+ "task": "port-profinitecohomology-l02-3",
+ "date": "2026-09-30"
+}

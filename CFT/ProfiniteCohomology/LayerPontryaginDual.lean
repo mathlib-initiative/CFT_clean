@@ -106,6 +106,10 @@ noncomputable def characterModuleToPontryaginDualHom :
     intro x
     exact map_mul qCircleHom _ _
 
+-- Transparent wrapper (`MonoidHom` literal: postcomposition of a character with
+-- `qCircleHom`, bundled with `continuous_of_discreteTopology`).
+attribute [implicit_reducible] characterModuleToPontryaginDualHom
+
 omit [Finite M] in
 theorem characterModuleToPontryaginDualHom_injective :
     Function.Injective (characterModuleToPontryaginDualHom M) := by
@@ -174,6 +178,9 @@ noncomputable def multiplicativeCtsHom {M N : Type} [AddCommGroup M]
     (g : M →+ N) : ContinuousMonoidHom (Multiplicative M) (Multiplicative N) where
   toMonoidHom := AddMonoidHom.toMultiplicative g
   continuous_toFun := continuous_of_discreteTopology
+
+-- Transparent wrapper (`ContinuousMonoidHom` literal over `AddMonoidHom.toMultiplicative`).
+attribute [implicit_reducible] multiplicativeCtsHom
 
 /-- **Naturality of the layer reconciliation hom under dualization.** For a hom
 `g : M →+ N` of finite discrete abelian groups and a character `c : CharacterModule N`,

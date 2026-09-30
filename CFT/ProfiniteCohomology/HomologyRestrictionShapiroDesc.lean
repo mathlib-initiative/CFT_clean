@@ -246,6 +246,9 @@ noncomputable def freeMapφ (i : ℕ) :
   (lmapDomain (MonoidAlgebra k G₂) k (fun x : Fin i → G₁ => φ ∘ x)) ∘ₗ
     (mapRange.linearMap (MonoidAlgebra.mapDomainLinearMap k k φ))
 
+-- Transparent wrapper (composite of two known linear maps).
+attribute [implicit_reducible] freeMapφ
+
 @[simp] lemma freeMapφ_single_single (i : ℕ) (x : Fin i → G₁) (g : G₁) (r : k) :
     freeMapφ (k := k) φ i (single x (MonoidAlgebra.single g r))
       = single (φ ∘ x) (MonoidAlgebra.single (φ g) r) := by
@@ -471,6 +474,9 @@ noncomputable def D :
           | single g r =>
             exact Df_comm_single φ ψ hψ coeff j a x g r
 
+-- Transparent wrapper (`HomologicalComplex.Hom` literal whose components are `Df`).
+attribute [implicit_reducible] D
+
 /-- **Free-level generator commutation of `freeMapφ` with the bar differential.**
 
 `freeMapφ` intertwines the two bar differentials on a generator `single x (single g r)`:
@@ -656,6 +662,9 @@ noncomputable def stepCTargetπ :
   ((Rep.resFunctor ψ).mapHomologicalComplex (ComplexShape.down ℕ)).map (stepCTargetP₂ ψ).π ≫
     (HomologicalComplex.singleMapHomologicalComplex (Rep.resFunctor ψ)
       (ComplexShape.down ℕ) 0).hom.app _
+
+-- Transparent wrapper (two-factor composite of known chain maps).
+attribute [implicit_reducible] stepCTargetπ
 
 /-- Restriction along the group hom `ψ` preserves homology (it is exact: simultaneously a
 left and a right adjoint), packaged from `Rep.shortExact_res` via `Functor.exact_tfae`. -/
@@ -1323,6 +1332,9 @@ noncomputable def barFreeMapψ (i : ℕ) :
     Rep.free k S₁ (Fin i → S₁) ⟶ Rep.res ψ (Rep.free k S₂ (Fin i → S₂)) :=
   Rep.ofHom ⟨freeMapφ (k := k) ψ i, fun s => freeMapφ_equivariance ψ i s⟩
 
+-- Transparent wrapper (`Rep.ofHom` of the known linear map `freeMapφ`).
+attribute [implicit_reducible] barFreeMapψ
+
 @[simp] lemma barFreeMapψ_hom_single (i : ℕ) (x : Fin i → S₁) (g : S₁) (r : k) :
     (barFreeMapψ ψ i).hom (single x (MonoidAlgebra.single g r))
       = single (ψ ∘ x) (MonoidAlgebra.single (ψ g) r) := by
@@ -1497,6 +1509,10 @@ noncomputable def barCoinvψ :
           | zero => simp only [Finsupp.single_zero, tmul_zero, map_zero]
           | add p q hp hq => simp only [single_add, tmul_add, map_add, hp, hq]
           | single g r => exact barCoinvψ_comm_single ψ coeff j a x g r
+
+-- Transparent wrapper (`HomologicalComplex.Hom` literal whose components are
+-- `ModuleCat.ofHom (barCoinvψUnderlying …)`).
+attribute [implicit_reducible] barCoinvψ
 
 /-- **Generator formula for `barCoinvψ`.** -/
 lemma barCoinvψ_f_mk (i : ℕ) (x : Fin i → S₁) (g : S₁) (r : k) (a : A₁) :

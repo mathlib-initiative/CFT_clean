@@ -229,6 +229,11 @@ noncomputable def midShortComplex (S₀ : ShortComplex (Rep k S)) :
       rw [NatTrans.mapHomologicalComplex_app_f, zero_app]
       rfl)
 
+-- Transparent wrapper (`ShortComplex.mk` of two known chain maps): tagged for the
+-- downstream FB δ-square in `HomologyRestrictionShapiroFBDelta` (PORT_STANDARD.md §3 rule 3,
+-- §5 — the tag belongs in the defining module even when it already exists here).
+attribute [implicit_reducible] midShortComplex
+
 /-- Degreewise evaluation of `midShortComplex` at homological degree `i` is exactly the image
 of `S₀` under the exact functor `A ↦ (A ⊗ P'ᵢ)_S`. -/
 lemma midShortComplex_map_eval (S₀ : ShortComplex (Rep k S)) (i : ℕ) :

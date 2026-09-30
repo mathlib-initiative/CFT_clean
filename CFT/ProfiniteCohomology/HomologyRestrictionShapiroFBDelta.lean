@@ -175,6 +175,9 @@ noncomputable def fbShortComplexHom [DecidableEq S] (S₀ : ShortComplex (Rep k 
   comm₁₂ := (barCompChainMap_naturality (resBarResolution S) S₀.f).symm
   comm₂₃ := (barCompChainMap_naturality (resBarResolution S) S₀.g).symm
 
+-- Transparent wrapper (`ShortComplex.Hom` literal whose three legs are `barCompChainMap`).
+attribute [implicit_reducible] fbShortComplexHom
+
 open groupHomology in
 /-- **FB δ-square (resolution-independence δ-naturality of `groupHomologyIso`).**
 

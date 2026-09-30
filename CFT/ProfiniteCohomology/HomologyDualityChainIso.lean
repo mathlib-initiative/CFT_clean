@@ -81,6 +81,10 @@ noncomputable def shiftedInhomogeneousChains : ChainComplex (ModuleCat.{u} k) �
     (fun n => groupHomology.inhomogeneousChains.d A (n + 1))
     (fun n => groupHomology.inhomogeneousChains.d_comp_d A (n + 1))
 
+-- Transparent wrapper (`ChainComplex.of` of known terms/differentials): tagged so that the
+-- degreewise `rfl`-style facts below are Mathlib-grade (PORT_STANDARD.md §3 rule 3).
+attribute [implicit_reducible] shiftedInhomogeneousChains
+
 omit [Finite G] in
 @[simp]
 theorem shiftedInhomogeneousChains_X (n : ℕ) :
@@ -519,6 +523,9 @@ noncomputable def deflShifted :
     shiftedInhomogeneousChains A ⟶ shiftedInhomogeneousChains (Rep.quotientToInvariants A U) :=
   (truncHomComplexIso A).inv ≫ deflCochain A U
     ≫ (truncHomComplexIso (Rep.quotientToInvariants A U)).hom
+
+-- Transparent wrapper (three-factor composite of known chain maps/isos).
+attribute [implicit_reducible] deflShifted
 
 omit [Finite ↥U] in
 /-- **Chain-agreement lemma** for `deflShifted` (`profinite-cohom:deflation-chain`):

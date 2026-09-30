@@ -77,6 +77,10 @@ noncomputable def charModuleFunctor : (ModuleCat ℤ)ᵒᵖ ⥤ ModuleCat ℤ wh
     ext φ a
     rfl
 
+-- Transparent wrapper (functor literal: `obj = ModuleCat.of ∘ CharacterModule`,
+-- `map = CharacterModule.dual`), tagged rather than declared at each consumer.
+attribute [implicit_reducible] charModuleFunctor
+
 /-- `charModuleFunctor` preserves zero morphisms (`dual 0 = 0`), so it can be
 applied levelwise to homological complexes via `Functor.mapHomologicalComplex`. -/
 instance : charModuleFunctor.PreservesZeroMorphisms where

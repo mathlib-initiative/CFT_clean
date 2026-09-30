@@ -4413,25 +4413,6 @@
   "task": "port-profinitecohomology-l01-7-1",
   "date": "2026-09-30"
  },
- "CFT.ProfiniteCohomology.HomologyDualityTermIso::backward.isDefEq.respectTransparency=false::truncHomTermIso_hom_apply": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.truncHomTerm"
-  ],
-  "note": "`truncHomTerm A n` is the wrapper `ModuleCat.of k (negTerm k G (n+2) ⟶ A)`; the statement `(truncHomTermIso A n).hom f = truncHomTermLEquiv A n f` only typechecks with that carrier visible (`f : negTerm k G (n+2) ⟶ A` has to be an element of `truncHomTerm A n`), so no consumer-side API lemma can avoid the unfolding. The repair is `@[implicit_reducible]` on `truncHomTerm` in `CFT/ProfiniteCohomology/Deflation.lean`: verified in this task (tag ⇒ module seam-free, `lake build` green), but reverted because Deflation.lean carries two file-level `attribute [local instance] Fintype.ofFinite` (rule 1) and touching it makes the gate check that module. Landing in task port-profinitecohomology-contcochain-api-2-1; verdict dashboard/definitions/CFT.ProfiniteCohomology.truncHomTerm.json (`deferred`).",
-  "task": "port-profinitecohomology-contcochain-api-2",
-  "date": "2026-09-30"
- },
- "CFT.ProfiniteCohomology.HomologyMackeyDeflationBase::backward.isDefEq.respectTransparency=false::deflationHomology_H0Iso_base": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.coeffNorm",
-   "CFT.ProfiniteCohomology.normToInvariants"
-  ],
-  "note": "The final `rfl` identifies `coeffNorm A U` applied to `[x]` with the norm lift `⟨normEndo A U x, …⟩`, which unfolds our wrappers `coeffNorm` (`Rep.ofHom` of a `Coinvariants.lift`) and `normToInvariants` (`LinearMap.codRestrict` of `normEndo`). The existing API lemmas `coeffNorm_hom_apply_mk` / `normToInvariants_coe` cannot be routed to from here: after `rw [deflationHomology_as_map, …]` the goal is not type-correct at `implicit` transparency (`(resFunctor (QuotientGroup.mk' U)).obj (A.quotientToCoinvariants U)` vs `A.toCoinvariants U`), so `rw [Rep.hom_comp_toLinearMap]` refuses to fire. The repair is `@[implicit_reducible]` on both definitions in `CFT/ProfiniteCohomology/Deflation.lean`: verified in this task (tags ⇒ no `ours` need left here, `lake build` green), reverted only because Deflation.lean is not rule-1 clean (two file-level `attribute [local instance] Fintype.ofFinite`). Landing in task port-profinitecohomology-contcochain-api-2-1; verdicts dashboard/definitions/CFT.ProfiniteCohomology.{coeffNorm,normToInvariants}.json (`deferred`).",
-  "task": "port-profinitecohomology-contcochain-api-2",
-  "date": "2026-09-30"
- },
  "CFT.Foundations.DualHomChainsFreeDuality::change::diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual": {
   "cause": "construction",
   "needs": [

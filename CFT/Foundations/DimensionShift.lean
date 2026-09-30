@@ -1025,6 +1025,22 @@ noncomputable def tateShiftUpStepIso (A : Rep k G) (H : Subgroup G) [Finite H]
   congr 1
   ring
 
+/-- API for `tateShiftUpStepIso` (its intended unfolding point, `rfl`): the one-step positive
+shift is the degree correction followed by the inverse of the connecting iso
+`TateCohomology.δ hSE (n - 1)`, for any witnesses of short exactness and invertibility.
+Consumers rewrite with this instead of unfolding the tactic-built definition. -/
+lemma tateShiftUpStepIso_hom_eq (A : Rep k G) (H : Subgroup G) [Finite H] (n : ℤ)
+    (hSE : ((shiftUpShortComplex A).map (Rep.resFunctor H.subtype)).ShortExact)
+    (hpf : tateCohomology (Rep.res H.subtype A) n
+      = tateCohomology (Rep.res H.subtype A) (n - 1 + 1))
+    (hiso : IsIso (TateCohomology.δ hSE (n - 1))) :
+    (tateShiftUpStepIso A H n).hom
+      = (eqToIso hpf).hom ≫
+        (show tateCohomology (Rep.res H.subtype (shiftUp A)) (n - 1)
+            ≅ tateCohomology (Rep.res H.subtype A) (n - 1 + 1) from
+          @asIso _ _ _ _ (TateCohomology.δ hSE (n - 1)) hiso).inv :=
+  rfl
+
 /-- **One-step negative Tate shift** (finite `G`): for every subgroup `H ⊆ G`,
 `Ĥⁿ(H, A) ≅ Ĥⁿ⁺¹(H, A₋₁)`. This is the connecting isomorphism of the Tate long
 exact sequence attached to `0 → A₋₁ → Ind_G(A) → A → 0`, using Tate-acyclicity
@@ -1052,6 +1068,14 @@ noncomputable def tateShiftDownStepIso (A : Rep k G) (H : Subgroup G) [Finite H]
   have hiso : IsIso (TateCohomology.δ hSE n) :=
     @isIso_of_mono_of_epi (ModuleCat k) _ _ _ _ (TateCohomology.δ hSE n) hmono hepi
   exact @asIso _ _ _ _ (TateCohomology.δ hSE n) hiso
+
+/-- API for `tateShiftDownStepIso` (its intended unfolding point, `rfl`): the one-step negative
+shift is the connecting map `TateCohomology.δ hSE n`, for any witness of short exactness.
+Consumers rewrite with this instead of unfolding the tactic-built definition. -/
+lemma tateShiftDownStepIso_hom_eq (A : Rep k G) (H : Subgroup G) [Finite H] (n : ℤ)
+    (hSE : ((shiftDownShortComplex A).map (Rep.resFunctor H.subtype)).ShortExact) :
+    (tateShiftDownStepIso A H n).hom = TateCohomology.δ hSE n :=
+  rfl
 
 /-- **Two-sided Tate dimension shift, positive direction** (finite `G`): for
 every subgroup `H ⊆ G` and all `n ∈ ℤ`, `p ∈ ℕ`,

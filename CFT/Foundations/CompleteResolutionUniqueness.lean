@@ -362,8 +362,8 @@ noncomputable def CompleteResolution.coeffShortComplex {V : Type*} [Category V]
       rfl)
 
 -- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
--- wrapper — `ShortComplex.mk` of the two known chain maps `(NatTrans.mapHomologicalComplex 𝒢.f c').app D`,
--- `(… 𝒢.g …).app D` (the third field is a proof).
+-- wrapper — `ShortComplex.mk` of the two known chain maps
+-- `(NatTrans.mapHomologicalComplex 𝒢.f c').app D`, `(… 𝒢.g …).app D` (the third field is a proof).
 attribute [implicit_reducible] CompleteResolution.coeffShortComplex
 
 /-- The morphism of coefficient short complexes induced by the fixed homotopy

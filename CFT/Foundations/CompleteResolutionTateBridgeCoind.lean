@@ -135,7 +135,8 @@ noncomputable def completeStandardHomComplexRestrictedMap {H : Subgroup G}
     ((completeStandardResolutionRestricted (k := k) H).complex.op)
 
 -- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
--- wrapper — `NatTrans.app` of `NatTrans.mapHomologicalComplex` of `linearYoneda.map f` at a named complex.
+-- wrapper — `NatTrans.app` of `NatTrans.mapHomologicalComplex` of `linearYoneda.map f` at a
+-- named complex.
 attribute [implicit_reducible] completeStandardHomComplexRestrictedMap
 
 omit [DecidableEq G] in

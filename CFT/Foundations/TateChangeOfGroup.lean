@@ -1838,9 +1838,9 @@ theorem tateConj_tateShiftUpStep_naturality [Finite ↥H] [H.Normal] (σ : G) (n
   have hpf : tateCohomology (Rep.res H.subtype A) n
       = tateCohomology (Rep.res H.subtype A) (n - 1 + 1) := by
     rw [show n - 1 + 1 = n from by omega]
-  -- Present `tateShiftUpStepIso` as `eqToHom ≫ d.inv` (definitional).
+  -- Present `tateShiftUpStepIso` as `eqToHom ≫ d.inv` (its API lemma).
   have hstep : (tateShiftUpStepIso A H n).hom
-      = (eqToIso hpf).hom ≫ d.inv := rfl
+      = (eqToIso hpf).hom ≫ d.inv := tateShiftUpStepIso_hom_eq A H n hSE hpf hdiso
   have hcomm := tateConj_eqToHom_naturality H σ (show (A : Rep.{u} k G) = A from rfl)
     (show n = n - 1 + 1 from by omega) hpf
   rw [hstep, ← Category.assoc, hcomm, Category.assoc, key2, Category.assoc]
@@ -1892,8 +1892,7 @@ theorem tateConj_tateShiftDownStep_naturality [Finite ↥H] [H.Normal] (σ : G) 
       = (tateConj A H σ n).hom ≫ TateCohomology.δ hSE n := by
     simp only [tateConj_hom_eq_homologyMap]
     exact hδ
-  have hstep : (tateShiftDownStepIso A H n).hom = TateCohomology.δ hSE n := rfl
-  rw [hstep]
+  rw [tateShiftDownStepIso_hom_eq A H n hSE]
   exact key.symm
 
 /-- **δ-naturality of `tateConj` under the iterated negative Tate dimension

@@ -107,3 +107,34 @@ notes: |
   5. A 235-module run with the corrected tool was attempted first; its driver was OOM-killed after 234
      modules and the JSON was lost.  Aggregate it printed under the corrected classifier: FAIL 1183,
      hidden 943, declared 240.  Batch the re-run (`--jobs 2-3`, one `--out` per ~5 modules).
+
+  2026-10-01 (session 8, merge-race revision).  No Lean, no verdict and no dashboard-content change.
+  `port/cft` had advanced to 9b80a6a81; `git merge port/cft` conflicted in four files:
+    * `scripts/port_gate_check.py` — **both branches had independently implemented the same rule**
+      ("a seam whose declaration is unchanged since the merge base is inherited debt"), this branch
+      via `decl_block` reusing seamcheck's `attached_block`, `port/cft` (commit 9b80a6a81, task
+      `port-profinitecohomology-contcochain-api-2`) via its own `decl_block`/`inherited_theorem`.
+      Resolved by keeping **port/cft's** implementation alone — one parser, not two — and dropping
+      this branch's duplicate.  Behaviour is equivalent for this task: `port/cft` applies
+      `inherited_theorem` on the hidden branch *and* on the declared-but-unannotated branch, which is
+      exactly the "checked before declared/annotated" property note 4 above needed.  `port/cft`'s
+      rule-1 change (a pre-existing file is judged on the file-level lines the PR *adds*) is kept
+      untouched; it is what unblocks the Deflation.lean tags of the sibling task.
+    * `dashboard/tools/seamcheck.py` — `port/cft` contained only the `re.M` half of the marker fix;
+      this branch's version is a strict superset (marker found anywhere in the attached block,
+      body ends at the next declaration's block, `erw`/`change` no longer imply `declared`,
+      `weak_markers`/`fail_weak_only`).  Kept this branch's code with both comments merged.
+      `python3 dashboard/tools/test_seamcheck_markers.py` → OK, 6 cases.
+    * `PORT_STANDARD.md` — §1 cross-cut paragraph merged (both sides said the same thing about
+      `erw`/`change`); rule 2's now-duplicated "unchanged since the merge base" sentence de-duplicated
+      in favour of `port/cft`'s wording; the §6 decisions-log entry repointed at
+      `port_gate_check.inherited_theorem`.
+    * `tasks/port-profinitecohomology-contcochain-api-2.yaml` — `notes:` appended on both sides;
+      kept BOTH blocks (port/cft's sessions first, this branch's 2026-10-01 block second).
+  Re-verified after the merge: full `lake build` green (3552 jobs, 5 licensed sorries, no errors);
+  `bash scripts/port-gate.sh` → GATE PASS (0 changed Lean files vs 9b80a6a81 — this contribution is
+  now tooling + docs + task notes only, its Lean work having landed in earlier sessions); combined
+  tooling smoke-tested end to end on `CFT.ProfiniteCohomology.NegativeStandardComplex`
+  (seamcheck with the new classifier: 10 checked / 6 fail / 2 weak-only / hidden_needs_ours 1, then
+  `PORT_GATE_BASE=9b80a6a81 port_gate_check.py seams` → rules 2-4 OK, the seam correctly exempted as
+  inherited because its declaration is byte-identical to the base).

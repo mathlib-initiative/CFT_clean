@@ -43,11 +43,6 @@ No placeholder is committed for the transgression map itself: a weak stand-in fo
 definition is deferred to `foundations-15-1` rather than stubbed here.
 -/
 
--- Route P (gate p15-finite-refactor-1-2-gate): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary
--- (Fintype.ofFinite; proof-irrelevance defeq).
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory
 
 namespace CFT.Foundations
@@ -159,6 +154,7 @@ from `res A H 1` by `res_mem_invariants`. This is the middle map `res` of the
 five-term inflation–restriction sequence, now landing in its true target, the
 `G/H`-invariants domain. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def resToInvariants (A : Rep k G) (H : Subgroup G) [H.Normal] :
     groupCohomology A 1 →ₗ[k] (conjQuotientRepresentation A H 1).invariants where
   toFun x := ⟨(res A H 1).hom x, res_mem_invariants A H x⟩
@@ -213,6 +209,7 @@ theorem secTau_mem (σ : G) : (s (mk' H σ))⁻¹ * σ ∈ H := by
 include hs in
 /-- The `H`-valued "section remainder" `τ = s_γ⁻¹ σ` of `σ`, where `γ = σ H`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def secTau (σ : G) : H := ⟨(s (mk' H σ))⁻¹ * σ, secTau_mem s hs σ⟩
 
 @[simp] theorem secTau_coe (σ : G) : (secTau s hs σ : G) = (s (mk' H σ))⁻¹ * σ := rfl
@@ -223,6 +220,7 @@ theorem sec_mul_secTau (σ : G) : s (mk' H σ) * (secTau s hs σ : G) = σ := by
 
 /-- The conjugate `s_γ⁻¹ τ s_γ ∈ H` (uses normality of `H`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def conjH (σ : G) (τ : H) : H :=
   ⟨(s (mk' H σ))⁻¹ * (τ : G) * s (mk' H σ), hHN.conj_mem' (τ : G) τ.2 _⟩
 
@@ -240,6 +238,7 @@ conjugation cocycle `τ ↦ σ · x(σ⁻¹ τ σ)`. -/
 `σ`-parametrised analogue of `conjH` with an arbitrary group element `σ` in place
 of the section value `s_{σH}`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) / foundations:conj (Prop. 1.18)
+@[implicit_reducible]
 noncomputable def conjElem (σ : G) (τ : H) : H :=
   ⟨σ⁻¹ * (τ : G) * σ, hHN.conj_mem' (τ : G) τ.2 σ⟩
 
@@ -262,6 +261,7 @@ variable (x : cocycles₁ (Rep.res H.subtype A)) (y₀ : G ⧸ H → A.V)
 /-- The underlying function of the conjugation cocycle `σ_* x`,
 `τ ↦ σ · x(σ⁻¹ τ σ)`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — conjugation cocycle σ_*x
+@[implicit_reducible]
 noncomputable def conjCocycleFun (σ : G) (x : cocycles₁ (Rep.res H.subtype A)) :
     H → A.V :=
   fun τ => A.ρ σ (x (conjElem σ τ))
@@ -290,6 +290,7 @@ theorem conjCocycleFun_mem (σ : G) (x : cocycles₁ (Rep.res H.subtype A)) :
 
 /-- The conjugation cocycle `σ_* x : Z¹(H, A)`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def conjCocycle (σ : G) (x : cocycles₁ (Rep.res H.subtype A)) :
     cocycles₁ (Rep.res H.subtype A) :=
   ⟨conjCocycleFun σ x, conjCocycleFun_mem σ x⟩
@@ -352,6 +353,7 @@ include hs in
 /-- The extended cochain `y : G → A`,
 `y(σ) = y₀(σ H) + s_{σ H} · x(s_{σ H}⁻¹ σ)`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — extended cochain y
+@[implicit_reducible]
 noncomputable def extendedCochain : G → A.V :=
   fun σ => y₀ (mk' H σ) + A.ρ (s (mk' H σ)) (x (secTau s hs σ))
 
@@ -403,6 +405,7 @@ theorem extendedCochain_mul_mem (σ : G) (τ : H) :
 
 /-- The defining relation of the datum `y₀` (blueprint):
 `s_γ · x(s_γ⁻¹ τ s_γ) − x τ = τ · y₀ γ − y₀ γ` for all `τ ∈ H`. -/
+@[implicit_reducible]
 def DefiningRelation : Prop :=
   ∀ (σ : G) (τ : H),
     A.ρ (s (mk' H σ)) (x (conjH s σ τ)) - x τ = A.ρ (τ : G) (y₀ (mk' H σ)) - y₀ (mk' H σ)
@@ -453,6 +456,7 @@ Well-definedness (section/representative independence) is step 3
 `(∂y)(σ₁,σ₂) = σ₁·y(σ₂) − y(σ₁σ₂) + y(σ₁)`. This is Mathlib's `d₁₂` applied to
 `y`, hence automatically a 2-cocycle of `A`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — ∂y
+@[implicit_reducible]
 noncomputable def partialCoboundary : G × G → A.V :=
   (d₁₂ A).hom (extendedCochain s hs x y₀)
 
@@ -570,6 +574,7 @@ include hs in
 built from the section: `c(γ₁,γ₂) = ∂y(s γ₁, s γ₂)`, `H`-invariance packaging it
 into `A.quotientToInvariants H`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the G/H-2-cocycle c
+@[implicit_reducible]
 noncomputable def quotientCocycle (hrel : DefiningRelation s x y₀) :
     (G ⧸ H) × (G ⧸ H) → (A.quotientToInvariants H).V :=
   fun p => ⟨partialCoboundary s hs x y₀ (s p.1, s p.2),
@@ -627,6 +632,7 @@ include hs in
 `G/H`-2-cocycle `c` into its cohomology class. Well-definedness (independence of
 the section `s` and of the datum) is step 3 (`foundations-15-1-3`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — raw transgression [x] ↦ [c]
+@[implicit_reducible]
 noncomputable def rawTransgression (hrel : DefiningRelation s x y₀) :
     H2 (A.quotientToInvariants H) :=
   H2π (A.quotientToInvariants H)
@@ -1086,6 +1092,26 @@ noncomputable def transgression (A : Rep k G) (H : Subgroup G) [H.Normal] :
           rawTransgression_smul s hs hξ.choose hξ.choose_spec.choose r
             hξ.choose_spec.choose_spec.2.2 hrelS
 
+/-- **The intended unfolding point of `transgression`** (`rfl`-API lemma): on a
+`G/H`-invariant class `ξ`, `tg ξ` is the raw transgression of the datum that
+`exists_transgression_datum` chooses for the fixed normalised section
+`transgressionSection H`.
+
+`transgression` is deliberately *not* `@[implicit_reducible]`: its value is an
+`Exists.choose`, so unfolding it in unification would expose the arbitrary
+chosen datum that `rawTransgression_datum_indep` / `rawTransgression_repr_indep`
+exist to hide. Consumers that need the datum rewrite with this lemma instead. -/
+theorem transgression_apply (A : Rep k G) (H : Subgroup G) [H.Normal]
+    (ξ : (conjQuotientRepresentation A H 1).invariants) :
+    transgression A H ξ =
+      rawTransgression (transgressionSection H) (transgressionSection_spec H)
+        (exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
+          (transgressionSection_one H) ξ).choose
+        (exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
+          (transgressionSection_one H) ξ).choose_spec.choose
+        (exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
+          (transgressionSection_one H) ξ).choose_spec.choose_spec.2.2 := rfl
+
 end Transgression
 
 /-! ## Exactness at `H²(G/H, Aᴴ)`: `im(tg) = ker(inf₂)`
@@ -1117,6 +1143,7 @@ around the middle term of the five-term inflation–restriction sequence. The
 first map is `CFT.Foundations.transgression` (as a `ModuleCat` morphism), the
 second is the degree-2 inflation `CFT.Foundations.inf A H 2`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the tg/inf₂ short complex
+@[implicit_reducible]
 noncomputable def tgInfComplex : ShortComplex (ModuleCat k) :=
   ShortComplex.mk
     (ModuleCat.ofHom (transgression A H) :
@@ -1285,10 +1312,14 @@ theorem exists_transgression_preimage
   set ξ : (conjQuotientRepresentation A H 1).invariants :=
     ⟨H1π (Rep.res H.subtype A) x₀, hinv⟩ with hξdef
   change transgression A H ξ = ξ'
-  set hd := exists_transgression_datum s hs hs1 ξ with hddef
-  change rawTransgression s hs hd.choose hd.choose_spec.choose
-    hd.choose_spec.choose_spec.2.2 = ξ'
-  rw [rawTransgression_repr_indep s hs hd.choose hd.choose_spec.choose s hs x₀ y₀
+  -- Pass to the explicit raw-transgression class through the `rfl`-API lemma
+  -- `transgression_apply` (the intended unfolding point of `transgression`),
+  -- rather than unfolding the definition here.
+  rw [transgression_apply]
+  set hd := exists_transgression_datum (transgressionSection H) (transgressionSection_spec H)
+    (transgressionSection_one H) ξ with hddef
+  rw [rawTransgression_repr_indep (transgressionSection H) (transgressionSection_spec H)
+    hd.choose hd.choose_spec.choose s hs x₀ y₀
     hd.choose_spec.choose_spec.1 hd.choose_spec.choose_spec.2.2 hrel]
   -- The raw transgression of `(x₀, y₀)` is `[c] = ξ'`.
   rw [← hc, rawTransgression]
@@ -1485,6 +1516,7 @@ the defining dimension-shift SES `0 → A → Ind_G A → A₁ → 0`
 ```
 -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); foundations:dim-shift
+@[implicit_reducible]
 noncomputable def shiftUpInvariantsShortComplex : ShortComplex (Rep k (G ⧸ H)) :=
   (shiftUpShortComplex A).map (Rep.quotientToInvariantsFunctor k H)
 
@@ -1497,6 +1529,7 @@ This is `groupCohomology.H0Iso` applied termwise, whose naturality square is
 long-exact-sequence data of the `H`-restricted SES onto the `G/H`-invariants
 short complex. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); foundations:dim-shift
+@[implicit_reducible]
 noncomputable def resH0NatIso :
     (Rep.resFunctor H.subtype ⋙ groupCohomology.functor k H 0) ≅
       (Rep.quotientToInvariantsFunctor k H ⋙
@@ -1830,14 +1863,15 @@ theorem transgression_resToInvariants (x : groupCohomology A 1) :
     transgression A H (resToInvariants A H x) = 0 := by
   -- a genuine `G`-cocycle `X` representing `x`
   obtain ⟨X, hX⟩ := (ModuleCat.epi_iff_surjective (H1π A)).1 inferInstance x
+  -- Reduce to the explicit raw-transgression class through the `rfl`-API lemma
+  -- `transgression_apply` (the intended unfolding point of `transgression`),
+  -- rather than unfolding the definition here.
+  rw [transgression_apply]
   set s := transgressionSection H with hsdef
   set hs := transgressionSection_spec H with hsspec
   set hs1 := transgressionSection_one H with hs1def
   set ξ := resToInvariants A H x with hξdef
   set hdatum := exists_transgression_datum s hs hs1 ξ with hddef
-  -- Reduce the `let`-bound `toFun` to the explicit raw-transgression class.
-  change rawTransgression s hs hdatum.choose hdatum.choose_spec.choose
-      hdatum.choose_spec.choose_spec.2.2 = 0
   -- The restricted cocycle `xH := X|_H`.
   have hxHmem : (fun τ : H => (X : G → A.V) (τ : G))
       ∈ cocycles₁ (Rep.res H.subtype A) := by
@@ -1931,12 +1965,19 @@ of blueprint.tex `\label{foundations:inf-res}` (Prop. 1.29). -/
 theorem resTgComplex_exact : (resTgComplex A H).Exact := by
   rw [ShortComplex.moduleCat_exact_iff]
   intro ξ hg
+  -- `g ξ = 0` is exactly the vanishing of the raw transgression class: the
+  -- `ShortComplex.mk` projection is `change`d away, and the transgression map is
+  -- rewritten through its `rfl`-API lemma `transgression_apply` (the intended
+  -- unfolding point of `transgression`), not unfolded here.
+  change transgression A H ξ = 0 at hg
+  rw [transgression_apply A H ξ] at hg
   -- Fixed normalised section and the chosen transgression datum of `ξ`.
   set s := transgressionSection H with hsdef
   set hs := transgressionSection_spec H with hsspec
   set hs1 := transgressionSection_one H with hs1def
   set hdatum := exists_transgression_datum s hs hs1 ξ with hddef
-  -- `g ξ = 0` is exactly the vanishing of the raw transgression class.
+  -- Fold the section data of `hg` back into those local abbreviations (a
+  -- `zetaDelta` step on let-bound locals: no constant is unfolded here).
   change rawTransgression s hs hdatum.choose hdatum.choose_spec.choose
       hdatum.choose_spec.choose_spec.2.2 = 0 at hg
   -- So the `G/H`-2-cocycle `c` is a coboundary `∂z`, `z : G/H → Aᴴ`.
@@ -2110,6 +2151,7 @@ analog of `CFT.Foundations.resToInvariants`, obtained from `res A H n` by
 five-term inflation–restriction sequence, landing in its true target, the
 `G/H`-invariants domain `(conjQuotientRepresentation A H n).invariants`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def resToInvariantsHigher (n : ℕ) :
     groupCohomology A n →ₗ[k] (conjQuotientRepresentation A H n).invariants where
   toFun x := ⟨(res A H n).hom x, res_mem_invariantsHigher A H n x⟩
@@ -2564,6 +2606,9 @@ theorem shiftUp_hvanish_of (n : ℕ)
     (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
       i (i + 1) rfl) hiso)
 
+-- Declared seam (dashboard/annotations.json, cause `construction`): the res/δ square's
+-- `change` step needs `CFT.Foundations.shiftUpShortComplex` to unfold.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Restriction/δ dimension-shift square, `ShortComplex`-morphism form.** The
 corestricted restriction commutes with the connecting isos: the `G`-level
 dimension-shift `groupCohomology.δ` (degree `m+1 → m+2`) followed by `resToInvariantsHigher`
@@ -2586,6 +2631,9 @@ theorem resToInvariantsHigher_dimShift_square (m : ℕ) :
   rw [← conjInvariantsDimShiftEquiv_resToInvariantsHigher A H (m + 1) (by omega) y,
     LinearEquiv.symm_apply_apply]
 
+-- Declared seam (dashboard/annotations.json, cause `construction`): the tg/δ square's
+-- `change` steps need `CFT.Foundations.shiftUpShortComplex` to unfold.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Transgression dimension-shift square, `ShortComplex`-morphism form.** The
 degree-`(m+2)` transgression for `A` factors, through the connecting isos, as the
 degree-`(m+1)` transgression for `shiftUp A`: precomposing with
@@ -2924,6 +2972,7 @@ Its `f` is the invariants of `A → I` (`(shiftUpInvariantsShortComplex A H).f`)
 its `g` is the image factorisation `Iᴴ ↠ B` (`factorThruImage` of
 `(shiftUpInvariantsShortComplex A H).g`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (a) of the non-vanishing shift
+@[implicit_reducible]
 noncomputable def invSESa (A : Rep k G) (H : Subgroup G) [H.Normal] :
     ShortComplex (Rep k (G ⧸ H)) where
   X₁ := (shiftUpInvariantsShortComplex A H).X₁
@@ -3064,6 +3113,9 @@ lemma inf_invSESa_δ (A : Rep k G) (H : Subgroup G) [H.Normal] (n : ℕ) :
         (quotientToInvariants_lift_naturality H (shiftUpShortComplex A).g))
     n (n + 1) rfl).symm
 
+-- Declared seam (dashboard/annotations.json, cause `construction`): this proof needs
+-- `CFT.Foundations.conjEndo` to unfold.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` `G/H`-equivariance of the `H⁰(H, -) ≅ (-)ᴴ` identification.**
 
 For `X : Rep k G`, the natural isomorphism `resH0NatIso` identifies
@@ -3221,6 +3273,7 @@ morphism `invConnecting A H`. The complex condition `f ≫ g = 0` holds because
 4-term sequence (the LES of the `H`-restricted defining SES is exact at
 `H⁰(H,A₁)`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — SES (b) of the non-vanishing shift
+@[implicit_reducible]
 noncomputable def invSESb (A : Rep k G) (H : Subgroup G) [H.Normal] :
     ShortComplex (Rep k (G ⧸ H)) where
   X₁ := invSESaB A H
@@ -3729,6 +3782,7 @@ and its codomain is `shiftUpFunctor ⋙ groupCohomology.functor k G (m+1)`, i.e.
 `inf (shiftUp A) H (m + 1)` — the factor `Q` of the kernel-of-composite reduction
 (`kerInfShift*`).  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — natural-in-A Q = inf (shiftUp A) H (m+1)
+@[implicit_reducible]
 noncomputable def infShiftUpNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     shiftUpFunctor ⋙ Rep.quotientToInvariantsFunctor (k := k) H
         ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)
@@ -3750,6 +3804,7 @@ the compatibility square `key` of `finite_ker_inflation_shift_step` (:3481); it 
 exposed here so that its kernel — a subobject of `Hᵐ(G/H, H¹(H, A))` — is
 available to the kernel-of-composite reduction.  No finiteness hypothesis. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — Pcat factor of the dim-shift reduction
+@[implicit_reducible]
 noncomputable def kerInfShiftPcat (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     (groupCohomology.mapShortComplex₁ (invSESb_shortExact A H) (i := m) (j := m + 1) rfl).X₂ ⟶
       (groupCohomology.mapShortComplex₁ (invSESb_shortExact A H) (i := m) (j := m + 1) rfl).X₃ :=
@@ -3813,6 +3868,7 @@ shift-up short exact sequences `shiftUpShortComplexHom f` (whose `τ₁ = f` and
 `τ₃ = shiftUpMap f = shiftUpFunctor.map f`).  For `n ≥ 1` each component is an iso
 (`shiftUp_δ_G_iso`), so this is a natural iso in the relevant degrees. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); foundations:les (Thm. 1.7) — natural-in-A δ_G
+@[implicit_reducible]
 noncomputable def shiftUpδGNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     shiftUpFunctor ⋙ groupCohomology.functor k G (m + 1)
       ⟶ groupCohomology.functor k G (m + 2) where
@@ -3838,6 +3894,7 @@ the pre/post isos `invSESa_δ` (via `kernelIsIsoComp`) and `δ_G` (via
 compatibility square `kerInfShift_key`.  Unconditional in `A` — `[Finite G]` is
 kept out; it is the domain `(kerInflationFunctor H (m+2)).obj A` on the left. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — kernel iso of the dim-shift reduction
+@[implicit_reducible]
 noncomputable def kerInflationShiftIso (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     kernel (inf A H (m + 1 + 1)) ≅
       kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) := by
@@ -3877,6 +3934,7 @@ No `[Finite G]`: the reduction is unconditional.
 `Pcat` is killed by the composite `Pcat ≫ Q`.  This is `map' 0 1` of Mathlib's
 `kernelCokernelCompSequence`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — mono ker Pcat → ker (Pcat ≫ Q)
+@[implicit_reducible]
 noncomputable def kerInfShiftKerCompMono (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     kernel (kerInfShiftPcat A H m) ⟶
       kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) :=
@@ -3897,6 +3955,7 @@ by `Pcat ≫ Q` to an element killed by `Q`.  Its codomain is definitionally
 `kernel Q = (kerInflationFunctor H (m+1)).obj (shiftUp A)`.  This is `map' 1 2` of
 Mathlib's `kernelCokernelCompSequence`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — induced map ker (Pcat ≫ Q) → ker Q
+@[implicit_reducible]
 noncomputable def kerInfShiftKerCompπ (A : Rep k G) (H : Subgroup G) [H.Normal] (m : ℕ) :
     kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) ⟶
       kernel (inf (shiftUp A) H (m + 1)) :=
@@ -3975,6 +4034,7 @@ Naturality is the naturality of the LES connecting map `groupCohomology.δ`
 (functoriality of `shiftUp`/`indMap`). This packages the per-`A` short complex as
 an honest functor `Rep k G ⥤ ShortComplex (Rep k G)`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); foundations:dim-shift (Prop.)
+@[implicit_reducible]
 noncomputable def shiftUpShortComplexFunctor : Rep k G ⥤ ShortComplex (Rep k G) where
   obj A := shiftUpShortComplex A
   map f := shiftUpShortComplexHom f
@@ -3994,6 +4054,7 @@ noncomputable def shiftUpShortComplexFunctor : Rep k G ⥤ ShortComplex (Rep k G
 `shiftUpShortComplexFunctor` with `Q.mapShortComplex` for
 `Q = Rep.quotientToInvariantsFunctor k H`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def shiftUpInvariantsSCFunctor (H : Subgroup G) [H.Normal] :
     Rep k G ⥤ ShortComplex (Rep k (G ⧸ H)) :=
   shiftUpShortComplexFunctor ⋙ (Rep.quotientToInvariantsFunctor (k := k) H).mapShortComplex
@@ -4044,6 +4105,7 @@ The functor laws on `X₁`, `X₂` are those of `shiftUpInvariantsSCFunctor`; on
 intermediate `X₃ = B` they are `image.map_id` / `image.map_comp` (functoriality
 of the image). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def invSESaFunctor (H : Subgroup G) [H.Normal] :
     Rep k G ⥤ ShortComplex (Rep k (G ⧸ H)) where
   obj A := invSESa A H
@@ -4082,6 +4144,7 @@ noncomputable def invSESaFunctor (H : Subgroup G) [H.Normal] :
 the per-`A` domain of `invSESa_δ A H n`, as the functor
 `invSESaFunctor ⋙ π₃ ⋙ Hⁿ(G/H, -)`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def invSESaδSourceFunctor (H : Subgroup G) [H.Normal] (n : ℕ) :
     Rep k G ⥤ ModuleCat k :=
   invSESaFunctor H ⋙ ShortComplex.π₃ ⋙ groupCohomology.functor k (G ⧸ H) n
@@ -4101,6 +4164,7 @@ of functors `Rep k G ⥤ ModuleCat k` whose component at `A` is (definitionally)
 `invSESa_δ A H n`. Naturality is `groupCohomology.δ_naturality` applied to the functorial
 `(a)`-SES morphism `invSESaHom`. No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — connecting map of SES (a), natural in A
+@[implicit_reducible]
 noncomputable def invSESaδNatTrans (H : Subgroup G) [H.Normal] (n : ℕ) :
     invSESaδSourceFunctor (k := k) H n ⟶ invSESaδTargetFunctor (k := k) H n where
   app A := invSESa_δ A H n
@@ -4173,6 +4237,7 @@ and `… .X₃`.
 invSESaB A H`, `Rep k G ⥤ Rep k (G ⧸ H)`.  Definitionally `invSESaFunctor H ⋙ π₃`
 (the `X₃ = B = image g` of the functorial `(a)`-SES). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def invSESbX₁Functor (H : Subgroup G) [H.Normal] :
     Rep k G ⥤ Rep k (G ⧸ H) :=
   invSESaFunctor (k := k) H ⋙ ShortComplex.π₃
@@ -4184,6 +4249,7 @@ noncomputable def invSESbX₁Functor (H : Subgroup G) [H.Normal] :
 (shiftUpInvariantsShortComplex A H).X₃`, `Rep k G ⥤ Rep k (G ⧸ H)`.  Definitionally
 `shiftUpInvariantsSCFunctor H ⋙ π₃`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def invSESbX₂Functor (H : Subgroup G) [H.Normal] :
     Rep k G ⥤ Rep k (G ⧸ H) :=
   shiftUpInvariantsSCFunctor (k := k) H ⋙ ShortComplex.π₃
@@ -4200,6 +4266,7 @@ functoriality of the image inclusion `image.map_ι` for the `g`-square `invSESaA
 short exact sequences `invSESb A H ⟶ invSESb A' H`; it is exactly the piece needed to
 push `kerInfShiftPcat` through `groupCohomology.functor`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — the inclusion B ↪ A₁ᴴ natural in A
+@[implicit_reducible]
 noncomputable def invSESbFNatTrans (H : Subgroup G) [H.Normal] :
     invSESbX₁Functor (k := k) H ⟶ invSESbX₂Functor (k := k) H where
   app A := (invSESb A H).f
@@ -4228,6 +4295,7 @@ of the functorial SES `(b)`) against Mathlib's degree-`(m+1)` `G/H`-cohomology f
 `groupCohomology.functor`-image of the `comm₁₂` square of the SES-`(b)` morphism.  No
 `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — kerInfShiftPcat natural in A
+@[implicit_reducible]
 noncomputable def kerInfShiftPcatNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     invSESbX₁Functor (k := k) H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)
       ⟶ invSESbX₂Functor (k := k) H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1) :=
@@ -4297,6 +4365,7 @@ squares that assemble the target NatIso in the parent task.
 NatTrans `invSESaδNatTrans` and Mathlib's inflation NatTrans
 `groupCohomology.infNatTrans` in degree `m+2`.  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — LHS of the compatibility square, natural in A
+@[implicit_reducible]
 noncomputable def kerInfShiftKeyLHSNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     invSESaδSourceFunctor (k := k) H (m + 1) ⟶ groupCohomology.functor k G (m + 2) :=
   invSESaδNatTrans H (m + 1) ≫ groupCohomology.infNatTrans (k := k) H (m + 2)
@@ -4312,6 +4381,7 @@ transformation with the *same* source/target functors as
 `kerInfShiftPcatNatTrans` (component 1), `infShiftUpNatTrans` (component 2) and
 `shiftUpδGNatTrans` (component 3).  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RHS of the compatibility square, natural in A
+@[implicit_reducible]
 noncomputable def kerInfShiftKeyRHSNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     invSESaδSourceFunctor (k := k) H (m + 1) ⟶ groupCohomology.functor k G (m + 2) :=
   kerInfShiftPcatNatTrans (k := k) H m ≫ infShiftUpNatTrans H m ≫ shiftUpδGNatTrans H m

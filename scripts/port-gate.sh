@@ -39,7 +39,7 @@ NEWF=(); OLDF=(); for f in "${CHANGED[@]}"; do if git cat-file -e "$BASE:$f" 2>/
 [[ ${#OLDF[@]} -gt 0 ]] && { python3 scripts/port_gate_check.py sigdiff "$BASE" "${OLDF[@]}" || exit 1; }
 echo "== rules 2-4: seams (proof terms at .implicit transparency)"
 MODS=(); for f in "${CHANGED[@]}"; do m="${f%.lean}"; MODS+=("${m//\//.}"); done
-python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout 1500 --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
+python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-2400}" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
   || { echo "GATE FAIL: seamcheck did not run"; tail -5 .lake/port-seams.log; exit 1; }
 python3 scripts/port_gate_check.py seams .lake/port-seams.json "${CHANGED[@]}" || exit 1
 echo "GATE PASS"

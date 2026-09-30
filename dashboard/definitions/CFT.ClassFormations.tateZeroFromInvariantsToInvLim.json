@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroFromInvariantsToInvLim",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `_surjective` and `_ker` to the existing rfl lemma `tateZeroFromInvariantsToInvLim_coe`",
+   "outcome": "works: no theorem of the module needs the definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules> -> tateZeroFromInvariantsToInvLim_ker needs ['LinearMap.toAddMonoidHom','Submodule.subtype']"
+  }
+ ],
+ "reason": "an `AddMonoidHom` structure into a subtype; its `_coe` lemma is the API",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

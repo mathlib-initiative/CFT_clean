@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.invariantsOfInvariantsEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `normSubmodule_map_eq` and the `hcoef` step of `profiniteLayerTateZeroIso_naturality` (LayerTateZeroIso.lean) to the existing @[simp] rfl lemma `invariantsOfInvariantsEquiv_apply_coe` via `rw [LinearEquiv.coe_coe, invariantsOfInvariantsEquiv_apply_coe]`",
+   "outcome": "works: `normSubmodule_map_eq` is Mathlib-convention only (LinearMap.range/codRestrict/Submodule.map); the naturality theorem no longer names the definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules> -> normSubmodule_map_eq needs ['LinearMap.range','Submodule.subtype','LinearMap.codRestrict',…], needs_ours []"
+  }
+ ],
+ "reason": "a structure-built LinearEquiv (not a wrapper) whose API lemma already exists; consumers use it",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

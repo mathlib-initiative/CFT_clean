@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.hbarQuotEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`hbarQuotEquiv_mk`: `rw [hbarQuotEquiv, MulEquiv.trans_apply, hsymm, QuotientGroup.quotientKerEquivOfSurjective, QuotientGroup.quotientKerEquivOfRightInverse_apply, QuotientGroup.kerLift_mk]` (equation lemmas + Mathlib's simps lemma) instead of `simp only [hbarQuotEquiv, …]; exact kerLift_mk …` (a dsimp-unfold)",
+   "outcome": "works: the definition left the needs set; residual Mathlib-only (Function.Injective, Function.HasRightInverse)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules> -> hbarQuotEquiv_mk needs_ours []"
+  }
+ ],
+ "reason": "a `MulEquiv.trans` composite; its one consumer is its own `_mk` API lemma, now proved by rewriting",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

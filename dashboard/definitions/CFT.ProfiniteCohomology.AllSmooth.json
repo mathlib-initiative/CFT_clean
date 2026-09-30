@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.AllSmooth",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `def AllSmooth` (CFT/ProfiniteCohomology/ContinuousInvariantsEv1.lean)",
+   "outcome": "seam removed: `allSmooth_Iobj` (which applies `hN a` to a stabiliser set) no longer lists any CFT definition in `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInvariantsEv1 — before: allSmooth_Iobj needs ['Set.prod','Set.inter','Set.Subset','CFT.ProfiniteCohomology.AllSmooth','Set.singleton','Set.range']; after (and after extracting exists_isOpen_one_mem_forall_mul_eq): ['Set.inter','Set.Subset','Set.range'] (Mathlib convention only). Module build green."
+  }
+ ],
+ "reason": "Transparent predicate: `∀ x : N.V, IsOpen {g | N.ρ g x = x}` — the TopRep analogue of `IsDiscrete` (already `@[implicit_reducible]` in FiniteLayers); consumers apply `hN x` directly.",
+ "task": "port-profinitecohomology-l04-1-1",
+ "date": "2026-10-02"
+}

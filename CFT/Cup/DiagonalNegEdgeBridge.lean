@@ -275,11 +275,8 @@ of the back differential (`negSucc (n+1)+1 = negSucc n`) via an `eqToHom` on
 `φneg_comp_oneTensorD_termIso_inv_single`.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, back co-face sum). -/
--- Proof length (PORT_STANDARD rule 7, ~61 lines): degree-frame transport onto
--- `φneg_comp_oneTensorD_termIso_inv_single`; shared cast helpers extracted.
--- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
--- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
--- Not circular.
+-- Element-level transport (task port-cup-l08-1-1-1), as for `lhs_reindexDiag_negEdge_single`;
+-- the left factor's frame is transported straight to the statement's `Int.negSucc 0` degree.
 theorem rhsTerm2_reindexDiag_negEdge_single (n : ℕ)
     (c : Fin (termEntries (-1 + Int.negSucc (n + 1) + 1)) → H) :
     (tensorIso (termIso k H (-1)) (termIso k H (Int.negSucc (n + 1)))
@@ -315,39 +312,17 @@ theorem rhsTerm2_reindexDiag_negEdge_single (n : ℕ)
                           termEntries_negSucc]; omega))).2)
                     ((1 : k) * (-1 : k) ^ (pos : ℕ))))) := by
   rw [map_zsmul]
-  refine congrArg (fun w => (Int.negOnePow (-1 : ℤ) : ℤ) •
-    (tensorIso (termIso k H (-1)) (termIso k H (Int.negSucc (n + 1)))
-        ≪≫ ofMulActionTensorIso (k := k) (H := H)
-            (Fin (termEntries (-1 : ℤ)) → H)
-            (Fin (termEntries (Int.negSucc (n + 1))) → H)).hom.hom w) ?_
-  -- Reduce the `reindexDiag`/`eqToHom` transport to the bare composite
-  -- `φneg_comp_oneTensorD_termIso_inv_single`.
-  have eqfree : ∀ {a b : ℕ} (h : a = b) (cc : Fin a → H) (rr : k),
-      (eqToHom (show Rep.ofMulAction k H (Fin a → H)
-            = Rep.ofMulAction k H (Fin b → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
-        = MonoidAlgebra.single (fun i => cc (finCongr h.symm i)) rr := by
-    intro a b h cc rr; subst h; simp
-  -- Bridge the domain `termIso`/degree cast and the back differential degree cast.
-  rw [termIso_eqToIso k (-1 + Int.negSucc (n + 1) + 1) (-(↑(0 + n + 2) : ℤ)) (by
-    rw [show (-1 + Int.negSucc (n + 1) + 1 : ℤ) = Int.negSucc (n + 1) by ring]; omega)]
-  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (Int.negSucc (n + 1) + 1))
-      (b := (Int.negSucc (n + 1)))
-      (a' := (Int.negSucc n)) (b' := (Int.negSucc (n + 1))) (by omega) (by omega)]
-  simp only [reindexDiag, Category.assoc, Iso.trans_inv, eqToIso.inv,
-    Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-    eqToHom_refl, Category.comp_id,
-    MonoidalCategory.tensorHom_comp_tensorHom]
-  -- BUMP (A.1): `simp` now already collapses the domain `eqToHom` (the two `termEntries`
-  -- degrees are `rfl`-equal), so `eqfree` has nothing to rewrite; instead strip the
-  -- residual identity morphisms it left behind (`(𝟙 Y).hom u = u` is `rfl`; the
-  -- `𝟙 ≫ 𝟙 ≫ d` leg needs `erw` because the objects agree only at `default`).
-  have hidu : ∀ (Y : Rep k H) (u : Y), (Rep.Hom.hom (𝟙 Y)) u = u := fun _ _ => rfl
-  rw [hidu, hidu, hidu]
-  have hd : (𝟙 ((X).X (-↑(n + 1))) ≫ 𝟙 ((X).X (Int.negSucc (n + 1) + 1))
-        ≫ (X).d (Int.negSucc n) (Int.negSucc (n + 1)))
-      = (X).d (Int.negSucc n) (Int.negSucc (n + 1)) := by
-    rw [Category.id_comp]; erw [Category.id_comp]
-  rw [hd]
-  exact φneg_comp_oneTensorD_termIso_inv_single k 0 n _
+  refine congrArg ((Int.negOnePow (-1 : ℤ) : ℤ) • ·) (congrArg (DFunLike.coe _) ?_)
+  simp only [reindexDiag, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  rw [eqToHom_termIso_inv_single_smul (a := -1 + Int.negSucc (n + 1) + 1)
+      (b := -1 + (Int.negSucc (n + 1) + 1)) (by ring),
+    eqToHom_termIso_inv_single_smul (b := -(↑(0 + n + 2) : ℤ)) (by rw [Int.negSucc_eq]; omega),
+    φneg_hom_termIso_inv_single_of_termEntries, one_smul, tensorHom_apply_tmul,
+    tensorHom_apply_tmul, Rep.id_apply,
+    eqToHom_termIso_inv_single_smul (a := -((0 + 1 : ℕ) : ℤ)) (b := Int.negSucc 0) rfl,
+    eqToHom_termIso_inv_single_smul (b := Int.negSucc (n + 1) + 1) (by rw [Int.negSucc_eq]; omega),
+    d_termIso_inv_single_of_eq_negSucc (n + 1) (by omega) (by rw [Int.negSucc_eq]; omega) rfl]
+  simp only [Function.comp_def, finCongr_apply, Fin.cast_eq_self]
+  rfl
 
 end CFT.Cup

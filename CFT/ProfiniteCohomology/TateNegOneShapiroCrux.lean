@@ -174,7 +174,6 @@ lemma xInv_comp_gNegOne :
 -- `instances` transparency, where the `X (-1) = X 0` identification is invisible); nothing it uses
 -- depends on this lemma.
 set_option maxRecDepth 10000 in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Explicit evaluation of the degree-`(-1)` crux composite.**  The transported
 comparison map `negOneFwd B`, applied to a coinduced element `w : Coind B`, equals the
 coset-transfer sum `∑_{c ∈ cosetFiber H 0 (fun _ => 1)} w(c 0)`.

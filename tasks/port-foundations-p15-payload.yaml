@@ -302,3 +302,26 @@ notes: |
     disjoint from this task's files).  Re-verified on that base: full `lake build` green (3552
     jobs) and `scripts/port-gate.sh` → GATE PASS against `03141fced`; HEAD is now 17 ahead /
     0 behind `port/cft`, i.e. fast-forwardable.
+
+  2026-10-01 (review round 4 — single blocking item, criterion 2, ledger text only; no Lean change):
+  * Fixed the `note` and `reason` of the one annotation row the reviewer rejected,
+    `CompleteStandardHomIntertwiner::…::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual`.
+    Two false sentences are gone: (a) "each carries a verdict in dashboard/definitions/" — none of
+    the four definitions of that row has a verdict file, confirmed; the `reason` now states the
+    truth, that the row is a non-minimised `.default` over-approximation so rule 3 owes no
+    per-definition verdict yet (`scripts/port_gate_check.py:353` skips `captured: false` rows) and
+    names the task that will assign them; (b) "all four are complete-standard/Tate wrappers" — the
+    `note` now gives a per-definition reading of the bodies and states explicitly that
+    `CFT.Foundations.CompleteResolution.homotopyEquiv` (CompleteResolutionUniqueness.lean:87-100)
+    is a `.choose`/`.some` construction that **must not be tagged**, and that
+    `CompleteResolution.homologyIsoOp` is thin only *over* it, so it must not be tagged either
+    while `homotopyEquiv` stays semireducible.
+  * Owner assigned: task port-foundations-p15-seamtags gained a round-4 notes block with the
+    re-minimisation procedure for that row (raise seamcheck's minimisation heartbeat budget, then
+    record one verdict per definition of the minimised set) and the tagging prohibition above.
+    No new task filed: `grep -l` showed no other open task covering these definitions, and the
+    existing child is the right home.
+  * No verdict files were written for the four definitions on purpose: `deferred` requires a
+    verified fix and `difficult` requires an intrinsic-seam argument with `tried`/`evidence`, and
+    neither is true of definitions that are not yet known to be load-bearing — writing them would
+    be the same kind of over-claim the reviewer caught.  This is option (a) of the feedback.

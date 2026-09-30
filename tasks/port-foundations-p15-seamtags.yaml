@@ -119,3 +119,32 @@ notes: |
     the parent's own files is `CompleteStandardHomIntertwiner::crossResolutionBridge_homologyIsoNeg_bridge`
     (needs `crossConnectMap`).
 
+  2026-10-01 (parent task, review round 4 — one extra item handed over, ledger-only in the parent):
+  * Re-minimise the seam row
+    `CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual`
+    and then record one `dashboard/definitions/*.json` verdict per definition of the *minimised*
+    load-bearing set.  Today the row is `captured: false` in `.lake/port-seams.json`: seamcheck's
+    minimisation template exhausts its `maxHeartbeats` on this proof term, so its `needs` list is
+    the `.default` over-approximation
+    (`CompleteResolution.homologyIsoOp`, `CompleteResolution.homotopyEquiv`,
+    `completeStandardHomComplexIsoGroupHomology`,
+    `CFT.ProfiniteCohomology.completeStandardRestrictedPosResolution`) and rule 3 never checks it
+    (`scripts/port_gate_check.py:353` skips non-captured rows), so none of the four has a verdict
+    and the parent's annotation now says so explicitly instead of claiming they do.
+    Procedure: raise the minimisation heartbeat budget in `dashboard/tools/seamcheck.py`'s template
+    (or minimise by hand, dropping one candidate at a time and re-typechecking the proof term at
+    `.implicit`), then write the verdicts.
+  * **Do not tag `CFT.Foundations.CompleteResolution.homotopyEquiv`** (CompleteResolutionUniqueness.lean:87-100).
+    Its body selects the comparison maps and homotopies with `.choose`/`.some`
+    (`(P.lift Q (𝟙 _)).choose`, `(P.liftHomotopy …).some`), i.e. it is a construction with content,
+    the same shape as `barCmpDown`/`barCmpFamily`/`barCmpLift` (verdict `difficult`).  The thin
+    wrapper above it, `CompleteResolution.homologyIsoOp`
+    (`(G.mapHomotopyEquiv (P.homotopyEquiv Q).op).toHomologyIso n`), must therefore not be tagged
+    either while `homotopyEquiv` stays semireducible — tagging it would expose the choice at
+    `.implicit`.  The two plausible tag candidates in that row are
+    `completeStandardHomComplexIsoGroupHomology` (iso composite,
+    CompleteStandardHomologyIsoGroupHomology.lean:74-78) and
+    `completeStandardRestrictedPosResolution`
+    (`(Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.standardResolution k G)`,
+    HomologyRestrictionShapiroStandardResolution.lean:81-83), and neither is known to be
+    load-bearing until the row minimises.

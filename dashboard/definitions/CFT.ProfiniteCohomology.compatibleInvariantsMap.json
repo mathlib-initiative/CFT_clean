@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.compatibleInvariantsMap",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "tag the consumers' wrappers instead (`genTransCoeff`, `tateProfiniteLayerZeroQuotEquivGen`, `invariantsOfInvariantsAddEquiv`, all tagged here) so that only the codRestrict-with-proof `compatibleInvariantsMap` remains",
+   "outcome": "partial: the wrappers left `needs`; `compatibleInvariantsMap` (a `LinearMap.codRestrict` with an equivariance proof, not a wrapper) remains in layerZeroGen_compat_apply / tateProfiniteTransition_zero_eq_{quotientMap,coeffMapGen}; its rfl-API `compatibleInvariantsMap_coe` would need the same element-chase restructure as infTransCoeffIso",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams4.json CFT.ProfiniteCohomology.TateProfiniteZeroInvLim: layerZeroGen_compat_apply needs_ours = [infTransCoeffIso, infTransCoeffLinearEquiv, compatibleInvariantsMap]"
+  }
+ ],
+ "reason": "not a transparent wrapper at the consumer; the remaining fix (tag or element-level API usable across the `Rep.resFunctor`/`Rep.of` carrier) belongs to the open task that already owns this definition's seams",
+ "task": "port-profinitecohomology-l05-2-1",
+ "date": "2026-10-01"
+}

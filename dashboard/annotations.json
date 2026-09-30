@@ -69,6 +69,14 @@
   "date": "2026-09-30",
   "evidence": ".lake/seams1.json"
  },
+ "CFT.ProfiniteCohomology.TateFunctor::backward.isDefEq.respectTransparency=false::infTransCoeffIso_hom_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.infTransCoeffIso",
+   "CFT.Foundations.infTransCoeffLinearEquiv"
+  ],
+  "note": "Coefficient naturality of the third-isomorphism identification, checked on underlying vectors: the proof closes with `rfl` after unfolding `infTransCoeffIso` (a `Rep.mkIso` of the identity-on-vectors `infTransCoeffLinearEquiv`, CFT/Foundations/ChangeOfGroup.lean). `fixedRepMap` was tagged `@[implicit_reducible]` in this contribution and left the load-bearing set; the residual Mathlib constant is `Rep.quotientToInvariantsFunctor` (no `map` simp lemma upstream). The rfl-API `infTransCoeffIso_hom_hom_apply_coe` does not match here: the element lives in `(Rep.resFunctor e.symm).obj …` behind the `Rep.of` carrier of `quotientToInvariants`, and neither `simp only` nor a restated `resFunctor.obj` variant fired (tried in port-profinitecohomology-l06-2). The attempt on the two Foundations definitions is recorded in dashboard/definitions/ and deferred to port-profinitecohomology-l05-2-1, which already owns them."
+ },
  "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
   "cause": "construction",
   "needs": [
@@ -103,6 +111,33 @@
   "note": "seamcheck: load-bearing set is Mathlib-only (`(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0`). Marker is load-bearing: without it `rw [tateComplex_homologyπ_zero_eq, …]` fails (`Did not find an occurrence of the pattern`).",
   "task": "port-profinitecohomology-l03-3",
   "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.TateProfiniteZeroInvLim::backward.isDefEq.respectTransparency=false::layerZeroGen_compat_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.infTransCoeffIso",
+   "CFT.Foundations.infTransCoeffLinearEquiv",
+   "CFT.ProfiniteCohomology.compatibleInvariantsMap"
+  ],
+  "note": "Pointwise transition compatibility under the additive per-layer isos: after `hcore` the goal is closed by an element chase ending in `Subtype.ext … rfl` on quotient representatives, which unfolds the coefficient map `genTransCoeff = compatibleInvariantsMap e (infTransCoeffIso …) ∘ invariantsInclToFixed`. `genTransCoeff`, `tateProfiniteLayerZeroQuotEquivGen`, `invariantsOfInvariantsAddEquiv` were tagged `@[implicit_reducible]` in this contribution and left the load-bearing set; the residue is the Foundations/TateCohomologyZeroNat constructions (verdicts in dashboard/definitions/, deferred to port-profinitecohomology-l05-2-1)."
+ },
+ "CFT.ProfiniteCohomology.TateProfiniteZeroInvLim::backward.isDefEq.respectTransparency=false::tateProfiniteTransition_zero_eq_coeffMapGen": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.infTransCoeffIso",
+   "CFT.ProfiniteCohomology.deflationTateZero",
+   "CFT.ProfiniteCohomology.compatibleInvariantsMap"
+  ],
+  "note": "General-k degree-0 transition identity. The `have hunfold := rfl` ladder of port-source was replaced by `rw [tateProfiniteTransition_eq, deflation_apply_zero]` (so `deflation` left the load-bearing set); the proof then uses `deflationTateZero_eq` (the API the deflationTateZero verdict prescribes) and closes with `rfl` on a quotient representative through `compatibleInvariantsMap`/`infTransCoeffIso`. seamcheck's default-transparency re-check times out at 400000 heartbeats (captured=false), so `needs` is the partial capture; the unmeasured theorems of this family are already the subject of port-profinitecohomology-l05-2-1."
+ },
+ "CFT.ProfiniteCohomology.TateProfiniteZeroInvLim::backward.isDefEq.respectTransparency=false::tateProfiniteTransition_zero_eq_quotientMap": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.infTransCoeffIso",
+   "CFT.ProfiniteCohomology.deflationTateZero",
+   "CFT.ProfiniteCohomology.compatibleInvariantsMap"
+  ],
+  "note": "Declared at port-source. ℤ-sibling of `tateProfiniteTransition_zero_eq_coeffMapGen`: the `hunfold := rfl` ladder was replaced by `rw [tateProfiniteTransition_eq, deflation_apply_zero]`; the closing `change` on the quotient representative reads `tateProfiniteLayerZeroQuotEquiv` through `compatibleInvariantsMap e (infTransCoeffIso …)`. Capture is partial (seamcheck default re-check times out); the marker is load-bearing for the element chase. Verdicts in dashboard/definitions/ (deferred to port-profinitecohomology-l05-2-1)."
  },
  "_comment": "Curated analysis per set_option/sorry occurrence, keyed by module::option=value::decl. generate.py joins these onto the live scan; keys with no matching occurrence are reported as resolved.",
  "updated": "2026-08-25",

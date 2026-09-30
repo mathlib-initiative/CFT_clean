@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "prove the unfolding lemmas `tateProfiniteMap_of_nonpos`/`_of_pos` from the equation lemma (`rw [tateProfiniteMap.eq_1]; simp only [hi, ↓reduceDIte]`) instead of `simp only [tateProfiniteMap, dif_pos hi]` (which delta-unfolds the `dite`); consumers already use `_of_nonpos`/`_of_pos`",
+   "outcome": "works: `tateProfiniteMap_of_nonpos`/`_of_pos` pass the strict check; not a wrapper (a `dite` of limit/colimit maps), so no tag",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seamsTF.json CFT.ProfiniteCohomology.TateFunctor: both lemmas absent from `fails`"
+  }
+ ],
+ "reason": "not a transparent wrapper; the API lemmas consumers should use exist and the failing proofs were repointed to them",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

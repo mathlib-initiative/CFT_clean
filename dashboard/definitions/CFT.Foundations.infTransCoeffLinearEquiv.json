@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.infTransCoeffLinearEquiv",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "repoint `infTransCoeffIso_hom_naturality` (TateFunctor) to the existing rfl-API `infTransCoeffIso_hom_hom_apply_coe` plus rfl lemmas `fixedRepMap_hom_apply_coe`, `Rep.resMap_hom_apply`, `Rep.hom_comp_toLinearMap`",
+   "outcome": "fails: after `ext x` the element lives in `((Rep.resFunctor e.symm).obj …).V` behind the `Rep.of` carrier of `quotientToInvariants`; `simp only` leaves the goal unchanged and reports the API lemma unused, also with a variant restated on `(Rep.resFunctor …).obj`",
+   "evidence": ".lake/scratch/T.lean (lake env lean): 'This simp argument is unused: infTransCoeffIso_hom_hom_apply_res'; goal still `↑((Rep.Hom.hom (infTransCoeffIso B …).hom) ((Rep.Hom.hom (Rep.resMap … (fixedRepMap …))) x)) = …`"
+  },
+  {
+   "fix": "@[implicit_reducible] on `infTransCoeffIso` and `infTransCoeffLinearEquiv` (CFT/Foundations/ChangeOfGroup.lean)",
+   "outcome": "not run here: it rebuilds essentially the whole tree from Foundations, and the open task port-profinitecohomology-l05-2-1 already owns these two definitions (its description names them)",
+   "evidence": "grep -l infTransCoeffIso tasks/*.yaml -> tasks/port-profinitecohomology-l05-2-1.yaml (open)"
+  }
+ ],
+ "reason": "not a transparent wrapper at the consumer; the remaining fix (tag or element-level API usable across the `Rep.resFunctor`/`Rep.of` carrier) belongs to the open task that already owns this definition's seams",
+ "task": "port-profinitecohomology-l05-2-1",
+ "date": "2026-10-01"
+}

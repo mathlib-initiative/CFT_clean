@@ -39,12 +39,20 @@ notes: |
     Dropped: none. Both port-source flags (`respectTransparency false`, `maxHeartbeats 400000`) gone:
     the proof is 31 lines (map_comp on each side + `ContinuousCohomology.map_congr`).
   * Seams: 0 ours. One hidden upstream-only seam in the Inf theorem (needs
-    `HomologicalComplex.homologyFunctor`, `ContIntertwiningMap.comp/restrict`, `ContinuousMonoidHom.comp`,
-    `ContinuousLinearMap.id/comp`) — the same Mathlib-convention pattern as the landed
-    `continuousCohomologyTransport_hom`; not budgeted, not annotated.
+    `ContinuousMonoidHom.toContinuousMonoidHom`, `ContIntertwiningMap.comp/restrict`,
+    `ContinuousMonoidHom.comp`, `ContinuousLinearMap.id/comp`, `HomologicalComplex.homologyFunctor`).
+    `toContinuousMonoidHom` is outside the convention set, so it is `upstream` (same needs/cause as the
+    landed `…HomogeneousCochainsPull_square`) and is annotated in dashboard/annotations.json under
+    `CFT.ProfiniteCohomology.ContinuousCohomologyTransportInf::upstream::continuousInf_comp_continuousCohomologyTransport`
+    (review round 2). Sites: the rfl-closure of the local `ht` rw, and the terminal `exact h`.
+    Tried `simpa only [TopRep.hom_comp] using h`: still a mismatch (restrict along φ vs φ.symm +
+    round trip); removal needs `_apply`/`restrict_comp` normal forms that Mathlib does not provide.
   * No retirement-map entries, no tags, no erw.
 
   Lessons:
+  - Watch for `ContinuousMonoidHom.toContinuousMonoidHom` in a seamcheck `needs` list: it is not a
+    convention constant, so the seam is `upstream` and needs an `::upstream::` annotation even when
+    every other needed constant is convention-only (review round 2 of this task).
   - Next time, import `CFT.ProfiniteCohomology.TopologicalModels` explicitly when porting a consumer of
     `ContinuousCohomologyTransport`: the landed module imports only `Inflation`, so `discreteModel`/`Rep`
     are no longer transitively in scope (port-source's version pulled them in).

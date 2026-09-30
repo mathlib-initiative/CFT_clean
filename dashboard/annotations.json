@@ -4765,6 +4765,21 @@
   "task": "port-profinitecohomology-l01-2-1",
   "date": "2026-09-30"
  },
+ "CFT.ProfiniteCohomology.ContinuousCohomologyTransportInf::upstream::continuousInf_comp_continuousCohomologyTransport": {
+  "cause": "upstream",
+  "needs": [
+   "ContinuousMonoidHom.toContinuousMonoidHom",
+   "ContIntertwiningMap.comp",
+   "ContIntertwiningMap.restrict",
+   "ContinuousMonoidHom.comp",
+   "ContinuousLinearMap.id",
+   "ContinuousLinearMap.comp",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "Hidden seam with no CFT definition in its load-bearing set (same needs/cause as ContinuousCohomologyTransport::upstream::continuousCohomologyHomogeneousCochainsPull_square). Two sites: (1) the local `ht`, whose `rw [continuousCohomologyTransport, Functor.mapIso_hom, homologyFunctor_map, continuousCohomologyCochainsTransport]` closes by rfl through `homologyFunctor.mapIso` with implicit objects `res (contHom ψ.symm) (res (contHom ψ) B')` built from Mathlib's `ContinuousMonoidHom.toContinuousMonoidHom` coercion (not in the convention set) and `ContinuousMonoidHom.comp`; (2) the terminal `have h := DFunLike.congr_fun (congrArg TopRep.Hom.hom hcoeff) x; exact h`, where `h` (restrictions along `contHom φ`, `resSquareCoeff`) matches the goal (restrictions along `contHom φ.symm`, `continuousCohomologyResRoundTrip`) only through `ContIntertwiningMap.restrict/comp` and `ContinuousLinearMap.id/comp`. Tried `simpa only [TopRep.hom_comp] using h`: type mismatch remains (restrict along φ vs φ.symm plus round trip), as Mathlib has no `_apply` normal form bridging them. Nothing of ours to tag (`contHom` is an abbrev; `resSquareCoeff`, `continuousCohomologyResRoundTrip` already tagged by l01-2-1). Fix is upstream: reducible `ContinuousMulEquiv -> ContinuousMonoidHom` coercion or a `ContIntertwiningMap.restrict_comp`/`restrict_id` simp normal form.",
+  "task": "port-profinitecohomology-l02-1-2",
+  "date": "2026-10-01"
+ },
  "CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::H0Iso_inv_comp_map": {
   "cause": "upstream",
   "needs": [

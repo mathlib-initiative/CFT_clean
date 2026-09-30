@@ -6,6 +6,7 @@ Authors: CFT contributors
 import CFT.ForMathlib.Algebra.Exact.Basic
 import CFT.ForMathlib.Algebra.Homology.ConcreteCategory
 import CFT.ForMathlib.Algebra.Homology.ShortComplex.Basic
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Functoriality
 import CFT.ForMathlib.RepresentationTheory.Homological.ContCohomology.Inflation
 import CFT.ForMathlib.RepresentationTheory.Homological.GroupCohomology.Basic

@@ -3,6 +3,7 @@ Copyright (c) 2024 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import CFT.ProfiniteCohomology.TateCohomologyZero
 import CFT.ProfiniteCohomology.TateCohomologyZeroNat
 import CFT.Foundations.TateChangeOfGroup
@@ -131,76 +132,16 @@ naturality, then use functoriality of `ShortComplex.homologyMapIso` and that
 `completeStandardHomScZeroIso` is built from exactly the transported Tate short
 complex. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`0` presentation identity
--- Length (67 lines, PORT_STANDARD rule 7).  Necessary? Yes in substance: both sides are
--- four-factor presentations (`homologyIsoSc'`, `homologyMapIso`, `moduleCatHomologyIso`,
--- `Submodule.Quotient.equiv`) and the proof is one naturality square per factor, so the line
--- count is the number of factors, not slack.  A general lemma to extract?  Yes — "transport a
--- `homologyMap` through `homologyIsoSc'` and `homologyMapIso`" is the reusable step, and it is
--- duplicated by the degree `-1` mirror
--- `Foundations.modifiedHomologyZeroIsoTateNegOne_comp_homologyMap`;
--- it belongs beside `homologyIsoSc'`/`normShortComplexZero` (landed Foundations/TateCohomologyZero
--- material), so it is filed as item 2 of tasks/port-profinitecohomology-l01-6-1-1.yaml (open)
--- rather than duplicated here.  Strategy suboptimal or circular?  Neither: every step is a named
--- naturality/functoriality lemma (no defeq ladder), and nothing here refers to the theorem's own
--- conclusion.
 theorem tateCohomologyZeroIso_inv_comp_homologyMap (B : Rep k H) :
     (tateCohomologyZeroIso B).inv ≫
         ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
             (tateComplexStandardHomIso B)).hom =
       (tateCohomologyZeroIsoCompleteStandardHom B).hom := by
-  set F := (tateComplexStandardHomIso B).hom with hF
-  have hprev : (ComplexShape.up ℤ).prev 0 = -1 := by simp
-  have hnext : (ComplexShape.up ℤ).next 0 = 1 := by simp
-  set Fsc := (HomologicalComplex.shortComplexFunctor' (ModuleCat k)
-    (ComplexShape.up ℤ) (-1) 0 1).map F with hFsc
-  have hmap : ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
-        (tateComplexStandardHomIso B)).hom = HomologicalComplex.homologyMap F 0 := rfl
-  rw [hmap]
-  -- Naturality of `homologyIsoSc'`.
-  have sq1 : HomologicalComplex.homologyMap F 0 ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).hom
-      = ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).hom ≫
-        ShortComplex.homologyMap Fsc := by
-    exact (HomologicalComplex.homologyFunctorIso' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1
-      hprev hnext).hom.naturality F
-  have h1 : HomologicalComplex.homologyMap F 0
-      = (((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).hom ≫
-          ShortComplex.homologyMap Fsc) ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-    (Iso.eq_comp_inv _).2 sq1
-  have sq1' : ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv ≫
-        HomologicalComplex.homologyMap F 0
-      = ShortComplex.homologyMap Fsc ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-    (Iso.inv_comp_eq _).2 (h1.trans (Category.assoc _ _ _))
-  have hsc : (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-        ShortComplex.homologyMap Fsc
-      = (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).inv := by
-    rw [completeStandardHomScZeroIso]
-    simp only [ShortComplex.homologyMapIso_inv, Iso.trans_inv,
-      Iso.symm_inv, Functor.mapIso_hom, ← ShortComplex.homologyMap_comp]
-    rfl
-  have tail_eq :
-      (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-        ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv ≫
-          HomologicalComplex.homologyMap F 0
-      = (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).inv ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-    calc (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-            ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv ≫
-              HomologicalComplex.homologyMap F 0
-        = (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-            ShortComplex.homologyMap Fsc ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-          congrArg (fun y => (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫ y) sq1'
-      _ = ((ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-            ShortComplex.homologyMap Fsc) ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-          (Category.assoc _ _ _).symm
-      _ = (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).inv ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-          congrArg (fun y => y ≫
-            ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv) hsc
+  -- The last two factors: `homologyMap` transported through `homologyIsoSc'`/`homologyMapIso`.
+  have tail := HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-1) 0 1
+    (by simp) (by simp) (tateComplexStandardHomIso B) (tateComplexScZeroIso B)
+  rw [← completeStandardHomScZeroIso] at tail
+  rw [Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map]
   simp only [tateCohomologyZeroIso, tateCohomologyZeroIsoCompleteStandardHom,
     Iso.trans_hom, Iso.symm_hom]
   exact congrArg (fun x =>
@@ -208,7 +149,7 @@ theorem tateCohomologyZeroIso_inv_comp_homologyMap (B : Rep k H) :
         (LinearMap.range (normShortComplexZero B).moduleCatToCycles)
         (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B))
         (normSubmodule_map_ofEq B)).symm.toModuleIso).inv ≫
-      (normShortComplexZero B).moduleCatHomologyIso.inv ≫ x) tail_eq
+      (normShortComplexZero B).moduleCatHomologyIso.inv ≫ x) tail
 
 end StandardBridge
 

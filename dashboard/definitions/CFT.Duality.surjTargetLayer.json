@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.surjTargetLayer",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `surjTargetLayer`",
+   "outcome": "seam removed from `surjTargetLayer_transition`; module and dependents rebuilt green",
+   "evidence": "Before: `CFT.Duality.surjTargetLayer` in `needs` of surjTargetLayer_transition (.lake/seams.json). After: needs = [LinearMap.toAddMonoidHom, AddSubgroup.subtype] only, Mathlib convention (.lake/seams3.json). Module rebuilt green."
+  }
+ ],
+ "reason": "Transparent wrapper: The anonymous constructor `⟨tateProfiniteπ B i hi U y, tateProfiniteπ_mem_primaryComponent …⟩` of a known layer projection into the primary component.",
+ "task": "port-duality-l07-1",
+ "date": "2026-10-01"
+}

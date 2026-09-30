@@ -252,3 +252,19 @@ notes: |
     module's rule-1 blocker, which are both verifiable read-only.
   * Not re-litigated: nothing.  No Lean statement changed in this session; the only Lean edit is
     the instance replacement and two comment lines in `CompleteStandardHomIntertwiner.lean`.
+
+  2026-10-01 (review round 4 — task-file validation only, no Lean change):
+  * The round-3 merge was rejected by post-merge *task validation*, not by the gate:
+    `tasks/port-foundations-p15-seamtags.yaml` (the child task this session filed) carried
+    `priority: medium`, which is not in the allowed enum `default` / `high` / `max`.  Fixed to
+    `priority: default` — the value `scripts/relevel_port_graph.py` emits and 402 of 460 task
+    files use; the parent (this file) keeps `priority: high`, so the child still sorts after it.
+  * Nothing else in the child file changed: same `id`, `status: open`, `depends_on:
+    [port-foundations-p15-payload]`, same description/notes, no extra top-level keys.
+  * Re-validated all 460 `tasks/*.yaml`: every file parses as a mapping, all top-level keys are
+    within the allowed set, every `status` is `open`/`complete`, every `priority` is in the enum,
+    every `notes` is a string, the `depends_on` graph has no dangling edge and no cycle.
+  * Re-verified the contribution is otherwise untouched: full `lake build` green (3552 jobs,
+    fully replayed) and `scripts/port-gate.sh` → GATE PASS (5 changed files; sorry census 4
+    licensed vs baseline 6; rule 1 OK; 0 linter warnings; statements preserved vs port-source;
+    seams 70 theorems / 5 modules, hidden ours 0, declared ours 1).

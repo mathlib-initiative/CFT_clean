@@ -180,7 +180,7 @@ No verdict of the slab is hollow otherwise; the only `deferred` verdict (`gNegOn
 ## 7. Outside the slab (informational)
 
 `.lake/slab-02-extra-seams.json`: seamcheck over the 15 early level-3+ modules and the 21 edited landed modules
-of the PR diff (same command, `--jobs 6`). See the addendum at the end of this file.
+of the PR diff (same command, `--jobs 6`): gate rules 2-4 OK, all `ours` rows inherited; details in the addendum at the end of this file.
 
 ## 8. Retirement-map entries added by slab-2 chunks
 
@@ -227,3 +227,19 @@ PORT_GATE_BASE=57b9180c8 python3 scripts/port_gate_check.py seams .lake/slab-02-
 python3 -c "import json; [print(m['module'], f['name'], f['declared'], [c for c in f['needs'] if c.startswith('CFT.')]) \
   for m in json.load(open('.lake/slab-02-seams.json'))['modules'] for f in m['fails'] if not f['captured']]"
 ```
+
+## Addendum — §7 numbers (`.lake/slab-02-extra-seams.json`, finished 2026-09-30 15:19)
+
+36 modules (15 early level-3+ modules + the 21 edited landed modules not in the slab list), 26 044 lines,
+688 theorems checked, fail 322 (declared 46, hidden 276), `timed_out 0`, `partial 0`.
+`PORT_GATE_BASE=57b9180c8 port_gate_check.py seams .lake/slab-02-extra-seams.json <36 files>` →
+`688 theorems in 36 module(s); hidden ours 0; declared ours 16; mode attempt` → rules 2-4 OK: the 72 raw hidden
+rows with `CFT.*` needs (`Deflation` 37, `InflationRestriction` 24, `TateChangeOfGroup` 8, three others 1 each) are all inherited —
+baselined in `dashboard/seam-baseline.json` or byte-identical to the merge base — and the 16 declared ones have
+complete verdicts. Uncaptured rows with `CFT.*` in the trace, all in pre-existing modules (inherited debt, not
+charged): `CompleteResolutionSeam.completeSeamTensor_hom_tmul` (hidden; added to `port-slab-02-fix-3`, same family),
+`InflationRestriction.resTgComplex_exact` (hidden), `TateChangeOfGroup.tateδ_comp_tateCor` (hidden),
+`Deflation.{tateHomologySeamTarget_comp_restrictionLEIso, deflation_thirdIso_naturality_negOne,
+deflation_thirdIso_naturality_profinite_negOne}` (declared). These belong to the dashboard's inherited-seam count,
+not to this PR.
+

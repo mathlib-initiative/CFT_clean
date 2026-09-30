@@ -78,6 +78,7 @@ This is the reusable transport that lets Mathlib's `inhomogeneousCochainsIso`
 (stated against the *bar* resolution) land on the *standard* resolution used by
 the complete standard complex. -/
 -- blueprint.tex cup:tate (first sentence) — positive-degree resolution transport
+@[implicit_reducible]
 noncomputable def linearYonedaBarStandardIso (A : Rep k G) :
     (Rep.barComplex k G).linearYonedaObj k A ≅
       (Rep.standardComplex k G).linearYonedaObj k A :=
@@ -103,6 +104,7 @@ complex `groupCohomology.inhomogeneousCochains A` is isomorphic to the
 Obtained from Mathlib's `inhomogeneousCochainsIso` (bar resolution) transported
 along `linearYonedaBarStandardIso`. -/
 -- blueprint.tex cup:tate (first sentence) — nonnegative half of the identification
+@[implicit_reducible]
 noncomputable def inhomogeneousCochainsStandardIso (A : Rep k G) :
     groupCohomology.inhomogeneousCochains A ≅
       (Rep.standardComplex k G).linearYonedaObj k A :=
@@ -186,6 +188,7 @@ standard resolution.  Both are `Hom_G((Rep.standardComplex k G).X n, A)` by
 (`tateComplex.evalNonneg`).  This is the reusable nonnegative half consumed by
 the assembly task `cup-12-2-1-1-1-4`. -/
 -- blueprint.tex cup:tate (first sentence) — nonnegative-degree component iso
+@[implicit_reducible]
 noncomputable def tateComplexIsoLinearYoneda.componentPos (A : Rep k G) (n : ℕ) :
     (tateComplex A).X (n : ℤ) ≅
       ((CFT.Foundations.completeStandardResolution k G).complex.linearYonedaObj k A).X
@@ -230,6 +233,7 @@ functions `Gⁿ → A`); and `(k[Gⁿ⁺¹] ⟶ A) ≃ ((dualStandardComplex k G
 by precomposing with the self-duality `CFT.Foundations.dualStandardComplex_xIso`
 (`X_{-1-n}^* ≅ k[Gⁿ⁺¹]`). -/
 -- blueprint.tex cup:tate (negative half: dualised inhomogeneous chains)
+@[implicit_reducible]
 noncomputable def tateComplexIsoLinearYoneda.componentNegEquiv (A : Rep k G) (n : ℕ) :
     ((Fin n → G) →₀ A) ≃ₗ[k]
       ((CFT.Foundations.dualStandardComplex k G).X n ⟶ A) :=
@@ -244,6 +248,7 @@ In degree `Int.negSucc n` the Tate complex is the inhomogeneous chains
 `Hom_G((dualStandardComplex k G).X n, A)`; this packages `componentNegEquiv` as
 the corresponding `ModuleCat k` isomorphism. -/
 -- blueprint.tex cup:tate (negative half: dualised inhomogeneous chains)
+@[implicit_reducible]
 noncomputable def tateComplexIsoLinearYoneda.componentNeg (A : Rep k G) (n : ℕ) :
     (tateComplex A).X (Int.negSucc n) ≅
       ((CFT.Foundations.completeStandardResolution k G).complex.linearYonedaObj k A).X
@@ -554,7 +559,6 @@ lemma tateComplexIsoLinearYoneda.componentNegEquiv_transposeComm_zero (A : Rep k
     rw [Fin.sum_univ_one]
     simp only [Fin.val_zero, zero_add, pow_one, neg_one_smul, map_neg]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Insertion ↔ inhomogeneous-chains differential kernel.** Precomposition with
 the negative-degree insertion differential `negDiff (n+1)` corresponds, under the
 `Rep.diagonalHomEquiv`-transpose, to the inhomogeneous-chains differential
@@ -670,6 +674,10 @@ theorem tateComplexIsoLinearYoneda.comm_seam (A : Rep k G) :
       = (tateComplex A).d (-1) 0 ≫ (tateComplexIsoLinearYoneda.componentPos A 0).hom := by
   rw [tateComplex_d_neg_one, ChainComplex.linearYonedaObj_d]
   refine ModuleCat.hom_ext (LinearMap.ext fun f => ?_)
+  dsimp only [CFT.Foundations.completeStandardResolution, tateComplexIsoLinearYoneda.componentNeg,
+    tateComplexIsoLinearYoneda.componentPos]
+  simp only [CFT.Foundations.completeStandardComplex.d_zero_negOne,
+    LinearEquiv.toModuleIso_hom, Functor.mapIso_hom, HomologicalComplex.eval_map]
   change CFT.Foundations.completeSeam k G ≫ tateComplexIsoLinearYoneda.componentNegEquiv A 0 f
       = (inhomogeneousCochainsStandardIso A).hom.f 0 (A.tateNorm.hom f)
   classical

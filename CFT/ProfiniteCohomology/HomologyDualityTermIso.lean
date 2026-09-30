@@ -93,6 +93,10 @@ noncomputable def truncHomTermLEquiv (n : ℕ) :
   Rep.diagonalHomEquiv k G (n + 1) A ≪≫ₗ
     (Finsupp.linearEquivFunOnFinite k A (Fin (n + 1) → G)).symm
 
+-- Transparent wrapper (composite of the known equivalences `Rep.diagonalHomEquiv` and
+-- `Finsupp.linearEquivFunOnFinite`).
+attribute [implicit_reducible] truncHomTermLEquiv
+
 @[simp]
 theorem truncHomTermLEquiv_apply (n : ℕ) (f : negTerm k G (n + 2) ⟶ A) :
     truncHomTermLEquiv A n f

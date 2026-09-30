@@ -83,6 +83,14 @@ include hVU in
 /-- **Coset decomposition** `(G/U) × (U/V) → G/V`, `(t, s) ↦ [out t · out s]`, is a bijection
 (for `V ≤ U` normal of finite index): injectivity projects to `G/U` and then compares the
 `U/V`-coordinates, surjectivity is the cardinality count `#(G/V) = #(G/U) · #(U/V)`. -/
+-- Long proof (≈45 tactic lines), PORT_STANDARD rule 7.
+-- * Necessary? Mostly: injectivity needs the two coordinate comparisons (project to `G/U`, then
+--   compare in `U/V`), surjectivity is a cardinality count. It was extracted from
+--   `deflCoeffNeg_norm_mapsTo_ker` in this port (it depends on neither `A` nor `C`).
+-- * General lemma / construction? Mathlib's `Subgroup.quotientEquivProdOfLE` gives the same
+--   decomposition for left cosets but with `U ⧸ V.subgroupOf U` in place of `quotOfQuot V U`;
+--   translating between the two costs as much as the direct argument, so it is kept elementary.
+-- * Strategy? Direct and non-circular.
 -- blueprint.tex profinite-cohom:deflation (iii) — coset decomposition `G/V ≅ (G/U) × (U/V)`
 theorem quotient_prod_quotOfQuot_bijective :
     Function.Bijective (fun p : (G ⧸ U) × quotOfQuot V U =>
@@ -140,6 +148,17 @@ of the folded deflation coefficient morphism `deflCoeffNeg` (the layer transfer
 norm-tower/transfer factorisation `N_{G/U} ∘ N_{U/V} = N_{G/V}` at the coefficient
 level; it is the mathematical heart of the `-1 → 0` seam kernel-preservation
 (blueprint clause (iii)). -/
+-- Long proof (≈100 tactic lines; ≈200 at `port-source`), PORT_STANDARD rule 7.
+-- * Necessary? Only in part. This port extracted the coset bijection
+--   (`quotient_prod_quotOfQuot_bijective`) and the vector-level unfolding of `deflCoeffNeg`
+--   (`deflCoeffNeg_hom_coe`, shared with `coeffTopology_continuous_deflCoeffNeg`). What remains
+--   is the norm tower `N_{G/U} ∘ N_{U/V} = N_{G/V}` written as a coset double sum.
+-- * General lemma / construction? The tower is the topology-free twin of
+--   `CFT.ClassFormations.layerNorm_comp_normTransition`; one lemma for both would be the right
+--   home. Extracting the three "norm = sum over `out`" expansions failed: stated as lemmas their
+--   `Representation.norm` coercion elaborates at `AddCommGroup.toIntModule`, not the `Rep.hV2`
+--   the proof needs (`synthesized type class instance is not definitionally equal`, BUMP.md A.1).
+-- * Strategy? Sound and non-circular.
 -- blueprint.tex profinite-cohom:deflation (iii) — coefficient norm-tower N_{G/U}∘N_{U/V} = N_{G/V}
 theorem deflCoeffNeg_norm_mapsTo_ker (y : (Rep.quotientToInvariants (homRep A C) V).V)
     (hy : (Rep.norm (Rep.quotientToInvariants (homRep A C) V)).hom y = 0) :

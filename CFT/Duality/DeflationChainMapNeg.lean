@@ -135,6 +135,14 @@ noncomputable def deflNegTermMap [Finite (G ⧸ V)] [Finite (G ⧸ U)]
 /-- On underlying `homRep A C`-vectors the folded deflation coefficient morphism is the norm
 endomorphism `N_{U/V} = ∑_{τ ∈ U/V} ρ(τ)`: the coinvariant projection, the coefficient norm and
 the third-isomorphism transport `deflCoeffThird` leave the vectors unchanged. -/
+-- Long proof (≈54 tactic lines), PORT_STANDARD rule 7.
+-- * Necessary? It peels the three factors of `deflCoeffNeg` (`eqToHom` relabel, coinvariant
+--   projection, `coeffNorm ≫ deflCoeffThird`) on vectors. The four `Module ℤ … := hV2` lets are
+--   the rc3 idiom (BUMP.md A.1).
+-- * General lemma / construction? It *is* the extraction: before this port the body appeared
+--   twice (`deflCoeffNeg_norm_mapsTo_ker` and `coeffTopology_continuous_deflCoeffNeg`).
+--   Coercion lemmas for `deflCoeffThird`/`coeffNorm` at their definitions would shorten it.
+-- * Strategy? Direct.
 -- blueprint.tex profinite-cohom:deflation — the folded coefficient morphism on vectors
 theorem deflCoeffNeg_hom_coe [Finite (G ⧸ V)] (hVU : V ≤ U)
     (y : (Rep.quotientToInvariants (homRep A C) V).V) :

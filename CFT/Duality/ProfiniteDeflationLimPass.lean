@@ -299,6 +299,14 @@ limit point `x` is killed by `tateProfiniteMap`, then every layer projection
 `π_U x` (which lands in the layer `p`-primary part, as the finite-group layer is
 torsion) is killed by the layer `p`-primary map, hence is `0` by layer
 injectivity, so `x = 0` by `Concrete.limit_ext`. -/
+-- Long proof (≈55 tactic lines; ≈77 at `port-source`), PORT_STANDARD rule 7.
+-- * Necessary? The layer torsion argument copied from `tateProfiniteπ_mem_primaryComponent`
+--   is now a call to that lemma (it holds for any coefficient rep). The rest is the kill-at-layer
+--   step plus `Concrete.limit_ext`.
+-- * General lemma / construction? The closing `eqToHom`/`limit.π` read-off repeats
+--   `tateProfiniteπ`'s definition, so an injectivity lemma "`π_U x = 0` for all `U` ⇒ `x = 0`"
+--   in `ProfiniteCohomology.Tate` would shorten this and the surjectivity proof.
+-- * Strategy? Direct and non-circular.
 -- blueprint.tex dual:abstract (ii) Step 3 (deflation limit-passage: injectivity, i ≤ 0)
 theorem tateProfiniteMapPSylow_injective (hp : p.Prime) (hA : IsDiscrete A)
     (i : ℤ) (hi : i ≤ 0)
@@ -450,6 +458,13 @@ transitions, so they assemble (via `Types.isLimitEquivSections`) into a global
 `m`-th divisor of `x`.  This is the finiteness-free divisibility limit-passage
 used in the surjectivity proof: no König / compactness argument is required
 because prime-to-`p` division is unique in a `p`-primary group. -/
+-- Long proof (≈43 tactic lines; ≈98 at `port-source`), PORT_STANDARD rule 7.
+-- * Necessary? The fibre functor `Fib` (object, map, `map_id`, `map_comp`) and the section
+--   assembly were replaced by `choose` plus uniqueness, and by the extracted
+--   `exists_tateProfinite_of_compatible`. What is left is the divisor argument and the limit
+--   read-off.
+-- * General lemma / construction? The same read-off as in `tateProfiniteMapPSylow_injective`.
+-- * Strategy? Unique prime-to-`p` division, no König argument: direct.
 -- blueprint.tex profinite-cohom:tate-profinite (p-primary divisibility limit-passage, i ≤ 0)
 theorem mem_abelianProfinitePSylow_of_forall_layer_primaryComponent
     (hp : p.Prime) (i : ℤ) (hi : i ≤ 0) (x : ↥(tateProfinite A i))
@@ -514,6 +529,13 @@ preimages are automatically compatible, so they assemble into a limit point `x`
 (also `p`-primary) with `tateProfiniteMap x = y`.  No finiteness or compactness /
 König argument is needed — bijectivity of the layer maps supplies the uniqueness
 that forces compatibility. -/
+-- Long proof (≈49 tactic lines; ≈109 at `port-source`), PORT_STANDARD rule 7.
+-- * Necessary? The subsingleton-fibre functor was replaced by `choose` and injectivity, and the
+--   section assembly by `exists_tateProfinite_of_compatible`, which is shared with
+--   `mem_abelianProfinitePSylow_of_forall_layer_primaryComponent`.
+-- * General lemma / construction? What remains is the target read-off (`limit_ext` along
+--   `tateProfiniteMap_comp_π`).
+-- * Strategy? Unique layer preimages are automatically compatible: direct, not circular.
 -- blueprint.tex dual:abstract (ii) Step 3 (deflation limit-passage: surjectivity, i ≤ 0)
 theorem tateProfiniteMapPSylow_surjective (hp : p.Prime) (hA : IsDiscrete A)
     (i : ℤ) (hi : i ≤ 0)

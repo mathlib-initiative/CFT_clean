@@ -56,6 +56,13 @@ compact `coeffTopology` structures because it is a finite sum of continuous
 coefficient actions (`coeffTopology_continuous_rho` / `hlc.continuous_sigmaMap`).
 
 Proof deferred to `dual-3-2-2-2-2-1-1`. -/
+-- Long proof (≈67 tactic lines; ≈133 at `port-source`), PORT_STANDARD rule 7.
+-- * Necessary? The rest is instance setup for the two coefficient topologies plus the closed
+--   embedding `ι : C^U → C^V`. The copied `hT`/`hE` unfolding of `deflCoeffNeg` is now the lemma
+--   `deflCoeffNeg_hom_coe`.
+-- * General lemma / construction? `coeffTopology` could ship the ambient-instance bundle as one
+--   declaration; not done here, since that module is outside this task.
+-- * Strategy? Embed, identify with `normEndo`, finite sum of continuous actions: direct.
 -- blueprint.tex profinite-cohom:deflation — continuity of the folded coefficient norm
 theorem coeffTopology_continuous_deflCoeffNeg :
     @Continuous _ _ (coeffTopology A C hlc V) (coeffTopology A C hlc U)
@@ -132,6 +139,15 @@ omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Term-level continuity of the negative-degree deflation term map**
 (`dual-3-2-2-2-2-1`).  `(deflNegTermMap A C hVU n).hom` is continuous for the
 `termTopology` structures at degree `-(n+1)`. -/
+-- Long proof (≈90 tactic lines), PORT_STANDARD rule 7.
+-- * Necessary? Half of it is topology bookkeeping: `termTopology` at `-(n+1)` is only
+--   definitionally the induced product topology on the `Finsupp` carrier, so the proof restates
+--   both topologies (`hDomEq`/`hCodEq`) and walks the sum across the two `AddCommMonoid`
+--   spellings (BUMP A.1, translation 4).
+-- * General lemma / construction? The construction point is `termTopology`: API lemmas at its
+--   definition (the `negSucc` degree as an induced topology, continuity of evaluation) would
+--   remove `hDomEq`/`hCodEq`/`hDomEval` here. That is outside this task's modules.
+-- * Strategy? Coordinatewise continuity through `chainsMap_f_single`: direct, not circular.
 -- blueprint.tex profinite-cohom:deflation — term-level continuity of deflNegTermMap
 theorem termTopology_continuous_deflNegTermMap (n : ℕ) :
     @Continuous _ _ (termTopology A C hlc V (-(n + 1 : ℤ)))

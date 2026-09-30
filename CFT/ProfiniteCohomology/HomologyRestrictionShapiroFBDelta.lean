@@ -95,8 +95,9 @@ theorem inhomogeneousChainsIso_inv_coeff_naturality {C D : Rep k H} (f : C ⟶ D
       HomologicalComplex.Hom.isoOfComponents_hom_f, NatTrans.mapHomologicalComplex_app_f,
       Iso.symm_hom, LinearEquiv.toModuleIso_inv, LinearEquiv.symm_ofLinearMap,
       LinearEquiv.toLinearMap_ofLinearMap]
-    erw [groupHomology.chainsMap_f_single, finsuppToCoinvariantsTensorFree_single,
-      finsuppToCoinvariantsTensorFree_single, hmap]
+    erw [groupHomology.chainsMap_f_single]
+    rw [finsuppToCoinvariantsTensorFree_single]
+    erw [finsuppToCoinvariantsTensorFree_single, hmap]
   rw [Iso.comp_inv_eq, Category.assoc, chainNat, ← Category.assoc, Iso.inv_hom_id,
     Category.id_comp]
 
@@ -113,7 +114,7 @@ theorem barCompChainMap_naturality (P : ProjectiveResolution (Rep.trivial k H k)
   -- naturality of `(coinvariantsTensor).map f`.mapHomologicalComplex at `lift`
   have hnat := ((((Rep.coinvariantsTensor k H).map f).mapHomologicalComplex
       (ComplexShape.down ℕ)).naturality lift).symm
-  erw [← Category.assoc, hnat, Category.assoc, Category.assoc]
+  erw [← Category.assoc]; rw [hnat]; erw [Category.assoc, Category.assoc]
   congr 1
   exact inhomogeneousChainsIso_inv_coeff_naturality f
 

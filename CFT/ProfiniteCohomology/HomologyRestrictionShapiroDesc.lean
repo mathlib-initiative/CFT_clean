@@ -72,7 +72,7 @@ lemma chainsIso_hom_f_single {G : Type u} [Group G] (C : Rep.{u} k G) (i : ℕ)
       = Coinvariants.mk _ (x ⊗ₜ[k] Finsupp.single g (MonoidAlgebra.single (1 : G) (1 : k))) := by
   simp only [groupHomology.inhomogeneousChainsIso, HomologicalComplex.Hom.isoOfComponents_hom_f,
     Iso.symm_hom, LinearEquiv.toModuleIso]
-  erw [ModuleCat.ofHom_apply]
+  rw [ModuleCat.ofHom_apply]
   simp only [LinearEquiv.coe_coe, coinvariantsTensorFreeLEquiv_symm_apply,
     finsuppToCoinvariantsTensorFree_single]
   rfl
@@ -91,7 +91,7 @@ lemma chainsIso_hom_f_single' {G : Type u} [Group G] [DecidableEq G]
       = Coinvariants.mk _ (x ⊗ₜ[k] Finsupp.single g (MonoidAlgebra.single (1 : G) (1 : k))) := by
   simp only [groupHomology.inhomogeneousChainsIso, HomologicalComplex.Hom.isoOfComponents_hom_f,
     Iso.symm_hom, LinearEquiv.toModuleIso]
-  erw [ModuleCat.ofHom_apply]
+  rw [ModuleCat.ofHom_apply]
   simp only [LinearEquiv.coe_coe, coinvariantsTensorFreeLEquiv_symm_apply,
     finsuppToCoinvariantsTensorFree_single]
   rfl
@@ -524,7 +524,7 @@ private lemma resBar_d_hom_toLinearMap {H : Type u} [Group H] (T : Subgroup H) (
   change ((((resFunctor T.subtype).mapHomologicalComplex (ComplexShape.down ℕ)).obj
       (barResolution k H).complex).d (j + 1) j).hom.toLinearMap = _
   rw [Functor.mapHomologicalComplex_obj_d]
-  erw [resMap_hom_toLinearMap]
+  rw [resMap_hom_toLinearMap]
   change ((barComplex k H).d (j + 1) j).hom.toLinearMap = _
   rw [barComplex.d_def]
 
@@ -753,10 +753,10 @@ lemma crossIndHom_Df_gen (i : ℕ) (h : G₁) (a : A₁) (g : Fin i → G₁) :
   rw [show ((barComplex k G₂).X i).ρ (φ h)
           (Finsupp.single (φ ∘ g) (MonoidAlgebra.single (1 : G₂) (1 : k)))
         = Finsupp.single (φ ∘ g) (MonoidAlgebra.single (φ h) (1 : k)) from by
-      erw [Representation.free_single_single]; rw [mul_one]]
+      rw [Representation.free_single_single]; rw [mul_one]]
   rw [show ((barComplex k G₁).X i).ρ h (Finsupp.single g (MonoidAlgebra.single (1 : G₁) (1 : k)))
         = Finsupp.single g (MonoidAlgebra.single h (1 : k)) from by
-      erw [Representation.free_single_single]; rw [mul_one]]
+      rw [Representation.free_single_single]; rw [mul_one]]
   erw [Df_mk]
   rfl
 
@@ -1005,8 +1005,9 @@ theorem indIso_homologyIsoNaturality {G : Type u} [Group G] (S : Subgroup G)
       HomologicalComplex.Hom.isoOfComponents_hom_f, NatTrans.mapHomologicalComplex_app_f,
       Iso.symm_hom, LinearEquiv.toModuleIso_inv, LinearEquiv.symm_ofLinearMap,
       LinearEquiv.toLinearMap_ofLinearMap]
-    erw [groupHomology.chainsMap_f_single, finsuppToCoinvariantsTensorFree_single,
-      finsuppToCoinvariantsTensorFree_single, hmap]
+    erw [groupHomology.chainsMap_f_single]
+    rw [finsuppToCoinvariantsTensorFree_single]
+    erw [finsuppToCoinvariantsTensorFree_single, hmap]
   have chainNatInv :
       (α.mapHomologicalComplex (ComplexShape.down ℕ)).app (barComplex k S)
           ≫ (groupHomology.inhomogeneousChainsIso B).inv
@@ -1049,7 +1050,7 @@ theorem indIso_homologyIsoNaturality {G : Type u} [Group G] (S : Subgroup G)
     erw [reassoc_of% e2, Category.assoc, key, Category.assoc]
   -- assembly
   rw [giso A, giso B]
-  erw [reassoc_of% e1, appeq, star, Category.assoc]
+  erw [reassoc_of% e1]; rw [appeq]; erw [star, Category.assoc]
 
 -- The change-of-group derived-functor/chain-level assembly is heartbeat-heavy.
 set_option backward.isDefEq.respectTransparency false in
@@ -1251,8 +1252,9 @@ theorem _root_.groupHomology.indIso_naturality {G : Type u} [Group G] (S : Subgr
     fun φ => rfl
   rw [hom_eq A, hom_eq B]
   rw [map_eq (Rep.indMap S.subtype f)]
-  erw [← HomologicalComplex.homologyMap_comp_assoc, indIso_chainNaturality S f,
-    HomologicalComplex.homologyMap_comp_assoc, indIso_homologyIsoNaturality S f n]
+  erw [← HomologicalComplex.homologyMap_comp_assoc]
+  rw [indIso_chainNaturality S f, HomologicalComplex.homologyMap_comp_assoc,
+    indIso_homologyIsoNaturality S f n]
   exact (Category.assoc _ _ _).symm
 
 variable (A : Rep k G) (K : Subgroup G) (n : ℕ)
@@ -1733,7 +1735,7 @@ theorem barCoinvψ_eq_coinvChangeMap :
         | add p q hp hq => simp only [single_add, tmul_add, map_add, hp, hq]
         | single g r =>
           rw [barCoinvψ_f_mk]
-          erw [coinvChangeMap_f_mk ψ coeff (barMapψ ψ) i a (single x (MonoidAlgebra.single g r))]
+          rw [coinvChangeMap_f_mk ψ coeff (barMapψ ψ) i a (single x (MonoidAlgebra.single g r))]
           erw [barFreeMapψ_hom_single]
           rfl
 
@@ -1767,7 +1769,7 @@ lemma coinvChangeHom_dNext
     | add p q hp hq => simp only [map_add, hp, hq]
     | tmul a b =>
       rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
-      erw [coinvChange_d_mk' (C := C₁) i (i - 1) a b]
+      rw [coinvChange_d_mk' (C := C₁) i (i - 1) a b]
       erw [coinvChangeHom_mk, coinvChangeHom_mk]
 
 /-- `prevD` on a `ChainComplex _ ℕ` (down shape) in the explicit composition form, with a
@@ -1874,7 +1876,7 @@ theorem D_eq_coinvChangeMap :
     | add p q hp hq => simp only [map_add, hp, hq]
     | tmul a b =>
       rw [D_eq_coinvariantsTensor_barMapφ_mk]
-      erw [coinvChangeMap_f_mk ψ coeff (barMapφ φ ψ hψ) i a b]
+      rw [coinvChangeMap_f_mk ψ coeff (barMapφ φ ψ hψ) i a b]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **DELIVERABLE 3(b): the change-of-group normal-form witness is the generic

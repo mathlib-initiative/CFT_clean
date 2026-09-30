@@ -66,8 +66,21 @@ notes: |
     `barCmpLift_transported_zero_eq_shEval1` 164 → ~65 lines; its marker re-tested: still load-bearing
     (KEY' `Category.assoc` rw, hLHS `homologyMap_comp` rw). The degree `-1` mirror named in the description
     presents `normShortComplex`, not `normShortComplexZero`, so it does not use this lemma (it used item 2's).
-    Not done (optional): `TateCohomologyZeroNat.lean` builds the same `LeftHomologyMapData` twice (lines ~214,
-    ~429) and could be repointed to the new lemma.
+    Remaining hand-built copies (TateCohomologyZeroNat ×2, TateNegOne* ×3, four `sq1`s) are filed as
+    `tasks/port-profinitecohomology-l01-6-1-1-1.yaml`.
+  - Review round 1 (revision 1): rule 7 on item 1's lemma answered by extraction. The general statement is
+    new `CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`: `ShortComplex.moduleCatCyclesMap`,
+    `moduleCatHomologyMap`, `moduleCatLeftHomologyMapData` (for any `φ : S₁ ⟶ S₂` of module short
+    complexes, no marker needed) and `homologyMap_comp_moduleCatHomologyIso_hom` (declared, `upstream`:
+    its statement mixes `moduleCatLeftHomologyData.H` with `↧(ker ⧸ range)`). The degree-0 lemma is now
+    7 lines (no three-questions comment needed); the §C18 `change` in `commf'` is gone with the local
+    `LeftHomologyMapData`. Its marker is still load-bearing (without it the first `rw [← Category.assoc, …]`
+    fails, "Did not find … ?f ≫ ?g ≫ ?h"); annotation evidence updated. Remaining hidden upstream-only row
+    in the ForMathlib file: `moduleCatToCycles_apply_coe` needs `LinearMap.ker` — Mathlib's own
+    `moduleCatToCycles` body states `moduleCat_zero_apply` with `ConcreteCategory.hom` (Mathlib convention).
+    KEY' `rfl`: adding `ModuleCat.hom_ofHom` to the `rw` leaves `shEval1Underlying H B ↑x = … ↑x` that the
+    reducible `rfl` of `rw` cannot close (carrier spelled `(normShortComplexZero _).X₂` vs the `Rep`); the
+    `rfl` passes seamcheck, kept with a comment.
   - Item 3: tagged `restrictedRes`, `tateRes`, `shapiroHomologyIsoNeg`, `tateCorHomologyNeg`, `rhoLinearEquiv`,
     `conjNormalCoeff`, `tateConj` (TateChangeOfGroup) and the four short-complex wrappers of
     `tateCohomologyCoindIso_naturality_δ` (`CompleteResolution.coeffShortComplex`, `completeStandardHomShortComplex`,
@@ -95,4 +108,9 @@ notes: |
     `homologyFunctorIso'` (needs `CategoryWithHomology`); the object-level lemmas are now in
     `CFT/ForMathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean` — use them instead of re-deriving
     `sq1` from `natIsoSc'` (four more copies remain in TateCohomologyZeroNat/TateNegOne*).
+  - next time, for "homology map in the explicit `ker ⧸ range` presentation" use
+    `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` (ForMathlib/.../ShortComplex/ModuleCat.lean);
+    watch for: a `LeftHomologyMapData` on `moduleCatLeftHomologyData` elaborates with `rfl` fields, but
+    `rw`/`ModuleCat.hom_comp` on its fields fails (`K` is not reducibly `↧ker`) — prove the fields as
+    `rfl` / `ModuleCat.hom_ext <LinearMap equation>` rather than `ext`+`rw`.
 

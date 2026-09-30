@@ -151,6 +151,10 @@ the adjunction-unit coefficient factor and the resolution-independence iso of
 `tateCohomologyCoindIso_negOne_conj (Rep.res H.subtype A)`, and folds the two
 `Submodule.mapQ` maps via `Submodule.mapQ_comp`. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20); foundations:restr-complete (Lemma 1.19)
+-- Length (> 40 lines, rule 6): necessary — it inserts `M.inv ≫ M.hom` for the coinduced
+-- module and rewrites with the two factor bridges (`tateNegOne_coeffMap_conj`,
+-- `tateCohomologyCoindIso_negOne_conj`), then folds the `mapQ`s; each step is one rewrite of a
+-- landed lemma. No further general lemma; same shape as `tateNegOne_cor_conj`. Not circular.
 theorem tateRes_negOne_conj (A : Rep k G) (H : Subgroup G) [Finite ↥H] :
     (modifiedHomologyZeroIsoTateNegOne A).hom ≫
         tateRes A H (-1) ≫

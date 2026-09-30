@@ -26,7 +26,12 @@ description: |
   3. Replace the local `have hunfold : … := rfl` ladders in tateProfiniteTransition_self_zero /
      _self_negOne by `rw [tateProfiniteTransition_eq, deflation_apply_zero/…_negOne]`
      (done for _self_neg already), and re-test the three `erw` of _self_negOne with `rw`.
-  4. Update the two annotations in dashboard/annotations.json (keys
+  4. Long-proof extractions named in the rule-6 comments (PORT_STANDARD §3 rule 6):
+     (a) RestrictionLimit.coeffTraceRes: the permutation of `W ⧸ H.subgroupOf W` induced by
+         conjugation with `h ∈ H` (`φ`, `hHconj`, `hrel`, `e` in the equivariance proof) is a
+         general group lemma — extract it; (b) Tate.tateProfiniteTransition_self_{zero,negOne,neg}
+         share "compatible-pair transport ∘ coefficient map = 𝟙 on the trivial layer" — one lemma.
+  5. Update the two annotations in dashboard/annotations.json (keys
      `…::backward.isDefEq.respectTransparency=false::tateProfiniteTransition_self_negOne`,
      `…::tateδ_comp_deflationTateZero_eq`) with the measured `needs`.
 notes: |

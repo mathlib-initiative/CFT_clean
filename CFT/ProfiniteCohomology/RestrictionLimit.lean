@@ -359,6 +359,11 @@ noncomputable def coeffTraceLin :
 -- Transparent wrapper: `Rep.ofHom` of `coeffTraceLin`, the equivariance a `Prop` side goal.
 -- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
+-- Length (> 40 lines, rule 6): the equivariance proof is long because it builds, inline, the
+-- permutation of `W ⧸ (H ⊓ W)` induced by conjugation with `h ∈ H` (`φ`, `hHconj`, `hrel`, `e`).
+-- That permutation is a general group-theoretic lemma (independent of `A`) and is the extraction
+-- candidate (follow-up port-profinitecohomology-l05-2-1). Strategy is the standard one
+-- (reindex the transversal sum); not circular.
 noncomputable def coeffTraceRes :
     Rep.quotientToInvariants (Rep.res H.subtype A) (W.subgroupOf H) ⟶
       Rep.res (restrictionQuotientMap H W) (Rep.quotientToInvariants A W) :=

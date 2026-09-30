@@ -170,6 +170,13 @@ Proof deferred (per degree) to the three clause children
 `deflationTateNeg`). The main theorem is assembled from the three clauses by the
 same `i ≤ 0` case split used for `deflation`/`deflation_comp_deflation`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, degree 0)
+-- Length (> 40 lines, rule 6): necessary as written — it assembles the degree-0 clause from the
+-- presentation
+-- isos (`tateCohomologyZeroIso`) and two `Submodule.mapQ` identities. General lemma: the three
+-- `_self_*` clauses share the pattern "transport ∘ coefficient map = id on the trivial layer"; a
+-- lemma stating it once for `tateCohomologyIsoOfCompatiblePair` at `quotOfQuot U U = ⊥` would cut
+-- all three (follow-up port-profinitecohomology-l05-2-1). Not circular; the local `have … := rfl`
+-- ladder is to be replaced by `tateProfiniteTransition_eq` there (unmeasured seam).
 theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h0 : i = 0) :
     tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi
@@ -230,6 +237,9 @@ identity on `Ĥ⁻¹(G/U, A^U)`.
 
 Proof deferred to `profinite-cohom-4-1-1-1-2`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, degree -1)
+-- Length (> 40 lines, rule 6): same shape as `_self_zero` (degree -1 via
+-- `modifiedHomologyZeroIsoTateNegOne`); same extraction candidate, filed in
+-- port-profinitecohomology-l05-2-1. Not circular.
 theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h1 : i = -1) :
     tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi
@@ -292,6 +302,11 @@ third-isomorphism transport it is the identity on `Ĥⁱ(G/U, A^U)`.
 
 Proof deferred to `profinite-cohom-4-1-1-1-3`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, degrees ≤ -2)
+-- Length (> 40 lines, rule 6): the degree ≤ -2 clause goes through homology duality
+-- (`tateNegIsoHomology`, `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology`); the
+-- statement `hbridge` is spelled out only to fix the `groupHomology.map` form. Same extraction
+-- candidate as `_self_zero` (port-profinitecohomology-l05-2-1). Not circular; the local rfl ladder
+-- was replaced by `tateProfiniteTransition_eq` here.
 theorem tateProfiniteTransition_self_neg {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h2 : i ≤ -2) :
     tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi
@@ -669,119 +684,6 @@ noncomputable def tateProfiniteProfiniteGrp (A : Rep ℤ G) [Module.Finite ℤ A
     (i : ℤ) (hi : i ≤ 0) : ProfiniteGrp.{0} :=
   limit (tateProfiniteFiniteDiagram A i hi ⋙ forget₂ FiniteGrp ProfiniteGrp)
 
-omit [TotallyDisconnectedSpace G] in
-/-- **Faithfulness of the profinite structure** (`profinite-cohom:topology`(i)):
-the underlying additive group of the profinite group `tateProfiniteProfiniteGrp A i`
-is (additively) `Ĥⁱ(G, A) = tateProfinite A i`. Both are the cofiltered limit of
-the same finite layers `Ĥⁱ(G/U, A^U)` — one in `ProfiniteGrp`, one in
-`ModuleCat ℤ` — so the underlying abelian groups agree; this is what makes
-`tateProfiniteProfiniteGrp` *the* profinite topology on `Ĥⁱ(G, A)`.
-
-Proof: both sides are limits of the *same* finite-layer diagram (multiplicative
-vs. additive); the forgetful functors to `Type` create the limits, so both
-underlying sets are the section subgroup, and the bijection transports the
-group law from `Multiplicative` to `Additive` coordinatewise. -/
--- blueprint.tex profinite-cohom:topology (i) (profinite group is `Ĥⁱ(G,A)`)
-theorem tateProfinite_addEquiv_profiniteGrp (A : Rep ℤ G) [Module.Finite ℤ A]
-    (i : ℤ) (hi : i ≤ 0) :
-    Nonempty (Additive ↥(tateProfiniteProfiniteGrp A i hi) ≃+ ↥(tateProfinite A i)) := by
-  classical
-  -- Both sides are limits of the *same* diagram of finite abelian layers
-  -- `Ĥⁱ(G/U, A^U)`: on the ProfiniteGrp side taken multiplicatively (via
-  -- `Multiplicative` + `forget₂ FiniteGrp ProfiniteGrp`), on the `ModuleCat ℤ`
-  -- side additively. The forgetful functors to `Type` create these limits, so
-  -- both underlying sets are the cone-point section subgroup; we transport the
-  -- section descriptions across `Additive`/`Multiplicative`.
-  rw [tateProfinite_of_nonpos A i hi]
-  -- `forget ProfiniteGrp` preserves limits (it factors through `Profinite`).
-  have hpres : ∀ (K : OpenNormalSubgroup G ⥤ ProfiniteGrp.{0}),
-      PreservesLimit K (forget ProfiniteGrp) := by
-    intro K
-    have h1 : PreservesLimit K (forget₂ ProfiniteGrp Profinite ⋙ forget Profinite) :=
-      inferInstance
-    have e : forget₂ ProfiniteGrp Profinite ⋙ forget Profinite = forget ProfiniteGrp :=
-      HasForget₂.forget_comp
-    rwa [e] at h1
-  set D := tateProfiniteDiagram A i hi with hDdef
-  set F := tateProfiniteFiniteDiagram A i hi ⋙ forget₂ FiniteGrp ProfiniteGrp with hFdef
-  have := hpres F
-  let tP := isLimitOfPreserves (forget ProfiniteGrp) (limit.isLimit F)
-  let tM := isLimitOfPreserves (forget (ModuleCat ℤ)) (limit.isLimit D)
-  -- underlying-set ≃ sections, on each side
-  let sP := Types.isLimitEquivSections tP
-  let sM := Types.isLimitEquivSections tM
-  -- a `D`-section built from a limit-`F` element (the section predicates coincide
-  -- definitionally, since `F.map` is `AddMonoidHom.toMultiplicative` of `D.map`)
-  let sec : ↥(limit F) → (D ⋙ forget (ModuleCat ℤ)).sections := fun a =>
-    ⟨fun j => (sP a).val j, fun {u v} f => (sP a).property f⟩
-  let secBack : ↥(limit D) → (F ⋙ forget ProfiniteGrp).sections := fun z =>
-    ⟨fun j => (sM z).val j, fun {u v} f => (sM z).property f⟩
-  -- the underlying bijection
-  let e : ↥(limit F) ≃ ↥(limit D) :=
-    { toFun := fun a => sM.symm (sec a)
-      invFun := fun z => sP.symm (secBack z)
-      left_inv := fun a => by
-        dsimp only
-        have h : secBack (sM.symm (sec a)) = sP a := by
-          apply Subtype.ext; funext j
-          change (sM (sM.symm (sec a))).val j = (sP a).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sP.symm_apply_apply]
-      right_inv := fun z => by
-        dsimp only
-        have h : sec (sP.symm (secBack z)) = sM z := by
-          apply Subtype.ext; funext j
-          change (sP (sP.symm (secBack z))).val j = (sM z).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sM.symm_apply_apply] }
-  -- projections read off the section coordinates on both sides
-  have hcharP : ∀ (a : ↥(limit F)) (j), (sP a).val j = limit.π F j a := fun a j =>
-    Types.isLimitEquivSections_apply tP j a
-  have hcharM : ∀ (z : ↥(limit D)) (j), (sM z).val j = limit.π D j z := fun z j =>
-    Types.isLimitEquivSections_apply tM j z
-  have hchar : ∀ (a : ↥(limit F)) (j), limit.π D j (e a) = limit.π F j a := by
-    intro a j
-    have h : limit.π D j (e a) = (sM (e a)).val j := (hcharM (e a) j).symm
-    rw [h]
-    change (sM (sM.symm (sec a))).val j = limit.π F j a
-    rw [sM.apply_symm_apply]
-    change (sP a).val j = limit.π F j a
-    exact hcharP a j
-  -- `e` sends the multiplicative group law to the additive one
-  have key : ∀ a b : ↥(limit F), e (a * b) = e a + e b := by
-    intro a b
-    apply Concrete.limit_ext D
-    intro j
-    rw [hchar (a * b) j, map_mul, map_add, hchar a j, hchar b j]
-    rfl
-  exact ⟨{ toFun := fun x => e (Additive.toMul x)
-           invFun := fun z => Additive.ofMul (e.symm z)
-           left_inv := fun x => by
-             change Additive.ofMul (e.symm (e (Additive.toMul x))) = x
-             rw [e.symm_apply_apply]; rfl
-           right_inv := fun z => by
-             change e (e.symm z) = z
-             exact e.apply_symm_apply z
-           map_add' := fun x y => key _ _ }⟩
-
-/-- The profinite Tate group `Ĥⁱ(G, A)` (`i ≤ 0`) is **abelian**: commutativity is
-transported from the `ModuleCat ℤ` incarnation `tateProfinite A i` across the
-faithfulness equivalence `tateProfinite_addEquiv_profiniteGrp` (commutativity is a
-`Prop`, so any choice of equivalence suffices).  Registered on the additive
-incarnation `Additive ↥(tateProfiniteProfiniteGrp A i hi)` — reusing the existing
-`AddGroup` structure, so no instance diamond — so that the profinite `p`-Sylow
-machinery (`abelianProfinitePSylow`, `comap_abelianProfinitePSylow_addEquiv`,
-`exact_pSylowMap`) applies to it. -/
--- blueprint.tex profinite-cohom:topology (nonpositive-degree Tate profinite groups are abelian)
-noncomputable instance instAddCommGroupAdditiveTateProfiniteProfiniteGrp
-    (A : Rep ℤ G) [Module.Finite ℤ A] (i : ℤ) (hi : i ≤ 0) :
-    AddCommGroup (Additive ↥(tateProfiniteProfiniteGrp A i hi)) :=
-  { (inferInstance : AddGroup (Additive ↥(tateProfiniteProfiniteGrp A i hi))) with
-    add_comm := fun x y => by
-      obtain ⟨e⟩ := tateProfinite_addEquiv_profiniteGrp A i hi
-      apply e.injective
-      rw [map_add, map_add, add_comm] }
-
 /-- **Projection-compatible transport datum** for the `Module.Finite` profinite
 structure on `Ĥⁱ(G, A)` (`i ≤ 0`, `profinite-cohom:topology`(i)).
 
@@ -809,13 +711,19 @@ structure TateProfiniteTransportGrp (A : Rep ℤ G) [Module.Finite ℤ A]
 /-- **Construction of the projection-compatible transport** for the
 `Module.Finite` profinite structure (`profinite-cohom:topology`(i), `i ≤ 0`).
 
-Re-derives the section-based bijection `e : ↥(limit F) ≃ ↥(limit D)` from the
-proof of `tateProfinite_addEquiv_profiniteGrp`, *keeping* the
+Builds the section-based bijection `e : ↥(limit F) ≃ ↥(limit D)`, *keeping* the
 projection-commutation fact `hchar : limit.π D U (e a) = limit.π F U a` that the
-`Nonempty` statement discards, and composes with the `eqToHom` identification
+`Nonempty` statement `tateProfinite_addEquiv_profiniteGrp` (proved from this
+construction below) discards, and composes with the `eqToHom` identification
 `Ĥⁱ(G,A) = limit D`.  This makes `Ĥⁱ(G,A)` carry the profinite topology via a
 transport that is compatible with the limit structure. -/
 -- blueprint.tex profinite-cohom:topology (i) (projection-compatible transport, `i ≤ 0`)
+-- Length (> 40 lines, rule 6): intrinsic — it builds the section-wise bijection between
+-- two limits of the same diagram (in `ProfiniteGrp` and `ModuleCat ℤ`) and its compatibility with
+-- the projections. It was duplicated verbatim by the proof of
+-- `tateProfinite_addEquiv_profiniteGrp`; that theorem is now proved from this construction
+-- (circular duplication removed). A general "limits of `D` and `D ⋙ Multiplicative` agree"
+-- lemma would be the Mathlib-grade extraction; not attempted here.
 noncomputable def tateProfiniteTransportGrp (A : Rep ℤ G) [Module.Finite ℤ A]
     (i : ℤ) (hi : i ≤ 0) : TateProfiniteTransportGrp A i hi := by
   classical
@@ -896,6 +804,43 @@ noncomputable def tateProfiniteTransportGrp (A : Rep ℤ G) [Module.Finite ℤ A
     rw [eqE.apply_symm_apply]
   rw [hcancel]
   exact hchar a U
+
+omit [TotallyDisconnectedSpace G] in
+/-- **Faithfulness of the profinite structure** (`profinite-cohom:topology`(i)):
+the underlying additive group of the profinite group `tateProfiniteProfiniteGrp A i`
+is (additively) `Ĥⁱ(G, A) = tateProfinite A i`. Both are the cofiltered limit of
+the same finite layers `Ĥⁱ(G/U, A^U)` — one in `ProfiniteGrp`, one in
+`ModuleCat ℤ` — so the underlying abelian groups agree; this is what makes
+`tateProfiniteProfiniteGrp` *the* profinite topology on `Ĥⁱ(G, A)`.
+
+Proof: the `addEquiv` field of `tateProfiniteTransportGrp` (above). There, both sides are
+limits of the *same* finite-layer diagram (multiplicative
+vs. additive); the forgetful functors to `Type` create the limits, so both
+underlying sets are the section subgroup, and the bijection transports the
+group law from `Multiplicative` to `Additive` coordinatewise. -/
+-- blueprint.tex profinite-cohom:topology (i) (profinite group is `Ĥⁱ(G,A)`)
+theorem tateProfinite_addEquiv_profiniteGrp (A : Rep ℤ G) [Module.Finite ℤ A]
+    (i : ℤ) (hi : i ≤ 0) :
+    Nonempty (Additive ↥(tateProfiniteProfiniteGrp A i hi) ≃+ ↥(tateProfinite A i)) :=
+  ⟨(tateProfiniteTransportGrp A i hi).addEquiv⟩
+
+/-- The profinite Tate group `Ĥⁱ(G, A)` (`i ≤ 0`) is **abelian**: commutativity is
+transported from the `ModuleCat ℤ` incarnation `tateProfinite A i` across the
+faithfulness equivalence `tateProfinite_addEquiv_profiniteGrp` (commutativity is a
+`Prop`, so any choice of equivalence suffices).  Registered on the additive
+incarnation `Additive ↥(tateProfiniteProfiniteGrp A i hi)` — reusing the existing
+`AddGroup` structure, so no instance diamond — so that the profinite `p`-Sylow
+machinery (`abelianProfinitePSylow`, `comap_abelianProfinitePSylow_addEquiv`,
+`exact_pSylowMap`) applies to it. -/
+-- blueprint.tex profinite-cohom:topology (nonpositive-degree Tate profinite groups are abelian)
+noncomputable instance instAddCommGroupAdditiveTateProfiniteProfiniteGrp
+    (A : Rep ℤ G) [Module.Finite ℤ A] (i : ℤ) (hi : i ≤ 0) :
+    AddCommGroup (Additive ↥(tateProfiniteProfiniteGrp A i hi)) :=
+  { (inferInstance : AddGroup (Additive ↥(tateProfiniteProfiniteGrp A i hi))) with
+    add_comm := fun x y => by
+      obtain ⟨e⟩ := tateProfinite_addEquiv_profiniteGrp A i hi
+      apply e.injective
+      rw [map_add, map_add, add_comm] }
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Layerwise formula for the transported layer projection** for the

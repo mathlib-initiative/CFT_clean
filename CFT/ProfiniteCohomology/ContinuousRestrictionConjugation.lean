@@ -94,6 +94,13 @@ theorem forget_continuousLayerRes_eq_conj :
             ((ContinuousCohomology.functor k (↥H ⧸ (W₀ : Subgroup G).subgroupOf H) n).map
               (relInvariantsDiscreteModelIso (Rep.res H.subtype A)
                 ((W₀ : Subgroup G).subgroupOf H)).inv) := by
+  -- Length (~45 lines): necessary in substance — at `port-source` this was a 15-line instance
+  -- of `finiteGroupCohomologyIso_groupHom_naturality`; the reshape adds the two relabelling isos
+  -- `relInvariantsDiscreteModelIso`, which must be threaded through the coefficient map
+  -- (`cfHom`, whose type is spelled out) and cancelled on cohomology (`hL`, `h2`). No general
+  -- lemma worth extracting: `map_comp_map_congr` (ContinuousRestriction) already is the reusable
+  -- step, and the rest is one-off bookkeeping. The construction question is the reshape itself
+  -- (the layer is no longer definitionally a discrete model); strategy not circular.
   have : (W₀ : Subgroup G).Normal := W₀.isNormal'
   have : ((W₀ : Subgroup G).subgroupOf H).Normal := W₀.isNormal'.subgroupOf H
   set e₀ := relInvariantsDiscreteModelIso A (W₀ : Subgroup G)

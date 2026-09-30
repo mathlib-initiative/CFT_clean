@@ -1015,7 +1015,8 @@ noncomputable def corResProdSection :
   fun q => (H.subtype (corRep (F.subgroupOf H) (corResProdCosetF hFH q)))
     * corRep H (corResProdCosetH hFH q)
 
--- Transparent wrappers: `corResProdCosetH`/`corResProdCosetF` are `Quotient.map` / `Quotient.liftOn`
+-- Transparent wrappers: `corResProdCosetH`/`corResProdCosetF` are `Quotient.map` /
+-- `Quotient.liftOn`
 -- of known functions, `corResProdSection` is the product of the two known representatives.
 attribute [implicit_reducible] corResProdCosetH corResProdCosetF corResProdSection
 

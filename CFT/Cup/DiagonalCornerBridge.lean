@@ -44,7 +44,7 @@ norm-seam LHS leg of the `p = 0, q = -1` corner into the bare
 `CFT.Cup.eqToHom_d_termIso_inv_single` (`CFT/Cup/Diagonal.lean`), and the
 completed normal form
 `CFT.Cup.phiNonneg00_comp_oneTensorSeam_termIso_inv_single_corner`, mirroring the
-`dgen` + `termIso_eqToIso` + `teq`/`eqfree` technique of
+`dgen` + `termIso_eqToIso` + `tensorHom_eqToHom_eqToHom`/`eqfree` technique of
 `CFT/Cup/DiagonalMixedBridge.lean`.
 
 ## Main declarations
@@ -119,15 +119,6 @@ theorem rhsLeg2_corner_reindexDiag_termIso_inv_single
   have hsign : (Int.negOnePow (0 : ℤ) : ℤ) = 1 := by simp
   rw [hsign, one_smul]
   -- Generic degree-cast transport helpers (templates from `DiagonalMixedBridge`).
-  have dgen : ∀ (x y x' y' : ℤ) (hx : x = x') (hy : y = y'),
-      (X).d x y = eqToHom (by rw [hx]) ≫ (X).d x' y' ≫ eqToHom (by rw [hy]) := by
-    intro x y x' y' hx hy; subst hx; subst hy; simp
-  have tigen : ∀ (D D' : ℤ) (h : D = D'),
-      termIso k H D = eqToIso (by rw [h]) ≪≫ termIso k H D' ≪≫ eqToIso (by rw [h]) := by
-    intro D D' h; subst h; simp
-  have teq : ∀ {W X' Y Z : Rep k H} (h1 : W = Y) (h2 : X' = Z),
-      (eqToHom h1 ⊗ₘ eqToHom h2) = eqToHom (by rw [h1, h2]) := by
-    intro W X' Y Z h1 h2; subst h1; subst h2; simp
   have eqfree : ∀ {a b : ℕ} (h : a = b) (cc : Fin a → H) (rr : k),
       (eqToHom (show Rep.ofMulAction k H (Fin a → H)
             = Rep.ofMulAction k H (Fin b → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
@@ -136,9 +127,10 @@ theorem rhsLeg2_corner_reindexDiag_termIso_inv_single
   -- Normalise `phiNonneg (Int.toNat 0) (-1+1).toNat` to the clean `phiNonneg 0 0`.
   rw [phiNonneg_cast k H ((0 : ℤ).toNat) ((-1 + 1 : ℤ).toNat) 0 0 (by omega) (by omega)]
   -- Normalise the seam differential `X.d (-1+1) (-1)` to `X.d 0 (-1)`.
-  rw [dgen (-1 + 1) (-1) 0 (-1) (by ring) rfl]
+  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (-1 + 1)) (b := (-1))
+      (a' := 0) (b' := (-1)) (by ring) rfl]
   -- Bridge the domain `termIso` degree cast `0+-1+1 = 0`.
-  rw [tigen (0 + -1 + 1) 0 (by ring)]
+  rw [termIso_eqToIso k (0 + -1 + 1) 0 (by ring)]
   -- Merge every applied morphism into a single composite acting on the base
   -- permutation single, collapsing the `eqToHom` degree transports.
   simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, Category.assoc]

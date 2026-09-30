@@ -137,14 +137,6 @@ theorem lhs_reindexDiag_negEdge_single (q : ℤ) (hq : q ≤ -2)
   -- Reduce to the scalar-`1` bridge `key1` by linearity of the whole composite.
   rw [show MonoidAlgebra.single c r = r • MonoidAlgebra.single c (1 : k) by
         rw [MonoidAlgebra.smul_single', mul_one], map_smul, map_smul, map_smul]
-  have dgen : ∀ (x y x' y' : ℤ) (hx : x = x') (hy : y = y'),
-      (completeStandardComplex k H).d x y
-        = eqToHom (by rw [hx]) ≫ (completeStandardComplex k H).d x' y'
-            ≫ eqToHom (by rw [hy]) := by
-    intro x y x' y' hx hy; subst hx; subst hy; simp
-  have tigen : ∀ (D D' : ℤ) (h : D = D'),
-      termIso k H D = eqToIso (by rw [h]) ≪≫ termIso k H D' ≪≫ eqToIso (by rw [h]) := by
-    intro D D' h; subst h; simp
   have key1 :
       (tensorIso (termIso k H (-1)) (termIso k H q)
           ≪≫ ofMulActionTensorIso (k := k) (H := H)
@@ -175,10 +167,10 @@ theorem lhs_reindexDiag_negEdge_single (q : ℤ) (hq : q ≤ -2)
                       rw [termEntries_negSucc, hB]; omega) j)) )
               ((-1 : k) ^ (pos : ℕ)) := by
     rw [reindexDiag]
-    rw [dgen (-1 + q + 1) (-1 + q) (Int.negSucc (0 + B))
-          (Int.negSucc (0 + B + 1)) (by rw [Int.negSucc_eq, hB]; omega)
-          (by rw [Int.negSucc_eq, hB]; push_cast; omega),
-        tigen (-1 + q + 1) (Int.negSucc (0 + B)) (by rw [Int.negSucc_eq, hB]; omega)]
+    rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (-1 + q + 1)) (b := (-1 + q))
+        (a' := (Int.negSucc (0 + B))) (b' := (Int.negSucc (0 + B + 1)))
+        (by rw [Int.negSucc_eq, hB]; omega) (by rw [Int.negSucc_eq, hB]; push_cast; omega),
+        termIso_eqToIso k (-1 + q + 1) (Int.negSucc (0 + B)) (by rw [Int.negSucc_eq, hB]; omega)]
     simp only [Iso.trans_inv, Iso.trans_hom, eqToIso.inv,
       Category.assoc, eqToHom_trans_assoc, eqToHom_refl]
     -- Fold all three `.hom` applications into one composite, then collapse the
@@ -396,27 +388,17 @@ theorem rhsTerm2_reindexDiag_negEdge_single (n : ℕ)
             (Fin (termEntries (Int.negSucc (n + 1))) → H)).hom.hom w) ?_
   -- Reduce the `reindexDiag`/`eqToHom` transport to the bare composite
   -- `φneg_comp_oneTensorD_termIso_inv_single`.
-  have dgen : ∀ (x y x' y' : ℤ) (hx : x = x') (hy : y = y'),
-      (completeStandardComplex k H).d x y
-        = eqToHom (by rw [hx]) ≫ (completeStandardComplex k H).d x' y'
-            ≫ eqToHom (by rw [hy]) := by
-    intro x y x' y' hx hy; subst hx; subst hy; simp
-  have tigen : ∀ (D D' : ℤ) (h : D = D'),
-      termIso k H D = eqToIso (by rw [h]) ≪≫ termIso k H D' ≪≫ eqToIso (by rw [h]) := by
-    intro D D' h; subst h; simp
   have eqfree : ∀ {a b : ℕ} (h : a = b) (cc : Fin a → H) (rr : k),
       (eqToHom (show Rep.ofMulAction k H (Fin a → H)
             = Rep.ofMulAction k H (Fin b → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
         = MonoidAlgebra.single (fun i => cc (finCongr h.symm i)) rr := by
     intro a b h cc rr; subst h; simp
-  have teq : ∀ {W X' Y Z : Rep k H} (h1 : W = Y) (h2 : X' = Z),
-      (eqToHom h1 ⊗ₘ eqToHom h2) = eqToHom (by rw [h1, h2]) := by
-    intro W X' Y Z h1 h2; subst h1; subst h2; simp
   -- Bridge the domain `termIso`/degree cast and the back differential degree cast.
-  rw [tigen (-1 + Int.negSucc (n + 1) + 1) (-(↑(0 + n + 2) : ℤ)) (by
+  rw [termIso_eqToIso k (-1 + Int.negSucc (n + 1) + 1) (-(↑(0 + n + 2) : ℤ)) (by
     rw [show (-1 + Int.negSucc (n + 1) + 1 : ℤ) = Int.negSucc (n + 1) by ring]; omega)]
-  rw [dgen (Int.negSucc (n + 1) + 1) (Int.negSucc (n + 1)) (Int.negSucc n) (Int.negSucc (n + 1))
-    (by omega) (by omega)]
+  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (Int.negSucc (n + 1) + 1))
+      (b := (Int.negSucc (n + 1)))
+      (a' := (Int.negSucc n)) (b' := (Int.negSucc (n + 1))) (by omega) (by omega)]
   simp only [reindexDiag, Category.assoc, Iso.trans_inv, eqToIso.inv,
     Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
     eqToHom_refl, Category.comp_id,

@@ -190,27 +190,18 @@ theorem lhs_reindexDiag_single (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1) (hs : 
   have hb : 1 ≤ b := by omega
   have hgt : ((A:ℤ)+↑b+ -↑b).toNat = A := by omega
   have hbt : (- -(b:ℤ)).toNat = b := by omega
-  have dgen : ∀ (x y x' y' : ℤ) (hx : x = x') (hy : y = y'),
-      (completeStandardComplex k H).d x y
-        = eqToHom (by rw [hx]) ≫ (completeStandardComplex k H).d x' y' ≫ eqToHom (by rw [hy]) := by
-    intro x y x' y' hx hy; subst hx; subst hy; simp
   rw [phiPlusMinus_cast k H ((↑A+↑b+ -↑b : ℤ).toNat) ((- -(↑b : ℤ)).toNat) A b
         (by omega) (by omega) (by omega)]
-  rw [dgen (↑A+↑b+ -↑b+1) (↑A+↑b+ -↑b) (↑A+1) (↑A) (by ring) (by ring)]
-  have tigen : ∀ (D D' : ℤ) (h : D = D'),
-      termIso k H D = eqToIso (by rw [h]) ≪≫ termIso k H D' ≪≫ eqToIso (by rw [h]) := by
-    intro D D' h; subst h; simp
-  rw [tigen (↑A+↑b+ -↑b+1) (↑A+1) (by ring)]
+  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (↑A+↑b+ -↑b+1)) (b := (↑A+↑b+ -↑b))
+      (a' := (↑A+1)) (b' := (↑A)) (by ring) (by ring)]
+  rw [termIso_eqToIso k (↑A+↑b+ -↑b+1) (↑A+1) (by ring)]
   simp only [reindexDiag, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
   rw [← Rep.comp_apply, ← Rep.comp_apply]
   simp only [Iso.trans_inv, Iso.trans_hom, eqToIso.inv, Category.assoc,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   -- Collapse the codomain `eqToHom` transports (all identities at matching degrees).
-  have teq : ∀ {W X' Y Z : Rep k H} (h1 : W = Y) (h2 : X' = Z),
-      (eqToHom h1 ⊗ₘ eqToHom h2) = eqToHom (by rw [h1, h2]) := by
-    intro W X' Y Z h1 h2; subst h1; subst h2; simp
-  simp only [teq, eqToHom_trans_assoc, eqToHom_refl,
+  simp only [tensorHom_eqToHom_eqToHom, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
   -- The leading `eqToHom` on the permutation module reindexes the tuple by `finCongr`.
   have eqfree : ∀ {a b : ℕ} (h : a = b) (cc : Fin a → H) (rr : k),
@@ -330,15 +321,6 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
   obtain ⟨A, rfl⟩ : ∃ A : ℕ, p = (A : ℤ) + (b : ℤ) := ⟨(p + -(b : ℤ)).toNat, by omega⟩
   obtain ⟨R, rfl⟩ : ∃ R : ℕ, b = R + 2 := ⟨b - 2, by omega⟩
   -- Generic cast helpers (templates from `lhs_reindexDiag_single`).
-  have dgen : ∀ (x y x' y' : ℤ) (hx : x = x') (hy : y = y'),
-      (X).d x y = eqToHom (by rw [hx]) ≫ (X).d x' y' ≫ eqToHom (by rw [hy]) := by
-    intro x y x' y' hx hy; subst hx; subst hy; simp
-  have tigen : ∀ (D D' : ℤ) (h : D = D'),
-      termIso k H D = eqToIso (by rw [h]) ≪≫ termIso k H D' ≪≫ eqToIso (by rw [h]) := by
-    intro D D' h; subst h; simp
-  have teq : ∀ {W X' Y Z : Rep k H} (h1 : W = Y) (h2 : X' = Z),
-      (eqToHom h1 ⊗ₘ eqToHom h2) = eqToHom (by rw [h1, h2]) := by
-    intro W X' Y Z h1 h2; subst h1; subst h2; simp
   have eqfree : ∀ {a c : ℕ} (h : a = c) (cc : Fin a → H) (rr : k),
       (eqToHom (show Rep.ofMulAction k H (Fin a → H)
             = Rep.ofMulAction k H (Fin c → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
@@ -348,10 +330,10 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
   rw [phiPlusMinus_cast k H (((A : ℤ) + ↑(R + 2) + (-(↑(R + 2) : ℤ) + 1)).toNat)
         ((-(-(↑(R + 2) : ℤ) + 1)).toNat) (A + 1) (R + 1) (by omega) (by omega) (by omega)]
   -- Normalise the right-factor differential to `X.d (-↑(R+1)) (-↑(R+2))`.
-  rw [dgen (-(↑(R + 2) : ℤ) + 1) (-(↑(R + 2) : ℤ)) (-(↑(R + 1) : ℤ)) (-(↑(R + 2) : ℤ))
-        (by push_cast; ring) rfl]
+  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (-(↑(R + 2) : ℤ) + 1)) (b := (-(↑(R + 2) : ℤ)))
+      (a' := (-(↑(R + 1) : ℤ))) (b' := (-(↑(R + 2) : ℤ))) (by push_cast; ring) rfl]
   -- Bridge the domain `termIso` degree cast `p+q+1 = ↑(A+1)`.
-  rw [tigen ((A : ℤ) + ↑(R + 2) + -(↑(R + 2) : ℤ) + 1) (↑(A + 1)) (by push_cast; ring)]
+  rw [termIso_eqToIso k ((A : ℤ) + ↑(R + 2) + -(↑(R + 2) : ℤ) + 1) (↑(A + 1)) (by push_cast; ring)]
   -- Factor the coefficient out to the very front.
   rw [show (MonoidAlgebra.single c r) = r • MonoidAlgebra.single c (1 : k) from by
         rw [MonoidAlgebra.smul_single', mul_one]]
@@ -371,7 +353,8 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
   -- applied to `single c 1`, all scaled by `r`.  What remains is: peel the leading
   -- permutation `eqToHom` via `eqfree heq`; split `eqToHom_b` into its front
   -- component `eqToHom_B : X_{↑(A+1)+↑(R+1)} → X_{↑A+↑(R+2)}` and identity back
-  -- component (`teq`⁻¹ / `tensorHom_comp_tensorHom`), reassociate so the `(𝟙 ⊗ X.d)`
+  -- component (`tensorHom_eqToHom_eqToHom`⁻¹ / `tensorHom_comp_tensorHom`), reassociate so the
+  --   `(𝟙 ⊗ X.d)`
   -- block matches `phiPlusMinus_comp_oneTensorD_termIso_inv_single k (A+1) R`, and
   -- reconcile the residual front `eqToHom_B` and the `finCongr` reindexings against
   -- the target `τ`-sum by `Fintype.sum_equiv` + `Fin.ext`.
@@ -384,7 +367,8 @@ theorem rhsFamily2_reindexDiag_termIso_inv_single
     rw [show (-(↑(R + 1) : ℤ)) = (-(↑(R + 2) : ℤ) + 1) from by push_cast; ring]
   -- BUMP (A.1): `simp` now collapses the `reindexDiag` back-factor cast
   -- `X_{-↑b'} = X_{-↑(R+2)+1}` and the `dgen` cast `eqToHom_e` to identities *early*
-  -- (`b' := (-(-↑(R+2)+1)).toNat ≡ R+1` by `whnf`), so `teq` never merges the codomain
+  -- (`b' := (-(-↑(R+2)+1)).toNat ≡ R+1` by `whnf`), so `tensorHom_eqToHom_eqToHom` never merges
+  --   the codomain
   -- transport and the goal reads `eqToHom_b' ≫ (eqToHom_B' ⊗ₘ 𝟙 X_{-↑b'}) ≫ (𝟙 ⊗ₘ X.d)`
   -- instead of `eqToHom_b ≫ (𝟙 ⊗ₘ (eqToHom_e ≫ X.d))`.  State the commutation for the
   -- new shape with the `.toNat` degrees generalised (so it is well-typed at `reducible`)
@@ -527,15 +511,6 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
   obtain ⟨b, rfl⟩ : ∃ b : ℕ, q = -(b : ℤ) := ⟨(-q).toNat, by omega⟩
   obtain ⟨A, rfl⟩ : ∃ A : ℕ, p = (A : ℤ) + (b : ℤ) := ⟨(p + -(b : ℤ)).toNat, by omega⟩
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, b = m + 1 := ⟨b - 1, by omega⟩
-  have dgen : ∀ (x y x' y' : ℤ) (hx : x = x') (hy : y = y'),
-      (X).d x y = eqToHom (by rw [hx]) ≫ (X).d x' y' ≫ eqToHom (by rw [hy]) := by
-    intro x y x' y' hx hy; subst hx; subst hy; simp
-  have tigen : ∀ (D D' : ℤ) (h : D = D'),
-      termIso k H D = eqToIso (by rw [h]) ≪≫ termIso k H D' ≪≫ eqToIso (by rw [h]) := by
-    intro D D' h; subst h; simp
-  have teq : ∀ {W X' Y Z : Rep k H} (h1 : W = Y) (h2 : X' = Z),
-      (eqToHom h1 ⊗ₘ eqToHom h2) = eqToHom (by rw [h1, h2]) := by
-    intro W X' Y Z h1 h2; subst h1; subst h2; simp
   have eqfree : ∀ {a c : ℕ} (h : a = c) (cc : Fin a → H) (rr : k),
       (eqToHom (show Rep.ofMulAction k H (Fin a → H)
             = Rep.ofMulAction k H (Fin c → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
@@ -545,10 +520,12 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
   rw [phiPlusMinus_cast k H (((A : ℤ) + ↑(m + 1) + 1 + -(↑(m + 1) : ℤ)).toNat)
         ((- -(↑(m + 1) : ℤ)).toNat) (A + 1) (m + 1) (by omega) (by omega) (by omega)]
   -- Normalise the front-factor differential to `X.d (↑(A+1)+↑(m+1)) (↑((A+1)+m))`.
-  rw [dgen ((A : ℤ) + ↑(m + 1) + 1) ((A : ℤ) + ↑(m + 1)) (↑(A + 1) + ↑(m + 1)) (↑((A + 1) + m))
-        (by push_cast; ring) (by push_cast; ring)]
+  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := ((A : ℤ) + ↑(m + 1) + 1))
+      (b := ((A : ℤ) + ↑(m + 1)))
+      (a' := (↑(A + 1) + ↑(m + 1))) (b' := (↑((A + 1) + m)))
+      (by push_cast; ring) (by push_cast; ring)]
   -- Bridge the domain `termIso` degree cast `p+q+1 = ↑(A+1)`.
-  rw [tigen ((A : ℤ) + ↑(m + 1) + -(↑(m + 1) : ℤ) + 1) (↑(A + 1)) (by push_cast; ring)]
+  rw [termIso_eqToIso k ((A : ℤ) + ↑(m + 1) + -(↑(m + 1) : ℤ) + 1) (↑(A + 1)) (by push_cast; ring)]
   simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, Category.assoc]
   simp only [eqToHom_trans_assoc, eqToHom_refl]
   rw [← Rep.comp_apply]
@@ -568,17 +545,18 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
   -- `reindexDiag hB`/`dgen` source bridge, and `eqR : X_{↑(A+1+m)} ≅ X_{↑A+↑(m+1)}`
   -- the `dgen` target bridge to `p`.
   --
-  -- Merge `eqB` into the differential block, split it factor-wise (`← teq`),
+  -- Merge `eqB` into the differential block, split it factor-wise (`← tensorHom_eqToHom_eqToHom`),
   -- collapse `eqB_L ≫ eqL` / `eqB_R` to identities, and peel `(eqR ⊗ₘ 𝟙)` off the
   -- core `(X.d ⊗ₘ 𝟙)` via the whiskering identities.
   have hb1 : (X).X ((↑(A + 1) : ℤ) + ↑(m + 1)) = (X).X ((↑A : ℤ) + ↑(m + 1) + 1) :=
     congrArg (X).X (by push_cast; ring)
   -- BUMP (A.1): `simp` now collapses the `reindexDiag` back-factor cast
   -- `X_{-↑b'} = X_{-↑(m+1)}` (`b' := (- -↑(m+1)).toNat ≡ m+1` by `whnf`) to `𝟙` *before*
-  -- `teq` can merge it, so `eqB` never forms: the goal carries
+  -- `tensorHom_eqToHom_eqToHom` can merge it, so `eqB` never forms: the goal carries
   -- `(eqToHom_B' ⊗ₘ 𝟙 X_{-↑b'}).hom (eqToHom_b'.hom …)` instead of `eqB.hom …`.  Merge the
   -- two by hand (degrees generalised so the statement is well-typed at `reducible`),
-  -- landing on the `eqToHom hb1 ⊗ₘ 𝟙` shape the pre-bump `← teq hb1 rfl` produced.
+  -- landing on the `eqToHom hb1 ⊗ₘ 𝟙` shape the pre-bump `← tensorHom_eqToHom_eqToHom hb1 rfl`
+  --   produced.
   have hmerge : ∀ (a' b' : ℕ) (ha' : a' = A + 1) (hb' : b' = m + 1)
       (h1 : ((X).X ((↑(A + 1) : ℤ) + ↑(m + 1)) ⊗ (X).X (-(↑(m + 1) : ℤ)) : Rep k H)
         = (X).X ((a' : ℤ) + ↑b') ⊗ (X).X (-(↑b' : ℤ)))
@@ -614,7 +592,7 @@ theorem rhsFamily1_reindexDiag_termIso_inv_single
   --
   -- where `eqR : X_{↑(A+1+m)} ≅ X_{↑A+↑(m+1)}` is the last residual degree cast.
   --
-  -- Remaining route (see task `notes:`): `rw [tigen (↑A+↑(m+1)) ↑(A+1+m) …]` so the
+  -- Remaining route (see task `notes:`): `rw [termIso_eqToIso k (↑A+↑(m+1)) ↑(A+1+m) …]` so the
   -- codomain `termIso` eqToIso cancels `eqR`; `map_sum` (twice) + `Finset.sum_congr`
   -- to descend to a single τ; distribute the codomain iso over each ⊗ₜ summand
   -- (`Iso.trans_hom`, `tensorIso_hom`, `Rep.hom_comp`, `Rep.hom_tensorHom`, the
@@ -725,15 +703,6 @@ lemma phiPlusMinus_caseB_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
   obtain ⟨b, rfl⟩ : ∃ b : ℕ, q = -(b : ℤ) := ⟨(-q).toNat, by omega⟩
   obtain ⟨A, rfl⟩ : ∃ A : ℕ, p = (A : ℤ) := ⟨p.toNat, by omega⟩
   have hAb : A + 1 = b := by omega
-  have dgen : ∀ (x y x' y' : ℤ) (hx : x = x') (hy : y = y'),
-      (X).d x y = eqToHom (by rw [hx]) ≫ (X).d x' y' ≫ eqToHom (by rw [hy]) := by
-    intro x y x' y' hx hy; subst hx; subst hy; simp
-  have tigen : ∀ (D D' : ℤ) (h : D = D'),
-      termIso k H D = eqToIso (by rw [h]) ≪≫ termIso k H D' ≪≫ eqToIso (by rw [h]) := by
-    intro D D' h; subst h; simp
-  have teq : ∀ {W X' Y Z : Rep k H} (h1 : W = Y) (h2 : X' = Z),
-      (eqToHom h1 ⊗ₘ eqToHom h2) = eqToHom (by rw [h1, h2]) := by
-    intro W X' Y Z h1 h2; subst h1; subst h2; simp
   have eqfree : ∀ {a d : ℕ} (h : a = d) (cc : Fin a → H) (rr : k),
       (eqToHom (show Rep.ofMulAction k H (Fin a → H)
             = Rep.ofMulAction k H (Fin d → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
@@ -742,15 +711,16 @@ lemma phiPlusMinus_caseB_rhs1_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
   rw [phiPlusMinus_cast k H (((A : ℤ) + 1 + -(b : ℤ)).toNat) ((-(-(b : ℤ))).toNat)
         ((A : ℤ) + 1 + -(b : ℤ)).toNat (((-(-(b : ℤ))).toNat - 1) + 1)
         (by omega) rfl (by omega)]
-  rw [dgen ((A : ℤ) + 1) (A : ℤ)
-        ((((A : ℤ) + 1 + -(b : ℤ)).toNat : ℤ) + (((((-(-(b : ℤ))).toNat - 1) + 1 : ℕ)) : ℤ))
-        (((((A : ℤ) + 1 + -(b : ℤ)).toNat + ((-(-(b : ℤ))).toNat - 1)) : ℕ) : ℤ)
-        (by omega) (by omega)]
-  rw [tigen ((A : ℤ) + -(b : ℤ) + 1) (((((A : ℤ) + 1 + -(b : ℤ)).toNat : ℕ)) : ℤ) (by omega)]
+  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := ((A : ℤ) + 1)) (b := (A : ℤ))
+      (a' := ((((A : ℤ) + 1 + -(b : ℤ)).toNat : ℤ) + (((((-(-(b : ℤ))).toNat - 1) + 1 : ℕ)) : ℤ)))
+      (b' := (((((A : ℤ) + 1 + -(b : ℤ)).toNat + ((-(-(b : ℤ))).toNat - 1)) : ℕ) : ℤ))
+      (by omega) (by omega)]
+  rw [termIso_eqToIso k ((A : ℤ) + -(b : ℤ) + 1) (((((A : ℤ) + 1 + -(b : ℤ)).toNat : ℕ)) : ℤ)
+      (by omega)]
   simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, ← Rep.comp_apply, Category.assoc]
   simp only [Category.id_comp, eqToHom_trans_assoc, eqToHom_refl]
   rw [← Rep.comp_apply]
-  simp only [teq]
+  simp only [tensorHom_eqToHom_eqToHom]
   rw [← Rep.comp_apply]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
@@ -815,15 +785,6 @@ lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
   obtain ⟨b, rfl⟩ : ∃ b : ℕ, q = -(b : ℤ) := ⟨(-q).toNat, by omega⟩
   obtain ⟨A, rfl⟩ : ∃ A : ℕ, p = (A : ℤ) := ⟨p.toNat, by omega⟩
   have hAb : A + 1 = b := by omega
-  have dgen : ∀ (x y x' y' : ℤ) (hx : x = x') (hy : y = y'),
-      (X).d x y = eqToHom (by rw [hx]) ≫ (X).d x' y' ≫ eqToHom (by rw [hy]) := by
-    intro x y x' y' hx hy; subst hx; subst hy; simp
-  have tigen : ∀ (D D' : ℤ) (h : D = D'),
-      termIso k H D = eqToIso (by rw [h]) ≪≫ termIso k H D' ≪≫ eqToIso (by rw [h]) := by
-    intro D D' h; subst h; simp
-  have teq : ∀ {W X' Y Z : Rep k H} (h1 : W = Y) (h2 : X' = Z),
-      (eqToHom h1 ⊗ₘ eqToHom h2) = eqToHom (by rw [h1, h2]) := by
-    intro W X' Y Z h1 h2; subst h1; subst h2; simp
   have eqfree : ∀ {a d : ℕ} (h : a = d) (cc : Fin a → H) (rr : k),
       (eqToHom (show Rep.ofMulAction k H (Fin a → H)
             = Rep.ofMulAction k H (Fin d → H) by rw [h])).hom (MonoidAlgebra.single cc rr)
@@ -832,15 +793,16 @@ lemma phiPlusMinus_caseB_rhs2_bridge (p q : ℤ) (hp : 0 ≤ p) (hc : p + q = -1
   rw [phiPlusMinus_cast k H (((A : ℤ) + (-(b : ℤ) + 1)).toNat) ((-(-(b : ℤ) + 1)).toNat)
         ((A : ℤ) + (-(b : ℤ) + 1)).toNat (((-(-(b : ℤ) + 1)).toNat - 1) + 1)
         (by omega) rfl (by omega)]
-  rw [dgen (-(b : ℤ) + 1) (-(b : ℤ))
-        (-((((((-(-(b : ℤ) + 1)).toNat - 1) + 1 : ℕ)) : ℤ)))
-        (-((((((-(-(b : ℤ) + 1)).toNat - 1) + 2 : ℕ)) : ℤ)))
-        (by omega) (by omega)]
-  rw [tigen ((A : ℤ) + -(b : ℤ) + 1) (((((A : ℤ) + (-(b : ℤ) + 1)).toNat : ℕ)) : ℤ) (by omega)]
+  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (-(b : ℤ) + 1)) (b := (-(b : ℤ)))
+      (a' := (-((((((-(-(b : ℤ) + 1)).toNat - 1) + 1 : ℕ)) : ℤ)))) (b' :=
+      (-((((((-(-(b : ℤ) + 1)).toNat - 1) + 2 : ℕ)) : ℤ))))
+      (by omega) (by omega)]
+  rw [termIso_eqToIso k ((A : ℤ) + -(b : ℤ) + 1) (((((A : ℤ) + (-(b : ℤ) + 1)).toNat : ℕ)) : ℤ)
+      (by omega)]
   simp only [reindexDiag, Iso.trans_inv, eqToIso.inv, ← Rep.comp_apply, Category.assoc]
   simp only [Category.id_comp, eqToHom_trans_assoc, eqToHom_refl]
   rw [← Rep.comp_apply]
-  simp only [teq]
+  simp only [tensorHom_eqToHom_eqToHom]
   rw [← Rep.comp_apply]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]

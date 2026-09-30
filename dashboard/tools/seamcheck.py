@@ -11,7 +11,10 @@ This tool takes each theorem's STORED proof term from the built .olean and runs 
 term-mode -- and may unfold only `[reducible]`, `[instance_reducible]`, `[implicit_reducible]` definitions.
 A failure means the proof relies on unfolding a plain `def` somewhere (TechDebt Part II §8's notion of a
 defeq seam), whatever the surface syntax. A second check at `.default` records which non-implicit
-constants were unfolded (a superset; not minimised), split into `ours` (CFT.*) and `upstream`.
+constants were unfolded (then minimised), split into `ours` and `upstream` by the constant's DECLARING
+MODULE (`ours` = declared in a module under `CFT`, `CFT.ForMathlib.*` included), not by its name:
+`Rep.ofMulActionDualIso` is ours although it lives in Mathlib's namespace. Each FAIL row carries
+`needs_ours` (the ours subset) and `needs_modules` (need -> declaring module).
 
 Per declaration the driver looks for the core marker (`set_option backward…/maxHeartbeats… in` on the
 declaration -- anywhere in its attached docstring/attribute block -- or inside its body, or file-level)
@@ -174,6 +177,15 @@ def emit (rows : IO.FS.Stream) (s : String) : IO Unit := do
   rows.putStrLn s
   rows.flush
 
+/-- The module that declares `c` (`anonymous` when it is not imported, i.e. declared in this script). -/
+def declModule (env : Environment) (c : Name) : Name :=
+  match env.getModuleIdxFor? c with
+  | some i => env.header.moduleNames[i.toNat]!
+  | none => Name.anonymous
+
+/-- Our code: every module under `CFT` (including `CFT.ForMathlib.*`: ours until it lands upstream). -/
+def oursModule (m : Name) : Bool := (`CFT).isPrefixOf m
+
 end SeamCheck
 
 def SeamCheck.assume : NameSet := ([@@ASSUME@@] : List Name).foldl (fun s n => s.insert n) {}
@@ -207,13 +219,21 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let dflt ← SeamCheck.run v .default (some ref)
         let s0 ← ref.get
         let min? ← SeamCheck.minimise v s0
-        let needs := ", ".intercalate ((match min? with | some l => l | none => s0.toList).map toString)
+        let needsL := match min? with | some l => l | none => s0.toList
+        let needs := ", ".intercalate (needsL.map toString)
+        -- `ours` is decided by the DECLARING MODULE, not by the `CFT.` name prefix: a `def` we declare
+        -- under a Mathlib namespace (`Rep.ofMulActionDualIso`, `HomologicalComplex.reshape`, ...) is
+        -- ours, and so is everything under `CFT.ForMathlib` until it lands upstream.
+        let mods := needsL.map (SeamCheck.declModule env)
+        let oursL := (needsL.zip mods).filterMap fun (c, m) => if SeamCheck.oursModule m then some c else none
+        let ours := ", ".intercalate (oursL.map toString)
+        let modsS := ", ".intercalate (mods.map toString)
         let cap := if min?.isNone then "NOT-CAPTURED" else "min"
         let head ← if min?.isNone then do
             let e2 ← SeamCheck.run v .implicit none s0
             pure (toString ((clean (e2.getD msg)).take 300))
           else pure (toString ((clean msg).take 200))
-        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}"
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}\t[{ours}]\t[{modsS}]"
   -- Completion sentinel: the driver reached the end of the module's constant list.  Without it a
   -- module with no Prop-typed declarations (only `def`/`abbrev` data, e.g.
   -- CFT.ProfiniteCohomology.RestrictedBarResolution) is indistinguishable from a run that died or
@@ -329,10 +349,36 @@ def lookup(markers: dict, fullname: str):
 ASSUME: list[str] = []
 
 
+def _bracket_list(field: str) -> list[str]:
+    return [c.strip() for c in field.strip("[]").split(",") if c.strip()]
+
+
+def prefix_ours(c: str) -> bool:
+    """The OLD name-prefix test, kept only as a fallback for rows/JSON written before the module classifier."""
+    return c.startswith("CFT.") or c.startswith("_private.CFT.")
+
+
+def classify_needs(needs: list[str], f: list[str]) -> tuple[list[str], dict | None]:
+    """`ours` = the constants whose DECLARING MODULE is under `CFT` (column 9, computed in Lean from
+    `env.getModuleIdxFor?`), with the modules themselves in column 10 (parallel to `needs`).
+
+    The name prefix is wrong both ways: `Rep.ofMulActionDualIso` / `HomologicalComplex.reshape` /
+    `ChainComplex.ConnectData.*` are declared in CFT modules under Mathlib namespaces (a hidden seam on
+    them passed rule 2 as `upstream`), and `_private.CFT.*` was missed by the old test here.  A row
+    without the columns (a hand-run old script) falls back to the prefix test."""
+    if len(f) > 9:
+        ours = _bracket_list(f[9])
+        mods = _bracket_list(f[10]) if len(f) > 10 else []
+        return ours, (dict(zip(needs, mods)) if len(mods) == len(needs) else None)
+    return [c for c in needs if prefix_ours(c)], None
+
+
 def check_module(repo: Path, module: str, timeout: int) -> dict:
     script_dir = repo / ".lake" / "seamcheck"
     script_dir.mkdir(parents=True, exist_ok=True)
-    script = script_dir / (module + ".lean")
+    # pid in the name, like the rows file below: two runs in one worktree (a `--assume` what-if next to a
+    # plain run) wrote the same script path and each could measure the other's `assume` list.
+    script = script_dir / f"{module}.{os.getpid()}.lean"
     assume = ", ".join(f"`{c}" for c in ASSUME)   # raw Name literals: the def may live downstream of the checked module
     script.write_text(LEAN_TEMPLATE.replace("@@MODULE@@", module).replace("@@ASSUME@@", assume), encoding="utf-8")
     env = dict(os.environ)
@@ -361,6 +407,9 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
     rows = []
     seen_rows = set()
     row_text = rows_file.read_text(encoding="utf-8", errors="replace") if rows_file.exists() else ""
+    # per-pid files: remove them once read, or every run leaves two files per module behind
+    rows_file.unlink(missing_ok=True)
+    script.unlink(missing_ok=True)
     for line in (row_text + "\n" + out).split("\n"):
         if not line.startswith("SEAMCHECK\t"):
             continue
@@ -372,10 +421,10 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
         if row["status"] == "FAIL":
             needs = [c.strip() for c in f[5].strip("[]").split(",") if c.strip()] if len(f) > 5 else []
             row["needs"] = needs
-            row["needs_ours"] = [c for c in needs if c.startswith("CFT.")]
             row["default"] = f[6] if len(f) > 6 else ""
             row["captured"] = (f[7] == "min") if len(f) > 7 else False
             row["err"] = f[8] if len(f) > 8 else ""
+            row["needs_ours"], row["needs_modules"] = classify_needs(needs, f)
         rows.append(row)
     timeouts = [r for r in rows if r["status"] == "HB-TIMEOUT"]
     # The sentinel goes to the rows file (like every other row), so look for it in BOTH texts: a
@@ -417,7 +466,11 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
                    # `ours` vs `upstream` from this field, so truncating it hid every seam whose
                    # load-bearing set had more than 12 constants (found by review of
                    # CFT.ProfiniteCohomology.ContinuousCochain, where `fixedIncl` was 14th).
-                   "needs": r["needs"], "captured": r.get("captured"), "default": r.get("default"), "err": r["err"][:160]} for r in fails],
+                   "needs": r["needs"],
+                   # module-classified `ours` subset of `needs` (declaring module under `CFT`, ForMathlib
+                   # included) and the declaring module of each need; the gate reads `needs_ours`.
+                   "needs_ours": r["needs_ours"], "needs_modules": r.get("needs_modules"),
+                   "captured": r.get("captured"), "default": r.get("default"), "err": r["err"][:160]} for r in fails],
     }
 
 

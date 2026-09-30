@@ -404,6 +404,17 @@ def unmeasured_modules(d):
     return out
 
 
+def ours_needs(f):
+    """The `ours` constants of a seamcheck FAIL row: those whose DECLARING MODULE is under `CFT` (seamcheck's
+    `needs_ours`, computed in Lean from `env.getModuleIdxFor?`; `CFT.ForMathlib.*` counts as ours). Not the
+    name prefix: `Rep.ofMulActionDualIso`, `HomologicalComplex.reshape`, `ChainComplex.ConnectData.*` are
+    declared in CFT modules under Mathlib namespaces, and the prefix test counted their seams as upstream
+    (a hidden one passed rule 2, a declared one needed no verdict). The prefix test survives only as the
+    fallback for JSON written before the field existed."""
+    if isinstance(f.get("needs_ours"), list):
+        return list(f["needs_ours"])
+    return [c for c in (f.get("needs") or []) if c.startswith("CFT.") or c.startswith("_private.CFT.")]
+
 def cmd_seams(seams_json, files):
     d = json.load(open(seams_json))
     conv = set(json.load(open(REPO / "dashboard/convention.json"))["constants"])
@@ -443,7 +454,7 @@ def cmd_seams(seams_json, files):
         for f in m["fails"]:
             if not f.get("captured"): continue
             res = set(f.get("needs") or []) - conv
-            ours = sorted(c for c in res if (c.startswith("CFT.") or c.startswith("_private.CFT.")))
+            ours = sorted(set(ours_needs(f)) - conv)
             if not ours: continue                                    # convention / upstream: not budgeted
             short = f["name"].split(".")[-1]
             body = re.search(r"(theorem|lemma)\s+" + re.escape(short) + r"\b.*?:=\s*(.{0,20})", src, re.S)

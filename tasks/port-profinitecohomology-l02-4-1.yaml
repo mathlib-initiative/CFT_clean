@@ -1,0 +1,42 @@
+schema_version: "1"
+id: port-profinitecohomology-l02-4-1
+title: "Land the verified `gNegOne` tag: rule-1 cleanup and seam sweep of CFT/Foundations/CompleteResolutionRestrictedLift.lean"
+status: open
+priority: default
+depends_on: []
+summary: "port-profinitecohomology-l02-4 verified that `@[implicit_reducible]` on the transparent wrapper `CFT.Foundations.gNegOne` removes it from the unfold trace of the declared seam TateNegOneShapiroCrux::negOneFwd_apply_eval (full build green). It could not land because touching the defining module brings its file-level attribute and 7 un-baselined hidden `ours` seams into the gate."
+description: |
+  ## Verified (do not re-measure from scratch)
+  In worktree_000056 (task port-profinitecohomology-l02-4, 2026-10-01) the following two edits to
+  `CFT/Foundations/CompleteResolutionRestrictedLift.lean` built green (`Build completed successfully
+  (3705 jobs)`) and seamcheck showed `CFT.Foundations.gNegOne` gone from the `needs` of
+  `CFT.ProfiniteCohomology.negOneFwd_apply_eval`:
+    1. line 50 `attribute [local instance] Fintype.ofFinite` ->
+       `noncomputable local instance instFintypeOfFiniteCRRLift (α : Type*) [Finite α] : Fintype α :=
+         Fintype.ofFinite α`
+    2. `@[implicit_reducible]` between the docstring and `noncomputable def gNegOne`
+       (`(dualStandardComplex_xIso k ↥H 0).hom ≫ transferOfMulAction H 0 ≫
+        (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).inv`, a composite of known maps).
+  Verdict record: `dashboard/definitions/CFT.Foundations.gNegOne.json` (`deferred`, task = this one).
+
+  ## Why it did not land
+  With the file changed, seamcheck finds 7 hidden `ours` seams in the module that are not in
+  `dashboard/seam-baseline.json` (the module has no entry there): inclCoord_smul (needs inclCoord),
+  transferOfMulAction_hom_single (transferOfMulAction), standardToRestrictedLift_covers
+  (standardToRestrictedLift), hSquare1 (transferLinear, transferOfMulAction),
+  inclOfMulAction_hom_single (inclOfMulAction), mem_cosetFiber (cosetFiber),
+  transferOfMulAction_zero_norm (cosetFiber, transferOfMulAction).
+
+  ## Work
+  1. Apply edits 1 and 2 above.
+  2. For each of the 7 theorems: tag the definition if it is a transparent wrapper, give it the API
+     lemma (`_apply`, `mem_…` iff) and repoint, or declare + annotate; one verdict file per definition.
+  3. Update `dashboard/definitions/CFT.Foundations.gNegOne.json` to `tagged`, and update the
+     `needs`/note of the annotation
+     `CFT.ProfiniteCohomology.TateNegOneShapiroCrux::backward.isDefEq.respectTransparency.types=false::negOneFwd_apply_eval`
+     (try deleting that marker; it guards the statement-level spelling
+     `(completeStandardResolution k H).complex.X (-1)` vs `(dualStandardComplex k H).X 0`).
+  4. Full `lake build`, `bash scripts/port-gate.sh` = GATE PASS, commit, `status: complete`.
+notes: |
+  Filed 2026-10-01 by port-profinitecohomology-l02-4 (revision 2). No other open task covers
+  CompleteResolutionRestrictedLift.lean or gNegOne (`grep -l "gNegOne\|CompleteResolutionRestrictedLift" tasks/*.yaml`).

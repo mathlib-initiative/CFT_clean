@@ -1,0 +1,16 @@
+{
+ "definition": "CFT.Foundations.gNegOne",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `gNegOne` in CFT/Foundations/CompleteResolutionRestrictedLift.lean, plus replacing that module's file-level `attribute [local instance] Fintype.ofFinite` (line 50, gate rule 1) by the named `noncomputable local instance instFintypeOfFiniteCRRLift (α : Type*) [Finite α] : Fintype α := Fintype.ofFinite α`",
+   "outcome": "the tag works: full build green and `CFT.Foundations.gNegOne` leaves the unfold trace of TateNegOneShapiroCrux::negOneFwd_apply_eval (its only CFT constant). Not landed here: touching the defining module puts its pre-existing, un-baselined hidden `ours` seams into this contribution's gate scope — seamcheck finds 7 (inclCoord_smul, transferOfMulAction_hom_single, standardToRestrictedLift_covers, hSquare1, inclOfMulAction_hom_single, mem_cosetFiber, transferOfMulAction_zero_norm; the module has no dashboard/seam-baseline.json entry), which is a module sweep of its own. Reverted.",
+   "evidence": "tagged tree: `lake build` = Build completed successfully (3705 jobs) (.lake/rev-build2.log); seamcheck .lake/rev-seams2.json: negOneFwd_apply_eval CFT needs [] (was ['CFT.Foundations.gNegOne'] in .lake/rev-seams.json), CompleteResolutionRestrictedLift hidden ours = the 7 theorems above. Reverted tree rebuilt green (.lake/rev-build3.log)."
+  }
+ ],
+ "reason": "Deferred, not intrinsic: transparent wrapper — `(dualStandardComplex_xIso k ↥H 0).hom ≫ transferOfMulAction H 0 ≫ (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).inv`, a composite of three known maps. The one-line tag is verified; it lands together with the rule-1 cleanup and the 7-seam sweep of its defining module in task port-profinitecohomology-l02-4-1.",
+ "wrapper": "`(dualStandardComplex_xIso k ↥H 0).hom ≫ transferOfMulAction H 0 ≫ (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).inv`",
+ "task": "port-profinitecohomology-l02-4-1",
+ "filed_by": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01"
+}

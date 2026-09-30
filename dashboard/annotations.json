@@ -4854,17 +4854,33 @@
  "CFT.ProfiniteCohomology.TateCohomologyZeroRes::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateRes": {
   "cause": "construction",
   "needs": [
-   "CFT.Foundations.restrictedTateComplex",
-   "CFT.Foundations.restrictedTateComplexHomologyIso",
    "CFT.Foundations.restrictedRes",
+   "CFT.Foundations.restrictedTateComplexHomologyIso",
    "CFT.Foundations.tateRes"
   ],
-  "note": "Degree-0 form of the subgroup Tate restriction, ported new in task port-profinitecohomology-l02-4. The marker `set_option backward.isDefEq.respectTransparency false in` comes from `port-source` and is still load-bearing: the statement is about `CFT.Foundations.tateRes A H 0` while the proof works on its definitional expansion `HomologicalComplex.homologyMap (restrictedRes A H) 0 ≫ (restrictedTateComplexHomologyIso A H 0).hom`, with `restrictedRes = tateComplex.map η` for the `Res ⊣ Coind` unit η, so the two degree-0 bridges (`tateZeroπ_comp_tateCohomologyFunctor_map`, `tateZeroπ_comp_tateCohomologyCoindIso`) only apply across that identification. All four load-bearing definitions live in the already-landed CFT/Foundations/TateChangeOfGroup.lean, each is a transparent wrapper and each has a verdict under dashboard/definitions/ (`restrictedTateComplex`, `restrictedTateComplexHomologyIso` filed by port-profinitecohomology-l01-6; `restrictedRes`, `tateRes` filed here), all `deferred` to the open task port-foundations-tag-pass-2-1 which owns that module (its file-level `attribute [local instance] Fintype.ofFinite` lines and its 12 unbaselined hidden seams). When those four tags land, this marker and this entry should go.",
-  "reason": "declared construction seam: the four load-bearing definitions are transparent wrappers in a landed Foundations module whose tag pass is task port-foundations-tag-pass-2-1; tagging only part of them would not remove the marker.",
+  "note": "Degree-0 form of the subgroup Tate restriction, ported new in task port-profinitecohomology-l02-4. The marker `set_option backward.isDefEq.respectTransparency false in` comes from `port-source` and is still load-bearing: the statement is about `CFT.Foundations.tateRes A H 0` while the proof works on its definitional expansion `HomologicalComplex.homologyMap (restrictedRes A H) 0 ≫ (restrictedTateComplexHomologyIso A H 0).hom`, with `restrictedRes = tateComplex.map η` for the `Res ⊣ Coind` unit η, so the two degree-0 bridges (`tateZeroπ_comp_tateCohomologyFunctor_map`, `tateZeroπ_comp_tateCohomologyCoindIso`) only apply across that identification. The load-bearing definitions all live in the already-landed CFT/Foundations/TateChangeOfGroup.lean and are transparent wrappers. A fourth one, `restrictedTateComplex`, was tagged there by port-foundations-tag-pass-2-1 (now complete), and after merging port/cft it is no longer in `needs` (.lake/rev-seams.json). The three that remain are all `deferred` to the open task port-profinitecohomology-l01-6-1: `restrictedTateComplexHomologyIso` (verdict filed by port-profinitecohomology-l01-6), and `restrictedRes` and `tateRes` (verdicts filed here; that task's notes were extended with them). That task owns the module's remaining tags and its file-level `attribute [local instance] Fintype.ofFinite` lines (98, 572). When it lands the three tags, this marker and this entry should go.",
+  "reason": "declared construction seam: the three remaining load-bearing definitions are transparent wrappers in a landed Foundations module whose tags are deferred to task port-profinitecohomology-l01-6-1; tagging only part of them would not remove the marker.",
   "task": "port-profinitecohomology-l02-4",
   "date": "2026-10-01",
   "minimised": true
  },
+ "CFT.ProfiniteCohomology.TateNegOneShapiroCrux::backward.isDefEq.respectTransparency.types=false::negOneFwd_apply": {
+  "cause": "construction",
+  "needs": [],
+  "note": "Declared statement/`change` seam, ported verbatim from `port-source` (task port-profinitecohomology-l02-4). The seam is the spelling `(completeStandardResolution k H).complex.X (-1)` vs `(dualStandardComplex k H).X 0` (the file's BUMP (A.1) comment): the goal is restated with `change` at the `completeStandardResolution` spelling, and the closing `rw [standardHomEvalNegOneIso_hom_apply]` only matches across it. seamcheck gives `captured: false` for this theorem (the `.implicit` re-check hits `maximum recursion depth`), so its `needs` is the default-transparency unfold trace, a non-minimised superset. The trace's only CFT constant was `CFT.Foundations.standardHomEvalNegOneIso` (.lake/port-seams.json). That definition is a transparent wrapper (`(standardHomEvalNegOneEquiv B).toModuleIso`) and was tagged `@[implicit_reducible]` in this revision (verdict `tagged`). After the tag the trace has no CFT constant (.lake/rev-seams.json); the two spelling definitions `completeStandardResolution` and `completeStandardComplex` are both already tagged (verdicts under dashboard/definitions/). Deleting the marker was tried after the tag and still fails: CFT/ProfiniteCohomology/TateNegOneShapiroCrux.lean:90:6 `Tactic rewrite failed: Did not find an occurrence of the pattern`. So the marker stays.",
+  "task": "port-profinitecohomology-l02-4",
+  "date": "2026-10-01"
+ },
+ "CFT.ProfiniteCohomology.TateNegOneShapiroCrux::backward.isDefEq.respectTransparency.types=false::negOneFwd_apply_eval": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.gNegOne"
+  ],
+  "note": "Declared statement-level seam, ported verbatim from `port-source` (task port-profinitecohomology-l02-4). `gNegOne H` has type at `(completeStandardResolution k H).complex.X (-1)` vs `(dualStandardComplex k H).X 0` (the file's BUMP (A.1) comment) and is fed to `dualHomChainsXEquiv`. seamcheck gives `captured: false` (the `.implicit` re-check hits `maximum recursion depth`), so `needs` lists the CFT constants of the default-transparency unfold trace, a non-minimised superset. Before this revision the trace's CFT constants were exactly `CFT.Foundations.gNegOne` (.lake/port-seams.json, .lake/rev-seams.json). `gNegOne` is a transparent wrapper, a composite of three known maps. Its `@[implicit_reducible]` tag was verified (full build green; `gNegOne` leaves the trace, .lake/rev-seams2.json), but it is `deferred` to task port-profinitecohomology-l02-4-1. The reason is that the defining module CFT/Foundations/CompleteResolutionRestrictedLift.lean carries a file-level `attribute [local instance] Fintype.ofFinite` and 7 un-baselined hidden `ours` seams (dashboard/definitions/CFT.Foundations.gNegOne.json). Re-try deleting the marker when that tag lands.",
+  "task": "port-profinitecohomology-l02-4",
+  "date": "2026-10-01"
+ },
+
  "CFT.Triviality.PElementary::backward.isDefEq.respectTransparency=false::restrictHom_surjective": {
   "cause": "construction",
   "needs": [

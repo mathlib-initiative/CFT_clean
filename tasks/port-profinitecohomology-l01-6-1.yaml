@@ -75,3 +75,18 @@ notes: |
   This file's `priority` was `normal`, which is not in the task schema enum
   (`default` | `high` | `max`) and bounced the parent contribution's post-merge validation; it is
   now `priority: default`.  Scope and description are unchanged (11 definitions still `deferred`).
+
+  ## Update 2026-10-01 (port-profinitecohomology-l02-4 revision; extends this task, no twin filed)
+  Two more transparent wrappers in the same module CFT/Foundations/TateChangeOfGroup.lean join the
+  tag list, with `deferred` verdicts pointing here:
+    * `CFT.Foundations.restrictedRes` - `tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)`;
+    * `CFT.Foundations.tateRes` - `homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`.
+  Together with `restrictedTateComplexHomologyIso` (already on this list) they are the whole
+  remaining load-bearing set of the declared seam
+  `CFT.ProfiniteCohomology.TateCohomologyZeroRes::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateRes`.
+  The fourth one, `restrictedTateComplex`, is already tagged at TateChangeOfGroup.lean:125 by
+  port-foundations-tag-pass-2-1, so drop it from the remaining scope above. Tagging the three
+  should let CFT/ProfiniteCohomology/TateCohomologyZeroRes.lean drop its marker and annotation;
+  re-check it when they land. TateChangeOfGroup.lean still has the file-level
+  `attribute [local instance] Fintype.ofFinite` lines 98 and 572, so gate rule 1 requires cleaning
+  them up in the same pass.

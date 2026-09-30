@@ -547,8 +547,6 @@ theorem mem_abelianProfinitePSylow_of_forall_layer_primaryComponent
   rw [hL, hR, map_nsmul, hπz U]
   exact (σ U).2
 
--- BUMP: A.1 — `default`-only carrier/`eqToHom` seams in the Tate-profinite layer; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 -- `hA` is kept for `port-source`'s signature (rule 5); the proof does not use it.
 set_option linter.unusedVariables false in
 omit [TotallyDisconnectedSpace G] in

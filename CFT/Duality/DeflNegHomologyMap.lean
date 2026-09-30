@@ -69,7 +69,6 @@ theorem map_res_eqToHom {H : Type} [Group H] {A' : Rep ℤ G} {B' : Rep ℤ H}
 
 variable (A C : Rep ℤ G) {V U : Subgroup G} [V.Normal] [U.Normal]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Step 2 of the chains-naturality reconciliation**
 (`dual-3-2-2-2-1-3-3-2-1-2-2`).
 
@@ -96,12 +95,10 @@ theorem homologyMap_chainsMap_deflCoeffNeg [Finite (G ⧸ V)] (hVU : V ≤ U) (n
   -- Unfold `deflCoeffNeg`, absorb the `eqToHom` transport (`map_res_eqToHom`,
   -- rewriting
   -- `deflProj = QuotientGroup.quotientQuotientEquivQuotient.comp (mk' (quotOfQuot V U))`).
-  rw [deflCoeffNeg]
-  rw [map_res_eqToHom _ _ (infTransEquiv_comp_mk'_eq_deflProj hVU)]
-  -- Split the coefficient (`Functor.map_comp`), fuse via `map_comp`, and refold the
-  -- `mk'`-part as `deflationHomology`, letting `simp` absorb the `toCoinvariants`
-  -- defeq and the `Fintype` instance bookkeeping.
-  simp only [Category.assoc, ← groupHomology.map_comp, deflationHomology_as_map]
+  rw [deflCoeffNeg, map_res_eqToHom _ _ (infTransEquiv_comp_mk'_eq_deflProj hVU)]
+  -- Fuse via `map_comp` and refold the `mk'`-part as `deflationHomology`; the closing
+  -- `rfl` absorbs the `toCoinvariants` defeq and the `Fintype` instance bookkeeping.
+  simp only [← groupHomology.map_comp, deflationHomology_as_map]
   rfl
 
 end CFT.Duality

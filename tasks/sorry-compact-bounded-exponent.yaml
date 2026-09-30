@@ -77,7 +77,7 @@ notes: |
   is `B† ∘ B` (Mathlib adjoint), which is what sidesteps the product-measurability problem on
   non-second-countable `M`.
 
-  New helper lemmas live in `CFT.ProfiniteCohomology.CompactBoundedExponent` (19 declarations, all
+  New helper lemmas live in namespace `CFT.ProfiniteCohomology.CompactBoundedExponent` (16 lemmas, all
   <= 40-line proofs). No new `def`s (all objects are passed as hypotheses/existentials), so seamcheck reports
   0 hidden `ours`; the 14 hidden fails are upstream-only (Mathlib `mkOfCompact`, `LinearMap.mkContinuous`, …).
 
@@ -92,5 +92,7 @@ notes: |
     (the unfolded `w` reappears); prove the step for an arbitrary `w` and instantiate instead.
   - Watch for: a final `refine lemma … key` whose `key` mentions a `let`-bound CLM composite
     (`(toLp).comp B₀`) timed out at `whnf` (200000 heartbeats); `simp only [B, T, comp_apply] at key` first.
-  - The `B†` postfix (scoped `InnerProduct`) does not parse in application position (`B† w`); write
-    `(adjoint B) w`.
+  - Watch for: `port_gate_check.py sig_items` treats any line *starting* with `lemma`/`def`/`theorem` — even
+    inside a docstring (here the base module doc ended in a line `lemma. -/`) — as a declaration, so rewriting
+    that docstring makes rule 5 report a phantom "signature removed". Keep such lines (and the following
+    lines up to the first `by`/`:=`) verbatim, or check with `sig_set(base) - sig_set(cur)` before the gate.

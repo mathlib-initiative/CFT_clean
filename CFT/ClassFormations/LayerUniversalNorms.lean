@@ -278,6 +278,7 @@ theorem layerUniversalNorms_le_comap (A : Rep k G) (U : OpenNormalSubgroup G)
 /-- The per-layer universal norms `UN_U(A) = layerUniversalNorms A U` packaged as
 the residual `G ⧸ U`-representation, restricting the `G/U`-action on `A^U`. -/
 -- blueprint.tex cf:universal-norms-lc (`UN_U(A)` as a `G/U`-module)
+@[implicit_reducible]
 noncomputable def layerUniversalNormsRep (A : Rep k G) (U : OpenNormalSubgroup G) :
     Rep k (G ⧸ U.toSubgroup) :=
   Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) (layerUniversalNorms A U)
@@ -287,6 +288,7 @@ noncomputable def layerUniversalNormsRep (A : Rep k G) (U : OpenNormalSubgroup G
 as a morphism of `G ⧸ U`-representations, built from the `G/U`-invariance of the
 per-layer universal norms (`layerUniversalNorms_invt`). -/
 -- blueprint.tex cf:universal-norms-lc (`UN_U(A) ↪ A^U` as `G/U`-modules)
+@[implicit_reducible]
 noncomputable def layerUniversalNormsSubtype (A : Rep k G) (U : OpenNormalSubgroup G) :
     layerUniversalNormsRep A U ⟶ Rep.quotientToInvariants A U.toSubgroup :=
   Rep.subtype (Rep.quotientToInvariants A U.toSubgroup) (layerUniversalNorms A U)

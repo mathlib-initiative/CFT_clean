@@ -150,108 +150,32 @@ structure TateProfiniteTransportGrpOfFinite (A : Rep ℤ G) (i : ℤ) (hi : i �
       = limit.π (tateProfiniteFiniteDiagramOfFinite A i hi hfin ⋙
           forget₂ FiniteGrp ProfiniteGrp) U a
 
--- BUMP: A.1 — `ModuleCat.comp_apply` across the
--- `tateProfinite A i ≡ limit (tateProfiniteDiagram A i hi)` `eqToHom` seam; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Construction of the projection-compatible transport** for the finite-layer
 profinite structure (`profinite-cohom:topology`(i), `i ≤ 0`, abstracted).
 
-Re-derives the section-based bijection `e : ↥(limit F) ≃ ↥(limit D)` from the proof
-of `tateProfinite_addEquiv_profiniteGrpOfFinite`, *keeping* the
-projection-commutation fact `hchar : limit.π D U (e a) = limit.π F U a` that the
-`Nonempty` statement discards, and composes with the `eqToHom` identification
-`Ĥⁱ(G,A) = limit D`. Verbatim mirror of `tateProfiniteTransportGrp`. -/
+`tateProfiniteLimitAddEquiv` (`Tate.lean`) for the finite-layer diagram
+`tateProfiniteFiniteDiagramOfFinite`, whose underlying types are the layers
+`Multiplicative Ĥⁱ(G/U, A^U)` (`Multiplicative.toAdd` componentwise) — the same construction
+as `tateProfiniteTransportGrp`, applied to the abstract-finiteness diagram. -/
 -- blueprint.tex profinite-cohom:topology (i)
 -- (projection-compatible transport, `i ≤ 0`, abstracted)
--- Length (> 40 lines, rule 6): intrinsic — the section-wise bijection between two limits of
--- the same finite-layer diagram (in `ProfiniteGrp` and `ModuleCat ℤ`) plus its projection
--- compatibility. Its duplicate inside `tateProfinite_addEquiv_profiniteGrpOfFinite` was removed
--- (that theorem is now the `addEquiv` of this datum). `tateProfiniteTransportGrp` (`Tate.lean`)
--- is the `[Module.Finite ℤ A]` special case and could be derived from this one, but it lives
--- upstream of this module; a general "limits of `D` and `D ⋙ Multiplicative` agree" lemma is
--- the Mathlib-grade extraction, not attempted here. No circularity.
 noncomputable def tateProfiniteTransportGrpOfFinite (A : Rep ℤ G) (i : ℤ) (hi : i ≤ 0)
     (hfin : TateProfiniteLayersFinite A i hi) :
-    TateProfiniteTransportGrpOfFinite A i hi hfin := by
-  classical
-  have hpres : ∀ (K : OpenNormalSubgroup G ⥤ ProfiniteGrp.{0}),
-      PreservesLimit K (forget ProfiniteGrp) := by
-    intro K
-    have h1 : PreservesLimit K (forget₂ ProfiniteGrp Profinite ⋙ forget Profinite) :=
-      inferInstance
-    have e : forget₂ ProfiniteGrp Profinite ⋙ forget Profinite = forget ProfiniteGrp :=
-      HasForget₂.forget_comp
-    rwa [e] at h1
-  set D := tateProfiniteDiagram A i hi with hDdef
-  set F := tateProfiniteFiniteDiagramOfFinite A i hi hfin ⋙ forget₂ FiniteGrp ProfiniteGrp
-    with hFdef
-  haveI := hpres F
-  let tP := isLimitOfPreserves (forget ProfiniteGrp) (limit.isLimit F)
-  let tM := isLimitOfPreserves (forget (ModuleCat ℤ)) (limit.isLimit D)
-  let sP := Types.isLimitEquivSections tP
-  let sM := Types.isLimitEquivSections tM
-  let sec : ↥(limit F) → (D ⋙ forget (ModuleCat ℤ)).sections := fun a =>
-    ⟨fun j => (sP a).val j, fun {u v} f => (sP a).property f⟩
-  let secBack : ↥(limit D) → (F ⋙ forget ProfiniteGrp).sections := fun z =>
-    ⟨fun j => (sM z).val j, fun {u v} f => (sM z).property f⟩
-  let e : ↥(limit F) ≃ ↥(limit D) :=
-    { toFun := fun a => sM.symm (sec a)
-      invFun := fun z => sP.symm (secBack z)
-      left_inv := fun a => by
-        dsimp only
-        have h : secBack (sM.symm (sec a)) = sP a := by
-          apply Subtype.ext; funext j
-          change (sM (sM.symm (sec a))).val j = (sP a).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sP.symm_apply_apply]
-      right_inv := fun z => by
-        dsimp only
-        have h : sec (sP.symm (secBack z)) = sM z := by
-          apply Subtype.ext; funext j
-          change (sP (sP.symm (secBack z))).val j = (sM z).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sM.symm_apply_apply] }
-  have hcharP : ∀ (a : ↥(limit F)) (j), (sP a).val j = limit.π F j a := fun a j =>
-    Types.isLimitEquivSections_apply tP j a
-  have hcharM : ∀ (z : ↥(limit D)) (j), (sM z).val j = limit.π D j z := fun z j =>
-    Types.isLimitEquivSections_apply tM j z
-  have hchar : ∀ (a : ↥(limit F)) (j), limit.π D j (e a) = limit.π F j a := by
-    intro a j
-    have h : limit.π D j (e a) = (sM (e a)).val j := (hcharM (e a) j).symm
-    rw [h]
-    change (sM (sM.symm (sec a))).val j = limit.π F j a
-    rw [sM.apply_symm_apply]
-    change (sP a).val j = limit.π F j a
-    exact hcharP a j
-  have key : ∀ a b : ↥(limit F), e (a * b) = e a + e b := by
-    intro a b
-    apply Concrete.limit_ext D
-    intro j
-    rw [hchar (a * b) j, map_mul, map_add, hchar a j, hchar b j]
-    rfl
-  let addE : Additive ↥(limit F) ≃+ ↥(limit D) :=
-    { toFun := fun x => e (Additive.toMul x)
-      invFun := fun z => Additive.ofMul (e.symm z)
-      left_inv := fun x => by
-        change Additive.ofMul (e.symm (e (Additive.toMul x))) = x
-        rw [e.symm_apply_apply]; rfl
-      right_inv := fun z => by
-        change e (e.symm z) = z
-        exact e.apply_symm_apply z
-      map_add' := fun x y => key _ _ }
-  let eqE : ↥(tateProfinite A i) ≃+ ↥(limit D) :=
-    (eqToIso (tateProfinite_of_nonpos A i hi)).toLinearEquiv.toAddEquiv
-  refine { addEquiv := addE.trans eqE.symm, π_apply := ?_ }
-  intro U a
-  -- BUMP (A.1, translation 3): state the pointwise composite directly; `rw [tateProfiniteπ,
-  -- ModuleCat.comp_apply]` no longer matches across the `tateProfinite A i` / `limit D` seam.
-  change (limit.π (tateProfiniteDiagram A i hi) U)
-    ((eqToHom (tateProfinite_of_nonpos A i hi)) (eqE.symm (e a))) = limit.π F U a
-  have hcancel : (eqToHom (tateProfinite_of_nonpos A i hi)) (eqE.symm (e a)) = e a := by
-    change eqE (eqE.symm (e a)) = e a
-    rw [eqE.apply_symm_apply]
-  rw [hcancel]
-  exact hchar a U
+    TateProfiniteTransportGrpOfFinite A i hi hfin :=
+  let h : (tateProfiniteFiniteDiagramOfFinite A i hi hfin ⋙ forget₂ FiniteGrp ProfiniteGrp) ⋙
+      forget ProfiniteGrp ≅ tateProfiniteDiagram A i hi ⋙ forget (ModuleCat ℤ) :=
+    NatIso.ofComponents (fun U =>
+      (Multiplicative.toAdd : Multiplicative ↥((tateProfiniteDiagram A i hi).obj U) ≃ _).toIso)
+      (fun _ => rfl)
+  have hmul : ∀ (U : OpenNormalSubgroup G) (x y : ↥((tateProfiniteFiniteDiagramOfFinite A i hi
+      hfin ⋙ forget₂ FiniteGrp ProfiniteGrp).obj U)),
+      h.hom.app U (x * y) = h.hom.app U x + h.hom.app U y :=
+    fun _ _ _ => rfl
+  { addEquiv := tateProfiniteLimitAddEquiv A i hi
+      (tateProfiniteFiniteDiagramOfFinite A i hi hfin ⋙ forget₂ FiniteGrp ProfiniteGrp) h hmul
+    π_apply := fun U a => tateProfiniteπ_tateProfiniteLimitAddEquiv A i hi
+      (tateProfiniteFiniteDiagramOfFinite A i hi hfin ⋙ forget₂ FiniteGrp ProfiniteGrp) h hmul
+      U a }
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Faithfulness of the profinite structure** (`profinite-cohom:topology`(i)):

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l06-2-1
 title: "Deduplicate the ProfiniteGrp transport of Tate.lean and TopologyFiniteLayers.lean"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: >
@@ -32,3 +32,31 @@ description: |
   Full `lake build`, then `bash scripts/port-gate.sh`.
 notes: |
   Filed 2026-10-02 by port-profinitecohomology-l06-2 (review round 2 fold-in).
+  2026-10-02 (port-profinitecohomology-l06-2-1): done. Tate.lean gains a `LimitTransport` section:
+  `limitForgetIsoOfForgetIso` (Type-level iso `forget (limit F) ≅ forget (limit D)` from a natural iso
+  `h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat ℤ)`, via `preservesLimitIso` +
+  `HasLimit.isoOfNatIso`), its projection lemma `limitForgetIsoOfForgetIso_hom_π`,
+  `limitAddEquivOfForgetIso` (+ `_π`) given `hmul` (components send `*` to `+`), and the Tate-level
+  `tateProfiniteLimitAddEquiv` (+ `tateProfiniteπ_tateProfiniteLimitAddEquiv`) composing with
+  `eqToHom (tateProfinite_of_nonpos …).symm` (an explicit AddEquiv whose `toFun` IS the `eqToHom`, so
+  the projection lemma is a plain `rw` chain: `← ConcreteCategory.comp_apply, eqToHom_trans_assoc`).
+  `tateProfiniteTransportGrp` / `tateProfiniteTransportGrpOfFinite` are now ~15-line terms: `h` =
+  `NatIso.ofComponents (Multiplicative.toAdd.toIso) (fun _ => rfl)`, `hmul` = `rfl`. The `.types`
+  marker in TopologyFiniteLayers was not load-bearing any more and is gone; both modules: hidden ours 0,
+  no new seams (seamcheck: all six new theorems OK). Statements unchanged (gate rule 5).
+  Review round 1 (§C18): the `change` restating the `map_add` goal in `limitAddEquivOfForgetIso` was
+  replaced by `rw [Equiv.trans_apply ×3, toMul_add, Iso.toEquiv_fun]` (one `Iso.toEquiv_fun` rewrites
+  all three occurrences).
+  Lessons:
+  - next time, transport between limits in two concrete categories with the same underlying
+    Type-functor by `preservesLimitIso G F ≪≫ HasLimit.isoOfNatIso h ≪≫ (preservesLimitIso G' D).symm`
+    and read the projection fact off `preservesLimitIso_inv_π`/`HasLimit.isoOfNatIso_hom_π` with
+    `ConcreteCategory.congr_hom`; it replaces an ~80-line `Types.isLimitEquivSections` section bijection.
+  - next time, watch for `Iso.toLinearEquiv … |>.toAddEquiv` on ModuleCat isos: after
+    `LinearEquiv.coe_toAddEquiv` the coercion is `AddEquivClass.toAddEquiv`, for which Mathlib has no
+    apply lemma; build the AddEquiv with `toFun := eqToHom _` literally instead.
+  - next time, give the `eqToHom`-transport target explicitly (`toFun := eqToHom p.symm`) rather than
+    `(eqToIso p).toLinearEquiv.toAddEquiv.symm`: it removes the `change eqE (eqE.symm _)` seam.
+  - next time, before writing `change` to expose a bundled-equiv goal, try
+    `rw [Equiv.trans_apply, …, Iso.toEquiv_fun]` — reviewers reject a `change` the API lemmas give (§C18).
+

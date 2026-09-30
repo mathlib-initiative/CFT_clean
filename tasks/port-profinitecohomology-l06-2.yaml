@@ -97,7 +97,14 @@ notes: |
   (81 lines) is now `⟨(tateProfiniteTransportGrpOfFinite …).addEquiv⟩` (moved after the datum);
   comments on tateProfiniteTransportGrpOfFinite, tateProfiniteDiagramNatTrans.naturality,
   tateProfiniteTransition_zero_eq_quotientMap.
+  Revision (gate 5): port/cft had meanwhile landed `attribute [implicit_reducible] compatibleInvariantsMap`
+  (port-profinitecohomology-l01-6-1-1-1); with this worktree's header `@[implicit_reducible]` the trial merge
+  failed ("failed to set `[implicit_reducible]` ... already `[implicit_reducible]`"). Merged port/cft, dropped the
+  header tag, kept the attribute line; verdict file notes the change. Full build green, gate PASS.
   Lessons:
+  - next time you tag a definition in an already-landed module, `git merge port/cft` and
+    `git grep -n 'implicit_reducible.*<name>' port/cft -- CFT` before reporting: a concurrent task tagging
+    the same wrapper makes the double tag a hard build error at the trial merge, not a textual conflict.
   - next time, run the `omit` insertion to a fixed point from a fresh build log each round: dropping
     an unused instance from one lemma exposed 4 more rounds of unusedSectionVars warnings
     (TechDebt.md Part I unusedSectionVars row already says iterate; the trap here was a docstring

@@ -206,12 +206,14 @@ functorial input): for `V' ≤ V ≤ U`, the raw change-of-group map
 `Ind_{G⧸V'}(A^{V'})`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — change-of-group preserves the invariants term
 theorem layerInfResSESaX2Raw_maps_invariants {V' V : Subgroup G} [V.Normal] [V'.Normal]
-    (h : V' ≤ V) (_hVU : V ≤ (U : Subgroup G)) :
+    (h : V' ≤ V) (hVU : V ≤ (U : Subgroup G)) :
     ∀ z ∈ Representation.invariants
         ((ind (Rep.quotientToInvariants A V)).ρ.comp (layerImgQuot U V).subtype),
       layerInfResSESaX2Raw A h z ∈
         Representation.invariants
           ((ind (Rep.quotientToInvariants A V')).ρ.comp (layerImgQuot U V').subtype) := by
+  -- `hVU` is part of the stated interface but not needed by the proof.
+  have _ := hVU
   intro z hz
   rw [Representation.mem_invariants]
   intro u'
@@ -1858,9 +1860,12 @@ isos `layerQuotQuotEquiv`, i.e.
 `(layerQuotQuotEquiv h_V).symm ∘ (layerQuotQuotEquiv h_V')`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer group hom (G/V')/(U/V') → (G/V)/(U/V)
 noncomputable def layerInfResSESaLayerHom {V V' : LayerInfResIndexCat U}
-    (_h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
+    (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     ((G ⧸ (V'.obj.unop : Subgroup G)) ⧸ layerImgQuot U (V'.obj.unop : Subgroup G)) →*
       ((G ⧸ (V.obj.unop : Subgroup G)) ⧸ layerImgQuot U (V.obj.unop : Subgroup G)) :=
+  -- `h` is kept in the signature (it documents `V' ≤ V`, and every caller supplies it) but the
+  -- map itself does not depend on it; `haveI` inlines, so this adds nothing to the term.
+  haveI _ := h
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   haveI : (U : Subgroup G).Normal := U.isNormal'

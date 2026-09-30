@@ -88,6 +88,13 @@ noncomputable def contIndRepr (A : Rep k G)
     rw [map_mul, mul_inv_rev, mul_assoc]
     rfl
 
+/-- Pointwise formula for the coinduction action `contIndRepr`. -/
+theorem contIndRepr_apply_apply (A : Rep k G)
+    [TopologicalSpace A] [DiscreteTopology A] [IsTopologicalAddGroup A]
+    [ContinuousConstSMul k A] (σ : G) (x : C(G, A)) (τ : G) :
+    contIndRepr A σ x τ = A.ρ σ (x (σ⁻¹ * τ)) :=
+  rfl
+
 /-- **Continuous coinduced module** `Ind_G(A) = Map(G, A)` (blueprint
 `foundations:ind`): for a profinite group `G` and a discrete `G`-module `A`, the
 `k`-module `C(G, A)` of continuous maps (`A` discrete) equipped with the
@@ -97,6 +104,7 @@ coinduction action `(σ · x)(τ) = A.ρ σ (x (σ⁻¹ τ))`.
 `C(G, A)` inherits its `k`-module structure from Mathlib's `ContinuousMap`
 algebra. -/
 -- blueprint.tex foundations:ind (Definition, induced/coinduced module)
+@[implicit_reducible]
 noncomputable def contInd (A : Rep k G) : Rep k G :=
   letI : TopologicalSpace A := ⊥
   haveI : DiscreteTopology A := ⟨rfl⟩
@@ -114,6 +122,7 @@ section ShiftUp
 `a ↦ (τ ↦ a)`: a constant map is continuous. It is a morphism of `G`-modules:
 `(σ · const a)(τ) = A.ρ σ ((const a)(σ⁻¹ τ)) = A.ρ σ a = const (A.ρ σ a)(τ)`. -/
 -- blueprint.tex foundations:ind (inclusion of constants)
+@[implicit_reducible]
 noncomputable def contShiftUpHom (A : Rep k G) : A ⟶ contInd A :=
   letI : TopologicalSpace A := ⊥
   haveI : DiscreteTopology A := ⟨rfl⟩
@@ -136,6 +145,7 @@ noncomputable def contShiftUpHom (A : Rep k G) : A ⟶ contInd A :=
 `foundations:ind`), the continuous analogue of `shiftUp A` from
 `CFT/Foundations/DimensionShift.lean`. -/
 -- blueprint.tex foundations:ind (cokernel of the constant inclusion)
+@[implicit_reducible]
 noncomputable def contShiftUp (A : Rep k G) : Rep k G := cokernel (contShiftUpHom A)
 
 end ShiftUp
@@ -218,11 +228,9 @@ theorem isDiscrete_contInd {A : Rep k G} (hA : IsDiscrete A) : IsDiscrete (contI
   -- `g ∈ N ⊆ u ∩ T`, and `N` is a subgroup so `g⁻¹ ∈ N ⊆ u ∩ T` as well.
   have hgW : g ∈ u ∩ T := hN hg
   have hginvW : g⁻¹ ∈ u ∩ T := hN (N.toOpenSubgroup.toSubgroup.inv_mem hg)
-  change (contInd A).ρ g x = x
-  change (contIndRepr A) g x = x
+  change (contIndRepr A) g xc = xc
   ext τ
-  change A.ρ g (xc (g⁻¹ * τ)) = xc τ
-  rw [hVfix g⁻¹ hginvW.1 τ]
+  rw [contIndRepr_apply_apply, hVfix g⁻¹ hginvW.1 τ]
   exact Set.mem_iInter₂.1 hgW.2 (xc τ) ⟨τ, rfl⟩
 
 /-- **Discreteness of the continuous dimension shift** (blueprint `foundations:ind`,
@@ -299,6 +307,7 @@ for the continuous dimension shift, realised as the cokernel sequence of the
 continuous inclusion of constants (`contShiftUp A` is `cokernel (contShiftUpHom A)`
 by definition). Mirrors `shiftUpShortComplex`. -/
 -- blueprint.tex foundations:ind (defining short exact sequence)
+@[implicit_reducible]
 noncomputable def contShiftUpShortComplex (A : Rep k G) : ShortComplex (Rep k G) :=
   ShortComplex.mk (contShiftUpHom A) (cokernel.π (contShiftUpHom A))
     (cokernel.condition _)

@@ -142,3 +142,16 @@ notes: |
   `bash scripts/port-gate.sh` -> GATE PASS (.lake/gate-merge.log: 3 changed Lean files vs
   f592e99f4, sorry census 5/7, rule 1 OK, 0 linter warnings, statements preserved,
   "hidden ours 0; declared ours 0").
+
+  --- 2026-09-30, added by port-foundations-tag-pass-1-1; SATISFIED by the
+  2026-09-30/2026-10-01 revisions recorded above, kept for the record ---
+  Fold in the twelfth tag of `port-foundations-tag-pass-1`: `shResLinYonedaFunctor`
+  (`attribute [implicit_reducible] shResLinYonedaFunctor` right after the definition,
+  CFT/Foundations/ShapiroGlue.lean; verdict now `tagged` in
+  `dashboard/definitions/CFT.Foundations.shResLinYonedaFunctor.json`, measured to clear 8 seams).
+  It landed in this task, and as predicted the global tag made the two pre-existing
+  `attribute [local implicit_reducible] shResLinYonedaFunctor` lines illegal
+  (ShapiroGlue.lean, Shapiro.lean - Lean: "failed to set `[local implicit_reducible]`,
+  ... is currently `[implicit_reducible]`"); both were deleted, the global tag subsumes them.
+  Tooling: `scripts/seamprobe.py <module> <decl>... [--assume <def>]` (added 2026-09-30) measures one
+  declaration in ~20 s, including the what-if for a tag not yet written.

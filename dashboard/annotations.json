@@ -4410,6 +4410,15 @@
   "task": "port-profinitecohomology-contcochain-api-2",
   "date": "2026-09-30"
  },
+ "CFT.Foundations.DimensionShift::backward.isDefEq.respectTransparency=false::ihomIndLeftIso_shiftUpHom_compat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.ihomIndLeftIso"
+  ],
+  "note": "Load-bearing set (seamcheck, minimised): `{CFT.Foundations.ihomIndLeftIso, Rep.ihom, CategoryTheory.ihom, Rep.mkIso, LinearEquiv.ofLinearMap, LinearMap.single, Representation.Equiv.mk, LinearMap.intertwiningMap_of_isIntertwiningMap}` -- every element is load-bearing (leave-one-out). Only `ihomIndLeftIso` is ours, and tagging it does NOT remove the seam: measured with `scripts/seamprobe.py CFT.Foundations.DimensionShift ihomIndLeftIso_shiftUpHom_compat --assume CFT.Foundations.ihomIndLeftIso` -> still FAIL, because the two ends of `(pre (shiftUpHom B)).app V` are spelled with Mathlib's `CategoryTheory.ihom` while the iso's are spelled with `Rep.ihom`, and neither is `implicit_reducible` upstream (this file already carries the two `attribute [local implicit_reducible]` lines for them, which do not survive into the stored proof term the checker re-checks). Verdict for the CFT definition: dashboard/definitions/CFT.Foundations.ihomIndLeftIso.json (`difficult`). The marker is placed on the closing `exact` rather than on the declaration because at declaration level the option re-routes the `Semiring k` instance path of the goal (`Ring.toSemiring` vs `CommSemiring.toSemiring`) and `rw [normHom_hom_apply]` then fails to match; the proof itself elaborates with or without the option -- the defeq dependence is in the stored proof term.",
+  "task": "port-foundations-tag-pass-1-1",
+  "date": "2026-09-30"
+ },
  "CFT.Foundations.DualHomChainsFreeDuality::change::diagonalSuccIsoFree_hom_comp_freeDualIso_hom_comp_dual": {
   "cause": "construction",
   "needs": [

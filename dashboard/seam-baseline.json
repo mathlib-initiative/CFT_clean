@@ -135,9 +135,6 @@
   "CFT.Foundations.CorestrictionTransferAssembly": [
    "coindResTrace_realizes_cor_chain"
   ],
-  "CFT.Foundations.DimensionShift": [
-   "preShortComplex_shiftDown_shortExact"
-  ],
   "CFT.Foundations.DimensionShiftFunctor": [
    "map_cokernel\u03c0_cokerFunctorChangeApp"
   ],

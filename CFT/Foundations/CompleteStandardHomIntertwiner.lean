@@ -466,6 +466,19 @@ theorem crossResolutionBridge_homologyIsoNeg_bridge (hm : (-2 : ℤ) = -(1 + 1 :
   rw [← Category.assoc (HomologicalComplex.homologyMap (crossConnectChainMap A K) (-2)), hXQ]
   simp
 
+-- Length (PORT_STANDARD.md §3 rule 7, > 200 lines — flagged for review): this proof is inherited
+-- from CFT_clean (it was ~490 lines carrying a licensed `sorry`); this port discharges that
+-- `sorry` and adds ~75 lines.  Is the length necessary?  The extraction demanded by rule 7 is
+-- exactly what this task performed: the closed-form comparison (`ResBarComparisonTranspose`),
+-- its identity-covering property (`ResBarComparisonLift`), the homology well-definedness lever
+-- (`GroupHomologyIsoChangeOfResolution`) and the degreewise leaf (`CoindHomDualityLeafAssembly`,
+-- `DualHomChainsFreeDuality`, `FreeTensorHomDualityNaturality`, `FreeDualTranspose`,
+-- `CoindHomTensorIndDuality`) are seven new modules, and what is left here is the chain-level
+-- reduction that names them.  Is a construction wrong?  The residual length is dominated by the
+-- `Fintype`/`DecidableEq` and reshape bookkeeping of `completeStandardHomComplex`; that is the
+-- construction problem tracked as task `port-foundations-p15-seamtags` (the wrapper definitions
+-- it forces us to unfold).  Circular?  No: every lemma invoked lives in a module imported by
+-- this one.
 -- The Step-5 `rw`/`refine` unification runs `isDefEq` against the giant `Coind C` object.
 set_option maxHeartbeats 800000 in
 -- `maxHeartbeats 800000`: measured on the final text — the `obtain` that names the explicit
@@ -487,20 +500,6 @@ through the restricted-resolution `homologyIsoOp` comparison) landed by `csC C`.
 This is the genuine Hom ↔ tensor-coinvariants duality content bridged by
 `Rep.resIndAdjunction_homEquiv_apply`; deferred to task
 `profinite-cohom-…-3-1-3-2-2`.
-
--- Length (PORT_STANDARD.md §3 rule 7, > 200 lines — flagged for review): this proof is inherited
--- from CFT_clean (it was ~490 lines carrying a licensed `sorry`); this port discharges that
--- `sorry` and adds ~75 lines.  Is the length necessary?  The extraction demanded by rule 7 is
--- exactly what this task performed: the closed-form comparison (`ResBarComparisonTranspose`),
--- its identity-covering property (`ResBarComparisonLift`), the homology well-definedness lever
--- (`GroupHomologyIsoChangeOfResolution`) and the degreewise leaf (`CoindHomDualityLeafAssembly`,
--- `DualHomChainsFreeDuality`, `FreeTensorHomDualityNaturality`, `FreeDualTranspose`,
--- `CoindHomTensorIndDuality`) are seven new modules, and what is left here is the chain-level
--- reduction that names them.  Is a construction wrong?  The residual length is dominated by the
--- `Fintype`/`DecidableEq` and reshape bookkeeping of `completeStandardHomComplex`; that is the
--- construction problem tracked as task `port-foundations-p15-seamtags` (the wrapper definitions
--- it forces us to unfold).  Circular?  No: every lemma invoked lives in a module imported by
--- this one.
 Stated under `open Classical` so the `DecidableRel (QuotientGroup.rightRel K)` /
 `DecidableEq` instances synthesised in `groupHomology.indIso` are the
 `Classical.propDecidable`-derived ones, matching the classical instances baked

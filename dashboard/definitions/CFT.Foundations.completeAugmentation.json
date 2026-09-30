@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.completeAugmentation",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.completeAugmentation` at its definition site (CFT/Foundations/CompleteResolutionSeam.lean); it is an alias: `Rep.standardComplex.ε k H`, nothing else",
+   "outcome": "applied and kept",
+   "evidence": "Drops out of `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero`'s `needs` (5 CFT definitions before the tags, 3 after — the residual three are the intrinsic `barCmpLift`/`barCmpFamily`/`barCmpDown` recursion).  full `lake build` green (3550 jobs, .lake/p15r3-build2.log); `bash scripts/port-gate.sh` -> hidden `ours` 0 over the 9 changed modules (.lake/port-seams.json).  The tag is a separate `attribute` command, so the declaration signature stays byte-identical to `port-source` (rule 5 `sigdiff` OK on the 9 changed files); the defining module is rule-1 and rule-5 clean (`python3 scripts/port_gate_check.py global-options|sigdiff port-source CFT/Foundations/CompleteResolutionSeam.lean` -> OK)."
+  }
+ ],
+ "reason": "transparent wrapper, tagged in this contribution (review round 3 of task port-foundations-p15-payload): it is an alias: `Rep.standardComplex.ε k H`, nothing else",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-10-01"
+}

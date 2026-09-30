@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.dualStandardComplexHomComplex",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.dualStandardComplexHomComplex` at its definition site (CFT/Foundations/CompleteResolutionTateBridge.lean); it is a functor composite: `(((linearYoneda k (Rep k H)).obj B).rightOp.mapHomologicalComplex (up ℕ)).obj (dualStandardComplex k H) |>.unop`",
+   "outcome": "cannot land in this contribution: the moment CFT/Foundations/CompleteResolutionTateBridge.lean joins the gate's changed-file set it trips a pre-existing condition (see `evidence`).  Deferred to task port-foundations-p15-seamtags, which owns that module's rule-1/rule-5 repair plus the tag.",
+   "evidence": "`python3 scripts/port_gate_check.py sigdiff port-source CFT/Foundations/CompleteResolutionTateBridge.lean` -> `PORT GATE FAIL: 12 statement(s) differ from their specification (rule 5)` (pre-existing `[DecidableEq H]` binder drift of `dualHomChainsXIso_*`/`tateComplexStandardXIso_comm_*` from CFT_clean's Route-P refactor, not something this payload port may change)."
+  }
+ ],
+ "reason": "deferred, not difficult: the removal is a one-line `implicit_reducible` tag on a transparent wrapper, but its defining module is blocked for this contribution by a pre-existing gate condition reproduced read-only in `tried.evidence`; the tag lands with task port-foundations-p15-seamtags.",
+ "task": "port-foundations-p15-seamtags",
+ "date": "2026-10-01"
+}

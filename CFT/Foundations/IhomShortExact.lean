@@ -455,9 +455,3 @@ theorem ihomShortComplex_functionExact {X : ShortComplex (Rep k G)}
     (S := (ihomShortComplex X V).map (forget₂ (Rep k G) (ModuleCat k)))).1 hSE
 
 end CFT.Foundations
-
--- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
--- tags for the transparent wrapper definitions above.  They are written as a separate
--- `attribute` command so that the declaration signatures stay byte-identical to `port-source`
--- (rule 5, `sigdiff`).
-attribute [implicit_reducible] CFT.Foundations.ihomPrecomp CFT.Foundations.ihomShortComplex

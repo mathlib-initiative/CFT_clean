@@ -1,0 +1,19 @@
+{
+ "definition": "_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpDown",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible]` on the definition (the cheap fix used for the wrappers of this slab)",
+   "outcome": "rejected: it is not a wrapper.  `barCmpDown` (CFT/Foundations/SubtypeBarComparison.lean:286) is a `Nat.rec` over the negative degrees whose step is `(… .liftStepDown … ).choose` — a recursive *choice*, so making it reducible would expose the recursion, not a known composite, to every consumer.",
+   "evidence": "read the body: `fun m => Nat.rec ⟨barCmpNegOne H, barCmpZero H, (barCmp_seam_square H).symm⟩ (fun m prev => ⟨(… .liftStepDown … prev.1 prev.2.1 prev.2.2).choose, prev.1, …⟩) m` (SubtypeBarComparison.lean:286-305).  Same shape as the sibling records `barCmpFamily`/`barCmpLift`, whose verdicts in this directory reached the same conclusion."
+  },
+  {
+   "fix": "give the consumer an API lemma instead: a read-off lemma for `barCmpLiftNeg K 0` at the seam degree, so `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero` never unfolds the recursion",
+   "outcome": "not available: the read-off lemma at that degree *is* the theorem.  `curry'_ε_comp_barCmpLiftNeg_zero` is exactly the statement that the degree-0 component of the lift composes with `ε` in the prescribed way; there is no smaller lemma between it and the `Nat.rec`/`.choose` step, so the unfolding cannot be pushed further down.",
+   "evidence": "the seam's minimised load-bearing set is exactly the three recursion carriers `barCmpFamily`, `barCmpLift`, `barCmpDown` (.lake/port-seams.json, `captured: min`); after the `completeAugmentation` and `completeStandardComplex.coaugmentation` tags of this contribution nothing else of ours is left in it.  Additionally SubtypeBarComparison.lean carries a pre-existing rule-1 blocker (`python3 scripts/port_gate_check.py global-options CFT/Foundations/SubtypeBarComparison.lean` -> `file-level attribute [local instance] Fintype.ofFinite`, line 51), so even a tag would not be landable here."
+  }
+ ],
+ "reason": "intrinsic seam: the definition is a `Nat.rec` with a `.choose` step (a recursive choice of lifts), not a transparent wrapper, and the only lemma that would shield consumers from it is the consuming theorem itself.  The seam is declared on `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero` and annotated there.",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-10-01"
+}

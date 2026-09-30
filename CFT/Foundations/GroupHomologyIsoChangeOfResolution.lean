@@ -58,6 +58,13 @@ private lemma groupHomologyIso_barResolution_inv (A : Rep k H) (n : ℕ) :
     rw [groupHomologyIso_barResolution_hom, HomologicalComplex.homologyMapIso_hom]
   rw [h, HomologicalComplex.homologyMapIso_inv]
 
+-- Flag width (PORT_STANDARD.md §3): `port-source` declares the narrower
+-- `backward.isDefEq.respectTransparency.types false` here.  Measured in this repository
+-- (2026-10-01): with the `.types` variant this proof fails with `unsolved goals` at the two
+-- `simp` steps of `comm`/`hlift` below (lines 77-78) — CFT_clean's cleaned `ShapiroGlueHomology`
+-- states `groupHomologyIso_inv_eq_barResolution` with different `Fintype`/`DecidableEq`
+-- binders, so the `isDefEq` calls that have to see through `resolutionToBar` are term-level,
+-- not type-level.  Hence the full flag; the seam is declared and annotated.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Change-of-resolution descent for `groupHomologyIso.inv`.**
 `(groupHomologyIso A n P).inv` equals the composite of two `homologyMap`s of chain maps: the

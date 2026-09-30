@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.resFreeProdEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.resFreeProdEquiv` at its definition site (CFT/Foundations/RestrictedFree.lean); it is an `Equiv` composite `((Equiv.refl α).prodCongr resFreeIndexEquiv).trans (Equiv.prodAssoc …).symm`",
+   "outcome": "applied and kept",
+   "evidence": "Clears `RestrictedFree::resFreeLinearEquiv_single_single` together with the `resFreeIndexEquiv` tag (.lake/p15r3-rf.json: `ours` 0).  full `lake build` green (3550 jobs, .lake/p15r3-build2.log); `bash scripts/port-gate.sh` -> hidden `ours` 0 over the 9 changed modules (.lake/port-seams.json).  The tag is a separate `attribute` command, so the declaration signature stays byte-identical to `port-source` (rule 5 `sigdiff` OK on the 9 changed files); the defining module is rule-1 and rule-5 clean (`python3 scripts/port_gate_check.py global-options|sigdiff port-source CFT/Foundations/RestrictedFree.lean` -> OK)."
+  }
+ ],
+ "reason": "transparent wrapper, tagged in this contribution (review round 3 of task port-foundations-p15-payload): it is an `Equiv` composite `((Equiv.refl α).prodCongr resFreeIndexEquiv).trans (Equiv.prodAssoc …).symm`",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-10-01"
+}

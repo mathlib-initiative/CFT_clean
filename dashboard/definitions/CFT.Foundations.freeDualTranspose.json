@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.freeDualTranspose",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.freeDualTranspose` at its definition site (CFT/Foundations/FreeDualTranspose.lean); it is a five-factor composite of known morphisms — `(freeDualIso β).hom ≫ kLinearDualFunctor.map (freeDualIso β).inv.op ≫ kLinearDualFunctor.map h.op ≫ kLinearDualFunctor.map (freeDualIso γ).hom.op ≫ (freeDualIso γ).inv` — i.e. an iso-relabel of the given `h`, with no content of its own",
+   "outcome": "applied and kept",
+   "evidence": "Removes the one hidden `ours` seam this contribution had: `ResBarComparisonLift::resBarToBarComponent_zero_comp_ε` (needed `freeDualTranspose` + `resBarToBarComponent`) is OK at `.implicit` after this tag and the `resBarToBarComponent` one; it also drops out of `CoindHomDualityLeafAssembly::coindHomDualityLeaf`'s `needs`.  full `lake build` green (3550 jobs, .lake/p15r3-build2.log); `bash scripts/port-gate.sh` -> hidden `ours` 0 over the 9 changed modules (.lake/port-seams.json).  The tag is a separate `attribute` command, so the declaration signature stays byte-identical to `port-source` (rule 5 `sigdiff` OK on the 9 changed files); the defining module is rule-1 and rule-5 clean (`python3 scripts/port_gate_check.py global-options|sigdiff port-source CFT/Foundations/FreeDualTranspose.lean` -> OK)."
+  }
+ ],
+ "reason": "transparent wrapper, tagged in this contribution (review round 3 of task port-foundations-p15-payload): it is a five-factor composite of known morphisms — `(freeDualIso β).hom ≫ kLinearDualFunctor.map (freeDualIso β).inv.op ≫ kLinearDualFunctor.map h.op ≫ kLinearDualFunctor.map (freeDualIso γ).hom.op ≫ (freeDualIso γ).inv` — i.e. an iso-relabel of the given `h`, with no content of its own",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-10-01"
+}

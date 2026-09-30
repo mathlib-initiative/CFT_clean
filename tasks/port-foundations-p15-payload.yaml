@@ -94,3 +94,75 @@ notes: |
     binders from the Route-P refactor, an `@[implicit_reducible]` prefix folded into `sig_set`'s
     signature string) and changing them is a statement decision for the child task, not for this
     payload port.
+
+  2026-10-01 (session 4, review round 3 — criterion 2: an `upstream` label that was false):
+  * **Merge first.** `port/cft` had meanwhile landed 5 of this task's 7 modules through the slab
+    tasks that own their import level (`port-foundations-l01-1`, `l02-1`, `l03-1`,
+    `port-cup-l01-1-1`): CoindHomTensorIndDuality, DualHomChainsFreeDuality, FreeDualTranspose,
+    FreeTensorHomDualityNaturality, ResBarComparisonTranspose, plus tags for
+    `completeStandardComplex`, `completeStandardComplexRestricted(+.augmentation/.coaugmentation)`,
+    `dualStandardComplex`, `compatiblePairSubEquiv`, `completeStandardComplexRestrictedRelabelIso`,
+    `barCmpLiftNeg`, `freeTensorHomDuality*`, `coinvariantsTensorMapEval`, `ihomPrecomp`
+    (api-lemma), `dualHomChainsXEquiv` (api-lemma) and their verdict files.  `git merge port/cft`
+    produced 19 add/add conflicts; **all were resolved in favour of port/cft's landed versions**
+    (reviewed there) and this contribution was reduced to its genuinely unique payload:
+    `CoindHomDualityLeafAssembly`, `ResBarComparisonLift`, the 4 declarations + the sorry discharge
+    in `GroupHomologyIsoChangeOfResolution`/`CompleteStandardHomIntertwiner`, and the wrapper tags
+    listed below.  My round-2 edits to `CompleteStandardComplex.lean`, `IhomShortExact.lean` and
+    `TateCorRestrictedRelabel.lean` were dropped in favour of theirs (`ihomShortComplex.json`
+    verdict deleted with them), and the now-stale annotation entries of modules this contribution
+    no longer changes were removed: 6 × `TateCorRestrictedRelabel::…` (port/cft's file carries no
+    `set_option` at all) and 2 × `DualHomChainsFreeDuality::…`.
+  * **The rejected claim is gone and the cause is fixed.**  My entry
+    `ResBarComparisonTranspose::change::barCmpLiftNeg_comm` (labelled `cause: upstream`) was
+    removed: the module is port/cft's now, and there the same seam is keyed
+    `ResBarComparisonTranspose::upstream::barCmpLiftNeg_comm` by task `port-foundations-l03-1` —
+    with the four CFT definitions (`completeStandardComplexRestricted`,
+    `completeStandardResolutionRestricted`, `completeStandardResolution`, `completeStandardComplex`)
+    actually `@[implicit_reducible]`, which is what makes an `upstream` label true there.  The
+    reviewer's root cause is confirmed: `dashboard/tools/seamcheck.py` used to dump
+    `r["needs"][:12]`, so a row with exactly 12 entries was a truncated row.  The merged tool no
+    longer truncates, so **every `needs` list in my annotations was re-measured untruncated in this
+    session**: `CoindHomDualityLeafAssembly::crossConnectCochainMap_f_negSucc` 6 → 8 (adds
+    `completeStdComparisonOpMapRev`, `crossResolutionBridge`, `dualStandardComplexHomComplex`;
+    `completeStandardComplexRestricted` left it, now tagged upstream of us),
+    `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero` 5 → 3, and the two
+    `CompleteStandardHomIntertwiner` rows 2 each.  The false sentence was also deleted from
+    `dashboard/definitions/CFT.Foundations.completeStandardComplex.coaugmentation.json`
+    (`completeStandardComplex.json` is port/cft's file now), and this notes block replaces the
+    session-3 paragraph that repeated it.
+  * **New hidden seam, found by the merged tool, fixed at the definitions.**  port/cft's seamcheck
+    no longer counts `erw`/`change` as declaring a seam, which exposed
+    `ResBarComparisonLift::resBarToBarComponent_zero_comp_ε` (needed `freeDualTranspose` +
+    `resBarToBarComponent`).  Fixed at the definitions rather than declared: **9 transparent
+    wrappers tagged** in rule-1/rule-5-clean modules — `freeDualTranspose` (FreeDualTranspose),
+    `resBarToBarComponent` (ResBarComparisonTranspose), `resFreeIndexEquiv`, `resFreeProdEquiv`,
+    `resFreeLinearEquiv`, `resFreeIso`, `resFreeLift` (RestrictedFree), `completeAugmentation`
+    (CompleteResolutionSeam), `completeStandardComplex.coaugmentation` (CompleteStandardComplex).
+    Result: hidden `ours` 0, declared `ours` 6 over the 9 changed modules, and `RestrictedFree`'s
+    own two declared `ours` seams (`resFreeLift_hom_single`,
+    `resFreeLinearEquiv_single_single` — surfaced because the tags put that module in the changed
+    set) are gone instead of annotated.  Verdict files: 9 `tagged`, 3 new `deferred`
+    (`dualStandardComplexHomComplex` — CompleteResolutionTateBridge has 12 pre-existing rule-5
+    divergences; `completeStdComparisonOpMapRev`, `crossResolutionBridge` —
+    ShapiroNaturalityCoreComplete.lean:87 file-level `Fintype.ofFinite`), 1 new `difficult`
+    (private `barCmpDown`: `Nat.rec` + `.choose`, same intrinsic recursion as
+    `barCmpFamily`/`barCmpLift`).
+  * Two rows are **not minimised** and the gate therefore skips them; both are annotated anyway and
+    say so: `coindHomDualityLeaf` (seamcheck's minimisation dies with `maximum recursion depth`)
+    and the discharged residual (minimisation hits the template's `maxHeartbeats`).  Their `needs`
+    are `.default` supersets, i.e. over-approximations, not truncations.
+  * Non-blocking items from the review, folded in: the `set_option` width in
+    `GroupHomologyIsoChangeOfResolution` is now justified **in the file** — `port-source` uses
+    `backward.isDefEq.respectTransparency.types false`, and measured here the `.types` variant
+    fails this proof with `unsolved goals` at the two `simp` steps of `comm`/`hlift` (CFT_clean's
+    cleaned `ShapiroGlueHomology` states the input lemma with different `Fintype`/`DecidableEq`
+    binders), so the full flag stays; the rule-7 length comment that had landed *inside* the
+    docstring of the residual was moved above the `set_option` block (the
+    `FreeTensorHomDualityNaturality` one is moot — that file is port/cft's now); and the added
+    `omit [DecidableEq H] in` lines in `GroupHomologyIsoChangeOfResolution`/
+    `CompleteStandardHomIntertwiner` are recorded here: they only drop an *unused* instance binder
+    (a generalisation of the port-source statement, CFT_clean style, rule-5 `sigdiff` clean).
+  * Still not done (unchanged from session 3): `dashboard/tools/sweep_erw.py` was not run, so
+    whether `rw` now works at any of the inherited `erw` sites is unmeasured; every `erw` in the
+    two modules this contribution still owns is verbatim from `port-source`.

@@ -58,7 +58,7 @@ def declares_public(src: str, name: str) -> bool:
     short = name.split(".")[-1]
     return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:protected |noncomputable |nonrec |scoped |local )*'
                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
-                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+                     re.escape(short) + r"(?![\w'])", src, re.M) is not None
 
 def public_home(name: str, exclude: str) -> str | None:
     """The first CFT module other than `exclude` that declares `name` publicly, if any."""
@@ -83,7 +83,7 @@ def declares(src: str, name: str) -> bool:
     short = name.split(".")[-1]
     return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
-                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+                     r"(?:[\w'.]+\.)?" + re.escape(short) + r"(?![\w'])", src, re.M) is not None
 
 FILE_LEVEL_RE = (re.compile(r"^set_option\s"), re.compile(r"^attribute\s*\[\s*(-instance|local instance|-simp|local simp)"))
 def file_level_lines(text):

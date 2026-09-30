@@ -1439,8 +1439,8 @@ section CoefficientChange
 variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 omit [DiscreteTopology k] in
-/-- **Degreewise value of Mathlib's group-pullback on forgotten homogeneous cochains** (API
-lemma): the underlying element of `(cochainsMap φ f).f n` applied to `c` is the degree-`(n+1)`
+/-- **Degreewise value of Mathlib's group-pullback on forgotten homogeneous cochains**
+(API lemma): the underlying element of `(cochainsMap φ f).f n` applied to `c` is the degree-`(n+1)`
 layer `resolutionMap φ f (n+1)` of the underlying element of `c`. -/
 -- blueprint.tex profinite-cohom:colim (group-pullback of homogeneous cochains)
 theorem forget_cochainsMap_f_val {H : Type u} [Group H] [TopologicalSpace H]

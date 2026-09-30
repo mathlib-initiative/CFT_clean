@@ -72,6 +72,7 @@ Concretely this makes Mathlib's `ChainComplex.linearYonedaObj` functorial in its
 second (contravariant Yoneda) argument, via `linearYoneda`, `NatTrans.rightOp`,
 `NatTrans.mapHomologicalComplex`, and `HomologicalComplex.unopFunctor`. -/
 -- blueprint.tex cup:tate (proof, "the identifications `Hom_G(X_•, A)`")
+@[implicit_reducible]
 noncomputable def homComplexFunctor : Rep k G ⥤ CochainComplex (ModuleCat k) ℤ where
   obj A := (CFT.Foundations.completeStandardResolution k G).complex.linearYonedaObj k A
   map {A B} f :=
@@ -312,6 +313,7 @@ theorem homComplexδ_homologyπ {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
 Tate complex functor to the `Hom_G(X_•, -)` functor; naturality is
 `tateComplexIsoLinearYoneda_naturality`. -/
 -- blueprint.tex cup:tate (proof, first sentence) — naturality of the comparison of complexes
+@[implicit_reducible]
 noncomputable def tateToHomComplexNatTrans :
     tateComplexFunctor k G ⟶ homComplexFunctor where
   app A := (tateComplexIsoLinearYoneda A).hom
@@ -335,6 +337,7 @@ morphism of short complexes of cochain complexes
 `S.map tateComplexFunctor ⟶ S.map homComplexFunctor`. Reuses the existing
 natural transformation rather than re-assembling the components by hand. -/
 -- blueprint.tex cup:tate (proof, first sentence): comparison is natural in the coefficient
+@[implicit_reducible]
 noncomputable def bridgeShortComplexHom (S : ShortComplex (Rep k G)) :
     S.map (tateComplexFunctor k G) ⟶ S.map homComplexFunctor :=
   S.mapNatTrans tateToHomComplexNatTrans

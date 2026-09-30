@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.adicEvalZMod",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed: `adicEvalZMod_compat` no longer needs `CFT.ProfiniteCohomology.adicEvalZMod` at `.implicit` transparency; `PORT_GATE_BASE=b205f5a port_gate_check.py seams` reports hidden ours 0 for FunctorLimit + UniversalNorms; full `lake build` green",
+   "evidence": "CFT/ProfiniteCohomology/UniversalNorms.lean: @[implicit_reducible] above `noncomputable def adicEvalZMod`; .lake/remeasure-fix.json (seamcheck --cache auto)"
+  }
+ ],
+ "reason": "Transparent wrapper: `(quotSpanPowEquivZMod p n : _ →+* _).comp (AdicCompletion.evalₐ _ n).toRingHom` -- one `RingHom.comp` of two named maps. The consumer `adicEvalZMod_compat` unfolds it via `simp only [adicEvalZMod, …]` and closes by `rw`; after the tag the only remaining need is Mathlib's `RingHomClass.toRingHom` (upstream/convention, not budgeted).",
+ "task": "port-slab-01-remeasure",
+ "date": "2026-09-30"
+}

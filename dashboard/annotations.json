@@ -5114,5 +5114,93 @@
    "Rep.quotientToInvariantsFunctor"
   ],
   "note": "Declared seam that seamcheck could not measure: re-checking the proof term at default transparency times out (`whnf`/`isDefEq`, 400000 heartbeats), so the load-bearing set is not minimised and the gate skips it (captured=false). The partial capture names the CFT definitions listed in `needs`. Marker kept from port-source; follow-up task port-profinitecohomology-l05-2-1 measures it with a larger budget and spends the per-definition attempts. Also carries `maxHeartbeats 800000` (the `seam1` ascription `(T.map F).Xᵢ` ↔ `Rep.quotientToInvariants Tᵢ P`; 200000 times out, measured this session)."
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency.types=false::stepCLhsComm": {
+  "cause": "upstream",
+  "needs": [
+   "Function.Injective",
+   "LinearMap.map_zero",
+   "Rep.barResolution",
+   "CategoryTheory.Functor.mapProjectiveResolution"
+  ],
+  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): with `barFreeMapφ`, `barMapφ`, `stepCPsiRelabel` allowed to unfold the first failure is unchanged: `NOT-A-PI Function.Injective` at the `apply (ChainComplex.toSingle₀Equiv …).injective` step (Mathlib convention); with the whole trace allowed the next one is the `erw [LinearMap.map_zero]` step, whose `FunLike` instance on `(Hom.hom (… ≫ …)).toLinearMap` is found only through the `Rep` carrier of `(resFunctor S₁.subtype).mapProjectiveResolution (barResolution k G₁)`. The three CFT definitions are transparent wrappers and were tagged `@[implicit_reducible]` in this task anyway (verdicts: dashboard/definitions/CFT.ProfiniteCohomology.{barFreeMapφ,barMapφ,stepCPsiRelabel}.json).",
+  "task": "port-slab-02-fix-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::changeOfGroupNormalFormWitness_eq_coinvChangeMap": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.resFunctor",
+   "Rep.trivial",
+   "CategoryTheory.MonoidalCategory.curriedTensor",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj",
+   "Representation.tprod"
+  ],
+  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` [coinvChangeMap, coinvChangeHom] is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe2.lean, task notes): with nothing allowed, with `coinvChangeMap` allowed, and with `coinvChangeMap` + `coinvChangeHom` allowed, the first failure is identical and Mathlib-only: the argument `(Rep.resFunctor S₁.subtype).mapProjectiveResolution (Rep.barResolution k G₁)` has type `ProjectiveResolution ((Rep.resFunctor S₁.subtype).obj (Rep.trivial k G₁ k))` where the statement's `changeOfGroupNormalFormWitness` slot expects `ProjectiveResolution (Rep.trivial k ↥S₁ k)` (restriction of the trivial rep is the trivial rep only by unfolding Mathlib's `Rep.resFunctor`/`Rep.trivial`). With the whole trace allowed the next failure is the `(T)` tensor diamond at the `coinvTensorObj_map_mk` step (`Coinvariants.mk` indexed by `((curriedTensor (Rep k S₂)).obj A₂).obj X).ρ` vs `A₂.ρ.tprod X.ρ`), as coinvChangeHom_map_comp. `coinvChangeMap` is now tagged `@[implicit_reducible]` (verdict dashboard/definitions/CFT.ProfiniteCohomology.coinvChangeMap.json) and drops out of the trace; `coinvChangeHom` has an api-lemma verdict (allowing it changes nothing here). The marker stays for the two Mathlib-side seams.",
+  "task": "port-slab-02-fix-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::coinvChangeHom_dNext": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.MonoidalCategory.curriedTensor",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj",
+   "Representation.tprod"
+  ],
+  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): allowing `CFT.ProfiniteCohomology.coinvChangeHom` to unfold leaves the failure unchanged, at the `erw [coinvChangeHom_mk, coinvChangeHom_mk]` step: the goal's `Coinvariants.mk` is indexed by `(((curriedTensor (Rep k S₁)).obj A₁).obj X).ρ`, the lemma's by `A₁.ρ.tprod X.ρ` — the two agree only through Mathlib's monoidal structure on `Rep`. So the seam is Mathlib's `Rep` tensor diamond, not our construction (verdict dashboard/definitions/CFT.ProfiniteCohomology.coinvChangeHom.json: api-lemma, not load-bearing).",
+  "task": "port-slab-02-fix-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::coinvChangeHom_map_comp": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.MonoidalCategory.curriedTensor",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj",
+   "CategoryTheory.MonoidalCategoryStruct.whiskerLeft",
+   "Representation.tprod"
+  ],
+  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): allowing `CFT.ProfiniteCohomology.coinvChangeHom` to unfold leaves the failure unchanged, at the `erw [coinvTensorObj_map_mk …]` step (the `curriedTensor`/`tprod` index of `Coinvariants.mk`, Mathlib's `Rep` tensor diamond). Verdict for the definition: dashboard/definitions/CFT.ProfiniteCohomology.coinvChangeHom.json (api-lemma, not load-bearing).",
+  "task": "port-slab-02-fix-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::indBaseChangeUnderlying_indVmk": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.indBaseChangeUnderlying"
+  ],
+  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): allowing `indBaseChangeUnderlying` to unfold removes the first failure (`Coinvariants.lift.congr_simp` at the `IndV S₁.subtype A₁.ρ` spelling) and leaves a Mathlib-only one (`MonoidAlgebra.mapDomainLinearMap_single` on the `MonoidAlgebra`/`Finsupp` carrier). The lemma is the definition's generator formula — its intended unfolding point, the API consumers use — so the seam cannot be removed here (precedent: BilinearColimitDescent.bilinDescFun_eq). The definition is a `Coinvariants.lift` with a well-definedness proof, not a wrapper; verdict dashboard/definitions/CFT.ProfiniteCohomology.indBaseChangeUnderlying.json (api-lemma). Declared by this task (it was hidden).",
+  "task": "port-slab-02-fix-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::indBaseChangeUnderlying_mk": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.indBaseChangeUnderlying"
+  ],
+  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): same as indBaseChangeUnderlying_indVmk: the definition is partly load-bearing (first failure `Coinvariants.lift.congr_simp`), the remainder is Mathlib (`MonoidAlgebra.mapDomainLinearMap_single`). Generator formula = intended unfolding point; verdict dashboard/definitions/CFT.ProfiniteCohomology.indBaseChangeUnderlying.json (api-lemma). Declared by this task (it was hidden).",
+  "task": "port-slab-02-fix-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::upstream::DfUnderlying_mk": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.free",
+   "Rep.res",
+   "Representation.finsupp",
+   "MonoidAlgebra.coeffEquiv"
+  ],
+  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): allowing `CFT.ProfiniteCohomology.DfUnderlying` to unfold leaves the failure unchanged, at `congrArg (TensorProduct.tmul k (coeff.hom a)) (freeMapφ_single_single φ i x g r)`: `freeMapφ` is typed on `(Fin i → G₂) →₀ MonoidAlgebra k G₂`, the tensor factor on the carrier of `Rep.res S₂.subtype (free k G₂ (Fin i → G₂))`, equal only through Mathlib's `Rep.free`/`MonoidAlgebra` carrier. Not our construction (verdict dashboard/definitions/CFT.ProfiniteCohomology.DfUnderlying.json: api-lemma, not load-bearing); no marker is needed for the build, so the row stays hidden and is recorded here.",
+  "task": "port-slab-02-fix-1",
+  "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::upstream::barCoinvψUnderlying_mk": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.free",
+   "Representation.finsupp"
+  ],
+  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): allowing `CFT.ProfiniteCohomology.barCoinvψUnderlying` to unfold leaves the failure unchanged, at `congrArg (TensorProduct.tmul k (coeff.hom a)) (freeMapφ_single_single ψ i x g r)` (the `Finsupp` vs `Rep.free` carrier, as DfUnderlying_mk). Verdict dashboard/definitions/CFT.ProfiniteCohomology.barCoinvψUnderlying.json (api-lemma, not load-bearing); the row stays hidden and is recorded here.",
+  "task": "port-slab-02-fix-1",
+  "date": "2026-09-30"
  }
 }

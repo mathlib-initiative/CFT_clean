@@ -3,6 +3,7 @@ Copyright (c) 2024 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import CFT.ProfiniteCohomology.TateCohomologyZero
 import CFT.ProfiniteCohomology.TateCohomologyZeroNat
 import CFT.Foundations.TateChangeOfGroup
@@ -131,76 +132,16 @@ naturality, then use functoriality of `ShortComplex.homologyMapIso` and that
 `completeStandardHomScZeroIso` is built from exactly the transported Tate short
 complex. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`0` presentation identity
--- Length (67 lines, PORT_STANDARD rule 7).  Necessary? Yes in substance: both sides are
--- four-factor presentations (`homologyIsoSc'`, `homologyMapIso`, `moduleCatHomologyIso`,
--- `Submodule.Quotient.equiv`) and the proof is one naturality square per factor, so the line
--- count is the number of factors, not slack.  A general lemma to extract?  Yes — "transport a
--- `homologyMap` through `homologyIsoSc'` and `homologyMapIso`" is the reusable step, and it is
--- duplicated by the degree `-1` mirror
--- `Foundations.modifiedHomologyZeroIsoTateNegOne_comp_homologyMap`;
--- it belongs beside `homologyIsoSc'`/`normShortComplexZero` (landed Foundations/TateCohomologyZero
--- material), so it is filed as item 2 of tasks/port-profinitecohomology-l01-6-1-1.yaml (open)
--- rather than duplicated here.  Strategy suboptimal or circular?  Neither: every step is a named
--- naturality/functoriality lemma (no defeq ladder), and nothing here refers to the theorem's own
--- conclusion.
 theorem tateCohomologyZeroIso_inv_comp_homologyMap (B : Rep k H) :
     (tateCohomologyZeroIso B).inv ≫
         ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
             (tateComplexStandardHomIso B)).hom =
       (tateCohomologyZeroIsoCompleteStandardHom B).hom := by
-  set F := (tateComplexStandardHomIso B).hom with hF
-  have hprev : (ComplexShape.up ℤ).prev 0 = -1 := by simp
-  have hnext : (ComplexShape.up ℤ).next 0 = 1 := by simp
-  set Fsc := (HomologicalComplex.shortComplexFunctor' (ModuleCat k)
-    (ComplexShape.up ℤ) (-1) 0 1).map F with hFsc
-  have hmap : ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
-        (tateComplexStandardHomIso B)).hom = HomologicalComplex.homologyMap F 0 := rfl
-  rw [hmap]
-  -- Naturality of `homologyIsoSc'`.
-  have sq1 : HomologicalComplex.homologyMap F 0 ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).hom
-      = ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).hom ≫
-        ShortComplex.homologyMap Fsc := by
-    exact (HomologicalComplex.homologyFunctorIso' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1
-      hprev hnext).hom.naturality F
-  have h1 : HomologicalComplex.homologyMap F 0
-      = (((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).hom ≫
-          ShortComplex.homologyMap Fsc) ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-    (Iso.eq_comp_inv _).2 sq1
-  have sq1' : ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv ≫
-        HomologicalComplex.homologyMap F 0
-      = ShortComplex.homologyMap Fsc ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-    (Iso.inv_comp_eq _).2 (h1.trans (Category.assoc _ _ _))
-  have hsc : (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-        ShortComplex.homologyMap Fsc
-      = (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).inv := by
-    rw [completeStandardHomScZeroIso]
-    simp only [ShortComplex.homologyMapIso_inv, Iso.trans_inv,
-      Iso.symm_inv, Functor.mapIso_hom, ← ShortComplex.homologyMap_comp]
-    rfl
-  have tail_eq :
-      (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-        ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv ≫
-          HomologicalComplex.homologyMap F 0
-      = (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).inv ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-    calc (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-            ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv ≫
-              HomologicalComplex.homologyMap F 0
-        = (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-            ShortComplex.homologyMap Fsc ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-          congrArg (fun y => (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫ y) sq1'
-      _ = ((ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-            ShortComplex.homologyMap Fsc) ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-          (Category.assoc _ _ _).symm
-      _ = (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).inv ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-          congrArg (fun y => y ≫
-            ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv) hsc
+  -- The last two factors: `homologyMap` transported through `homologyIsoSc'`/`homologyMapIso`.
+  have tail := HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-1) 0 1
+    (by simp) (by simp) (tateComplexStandardHomIso B) (tateComplexScZeroIso B)
+  rw [← completeStandardHomScZeroIso] at tail
+  rw [Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map]
   simp only [tateCohomologyZeroIso, tateCohomologyZeroIsoCompleteStandardHom,
     Iso.trans_hom, Iso.symm_hom]
   exact congrArg (fun x =>
@@ -208,7 +149,7 @@ theorem tateCohomologyZeroIso_inv_comp_homologyMap (B : Rep k H) :
         (LinearMap.range (normShortComplexZero B).moduleCatToCycles)
         (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B))
         (normSubmodule_map_ofEq B)).symm.toModuleIso).inv ≫
-      (normShortComplexZero B).moduleCatHomologyIso.inv ≫ x) tail_eq
+      (normShortComplexZero B).moduleCatHomologyIso.inv ≫ x) tail
 
 end StandardBridge
 
@@ -661,8 +602,9 @@ theorem tateCohomologyZeroIsoCompleteStandardHom_inv_eq
   rfl
 
 -- The seam marker below is load-bearing: without it the `ShortComplex`/`homologyMap` rewrites
--- in this proof no longer typecheck (measured: removing it breaks the build at the `sq2`/`sq3`
--- squares).  It is elaboration-only: seamcheck finds no seam in the finished proof term (entry
+-- in this proof no longer typecheck (re-measured after the extraction: removing it breaks the
+-- `Category.assoc` rewrite of `KEY'` and the `homologyMap_comp` rewrite of `hLHS`).  It is
+-- elaboration-only: seamcheck finds no seam in the finished proof term (entry
 -- `…::barCmpLift_transported_zero_eq_shEval1` in dashboard/annotations.json, with the error).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Invariants-level identification of the barCmpLift-transported degree-0 map.**
@@ -677,23 +619,16 @@ degree-`0` action of `barCmpLift` (`single c r ↦ single (H.subtype ∘ c) r`) 
 through the invariants-quotient presentations, to evaluation-at-`1`.
 
 blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19) -/
--- Length (164 lines, PORT_STANDARD rule 7 — the > 100 justification).  Necessary? Yes: computing a
--- homology map in the invariants-quotient presentation *is* building a
--- `ShortComplex.LeftHomologyMapData` (here `γ`, from the kernel/range compatibilities `hker`,
--- `hrange`, `hcommi`) and then commuting it past the four presentation factors (`sq1`–`sq4`); there
--- is no shorter route to a `Submodule.mapQ` conclusion.  Extraction attempted, on paper and in the
--- ledger: the reusable statement is "a `LeftHomologyMapData` for a map of `normShortComplexZero`s
--- whose `τ₂` is `f` induces `Submodule.mapQ … f` on the invariants/norm presentation" — it would
--- kill ~90 of these lines and is shared with the degree `-1` mirror
--- (`Foundations.modifiedHomologyZeroIsoCompleteStandardHomNegOne`), but it has to live next to
--- `normShortComplexZero` in the landed `TateCohomologyZero`, i.e. in the same out-of-scope
--- modules as
--- the seams this file declares; it is filed as item 1 of
--- tasks/port-profinitecohomology-l01-6-1-1.yaml (open), which then shortens this proof.
--- Strategy suboptimal or circular?  Not circular — as the docstring of `restrictedTateZeroπ`
--- records,
--- only the honest coinduced presentation is used, never the bridge being characterised; and the
--- squares are closed by naturality lemmas rather than by defeq ladders.
+-- Length (~65 lines, PORT_STANDARD rule 7; 164 before the extraction).  Necessary?  Now yes: what
+-- remains is the setup of the merged chain map `F`/`ψ`, the two outer naturality squares
+-- (`sq1` is the extracted `HomologicalComplex.homologyIsoSc'_hom_naturality`, `sq2` the
+-- short-complex transport) and the reduction of the restricted presentation (`hres`, `hLHS`).
+-- General lemma?  Extracted (task port-profinitecohomology-l01-6-1-1): the left-homology /
+-- `Submodule.mapQ` half is `homologyMap_normShortComplexZero_comp_presentation` in
+-- `TateCohomologyZero`, next to `normShortComplexZero`.  Strategy suboptimal or circular?  Not
+-- circular — as the docstring of `restrictedTateZeroπ` records, only the honest coinduced
+-- presentation is used, never the bridge being characterised; the squares are closed by
+-- naturality lemmas rather than by defeq ladders.
 theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥H)] :
     (tateCohomologyZeroIsoCompleteStandardHomRestricted B).hom ≫
         HomologicalComplex.homologyMap
@@ -719,80 +654,13 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
   -- The genuinely new fact: `ψ.τ₂` is evaluation-at-`1` (from the prerequisite child).
   have hτ₂ : ψ.τ₂ = ModuleCat.ofHom (shEval1Underlying H B) :=
     barCmpLift_scZero_τ₂_eq_shEval1Underlying H B
-  -- `shEval1Underlying` carries invariants (`= ker d₀₁`) to invariants.
-  have hker : ∀ x ∈ LinearMap.ker
-        (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).g.hom,
-      shEval1Underlying H B x ∈ LinearMap.ker (normShortComplexZero B).g.hom := by
-    intro x hx
-    have hxinv : x ∈ (Rep.coind H.subtype B : Rep.{u, u, u} k G).ρ.invariants := by
-      rw [invariants_eq_ker_d₀₁ (Rep.coind H.subtype B : Rep.{u, u, u} k G)]; exact hx
-    have hmem : shEval1Underlying H B x ∈ B.ρ.invariants :=
-      (CFT.Foundations.shEval1 H B ⟨x, hxinv⟩).2
-    rw [invariants_eq_ker_d₀₁ B] at hmem; exact hmem
-  -- The induced map on cycles `ker(d₀₁)(coind) → ker(d₀₁)(B)`.
-  set fKlin : LinearMap.ker
-        (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).g.hom →ₗ[k]
-      LinearMap.ker (normShortComplexZero B).g.hom :=
-    LinearMap.codRestrict _ ((shEval1Underlying H B).comp
-      (LinearMap.ker
-        (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).g.hom).subtype)
-      (fun x => hker x.1 x.2) with hfKlin
-  -- The induced map carries boundaries to boundaries (via `shEval1_norm_le`).
-  have hrange : LinearMap.range
-        (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatToCycles ≤
-      Submodule.comap fKlin
-        (LinearMap.range (normShortComplexZero B).moduleCatToCycles) := by
-    rintro c ⟨y, rfl⟩
-    have hmem : tateNormToInvariants (Rep.coind H.subtype B : Rep.{u, u, u} k G) y
-        ∈ normSubmodule (Rep.coind H.subtype B : Rep.{u, u, u} k G) := ⟨y, rfl⟩
-    obtain ⟨w, hw⟩ := shEval1_norm_le H B hmem
-    refine ⟨w, ?_⟩
-    apply Subtype.ext
-    have hwv := congrArg (Subtype.val) hw
-    rw [shEval1_coe_eq_shEval1Underlying] at hwv
-    simp only [tateNormToInvariants, LinearMap.codRestrict_apply] at hwv
-    change B.ρ.norm w
-      = shEval1Underlying H B (Representation.norm (Rep.coind H.subtype B : Rep.{u, u, u} k G).ρ y)
-    exact hwv
-  -- Commutation of `fKlin` with the cycle inclusions.
-  have hcommi : ModuleCat.ofHom fKlin ≫ (normShortComplexZero B).moduleCatLeftHomologyData.i
-      = (normShortComplexZero
-            (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatLeftHomologyData.i
-          ≫ ψ.τ₂ := by
-    rw [hτ₂]; apply ModuleCat.hom_ext; ext x; rfl
-  -- The left-homology map data for `ψ` on the module presentations.
-  set γ : ShortComplex.LeftHomologyMapData ψ
-      (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatLeftHomologyData
-      (normShortComplexZero B).moduleCatLeftHomologyData :=
-    { φK := ModuleCat.ofHom fKlin
-      φH := ModuleCat.ofHom (Submodule.mapQ _ _ fKlin hrange)
-      commi := hcommi
-      commf' := by
-        apply ModuleCat.hom_ext
-        ext y
-        apply Subtype.ext
-        change shEval1Underlying H B
-            ((normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).f.hom y)
-          = (normShortComplexZero B).f.hom (ψ.τ₁ y)
-        have h := congr($(ψ.comm₁₂) y)
-        simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at h
-        rw [h, hτ₂]
-        rfl
-      commπ := by
-        apply ModuleCat.hom_ext
-        ext x
-        rfl } with hγ
-  -- Four naturality squares of the presentation-iso factors.
+  -- The two outer naturality squares; the inner two are
+  -- `homologyMap_normShortComplexZero_comp_presentation`.
   have sq1 : HomologicalComplex.homologyMap F 0 ≫
         ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom
       = ((completeStandardHomComplex (Rep.coind H.subtype B : Rep.{u, u, u} k G)).homologyIsoSc'
-            (-1) 0 1 (by simp) (by simp)).hom ≫ ShortComplex.homologyMap Fsc := by
-    simp only [HomologicalComplex.homologyIsoSc', ShortComplex.homologyMapIso_hom,
-      HomologicalComplex.homologyMap]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    exact (HomologicalComplex.natIsoSc' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1
-      (by simp) (by simp)).hom.naturality F
+            (-1) 0 1 (by simp) (by simp)).hom ≫ ShortComplex.homologyMap Fsc :=
+    HomologicalComplex.homologyIsoSc'_hom_naturality _ _ _ _ _ F
   have sq2 : ShortComplex.homologyMap Fsc ≫
         (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).hom
       = (ShortComplex.homologyMapIso
@@ -803,30 +671,6 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
     congr 1
     rw [hψ]
     simp
-  have sq3 : ShortComplex.homologyMap ψ ≫ (normShortComplexZero B).moduleCatHomologyIso.hom
-      = (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatHomologyIso.hom
-          ≫ γ.φH :=
-    γ.homologyMap_comm
-  have sq4 : γ.φH ≫ (Submodule.Quotient.equiv (normSubmodule B)
-        (LinearMap.range (normShortComplexZero B).moduleCatToCycles)
-        (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B))
-        (normSubmodule_map_ofEq B)).symm.toModuleIso.hom
-      = (Submodule.Quotient.equiv (normSubmodule (Rep.coind H.subtype B : Rep.{u, u, u} k G))
-        (LinearMap.range
-          (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatToCycles)
-        (LinearEquiv.ofEq _ _
-          (invariants_eq_ker_d₀₁ (Rep.coind H.subtype B : Rep.{u, u, u} k G)))
-        (normSubmodule_map_ofEq (Rep.coind H.subtype B : Rep.{u, u, u} k G))).symm.toModuleIso.hom
-        ≫ ModuleCat.ofHom (Submodule.mapQ
-          (normSubmodule (Rep.coind H.subtype B : Rep.{u, u, u} k G)) (normSubmodule B)
-          (CFT.Foundations.shEval1 H B) (shEval1_norm_le H B)) := by
-    rw [hγ]
-    apply ModuleCat.hom_ext
-    -- BUMP (A.1): `obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z` now overflows
-    -- `maxRecDepth` unifying `↑(moduleCatLeftHomologyData.H)` with the quotient; `linearMap_qext`
-    -- reduces to representatives without the unification.
-    apply Submodule.linearMap_qext
-    rfl
   -- `KEY'`: `homologyMap F 0 ≫ (StandardHom B).inv = (StandardHom coind).inv ≫ mapQ`.
   have KEY' : HomologicalComplex.homologyMap F 0 ≫
         (tateCohomologyZeroIsoCompleteStandardHom B).inv
@@ -838,8 +682,16 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
     rw [tateCohomologyZeroIsoCompleteStandardHom_inv_eq B,
       tateCohomologyZeroIsoCompleteStandardHom_inv_eq
         (Rep.coind H.subtype B : Rep.{u, u, u} k G)]
-    rw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% sq1, reassoc_of% sq2,
-      reassoc_of% sq3, sq4]
+    rw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% sq1, reassoc_of% sq2]
+    -- The inner two squares; the side goal is `ψ.τ₂ = shEval1` on invariants.
+    have key := homologyMap_normShortComplexZero_comp_presentation ψ (CFT.Foundations.shEval1 H B)
+        (shEval1_norm_le H B) (fun x => ?_)
+    · rw [key]
+    · rw [hτ₂, shEval1_coe_eq_shEval1Underlying]
+      -- Adding `ModuleCat.hom_ofHom` to the `rw` leaves `shEval1Underlying H B ↑x = … ↑x`, whose
+      -- sides differ only in the carrier spelling (`(normShortComplexZero _).X₂` vs the `Rep`), so
+      -- `rw`'s reducible `rfl` fails there; this `rfl` passes seamcheck at `.implicit`.
+      rfl
   -- Reduce the restricted presentation iso to the standard one merged with `homologyMap F 0`.
   have hres : (tateCohomologyZeroIsoCompleteStandardHomRestricted B).hom
       = (tateCohomologyZeroIsoCompleteStandardHom

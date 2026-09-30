@@ -75,7 +75,7 @@ theorem isHomogeneous_coe_equivariantValueFun (A : Rep k G) (n : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G)) :
     IsHomogeneous A (n := n) (x : (Fin (n + 1) → G) → A) := by
   intro τ g
-  have h := x.2 τ g
+  have h := Rep.EquivariantValueFun.apply_smul x τ g
   -- `(τ • g) = fun i => τ * g i` holds pointwise by `rfl` (diagonal left action).
   rw [show (τ • g) = (fun i => τ * g i) from funext (fun _ => rfl)] at h
   exact h

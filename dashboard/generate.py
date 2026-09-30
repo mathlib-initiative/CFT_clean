@@ -295,6 +295,10 @@ def scan_files(root: Path | None = None) -> tuple[dict, list[dict], list[dict], 
                     "context": "\n".join(lines[lo:hi]),
                 }
                 if hit_sorry:
+                    # `sorry -- proof: <task-id>` (tracked, filled by that task) / `-- cited: <citation>` / MAJOR GAP
+                    cm = re.search(r"--\s*(proof|cited|BUMP|MAJOR GAP)\s*:\s*(.*)$", line)
+                    site["sorry_tag"] = cm.group(1) if cm else ""
+                    site["sorry_note"] = (cm.group(2).strip() if cm else "")[:120]
                     sorries.append(site)
                 # one debt item PER REWRITE, not per tactic call: `erw [l1, l2]` is two
                 # defeq bridges (and one of them may demote to plain `rw` - see
@@ -875,7 +879,15 @@ def render_summary(data: dict) -> str:
     ]
     for it in (i for i in items if i["group"] == "sorry"):
         reason = (it.get("ann") or {}).get("reason", "")
-        out.append(f"- {link(it)} `{it['decl']}` — {reason[:160]}")
+        tag, note = it.get("sorry_tag", ""), it.get("sorry_note", "")
+        if tag == "proof" and note:
+            tid = note.split()[0]
+            how = f"proof deferred to task [`{tid}`](../tasks/{tid}.yaml)"
+        elif tag:
+            how = f"{tag}: {note}" if note else tag
+        else:
+            how = "untagged"
+        out.append(f"- {link(it)} `{it['decl']}` — {how}" + (f" — {reason[:160]}" if reason else ""))
     qws = [i for i in items if i.get("ann") and i["ann"].get("test_now")]
     out += [
         "",
@@ -1055,6 +1067,7 @@ def build_payload(data: dict) -> dict:
             "decl": s.get("decl"), "sev": "critical", "origin": "port",
             "level": g.get("level"), "blast": g.get("blast", 0),
             "context": s["context"], "ann": s.get("annotation"),
+            "sorry_tag": s.get("sorry_tag", ""), "sorry_note": s.get("sorry_note", ""),
         })
     debt_modules = sorted({i["module"] for i in items})
     graph = {

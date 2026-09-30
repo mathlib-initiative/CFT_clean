@@ -77,7 +77,6 @@ local notation3 "X" => completeStandardComplex k H
 
 variable {k H}
 
-set_option maxRecDepth 8000 in
 /-- **LHS `reindexDiag` transport bridge for the `p = -1, q ≤ -2` edge**
 (`cup:tate`, fully-negative branch).
 
@@ -99,13 +98,14 @@ already coincides with `φneg`'s; the residual domain/`X.d` degree casts
 (`-1+q+1` vs `Int.negSucc b`) are bridged by `eqToHom` proof irrelevance.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, LHS co-face sum). -/
--- Proof length (PORT_STANDARD rule 7, ~105 lines, > 100): extraction attempted — the local
--- `dgen`/`tigen` helpers are now the shared DiagonalComposite lemmas (-7 lines); the scalar-1
--- bridge `key1` is stated at the frame of this theorem only.  The remaining length is the
--- degree-frame transport onto `φneg_comp_dcomp_negSucc_single` (reduce to `r = 1`, collapse
--- `reindexDiag`, peel the permutation `eqToHom`s).  Not circular (the target lemma is earlier).
--- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
--- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Proof length (PORT_STANDARD rule 7, ~48 lines): degree-frame transport onto
+-- `φneg_comp_dcomp_negSucc_single` (reduce to `r = 1` by pulling `r •` out of both sides, collapse
+-- `reindexDiag`, peel the permutation `eqToHom` with `eqToHom_ofMulAction_single`).  The former
+-- restated scalar-1 copy `key1` of the statement is gone (task port-cup-l08-1-1).
+-- Suboptimal strategy: morphism-level `eqToHom`-frame collapse (`d_eq_eqToHom_comp_d_comp_eqToHom`,
+-- `termIso_eqToIso`, `← Rep.comp_apply` folding, and the local `hcod`, a copy of
+-- `eqToHom_termIso_inv_single_smul`).  The element-level idiom of `CFT.Cup.lhs_reindexDiag_single`
+-- (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.  Not circular.
 theorem lhs_reindexDiag_negEdge_single (q : ℤ) (hq : q ≤ -2)
     (c : Fin (termEntries (-1 + q + 1)) → H) (r : k) :
     (tensorIso (termIso k H (-1)) (termIso k H q)
@@ -136,98 +136,53 @@ theorem lhs_reindexDiag_negEdge_single (q : ℤ) (hq : q ≤ -2)
                     obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = Int.negSucc m := ⟨(-q).toNat - 1, by omega⟩
                     rw [termEntries_negSucc]; omega) j)) )
             (r * (-1 : k) ^ (pos : ℕ)) := by
-  -- Substitute the strict-negative witness `q = -(↑(b+1))` so that the codomain
-  -- degrees `-1 = -(↑(0+1))` and `q = -(↑(b+1))` coincide with `φneg`'s
-  -- definitionally, leaving only the domain degree cast to bridge.
-  -- Abbreviation for the domain arity.
+  -- Abbreviation for the domain arity `B`, so that `q = -(↑(B+1))` (used by `hcod` below).
   set B := (-q - 1).toNat with hB
-  -- Reduce to the scalar-`1` bridge `key1` by linearity of the whole composite.
+  -- Reduce to the scalar-`1` case by linearity of the whole composite.
   rw [show MonoidAlgebra.single c r = r • MonoidAlgebra.single c (1 : k) by
         rw [MonoidAlgebra.smul_single', mul_one], map_smul, map_smul, map_smul]
-  have key1 :
-      (tensorIso (termIso k H (-1)) (termIso k H q)
-          ≪≫ ofMulActionTensorIso (k := k) (H := H)
-              (Fin (termEntries (-1 : ℤ)) → H) (Fin (termEntries q) → H)).hom.hom
-        (((X).d (-1 + q + 1) (-1 + q)
-            ≫ reindexDiag k H (by omega) (by omega) (by omega)
-                (φneg k H 0 B)).hom
-          ((termIso k H (-1 + q + 1)).inv.hom (MonoidAlgebra.single c (1 : k))))
-        = ∑ pos : Fin (0 + B + 2), ∑ t : H,
-            MonoidAlgebra.single
-              ( (fun j : Fin (termEntries (-1 : ℤ)) =>
-                  (negSplitFun 0 B
-                    (Fin.insertNth pos t
-                      (fun l => c (finCongr (by
-                        obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = Int.negSucc m := ⟨(-q).toNat - 1, by omega⟩
-                        rw [show (-1 + Int.negSucc m + 1 : ℤ) = Int.negSucc m by
-                              rw [Int.negSucc_eq]; ring, termEntries_negSucc]; omega) l)))).1
-                    (finCongr (show termEntries (-1 : ℤ) = 0 + 1 from rfl) j)),
-                (fun j : Fin (termEntries q) =>
-                  (negSplitFun 0 B
-                    (Fin.insertNth pos t
-                      (fun l => c (finCongr (by
-                        obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = Int.negSucc m := ⟨(-q).toNat - 1, by omega⟩
-                        rw [show (-1 + Int.negSucc m + 1 : ℤ) = Int.negSucc m by
-                              rw [Int.negSucc_eq]; ring, termEntries_negSucc]; omega) l)))).2
-                    (finCongr (show termEntries q = B + 1 by
-                      obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = Int.negSucc m := ⟨(-q).toNat - 1, by omega⟩
-                      rw [termEntries_negSucc, hB]; omega) j)) )
-              ((-1 : k) ^ (pos : ℕ)) := by
-    rw [reindexDiag]
-    rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (-1 + q + 1)) (b := (-1 + q))
-        (a' := (Int.negSucc (0 + B))) (b' := (Int.negSucc (0 + B + 1)))
-        (by rw [Int.negSucc_eq, hB]; omega) (by rw [Int.negSucc_eq, hB]; push_cast; omega),
-        termIso_eqToIso k (-1 + q + 1) (Int.negSucc (0 + B)) (by rw [Int.negSucc_eq, hB]; omega)]
-    simp only [Iso.trans_inv, Iso.trans_hom, eqToIso.inv,
-      Category.assoc, eqToHom_trans_assoc, eqToHom_refl]
-    -- Fold all three `.hom` applications into one composite, then collapse the
-    -- domain/`X.d` `eqToHom` transports (they cancel between the merged pieces).
-    rw [← Rep.comp_apply, ← Rep.comp_apply]
-    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
-      Category.id_comp]
-    -- Re-expand into element form.
-    simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
-    -- The leading `eqToHom` reindexes the domain single by `finCongr`.
-    have eqfree : ∀ {a a' : ℕ} (h : a = a') (cc : Fin a → H),
-        (eqToHom (show Rep.ofMulAction k H (Fin a → H)
-              = Rep.ofMulAction k H (Fin a' → H) by rw [h])).hom (MonoidAlgebra.single cc (1 : k))
-          = MonoidAlgebra.single (fun i => cc (finCongr h.symm i)) (1 : k) := by
-      intro a a' h cc; subst h; simp
-    have hce : termEntries (-1 + q + 1) = 0 + B + 1 := by
-      obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = Int.negSucc m := ⟨(-q).toNat - 1, by omega⟩
-      rw [show (-1 + Int.negSucc m + 1 : ℤ) = Int.negSucc m by
-            rw [Int.negSucc_eq]; ring, termEntries_negSucc, hB]; omega
-    rw [eqfree hce c]
-    -- Apply the negative composite expansion, then the codomain wrapper.
-    rw [φneg_comp_dcomp_negSucc_single k 0 B (fun i => c (finCongr hce.symm i))]
-    -- Codomain reconciliation: `termIso q .hom ∘ eqToHom ∘ termIso D .inv` on a single
-    -- reindexes the tuple by `finCongr` (`D = -↑(B+1) = q`).
-    have hcod : ∀ (D : ℤ) (hD : D = q) (s : Fin (termEntries D) → H),
-        (termIso k H q).hom.hom
-            ((eqToHom (congrArg (fun z => (completeStandardComplex k H).X z) hD)).hom
-              ((termIso k H D).inv.hom (MonoidAlgebra.single s (1 : k))))
-          = MonoidAlgebra.single (fun j => s (finCongr (by rw [hD]) j)) (1 : k) := by
-      intro D hD s; subst hD; simp
-    simp only [map_sum, map_smul, MonoidalCategory.tensorIso_hom, Rep.hom_tensorHom]
-    refine Finset.sum_congr rfl (fun pos _ => ?_)
-    refine Finset.sum_congr rfl (fun t _ => ?_)
-    have hidu : ∀ (Y : Rep k H) (u : Y), (Rep.Hom.hom (𝟙 Y)) u = u := fun _ _ => rfl
-    rw [Representation.IntertwiningMap.tensor_apply, hidu,
-      Representation.IntertwiningMap.tensor_apply]
-    erw [Rep.inv_hom_apply]
-    -- BUMP (A.1): `hcod` unifies its tuple argument only at `default` (`Fin (B+1)` vs
-    -- `Fin (termEntries (-↑(B+1)))`).
-    rw [hcod (-↑(B + 1)) (by rw [hB]; omega)]
-    rw [ofMulActionTensorIso_hom_single]
-    rw [mul_one, MonoidAlgebra.smul_single', mul_one]
-    refine congr_arg₂ MonoidAlgebra.single (Prod.ext ?_ ?_) rfl
-    · funext j; rfl
-    · funext j; rfl
-  rw [key1, Finset.smul_sum]
-  refine Finset.sum_congr rfl (fun pos _ => ?_)
-  rw [Finset.smul_sum]
-  refine Finset.sum_congr rfl (fun t _ => ?_)
-  rw [MonoidAlgebra.smul_single']
+  simp only [← MonoidAlgebra.smul_single', ← Finset.smul_sum]
+  refine congrArg (r • ·) ?_
+  rw [reindexDiag]
+  rw [d_eq_eqToHom_comp_d_comp_eqToHom (X) (a := (-1 + q + 1)) (b := (-1 + q))
+      (a' := (Int.negSucc (0 + B))) (b' := (Int.negSucc (0 + B + 1)))
+      (by rw [Int.negSucc_eq, hB]; omega) (by rw [Int.negSucc_eq, hB]; push_cast; omega),
+      termIso_eqToIso k (-1 + q + 1) (Int.negSucc (0 + B)) (by rw [Int.negSucc_eq, hB]; omega)]
+  simp only [Iso.trans_inv, Iso.trans_hom, eqToIso.inv,
+    Category.assoc, eqToHom_trans_assoc, eqToHom_refl]
+  -- Fold all three `.hom` applications into one composite, then collapse the
+  -- domain/`X.d` `eqToHom` transports (they cancel between the merged pieces).
+  rw [← Rep.comp_apply, ← Rep.comp_apply]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  -- The leading `eqToHom` reindexes the domain single by `finCongr`.
+  have hce : termEntries (-1 + q + 1) = 0 + B + 1 := by
+    obtain ⟨m, rfl⟩ : ∃ m : ℕ, q = Int.negSucc m := ⟨(-q).toNat - 1, by omega⟩
+    rw [show (-1 + Int.negSucc m + 1 : ℤ) = Int.negSucc m by
+          rw [Int.negSucc_eq]; ring, termEntries_negSucc, hB]; omega
+  rw [eqToHom_ofMulAction_single (k := k) (H := H) hce c,
+    φneg_comp_dcomp_negSucc_single k 0 B (fun i => c (finCongr hce.symm i))]
+  -- Codomain reconciliation: `termIso q .hom ∘ eqToHom ∘ termIso D .inv` on a single
+  -- reindexes the tuple by `finCongr` (`D = -↑(B+1) = q`).
+  have hcod : ∀ (D : ℤ) (hD : D = q) (s : Fin (termEntries D) → H),
+      (termIso k H q).hom.hom
+          ((eqToHom (congrArg (fun z => (completeStandardComplex k H).X z) hD)).hom
+            ((termIso k H D).inv.hom (MonoidAlgebra.single s (1 : k))))
+        = MonoidAlgebra.single (fun j => s (finCongr (by rw [hD]) j)) (1 : k) := by
+    intro D hD s; subst hD; simp
+  simp only [map_sum, map_smul, MonoidalCategory.tensorIso_hom, Rep.hom_tensorHom]
+  refine Finset.sum_congr rfl (fun pos _ => Finset.sum_congr rfl (fun t _ => ?_))
+  rw [Representation.IntertwiningMap.tensor_apply, Rep.id_apply,
+    Representation.IntertwiningMap.tensor_apply]
+  -- `erw`: `termIso (-1)` and `termIso (-↑(0+1))` agree only at `default` (`rw` finds no instance).
+  erw [Rep.inv_hom_apply]
+  -- BUMP (A.1): `hcod` unifies its tuple argument only at `default` (`Fin (B+1)` vs
+  -- `Fin (termEntries (-↑(B+1)))`).
+  rw [hcod (-↑(B + 1)) (by rw [hB]; omega), ofMulActionTensorIso_hom_single, mul_one,
+    MonoidAlgebra.smul_single', mul_one]
+  refine congr_arg₂ MonoidAlgebra.single (Prod.ext ?_ ?_) rfl
+  · funext j; rfl
+  · funext j; rfl
 
 attribute [local irreducible] CFT.Foundations.dualStandardComplex_xIso
 
@@ -263,10 +218,9 @@ on the `finCongr`-reindexed tuple), leaving the seam composite
 trailing `reindexDiag` codomain `eqToHom` `dC` on the (unchanged) right factor.
 
 blueprint.tex `cup:tate` (proof, the norm seam `∂₀ = ε ≫ μ`). -/
--- Proof length (PORT_STANDARD rule 7, ~61 lines): necessary — degree-frame transport of the seam
--- term.
--- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
--- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Proof length (PORT_STANDARD rule 7, ~61 lines): degree-frame transport of the seam term.
+-- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
+-- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
 -- Not circular.
 theorem rhsTerm1_seam_reindexDiag_single (q : ℤ) (hq : q ≤ -2)
     [NeZero (-q).toNat]
@@ -358,10 +312,10 @@ of the back differential (`negSucc (n+1)+1 = negSucc n`) via an `eqToHom` on
 `φneg_comp_oneTensorD_termIso_inv_single`.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, back co-face sum). -/
--- Proof length (PORT_STANDARD rule 7, ~61 lines): necessary — degree-frame transport onto
+-- Proof length (PORT_STANDARD rule 7, ~61 lines): degree-frame transport onto
 -- `φneg_comp_oneTensorD_termIso_inv_single`; shared cast helpers extracted.
--- The construction to fix is the degree-frame bookkeeping (`reindexDiag`'s `eqToHom` frames and the
--- `termEntries`/`.toNat` degree casts the bridges must reconcile), filed as task port-cup-l08-1-1.
+-- Suboptimal strategy: morphism-level `eqToHom`-frame collapse.  The element-level idiom of
+-- `CFT.Cup.lhs_reindexDiag_single` (DiagonalMixedBridge) removes it; task port-cup-l08-1-1-1.
 -- Not circular.
 theorem rhsTerm2_reindexDiag_negEdge_single (n : ℕ)
     (c : Fin (termEntries (-1 + Int.negSucc (n + 1) + 1)) → H) :

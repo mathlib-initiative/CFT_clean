@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.completeStandardHomComplexRestrictedMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] completeStandardHomComplexRestrictedMap` at the definition site (CFT/Foundations/CompleteResolutionTateBridgeCoind.lean), post hoc so the header stays byte-identical",
+   "outcome": "WORKS",
+   "evidence": "`lake build` (full, 3713 jobs) green with the tag (.lake/worker-build.log). seamcheck of CFT.Foundations.TateChangeOfGroup (.lake/tcg-seams1.json, before this tag) listed it in the load-bearing set of the declared `tateCohomologyCoindIso_naturality_δ` together with the other three `completeStandardHom*`/`coeffShortComplex` short-complex wrappers, tagged together; re-measured in the gate run (.lake/port-seams.json)."
+  }
+ ],
+ "reason": "Transparent wrapper: `(NatTrans.mapHomologicalComplex ((linearYoneda k _).map f) _).app _`: a natural transformation's component at a named complex.",
+ "task": "port-profinitecohomology-l01-6-1-1",
+ "date": "2026-10-01",
+ "wrapper": "`(NatTrans.mapHomologicalComplex ((linearYoneda k _).map f) _).app _`: a natural transformation's component at a named complex."
+}

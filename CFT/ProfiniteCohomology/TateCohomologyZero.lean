@@ -10,6 +10,7 @@ Authors: CFT contributors
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
 import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
 import Mathlib.RepresentationTheory.Invariants
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 import CFT.ProfiniteCohomology.Homology
 
 /-!
@@ -165,5 +166,52 @@ theorem tateZeroπ_surjective (A : Rep k G) : Function.Surjective (tateZeroπ A)
   simp only [tateZeroπ, ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp]
   exact (ConcreteCategory.bijective_of_isIso (tateCohomologyZeroIso A).inv).2.comp
     (Submodule.mkQ_surjective _)
+
+-- The marker is load-bearing and Mathlib-grade: the statement composes
+-- `moduleCatHomologyIso` (target `moduleCatLeftHomologyData.H`) with a map out of
+-- `LinearMap.ker _ ⧸ LinearMap.range _`, which agree only after unfolding Mathlib's
+-- `ShortComplex.moduleCatLeftHomologyData` (annotation
+-- `…::homologyMap_normShortComplexZero_comp_presentation`, `cause: upstream`).
+set_option backward.isDefEq.respectTransparency false in
+/-- **Presentation of a map of degree-`0` norm short complexes.**  A map
+`ψ : normShortComplexZero A ⟶ normShortComplexZero B` whose middle component restricts to the
+invariants map `f : A^G → B^{G'}` (`hψ`) induces, on the invariants/norm presentations
+`A^G / N_G A` and `B^{G'} / N_{G'} B` of the two homologies (`moduleCatHomologyIso` followed by the
+`Submodule.Quotient.equiv` of `invariants_eq_ker_d₀₁`/`normSubmodule_map_ofEq`, the last two
+factors of `tateCohomologyZeroIso`), the map `Submodule.mapQ … f`.
+
+This is the reusable half of every degree-`0` "homology map in the invariants-quotient
+presentation" computation: the general module-presentation square
+`ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` (`CFT.ForMathlib`), followed by the
+identification of `ShortComplex.moduleCatHomologyMap ψ` with `mapQ … f` across the
+`Submodule.Quotient.equiv` presentation isos. -/
+theorem homologyMap_normShortComplexZero_comp_presentation {G' : Type u} [Group G'] [Fintype G']
+    {A : Rep k G} {B : Rep k G'} (ψ : normShortComplexZero A ⟶ normShortComplexZero B)
+    (f : A.ρ.invariants →ₗ[k] B.ρ.invariants)
+    (hf : normSubmodule A ≤ (normSubmodule B).comap f)
+    (hψ : ∀ x : A.ρ.invariants, ψ.τ₂.hom x.1 = (f x).1) :
+    ShortComplex.homologyMap ψ ≫ (normShortComplexZero B).moduleCatHomologyIso.hom ≫
+        (Submodule.Quotient.equiv (normSubmodule B)
+          (LinearMap.range (normShortComplexZero B).moduleCatToCycles)
+          (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B))
+          (normSubmodule_map_ofEq B)).symm.toModuleIso.hom =
+      (normShortComplexZero A).moduleCatHomologyIso.hom ≫
+        (Submodule.Quotient.equiv (normSubmodule A)
+          (LinearMap.range (normShortComplexZero A).moduleCatToCycles)
+          (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A))
+          (normSubmodule_map_ofEq A)).symm.toModuleIso.hom ≫
+        ModuleCat.ofHom (Submodule.mapQ (normSubmodule A) (normSubmodule B) f hf) := by
+  rw [← Category.assoc, ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom, Category.assoc]
+  congr 1
+  apply ModuleCat.hom_ext
+  apply Submodule.linearMap_qext
+  ext x
+  exact (congrArg (Submodule.Quotient.equiv (normSubmodule B)
+      (LinearMap.range (normShortComplexZero B).moduleCatToCycles)
+      (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B)) (normSubmodule_map_ofEq B)).symm
+      (ShortComplex.moduleCatHomologyMap_mk ψ x)).trans
+    (congrArg (Submodule.Quotient.mk (p := normSubmodule B)) (Subtype.ext
+      ((ShortComplex.moduleCatCyclesMap_apply_coe ψ x).trans
+        (hψ ((LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A)).symm x)))))
 
 end CFT.ProfiniteCohomology

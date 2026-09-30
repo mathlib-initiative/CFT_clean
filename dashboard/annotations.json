@@ -3507,18 +3507,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.TateConnectingReprNegGeneral::backward.isDefEq.respectTransparency=false::normHom_negDegSeamLiftCanon": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `normHom_negDegSeamLiftCanon` needs it. The value-function model evaluates dual-standard-complex cochains on MonoidAlgebra.single c 1 generators throughout (lines 82-130), including the MonoidAlgebra.smul_single' arithmetic that is one of the ledger's named refactor recipes, and mediates via dualStandardComplexValueEquiv / Linear.homCongr change-steps (line 81) resting on dualStandardComplex_xIso_conj_d from DualStandardComplexDifferential. These generator computations cross the refactored Finsupp/MonoidAlgebra structure boundary; the bump-added file-level flag absorbs that.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: After DualStandardComplexDifferential's flag is unwound, test removal here; the expected residue is at the homCongr change-steps — add @[simp] evaluation lemmas for dualStandardComplexValueEquiv on MonoidAlgebra.single (the ledger's 'name the composite, prove one coeff rfl-lemma' recipe) rather than re-adding the flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.DualStandardComplexDifferential",
-    "CFT.Foundations.TateConnectingReprNeg"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.TateConnectingReprNegGeneral::backward.isDefEq.respectTransparency=false::negDegSeamLiftCanon_equivariant": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `negDegSeamLiftCanon_equivariant` needs it. The value-function model evaluates dual-standard-complex cochains on MonoidAlgebra.single c 1 generators throughout (lines 82-130), including the MonoidAlgebra.smul_single' arithmetic that is one of the ledger's named refactor recipes, and mediates via dualStandardComplexValueEquiv / Linear.homCongr change-steps (line 81) resting on dualStandardComplex_xIso_conj_d from DualStandardComplexDifferential. These generator computations cross the refactored Finsupp/MonoidAlgebra structure boundary; the bump-added file-level flag absorbs that.",
@@ -3528,18 +3516,6 @@
    "depends_on": [
     "CFT.Foundations.DualStandardComplexDifferential",
     "CFT.Foundations.TateConnectingReprNeg"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateConnectingReprNegGeneralClass::backward.isDefEq.respectTransparency=false::groupHomologyδ_π_reduceCycle_canon": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupHomologyδ_π_reduceCycle_canon` needs it. A 377-line class-level assembly with no MonoidAlgebra/Finsupp sites: it transports tateδ through tateCohomologyIsoGroupHomology using tateδ_comp_isoGroupHomology (TateGroupHomologyDelta) and unfolds tateNegClass definitionally — the header states 'tateNegClass is, by definition, (isoGH).inv.hom (π (reduceCycle ...))' — i.e. wrapper-unfolding defeq over the Tate comparison isos, not boundary crossing. The flag came from the bump's blanket sweep.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal test after TateGroupHomologyDelta and the NegGeneral chain are clean: delete line 9 and rebuild (blast 1, so a failure attributes cleanly); if the tateNegClass unfolding is the residue, add its equation lemma in TateNegModel and rewrite instead of relying on defeq.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupHomologyDelta"
    ],
    "note": "derived-from-file-level"
   },
@@ -5173,5 +5149,50 @@
   "note": "Marker added by this task (the source had none; the seam was hidden). The negative-degree branch goes through the rfl API lemma `tateComplexIsoLinearYoneda_hom_f_negSucc`, so `tateComplexIsoLinearYoneda` no longer appears in the checker's minimal `needs` (.lake/seams7.json: only `CFT.Cup.homCochainComplexMap`). The nonnegative-degree branch evaluates elementwise on `g : (tateComplex A).X (Int.ofNat n)`, whose carrier is `(Fin n → G) → A` only through Mathlib's `CochainComplex.ConnectData.X` (first failing step: NOT-A-PI `((tateComplex A).X (Int.ofNat n)).1`), and `homCochainComplexMap_f_hom_apply` is stated on the `homCochainComplex` carrier, so the postcomposition by `fA` is read across the two carriers. Verdict: dashboard/definitions/CFT.Cup.homCochainComplexMap.json (api-lemma).",
   "task": "port-cup-l08-1",
   "date": "2026-09-30"
+ },
+ "CFT.Cup.TateNegChainRepr::backward.isDefEq.respectTransparency=false::negTateCyclesIso_inv_iCycles": {
+  "cause": "upstream",
+  "needs": [
+   "Eq.mpr",
+   "ComplexShape.embeddingUpIntLE",
+   "CategoryTheory.eqToHom",
+   "CategoryTheory.eqToIso",
+   "ComplexShape.Embedding.mk'",
+   "HomologicalComplex.restriction",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "HomologicalComplex.restrictionXIso"
+  ],
+  "note": "Marker inherited from port-source. Only Mathlib definitions are load-bearing (seamcheck .lake/seams2.json, task port-cup-l09-2): after `restrictionCyclesIso_hom_iCycles` / `cyclesMap_i_assoc` / `restrictionLEIso_inv_f` / `restrictionXIso` the goal is `iCycles ≫ eqToHom _ ≫ eqToHom _ = groupHomology.iCycles A n`, and the two `eqToHom`s compose only across `(tateComplexConnectData A).cochainComplex.X (Int.negSucc n)` vs `↧((Fin n → G) →₀ A)`, i.e. through Mathlib's `CochainComplex.ConnectData.X` carrier. Removal TRIED: without the marker `eqToHom_trans` does not fire (`unsolved goals ⊢ iCycles … ≫ eqToHom ⋯ ≫ eqToHom ⋯ = groupHomology.iCycles A n`) and a trailing `simp` makes no progress (`The target expression is not type-correct under the implicit transparency level`).",
+  "task": "port-cup-l09-2",
+  "date": "2026-10-01"
+ },
+ "CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex::backward.isDefEq.respectTransparency=false::homologyIsoSc'_hom_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "mathlib": "HomologicalComplex.shortComplexFunctor' / HomologicalComplex.cyclesIsoSc'_hom_iCycles",
+  "note": "Staged-for-Mathlib lemma (task port-profinitecohomology-l01-6-1-1). `(K.sc' i j k).X₂` and `K.X j` agree only after unfolding Mathlib's `HomologicalComplex.shortComplexFunctor'`; Mathlib's own sibling lemmas in Mathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean (`cyclesIsoSc'_hom_iCycles`, `pOpcycles_opcyclesIsoSc'_inv`, …) carry the same `set_option … in` for the same reason. No CFT definition involved.",
+  "evidence": ".lake/zc-seams.json: the only failing theorem of the module, `needs` = [HomologicalComplex.shortComplexFunctor']; without the marker the final `simp [cyclesMap_i]` / `rw [cyclesIsoSc'_hom_iCycles_assoc]` fails ('Did not find an occurrence … not type-correct under the implicit transparency level').",
+  "task": "port-profinitecohomology-l01-6-1-1"
+ },
+ "CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat::backward.isDefEq.respectTransparency=false::homologyMap_comp_moduleCatHomologyIso_hom": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
+  ],
+  "mathlib": "CategoryTheory.ShortComplex.moduleCatLeftHomologyData / CategoryTheory.ShortComplex.moduleCatLeftHomologyData_descH_hom",
+  "note": "Staged-for-Mathlib lemma (task port-profinitecohomology-l01-6-1-1, revision 1). The statement composes `S.moduleCatHomologyIso.hom` (target `S.moduleCatLeftHomologyData.H`) with `ModuleCat.ofHom (moduleCatHomologyMap φ)` (source `↧(ker ⧸ range)`); these objects agree only by unfolding Mathlib's plain `def` `ShortComplex.moduleCatLeftHomologyData` (seamcheck ARG error on `ModuleCat.ofHom (moduleCatHomologyMap φ)`). Mathlib's own `moduleCatLeftHomologyData_descH_hom`/`_liftK_hom` are stated at the same mixed types. No CFT definition involved.",
+  "evidence": ".lake/fm-seams.json: declared, needs [CategoryTheory.ShortComplex.moduleCatLeftHomologyData] only.",
+  "task": "port-profinitecohomology-l01-6-1-1"
+ },
+ "CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::homologyMap_normShortComplexZero_comp_presentation": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "CategoryTheory.ShortComplex.moduleCatHomologyIso / CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+  "note": "Extracted lemma (task port-profinitecohomology-l01-6-1-1). After revision 1 the proof is the general ForMathlib square `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` plus a quotient-level `ext`. The marker is load-bearing for the statement itself: it composes `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) with the `Submodule.Quotient.equiv` out of `LinearMap.ker _ ⧸ LinearMap.range _`, and the two objects agree only after unfolding Mathlib's `ShortComplex.moduleCatLeftHomologyData`. No CFT definition involved (normShortComplexZero is tagged). [Revision 2, after the checker began classifying `CFT/ForMathlib` definitions as ours: the final quotient-level step no longer unfolds the ForMathlib wrappers `ShortComplex.moduleCatHomologyMap` / `moduleCatCyclesMap`; it goes through their API lemmas `moduleCatHomologyMap_mk` and `moduleCatCyclesMap_apply_coe`. seamcheck (.lake/tcz-seams.json) now lists only Mathlib definitions in `needs` (moduleCatLeftHomologyData, Submodule.Quotient.equiv, mapQ, …).]",
+  "evidence": "Without the marker (revision 1, `lake env lean` on the file): the first step `rw [← Category.assoc, ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom, Category.assoc]` fails with 'Tactic `rewrite` failed: Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h' on the statement's own composite.",
+  "task": "port-profinitecohomology-l01-6-1-1"
  }
 }

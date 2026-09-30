@@ -134,6 +134,11 @@ noncomputable def completeStandardHomComplexRestrictedMap {H : Subgroup G}
   (NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k ↥H)).map f) _).app
     ((completeStandardResolutionRestricted (k := k) H).complex.op)
 
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — `NatTrans.app` of `NatTrans.mapHomologicalComplex` of `linearYoneda.map f` at a
+-- named complex.
+attribute [implicit_reducible] completeStandardHomComplexRestrictedMap
+
 omit [DecidableEq G] in
 lemma completeStandardHomComplexRestrictedMap_comp {H : Subgroup G}
     {B C D : Rep k ↥H} (f : B ⟶ C) (g : C ⟶ D) :
@@ -521,6 +526,11 @@ noncomputable def completeStandardHomShortComplexRestricted {H : Subgroup G}
     (completeStandardHomComplexRestrictedMap S.g)
     (by rw [← completeStandardHomComplexRestrictedMap_comp, S.zero,
       completeStandardHomComplexRestrictedMap_zero])
+
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — `ShortComplex.mk` of the two known chain maps
+-- `completeStandardHomComplexRestrictedMap S.f/g`.
+attribute [implicit_reducible] completeStandardHomShortComplexRestricted
 
 /-- The coinduced bridge isomorphisms assemble
 `(S.map Coind).map (tateComplexFunctor k G)` into the restricted Hom-side short

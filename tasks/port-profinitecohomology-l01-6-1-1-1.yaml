@@ -1,0 +1,36 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-6-1-1-1
+title: "Repoint the hand-built moduleCat LeftHomologyMapData / sq1 copies to the ForMathlib presentation lemmas"
+status: open
+priority: default
+depends_on:
+  - port-profinitecohomology-l01-6-1-1
+summary: "Follow-up from port-profinitecohomology-l01-6-1-1 (review round 1): five proofs still build a `ShortComplex.LeftHomologyMapData` on `moduleCatLeftHomologyData` by hand, and four re-derive the same `homologyIsoSc'` square (`sq1`); repoint them to the general lemmas that task added."
+description: |
+  `port-profinitecohomology-l01-6-1-1` added
+  `CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`:
+  `ShortComplex.moduleCatCyclesMap`, `moduleCatHomologyMap`, `moduleCatLeftHomologyMapData` and the
+  square `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` (`homologyMap φ` in the
+  `moduleCatHomologyIso` presentation, for any morphism of short complexes of modules), plus the
+  degree-0 specialisation `CFT.ProfiniteCohomology.homologyMap_normShortComplexZero_comp_presentation`
+  (TateCohomologyZero.lean) and the object-level `HomologicalComplex.homologyIsoSc'_hom_naturality`
+  (ForMathlib/.../ShortComplex/HomologicalComplex.lean).
+
+  Remaining hand-built copies (measured at the task's merge; line numbers approximate):
+  - `CFT/ProfiniteCohomology/TateCohomologyZeroNat.lean` ~214 and ~429: `set γ :
+    ShortComplex.LeftHomologyMapData ψ …moduleCatLeftHomologyData…` + `sq1` from
+    `HomologicalComplex.natIsoSc'` (~237, ~451).
+  - `CFT/ProfiniteCohomology/TateNegOneCoeffNaturality.lean` ~190 (`γ`), ~216 (`sq1`).
+  - `CFT/ProfiniteCohomology/TateNegOneNaturality.lean` ~231 (`γ`), ~258 (`sq1`).
+  - `CFT/ProfiniteCohomology/TateNegOneShapiroReadOff.lean` ~477 (`γ` on `normShortComplex`).
+
+  For each: replace the `γ` construction by `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom`
+  (degree 0: by `homologyMap_normShortComplexZero_comp_presentation` directly), and each `sq1`
+  by `HomologicalComplex.homologyIsoSc'_hom_naturality`; delete the `change`/`rfl` side goals this
+  frees, re-run seamcheck on the module, and update any three-questions comment whose length
+  changes. Statements do not change (proof-only edits).  The degree `-1` copies present
+  `normShortComplex`, not `normShortComplexZero`; a `-1` sibling of the degree-0 lemma next to
+  `normShortComplex` is in scope if two or more of them share its statement.
+notes: |
+  Filed by port-profinitecohomology-l01-6-1-1 revision 1 at the reviewer's request (the duplicates
+  had been recorded only in that task's notes).

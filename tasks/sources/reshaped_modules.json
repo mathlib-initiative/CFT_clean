@@ -44,6 +44,16 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/ContinuousCochainShortExact.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): I k H, MultiInd.functor k H i, invariants k H and the functor-level homogeneousCochains k H; added by port-profinitecohomology-l05-1 (not on the original list — it imports the reshaped ColimitBridge and states its left-exactness infrastructure on Action (TopModuleCat k) H)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {
+    "asFunctor_preservesZeroMorphisms": "MultiInd tower (deleted per the ruling, CONTCOHOM_TOPREP.md §2): port-source's functorialised complex (MultiInd.complex k H).asFunctor has no upstream counterpart — the resolution is object-level, TopRep.resolution' X (Mathlib #41144). Its only use was the degreewise description of the functor-level homogeneousCochains k H; on the upstream API that description is direct: homogeneousCochainsFunctor k H ⋙ eval i ≅ resolutionXFunctor k H (i + 1) ⋙ invariantsFunctor k H with identity components (used inside homogeneousCochains_preservesFiniteLimits), and zero-morphism preservation follows from Mathlib's cochainsMap additivity (ContinuousCohomology.cochainsMap_add, CFT/ForMathlib); no consumer outside this module (git grep port-source)",
+    "asFunctor_preservesFiniteLimits": "MultiInd tower (deleted per the ruling, CONTCOHOM_TOPREP.md §2): port-source's functorialised complex (MultiInd.complex k H).asFunctor has no upstream counterpart — the resolution is object-level, TopRep.resolution' X (Mathlib #41144). Its only use was the degreewise description of the functor-level homogeneousCochains k H; on the upstream API that description is direct: homogeneousCochainsFunctor k H ⋙ eval i ≅ resolutionXFunctor k H (i + 1) ⋙ invariantsFunctor k H with identity components (used inside homogeneousCochains_preservesFiniteLimits), and zero-morphism preservation follows from Mathlib's cochainsMap additivity (ContinuousCohomology.cochainsMap_add, CFT/ForMathlib); no consumer outside this module (git grep port-source)"
+   },
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
@@ -313,6 +323,13 @@
   },
   "CFT/ProfiniteCohomology/TatePositiveExact.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/Torsion.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (continuousCohomology k G n).obj (discreteModel A) (Mathlib #41144 upstreamed it as the object-level continuousCohomology n X on TopRep k G); consumes the reshaped JointSurjectivity / LayerAnnihilation / Colimit; added by port-profinitecohomology-l06-3 (not on the original list)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

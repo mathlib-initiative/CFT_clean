@@ -1,0 +1,14 @@
+{
+ "definition": "Rep.mapValueFun",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Repointed consumers to the existing rfl API lemma `Rep.mapValueFun_coe` instead of `rfl`/`change`/`exact` through the definition: TateNegModel::reduce_mapValueFun (`rw [.., Rep.mapValueFun_coe]`), ::ofMulActionValueEquiv_symm_mapValueFun (the `change` replaced by `rw [mapValueFun_coe, ofMulActionValueEquiv_apply_coe, ..]`), TateConnectingReprNegGeneralClass::groupHomologyδ_π_reduceCycle(_canon) (`rw [mapValueFun_coe]` before the `exact`).",
+   "outcome": "WORKS: `Rep.mapValueFun` is in no load-bearing set.",
+   "evidence": ".lake/s-tnm.json, .lake/s-tcr2.json (seamcheck --cache none): the four rows have empty needs_ours; reduce_mapValueFun's residual is Mathlib's IntertwiningMap coercion only."
+  }
+ ],
+ "reason": "Linear map packaging of post-composition; consumers use `mapValueFun_coe`.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "QuotientTopGroup.mk",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` (inside the `@[to_additive …, implicit_reducible]` block) on the definition (CFT/ForMathlib/Topology/Algebra/Group/Quotient.lean). Transparent wrapper: `{ toMonoidHom := QuotientGroup.mk' N, continuous_toFun := continuous_mk }`, a known monoid hom bundled with a `Prop` field. Also added rfl API lemmas `QuotientTopGroup.mk_apply` and `QuotientTopGroup.map_mk` (@[to_additive, simp]).",
+   "outcome": "applied: ProfiniteCohomology.Inflation::continuousInflationMap_comp_continuousInf, ::continuousInflationMap_comp, ::continuousInflationMap_refl all have needs_ours [] (residual Mathlib-only: `ContinuousMonoidHom.id`, `QuotientGroup.map`, `Subgroup.comap` …); the three names were removed from dashboard/seam-baseline.json.",
+   "evidence": ".lake/seams0.json (before) vs .lake/s-infl3.json (after), seamcheck --cache none; the API-lemma route alone fails there (goal not type-correct at `.implicit`, see TopRep.inflιapp's record); full build green."
+  }
+ ],
+ "reason": "transparent wrapper (bundled known hom), tagged.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

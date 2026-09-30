@@ -304,9 +304,20 @@ def cmd_warnings(log, files):
     # Lean 4.35 prints the sorry warning with backticks ("declaration uses `sorry`"); the
     # licensed-sorry exemption must match either quoting (the census above is the sorry gate).
     sorry_warn = re.compile(r"declaration uses [`']sorry[`']")
-    bad = [l for l in text.split("\n") if l.startswith("warning:") and any(("warning: " + f + ":") in l for f in files)
-           and not sorry_warn.search(l)]
+    warns = [l for l in text.split("\n") if l.startswith("warning:") and any(("warning: " + f + ":") in l for f in files)]
+    bad = [l for l in warns if not sorry_warn.search(l)]
     if bad: fail(f"{len(bad)} linter warning(s) in changed files (rule 5):\n  " + "\n  ".join(b[:160] for b in bad[:10]))
+    # The sorry warning is exempt only where the census saw a sorry. Lean emits it for every declaration whose
+    # value contains `sorryAx` -- spelled `sorry`, `admit`, `stop`, `sorryAx`, or produced by a macro/elab --
+    # so a changed file that WARNS while the census found NO `sorry` token in it holds a hole the census cannot
+    # see. (Per-file presence, not a count or a position: one `sorry` can warn more than once -- a well-founded
+    # `def` with `have ... := sorry` warned three times, at the `have` -- so counts and lines do not match.)
+    from sorry_check import census as sorry_census  # scripts/ is sys.path[0] when run as a script
+    seen = {o["file"] for o in sorry_census()[1]}
+    hidden = [l for l in warns if sorry_warn.search(l) and not any(("warning: " + f + ":") in l for f in seen)]
+    if hidden: fail(f"{len(hidden)} `declaration uses sorry` warning(s) in changed file(s) where scripts/sorry_check.py "
+                    "found no `sorry` (rule 5) -- an `admit`/`stop`/`sorryAx`, or a macro expanding to one, is holing a "
+                    "proof out; spell it `sorry -- proof: <task-id>` or prove it:\n  " + "\n  ".join(h[:160] for h in hidden[:10]))
     print("   rule 5 OK: 0 warnings in changed files")
 
 RFL = ("rfl", "by rfl", "Iso.refl _", ".rfl", "Iff.rfl", "HEq.rfl", "le_rfl", "(rfl)")

@@ -206,14 +206,10 @@
   "CFT.Foundations.TateConnectingReprNeg": [],
   "CFT.Foundations.TateConnectingReprNegGeneral": [
    "negDegSeamLift_cons_eval",
-   "negDegSeamLift_g",
    "negDegSeamPullbackCanon_isCocycle",
-   "negDegSeamPullback_equivariant",
    "negDegSeamPullback_isCocycle"
   ],
-  "CFT.Foundations.TateConnectingReprNegGeneralClass": [
-   "groupHomologyδ_π_reduceCycle"
-  ],
+  "CFT.Foundations.TateConnectingReprNegGeneralClass": [],
   "CFT.Foundations.TateConnectingReprNegSeam": [
    "shiftDown_tateδ_negOne_seam_inversion"
   ],
@@ -259,11 +255,7 @@
    "normToInvariants_layer_shift"
   ],
   "CFT.ProfiniteCohomology.HomologyConnecting": [],
-  "CFT.ProfiniteCohomology.Inflation": [
-   "continuousInflationMap_comp",
-   "continuousInflationMap_comp_continuousInf",
-   "continuousInflationMap_refl"
-  ],
+  "CFT.ProfiniteCohomology.Inflation": [],
   "CFT.ProfiniteCohomology.TateCohomologyZero": [],
   "CFT.ProfiniteCohomology.TateCohomologyZeroNat": [
    "coeffInvariantsMap_norm_le",

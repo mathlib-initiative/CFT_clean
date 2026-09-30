@@ -1,0 +1,14 @@
+{
+ "definition": "Rep.resFunctorCompIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ProfiniteCohomology/IndComp.lean). Transparent wrapper: an iso relabel, `NatIso.ofComponents (fun _ => Iso.refl _)` between two functors that agree on the nose.",
+   "outcome": "applied: `Rep.indComp_hom_mk` loses it from its load-bearing set; residual needs are Mathlib's (`Rep.indResAdjunction`, `Rep.indResHomEquiv`, `Representation.IntertwiningMap.comp/id`, `LinearMap.ofClass`).",
+   "evidence": ".lake/seams0.json (before: needs_ours [Rep.resFunctorCompIso]) vs .lake/s-ind.json (after: needs_ours [] on every row of CFT.ProfiniteCohomology.IndComp); `lake build CFT.ProfiniteCohomology.IndComp` green; full build green."
+  }
+ ],
+ "reason": "transparent wrapper (identity-component natural iso), tagged.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

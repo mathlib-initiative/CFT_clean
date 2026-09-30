@@ -1,0 +1,89 @@
+schema_version: '1'
+id: sorry-profinite-surjection-section
+title: 'Fill the licensed sorry in CFT.ClassFormations.ProfiniteSurjectionSection: continuous sections of surjections
+  of profinite groups'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/ClassFormations/ProfiniteSurjectionSection.lean, theorem `exists_continuous_section_of_surjective_profinite`
+  (line ~84; `sorry -- cited: continuous sections of surjections of profinite groups exist`). Serre''s theorem (Galois
+  Cohomology I.1, Prop. 1): every continuous surjection of profinite groups has a continuous (not homomorphic) section.
+  Two-session budget; proof or memo.'
+description: |
+  Fill `exists_continuous_section_of_surjective_profinite` in `CFT/ClassFormations/ProfiniteSurjectionSection.lean`
+  (the `sorry -- cited: ...` near line 95).
+
+  Mathematics (Serre, Cohomologie galoisienne, I §1 Prop. 1): for a continuous surjective homomorphism of profinite
+  groups `f : G → H` there is a continuous map `s : H → G` with `f ∘ s = id`. Proof sketch: by Zorn choose a
+  minimal closed subgroup `G' ≤ G` with `f(G') = H` (minimality uses compactness: the image of a closed subgroup is
+  closed, and a decreasing chain of closed subgroups surjecting onto `H` has surjective intersection). Then `f|G'` is
+  injective — otherwise an open normal subgroup of `G'` would give a smaller surjecting closed subgroup — so `f|G'` is
+  a continuous bijection of compact Hausdorff spaces, a homeomorphism, and its inverse is the section. Note that the
+  Lean statement here is for additive commutative groups (`f : M →+ N`, `[AddCommGroup]`): it does NOT imply
+  `CFT.Foundations.ExtensionClassification.nonempty_continuousNormalizedSection_of_finite_kernel` (task
+  sorry-extension-classification-section), whose extension group `E` is a possibly non-abelian multiplicative
+  `[Group E]` in a lower layer (`CFT/Foundations` does not import `CFT/ClassFormations`). The two tasks are independent.
+
+  Where to look first (Mathlib 8de4fb72): `Mathlib/Topology/Algebra/Group/ClosedSubgroup.lean`, `Subgroup.closure`,
+  `IsCompact.image`, `Continuous.homeoOfEquivCompactToT2` (continuous bijection from compact to Hausdorff is a
+  homeomorphism), `zorn_superset` / `zorn_le` on closed subgroups, `ProfiniteGrp` (`Mathlib/Topology/Algebra/Category/
+  ProfiniteGrp/`), and any existing `exists_section` for profinite groups or for `Profinite` epis (the category
+  `Profinite` is NOT projective in general, so a categorical shortcut is unlikely; the group structure is essential).
+
+  ## Rules for this task (Edison, 2026-09-30)
+
+  * **Attempt budget: two worker sessions.** Session 1: survey, then attempt. Session 2: finish or write the memo.
+    A third session is not allowed: leave the task `complete` with the memo (below) instead.
+  * **Step 1 is a Mathlib survey, not a proof.** `grep -rn` the pinned Mathlib under `.lake/packages/mathlib` for the
+    result, its name-variants, and the theory it needs (search by concept: Pontryagin dual, Peter-Weyl, profinite
+    sections, divisible groups, connected compact groups). If Mathlib has it, the task is a one-line proof. If Mathlib
+    has the ingredients, list them by name in `notes:` before proving.
+  * **Outcome A — proved.** Replace the `sorry` line with the proof; the statement stays byte-identical (rule 5).
+    Then remove exactly this module's entry from `scripts/sorry-baseline.json`:
+    `python3 scripts/sorry_check.py --discharge CFT.ClassFormations.ProfiniteSurjectionSection cited` does that and refuses any other change (it also
+    refuses while the sorry is still in the tree, and while this module holds any other hole it did not hold at the
+    merge base: a discharge contribution adds no `sorry -- proof:` hole to the module). Never run `sorry_check.py --update` — it regenerates the file from
+    the tree, and the baseline carries two entries reserved for modules not yet ported, `CFT.ProfiniteCohomology.CorLayerCoeffTransport` (slab 8) and `CFT.ProfiniteCup.ResCupCompat` (slab 17); the gate compares
+    the baseline with its version at the merge base and rejects any change other than a real discharge, and the
+    reviewer (2d) permits only that one-line removal. `bash scripts/port-gate.sh` must pass; set `status: complete`.
+  * **Outcome B — memo.** If two sessions do not prove it, do not leave a half-proof: restore the licensed `sorry`
+    line exactly, and write `tasks/sources/sorries/<this task id>.md` (create the directory) with: the statement;
+    what Mathlib has and lacks (names, files); what you tried and where each attempt failed (error text, or the
+    missing lemma stated in Lean); the smallest Mathlib addition that would make the proof routine, stated
+    precisely enough to become a Mathlib PR (this is the Part IV TODO the slab finalize harvests; you do not edit
+    `TechDebt.md` yourself). Set `status: complete` with `notes:` pointing at the memo.
+  * Only this module's proof and the memo change; no other Lean file, no task file but this one. Statements and
+    hypotheses are untouchable. `axiom` is never a substitute, nor are `admit`, `stop` or `sorryAx` (the gate counts
+    them as bare `sorry`).
+  * End `notes:` with a `Lessons:` block (rule of the run).
+notes: |
+  Filed 2026-09-30 by the operator on Edison's decision: fill the licensed sorries with tend, in the same
+  run, with a two-session attempt budget and a memo as the fallback outcome (see description).
+
+  Session 1 (outcome A, proved). Mathlib survey: no continuous-section-of-profinite-surjection lemma
+  (grep for `continuous section`, Profinite projectives are only the extremally disconnected spaces).
+  Ingredients used, by name: `zorn_ge_nonempty₀` (Mathlib/Order/Zorn.lean),
+  `IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed`,
+  `exists_isClopen_of_totally_separated` (+ the compact-T2 `TotallySeparatedSpace` instance),
+  `IsTopologicalAddGroup.exist_openAddSubgroup_sub_clopen_nhds_of_zero` (Mathlib/Topology/Algebra/OpenSubgroup.lean,
+  new import), `QuotientAddGroup.mk_out_eq_add` / `QuotientAddGroup.eq` (coset representatives),
+  `Continuous.continuous_symm_of_equiv_compact_to_t2`. Statement byte-identical; four `private` helpers
+  (`SectionData` structure, `SectionData.exists_lowerBound`, `exists_cosetRep`, `isClosed_of_forall_sub_mem`,
+  `SectionData.exists_refine`); longest tactic proof < 40 lines. Seamcheck: 0 hidden `ours`; three hidden
+  Mathlib-convention seams (Set.inter/Set.Nonempty/Directed membership unfolding), nothing to annotate.
+
+  Lessons:
+  - Next time, check the task's proof sketch before formalising it: the "minimal closed subgroup surjecting onto
+    H is mapped injectively" sketch in this task's description is false (Z_p → Z/p); the correct Serre argument
+    is Zorn on pairs (subgroup S ≤ ker f, closed S-stable transversal set T), refined by S ⊓ U for open U.
+  - Next time, avoid quotient spaces in Zorn-over-quotients arguments: encode "continuous section of M/S → N" as a
+    closed S-saturated set T ⊆ M meeting each fibre in one S-coset; closedness of S is then never needed and the
+    final homeomorphism is `Continuous.continuous_symm_of_equiv_compact_to_t2` on `T → N`.
+  - Next time, make a Zorn invariant a `structure … : Prop`, not a `def … : Prop := A ∧ B ∧ …`: projections
+    `.isClosed`, `.surj` need no unfolding of a CFT definition, so seamcheck reports no `ours` seam.
+  - Next time, watch for `obtain ⟨x, hx⟩ := lemma … ?_ (fun p ↦ ?_)`: the `?_` side goals were silently
+    not exposed as bullets ("No goals to be solved"); prove side conditions as `have`s first.
+  - Next time you edit a module docstring, watch for a line that begins with `lemma`/`def`/`theorem`: the rule-5
+    sigdiff (`scripts/port_gate_check.py` `sig_items`, regex anchored at line start) reads it as a declaration, so
+    rewording it fails the gate as a "changed signature" — keep such lines verbatim or rewrap so no line starts
+    with a keyword.

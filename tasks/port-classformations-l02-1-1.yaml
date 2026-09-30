@@ -178,3 +178,20 @@ notes: |
     is closed `complete` (superseded, see its notes).  `port-classformations-l02-1-3` (`conjEndo`
     in ChangeCompat.lean) is still open and still needed.
 
+  FINAL GATE (post-merge, .lake/gate-rev3.log): `3 changed Lean file(s) vs 4a0228a87`,
+  tasks OK (463), sorry census PASS (5 licensed, baseline 7), full `lake build` = 3552 jobs green,
+  rule 1 OK, rule 5 OK (0 warnings; statements preserved in 3 files),
+  `seams: 184 theorems in 3 module(s); hidden ours 0; declared ours 2; mode attempt` → GATE PASS.
+  The two remaining declared `ours` seams of the module are `invSESb_shortExact` (needs
+  `invMidComplex`) and `invConnectingNaturality` (needs `conjQuotientHom`, `invConnecting`,
+  `shiftUpShortComplexHom`) — both annotated and verdicted on the branch already (they became
+  *declared* rather than hidden only with the merged seamcheck, whose `declared` no longer counts
+  `change`/`erw`).  `resH0NatIso_hom_conjEndo_comm` is now classified hidden by that same change and
+  passes as an *inherited* theorem (text unchanged since the merge base) — the `conjEndo` tag of task
+  port-classformations-l02-1-3 is still the fix.
+  NOTE for the next reader: the 5 annotations this task wrote for the `shiftUpShortComplex` seams are
+  now redundant (that definition is tagged upstream, so those theorems have no CFT need left); they
+  are harmless and were left in place rather than churning `dashboard/annotations.json`.
+  Baseline shrunk twice with measurements: 59 → 41 (this task's tags) → 28 (post-merge, the upstream
+  DimensionShift tags); only names that still fail *and* still need a CFT definition were kept.
+

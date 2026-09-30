@@ -124,17 +124,10 @@ theorem layerCohIso_naturality {U K : OpenNormalSubgroup G} (f : U ⟶ K)
   have := Fintype.ofFinite (G ⧸ U.toSubgroup)
   have := Fintype.ofFinite (G ⧸ K.toSubgroup)
   have hmap := layerCohIso_naturality_hom (G := G) (leOfHom f)
-  -- Rewrite both sides as the two composites of the morphism square (defeq:
-  -- `layerCohIso = (functor.mapIso _).toLinearEquiv`,
-  -- `finiteLayerSystem.map f.op = inflationMap`, `ModuleCat.comp_apply`), then `hmap`.
-  rw [show (layerCohIso G U) (((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).map f.op) x)
-        = (inflationMap (A := Rep.trivial ℤ G ℤ) (leOfHom f) 2 ≫
-            groupCohomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (layerRepIso G U).hom 2) x
-        from (ModuleCat.comp_apply _ _ x).symm,
-    show (hTwoZInduced (layerQuotMap (leOfHom f))) ((layerCohIso G K) x)
-        = (groupCohomology.map (MonoidHom.id (G ⧸ K.toSubgroup)) (layerRepIso G K).hom 2 ≫
-            hTwoZInduced (layerQuotMap (leOfHom f))) x
-        from (ModuleCat.comp_apply _ _ x).symm]
-  rw [hmap]
+  -- Unfold the tagged wrappers through their API lemmas, fold both sides into the
+  -- composites of the morphism square, then `hmap`.
+  rw [layerCohIso_apply, layerCohIso_apply, ← ConcreteCategory.comp_apply,
+    ← ConcreteCategory.comp_apply]
+  exact ConcreteCategory.congr_hom hmap x
 
 end CFT.ProfiniteCohomology

@@ -317,6 +317,17 @@ noncomputable def layerCohIso :
       groupCohomology (Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ) 2 :=
   ((groupCohomology.functor ℤ (G ⧸ U.toSubgroup) 2).mapIso (layerRepIso G U)).toLinearEquiv
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- API for `layerCohIso`: it applies the cohomology map of the coefficient
+identification `layerRepIso G U`. This is the intended unfolding point of the
+wrapper (consumers rewrite with it instead of unfolding `Iso.toLinearEquiv`). -/
+theorem layerCohIso_apply
+    (x : (groupCohomology (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) U.toSubgroup) 2 :
+      Type)) :
+    layerCohIso G U x =
+      groupCohomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (layerRepIso G U).hom 2 x :=
+  rfl
+
 omit [TotallyDisconnectedSpace G] in
 /-- Finiteness of the finite-layer `H²(ℤ^U)` itself, transported from
 `finite_hTwoTrivialLayer` along `layerCohIso`. -/

@@ -1,0 +1,30 @@
+schema_version: "1"
+id: port-slab-02-fix-2
+title: "Slab 2 fix: verdicts for the `CFT.*` definitions named by the annotation of TateNegOneShapiroReadOff::readOffChainMap_negOne_eval (fNeg family, readOffChainMap)"
+status: open
+priority: high
+depends_on: []
+summary: "The declared seam `CFT.ProfiniteCohomology.readOffChainMap_negOne_eval` is annotated `cause: construction` with an 11-definition non-minimised `needs` list (seamcheck NOT-CAPTURED, maxRecDepth); seven of those definitions have no verdict under dashboard/definitions/. The gate skips uncaptured rows, so it passed. Minimise the set, then give each remaining `CFT.*` definition a verdict."
+description: |
+  ## Measured (port-slab-02-finalize, 2026-09-30)
+  `.lake/slab-02-seams.json` (command in tasks/sources/slab-02-report.md §1): `readOffChainMap_negOne_eval`
+  (CFT/ProfiniteCohomology/TateNegOneShapiroReadOff.lean:236), declared (`respectTransparency.types` marker),
+  `captured: false`, `DEFAULT-FAIL` (maximum recursion depth). Its annotation
+  `CFT.ProfiniteCohomology.TateNegOneShapiroReadOff::backward.isDefEq.respectTransparency.types=false::readOffChainMap_negOne_eval`
+  lists as `needs`: completeStandardComplex (tagged), completeStandardResolutionRestricted (verdict exists),
+  resCoindYonedaIso (verdict exists), shapiroCoeff (api-lemma) and, with NO verdict:
+  `CFT.Foundations.f`, `CFT.Foundations.fNeg`, `CFT.Foundations.fNegDown`, `CFT.Foundations.fNegMid`,
+  `CFT.Foundations.fNegMidMap`, `CFT.Foundations.fNegNegOne` (all in CFT/Foundations/CompleteResolutionComparisonExplicit.lean)
+  and `CFT.ProfiniteCohomology.readOffChainMap` (this module, line 111).
+
+  ## Work
+  1. Minimise: rerun the row with a larger `maxRecDepth` in a scratch copy, or `seamcheck.py --assume` the
+     candidates one by one; the goal is the real load-bearing set, not the 201-constant trace.
+  2. Per remaining `CFT.*` definition (<= 25 tool calls each): tag (transparent wrapper, Part II §8), API lemma,
+     restructure, or `difficult` with tried/outcome/evidence; one `dashboard/definitions/<FQN>.json` each.
+     Before tagging in CompleteResolutionComparisonExplicit.lean, `grep` it in `dashboard/seam-baseline.json`
+     (Part II §8 "Tags come in families").
+  3. Update the annotation's `needs` to the minimised set. Full `lake build`, `bash scripts/port-gate.sh`.
+notes: |
+  Filed 2026-09-30 by port-slab-02-finalize. No open task names readOffChainMap or the fNeg family
+  (`grep -l "readOffChainMap\|fNegNegOne\|fNegMid" tasks/*.yaml`: only the complete port-profinitecohomology-l02-5).

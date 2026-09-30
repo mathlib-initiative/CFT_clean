@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l03-2
 title: "Port 6 ProfiniteCohomology module(s), import level 3, slab 3: HomologyDualityChains, HomologyRestrictionShapiroBarBridge, HomologyRestrictionShapiroFADelta, IndIsoBaseDegree, LayerAgreement, LayerCohIsoNaturality"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-4, port-profinitecohomology-l01-6, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l02-3, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -61,3 +61,46 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).
+  2026-09-30 (worker, worktree_000083): all six modules ported, full build green, GATE PASS (hidden ours 0, declared ours 0).
+  * Repointed: `map_hom_congr ?_ _ _ ?_ 2` -> `groupCohomology.map_congr ?_ ?_ 2` (LayerCohIsoNaturality, TechDebt §C8);
+    LayerAgreement reshaped per CONTCOHOM_TOPREP.md §2 (`(continuousCohomology k (G ⧸ U) n).obj (fixedRepTop A U)` ->
+    `continuousCohomology n ((relInvariantsFunctor k U).obj (discreteModel A))`, `fixedRep` -> `Rep.quotientToInvariants`);
+    body still `bridgeU A U n`; nothing dropped.
+  * File-level `attribute [local instance] Fintype.ofFinite` deleted in HomologyDualityChains and
+    HomologyRestrictionShapiroBarBridge (neither needed it). `omit [..] in` added for unusedSectionVars (disclosed:
+    sigdiff cannot see them): BarBridge 2 theorems `[Finite G] [DecidableEq G] [Finite ↥K]`; LayerCohIsoNaturality
+    `layerRepIso_coeff_naturality` (`[IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]`) and both
+    `layerCohIso_naturality*` (`[TotallyDisconnectedSpace G]`).
+  * Tagged `@[implicit_reducible]` (all transparent wrappers; verdict files under dashboard/definitions/):
+    FiniteLayers.inflationMap, HMinusTwoNaturality.{trivialResHom, hTwoZInduced}, LayerPontryaginDual.{layerRepIso,
+    layerCohIso}, HomologyDuality.{repHomEquivCoinvariantsHom, moduleCatCharEquiv, invariantsCharDualLEquiv,
+    invariantsCharDualIso}, IndIsoBaseDegree.{indCoinvReadoffUnderlying, indCoinvReadoff}. Remaining .implicit failures
+    (invariantsCharDualIso_naturality, indCoinvReadoff*_…, augMap_single, layerRepIso_coeff_naturality,
+    layerCohIso_naturality, shapiroFA_δ_square) need only Mathlib constants.
+  * shapiroFA_δ_square: the four-`have … := rfl`/`rw` ladder per `comm` field removed — with `midShortComplex` already
+    implicit_reducible, `comm₁₂ := (indIso_chainNaturality S S₀.f).symm` elaborates directly (file 3 s). No proof > 40 lines.
+  2026-09-30 (worker, worktree_000083, revision 1 after reviewer §C18):
+  * layerCohIso_naturality: the inline `rw [show … from (ModuleCat.comp_apply _ _ x).symm, …]` restatement is gone.
+    New rfl API lemma `LayerPontryaginDual.layerCohIso_apply` (layerCohIso G U x = groupCohomology.map (id) (layerRepIso G U).hom 2 x),
+    then `rw [layerCohIso_apply, layerCohIso_apply, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply]` and
+    `exact ConcreteCategory.congr_hom hmap x` (the `finiteLayerSystem.map f.op = inflationMap` step is through the already
+    implicit_reducible `finiteLayerSystem`; seamcheck: layerCohIso_naturality and layerCohIso_apply both pass at .implicit).
+    Mathlib's `Iso.toLinearEquiv_apply` does NOT rewrite here: layerCohIso's declared type elaborates `≃ₗ[ℤ]` with
+    `Int.instSemiring`, while `Iso.toLinearEquiv` over `ModuleCat ℤ` uses `Ring.toSemiring (CommRing.toRing Int.instCommRing)`;
+    `rw`/`simp` fail to match (error: "did not find an occurrence of the pattern (Iso.toLinearEquiv ?i) ?x").
+  * Remaining defeq debt (disclosed, unchanged from port-source, not seen by seamcheck because it is inside a def):
+    HomologyDualityChains `fixedPointsDualCoinvIso` closes its `comm` field with
+    `exact invariantsCharDualIso_naturality (...)`, which matches the goal only up to unfolding the differentials of
+    `dualStandardResolution.fixedPoints` and `dualCoinvariantsTensoredComplex`; there are no `_d` API lemmas for those
+    complexes yet. A follow-up would add `_d` rfl lemmas and rewrite with them (no child task filed).
+  Lessons:
+  * Next time, anchor bulk `haveI`→`have` replacements on the exact indentation of proof lines: `"  haveI :="` also matched
+    the 4-space `haveI` inside theorem statements, and sigdiff flagged it as a statement change (costs a full gate run).
+  * Next time, when a def a proof needs has since been tagged `@[implicit_reducible]` (here `midShortComplex`), delete the
+    port-source `have e : … := rfl; rw [e]` ladders first and try the bare term — they were workarounds for the untagged def.
+  * Watch for `seamcheck.py` reporting `script_errors: object file … missing` for a module whose .olean is stale (restored
+    from backup without rebuilding): it then reports zero failures — rebuild the module before trusting its row.
+  * Next time, when a `LinearEquiv`-valued wrapper is `(… ).toLinearEquiv` over `ModuleCat ℤ`, give it an rfl `_apply` lemma
+    in its own module at once: Mathlib's `Iso.toLinearEquiv_apply` will not fire through the `Int.instSemiring` vs
+    `CommRing.toRing` semiring mismatch, which is what pushed port-source into `show`-restatement ladders.
+

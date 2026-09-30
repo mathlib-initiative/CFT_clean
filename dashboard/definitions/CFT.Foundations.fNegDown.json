@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.fNegDown",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "No new lemma needed: its degree-(-1) value is reached via `fNeg_negOne` (rfl, CFT/Foundations/CompleteResolutionComparisonExplicit.lean), and `fNeg_negSucc` exposes `(fNegDown H m).1`. It was load-bearing only through the `hmid := rfl` unfolding of `readOffChainMap`, now routed through `readOffChainMap_f_negOne_apply`.",
+   "outcome": "seam removed: `readOffChainMap_negOne_eval`'s minimised load-bearing set no longer contains this definition (nor any CFT.* definition); module and full build green",
+   "evidence": "Probe: seamcheck LEAN_TEMPLATE for CFT.ProfiniteCohomology.TateNegOneShapiroReadOff with `set_option maxRecDepth 200000` added and the row loop filtered to readOffChainMap_negOne_eval (`lake env lean .lake/scratch/probe.lean`). Before: FAIL default-ok min, minimised set contains CFT.Foundations.f, CFT.Foundations.fNeg, CFT.Foundations.fNegDown, CFT.ProfiniteCohomology.readOffChainMap (+24 Mathlib constants). After replacing `hmid := rfl` by `readOffChainMap_f_negOne_apply B ψ`: minimised set contains no CFT.* constant (28 Mathlib constants, only HomologicalComplex.reshape and Representation.coind outside dashboard/convention.json)."
+  }
+ ],
+ "reason": "`fNegDown` is a `Nat.rec` with `.choose` steps below degree -1: intrinsically not a wrapper. The single seam naming it (the `Nat.rec` base case `fNegNegOne` at m = 0) came through `readOffChainMap` and is removed by the rfl-API lemma there (probe evidence).",
+ "task": "port-slab-02-fix-2",
+ "date": "2026-10-01"
+}

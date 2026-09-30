@@ -1,0 +1,46 @@
+schema_version: "1"
+id: port-slab-02-fix-3-1
+title: "Tooling: seamcheck/port-gate classify `ours` by declaring module (CFT.*), not by the `CFT.` name prefix"
+status: open
+priority: high
+depends_on: []
+summary: "`dashboard/tools/seamcheck.py:375` (`needs_ours = [c for c in needs if c.startswith(\"CFT.\")]`) and `scripts/port_gate_check.py:446` (`c.startswith(\"CFT.\") or c.startswith(\"_private.CFT.\")`) decide `ours` vs `upstream` by the constant's name. Definitions we declare in a `CFT/` module under a Mathlib namespace (`namespace Rep`, `HomologicalComplex`, `ChainComplex.ConnectData`, `TopRep`, ...) are therefore counted as upstream: a hidden seam on them passes rule 2 as `hidden_needs_upstream_only`, and a declared one needs no verdict. Classify by the declaring module instead."
+description: |
+  ## Found by
+  Review of port-slab-02-fix-3 (worktree_000092): `CFT.Cup.termIso_d_seam`'s trace named `Rep.ofMulActionDualIso`
+  (CFT/Foundations/DualStandardComplex.lean:123, ours, TechDebt M32 "to do"), yet the module reported
+  `hidden_needs_ours = 0`.
+
+  ## Work
+  1. In the Lean script seamcheck generates, emit for every constant in a FAIL row's needs whether its declaring
+     module (`env.getModuleIdxFor?` → `env.header.moduleNames`) is under `CFT` (decide explicitly whether
+     `CFT.ForMathlib.*` counts as ours: it is our code, headed upstream; recommendation: yes, it is ours until it lands).
+     Store it as a per-row `needs_ours` list (or a module map) in the JSON, and have `scripts/port_gate_check.py`
+     (line ~446, `ours = sorted(...)`) read that field instead of the name prefix; keep the prefix test only as a fallback
+     for old JSON.
+  2. Re-run the gate classification over existing annotations: every `cause: upstream` annotation whose `needs` name a
+     module-ours constant must be re-examined (honest cause `construction` + a verdict file under dashboard/definitions/).
+     Known now (grep of dashboard/annotations.json against the list below): four `upstream` annotations name
+     `HomologicalComplex.reshape` (ours, CFT.Foundations.CompleteResolutionTateBridge):
+     `CFT.ProfiniteCohomology.TateCohomologyZeroCoind::…::completeStandardHomScZeroIso_hom_τ₂`,
+     `…TateCohomologyZeroCoind::…::homologyIsoOp_zero_intertwines_homZeroπ`,
+     `CFT.Foundations.CompleteStandardHomIntertwiner::…::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda`,
+     `…CompleteStandardHomIntertwiner::…::crossResolutionBridge_homologyIsoNeg_bridge`.
+  3. Regenerate `dashboard/seam-baseline.json` only if the classifier change reclassifies baseline rows, and say so.
+
+  ## Affected definitions (non-`CFT.`-named `def`s declared in CFT modules, closure of `CFT.lean` at port/cft, 2026-09-30)
+  Measured with a `run_cmd` over `env.constants` filtering `(`CFT).isPrefixOf module ∧ ¬ (`CFT).isPrefixOf name`
+  (`.lake/tmp/NonCFT.lean` in worktree_000092; auxiliary `match_`/`casesOn`/`noConfusion`/`inst*` omitted):
+  - Rep: `Rep.ofMulActionDualIso`, `Rep.kLinearDualFunctor` (CFT.Foundations.DualStandardComplex), `Rep.freeBasis`,
+    `Rep.freeDualIso`, `Rep.EquivariantValueFun`, `Rep.mapValueFun`, `Rep.ofMulActionValueEquiv`
+  - HomologicalComplex: `reshape`, `reshapeFunctor`, `reshapeMap`; `HomotopyEquiv.op`
+  - ChainComplex.ConnectData (CFT.Foundations.ChainComplexConnect): `X`, `d`, `d₀`, `chainComplex`, `map`, `contractingHom`
+  - CategoryTheory.ShortComplex.transpose (CFT.ForMathlib)
+  - ContRepresentation.relInvariants / relInvariantsInfl / relInvariantsIntertwining(') / relInvariantsRho,
+    ContinuousCohomology.functor, TopRep.inflι / inflιapp / relInvariantsFunctor (CFT.ForMathlib ContCohomology)
+  - QuotientTopGroup.mk / map, QuotientTopAddGroup.mk / map (CFT.ForMathlib.Topology.Algebra.Group.Quotient)
+  Modules ported after this list (not imported by CFT.lean at the time) may add more: the module-based classifier
+  catches them without a list.
+notes: |
+  Filed 2026-09-30 by port-slab-02-fix-3 (revision after review). `grep -il "classifier\|needs_ours" tasks/*.yaml`
+  over open tasks: no twin.

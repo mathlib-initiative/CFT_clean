@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroLimit",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (`AddInvLim` at the Tate transitions) + consumer uses `mem_AddInvLim.mp y.2` instead of applying `y.2`",
+   "outcome": "seam removed from tateZeroDiag_surjective",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormLimits -> hidden_needs_ours 0 (was 8 before the fixes)"
+  }
+ ],
+ "reason": "Transparent wrapper (application of AddInvLim).",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

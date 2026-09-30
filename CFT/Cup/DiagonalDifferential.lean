@@ -151,6 +151,13 @@ theorem termIso_d_negSucc (n : ℕ) (c : Fin (n + 1) → H) (r : k) :
 -- lemma rather than reproving the seam).  Is the strategy suboptimal or circular?  Neither: it is
 -- the direct route (compute both halves of the seam on the basis, then transport), and nothing it
 -- uses depends on this theorem.
+-- PORT: declared seam (PORT_STANDARD.md rule 4, `upstream`; task port-slab-02-fix-3). The steps
+-- that must unfold are Mathlib's: the curry of `completeCoseam` (`Rep.ihom`, `Rep.tensorHomEquiv`),
+-- `ε` on a basis tuple (`Rep.standardComplex.ε`), the tensor `lid`/`liftAux` reduction, and the
+-- `MonoidAlgebra.basis` coefficients. `Rep.ofMulActionDualIso` (ours) is *not* load-bearing: the
+-- proof elaborates with it `local irreducible`, and the final transport goes through the rfl API
+-- lemma `dualStandardComplex_xIso_hom`. Annotation in dashboard/annotations.json.
+set_option backward.isDefEq.respectTransparency false in
 /-- **The norm seam on basis tuples** (`d 0 (-1) = completeSeam k H = ε ≫ μ`).
 
 Transported through `termIso`, the seam differential `X.d 0 (-1) : X_0 ⟶ X_{-1}`
@@ -218,9 +225,13 @@ theorem termIso_d_seam (c : Fin 1 → H) (r : k) :
     change (Finsupp.linearCombination k (fun _ => (1 : k)))
       (MonoidAlgebra.coeffLinearEquiv k (MonoidAlgebra.single c r)) = r
     simp
-  -- Transport through the term identifications (all definitional) and finish.
-  change (Rep.ofMulActionDualIso (k := k) (H := H) (Fin 1 → H)).inv.hom
+  -- Transport through the term identifications (all definitional) and finish.  The `change`
+  -- stops at `dualStandardComplex_xIso` (tagged) and the self-duality is reached through its rfl
+  -- API lemma `dualStandardComplex_xIso_hom`, so `Rep.ofMulActionDualIso` stays opaque here
+  -- (task port-slab-02-fix-3; verdict dashboard/definitions/Rep.ofMulActionDualIso.json).
+  change (dualStandardComplex_xIso k H 0).hom.hom
       ((completeCoseam k H).hom ((completeAugmentation k H).hom (MonoidAlgebra.single c r))) = V
-  rw [hac, hφ, Rep.inv_hom_apply]
+  rw [dualStandardComplex_xIso_hom, hac, hφ]
+  exact Rep.inv_hom_apply (e := Rep.ofMulActionDualIso (k := k) (H := H) (Fin 1 → H)) (x := V)
 
 end CFT.Cup

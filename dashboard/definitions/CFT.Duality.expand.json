@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.expand",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Repoint the consumer `CFT.Duality.continuous_expand` at the existing `rfl` API lemma `expand_coe_apply` (coordinate formula `↑(expand A n w) τ = A.ρ (τ 0) (w s)`) via `Continuous.congr`, instead of letting the final `exact` unfold the `LinearMap` structure `expand`.",
+   "outcome": "WORKS: `CFT.Duality.expand` no longer appears in the load-bearing set of `continuous_expand`; the remaining needs are Mathlib-only (`Finsupp.addEquivFunOnFinite`, `Finsupp.equivFunOnFinite`, `CochainComplex.ConnectData.*`).",
+   "evidence": "seamcheck on CFT.Duality.FiniteLayerCupNegBridge before (.lake/seams.json): needs [..., CFT.Duality.expand, ...]; after (.lake/seams2.json): needs [Finsupp.equivFunOnFinite, CochainComplex.ConnectData.cochainComplex, Finsupp.addEquivFunOnFinite, CochainComplex.ConnectData.X]. `lake build CFT.Duality.FiniteLayerCupNegBridge` green."
+  }
+ ],
+ "reason": "`expand` is a genuine `LinearMap` structure (`where` with `map_add'`/`map_smul'` proofs), not a transparent wrapper, so it is not tagged; its intended unfolding point is the `rfl` lemma `expand_coe_apply`, which consumers use.",
+ "task": "port-duality-l06-1",
+ "date": "2026-10-01"
+}

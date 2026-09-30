@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.augLimit",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "new `mem_augLimit` (Iff.rfl); `augLimit_le_negOneLimit`, `tateNegOneDiag_ker` repointed",
+   "outcome": "worked",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormLimits -> hidden_needs_ours 0 (was 8 before the fixes)"
+  },
+  {
+   "fix": "@[implicit_reducible] on `augLimit` (CFT/ClassFormations/UniversalNormLimits.lean), as `negOneLimit` in the same file",
+   "outcome": "the api-lemma route cannot reach the statements of `flexFV_fibre_nonempty`/`_isClosed`/`_isCompact` (FlexibilityProduct), which project `hx.2 (toDual U)` out of `hx : x ∈ augLimit A` in their *types*; with the tag those three list only Mathlib constants (OrderDual.toDual/ofDual, Equiv.refl, Set.singleton/Nonempty) and UniversalNormLimits gains no failure with a CFT.* need",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityProduct CFT.ClassFormations.UniversalNormLimits — before: flexFV_fibre_isClosed needs ['OrderDual.toDual','CFT.ClassFormations.augLimit','OrderDual.ofDual','Set.singleton','Equiv.refl']; after: same minus augLimit. Full lake build green."
+  }
+ ],
+ "reason": "Subgroup given by a carrier literal whose membership is a conjunction; statements downstream project its components (`hx.2 U`), which is well-typed at .implicit only when the carrier is visible — same reason, same fix as the tagged `negOneLimit`. The membership lemma `mem_augLimit` remains the API for proofs.",
+ "task": "port-classformations-l05-1",
+ "date": "2026-10-05"
+}

@@ -338,6 +338,7 @@ hom `X_{-q} ⟶ X_p ⊗ X_{-p-q}` given on basis tuples by
 `(σ₁,…,σ_q) ↦ Σ_τ (σ₁,τ₁,…,τ_p) ⊗ (τ_p,…,τ₁,σ₁,…,σ_q)`.
 
 blueprint.tex `cup:tate` (proof, `φ_{p,-p-q}`, line ~2041). -/
+@[implicit_reducible]
 noncomputable def phiPosNeg [NeZero q] :
     (completeStandardComplex k H).X (-(q : ℤ))
       ⟶ (completeStandardComplex k H).X (p : ℤ)
@@ -389,6 +390,7 @@ variable {H}
 its last `q = b+1` entries, `(σ₁,…,σ_p) ⊗ (σ_{p+1},…,σ_{p+q})`.
 
 blueprint.tex `cup:tate` (proof, `p,q ≥ 1` line). -/
+@[implicit_reducible]
 def negSplitFun (a b : ℕ) :
     (Fin (a + b + 2) → H) → (Fin (a + 1) → H) × (Fin (b + 1) → H) :=
   fun f => (fun i => f ⟨i, by omega⟩, fun j => f ⟨a + 1 + j, by omega⟩)
@@ -412,6 +414,7 @@ permutation module `k[H^m]`; the equivariant `freeHom` realises the tuple split
 together with `termIso` on the two factors identifies that with `X_{-p} ⊗ X_{-q}`.
 
 blueprint.tex `cup:tate` (proof, `p,q ≥ 1` line, ~2038). -/
+@[implicit_reducible]
 noncomputable def φneg (a b : ℕ) :
     (X).X (-(↑(a + b + 2) : ℤ)) ⟶ (X).X (-(↑(a + 1) : ℤ)) ⊗ (X).X (-(↑(b + 1) : ℤ)) :=
   (termIso k H (-(↑(a + b + 2) : ℤ))).hom

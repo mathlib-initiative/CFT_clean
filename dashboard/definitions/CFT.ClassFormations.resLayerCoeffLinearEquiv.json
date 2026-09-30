@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.resLayerCoeffLinearEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (identity-on-vectors relabel, every field `rfl`), as its twin `deflationLayerCoeffLinearEquiv`",
+   "outcome": "seam removed from resLayerCohH2Iso_naturality_inf/_res",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.RestrictionLayerCoeff -> hidden_needs_ours 0 (was 4)"
+  },
+  {
+   "fix": "removal test: tag dropped (with resLayerCoeffIso's)",
+   "outcome": "both naturality theorems hidden `ours` again with needs [resLayerCoeffLinearEquiv, resLayerCoeffIso]",
+   "evidence": "seamcheck on the untagged build, .lake/seams3.json"
+  }
+ ],
+ "reason": "Identity-on-vectors relabel between two spellings of the same invariant submodule; same shape as the tagged deflation twin.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

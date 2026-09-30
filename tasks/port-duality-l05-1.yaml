@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l05-1
 title: "Port 1 Duality module(s), import level 5, slab 4: FiniteLayerCompact"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l04-1, port-duality-l01-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,39 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 5).
+
+  2026-10-01 (worker session 1): COMPLETE, gate pass (`bash scripts/port-gate.sh` → GATE PASS; full
+  `lake build` green, 3754 jobs).
+  - Retired names: `fixedRep X U` → `Rep.quotientToInvariants X U` (RETIREMENT_MAP row, §C4); no
+    map entries added. Lemma names containing `fixedRep` (`fixedRep_ρ_mk_coe`, `fixedRep_rho_coe`)
+    still exist here and were kept.
+  - File-level `attribute [local instance] Fintype.ofFinite` → named `noncomputable local instance
+    instFintypeOfFiniteFiniteLayerCompact` (PElementary idiom). Duplicate `ZPow` import removed.
+  - All 5 scoped `set_option … in` (respectTransparency on `termTopology_continuous_chain_d`,
+    `termTopology_continuous_tateNorm`, `deflZeroInvMap`; respectTransparency + useBackward on
+    `finiteLayerBoundaries`, `quotTopology`) were NOT load-bearing on rc3 once the named local
+    instance replaced the file-level attribute: removed, module builds warning-free.
+  - Seams: seamcheck 28 theorems, 16 hidden fails, all Mathlib-only `needs`
+    (`CochainComplex.ConnectData.*`, `HomologicalComplex.shortComplexFunctor`, `Finsupp.*`,
+    `LinearMap.codRestrict`, `ShortComplex.moduleCatLeftHomologyData`); 0 `ours`. No tags, no
+    declared seams, no annotations, no verdict files.
+  - Warnings (105 from the source text): letI/haveI → let/have on Prop goals (68), deprecated
+    names (`continuous_finsetSum`, `is…TopologicalAddGroup`, `ite_eq_left/right`), iterated
+    `omit … in` for unused section instances (5 rounds), 3 non-restating `show` → `change`
+    (removal failed: instance-synthesis / rewrite errors), 5 in the last proof → `change`, others
+    removed (`rw [Representation.norm, LinearMap.sum_apply]`; a beta-`show` was dead).
+  - Long proofs: `termTopology_continuous_chain_d` (~80), `termTopology_continuous_tateNorm`
+    (~50), `coeffTopology_continuous_deflZeroInvMap` (~98 → ~80 after extracting the new
+    `coeffTopology_isClosed_invariants` and deleting a dead `hσ1`/`clear`); three-question
+    comments in each proof. None > 100.
+
+  Lessons:
+  - Next time, replace a source file's `attribute [local instance] Fintype.ofFinite` by the named
+    local instance *first*, then re-test every scoped `respectTransparency`/`useBackward` flag:
+    here all 5 were artefacts of the file-level attribute and deleting them was free.
+  - Next time, expect the `unusedSectionVars` cascade to take ~5 rebuild rounds on a
+    section-variable-heavy file; script the `omit … in` insertion from the log (walk up past
+    `set_option`/`--` lines to the docstring, and do not stop at blank lines *inside* docstrings).
+  - Watch for the `show` linter on ported proofs: `show` that restates up to defeq must become
+    `change` (or a named rewrite such as `rw [Representation.norm]`) — removal usually breaks the
+    next `refine`/`rw` when the topology is a non-instance `@`-argument.

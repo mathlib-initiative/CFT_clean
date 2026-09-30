@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.invariantsCharDualLEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`",
+   "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.HomologyDualityChains (invariantsCharDualIso_naturality); the theorems that still fail at .implicit need only Mathlib constants",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.ProfiniteCohomology.HomologyDualityChains CFT.ProfiniteCohomology.IndIsoBaseDegree CFT.ProfiniteCohomology.LayerCohIsoNaturality -> hidden_needs_ours 6 (before) -> 0; full lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: a composite `(_.toAddEquiv.trans (_.trans _)).toIntLinearEquiv` of three known equivalences.",
+ "task": "port-profinitecohomology-l03-2",
+ "date": "2026-09-30"
+}

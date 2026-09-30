@@ -115,6 +115,20 @@ noncomputable def readOffChainMap (B : Rep k ↥H) :
       ((HomologicalComplex.opFunctor _ _).map (f (k := k) H).op) ≫
     (coindHomComplexIso B).inv
 
+omit [DecidableEq ↥H] in
+/-- **Degree-`(-1)` value of `readOffChainMap`** (the definition's intended unfolding point):
+on a degree-`(-1)` cochain `ψ : X₋₁ ⟶ B` of the `↥H`-side Hom-complex, the degree-`(-1)`
+component of `readOffChainMap B` precomposes with the explicit comparison component
+`fNegNegOne H` and transposes along `Res ⊣ Coind`.  Consumers rewrite with this lemma instead
+of unfolding `readOffChainMap`, `f`, `fNeg` and `fNegDown`. -/
+lemma readOffChainMap_f_negOne_apply (B : Rep k ↥H)
+    (ψ : (CFT.Foundations.dualStandardComplex k ↥H).X 0 ⟶ B) :
+    (ModuleCat.Hom.hom ((readOffChainMap B).f (-1))) ψ
+      = (Rep.resCoindHomEquiv.{u, u, u, u} H.subtype
+          ((CFT.Foundations.dualStandardComplex k G).X 0) B)
+          (CFT.Foundations.fNegNegOne H ≫ ψ) :=
+  rfl
+
 -- BUMP (Lean v4.31 → v4.35, BUMP.md A.1): `backward.isDefEq.respectTransparency.types` now
 -- defaults to `true`, so the `(ComplexShape.down ℤ).symm ≡ up ℤ` seam of the opposite
 -- Hom-complex (`modifiedHomologyZeroIsoCompleteRestrictedHomNegOne`) and the
@@ -315,7 +329,7 @@ lemma readOffChainMap_negOne_eval (B : Rep k ↥H) :
     have hmid : (ModuleCat.Hom.hom ((readOffChainMap B).f (-1))) ψ
         = (Rep.resCoindHomEquiv.{u, u, u, u} H.subtype
             ((CFT.Foundations.dualStandardComplex k G).X 0) B) (CFT.Foundations.fNegNegOne H ≫ ψ) :=
-      rfl
+      readOffChainMap_f_negOne_apply B ψ
     -- Adjunction naturality in the left (`res`) variable.
     have hnat : (Rep.resCoindHomEquiv.{u, u, u, u} H.subtype
             ((CFT.Foundations.dualStandardComplex k G).X 0) B)

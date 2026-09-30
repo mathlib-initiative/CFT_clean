@@ -1,9 +1,9 @@
 schema_version: "1"
 id: port-profinitecohomology-l04-1
 title: "Port 6 ProfiniteCohomology module(s), import level 4, slab 3: Colimit, ContinuousCohomologyBiproductZero, ContinuousCohomologyTransportFinite, ContinuousInducedAcyclic, ContinuousInfResShiftLayerDeltaNat, Continu"
-status: open
+status: complete
 priority: default
-depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l03-1, port-ruling-contcohom-toprep]
+depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l03-1, port-ruling-contcohom-toprep, port-profinitecohomology-l04-1-1, port-profinitecohomology-l04-1-2]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 3 · chunk `port-profinitecohomology-l04-1` · import level 4 (all imports are already in this repository or in chunks this task depends on).
@@ -61,3 +61,55 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 4).
+  2026-09-30 (worker, session 1, worktree_000085): 4 of 6 modules landed, green, gate-checked;
+  ContinuousInvariantsEv1 and ContinuousInducedAcyclic split into port-profinitecohomology-l04-1-1 / -1-2
+  (full TopRep rewrites of 409 / 670 lines; this task now depends on them and closes when they land).
+  - ContinuousInfResShiftLayerDeltaNat (not reshaped): `les_δ` → `groupCohomology.δ`, `fixedRep A V` →
+    `Rep.quotientToInvariants A V` (map rows). `shiftUp_δ_G_iso` does not exist here (only the
+    subgroup form `shiftUp_δ_iso`): inlined as `groupCohomology.isIso_δ_of_isZero … isZero_groupCohomology_ind_top`
+    (its port-source proof). `omit [TopologicalSpace G] in` on `layerInfResShiftCoindCoeffIncl_hom_toLinearMap`.
+  - Colimit (not reshaped, but on reshaped deps): leg is `continuousInf (discreteModel A) n U`; the
+    `set_option … in` on `isColimit_forget_finiteLayerCocone` is gone (proof via simp only + `Iso.comp_inv_eq`).
+    Tagged `finiteLayerCocone` (FiniteLayerCocone.lean, Cocone literal) and `finiteLayerBridgeNatIso`
+    (NatIso.ofComponents) @[implicit_reducible]; remaining seam is Mathlib-only (homologyFunctor,
+    ConcreteCategory.hom). `omit [T2Space G] in` on both theorems (linter-forced; disclosed).
+  - ContinuousCohomologyTransportFinite (reshaped): `(continuousCohomologyResNatIso φ n).hom.app X` →
+    `(continuousCohomologyResNatIso φ n X).hom`; `Action.res … φ` → `TopRep.res (contHom φ)`;
+    `(continuousCohomology k P n).map e.hom` → `ContinuousCohomology.map (ContinuousMonoidHom.id P) e.hom n`.
+    Tagged `continuousCohomologyResRoundTripRep` (Rep.ofHom ⟨LinearMap.id, _⟩).
+  - ContinuousCohomologyBiproductZero (reshaped): `continuousCohomology_additive` is now on
+    `ContinuousCohomology.functor ℤ H n`; new ForMathlib lemmas `resolutionMap_add`, `cochainsMap_add`,
+    `map_coeff_add`. The biproduct theorem pins `M : Fin r → Rep.{0} ℤ H` — port-source's functor-level
+    `continuousCohomology ℤ H 1` forced carrier universe = universe of `H` (Iobj's `C(H, V)` in the same
+    `TopModuleCat`), and so does the ForMathlib `functor`; generalising `functor` to `TopRep.{max v w}` was
+    tried and fails rule 5 (signature change of an existing def vs the merge base). Dropped (recorded):
+    multiInd_functor_additive, multiInd_complex_X_additive, homogeneousCochains_additive. The file-level
+    `attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts` became two named
+    `private local instance`s (Rep.{w} ℤ H, TopModuleCat.{w} ℤ).
+  - Follow-up (not done here, reviewer round 1 optional item): `continuousCohomology_additive`
+    (ContinuousCohomologyBiproductZero) has a hidden seam needing `ContinuousCohomology.functor` (our
+    ForMathlib Functor literal over `ContinuousCohomology.map`). seamcheck counts it `upstream` because the
+    name is outside the `CFT.*` prefix. `functor` is a transparent wrapper, so `@[implicit_reducible]` on it
+    is a legitimate fix; it has ~10 consumer modules (ProfiniteCohomology/*, Foundations/TotalComplexQuasiIso),
+    so it needs a full rebuild + seamcheck re-run of those — do it in whichever task next touches Functoriality.lean.
+  Lessons:
+  - next time, `git add` explicit paths only: `git add -A CFT` swept the raw, unported port-source copies of
+    the two deferred modules into a commit (fixed by a deletion commit).
+  - next time, name ForMathlib additivity lemmas away from root names: `ContinuousCohomology.map_add` made
+    `map_add` ambiguous in every module that `open`s `ContinuousCohomology` (ColimitBridge broke) — use
+    `map_coeff_add`.
+  - watch for universes when a statement leaves the functor-level API: Mathlib's object-level
+    `continuousCohomology n X` accepts any carrier universe, so a port-source statement silently becomes
+    universe-general and a proof through `ContinuousCohomology.functor` (carrier = group universe) no longer
+    fits; pin the universe port-source had (`Rep.{0}`) instead of changing `functor` (rule 5 on ForMathlib).
+  - `attribute [local instance] X in` still counts as file-level for rule 1 (port_gate_check FILE_LEVEL_RE
+    ignores `in`); a named `private local instance` is the accepted replacement.
+  Session 2 (2026-10-02, worktree_000102): closing session. Both split children are complete
+  (-1-1 ContinuousInvariantsEv1, -1-2 ContinuousInducedAcyclic, landed on port/cft); all 6 modules present.
+  Full `lake build` green (3778 jobs), `bash scripts/port-gate.sh` re-run from this worktree. No Lean edits.
+  The optional `ContinuousCohomology.functor` follow-up above is covered by the open
+  port-slab-02-fix-3-1 (ForMathlib definitions classified as `ours`, lists `ContinuousCohomology.functor`):
+  not filed twice; tag it there.
+  Lessons:
+  - next time a parent only waits on split children, check `grep -E '^status' tasks/<child>.yaml` and the
+    child commits on port/cft first: closing is then build + gate + notes, no porting session needed.

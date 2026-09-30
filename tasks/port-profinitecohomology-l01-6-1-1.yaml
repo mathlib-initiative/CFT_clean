@@ -110,6 +110,14 @@ notes: |
   Second merge of port/cft in round 3: port-duality-l06-1 had meanwhile tagged `modifiedHomologyZeroIsoTateNegOne`
   with `@[implicit_reducible]` on the definition; my duplicate post-hoc `attribute` line was removed (the file is now
   identical to port/cft), the verdict records were union-merged and the double `reason` tidied.
+  Round 4 (gate failure after the checker began classifying `CFT/ForMathlib` definitions as `ours`): the
+  declared seam on `homologyMap_normShortComplexZero_comp_presentation` needed
+  `ShortComplex.moduleCatCyclesMap` / `moduleCatHomologyMap` because its final `exact congrArg mk (Subtype.ext …)`
+  unfolded them. Repointed to their API lemmas (`moduleCatHomologyMap_mk`, `moduleCatCyclesMap_apply_coe`) via an
+  explicit `congrArg … |>.trans` term (`rw`/`simp only` with those lemmas fail: the goal's outer equiv is typed at
+  `moduleCatLeftHomologyData.H`, so the motive is not type-correct at `.implicit`). seamcheck
+  (.lake/tcz-seams.json) now lists only Mathlib definitions; the `upstream` annotation stands, note updated. No
+  verdict file needed (the definitions are no longer load-bearing).
   Lessons:
   - next time, run seamcheck on TateChangeOfGroup-sized modules (2100 lines) in the background *before* editing
     and never `lake build` its import closure while it runs; it took ~25 min per run here, and killing it with
@@ -127,6 +135,9 @@ notes: |
     `moduleCatLeftHomologyData` elaborates with `rfl` fields, but
     `rw`/`ModuleCat.hom_comp` on its fields fails (`K` is not reducibly `↧ker`) — prove the fields as
     `rfl` / `ModuleCat.hom_ext <LinearMap equation>` rather than `ext`+`rw`.
+  - next time, a proof that ends in `exact congrArg mk …` across a ForMathlib wrapper counts as an `ours` seam
+    (the checker treats `CFT/ForMathlib` as ours); state it as `(congrArg _ (wrapper_mk …)).trans …` with the
+    wrapper's API lemmas, since `rw` fails when the ambient statement is itself only defeq-typed.
   - next time, when a merge conflicts in a shared landed module (a parallel task tagged the same wrapper), resolve
     hunk by hunk and then check `git diff <pre-merge-commit> HEAD -- <file>`: taking one side resolves the whole
     file, and the gate does not measure a file that ends up identical to port/cft (lost 5 tags + 2 repoints here).

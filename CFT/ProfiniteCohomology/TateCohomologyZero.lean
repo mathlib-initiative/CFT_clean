@@ -206,7 +206,12 @@ theorem homologyMap_normShortComplexZero_comp_presentation {G' : Type u} [Group 
   apply ModuleCat.hom_ext
   apply Submodule.linearMap_qext
   ext x
-  exact congrArg (Submodule.Quotient.mk (p := normSubmodule B)) (Subtype.ext
-    (hψ ((LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A)).symm x)))
+  exact (congrArg (Submodule.Quotient.equiv (normSubmodule B)
+      (LinearMap.range (normShortComplexZero B).moduleCatToCycles)
+      (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B)) (normSubmodule_map_ofEq B)).symm
+      (ShortComplex.moduleCatHomologyMap_mk ψ x)).trans
+    (congrArg (Submodule.Quotient.mk (p := normSubmodule B)) (Subtype.ext
+      ((ShortComplex.moduleCatCyclesMap_apply_coe ψ x).trans
+        (hψ ((LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A)).symm x)))))
 
 end CFT.ProfiniteCohomology

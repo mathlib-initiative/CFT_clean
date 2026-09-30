@@ -58,6 +58,13 @@ private lemma groupHomologyIso_barResolution_inv (A : Rep k H) (n : ℕ) :
     rw [groupHomologyIso_barResolution_hom, HomologicalComplex.homologyMapIso_hom]
   rw [h, HomologicalComplex.homologyMapIso_inv]
 
+-- Flag width (PORT_STANDARD.md §3): `port-source` declares the narrower
+-- `backward.isDefEq.respectTransparency.types false` here.  Measured in this repository
+-- (2026-10-01): with the `.types` variant this proof fails with `unsolved goals` at the two
+-- `simp` steps of `comm`/`hlift` below (lines 77-78) — CFT_clean's cleaned `ShapiroGlueHomology`
+-- states `groupHomologyIso_inv_eq_barResolution` with different `Fintype`/`DecidableEq`
+-- binders, so the `isDefEq` calls that have to see through `resolutionToBar` are term-level,
+-- not type-level.  Hence the full flag; the seam is declared and annotated.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Change-of-resolution descent for `groupHomologyIso.inv`.**
 `(groupHomologyIso A n P).inv` equals the composite of two `homologyMap`s of chain maps: the
@@ -83,4 +90,50 @@ lemma groupHomologyIso_inv_eq (A : Rep k H) (n : ℕ)
   -- Both sides are identical up to the defeq (barResolution k H).complex = barComplex k H
   -- middle-object seam; close it at default transparency.
 
+omit [DecidableEq H] in
+/-- The comparison `resolutionToBar P` lifts the identity of the trivial representation: it is
+compatible with the augmentations `P.π` and `(barResolution k H).π`. -/
+lemma resolutionToBar_comp_π (P : ProjectiveResolution (Rep.trivial k H k)) :
+    resolutionToBar P ≫ (barResolution k H).π = P.π := by
+  rw [resolutionToBar, ProjectiveResolution.lift_commutes, CategoryTheory.Functor.map_id,
+    Category.comp_id]
+
+omit [DecidableEq H] in
+/-- **Homology-well-definedness of resolution comparisons.**  Two chain maps
+`ℓ₁ ℓ₂ : P.complex ⟶ Q.complex` between projective resolutions of the trivial representation
+that both lift the identity (are compatible with the augmentations) are chain homotopic
+(`ProjectiveResolution.liftHomotopy`), hence induce the same map on homology after applying any
+additive coefficient functor `F` degreewise (`Functor.mapHomotopy` + `Homotopy.homologyMap_eq`).
+
+This is the lever that quotients out the non-canonical `factorThru` choices inside
+`resolutionToBar P`: any explicit, closed-form comparison `ℓ` lifting the identity may replace
+`resolutionToBar P` under `homologyMap (F.map -) n`. -/
+lemma homologyMap_mapHomologicalComplex_eq_of_lifts (F : Rep k H ⥤ ModuleCat.{u} k) [F.Additive]
+    (P Q : ProjectiveResolution (Rep.trivial k H k)) (ℓ₁ ℓ₂ : P.complex ⟶ Q.complex)
+    (h₁ : ℓ₁ ≫ Q.π = P.π) (h₂ : ℓ₂ ≫ Q.π = P.π) (n : ℕ) :
+    HomologicalComplex.homologyMap ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ℓ₁) n
+      = HomologicalComplex.homologyMap ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ℓ₂) n :=
+  Homotopy.homologyMap_eq (F.mapHomotopy
+    (ProjectiveResolution.liftHomotopy (𝟙 _) ℓ₁ ℓ₂
+      (by rw [CategoryTheory.Functor.map_id, Category.comp_id, h₁])
+      (by rw [CategoryTheory.Functor.map_id, Category.comp_id, h₂]))) n
+
+omit [DecidableEq H] in
+/-- Specialization of `homologyMap_mapHomologicalComplex_eq_of_lifts` to the bar-resolution
+comparison `resolutionToBar P`: it may be replaced, under `homologyMap (F.map -) n`, by any
+chain map `ℓ : P.complex ⟶ (barResolution k H).complex` lifting the identity. -/
+lemma homologyMap_map_resolutionToBar_eq (F : Rep k H ⥤ ModuleCat.{u} k) [F.Additive]
+    (P : ProjectiveResolution (Rep.trivial k H k)) (ℓ : P.complex ⟶ (barResolution k H).complex)
+    (hℓ : ℓ ≫ (barResolution k H).π = P.π) (n : ℕ) :
+    HomologicalComplex.homologyMap
+        ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map (resolutionToBar P)) n
+      = HomologicalComplex.homologyMap ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map ℓ) n :=
+  homologyMap_mapHomologicalComplex_eq_of_lifts F P (barResolution k H) _ ℓ
+    (resolutionToBar_comp_π P) hℓ n
 end CFT.Foundations
+
+-- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
+-- tags for the transparent wrapper definitions above (functor/iso composites, `ConnectData`
+-- and structure literals).  They are written as a separate `attribute` command so that the
+-- declaration signatures stay byte-identical to `port-source` (rule 5, `sigdiff`).
+attribute [implicit_reducible] CFT.Foundations.resolutionToBar

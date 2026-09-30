@@ -212,3 +212,9 @@ noncomputable def resBarToBar :
     (resBarToBar (k := k) K).f n = resBarToBarComponent K n := rfl
 
 end CFT.Foundations
+
+-- Port note (task port-foundations-p15-payload, PORT_STANDARD.md §3 rules 2-3): transparency
+-- tag(s) for the transparent wrapper definition(s) named below.  Written as separate
+-- `attribute` commands so the declaration signatures stay byte-identical to `port-source`
+-- (rule 5, `sigdiff`).  Why each is a wrapper: see dashboard/definitions/<name>.json.
+attribute [implicit_reducible] CFT.Foundations.resBarToBarComponent

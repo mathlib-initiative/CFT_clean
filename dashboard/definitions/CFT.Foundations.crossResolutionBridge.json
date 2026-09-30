@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.crossResolutionBridge",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.crossResolutionBridge` at its definition site (CFT/Foundations/ShapiroNaturalityCoreComplete.lean); it is the composite `resCompletionRcyInvG C ≫ (…mapHomologicalComplex …).map completeStdComparisonOpMapRev` of two known maps",
+   "outcome": "cannot land in this contribution: the moment CFT/Foundations/ShapiroNaturalityCoreComplete.lean joins the gate's changed-file set it trips a pre-existing condition (see `evidence`).  Deferred to task port-foundations-p15-seamtags, which owns that module's rule-1/rule-5 repair plus the tag.",
+   "evidence": "`python3 scripts/port_gate_check.py global-options CFT/Foundations/ShapiroNaturalityCoreComplete.lean` -> `PORT GATE FAIL: file-level options/attributes (rule 1): ShapiroNaturalityCoreComplete.lean:87: file-level attribute [local instance] Fintype.ofFinite`."
+  }
+ ],
+ "reason": "deferred, not difficult: the removal is a one-line `implicit_reducible` tag on a transparent wrapper, but its defining module is blocked for this contribution by a pre-existing gate condition reproduced read-only in `tried.evidence`; the tag lands with task port-foundations-p15-seamtags.",
+ "task": "port-foundations-p15-seamtags",
+ "date": "2026-10-01"
+}

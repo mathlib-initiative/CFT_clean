@@ -1,0 +1,19 @@
+{
+ "definition": "_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpDown",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible]` on the definition (the cheap fix used for the wrappers of this slab)",
+   "outcome": "rejected: it is not a wrapper.  `barCmpDown` (CFT/Foundations/SubtypeBarComparison.lean:286) is a `Nat.rec` over the negative degrees whose step is `(… .liftStepDown … ).choose` — a recursive *choice*, so making it reducible would expose the recursion, not a known composite, to every consumer.",
+   "evidence": "read the body: `fun m => Nat.rec ⟨barCmpNegOne H, barCmpZero H, (barCmp_seam_square H).symm⟩ (fun m prev => ⟨(… .liftStepDown … prev.1 prev.2.1 prev.2.2).choose, prev.1, …⟩) m` (SubtypeBarComparison.lean:286-305).  Same shape as the sibling records `barCmpFamily`/`barCmpLift`, whose verdicts in this directory reached the same conclusion."
+  },
+  {
+   "fix": "give the consumer an API lemma instead: a read-off lemma for `barCmpLiftNeg K 0` at the seam degree, so the degree-0 coaugmentation consumer in `ResBarComparisonLift` never unfolds the recursion",
+   "outcome": "not available: the read-off lemma at that degree *is* the theorem.  `curry'_ε_comp_barCmpLiftNeg_zero` (CFT/Foundations/ResBarComparisonLift.lean:80) is exactly the statement that the degree-0 component of the lift composes with `ε` in the prescribed way; there is no smaller lemma between it and the `Nat.rec`/`.choose` step, so the unfolding cannot be pushed further down.",
+   "evidence": "evidence repointed in review round 4.  The round-3 citation `ResBarComparisonLift::curry'_ε_comp_barCmpLiftNeg_zero` with `captured: min` was stale: the l04 merge took port/cft's ResBarComparisonLift, whose only declared seam in that module is keyed `CFT.Foundations.ResBarComparisonLift::backward.isDefEq.respectTransparency=false::resBarToBarComponent_zero_comp_ε` (dashboard/annotations.json, task port-foundations-l04-1), and that annotation itself records that minimisation ABORTS with the kernel's `maximum recursion depth has been reached` (`captured: false`) — so no minimised load-bearing set exists for it, and `.lake/port-seams.json` from this contribution covers only the five modules this task changed (ResBarComparisonLift is not among them, it is baseline).  What is verifiable read-only and is the actual basis of this verdict: the body of `barCmpDown` (SubtypeBarComparison.lean:286-305) is the `Nat.rec`/`.choose` recursion quoted in the first `tried` entry, and SubtypeBarComparison.lean carries a pre-existing rule-1 blocker (`python3 scripts/port_gate_check.py global-options CFT/Foundations/SubtypeBarComparison.lean` -> file-level `attribute [local instance] Fintype.ofFinite`, line 51), so even a tag would not be landable there."
+  }
+ ],
+ "reason": "intrinsic seam: the definition is a `Nat.rec` with a `.choose` step (a recursive choice of lifts), not a transparent wrapper, and the only lemma that would shield consumers from it is the consuming theorem itself (`curry'_ε_comp_barCmpLiftNeg_zero`, ResBarComparisonLift.lean:80).  In the merged tree no *minimised* measurement names it (the one declared seam of that module aborts minimisation, `captured: false`); the verdict rests on the definition's body, not on a seam row.",
+ "task": "port-foundations-p15-payload",
+ "date": "2026-10-02"
+}

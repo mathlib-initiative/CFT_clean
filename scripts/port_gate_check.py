@@ -258,8 +258,16 @@ RFL = ("rfl", "by rfl", "Iso.refl _", ".rfl", "Iff.rfl", "HEq.rfl", "le_rfl", "(
 
 DECL_START = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped )*(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom|example|end|section|namespace|open|variable|omit|include|universe|set_option|attribute|#)", re.M)
 def decl_block(text, short):
-    """The source block of declaration `short`: from its keyword line to the next top-level command."""
-    m = re.search(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec )*(?:theorem|lemma)\s+" + re.escape(short) + r"\b", text, re.M)
+    """The source block of declaration `short`: from its keyword line to the next top-level command.
+
+    `instance`/`def`/`abbrev` are included, not just `theorem`/`lemma`: seamcheck checks every
+    Prop-typed constant, so a *named* instance can carry a seam, and with the keyword missing here
+    `inherited_theorem` returned False for it and the gate charged a pre-existing seam to a PR that
+    had not touched it (measured 2026-09-30 on `CFT.ProfiniteCohomology.Deflation`: 2 of its 26
+    inherited hidden `ours` seams are named instances — `coinflationHomology_bot_isIso`,
+    `modifiedHomologyZeroToHomologyZero_mono`).  An *anonymous* instance still has no source block,
+    so it can only be exempted by listing it in `dashboard/seam-baseline.json`."""
+    m = re.search(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped )*(?:theorem|lemma|instance|def|abbrev)\s+" + re.escape(short) + r"\b", text, re.M)
     if not m: return None
     nxt = DECL_START.search(text, m.end())
     return " ".join(text[m.start(): nxt.start() if nxt else len(text)].split())
@@ -319,6 +327,27 @@ def load_ledger():
         if isinstance(d, dict) and "verdict" in d: ledger[d.get("definition") or f.stem] = d
         elif isinstance(d, dict): ledger.update({k: v for k, v in d.items() if not k.startswith("_")})
     return ledger
+
+def unmeasured_modules(d):
+    """Modules the checker could not measure (fully): a driver timeout or a script error.
+
+    A timed-out run measures a PREFIX of the module (seamcheck streams its rows to
+    `SEAMCHECK_ROWS` and flushes each one), and a script error measures nothing.  Either way the
+    absence of a seam row proves nothing, so the gate must not read `hidden ours 0` off it --
+    before 2026-09-30 it did, and on `CFT.ProfiniteCohomology.Deflation` (6829 lines, ~45 min of
+    checking, gate timeout 1500 s) the gate passed on an empty measurement, twice."""
+    out = []
+    for m in d.get("modules", []):
+        why = []
+        if m.get("timed_out"):
+            why.append(f"timed out after {m.get('timeout_s', '?')}s"
+                       + (f" (partial: {m.get('checked', 0)} declaration(s) measured)" if m.get("checked") else " (nothing measured)"))
+        if m.get("script_errors"):
+            why.append("script error: " + str(m["script_errors"][0])[:120])
+        if why:
+            out.append((m["module"], "; ".join(why)))
+    return out
+
 
 def cmd_seams(seams_json, files):
     d = json.load(open(seams_json))
@@ -389,10 +418,22 @@ def cmd_seams(seams_json, files):
                 missing = [c for c in ours if not complete(c)]
                 if missing:
                     bad_attempt.append((m["module"], short, missing))
-    print(f"   seams: {theorems} theorems in {len(d['modules'])} module(s); hidden ours {len(hidden)}; declared ours {len(declared)}; mode {cfg.get('mode')}")
+    unmeasured = unmeasured_modules(d)
+    hb = sum(m.get("hb_timeout", 0) for m in d["modules"])
+    print(f"   seams: {theorems} theorems in {len(d['modules'])} module(s); hidden ours {len(hidden)}; declared ours {len(declared)}; mode {cfg.get('mode')}"
+          + (f"; hb-timeout {hb}" if hb else "")
+          + (f"; UNMEASURED {len(unmeasured)} module(s)" if unmeasured else ""))
     if timed_out_new:
-        fail("seamcheck did not finish on NEW module(s) " + ", ".join(timed_out_new) + f" (timeout {os.environ.get('PORT_GATE_SEAM_TIMEOUT', '2400')} s): "
-             "an unchecked new module cannot pass rule 2. Split the module, or raise PORT_GATE_SEAM_TIMEOUT for this gate run and say so in the task notes.")
+        # Same rule, read one step stricter: a NEW module with no rows at all (even without a
+        # `timed_out` flag) was not measured either, so `hidden ours 0` means nothing for it.
+        new_msg = ("seamcheck did not finish on NEW module(s) " + ", ".join(timed_out_new)
+                   + f" (timeout {os.environ.get('PORT_GATE_SEAM_TIMEOUT', '3600')} s): "
+                     "an unchecked new module cannot pass rule 2. Split the module, or raise "
+                     "PORT_GATE_SEAM_TIMEOUT for this gate run and say so in the task notes.")
+        if os.environ.get("PORT_GATE_ALLOW_UNMEASURED") == "1":
+            print("   WARNING: " + new_msg)
+        elif not unmeasured:      # otherwise the unmeasured block below reports it, with the re-run recipe
+            fail(new_msg)
     if hidden:
         fail("hidden `ours` seams (rule 2) — remove at the definition (@[implicit_reducible] on a transparent wrapper, or an API lemma), or mark the theorem and annotate it:\n  "
              + "\n  ".join(f"{m}::{t}  needs {c}" for m, t, c in hidden[:20]))
@@ -405,6 +446,19 @@ def cmd_seams(seams_json, files):
                  + "\n  ".join(f"{m}::{t}  missing for {c}" for m, t, c in bad_attempt[:20]))
     elif theorems and 100 * len(declared) / theorems > budget:
         fail(f"declared `ours` seams {len(declared)} exceed the slab budget {budget} per 100 theorems over {theorems} theorems (rule 3, count mode).")
+    if unmeasured:
+        # A timeout is not a pass (rule 2 is a measurement, and an unmeasured module has none).
+        # Escape hatch, deliberately loud so the reviewer sees it in the worker's report:
+        # PORT_GATE_ALLOW_UNMEASURED=1.
+        msg = ("seamcheck could not measure %d module(s) — a timeout is NOT a pass:\n  " % len(unmeasured)
+               + "\n  ".join(f"{m}: {why}" for m, why in unmeasured)
+               + "\n  re-run with a longer per-module budget, e.g. PORT_GATE_SEAM_TIMEOUT=%d bash scripts/port-gate.sh"
+                 % (2 * max([mm.get("timeout_s") or 1500 for mm in d["modules"]] or [1500]))
+               + "\n  (accept an unmeasured module only with PORT_GATE_ALLOW_UNMEASURED=1, and say so in the report)")
+        if os.environ.get("PORT_GATE_ALLOW_UNMEASURED") == "1":
+            print("   WARNING: " + msg)
+        else:
+            fail(msg)
     print("   rules 2-4 OK")
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l08-1
 title: "Port 6 Cup module(s), import level 8, slab 5: CochainDescent, DiagonalCornerBridge, DiagonalMixedAW, DiagonalMixedBridge, DiagonalMixedCancel, DiagonalNegEdgeBridge"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l03-1, port-cup-l06-1, port-cup-l07-1]
 summary: "Port 6 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,50 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 8).
+
+  2026-09-30 (worker session 1): all six modules ported, green, 0 warnings.
+  - Retired names: `CFT.Foundations.tateCohomology` / `CFT.Foundations.tateCohomologyFunctor` -> bare
+    Mathlib names (existing map rows). No map entry added.
+  - Rule 1: file-level `attribute [local instance] Fintype.ofFinite` (all six files) -> named
+    `noncomputable local instance fintypeOfFinite<Suffix>` (Diagonal.lean idiom); deleting it outright
+    fails (instance synthesis) in every file. `attribute [local irreducible] dualStandardComplex_xIso`
+    kept in DiagonalNegEdgeBridge (not a rule-1 line).
+  - Scoped options: 8 of 16 `set_option … in` removed (not load-bearing: flag-by-flag `lake env lean`);
+    `invariantsToHomCochainH0_cup_zero`'s `respectTransparency false` was removable after dropping a now
+    dead `rfl`. Kept: 7 source `.types false`/`false` markers in CochainDescent (each load-bearing;
+    2 more added, below), `maxRecDepth 8000` on `lhs_reindexDiag_negEdge_single` (max recursion
+    without it).
+  - Warnings: 120 unused simp args dropped (script over the build log), deprecated `Fin.coe_*` ->
+    `Fin.val_*`, `if_pos/if_neg` -> `ite_eq_left/right`, `omit [Group H] [DecidableEq H] in` /
+    `omit [Finite G] in` on unused instance binders (header text unchanged, sigdiff clean).
+  - Tagged `@[implicit_reducible]`: `CFT.Cup.tateCupOfDiagonal` (composite `(bridge ⊗ bridge) ≫ cup ≫
+    bridge⁻¹`), `CFT.Cup.invariantCochainZero` (`leftComp ε ∘ₗ invariantTrivialHom`).
+  - API lemmas added: `invariantTrivialHom_hom_apply`, `invariantCochainZero_apply` (CochainDescent),
+    `tateComplexIsoLinearYoneda_hom_f_negSucc` (TateComparison); verdicts api-lemma for
+    `invariantTrivialHom`, `invariantsToHomCochainCyclesH0`, `linearYonedaCupHomology`,
+    `tateComplexIsoLinearYoneda`, `homCochainComplexMap` (dashboard/definitions/).
+  - Declared + annotated (CFT.Cup.CochainDescent::…): `invariantsToHomCochainCyclesH0_i`,
+    `iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero` (markers from source), and
+    `linearYonedaCupHomology_homologyπ_tmul`, `tateComplexIsoLinearYoneda_naturality` (markers added;
+    were hidden). Residual seams in all four are Mathlib carriers (`linearYonedaObj`, `tateComplex`'s
+    `ConnectData.X`, monoidal `ModuleCat` tensor).
+  - erw: sweep_erw demoted 31 of 43 rewrites; 12 `erw` remain where `rw` fails (sweep verdict).
+  - Extractions: local `dgen`/`tigen`/`teq` helpers (5+1+2 proofs) -> the landed DiagonalComposite
+    lemmas; `exact_toCycles_homologyπ` (CochainDescent); `mixedTauCancel_split_fixed` (113-line proof
+    -> 8 + 89). 22 proofs > 40 lines carry the three-questions comment; three remain > 100
+    (rhsFamily2/rhsFamily1 ~179/173, lhs_reindexDiag_negEdge_single ~105), justified in writing,
+    construction follow-up filed as port-cup-l08-1-1.
+  Lessons:
+  - Next time, remove unused simp arguments with a script that reads `This simp argument is unused`
+    positions from the build log and deletes right-to-left per file (120 sites here, one rebuild);
+    then re-join `simp only [` lists the deletions left split.
+  - Watch for `omit … in` being needed on *every* lemma of a section once a named local instance
+    replaces `attribute [local instance] Fintype.ofFinite`: Lean includes all instance binders whose
+    variables are included, so `[Group H] [DecidableEq H]` ride along; put them in the `omit`.
+  - Next time, test each scoped `set_option … in` separately with `lake env lean` + the lakefile
+    options (~6 s per probe on these files): half of this slab's were dead; a "No goals" error on
+    removal means the flag only kept a trailing `rfl` alive.
+  - Next time, grep new modules for the local `have dgen`/`tigen`/`teq`/`eqfree` cast helpers of the
+    Cup bridges and repoint them to the DiagonalComposite lemmas before measuring proof length; use
+    named arguments `(a := …) (b := …)` for `d_eq_eqToHom_comp_d_comp_eqToHom`, whose indices are
+    implicit (a positional `by ring` cannot infer them).

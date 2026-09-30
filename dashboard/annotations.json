@@ -93,6 +93,17 @@
   "task": "port-profinitecohomology-l03-3",
   "date": "2026-10-02"
  },
+ "CFT.ProfiniteCohomology.TateNormSnakeInputHom::backward.isDefEq.respectTransparency=false::tateNormSnakeInputHom": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "Marker on a `def` (the `SnakeInput.Hom` assembly), so seamcheck does not measure it. Load-bearing (port-slab-03-finalize, 2026-09-30: compiled a copy without it, `lake env lean .lake/scratch/TNSIH.lean`): the three `comm₂₃` components fail with `Type mismatch` at `exact tateNormSnake_comm₂₃_seam T.Xᵢ` because `simp only [Category.assoc, normSnakeL₃XᵢIso_v₂₃, Iso.inv_hom_id, Category.comp_id]` leaves `(… ≫ (normSnakeL₃XᵢIso hT).inv) ≫ (normSnakeL₃XᵢIso hT).hom` unsimplified. Same seam family as `tateNormSnake_comm₂₃_seam` (its measured load-bearing set is Mathlib-only), hence `upstream`; the `needs` are that lemma's, not measured here.",
+  "task": "port-slab-03-finalize",
+  "date": "2026-09-30"
+ },
  "CFT.ProfiniteCohomology.TateNormSnakeInputHom::backward.isDefEq.respectTransparency=false::tateNormSnake_comm₂₃_seam": {
   "cause": "upstream",
   "needs": [

@@ -1033,6 +1033,30 @@ lemma restrictedDeflationChainsTerm_zero_tateNorm_ker
     rw [hnat, restrictedCoeffNormLEVal_norm_ker h SV SU hV hU hcompat _ hnormV]
   rw [hstep, map_zero]
 
+omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
+/-- **Descent of the restricted third-iso transport past the homology-duality iso**:
+`restrictedInfTransTateIso.hom ≫ tateNegIsoHomology.hom` is `tateNegIsoHomology.hom` followed by
+the homology change-of-group map.  The instance of
+`CFT.Foundations.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology` used three times
+(once per layer) by `restrictedDeflationTateNeg_comp`. -/
+lemma restrictedInfTransTateIso_hom_comp_tateNegIsoHomology (i : ℤ) (n : ℕ) [NeZero n]
+    (hmn : i = -(n + 1)) :
+    (restrictedInfTransTateIso h SU hU i).hom
+        ≫ (tateNegIsoHomology (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU
+            hU) i n hmn).hom
+      = (tateNegIsoHomology (subrepUD h SU hU) i n hmn).hom
+        ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+              (toSubgroup_le h)).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+                (toSubgroup_le h)).symm
+                (subrepUD h SU hU)
+              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup
+                  U.toSubgroup (toSubgroup_le h)).symm.symm.toMonoidHom).map
+                  (restrictedInfTransCoeffIso h SU hU).hom) n :=
+  tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+    (restrictedInfTransCoeffIso h SU hU) i n hmn
+
 end RestrictedDeflNeg
 
 section RestrictedDeflNegComp
@@ -1202,60 +1226,9 @@ theorem restrictedDeflationTateNeg_comp (i : ℤ) (hi2 : i ≤ -2) :
   have hmn : i = -(((-i - 1).toNat : ℕ) + 1) := by push_cast [hcast]; omega
   have : NeZero ((-i - 1).toNat) := ⟨by omega⟩
   -- Descent of each restricted third-iso transport past the homology-duality iso.
-  have hdVU :
-      (restrictedInfTransTateIso hVU SU hU i).hom
-        ≫ (tateNegIsoHomology (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU
-            hU) i (-i - 1).toNat hmn).hom
-      = (tateNegIsoHomology (subrepUD hVU SU hU) i (-i - 1).toNat hmn).hom
-        ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-              (toSubgroup_le hVU)).symm.symm.toMonoidHom
-            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                (toSubgroup_le hVU)).symm
-                (subrepUD hVU SU hU)
-              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup
-                  U.toSubgroup
-                    (toSubgroup_le hVU)).symm.symm.toMonoidHom).map
-                  (restrictedInfTransCoeffIso hVU SU hU).hom) (-i - 1).toNat :=
-    tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-          (toSubgroup_le hVU)).symm
-      (restrictedInfTransCoeffIso hVU SU hU) i (-i - 1).toNat hmn
-  have hdUW :
-      (restrictedInfTransTateIso hUW SW hW i).hom
-        ≫ (tateNegIsoHomology (Rep.subrepresentation (Rep.quotientToInvariants A W.toSubgroup) SW
-            hW) i (-i - 1).toNat hmn).hom
-      = (tateNegIsoHomology (subrepUD hUW SW hW) i (-i - 1).toNat hmn).hom
-        ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup W.toSubgroup
-              (toSubgroup_le hUW)).symm.symm.toMonoidHom
-            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup W.toSubgroup
-                (toSubgroup_le hUW)).symm
-                (subrepUD hUW SW hW)
-              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup
-                  W.toSubgroup
-                    (toSubgroup_le hUW)).symm.symm.toMonoidHom).map
-                  (restrictedInfTransCoeffIso hUW SW hW).hom) (-i - 1).toNat :=
-    tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology
-      (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup W.toSubgroup
-          (toSubgroup_le hUW)).symm
-      (restrictedInfTransCoeffIso hUW SW hW) i (-i - 1).toNat hmn
-  have hdVW :
-      (restrictedInfTransTateIso (hVU.trans hUW) SW hW i).hom
-        ≫ (tateNegIsoHomology (Rep.subrepresentation (Rep.quotientToInvariants A W.toSubgroup) SW
-            hW) i (-i - 1).toNat hmn).hom
-      = (tateNegIsoHomology (subrepUD (hVU.trans hUW) SW hW) i (-i - 1).toNat hmn).hom
-        ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup W.toSubgroup
-              (toSubgroup_le (hVU.trans hUW))).symm.symm.toMonoidHom
-            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup W.toSubgroup
-                  (toSubgroup_le (hVU.trans hUW))).symm
-                (subrepUD (hVU.trans hUW) SW hW)
-              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup
-                  W.toSubgroup
-                    (toSubgroup_le (hVU.trans hUW))).symm.symm.toMonoidHom).map
-                  (restrictedInfTransCoeffIso (hVU.trans hUW) SW hW).hom) (-i - 1).toNat :=
-    tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup W.toSubgroup
-          (toSubgroup_le (hVU.trans hUW))).symm
-      (restrictedInfTransCoeffIso (hVU.trans hUW) SW hW) i (-i - 1).toNat hmn
+  have hdVU := restrictedInfTransTateIso_hom_comp_tateNegIsoHomology hVU SU hU i _ hmn
+  have hdUW := restrictedInfTransTateIso_hom_comp_tateNegIsoHomology hUW SW hW i _ hmn
+  have hdVW := restrictedInfTransTateIso_hom_comp_tateNegIsoHomology (hVU.trans hUW) SW hW i _ hmn
   -- Unfold both deflations and their layer/transport pieces.
   simp only [restrictedDeflationTateNeg, restrictedDeflationTateNegLayer]
   rw [← cancel_mono (tateNegIsoHomology

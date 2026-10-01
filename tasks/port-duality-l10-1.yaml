@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l10-1
 title: "Port 2 Duality module(s), import level 10, slab 6: ConcreteLayerTransitionNegContinuous, ConcreteLayerTransitionZeroContinuous"
-status: open
+status: complete
 priority: default
 depends_on: [port-duality-l07-1, port-duality-l09-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 10).
+  2026-10-01 (port-duality-l10-1 worker): both modules ported, green, GATE PASS.
+  - Retired names: `fixedRep (homRep A C) M` -> `Rep.quotientToInvariants (homRep A C) M` (map, §C4).
+  - Both theorems' `set_option backward.defeqAttrib.useBackward true in` /
+    `backward.isDefEq.respectTransparency false in` were not needed and are removed.
+  - Seams on `concreteLayerTransition` and `deflNegCyclesMap` removed with the API lemmas their
+    existing verdicts name (`concreteLayerTransition_neg_succ`, `deflNegCyclesMap_apply_coe`); a
+    sibling rfl lemma `concreteLayerTransition_zero` added in ConcreteLayerTransition.lean (same
+    api-lemma verdict) replaces the source's `change` to the `Int.ofNat 0` arm. The negSucc index
+    transport is now `subst` on `j = -(n+1)` + `rw [concreteLayerTransition_neg_succ]` instead of
+    an `e ▸ f` that only matched by iota-reduction of the match.
+  - Extracted `quotTopology_continuous_mapQ` (FiniteLayerCompact.lean, new section QuotDescent):
+    the quotient descent both continuity theorems duplicated.
+  - Remaining hidden failures in the two modules are Mathlib-only (`shortComplexFunctor`,
+    `mapQ`/`liftQ`, `cochainsIso₀`): convention/upstream, nothing to do.
+  - `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in` on all four theorems (unused section
+    vars; sigdiff does not see omits — TechDebt.md §2232 disclosure).
+  Lessons:
+  - Next time, before declaring a seam on a `match`-defined CFT def, add the per-branch rfl lemma
+    (`_zero`, `_neg_succ`) and `rw` with it; for an `Int.negSucc n` index, generalise to
+    `∀ j, j = -(n+1) → …`, `subst`, then rewrite — no `▸` transport needed.
+  - Next time, watch for the `toIntModule` diamond when stating a lemma over `finiteLayerCycles`
+    linear maps: bind `letI : Module ℤ ↑(finiteLayerCycles …) := (finiteLayerCycles …).module` in
+    the statement (as `concreteLayerTransition_neg_succ` does), then re-`let` them in the proof.
+  - Next time, watch for `simp [Function.comp_apply]` not firing on `mapQ ∘ mkQ` across carrier
+    presentations; state the pointwise identity `mkQ (f x) = mapQ … (mkQ x)` explicitly and
+    `Continuous.congr` with it (BUMP.md §A.1 comp_apply note).
+

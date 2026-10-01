@@ -135,6 +135,9 @@ theorem profiniteLayerTateNegOneIso_naturality {V U : OpenNormalSubgroup G}
   simp only [Category.assoc]
   -- The inner `M(Rep.quotientToInvariants A V).inv` of `deflationTateNegOne` matches the outer
   -- `M(Rep.quotientToInvariants A V).hom`, so `hom ≫ inv = 𝟙` collapses them.
+  -- `erw` kept: `rw [Iso.hom_inv_id_assoc]` (also with the iso named explicitly) finds no
+  -- `hom ≫ inv ≫ _` — the two `modifiedHomologyZeroIsoTateNegOne` objects agree only up to the
+  -- `res`/`quotientToInvariants` instance seam described above.
   erw [Iso.hom_inv_id_assoc, tateCohomologyIsoOfCompatiblePair_negOne_conj e φ]
   -- Now: mapQ (coeffNormNormKer) ≫ mapQ (compatibleNormKerMap) = mapQ (normKerTransition h).
   refine ModuleCat.hom_ext ?_

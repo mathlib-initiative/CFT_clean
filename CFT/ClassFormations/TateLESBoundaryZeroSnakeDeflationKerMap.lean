@@ -220,7 +220,6 @@ lemma restrictedCoeffNormKerNorm_subtype :
   intro x
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Conjugated `mapQ` form of the residual degree-`(-1)` deflation.**  Conjugated
 through the modified-homology presentations `modifiedHomologyZeroIsoTateNegOne`,
 `restrictedDeflationTateNegOne` is the `Submodule.mapQ` induced by
@@ -237,10 +236,8 @@ theorem restrictedDeflationTateNegOne_conj :
           (restrictedCoeffNormKer_augmentation_le h SV SU hV hU hcompat)) := by
   rw [restrictedDeflationTateNegOne]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
-  erw [Iso.hom_inv_id, Category.comp_id]
+  rw [Iso.hom_inv_id, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option maxHeartbeats 800000 in
 -- Elaboration budget raised for the single change-of-presentation reconciliation (the
 -- `Foundations`/`_root_` `tateCohomologyFunctor` abbrev seam), as in the whole-layer
 -- `RestrictedNormSnakeDeflationKerMap`.

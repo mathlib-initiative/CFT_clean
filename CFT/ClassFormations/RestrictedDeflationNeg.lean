@@ -262,7 +262,6 @@ lemma restrictedInfTransCoeffLinearEquiv_coe (x : ↥(SUdown h SU)) :
 -- As with `infTransCoeffIso` itself, the nested `res`/`quotientToInvariants`
 -- layers make instance search and defeq checking heavy here, so we raise the
 -- heartbeat limits for this single equivariance proof.
-set_option synthInstance.maxHeartbeats 800000 in
 -- heavy nested `res`/`quotientToInvariants` defeq (see comment above); raise the synthInstance
 -- limit.
 -- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default

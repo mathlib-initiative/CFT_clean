@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.tateCup_assoc_shift_left_up_core_rhs_lhs",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "The two consumers (`tateCup_assoc_shift_left_up_core_rhs`, `tateCup_assoc_shift_left_up_core` in CFT/Cup/TateAssocShiftUpB.lean) opened the sealed side with `unfold … [at hrhs]` (port-source); replaced by `rw [tateCup_assoc_shift_left_up_core_rhs_lhs, tateCup_assoc_shift_left_up_core_rhs_rhs] [at hrhs]`, i.e. the definition's own equation lemma (`eq_1`), which inserts an explicit `Eq.mpr` instead of a delta step the kernel term must replay.",
+   "outcome": "With `unfold`, seamcheck reported both consumers FAIL (hidden, captured) with needs [CFT.Cup.tateCup_assoc_shift_left_up_core_rhs_rhs, CFT.Cup.tateCup_assoc_shift_left_up_core_rhs_lhs]. With the equation-lemma `rw` the module compiles unchanged; the post-fix measurement is the gate's seamcheck (`bash scripts/port-gate.sh`, .lake/port-seams.json).",
+   "evidence": "`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.TateAssocShiftUpB` (unfold version): checked 18, FAIL 4, hidden ours 2 (exactly these two consumers). After the fix: see the gate run recorded in tasks/port-cup-l17-1.yaml notes."
+  }
+ ],
+ "reason": "Not a wrapper to tag: it is a module-local sealed side of an equation (ELABORATION.md technique 4: kept opaque so the theorem statement elaborates over the def head without the nested-tensor whnf). Tagging it would undo the seal; consumers should open it with its equation lemma, which is what they now do.",
+ "task": "port-cup-l17-1",
+ "date": "2026-10-01"
+}

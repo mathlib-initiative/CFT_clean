@@ -78,7 +78,7 @@ theorem isTateCupAssoc_shift_mid_up_rhs (A B C : Rep k G) (p q r : ℤ) :
           (tateCohomologyFunctor (p + ((q + 1) + r))).map (α_ A B C).inv ≫
           eqToHom (by rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring])) := by
   -- `rw (transparency := .implicit)` crosses the `.X₃`/`.X₁` junctions (see the section
-  -- header), so the transport computation is a direct `rw` chain.  Steps: associator naturality moves
+  -- header), so the transport is a direct `rw` chain.  Steps: associator naturality moves
   -- `E` across `(α_ …).hom`; the inner `𝟙 ⊗ ((tateδ ⊗ 𝟙) ≫ cupBC)` is merged and folded
   -- by `tateCup_shiftUp_delta_left B C (B⊗C) 𝟙 q r` (no sign); the resulting inner cup is
   -- split off (`whiskerLeft_comp`), a degree cast `(q+r)+1 = q+1+r` is threaded through the
@@ -359,7 +359,7 @@ timeout at statement elaboration). The combine `cup-12-5-2-1-2-2-2-3-3` takes
 theorem tateCup_assoc_shift_left_up_core_rhs (p q r : ℤ) (A B C : Rep k G) :
     tateCup_assoc_shift_left_up_core_rhs_lhs p q r A B C
       = tateCup_assoc_shift_left_up_core_rhs_rhs p q r A B C := by
-  unfold tateCup_assoc_shift_left_up_core_rhs_lhs tateCup_assoc_shift_left_up_core_rhs_rhs
+  rw [tateCup_assoc_shift_left_up_core_rhs_lhs, tateCup_assoc_shift_left_up_core_rhs_rhs]
   have hcup := tateCup_isTateCup (k := k) (G := G)
   -- Outer cup functorial bridge (bidegree (p, q+r)): the `shiftUpPairingLeft A (B⊗C)`
   -- outer cup of `M_R` equals the canonical `𝟙`-pairing outer cup of `R₀` postcomposed
@@ -381,8 +381,7 @@ theorem tateCup_assoc_shift_left_up_core_rhs (p q r : ℤ) (A B C : Rep k G) :
   rw [reassoc_of% hOuter, tateCup_assoc_shift_left_up_core_rhs_bridge p q r A B C]
   -- After folding `M_R`'s outer cup (`hOuter`) and the associator-tail bridge, both
   -- sides are the identical canonical assembly; the residual `eqToHom` proof terms differ
-  -- only by proof irrelevance, so `rfl` (default transparency) closes what `rw`'s
-  -- syntactic terminal check leaves open.
+  -- only by proof irrelevance, so `rw`'s closing `rfl` finishes.
 
 section ShiftLeftUpCoreLHS
 
@@ -518,10 +517,10 @@ theorem tateCup_assoc_shift_left_up_core (A B C : Rep k G) (p q r : ℤ)
   --            = coreRHS          [eqToHom_refl bridge collapse]
   rw [isTateCupAssoc_iff] at h
   -- `tateCup_assoc_shift_left_up_core_rhs` is now stated over the opaque def heads
-  -- (ELABORATION.md technique 4); unfold them in a local copy so its LHS matches the
-  -- expanded `R₀ ≫ Θ` that the LHS bridge + `h` leave in the goal, exactly as before.
+  -- (ELABORATION.md technique 4); open them by their equation lemmas in a local copy so
+  -- its LHS matches the expanded `R₀ ≫ Θ` that the LHS bridge + `h` leave in the goal.
   have hrhs := tateCup_assoc_shift_left_up_core_rhs p q r A B C
-  unfold tateCup_assoc_shift_left_up_core_rhs_lhs tateCup_assoc_shift_left_up_core_rhs_rhs at hrhs
+  rw [tateCup_assoc_shift_left_up_core_rhs_lhs, tateCup_assoc_shift_left_up_core_rhs_rhs] at hrhs
   rw [tateCup_assoc_shift_left_up_core_lhs p q r A B C, h, hrhs]
   rfl
 

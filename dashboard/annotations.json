@@ -5971,6 +5971,20 @@
   ],
   "note": "The coefficient-compatibility argument `hψ` of `deflationHomology_compatiblePair_naturality_transport_inv` is an equation of linear maps whose right-hand composite is type-correct only at default transparency (`Rep.res (t.trans (quotRelabelEquiv e U₂))` vs `(resFunctor t).obj (Rep.res _ _)`), so the carrier API (`fixedRepCompatIso_hom_apply_coe` / `_inv_apply_coe`, verdicts api-lemma) cannot be rewritten into it; it is closed by `rfl` after unfolding the local coefficient iso by its equation lemma, which makes the coefficient isos unfold. Same mechanism as the corLayer factor (see the tateLayerRelabelIso verdict for the attempt and the error); `infTransBridgeCoeff` is unfolded by its equation lemma and is not in the load-bearing set."
  },
+ "CFT.ProfiniteCohomology.HomologyDoubleCosetDelta::backward.isDefEq.respectTransparency=false::corResHomology_shiftDownIter_δ_res_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shiftDownIter"
+  ],
+  "note": "Induction on `p`: the single-step square is stated at `shiftDown (shiftDownIter A p)` (and the base case at `A`) while the goal and the equation lemmas of `shiftDownIter_δ_res` are stated at `shiftDownIter A (p + 1)` (resp. `shiftDownIter A 0`); identifying them unfolds the structurally recursive `shiftDownIter`, which does not reduce at .implicit even when tagged (verdict on CFT.Foundations.shiftDownIter, dashboard/definitions/, first attempt: `--assume` probe still FAILs; re-probed here with `scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDoubleCosetDelta corResHomology_shiftDownIter_δ_res_naturality dcTermHomology_shiftDownIter_δ_res_naturality --assume CFT.Foundations.shiftDownIter,CFT.Foundations.shiftDownIter_δ_res` -> both FAIL). `shiftDownIter_δ_res` left the load-bearing set by rewriting with its equation lemmas (`rw [shiftDownIter_δ_res]` instead of `simp only`), and the local wrapper by `rw [corResHomology_eq]`/`dcTermHomology` equation lemma. Removing the rest needs `shiftDownIter_δ_res` (Foundations.HomologyDimensionShiftRes) restated with an explicit `shiftDownIter_succ` transport."
+ },
+ "CFT.ProfiniteCohomology.HomologyDoubleCosetDelta::backward.isDefEq.respectTransparency=false::dcTermHomology_shiftDownIter_δ_res_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shiftDownIter"
+  ],
+  "note": "Induction on `p`: the single-step square is stated at `shiftDown (shiftDownIter A p)` (and the base case at `A`) while the goal and the equation lemmas of `shiftDownIter_δ_res` are stated at `shiftDownIter A (p + 1)` (resp. `shiftDownIter A 0`); identifying them unfolds the structurally recursive `shiftDownIter`, which does not reduce at .implicit even when tagged (verdict on CFT.Foundations.shiftDownIter, dashboard/definitions/, first attempt: `--assume` probe still FAILs; re-probed here with `scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDoubleCosetDelta corResHomology_shiftDownIter_δ_res_naturality dcTermHomology_shiftDownIter_δ_res_naturality --assume CFT.Foundations.shiftDownIter,CFT.Foundations.shiftDownIter_δ_res` -> both FAIL). `shiftDownIter_δ_res` left the load-bearing set by rewriting with its equation lemmas (`rw [shiftDownIter_δ_res]` instead of `simp only`), and the local wrapper by `rw [corResHomology_eq]`/`dcTermHomology` equation lemma. Removing the rest needs `shiftDownIter_δ_res` (Foundations.HomologyDimensionShiftRes) restated with an explicit `shiftDownIter_succ` transport."
+ },
  "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_tateCohomologyIsoLinearYonedaHomology_zero": {
   "cause": "upstream",
   "needs": [

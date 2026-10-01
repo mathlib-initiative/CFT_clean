@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormImageTowerIncl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] layerNormImageTowerIncl` right after the definition in `CFT/ClassFormations/GeneralDegreeNormKernelThread.lean` (signature text untouched); rebuild dependents (full `lake build` green), re-run seamcheck.",
+   "outcome": "seam removed in: layerNormImageTowerIncl_self, layerNormImageTowerIncl_comp, layerUniversalNormsToNormImage_comp_towerIncl (NormImageHomologyFibreSystem)",
+   "evidence": "seamcheck on the four l14-2 modules: before (.lake/seams.json) hidden `ours` = 4 theorems + 1 declared; after (.lake/seams2.json) no CFT definition in any `needs`; full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: one application `Rep.ofHom ⟨Submodule.inclusion (layerNormImage_tower_le hWV hVU), fun _ => rfl⟩`. Residual needs after the tag are Mathlib-only (Submodule.inclusion/subtype, LinearMap.codRestrict, IntertwiningMap.comp/id).",
+ "task": "port-classformations-l14-2",
+ "date": "2026-10-02"
+}

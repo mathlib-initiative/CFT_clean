@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.restrictedNormSnakeQL₃X₁Iso'",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] restrictedNormSnakeQL₃X₁Iso'` right after the definition in `CFT/ClassFormations/RestrictedNormSnakeDeflation'.lean` (signature text untouched); rebuild dependents (full `lake build` green), re-run seamcheck.",
+   "outcome": "seam removed in: restrictedNormSnakeCokerLeg_subrepU', restrictedNormSnakeδ_naturality_QLegTransport' (RestrictedNormSnakeDeflation')",
+   "evidence": "seamcheck on the four l14-2 modules: before (.lake/seams.json) hidden `ours` = 4 theorems + 1 declared; after (.lake/seams2.json) no CFT definition in any `needs`; full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: alias `normSnakeL₃X₁Iso hSEQ`. Same treatment as the unprimed `restrictedNormSnakeQL₃X₁Iso` (verdict tagged, port-classformations-l13-3).",
+ "task": "port-classformations-l14-2",
+ "date": "2026-10-02"
+}

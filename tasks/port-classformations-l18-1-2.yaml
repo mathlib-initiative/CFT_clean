@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l18-1-2
 title: "Restructure the whole/flex transition lifts as one chain map (WholeLayerHomologyCompact, FlexibilityLayerCompact)"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Replace the six-factor term-level transition lifts `wholeTransitionLift*` (CFT/ClassFormations/WholeLayerHomologyCompact.lean) and `flexTransitionLift*` (CFT/ClassFormations/FlexibilityLayerCompact.lean) by one chain map, so the ~85-100 line cocycle/descent proofs collapse."
@@ -30,3 +30,33 @@ description: |
   finding in `notes:`.
 notes: |
   Filed 2026-10-01 by port-classformations-l18-1 (review round 2) in place of an "open follow-up (not filed)" note.
+  Closed 2026-10-01 (port-classformations-l18-1-2). Measured first; outcome: partial restructure.
+  * Done: new `CFT/ForMathlib/Algebra/Homology/Embedding/Restriction.lean` with
+    `HomologicalComplex.restrictionXIso_map_mem_ker` (a morphism `φ : K.restriction e ⟶ L.restriction e`,
+    read in ambient degrees through `restrictionXIso`, preserves `K.d i' j'`-cocycles). Both
+    `wholeTransitionLift_cycles_le_two` (83 -> 42 lines) and `flexTransitionLift_cycles_le_two` (87 -> 53)
+    now apply it once to the chain map `restrictionLEIso.hom ≫ chainsMap … ≫ restrictionLEIso.inv` (factors
+    1..5) and `homComplex_f_mem_ker` once (factor 6). Their `set_option …respectTransparency.types false in`
+    became unnecessary and was removed with its two `upstream` annotations; both theorems are now
+    convention-only (Mathlib `shortComplexFunctor'`) in seamcheck; hidden ours stays 0 in both modules.
+  * Not done, with reason: (1) a chain map on the full `ℤ`-indexed Tate complexes does not exist — the
+    deflation lift is chain-level only in degrees `≤ -1` and degree `-1` is the norm seam — so the lift stays
+    a degreewise composite and `wholeTransitionLiftComp`/`flexTransitionLiftComp` keep their bodies (the
+    continuity proofs and `_eq_psi` (`rfl`) unfold them factor by factor; redefining them through `φ.f n`
+    would only add a `comp_f` rewrite there). (2) `*_desc` (84/106 lines) and
+    `flexTransitionLift_negOne_chainsIso₀` do not shrink with a chain map: `tateProfiniteTransition` is
+    `deflation ≫ transport`, and `deflation` is a composite of homology isos (`tateNegIsoHomology`,
+    `deflationHomology`), not `homologyMap` of a Tate chain map, so the descent must peel each factor's
+    `mkQ` identity regardless. Shrinking them would need a lemma `deflationTateNeg = conj homologyMap φ`
+    in CFT/ProfiniteCohomology/Deflation.lean whose proof is the same peeling — no net saving.
+  Lessons:
+  - Next time a term-level lift is a composite of components of chain maps on a *restricted*
+    complex (`embeddingUpIntLE`), compose the chain maps first and apply
+    `HomologicalComplex.restrictionXIso_map_mem_ker` once instead of a commutation step per factor; the
+    composite's `.f n` matches the factor-wise definition after `simp only [HomologicalComplex.comp_f]`.
+  - Watch for `restriction_d` (simps lemma) in ModuleCat proofs: it rewrites `(K.restriction e).d` to
+    `K.d (e.f i) (e.f j)` and leaves a term that is ill-typed at `.implicit` (the `X` carriers differ);
+    use `restriction_d_eq` with the `restrictionXIso` casts instead.
+  - Before restructuring a "six-factor lift as one chain map", check whether the target transition is
+    itself `homologyMap` of a chain map; if it is defined through homology isos, only the cocycle
+    lemmas benefit, not the descent lemmas.

@@ -36,25 +36,27 @@ description: |
       deleted (the preceding `erw` now closes the goal).
 
   ## What remains (the gate fails on the draft as it stands)
-  1. **Seams (rule 2/3).** Partial seamcheck (94 of the module's theorems before the 1500 s default timeout):
-     40 failing, 31 with a `CFT.*` load-bearing definition, all hidden. Definitions named, with no verdict under
-     `dashboard/definitions/` yet (count = failing theorems): `CompatibleRestrictedSES'.subrepUDShortComplex` ×5,
-     `CompatibleRestrictedSES.subrepUDShortComplex` ×3, `restrictedNormTransition` ×3, `restrictedDeflationTateNegOne` ×3,
-     `FlexibleFamily.inclusion` ×3, `CompatibleRestrictedSES{,'}.coeff₁/₂/₃` (×1–2 each), `subrepUDResIso` ×2 and
-     `subrepUDResHom` ×2 (private), `FlexibleFamily.transition` ×2, `restrictedInfTransCoeffLinearEquiv` ×2,
-     `RestrictedTateδDeflationSquare'`, `FlexibleFamily.flexibilityComparison`, `FlexibleFamily.flexibilityComparisonCone`,
+  1. **Seams (rule 2/3).** Full seamcheck of the draft (2026-10-01, `--jobs 1 --timeout 3800 --cache none`, 37 min
+     wall-clock; result saved as `tasks/sources/drafts/RestrictedDeflationTransition.seams.json` — delete it with the draft):
+     102 theorems checked, 46 fail, all hidden, 35 with a `CFT.*` load-bearing definition, 11 Mathlib-only.
+     Definitions named with NO verdict under `dashboard/definitions/` yet (×n = failing theorems):
+     `CompatibleRestrictedSES.subrepUDShortComplex` ×6, `CompatibleRestrictedSES'.subrepUDShortComplex` ×5,
+     `restrictedDeflationTateNegOne` ×4, `restrictedNormTransition` ×3, `FlexibleFamily.inclusion` ×3,
+     `CompatibleRestrictedSES{,'}.coeff₁/₂/₃` ×2 each, `subrepUDResIso` ×2 and `subrepUDResHom` ×2 (private),
+     `FlexibleFamily.transition` ×2, `restrictedInfTransCoeffLinearEquiv` ×2, `RestrictedTateδDeflationSquare{,'}`,
+     `FlexibleFamily.flexibilityComparison`, `FlexibleFamily.flexibilityComparisonCone`,
      `CompatibleRestrictedSES{,'}.subrepUD{f,g}`, `subrepUDHom`, `subrepUDIso`, `restrictedCoeffNormKer`
      (`RestrictedDeflation.lean`, already landed), `ProfiniteCohomology.coeffMapNormKer` (already landed).
-     Already verdicted (cite, do not re-spend): `compatibleNormKerMap`, `coeffNormNormKer` (api-lemma), `subrepUD`,
-     `restrictedInfTransCoeffIso`, `tateProfiniteTransition`, `modifiedHomologyZeroIsoTateNegOne` (tagged), `deflation` (api-lemma).
+     Already verdicted (cite, do not re-spend): `ProfiniteCohomology.compatibleNormKerMap`, `coeffNormNormKer` (api-lemma);
+     also `subrepUD`, `restrictedInfTransCoeffIso`, `tateProfiniteTransition`, `modifiedHomologyZeroIsoTateNegOne`
+     (tagged) and `deflation` (api-lemma) appear in the proofs.
      Most of the module's own ones look like transparent wrappers (`ShortComplex.mk` of known maps: `subrepUDShortComplex`;
      composites of named isos: `restrictedDeflationTateNegOne`; `FlexibleFamily.transition := restrictedDeflationTransition …`):
      tag those first, rebuild, re-measure; `restrictedNormTransition` already has `restrictedNormTransition_coe` (repoint).
-     A full measurement of the draft was started by l10-1 with `--timeout 3800`; if its result is not in the notes,
-     re-run: `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3800 --cache none --out .lake/seams.json CFT.ClassFormations.RestrictedDeflationTransition`
-     **in the background** (nohup) — it takes > 25 min wall-clock on a loaded machine, and the gate itself runs it with
-     `PORT_GATE_SEAM_TIMEOUT` 3600 s; the rows stream to `.lake/seamcheck/<module>.<pid>.rows` while it runs (copy it: it is
-     deleted at the end). Do not rebuild the module while a seamcheck on it is running.
+     Re-measure **in the background** (nohup): `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3800 --cache none --out .lake/seams.json CFT.ClassFormations.RestrictedDeflationTransition`;
+     the default `--timeout 1500` times out after ~94 theorems on a loaded machine, and the gate runs it with
+     `PORT_GATE_SEAM_TIMEOUT` 3600 s. The rows stream to `.lake/seamcheck/<module>.<pid>.rows` while it runs (copy them:
+     they are deleted at the end). Do not rebuild the module while a seamcheck on it is running.
   2. **Long proofs (rule 6).** Measured on the draft (lines of the tactic block): 109 `restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero`,
      179 `CompatibleRestrictedSES.restrictedTateδ_deflationCore_negTwo`, 118 `restrictedTateδ_comp_deflationTransition`,
      179 `CompatibleRestrictedSES'.restrictedTateδ_deflationCore_negTwo`, 95 `restrictedTateδ_comp_deflationTransition'`,

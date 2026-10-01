@@ -2367,6 +2367,23 @@ theorem tateCup_explicit_p0_base_q1 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- `((0 : ℕ) : ℤ) = 0` are defeq, so `key` closes the goal.
   exact key
 
+/-- The bridge `tateδ_comp_isoGroupCohomology` read on a Tate-`δ` preimage: if
+`TateCohomology.δ a` is the class `b ∈ Ĥⁿ⁺¹(S.X₁)` (up to the degree cast), then the ordinary
+`groupCohomology.δ` sends the representative of `a` to the representative of `b`.
+(Shared step of `tateCup_explicit_pos_step_left` / `_right`.) -/
+private theorem groupCohomology_δ_isoGroupCohomology_hom_of_tateδ {S : ShortComplex (Rep k G)}
+    (hS : S.ShortExact) (n : ℕ) [NeZero n] (a : tateCohomology S.X₃ (n : ℤ))
+    (b : tateCohomology S.X₁ ((n + 1 : ℕ) : ℤ))
+    (hX : tateCohomology S.X₁ ((n + 1 : ℕ) : ℤ) = tateCohomology S.X₁ ((n : ℤ) + 1))
+    (hab : (TateCohomology.δ hS (n : ℤ)).hom a = (eqToHom hX).hom b) :
+    (groupCohomology.δ hS n (n + 1) rfl).hom
+        ((CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₃ n).hom.hom a) =
+      (CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₁ (n + 1)).hom.hom b := by
+  have h := congr($(CFT.Foundations.tateδ_comp_isoGroupCohomology hS n).hom a)
+  simp only [ModuleCat.comp_apply] at h
+  rw [h, hab]
+  congr 1
+
 /-- Every class of `Ĥ^{d+1}(X)` is a Tate-`δ` image from `Ĥ^d(shiftUp X)`: the middle term
 `Ind_G X` of the shift-up sequence is Tate-acyclic, so `TateCohomology.δ` is an isomorphism.
 (Shared opening of `tateCup_explicit_pos_base` / `_pos_step_left` / `_pos_step_right`.) -/
@@ -2432,6 +2449,17 @@ private theorem groupCohomology_δ_hom_eq_tateδ {S : ShortComplex (Rep k G)}
       congr($((CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₃ n).inv_hom_id).hom M)] at h
   exact h
 
+-- Long proof (91 lines), the three questions: (1) necessary? Mostly: one dimension shift of the
+-- first slot (`δ`-preimage `α''`, then `tateH0ToTateZero` preimage `a''`), `delta_left` of
+-- `tateCup` against `cupH_delta_left`, the mixed `(0, 1)` rung `tateCup_explicit_zero_one`, and the
+-- degree-cast reassembly. (2) lemma to extract? Done in this pass: the `δ`-preimage
+-- (`exists_tateδ_shiftUp_preimage`), the `Ĥ ≅ H` bridge of `δ` (`groupCohomology_δ_hom_eq_tateδ`),
+-- the cast lemmas `tateδ_hom_eqToHom`, `groupCohomology_δ_eq_comp_eqToHom`,
+-- `isoGroupCohomology_inv_eqToHom_hom` are shared with `tateCup_explicit_pos_step_left`/`_right`
+-- (155 → 91 lines); what remains is the `0 → 1` seam `hgA` (through `tateH0ToTateZero_comp_tateδ`,
+-- specific to the degree-zero source) and the final `rw` chain. No construction problem. (3)
+-- suboptimal or circular? No: the base case is a single shift onto the already-proved `(0, 1)`
+-- rung, not an induction.
 /-- **Base case `(p, q) = (1, 1)` of the explicit Tate cup formula, `p > 0`
 branch** (blueprint `cup:tate-explicit`, Prop. 2.14, `p > 0`).
 
@@ -2594,6 +2622,16 @@ def TateCupExplicitPosStar (p q : ℕ) [NeZero p] [NeZero q] : Prop :=
               ((CFT.Foundations.tateCohomologyIsoGroupCohomology A p).hom.hom α)
               ((CFT.Foundations.tateCohomologyIsoGroupCohomology B q).hom.hom β))))
 
+-- Long proof (97 lines), the three questions: (1) necessary? Yes for the remaining part:
+-- `delta_left` of `tateCup`, the induction hypothesis at the shifted modules, `cupH_delta_left` at
+-- the representatives and the reassembly of three degree casts (`↑(p+1)` vs `↑p+1`, `↑(p+q)` vs
+-- `↑p+↑q`, `p+q+1` vs `p+1+q`). (2) lemma to extract? Done: the opening `δ`-preimage, the
+-- `grpδ`/Tate-`δ` bridges (`groupCohomology_δ_isoGroupCohomology_hom_of_tateδ`,
+-- `groupCohomology_δ_hom_eq_tateδ`) and the three generic cast lemmas are shared with the twin
+-- `tateCup_explicit_pos_step_right` and with `tateCup_explicit_pos_base` (171 → under 100 lines). A
+-- single lemma for both slots would need the sign `(-1)^p` and two different `IsTateCup` fields, so
+-- the two step proofs stay separate. (3) suboptimal or circular? No: it uses the hypothesis `hstep`
+-- once, at the shifted modules.
 /-- **First-slot dimension-shift step** for the `p > 0` explicit Tate cup formula
 (blueprint `cup:tate-explicit`, Prop. 2.14).  For `p ≥ 1`, `q ≥ 1`, if the
 explicit formula `(★)` holds at bidegree `(p, q)` (for all coefficient modules and
@@ -2662,26 +2700,18 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
     (CFT.Foundations.tateCohomologyIsoGroupCohomology B q).hom.hom β with hyB
   -- (hgA) `grpδ` sends the shifted class `xA` to the ordinary image of `α`.
   have hgA : (groupCohomology.δ hSA p (p + 1) rfl).hom xA
-      = (CFT.Foundations.tateCohomologyIsoGroupCohomology A (p + 1)).hom.hom α := by
-    have h := congr($(CFT.Foundations.tateδ_comp_isoGroupCohomology hSA p).hom α'')
-    simp only [ModuleCat.comp_apply] at h
-    rw [hxA]
-    rw [h, hα'']
-    congr 1
+      = (CFT.Foundations.tateCohomologyIsoGroupCohomology A (p + 1)).hom.hom α :=
+    groupCohomology_δ_isoGroupCohomology_hom_of_tateδ hSA p α'' α hcastA.symm hα''
   -- (I) `cupH_delta_left` at the representatives `xA`, `yB`.
   have hcdl := cupH_delta_left hSA hSC B (indPairingLeft A B C φ) φ
-      (shiftUpPairingLeft A B C φ)
-      hf hg
-      p q xA yB
+      (shiftUpPairingLeft A B C φ) hf hg p q xA yB
   rw [hgA] at hcdl
   -- After `rw [hgA]`, `hcdl` reads (using `SA.X₁ ≡ A`, `SC.X₁ ≡ C`,
   -- `SA.X₃ ≡ shiftUp A`, `SC.X₃ ≡ shiftUp C` definitionally):
   --   `grpδ hSC (p+q) (p+1+q) (cupHPairing (shiftUp A) B (shiftUp C) φ'' p q xA yB)`
   --     `= cupHPairing A B C φ (p+1) q ((Ψ_A (p+1)).hom α) yB`
   -- which is exactly the ordinary-cohomology `δ`-image identity feeding the RHS of
-  -- the goal `(★)` at `(p+1, q)`.  What remains (the single `sorry`) is the
-  -- cast-alignment bridge turning `hDLe`'s Tate-`δ` RHS into this `grpδ`
-  -- RHS via `tateδ_comp_isoGroupCohomology hSC (p+q)`.  See the task notes.
+  -- the goal `(★)` at `(p+1, q)`.
   -- Name the inner shifted-cup class `M` (in `map ∘ cupH` form as it appears in
   -- `hDLe`; it is defeq to `cupHPairing (shiftUp A) B (shiftUp C) φ'' p q xA yB`).
   set M : groupCohomology (CFT.Foundations.shiftUpShortComplex C).X₃ (p + q) :=
@@ -2723,6 +2753,13 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
   simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
   rfl
 
+-- Long proof (94 lines), the three questions: (1) necessary? Yes for the remaining part: dual of
+-- `tateCup_explicit_pos_step_left` in the second slot (`delta_right`, `cupH_delta_right`, plus the
+-- shared `(-1)^p` sign that is cancelled by `congr 1`). (2) lemma to extract? Done: the shift-up
+-- preimage, the `grpδ`/Tate-`δ` bridges and the cast lemma `tateδ_hom_eqToHom` are shared with the
+-- twin (139 → under 100 lines); the two ladder squares are proved once and fed to both
+-- `delta_right` and `cupH_delta_right`. (3) suboptimal or circular? No: `hstep` is used once, at
+-- the shifted modules.
 /-- **Second-slot dimension-shift step** for the `p > 0` explicit Tate cup
 formula (blueprint `cup:tate-explicit`, Prop. 2.14).  For `p ≥ 1`, `q ≥ 1`, if
 the explicit formula `(★)` holds at bidegree `(p, q)` (for all coefficient
@@ -2791,17 +2828,11 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
       (CFT.Foundations.shiftUpShortComplex B).X₃ q).hom.hom β'' with hyB
   -- (hgB) `grpδ` sends the shifted class `yB` to the ordinary image of `β`.
   have hgB : (groupCohomology.δ hSB q (q + 1) rfl).hom yB
-      = (CFT.Foundations.tateCohomologyIsoGroupCohomology B (q + 1)).hom.hom β := by
-    have h := congr($(CFT.Foundations.tateδ_comp_isoGroupCohomology hSB q).hom β'')
-    simp only [ModuleCat.comp_apply] at h
-    rw [hyB]
-    rw [h, hβ'']
-    congr 1
+      = (CFT.Foundations.tateCohomologyIsoGroupCohomology B (q + 1)).hom.hom β :=
+    groupCohomology_δ_isoGroupCohomology_hom_of_tateδ hSB q β'' β hcastB.symm hβ''
   -- (I) `cupH_delta_right` at the representatives `xA`, `yB`.
   have hcdr := cupH_delta_right hSB hSC A (indPairingRight A B C φ) φ
-      (shiftUpPairingRight A B C φ)
-      hf hg
-      p q xA yB
+      (shiftUpPairingRight A B C φ) hf hg p q xA yB
   rw [hgB] at hcdr
   have : NeZero (p + q + 1) := ⟨Nat.succ_ne_zero _⟩
   -- Name the inner shifted-module cup class `M` (in `map ∘ cupH` form, as it appears in
@@ -6064,6 +6095,96 @@ theorem exists_negSeamShiftDownPrimitive_generator (A B C : Rep k G) (φ : A ⊗
           (negSeamNaiveLift A B C φ m (A.ρ s x - x) y) g := congrFun hcombo g
     _ = (kernel.ι (normHom C)).hom (w' g) := (congrFun hw' g).symm
 
+/-- **Span-induction skeleton of the shiftDown acyclicity cores** (shared by
+`exists_negSeamShiftDownPrimitive` and `exists_negSeamShiftDownPrimitive0`).  Let `Q` be a
+`k`-submodule-like property of `shiftDown C`-valued cochains on an index type `I`.  If every lift
+`v` along `kernel.ι (normHom C)` of an *elementary generator* obstruction
+`g ↦ (t ↦ φ(t·(s·x − x) ⊗ y g))` satisfies `Q`, then so does every lift of the obstruction of any
+`δ ∈ I_G·A = Coinvariants.ker A.ρ`.  The lift is unique (`kernel.ι` is mono) and `k`-linear in
+`δ`, and every such obstruction lifts because `N_A` vanishes on `I_G·A`. -/
+private theorem negSeam_elementaryLift_span_induction (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    {I : Type*} (y : I → B) (Q : (I → shiftDown C) → Prop) (hQ0 : Q 0)
+    (hQadd : ∀ v w, Q v → Q w → Q (v + w)) (hQsmul : ∀ (c : k) v, Q v → Q (c • v))
+    (hgen : ∀ (s : G) (x : A) (v : I → shiftDown C),
+      (fun g => (kernel.ι (normHom C)).hom (v g)) =
+        (fun g t => φ.hom (A.ρ t (A.ρ s x - x) ⊗ₜ[k] y g)) → Q v)
+    {δ : A} (hδ : δ ∈ Representation.Coinvariants.ker A.ρ) (v : I → shiftDown C)
+    (hv : (fun g => (kernel.ι (normHom C)).hom (v g)) =
+      fun g t => φ.hom (A.ρ t δ ⊗ₜ[k] y g)) :
+    Q v := by
+  classical
+  have hS := shiftDownShortComplex_shortExact C
+  -- The kernel inclusion is injective (it is a mono in `Rep k G`).
+  have hι_inj : Function.Injective (kernel.ι (normHom C)).hom :=
+    (Rep.mono_iff_injective (kernel.ι (normHom C))).1 inferInstance
+  -- Norm-vanishing on `I_G·A = Coinvariants.ker A.ρ` (each generator reindexes to `0`).
+  have hnorm : ∀ z : A, z ∈ Representation.Coinvariants.ker A.ρ →
+      ∑ σ : G, A.ρ σ z = 0 := by
+    intro z hz
+    have hz0 : A.ρ.norm z = 0 := by
+      refine Submodule.span_induction ?_ ?_ ?_ ?_ hz
+      · rintro _ ⟨⟨g, v⟩, rfl⟩
+        simp only [map_sub, Representation.norm_self_apply, sub_self]
+      · simp
+      · intro a b _ _ ha hb; rw [map_add, ha, hb, add_zero]
+      · intro c a _ ha; rw [map_smul, ha, smul_zero]
+    have hnormeq : A.ρ.norm z = ∑ σ : G, A.ρ σ z := LinearMap.sum_apply _ _ _
+    rw [← hnormeq, hz0]
+  -- The obstruction of every `d ∈ I_G·A` lifts along `kernel.ι (normHom C)`.
+  have hlift : ∀ d ∈ Representation.Coinvariants.ker A.ρ, ∃ w : I → shiftDown C,
+      (fun g => (kernel.ι (normHom C)).hom (w g)) =
+        fun g t => φ.hom (A.ρ t d ⊗ₜ[k] y g) := by
+    intro d hd
+    have hex : ∀ g : I, ∃ w : shiftDown C,
+        (kernel.ι (normHom C)).hom w = fun t => φ.hom (A.ρ t d ⊗ₜ[k] y g) := by
+      intro g
+      have h0 : (normHom C).hom (fun t => φ.hom (A.ρ t d ⊗ₜ[k] y g)) = 0 := by
+        rw [normHom_hom_apply]
+        change ∑ t : G, φ.hom (A.ρ t d ⊗ₜ[k] (y g)) = 0
+        rw [← map_sum, ← TensorProduct.sum_tmul, hnorm d hd, TensorProduct.zero_tmul, map_zero]
+      exact negSeam_exact hS h0
+    choose w hw using hex
+    exact ⟨w, funext hw⟩
+  -- Induct on `δ ∈ span {s·x − x}`, the lift being unique by injectivity of `kernel.ι`.
+  refine Submodule.span_induction (p := fun d _ => ∀ v : I → shiftDown C,
+      (fun g => (kernel.ι (normHom C)).hom (v g)) =
+        (fun g t => φ.hom (A.ρ t d ⊗ₜ[k] y g)) → Q v) ?_ ?_ ?_ ?_ hδ v hv
+  · rintro _ ⟨⟨s, x⟩, rfl⟩
+    exact hgen s x
+  · intro v hv
+    have hv0 : v = 0 := by
+      funext g
+      apply hι_inj
+      rw [congrFun hv g, Pi.zero_apply, map_zero]
+      funext t
+      change φ.hom (A.ρ t 0 ⊗ₜ[k] (y g)) = 0
+      rw [map_zero, TensorProduct.zero_tmul, map_zero]
+    rw [hv0]
+    exact hQ0
+  · intro a b ha hb hPa hPb v hv
+    obtain ⟨wa, hwa⟩ := hlift a ha
+    obtain ⟨wb, hwb⟩ := hlift b hb
+    have hvsum : v = wa + wb := by
+      funext g
+      apply hι_inj
+      rw [congrFun hv g, Pi.add_apply, map_add, congrFun hwa g, congrFun hwb g]
+      funext t
+      rw [Pi.add_apply]
+      simp only [map_add, TensorProduct.add_tmul]
+    rw [hvsum]
+    exact hQadd _ _ (hPa wa hwa) (hPb wb hwb)
+  · intro c a ha hPa v hv
+    obtain ⟨wa, hwa⟩ := hlift a ha
+    have hvsmul : v = c • wa := by
+      funext g
+      apply hι_inj
+      rw [congrFun hv g, Pi.smul_apply, map_smul, congrFun hwa g]
+      funext t
+      rw [Pi.smul_apply]
+      rw [map_smul, ← TensorProduct.smul_tmul', map_smul]
+    rw [hvsmul]
+    exact hQsmul c _ (hPa wa hwa)
+
 -- `hδN`: part of the `port-source` statement (rule 5), not used by the proof.
 set_option linter.unusedVariables false in
 /-- **Acyclicity content, isolated in `shiftDown C`.**  The elementary shiftDown
@@ -6090,147 +6211,22 @@ theorem exists_negSeamShiftDownPrimitive (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       (groupCohomology.inhomogeneousCochains (shiftDown C)).d (m + 1) (m + 2) p'
         = w' := by
   classical
-  have hS := shiftDownShortComplex_shortExact C
-  -- The kernel inclusion is injective (it is a mono in `Rep k G`).
-  have hι_inj : Function.Injective (kernel.ι (normHom C)).hom :=
-    (Rep.mono_iff_injective (kernel.ι (normHom C))).1 inferInstance
-  -- Norm-vanishing on `I_G·A = Coinvariants.ker A.ρ` (each generator reindexes to `0`).
-  have hnorm : ∀ z : A, z ∈ Representation.Coinvariants.ker A.ρ →
-      ∑ σ : G, A.ρ σ z = 0 := by
-    intro z hz
-    have hz0 : A.ρ.norm z = 0 := by
-      refine Submodule.span_induction ?_ ?_ ?_ ?_ hz
-      · rintro _ ⟨⟨g, v⟩, rfl⟩
-        simp only [map_sub, Representation.norm_self_apply, sub_self]
-      · simp
-      · intro a b _ _ ha hb; rw [map_add, ha, hb, add_zero]
-      · intro c a _ ha; rw [map_smul, ha, smul_zero]
-    have hnormeq : A.ρ.norm z = ∑ σ : G, A.ρ σ z := LinearMap.sum_apply _ _ _
-    rw [← hnormeq, hz0]
-  -- Membership `δ ∈ Coinvariants.ker A.ρ` from `hδI`.
   have hmem : δ ∈ Representation.Coinvariants.ker A.ρ := by
     rw [← Representation.Coinvariants.mk_eq_zero (ρ := A.ρ)]
     exact hδI
-  -- Norm-vanishing obstruction: `∂(L δ') g ∈ ker (normHom C)` when `N_A δ' = 0`.
-  have hkerOf : ∀ (δ' : A), (∑ σ : G, A.ρ σ δ' = 0) → ∀ g : Fin (m + 2) → G,
-      (normHom C).hom
-          ((groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-            (negSeamNaiveLift A B C φ m δ' y) g) = 0 := by
-    intro δ' hδ'N g
-    rw [d_negSeamNaiveLift A B C φ m δ' y hy g, normHom_hom_apply]
-    change ∑ t : G, φ.hom (A.ρ t δ' ⊗ₜ[k] (y g)) = 0
-    rw [← map_sum, ← TensorProduct.sum_tmul, hδ'N, TensorProduct.zero_tmul, map_zero]
-  -- The predicate we induct on: existence of a shiftDown primitive for every
-  -- lift `v` of the elementary obstruction `∂(L d)`.  It is a submodule
-  -- condition on `d` because the obstruction is `k`-linear in `d` and
-  -- `kernel.ι (normHom C)` is mono (so the lift is unique and linear in `d`).
-  set P : A → Prop := fun d =>
-    ∀ (v : (Fin (m + 2) → G) → shiftDown C),
-      (fun g => (kernel.ι (normHom C)).hom (v g))
-          = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-              (negSeamNaiveLift A B C φ m d y) →
-        ∃ p' : (Fin (m + 1) → G) → shiftDown C,
-          (groupCohomology.inhomogeneousCochains (shiftDown C)).d (m + 1) (m + 2) p' = v
-    with hP
-  suffices hgoal : P δ from hgoal w' hw'
-  refine Submodule.span_induction (p := fun a _ => P a) ?_ ?_ ?_ ?_ hmem
-  · -- Generator case `d = A.ρ s x − x`: exactly the generator lemma.
-    rintro _ ⟨⟨s, x⟩, rfl⟩
-    exact fun u hu => exists_negSeamShiftDownPrimitive_generator A B C φ m s x y hy u hu
-  · -- Zero case: the obstruction is `0`, so the unique lift `v` is `0`.
-    intro v hv
-    have hd0 : (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-        (negSeamNaiveLift A B C φ m 0 y) = 0 := by
-      funext g
-      rw [d_negSeamNaiveLift A B C φ m 0 y hy g]
-      funext t
-      change φ.hom (A.ρ t 0 ⊗ₜ[k] (y g)) = 0
-      rw [map_zero, TensorProduct.zero_tmul, map_zero]
-    have hv0 : v = 0 := by
-      funext g
-      have himg : (kernel.ι (normHom C)).hom (v g)
-          = (kernel.ι (normHom C)).hom 0 := by
-        rw [congrFun hv g, congrFun hd0 g]
-        exact (map_zero (kernel.ι (normHom C)).hom).symm
-      exact hι_inj himg
-    exact ⟨0, by rw [hv0]; simp⟩
-  · -- Additive case: split the lift along the two summands via mono-uniqueness.
-    intro a b ha hb hPa hPb v hv
-    have hkera := hkerOf a (hnorm a ha)
-    have hkerb := hkerOf b (hnorm b hb)
-    have hwaex : ∀ g : Fin (m + 2) → G, ∃ w : shiftDown C,
-        (kernel.ι (normHom C)).hom w
-          = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-              (negSeamNaiveLift A B C φ m a y) g := fun g => negSeam_exact hS (hkera g)
-    have hwbex : ∀ g : Fin (m + 2) → G, ∃ w : shiftDown C,
-        (kernel.ι (normHom C)).hom w
-          = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-              (negSeamNaiveLift A B C φ m b y) g := fun g => negSeam_exact hS (hkerb g)
-    choose wa hwa using hwaex
-    choose wb hwb using hwbex
-    obtain ⟨pa, hpa⟩ := hPa wa (funext hwa)
-    obtain ⟨pb, hpb⟩ := hPb wb (funext hwb)
-    have hvsum : v = wa + wb := by
-      funext g
-      have e2 : (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-            (negSeamNaiveLift A B C φ m (a + b) y) g
-          = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-              (negSeamNaiveLift A B C φ m a y) g
-            + (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-              (negSeamNaiveLift A B C φ m b y) g := by
-        rw [d_negSeamNaiveLift A B C φ m (a + b) y hy g,
-            d_negSeamNaiveLift A B C φ m a y hy g,
-            d_negSeamNaiveLift A B C φ m b y hy g]
-        funext t
-        rw [Pi.add_apply]
-        simp only [map_add, TensorProduct.add_tmul]
-      have himg : (kernel.ι (normHom C)).hom (v g)
-          = (kernel.ι (normHom C)).hom (wa g + wb g) :=
-        calc (kernel.ι (normHom C)).hom (v g)
-            = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-                (negSeamNaiveLift A B C φ m (a + b) y) g := congrFun hv g
-          _ = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-                (negSeamNaiveLift A B C φ m a y) g
-              + (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-                (negSeamNaiveLift A B C φ m b y) g := e2
-          _ = (kernel.ι (normHom C)).hom (wa g) + (kernel.ι (normHom C)).hom (wb g) := by
-                rw [hwa g, hwb g]
-          _ = (kernel.ι (normHom C)).hom (wa g + wb g) :=
-                (map_add (kernel.ι (normHom C)).hom (wa g) (wb g)).symm
-      exact hι_inj himg
-    exact ⟨pa + pb, by rw [map_add, hpa, hpb]; exact hvsum.symm⟩
-  · -- Scalar case: the lift scales by `c` via mono-uniqueness.
-    intro c a ha hPa v hv
-    have hkera := hkerOf a (hnorm a ha)
-    have hwaex : ∀ g : Fin (m + 2) → G, ∃ w : shiftDown C,
-        (kernel.ι (normHom C)).hom w
-          = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-              (negSeamNaiveLift A B C φ m a y) g := fun g => negSeam_exact hS (hkera g)
-    choose wa hwa using hwaex
-    obtain ⟨pa, hpa⟩ := hPa wa (funext hwa)
-    have hvsum : v = c • wa := by
-      funext g
-      have e2 : (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-            (negSeamNaiveLift A B C φ m (c • a) y) g
-          = c • (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-              (negSeamNaiveLift A B C φ m a y) g := by
-        rw [d_negSeamNaiveLift A B C φ m (c • a) y hy g,
-            d_negSeamNaiveLift A B C φ m a y hy g]
-        funext t
-        rw [Pi.smul_apply]
-        rw [map_smul, ← TensorProduct.smul_tmul', map_smul]
-      have himg : (kernel.ι (normHom C)).hom (v g)
-          = (kernel.ι (normHom C)).hom (c • wa g) :=
-        calc (kernel.ι (normHom C)).hom (v g)
-            = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-                (negSeamNaiveLift A B C φ m (c • a) y) g := congrFun hv g
-          _ = c • (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-                (negSeamNaiveLift A B C φ m a y) g := e2
-          _ = c • (kernel.ι (normHom C)).hom (wa g) := by rw [hwa g]
-          _ = (kernel.ι (normHom C)).hom (c • wa g) :=
-                (map_smul (kernel.ι (normHom C)).hom c (wa g)).symm
-      exact hι_inj himg
-    exact ⟨c • pa, by rw [map_smul, hpa]; exact hvsum.symm⟩
+  -- `negSeam_elementaryLift_span_induction` with `Q v := v` is a `shiftDown C` coboundary.
+  refine negSeam_elementaryLift_span_induction A B C φ y
+    (fun v => ∃ p' : (Fin (m + 1) → G) → shiftDown C,
+      (groupCohomology.inhomogeneousCochains (shiftDown C)).d (m + 1) (m + 2) p' = v)
+    ?_ ?_ ?_ ?_ hmem w' ?_
+  · exact ⟨0, map_zero _⟩
+  · rintro _ _ ⟨pa, rfl⟩ ⟨pb, rfl⟩
+    exact ⟨pa + pb, map_add _ _ _⟩
+  · rintro c _ ⟨pa, rfl⟩
+    exact ⟨c • pa, map_smul _ _ _⟩
+  · exact fun s x u hu => exists_negSeamShiftDownPrimitive_generator A B C φ m s x y hy u
+      (hu.trans (funext fun g => (d_negSeamNaiveLift A B C φ m _ y hy g).symm))
+  · exact hw'.trans (funext fun g => d_negSeamNaiveLift A B C φ m δ y hy g)
 
 /-- **Acyclicity primitive (existence).**  For `δ ∈ I_G·A ∩ ker N_A`, the
 coboundary obstruction `∂(L δ)` of the naive lift is the differential of a
@@ -6481,135 +6477,22 @@ theorem exists_negSeamShiftDownPrimitive0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       (groupCohomology.inhomogeneousCochains (shiftDown C)).d 0 1 p'
         = w' := by
   classical
-  have hS := shiftDownShortComplex_shortExact C
-  have hι_inj : Function.Injective (kernel.ι (normHom C)).hom :=
-    (Rep.mono_iff_injective (kernel.ι (normHom C))).1 inferInstance
-  have hnorm : ∀ z : A, z ∈ Representation.Coinvariants.ker A.ρ →
-      ∑ σ : G, A.ρ σ z = 0 := by
-    intro z hz
-    have hz0 : A.ρ.norm z = 0 := by
-      refine Submodule.span_induction ?_ ?_ ?_ ?_ hz
-      · rintro _ ⟨⟨g, v⟩, rfl⟩
-        simp only [map_sub, Representation.norm_self_apply, sub_self]
-      · simp
-      · intro a b _ _ ha hb; rw [map_add, ha, hb, add_zero]
-      · intro c a _ ha; rw [map_smul, ha, smul_zero]
-    have hnormeq : A.ρ.norm z = ∑ σ : G, A.ρ σ z := LinearMap.sum_apply _ _ _
-    rw [← hnormeq, hz0]
   have hmem : δ ∈ Representation.Coinvariants.ker A.ρ := by
     rw [← Representation.Coinvariants.mk_eq_zero (ρ := A.ρ)]
     exact hδI
-  have hkerOf : ∀ (δ' : A), (∑ σ : G, A.ρ σ δ' = 0) → ∀ g : Fin 1 → G,
-      (normHom C).hom
-          ((groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-            (negSeamNaiveLift0 A B C φ δ' y) g) = 0 := by
-    intro δ' hδ'N g
-    rw [d_negSeamNaiveLift0 A B C φ δ' y hy g, normHom_hom_apply]
-    change ∑ t : G, φ.hom (A.ρ t δ' ⊗ₜ[k] (y g)) = 0
-    rw [← map_sum, ← TensorProduct.sum_tmul, hδ'N, TensorProduct.zero_tmul, map_zero]
-  set P : A → Prop := fun d =>
-    ∀ (v : (Fin 1 → G) → shiftDown C),
-      (fun g => (kernel.ι (normHom C)).hom (v g))
-          = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-              (negSeamNaiveLift0 A B C φ d y) →
-        ∃ p' : (Fin 0 → G) → shiftDown C,
-          (groupCohomology.inhomogeneousCochains (shiftDown C)).d 0 1 p' = v
-    with hP
-  suffices hgoal : P δ from hgoal w' hw'
-  refine Submodule.span_induction (p := fun a _ => P a) ?_ ?_ ?_ ?_ hmem
-  · rintro _ ⟨⟨s, x⟩, rfl⟩
-    exact fun u hu => exists_negSeamShiftDownPrimitive_generator0 A B C φ s x y hy u hu
-  · intro v hv
-    have hd0 : (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-        (negSeamNaiveLift0 A B C φ 0 y) = 0 := by
-      funext g
-      rw [d_negSeamNaiveLift0 A B C φ 0 y hy g]
-      funext t
-      change φ.hom (A.ρ t 0 ⊗ₜ[k] (y g)) = 0
-      rw [map_zero, TensorProduct.zero_tmul, map_zero]
-    have hv0 : v = 0 := by
-      funext g
-      have himg : (kernel.ι (normHom C)).hom (v g)
-          = (kernel.ι (normHom C)).hom 0 := by
-        rw [congrFun hv g, congrFun hd0 g]
-        exact (map_zero (kernel.ι (normHom C)).hom).symm
-      exact hι_inj himg
-    exact ⟨0, by rw [hv0]; simp⟩
-  · intro a b ha hb hPa hPb v hv
-    have hkera := hkerOf a (hnorm a ha)
-    have hkerb := hkerOf b (hnorm b hb)
-    have hwaex : ∀ g : Fin 1 → G, ∃ w : shiftDown C,
-        (kernel.ι (normHom C)).hom w
-          = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-              (negSeamNaiveLift0 A B C φ a y) g := fun g => negSeam_exact hS (hkera g)
-    have hwbex : ∀ g : Fin 1 → G, ∃ w : shiftDown C,
-        (kernel.ι (normHom C)).hom w
-          = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-              (negSeamNaiveLift0 A B C φ b y) g := fun g => negSeam_exact hS (hkerb g)
-    choose wa hwa using hwaex
-    choose wb hwb using hwbex
-    obtain ⟨pa, hpa⟩ := hPa wa (funext hwa)
-    obtain ⟨pb, hpb⟩ := hPb wb (funext hwb)
-    have hvsum : v = wa + wb := by
-      funext g
-      have e2 : (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-            (negSeamNaiveLift0 A B C φ (a + b) y) g
-          = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-              (negSeamNaiveLift0 A B C φ a y) g
-            + (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-              (negSeamNaiveLift0 A B C φ b y) g := by
-        rw [d_negSeamNaiveLift0 A B C φ (a + b) y hy g,
-            d_negSeamNaiveLift0 A B C φ a y hy g,
-            d_negSeamNaiveLift0 A B C φ b y hy g]
-        funext t
-        rw [Pi.add_apply]
-        simp only [map_add, TensorProduct.add_tmul]
-      have himg : (kernel.ι (normHom C)).hom (v g)
-          = (kernel.ι (normHom C)).hom (wa g + wb g) :=
-        calc (kernel.ι (normHom C)).hom (v g)
-            = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-                (negSeamNaiveLift0 A B C φ (a + b) y) g := congrFun hv g
-          _ = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-                (negSeamNaiveLift0 A B C φ a y) g
-              + (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-                (negSeamNaiveLift0 A B C φ b y) g := e2
-          _ = (kernel.ι (normHom C)).hom (wa g) + (kernel.ι (normHom C)).hom (wb g) := by
-                rw [hwa g, hwb g]
-          _ = (kernel.ι (normHom C)).hom (wa g + wb g) :=
-                (map_add (kernel.ι (normHom C)).hom (wa g) (wb g)).symm
-      exact hι_inj himg
-    exact ⟨pa + pb, by rw [map_add, hpa, hpb]; exact hvsum.symm⟩
-  · intro c a ha hPa v hv
-    have hkera := hkerOf a (hnorm a ha)
-    have hwaex : ∀ g : Fin 1 → G, ∃ w : shiftDown C,
-        (kernel.ι (normHom C)).hom w
-          = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-              (negSeamNaiveLift0 A B C φ a y) g := fun g => negSeam_exact hS (hkera g)
-    choose wa hwa using hwaex
-    obtain ⟨pa, hpa⟩ := hPa wa (funext hwa)
-    have hvsum : v = c • wa := by
-      funext g
-      have e2 : (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-            (negSeamNaiveLift0 A B C φ (c • a) y) g
-          = c • (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-              (negSeamNaiveLift0 A B C φ a y) g := by
-        rw [d_negSeamNaiveLift0 A B C φ (c • a) y hy g,
-            d_negSeamNaiveLift0 A B C φ a y hy g]
-        funext t
-        rw [Pi.smul_apply]
-        rw [map_smul, ← TensorProduct.smul_tmul', map_smul]
-      have himg : (kernel.ι (normHom C)).hom (v g)
-          = (kernel.ι (normHom C)).hom (c • wa g) :=
-        calc (kernel.ι (normHom C)).hom (v g)
-            = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-                (negSeamNaiveLift0 A B C φ (c • a) y) g := congrFun hv g
-          _ = c • (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
-                (negSeamNaiveLift0 A B C φ a y) g := e2
-          _ = c • (kernel.ι (normHom C)).hom (wa g) := by rw [hwa g]
-          _ = (kernel.ι (normHom C)).hom (c • wa g) :=
-                (map_smul (kernel.ι (normHom C)).hom c (wa g)).symm
-      exact hι_inj himg
-    exact ⟨c • pa, by rw [map_smul, hpa]; exact hvsum.symm⟩
+  -- `negSeam_elementaryLift_span_induction` with `Q v := v` is a `shiftDown C` coboundary.
+  refine negSeam_elementaryLift_span_induction A B C φ y
+    (fun v => ∃ p' : (Fin 0 → G) → shiftDown C,
+      (groupCohomology.inhomogeneousCochains (shiftDown C)).d 0 1 p' = v)
+    ?_ ?_ ?_ ?_ hmem w' ?_
+  · exact ⟨0, map_zero _⟩
+  · rintro _ _ ⟨pa, rfl⟩ ⟨pb, rfl⟩
+    exact ⟨pa + pb, map_add _ _ _⟩
+  · rintro c _ ⟨pa, rfl⟩
+    exact ⟨c • pa, map_smul _ _ _⟩
+  · exact fun s x u hu => exists_negSeamShiftDownPrimitive_generator0 A B C φ s x y hy u
+      (hu.trans (funext fun g => (d_negSeamNaiveLift0 A B C φ _ y hy g).symm))
+  · exact hw'.trans (funext fun g => d_negSeamNaiveLift0 A B C φ δ y hy g)
 
 /-- **Acyclicity primitive (existence), base case** (degree-0 analogue of
 `exists_negSeamAcyclicityPrimitive`).  For `δ ∈ I_G·A ∩ ker N_A` and a

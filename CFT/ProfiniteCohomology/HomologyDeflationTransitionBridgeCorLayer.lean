@@ -32,6 +32,7 @@ section CorLayerFactor
 variable {G : Type u} [Group G]
   (H : Subgroup G) {V U : Subgroup G} [V.Normal] [U.Normal]
 
+omit [U.Normal] in
 /-- The subgroup equality `(U.subgroupOf H).map (mk' (V.subgroupOf H))
 = ((quotOfQuot V U).subgroupOf (corLayerSubgroup H V)).comap (corLayerEquiv H V)`,
 the `comap`-form of `corLayerEquiv_map_layer`. -/
@@ -56,8 +57,6 @@ noncomputable def corLayerBridgeT (hVU : V ≤ U) :
       (Subgroup.subgroupOf_mono H hVU)).symm.trans
     (QuotientGroup.quotientMulEquivOfEq (corLayerEquiv_comap_layer H hVU))
 
--- BUMP: A.1 — `QuotientGroup.map_mk` on the `subgroupOf`/`MonoidHom.id` coercions is a `default`-only defeq; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 theorem corLayerBridgeT_mk (hVU : V ≤ U) (h : H) :
     corLayerBridgeT H hVU (QuotientGroup.mk h)
       = QuotientGroup.mk (QuotientGroup.mk h) := by
@@ -83,7 +82,8 @@ theorem layerBridgeEquiv_symm_eq_bridge (hVU : V ≤ U)
 variable {k : Type u} [CommRing k]
 
 /-- The coefficient iso `χ` for the corLayer/layerBridge factor: identifies the
-transported coefficient `fixedRep (A^V|_{restrictionQuotientMap}) (U₂.comap e)`,
+transported coefficient
+`Rep.quotientToInvariants (A^V|_{restrictionQuotientMap}) (U₂.comap e)`,
 pulled back along the bridging equiv `t`, with the relabelled doubly-layered
 coefficient `doublyLayeredCoeffRelabel`.  Built from the canonical
 `fixedRepCompatIso` for the pair `(corLayerEquiv H V, tateLayerRelabelIso A H)`
@@ -92,7 +92,8 @@ group-relabel identification `layerBridgeEquiv_symm_eq_bridge`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b)/(c) — corLayer/layerBridge coeff iso χ
 noncomputable def corLayerBridgeCoeff (A : Rep k G) (hVU : V ≤ U) :
     Rep.res (corLayerBridgeT H hVU).toMonoidHom
-        (fixedRep (Rep.res (restrictionQuotientMap H V) (fixedRep A V))
+        (Rep.quotientToInvariants
+          (Rep.res (restrictionQuotientMap H V) (Rep.quotientToInvariants A V))
           (((quotOfQuot V U).subgroupOf (corLayerSubgroup H V)).comap
             (corLayerEquiv H V).toMonoidHom))
       ≅ doublyLayeredCoeffRelabel A H hVU :=
@@ -115,6 +116,8 @@ variable {k G : Type u} [CommRing k]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep k G) (H : Subgroup G) [CompactSpace H]
 
+omit [TotallyDisconnectedSpace G] [CompactSpace ↥H] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **corLayer/layerBridge factor of the Hₙ transition bridge square.**
 
 This is the `_gen_inv`-shaped factor equation obtained by instantiating
@@ -138,7 +141,8 @@ theorem deflationHomology_transition_bridge_corLayer_factor
     haveI : ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
         (corLayerSubgroup H (V : Subgroup G))).Normal := inferInstance
     deflationHomology
-            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (fixedRep A (V : Subgroup G)))
+            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
+              (Rep.quotientToInvariants A (V : Subgroup G)))
             ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
               (corLayerSubgroup H (V : Subgroup G))) n
         ≫ (groupHomologyIsoOfCompatiblePair
@@ -147,16 +151,15 @@ theorem deflationHomology_transition_bridge_corLayer_factor
       = (groupHomologyIsoOfCompatiblePair (corLayerEquiv H (V : Subgroup G))
             (tateLayerRelabelIso A H) n).inv
         ≫ deflationHomology
-            (Rep.res (restrictionQuotientMap H (V : Subgroup G)) (fixedRep A (V : Subgroup G)))
+            (Rep.res (restrictionQuotientMap H (V : Subgroup G))
+              (Rep.quotientToInvariants A (V : Subgroup G)))
             (((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
               (corLayerSubgroup H (V : Subgroup G))).comap
               (corLayerEquiv H (V : Subgroup G)).toMonoidHom) n
         ≫ (groupHomologyIsoOfCompatiblePair (corLayerBridgeT H hVU)
             (corLayerBridgeCoeff H A hVU) n).inv := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
-  haveI : Fintype (↥H ⧸ ((V : Subgroup G).subgroupOf H)) := Fintype.ofFinite _
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
   exact (deflationHomology_compatiblePair_naturality_transport_inv
     (corLayerEquiv H (V : Subgroup G))
     ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
@@ -167,7 +170,7 @@ theorem deflationHomology_transition_bridge_corLayer_factor
     (layerBridgeEquiv H (V : Subgroup G) (U : Subgroup G) hVU).symm
     (Iso.refl (doublyLayeredCoeffRelabel A H hVU))
     (layerBridgeEquiv_symm_eq_bridge H hVU)
-    (by rfl)
+    (by rw [corLayerBridgeCoeff]; rfl)
     n).symm
 
 end FactorLemma

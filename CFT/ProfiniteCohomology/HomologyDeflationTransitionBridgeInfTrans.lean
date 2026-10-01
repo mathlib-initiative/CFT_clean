@@ -26,7 +26,7 @@ relabel.  Accordingly the "full-group" pair fed to the transport lemma is the
 identity `(MulEquiv.refl _, Iso.refl _)`, and the entire mathematical content of
 the factor is carried by the pure Noether third-isomorphism bridging equiv `t`
 (`infTransBridgeT`) with coefficient iso `χ` (`infTransBridgeCoeff`), built out of
-`Foundations.infTransEquiv`/`Foundations.infTransCoeffIso`.
+`QuotientGroup.quotientQuotientEquivQuotient`/`Foundations.infTransCoeffIso`.
 
 -- blueprint.tex profinite-cohom:functor-limit (b) — infTrans factor transport
 -/
@@ -48,7 +48,7 @@ variable {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup 
 
 /-- The bridging equiv `t` for the infTrans factor: `↥H ⧸ (restrictionONS H U)`
 identified with `(↥H⧸(restrictionONS H V)) ⧸ ((quotOfQuot …).comap (refl))` via
-`Foundations.infTransEquiv.symm` (Noether's third isomorphism) followed by the
+`QuotientGroup.quotientQuotientEquivQuotient.symm` (Noether's third isomorphism) followed by the
 inverse of the identity quotient relabel `quotRelabelEquiv (MulEquiv.refl _) U₂`
 (which absorbs the `comap (MulEquiv.refl _)` presentation of the layer subgroup).
 This is the infTrans analogue of `corLayerBridgeT`. -/
@@ -66,7 +66,7 @@ noncomputable def infTransBridgeT :
   haveI : (restrictionONS H U : Subgroup H).Normal := (restrictionONS H U).isNormal'
   haveI : (quotOfQuot (restrictionONS H V : Subgroup H)
       (restrictionONS H U : Subgroup H)).Normal := layerBridge_quotOfQuot_normal
-  (Foundations.infTransEquiv (restrictionONS H V : Subgroup H)
+  (QuotientGroup.quotientQuotientEquivQuotient (restrictionONS H V : Subgroup H)
       (restrictionONS H U : Subgroup H) (restrictionONS_mono H hVU)).symm.trans
     (quotRelabelEquiv (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H)))
       (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H))).symm
@@ -82,11 +82,12 @@ noncomputable def infTransBridgeCoeff :
     haveI : (quotOfQuot (restrictionONS H V : Subgroup H)
         (restrictionONS H U : Subgroup H)).Normal := layerBridge_quotOfQuot_normal
     Rep.res (infTransBridgeT H hVU).toMonoidHom
-        (fixedRep (Rep.res (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
-              (fixedRep (Rep.res H.subtype A) (restrictionONS H V : Subgroup H)))
+        (Rep.quotientToInvariants
+            (Rep.res (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
+              (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V : Subgroup H)))
           ((quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)).comap
             (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom))
-      ≅ fixedRep (Rep.res H.subtype A) (restrictionONS H U : Subgroup H) :=
+      ≅ Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H U : Subgroup H) :=
   haveI : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'
   haveI : (restrictionONS H U : Subgroup H).Normal := (restrictionONS H U).isNormal'
   haveI : (quotOfQuot (restrictionONS H V : Subgroup H)
@@ -95,7 +96,7 @@ noncomputable def infTransBridgeCoeff :
       (fixedRepCompatIso (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H)))
         (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H))
         (Iso.refl (Rep.res (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
-          (fixedRep (Rep.res H.subtype A) (restrictionONS H V : Subgroup H))))).symm
+          (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V : Subgroup H))))).symm
     ≪≫ Rep.mkIso (Representation.Equiv.mk (LinearEquiv.refl k _) (by
         intro g
         refine LinearMap.ext fun x => ?_
@@ -106,6 +107,7 @@ noncomputable def infTransBridgeCoeff :
         (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)
         (restrictionONS_mono H hVU)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] [CompactSpace ↥H] in
 theorem infTransBridgeT_mk
     (hh : ↥H) :
     haveI : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'
@@ -114,16 +116,16 @@ theorem infTransBridgeT_mk
         (restrictionONS H U : Subgroup H)).Normal := layerBridge_quotOfQuot_normal
     infTransBridgeT H hVU (QuotientGroup.mk hh)
       = QuotientGroup.mk (QuotientGroup.mk hh) := by
-  haveI : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'
-  haveI : (restrictionONS H U : Subgroup H).Normal := (restrictionONS H U).isNormal'
-  haveI : (quotOfQuot (restrictionONS H V : Subgroup H)
+  have : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'
+  have : (restrictionONS H U : Subgroup H).Normal := (restrictionONS H U).isNormal'
+  have : (quotOfQuot (restrictionONS H V : Subgroup H)
       (restrictionONS H U : Subgroup H)).Normal := layerBridge_quotOfQuot_normal
   rw [infTransBridgeT, MulEquiv.trans_apply]
-  have hs : (Foundations.infTransEquiv (restrictionONS H V : Subgroup H)
+  have hs : (QuotientGroup.quotientQuotientEquivQuotient (restrictionONS H V : Subgroup H)
         (restrictionONS H U : Subgroup H) (restrictionONS_mono H hVU)).symm
         (QuotientGroup.mk hh)
       = QuotientGroup.mk (QuotientGroup.mk hh) := by
-    rw [MulEquiv.symm_apply_eq, Foundations.infTransEquiv]
+    rw [MulEquiv.symm_apply_eq, QuotientGroup.quotientQuotientEquivQuotient]
     exact (QuotientGroup.quotientQuotientEquivQuotientAux_mk_mk
       (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)
       (restrictionONS_mono H hVU) hh).symm
@@ -139,6 +141,8 @@ variable {k G : Type u} [CommRing k]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep k G) (H : Subgroup G) [CompactSpace H]
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **infTrans factor of the Hₙ transition bridge square.**
 
 Instantiates `deflationHomology_compatiblePair_naturality_transport_inv` for the
@@ -161,42 +165,41 @@ theorem deflationHomology_transition_bridge_infTrans_factor
     haveI : Fintype ↥(quotOfQuot (restrictionONS H V : Subgroup H)
         (restrictionONS H U : Subgroup H)) := Fintype.ofFinite _
     deflationHomology
-            (fixedRep (Rep.res H.subtype A) (restrictionONS H V : Subgroup H))
+            (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V : Subgroup H))
             (quotOfQuot (restrictionONS H V : Subgroup H)
               (restrictionONS H U : Subgroup H)) n
         ≫ (groupHomologyIsoOfCompatiblePair
-            (Foundations.infTransEquiv (restrictionONS H V : Subgroup H)
+            (QuotientGroup.quotientQuotientEquivQuotient (restrictionONS H V : Subgroup H)
                 (restrictionONS H U : Subgroup H) (restrictionONS_mono H hVU)).symm
             (Foundations.infTransCoeffIso (Rep.res H.subtype A)
                 (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)
                 (restrictionONS_mono H hVU)) n).inv
       = (groupHomologyIsoOfCompatiblePair
             (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H)))
-            (Iso.refl (Rep.res (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
-              (fixedRep (Rep.res H.subtype A) (restrictionONS H V : Subgroup H)))) n).inv
+            (Iso.refl
+              (Rep.res (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
+                (Rep.quotientToInvariants (Rep.res H.subtype A)
+                  (restrictionONS H V : Subgroup H)))) n).inv
         ≫ deflationHomology
             (Rep.res (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
-              (fixedRep (Rep.res H.subtype A) (restrictionONS H V : Subgroup H)))
+              (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V : Subgroup H)))
             ((quotOfQuot (restrictionONS H V : Subgroup H)
               (restrictionONS H U : Subgroup H)).comap
               (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom) n
         ≫ (groupHomologyIsoOfCompatiblePair (infTransBridgeT H hVU)
             (infTransBridgeCoeff A H hVU) n).inv := by
-  haveI : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'
-  haveI : (restrictionONS H U : Subgroup H).Normal := (restrictionONS H U).isNormal'
-  haveI : (quotOfQuot (restrictionONS H V : Subgroup H)
+  have : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'
+  have : (restrictionONS H U : Subgroup H).Normal := (restrictionONS H U).isNormal'
+  have : (quotOfQuot (restrictionONS H V : Subgroup H)
       (restrictionONS H U : Subgroup H)).Normal := layerBridge_quotOfQuot_normal
-  haveI : Fintype (↥H ⧸ (restrictionONS H V : Subgroup H)) := Fintype.ofFinite _
-  haveI : Fintype ↥(quotOfQuot (restrictionONS H V : Subgroup H)
-      (restrictionONS H U : Subgroup H)) := Fintype.ofFinite _
   exact (deflationHomology_compatiblePair_naturality_transport_inv
     (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H)))
     (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H))
     (Iso.refl (Rep.res (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
-      (fixedRep (Rep.res H.subtype A) (restrictionONS H V : Subgroup H))))
+      (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V : Subgroup H))))
     (infTransBridgeT H hVU)
     (infTransBridgeCoeff A H hVU)
-    (Foundations.infTransEquiv (restrictionONS H V : Subgroup H)
+    (QuotientGroup.quotientQuotientEquivQuotient (restrictionONS H V : Subgroup H)
         (restrictionONS H U : Subgroup H) (restrictionONS_mono H hVU)).symm
     (Foundations.infTransCoeffIso (Rep.res H.subtype A)
         (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)
@@ -206,11 +209,11 @@ theorem deflationHomology_transition_bridge_infTrans_factor
       induction q using QuotientGroup.induction_on with
       | H hh =>
         rw [infTransBridgeT_mk, quotRelabelEquiv_mk]
-        have hs : (Foundations.infTransEquiv (restrictionONS H V : Subgroup H)
+        have hs : (QuotientGroup.quotientQuotientEquivQuotient (restrictionONS H V : Subgroup H)
               (restrictionONS H U : Subgroup H) (restrictionONS_mono H hVU)).symm
               (QuotientGroup.mk hh)
             = QuotientGroup.mk (QuotientGroup.mk hh) := by
-          rw [MulEquiv.symm_apply_eq, Foundations.infTransEquiv]
+          rw [MulEquiv.symm_apply_eq, QuotientGroup.quotientQuotientEquivQuotient]
           exact (QuotientGroup.quotientQuotientEquivQuotientAux_mk_mk
       (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)
       (restrictionONS_mono H hVU) hh).symm

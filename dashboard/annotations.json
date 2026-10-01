@@ -35,6 +35,23 @@
   ],
   "note": "The CFT part of the seam (unfolding `continuousMulEquivLayerPontryaginDualLimit`) is removed by the rfl API lemma `continuousMulEquivLayerPontryaginDualLimit_apply` (verdict api-lemma, dashboard/definitions/). What remains is Mathlib's: the `← ProfiniteGrp.comp_apply` steps must identify the carrier of `ProfiniteGrp.limit F` with the cone point of `ProfiniteGrp.limitCone F` (`ProfiniteGrp.limitConePtAux` / `Profinite.limitCone` / `TopCat.limitCone`), which only holds at default transparency; without the flag the rewrite fails with `Did not find an occurrence of the pattern (ProfiniteGrp.Hom.hom (limit.π ?F U)) ((ProfiniteGrp.Hom.hom ?f) ?a)`. Upstream fix: as for limitπ_continuousMulEquivAbelianizedLimit."
  },
+ "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayer::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_factor": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.fixedRepCompatIso",
+   "CFT.ProfiniteCohomology.fixedRepCompatLinearEquiv",
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "The coefficient-compatibility argument `hψ` of `deflationHomology_compatiblePair_naturality_transport_inv` is an equation of linear maps whose right-hand composite is type-correct only at default transparency (`Rep.res (t.trans (quotRelabelEquiv e U₂))` vs `(resFunctor t).obj (Rep.res _ _)`), so the carrier API (`fixedRepCompatIso_hom_apply_coe` / `_inv_apply_coe`, verdicts api-lemma) cannot be rewritten into it; it is closed by `rfl` after unfolding the local coefficient iso by its equation lemma, which makes the coefficient isos unfold. `corLayerBridgeCoeff` left the load-bearing set via `rw [corLayerBridgeCoeff]`; the rest is intrinsic to the consumer lemma's statement (verdict difficult on tateLayerRelabelIso, dashboard/definitions/). Removing it needs `hψ` restated pointwise in the landed DeflationHomologyRelabel."
+ },
+ "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeInfTrans::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_infTrans_factor": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.fixedRepCompatIso",
+   "CFT.ProfiniteCohomology.fixedRepCompatLinearEquiv"
+  ],
+  "note": "The coefficient-compatibility argument `hψ` of `deflationHomology_compatiblePair_naturality_transport_inv` is an equation of linear maps whose right-hand composite is type-correct only at default transparency (`Rep.res (t.trans (quotRelabelEquiv e U₂))` vs `(resFunctor t).obj (Rep.res _ _)`), so the carrier API (`fixedRepCompatIso_hom_apply_coe` / `_inv_apply_coe`, verdicts api-lemma) cannot be rewritten into it; it is closed by `rfl` after unfolding the local coefficient iso by its equation lemma, which makes the coefficient isos unfold. Same mechanism as the corLayer factor (see the tateLayerRelabelIso verdict for the attempt and the error); `infTransBridgeCoeff` is unfolded by its equation lemma and is not in the load-bearing set."
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [

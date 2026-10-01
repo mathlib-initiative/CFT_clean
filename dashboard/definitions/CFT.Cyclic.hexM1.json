@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.hexM1",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Cyclic/Periodicity.lean), rebuild, re-run seamcheck.",
+   "outcome": "seams removed in hexagon_exact_H0_A, hexagon_exact_H0_B",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity before/after tagging (.lake/seams.json): hidden `ours` 18 -> 4 -> 0 captured; `lake build CFT.Cyclic.Periodicity` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `(tateCohomologyFunctor 0).map S.f` (behind an unused-binder `have _ := hS`): a functor image.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

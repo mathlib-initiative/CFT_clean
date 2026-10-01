@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.tateOne",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `tateOne_eq_tateFundamentalClass` (private, CFT/Cyclic/Periodicity.lean); `cupWithChi_deltaSqClass`'s `hchi` now does `rw [oneHom, ← tateOne_eq_tateFundamentalClass]; exact ofHom_toSpanSingleton_comp …` instead of a term needing `oneHom`/`tateFundamentalClass`/`tateOne` to unfold",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity: cupWithChi_deltaSqClass needs_ours [tateFundamentalClass, oneHom, tateOne] -> none of them"
+  }
+ ],
+ "reason": "`tateH0ToTateZero (trivial).hom (H0Iso.inv ⟨1, _⟩)`: a named element, same body as `CFT.Cup.tateFundamentalClass` on `𝟙_`.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

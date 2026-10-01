@@ -1111,5 +1111,12 @@
   "sites": 3,
   "replacement": "groupCohomology.π_cocyclesMk_d",
   "techdebt": "Not a deletion: a move. Commit 7c8a0b8fa (golf of les_δ_δ_anticomm, TechDebt.md Part I §8 seam work) moved port-source's `CFT.Foundations.π_coboundary_eq_zero` from CFT/Foundations/LongExactSequence.lean to CFT/ForMathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean as `groupCohomology.π_cocyclesMk_d`, with identical hypotheses, conclusion and proof; the commit's own diff replaces `exact π_coboundary_eq_zero p hdd` by `exact π_cocyclesMk_d p hd0`. Same statement, renamed. Only port-source consumer outside Foundations: CFT/Cup/Cohomology.lean (`cupH_delta_both`, proof term only). Added by task port-cup-l20-1."
+ },
+ {
+  "removed": "tateCohomologyFunctor (k := ℤ)",
+  "files": 1,
+  "sites": 1,
+  "replacement": "tateCohomologyFunctor (R := ℤ)",
+  "techdebt": "TechDebt.md Part III §C4 alias table: `tateCohomologyFunctor` shadowed Mathlib's identical name (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140), and the deleted CFT alias named its ring binder `k` where Mathlib's is `R`; a named-argument site therefore needs the binder renamed, nothing else (same constant, same arguments). Whole-application key because the map substitutes on spelling. Site: instance `tateCohomologyFunctor_preservesZero` in CFT/Cyclic/Periodicity.lean (task port-cyclic-l20-1)."
  }
 ]

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.dCorestrict",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "the only seam came from `by aesop_cat` in `cupWithChi_deltaSqClass` (hypotheses of `IsTateCup.delta_left`), which unfolded it; replaced by `by simp` (Mathlib `ShortComplex.map_f`/`tensorRight_map` simp lemmas), no unfolding",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity: cupWithChi_deltaSqClass needs_ours [muHom, dCorestrict, tateCup] -> [tateCup] (that remainder is NOT-CAPTURED, see the task notes)"
+  }
+ ],
+ "reason": "`kernel.lift eps (dHom σ) _`; its interface is `dCorestrict_comp_ι`.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

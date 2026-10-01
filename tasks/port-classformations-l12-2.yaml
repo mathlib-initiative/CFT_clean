@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l12-2
 title: "Port 6 ClassFormations module(s), import level 12, slab 7: LayerNormTransitionHomologyFunctoriality, LayerUniversalNormsIntermediateSurj, LevelCompactMap, NegOneFibreSystem, NegOneNormPreimageASubDescentSeam, "
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l04-1, port-classformations-l05-1, port-classformations-l06-1, port-classformations-l07-1, port-classformations-l07-2, port-classformations-l08-1, port-classformations-l11-1, port-classformations-l11-2, port-classformations-l11-3, port-profinitecohomology-l02-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,33 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 12).
+  2026-10-01 (port-classformations-l12-2, session 1): all 6 modules ported, full build green, GATE PASS
+  (hidden ours 0, declared ours 0, 0 warnings, statements preserved).
+  - Retired names: `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants` (map rows);
+    `groupHomology_map_hom_congr ?_ _ _ ?_ n` -> `groupHomology.map_congr ?_ ?_ n`;
+    `CFT.ProfiniteCohomology.homology` -> `groupHomology` (map row). No map entries added.
+  - Removed: the source's `set_option backward.isDefEq.respectTransparency false in` on
+    `layerNormTransitionHomology_self` (not load-bearing) and the section-level
+    `attribute [local instance 100000] Rep.hV2` in LayerUniversalNormsIntermediateSurj (not needed now
+    that `Rep.hV2` is Mathlib's priority-1100 instance).
+  - Unused-section-variable warnings appeared once `fixedRep` was gone (the abbrev carried the topology
+    instances): `[TotallyDisconnectedSpace G]` dropped from LayerNormTransitionHomologyFunctoriality's
+    variable line (no theorem used it); `omit [IsTopologicalGroup G] [CompactSpace G] in` on five
+    LevelCompactMap theorems.
+  - Seams: new API lemmas `mem_interLayerFibreSet`, `mem_negOneFibreSet`, `isContinuousFixedMap_iff`
+    (all Iff.rfl); tags `@[implicit_reducible]` on `interLayerFibreObj` (TopCat.of wrapper) and
+    `interLayerFibreFunctor` (functor literal, precedent `finiteLayerPontryaginDualFunctor`); cited the
+    existing api-lemma verdicts of `AddInvLim`/`tateNegOneLimit` (`negOneTargetComp_coherent`) and
+    `flexFU` (`flexFU_coe` in `augSub_isClosed`). Verdict files under dashboard/definitions/.
+  - Long proofs: only `preimFibreSet_nonempty_of_descent` (~45 lines) — three-questions comment added.
+  Lessons:
+  - Next time, after repointing `fixedRep` to `Rep.quotientToInvariants`, expect new
+    `unusedSectionVars` warnings: the retired abbrev was what consumed the topology instances; drop
+    the binder from the `variable` line when no declaration of the module needs it, else `omit … in`.
+  - Next time, to read an `AddSubgroup`-membership off a subtype element `z : ↥(S)` where `S` is a
+    plain def, `obtain ⟨v, hv⟩ := z` first: `rw [S] at z.2`-style rewrites fail ("motive is not type
+    correct") because `S` also occurs in `z`'s own type.
+  - Next time, applying a `mem_*` Iff.rfl lemma to `(s j).2` for a section of `F ⋙ forget TopCat`
+    can time out in unification; pass the lemma's implicit arguments explicitly
+    (`(mem_interLayerFibreSet (hVU := hVU) (x := x) (V := top)).mp (s top).2`).
+

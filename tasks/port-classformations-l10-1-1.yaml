@@ -75,7 +75,8 @@ description: |
 notes: |
   Filed 2026-10-01 by port-classformations-l10-1 (session 1).
 
-  2026-10-01 (worker, session 1): landed, green, warning-free, statements preserved; gate run in the notes below.
+  2026-10-01 (worker, session 1): landed, green, warning-free, statements preserved; `bash scripts/port-gate.sh` → GATE PASS
+    (157 theorems in 3 modules, hidden ours 0, declared ours 0; 0 warnings; sigdiff OK).
     - From the draft (retired-name repoints as listed in the description). Draft + its seams JSON deleted.
     - Tagged `@[implicit_reducible]` (all `attribute [implicit_reducible] X` right after the def, signature text
       untouched; verdict files under dashboard/definitions/): in this module `FlexibleFamily.{transition, inclusion,

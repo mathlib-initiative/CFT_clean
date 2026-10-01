@@ -11,7 +11,9 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-01** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 4 closed
+Last updated: **2026-10-01** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: the sorry campaign
+(§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
+§F33, slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
 (§P3; its lessons sharpened into Part II §8, §10, §20, §21), slab 2 closed
 (§P2 final numbers; fix-4/-5 lessons in Part II §8, §20), slab 2 re-measured
@@ -277,6 +279,15 @@ This file supersedes `BUMP_SET_OPTIONS.md` (migrated 2026-08-17).
     - *A definition's body is Edison's call, case by case.* Proofs change freely under
       principle 13's standard. A `def`'s value changes only with his approval, and then only its
       value hash may move (§C21's `extδ`).
+
+- **A `sorry` is a task, never a hole** (Edison, 2026-09-30; ff-core's convention). A proof that cannot
+  be finished is written `sorry -- proof: <task-id>`, with the fill task filed as a NEW file in the same
+  contribution (open, `depends_on: []`, naming the module, a description a fresh worker can act on).
+  `scripts/sorry_check.py --check` enforces it against the merge base and every slab finalize blocks
+  until `--tracked-json` prints `[]`. Licensed `cited` sorries are frozen: the only edit is
+  `--discharge MODULE TAG` once the proof lands. `admit`/`stop`/`sorryAx`/`!sorry`, `axiom` anywhere
+  on a line, a symlink under `CFT/` and a `{` inside a string literal fail the census (§20, §D). Since
+  2026-10-01 the tree has no sorry at all (§C24).
 
 ## 2. The campaign loop
 
@@ -2162,6 +2173,18 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
   once per batch of tags, under `nohup`, and poll. Module load dominates small modules (3 of
   them: 190–240 s), so batch; slab 3's 49 modules / 12.5 kloc took 7 min at `--jobs 12`, slab 4's
   76 / 26.2 kloc 16.5 min, the tail three reshaped modules (`FiniteLayerResSquare` ≈15 min alone).
+- **Two shapes that keep auxiliary constructions seam-free** (§C24). State helper lemmas over an
+  abstract operator given by an existential (`∃ B₀ : _ →L[ℝ] _, ∀ v x, B₀ v x = …`) and pass the
+  characterising equation as a hypothesis instead of introducing a `def` (`CompactBoundedExponent`:
+  seamcheck then sees only Mathlib constants); make a Zorn invariant a `structure … : Prop`, not a
+  `def … : Prop := A ∧ B ∧ …`, so its `.isClosed`/`.surj` projections unfold nothing of ours
+  (`ProfiniteSurjectionSection`).
+- **A text-level gate cannot follow Lean inside string interpolation.** Three adversarial review
+  rounds of `scripts/sorry_check.py` found 25 bypasses, the last five all inside `s!"{…}"` braces
+  (nested literals, guillemets, comments, raw strings; `s! "…"` with a space lexes as a plain string).
+  Next time a gate is a lexer, ban the construct it cannot follow instead of extending the lexer:
+  CFT's 21 code-position string literals are brace-free `notation` names, so any `{` inside a string
+  literal is a census failure.
 
 ## 21. Porting against an upstreamed API
 
@@ -2245,6 +2268,36 @@ textual substitution**, then compares signatures.
   compares text), a blanket section-local `fintypeOfFinite` (the ban renamed).
 - **Level on expanded aggregators.** The generator took `import CFT.<Part>` as present, so
   `NakayamaMap` (closure: 227 absent modules, real level 46) was scheduled at level 1.
+
+## 22. Filling a licensed sorry
+
+What the four fills of 2026-09-30/10-01 (§C24) taught; each was a one-session proof.
+
+- **Re-survey Mathlib before accepting a "MAJOR GAP".** `PontryaginSeparation` carried that memo
+  for six weeks; Mathlib had meanwhile gained the spectral theorem for compact self-adjoint
+  operators (`ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot`) and the abelian
+  Peter–Weyl argument became routine. A fill's step 1 is a name-level grep of the pinned Mathlib.
+- **Check the task's proof sketch before formalising it.** The sketch in
+  `sorry-profinite-surjection-section` ("a minimal closed subgroup surjecting onto `H` is mapped
+  injectively") is false (`ℤ_p → ℤ/p`); Serre's argument is Zorn on pairs (`S ≤ ker f`, a closed
+  `S`-saturated transversal `T`), refined by `S ⊓ U` for open `U`.
+- **Compact abelian groups: compact operators, not Fubini.** For Peter–Weyl-type statements
+  (characters separating a closed subgroup; bounded exponent ⇒ trivial identity component) build a
+  correlation operator `B` into `M →ᵇ ℝ`: `B† ∘ B` is self-adjoint and compact
+  (`BoundedContinuousFunction.arzela_ascoli`), eigenvectors with nonzero eigenvalue are nearly fixed
+  by small translations (`Continuous.compMeasurePreservingLp` gives strong continuity), and no
+  product-σ-algebra argument is needed — the groups are not second countable. Prove `L²` facts
+  through inner products, never pointwise kernels.
+- **Profinite sections: a closed transversal, not covering theory.** Finite kernel: an open subgroup
+  `U` with `U ∩ ker = 1`, coset representatives of `U ⊔ ker`, the closed set `T = {e | (r e)⁻¹ e ∈ U}`,
+  then `Continuous.homeoOfEquivCompactToT2` (simps lemma `Continuous.toEquiv_homeoOfEquivCompactToT2`)
+  makes `T → G` a homeomorphism. General surjection: encode "section of `M/S → N`" as a closed
+  `S`-saturated set meeting each fibre in one coset, never as a quotient space; closedness of `S` is
+  then never needed.
+- **Trap: `scripts/port_gate_check.py` `sig_items` reads any line that *starts* with
+  `lemma`/`def`/`theorem` as a declaration, docstrings included.** Two fills rewrapped a module
+  docstring whose line began `lemma. -/` and rule 5 reported a phantom "signature removed". Keep
+  such lines verbatim until `tasks/port-gate-sigitems-docstring.yaml` lands.
 
 # Part III — Log
 
@@ -4002,6 +4055,22 @@ sits in a dependent position.
 
   The PR candidate is an open item in `roadmap.json` (named, without these counts).
 
+### C24. Filling the four licensed sorries (2026-09-30 → 10-01)
+
+- **Scope.** The four `cited`/`MAJOR` sorries `main` carried since the bump: the profinite normalized
+  section (`ExtensionClassification`), continuous sections of profinite surjections
+  (`ProfiniteSurjectionSection`), characters separating closed subgroups of compact abelian groups
+  (`PontryaginSeparation`, MAJOR GAP) and bounded exponent ⇒ trivial identity component
+  (`CompactBoundedExponent`). Four tend tasks (`tasks/sorry-*.yaml`), two-session budget, a memo as
+  the fallback outcome, dispatched the minute the sorry rule (§D) landed on `port/cft`.
+- **Result.** All four proved in ONE session each, statements byte-identical, discharged with
+  `sorry_check.py --discharge`: +87, +168, +468, +488 lines. `scripts/sorry_check.py --list` on
+  `port/cft`: 0 sorries, 0 axioms (the baseline keeps two entries reserved for unported modules).
+  Cost $16 for the eight worker/reviewer sessions (`worktrees.*_session_usage_json`). Two
+  discharges then conflicted on adjacent deletions in `scripts/sorry-baseline.json` (→ §D).
+- **Where the lessons went.** Part II §22 (routes, traps), §20 (seam-free auxiliaries); Part IV
+  M45–M48 (the four results are Mathlib material). Sources: the `Lessons:` blocks of `tasks/sorry-*.yaml`.
+
 ## D. Infrastructure
 
 - **`CFT/ForMathlib/` — staging for Mathlib-bound declarations** (2026-08-30). A module there
@@ -4014,6 +4083,14 @@ sits in a dependent position.
   home for local helpers (those stay next to their consumers, Part I §7 notwithstanding). Search
   Mathlib's open PRs before writing a candidate (Part I §1 principle 14): if one exists, stage its
   text under its names, as §C12 did with #41545.
+- **The sorry gate** (`scripts/sorry_check.py`, 2026-09-30; Part I §1, `PORT_STANDARD.md` rule 5):
+  `--check` (run by `scripts/port-gate.sh`), `--discharge MODULE TAG`, `--tracked-json`, `--list`. The
+  census follows Lean's lexer (nested comments, strings, char literals, guillemets, raw strings) and
+  refuses what a lexer cannot follow (braces in string literals, symlinks under `CFT/`); hardened by
+  three adversarial review rounds (25 defects). The baseline is frozen against the merge base, and
+  `scripts/sorry-baseline.json` merges through the `jsonunion` driver (`.gitattributes`): a shrink-only
+  JSON file needs that driver from day one — the first two concurrent discharges conflicted without it.
+  A worktree has the rule iff `python3 scripts/sorry_check.py --help | grep -c discharge` prints > 0.
 - **The tracker** (`dashboard/`): `generate.py` re-scans the tree, computes dependency levels and
   blast radius from the import graph, diffs origin against the pre-bump baseline, and emits both
   the interactive `index.html` and the GitHub-rendered `SUMMARY.md`, every item annotated.
@@ -4026,8 +4103,8 @@ sits in a dependent position.
   rely on it.
 - **CI** (`.github/workflows/ci.yml`).
   - No docgen job: it is slow, by Edison's choice.
-  - `--wfail` stays off, because the target is exactly the two deliberate `sorry` warnings.
-    Enabling it needs those proofs discharged or the warning exempted.
+  - `--wfail` stayed off while the tree carried deliberate `sorry` warnings; since 2026-10-01 it
+    carries none (§C24), so it can be switched on — Edison's call.
   - An `if: always()` step compares `lean-toolchain` with
     `.lake/packages/mathlib/lean-toolchain`. Bumping one without the other shows up as an opaque
     olean load failure.
@@ -4556,6 +4633,15 @@ by `port-profinitecohomology-l02-4` (revision 3), which tagged both. **Why:** `d
 promise made to another task, and nothing checks it when that task closes. **Rule** (Part I
 §6A.10): a task re-verdicts every definition file naming it before it closes, and the slab
 finalize lists every `deferred` verdict with its owner's status.
+
+### F33. A graft on the PR head came back as a merge conflict (2026-10-01)
+
+PR #21's `TechDebt.md` was grafted onto its head after the cut, so `main` acquired an edit that
+`port/cft` never had; `TechDebt.md` moved on, and the slab-2 head conflicted with `main`. Caught by
+`git merge-tree --write-tree main <head>`; fixed by merging `main` into the head in a scratch clone,
+resolving to the branch version (main's blob was `port/cft`'s at `12a92adf9`) and pushing from that
+clone (a `--shared` clone keeps its new commits in its own object store). Rules: never put on a PR
+head what `port/cft` does not carry; run the trial merge before every push of a slab head.
 
 ## P. The cft → CFT_clean port (2026-09-29 →)
 
@@ -5767,6 +5853,43 @@ retires here.
 - **Tested.** Untested upstream; CFT has only kernel measurements (§C21).
 - **Test for the PR.** Over `ModuleCat ℤ`, `S = 0 → ℤ →(·2) ℤ → ZMod 2 → 0` and `X = ZMod 2` with
   its two-term free resolution; compare both sides at `n = 0` on an element to fix the sign.
+
+## Proved here, wanted upstream (the sorry campaign, 2026-10-01)
+
+Four general results the fills of §C24 proved from Mathlib ingredients; none exists at Mathlib `8de4fb72`.
+
+### M45. Continuous sections of surjective morphisms of profinite groups (M, to do)
+
+- **Change.** `exists_continuous_section_of_surjective_profinite`: a continuous surjective homomorphism
+  of profinite groups has a continuous section (Serre, *Cohomologie galoisienne* I.1.2). Proof: Zorn on
+  closed saturated transversals (`zorn_ge_nonempty₀`,
+  `IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed`).
+- **Where.** A new `Mathlib/Topology/Algebra/Group/Profinite.lean`. **Retires here.** The proof body of
+  `CFT/ClassFormations/ProfiniteSurjectionSection.lean` (168 lines).
+
+### M46. Normalized continuous sections for finite-kernel surjections of profinite groups (S, to do)
+
+- **Change.** `nonempty_continuousNormalizedSection_of_finite_kernel`: a continuous surjection of
+  profinite groups with finite kernel has a continuous section `s` with `s 1 = 1`, from a closed
+  transversal and `Continuous.homeoOfEquivCompactToT2` (Part II §22). **Where.** With M45.
+- **Retires here.** The section proof in `CFT/Foundations/ExtensionClassification.lean` (87 lines).
+
+### M47. Characters separate closed subgroups of compact abelian groups (L, to do)
+
+- **Change.** `exists_character_separating_closed_subgroup`: for a compact Hausdorff abelian group `H`,
+  a closed `K : AddSubgroup H` and `x ∉ K`, a `χ : ContinuousMonoidHom (Multiplicative H) Circle`
+  trivial on `K` with `χ x ≠ 1` — abelian Peter–Weyl from the compact self-adjoint spectral theorem,
+  Arzelà–Ascoli and strong continuity of translation on `L²(Haar)`; the abstract step (a compact
+  self-adjoint operator commuting with a strongly continuous unitary representation yields a character)
+  is a lemma of its own. **Where.** A new `Mathlib/Analysis/Fourier/CharacterSeparation.lean`.
+  **Retires here.** `CFT/ClassFormations/PontryaginSeparation.lean` (468 lines).
+
+### M48. A compact abelian group of bounded exponent has trivial identity component (M, to do)
+
+- **Change.** `connectedComponent_zero_eq_of_compact_boundedExponent` (equivalently: a connected compact
+  abelian group is divisible), by the correlation-operator argument of Part II §22 — no Pontryagin
+  duality. **Where.** With M47. **Retires here.** `CFT/ProfiniteCohomology/CompactBoundedExponent.lean`
+  (488 lines).
 
 ## Lower priority and parked
 

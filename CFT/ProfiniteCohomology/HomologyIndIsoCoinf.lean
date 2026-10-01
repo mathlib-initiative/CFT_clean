@@ -71,6 +71,9 @@ instance : (U.subgroupOf K).Normal := Subgroup.normal_subgroupOf
 `groupHomologyIsoOfCompatiblePair (corLayerEquiv K U) …` on the `K`-side path,
 as `corLayerCoinvCoeff A U K = Rep.res (corLayerEquiv K U).symm.toMonoidHom X`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (corLayerEquiv relabel cancellation)
+-- `@[implicit_reducible]`: transparent wrapper, `Rep.mkIso` of `LinearEquiv.refl`
+-- (an identity iso relabel).
+@[implicit_reducible]
 noncomputable def resSymmResSelfIso {H₁ H₂ : Type u} [Group H₁] [Group H₂]
     (e : H₁ ≃* H₂) (X : Rep k H₁) :
     Rep.res e.toMonoidHom (Rep.res e.symm.toMonoidHom X) ≅ X :=
@@ -87,6 +90,9 @@ noncomputable def resSymmResSelfIso {H₁ H₂ : Type u} [Group H₁] [Group H�
 (U.subgroupOf K)`.  Its type mentions `corLayerCoinvCoeff` syntactically so the
 compatible pair infers `B = corLayerCoinvCoeff` without unfolding. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (corLayerEquiv coefficient relabel)
+-- `@[implicit_reducible]`: transparent wrapper, `resSymmResSelfIso` at `corLayerEquiv K U`
+-- (an iso relabel).
+@[implicit_reducible]
 noncomputable def corLayerCoinvCompatIso :
     Rep.res (corLayerEquiv K U).toMonoidHom (corLayerCoinvCoeff A U K)
       ≅ quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K) :=
@@ -102,6 +108,9 @@ set_option autoImplicit false in
 relabel along `corLayerEquiv K U`.  Its post-composition with the subgroup
 inclusion is the finite-layer map `restrictionQuotientMap K U ∘ mk' (U.subgroupOf K)`
 (cf. `subtype_comp_corLayerEquiv`). -/
+-- `@[implicit_reducible]`: transparent wrapper, the composite
+-- `(corLayerEquiv K U).toMonoidHom.comp (mk' _)`.
+@[implicit_reducible]
 noncomputable def coinflationRelabelMap : K →* corLayerSubgroup K U :=
   (corLayerEquiv K U).toMonoidHom.comp (QuotientGroup.mk' (U.subgroupOf K))
 
@@ -111,12 +120,16 @@ of the `K`-side coinflation) and `corLayerCoinvCompatIso.inv` (the coefficient o
 `corLayerEquiv` relabel): `Rep.res K.subtype A ⟶ Rep.res (coinflationRelabelMap U K)
 (corLayerCoinvCoeff A U K)`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (K-side coinflation+relabel coefficient)
+-- `@[implicit_reducible]`: transparent wrapper, the composite
+-- `toCoinvariantsMkQ ≫ (resFunctor _).map _.inv`.
+@[implicit_reducible]
 noncomputable def coinflationRelabelCoeff :
     Rep.res K.subtype A ⟶ Rep.res (coinflationRelabelMap U K) (corLayerCoinvCoeff A U K) :=
   Rep.toCoinvariantsMkQ (Rep.res K.subtype A) (U.subgroupOf K)
     ≫ (Rep.resFunctor (QuotientGroup.mk' (U.subgroupOf K))).map
         (corLayerCoinvCompatIso A U K).inv
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
 /-- The compatibility datum for the K-side coinflation coefficient morphism:
 the composite `coinflationRelabelMap U K` post-composed with the subgroup inclusion
 equals `(QuotientGroup.mk' U).comp K.subtype`. This is the compatibility hypothesis
@@ -129,6 +142,7 @@ theorem coinflationRelabelMap_subtype_compat :
   rw [coinflationRelabelMap, ← MonoidHom.comp_assoc, subtype_comp_corLayerEquiv,
     ← mk'_comp_subtype_eq]
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
 /-- The coefficient morphism `coinflationRelabelCoeff` is, on underlying elements, exactly
 the `U∩K`-coinvariant projection `Coinvariants.mk`.  Its second constituent
 `corLayerCoinvCompatIso.inv` is built from `LinearEquiv.refl` (see `resSymmResSelfIso`),
@@ -137,13 +151,12 @@ hence acts as the identity on underlying vectors; the first constituent
 -- blueprint.tex profinite-cohom:functor-limit (c) (K-side coinflation coeff on generators)
 theorem coinflationRelabelCoeff_hom_apply (a : Rep.res K.subtype A) :
     (coinflationRelabelCoeff A U K).hom a
-      = Representation.Coinvariants.mk ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) a := by
-  simp only [coinflationRelabelCoeff, Rep.hom_comp,
-    Representation.IntertwiningMap.comp_apply, corLayerCoinvCompatIso, resSymmResSelfIso,
-    Rep.mkIso_inv_hom_apply]
+      = Representation.Coinvariants.mk
+          ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) a :=
   rfl
 
 set_option maxRecDepth 8000 in -- deep defeq unfolding of the composite coinvariants map
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
 /-- **The `K`-side coinflation coefficient-morphism identity.**  The coinvariant
 projection of the induced representation `Rep.ind K.subtype (Rep.res K.subtype A)` over `U`,
 transported through the cross-quotient base-change iso
@@ -168,7 +181,7 @@ theorem toCoinvariantsMkQ_quotientToCoinvariantsIndCorLayerIso_eq_indChangeOfGro
   apply Rep.hom_ext
   refine Representation.IntertwiningMap.ext ?_
   refine Representation.IndV.hom_ext _ _ fun g => LinearMap.ext fun a => ?_
-  show (quotientToCoinvariantsIndCorLayerIso A U K).hom.hom
+  change (quotientToCoinvariantsIndCorLayerIso A U K).hom.hom
         (Representation.Coinvariants.mk
           ((Rep.ind K.subtype (Rep.res K.subtype A)).ρ.comp U.subtype)
           (Representation.IndV.mk K.subtype (Rep.res K.subtype A).ρ g a))
@@ -178,6 +191,7 @@ theorem toCoinvariantsMkQ_quotientToCoinvariantsIndCorLayerIso_eq_indChangeOfGro
   rw [quotientToCoinvariantsIndCorLayerIso_hom_mk, indBaseChangeUnderlying_indVmk,
     coinflationRelabelCoeff_hom_apply]
 
+omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
 /-- **Collapse of the `K`-side coinflation-then-relabel into a single
 `groupHomology.map`.**  The composite of `coinflationHomology` over
 `U.subgroupOf K` with the `corLayerEquiv K U` compatible-pair relabel is the
@@ -490,6 +504,14 @@ cross-group chain-naturality square `indChangeOfGroup_chainNaturality` and colla
 `homologyMap` of both sides). -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (Φ_K = D at chain level)
 -- blueprint.tex foundations:shapiro (Prop 1.13) (cross-group res normal-form map D)
+-- Long proof (51 lines, half of them comments), the three questions.  (1) Necessary?  The
+-- tactic part is ~25 lines: unfold, cancel the Shapiro comparison, then a generator descent
+-- (`hom_ext` → `inhomogeneousChains.ext` → `IndV.hom_ext` → `LinearMap.ext`); the comments
+-- record why the whole-equation route (`exact nat`) times out.  (2) Lemma or construction?
+-- The generator identity is already extracted (`indChangeOfGroup_chainNaturality_gen`, in the
+-- Shapiro file); the remaining length is the `barComplex`/`(barResolution).complex` object
+-- seam, a Mathlib-side spelling difference, not a construction of ours.  (3) Not circular: it
+-- consumes only the chain-naturality generator lemma and the coefficient identity above.
 theorem coinflationRelabelNormalFormChainMap_eq_D :
     coinflationRelabelNormalFormChainMap A U K
       = D (QuotientGroup.mk' U) (coinflationRelabelMap U K)
@@ -548,8 +570,6 @@ theorem coinflationRelabelNormalFormChainMap_eq_D :
 
 -- blueprint.tex profinite-cohom:functor-limit (c) (Φ_K vs Φ_w on homology)
 -- blueprint.tex foundations:shapiro (Prop 1.13)
-set_option maxRecDepth 8000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Identification of the K-side induced-route witness `Φ_K` with the general-lemma
 witness `Φ_w` at the level of `homologyMap`.**
 
@@ -581,10 +601,6 @@ theorem coinflationRelabelNormalFormChainMap_homologyMap_eq :
 
 -- blueprint.tex profinite-cohom:functor-limit (c)
 -- (K-side coinflation+relabel `groupHomologyIso` mediation onto coinvariantsTensor normal forms)
--- The bar resolution's `(barResolution k G).complex` is only *semireducibly* defeq to
--- `barComplex k G`; relaxing the `rw`-motive transparency (as Mathlib does for
--- `inhomogeneousChainsIso`) lets the chains-iso/bridge composites elaborate under `rw`.
-set_option backward.isDefEq.respectTransparency false in
 /-- **`groupHomologyIso` mediation of the collapsed K-side change-of-group map onto
 the `coinvariantsTensor` normal forms.**
 
@@ -645,6 +661,7 @@ theorem coinflationRelabel_normalForm_mediation :
 -- ceiling (rather than pared to the measured 424k) per count_heartbeats' 2^k*200000
 -- guidance and to keep margin as the `simp`/Shapiro API evolves.
 set_option maxHeartbeats 800000 in
+-- Heartbeat budget: measured cost and reason in the comment block above.
 set_option maxRecDepth 8000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Cross-quotient compatibility of Shapiro's `groupHomology.indIso` with
@@ -660,6 +677,14 @@ with `C = Rep.res K.subtype A`:
 
 Getting the (co)domains and coefficient transports to typecheck is the
 deliverable; the mathematical proof is deferred. -/
+-- Long proof (49 lines, a third comments), the three questions.  (1) Necessary?  Yes: it
+-- assembles four independently proven squares (two normal-form mediations, the chain-level
+-- ambient-change square, the K-side collapse) and needs the two `groupHomologyIso`
+-- unfoldings `homInd`/`homK` and the chain-level cancellation `key` as glue.  (2) Lemma or
+-- construction?  The mathematical content already lives in the extracted lemmas above; `homInd`
+-- duplicates the `crux.h1` step of `coinflationIndBaseChange_normalForm_mediation` and could be
+-- shared, but it is 4 lines and stated on a different object.  (3) Not circular: every input
+-- is proved above without this theorem.
 theorem indIso_coinflation_corLayer_compat :
     coinflationHomology (Rep.ind K.subtype (Rep.res K.subtype A)) U n
         ≫ groupHomology.map (MonoidHom.id (G ⧸ U))
@@ -728,13 +753,15 @@ theorem indIso_coinflation_corLayer_compat :
 -- comfortably under 400000, so the standard 400000 bump (not the 800000 ceiling) suffices.
 -- Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
 set_option maxHeartbeats 400000 in
+-- Heartbeat budget: measured cost and reason in the comment block above.
 /-- **Sealed-carrier form of `indIso_coinflation_corLayer_compat`.**  Identical statement,
 but the coinflation coefficient and the base-change iso are named through the sealed core
 `corLayerIndCoeff A K` (via `coinflationHomology (corLayerIndCoeff A K) U n` and
 `quotientToCoinvariantsIndCorLayerIsoSealed`) instead of the raw `Rep.ind K.subtype …`.
 
 The sealed statement's `≫` seams match *syntactically* (both the coinflation codomain and
-the base-change iso domain read `groupHomology (quotientToCoinvariants (corLayerIndCoeff A K) U) n`),
+the base-change iso domain read
+`groupHomology (quotientToCoinvariants (corLayerIndCoeff A K) U) n`),
 so a consumer that marks `corLayerIndCoeff` `local irreducible` can `rw` past the
 coinflation slide without the `Rep.res(id)(Ind)` / `functor.obj(Ind)` whnf reconciliation
 that blows past 800000.  The proof discharges to the raw lemma by a single delta-unfold of
@@ -762,6 +789,7 @@ theorem indIso_coinflation_corLayer_compat_sealed :
 -- required; stable across budgets (statement-size cost, not a divergent loop).
 -- Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
 set_option maxHeartbeats 800000 in
+-- Heartbeat budget: measured cost and reason in the comment block above.
 /-- **Functor-form of the sealed coinflation–Shapiro compatibility.**  The second factor is
 phrased through `(groupHomology.functor k (G ⧸ U) n).map` (matching the
 `transportTailPrefix` / Mackey-coinvariants-side normal form) rather than
@@ -806,6 +834,7 @@ noncomputable def indIsoShapiroSealed :
       ≅ groupHomology (corLayerCoinvCoeff A U K) n :=
   groupHomology.indIso (corLayerSubgroup K U) (corLayerCoinvCoeff A U K) n
 
+omit [DecidableEq G] in
 /-- The sealed-carrier Shapiro iso equals the raw one by `rfl`. -/
 theorem indIsoShapiroSealed_eq :
     indIsoShapiroSealed A U K n
@@ -839,6 +868,7 @@ theorem indIsoKSealed_eq :
 -- line with the underlying functor-form compat (620961 hb).  Not a cup degree-cast/seam
 -- pattern, so the TRANSPORT-API operations do not apply.
 set_option maxHeartbeats 800000 in
+-- Heartbeat budget: measured cost and reason in the comment block above.
 /-- **Shapiro-carrier functor-form of the sealed coinflation–Shapiro compatibility.**
 Identical to `indIso_coinflation_corLayer_compat_functorForm_sealed`, but the
 base-change iso is `quotientToCoinvariantsIndCorLayerShapiroIsoSealed` (codomain the
@@ -865,6 +895,7 @@ theorem indIso_coinflation_corLayer_compat_functorForm_sealed2 :
 -- exceeds the 200000 default, so the 800000 ceiling (matching `..._sealed2`) is required.
 -- Not a cup degree-cast/seam pattern, so the TRANSPORT-API operations do not apply.
 set_option maxHeartbeats 800000 in
+-- Heartbeat budget: measured cost and reason in the comment block above.
 /-- **Shapiro-carrier functor-form sealed compat, with the RHS's leading K-level Shapiro
 `indIso` named through the sealed core.**  Identical to
 `indIso_coinflation_corLayer_compat_functorForm_sealed2`, but the RHS's leading
@@ -874,7 +905,8 @@ sealing already performed on the LHS; it lets the seam lemma below produce a ful
 sealed-named RHS.  The two statements differ only by the `indIsoKSealed` wrapper delta,
 so the proof is a single `exact`; stated *before* the `local irreducible` attribute so
 that delta is available. -/
--- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro-carrier functor-form sealed compat, sealed K-indIso)
+-- blueprint.tex profinite-cohom:functor-limit (b)
+-- (Shapiro-carrier functor-form sealed compat, sealed K-indIso)
 theorem indIso_coinflation_corLayer_compat_functorForm_sealed3 :
     coinflationHomology (corLayerIndCoeff A K) U n
         ≫ (groupHomology.functor k (G ⧸ U) n).map
@@ -895,9 +927,9 @@ theorem indIso_coinflation_corLayer_compat_functorForm_sealed3 :
 -- (`(functor).map J ≫ indIsoShapiroSealed`) match syntactically with no induced-object whnf.
 -- The two sealed carriers must be introduced (their defs unfold the core once) BEFORE this
 -- attribute; hence `indIsoShapiroSealed` / `..._functorForm_sealed2` are stated above.
-attribute [local irreducible] corLayerShapiroCoeff corLayerIndCoeff
-
-set_option maxHeartbeats 800000 in
+-- (The seal is applied per declaration with `attribute … in`, not section-wide.)
+attribute [local irreducible] corLayerShapiroCoeff corLayerIndCoeff in
+omit [DecidableEq G] in
 /-- **Reassociation bridge across the sealed Shapiro seam.**  Pure `Category.assoc`
 for `coinflationHomology (corLayerIndCoeff A K) U n`, the functor-form base-change
 factor `(functor).map (quotientToCoinvariantsIndCorLayerShapiroIsoSealed).hom`, and
@@ -919,6 +951,9 @@ theorem coinflation_functorMap_indIsoShapiro_assoc :
   Category.assoc _ _ _
 
 set_option maxHeartbeats 800000 in
+-- Forming the left-grouped LHS on the sealed carriers (see the comment block above
+-- `coinflation_functorMap_indIsoShapiro_assoc`) still elaborates every `≫` seam once.
+attribute [local irreducible] corLayerShapiroCoeff corLayerIndCoeff in
 /-- **Both-cores-sealed slide/compat seam lemma.**  With BOTH cores
 `corLayerShapiroCoeff` and `corLayerIndCoeff` sealed `local irreducible`, every carrier
 in this square is named through a sealed core, so forming the expensive LEFT-grouped LHS

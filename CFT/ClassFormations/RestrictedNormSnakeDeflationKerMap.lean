@@ -86,8 +86,7 @@ theorem kernelMap_kernelIsoKer_hom {X Y X' Y' : ModuleCat.{u} k}
   have hsub : ModuleCat.ofHom (p.hom.restrict hp)
         ≫ ModuleCat.ofHom (LinearMap.ker g.hom).subtype
       = ModuleCat.ofHom (LinearMap.ker f.hom).subtype ≫ p := by
-    ext x
-    simp [LinearMap.restrict_apply]
+    apply ModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl
   rw [hsub, ← Category.assoc, ModuleCat.kernelIsoKer_hom_ker_subtype]
 
 /-- **Membership witness for a `kernel.map` domain leg.**  From the defining
@@ -127,7 +126,55 @@ private lemma modHomIso_tateNegOneToH0_H0Iso_mk'
       = ((Rep.coinvariantsMk k G).app A).hom (c : A.V) :=
   CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk A c
 
+/-- **The kernel-of-norm presentation on a norm-kernel class.**  The underlying coinvariants
+vector of `tateCohomologyNegOneIsoKerNorm.hom (modifiedHomologyZeroIsoTateNegOne.hom [c])` is the
+coinvariants class of `c`: `subtype ∘ tateCohomologyNegOneIsoKerNorm` is the tying composite
+(`tateCohomologyNegOneIsoKerNorm_hom_subtype`), evaluated by
+`modHomIso_tateNegOneToH0_H0Iso_mk'`. -/
+-- blueprint.tex profinite-cohom:deflation (i) (kerNorm ↔ modHom presentation on a class [c])
+private lemma tateCohomologyNegOneIsoKerNorm_modHomIso_mk_coe'
+    (A : Rep k G) (c : CFT.ProfiniteCohomology.normKer A) :
+    (↑((tateCohomologyNegOneIsoKerNorm A).hom.hom
+        ((modifiedHomologyZeroIsoTateNegOne A).hom.hom (Submodule.Quotient.mk c))) :
+        (Rep.coinvariantsFunctor k G).obj A)
+      = ((Rep.coinvariantsMk k G).app A).hom (c : A.V) := by
+  have happ := congrArg (fun m => m.hom
+      ((modifiedHomologyZeroIsoTateNegOne A).hom.hom (Submodule.Quotient.mk c)))
+    (tateCohomologyNegOneIsoKerNorm_hom_subtype A)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+    Submodule.subtype_apply] at happ
+  rw [happ]
+  exact modHomIso_tateNegOneToH0_H0Iso_mk' A c
+
+
 end ModHomIsoHelper
+
+section CompatiblePairNegOneHelper
+
+variable {k : Type u} [CommRing k] {H₁ H₂ : Type u} [Group H₁] [Group H₂]
+  [Finite H₁] [Finite H₂]
+
+/-- **The degree-`(-1)` compatible-pair Tate iso on a norm-kernel class.**  Evaluated form of
+`tateCohomologyIsoOfCompatiblePair_negOne_conj`: through the modified-homology presentation
+`modifiedHomologyZeroIsoTateNegOne`, the class `[d]` of a norm-kernel element over `B` goes to
+the class `[compatibleNormKerMap e φ d]` over `A`. -/
+-- blueprint.tex foundations:conj (Prop. 1.18) (evaluated on a norm-kernel class)
+private lemma tateCohomologyIsoOfCompatiblePair_negOne_hom_mk (e : H₁ ≃* H₂) {A : Rep k H₁}
+    {B : Rep k H₂} (φ : Rep.res e.toMonoidHom B ≅ A) (d : CFT.ProfiniteCohomology.normKer B) :
+    (tateCohomologyIsoOfCompatiblePair e φ (-1)).hom.hom
+        ((modifiedHomologyZeroIsoTateNegOne B).hom.hom (Submodule.Quotient.mk d))
+      = (modifiedHomologyZeroIsoTateNegOne A).hom.hom
+          (Submodule.Quotient.mk (compatibleNormKerMap e φ d)) := by
+  have happ := congrArg (fun m => m.hom (Submodule.Quotient.mk d))
+    (tateCohomologyIsoOfCompatiblePair_negOne_conj e φ)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
+  -- `happ : (modIso A).inv (Tate (modIso B [d])) = [compatibleNormKerMap e φ d]`;
+  -- apply `(modIso A).hom` and cancel.
+  apply_fun (modifiedHomologyZeroIsoTateNegOne A).hom.hom at happ
+  rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply] at happ
+  exact happ
+
+end CompatiblePairNegOneHelper
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G]
@@ -179,6 +226,14 @@ theorem restrictedNormKerConjIso_kernelBridgeNegOne'_coinvBridge
             (Rep.subrepresentation (Rep.quotientToInvariants A₃ U.toSubgroup)
               D.SU₃ D.hU₃)).hom :=
   by
+  -- Length (rule 6, ~55 lines with comments): necessary? Mostly — the chase is
+  -- reduce-to-a-class, transport the class on each side, compare representatives. General
+  -- lemmas extracted: the class-level transport by the compatible-pair iso
+  -- (`tateCohomologyIsoOfCompatiblePair_negOne_hom_mk`) and the kernel-of-norm presentation on
+  -- a class (`tateCohomologyNegOneIsoKerNorm_modHomIso_mk_coe'`), both above. What remains is
+  -- the theorem-specific glue (the coherence square `…_changeOfGroupIso_val` and the
+  -- `coinvariantsResEquiv`/`coinvariantsIsoEquiv` value lemmas); no construction is wrong and
+  -- the strategy is direct, not circular.
   -- Abbreviate the change-of-group data: source rep `B = subrepUD`, target rep
   -- `A = subrep_U₃`, group relabelling
   -- `e = (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`, coefficient
@@ -205,17 +260,8 @@ theorem restrictedNormKerConjIso_kernelBridgeNegOne'_coinvBridge
             (compatibleNormKerMap
               (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
                 (toSubgroup_le h)).symm
-              (restrictedInfTransCoeffIso h D.SU₃ D.hU₃) d)) := by
-    have hconj := tateCohomologyIsoOfCompatiblePair_negOne_conj
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
-      (restrictedInfTransCoeffIso h D.SU₃ D.hU₃)
-    have happ := congrArg (fun m => m.hom (Submodule.Quotient.mk d)) hconj
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-    -- `happ : (modIso A).inv (Tate (modIso B [d])) = [compatibleNormKerMap e φ d]`.
-    -- Apply `(modIso A).hom` and cancel; `restrictedInfTransTateIso = tate…Pair` by def.
-    apply_fun (modifiedHomologyZeroIsoTateNegOne A).hom.hom at happ
-    rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply] at happ
-    exact happ
+              (restrictedInfTransCoeffIso h D.SU₃ D.hU₃) d)) :=
+    tateCohomologyIsoOfCompatiblePair_negOne_hom_mk _ _ d
   -- RHS: evaluate the tying composite on the transported class via the modified-homology
   -- computational handle `modHomIso_tateNegOneToH0_H0Iso_mk'`.
   rw [hTate, modHomIso_tateNegOneToH0_H0Iso_mk' A _, compatibleNormKerMap_coe]
@@ -227,24 +273,11 @@ theorem restrictedNormKerConjIso_kernelBridgeNegOne'_coinvBridge
   have hz : (↑((tateCohomologyNegOneIsoKerNorm B).hom.hom
         ((modifiedHomologyZeroIsoTateNegOne B).hom.hom (Submodule.Quotient.mk d))) :
         (Rep.coinvariantsFunctor k _).obj B)
-      = ((Rep.coinvariantsMk k _).app B).hom (d : B.V) := by
-    have hsub := tateCohomologyNegOneIsoKerNorm_hom_subtype B
-    have happ := congrArg (fun m => m.hom
-        ((modifiedHomologyZeroIsoTateNegOne B).hom.hom (Submodule.Quotient.mk d))) hsub
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
-      Submodule.subtype_apply] at happ
-    rw [happ]
-    exact modHomIso_tateNegOneToH0_H0Iso_mk' B d
+      = ((Rep.coinvariantsMk k _).app B).hom (d : B.V) :=
+    tateCohomologyNegOneIsoKerNorm_modHomIso_mk_coe' B d
   rw [hz]
-  -- Both `coinvariantsMk` applications are `Representation.Coinvariants.mk` by definition;
-  -- rephrase the goal in that form so the `mk`-value lemmas apply.
-  change coinvariantsIsoEquiv (restrictedInfTransCoeffIso h D.SU₃ D.hU₃)
-        ((coinvariantsResEquiv
-            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)
-              ).symm B).symm
-          (Representation.Coinvariants.mk B.ρ (d : B.V)))
-      = Representation.Coinvariants.mk A.ρ
-          ((restrictedInfTransCoeffIso h D.SU₃ D.hU₃).hom.hom (d : B.V))
+  -- Both `coinvariantsMk` applications are `Representation.Coinvariants.mk`.
+  simp only [Rep.coinvariantsMk_app_hom]
   -- Push the group relabelling and coefficient iso through the representative `d.val`.
   rw [show ((coinvariantsResEquiv
         (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)

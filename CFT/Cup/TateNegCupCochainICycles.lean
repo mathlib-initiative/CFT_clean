@@ -91,10 +91,10 @@ lemma iCycles_cyclesCup_cochainCup (D : DiagonalApprox k G) {A B C : Rep k G}
       = cochainCup D φ p q
           (((homCochainComplex A).iCycles p).hom za)
           (((homCochainComplex B).iCycles q).hom zb) := by
-  rw [← ModuleCat.comp_apply]
-  simp only [cyclesCup, HomologicalComplex.liftCycles_i, ModuleCat.comp_apply,
-    ModuleCat.MonoidalCategory.tensorHom_tmul]
-  rfl
+  have h := congr($(cyclesCup_i D φ p q) (za ⊗ₜ[k] zb))
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+    cochainCupMap_tmul] at h
+  exact h
 
 /-- **Seam single identity.**  The `termIso (Int.negSucc n)`-basis single and the
 native `dualStandardComplex_xIso`-basis single are the *same element* (the seam
@@ -356,116 +356,6 @@ lemma rhs_eval (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (n : ℕ)
   · simp [Fin.append_left, Equiv.piCongrRight, Equiv.mulLeft]
   · simp [Fin.append_right, Equiv.piCongrRight, Equiv.mulLeft, Fin.fin_one_eq_zero]
 
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **Diagonal contraction (piece (3a) combinatorial core, prerequisite …-4-3-1-3).**
-With the two underlying representatives substituted, the cochain-level cup of the
-concrete diagonal `diagApprox` contracts, after the degree cast
-`Int.negSucc n + (n+1) = 0`, to the `Phi C 0`-image of `tateNegCupCochain`.  The
-content is: expand `diagonalφ (Int.negSucc n) (n+1)` via the `phiMinusPlus 0 (n+1)`
-branch (`diagonalφ_minusPlus`, `phiMinusPlus_hom_termIso_inv_single'`) on the
-degree-`0` permutation-basis single, pair against the two representatives, and
-contract the `(τ, basis)` double sum into the single `τ`-sum of
-`tateNegCupCochain`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree 0) — contraction
-lemma cochainCup_componentNeg_diagonalHomEquiv_eq (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
-    (n : ℕ) [NeZero n]
-    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
-    (y : (Fin (n + 1) → G) → B)
-    (hdeg : Int.negSucc n + ((n + 1 : ℕ) : ℤ) = 0) :
-    cochainCup (diagApprox k G) φ (Int.negSucc n) ((n + 1 : ℕ) : ℤ)
-        (tateComplexIsoLinearYoneda.componentNegEquiv A n (CFT.Foundations.reduce A n x))
-        ((Rep.diagonalHomEquiv k G (n + 1) B).symm y)
-      = eqToHom (congrArg (fun d => (X).X d) hdeg)
-          ≫ (Rep.diagonalHomEquiv k G 0 C).symm
-              (Phi C 0 (tateNegCupCochain A B C φ (n + 1) 0 x (Psi B (n + 1) y))) := by
-  -- Length (rule 6): necessary — a basis-single computation (expand the `phiMinusPlus` branch,
-  -- pair the two representatives, contract the `(τ, basis)` double sum).  The reusable steps
-  -- (`componentNeg_reduce_tensor_termIso_single`, `rhs_eval`, `Psi_rho`) are already separate
-  -- lemmas; the `_qgen` twin below shares them.  Not circular: only earlier lemmas are used.
-  rw [cochainCup_def, diagApprox_φ, diagonalφ_minusPlus k G (Int.negSucc n) ((n + 1 : ℕ) : ℤ)
-    (by omega) (by positivity) (by rw [hdeg])]
-  rw [← cancel_epi (termIso k G (Int.negSucc n + ((n + 1 : ℕ) : ℤ))).inv]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  apply MonoidAlgebra.lhom_ext'
-  intro c
-  apply LinearMap.ext_ring
-  simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-    LinearMap.comp_apply, MonoidAlgebra.lsingle_apply,
-    Representation.IntertwiningMap.toLinearMap_apply]
-  rw [reindexDiag_phiMinusPlus_termIso_inv_single k G
-    (Int.negSucc n + ((n + 1 : ℕ) : ℤ)).toNat (-Int.negSucc n).toNat (by omega)
-    (Int.negSucc n + ((n + 1 : ℕ) : ℤ)) (Int.negSucc n) ((n + 1 : ℕ) : ℤ)
-    (by omega) (by omega) (by omega) c 1]
-  rw [phiMinusPlus_hom_termIso_inv_single' k G (Int.negSucc n + ((n + 1 : ℕ) : ℤ)).toNat
-    (-Int.negSucc n).toNat (by omega) _]
-  simp only [map_sum]
-  simp only [eqToHom_tensor_termIso_inv_single (k := k) (H := G)
-    (-((-Int.negSucc n).toNat : ℤ)) (Int.negSucc n)
-    (((Int.negSucc n + ((n + 1 : ℕ) : ℤ)).toNat : ℤ) + ((-Int.negSucc n).toNat : ℤ))
-    ((n + 1 : ℕ) : ℤ) (by omega) (by omega)]
-  simp only [componentNeg_reduce_tensor_termIso_single A]
-  -- REDUCED GOAL (diagonal fully expanded, machine-checked): the residual
-  -- representation-pairing / equivariant contraction of the explicit diagonal
-  -- τ-sum against the two underlying representatives.  On the summand `τ` the
-  -- first factor `componentNegEquiv A n (reduce A n x)` evaluates (through
-  -- `componentNegEquiv_eq` + `reduce_apply_single_sum` + `dualStandardComplex_xIso`)
-  -- to the value dictated by `x τ`, the second factor
-  -- `(diagonalHomEquiv (n+1) B).symm y` evaluates (through
-  -- `diagonalHomEquiv_symm_apply`, the `termIso (n+1)` single being defeq to the
-  -- `Rep.diagonal` single) to `Psi B (n+1) y`; the RHS `(diagonalHomEquiv 0 C).symm`
-  -- value carries the `C.ρ (c 0)` equivariance frame.  Contracting the `τ`-sum of
-  -- pure tensors and applying `φ` gives
-  -- `Phi C 0 (tateNegCupCochain A B C φ (n+1) 0 x (Psi B (n+1) y))` at the unique
-  -- degree-0 argument.
-  simp only [finCongr_apply]
-  rw [eqToHom_termIso_inv_single' k G (Int.negSucc n + ((n + 1 : ℕ) : ℤ)) 0 hdeg c]
-  refine Eq.trans ?_ (rhs_eval A B C φ n x y _).symm
-  refine Finset.sum_congr rfl (fun τ _ => ?_)
-  refine congrArg (Rep.Hom.hom φ) (congrArg₂ (· ⊗ₜ[k] ·) ?_ ?_)
-  · exact equivariantValueFun_rho_partialProd A n x τ
-  · refine Eq.trans (diagonalHomEquiv_symm_termIso_inv_single B (n + 1) y _) ?_
-    refine congrArg (Psi B (n + 1) y) (funext fun i => ?_)
-    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-    · exact (Fin.append_left _ _ _).trans (Fin.append_left (fun j => τ j.rev) _ j).symm
-    · rw [Fin.fin_one_eq_zero j, Fin.append_right]
-      simp only [Fin.append, Fin.addCases, Fin.natAdd, Fin.subNat, Fin.cast]
-      rw [dite_eq_right (by simp only [Fin.val_zero]; omega)]
-      have hidx : n + 1 + 0 - (-Int.negSucc n).toNat = 0 := by omega
-      simp only [Fin.val_zero, eqRec_eq_cast, hidx, cast_eq]
-
-/-- **Piece (3a): the degree-`0` cochain identity for the negative-degree `q = 0`
-Tate cup.**  The underlying degree-`0` cochain of the chain-level cocycle cup of
-the two representatives `za = tateNegClassHomCochainCycle A n x hx`,
-`zb = tateCocycleClassHomCochainCycleGen B (n+1) y hy`, extracted via
-`(homCochainComplex C).iCycles (Int.negSucc n + (n+1))`, equals — after the degree
-cast `Int.negSucc n + (n+1) = 0`, re-read as an inhomogeneous `0`-cochain — the
-image under `Phi C 0` of `tateNegCupCochain A B C φ (n+1) 0 x (Psi B (n+1) y)`.
-
-The concrete diagonal `diagApprox` is used throughout.  Proof: reduce the
-`iCycles` of the cocycle cup to the cochain-level cup `cochainCup` of the two
-underlying reps (`iCycles_cyclesCup_cochainCup`); substitute the P1/P2 underlying
-cochains (`iCycles_tateNegClassHomCochainCycle`,
-`tateCocycleClassHomCochainCycleGen_iCycles`); finish with the diagonal
-contraction `cochainCup_componentNeg_diagonalHomEquiv_eq`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree 0) — piece (3a)
-theorem iCycles_cyclesCup_tateNeg_q0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
-    (n : ℕ) [NeZero n]
-    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
-    (hx : CFT.Foundations.IsCompleteResolutionCocycle A n x)
-    (y : (Fin (n + 1) → G) → B) (hy : inhomogeneousCochains.d B (n + 1) y = 0)
-    (hdeg : Int.negSucc n + ((n + 1 : ℕ) : ℤ) = 0) :
-    ((homCochainComplex C).iCycles (Int.negSucc n + ((n + 1 : ℕ) : ℤ))).hom
-        ((cyclesCup (diagApprox k G) φ (Int.negSucc n) ((n + 1 : ℕ) : ℤ)).hom
-          ((tateNegClassHomCochainCycle A n x hx) ⊗ₜ[k]
-            (tateCocycleClassHomCochainCycleGen B (n + 1) y hy)))
-      = eqToHom (congrArg (fun d => (X).X d) hdeg)
-          ≫ (Rep.diagonalHomEquiv k G 0 C).symm
-              (Phi C 0 (tateNegCupCochain A B C φ (n + 1) 0 x (Psi B (n + 1) y))) := by
-  rw [iCycles_cyclesCup_cochainCup, iCycles_tateNegClassHomCochainCycle,
-    tateCocycleClassHomCochainCycleGen_iCycles,
-    cochainCup_componentNeg_diagonalHomEquiv_eq A B C φ n x y hdeg]
-
 /-- **`NeZero (termEntries (q : ℤ))`.**  `termEntries (q : ℤ) = q + 1` definitionally
 (`termEntries_ofNat` is `rfl`), so it is never zero; this lets `c' 0` typecheck at the
 general target degree `q`. -/
@@ -516,21 +406,12 @@ lemma rhs_eval_qgen (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (n : ℕ)
     exact hli
 
 set_option backward.isDefEq.respectTransparency.types false in
-/-- **Diagonal contraction (piece (3a) combinatorial core, general target degree
-`q ≥ 1`).**  The general-`q` analogue of `cochainCup_componentNeg_diagonalHomEquiv_eq`,
-one Tate degree up: with the two underlying representatives substituted, the
-cochain-level cup of the concrete diagonal `diagApprox` contracts, after the degree
-cast `Int.negSucc n + ((n+1)+q) = q`, to the `Phi C q`-image of `tateNegCupCochain`.
-The content is: expand `diagonalφ (Int.negSucc n) ((n+1)+q)` via the
-`phiMinusPlus (Int.negSucc n) ((n+1)+q)` branch (`diagonalφ_minusPlus`, general
-`p q : ℤ`) on the degree-`q` permutation-basis single at the `(-j)→q` corner,
-pair against the two representatives, and contract the `(τ, basis)` double sum into
-the single `τ`-sum of `tateNegCupCochain … q`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree q) — contraction general
-lemma cochainCup_componentNeg_diagonalHomEquiv_eq_qgen (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+/-- Shared core of `cochainCup_componentNeg_diagonalHomEquiv_eq` (`q = 0`) and its `_qgen`
+twin: the contraction at an arbitrary target degree `q`, no `NeZero q` needed. -/
+lemma cochainCup_componentNeg_diagonalHomEquiv_eq_gen (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (n : ℕ) [NeZero n]
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
-    (q : ℕ) [NeZero q]
+    (q : ℕ)
     (y : (Fin ((n + 1) + q) → G) → B)
     (hdeg : Int.negSucc n + (((n + 1) + q : ℕ) : ℤ) = (q : ℤ)) :
     cochainCup (diagApprox k G) φ (Int.negSucc n) (((n + 1) + q : ℕ) : ℤ)
@@ -539,6 +420,13 @@ lemma cochainCup_componentNeg_diagonalHomEquiv_eq_qgen (A B C : Rep k G) (φ : A
       = eqToHom (congrArg (fun d => (X).X d) hdeg)
           ≫ (Rep.diagonalHomEquiv k G q C).symm
               (Phi C q (tateNegCupCochain A B C φ (n + 1) q x (Psi B ((n + 1) + q) y))) := by
+  -- Length (rule 6): necessary — a basis-single computation: expand the `phiMinusPlus` branch
+  -- of `diagonalφ`, pair the two representatives, contract the `(τ, basis)` double sum.  The
+  -- reusable steps are separate lemmas (`reindexDiag_phiMinusPlus_termIso_inv_single`,
+  -- `componentNeg_reduce_tensor_termIso_single_gen`, `rhs_eval_qgen`,
+  -- `diagonalHomEquiv_symm_termIso_inv_single`, `equivariantValueFun_rho_partialProd`), and this
+  -- one proof serves both the `q = 0` lemma and its `_qgen` twin (each a one-line instance), so
+  -- no prefix is duplicated.  No construction to fix; not circular (only earlier lemmas).
   rw [cochainCup_def, diagApprox_φ,
     diagonalφ_minusPlus k G (Int.negSucc n) (((n + 1) + q : ℕ) : ℤ)
       (by omega) (by positivity) (by omega)]
@@ -579,6 +467,86 @@ lemma cochainCup_componentNeg_diagonalHomEquiv_eq_qgen (A B C : Rep k G) (φ : A
         dite_eq_right (by omega : ¬ n + 1 + (↑j : ℕ) < n + 1)]
       simp only [show (-Int.negSucc n).toNat = n + 1 from by omega, eqRec_eq_cast,
         cast_eq]
+
+/-- **Diagonal contraction (piece (3a) combinatorial core, prerequisite …-4-3-1-3).**
+With the two underlying representatives substituted, the cochain-level cup of the
+concrete diagonal `diagApprox` contracts, after the degree cast
+`Int.negSucc n + (n+1) = 0`, to the `Phi C 0`-image of `tateNegCupCochain`.  The
+content is: expand `diagonalφ (Int.negSucc n) (n+1)` via the `phiMinusPlus 0 (n+1)`
+branch (`diagonalφ_minusPlus`, `phiMinusPlus_hom_termIso_inv_single'`) on the
+degree-`0` permutation-basis single, pair against the two representatives, and
+contract the `(τ, basis)` double sum into the single `τ`-sum of
+`tateNegCupCochain`. -/
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree 0) — contraction
+lemma cochainCup_componentNeg_diagonalHomEquiv_eq (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (n : ℕ) [NeZero n]
+    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
+    (y : (Fin (n + 1) → G) → B)
+    (hdeg : Int.negSucc n + ((n + 1 : ℕ) : ℤ) = 0) :
+    cochainCup (diagApprox k G) φ (Int.negSucc n) ((n + 1 : ℕ) : ℤ)
+        (tateComplexIsoLinearYoneda.componentNegEquiv A n (CFT.Foundations.reduce A n x))
+        ((Rep.diagonalHomEquiv k G (n + 1) B).symm y)
+      = eqToHom (congrArg (fun d => (X).X d) hdeg)
+          ≫ (Rep.diagonalHomEquiv k G 0 C).symm
+              (Phi C 0 (tateNegCupCochain A B C φ (n + 1) 0 x (Psi B (n + 1) y))) :=
+  cochainCup_componentNeg_diagonalHomEquiv_eq_gen A B C φ n x 0 y hdeg
+
+/-- **Piece (3a): the degree-`0` cochain identity for the negative-degree `q = 0`
+Tate cup.**  The underlying degree-`0` cochain of the chain-level cocycle cup of
+the two representatives `za = tateNegClassHomCochainCycle A n x hx`,
+`zb = tateCocycleClassHomCochainCycleGen B (n+1) y hy`, extracted via
+`(homCochainComplex C).iCycles (Int.negSucc n + (n+1))`, equals — after the degree
+cast `Int.negSucc n + (n+1) = 0`, re-read as an inhomogeneous `0`-cochain — the
+image under `Phi C 0` of `tateNegCupCochain A B C φ (n+1) 0 x (Psi B (n+1) y)`.
+
+The concrete diagonal `diagApprox` is used throughout.  Proof: reduce the
+`iCycles` of the cocycle cup to the cochain-level cup `cochainCup` of the two
+underlying reps (`iCycles_cyclesCup_cochainCup`); substitute the P1/P2 underlying
+cochains (`iCycles_tateNegClassHomCochainCycle`,
+`tateCocycleClassHomCochainCycleGen_iCycles`); finish with the diagonal
+contraction `cochainCup_componentNeg_diagonalHomEquiv_eq`. -/
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree 0) — piece (3a)
+theorem iCycles_cyclesCup_tateNeg_q0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (n : ℕ) [NeZero n]
+    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
+    (hx : CFT.Foundations.IsCompleteResolutionCocycle A n x)
+    (y : (Fin (n + 1) → G) → B) (hy : inhomogeneousCochains.d B (n + 1) y = 0)
+    (hdeg : Int.negSucc n + ((n + 1 : ℕ) : ℤ) = 0) :
+    ((homCochainComplex C).iCycles (Int.negSucc n + ((n + 1 : ℕ) : ℤ))).hom
+        ((cyclesCup (diagApprox k G) φ (Int.negSucc n) ((n + 1 : ℕ) : ℤ)).hom
+          ((tateNegClassHomCochainCycle A n x hx) ⊗ₜ[k]
+            (tateCocycleClassHomCochainCycleGen B (n + 1) y hy)))
+      = eqToHom (congrArg (fun d => (X).X d) hdeg)
+          ≫ (Rep.diagonalHomEquiv k G 0 C).symm
+              (Phi C 0 (tateNegCupCochain A B C φ (n + 1) 0 x (Psi B (n + 1) y))) := by
+  rw [iCycles_cyclesCup_cochainCup, iCycles_tateNegClassHomCochainCycle,
+    tateCocycleClassHomCochainCycleGen_iCycles,
+    cochainCup_componentNeg_diagonalHomEquiv_eq A B C φ n x y hdeg]
+
+/-- **Diagonal contraction (piece (3a) combinatorial core, general target degree
+`q ≥ 1`).**  The general-`q` analogue of `cochainCup_componentNeg_diagonalHomEquiv_eq`,
+one Tate degree up: with the two underlying representatives substituted, the
+cochain-level cup of the concrete diagonal `diagApprox` contracts, after the degree
+cast `Int.negSucc n + ((n+1)+q) = q`, to the `Phi C q`-image of `tateNegCupCochain`.
+The content is: expand `diagonalφ (Int.negSucc n) ((n+1)+q)` via the
+`phiMinusPlus (Int.negSucc n) ((n+1)+q)` branch (`diagonalφ_minusPlus`, general
+`p q : ℤ`) on the degree-`q` permutation-basis single at the `(-j)→q` corner,
+pair against the two representatives, and contract the `(τ, basis)` double sum into
+the single `τ`-sum of `tateNegCupCochain … q`. -/
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree q) — contraction general
+lemma cochainCup_componentNeg_diagonalHomEquiv_eq_qgen (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (n : ℕ) [NeZero n]
+    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
+    (q : ℕ) [NeZero q]
+    (y : (Fin ((n + 1) + q) → G) → B)
+    (hdeg : Int.negSucc n + (((n + 1) + q : ℕ) : ℤ) = (q : ℤ)) :
+    cochainCup (diagApprox k G) φ (Int.negSucc n) (((n + 1) + q : ℕ) : ℤ)
+        (tateComplexIsoLinearYoneda.componentNegEquiv A n (CFT.Foundations.reduce A n x))
+        ((Rep.diagonalHomEquiv k G ((n + 1) + q) B).symm y)
+      = eqToHom (congrArg (fun d => (X).X d) hdeg)
+          ≫ (Rep.diagonalHomEquiv k G q C).symm
+              (Phi C q (tateNegCupCochain A B C φ (n + 1) q x (Psi B ((n + 1) + q) y))) :=
+  cochainCup_componentNeg_diagonalHomEquiv_eq_gen A B C φ n x q y hdeg
 
 /-- **Piece (3a), general target degree `q ≥ 1`.**  The general-`q` analogue of
 `iCycles_cyclesCup_tateNeg_q0`, one Tate degree up: the underlying degree-`q`

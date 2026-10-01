@@ -79,9 +79,31 @@ notes: |
   - Long proofs: `shiftDown_assoc_mid_square` (149 lines) split into two private route lemmas +
     a 4-line assembly; four identical `indMap (𝟙 _) = 𝟙 _` haves in three proofs replaced by the
     file's own `indMap_id`; three-question comments on the five proofs still > 40 lines.
-  - Not gate-counted, left: 8 NOT-CAPTURED TateBase rows list `CFT.Foundations.indTensorFirstIso`
-    (a `by`-built `Rep.mkIso`, not a wrapper) in their unminimised superset; the element API is
-    `indTensorFirstIso_hom_apply` (this file), the residue is `erw` coercion matching.
+  - (Superseded by revision 2 below: the uncaptured rows now have verdicts.)
+
+  Revision 2 (2026-10-02, reviewer round 1):
+  - `iCycles_cyclesCup_cochainCup` (the 9th uncaptured row, needs_ours cyclesCup/cochainCupBilin/
+    cochainCupMap) now goes through the existing api-lemma verdicts: `congr($(cyclesCup_i …) _)` +
+    `rw [comp_apply, comp_apply, tensorHom_tmul, cochainCupMap_tmul] at h`; seamcheck: captured,
+    Mathlib-only needs (.lake/seams_r3.json).
+  - `CFT.Foundations.indTensorFirstIso/SecondIso`: module-wide irreducible probe (TechDebt Part II
+    §20) failed 5 TateBase proofs whose `erw` closed by a default `rfl` through the `Rep.mkIso`
+    body; repointed them through `indTensor{First,Second}Iso_hom_apply` (+ `shiftUpHom_hom_apply'`),
+    `indPairingRight_assoc` is now `indPairingRight_id ×3` + `indTensorSecondIso_assoc_right.symm`
+    (moved above it). Probe now compiles the whole module; 5 remaining uncaptured rows are trace
+    noise. Verdicts `api-lemma` in dashboard/definitions/CFT.Foundations.indTensor{First,Second}Iso.json.
+  - Rule 6: new `indPairingLeft_id`/`indPairingRight_id` and kernel-form ladders
+    `shiftDownPairingLeft_id_ι`/`shiftDownPairingRight_id_ι`; with them
+    `shiftDown_assoc_{mid,right,left}_square` are each a `cancel_mono` + one `rw` chain (≤ 20 lines;
+    the two private route lemmas are gone). No proof in TateBase is > 40 lines now.
+  - TateNegCupCochainICycles: the q = 0 and `_qgen` contractions shared ~30 lines; the `_qgen`
+    proof never used `[NeZero q]`, so it became `cochainCup_componentNeg_diagonalHomEquiv_eq_gen`
+    (all q, marker + annotation moved to it, rule-6 comment), and both port-source lemmas are
+    one-line instances that compile without their `.types false` markers (markers dropped,
+    their two annotations replaced by the `_gen` one). `rhs_eval_qgen` + the NeZero instance moved
+    above it.
+  - §C18: `show … from rfl` rewrites → `rw [indFunctor_map]` / `rw [← indFunctor_map]`; docstring
+    `CFT.Foundations.tateδ` → `TateCohomology.δ`.
 
   Lessons:
   - Next time a source proof uses `attribute [local reducible] X` for a def that is already
@@ -93,3 +115,10 @@ notes: |
     SCRIPT-ERR ("object file … missing") and the module counts as unmeasured; rebuild first.
   - `sweep_erw.py run --files CFT/Cup/Tate` also re-tests sibling landed modules matching the
     substring (~10 min total here); pass the exact file path to keep it to the target.
+  - Next time an uncaptured row names one of our non-wrapper defs, run the module-wide irreducible
+    probe (`allowUnsafeReducibility` + `attribute [local irreducible] D` in a scratch copy, ~6 s
+    for TateBase via `lake env lean`) before calling it noise: here 5 of 8 rows really needed it,
+    hidden in an `erw` whose closing `rfl` ran at default transparency.
+  - Next time the same identity-pairing ladder step repeats, state it once in kernel form
+    (`P 𝟙 ≫ kernel.ι = (κ ▷ Y) ≫ iso`): the shiftDown squares then reduce to one `rw` chain with
+    `associator_naturality_*_assoc`, since `shiftDown` is implicit_reducible and `rw` sees through it.

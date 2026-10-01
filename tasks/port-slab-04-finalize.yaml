@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-04-finalize
 title: 'Slab 4 finalize: verify the 76 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l05-1
@@ -63,3 +63,38 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.FlexibilityProduct, ClassFormations.RestrictedTateDeltaZeroSeam, ClassFormations.RestrictionFormationModule, Cup.DiagonalSeamSubstrate, Duality.FiniteLayerCompact, ProfiniteCohomology.ContinuousCochainShortExact, ProfiniteCohomology.HSideColimit, ProfiniteCohomology.HomologyCoindDeltaLHS, ProfiniteCohomology.HomologyRestrictionShapiroIndIsoBarPresentationDegOne, ProfiniteCohomology.JointSurjectivity, ProfiniteCohomology.LayerAnnihilation, ProfiniteCohomology.RestrictionLimit, ProfiniteCohomology.Tate, ProfiniteCohomology.TateDeltaDeflationNegOne, ProfiniteCohomology.TateNegOneResNaturality, ProfiniteCohomology.TateShapiroCompleteStandardPresentationDegOne, Triviality.HomVanish, ClassFormations.LayerUniversalNorms, ClassFormations.ThreadNormImage, Cup.Diagonal, Duality.DeflationChainMapNeg, Duality.FiniteLayerCupNegBridge, Duality.PresentationBridgeNegOne, ProfiniteCohomol
+
+  2026-10-01, session 1 (worktree_000142, HEAD 156015e21) — COMPLETE, no fix task needed.
+  Step 1: `lake build` 4240 jobs green; `bash scripts/port-gate.sh` GATE PASS; `sorry_check.py --tracked-json` = [].
+  PR diff vs 57b9180c8 = 230 Lean files (168 new / 62 edited): rule 1, warnings (from the lake .trace logs), sigdiff
+  all OK (`.lake/pr-checks.sh`; 26 reshaped modules print 178 statements, this slab's 13 print 47).
+  Step 2: all 76 listed modules exist (none re-levelled). seamcheck `--cache none --jobs 12`, 01:56-02:12 UTC,
+  `.lake/slab-04-seams.json`: 659 theorems (+1 hb_timeout), 320 fail, 17 uncaptured (10 with ours in the raw
+  trace). `port_gate_check.py seams` with PORT_GATE_BASE=port/cft AND =57b9180c8: both `hidden ours 0; declared
+  ours 0`, rules 2-4 OK. seam_report.py needs `--mathlib /tmp/seams/check_mathlib_broad.json` (convention.json:
+  KeyError 'summary'); hidden buckets ours 0 / upstream 64 / convention 225 / unknown 11.
+  Step 3: the 10 uncaptured ours rows cleared by measurement (report §4.1): DiagonalComposite x6 re-minimised
+  under maxRecDepth 20000 (Mathlib-only); DiagonalComposite, DiagonalMixedRHS, ContinuousRestrictionConjugation,
+  TateDeltaDeflationNegOne compile clean with the trace's ours constants `local irreducible` (negative control:
+  Rep.ofMulActionDualIso_hom_hom_apply's rfl fails under the attribute); tateδ_comp_deflationTateZero_eq
+  `MIN [Rep.quotientToInvariantsFunctor]` again. Found one unannotated core marker (`maxRecDepth 8000` on
+  DiagonalMixedRHS.tensorRightDiff_single, uncaptured, so the gate never asked): annotated `elab-depth` in
+  dashboard/annotations.json — the only non-report change. 5 heartbeat-DEFAULT-FAIL rows without ours constants
+  remain unmeasured (reviewer item). No slab-4 verdict is difficult/deferred; ledger-wide 1 deferred (slab 10).
+  Step 4: tasks/sources/slab-04-report.md, dashboard/slabs/slab-04.json (tags_landed 108).
+  Step 5: TechDebt.md §P4 + Part I §6A.6 and Part II §8/§10/§12/§13/§20/§21 sharpened in place; net +74 lines.
+  Review round 1 (7b): §12 omit-placement sentence replaced by a pointer to §9 trap 2 (trap 2 now names
+  `omit … in`); §17's `unfold f` preference qualified (Mathlib defs) and §20 says it overrides it for our
+  `dite` definitions; §13 slab-4 shrinks bullet cut to 5 lines of rules. TechDebt.md net still +74.
+  Lessons:
+  - Next time, launch the slab seamcheck with `setsid nohup … </dev/null &` from the first call: a `( nohup … & )`
+    in a call that later hits its timeout is killed with it (now Part I §6A.6; cost: a restart, 26 modules lost).
+  - Next time an uncaptured row names an `ours` constant, run the module-wide `attribute [local irreducible]`
+    compile (Part II §20) before any re-measurement: 4 modules judged in ~1 min, where seam_allow_probe.py fed
+    the whole raw trace timed out at 1M heartbeats on every DEFAULT-FAIL row.
+  - Watch for core `set_option … in` markers other than respectTransparency (`maxRecDepth`) on uncaptured rows:
+    neither the gate nor the chunk run asks for their annotation; grep every `set_option … in` of the slab and
+    look up `<Module>::<option>=<value>::<decl>` (one found here).
+  - Watch for `pkill -f <pattern>` in a cleanup step: it killed this session's own shell again (Part I §4).
+  - Next time, before adding a TechDebt sentence, grep the playbook for the opposite advice on the same
+    choice (`grep -n 'unfold f' TechDebt.md`) and reconcile in the same edit.

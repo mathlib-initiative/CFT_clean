@@ -109,6 +109,8 @@ The diagram itself needs neither `IsLevelCompact A` nor
 `TotallyDisconnectedSpace G`; those enter only in the Mittag-Leffler exactness
 consuming it. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
+-- Transparent wrapper (functor literal of known `groupHomology` objects and maps):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def normImageHomologyDiagram (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     normImageHomIndex U ⥤ ModuleCat.{u} k where
@@ -163,6 +165,8 @@ Hₙ(G/U, UN_U A) ⟶ Hₙ(G/U, N_{U/V} A^V)`.  Cone naturality is the compatibi
 square `layerUniversalNormsToNormImage_comp_towerIncl` transported through
 `groupHomology.map` functoriality (`map_id_comp`). -/
 -- blueprint.tex cf:universal-norms-lc
+-- Transparent wrapper (cone literal of known `groupHomology.map` legs):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def layerUniversalNormsCone (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     Limits.Cone (normImageHomologyDiagram (A := A) U n) where

@@ -145,8 +145,8 @@ lemma deflationChainsTerm_zero_tateNorm_ker {G' : Type u} [Group G'] [Finite G']
     (A' : Rep k G') (U' : Subgroup G') [U'.Normal] [Finite U']
     (z : (groupHomology.inhomogeneousChains A').X 0)
     (hz : (Rep.tateNorm A').hom z = 0) :
-    (Rep.tateNorm (Rep.quotientToInvariants A' U')).hom ((deflationChainsTerm A' U' 0).hom z) = 0
-        := by
+    (Rep.tateNorm (Rep.quotientToInvariants A' U')).hom
+      ((deflationChainsTerm A' U' 0).hom z) = 0 := by
   -- Strip the injective `cochainsIso₀.inv` on the source, extracting the `norm`-kernel.
   have hnormV : A'.ρ.norm ((groupHomology.chainsIso₀ A').hom.hom z) = 0 := by
     have h2 := hz
@@ -355,6 +355,16 @@ theorem wholeLayerTermTopology_continuous_cochain_d (n : ℕ) :
 /-- **Continuity of the strictly-negative-degree whole-layer Tate differential**
 (chain boundary), mirroring `flexTermTopology_continuous_chain_d`. -/
 -- blueprint.tex cf:level-compact (whole-layer Tate differentials continuous)
+-- Long proof (≈77 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: a third is the six typed topology `let`s on the coefficient
+--   and on the `Finsupp`/`Pi` carriers; the rest identifies both term topologies as induced from
+--   `Pi` (`hDomEq`, `hCodEq`) and shows every coordinate of `d` is a finite sum of continuous
+--   evaluations (`d_single`: one action term and `m + 1` signed face terms).
+-- * General lemma to extract, or a construction to fix?  The same computation is
+--   `flexTermTopology_continuous_chain_d` for the residual coefficient; a common lemma over an
+--   arbitrary coefficient topology with continuous action would serve both, but the two
+--   modules state their topologies through different wrappers, so the gain is small. Not done.
+-- * Strategy suboptimal or circular?  Neither.
 theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (wholeLayerTermTopology hlc U (-(m + 2 : ℤ)))
       (wholeLayerTermTopology hlc U (-(m + 1 : ℤ)))
@@ -379,8 +389,8 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
     wholeLayerTermTopology hlc U (-(m + 1 : ℤ))
   have hdhom :
       ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
-        = ⇑(groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom
-            := by
+        = ⇑(groupHomology.inhomogeneousChains.d
+            (Rep.quotientToInvariants A U.toSubgroup) m).hom := by
     rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
     rfl
   set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) ≃+
@@ -441,6 +451,13 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
 /-- **Continuity of the norm-seam whole-layer Tate differential** `d (-1) 0`,
 the Tate norm, mirroring `flexTermTopology_continuous_tateNorm`. -/
 -- blueprint.tex cf:level-compact (whole-layer Tate norm continuous)
+-- Long proof (≈47 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: the topology `let`s on both carriers, the `Pi` model of the
+--   degree-`(-1)` term (functions on the single point `Fin 0 → G/U`), and the identification of
+--   the Tate norm with `ρ.norm` evaluated at that point (`hval`), a finite sum of continuous maps.
+-- * General lemma to extract, or a construction to fix?  No: the norm is a single finite sum
+--   and its continuity is `continuous_finsetSum`; nothing reusable is left inline.
+-- * Strategy suboptimal or circular?  Neither.
 theorem wholeLayerTermTopology_continuous_tateNorm :
     @Continuous _ _ (wholeLayerTermTopology hlc U (-1)) (wholeLayerTermTopology hlc U 0)
       ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-1) 0).hom := by
@@ -467,8 +484,8 @@ theorem wholeLayerTermTopology_continuous_tateNorm :
       ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) ≃+
         ((Fin 0 → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)))) with he
   have hval : ∀ f : (Fin 0 → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup)),
-      ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom) f = fun _ :
-          (Fin 0 → (G ⧸ U.toSubgroup)) =>
+      ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom) f =
+        fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
         (Rep.quotientToInvariants A U.toSubgroup).ρ.norm (f default) := by
     intro f
     rw [Rep.tateNorm_eq]
@@ -760,6 +777,8 @@ variable {A : Rep k G} (hlc : IsLevelCompact A)
 `i = -(n+1)` to the group-homology carrier `Hₙ(G/V, A^V)`, extracted from the
 presentation iso `tateNegLayerPresentation`. -/
 -- blueprint.tex cf:flexibility (general-degree presentation identification)
+-- Transparent wrapper (an iso relabel):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def homologyCarrierEquiv :
     (tateCohomologyFunctor (-((n : ℤ) + 1))).obj (Rep.quotientToInvariants A V.toSubgroup) ≃+
@@ -857,6 +876,14 @@ The explicit continuous lift `φ` together with its cocycle preservation (`hZ`)
 and descent identity (`hdesc`) are the remaining analytic content, deferred to
 child tasks. -/
 -- blueprint.tex cf:flexibility (whole-layer transition continuity, descent plumbing)
+-- Long proof (≈46 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: the topology `let`s on terms, cycles, quotients and Tate
+--   groups of both layers, then continuity of the cocycle map, of its quotient descent and of
+--   the transport through the two homology-model equivalences, one `have` each.
+-- * General lemma to extract, or a construction to fix?  The lift hypothesis (`hdesc`) is the
+--   abstraction already: every degree reuses this proof (whole-layer analogue of
+--   `flexLayer_continuous_transition_of_lift`).
+-- * Strategy suboptimal or circular?  Neither; continuity is read off the lift, not assumed.
 theorem wholeLayerLayer_continuous_transition_of_lift (i : ℤ) (hi : i ≤ 0)
     (φ : (wholeLayerSc (A := A) V i).X₂ →ₗ[k] (wholeLayerSc (A := A) U i).X₂)
     (hcont : @Continuous _ _ (wholeLayerTermTopology hlc V i)
@@ -946,6 +973,8 @@ noncomputable def wholeInfTransTateComplexIso :
 (`cf:flexibility`, whole layer).  Plain-layer analogue of
 `restrictedInfTransTateTerm`. -/
 -- blueprint.tex profinite-cohom:tate-profinite (whole-layer third-iso, deg-i term)
+-- Transparent wrapper (a degree component of a known iso):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def wholeInfTransTateTerm (i : ℤ) :
     (tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
@@ -1000,6 +1029,8 @@ lemma wholeInfTransTateTerm_negSucc_single (n : ℕ)
 (`cf:flexibility`, whole layer, degree `i = Int.negSucc n`).  Plain-layer
 analogue of `flexTransitionLiftComp`. -/
 -- blueprint.tex cf:flexibility (whole-layer term-level lift of the transition, i ≤ -1)
+-- Transparent wrapper (a composite of known maps):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def wholeTransitionLiftComp (n : ℕ) :
     (tateComplex (Rep.quotientToInvariants A V.toSubgroup)).X (Int.negSucc n) ⟶
@@ -1021,6 +1052,8 @@ noncomputable def wholeTransitionLiftComp (n : ℕ) :
 /-- The six-factor term composite as a linear map between the degree-`Int.negSucc n`
 whole-layer Tate terms.  Plain-layer analogue of `flexTransitionLiftAux`. -/
 -- blueprint.tex cf:flexibility (whole-layer term-level lift, plain term map)
+-- Transparent wrapper (`.hom` of a known composite):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def wholeTransitionLiftAux (n : ℕ) :
     (wholeLayerSc (A := A) V (Int.negSucc n)).X₂ →ₗ[k]
@@ -1030,6 +1063,8 @@ noncomputable def wholeTransitionLiftAux (n : ℕ) :
 /-- The whole-layer term-level lift of the profinite Tate transition on the
 degree-`i` Tate terms (`i ≤ -1`).  Plain-layer analogue of `flexTransitionLift`. -/
 -- blueprint.tex cf:flexibility (whole-layer term-level lift of the transition, i ≤ -1)
+-- Transparent wrapper (a `cast` of `wholeTransitionLiftAux` along an index equation):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def wholeTransitionLift (i : ℤ) (hi : i ≤ -1) :
     (wholeLayerSc (A := A) V i).X₂ →ₗ[k] (wholeLayerSc (A := A) U i).X₂ :=
@@ -1058,6 +1093,15 @@ cocycles `Zⁱ_V = ker g_V` into `Zⁱ_U`, because each of its six factor maps i
 component of an actual chain map and hence commutes with the differential.
 Whole-layer analogue of `flexTransitionLift_cycles_le_two`. -/
 -- blueprint.tex cf:flexibility (whole-layer term lift preserves cocycles, i ≤ -2)
+-- Long proof (≈83 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Largely: `wholeTransitionLift` is a composite of six chain-level
+--   factors and each factor's commutation with the differential has to be applied after the
+--   index bookkeeping of `embeddingUpIntLE (-1)` (`hf0`, `hf1`, `hrelZ`).
+-- * General lemma to extract, or a construction to fix?  The construction: defining the lift as
+--   the degree component of a single chain map would make this `HomologicalComplex.Hom.comm`
+--   (the same diagnosis as `flexTransitionLift_cycles_le_two`). Kept for the port: the lift's
+--   definition is consumed by the whole slab.
+-- * Strategy suboptimal or circular?  Not circular; it uses only the factors' chain-map squares.
 lemma wholeTransitionLift_cycles_le_two (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) :
     ∀ x ∈ wholeLayerCycles (A := A) V i,
       wholeTransitionLift A hVU i hi x ∈ wholeLayerCycles (A := A) U i := by
@@ -1150,6 +1194,8 @@ transition lift)** (`cf:flexibility`, whole layer).  `wholeTransitionLiftComp`
 with the final `wholeInfTransTateTerm` factor removed.  Plain-layer analogue of
 `flexTransitionLiftPsi`. -/
 -- blueprint.tex cf:flexibility (whole-layer modified-deflation chains composite ψ, factors 1..5)
+-- Transparent wrapper (a composite of known maps):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def wholeTransitionLiftPsi (n : ℕ) :
     (tateComplex (Rep.quotientToInvariants A V.toSubgroup)).X (Int.negSucc n) ⟶
@@ -1303,6 +1349,16 @@ factors (`tateProfiniteTransition_eq` → `deflation_apply_neg` →
 `deflationTateNeg_eq`) and rewrite factor-by-factor with the four induced-homology
 `mkQ` identities. -/
 -- blueprint.tex cf:flexibility (whole-layer term lift descends to tateProfiniteTransition, i ≤ -2)
+-- Long proof (≈84 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: the transition is a composite of four homology factors,
+--   and for each the proof supplies the cocycle membership (`hz1`…`hz4`) and peels one `mkQ`
+--   identity (`h1`…`h3`); the membership statements are long because they name the factors.
+-- * General lemma to extract, or a construction to fix?  Acted on: the inline `peel` helper of
+--   `port-source` is replaced by the extracted `moduleCatIso_eq_inv_hom_of_hom_eq`
+--   (FlexibilityLayerCompact); the `mkQ` identities and memberships are separate lemmas
+--   already. What remains is their composition; see `wholeTransitionLift_cycles_le_two` for the
+--   construction-level alternative (one chain map instead of six factors).
+-- * Strategy suboptimal or circular?  Not circular.
 lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 : i ≤ 0)
     (z : ↥(wholeLayerCycles (A := A) V i)) :
     wholeLayerHomologyEquiv A U i
@@ -1561,6 +1617,15 @@ coordinate is a domain evaluation (reindexed along `infTransEquiv`) composed wit
 the coefficient iso (continuous by
 `wholeDeflTargetCoeffTopology_continuous_coeffIso`). -/
 -- blueprint.tex cf:flexibility (whole-layer transition maps continuous, i ≤ -2)
+-- Long proof (≈76 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: the term map reindexes along
+--   `quotientQuotientEquivQuotient` and applies the coefficient iso, and both endpoint
+--   topologies must be rewritten as induced from `Pi` before coordinatewise continuity applies.
+-- * General lemma to extract, or a construction to fix?  Same answer as for
+--   `flexTermTopology_continuous_restrictedInfTransTateTerm`: a common "reindex + coefficient
+--   map is continuous on finitely supported cochains" lemma would shorten both, but the
+--   carriers differ and the gain is a few lines each. Not done.
+-- * Strategy suboptimal or circular?  Neither.
 theorem wholeLayerTermTopology_continuous_wholeInfTransTateTerm (n : ℕ) :
     @Continuous _ _
       (tateNegTermTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
@@ -1672,6 +1737,14 @@ the whole-layer third-iso Tate factor
 Whole-layer analogue of `flexTransitionLift_continuous`; this is the `hcont`
 hypothesis of `wholeLayerLayer_continuous_transition_of_lift`. -/
 -- blueprint.tex cf:flexibility (whole-layer transition maps continuous, i ≤ -1)
+-- Long proof (≈46 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: the lift is the six-factor composite, so its continuity is
+--   the composite of six continuity facts, after the topology `let`s on the five intermediate
+--   carriers and the `cast` reindexing to `Int.negSucc`.
+-- * General lemma to extract, or a construction to fix?  The factor continuities are extracted
+--   (`tateNegRestrictionTopology_continuous_*`, `wholeDeflTargetTopology_continuous_*`,
+--   `wholeLayerTermTopology_continuous_wholeInfTransTateTerm`); only the composition is here.
+-- * Strategy suboptimal or circular?  Neither.
 lemma wholeTransitionLift_continuous (i : ℤ) (hi : i ≤ -1) :
     @Continuous _ _ (wholeLayerTermTopology hlc V i) (wholeLayerTermTopology hlc U i)
       ⇑(wholeTransitionLift A hVU i hi) := by
@@ -1763,6 +1836,13 @@ transition continuity `wholeLayerLayer_continuous_tateProfiniteTransition` (at
 `tateNegLayerPresentation_transition_conj` to identify the conjugate of the
 carrier map with the Tate-layer transition. -/
 -- blueprint.tex cf:flexibility (whole-layer homology-carrier transition continuous)
+-- Long proof (≈48 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: the four topology `let`s, the two presentation
+--   homeomorphisms (`homologyCarrierEquiv`, inducing by construction) and the transition
+--   naturality square `tateNegLayerPresentation_transition_conj`, one step each.
+-- * General lemma to extract, or a construction to fix?  No: the square and the Tate-layer
+--   continuity are already separate lemmas; this is their conjugation.
+-- * Strategy suboptimal or circular?  Neither.
 theorem layerNormTransitionHomology_continuous :
     @Continuous _ _ (homologyCarrierTopology hlc V n) (homologyCarrierTopology hlc U n)
       ⇑(layerNormTransitionHomology (A := A) hVU n).hom := by

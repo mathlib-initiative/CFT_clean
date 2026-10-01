@@ -75,6 +75,8 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 /-- `F₁` — the residual `A'(V)` layers `Θⁿ(G/V, A'(V))`, restricted to the cofinal
 `UNNormImageSurjAt` subcategory. -/
 -- blueprint.tex cf:tate-les-lc (i) (F₁: residual layers)
+-- Transparent wrapper (a functor composite):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def unTateMiddleF₁ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0) (n : ℤ) (hn : n ≤ -1) :
@@ -84,6 +86,8 @@ noncomputable def unTateMiddleF₁ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A �
 /-- `F₂` — the `\UN_V(A)` layers `Θⁿ(G/V, \UN_V(A))`, restricted to the cofinal
 subcategory. -/
 -- blueprint.tex cf:tate-les-lc (i) (F₂: middle `\UN` layers)
+-- Transparent wrapper (a functor composite):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def unTateMiddleF₂ (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (hn : n ≤ -1) :
     (unNormImageSurjProperty A A'' j).FullSubcategory ⥤ ModuleCat.{u} k :=
@@ -92,6 +96,8 @@ noncomputable def unTateMiddleF₂ (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (
 /-- `F₃` — the `\UN_V(A'')` layers `Θⁿ(G/V, \UN_V(A''))`, restricted to the cofinal
 subcategory. -/
 -- blueprint.tex cf:tate-les-lc (i) (F₃: right `\UN` layers)
+-- Transparent wrapper (a functor composite):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def unTateMiddleF₃ (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (hn : n ≤ -1) :
     (unNormImageSurjProperty A A'' j).FullSubcategory ⥤ ModuleCat.{u} k :=

@@ -62,6 +62,8 @@ continuity (`tateProfiniteTransition_continuous`,
 `class-formations-6-5-5-5-2-4`) as a morphism of profinite groups
 `layerTateProfiniteGrpLC C hlc V n hn ⟶ layerTateProfiniteGrpLC C hlc U n hn`. -/
 -- blueprint.tex cf:universal-norms-lc (continuous deflation transition in ProfiniteGrp, n ≤ 0)
+-- Transparent wrapper (`ProfiniteGrp.ofHom` of a known map):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def tateProfiniteGrpTransitionLC (C : Rep k G) (hlc : IsLevelCompact C)
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
@@ -121,6 +123,8 @@ the layers need not be finite. The functor laws are the profinite-layer
 transitivity of deflation `tateProfiniteTransition_self` /
 `tateProfiniteTransition_comp`. -/
 -- blueprint.tex cf:universal-norms-lc (deflation inverse system in ProfiniteGrp, n ≤ 0)
+-- Transparent wrapper (functor literal of known objects and maps):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def tateProfiniteDiagramLC (C : Rep k G) (hlc : IsLevelCompact C)
     (n : ℤ) (hn : n ≤ 0) : OpenNormalSubgroup G ⥤ ProfiniteGrp.{u} where
@@ -156,6 +160,8 @@ This is the general level-compact analogue of `tateProfiniteProfiniteGrp`
 (`CFT/ProfiniteCohomology/Tate.lean`, the `Rep ℤ`/`Module.Finite` case): it
 realises `Ĥⁿ(G, C)` (`= tateProfinite C n`, `n ≤ 0`) as a profinite group. -/
 -- blueprint.tex cf:universal-norms-lc (`Ĥⁿ(G,C)` (n ≤ 0), level-compact `C`, as a ProfiniteGrp)
+-- Transparent wrapper (`limit` of a known functor):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
 @[implicit_reducible]
 noncomputable def tateProfiniteProfiniteGrpLC (C : Rep k G) (hlc : IsLevelCompact C)
     (n : ℤ) (hn : n ≤ 0) : ProfiniteGrp.{u} :=
@@ -177,6 +183,16 @@ maps being `AddMonoidHom.toMultiplicative` of the `ModuleCat` transitions, the s
 predicates coincide definitionally), and the bijection transports the group law from
 `Multiplicative` to `Additive` coordinatewise. -/
 -- blueprint.tex cf:universal-norms-lc (profinite group is `Ĥⁿ(G,C)`, level-compact `C`)
+-- Long proof (≈72 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: both limits are read through `Types.isLimitEquivSections`,
+--   the two section types are matched coordinatewise (`sec`, `secBack`), and the bijection is
+--   checked against both group laws.
+-- * General lemma to extract, or a construction to fix?  The general statement exists:
+--   `limitAddEquivOfForgetIso` (`ProfiniteCohomology/Tate.lean`), but only for
+--   `ProfiniteGrp.{0}` and `ModuleCat.{0} ℤ`, while this diagram lives in `ModuleCat.{u} k`.
+--   Generalising it there would reduce this proof to a natural iso and `hmul` (≈10 lines);
+--   left as a follow-up (task notes), since `Tate.lean` is outside this task.
+-- * Strategy suboptimal or circular?  Neither.
 theorem tateProfiniteProfiniteGrpLC_addEquiv (C : Rep k G) (hlc : IsLevelCompact C)
     (n : ℤ) (hn : n ≤ 0) :
     Nonempty (Additive ↥(tateProfiniteProfiniteGrpLC C hlc n hn) ≃+ ↥(tateProfinite C n)) := by

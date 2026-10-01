@@ -1012,13 +1012,13 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 
 -- blueprint.tex cf:flexibility / profinite-cohom:tate-les
 --   (transported δ-naturality, subrep_U presentation, Q-leg-transport form)
+set_option maxHeartbeats 400000 in
 -- Heartbeat bump: the `rw [← hcok, reassoc_of% hQ]` unification navigates the heavy
 -- `normCoinvariantsToInvariants` cokernel/kernel presentation objects. MEASURED (port task
 -- port-classformations-l14-2): times out at `isDefEq` at 200000, passes at 400000 (port-source
 -- carried 600000 plus `respectTransparency false`; with the `implicit_reducible` tags on
 -- `restrictedNormSnakeQL₀X₃Iso'`/`restrictedNormSnakeQL₃X₁Iso'`/`restrictedNormSnakeHomQ''`
 -- the transparency flag is not needed).
-set_option maxHeartbeats 400000 in
 /-- **Transported δ-naturality in the `subrep_U` presentation** (Q-leg-transport
 form).  Restricted analogue of the whole-layer
 `CFT.ProfiniteCohomology.normSESδ_deflation_naturality`, assembled from

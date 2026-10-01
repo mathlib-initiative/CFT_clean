@@ -25,8 +25,6 @@ section ShiftRightUpRHSHelper
 -- locally reducible so the `rw` chain (mirroring `ShiftMidUpRHSHelper`) type-checks.
 -- The statement's `eqToHom` degree bridges are written via `congrArg` so they stay
 -- transparency-robust under this local reducibility.
-set_option allowUnsafeReducibility true in
-attribute [local reducible] CFT.Foundations.shiftUp CFT.Foundations.shiftUpShortComplex
 
 -- Budget: the section-wide `attribute [local reducible] shiftUp` hack (ELABORATION.md
 -- technique 2) collapses the `.X₁/.X₃` junctions but multiplies `whnf` cost over the
@@ -71,7 +69,7 @@ theorem isTateCupAssoc_shift_right_up_rhs (A B C : Rep k G) (p q r : ℤ) :
             tateCup A (shiftUp (B ⊗ C)) (shiftUp (A ⊗ (B ⊗ C)))
               (shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) p (q + r) ≫
             TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
-            eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + (q + (r + 1)) by ring]) ≫
+            eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + (q + (r + 1)) by ring]; rfl) ≫
             (tateCohomologyFunctor (p + (q + (r + 1)))).map (α_ A B C).inv ≫
             eqToHom (by rw [show (p + (q + (r + 1)) : ℤ) = (p + q) + (r + 1) by ring]))) := by
   -- Mirror the term-mode transport chain of `isTateCupAssoc_shift_mid_up_rhs`
@@ -124,10 +122,19 @@ theorem isTateCupAssoc_shift_right_up_rhs (A B C : Rep k G) (p q r : ℤ) :
           shiftUp_ladder_right_f A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C))))
         (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
           (shiftUp_ladder_right_g A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))).symm) p (q + r)).symm
+  -- Associator naturality, stated over the junction objects (`tateCohomology C (r + 1)` /
+  -- `tateCohomology (shiftUp C) r`) so that the `rw` below matches syntactically.
+  have hnat :
+      ((𝟙 (tateCohomology A p) ⊗ₘ 𝟙 (tateCohomology B q)) ⊗ₘ
+          TateCohomology.δ (shiftUpShortComplex_shortExact C) r) ≫
+        (α_ (tateCohomology A p) (tateCohomology B q) (tateCohomology C (r + 1))).hom =
+      (α_ (tateCohomology A p) (tateCohomology B q) (tateCohomology (shiftUp C) r)).hom ≫
+        (𝟙 (tateCohomology A p) ⊗ₘ
+          (𝟙 (tateCohomology B q) ⊗ₘ TateCohomology.δ (shiftUpShortComplex_shortExact C) r)) :=
+    MonoidalCategory.associator_naturality _ _ _
   rw [← MonoidalCategory.id_tensorHom_id (tateCohomology A p)
       (tateCohomology B q)]
-  rw [← Category.assoc, MonoidalCategory.associator_naturality, Category.assoc]
-  simp only [Category.assoc]
+  rw [← Category.assoc, hnat, Category.assoc]
   rw [← Category.assoc (𝟙 (tateCohomology A p) ⊗ₘ
         (𝟙 (tateCohomology B q) ⊗ₘ
           TateCohomology.δ (shiftUpShortComplex_shortExact C) r))
@@ -159,8 +166,6 @@ section ShiftRightUpCoreHelper
 -- bridge are only `instances`-transparent; make `shiftUp`/`shiftUpShortComplex`
 -- locally reducible (mirroring `ShiftRightUpRHSHelper`) so the transport chain of
 -- the core equation type-checks.
-set_option allowUnsafeReducibility true in
-attribute [local reducible] CFT.Foundations.shiftUp CFT.Foundations.shiftUpShortComplex
 
 -- Budget: the section-wide `attribute [local reducible] shiftUp` hack (ELABORATION.md
 -- technique 2) collapses the `.X₁/.X₃` junctions but multiplies `whnf` cost over the
@@ -215,7 +220,7 @@ theorem isTateCupAssoc_shift_right_up_core_rhs (p q r : ℤ) (A B C : Rep k G) :
           tateCup A (shiftUp (B ⊗ C)) (shiftUp (A ⊗ (B ⊗ C)))
             (shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) p (q + r) ≫
           TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
-          eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + (q + (r + 1)) by ring]) ≫
+          eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + (q + (r + 1)) by ring]; rfl) ≫
           (tateCohomologyFunctor (p + (q + (r + 1)))).map (α_ A B C).inv ≫
           eqToHom (by rw [show (p + (q + (r + 1)) : ℤ) = (p + q) + (r + 1) by ring])) := by
   -- STEP 1 (machine-checked functorial folds — the structural half of the bridge).
@@ -336,7 +341,6 @@ theorem isTateCupAssoc_shift_right_up_core_rhs (p q r : ℤ) (A B C : Rep k G) :
 -- technique 2) collapses the `.X₁/.X₃` junctions but multiplies `whnf` cost over the
 -- nested cup folds; 800000 is the least `2^k·200000` budget that suffices with the hack
 -- retained (allowed for shiftUp; measured, elab-api-m5-1).
-set_option maxHeartbeats 800000 in
 -- MEASURED (hygiene-heartbeats-27-2): fails at 600000 (`whnf` timeout), passes at
 -- 800000. The scalar-free slot-`C` combine core carries the heavy shifted-pairing
 -- `whnf` over the `(A ⊗ B) ⊗ C` → associator route; TRANSPORT-API.md's seam-δ/degCast
@@ -383,7 +387,7 @@ theorem isTateCupAssoc_shift_right_up_core (p q r : ℤ)
           tateCup A (shiftUp (B ⊗ C)) (shiftUp (A ⊗ (B ⊗ C)))
             (shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) p (q + r) ≫
           TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
-          eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + (q + (r + 1)) by ring]) ≫
+          eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + (q + (r + 1)) by ring]; rfl) ≫
           (tateCohomologyFunctor (p + (q + (r + 1)))).map (α_ A B C).inv ≫
           eqToHom (by rw [show (p + (q + (r + 1)) : ℤ) = (p + q) + (r + 1) by ring])) := by
   -- LHS bridge is trivial: the core LHS `S_L` opens with the canonical `𝟙`-pairing
@@ -482,8 +486,6 @@ section ShiftDownLhsSealKernel
 -- budget from >3.2M (timeout at `whnf` at 800000 with `ind` alone, per SESSION 1)
 -- to passing at 600000; 800000 is kept for margin in the full-file instance
 -- context and to match the sibling shift-δ steps.
-set_option allowUnsafeReducibility true in
-attribute [local irreducible] CFT.Foundations.ind CategoryTheory.Limits.kernel
 
 -- blueprint.tex cup:tate (Prop. 2.13): associativity, slot C dim shift (down), LHS
 -- Budget: with `kernel`/`ind` sealed (techniques 12/13) the residual cost is the
@@ -491,14 +493,11 @@ attribute [local irreducible] CFT.Foundations.ind CategoryTheory.Limits.kernel
 -- (no ELABORATION.md technique brings the nested-tensor kernel `whnf` under 400000
 -- without a byte change to the statement's `eqToHom` bridge), passing at 600000, so
 -- 800000 is the least `2^k·200000` budget with margin (elab-api-m5-1-4).
-set_option maxHeartbeats 600000 in
 -- MEASURED (hygiene-heartbeats-27-2): fails at 400000 (`whnf` timeout), passes at
 -- 600000 (lowered from 800000). The slot-`C` shift-down LHS reduction crosses the
 -- shifted short-complex pairing junction; residual nested-tensor `whnf` not covered by
 -- TRANSPORT-API.md (seam-δ owns the junction rewrite, not this type-elaboration cost).
-set_option synthInstance.maxHeartbeats 1000000 in
 open CFT.Foundations CategoryTheory.MonoidalCategory in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **LHS-reduction helper for the slot-`C` shift-down associativity assembly**
 (`cup-12-5-4-2-2-1`). Discharges the LEFT-hand side of the post-cancellation goal
 of `isTateCupAssoc_shift_right_down`: after `rw [isTateCupAssoc_iff]` and
@@ -960,6 +959,15 @@ theorem isTateCupAssoc_shift_right_down_rhs (A B C : Rep k G) (p q r : ℤ) :
 
 end ShiftRightDownRHSHelper
 
+-- Seam substrate for the seam twins below.  `isIso_tateShiftDownδ` (SlotA) is a
+-- `theorem`, not an `instance`; it is registered here so the seam statements'
+-- `inv (tateShiftDownδ X n)` (and `asIso (tateShiftDownδ X n)` in the proofs) can
+-- synthesise `IsIso` without a nested-tensor re-derivation of the acyclicity.
+-- PORT (port-cup-l15-1, PORT_STANDARD.md rule 1): the source registered it with two section-wide
+-- `attribute [local instance] isIso_tateShiftDownδ` lines; it is a named `local instance` here.
+local instance isIso_tateShiftDownδInst (A : Rep k G) (n : ℤ) : IsIso (tateShiftDownδ A n) :=
+  isIso_tateShiftDownδ A n
+
 section ShiftRightDownCoreHelper
 -- Migration note (elab-api-m5-1-2): the legacy proof crossed the `.X₁`/`.X₂`/`.X₃`
 -- ↔ `shiftDown C`/`ind`/`C` junction defeqs (in the `tateδIsoOfAcyclicMiddle`
@@ -972,7 +980,6 @@ section ShiftRightDownCoreHelper
 -- are cleared with ELABORATION.md technique 10 (`backward.isDefEq.respectTransparency
 -- false`) — a scoped `isDefEq` relaxation, not a global reducibility change.  With
 -- the hack gone the 1.6M override drops to the default budget.
-set_option backward.isDefEq.respectTransparency false in
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 /-- **RHS naturality bridge for the slot-`C` downward combine core**
 (`cup-12-5-4-2-2-2-2-1-2-2`). The shift-*down* twin of
@@ -1153,14 +1160,8 @@ theorem tateCup_shift_right_down_core_rhs (p q r : ℤ) (A B C : Rep k G) :
   -- `eqToHom` endpoints match and `eqToHom_trans` collapses the composite.
   simp only [← Category.assoc, shiftDownShortComplex_X₃, eqToHom_trans]
 
--- Seam substrate for the twin below.  `isIso_tateShiftDownδ` (SlotA:74) is a
--- `theorem`, not an `instance`; register it locally so the seam statement's
--- `inv (tateShiftDownδ X n)` (and `asIso (tateShiftDownδ X n)` in the proof) can
--- synthesise `IsIso` without a nested-tensor re-derivation of the acyclicity.
-attribute [local instance] isIso_tateShiftDownδ
 
 open CFT.Foundations CategoryTheory.MonoidalCategory in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Seam-typed twin of `tateCup_shift_right_down_core_rhs`**
 (`cup-12-5-4-2-2-2-2-1-2-2`, seam form).  Byte-faithful-equivalent statement of
 the RHS combine core, but with every short-complex junction owned by the sealed
@@ -1255,7 +1256,6 @@ section ShiftRightDownRHSAssembly
 -- locally so the leading seam `E = 𝟙 ⊗ₘ tateShiftDownδ C (r-1)` and the trailing
 -- `inv (tateShiftDownδ ((A⊗B)⊗C) _)` synthesise `IsIso` (via `tensor_isIso`) without a
 -- nested-tensor re-derivation of the acyclicity.
-attribute [local instance] isIso_tateShiftDownδ
 
 -- Seal `tateDegCast` locally too (ELABORATION.md technique 1/12): it is a semireducible
 -- wrapper over `eqToHom (congrArg (tateCohomology _) _)`, so during `rw`/`simp`
@@ -1264,14 +1264,12 @@ attribute [local instance] isIso_tateShiftDownδ
 -- the searches match it syntactically and the whole assembly fits the default-ish budget.
 -- The `_eq_eqToHom`/`_trans`/`_refl` rewrites used below are already-proven lemmas, so
 -- they still fire against the sealed symbol.
-attribute [local irreducible] tateDegCast
 
 -- Seal `tateCup` locally for the same reason: the final sign/`smul` bookkeeping
 -- (`hsign`/`one_smul`) `kabstract`s a scalar pattern over the whole assembly goal, and
 -- with `tateCup` semireducible every cup node would be `whnf`'d while head-comparing
 -- against the `k`-valued pattern.  The cup lemmas used above match its head
 -- syntactically, so sealing it does not affect them.
-attribute [local irreducible] tateCup
 
 -- Twin-only sub-section: seal the object constructor `shiftDown` locally *for the twin
 -- alone* (it must stay semireducible for the public derivation below, which unfolds the
@@ -1287,7 +1285,6 @@ attribute [local irreducible] tateCup
 -- junctions is needed, and the twin fits the ≤800000 cap.  The seam rewrites key on this
 -- symbol's head syntactically, so sealing it does not disturb the assembly.
 section ShiftRightDownRHSAssemblyTwin
-attribute [local irreducible] CFT.Foundations.shiftDown
 
 -- Budget: the seam assembly stays under the ≤800000 cap the parent task specifies (the
 -- former 4M override + reducibility hack are gone).  The residual cost is the
@@ -1442,8 +1439,6 @@ end ShiftRightDownRHSAssemblyTwin
 -- `Fintype.ofFinite` `[local irreducible]` for this crux restores the old opaque-`[Fintype G]`
 -- behaviour: both sides carry the SAME `Fintype.ofFinite G` term, so proof irrelevance /
 -- syntactic match closes the defeq without reducing the enumeration.
-attribute [local irreducible] Fintype.ofFinite in
-set_option maxHeartbeats 800000 in
 -- MEASURED (hygiene-heartbeats-27-2): fails at 600000 (`isDefEq` timeout), passes at
 -- 800000. This crux reduces the entire shift-down RHS across the `map ≫ tateδ` shifted
 -- pairing seam; the residual `isDefEq` over the reconciled nested-tensor route is not
@@ -1683,6 +1678,9 @@ clause (b) (`hSD : (dualSC SA C).ShortExact` below); it is not assumed here and 
 not silently derived from `ℤ`-freeness, `Ext¹_ℤ(A″, C) = 0`, or divisibility (those
 are only the sufficient conditions named in the blueprint remark). -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(b): dual SES `Hom(A″,C)→Hom(A,C)→Hom(A′,C)`
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — a transparent wrapper, the
+-- `ShortComplex` record of the two known maps `(pre SA.g).app C`, `(pre SA.f).app C`.
+@[implicit_reducible]
 noncomputable def dualSC (SA : ShortComplex (Rep k G)) (C : Rep k G) :
     ShortComplex (Rep k G) where
   X₁ := (ihom SA.X₃).obj C
@@ -1696,9 +1694,11 @@ noncomputable def dualSC (SA : ShortComplex (Rep k G)) (C : Rep k G) :
     rw [MonoidalClosed.uncurry_pre, MonoidalClosed.uncurry_eq]
     simp
 
+omit [Finite G] in
 @[simp] lemma dualSC_X₁ (SA : ShortComplex (Rep k G)) (C : Rep k G) :
     (dualSC SA C).X₁ = (ihom SA.X₃).obj C := rfl
 
+omit [Finite G] in
 @[simp] lemma dualSC_X₃ (SA : ShortComplex (Rep k G)) (C : Rep k G) :
     (dualSC SA C).X₃ = (ihom SA.X₁).obj C := rfl
 
@@ -1724,7 +1724,6 @@ theorem evalPairing_pre {X Y : Rep k G} (C : Rep k G) (h : X ⟶ Y) :
   congr 1
   exact (MonoidalClosed.id_tensor_pre_app_comp_ev h C).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Two-sided `δ`-compatibility for the evaluation pairing, all Tate degrees**
 (`cup:delta-both-tate`(b)). Let `0 → A′ → A → A″ → 0` (`SA`) be a short exact
 sequence of `G`-modules with fixed target `C`, and assume the contravariant dual
@@ -1887,13 +1886,10 @@ section ShiftUpDeltaSealInd
 -- alone drops `tateCup_shiftUp_delta_left` from ~1.0M to ~0.51M heartbeats and brings
 -- `tateCup_assoc_shiftUp_step_mp_rhs` (formerly 1.6M) under the 800000 ceiling, with
 -- both statements byte-unchanged.
-set_option allowUnsafeReducibility true in
-attribute [local irreducible] CFT.Foundations.ind
 
 -- Budget: with `ind` sealed (technique 12) the residual cost is the `Rep.hV1`/`Rep.V`
 -- whnf of the cokernel carrier during statement elaboration; measured ~0.51M, so
 -- 800000 is the least `2^k·200000` budget with margin (elab-api-m5-1-4).
-set_option maxHeartbeats 600000 in
 -- MEASURED (hygiene-heartbeats-27-2): fails at 400000 (`isDefEq` timeout), passes at
 -- 600000 (lowered from 800000). Instantiating `IsTateCup.delta_left` at the first-slot
 -- `shiftUp` crosses the `shiftUp`/`shiftUpShortComplex.X₃` junction; residual `isDefEq`
@@ -1936,12 +1932,10 @@ theorem tateCup_shiftUp_delta_left (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (p q :
 -- (technique 12, section attribute above) its statement elaboration whnf no longer
 -- descends into `Ind_G`, bringing it from 1.6M under the 800000 ceiling (measured,
 -- elab-api-m5-1-4). Statement byte-unchanged.
-set_option maxHeartbeats 400000 in
 -- MEASURED (hygiene-heartbeats-27-2): fails at 200000, passes at 400000 (lowered from
 -- 800000). The RHS-bracketing `E`-transport type carries the slot-`A` shifted-pairing
 -- `whnf` just past the default ceiling; not covered by TRANSPORT-API.md.
 open CFT.Foundations CategoryTheory.MonoidalCategory in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **RHS-bracketing `E`-transport helper for the slot-`A` upward step (M2)**
 (`cup-12-5-2-1-2-2-1-1-2`). Computes `E ≫ RHS`, where
 `E := (tateδ (shiftUpShortComplex_shortExact A) p ⊗ₘ 𝟙 (Ĥ^q B)) ⊗ₘ 𝟙 (Ĥ^r C)`

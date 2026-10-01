@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l19-1
 title: "Port 2 ProfiniteCohomology module(s), import level 19, slab 9: ShapiroHomologyIsoNegBridge, TateDeflationRestrictionFinite"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l02-4, port-profinitecohomology-l05-2, port-profinitecohomology-l07-4, port-profinitecohomology-l08-1, port-profinitecohomology-l18-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 19).
+  2026-10-03 (worker): both modules ported, green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map); `groupHomology_map_hom_congr ?_ _ _ ?_ n`
+    -> `groupHomology.map_congr ?_ ?_ n` (TechDebt §C8; `{φ ψ}` implicit). Deprecated `Rep.res_map_hom_toLinearMap`
+    -> `Rep.resMap_hom_toLinearMap`.
+  - File-level `attribute [local instance] Fintype.ofFinite` (both files) -> named private local instances
+    `instFintypeOfFinite{ShapiroHomologyIsoNegBridge,TateDeflationRestrictionFinite}` (TechDebt §21 recipe).
+  - Tagged `invariantsResSubgroupMap` `@[implicit_reducible]` (TateCohomologyZeroRes; one-line Submodule.inclusion).
+    Added rfl API lemma `homologyCoindIso_inv` (HomologyRestriction) and repointed shapiroHomologyIsoNeg_hom_eq_indIso.
+  - Declared (cite tateLayerRelabelIso verdict `difficult`): deflation_comp_tateRes_layer_zero and the new
+    coeffMapNormKer_relabel_res_coeffNormNormKer_coe. The `respectTransparency.types false` on the degree -1 square
+    was not needed after the extraction; its `erw` telescope became `rw`.
+  - Long proof (degree -1 square, 176 lines at port-source) split into sum_refinedBlock_eq,
+    coeffMapNormKer_relabel_res_coeffNormNormKer_coe, deflation_tateRes_negOne_sub_mem, deflation_tateRes_negOne_mapQ;
+    general lemma tateCohomologyIsoOfCompatiblePair_hom_eq_negIso extracted from the degree <= -2 square (~60 lines,
+    three-questions comment in place).
+  Lessons:
+  - Next time a consumer sums over a type whose `Fintype` instance came from ANOTHER module's private
+    `instFintypeOfFinite<M>`, state the reindexing in your own file and bridge per summand with
+    `rw [<def>]` under `Finset.sum_congr` (rw's closing rfl identifies the two `Fintype.ofFinite` instances);
+    `rw [Equiv.sum_comp …]` against the foreign instance fails with "did not find pattern" and `convert` hides a seam.
+  - Next time a CFT iso is a `(groupHomology.functor k G n).mapIso _ ≪≫ _` composite, do not rewrite its unfolding
+    (`Iso.trans_inv` cannot fire: not type-correct at implicit transparency); add an `_inv`/`_hom` `rfl` API lemma
+    in the defining module (cost: one lemma, ~450 dependents rebuild in ~75 s).
+  - Next time an elementwise rfl API lemma for a def lives in a LATER module (here `tateLayerRelabelIso_hom_hom_apply`
+    in HomologyMackeyInvariantsSideBaseAssembly), isolate the `fun _ => rfl` into one small declared lemma so the big
+    consumers stay seam-free; moving the API lemma into TateRestrictionLimit would clear both declared seams here.
+

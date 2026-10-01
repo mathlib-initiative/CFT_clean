@@ -73,6 +73,12 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
     (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
 
+-- Long proof (~75 lines). Necessary? Mostly yes: the bulk is the *statements* of the two
+-- local steps `hnat` and `key0`, which must spell out the giant `linearYoneda` complexes so
+-- the `homologyπ` junctions match syntactically; the reasoning itself is five rewrites.
+-- Extractable? `key0` is already the partner lemma `homologyπ_completeStandardHomComplexIso…`
+-- re-typed; `hcmp`/`hinv` are the `asIso` characterisation of the comparison iso (one-off).
+-- Constructions fine, strategy direct (peel the presentation iso factor by factor), not circular.
 omit [DecidableEq G] in
 -- `completeStandardHomComplex` reshape vs `(linearYoneda …).mapHomologicalComplex (down ℤ).symm`
 set_option backward.isDefEq.respectTransparency.types false in

@@ -101,6 +101,14 @@ through the continuous closed embedding `incl : A^⊤ ↪ A^U` (`sigmaMap A 1`),
 whose inducing property transfers continuity into `A^U` back to continuity into
 `A^⊤ ≅ A^G` (`invariantsTopology`). -/
 -- blueprint.tex cf:universal-norms-lc (degree-0 residual lift, residual inclusion continuous)
+-- Long proof (≈45 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: continuity into `A^G` is pulled back along the closed
+--   embedding `A^⊤ ↪ A^U` (`IsInducing.continuous_iff`), which needs its continuity,
+--   injectivity and the compact/T2 instances, plus five topology `let`s.
+-- * General lemma to extract, or a construction to fix?  None beyond Mathlib's
+--   `Continuous.isClosedEmbedding`; the composite identity `hcomp` now goes through the API
+--   lemma `residualInvariantsToInvariants_coe`.
+-- * Strategy suboptimal or circular?  Neither.
 theorem continuous_residualInvariantsToInvariants (U : OpenNormalSubgroup G) :
     @Continuous _ _ (flexResidualInvariantsTopology hlc F U) (invariantsTopology hlc)
       ⇑(F.residualInvariantsToInvariants U) := by

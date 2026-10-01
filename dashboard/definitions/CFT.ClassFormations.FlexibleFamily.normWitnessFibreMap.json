@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.normWitnessFibreMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `[U:V] • layerNormTransition h w`, a scalar multiple of a named map.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 slab modules> (before: listed in needs_ours of residualDenomLimit_of_residualToFullTateZero_eq_zero) -> .lake/seams4.json after the tag: hidden_needs_ours 0, no failing theorem names the definition"
+  }
+ ],
+ "reason": "Transparent wrapper: a named expression of known maps (deck index times `layerNormTransition`).",
+ "task": "port-classformations-l15-1",
+ "date": "2026-10-02"
+}

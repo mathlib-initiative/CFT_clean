@@ -421,6 +421,14 @@ Requires `A` level-compact (`hlc`): this is the standing hypothesis of the whole
 proposition `\label{cf:universal-norms-lc}` ("If `C` is level-compact then …"),
 and is what makes the fibre objects compact Hausdorff so König applies. -/
 -- blueprint.tex cf:universal-norms-lc (degree-0 column, residual-lift well-definedness (I))
+-- Long proof (≈41 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: one König application
+--   (`nonempty_sections_of_compact_t2_cofiltered_system`) followed by reading the section at a
+--   layer: fibre condition, universal-norm membership from coherence, flexibility, and the
+--   residual norm identity.
+-- * General lemma to extract, or a construction to fix?  The fibre-object inputs are already
+--   separate lemmas (`normWitnessFibreFunctor_obj_*`); the fibre wrappers are now tagged.
+-- * Strategy suboptimal or circular?  Neither.
 theorem residualDenomLimit_of_residualToFullTateZero_eq_zero
     (d : F.residualInvariantsLimit)
     (hd : ∀ U : OpenNormalSubgroup G,

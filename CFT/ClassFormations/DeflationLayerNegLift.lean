@@ -211,6 +211,19 @@ three induced-homology `mkQ` identities `tateNegIsoHomology_hom_mkQ`,
 `deflationHomology_mkQ`, `tateNegIsoHomology_inv_mkQ`.  Feeds the assembly
 `interLayerTopology_continuous_deflationNeg` (`class-formations-6-5-5-5-2-4-2`). -/
 -- blueprint.tex cf:universal-norms-lc (blueprint.tex 7268–7302), degrees i = -(n+1) ≤ -2
+-- Long proof (≈81 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly statement bulk: the proof peels the three homology
+--   factors of `deflationTateNeg` (`tateNegIsoHomology.hom`, `deflationHomology`,
+--   `tateNegIsoHomology.inv`) one `mkQ` lemma at a time, and each step must state its cocycle
+--   witness in full over the nested `Rep.quotientToInvariants` coefficients.
+-- * General lemma to extract, or a construction to fix?  The mathematical steps are already
+--   extracted (`tateNegIsoHomology_hom_mkQ`, `deflationHomology_mkQ`,
+--   `tateNegIsoHomology_inv_mkQ`, `chainsMap_f_mem_ker_sc_g`).  What remains is a
+--   construction gap: `wholeLayerHomologyEquiv` has no `mkQ` API of its own, so the goal is
+--   first restated (`change`) in the raw `moduleCatHomologyIso` spelling; such a lemma in
+--   `WholeLayerCompact` would delete that restatement (recorded in the annotation).
+-- * Strategy suboptimal or circular?  Neither: it uses `deflationTateNegLift_cycles`, never
+--   this lemma, and mirrors `flexTransitionLift_desc`.
 lemma deflationTateNeg_desc (n : ℕ) [NeZero n] (hi : (Int.negSucc n : ℤ) ≤ 0)
     (z : ↥(wholeLayerCycles A V (Int.negSucc n))) :
     wholeLayerHomologyEquiv (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U)

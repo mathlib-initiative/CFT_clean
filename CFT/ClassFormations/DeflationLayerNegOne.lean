@@ -155,6 +155,15 @@ presentation iso is a continuous bijection from the compact
 by `Continuous.continuous_symm_of_equiv_compact_to_t2` from the forward
 presentation continuity. -/
 -- blueprint.tex cf:universal-norms-lc (7268–7302), degree -1 source presentation compactness
+-- Long proof (≈48 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: compactness is the image of the compact norm kernel under
+--   the continuous surjection `mkQ`; half the lines pin the five topologies by `let`, the rest
+--   prove `normKer (A^V)` closed as the preimage of `{0}` under the continuous layer norm.
+-- * General lemma to extract, or a construction to fix?  The closedness block is the same
+--   argument as `negOneKer_compactSpace`; a shared `normKer` closedness lemma for level-compact
+--   layers would serve both, but the two are stated for different bundled topologies, so the
+--   saving is a few lines.  No construction problem.
+-- * Strategy suboptimal or circular?  Neither (compact image under a continuous surjection).
 theorem negOnePresTopoWhole_compactSpace (hlc : IsLevelCompact A) :
     @CompactSpace _ (negOnePresTopoWhole A V hlc) := by
   -- The norm-kernel subspace `↥(normKer (A^V))` with the `flexFactorTopology`

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.negDegSeamTargetLiftQGen",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `negDegSeamTargetLiftQGen` (CFT/Cup/TateExplicit.lean)",
+   "outcome": "WORKS: named in no row after the tag. captured rows before: `normHom_negDegSeamTargetLiftQGen`, `kernelι_PP_eq_d_targetLiftQGen`.",
+   "evidence": "before: .lake/seams.json (seamcheck --cache none --upstream superset of CFT.Cup.TateExplicit as landed from the draft: 179 FAIL, 37 captured rows with an `ours` constant); after: .lake/seams3.json (same command after this task's tags/API rewrites: 168 FAIL, 0 captured rows with an `ours` constant; the module builds with 0 warnings: `lake build CFT.Cup.TateExplicit`)"
+  }
+ ],
+ "reason": "Transparent wrapper: `Phi (ind C) q (negDegSeamNaiveLift A B C φ m q x (Psi B _ y))`, a composite of the tagged `Phi`/`Psi` with the naive lift (no choice, no data or proof obligations of its own; PORT_STANDARD §5).",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

@@ -289,10 +289,11 @@ open CFT.Foundations CategoryTheory.MonoidalCategory
 theorem indTensorFirstIso_hom_apply (A B : Rep k G) (x : G → A) (b : B) (τ : G) :
     ((indTensorFirstIso A B).hom.hom (x ⊗ₜ[k] b)) τ = x τ ⊗ₜ[k] b := by
   rw [indTensorFirstIso, Rep.mkIso]
-  erw [Rep.hom_ofHom, Representation.Equiv.toIntertwiningMap_mk',
+  rw [Rep.hom_ofHom, Representation.Equiv.toIntertwiningMap_mk',
     Representation.IntertwiningMap.coe_mk, TensorProduct.piLeft]
-  erw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, TensorProduct.comm_tmul,
-    piRight_apply, piRightHom_tmul, LinearEquiv.piCongrRight_apply, TensorProduct.comm_tmul]
+  erw [LinearEquiv.trans_apply]
+  rw [LinearEquiv.trans_apply, TensorProduct.comm_tmul, piRight_apply, piRightHom_tmul,
+    LinearEquiv.piCongrRight_apply, TensorProduct.comm_tmul]
 
 /-- **Projection-formula iso, second slot, on elements**: the underlying map of
 `indTensorSecondIso A B` sends `a ⊗ x` (with `x : G → B`) to the function
@@ -304,9 +305,9 @@ theorem indTensorSecondIso_hom_apply (A B : Rep k G) (a : A) (x : G → B) (τ :
   simp only [Iso.trans_hom, Rep.hom_comp, Functor.mapIso_hom,
     Representation.IntertwiningMap.comp_apply]
   rw [show (indFunctor.map (β_ B A).hom) = indMap (β_ B A).hom from rfl]
-  erw [indMap_hom_apply, indTensorFirstIso_hom_apply]
+  rw [indMap_hom_apply]; erw [indTensorFirstIso_hom_apply]
   rw [Rep.hom_braiding]
-  erw [Representation.Equiv.coe_toIntertwiningMap, Representation.TensorProduct.comm_apply]
+  rw [Representation.Equiv.coe_toIntertwiningMap, Representation.TensorProduct.comm_apply]
 
 omit [Finite G] in
 /-- The constant-inclusion `shiftUpHom A` on elements: `a ↦ (τ ↦ a)`
@@ -439,8 +440,10 @@ theorem indTensorSecondIso_normHom (A B : Rep k G) :
   apply Representation.IntertwiningMap.ext
   refine TensorProduct.ext' fun a x => ?_
   rw [Rep.hom_comp]
-  erw [Representation.IntertwiningMap.comp_apply, normHom_hom_apply, Rep.hom_whiskerLeft,
-    LinearMap.lTensor_tmul, normHom_hom_apply, TensorProduct.tmul_sum]
+  erw [Representation.IntertwiningMap.comp_apply]
+  rw [normHom_hom_apply, Rep.hom_whiskerLeft]
+  erw [LinearMap.lTensor_tmul, normHom_hom_apply]
+  rw [TensorProduct.tmul_sum]
   refine Finset.sum_congr rfl (fun σ _ => ?_)
   rw [indTensorSecondIso_hom_apply]
 
@@ -490,8 +493,10 @@ theorem indTensorFirstIso_normHom (A B : Rep k G) :
   apply Representation.IntertwiningMap.ext
   refine TensorProduct.ext' fun x b => ?_
   rw [Rep.hom_comp]
-  erw [Representation.IntertwiningMap.comp_apply, normHom_hom_apply, Rep.hom_whiskerRight,
-    LinearMap.rTensor_tmul, normHom_hom_apply, TensorProduct.sum_tmul]
+  erw [Representation.IntertwiningMap.comp_apply]
+  rw [normHom_hom_apply, Rep.hom_whiskerRight]
+  erw [LinearMap.rTensor_tmul, normHom_hom_apply]
+  rw [TensorProduct.sum_tmul]
   refine Finset.sum_congr rfl (fun σ _ => ?_)
   rw [indTensorFirstIso_hom_apply]
 
@@ -562,8 +567,8 @@ theorem indPairing_assoc_mid_square (A B C : Rep k G) :
     rw [Representation.IntertwiningMap.rTensor_apply,
       Representation.IntertwiningMap.lTensor_apply]
     simp only [Representation.IntertwiningMap.comp_apply]
-    erw [indTensorSecondIso_hom_apply, indTensorFirstIso_hom_apply,
-      indTensorSecondIso_hom_apply, indTensorFirstIso_hom_apply]
+    rw [indTensorSecondIso_hom_apply, indTensorFirstIso_hom_apply]
+    erw [indTensorSecondIso_hom_apply, indTensorFirstIso_hom_apply]
     rfl
 
 /-! #### Braiding-compatibility of the first- and second-slot shifted pairings
@@ -945,7 +950,7 @@ theorem shiftUp_assoc_mid_square (A B C : Rep k G) :
       = indMap (α_ A B C).hom ≫ cokernel.π (shiftUpHom (A ⊗ (B ⊗ C))) := by
     rw [shiftUpMapIso]
     simp only [cokernel.mapIso_hom]
-    erw [cokernel.π_desc]
+    rw [cokernel.π_desc]
     rfl
   -- Move the associator past the whiskered cokernel projection, then descend both
   -- routes to the induced-term (`Ind_G`) level via the ladder squares
@@ -1002,8 +1007,8 @@ theorem indPairingLeft_assoc (A B C : Rep k G) :
       indMap_hom_apply]
     rw [Representation.IntertwiningMap.rTensor_apply]
     simp only [Representation.IntertwiningMap.comp_apply]
-    erw [indTensorFirstIso_hom_apply, indTensorFirstIso_hom_apply,
-      indTensorFirstIso_hom_apply]
+    rw [indTensorFirstIso_hom_apply]
+    erw [indTensorFirstIso_hom_apply, indTensorFirstIso_hom_apply]
     rfl
 
 section ShiftUpAssocLeft
@@ -1046,7 +1051,7 @@ theorem shiftUp_assoc_left_square (A B C : Rep k G) :
       = indMap (α_ A B C).hom ≫ cokernel.π (shiftUpHom (A ⊗ (B ⊗ C))) := by
     rw [shiftUpMapIso]
     simp only [cokernel.mapIso_hom]
-    erw [cokernel.π_desc]
+    rw [cokernel.π_desc]
     rfl
   -- LHS: push the associator past the whiskered cokernel projection, then descend
   -- to the induced (`Ind_G`) level via `shiftUp_ladder_left_g`. RHS: combine/split

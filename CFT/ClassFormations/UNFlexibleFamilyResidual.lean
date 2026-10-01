@@ -148,6 +148,7 @@ theorem unResidualFixed_invt (A A'' : Rep k G) (j : A ⟶ A'')
 norms: the preimage of `unResidualFixed` (i.e. `A'(U) ⊆ A^U` on `\UN`) under the
 layer map `fixedRepMap A' A i` induced by the injection `i : A' ⟶ A`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`A'(U) ⊆ (A')^U` on `\UN`)
+@[implicit_reducible]
 noncomputable def unResidualSub (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (U : OpenNormalSubgroup G) : Submodule k (Rep.quotientToInvariants A' U.toSubgroup) :=
   (unResidualFixed A A'' j U).comap (fixedRepMap A' A i U.toSubgroup).hom.toLinearMap

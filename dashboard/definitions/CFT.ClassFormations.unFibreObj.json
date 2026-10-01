@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `unFibreObj` (`TopCat.of ↥(unFibreSet a U)` with the layer topology)",
+   "outcome": "worked",
+   "evidence": "seamcheck UNSurjective: `universalNorms_limit_surjective` no longer needs it; UNFibreSystem stays green, hidden ours 0; bash scripts/port-gate.sh -> GATE PASS, hidden ours 0 in 11 modules"
+  }
+ ],
+ "reason": "transparent wrapper: bundling of a subspace as a `TopCat` object; section elements must be read as elements of `unFibreSet`",
+ "task": "port-classformations-l12-3",
+ "date": "2026-10-01"
+}

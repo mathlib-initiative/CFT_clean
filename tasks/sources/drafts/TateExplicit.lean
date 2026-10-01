@@ -3041,6 +3041,7 @@ shifted module `shiftUp B`, transported by the second-slot connecting map. -/
 -- of its second argument (by `subst`), and the snake class identification. (2) lemma to extract?
 -- `hgen` is specific to this cup and its arguments; the substantive inputs are lemmas
 -- (`tateCup_isTateCup`, `tateδ_tateCocycleClass`). (3) suboptimal or circular? No.
+open CFT.Foundations CategoryTheory.Limits in
 /-- **Single second-slot dimension-shift reduction step for `tateCup (0, ·)` on
 cocycle representatives** (blueprint `cup:tate-explicit`, Prop. 2.14, `p = 0`).
 

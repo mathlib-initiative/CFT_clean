@@ -76,6 +76,45 @@ noncomputable local instance instFintypeOfFiniteTateDeltaLayerContinuity (α : T
 
 variable {k : Type u} [CommRing k]
 
+/-- Snake step, algebraic half 1: for a short exact sequence of cochain complexes of modules,
+if `g x₂` is a cocycle then `d x₂` lies in the image of `f` (exactness in degree `i + 1`).
+Extracted from `scLayer_continuous_tateδ` (rule-7 extraction; topology-free). -/
+private lemma snake_d_mem_range_f {M : ShortComplex (CochainComplex (ModuleCat k) ℤ)}
+    (hM : M.ShortExact) (i : ℤ) (x₂ : M.X₂.X i)
+    (hz : (M.X₃.d i (i + 1)).hom ((M.g.f i).hom x₂) = 0) :
+    (M.X₂.d i (i + 1)).hom x₂ ∈ Set.range ⇑(M.f.f (i + 1)).hom := by
+  have hdeg :
+      (M.map (HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℤ) (i + 1))).ShortExact :=
+    (HomologicalComplex.shortExact_iff_degreewise_shortExact M).mp hM (i + 1)
+  have hexact : Function.Exact ⇑(M.f.f (i + 1)).hom ⇑(M.g.f (i + 1)).hom :=
+    (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp hdeg.exact
+  refine (hexact _).mp ?_
+  have hcomm := congrArg (fun φ : M.X₂.X i ⟶ M.X₃.X (i + 1) => φ.hom x₂) (M.g.comm i (i + 1))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomm
+  rw [← hcomm, hz]
+
+/-- Snake step, algebraic half 2: for a short exact sequence of cochain complexes of modules,
+a lift `x₁` of `d x₂` along `f` is a cocycle (injectivity of `f` in degree `i + 2`).
+Extracted from `scLayer_continuous_tateδ` (rule-7 extraction; topology-free). -/
+private lemma snake_lift_d_eq_zero {M : ShortComplex (CochainComplex (ModuleCat k) ℤ)}
+    (hM : M.ShortExact) (i : ℤ) (x₂ : M.X₂.X i) (x₁ : M.X₁.X (i + 1))
+    (hx₁ : (M.f.f (i + 1)).hom x₁ = (M.X₂.d i (i + 1)).hom x₂) :
+    (M.X₁.d (i + 1) (i + 2)).hom x₁ = 0 := by
+  have hdeg :
+      (M.map (HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℤ) (i + 2))).ShortExact :=
+    (HomologicalComplex.shortExact_iff_degreewise_shortExact M).mp hM (i + 2)
+  have hf_inj : Function.Injective ⇑(M.f.f (i + 2)).hom := hdeg.moduleCat_injective_f
+  apply hf_inj
+  rw [map_zero]
+  have hcomm := congrArg (fun φ : M.X₁.X (i + 1) ⟶ M.X₂.X (i + 2) => φ.hom x₁)
+    (M.f.comm (i + 1) (i + 2))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomm
+  rw [← hcomm, hx₁]
+  have hdd := congrArg (fun φ : M.X₂.X i ⟶ M.X₂.X (i + 2) => φ.hom x₂)
+    (M.X₂.d_comp_d i (i + 1) (i + 2))
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
+    LinearMap.zero_apply] using hdd
+
 /-- **Continuity of the finite-layer Tate connecting map `tateδ`** for the compact
 layer topologies (blueprint.tex `cf:tate-les-lc`(i), blueprint.tex ~7250–7356;
 snake step ~7436–7438).
@@ -100,6 +139,15 @@ The hypotheses are exactly the outputs of the term-level continuity deliverables
   `M.f.f (i+1)` (`-2-3`). -/
 -- blueprint.tex cf:tate-les-lc (i) — Continuous (TateCohomology.δ hS i) via the section-free
 -- snake descent through the compact lift space.
+-- Length (rule 7, ~140 lines). Necessary? Mostly: the statement is generic in the raw term
+-- topologies, so every topology must be installed by hand (`let`/`have` block, ~30 lines) and
+-- each continuity step is spelled `@Continuous _ _ t t'`. Extraction: the two algebraic snake
+-- steps (`d x₂ ∈ range f`, the lift is a cocycle) are now `snake_d_mem_range_f` /
+-- `snake_lift_d_eq_zero` above; what remains is one argument — compact lift space `P`, quotient
+-- map `q : P → source layer`, continuous representative `Φ`, `Φ = δ ∘ q` — whose pieces share
+-- the local topologies, so splitting further would re-thread ~15 topology arguments per lemma.
+-- Strategy: the section-free descent is the blueprint's; not circular (`tateδ_scHomologyEquiv_
+-- symm_mk` is the algebraic snake formula, proved independently in `TateSnakeRepr.lean`).
 theorem scLayer_continuous_tateδ
     {F : Type u} [Group F] [Finite F]
     {S : ShortComplex (Rep k F)} (hS : S.ShortExact) (i : ℤ)
@@ -161,15 +209,6 @@ theorem scLayer_continuous_tateδ
   let : TopologicalSpace (tateCohomology S.X₁ (i + 1)) := tLtgt
   have : @T2Space _ tLsrc := hsrcT2
   -- Degreewise short exactness inputs.
-  have hdeg1 :
-      (M.map (HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℤ) (i + 1))).ShortExact :=
-    (HomologicalComplex.shortExact_iff_degreewise_shortExact M).mp hS' (i + 1)
-  have hdeg2 :
-      (M.map (HomologicalComplex.eval (ModuleCat k) (ComplexShape.up ℤ) (i + 2))).ShortExact :=
-    (HomologicalComplex.shortExact_iff_degreewise_shortExact M).mp hS' (i + 2)
-  have hexact1 : Function.Exact ⇑(M.f.f (i + 1)).hom ⇑(M.g.f (i + 1)).hom :=
-    (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp hdeg1.exact
-  have hf2_inj : Function.Injective ⇑(M.f.f (i + 2)).hom := hdeg2.moduleCat_injective_f
   -- === The lift space `P` ==================================================
   -- `P = {(z, x₂) | (M.g.f i) x₂ = z.val}` inside `Z³ × (M.X₂.X i)`; `p.1.1 = z`,
   -- `p.1.2 = x₂`.
@@ -220,22 +259,14 @@ theorem scLayer_continuous_tateδ
   -- For `p : P`, `d x₂` lies in `range f1`.
   have hmem : ∀ p : ↥P, (M.X₂.d i (i + 1)).hom p.1.2 ∈ Set.range ⇑f1 := by
     intro p
-    have hg0 : (M.g.f (i + 1)).hom ((M.X₂.d i (i + 1)).hom p.1.2) = 0 := by
-      have hcomm := congrArg (fun φ : M.X₂.X i ⟶ M.X₃.X (i + 1) => φ.hom p.1.2)
-        (M.g.comm i (i + 1))
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomm
-      -- hcomm : (M.X₃.d i (i+1)) ((M.g.f i) x₂) = (M.g.f (i+1)) ((M.X₂.d i (i+1)) x₂)
-      rw [← hcomm]
-      have hgx₂ := p.2
-      rw [Set.mem_ofPred_eq] at hgx₂
-      rw [hgx₂]
-      have hzcyc : Sc3.g.hom ((p.1.1 : ↥(scCycles Sc3)) : ↑Sc3.X₂) = 0 :=
-        LinearMap.mem_ker.mp p.1.1.2
-      -- `Sc3.g = M.X₃.d i (next i)`, and `next i = i+1`.
-      have hSc3g : (M.X₃.d i (i + 1)).hom ((p.1.1 : ↥(scCycles Sc3)) : ↑Sc3.X₂) = 0 := by
-        rw [← hnext_i]; exact hzcyc
-      exact hSc3g
-    exact (hexact1 ((M.X₂.d i (i + 1)).hom p.1.2)).mp hg0
+    have hgx₂ := p.2
+    rw [Set.mem_ofPred_eq] at hgx₂
+    refine snake_d_mem_range_f hS' i p.1.2 ?_
+    rw [hgx₂]
+    have hzcyc : Sc3.g.hom ((p.1.1 : ↥(scCycles Sc3)) : ↑Sc3.X₂) = 0 :=
+      LinearMap.mem_ker.mp p.1.1.2
+    -- `Sc3.g = M.X₃.d i (next i)`, and `next i = i+1`.
+    rw [← hnext_i]; exact hzcyc
   set x₁ : ↥P → M.X₁.X (i + 1) :=
     fun p => homeoF.symm ⟨(M.X₂.d i (i + 1)).hom p.1.2, hmem p⟩ with hx₁_def
   have hx₁_spec : ∀ p : ↥P, f1 (x₁ p) = (M.X₂.d i (i + 1)).hom p.1.2 := by
@@ -247,20 +278,9 @@ theorem scLayer_continuous_tateδ
   -- `x₁ p` is a cocycle of `M.X₁` in degree `i+1`.
   have hx₁cyc : ∀ p : ↥P, x₁ p ∈ LinearMap.ker Sc1.g.hom := by
     intro p
-    have hker : (M.X₁.d (i + 1) (i + 2)).hom (x₁ p) = 0 := by
-      apply hf2_inj
-      rw [map_zero]
-      have hcomm := congrArg (fun φ : M.X₁.X (i + 1) ⟶ M.X₂.X (i + 2) => φ.hom (x₁ p))
-        (M.f.comm (i + 1) (i + 2))
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomm
-      -- hcomm : (M.X₂.d (i+1) (i+2)) (f1 (x₁ p)) = (M.f.f (i+2)) ((M.X₁.d (i+1) (i+2)) (x₁ p))
-      rw [← hcomm, hx₁_spec p]
-      have hdd := congrArg (fun φ : M.X₂.X i ⟶ M.X₂.X (i + 2) => φ.hom p.1.2)
-        (M.X₂.d_comp_d i (i + 1) (i + 2))
-      simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
-        LinearMap.zero_apply] using hdd
     change x₁ p ∈ LinearMap.ker (M.X₁.d (i + 1) ((ComplexShape.up ℤ).next (i + 1))).hom
-    rw [hnext_i1, LinearMap.mem_ker]; exact hker
+    rw [hnext_i1, LinearMap.mem_ker]
+    exact snake_lift_d_eq_zero hS' i p.1.2 (x₁ p) (hx₁_spec p)
   set Φ : ↥P → Sc1.homology :=
     fun p => (scHomologyEquiv Sc1).symm
       (Submodule.Quotient.mk (⟨x₁ p, hx₁cyc p⟩ : ↥(scCycles Sc1))) with hΦ_def

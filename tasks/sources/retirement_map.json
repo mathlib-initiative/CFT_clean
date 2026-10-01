@@ -1083,5 +1083,12 @@
   "sites": 1,
   "replacement": "deflCoeffNeg_hom_coe",
   "techdebt": "Not a retirement over Mathlib: a homonym collision created inside the port. Task port-duality-l07-1 (commit a4f24e9d1, notes in tasks/port-duality-l07-1.yaml) extracted the body of port-source's `CFT.Duality.deflCoeffNeg_hom_coe` (declared in CFT/Duality/DeflationCoeffCochainNegOne.lean) into the earlier module CFT/Duality/DeflationChainMapNeg.lean under the SAME fully qualified name, generalised from `V U : OpenNormalSubgroup G` (with `(V : Subgroup G)` coercions) to `{V U : Subgroup G} [V.Normal] [U.Normal] [Finite (G \u29f8 V)]`. Lean cannot hold both, and the landed one is judged against the merge base (cannot be renamed back). port-source's statement is the instance `V := \u2191V` of the landed lemma (the `Finite (G \u29f8 \u2191V)` instance is found for an open subgroup of a compact group) \u2014 verified by `lake env lean` on an `example` stating port-source's exact signature and proved by `deflCoeffNeg_hom_coe A C hVU y` (task port-duality-l08-1). The identity replacement only tells sigdiff that the source declaration is expected to be absent from DeflationCoeffCochainNegOne.lean; its one consumer there (`deflNegTermMap_zero_chainsIso\u2080_coeff`) uses the landed lemma unchanged. TechDebt.md Part I \u00a77 item 11 (move the deleted declaration's blueprint tag to the declaration that now proves the fact: DeflationChainMapNeg.lean already carries `blueprint.tex profinite-cohom:deflation`)."
+ },
+ {
+  "removed": "Foundations.shiftDownIter_ihom_iso A 1",
+  "files": 1,
+  "sites": 1,
+  "replacement": "Foundations.shiftDownIter_ihom_iso A (Foundations.QZMod (G := G)) 1",
+  "techdebt": "Not a retirement over Mathlib: a generalisation of a Foundations definition. TechDebt.md Part III \u00a7C16, table 'Kept name, changed signature', row 'new explicit coefficient `V` after `A`/`B`; `QZMod` \u2192 `V`' (`shiftUpIter_ihom_iso`, `shiftDownIter_ihom_iso` now take the coefficient `V`; the blueprint's case is `V = QZMod`), and its port-time edit list for `Cup/TateDualShiftBridge.lean` (`:258` `shiftDownIter_ihom_iso A 1` \u2192 `A QZMod 1`). Same term: port-source's \u2124/`QZMod` definition is the `V := QZMod` instance of the landed one, so the statement of `dualShiftBridgeIsoUp_hom_\u03c4\u2081` is unchanged in content. Whole-application key because the change inserts an argument, not a rename. Added by task port-cup-l16-1."
  }
 ]

@@ -34,13 +34,12 @@ noncomputable local instance fintypeOfFiniteTateAssocShiftUpB : Fintype G := Fin
 
 section ShiftMidUpRHSHelper
 -- The raw `tateδ`'s domain/codomain are `(shiftUpShortComplex ·).X₃`/`.X₁`, defeq to
--- `shiftUp ·`/`·` but not syntactically equal, which makes `rw`/`simp` stall (junction
--- not type-correct under `instances` transparency).  Marking `shiftUp` and
--- `shiftUpShortComplex` locally reducible makes those junction defeqs cheap and keeps the
--- rewrites type-correct, so the associator-naturality + `tateCup_shiftUp_delta_*`
--- transport computation goes through directly (cf. `ShiftMidUpHelper`).
+-- `shiftUp ·`/`·` but not syntactically equal.  PORT (port-cup-l17-1): the source's
+-- section-wide `attribute [local reducible] shiftUp shiftUpShortComplex` toggles and
+-- `maxHeartbeats` overrides are gone: both definitions are `implicit_reducible` upstream
+-- (CFT/Foundations/DimensionShift.lean), so `rw (transparency := .implicit)` crosses the
+-- junctions at the default budget.
 
--- The junction defeq checks are expensive; the extra heartbeat budget covers them.
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 /-- **RHS-bracketing `E`-transport helper for the middle-slot up step**
 (`cup-12-5-3-1-3`). Computes `E ≫ RHS`, where `RHS` is the right-hand side of
@@ -78,9 +77,8 @@ theorem isTateCupAssoc_shift_mid_up_rhs (A B C : Rep k G) (p q r : ℤ) :
           eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + ((q + 1) + r) by ring]; rfl) ≫
           (tateCohomologyFunctor (p + ((q + 1) + r))).map (α_ A B C).inv ≫
           eqToHom (by rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring])) := by
-  -- The reducible attributes on `shiftUp`/`shiftUpShortComplex` (see the section header)
-  -- make the `.X₃`/`.X₁` junction defeqs cheap and keep the goal type-correct, so the
-  -- transport computation is a direct `rw` chain.  Steps: associator naturality moves
+  -- `rw (transparency := .implicit)` crosses the `.X₃`/`.X₁` junctions (see the section
+  -- header), so the transport computation is a direct `rw` chain.  Steps: associator naturality moves
   -- `E` across `(α_ …).hom`; the inner `𝟙 ⊗ ((tateδ ⊗ 𝟙) ≫ cupBC)` is merged and folded
   -- by `tateCup_shiftUp_delta_left B C (B⊗C) 𝟙 q r` (no sign); the resulting inner cup is
   -- split off (`whiskerLeft_comp`), a degree cast `(q+r)+1 = q+1+r` is threaded through the
@@ -119,10 +117,6 @@ end ShiftMidUpRHSHelper
 
 section ShiftLeftUpRHSHelper
 
--- MEASURED (hygiene-heartbeats-27-2): fails at 200000, passes at 400000 (lowered from
--- 800000). Residual nested `(A⊗B)⊗C` ModuleCat whnf/isDefEq during type elaboration
--- (ELABORATION.md 13); not covered by TRANSPORT-API.md (seam-δ owns the shiftUp
--- junction rewrite, not this nested-tensor reduction).
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 /-- **RHS-bracketing `E`-transport helper for the first-slot upward step**
 (`cup-12-5-2-1-2-2-2-2`). Computes `E ≫ RHS`, where
@@ -171,97 +165,16 @@ theorem isTateCupAssoc_shift_left_up_rhs (A B C : Rep k G) (p q r : ℤ) :
         (tateCohomologyFunctor ((p + 1) + (q + r))).map
             (X := (A ⊗ (B ⊗ C) : Rep k G)) (Y := ((A ⊗ B) ⊗ C : Rep k G)) (α_ A B C).inv ≫
         eqToHom (by rw [show ((p + 1) + (q + r) : ℤ) = ((p + 1) + q) + r by ring])) := by
-  -- As in `isTateCupAssoc_shift_mid_up_rhs`, the raw `tateδ`'s domain/codomain are
-  -- `(shiftUpShortComplex A).X₃`/`.X₁`, defeq to `shiftUp A`/`A` but not syntactically
-  -- equal, so `rw`/`simp` (reducible-transparency matching) stall on the associator and
-  -- transports.  We therefore perform every junction-crossing rewrite inside standalone
-  -- term-mode `have`s whose stated endpoints are well-typed (checked at default
-  -- transparency), sidestepping the whole-goal motive type-check.
-  -- `hnat`: associator naturality moves `E` across `(α_ …).hom`; the `tateδ` lands on
-  -- the first slot of the retensored triple.
-  have hnat :
-      tensorHom (tensorHom (TateCohomology.δ (shiftUpShortComplex_shortExact A) p)
-            (𝟙 (tateCohomology B q)))
-          (𝟙 (tateCohomology C r)) ≫
-        (α_ (tateCohomology A (p + 1)) (tateCohomology B q)
-            (tateCohomology C r)).hom =
-      (α_ (tateCohomology ((shiftUpShortComplex A).X₃) p) (tateCohomology B q)
-            (tateCohomology C r)).hom ≫
-        tensorHom (TateCohomology.δ (shiftUpShortComplex_shortExact A) p)
-          (tensorHom (𝟙 (tateCohomology B q))
-            (𝟙 (tateCohomology C r))) :=
-    MonoidalCategory.associator_naturality _ _ _
-  -- `hswap`: the fixed inner `B ⌣ C` cup slides left of the first-slot `tateδ`
-  -- (tensor interchange; both `𝟙`-legs collapse).
-  have hswap :
-      tensorHom (TateCohomology.δ (shiftUpShortComplex_shortExact A) p)
-          (tensorHom (𝟙 (tateCohomology B q))
-            (𝟙 (tateCohomology C r))) ≫
-        tensorHom (𝟙 (tateCohomology A (p + 1)))
-          (tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q r) =
-      tensorHom (𝟙 (tateCohomology ((shiftUpShortComplex A).X₃) p))
-          (tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q r) ≫
-        tensorHom (TateCohomology.δ (shiftUpShortComplex_shortExact A) p)
-          (𝟙 (tateCohomology (B ⊗ C : Rep k G) (q + r))) := by
-    -- With `shiftUp` locally reducible the `simp only` already closes the goal.
-    rw (transparency := .implicit) [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom,
-      id_tensorHom_id, Category.id_comp, Category.comp_id]
-  -- `hstep = (E ≫ α.hom) ≫ (𝟙 ⊗ cupBC) = α'(shiftUp A) ≫ ((𝟙 ⊗ cupBC) ≫ (tateδ ⊗ 𝟙))`,
-  -- assembled purely in term mode so no motive type-check touches the `.X₃`/`.X₁`
-  -- junctions; its endpoints are well-typed, so `rw [hstep]` is safe.
-  have hstep :
-      (tensorHom (tensorHom (TateCohomology.δ (shiftUpShortComplex_shortExact A) p)
-            (𝟙 (tateCohomology B q)))
-          (𝟙 (tateCohomology C r)) ≫
-        (α_ (tateCohomology A (p + 1)) (tateCohomology B q)
-            (tateCohomology C r)).hom) ≫
-        tensorHom (𝟙 (tateCohomology A (p + 1)))
-          (tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q r) =
-      (α_ (tateCohomology ((shiftUpShortComplex A).X₃) p) (tateCohomology B q)
-            (tateCohomology C r)).hom ≫
-        (tensorHom (𝟙 (tateCohomology ((shiftUpShortComplex A).X₃) p))
-            (tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q r) ≫
-          tensorHom (TateCohomology.δ (shiftUpShortComplex_shortExact A) p)
-            (𝟙 (tateCohomology (B ⊗ C : Rep k G) (q + r)))) :=
-    (congrArg (· ≫ tensorHom (𝟙 (tateCohomology A (p + 1)))
-        (tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q r)) hnat).trans
-      ((Category.assoc _ _ _).trans
-        (congrArg ((α_ (tateCohomology ((shiftUpShortComplex A).X₃) p)
-            (tateCohomology B q)
-            (tateCohomology C r)).hom ≫ ·) hswap))
-  -- `hpush`: push the first-slot `tateδ` through the outer `A ⌣ (B⊗C)` cup (no sign),
-  -- landing it on the outer `shiftUp (A⊗(B⊗C))` target.
   have hpush := tateCup_shiftUp_delta_left A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
     (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) p (q + r)
-  -- Bring `d ≫ oc` adjacent.  The junction between `d = tateδ ⊗ 𝟙`
-  -- (codomain uses `(shiftUpShortComplex A).X₁`) and the outer cup `oc` (domain uses
-  -- `A`) is only defeq, not syntactic, so `rw`/`simp` associativity — which elaborate
-  -- their equation arguments at *reducible* transparency — stall on it.  We instead
-  -- build the two associativity steps as standalone `have`s (elaborated at *default*
-  -- transparency, which reduces `.X₁` to `A`), then rewrite with them; afterwards
-  -- REMAINING (cup-12-5-2-1-2-2-2-2-1): `hnat`/`hswap`/`hstep` have folded `E` across
-  -- the associator and slid the fixed inner `B ⌣ C` cup left of the first-slot
-  -- `tateδ`, so (after `simp only [← Category.assoc]; rw [hstep]`) the LHS is the
-  -- left-associated `((((α'.hom ≫ (t1sh ≫ d)) ≫ oc) ≫ map) ≫ eqToHom)` with
-  -- `d = tateδ ⊗ 𝟙`, `oc = tateCup A (B⊗C) (A⊗(B⊗C)) 𝟙 (p+1) (q+r)`, and `hpush :
-  -- d ≫ oc = shc ≫ tateδ_{A⊗(B⊗C)} ≫ eqToHom` (`tateCup_shiftUp_delta_left`) is the
-  -- last rewrite needed.  The obstruction is purely mechanical: folding `hpush`
-  -- requires making `d ≫ oc` adjacent, but every `rw`/`simp`/explicit `Category.assoc`
-  -- that would reassociate across the `d`–`oc` junction re-checks the *defeq-only*
-  -- `(shiftUpShortComplex A).X₁ =?= A` (codomain of `tateδ` vs. domain of the outer
-  -- cup) at reducible transparency and stalls (`Application type mismatch`), while the
-  -- mirror `.X₃ =?= shiftUp A` junction blocks the `reassoc_of% hpush` route.  Only
-  -- `hpush` itself carries the reconciled types.  See the task notes for the four
-  -- attempted routes; deferred to a focused child task.
-  simp only [← Category.assoc]
-  rw [hstep]
-  -- With `shiftUp`/`shiftUpShortComplex` locally reducible (section attribute), the
-  -- `(shiftUpShortComplex A).X₁ =?= A` / `.X₃ =?= shiftUp A` junctions reduce, so plain
-  -- `simp`/`rw` now cross the `d`–`oc` junction: right-associate, fold `hpush`
-  -- (`tateCup_shiftUp_delta_left`) turning `d ≫ oc` into `shc ≫ tateδ ≫ eqToHom`, then
-  -- collapse the adjacent `eqToHom`s.
-  simp only [Category.assoc]
-  rw [reassoc_of% hpush]
+  rw (transparency := .implicit) [MonoidalCategory.associator_naturality_assoc,
+    tensorHom_comp_tensorHom_assoc, id_tensorHom_id, Category.comp_id, Category.id_comp]
+  have hswap : TateCohomology.δ (shiftUpShortComplex_shortExact A) p ⊗ₘ
+      tateCup B C (B ⊗ C : Rep k G) (𝟙 _) q r =
+      (𝟙 _ ⊗ₘ tateCup B C (B ⊗ C : Rep k G) (𝟙 _) q r) ≫
+        (TateCohomology.δ (shiftUpShortComplex_shortExact A) p ⊗ₘ 𝟙 _) := by
+    rw [tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id]
+  rw (transparency := .implicit) [hswap, Category.assoc, reassoc_of% hpush]
 
 end ShiftLeftUpRHSHelper
 
@@ -378,11 +291,6 @@ theorem tateCup_assoc_shift_left_up_core_rhs_bridge (p q r : ℤ) (A B C : Rep k
 -- (defeq to the RHS-helper's `(shiftUpShortComplex A).X₃`, so the assembly's `.trans`
 -- still typechecks) rather than the `.X₃` projection, so no reducibility is needed
 -- to elaborate the statement and `whnf` never unfolds the huge cokernel objects.
--- The first-slot statement is nonetheless heavier to elaborate than the mid-slot
--- template `tateCup_shift_mid_up_core_rhs` (the `shiftUpPairingLeft` cup codomain
--- `shiftUp (A ⊗ (B ⊗ C))` forces a marginally deeper `whnf` at the `tateδ` junction),
--- so the heartbeat budget is raised from 1600000 to 6000000 (as used by other
--- statements in this file); 1600000 deterministically times out at `whnf`.
 -- ELABORATION.md technique 4 (opaque-def core, never `abbrev`): the inline RHS-bridge
 -- statement below drives a deep nested-tensor `whnf`/`isDefEq` at STATEMENT position
 -- (matching the two sides' `shiftUp (A ⊗ (B ⊗ C))` codomains) that timed out at 800000
@@ -500,10 +408,6 @@ theorem tateCup_assoc_shift_left_up_core_rhs (p q r : ℤ) (A B C : Rep k G) :
 
 section ShiftLeftUpCoreLHS
 
--- MEASURED (hygiene-heartbeats-27-2): fails at 400000 (`isDefEq` timeout), passes at
--- 600000 (lowered from 800000). Residual nested `(A⊗B)⊗C` ModuleCat whnf/isDefEq
--- (ELABORATION.md 13); not covered by TRANSPORT-API.md (seam-δ owns the shiftUp
--- junction, not this nested-tensor reduction).
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 /-- **LHS bridge for the first-slot upward combine core** (`cup-12-5-2-1-2-2-2-3-1`).
 Rewrites `M_L`, the fully `shiftUp`-transported left bracketing (EXACTLY the
@@ -576,10 +480,6 @@ end ShiftLeftUpCoreLHS
 
 section ShiftLeftUpCore
 
--- MEASURED (hygiene-heartbeats-27-2): fails at 400000 (`isDefEq` timeout), passes at
--- 600000 (lowered from 800000). Consumer core assembling the nested `(A⊗B)⊗C` bridges;
--- residual nested-tensor whnf/isDefEq during the `rw` alignment (ELABORATION.md 13);
--- not covered by TRANSPORT-API.md (seam-δ owns the junction, not this reduction).
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 /-- **First-slot upward combine core** (`cup-12-5-2-1-2-2-2-3-3`). Assembles the
 first-slot (`A`) upward associativity core `M_L = M_R` from the induction
@@ -634,10 +534,6 @@ theorem tateCup_assoc_shift_left_up_core (A B C : Rep k G) (p q r : ℤ)
         eqToHom (by rw [show ((p + 1) + (q + r) : ℤ) = ((p + 1) + q) + r by ring]; rfl)) := by
   -- Rewrite chain instead of a term-mode `.trans` combine, so no default-
   -- transparency `whnf` is ever forced (the previous timeout at 16M heartbeats).
-  -- With `shiftUp`/`shiftUpShortComplex` locally reducible, the `.X₃ ↦ shiftUp A`
-  -- and `eqToHom (congrArg _ rfl) ↦ 𝟙` junctions collapse at reducible
-  -- transparency, so each `rw` matches syntactically and the residual eqToHom
-  -- bridge is absorbed by `simp only [eqToHom_refl, Category.id_comp]`.
   --   coreLHS  = e ≫ (L₀ ≫ Θ)   [LHS bridge]
   --            = e ≫ (R₀ ≫ Θ)   [rw h : L₀ = R₀]
   --            = e ≫ M_R         [RHS bridge]
@@ -1056,11 +952,9 @@ private theorem tateCup_assoc_shiftUp_combine {𝒞 : Type*} [Category 𝒞]
 section ShiftLeftUpStep
 -- The master/M1/M2 helper statements mention `tateδ` whose domain/codomain are the
 -- `(shiftUpShortComplex ·).X₃`/`.X₁` objects, defeq to `shiftUp ·`/`·` but not
--- syntactically equal; crossing those junctions during the final assembly forces an
--- expensive (post-reorg divergent) `whnf` under `instances` transparency.  Marking
--- `shiftUp`/`shiftUpShortComplex` locally reducible makes those junction defeqs cheap
--- (cf. the sibling helper sections above), which is what lets the term-mode combine
--- go through under the raised heartbeat budget.
+-- syntactically equal.  PORT (port-cup-l17-1): the source's section-wide
+-- `[local reducible] shiftUp shiftUpShortComplex` toggle and heartbeat override are gone
+-- (both definitions are `implicit_reducible` upstream).
 
 /- **First-slot dimension-shift step (shiftUp), for associativity** (blueprint
 `cup:tate` associativity clause, dimension-shifting propagation in slot `A`). The
@@ -1115,7 +1009,7 @@ theorem tateCup_assoc_shiftUp_step_mp (A B C : Rep k G) (p q r : ℤ) :
       (MonoidalCategory.tensorHom (TateCohomology.δ hSA p)
         (𝟙 (tateCohomology B q)))
       (𝟙 (tateCohomology C r))))).1 ?_
-  -- REMAINING (`cup-12-5-2-1-2-2-1-1-3-3`): assemble `S_L = S_R` from M1
+  -- Assemble `S_L = S_R` from M1
   -- (`E ≫ LHS_A^{p+1} = S_L`, `tateCup_shift_left_up_lhs`), `_h`
   -- (`LHS_A^{p+1} = RHS_A^{p+1}`) and M2 (`E ≫ RHS_A^{p+1} = S_R`,
   -- `tateCup_assoc_shiftUp_step_mp_rhs`); rewrite both ends by the LEFT/RIGHT master

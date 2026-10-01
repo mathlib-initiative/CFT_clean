@@ -139,7 +139,8 @@ structure IsTateCup (F : TateCupFamily k G) : Prop where
       F A B C φ p q ≫ (tateCohomologyFunctor (p + q)).map fC
   /-- (ii) Degree-`(0,0)`: induced by `Aᴳ × Bᴳ → Cᴳ` through the norm quotients. -/
   degree_zero : ∀ (A B C : Rep k G) (φ : A ⊗ B ⟶ C),
-    MonoidalCategory.tensorHom (CFT.Foundations.tateH0ToTateZero A) (CFT.Foundations.tateH0ToTateZero B) ≫ F A B C φ 0 0 =
+    MonoidalCategory.tensorHom (CFT.Foundations.tateH0ToTateZero A)
+        (CFT.Foundations.tateH0ToTateZero B) ≫ F A B C φ 0 0 =
       invariantsCup A B C φ ≫ CFT.Foundations.tateH0ToTateZero C
   /-- (iii) First-slot `δ`-compatibility: `δ(α″ ∪ β) = (δα″) ∪ β`. -/
   delta_left : ∀ {SA SC : ShortComplex (Rep k G)} (hSA : SA.ShortExact)
@@ -186,7 +187,7 @@ theorem isTateCup_agree_zero_zero (F F' : TateCupFamily k G)
     (CFT.Foundations.tateTyingExactRight B).2
   -- The tensor of the two epimorphisms is an epimorphism: surjective ⊗ surjective
   -- is surjective in `ModuleCat k`.
-  haveI : Epi (MonoidalCategory.tensorHom (CFT.Foundations.tateH0ToTateZero A)
+  have : Epi (MonoidalCategory.tensorHom (CFT.Foundations.tateH0ToTateZero A)
       (CFT.Foundations.tateH0ToTateZero B)) := by
     rw [ModuleCat.epi_iff_surjective]
     have hsurj := TensorProduct.map_surjective
@@ -302,6 +303,7 @@ theorem indTensorSecondIso_hom_apply (A B : Rep k G) (a : A) (x : G → B) (τ :
   rw [Rep.hom_braiding]
   erw [Representation.Equiv.coe_toIntertwiningMap, Representation.TensorProduct.comm_apply]
 
+omit [Finite G] in
 /-- The constant-inclusion `shiftUpHom A` on elements: `a ↦ (τ ↦ a)`
 (general-`k` form of `Foundations.shiftUpHom_hom_apply`). -/
 -- blueprint.tex foundations:dim-shift (Prop.)
@@ -542,8 +544,7 @@ theorem indPairing_assoc_mid_square (A B C : Rep k G) :
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
   refine TensorProduct.ext' fun ab c => ?_
-  induction ab using TensorProduct.induction_on with
-  | zero => simp
+  induction ab using TensorProduct.inductionOn with
   | add u v hu hv =>
     simp only [TensorProduct.add_tmul, map_add, hu, hv]
   | tmul a x =>
@@ -570,6 +571,7 @@ kernel (`shiftDown`) universal properties gives the two shifted-pairing
 braiding-compatibilities, the prerequisite for the first-slot
 graded-commutativity shift step `cup-12-4-3-1`. -/
 
+omit [Finite G] in
 /-- **Braiding-naturality of the projection-formula isomorphisms**
 (`cup-12-4-3-1-1`): `(indTensorFirstIso A B).hom` (`Ind_G A ⊗ B ≅ Ind_G(A ⊗ B)`)
 agrees with the second-slot iso `indTensorSecondIso B A` conjugated by the
@@ -581,6 +583,7 @@ functoriality of `Ind_G`, using the definition
 theorem indMap_id (A : Rep k G) : indMap (𝟙 A) = 𝟙 (ind A) := by
   apply Rep.hom_ext; ext x; funext τ; simp
 
+omit [Finite G] in
 /-- Functoriality of `Ind_G` on morphisms: `indMap (f ≫ g) = indMap f ≫ indMap g`
 (the `indMap`-level restatement of `indFunctor.map_comp`). -/
 theorem indMap_comp' {A B C : Rep k G} (f : A ⟶ B) (g : B ⟶ C) :
@@ -617,11 +620,13 @@ theorem isIso_shiftUpPairingLeft_id (A B : Rep k G) :
     apply Cofork.IsColimit.hom_ext
       (isColimitOfHasCokernelOfPreservesColimit (tensorRight B) (shiftUpHom A))
     change (cokernel.π (shiftUpHom A) ▷ B) ≫ _ = (cokernel.π (shiftUpHom A) ▷ B) ≫ _
+    -- `shiftUp X` (`implicit_reducible`) vs the projection's codomain `cokernel (shiftUpHom X)`
     rw (transparency := .implicit) [Category.comp_id]
     rw [reassoc_of% (shiftUp_ladder_left_g A B (A ⊗ B) (𝟙 (A ⊗ B))),
       cokernel.π_desc, IsIso.hom_inv_id_assoc]
   · -- inverse ≫ forward = 𝟙, checked after the cokernel projection (epi)
     apply (cancel_epi (cokernel.π (shiftUpHom (A ⊗ B)))).1
+    -- `shiftUp X` (`implicit_reducible`) vs the projection's codomain `cokernel (shiftUpHom X)`
     rw (transparency := .implicit) [Category.comp_id]
     rw [← Category.assoc, cokernel.π_desc, Category.assoc,
       shiftUp_ladder_left_g A B (A ⊗ B) (𝟙 (A ⊗ B)), IsIso.inv_hom_id_assoc]
@@ -691,7 +696,7 @@ theorem isIso_shiftDownPairingLeft_id (A B : Rep k G) :
   -- the middle vertical map is the projection-formula iso, hence an iso
   have hi : indPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B)) = (indTensorFirstIso A B).hom := by
     rw [indPairingLeft, indMap_id, Category.comp_id]
-  haveI hτ₂ : IsIso (indPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B))) := by rw [hi]; infer_instance
+  have hτ₂ : IsIso (indPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B))) := by rw [hi]; infer_instance
   -- the two rows of the ladder
   have hR1 := shiftDownTensorRight_shortExact A B
   have hR2 := Foundations.shiftDownShortComplex_shortExact (A ⊗ B)
@@ -702,23 +707,23 @@ theorem isIso_shiftDownPairingLeft_id (A B : Rep k G) :
       τ₂ := indPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B))
       τ₃ := 𝟙 (A ⊗ B)
       comm₁₂ := by
-        show shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B)) ≫ kernel.ι (normHom (A ⊗ B))
+        change shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B)) ≫ kernel.ι (normHom (A ⊗ B))
             = (kernel.ι (normHom A) ▷ B) ≫ indPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B))
         exact shiftDown_ladder_left_f A B (A ⊗ B) (𝟙 (A ⊗ B))
       comm₂₃ := by
-        show indPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B)) ≫ normHom (A ⊗ B)
+        change indPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B)) ≫ normHom (A ⊗ B)
             = (normHom A ▷ B) ≫ 𝟙 (A ⊗ B)
         exact shiftDown_ladder_left_g A B (A ⊗ B) (𝟙 (A ⊗ B)) }
-  haveI hτ₂' : IsIso φ.τ₂ := hτ₂
-  haveI hτ₃ : IsIso φ.τ₃ := inferInstanceAs (IsIso (𝟙 (A ⊗ B)))
-  haveI : Mono ((Foundations.shiftDownShortComplex A).map (tensorRight B)).f := hR1.mono_f
+  have hτ₂' : IsIso φ.τ₂ := hτ₂
+  have hτ₃ : IsIso φ.τ₃ := inferInstanceAs (IsIso (𝟙 (A ⊗ B)))
+  have : Mono ((Foundations.shiftDownShortComplex A).map (tensorRight B)).f := hR1.mono_f
   -- `τ₁` is mono: it is a left factor of the mono `Row1.f ≫ τ₂`
-  haveI hmono : Mono φ.τ₁ := by
+  have hmono : Mono φ.τ₁ := by
     have h1 : Mono (φ.τ₁ ≫ (Foundations.shiftDownShortComplex (A ⊗ B)).f) := by
       rw [φ.comm₁₂]; infer_instance
     exact mono_of_mono φ.τ₁ (Foundations.shiftDownShortComplex (A ⊗ B)).f
   -- `τ₁` is epi by the (short) five lemma
-  haveI hepi : Epi φ.τ₁ :=
+  have hepi : Epi φ.τ₁ :=
     ShortComplex.epi_of_mono_of_epi_of_mono φ hR1.exact hR2.mono_f inferInstance inferInstance
   exact isIso_of_mono_of_epi φ.τ₁
 
@@ -761,7 +766,7 @@ theorem shiftUpPairingLeft_braiding (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
       = (β_ (ind A) B).hom ≫
         (B ◁ cokernel.π (shiftUpHom A)) ≫ shiftUpPairingRight B A C ((β_ B A).hom ≫ φ) :=
     BraidedCategory.braiding_naturality_left_assoc (cokernel.π (shiftUpHom A)) B _
-  show (cokernel.π (shiftUpHom A) ▷ B) ≫ shiftUpPairingLeft A B C φ
+  change (cokernel.π (shiftUpHom A) ▷ B) ≫ shiftUpPairingLeft A B C φ
       = (cokernel.π (shiftUpHom A) ▷ B) ≫
         ((β_ (shiftUp A) B).hom ≫ shiftUpPairingRight B A C ((β_ B A).hom ≫ φ))
   rw [hnat, shiftUp_ladder_right_g, shiftUp_ladder_left_g, indPairingLeft_braiding]
@@ -824,8 +829,7 @@ theorem indPairingRight_assoc (A B C : Rep k G) :
           ≫ indMap (α_ A B C).inv := by
   apply Rep.hom_ext
   refine Representation.IntertwiningMap.ext (TensorProduct.ext' fun w x => ?_)
-  induction w using TensorProduct.induction_on with
-  | zero => simp only [TensorProduct.zero_tmul, map_zero]
+  induction w using TensorProduct.inductionOn with
   | add w1 w2 h1 h2 => rw [TensorProduct.add_tmul, map_add, map_add, h1, h2]
   | tmul a b =>
     funext τ
@@ -833,9 +837,7 @@ theorem indPairingRight_assoc (A B C : Rep k G) :
     simp only [indPairingRight, Rep.hom_comp,
       Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply,
       Representation.IntertwiningMap.coe_toLinearMap, Rep.hom_whiskerLeft,
-      Rep.hom_hom_associator, Rep.hom_inv_associator,
-      Representation.Equiv.coe_toIntertwiningMap,
-      Representation.IntertwiningMap.id_apply, Representation.TensorProduct.assoc_apply]
+      Rep.hom_hom_associator, Representation.Equiv.coe_toIntertwiningMap]
     -- reduce the remaining projection-formula iso on elements; both sides agree
     erw [indTensorSecondIso_hom_apply]
 
@@ -928,7 +930,7 @@ theorem shiftUp_assoc_mid_square (A B C : Rep k G) :
   -- cofork projection of the colimit `tensorLeft A ⋙ tensorRight C` applied to the
   -- defining cokernel of `shiftUpHom B` (both whiskerings preserve this colimit),
   -- hence an epimorphism.
-  haveI hepi : Epi ((A ◁ cokernel.π (shiftUpHom B)) ▷ C) :=
+  have hepi : Epi ((A ◁ cokernel.π (shiftUpHom B)) ▷ C) :=
     Cofork.IsColimit.epi (isColimitOfHasCokernelOfPreservesColimit
       (tensorLeft A ⋙ tensorRight C) (shiftUpHom B))
   refine (cancel_epi ((A ◁ cokernel.π (shiftUpHom B)) ▷ C)).1 ?_
@@ -945,7 +947,9 @@ theorem shiftUp_assoc_mid_square (A B C : Rep k G) :
   -- `shiftUp_ladder_left_g`/`shiftUp_ladder_right_g` (alternately combining and
   -- splitting the whiskerings), rewrite the `shiftUpMapIso` projection with `hmap`,
   -- and close with the ind-level associator square `indPairing_assoc_mid_square`.
-  rw (transparency := .implicit) [associator_naturality_middle_assoc A (cokernel.π (shiftUpHom B)) C]
+  -- `shiftUp X` (`implicit_reducible`) vs the projection's codomain `cokernel (shiftUpHom X)`
+  rw (transparency := .implicit)
+    [associator_naturality_middle_assoc A (cokernel.π (shiftUpHom B)) C]
   rw [← MonoidalCategory.whiskerLeft_comp_assoc,
       shiftUp_ladder_left_g B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G)),
       MonoidalCategory.whiskerLeft_comp_assoc,
@@ -982,17 +986,15 @@ theorem indPairingLeft_assoc (A B C : Rep k G) :
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
   refine TensorProduct.ext' fun ab c => ?_
-  induction ab using TensorProduct.induction_on with
-  | zero => simp
+  induction ab using TensorProduct.inductionOn with
   | add u v hu hv =>
     simp only [TensorProduct.add_tmul, map_add, hu, hv]
   | tmul x b =>
     funext τ
-    have hR : (α_ (ind A) B C).hom.hom ((x ⊗ₜ[k] b) ⊗ₜ[k] c) = x ⊗ₜ[k] (b ⊗ₜ[k] c) := rfl
     simp only [indPairingLeft, Rep.hom_comp, Rep.hom_whiskerRight,
       Rep.hom_hom_associator, Rep.hom_id, Representation.IntertwiningMap.coe_toLinearMap,
       Representation.IntertwiningMap.comp_apply, Representation.IntertwiningMap.id_apply,
-      indMap_hom_apply, hR]
+      indMap_hom_apply]
     rw [Representation.IntertwiningMap.rTensor_apply]
     simp only [Representation.IntertwiningMap.comp_apply]
     erw [indTensorFirstIso_hom_apply, indTensorFirstIso_hom_apply,
@@ -1029,7 +1031,7 @@ theorem shiftUp_assoc_left_square (A B C : Rep k G) :
   -- `(cokernel.π (shiftUpHom A) ▷ B) ▷ C` is the cofork projection of the colimit
   -- `tensorRight B ⋙ tensorRight C` applied to `shiftUpHom A` (both whiskerings
   -- preserve this colimit), hence an epimorphism; cancel it on the left.
-  haveI hepi : Epi ((cokernel.π (shiftUpHom A) ▷ B) ▷ C) :=
+  have hepi : Epi ((cokernel.π (shiftUpHom A) ▷ B) ▷ C) :=
     Cofork.IsColimit.epi (isColimitOfHasCokernelOfPreservesColimit
       (tensorRight B ⋙ tensorRight C) (shiftUpHom A))
   refine (cancel_epi ((cokernel.π (shiftUpHom A) ▷ B) ▷ C)).1 ?_
@@ -1045,6 +1047,7 @@ theorem shiftUp_assoc_left_square (A B C : Rep k G) :
   -- to the induced (`Ind_G`) level via `shiftUp_ladder_left_g`. RHS: combine/split
   -- the whiskerings and descend both outer routes, rewrite the `shiftUpMapIso`
   -- projection with `hmap`, and close with `indPairingLeft_assoc`.
+  -- `shiftUp X` (`implicit_reducible`) vs the projection's codomain `cokernel (shiftUpHom X)`
   rw (transparency := .implicit) [associator_naturality_left_assoc (cokernel.π (shiftUpHom A)) B C]
   rw [shiftUp_ladder_left_g A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)),
       ← MonoidalCategory.comp_whiskerRight_assoc,
@@ -1250,7 +1253,7 @@ noncomputable def shiftDownShortComplexMap {A B : Rep k G} (f : A ⟶ B) :
   τ₃ := f
   comm₁₂ := shiftDownMap_ι f
   comm₂₃ := by
-    show indMap f ≫ normHom B = normHom A ≫ f
+    change indMap f ≫ normHom B = normHom A ≫ f
     rw [← indFunctor_map f]; exact normHom_naturality f
 
 @[simp] theorem shiftDownShortComplexMap_τ₁ {A B : Rep k G} (f : A ⟶ B) :
@@ -1278,8 +1281,7 @@ theorem indTensorSecondIso_assoc_right (A B C : Rep k G) :
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
   refine TensorProduct.ext' fun w x => ?_
-  induction w using TensorProduct.induction_on with
-  | zero => rw [TensorProduct.zero_tmul, map_zero, map_zero]
+  induction w using TensorProduct.inductionOn with
   | add w1 w2 h1 h2 => rw [TensorProduct.add_tmul, map_add, map_add, h1, h2]
   | tmul a b =>
     funext τ
@@ -1304,8 +1306,7 @@ theorem indTensorFirstIso_assoc_left (A B C : Rep k G) :
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
   refine TensorProduct.ext' fun w c => ?_
-  induction w using TensorProduct.induction_on with
-  | zero => rw [TensorProduct.zero_tmul, map_zero, map_zero]
+  induction w using TensorProduct.inductionOn with
   | add w1 w2 h1 h2 => rw [TensorProduct.add_tmul, map_add, map_add, h1, h2]
   | tmul x b =>
     funext τ

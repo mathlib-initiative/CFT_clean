@@ -233,7 +233,8 @@ arbitrary degree `d`).  Only the first factor (the seam/`componentNegEquiv`
 evaluation) is touched; the second factor `g b` passes through unchanged.  Needed
 for the general target degree `q`, where the second cup factor lands at degree
 `d = (n+1)+q`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, target degree q) — first-slot pairing general
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, target degree q) — first-slot pairing,
+-- general
 lemma componentNeg_reduce_tensor_termIso_single_gen
     (A : Rep k G) {B' : Rep k G} (n : ℕ) (d : ℤ)
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
@@ -267,6 +268,7 @@ lemma componentNeg_reduce_tensor_termIso_single_gen
   convert tateComplexIsoLinearYoneda.componentNegEquiv_reduce_dsx_inv_single A n x u using 4 <;>
     congr!
 
+omit [Finite G] [DecidableEq G] in
 /-- **First-factor equivariant collapse.**  The negative-degree first factor value
 `A.ρ (u 0) (x (partialProd …))` collapses, using the equivariance of `x` and
 `Fin.partialProd_left_inv`, to `x u`.  Used in the (3a) contraction. -/
@@ -293,6 +295,7 @@ lemma diagonalHomEquiv_symm_termIso_inv_single (B : Rep k G) (m : ℕ)
   rw [diagonalHomEquiv_symm_apply]
   rfl
 
+omit [Finite G] [DecidableEq G] in
 /-- **`Psi`-cochain equivariance.**  `B.ρ g (Psi B m y h) = Psi B m y (g • h)` where
 `g • h = fun i => g * h i` is the diagonal action.  Used in the (3a) contraction to
 absorb the `C.ρ (c 0)` frame from the RHS into the summation tuple. -/
@@ -300,7 +303,7 @@ absorb the `C.ρ (c 0)` frame from the RHS into the summation tuple. -/
 lemma Psi_rho (B : Rep k G) (m : ℕ) (y : (Fin m → G) → B) (g : G)
     (h : Fin (m + 1) → G) :
     B.ρ g (Psi B m y h) = Psi B m y (fun i => g * h i) := by
-  show B.ρ g (B.ρ (h 0) _) = B.ρ (g * h 0) _
+  change B.ρ g (B.ρ (h 0) _) = B.ρ (g * h 0) _
   rw [← Module.End.mul_apply, ← map_mul]
   refine congrArg (B.ρ (g * h 0)) (congrArg y (funext fun i => ?_))
   group
@@ -327,7 +330,7 @@ lemma rhs_eval (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (n : ℕ)
       (Phi C 0 (tateNegCupCochain A B C φ (n + 1) 0 (x : (Fin (n + 1) → G) → A)
         (Psi B (n + 1) y)))).hom (MonoidAlgebra.single c' 1) = _
   rw [diagonalHomEquiv_symm_apply]
-  show C.ρ (c' 0) (tateNegCupCochain A B C φ (n + 1) 0 (x : (Fin (n + 1) → G) → A)
+  change C.ρ (c' 0) (tateNegCupCochain A B C φ (n + 1) 0 (x : (Fin (n + 1) → G) → A)
         (Psi B (n + 1) y)
         (Fin.partialProd (fun i : Fin 0 => (c' i.castSucc)⁻¹ * c' i.succ))) = _
   have hpp : (Fin.partialProd (fun i : Fin 0 => (c' i.castSucc)⁻¹ * c' i.succ) : Fin 1 → G)
@@ -341,7 +344,8 @@ lemma rhs_eval (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (n : ℕ)
         ((x : (Fin (n + 1) → G) → A) τ' ⊗ₜ[k]
           Psi B (n + 1) y (Fin.append (fun i => τ' i.rev) (fun _ : Fin 1 => (1 : G))))
       = A.ρ (c' 0) ((x : (Fin (n + 1) → G) → A) τ') ⊗ₜ[k]
-          B.ρ (c' 0) (Psi B (n + 1) y (Fin.append (fun i => τ' i.rev) (fun _ : Fin 1 => (1 : G)))) := by
+          B.ρ (c' 0)
+            (Psi B (n + 1) y (Fin.append (fun i => τ' i.rev) (fun _ : Fin 1 => (1 : G)))) := by
     rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
   rw [← Rep.hom_comm_apply φ (c' 0), htmul, ← x.2 (c' 0) τ', Psi_rho]
   refine congrArg (Rep.Hom.hom φ) (congrArg₂ (· ⊗ₜ[k] ·) rfl ?_)
@@ -381,7 +385,7 @@ lemma cochainCup_componentNeg_diagonalHomEquiv_eq (A B C : Rep k G) (φ : A ⊗ 
   intro c
   apply LinearMap.ext_ring
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-    LinearMap.comp_apply, Finsupp.lsingle_apply, MonoidAlgebra.lsingle_apply,
+    LinearMap.comp_apply, MonoidAlgebra.lsingle_apply,
     Representation.IntertwiningMap.toLinearMap_apply]
   rw [reindexDiag_phiMinusPlus_termIso_inv_single k G
     (Int.negSucc n + ((n + 1 : ℕ) : ℤ)).toNat (-Int.negSucc n).toNat (by omega)
@@ -420,7 +424,7 @@ lemma cochainCup_componentNeg_diagonalHomEquiv_eq (A B C : Rep k G) (φ : A ⊗ 
     · exact (Fin.append_left _ _ _).trans (Fin.append_left (fun j => τ j.rev) _ j).symm
     · rw [Fin.fin_one_eq_zero j, Fin.append_right]
       simp only [Fin.append, Fin.addCases, Fin.natAdd, Fin.subNat, Fin.cast]
-      rw [dif_neg (by simp only [Fin.val_zero]; omega)]
+      rw [dite_eq_right (by simp only [Fin.val_zero]; omega)]
       have hidx : n + 1 + 0 - (-Int.negSucc n).toNat = 0 := by omega
       simp only [Fin.val_zero, eqRec_eq_cast, hidx, cast_eq]
 
@@ -478,7 +482,7 @@ lemma rhs_eval_qgen (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (n : ℕ)
       (Phi C q (tateNegCupCochain A B C φ (n + 1) q (x : (Fin (n + 1) → G) → A)
         (Psi B ((n + 1) + q) y)))).hom (MonoidAlgebra.single c' 1) = _
   rw [diagonalHomEquiv_symm_apply]
-  show C.ρ (c' 0) (tateNegCupCochain A B C φ (n + 1) q (x : (Fin (n + 1) → G) → A)
+  change C.ρ (c' 0) (tateNegCupCochain A B C φ (n + 1) q (x : (Fin (n + 1) → G) → A)
         (Psi B ((n + 1) + q) y)
         (Fin.partialProd (fun i : Fin q => (c' i.castSucc)⁻¹ * c' i.succ))) = _
   rw [tateNegCupCochain_apply, map_sum]
@@ -538,7 +542,7 @@ lemma cochainCup_componentNeg_diagonalHomEquiv_eq_qgen (A B C : Rep k G) (φ : A
   intro c
   apply LinearMap.ext_ring
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-    LinearMap.comp_apply, Finsupp.lsingle_apply, MonoidAlgebra.lsingle_apply,
+    LinearMap.comp_apply, MonoidAlgebra.lsingle_apply,
     Representation.IntertwiningMap.toLinearMap_apply]
   rw [reindexDiag_phiMinusPlus_termIso_inv_single k G
     (Int.negSucc n + (((n + 1) + q : ℕ) : ℤ)).toNat (-Int.negSucc n).toNat (by omega)
@@ -564,9 +568,9 @@ lemma cochainCup_componentNeg_diagonalHomEquiv_eq_qgen (A B C : Rep k G) (φ : A
     refine Fin.addCases (m := n + 1) (n := q + 1) (fun j => ?_) (fun j => ?_) i
     · exact (Fin.append_left _ _ _).trans (Fin.append_left (fun j => τ j.rev) _ j).symm
     · simp only [Fin.append, Fin.addCases, Fin.natAdd, Fin.subNat, Fin.cast]
-      rw [dif_neg (by omega : ¬ n + 1 + (↑j : ℕ) < (-Int.negSucc n).toNat),
-        dif_neg (by omega : ¬ n + 1 + (↑j : ℕ) < n + 1)]
-      simp only [show (-Int.negSucc n).toNat = n + 1 from by omega, eqRec_eq_cast, cast_cast,
+      rw [dite_eq_right (by omega : ¬ n + 1 + (↑j : ℕ) < (-Int.negSucc n).toNat),
+        dite_eq_right (by omega : ¬ n + 1 + (↑j : ℕ) < n + 1)]
+      simp only [show (-Int.negSucc n).toNat = n + 1 from by omega, eqRec_eq_cast,
         cast_eq]
 
 /-- **Piece (3a), general target degree `q ≥ 1`.**  The general-`q` analogue of

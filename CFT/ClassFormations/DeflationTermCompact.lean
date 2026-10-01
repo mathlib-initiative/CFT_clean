@@ -274,6 +274,9 @@ packaged as an `OpenNormalSubgroup` (open since the quotient is finite discrete;
 normal as the image of the normal `U` under the surjection `mk' V`). This is the
 subgroup of `G ⧸ V` used to build the intermediate Tate complex. -/
 -- blueprint.tex cf:universal-norms-lc — the layer subgroup `U/V ◁ G/V`
+-- `@[implicit_reducible]`: a packaging of the known subgroup `quotOfQuot V U` (the other fields
+-- are Props), so `(quotOfQuotONS V U).toSubgroup` and `quotOfQuot V U` agree at `.implicit`.
+@[implicit_reducible]
 def quotOfQuotONS : OpenNormalSubgroup (G ⧸ V.toSubgroup) where
   toSubgroup := quotOfQuot V.toSubgroup U.toSubgroup
   isOpen' := isOpen_discrete _
@@ -1147,5 +1150,29 @@ theorem interLayerTopology_continuous_deflationTateZero (hlc : IsLevelCompact A)
   refine (h3.comp (h2.comp h1)).congr (fun x => ?_)
   rw [deflationTateZero_eq]
   rfl
+
+
+section SigmaMapOneEmbedding
+
+variable {A : Rep k G}
+
+omit [IsTopologicalGroup G] [CompactSpace G] in
+/-- **The layer inclusion `A^P ↪ A^V` is an embedding** for the level-compact layer
+topologies: realised as the action map `sigmaMap A 1` (`V ⊆ P`), it is a continuous injection
+from the compact layer `A^P` into the Hausdorff layer `A^V`, hence a closed embedding.
+Extracted from the degree-`(-1)`/`(≤ -2)` continuity lemmas of `DeflationTermCompactNeg` /
+`DeflationTermCompactNegOne`, which reduce continuity into `A^P` along it. -/
+theorem IsLevelCompact.isEmbedding_sigmaMap_one (hlc : IsLevelCompact A)
+    (P V : OpenSubgroup G) (hVP : ∀ v : G, v ∈ V → (1 : G)⁻¹ * v * (1 : G) ∈ P) :
+    @Topology.IsEmbedding _ _ (hlc.topology P) (hlc.topology V) (sigmaMap A (1 : G) hVP) := by
+  let tP : TopologicalSpace (invSub A P) := hlc.topology P
+  let tV : TopologicalSpace (invSub A V) := hlc.topology V
+  have : CompactSpace (invSub A P) := hlc.compactSpace P
+  have : T2Space (invSub A V) := hlc.t2Space V
+  have hinj : Function.Injective (sigmaMap A (1 : G) hVP) := fun x y hxy => Subtype.ext <| by
+    simpa only [sigmaMap_apply, map_one, Module.End.one_apply] using congrArg Subtype.val hxy
+  exact ((hlc.continuous_sigmaMap P V (1 : G) hVP).isClosedEmbedding hinj).isEmbedding
+
+end SigmaMapOneEmbedding
 
 end CFT.ClassFormations

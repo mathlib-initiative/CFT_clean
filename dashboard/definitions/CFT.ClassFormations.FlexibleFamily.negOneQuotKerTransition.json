@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.negOneQuotKerTransition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (NegOneQuotFibreSystem.lean)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 l14-1 modules>: before, `negOneSubTransition_mk` (declared with a `.types` marker) needed negOneQuotKerTransition; after the tag it passes at `.implicit` and the marker was removed (build green)."
+  }
+ ],
+ "reason": "`restrictedCoeffNormKer` instantiated at `S_· = F.sub ·`: a transparent specialisation.",
+ "task": "port-classformations-l14-1",
+ "date": "2026-10-07"
+}

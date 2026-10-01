@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.Ksub",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "add `mem_Ksub_iff : g ∈ Ksub U H σ ↔ g ∈ H ∧ σ * g * σ⁻¹ ∈ U` (via `rw [Ksub, Subgroup.mem_inf, mem_conjSubgroup_inv_iff]`) in CFT/ProfiniteCohomology/HomologyDoubleCoset.lean, replacing the port-source `change … ∈ H ⊓ conjSubgroup U _⁻¹` and `inf_le_right` steps",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyDoubleCoset -> hidden_needs_ours 0 (was 2)"
+  }
+ ],
+ "reason": "Subgroup defined as an infimum; its membership lemma is the intended unfolding point. Kept in the consumer module for the same rebuild reason as dcRep; can move to Foundations/DoubleCoset.lean.",
+ "task": "port-profinitecohomology-l15-1",
+ "date": "2026-10-07"
+}

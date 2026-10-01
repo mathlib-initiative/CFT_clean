@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l15-1
 title: "Port 4 ProfiniteCohomology module(s), import level 15, slab 8: HomologyDoubleCoset, HomologyMackeyInvariantsSideBaseAssembly, HomologyRestrictionShapiroDegOneKernel, WhiskerEvalColim"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-3, port-profinitecohomology-l01-4, port-profinitecohomology-l01-7, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2, port-profinitecohomology-l11-1, port-profinitecohomology-l14-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,32 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 15).
+  2026-10-07 (worker, session 1): all four modules ported; full `lake build` green; GATE PASS
+  (93 theorems in 6 modules, hidden ours 0, declared ours 0).
+  - Import collision: TateShapiroNegDesc and HomologyRestrictionShapiroDesc both declared a public
+    `local instance instFintypeOfFiniteLocal`; importing both (DegOneKernel) failed with
+    "environment already contains". Both are now `private` (no consumer names them).
+  - File-level `attribute [local instance] Fintype.ofFinite` (DoubleCoset, Assembly, DegOneKernel)
+    -> named `private noncomputable local instance instFintypeOfFiniteLocal`.
+  - Assembly: `fixedRep` -> `Rep.quotientToInvariants` (map). Its `hrelabel := rfl` ladder through
+    `tateLayerRelabelIso` (verdict `difficult`, task l09-1, for a different consumer) replaced by a
+    local rfl-API lemma `tateLayerRelabelIso_hom_hom_apply`; that removed the seam here.
+  - HomologyDoubleCoset: rfl-API `conjCoeffHomology_hom_apply`; the 150-line
+    `mackeyNorm_coinv_eq_sum_dcTermHomology_zero` split into `mem_conjSubgroup_inv_iff`,
+    `mem_Ksub_iff`, `dcMk_dcRep`, `injective_/surjective_/bijective_dcSigma_rightCosets` + a 47-line
+    main proof (three-questions comment). Verdicts: conjCoeffHomology, Foundations.dcRep,
+    Foundations.Ksub = api-lemma (the dcRep/Ksub lemmas live in the consumer module to avoid
+    rebuilding Foundations.DoubleCoset's dependents; they can move there later).
+  - `erw [hom_eqToHom_res_apply, …]` in `dcTermHomology_zero_H0Iso` kept: the eqToHoms relate
+    `Rep.res f (Rep.res g A)` with a different inner rep, so `rw` cannot match (comment in place).
+  - WhiskerEvalColim: `[TopologicalSpace k] [DiscreteTopology k] [T2Space G]` were unused by every
+    theorem -> dropped from the section `variable` line (stronger statements; sigdiff clean).
+  Lessons:
+  - Next time a ported module imports two already-landed modules, grep them for public
+    `local instance instFintypeOfFiniteLocal`: a non-`private` one collides at import
+    ("environment already contains"); make it `private` in the defining module.
+  - Next time `seamcheck` names a `difficult`-verdict definition through a `have h : … := rfl; rw [h]`
+    ladder, check whether a one-line rfl-API lemma in the consumer kills it: the verdict is about
+    another consumer's statement, not every use (cost here: 1 build).
+  - Next time every theorem of a file trips `unusedSectionVars` on the same binders, drop them from
+    the `variable` line instead of stacking one `omit … in` per theorem (TechDebt.md §12 cascades).

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l10-1
 title: "Port 6 ProfiniteCohomology module(s), import level 10, slab 6: CompleteStandardHomIsoGroupHomologyChainRepr, ContinuousInfResContShiftLayerDeltaNat, CorLayerCoeffTransportDelta, FiniteLayerCorSquare, HomologyMacke"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l09-2, port-profinitecohomology-l01-4, port-profinitecohomology-l03-1, port-profinitecohomology-l04-2, port-profinitecohomology-l05-2, port-profinitecohomology-l06-1, port-profinitecohomology-l07-4, port-profinitecohomology-l08-1, port-profinitecohomology-l09-1, port-profinitecohomology-l09-2, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."

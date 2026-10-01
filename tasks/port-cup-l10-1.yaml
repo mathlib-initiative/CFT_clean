@@ -116,3 +116,4 @@ notes: |
     can expose a hidden `ours` seam the gate then fails on; re-run seamcheck on the module after every such cleanup
     (~4 min: `python3 dashboard/tools/seamcheck.py --repo . --cache none --out .lake/s.json CFT.Cup.TateConnectingCochain`).
   2026-10-01: DiagonalChain landed by port-cup-l10-1-1 (see its notes); all five modules of this chunk are on the branch.
+  Lessons: none — this closure only records that the last module (DiagonalChain) landed; its lessons are in port-cup-l10-1-1.

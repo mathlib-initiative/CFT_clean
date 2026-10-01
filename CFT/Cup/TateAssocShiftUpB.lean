@@ -522,7 +522,7 @@ theorem tateCup_assoc_shift_left_up_core (A B C : Rep k G) (p q r : ℤ)
   have hrhs := tateCup_assoc_shift_left_up_core_rhs p q r A B C
   rw [tateCup_assoc_shift_left_up_core_rhs_lhs, tateCup_assoc_shift_left_up_core_rhs_rhs] at hrhs
   rw [tateCup_assoc_shift_left_up_core_lhs p q r A B C, h, hrhs]
-  rfl
+  rw (transparency := .implicit) [eqToHom_refl, Category.id_comp]
 
 end ShiftLeftUpCore
 

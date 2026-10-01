@@ -3,7 +3,7 @@ id: port-classformations-l10-1
 title: "Port 4 ClassFormations module(s), import level 10, slab 6: RestrictedDeflationTransition, TateProfiniteNegOneInvLim, UNSurjectivityColumn, UniversalNormFlexibleFamily"
 status: open
 priority: default
-depends_on: [port-classformations-l01-1, port-classformations-l06-1, port-classformations-l08-2, port-classformations-l09-1]
+depends_on: [port-classformations-l01-1, port-classformations-l06-1, port-classformations-l08-2, port-classformations-l09-1, port-classformations-l10-1-1]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 6 · chunk `port-classformations-l10-1` · import level 10 (all imports are already in this repository or in chunks this task depends on).
@@ -57,3 +57,33 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 10).
+
+  2026-10-01 (worker, session 1): three of the four modules landed, green, warning-free, seam-clean
+  (seamcheck: hidden `ours` 0):
+    - `UniversalNormFlexibleFamily`: `fixedRep A U` → `Rep.quotientToInvariants A U` (map). Nothing else.
+    - `TateProfiniteNegOneInvLim`: both `.types` options were not load-bearing (removed);
+      `tateNegOneSectionFun_mem` repointed through `rw [mem_tateNegOneLimitSub, tateNegOneLimit, mem_AddInvLim]`
+      (cites the `AddInvLim` api-lemma verdict; new verdict `tateNegOneLimit`: api-lemma) + `omit [TotallyDisconnectedSpace G] in`.
+    - `UNSurjectivityColumn`: `fixedRep` repointed; `@[implicit_reducible]` on `unLayerRep`
+      (`Rep.subrepresentation` of fixed pieces), `unResidualA'` (`LinearMap.ker` relabel), `unSurjColumn`
+      (`ShortComplex.mk` of known maps) — the first one made the `.types` option on `unSurjColumn` unnecessary
+      (removed with its BUMP comment); new rfl API lemmas `unNormImageRepHom_hom_toLinearMap`,
+      `unNormImageRepHom_hom_apply`, `unSurjColumn_f`, `unSurjColumn_g`; `unSurjColumn_shortExact`,
+      `unNormImageMap_unLayerTransition`, `unSourceToResidual_injective` repointed onto API lemmas;
+      `show` → `change` (linter). Verdict files for all nine definitions under `dashboard/definitions/`.
+  `RestrictedDeflationTransition` (3854 lines) is split off to `port-classformations-l10-1-1`; this task depends
+  on it and is complete when it is. Its green, warning-free draft is `tasks/sources/drafts/RestrictedDeflationTransition.lean`.
+
+  Lessons:
+    - Next time, `grep -c "^theorem\|^lemma"` and `plen` the biggest module first: a 3800-line module with ~30
+      unverdicted definitions, 14 proofs > 40 lines and 21 `erw` is a session by itself; split it off before
+      spending the session on its mechanical cleanup.
+    - Next time, run seamcheck on a > 2000-line module with `--timeout 3600` in the background (nohup) from the
+      start: the default 1500 s timed out after 94 theorems (`.lake/seams_big.json` `partial: true`); the rows stream to
+      `.lake/seamcheck/<module>.<pid>.rows` and are deleted when the run ends — copy them.
+    - Watch for `omit … in` cascades: the unused-section-variable linter only reports a theorem once the lemmas it
+      uses stopped requiring the variable, so each round of omits exposes the next (3 build rounds here); and the
+      listed variables must be copied exactly (`cannot omit referenced section variable` otherwise).
+    - `perl -pi` on identifiers with non-ASCII letters (`tateδ`) needs `-CSD -Mutf8`, else `\b` never matches after `δ`.
+    - Tagging the `Rep.subrepresentation` wrapper (`unLayerRep`) removed a BUMP-era `.types` option outright: when a
+      `.types` option is justified by "def-wrapped carrier vs its unfolding", try `@[implicit_reducible]` on the wrapper first.

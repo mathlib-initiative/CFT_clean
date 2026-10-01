@@ -1,0 +1,76 @@
+schema_version: "1"
+id: port-classformations-l10-1-1
+title: "Port CFT/ClassFormations/RestrictedDeflationTransition.lean (slab 6, level 10): seams, long proofs, erw — from the green draft"
+status: open
+priority: default
+depends_on: []
+summary: "Finish the port of `CFT/ClassFormations/RestrictedDeflationTransition.lean` (3854 lines at `port-source`) to PORT_STANDARD.md, starting from the green, warning-free draft `tasks/sources/drafts/RestrictedDeflationTransition.lean` left by `port-classformations-l10-1` (split off because one session could not also clear ~30 definitions' seams, 14 long proofs and 21 `erw`)."
+description: |
+  Child of `port-classformations-l10-1` (which landed the other three level-10 modules of its chunk:
+  `TateProfiniteNegOneInvLim`, `UNSurjectivityColumn`, `UniversalNormFlexibleFamily`).
+  Module: `CFT/ClassFormations/RestrictedDeflationTransition.lean` (`CFT.ClassFormations.RestrictedDeflationTransition`).
+  All its imports are already in this repository.
+
+  ## Start here: the draft is green and warning-free
+  `cp tasks/sources/drafts/RestrictedDeflationTransition.lean CFT/ClassFormations/RestrictedDeflationTransition.lean`
+  then `lake build CFT.ClassFormations.RestrictedDeflationTransition` (≈75 s): `Build completed successfully`, 0 warnings
+  (measured 2026-10-01). Delete the draft file in the same commit that lands the module. What the draft already does
+  relative to `git show port-source:CFT/ClassFormations/RestrictedDeflationTransition.lean`:
+    - retired names repointed with the map: `fixedRep X U` → `Rep.quotientToInvariants X U`, `infTransEquiv` →
+      `QuotientGroup.quotientQuotientEquivQuotient` (97 sites, same argument order), `CFT.Foundations.tateδ`/`tateδ` →
+      `TateCohomology.δ`, `CFT.Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`, `mapHomology_hom_congr` /
+      `groupHomology_map_hom_congr` → `groupHomology.map_congr` (TechDebt §C8: the `(B := …) (f₂ := …)` site was rewritten
+      with `(A := …) (B := …) (g := …) (ψ := …)` named args), `dsimp only [fixedRep, …]` → `dsimp only […]`;
+    - the file-level `attribute [local instance] Fintype.ofFinite` replaced by a `private noncomputable local instance`
+      (the `RestrictedDeflation.lean` idiom);
+    - 7 non-load-bearing `set_option backward.isDefEq.respectTransparency.types false in` removed (measured by removing
+      all and rebuilding); KEPT because the build fails without them (rewrite/unsolved-goal errors): the
+      `respectTransparency false` on `restrictedDeflationHomologyLE_self_transport`, the `.types` ones on
+      `FlexibleFamily.flexibilityLimitπ_comp_inclusion`, `CompatibleRestrictedSES{,'}.subrepUD{f,g}_resFunctor_map` (4),
+      `restrictedTateδ_comp_deflationTransition{,'}`, and the two `maxHeartbeats 800000` on the two
+      `restrictedTateδ_deflationCore_negTwo` (whnf timeout without). Kept options are NOT yet annotated / verdicted;
+    - warnings fixed: `haveI`→`have` (18), `show`→`change` where the linter fired (9), `Rep.res_map_hom_toLinearMap` →
+      `Rep.resMap_hom_toLinearMap`, `dif_pos`/`dif_neg` → `dite_eq_left`/`dite_eq_right`, `omit … in` on 17 theorems
+      (each omit was forced by the linter; note they cascade: omitting one exposes the next), 200 long lines wrapped;
+    - the last `exact Category.assoc _ _ _` of `restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero`
+      deleted (the preceding `erw` now closes the goal).
+
+  ## What remains (the gate fails on the draft as it stands)
+  1. **Seams (rule 2/3).** Full seamcheck of the draft (2026-10-01, `--jobs 1 --timeout 3800 --cache none`, 37 min
+     wall-clock; result saved as `tasks/sources/drafts/RestrictedDeflationTransition.seams.json` — delete it with the draft):
+     102 theorems checked, 46 fail, all hidden, 35 with a `CFT.*` load-bearing definition, 11 Mathlib-only.
+     Definitions named with NO verdict under `dashboard/definitions/` yet (×n = failing theorems):
+     `CompatibleRestrictedSES.subrepUDShortComplex` ×6, `CompatibleRestrictedSES'.subrepUDShortComplex` ×5,
+     `restrictedDeflationTateNegOne` ×4, `restrictedNormTransition` ×3, `FlexibleFamily.inclusion` ×3,
+     `CompatibleRestrictedSES{,'}.coeff₁/₂/₃` ×2 each, `subrepUDResIso` ×2 and `subrepUDResHom` ×2 (private),
+     `FlexibleFamily.transition` ×2, `restrictedInfTransCoeffLinearEquiv` ×2, `RestrictedTateδDeflationSquare{,'}`,
+     `FlexibleFamily.flexibilityComparison`, `FlexibleFamily.flexibilityComparisonCone`,
+     `CompatibleRestrictedSES{,'}.subrepUD{f,g}`, `subrepUDHom`, `subrepUDIso`, `restrictedCoeffNormKer`
+     (`RestrictedDeflation.lean`, already landed), `ProfiniteCohomology.coeffMapNormKer` (already landed).
+     Already verdicted (cite, do not re-spend): `ProfiniteCohomology.compatibleNormKerMap`, `coeffNormNormKer` (api-lemma);
+     also `subrepUD`, `restrictedInfTransCoeffIso`, `tateProfiniteTransition`, `modifiedHomologyZeroIsoTateNegOne`
+     (tagged) and `deflation` (api-lemma) appear in the proofs.
+     Most of the module's own ones look like transparent wrappers (`ShortComplex.mk` of known maps: `subrepUDShortComplex`;
+     composites of named isos: `restrictedDeflationTateNegOne`; `FlexibleFamily.transition := restrictedDeflationTransition …`):
+     tag those first, rebuild, re-measure; `restrictedNormTransition` already has `restrictedNormTransition_coe` (repoint).
+     Re-measure **in the background** (nohup): `python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3800 --cache none --out .lake/seams.json CFT.ClassFormations.RestrictedDeflationTransition`;
+     the default `--timeout 1500` times out after ~94 theorems on a loaded machine, and the gate runs it with
+     `PORT_GATE_SEAM_TIMEOUT` 3600 s. The rows stream to `.lake/seamcheck/<module>.<pid>.rows` while it runs (copy them:
+     they are deleted at the end). Do not rebuild the module while a seamcheck on it is running.
+  2. **Long proofs (rule 6).** Measured on the draft (lines of the tactic block): 109 `restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero`,
+     179 `CompatibleRestrictedSES.restrictedTateδ_deflationCore_negTwo`, 118 `restrictedTateδ_comp_deflationTransition`,
+     179 `CompatibleRestrictedSES'.restrictedTateδ_deflationCore_negTwo`, 95 `restrictedTateδ_comp_deflationTransition'`,
+     and nine more between 44 and 89 lines (`restrictedDeflationTateNeg_self`, `inclusion_naturality_negOne`,
+     `inclusion_deflationLayer_naturality_neg`, `inclusion_naturality_neg`, `restrictedDeflCoeffFamily_naturality{,'}`,
+     `restrictedTateδ_deflationCore_neg`, `restrictedDeflationTransition_naturality_negOne`,
+     `restrictedDeflationTransition_naturality_hom_negOne`). All need the three-question comment; the four > 100 need an
+     extraction attempt. The obvious one: `CompatibleRestrictedSES'` (three representations `A₁ A₂ A₃`) generalises
+     `CompatibleRestrictedSES` (one `A`), and the primed section (~line 3064 onwards) repeats the unprimed proofs almost verbatim —
+     try proving the unprimed theorems as corollaries of the primed ones (a `CompatibleRestrictedSES.toPrime` builder), which
+     needs the primed section moved above its unprimed consumers (check it does not use the in-between naturality sections).
+     Statements must stay `port-source`'s. Line wrapping added ~10% to every proof; keep the > 200 threshold in view.
+  3. **`erw` (rule 5).** 21 sites; run `dashboard/tools/sweep_erw.py` (TechDebt §10) once the seams are settled; keep only
+     the survivors and say so at each site.
+  4. Full `lake build`, `bash scripts/port-gate.sh` → GATE PASS; then set this task and `port-classformations-l10-1` complete.
+notes: |
+  Filed 2026-10-01 by port-classformations-l10-1 (session 1).

@@ -468,6 +468,12 @@ theorem homologyMackeyCoinvariantsSide_δ_naturality_tail
                     (corLayerCoinvCoeff T.X₃ U K) i).hom)
             ≫ corLayerCoeffHomologyTransport T.X₃ U K i)
         ≫ groupHomology.δ hTt i j hij := by
+  -- Length (PORT_STANDARD rule 7, ~55 lines): about half is commentary; the code is three
+  -- child δ-squares plus their tiling.  Necessary as written: the tiling must stay term-mode
+  -- because the sealed `corLayerShapiroCoeff` codomain is only reconciled at default
+  -- transparency (`rw` motives fail), so a generic pasting lemma would not apply by `rw`
+  -- either; the construction to fix is the sealing of `corLayerShapiroCoeff` (a perf seal,
+  -- verdict in dashboard/definitions/).  Not circular: the squares are proved upstream.
   -- Match the statement's ambient instances (`Classical.decEq`/`Fintype.ofFinite`)
   -- exactly, so the three per-factor δ-squares invoked below use the *same*
   -- instance terms as the goal's `groupHomology.δ`/`indIso` occurrences.

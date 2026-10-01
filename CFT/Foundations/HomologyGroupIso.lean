@@ -46,6 +46,9 @@ variable {k : Type u} [CommRing k] {H₁ H₂ : Type u} [Group H₁] [Group H₂
 coefficient isomorphism `φ : Rep.res e.toMonoidHom B ≅ A`: the forward map is
 `φ.inv` and the backward map is `φ.hom` (both act only on carriers, which
 `Rep.res` leaves unchanged). -/
+-- Transparent wrapper (`LinearEquiv.ofLinearMap` of `φ.inv`/`φ.hom`; the side goals are
+-- `Prop`s): `implicit_reducible`, twin of `compatLinearEquivCohom` (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def compatLinearEquiv (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
     (φ : Rep.res e.toMonoidHom B ≅ A) : A.V ≃ₗ[k] B.V :=
   LinearEquiv.ofLinearMap φ.inv.hom.toLinearMap φ.hom.hom.toLinearMap

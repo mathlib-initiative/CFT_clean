@@ -175,6 +175,11 @@ theorem homologyRes_δ_naturality {G' : Type u} [Group G'] [Finite G']
     (i j : ℕ) (hij : j + 1 = i) :
     groupHomology.δ hS i j hij ≫ homologyRes S.X₁ K' j
       = homologyRes S.X₃ K' i ≫ groupHomology.δ hResS i j hij := by
+  -- Length (PORT_STANDARD rule 7, ~45 lines): mostly commentary; the code is the two
+  -- δ-squares, the Shapiro normal form and a one-line `rw` pasting (the former 8-step `calc`
+  -- was golfed to `reassoc_of%`).  The opaque `set` abbreviations are kept on purpose: they
+  -- stop the glue from re-elaborating the induced objects.  No construction problem; not
+  -- circular (both squares are separate lemmas above).
   -- Match the `open Classical` convention of `homologyRes_eq_map_unit_indIso`: the
   -- `Rep.indCoindIso` `DecidableRel (rightRel K')` instance and the Shapiro
   -- `groupHomology.indIso` `DecidableEq G'` instance must be the SAME as the ones
@@ -218,14 +223,7 @@ theorem homologyRes_δ_naturality {G' : Type u} [Group G'] [Finite G']
   have eR : homologyRes S.X₃ K' i = m3 ≫ iiR :=
     homologyRes_eq_map_unit_indIso S.X₃ K' i
   -- Tile the two δ-squares through the normal form (pure reassociation on locals).
-  calc dS ≫ homologyRes S.X₁ K' j
-      = dS ≫ (m1 ≫ iiL) := by rw [eL]
-    _ = (dS ≫ m1) ≫ iiL := (Category.assoc _ _ _).symm
-    _ = (m3 ≫ dInd) ≫ iiL := by rw [hMap]
-    _ = m3 ≫ (dInd ≫ iiL) := Category.assoc _ _ _
-    _ = m3 ≫ (iiR ≫ dRes) := congrArg (m3 ≫ ·) hInd
-    _ = (m3 ≫ iiR) ≫ dRes := (Category.assoc _ _ _).symm
-    _ = homologyRes S.X₃ K' i ≫ dRes := by rw [eR]
+  rw [eL, eR, reassoc_of% hMap, hInd, Category.assoc]
 
 omit [Finite U] [Finite K] in
 -- Declared seam (dashboard/annotations.json): the relabel isos `tateLayerRelabelIso` must unfold
@@ -264,37 +262,11 @@ theorem homologyMackeyInvariantsSide_δ_naturality_tail_residual
   -- FACTOR 1: the `homologyRes` δ-square over `L ⊆ G⧸U` (`homologyRes_δ_naturality`).
   have hA := homologyRes_δ_naturality (corLayerSubgroup K U) hInv hInt i j hij
   -- FACTOR 2: the compatible-pair relabel `.inv` δ-square, relabelling the layer
-  -- `L` to `K⧸U'` along the group iso `corLayerEquiv K U`.  Its `.hom` δ-square is
-  -- `groupHomology_map_δ_naturality (corLayerEquiv K U).toMonoidHom`, taking the
-  -- `K⧸U'` sequence `hRel` to the layer sequence `hInt`; the `.inv` square follows
-  -- by iso cancellation (mirroring `groupHomologyIsoOfCompatiblePair_inv_naturality`).
-  have hkey := groupHomology_map_δ_naturality (corLayerEquiv K U).toMonoidHom hRel hInt
-    (tateLayerRelabelIso T.X₁ K).inv (tateLayerRelabelIso T.X₂ K).inv
-    (tateLayerRelabelIso T.X₃ K).inv
-    (by apply Rep.hom_ext; ext x; rfl) (by apply Rep.hom_ext; ext x; rfl) i j hij
-  -- Rewrite the `groupHomology.map`s in `hkey` as the relabel iso `.hom` factors.
-  -- BUMP (A.1, translation 4): `rw [← groupHomologyIsoOfCompatiblePair_hom] at hkey` no
-  -- longer finds the pattern (the `map`'s implicit coefficient objects in `hkey` are
-  -- `hInt`'s `X₁`/`X₃`, defeq to `Rep.quotientToInvariants _ U` only at `default`); the lemma
-  -- is `rfl`, so restate `hkey` at the intended type by a single term-mode defeq check.
-  have hkey' : groupHomology.δ hRel i j hij
-        ≫ (groupHomologyIsoOfCompatiblePair (corLayerEquiv K U)
-            (tateLayerRelabelIso T.X₁ K) j).hom
-      = (groupHomologyIsoOfCompatiblePair (corLayerEquiv K U)
-            (tateLayerRelabelIso T.X₃ K) i).hom
-        ≫ groupHomology.δ hInt i j hij := hkey
-  -- `.inv` square by iso cancellation, in *term mode* (`.mpr` of the iso iffs,
-  -- no `rw` motive recomputation — the `Rep.quotientToInvariants`/`quotientToInvariantsFunctor`
-  -- defeq on `hRel.X₃` vs the relabel-iso codomain is only default-transparent).
-  have hB : groupHomology.δ hInt i j hij
-        ≫ (groupHomologyIsoOfCompatiblePair (corLayerEquiv K U)
-            (tateLayerRelabelIso T.X₁ K) j).inv
-      = (groupHomologyIsoOfCompatiblePair (corLayerEquiv K U)
-            (tateLayerRelabelIso T.X₃ K) i).inv
-        ≫ groupHomology.δ hRel i j hij := by
-    refine (Iso.comp_inv_eq _).mpr ?_
-    refine Eq.trans ?_ (Category.assoc _ _ _).symm
-    exact (Iso.eq_inv_comp _).mpr hkey'.symm
+  -- `L` to `K⧸U'` along the group iso `corLayerEquiv K U` (from the `K⧸U'` sequence `hRel`
+  -- to the layer sequence `hInt`): `groupHomologyIsoOfCompatiblePair_inv_δ_naturality`.
+  have hB := (groupHomologyIsoOfCompatiblePair_inv_δ_naturality (corLayerEquiv K U) hRel hInt
+    (tateLayerRelabelIso T.X₁ K) (tateLayerRelabelIso T.X₂ K) (tateLayerRelabelIso T.X₃ K)
+    (by apply Rep.hom_ext; ext x; rfl) (by apply Rep.hom_ext; ext x; rfl) i j hij).symm
   -- GLUE (term-mode reassociation; `rw`/`simp` would re-typecheck the motive at
   -- `instances` transparency, where `Rep.quotientToInvariants _ U` vs `(quotientToInvariantsFunctor
   -- U).obj _` is not defeq — mirror the parent tail's `congrArg`/`Category.assoc`).

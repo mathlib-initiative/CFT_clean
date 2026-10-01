@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.indUnitCoeff",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (CFT/ProfiniteCohomology/TransportTailNormalForm.lean)",
+   "outcome": "works; full build green; `homologyRes_δ_naturality` (HomologyRestrictionDelta) became seam-free at .implicit and its old maxHeartbeats bump was measured unnecessary and removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.ProfiniteCohomology.HomologyRestrictionDelta (after the tag): the name left every load-bearing set; before the tag (.lake/seams.json) homologyMackeyInvariantsSide_δ_naturality_tail_residual needed it"
+  }
+ ],
+ "reason": "Transparent wrapper: `(Rep.resCoindAdjunction k K.subtype).unit.app A ≫ (Rep.indCoindIso _).inv` — an adjunction-unit component composed with a known iso inverse.",
+ "task": "port-profinitecohomology-l10-1",
+ "date": "2026-10-03"
+}

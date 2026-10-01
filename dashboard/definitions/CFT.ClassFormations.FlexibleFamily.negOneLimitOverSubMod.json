@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.negOneLimitOverSubMod",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`mem_negOneLimitOverSubMod` (Iff.rfl, existing) plus three new projection lemmas `negOneLimitOverSubMod_mem_layerNormLimit` / `_mem_normKer` / `_mem_sub` (through `mem_negOneLimitOverSub`, `mem_negOneLimit`); `negOneQuot_mem`, `negOneQuotComp_mem`, `negOneQuotProj_ker`, `negOneQuotProj_surjective`, `augLimitSubMod_le_negOneLimitOverSubMod` repointed (no `x.2.2`/`x.2.1.1` projections, no anonymous-constructor membership)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json/.lake/seams3.json <the 4 l15-2 modules>: hidden_needs_ours 12 -> 0 (remaining hidden seams need Mathlib constants only)"
+  }
+ ],
+ "reason": "A `Submodule` given by a `where` with an explicit `carrier := F.negOneLimitOverSub`: membership is not reducible to the conjunction, so consumers use the `mem_` lemma (Mathlib idiom), as for `negOneLimitOverSub` itself.",
+ "task": "port-classformations-l15-2",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.augLimitSubMod",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `augLimitSubMod_le_negOneLimitOverSubMod` and `negOneQuotProj_ker` through the existing `mem_augLimitSubMod` (Iff.rfl) and `FlexibleFamily.mem_augLimitSub`",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json/.lake/seams3.json <the 4 l15-2 modules>: hidden_needs_ours 12 -> 0 (remaining hidden seams need Mathlib constants only)"
+  }
+ ],
+ "reason": "A `Submodule` `where` with explicit `carrier := F.augLimitSub`; its `mem_` lemma is the API.",
+ "task": "port-classformations-l15-2",
+ "date": "2026-10-01"
+}

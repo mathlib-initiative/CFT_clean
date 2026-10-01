@@ -20,6 +20,31 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
  },
+ "CFT.ClassFormations.RestrictedNormSnakeDeltaTransport::maxHeartbeats=400000::restrictedNormCokerConjIso_tateZeroCokernelIso'": {
+  "cause": "perf",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "Quotient.liftOn'",
+   "AddCon.liftOn",
+   "Submodule.Quotient.mk",
+   "AddCon.lift",
+   "Quotient.mk",
+   "Submodule.mapQ",
+   "Submodule.mkQ",
+   "Submodule.liftQ",
+   "QuotientAddGroup.lift"
+  ],
+  "note": "Heartbeat bump inherited from port-source (400000). Measured: times out at the 200000 default (`whnf`, in the final proof-term check reconciling the cokernel/quotient carriers of `subrepUD` after `rw [restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk]`), passes at 400000. seamcheck: captured, needs_ours = [] (the `ours` relabellings are reached only through their rfl API lemmas `_mk`/`invariantsIsoEquiv_apply_coe`/`invariantsResEquiv_symm_apply_coe`); the residual set is Mathlib's `Submodule` quotient lift/mapQ defeq (upstream). port-source's `respectTransparency false` on this declaration was removed.",
+  "task": "port-classformations-l16-4",
+  "date": "2026-10-04"
+ },
+ "CFT.ClassFormations.RestrictedNormSnakeDeltaTransport::maxHeartbeats=800000::restrictedNormSESδ_bridgeTransport'": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Heartbeat bump inherited from port-source (800000). Re-measured after extracting the two bridge legs (`restrictedNormCokerBridge_a'_conj` / `restrictedNormKerBridge_a'_conj`): fails at 200000 (`whnf`) and 400000 (`isDefEq` at `conv_lhs => rw [← tateδNegOne_seam hSEQ]`), passes at 800000. After the extraction seamcheck checks this row OK at `.implicit` (no seam; it was an uncaptured DEFAULT-FAIL row before). The module also compiles with `attribute [local irreducible]` on every `ours` constant of the former raw trace (tateZeroCokernelIso, kernelBridgeNegOne, SUdown, restrictedH0CoeffNormNorm{Coker,Ker}_changeOfGroupIso, restrictedNorm{Coker,Ker}ConjIso; the attribute bites: each constant's value is not defeq to it at default under the attribute, and is without it).",
+  "task": "port-classformations-l16-4",
+  "date": "2026-10-04"
+ },
  "CFT.ClassFormations.TateSnakeRepr::backward.isDefEq.respectTransparency.types=false::tateδ_scHomologyEquiv_symm_mk": {
   "cause": "upstream",
   "needs": [

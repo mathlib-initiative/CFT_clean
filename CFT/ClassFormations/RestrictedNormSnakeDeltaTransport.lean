@@ -119,8 +119,9 @@ theorem tateCohomologyZeroIso_inv_comp_restrictedInfTransTateIso_zero
   rfl
 
 -- Port note: `port-source` carried `maxHeartbeats 400000` and `respectTransparency false` here;
--- neither is needed once the final residual is proved elementwise (below) instead of by `congr 1`
--- closing it at default transparency through the relabelling equivalences.
+-- the transparency option was dropped (the final residual is proved elementwise below instead of
+-- by `congr 1` closing it at default transparency through the relabelling equivalences); the
+-- heartbeat bump is still needed (next comment).
 set_option maxHeartbeats 400000 in
 -- Heartbeats: the elementwise `rw [restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk]` step
 -- makes the final proof-term check reconcile the cokernel/quotient carriers of `subrepUD`
@@ -179,6 +180,59 @@ theorem restrictedNormCokerConjIso_tateZeroCokernelIso'
   refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
   rw [compatibleInvariantsMap_coe, invariantsIsoEquiv_apply_coe, invariantsResEquiv_symm_apply_coe]
 
+/-- **Cokernel leg of the bridge transport, conjugated into `tateCohomologyFunctor` form**:
+the cokernel bridge `restrictedNormCokerBridge_a' D`, conjugated by the two `tateZeroCokernelIso`
+presentations, is `(tateCohomologyFunctor 0).map τ₁` followed by the change-of-group `Ĥ⁰`
+transport. Extracted from `restrictedNormSESδ_bridgeTransport'`. -/
+-- blueprint.tex cf:tate-les-lc(i) / profinite-cohom:deflation (i)
+theorem restrictedNormCokerBridge_a'_conj
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    (tateZeroCokernelIso
+          (((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
+            (quotOfQuot V.toSubgroup U.toSubgroup))).X₁)).inv
+        ≫ restrictedNormCokerBridge_a' D
+        ≫ (tateZeroCokernelIso
+            (Rep.subrepresentation (Rep.quotientToInvariants A₁ U.toSubgroup) D.SU₁ D.hU₁)).hom
+      = (tateCohomologyFunctor 0).map (restrictedInvCoeffNormRow' D).τ₁
+        ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ 0).hom := by
+  rw [restrictedNormCokerBridge_a']
+  simp only [Category.assoc]
+  rw [restrictedNormCokerConjIso_tateZeroCokernelIso' D,
+    reassoc_of% (tateZeroCokernelIso_naturality (k := k)
+      (G := (G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)),
+    Iso.inv_hom_id_assoc]
+  simp only [eqToHom_refl, restrictedTateδ_presReconcile_τ₁']
+  -- `𝟙 ((mk …).map QIF).X₁ ≫ g = g` with `g` typed at the `quotientToInvariants` spelling of the
+  -- same object (the `eqToHom rfl` of `restrictedNormCokerBridge_a'`); upstream object-spelling
+  -- defeq (`ShortComplex.map`/`Rep.quotientToInvariantsFunctor`), no `CFT` definition unfolds
+  -- (measured: the module compiles with every traced `CFT` constant locally irreducible).
+  exact congrArg (fun f => (tateCohomologyFunctor _).map f ≫ _) (Category.id_comp _)
+
+/-- **Kernel leg of the bridge transport, conjugated into `tateCohomologyFunctor` form**:
+the kernel bridge `restrictedNormKerBridge_a' D`, conjugated by the two `kernelBridgeNegOne`
+presentations, is `(tateCohomologyFunctor (-1)).map τ₃` followed by the change-of-group `Ĥ⁻¹`
+transport. Extracted from `restrictedNormSESδ_bridgeTransport'`. -/
+-- blueprint.tex cf:tate-les-lc(i) / profinite-cohom:deflation (i)
+theorem restrictedNormKerBridge_a'_conj
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    (kernelBridgeNegOne
+          (((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
+            (quotOfQuot V.toSubgroup U.toSubgroup))).X₃)).hom
+        ≫ restrictedNormKerBridge_a' D
+        ≫ (kernelBridgeNegOne
+            (Rep.subrepresentation (Rep.quotientToInvariants A₃ U.toSubgroup) D.SU₃ D.hU₃)).inv
+      = (tateCohomologyFunctor (-1)).map (restrictedInvCoeffNormRow' D).τ₃
+        ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-1)).hom := by
+  rw [restrictedNormKerBridge_a']
+  simp only [Category.assoc]
+  rw [← reassoc_of% (kernelBridgeNegOne_naturality (k := k)
+    (G := (G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)),
+    reassoc_of% (restrictedNormKerConjIso_kernelBridgeNegOne' D), Iso.hom_inv_id,
+    Category.comp_id]
+  simp only [eqToHom_refl, restrictedTateδ_presReconcile_τ₃']
+  -- As in `restrictedNormCokerBridge_a'_conj`: upstream object-spelling defeq only.
+  exact congrArg (fun f => (tateCohomologyFunctor _).map f ≫ _) (Category.id_comp _)
+
 set_option maxHeartbeats 800000 in
 -- Heartbeat bump: the assembly composes `normSESδ` (whose kernel/cokernel domains
 -- are the funcimg `((mk).map QIF).Xⱼ` norm objects) with the bridges
@@ -193,6 +247,9 @@ set_option maxHeartbeats 800000 in
 -- norm-spelling reconciliation) and passes at 800000; `#count_heartbeats` under-
 -- reports (377303) because its `maxHeartbeats 0` wrapper changes the heartbeat-
 -- gated `whnf` path across this seam.  Not a transport-API case (per-position |Q| seam).
+-- Re-measured after extracting the two bridge legs (port-classformations-l16-4): still
+-- fails at 200000 (`whnf`) and at 400000 (`isDefEq`, at
+-- `conv_lhs => rw [← tateδNegOne_seam hSEQ]`).
 /-- **Coupled `Q → G/U` norm-δ bridge transport coherence.**  The norm-SES
 connecting map `normSESδ` is natural with respect to the change-of-group bridge
 from the honest `Q`-invariants short exact sequence `hSEQ : D.QShortExact` (over
@@ -210,61 +267,19 @@ transporting both `normSESδ` factors to the finite-layer `tateδ (-1)` (the sea
 transport `restrictedInfTransTateIso_δ_naturality`. -/
 -- blueprint.tex cf:tate-les-lc(i) / profinite-cohom:deflation (i)
 --   (norm-δ natural w.r.t. the Q → G/U change-of-group bridge, per-position)
--- Long proof (≈60 lines). Necessary? The assembly itself is ~20 lines (seam rewrite,
--- cancel the two presentation isos, `hCBs`/`hKBs`/`hinf`, close with `hpres`); the rest is the
--- two conjugated bridge transports `hCBs` (cokernel leg) and `hKBs` (kernel leg), each
--- restating a long presentation-iso composite. Those two are the general lemmas to extract
--- (`restrictedNormCokerBridge_a'` / `restrictedNormKerBridge_a'` conjugated into
--- `tateCohomologyFunctor` form); not extracted here because each ends in a `rfl` reconciling
--- the funcimg ↔ `subrepUD` spellings, which as standalone statements would need those spellings
--- written out — the heartbeat budget above is spent exactly there. Strategy direct (seam →
--- presentations → `hpres`/`hinf`), not circular.
 theorem restrictedNormSESδ_bridgeTransport'
     (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h)
     (hSEQ : D.QShortExact) :
     normSESδ hSEQ ≫ restrictedNormCokerBridge_a' D
       = restrictedNormKerBridge_a' D ≫ normSESδ D.shortExactU := by
-  -- The two change-of-group presentation companions (cokernel: this file; kernel:
-  -- `RestrictedNormSnakeDeflationKerMap.lean`).
-  have hcok := restrictedNormCokerConjIso_tateZeroCokernelIso' D
-  have hker := restrictedNormKerConjIso_kernelBridgeNegOne' D
   -- `tateδ`-level reconciliation of the two `(G/V)/Q` presentations (intertwiners
   -- the coefficient norm `restrictedInvCoeffNormLE`, i.e. the row `.τ₁`/`.τ₃`).
   have hpres := restrictedTateδ_presReconcile' D hSEQ (-1)
   -- Change-of-group `tateδ`-transport `(G/V)/Q → G/U`.
   have hinf := D.restrictedInfTransTateIso_δ_naturality (-1)
-  -- Cokernel-side conjugated transport: from `normSESδ hSEQ`'s cokernel leg, land in
-  -- `tateCohomologyFunctor 0 .map (.τ₁)` and the change-of-group `Ĥ⁰` transport.
-  have hCBs : (tateZeroCokernelIso
-          (((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
-            (quotOfQuot V.toSubgroup U.toSubgroup))).X₁)).inv
-        ≫ restrictedNormCokerBridge_a' D
-        ≫ (tateZeroCokernelIso
-            (Rep.subrepresentation (Rep.quotientToInvariants A₁ U.toSubgroup) D.SU₁ D.hU₁)).hom
-      = (tateCohomologyFunctor 0).map (restrictedInvCoeffNormRow' D).τ₁
-        ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ 0).hom := by
-    rw [restrictedNormCokerBridge_a']
-    simp only [Category.assoc]
-    rw [hcok, reassoc_of% (tateZeroCokernelIso_naturality (k := k)
-      (G := (G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)), Iso.inv_hom_id_assoc]
-    simp only [eqToHom_refl, restrictedTateδ_presReconcile_τ₁']
-    rfl
-  -- Kernel-side conjugated transport: from `normSESδ D.shortExactU`'s kernel leg.
-  have hKBs : (kernelBridgeNegOne
-          (((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
-            (quotOfQuot V.toSubgroup U.toSubgroup))).X₃)).hom
-        ≫ restrictedNormKerBridge_a' D
-        ≫ (kernelBridgeNegOne
-            (Rep.subrepresentation (Rep.quotientToInvariants A₃ U.toSubgroup) D.SU₃ D.hU₃)).inv
-      = (tateCohomologyFunctor (-1)).map (restrictedInvCoeffNormRow' D).τ₃
-        ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-1)).hom := by
-    rw [restrictedNormKerBridge_a']
-    simp only [Category.assoc]
-    rw [← reassoc_of% (kernelBridgeNegOne_naturality (k := k)
-      (G := (G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)),
-      reassoc_of% hker, Iso.hom_inv_id, Category.comp_id]
-    simp only [eqToHom_refl, restrictedTateδ_presReconcile_τ₃']
-    rfl
+  -- The two conjugated bridge legs (cokernel `Ĥ⁰`, kernel `Ĥ⁻¹`).
+  have hCBs := restrictedNormCokerBridge_a'_conj D
+  have hKBs := restrictedNormKerBridge_a'_conj D
   -- Assemble: rewrite `normSESδ` factors to `tateδ (-1)` via the seam (via `conv`,
   -- keeping the motive local so the big `restrictedNorm*Bridge_a'` compositions are
   -- not re-elaborated), then conjugate through the two presentation companions and

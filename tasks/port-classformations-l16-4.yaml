@@ -67,7 +67,7 @@ notes: |
     deleted here, identity row added to tasks/sources/retirement_map.json + RETIREMENT_MAP.md (precedent `deflCoeffNeg_hom_coe`).
   - All `respectTransparency(.types) false in` markers dropped (none needed on rc3); `maxHeartbeats` kept: 400000 on
     `restrictedNormCokerConjIso_tateZeroCokernelIso'` (measured: default times out), 800000 on `restrictedNormSESδ_bridgeTransport'`
-    (fails at 400000). The latter is uncaptured by seamcheck (default-transparency check times out), so the gate does not judge it.
+    (fails at 400000). Both markers annotated in dashboard/annotations.json (cause `perf`; see revision below).
   - Seam removed: `restrictedNormCokerConjIso_tateZeroCokernelIso'` closed its residual by a default-transparency `congr 1`
     through `restrictedH0CoeffNormNormCoker_changeOfGroupIso`/`normCokerIsoEquiv`/`normCokerResEquiv`; now elementwise via the
     new rfl lemma `restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk` (in RestrictedNormSnakeDeflation.lean, next to the def)
@@ -75,8 +75,28 @@ notes: |
     belong in Foundations/NormKernelChangeOfGroup.lean — move them when that module is next touched). Verdicts `api-lemma`.
   - Long proofs: extracted `modifiedHomologyZeroIsoTateNegOne_hom_comp_restrictedInfTransTateIso`,
     `tateZeroπ_comp_restrictedInfTransTateIso_zero`, `tateCohomologyZeroIso_inv_comp_restrictedInfTransTateIso_zero`; only
-    `restrictedNormSESδ_bridgeTransport'` stays > 40 lines (≈60, three-questions comment: hCBs/hKBs are the extractable pieces).
+    `restrictedNormSESδ_bridgeTransport'` stayed > 40 lines (extracted in the revision below).
   - Unused `[TotallyDisconnectedSpace G]` / `[Finite quotOfQuot]` section instances omitted on the theorems the linter named.
+  Revision 2026-10-04 (review round 1, worktree_000216):
+  - Extracted `hCBs`/`hKBs` of `restrictedNormSESδ_bridgeTransport'` as `restrictedNormCokerBridge_a'_conj` /
+    `restrictedNormKerBridge_a'_conj` (statements depend only on `D`); bridgeTransport is now ~30 lines and seamcheck checks it
+    OK at `.implicit` (it was an uncaptured DEFAULT-FAIL row). The heartbeat need did not move: re-measured, fails at 200000
+    (`whnf`) and 400000 (`isDefEq` at `conv_lhs => rw [← tateδNegOne_seam hSEQ]`), passes at 800000.
+  - Irreducible compile (scratch copy .lake/scratch/irr_all.lean, not committed): `set_option allowUnsafeReducibility true` +
+    `attribute [local irreducible]` on tateZeroCokernelIso, kernelBridgeNegOne, SUdown,
+    restrictedH0CoeffNormNorm{Coker,Ker}_changeOfGroupIso, restrictedNorm{Coker,Ker}ConjIso after the imports;
+    `lake env lean .lake/scratch/irr_all.lean` → rc 0, the whole module compiles. The attribute bites: a MetaM check
+    `isDefEq (const c) (c's value)` at `.default` is false for all seven with the attribute and true without it
+    (.lake/scratch/bite.lean vs bite_ctrl.lean). So none of the `ours` constants in the raw traces is load-bearing; no verdicts.
+  - The two new `_conj` lemmas are uncaptured DEFAULT-FAIL rows (not declared, skipped by the gate). Their only failing node is
+    the terminal `𝟙 ((mk …).map QIF).X₁ ≫ g = g` (the `eqToHom rfl` baked into `restrictedNorm{Coker,Ker}Bridge_a'`, `g` typed
+    at the `quotientToInvariants` spelling), now `exact congrArg (…) (Category.id_comp _)`. Upstream object-spelling defeq:
+    `seam_allow_probe.py … ALLCFT,Rep.quotientToInvariantsFunctor,CategoryTheory.ShortComplex.map,…` still FAILs, i.e. even
+    every CFT def unfoldable does not suffice. Real cure, if wanted: restate the bridges without the `eqToHom rfl` (with
+    `(restrictedInvCoeffNormRow' D).τ₁`) in RestrictedNormSnakeDeflation'.lean.
+  - Annotations added: `…RestrictedNormSnakeDeltaTransport::maxHeartbeats=400000::restrictedNormCokerConjIso_tateZeroCokernelIso'`
+    and `…::maxHeartbeats=800000::restrictedNormSESδ_bridgeTransport'` (cause `perf`, measured needs).
+  - `tateZeroπ_comp_restrictedInfTransTateIso_zero`: `have hdef := rfl; rw [hdef]` → `rw [restrictedInfTransTateIso]`.
   Lessons:
   - Next time, check `git log -S'<decl>' port/cft -- CFT` for every declaration of a ported module: an earlier port may have
     extracted the same lemma under the same name elsewhere; when the texts differ only in a proof argument, sigdiff's verbatim-move
@@ -88,4 +108,7 @@ notes: |
     seam); replace it by `refine congrArg (· ≫ _) ?_` and prove the residual with `_mk`/`_coe` lemmas.
   - port-source's `respectTransparency … false in` markers were all removable on rc3 for these modules — try deleting them all
     first and rebuild (one 30 s targeted build) before deciding which to keep.
-
+  - Next time, extract the `have` blocks of a heartbeat DEFAULT-FAIL row before reporting: here it put the parent row back under
+    the gate (OK at `.implicit`) and isolated the uncaptured part in two small lemmas; then run the module-wide irreducible
+    compile (TechDebt Part II §8, F34) and check the attribute bites with a MetaM `isDefEq (mkConst c) info.value` at `.default`
+    — one generic check for all constants instead of hand-written rfl bodies (placeholders in such rfl bodies fail to elaborate).

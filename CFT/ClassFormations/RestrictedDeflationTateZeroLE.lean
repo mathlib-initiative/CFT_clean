@@ -498,11 +498,6 @@ theorem tateZeroπ_comp_restrictedInfTransTateIso_zero :
   have hconj := tateCohomologyIsoOfCompatiblePair_zero_conj
     (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
     (restrictedInfTransCoeffIso h SU hU)
-  have hdef : (restrictedInfTransTateIso h SU hU 0).hom
-      = (CFT.Foundations.tateCohomologyIsoOfCompatiblePair
-          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-              (toSubgroup_le h)).symm
-          (restrictedInfTransCoeffIso h SU hU) 0).hom := rfl
   have hconj' : (restrictedInfTransTateIso h SU hU 0).hom
         ≫ (CFT.ProfiniteCohomology.tateCohomologyZeroIso
             (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom
@@ -518,7 +513,7 @@ theorem tateZeroπ_comp_restrictedInfTransTateIso_zero :
               (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
                   (toSubgroup_le h)).symm
               (restrictedInfTransCoeffIso h SU hU))) := by
-    rw [hdef, ← hconj, Iso.hom_inv_id_assoc]
+    rw [restrictedInfTransTateIso, ← hconj, Iso.hom_inv_id_assoc]
   rw [← cancel_mono (CFT.ProfiniteCohomology.tateCohomologyZeroIso
       (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom]
   rw [Category.assoc, hconj', Category.assoc]

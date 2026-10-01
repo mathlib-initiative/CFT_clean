@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l20-1
 title: "Port 1 Cup module(s), import level 20, slab 10: Cohomology"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l01-1, port-cup-l02-1, port-cup-l19-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,34 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 20).
+  Session 1 (2026-10-01): CFT/Cup/Cohomology.lean ported, full build green, GATE PASS.
+  * Retired names: `CFT.Foundations.π_coboundary_eq_zero` (port-source LongExactSequence) was
+    golfed away in CFT_clean (7c8a0b8fa) and is not in the retirement map; this module is its only
+    consumer, so it is restated here as a `private lemma` with port-source's statement and proof.
+  * No `@[implicit_reducible]` tags. Hidden `ours` 4 -> 0 by repointing consumers to existing
+    rfl-API lemmas through `rw` (verdicts `api-lemma`: CFT.Cup.cup00, CFT.Cup.bilinearQuotient,
+    CFT.Cup.bilinearQuotientInner under dashboard/definitions/). `cupHPairing`/`cupH`/
+    `cohomologyQuotEquiv` only appeared in the raw trace of an uncaptured row (`cupH_delta_both`);
+    once `hright'`/`hleft'` were reshaped the row was captured with a Mathlib-only set, so no verdict.
+  * Markers: of four `respectTransparency.types` markers one was dead (`cupH_hom_pairing`, removed);
+    three are load-bearing (cohomologyQuotEquiv_π, mem_Zcoc_iff, range_cochainSC_f_succ), all with
+    Mathlib-only needs, annotated `cause: upstream`. One scoped `linter.unusedVariables false` on
+    `cupH_delta_both` (port-source hypothesis `hann` unused; precedent DiagonalNegPos.lean).
+  * Extracted helpers (new public lemmas, not in port-source): `d_hom_comp_cochain`,
+    `hom_apply_of_comp_eq`, `tensorHom_comp_hom_tmul`, `d_hom_eq_zero_of_comp_eq_d`; `exists_cocyclesMk`
+    reused in `cupH_assoc`/`cupH_delta_both`. Long proofs: cupH_delta_left/right/both (≈70/80/80
+    lines) carry the three-questions comment; cupH_assoc dropped under 40.
+  * Uncaptured seam rows: cupH_graded_comm_zero_zero, cupCochain_assoc_apply — raw traces contain
+    no CFT constant (default-ok), so not ours.
+  Lessons:
+  * Next time a seamcheck row needs a CFT def that has an `@[simp]` rfl lemma (`_apply_coe`,
+    `_mk_mk`), look for `simp only [that_lemma]` in the proof: simp applies rfl lemmas as
+    definitional casts, so the unfolding stays in the term; `rw [that_lemma]` removes the seam
+    (4 -> 0 hidden ours here, no tag needed).
+  * Next time `rw [LinearEquiv.coe_coe]` meets several distinct coercions, repeat it once per
+    instance before the lemmas that need them — each `rw` rewrites only the first instantiation.
+  * Next time a ported proof calls a Foundations lemma that is missing here, check `git log -S` for
+    a golf commit before assuming a retirement: unmapped deletions (here `π_coboundary_eq_zero`)
+    are restated locally as `private` when the module is the only port-source consumer.
+  * `scripts/seamprobe.py` truncates rows at 400 chars; for the error text and `needs_ours`, rerun
+    `lake env lean .lake/seamprobe.lean` and split the SEAMCHECK row on tabs (~7 s per probe).

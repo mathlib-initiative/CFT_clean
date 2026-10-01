@@ -858,7 +858,6 @@ theorem invMul_mem (A B : Rep k G) (H : Subgroup G)
   rw [Representation.mem_invariants]
   intro h
   induction z using TensorProduct.inductionOn with
-  | zero => simp
   | tmul a b =>
       simp only [TensorProduct.map_tmul, Submodule.coe_subtype, Rep.tensor_ρ,
         MonoidHom.comp_apply]

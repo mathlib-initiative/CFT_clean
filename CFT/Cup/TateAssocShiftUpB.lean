@@ -178,6 +178,39 @@ theorem isTateCupAssoc_shift_left_up_rhs (A B C : Rep k G) (p q r : ℤ) :
 
 end ShiftLeftUpRHSHelper
 
+omit [Finite G] in
+open CFT.Foundations in
+/-- `shiftUpMap e.inv = (shiftUpMapIso e).inv`, through the cokernel-projection API
+(`cokernelπ_shiftUpMap`) rather than by unfolding `shiftUpMap` (cf.
+dashboard/definitions/CFT.Foundations.shiftUpMap.json). -/
+theorem shiftUpMap_inv_eq_shiftUpMapIso_inv {X Y : Rep k G} (e : X ≅ Y) :
+    shiftUpMap e.inv = (shiftUpMapIso e).inv :=
+  (cancel_epi (cokernel.π (shiftUpHom Y))).1 (by
+    rw [cokernelπ_shiftUpMap]; simp [shiftUpMapIso])
+
+open CFT.Foundations in
+/-- **Generic associator-tail bridge** for the shift-up combine cores: given an associator-type
+map `α : Z ⟶ Z'`, maps `fC : X ⟶ shiftUp Z`, `fC' : Y ⟶ shiftUp Z'` and `a : X ⟶ Y` with
+`fC ≫ shiftUpMap α = a ≫ fC'`, the two ways of transporting along `tateδ` agree up to degree
+casts. Extracted from `tateCup_assoc_shift_left_up_core_rhs_bridge` and
+`tateCup_shift_mid_up_core_rhs_bridge` (port-cup-l17-1), which are its two instances. -/
+theorem tateδ_shiftUp_tail_bridge {X Y Z Z' : Rep k G} (α : Z ⟶ Z') (a : X ⟶ Y)
+    (fC : X ⟶ shiftUp Z) (fC' : Y ⟶ shiftUp Z') (hsq : fC ≫ shiftUpMap α = a ≫ fC')
+    (n n' d d' : ℤ) (e : n = n') (e₁ : n + 1 = d) (e₂ : n' + 1 = d') (e₃ : d = d') :
+    (tateCohomologyFunctor n).map a ≫ eqToHom (congrArg (tateCohomology Y) e) ≫
+        (tateCohomologyFunctor n').map fC' ≫
+        TateCohomology.δ (shiftUpShortComplex_shortExact Z') n' ≫
+        eqToHom (congrArg (tateCohomology Z') e₂)
+      = (tateCohomologyFunctor n).map fC ≫
+        TateCohomology.δ (shiftUpShortComplex_shortExact Z) n ≫
+        eqToHom (congrArg (tateCohomology Z) e₁) ≫ (tateCohomologyFunctor d).map α ≫
+        eqToHom (congrArg (tateCohomology Z') e₃) := by
+  subst e e₁ e₃
+  have hnat := tateδ_shiftUpShortComplex_naturality α n
+  simp only [shiftUpShortComplexHom_τ₁, shiftUpShortComplexHom_τ₃] at hnat
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+  rw [hnat, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc, hsq]
+
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 /-- **Associator-tail bridge for the first-slot upward combine core RHS**
 (`cup-12-5-2-1-2-2-2-3-2-1`, helper). First-slot mirror of
@@ -217,39 +250,6 @@ theorem tateCup_assoc_shift_left_up_core_rhs_bridge (p q r : ℤ) (A B C : Rep k
         eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = (p + 1) + (q + r) by ring]; rfl) ≫
         (tateCohomologyFunctor ((p + 1) + (q + r))).map (α_ A B C).inv ≫
         eqToHom (by rw [show ((p + 1) + (q + r) : ℤ) = (p + 1) + q + r by ring]; rfl) := by
-  -- Generic degree-cast slide (subst-based): slide an `eqToHom` degree cast past a
-  -- functor `map` in trailing-`w` form.
-  have mapS : ∀ {X Y : Rep k G} (f : X ⟶ Y) (m n : ℤ) (e : m = n) {W : ModuleCat k}
-      (w : tateCohomology Y n ⟶ W),
-      eqToHom (congrArg (tateCohomology X) e) ≫
-          (tateCohomologyFunctor n).map f ≫ w
-        = (tateCohomologyFunctor m).map f ≫
-          eqToHom (congrArg (tateCohomology Y) e) ≫ w := by
-    intro X Y f m n e W w; subst e; simp
-  -- Junction-safe slide of a degree cast past `map fC'` (source `(shiftUp A ⊗ B) ⊗ C`,
-  -- target `shiftUp ((A⊗B)⊗C) = (shiftUpShortComplex ((A⊗B)⊗C)).X₃`; closed by `rfl`).
-  have hcastfC' : ∀ (m : ℤ) (h : p + (q + r) = m) {W : ModuleCat k}
-      (w : tateCohomology
-            (CFT.Foundations.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₃ m ⟶ W),
-      eqToHom (congrArg (tateCohomology
-            (((CFT.Foundations.shiftUp A) ⊗ B) ⊗ C : Rep k G)) h) ≫
-          (tateCohomologyFunctor m).map
-            (MonoidalCategory.whiskerRight
-                (shiftUpPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) C ≫
-              shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) ≫ w
-        = (tateCohomologyFunctor (p + (q + r))).map
-            (MonoidalCategory.whiskerRight
-                (shiftUpPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) C ≫
-              shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) ≫
-          eqToHom (congrArg (tateCohomology
-              (CFT.Foundations.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₃) h) ≫ w := by
-    intro m h W w; subst h; rfl
-  -- `tateδ` naturality across `(α_ A B C).inv` (τ₁ = `(α_ A B C).inv`,
-  -- τ₃ = `shiftUpMap (α_ A B C).inv`), at base degree `p + (q + r)`.
-  have hnat := CFT.Foundations.tateδ_shiftUpShortComplex_naturality (α_ A B C).inv (p + (q + r))
-  simp only [shiftUpShortComplexHom_τ₁, shiftUpShortComplexHom_τ₃] at hnat
-  -- Rep-level associator square (from `shiftUp_assoc_left_square`): folds `fC ≫
-  -- shiftUpMap (α_ A B C).inv` into `(α_ (shiftUp A) B C).inv ≫ fC'`.
   have hsqRep :
       (shiftUpPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) ≫
         shiftUpMap (α_ A B C).inv
@@ -257,34 +257,12 @@ theorem tateCup_assoc_shift_left_up_core_rhs_bridge (p q r : ℤ) (A B C : Rep k
           (MonoidalCategory.whiskerRight
               (shiftUpPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) C ≫
             shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) := by
-    rw [show shiftUpMap (α_ A B C).inv = (shiftUpMapIso (α_ A B C)).inv from rfl,
+    rw [shiftUpMap_inv_eq_shiftUpMapIso_inv,
       Iso.comp_inv_eq]
     simp only [Category.assoc]
     rw [← shiftUp_assoc_left_square A B C, Iso.inv_hom_id_assoc]
-  -- Lift `hsqRep` through `(tateCohomologyFunctor (p+(q+r))).map`.
-  have hsqMap :
-      (tateCohomologyFunctor (p + (q + r))).map
-          (shiftUpPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) ≫
-        (tateCohomologyFunctor (p + (q + r))).map
-          (shiftUpMap (α_ A B C).inv)
-      = (tateCohomologyFunctor (p + (q + r))).map
-            (α_ (CFT.Foundations.shiftUp A) B C).inv ≫
-          (tateCohomologyFunctor (p + (q + r))).map
-            (MonoidalCategory.whiskerRight
-                (shiftUpPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) C ≫
-              shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) := by
-    simp only [← Functor.map_comp]
-    rw [hsqRep]
-  -- RHS: slide `eqToHom` past `map (α_ A B C).inv`, commute `tateδ` naturality
-  -- (`hnat`), fold the two `map`s via `hsqMap`.  LHS: slide `eqToHom` past `map fC'`
-  -- and `tateδ`, then reconcile the trailing degree casts.
-  rw [mapS (α_ A B C).inv ((p + (q + r)) + 1) ((p + 1) + (q + r)) (by ring),
-    reassoc_of% hnat,
-    reassoc_of% hsqMap,
-    hcastfC' ((p + q) + r) (by ring),
-    reassoc_of% (tateδ_eqToHom (CFT.Foundations.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C))
-      (show (p + (q + r) : ℤ) = (p + q) + r by ring))]
-  simp only [eqToHom_trans]
+  exact tateδ_shiftUp_tail_bridge (α_ A B C).inv _ _ _ hsqRep _ _ _ _ (by ring) (by ring)
+    (by ring) (by ring)
 
 -- Stated (as the mid-slot mirror `tateCup_shift_mid_up_core_rhs`) with NO local
 -- reducibility on `shiftUp`/`shiftUpShortComplex`: `M_R` is written with `shiftUp A`
@@ -654,42 +632,6 @@ theorem tateCup_shift_mid_up_core_rhs_bridge (p q r : ℤ) (A B C : Rep k G) :
         eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + ((q + 1) + r) by ring]; rfl) ≫
         (tateCohomologyFunctor (p + ((q + 1) + r))).map (α_ A B C).inv ≫
         eqToHom (by rw [show (p + ((q + 1) + r) : ℤ) = (p + (q + 1)) + r by ring]; rfl) := by
-  -- Generic degree-cast slides (subst-based; cf. `mapS`/`delS` of
-  -- `isTateCupAssoc_shift_right_up_lhs`, TateAssocShiftRight.lean ~280): slide an
-  -- `eqToHom` degree cast past a functor `map` and past a `tateδ`, both in the
-  -- trailing-`w` form so they fire on the right-associated goal.
-  have mapS : ∀ {X Y : Rep k G} (f : X ⟶ Y) (m n : ℤ) (e : m = n) {W : ModuleCat k}
-      (w : tateCohomology Y n ⟶ W),
-      eqToHom (congrArg (tateCohomology X) e) ≫
-          (tateCohomologyFunctor n).map f ≫ w
-        = (tateCohomologyFunctor m).map f ≫
-          eqToHom (congrArg (tateCohomology Y) e) ≫ w := by
-    intro X Y f m n e W w; subst e; simp
-  -- Junction-safe slide of a degree cast past `map fC'` (cast phrased over the
-  -- `tateδ` `.X₃` junction, closed by `rfl` — `id_comp`/`comp_id` are definitional in
-  -- `ModuleCat`; cf. `hcast3` of `tateCup_assoc_shiftUp_step_mp_rhs_master_tailR`).
-  have hcastfC' : ∀ (m : ℤ) (h : p + (q + r) = m) {W : ModuleCat k}
-      (w : tateCohomology
-            (CFT.Foundations.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₃ m ⟶ W),
-      eqToHom (congrArg (tateCohomology
-            ((A ⊗ CFT.Foundations.shiftUp B) ⊗ C : Rep k G)) h) ≫
-          (tateCohomologyFunctor m).map
-            (MonoidalCategory.whiskerRight
-                (shiftUpPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) C ≫
-              shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) ≫ w
-        = (tateCohomologyFunctor (p + (q + r))).map
-            (MonoidalCategory.whiskerRight
-                (shiftUpPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) C ≫
-              shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) ≫
-          eqToHom (congrArg (tateCohomology
-              (CFT.Foundations.shiftUpShortComplex ((A ⊗ B) ⊗ C)).X₃) h) ≫ w := by
-    intro m h W w; subst h; rfl
-  -- `tateδ` naturality across `(α_ A B C).inv` (τ₁ = `(α_ A B C).inv`,
-  -- τ₃ = `shiftUpMap (α_ A B C).inv`), at base degree `p + (q + r)`.
-  have hnat := CFT.Foundations.tateδ_shiftUpShortComplex_naturality (α_ A B C).inv (p + (q + r))
-  simp only [shiftUpShortComplexHom_τ₁, shiftUpShortComplexHom_τ₃] at hnat
-  -- Rep-level associator square (from `shiftUp_assoc_mid_square`): folds `fC ≫
-  -- shiftUpMap (α_ A B C).inv` into `(α_ A (shiftUp B) C).inv ≫ fC'`.
   have hsqRep :
       ((A ◁ shiftUpPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G))) ≫
           shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) ≫
@@ -698,39 +640,12 @@ theorem tateCup_shift_mid_up_core_rhs_bridge (p q r : ℤ) (A B C : Rep k G) :
           (MonoidalCategory.whiskerRight
               (shiftUpPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) C ≫
             shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) := by
-    rw [show shiftUpMap (α_ A B C).inv = (shiftUpMapIso (α_ A B C)).inv from rfl,
+    rw [shiftUpMap_inv_eq_shiftUpMapIso_inv,
       Iso.comp_inv_eq]
     simp only [Category.assoc]
     rw [← shiftUp_assoc_mid_square A B C, Iso.inv_hom_id_assoc]
-  -- Lift `hsqRep` through `(tateCohomologyFunctor (p+(q+r))).map`.
-  have hsqMap :
-      (tateCohomologyFunctor (p + (q + r))).map
-          ((A ◁ shiftUpPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G))) ≫
-            shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) ≫
-        (tateCohomologyFunctor (p + (q + r))).map
-          (shiftUpMap (α_ A B C).inv)
-      = (tateCohomologyFunctor (p + (q + r))).map
-            (α_ A (CFT.Foundations.shiftUp B) C).inv ≫
-          (tateCohomologyFunctor (p + (q + r))).map
-            (MonoidalCategory.whiskerRight
-                (shiftUpPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) C ≫
-              shiftUpPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) := by
-    simp only [← Functor.map_comp]
-    rw [hsqRep]
-  -- RHS: slide `eqToHom` past `map (α_ A B C).inv`, commute `tateδ` naturality
-  -- (`hnat`), fold the two `map`s via `hsqMap`.  LHS: slide `eqToHom` past `map fC'`
-  -- and `tateδ`, then reconcile the trailing degree casts.
-  rw [mapS (α_ A B C).inv ((p + (q + r)) + 1) (p + ((q + 1) + r)) (by ring),
-    reassoc_of% hnat,
-    reassoc_of% hsqMap,
-    hcastfC' ((p + q) + r) (by ring),
-    reassoc_of% (tateδ_eqToHom (CFT.Foundations.shiftUpShortComplex_shortExact ((A ⊗ B) ⊗ C))
-      (show (p + (q + r) : ℤ) = (p + q) + r by ring))]
-  -- Both tails are already right-associated (all rewrites used trailing-`w`/reassoc
-  -- forms), so the two adjacent `eqToHom`s merge WITHOUT `Category.assoc`; the two
-  -- merged casts have proof-irrelevant defeq endpoints (`.X₁ ≡ (A⊗B)⊗C`); with
-  -- `shiftUpShortComplex` `implicit_reducible` upstream, `simp only` closes the goal.
-  simp only [eqToHom_trans]
+  exact tateδ_shiftUp_tail_bridge (α_ A B C).inv _ _ _ hsqRep _ _ _ _ (by ring) (by ring)
+    (by ring) (by ring)
 
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 /-- **RHS functorial bridge for the middle-slot upward combine core**

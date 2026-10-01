@@ -72,8 +72,9 @@ notes: |
   `relInvariantsDiscreteModelIso` (the old definitional `fixedRepTop A V = discreteModel (fixedRep A V)` is gone);
   continuousLayerRes_apex_square is now `finiteLayerResSquareHomology` (FiniteLayerResSquare, new import);
   exists_layer_res_zero re-proved through `isColimit_forget_finiteLayerCocone` for H + `isColimitWhiskerEquiv` +
-  `Concrete.isColimit_exists_of_rep_eq` (the JointSurjectivity pattern) — the source's `erw [hz]` and three
-  `:= rfl` defeq ladders are gone. Nothing dropped. `omit [...] in` added on 11 ResSylow theorems (zero-warning rule;
+  `Concrete.isColimit_exists_of_rep_eq` (the JointSurjectivity pattern), split into two private helpers
+  (`continuousInf_continuousLayerRes_eq_zero`, `exists_layer_res_zero_of_continuousInf_eq`) — the source's `erw [hz]`
+  and three `:= rfl` defeq ladders are gone. Nothing dropped. `omit [...] in` added on 11 ResSylow theorems (zero-warning rule;
   unused section instances); `layer_conclusion` keeps its unused `hA`/`hn` (statement) via `have _ := hA` (TechDebt.md §21).
   Tagged @[implicit_reducible] (wrappers): `transportCoeff` (LayerTransport, `Rep.ofHom` of `Submodule.inclusion`),
   `coinvariantsSESCokernel` (`ShortComplex.cokernelSequence` of a known map), `coinvariantsSESImage` (`ShortComplex.mk`
@@ -91,10 +92,11 @@ notes: |
     for the landed `relInvariantsDiscreteModelIso` square first (`FiniteLayerResSquare.finiteLayerResSquareHomology`):
     the apex isos become `forget.mapIso (functor.mapIso relIso) ≪≫ finiteGroupCohomologyIso` and the old square proofs
     collapse to one `rw [...]; exact (finiteLayerResSquareHomology ..).symm`.
-  - Watch for `set HH := Gₚ.toSubgroup with hHH` in a proof the checker must re-typecheck: in exists_layer_res_zero it
-    made seamcheck's default re-check time out (DEFAULT-FAIL / NOT-CAPTURED, needs list = 40 Mathlib cohomology
-    internals); the same proof with `Gₚ.toSubgroup` spelled out, or split into two theorems, is clean (measured with a
-    scratch module `CFT/ProfiniteCohomology/ScratchRS.lean` + `seamcheck --cache none`, ~2.5 min per run).
+  - Watch for seamcheck rows `DEFAULT-FAIL / NOT-CAPTURED` (the checker's own default re-check hit 400000 hb): the gate
+    skips them silently, so inspect them. exists_layer_res_zero (inline `have h0 … := by …` + `have : CompactSpace H`
+    + colimit step) hit it, with or without `set HH := …`; split into two theorems (the `h0` step, the colimit step
+    with `[CompactSpace H]` as a binder) both check fine (measured with a scratch module + `seamcheck --cache none`,
+    ~2.5 min per run). Next time, bisect such a row by splitting the proof into scratch theorems first.
   - Next time, port a colimit-vanishing argument through `Concrete.isColimit_exists_of_rep_eq` on the forgotten
     `ModuleCat` cocone (`isColimit_forget_finiteLayerCocone` + `Functor.Final.isColimitWhiskerEquiv`), as
     JointSurjectivity does, instead of transporting the TopModuleCat colimit apex by `coconePointUniqueUpToIso`: that

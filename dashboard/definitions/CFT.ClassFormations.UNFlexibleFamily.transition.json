@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.transition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `UNFlexibleFamily.transition` (UNFlexibleFamily.lean)",
+   "outcome": "works: `unSurjColumnδ_naturality_middle` passes the strict check",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "transparent wrapper: `restrictedDeflationTransition` instantiated at `F.sub V`, `F.sub U` and their invariance/compatibility proofs; twin of the tagged `FlexibleFamily.transition`",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

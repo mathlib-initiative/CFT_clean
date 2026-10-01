@@ -77,6 +77,7 @@ the target is transported.  This is the leg of the faithful `δⁿ` cone at leve
 left-exact hypotheses `hij`, `hexact`, `hmono` and the surjectivity hypothesis
 `UNNormImageSurjAt` are carried exactly. -/
 -- blueprint.tex cf:tate-les-lc(i) (transported finite-layer boundary over `\UN`)
+@[implicit_reducible]
 noncomputable def unSurjColumnδFlex (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

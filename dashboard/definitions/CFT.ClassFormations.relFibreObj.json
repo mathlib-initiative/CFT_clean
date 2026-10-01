@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.relFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `relFibreObj` (UNRelFibreSystem.lean)",
+   "outcome": "works: `universalNorms_map_surjective(_unSurjHyp)` no longer need it unfolded",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "transparent wrapper: `TopCat.of ↥(relFibreSet j y V)` under a layer-topology `let`; twin of the tagged `RelBaseV.relFibreObj`/`fibreObj`",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNSurjHyp",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "destructure through `exists_cofinal_unNormImageSurj` (the existing extraction lemma) instead of `obtain … := h` on the `Prop` definition",
+   "outcome": "works: `relFibreSet_nonempty_unSurjHyp` no longer needs `UNSurjHyp` unfolded",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "Prop-valued definition (an existential); `exists_cofinal_unNormImageSurj` is its API",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unUnivNormFamily",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unUnivNormFamily` (UNFlexibleFamily.lean); removal re-tested after the other tags",
+   "outcome": "works; load-bearing: with the tag removed (all other tags kept) `unSurjColumnδ_naturality_middle` and `unSurjColumnδFlex_naturality` fail again needing it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "structure literal of known fields (`sub := layerUniversalNorms A`, the rest proofs): its `.sub`/`.residualRep` must read through it, as the `unUnivNormFamily_sub`/`_residualRep` `rfl` lemmas state",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

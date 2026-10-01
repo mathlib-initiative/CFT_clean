@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumnδ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unSurjColumnδ` (UNSurjectivityColumnBoundary.lean)",
+   "outcome": "works: `unSurjColumnδ_naturality_middle` passes",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "transparent wrapper: `TateCohomology.δ (unSurjColumn_shortExact A A'' j U h) i`",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

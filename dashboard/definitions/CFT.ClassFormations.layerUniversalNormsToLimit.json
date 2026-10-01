@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerUniversalNormsToLimit",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in the already-landed CFT/ClassFormations/NormImageHomologyFibreSystem.lean, rebuild dependents",
+   "outcome": "seam removed in groupHomologyπ_comp_layerUniversalNormsToLimit (GeneralDegreeHomologyDescent); full build green",
+   "evidence": "seamcheck before/after (.lake/seams.json -> .lake/seams2.json) on GeneralDegreeHomologyDescent / NormImageInjective / TateProfiniteGrpMapLC: hidden `ours` 5 -> 0; targeted `lake build` of the six slab modules green."
+  }
+ ],
+ "reason": "Transparent wrapper: the definition is `Limits.limit.lift _ (layerUniversalNormsCone U n)`; consumers use `limit.lift_π` on it.",
+ "task": "port-classformations-l20-1",
+ "date": "2026-10-05"
+}

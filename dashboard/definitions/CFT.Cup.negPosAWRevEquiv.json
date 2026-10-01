@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.negPosAWRevEquiv",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "API lemma `negPosAWRevEquiv_apply` (rfl) and the two `simp only [negPosAWRevEquiv, Equiv.coe_fn_mk]` sites repointed with `simp only [negPosAWRevEquiv_apply]`",
+   "outcome": "seam NOT removed: simp uses an rfl lemma definitionally (the `Eq.mpr (id (congrArg …))` cast still needs the definition to unfold)",
+   "evidence": "seamcheck .lake/seams_dc2.json: diagonalφ_chain_negPos_AW_match, negPos_AW_hB_reversal_cancel still hidden ours [CFT.Cup.negPosAWRevEquiv]"
+  },
+  {
+   "fix": "same API lemma, sites use `rw [negPosAWRevEquiv_apply]` (a propositional rewrite)",
+   "outcome": "both seams removed; build green, 0 warnings",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.Cup.DiagonalChain -> .lake/seams_dc3.json; port_gate_check.py seams: hidden ours 0 (was 2)"
+  }
+ ],
+ "reason": "An `Equiv` structure (insertNth/rev with explicit inverse), not a wrapper; `negPosAWRevEquiv_apply` is its interface. The module is not landed yet (rule 7, proofs > 200 lines): the fix is in tasks/sources/drafts/port-cup-l10-1/DiagonalChain.lean and lands with port-cup-l10-1-1.",
+ "task": "port-cup-l10-1-1",
+ "date": "2026-10-01"
+}

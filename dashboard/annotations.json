@@ -5454,5 +5454,40 @@
   "evidence": "`with_implicit (rw [layerHomFixedRepIso_hom_hom_apply]; simp only [layerUniversalNormsSubtype, Rep.subtype, Rep.hom_ofHom, Representation.IntertwiningMap.coe_mk, Submodule.coe_subtype]; rw [layerHomFwdRep, layerHomFwd_apply])`: `error: Tactic rewrite failed … Note: The target expression is not type-correct under the implicit transparency level … Application type mismatch: The argument Rep.subtype._proof_1 …`; with `rw [Rep.subtype.eq_1, Rep.hom_ofHom]`: `error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized AddCommGroup.toIntModule ↥(layerUniversalNorms (homRep M C) V) inferred (layerUniversalNorms (homRep M C) V).module`.",
   "task": "port-profinitecup-l08-1",
   "date": "2026-10-01"
+ },
+ "CFT.Cup.TateCocycleICycles::backward.isDefEq.respectTransparency=false::tateCyclesIsoPos_inv_iCycles": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.restrictionGEIso",
+   "HomologicalComplex.restriction",
+   "ComplexShape.embeddingUpIntGE"
+  ],
+  "note": "Private general-degree compatibility of `tateCyclesIsoPos` with the cycles inclusions. Removing the marker breaks the proof (`unsolved goals` at the final `simp`, lake build CFT.Cup.TateCocycleICycles). seamcheck does not capture it (default re-check); its unminimised set names only Mathlib's `ConnectData`/`restriction`/`embeddingUpIntGE` machinery behind `tateComplex` in degrees >= 0 (needs_ours []).",
+  "task": "port-cup-l10-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply'": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "Degree-reindexing `eqToHom` on the `Hom`-cochain object applied to a cochain `u : X_a ⟶ M`: the element lives on Mathlib's `linearYonedaObj` carrier and must be read as a `Rep` morphism; removing the marker fails the proof (lake build). seamcheck: captured, needs_ours [].",
+  "task": "port-cup-l10-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::tateCupOfDiagonal_delta_both_heart_class": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.XIsoOfEq",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "SES-free class-level δ-Leibniz engine; `tateCupOfDiagonal_delta_both` is proved from it and carries no marker. Revision round 2: after tagging `tateCohomologyIsoLinearYonedaHomology` @[implicit_reducible] (verdict file) and replacing the two `change`-to-`linearYonedaCupHomology` descent steps by the helper `tateCupOfDiagonal_tmul_of_bridge`, seamcheck captures this theorem with needs_ours [] (.lake/seams-r6.json; needs: linearYonedaObj, linearYoneda, HomologicalComplex.unop, XIsoOfEq, eqToIso/eqToHom, ZSMul.zsmul). Removing the marker fails only in the `hbd` tail: `rewrite failed` for `iCycles_cyclesMk'` and `ModuleCat.comp_apply` against Mathlib's `linearYonedaObj` carrier (`↑((homCochainComplex M).X a)` vs `X.X a ⟶ M`, `ModuleCat.Hom.hom` vs `ConcreteCategory.hom`) — the same upstream carrier seam as `homCochainComplex_X_eqToHom_apply'`.",
+  "task": "port-cup-l10-1",
+  "date": "2026-10-01"
  }
 }

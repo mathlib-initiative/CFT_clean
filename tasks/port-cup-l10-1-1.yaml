@@ -1,0 +1,67 @@
+schema_version: "1"
+id: port-cup-l10-1-1
+title: "Land CFT/Cup/DiagonalChain.lean (port-cup-l10-1 remainder): split the six >200-line proofs, then annotate and land"
+status: open
+priority: high
+depends_on: []
+summary: "The green, warning-free port of CFT.Cup.DiagonalChain (7650 lines) is parked at tasks/sources/drafts/port-cup-l10-1/DiagonalChain.lean because six tactic proofs exceed PORT_STANDARD rule 7's 200-line cap (diagonalφ_chain_neg 590, diagonalφ_chain_negPos 447, diagonalφ_chain_plusMinus 395, diagonalφ_chain_posNeg_caseD 236, diagonalφ_chain_negPos_AW_match 230, negPos_AW_interior_term1_tRegion_cancel 202). Split them (branch extraction), finish the seam/erw/rule-7 cleanup listed below, copy the file to CFT/Cup/DiagonalChain.lean and pass the gate."
+description: |
+  ## State (port-cup-l10-1, session 1, 2026-10-01)
+  `tasks/sources/drafts/port-cup-l10-1/DiagonalChain.lean` is `git show port-source:CFT/Cup/DiagonalChain.lean`
+  made green and warning-free on `port/cft` (at commit of port-cup-l10-1): `cp` it to `CFT/Cup/DiagonalChain.lean`
+  and `lake build CFT.Cup.DiagonalChain` (~60 s) prints `Build completed successfully`, 0 warnings.
+  What was already done there (do not redo):
+  - rule 1: `attribute [local instance] Fintype.ofFinite` -> named `local instance fintypeOfFiniteDiagonalChain`.
+  - 10 build errors fixed (8 trailing `rfl`/`refine` now "No goals" on port/cft — earlier tactics close them; the
+    `neg_corner_AW_final` glue `exact hfin` -> `refine hfin.trans ?_; rw [map_sum, TensorProduct.sum_tmul]; congr 1`;
+    the caseA tail `rw [← MonoidAlgebra.single_neg, …]` -> `rw [add_assoc, neg_add_cancel, add_zero]`).
+  - scoped options: all 33 `set_option … in` were removed and only the ones the build proves necessary restored:
+    `.types false` on `diagonalφ_chain_pos_faceSum` and `…_awSum_afterLHS_lhsFramePush` (+ `maxHeartbeats 800000`,
+    with comment: 200000 and 400000 both time out), `maxRecDepth 8000` on `rhsTerm2_reindexDiag_negEdge_single'`
+    and `rhsTerm1_seam_reindexDiag_negEdge_single'`. Every other marker was dead.
+  - warnings: 117 unused simp args, deprecations (`Fin.coe_*` -> `Fin.val_*`, `if_pos`/`dif_pos` ->
+    `ite_eq_left`/`dite_eq_left`), 21 `haveI` -> `have`, `show` -> `change`, dead `<;> omega` / `first | rfl | …` /
+    `push_cast`, `omit … in` on 17 lemmas (4 of them also got `classical`), long lines.
+  - seams (seamcheck .lake/seams_dc.json, 85 theorems): hidden `ours` = 2, both needing
+    `CFT.Cup.negPosAWRevEquiv` (an `Equiv` structure defined in this file). API lemma `negPosAWRevEquiv_apply`
+    (rfl) added and the two `simp only [negPosAWRevEquiv, Equiv.coe_fn_mk]` sites repointed; verdict file
+    dashboard/definitions/CFT.Cup.negPosAWRevEquiv.json (confirmed: .lake/seams_dc3.json hidden ours 0; the sites must use `rw`, `simp only` with the rfl lemma does not remove the seam). 16 theorems
+    are NOT-CAPTURED (the gate skips them); their partial sets name only `Rep.ofMulActionDualIso` (existing
+    api-lemma verdict) and once `CFT.Cup.phiMinusPlusFun`.
+
+  ## What remains, in order
+  1. Rule 7 (> 200 lines, must go below 200 before landing). All six are case splits or long linear chains:
+     - `diagonalφ_chain_neg` (line ~914): `by_cases hpb : p = -1` / `hqb : q = -1`; four branches
+       (corner p=q=-1 ~153 lines, edge p=-1,q≤-2 ~230 lines, edge p≤-2,q=-1 ~10 lines, interior ~180 lines).
+       Extract each big branch as a private theorem with the parent's statement plus the branch hypotheses,
+       proof = `rw [diagonalφ_neg k H p q hp hq]` + the branch body (dedented by 4); the parent becomes the
+       case split + `exact`s. The p=-1,q≤-2 branch alone is ~230 lines: split it again after the three transport
+       bridges have fired (after `rw [rhsTerm1_seam_reindexDiag_negEdge_single' …]`): the remaining
+       Alexander–Whitney τ-sum identity (`Fin.sum_univ_succ` leading-vertex split, two bullets of ~60 lines each)
+       is a self-contained statement — get it with `extract_goal` at that point (set `pp.proofs true` if `⋯`
+       appears) and state it on `ℕ` arities (`n`), as `diagonalφ_chain_minusPlus_AW_match` does.
+     - `diagonalφ_chain_negPos` (~7141), `diagonalφ_chain_plusMinus` (~1716): same branch pattern (look for the
+       top-level `by_cases`/`rcases` bullets with `awk '/^  · |^    · /'`).
+     - `diagonalφ_chain_posNeg_caseD` (236), `diagonalφ_chain_negPos_AW_match` (230),
+       `negPos_AW_interior_term1_tRegion_cancel` (202): extract the longest bullet (or the leading `have`
+       families) of each; each proof carries a 5–20 line historical comment that can be cut to 3 lines.
+     Branch extraction precedent in this file: `diagonalφ_chain_posNeg_caseA/B/D` (performance-extracted
+     branches of `diagonalφ_chain_posNeg`).
+  2. Rule 7 (> 40 / > 100): write the three-questions comment above every remaining proof > 40 lines (about 25),
+     with an extraction attempt or written justification for those > 100 (currently 12).
+  3. Declared seams: annotate in dashboard/annotations.json
+     `CFT.Cup.DiagonalChain::backward.isDefEq.respectTransparency.types=false::diagonalφ_chain_pos_faceSum` and
+     `…::diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush` (both needs_ours [] -> `cause: upstream`),
+     and the `maxRecDepth` one on `rhsTerm1_seam_reindexDiag_negEdge_single'` (partial needs
+     `Rep.ofMulActionDualIso`, cite its verdict).
+  4. `erw` (11 sites): `python3 dashboard/tools/sweep_erw.py` or try `rw` per site; keep only where `rw` fails, with
+     a site comment. `have … := rfl` + `rw` ladders (5; e.g. `have hseam : seamNorm k H = ∑ … := rfl` -> the
+     existing API lemma `seamNorm_eq_sum`, CFT/Cup/DiagonalDifferentialSeam.lean).
+  5. `cp` to CFT/Cup/DiagonalChain.lean, delete the draft, full `lake build`, `bash scripts/port-gate.sh`,
+     set `status: complete` here and in port-cup-l10-1 (which depends on this task).
+  Measured costs: `lake build CFT.Cup.DiagonalChain` ~60 s; `seamcheck.py … CFT.Cup.DiagonalChain` ~25 min
+  (run it in the background with nohup and poll; the bash tool caps at 600 s).
+notes: |
+  Filed 2026-10-01 by port-cup-l10-1 (session 1): the other four modules of that chunk (TateCocycleICycles,
+  TateConnectingCochain, TateNegOneTargetFactor, TateNegTwoFirstFactor) landed gate-clean; DiagonalChain was
+  parked as a draft only because of rule 7 (> 200 lines: do not land).

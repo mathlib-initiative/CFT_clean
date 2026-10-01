@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.homCochainMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new API lemmas `homCochainMap_f_hom_apply` (rfl, on the `homCochainComplex` carrier) and `homCochainMap_eq_homComplexFunctor_map` (identifies it with the tagged functor `homComplexFunctor`); `exists_tateδ_cochain_repr` starts with `simp only [homCochainMap_eq_homComplexFunctor_map]`",
+   "outcome": "`exists_tateδ_cochain_repr` (hidden ours on homCochainMap) and `homCochainShortComplex_shortExact` (declared) no longer name it; the only remaining mentions are in the unminimised partial sets of the NOT-CAPTURED `tateδ_cup_left/right_descent`",
+   "evidence": "seamcheck .lake/seams_small.json (before) vs .lake/seams_small2.json (after), CFT.Cup.TateConnectingCochain"
+  }
+ ],
+ "reason": "A `HomologicalComplex.Hom` structure (`f`/`comm'`), the local twin of `homCochainComplexMap` (same verdict, port-cup-l08-1) — not a wrapper; the equation with `homComplexFunctor.map` is its interface.",
+ "task": "port-cup-l10-1",
+ "date": "2026-10-01"
+}

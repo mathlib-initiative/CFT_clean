@@ -1238,14 +1238,7 @@ private theorem tateCup_shift_right_down_rhs_seam (A B C : Rep k G) (p q r : ℤ
             (𝟙 ((A ⊗ B) ⊗ shiftDown C : Rep k G)) (p + q) ((r - 1) + 1) ≫
           (tateCohomologyFunctor ((p + q) + ((r - 1) + 1))).map
             (shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C))) := by
-    have h := (tateCup_isTateCup (k := k) (G := G)).functorial (𝟙 (A ⊗ B))
-      (𝟙 (shiftDown C)) (shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C)))
-      (𝟙 ((A ⊗ B) ⊗ shiftDown C : Rep k G))
-      (shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C)))
-      (by rw [MonoidalCategory.id_tensorHom_id]) (p + q) ((r - 1) + 1)
-    simp only [CategoryTheory.Functor.map_id, MonoidalCategory.id_tensorHom_id,
-      Category.id_comp] at h
-    exact h
+    rw [tateCup_comp_map, Category.id_comp]
   -- `ih A B (shiftDown C)` at slot-C degree `(r-1)+1` (cast from `r`); tail carried as
   -- `tateDegCast` (not raw `eqToHom`) so it matches `hCore`'s seam LHS.
   have hih :
@@ -1271,18 +1264,6 @@ private theorem tateCup_shift_right_down_rhs_seam (A B C : Rep k G) (p q r : ℤ
     rw [← e] at key
     rw [tateDegCast_eq_eqToHom]
     exact key
-  have npa : ∀ a b : ℤ, ((-1 : k) ^ (a + b).natAbs)
-      = ((-1 : k) ^ a.natAbs) * ((-1 : k) ^ b.natAbs) := by
-    intro a b
-    rcases Int.even_or_odd a with ha | ha <;> rcases Int.even_or_odd b with hb | hb
-    · rw [(Int.natAbs_even.mpr ha).neg_one_pow, (Int.natAbs_even.mpr hb).neg_one_pow,
-        (Int.natAbs_even.mpr (ha.add hb)).neg_one_pow]; ring
-    · rw [(Int.natAbs_even.mpr ha).neg_one_pow, (Int.natAbs_odd.mpr hb).neg_one_pow,
-        (Int.natAbs_odd.mpr (ha.add_odd hb)).neg_one_pow]; ring
-    · rw [(Int.natAbs_odd.mpr ha).neg_one_pow, (Int.natAbs_even.mpr hb).neg_one_pow,
-        (Int.natAbs_odd.mpr (ha.add_even hb)).neg_one_pow]; ring
-    · rw [(Int.natAbs_odd.mpr ha).neg_one_pow, (Int.natAbs_odd.mpr hb).neg_one_pow,
-        (Int.natAbs_even.mpr (ha.add_odd hb)).neg_one_pow]; ring
   simp only [Category.assoc] at hCore
   refine (IsIso.inv_comp_eq _).mpr ?_
   rw [Linear.comp_smul]
@@ -1304,7 +1285,7 @@ private theorem tateCup_shift_right_down_rhs_seam (A B C : Rep k G) (p q r : ℤ
   rw [reassoc_of% hcanc]
   -- Signs collapse to `1`.  `hsign` is proved on small scalar terms only.
   have hsign : (-1 : k) ^ (p + q).natAbs * (-1 : k) ^ q.natAbs * (-1 : k) ^ p.natAbs = 1 := by
-    rw [npa p q]
+    rw [neg_one_pow_natAbs_add p q]
     have hp : ((-1 : k) ^ p.natAbs) * ((-1 : k) ^ p.natAbs) = 1 := by
       rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
     have hq : ((-1 : k) ^ q.natAbs) * ((-1 : k) ^ q.natAbs) = 1 := by

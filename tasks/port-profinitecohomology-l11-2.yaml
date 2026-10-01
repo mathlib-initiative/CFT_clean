@@ -78,6 +78,14 @@ notes: |
     ComplexShape.* (Mathlib). `erw [key0]` -> `rw`. Three-questions comment on the 75-line proof.
   - MixedTargetCocone: reshaped onto TopRep / ContinuousCohomology.map; the cochain-level
     pullback-engine lemma `mixedLayerRes_comp_mixedTargetLeg_key` dropped and recorded.
+    Seams: hidden ours 7 -> 2 by tagging the wrappers layerImageQuotientContinuousMulEquiv,
+    mixedTargetCoeffRep, mixedTargetTransportRoundTripIso, mixedTargetTransportCoeffIso,
+    mixedTargetGroupTransport, mixedTargetCocone (here), layerContinuousMulEquiv (LayerIso),
+    continuousCohomologyTransport (ContinuousCohomologyTransport); `quotientProj_mk` repoint.
+    The 2 residuals (mixedLayerInflationMap_comp_mixedTargetGroupTransport,
+    mixedLayerRes_comp_mixedTargetLeg) are type-level identifications through layerGroupEquiv /
+    relInvariants (existing api-lemma verdicts, cited) and quotientProj (api-lemma, this task):
+    declared + annotated. 3 theorems hit the seamcheck heartbeat limit (hb-timeout; not ours).
   Lessons:
   - next time, `pkill -f <pattern>` from the bash tool kills the tool's own shell (the pattern is
     in its command line): kill by PID from `ps | grep | awk` instead.
@@ -85,4 +93,5 @@ notes: |
     `ours` seam: finish with `rw [theDef, asIso_hom]` (equation lemma) rather than tagging.
   - next time, run seamcheck on a 900-line reshaped module through the gate itself (background,
     cache auto) rather than a separate `--cache none` run: the separate run is pure duplicate cost
-    (>15 min wall for MixedTargetCocone alone).
+    (~45 min wall for MixedTargetCocone alone, although `lake build` of it takes 11 s: the
+    3 hb-timeout theorems dominate).

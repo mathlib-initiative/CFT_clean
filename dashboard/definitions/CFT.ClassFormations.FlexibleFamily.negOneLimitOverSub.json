@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.negOneLimitOverSub",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added the membership API lemma `FlexibleFamily.mem_negOneLimitOverSub` (`Iff.rfl`, the definition's intended unfolding point) next to the `AddSubgroup` definition and repointed `negOneLimitOverSub_eq` to use it instead of projecting `hx.1`/`hx.2` off the raw carrier",
+   "outcome": "seam removed: `negOneLimitOverSub_eq` no longer fails at `.implicit`; `FlexibleFamily.mem_negOneLimitOverSub` is bucketed `rfl-api`",
+   "evidence": "seamcheck CFT.ClassFormations.NegOneNormKernelLimit before/after (.lake/seams.json -> .lake/seams2.json): hidden `ours` 1 -> 0; `lake build CFT.ClassFormations.NegOneNormKernelLimit` green, no warnings"
+  }
+ ],
+ "reason": "An `AddSubgroup` given by a `where` with an explicit `carrier` set: membership is not reducible to the conjunction, so consumers need a `mem_` lemma — the Mathlib idiom (`Submodule.mem_*`).",
+ "task": "port-classformations-l08-1",
+ "date": "2026-10-02"
+}

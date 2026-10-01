@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-triviality-l20-1
 title: "Port 1 Triviality module(s), import level 20, slab 10: HomTensor"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l19-1, port-foundations-p15-payload, port-triviality-l01-1, port-triviality-l02-1, port-triviality-l03-1, port-triviality-l04-1, port-triviality-l05-1, port-triviality-l06-1]
 summary: "Port 1 module(s) of CFT.Triviality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,27 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 20).
+  2026-10-02 (port-triviality-l20-1 worker): CFT/Triviality/HomTensor.lean ported; green, GATE PASS.
+  - Retired names: `shortExact_map_resFunctor hS H` → `(Rep.shortExact_res H.subtype).2 hS`; `tate_exact₁/₃` →
+    `TateCohomology.exact₁/₃`; `CFT.Foundations.tateCohomologyFunctor` → Mathlib `tateCohomologyFunctor` (map row exists).
+    No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` → named `local instance instFintypeOfFiniteHomTensor`
+    (Criterion idiom); the five in-proof `letI : Fintype _` and a goal-changing `show` became redundant and were deleted.
+    Three theorems got `omit [TopologicalSpace G] [DiscreteTopology G] [IsTopologicalGroup G] in` (unusedSectionVars).
+  - Tagged `CFT.Triviality.presK` `@[implicit_reducible]` in HomTensorTor (kernel wrapper like presR/presTor).
+    Added `rfl` API lemmas `presShortComplex_X₁/₂/₃`, `presLeftShortComplex_X₁/₂/₃`, `presRightShortComplex_X₁/₂/₃`
+    to HomTensorTor; they replace the `have e : _ = _ := rfl` ladders in `cohomologicallyTrivial_tensor_of_tateTrivial_presTor`.
+  - `IsDirectSummandOfFreeZG` / `TwoConsecutiveDegreesHypothesis` seams: existing api-lemma verdicts cited
+    (`rw [Def] at h` before destructuring / before `intro`).
+  - Extracted `isDirectSummandOfFreeZG_freeResKernel` (shared first half of clauses (1),(2)); both clause proofs < 40 lines.
+  - Declared seams kept (both `.types=false`, annotated `upstream`, Rep.ihom vs ihom): `pre_app_eq_precompIH`,
+    `ihom_shortExact_of_injective`. `CFT.precompIH` verdict api-lemma (equation lemma instead of defeq rfl).
+  Lessons:
+  - Next time a proof uses `have eX : (sc).Xᵢ = obj := rfl` ladders, add `sc_Xᵢ` rfl lemmas next to the short complex's
+    definition and `rw` with them inside `by` argument blocks: same speed, half the lines, no per-proof restatement.
+  - Watch for: replacing those ladders by a direct application of a lemma over `(sc).Xᵢ` on `Rep` with monoidal `⊗`
+    objects hits a deterministic `whnf` heartbeat timeout (measured with `lake build CFT.Triviality.HomTensor`).
+  - The gate skips seamcheck fails with `captured: false` (unminimised `needs`), so a CFT name appearing there is not
+    charged; still write its verdict if you touched it, since the reviewer sees the raw record.
+  - Mathlib's `LinearMap.exact_lcomp_of_exact_of_surjective` / `lcomp_injective_of_surjective` cannot be applied to goals
+    stated on `Rep.ihom` carriers: the `Rep.Hom.hom` coercion is not syntactically an `lcomp`, so an rfl bridge does not rewrite.

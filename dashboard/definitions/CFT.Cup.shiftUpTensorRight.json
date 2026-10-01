@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.shiftUpTensorRight",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: `(shiftUpShortComplex _).map (tensor… _)`, a functor image of a known short complex; `ShortComplex.map` is itself implicit_reducible upstream)",
+   "outcome": "the four pairing-compat lemmas `shiftUpTensor{Right,Left}_hφ'/hφ''` lost their `set_option backward.isDefEq.respectTransparency.types false in` markers, the three `erw` of the descent proofs became `rw`, the two `change` steps of `cupH_braiding_delta_transport` were dropped; module and full `lake build` green",
+   "evidence": "lake build CFT.Cup.GradedCommShift green without the 4 markers; seamcheck CFT.Cup.GradedCommShift: no failing theorem names CFT.Cup.shiftUpTensorRight"
+  }
+ ],
+ "reason": "Its statement-level consumers compose `(…).f` with morphisms out of `X ⊗ B` / `A ⊗ X`, which typechecks only once the wrapper unfolds to `ShortComplex.map`.",
+ "wrapper": "ShortComplex.map of shiftUpShortComplex by a tensoring functor",
+ "task": "port-cup-l21-1",
+ "date": "2026-10-01"
+}

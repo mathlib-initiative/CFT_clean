@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateNegLayerPresentation",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: iso relabel, body is literally `tateNegIsoHomology (Rep.quotientToInvariants A U.toSubgroup) i n hmn`; `tateNegLayerPresentation_inclusion_conj` no longer unfolds it.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5c.json <the five l11-1 modules>: hidden ours 0 after the tag (before: listed in `needs`)"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso relabel.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

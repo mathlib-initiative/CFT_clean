@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.restrictedTateZeroDeflation",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `restrictedTateZeroDeflation` (the composite `tateCohomologyZeroIso.hom ≫ restrictedTateZeroSubTransition ≫ tateCohomologyZeroIso.inv`)",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.RestrictedDeflationZero: `restrictedTateZeroDeflation_layerIso` no longer fails (hidden ours 4 → 0 with the other fixes); bash scripts/port-gate.sh -> GATE PASS, hidden ours 0 in 11 modules"
+  }
+ ],
+ "reason": "transparent wrapper: an iso-relabel composite of known maps",
+ "task": "port-classformations-l12-3",
+ "date": "2026-10-01"
+}

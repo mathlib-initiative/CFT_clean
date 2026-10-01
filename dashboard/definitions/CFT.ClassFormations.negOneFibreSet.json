@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.negOneFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new `mem_negOneFibreSet` (Iff.rfl); `negOneFibreSet_nonempty`, `_isClosed`, `negOneFibreMap_mem` use it instead of `simp only [negOneFibreSet]`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.NegOneFibreSystem -> hidden_needs_ours 0 (was 5)"
+  }
+ ],
+ "reason": "Set-builder definition; its membership lemma is the intended unfolding point.",
+ "task": "port-classformations-l12-2",
+ "date": "2026-10-01"
+}

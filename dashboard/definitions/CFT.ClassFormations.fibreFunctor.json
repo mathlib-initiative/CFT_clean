@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.fibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: structure-literal functor (`obj := fibreObj`, `map := TopCat.ofHom ⟨flexTrans …⟩`). TechDebt §20: an rfl API lemma does not help a structure-literal functor (the lemma itself is rechecked), so tag it (precedent `limitFibreSystem`).",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5c.json <the five l11-1 modules>: hidden ours 0 after the tag (before: listed in `needs`)"
+  }
+ ],
+ "reason": "Transparent wrapper: a structure-literal functor of known maps.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

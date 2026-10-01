@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.pull",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `pull_apply` (`pull φ f n c g = f.hom.toLinearMap (c (φ ∘ g))`); `cupCochain_pull` now rewrites with `pull_apply` instead of `simp only [pull]`",
+   "outcome": "the seam on `pull` in `cupCochain_pull` cleared; module green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cog.json CFT.Cup.ChangeOfGroup: `cupCochain_pull` no longer fails"
+  }
+ ],
+ "reason": "`pull` is the underlying function of `cochainsMap φ f`; its application lemma is the API consumers should use.",
+ "task": "port-cup-l21-1",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumnResidualLayerRepIso",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "stated `unSurjColumnResidualLayerRepIso_hom_coe` as `:= rfl` (its intended unfolding point, rfl-api) instead of `simp only [def]; rfl`; extracted the surjectivity argument into `unSurjColumnResidualLayer_exists_preimage` (+ `unResidualA'_jhom_coe_eq_zero`)",
+   "outcome": "worked",
+   "evidence": "seamcheck UNSurjectivityColumnLayerIso: hidden ours 0; bash scripts/port-gate.sh -> GATE PASS, hidden ours 0 in 11 modules"
+  }
+ ],
+ "reason": "tactic-built iso (`Rep.mkIso` of `LinearEquiv.ofBijective`); cannot be tagged usefully, consumers use `_hom_coe`",
+ "task": "port-classformations-l12-3",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.augSubLayer",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Consumer side (`augLimit_le_augLimitSub`): `rw [augSubLayer]` (the definition's equation lemma, as `augSubLayer_le_augSub` already does) before `refine Submodule.mem_map.mpr …`, instead of letting `refine` unfold the definition.",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ClassFormations.FlexibilityAugSurj before: `augLimit_le_augLimitSub` needs [..., CFT.ClassFormations.FlexibleFamily.augSubLayer, ...]; after (.lake/seams2.json): needs_ours = [] (residual Mathlib-only)."
+  }
+ ],
+ "reason": "`(Coinvariants.ker (F.residualRep U).ρ).map (F.layerIncl U)`: a `Submodule.map`; its equation lemma is the API consumers use.",
+ "task": "port-classformations-l12-1",
+ "date": "2026-10-02"
+}

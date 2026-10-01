@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexLayerHomologyEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: iso relabel, body is `(ShortComplex.moduleCatHomologyIso (flexLayerSc F U i)).toLinearEquiv.toAddEquiv`.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_flc.json CFT.ClassFormations.FlexibilityLayerCompact (before; listed in `needs` of flexTransitionLift_desc) -> .lake/seams_flc2.json after the fix: hidden_needs_ours 4 -> 0, no CFT.* name in any `needs`"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso relabel of Mathlib's `moduleCatHomologyIso`, no choice or construction.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

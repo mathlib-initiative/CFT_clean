@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.productTransition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: coordinatewise post-composition `fun a σ => layerNormTransition h (a σ)`; `flexFV_productTransition` reproved through `flexFV_coe` + `layerNormTransition_comp` (the old `show flexFU V (flexNTilde …)` unfolded `flexFV`).",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5c.json <the five l11-1 modules>: hidden ours 0 after the tag (before: listed in `needs`)"
+  }
+ ],
+ "reason": "Transparent wrapper: pointwise lambda over a known map.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

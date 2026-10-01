@@ -154,6 +154,7 @@ theorem unFibreMap_mem {a : universalNorms A} {V U : OpenNormalSubgroup G} (h : 
 /-- The fibre object as a bundled topological space: the subspace `↥(unFibreSet a U)`
 of the layer `C^U`, with the level-compact layer topology. -/
 -- blueprint.tex cf:universal-norms-lc (fibre object f_U⁻¹(a))
+@[implicit_reducible]
 noncomputable def unFibreObj (hlc : IsLevelCompact A) (a : universalNorms A)
     (U : OpenNormalSubgroup G) : TopCat.{u} :=
   letI : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hlc U
@@ -167,6 +168,7 @@ the fibres — well defined into `unFibreSet a U` by `unFibreMap_mem`, continuou
 `layerNormTransition_self` and `layerNormTransition_comp`; sections of `F` are
 coherent norm families. -/
 -- blueprint.tex cf:universal-norms-lc (fibre inverse system F_fib)
+@[implicit_reducible]
 noncomputable def unFibreFunctor (hlc : IsLevelCompact A) (a : universalNorms A) :
     OpenNormalSubgroup G ⥤ TopCat.{u} where
   obj U := unFibreObj hlc a U

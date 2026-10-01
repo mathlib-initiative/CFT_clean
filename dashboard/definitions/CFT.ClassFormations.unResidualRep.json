@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unResidualRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `unResidualRep` (`Rep.subrepresentation (unLayerRep A U) (unResidualA' A A'' j U) _`), same idiom as the tagged `unLayerRep`/`unResidualA'`",
+   "outcome": "worked",
+   "evidence": "seamcheck TateLESBoundaryZeroSnakeMixed: the 4 theorems that needed it pass, and all four `respectTransparency.types false` markers of the module became removable; bash scripts/port-gate.sh -> GATE PASS, hidden ours 0 in 11 modules"
+  }
+ ],
+ "reason": "transparent wrapper of `Rep.subrepresentation`",
+ "task": "port-classformations-l12-3",
+ "date": "2026-10-01"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l12-3
 title: "Port 6 ClassFormations module(s), import level 12, slab 7: RestrictedDeflationZero, TateLESBoundaryZeroSnakeMixed, TateLESBoundaryZeroSnakePresentation, TateLESBoundaryZeroSnakePresentationMiddle, UNSurjective"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l08-2, port-classformations-l10-1, port-classformations-l11-1, port-classformations-l11-2, port-classformations-l11-3, port-profinitecohomology-l01-5, port-profinitecohomology-l02-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,34 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 12).
+  2026-10-01 (worker, session 1): all six modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS
+  (11 changed files: the 6 new modules + tags/API lemmas in UNFibreSystem, UniversalNormLimits,
+  UniversalNormFlexibleFamily, UNSurjectivityColumn, UNFlexibleFamilyResidual).
+  - Retired names repointed (map rows): `fixedRep X U` -> `Rep.quotientToInvariants X U`;
+    `CFT.Foundations.tateCohomology(Functor)` -> Mathlib `tateCohomology(Functor)`. No map entries added.
+  - File-level options removed: `attribute [local instance] Fintype.ofFinite` (Mixed), `set_option maxSynthPendingDepth 6`
+    (Presentation, PresentationMiddle) — none load-bearing. Scoped `maxHeartbeats 400000` (Mixed `unMixedSnakeInput`) and all
+    six `respectTransparency.types false` markers became unnecessary once the wrappers below were tagged; removed.
+  - Tagged `@[implicit_reducible]`: `restrictedTateZeroDeflation` (iso-relabel composite), `unResidualRep`
+    (`Rep.subrepresentation`), `univNormFamily` (record of known data), `unSnakeAugKer` (`LinearMap.ker`), `unFibreObj`
+    (`TopCat.of` of a subspace), `unFibreFunctor` (functor literal over `unFibreObj`), `unResidualSub` (`Submodule.comap`).
+    API lemmas: `kerUnLayerNormToTate_apply_coe`, `layerNormLimitToUniversal_coe` (rfl). Repointed to existing API:
+    `unNormImageRepHom_hom_apply`, `mem_unFibreSet`. `unSurjColumnResidualLayerRepIso_hom_coe` is now `:= rfl`.
+    Verdicts: `dashboard/definitions/CFT.ClassFormations.<name>.json`.
+  - Seams: hidden ours 0, declared ours 0 in all 11 modules. No `erw`.
+  - Long proofs: only `unSurjColumnResidualLayerRepIso` (92 lines); extracted `unSurjColumnResidualLayer_exists_preimage` and
+    `unResidualA'_jhom_coe_eq_zero`, now 38 lines.
+  - Warnings fixed: `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq` (deprecated), `haveI` -> `have` on Prop goals, an unused
+    section instance `omit`ted, unused `hij` (statement hypothesis) silenced with a declaration-scoped
+    `set_option linter.unusedVariables false in` (precedent: 11 sites in CFT/), long lines from the longer
+    `Rep.quotientToInvariants` spelling wrapped.
+  Lessons:
+  - Next time, tag the upstream wrappers first (`seamcheck` `needs`), then retry removing every scoped
+    `respectTransparency.types false`/`maxHeartbeats` marker of the ported module in one build: here all seven
+    BUMP-era markers fell at once after 7 tags (one 7 s build, measured with `lake build <modules>`).
+  - Next time, watch for `fixedRep` -> `Rep.quotientToInvariants` pushing lines past 100 chars: a paren-depth-aware
+    wrapper (split at the last space ≤ col 99 inside an open bracket, continuation +4) fixed ~35 lines mechanically;
+    check the few ugly splits by hand.
+  - Next time, a `set x := … with hx` followed by `rw [hx]` under a subtype literal `⟨x, hmem⟩` fails the motive
+    check; `simp only [hx, …]` goes through.
+

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unResidualSub",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `unResidualSub` (`(unResidualFixed A A'' j U).comap (fixedRepMap A' A i U).hom.toLinearMap`)",
+   "outcome": "worked",
+   "evidence": "seamcheck UNSurjectivityColumnLayerIso: `unSurjColumnResidualLayerRepIso_forward` passes; bash scripts/port-gate.sh -> GATE PASS, hidden ours 0 in 11 modules"
+  }
+ ],
+ "reason": "transparent wrapper of `Submodule.comap`",
+ "task": "port-classformations-l12-3",
+ "date": "2026-10-01"
+}

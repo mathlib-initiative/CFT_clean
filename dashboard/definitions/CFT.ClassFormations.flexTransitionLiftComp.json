@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexTransitionLiftComp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: composite `restrictionXIso.inv ≫ tateNegTermHom ≫ restrictedDeflationChainsTerm ≫ tateNegTermInv ≫ restrictionXIso.hom ≫ restrictedInfTransTateTerm` of named morphisms.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_flc.json CFT.ClassFormations.FlexibilityLayerCompact (before; listed in `needs` of flexTransitionLift_desc, flexTransitionLift_cycles_le_two, flexTransitionLift_continuous) -> .lake/seams_flc2.json after the fix: hidden_needs_ours 4 -> 0, no CFT.* name in any `needs`"
+  }
+ ],
+ "reason": "Transparent wrapper: a composite of named morphisms, nothing hidden.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

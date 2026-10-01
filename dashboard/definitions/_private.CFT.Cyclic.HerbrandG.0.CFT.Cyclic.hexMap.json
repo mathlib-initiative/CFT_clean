@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.Cyclic.HerbrandG.0.CFT.Cyclic.hexMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the private definition. Transparent wrapper: a `Fin 6` case table returning `(hexMᵢ hS).hom.toAddMonoidHom` for the six existing hexagon maps.",
+   "outcome": "applied and kept. Before: the `hex` step of `herbrandG_mul` needed `hexMap … i` reduced to `(hexM… hS).hom.toAddMonoidHom`.",
+   "evidence": "seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cyclic.HerbrandG`) after the change: 10 checked, no failing row has a CFT.* definition in `needs`; `lake build CFT.Cyclic.HerbrandG` green, no warnings."
+  }
+ ],
+ "reason": "case table of existing maps (relabelling).",
+ "task": "port-cyclic-l21-1",
+ "date": "2026-10-01"
+}

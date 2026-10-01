@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l12-4
 title: "Port 1 ClassFormations module(s), import level 12, slab 7: WholeLayerCompact"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l05-1, port-classformations-l07-1, port-classformations-l11-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,62 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 12).
+
+  2026-10-01 (session 1): CFT/ClassFormations/WholeLayerCompact.lean ported, green, GATE PASS.
+  - Retired names repointed: `fixedRep A U` → `Rep.quotientToInvariants A U` (map row; statement and proof sites).
+  - Rule 1: `attribute [local instance] Fintype.ofFinite` → module-specific
+    `noncomputable local instance instFintypeOfFiniteWholeLayerCompact` (TechDebt Part I §21 recipe, as in l11-1).
+  - Scoped flags: 13 of 18 dead (removed after a one-at-a-time removal build, then all together); the four defs
+    that carried them (`wholeLayerBoundaries`, `wholeQuotTopology`, `scBoundaries`, `scQuotTopology`) were
+    checked by hashing type and value before/after — identical. The five remaining `.types false` markers are
+    load-bearing at tactic level with no `CFT` constant in their load-bearing sets → annotated `upstream`
+    (keys `CFT.ClassFormations.WholeLayerCompact::backward.isDefEq.respectTransparency.types=false::<decl>`);
+    two hidden upstream rows annotated `::upstream::<decl>` (round 1 count corrected); the rest are convention.
+  - Tagged `@[implicit_reducible]` (iso relabels of `ShortComplex.moduleCatHomologyIso`):
+    `wholeLayerHomologyEquiv`, `scHomologyEquiv` (verdict files under dashboard/definitions/). Result: hidden
+    `ours` 0, declared `ours` 0 (.lake/seams3.json).
+  - Long proofs (session 1): five proofs of 44–72 lines carry three-question comments (see round 1 below
+    for `flexLayer_continuous_inclusion`, `scLayer_continuous_homologyMap`, `wholeLayerTopology_continuous_of_lift`).
+  - Warnings cleared: 90 `letI`/`haveI` → `let`/`have` (linter suggestions applied at the reported columns),
+    7 `show` → `change`, deprecated `*.topologicalAddGroup*` → `*.isTopologicalAddGroup*`,
+    `continuous_finset_sum` → `continuous_finsetSum`, `simp only [if_pos h]` → `simp only [h, ↓reduceIte]`,
+    unused section instances via `omit … in`, long lines wrapped.
+
+  2026-10-02 (review round 1, reviewer request_changes on criterion 4):
+  - `flexLayer_continuous_inclusion` (115 lines at port-source, 69 after session 1) is now 11 lines:
+    `obtain ⟨m, rfl⟩` then `exact scLayer_continuous_homologyMap (shortComplexFunctor…).map (tateComplex.map _))
+    (flexTermTopology_continuous_inclusion_negSucc …)`. Session 1's three-questions claim (reuse needs a
+    construction change in FlexibilityLayerCompact) was wrong: `flexLayerTopology`/`wholeLayerTopology` are
+    already `@[reducible]` `induced` across the tagged equivs, so they are reducibly `scLayerTopology`. The
+    `.types false` marker is gone; the remaining step is upstream (`tateCohomologyFunctor`/`tateComplexFunctor`/
+    `HomologicalComplex.homologyMap` unfold in the terminal `exact`; `rw [tateCohomologyFunctor, Functor.comp_map,
+    …]` fails with "Failed to rewrite using equation theorems" because the functor also sits in the carrier types;
+    precedent `TateNegOneResNaturality.lean` `hres`) → annotated `::upstream::flexLayer_continuous_inclusion`.
+  - Deleted the two session-1 extractions `flexLayerCycles_map_inclusion_mem`, `flexLayer_continuous_inclusion_cycles`
+    (new, not in port-source, no other consumer).
+  - Recommendation 2 done: new generic `scLayerTopology_continuous_of_lift` (generic `g`, lift `φ`, `hZ`, `hdesc`;
+    ≈25 lines, no marker after `simp only …; exact (hdesc z).symm` → `key.congr (fun z => (hdesc z).symm)`).
+    `scLayer_continuous_homologyMap` (cocycle preservation + the engine) and `wholeLayerTopology_continuous_of_lift`
+    (one `exact`) are now instances; both lost their `.types false` markers. Annotations: the three
+    `.types=false` keys of those theorems removed; `::upstream::` added for `flexLayer_continuous_inclusion`,
+    `scLayer_continuous_homologyMap`, `scLayerTopology_continuous_of_lift`, `wholeLayerTopology_continuous_of_lift`
+    (needs from .lake/seams4.json; no `CFT` constant, hidden `ours` 0). Remaining `.types false` markers: 2
+    (`moduleCatHomologyIso_hom_homologyMap_mkQ`, `wholeTermTopology_continuous_chain_d`).
+  - Not done (optional, reviewer: "can be a follow-up"): a `Finsupp.mapRange` continuity lemma for
+    `flexTermTopology_continuous_inclusion_negSucc` (53 lines).
+  Lessons:
+  - Next time, before extracting lemmas from a long proof, test whether an engine already in the file applies
+    up to reducible defeq: one scratch `exact engine …` with no `set_option` (then `with_implicit exact` to see
+    the residual mismatch) settles it in two builds; here it collapsed 69 lines + 2 new lemmas to 11 lines.
+  - Next time, when two topologies are `@[reducible] induced` across `@[implicit_reducible]` equivs with the same
+    body, treat them as the same construction: generic lemmas about one apply to the other by `exact`, no
+    redefinition needed.
+  - Next time, when a `.types false` marker guards `simp only [Function.comp_apply, …]; exact h.symm` inside a
+    `continuous_iff`/`congr` step, try passing the term directly (`key.congr (fun z => (h z).symm)`): the term
+    elaborates at default and the marker goes.
+  - Watch for `rw [tateCohomologyFunctor, Functor.comp_map, …]` on a goal whose topologies are indexed by
+    `(tateCohomologyFunctor i).obj _`: it fails ("Failed to rewrite using equation theorems"); no Mathlib API
+    states `(tateCohomologyFunctor n).map f = homologyMap (tateComplex.map f) n` — the terminal `exact` is an
+    honest upstream seam, annotate it.
+  - Next time, test scoped options one-at-a-time with a scripted removal build (≈5 s per build for a 1300-line
+    module here) and then all-removable-together; for defs, compare `hash ci.type`/`hash ci.value!` before/after.

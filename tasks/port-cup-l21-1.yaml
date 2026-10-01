@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l21-1
 title: "Port 2 Cup module(s), import level 21, slab 10: ChangeOfGroup, GradedCommShift"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l20-1]
 summary: "Port 2 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,26 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 21).
+  Session 1 (2026-10-01): both modules ported, green, gate-clean.
+  - ChangeOfGroup: builds unchanged against this repo. Seams on `CFT.Cup.cupCoeff` and `CFT.Cup.pull` removed with
+    API lemmas: new `cupCoeff_hom_toLinearMap` (rfl, underlying map = `TensorProduct.map fA fB`) and `pull_apply` (rfl);
+    `cupCoeff_comp_tensorHom` now ends in `TensorProduct.map_comp` instead of a closing `rfl`, `cupCochain_pull` rewrites
+    with `pull_apply`/`cupCoeff_hom_tmul` instead of `simp only [pull]`. Remaining fails need only `Function.Injective`
+    (convention). Verdicts: dashboard/definitions/CFT.Cup.{cupCoeff,pull}.json (api-lemma).
+  - GradedCommShift: retired `les_δ` → `groupCohomology.δ` (statement of `cupH_braiding_delta_transport`, map entry
+    exists), `les_δ_naturality` → `groupCohomology.δ_naturality` (proof only). Tagged `@[implicit_reducible]`:
+    `shiftUpTensorRight`, `shiftUpTensorLeft` (= `(shiftUpShortComplex _).map (tensorRight/Left _)`) and `GradedCommAt`
+    (a ∀-Prop abbreviation). That removed all 5 `set_option backward.isDefEq.respectTransparency.types false in`
+    markers, all 3 `erw` (now `rw`) and the two `change` steps. The two descent proofs (55/70 lines) were cut to < 40 by
+    extracting `shiftUp_δ_epi`, `cupH_delta_left_shiftUp`, `cupH_delta_right_shiftUp` (private; each used twice).
+    Remaining hidden fails are Mathlib-only (`LinearMap.ofClass`, `Representation.IntertwiningMap.tensor`/`rTensor`,
+    `Function.Surjective`).
+  Lessons:
+  - Next time, tag a `ShortComplex.map`-of-a-known-complex wrapper `@[implicit_reducible]` before touching its consumers:
+    here one tag removed every `respectTransparency.types` marker, every `erw` and every `change` in the module at once.
+  - Next time a closing `rfl`/`simp only [f]` unfolds one of our structure-valued defs, add the `_hom_toLinearMap` /
+    `_apply` rfl lemma and `rw` with it; `simp` may refuse an existing `_tmul` lemma because of the instance path on the
+    restricted tensor carrier while `rw [f_hom_toLinearMap]` (function position) matches.
+  - Watch for: seamcheck on GradedCommShift takes ~10 min (most of it on `cupH_braiding_delta_transport`'s minimisation);
+    run it detached with `setsid` and read `.lake/seamcheck/<Module>.<pid>.rows` as it streams; and never
+    `pkill -f <pattern>` with a pattern that also occurs in your own command line (it kills the tool call).

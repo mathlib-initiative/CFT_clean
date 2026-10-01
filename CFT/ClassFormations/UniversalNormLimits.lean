@@ -817,6 +817,14 @@ noncomputable def layerNormLimitToUniversal (A : Rep k G) :
     apply Subtype.ext
     simp only [AddMemClass.coe_add, Pi.add_apply]
 
+/-- Underlying value of `layerNormLimitToUniversal`: the `⊤`-component of the family. -/
+theorem layerNormLimitToUniversal_coe (A : Rep k G) (x : layerNormLimit A) :
+    ((layerNormLimitToUniversal A x : universalNorms A) : A)
+      = ((x.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
+        : Rep.quotientToInvariants A (OrderDual.ofDual
+            (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))).toSubgroup) : A) :=
+  rfl
+
 /-- **The `k`-linear refinement of `layerNormLimitToUniversal`.**  Over the
 `Submodule k` carrier `layerNormLimitSub A` (defeq to `layerNormLimit A`), the
 top-component projection onto the universal norms `N_G C` is `k`-linear. -/

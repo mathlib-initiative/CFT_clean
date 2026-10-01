@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.scHomologyEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: iso relabel, body is `(ShortComplex.moduleCatHomologyIso _).toLinearEquiv.toAddEquiv` (same shape as the tagged `flexLayerHomologyEquiv`).",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.WholeLayerCompact listed it in needs_ours (declared theorem scLayer_continuous_homologyMap); after the tag .lake/seams2.json: hidden_needs_ours 0, no CFT.* name in any needs; lake build CFT.ClassFormations.WholeLayerCompact green"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso relabel of Mathlib's `ShortComplex.moduleCatHomologyIso`, no choice or construction.",
+ "task": "port-classformations-l12-4",
+ "date": "2026-10-01"
+}

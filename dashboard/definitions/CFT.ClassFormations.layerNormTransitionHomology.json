@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormTransitionHomology",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Consumer side: the `h1 : layerNormTransitionHomology hVU n = coinflationHomology … ≫ (map id coeffNorm ≫ map φ ψ)` step was `:= rfl`; replaced by `rw [layerNormTransitionHomology, deflationHomology_eq, groupHomology.functor_map]; exact Category.assoc _ _ _` (the definition's equation lemma, then the existing API of deflationHomology). The duplicate copy of the proof inside `range_layerNormTransitionHomology_le_normImage` was deleted (that theorem now follows from `exists_layerNormTransitionHomology_normImage_factor`).",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ClassFormations.GeneralDegreeNormImageFactor before: `range_layerNormTransitionHomology_le_normImage`, `exists_layerNormTransitionHomology_normImage_factor` needed [CFT.ProfiniteCohomology.deflationHomology, CFT.ClassFormations.layerNormTransitionHomology, …]; after (.lake/seams2.json): needs_ours = [] (residual: groupHomology.functor, Representation.IntertwiningMap.comp)."
+  }
+ ],
+ "reason": "A composite of named maps (`deflationHomology ≫ groupHomology.map φ ψ`) whose equation lemma is the unfolding point; tagging in the already-landed GeneralDegreePresentation.lean was not needed for this slab's consumers. A later tag there remains an option.",
+ "task": "port-classformations-l12-1",
+ "date": "2026-10-02"
+}

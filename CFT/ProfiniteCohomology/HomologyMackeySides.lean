@@ -128,6 +128,9 @@ definition cheap: the expensive base-change/Shapiro `isDefEq` over the large
 induced / coinvariants objects is paid once inside `transportTailPrefix`, not
 re-derived here. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (coinvariants-side transport prefix)
+-- Transparent wrapper (coinflation ≫ `transportTailPrefix` ≫ Mathlib's `indIso.hom`; the `haveI`s
+-- only supply instances): `implicit_reducible` (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def coinvTransportPrefix (n : ℕ) :
     haveI : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _
     groupHomology A n ⟶ groupHomology (corLayerCoinvCoeff A U K) n :=
@@ -154,6 +157,9 @@ functor).  This is *exactly* the RHS of `corLayerCoeff_homology_transport A U K 
 modulo `augIC`.  The double-coset/Mackey correction is carried explicitly in the
 transport prefix and is *not* collapsed to a `Rep`-level identity. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (U'-norm-of-restriction Mackey side)
+-- Transparent wrapper (`coinvTransportPrefix ≫ corLayerCoeffHomologyTransport`; the `haveI` only
+-- supplies an instance): `implicit_reducible` (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def homologyMackeyCoinvariantsSide (n : ℕ) :
     haveI : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _
     groupHomology A n ⟶

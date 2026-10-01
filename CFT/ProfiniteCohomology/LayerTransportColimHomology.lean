@@ -176,7 +176,6 @@ functor laws.
 
 variable {k : Type u} [CommRing k]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Congruence for `contCochainsMap`.**  If two continuous group homs are equal
 and two coefficient morphisms have equal underlying linear maps, the induced
 continuous-cochain pushforwards agree.  Continuous analogue of
@@ -200,7 +199,6 @@ theorem contCochainsMap_hom_congr {G₁ G₂ : Type u} [Group G₁] [Group G₂]
   rw [contCochainsMap_f_hom_apply, contCochainsMap_f_hom_apply]
   exact DFunLike.congr_fun hφ (x.val (fun t => f₁ (g t)))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Identity law for `contCochainsMap`.**  Continuous analogue of
 `groupCohomology.cochainsMap_id`. -/
 -- blueprint.tex profinite-cohom:colim (identity law for the continuous cochain pushforward)
@@ -217,7 +215,6 @@ theorem contCochainsMap_id {G₁ : Type u} [Group G₁] [TopologicalSpace G₁]
   rw [contCochainsMap_f_hom_apply]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Composition law for `contCochainsMap`.**  Continuous analogue of
 `groupCohomology.cochainsMap_comp`. -/
 -- blueprint.tex profinite-cohom:colim (composition law for the continuous cochain pushforward)
@@ -409,6 +406,28 @@ noncomputable def uSideContCoeff {V U : OpenNormalSubgroup G}
     simp only [MonoidHom.comp_apply, hkey]
     rfl⟩
 
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [T2Space G] [TotallyDisconnectedSpace G] in
+/-- **API for `uSideContCoeff`**: its underlying linear map is the fixed-submodule inclusion
+`A^U ↪ A^V` (`invariants_comp_subtype_mono`).  Consumers rewrite with this instead of
+unfolding the definition. -/
+-- blueprint.tex triviality:sylow (2) (domain-side coefficient inclusion `A^U ↪ A^V`)
+theorem uSideContCoeff_hom_toLinearMap {V U : OpenNormalSubgroup G}
+    (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
+    (uSideContCoeff A H h).hom.toLinearMap
+      = Submodule.inclusion (invariants_comp_subtype_mono (A := A) h) :=
+  rfl
+
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [T2Space G] [TotallyDisconnectedSpace G] in
+/-- **API for `uSideContCoeff`**, element form of `uSideContCoeff_hom_toLinearMap`. -/
+-- blueprint.tex triviality:sylow (2) (domain-side coefficient inclusion `A^U ↪ A^V`)
+theorem uSideContCoeff_hom_apply {V U : OpenNormalSubgroup G}
+    (h : (V : Subgroup G) ≤ (U : Subgroup G)) (x : (uSideContRep A H U).V) :
+    (uSideContCoeff A H h).hom x
+      = Submodule.inclusion (invariants_comp_subtype_mono (A := A) h) x :=
+  rfl
+
 /-- **The domain-side continuous-cochain inflation** `C^•(H/(H∩U), A^U) ⟶
 C^•(H/(H∩V), A^V)` for `V ≤ U`: the `contCochainsMap` of the conjugated tower map
 `uSideContTransHom H h` and coefficient inclusion `uSideContCoeff A H h`.  The
@@ -431,9 +450,11 @@ omit [TopologicalSpace k] [DiscreteTopology k] [CompactSpace G] [T2Space G]
   [TotallyDisconnectedSpace G] in
 theorem uSideContCochainMap_refl {U : OpenNormalSubgroup G} :
     uSideContCochainMap A H (le_refl (U : Subgroup G)) = 𝟙 _ := by
+  rw [uSideContCochainMap]
   refine Eq.trans (contCochainsMap_hom_congr (uSideContTransHom_refl H)
     (uSideContTransHom_continuous H _) continuous_id
     (uSideContCoeff A H (le_refl _)) (𝟙 _) ?_) (contCochainsMap_id _)
+  rw [uSideContCoeff_hom_toLinearMap]
   ext x
   rfl
 
@@ -463,6 +484,7 @@ theorem uSideContCochainMap_comp {W V U : OpenNormalSubgroup G}
   refine hcomp.symm.trans ?_
   refine contCochainsMap_hom_congr (uSideContTransHom_comp H h₁ h₂) _
     (uSideContTransHom_continuous H _) _ _ ?_
+  rw [uSideContCoeff_hom_toLinearMap]
   ext x
   rfl
 
@@ -551,7 +573,6 @@ theorem uSideContTransHom_eq_quotientMap {V U : OpenNormalSubgroup G}
   rw [hkey, QuotientGroup.map_mk]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TopologicalSpace k] [DiscreteTopology k] [CompactSpace G] [T2Space G]
   [TotallyDisconnectedSpace G] in
 /-- **The coefficient-cochain naturality square.**  For `V ≤ U`, the domain-side
@@ -591,7 +612,7 @@ theorem uSideContCochainMap_transportCoeff_naturality {V U : OpenNormalSubgroup 
           ((U : Subgroup G).subgroupOf H) (MonoidHom.id ↥H)
           (by simpa using Subgroup.subgroupOf_mono H h) (g t) := by
     rw [uSideContTransHom_eq_quotientMap H h]
-  rw [hhom]
+  rw [hhom, uSideContCoeff_hom_apply]
   rfl
 
 /-- **The coefficient-cochain natural transformation** (`triviality:sylow` (2)).

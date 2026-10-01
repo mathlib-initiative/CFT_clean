@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.residualInvariantsLimit",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_residualInvariantsLimit`; the three coherence reads (`residualInvariantsLimit_transition_index_smul`, `residualInvariantsLimitTop_mem_universalNorms`, `residualDenomLimitToUniversal`) use it instead of `mem_AddInvLim.mp x.2` + `toAddMonoidHom_coe`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_DegreeZeroFlexibilityCompareAlg.json CFT.ClassFormations.DegreeZeroFlexibilityCompareAlg -> no failing theorem names the definition"
+  }
+ ],
+ "reason": "An instance of `AddInvLim`; `mem_residualInvariantsLimit` (Iff.rfl, coherence under `residualInvariantsTransition`) is the API.",
+ "task": "port-classformations-l13-1",
+ "date": "2026-10-01"
+}

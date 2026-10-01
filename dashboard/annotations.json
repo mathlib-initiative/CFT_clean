@@ -7098,5 +7098,50 @@
   "note": "Inherited from port-source (BUMP-era `.types` marker); the norm-image copy of `WholeLayerCompact.wholeTermTopology_continuous_chain_d` (same annotation there). Removal tested in task port-classformations-l13-2: without it `simp only [ite_eq_left h]` makes no progress (the `Finsupp.single`/`ite` coordinates of the chain boundary are spelled at the `Finsupp.addEquivFunOnFinite` model of `CochainComplex.ConnectData.X`). seamcheck lists no CFT constant in the load-bearing set. The other three BUMP-era markers of this module (`normImageTermTopology_continuous_tateNorm`, `normImageBoundaries`, `normImageQuotTopology` incl. `backward.defeqAttrib.useBackward`) were dead and are removed (data-declaration term hashes unchanged).",
   "task": "port-classformations-l13-2",
   "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.DeflationTermCompact::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_homologyMap_mkQ''": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.subtype",
+   "Submodule.mkQ"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l13-1). The `moduleCatCyclesIso`/`moduleCatHomologyIso` rewrites go through Mathlib's `ShortComplex.moduleCatLeftHomologyData`; without the `.types` flag the `rw` chain fails to match. Local copy of WholeLayerCompact's private `moduleCatHomologyIso_hom_homologyMap_mkQ'` (port-source layout)."
+ },
+ "CFT.ClassFormations.DeflationTermCompact::backward.isDefEq.respectTransparency.types=false::wholeLayerZero_cochainsIso₀_mem": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l13-1). The `rw [← HomologicalComplex.d_comp_XIsoOfEq_inv …]` / `comp_d₀₁_eq` steps match the Tate complex's degree-0 differential, built by Mathlib's `CochainComplex.ConnectData.cochainComplex`, only after unfolding its `X`/`d` fields; removing the `.types` flag makes five `rw`s fail (`Did not find an occurrence of the pattern`). Kept from port-source."
+ },
+ "CFT.ClassFormations.DeflationTermCompact::backward.isDefEq.respectTransparency=false::tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "LinearEquiv.toModuleIso",
+   "Submodule.Quotient.mk",
+   "LinearMap.toAddMonoidHom"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l13-1); the CFT definitions it needed (`layerEquiv`, `interLevelCompact`, `wholeLayerZeroLift`) were removed with API lemmas when this lemma was extracted from `exists_continuous_wholeLayerZeroLift` (whose marker moved here; the `.types` companion flag proved not load-bearing). Revision (review round 1): the `hmor` step now rewrites with the new API lemma `tateCohomologyZeroIso_hom` (TateCohomologyZero); re-tested without the marker, `hbig`'s `rw [hmor, ModuleCat.comp_apply, ModuleCat.comp_apply]` fails ('Did not find an occurrence of the pattern (ConcreteCategory.hom (?f ≫ ?g)) ?x'): the composite's objects (`homologyFunctor` / `moduleCatLeftHomologyData.H`) agree only after unfolding Mathlib definitions. No CFT definition involved."
+ },
+ "CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::tateCohomologyZeroIso_hom": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "HomologicalComplex.homologyIsoSc'",
+   "HomologicalComplex.homology"
+  ],
+  "mathlib": "HomologicalComplex.homologyIsoSc' / Rep.tateCohomologyFunctor / CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+  "note": "New API lemma (task port-classformations-l13-1, review round 1): morphism-level unfolding of `tateCohomologyZeroIso` (tagged `implicit_reducible`), so consumers rewrite instead of unfolding the iso. seamcheck (.lake/tcz-seams.json) lists only Mathlib definitions in `needs`. Without the marker `Iso.trans_hom` does not fire on the `≪≫` chain (simp reports it unused; goal left as `(… ≪≫ …).hom = …`): the iso composite's intermediate objects (`(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0`, `moduleCatLeftHomologyData.H`) agree only after unfolding Mathlib's plain defs.",
+  "task": "port-classformations-l13-1"
  }
 }

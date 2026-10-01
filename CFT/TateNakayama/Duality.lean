@@ -3176,101 +3176,57 @@ theorem dualityAdjointQZ_shift_step (A : Rep ℤ G) (i : ℤ) :
       = 𝟙 _ := by
     rw [MonoidalCategory.tensorHom_comp_tensorHom, hih, Category.comp_id,
       MonoidalCategory.id_tensorHom_id]
-  rcases Int.even_or_odd i with hpar | hpar
-  · have hε : ((-1 : ℤ) ^ i.natAbs) = 1 := Even.neg_one_pow (Int.natAbs_even.mpr hpar)
-    have hε' : ((-1 : ℤ) ^ ((i - 1) + 1).natAbs) = 1 := by
-      rw [show ((i - 1) + 1 : ℤ) = i by ring]; exact hε
-    rw [hε, one_smul]
-    rw [hε'] at hstep
-    replace hstep :
-        (TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 (tateCohomology
-              (Foundations.shiftDownShortComplex A).X₃ (-i - 1))) ≫ cup1 ≫ eqToHom heqA
-          = (𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-              (QZMod (G := G))).X₃ (i - 1)) ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2 := by
-      rw [hstep]; apply ModuleCat.hom_ext; apply LinearMap.ext; intro x
-      simp only [ModuleCat.hom_smul, LinearMap.smul_apply]; module
-    have hcup1 : cup1 ≫ eqToHom heqA
-        = (δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2 := by
-      calc cup1 ≫ eqToHom heqA
-          = ((δdIso.inv ⊗ₘ 𝟙 _) ≫ (TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 _))
-                ≫ cup1 ≫ eqToHom heqA := by rw [heright, Category.id_comp]
-        _ = (δdIso.inv ⊗ₘ 𝟙 _)
-                ≫ ((TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 _) ≫ cup1 ≫ eqToHom heqA) := by
-              rw [Category.assoc]
-        _ = (δdIso.inv ⊗ₘ 𝟙 _)
-                ≫ ((𝟙 _ ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2) := by rw [hstep]
-        _ = (δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2 := by
-              rw [← Category.assoc, ← heleft]
-    have hB : cup1
-        = (δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2 ≫ eqToHom hrev := by
-      have h2 := congrArg (· ≫ eqToHom hrev) hcup1
-      simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id] at h2
-      rw [← h2]
-    rw [hB]
-    -- Residual pure categorical-coherence identity: both sides are
-    -- `(e ⊗ₘ 𝟙) ≫ (δdIso.inv ⊗ₘ TateCohomology.δ hSA) ≫ cup2 ≫ (eqToHom)`, differing only by a
-    -- collapsing `eqToHom` collar `(𝟙 ⊗ₘ e_pl) ≫ (𝟙 ⊗ₘ e_R) = 𝟙` on the plain factor
-    -- and by defeq-but-non-syntactic `dualSC.X₃` vs `Rep.ihom` object spellings.
-    -- `whiskerLeft`/`whiskerRight` turn the tensor collar into `eqToHom`s;
-    -- `erw`'s up-to-defeq matching bridges the object-spelling wall so that
-    -- associativity, `eqToHom_trans(_assoc)` and `eqToHom_refl` collapse the collar
-    -- to `𝟙`, leaving both sides definitionally equal.
-    simp only [MonoidalCategory.id_tensorHom, MonoidalCategory.tensorHom_id,
-      MonoidalCategory.whiskerLeft_eqToHom, MonoidalCategory.eqToHom_whiskerRight,
-      Cup.dualSC_X₃, Cup.dualSC_X₁]
-    erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, Category.assoc,
-      Category.assoc]
-    simp only [eqToHom_trans]
-    erw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-    rfl
-  · have hε : ((-1 : ℤ) ^ i.natAbs) = -1 := Odd.neg_one_pow (Int.natAbs_odd.mpr hpar)
-    have hε' : ((-1 : ℤ) ^ ((i - 1) + 1).natAbs) = -1 := by
-      rw [show ((i - 1) + 1 : ℤ) = i by ring]; exact hε
-    rw [hε, neg_one_smul]
-    rw [hε'] at hstep
-    replace hstep :
-        (TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 (tateCohomology
-              (Foundations.shiftDownShortComplex A).X₃ (-i - 1))) ≫ cup1 ≫ eqToHom heqA
-          = -((𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-              (QZMod (G := G))).X₃ (i - 1)) ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2) := by
-      rw [hstep]; apply ModuleCat.hom_ext; apply LinearMap.ext; intro x
-      simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_neg,
-        LinearMap.neg_apply]; module
-    have hcup1 : cup1 ≫ eqToHom heqA
-        = -((δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2) := by
-      calc cup1 ≫ eqToHom heqA
-          = ((δdIso.inv ⊗ₘ 𝟙 _) ≫ (TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 _))
-                ≫ cup1 ≫ eqToHom heqA := by rw [heright, Category.id_comp]
-        _ = (δdIso.inv ⊗ₘ 𝟙 _)
-                ≫ ((TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 _) ≫ cup1 ≫ eqToHom heqA) := by
-              rw [Category.assoc]
-        _ = (δdIso.inv ⊗ₘ 𝟙 _)
-                ≫ (-((𝟙 _ ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2)) := by rw [hstep]
-        _ = -((δdIso.inv ⊗ₘ 𝟙 _)
-                ≫ ((𝟙 _ ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2)) := by
-              rw [Preadditive.comp_neg]
-        _ = -((δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2) := by
-              rw [← Category.assoc, ← heleft]
-    have hB : cup1
-        = -((δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2 ≫ eqToHom hrev) := by
-      have h2 := congrArg (· ≫ eqToHom hrev) hcup1
-      simp only [Preadditive.neg_comp, Category.assoc, eqToHom_trans, eqToHom_refl,
-        Category.comp_id] at h2
-      rw [← h2]
-    rw [hB]
-    -- Same residual coherence identity as the even case, modulo an overall sign
-    -- which we normalise out with `neg_comp`/`comp_neg` and `neg_inj`.
-    erw [Preadditive.neg_comp]
-    rw [Preadditive.comp_neg]
-    congr 1
-    simp only [MonoidalCategory.id_tensorHom, MonoidalCategory.tensorHom_id,
-      MonoidalCategory.whiskerLeft_eqToHom, MonoidalCategory.eqToHom_whiskerRight,
-      Cup.dualSC_X₃, Cup.dualSC_X₁]
-    erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, Category.assoc,
-      Category.assoc]
-    simp only [eqToHom_trans]
-    erw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-    rfl
+  -- The sign `ε = (-1)^i.natAbs` is carried as a scalar throughout (`Linear.comp_smul`/
+  -- `Linear.smul_comp`), so no parity case split is needed.
+  have hε' : ((-1 : ℤ) ^ ((i - 1) + 1).natAbs) = (-1 : ℤ) ^ i.natAbs := by
+    rw [show ((i - 1) + 1 : ℤ) = i by ring]
+  rw [hε'] at hstep
+  -- Restate `hstep` with the `ℤ`-action on morphisms that the goal uses.
+  replace hstep :
+      (TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 (tateCohomology
+            (Foundations.shiftDownShortComplex A).X₃ (-i - 1))) ≫ cup1 ≫ eqToHom heqA
+        = ((-1 : ℤ) ^ i.natAbs) •
+          ((𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
+            (QZMod (G := G))).X₃ (i - 1)) ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2) := by
+    rw [hstep]
+    ext x
+    exact int_smul_eq_zsmul _ _ _
+  have hcup1 : cup1 ≫ eqToHom heqA
+      = ((-1 : ℤ) ^ i.natAbs) • ((δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2) := by
+    calc cup1 ≫ eqToHom heqA
+        = ((δdIso.inv ⊗ₘ 𝟙 _) ≫ (TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 _))
+              ≫ cup1 ≫ eqToHom heqA := by rw [heright, Category.id_comp]
+      _ = (δdIso.inv ⊗ₘ 𝟙 _)
+              ≫ ((TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 _) ≫ cup1 ≫ eqToHom heqA) := by
+            rw [Category.assoc]
+      _ = ((-1 : ℤ) ^ i.natAbs) • ((δdIso.inv ⊗ₘ 𝟙 _)
+              ≫ ((𝟙 _ ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2)) := by
+            rw [hstep, Linear.comp_smul]
+      _ = ((-1 : ℤ) ^ i.natAbs) • ((δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2) := by
+            rw [← Category.assoc, ← heleft]
+  have hB : cup1 = ((-1 : ℤ) ^ i.natAbs) •
+      ((δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2 ≫ eqToHom hrev) := by
+    have h2 := congrArg (· ≫ eqToHom hrev) hcup1
+    simp only [Linear.smul_comp, Category.assoc, eqToHom_trans, eqToHom_refl,
+      Category.comp_id] at h2
+    rw [← h2]
+  rw [hB]
+  -- erw (rw/simp fail): `hB` is typed with `dualSC` object spellings, the goal's composite
+  -- with `Rep.ihom` spellings, so `smul_comp`'s pattern only unifies at default transparency.
+  erw [Linear.smul_comp, Linear.comp_smul]
+  congr 1
+  -- Residual pure categorical-coherence identity: both sides are
+  -- `(e ⊗ₘ 𝟙) ≫ (δdIso.inv ⊗ₘ TateCohomology.δ hSA) ≫ cup2 ≫ (eqToHom)`, differing only by a
+  -- collapsing `eqToHom` collar `(𝟙 ⊗ₘ e_pl) ≫ (𝟙 ⊗ₘ e_R) = 𝟙` on the plain factor
+  -- and by defeq-but-non-syntactic `dualSC.X₃` vs `Rep.ihom` object spellings.
+  simp only [MonoidalCategory.id_tensorHom, MonoidalCategory.tensorHom_id,
+    MonoidalCategory.whiskerLeft_eqToHom, MonoidalCategory.eqToHom_whiskerRight,
+    Cup.dualSC_X₃, Cup.dualSC_X₁]
+  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, Category.assoc,
+    Category.assoc]
+  simp only [eqToHom_trans]
+  erw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  rfl
 
 /-! ### The coupled dimension-shift step, UP direction (`tn:duality-QZ`, "General i") -/
 
@@ -3487,59 +3443,38 @@ theorem dualityAdjointQZ_shift_step_up (A : Rep ℤ G) (i : ℤ) :
       = 𝟙 _ := by
     rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, hih]
     exact MonoidalCategory.id_tensorHom_id _ _
-  rcases Int.even_or_odd (i + 1) with hpar | hpar
-  · have hε : ((-1 : ℤ) ^ (i + 1).natAbs) = 1 := Even.neg_one_pow (Int.natAbs_even.mpr hpar)
-    rw [hε, one_smul]
-    rw [hε] at hstep
-    replace hstep :
-        (TateCohomology.δ hSD i ⊗ₘ 𝟙 (tateCohomology
-              (Foundations.shiftUpShortComplex A).X₃ (-(i + 1) - 1)))
-            ≫ cup1 ≫ eqToHom (show tateCohomology (QZMod (G := G))
-                ((i + 1) + (-(i + 1) - 1))
-                = tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1)) by
-              congr 1; omega)
-          = (𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-              (QZMod (G := G))).X₃ i) ⊗ₘ TateCohomology.δ hSA (-(i + 1) - 1)) ≫ cup2 := by
-      rw [hstep]
-      apply ModuleCat.hom_ext; apply LinearMap.ext; intro x
-      simp only [ModuleCat.hom_smul, LinearMap.smul_apply]; module
-    have hB : cup2 = (TateCohomology.δ hSD i ⊗ₘ δpIso.inv) ≫ cup1
-        ≫ eqToHom (show tateCohomology (QZMod (G := G)) ((i + 1) + (-(i + 1) - 1))
-            = tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1)) by
-          congr 1; omega) := by
-      rw [heleft, Category.assoc, hstep, ← Category.assoc, heright]
-      exact (Category.id_comp cup2).symm
-    rw [hB]
-    erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans]
-    rfl
-  · have hε : ((-1 : ℤ) ^ (i + 1).natAbs) = -1 := Odd.neg_one_pow (Int.natAbs_odd.mpr hpar)
-    rw [hε, neg_one_smul]
-    rw [hε] at hstep
-    replace hstep :
-        (TateCohomology.δ hSD i ⊗ₘ 𝟙 (tateCohomology
-              (Foundations.shiftUpShortComplex A).X₃ (-(i + 1) - 1)))
-            ≫ cup1 ≫ eqToHom (show tateCohomology (QZMod (G := G))
-                ((i + 1) + (-(i + 1) - 1))
-                = tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1)) by
-              congr 1; omega)
-          = -((𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-              (QZMod (G := G))).X₃ i) ⊗ₘ TateCohomology.δ hSA (-(i + 1) - 1)) ≫ cup2) := by
-      rw [hstep]
-      apply ModuleCat.hom_ext; apply LinearMap.ext; intro x
-      simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_neg,
-        LinearMap.neg_apply]; module
-    have hB : cup2 = -((TateCohomology.δ hSD i ⊗ₘ δpIso.inv) ≫ cup1
-        ≫ eqToHom (show tateCohomology (QZMod (G := G)) ((i + 1) + (-(i + 1) - 1))
-            = tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1)) by
-          congr 1; omega)) := by
-      rw [heleft, Category.assoc, hstep, Preadditive.comp_neg, neg_neg,
-        ← Category.assoc, heright]
-      exact (Category.id_comp cup2).symm
-    rw [hB]
-    erw [Preadditive.neg_comp, Preadditive.comp_neg]
-    congr 1
-    erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans]
-    rfl
+  -- The sign `ε = (-1)^(i+1).natAbs` is carried as a scalar (`Linear.comp_smul`,
+  -- `ε * ε = 1`), so no parity case split is needed. Restate `hstep` with the `ℤ`-action
+  -- on morphisms that the goal uses.
+  replace hstep :
+      (TateCohomology.δ hSD i ⊗ₘ 𝟙 (tateCohomology
+            (Foundations.shiftUpShortComplex A).X₃ (-(i + 1) - 1)))
+          ≫ cup1 ≫ eqToHom (show tateCohomology (QZMod (G := G))
+              ((i + 1) + (-(i + 1) - 1))
+              = tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1)) by
+            congr 1; omega)
+        = ((-1 : ℤ) ^ (i + 1).natAbs) •
+          ((𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
+            (QZMod (G := G))).X₃ i) ⊗ₘ TateCohomology.δ hSA (-(i + 1) - 1)) ≫ cup2) := by
+    rw [hstep]
+    ext x
+    exact int_smul_eq_zsmul _ _ _
+  have hu : ((-1 : ℤ) ^ (i + 1).natAbs) * ((-1 : ℤ) ^ (i + 1).natAbs) = 1 := by
+    rw [← pow_add, ← two_mul, pow_mul]; simp
+  have hB : cup2 = ((-1 : ℤ) ^ (i + 1).natAbs) • ((TateCohomology.δ hSD i ⊗ₘ δpIso.inv) ≫ cup1
+      ≫ eqToHom (show tateCohomology (QZMod (G := G)) ((i + 1) + (-(i + 1) - 1))
+          = tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1)) by
+        congr 1; omega)) := by
+    rw [heleft, Category.assoc, hstep, Linear.comp_smul, smul_smul, hu, one_smul,
+      ← Category.assoc, heright]
+    exact (Category.id_comp cup2).symm
+  rw [hB]
+  -- erw (rw fails): `hB` is typed with `dualSC` object spellings, the goal's composite
+  -- with `Rep.ihom` spellings, so `smul_comp`'s pattern only unifies at default transparency.
+  erw [Linear.smul_comp, Linear.comp_smul]
+  congr 1
+  erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans]
+  rfl
 
 /-! ### General-`i` assembly of `tn:duality-QZ` (this task, tate-nakayama-1-1-2-2) -/
 

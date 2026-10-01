@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.RelBaseV.relFibreHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (attributes are normalised away by the gate's sigdiff), rebuild the module, re-run seamcheck with `--cache none`.",
+   "outcome": "seam removed in relFibre_coherent_thread",
+   "evidence": "seamcheck --cache none before/after (.lake/seams.json -> .lake/seams2.json): hidden `ours` 7 -> 0 across RelBaseVThread / RestrictedNormSnake' / TateLESBoundaryZeroSnakeLayer; `lake build` of the six slab modules stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: `TopCat.ofHom` of the continuous-map literal `x ↦ ⟨layerNormTransition h x.1, _⟩` between two `relFibreObj`s.",
+ "task": "port-classformations-l11-2",
+ "date": "2026-10-02"
+}

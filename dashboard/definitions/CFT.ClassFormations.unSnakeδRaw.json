@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeδRaw",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (attributes are normalised away by the gate's sigdiff), rebuild the module, re-run seamcheck with `--cache none`.",
+   "outcome": "seam removed in unSnakeδ_naturality, unSnakeδ_U_comp_L₃_f",
+   "evidence": "seamcheck --cache none before/after (.lake/seams.json -> .lake/seams2.json): hidden `ours` 7 -> 0 across RelBaseVThread / RestrictedNormSnake' / TateLESBoundaryZeroSnakeLayer; `lake build` of the six slab modules stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: the alias `(normSnakeInputUN …).δ` (the proofs restate `S.δ = unSnakeδRaw …` by `rfl`).",
+ "task": "port-classformations-l11-2",
+ "date": "2026-10-02"
+}

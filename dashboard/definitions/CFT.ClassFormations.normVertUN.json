@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normVertUN",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (attributes are normalised away by the gate's sigdiff), rebuild the module, re-run seamcheck with `--cache none`.",
+   "outcome": "seam removed in unSnakeInputTransition_f₀_τ₃, unSnakeInputTransition_f₃_τ₁, unSurjColumnForget₂Transition_comp_normVertUN",
+   "evidence": "seamcheck --cache none before/after (.lake/seams.json -> .lake/seams2.json): hidden `ours` 7 -> 0 across RelBaseVThread / RestrictedNormSnake' / TateLESBoundaryZeroSnakeLayer; `lake build` of the six slab modules stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.homMk` of the three known norm maps `ofHom unResidualNorm`, `ofHom (unLayerNorm A U)`, `ofHom (unLayerNorm A'' U)` (the standard's own example of a wrapper).",
+ "task": "port-classformations-l11-2",
+ "date": "2026-10-02"
+}

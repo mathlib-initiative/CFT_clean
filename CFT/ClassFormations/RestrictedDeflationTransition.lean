@@ -1453,6 +1453,8 @@ def QShortExact
     (Rep.quotientToInvariantsFunctor (k := k)
       (quotOfQuot V.toSubgroup U.toSubgroup))).ShortExact
 
+attribute [implicit_reducible] QShortExact
+
 /-- The transported sub-object map `subrepUD₁ ⟶ subrepUD₂` over `(G/V)/Q`
 (per-position ambient reps; mirror of `CompatibleRestrictedSES.subrepUDf`). -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l11-2
 title: "Port 6 ClassFormations module(s), import level 11, slab 6: RelBaseVThread, RestrictedNormCycleLift, RestrictedNormSnake, RestrictedNormSnake', TateLESBoundaryZeroSnakeLayer, TrivialLayerTateTransition"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l05-1, port-classformations-l06-1, port-classformations-l09-1, port-classformations-l10-1, port-profinitecohomology-l01-5, port-profinitecohomology-l02-1, port-profinitecohomology-l02-4, port-triviality-l01-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,45 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 11).
+  Session 1 (2026-10-02): all six modules ported, green, gate-clean.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (RelBaseVThread, TateLESBoundaryZeroSnakeLayer,
+    TrivialLayerTateTransition; lemma names `fixedRep_ρ_mk_coe`/`fixedRepMap` are live and untouched);
+    `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor` (TrivialLayerTateTransition);
+    `Foundations.tateCohomology` -> `tateCohomology` (RestrictedNormCycleLift). Existing map rows only.
+  - File-level `attribute [local instance] Fintype.ofFinite` (4 files): needed only in RestrictedNormCycleLift (named
+    `private noncomputable local instance instFintypeOfFiniteRestrictedNormCycleLift`); dead in RestrictedNormSnake,
+    RestrictedNormSnake', TrivialLayerTateTransition (verified: sigcheck hashes of every declaration identical with and
+    without the instance, `.lake/scratch/cmp.sh`), so deleted there.
+  - TateLESBoundaryZeroSnakeLayer: all 5 `set_option maxHeartbeats 400000 in` were dead (module elaborates in ~6 s and
+    compiles under `-DmaxHeartbeats=150000`); deleted. The `attribute [local irreducible] … in` seals kept.
+  - Tagged `@[implicit_reducible]` (16 transparent wrappers, verdict files under dashboard/definitions/):
+    RelBaseV.relFibreObj/relFibreHom/relFibreFunctor (TopCat.of / TopCat.ofHom / structure-literal functor);
+    normVertUN (ShortComplex.homMk), unSurjColumnForget₂Transition (ShortComplex.Hom literal), unSnakeSource/Target
+    (kernel/cokernel carriers), unSnakeL₀X₃Iso/L₃X₁Iso (PreservesKernel/Cokernel.iso), normSnakeInputUN (SnakeInput
+    literal), unSnakeSource/TargetTransition (kernel.map/cokernel.map), unSnakeInputTransition (SnakeInput.Hom
+    literal), unSnakeδRaw (alias of `.δ`), unSnakeδ_U (iso conjugate); and CompatibleRestrictedSES'.QShortExact (Prop
+    abbreviation) via `attribute [implicit_reducible] QShortExact` in the landed RestrictedDeflationTransition.lean.
+    seamcheck: hidden `ours` 7 -> 0; no declared seams, no annotations.
+  - Remaining hidden rows are convention, except `unSnakeInputTransition_f₃_τ₁` whose L = {π₁, Hom.id, homMk,
+    SetLike.coe}: `SetLike.coe` is outside dashboard/convention.json, so it is a hidden upstream row (not budgeted,
+    not gated).
+  - Warnings: `linter.defProp` on the proof-valued defs `restrictedShortExactQ`, `restrictedNormSnakeδ_naturalityQ`,
+    `restrictedNormSnakeδ_naturalityQ'` silenced per declaration (`set_option linter.defProp false in` + reason
+    comment, precedent port-cup-l16-1): `theorem` changes the keyword the textual sigdiff compares (verified: sigdiff
+    FAILs on `noncomputable def` -> `theorem`). `omit` lines added/widened (disclosed; sigdiff cannot see them):
+    RestrictedNormSnake{,'} `_L₁/_L₂/_v₁₂` lemmas omit both quotient-`Finite` binders; TrivialLayerTateTransition
+    `embedFixed_coe/_injective/_invt` omit `[IsTopologicalGroup G] [CompactSpace G]`; TateLESBoundaryZeroSnakeLayer
+    `normSES_exact_and_mono`/`invariantsRowUN_exact_and_mono` omit the three topology binders.
+  - No `erw`, no `sorry`; no proof > 40 lines (longest `normCycle_lift_of_isZero_tateCohomology_zero`, 39).
+
+  Lessons:
+  - Next time a file drops `attribute [local instance] Fintype.ofFinite` and still builds, prove the deletion dead by
+    hashing every declaration with and without a named replacement instance (append dashboard/tools/sigcheck.lean to
+    two scratch copies, `lake env lean -DmaxSynthPendingDepth=3`, diff the `SIG` lines; ~8 s per file) instead of
+    adding the instance "for fidelity".
+  - Watch for `linter.defProp` also on proof-valued defs WITH a written type (`restrictedShortExactQ`): the sigdiff
+    still rejects `def` -> `theorem` (it compares the keyword), so the per-declaration suppression of
+    port-cup-l16-1 applies there too, not only to inferred-type defs.
+  - Next time a module seals its snake wrappers with `attribute [local irreducible] … in`, tag them
+    `@[implicit_reducible]` anyway: the local seal still wins inside the sealed declarations, the build time did not
+    move, and one batch of 12 tags cleared all 5 `ours` rows (`unSnakeInputTransition_f₀_τ₃` needed 7 of them at once).

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.CompatibleRestrictedSES'.QShortExact",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] QShortExact` after the definition in CFT/ClassFormations/RestrictedDeflationTransition.lean, rebuild dependents, re-run seamcheck.",
+   "outcome": "seam removed in restrictedNormSnakeδ_naturalityQ' (CFT/ClassFormations/RestrictedNormSnake'.lean)",
+   "evidence": "seamcheck --cache none before/after (.lake/seams.json -> .lake/seams2.json): hidden `ours` 7 -> 0 across RelBaseVThread / RestrictedNormSnake' / TateLESBoundaryZeroSnakeLayer; `lake build` of the six slab modules stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: the Prop abbreviation `((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor Q)).ShortExact`; consumers pass `hSEQ : D.QShortExact` where `normSnakeInput` expects the `ShortExact` proof. Tagged by a separate `attribute [implicit_reducible] QShortExact` line after the def in the already-landed RestrictedDeflationTransition.lean (signature text untouched).",
+ "task": "port-classformations-l11-2",
+ "date": "2026-10-02"
+}

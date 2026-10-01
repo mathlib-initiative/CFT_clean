@@ -532,6 +532,13 @@ private theorem slotA_rhs_transport (A B C : Rep k G) (p q r : ℤ) :
   rw [← tateDegCast_eq_eqToHom, htail, reassoc_of% MPR]
   ring
 
+-- Long proof (47 lines; PORT_STANDARD.md rule 6).  Necessary?  The length is the `key`
+-- statement, which must spell out both bracketings followed by `M` because `cancel_mono M`
+-- needs them literally; the steps themselves are four lemma applications.  Extract?  Done in
+-- this port: the `IsIso E` block and the two bracket transports `hLM`/`hR`, which this proof
+-- shared verbatim with `tateCup_assoc_shiftDown_step_mp`, are now `isIso_slotA_shiftDownδ_tensor`
+-- and `slotA_lhs_transport`/`slotA_rhs_transport` (that proof dropped from 62 to 30 lines).
+-- Strategy?  Standard cancel-the-iso argument, not circular.
 -- blueprint.tex cup:tate (Prop. 2.13): associativity, slot-A shiftDown step (mpr).
 /-- **Backward slot-A associativity step (seam form).** The `shiftDown A`
 associativity identity in bidegree `(p, q, r)` implies the one in bidegree
@@ -1003,6 +1010,20 @@ They are byte-identical to the legacy `CFT/Cup/TateAssocZero.lean` declarations
 (no added hypotheses, no weakened conclusions); the junction-hard slot-A API is
 provided above under its public names over the transport-API seam symbols. -/
 
+/-- A tensor product of epimorphisms of `k`-modules is an epimorphism (a tensor product of
+surjections is surjective, `TensorProduct.map_surjective`). -/
+private theorem epi_tensorHom_moduleCat {X X' Y Y' : ModuleCat.{u} k} {f : X ⟶ X'} {g : Y ⟶ Y'}
+    (hf : Epi f) (hg : Epi g) : Epi (MonoidalCategory.tensorHom f g) := by
+  rw [ModuleCat.epi_iff_surjective]
+  simpa only [ModuleCat.hom_tensorHom] using
+    TensorProduct.map_surjective ((ModuleCat.epi_iff_surjective _).1 hf)
+      ((ModuleCat.epi_iff_surjective _).1 hg)
+
+-- Long proof (46 lines; PORT_STANDARD.md rule 6).  Necessary?  Mostly: three epi facts, four
+-- `degree_zero` instances and two `slice` chains, each one rewrite step.  Extract?  Done in this
+-- port: the two tensor-of-epis proofs are `epi_tensorHom_moduleCat`, and the functorial fold
+-- `hfold` is `tateCup_comp_map` (−14 lines).  Strategy?  Cancel the triple epi and reduce to
+-- `invariantsCup_assoc_zero`, the shortest route available; not circular.
 /-- **Associativity of the Tate cup product in bidegree `(0,0,0)`**
 (`cup:tate` associativity, base case `cup:assoc-comm`). The two bracketings of the
 degree-`(0,0,0)` cup on the canonical identity pairings agree after transport
@@ -1041,19 +1062,8 @@ theorem tateCup_assoc_zero_zero_zero (A B C : Rep k G) :
     (CFT.Foundations.tateTyingExactRight B).2
   have hepiC : Epi (CFT.Foundations.tateH0ToTateZero C) :=
     (CFT.Foundations.tateTyingExactRight C).2
-  have epiAB : Epi (MonoidalCategory.tensorHom
-      (CFT.Foundations.tateH0ToTateZero A) (CFT.Foundations.tateH0ToTateZero B)) := by
-    rw [ModuleCat.epi_iff_surjective]
-    simpa only [ModuleCat.hom_tensorHom] using
-      TensorProduct.map_surjective ((ModuleCat.epi_iff_surjective _).1 hepiA)
-        ((ModuleCat.epi_iff_surjective _).1 hepiB)
-  have epi3 : Epi (MonoidalCategory.tensorHom
-      (MonoidalCategory.tensorHom (CFT.Foundations.tateH0ToTateZero A)
-        (CFT.Foundations.tateH0ToTateZero B)) (CFT.Foundations.tateH0ToTateZero C)) := by
-    rw [ModuleCat.epi_iff_surjective]
-    simpa only [ModuleCat.hom_tensorHom] using
-      TensorProduct.map_surjective ((ModuleCat.epi_iff_surjective _).1 epiAB)
-        ((ModuleCat.epi_iff_surjective _).1 hepiC)
+  have epiAB := epi_tensorHom_moduleCat hepiA hepiB
+  have epi3 := epi_tensorHom_moduleCat epiAB hepiC
   -- degree-`(0,0)` reductions of the four cups involved (morphism form)
   have hAB := hcup.degree_zero A B (A ⊗ B) (𝟙 (A ⊗ B))
   have hBC := hcup.degree_zero B C (B ⊗ C) (𝟙 (B ⊗ C))
@@ -1064,12 +1074,7 @@ theorem tateCup_assoc_zero_zero_zero (A B C : Rep k G) :
       tateCup (k := k) (G := G) A (B ⊗ C) ((A ⊗ B) ⊗ C) (α_ A B C).inv 0 0
         = tateCup (k := k) (G := G) A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C))) 0 0 ≫
             (tateCohomologyFunctor (0 + 0)).map (α_ A B C).inv := by
-    have h := hcup.functorial (𝟙 A) (𝟙 (B ⊗ C)) (α_ A B C).inv
-        (𝟙 (A ⊗ (B ⊗ C))) (α_ A B C).inv
-        (by rw [MonoidalCategory.id_tensorHom_id]) 0 0
-    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
-      MonoidalCategory.id_tensorHom_id, Category.id_comp] at h
-    exact h
+    rw [tateCup_comp_map, Category.id_comp]
   -- the goal's degree is normalised to `0` below (`Int.reduceAdd`); normalise `hfold` alike so it
   -- rewrites with `rw` (the source used `erw` across `0 + 0` vs `0`)
   simp only [Int.reduceAdd] at hfold

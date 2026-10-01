@@ -20,6 +20,32 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
  },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedHom::backward.isDefEq.respectTransparency.types=false::unResidualNorm_descZero": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.subrepresentation",
+   "LinearMap.codRestrict"
+  ],
+  "note": "Load-bearing set Mathlib-only after the l13-3 tags (seamcheck, task port-classformations-l13-3). The element-level `hval` identity reads `normCoinvariantsToInvariants (unResidualRep …)` values through the nested `Representation.subrepresentation` carriers and the `LinearMap.codRestrict` of the norm; without the flag the module times out at `whnf` (200000 heartbeats) at this declaration. The `maxHeartbeats 400000` beside it is measured (fails at the default)."
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedHom::backward.isDefEq.respectTransparency=false::unMixedSnakeCokerLeg": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.π₁",
+   "CategoryTheory.ShortComplex.homMk"
+  ],
+  "note": "Cokernel mirror of `unMixedSnakeKerLeg` (task port-classformations-l13-3): `PreservesCokernel.iso ShortComplex.π₁ (unMixedVert …)` against the `τ₁` of a `homMk`; Mathlib-only load-bearing set after the l13-3 tags. Without the flag the closing `rw` fails (`Did not find an occurrence of the pattern`)."
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedHom::backward.isDefEq.respectTransparency=false::unMixedSnakeKerLeg": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.π₃",
+   "CategoryTheory.ShortComplex.homMk",
+   "CategoryTheory.ShortComplex.Hom.comp",
+   "CategoryTheory.ShortComplex.Hom.id"
+  ],
+  "note": "Load-bearing set Mathlib-only once `unMixedSnakeInput`/`unMixedVert`/`unMixedSnakeHomN`/`unMixedSnakeL₀X₃Iso` were tagged (task port-classformations-l13-3). `kernelComparison _ ShortComplex.π₃` is compared against the `τ₃` of a `ShortComplex.homMk` composite, which needs Mathlib's `π₃`/`homMk` unfolded; without the flag `rw [kernel.lift_ι]` fails (`Did not find an occurrence of the pattern`). Fix upstream: `@[simps]`-style reducible `ShortComplex.π₃.map` of `homMk`."
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

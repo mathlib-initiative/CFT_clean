@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNSurjHyp",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`normSurjFibre_nonempty` (TateLESLimitExactNormSideSurjFibre) destructured `hUN` directly; repointed to `exists_cofinal_unNormImageSurj A A'' j hUN`.",
+   "outcome": "seam removed (UNSurjHyp no longer in `needs`)",
+   "evidence": "seamcheck .lake/seams.json → .lake/seams2.json on CFT.ClassFormations.TateLESLimitExactNormSideSurjFibre"
+  }
+ ],
+ "reason": "Prop-valued `∃ S, cofinal ∧ ∀ U ∈ S, UNNormImageSurjAt …`; its extraction lemma `exists_cofinal_unNormImageSurj` is the intended unfolding point.",
+ "task": "port-classformations-l13-3",
+ "date": "2026-10-02"
+}

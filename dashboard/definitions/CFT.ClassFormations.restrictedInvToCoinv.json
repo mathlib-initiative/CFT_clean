@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.restrictedInvToCoinv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] restrictedInvToCoinv` right after the definition in `RestrictedNormSnakeDeflation.lean` (signature text untouched for the sigdiff); rebuild dependents, re-run seamcheck.",
+   "outcome": "seam removed in: restrictedInvCoeffNormLE_naturality_f, restrictedInvCoeffNormLE_naturality_g",
+   "evidence": "seamcheck before/after on the l13-3 modules (.lake/seams.json → .lake/seams2.json/.lake/seams3.json/.lake/seams4.json): hidden `ours` 17 → 0, no CFT definition left in any `needs`; targeted `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom` of `Coinvariants.mk ∘ₗ Submodule.subtype` (intertwining proof by `rfl`). No proof content of its own; the tag lets consumers see through it at implicit transparency.",
+ "task": "port-classformations-l13-3",
+ "date": "2026-10-02"
+}

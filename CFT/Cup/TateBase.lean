@@ -81,12 +81,14 @@ namespace CFT.Cup
 
 universe u
 
--- Route P (p15-finite-refactor-2): hypothesis binder [Fintype _] -> [Finite _];
--- enumerations required by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-attribute [local instance] Fintype.ofFinite
-
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
+
+-- PORT (PORT_STANDARD.md rule 1): the source supplied this enumeration with a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  It is declared
+-- here as a named `local instance` on the section variable instead — the same `Fintype.ofFinite`
+-- datum, `local` so it does not leak downstream (as `CFT/Cup/TateNegTwoFirstFactor.lean` does).
+noncomputable local instance fintypeOfFiniteTateBase : Fintype G :=
+  Fintype.ofFinite G
 
 /-! ## Pairings and the type of a Tate cup family -/
 
@@ -286,7 +288,6 @@ theorem indTensorFirstIso_hom_apply (A B : Rep k G) (x : G → A) (b : B) (τ : 
   erw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, TensorProduct.comm_tmul,
     piRight_apply, piRightHom_tmul, LinearEquiv.piCongrRight_apply, TensorProduct.comm_tmul]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Projection-formula iso, second slot, on elements**: the underlying map of
 `indTensorSecondIso A B` sends `a ⊗ x` (with `x : G → B`) to the function
 `τ ↦ a ⊗ x τ`. Derived from `indTensorFirstIso_hom_apply` and the braiding. -/
@@ -420,7 +421,6 @@ theorem shiftUp_ladder_left_g (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
 
 /-! #### `shiftDown`, second slot -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **(L2)-down, second slot**: transporting along the projection-formula iso and
 then the norm map is `A ◁ normHom B`:
 `(indTensorSecondIso A B).hom ≫ normHom (A ⊗ B) = A ◁ normHom B` (element check:
@@ -474,7 +474,6 @@ theorem shiftDown_ladder_right_f (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
 
 /-! #### `shiftDown`, first slot -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **(L2)-down, first slot**:
 `(indTensorFirstIso A B).hom ≫ normHom (A ⊗ B) = normHom A ▷ B`. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(iii); foundations:dim-shift, foundations:ind-acyclic
@@ -520,7 +519,6 @@ theorem shiftDown_ladder_left_f (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
       = (kernel.ι (normHom A) ▷ B) ≫ indPairingLeft A B C φ :=
   kernel.lift_ι _ _ _
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Induced-term associator square, middle-slot** (`cup-12-5-3-1-1-1`). The
 `Rep k G`-morphism identity on the *induced* middle terms reconciling the two
 induced-pairing routes for the middle slot `B` through the associator. Both
@@ -572,7 +570,6 @@ kernel (`shiftDown`) universal properties gives the two shifted-pairing
 braiding-compatibilities, the prerequisite for the first-slot
 graded-commutativity shift step `cup-12-4-3-1`. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Braiding-naturality of the projection-formula isomorphisms**
 (`cup-12-4-3-1-1`): `(indTensorFirstIso A B).hom` (`Ind_G A ⊗ B ≅ Ind_G(A ⊗ B)`)
 agrees with the second-slot iso `indTensorSecondIso B A` conjugated by the
@@ -584,7 +581,6 @@ functoriality of `Ind_G`, using the definition
 theorem indMap_id (A : Rep k G) : indMap (𝟙 A) = 𝟙 (ind A) := by
   apply Rep.hom_ext; ext x; funext τ; simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Functoriality of `Ind_G` on morphisms: `indMap (f ≫ g) = indMap f ≫ indMap g`
 (the `indMap`-level restatement of `indFunctor.map_comp`). -/
 theorem indMap_comp' {A B C : Rep k G} (f : A ⟶ B) (g : B ⟶ C) :
@@ -592,8 +588,6 @@ theorem indMap_comp' {A B C : Rep k G} (f : A ⟶ B) (g : B ⟶ C) :
   apply Rep.hom_ext; ext x; funext τ; simp
 
 -- blueprint.tex cup:tate (Prop. 2.13)(iii); foundations:dim-shift, foundations:ind-acyclic
-set_option allowUnsafeReducibility true in
-attribute [local reducible] CFT.Foundations.shiftUp in
 /-- **First-slot `shiftUp` pairing at the identity is an isomorphism**
 (`cup-12-5-2-1-2-2-1-1-3-3-1`): the induced map `shiftUp A ⊗ B ⟶ shiftUp (A ⊗ B)`
 of `shiftUpPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B))` is an iso. It is the map induced on
@@ -623,11 +617,13 @@ theorem isIso_shiftUpPairingLeft_id (A B : Rep k G) :
     apply Cofork.IsColimit.hom_ext
       (isColimitOfHasCokernelOfPreservesColimit (tensorRight B) (shiftUpHom A))
     change (cokernel.π (shiftUpHom A) ▷ B) ≫ _ = (cokernel.π (shiftUpHom A) ▷ B) ≫ _
-    rw [Category.comp_id, reassoc_of% (shiftUp_ladder_left_g A B (A ⊗ B) (𝟙 (A ⊗ B))),
+    rw (transparency := .implicit) [Category.comp_id]
+    rw [reassoc_of% (shiftUp_ladder_left_g A B (A ⊗ B) (𝟙 (A ⊗ B))),
       cokernel.π_desc, IsIso.hom_inv_id_assoc]
   · -- inverse ≫ forward = 𝟙, checked after the cokernel projection (epi)
     apply (cancel_epi (cokernel.π (shiftUpHom (A ⊗ B)))).1
-    rw [Category.comp_id, ← Category.assoc, cokernel.π_desc, Category.assoc,
+    rw (transparency := .implicit) [Category.comp_id]
+    rw [← Category.assoc, cokernel.π_desc, Category.assoc,
       shiftUp_ladder_left_g A B (A ⊗ B) (𝟙 (A ⊗ B)), IsIso.inv_hom_id_assoc]
 
 open Classical in
@@ -726,7 +722,6 @@ theorem isIso_shiftDownPairingLeft_id (A B : Rep k G) :
     ShortComplex.epi_of_mono_of_epi_of_mono φ hR1.exact hR2.mono_f inferInstance inferInstance
   exact isIso_of_mono_of_epi φ.τ₁
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem indTensorFirstIso_braiding (A B : Rep k G) :
     (indTensorFirstIso A B).hom =
       (β_ (ind A) B).hom ≫ (indTensorSecondIso B A).hom ≫ indMap (β_ B A).hom := by
@@ -772,7 +767,6 @@ theorem shiftUpPairingLeft_braiding (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
   rw [hnat, shiftUp_ladder_right_g, shiftUp_ladder_left_g, indPairingLeft_braiding]
   exact Category.assoc _ _ _
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Braiding-compatibility of the first-slot `shiftDown` pairing**
 (`cup-12-4-3-1-1`): `shiftDownPairingLeft A B C φ` (on
 `shiftDown A ⊗ B ⟶ shiftDown C`) equals the second-slot `shiftDown` pairing of the
@@ -850,8 +844,6 @@ theorem indPairingRight_assoc (A B C : Rep k G) :
 -- `cokernel (shiftUpHom X)` and `shiftUp X` unify at instances transparency; this
 -- lets `rw` build motives for the ladder squares that mix cokernel projections
 -- with the shifted pairings.
-set_option allowUnsafeReducibility true in
-attribute [local reducible] CFT.Foundations.shiftUp in
 /-- **Deliverable 2** (`cup-12-5-4-1-1`): associator-naturality of the
 shifted-target pairing `shiftUpPairingRight`, the shift-up analogue of
 `invariantsCup_assoc_zero`. The outer shifted pairing on the composite target
@@ -880,10 +872,12 @@ theorem shiftUpPairingRight_assoc (A B C : Rep k G) :
   change ((A ⊗ B) ◁ cokernel.π (shiftUpHom C)) ≫ _
       = ((A ⊗ B) ◁ cokernel.π (shiftUpHom C)) ≫ _
   -- LHS: second ladder square on the composite target, then ind-level assoc.
-  rw [shiftUp_ladder_right_g (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 _), indPairingRight_assoc,
-    -- RHS: push the epi through slot by slot.
-    associator_naturality_right_assoc A B (cokernel.π (shiftUpHom C)),
-    ← MonoidalCategory.whiskerLeft_comp_assoc,
+  rw [shiftUp_ladder_right_g (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 _), indPairingRight_assoc]
+  -- RHS: push the epi through slot by slot (the associator is stated at `shiftUp C`, the
+  -- projection at `cokernel (shiftUpHom C)`: `shiftUp` is `implicit_reducible`, so match at
+  -- `.implicit`).
+  rw (transparency := .implicit) [associator_naturality_right_assoc A B (cokernel.π (shiftUpHom C))]
+  rw [← MonoidalCategory.whiskerLeft_comp_assoc,
     shiftUp_ladder_right_g B C (B ⊗ C) (𝟙 _),
     MonoidalCategory.whiskerLeft_comp_assoc,
     reassoc_of% (shiftUp_ladder_right_g A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 _)),
@@ -911,10 +905,7 @@ section ShiftUpAssocMid
 -- (`shiftUp _ = cokernel (shiftUpHom _)` by definition). This is the only way to
 -- avoid `whnf` blow-ups / motive-not-type-correct failures across the ladder
 -- squares below; the attribute is dropped at the section `end`.
-set_option allowUnsafeReducibility true in
-attribute [local reducible] CFT.Foundations.shiftUp
 
-set_option backward.isDefEq.respectTransparency.types false in
 -- The `local reducible`/`allowUnsafeReducibility` `shiftUp` unfolding used by the
 /-- **Associator ladder square, middle-slot `shiftUp`** (`cup-12-5-3-1-1`). The
 `Rep k G`-morphism identity reconciling the two shifted-pairing routes through
@@ -954,8 +945,8 @@ theorem shiftUp_assoc_mid_square (A B C : Rep k G) :
   -- `shiftUp_ladder_left_g`/`shiftUp_ladder_right_g` (alternately combining and
   -- splitting the whiskerings), rewrite the `shiftUpMapIso` projection with `hmap`,
   -- and close with the ind-level associator square `indPairing_assoc_mid_square`.
-  rw [associator_naturality_middle_assoc A (cokernel.π (shiftUpHom B)) C,
-      ← MonoidalCategory.whiskerLeft_comp_assoc,
+  rw (transparency := .implicit) [associator_naturality_middle_assoc A (cokernel.π (shiftUpHom B)) C]
+  rw [← MonoidalCategory.whiskerLeft_comp_assoc,
       shiftUp_ladder_left_g B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G)),
       MonoidalCategory.whiskerLeft_comp_assoc,
       shiftUp_ladder_right_g A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)),
@@ -967,7 +958,6 @@ theorem shiftUp_assoc_mid_square (A B C : Rep k G) :
 
 end ShiftUpAssocMid
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Induced-term associator square, first-slot** (`cup-12-5-2-1-2-1`). The
 `Rep k G`-morphism identity on the *induced* terms reconciling the two
 induced-pairing routes for the first slot `A` through the associator. Both
@@ -1013,10 +1003,7 @@ section ShiftUpAssocLeft
 -- As in `ShiftUpAssocMid`, make `shiftUp` locally reducible so the cokernel
 -- projections `cokernel.π (shiftUpHom _)` unify syntactically with the
 -- `shiftUp _`-typed shifted pairings during `rw` across the ladder squares.
-set_option allowUnsafeReducibility true in
-attribute [local reducible] CFT.Foundations.shiftUp
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Associator ladder square, first-slot `shiftUp`** (`cup-12-5-2-1-2-1`). The
 `Rep k G`-morphism identity reconciling the two bracketings of the triple cup
 product when the *first* module `A` is shifted up via
@@ -1058,8 +1045,8 @@ theorem shiftUp_assoc_left_square (A B C : Rep k G) :
   -- to the induced (`Ind_G`) level via `shiftUp_ladder_left_g`. RHS: combine/split
   -- the whiskerings and descend both outer routes, rewrite the `shiftUpMapIso`
   -- projection with `hmap`, and close with `indPairingLeft_assoc`.
-  rw [associator_naturality_left_assoc (cokernel.π (shiftUpHom A)) B C,
-      shiftUp_ladder_left_g A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)),
+  rw (transparency := .implicit) [associator_naturality_left_assoc (cokernel.π (shiftUpHom A)) B C]
+  rw [shiftUp_ladder_left_g A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)),
       ← MonoidalCategory.comp_whiskerRight_assoc,
       shiftUp_ladder_left_g A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)),
       MonoidalCategory.comp_whiskerRight_assoc,
@@ -1068,7 +1055,6 @@ theorem shiftUp_assoc_left_square (A B C : Rep k G) :
 
 end ShiftUpAssocLeft
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Associator ladder square, middle-slot `shiftDown`** (`cup-12-5-3-2-1`).
 Dual of `shiftUp_assoc_mid_square`, for the middle-slot (`B`) dimension shift
 `0 → shiftDown B → Ind_G B → B → 0`. Both composites are morphisms
@@ -1327,7 +1313,6 @@ theorem indTensorFirstIso_assoc_left (A B C : Rep k G) :
     erw [Representation.IntertwiningMap.comp_apply,
       Representation.IntertwiningMap.comp_apply]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Associator naturality of the slot-C shift-down pairing** (`cup-12-5-4-2-1`).
 The shift-DOWN analogue of `shiftUp_assoc_mid_square`, at the slot-C target shift,
 mirroring `invariantsCup_assoc_zero` at the shifted-pairing level. Both composites
@@ -1435,7 +1420,6 @@ associator naturality square in the shiftDown associativity step commutes. This
 is the first-slot / shiftDown analogue of `shiftUp_assoc_mid_square` and the
 mirror of `shiftDown_assoc_right_square`. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Associator ladder square, first-slot `shiftDown`** (`cup-12-5-2-2-3`). The
 `Rep k G`-morphism identity reconciling the two shifted-pairing routes through
 the associator for the first-slot (`A`) dimension shift

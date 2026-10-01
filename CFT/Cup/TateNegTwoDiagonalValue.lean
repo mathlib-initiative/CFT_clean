@@ -7,8 +7,6 @@ import CFT.Cup.DiagonalChain
 import CFT.Cup.DiagonalSeamSubstrate
 import CFT.Cup.Cochain
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # The canonical diagonal approximation `Dstd` and its `(-2,1)` corner value
 
@@ -48,6 +46,13 @@ universe u
 
 variable (k : Type u) [CommRing k] (G : Type u) [Group G] [Finite G] [DecidableEq G]
 
+-- PORT (PORT_STANDARD.md rule 1): the source supplied this enumeration with a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  It is declared
+-- here as a named `local instance` on the section variable instead — the same `Fintype.ofFinite`
+-- datum, `local` so it does not leak downstream (as `CFT/Cup/TateNegTwoFirstFactor.lean` does).
+noncomputable local instance fintypeOfFiniteTateNegTwoDiagonalValue : Fintype G :=
+  Fintype.ofFinite G
+
 open CFT.Foundations
 
 local notation3 "X" => completeStandardComplex k G
@@ -77,7 +82,7 @@ selecting `phiNegPos k G 1 1` (`q.toNat = 1`, `(-(p+q)).toNat = 1`); its
 blueprint.tex `cup:tate` (proof, mixed degree formula `φ_{-p-q,p}`). -/
 theorem diagonalφ_negTwo_one :
     diagonalφ k G (-2) 1 = phiNegPos k G 1 1 := by
-  haveI : NeZero (-((-2 : ℤ) + 1)).toNat := ⟨by decide⟩
+  have : NeZero (-((-2 : ℤ) + 1)).toNat := ⟨by decide⟩
   rw [diagonalφ_negPos k G (-2) 1 (by decide) (by decide) (by decide)]
   exact reindexDiag_rfl k G (phiNegPos k G 1 1)
 

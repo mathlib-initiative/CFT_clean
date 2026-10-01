@@ -7,8 +7,6 @@ import CFT.Cup.TateNegChainRepr
 import CFT.Cup.TateCocycleICycles
 import CFT.Cup.DiagonalChain
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Cochain-identity for the negative-degree `q = 0` Tate cup (piece (3a))
 
@@ -53,6 +51,13 @@ namespace CFT.Cup
 universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
+
+-- PORT (PORT_STANDARD.md rule 1): the source supplied this enumeration with a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard forbids.  It is declared
+-- here as a named `local instance` on the section variable instead — the same `Fintype.ofFinite`
+-- datum, `local` so it does not leak downstream (as `CFT/Cup/TateNegTwoFirstFactor.lean` does).
+noncomputable local instance fintypeOfFiniteTateNegCupCochainICycles : Fintype G :=
+  Fintype.ofFinite G
 
 open CFT.Foundations
 
@@ -132,7 +137,6 @@ lemma eqToHom_id_tensor_termIso_inv_single (n : ℕ)
   obtain rfl : h = rfl := Subsingleton.elim _ _
   exact congrArg (· ⊗ₜ[k] b) (termIso_negSucc_inv_hom_single n u)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Native tensor-pairing bridge for the negative-degree first slot (route B).**
 
 The reduced `τ`-sum of `cochainCup_componentNeg_diagonalHomEquiv_eq` pairs, per
@@ -223,7 +227,6 @@ lemma eqToHom_id_tensor_termIso_inv_single_gen (n : ℕ) (d : ℤ)
   obtain rfl : h = rfl := Subsingleton.elim _ _
   exact congrArg (· ⊗ₜ[k] b) (termIso_negSucc_inv_hom_single n u)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Second-degree-general first-slot pairing** (analogue of
 `componentNeg_reduce_tensor_termIso_single` with the *second* tensor factor at an
 arbitrary degree `d`).  Only the first factor (the seam/`componentNegEquiv`
@@ -310,7 +313,6 @@ frame is absorbed into the summation tuple by `φ`-intertwining, `x`-equivarianc
 `Psi`-equivariance, then the `τ`-sum is reindexed by `τ ↦ c' 0 • τ`. -/
 private instance : NeZero (termEntries (0 : ℤ)) := ⟨by decide⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, target degree 0) — RHS evaluation
 lemma rhs_eval (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (n : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G)) (y : (Fin (n + 1) → G) → B)
@@ -460,7 +462,6 @@ general target degree `q`. -/
 instance instNeZeroTermEntriesOfNat (q : ℕ) : NeZero (termEntries (q : ℤ)) :=
   ⟨Nat.succ_ne_zero q⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, target degree q) — RHS evaluation general
 lemma rhs_eval_qgen (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (n : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G)) (q : ℕ)

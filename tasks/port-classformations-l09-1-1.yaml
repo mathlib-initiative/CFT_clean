@@ -51,3 +51,4 @@ notes: |
     changed signature (rule 5 FAIL), whereas new declarations are allowed.
   - Next time, run `bash scripts/port-gate.sh` under `setsid nohup … &` when `CFT.ProfiniteCohomology.Deflation` is in
     the changed set: its seamcheck alone exceeds the 600 s tool cap (the foreground gate hit `exit 124` at the seam step).
+  harvested: port-slab-06-finalize

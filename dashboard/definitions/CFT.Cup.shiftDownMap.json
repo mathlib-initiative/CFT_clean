@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.shiftDownMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "state the definitional bridge once as `CFT.Cup.shiftDownMapIso_inv_eq_shiftDownMap : (shiftDownMapIso f).inv = shiftDownMap f.inv := rfl` (CFT/Cup/TateAssocSlotB.lean) and rewrite with it in `isTateCupAssoc_shift_mid_down` instead of the inline `have hsd : ... := rfl`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.Cup.TateAssocSlotB -> hidden_needs_ours 0 on captured rows (was 1: isTateCupAssoc_shift_mid_down needing shiftDownMapIso + shiftDownMap)"
+  }
+ ],
+ "reason": "Both are kernel.map of the same square; the rfl lemma is the intended unfolding point for consumers comparing the iso-induced and morphism-induced shift-down maps.",
+ "task": "port-cup-l18-1",
+ "date": "2026-10-04"
+}

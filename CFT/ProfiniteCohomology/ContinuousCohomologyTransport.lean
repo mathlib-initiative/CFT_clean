@@ -208,8 +208,12 @@ noncomputable def continuousCohomologyCochainsTransport (φ : P ≃ₜ* Q) {A : 
 
 /-- **Object-level continuous-cohomology transport along `φ : P ≃ₜ* Q`.**  Given a compatible
 coefficient isomorphism `e : A ≅ res φ B` — the "equivariant module iso `A ≅ B ∘ φ`" of the
-deliverable — there is an induced isomorphism `Hⁿ_cont(P, A) ≅ Hⁿ_cont(Q, B)`. -/
+deliverable — there is an induced isomorphism `Hⁿ_cont(P, A) ≅ Hⁿ_cont(Q, B)`. 
+
+`@[implicit_reducible]`: a transparent wrapper — the `mapIso` of the homology functor at the known
+`continuousCohomologyCochainsTransport φ e`. -/
 -- blueprint.tex sec:profinite-cohom (transport of Hⁿ_cont along a group + coefficient iso)
+@[implicit_reducible]
 noncomputable def continuousCohomologyTransport (φ : P ≃ₜ* Q) (n : ℕ) {A : TopRep.{u} k P}
     {B : TopRep.{u} k Q} (e : A ≅ res ((contHom φ : P →ₜ* Q) : P →* Q) B) :
     continuousCohomology n A ≅ continuousCohomology n B :=

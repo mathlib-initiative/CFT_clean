@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.sesLeft",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Cyclic/Periodicity.lean), rebuild, re-run seamcheck.",
+   "outcome": "seams removed in sesLeft_shortExact, cyclic_H2Z_deltaSq_isIso, isIso_deltaSqCoeff, sesLeftTensor_shortExact",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity before/after tagging (.lake/seams.json): hidden `ours` 18 -> 4 -> 0 captured; `lake build CFT.Cyclic.Periodicity` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk muHom (dCorestrict σ) _`: a short complex of known maps.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

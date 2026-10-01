@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.normSubImage",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumer `normSubImage_mono` rewrites with the equation lemma (`rw [normSubImage] at hx; rw [normSubImage]`) instead of `simp only [normSubImage, …]` (simp used the rfl equation as a dsimp step and the checker charged the definition, TechDebt §20).",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5c.json <the five l11-1 modules>: hidden ours 0 after the tag (before: listed in `needs`)"
+  }
+ ],
+ "reason": "Not a wrapper worth a tag (a double `Submodule.map` defining a new submodule); its equation lemma is the intended unfolding point, and the remaining load-bearing set is Mathlib convention (`Submodule.map`, `Set.image`, `Submodule.subtype`).",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

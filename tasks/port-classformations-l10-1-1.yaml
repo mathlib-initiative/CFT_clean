@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l10-1-1
 title: "Port CFT/ClassFormations/RestrictedDeflationTransition.lean (slab 6, level 10): seams, long proofs, erw — from the green draft"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Finish the port of `CFT/ClassFormations/RestrictedDeflationTransition.lean` (3854 lines at `port-source`) to PORT_STANDARD.md, starting from the green, warning-free draft `tasks/sources/drafts/RestrictedDeflationTransition.lean` left by `port-classformations-l10-1` (split off because one session could not also clear ~30 definitions' seams, 14 long proofs and 21 `erw`)."
@@ -74,3 +74,86 @@ description: |
   4. Full `lake build`, `bash scripts/port-gate.sh` → GATE PASS; then set this task and `port-classformations-l10-1` complete.
 notes: |
   Filed 2026-10-01 by port-classformations-l10-1 (session 1).
+
+  2026-10-01 (worker, session 1): landed, green, warning-free, statements preserved; `bash scripts/port-gate.sh` → GATE PASS
+    (157 theorems in 3 modules, hidden ours 0, declared ours 0; 0 warnings; sigdiff OK).
+    - From the draft (retired-name repoints as listed in the description). Draft + its seams JSON deleted.
+    - Tagged `@[implicit_reducible]` (all `attribute [implicit_reducible] X` right after the def, signature text
+      untouched; verdict files under dashboard/definitions/): in this module `FlexibleFamily.{transition, inclusion,
+      flexibilityComparisonCone, flexibilityComparison}`, `RestrictedTateδDeflationSquare{,'}`,
+      `CompatibleRestrictedSES{,'}.{subrepUDf, subrepUDg, subrepUDShortComplex, coeff₁, coeff₂, coeff₃}`,
+      `CompatibleRestrictedSES.toPrime` (new), `subrepUDResIso`, `subrepUDIso`, `subrepUDResHom`, `subrepUDHom`; in
+      `RestrictedDeflation` `restrictedNormTransition`, `restrictedCoeffNormKer`, `restrictedDeflationTateNegOne`; in
+      `RestrictedDeflationNeg` `restrictedInfTransCoeffLinearEquiv`. `coeffMapNormKer` (TateNegOneCoeffNaturality,
+      Deflation depends on it) NOT tagged: verdict api-lemma, its one consumer `inclusion_naturality_negOne` repointed
+      onto `compatibleNormKerMap_coe`/`coeffMapNormKer_coe`/`infTransCoeffIso_hom_hom_apply_coe`/`coeffNormNormKer_coe`.
+      Cited existing verdicts: `compatibleNormKerMap`, `coeffNormNormKer` (api-lemma).
+    - Seams: draft 46 fail / 35 hidden `ours` → after the tags 25 fail / 1 hidden `ours` (`inclusion_naturality_negOne`,
+      repointed afterwards) / 0 `ours` elsewhere; remaining fails are Mathlib-only: all convention except `Rep.subtype`
+      (upstream, in `inclusion_{naturality_negOne, transport_naturality_neg, deflationHomology_naturality_neg}`).
+    - Restructure: the multi-ambient section (`CompatibleRestrictedSES'`, which did not use the naturality sections) now
+      comes first; every single-ambient construction/law of `CompatibleRestrictedSES` is `D.toPrime.<same name>`
+      (−430 lines), including `restrictedTateδ_deflationCore_neg` (from the `n ≤ -3` clause of
+      `restrictedTateδ_comp_deflationTransition'`). Statements unchanged (sigdiff OK).
+    - Long proofs: the 179-line `restrictedTateδ_deflationCore_negTwo'` → 78 lines via the category-generic
+      `negTwo_lhs_reduce` / `negTwo_rhs_reduce` (its `maxHeartbeats 800000` dropped, module compile 53 s → 34 s);
+      `restrictedTateδ_comp_deflationTransition'` 95 → 72 via `reassoc_three_squares`; the H₀ bridge 109 → 79 via the
+      extracted `restrictedCoeffNormKer_eq_compatibleNormKerMap_comp`. None > 100 remain; all ten > 40 carry the
+      three-question comment.
+    - Options: kept (load-bearing, measured by removal): `respectTransparency false` on
+      `restrictedDeflationHomologyLE_self_transport` (rewrite fails; its seam is convention-only) and the `.types` on
+      `CompatibleRestrictedSES'.subrepUD{f,g}_resFunctor_map` (unsolved goals: `Rep.liftHomOfSurj_toLinearMap` does
+      not match the `res`/`resFunctor.obj` spelling; both theorems pass seamcheck). Removed: the `.types` on
+      `flexibilityLimitπ_comp_inclusion`, `restrictedTateδ_comp_deflationTransition{,'}`, the unprimed copies, and
+      both `maxHeartbeats`.
+    - `erw`: `sweep_erw.py run` 26 rewrites in 13 calls → 17 demoted to `rw`; 9 survivors (3 calls in the H₀ bridge,
+      `erw [Category.comp_id, Category.comp_id]` in the three `_negOne` naturality proofs), commented at each site.
+
+  Round 2 (review request_changes, 2026-10-01):
+    - `subrepUDIso`/`subrepUDHom` were `(Rep.resFunctor e).preimageIso/preimage` (Exists.choose) — not wrappers. Now
+      restructured onto the constructive `Rep.liftHomOfSurj e.toMonoidHom e.surjective` of `subrepUDResIso.hom/.inv`
+      resp. `subrepUDResHom` (inverse laws by `(Rep.resFunctor e).map_injective`); tag kept, verdicts `restructured`;
+      `resFunctor_map_subrepUD{Iso_hom,Hom}` are now `rfl`. Seamcheck `--cache none` (.lake/seams_r2.json): 106
+      checked, 23 fail, hidden ours 0, 1 declared (convention-only).
+    - `coeffMapNormKer` verdict reason rewritten: the shape would qualify for a tag; not tagged because the rfl
+      `_coe` lemma suffices for its single repointed consumer.
+    - §C18: `hdef` → `rw [restrictedDeflationTateNegOne]`; both `hprof` → `rw [tateProfiniteTransition_eq]`. `hR` in
+      `inclusion_naturality_negOne` kept with a comment: the equation lemma yields `subrepresentation`-typed
+      presentation isos that do not syntactically match the `residualRep`-typed `eRV`/`eRU` the telescoping cancels.
+
+  Round 3 (review request_changes, 2026-10-01):
+    - C4: the iso naturality section was a proof-for-proof copy of the hom section. The hom section
+      (`RestrictedDeflTransitionNaturalityHom`, now first, with the φ-free `restrictedInfTransCoeffIso_hom_hom_apply`
+      and `restrictedInfTransCoeffLinearEquiv_restrictedCoeffNormLE` moved into it) carries the proofs; the iso
+      section derives every statement through the new named `rfl` lemma
+      `subrepUDIso_hom_eq : (subrepUDIso h hU hU' φU).hom = subrepUDHom h hU hU' φU.hom`
+      (`rw [subrepUDIso_hom_eq]; exact <hom lemma> … φV.hom φU.hom hφ …`); the three
+      `restrictedDeflationTransition_naturality{_negOne,_neg,}` are term-mode applications of the hom versions.
+      All iso helpers derived (none needed a separate proof). Module 3517 → 3303 lines; the "same structure"
+      comment is gone, `_hom_negOne` carries the (only) three-question comment for that proof.
+    - C5: `hnegdef` (`inclusion_naturality_neg`) and `hnegdefA/A'` (`_hom_neg`) → `rw [restrictedDeflationTateNeg_eq_layer …]`;
+      `hRA/hRA'` (`_hom_negOne`) → `rw [restrictedDeflationTateNegOne, restrictedDeflationTateNegOne, ← heV, ← heU,
+      ← heV', ← heU']` (works: the `set` equations fold the unfolded presentation isos back). Remaining `:= rfl`
+      haves: `hR` (reason at the site), `hcomp` in `restrictedInfTransCoeffLinearEquiv_subrepUDHom` (pre-existing,
+      not flagged).
+    - Docstring of the `subrepUDHom` block now says `Rep.liftHomOfSurj` (not `Functor.preimage`).
+
+  Lessons:
+    - Next time a module has a primed "generalised" copy of a section, check first whether the general section uses
+      anything in between (grep its body for the in-between names); if not, move it up and make the special case a
+      `toPrime` structure literal tagged `implicit_reducible` — every special-case law becomes a seam-free one-liner
+      `D.toPrime.law` (here −430 lines and ~15 seams in one build).
+      The same holds for iso/morphism twins: prove the morphism version and derive the iso one through a named
+      `rfl` lemma `(isoX φ).hom = homX φ.hom` (build both from the same `liftHomOfSurj` composite so it is `rfl`).
+    - Next time a long calc only reassociates and pastes squares across `subrepUD ≡ Xⱼ`-style object spellings, state
+      the pasting as a private lemma over an abstract category (`{C} [Category C]`, all morphisms implicit): `rw` /
+      `reassoc_of%` work there, application elaborates by unification, and the whnf cost (here a `maxHeartbeats 800000`)
+      disappears.
+    - Watch for `pkill -f <tool name>`: all workers run as the same user, so it kills other worktrees' seamchecks;
+      kill by PID after checking `readlink /proc/<pid>/cwd`.
+    - Next time a descent along a surjection needs a morphism, use Mathlib's constructive `Rep.liftHomOfSurj`, never
+      `(Rep.resFunctor e).preimage` under a local `Full` instance: preimage is `Exists.choose`, so a tag on it is
+      rejected and its characterisation lemma is a seam; with `liftHomOfSurj` the lemma is `rfl`.
+    - `lake env lean <file>` checks the edited module without touching its `.olean`, so a seamcheck on the built module
+      can keep running while you iterate (34 s per compile here).
+  harvested: port-slab-06-finalize

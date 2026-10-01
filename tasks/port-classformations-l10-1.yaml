@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l10-1
 title: "Port 4 ClassFormations module(s), import level 10, slab 6: RestrictedDeflationTransition, TateProfiniteNegOneInvLim, UNSurjectivityColumn, UniversalNormFlexibleFamily"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l06-1, port-classformations-l08-2, port-classformations-l09-1, port-classformations-l10-1-1]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -87,3 +87,6 @@ notes: |
     - `perl -pi` on identifiers with non-ASCII letters (`tateδ`) needs `-CSD -Mutf8`, else `\b` never matches after `δ`.
     - Tagging the `Rep.subrepresentation` wrapper (`unLayerRep`) removed a BUMP-era `.types` option outright: when a
       `.types` option is justified by "def-wrapped carrier vs its unfolding", try `@[implicit_reducible]` on the wrapper first.
+
+  2026-10-01: complete — `RestrictedDeflationTransition` landed by `port-classformations-l10-1-1` (see its notes).
+  harvested: port-slab-06-finalize

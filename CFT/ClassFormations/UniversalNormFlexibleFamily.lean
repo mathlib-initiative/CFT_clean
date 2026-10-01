@@ -75,6 +75,7 @@ normal `U`.
   norm transition `layerNormTransition h` carries the `V`-norm image into the
   `U`-norm image.  Proof deferred to `class-formations-2-1-3-1-2-2-1-1-2-1`. -/
 -- blueprint.tex cf:universal-norms-limit / cf:flexibility (the family `UN_U(A)`)
+@[implicit_reducible]
 noncomputable def univNormFamily (A : Rep k G) : FlexibleFamily A where
   sub U := layerUniversalNorms A U
   invt U := layerUniversalNorms_invt A U

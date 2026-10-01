@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.IsContinuousFixedMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new `isContinuousFixedMap_iff` (Iff.rfl); `continuous_fixedRepMap` is the extraction lemma (now proved by `.mp`), `.id`/`.comp` introduce via `.mpr`, the closedness theorems consume `continuous_fixedRepMap`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.LevelCompactMap -> hidden_needs_ours 0 (was 4)"
+  }
+ ],
+ "reason": "Prop-valued `∀ U, Continuous …` predicate; its iff lemma is the intended unfolding point.",
+ "task": "port-classformations-l12-2",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerCoeffHomologyTransport",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (CFT/ProfiniteCohomology/TransportTailNormalForm.lean)",
+   "outcome": "works; full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3000 --out .lake/seams_cor3.json CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta"
+  }
+ ],
+ "reason": "Transparent wrapper: `(groupHomologyIsoOfCompatiblePair …).inv ≫ (groupHomology.functor k _ n).map (coeffNorm …)`; the three `haveI`s only supply Fintype/DecidableRel instances.",
+ "task": "port-profinitecohomology-l10-1",
+ "date": "2026-10-03"
+}

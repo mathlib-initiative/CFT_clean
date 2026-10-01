@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.deltaSq",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Cyclic/Periodicity.lean), rebuild, re-run seamcheck.",
+   "outcome": "seams removed in cyclic_H2Z_deltaSq_isIso, cupWithChi_deltaSqClass",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity before/after tagging (.lake/seams.json): hidden `ours` 18 -> 4 -> 0 captured; `lake build CFT.Cyclic.Periodicity` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `TateCohomology.δ hR 0 ≫ TateCohomology.δ hL 1`: a composite of two Mathlib connecting maps.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

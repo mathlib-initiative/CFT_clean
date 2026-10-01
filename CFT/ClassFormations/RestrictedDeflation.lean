@@ -121,6 +121,8 @@ noncomputable def restrictedNormTransition :
   ((layerNormTransition (A := A) h).comp SV.subtype).codRestrict SU
     (fun x => hcompat (Submodule.mem_map_of_mem x.2))
 
+attribute [implicit_reducible] restrictedNormTransition
+
 @[simp]
 lemma restrictedNormTransition_coe
     (x : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V) :
@@ -273,6 +275,8 @@ noncomputable def restrictedCoeffNormKer :
           from rfl, hc',
         ZeroMemClass.coe_zero])
 
+attribute [implicit_reducible] restrictedCoeffNormKer
+
 @[simp]
 lemma restrictedCoeffNormKer_coe
     (c : ProfiniteCohomology.normKer
@@ -333,6 +337,8 @@ noncomputable def restrictedDeflationTateNegOne :
         (restrictedCoeffNormKer_augmentation_le h SV SU hV hU hcompat)) ≫
     (modifiedHomologyZeroIsoTateNegOne
       (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom
+
+attribute [implicit_reducible] restrictedDeflationTateNegOne
 
 end RestrictedDeflNegOne
 

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.productFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: structure-literal functor (`obj := productFibreObj`, `map := productFibreHom`); TechDebt §20 (`limitFibreSystem`).",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5c.json <the five l11-1 modules>: hidden ours 0 after the tag (before: listed in `needs`)"
+  }
+ ],
+ "reason": "Transparent wrapper: a structure-literal functor of known maps.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

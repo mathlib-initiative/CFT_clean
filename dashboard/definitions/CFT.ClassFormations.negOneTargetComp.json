@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.negOneTargetComp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] negOneTargetComp` after the definition in NegOneFibreSystem.lean (header untouched)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --out .lake/seamsS.json CFT.ClassFormations.NegOneSurjective ...: `tateNegOneDiag_surjective` needs_ours before = [negOneFibreObj, negOneFibreFunctor, negOneTargetComp, negOneFibreSet], after the three tags (+ `rw [mem_negOneFibreSet]`, the existing negOneFibreSet api-lemma) needs_ours = [] (remaining set Mathlib convention only: OrderDual, Functor.sections, Set.Nonempty). Full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: the `U`-component projection `z.val (OrderDual.toDual U)` of the coherent family.",
+ "task": "port-classformations-l13-2",
+ "date": "2026-10-06"
+}

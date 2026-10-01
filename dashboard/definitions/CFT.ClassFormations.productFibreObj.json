@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.productFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `TopCat.of` of a preimage subtype.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5c.json <the five l11-1 modules>: hidden ours 0 after the tag (before: listed in `needs`)"
+  }
+ ],
+ "reason": "Transparent wrapper (`TopCat.of`).",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

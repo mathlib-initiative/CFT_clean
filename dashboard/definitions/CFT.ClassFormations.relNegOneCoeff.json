@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.relNegOneCoeff",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "the API lemma `relNegOneCoeff_val` (`@[simp]`, `rfl`) already existed but the `simp only [relNegOneCoeff_val]` in `relNegOneLayerMap_naturality` only rewrote one side and the terminal `exact` unfolded the other; replaced by `rw [relNegOneCoeff_val, normKerTransition_coe, normKerTransition_coe, relNegOneCoeff_val]`",
+   "outcome": "worked",
+   "evidence": "seamcheck UNRelNegOneFibreSystem: `relNegOneLayerMap_naturality` passes at .implicit; hidden ours 0"
+  }
+ ],
+ "reason": "subtype constructor `⟨fixedRepMap j y, _⟩`; `relNegOneCoeff_val` is the consumer API",
+ "task": "port-classformations-l13-5",
+ "date": "2026-10-02"
+}

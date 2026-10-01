@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Added the membership API lemma `mem_unFibreSet : y ∈ unFibreSet a U ↔ ((layerNorm A U y : _) : A) = a := Iff.rfl` (the rfl-api unfolding point) in CFT/ClassFormations/UNFibreSystem.lean and repointed the three consumers (`unFibreSet_nonempty` via `mem_unFibreSet.mpr`, `unFibreSet_isClosed` via `rw [mem_unFibreSet]` after `ext`, `unFibreMap_mem` via `rw [mem_unFibreSet] at hy ⊢`) instead of `simp only [unFibreSet, Set.mem_setOf_eq]` / anonymous-constructor defeq.",
+   "outcome": "seam removed in all three theorems; module green",
+   "evidence": "seamcheck CFT.ClassFormations.UNFibreSystem before/after: hidden `ours` 3 → 0 (remaining fails need only `Set.Nonempty` / `Submodule.subtype`); `lake build CFT.ClassFormations.UNFibreSystem` green with 0 warnings."
+  }
+ ],
+ "reason": "A set-builder definition `{y | N_{G/U}(y) = a}`; the idiomatic Mathlib API is a `mem_` iff lemma proved by `Iff.rfl`, which consumers rewrite with instead of unfolding the definition.",
+ "task": "port-classformations-l11-3",
+ "date": "2026-10-01"
+}

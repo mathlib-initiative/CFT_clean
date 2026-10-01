@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.quotientProj",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `mixedTargetGroupContEquiv_comp_mixedLayerProj` onto the existing rfl-lemma `quotientProj_mk` (`rw [mixedLayerProj_coe]; exact quotientProj_mk h g` instead of `rfl`)",
+   "outcome": "its `quotientProj` need is gone (needs_ours [CFT.quotientProj] in .lake/seams_gate1.json -> passes in .lake/seams_mtc2.json)",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.MixedTargetCocone: hidden_needs_ours 7 (.lake/seams_gate1.json, before the tags) -> 2 (.lake/seams_mtc2.json, after; the 2 residuals need only layerGroupEquiv / relInvariants / quotientProj and are declared + annotated); lake build green, no warnings"
+  },
+  {
+   "fix": "tag considered",
+   "outcome": "not applied: the shape qualifies (QuotientGroup.map of the identity with a Prop proof), but the one residual consumer, mixedLayerInflationMap_comp_mixedTargetGroupTransport, also needs layerGroupEquiv (api-lemma) at the same type-level argument and stays declared either way, while a tag in CFT.Foundations.Sylow rebuilds a large part of the library",
+   "evidence": "same seams JSON: residual needs [layerGroupEquiv, quotientProj] at the `Subgroup.subgroupOf_mono` argument"
+  }
+ ],
+ "reason": "`quotientProj_mk` is the rfl API on classes and suffices for element-level consumers; the remaining use is a type-level identification declared together with layerGroupEquiv.",
+ "task": "port-profinitecohomology-l11-2",
+ "date": "2026-10-06"
+}

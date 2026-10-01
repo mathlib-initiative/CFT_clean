@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.hexM6",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Cyclic/Periodicity.lean), rebuild, re-run seamcheck.",
+   "outcome": "seams removed in hexagon_exact_H0_A, hexagon_exact_Hneg1_C",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity before/after tagging (.lake/seams.json): hidden `ours` 18 -> 4 -> 0 captured; `lake build CFT.Cyclic.Periodicity` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `TateCohomology.δ hS (-1) ≫ eqToHom _`: a Mathlib connecting map and a degree relabel.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-06-finalize
 title: 'Slab 6 finalize: verify the 51 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l10-1
@@ -34,10 +34,16 @@ description: |
      retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Also write `dashboard/slabs/slab-06.json`, the machine-readable twin the dashboard renders (schema in `dashboard/README.md`): {"slab": 6, "date": "<day of the slab-level seamcheck>", "modules": <landed>, "theorems_checked": <n>, "hidden_ours_charged": <n>, "declared_ours": <n>, "tags_landed": <n>, "report": "tasks/sources/slab-06-report.md", "source": "<the seamcheck command and output file the numbers come from>"} (add `modules_measured` if the measured set differs from the landed set; the operator fills `pr` when the PR is cut; do NOT regenerate the dashboard). Commit. Set `status: complete`.
   5. **Harvest the slab's lessons into `TechDebt.md` — curated, not accumulated (you are its single writer for
      this slab; Edison's rule: pick the most valuable and unique lessons, the file must not become millions of
-     lines).** Sources: the `Lessons:` block (and "lesson" / "gotcha" / "dead end" notes) in the `notes:` of every
-     chunk and child task of slab 6 (`grep -l` the chunk ids in this task's `depends_on`, plus `tasks/<chunk>-*.yaml`
-     children), the `reason` of every `difficult` / `deferred` verdict written during the slab, and the gate / tool
-     commits of the slab (`git log --since=<slab start> -- scripts/ dashboard/tools/ PORT_STANDARD.md`).
+     lines).** Sources — the PR WINDOW, not just the slab (Edison, 2026-10-01: the TechDebt.md edits for a PR's content belong in
+     that PR): every task under `tasks/` that is `status: complete`, whose `notes:` carry a `Lessons:` block, and that
+     has no `harvested:` line yet — that is every chunk and child completed since the previous slab's finalize tip,
+     whatever slab it belongs to, because the slab PR is cut at this task's merge tip and carries exactly that window
+     (`for f in tasks/*.yaml; do grep -q '^status: complete' $f && grep -q 'Lessons' $f && ! grep -q '^  harvested:\|^harvested:' $f && echo $f; done`);
+     plus the `reason` of every `difficult` / `deferred` verdict and the gate / tool commits in the same window
+     (`git log <previous finalize tip>..HEAD -- scripts/ dashboard/tools/ PORT_STANDARD.md`). After harvesting, append the line
+     `harvested: port-slab-06-finalize` at the end of the `notes:` of every task you took lessons from (`Lessons: none`
+     ones included) so the next finalize skips them, and commit those task files with the report. In the §P scope, name
+     the later-slab chunks you harvested. Chunks that merge while this session runs belong to the next finalize.
      Curate first: merge overlapping lessons into one; for each candidate `grep -n -i` two or three of its key
      phrases in `TechDebt.md` — if the file already says it, sharpen that entry in place or add a one-line
      cross-reference, never restate it; keep only what passes the header's admission test ("next time, do X /
@@ -53,3 +59,29 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.RestrictedDeflationTransition, ClassFormations.TateProfiniteNegOneInvLim, ClassFormations.UNSurjectivityColumn, ClassFormations.UniversalNormFlexibleFamily, Cup.DiagonalChain, Cup.TateCocycleICycles, Cup.TateConnectingCochain, Cup.TateNegOneTargetFactor, Cup.TateNegTwoFirstFactor, Duality.ConcreteLayerTransitionNegContinuous, Duality.ConcreteLayerTransitionZeroContinuous, ProfiniteCohomology.CompleteStandardHomIsoGroupHomologyChainRepr, ProfiniteCohomology.ContinuousInfResContShiftLayerDeltaNat, ProfiniteCohomology.CorLayerCoeffTransportDelta, ProfiniteCohomology.FiniteLayerCorSquare, ProfiniteCohomology.HomologyMackeySides, ProfiniteCohomology.HomologyRestrictionDelta, ProfiniteCohomology.LayerTransportSystems, ProfiniteCohomology.MixedLayerRes, ClassFormations.DegreeZeroFlexibility, ClassFormations.FlexibilityFibreSystem, ClassFormations.FlexibilityLayerCompact, ClassFo
+
+  Session 1 (2026-10-01, worktree_000188, base a1ff74285) — complete.
+  * Build green, gate PASS (before and after the fix), tracked sorries `[]`. PR-view checks over the 63 PR files
+    (base 99abcf8b2): rule 1 OK, 0 warnings (lake .trace logs), statements preserved (5 reshaped modules, 22 statements).
+  * Seamcheck over the 51 (`--cache none --jobs 8`, 27 min; MixedTargetCocone timed out at 1500 s and was re-run alone
+    at `--timeout 5400`, 30 min): 659 judged + 3 hb_timeout; `hidden ours 0; declared ours 5` on port/cft and on the
+    merge base. Report: tasks/sources/slab-06-report.md; twin dashboard/slabs/slab-06.json.
+  * Ledger check FAILED on three theorems behind uncaptured rows (F34 again), both modules already on main:
+    TateConnectingCochain `tateδ_cup_{left,right}_descent` (homCochainMap; fix `rw [homCochainMap_f_hom_apply] at hg hf`)
+    and TateNegTwoFirstFactor `iCycles_tateNegTwoHomCycle_hom_mixedNegIso_inv_single` (`x.2 g s` on
+    Rep.EquivariantValueFun; fix `EquivariantValueFun.apply_smul`). Fixed in commit a69808d42 (module-wide irreducible
+    probe clean afterwards); `tried` entries appended to both verdict files. No child task needed.
+  * Markers: 6 transparency markers had no annotation; 4 are convention-only or elaboration-only (hygiene policy: no
+    annotation), 2 are dead (def-level `layerInfResRightUSideIso`, in-proof `rw` in
+    `mixedLayerInflationMap_comp_mixedTargetFront`), listed in report §7 item 6, not deleted.
+  * TechDebt.md: §P6, §F35, Part I §4, Part II §8, §12, §13, §20, §21 (net +88 lines). 33 tasks marked harvested.
+
+  Lessons:
+  - Next time, run the module-wide irreducible probe on every uncaptured `ours` row of modules that went to `main` before
+    the previous finalize: here all three real seams sat in two such modules, whose chunks closed before §F34's rule.
+  - Next time, launch the slab seamcheck with `--timeout 5400` from the start: one reshaped module (MixedTargetCocone,
+    3 hb_timeout rows) exceeds the default 1500 s and costs a second 30-min run; the other 50 modules took 16 min.
+  - Watch for the step-5 harvest query: it lists every pre-marker task of slabs 1–5 (86 here); restrict it to tasks
+    whose status was not `complete` at the previous finalize tip (`git show <tip>:<task>`).
+  - Watch for module-local definitions in the irreducible probe: `attribute [local irreducible]` after the imports
+    fails with "Unknown constant"; insert it after the definition's last API lemma instead (TateConnectingCochain).

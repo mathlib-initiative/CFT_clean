@@ -125,3 +125,4 @@ notes: |
     `leanOptions`) unrelated proofs fail and mislead you.
   - "seamcheck does not flag it" is no reason to keep a `have … := rfl` ladder on our definition when the row is
     NOT-CAPTURED; use the definition's API lemma (`seamNorm_eq_sum`) and reindex the sum by an `Equiv`.
+  harvested: port-slab-06-finalize

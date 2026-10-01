@@ -372,6 +372,7 @@ theorem tateδ_cup_left_descent (D : DiagonalApprox k G)
     simpa only [forget₂Ab_apply, hza_def] using h
   -- translate the `forget₂ … Ab` identities into pure `Rep`-morphism identities.
   simp only [forget₂Ab_apply, homCochainComplex_d_hom] at hg hf
+  rw [homCochainMap_f_hom_apply] at hg hf
   refine ⟨a, za, ?_, hg, ?_, ?_⟩
   · rw [hi]; exact hf
   · -- `TateCohomology.δ`-compatibility of `⟦za⟧`.
@@ -447,6 +448,7 @@ theorem tateδ_cup_right_descent (D : DiagonalApprox k G)
     have h := (homCochainComplex SB.X₁).i_cyclesMk b' (q + 1 + 1) (by simp) hb'
     simpa only [forget₂Ab_apply, hzb_def] using h
   simp only [forget₂Ab_apply, homCochainComplex_d_hom] at hg hf
+  rw [homCochainMap_f_hom_apply] at hg hf
   refine ⟨b, zb, ?_, hg, ?_, ?_⟩
   · rw [hi]; exact hf
   · have h := hcompat

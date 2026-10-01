@@ -829,6 +829,7 @@ through the same sealed core, the reassociation seam
 `(functor).obj (corLayerShapiroCoeff …)` with `groupHomology (corLayerShapiroCoeff …) n`
 as a single cheap `functor`-projection delta, with no whnf of the induced body. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (sealed-carrier Shapiro indIso)
+@[implicit_reducible]
 noncomputable def indIsoShapiroSealed :
     groupHomology (corLayerShapiroCoeff A U K) n
       ≅ groupHomology (corLayerCoinvCoeff A U K) n :=
@@ -850,6 +851,7 @@ through the sealed core, the RHS seam `map(id) φ ≫ indIsoKSealed` reconciles
 whnf of the induced body.  Introduced *before* the `local irreducible` attribute so the
 def unfolds `corLayerIndCoeff` once (its body's type reads the raw induced object). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (sealed-carrier K-level indIso)
+@[implicit_reducible]
 noncomputable def indIsoKSealed :
     groupHomology (corLayerIndCoeff A K) n
       ≅ groupHomology (Rep.res K.subtype A) n :=

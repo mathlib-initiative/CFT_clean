@@ -122,3 +122,4 @@ notes: |
   - Next time the same identity-pairing ladder step repeats, state it once in kernel form
     (`P 𝟙 ≫ kernel.ι = (κ ▷ Y) ≫ iso`): the shiftDown squares then reduce to one `rw` chain with
     `associator_naturality_*_assoc`, since `shiftDown` is implicit_reducible and `rw` sees through it.
+  harvested: port-slab-06-finalize

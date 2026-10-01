@@ -199,6 +199,7 @@ theorem layerInfResShiftInflMap_comp {W V' V : Subgroup G} [W.Normal] [V'.Normal
 the whole-quotient cohomology of the shifted coefficient — verbatim the object on
 the RHS of `contShiftUpFiniteLayerMatchIso` (see `layerInfResShiftMidObj_eq`). -/
 -- blueprint.tex foundations:dim-shift; foundations:inf-res (Prop. 1.29) — finite-shift layer object
+@[implicit_reducible]
 noncomputable def layerInfResShiftMidObj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   groupCohomology (layerInfResShiftFixed A (V.obj.unop : Subgroup G)) n
@@ -251,6 +252,7 @@ Mirrors `layerInfResMid` (`V ↦ Hⁿ(G ⧸ V, A^V)`, `ContinuousInfResDiagram.l
 and `layerInfResSESaX3Coh` (`ContinuousInfResDimShiftSES.lean`). -/
 -- blueprint.tex foundations:dim-shift; foundations:inf-res (Prop. 1.29)
 -- finite-shift layer cohomology functor
+@[implicit_reducible]
 noncomputable def layerInfResShiftMid : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerInfResShiftMidObj A n U V
   map {P Q} f := layerInfResShiftMidMap A n U

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.fibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `TopCat.of` of a preimage subtype under a `letI` topology.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5c.json <the five l11-1 modules>: hidden ours 0 after the tag (before: listed in `needs`)"
+  }
+ ],
+ "reason": "Transparent wrapper (`TopCat.of`), the object map of the fibre functor.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

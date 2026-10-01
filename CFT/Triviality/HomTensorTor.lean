@@ -181,6 +181,18 @@ theorem presShortComplex_shortExact (A : Rep.{0} ℤ G) : (presShortComplex A).S
   mono_f := by dsimp only [presShortComplex]; infer_instance
   epi_g := by dsimp only [presShortComplex, ShortComplex.kernelSequence]; exact epi_presCounit A
 
+/-! The objects of the free presentation, by `rfl` (the intended unfolding points of the
+kernel sequence, so consumers rewrite instead of unfolding `ShortComplex.kernelSequence`). -/
+
+omit [Finite G] in
+theorem presShortComplex_X₁ (A : Rep.{0} ℤ G) : (presShortComplex A).X₁ = presR A := rfl
+
+omit [Finite G] in
+theorem presShortComplex_X₂ (A : Rep.{0} ℤ G) : (presShortComplex A).X₂ = presF A := rfl
+
+omit [Finite G] in
+theorem presShortComplex_X₃ (A : Rep.{0} ℤ G) : (presShortComplex A).X₃ = A := rfl
+
 /-! ## The tensored four-term sequence -/
 
 variable (B : Rep.{0} ℤ G)
@@ -213,6 +225,9 @@ theorem isInduced_presF_tensor (A : Rep.{0} ℤ G) : IsInduced (presF A ⊗ B) :
 /-- **`K := ker(F ⊗ B → A ⊗ B)`**, the splitting object of the four-term
 sequence; equal to `im(R ⊗ B → F ⊗ B)` by four-term exactness at `F ⊗ B`. -/
 -- blueprint.tex triviality:hom-tensor (K = ker(F⊗B→A⊗B) = im(R⊗B→F⊗B))
+-- Transparent wrapper (a kernel object, like `presR`/`presTor`): tagged so consumers identify
+-- `(presRightShortComplex B A).X₁` with `presK B A` at `.implicit` transparency.
+@[implicit_reducible]
 noncomputable def presK (A : Rep.{0} ℤ G) : Rep.{0} ℤ G := kernel (presCounitTensor B A)
 
 omit [Finite G] in
@@ -308,6 +323,32 @@ theorem presLeftShortComplex_shortExact (A : Rep.{0} ℤ G) :
       (presShortComplex_shortExact A).exact.map_of_epi_of_preservesCokernel
         (MonoidalCategory.tensorRight B) (epi_presCounit A) inferInstance
     exact hmap.epi_kernelLift
+
+/-! The objects of the two split short exact sequences at `K`, by `rfl`. -/
+
+omit [Finite G] in
+theorem presLeftShortComplex_X₁ (A : Rep.{0} ℤ G) :
+    (presLeftShortComplex B A).X₁ = presTor B A := rfl
+
+omit [Finite G] in
+theorem presLeftShortComplex_X₂ (A : Rep.{0} ℤ G) :
+    (presLeftShortComplex B A).X₂ = presR A ⊗ B := rfl
+
+omit [Finite G] in
+theorem presLeftShortComplex_X₃ (A : Rep.{0} ℤ G) :
+    (presLeftShortComplex B A).X₃ = presK B A := rfl
+
+omit [Finite G] in
+theorem presRightShortComplex_X₁ (A : Rep.{0} ℤ G) :
+    (presRightShortComplex B A).X₁ = presK B A := rfl
+
+omit [Finite G] in
+theorem presRightShortComplex_X₂ (A : Rep.{0} ℤ G) :
+    (presRightShortComplex B A).X₂ = presF A ⊗ B := rfl
+
+omit [Finite G] in
+theorem presRightShortComplex_X₃ (A : Rep.{0} ℤ G) :
+    (presRightShortComplex B A).X₃ = A ⊗ B := rfl
 
 omit [Finite G] in
 /-- **The four-term exact sequence** `0 → T(A,B) → R ⊗ B → F ⊗ B → A ⊗ B → 0`,

@@ -1,0 +1,47 @@
+schema_version: "1"
+id: port-cyclic-l20-1-1
+title: "Restructure CFT.Cyclic.Periodicity cupWithChi_deltaSqClass: remove the rfl/eqToHom object bridges"
+status: complete
+priority: default
+depends_on: []
+summary: "The ~100-line proof of `CFT.Cyclic.cupWithChi_deltaSqClass` (CFT/Cyclic/Periodicity.lean) carries a seam that seamcheck cannot capture (DEFAULT-FAIL, whnf heartbeat timeout); bisection puts it in the `hbridge*`/`deltaSq_eq`/`hL2`/`hR2` block. Make the proof seam-free and shorter."
+description: |
+  Module: `CFT/Cyclic/Periodicity.lean` (CFT.Cyclic.Periodicity), theorem `cupWithChi_deltaSqClass`
+  (`cupWithChi (chi0 σ hσ) A i = deltaSqCoeff σ A i hσ`). Statement must not change.
+
+  ## What is known (task port-cyclic-l20-1, 2026-10-01)
+  - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cyclic.Periodicity`
+    reports the theorem as FAIL with `captured: false`, `default: DEFAULT-FAIL` (the default-transparency
+    re-check hits the 400000-heartbeat limit), `needs_ours: [CFT.Cup.tateCup]`. `tateCup` is a
+    `Classical.choose` and is not load-bearing: `--assume CFT.Cup.tateCup` still fails. The gate skips
+    uncaptured rows, so the module passes, but the seam is real.
+  - Bisection with `sorry` (seamcheck on each variant, ~2 min per run): the prefix up to `hR`
+    (hchi, hfun2, hfun0, hlu, hL, hR) fails only on Mathlib constants (captured, `upstream`).
+    Adding the block `hbridge0 … hR2` (`have … := rfl` object/degree bridges, `deltaSq_eq := rfl`,
+    `hL2`/`hR2` = `rw [eqToHom_whiskerRight]; exact hL`) brings back the uncaptured timeout. The
+    likely cost is `eqToHom (rfl) ≫ f ≡ f` / `𝟙 ▷ _ ≫ f ≡ f` being checked by unfolding
+    `ModuleCat` composition.
+  - Root cause (construction): `deltaSq` is stated on `Rep.trivial ℤ G ℤ` while `tateCup` works on
+    `𝟙_ (Rep ℤ G)`, and `(S.map (tensorRight A)).Xᵢ` vs `S.Xᵢ ⊗ A` differ only by defeq. The tail also
+    keeps three `erw` for the same reason (`rw` fails, checked by `dashboard/tools/sweep_erw.py`).
+
+  ## How to do it
+  1. Restate `hL`/`hR` so that their objects are already the `𝟙_`/`IG` spellings: instantiate
+     `IsTateCup.delta_left` and then `simp only [eqToHom_refl, Category.id_comp, eqToHom_whiskerRight]`
+     instead of `exact hL` up to defeq.
+  2. Replace `deltaSq_eq := rfl` and the `rw [show eqToHom … = 𝟙 _ from rfl]` ladder by `simp only
+     [eqToHom_refl, Category.id_comp]` after `dsimp only [sesLeft, sesRight, ShortComplex.map_X₁, …]`
+     (both are `@[implicit_reducible]` now) so the bridges become syntactic.
+  3. Re-run seamcheck; the target is the theorem either OK or a captured FAIL with Mathlib-only needs.
+     Try `rw` for the three remaining `erw` afterwards.
+notes: |
+  Filed by port-cyclic-l20-1 (rule 7: a >100-line proof whose remaining length is a construction
+  problem becomes a filed task). Not blocking: the module is gate-clean.
+
+  Closed 2026-10-01 by the round-2 revision of port-cyclic-l20-1 (same worktree): the bridge block is
+  gone (`rw (transparency := .implicit)` against the unfolded goal), no `erw` left, and seamcheck
+  reports `cupWithChi_deltaSqClass` OK; the residual Mathlib-only row sits on the extracted
+  `chiHom_chi0` (captured, default-ok, needs_ours []). Details in port-cyclic-l20-1 notes.
+
+  Lessons: none beyond port-cyclic-l20-1's block (this task was closed by its parent's revision).
+  harvested: port-slab-06-finalize

@@ -34,10 +34,16 @@ description: |
      retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Also write `dashboard/slabs/slab-07.json`, the machine-readable twin the dashboard renders (schema in `dashboard/README.md`): {"slab": 7, "date": "<day of the slab-level seamcheck>", "modules": <landed>, "theorems_checked": <n>, "hidden_ours_charged": <n>, "declared_ours": <n>, "tags_landed": <n>, "report": "tasks/sources/slab-07-report.md", "source": "<the seamcheck command and output file the numbers come from>"} (add `modules_measured` if the measured set differs from the landed set; the operator fills `pr` when the PR is cut; do NOT regenerate the dashboard). Commit. Set `status: complete`.
   5. **Harvest the slab's lessons into `TechDebt.md` — curated, not accumulated (you are its single writer for
      this slab; Edison's rule: pick the most valuable and unique lessons, the file must not become millions of
-     lines).** Sources: the `Lessons:` block (and "lesson" / "gotcha" / "dead end" notes) in the `notes:` of every
-     chunk and child task of slab 7 (`grep -l` the chunk ids in this task's `depends_on`, plus `tasks/<chunk>-*.yaml`
-     children), the `reason` of every `difficult` / `deferred` verdict written during the slab, and the gate / tool
-     commits of the slab (`git log --since=<slab start> -- scripts/ dashboard/tools/ PORT_STANDARD.md`).
+     lines).** Sources — the PR WINDOW, not just the slab (Edison, 2026-10-01: the TechDebt.md edits for a PR's content belong in
+     that PR): every task under `tasks/` that is `status: complete`, whose `notes:` carry a `Lessons:` block, and that
+     has no `harvested:` line yet — that is every chunk and child completed since the previous slab's finalize tip,
+     whatever slab it belongs to, because the slab PR is cut at this task's merge tip and carries exactly that window
+     (`for f in tasks/*.yaml; do grep -q '^status: complete' $f && grep -q 'Lessons' $f && ! grep -q '^  harvested:\|^harvested:' $f && echo $f; done`);
+     plus the `reason` of every `difficult` / `deferred` verdict and the gate / tool commits in the same window
+     (`git log <previous finalize tip>..HEAD -- scripts/ dashboard/tools/ PORT_STANDARD.md`). After harvesting, append the line
+     `harvested: port-slab-07-finalize` at the end of the `notes:` of every task you took lessons from (`Lessons: none`
+     ones included) so the next finalize skips them, and commit those task files with the report. In the §P scope, name
+     the later-slab chunks you harvested. Chunks that merge while this session runs belong to the next finalize.
      Curate first: merge overlapping lessons into one; for each candidate `grep -n -i` two or three of its key
      phrases in `TechDebt.md` — if the file already says it, sharpen that entry in place or add a one-line
      cross-reference, never restate it; keep only what passes the header's admission test ("next time, do X /

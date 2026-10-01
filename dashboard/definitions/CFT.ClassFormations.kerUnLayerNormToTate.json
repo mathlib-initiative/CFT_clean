@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.kerUnLayerNormToTate",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `kerUnLayerNormToTate_apply_coe : (kerUnLayerNormToTate A'' U x).1 = Coinvariants.mk _ x.1 := rfl` and repointed `kerUnLayerNormToTate_surjective` / `mem_unSnakeAugKer_iff` through it",
+   "outcome": "worked",
+   "evidence": "seamcheck TateLESBoundaryZeroSnakePresentation: hidden ours 0; bash scripts/port-gate.sh -> GATE PASS, hidden ours 0 in 11 modules"
+  }
+ ],
+ "reason": "a `LinearMap` structure literal; the underlying-value lemma is the intended unfolding point",
+ "task": "port-classformations-l12-3",
+ "date": "2026-10-01"
+}

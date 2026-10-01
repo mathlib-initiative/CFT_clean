@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.fibrePoint",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: subtype literal `⟨x (toDual U), hx.2 (toDual U)⟩`.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5c.json <the five l11-1 modules>: hidden ours 0 after the tag (before: listed in `needs`)"
+  }
+ ],
+ "reason": "Transparent wrapper (anonymous-constructor literal); the fibre lemmas read its value by projection.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

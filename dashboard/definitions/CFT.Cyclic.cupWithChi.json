@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.cupWithChi",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Cyclic/Periodicity.lean), rebuild, re-run seamcheck.",
+   "outcome": "seams removed in cupWithChi_naturality, cupWithChi_zsmul",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity before/after tagging (.lake/seams.json): hidden `ours` 18 -> 4 -> 0 captured; `lake build CFT.Cyclic.Periodicity` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `(λ_ _).inv ≫ (chiHom χ ▷ _) ≫ tateCup _ _ _ (λ_ A).hom 2 i ≫ eqToHom _`: a composite of known maps.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.mixedTargetGroupEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in MixedTargetCocone (tag inherited from session 1)",
+   "outcome": "clears its unfolds in the coefficient factor (a) consumers",
+   "evidence": "tag applied in session 1 before any measurement: no consumer in .lake/seams_gate1.json or .lake/seams_mtc2.json needs this definition (the before/after delta 7 -> 2 belongs to the session-2 tags); lake build green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `(layerImageQuotientContinuousMulEquiv Gₚ V).symm.toMulEquiv`, a relabel of a known iso.",
+ "task": "port-profinitecohomology-l11-2",
+ "date": "2026-10-06"
+}

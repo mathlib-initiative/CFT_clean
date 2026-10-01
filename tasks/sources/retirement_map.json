@@ -973,6 +973,13 @@
   "techdebt": "TechDebt.md Part III §C4 table (alias sweep 2026-08-18, commit 79319596f `Delete every literal Mathlib duplication; use the upstream names`: `fixedRep` -> `Rep.quotientToInvariants`, 433 sites); retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term. Entry added independently by tasks port-profinitecohomology-l01-3 (HomologyMackeyDeflationBase), port-profinitecohomology-l01-5 and port-classformations-l01-1 (AxiomsSubstrate, DeflationChainsTerm); counts are the union."
  },
  {
+  "removed": "CFT.ProfiniteCohomology.fixedRep",
+  "files": 1,
+  "sites": 2,
+  "replacement": "Rep.quotientToInvariants",
+  "techdebt": "TechDebt.md Part III §C4 table (alias sweep 2026-08-18, commit 79319596f): `fixedRep` -> `Rep.quotientToInvariants`, the same retirement as the bare `fixedRep` row above (the thin `abbrev fixedRep A U := A.quotientToInvariants U` deleted when CFT/ProfiniteCohomology/FiniteLayers.lean was cleaned). Fully qualified spelling: sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.Foundations.tateCohomology` / `CFT.Foundations.tateδ` rows). Same term, no statement change. Added by task port-profinitecup-l16-1 for the 2 statement sites of `tateCup_layerUniversalNorms_delta_both_eval_pushC` in CFT/ProfiniteCup/LayerDualColumn.lean."
+ },
+ {
   "removed": "CFT.Foundations.cohomology",
   "files": 1,
   "sites": 4,
@@ -1075,13 +1082,55 @@
   "files": 1,
   "sites": 2,
   "replacement": "QuotientGroup.quotientQuotientEquivQuotient",
-  "techdebt": "TechDebt.md Part III \u00a7C4 alias table (row `infTransEquiv` \u2192 `QuotientGroup.quotientQuotientEquivQuotient`, 435 sites; the map's existing `infTransEquiv` row). Part I \u00a77 item 9: partially qualified references (`Foundations.infTransEquiv` resolves through the `CFT.` prefix) need their own key, because sigdiff's `(?<![\\w.])` lookbehind never matches after a dot \u2014 same situation as the `Foundations.tateCohomology` / `Foundations.tateCohomologyFunctor` rows. Same term, no statement change. Added by task port-duality-l08-1 for the 2 statement sites in CFT/Duality/DeflationCoeffCochainNegOne.lean (`compatibleNormKerMap_infTrans_coeffNormNormKer_coe`, `deflNegTermMap_zero_chainsIso\u2080_coeff`)."
+  "techdebt": "TechDebt.md Part III §C4 alias table (row `infTransEquiv` → `QuotientGroup.quotientQuotientEquivQuotient`, 435 sites; the map's existing `infTransEquiv` row). Part I §7 item 9: partially qualified references (`Foundations.infTransEquiv` resolves through the `CFT.` prefix) need their own key, because sigdiff's `(?<![\\w.])` lookbehind never matches after a dot — same situation as the `Foundations.tateCohomology` / `Foundations.tateCohomologyFunctor` rows. Same term, no statement change. Added by task port-duality-l08-1 for the 2 statement sites in CFT/Duality/DeflationCoeffCochainNegOne.lean (`compatibleNormKerMap_infTrans_coeffNormNormKer_coe`, `deflNegTermMap_zero_chainsIso₀_coeff`)."
  },
  {
   "removed": "deflCoeffNeg_hom_coe",
   "files": 1,
   "sites": 1,
   "replacement": "deflCoeffNeg_hom_coe",
-  "techdebt": "Not a retirement over Mathlib: a homonym collision created inside the port. Task port-duality-l07-1 (commit a4f24e9d1, notes in tasks/port-duality-l07-1.yaml) extracted the body of port-source's `CFT.Duality.deflCoeffNeg_hom_coe` (declared in CFT/Duality/DeflationCoeffCochainNegOne.lean) into the earlier module CFT/Duality/DeflationChainMapNeg.lean under the SAME fully qualified name, generalised from `V U : OpenNormalSubgroup G` (with `(V : Subgroup G)` coercions) to `{V U : Subgroup G} [V.Normal] [U.Normal] [Finite (G \u29f8 V)]`. Lean cannot hold both, and the landed one is judged against the merge base (cannot be renamed back). port-source's statement is the instance `V := \u2191V` of the landed lemma (the `Finite (G \u29f8 \u2191V)` instance is found for an open subgroup of a compact group) \u2014 verified by `lake env lean` on an `example` stating port-source's exact signature and proved by `deflCoeffNeg_hom_coe A C hVU y` (task port-duality-l08-1). The identity replacement only tells sigdiff that the source declaration is expected to be absent from DeflationCoeffCochainNegOne.lean; its one consumer there (`deflNegTermMap_zero_chainsIso\u2080_coeff`) uses the landed lemma unchanged. TechDebt.md Part I \u00a77 item 11 (move the deleted declaration's blueprint tag to the declaration that now proves the fact: DeflationChainMapNeg.lean already carries `blueprint.tex profinite-cohom:deflation`)."
+  "techdebt": "Not a retirement over Mathlib: a homonym collision created inside the port. Task port-duality-l07-1 (commit a4f24e9d1, notes in tasks/port-duality-l07-1.yaml) extracted the body of port-source's `CFT.Duality.deflCoeffNeg_hom_coe` (declared in CFT/Duality/DeflationCoeffCochainNegOne.lean) into the earlier module CFT/Duality/DeflationChainMapNeg.lean under the SAME fully qualified name, generalised from `V U : OpenNormalSubgroup G` (with `(V : Subgroup G)` coercions) to `{V U : Subgroup G} [V.Normal] [U.Normal] [Finite (G ⧸ V)]`. Lean cannot hold both, and the landed one is judged against the merge base (cannot be renamed back). port-source's statement is the instance `V := ↑V` of the landed lemma (the `Finite (G ⧸ ↑V)` instance is found for an open subgroup of a compact group) — verified by `lake env lean` on an `example` stating port-source's exact signature and proved by `deflCoeffNeg_hom_coe A C hVU y` (task port-duality-l08-1). The identity replacement only tells sigdiff that the source declaration is expected to be absent from DeflationCoeffCochainNegOne.lean; its one consumer there (`deflNegTermMap_zero_chainsIso₀_coeff`) uses the landed lemma unchanged. TechDebt.md Part I §7 item 11 (move the deleted declaration's blueprint tag to the declaration that now proves the fact: DeflationChainMapNeg.lean already carries `blueprint.tex profinite-cohom:deflation`)."
+ },
+ {
+  "removed": "Foundations.shiftDownIter_ihom_iso A 1",
+  "files": 1,
+  "sites": 1,
+  "replacement": "Foundations.shiftDownIter_ihom_iso A (Foundations.QZMod (G := G)) 1",
+  "techdebt": "Not a retirement over Mathlib: a generalisation of a Foundations definition. TechDebt.md Part III §C16, table 'Kept name, changed signature', row 'new explicit coefficient `V` after `A`/`B`; `QZMod` → `V`' (`shiftUpIter_ihom_iso`, `shiftDownIter_ihom_iso` now take the coefficient `V`; the blueprint's case is `V = QZMod`), and its port-time edit list for `Cup/TateDualShiftBridge.lean` (`:258` `shiftDownIter_ihom_iso A 1` → `A QZMod 1`). Same term: port-source's ℤ/`QZMod` definition is the `V := QZMod` instance of the landed one, so the statement of `dualShiftBridgeIsoUp_hom_τ₁` is unchanged in content. Whole-application key because the change inserts an argument, not a rename. Added by task port-cup-l16-1."
+ },
+ {
+  "removed": "quotQuotMap",
+  "files": 1,
+  "sites": 1,
+  "replacement": "QuotientGroup.map _ _ (MonoidHom.id G)",
+  "techdebt": "TechDebt.md Part III §C12 (continuous inflation rebuilt on Mathlib #41545, commit 1d0cd6c82): `quotQuotMap` and its lemmas were deleted from CFT/ProfiniteCohomology/Inflation.lean. port-source declared it as `@[reducible] noncomputable def quotQuotMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) : G ⧸ V →* G ⧸ U := QuotientGroup.map V U (MonoidHom.id G) (by simpa using h)`, a reducible alias of Mathlib's `QuotientGroup.map`; the replacement is its body with the subgroups left to unification and `h` passed directly (the `V ≤ comap (MonoidHom.id G) U` side condition is `h` up to defeq, as in ColimitBridge.lean's `QuotientGroup.map (V : Subgroup G) (U : Subgroup G) (MonoidHom.id G) h`). Same term up to proof irrelevance of the side condition; no statement change. The already-landed reshaped consumers (LayerTransportSystems, MixedLayerRes, ColimitBridge, ContinuousRestriction) inlined it the same way. Added by task port-profinitecohomology-l11-1 for the statement site `layerRangeInflMap_conjEndo_naturality` in CFT/ProfiniteCohomology/ContinuousInfResRightUSide.lean."
+ },
+ {
+  "removed": "π_coboundary_eq_zero",
+  "files": 2,
+  "sites": 3,
+  "replacement": "groupCohomology.π_cocyclesMk_d",
+  "techdebt": "Not a deletion: a move. Commit 7c8a0b8fa (golf of les_δ_δ_anticomm, TechDebt.md Part I §8 seam work) moved port-source's `CFT.Foundations.π_coboundary_eq_zero` from CFT/Foundations/LongExactSequence.lean to CFT/ForMathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean as `groupCohomology.π_cocyclesMk_d`, with identical hypotheses, conclusion and proof; the commit's own diff replaces `exact π_coboundary_eq_zero p hdd` by `exact π_cocyclesMk_d p hd0`. Same statement, renamed. Only port-source consumer outside Foundations: CFT/Cup/Cohomology.lean (`cupH_delta_both`, proof term only). Added by task port-cup-l20-1."
+ },
+ {
+  "removed": "tateCohomologyFunctor (k := ℤ)",
+  "files": 1,
+  "sites": 1,
+  "replacement": "tateCohomologyFunctor (R := ℤ)",
+  "techdebt": "TechDebt.md Part III §C4 alias table: `tateCohomologyFunctor` shadowed Mathlib's identical name (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140), and the deleted CFT alias named its ring binder `k` where Mathlib's is `R`; a named-argument site therefore needs the binder renamed, nothing else (same constant, same arguments). Whole-application key because the map substitutes on spelling. Site: instance `tateCohomologyFunctor_preservesZero` in CFT/Cyclic/Periodicity.lean (task port-cyclic-l20-1)."
+ },
+ {
+  "removed": "CFT.ProfiniteCohomology.homology",
+  "files": 1,
+  "sites": 2,
+  "replacement": "groupHomology",
+  "techdebt": "TechDebt.md Part III §C4 alias table, row `homology`, `homologyZeroIso` → `groupHomology`, `groupHomology.H0Iso` (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\"): port-source's `CFT/ProfiniteCohomology/Homology.lean` had `noncomputable abbrev homology (A : Rep k G) (n : ℕ) : ModuleCat k := groupHomology A n`, deleted here; `CFT.ProfiniteCohomology.tateNegIsoHomology` in this repository already states its codomain as `groupHomology A n`. Same term, no statement change. Fully qualified key because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.ProfiniteCohomology.fixedRep` row). Added by task port-classformations-l11-1 for the 2 statement sites in CFT/ClassFormations/GeneralDegreePresentation.lean (`tateNegLayerPresentation`, `layerNormTransitionHomology`)."
+ },
+ {
+  "removed": "Foundations.tateδ",
+  "files": 1,
+  "sites": 4,
+  "replacement": "TateCohomology.δ",
+  "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18, commit `79319596f`): `tateδ` → `TateCohomology.δ`, the same retirement as the bare `tateδ` and the `CFT.Foundations.tateδ` rows; this is the half-qualified spelling (`open CFT` in scope), which neither row matches because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `Foundations.tateCohomology` row). The alias was the thin `noncomputable abbrev tateδ {S} (hS : S.ShortExact) (n : ℤ) := TateCohomology.δ hS n`: same term, no statement change. Added by task port-classformations-l12-1 for CFT/ClassFormations/IhomDimShiftDeflationDelta.lean (`isIso_tateδ_ihomShiftUpSES`, `genuineDeflation_tateδ_naturality`, `genuineDeflationTransport_tateδ_naturality`)."
  }
 ]

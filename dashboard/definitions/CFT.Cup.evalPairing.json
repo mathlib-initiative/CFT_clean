@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.evalPairing",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in its defining module CFT/Cup/TateAssocShiftRight.lean",
+   "outcome": "seam cleared; module green",
+   "evidence": "seamcheck CFT.Cup.TateAssocShiftRight before the tag: `evalPairing_pre` failed hidden, captured, needs [CFT.Cup.evalPairing]; after: `python3 scripts/seamprobe.py CFT.Cup.TateAssocShiftRight CFT.Cup.evalPairing_pre` → OK"
+  }
+ ],
+ "reason": "Transparent wrapper: `(β_ _ _).hom ≫ (ihom.ev A).app C`, the composite of two Mathlib maps under a name, no data of its own.",
+ "wrapper": "composite of two known Mathlib morphisms (braiding, closed-structure counit)",
+ "task": "port-cup-l15-1",
+ "date": "2026-10-02"
+}

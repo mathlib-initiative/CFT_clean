@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l19-1
 title: "Port 1 Cup module(s), import level 19, slab 9: Tate"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l11-1, port-cup-l12-1, port-cup-l13-1, port-cup-l15-1, port-cup-l16-1, port-cup-l17-1, port-cup-l18-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,12 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 19).
+  2026-10-01 (port-cup-l19-1 worker): `CFT/Cup/Tate.lean` copied verbatim from port-source. At port-source it is an
+  imports-only aggregator (7 imports + module docstring, no declarations), so no retired names, no tags, no seams, no
+  erw, no long proofs. Builds green; full `lake build` green; `bash scripts/port-gate.sh` GATE PASS (0 theorems checked).
+  The docstring's "Main declarations" list names declarations that live in the imported modules (TateBase,
+  TateUniqueness, ...), not here; left verbatim (prose, not statements).
+  Lessons:
+  - next time, for an aggregator-only module check `git show port-source:<path>` first: if it has no declarations the
+    whole task is copy + full build + gate (the lakefile glob `CFT.+` builds it without touching CFT.lean).
+  harvested: port-slab-06-finalize

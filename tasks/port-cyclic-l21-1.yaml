@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cyclic-l21-1
 title: "Port 1 Cyclic module(s), import level 21, slab 10: HerbrandG"
-status: open
+status: complete
 priority: default
 depends_on: [port-cyclic-l01-1, port-cyclic-l20-1]
 summary: "Port 1 module(s) of CFT.Cyclic from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,31 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 21).
+  2026-10-01 (port-cyclic-l21-1, session 1): `CFT/Cyclic/HerbrandG.lean` ported; full build green, GATE PASS
+  (hidden ours 0, declared ours 0).
+  - Retired names: `CFT.Foundations.tateCohomology` → Mathlib root `tateCohomology` (map row
+    `Foundations.tateCohomology`). No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` replaced by the module-local
+    `private noncomputable local instance instFintypeOfFiniteCyclicHerbrandG` (precedent: Periodicity).
+  - `letI : Module ℤ A.V := A.hV2` removed (unneeded since `Rep.hV2` priority 1100, §C17); the
+    `Module ℤ ↥A.ρ.invariants` pin is load-bearing (without it: "synthesized instance
+    AddCommGroup.toIntModule … not defeq to A.ρ.invariants.module") and kept as `let`.
+  - Tagged `@[implicit_reducible]`: `HerbrandGDefined` (named conjunction), private `hexVertex`,
+    `hexMap` (Fin 6 case tables of existing objects/maps). API-lemma verdicts: `dEnd` (consumers
+    use `rw [dEnd_apply]`), `herbrandG` (`rw [herbrandG]` instead of `simp only [herbrandG]`).
+    Verdict files under dashboard/definitions/.
+  - Long proofs: `natCard_tateCohomology_zero_eq` (~60 lines; the degree-0 Foundations bridge
+    `natCard_coker_normCoinvariants_eq` mirroring `natCard_ker_normCoinvariants_eq` is the extraction
+    to make, outside this chunk) and `herbrandG_mul` (~50 lines, `exact_rk` shortened to one rewrite
+    via `LinearMap.range_toAddSubgroup`/`ker_toAddSubgroup`); three-question comments in the file.
+  Lessons:
+  - Next time, watch for `fin_cases` in a proof the seam checker reports as NOT-CAPTURED: its
+    `List`-membership `noConfusion` term fails at `.implicit` and hides the real load-bearing set
+    (here: two private `Fin 6` case tables). Replace it by `match i with | 0 => … | 5 => …` and
+    re-run seamcheck to see the true `needs`.
+  - Next time, `simp only [f_apply]` with a `:= rfl` API lemma is a hidden seam on `f` (simp uses
+    it as a dsimp step, nothing in the term); `rw [f_apply]` records the lemma and clears it. Same
+    for `simp only [someDef]` vs `rw [someDef]` (equation lemma).
+  - Next time, a `Prop` def that is a named conjunction, destructured by `rcases`/`⟨_, _⟩`, is a
+    seam until tagged `@[implicit_reducible]`.
+  harvested: port-slab-06-finalize

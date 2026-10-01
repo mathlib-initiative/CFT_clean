@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.eps",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Cyclic/Periodicity.lean), rebuild, re-run seamcheck.",
+   "outcome": "seams removed in eps_single",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity before/after tagging (.lake/seams.json): hidden `ours` 18 -> 4 -> 0 captured; `lake build CFT.Cyclic.Periodicity` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.leftRegularHom (Rep.trivial ℤ G ℤ) 1`: a Mathlib morphism at fixed arguments, nothing but a name.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

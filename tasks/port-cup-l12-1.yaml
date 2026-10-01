@@ -78,4 +78,4 @@ notes: |
   - Next time, replace `unfold <def>` on a non-recursive def by `rw [<def>]`: `unfold` delta-reduces (no equation in
     the term) and is a hidden seam; `rw` uses the equation lemma.
   - Watch for `TensorProduct.induction_on` deprecation: `inductionOn` has no `zero` alternative — delete the case.
-
+  harvested: port-slab-06-finalize

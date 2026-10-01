@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cyclic-l20-1
 title: "Port 1 Cyclic module(s), import level 20, slab 10: Periodicity"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l19-1, port-cyclic-l01-1]
 summary: "Port 1 module(s) of CFT.Cyclic from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,70 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 20).
+
+  Done 2026-10-01 (port-cyclic-l20-1): `CFT/Cyclic/Periodicity.lean` ported, full build green,
+  `bash scripts/port-gate.sh` GATE PASS (68 theorems, hidden ours 0, declared ours 0).
+  - Retired names: `CFT.Foundations.tateCohomology` -> `tateCohomology`,
+    `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`, `tateδ`/`CFT.Foundations.tateδ`
+    -> `TateCohomology.δ`, `tate_exact₁/₃` -> `TateCohomology.exact₁/₃` (proofs only). New map row
+    `tateCohomologyFunctor (k := ℤ)` -> `(R := ℤ)` (§C4: Mathlib's binder is `R`).
+  - File-level `attribute [local instance] Fintype.ofFinite` -> private local instance
+    `instFintypeOfFiniteCyclicPeriodicity` (TechDebt Part II idiom); 9 `omit [Finite G] in`.
+  - Tagged `@[implicit_reducible]` (wrappers): eps, sesLeft, sesRight, deltaSq, chi0, chiHom,
+    cupWithChi, hexM1/2/4/5/6, hexCorner. API-lemma verdicts: muHom, dCorestrict, normElt, tateOne
+    (new private rfl lemma `tateOne_eq_tateFundamentalClass`); cited CFT.Cup.oneHom (api-lemma).
+  - For Edison: hexM1/hexM2/hexM4/hexM5 take an unused `(hS : S.ShortExact)`; kept (signature text),
+    silenced with `have _ := hS` in the body (TechDebt Part II "binder names are text too").
+  - Extracted `tateCup_comp_pairing`, `exists_zsmul_eq_of_span_eq_top`, `chiHom_chi0` (private).
+    `erw`: 0 left (2 demoted by sweep_erw in round 1, 3 removed by the round-2 restructure).
+
+  Revision (review round 1, criteria 2/4/5 on cupWithChi_deltaSqClass), 2026-10-01:
+  - Restructured: every `hbridge*` `:= rfl`, `deltaSq_eq := rfl`, `hL2`/`hR2` (`exact hL`/`exact hR`),
+    the `show eqToHom … = 𝟙 _ from rfl` ladder and all three `erw` are gone. The goal is unfolded with
+    `rw [cupWithChi, hchi, deltaSq, deltaSqCoeff]` and `hL`/`hR`/`hfun0` are matched with
+    `rw (transparency := .implicit) [...]`: the mismatches (`2` vs `1 + 1`, `0 + 1` vs `1`, `𝟙_` vs
+    `Rep.trivial ℤ G ℤ`, `(S.map (tensorRight A)).Xᵢ` vs `Xᵢ ⊗ A`) are all `.implicit`-level defeqs
+    (`example : (2:ℤ) = 1 + 1 := by with_implicit rfl` passes, `with_reducible_and_instances rfl`
+    fails; plain `rw` fails with "Did not find an occurrence of the pattern … (1 + 1) i"). The
+    reviewer's `dsimp only [sesLeft, sesRight, ShortComplex.map_X₁, …]` route normalises the objects
+    but not the degrees (`rw` still failed on `(1 + 1)` vs `2`), and turned out unnecessary. The
+    tail uses `eqToHom_comp_tateδ`/`eqToHom_comp_tateMap` with plain `rw`. Proof ~110 -> ~50 lines.
+  - Uncaptured row resolved: the probe (seamcheck template restricted to the theorem, printing the
+    first `.implicit` failure) showed the only failing node was in the inherited `hchi` step
+    (`rw [oneHom]` exposes oneHom's elaborated body, whose `_` is Mathlib's unfolded
+    `(sc …).homologyData.left.H`: `ARG CFT.Cup.tateFundamentalClass : ↑(tateCohomology 𝟙_ 0) ≠ ↑(…)`).
+    Extracted as private `chiHom_chi0`. `python3 dashboard/tools/seamcheck.py --repo . --jobs 4
+    --cache none --out .lake/seams-r3.json CFT.Cyclic.Periodicity`: `cupWithChi_deltaSqClass` is now
+    OK (no row); `chiHom_chi0` is a captured FAIL, default-ok, needs `[HomologicalComplex.homologyFunctor,
+    tateCohomologyFunctor, ShortComplex.homology, HomologicalComplex.homology]`, needs_ours `[]`
+    (Mathlib convention, not annotated, like the module's other 28 upstream-only rows).
+  - Irreducible compile (TechDebt §F34/§20), on the pre-restructure proof: scratch copy
+    `.lake/scratch/PeriodicityIrr.lean` = the module up to the theorem, with
+    `set_option allowUnsafeReducibility true` + `attribute [local irreducible] CFT.Cup.tateCup
+    CFT.Cup.oneHom CFT.Cup.tateFundamentalClass` after the imports and `attribute [local irreducible]
+    CFT.Cyclic.muHom CFT.Cyclic.dCorestrict CFT.Cyclic.normElt CFT.Cyclic.tateOne
+    CFT.Cyclic.deltaSqCoeff` before the theorem; `lake env lean .lake/scratch/PeriodicityIrr.lean`:
+    the theorem compiles; the 7 bite checks (`example : <const> = <its body> := rfl` for each
+    constant) all fail with "Type mismatch rfl", as does the bridge lemma `tateOne_eq_tateFundamentalClass`.
+    So no `ours` constant was load-bearing; no verdict for CFT.Cup.tateCup is needed.
+  - port-cyclic-l20-1-1 (the follow-up filed in round 1) is closed by this revision.
+
+  Lessons:
+  - Next time a seamcheck row says `captured: false, default: DEFAULT-FAIL`, do not bisect with
+    `sorry` (2 min per run): render `seamcheck.render_template(<Module>, "")`, keep only the theorem
+    (`unless n == \`<decl> do continue`) and emit `failMsg?` — `lake env lean` on it prints the first
+    failing `.implicit` node in ~3 s; `--assume` cannot decide a heartbeat row (TechDebt §20).
+  - Next time a proof needs `rw` to match across `.implicit`-level defeqs (Int literal degrees
+    `2`/`1 + 1`, `𝟙_ (Rep k G)`/`Rep.trivial`, tagged wrapper projections), use
+    `rw (transparency := .implicit) [h]` instead of `have h' : <restated> := by exact h`, `erw`, or
+    `:= rfl` bridges: it is seam-free by construction and seamcheck accepts it.
+  - Next time a proof `rw`s with a definition whose body was elaborated with `_` for a carrier
+    (`ModuleCat.ofHom (LinearMap.toSpanSingleton k _ x)`), expect a Mathlib-only seam: the `_` is
+    stored as Mathlib's unfolded spelling (`(sc …).homologyData.left.H`); use the def's value lemma.
+  - Next time a ported statement passes a named argument to a retired alias (`(k := ℤ)`), the Mathlib
+    binder name may differ (`R`): it needs a whole-application map row, the bare-name row does not cover it.
+  - Next time `by aesop_cat` discharges a pairing-square hypothesis over our `ShortComplex` wrappers,
+    try `by simp` first: aesop's term unfolded `muHom`/`dCorestrict` (hidden `ours`), simp did not.
+  - Next time, run `dashboard/tools/sweep_erw.py run --files <Module>` right after the module is green
+    (60 s here); `apply` refuses a dirty tree, so commit first or apply its verdicts by hand.
+  harvested: port-slab-06-finalize

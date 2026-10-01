@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.cokerInflationMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportCokerCoeff.lean (ported in this task)",
+   "outcome": "removes the `cokerInflationMap` seam of a consumer in the same module (`cokerInflationMap_refl` / `_comp` / the coker system)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --cache none --out .lake/seams.json <the 5 l11-2 modules>: hidden_needs_ours 5 before the tags (codCoeffIncl x3, coeffComparison x1, cokerInflationMap x1) -> 0 after; the remaining hidden FAILs of LayerTransportCokerCoeff / LayerTransportNaturalityOrdinary need only Mathlib definitions; lake build of the modules green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `iso.inv ≫ cokerRangeInflMap ≫ iso.hom` of the ordinary inflation with the two named isos `finiteGroupCohomologyIso` (the shape of `uSideInflationMap`, verdict tagged).",
+ "task": "port-profinitecohomology-l11-2",
+ "date": "2026-10-06"
+}

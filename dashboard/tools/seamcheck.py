@@ -200,27 +200,40 @@ def union (s : NameSet) (l : List Name) : NameSet := l.foldl (fun s c => s.inser
 /-- Galloping leave-one-out over `cands` (in order), starting from `cur` (which passes): try to drop the
 next `c` candidates at once; on success drop them and double `c`, on failure halve `c`, and at `c = 1` a
 failure keeps that candidate (it is load-bearing given the current set) and resets `c`.  Every accepted
-drop passed a check, so the result passes and is 1-minimal exactly as plain leave-one-out's is (each kept
-candidate failed a check against a superset of the result); but a run of r droppable candidates costs
-O(log r) checks instead of r: about k·log(n/k) for k load-bearing names among n, and close to n (never
-much more) when most of them are load-bearing -- QuickXplain, tried first, cost up to 1.8·n there
-(`CFT.Duality.FreePresentation`: 27 checks for |s0| = 16, plain leave-one-out 17). -/
+drop passed a check, so the result passes; it is 1-minimal as plain leave-one-out's is (each kept candidate
+failed a check against a superset of the result, or -- `bad` -- is the last candidate of a chunk that failed);
+but a run of r droppable candidates costs
+O(log r) checks instead of r.  Simulated mean re-checks (monotone oracle, k load-bearing among n placed at
+random, 300 trials; plain leave-one-out = n): n=60,k=5: 33; n=130,k=10: 66; n=80,k=2: 22; n=60,k=20: 61;
+n=100,k=45: 111; n=50,k=50: 50.  QuickXplain, tried first, is as good on sparse sets but costs up to
+1.9·n on dense ones (n=100,k=45: 151; measured `CFT.Duality.FreePresentation`: 27 re-checks for |s0| = 16
+where leave-one-out needs 16), and real load-bearing sets are often dense (k/n ≈ 0.3-0.5). -/
 def gallop (e : Expr) (n : IO.Ref Nat) (cur : NameSet) (cands : List Name) : MetaM NameSet := do
   let arr := cands.toArray
   let mut s := cur
   let mut i := 0
   let mut c := 1
+  -- `bad`: a failed chunk `[i, bad)` holds a load-bearing candidate; once successful drops have shrunk it
+  -- to one candidate, that one is kept without a check (monotonicity: dropping more cannot help)
+  let mut bad := 0
   while i < arr.size do
-    let chunk := arr.extract i (i + c)
+    if bad == i + 1 then
+      i := i + 1; c := 1; bad := 0
+      continue
+    -- a chunk covering all of `[i, bad)` is bound to fail: stop one short of `bad`
+    let cc := if bad == 0 then c else min c (bad - i - 1)
+    let chunk := arr.extract i (i + cc)
     let s' := chunk.foldl (fun t x => t.erase x) s
     if ← passes e n s' then
       s := s'
       i := i + chunk.size
-      c := 2 * c
-    else if c == 1 then
-      i := i + 1
+      c := 2 * cc
+      if bad ≤ i then bad := 0
+    else if cc == 1 then
+      i := i + 1; c := 1; bad := 0
     else
-      c := c / 2
+      if bad == 0 || i + chunk.size < bad then bad := i + chunk.size
+      c := cc / 2
   return s
 
 /-- Minimisation of the recorded set `s0` -- shaped by what the gate needs (task port-tool-seamcheck-speed).

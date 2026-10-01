@@ -183,6 +183,11 @@ homology `H₀` of `subrep_U` through `modifiedHomologyZeroToHomologyZero`, equa
 
 Consumed only by the `n = -2` assembly `class-formations-2-1-3-1-2-2-1-2-1-3-1-2`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (restricted H₀ bridge, deg -1/0)
+-- Long proof (≈80 lines; 110 before `restrictedCoeffNormKer_eq_compatibleNormKerMap_comp`
+-- was extracted). Necessary? The rest is the `mapQ` fusion (`hmapQeq`) and the
+-- Foundations transport square; each restates a long `ModuleCat.ofHom (mapQ …)` term
+-- because `rw` needs the transport in `(resFunctor _).map _` form. Extraction done
+-- (the norm-kernel identity); strategy direct, not circular.
 theorem restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero :
     restrictedDeflationTateNegOne h SV SU hV hU hcompat
         ≫ (modifiedHomologyZeroIsoTateNegOne
@@ -451,6 +456,9 @@ is the identity on `Θⁱ(G/U, S_U)` for `i ≤ -2`.  Mirrors
 `tateProfiniteTransition_self_neg` (coinflation + homology-duality bridge on the
 trivial layer `quotOfQuot U U = ⊥`), threaded through the subrepresentations. -/
 -- blueprint.tex cf:flexibility (restricted deflation, degrees ≤ -2, identity/map_id law)
+-- Long proof (≈45 lines). Necessary: the transport/homology bridge `hbridge` has to be
+-- stated with its objects before `restrictedDeflationHomologyLE_self_transport` closes
+-- it; no further general lemma. Strategy: direct, not circular.
 theorem restrictedDeflationTateNeg_self {U : OpenNormalSubgroup G}
     [Finite ↥(quotOfQuot U.toSubgroup U.toSubgroup)]
     (SU : Submodule k (Rep.quotientToInvariants A U.toSubgroup))
@@ -774,6 +782,13 @@ This is proved by the same `i = -1` / `i ≤ -2` case split used to *define*
 `tateProfiniteTransition`, reducing to the two clause lemmas
 `inclusion_naturality_negOne` / `inclusion_naturality_neg`. -/
 -- blueprint.tex cf:flexibility (naturality of the A(U) ⊆ A^U comparison, degree -1)
+-- Long proof (≈90 lines). Necessary? Mostly: five `modifiedHomologyZeroIsoTateNegOne`
+-- conjugations (one per constituent map) are written out before the telescoping, and
+-- the final elementwise check is a genuine computation (`normEndo_quotOfQuot_coe`).
+-- Extraction: the conjugation bookkeeping already goes through the generic
+-- `expand_conj` / `cancel_conj`; what is left in common with
+-- `restrictedDeflationTransition_naturality{,_hom}_negOne` is only the shape (they
+-- conjugate different maps). Strategy: direct, not circular.
 theorem inclusion_naturality_negOne (F : FlexibleFamily A) {V U : OpenNormalSubgroup G}
     (h : V ≤ U) :
     (tateCohomologyFunctor (-1)).map (F.inclusion V)
@@ -943,6 +958,9 @@ coefficient naturality of `TateCohomology.isoGroupHomology` (over the same group
 then cancel the outer iso conjugation via `cancel_conj` and close with the
 homology-level layer naturality `inclusion_deflationHomology_naturality_neg`. -/
 -- blueprint.tex cf:flexibility (layer deflation naturality vs A(V) ⊆ A^V, i ≤ -2)
+-- Long proof (≈45 lines). Necessary: two coefficient-naturality squares of
+-- `tateNegIsoHomology` (`natI`, `natS`, each needing the `TateCohomology.isoGroupHomology`
+-- orientation), then the homology-level layer square. Strategy: direct, not circular.
 theorem inclusion_deflationLayer_naturality_neg (F : FlexibleFamily A)
     {V U : OpenNormalSubgroup G} (h : V ≤ U)
     [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
@@ -1068,6 +1086,11 @@ Proof deferred to `class-formations-5-1-1-2` (naturality of the negative-degree
 homology presentation `tateNegIsoHomology` w.r.t. the subrepresentation
 inclusion). -/
 -- blueprint.tex cf:flexibility (naturality of the A(U) ⊆ A^U comparison, degree ≤ -2)
+-- Long proof (≈75 lines). Necessary: degree bookkeeping (`n = (-i-1).toNat`) plus
+-- pasting the layer square (`inclusion_deflationLayer_naturality_neg`) and the transport
+-- square (`inclusion_transport_naturality_neg`), both already extracted; the `calc`
+-- restates objects because `rw` cannot cross the `residualRep ≡ subrepresentation`
+-- spelling. Strategy: direct, not circular.
 theorem inclusion_naturality_neg (F : FlexibleFamily A) {V U : OpenNormalSubgroup G}
     (h : V ≤ U) (i : ℤ) (hi2 : i ≤ -2) :
     (tateCohomologyFunctor i).map (F.inclusion V)
@@ -1603,6 +1626,11 @@ so the argument goes through verbatim. -/
 --    per-position ambient reps Aa, Ab)
 /-- **Bridge lemma (per-position ambient reps): naturality of the restricted
 deflation coefficient family.** -/
+-- Long proof (≈77 lines). Necessary: an elementwise chase through coinvariants,
+-- `restrictedCoeffNormLE`, the coefficient iso and the transported `fUD`
+-- (`hUDlin`/`hUDx`/`hφa`); each step crosses a different coercion layer. Extraction: it
+-- is already the one shared helper of `coeff_naturality_f/g` (both positions, and the
+-- single-ambient family via `toPrime`). Strategy: direct, not circular.
 private lemma restrictedDeflCoeffFamily_naturality'
     {Aa Ab : Rep k G}
     (SVa : Submodule k (Rep.quotientToInvariants Aa V.toSubgroup))
@@ -1837,6 +1865,11 @@ shared target, then reduce both legs to the shared homology form with the
 category-generic `negTwo_lhs_reduce` / `negTwo_rhs_reduce`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 --   (restricted homology core, boundary degree -2; per-position)
+-- Long proof (≈80 lines; 179 before the reassociation was extracted into
+-- `negTwo_lhs_reduce` / `negTwo_rhs_reduce`). Necessary: what remains states the
+-- bridges (`hHB`, `hF`, `SB`, `UB`, `DH`, `HT`, `KT`, `EL2`) with their full objects, which
+-- pins the `subrepUD ≡ Xⱼ` spellings; the glue is the two generic lemmas. Strategy:
+-- not circular (the single-ambient core is the corollary, not an input).
 theorem restrictedTateδ_deflationCore_negTwo
     (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
     TateCohomology.δ D.shortExactV (-2)
@@ -1963,6 +1996,11 @@ generalizing the supporting `CompatibleRestrictedSES` namespace (the `subrepUD`
 intermediate SES, the coefficient-family naturality bridge, the homology core
 `δ_comp_restrictedDeflationHomologyLE`, and the transport δ-naturality) to the
 per-position setting.  Deferred to the proof child. -/
+-- Long proof (≈70 lines; 95 before `reassoc_three_squares`). Necessary: the `n ≤ -3`
+-- clause needs its degree bookkeeping (`N`, `NeZero` instances) and the two
+-- `tateNegIsoHomology` bridges stated with their objects; the pasting is generic.
+-- Strategy: not circular (`restrictedTateδ_comp_deflationTransition` and
+-- `restrictedTateδ_deflationCore_neg` are its corollaries).
 theorem restrictedTateδ_comp_deflationTransition' (D : CompatibleRestrictedSES' (A₁ := A₁)
       (A₂ := A₂) (A₃ := A₃) h) (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1) :
     RestrictedTateδDeflationSquare' h D n hn hn1 := by
@@ -2948,6 +2986,9 @@ theorem restrictedDeflationTateNegLayer_naturality_neg
 (the `Submodule.mapQ` behind `restrictedDeflationTateNegOne`), mirroring
 `FlexibleFamily.inclusion_naturality_negOne`. -/
 -- blueprint.tex cf:flexibility (naturality of restrictedDeflationTransition under φ, degree -1)
+-- Long proof (≈60 lines). Necessary: four presentation conjugations, telescoping by the
+-- generic `FlexibleFamily.cancel_conj`, then an elementwise check against `hφ`. Same
+-- shape as `inclusion_naturality_negOne` (see the note there). Strategy: direct.
 theorem restrictedDeflationTransition_naturality_negOne (hi : (-1 : ℤ) ≤ -1) :
     (tateCohomologyFunctor (-1)).map φV.hom
         ≫ restrictedDeflationTransition h SV' SU' hV' hU' hcompat' (-1) hi
@@ -3151,6 +3192,9 @@ include hφ
 degree-`(-1)` argument never uses the inverse of `φ`). -/
 -- blueprint.tex cf:flexibility (naturality of restrictedDeflationTransition under a φ-morphism,
 -- degree -1)
+-- Long proof (≈55 lines): the morphism version of
+-- `restrictedDeflationTransition_naturality_negOne`, same structure and the same answer
+-- to the three questions (conjugation bookkeeping + elementwise check; not circular).
 theorem restrictedDeflationTransition_naturality_hom_negOne (hi : (-1 : ℤ) ≤ -1) :
     (tateCohomologyFunctor (-1)).map φV
         ≫ restrictedDeflationTransition h SV' SU' hV' hU' hcompat' (-1) hi

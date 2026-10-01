@@ -25,11 +25,12 @@ Only Prop-typed constants are checked (theorems / lemmas; `def` bodies are data)
 names (`_proof_1`, `match_1`, equation lemmas, constructor `injEq`, …) are skipped, judged structurally on
 the user name (`INTERNAL_NAME_LEAN`): `private` theorems and names that merely contain `_eq_` ARE checked.
 
-Speed (task port-tool-seamcheck-speed, 2026-10-01). The minimisation is shaped by what the gate needs
-(`SeamCheck.minimise`): the `ours` part is decided by one check with every upstream constant allowed and,
-only if that fails, leave-one-out over the `ours` names (typically 1-6); the upstream part is minimised by
-galloping leave-one-out (`SeamCheck.gallop`) or, with `--upstream superset`, left as recorded (row marker
-`superset`; never cached). FAIL rows carry the minimisation cost (columns 12-14: ms of the `.default` run +
+Speed (task port-tool-seamcheck-speed, 2026-10-01). The recorded set is minimised by galloping
+leave-one-out (`SeamCheck.gallop`: drops runs of non-load-bearing constants in O(log r) checks, same order
+and same result as plain leave-one-out whenever chunk drops imply single drops); with `--upstream superset`
+a row whose recorded set holds no `ours` constant is not minimised at all (row marker `superset`, captured
+for the gate, which reads only `needs_ours`; such runs are never cached). An `ours`-first split was tried
+and rejected: it changed `needs_ours` on two theorems (see `SeamCheck.minimise`). FAIL rows carry the minimisation cost (columns 12-14: ms of the `.default` run +
 minimisation, number of strict re-checks, |s0|), summed per module in the summary line. A module with more
 than `--slice-threshold` (60) `theorem`/`lemma` declarations is checked by k = ceil(n / `--slice-size`)
 Lean processes (capped at --jobs) that claim declarations dynamically (`SeamCheck.claim`); every
@@ -195,30 +196,29 @@ def passes (e : Expr) (n : IO.Ref Nat) (allow : NameSet) (units : Nat := 200000)
   n.modify (· + 1)
   return (← run e .implicit none allow (units := units)).isNone
 
-def union (s : NameSet) (l : List Name) : NameSet := l.foldl (fun s c => s.insert c) s
-
 /-- Galloping leave-one-out over `cands` (in order), starting from `cur` (which passes): try to drop the
-next `c` candidates at once; on success drop them and double `c`, on failure halve `c`, and at `c = 1` a
-failure keeps that candidate (it is load-bearing given the current set) and resets `c`.  Every accepted
-drop passed a check, so the result passes; it is 1-minimal as plain leave-one-out's is (each kept candidate
-failed a check against a superset of the result, or -- `bad` -- is the last candidate of a chunk that failed);
-but a run of r droppable candidates costs
-O(log r) checks instead of r.  Simulated mean re-checks (monotone oracle, k load-bearing among n placed at
-random, 300 trials; plain leave-one-out = n): n=60,k=5: 33; n=130,k=10: 66; n=80,k=2: 22; n=60,k=20: 61;
-n=100,k=45: 111; n=50,k=50: 50.  QuickXplain, tried first, is as good on sparse sets but costs up to
-1.9·n on dense ones (n=100,k=45: 151; measured `CFT.Duality.FreePresentation`: 27 re-checks for |s0| = 16
-where leave-one-out needs 16), and real load-bearing sets are often dense (k/n ≈ 0.3-0.5). -/
+next `c` candidates at once; on success drop them (and double `c` after two successes in a row), on failure
+halve `c`; at `c = 1` a failure keeps that candidate (it is load-bearing given the current set) and resets
+`c`.  When a failed chunk `[i, bad)` has been shrunk by successful drops to its last candidate, that one is
+kept without a check: the check plain leave-one-out would make there (current set minus that candidate) IS
+the failed chunk's check.  So, whenever a successful chunk drop implies the single drops (monotonicity),
+the result is exactly plain leave-one-out's over the same order -- each kept candidate failed against a
+superset of the result, and every accepted drop passed a check, so the result passes -- while a run of r
+droppable candidates costs O(log r) checks instead of r.  Simulated mean re-checks (monotone oracle, k
+load-bearing among n at random positions, 300 trials; plain leave-one-out = n): n=80,k=2: 28; n=60,k=5: 37;
+n=130,k=10: 74; n=60,k=20: 59; n=100,k=45: 104; n=50,k=50: 50.  (QuickXplain, tried first, is better on
+sparse sets but costs up to 1.9·n on dense ones -- n=100,k=45: 151; measured on
+`CFT.Duality.FreePresentation`: 27 re-checks for |s0| = 16.) -/
 def gallop (e : Expr) (n : IO.Ref Nat) (cur : NameSet) (cands : List Name) : MetaM NameSet := do
   let arr := cands.toArray
   let mut s := cur
   let mut i := 0
   let mut c := 1
-  -- `bad`: a failed chunk `[i, bad)` holds a load-bearing candidate; once successful drops have shrunk it
-  -- to one candidate, that one is kept without a check (monotonicity: dropping more cannot help)
+  let mut streak := 0
   let mut bad := 0
   while i < arr.size do
     if bad == i + 1 then
-      i := i + 1; c := 1; bad := 0
+      i := i + 1; c := 1; bad := 0; streak := 0
       continue
     -- a chunk covering all of `[i, bad)` is bound to fail: stop one short of `bad`
     let cc := if bad == 0 then c else min c (bad - i - 1)
@@ -227,53 +227,43 @@ def gallop (e : Expr) (n : IO.Ref Nat) (cur : NameSet) (cands : List Name) : Met
     if ← passes e n s' then
       s := s'
       i := i + chunk.size
-      c := 2 * cc
+      streak := streak + 1
+      if streak ≥ 2 then
+        c := 2 * cc; streak := 0
+      else
+        c := cc
       if bad ≤ i then bad := 0
     else if cc == 1 then
-      i := i + 1; c := 1; bad := 0
+      i := i + 1; c := 1; bad := 0; streak := 0
     else
       if bad == 0 || i + chunk.size < bad then bad := i + chunk.size
-      c := cc / 2
+      c := cc / 2; streak := 0
   return s
 
-/-- Minimisation of the recorded set `s0` -- shaped by what the gate needs (task port-tool-seamcheck-speed).
+/-- Minimisation of the recorded set `s0` (task port-tool-seamcheck-speed).
 
 * The superset check first (budget 400000, as before): if `s0` is not enough the row is `NOT-CAPTURED`
   (`none`), and that check's error is returned for the row's `head` (it used to be re-run for that).
-* `ours` (declaring module under `CFT`, the only part the gate budgets): one check with every UPSTREAM
-  constant of `s0` allowed; if it passes, no `ours` constant is load-bearing.  Otherwise leave-one-out
-  over the `ours` part only (typically 1-6 names), with all upstream constants allowed.
-* upstream (named by annotations, not budgeted): galloping leave-one-out (`gallop`) over the upstream part
-  with the minimised `ours` set kept, instead of plain leave-one-out over all of `s0` (one re-check per
-  recorded constant, 50-130 on a long naturality proof: what made `Deflation` a 40-minute module).
-* With `--upstream superset` (`upstream := false`) the upstream part is not minimised at all: the row's
-  `needs` is the exact `ours` set plus every recorded upstream constant, marked `superset` (the gate reads
-  only `needs_ours`, which is exact either way).
-* Every returned set passed a check (as before): `gallop` only accepts a drop that passed. -/
-def minimise (env : Environment) (e : Expr) (s0 : NameSet) (n : IO.Ref Nat)
-    (upstream : Bool := true) : MetaM (Option (List Name) × Option String) := do
+* `upstream := false` (`--upstream superset`) and no `ours` constant in `s0` (declaring module under
+  `CFT`): nothing the gate budgets can be load-bearing, so `s0` is returned as is, flagged `superset`.
+* Otherwise galloping leave-one-out (`gallop`) over `s0` in the order plain leave-one-out used.  The
+  order matters: an `ours`-first split (decide `ours` with every upstream constant allowed, leave-one-out
+  over the `ours` part only, then minimise upstream), measured on the equivalence sample, reported an
+  extra `ours` constant on two `CFT.ProfiniteCohomology.Deflation` theorems
+  (`deflation_thirdIso_naturality_zero`, `..._profinite_zero`: `deflationTateZero`): checks with large
+  allow-sets hit the 200000-heartbeat budget where smaller ones pass, so the oracle is not monotone, and a
+  different trajectory gives a different `needs_ours` -- a gate verdict change.  Same order as before,
+  same trajectory whenever chunk drops imply single drops.
+* Every returned minimised set passed a check (as before): `gallop` only accepts a drop that passed. -/
+def minimise (env : Environment) (e : Expr) (s0 : NameSet) (n : IO.Ref Nat) (upstream : Bool := true) :
+    MetaM (Option (List Name) × Option String × Bool) := do
   n.modify (· + 1)
   let sup ← run e .implicit none s0
-  unless sup.isNone do return (none, sup)
+  unless sup.isNone do return (none, sup, false)
   let all := s0.toList
-  let ours := all.filter fun c => oursModule (declModule env c)
-  let ups := all.filter fun c => !oursModule (declModule env c)
-  let mut keep : NameSet := {}
-  unless ours.isEmpty do
-    unless ← passes e n (union {} ups) do
-      let mut s := union {} ours
-      for c in ours do
-        let s' := s.erase c
-        -- `s'` empty: that is the upstream-only check that just failed
-        if s'.isEmpty then continue
-        if ← passes e n (union s' ups) then s := s'
-      keep := s
-  -- `--upstream superset`: the `ours` part is exact, the upstream part is returned unminimised (it passed)
-  unless upstream do return (some (union keep ups).toList, none)
-  -- upstream: galloping leave-one-out with the minimised `ours` set kept; `keep ∪ ups` passed (or, when no
-  -- `ours` constant could be dropped, it is `s0` itself, which passed at the larger budget)
-  let s ← gallop e n (union keep ups) ups
-  return (some s.toList, none)
+  if !upstream && all.all (fun c => !oursModule (declModule env c)) then return (some all, none, true)
+  let s ← gallop e n s0 all
+  return (some s.toList, none, false)
 
 /-- Where the result rows go.  NOT `logInfo`, and not `IO.getStdout`: inside a `run_cmd` both the
 message log and the standard streams are isolated by the command elaborator and released only when
@@ -351,7 +341,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let dflt ← SeamCheck.run v .default (some ref)
         let s0 ← ref.get
         let nchk ← IO.mkRef 0
-        let (min?, supErr) ← SeamCheck.minimise env v s0 nchk @@UPSTREAM@@
+        let (min?, supErr, superset) ← SeamCheck.minimise env v s0 nchk @@UPSTREAM@@
         let t2 ← IO.monoMsNow
         let nChecks ← nchk.get
         let needsL := match min? with | some l => l | none => s0.toList
@@ -363,7 +353,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let oursL := (needsL.zip mods).filterMap fun (c, m) => if SeamCheck.oursModule m then some c else none
         let ours := ", ".intercalate (oursL.map toString)
         let modsS := ", ".intercalate (mods.map toString)
-        let cap := if min?.isNone then "NOT-CAPTURED" else if @@UPSTREAM@@ then "min" else "superset"
+        let cap := if min?.isNone then "NOT-CAPTURED" else if superset then "superset" else "min"
         -- NOT-CAPTURED: the superset check's own error (`minimise` returns it; it used to be re-run here)
         let head := if min?.isNone then toString ((clean (supErr.getD msg)).take 300)
           else toString ((clean msg).take 200)
@@ -380,7 +370,8 @@ run_cmd Lean.Elab.Command.liftTermElabM do
 def render_template(module: str, assume: str, slice_: int = 0, nslices: int = 1, upstream: str = "min") -> str:
     """The driver script for one module (`assume`: comma-separated raw Name literals), checking slice
     `slice_` of `nslices` of its Prop-typed declarations (the default checks them all); `upstream` is
-    `min` (QuickXplain over the upstream part of the load-bearing set) or `superset` (left unminimised)."""
+    `min` (every FAIL row's load-bearing set minimised) or `superset` (a row whose recorded set has no
+    `ours` constant is left unminimised)."""
     return (LEAN_TEMPLATE.replace("@@INTERNAL_NAME@@", INTERNAL_NAME_LEAN)
             .replace("@@MODULE@@", module).replace("@@ASSUME@@", assume)
             .replace("@@SLICE@@", str(slice_)).replace("@@NSLICES@@", str(nslices))
@@ -528,7 +519,7 @@ SLICE_THRESHOLD = 60
 SLICE_SIZE = 30
 LEAN_SLOTS = threading.BoundedSemaphore(8)
 MAX_SLICES = 8
-UPSTREAM = "min"   # --upstream: `min` (QuickXplain) or `superset` (upstream part of `needs` left unminimised)
+UPSTREAM = "min"   # --upstream: `min` (minimise every FAIL row) or `superset` (skip rows with no `ours` constant recorded)
 
 
 def estimate_props(repo: Path, module: str) -> int:
@@ -594,8 +585,8 @@ def parse_row(line: str) -> dict:
         needs = [c.strip() for c in f[5].strip("[]").split(",") if c.strip()] if len(f) > 5 else []
         row["needs"] = needs
         row["default"] = f[6] if len(f) > 6 else ""
-        # `superset` (--upstream superset): the `ours` part is minimised exactly, the upstream part is the
-        # recorded superset -- captured for the gate, which reads only `needs_ours`
+        # `superset` (--upstream superset): no `ours` constant was even recorded, so `needs_ours` is exactly
+        # empty and `needs` is the unminimised recorded set -- captured for the gate, which reads only `needs_ours`
         row["captured"] = (f[7] in ("min", "superset")) if len(f) > 7 else False
         row["upstream_superset"] = len(f) > 7 and f[7] == "superset"
         row["err"] = f[8] if len(f) > 8 else ""
@@ -865,8 +856,8 @@ def main() -> None:
                     help="split a module with more Prop declarations than this across Lean processes")
     ap.add_argument("--slice-size", type=int, default=SLICE_SIZE, help="target Prop declarations per slice")
     ap.add_argument("--upstream", choices=("min", "superset"), default="min",
-                    help="minimise the upstream part of a FAIL row's load-bearing set (min, default) or report the "
-                         "recorded superset (superset: faster; the `ours` part, all the gate reads, is exact either way)")
+                    help="minimise every FAIL row's load-bearing set (min, default), or leave a row whose recorded set "
+                         "has no `ours` constant unminimised (superset: faster; `needs_ours`, all the gate reads, is the same)")
     ap.add_argument("modules", nargs="+")
     a = ap.parse_args()
     LEAN_SLOTS = threading.BoundedSemaphore(max(1, a.jobs))

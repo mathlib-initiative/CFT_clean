@@ -15,7 +15,7 @@ a timeout, and must not read as "0 hidden seams".  Cases:
   * an old-format sentinel (no slice field) completes a single-slice run only;
   * FAIL rows carry the additive minimisation columns (min_ms, min_checks), and rows without them
     (an old script) still parse;
-  * a `superset` row (--upstream superset) is captured and keeps its exact `ours` part;
+  * a `superset` row (--upstream superset: no `ours` constant recorded, not minimised) is captured;
   * the slice count follows the threshold.
 """
 from __future__ import annotations
@@ -94,11 +94,11 @@ r = sc.parse_row(NOTCAP)
 expect(not r["captured"] and r["default"] == "DEFAULT-FAIL", f"NOT-CAPTURED row: {r}")
 
 # `superset` rows (--upstream superset): captured for the gate (it reads only the exact `needs_ours`)
-SUPERSET = ("SEAMCHECK\tCFT.X.e\tthm\tFAIL\t3\t[CFT.X.w, Foo.bar, Foo.baz]\tdefault-ok\tsuperset\tARG ...\t[CFT.X.w]"
-            "\t[CFT.X, Mathlib.Foo, Mathlib.Foo]\t50\t4\t9")
+SUPERSET = ("SEAMCHECK\tCFT.X.e\tthm\tFAIL\t3\t[Foo.bar, Foo.baz]\tdefault-ok\tsuperset\tARG ...\t[]"
+            "\t[Mathlib.Foo, Mathlib.Foo]\t50\t1\t2")
 r = sc.parse_row(SUPERSET)
-expect(r["captured"] and r["upstream_superset"] and r["needs_ours"] == ["CFT.X.w"] and r["s0_size"] == 9,
-       f"superset row: captured, ours exact: {r}")
+expect(r["captured"] and r["upstream_superset"] and r["needs_ours"] == [] and r["s0_size"] == 2,
+       f"superset row: captured, no ours: {r}")
 expect(not sc.parse_row(FAIL_NEW)["upstream_superset"], "a min row is not a superset row")
 expect("SeamCheck.minimise env v s0 nchk false" in sc.render_template("CFT.X", "", upstream="superset"),
        "superset template must skip the upstream minimisation")

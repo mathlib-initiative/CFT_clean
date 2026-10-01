@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l24-1
 title: "Port 2 ClassFormations module(s), import level 24, slab 11: FlexibilityResidualTransitionFunctoriality, NormSystemMittagLeffler"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-2, port-classformations-l10-1, port-classformations-l12-2, port-classformations-l12-3, port-classformations-l14-3, port-classformations-l22-1, port-classformations-l23-1, port-finitereciprocity-l23-1, port-profinitecohomology-l01-1, port-profinitecohomology-l02-1, port-profinitecohomology-l04-1, port-tatenakayama-l23-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,15 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/InvMap.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 44. Moved to `port-classformations-l44-3`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTateCupIso.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 44. Moved to `port-classformations-l44-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 24).
+  2026-10-01 (worker, session 1): both modules ported, green, GATE PASS.
+  - FlexibilityResidualTransitionFunctoriality: `CFT.ProfiniteCohomology.homology` -> `groupHomology` (map row exists). No seams.
+  - NormSystemMittagLeffler: `fixedRep A U` -> `Rep.quotientToInvariants A U` (map rows exist). Tagged `normKerTowerObj`
+    `@[implicit_reducible]` (via `attribute` after the def; `TopCat.of` wrapper) and added rfl-API lemma `normKerTowerFunctor_obj`;
+    verdicts in dashboard/definitions/CFT.ClassFormations.normKerTower{Obj,Functor}.json. Dropped port-source's
+    `set_option backward.isDefEq.respectTransparency.types false in` on `normKerTowerSectionsEquiv` by replacing the two
+    `rw [normKerTransition_coe] at hc` steps with term chains `(normKerTransition_coe _ _).symm.trans (congrArg Subtype.val (s.property _))`.
+    No declared seams, no erw, no proof > 40 lines.
+  Lessons:
+  - Next time a `rw [foo_coe]` fails on a `Functor.sections` element whose type is `(F ⋙ forget _).obj U` rather than the carrier, use the rfl lemma as a term (`(foo_coe _ _).trans …`) instead of reaching for `respectTransparency.types false`: unification at the term's expected type absorbs the object/carrier mismatch the rewrite motive cannot.
+  - Next time, test each candidate `@[implicit_reducible]` tag by removing it and re-running seamcheck (≈12 s per module here): of two wrapper tags tried, only `normKerTowerObj` was load-bearing; the functor-composite tag was dropped.
+

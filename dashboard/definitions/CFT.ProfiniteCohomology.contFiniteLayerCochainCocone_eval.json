@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contFiniteLayerCochainCocone_eval",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContCochainLayerColim.lean (PORT_STANDARD §5: transparent wrapper), then rebuilt its dependents",
+   "outcome": "worked: the consumer seams in UContCochainLayerColim disappeared; full build green",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.UContCochainLayerColim before the tags (.lake/seams.json): 4 `ours` FAILs (uSideContCochainDomainCocone_coeffDescent, _leg_injective, _codomainLegSurjective, _leg_jointlySurjective; 2 of them declared with port-source's `set_option backward.isDefEq.respectTransparency false in`, then 3 markers in port-source); after tagging the seven continuous-cochain layer wrappers (.lake/seams2.json): hidden_needs_ours 0 and no declared seam in UContCochainLayerColim, ContCochainLayerColim, LayerTransportColimHomology; all three port-source markers removed (`_leg_jointlySurjective` additionally respelled with `Functor.map_comp`/`ConcreteCategory.comp_apply`). `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: a cocone relabel: `(Cocone.precompose (isoWhiskerRight (contFiniteLayerCochainSystemIso B) (eval n)).hom).obj ((eval n).mapCocone (finiteLayerCochainCocone B))`. Tagged at the definition so consumers need no unfolding; precedent dashboard/definitions/CFT.ProfiniteCohomology.finiteLayerCochainSystem.json and finiteLayerCochainCocone.json.",
+ "task": "port-profinitecohomology-l14-1",
+ "date": "2026-10-02"
+}

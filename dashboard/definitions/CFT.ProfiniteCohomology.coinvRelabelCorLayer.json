@@ -1,19 +1,14 @@
 {
  "definition": "CFT.ProfiniteCohomology.coinvRelabelCorLayer",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
   {
-   "fix": "what-if: seamcheck --assume with all seven CFT definitions named by the (uncaptured) row of `restrictNormCoeffComposite_apply` treated as implicit_reducible (quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso, Rep.indComp, Rep.indFunctorCompIso, indTraceCoinv, coinvRelabelCorLayer, restrictNormCoeffComposite) — equivalent to tagging all of them",
-   "outcome": "no change: the theorem fails at .implicit with and without the allow-list, so this definition is not a binding constraint; the residue is Mathlib-side (Representation.Coinvariants / groupHomology.H0Iso / Rep.ind carriers)",
-   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none --assume <the 7 names> --out .lake/seams_bc_whatif.json CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar: fail 9, identical to the plain run"
-  },
-  {
-   "fix": "use the definition's API lemma instead of unfolding",
-   "outcome": "the API exists: `coinvRelabelCorLayer_mk` (generator formula, same module); the consumer `restrictNormCoeffComposite_apply` already chains through it",
-   "evidence": "CFT/ProfiniteCohomology/HomologyMackeyCoinvariantsBaseChar.lean, restrictNormCoeffComposite_apply (factors 5/6)"
+   "fix": "@[implicit_reducible] on the definition: `(H0Iso _).inv ≫ (groupHomologyIsoOfCompatiblePair (corLayerEquiv K U) _ 0).inv ≫ (H0Iso _).hom`, a composite of three known isos",
+   "outcome": "tag compiles and all dependents rebuild green; the definition drops out of the recorded load-bearing set of `restrictNormCoeffComposite_apply`, but the theorem still needs its marker (the remaining needs are listed in its annotation)",
+   "evidence": "tags applied + marker on restrictNormCoeffComposite_apply deleted: `lake build CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar` fails at HomologyMackeyCoinvariantsBaseChar.lean:347:7 (the `erw [hom_toModuleCatHom_apply, …]` step, line 351 of the committed file) `Tactic rewrite failed: Did not find an occurrence of the pattern (ModuleCat.Hom.hom (Hom.toModuleCatHom ?f)) ?v` (the `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` split stops after factor 1 at the Mathlib `Rep.quotientToCoinvariantsFunctor` obj junction); marker restored. seamcheck --cache none --out .lake/seams_bc2.json with the tags: the row's needs_ours is [quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso, Rep.indComp, Rep.indFunctorCompIso] — this definition no longer appears (before: .lake/seams_bc.json / .lake/port-seams.json listed it); full lake build green"
   }
  ],
- "reason": "Composite of isos/coinvariants maps whose generator formula is the intended API; tagging is shown not to help (what-if).",
+ "reason": "Transparent composite of three known isos (the compatible-pair relabel conjugated by H0Iso); tagged in its defining module. Its consumer `restrictNormCoeffComposite_apply` keeps a declared seam, but no longer on this definition (see evidence); generator API `coinvRelabelCorLayer_mk`.",
  "task": "port-profinitecohomology-l12-1",
- "date": "2026-10-02"
+ "date": "2026-10-03"
 }

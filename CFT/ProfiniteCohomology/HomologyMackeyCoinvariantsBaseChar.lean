@@ -69,6 +69,7 @@ representatives by the H1 base-degree handle
 `groupHomologyIsoOfCompatiblePair_inv_H0π`
 (`Foundations/HomologyGroupIso.lean`). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (corLayerEquiv relabel on coinvariants)
+@[implicit_reducible]
 noncomputable def coinvRelabelCorLayer :
     (coinvariantsFunctor k (corLayerSubgroup K U)).obj (corLayerCoinvCoeff A U K) ⟶
       (coinvariantsFunctor k (↥K ⧸ U.subgroupOf K)).obj
@@ -86,6 +87,7 @@ cross-quotient base change, the Shapiro coset-sum trace `indTraceCoinv`, the
 `corLayerEquiv` relabel `coinvRelabelCorLayer`, and the coefficient norm
 `coeffNorm C U'`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (composite coinvariants coefficient map)
+@[implicit_reducible]
 noncomputable def restrictNormCoeffComposite :
     ModuleCat.of k A.V ⟶ (coinvariantsFunctor k (↥K ⧸ U.subgroupOf K)).obj
       (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)) :=
@@ -298,6 +300,9 @@ private lemma quotientToCoinvariantsFunctor_map_mk_gen {H : Type u} [Group H]
 
 -- BUMP: A.1 — `restrictNormCoeffComposite` is *defined* through the
 -- `(quotientToCoinvariantsFunctor k U).obj A` ≡ `Coinvariants (A.ρ.comp U.subtype)` seam.
+-- With `restrictNormCoeffComposite`, `coinvRelabelCorLayer`, `indTraceCoinv` all
+-- `@[implicit_reducible]` the marker is still needed: without it `simp only [ModuleCat.hom_comp,
+-- LinearMap.comp_apply]` stops at that junction and the `erw` below finds no pattern (2026-10).
 set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex profinite-cohom:functor-limit (b) (base-degree double-coset coefficient identity)
 /-- **Base-degree coinvariants double-coset identity** (crux; deferred to the
@@ -344,7 +349,10 @@ theorem restrictNormCoeffComposite_apply (x : A.V) :
   -- / `Rep.ind` carrier spellings, where `rw` fails (`sweep_erw.py run`, 2026-10): `erw` kept.
   rw [hom_toModuleCatHom_apply]
   erw [hom_toModuleCatHom_apply, hom_toModuleCatHom_apply]
-  -- Factor 1: coinflation `toCoinvariantsMkQ` = `Coinvariants.mk`.
+  -- Factor 1: coinflation `toCoinvariantsMkQ` = `Coinvariants.mk`.  Mathlib has no apply lemma
+  -- for the abbrev `Rep.toCoinvariantsMkQ` (a `Rep.ofHom` of a structure literal); `Rep.hom_ofHom`
+  -- + unfolding the abbrev + `IntertwiningMap.coe_mk` leaves the literal's `FunLike` coe, which
+  -- `coe_mk` does not match (tried, 2026-10), so the reducible `rfl` stays.
   rw [show (Hom.hom (A.toCoinvariantsMkQ U)) x
         = Representation.Coinvariants.mk (A.ρ.comp U.subtype) x from rfl]
   -- Factor 2: `quotientToCoinvariantsFunctor` functoriality + the `indUnitCoeff` coset sum.
@@ -386,7 +394,10 @@ theorem restrictNormCoeffComposite_apply (x : A.V) :
             ((normToInvariants (Rep.res K.subtype A) (U.subgroupOf K))
               ((A.ρ (Quotient.out q)) x)) :=
     (Representation.Coinvariants.map_mk
-        ((coeffNorm (Rep.res K.subtype A) (U.subgroupOf K)).hom) a₀).trans rfl
+        ((coeffNorm (Rep.res K.subtype A) (U.subgroupOf K)).hom) a₀).trans
+      (congrArg (Representation.Coinvariants.mk _) (Subtype.ext
+        ((coeffNorm_hom_apply_mk (Rep.res K.subtype A) (U.subgroupOf K) _).trans
+          (normToInvariants_coe (Rep.res K.subtype A) (U.subgroupOf K) _).symm)))
   -- Chain factors 5–7 in term mode (defeq across the coinvariants-carrier boundary).
   exact (congrArg (fun z =>
       (ModuleCat.Hom.hom ((coinvariantsFunctor k (↥K ⧸ U.subgroupOf K)).map

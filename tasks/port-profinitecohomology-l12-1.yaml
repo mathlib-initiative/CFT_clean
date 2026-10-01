@@ -70,7 +70,20 @@ notes: |
     transportTailPrefix (TransportTailNormalForm), coinvTransportPrefix, homologyMackeyCoinvariantsSide
     (HomologyMackeySides). API lemmas: uSideContCoeff_hom_toLinearMap / uSideContCoeff_hom_apply.
   - Dead flags removed: all 4 respectTransparency in LayerTransportColimHomology, 3 of 4 maxHeartbeats in PushMid.
-  - Kept: 3 respectTransparency(.types) markers in BaseChar (upstream, annotated), 2+2 `erw` there (sweep_erw: 1 of 5 demoted).
+  - Kept: 3 respectTransparency(.types) markers in BaseChar (2 upstream, 1 construction — see session 2), 2+2 `erw` there
+    (sweep_erw: 1 of 5 demoted).
+  Session 2 (2026-10-03, reviewer round 1): the `restrictNormCoeffComposite_apply` annotation was `upstream` on the strength
+  of a vacuous `--assume` what-if. Ran the real experiment: tagged @[implicit_reducible] `restrictNormCoeffComposite`,
+  `coinvRelabelCorLayer` (BaseChar) and `indTraceCoinv` (HomologyIndIsoBaseCoinvariants) — all `≫` composites of known
+  maps — and deleted the marker: still fails at the `erw [hom_toModuleCatHom_apply, …]` step (the
+  `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` split stops after factor 1 at the Mathlib
+  `Rep.quotientToCoinvariantsFunctor` obj junction our composite is glued across). Tags kept (they drop the three
+  from the recorded needs_ours, .lake/seams_bc2.json); annotation is now `cause: construction` with the recorded CFT
+  needs + `restrictNormCoeffComposite`; verdicts for the three are `tagged`; the four leftAdjointUniq isos cite their
+  existing api-lemma verdicts. Also replaced `h7 := (map_mk …).trans rfl` by `coeffNorm_hom_apply_mk` /
+  `normToInvariants_coe`; factor 1's `show … from rfl` stays (no Mathlib apply lemma for the abbrev
+  `Rep.toCoinvariantsMkQ`; `Rep.hom_ofHom` + `IntertwiningMap.coe_mk` does not match the literal's coe). Evidence line
+  numbers re-measured against the committed file.
   Lessons:
   - Next time, read the first error of a port before theorising: a single retired name (`fixedRep`) produced ~40
     "Unknown identifier"/type-mismatch errors downstream of the definition it broke; one sed fixed all of them.
@@ -80,5 +93,7 @@ notes: |
     `coinflationHomology` in Deflation (179 dependents) rebuilt green in ~3 min of `lake build`, far cheaper than feared.
   - Watch for: an rfl API lemma (`coinflationHomology_eq`) does not remove a seam that lives in the *type* of a
     composite inside another definition's body — only the tag did (seamcheck before/after in the verdict file).
-  - `seamcheck.py --assume a,b,c` is the cheap what-if for an uncaptured row: it shows whether any named CFT definition
-    is binding without touching the tree.
+  - Watch for: `seamcheck.py --assume` on a NOT-CAPTURED (DEFAULT-FAIL) row proves nothing — `minimise` already re-ran
+    with the whole recorded set allowed and still failed, so any subset leaves the count unchanged. For such a row,
+    tag the CFT wrappers, delete the marker, rebuild, and cite the build error; never label it `upstream` while the
+    recorded needs_ours lists our definitions.

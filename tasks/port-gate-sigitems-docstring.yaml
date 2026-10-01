@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-gate-sigitems-docstring
 title: 'Gate rule 5: `sig_items` must not read a docstring line that starts with `lemma`/`def`/`theorem` as a declaration'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'scripts/port_gate_check.py `sig_items` anchors its declaration regex at line start on the raw text, so a module
@@ -27,4 +27,49 @@ description: |
   the old and the new function differ only by comment-prose lines (print the diff in `notes:`; expected: a handful of
   prose lines disappear, no real declaration changes). `bash scripts/port-gate.sh` must pass. Set `status: complete`,
   end `notes:` with a `Lessons:` block.
-notes: 'Filed 2026-10-01 by the operator (TechDebt.md Part II §22 records the trap).'
+notes: |
+  Filed 2026-10-01 by the operator (TechDebt.md Part II §22 records the trap).
+
+  Session 1 (worker), 2026-10-01: done.
+  - Diagnosis: the phantom of the two sorry fills came from the pre-b88eb1f61 `sig_items` (raw line-anchored
+    regex). Both fill worktrees were cut before b88eb1f61 (block-comment masking) landed (`git merge-base
+    --is-ancestor b88eb1f61 9d38d6a02` is false); that masking already ignored docstring lines. But it had its
+    own hole, worse than the phantom: it did not skip string literals, so a `"/-"` in a `def` body opened a
+    "comment" that blanked the REST OF THE FILE -- every later declaration vanished from both sides of the
+    sigdiff, a silent pass (the new self-test shows it: HEAD's version finds `[real, strLit]` of four
+    declarations). `declares`/`declares_public` (retired-name, reshaped-drop and moved-helper exemptions) still
+    matched raw text, so a prose line `theorem foo …` could fake a declaration there.
+  - Fix (scripts/port_gate_check.py): `sig_items`, `declares`, `declares_public` read comment-free views from
+    `sorry_check.strip_comments` (imported; it stays the single source of truth). `strip_comments` gained a
+    keyword-only `keep_literals=False` (default = old behaviour, so the census is unchanged): signatures read
+    the view with literals kept (a statement's string/char literal still counts) and comments blanked;
+    keywords and the `:=`/`where`/`by` cut are found in the view with literals blanked too; line comments are
+    cut at the first `--` surviving in the latter. `_code_views` is `lru_cache`d (the moved-declaration scans
+    re-read the whole tree); `declares*` try the raw regex first and strip only on a hit.
+  - Regression test: scripts/test_port_gate_sigitems.py, run by scripts/port-gate.sh with the other checker
+    self-tests (docstring line `lemma. -/`, `/-! -/` line `theorem foo …`, `--` line `def …`, nested `/- -/`
+    holding `theorem …`, inline comment inside a statement, `"/-"` in a literal, attribute normalisation,
+    rewording invariance, `declares*`). It fails on both earlier versions (pre-b88eb1f61 and HEAD).
+  - Sig-set diff, old vs new, every CFT module (script .lake/sigcmp.py, `git show <rev>:<file>` per file):
+      HEAD (469 files), HEAD's masking version vs new:      7246 vs 7246 signatures, 0 files differ.
+      port-source (1253 files), HEAD's version vs new:     14493 vs 14493, 0 files differ.
+      HEAD, pre-b88eb1f61 raw version vs new:               7361 vs 7246; 81 files differ, 115 signatures
+        disappear, 0 appear -- all comment prose ("class over …", "lemma. The naive route …", "instance on a
+        fixed carrier. -/ private theorem transfer_finite …", "structure: `Rep.hV2` is …").
+    So no real declaration moved; the string-literal hole is not exercised by the tree today (no `"/-"`/`"--"`
+    in a CFT module), the test pins it. Hand-run `sigdiff port-source <15 Foundations files>`: output
+    byte-identical to HEAD's checker, 6 s vs 4 s.
+  - `bash scripts/port-gate.sh`: GATE PASS (no changed Lean files; all self-tests incl. the new one OK).
+  - For the finalize: the Part II §22 trap ("keep such lines verbatim until this task lands") can now be
+    retired -- prose lines starting with a keyword are free to reword.
+
+  Lessons:
+  - Next time a gate check misfires for a worker, first test the CURRENT checker on the worker's exact
+    before/after files (`git show <rev>:<file>` into the function): here the trap was already fixed by an
+    earlier commit and only the stale worktree hit it; the real defect was elsewhere in the same function.
+  - Next time you write a text scanner over Lean source, reuse `scripts/sorry_check.py` `strip_comments`
+    (it skips strings, chars, guillemets, raw strings) -- a hand-rolled comment masker that ignores
+    literals lets one `"/-"` blank the rest of the file, which makes the check pass silently.
+  - Next time you change a gate extractor, measure it against the whole tree at two revisions (HEAD and
+    `port-source`) with the old and the new function side by side and paste the counts; equal counts are the
+    proof that no statement check moved.

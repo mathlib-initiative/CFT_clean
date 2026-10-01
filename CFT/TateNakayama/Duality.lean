@@ -2871,8 +2871,8 @@ open CFT.Foundations (shiftDown shiftUp shiftDownIter shiftUpIter
 
 /-- **Dual-factor one-step shift iso** for `tn:duality-QZ` ("General i").
 One positive Tate shift of the dual factor `Aᵛ = Hom(A, ℚ/ℤ)` combined with the
-dual-clause identification `shiftUp(Aᵛ) ≅ (A₋₁)ᵛ` (`shiftUpIter_ihom_iso`,
-foundations-6-4-4) gives
+dual-clause identification `shiftUp(Aᵛ) ≅ (A₋₁)ᵛ` (`shiftUpBaseIhomIso`, the `p = 1` case of
+`shiftUpIter_ihom_iso`, foundations-6-4-4) gives
 `Ĥⁱ(G, Aᵛ) ≅ Ĥⁱ⁻¹(G, (A₋₁)ᵛ)`, i.e. the domain of `dualityAdjointQZ A i` is
 identified with the domain of `dualityAdjointQZ (shiftDown A) (i-1)`. -/
 -- blueprint.tex tn:duality-QZ ("General i", ~L3535-3661): dual-side coupled shift
@@ -2881,7 +2881,7 @@ noncomputable def dualityShiftDomIso (A : Rep ℤ G) (i : ℤ) :
     tateCohomology ((Rep.ihom A).obj (QZMod (G := G))) i ≅
       tateCohomology ((Rep.ihom (shiftDown A)).obj (QZMod (G := G))) (i - 1) :=
   (tateShiftUpStepIso' ((Rep.ihom A).obj (QZMod (G := G))) i).trans
-    ((tateCohomologyFunctor (i - 1)).mapIso (shiftUpIter_ihom_iso A QZMod 1))
+    ((tateCohomologyFunctor (i - 1)).mapIso (Foundations.shiftUpBaseIhomIso A QZMod))
 
 /-- **Plain-factor one-step shift iso** for `tn:duality-QZ` ("General i").
 One negative Tate shift of the plain factor, read backwards:
@@ -2920,7 +2920,6 @@ theorem dualityShiftPlainIso_inv (A : Rep ℤ G) (i : ℤ) :
             congr 1; ring) :=
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Dual-factor δ / shift-iso compatibility** (`tn:duality-QZ`, "General i").
 The dual-side coupled-shift isomorphism `dualityShiftDomIso A i` is, up to the
 degree bookkeeping `i = (i-1)+1`, the *inverse* of the dual-factor Tate connecting
@@ -2929,8 +2928,8 @@ dual of the down-shift sequence `0 → A₋₁ → Ind A → A → 0`.
 
 Both sides express the identification `Ĥⁱ(G, Aᵛ) ≅ Ĥⁱ⁻¹(G, (A₋₁)ᵛ)`, but
 `dualityShiftDomIso` builds it out of the *up-shift* SES of `Aᵛ = Hom(A,ℚ/ℤ)`
-(`tateShiftUpStepIso'`) glued through the dual-clause iso `shiftUpIter_ihom_iso
-A 1`, whereas the coupled cup step `CFT.Cup.tateCup_delta_both_eval_step` provides
+(`tateShiftUpStepIso'`) glued through the dual-clause iso `shiftUpBaseIhomIso
+A QZMod`, whereas the coupled cup step `CFT.Cup.tateCup_delta_both_eval_step` provides
 it as `TateCohomology.δ` of `dualSC (shiftDownShortComplex A) QZMod`. This lemma is the
 δ-compatibility bridge letting the latter replace the former inside the cup step.
 
@@ -2939,7 +2938,7 @@ Here `(dualSC (shiftDownShortComplex A) QZMod).X₁ = (Rep.ihom A).obj QZMod` an
 goes `Ĥⁱ⁻¹((A₋₁)ᵛ) → Ĥⁱ((A)ᵛ)`; its inverse matches `dualityShiftDomIso A i`.
 The dual sequence's exactness `hSD` is carried as a hypothesis, exactly as in
 `tateCup_delta_both_eval_step`. -/
--- blueprint.tex tn:duality-QZ ("General i", ~L3535-3661); dual-clause shiftUpIter_ihom_iso
+-- blueprint.tex tn:duality-QZ ("General i", ~L3535-3661); dual-clause shiftUpBaseIhomIso
 theorem dualityShiftDomIso_hom_eq_tateδ_dualSC (A : Rep ℤ G) (i : ℤ)
     (hSD : (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
         (QZMod (G := G))).ShortExact) :
@@ -2955,11 +2954,11 @@ theorem dualityShiftDomIso_hom_eq_tateδ_dualSC (A : Rep ℤ G) (i : ℤ)
   -- `eqToHom` bookkeeping, written as terms because motives over `dualSC … .X₁` fail; necessary.
   -- The short-complex iso `F : dualSC (shiftDownSC A) QZ ≅ shiftUpShortComplex (D A)`
   -- (`CFT.Cup.dualShiftBridgeIso`) has `F.hom.τ₁ = 𝟙` and
-  -- `F.hom.τ₃ = (shiftUpIter_ihom_iso A 1).inv`. δ-naturality of `F` at degree
+  -- `F.hom.τ₃ = (shiftUpBaseIhomIso A QZMod).inv`. δ-naturality of `F` at degree
   -- `i-1` therefore identifies `TateCohomology.δ hSD (i-1)` with
   -- `(tateCohomologyFunctor (i-1)).map F.hom.τ₃ ≫ TateCohomology.δ hX2 (i-1)`, which is
   -- exactly `(dualityShiftDomIso A i).inv` (up to the degree `eqToHom`), since
-  -- the latter is `mapIso (shiftUpIter_ihom_iso A 1) ≪≫ tateShiftUpStepIso' (D A) i`
+  -- the latter is `mapIso (shiftUpBaseIhomIso A QZMod) ≪≫ tateShiftUpStepIso' (D A) i`
   -- read backwards and `tateShiftUpStepIso'` unfolds to (an `eqToHom` composed
   -- with) that very `TateCohomology.δ`. blueprint.tex tn:duality-QZ (General i).
   have hX2 : (Foundations.shiftUpShortComplex
@@ -2969,7 +2968,7 @@ theorem dualityShiftDomIso_hom_eq_tateδ_dualSC (A : Rep ℤ G) (i : ℤ)
   -- `F.hom.τ₁` is the (defeq) identity `X₁ = X₁`; write it as `eqToHom` so that the
   -- functor image collapses to an `eqToHom` (avoids `map (𝟙 _)` transparency
   -- issues between `MonoidalClosed.ihom` and `Rep.ihom`). `F.hom.τ₃` is the dual
-  -- dimension-shift iso inverse `(shiftUpIter_ihom_iso A 1).inv`.
+  -- dimension-shift iso inverse `(shiftUpBaseIhomIso A QZMod).inv`.
   have hτ₁' : (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
           (QZMod (G := G))).X₁
         = (Foundations.shiftUpShortComplex
@@ -2985,7 +2984,7 @@ theorem dualityShiftDomIso_hom_eq_tateδ_dualSC (A : Rep ℤ G) (i : ℤ)
       CategoryTheory.eqToHom_map]
   rw [hmap, CategoryTheory.comp_eqToHom_iff] at hnat
   -- `dualityShiftDomIso.inv = map τ₃ ≫ (tateShiftUpStepIso' (D A) i).inv`, using that
-  -- `F.hom.τ₃` is definitionally `(shiftUpIter_ihom_iso A 1).inv` (only the object
+  -- `F.hom.τ₃` is definitionally `(shiftUpBaseIhomIso A QZMod).inv` (only the object
   -- annotations of the short-complex terms differ).
   have hDom : (dualityShiftDomIso A i).inv
       = (tateCohomologyFunctor (i - 1)).map
@@ -3061,15 +3060,17 @@ set_option maxHeartbeats 400000 in
 -- Length (rule 6): necessary? yes — > 100 lines, justified: coupled δ-step in the down
 -- direction — reduce to the pairing identity `hpair` through
 -- `dualityAdjointQZ_of_pairing_step` (extracted), then `tateCup_delta_both_eval_step` with the
--- two δ-bridges; the remaining length is `eqToHom` degree collars and tensor-interchange
--- helpers (`heleft`/`heright`) whose types mention this step's specific degrees, so an
--- extracted lemma would restate the same collars. The UP twin below mirrors it; a generic
--- 'collared tensor interchange' lemma is the extraction candidate if a third consumer appears.
+-- two δ-bridges (extracted). The sign `ε = (-1)^i.natAbs` is carried as a scalar
+-- (`Linear.comp_smul`), so there is no parity case split (review round 1 removed the
+-- duplicated even/odd blocks, 198 → ~155 lines). What remains is `eqToHom` degree collars and
+-- the tensor-interchange helpers (`heleft`/`heright`), typed at this step's degrees and at the
+-- `dualSC` object spellings; an extracted lemma would restate the same collars. The UP twin
+-- below shares the structure but not the degrees/collars.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Single coupled dimension-shift commuting square for `dualityAdjointQZ`**
 (`tn:duality-QZ`, "General i", ~L3535-3661): the technical heart of the general-`i`
 reduction. One simultaneous dimension shift — positive on the dual factor
-(`dualityShiftDomIso`, via `tateShiftUpStepIso'` + `shiftUpIter_ihom_iso`) and
+(`dualityShiftDomIso`, via `tateShiftUpStepIso'` + `shiftUpBaseIhomIso`) and
 negative on the plain factor (`dualityShiftPlainIso`, via `tateShiftDownStepIso'`),
 with the target `ℚ/ℤ` held fixed — expresses `dualityAdjointQZ A i` as the
 isomorphism-conjugate, up to the invertible sign `ε = (-1)^{i.natAbs}` coming from
@@ -3265,8 +3266,8 @@ theorem dualityAdjointQZ_shift_step (A : Rep ℤ G) (i : ℤ) :
 ("General i"). Mirror of `dualityShiftDomIso`: one *negative* Tate shift of the
 dual factor `Aᵛ = Hom(A, ℚ/ℤ)` (via `tateShiftDownStepIso'`), combined with the
 dual-clause identification in the down direction `shiftDown(Aᵛ) ≅ (shiftUp A)ᵛ`
-(`shiftDownIter_ihom_iso A 1`, foundations-6-4-4-4; note `shiftDownIter X 1 =
-shiftDown X` and `shiftUpIter A 1 = shiftUp A` definitionally), gives
+(`shiftDownMapIso (Iso.refl _) ≪≫ shiftDownBaseIhomIso A QZMod`, the unfolded `p = 1` case
+of `shiftDownIter_ihom_iso`, foundations-6-4-4-4, spelled with `shiftDown`/`shiftUp`), gives
 `Ĥⁱ(G, Aᵛ) ≅ Ĥⁱ⁺¹(G, (shiftUp A)ᵛ)`, i.e. the domain of `dualityAdjointQZ A i`
 is identified with the domain of `dualityAdjointQZ (shiftUp A) (i+1)`. -/
 -- blueprint.tex tn:duality-QZ ("General i", ~L3535-3661): dual-side coupled shift, UP
@@ -3275,7 +3276,9 @@ noncomputable def dualityShiftDomIsoUp (A : Rep ℤ G) (i : ℤ) :
     tateCohomology ((Rep.ihom A).obj (QZMod (G := G))) i ≅
       tateCohomology ((Rep.ihom (shiftUp A)).obj (QZMod (G := G))) (i + 1) :=
   (tateShiftDownStepIso' ((Rep.ihom A).obj (QZMod (G := G))) i).trans
-    ((tateCohomologyFunctor (i + 1)).mapIso (shiftDownIter_ihom_iso A QZMod 1))
+    ((tateCohomologyFunctor (i + 1)).mapIso
+      (Foundations.shiftDownMapIso (Iso.refl ((Rep.ihom A).obj (QZMod (G := G)))) ≪≫
+        Foundations.shiftDownBaseIhomIso A QZMod))
 
 /-- **Plain-factor one-step shift iso, UP direction** for `tn:duality-QZ`
 ("General i"). Mirror of `dualityShiftPlainIso`: one *positive* Tate shift of the
@@ -3318,17 +3321,85 @@ theorem dualityShiftPlainIsoUp_hom (A : Rep ℤ G) (i : ℤ) :
             = tateCohomology A (-i - 1) by congr 1; ring) :=
   rfl
 
+/-- **Dual-factor δ / shift-iso compatibility, UP direction** (`tn:duality-QZ`,
+"General i"). Mirror of `dualityShiftDomIso_hom_eq_tateδ_dualSC` for the up-shift
+step. The dual-side coupled-shift isomorphism `dualityShiftDomIsoUp A i` is
+exactly the dual-factor Tate connecting map
+`TateCohomology.δ (dualSC (shiftUpShortComplex A) QZMod) i` of the internal-hom dual of the
+up-shift sequence `0 → A → Ind A → A₁ → 0`.
+
+Both sides express the identification `Ĥⁱ(G, Aᵛ) ≅ Ĥⁱ⁺¹(G, (A₁)ᵛ)`, but
+`dualityShiftDomIsoUp` builds it out of the *down-shift* SES of
+`Aᵛ = Hom(A,ℚ/ℤ)` (`tateShiftDownStepIso'`) glued through the dual-clause iso
+`shiftDownBaseIhomIso A QZMod` (foundations-6-4-4-4), whereas the coupled cup step
+`CFT.Cup.tateCup_delta_both_eval_step` provides it as `TateCohomology.δ` of
+`dualSC (shiftUpShortComplex A) QZMod`. This lemma is the δ-compatibility bridge
+letting the latter replace the former inside the UP-direction cup step.
+
+Here `(dualSC (shiftUpShortComplex A) QZMod).X₃ = (Rep.ihom A).obj QZMod` and
+`.X₁ = (Rep.ihom (shiftUp A)).obj QZMod`, so the connecting map at degree `i`
+goes `Ĥⁱ((A)ᵛ) → Ĥⁱ⁺¹((A₁)ᵛ)`; it matches `(dualityShiftDomIsoUp A i).hom`
+directly (degrees `i` and `i+1` agree on both sides — no degree `eqToHom` is
+needed, unlike the down direction). The dual sequence's exactness `hSD` is
+carried as a hypothesis, exactly as in `tateCup_delta_both_eval_step`.
+
+Proof route (mirror of `tate-nakayama-1-1-2-1-1-1-1`): apply
+`TateCohomology.δ_naturality` to the short-complex iso
+`F : dualSC (shiftUpShortComplex A) QZMod ≅ shiftDownShortComplex
+((Rep.ihom A).obj QZMod)` (with `F.hom.τ₃ = 𝟙` and `F.hom.τ₁ =
+(shiftDownMapIso (Iso.refl _) ≪≫ shiftDownBaseIhomIso A QZMod).inv`, middle
+identification the Hom-out-of-induced self-duality `Foundations.isInduced_ihom_ind_left`),
+then unfold
+`dualityShiftDomIsoUp` = `tateShiftDownStepIso' ((Rep.ihom A).obj QZMod) i ≫
+(tateCohomologyFunctor (i+1)).mapIso
+(shiftDownMapIso (Iso.refl _) ≪≫ shiftDownBaseIhomIso A QZMod)`. -/
+-- blueprint.tex tn:duality-QZ ("General i", ~L3535-3661); dual-clause shiftDownBaseIhomIso
+theorem dualityShiftDomIsoUp_hom_eq_tateδ_dualSC (A : Rep ℤ G) (i : ℤ)
+    (hSD : (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
+        (QZMod (G := G))).ShortExact) :
+    TateCohomology.δ hSD i = (dualityShiftDomIsoUp A i).hom := by
+  -- The down-shift SES of the dual factor `B = Aᵛ`.
+  set B := (Rep.ihom A).obj (QZMod (G := G)) with hB
+  have hX2 := Foundations.shiftDownShortComplex_shortExact B
+  -- The dual-clause cohomology iso appearing as the second factor of `dualityShiftDomIsoUp`.
+  set M := (tateCohomologyFunctor (i + 1)).mapIso
+    (Foundations.shiftDownMapIso (Iso.refl ((Rep.ihom A).obj (QZMod (G := G)))) ≪≫
+      Foundations.shiftDownBaseIhomIso A QZMod)
+    with hM
+  -- Naturality of `TateCohomology.δ` along the UP-direction dual short-complex iso `F`
+  -- (`CFT.Cup.dualShiftBridgeIsoUp`), whose `τ₃ = 𝟙` and
+  -- `τ₁ = (shiftDownMapIso (Iso.refl _) ≪≫ shiftDownBaseIhomIso A QZMod).inv`. Since
+  -- `τ₃ = 𝟙`, naturality identifies
+  -- `TateCohomology.δ hSD i ≫ M.inv` with `TateCohomology.δ hX2 i`.
+  have key : TateCohomology.δ hSD i ≫ M.inv = TateCohomology.δ hX2 i := by
+    have h := TateCohomology.δ_naturality hSD hX2 (CFT.Cup.dualShiftBridgeIsoUp A).hom i
+    -- `τ₃ = 𝟙`, so the trailing functor factor is the identity; `M.inv` is
+    -- definitionally `map τ₁` (via `dualShiftBridgeIsoUp_hom_τ₁`).
+    have e3 : (tateCohomologyFunctor i).map (CFT.Cup.dualShiftBridgeIsoUp A).hom.τ₃
+        = 𝟙 (tateCohomology (shiftDownShortComplex B).X₃ i) := by
+      rw [CFT.Cup.dualShiftBridgeIsoUp_hom_τ₃]; exact (tateCohomologyFunctor i).map_id _
+    rw [e3] at h
+    exact h.trans (Category.id_comp _)
+  -- Cancel `M`: `TateCohomology.δ hSD i = TateCohomology.δ hX2 i ≫ M.hom`.
+  have hgoal := (Iso.comp_inv_eq M).mp key
+  -- The leading factor of `dualityShiftDomIsoUp A i` is `TateCohomology.δ hX2 i` and its
+  -- trailing factor is `M.hom`, both definitionally; conclude via `hgoal`.
+  rw [dualityShiftDomIsoUp, Iso.trans_hom, CFT.Foundations.tateShiftDownStepIso'_hom]
+  exact hgoal
+
 -- Length (rule 6): necessary? yes — > 100 lines, justified: mirror of
 -- `dualityAdjointQZ_shift_step` in the up direction; same structure (pairing engine extracted,
 -- δ-bridges `dualityShiftDomIsoUp_hom_eq_tateδ_dualSC` / `dualityShiftPlainIsoUp_hom`
--- extracted), length is degree collars specific to this step.
+-- extracted and now used rather than inlined). The sign is carried as a scalar (`ε * ε = 1`),
+-- no parity case split (review round 1: 172 → ~135 lines). The remainder is the plain-factor
+-- δ-iso packaging and degree collars specific to this step.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Single coupled dimension-shift commuting square for `dualityAdjointQZ`,
 UP direction** (`tn:duality-QZ`, "General i", ~L3535-3661): the mirror of
 `dualityAdjointQZ_shift_step` that INCREASES `i`, needed to drive the `i ≤ 0`
 induction upward to the base case `i = 0`. One simultaneous dimension shift —
 negative on the dual factor (`dualityShiftDomIsoUp`, via `tateShiftDownStepIso'` +
-`shiftDownIter_ihom_iso`) and positive on the plain factor
+`shiftDownBaseIhomIso`) and positive on the plain factor
 (`dualityShiftPlainIsoUp`, via `tateShiftUpStepIso'`), with the target `ℚ/ℤ` held
 fixed at degree `-1` — expresses `dualityAdjointQZ A i` as the
 isomorphism-conjugate, up to the invertible sign `ε' = (-1)^{(i+1).natAbs}`
@@ -3375,25 +3446,8 @@ theorem dualityAdjointQZ_shift_step_up (A : Rep ℤ G) (i : ℤ) :
       (QZMod (G := G))).ShortExact :=
     ShortComplex.shortExact_of_iso (CFT.Cup.dualShiftBridgeIsoUp A).symm
       (Foundations.shiftDownShortComplex_shortExact ((Rep.ihom A).obj (QZMod (G := G))))
-  -- Dual-factor δ-bridge (inline of `dualityShiftDomIsoUp_hom_eq_tateδ_dualSC`,
-  -- declared later in the file).
-  have hδd : TateCohomology.δ hSD i = (dualityShiftDomIsoUp A i).hom := by
-    have hX2 := Foundations.shiftDownShortComplex_shortExact ((Rep.ihom A).obj (QZMod (G := G)))
-    set M := (tateCohomologyFunctor (i + 1)).mapIso
-      (shiftDownIter_ihom_iso A QZMod 1) with hM
-    have key : TateCohomology.δ hSD i ≫ M.inv = TateCohomology.δ hX2 i := by
-      have h := TateCohomology.δ_naturality hSD hX2 (CFT.Cup.dualShiftBridgeIsoUp A).hom i
-      have e3 : (tateCohomologyFunctor i).map
-            (CFT.Cup.dualShiftBridgeIsoUp A).hom.τ₃
-          = 𝟙 (tateCohomology
-              (Foundations.shiftDownShortComplex ((Rep.ihom A).obj (QZMod (G := G)))).X₃ i) := by
-        rw [CFT.Cup.dualShiftBridgeIsoUp_hom_τ₃]
-        exact (tateCohomologyFunctor i).map_id _
-      rw [e3] at h
-      exact h.trans (Category.id_comp _)
-    have hgoal := (Iso.comp_inv_eq M).mp key
-    rw [dualityShiftDomIsoUp, Iso.trans_hom]
-    exact hgoal
+  -- Dual-factor δ-bridge.
+  have hδd := dualityShiftDomIsoUp_hom_eq_tateδ_dualSC A i hSD
   -- Package the plain δ as an isomorphism (Tate-acyclic induced middle term).
   set δpIso : tateCohomology (Foundations.shiftUpShortComplex A).X₃ (-(i + 1) - 1)
       ≅ tateCohomology A ((-(i + 1) - 1) + 1) :=
@@ -3591,68 +3645,6 @@ theorem tn_duality_QZ (A : Rep ℤ G) (i : ℤ) : IsIso (dualityAdjointQZ A i) :
   · have hi : i = -(((-i).toNat : ℤ)) := by
       rw [Int.toNat_of_nonneg (by linarith)]; ring
     rw [hi]; exact hneg (-i).toNat A
-
-set_option backward.isDefEq.respectTransparency false in
-/-- **Dual-factor δ / shift-iso compatibility, UP direction** (`tn:duality-QZ`,
-"General i"). Mirror of `dualityShiftDomIso_hom_eq_tateδ_dualSC` for the up-shift
-step. The dual-side coupled-shift isomorphism `dualityShiftDomIsoUp A i` is
-exactly the dual-factor Tate connecting map
-`TateCohomology.δ (dualSC (shiftUpShortComplex A) QZMod) i` of the internal-hom dual of the
-up-shift sequence `0 → A → Ind A → A₁ → 0`.
-
-Both sides express the identification `Ĥⁱ(G, Aᵛ) ≅ Ĥⁱ⁺¹(G, (A₁)ᵛ)`, but
-`dualityShiftDomIsoUp` builds it out of the *down-shift* SES of
-`Aᵛ = Hom(A,ℚ/ℤ)` (`tateShiftDownStepIso'`) glued through the dual-clause iso
-`shiftDownIter_ihom_iso A 1` (foundations-6-4-4-4), whereas the coupled cup step
-`CFT.Cup.tateCup_delta_both_eval_step` provides it as `TateCohomology.δ` of
-`dualSC (shiftUpShortComplex A) QZMod`. This lemma is the δ-compatibility bridge
-letting the latter replace the former inside the UP-direction cup step.
-
-Here `(dualSC (shiftUpShortComplex A) QZMod).X₃ = (Rep.ihom A).obj QZMod` and
-`.X₁ = (Rep.ihom (shiftUp A)).obj QZMod`, so the connecting map at degree `i`
-goes `Ĥⁱ((A)ᵛ) → Ĥⁱ⁺¹((A₁)ᵛ)`; it matches `(dualityShiftDomIsoUp A i).hom`
-directly (degrees `i` and `i+1` agree on both sides — no degree `eqToHom` is
-needed, unlike the down direction). The dual sequence's exactness `hSD` is
-carried as a hypothesis, exactly as in `tateCup_delta_both_eval_step`.
-
-Proof route (mirror of `tate-nakayama-1-1-2-1-1-1-1`): apply
-`TateCohomology.δ_naturality` to the short-complex iso
-`F : dualSC (shiftUpShortComplex A) QZMod ≅ shiftDownShortComplex
-((Rep.ihom A).obj QZMod)` (with `F.hom.τ₃ = 𝟙` and `F.hom.τ₁ =
-(shiftDownIter_ihom_iso A QZMod 1).inv`, middle identification the Hom-out-of-induced
-self-duality `Foundations.isInduced_ihom_ind_left`), then unfold
-`dualityShiftDomIsoUp` = `tateShiftDownStepIso' ((Rep.ihom A).obj QZMod) i ≫
-(tateCohomologyFunctor (i+1)).mapIso (shiftDownIter_ihom_iso A QZMod 1)`. -/
--- blueprint.tex tn:duality-QZ ("General i", ~L3535-3661); dual-clause shiftDownIter_ihom_iso
-theorem dualityShiftDomIsoUp_hom_eq_tateδ_dualSC (A : Rep ℤ G) (i : ℤ)
-    (hSD : (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-        (QZMod (G := G))).ShortExact) :
-    TateCohomology.δ hSD i = (dualityShiftDomIsoUp A i).hom := by
-  -- The down-shift SES of the dual factor `B = Aᵛ`.
-  set B := (Rep.ihom A).obj (QZMod (G := G)) with hB
-  have hX2 := Foundations.shiftDownShortComplex_shortExact B
-  -- The dual-clause cohomology iso appearing as the second factor of `dualityShiftDomIsoUp`.
-  set M := (tateCohomologyFunctor (i + 1)).mapIso (shiftDownIter_ihom_iso A QZMod 1)
-    with hM
-  -- Naturality of `TateCohomology.δ` along the UP-direction dual short-complex iso `F`
-  -- (`CFT.Cup.dualShiftBridgeIsoUp`), whose `τ₃ = 𝟙` and
-  -- `τ₁ = (shiftDownIter_ihom_iso A QZMod 1).inv`. Since `τ₃ = 𝟙`, naturality identifies
-  -- `TateCohomology.δ hSD i ≫ M.inv` with `TateCohomology.δ hX2 i`.
-  have key : TateCohomology.δ hSD i ≫ M.inv = TateCohomology.δ hX2 i := by
-    have h := TateCohomology.δ_naturality hSD hX2 (CFT.Cup.dualShiftBridgeIsoUp A).hom i
-    -- `τ₃ = 𝟙`, so the trailing functor factor is the identity; `M.inv` is
-    -- definitionally `map τ₁` (via `dualShiftBridgeIsoUp_hom_τ₁`).
-    have e3 : (tateCohomologyFunctor i).map (CFT.Cup.dualShiftBridgeIsoUp A).hom.τ₃
-        = 𝟙 (tateCohomology (shiftDownShortComplex B).X₃ i) := by
-      rw [CFT.Cup.dualShiftBridgeIsoUp_hom_τ₃]; exact (tateCohomologyFunctor i).map_id _
-    rw [e3] at h
-    exact h.trans (Category.id_comp _)
-  -- Cancel `M`: `TateCohomology.δ hSD i = TateCohomology.δ hX2 i ≫ M.hom`.
-  have hgoal := (Iso.comp_inv_eq M).mp key
-  -- The leading factor of `dualityShiftDomIsoUp A i` is `TateCohomology.δ hX2 i` and its
-  -- trailing factor is `M.hom`, both definitionally; conclude via `hgoal`.
-  rw [dualityShiftDomIsoUp, Iso.trans_hom, CFT.Foundations.tateShiftDownStepIso'_hom]
-  exact hgoal
 
 /-! ## Vanishing of `Ĥ*(G, Hom(A,ℚ))` (`tn:duality-Z` support) -/
 

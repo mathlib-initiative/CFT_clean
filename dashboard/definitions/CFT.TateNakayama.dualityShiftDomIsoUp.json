@@ -8,7 +8,7 @@
    "evidence": "seamcheck CFT.TateNakayama.Duality (.lake/seams4.json): no hidden `ours` row names it"
   }
  ],
- "reason": "transparent wrapper: `tateShiftDownStepIso' … ≪≫ (tateCohomologyFunctor _).mapIso (shiftDownIter_ihom_iso A QZMod 1)`: iso composite",
+ "reason": "transparent wrapper: `tateShiftDownStepIso' … ≪≫ (tateCohomologyFunctor _).mapIso (shiftDownMapIso (Iso.refl _) ≪≫ shiftDownBaseIhomIso A QZMod)`: iso composite (body rebuilt on the base isos in review round 1, see CFT.Foundations.shiftDownIter.json)",
  "task": "port-tatenakayama-l21-1",
  "date": "2026-10-01"
 }

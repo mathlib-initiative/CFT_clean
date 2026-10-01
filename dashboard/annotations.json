@@ -119,20 +119,6 @@
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
  },
- "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::dualityShiftDomIsoUp_hom_eq_tateδ_dualSC": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.shiftDownIter"
-  ],
-  "note": "Load-bearing (seamcheck, minimised): {CFT.Foundations.shiftDownIter, ShortComplex.isoMk, CategoryTheory.ihom}. `dualityShiftDomIsoUp` composes `tateShiftDownStepIso' (D A) i` (codomain spelled `shiftDown (D A)`) with the image of `shiftDownIter_ihom_iso A QZMod 1` (domain `shiftDownIter (D A) 1`); `M.inv` in the proof is typed at the latter while the connecting maps are typed at the former, so the identification `shiftDownIter X 1 = shiftDown X` happens in an implicit object argument. The `tateShiftDownStepIso'` dependence was removed with the API lemma `tateShiftDownStepIso'_hom`. `--assume CFT.Foundations.shiftDownIter` still FAILs. Verdict: dashboard/definitions/CFT.Foundations.shiftDownIter.json."
- },
- "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::dualityShiftDomIso_hom_eq_tateδ_dualSC": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.shiftDownIter"
-  ],
-  "note": "Load-bearing (seamcheck, minimised): {Eq.mpr, eqToHom, CFT.Foundations.shiftDownIter, ShortComplex.isoMk, CategoryTheory.ihom}. `dualityShiftDomIso` is built from `shiftUpIter_ihom_iso A QZMod 1 : shiftUpIter (D A) 1 ≅ (ihom (shiftDownIter A 1)).obj QZMod`, while its stated type (and the dual short complex `dualSC (shiftDownShortComplex A)`) is spelled with `shiftDown A`; the proof must identify `shiftDownIter A 1` with `shiftDown A` inside the *types* of the composed morphisms (implicit object arguments), which no rewrite lemma reaches. The former `tateShiftUpStepIso'` dependence was removed with the new API lemma `tateShiftUpStepIso'_inv`. `--assume CFT.Foundations.shiftDownIter` (scripts/seamprobe.py) still FAILs. Verdict: dashboard/definitions/CFT.Foundations.shiftDownIter.json."
- },
  "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::ihom_shortExact_of_injective": {
   "cause": "upstream",
   "needs": [

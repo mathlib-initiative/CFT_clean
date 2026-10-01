@@ -1,0 +1,34 @@
+schema_version: "1"
+id: port-classformations-l17-2-1
+title: "Consolidate the eight private copies of moduleCatHomologyIso_hom_homologyMap_mkQ into one public lemma"
+status: open
+priority: default
+depends_on: []
+summary: "The concrete Z/B description of `ShortComplex.homologyMap` for module short complexes is re-proved as a private lemma in eight modules; state it once (CFT/ForMathlib or a shared ClassFormations module) and repoint the copies."
+description: |
+  The lemma
+  ```
+  S'.moduleCatHomologyIso.hom.hom ((ShortComplex.homologyMap γ).hom
+      (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
+    = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)
+  ```
+  (for `γ : S ⟶ S'` in `ShortComplex (ModuleCat k)`, `z : LinearMap.ker S.g.hom`) exists as a `private lemma`
+  `moduleCatHomologyIso_hom_homologyMap_mkQ{,',''}` in:
+  `CFT/ClassFormations/WholeLayerCompact.lean`, `DeflationTermCompact.lean`, `DeflationLayerNegOne.lean`,
+  `RestrictedDeflationNeg.lean`, `DeflationChainsTerm.lean`, `UNSurjectivityColumnBoundaryConeZeroLayerTopology.lean`,
+  `CFT/Duality/PresentationBridgeNegOne.lean`, `CFT/Duality/ConcreteLayerTransition.lean`
+  (`git grep -n "private lemma moduleCatHomologyIso_hom_homologyMap_mkQ"`). Each copy carries a
+  `set_option backward.isDefEq.respectTransparency.types false in` marker with a `cause: upstream` annotation
+  (load-bearing: Mathlib's `ShortComplex.moduleCatLeftHomologyData`).
+
+  How: put one public copy in a module under `CFT/ForMathlib/` (allowed new path) imported by the lowest of the
+  eight modules — check with `lake build` — or in the lowest common ancestor in the import graph; delete the
+  private copies (they are private, so no statement in the sigdiff disappears — confirm with
+  `python3 scripts/port_gate_check.py sigdiff`), repoint the call sites, and move the annotations to the single
+  copy (delete the per-copy annotations only once their declarations are gone, PORT_STANDARD rule 6). Then try
+  to drop the `.types` flag on the public copy by restating the `rfl` steps through
+  `ShortComplex.moduleCatCyclesIso_inv_iCycles_apply` / `moduleCatCyclesIso_inv_π` (the flag is what lets the
+  `rw` chain match `moduleCatLeftHomologyData.K`). Full `lake build`, then `bash scripts/port-gate.sh`.
+notes: |
+  Filed 2026-10-02 by port-classformations-l17-2, which added the eighth copy (port-source layout) in
+  UNSurjectivityColumnBoundaryConeZeroLayerTopology.lean.

@@ -81,6 +81,8 @@ N_{G/U}(A(U))` of a coherent family `z ∈ F.flexTateZeroLimit`. `\UN` residual-
 degree-`0` analogue of `negOneTargetComp` and of
 `FlexibleFamily.flexTateZeroTargetComp`. -/
 -- blueprint.tex cf:universal-norms-lc (target component z_U, UN degree-0 residual-sub)
+-- `@[implicit_reducible]`: the evaluation `z.val (toDual U)`, a projection relabel.
+@[implicit_reducible]
 def flexTateZeroTargetComp (z : F.flexTateZeroLimit) (U : OpenNormalSubgroup G) :
     F.layerTateZeroSub U :=
   z.val (OrderDual.toDual U)
@@ -181,6 +183,8 @@ theorem flexTateZeroFibreMap_mem {z : F.flexTateZeroLimit} {V U : OpenNormalSubg
 `↥(flexTateZeroFibreSet z U)` of the residual invariants `(A(U))^{G/U}`, with the
 induced level-compact topology. -/
 -- blueprint.tex cf:universal-norms-lc (fibre object, UN degree-0 residual-sub)
+-- `@[implicit_reducible]`: `TopCat.of` the known subspace `↥(flexTateZeroFibreSet z U)`.
+@[implicit_reducible]
 noncomputable def flexTateZeroFibreObj (z : F.flexTateZeroLimit)
     (U : OpenNormalSubgroup G) : TopCat.{u} :=
   letI : TopologicalSpace (F.residualRep U).ρ.invariants :=
@@ -197,6 +201,9 @@ reduces on underlying values to `residualInvariantsTransition_self` /
 `residualInvariantsTransition_comp`. `\UN` analogue of
 `FlexibleFamily.flexTateZeroFibreFunctor`. -/
 -- blueprint.tex cf:universal-norms-lc (fibre inverse system, UN degree-0 residual-sub)
+-- `@[implicit_reducible]`: `Functor.mk` of the known objects `flexTateZeroFibreObj` and the
+-- known restricted transitions `residualInvariantsTransition` (the laws are Props).
+@[implicit_reducible]
 noncomputable def flexTateZeroFibreFunctor (z : F.flexTateZeroLimit) :
     OpenNormalSubgroup G ⥤ TopCat.{u} where
   obj U := F.flexTateZeroFibreObj hlc z U

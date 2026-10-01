@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.layerHomFixedRepIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition, rebuild its module and dependents, re-run seamcheck.",
+   "outcome": "Was in the `needs` of `layerHomFixedRepIso_compat_apply`; after tagging it appears in none.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.HomLayerFinGenRep CFT.ProfiniteCup.CtsDeltaWholeGroup CFT.ClassFormations.LayerUniversalNorms: hidden_needs_ours 10 -> 0; lake build of the three modules and CFT.Foundations.IhomShortExact green."
+  }
+ ],
+ "reason": "Transparent wrapper: `mkRepIsoOfLinearEquiv _ _ (layerHomLinearEquiv M C V hVfix) _` (an iso relabel of the linear equivalence).",
+ "task": "port-profinitecup-l08-1",
+ "date": "2026-10-01"
+}

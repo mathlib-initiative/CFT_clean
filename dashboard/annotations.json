@@ -5443,5 +5443,16 @@
   "note": "Marker on a `def` (the `SnakeInput.Hom` assembly), so seamcheck does not measure it. Load-bearing (port-slab-03-finalize, 2026-09-30: compiled a copy without it, `lake env lean .lake/scratch/TNSIH.lean`): the three `comm₂₃` components fail with `Type mismatch` at `exact tateNormSnake_comm₂₃_seam T.Xᵢ` because `simp only [Category.assoc, normSnakeL₃XᵢIso_v₂₃, Iso.inv_hom_id, Category.comp_id]` leaves `(… ≫ (normSnakeL₃XᵢIso hT).inv) ≫ (normSnakeL₃XᵢIso hT).hom` unsimplified. Same seam family as `tateNormSnake_comm₂₃_seam` (its measured load-bearing set is Mathlib-only), hence `upstream`; the `needs` are that lemma's, not measured here.",
   "task": "port-slab-03-finalize",
   "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCup.HomLayerFinGenRep::backward.isDefEq.respectTransparency=false::layerHomFixedRepIso_compat_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.subtype",
+   "Submodule.subtype"
+  ],
+  "note": "Declared upstream seam (seamcheck .lake/rev-seams.json: load-bearing set `Rep.subtype`, `Submodule.subtype`, no CFT definition; `layerUniversalNormsSubtype` is `@[implicit_reducible]`, verdict dashboard/definitions/CFT.ClassFormations.layerUniversalNormsSubtype.json). The value of the universal-norms inclusion on the packaged forward image is its first component only after Mathlib's `Rep.subtype` (= `Rep.ofHom ⟨W.subtype, _⟩`, `@[simps!]` but generating no lemma — no `Rep.subtype_hom*` constant exists) is unfolded. Unfolding it explicitly does not help at `.implicit`: the unfolded term carries `W`'s `Submodule.module` ℤ-structure against `Rep.hV2` on the target, and the `.implicit` checker sees the `AddCommGroup.toIntModule` / `hV2` diamond (tasks/sources/BUMP.md §A.1). Needs a Mathlib `Rep.subtype_hom_apply` lemma (roadmap, not budgeted, PORT_STANDARD.md rule 4).",
+  "evidence": "`with_implicit (rw [layerHomFixedRepIso_hom_hom_apply]; simp only [layerUniversalNormsSubtype, Rep.subtype, Rep.hom_ofHom, Representation.IntertwiningMap.coe_mk, Submodule.coe_subtype]; rw [layerHomFwdRep, layerHomFwd_apply])`: `error: Tactic rewrite failed … Note: The target expression is not type-correct under the implicit transparency level … Application type mismatch: The argument Rep.subtype._proof_1 …`; with `rw [Rep.subtype.eq_1, Rep.hom_ofHom]`: `error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized AddCommGroup.toIntModule ↥(layerUniversalNorms (homRep M C) V) inferred (layerUniversalNorms (homRep M C) V).module`.",
+  "task": "port-profinitecup-l08-1",
+  "date": "2026-10-01"
  }
 }

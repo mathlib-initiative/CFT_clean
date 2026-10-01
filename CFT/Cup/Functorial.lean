@@ -538,10 +538,11 @@ lemma shiftUpTensorRightRes_hφ'' (A B : Rep k G) (H : Subgroup G) :
   rw [shiftUpTensorRightRes_g, Category.comp_id, Category.id_comp]
 
 /-- With the *identity* pairing, `cupHPairing` collapses to the plain cup product
-`cupH` (private copy of `GradedCommShift`'s `cupHPairing_id`). -/
-private lemma cupHPairing_id' (A B : Rep k G) (p q : ℕ)
-    (α : groupCohomology A p) (β : groupCohomology B q) :
-    cupHPairing A B (A ⊗ B) (𝟙 (A ⊗ B)) p q α β = cupH A B p q α β := by
+`cupH`, over any group (needed both over `G` and over the subgroup `H`; private copy of
+`GradedCommShift`'s `cupHPairing_id`). -/
+private lemma cupHPairing_collapse {G' : Type u} [Group G'] (X Y : Rep k G')
+    (r s : ℕ) (x : groupCohomology X r) (y : groupCohomology Y s) :
+    cupHPairing X Y (X ⊗ Y) (𝟙 (X ⊗ Y)) r s x y = cupH X Y r s x y := by
   rw [cupHPairing_apply, groupCohomology.map_id]; rfl
 
 -- blueprint.tex cup:res-cor-inf (iv) via cup:delta(i): collapsed left-slot δ-move
@@ -567,14 +568,14 @@ lemma cupH_delta_left_shiftUp (A B : Rep k G) (p q : ℕ)
   rw [show cupHPairing (shiftUpShortComplex A).X₃ B (shiftUpTensorRight A B).X₃
           (𝟙 ((shiftUpShortComplex A).X₃ ⊗ B)) p q α β
         = cupH (shiftUpShortComplex A).X₃ B p q α β
-        from cupHPairing_id' (shiftUpShortComplex A).X₃ B p q α β,
+        from cupHPairing_collapse (shiftUpShortComplex A).X₃ B p q α β,
       show cupHPairing (shiftUpShortComplex A).X₁ B (shiftUpTensorRight A B).X₁
           (𝟙 ((shiftUpShortComplex A).X₁ ⊗ B)) (p + 1) q
           ((groupCohomology.δ (shiftUpShortComplex_shortExact A) p (p + 1) rfl).hom α) β
         = cupH A B (p + 1) q
             ((groupCohomology.δ (shiftUpShortComplex_shortExact A) p (p + 1) rfl).hom α)
             β
-        from cupHPairing_id' (shiftUpShortComplex A).X₁ B (p + 1) q _ β] at hdG
+        from cupHPairing_collapse (shiftUpShortComplex A).X₁ B (p + 1) q _ β] at hdG
   exact hdG
 
 -- blueprint.tex cup:res-cor-inf (iv): projection formula at a fixed bidegree (p, q)
@@ -596,9 +597,9 @@ def CorProjAt (p q : ℕ) : Prop :=
 -- Proof length (~80 lines, port-cup-l22-1): necessary — the blueprint step has five
 -- distinct moves (δ-surjectivity on `H`, δ across the cup on `H`, δ across `cor`, the
 -- induction hypothesis, δ across the cup on `G`); most lines are the explicit
--- `show … from cupHPairing_id'` restatements that collapse identity pairings, which carry
+-- `show … from cupHPairing_collapse` restatements that collapse identity pairings, which carry
 -- the full goal terms.  General lemma: the collapse is already extracted
--- (`cupHPairing_id'`, `cupHPairing_collapse`); sharing one lemma between the left and right
+-- (`cupHPairing_collapse`); sharing one lemma between the left and right
 -- steps would have to abstract the slot, which the `(-1)^p` sign of `cup:delta`(ii) breaks.
 -- Strategy: the blueprint's dimension shift; not circular (uses the hypothesis at `(p, q)`).
 /-- **Left-slot descent step** (blueprint `cup:res-cor-inf`(iv)). If the
@@ -639,7 +640,7 @@ theorem cupH_cor_proj_step_left (p q : ℕ) (h : CorProjAt (k := k) (G := G) p q
         = cupH (Rep.res H.subtype A) (Rep.res H.subtype B) (p + 1) q
             ((groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) p (p + 1) rfl).hom α')
             ((res B H q).hom β)
-        from cupHPairing_id' SresA.X₁ (Rep.res H.subtype B) (p + 1) q _ _,
+        from cupHPairing_collapse SresA.X₁ (Rep.res H.subtype B) (p + 1) q _ _,
       show (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) p (p + 1) rfl).hom α'
           = α from hα'] at hdl
   -- Name the `X₃`-side pairing (its type is exactly `groupCohomology SC.X₃ (p+q)`).
@@ -667,7 +668,7 @@ theorem cupH_cor_proj_step_left (p q : ℕ) (h : CorProjAt (k := k) (G := G) p q
         ((res B H q).hom β)
       = cupH (Rep.res H.subtype (shiftUp A)) (Rep.res H.subtype B) p q α'
           ((res B H q).hom β)
-      from cupHPairing_id' SresA.X₃ (Rep.res H.subtype B) p q _ _]
+      from cupHPairing_collapse SresA.X₃ (Rep.res H.subtype B) p q _ _]
   rw [h (shiftUp A) B H α' β]
   -- G-side `δ`-move (`cup:delta`(i)) on the shifted module `shiftUp A`.
   rw [cupH_delta_left_shiftUp A B p q ((cor (shiftUp A) H p).hom α') β]
@@ -679,24 +680,6 @@ theorem cupH_cor_proj_step_left (p q : ℕ) (h : CorProjAt (k := k) (G := G) p q
     rw [hα'] at e
     exact e.symm
   rw [hfin]
-
--- blueprint.tex cup:res-cor-inf (iv): right-slot dimension-shift descent
-/-- **Right-slot descent step** (blueprint `cup:res-cor-inf`(iv)). If the
-projection formula holds at bidegree `(p, q)` for all modules, it holds at
-`(p, q + 1)`. Symmetric to `cupH_cor_proj_step_left`, shifting the `B`-slot:
-write `β = δ β'` with `β' ∈ Hᵍ(G, shiftUp B)` (`shiftUp_δ_G_iso` /
-`shiftUp_δ_G_surjective`); move `δ` across the cup with `cupH_delta_right`
-(`cup:delta`(ii), the `(-1)^p` sign cancels on both sides of the projection
-identity); use that `res` commutes with the connecting map of the shift SES
-restricted to `H` (`shiftUpShortComplex_res_shortExact` δ-naturality) so
-`res(δ β') = δ_H(res β')`; move `δ` across `cor` with `cor_les_δ_shiftUp`; and
-discharge the `(p, q)` obligation with the hypothesis at module `shiftUp B`. -/
--- Collapse of the identity cup pairing to the plain cup product, over any group
--- (needed both over `G` and over the subgroup `H`).
-private lemma cupHPairing_collapse {G' : Type u} [Group G'] (X Y : Rep k G')
-    (r s : ℕ) (x : groupCohomology X r) (y : groupCohomology Y s) :
-    cupHPairing X Y (X ⊗ Y) (𝟙 (X ⊗ Y)) r s x y = cupH X Y r s x y := by
-  rw [cupHPairing_apply, groupCohomology.map_id]; rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
 -- Pairing-compat over `H`, sub piece: the identity cup pairing on the restricted
@@ -731,6 +714,17 @@ private lemma cupH_cor_proj_res_hφ'' (A B : Rep k G) (H : Subgroup G) :
 -- Proof length (~85 lines, port-cup-l22-1): the mirror of `cupH_cor_proj_step_left` (see the
 -- three answers there); the extra lines are the `res`/`δ` naturality on the shifted `B`-slot
 -- and the cancellation of the `(-1)^p` sign of `cup:delta`(ii) on both sides.
+-- blueprint.tex cup:res-cor-inf (iv): right-slot dimension-shift descent
+/-- **Right-slot descent step** (blueprint `cup:res-cor-inf`(iv)). If the
+projection formula holds at bidegree `(p, q)` for all modules, it holds at
+`(p, q + 1)`. Symmetric to `cupH_cor_proj_step_left`, shifting the `B`-slot:
+write `β = δ β'` with `β' ∈ Hᵍ(G, shiftUp B)` (`shiftUp_δ_G_iso` /
+`shiftUp_δ_G_surjective`); move `δ` across the cup with `cupH_delta_right`
+(`cup:delta`(ii), the `(-1)^p` sign cancels on both sides of the projection
+identity); use that `res` commutes with the connecting map of the shift SES
+restricted to `H` (`shiftUpShortComplex_res_shortExact` δ-naturality) so
+`res(δ β') = δ_H(res β')`; move `δ` across `cor` with `cor_les_δ_shiftUp`; and
+discharge the `(p, q)` obligation with the hypothesis at module `shiftUp B`. -/
 theorem cupH_cor_proj_step_right (p q : ℕ) (h : CorProjAt (k := k) (G := G) p q) :
     CorProjAt (k := k) (G := G) p (q + 1) := by
   intro A B H _ α β

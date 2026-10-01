@@ -107,17 +107,18 @@ noncomputable def relabelTatePairing (e : H₁ ≃* H₂) {A B C : Rep k H₂}
     exact key⟩
 
 omit [Finite H₁] [Finite H₂] in
-/-- **Naturality of `relabelTatePairing` in the coefficient morphisms.**  A
-commuting square of `H₂`-pairings `tensorHom f₁ f₂ ≫ φ = φ₂ ≫ g` restricts (along
-`e`) to a commuting square of the relabeled `H₁`-pairings.  Both sides share the
-same underlying `k`-multilinear map, so this is the naturality already witnessed
-by `φ` on the nose. -/
+/-- `relabelTatePairing e φ` has the underlying linear map of `φ`. -/
 -- blueprint.tex cup:tate transported along foundations:conj (Prop. 1.18)
 @[simp] lemma relabelTatePairing_hom_toLinearMap (e : H₁ ≃* H₂) {A B C : Rep k H₂}
     (φ : A ⊗ B ⟶ C) :
     (relabelTatePairing e φ).hom.toLinearMap = φ.hom.toLinearMap := rfl
 
 omit [Finite H₁] [Finite H₂] in
+/-- **Naturality of `relabelTatePairing` in the coefficient morphisms.**  A
+commuting square of `H₂`-pairings `tensorHom f₁ f₂ ≫ φ = φ₂ ≫ g` restricts (along
+`e`) to a commuting square of the relabeled `H₁`-pairings.  Both sides share the
+same underlying `k`-multilinear map, so this is the naturality already witnessed
+by `φ` on the nose. -/
 -- blueprint.tex cup:tate transported along foundations:conj (Prop. 1.18)
 lemma relabelTatePairing_naturality (e : H₁ ≃* H₂) {A A' B B' C C' : Rep k H₂}
     (f1 : A ⟶ A') (f2 : B ⟶ B') (g : C ⟶ C')
@@ -155,6 +156,93 @@ lemma isoDeg_eqToHom (e : H₁ ≃* H₂) (X : Rep k H₂) {m n : ℤ} (h : m = 
           tateCohomology X m = tateCohomology X n) := by
   subst h
   simp
+
+omit [Finite H₁] [Finite H₂] in
+/-- `relabelTatePairing_naturality` with the identity in the right slot: a square
+`tensorHom f (𝟙 B) ≫ φ = φ₂ ≫ g` restricts to the square of relabeled pairings with
+`𝟙 (Res_e B)` in the right slot (`Functor.map_id` already applied). -/
+-- blueprint.tex cup:tate transported along foundations:conj (Prop. 1.18)
+lemma relabelTatePairing_naturality_left (e : H₁ ≃* H₂) {A A' B C C' : Rep k H₂}
+    (f : A ⟶ A') (g : C ⟶ C') (φ : A' ⊗ B ⟶ C') (φ₂ : A ⊗ B ⟶ C)
+    (h : MonoidalCategory.tensorHom f (𝟙 B) ≫ φ = φ₂ ≫ g) :
+    MonoidalCategory.tensorHom ((Rep.resFunctor.{u} e.toMonoidHom).map f)
+        (𝟙 ((Rep.resFunctor.{u} e.toMonoidHom).obj B)) ≫ relabelTatePairing e φ
+      = relabelTatePairing e φ₂ ≫ (Rep.resFunctor.{u} e.toMonoidHom).map g := by
+  have h' := relabelTatePairing_naturality e f (𝟙 B) g φ φ₂ h
+  rwa [CategoryTheory.Functor.map_id] at h'
+
+omit [Finite H₁] [Finite H₂] in
+/-- `relabelTatePairing_naturality` with the identity in the left slot (mirror of
+`relabelTatePairing_naturality_left`). -/
+-- blueprint.tex cup:tate transported along foundations:conj (Prop. 1.18)
+lemma relabelTatePairing_naturality_right (e : H₁ ≃* H₂) {A B B' C C' : Rep k H₂}
+    (f : B ⟶ B') (g : C ⟶ C') (φ : A ⊗ B' ⟶ C') (φ₂ : A ⊗ B ⟶ C)
+    (h : MonoidalCategory.tensorHom (𝟙 A) f ≫ φ = φ₂ ≫ g) :
+    MonoidalCategory.tensorHom (𝟙 ((Rep.resFunctor.{u} e.toMonoidHom).obj A))
+        ((Rep.resFunctor.{u} e.toMonoidHom).map f) ≫ relabelTatePairing e φ
+      = relabelTatePairing e φ₂ ≫ (Rep.resFunctor.{u} e.toMonoidHom).map g := by
+  have h' := relabelTatePairing_naturality e (𝟙 A) f g φ φ₂ h
+  rwa [CategoryTheory.Functor.map_id] at h'
+
+/-- `tateCohomologyIsoOfCompatiblePair_δ_naturality` for the canonical
+(identity-coefficient) compatible pair between a short exact sequence `S` of
+`H₂`-representations and its restriction `Res_e S`. -/
+-- blueprint.tex foundations:conj (Prop. 1.18)
+lemma tateCohomologyIsoOfCompatiblePair_refl_δ (e : H₁ ≃* H₂)
+    {S : ShortComplex (Rep k H₂)} (hS : S.ShortExact) (n : ℤ) :
+    (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
+          (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj S.X₃)) n).hom
+        ≫ TateCohomology.δ ((Rep.shortExact_res (k := k) e.toMonoidHom).2 hS) n
+      = TateCohomology.δ hS n
+        ≫ (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
+          (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj S.X₁)) (n + 1)).hom :=
+  CFT.Foundations.tateCohomologyIsoOfCompatiblePair_δ_naturality e
+    ((Rep.shortExact_res (k := k) e.toMonoidHom).2 hS) hS
+    (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj S.X₁))
+    (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj S.X₂))
+    (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj S.X₃))
+    (by aesop_cat) (by aesop_cat) n
+
+/-- The connecting map of `Res_e S` is the connecting map of `S` conjugated by the
+canonical compatible-pair isomorphisms (`tateCohomologyIsoOfCompatiblePair_refl_δ`
+solved for the restricted `δ`). -/
+-- blueprint.tex foundations:conj (Prop. 1.18)
+lemma tateCohomologyIsoOfCompatiblePair_refl_conj_δ (e : H₁ ≃* H₂)
+    {S : ShortComplex (Rep k H₂)} (hS : S.ShortExact) (n : ℤ) :
+    (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
+          (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj S.X₃)) n).inv
+        ≫ TateCohomology.δ hS n
+        ≫ (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
+          (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj S.X₁)) (n + 1)).hom
+      = TateCohomology.δ ((Rep.shortExact_res (k := k) e.toMonoidHom).2 hS) n :=
+  (Iso.inv_comp_eq _).2 (tateCohomologyIsoOfCompatiblePair_refl_δ e hS n).symm
+
+/-- The canonical compatible-pair isomorphism followed by a coefficient isomorphism
+`φ : Res_e X ≅ Y` is the compatible-pair isomorphism of `φ`. -/
+-- blueprint.tex foundations:conj (Prop. 1.18)
+lemma tateCohomologyIsoOfCompatiblePair_refl_hom_comp_map (e : H₁ ≃* H₂) (X : Rep k H₂)
+    {Y : Rep k H₁} (φ : (Rep.resFunctor.{u} e.toMonoidHom).obj X ≅ Y) (n : ℤ) :
+    (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
+          (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj X)) n).hom
+        ≫ (tateCohomologyFunctor n).map φ.hom
+      = (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e φ n).hom := by
+  have h := CFT.Foundations.tateCohomologyIsoOfCompatiblePair_naturality e
+    (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj X)) φ (𝟙 X) φ.hom (by aesop_cat) n
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp] at h
+  exact h.symm
+
+/-- `tateCohomologyIsoOfCompatiblePair_refl_hom_comp_map` solved for the canonical
+isomorphism. -/
+-- blueprint.tex foundations:conj (Prop. 1.18)
+lemma tateCohomologyIsoOfCompatiblePair_refl_hom_eq (e : H₁ ≃* H₂) (X : Rep k H₂)
+    {Y : Rep k H₁} (φ : (Rep.resFunctor.{u} e.toMonoidHom).obj X ≅ Y) (n : ℤ) :
+    (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
+          (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj X)) n).hom
+      = (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e φ n).hom
+        ≫ (tateCohomologyFunctor n).map φ.inv := by
+  rw [← tateCohomologyIsoOfCompatiblePair_refl_hom_comp_map e X φ n, Category.assoc,
+    ← (tateCohomologyFunctor n).map_comp, φ.hom_inv_id, CategoryTheory.Functor.map_id,
+    Category.comp_id]
 
 /-- **The transported Tate cup family over `H₂`.**  For a group isomorphism
 `e : H₁ ≃* H₂`, the Tate cup product on `H₁` (at the restricted coefficients
@@ -252,6 +340,8 @@ theorem invariantsCup_relabelH0_naturality (e : H₁ ≃* H₂)
 conjugate `tateCup_isTateCup.functorial` on `H₁` by the coefficient naturality of the
 compatible-pair isomorphisms. -/
 -- blueprint.tex cup:tate (Prop. 2.13) transported along foundations:conj (Prop. 1.18)
+-- Length (~30 lines, under the 40-line threshold since revision 2 of port-cup-l22-1): the
+-- pairing square is `relabelTatePairing_naturality`; the three `natX` are one conjugation each.
 theorem tateCupOfRelabel_functorial (e : H₁ ≃* H₂) :
     ∀ {A B C A' B' C' : Rep k H₂} (fA : A ⟶ A') (fB : B ⟶ B') (fC : C ⟶ C')
       (φ : A ⊗ B ⟶ C) (φ' : A' ⊗ B' ⟶ C')
@@ -273,21 +363,10 @@ theorem tateCupOfRelabel_functorial (e : H₁ ≃* H₂) :
     (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj C))
     (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj C')) fC
     ((Rep.resFunctor.{u} e.toMonoidHom).map fC) (by simp) (p + q)
-  have hsq : MonoidalCategory.tensorHom ((Rep.resFunctor.{u} e.toMonoidHom).map fA)
-        ((Rep.resFunctor.{u} e.toMonoidHom).map fB) ≫ relabelTatePairing e φ'
-      = relabelTatePairing e φ ≫ (Rep.resFunctor.{u} e.toMonoidHom).map fC := by
-    apply Rep.hom_ext
-    apply Representation.IntertwiningMap.ext
-    refine TensorProduct.ext' fun a b => ?_
-    have key := congrArg (fun L : (A ⊗ B : Rep k H₂) →ₗ[k] C' => L (a ⊗ₜ[k] b))
-      (congrArg (fun t : (A ⊗ B : Rep k H₂) ⟶ C' => t.hom.toLinearMap) hsquare)
-    simp only [Rep.hom_comp, relabelTatePairing, Rep.hom_ofHom, Rep.hom_tensorHom] at key ⊢
-    simpa [relabelTatePairing, Rep.resMap_hom_toLinearMap, TensorProduct.map_tmul] using key
   have hfun := (tateCup_isTateCup (k := k) (G := H₁)).functorial
     ((Rep.resFunctor.{u} e.toMonoidHom).map fA) ((Rep.resFunctor.{u} e.toMonoidHom).map fB)
     ((Rep.resFunctor.{u} e.toMonoidHom).map fC) (relabelTatePairing e φ)
-    (relabelTatePairing e φ')
-    hsq p q
+    (relabelTatePairing e φ') (relabelTatePairing_naturality e fA fB fC φ' φ hsquare) p q
   have natC' : (tateCohomologyFunctor (p + q)).map ((Rep.resFunctor.{u} e.toMonoidHom).map fC)
       ≫ (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
           (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj C')) (p + q)).inv
@@ -333,6 +412,9 @@ theorem tateCupOfRelabel_degree_zero (e : H₁ ≃* H₂) (A B C : Rep k H₂) (
 `tateCupOfRelabel e`: conjugate `tateCup_isTateCup.delta_left` on `H₁` by the
 `δ`-naturality of the compatible-pair isomorphisms. -/
 -- blueprint.tex cup:tate (Prop. 2.13) transported along foundations:conj (Prop. 1.18)
+-- Length: the blocks shared with `delta_right` (pairing squares, `δ`-conjugations) are
+-- extracted as `relabelTatePairing_naturality_left/right` and
+-- `tateCohomologyIsoOfCompatiblePair_refl_δ`/`_refl_conj_δ` (revision 2 of port-cup-l22-1).
 theorem tateCupOfRelabel_delta_left (e : H₁ ≃* H₂) :
     ∀ {SA SC : ShortComplex (Rep k H₂)} (hSA : SA.ShortExact)
       (hSC : SC.ShortExact) (B : Rep k H₂)
@@ -345,44 +427,18 @@ theorem tateCupOfRelabel_delta_left (e : H₁ ≃* H₂) :
         tateCupOfRelabel (k := k) e SA.X₃ B SC.X₃ φ'' p q ≫ TateCohomology.δ hSC (p + q) ≫
           eqToHom (by rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring]) := by
   intro SA SC hSA hSC B φ φ' φ'' hf' hf'' p q
-  have hSA' := (Rep.shortExact_res (k := k) e.toMonoidHom).2 hSA
-  have hSC' := (Rep.shortExact_res (k := k) e.toMonoidHom).2 hSC
-  have hψ' : MonoidalCategory.tensorHom ((Rep.resFunctor.{u} e.toMonoidHom).map SA.f)
-        (𝟙 ((Rep.resFunctor.{u} e.toMonoidHom).obj B)) ≫ relabelTatePairing e φ
-      = relabelTatePairing e φ' ≫ (Rep.resFunctor.{u} e.toMonoidHom).map SC.f := by
-    have h := relabelTatePairing_naturality e SA.f (𝟙 B) SC.f φ φ' hf'
-    rwa [CategoryTheory.Functor.map_id] at h
-  have hψ'' : relabelTatePairing e φ ≫ (Rep.resFunctor.{u} e.toMonoidHom).map SC.g
-      = MonoidalCategory.tensorHom ((Rep.resFunctor.{u} e.toMonoidHom).map SA.g)
-        (𝟙 ((Rep.resFunctor.{u} e.toMonoidHom).obj B)) ≫ relabelTatePairing e φ'' := by
-    have h := relabelTatePairing_naturality e SA.g (𝟙 B) SC.g φ'' φ hf''.symm
-    rw [CategoryTheory.Functor.map_id] at h
-    exact h.symm
-  have hL1 := (tateCup_isTateCup (k := k) (G := H₁)).delta_left hSA' hSC'
-      ((Rep.resFunctor.{u} e.toMonoidHom).obj B)
-      (relabelTatePairing e φ) (relabelTatePairing e φ') (relabelTatePairing e φ'')
-      hψ' hψ'' p q
-  have hδA := CFT.Foundations.tateCohomologyIsoOfCompatiblePair_δ_naturality e hSA' hSA
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SA.X₁))
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SA.X₂))
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SA.X₃))
-      (by aesop_cat) (by aesop_cat) p
-  have hδC := CFT.Foundations.tateCohomologyIsoOfCompatiblePair_δ_naturality e hSC' hSC
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SC.X₁))
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SC.X₂))
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SC.X₃))
-      (by aesop_cat) (by aesop_cat) (p + q)
+  -- The `H₁` clause for the restricted data, and the two `δ`-conjugations.
+  have hL1 := (tateCup_isTateCup (k := k) (G := H₁)).delta_left
+    ((Rep.shortExact_res (k := k) e.toMonoidHom).2 hSA)
+    ((Rep.shortExact_res (k := k) e.toMonoidHom).2 hSC)
+    ((Rep.resFunctor.{u} e.toMonoidHom).obj B)
+    (relabelTatePairing e φ) (relabelTatePairing e φ') (relabelTatePairing e φ'')
+    (relabelTatePairing_naturality_left e SA.f SC.f φ φ' hf')
+    (relabelTatePairing_naturality_left e SA.g SC.g φ'' φ hf''.symm).symm p q
+  have hδA := tateCohomologyIsoOfCompatiblePair_refl_δ e hSA p
+  have hδC' := tateCohomologyIsoOfCompatiblePair_refl_conj_δ e hSC (p + q)
   simp only [tateCupOfRelabel]
-  simp only [ShortComplex.map, Rep.resFunctor] at hδA hδC hL1
-  have hδC' :
-      (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
-            (Iso.refl (Rep.of (SC.X₃.ρ.comp e.toMonoidHom))) (p + q)).inv
-          ≫ TateCohomology.δ hSC (p + q)
-          ≫ (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
-            (Iso.refl (Rep.of (SC.X₁.ρ.comp e.toMonoidHom))) ((p + q) + 1)).hom
-        = TateCohomology.δ hSC' (p + q) :=
-    (Iso.inv_comp_eq _).2 hδC.symm
-  simp only [ShortComplex.map, Rep.resFunctor] at hδC'
+  simp only [ShortComplex.map, Rep.resFunctor] at hδA hδC' hL1
   rw [tensorHom_comp_tensorHom_assoc, Category.id_comp, ← hδA,
     show (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
             (Iso.refl (Rep.of (B.ρ.comp e.toMonoidHom))) q).hom
@@ -399,6 +455,7 @@ theorem tateCupOfRelabel_delta_left (e : H₁ ≃* H₂) :
 /-- Clause (iv) (`delta_right`) of `IsTateCup` for the transported family
 `tateCupOfRelabel e`: as `tateCupOfRelabel_delta_left`, plus the sign `(-1)ᵖ`. -/
 -- blueprint.tex cup:tate (Prop. 2.13) transported along foundations:conj (Prop. 1.18)
+-- Length: as `delta_left` (shared blocks extracted); the extra lines resolve the `(-1)ᵖ` sign.
 theorem tateCupOfRelabel_delta_right (e : H₁ ≃* H₂) :
     ∀ (A : Rep k H₂) {SB SC : ShortComplex (Rep k H₂)} (hSB : SB.ShortExact)
       (hSC : SC.ShortExact)
@@ -412,44 +469,18 @@ theorem tateCupOfRelabel_delta_right (e : H₁ ≃* H₂) :
         MonoidalCategory.tensorHom (𝟙 (tateCohomology A p)) (TateCohomology.δ hSB q) ≫
           tateCupOfRelabel (k := k) e A SB.X₁ SC.X₁ φ' p (q + 1) := by
   intro A SB SC hSB hSC φ φ' φ'' hf' hf'' p q
-  have hSB' := (Rep.shortExact_res (k := k) e.toMonoidHom).2 hSB
-  have hSC' := (Rep.shortExact_res (k := k) e.toMonoidHom).2 hSC
-  have hψ' : MonoidalCategory.tensorHom (𝟙 ((Rep.resFunctor.{u} e.toMonoidHom).obj A))
-        ((Rep.resFunctor.{u} e.toMonoidHom).map SB.f) ≫ relabelTatePairing e φ
-      = relabelTatePairing e φ' ≫ (Rep.resFunctor.{u} e.toMonoidHom).map SC.f := by
-    have h := relabelTatePairing_naturality e (𝟙 A) SB.f SC.f φ φ' hf'
-    rwa [CategoryTheory.Functor.map_id] at h
-  have hψ'' : relabelTatePairing e φ ≫ (Rep.resFunctor.{u} e.toMonoidHom).map SC.g
-      = MonoidalCategory.tensorHom (𝟙 ((Rep.resFunctor.{u} e.toMonoidHom).obj A))
-        ((Rep.resFunctor.{u} e.toMonoidHom).map SB.g) ≫ relabelTatePairing e φ'' := by
-    have h := relabelTatePairing_naturality e (𝟙 A) SB.g SC.g φ'' φ hf''.symm
-    rw [CategoryTheory.Functor.map_id] at h
-    exact h.symm
+  -- The `H₁` clause for the restricted data, and the two `δ`-conjugations.
   have hL1 := (tateCup_isTateCup (k := k) (G := H₁)).delta_right
-      ((Rep.resFunctor.{u} e.toMonoidHom).obj A) hSB' hSC'
-      (relabelTatePairing e φ) (relabelTatePairing e φ') (relabelTatePairing e φ'')
-      hψ' hψ'' p q
-  have hδB := CFT.Foundations.tateCohomologyIsoOfCompatiblePair_δ_naturality e hSB' hSB
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SB.X₁))
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SB.X₂))
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SB.X₃))
-      (by aesop_cat) (by aesop_cat) q
-  have hδC := CFT.Foundations.tateCohomologyIsoOfCompatiblePair_δ_naturality e hSC' hSC
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SC.X₁))
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SC.X₂))
-      (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj SC.X₃))
-      (by aesop_cat) (by aesop_cat) (p + q)
+    ((Rep.resFunctor.{u} e.toMonoidHom).obj A)
+    ((Rep.shortExact_res (k := k) e.toMonoidHom).2 hSB)
+    ((Rep.shortExact_res (k := k) e.toMonoidHom).2 hSC)
+    (relabelTatePairing e φ) (relabelTatePairing e φ') (relabelTatePairing e φ'')
+    (relabelTatePairing_naturality_right e SB.f SC.f φ φ' hf')
+    (relabelTatePairing_naturality_right e SB.g SC.g φ'' φ hf''.symm).symm p q
+  have hδB := tateCohomologyIsoOfCompatiblePair_refl_δ e hSB q
+  have hδC' := tateCohomologyIsoOfCompatiblePair_refl_conj_δ e hSC (p + q)
   simp only [tateCupOfRelabel]
-  simp only [ShortComplex.map, Rep.resFunctor] at hδB hδC hL1
-  have hδC' :
-      (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
-            (Iso.refl (Rep.of (SC.X₃.ρ.comp e.toMonoidHom))) (p + q)).inv
-          ≫ TateCohomology.δ hSC (p + q)
-          ≫ (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
-            (Iso.refl (Rep.of (SC.X₁.ρ.comp e.toMonoidHom))) ((p + q) + 1)).hom
-        = TateCohomology.δ hSC' (p + q) :=
-    (Iso.inv_comp_eq _).2 hδC.symm
-  simp only [ShortComplex.map, Rep.resFunctor] at hδC'
+  simp only [ShortComplex.map, Rep.resFunctor] at hδB hδC' hL1
   rw [tensorHom_comp_tensorHom_assoc, Category.id_comp, ← hδB,
     show (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
             (Iso.refl (Rep.of (A.ρ.comp e.toMonoidHom))) p).hom
@@ -461,25 +492,16 @@ theorem tateCupOfRelabel_delta_right (e : H₁ ≃* H₂) :
   rw [← hδC']
   have tailEq := isoDeg_eqToHom e SC.X₁ (show ((p + q) + 1 : ℤ) = p + (q + 1) by ring)
   simp only [Rep.resFunctor] at tailEq
-  simp only [Category.assoc]
-  -- All conjugating isos and both `δ`s are now in `of`-form.  The RHS `(-1)^p.natAbs • _`
-  -- carries the `ModuleCat.instSMulHom` `SMul` instance from `hL1`, on which
-  -- `Linear.smul_comp`/`comp_smul` will not fire; instead we resolve the sign
-  -- `(-1)^p.natAbs = ±1` by the parity of `p`, reducing the scalar to `one_smul`
-  -- (resp. `neg_one_smul`, whose `-` commutes with `≫` via the keyed
-  -- `Preadditive.neg_comp`/`comp_neg`), after which the degree bookkeeping closes
-  -- exactly as in the `delta_left` clause.
-  rcases Int.even_or_odd p with hp | hp
-  · rw [Even.neg_one_pow (Int.natAbs_even.mpr hp)]
-    rw [one_smul, one_smul]
-    simp only [Category.assoc]
-    rw [tailEq]
-    simp only [Category.comp_id]
-  · rw [Odd.neg_one_pow (Int.natAbs_odd.mpr hp)]
-    rw [neg_one_smul, neg_one_smul]
-    simp only [Preadditive.neg_comp, Preadditive.comp_neg, Category.assoc]
-    rw [tailEq]
-    simp only [Category.comp_id]
+  -- The RHS `(-1)^p.natAbs • _` carries the `ModuleCat.instSMulHom` `SMul` instance from
+  -- `hL1`, on which `Linear.smul_comp`/`comp_smul` will not fire; instead resolve the sign
+  -- to `±1` (`neg_one_pow_eq_or`), after which the degree bookkeeping closes as in
+  -- `delta_left`.
+  rcases neg_one_pow_eq_or k p.natAbs with h | h <;> rw [h]
+  · rw [one_smul, one_smul]
+    simp only [Category.assoc, tailEq, Category.comp_id]
+  · rw [neg_one_smul, neg_one_smul]
+    simp only [Preadditive.neg_comp, Preadditive.comp_neg, Category.assoc, tailEq,
+      Category.comp_id]
 
 /-- The transported family `tateCupOfRelabel e` satisfies `IsTateCup`.  The four
 clauses follow from the corresponding clauses of `tateCup_isTateCup` on `H₁`
@@ -513,6 +535,8 @@ carried by `cupCoeff`/`φC` (the identity on underlying vectors in the
 `infTransCoeffIso` instance). -/
 -- blueprint.tex cup:tate (Prop. 2.13, functoriality) transported along
 -- foundations:conj (Prop. 1.18); used by profinite-cup:pairing (cor:profinite-cup-pairing)
+-- Length: the `A`/`B`/`C` slot conjugations are the extracted
+-- `tateCohomologyIsoOfCompatiblePair_refl_hom_eq`/`_refl_hom_comp_map` (revision 2).
 theorem tateCup_compatiblePair (e : H₁ ≃* H₂)
     (A B C : Rep k H₂) (A' B' C' : Rep k H₁)
     (φA : (Rep.resFunctor.{u} e.toMonoidHom).obj A ≅ A')
@@ -531,14 +555,6 @@ theorem tateCup_compatiblePair (e : H₁ ≃* H₂)
   -- The transported family over `H₂` coincides with `tateCup (G := H₂)` by uniqueness.
   have heq : tateCupOfRelabel (k := k) e = tateCup (k := k) (G := H₂) :=
     isTateCup_unique _ _ (tateCupOfRelabel_isTateCup e) tateCup_isTateCup
-  -- Coefficient-module naturality of the conjugating isos (identity vs. `φ_`) in each slot.
-  have nA := CFT.Foundations.tateCohomologyIsoOfCompatiblePair_naturality e
-    (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj A)) φA (𝟙 A) φA.hom (by aesop_cat) p
-  have nB := CFT.Foundations.tateCohomologyIsoOfCompatiblePair_naturality e
-    (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj B)) φB (𝟙 B) φB.hom (by aesop_cat) q
-  have nC := CFT.Foundations.tateCohomologyIsoOfCompatiblePair_naturality e
-    (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj C)) φC (𝟙 C) φC.hom (by aesop_cat) (p + q)
-  simp only [CategoryTheory.Functor.map_id, Category.id_comp] at nA nB nC
   -- The pairing square over `H₁` matching the relabeled pairing to `φ'`, from `hφ`.
   have hsq : MonoidalCategory.tensorHom φA.hom φB.hom ≫ φ'
       = relabelTatePairing e φ ≫ φC.hom := by
@@ -553,23 +569,13 @@ theorem tateCup_compatiblePair (e : H₁ ≃* H₂)
     exact key
   have hfun := (tateCup_isTateCup (k := k) (G := H₁)).functorial
     φA.hom φB.hom φC.hom (relabelTatePairing e φ) φ' hsq p q
-  -- Solve the `Iso.refl`-slot `.hom` for the `φ_`-slot `.hom` in slots `A`, `B`.
-  have hA : (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
-        (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj A)) p).hom
-      = (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e φA p).hom
-        ≫ (tateCohomologyFunctor p).map φA.inv := by
-    rw [nA, Category.assoc, ← Functor.map_comp]
-    simp
-  have hB : (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e
-        (Iso.refl ((Rep.resFunctor.{u} e.toMonoidHom).obj B)) q).hom
-      = (CFT.Foundations.tateCohomologyIsoOfCompatiblePair e φB q).hom
-        ≫ (tateCohomologyFunctor q).map φB.inv := by
-    rw [nB, Category.assoc, ← Functor.map_comp]
-    simp
-  -- Rewrite the RHS: `tateCup (G := H₂) = tateCupOfRelabel e`, then unfold.
+  -- Rewrite the RHS: `tateCup (G := H₂) = tateCupOfRelabel e`, unfold, and trade the
+  -- canonical isos for the `φ_`-isos in each slot.
   rw [← heq]
   simp only [tateCupOfRelabel]
-  rw [hA, hB, nC]
+  rw [tateCohomologyIsoOfCompatiblePair_refl_hom_eq e A φA,
+    tateCohomologyIsoOfCompatiblePair_refl_hom_eq e B φB,
+    ← tateCohomologyIsoOfCompatiblePair_refl_hom_comp_map e C φC]
   -- Fuse the tensor factors and cancel the isos.
   simp only [Category.assoc]
   rw [tensorHom_comp_tensorHom_assoc]

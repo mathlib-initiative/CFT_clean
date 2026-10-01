@@ -64,6 +64,32 @@
   "task": "port-cup-l22-1",
   "date": "2026-10-01"
  },
+ "CFT.Cup.Functorial::backward.isDefEq.respectTransparency.types=false::shiftUpTensorRightRes_hφ'": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "Representation.tprod",
+   "TensorProduct.map",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj"
+  ],
+  "note": "Declared marker carried over from port-source; removing it breaks the `rw [Category.comp_id, Category.id_comp]` (pattern `𝟙 _ ≫ _` not found: the target is not type-correct at `.implicit` — the `(S.map (Rep.resFunctor H.subtype)).Xᵢ ⊗ Rep.res H.subtype B` objects match the restricted tensored SES `shiftUpTensorRightRes` only by unfolding Mathlib's tensor/restriction structure). seamcheck .lake/port-seams.json: needs_ours = [], only Mathlib definitions unfold; removal re-tested in revision 2 of port-cup-l22-1.",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-02"
+ },
+ "CFT.Cup.Functorial::backward.isDefEq.respectTransparency.types=false::shiftUpTensorRightRes_hφ''": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "Representation.tprod",
+   "TensorProduct.map",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj"
+  ],
+  "note": "Mirror of `shiftUpTensorRightRes_hφ'`: declared marker carried over from port-source, load-bearing for the `rw` (removal re-tested in revision 2 of port-cup-l22-1); seamcheck needs_ours = [], only Mathlib definitions unfold.",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-02"
+ },
  "CFT.Cup.TateGroupIso::backward.isDefEq.respectTransparency.types=false::tateCup_compatiblePair": {
   "cause": "construction",
   "needs": [

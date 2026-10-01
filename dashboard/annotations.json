@@ -5166,6 +5166,35 @@
   "evidence": ".lake/fm-seams.json: declared, needs [CategoryTheory.ShortComplex.moduleCatLeftHomologyData] only.",
   "task": "port-profinitecohomology-l01-6-1-1"
  },
+ "CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology::upstream::termTopology_continuous_chain_d": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.equivFunOnFinite",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Finsupp.addEquivFunOnFinite",
+   "Finsupp.onFinset",
+   "Finsupp.zipWith",
+   "CochainComplex.ConnectData.X",
+   "Finsupp.mapRange"
+  ],
+  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck .lake/seams_Topology.json, task port-classformations-l13-2-1). The generic lemma that replaced the four copies `CFT.Duality.termTopology_`, `flexTermTopology_`, `wholeTermTopology_`, `normImageTermTopology_continuous_chain_d` (whose `.types=false` markers and annotations are removed: the generic proof builds without the option, and the one-line instances are seam-free). Non-convention Mathlib constant: `Finsupp.addEquivFunOnFinite` — the negative-degree term `(tateComplex M).X (-(m+2))` is read at its `Finsupp` spelling and its topology at the `Finsupp.addEquivFunOnFinite`-induced one; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l13-2-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology::upstream::termTopology_continuous_tateNorm": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.equivFunOnFinite",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Finsupp.addEquivFunOnFinite",
+   "CochainComplex.ConnectData.X",
+   "Representation.norm",
+   "Finsupp.lsum"
+  ],
+  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck .lake/seams_Topology.json, task port-classformations-l13-2-1). The generic lemma that replaced the four copies `*TermTopology_continuous_tateNorm` (the flex/whole `upstream::` annotations are removed: their one-line instances are seam-free). Non-convention Mathlib constant: `Finsupp.addEquivFunOnFinite` — the degree-`(-1)` term is read at its `Finsupp` spelling; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l13-2-1",
+  "date": "2026-10-07"
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::homologyMap_normShortComplexZero_comp_presentation": {
   "cause": "upstream",
   "needs": [],
@@ -6732,21 +6761,6 @@
   "task": "port-classformations-l11-1",
   "date": "2026-10-01"
  },
- "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexTermTopology_continuous_chain_d": {
-  "cause": "upstream",
-  "needs": [
-   "Finsupp.equivFunOnFinite",
-   "CochainComplex.ConnectData.cochainComplex",
-   "Finsupp.addEquivFunOnFinite",
-   "Finsupp.onFinset",
-   "Finsupp.zipWith",
-   "CochainComplex.ConnectData.X",
-   "Finsupp.mapRange"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are `Finsupp.addEquivFunOnFinite`.",
-  "task": "port-classformations-l11-1",
-  "date": "2026-10-01"
- },
  "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexTermTopology_continuous_restrictedInfTransTateTerm": {
   "cause": "upstream",
   "needs": [
@@ -6893,20 +6907,6 @@
   "task": "port-classformations-l11-1",
   "date": "2026-10-01"
  },
- "CFT.ClassFormations.FlexibilityLayerCompact::upstream::flexTermTopology_continuous_tateNorm": {
-  "cause": "upstream",
-  "needs": [
-   "Finsupp.equivFunOnFinite",
-   "CochainComplex.ConnectData.cochainComplex",
-   "Finsupp.addEquivFunOnFinite",
-   "CochainComplex.ConnectData.X",
-   "Representation.norm",
-   "Finsupp.lsum"
-  ],
-  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck, task port-classformations-l11-1). Non-convention Mathlib constants: `Finsupp.addEquivFunOnFinite` — the proof reads a `tateComplex`/`CochainComplex.ConnectData` or `HomologicalComplex.sc` carrier at its concrete (`Finsupp`/kernel) spelling; Mathlib-design, roadmap only.",
-  "task": "port-classformations-l11-1",
-  "date": "2026-10-01"
- },
  "CFT.ClassFormations.FlexibilityLayerCompact::upstream::flexTransitionLiftPsi_norm_ker": {
   "cause": "upstream",
   "needs": [
@@ -6933,21 +6933,6 @@
    "Function.Injective"
   ],
   "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l12-4 after tagging `wholeLayerHomologyEquiv`/`scHomologyEquiv` (verdicts under dashboard/definitions/): without it the build fails at a tactic step (`rw`/`simp` pattern spelled at the `tateComplex`/`ShortComplex` carrier, goal at the `Finsupp`/kernel/`moduleCatLeftHomologyData` one; e.g. `simp made no progress` with `Submodule.Quotient.mk` at `ker ⧸ range` vs the `moduleCatLeftHomologyData.H` carrier). seamcheck (.lake/seams3.json) lists no `CFT` constant in the minimised load-bearing set; non-convention Mathlib constants: none.",
-  "task": "port-classformations-l12-4",
-  "date": "2026-10-01"
- },
- "CFT.ClassFormations.WholeLayerCompact::backward.isDefEq.respectTransparency.types=false::wholeTermTopology_continuous_chain_d": {
-  "cause": "upstream",
-  "needs": [
-   "Finsupp.equivFunOnFinite",
-   "CochainComplex.ConnectData.cochainComplex",
-   "Finsupp.addEquivFunOnFinite",
-   "Finsupp.onFinset",
-   "Finsupp.zipWith",
-   "CochainComplex.ConnectData.X",
-   "Finsupp.mapRange"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l12-4 after tagging `wholeLayerHomologyEquiv`/`scHomologyEquiv` (verdicts under dashboard/definitions/): without it the build fails at a tactic step (`rw`/`simp` pattern spelled at the `tateComplex`/`ShortComplex` carrier, goal at the `Finsupp`/kernel/`moduleCatLeftHomologyData` one; e.g. `simp made no progress` with `Submodule.Quotient.mk` at `ker ⧸ range` vs the `moduleCatLeftHomologyData.H` carrier). seamcheck (.lake/seams3.json) lists no `CFT` constant in the minimised load-bearing set; non-convention Mathlib constants: `Finsupp.addEquivFunOnFinite`.",
   "task": "port-classformations-l12-4",
   "date": "2026-10-01"
  },
@@ -7017,20 +7002,6 @@
   "task": "port-classformations-l12-4",
   "date": "2026-10-02"
  },
- "CFT.ClassFormations.WholeLayerCompact::upstream::wholeTermTopology_continuous_tateNorm": {
-  "cause": "upstream",
-  "needs": [
-   "Finsupp.equivFunOnFinite",
-   "CochainComplex.ConnectData.cochainComplex",
-   "Finsupp.addEquivFunOnFinite",
-   "CochainComplex.ConnectData.X",
-   "Representation.norm",
-   "Finsupp.lsum"
-  ],
-  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck, task port-classformations-l12-4). Non-convention Mathlib constants: `Finsupp.addEquivFunOnFinite` — the proof reads a `tateComplex`/`CochainComplex.ConnectData` or `HomologicalComplex.sc` carrier at its concrete (`Finsupp`/kernel/quotient) spelling; Mathlib-design, roadmap only.",
-  "task": "port-classformations-l12-4",
-  "date": "2026-10-01"
- },
  "CFT.ClassFormations.LayerTateCompact::backward.isDefEq.respectTransparency.types=false::finite_setOf_circle_pow_eq_one": {
   "cause": "upstream",
   "needs": [
@@ -7082,20 +7053,6 @@
    "Equiv.refl"
   ],
   "note": "Inherited from port-source (BUMP-era `.types` marker): the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual U)` of `flexTateNegOneLimitSub` matches the evaluated family `F.layerTateNegOneQuot U'` only after unfolding Mathlib's `OrderDual.ofDual`/`OrderDual.toDual` (`Equiv.refl`). Removal tested in this task: without the marker the build fails (`failed to synthesize AddCommMonoid ((i : (OpenNormalSubgroup G)ᵒᵈ) → F.layerTateNegOneQuot i)` at `LinearMap.proj U`, and the dependent `rfl`/`change`/`rw [mem_flexTateNegOneLimitSub]` steps of the cone and its `IsLimit`). No CFT definition involved: the marker sits on a data declaration (not seamchecked); same idiom as `DegreeZeroFlexibilityLimit`.",
-  "task": "port-classformations-l13-2",
-  "date": "2026-10-06"
- },
- "CFT.ClassFormations.NormImageHomologyCompact::backward.isDefEq.respectTransparency.types=false::normImageTermTopology_continuous_chain_d": {
-  "cause": "upstream",
-  "needs": [
-   "Finsupp.addEquivFunOnFinite",
-   "Finsupp.equivFunOnFinite",
-   "CochainComplex.ConnectData.cochainComplex",
-   "CochainComplex.ConnectData.X",
-   "Finsupp.onFinset",
-   "Finsupp.zipWith"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker); the norm-image copy of `WholeLayerCompact.wholeTermTopology_continuous_chain_d` (same annotation there). Removal tested in task port-classformations-l13-2: without it `simp only [ite_eq_left h]` makes no progress (the `Finsupp.single`/`ite` coordinates of the chain boundary are spelled at the `Finsupp.addEquivFunOnFinite` model of `CochainComplex.ConnectData.X`). seamcheck lists no CFT constant in the load-bearing set. The other three BUMP-era markers of this module (`normImageTermTopology_continuous_tateNorm`, `normImageBoundaries`, `normImageQuotTopology` incl. `backward.defeqAttrib.useBackward`) were dead and are removed (data-declaration term hashes unchanged).",
   "task": "port-classformations-l13-2",
   "date": "2026-10-06"
  }

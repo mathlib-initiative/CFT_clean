@@ -74,6 +74,7 @@ Its object value `B ↦ B^V = fixedRep B V` (underlying module) and its map
 defining SES, so that the assembled layer `ShortComplex`, evaluated at `V`, is
 `forget₂` of the mapped SES `(-).map (Rep.quotientToInvariantsFunctor V)`. -/
 -- blueprint.tex foundations:les — layer-`V` invariants coefficient functor at module level
+@[implicit_reducible]
 noncomputable def layerQTIForget (U : OpenNormalSubgroup G) (V : LayerInfResIndexCat U) :
     Rep.{u} k G ⥤ ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -83,6 +84,7 @@ noncomputable def layerQTIForget (U : OpenNormalSubgroup G) (V : LayerInfResInde
 /-- The **object value** of the layer coefficient functor: `B^V = fixedRep B V`
 (underlying module of the `V`-invariants). -/
 -- blueprint.tex foundations:les — layer term object `B^V`
+@[implicit_reducible]
 noncomputable def layerFixedModObj (B : Rep.{u} k G) (U : OpenNormalSubgroup G)
     (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   (layerQTIForget U V).obj B
@@ -92,6 +94,7 @@ noncomputable def layerFixedModObj (B : Rep.{u} k G) (U : OpenNormalSubgroup G)
 level (`Submodule.inclusion (invariants_comp_subtype_mono h)`), i.e. viewing a
 `V`-invariant vector as a `V'`-invariant vector (`V' ≤ V ⇒ B^V ⊆ B^{V'}`). -/
 -- blueprint.tex foundations:les — layer term transition map (coefficient inclusion)
+@[implicit_reducible]
 noncomputable def layerFixedModMap (B : Rep.{u} k G) (U : OpenNormalSubgroup G)
     {P Q : LayerInfResIndexCat U} (h : (Q.obj.unop : Subgroup G) ≤ P.obj.unop) :
     layerFixedModObj B U P ⟶ layerFixedModObj B U Q :=
@@ -121,6 +124,7 @@ maps `layerFixedModMap` (functoriality `layerFixedModMap_refl` /
 `layerFixedModMap_comp`).  Instantiated at `B ∈ {A, contInd A, contShiftUp A}`
 these are `X₁ / X₂ / X₃` of the layer invariants SES. -/
 -- blueprint.tex foundations:les — layer coefficient term functor
+@[implicit_reducible]
 noncomputable def layerFixedMod (B : Rep.{u} k G) (U : OpenNormalSubgroup G) :
     LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerFixedModObj B U V
@@ -142,6 +146,7 @@ layer-`V` invariants of a `G`-map `φ : B ⟶ C`, i.e. `(layerQTIForget U V).map
 (`forget₂` of `(Rep.quotientToInvariantsFunctor V).map φ`).  On underlying
 vectors it sends `⟨x, hx⟩ ↦ ⟨φ.hom x, _⟩`. -/
 -- blueprint.tex foundations:les — layer-`V` invariants of a `G`-map
+@[implicit_reducible]
 noncomputable def layerFixedModNatApp {B C : Rep.{u} k G} (φ : B ⟶ C)
     (U : OpenNormalSubgroup G) (V : LayerInfResIndexCat U) :
     layerFixedModObj B U V ⟶ layerFixedModObj C U V :=
@@ -165,6 +170,7 @@ theorem layerFixedModNatApp_naturality {B C : Rep.{u} k G} (φ : B ⟶ C)
 induced by a `G`-map `φ : B ⟶ C`, componentwise the layer-`V` invariants of `φ`
 (`layerFixedModNatApp`).  Naturality is `layerFixedModNatApp_naturality`. -/
 -- blueprint.tex foundations:les — natural transformation of layer coefficient functors
+@[implicit_reducible]
 noncomputable def layerFixedModNat {B C : Rep.{u} k G} (φ : B ⟶ C)
     (U : OpenNormalSubgroup G) : layerFixedMod B U ⟶ layerFixedMod C U where
   app V := layerFixedModNatApp φ U V
@@ -220,6 +226,7 @@ theorem contShiftUpLayerSESApp_zero (A : Rep.{u} k G) (U : OpenNormalSubgroup G)
 zero-composite `contShiftUpLayerSESApp_zero`.  Mirrors `layerInfResSESaDiagram`,
 but the continuous-shift SES at whole-quotient `G/V` level. -/
 -- blueprint.tex foundations:les — contShiftUp-side layer SES ShortComplex
+@[implicit_reducible]
 noncomputable def contShiftUpLayerSESDiagram (A : Rep.{u} k G) (U : OpenNormalSubgroup G) :
     ShortComplex (LayerInfResIndexCat U ⥤ ModuleCat.{u} k) :=
   ShortComplex.mk (layerFixedModNat (contShiftUpShortComplex A).f U)
@@ -245,12 +252,12 @@ theorem contShiftUpLayerSESDiagram_shortExact [TopologicalSpace k] [DiscreteTopo
     (A : Rep.{u} k G) (U : OpenNormalSubgroup G)
     (V : LayerInfResIndexCat U)
     (hVc : IsClosed ((V.obj.unop : Subgroup G) : Set G)) (hA : IsDiscrete A)
-    (h1 : IsZero ((continuousCohomology k ↥(V.obj.unop : Subgroup G) 1).obj
+    (h1 : IsZero (continuousCohomology 1
       (discreteModel (Rep.res.{u} (V.obj.unop : Subgroup G).subtype A)))) :
     ((contShiftUpLayerSESDiagram A U).map
         ((CategoryTheory.evaluation (LayerInfResIndexCat U)
           (ModuleCat.{u} k)).obj V)).ShortExact := by
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have hSE := contShiftUpInvariants_shortExact A (V.obj.unop : Subgroup G) hVc hA h1
   refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
   · exact repForget_exact hSE.exact

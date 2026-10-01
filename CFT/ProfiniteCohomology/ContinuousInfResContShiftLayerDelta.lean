@@ -80,11 +80,11 @@ layer term of the `contShiftUp`-side of the dimension-shift bridge. -/
 -- blueprint.tex foundations:dim-shift (continuous-shift layer δ-iso, `p ↦ p+1` at `p = n+1`)
 noncomputable def contShiftUpLayerδIso (A : Rep.{u} k G) (V : Subgroup G) [V.Normal]
     (hVc : IsClosed (V : Set G)) (hVopen : IsOpen (V : Set G)) (hA : IsDiscrete A)
-    (h1 : IsZero ((continuousCohomology k ↥V 1).obj
+    (h1 : IsZero (continuousCohomology 1
       (discreteModel (Rep.res.{u} V.subtype A))))
     (H : Subgroup (G ⧸ V)) (n : ℕ) :
-    groupCohomology (Rep.res H.subtype (fixedRep (contShiftUp A) V)) (n + 1)
-      ≅ groupCohomology (Rep.res H.subtype (fixedRep A V)) (n + 2) :=
+    groupCohomology (Rep.res H.subtype (Rep.quotientToInvariants (contShiftUp A) V)) (n + 1)
+      ≅ groupCohomology (Rep.res H.subtype (Rep.quotientToInvariants A V)) (n + 2) :=
   -- Restrict the layer-`V` invariants SES to the subgroup `H ≤ G ⧸ V`.  The
   -- restriction functor is exact, so the restricted sequence is short exact.
   have hSES := (contShiftUpInvariants_shortExact A V hVc hA h1).map_of_exact
@@ -115,9 +115,9 @@ the two *a priori distinct* shift objects agree:
 
   `Hᵐ(G ⧸ V, (contShiftUp A)^V) ≅ Hᵐ(G ⧸ V, shiftUp (A^V))`.
 
-The two `G ⧸ V`-representations `(contShiftUp A)^V = fixedRep (contShiftUp A) V`
+The two `G ⧸ V`-representations `(contShiftUp A)^V = Rep.quotientToInvariants (contShiftUp A) V`
 (the `V`-invariants of the global continuous coinduced shift) and
-`shiftUp (A^V) = shiftUp (fixedRep A V)` (the finite full-function coinduced
+`shiftUp (A^V) = shiftUp (Rep.quotientToInvariants A V)` (the finite full-function coinduced
 shift of `A^V` over `G ⧸ V`) are **not** isomorphic in general (session-1 recon:
 their `k`-dimensions differ unless `V` acts trivially on `A`).  Nonetheless both
 dimension-shift to the *common* target `Hᵐ⁺¹(G ⧸ V, A^V)`:
@@ -136,23 +136,24 @@ matching iso.  This is the coefficient-level bridge relating the finite-shift
 SES infrastructure of `-2` to the global continuous shift the IH is fed at; no
 new hypothesis on `A`, `h1` is the exact layer supply.  The degree is written as
 `j + 1` (positive), which is exactly the `m ≥ 1` range the dimension shift needs. -/
--- blueprint.tex foundations:inf-res (Prop. 1.29) / foundations:dim-shift — coefficient-level layer matching
+-- blueprint.tex foundations:inf-res (Prop. 1.29) / foundations:dim-shift —
+-- coefficient-level layer matching
 noncomputable def contShiftUpFiniteLayerMatchIso (A : Rep.{u} k G) (V : Subgroup G)
     [V.Normal] (hVc : IsClosed (V : Set G)) (hVopen : IsOpen (V : Set G))
     (hA : IsDiscrete A)
-    (h1 : IsZero ((continuousCohomology k ↥V 1).obj
+    (h1 : IsZero (continuousCohomology 1
       (discreteModel (Rep.res.{u} V.subtype A))))
     (j : ℕ) :
-    groupCohomology (fixedRep (contShiftUp A) V) (j + 1)
-      ≅ groupCohomology (CFT.Foundations.shiftUp (fixedRep A V)) (j + 1) :=
+    groupCohomology (Rep.quotientToInvariants (contShiftUp A) V) (j + 1)
+      ≅ groupCohomology (CFT.Foundations.shiftUp (Rep.quotientToInvariants A V)) (j + 1) :=
   -- The finite whole-group dimension-shift `δ` at degree `j + 1 ≥ 1` is an iso.
-  haveI hδ : IsIso (CFT.Foundations.les_δ (CFT.Foundations.shiftUpShortComplex_shortExact
-      (fixedRep A V)) (j + 1) (j + 2) rfl) :=
-    CFT.Foundations.shiftUp_δ_G_iso (fixedRep A V) (j + 1) (by omega)
-  (resTopCohomIso (fixedRep (contShiftUp A) V) (j + 1)).symm
+  haveI hδ : IsIso (groupCohomology.δ (CFT.Foundations.shiftUpShortComplex_shortExact
+      (Rep.quotientToInvariants A V)) (j + 1) (j + 2) rfl) :=
+    CFT.Foundations.shiftUp_δ_G_iso (Rep.quotientToInvariants A V) (j + 1) (by omega)
+  (resTopCohomIso (Rep.quotientToInvariants (contShiftUp A) V) (j + 1)).symm
     ≪≫ contShiftUpLayerδIso A V hVc hVopen hA h1 ⊤ j
-    ≪≫ resTopCohomIso (fixedRep A V) (j + 2)
-    ≪≫ (asIso (CFT.Foundations.les_δ (CFT.Foundations.shiftUpShortComplex_shortExact
-          (fixedRep A V)) (j + 1) (j + 2) rfl)).symm
+    ≪≫ resTopCohomIso (Rep.quotientToInvariants A V) (j + 2)
+    ≪≫ (asIso (groupCohomology.δ (CFT.Foundations.shiftUpShortComplex_shortExact
+          (Rep.quotientToInvariants A V)) (j + 1) (j + 2) rfl)).symm
 
 end CFT.ProfiniteCohomology

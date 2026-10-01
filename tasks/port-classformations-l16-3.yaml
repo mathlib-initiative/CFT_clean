@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l16-3
 title: "Port 5 ClassFormations module(s), import level 16, slab 9: UNSurjectivityColumnBoundaryConeZero, UNSurjectivityColumnCofinal, UNSurjectivityColumnCompositeZero, UNSurjectivityColumnFiniteLayerBridge, UNWholeGr"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l07-1, port-classformations-l09-2, port-classformations-l13-5, port-classformations-l14-3, port-classformations-l15-4]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 16).
+  2026-10-06 (port-classformations-l16-3): all 5 modules ported, full build green, GATE PASS
+  (hidden ours 0, declared ours 0, statements preserved).
+  - Retired names repointed via the map: `CFT.Foundations.tateCohomology` -> `tateCohomology`,
+    `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`,
+    `CFT.Foundations.tateδ` -> `TateCohomology.δ` (BoundaryConeZero, CompositeZero, FiniteLayerBridge).
+    No map entries added.
+  - Tagged `@[implicit_reducible]` (all transparent wrappers; verdict files under dashboard/definitions/):
+    new here: `unLayerTateZeroIso` (iso relabel of `tateCohomologyZeroIso`), `unResidualTateZeroDeflation`
+    (composite of known maps), `unFlexibilityLimitRestrictedIso` (`Functor.Initial.limitIso`);
+    in landed modules: `UNFlexibleFamily.{flexibilityDiagram, flexibilityLimit, flexibilityLimitπ}`,
+    `flexibleFamilyResidual` (UNFlexibleFamily.lean), `unSurjColumnδFlex'` (UNSurjectivityColumnBoundaryCone.lean),
+    `tateLESMapι` (TateLESDefs.lean).
+  - `unFlexibilityLimitRestrictedIso_hom_π` now goes through Mathlib's simps lemma `Functor.Initial.limitIso_inv`.
+  - Warnings: `omit [TotallyDisconnectedSpace G] in` on `unNormImageSurjProperty_ι_initial`,
+    `unFlexibilityLimitRestrictedIso_hom_π` (cascade), `kernelInvariants_norm_injective_of_tateLESMapι_injective`;
+    `haveI` -> `have` on Prop goals; two long blueprint comment lines split. No erw, no long proofs, no seams declared.
+  - Remaining hidden seams are Mathlib-only (`Submodule.mapQ`/quotient in
+    `tateZeroπ_comp_unResidualTateZeroDeflation`, `Function.Injective`): convention, nothing to do.
+  Lessons:
+  - Next time, when a UN* definition mirrors a FlexibleFamily one, look up the mirror's verdict in
+    dashboard/definitions/ first: the UNFlexibleFamily flexibility{Diagram,Limit,Limitπ} tags were a copy of
+    port-classformations-l13-2's FlexibleFamily verdicts and cost 1 edit.
+  - Next time a proof unfolds a Mathlib `@[simps!]` iso such as `Functor.Initial.limitIso`, rewrite with its
+    generated `_inv`/`_hom` lemma (`Functor.Initial.limitIso_inv`) instead of relying on defeq: that cleared the
+    remaining upstream seam of `unFlexibilityLimitRestrictedIso_hom_π`.
+  - Watch for the `unusedSectionVars` cascade (TechDebt.md Part I §12 table): one `omit` on a lemma makes its
+    consumers warn on the next build; rebuild until clean.

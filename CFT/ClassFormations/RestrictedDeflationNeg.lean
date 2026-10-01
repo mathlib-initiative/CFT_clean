@@ -146,10 +146,12 @@ lemma SUdown_invariant :
   exact hU _ hv
 
 /-- The residual `(G/V)/Q`-subrepresentation of `B^Q` cut out by `SUdown`. -/
-@[implicit_reducible] noncomputable def subrepUD :
+noncomputable def subrepUD :
     Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) :=
   Rep.subrepresentation (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
     (quotOfQuot V.toSubgroup U.toSubgroup)) (SUdown h SU) (SUdown_invariant h SU hU)
+
+attribute [implicit_reducible] subrepUD
 
 /-- **The unrestricted layer coefficient norm on the subrepresentation coinvariants**
 `(subrep_V)_Q ⟶ B^Q`: the coinvariants inclusion `(subrep_V)_Q ⟶ (B)_Q`
@@ -269,7 +271,7 @@ With `e := (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`, this is an
 `Rep k (G/U)`:
 `res e.toMonoidHom subrepUD ≅ subrep_U`.  The equivariance is inherited from the
 equivariance of `infTransCoeffIso`. -/
-@[implicit_reducible] noncomputable def restrictedInfTransCoeffIso :
+noncomputable def restrictedInfTransCoeffIso :
     Rep.res (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
         (toSubgroup_le h)).symm.toMonoidHom
         (subrepUD h SU hU) ≅
@@ -294,6 +296,8 @@ equivariance of `infTransCoeffIso`. -/
       (infTransCoeffIso A V.toSubgroup U.toSubgroup (toSubgroup_le h)).hom g
       (v.val : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
         (quotOfQuot V.toSubgroup U.toSubgroup)).V)
+
+attribute [implicit_reducible] restrictedInfTransCoeffIso
 
 /-! ## Assembly of the restricted degree-`(≤ -2)` deflation
 
@@ -320,7 +324,7 @@ include hcompat in
 with `coeffNorm` replaced by the corestricted `restrictedCoeffNormLE`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 --   (restricted layer deflation on homology)
-@[implicit_reducible] noncomputable def restrictedDeflationHomologyLE (n : ℕ) :
+noncomputable def restrictedDeflationHomologyLE (n : ℕ) :
     groupHomology (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV) n ⟶
       groupHomology (subrepUD h SU hU) n :=
   coinflationHomology (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)
@@ -328,6 +332,8 @@ with `coeffNorm` replaced by the corestricted `restrictedCoeffNormLE`. -/
     (groupHomology.functor k
         ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) n).map
       (restrictedCoeffNormLE h SV SU hV hU hcompat)
+
+attribute [implicit_reducible] restrictedDeflationHomologyLE
 
 include hcompat in
 /-- `restrictedDeflationHomologyLE` folded into a single `groupHomology.map`,
@@ -399,12 +405,14 @@ On underlying vectors it is `normEndo (Rep.quotientToInvariants A V) Q` corestri
 `S_U_down` (`restrictedCoeffNormLEVal_coe`), i.e. exactly the honest layer
 coefficient norm `normToInvariants (Rep.quotientToInvariants A V) Q`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (restricted deg-0 coeff norm)
-@[implicit_reducible] noncomputable def restrictedCoeffNormLEVal :
+noncomputable def restrictedCoeffNormLEVal :
     (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V →ₗ[k]
       (subrepUD h SU hU).V :=
   (restrictedCoeffNormLE h SV SU hV hU hcompat).hom.toLinearMap ∘ₗ
     Coinvariants.mk ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).ρ.comp
       (quotOfQuot V.toSubgroup U.toSubgroup).subtype)
+
+attribute [implicit_reducible] restrictedCoeffNormLEVal
 
 @[simp]
 lemma restrictedCoeffNormLEVal_coe
@@ -464,7 +472,7 @@ corestriction (to the norm kernel of `subrepUD`) of the restricted degree-`0`
 coefficient norm `restrictedCoeffNormLEVal`.  Restricted analogue of
 `CFT.ProfiniteCohomology.coeffNormNormKer`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (iii) (restricted deg-0 norm on kernels)
-@[implicit_reducible] noncomputable def restrictedCoeffNormLEKer :
+noncomputable def restrictedCoeffNormLEKer :
     ProfiniteCohomology.normKer (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV
         hV) →ₗ[k]
       ProfiniteCohomology.normKer (subrepUD h SU hU) :=
@@ -473,6 +481,8 @@ coefficient norm `restrictedCoeffNormLEVal`.  Restricted analogue of
       (ProfiniteCohomology.normKer (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup)
           SV hV)).subtype)
     (fun c => restrictedCoeffNormLEVal_mem_normKer h SV SU hV hU hcompat c)
+
+attribute [implicit_reducible] restrictedCoeffNormLEKer
 
 @[simp]
 lemma restrictedCoeffNormLEKer_coe
@@ -597,7 +607,6 @@ homology–duality identification `Θᵐ ≅ Hₙ` (`tateNegIsoHomology`) on bot
 is `restrictedDeflationHomologyLE`.  Mirror of
 `CFT.ProfiniteCohomology.deflationTateNeg`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (restricted layer deflation on Tate)
-@[implicit_reducible]
 noncomputable def restrictedDeflationTateNegLayer (m : ℤ) (n : ℕ) (hmn : m = -(n + 1))
     [NeZero n] :
     (tateCohomologyFunctor m).obj
@@ -608,6 +617,8 @@ noncomputable def restrictedDeflationTateNegLayer (m : ℤ) (n : ℕ) (hmn : m =
     restrictedDeflationHomologyLE h SV SU hV hU hcompat n ≫
     (tateNegIsoHomology (subrepUD h SU hU) m n hmn).inv
 
+attribute [implicit_reducible] restrictedDeflationTateNegLayer
+
 /-- **Deliverable 3: the restricted transport iso**
 `Θⁱ((G/V)/Q, S_U_down) ≅ Θⁱ(G/U, S_U)`.  This is the compatible-pair Tate
 isomorphism (`Foundations.tateCohomologyIsoOfCompatiblePair`) for the group
@@ -615,13 +626,15 @@ relabeling `e = (QuotientGroup.quotientQuotientEquivQuotient V U h).symm : G/U �
 restricted
 coefficient iso `restrictedInfTransCoeffIso`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (restricted third-iso transport)
-@[implicit_reducible] noncomputable def restrictedInfTransTateIso (i : ℤ) :
+noncomputable def restrictedInfTransTateIso (i : ℤ) :
     (tateCohomologyFunctor i).obj (subrepUD h SU hU) ≅
       (tateCohomologyFunctor i).obj
         (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU) :=
   CFT.Foundations.tateCohomologyIsoOfCompatiblePair
     (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
     (restrictedInfTransCoeffIso h SU hU) i
+
+attribute [implicit_reducible] restrictedInfTransTateIso
 
 /-! ### Term-level (degree-`i`) chain realization of `restrictedInfTransTateIso`
 
@@ -662,10 +675,12 @@ As a group-relabeling-plus-coefficient map, its coefficient part is
 `layerNormTransition` factor enters only once composed with `restrictedCoeffNormLE`
 via `restrictedCoeffNormLE_step`). -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (restricted third-iso, deg-i term)
-@[implicit_reducible] noncomputable def restrictedInfTransTateTerm (i : ℤ) :
+noncomputable def restrictedInfTransTateTerm (i : ℤ) :
     (tateComplex (subrepUD h SU hU)).X i ⟶
       (tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).X i :=
   (restrictedInfTransTateComplexIso h SU hU).hom.f i
+
+attribute [implicit_reducible] restrictedInfTransTateTerm
 
 omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Deliverable 2 (task -2): the concrete coefficient action of
@@ -848,7 +863,7 @@ With `n = (-i-1).toNat ≥ 1` it is the layer deflation on Tate cohomology
 `G/U` by the restricted third-isomorphism iso `restrictedInfTransTateIso`.
 Mirror of `deflation`'s `i ≤ -2` branch, threaded through the subrepresentations. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (restricted deflation, i ≤ -2)
-@[implicit_reducible] noncomputable def restrictedDeflationTateNeg (i : ℤ) (hi2 : i ≤ -2) :
+noncomputable def restrictedDeflationTateNeg (i : ℤ) (hi2 : i ≤ -2) :
     (tateCohomologyFunctor i).obj
         (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV) ⟶
       (tateCohomologyFunctor i).obj
@@ -858,6 +873,8 @@ Mirror of `deflation`'s `i ≤ -2` branch, threaded through the subrepresentatio
   haveI : NeZero ((-i - 1).toNat) := ⟨by omega⟩
   restrictedDeflationTateNegLayer h SV SU hV hU hcompat i ((-i - 1).toNat) hmn ≫
     (restrictedInfTransTateIso h SU hU i).hom
+
+attribute [implicit_reducible] restrictedDeflationTateNeg
 
 include hcompat in
 /-- `restrictedDeflationTateNeg` at degree `i ≤ -2` re-expressed with **any**
@@ -906,7 +923,7 @@ chain map's degree-`n` term:
 `φ = toCoinvariantsMkQ … ≫ (resFunctor (mk' Q)).map (restrictedCoeffNormLE …)`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 --   (restricted layer deflation, chain-level degree-`n` term)
-@[implicit_reducible] noncomputable def restrictedDeflationChainsTerm (n : ℕ) :
+noncomputable def restrictedDeflationChainsTerm (n : ℕ) :
     (groupHomology.inhomogeneousChains
         (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)).X n ⟶
       (groupHomology.inhomogeneousChains (subrepUD h SU hU)).X n :=
@@ -918,6 +935,8 @@ chain map's degree-`n` term:
         ≫ (Rep.resFunctor
             (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
             (restrictedCoeffNormLE h SV SU hV hU hcompat))).f n
+
+attribute [implicit_reducible] restrictedDeflationChainsTerm
 
 include hcompat in
 /-- **Factor (2) induced-homology `mkQ` identity pinning `restrictedDeflationChainsTerm`
@@ -1255,19 +1274,23 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G] (A : Rep k G)
 
 /-- Deliverable 1 (task -2-1): degree-Int.negSucc n Tate-term map underlying
 tateNegIsoHomology.hom. -/
-@[implicit_reducible] noncomputable def tateNegTermHom (n : ℕ) :
+noncomputable def tateNegTermHom (n : ℕ) :
     ((tateComplexConnectData A).cochainComplex.restriction
         (ComplexShape.embeddingUpIntLE (-1))).X n ⟶ (groupHomology.inhomogeneousChains A).X n :=
   ((tateComplexConnectData A).restrictionLEIso).hom.f n
 
+attribute [implicit_reducible] tateNegTermHom
+
 /-- Inverse term map underlying `tateNegIsoHomology.inv`: the degree-`n`
 component of `restrictionLEIso.inv`. -/
 -- blueprint.tex profinite-cohom:homology (modified homology, deg-i term)
-@[implicit_reducible] noncomputable def tateNegTermInv (n : ℕ) :
+noncomputable def tateNegTermInv (n : ℕ) :
     (groupHomology.inhomogeneousChains A).X n ⟶
       ((tateComplexConnectData A).cochainComplex.restriction
         (ComplexShape.embeddingUpIntLE (-1))).X n :=
   ((tateComplexConnectData A).restrictionLEIso).inv.f n
+
+attribute [implicit_reducible] tateNegTermInv
 
 /-- `(embeddingUpIntLE (-1)).f n = Int.negSucc n`: the degree bookkeeping of the
 `≤ -1` embedding. -/
@@ -1311,7 +1334,6 @@ private lemma moduleCatHomologyIso_hom_mkQ_of_π
 
 /-- The connecting-data cycles map underlying `tateNegIsoHomology.hom` at degree
 `Int.negSucc n` (shared by `tateNegTermHom_mem_ker` and `tateNegIsoHomology_hom_mkQ`). -/
-@[implicit_reducible]
 noncomputable def tateNegCyclesHom (n : ℕ) [NeZero n] :
     (tateComplex A).cycles (Int.negSucc n) ⟶
       (groupHomology.inhomogeneousChains A).cycles n :=
@@ -1321,6 +1343,8 @@ noncomputable def tateNegCyclesHom (n : ℕ) [NeZero n] :
       (by have := NeZero.ne n; simp only [ComplexShape.embeddingUpIntLE_f]; omega)
       (by simp)).inv ≫
     HomologicalComplex.cyclesMap (tateComplexConnectData A).restrictionLEIso.hom n
+
+attribute [implicit_reducible] tateNegCyclesHom
 
 set_option backward.isDefEq.respectTransparency false in
 /-- `tateNegCyclesHom` composed with the target cycles-inclusion is the term composite
@@ -1483,7 +1507,6 @@ lemma tateNegIsoHomology_hom_mkQ (n : ℕ) [NeZero n]
 /-- The connecting-data cycles map underlying `tateNegIsoHomology.inv` at degree
 `Int.negSucc n` (shared by `tateNegIsoHomology_inv_mkQ` and
 `tateNegTermInv_restrictionXIso_mem_cycles`). -/
-@[implicit_reducible]
 noncomputable def tateNegCyclesInv (n : ℕ) [NeZero n] :
     (groupHomology.inhomogeneousChains A).cycles n ⟶
       (tateComplex A).cycles (Int.negSucc n) :=
@@ -1493,6 +1516,8 @@ noncomputable def tateNegCyclesInv (n : ℕ) [NeZero n] :
       (k' := Int.negSucc n + 1)
       (by have := NeZero.ne n; simp only [ComplexShape.embeddingUpIntLE_f]; omega)
       (by simp)).hom
+
+attribute [implicit_reducible] tateNegCyclesInv
 
 set_option backward.isDefEq.respectTransparency false in
 /-- `tateNegCyclesInv` composed with the target cycles-inclusion is the term composite

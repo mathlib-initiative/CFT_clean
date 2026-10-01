@@ -103,6 +103,15 @@ noncomputable def coeffTr :
     simp only [SetLike.val_smul, map_smul, RingHom.id_apply]
 
 omit [V.Normal] in
+/-- On underlying vectors, `coeffTr` is the norm `corNormRaw` over a transversal of
+`V ⧸ (H∩V)` (API lemma: consumers rewrite with it instead of unfolding `coeffTr`). -/
+theorem coeffTr_apply_coe
+    (a : invariants ((Rep.res H.subtype A).ρ.comp (V.subgroupOf H).subtype)) :
+    ((coeffTr A H V a : invariants (A.ρ.comp V.subtype)) : A) =
+      corNormRaw (Rep.res V.subtype A) (interInV H V) (a : A) :=
+  rfl
+
+omit [V.Normal] in
 /-- **The trace of the inclusion is the index.**
 `coeffTr ∘ (A^V ↪ A^{H∩V}) = [V : H∩V] • id` on `A^V`: each of the `[V : H∩V]`
 `V`-translates of a `V`-invariant element is itself, so its trace is `[V:H∩V]•a`.
@@ -115,7 +124,7 @@ theorem coeffTr_comp_fixedInclRes :
       = (interInV H V).index • LinearMap.id := by
   refine LinearMap.ext fun a => Subtype.ext ?_
   -- `a : A^V`; viewed in `A|_V` it is `(A|_V)^V`-invariant, so the norm is index•a.
-  change corNormRaw (Rep.res V.subtype A) (interInV H V) (a : A) = _
+  rw [LinearMap.comp_apply, coeffTr_apply_coe, Submodule.coe_inclusion]
   have ha : (a : A) ∈ invariants ((Rep.res V.subtype A).ρ) := fun g => a.2 g
   rw [corNormRaw_apply_of_invariants (Rep.res V.subtype A) (interInV H V) ⟨(a : A), ha⟩]
   rfl
@@ -226,6 +235,10 @@ Source: `A^{H∩V}` as an `H⧸(H∩V)`-representation (`fixedInclRes` model). T
 equivariance is `corNormRaw_res_conj_comm`. This is the change-of-group source
 feeding `groupCohomology.map (corLayerEquiv H V).toMonoidHom coeffTrHom`. -/
 -- blueprint.tex foundations:cor-res (Cor. 1.21) — `Rep`-morphism upgrade of `coeffTr`
+-- Transparent wrapper: `Rep.ofHom ⟨coeffTr A H V, _⟩` (same shape as the tagged `fixedInclRes`),
+-- the equivariance a `Prop` side goal. Declared `implicit_reducible` (PORT_STANDARD.md §3
+-- rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def coeffTrHom :
     Rep.quotientToInvariants (Rep.res H.subtype A) (V.subgroupOf H)
       ⟶ Rep.res (corLayerEquiv H V).toMonoidHom
@@ -266,6 +279,10 @@ the forward `coeffTrHom`.  Feeding this into
 `groupCohomology.map (corLayerEquiv H V).symm.toMonoidHom` mirrors
 `layerCor` and produces the corestriction leg `H⁰(layer) → H⁰(S)`. -/
 -- blueprint.tex foundations:cor-res (Cor. 1.21) — coefficient trace, `S`-side
+-- Transparent wrapper: `Rep.ofHom ⟨coeffTr A H V, _⟩` (same shape as the tagged `fixedInclRes`),
+-- the equivariance a `Prop` side goal. Declared `implicit_reducible` (PORT_STANDARD.md §3
+-- rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def coeffTrCoeff :
     Rep.res (corLayerEquiv H V).symm.toMonoidHom
         (Rep.quotientToInvariants (Rep.res H.subtype A) (V.subgroupOf H)) ⟶

@@ -145,7 +145,9 @@ theorem coeffColimMap_isIso (hA : IsDiscrete A) (hHc : IsClosed (H : Set G)) :
     IsIso (coeffColimMap A H hA hHc) := by
   have h : coeffColimMap A H hA hHc =
       (IsColimit.coconePointUniqueUpToIso (isColimitFixedModuleCocone hA)
-        (isColimitPrecomposeCoeff A H hA hHc)).hom := rfl
+        (isColimitPrecomposeCoeff A H hA hHc)).hom := by
+    refine (isColimitFixedModuleCocone hA).hom_ext fun U => ?_
+    rw [coeffColimMap, IsColimit.fac, IsColimit.comp_coconePointUniqueUpToIso_hom]
   rw [h]
   infer_instance
 

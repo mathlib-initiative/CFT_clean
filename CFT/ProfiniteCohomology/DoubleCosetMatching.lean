@@ -258,7 +258,7 @@ theorem block_sub_canonMid_mem_augIC (c : rightCosets (corLayerSubgroup K U)) (x
   have hval :
       ((corLayerFiberEquiv K U c' u : { q : rightCosets K // corLayerRefine K U q = c' })
         : rightCosets K) = Quotient.mk (QuotientGroup.rightRel K) g := by
-    change corLayerFiberFun K U c' u = _
+    rw [corLayerFiberEquiv_apply_coe]
     conv_lhs => rw [← Quotient.out_eq u]
     rw [corLayerFiberFun_mk]
   rw [hval]

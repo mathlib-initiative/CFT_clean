@@ -107,6 +107,10 @@ open normal `U ⊴ G`: restrict along `H/(H∩U) ↪ G/U` with the coefficient
 inclusion `A^U ↪ A^{H∩U}`. This is `res^{G/U}_{H/(H∩U)}` followed by the
 coefficient map, the `U`-th component of clause (b). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (finite-layer restriction)
+-- Transparent wrapper: `groupCohomology.map` of the known maps `restrictionQuotientMap H U` and
+-- `fixedInclRes`. Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in
+-- `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def layerRes (A : Rep k G) (H : Subgroup G) (U : Subgroup G) [U.Normal] (n : ℕ) :
     groupCohomology (Rep.quotientToInvariants A U) n ⟶
       groupCohomology (Rep.quotientToInvariants (Rep.res H.subtype A) (U.subgroupOf H)) n :=

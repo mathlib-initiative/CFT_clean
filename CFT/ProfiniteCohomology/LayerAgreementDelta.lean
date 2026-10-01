@@ -77,6 +77,7 @@ is identified with `inhomogeneousCochains A = (cochainsFunctor k Q).obj A` by
 composing the homogeneous↔inhomogeneous change of variables with the
 finite-group "all cochains continuous" identification. -/
 -- blueprint.tex profinite-cohom:colim (finite discrete: forgotten cont. = inhomog. cochains)
+@[implicit_reducible]
 noncomputable def forgottenContCochainComplexIso (A : Rep k Q) :
     (forgottenContCochainComplex (k := k) (H := Q)).obj A ≅
       (groupCohomology.cochainsFunctor k Q).obj A :=
@@ -97,9 +98,8 @@ The assembled degreewise iso intertwines `forgottenContCochainComplex.map f`
 (= the forgotten homogeneous coefficient chain map) with Mathlib's
 `cochainsMap (MonoidHom.id Q) f`. This is exactly the composition of the two
 existing coefficient-naturality lemmas `homogInhomogCochainIso_naturality` and
-`finiteContCochainComplexIso_naturality`; the opening `change` puts the composite
-functor `.map` into the literal `(forgetCochainComplex k).map ((homogeneousCochains
-k Q).map (discreteModelFunctor.map f))` form those lemmas expect. -/
+`finiteContCochainComplexIso_naturality`, pasted after unfolding
+`forgottenContCochainComplexIso` with `forgottenContCochainComplexIso_hom`. -/
 -- blueprint.tex foundations:les / profinite-cohom:colim
 theorem forgottenContCochainComplexIso_naturality {A B : Rep k Q} (f : A ⟶ B) :
     (forgottenContCochainComplex (k := k) (H := Q)).map f ≫
@@ -125,6 +125,7 @@ The naturality square (that the assembled degreewise iso commutes with
 existing coefficient-naturality lemmas
 `homogInhomogCochainIso_naturality` and `finiteContCochainComplexIso_naturality`. -/
 -- blueprint.tex foundations:les / profinite-cohom:colim (natural chain iso over finite discrete Q)
+@[implicit_reducible]
 noncomputable def forgottenContCochainComplexNatIso :
     forgottenContCochainComplex (k := k) (H := Q) ≅ groupCohomology.cochainsFunctor k Q :=
   NatIso.ofComponents (fun A => forgottenContCochainComplexIso A)
@@ -362,11 +363,72 @@ theorem contShiftUpInvariants_X1_eq (A : Rep.{u} k G) (U : OpenNormalSubgroup G)
         (Rep.quotientToInvariantsFunctor (k := k) (U : Subgroup G))).X₁
       = Rep.quotientToInvariants A (U : Subgroup G) := rfl
 
--- Declared seam (`dashboard/annotations.json`): the composite crosses the object
--- equalities `(S.map _).X₃ = Rep.quotientToInvariants _ U` and the composite-functor objects
--- `(discreteModelFunctor ⋙ ContinuousCohomology.functor ⋙ forget).obj R` of
--- `forgottenContCohomologyObjIso`, which the `reassoc_of%`/`rw`/`simp` steps only cross at
--- default transparency (BUMP.md A.1, translation 5).
+omit [T2Space G] [TotallyDisconnectedSpace G] in
+/-- **The `eqToHom`-bridged reconciliation square, forward leg.**  For a coefficient `R` over
+`G ⧸ U` that is *propositionally* the finite layer `Rep.quotientToInvariants B U` (`h`),
+the finite-layer agreement composite of `forgottenContCohomologyObjIso_layerContAgreementIso`,
+conjugated by the `eqToHom` object bridges along `h`, is `homologyMap` of
+`forgottenContCochainComplexNatIso` at `R`.  The bridges keep `R`'s defining term (in the
+concrete instance below, a cokernel) from being `whnf`ed inside `groupCohomology` /
+`forgottenContCohomologyFunctor`. -/
+theorem layerAgreement_bridged_hom (B : Rep.{u} k G) (U : OpenNormalSubgroup G)
+    [DiscreteTopology (G ⧸ (U : Subgroup G))] {R : Rep.{u} k (G ⧸ (U : Subgroup G))}
+    (h : R = Rep.quotientToInvariants B (U : Subgroup G)) (n : ℕ) :
+    eqToHom (congrArg (fun T => (forgottenContCohomologyFunctor n).obj T) h) ≫
+        (forgottenContCohomologyObjIso n (Rep.quotientToInvariants B (U : Subgroup G))).hom ≫
+        (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ n).map
+          (relInvariantsDiscreteModelIso B (U : Subgroup G)).inv) ≫
+        (layerContAgreementIso B U n).hom ≫
+        eqToHom (congrArg (fun T => groupCohomology T n) h.symm)
+      = HomologicalComplex.homologyMap
+          ((forgottenContCochainComplexNatIso (k := k) (Q := G ⧸ (U : Subgroup G))).hom.app R)
+          n := by
+  rw [reassoc_of% forgottenContCohomologyObjIso_layerContAgreementIso]
+  exact homologyMap_forgottenContCochainComplexNatIso_app_eqToHom h n
+
+-- Declared seam, `upstream` (`dashboard/annotations.json`):
+-- `homologyMap (natIso.hom.app R) n ≫ _` is only well-typed after unfolding Mathlib's
+-- `groupCohomology R n` to `(inhomogeneousCochains R).homology n`, so `simp`/`rw` must cross
+-- that defeq at default transparency.
+set_option backward.isDefEq.respectTransparency false in
+omit [T2Space G] [TotallyDisconnectedSpace G] in
+/-- **The `eqToHom`-bridged reconciliation square, inverse leg**: the inverse of the composite
+in `layerAgreement_bridged_hom` is `homologyMap` of `forgottenContCochainComplexNatIso.inv` at
+`R`. -/
+theorem layerAgreement_bridged_inv (B : Rep.{u} k G) (U : OpenNormalSubgroup G)
+    [DiscreteTopology (G ⧸ (U : Subgroup G))] {R : Rep.{u} k (G ⧸ (U : Subgroup G))}
+    (h : R = Rep.quotientToInvariants B (U : Subgroup G)) (n : ℕ) :
+    eqToHom (congrArg (fun T => groupCohomology T n) h) ≫
+        (layerContAgreementIso B U n).symm.hom ≫
+        (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ n).map
+          (relInvariantsDiscreteModelIso B (U : Subgroup G)).hom) ≫
+        (forgottenContCohomologyObjIso n (Rep.quotientToInvariants B (U : Subgroup G))).inv ≫
+        eqToHom (congrArg (fun T => (forgottenContCohomologyFunctor n).obj T) h.symm)
+      = HomologicalComplex.homologyMap
+          ((forgottenContCochainComplexNatIso (k := k) (Q := G ⧸ (U : Subgroup G))).inv.app R)
+          n := by
+  have H : HomologicalComplex.homologyMap
+      ((forgottenContCochainComplexNatIso (k := k) (Q := G ⧸ (U : Subgroup G))).hom.app R) n ≫
+      eqToHom (congrArg (fun T => groupCohomology T n) h) ≫
+        (layerContAgreementIso B U n).symm.hom ≫
+        (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ n).map
+          (relInvariantsDiscreteModelIso B (U : Subgroup G)).hom) ≫
+        (forgottenContCohomologyObjIso n (Rep.quotientToInvariants B (U : Subgroup G))).inv ≫
+        eqToHom (congrArg (fun T => (forgottenContCohomologyFunctor n).obj T) h.symm) = 𝟙 _ := by
+    -- Expand `homologyMap (natIso.hom.app R)` back into the bridged composite and cancel.
+    rw [← layerAgreement_bridged_hom B U h n]
+    simp only [Iso.symm_hom, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+      Iso.hom_inv_id_assoc]
+    rw [← Functor.map_comp_assoc, ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id,
+      CategoryTheory.Functor.map_id]
+    simp
+  exact (Iso.hom_comp_eq_id ((HomologicalComplex.homologyFunctor _ _ n).mapIso
+    ((forgottenContCochainComplexNatIso (k := k) (Q := G ⧸ (U : Subgroup G))).app R))).mp H
+
+-- Declared seam, `upstream` (`dashboard/annotations.json`): pasting the δ-naturality square
+-- between the two bridged legs needs Mathlib's `groupCohomology R n` unfolded to
+-- `((cochainsFunctor k Q).obj R).homology n`; no CFT definition is load-bearing (all our
+-- wrappers on the path are `@[implicit_reducible]`).
 set_option backward.isDefEq.respectTransparency false in
 omit [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Concrete δ-compatibility over `Q = G ⧸ U`** — the finite-layer connecting
@@ -414,108 +476,12 @@ theorem layerContAgreementIso_groupCohomologyδ_eq_contδ
         eqToHom (congrArg (fun R => (forgottenContCohomologyFunctor (m + 1)).obj R)
           (contShiftUpInvariants_X1_eq A U).symm)
       = δ hSES hX₂ m (m + 1) rfl := by
-  -- Long proof (≈90 lines), the three questions: (1) the length is the explicit restatement
-  -- of the composites (`comb3`, `part1'`, `comb1fwd`, `comb1expl`, `comb1`): the `eqToHom`
-  -- object bridges along `contShiftUpInvariants_X{1,3}_eq` keep the cokernel `contShiftUp A`
-  -- from being `whnf`ed, and `rw` cannot reassociate across them, so each step is stated on
-  -- the spelled-out composite. (2) The reusable content is already extracted: the two
-  -- reconciliation squares (`forgottenContCohomologyObjIso_layerContAgreementIso`) and the
-  -- δ-naturality (`forgottenContCochainComplexNatIso_δ_naturality`); the generic-`S` twin
-  -- `_gen` needs no bridges and is 15 lines. The bridges are a property of the statement
-  -- (`port-source`'s), not of a construction here. (3) Not circular: every ingredient is
-  -- proved above without this theorem; the strategy is the `_gen` one plus bridge bookkeeping.
-  have recX3 := forgottenContCohomologyObjIso_layerContAgreementIso
-    (contShiftUp A : Rep.{u} k G) U m
-  have recX1 := forgottenContCohomologyObjIso_layerContAgreementIso A U (m + 1)
-  have part1 := forgottenContCochainComplexNatIso_δ_naturality hSES hX₂ m (m + 1) rfl
-  -- Front: fold `eqToHom ≫ fCO ≫ layerAgr ≫ eqToHom` into `homologyMap` at `X₃`.
-  have comb3 :
-      eqToHom (congrArg (fun R => (forgottenContCohomologyFunctor m).obj R)
-          (contShiftUpInvariants_X3_eq A U)) ≫
-        (forgottenContCohomologyObjIso m
-          (Rep.quotientToInvariants (contShiftUp A : Rep.{u} k G) (U : Subgroup G))).hom ≫
-        (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ m).map
-          (relInvariantsDiscreteModelIso (contShiftUp A : Rep.{u} k G) (U : Subgroup G)).inv) ≫
-        (layerContAgreementIso (contShiftUp A : Rep.{u} k G) U m).hom ≫
-        eqToHom (congrArg (fun R => groupCohomology R m)
-          (contShiftUpInvariants_X3_eq A U).symm)
-      = HomologicalComplex.homologyMap (forgottenContCochainComplexNatIso.hom.app
-          ((contShiftUpShortComplex A).map
-            (Rep.quotientToInvariantsFunctor (k := k) (U : Subgroup G))).X₃) m := by
-    rw [reassoc_of% recX3]
-    exact homologyMap_forgottenContCochainComplexNatIso_app_eqToHom
-      (contShiftUpInvariants_X3_eq A U) m
-  -- `part1` re-spelled so its `homologyMap` terms match `comb3`/`comb1` verbatim.
-  have part1' :
-      δ hSES hX₂ m (m + 1) rfl ≫
-        HomologicalComplex.homologyMap (forgottenContCochainComplexNatIso.hom.app
-          ((contShiftUpShortComplex A).map
-            (Rep.quotientToInvariantsFunctor (k := k) (U : Subgroup G))).X₁) (m + 1)
-      = HomologicalComplex.homologyMap (forgottenContCochainComplexNatIso.hom.app
-          ((contShiftUpShortComplex A).map
-            (Rep.quotientToInvariantsFunctor (k := k) (U : Subgroup G))).X₃) m ≫
-        groupCohomology.δ hSES m (m + 1) rfl := part1
-  -- Tail: the finite-layer bridge for `A` composed with its inverse is the identity.
-  have comb1fwd :
-      eqToHom (congrArg (fun R => (forgottenContCohomologyFunctor (m + 1)).obj R)
-          (contShiftUpInvariants_X1_eq A U)) ≫
-        (forgottenContCohomologyObjIso (m + 1) (Rep.quotientToInvariants A (U : Subgroup G))).hom ≫
-        (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 1)).map
-          (relInvariantsDiscreteModelIso A (U : Subgroup G)).inv) ≫
-        (layerContAgreementIso A U (m + 1)).hom ≫
-        eqToHom (congrArg (fun R => groupCohomology R (m + 1))
-          (contShiftUpInvariants_X1_eq A U).symm)
-      = HomologicalComplex.homologyMap (forgottenContCochainComplexNatIso.hom.app
-          ((contShiftUpShortComplex A).map
-            (Rep.quotientToInvariantsFunctor (k := k) (U : Subgroup G))).X₁) (m + 1) := by
-    rw [reassoc_of% recX1]
-    exact homologyMap_forgottenContCochainComplexNatIso_app_eqToHom
-      (contShiftUpInvariants_X1_eq A U) (m + 1)
-  -- The tail cancellation, stated on the *explicit* bridge term (annotation-free,
-  -- so `simp` can flatten and cancel the `eqToHom`/iso pairs).
-  have comb1expl :
-      (eqToHom (congrArg (fun R => (forgottenContCohomologyFunctor (m + 1)).obj R)
-          (contShiftUpInvariants_X1_eq A U)) ≫
-        (forgottenContCohomologyObjIso (m + 1) (Rep.quotientToInvariants A (U : Subgroup G))).hom ≫
-        (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 1)).map
-          (relInvariantsDiscreteModelIso A (U : Subgroup G)).inv) ≫
-        (layerContAgreementIso A U (m + 1)).hom ≫
-        eqToHom (congrArg (fun R => groupCohomology R (m + 1))
-          (contShiftUpInvariants_X1_eq A U).symm)) ≫
-        eqToHom (congrArg (fun R => groupCohomology R (m + 1))
-          (contShiftUpInvariants_X1_eq A U)) ≫
-        (layerContAgreementIso A U (m + 1)).symm.hom ≫
-        (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 1)).map
-          (relInvariantsDiscreteModelIso A (U : Subgroup G)).hom) ≫
-        (forgottenContCohomologyObjIso (m + 1) (Rep.quotientToInvariants A (U : Subgroup G))).inv ≫
-        eqToHom (congrArg (fun R => (forgottenContCohomologyFunctor (m + 1)).obj R)
-          (contShiftUpInvariants_X1_eq A U).symm)
-      = 𝟙 _ := by
-    simp only [Iso.symm_hom]
-    set L := layerContAgreementIso A U (m + 1) with hL
-    set F := forgottenContCohomologyObjIso (m + 1)
-      (Rep.quotientToInvariants A (U : Subgroup G)) with hF
-    simp only [Category.assoc, eqToHom_refl, Category.id_comp]
-    rw [Iso.hom_inv_id_assoc]
-    rw [← Functor.map_comp_assoc, ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id,
-      CategoryTheory.Functor.map_id]
-    simp
-  have comb1 :
-      HomologicalComplex.homologyMap (forgottenContCochainComplexNatIso.hom.app
-          ((contShiftUpShortComplex A).map
-            (Rep.quotientToInvariantsFunctor (k := k) (U : Subgroup G))).X₁) (m + 1) ≫
-        eqToHom (congrArg (fun R => groupCohomology R (m + 1))
-          (contShiftUpInvariants_X1_eq A U)) ≫
-        (layerContAgreementIso A U (m + 1)).symm.hom ≫
-        (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 1)).map
-          (relInvariantsDiscreteModelIso A (U : Subgroup G)).hom) ≫
-        (forgottenContCohomologyObjIso (m + 1) (Rep.quotientToInvariants A (U : Subgroup G))).inv ≫
-        eqToHom (congrArg (fun R => (forgottenContCohomologyFunctor (m + 1)).obj R)
-          (contShiftUpInvariants_X1_eq A U).symm)
-      = 𝟙 _ := by
-    rw [← comb1fwd]; exact comb1expl
-  rw [reassoc_of% comb3, ← Category.assoc]
-  rw [part1'.symm, Category.assoc, comb1]
+  -- Fold both bridged legs into `homologyMap`s of the natural chain iso, then paste the Part (1)
+  -- δ-naturality square and cancel the `X₁` component against its inverse.
+  rw [reassoc_of% layerAgreement_bridged_hom _ U (contShiftUpInvariants_X3_eq A U) m,
+    layerAgreement_bridged_inv A U (contShiftUpInvariants_X1_eq A U) (m + 1),
+    ← reassoc_of% forgottenContCochainComplexNatIso_δ_naturality hSES hX₂ m (m + 1) rfl,
+    ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id_app, HomologicalComplex.homologyMap_id]
   exact Category.comp_id _
 
 -- Budget: unlike the specialized lemma above, here the coefficients
@@ -528,9 +494,10 @@ theorem layerContAgreementIso_groupCohomologyδ_eq_contδ
 -- only *definitionally* (not syntactically) `Rep.quotientToInvariants S.X{1,3} U` (unfolding
 -- `ShortComplex.map` / the functor `.obj`), and the composite-functor objects of
 -- `forgottenContCohomologyObjIso` are likewise only definitionally the discrete models.
--- Both make the intermediate `rw`-rewritten composites ill-typed at `instances`
--- transparency; relaxing the backward `isDefEq` transparency (as Mathlib's
--- `quotientToInvariantsFunctor` itself does) lets the seam defeqs be crossed.
+-- Together with `groupCohomology R n` vs `((cochainsFunctor k Q).obj R).homology n` this makes
+-- the intermediate `rw`-rewritten composites ill-typed at `instances` transparency; the declared
+-- seam is `upstream` (`dashboard/annotations.json`): all CFT wrappers on the path are
+-- `@[implicit_reducible]`, only Mathlib's `ShortComplex.map` / `groupCohomology` unfold.
 omit [T2Space G] [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **General-SES δ-compatibility over `Q = G ⧸ U`.**  For an *arbitrary* short

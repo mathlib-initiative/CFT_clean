@@ -79,11 +79,23 @@ notes: |
     `forgottenContCohomologyObjIso_layerContAgreementIso` and both δ lemmas; `[T2Space Q]` dropped from the section
     (unused); `maxHeartbeats 800000` dropped (not needed once the composites are well-typed); the two δ lemmas keep
     their declared `respectTransparency false` marker (annotated, needs have verdicts). All three `erw` -> `rw`
-    (one `exact Category.comp_id _` closes the last step). Long proof (93 lines) of the concrete δ lemma: three
-    questions answered in the comment above it.
+    (one `exact Category.comp_id _` closes the last step). Long proof of the concrete δ lemma (first session: 103
+    lines gross, 93 net) — replaced in the revision, see below.
   - Tagged in landed modules (transparent wrappers, full build green): ColimitBridge `relInvariantsDiscreteModelIso`,
     `sccompatForget`, `forgetHomologyNatIso`; ContinuousDimensionShiftLES `forgottenContCohomologyNatIso`,
     `forgottenContCohomologyObjIso`; LayerAgreement `layerContAgreementIso`. Verdict files under dashboard/definitions/.
+  2026-10-05 (worker, revision after review round 1):
+  - Tagged `forgottenContCochainComplexIso` (`homogInhomogCochainIso A _ ≪≫ finiteContCochainComplexIso A`) and
+    `forgottenContCochainComplexNatIso` (`NatIso.ofComponents` of it) `@[implicit_reducible]`: both left the
+    load-bearing sets of the two declared δ seams (the earlier api-lemma verdicts had only cleared other consumers).
+    The concrete δ lemma then still needed `bridgeU`; tagged it too in ColimitBridge (iso composite; its old api-lemma
+    verdict from l02-1-1 kept as the first `tried` entry). seamcheck .lake/seams_f.json: needs_ours = [] for every
+    declared seam in LayerAgreementDelta, so the annotations are now `cause: upstream` (Mathlib `groupCohomology`,
+    `cochainsFunctor`, `ShortComplex.map` objects). Markers stay: removing them breaks the `rw`s (measured).
+  - Long proof: extracted `layerAgreement_bridged_hom` (the eqToHom-bridged reconciliation, generic in `R` and
+    `h : R = Rep.quotientToInvariants B U`; hidden seam upstream-only) and `layerAgreement_bridged_inv` (its inverse
+    leg, via `Iso.hom_comp_eq_id` on `homologyFunctor.mapIso (natIso.app R)`; declared upstream seam). The concrete
+    δ lemma is now a 6-line `rw` chain; the three-questions comment is gone with the length.
   Lessons:
   - Next time a reshaped statement needs `ContinuousCohomology.map (ContinuousMonoidHom.id _) e.hom n`, write
     `(ContinuousCohomology.functor k _ n).map e.hom` instead: the `res ↑(ContinuousMonoidHom.id G) X` vs `X` mismatch
@@ -97,6 +109,12 @@ notes: |
     `relInvariantsDiscreteModelIso` (tagged now) rather than fighting the defeq: the carriers are different subtypes.
   - Watch for `Functor.map_id` resolving to the *monad* `Functor.map_id` inside `namespace CFT…` with `open
     CategoryTheory`: spell `CategoryTheory.Functor.map_id`.
+  - Next time an `api-lemma` verdict is written, check the seamcheck `needs_ours` of EVERY consumer, declared ones
+    included: an API lemma that clears the rewriting consumers does not clear a theorem whose statement mentions
+    the iso itself; for an iso composite (`≪≫`, `NatIso.ofComponents`) try `@[implicit_reducible]` first.
+  - Next time a proof restates an `eqToHom`-bridged composite twice (forward, then to cancel against its inverse),
+    extract the bridged square generic in `h : R = …` plus its inverse leg (`Iso.hom_comp_eq_id` on a `mapIso`):
+    the consumer collapses to a `rw` chain (here 93 -> 6 lines).
   - Measured: seamcheck on FiniteLayerResSquare took ~15 min wall (default-transparency minimisation of
     `finiteLayerResSquare`), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_b.json …`.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology

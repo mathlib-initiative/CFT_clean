@@ -1666,6 +1666,7 @@ finite layer `(relInvariantsFunctor k U).obj (discreteModel A)`, transported thr
 object appearing in `finiteLayerCochainCocone`, on whose homology the legs
 `contCochainInflation U` and transitions `cochainInflationMap` land. -/
 -- blueprint.tex profinite-cohom:colim (homology-level bridge Phi_U at a finite layer)
+@[implicit_reducible]
 noncomputable def bridgeU (A : Rep k G) (U : OpenNormalSubgroup G) (n : ℕ) :
     (forgetTopModuleCat k).obj
         (continuousCohomology n

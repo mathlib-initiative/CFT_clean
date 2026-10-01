@@ -1,14 +1,19 @@
 {
  "definition": "CFT.ProfiniteCohomology.forgottenContCochainComplexIso",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
   {
    "fix": "use the existing API lemma `forgottenContCochainComplexIso_hom` (the `.hom` as `homogInhomogCochainIso … ≫ finiteContCochainComplexIso …`) instead of unfolding",
-   "outcome": "consumers in LayerAgreementDelta (`forgottenContCochainComplexIso_naturality`, `finiteLayer_chainIso_hom_eq`) rewrite with it",
+   "outcome": "consumers in LayerAgreementDelta (`forgottenContCochainComplexIso_naturality`, `finiteLayer_chainIso_hom_eq`) rewrite with it; but it did NOT clear the two declared δ seams (`layerContAgreementIso_groupCohomologyδ_eq_contδ{,_gen}`), whose statements are about this definition's homology components: there the definition stayed in `needs_ours` (.lake/seams_c.json)",
    "evidence": "seamcheck CFT.ProfiniteCohomology.LayerAgreementDelta (.lake/seams_c.json)"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the definition (a transparent wrapper: `homogInhomogCochainIso A _ ≪≫ finiteContCochainComplexIso A`: a composite of two isos with no data of its own)",
+   "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.LayerAgreementDelta, including both declared δ seams (`_gen` now has needs_ours = [], the concrete one only `bridgeU` before the proof refactor); lake build CFT.ProfiniteCohomology.LayerAgreementDelta green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_d.json CFT.ProfiniteCohomology.LayerAgreementDelta (needs_ours of the δ seams: seams_c [forgottenContCochainComplexIso, forgottenContCochainComplexNatIso(, bridgeU)] -> seams_d [] / [bridgeU])"
   }
  ],
- "reason": "A composite of two isos (`homogInhomogCochainIso A _ ≪≫ finiteContCochainComplexIso A`) over a type whose source is a composite-functor object; the `_hom` lemma is its unfolding point (as for `bridgeU`).",
+ "reason": "A transparent wrapper (`homogInhomogCochainIso A _ ≪≫ finiteContCochainComplexIso A`: a composite of two isos with no data of its own); tagging it lets `.implicit` see through it, which the API lemma alone could not do for statements about its homology components.",
  "task": "port-profinitecohomology-l07-2",
- "date": "2026-10-04"
+ "date": "2026-10-05"
 }

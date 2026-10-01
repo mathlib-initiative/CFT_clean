@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.limitForgetIsoOfForgetIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "re-expressed as the `ProfiniteGrp.{0}` / `ModuleCat.{0} ℤ` instance of the new universe- and ring-general `limitForgetIsoOfForgetIsoModule` (CFT/ProfiniteCohomology/Tate.lean) and tagged `@[implicit_reducible]`; its projection lemma is now the general lemma applied",
+   "outcome": "works: the body is a single application of `limitForgetIsoOfForgetIsoModule`, no choice or proof-relevant construction; seamcheck on CFT.ProfiniteCohomology.Tate reports hidden ours 0",
+   "evidence": "lake build CFT.ClassFormations.TateProfiniteGrpLC green; python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.Tate CFT.ClassFormations.TateProfiniteGrpLC -> hidden_needs_ours 0 in both"
+  }
+ ],
+ "reason": "transparent wrapper: a specialisation (universe 0, ring ℤ) of `limitForgetIsoOfForgetIsoModule`",
+ "task": "port-classformations-l18-1-1",
+ "date": "2026-10-01"
+}

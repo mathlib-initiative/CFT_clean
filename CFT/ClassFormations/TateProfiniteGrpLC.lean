@@ -167,81 +167,24 @@ noncomputable def tateProfiniteProfiniteGrpLC (C : Rep k G) (hlc : IsLevelCompac
     (n : ℤ) (hn : n ≤ 0) : ProfiniteGrp.{u} :=
   limit (tateProfiniteDiagramLC C hlc n hn)
 
-omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
-/-- The forgetful functor `ProfiniteGrp ⥤ Type` preserves limits of `OpenNormalSubgroup G`-shaped
-diagrams (it factors as `forget₂ ProfiniteGrp Profinite ⋙ forget Profinite`, both of which do).
-Mathlib has no such instance at `8de4fb72`; upstream candidate. -/
-theorem preservesLimit_forget_profiniteGrp (K : OpenNormalSubgroup G ⥤ ProfiniteGrp.{u}) :
-    PreservesLimit K (forget ProfiniteGrp) := by
-  have h1 : PreservesLimit K (forget₂ ProfiniteGrp Profinite ⋙ forget Profinite) :=
-    inferInstance
-  have e : forget₂ ProfiniteGrp Profinite ⋙ forget Profinite = forget ProfiniteGrp :=
-    HasForget₂.forget_comp
-  rwa [e] at h1
-
-/-- **The underlying bijection between the two limit carriers** (`cf:universal-norms-lc`).
+/-- **The additive identification of the two limit carriers** (`cf:universal-norms-lc`).
 
 The `ProfiniteGrp` limit of `tateProfiniteDiagramLC C hlc n hn` and the `ModuleCat k` limit of
-`tateProfiniteDiagram C n hn` are limits of the *same* `Type`-valued diagram (the transitions of
-the former are `AddMonoidHom.toMultiplicative` of those of the latter), so both forgetful
-functors identify their carriers with the same sections; this is the composite
-`↥(limit F) ≃ F.sections = D.sections ≃ ↥(limit D)`. It commutes with the limit projections
-(`tateProfiniteLimitEquivLC_π`). -/
--- blueprint.tex cf:universal-norms-lc (the two limit carriers agree)
--- Transparent wrapper (composite of Mathlib's `Types.isLimitEquivSections` equivalences and the
--- identity relabelling of the shared sections): `implicit_reducible` (PORT_STANDARD.md §3 rule 3;
--- verdict in `dashboard/definitions/`).
-@[implicit_reducible]
-noncomputable def tateProfiniteLimitEquivLC (C : Rep k G) (hlc : IsLevelCompact C)
-    (n : ℤ) (hn : n ≤ 0) :
-    ↥(limit (tateProfiniteDiagramLC C hlc n hn)) ≃ ↥(limit (tateProfiniteDiagram C n hn)) :=
-  haveI := preservesLimit_forget_profiniteGrp (tateProfiniteDiagramLC C hlc n hn)
-  (Types.isLimitEquivSections (isLimitOfPreserves (forget ProfiniteGrp)
-      (limit.isLimit (tateProfiniteDiagramLC C hlc n hn)))).trans <|
-    (show (tateProfiniteDiagramLC C hlc n hn ⋙ forget ProfiniteGrp).sections ≃
-        (tateProfiniteDiagram C n hn ⋙ forget (ModuleCat k)).sections from
-      { toFun := fun s => ⟨fun j => s.val j, fun f => s.property f⟩
-        invFun := fun s => ⟨fun j => s.val j, fun f => s.property f⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }).trans
-    (Types.isLimitEquivSections (isLimitOfPreserves (forget (ModuleCat k))
-      (limit.isLimit (tateProfiniteDiagram C n hn)))).symm
-
-omit [TotallyDisconnectedSpace G] in
-/-- `tateProfiniteLimitEquivLC` commutes with the limit projections. -/
-theorem tateProfiniteLimitEquivLC_π (C : Rep k G) (hlc : IsLevelCompact C)
-    (n : ℤ) (hn : n ≤ 0) (a : ↥(limit (tateProfiniteDiagramLC C hlc n hn)))
-    (j : OpenNormalSubgroup G) :
-    limit.π (tateProfiniteDiagram C n hn) j (tateProfiniteLimitEquivLC C hlc n hn a)
-      = limit.π (tateProfiniteDiagramLC C hlc n hn) j a := by
-  have := preservesLimit_forget_profiniteGrp (tateProfiniteDiagramLC C hlc n hn)
-  refine (Types.isLimitEquivSections_apply (isLimitOfPreserves (forget (ModuleCat k))
-      (limit.isLimit (tateProfiniteDiagram C n hn))) j _).symm.trans
-    (Eq.trans ?_ (Types.isLimitEquivSections_apply (isLimitOfPreserves (forget ProfiniteGrp)
-      (limit.isLimit (tateProfiniteDiagramLC C hlc n hn))) j a))
-  simp only [tateProfiniteLimitEquivLC, Equiv.trans_apply, Equiv.apply_symm_apply]
-  rfl
-
-/-- **The additive identification of the two limit carriers** (`cf:universal-norms-lc`):
-`tateProfiniteLimitEquivLC` sends the (multiplicative) group law of the `ProfiniteGrp` limit to
-the additive group law of the `ModuleCat k` limit, coordinatewise. -/
+`tateProfiniteDiagram C n hn` are limits of the *same* `Type`-valued diagram (the layers of the
+former are `Multiplicative` of those of the latter, the transitions `AddMonoidHom.toMultiplicative`
+of its transitions): `limitAddEquivOfForgetIsoModule` (`CFT/ProfiniteCohomology/Tate.lean`) applied
+to the natural isomorphism given layerwise by `Multiplicative.toAdd` (naturality and the group-law
+compatibility hold by `rfl`). Its projection compatibility is `tateProfiniteLimitAddEquivLC_π`. -/
 -- blueprint.tex cf:universal-norms-lc (the two limit groups agree)
 noncomputable def tateProfiniteLimitAddEquivLC (C : Rep k G) (hlc : IsLevelCompact C)
     (n : ℤ) (hn : n ≤ 0) :
     Additive ↥(limit (tateProfiniteDiagramLC C hlc n hn)) ≃+
-      ↥(limit (tateProfiniteDiagram C n hn)) where
-  toEquiv := Additive.toMul.trans (tateProfiniteLimitEquivLC C hlc n hn)
-  map_add' x y := by
-    apply Concrete.limit_ext (tateProfiniteDiagram C n hn)
-    intro j
-    rw [map_add]
-    change limit.π (tateProfiniteDiagram C n hn) j
-        (tateProfiniteLimitEquivLC C hlc n hn (Additive.toMul x * Additive.toMul y))
-      = limit.π (tateProfiniteDiagram C n hn) j (tateProfiniteLimitEquivLC C hlc n hn x.toMul)
-        + limit.π (tateProfiniteDiagram C n hn) j (tateProfiniteLimitEquivLC C hlc n hn y.toMul)
-    rw [tateProfiniteLimitEquivLC_π, tateProfiniteLimitEquivLC_π, tateProfiniteLimitEquivLC_π,
-      map_mul]
-    rfl
+      ↥(limit (tateProfiniteDiagram C n hn)) :=
+  limitAddEquivOfForgetIsoModule _ _
+    (NatIso.ofComponents (fun U =>
+      (Multiplicative.toAdd : Multiplicative ↥((tateProfiniteDiagram C n hn).obj U) ≃ _).toIso)
+      (fun _ => rfl))
+    fun _ _ _ => rfl
 
 omit [TotallyDisconnectedSpace G] in
 /-- `tateProfiniteLimitAddEquivLC` commutes with the limit projections. -/
@@ -250,7 +193,7 @@ theorem tateProfiniteLimitAddEquivLC_π (C : Rep k G) (hlc : IsLevelCompact C)
     (j : OpenNormalSubgroup G) :
     limit.π (tateProfiniteDiagram C n hn) j (tateProfiniteLimitAddEquivLC C hlc n hn x)
       = limit.π (tateProfiniteDiagramLC C hlc n hn) j x.toMul :=
-  tateProfiniteLimitEquivLC_π C hlc n hn x.toMul j
+  limitAddEquivOfForgetIsoModule_π _ _ _ _ j x.toMul
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Faithfulness of the level-compact profinite structure** (`cf:universal-norms-lc`,

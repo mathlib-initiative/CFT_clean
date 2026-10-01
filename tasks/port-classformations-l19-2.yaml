@@ -76,6 +76,12 @@ notes: |
     `tateProfiniteLimitAddEquivLC` + `_π`. `tateProfiniteProfiniteGrpLC_addEquiv` is now 2 lines and
     `tateProfiniteTransportLC` ~20 (no length comment needed). Fold-in: `hfun` stated on `⇑(tateProfiniteπ …)`,
     dropping the `rw [show … from rfl]` eta step.
+  Merge 2026-10-02 (merge race with port-classformations-l18-1-1, which generalised `limitAddEquivOfForgetIsoModule`
+    in ProfiniteCohomology/Tate.lean and reproved `tateProfiniteProfiniteGrpLC_addEquiv` with it): took port/cft's
+    file and rebuilt `tateProfiniteLimitAddEquivLC` (+ `_π`, same statements) as an instance of
+    `limitAddEquivOfForgetIsoModule` (+ `limitAddEquivOfForgetIsoModule_π`); dropped our duplicate engine
+    `preservesLimit_forget_profiniteGrp` / `tateProfiniteLimitEquivLC` (+ `_π`, verdict file) — none was in
+    port-source, no other consumer.
   Lessons:
   - Next time a `Nonempty (A ≃+ B)` theorem's proof builds the equivalence and a consumer needs its projection
     property, extract the equivalence as a `def` + `_π` lemma in the theorem's module and prove the theorem as
@@ -83,5 +89,7 @@ notes: |
   - Next time, when extracting a `have` from a `def` body into a private theorem, add `omit [...] in` for the section
     instances it does not use: otherwise they are auto-included in the lemma and propagate into the `def`, and every
     downstream `omit [TotallyDisconnectedSpace G] in` breaks with "cannot omit referenced section variable".
+  - Next time before building a limit-transport engine, grep ProfiniteCohomology/Tate.lean for
+    `limitAddEquivOfForgetIso*`: the general (any ring, any universe) version exists there.
   - Next time, re-check `unusedSectionVars` after fixing the `haveILetI` lint: the `letI` warning masked the
     unused-variable warning on the same theorems (two extra rounds of build here).

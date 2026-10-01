@@ -112,3 +112,4 @@ notes: |
     the gate (OK at `.implicit`) and isolated the uncaptured part in two small lemmas; then run the module-wide irreducible
     compile (TechDebt Part II §8, F34) and check the attribute bites with a MetaM `isDefEq (mkConst c) info.value` at `.default`
     — one generic check for all constants instead of hand-written rfl bodies (placeholders in such rfl bodies fail to elaborate).
+  harvested: port-slab-08-finalize

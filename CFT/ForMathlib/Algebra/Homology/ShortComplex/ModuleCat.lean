@@ -17,7 +17,10 @@ Mathlib presents the homology of a short complex `S` of modules as
 This file supplies it: `φ.τ₂` restricts to the kernels (`moduleCatCyclesMap φ`), the
 restriction descends to the quotients (`moduleCatHomologyMap φ`), and the resulting
 `LeftHomologyMapData` (`moduleCatLeftHomologyMapData φ`) gives the square
-`homologyMap_comp_moduleCatHomologyIso_hom`.
+`homologyMap_comp_moduleCatHomologyIso_hom`. Element-wise, `homologyMap φ` sends the class of a
+cycle `z` to the class of `φ.τ₂ z` (`moduleCatHomologyIso_hom_homologyMap_mkQ`, and
+`moduleCatHomologyIso_hom_homologyMap_π` with the classes written through
+`moduleCatLeftHomologyData.π`).
 
 **Delete this file when the bump containing the PR lands.**
 -/
@@ -104,5 +107,54 @@ lemma homologyMap_comp_moduleCatHomologyIso_hom :
       S₁.moduleCatHomologyIso.hom ≫ ModuleCat.ofHom (moduleCatHomologyMap φ) := by
   rw [← moduleCatLeftHomologyMapData_φH, moduleCatHomologyIso, moduleCatHomologyIso]
   exact (moduleCatLeftHomologyMapData φ).homologyMap_comm
+
+-- The statement feeds `Submodule.Quotient.mk z : ker ⧸ range` to `moduleCatHomologyIso.inv`
+-- (domain `moduleCatLeftHomologyData.H`) and the proof feeds `z : ker S₁.g` to
+-- `moduleCatCyclesIso.inv` (domain `moduleCatLeftHomologyData.K`): the carriers agree only by
+-- unfolding Mathlib's `moduleCatLeftHomologyData`, so the `rw`s need the type-level check
+-- (`cause: upstream`; without it every `rw` below fails to find its pattern).
+set_option backward.isDefEq.respectTransparency.types false in
+/-- **The concrete `Z/B` description of `homologyMap`**, element-wise: transporting the class
+`mk z` of a cycle `z ∈ ker S₁.g` back to `S₁.homology` (`moduleCatHomologyIso.inv`), applying
+`homologyMap φ` and re-identifying with the explicit presentation of `S₂`
+(`moduleCatHomologyIso.hom`) gives the class of `φ.τ₂ z`. -/
+lemma moduleCatHomologyIso_hom_homologyMap_mkQ (z : LinearMap.ker S₁.g.hom)
+    (hz : φ.τ₂.hom z.val ∈ LinearMap.ker S₂.g.hom) :
+    S₂.moduleCatHomologyIso.hom.hom
+        ((homologyMap φ).hom (S₁.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
+      = Submodule.Quotient.mk (⟨φ.τ₂.hom z.val, hz⟩ : LinearMap.ker S₂.g.hom) := by
+  have hcyceq : (cyclesMap φ).hom (S₁.moduleCatCyclesIso.inv.hom z)
+      = S₂.moduleCatCyclesIso.inv.hom (⟨φ.τ₂.hom z.val, hz⟩ : LinearMap.ker S₂.g.hom) := by
+    apply (ModuleCat.mono_iff_injective S₂.iCycles).1 inferInstance
+    rw [← ModuleCat.comp_apply, cyclesMap_i, ModuleCat.comp_apply,
+      moduleCatCyclesIso_inv_iCycles_apply, moduleCatCyclesIso_inv_iCycles_apply]
+    rfl
+  have hBrel : S₁.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
+      = S₁.homologyπ.hom (S₁.moduleCatCyclesIso.inv.hom z) := by
+    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, moduleCatCyclesIso_inv_π, ModuleCat.hom_comp,
+      LinearMap.comp_apply]
+    rfl
+  have hnat : (homologyMap φ).hom (S₁.homologyπ.hom (S₁.moduleCatCyclesIso.inv.hom z))
+      = S₂.homologyπ.hom ((cyclesMap φ).hom (S₁.moduleCatCyclesIso.inv.hom z)) := by
+    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, homologyπ_naturality, ModuleCat.hom_comp,
+      LinearMap.comp_apply]
+  have hDrel : S₂.homologyπ.hom
+        (S₂.moduleCatCyclesIso.inv.hom (⟨φ.τ₂.hom z.val, hz⟩ : LinearMap.ker S₂.g.hom))
+      = S₂.moduleCatHomologyIso.inv.hom
+          (Submodule.Quotient.mk (⟨φ.τ₂.hom z.val, hz⟩ : LinearMap.ker S₂.g.hom)) := by
+    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, moduleCatCyclesIso_inv_π, ModuleCat.hom_comp,
+      LinearMap.comp_apply]
+    rfl
+  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+
+/-- `moduleCatHomologyIso_hom_homologyMap_mkQ` with the classes written through the projection
+`moduleCatLeftHomologyData.π` instead of `Submodule.Quotient.mk`. -/
+lemma moduleCatHomologyIso_hom_homologyMap_π (z : LinearMap.ker S₁.g.hom)
+    (hz : φ.τ₂.hom z.val ∈ LinearMap.ker S₂.g.hom) :
+    S₂.moduleCatHomologyIso.hom.hom
+        ((homologyMap φ).hom
+          (S₁.moduleCatHomologyIso.inv.hom (S₁.moduleCatLeftHomologyData.π.hom z)))
+      = S₂.moduleCatLeftHomologyData.π.hom (⟨φ.τ₂.hom z.val, hz⟩ : LinearMap.ker S₂.g.hom) :=
+  moduleCatHomologyIso_hom_homologyMap_mkQ φ z hz
 
 end CategoryTheory.ShortComplex

@@ -7,6 +7,7 @@ import CFT.ClassFormations.UNSurjectivityColumnBoundaryConeZero
 import CFT.ClassFormations.UNResidualFaithfulLayerCompact
 import CFT.ClassFormations.UNResidualInvariantsCompact
 import CFT.ClassFormations.DegreeZeroFlexibilityResidualCompact
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: the degree-`0` flexibility-layer topology on `layerTateZeroSub`
@@ -44,7 +45,7 @@ presentation engine `continuous_tateCohomologyZeroIso_hom_wholeLayer`
 (tateComplex (F.residualRep U)).sc 0` is *the same* short complex as its
 whole-group counterpart (only the coefficient module — here the closed
 subrepresentation `A(U) ⊆ A^U` — and its topology differ), so the algebraic
-descent (`moduleCatHomologyIso_hom_homologyMap_mkQ''`, the combined chain map `δ`,
+descent (`ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`, the combined chain map `δ`,
 and the cocycle-membership lemma) ports verbatim.  The one genuinely different
 piece is continuity of the source-side cocycle lift `ψ : Z⁰ → (A(U))^{G/U}`,
 `z ↦ z default`, which for the flexibility topologies is simply evaluation at
@@ -86,49 +87,6 @@ namespace FlexibleFamily
 
 variable {A : Rep k G} (hlc : IsLevelCompact A) (F : FlexibleFamily A)
   (U : OpenNormalSubgroup G)
-
--- BUMP: A.1 — the `ker S.g.hom ≡ cycles` / `flexLayerSc ≡ sc` carrier seams need the pre-v4.35
--- defeq check (translation 5; same as the sibling copies in `DeflationTermCompact.lean`).
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
-morphism `γ` of module short complexes.  Local re-derivation of the private helper
-`moduleCatHomologyIso_hom_homologyMap_mkQ'` of `WholeLayerCompact.lean` (private
-there), mirroring the copies in `DeflationTermCompact.lean` /
-`RestrictedDeflationNeg.lean`. -/
-private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
-    {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
-    (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
-    (hz : γ.τ₂.hom z.val ∈ LinearMap.ker S'.g.hom) :
-    S'.moduleCatHomologyIso.hom.hom
-        ((ShortComplex.homologyMap γ).hom
-          (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
-      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle membership** for the degree-`0` flexibility-layer lift.  The image
@@ -221,8 +179,8 @@ theorem tateCohomologyZeroIso_hom_flexLayerZeroLift (z : ↥(flexLayerCycles F U
   -- Length (~55 lines): extracted (with `continuous_flexLayerZeroLift`) from the 100-line
   -- proof of `exists_continuous_flexLayerZeroLift`, mirroring
   -- `tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk` (DeflationTermCompact); the
-  -- `Z/B` step is the separate lemma `moduleCatHomologyIso_hom_homologyMap_mkQ''` (one of eight
-  -- private copies across the tree — a shared public lemma is the construction fix) and the
+  -- `Z/B` step is the shared ForMathlib lemma
+  -- `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` and the
   -- morphism-level unfolding of `tateCohomologyZeroIso` is the API lemma
   -- `tateCohomologyZeroIso_hom`. What remains is naming the chain map `δ`, its middle
   -- component, and the element-level assembly. The marker stays (re-tested): `hbig`'s
@@ -250,7 +208,7 @@ theorem tateCohomologyZeroIso_hom_flexLayerZeroLift (z : ↥(flexLayerCycles F U
     rw [hδτ₂]
     exact flexLayerZero_cochainsIso₀_mem F U z
   -- Concrete `Z⁰/B⁰` homology-map identity for the combined chain map `δ`.
-  have key := moduleCatHomologyIso_hom_homologyMap_mkQ'' δ z hz
+  have key := ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ δ z hz
   -- Morphism-level unfolding of the presentation iso `tateCohomologyZeroIso`.
   have hmor : (tateCohomologyZeroIso (F.residualRep U)).hom
       = ShortComplex.homologyMap δ ≫

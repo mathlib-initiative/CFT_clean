@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.ProfiniteCohomology.Deflation
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: plain-coefficient chain-level term of the degree-`(≤ -2)` deflation
@@ -43,10 +44,9 @@ map: `(chainsMap (mk' U) (deflCoeff A U)).f n`, sending
 
 `deflCoeff` / `deflationHomology` / `deflationHomology_eq_map` come from
 `Deflation.lean`.  The `Zₙ/Bₙ` short-complex homology bookkeeping mirrors the
-restricted analogue in `RestrictedDeflationNeg.lean`; the private helper
-`moduleCatHomologyIso_hom_homologyMap_mkQ` of `WholeLayerCompact.lean` is
-re-derived locally (that file is downstream), exactly as
-`RestrictedDeflationNeg.lean` does.
+restricted analogue in `RestrictedDeflationNeg.lean`; the concrete `Zₙ/Bₙ` description of
+`homologyMap` is the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`).
 -/
 
 open CategoryTheory Representation CFT.ProfiniteCohomology CFT.Foundations
@@ -88,52 +88,6 @@ lemma deflationChainsTerm_single (n : ℕ) (x : Fin n → G) (a : A) :
       = Finsupp.single (QuotientGroup.mk' U ∘ x) ((deflCoeff A U).hom a) :=
   groupHomology.chainsMap_f_single _ _ n x a
 
--- BUMP: A.1 — the `↥(S.g.hom).ker ≡ ↑S.moduleCatLeftHomologyData.K` carrier seam is baked into
--- the statement, so the `rw`s on `moduleCatCyclesIso_inv_iCycles_apply`/`_inv_π` only unify at
--- `default` transparency (BUMP.md A.1, translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **The concrete `Zₙ/Bₙ` description of `ShortComplex.homologyMap`** for a
-morphism `γ` of module short complexes.  Local re-derivation of the private
-helper `moduleCatHomologyIso_hom_homologyMap_mkQ` of `WholeLayerCompact.lean`
-(that file is downstream), mirroring the copy in `RestrictedDeflationNeg.lean`.
-Transporting a cocycle class `mk z` back through `moduleCatHomologyIso.inv`,
-applying `homologyMap γ`, and re-identifying with the concrete model of `S'` via
-`moduleCatHomologyIso.hom` yields the class of the term map `γ.τ₂` on cocycles. -/
-private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
-    {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
-    (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
-    (hz : γ.τ₂.hom z.val ∈ LinearMap.ker S'.g.hom) :
-    S'.moduleCatHomologyIso.hom.hom
-        ((ShortComplex.homologyMap γ).hom
-          (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
-      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
-
 -- `[Finite G]` is auto-included from the section `variable`s and is not used by this
 -- statement; it is kept because the statement is the ported one (port standard rule 5).
 set_option linter.unusedSectionVars false in
@@ -150,7 +104,7 @@ Proof: `deflationHomology` folds to
 (`deflationHomology_eq_map`), which on the `.sc n` model is `ShortComplex.homologyMap`
 of `(shortComplexFunctor _ _ n).map (chainsMap (mk' U) (deflCoeff A U))`, whose
 `τ₂` is `deflationChainsTerm A U n`; so the single-`γ` helper
-`moduleCatHomologyIso_hom_homologyMap_mkQ'` applies directly.
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` applies directly.
 
 Plain-coefficient analogue of
 `CFT.ClassFormations.restrictedDeflationHomologyLE_mkQ`. -/
@@ -170,7 +124,7 @@ lemma deflationHomology_mkQ (n : ℕ)
             LinearMap.ker
               ((groupHomology.inhomogeneousChains (Rep.quotientToInvariants A U)).sc n).g.hom) := by
   rw [deflationHomology_eq_map]
-  exact moduleCatHomologyIso_hom_homologyMap_mkQ'
+  exact ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ
     ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.down ℕ) n).map
       (groupHomology.chainsMap (QuotientGroup.mk' U) (deflCoeff A U))) z hz
 

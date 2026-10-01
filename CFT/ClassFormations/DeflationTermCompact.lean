@@ -10,6 +10,7 @@ import CFT.ProfiniteCohomology.FiniteLayers
 import CFT.ProfiniteCohomology.Deflation
 import CFT.ClassFormations.LayerTateZeroIso
 import CFT.Foundations.ChangeOfGroup
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: transferring level-compactness to the finite quotient `G/V`
@@ -639,49 +640,6 @@ theorem wholeLayerZero_cochainsIso₀_mem (z : ↥(wholeLayerCycles A V 0)) :
     groupCohomology.comp_d₀₁_eq (Rep.quotientToInvariants A V.toSubgroup),
     ModuleCat.hom_comp, LinearMap.comp_apply, hz, map_zero]
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
-morphism `γ` of module short complexes.  Local re-derivation of the private helper
-`moduleCatHomologyIso_hom_homologyMap_mkQ'` of `WholeLayerCompact.lean`
-(private there), mirroring the copies in `DeflationChainsTerm.lean` /
-`RestrictedDeflationNeg.lean`. -/
-private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
-    {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
-    (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
-    (hz : γ.τ₂.hom z.val ∈ LinearMap.ker S'.g.hom) :
-    S'.moduleCatHomologyIso.hom.hom
-        ((ShortComplex.homologyMap γ).hom
-          (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
-      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
-
 /-- **The source-side cocycle lift `ψ`** of `cf:universal-norms-lc` (deg `0`): sends
 a whole-layer degree-`0` cocycle `z` to the invariant `(A^V)^{G/V}` obtained as the
 `cochainsIso₀`-image of `z`, viewed inside the invariants via
@@ -788,7 +746,7 @@ theorem tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk
           (wholeLayerZeroLift A V z) := by
   -- Length (~65 lines): extracted (with `continuous_wholeLayerZeroLift`) from the
   -- 125-line proof of `exists_continuous_wholeLayerZeroLift`; the `Z/B` step is the
-  -- separate lemma `moduleCatHomologyIso_hom_homologyMap_mkQ''` and the morphism-level
+  -- separate lemma `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` and the morphism-level
   -- unfolding of `tateCohomologyZeroIso` is the API lemma `tateCohomologyZeroIso_hom`
   -- (TateCohomologyZero). What remains is naming the chain map `δ`, its middle
   -- component, and the element-level assembly. The marker stays (re-tested): `hbig`'s
@@ -818,7 +776,7 @@ theorem tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk
     rw [hδτ₂]
     exact wholeLayerZero_cochainsIso₀_mem A V z
   -- Concrete `Z⁰/B⁰` homology-map identity for the combined chain map `δ`.
-  have key := moduleCatHomologyIso_hom_homologyMap_mkQ'' δ z hz
+  have key := ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ δ z hz
   -- Morphism-level unfolding of the presentation iso (`tateCohomologyZeroIso_hom`).
   have hmor : (tateCohomologyZeroIso (Rep.quotientToInvariants A V.toSubgroup)).hom
       = ShortComplex.homologyMap δ ≫

@@ -7,6 +7,7 @@ import CFT.ClassFormations.TateLESDefs
 import CFT.ClassFormations.FlexibilityProduct
 import CFT.ClassFormations.FlexibilityLayerCompact
 import CFT.Foundations.Annihilation
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: compact topology on the whole-layer Tate groups `Θⁱ(G/U, A^U)`
@@ -509,63 +510,6 @@ theorem wholeLayerTopology_isTopologicalAddGroup :
 
 end HomologyModel
 
-section HomologyMapConcrete
-
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
-morphism `γ` of module short complexes. Transporting a cocycle class
-`mk z ∈ Zⁱ/Bⁱ` back to `S.homology` via `moduleCatHomologyIso.inv`, applying
-`homologyMap γ`, and re-identifying with the concrete `S'` model via
-`moduleCatHomologyIso.hom` yields the class of the corestricted term map
-`γ.τ₂` on cocycles. This is the element-level `Submodule.mapQ` factorization of
-the transported homology map, proved from the moduleCat cycles/homology iso
-naturality lemmas (`π_moduleCatCyclesIso_hom`, `moduleCatCyclesIso_inv_π`,
-`homologyπ_naturality`, `cyclesMap_i`). -/
--- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
-private lemma moduleCatHomologyIso_hom_homologyMap_mkQ
-    {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
-    (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
-    (hz : γ.τ₂.hom z.val ∈ LinearMap.ker S'.g.hom) :
-    S'.moduleCatHomologyIso.hom.hom
-        ((ShortComplex.homologyMap γ).hom
-          (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
-      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  -- (A) Cycle-level identity: `cyclesMap γ` sends the concrete cocycle `z` to
-  -- `⟨γ.τ₂ z, hz⟩`, checked after applying the mono `iCycles`.
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  -- (B) `moduleCatHomologyIso.inv (mk z) = homologyπ (cyclesIso.inv z)`.
-  have hBrel : S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  -- (C) Naturality of `homologyπ` along `homologyMap γ`.
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- (D) `homologyπ' (cyclesIso'.inv w) = moduleCatHomologyIso'.inv (mk w)`.
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
-
-end HomologyMapConcrete
-
 section GenericHomologyMapContinuity
 
 /-!
@@ -587,7 +531,7 @@ compact-Hausdorff-style term topologies on `S.X₂` / `S'.X₂`:
 
 Cocycle preservation (`ker g ↦ ker g'`) is automatic from `γ.comm₂₃`, and the
 concrete `Submodule.mapQ` factorization is supplied by
-`moduleCatHomologyIso_hom_homologyMap_mkQ`. `flexLayer_continuous_inclusion`
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`. `flexLayer_continuous_inclusion`
 is exactly this engine specialized to `γ = tateComplex.map (F.inclusion U)` and
 the `flexTermTopology` / `wholeTermTopology` term topologies, and
 `wholeLayerTopology_continuous_of_lift` is the lift engine at `S = wholeLayerSc`.
@@ -694,7 +638,7 @@ transported abstract layer topologies `scLayerTopology`.
 
 This is `scLayerTopology_continuous_of_lift` with the lift `γ.τ₂`: cocycle
 preservation is automatic from `γ.comm₂₃`, and the descent identity is
-`moduleCatHomologyIso_hom_homologyMap_mkQ`. -/
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`. -/
 -- blueprint.tex cf:flexibility (reusable continuity engine, 7268–7302)
 theorem scLayer_continuous_homologyMap
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
@@ -710,7 +654,7 @@ theorem scLayer_continuous_homologyMap
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
     rw [hc, hz, map_zero]
   exact scLayerTopology_continuous_of_lift (ShortComplex.homologyMap γ) γ.τ₂.hom hγ hmaps
-    (fun z => moduleCatHomologyIso_hom_homologyMap_mkQ γ z (hmaps z.val z.property))
+    (fun z => ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z (hmaps z.val z.property))
 
 /-!
 ### Generic separation facts for the source-homology layer

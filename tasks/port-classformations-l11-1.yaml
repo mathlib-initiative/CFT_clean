@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l11-1
 title: "Port 6 ClassFormations module(s), import level 11, slab 6: DegreeZeroFlexibility, FlexibilityFibreSystem, FlexibilityLayerCompact, GeneralDegreePresentation, NegOneNormImageProductFibre, NegOneNormPreimageASub"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-2, port-classformations-l04-1, port-classformations-l05-1, port-classformations-l06-1, port-classformations-l07-1, port-classformations-l07-2, port-classformations-l08-2, port-classformations-l10-1, port-profinitecohomology-l02-1, port-profinitecohomology-l05-2]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,44 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 11).
+
+  2026-10-01 (session 1): all six modules ported, green, gate run (see the commit log).
+  - Retired names repointed: `fixedRep A U` → `Rep.quotientToInvariants A U` (all six files),
+    `infTransEquiv`/`CFT.Foundations.infTransEquiv` → `QuotientGroup.quotientQuotientEquivQuotient`
+    (FlexibilityLayerCompact, GeneralDegreePresentation; proof sites only),
+    `CFT.Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`,
+    `CFT.ProfiniteCohomology.homology` → `groupHomology` (new map row, TechDebt §C4 `homology` row,
+    commit 79319596f; statement sites `tateNegLayerPresentation`, `layerNormTransitionHomology`).
+  - Rule 1: the two `attribute [local instance] Fintype.ofFinite` lines became module-specific
+    `noncomputable local instance instFintypeOfFinite<Module>` (TechDebt Part I §21 recipe).
+    Scoped flags: 7 of 17 were dead (removed; the two on defs `flexLayerBoundaries`/`flexQuotTopology`
+    were checked by hashing type and value before/after — identical); the 9 remaining `.types false`
+    markers in FlexibilityLayerCompact were re-tested after all tags and are load-bearing at tactic
+    level (rw/simp patterns), with no `CFT` constant in their load-bearing sets → annotated upstream.
+  - Tagged `@[implicit_reducible]` (wrappers): flexTrans, fibrePoint, fibreObj, fibreFunctor,
+    tateNegLayerPresentation, productTransition, productFibreObj/Hom/Functor,
+    preimFibreObj/Hom/Functor, flexTransitionLiftComp, flexTransitionLiftPsi, flexTransitionLiftAux,
+    tateNegReindexXIso, flexLayerHomologyEquiv. Verdict files under dashboard/definitions/.
+    `normSubImage`: consumer rewrites with the equation lemma (api-lemma verdict).
+    `flexFU`/`flexFV`/`flexNTilde` (existing api-lemma verdicts, l05-1): consumers repointed to
+    `flexFV_coe` + `layerNormTransition_comp`/`_self` instead of unfolding; no seam left.
+    `flexTransitionLift` (a `cast`): `unfold` → `rw [flexTransitionLift, …]` cleared its seam.
+  - Result: hidden `ours` 0 and declared `ours` 0 in all six modules (seamcheck .lake/seams5c.json,
+    .lake/seams_flc2.json); 12 hidden upstream rows and the 9 declared rows annotated.
+  - Long proofs: 11 in FlexibilityLayerCompact > 40 raw lines carry three-question comments; the two
+    ≈100 (flexTransitionLift_desc 106, flexTransitionLift_negOne_chainsIso₀ 102 raw; 91 each without
+    comments) justify the length: the membership/`mkQ` pieces are already lemmas, what remains is
+    their composition; the construction-level fix would be to define the lift as one chain map.
+  Lessons:
+  - Next time, run seamcheck on a 2000-line module under `nohup` from the start: FlexibilityLayerCompact
+    (53 theorems) takes ≈20 min at `--jobs 1`, and a foreground run inside the 600 s tool cap leaves
+    no JSON at all (`port-gate.sh` too: run it with `nohup … &` and poll `.lake/gate.log`).
+  - Next time a def-level `respectTransparency` marker is a removal candidate, decide with a 6-line
+    `run_cmd` that prints `ci.type.hash`/`ci.value!.hash` against the built olean, before and after —
+    two targeted builds, no sweep tool needed (both def markers here were dead).
+  - Next time an `rfl` coercion lemma exists for a composite (`flexFV_coe`), prove the consumer by
+    `apply Subtype.ext; rw [flexFV_coe, flexFV_coe]; refine Finset.sum_congr rfl fun σ _ => ?_; rw [...]`:
+    `simp only [layerNormTransition_comp]` did not fire under the binder (instance spelling of the
+    intermediate layer), the per-summand `rw` did.
+  - Next time, watch for the perl/sed character class `[₁₂]` on subscripts: without `-CSD`/UTF-8
+    mode it matches bytes and silently edits nothing.

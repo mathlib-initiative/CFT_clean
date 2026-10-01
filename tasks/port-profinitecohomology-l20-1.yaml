@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l20-1
 title: "Port 3 ProfiniteCohomology module(s), import level 20, slab 10: DeflationCompatiblePair, HomologyCoindIsoCoinf, HomologyDeflationTransitionBridge"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-6, port-profinitecohomology-l02-2, port-profinitecohomology-l05-2, port-profinitecohomology-l08-2, port-profinitecohomology-l09-1, port-profinitecohomology-l18-1, port-profinitecohomology-l19-1]
 summary: "Port 3 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,28 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 20).
+  2026-10-03 (worker): all three modules ported, green, warning-free.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U`, `Foundations.infTransEquiv` ->
+    `QuotientGroup.quotientQuotientEquivQuotient` (map); `groupHomology_map_hom_congr hf _ _ hφ n` ->
+    `groupHomology.map_congr hf hφ n` (proof only; `(f₂ := g) _ (ψ)` becomes `(g := …) (ψ := …)`).
+  - DeflationCompatiblePair: file-level `attribute [local instance] Fintype.ofFinite` -> named local instances
+    (`instFintype{H1,H2,G1,G2}_dcp`, `instFintypeΓ_dcpg`, `instFintypeΓ'_dcpg`). Tagged `DeflationCompatiblePairSquare`
+    `@[implicit_reducible]` (Prop wrapper of the square equation): clears `_general`, `_neg`. Declared `_zero`, `_negOne`
+    (fixedRepCompat*/normEndo/compatibleNormKerMap/coeffNormNormKer, all api-lemma verdicts already).
+  - HomologyCoindIsoCoinf: `coindCoinvIso_hom` is now `by rfl` (rfl-api bucket) under the kept, commented
+    `maxHeartbeats 400000`; `coindCoinvIso_coinflation_shapiro_compat` keeps its port-source marker, annotated upstream.
+  - HomologyDeflationTransitionBridge: tagged `homologyLayerResCast` (eqToHom wrapper). Main proof 150 -> ~90 lines:
+    extracted `corLayer_quotOfQuot_comap_eq_restrictionONS`, `quotientToInvariants_res_restrictionQuotientMap_ρ_coe`;
+    the declared seam is marked on the two leg-(b) `rfl`s (a theorem-level marker makes the `refine` time out).
+    `erw` kept in the conv reassociation (rw: pattern not found). Carrier API for the bridge coefficients deferred to
+    port-profinitecohomology-l20-1-1 (verdicts `deferred`).
+  Lessons:
+  - Next time a theorem-level `respectTransparency false` marker makes a heavy `refine`/unification time out, put the
+    marker on the exact seam tactic instead (`set_option backward.isDefEq.respectTransparency false in rfl`): seamcheck
+    counts an in-proof marker as declared, and the rest of the proof keeps implicit-transparency unification.
+  - Next time a carrier/API `simp` on a `Rep` composite does nothing, use the `_toLinearMap` forms
+    (`Rep.hom_comp`, `Representation.IntertwiningMap.comp_toLinearMap`, `Rep.resMap_hom_toLinearMap`): `Rep.resMap_hom_apply`
+    is stated with a `DFunLike` instance on `M.ρ.comp f` and does not fire on `(resMap f p).hom.toLinearMap x` goals.
+  - Next time `simp only [def]; rfl` needs a heartbeat bump on an `Iso` unfolding lemma, try plain `by rfl` (same cost,
+    and it lands in seamcheck's `rfl-api` bucket instead of a seam on the definition's constituents).
+  - Next time you move an `omit … in` above a theorem, place it before the docstring (after it: "unexpected token 'omit'").

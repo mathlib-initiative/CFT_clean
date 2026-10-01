@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateNegOneClass",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`tateNegOneClass_eq` (CFT/Foundations/TateConnectingReprNegSeam.lean, `:= rfl`); phi0Pairing_seam_value rewrites with it before applying `phi0KerCompare_hom_negOneClass` (whose statement spells out the class)",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.TateNakayama.ClassModule/Duality (.lake/seams3.json before, .lake/seams4.json after): phi0Pairing_seam_value needs_ours [tateNegOneClass] → none"
+  }
+ ],
+ "reason": "explicit homology class built from a cycle; the unfolding lemma is the interface",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

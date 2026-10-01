@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.phi0General",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`phi0General_π : cokernel.π _ ≫ phi0General A Q = H0Iso.hom ≫ ofHom (phi0Pairing A Q)` (`cokernel.π_desc`); Φ₀_injective / Φ₀_surjective use it instead of `unfold Φ₀ phi0General`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.TateNakayama.ClassModule/Duality (.lake/seams3.json before, .lake/seams4.json after): Φ₀_injective, Φ₀_surjective needs_ours [phi0General] → none"
+  }
+ ],
+ "reason": "`cokernel.desc` construction; its π-composite is the interface",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

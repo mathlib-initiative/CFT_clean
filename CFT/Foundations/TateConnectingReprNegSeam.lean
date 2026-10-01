@@ -147,6 +147,21 @@ noncomputable def tateNegOneClass (A : Rep k G) (a : A.V)
               ModuleCat.hom_inv_apply, ha, map_zero]
           exact LinearMap.mem_ker.mpr h⟩))
 
+/-- Unfolding lemma for `tateNegOneClass`: the explicit homology class it packages (the API
+consumers use instead of unfolding the definition). -/
+lemma tateNegOneClass_eq (A : Rep k G) (a : A.V) (ha : Representation.norm A.ρ a = 0) :
+    tateNegOneClass A a ha =
+      ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
+        (((tateComplex A).sc' (-2) (-1) 0).moduleCatHomologyIso.inv.hom
+          (Submodule.Quotient.mk
+            ⟨(groupHomology.chainsIso₀ A).inv.hom a, by
+              have h : (Rep.tateNorm A).hom ((groupHomology.chainsIso₀ A).inv.hom a) = 0 := by
+                rw [tateNorm_eq', ModuleCat.hom_comp, ModuleCat.hom_comp,
+                  ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearMap.comp_apply,
+                  ModuleCat.hom_inv_apply, ha, map_zero]
+              exact LinearMap.mem_ker.mpr h⟩)) :=
+  rfl
+
 /-- **Seam-inversion for the down-shift SES at degree `-1`** (cup/`ā` half of the
 second-slot transport, `tate-nakayama-…-2-1-1`).
 

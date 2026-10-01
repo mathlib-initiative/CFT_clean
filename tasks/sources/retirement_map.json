@@ -1120,17 +1120,17 @@
   "techdebt": "TechDebt.md Part III §C4 alias table: `tateCohomologyFunctor` shadowed Mathlib's identical name (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140), and the deleted CFT alias named its ring binder `k` where Mathlib's is `R`; a named-argument site therefore needs the binder renamed, nothing else (same constant, same arguments). Whole-application key because the map substitutes on spelling. Site: instance `tateCohomologyFunctor_preservesZero` in CFT/Cyclic/Periodicity.lean (task port-cyclic-l20-1)."
  },
  {
-  "removed": "CFT.ProfiniteCohomology.homology",
-  "files": 1,
-  "sites": 2,
-  "replacement": "groupHomology",
-  "techdebt": "TechDebt.md Part III §C4 alias table, row `homology`, `homologyZeroIso` → `groupHomology`, `groupHomology.H0Iso` (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\"): port-source's `CFT/ProfiniteCohomology/Homology.lean` had `noncomputable abbrev homology (A : Rep k G) (n : ℕ) : ModuleCat k := groupHomology A n`, deleted here; `CFT.ProfiniteCohomology.tateNegIsoHomology` in this repository already states its codomain as `groupHomology A n`. Same term, no statement change. Fully qualified key because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.ProfiniteCohomology.fixedRep` row). Added by task port-classformations-l11-1 for the 2 statement sites in CFT/ClassFormations/GeneralDegreePresentation.lean (`tateNegLayerPresentation`, `layerNormTransitionHomology`)."
- },
- {
   "removed": "Foundations.tateδ",
   "files": 1,
   "sites": 4,
   "replacement": "TateCohomology.δ",
   "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18, commit `79319596f`): `tateδ` → `TateCohomology.δ`, the same retirement as the bare `tateδ` and the `CFT.Foundations.tateδ` rows; this is the half-qualified spelling (`open CFT` in scope), which neither row matches because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `Foundations.tateCohomology` row). The alias was the thin `noncomputable abbrev tateδ {S} (hS : S.ShortExact) (n : ℤ) := TateCohomology.δ hS n`: same term, no statement change. Added by task port-classformations-l12-1 for CFT/ClassFormations/IhomDimShiftDeflationDelta.lean (`isIso_tateδ_ihomShiftUpSES`, `genuineDeflation_tateδ_naturality`, `genuineDeflationTransport_tateδ_naturality`)."
+ },
+ {
+  "removed": "CFT.ProfiniteCohomology.homology",
+  "files": 1,
+  "sites": 2,
+  "replacement": "groupHomology",
+  "techdebt": "TechDebt.md Part III §C4 alias table, row `homology`, `homologyZeroIso` → `groupHomology`, `groupHomology.H0Iso` (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\"): port-source's `CFT/ProfiniteCohomology/Homology.lean` had `noncomputable abbrev homology (A : Rep k G) (n : ℕ) : ModuleCat k := groupHomology A n`, deleted here; `CFT.ProfiniteCohomology.tateNegIsoHomology` in this repository already states its codomain as `groupHomology A n`. Same term, no statement change. Fully qualified key because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.ProfiniteCohomology.fixedRep` row). Added by task port-classformations-l11-1 for the 2 statement sites in CFT/ClassFormations/GeneralDegreePresentation.lean (`tateNegLayerPresentation`, `layerNormTransitionHomology`)."
  }
 ]

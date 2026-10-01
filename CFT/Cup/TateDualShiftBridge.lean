@@ -78,14 +78,15 @@ shift-*up* short complex `0 → D A → Ind_G(D A) → (D A)₁ → 0` of the du
   * `τ₂ = (Foundations.ihomIndLeftIso A ℚ/ℤ).hom` — the Hom-out-of-induced
     self-duality `(ihom (ind A)).obj ℚ/ℤ ≅ ind ((ihom A).obj ℚ/ℤ)`
     (`foundations:ind-acyclic`(iii));
-  * `τ₃ = (Foundations.shiftUpIter_ihom_iso A 1).inv` — the dual dimension-shift
-    identification `shiftUp (D A) ≅ (ihom (shiftDown A)).obj ℚ/ℤ`
-    (`shiftUpIter _ 1 = shiftUp _` and `shiftDownIter A 1 = shiftDown A` defeq;
-    `foundations:dim-shift` dual clause).
+  * `τ₃ = (Foundations.shiftUpBaseIhomIso A ℚ/ℤ).inv` — the dual dimension-shift
+    identification `shiftUp (D A) ≅ (ihom (shiftDown A)).obj ℚ/ℤ` (the `p = 1` case of
+    `shiftUpIter_ihom_iso`, stated with `shiftUp`/`shiftDown` so that no consumer has to
+    unfold `shiftUpIter`/`shiftDownIter` at `1`; `foundations:dim-shift` dual clause).
 
 Since all three `τ` are isos, `ShortComplex.isoMk` packages the whole thing as an
 iso of short complexes (so `IsIso` of the underlying morphism is automatic). -/
 -- blueprint.tex tn:duality-QZ (General i, ~L3535-3661)
+@[implicit_reducible]
 noncomputable def dualShiftBridgeIso {G : Type} [Group G] [Finite G]
     (A : Rep ℤ G) :
     dualSC (Foundations.shiftDownShortComplex A) (Foundations.QZMod (G := G))
@@ -93,7 +94,7 @@ noncomputable def dualShiftBridgeIso {G : Type} [Group G] [Finite G]
           ((Rep.ihom A).obj (Foundations.QZMod (G := G))) :=
   ShortComplex.isoMk (Iso.refl _)
     (Foundations.ihomIndLeftIso A (Foundations.QZMod (G := G)))
-    (Foundations.shiftUpIter_ihom_iso A (Foundations.QZMod (G := G)) 1).symm
+    (Foundations.shiftUpBaseIhomIso A (Foundations.QZMod (G := G))).symm
     (by
       -- `τ₁ ≫ shiftUpHom (D A) = (pre (normHom A)).app ℚ/ℤ ≫ ihomIndLeftIso`
       -- Both sides send `φ : D A` to the constant function `τ ↦ φ`: on the right
@@ -104,11 +105,10 @@ noncomputable def dualShiftBridgeIso {G : Type} [Group G] [Finite G]
       exact (Foundations.ihomIndLeftIso_normHom_compat A (Foundations.QZMod (G := G))).symm)
     (by
       -- `ihomIndLeftIso ≫ cokernel.π = (pre (kernel.ι (normHom A))).app ℚ/ℤ ≫ τ₃`
-      -- This is exactly the reusable foundations lemma
-      -- `shiftUpIter_ihom_iso_one_cokernel_comm` (blueprint foundations:dim-shift,
-      -- dual clause), which identifies the cokernel projection of the dual
-      -- complex with the dual of `kernel.ι (normHom A)` under `τ₃`.
-      exact Foundations.shiftUpIter_ihom_iso_one_cokernel_comm A (Foundations.QZMod (G := G)))
+      -- `τ₃ = (shiftUpBaseIhomIso A ℚ/ℤ).inv` is built on `shiftUp`/`shiftDown` directly (not on
+      -- `shiftUpIter_ihom_iso A 1`, whose objects are spelled `shiftDownIter A 1`), so the square
+      -- is `shiftUpBaseIhomIso_cokernelπ_compat`.
+      exact Foundations.shiftUpBaseIhomIso_cokernelπ_compat A (Foundations.QZMod (G := G)))
 
 /-- **δ-bridge short-complex iso for the dual factor, UP direction**
 (`tn:duality-QZ`, blueprint "General i", ~L3535-3661). Mirror of
@@ -118,10 +118,10 @@ noncomputable def dualShiftBridgeIso {G : Type} [Group G] [Finite G]
 shift-*down* short complex `0 → (D A)₋₁ → Ind_G(D A) → D A → 0` of the dual
 module `D A = (Rep.ihom A).obj ℚ/ℤ` (`Foundations.shiftDownShortComplex (D A)`):
 
-  * `τ₁ = (Foundations.shiftDownIter_ihom_iso A 1).inv` — identifying
-    `(ihom (shiftUp A)).obj ℚ/ℤ` (= dualSC.X₁, note `shiftUpIter A 1 = shiftUp A`
-    defeq) with `shiftDown (D A)` (= shiftDownSC.X₁, note
-    `shiftDownIter (D A) 1 = shiftDown (D A)` defeq);
+  * `τ₁ = (shiftDownMapIso (Iso.refl _) ≪≫ shiftDownBaseIhomIso A ℚ/ℤ).inv` — identifying
+    `(ihom (shiftUp A)).obj ℚ/ℤ` (= dualSC.X₁) with `shiftDown (D A)` (= shiftDownSC.X₁);
+    this is the unfolded `p = 1` case of `shiftDownIter_ihom_iso`, spelled with
+    `shiftDown`/`shiftUp` so that no consumer has to unfold `shiftDownIter` at `1`;
   * `τ₂ = (Foundations.ihomIndLeftIso A ℚ/ℤ).hom` — the Hom-out-of-induced
     self-duality `(ihom (ind A)).obj ℚ/ℤ ≅ ind ((ihom A).obj ℚ/ℤ)`
     (`foundations:ind-acyclic`(iii); dualSC.X₂ = `(ihom (ind A)).obj ℚ/ℤ`,
@@ -133,12 +133,15 @@ module `D A = (Rep.ihom A).obj ℚ/ℤ` (`Foundations.shiftDownShortComplex (D A
 Since all three `τ` are isos, `ShortComplex.isoMk` packages the whole thing as an
 iso of short complexes (so `IsIso` of the underlying morphism is automatic). -/
 -- blueprint.tex tn:duality-QZ (General i, ~L3535-3661)
+@[implicit_reducible]
 noncomputable def dualShiftBridgeIsoUp {G : Type} [Group G] [Finite G]
     (A : Rep ℤ G) :
     dualSC (Foundations.shiftUpShortComplex A) (Foundations.QZMod (G := G))
       ≅ Foundations.shiftDownShortComplex
           ((Rep.ihom A).obj (Foundations.QZMod (G := G))) :=
-  ShortComplex.isoMk (Foundations.shiftDownIter_ihom_iso A (Foundations.QZMod (G := G)) 1).symm
+  ShortComplex.isoMk
+    (Foundations.shiftDownMapIso (Iso.refl ((Rep.ihom A).obj (Foundations.QZMod (G := G)))) ≪≫
+      Foundations.shiftDownBaseIhomIso A (Foundations.QZMod (G := G))).symm
     (Foundations.ihomIndLeftIso A (Foundations.QZMod (G := G)))
     (Iso.refl _)
     (by
@@ -148,7 +151,9 @@ noncomputable def dualShiftBridgeIsoUp {G : Type} [Group G] [Finite G]
       -- projections are definitional: `(shiftDownShortComplex (D A)).f =
       -- kernel.ι (normHom (D A))`, `(dualSC (shiftUpSC A) ℚ/ℤ).f =
       -- (pre (cokernel.π (shiftUpHom A))).app ℚ/ℤ`, `symm.hom = inv`).
-      change (Foundations.shiftDownIter_ihom_iso A (Foundations.QZMod (G := G)) 1).inv
+      change (Foundations.shiftDownMapIso
+              (Iso.refl ((Rep.ihom A).obj (Foundations.QZMod (G := G)))) ≪≫
+            Foundations.shiftDownBaseIhomIso A (Foundations.QZMod (G := G))).inv
             ≫ kernel.ι (Foundations.normHom
                 ((Rep.ihom A).obj (Foundations.QZMod (G := G))))
           = (MonoidalClosed.pre (cokernel.π (Foundations.shiftUpHom A))).app
@@ -165,20 +170,7 @@ noncomputable def dualShiftBridgeIsoUp {G : Type} [Group G] [Finite G]
         rw [Foundations.shiftDownMapIso]
         simp only [kernel.mapIso_inv, Functor.mapIso_refl, Iso.refl_inv]
         exact (kernel.lift_ι _ _ _).trans (Category.comp_id _)
-      -- `shiftDownIter_ihom_iso A 1` is defeq (the `p+1` branch, `p = 0`) to
-      -- `shiftDownMapIso (Iso.refl _) ≪≫ shiftDownBaseIhomIso A`, so its `.inv`
-      -- is defeq to the two-factor composite below; prove the reduced square
-      -- (typed entirely in `shiftDown`-land) and transport by `exact`.
-      have key : (Foundations.shiftDownBaseIhomIso A (Foundations.QZMod (G := G))).inv
-            ≫ ((Foundations.shiftDownMapIso
-                (Iso.refl ((Rep.ihom A).obj (Foundations.QZMod (G := G))))).inv
-              ≫ kernel.ι (Foundations.normHom
-                  ((Rep.ihom A).obj (Foundations.QZMod (G := G)))))
-          = (MonoidalClosed.pre (cokernel.π (Foundations.shiftUpHom A))).app
-                (Foundations.QZMod (G := G))
-              ≫ (Foundations.ihomIndLeftIso A (Foundations.QZMod (G := G))).hom := by
-        rw [hrefl, Foundations.shiftDownBaseIhomIso_kernelι_compat]
-      exact key) -- proof: tate-nakayama-1-1-2-2-1-1-1-2-1
+      rw [Iso.trans_inv, Category.assoc, hrefl, Foundations.shiftDownBaseIhomIso_kernelι_compat])
     (by
       -- `ihomIndLeftIso ≫ normHom (D A) = (pre (shiftUpHom A)).app ℚ/ℤ ≫ τ₃`.
       -- UP mirror of `dualShiftBridgeIso`'s comm₁₂: on `φ : (ihom (ind A)).obj ℚ/ℤ`,

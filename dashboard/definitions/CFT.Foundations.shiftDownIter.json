@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.shiftDownIter",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "(1) what-if `scripts/seamprobe.py CFT.TateNakayama.Duality dualityShiftDomIso_hom_eq_tateδ_dualSC dualityShiftDomIsoUp_hom_eq_tateδ_dualSC --assume CFT.Foundations.shiftDownIter` (the test that justified tagging `shiftUpIter`); (2) API lemmas `tateShiftUpStepIso'_inv` / `tateShiftDownStepIso'_hom` to strip the other unfoldings",
+   "outcome": "(1) both still FAIL: `SEAMCHECK …dualityShiftDomIsoUp_hom_eq_tateδ_dualSC thm FAIL [CFT.Foundations.shiftDownIter, ShortComplex.isoMk, CategoryTheory.ihom] … ARG M.inv : (tateCohomologyFunctor (i + 1)).obj ((shiftUpIter A 1).ihom.obj QZMod) ⟶ …` — tagging does not help (structural recursion at the literal 1 does not reduce at .implicit); (2) removed the other CFT unfoldings, leaving shiftDownIter alone",
+   "evidence": "seamprobe output quoted above; .lake/seams4.json"
+  },
+  {
+   "fix": "restructure (reviewer round 1): build the four consumers on the p = 1 base isos instead of the iterated ones — `dualShiftBridgeIso.τ₃ := (shiftUpBaseIhomIso A ℚ/ℤ).symm` (comm₂₃ via the new lemma `shiftUpBaseIhomIso_cokernelπ_compat` in DimensionShift), `dualShiftBridgeIsoUp.τ₁ := (shiftDownMapIso (Iso.refl _) ≪≫ shiftDownBaseIhomIso A ℚ/ℤ).symm` (keeps `dualShiftBridgeIsoUp_hom_τ₁` a `rfl`; comm₁₂ via `shiftDownBaseIhomIso_kernelι_compat`), `dualityShiftDomIso := tateShiftUpStepIso' ≪≫ mapIso (shiftUpBaseIhomIso A QZMod)`, `dualityShiftDomIsoUp := tateShiftDownStepIso' ≪≫ mapIso (shiftDownMapIso (Iso.refl _) ≪≫ shiftDownBaseIhomIso A QZMod)`",
+   "outcome": "no consumer object is spelled `shiftDownIter X 1` any more; `dualityShiftDomIso_hom_eq_tateδ_dualSC` and `dualityShiftDomIsoUp_hom_eq_tateδ_dualSC` build without their `respectTransparency false` markers (markers and annotations dropped); full build green",
+   "evidence": "lake build CFT.TateNakayama.Duality (green without the two markers); seamcheck via scripts/port-gate.sh (.lake/port-seams.json)"
+  }
+ ],
+ "reason": "the seam came from consumers built on `shiftUpIter_ihom_iso … 1` / `shiftDownIter_ihom_iso … 1`, whose objects are spelled `shiftDownIter X 1`; rebuilding those consumers on `shiftUpBaseIhomIso` / `shiftDownBaseIhomIso` (the p = 1 isos stated with `shiftUp`/`shiftDown`) removes the need to unfold `shiftDownIter` at `1`. The structural recursion itself is unchanged (tagging does not help, see the first attempt).",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.qSES",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (transparent wrapper: `(Rep.trivialFunctor ℤ G).mapShortComplex.obj qSESModule`: functor image)",
+   "outcome": "proofs in CFT.TateNakayama.Duality that read its components by defeq pass at .implicit; full build green",
+   "evidence": "seamcheck CFT.TateNakayama.Duality (.lake/seams4.json): no hidden `ours` row names it"
+  }
+ ],
+ "reason": "transparent wrapper: `(Rep.trivialFunctor ℤ G).mapShortComplex.obj qSESModule`: functor image",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

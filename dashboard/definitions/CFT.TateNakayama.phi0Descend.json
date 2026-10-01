@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.phi0Descend",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`phi0Descend_comp_mk` and `phi0Descend_apply_mk` (`:= rfl`); repointed phi0Pairing_comp_norm, exists_norm_preimage_of_kills_kerNorm, phi0Pairing_norm_eq_zero, phi0Descend_surjective",
+   "outcome": "seam removed from all four (two were declared with `respectTransparency.types false`, which stays: it is load-bearing for elaboration of the `k = ℤ` carrier instances, not for this definition)",
+   "evidence": "seamcheck CFT.TateNakayama.ClassModule/Duality (.lake/seams3.json before, .lake/seams4.json after): needs_ours [phi0Descend] → none"
+  }
+ ],
+ "reason": "`Coinvariants.lift` of the invariant map: a construction whose value on `mk a` is the interface",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

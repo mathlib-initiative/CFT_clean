@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.IsClassModule",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`isClassModule_iff` (`:= Iff.rfl`, rfl-api); the four consumers `rw [isClassModule_iff] at hC ⊢` instead of `intro`/`obtain` through the def (an `unfold` is a delta step for a non-recursive def and stays a seam)",
+   "outcome": "seam removed from isClassModule_restrict, natCard_tateCohomology_two, tateRes_isFundamentalClass, isClassModule_trivial_int_of_cyclic",
+   "evidence": "seamcheck CFT.TateNakayama.ClassModule/Duality (.lake/seams3.json before, .lake/seams4.json after): needs_ours [IsClassModule] → none"
+  }
+ ],
+ "reason": "Prop-valued definition (∀ subgroups, two conditions); the unfolding lemma is its interface",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

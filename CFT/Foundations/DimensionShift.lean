@@ -1918,6 +1918,17 @@ lemma cokernelπ_shiftUpBaseIhomIso_hom (B V : Rep k G) :
     Iso.symm_hom, cokernel.π_desc_assoc, ← ihomShiftDownCokernelIso_hom, Category.assoc,
     Iso.hom_inv_id, Category.comp_id]
 
+/-- **Compatibility of `shiftUpBaseIhomIso` with the cokernel projection**: through
+`ihomIndLeftIso`, the projection of `shiftUpHom Hom(A, V)` is the dual
+`Hom(kernel.ι ν, V)` followed by `(shiftUpBaseIhomIso A V).inv`. The `shiftUp`/`shiftDown`
+spelling of `shiftUpIter_ihom_iso_one_cokernel_comm`, used for the `comm₂₃` square of
+`CFT.Cup.dualShiftBridgeIso`.
+-- blueprint.tex foundations:dim-shift (Prop., dual clause, tex line 695) -/
+lemma shiftUpBaseIhomIso_cokernelπ_compat (A V : Rep k G) :
+    (ihomIndLeftIso A V).hom ≫ cokernel.π (shiftUpHom ((Rep.ihom A).obj V))
+      = (pre (kernel.ι (normHom A))).app V ≫ (shiftUpBaseIhomIso A V).inv := by
+  rw [Iso.eq_comp_inv, Category.assoc, cokernelπ_shiftUpBaseIhomIso_hom, Iso.hom_inv_id_assoc]
+
 /-- **Dual clause**: `Hom(A, V)_p ≅ Hom(A₋p, V)` for all `p ≥ 0` (finite `G`), as a
 `G`-module isomorphism: `(-)_p = shiftUpIter` on the left, `(-)₋p = shiftDownIter`
 inside `Hom(-, V) = (Rep.ihom -).obj V`. Built by iterating `shiftUpBaseIhomIso`
@@ -2387,6 +2398,15 @@ noncomputable def tateShiftUpStepIso' (A : Rep k G) (n : ℤ) :
   congr 1
   ring
 
+/-- The inverse of `tateShiftUpStepIso'` is the Tate connecting map of
+`0 → A → Ind_G(A) → A₁ → 0` followed by the degree `eqToHom` (the API consumers use
+instead of unfolding the definition). -/
+lemma tateShiftUpStepIso'_inv (A : Rep k G) (n : ℤ) :
+    (tateShiftUpStepIso' A n).inv =
+      TateCohomology.δ (shiftUpShortComplex_shortExact A) (n - 1) ≫
+        eqToHom (by congr 1; ring) :=
+  rfl
+
 /-- **Whole-group one-step negative Tate shift**: `Ĥⁿ(G, A) ≅ Ĥⁿ⁺¹(G, A₋₁)`, the
 connecting isomorphism of the Tate long exact sequence of
 `0 → A₋₁ → Ind_G(A) → A → 0`. Restriction-free analogue of `tateShiftDownStepIso`.
@@ -2404,6 +2424,13 @@ noncomputable def tateShiftDownStepIso' (A : Rep k G) (n : ℤ) :
   have hiso : IsIso (TateCohomology.δ hSE n) :=
     @isIso_of_mono_of_epi (ModuleCat k) _ _ _ _ (TateCohomology.δ hSE n) hmono hepi
   exact @asIso _ _ _ _ (TateCohomology.δ hSE n) hiso
+
+/-- The hom of `tateShiftDownStepIso'` is the Tate connecting map of
+`0 → A₋₁ → Ind_G(A) → A → 0` (the API consumers use instead of unfolding the definition). -/
+lemma tateShiftDownStepIso'_hom (A : Rep k G) (n : ℤ) :
+    (tateShiftDownStepIso' A n).hom =
+      TateCohomology.δ (shiftDownShortComplex_shortExact A) n :=
+  rfl
 
 /-- **Whole-group iterated positive Tate shift**: `Ĥⁿ(G, A) ≅ Ĥⁿ⁻ᵐ(G, A_m)` for
 `m ≥ 0`. Restriction-free analogue of `tateShiftUpIso`.

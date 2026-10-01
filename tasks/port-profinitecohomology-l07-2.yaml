@@ -96,6 +96,9 @@ notes: |
     `h : R = Rep.quotientToInvariants B U`; hidden seam upstream-only) and `layerAgreement_bridged_inv` (its inverse
     leg, via `Iso.hom_comp_eq_id` on `homologyFunctor.mapIso (natIso.app R)`; declared upstream seam). The concrete
     δ lemma is now a 6-line `rw` chain; the three-questions comment is gone with the length.
+  - Merged port/cft (f0061cece): one docstring conflict on `relInvariantsDiscreteModelIso` (ColimitBridge), took
+    port/cft's wording; tag and verdict (merged -> tagged) identical. Full build green; gate PASS (hidden ours 0,
+    declared ours 0; the 3 declared seams in LayerAgreementDelta are upstream).
   Lessons:
   - Next time a reshaped statement needs `ContinuousCohomology.map (ContinuousMonoidHom.id _) e.hom n`, write
     `(ContinuousCohomology.functor k _ n).map e.hom` instead: the `res ↑(ContinuousMonoidHom.id G) X` vs `X` mismatch

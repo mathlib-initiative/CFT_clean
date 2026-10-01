@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l08-1
 title: "Port 6 ProfiniteCohomology module(s), import level 8, slab 5: CoeffColimitIso, ContinuousInvariantsShortExact, CorLayerCoinvShortComplex, DiscreteFinTrivialize, DoubleCosetMatching, FiniteLayerCoeffTrace"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-5, port-profinitecohomology-l02-1, port-profinitecohomology-l04-1, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2, port-profinitecohomology-l06-1, port-profinitecohomology-l07-1, port-profinitecohomology-l07-2, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -61,3 +61,37 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 8).
+  2026-10-02 (worker, worktree_000146): all six modules ported, green, GATE PASS.
+  - Retired names repointed: `fixedRep X U` -> `Rep.quotientToInvariants X U` (DoubleCosetMatching, FiniteLayerCoeffTrace);
+    `CFT.Foundations.map_hom_congr hcs _ ψ ?h n` -> `groupCohomology.map_congr (A := …) (g := MonoidHom.id _) (ψ := …) hcs ?h n`
+    (FiniteLayerCoeffTrace; TechDebt §C8 trap: name A and g or ψ is unified against `res ?g ?A`);
+    `resFunctor_map_shortExact f h` -> `(Rep.shortExact_res f).2 h` (CorLayerCoinvShortComplex).
+  - Reshaped (ContinuousInvariantsShortExact, CONTCOHOM_TOPREP.md §2): `ContinuousCohomology.invariants k H` -> `TopRep.invariantsFunctor k H`,
+    `(continuousCohomology k ↥V 1).obj X` -> `continuousCohomology 1 X`, port-source's natural `continuousCohomologyZeroIso k H` (retired
+    ContinuousCohomologyBasic) -> new `ContinuousCohomology.zeroNatIso k H : functor k H 0 ≅ invariantsFunctor k H`, built in the new
+    staging file CFT/ForMathlib/RepresentationTheory/Homological/ContCohomology/LowDegree.lean from Mathlib's object-level `zeroIso`
+    plus a proved naturality `zeroIso_naturality`. Nothing dropped.
+  - Tags (@[implicit_reducible], transparent wrappers): `layerRes` (RestrictionLimit; `groupCohomology.map` of known maps), `coeffTrHom`,
+    `coeffTrCoeff` (FiniteLayerCoeffTrace; `Rep.ofHom ⟨coeffTr, _⟩`, same shape as the tagged `fixedInclRes`).
+    API lemmas: `coeffTr_apply_coe`, `corLayerFiberEquiv_apply_coe` (DoubleCosetIndex). Consumer restructures: coeffColimMap_isIso
+    (IsColimit.fac instead of rfl), block_sub_canonMid_mem_augIC (equation lemmas before `set`). Verdicts in dashboard/definitions/.
+    No declared seams, no erw, no sorry.
+  - Rule 1: three `attribute [local instance] Fintype.ofFinite` lines: deleted outright in CorLayerCoinvShortComplex; named private local
+    instances in DoubleCosetMatching / FiniteLayerCoeffTrace. DoubleCosetMatching's file-level `set_option linter.style.openClassical false` +
+    `open scoped Classical` deleted (dead once the Fintype instance is generic). The `maxHeartbeats 800000` of
+    corLayerCoinvIndShortComplex_shortExact was dead (compiles under 150000) and is gone.
+  - Unused hypothesis `hHc` of coeffCodomainCocone kept (statement text) and silenced with `have _ := hHc` — listed for Edison (TechDebt §21).
+    `omit` lines added (disclose): `omit [TopologicalSpace k] [DiscreteTopology k] in` coeffColimMap_isIso, `omit [Finite G] in`
+    corLayerCoinvShortComplex_shortExact, `omit [V.Normal] in` coeffTr_apply_coe (new).
+  - Long proofs (40-100 lines): three-question comments on canonMid_eq_normEndo, block_sub_canonMid_mem_augIC, corNormRaw_res_conj_comm;
+    the last names an extraction candidate (coset permutation by conjugation, shared with Foundations.corNormRaw_mem_invariants).
+  Lessons:
+  - next time a Fintype instance on a dependent subtype comes from a named `instFintypeOfFinite…` local instance, unfold the definition with
+    its equation lemma BEFORE `set x := … with hx`: `rw [← hx]` after unfolding fails ("motive is not type correct") because the instance's
+    Finite-proof mentions the abstracted term, and `simp only [def, ← hx]` compiles but leaves the def in the seam's load-bearing set.
+  - next time a reshaped module needs a natural iso that Mathlib only has object-level (here `ContinuousCohomology.zeroIso`), prove the
+    naturality in CFT/ForMathlib: cancel_epi (π X 0), `simp only [functor_map, map, π, homologyπ_naturality_assoc]`, then elementwise with
+    `KernelFork.mapOfIsLimit_ι` and `HomologicalComplex.cyclesMap_i` — ~20 lines; rewriting with `π_map` fails because
+    `res (ContinuousMonoidHom.id G) X` and `X` are not .implicit-defeq.
+  - next time, after the first full seamcheck pass, re-run it with `--cache /tmp/cft-port/root/.seamcache` on just the touched modules:
+    7 modules cold took 468 s, 3 modules re-checked with the cache 24 s.

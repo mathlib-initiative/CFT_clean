@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l18-1
 title: "Port 6 ClassFormations module(s), import level 18, slab 9: NormImageShortComplexDiagram, RestrictedNormCycleLiftSurj, TateLESLimitExactInput, TateProfiniteGrpLC, UNDegreeZeroFlexibilityCompare, WholeLayerHomol"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l10-1, port-classformations-l11-1, port-classformations-l11-2, port-classformations-l12-2, port-classformations-l12-3, port-classformations-l12-4, port-classformations-l14-1, port-classformations-l14-2, port-classformations-l16-3, port-classformations-l17-1, port-classformations-l17-2]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,49 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 18).
+
+  Done 2026-10-02 (one session): all six modules ported, full `lake build` green, `bash scripts/port-gate.sh` -> GATE PASS
+  (92 theorems in 9 modules, hidden ours 0, declared ours 0).
+
+  Retired names repointed: `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants`;
+  `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor` (and `(k := k)` -> `(R := k)`, `unfold _root_.tateCohomologyFunctor`);
+  `CFT.Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient` (NEW map row, TechDebt §C4, 2 statement sites
+  in WholeLayerHomologyCompact); `CFT.ProfiniteCohomology.homology` -> `groupHomology`; deprecated Mathlib names
+  (`Pi/Submodule/IsInducing.topologicalAddGroup*`, `topologicalAddGroup_induced`, `if_pos/if_neg` -> `ite_eq_left/right`).
+  `attribute [local instance] Fintype.ofFinite` (RestrictedNormCycleLiftSurj, WholeLayerHomologyCompact) -> module-named private
+  local instances (plain deletion fails: `ρ.norm` statements need `Fintype`). `omit [...] in` lines added for the
+  auto-included-variable linter (TotallyDisconnectedSpace / IsTopologicalGroup / CompactSpace / `[Finite (G ⧸ U)]` binders —
+  sigdiff cannot see them; disclosed for Edison). `hVU` (forced by `include`) kept on `wholeTransitionLiftPsi_norm_ker` and
+  silenced with `have _ := hVU`; the five unused binders of `normSurjOnInvariantsWithin_unResidualSub_general` likewise.
+
+  Tagged `@[implicit_reducible]` (transparent wrappers, verdict files in dashboard/definitions/): `normImageHomologyDiagram`,
+  `layerUniversalNormsCone` (NormImageHomologyFibreSystem), `cyclesCone` (NormImageCyclesLimit), `layerTateProfiniteGrpLC`
+  (LayerTateProfiniteGrp), `normImageToCyclesTrans`, `normImageHomologyπTrans`, `normImageLayerShortComplex`, `unTateMiddleF₁/₂/₃`,
+  `tateProfiniteGrpTransitionLC`, `tateProfiniteDiagramLC`, `tateProfiniteProfiniteGrpLC`, `wholeTransitionLiftAux`,
+  `wholeInfTransTateTerm`, `wholeTransitionLiftComp`, `homologyCarrierEquiv`, `wholeTransitionLiftPsi`, `wholeTransitionLift`.
+  API lemmas: `normSurjOnInvariants_iff`, `normSurjOnInvariantsWithin_iff` (`Iff.rfl`). Existing verdict cited:
+  `unSurjColumnResidualCoeff` (api-lemma, l17-2) — `unTateMiddle_leg_zero/_exact` now `rw [unSurjColumnResidualCoeff]`, and
+  both their `.types` flags went. Flags dropped as dead in WholeLayerHomologyCompact: 3 (`continuous_tateNorm`'s
+  respectTransparency, `moduleCatHomologyIso_hom_homologyMap_mkQ''`'s, the `defeqAttrib.useBackward`+respectTransparency pair on
+  `wholeLayerQuotTopology`); the
+  private `mkQ''` copy is now a local name for the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` (precedent:
+  Duality/PresentationBridgeNegOne). 4 remaining `.types` flags are upstream-only, annotated `cause: upstream`.
+
+  Long proofs: 9 between 40 and 100 lines, each with the three-questions comment. Acted on: `wholeTransitionLift_desc` uses the
+  extracted `moduleCatIso_eq_inv_hom_of_hom_eq` instead of an inline `peel`. Open follow-ups (not filed):
+  `tateProfiniteProfiniteGrpLC_addEquiv` (72 lines) collapses to ~10 once `limitAddEquivOfForgetIso` (ProfiniteCohomology/Tate.lean,
+  `ProfiniteGrp.{0}`/`ModuleCat.{0} ℤ` only) is generalised to `ModuleCat.{u} k`; `wholeTransitionLift_cycles_le_two` / `_desc`
+  share FlexibilityLayerCompact's construction diagnosis (six-factor lift instead of one chain map).
+
+  Lessons:
+  - Next time, after a retired-name substitution, run a mechanical long-line wrapper that breaks at the lowest paren depth
+    (`Rep.quotientToInvariants` is 15 chars longer than `fixedRep`: 70 longLine warnings here); never indent docstring
+    continuation lines (markdown code block), and reflow `--` comments into the next comment line.
+  - Next time, apply the `haveILetI` linter's "Try this" positions mechanically (`letI`->`let`, `haveI`->`have` in Prop goals:
+    96 sites, zero breakage) — but keep the column bookkeeping per codepoint (`'haveI̵'[:-2]` is `have`, not `haveI`).
+  - Watch for the auto-included-variable linter cascading: omitting `[TotallyDisconnectedSpace G]` from one lemma un-includes it
+    from its consumers, so iterate build -> `omit` insertion until clean (4 rounds here).
+  - Next time, grep `CFT/ForMathlib` for a shared copy before keeping a port-source `private` helper with its own flag
+    (`moduleCatHomologyIso_hom_homologyMap_mkQ` was consolidated by l17-2-1; the ninth copy here took its flag with it).
+  - Next time, tag cones/functors/NatTrans structure literals of known data straight away: 19 tags removed all 16 hidden `ours`
+    seams of this chunk in one rebuild (seamcheck of 6 modules: ~160 s).

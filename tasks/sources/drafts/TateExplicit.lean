@@ -354,6 +354,12 @@ theorem cocycle_two_relation (B : Rep k G) (y : (Fin 2 → G) → B)
   change _ = 0 at h
   rw [← h]; abel
 
+-- Long proof (49 lines), the three questions: (1) necessary? Yes: the norm of the explicit `(-2,
+-- 1)` element is computed by one reindexing `hstep` per `g`, the `1`-cocycle relation of `y`
+-- (`hcoc`) and the termwise cancellation `key`. (2) lemma to extract? `hcoc` is the pointwise
+-- cocycle identity of a `1`-cochain specialised to this argument shape; it has no second consumer
+-- in the file. No construction problem. (3) suboptimal or circular? No: a direct `Finset.sum_congr`
+-- computation.
 /-- **Deliverable 2 of `cup-13-5-1`: norm-kernel membership of the degree-`(-2,1)`
 contraction element.**  The `p ≤ -2` analogue of the `hv` invariance obligation in
 `tateCup_explicit_pNegOne_q1`: the contraction element
@@ -434,6 +440,12 @@ theorem tateNegTwoQ1CupElement_mem_kerNorm (A B C : Rep k G) [DecidableEq G]
   refine Finset.sum_congr rfl (fun g _ => ?_)
   rw [← map_sum, ← TensorProduct.sum_tmul]
 
+-- Long proof (83 lines), the three questions: (1) necessary? Yes: the coboundary of the explicit `p
+-- = -1` cochain splits into the first face `hfirst`, the alternating face sum `hsum`, and the
+-- norm-vanishing `hzero` of `x`; each is a separate sum manipulation. (2) lemma to extract? The
+-- face expansions are specific to this cochain's shape (the `τ`-summed pairing); `hzero` is a
+-- one-line use of the norm-kernel hypothesis. Nothing reusable elsewhere. (3) suboptimal or
+-- circular? No: it is the unfolded cocycle check, used once.
 /-- **Deliverable (ii): the explicit `p = -1` cup cochain is a cocycle.**
 
 For a pairing `φ : A ⊗ B ⟶ C`, a norm-kernel element `x ∈ ₙA = ker N_G`
@@ -829,6 +841,11 @@ theorem tateCohomologyNegOneIsoKerNorm_inv_coinvariantsMk (C : Rep k G) (E : C)
     rw [hi, ModuleCat.hom_inv_apply]
   rw [← hcls, ModuleCat.inv_hom_apply]
 
+-- Long proof (47 lines), the three questions: (1) necessary? Yes: naturality is checked on the
+-- element through the three Foundations isomorphisms (`tateNegOneToH0`, the kernel inclusion, the
+-- coinvariant quotient), one `congrArg` of a naturality square each. (2) lemma to extract? Each
+-- step is already a Foundations naturality lemma (`tateNegOneToH0_naturality`, `coinvariantsMk`
+-- naturality); what remains is element plumbing. (3) suboptimal or circular? No.
 open CFT.Foundations CategoryTheory.Limits in
 /-- **Naturality of `tateCohomologyNegOneIsoKerNorm` under `(tateCohomologyFunctor (-1)).map φ`.**
 For `φ : A ⟶ B` in `Rep k G` and a norm-kernel element `a ∈ ₙA`
@@ -902,6 +919,11 @@ theorem tateCohomologyNegOneIsoKerNorm_hom_functorMap {A B : Rep k G} (φ : A �
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hnatmk
   exact hnatmk.symm
 
+-- Long proof (41 lines), the three questions: (1) necessary? Yes: it threads the class through
+-- `tateCohomologyNegOneIso`, the Foundations square
+-- `tateCohomologyNegOneIso_comp_tateNegSeamBoundary` and the norm-quotient iso, each a `congrArg`
+-- on an element. (2) lemma to extract? No: every square is already a Foundations lemma; only the
+-- element bookkeeping is local. (3) suboptimal or circular? No.
 open CFT.Foundations CategoryTheory.Limits in
 /-- **Explicit inhomogeneous-cochain description of `TateCohomology.δ (-1)` at the
 `Ĥ⁻¹ → Ĥ⁰` seam** (blueprint `\label{cup:tate-explicit}`, Prop. 2.14,
@@ -975,6 +997,12 @@ theorem tateδ_tateNegOneClass {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   rw [CFT.Foundations.negSeamPullbackH0,
     tateCohomologyIsoNormQuotient_inv_cokernelπ_H0Iso_inv]
 
+-- Long proof (68 lines), the three questions: (1) necessary? Yes: the `n = 0` boundary needs the
+-- seam pull-back `x'`, its degree-zero value `r ∈ ker N`, and injectivity of `tateNegOneToH0` to
+-- compare both sides after the square `tateδ_comp_tateNegOneToH0`. (2) lemma to extract? The
+-- pull-back data are Foundations definitions with their own lemmas (`negDegSeamPullback_isCocycle`,
+-- `negDegSeamPullback_zero_mem_kerN`); the rest is one square chase. (3) suboptimal or circular?
+-- No.
 open CFT.Foundations CategoryTheory.Limits in
 /-- **`n = 0` boundary Tate connecting-map identity** (blueprint.tex
 `cup:tate-explicit` Prop. 2.14, boundary seam `p = -1`).
@@ -1604,6 +1632,11 @@ theorem tateNegCupCochain_cocycle_faceSum (B : Rep k G) (n q : ℕ)
   rw [eq_neg_iff_add_eq_zero, add_comm]
   exact h
 
+-- Long proof (48 lines), the three questions: (1) necessary? Yes: extracted in this pass from
+-- `tateNegCup_xBlock_vanish`; the per-`hh` simplification `hins` needs three index identities
+-- (`Fin.insertNth_comp_rev`, `Fin.rev_rev`, `Fin.insertNth_apply_succAbove`). (2) lemma to extract?
+-- The three index identities are instances of Mathlib lemmas; `CFT.Cup.append_succAbove_castAdd` is
+-- already shared. (3) suboptimal or circular? No.
 /-- Step 2 of `tateNegCup_xBlock_vanish`: for a fixed left-block drop `l`, reindex the `τ`-sum
 by the reversal bijection and separate the inserted coordinate
 (`CFT.Cup.sum_eq_sum_insertNth`, `Fin.insertNth_comp_rev`), reducing to the `insertNth`-sum of
@@ -1702,6 +1735,11 @@ private theorem insertNth_rev_alt_sum_eq_zero (A : Rep k G) [DecidableEq G] (n :
   have hsign := neg_one_pow_val_rev (k := k) n p
   rw [Fin.revPerm_apply, Fin.rev_rev, hsign, ← Finset.smul_sum, smul_smul]
 
+-- Long proof (42 lines), the three questions: (1) necessary? After extraction, yes: pull the
+-- `l`-sum out (`step1`), reindex (`tateNegCup_xBlock_reindex`) and conclude with the reversed
+-- cocycle identity (`insertNth_rev_alt_sum_eq_zero`); 123 → 42 lines in this pass. (2) lemma to
+-- extract? Done (the two lemmas above). (3) suboptimal or circular? No: `hx` enters only through
+-- `insertNth_rev_alt_sum_eq_zero`.
 /-- **`x`-block vanishing for the homogeneous cocycle identity of the negative
 Tate cup** (blueprint `cup:tate-explicit`, Prop. 2.14, case `p ≤ -2`).
 
@@ -1769,6 +1807,12 @@ theorem tateNegCup_xBlock_vanish (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decidab
   rw [insertNth_rev_alt_sum_eq_zero A n x hx (fun i => c i.rev), TensorProduct.zero_tmul,
     map_zero]
 
+-- Long proof (71 lines), the three questions: (1) necessary? Yes: two conjuncts. Homogeneity:
+-- reindex the `τ`-sum by left translation and use equivariance of `x`, homogeneity of `y` and `φ`.
+-- Cocycle: expand `homogD C q`, consume `hy` through `homogD_appendGBlock_eq_neg`, and conclude
+-- with `tateNegCup_xBlock_vanish`. (2) lemma to extract? The substantive steps are already lemmas;
+-- the left-translation reindexing is specific to this `τ`-summed cochain. (3) suboptimal or
+-- circular? No.
 /-- **Deliverable (ii), `p ≤ -2` branch: the explicit negative-degree cup cochain
 is a cocycle.**
 
@@ -1990,6 +2034,13 @@ private theorem d_const_invariant_eq_zero (A : Rep k G) (x : A.ρ.invariants) :
   ext g
   simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
 
+-- Long proof (101 lines), the three questions: (1) necessary? Yes: the snake computation of
+-- `groupCohomology.δ_apply` needs a lift `u_C` (`hlift`), the coboundary condition `hcomp` (Leibniz
+-- `cupCochain_leibniz` with the vanishing first term, `d_comp_cochain`, the shift-up ladder) and
+-- the descent. (2) lemma to extract? Attempted: `hcomp` (45 lines) is the only closed block, but
+-- its statement mentions the local lift and reindexing of this proof, so a lemma would restate the
+-- whole snake datum; the constant `0`-cocycle step is now `d_const_invariant_eq_zero`. Intrinsic
+-- length, justified here. (3) suboptimal or circular? No: one application of `δ_apply`.
 open CFT.Foundations CategoryTheory.Limits in
 /-- **Cochain-level snake-descent compatibility of `cupCochain(0,q)`**
 (blueprint `cup:tate-explicit`, Prop. 2.14, the `p = 0` second-slot dimension
@@ -2166,6 +2217,13 @@ theorem cupHPairing_zero_zero_eq_invariantsCup (A B C : Rep k G) (φ : A ⊗ B �
   simp only [invariantsBilin_coe]
   rfl
 
+-- Long proof (87 lines), the three questions: (1) necessary? Yes: one second-slot dimension shift
+-- (`δ`-preimage `β''`, `tateH0ToTateZero` preimage `b''`), `delta_right` of `tateCup` against
+-- `degree_zero`, and the `0 → 1` comparison of the Tate and ordinary connecting maps. (2) lemma to
+-- extract? The shared shift-up lemmas (`exists_tateδ_shiftUp_preimage`,
+-- `groupCohomology_δ_hom_eq_tateδ`) sit after this declaration because they serve the `p > 0`
+-- steps; the degree-zero half (`tateH0ToTateZero`) is specific to this rung. (3) suboptimal or
+-- circular? No.
 /-- **Mixed-degree `(0, 1)` rung of the `p > 0` explicit Tate cup formula**
 (blueprint `cup:tate-explicit`, Prop. 2.14, `p > 0` branch, first rung of the
 double dimension-shift proof of the `(1, 1)` base case).
@@ -2296,6 +2354,11 @@ theorem tateCup_explicit_zero_one (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   simp only [← ModuleCat.comp_apply]
   rfl
 
+-- Long proof (59 lines), the three questions: (1) necessary? Yes: it identifies the `q = 1`
+-- explicit class with the `(0, 1)` rung `tateCup_explicit_zero_one` through `H0Iso` and the
+-- `π`/`cocyclesMk` presentation. (2) lemma to extract? The cocycle side is
+-- `d_const_invariant_eq_zero` + `cupCochain_cocycle`; the rest is the comparison `hRHS`, specific
+-- to `q = 1`. (3) suboptimal or circular? No.
 /-- **`q = 1` base case of `tateCup_explicit_p0`** (blueprint `cup:tate-explicit`,
 Prop. 2.14, `p = 0` branch).
 
@@ -2973,7 +3036,11 @@ and the cochain-level connecting-map computation `tateδ_tateCocycleClass`
 snake-descent cocycle representative) in terms of the degree-`q` Tate cup on the
 shifted module `shiftUp B`, transported by the second-slot connecting map. -/
 
-open CFT.Foundations CategoryTheory.Limits in
+-- Long proof (71 lines), the three questions: (1) necessary? Yes: `delta_right` of `tateCup`
+-- applied to the element, then `hgen`, which transports the cup across the degree cast `d = q + 1`
+-- of its second argument (by `subst`), and the snake class identification. (2) lemma to extract?
+-- `hgen` is specific to this cup and its arguments; the substantive inputs are lemmas
+-- (`tateCup_isTateCup`, `tateδ_tateCocycleClass`). (3) suboptimal or circular? No.
 /-- **Single second-slot dimension-shift reduction step for `tateCup (0, ·)` on
 cocycle representatives** (blueprint `cup:tate-explicit`, Prop. 2.14, `p = 0`).
 
@@ -3148,6 +3215,10 @@ theorem tateδ_tateH0Class {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     (fun t => (CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₁ 1).inv t) hδ
   exact happ.trans h2
 
+-- Long proof (41 lines), the three questions: (1) necessary? Yes: the degree-zero twin of
+-- `tateCup_p0_shift_reduction`, without the degree cast. (2) lemma to extract? The shared part is
+-- `delta_right` + one `congrArg`; a common lemma would need the two degree conventions as
+-- parameters. (3) suboptimal or circular? No.
 /-- **Degree-`0` second-slot dimension-shift reduction step for the Tate cup**
 (blueprint `cup:tate-explicit`, Prop. 2.14, `p = 0`, `q = 0` base).
 
@@ -3242,8 +3313,6 @@ the cohomology class `[y]`, so it suffices to replace `y` by a snake-descent
 representative of the *same* class.  This block delivers that reduction
 (`cup-13-2-3-2`). -/
 
--- `hy'`: part of the `port-source` statement (rule 5), not used by the proof.
-set_option linter.unusedVariables false in
 /-- Every class of `Ĥ^q(S)`, `q ≥ 1`, is the class of an inhomogeneous cocycle: `Ĥ^q ≅ H^q`
 is a quotient of the cocycles via the epi `π`. -/
 private theorem exists_tateCocycleClass (S : Rep k G) (q : ℕ) [NeZero q]
@@ -3268,6 +3337,14 @@ private theorem exists_tateCocycleClass (S : Rep k G) (q : ℕ) [NeZero q]
     rw [groupCohomology.iCocycles_mk]
   rw [tateCocycleClass, hmk, hc, he, ModuleCat.inv_hom_apply]
 
+-- Long proof (75 lines), the three questions: (1) necessary? Yes: `δ`-preimage of the class, a
+-- cocycle representative (`exists_tateCocycleClass`, extracted in this pass), a cochain lift `u`,
+-- its snake descent `xB`, the cocycle check of `xB` through injectivity of `f`, and the class
+-- identity `tateδ_tateCocycleClass`. 103 → 75 lines. (2) lemma to extract? Done
+-- (`exists_tateCocycleClass`; the opening uses `exists_tateδ_shiftUp_preimage`). (3) suboptimal or
+-- circular? No.
+-- `hy'`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 /-- **Snake-descent representative of a `(q+1)`-cocycle** (blueprint
 `cup:tate-explicit`, `p = 0` branch, Prop. 2.14).
 
@@ -3374,6 +3451,11 @@ theorem tateCup_p0_snake_representative (B : Rep k G) (q : ℕ) [NeZero q]
   rw [← e1]
   exact hδcls
 
+-- Long proof (79 lines), the three questions: (1) necessary? Yes: the statement is about the
+-- classes of two cochains whose degrees differ by `0 + n` vs `n`; `dcast`, `hπtrans` and
+-- `cmk_congr` are the transport lemmas for this cast, `key` the core computation. (2) lemma to
+-- extract? The cast lemmas are generic but have no consumer outside this proof. (3) suboptimal or
+-- circular? No.
 omit [Finite G] in
 /-- **Cohomologous cocycles cup to cohomologous cochains** (blueprint
 `cup:tate-explicit`, `p = 0` branch, Prop. 2.14).
@@ -3597,6 +3679,16 @@ theorem tateCup_explicit_pos (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   obtain ⟨q', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne q)
   exact key p' q' A B C φ α β
 
+-- Long proof (148 lines), the three questions: (1) necessary? Mostly: the `suffices key` restates
+-- the whole statement at `q = m + 1` for every coefficient module (27 lines) because the statement
+-- carries `[NeZero q]` and an in-term `have hcocycle`, so Nat induction needs that generalised
+-- form; the `succ` case is one cast chase through `tateδ_comp_isoGroupCohomology` and the snake
+-- identity `cupCochain_snake_descent_right`. (2) lemma to extract? Attempted: the `succ` endgame as
+-- a lemma, but its goal contains the statement's in-term cocycle proofs (`hcocycle`, `hz`, `hxc`)
+-- and degree casts, so the lemma would restate them; the reusable steps are already lemmas
+-- (`tateCup_explicit_p0_snake_reduction`, `tateCup_p0_shift_reduction`,
+-- `d_const_invariant_eq_zero`). Intrinsic length, justified here. (3) suboptimal or circular? No:
+-- the induction hypothesis is used once, at the shifted modules.
 /-- **Explicit Tate cup formula, `p = 0` branch** (blueprint `cup:tate-explicit`).
 
 For a finite group `G`, a pairing `φ : A ⊗ B ⟶ C`, an invariant `x ∈ Aᴳ`
@@ -4142,6 +4234,37 @@ theorem tateNegOneCupCochain_zero_mem_invariants (A B C : Rep k G) (φ : A ⊗ B
   simp only [htarget]
   rw [Finset.sum_add_distrib, hzero, add_zero]
 
+/-- `kernel.ι (normHom C)` sends `G`-invariants of `shiftDown C` to `G`-invariants of `ind C`. -/
+private theorem kernelι_normHom_mem_invariants (C : Rep k G) (v : (shiftDownShortComplex C).X₁)
+    (hv : v ∈ (shiftDownShortComplex C).X₁.ρ.invariants) :
+    (kernel.ι (normHom C)).hom v ∈ (ind C).ρ.invariants := by
+  rw [Representation.mem_invariants]
+  intro g
+  rw [← Rep.hom_comm_apply (kernel.ι (normHom C)) g]
+  congr 1
+  exact (Representation.mem_invariants _ _).1 hv g
+
+/-- Acyclicity of `ind C` in degree `0`: every `G`-invariant is a norm, with the explicit
+`Pi.single 1` preimage. -/
+private theorem exists_norm_eq_of_mem_invariants_ind (C : Rep k G) (v : ind C)
+    (hv : v ∈ (ind C).ρ.invariants) : ∃ p : G → C.V, (ind C).ρ.norm p = v := by
+  classical
+  refine ⟨Pi.single 1 (v 1), ?_⟩
+  funext τ
+  rw [CFT.Foundations.norm_ind_apply, Finset.sum_eq_single τ]
+  · rw [inv_mul_cancel, Pi.single_eq_same]
+    have hinv := congrFun ((Representation.mem_invariants _ _).1 hv τ) τ
+    rw [CFT.Foundations.ind_ρ_apply, inv_mul_cancel] at hinv
+    exact hinv
+  · intro g _ hg
+    rw [Pi.single_eq_of_ne (fun he : g⁻¹ * τ = 1 => hg (inv_mul_eq_one.1 he)), map_zero]
+  · intro h; exact absurd (Finset.mem_univ τ) h
+
+-- Long proof (75 lines), the three questions: (1) necessary? Yes: both seam elements are invariant
+-- (`ha_inv`, `hb_inv`), invariants of `ind C` are norms (`hsingle`), and the difference is matched
+-- through `kernelι_negSeamPullback_tateNegTwoQ1CupElement_eq_norm`. (2) lemma to extract? `hsingle`
+-- (invariants of the induced module are norms) is the only general fact; it is stated for `ind C`
+-- with this seam's section, used once. (3) suboptimal or circular? No.
 /-- **Target-seam (`m = 0`) section-cancellation identity via induced-module
 acyclicity (`cup-13-5-2-3-2-2-3-1-1`).**  The `τ`-summed `φ`-contraction of the
 seam differential `negDegSeamDiff` against the `1`-cocycle `y` equals the norm of
@@ -4196,35 +4319,12 @@ theorem negSeamSection_cancellation_m0 (A B C : Rep k G) [DecidableEq G] (φ : A
       (CFT.Foundations.negDegSeamPullback_zero_mem_kerN
         (shiftDownShortComplex_shortExact A) x hx)
       y hy
-  -- The equivariant mono `kernel.ι` sends `G`-invariants to `G`-invariants; apply
-  -- it to `a` and `b` via the hypotheses (so the element stays at type `X₁`, where
-  -- `.hom` elaborates, avoiding the `shiftDown C` subobject coercion in isolation).
-  have hmap_inv : ∀ v : (shiftDownShortComplex C).X₁,
-      v ∈ (shiftDownShortComplex C).X₁.ρ.invariants →
-      (kernel.ι (normHom C)).hom v ∈ (ind C).ρ.invariants := by
-    intro v hv
-    rw [Representation.mem_invariants]
-    intro g
-    rw [← Rep.hom_comm_apply (kernel.ι (normHom C)) g]
-    congr 1
-    exact (Representation.mem_invariants _ _).1 hv g
+  -- `kernel.ι` sends `G`-invariants to `G`-invariants.
+  have hmap_inv := kernelι_normHom_mem_invariants C
   have hka_inv := hmap_inv _ ha_inv
   have hkb_inv := hmap_inv _ hb_inv
-  -- Acyclicity of `ind C`: every invariant is a norm, with explicit `Pi.single`
-  -- preimage (`isIso_normCoinvariantsToInvariants_ind`, made explicit).
-  have hsingle : ∀ v : ind C, v ∈ (ind C).ρ.invariants →
-      ∃ p : G → C.V, (ind C).ρ.norm p = v := by
-    intro v hv
-    refine ⟨Pi.single 1 (v 1), ?_⟩
-    funext τ
-    rw [CFT.Foundations.norm_ind_apply, Finset.sum_eq_single τ]
-    · rw [inv_mul_cancel, Pi.single_eq_same]
-      have hinv := congrFun ((Representation.mem_invariants _ _).1 hv τ) τ
-      rw [CFT.Foundations.ind_ρ_apply, inv_mul_cancel] at hinv
-      exact hinv
-    · intro g _ hg
-      rw [Pi.single_eq_of_ne (fun he : g⁻¹ * τ = 1 => hg (inv_mul_eq_one.1 he)), map_zero]
-    · intro h; exact absurd (Finset.mem_univ τ) h
+  -- Acyclicity of `ind C`: every invariant is a norm.
+  have hsingle := exists_norm_eq_of_mem_invariants_ind C
   obtain ⟨pa, hpa⟩ := hsingle _ hka_inv
   obtain ⟨pb, hpb⟩ := hsingle _ hkb_inv
   -- `a` is the norm of the seam lift `L` (landed).
@@ -4312,32 +4412,11 @@ theorem kernelι_negSeamPullback_sub_tateNegOneCupCochain_eq_norm
         (shiftDownShortComplex_shortExact A) x hx)
       y hy
   -- `kernel.ι` sends `G`-invariants to `G`-invariants.
-  have hmap_inv : ∀ v : (shiftDownShortComplex C).X₁,
-      v ∈ (shiftDownShortComplex C).X₁.ρ.invariants →
-      (kernel.ι (normHom C)).hom v ∈ (ind C).ρ.invariants := by
-    intro v hv
-    rw [Representation.mem_invariants]
-    intro g
-    rw [← Rep.hom_comm_apply (kernel.ι (normHom C)) g]
-    congr 1
-    exact (Representation.mem_invariants _ _).1 hv g
+  have hmap_inv := kernelι_normHom_mem_invariants C
   have hka_inv := hmap_inv _ ha_inv
   have hkb_inv := hmap_inv _ hb_inv
-  -- Acyclicity of `ind C`: every invariant is a norm, with explicit `Pi.single`
-  -- preimage.
-  have hsingle : ∀ v : ind C, v ∈ (ind C).ρ.invariants →
-      ∃ p : G → C.V, (ind C).ρ.norm p = v := by
-    intro v hv
-    refine ⟨Pi.single 1 (v 1), ?_⟩
-    funext τ
-    rw [CFT.Foundations.norm_ind_apply, Finset.sum_eq_single τ]
-    · rw [inv_mul_cancel, Pi.single_eq_same]
-      have hinv := congrFun ((Representation.mem_invariants _ _).1 hv τ) τ
-      rw [CFT.Foundations.ind_ρ_apply, inv_mul_cancel] at hinv
-      exact hinv
-    · intro g _ hg
-      rw [Pi.single_eq_of_ne (fun he : g⁻¹ * τ = 1 => hg (inv_mul_eq_one.1 he)), map_zero]
-    · intro h; exact absurd (Finset.mem_univ τ) h
+  -- Acyclicity of `ind C`: every invariant is a norm.
+  have hsingle := exists_norm_eq_of_mem_invariants_ind C
   -- `kernel.ι a - kernel.ι b` is invariant (difference of invariants), hence a norm.
   have hab_inv := Submodule.sub_mem (ind C).ρ.invariants hka_inv hkb_inv
   obtain ⟨w0, hw0⟩ := hsingle _ hab_inv
@@ -8049,7 +8128,8 @@ theorem tateCocycleClass_eq_of_coboundary (B : Rep k G) (q : ℕ) [NeZero (q + 1
 `v = tateNegOneCupCochain A B C φ 0 x y (fun _ => 1)` along `normHom C` and any snake descent
 `xB` of `∂u`, the difference of `xB` and the shifted cup cocycle is the coboundary of an explicit
 `0`-cochain of `shiftDown C`: the pull-back along `kernel.ι (normHom C)` of `u - L₀`, where
-`L₀ = negSeamTargetLift0` is the degree-0 target lift (`kernelι_negSeamCupCochain_eq_d_targetLift0`). -/
+`L₀ = negSeamTargetLift0` is the degree-0 target lift
+(`kernelι_negSeamCupCochain_eq_d_targetLift0`). -/
 private theorem exists_shiftDown_coboundary_snakeDescent_sub_cup (A B C : Rep k G)
     (φ : A ⊗ B ⟶ C) (x : A)
     (hx : (normCoinvariantsToInvariants A).hom
@@ -11780,12 +11860,6 @@ theorem PhiPsi_qgen_eq_Psi_append (A B C : Rep k G)
   change tateNegCupCochain A B C φ j Q x y (Fin.partialProd σ) = _
   rw [tateNegCupCochain_apply]
 
--- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
--- uses it; the statement does not depend on the instance.
-set_option linter.unusedDecidableInType false in
--- `hy`: part of the `port-source` statement (rule 5), not used by the proof.
-set_option linter.unusedVariables false in
-omit [Finite G] in
 omit [Finite G] in
 /-- STEP 3 of `kernelι_PP_eq_d_targetLiftQGen_faceCollapse_core_xBlock` (general-`q` analogue of
 `psi_removeNth_faceSum_partialProd`): eliminate the homogeneous framing `Psi` on the
@@ -11822,6 +11896,12 @@ private theorem psi_removeNth_faceSum_partialProd_qgen (B : Rep k G) (m q : ℕ)
   · refine Finset.sum_congr rfl fun p _ => ?_
     rw [Psi_append_partialProd_snoc_qgen B m q yr (Fin.removeNth p s) g]
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
+-- `hy`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
+omit [Finite G] in
 /-- **General-`q` `hy`-face-matching fibre residual (`x`-block `l`-sum)**
 (`profinite-cup-1-1-1-1-3-2-3-4-1-2-1-1-5-1-1`; blueprint `cup:tate-explicit`,
 Prop. 2.14, case `p ≤ -2`, deg `q`).  The pure `y`-side combinatorial crux of

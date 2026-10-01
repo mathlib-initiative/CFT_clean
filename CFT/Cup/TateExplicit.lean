@@ -10807,6 +10807,82 @@ theorem tateNegCup_removeNth_xBlock_vanish_cons (A B C : Rep k G) (φ : A ⊗ B 
     Fintype.sum_prod_type]
   simp only [Fin.consEquiv, Equiv.coe_fn_mk]
 
+/-- STEP 1 of `kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS` (extracted, rule 7):
+the canonical seam differential evaluated at a coordinate `t` is its section-free `ker ν`
+residual — the canonical-single pieces cancel under the alternating `insertNth` sum by the
+complete-resolution cocycle relation `hx`. -/
+private theorem negDegSeamDiffCanon_apply_residual (A : Rep k G) [DecidableEq G] (m : ℕ)
+    (x : Rep.EquivariantValueFun A (Fin ((m + 2) + 1) → G))
+    (hx : CFT.Foundations.IsCompleteResolutionCocycle A (m + 2) x) (t : G)
+    (τ : Fin (m + 2) → G) :
+    (CFT.Foundations.negDegSeamDiffCanon A (m + 1) x τ) t
+      = ∑ p : Fin (m + 3), ∑ h : G, (-1 : k) ^ (p : ℕ) •
+          ((CFT.Foundations.negDegSeamLiftCanon A (m + 1) x (Fin.insertNth p h τ)) t
+            - (CFT.Foundations.negSeamCanonSingle A
+                ((x : (Fin ((m + 2) + 1) → G) → A) (Fin.insertNth p h τ))) t) := by
+  -- The canonical-single sum, evaluated at `t`, vanishes (via `hx`/`insertNth_sum`).
+  -- `(negSeamCanonSingle A a) t = Pi.single 1 a t = if t = 1 then a else 0`.
+  have key_t : (∑ p : Fin (m + 3), ∑ h : G, (-1 : k) ^ (p : ℕ) •
+      (CFT.Foundations.negSeamCanonSingle A
+        ((x : (Fin ((m + 2) + 1) → G) → A) (Fin.insertNth p h τ))) t) = 0 := by
+    simp only [CFT.Foundations.negSeamCanonSingle,
+      CFT.Foundations.negSeamCanonSingleHom_apply, Pi.single_apply]
+    by_cases ht : t = 1
+    · simp only [ite_eq_left ht]
+      exact CFT.Foundations.IsCompleteResolutionCocycle.insertNth_sum A (m + 2) x hx τ
+    · simp only [ite_eq_right ht, smul_zero, Finset.sum_const_zero]
+  -- Push the coordinate evaluation `(·) t` through the seam-differential double
+  -- sum in `ind A` (module-instance friction → `erw`, as in
+  -- `kernelι_shiftDown_tateNegOneCupCochain_apply`).
+  have hEval : (CFT.Foundations.negDegSeamDiffCanon A (m + 1) x τ) t
+      = ∑ p : Fin (m + 3), ∑ h : G, (-1 : k) ^ (p : ℕ) •
+          (CFT.Foundations.negDegSeamLiftCanon A (m + 1) x (Fin.insertNth p h τ)) t := by
+    rw [CFT.Foundations.negDegSeamDiffCanon]
+    erw [Finset.sum_apply]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    erw [Finset.sum_apply]
+    refine Finset.sum_congr rfl fun h _ => ?_
+    rfl
+  rw [hEval]
+  simp_rw [smul_sub, Finset.sum_sub_distrib]
+  rw [key_t, sub_zero]
+
+omit [Finite G] in
+/-- STEP 3 of `kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS` (extracted, rule 7):
+eliminate the homogeneous framing `Psi` on the `Fin.partialProd g` block
+(`Psi_append_partialProd_snoc`) and collapse the alternating `removeNth` raw-`y` face sum
+(`negDegSeamBoundaryDescent_rawFaceSum_collapse`). -/
+private theorem psi_removeNth_faceSum_partialProd (B : Rep k G) (m : ℕ)
+    (y : (Fin (((m + 2) + 1) + 0) → G) → B) (g : Fin (0 + 1) → G) (s : Fin (m + 3) → G) :
+    (∑ p : Fin (m + 3), (-1 : k) ^ (p : ℕ) •
+        Psi B (m + 3) y
+          (@Fin.append (m + 2) 2 G (fun i => (Fin.removeNth p s) i.rev)
+            (Fin.partialProd g)))
+      = (-1 : k) ^ (m + 2) •
+          (Psi B (m + 3)
+              ((inhomogeneousCochains.d B (m + 2)).hom
+                (fun u : Fin (m + 2) → G => y (Fin.snoc u (g 0))))
+              (Fin.snoc (fun i : Fin (m + 3) => s i.rev) (1 : G))
+            - (-1 : k) ^ (m + 3) •
+                Psi B (m + 2) (fun u : Fin (m + 2) → G => y (Fin.snoc u (g 0)))
+                  (fun i : Fin (m + 3) => s i.rev)) := by
+  rw [show (∑ p : Fin (m + 3), (-1 : k) ^ (p : ℕ) •
+        Psi B (m + 3) y
+          (@Fin.append (m + 2) 2 G (fun i => (Fin.removeNth p s) i.rev)
+            (Fin.partialProd g)))
+      = (∑ p : Fin (m + 3), (-1 : k) ^ (p : ℕ) •
+          B.ρ ((Fin.removeNth p s) (Fin.last (m + 1)))
+            (y (Fin.snoc
+                (Fin.snoc
+                  (fun j : Fin (m + 1) =>
+                    ((Fin.removeNth p s) (Fin.castSucc j).rev)⁻¹ *
+                      (Fin.removeNth p s) (Fin.succ j).rev)
+                  (((Fin.removeNth p s) 0)⁻¹))
+                (g 0)))) from ?_]
+  · rw [negDegSeamBoundaryDescent_rawFaceSum_collapse B m y s g]
+  · refine Finset.sum_congr rfl fun p _ => ?_
+    rw [Psi_append_partialProd_snoc B m y (Fin.removeNth p s) g]
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Raw-LHS (Psi-eliminated) two-face collapse to the PP (`Phi`/`Psi`) form**
 (`profinite-cup-seamdescent-redesign-2-1-1-1-1`; blueprint `cup:tate-explicit`,
@@ -10871,39 +10947,7 @@ theorem kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS (A B C : Rep k 
   -- (`IsCompleteResolutionCocycle.insertNth_sum`); the eval at `t` is pushed
   -- through the finite sums/`smul`/`sub` (Pi lemmas).  (Canonical analogue of
   -- `negDegSeamDiff_eq_alt_residual`, per-coordinate at `t`.)
-  have hres : ∀ τ : Fin (m + 2) → G,
-      (CFT.Foundations.negDegSeamDiffCanon A (m + 1) x τ) t
-        = ∑ p : Fin (m + 3), ∑ h : G, (-1 : k) ^ (p : ℕ) •
-            ((CFT.Foundations.negDegSeamLiftCanon A (m + 1) x (Fin.insertNth p h τ)) t
-              - (CFT.Foundations.negSeamCanonSingle A
-                  ((x : (Fin ((m + 2) + 1) → G) → A) (Fin.insertNth p h τ))) t) := by
-    intro τ
-    -- The canonical-single sum, evaluated at `t`, vanishes (via `hx`/`insertNth_sum`).
-    -- `(negSeamCanonSingle A a) t = Pi.single 1 a t = if t = 1 then a else 0`.
-    have key_t : (∑ p : Fin (m + 3), ∑ h : G, (-1 : k) ^ (p : ℕ) •
-        (CFT.Foundations.negSeamCanonSingle A
-          ((x : (Fin ((m + 2) + 1) → G) → A) (Fin.insertNth p h τ))) t) = 0 := by
-      simp only [CFT.Foundations.negSeamCanonSingle,
-        CFT.Foundations.negSeamCanonSingleHom_apply, Pi.single_apply]
-      by_cases ht : t = 1
-      · simp only [ite_eq_left ht]
-        exact CFT.Foundations.IsCompleteResolutionCocycle.insertNth_sum A (m + 2) x hx τ
-      · simp only [ite_eq_right ht, smul_zero, Finset.sum_const_zero]
-    -- Push the coordinate evaluation `(·) t` through the seam-differential double
-    -- sum in `ind A` (module-instance friction → `erw`, as in
-    -- `kernelι_shiftDown_tateNegOneCupCochain_apply`).
-    have hEval : (CFT.Foundations.negDegSeamDiffCanon A (m + 1) x τ) t
-        = ∑ p : Fin (m + 3), ∑ h : G, (-1 : k) ^ (p : ℕ) •
-            (CFT.Foundations.negDegSeamLiftCanon A (m + 1) x (Fin.insertNth p h τ)) t := by
-      rw [CFT.Foundations.negDegSeamDiffCanon]
-      erw [Finset.sum_apply]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      erw [Finset.sum_apply]
-      refine Finset.sum_congr rfl fun h _ => ?_
-      rfl
-    rw [hEval]
-    simp_rw [smul_sub, Finset.sum_sub_distrib]
-    rw [key_t, sub_zero]
+  have hres := negDegSeamDiffCanon_apply_residual A m x hx t
   simp only [hres]
   -- STEP 2 (RHS, machine-checked).  Reindex the residual double-sum to the single
   -- `s`-sum with the `p`-independent residual paired against the inner alternating
@@ -10914,36 +10958,7 @@ theorem kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS (A B C : Rep k 
   -- inner alternating `removeNth` raw-`y` `p`-face sum into the closed two-`Psi`
   -- capped-cochain differential form (`negDegSeamBoundaryDescent_rawFaceSum_collapse`,
   -- the section-INDEPENDENT y-only collapse of child `-1`).
-  have hface : ∀ s : Fin (m + 3) → G,
-      (∑ p : Fin (m + 3), (-1 : k) ^ (p : ℕ) •
-          Psi B (m + 3) y
-            (@Fin.append (m + 2) 2 G (fun i => (Fin.removeNth p s) i.rev)
-              (Fin.partialProd g)))
-        = (-1 : k) ^ (m + 2) •
-            (Psi B (m + 3)
-                ((inhomogeneousCochains.d B (m + 2)).hom
-                  (fun u : Fin (m + 2) → G => y (Fin.snoc u (g 0))))
-                (Fin.snoc (fun i : Fin (m + 3) => s i.rev) (1 : G))
-              - (-1 : k) ^ (m + 3) •
-                  Psi B (m + 2) (fun u : Fin (m + 2) → G => y (Fin.snoc u (g 0)))
-                    (fun i : Fin (m + 3) => s i.rev)) := by
-    intro s
-    rw [show (∑ p : Fin (m + 3), (-1 : k) ^ (p : ℕ) •
-          Psi B (m + 3) y
-            (@Fin.append (m + 2) 2 G (fun i => (Fin.removeNth p s) i.rev)
-              (Fin.partialProd g)))
-        = (∑ p : Fin (m + 3), (-1 : k) ^ (p : ℕ) •
-            B.ρ ((Fin.removeNth p s) (Fin.last (m + 1)))
-              (y (Fin.snoc
-                  (Fin.snoc
-                    (fun j : Fin (m + 1) =>
-                      ((Fin.removeNth p s) (Fin.castSucc j).rev)⁻¹ *
-                        (Fin.removeNth p s) (Fin.succ j).rev)
-                    (((Fin.removeNth p s) 0)⁻¹))
-                  (g 0)))) from ?_]
-    · rw [negDegSeamBoundaryDescent_rawFaceSum_collapse B m y s g]
-    · refine Finset.sum_congr rfl fun p _ => ?_
-      rw [Psi_append_partialProd_snoc B m y (Fin.removeNth p s) g]
+  have hface := psi_removeNth_faceSum_partialProd B m y g
   simp only [hface]
   -- STEP 4 (x-side, machine-checked fibrewise reconstruction).  Evaluate the
   -- canonical seam residual at coordinate `t` in CLOSED indicator form.  The

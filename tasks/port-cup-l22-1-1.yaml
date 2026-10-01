@@ -3,7 +3,7 @@ id: port-cup-l22-1-1
 title: "Port CFT/Cup/TateExplicit.lean (16932 lines) — split out of port-cup-l22-1"
 status: open
 priority: default
-depends_on: []
+depends_on: [port-cup-l22-1-1-1, port-cup-l22-1-1-2]
 summary: "Port the single module CFT.Cup.TateExplicit (16932 lines, 308 declarations) from `port-source` into CFT_clean to the port standard. Split out of port-cup-l22-1, which landed CFT.Cup.Functorial and CFT.Cup.TateGroupIso; this module alone is several sessions of work (PORT_STANDARD §5: up to 3 sessions per module, a 4th for a mandated extraction)."
 description: |
   Slab 10 · split from `port-cup-l22-1` (import level 22; every import of the module is already in this repository).
@@ -51,3 +51,47 @@ notes: |
   Filed 2026-10-01 by port-cup-l22-1 (session 1), which landed CFT.Cup.Functorial and CFT.Cup.TateGroupIso and kept this module out
   of the tree (a red module would break the full build). Its downstream consumers in port-source (FunctorialTate, HomogNormalization,
   ClassFormations/Duality/ProfiniteCup modules) wait on this task through port-cup-l22-1.
+
+  ## Session 1 (2026-10-01): green + warning-free, kept as a draft
+  The full port is green and has 0 warnings, but it is stored OUTSIDE the build as
+  `tasks/sources/drafts/TateExplicit.lean` because the gate's rule 2 fails on it (48 hidden `ours` seams) and
+  rule 7 needs the long-proof work; landing it in `CFT/` would fail the validation of the contribution.
+  Final session (this task, after the two children): `cp tasks/sources/drafts/TateExplicit.lean CFT/Cup/TateExplicit.lean`,
+  `git rm tasks/sources/drafts/TateExplicit.lean`, seamcheck, verdicts for the module's OWN definitions, annotate, gate, land.
+  Repoints done (all build-verified):
+    - `tateδ` / `CFT.Foundations.tateδ` → `TateCohomology.δ` (map rows, §C4); `CFT.Foundations.tateCohomology(Functor)` → root.
+    - `CFT.Foundations.tate_exact₁/₃` → `TateCohomology.exact₁/₃` (port-source `Foundations/Tate.lean:131,139` were wrappers).
+    - `cochainsMap_id_f_apply` (incl. `CFT.Foundations.`-qualified) → `groupCohomology.cochainsMap_id_f_apply` (ForMathlib LES).
+    - `CFT.Foundations.exists_cochain_lift` (deleted by commit 7c8a0b8fa, no replacement) → `hsurj.comp_left (α := Fin q → G) y'`
+      followed by `beta_reduce at h` (the `obtain` leaves `(fun x ↦ g ∘ x) u = y'` unreduced and later `rw [hu0]` fails).
+    - `CFT.Foundations.exists_cochain_preimage_of_exact` (same commit) → inline `choose xB hxB using fun c => (hE (du c)).1 (congr_fun hgdu c)`.
+    - `shiftDown.{u, u, u}` → `shiftDown`: retirement-map entry added (TechDebt §C15/§C16 sanction exactly this edit).
+    - L770: `erw [kernel.lift_ι]` deleted (`tateH0Norm` is `implicit_reducible` now, the remaining `rfl` closes it).
+    - `seamCupClassQGen_eq_deltaC`: the final `simp … at hgoal; exact hgoal` became `simp [Category.assoc, …] at hgoal;
+      rw [← hgoal]; simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]`.
+  File-level `attribute [local instance] Fintype.ofFinite` → named `private noncomputable local instance instFintypeOfFiniteLocal`.
+  All 9 `set_option maxHeartbeats 400000/800000 in` compiled at 150000 (TechDebt §12 headroom test) and were deleted with
+  their budget comments. Scoped `set_option linter.unusedVariables false in` (13 decls, port-source binders unused by the
+  proof/def) and `linter.unusedDecidableInType false in` (10 decls, explicit `[DecidableEq G]` in port-source statements),
+  each with a one-line reason comment; 32 `omit [Finite G] in`.
+  Seams (seamcheck on the draft, `--cache auto`, 14 slices, ~6 min wall): 269 checked, 175 FAIL, 113 hidden (48 hidden `ours`,
+  65 upstream-only), 62 declared. 36 CFT definitions without verdicts: 18 from landed modules (child -1) and 18 defined in
+  TateExplicit itself (`tateNegClass` ×8, `negDegSeamNaiveLift` ×5, `tateNegOneCupCochain` ×5, `tateH0Class` ×5,
+  `negDegSeamNaiveTargetLift0` ×4, `tateNegOneClass`, `TateCupExplicitPosStar`, `indRightTranslate` ×3, `negSeamAcyclicityPrimitive(0)`,
+  `negDegSeamTargetLift0Gen`, `negDegSeamTargetLiftQGen`, `negSeamTargetNaiveLiftM0` ×2, `negSeamNaiveLift(0)`, `seamDescentH0Class`,
+  `negSeamAcyclicityReconcileM0`, `tateCocycleClassHomCochainCycle` ×1) — those are this task's final session.
+  The 66 `set_option backward.isDefEq.respectTransparency.types false in` are declared seams: each one whose row names a CFT
+  definition needs an annotation (`cause: construction`); try deleting them first (several may be obsolete, like the heartbeats).
+  `erw`: 41 calls / 50 rewrites; `sweep_erw.py run --files Cup/TateExplicit` verdicts — see the session-1 commit message.
+
+  Lessons:
+    - Next time, run `seamcheck.py` early on a big module: with automatic slicing (14 slices, `--jobs 16`) it measured this
+      16 900-line file in ~6 min, not the hours the parent task predicted; `--assume <defs>` gives a what-if for tags without a rebuild.
+    - Next time, test every inherited `set_option maxHeartbeats N in` by setting it to 150000 in one build before writing a
+      reason comment: all 9 here (including an 800000 "measured genuine cost") passed and were deleted.
+    - Watch for comment-wrapping scripts: tracking `/-`/`-/` by substring count misclassifies code as comment (docstrings
+      quoting `-/` or "degrees -2/-1", TechDebt.md §9 trap 4); decide comment-vs-code with `scripts/sorry_check.strip_comments`.
+    - Next time a retired helper has a one-line Mathlib equivalent (`Function.Surjective.comp_left`), inline it at the site rather
+      than re-adding the helper; follow `obtain` on a lambda-applied equation with `beta_reduce at h`.
+    - A module that is green but not gate-clean cannot land; park it under `tasks/sources/drafts/` (outside the `CFT.+` glob)
+      and file the remaining work as children, rather than losing the session's Lean.

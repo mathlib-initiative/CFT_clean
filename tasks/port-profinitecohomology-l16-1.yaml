@@ -71,7 +71,22 @@ notes: |
     `corResHomology_shiftDownIter_δ_res_naturality`, `dcTermHomology_shiftDownIter_δ_res_naturality`, marker on the
     base-case `exact`, annotated. Long proofs: three-question comments on the 90-line single-step tiling and the two
     40-line iterates; the tiling helper `whisk` replaced by `reassoc_of%`, coefficient `eqToHom` proofs shortened.
+  Session 2 (2026-10-02, review round 1): extracted the generic iterate
+    `shiftDownIter_δ_res_naturality_of_step` (family `F` and its single-step square `step` as hypotheses);
+    `corResHomology_shiftDownIter_δ_res_naturality` / `dcTermHomology_shiftDownIter_δ_res_naturality` are now
+    one-line instances and check clean (their markers and annotations removed). In the generic lemma the base case
+    no longer needs `shiftDownIter` to reduce (`hcomm` generalised over the coefficient, fed `shiftDownIter_zero`
+    propositionally); the remaining seam is the succ case (equation lemma `shiftDownIter_δ_res.eq_2` types the
+    single-step `δ` at `shiftDown (shiftDownIter A p)` against `shiftDownIter A (p + 1)`), declared on the closing
+    `exact`, annotated with `task: port-profinitecohomology-l16-1-1` (filed: restate `shiftDownIter_δ_res` with an
+    explicit `shiftDownIter_succ` transport). Generic lemma uses neither sibling (not circular).
   Lessons:
+  - Next time two iterate proofs differ only in the family and its single-step square, extract one lemma with the
+    family and the step as hypotheses (`F : ∀ B m, … ⟶ …`, `step : ∀ B m, …`): it type-checks unchanged and
+    concentrates the declared seam on one theorem (here 2 -> 1).
+  - Next time an `eqToHom` commutation lemma is needed at `shiftDownIter A 0`, generalise it over the coefficient
+    (`∀ B, A = B → …`, proof `subst; simp`) and pass `shiftDownIter_zero` as the equation: the seam on the base case
+    disappears (seamcheck no longer names it there).
   - Next time a declared marker sits above a long theorem, check the seamcheck row is `captured`: the marker
     re-elaborates the whole proof under `respectTransparency false` and the checker's default-transparency
     recording can hit a whnf heartbeat timeout (NOT-CAPTURED, needs = unminimised superset); moving the marker onto

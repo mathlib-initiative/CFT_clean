@@ -26,7 +26,9 @@ cohomology `cancel_epi`.
 ## Main declarations
 
 * `corResHomology_shiftDown_δ_res_naturality` — single-step LHS square.
+* `shiftDownIter_δ_res_naturality_of_step` — the iterate of any single-step square.
 * `corResHomology_shiftDownIter_δ_res_naturality` — iterated LHS square.
+* `dcTermHomology_shiftDownIter_δ_res_naturality` — iterated RHS square (per `σ`).
 
 -- blueprint.tex foundations:cor-res (Cor. 1.21); foundations:double-coset (Prop.);
 -- profinite-cohom:functor-limit (b)
@@ -118,63 +120,82 @@ theorem corResHomology_shiftDown_δ_res_naturality (A : Rep.{u} k G) (U H : Subg
               (groupHomology.δ (shiftDownShortComplex_res_shortExact A H) (n + 1) n rfl)
               (corHomology (shiftDown A) H n) (resHomology (shiftDown A) U n)))))
 
-/-- **Iterated δ-naturality of `corHomology ≫ resHomology`** (LHS of the homology
-double-coset formula).  `corResHomology(A)_{n+p} ≫ δ^p_U = δ^p_H ≫
-corResHomology(A₋ₚ)_n`, by induction on `p` from the single-step square
-`corResHomology_shiftDown_δ_res_naturality`, dualising
-`CFT.Foundations.corRes_shiftUpIter_δ_naturality`.  This is the commuting square
-that propagates the base-degree homology Mackey identity to all degrees.
--- blueprint.tex foundations:cor-res (Cor. 1.21) — δ^p ∘ (cor∘res) = (cor∘res) ∘ δ^p -/
--- Proof length (~40 lines). Necessary: induction on `p` with an explicit degree-`eqToHom`
--- commutation `hcomm` and a single-step square; the term-mode tail is forced by the
--- `ShortComplex.X₃` vs `shiftDownIter` presentation of the trailing `δ`. No general lemma to
--- extract beyond the two sibling iterates (LHS/RHS), which differ in the single-step input.
--- Strategy: the cohomology `…_shiftUpIter_δ_naturality` induction, dualised; not circular.
-theorem corResHomology_shiftDownIter_δ_res_naturality (A : Rep.{u} k G) (U H : Subgroup G)
-    (n p : ℕ) :
-    corResHomology A U H (n + p) ≫ shiftDownIter_δ_res A U n p
-      = shiftDownIter_δ_res A H n p ≫ corResHomology (shiftDownIter A p) U H n := by
-  -- Commuting a degree-`eqToHom` past `corResHomology` (source `H`, target `U`);
-  -- stated in the `(Rep.resFunctor _).obj` form used by `shiftDownIter_δ_res`.
-  have hcomm : ∀ (m m' : ℕ) (_ : m = m'),
-      corResHomology A U H m
-          ≫ (eqToHom (by subst ‹m = m'›; rfl) :
+/-- **Generic iterated δ-naturality against the restricted shift `shiftDownIter_δ_res`.**
+For any family `F B m : Hₘ(H, B|_H) → Hₘ(U, B|_U)` that commutes with the single-step
+restricted source `δ` (hypothesis `step`, at `H` on the source and `U` on the target),
+`F A (n + p) ≫ δ^p_U = δ^p_H ≫ F (A₋ₚ) n`, by induction on `p`.  The two iterated
+squares `corResHomology_shiftDownIter_δ_res_naturality` (LHS) and
+`dcTermHomology_shiftDownIter_δ_res_naturality` (RHS) are instances. -/
+-- blueprint.tex foundations:dim-shift (Prop.) — δ^p-naturality of a δ-natural family
+-- Proof length (~45 lines). Necessary: induction on `p` with an explicit degree-`eqToHom`
+-- commutation `hcomm`; the term-mode tail is forced by the `ShortComplex.X₃` vs
+-- `shiftDownIter` presentation of the trailing `δ`. This is itself the extracted general
+-- lemma (shared by the LHS and RHS iterates). Not circular: uses only `step` and the
+-- equation lemmas of `shiftDownIter_δ_res`.
+theorem shiftDownIter_δ_res_naturality_of_step (U H : Subgroup G)
+    (F : ∀ (B : Rep.{u} k G) (m : ℕ),
+      groupHomology (Rep.res H.subtype B) m ⟶ groupHomology (Rep.res U.subtype B) m)
+    (step : ∀ (B : Rep.{u} k G) (m : ℕ),
+      F B (m + 1) ≫ groupHomology.δ (shiftDownShortComplex_res_shortExact B U) (m + 1) m rfl
+        = groupHomology.δ (shiftDownShortComplex_res_shortExact B H) (m + 1) m rfl
+          ≫ F (shiftDown B) m)
+    (A : Rep.{u} k G) (n p : ℕ) :
+    F A (n + p) ≫ shiftDownIter_δ_res A U n p
+      = shiftDownIter_δ_res A H n p ≫ F (shiftDownIter A p) n := by
+  -- Commuting a coefficient-and-degree `eqToHom` past `F` (source `H`, target `U`);
+  -- stated in the `(Rep.resFunctor _).obj` form used by `shiftDownIter_δ_res`. The
+  -- coefficient `B` is generalised so the base case can be fed `shiftDownIter_zero`
+  -- propositionally instead of unfolding `shiftDownIter A 0` to `A`.
+  have hcomm : ∀ (B : Rep.{u} k G) (_ : A = B) (m m' : ℕ) (_ : m = m'),
+      F A m
+          ≫ (eqToHom (by subst ‹A = B› ‹m = m'›; rfl) :
               groupHomology ((Rep.resFunctor U.subtype).obj A) m
-                ⟶ groupHomology ((Rep.resFunctor U.subtype).obj A) m')
-        = (eqToHom (by subst ‹m = m'›; rfl) :
+                ⟶ groupHomology ((Rep.resFunctor U.subtype).obj B) m')
+        = (eqToHom (by subst ‹A = B› ‹m = m'›; rfl) :
               groupHomology ((Rep.resFunctor H.subtype).obj A) m
-                ⟶ groupHomology ((Rep.resFunctor H.subtype).obj A) m')
-            ≫ corResHomology A U H m' := by
-    intro m m' hm; subst hm; simp
+                ⟶ groupHomology ((Rep.resFunctor H.subtype).obj B) m')
+            ≫ F B m' := by
+    intro B hB m m' hm; subst hB hm; simp
   induction p generalizing n with
   | zero =>
     rw [shiftDownIter_δ_res, shiftDownIter_δ_res]
-    -- Declared seam: the base case identifies `shiftDownIter A 0` with `A` (see the annotation).
-    set_option backward.isDefEq.respectTransparency false in
-    exact hcomm (n + 0) n (by omega)
+    exact hcomm (shiftDownIter A 0) (shiftDownIter_zero A).symm (n + 0) n (by omega)
   | succ p ih =>
-    -- Single-step square at `A₋ₚ = shiftDownIter A p`, degree `n`.
-    have step :
-        corResHomology (shiftDownIter A p) U H (n + 1)
-            ≫ groupHomology.δ
-                (shiftDownShortComplex_res_shortExact (shiftDownIter A p) U) (n + 1) n rfl
-          = groupHomology.δ
-                (shiftDownShortComplex_res_shortExact (shiftDownIter A p) H) (n + 1) n rfl
-            ≫ corResHomology (shiftDownIter A (p + 1)) U H n := by
-      rw [corResHomology_eq, corResHomology_eq]
-      exact corResHomology_shiftDown_δ_res_naturality (shiftDownIter A p) U H n
     rw [shiftDownIter_δ_res, shiftDownIter_δ_res]
     simp only [Category.assoc]
     -- BUMP (A.1): the trailing `δ` lives on the `shiftDownShortComplex_res` `X₃` presentation
     -- of `(resFunctor _).obj (shiftDownIter A p)`, so `rw [reassoc_of% (ih (n + 1))]` cannot
     -- match the motive; assemble the remaining steps as a term (default transparency).
-    rw [reassoc_of% (hcomm (n + (p + 1)) ((n + 1) + p) (by omega))]
+    rw [reassoc_of% (hcomm A rfl (n + (p + 1)) ((n + 1) + p) (by omega))]
     refine congrArg (fun t => _ ≫ t) ?_
+    -- Declared seam: the equation lemma of `shiftDownIter_δ_res` (and `step`) present the
+    -- trailing `δ`'s codomain at `shiftDown (shiftDownIter A p)`, the goal at
+    -- `shiftDownIter A (p + 1)`; identifying them unfolds `shiftDownIter` (see the annotation).
+    set_option backward.isDefEq.respectTransparency false in
     exact ((reassoc_of% (ih (n + 1)))
         (groupHomology.δ (shiftDownShortComplex_res_shortExact (shiftDownIter A p) U)
           (n + 1) n rfl)).trans
-      ((congrArg (fun t => shiftDownIter_δ_res A H (n + 1) p ≫ t) step).trans
+      ((congrArg (fun t => shiftDownIter_δ_res A H (n + 1) p ≫ t)
+          (step (shiftDownIter A p) n)).trans
         (Category.assoc _ _ _).symm)
+
+/-- **Iterated δ-naturality of `corHomology ≫ resHomology`** (LHS of the homology
+double-coset formula).  `corResHomology(A)_{n+p} ≫ δ^p_U = δ^p_H ≫
+corResHomology(A₋ₚ)_n`, the instance of the generic iterate
+`shiftDownIter_δ_res_naturality_of_step` at the single-step square
+`corResHomology_shiftDown_δ_res_naturality`, dualising
+`CFT.Foundations.corRes_shiftUpIter_δ_naturality`.  This is the commuting square
+that propagates the base-degree homology Mackey identity to all degrees.
+-- blueprint.tex foundations:cor-res (Cor. 1.21) — δ^p ∘ (cor∘res) = (cor∘res) ∘ δ^p -/
+theorem corResHomology_shiftDownIter_δ_res_naturality (A : Rep.{u} k G) (U H : Subgroup G)
+    (n p : ℕ) :
+    corResHomology A U H (n + p) ≫ shiftDownIter_δ_res A U n p
+      = shiftDownIter_δ_res A H n p ≫ corResHomology (shiftDownIter A p) U H n :=
+  shiftDownIter_δ_res_naturality_of_step U H (fun B m => corResHomology B U H m)
+    (fun B m => by
+      rw [corResHomology_eq, corResHomology_eq]
+      exact corResHomology_shiftDown_δ_res_naturality B U H m)
+    A n p
 
 /-! ## δ-naturality of the homology double-coset term `dcTermHomology` (RHS) -/
 
@@ -349,63 +370,17 @@ theorem dcTermHomology_shiftDown_δ_res_naturality (U H : Subgroup G) (A : Rep.{
 
 /-- **Iterated δ-naturality of the homology double-coset term `dcTermHomology`**
 (RHS, per-`σ`).  `dcTermHomology(A)_{n+p} ≫ δ^p_U = δ^p_H ≫
-dcTermHomology(A₋ₚ)_n`, by induction on `p` from the single-step square
+dcTermHomology(A₋ₚ)_n`, the instance of the generic iterate
+`shiftDownIter_δ_res_naturality_of_step` at the single-step square
 `dcTermHomology_shiftDown_δ_res_naturality`, dualising
-`CFT.Foundations.dcTerm_shiftUpIter_δ_naturality`.  Uses the same
-`reassoc_of%` + `congrArg (fun t => _ ≫ _ ≫ t)` idiom as the LHS iterate
-`corResHomology_shiftDownIter_δ_res_naturality` to tolerate the
-`ShortComplex.X₁/X₃` vs `shiftDownIter`/`Rep.res` vs `(Rep.resFunctor _).obj`
-defeq friction. -/
+`CFT.Foundations.dcTerm_shiftUpIter_δ_naturality`. -/
 -- blueprint.tex foundations:double-coset (Prop.) — δ^p ∘ dcTermHomology, iterated
--- Proof length (~40 lines). Necessary: induction on `p` with an explicit degree-`eqToHom`
--- commutation `hcomm` and a single-step square; the term-mode tail is forced by the
--- `ShortComplex.X₃` vs `shiftDownIter` presentation of the trailing `δ`. No general lemma to
--- extract beyond the two sibling iterates (LHS/RHS), which differ in the single-step input.
--- Strategy: the cohomology `…_shiftUpIter_δ_naturality` induction, dualised; not circular.
 theorem dcTermHomology_shiftDownIter_δ_res_naturality (U H : Subgroup G) (A : Rep.{u} k G)
     (σ : G) (n p : ℕ) :
     dcTermHomology U H A σ (n + p) ≫ shiftDownIter_δ_res A U n p
-      = shiftDownIter_δ_res A H n p ≫ dcTermHomology U H (shiftDownIter A p) σ n := by
-  -- Commuting a degree-`eqToHom` past `dcTermHomology` (source `H`, target `U`);
-  -- stated in the `(Rep.resFunctor _).obj` form used by `shiftDownIter_δ_res`.
-  have hcomm : ∀ (m m' : ℕ) (_ : m = m'),
-      dcTermHomology U H A σ m
-          ≫ (eqToHom (by subst ‹m = m'›; rfl) :
-              groupHomology ((Rep.resFunctor U.subtype).obj A) m
-                ⟶ groupHomology ((Rep.resFunctor U.subtype).obj A) m')
-        = (eqToHom (by subst ‹m = m'›; rfl) :
-              groupHomology ((Rep.resFunctor H.subtype).obj A) m
-                ⟶ groupHomology ((Rep.resFunctor H.subtype).obj A) m')
-            ≫ dcTermHomology U H A σ m' := by
-    intro m m' hm; subst hm; simp
-  induction p generalizing n with
-  | zero =>
-    rw [shiftDownIter_δ_res, shiftDownIter_δ_res]
-    -- Declared seam: the base case identifies `shiftDownIter A 0` with `A` (see the annotation).
-    set_option backward.isDefEq.respectTransparency false in
-    exact hcomm (n + 0) n (by omega)
-  | succ p ih =>
-    -- Single-step square at `A₋ₚ = shiftDownIter A p`, degree `n`.
-    have step :
-        dcTermHomology U H (shiftDownIter A p) σ (n + 1)
-            ≫ groupHomology.δ
-                (shiftDownShortComplex_res_shortExact (shiftDownIter A p) U) (n + 1) n rfl
-          = groupHomology.δ
-                (shiftDownShortComplex_res_shortExact (shiftDownIter A p) H) (n + 1) n rfl
-            ≫ dcTermHomology U H (shiftDownIter A (p + 1)) σ n :=
-      dcTermHomology_shiftDown_δ_res_naturality U H (shiftDownIter A p) σ n
-    rw [shiftDownIter_δ_res, shiftDownIter_δ_res]
-    simp only [Category.assoc]
-    -- BUMP (A.1): the trailing `δ` lives on the `shiftDownShortComplex_res` `X₃` presentation
-    -- of `(resFunctor _).obj (shiftDownIter A p)`, so `rw [reassoc_of% (ih (n + 1))]` cannot
-    -- match the motive; assemble the remaining steps as a term (default transparency).
-    rw [reassoc_of% (hcomm (n + (p + 1)) ((n + 1) + p) (by omega))]
-    refine congrArg (fun t => _ ≫ t) ?_
-    exact ((reassoc_of% (ih (n + 1)))
-        (groupHomology.δ (shiftDownShortComplex_res_shortExact (shiftDownIter A p) U)
-          (n + 1) n rfl)).trans
-      ((congrArg (fun t => shiftDownIter_δ_res A H (n + 1) p ≫ t) step).trans
-        (Category.assoc _ _ _).symm)
+      = shiftDownIter_δ_res A H n p ≫ dcTermHomology U H (shiftDownIter A p) σ n :=
+  shiftDownIter_δ_res_naturality_of_step U H (fun B m => dcTermHomology U H B σ m)
+    (fun B m => dcTermHomology_shiftDown_δ_res_naturality U H B σ m) A n p
 
 /-- **Summed iterated δ-naturality of `dcTermHomology`** (RHS of the homology
 double-coset formula).  Summing the iterated per-`σ` squares

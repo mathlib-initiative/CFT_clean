@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unResidualQuotCoeffNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unResidualQuotCoeffNatTrans` in CFT/ClassFormations/TateLESUNNormQuotZeroInput.lean",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "before: `unResidualQuotCoeffNatTrans_comp_zero`, `unNormQuotShortComplex_exact` needed it; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateLESUNNormQuotZeroInput: before the tags 9 hidden `ours` failures in the module, after them hidden_needs_ours 0 (the remaining 3 hidden failures need only Mathlib constants: Submodule.mapQ/liftQ, Function.Exact). Targeted builds green."
+  }
+ ],
+ "reason": "Transparent wrapper: `NatTrans` record whose `app V` is `ModuleCat.ofHom (unResidualCoeffMap … V)` (naturality is a Prop).",
+ "task": "port-classformations-l16-2",
+ "date": "2026-10-07"
+}

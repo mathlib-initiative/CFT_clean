@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexibilityResidualTransitionHomology",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def: its body is the composite `restrictedDeflationHomologyLE … ≫ groupHomology.map (quotientQuotientEquivQuotient …).symm.symm.toMonoidHom (resSymmResHom … ≫ (Rep.resFunctor …).map (restrictedInfTransCoeffIso …).hom) n` of named maps, a transparent wrapper",
+   "outcome": "seam removed from flexibilityResidualTransitionHomology_presentation_conj (closing `rfl`); module builds warning-free",
+   "evidence": "seamcheck CFT.ClassFormations.FlexibilityResidualTransition: .lake/seams.json fail 1 (needs_ours [flexibilityResidualTransitionHomology]) -> .lake/seams2.json fail 0"
+  }
+ ],
+ "reason": "Transparent wrapper (composite of named morphisms, no data of its own)",
+ "task": "port-classformations-l23-1",
+ "date": "2026-10-02"
+}

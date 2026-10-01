@@ -87,7 +87,8 @@ theorem layerNormLimit_jSlice_of_layerUniversalNorms
   -- read off the `V`-slice of `layerNormLimitMap j X = Y`.
   have hslice := congrArg
     (fun z : layerNormLimit A'' => z.val (OrderDual.toDual V)) hX
-  simp only [layerNormLimitMap_coe, OrderDual.ofDual_toDual] at hslice
+  dsimp only at hslice
+  rw [layerNormLimitMap_coe] at hslice
   -- `hslice : j(X_V) = Y_V`; combine with `hY : Y_V = j(a₀)`.
   exact hslice.trans hY
 

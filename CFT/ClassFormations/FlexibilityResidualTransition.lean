@@ -59,6 +59,9 @@ shadow of the Tate-level modified deflation `F.transition` (this is precisely th
 content of `flexibilityResidualTransitionHomology_presentation_conj`). -/
 -- blueprint.tex cf:flexibility (residual-rep general-degree transition, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
+-- `@[implicit_reducible]`: a transparent wrapper — the composite of the named maps
+-- `restrictedDeflationHomologyLE ≫ groupHomology.map … (restrictedInfTransCoeffIso …).hom`.
+@[implicit_reducible]
 noncomputable def flexibilityResidualTransitionHomology (F : FlexibleFamily A)
     {W V : OpenNormalSubgroup G} (hWV : (W : Subgroup G) ≤ (V : Subgroup G))
     (n : ℕ) [NeZero n] :
@@ -98,6 +101,11 @@ descent across `tateNegIsoHomology`, now for the restricted deflation
 `class-formations-5-2-2-2-1-1-1-2-1-3-2-1-2-1-2`. -/
 -- blueprint.tex cf:flexibility (residual presentation transition naturality, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
+-- Length (≈43 lines): necessary — most of it is the statement of `hd`, the descent of the
+-- third-isomorphism transport past `tateNegIsoHomology`, whose proof is one library call
+-- (`tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology`); the rest is three `rw`s.
+-- No construction is at fault (`flexibilityResidualTransitionHomology` is tagged
+-- `@[implicit_reducible]`, so the closing `rfl` is seam-free); the strategy is direct.
 theorem flexibilityResidualTransitionHomology_presentation_conj (F : FlexibleFamily A)
     {i : ℤ} (hi : i ≤ -1) (n : ℕ) (hmn : i = -((n : ℤ) + 1)) [NeZero n]
     {W V : OpenNormalSubgroup G} (hWV : (W : Subgroup G) ≤ (V : Subgroup G)) :

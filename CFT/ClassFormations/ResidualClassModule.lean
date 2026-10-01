@@ -96,7 +96,7 @@ theorem isZero_tateCohomology_one_fixedRep (N : Subgroup Γ) [N.Normal] [Finite 
   -- (i) `Ĥ¹(K, D) = 0` for the class module `D` at the subgroup `K`, read off as
   -- ordinary group cohomology via the positive-range Tate comparison.
   have hGX : Limits.IsZero (groupCohomology (Rep.res K.subtype D) 1) :=
-    (hD K).1.of_iso
+    ((CFT.TateNakayama.isClassModule_iff D).1 hD K).1.of_iso
       (Foundations.tateCohomologyIsoGroupCohomology (Rep.res K.subtype D) 1).symm
   -- The inflation `H¹(K/N, D^N) ↪ H¹(K, D)` is a mono into `0`, so its source
   -- `H¹(K/N, D^N) = layerCohH1 D K N` vanishes (degree-1 inflation–restriction;
@@ -109,6 +109,95 @@ theorem isZero_tateCohomology_one_fixedRep (N : Subgroup Γ) [N.Normal] [Finite 
   rw [← hLS]
   exact hlayer.of_iso (tateFixedIsoLayerCohH1 D Nopen Kopen hNKopen)
 
+/-- **Degree-2 Tate cohomology of the relative invariants layer of a class module.**
+For a class module `KD` over a finite group `K` and a normal `N' ⊴ K`, the group
+`Ĥ²(K⧸N', KD^{N'})` is cyclic of order `|K⧸N'|`: inflation into the cyclic
+`Ĥ²(K, KD) ≅ ℤ/#K` is injective (`Ĥ¹(N', KD) = 0`), and its image, the kernel of the
+surjective restriction to `Ĥ²(N', KD) ≅ ℤ/#N'`, has order `#K / #N'`.
+
+The group-theoretic core of `nonempty_tateCohomology_two_fixedRep_equiv`, extracted so
+that the quotient-layer statement only carries the `H = K/N` bookkeeping. -/
+-- blueprint.tex tn:class-module (condition (ii), quotient layer) / cf:axioms (deflation)
+-- Length (≈70 lines): necessary — cyclicity of `Ĥ²(K)`, a generator, surjectivity of
+-- restriction from the fundamental-class property, then Lagrange twice; each step is one
+-- library lemma plus its instance bookkeeping. This lemma *is* the extraction (it was the middle
+-- 80 lines of `nonempty_tateCohomology_two_fixedRep_equiv`); no construction is at fault and the
+-- strategy (blueprint's inflation–restriction count) is direct, not circular.
+private theorem nonempty_tateCohomology_two_relFixedRep_equiv {K : Type} [Group K] [Finite K]
+    (KD : Rep ℤ K) (hKD : CFT.TateNakayama.IsClassModule KD) (N' : Subgroup K) [N'.Normal] :
+    letI : Fintype (K ⧸ N') := Fintype.ofFinite _
+    Nonempty (↥(tateCohomology (CFT.ClassFormations.RelativeInflation.fixedRep N' KD) 2)
+      ≃+ ZMod (Nat.card (K ⧸ N'))) := by
+  classical
+  let : Fintype K := Fintype.ofFinite _
+  have hKD' := (CFT.TateNakayama.isClassModule_iff KD).1 hKD
+  -- Degree-1 vanishing `Ĥ¹(N', KD) = 0` (class-module axiom (i) at `N'`).
+  have hN1 : Limits.IsZero (tateCohomology (Rep.res N'.subtype KD) 1) := (hKD' N').1
+  -- Degree-2 inflation `inf : Ĥ²(K/N', KDᴺ') → Ĥ²(K, KD)` is injective, and its
+  -- image is the kernel of restriction (`foundations-inf-res-deg2-exact-1`).
+  have hinf_inj := CFT.Foundations.injective_tateInflation_two N' KD hN1
+  have hrange := CFT.Foundations.range_tateInflation_two_eq_ker_res N' KD hN1
+  -- `|Ĥ²(K, KD)| = #K` (class-module condition (ii) at `⊤`).
+  have hcardT : Nat.card ↥(tateCohomology KD 2) = Nat.card K :=
+    CFT.TateNakayama.natCard_tateCohomology_two KD hKD
+  -- `Ĥ²(K, KD)` is (additively) cyclic: it is `≃+ ZMod #⊤` via the top-restriction
+  -- iso together with class-module axiom (ii) at `⊤`.
+  let : Fintype ↥(⊤ : Subgroup K) := Fintype.ofFinite _
+  obtain ⟨etop⟩ := (hKD' ⊤).2
+  have : IsAddCyclic ↥(tateCohomology KD 2) := by
+    have f : ZMod (Nat.card ↥(⊤ : Subgroup K)) ≃+ ↥(tateCohomology KD 2) :=
+      etop.symm.trans (Foundations.tateCohomologyResTopIso KD 2).toLinearEquiv.toAddEquiv
+    exact isAddCyclic_of_surjective f f.surjective
+  -- A fundamental class `γ` of `Ĥ²(K, KD)` (a generator).
+  obtain ⟨γ, hγtop⟩ := isAddCyclic_iff_exists_zmultiples_eq_top.mp
+    (inferInstance : IsAddCyclic ↥(tateCohomology KD 2))
+  have hγF : CFT.TateNakayama.IsFundamentalClass KD γ :=
+    (CFT.TateNakayama.isFundamentalClass_iff KD γ).2 hγtop
+  -- Its restriction to `N'` is a fundamental class of `Ĥ²(N', KD)`
+  -- (`tateRes_isFundamentalClass`), hence restriction is surjective.
+  have hResF := CFT.TateNakayama.tateRes_isFundamentalClass KD hKD γ hγF N'
+  rw [CFT.TateNakayama.isFundamentalClass_iff] at hResF
+  set f := (Foundations.tateRes KD N' 2).hom.toAddMonoidHom with hfdef
+  have hsurj : Function.Surjective ⇑f := by
+    rw [← AddMonoidHom.range_eq_top]
+    have hmem : (Foundations.tateRes KD N' 2).hom γ ∈ f.range := ⟨γ, rfl⟩
+    have hle : AddSubgroup.zmultiples ((Foundations.tateRes KD N' 2).hom γ) ≤ f.range :=
+      AddSubgroup.zmultiples_le.2 hmem
+    rw [hResF] at hle
+    exact top_le_iff.mp hle
+  -- Cardinality bookkeeping: `|ker res| = #K / #N' = |K/N'|`.
+  have hquotcard : Nat.card (↥(tateCohomology KD 2) ⧸ f.ker)
+      = Nat.card ↥(tateCohomology (Rep.res N'.subtype KD) 2) :=
+    Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective f hsurj).toEquiv
+  obtain ⟨eB⟩ := (hKD' N').2
+  have hcardB : Nat.card ↥(tateCohomology (Rep.res N'.subtype KD) 2)
+      = Nat.card ↥N' := by
+    rw [Nat.card_congr eB.toEquiv, Nat.card_zmod]
+  have hlagr : Nat.card ↥(tateCohomology KD 2)
+      = Nat.card (↥(tateCohomology KD 2) ⧸ f.ker) * Nat.card ↥f.ker :=
+    AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup f.ker
+  have hkercard : Nat.card ↥f.ker = Nat.card (K ⧸ N') := by
+    have h1 : Nat.card ↥N' * Nat.card ↥f.ker = Nat.card ↥N' * Nat.card (K ⧸ N') := by
+      calc Nat.card ↥N' * Nat.card ↥f.ker
+          = Nat.card (↥(tateCohomology KD 2) ⧸ f.ker) * Nat.card ↥f.ker := by
+            rw [← hcardB, ← hquotcard]
+        _ = Nat.card ↥(tateCohomology KD 2) := hlagr.symm
+        _ = Nat.card K := hcardT
+        _ = Nat.card ↥N' * Nat.card (K ⧸ N') := (Subgroup.card_mul_index N').symm
+    exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h1
+  -- `range inf = ker res` has order `|K/N'|`.
+  have hrangecard :
+      Nat.card ↥(CFT.ClassFormations.RelativeInflation.tateInflationHom N' KD 2).range
+        = Nat.card (K ⧸ N') := by
+    rw [hrange]; exact hkercard
+  -- `inf` injective ⇒ source `≃+` its image; the image is a subgroup of the cyclic
+  -- `Ĥ²(K, KD)`, hence itself cyclic of order `|K/N'|`, so `≃+ ZMod |K/N'|`.
+  have eSrange :
+      ↥(tateCohomology (CFT.ClassFormations.RelativeInflation.fixedRep N' KD) 2)
+        ≃+ ↥(CFT.ClassFormations.RelativeInflation.tateInflationHom N' KD 2).range :=
+    AddMonoidHom.ofInjective hinf_inj
+  exact ⟨hrangecard ▸ (eSrange.trans (zmodAddCyclicAddEquiv inferInstance).symm)⟩
+
 /-- **Residual degree-2 cyclicity and order** (`tn:class-module`, condition (ii)
 for the quotient layer).  For a class module `D` over a finite `Γ` and a normal
 `N ⊴ Γ`, the second Tate cohomology of every subgroup `H ⊆ Γ⧸N` with coefficients
@@ -120,6 +209,11 @@ the unique subgroup of order `[K:N] = #H` inside the cyclic `Ĥ²(K, D) ≅ ℤ/
 (deflation of the fundamental class); hence `Ĥ²(K/N, D^N)` is cyclic of order
 `#H`. -/
 -- blueprint.tex tn:class-module (condition (ii), quotient layer) / cf:axioms (deflation)
+-- Length (≈45 lines): the group-theoretic core is extracted
+-- (`nonempty_tateCohomology_two_relFixedRep_equiv`); what remains is the `H = K/N` set-up
+-- (discrete topology, `Nopen`/`Kopen`, `hLS`) shared with `isZero_tateCohomology_one_fixedRep`,
+-- which needs the proof-local `TopologicalSpace Γ := ⊥` and so does not extract cleanly, plus
+-- the layer transport. Not circular.
 theorem nonempty_tateCohomology_two_fixedRep_equiv (N : Subgroup Γ) [N.Normal]
     [Finite (Γ ⧸ N)] (D : Rep ℤ Γ) (hD : CFT.TateNakayama.IsClassModule D)
     (H : Subgroup (Γ ⧸ N)) :
@@ -142,8 +236,6 @@ theorem nonempty_tateCohomology_two_fixedRep_equiv (N : Subgroup Γ) [N.Normal]
   let : Fintype ↥K := Fintype.ofFinite _
   set N' : Subgroup ↥K := N.subgroupOf K with hN'
   have : N'.Normal := Subgroup.normal_subgroupOf
-  let : Fintype ↥N' := Fintype.ofFinite _
-  let : Fintype (↥K ⧸ N') := Fintype.ofFinite _
   let Nopen : OpenSubgroup Γ := ⟨N, isOpen_discrete _⟩
   let Kopen : OpenSubgroup Γ := ⟨K, isOpen_discrete _⟩
   have hNKopen : Nopen ≤ Kopen := hNK
@@ -153,87 +245,15 @@ theorem nonempty_tateCohomology_two_fixedRep_equiv (N : Subgroup Γ) [N.Normal]
   have hLS : layerSubgroup Nopen Kopen = H := by
     change K.map (QuotientGroup.mk' N) = H
     rw [hK, Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) H]
-  -- The restriction `KD := D|_K` is a class module for `↥K` (`isClassModule_restrict`).
+  -- The restriction `KD := D|_K` is a class module for `↥K` (`isClassModule_restrict`);
+  -- the group-theoretic core is `nonempty_tateCohomology_two_relFixedRep_equiv`.
   set KD : Rep ℤ ↥K := Rep.res K.subtype D with hKDdef
-  have hKD : CFT.TateNakayama.IsClassModule KD :=
-    CFT.TateNakayama.isClassModule_restrict D hD K
-  -- Degree-1 vanishing `Ĥ¹(N', KD) = 0` (class-module axiom (i) at `N'`).
-  have hN1 : Limits.IsZero (tateCohomology (Rep.res N'.subtype KD) 1) := (hKD N').1
-  -- Degree-2 inflation `inf : Ĥ²(↥K/N', KDᴺ') → Ĥ²(↥K, KD)` is injective, and its
-  -- image is the kernel of restriction (`foundations-inf-res-deg2-exact-1`).
-  have hinf_inj := CFT.Foundations.injective_tateInflation_two N' KD hN1
-  have hrange := CFT.Foundations.range_tateInflation_two_eq_ker_res N' KD hN1
-  -- `|Ĥ²(↥K, KD)| = #K` (class-module condition (ii) at `⊤`).
-  have hcardT : Nat.card ↥(tateCohomology KD 2) = Nat.card ↥K :=
-    CFT.TateNakayama.natCard_tateCohomology_two KD hKD
-  -- `Ĥ²(↥K, KD)` is (additively) cyclic: it is `≃+ ZMod #⊤` via the top-restriction
-  -- iso together with class-module axiom (ii) at `⊤`.
-  let : Fintype ↥(⊤ : Subgroup ↥K) := Fintype.ofFinite _
-  obtain ⟨etop⟩ := (hKD ⊤).2
-  have : IsAddCyclic ↥(tateCohomology KD 2) := by
-    have f : ZMod (Nat.card ↥(⊤ : Subgroup ↥K)) ≃+ ↥(tateCohomology KD 2) :=
-      etop.symm.trans (Foundations.tateCohomologyResTopIso KD 2).toLinearEquiv.toAddEquiv
-    exact isAddCyclic_of_surjective f f.surjective
-  -- A fundamental class `γ` of `Ĥ²(↥K, KD)` (a generator).
-  obtain ⟨γ, hγtop⟩ := isAddCyclic_iff_exists_zmultiples_eq_top.mp
-    (inferInstance : IsAddCyclic ↥(tateCohomology KD 2))
-  have hγF : CFT.TateNakayama.IsFundamentalClass KD γ := hγtop
-  -- Its restriction to `N'` is a fundamental class of `Ĥ²(N', KD)`
-  -- (`tateRes_isFundamentalClass`), hence restriction is surjective.
-  have hResF := CFT.TateNakayama.tateRes_isFundamentalClass KD hKD γ hγF N'
-  set f := (Foundations.tateRes KD N' 2).hom.toAddMonoidHom with hfdef
-  have hsurj : Function.Surjective ⇑f := by
-    rw [← AddMonoidHom.range_eq_top]
-    have hmem : (Foundations.tateRes KD N' 2).hom γ ∈ f.range := ⟨γ, rfl⟩
-    have hle : AddSubgroup.zmultiples ((Foundations.tateRes KD N' 2).hom γ) ≤ f.range :=
-      AddSubgroup.zmultiples_le.2 hmem
-    rw [hResF] at hle
-    exact top_le_iff.mp hle
-  -- Cardinality bookkeeping: `|ker res| = #K / #N' = #H`.
-  have hquotcard : Nat.card (↥(tateCohomology KD 2) ⧸ f.ker)
-      = Nat.card ↥(tateCohomology (Rep.res N'.subtype KD) 2) :=
-    Nat.card_congr (QuotientAddGroup.quotientKerEquivOfSurjective f hsurj).toEquiv
-  obtain ⟨eB⟩ := (hKD N').2
-  have hcardB : Nat.card ↥(tateCohomology (Rep.res N'.subtype KD) 2)
-      = Nat.card ↥N' := by
-    rw [Nat.card_congr eB.toEquiv, Nat.card_zmod]
-  have hlagr : Nat.card ↥(tateCohomology KD 2)
-      = Nat.card (↥(tateCohomology KD 2) ⧸ f.ker) * Nat.card ↥f.ker :=
-    AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup f.ker
-  -- `#K = #N' * #(layerSubgroup)`, via `#(layerSubgroup) = |↥K/N'|`
-  -- (`quotEquivQuotOfQuot`) and Lagrange.
-  have hHcard : Nat.card ↥K
-      = Nat.card ↥N' * Nat.card ↥(layerSubgroup Nopen Kopen) := by
-    have e1 : Nat.card ↥(layerSubgroup Nopen Kopen) = Nat.card (↥K ⧸ N') :=
-      (Nat.card_congr
-        (Foundations.quotEquivQuotOfQuot (N : Subgroup Γ) (K : Subgroup Γ)).toEquiv).symm
-    rw [e1]
-    exact (Subgroup.card_mul_index N').symm
-  have hkercard : Nat.card ↥f.ker = Nat.card ↥(layerSubgroup Nopen Kopen) := by
-    have h1 : Nat.card ↥N' * Nat.card ↥f.ker
-        = Nat.card ↥N' * Nat.card ↥(layerSubgroup Nopen Kopen) := by
-      calc Nat.card ↥N' * Nat.card ↥f.ker
-          = Nat.card (↥(tateCohomology KD 2) ⧸ f.ker) * Nat.card ↥f.ker := by
-            rw [← hcardB, ← hquotcard]
-        _ = Nat.card ↥(tateCohomology KD 2) := hlagr.symm
-        _ = Nat.card ↥K := hcardT
-        _ = Nat.card ↥N' * Nat.card ↥(layerSubgroup Nopen Kopen) := hHcard
-    exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h1
-  -- `range inf = ker res` has order `#(layerSubgroup) = #H`.
-  have hrangecard :
-      Nat.card ↥(CFT.ClassFormations.RelativeInflation.tateInflationHom N' KD 2).range
-        = Nat.card ↥(layerSubgroup Nopen Kopen) := by
-    rw [hrange]; exact hkercard
-  -- `inf` injective ⇒ source `≃+` its image; the image is a subgroup of the cyclic
-  -- `Ĥ²(↥K, KD)`, hence itself cyclic of order `#H`, so `≃+ ZMod #H`.
-  have eSrange :
-      ↥(tateCohomology (CFT.ClassFormations.RelativeInflation.fixedRep N' KD) 2)
-        ≃+ ↥(CFT.ClassFormations.RelativeInflation.tateInflationHom N' KD 2).range :=
-    AddMonoidHom.ofInjective hinf_inj
-  have eS :
-      ↥(tateCohomology (CFT.ClassFormations.RelativeInflation.fixedRep N' KD) 2)
-        ≃+ ZMod (Nat.card ↥(layerSubgroup Nopen Kopen)) :=
-    hrangecard ▸ (eSrange.trans (zmodAddCyclicAddEquiv inferInstance).symm)
+  obtain ⟨eS⟩ := nonempty_tateCohomology_two_relFixedRep_equiv KD
+    (CFT.TateNakayama.isClassModule_restrict D hD K) N'
+  -- `#(layerSubgroup) = |↥K/N'|` (`quotEquivQuotOfQuot`).
+  have e1 : Nat.card ↥(layerSubgroup Nopen Kopen) = Nat.card (↥K ⧸ N') :=
+    (Nat.card_congr
+      (Foundations.quotEquivQuotOfQuot (N : Subgroup Γ) (K : Subgroup Γ)).toEquiv).symm
   -- The bridge `layerCohH2 = groupCohomology (layerCoeff) 2 ≅ Ĥ²(layerCoeff)`.
   have eBridge :
       ↥(layerCohH2 D Kopen Nopen hNKopen)
@@ -244,7 +264,7 @@ theorem nonempty_tateCohomology_two_fixedRep_equiv (N : Subgroup Γ) [N.Normal]
   -- Transport everything back from the layer `K/N` to `H` via `hLS`.
   rw [← hLS]
   exact ⟨(tateFixedIsoLayerCohH2 D Nopen Kopen hNKopen).toLinearEquiv.toAddEquiv.trans
-    (eBridge.trans eS)⟩
+    (eBridge.trans (eS.trans (ZMod.ringEquivCongr e1.symm).toAddEquiv))⟩
 
 /-- **The residual class module** (`tn:class-module`, quotient-layer analogue of
 `tn:class-module-restriction`).  For a finite group `Γ`, a normal subgroup
@@ -266,6 +286,7 @@ arguments. -/
 theorem isClassModule_fixedRep (N : Subgroup Γ) [N.Normal] [Finite (Γ ⧸ N)]
     (D : Rep ℤ Γ) (hD : CFT.TateNakayama.IsClassModule D) :
     CFT.TateNakayama.IsClassModule (Rep.quotientToInvariants D N) := by
+  rw [CFT.TateNakayama.isClassModule_iff]
   intro H
   exact ⟨isZero_tateCohomology_one_fixedRep N D hD H,
     nonempty_tateCohomology_two_fixedRep_equiv N D hD H⟩

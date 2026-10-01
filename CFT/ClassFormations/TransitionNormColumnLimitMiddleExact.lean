@@ -114,8 +114,9 @@ theorem layerNormLimitMap_middleExact_of_fixedPointMid
         (fixedRepMap A A'' j U.toSubgroup).hom (normLimitForward A x U) = 0 := by
       intro U
       have hc := congrArg (fun z : layerNormLimit A'' => z.val (OrderDual.toDual U)) h0
-      simp only [layerNormLimitMap_coe, OrderDual.ofDual_toDual, ZeroMemClass.coe_zero,
-        Pi.zero_apply] at hc
+      dsimp only at hc
+      rw [layerNormLimitMap_coe] at hc
+      simp only [ZeroMemClass.coe_zero, Pi.zero_apply] at hc
       exact hc
     obtain ⟨y, hy⟩ := exists_layerNormLimit_i_preimage_of_fibre_nonempty A' A i hi x
       (fun U => normImageFibre_nonempty A' A A'' i j hmid x hlevel U)

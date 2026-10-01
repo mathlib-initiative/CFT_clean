@@ -74,7 +74,7 @@ variable {A : Rep k G} (F : FlexibleFamily A)
 
 /-- **The residual-invariants inclusion into `A^G`** at layer `U`:
 `(A(U))^{G/U} = A(U) ∩ A^G ↪ A^G`.  A residual-invariant element `y` is `U`-fixed
-(it lives in `A^U = fixedRep A U`) and `G/U`-invariant, hence `G`-invariant.
+(it lives in `A^U = Rep.quotientToInvariants A U`) and `G/U`-invariant, hence `G`-invariant.
 General-`U` generalisation of the `⊤`-component projection
 `residualInvariantsLimitTop`. -/
 -- blueprint.tex cf:universal-norms-lc (degree-0 column, `(A(U))^{G/U} ↪ A^G`)
@@ -117,7 +117,8 @@ theorem residualInvariantsToInvariants_mem_normImage (U : OpenNormalSubgroup G) 
   rintro z ⟨x, hx, rfl⟩
   obtain ⟨w, rfl⟩ := hx
   rw [Submodule.mem_comap, Submodule.subtype_apply, normImage, Submodule.mem_map]
-  refine ⟨layerNorm A U (w.1 : Rep.quotientToInvariants A U.toSubgroup), LinearMap.mem_range_self _ _, ?_⟩
+  refine ⟨layerNorm A U (w.1 : Rep.quotientToInvariants A U.toSubgroup),
+    LinearMap.mem_range_self _ _, ?_⟩
   rw [Submodule.subtype_apply, residualInvariantsToInvariants_coe,
     residualTateNormToInvariants_coe, residualRep_norm_coe]
 
@@ -169,7 +170,7 @@ theorem mem_fibreLiftSet {c : invariants A.ρ} {U : OpenNormalSubgroup G}
     y ∈ F.fibreLiftSet c U ↔
       F.residualInvariantsToInvariants U y - c
         ∈ (normImage A U).comap (invariants A.ρ).subtype := by
-  rw [fibreLiftSet, Set.mem_setOf_eq, residualToFullTateZero_mk,
+  rw [fibreLiftSet, Set.mem_ofPred_eq, residualToFullTateZero_mk,
     Submodule.Quotient.eq]
 
 -- **Obstruction (I): limit-level well-definedness of the residual lift** is
@@ -180,14 +181,15 @@ theorem mem_fibreLiftSet {c : invariants A.ρ} {U : OpenNormalSubgroup G}
 -- blueprint.tex cf:universal-norms-lc (degree-0 column, residual-lift well-definedness (I))
 
 /-- **The residual quotient `G/U`-module** `Q = A^U/A(U)`.  The flexible submodule
-`A(U) = F.sub U ⊆ A^U = fixedRep A U` is `G/U`-invariant (`F.sub_le_comap`), so the
+`A(U) = F.sub U ⊆ A^U = Rep.quotientToInvariants A U` is `G/U`-invariant (`F.sub_le_comap`), so the
 `G/U`-action on `A^U` descends to the quotient module `A^U/A(U)` via
 `Representation.quotient`.  Third term of the short exact sequence of
 `Γ = G/U`-modules `0 → A(U) → A^U → Q → 0`. -/
 -- blueprint.tex cf:universal-norms-lc (degree-0 column, `Q = A^U/A(U)`)
 noncomputable def residualQuotRep (U : OpenNormalSubgroup G) :
     Rep k (G ⧸ U.toSubgroup) :=
-  Rep.of (Representation.quotient (Rep.quotientToInvariants A U.toSubgroup).ρ (F.sub U) (F.sub_le_comap U))
+  Rep.of (Representation.quotient (Rep.quotientToInvariants A U.toSubgroup).ρ (F.sub U)
+    (F.sub_le_comap U))
 
 /-- The residual quotient action on a class `⟦x⟧` (`x ∈ A^U`) is `⟦ρ_{A^U} g x⟧`;
 the quotient projection `A^U ↠ Q` is `Γ`-equivariant. -/
@@ -198,7 +200,7 @@ theorem residualQuotRep_ρ_mk (U : OpenNormalSubgroup G) (g : G ⧸ U.toSubgroup
       = Submodule.Quotient.mk ((Rep.quotientToInvariants A U.toSubgroup).ρ g x) :=
   rfl
 
-/-- The `k`-linear inclusion `A^G = invariants A.ρ ↪ A^U = fixedRep A U`: a
+/-- The `k`-linear inclusion `A^G = invariants A.ρ ↪ A^U = Rep.quotientToInvariants A U`: a
 `G`-invariant vector is in particular `U`-invariant. -/
 noncomputable def invariantsToFixed (A : Rep k G) (U : OpenNormalSubgroup G) :
     invariants A.ρ →ₗ[k] Rep.quotientToInvariants A U.toSubgroup :=
@@ -208,6 +210,7 @@ noncomputable def invariantsToFixed (A : Rep k G) (U : OpenNormalSubgroup G) :
       intro s
       exact (mem_invariants A.ρ c.1).mp c.2 (s : G))
 
+omit [IsTopologicalGroup G] [CompactSpace G] in
 @[simp]
 theorem invariantsToFixed_coe (U : OpenNormalSubgroup G) (c : invariants A.ρ) :
     ((invariantsToFixed A U c : Rep.quotientToInvariants A U.toSubgroup) : A) = (c : A) :=
@@ -249,9 +252,11 @@ theorem residualQuotInvariantsMap_coe (U : OpenNormalSubgroup G) (c : invariants
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **The finite-group norm commutes with the quotient projection `A^U ↠ Q`.**
 Because `A^U ↠ Q` is `Γ`-equivariant, `N_Γ ⟨w⟧ = ⟨N_Γ w⟧`. -/
-theorem residualQuotRep_norm_mk (U : OpenNormalSubgroup G) (w : Rep.quotientToInvariants A U.toSubgroup) :
+theorem residualQuotRep_norm_mk (U : OpenNormalSubgroup G)
+    (w : Rep.quotientToInvariants A U.toSubgroup) :
     Representation.norm (F.residualQuotRep U).ρ (Submodule.Quotient.mk w)
-      = Submodule.Quotient.mk (Representation.norm (Rep.quotientToInvariants A U.toSubgroup).ρ w) := by
+      = Submodule.Quotient.mk
+          (Representation.norm (Rep.quotientToInvariants A U.toSubgroup).ρ w) := by
   rw [Representation.norm, LinearMap.coe_sum, Finset.sum_apply]
   conv_rhs => rw [← Submodule.mkQ_apply, Representation.norm, LinearMap.coe_sum,
     Finset.sum_apply, map_sum]
@@ -358,7 +363,8 @@ theorem residualToFullTateZero_range_eq_ker_beta (U : OpenNormalSubgroup G) :
     obtain ⟨q, hq⟩ := hz
     obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ q
     -- Take `.1` of `hq` in `Q` and rewrite `N_Γ ⟦w⟧ = ⟦N_Γ w⟧ = ⟦layerNorm w⟧`.
-    have hq1 : Submodule.Quotient.mk (Representation.norm (Rep.quotientToInvariants A U.toSubgroup).ρ w)
+    have hq1 : Submodule.Quotient.mk
+          (Representation.norm (Rep.quotientToInvariants A U.toSubgroup).ρ w)
         = (Submodule.Quotient.mk (invariantsToFixed A U c) : F.residualQuotRep U) := by
       have hval := congrArg (Subtype.val) hq
       rw [residualQuotInvariantsMap_coe] at hval
@@ -366,13 +372,15 @@ theorem residualToFullTateZero_range_eq_ker_beta (U : OpenNormalSubgroup G) :
       rfl
     -- Hence `v := invariantsToFixed A U c - layerNorm A U w` lies in `A(U) = F.sub U`.
     set v : Rep.quotientToInvariants A U.toSubgroup :=
-      invariantsToFixed A U c - Representation.norm (Rep.quotientToInvariants A U.toSubgroup).ρ w with hvdef
+      invariantsToFixed A U c - Representation.norm (Rep.quotientToInvariants A U.toSubgroup).ρ w
+      with hvdef
     have hvsub : v ∈ F.sub U := by
       rw [hvdef]
       have := (Submodule.Quotient.eq (F.sub U)).mp hq1.symm
       exact this
     -- `v` is `Γ`-invariant: `c` is `G`-invariant and the norm is `Γ`-invariant.
-    have hvinv : ∀ g : G ⧸ U.toSubgroup, (Rep.quotientToInvariants A U.toSubgroup).ρ g v = v := by
+    have hvinv : ∀ g : G ⧸ U.toSubgroup,
+        (Rep.quotientToInvariants A U.toSubgroup).ρ g v = v := by
       intro g
       obtain ⟨g', rfl⟩ := QuotientGroup.mk_surjective g
       rw [hvdef, map_sub]
@@ -380,7 +388,8 @@ theorem residualToFullTateZero_range_eq_ker_beta (U : OpenNormalSubgroup G) :
       · apply Subtype.ext
         rw [fixedRep_ρ_mk_coe, invariantsToFixed_coe]
         exact (mem_invariants A.ρ c.1).mp c.2 g'
-      · exact Representation.self_norm_apply (Rep.quotientToInvariants A U.toSubgroup).ρ (QuotientGroup.mk g') w
+      · exact Representation.self_norm_apply (Rep.quotientToInvariants A U.toSubgroup).ρ
+          (QuotientGroup.mk g') w
     -- Package `v` as a residual-invariant `y ∈ (A(U))^{Γ}`.
     refine ⟨Submodule.Quotient.mk ⟨⟨v, hvsub⟩, ?_⟩, ?_⟩
     · rw [mem_invariants]
@@ -399,7 +408,8 @@ theorem residualToFullTateZero_range_eq_ker_beta (U : OpenNormalSubgroup G) :
         rw [hvdef, AddSubgroupClass.coe_sub, invariantsToFixed_coe]
       rw [Submodule.subtype_apply, AddSubgroupClass.coe_sub,
         residualInvariantsToInvariants_coe, map_neg, NegMemClass.coe_neg]
-      change -(Representation.norm (Rep.quotientToInvariants A U.toSubgroup).ρ w : A) = (v : A) - (c : A)
+      change -(Representation.norm (Rep.quotientToInvariants A U.toSubgroup).ρ w : A)
+        = (v : A) - (c : A)
       rw [hvA]
       abel
 

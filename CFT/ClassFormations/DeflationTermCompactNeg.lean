@@ -69,10 +69,12 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G]
   {A : Rep k G} (V U : OpenNormalSubgroup G) [Finite (G ⧸ V.toSubgroup)]
 
+omit [CompactSpace G] in
 /-- **Coefficient-level continuity of the deflation coefficient morphism**
 (`cf:universal-norms-lc`, blueprint.tex 7268–7302, degrees `i ≤ -2`).
 
-`(deflCoeff (Rep.quotientToInvariants A V) (U/V)).hom : A^V → (A^V)^{U/V}` — on underlying vectors
+`(deflCoeff (Rep.quotientToInvariants A V) (U/V)).hom : A^V → (A^V)^{U/V}` — on underlying
+vectors
 the folded coefficient norm `N_{U/V} = ∑_{τ ∈ U/V} ρ(τ)` (`deflCoeff_hom_apply`)
 — is continuous for the raw level-compact coefficient topology
 `wholeCoeffTopology hlc V` on `A^V` and the transferred intermediate layer
@@ -90,16 +92,17 @@ finite sum of coset actions `∑_{τ ∈ U/V} sigmaMap A (out τ)`, closed by
 theorem wholeCoeffTopology_continuous_deflCoeff (hlc : IsLevelCompact A) :
     @Continuous _ _ (wholeCoeffTopology hlc V)
       ((interLevelCompact A V hlc).topology (quotOfQuotONS V U).toOpenSubgroup)
-      ⇑(deflCoeff (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U).toSubgroup).hom := by
+      ⇑(deflCoeff (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuotONS V U).toSubgroup).hom := by
   classical
   set A' : Rep k (G ⧸ V.toSubgroup) := Rep.quotientToInvariants A V.toSubgroup with hA'
   set W'op : OpenSubgroup (G ⧸ V.toSubgroup) := (quotOfQuotONS V U).toOpenSubgroup with hW'op
   set P : OpenSubgroup G := preimSub V W'op with hP
-  letI tCoV : TopologicalSpace A' := wholeCoeffTopology hlc V
-  letI tP : TopologicalSpace (invSub A P) := hlc.topology P
-  haveI : CompactSpace (invSub A P) := hlc.compactSpace P
-  haveI : T2Space A' := hlc.t2Space V.toOpenSubgroup
-  haveI : IsTopologicalAddGroup A' := hlc.topologicalAddGroup V.toOpenSubgroup
+  let tCoV : TopologicalSpace A' := wholeCoeffTopology hlc V
+  let tP : TopologicalSpace (invSub A P) := hlc.topology P
+  have : CompactSpace (invSub A P) := hlc.compactSpace P
+  have : T2Space A' := hlc.t2Space V.toOpenSubgroup
+  have : IsTopologicalAddGroup A' := hlc.topologicalAddGroup V.toOpenSubgroup
   -- `V ⊆ P`, so the identity action `sigmaMap A 1` is the inclusion `A^P ↪ A^V`.
   have hVP : ∀ v : G, v ∈ V.toOpenSubgroup → (1 : G)⁻¹ * v * (1 : G) ∈ P := by
     intro v hv
@@ -146,7 +149,7 @@ theorem wholeCoeffTopology_continuous_deflCoeff (hlc : IsLevelCompact A) :
         sigmaMap A ((τ.1 : G ⧸ V.toSubgroup).out) (hτ τ) c) : invSub A V.toOpenSubgroup).1
       = ((∑ τ : ↥(quotOfQuotONS V U).toSubgroup,
           A'.ρ (τ.1) c) : A'.V).1
-  rw [AddSubmonoidClass.coe_finset_sum, AddSubmonoidClass.coe_finset_sum]
+  rw [AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum]
   refine Finset.sum_congr rfl (fun τ _ => ?_)
   rw [sigmaMap_apply]
   conv_rhs => rw [show (τ.1 : G ⧸ V.toSubgroup)
@@ -177,30 +180,34 @@ theorem wholeTermTopology_continuous_deflationChainsTerm (hlc : IsLevelCompact A
     (n : ℕ) :
     @Continuous _ _ (wholeTermTopology hlc V (-(n + 1 : ℤ)))
       (interTermTopology A V U hlc (-(n + 1 : ℤ)))
-      ⇑(deflationChainsTerm (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U).toSubgroup n).hom := by
+      ⇑(deflationChainsTerm (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuotONS V U).toSubgroup n).hom := by
   classical
   set A' : Rep k (G ⧸ V.toSubgroup) := Rep.quotientToInvariants A V.toSubgroup with hA'
   -- Coefficient factor topologies (source raw, target transferred).
-  letI τMV : TopologicalSpace A' := wholeCoeffTopology hlc V
-  letI τMU : TopologicalSpace
-      (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U).toSubgroup) :=
+  let τMV : TopologicalSpace A' := wholeCoeffTopology hlc V
+  let τMU : TopologicalSpace
+      (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuotONS V U).toSubgroup) :=
     (interLevelCompact A V hlc).topology (quotOfQuotONS V U).toOpenSubgroup
-  haveI : IsTopologicalAddGroup A' :=
+  have : IsTopologicalAddGroup A' :=
     wholeCoeffTopology_isTopologicalAddGroup hlc V
-  haveI : IsTopologicalAddGroup
-      (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U).toSubgroup) :=
+  have : IsTopologicalAddGroup
+      (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuotONS V U).toSubgroup) :=
     (interLevelCompact A V hlc).topologicalAddGroup (quotOfQuotONS V U).toOpenSubgroup
-  letI tDomX : TopologicalSpace ((tateComplex A').X (-(n + 1 : ℤ))) :=
+  let tDomX : TopologicalSpace ((tateComplex A').X (-(n + 1 : ℤ))) :=
     wholeTermTopology hlc V (-(n + 1 : ℤ))
-  letI tCodX : TopologicalSpace
+  let tCodX : TopologicalSpace
       ((tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
         (quotOfQuotONS V U).toSubgroup)).X (-(n + 1 : ℤ))) :=
     interTermTopology A V U hlc (-(n + 1 : ℤ))
-  letI tDom : TopologicalSpace ((Fin n → (G ⧸ V.toSubgroup)) →₀ A') :=
+  let tDom : TopologicalSpace ((Fin n → (G ⧸ V.toSubgroup)) →₀ A') :=
     wholeTermTopology hlc V (-(n + 1 : ℤ))
-  letI tCod : TopologicalSpace
+  let tCod : TopologicalSpace
       ((Fin n → ((G ⧸ V.toSubgroup) ⧸ (quotOfQuotONS V U).toSubgroup)) →₀
-        (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U).toSubgroup)) :=
+        (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuotONS V U).toSubgroup)) :=
     interTermTopology A V U hlc (-(n + 1 : ℤ))
   -- The two `Finsupp` term topologies are (definitionally) the induced product
   -- topologies through `Finsupp.addEquivFunOnFinite`.
@@ -208,9 +215,11 @@ theorem wholeTermTopology_continuous_deflationChainsTerm (hlc : IsLevelCompact A
       ((Fin n → (G ⧸ V.toSubgroup)) → A') :=
     Finsupp.addEquivFunOnFinite with hEDdef
   set eC : ((Fin n → ((G ⧸ V.toSubgroup) ⧸ (quotOfQuotONS V U).toSubgroup)) →₀
-        (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U).toSubgroup)) ≃+
+        (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuotONS V U).toSubgroup)) ≃+
       ((Fin n → ((G ⧸ V.toSubgroup) ⧸ (quotOfQuotONS V U).toSubgroup)) →
-        (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U).toSubgroup)) :=
+        (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuotONS V U).toSubgroup)) :=
     Finsupp.addEquivFunOnFinite with hECdef
   have hDomEq : wholeTermTopology hlc V (-(n + 1 : ℤ))
       = TopologicalSpace.induced eD Pi.topologicalSpace := rfl
@@ -228,7 +237,6 @@ theorem wholeTermTopology_continuous_deflationChainsTerm (hlc : IsLevelCompact A
   -- Continuity into the induced codomain reduces to each coordinate `t`.
   rw [hCodEq]
   refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  simp only [Function.comp_apply]
   -- Reduce coordinate `t` of the image to a finite sum of singleton contributions.
   have hcoord : (fun x : (Fin n → (G ⧸ V.toSubgroup)) →₀ A' =>
         (eC ((deflationChainsTerm (Rep.quotientToInvariants A V.toSubgroup)
@@ -248,24 +256,27 @@ theorem wholeTermTopology_continuous_deflationChainsTerm (hlc : IsLevelCompact A
           (quotOfQuotONS V U).toSubgroup n).hom (Finsupp.single g (x g)))
         Finset.univ) t).trans (Finset.sum_apply t Finset.univ _)
   refine Continuous.congr ?_ (fun x => (congrFun hcoord x).symm)
-  refine continuous_finset_sum Finset.univ (fun g _ => ?_)
+  refine continuous_finsetSum Finset.univ (fun g _ => ?_)
   -- `deflationChainsTerm_single`: `single g a ↦ single (mk' ∘ g) (deflCoeff.hom a)`.
   have key : ∀ a : A',
-      (deflationChainsTerm (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U).toSubgroup n).hom
+      (deflationChainsTerm (Rep.quotientToInvariants A V.toSubgroup)
+          (quotOfQuotONS V U).toSubgroup n).hom
           (Finsupp.single g a)
         = Finsupp.single (QuotientGroup.mk' (quotOfQuotONS V U).toSubgroup ∘ g)
-            ((deflCoeff (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U).toSubgroup).hom a) :=
+            ((deflCoeff (Rep.quotientToInvariants A V.toSubgroup)
+              (quotOfQuotONS V U).toSubgroup).hom a) :=
     fun a => deflationChainsTerm_single (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuotONS V U).toSubgroup n g a
   simp only [key]
-  show @Continuous _ _ (wholeTermTopology hlc V (-(n + 1 : ℤ))) _
+  change @Continuous _ _ (wholeTermTopology hlc V (-(n + 1 : ℤ))) _
     (fun x : (Fin n → (G ⧸ V.toSubgroup)) →₀ A' =>
       (Finsupp.single (QuotientGroup.mk' (quotOfQuotONS V U).toSubgroup ∘ g)
-        ((deflCoeff (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotONS V U).toSubgroup).hom (x g))) t)
+        ((deflCoeff (Rep.quotientToInvariants A V.toSubgroup)
+          (quotOfQuotONS V U).toSubgroup).hom (x g))) t)
   simp only [Finsupp.single_apply]
   by_cases h : (QuotientGroup.mk' (quotOfQuotONS V U).toSubgroup ∘ g) = t
-  · simp only [if_pos h]
+  · simp only [ite_eq_left h]
     exact (wholeCoeffTopology_continuous_deflCoeff V U hlc).comp (hDomEval g)
-  · simp only [if_neg h]; exact continuous_const
+  · simp only [ite_eq_right h]; exact continuous_const
 
 end CFT.ClassFormations

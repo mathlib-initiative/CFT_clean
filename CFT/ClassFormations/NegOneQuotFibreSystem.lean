@@ -134,12 +134,13 @@ step inside `negOneFibreFunctor`. -/
 theorem continuous_negOneQuotKerTransition {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     @Continuous _ _ (negOneQuotKerTopology hlc F V) (negOneQuotKerTopology hlc F U)
       ⇑(F.negOneQuotKerTransition h) := by
-  letI tKV : TopologicalSpace ↥(ProfiniteCohomology.normKer (F.residualRep V)) :=
+  let tKV : TopologicalSpace ↥(ProfiniteCohomology.normKer (F.residualRep V)) :=
     negOneQuotKerTopology hlc F V
-  letI tCV : TopologicalSpace ↥(F.residualRep V) := flexCoeffTopology hlc F V
-  letI tCU : TopologicalSpace ↥(F.residualRep U) := flexCoeffTopology hlc F U
+  let tCV : TopologicalSpace ↥(F.residualRep V) := flexCoeffTopology hlc F V
+  let tCU : TopologicalSpace ↥(F.residualRep U) := flexCoeffTopology hlc F U
   refine continuous_induced_rng.mpr ?_
-  have hcomp : (Subtype.val : ↥(ProfiniteCohomology.normKer (F.residualRep U)) → ↥(F.residualRep U))
+  have hcomp : (Subtype.val :
+          ↥(ProfiniteCohomology.normKer (F.residualRep U)) → ↥(F.residualRep U))
         ∘ ⇑(F.negOneQuotKerTransition h)
       = ⇑(F.residualNormTransitionMap h)
         ∘ (Subtype.val :
@@ -212,10 +213,10 @@ theorem negOneQuotFibreSet_isClosed (z : ↥(F.flexTateNegOneLimitSub))
     (hcl : ∀ V : OpenNormalSubgroup G,
       @IsClosed _ (hlc.topology V.toOpenSubgroup) (SetLike.coe (F.sub V))) :
     @IsClosed _ (negOneQuotKerTopology hlc F U) (F.negOneQuotFibreSet z U) := by
-  letI tU : TopologicalSpace ↥(F.residualRep U) := flexCoeffTopology hlc F U
-  letI tK : TopologicalSpace ↥(ProfiniteCohomology.normKer (F.residualRep U)) :=
+  let tU : TopologicalSpace ↥(F.residualRep U) := flexCoeffTopology hlc F U
+  let tK : TopologicalSpace ↥(ProfiniteCohomology.normKer (F.residualRep U)) :=
     negOneQuotKerTopology hlc F U
-  haveI : @IsTopologicalAddGroup _ tU _ := flexCoeffTopology_isTopologicalAddGroup hlc F U
+  have : @IsTopologicalAddGroup _ tU _ := flexCoeffTopology_isTopologicalAddGroup hlc F U
   obtain ⟨y₀, hy₀⟩ := Submodule.Quotient.mk_surjective _ (F.negOneQuotTargetComp z U)
   have hcont : @Continuous _ _ tK tU
       (fun y : ProfiniteCohomology.normKer (F.residualRep U) =>
@@ -226,7 +227,7 @@ theorem negOneQuotFibreSet_isClosed (z : ↥(F.flexTateNegOneLimitSub))
           (y : F.residualRep U) - (y₀ : F.residualRep U)) ⁻¹'
         (SetLike.coe (Coinvariants.ker (F.residualRep U).ρ)) := by
     ext y
-    simp only [negOneQuotFibreSet, Set.mem_setOf_eq, Set.mem_preimage, SetLike.mem_coe]
+    simp only [negOneQuotFibreSet, Set.mem_ofPred_eq, Set.mem_preimage, SetLike.mem_coe]
     rw [← hy₀, Submodule.Quotient.eq, Submodule.mem_comap, Submodule.subtype_apply,
       AddSubgroupClass.coe_sub]
   rw [hset]
@@ -244,7 +245,7 @@ theorem negOneQuotFibreMap_mem {z : ↥(F.flexTateNegOneLimitSub)}
     {y : ProfiniteCohomology.normKer (F.residualRep V)}
     (hy : y ∈ F.negOneQuotFibreSet z V) :
     F.negOneQuotKerTransition h y ∈ F.negOneQuotFibreSet z U := by
-  simp only [negOneQuotFibreSet, Set.mem_setOf_eq] at hy ⊢
+  simp only [negOneQuotFibreSet, Set.mem_ofPred_eq] at hy ⊢
   rw [← F.negOneSubTransition_mk h, hy, F.negOneQuotTargetComp_coherent z h]
 
 /-! ## The fibre functor -/
@@ -317,9 +318,9 @@ theorem negOneQuotFibreFunctor_obj_compactSpace (z : ↥(F.flexTateNegOneLimitSu
     (hcl : ∀ V : OpenNormalSubgroup G,
       @IsClosed _ (hlc.topology V.toOpenSubgroup) (SetLike.coe (F.sub V))) :
     CompactSpace ((F.negOneQuotFibreFunctor hlc z).obj U) := by
-  letI tK : TopologicalSpace ↥(ProfiniteCohomology.normKer (F.residualRep U)) :=
+  let tK : TopologicalSpace ↥(ProfiniteCohomology.normKer (F.residualRep U)) :=
     negOneQuotKerTopology hlc F U
-  haveI : @CompactSpace _ tK := negOneQuotKer_compactSpace hlc F U hcl
+  have : @CompactSpace _ tK := negOneQuotKer_compactSpace hlc F U hcl
   have hcompact : @IsCompact _ tK (F.negOneQuotFibreSet z U) :=
     (F.negOneQuotFibreSet_isClosed hlc z U hcl).isCompact
   exact isCompact_iff_compactSpace.mp hcompact
@@ -330,9 +331,9 @@ kernel (`negOneQuotKer_t2Space`). -/
 theorem negOneQuotFibreFunctor_obj_t2Space (z : ↥(F.flexTateNegOneLimitSub))
     (U : OpenNormalSubgroup G) :
     T2Space ((F.negOneQuotFibreFunctor hlc z).obj U) := by
-  letI tK : TopologicalSpace ↥(ProfiniteCohomology.normKer (F.residualRep U)) :=
+  let tK : TopologicalSpace ↥(ProfiniteCohomology.normKer (F.residualRep U)) :=
     negOneQuotKerTopology hlc F U
-  haveI : @T2Space _ tK := negOneQuotKer_t2Space hlc F U
+  have : @T2Space _ tK := negOneQuotKer_t2Space hlc F U
   exact inferInstanceAs (T2Space ↥(F.negOneQuotFibreSet z U))
 
 end FlexibleFamily

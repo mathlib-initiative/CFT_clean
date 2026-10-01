@@ -104,7 +104,7 @@ theorem flexTateZeroDiag_surjective (hlc : IsLevelCompact A)
   funext U
   rw [flexTateZeroDiag_val_apply]
   have hmem := (s (OrderDual.ofDual U)).2
-  simp only [flexTateZeroFibreSet, Set.mem_setOf_eq] at hmem
+  simp only [flexTateZeroFibreSet, Set.mem_ofPred_eq] at hmem
   -- `x.val U = (s (ofDual U)).1` (defeq); `flexTateZeroTargetComp z (ofDual U) = z.val U`
   change Submodule.Quotient.mk ((s (OrderDual.ofDual U)).1) = z.val U
   rw [hmem]

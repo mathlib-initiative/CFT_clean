@@ -92,11 +92,11 @@ theorem interTermTopology_continuous_coeffNormNormKer (hlc : IsLevelCompact A) :
   set W'op : OpenSubgroup (G ⧸ V.toSubgroup) := (quotOfQuotONS V U).toOpenSubgroup with hW'op
   set P : OpenSubgroup G := preimSub V W'op with hP
   -- The relevant per-layer level-compact topologies.
-  letI tCoV : TopologicalSpace A' := flexFactorTopology hlc V
-  letI tP : TopologicalSpace (invSub A P) := hlc.topology P
-  haveI : CompactSpace (invSub A P) := hlc.compactSpace P
-  haveI : T2Space A' := hlc.t2Space V.toOpenSubgroup
-  haveI : IsTopologicalAddGroup A' := hlc.topologicalAddGroup V.toOpenSubgroup
+  let tCoV : TopologicalSpace A' := flexFactorTopology hlc V
+  let tP : TopologicalSpace (invSub A P) := hlc.topology P
+  have : CompactSpace (invSub A P) := hlc.compactSpace P
+  have : T2Space A' := hlc.t2Space V.toOpenSubgroup
+  have : IsTopologicalAddGroup A' := hlc.topologicalAddGroup V.toOpenSubgroup
   -- `V ⊆ P`, so the identity action `sigmaMap A 1` is the inclusion `A^P ↪ A^V`.
   have hVP : ∀ v : G, v ∈ V.toOpenSubgroup → (1 : G)⁻¹ * v * (1 : G) ∈ P := by
     intro v hv
@@ -141,21 +141,21 @@ theorem interTermTopology_continuous_coeffNormNormKer (hlc : IsLevelCompact A) :
   · exact continuous_induced_dom
   · intro c
     apply Subtype.ext
-    -- Simplify the `incl ∘ layerEquiv ∘ coeffNormNormKer` side to `(normEndo A' (U/V) c.1).1`.
+    -- Simplify the `incl ∘ layerEquiv ∘ coeffNormNormKer` side to
+    -- `(normEndo A' (U/V) c.1).1`.
     simp only [Function.comp_apply, hincl, sigmaMap_apply, map_one,
       Module.End.one_apply]
     rw [layerEquiv_apply_coe]
-    have hcoe : (((((coeffNormNormKer (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup) c :
-            CFT.ProfiniteCohomology.normKer (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)))
-          : Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)) : (Rep.quotientToInvariants A V.toSubgroup).V) : A))
-        = ((normEndo (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup) (c.1) : (Rep.quotientToInvariants A V.toSubgroup).V) : A) := rfl
+    have hcoe := congrArg Subtype.val
+      (coeffNormNormKer_coe A' (quotOfQuot V.toSubgroup U.toSubgroup) c)
     refine Eq.trans ?_ hcoe.symm
     rw [normEndo_apply]
     change ((∑ τ : ↥(quotOfQuot V.toSubgroup U.toSubgroup),
-          sigmaMap A ((τ.1 : G ⧸ V.toSubgroup).out) (hτ τ) (c.1)) : invSub A V.toOpenSubgroup).1
+          sigmaMap A ((τ.1 : G ⧸ V.toSubgroup).out) (hτ τ) (c.1)) :
+            invSub A V.toOpenSubgroup).1
         = ((∑ τ : ↥(quotOfQuot V.toSubgroup U.toSubgroup),
             A'.ρ (τ.1) (c.1)) : A'.V).1
-    rw [AddSubmonoidClass.coe_finset_sum, AddSubmonoidClass.coe_finset_sum]
+    rw [AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum]
     refine Finset.sum_congr rfl (fun τ _ => ?_)
     rw [sigmaMap_apply]
     -- `(A'.ρ τ.1 c.1).1 = A.ρ (out τ.1) c.1.1` via `mk (out τ.1) = τ.1`.

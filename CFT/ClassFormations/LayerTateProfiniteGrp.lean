@@ -56,18 +56,22 @@ the compact Hausdorff totally disconnected topological additive group topology
 The degree hypothesis `hn : n ≤ 0` is recorded for the interface (the layer is
 Tate cohomology in degree `n ≤ 0`); the profinite topology itself is
 degree-uniform in `n`. -/
--- blueprint.tex cf:universal-norms-lc (profinite structure on the Tate layers Ĥⁿ(G/U, Cᵁ), n ≤ 0)
+-- blueprint.tex cf:universal-norms-lc (profinite structure on the Tate layers Ĥⁿ(G/U, Cᵁ),
+-- n ≤ 0)
 noncomputable def layerTateProfiniteGrpLC (C : Rep k G) (hlc : IsLevelCompact C)
     (U : OpenNormalSubgroup G) (n : ℤ) (_hn : n ≤ 0) : ProfiniteGrp.{u} :=
-  letI : TopologicalSpace ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
+  letI : TopologicalSpace
+      ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
     wholeLayerTopology hlc U n
   haveI : CompactSpace ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
     wholeLayerTopology_compactSpace hlc U n
   haveI : T2Space ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
     wholeLayerTopology_t2Space hlc U n
-  haveI : TotallyDisconnectedSpace ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
+  haveI : TotallyDisconnectedSpace
+      ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
     totallyDisconnectedSpace_layerTate hlc U n
-  haveI : IsTopologicalAddGroup ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
+  haveI : IsTopologicalAddGroup
+      ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
     wholeLayerTopology_isTopologicalAddGroup hlc U n
   asProfiniteGrp ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup))
 

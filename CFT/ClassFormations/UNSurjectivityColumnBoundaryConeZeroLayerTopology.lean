@@ -88,6 +88,19 @@ namespace FlexibleFamily
 variable {A : Rep k G} (hlc : IsLevelCompact A) (F : FlexibleFamily A)
   (U : OpenNormalSubgroup G)
 
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own proof; kept so that the module's declarations are unchanged. -/
+private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
+    {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
+    (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
+    (hz : γ.τ₂.hom z.val ∈ LinearMap.ker S'.g.hom) :
+    S'.moduleCatHomologyIso.hom.hom
+        ((ShortComplex.homologyMap γ).hom
+          (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
+      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle membership** for the degree-`0` flexibility-layer lift.  The image
 under `cochainsIso₀` of a flexibility degree-`0` cocycle `z ∈ Z⁰ = ker (d 0 1)`

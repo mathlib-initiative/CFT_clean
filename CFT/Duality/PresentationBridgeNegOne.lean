@@ -57,6 +57,22 @@ variable (A C : Rep ℤ G) [Module.Finite ℤ A]
 
 open ShortComplex
 
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own proof; kept so that the module's declarations are unchanged. Call sites whose
+goal spells the class through `moduleCatLeftHomologyData.π` use the companion
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_π` directly. -/
+private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
+    {S S' : ShortComplex (ModuleCat ℤ)} [S.HasHomology] [S'.HasHomology]
+    (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
+    (hz : γ.τ₂.hom z.val ∈ LinearMap.ker S'.g.hom) :
+    S'.moduleCatHomologyIso.hom.hom
+        ((ShortComplex.homologyMap γ).hom
+          (S.moduleCatHomologyIso.inv.hom (S.moduleCatLeftHomologyData.π.hom z)))
+      = S'.moduleCatLeftHomologyData.π.hom
+          (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
+
 -- blueprint.tex profinite-cohom:homology-rk (single-complex presentation bridge, general M)
 -- BUMP: A.1 — `sc (-1)` vs `sc' (-2) (-1) 0` middle-term seam and the `ModuleCat.comp_apply`
 -- rewrites through it are `default`-only defeqs.

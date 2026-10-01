@@ -780,6 +780,19 @@ lemma restrictedInfTransTateTerm_negSucc_single (n : ℕ)
   rw [groupHomology.chainsMap_f_single]
   rfl
 
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own proof; kept so that the module's declarations are unchanged. -/
+private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
+    {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
+    (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
+    (hz : γ.τ₂.hom z.val ∈ LinearMap.ker S'.g.hom) :
+    S'.moduleCatHomologyIso.hom.hom
+        ((ShortComplex.homologyMap γ).hom
+          (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
+      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
+
 omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Deliverable 3 (task -2): the induced-homology identity pinning
 `restrictedInfTransTateTerm` to `restrictedInfTransTateIso`.**  On the concrete

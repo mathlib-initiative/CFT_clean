@@ -640,6 +640,19 @@ theorem wholeLayerZero_cochainsIso₀_mem (z : ↥(wholeLayerCycles A V 0)) :
     groupCohomology.comp_d₀₁_eq (Rep.quotientToInvariants A V.toSubgroup),
     ModuleCat.hom_comp, LinearMap.comp_apply, hz, map_zero]
 
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own proof; kept so that the module's declarations are unchanged. -/
+private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
+    {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
+    (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
+    (hz : γ.τ₂.hom z.val ∈ LinearMap.ker S'.g.hom) :
+    S'.moduleCatHomologyIso.hom.hom
+        ((ShortComplex.homologyMap γ).hom
+          (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
+      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
+
 /-- **The source-side cocycle lift `ψ`** of `cf:universal-norms-lc` (deg `0`): sends
 a whole-layer degree-`0` cocycle `z` to the invariant `(A^V)^{G/V}` obtained as the
 `cochainsIso₀`-image of `z`, viewed inside the invariants via

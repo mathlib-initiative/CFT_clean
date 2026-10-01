@@ -1685,6 +1685,20 @@ theorem flexLayer_continuous_transition (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -
     (flexTransitionLift_cycles F h i hi)
     (flexTransitionLift_desc F h i hi hi2)
 
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_π`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own proof; kept so that the module's declarations are unchanged. -/
+private lemma flexModuleCatHomologyIso_hom_homologyMap_mkQ'
+    {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
+    (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
+    (hz : γ.τ₂.hom z.val ∈ LinearMap.ker S'.g.hom) :
+    S'.moduleCatHomologyIso.hom.hom
+        ((ShortComplex.homologyMap γ).hom
+          (S.moduleCatHomologyIso.inv.hom (S.moduleCatLeftHomologyData.π.hom z)))
+      = S'.moduleCatLeftHomologyData.π.hom
+          (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_π γ z hz
+
 -- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
 -- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
 set_option backward.isDefEq.respectTransparency.types false in

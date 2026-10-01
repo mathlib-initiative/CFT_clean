@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l17-1
 title: "Port 2 ProfiniteCohomology module(s), import level 17, slab 9: HomologyCoindTateShDimShift, HomologyMackeyGeneralEquality"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-7, port-profinitecohomology-l05-1, port-profinitecohomology-l08-1, port-profinitecohomology-l14-1, port-profinitecohomology-l16-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,28 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 17).
+  2026-10-02 (port-profinitecohomology-l17-1): both modules ported, green, GATE PASS.
+  - HomologyCoindTateShDimShift: `CFT.Foundations.tateδ` -> `TateCohomology.δ` (map row);
+    file-level `attribute [local instance] Fintype.ofFinite` -> private named `local instance`
+    (TateShapiroNegDeltaRHS precedent). The two hidden `ours` seams (needs `homologyCoindIsoM`,
+    `homologyCoindIso`, and a default-transparency whnf timeout in the induction) are removed by the
+    new rfl API lemma `homologyCoindIsoM_res : homologyCoindIsoM K (Rep.res K.subtype A) n =
+    homologyCoindIso A K n` beside the definition in HomologyCoindDeltaLHS.lean, used by `rw`;
+    `Nat.exists_eq_succ_of_ne_zero` -> `Nat.exists_eq_add_one_of_ne_zero` so `m + 1` matches.
+  - HomologyMackeyGeneralEquality: `fixedRep` -> `Rep.quotientToInvariants` (map row); dropped the
+    file-level `linter.unusedFintypeInType` (not needed) and `maxHeartbeats 800000` (not needed:
+    builds in 2 s); `have h : T := rfl; rw [h]` ladders replaced by `rw [homologyMackeyInvariantsSide]`
+    (equation lemma) and `deflationHomology_eq` (its api-lemma verdict) + `groupHomology.functor_map`;
+    closing `rfl` replaced by an explicit `Category.assoc`/`congrArg` chain. Remaining seam needs only
+    Mathlib (`groupHomology.functor`, `Rep.quotientToCoinvariantsFunctor`): convention, nothing to do.
+  - No seams declared, no definitions tagged, no map entries added, no erw, no proof > 40 lines.
+  Lessons:
+  - Next time a `rw [lemma]` "did not find the pattern" though the printed goal shows it, look for a
+    hidden `Functor.obj (groupHomology.functor ..) X` vs `groupHomology X n` in the implicit objects of
+    `≫` (left by rewriting with a `functor.map`-form API lemma such as `deflationHomology_eq`); use an
+    explicit `(Category.assoc _ _ _).trans (congrArg (f ≫ ·) h)` chain instead of `rw`.
+  - Next time two CFT defs are the same composite at different generality (`homologyCoindIsoM` vs
+    `homologyCoindIso`), add the `:= rfl` bridge lemma beside the general one: it removed both hidden
+    `ours` seams and a default-transparency whnf timeout in one go.
+  - Next time, re-test every source `maxHeartbeats` / `linter.*` option by deleting it first: both here
+    were dead on rc3.

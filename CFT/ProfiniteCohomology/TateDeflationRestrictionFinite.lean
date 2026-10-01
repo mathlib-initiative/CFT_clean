@@ -124,7 +124,6 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
   (A : Rep k G) (U : Subgroup G) [U.Normal] [Finite U]
   (K : Subgroup G) [Finite K]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Degree-`0` clause of `deflation_comp_tateRes_layer` (`deflationTateZero`,
 identity on `A^G`). Proof deferred to `profinite-cohom-18-2-4-1-1-1-1`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) — deflation/inf_res square, i = 0
@@ -154,12 +153,16 @@ theorem deflation_comp_tateRes_layer_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) 
     reassoc_of% (tateZeroπ_comp_tateRes A K),
     tateZeroπ_comp_deflationTateZero (Rep.res K.subtype A) (U.subgroupOf K)]
   -- Both sides are now `ofHom (…) ≫ tateZeroπ (Rep.quotientToInvariants (Rep.res K.subtype A) …)`.
-  -- Merge the coefficient legs: on underlying vectors every leg is the
-  -- identity/inclusion, so the merged invariants maps coincide definitionally.
+  -- Merge the coefficient legs into one invariants map on each side.
   simp only [← Category.assoc, ← ModuleCat.ofHom_comp]
   -- The two merged invariants maps `A^G → (A^{K∩U})^{K/(K∩U)}` coincide
-  -- definitionally (every leg is the identity/inclusion on underlying vectors).
-  congr 1
+  -- on underlying vectors: every leg is the identity/inclusion, and the relabel leg is
+  -- rewritten through its elementwise API `tateLayerRelabelIso_hom_hom_apply`.
+  refine congrArg (fun f => ModuleCat.ofHom f ≫ _) (LinearMap.ext fun x => ?_)
+  apply Subtype.ext
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, coeffInvariantsMap_coe,
+    compatibleInvariantsMap_coe, tateLayerRelabelIso_hom_hom_apply]
+  rfl
 
 omit [Finite ↥U] in
 /-- **Repartition of the refined `K`-coset blocks.**  Summing `refinedBlock` over the
@@ -193,7 +196,6 @@ theorem sum_refinedBlock_eq (x : A.V) :
   rw [refinedBlock]
 
 omit [Finite ↥K] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Underlying value of the left composite of the degree-`(-1)` square**: coefficient norm
 `N_U`, restriction/relabel to the layer and the coefficient inclusion send `x` to
 `∑_c A.ρ(g_c)(N_U x)` in `A.V`. -/
@@ -205,8 +207,6 @@ theorem coeffMapNormKer_relabel_res_coeffNormNormKer_coe (x : normKer A) :
         : (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)).V) : A.V)
       = ∑ c : rightCosets (corLayerSubgroup K U),
           A.ρ (corLayerLiftToG K U c) (normEndo A U (x : A.V)) := by
-  have hrel : ∀ w : (Rep.quotientToInvariants A U).V,
-      (tateLayerRelabelIso A K).hom.hom w = w := fun _ => rfl
   have hincl : ∀ w : (Rep.quotientToInvariants A U).V,
       ((fixedInclRes (A := A) (H := K) (U := U)).hom w : A.V) = (w : A.V) :=
     fun _ => rfl
@@ -219,7 +219,8 @@ theorem coeffMapNormKer_relabel_res_coeffNormNormKer_coe (x : normKer A) :
       (coeffNormNormKer A U x)]
     congr 1
     exact congrArg _ (Subsingleton.elim _ _)
-  rw [coeffMapNormKer_coe, compatibleNormKerMap_coe, hrel, hincl, hres,
+  rw [coeffMapNormKer_coe, compatibleNormKerMap_coe, tateLayerRelabelIso_hom_hom_apply,
+    hincl, hres,
     AddSubmonoidClass.coe_finsetSum]
   apply Finset.sum_congr rfl
   intro c _

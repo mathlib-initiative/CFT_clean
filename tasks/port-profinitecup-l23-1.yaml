@@ -66,7 +66,7 @@ notes: |
     dashboard/definitions/ for all four. Hidden `ours` in the two modules: 0.
   - Declared seams (all upstream, annotated): DeflationTateNegBridge::homologyπ_truncHomHomologyToHomology,
     TateNegOnePresentation::moduleCatHomologyIso_inv_mk, ::modifiedHomologyZeroIsoTateNegOne_hom_mk
-    (all `.types=false`). Two source markers (isCompleteResolutionCocycle_xOfZ,
+    (all `.types=false`). The three source markers (isCompleteResolutionCocycle_xOfZ,
     homNormTruncClass_groupHomology, modifiedHomologyZeroIsoTateNegOne_inv_tateNegOneClass) dropped
     as not load-bearing after the extractions.
   - Long proofs: extracted `homologyπ_truncHomHomologyToHomology` (from homNormTruncClass_groupHomology,

@@ -276,9 +276,8 @@ lemma negDegSeamPullback_isCocycle
     apply Subtype.ext
     funext c
     rw [dualStandardComplexValueEquiv_comp_apply, LinearEquiv.apply_symm_apply,
-      negDegSeamPullback_spec, dualStandardComplexValueEquiv_d_apply]
-    rfl
-  rw [IsCompleteResolutionCocycle, ← cancel_mono S.f, zero_comp, Category.assoc, hkey,
+      negDegSeamPullback_spec, dualStandardComplexValueEquiv_d_apply, negDegSeamDiff]
+  rw [isCompleteResolutionCocycle_iff, ← cancel_mono S.f, zero_comp, Category.assoc, hkey,
     ← Category.assoc, HomologicalComplex.d_comp_d, zero_comp]
 end NegDegSeam
 
@@ -303,13 +302,11 @@ theorem dualDiffShiftLift_isCocycle (A : Rep k G) (n : ℕ) [NeZero n]
     (hx : IsCompleteResolutionCocycle A (n + 1) x) :
     IsCompleteResolutionCocycle (shiftDown A) n (dualDiffShiftLift A n x hx) := by
   have : Mono (Limits.kernel.ι (normHom A)) := inferInstance
-  -- Work with the definitional identity `shiftDown A = kernel (normHom A)` so that
-  -- the mono `kernel.ι (normHom A)` composes without a semireducible-defeq gap.
-  change (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
-      (dualStandardComplexValueEquiv (kernel (normHom A)) n).symm
-        (dualDiffShiftLift A n x hx) = 0
+  -- `shiftDown A = kernel (normHom A)` is `@[implicit_reducible]`, so the mono
+  -- `kernel.ι (normHom A)` composes after unfolding only the cocycle predicate.
+  rw [isCompleteResolutionCocycle_iff]
   -- key cochain-morphism identity: `x'.symm ≫ kernel.ι ν = d n (n+1) ≫ F.symm`.
-  have hkey : (dualStandardComplexValueEquiv (kernel (normHom A)) n).symm
+  have hkey : (dualStandardComplexValueEquiv (shiftDown A) n).symm
         (dualDiffShiftLift A n x hx) ≫ Limits.kernel.ι (normHom A)
       = (dualStandardComplex k G).d n (n + 1) ≫
           (dualStandardComplexValueEquiv (ind A) (n + 1)).symm
@@ -432,6 +429,7 @@ identity coordinate, `σ ↦ if σ = 1 then a else 0`, as an element of
 `(shiftDownShortComplex A).X₂ = Ind_G A`.  Its norm is `a`
 (`normHom_negSeamCanonSingle`), so it is a section-independent lift of `a` through
 `ν = normHom A`. -/
+@[implicit_reducible]
 noncomputable def negSeamCanonSingleHom :
     A.V →ₗ[k] (shiftDownShortComplex A).X₂ :=
   LinearMap.single k (fun _ : G => A.V) (1 : G)
@@ -440,6 +438,7 @@ noncomputable def negSeamCanonSingleHom :
     negSeamCanonSingleHom A a = Pi.single (1 : G) a := rfl
 
 /-- Abbreviation for the identity-coordinate lift as a bare element. -/
+@[implicit_reducible]
 noncomputable def negSeamCanonSingle (a : A.V) :
     (shiftDownShortComplex A).X₂ := negSeamCanonSingleHom A a
 

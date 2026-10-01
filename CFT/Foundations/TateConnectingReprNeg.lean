@@ -316,10 +316,24 @@ noncomputable def negSeamBottomMap :
 
 /-- **Concrete negative-seam bottom map (ModuleCat-morphism form),** on the
 concrete kernel `ModuleCat.of k (ker N_G)`. -/
+@[implicit_reducible]
 noncomputable def negSeamBottom :
     ModuleCat.of k (LinearMap.ker (normCoinvariantsToInvariants S.X₃).hom) ⟶
       cokernel (tateH0Norm S.X₁) :=
   ModuleCat.ofHom (negSeamBottomMap hS)
+
+/-- The underlying recipe of `negSeamBottomMap`: `[ā] ↦ [negSeamPullbackH0 ā]`. The intended
+unfolding point of the definition; consumers rewrite with it instead of unfolding. -/
+lemma negSeamBottomMap_apply
+    (ā : LinearMap.ker (normCoinvariantsToInvariants S.X₃).hom) :
+    negSeamBottomMap hS ā = (cokernel.π (tateH0Norm S.X₁)).hom (negSeamPullbackH0 hS ā) :=
+  rfl
+
+/-- `negSeamBottom` on an element is the recipe `[ā] ↦ [negSeamPullbackH0 ā]`. -/
+lemma negSeamBottom_hom_apply
+    (ā : LinearMap.ker (normCoinvariantsToInvariants S.X₃).hom) :
+    (negSeamBottom hS).hom ā = (cokernel.π (tateH0Norm S.X₁)).hom (negSeamPullbackH0 hS ā) :=
+  rfl
 
 end NegSeam
 
@@ -329,6 +343,7 @@ abstract kernel of `tateH0Norm : H₀ → H⁰` onto the concrete kernel of the 
 `H₀ ≅ A_G`/`H⁰ ≅ Aᴳ` bookkeeping. The public companion of the private
 `kernelTateToNorm1` used inside `Tate.lean`; mirrors the tail of
 `tateCohomologyNegOneIsoKerNorm`. -/
+@[implicit_reducible]
 noncomputable def kernelTateToKerNorm (A : Rep k G) :
     kernel (tateH0Norm A) ≅
       ModuleCat.of k (LinearMap.ker (normCoinvariantsToInvariants A).hom) :=

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.tateCocycleClass",
+ "verdict": "tagged",
+ "wrapper": "`(CFT.Foundations.tateCohomologyIsoGroupCohomology B q).inv.hom ((groupCohomology.π B q).hom (groupCohomology.cocyclesMk y hy))` (CFT/Cup/TateCupCochainDefs.lean): Mathlib's `π ∘ cocyclesMk` followed by an iso, no proof obligation of its own",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module",
+   "outcome": "WORKS: before the tag 14 captured hidden rows of the draft named it (8 more NOT-CAPTURED); after the tag it is in no `needs` set, `tateδ_tateH0Class` and `tateCup_explicit_pNeg_base_bridge` pass the strict check outright, and e.g. `tateCocycleClass_sub`, `tateδ_tateCocycleClass`, `tateCup_explicit_p0` are left with Mathlib-only residuals (`Function.Injective`, `eqToHom`, `inhomogeneousCochains.d`). An API-lemma route was not needed: the 14 rows unfold it inside arguments of `ModuleCat.hom_inv_apply`/`congrArg` terms, which a `_def` lemma would only move.",
+   "evidence": "before: .lake/seams.json (seamcheck of the draft CFT.Cup.TateExplicit before this task's changes: hidden_needs_ours 87, captured hidden-ours rows 55); after: .lake/seams2.json (same draft after the tags/API lemmas of task port-cup-l22-1-1-1: hidden_needs_ours 65, captured hidden-ours rows 35, failing theorems 176 -> 171); command: cp tasks/sources/drafts/TateExplicit.lean CFT/Cup/TateExplicit.lean && lake build CFT.Cup.TateExplicit && python3 dashboard/tools/seamcheck.py --repo . --jobs 16 --timeout 3600 --cache auto --out .lake/seams2.json CFT.Cup.TateExplicit; full `lake build` green (4490 jobs, 0 warnings) with the tag in place; the draft TateExplicit compiles unchanged except where noted."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD §3 rule 2: a composite of known maps, no choice, no data of its own); tagging is the standard's fix at the definition.",
+ "task": "port-cup-l22-1-1-1",
+ "date": "2026-10-01"
+}

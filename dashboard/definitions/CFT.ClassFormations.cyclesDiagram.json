@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cyclesDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (CFT/ClassFormations/NormImageCyclesLimit.lean, ported in this task)",
+   "outcome": "cyclesChainLift_comp_d and cyclesDiagram_map_comp_iCycles no longer need it (needs_ours [] in .lake/seams2.json)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.NormImageCyclesLimit …"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Functor` literal whose `obj`/`map` are Mathlib's `groupHomology.cycles`/`groupHomology.cyclesMap` of named maps; functoriality fields are proofs.",
+ "task": "port-classformations-l17-1",
+ "date": "2026-10-02"
+}

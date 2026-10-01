@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerTateZeroFullLimitIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (TateLESQuotZeroLimitIso.lean, this task), together with `tateLESQuotZeroTermIso` which composes it",
+   "outcome": "no theorem of the module needs it (seams3)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ClassFormations.FlexibilityNegOneCompatSquare CFT.ClassFormations.TateLESQuotZeroLimitIso"
+  }
+ ],
+ "reason": "Transparent wrapper: `limit.isoLimitCone` of the named limit cone `⟨layerTateZeroLimitCone A, layerTateZeroLimitConeIsLimit A⟩`.",
+ "task": "port-classformations-l17-1",
+ "date": "2026-10-02"
+}

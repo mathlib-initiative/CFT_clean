@@ -1,4 +1,18 @@
 {
+ "CFT.ClassFormations.FlexibilityNegOneCompatSquare::backward.isDefEq.respectTransparency=false::flexibilityComparison_negOne_invLim_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.FlexibleFamily.negOneQuotProj"
+  ],
+  "note": "seamcheck (task port-classformations-l17-1): the final `exact F.flexibilityComparison_negOne_layer hi x U` identifies the evaluated `(F.negOneQuotProj x).1 (toDual U)` with `F.negOneQuotComp x (toDual U)` by unfolding the `LinearMap` structure `negOneQuotProj`. Its verdict is `api-lemma` (dashboard/definitions/CFT.ClassFormations.FlexibleFamily.negOneQuotProj.json, `negOneQuotProj_apply_coe`); cited, not re-spent. Repointing tried here: adding `negOneQuotProj_apply_coe` (and `flexTateNegOneLimitSubEval_apply`) to the `hMod` simp set — both reported unused (the evaluation sits under the `OrderDual`-typed carrier, the same seam that makes `flexTateNegOneLimitSubEval_apply` need `respectTransparency.types`). The other definitions this proof needed (`tateNegOneLimitSubEval`, `flexTateNegOneLimitSubEval`, `tateNegOneLimitCone`) were tagged `@[implicit_reducible]` in this task."
+ },
+ "CFT.ClassFormations.FlexibilityNegOneCompatSquare::backward.isDefEq.respectTransparency=false::flexibilityComparison_negOne_layer": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.coeffMapNormKer"
+  ],
+  "note": "seamcheck (task port-classformations-l17-1): the closing `exact h` (from `tateNegOne_coeffMap_conj`) matches `Submodule.mapQ … (coeffMapNormKer (F.inclusion U))` on the class `negOneQuotComp x U` against the class of the same underlying vector, which unfolds the `codRestrict` wrapper `coeffMapNormKer`. Its verdict is `api-lemma` (dashboard/definitions/CFT.ProfiniteCohomology.coeffMapNormKer.json, `coeffMapNormKer_coe`); cited, not re-spent. The other definitions this proof needed (`negOneQuotComp`, `profiniteLayerTateNegOneIso`) were tagged `@[implicit_reducible]` in this task."
+ },
  "CFT.ClassFormations.GeneralDegreeInclusionSquare::backward.isDefEq.respectTransparency.types=false::iInf_tateProfiniteTransition_range_le_inclusion": {
   "cause": "upstream",
   "needs": [

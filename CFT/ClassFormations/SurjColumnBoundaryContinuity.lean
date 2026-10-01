@@ -72,6 +72,37 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 variable {A A'' : Rep k G}
 
 omit [TotallyDisconnectedSpace G] in
+/-- **Hausdorffness of the source Tate layer** of the `normImage`-column: the layer topology
+`scLayerTopology` on the degree-`i` short complex of `tateComplex (Rep.trivial k (G ⧸ U)
+(normImage A'' U))`, built from the term topology `normImageTrivialTermTopology hlc U i`, is
+Hausdorff (`scLayerTopology_t2Space`, from compactness of the incoming term and Hausdorffness of
+the middle one). Stated over the concrete `tateComplex (Rep.trivial …)` form, which keeps the
+short-complex projections cheap (see `surjColumnδ_continuous`). -/
+-- blueprint.tex cf:tate-les-lc(i) (source-layer Hausdorffness for the δ leg)
+theorem normImageTrivial_scLayerTopology_t2Space (hlc : IsLevelCompact A'')
+    (U : OpenNormalSubgroup G) (i : ℤ) :
+    @T2Space _
+      (scLayerTopology
+        ((tateComplex (Rep.trivial k (G ⧸ U.toSubgroup) (normImage A'' U))).sc i)
+        (normImageTrivialTermTopology hlc U i)) := by
+  let tX₁ : TopologicalSpace
+      ((tateComplex (Rep.trivial k (G ⧸ U.toSubgroup) (normImage A'' U))).sc i).X₁ :=
+    normImageTrivialTermTopology hlc U ((ComplexShape.up ℤ).prev i)
+  let tX₂ : TopologicalSpace
+      ((tateComplex (Rep.trivial k (G ⧸ U.toSubgroup) (normImage A'' U))).sc i).X₂ :=
+    normImageTrivialTermTopology hlc U i
+  have : @CompactSpace _ tX₁ :=
+    normImageTrivialTermTopology_compactSpace hlc U ((ComplexShape.up ℤ).prev i)
+  have : @T2Space _ tX₂ := normImageTrivialTermTopology_t2Space hlc U i
+  have : @IsTopologicalAddGroup _ tX₂ _ :=
+    normImageTrivialTermTopology_isTopologicalAddGroup hlc U i
+  have hf : @Continuous _ _ tX₁ tX₂
+      ⇑((tateComplex (Rep.trivial k (G ⧸ U.toSubgroup) (normImage A'' U))).sc i).f.hom :=
+    normImageTrivialTermTopology_continuous_d hlc U ((ComplexShape.up ℤ).prev i) i
+  exact scLayerTopology_t2Space
+    ((tateComplex (Rep.trivial k (G ⧸ U.toSubgroup) (normImage A'' U))).sc i) hf
+
+omit [TotallyDisconnectedSpace G] in
 /-- **Per-layer continuity of the `normImage`-column boundary leg `surjColumnδ`**
 (blueprint.tex `cf:tate-les-lc`(i), ~7250–7356; snake step ~7436–7438).
 
@@ -98,6 +129,11 @@ equal (through `Rep.trivialFunctor`'s `mapShortComplex`), but the concrete form
 keeps the internal short-complex projections cheap `rfl`, so the declaration
 elaborates well within the default heartbeat budget. -/
 -- blueprint.tex cf:tate-les-lc(i) (continuity of the normImage-column δ leg at layer `U`)
+-- Proof length (~55 lines). Necessary: it is one application of the 15-hypothesis engine
+-- `scLayer_continuous_tateδ`, and the lines discharge its hypotheses (`hf_inj`, `hf_cont`,
+-- `hg_cont`, `hg_surj`, `hsrcT2`). General lemma: the only self-contained block, the source-layer
+-- Hausdorffness, is extracted as `normImageTrivial_scLayerTopology_t2Space`; `hf_cont`/`hg_cont`
+-- are three-line transports of landed term lemmas. Strategy: direct, not circular.
 theorem surjColumnδ_continuous
     (hlcA : IsLevelCompact A) (hlcA'' : IsLevelCompact A'')
     {j : A ⟶ A''} (hj : IsContinuousFixedMap hlcA hlcA'' j)
@@ -146,29 +182,10 @@ theorem surjColumnδ_continuous
   -- `hg_surj`: surjectivity of the degree-`i` middle → right term map (epi from SES).
   have hg_surj := surjective_map_tateComplexFunctor_g (G := G ⧸ U.toSubgroup)
     (surjColumn_shortExact A A'' j U h) i
-  -- `hsrcT2`: the source Tate layer on `X3` is Hausdorff (`scLayerTopology_t2Space`),
-  -- stated over the concrete `tateComplex (Rep.trivial ..)` form (defeq to the engine's
-  -- `(tateComplexFunctor ..).obj (surjColumn ..).X3`, with cheap `rfl` sc projections).
-  have hsrcT2 : @T2Space _
-      (scLayerTopology
-        ((tateComplex (Rep.trivial k (G ⧸ U.toSubgroup) (normImage A'' U))).sc i)
-        (normImageTrivialTermTopology hlcA'' U i)) := by
-    let tX₁ : TopologicalSpace
-        ((tateComplex (Rep.trivial k (G ⧸ U.toSubgroup) (normImage A'' U))).sc i).X₁ :=
-      normImageTrivialTermTopology hlcA'' U ((ComplexShape.up ℤ).prev i)
-    let tX₂ : TopologicalSpace
-        ((tateComplex (Rep.trivial k (G ⧸ U.toSubgroup) (normImage A'' U))).sc i).X₂ :=
-      normImageTrivialTermTopology hlcA'' U i
-    have : @CompactSpace _ tX₁ :=
-      normImageTrivialTermTopology_compactSpace hlcA'' U ((ComplexShape.up ℤ).prev i)
-    have : @T2Space _ tX₂ := normImageTrivialTermTopology_t2Space hlcA'' U i
-    have : @IsTopologicalAddGroup _ tX₂ _ :=
-      normImageTrivialTermTopology_isTopologicalAddGroup hlcA'' U i
-    have hf : @Continuous _ _ tX₁ tX₂
-        ⇑((tateComplex (Rep.trivial k (G ⧸ U.toSubgroup) (normImage A'' U))).sc i).f.hom :=
-      normImageTrivialTermTopology_continuous_d hlcA'' U ((ComplexShape.up ℤ).prev i) i
-    exact scLayerTopology_t2Space
-      ((tateComplex (Rep.trivial k (G ⧸ U.toSubgroup) (normImage A'' U))).sc i) hf
+  -- `hsrcT2`: the source Tate layer on `X3` is Hausdorff, stated over the concrete
+  -- `tateComplex (Rep.trivial ..)` form (defeq to the engine's `(tateComplexFunctor ..).obj
+  -- (surjColumn ..).X3`, with cheap `rfl` sc projections).
+  have hsrcT2 := normImageTrivial_scLayerTopology_t2Space hlcA'' U i
   -- Apply the section-free snake-descent engine.
   exact scLayer_continuous_tateδ (surjColumn_shortExact A A'' j U h) i
     (normImageTrivialTermTopology hlcA'' U i)

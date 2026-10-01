@@ -123,6 +123,8 @@ noncomputable def layerTateZeroLimitConeIsLimit : IsLimit (layerTateZeroLimitCon
 
 /-- The concrete limit iso `limit (layerTateZeroDiagram A) ≅ tateZeroLimitSub A`. -/
 -- blueprint.tex cf:universal-norms-lc (`Θ⁰(G,A) = varprojlim_U (A^G/N_{G/U}A^U)`)
+-- `@[implicit_reducible]`: a transparent wrapper — `limit.isoLimitCone` of the named limit cone.
+@[implicit_reducible]
 noncomputable def layerTateZeroFullLimitIso :
     limit (layerTateZeroDiagram A) ≅ ModuleCat.of k ↥(tateZeroLimitSub A) :=
   limit.isoLimitCone ⟨layerTateZeroLimitCone A, layerTateZeroLimitConeIsLimit A⟩
@@ -163,6 +165,9 @@ concrete universal-norm quotient `B^G/N_G B`.  Cofinality of `J`
 `layerTateZeroFullLimitIso` and the `k`-linear identification
 `tateZeroLinearQuotEquiv`. -/
 -- blueprint.tex cf:universal-norms-lc (`Θ⁰(G,B) ≅ B^G / N_G B`, restricted to J)
+-- `@[implicit_reducible]`: a transparent wrapper — an iso composite of named isos
+-- (`Functor.Initial.limitIso`, `layerTateZeroFullLimitIso`, `tateZeroLinearQuotEquiv`).
+@[implicit_reducible]
 noncomputable def tateLESQuotZeroTermIso (B : Rep k G) (hB : IsLevelCompact B) :
     limit ((unNormImageSurjProperty A A'' j).ι ⋙ layerTateZeroDiagram B)
       ≅ ModuleCat.of k
@@ -203,7 +208,8 @@ theorem tateLESQuotZeroTermIso_inv_π (B : Rep k G) (hB : IsLevelCompact B)
   have e1 := congrArg (fun m => ModuleCat.Hom.hom m
       ((layerTateZeroFullLimitIso B).inv.hom (tateZeroDiagLinear B c))) hpre
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at e1
-  exact e1.trans (layerTateZeroFullLimitIso_inv_π B V.obj (tateZeroDiagLinear B c))
+  exact (e1.trans (layerTateZeroFullLimitIso_inv_π B V.obj (tateZeroDiagLinear B c))).trans
+    (tateZeroDiagLinear_val_apply B c _)
 
 omit [TotallyDisconnectedSpace G] in
 /-- Leg law for the cofinality iso, hom direction: the full projection at `V.obj`

@@ -61,6 +61,9 @@ theorem mem_tateNegOneLimitSub {x} :
     x ∈ tateNegOneLimitSub A ↔ x ∈ tateNegOneLimit A := Iff.rfl
 
 /-- Evaluation-at-`U` `k`-linear map on `↥(tateNegOneLimitSub A)`. -/
+-- `@[implicit_reducible]`: a transparent wrapper — the composite `LinearMap.proj U ∘ₗ subtype` of
+-- named maps.
+@[implicit_reducible]
 noncomputable def tateNegOneLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
     ↥(tateNegOneLimitSub A) →ₗ[k] layerTateNegOne A (OrderDual.ofDual U) :=
   (LinearMap.proj U).comp (tateNegOneLimitSub A).subtype

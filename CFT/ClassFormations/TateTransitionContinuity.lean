@@ -102,6 +102,14 @@ to the deflation chain map, using the term-level continuity
 `wholeTermTopology_continuous_deflationChainsTerm` (`DeflationTermCompactNeg.lean`)
 threaded through the homology-duality presentation of `deflationTateNeg`. -/
 -- blueprint.tex cf:universal-norms-lc (7268–7302); profinite-cohom:deflation (i) deg ≤ -2
+-- Proof length (~95 lines). Necessary as written: it inlines the descent plumbing (term lift →
+-- cocycles → boundary quotient → homology equivalence) of `scLayer_continuous_homologyMap` /
+-- `wholeLayerTopology_continuous_of_lift` (WholeLayerCompact.lean), because source and target
+-- live over different ambient groups (`G ⧸ V` and `(G ⧸ V) ⧸ (U/V)`), which those engines do not
+-- allow. General lemma: a heterogeneous-ambient version of that engine would shrink this to the
+-- three landed inputs (`deflationTateNegLift_continuous`, `_cycles`, `deflationTateNeg_desc`);
+-- not extracted here because this is its only consumer in `port-source`. Strategy: not circular
+-- (the inputs are proved in earlier modules).
 theorem interLayerTopology_continuous_deflationNeg (hlc : IsLevelCompact A)
     (i : ℤ) (hi : i ≤ 0) (hi2 : i ≤ -2) :
     @Continuous _ _ (wholeLayerTopology hlc V i) (interLayerTopology A V U hlc i)

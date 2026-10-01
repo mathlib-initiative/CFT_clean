@@ -127,6 +127,7 @@ theorem tateProfiniteNegOneInvLimIso_hom_π (U : OpenNormalSubgroup G) :
   exact limit.isoLimitCone_hom_π
     ⟨tateNegOneLimitCone A, tateNegOneLimitConeIsLimit A⟩ U
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **The finite-layer core of the `i = -1` compatibility square**
 (`\label{cf:flexibility}`): at a single layer `U`, the layerwise inclusion
@@ -169,6 +170,7 @@ theorem flexibilityComparison_negOne_layer (hi : (-1 : ℤ) ≤ -1)
     ModuleCat.hom_ofHom] at h
   exact h
 
+set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 400000 in
 -- The layerwise chaining unfolds the two nested presentation isos plus the comparison cone in
 -- the `set`/`congrArg`/`simp` steps; fails at the default 200000 (`whnf` timeout, measured).

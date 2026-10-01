@@ -96,6 +96,7 @@ theorem mem_relFibreSet {V : OpenNormalSubgroup G} {a₀ : Rep.quotientToInvaria
 `F_W(a₀)` of the compact layer `A^W`, with the `flexFactorTopology` subspace
 topology, bundled as a `TopCat`. -/
 -- blueprint.tex cf:universal-norms-lc (relative base-`V` fibre object)
+@[implicit_reducible]
 noncomputable def relFibreObj (hlc : IsLevelCompact A) {V : OpenNormalSubgroup G}
     (a₀ : Rep.quotientToInvariants A V.toSubgroup) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) :
     TopCat.{u} :=
@@ -133,6 +134,7 @@ theorem relFibreMap_mem {V : OpenNormalSubgroup G} (a₀ : Rep.quotientToInvaria
   rw [layerNormTransition_comp (Subtype.coe_le_coe.mpr h) W₂.2 x, hx]
 
 -- blueprint.tex cf:universal-norms-lc (relative base-`V` fibre transition)
+@[implicit_reducible]
 noncomputable def relFibreHom (hlc : IsLevelCompact A) {V : OpenNormalSubgroup G}
     (a₀ : Rep.quotientToInvariants A V.toSubgroup)
     {W₁ W₂ : {W : OpenNormalSubgroup G // W ≤ V}} (h : W₁ ≤ W₂) :
@@ -152,6 +154,7 @@ noncomputable def relFibreHom (hlc : IsLevelCompact A) {V : OpenNormalSubgroup G
 /-- **The relative base-`V` fibre inverse-system functor** over the cofiltered
 index `{W ≤ V}`. -/
 -- blueprint.tex cf:universal-norms-lc (relative base-`V` fibre inverse system)
+@[implicit_reducible]
 noncomputable def relFibreFunctor (hlc : IsLevelCompact A) {V : OpenNormalSubgroup G}
     (a₀ : Rep.quotientToInvariants A V.toSubgroup) :
     {W : OpenNormalSubgroup G // W ≤ V} ⥤ TopCat.{u} where

@@ -466,6 +466,7 @@ norm maps `N_{G/U}` (`unResidualNorm`, `unLayerNorm A U`, `unLayerNorm A'' U`). 
 left square reduces to `unResidualNorm_ihom_coe`, the right square to
 `unLayerNorm_hom_norm A A'' j U`. -/
 -- blueprint.tex cf:tate-les-lc(i) (terminal snake vertical `N_{G/U}`, ~7440–7470)
+@[implicit_reducible]
 noncomputable def normVertUN (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -537,6 +538,7 @@ bottom row is left exact + mono (`Rep.invariantsFunctor k G` preserves finite
 limits, applied to `normSES_exact_and_mono`).  Mirrors
 `CFT.ProfiniteCohomology.normSnakeInput`. -/
 -- blueprint.tex cf:tate-les-lc(i) (terminal deg-0 snake input)
+@[implicit_reducible]
 noncomputable def normSnakeInputUN (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -578,6 +580,7 @@ right/middle vertical leg `unLayerNorm A'' U`.  Wrapped as an opaque carrier so 
 *syntactically* (ELABORATION.md techniques 1/6/12) — unfold via `unSnakeSource` to recover
 `kernel (ModuleCat.ofHom (unLayerNorm A'' U))`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`X(A'',U)`, terminal snake source)
+@[implicit_reducible]
 noncomputable def unSnakeSource (A'' : Rep k G) (U : OpenNormalSubgroup G) :
     ModuleCat.{u} k :=
   kernel (ModuleCat.ofHom (unLayerNorm A'' U))
@@ -589,6 +592,7 @@ object).  Wrapped as an opaque carrier so its `HasCokernel` instance is bound on
 downstream defeq matches `unSnakeTarget` *syntactically* — unfold via `unSnakeTarget` to
 recover `cokernel (ModuleCat.ofHom (unResidualNorm …))`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`(A')^G/N_{G/U}A'(U)`, terminal snake target)
+@[implicit_reducible]
 noncomputable def unSnakeTarget (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -601,6 +605,7 @@ noncomputable def unSnakeTarget (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A
 -- (measured).
 /-- The raw terminal-snake connecting map of `normSnakeInputUN`, with source/target
 the snake-input-level objects `.L₀.X₃` and `.L₃.X₁`. -/
+@[implicit_reducible]
 noncomputable def unSnakeδRaw (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -615,6 +620,7 @@ from the fact that the projection `ShortComplex.π₃` preserves kernels.  Sourc
 through `.L₀.X₃` so it matches `unSnakeδRaw`.  Mirrors
 `CFT.ProfiniteCohomology.normSnakeL₀X₃Iso`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`.L₀.X₃ ≅ X(A'',U)`)
+@[implicit_reducible]
 noncomputable def unSnakeL₀X₃Iso (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -629,6 +635,7 @@ obtained from the fact that the projection `ShortComplex.π₁` preserves cokern
 stated through `.L₃.X₁` so it matches `unSnakeδRaw`.  Mirrors
 `CFT.ProfiniteCohomology.normSnakeL₃X₁Iso`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`.L₃.X₁ ≅ (A')^G/N_{G/U}A'(U)`)
+@[implicit_reducible]
 noncomputable def unSnakeL₃X₁Iso (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -660,6 +667,7 @@ that its source and target are the honest kernel
 `(A')^G / N_{G/U} A'(U)` (`unSnakeTarget …`).  Mirrors
 `CFT.ProfiniteCohomology.normSESδ`.  This is the object whose inverse limit
 `varprojlim_U ((A')^G / N_{G/U} A'(U))` the sibling task identifies with `Θ⁰(G,A')`. -/
+@[implicit_reducible]
 noncomputable def unSnakeδ_U (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -689,6 +697,7 @@ i.e. the `kernel.map` of the middle/right norm legs `N_{G/·}(A'')` induced by t
 the level-independent full invariants `(A'')^G`.  Well-defined because
 `N_{G/U} ∘ N_{U/V} = N_{G/V}` (`unLayerNorm_unLayerTransition`). -/
 -- blueprint.tex cf:tate-les-lc(i) (level transition of the snake source `X(A'',·)`)
+@[implicit_reducible]
 noncomputable def unSnakeSourceTransition (A'' : Rep k G) {V U : OpenNormalSubgroup G}
     (h : V ≤ U) : unSnakeSource A'' V ⟶ unSnakeSource A'' U :=
   kernel.map (ModuleCat.ofHom (unLayerNorm A'' V)) (ModuleCat.ofHom (unLayerNorm A'' U))
@@ -705,6 +714,7 @@ on the level-independent full invariants `(A')^G`.  Well-defined because
 `N_{G/U} ∘ N_{U/V} = N_{G/V}` on the residual left leg
 (`unResidualNorm_unResidualTransition`). -/
 -- blueprint.tex cf:tate-les-lc(i) (level transition of the snake target `(A')^G/N_{G/·}A'(·)`)
+@[implicit_reducible]
 noncomputable def unSnakeTargetTransition (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -752,6 +762,7 @@ morphism: `τ₁ = unResidualTransition`, `τ₂ = unLayerTransition A`,
 `UNSurjectivityColumn.lean`, is for the `kerSESModule` presentation
 `unSurjColumnModule`, not for this `forget₂`-image; hence a direct construction.) -/
 -- blueprint.tex cf:tate-les-lc(i) (level transition of the `\UN` surjectivity column)
+@[implicit_reducible]
 noncomputable def unSurjColumnForget₂Transition (A A'' : Rep k G) (j : A ⟶ A'')
     {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     (unSurjColumn A A'' j V).map (forget₂ (Rep k (G ⧸ V.toSubgroup)) (ModuleCat.{u} k))
@@ -819,6 +830,7 @@ to `normSnakeInputUN … U`.  Middle legs: `f₁ = unSurjColumnForget₂Transiti
 `f₀`/`f₃` the `kernel.map`/`cokernel.map` of `normVertUN` induced by the middle
 square `comm₁₂`.  Mirrors `CFT.ProfiniteCohomology.normSnakeHom`. -/
 -- blueprint.tex cf:tate-les-lc(i) (level-transition morphism of the terminal norm snake inputs)
+@[implicit_reducible]
 noncomputable def unSnakeInputTransition (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.RelBaseV.relFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (attributes are normalised away by the gate's sigdiff), rebuild the module, re-run seamcheck with `--cache none`.",
+   "outcome": "seam removed in relFibre_coherent_thread",
+   "evidence": "seamcheck --cache none before/after (.lake/seams.json -> .lake/seams2.json): hidden `ours` 7 -> 0 across RelBaseVThread / RestrictedNormSnake' / TateLESBoundaryZeroSnakeLayer; `lake build` of the six slab modules stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: `TopCat.of` of the subtype `relFibreSet A a₀ Wj` under the `flexFactorTopology` subspace topology (a bundled object, no logic).",
+ "task": "port-classformations-l11-2",
+ "date": "2026-10-02"
+}

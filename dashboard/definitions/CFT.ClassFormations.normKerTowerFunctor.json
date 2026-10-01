@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normKerTowerFunctor",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Added the rfl-API lemma `normKerTowerFunctor_obj : (normKerTowerFunctor hlc).obj U = normKerTowerObj hlc U` and repointed `normKerTowerFunctor_obj_nonempty` to `rw [normKerTowerFunctor_obj]` (with `normKerTowerObj` tagged).",
+   "outcome": "seam removed; `normKerTowerFunctor` no longer appears in any `needs` of the module",
+   "evidence": "seamcheck CFT.ClassFormations.NormSystemMittagLeffler: before, `normKerTowerFunctor_obj_nonempty` needed [normKerTowerFunctor, normKerTowerObj] (ARG 0 : ↥(normKer A U) ≠ ↑((normKerTowerFunctor hlc).obj U)); after, 0 failures."
+  }
+ ],
+ "reason": "A `Functor` structure instance with continuity/functoriality proofs — not a wrapper to tag; the object-level API lemma is what consumers should use. The `normKerTowerSectionsEquiv` proofs were also rewritten to go through `normKerTowerTypeFunctor_map`/`normKerTransition_coe` as terms, dropping port-source's `set_option backward.isDefEq.respectTransparency.types false in`.",
+ "task": "port-classformations-l24-1",
+ "date": "2026-10-01"
+}

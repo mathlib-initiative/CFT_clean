@@ -55,9 +55,6 @@ open CFT.ClassFormations
 
 namespace CFT.ProfiniteCup
 
-attribute [local instance 100002] Rep.hV2
-attribute [local instance 100001] Submodule.module
-
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G]
 variable (SA : ShortComplex (Rep ℤ G)) (C : Rep ℤ G) (V : OpenNormalSubgroup G)

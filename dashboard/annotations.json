@@ -4906,6 +4906,13 @@
   "task": "port-cup-l06-1",
   "date": "2026-10-01"
  },
+ "CFT.Cup.DiagonalMixedRHS::maxRecDepth=8000::tensorRightDiff_single": {
+  "cause": "elab-depth",
+  "needs": [],
+  "note": "Carried over from port-source; load-bearing (port-cup-l07-1: removing it gives `maximum recursion depth` at the `change` to the tensor-factor normal form). A core `set_option … in`, so seamcheck counts the theorem as declared; the row is captured=false (its default re-check times out at 400000 heartbeats, also under maxRecDepth 20000). The only CFT constant in the raw trace, `Rep.ofMulActionDualIso` (verdict api-lemma), is not load-bearing: the whole module compiles with `attribute [local irreducible] Rep.ofMulActionDualIso` after its imports (port-slab-04-finalize, .lake/scratch/irr/MRHS.lean; negative control: the definition's own rfl lemma fails under the same attribute). Found unannotated by the slab-4 ledger check.",
+  "task": "port-slab-04-finalize",
+  "date": "2026-10-01"
+ },
  "CFT.Cup.DiagonalDifferential::backward.isDefEq.respectTransparency=false::termIso_d_seam": {
   "cause": "upstream",
   "needs": [

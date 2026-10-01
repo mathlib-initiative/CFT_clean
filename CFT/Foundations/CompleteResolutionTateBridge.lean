@@ -160,6 +160,7 @@ variable {k G : Type u} [CommRing k] [Group G]
 `Rep k G`) through the contravariant functor `Z ↦ Z.linearYonedaObj k B`.  Since
 `ChainComplex.linearYonedaObj` is contravariant in the complex variable, this
 lands as `Y.linearYonedaObj k B ≅ X.linearYonedaObj k B`. -/
+@[implicit_reducible]
 noncomputable def linYonedaObjMapIso {X Y : ChainComplex (Rep k G) ℕ}
     (e : X ≅ Y) (B : Rep k G) :
     Y.linearYonedaObj k B ≅ X.linearYonedaObj k B :=

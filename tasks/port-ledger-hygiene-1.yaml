@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-ledger-hygiene-1
 title: 'Ledger hygiene: a verdict for `linYonedaObjMapIso` (inherited declared seam with no verdict) and a cause for
   the 51 declared `respectTransparency` markers in port modules that carry no annotation'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Operator audit of 2026-10-01 (Edison: "make sure all tech debts are properly recorded"): dashboard/definitions/
@@ -51,5 +51,69 @@ description: |
   Insert annotations in sorted key order, one per line. `bash scripts/port-gate.sh` must pass (annotations.json and
   definitions/ are the only changes besides any tag from Part A). Set `status: complete`; end `notes:` with a
   `Lessons:` block (e.g. how many of the 51 were dead markers — that is a sweep candidate for Part I §14).
-notes: 'Filed 2026-10-01 07:10 by the operator after the ledger audit requested by Edison. Verdict quality was also
-  checked: 0 `difficult` verdicts without tried/reason, 0 verdicts without a task.'
+notes: |
+  Filed 2026-10-01 07:10 by the operator after the ledger audit requested by Edison. Verdict quality was also
+  checked: 0 `difficult` verdicts without tried/reason, 0 verdicts without a task.
+
+  Worker session 2026-10-01 (port-ledger-hygiene-1):
+
+  Part A. `CFT.Foundations.linYonedaObjMapIso` is a functor-`mapIso` composite (unopFunctor ∘ linearYoneda
+  rightOp mapHomologicalComplex, applied to `e`) -> tagged `@[implicit_reducible]` at its definition
+  (CompleteResolutionTateBridge.lean), verdict `tagged`. Full build green. Re-measured the module
+  (.lake/crtb-seams.json): it is in no `needs` set; the annotation `…::tateComplexStandardXIso_comm_seam`
+  (the operator's `tateC` is that key, truncated) now lists only `Rep.ofMulActionDualIso` (verdict api-lemma);
+  the other seven CFT definitions it listed were already tagged by earlier tasks.
+
+  Part B. The scan (dashboard/generate.py's own `scan_files` + `occurrence_key`, top-level annotations.json
+  keys) finds 46 unannotated markers in the 14 modules of the list, not 51: DeflationLayerPreservation:181,
+  FiniteGroupCohomology:363 and TateNormSnakeInputHom:217 were annotated after the operator's scan, and the
+  operator counted 17 modules for 14 files. Measured with seamcheck (.lake/hygiene-seams.json; the two
+  big modules timed out at 1500 s and were re-run with `--timeout 5400 --cache none`, .lake/hygiene-seams2.json:
+  HomologyRestrictionShapiroDesc 69 theorems, ~33 min) and, for every marker, a deadness compile (module copy
+  with the markers blanked, `lake env lean`, .lake/deadtest.py; the dead ones confirmed by a second copy
+  with only the dead markers removed, exit 0).
+  * Gate gap (CFT constant in a declared row): HomologyBarResolutionBridge `aug₀_barResolution_eq_aug₀_bar`
+    needed `CFT.ProfiniteCohomology.barOpcyclesIso₀` and `coinvTensorTrivialIso` (row NOT-CAPTURED, and
+    `port_gate_check.py cmd_seams` skips rows without `captured`, so the gate never saw it). Both are
+    transparent iso wrappers -> tagged `implicit_reducible` (verdicts `tagged`); re-measured (.lake/hbrb-tag.json):
+    no CFT constant left in HomologyBarResolutionBridge / HomologyIndIsoBaseCoinvariants.
+  * `cause: upstream` (29 entries, needs = Mathlib constants of the row minus convention): CochainDescent 1,
+    TateNegHomologyIsoSc 2, HomologyBarResolutionBridge 7, HomologyIndIsoBaseCoinvariants 2, HomologyIndIsoCoinf 2,
+    HomologyRestrictionShapiroDesc 13 (11 theorems + the defs `D`, `barFreeMapφ`), ContinuousInfResDimShiftSES 1
+    (def `layerInfResSESaX1CohLeftIso`), NormSnakeInputHomNegOne 1 (def `normSnakeInputHomL₀`). The four `def`
+    markers are unmeasured by seamcheck: their needs are read off the elaboration error + measured siblings, and
+    the note says so.
+  * `cause: construction` (2 alias entries): Diagonal.lean:1334/1337 are tactic-level markers that generate.py keys
+    as `…::rw` / `…::rw::1`; the analysis already existed under `…::diagonalφ_counit_hom_single`
+    (CFT.Cup.diagonalφ, verdict api-lemma), the aliases point to it.
+  * convention (no annotation): HomologyBarResolutionBridge `H0Iso_hom_eq`, `aug₀_bar_hval`; NormSnake
+    `normKerMap_normSESδ`; HomologyRestrictionShapiroDesc `barMapψ_chainNaturality`.
+  * proof term passes `.implicit` (no row): TateShapiroNegDesc `tateSh_comp_tateNegIsoHomology_naturality`;
+    HomologyRestrictionShapiroDesc `freeMapφ_comm_barD`, `coinvBarD_mk`, `barCoinvψ_comm_single`.
+  * dead marker (the module compiles without it; NOT deleted, ledger-only task): 18 of the 46 --
+    HomologyBarResolutionBridge:173 `H0Iso_hom_eq`, :377 `aug₀_bar_hval`, :490 `H0Iso_hom_eq_aug₀` (annotated
+    upstream: its term still has an upstream seam); TateShapiroNegDesc:82; HomologyRestrictionShapiroDesc
+    :285 `DfUnderlying`, :394 `coinvResBarD_mk`, :593 `barMapφ`, :748 `crossIndHom_Df_gen`, :798
+    `indChangeOfGroup_chainNaturality_gen`, :1094 `changeOfGroupNormalFormWitness`, :1402 `freeMapφ_comm_barD`,
+    :1420 `barMapψ`, :1505 `coinvBarD_mk`, :1520 `barCoinvψ_comm_single`, :1548 `barCoinvψ`, :1590
+    `barMapψ_chainNaturality`, :1718 `coinvChangeMap`, :1868 `coinvChangeHomotopy`. The ones annotated upstream
+    say "marker NOT load-bearing" in their note. Sweep candidate for Part I §14.
+  * Seen in passing, not in scope: HomologyRestrictionShapiroDesc has hidden NOT-CAPTURED rows naming CFT
+    definitions (`DfUnderlying_mk` -> `DfUnderlying`, `barCoinvψUnderlying_mk` -> `barCoinvψUnderlying`); both
+    definitions have api-lemma verdicts, but the gate's skip of NOT-CAPTURED rows hides them the same way.
+
+  Lessons:
+  * Next time, recompute marker line numbers after every source edit: a tag inserted above a definition shifts
+    every later marker, and a deadness probe run with stale numbers blanks the wrong lines and invents
+    "errors" (cost one confused probe here).
+  * Next time, test marker deadness per module in one compile (blank all candidate markers, map error lines
+    to declarations, then confirm the dead set with a second compile): 18 of 46 markers were dead, found in
+    ~3 min of compiles, versus ~60 min of seamcheck, which cannot tell a dead marker from an elaboration-needed one.
+  * Watch for NOT-CAPTURED rows: `scripts/port_gate_check.py cmd_seams` skips them (`if not f.get("captured")`),
+    so an `ours` definition in a non-minimised row escapes rules 2-3; read `needs_modules` of those rows by hand.
+  * Watch for the seamcheck per-module timeout (1500 s default) on modules > 2000 lines: the first run reported
+    HomologyRestrictionShapiroDesc / ContinuousInfResDimShiftSES as partial; re-run them alone with
+    `--timeout 5400 --cache none`.
+  * Next time, compute annotation keys with `dashboard/generate.py`'s `scan_files` + `occurrence_key` rather
+    than a hand regex: tactic-level markers are keyed by the tactic name (`::rw`, `::rw::1`), which the gate's
+    declaration-key lookup never matches.

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.tateCohomologyIsoLinearYonedaHomology",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/TateComparison.lean",
+   "outcome": "the definition drops out of every seamcheck `needs` list in CFT.Cup.TateConnectingCochain; module and full `lake build` green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.TateConnectingCochain: before tagging (.lake/port-seams.json) `tateCupOfDiagonal_delta_both_heart_class`, `tateδ_cup_left_descent`, `tateδ_cup_right_descent` listed this definition among their CFT needs; after tagging (.lake/seams-r2.json) it is gone from every needs list in the module. With the two class-level descent steps of heart_class routed through the helper `tateCupOfDiagonal_tmul_of_bridge` (.lake/seams-r6.json) heart_class is captured with needs_ours []; its remaining marker is the upstream `linearYonedaObj` carrier in the `hbd` tail (marker removed: `rewrite failed` on `iCycles_cyclesMk'` and on `ModuleCat.comp_apply`). Full `lake build` green."
+  }
+ ],
+ "reason": "Body is `eqToIso (tateCohomology_def A n) ≪≫ (homologyFunctor _ _ n).mapIso (tateComplexIsoLinearYoneda A)` — an iso composite of known isomorphisms, the same wrapper shape as the tagged `tateCupOfDiagonal`, `tateToHomComplexNatTrans`, `bridgeShortComplexHom`. Its `_hom`/`_inv` equation lemmas remain the stated interface.",
+ "wrapper": "iso composite of known isomorphisms",
+ "task": "port-cup-l10-1",
+ "date": "2026-10-01"
+}

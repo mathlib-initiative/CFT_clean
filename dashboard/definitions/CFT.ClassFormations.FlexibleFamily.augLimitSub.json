@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.augLimitSub",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added the membership API lemma `FlexibleFamily.mem_augLimitSub` (`Iff.rfl`, the definition's intended unfolding point) next to the `AddSubgroup` definition and repointed `augLimitSub_le_augLimit` to use it instead of projecting `hx.1`/`hx.2` off the raw carrier",
+   "outcome": "seam removed: `augLimitSub_le_augLimit` no longer fails at `.implicit`; `FlexibleFamily.mem_augLimitSub` is bucketed `rfl-api`",
+   "evidence": "seamcheck CFT.ClassFormations.FlexibilityAugLimit before/after (.lake/seams.json -> .lake/seams2.json): hidden `ours` 1 -> 0; `lake build CFT.ClassFormations.FlexibilityAugLimit` green, no warnings"
+  }
+ ],
+ "reason": "An `AddSubgroup` given by a `where` with an explicit `carrier` set: membership is not reducible to the conjunction, so consumers need a `mem_` lemma — the Mathlib idiom (`Submodule.mem_*`).",
+ "task": "port-classformations-l08-1",
+ "date": "2026-10-02"
+}

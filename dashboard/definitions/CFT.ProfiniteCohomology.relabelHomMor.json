@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.relabelHomMor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] relabelHomMor` right after the definition in CFT/ProfiniteCohomology/TruncHomRelabel.lean (transparent wrapper: `Rep.ofHom` of the intertwining map whose underlying linear map is `relabelHomLin e φ i f` (the field is a proof))",
+   "outcome": "seam removed; no proof had to change. Seams it was load-bearing for: relabelHom_comm.",
+   "evidence": "seamcheck of CFT.ProfiniteCohomology.TruncHomRelabel before the tags (.lake/seams.json): needs_ours listed this definition; after (.lake/seams6.json): hidden_needs_ours 0 over the captured failures (the one uncaptured theorem, infTransShifted_f_eq, hits the checker's maxRecDepth at both .implicit and .default). `lake build CFT.ProfiniteCohomology.TruncHomRelabel` green."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): `Rep.ofHom` of the intertwining map whose underlying linear map is `relabelHomLin e φ i f` (the field is a proof). Tagging it is the fix.",
+ "wrapper": "`Rep.ofHom` of the intertwining map whose underlying linear map is `relabelHomLin e φ i f` (the field is a proof)",
+ "task": "port-profinitecohomology-l08-3",
+ "date": "2026-10-01"
+}

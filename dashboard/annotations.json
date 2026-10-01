@@ -4927,6 +4927,44 @@
   "task": "port-slab-02-fix-3",
   "date": "2026-09-30"
  },
+ "CFT.ProfiniteCohomology.LayerAgreementDelta::backward.isDefEq.respectTransparency=false::layerAgreement_bridged_inv": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "groupCohomology.cochainsFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "New helper of the revision of task port-profinitecohomology-l07-2 (extracted from the concrete δ lemma). `homologyMap (forgottenContCochainComplexNatIso.hom.app R) n ≫ eqToHom (… groupCohomology R n …) ≫ …` is only well-typed after unfolding Mathlib's `groupCohomology R n` to `(inhomogeneousCochains R).homology n` = `((cochainsFunctor k Q).obj R).homology n`; without the marker `simp only [Iso.symm_hom, Category.assoc, …]` makes no progress (`The target expression is not type-correct under the implicit transparency level … Application type mismatch`). seamcheck (.lake/seams_f.json): needs_ours = [].",
+  "task": "port-profinitecohomology-l07-2"
+ },
+ "CFT.ProfiniteCohomology.LayerAgreementDelta::backward.isDefEq.respectTransparency=false::layerContAgreementIso_groupCohomologyδ_eq_contδ": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "groupCohomology.cochainsFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "CategoryTheory.ShortComplex.homology",
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.Functor.isoWhiskerLeft",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "Re-measured in the revision of task port-profinitecohomology-l07-2 (.lake/seams_f.json): after tagging `forgottenContCochainComplexIso`, `forgottenContCochainComplexNatIso` (this module) and `bridgeU` (ColimitBridge) `@[implicit_reducible]` (verdicts `tagged`, dashboard/definitions/), on top of the wrappers tagged in the first session (`forgetHomologyNatIso`, `sccompatForget`, `forgottenContCohomology{Nat,Obj}Iso`, `layerContAgreementIso`, `relInvariantsDiscreteModelIso`), `needs_ours` is empty: no CFT definition is load-bearing any more, cause reclassified `construction` -> `upstream`. The proof is now `rw` with `layerAgreement_bridged_hom` / `layerAgreement_bridged_inv` and the Part (1) δ-naturality; what remains is Mathlib: `groupCohomology R n` vs `((cochainsFunctor k Q).obj R).homology n` across the `eqToHom` bridges; measured: with the marker removed, `rw [← reassoc_of% forgottenContCochainComplexNatIso_δ_naturality …]` fails (`Did not find an occurrence of the pattern (homologyMap … ≫ groupCohomology.δ …) ≫ ?h`). This theorem additionally carries `eqToHom` bridges along `contShiftUpInvariants_X{1,3}_eq` (port-source's statement).",
+  "task": "port-profinitecohomology-l07-2"
+ },
+ "CFT.ProfiniteCohomology.LayerAgreementDelta::backward.isDefEq.respectTransparency=false::layerContAgreementIso_groupCohomologyδ_eq_contδ_gen": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "groupCohomology.cochainsFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "CategoryTheory.ShortComplex.homology",
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.Functor.isoWhiskerLeft"
+  ],
+  "note": "Re-measured in the revision of task port-profinitecohomology-l07-2 (.lake/seams_f.json): after tagging `forgottenContCochainComplexIso`, `forgottenContCochainComplexNatIso` (this module) and `bridgeU` (ColimitBridge) `@[implicit_reducible]` (verdicts `tagged`, dashboard/definitions/), on top of the wrappers tagged in the first session (`forgetHomologyNatIso`, `sccompatForget`, `forgottenContCohomology{Nat,Obj}Iso`, `layerContAgreementIso`, `relInvariantsDiscreteModelIso`), `needs_ours` is empty: no CFT definition is load-bearing any more, cause reclassified `construction` -> `upstream`. What remains is Mathlib: the layer-SES objects `(S.map (Rep.quotientToInvariantsFunctor U)).X{1,3}` are only definitionally `Rep.quotientToInvariants S.X{1,3} U` (`ShortComplex.map`, functor `.obj`), and `groupCohomology R n` only definitionally `((cochainsFunctor k Q).obj R).homology n`; measured: with the marker removed, `rw [reassoc_of% recX3, …]` fails (`Tactic rewrite failed: Did not find an occurrence of the pattern`, LayerAgreementDelta.lean l.567).",
+  "task": "port-profinitecohomology-l07-2"
+ },
  "CFT.ProfiniteCohomology.ShapiroHomologyDelta::upstream::indIso_naturality_δ": {
   "cause": "upstream",
   "needs": [
@@ -5377,6 +5415,138 @@
   "task": "port-duality-l07-1",
   "date": "2026-10-01"
  },
+ "CFT.Duality.DeflationCoeffCochainNegOne::upstream::deflNegTermMap_zero_chainsIso₀_coeff": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Hidden, Mathlib-only load-bearing set: the `happ` `rfl` reads the degree-0 term of Mathlib's `tateComplex` through `CochainComplex.ConnectData.cochainComplex`/`.X` (the `-1`-degree identification of `chainsIso₀`'s target with the Tate term). `deflNegTermMap` itself is tagged (dashboard/definitions/CFT.Duality.deflNegTermMap.json); `coeffNormNormKer` is no longer unfolded in this module (repointed to `coeffNormNormKer_coe`).",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationLayerPreservation::backward.isDefEq.respectTransparency=false::deflNegCyclesMap": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.sc",
+   "HomologicalComplex.shortComplexFunctor",
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "Declared on a `def` (inherited from port-source): the body `LinearMap.restrict (deflNegTermMap A C hVU n).hom` must elaborate against `Submodule`s of `(finiteLayerSc A C _ i).X₂`, while `deflNegTermMap`'s domain is `(tateComplex _).X i`; identifying the two carriers (and their `Module ℤ` instances) needs Mathlib's `HomologicalComplex.sc`/`shortComplexFunctor` unfolded. Without the option: `failed to synthesize instance Module ℤ ↑((tateComplex …).X (-(↑n + 1)))` at the `LinearMap.restrict` line; pinning `(M := (finiteLayerSc …).X₂)` fails to synthesize `Module ℤ ↑(finiteLayerSc …).X₂` instead. No CFT definition must unfold (`finiteLayerSc`/`finiteLayerCycles` are `abbrev`s); consumers use the rfl API lemma `deflNegCyclesMap_apply_coe` (verdict dashboard/definitions/CFT.Duality.deflNegCyclesMap.json).",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationLayerPreservation::upstream::deflNegSc_τ₁": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CategoryTheory.eqToIso",
+   "HomologicalComplex.shortComplexFunctor",
+   "HomologicalComplex.XIsoOfEq",
+   "HomologicalComplex.natIsoSc'",
+   "CategoryTheory.ShortComplex.homMk",
+   "CategoryTheory.ShortComplex.isoMk",
+   "CategoryTheory.ShortComplex.Hom.comp"
+  ],
+  "note": "Hidden, Mathlib-only after tagging `deflNegSc` (as for `deflNegSc_τ₂`); `τ₁` additionally reads `HomologicalComplex.XIsoOfEq`/`eqToIso` of `natIsoSc'`.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationLayerPreservation::upstream::deflNegSc_τ₂": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor",
+   "CochainComplex.ConnectData.cochainComplex",
+   "HomologicalComplex.natIsoSc'",
+   "CategoryTheory.ShortComplex.homMk",
+   "CategoryTheory.ShortComplex.isoMk",
+   "CategoryTheory.ShortComplex.Hom.comp",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Hidden, Mathlib-only after tagging `deflNegSc` `@[implicit_reducible]` (dashboard/definitions/CFT.Duality.deflNegSc.json): the `rfl` projects `τ₂` out of `isoSc'.hom ≫ ShortComplex.homMk … ≫ isoSc'.inv`, i.e. through Mathlib's `natIsoSc'`, `isoMk`, `homMk`, `Hom.comp`.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationLayerPreservation::upstream::deflNegTermMap_mapsTo_boundaries": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "LinearMap.range",
+   "HomologicalComplex.shortComplexFunctor",
+   "LinearMap.codRestrict",
+   "Set.range",
+   "Submodule.copy"
+  ],
+  "note": "Hidden, Mathlib-only after the repoint to `deflNegCyclesMap_apply_coe` (verdict dashboard/definitions/CFT.Duality.deflNegCyclesMap.json): `finiteLayerBoundaries` is `range (sc i).moduleCatToCycles`, a Mathlib `codRestrict` over `sc.f`; reading its value as `d (prev i) i` unfolds Mathlib's `shortComplexFunctor`/`codRestrict`/`LinearMap.range`.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationLayerPreservation::upstream::deflNegTermMap_mapsTo_cycles": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "LinearMap.ker",
+   "HomologicalComplex.shortComplexFunctor",
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateComplexConnectData",
+   "Set.singleton",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Hidden, Mathlib-only: `finiteLayerCycles` is `ker (sc i).g` and the proof reads `sc.g = d i (next i)` and the Tate differential at `-1 → 0` (`tateComplexConnectData`, `ConnectData.d`) definitionally; Mathlib's `HomologicalComplex.sc`/`shortComplexFunctor` and `tateComplexConnectData` are plain defs. No CFT definition in the set.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DualPreValue::upstream::pre_app_homApply": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Hidden, Mathlib-only: `MonoidalClosed.id_tensor_pre_app_comp_ev` is stated for `ihom`, and the value formula reads `Rep.ihom` as `CategoryTheory.ihom` definitionally.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.FreePresentation::upstream::exists_profiniteFreePresentation": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.ofQuotient",
+   "MonoidHom.mk'",
+   "Quotient.liftOn'",
+   "Subgroup.subtype",
+   "Quotient.mk",
+   "QuotientGroup.mk'",
+   "Con.liftOn",
+   "CategoryTheory.ShortComplex.kernelSequence",
+   "Con.lift"
+  ],
+  "note": "Hidden, Mathlib-only: `hX₃ : SG.X₃ = A` (`rw [hSG, hS]; rfl`) reads `res (mk' U₀) (A.ofQuotient U₀) = A` through Mathlib's `Representation.ofQuotient`/`QuotientGroup.mk'`/`Con.lift` and `ShortComplex.kernelSequence`. No CFT definition in the set.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.FreePresentation::upstream::isDiscrete_of_isFixedBy": {
+  "cause": "upstream",
+  "needs": [
+   "Set.Subset",
+   "Equiv.mulLeft",
+   "Homeomorph.mulLeft",
+   "Set.image",
+   "toUnits",
+   "Units.mulLeft"
+  ],
+  "note": "Hidden, Mathlib-only (`Set.Subset`, `Homeomorph.mulLeft`, `Units.mulLeft`): left translation `s • U` as an image, Mathlib convention-adjacent.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.FreePresentation::upstream::resFunctor_shortExact": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass"
+  ],
+  "note": "Hidden, Mathlib-only: `LinearMap.ofClass` in the carrier of `Rep.res` — the restricted map's underlying linear map is the original one definitionally.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
  "CFT.Duality.ProfiniteDeflationLimPass::upstream::eq_zero_of_nsmul_primaryComponent": {
   "cause": "upstream",
   "needs": [
@@ -5443,5 +5613,72 @@
   "note": "Marker on a `def` (the `SnakeInput.Hom` assembly), so seamcheck does not measure it. Load-bearing (port-slab-03-finalize, 2026-09-30: compiled a copy without it, `lake env lean .lake/scratch/TNSIH.lean`): the three `comm₂₃` components fail with `Type mismatch` at `exact tateNormSnake_comm₂₃_seam T.Xᵢ` because `simp only [Category.assoc, normSnakeL₃XᵢIso_v₂₃, Iso.inv_hom_id, Category.comp_id]` leaves `(… ≫ (normSnakeL₃XᵢIso hT).inv) ≫ (normSnakeL₃XᵢIso hT).hom` unsimplified. Same seam family as `tateNormSnake_comm₂₃_seam` (its measured load-bearing set is Mathlib-only), hence `upstream`; the `needs` are that lemma's, not measured here.",
   "task": "port-slab-03-finalize",
   "date": "2026-09-30"
+ },
+ "CFT.ProfiniteCup.HomLayerFinGenRep::backward.isDefEq.respectTransparency=false::layerHomFixedRepIso_compat_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.subtype",
+   "Submodule.subtype"
+  ],
+  "note": "Declared upstream seam (seamcheck .lake/rev-seams.json: load-bearing set `Rep.subtype`, `Submodule.subtype`, no CFT definition; `layerUniversalNormsSubtype` is `@[implicit_reducible]`, verdict dashboard/definitions/CFT.ClassFormations.layerUniversalNormsSubtype.json). The value of the universal-norms inclusion on the packaged forward image is its first component only after Mathlib's `Rep.subtype` (= `Rep.ofHom ⟨W.subtype, _⟩`, `@[simps!]` but generating no lemma — no `Rep.subtype_hom*` constant exists) is unfolded. Unfolding it explicitly does not help at `.implicit`: the unfolded term carries `W`'s `Submodule.module` ℤ-structure against `Rep.hV2` on the target, and the `.implicit` checker sees the `AddCommGroup.toIntModule` / `hV2` diamond (tasks/sources/BUMP.md §A.1). Needs a Mathlib `Rep.subtype_hom_apply` lemma (roadmap, not budgeted, PORT_STANDARD.md rule 4).",
+  "evidence": "`with_implicit (rw [layerHomFixedRepIso_hom_hom_apply]; simp only [layerUniversalNormsSubtype, Rep.subtype, Rep.hom_ofHom, Representation.IntertwiningMap.coe_mk, Submodule.coe_subtype]; rw [layerHomFwdRep, layerHomFwd_apply])`: `error: Tactic rewrite failed … Note: The target expression is not type-correct under the implicit transparency level … Application type mismatch: The argument Rep.subtype._proof_1 …`; with `rw [Rep.subtype.eq_1, Rep.hom_ofHom]`: `error: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized AddCommGroup.toIntModule ↥(layerUniversalNorms (homRep M C) V) inferred (layerUniversalNorms (homRep M C) V).module`.",
+  "task": "port-profinitecup-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.TateCocycleICycles::backward.isDefEq.respectTransparency=false::tateCyclesIsoPos_inv_iCycles": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.restrictionGEIso",
+   "HomologicalComplex.restriction",
+   "ComplexShape.embeddingUpIntGE"
+  ],
+  "note": "Private general-degree compatibility of `tateCyclesIsoPos` with the cycles inclusions. Removing the marker breaks the proof (`unsolved goals` at the final `simp`, lake build CFT.Cup.TateCocycleICycles). seamcheck does not capture it (default re-check); its unminimised set names only Mathlib's `ConnectData`/`restriction`/`embeddingUpIntGE` machinery behind `tateComplex` in degrees >= 0 (needs_ours []).",
+  "task": "port-cup-l10-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply'": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "Degree-reindexing `eqToHom` on the `Hom`-cochain object applied to a cochain `u : X_a ⟶ M`: the element lives on Mathlib's `linearYonedaObj` carrier and must be read as a `Rep` morphism; removing the marker fails the proof (lake build). seamcheck: captured, needs_ours [].",
+  "task": "port-cup-l10-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.TateConnectingCochain::backward.isDefEq.respectTransparency.types=false::tateCupOfDiagonal_delta_both_heart_class": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.XIsoOfEq",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "SES-free class-level δ-Leibniz engine; `tateCupOfDiagonal_delta_both` is proved from it and carries no marker. Revision round 2: after tagging `tateCohomologyIsoLinearYonedaHomology` @[implicit_reducible] (verdict file) and replacing the two `change`-to-`linearYonedaCupHomology` descent steps by the helper `tateCupOfDiagonal_tmul_of_bridge`, seamcheck captures this theorem with needs_ours [] (.lake/seams-r6.json; needs: linearYonedaObj, linearYoneda, HomologicalComplex.unop, XIsoOfEq, eqToIso/eqToHom, ZSMul.zsmul). Removing the marker fails only in the `hbd` tail: `rewrite failed` for `iCycles_cyclesMk'` and `ModuleCat.comp_apply` against Mathlib's `linearYonedaObj` carrier (`↑((homCochainComplex M).X a)` vs `X.X a ⟶ M`, `ModuleCat.Hom.hom` vs `ConcreteCategory.hom`) — the same upstream carrier seam as `homCochainComplex_X_eqToHom_apply'`.",
+  "task": "port-cup-l10-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.RelativeTNDimShift::backward.isDefEq.respectTransparency=false::h0ShortComplex_exact": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "groupCohomology",
+   "HomologicalComplex.HomologySequence.snakeInput",
+   "groupCohomology.cochainsFunctor",
+   "CategoryTheory.ShortComplex.SnakeInput.L₁'",
+   "CategoryTheory.ShortComplex.ShortExact.δ"
+  ],
+  "note": "Ported from cft with this marker. After tagging this module's wrappers `resShortComplex`, `invariantsToH1`, `h0ShortComplex`, `invariantsSESImage`, `invariantsSESCokernel` `@[implicit_reducible]` (verdicts `tagged`, dashboard/definitions/), the load-bearing set contains no CFT definition: the `ShortComplex.isoMk` components `quotientToInvariantsForgetIso.app _ ≪≫ (groupCohomology.H0Iso _).symm` must be read as isos onto `(groupCohomology.mapShortComplex₃ _ rfl).X₁/X₂`, which needs Mathlib's `groupCohomology` (homology of `cochainsFunctor`) and the snake-input spelling of `mapShortComplex₃` to unfold. Marker removal measured: `lake build CFT.ClassFormations.RelativeTNDimShift` fails at the `simp only [Iso.trans_hom, …]` of the second `isoMk` square ('simp made no progress'; the target is not type-correct at `.implicit`: `(H0Iso (resShortComplex S N).X₂).symm` has type `… ≅ H0 _` but is expected at `… ≅ (mapShortComplex₃ ⋯ ⋯).X₁`). The sibling `invMidMap_comp_invariantsToH1` lost its marker (it compiles without; its residual seam is the same Mathlib-only set). Roadmap: a Mathlib API lemma identifying `(mapShortComplex₃ hS rfl).X₁` with `groupCohomology X 0` reducibly.",
+  "task": "port-classformations-l08-2",
+  "date": "2026-10-05"
+ },
+ "CFT.Cup.DiagonalMixedRHS::maxRecDepth=8000::tensorRightDiff_single": {
+  "cause": "elab-depth",
+  "needs": [],
+  "note": "Carried over from port-source; load-bearing (port-cup-l07-1: removing it gives `maximum recursion depth` at the `change` to the tensor-factor normal form). A core `set_option … in`, so seamcheck counts the theorem as declared; the row is captured=false (its default re-check times out at 400000 heartbeats, also under maxRecDepth 20000). The only CFT constant in the raw trace, `Rep.ofMulActionDualIso` (verdict api-lemma), is not load-bearing: the whole module compiles with `attribute [local irreducible] Rep.ofMulActionDualIso` after its imports (port-slab-04-finalize, .lake/scratch/irr/MRHS.lean; negative control: the definition's own rfl lemma fails under the same attribute). Found unannotated by the slab-4 ledger check.",
+  "task": "port-slab-04-finalize",
+  "date": "2026-10-01"
  }
 }

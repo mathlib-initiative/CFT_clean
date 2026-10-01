@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normImageMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `mem_residualA'` through the existing rfl lemma `normImageMap_coe` (`rw [… , ← Subtype.coe_inj, normImageMap_coe, ZeroMemClass.coe_zero]`) instead of `simpa` by defeq",
+   "outcome": "the seam is gone",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "`LinearMap.restrict` of `j.hom` with its `_coe` API lemma; simp had used it by unfolding.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.homCochainShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (a `ShortComplex.mk (homCochainMap SA.f) (homCochainMap SA.g) _` of known maps) in CFT/Cup/TateConnectingCochain.lean; its `zero` proof rewritten through the new API lemma `homCochainMap_eq_homComplexFunctor_map` (Functor.map_comp/map_zero), which also made the def's `.types=false` marker unnecessary",
+   "outcome": "`homCochainShortComplex_shortExact` now rewrites the row to `SA.map homComplexFunctor` and applies `map_homComplexFunctor_shortExact` (30-line projective argument removed, marker removed); no failing theorem names the definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.Cup.TateConnectingCochain (.lake/seams_small2.json): `homCochainShortComplex_shortExact` no longer fails; before: declared, needs_ours [homCochainMap, homCochainShortComplex]"
+  }
+ ],
+ "reason": "ShortComplex.mk of known maps — a transparent wrapper.",
+ "wrapper": "ShortComplex.mk of known maps",
+ "task": "port-cup-l10-1",
+ "date": "2026-10-01"
+}

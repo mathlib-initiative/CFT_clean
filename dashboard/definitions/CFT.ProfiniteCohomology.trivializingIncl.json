@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.trivializingIncl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed from trivializingIncl_initial, trivializingIncl_full",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.LayerShortExact (.lake/seams_a.json vs .lake/seams_b.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: `Monotone.functor` of `Subtype.val`.",
+ "task": "port-profinitecohomology-l07-2",
+ "date": "2026-10-04"
+}

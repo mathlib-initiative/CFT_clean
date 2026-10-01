@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.canonMid",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "same restructure as refinedBlock (block_sub_canonMid_mem_augIC: equation lemmas first, then `set`)",
+   "outcome": "works: block_sub_canonMid_mem_augIC needs only Subgroup.subtype (convention)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache /tmp/cft-port/root/.seamcache --out .lake/seams2.json CFT.ProfiniteCohomology.{CoeffColimitIso,DoubleCosetMatching,FiniteLayerCoeffTrace}: hidden ours 5 -> 0; lake build of the modules green"
+  }
+ ],
+ "reason": "the definition is a plain finite sum and needs no change; the seam was an artefact of the consumer proof's rewriting order",
+ "task": "port-profinitecohomology-l08-1",
+ "date": "2026-10-02"
+}

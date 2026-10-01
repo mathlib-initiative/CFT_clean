@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.deflNegSc",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `deflNegSc`",
+   "outcome": "seam removed from `deflNegSc_τ₂` and `deflNegSc_τ₁` (CFT constant no longer load-bearing); residual Mathlib-only (`natIsoSc'`, `ShortComplex.homMk`/`isoMk`/`Hom.comp`, `XIsoOfEq`), annotated `upstream`; module rebuilt green, it has no dependents yet",
+   "evidence": "before: .lake/seams.json lists both theorems with needs [... 'CFT.Duality.deflNegSc']; after: .lake/seams4.json hidden_needs_ours = 0 for CFT.Duality.DeflationLayerPreservation"
+  }
+ ],
+ "reason": "Transparent wrapper: for `n = m+1` it is the composite `(isoSc' V …).hom ≫ ShortComplex.homMk (deflNegTermMap …) (deflNegTermMap …) (deflNegTermMap …) _ _ ≫ (isoSc' U …).inv` of known maps — an iso relabel of a `homMk`; the `n = 0` branch is the `NeZero` elimination. Its two projections `deflNegSc_τ₂`/`deflNegSc_τ₁` are the intended API.",
+ "task": "port-duality-l08-1",
+ "date": "2026-10-01"
+}

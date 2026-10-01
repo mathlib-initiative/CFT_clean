@@ -3,7 +3,7 @@ id: port-cup-l10-1
 title: "Port 5 Cup module(s), import level 10, slab 6: DiagonalChain, TateCocycleICycles, TateConnectingCochain, TateNegOneTargetFactor, TateNegTwoFirstFactor"
 status: open
 priority: default
-depends_on: [port-cup-l01-1, port-cup-l03-1, port-cup-l06-1, port-cup-l07-1, port-cup-l08-1, port-cup-l08-2, port-cup-l09-1, port-cup-l09-2]
+depends_on: [port-cup-l01-1, port-cup-l03-1, port-cup-l06-1, port-cup-l07-1, port-cup-l08-1, port-cup-l08-2, port-cup-l09-1, port-cup-l09-2, port-cup-l10-1-1]
 summary: "Port 5 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 6 · chunk `port-cup-l10-1` · import level 10 (all imports are already in this repository or in chunks this task depends on).
@@ -63,3 +63,55 @@ notes: |
   CFT/Cup/DiagonalNegNeg.lean now shows the fix: state each branch residual as a lemma whose arities
   are bound naturals tied only by the relabel equations (`negneg_seam_interior_frame`,
   `negneg_seam_face_frame`), `subst` them to one frame inside, close the branch by `exact … (by omega) rfl`.
+  2026-10-01 (port-cup-l10-1, session 1).
+  Landed (green, 0 warnings, rules 1-6 OK on the four files; seamcheck .lake/seams_small2.json: hidden ours 0):
+  - TateCocycleICycles: named `local instance`; `unfold tateCocycleClassHomCochainCycleGen` -> `rw [...]`
+    (verdict CFT.Cup.tateCocycleClassHomCochainCycleGen.json, api-lemma); 2 unused simp args. Marker on
+    `tateCyclesIsoPos_inv_iCycles` is load-bearing (removal: unsolved goals) -> annotated upstream.
+  - TateConnectingCochain: `CFT.Foundations.tateCohomology` -> `tateCohomology`, `tateδ` -> `TateCohomology.δ`
+    (map rows). New API lemmas `homCochainMap_f_hom_apply`, `homCochainMap_eq_homComplexFunctor_map`
+    (verdict CFT.Cup.homCochainMap.json, api-lemma); `homCochainShortComplex` tagged `@[implicit_reducible]`
+    (ShortComplex.mk of known maps; verdict tagged); its `zero` proof and `homCochainShortComplex_shortExact`
+    now go through `homComplexFunctor` (`map_homComplexFunctor_shortExact`), two `.types=false` markers removed.
+    Three remaining `.types=false` markers are load-bearing (removal: rewrite failed) -> annotated
+    (two upstream, `tateCupOfDiagonal_delta_both_heart_class` construction; it is NOT-CAPTURED).
+  - TateNegOneTargetFactor: named `local instance`; `maxHeartbeats 400000` dead, removed.
+  - TateNegTwoFirstFactor: 4 dead `maxHeartbeats` removed; `have hf := rfl` -> `tateComplexIsoLinearYoneda_hom_f_negSucc`;
+    `show` -> `change`; unused `hbridge` and a never-executed `first | rfl | …` removed; missing `end`s added.
+  Not landed: DiagonalChain — green and warning-free, parked at tasks/sources/drafts/port-cup-l10-1/DiagonalChain.lean
+  because six proofs are > 200 lines (rule 7); remainder filed as port-cup-l10-1-1 (this task depends on it).
+  2026-10-01 revision round 2 (reviewer feedback, turn 2):
+  - `tateCupOfDiagonal_delta_both` is now proved from `tateCupOfDiagonal_delta_both_heart_class` (moved above it):
+    obtain the representatives and descent data, instantiate a_conn/b_conn with `iCycles za`/`iCycles zb` (new private
+    helpers `iCycles_d_forget₂'`, `cyclesMk_iCycles'`; `exists_tateCohomology_cocycle_repr` reuses them). The duplicated
+    ~35-line tail is gone; delta_both needs no marker (its `upstream` annotation removed; seamcheck: hidden, needs_ours []).
+  - `hsgn` replaced by Mathlib's `Int.coe_negOnePow` (here and in HomComplexConnecting's `neg_one_pow_natAbs_zsmul_negOnePow`).
+  - `tateCohomologyIsoLinearYonedaHomology` tagged `@[implicit_reducible]` (iso composite eqToIso ≪≫ mapIso; verdict
+    tagged). heart_class's two `change`-to-`linearYonedaCupHomology` steps -> private helper `tateCupOfDiagonal_tmul_of_bridge`;
+    heart_class is now CAPTURED with needs_ours [] (.lake/seams-r6.json) -> annotation cause `upstream` (hbd tail carrier).
+  - Tried routing the per-slot descents through the same helper: it makes them CAPTURED with hidden needs_ours
+    [CFT.Cup.homCochainMap] (the `hg`/`hf` Eqs of `exists_tateδ_cochain_repr` live on the forget₂ carrier;
+    `simp only [homCochainMap_f_hom_apply]` did not drop it). Reverted to the reviewed `change` form (NOT-CAPTURED, as in
+    round 1); homCochainMap keeps its api-lemma verdict. A follow-up would restate the descents' internal `hg`/`hf`
+    conversion through a carrier lemma, not a new tag.
+  - `homCochainShortComplex_shortExact`: `rw [homCochainShortComplex]` folded into the `simp only`; the def must still be
+    unfolded there (simp without it: no progress), the closing `rfl` is Mathlib's `ShortComplex.map`.
+  Lessons:
+  - Next time, on a module > 2000 lines, strip every scoped `set_option … in` at once, build, and restore only on
+    the declarations that error (a name -> options map from a script): one 60 s build decided 33 markers here
+    (27 were dead), instead of per-marker probes.
+  - Next time, measure proof lengths (`:= by` to the next declaration) right after copying the module: a > 200-line
+    proof means the module cannot land this session, so plan the child task before spending builds on cleanup.
+  - Watch for `omit [DecidableEq H] in` + `classical` making `[Finite H]` newly "unused": the linter only reports it on
+    the next build; include every unused instance in the same `omit`.
+  - Next time, when a home-module value lemma exists (`componentNegEquiv_reduce_dsx_inv_single`) but applying it
+    whnf-times-out, do not chase it: the basis single is typed through a different iso (`mixedNegIso`); keep the local
+    proof and cite the frame task (port-cup-l09-1-1).
+  - Next time, break long lines at a shallow paren depth (before `(`, after `,`) by script; sigdiff normalises
+    whitespace and cuts at the first `:=`/`by`, so wrapping inside a statement is not a statement change.
+  - Next time a theorem is the specialisation of a generalisation in the same file, prove it from the generalisation
+    first (instantiate, then close the side hypotheses with `cyclesMk`/`iCycles` round-trip helpers) before writing a
+    rule-7 comment defending the duplication.
+  - Watch for NOT-CAPTURED theorems: a cleanup that makes seamcheck capture them (e.g. replacing a `change` by a lemma)
+    can expose a hidden `ours` seam the gate then fails on; re-run seamcheck on the module after every such cleanup
+    (~4 min: `python3 dashboard/tools/seamcheck.py --repo . --cache none --out .lake/s.json CFT.Cup.TateConnectingCochain`).

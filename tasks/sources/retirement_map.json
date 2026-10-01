@@ -1069,5 +1069,19 @@
   "sites": 4,
   "replacement": "tateCohomologyFunctor",
   "techdebt": "TechDebt.md Part III §C4 alias table (line ~2115): `tateCohomology`/`tateCohomologyFunctor` shadowed identical Mathlib names (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean) — deleting the CFT aliases repointed every *bare* use, leaving only the qualified sites, which lose their prefix. §7.9: partially qualified references (`Foundations.X`) resolve through the `CFT.` prefix and need their own map key, exactly like the existing `Foundations.tateCohomology` and `Foundations.infResH1` rows. Added by task port-profinitecohomology-l02-4 for CFT/ProfiniteCohomology/NormSnakeInputHomNegOne.lean (4 sites; the bare Mathlib name elaborates there, verified by `lake build`)."
+ },
+ {
+  "removed": "Foundations.infTransEquiv",
+  "files": 1,
+  "sites": 2,
+  "replacement": "QuotientGroup.quotientQuotientEquivQuotient",
+  "techdebt": "TechDebt.md Part III \u00a7C4 alias table (row `infTransEquiv` \u2192 `QuotientGroup.quotientQuotientEquivQuotient`, 435 sites; the map's existing `infTransEquiv` row). Part I \u00a77 item 9: partially qualified references (`Foundations.infTransEquiv` resolves through the `CFT.` prefix) need their own key, because sigdiff's `(?<![\\w.])` lookbehind never matches after a dot \u2014 same situation as the `Foundations.tateCohomology` / `Foundations.tateCohomologyFunctor` rows. Same term, no statement change. Added by task port-duality-l08-1 for the 2 statement sites in CFT/Duality/DeflationCoeffCochainNegOne.lean (`compatibleNormKerMap_infTrans_coeffNormNormKer_coe`, `deflNegTermMap_zero_chainsIso\u2080_coeff`)."
+ },
+ {
+  "removed": "deflCoeffNeg_hom_coe",
+  "files": 1,
+  "sites": 1,
+  "replacement": "deflCoeffNeg_hom_coe",
+  "techdebt": "Not a retirement over Mathlib: a homonym collision created inside the port. Task port-duality-l07-1 (commit a4f24e9d1, notes in tasks/port-duality-l07-1.yaml) extracted the body of port-source's `CFT.Duality.deflCoeffNeg_hom_coe` (declared in CFT/Duality/DeflationCoeffCochainNegOne.lean) into the earlier module CFT/Duality/DeflationChainMapNeg.lean under the SAME fully qualified name, generalised from `V U : OpenNormalSubgroup G` (with `(V : Subgroup G)` coercions) to `{V U : Subgroup G} [V.Normal] [U.Normal] [Finite (G \u29f8 V)]`. Lean cannot hold both, and the landed one is judged against the merge base (cannot be renamed back). port-source's statement is the instance `V := \u2191V` of the landed lemma (the `Finite (G \u29f8 \u2191V)` instance is found for an open subgroup of a compact group) \u2014 verified by `lake env lean` on an `example` stating port-source's exact signature and proved by `deflCoeffNeg_hom_coe A C hVU y` (task port-duality-l08-1). The identity replacement only tells sigdiff that the source declaration is expected to be absent from DeflationCoeffCochainNegOne.lean; its one consumer there (`deflNegTermMap_zero_chainsIso\u2080_coeff`) uses the landed lemma unchanged. TechDebt.md Part I \u00a77 item 11 (move the deleted declaration's blueprint tag to the declaration that now proves the fact: DeflationChainMapNeg.lean already carries `blueprint.tex profinite-cohom:deflation`)."
  }
 ]

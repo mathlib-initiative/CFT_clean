@@ -1,14 +1,19 @@
 {
  "definition": "CFT.ProfiniteCohomology.bridgeU",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
   {
-   "fix": "rfl API lemma `bridgeU_hom`; the two bridge squares `rw` with it before the term-mode reassociation",
+   "fix": "rfl API lemma `bridgeU_hom`; the two bridge squares `rw` with it before the term-mode reassociation (task port-profinitecohomology-l02-1-1)",
    "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.ColimitBridge",
    "evidence": "seamcheck: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ColimitBridge -> hidden_needs_ours 11 (first run) -> 1 -> 0; lake build CFT.ProfiniteCohomology.ColimitBridge green"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the definition (task port-profinitecohomology-l07-2): a transparent wrapper, `((forgetHomologyNatIso n).app (homogeneousCochains _)).symm ≪≫ (homologyFunctor _ _ n).mapIso (fixedLayerHomogInhomogCochainIso A U ≪≫ finiteLayerContCochainIso A U)`, an iso composite with no data of its own",
+   "outcome": "works: the API lemma had not cleared consumers whose statement contains `layerContAgreementIso` (= `bridgeU`) next to `eqToHom` bridges: `layerContAgreementIso_groupCohomologyδ_eq_contδ` still had needs_ours = [bridgeU] (.lake/seams_e.json); with the tag it is [] (.lake/seams_f.json); lake build CFT.ProfiniteCohomology.LayerAgreementDelta and full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_f.json CFT.ProfiniteCohomology.LayerAgreementDelta"
   }
  ],
- "reason": "a composite of isos; the hom lemma is the unfolding point.",
- "task": "port-profinitecohomology-l02-1-1",
- "date": "2026-10-02"
+ "reason": "An iso composite (transparent wrapper); `bridgeU_hom` remains the rewriting API, the tag lets `.implicit` see through statements that mention the iso itself.",
+ "task": "port-profinitecohomology-l07-2",
+ "date": "2026-10-05"
 }

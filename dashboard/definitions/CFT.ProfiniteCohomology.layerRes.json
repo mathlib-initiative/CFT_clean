@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/ProfiniteCohomology/RestrictionLimit.lean (transparent wrapper: `groupCohomology.map (restrictionQuotientMap H U) fixedInclRes n` of known maps)",
+   "outcome": "works: left the load-bearing set of layerRes_comp_absCorLayer (FiniteLayerCoeffTrace); full lake build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache /tmp/cft-port/root/.seamcache --out .lake/seams2.json CFT.ProfiniteCohomology.{CoeffColimitIso,DoubleCosetMatching,FiniteLayerCoeffTrace}: hidden ours 5 -> 0; lake build of the modules green"
+  }
+ ],
+ "reason": "transparent wrapper: `groupCohomology.map` of the known maps `restrictionQuotientMap H U` and the tagged `fixedInclRes`",
+ "task": "port-profinitecohomology-l08-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.IsFixedBy",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed from IsFixedBy.mono, layerShortExact, exists_openNormal_isFixedBy (residual sets Mathlib-only)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.LayerShortExact: 7 hidden FAIL with needs_ours before (.lake/seams_a.json), 0 needs_ours after (.lake/seams_b.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: a named formula `∀ a, ∀ g ∈ U, A.ρ g a = a` that proofs apply and build as a function.",
+ "task": "port-profinitecohomology-l07-2",
+ "date": "2026-10-04"
+}

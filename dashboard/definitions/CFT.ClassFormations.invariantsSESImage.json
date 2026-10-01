@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.invariantsSESImage",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "`invariantsSESImage_shortExact` and `finite_relativeTNDimShift_of_finite_cokernel` no longer need it unfolded",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (fixedRepMap S.X₁ S.X₂ S.f N) (Abelian.factorThruImage (invariantsMidMap S N)) _` — a short complex of known maps, no API of its own.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

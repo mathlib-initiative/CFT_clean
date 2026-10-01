@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.discreteModelResMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "introduced tagged (reshape of port-source's `Action.res`-valued definition); consumers use `discreteModelResMap_hom_apply`",
+   "outcome": "no seam on the definition in FiniteLayerResSquare",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.FiniteLayerResSquare (.lake/seams_b.json): no fail names discreteModelResMap"
+  }
+ ],
+ "reason": "Transparent wrapper: `ConcreteCategory.ofHom` of `c`'s linear map with the `Prop` fields (continuity, intertwining), exactly as `discreteModelFunctor.map`.",
+ "task": "port-profinitecohomology-l07-2",
+ "date": "2026-10-04"
+}

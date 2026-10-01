@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.inhomogCtsSES",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition, rebuild its module and dependents, re-run seamcheck.",
+   "outcome": "Was in the `needs` of 4 theorems of CtsDeltaWholeGroup (`hij : i + 1 = j ≠ (ComplexShape.up ℕ).Rel i j` needs the X₁ shape); after tagging only Mathlib's `ComplexShape.up` remains (convention). The three `backward.isDefEq.respectTransparency.types false in` markers of the module became unnecessary and were deleted, and a trailing `rfl` in `tateProfiniteδPosDisc_eq_conj` became dead.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.HomLayerFinGenRep CFT.ProfiniteCup.CtsDeltaWholeGroup CFT.ClassFormations.LayerUniversalNorms: hidden_needs_ours 10 -> 0; lake build of the three modules and CFT.Foundations.IhomShortExact green."
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk` of the known maps `contCochainComplexMap (MonoidHom.id G) continuous_id S.f/S.g` plus the zero proof.",
+ "task": "port-profinitecup-l08-1",
+ "date": "2026-10-01"
+}

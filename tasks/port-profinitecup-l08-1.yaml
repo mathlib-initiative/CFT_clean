@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l08-1
 title: "Port 2 ProfiniteCup module(s), import level 8, slab 5: CtsDeltaWholeGroup, HomLayerFinGenRep"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l07-3, port-profinitecup-l07-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,39 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 8).
+  2026-10-01 (worker): both modules ported, full build green, GATE PASS (hidden ours 0, declared ours 0).
+  - CtsDeltaWholeGroup: no retired names. Tagged `inhomogCtsSES` (ShortComplex.mk of known maps) and
+    `inhomogCtsSESIso` (ShortComplex.isoMk relabel) `@[implicit_reducible]`; after that all three
+    `set_option backward.isDefEq.respectTransparency.types false in` markers were unnecessary and are gone
+    (the one on `inhomogCtsSES` was never needed), and the trailing `rfl` of `tateProfiniteδPosDisc_eq_conj`
+    became dead. Stale `-- BUMP:` comment deleted. Remaining seams: Mathlib `ComplexShape.up` (convention).
+  - HomLayerFinGenRep: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map); `fixedRep_ρ_mk_coe` kept its name.
+    Dropped the two file-level `attribute [local instance 10000x] Rep.hV2 / Submodule.module` lines; only two
+    defs cared (`layerHomInvFixed`, `layerHomInv`): each got a `letI` pinning the source/target module to the
+    submodule/`hV2` instance. Tagged `layerHomApplyMV`, `layerHomMk`, `layerHomFwdRep`,
+    `mkRepIsoOfLinearEquiv`, `layerHomFixedRepIso` here and `layerUniversalNormsRep`/`layerUniversalNormsSubtype`
+    in CFT/ClassFormations/LayerUniversalNorms.lean (wrappers of Rep.subrepresentation / Rep.subtype).
+    `ValuedInLayerNorms` (existing api-lemma verdict): repointed through `valuedInLayerNorms_iff`.
+    `layerHomLinearEquiv`: api-lemma verdict (use `layerHomFixedRepIso_hom_hom_apply`).
+    `layerHomFwd_rho` lost its `respectTransparency false` marker via a new `homApply_ext` lemma; its
+    trailing `rfl` hid an upstream seam on `Representation.subrepresentation` (review round 1), now replaced by
+    `simp only [layerUniversalNormsRep, Rep.of_ρ, Representation.subrepresentation_apply,
+    LinearMap.coe_restrict_apply, Representation.ofQuotient_coe_apply]`; the remaining hidden failure
+    (ofQuotient/Con.lift/restrict) is convention-only (.lake/rev-seams.json).
+    `layerHomFixedRepIso_compat_apply`: declared upstream seam (marker + annotation, cause upstream, needs
+    `Rep.subtype`): Mathlib's `Rep.subtype` has no apply lemma and unfolding it at `.implicit` hits the
+    `Submodule.module` vs `Rep.hV2` ℤ-module diamond (errors pasted in the annotation's evidence).
+    `omit [...] in` added on `layerHomMk_coe`, `homRep_coe_apply`, `homApply_ext` (unused-section-vars lint).
+  Lessons:
+  - Next time, when dropping a file-level `attribute [local instance] Submodule.module`, build first: only the
+    defs whose body is `LinearMap.codRestrict`/`∘ₗ` over a submodule subtype break, and one
+    `letI := (p).module` (or `letI : Module ℤ ↑(Rep …) := …`) inside that def body fixes each.
+  - Next time, try deleting every `respectTransparency.types false in` after tagging the ShortComplex wrapper
+    the seamcheck names: here all three went once `inhomogCtsSES` was `@[implicit_reducible]`.
+  - Next time, replace `refine LinearMap.ext …; rw [← coe_apply_lemma …]` on internal-hom (`Rep.ihom`)
+    carriers by an ext lemma stated through the evaluation wrapper (`homApply_ext`): the `rw` needed
+    `respectTransparency false`, the ext lemma needs nothing.
+  - Next time, do not close a value goal on `Rep.subrepresentation`/`Rep.quotientToInvariants` carriers with
+    `rfl`: it hides an upstream seam; `simp only [<our wrapper>, Rep.of_ρ, Representation.subrepresentation_apply,
+    LinearMap.coe_restrict_apply, Representation.ofQuotient_coe_apply]` closes it at `.implicit`. Check the
+    port-seams `needs` against dashboard/convention.json, not just `hidden_needs_ours`.

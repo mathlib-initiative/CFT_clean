@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l09-1
 title: "Port 1 ProfiniteCup module(s), import level 9, slab 5: CompatPosDiscRepr"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecup-l08-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,27 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 9).
+  2026-10 session 1 (port + cleanup of CFT/ProfiniteCup/CompatPosDiscRepr.lean):
+  - No retired names. Deprecations fixed: `Representation.IntertwiningMap.coe_eq_toLinearMap` ->
+    `ofClass_eq_toLinearMap`; `SetLike.le_def.mp hWU` -> `hWU` (plain application); `haveI` -> `have`.
+  - Dropped the declaration-level `set_option backward.isDefEq.respectTransparency.types false in`
+    (and its BUMP comment): not load-bearing after the restructure.
+  - `omit [...] in` on `isContinuousCochain_mono` (private) and `exists_posBundle_commonLayer`
+    (unusedSectionVars; instance binders only, positional callers unaffected).
+  - The 114-line proof of `tateProfinite_posDisc_contRepr` was split: route step 1 is
+    `exists_contCocycle_tateProfinite` (any discrete M), step 3 is `exists_contCocycle_f_eq_d`
+    (degreewise exactness of `inhomogCtsSES`); the main proof is now ~15 lines. All `change`s gone;
+    the Ab-level/ModuleCat-level bridge is `rw [ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply,
+    AddMonoidHom.coe_ofClass]`.
+  - seamcheck: 5 checked, 3 fail, all `convention` (Function.Surjective/Exact/Injective, Set.range,
+    ComplexShape.up, LinearMap.ofClass); hidden `ours` = 0; nothing tagged, nothing declared.
+  Lessons:
+  - next time, bridge `(forget₂ (ModuleCat k) Ab).map f x` to `f.hom x` with
+    `rw [ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass]` (not
+    `LinearMap.toAddMonoidHom_coe`, whose pattern never matches; `AddMonoidHom.coe_coe` is deprecated);
+    this replaces every `change` between the two levels.
+  - next time, watch for `(inhomogCtsSES S).X₂.d` vs `(contCochainComplex S.X₂).d` in `rw [Hom.comm]`:
+    restate the commutation square with a type ascription (`have hcomm : … := (… .g.comm i j).symm`),
+    which passes seamcheck because `inhomogCtsSES` is `@[implicit_reducible]`.
+  - next time, after `omit`-ing instances from a helper, re-run the build: the callers' instance
+    binders become unused in turn (TechDebt.md §12 `unusedSectionVars` cascade).

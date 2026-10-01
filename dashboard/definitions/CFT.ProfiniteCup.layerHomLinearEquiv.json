@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.layerHomLinearEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Repointed `layerHomFixedRepIso_compat_apply` through the existing `rfl` API lemma `layerHomFixedRepIso_hom_hom_apply` (`rw`) and then `layerHomFwd_apply`, instead of a `change` that unfolded the iso down to `layerHomLinearEquiv`'s `toFun`.",
+   "outcome": "`CFT.ProfiniteCup.layerHomLinearEquiv` no longer appears in any `needs` set; the theorem needs only Mathlib's `Rep.subtype`/`Submodule.subtype`.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.HomLayerFinGenRep: hidden_needs_ours 0."
+  }
+ ],
+ "reason": "A `where`-structure carrying `map_add'`/`map_smul'` proofs, not a wrapper; its value is exposed through `layerHomLinearEquiv_apply` / `layerHomFixedRepIso_hom_hom_apply`, which consumers rewrite with.",
+ "task": "port-profinitecup-l08-1",
+ "date": "2026-10-01"
+}

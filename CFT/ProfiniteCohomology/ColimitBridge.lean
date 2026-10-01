@@ -1564,8 +1564,14 @@ isomorphism is then assembled from Mathlib's `ShortComplex.homologyFunctorIso`
 tautological identifications `HomologicalComplex.homologyFunctorIso`
 (`homology n = (sc n).homology`); the middle `sccompatForget` iso is the
 definitional identification of the degree-`n` short complex of the forgotten
-cochain complex with the forgetful image of the degree-`n` short complex. -/
+cochain complex with the forgetful image of the degree-`n` short complex.
+
+`@[implicit_reducible]` (`sccompatForget`): a transparent wrapper — `Iso.refl _`, retyped;
+(`forgetHomologyNatIso`): a transparent wrapper — a composite of whiskerings of Mathlib's
+homology-functor isos and `sccompatForget`, so consumers see its components without a
+transparency seam. -/
 -- blueprint.tex profinite-cohom:colim (forget2 TopModuleCat->ModuleCat commutes with homology)
+@[implicit_reducible]
 noncomputable def sccompatForget (n : ℕ) :
     forgetCochainComplex k ⋙
         HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.up ℕ) n ≅
@@ -1574,6 +1580,7 @@ noncomputable def sccompatForget (n : ℕ) :
   Iso.refl _
 
 -- blueprint.tex profinite-cohom:colim (forget2 TopModuleCat->ModuleCat commutes with homology)
+@[implicit_reducible]
 noncomputable def forgetHomologyNatIso (n : ℕ) :
     forgetCochainComplex k ⋙
         HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℕ) n ≅
@@ -1658,6 +1665,7 @@ finite layer `(relInvariantsFunctor k U).obj (discreteModel A)`, transported thr
 object appearing in `finiteLayerCochainCocone`, on whose homology the legs
 `contCochainInflation U` and transitions `cochainInflationMap` land. -/
 -- blueprint.tex profinite-cohom:colim (homology-level bridge Phi_U at a finite layer)
+@[implicit_reducible]
 noncomputable def bridgeU (A : Rep k G) (U : OpenNormalSubgroup G) (n : ℕ) :
     (forgetTopModuleCat k).obj
         (continuousCohomology n

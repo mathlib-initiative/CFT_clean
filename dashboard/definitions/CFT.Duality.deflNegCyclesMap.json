@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Duality.deflNegCyclesMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `deflNegCyclesMap_apply_coe : (deflNegCyclesMap A C hVU n y : (finiteLayerSc A C U _).X₂) = (deflNegTermMap A C hVU n).hom y.1` (CFT/Duality/DeflationLayerPreservation.lean), and repoint `deflNegTermMap_mapsTo_boundaries` (its `change` that unfolded the definition) to `rw [deflNegCyclesMap_apply_coe]; exact hw`",
+   "outcome": "seam removed: `CFT.Duality.deflNegCyclesMap` no longer in the load-bearing set; the residual is Mathlib-only (`shortComplexFunctor`, `codRestrict`, `LinearMap.range`, `Submodule.copy`), annotated `upstream`",
+   "evidence": "before: seamcheck .lake/seams.json lists deflNegTermMap_mapsTo_boundaries needs [... 'CFT.Duality.deflNegCyclesMap' ...]; after: .lake/seams4.json (CFT.Duality.DeflationLayerPreservation) hidden_needs_ours = 0"
+  },
+  {
+   "fix": "drop the def's own `set_option backward.isDefEq.respectTransparency false in` by pinning `LinearMap.restrict (M := (finiteLayerSc A C V _).X₂)`",
+   "outcome": "failed: `failed to synthesize instance of type class Module ℤ ↑(finiteLayerSc A C V (-(↑n + 1))).X₂` (without the pin: `Module ℤ ↑((tateComplex …).X (-(↑n + 1)))`); kept the option, declared and annotated `upstream` (Mathlib's `HomologicalComplex.sc` carrier identification, no CFT definition)",
+   "evidence": "lake build CFT.Duality.DeflationLayerPreservation"
+  }
+ ],
+ "reason": "Not a wrapper worth tagging: a `LinearMap.restrict` with a proof obligation; tagging would still leave Mathlib's `restrict`/`codRestrict` in the consumer's set. Its value on vectors is exposed by the rfl lemma `deflNegCyclesMap_apply_coe`, which consumers rewrite with.",
+ "task": "port-duality-l08-1",
+ "date": "2026-10-01"
+}

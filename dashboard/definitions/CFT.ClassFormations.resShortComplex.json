@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.resShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "`invariantsCokernelToH1_injective`, `invMidMap_comp_invariantsToH1`, `h0ShortComplex_exact` no longer need it unfolded (the last two keep Mathlib-only residuals)",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `S.map (Rep.resFunctor N.subtype)` — a functor applied to a short complex.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

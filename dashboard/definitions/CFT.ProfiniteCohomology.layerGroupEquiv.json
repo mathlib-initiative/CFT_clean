@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerGroupEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `layerGroupEquiv_symm_mk` to the rfl-API lemma `layerGroupEquiv_mk` instead of `Subtype.ext rfl`",
+   "outcome": "layerGroupEquiv removed from the load-bearing set of layerGroupEquiv_symm_mk (residual: MonoidHom.range, Subgroup.copy, Set.range — Mathlib)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.LayerCoefficients (.lake/seams_a.json needs_ours [layerGroupEquiv] vs .lake/seams_b.json [])"
+  }
+ ],
+ "reason": "A composite `quotientMulEquivOfEq … ≪≫ quotientKerEquivRange …` of Mathlib group isos; `layerGroupEquiv_mk` is its rfl-API on classes.",
+ "task": "port-profinitecohomology-l07-2",
+ "date": "2026-10-04"
+}

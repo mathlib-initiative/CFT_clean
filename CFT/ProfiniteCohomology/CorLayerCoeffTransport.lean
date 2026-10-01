@@ -255,7 +255,8 @@ coset of `c`, reindexed by `(U ∩ K)\U` (`corLayerFiberEquiv`). -/
 -- regrouping on the block (`hblock`, via `canonMid_eq_normEndo`), and the `K·U`-shift between
 -- the two coset representatives (`hmk`, `indV_mk_map_mul_rho`); each is a short computation on
 -- explicit elements of `IndV`/`A^{U∩K}`, so there is nothing further to extract.
-private theorem transportTail_block_eq (ι : Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U) ⟶
+private theorem transportTail_block_eq
+    (ι : Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U) ⟶
       Rep.res (corLayerEquiv K U).symm.toMonoidHom
         (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)))
     (hι : ∀ x, Subtype.val (ι.hom x) = Subtype.val x) (x : A.V)
@@ -268,7 +269,8 @@ private theorem transportTail_block_eq (ι : Rep.res (corLayerSubgroup K U).subt
       (QuotientGroup.mk' U g)
       ((coeffNorm (Rep.res K.subtype A) (U.subgroupOf K)).hom
         (Representation.Coinvariants.mk
-          ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) (A.ρ g x)))) (c : rightCosets (corLayerSubgroup K U)) {_ : Fintype (rightCosets (K.subgroupOf U))} :
+          ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) (A.ρ g x))))
+    (c : rightCosets (corLayerSubgroup K U)) {_ : Fintype (rightCosets (K.subgroupOf U))} :
     Representation.IndV.mk (corLayerSubgroup K U).subtype
         (Rep.res (corLayerEquiv K U).symm.toMonoidHom
             (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
@@ -377,7 +379,8 @@ omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
 /-- **The transport-tail coefficient identity on generators**: the invariants-side coset sum
 equals the coinvariants-side one (see the section docstring). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (coefficient identity on generators)
-private theorem transportTail_sum_eq (ι : Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U) ⟶
+private theorem transportTail_sum_eq
+    (ι : Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U) ⟶
       Rep.res (corLayerEquiv K U).symm.toMonoidHom
         (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)))
     (hι : ∀ x, Subtype.val (ι.hom x) = Subtype.val x) (x : A.V)
@@ -429,7 +432,8 @@ coinvariants-side coefficient `transportTailCoeffR` followed by the norm `N_{U'}
 -- Proof length (~70 lines): two generator formulas (`hLx`, `hRx`, each a `map_sum`/`indMap_mk`
 -- computation) and the coinvariants extensionality `ext'`; the combinatorics is
 -- `transportTail_sum_eq`.  Nothing further to extract.
-private theorem transportTail_coeff_eq (ι : Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U) ⟶
+private theorem transportTail_coeff_eq
+    (ι : Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U) ⟶
       Rep.res (corLayerEquiv K U).symm.toMonoidHom
         (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)))
     (hι : ∀ x, Subtype.val (ι.hom x) = Subtype.val x) :

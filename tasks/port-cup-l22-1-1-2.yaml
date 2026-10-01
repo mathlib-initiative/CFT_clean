@@ -46,7 +46,7 @@ notes: |
   Filed 2026-10-01 by port-cup-l22-1-1 (session 1).
 
   Session 2 (this task, 2026-10-02): done, draft only (`tasks/sources/drafts/TateExplicit.lean`, 0 errors,
-  0 warnings with `lake env lean ... -DmaxSynthPendingDepth=3`). Statements untouched; 25 new `private`
+  0 warnings with `lake env lean ... -DmaxSynthPendingDepth=3`). Statements untouched; 23 new `private`
   lemmas, all extracted from the proofs:
   - shift-up / cast lemmas shared by `tateCup_explicit_pos_base` / `_step_left` / `_step_right`:
     `exists_tateδ_shiftUp_preimage`, `groupCohomology_δ_eq_comp_eqToHom`, `isoGroupCohomology_inv_eqToHom_hom`,

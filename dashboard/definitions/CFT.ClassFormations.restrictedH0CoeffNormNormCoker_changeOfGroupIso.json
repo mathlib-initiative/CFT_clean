@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.ClassFormations.restrictedH0CoeffNormNormCoker_changeOfGroupIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Unfold it in the consumer with `simp only [restrictedH0CoeffNormNormCoker_changeOfGroupIso, normCokerResEquiv, normCokerIsoEquiv, ...]`",
+   "outcome": "FAILS to remove the seam: the unfolded `Submodule.Quotient.equiv` term is then fed to `LinearEquiv.toModuleIso_hom` at carriers that only match at default transparency",
+   "evidence": "seamcheck err `ARG LinearEquiv.toModuleIso_hom ((Submodule.Quotient.equiv ...` with the same needs_ours"
+  },
+  {
+   "fix": "rfl API lemma `restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk` (value on a class = class of `invariantsIsoEquiv φ ((invariantsResEquiv e B).symm x)`) stated in the consumer module",
+   "outcome": "FAILS: `simp` makes no progress and `rw` leads to a whnf timeout: elaborated outside the defining module the statement picks different local `Fintype` instances",
+   "evidence": "lake build: `simp made no progress` / `(deterministic) timeout at whnf` at the theorem"
+  },
+  {
+   "fix": "the same rfl lemma in the defining module CFT/ClassFormations/RestrictedNormSnakeDeflation.lean, consumer repointed to it",
+   "outcome": "WORKS",
+   "evidence": "Before: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.RestrictedNormSnakeDeltaTransport` listed restrictedNormCokerConjIso_tateZeroCokernelIso' as hidden `ours` with needs_ours = [restrictedH0CoeffNormNormCoker_changeOfGroupIso, normCokerIsoEquiv, normCokerResEquiv] (port-source closed the residual with a terminal `congr 1`, i.e. by default-transparency unfolding). After: the residual is proved elementwise (ModuleCat.hom_ext/LinearMap.ext, then `rw [restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk, Submodule.quotEquivOfEq_mk]`, `congrArg Submodule.Quotient.mk (Subtype.ext _)`, `rw [compatibleInvariantsMap_coe, invariantsIsoEquiv_apply_coe, invariantsResEquiv_symm_apply_coe]`); re-run (.lake/seams2.json): needs_ours = [] for that theorem, module hidden_needs_ours 0."
+  }
+ ],
+ "reason": "A `.symm.trans` composite of two norm-cokernel relabelling equivalences; consumers should use the elementwise `_mk` lemma rather than unfold it.",
+ "task": "port-classformations-l16-4",
+ "date": "2026-10-01"
+}

@@ -1132,5 +1132,12 @@
   "sites": 2,
   "replacement": "groupHomology",
   "techdebt": "TechDebt.md Part III §C4 alias table, row `homology`, `homologyZeroIso` → `groupHomology`, `groupHomology.H0Iso` (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\"): port-source's `CFT/ProfiniteCohomology/Homology.lean` had `noncomputable abbrev homology (A : Rep k G) (n : ℕ) : ModuleCat k := groupHomology A n`, deleted here; `CFT.ProfiniteCohomology.tateNegIsoHomology` in this repository already states its codomain as `groupHomology A n`. Same term, no statement change. Fully qualified key because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.ProfiniteCohomology.fixedRep` row). Added by task port-classformations-l11-1 for the 2 statement sites in CFT/ClassFormations/GeneralDegreePresentation.lean (`tateNegLayerPresentation`, `layerNormTransitionHomology`)."
+ },
+ {
+  "removed": "restrictedCoeffNormKer_eq_compatibleNormKerMap_comp",
+  "files": 1,
+  "sites": 1,
+  "replacement": "restrictedCoeffNormKer_eq_compatibleNormKerMap_comp",
+  "techdebt": "Homonym collision made inside the port, same situation as the `deflCoeffNeg_hom_coe` row: task port-classformations-l10-1-1 (commits 1730fb858, 8bee803c0) extracted the inline `hlin` step of `restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero` into the earlier CFT/ClassFormations/RestrictedDeflationTransition.lean under port-source's name of the identical lemma in CFT/ClassFormations/RestrictedDeflationTateZeroLE.lean. The two statements differ only in the proof argument of the relabel: `QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h` there vs `(toSubgroup_le h)` here (port-source spells `infTransEquiv … (toSubgroup_le h)`, TechDebt.md Part III §C4 row `infTransEquiv`), i.e. the same term by proof irrelevance (`toSubgroup_le h : V.toSubgroup ≤ U.toSubgroup := h`, RestrictedDeflationNeg.lean). The consumer `restrictedDeflationTateNegOne_eq_layer` uses the landed lemma unchanged. The identity entry only records that the source declaration is absent from RestrictedDeflationTateZeroLE.lean (sigdiff's verbatim-move exemption needs byte-identical text). Added by task port-classformations-l16-4."
  }
 ]

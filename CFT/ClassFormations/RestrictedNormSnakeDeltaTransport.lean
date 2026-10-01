@@ -91,9 +91,41 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   {V U : OpenNormalSubgroup G} {h : V ≤ U}
   [Finite (G ⧸ V.toSubgroup)]
 
+/-- **Degree-`0` third-isomorphism transport through the `tateCohomologyZeroIso`
+presentations**: `(tateCohomologyZeroIso subrepUD).inv ≫ restrictedInfTransTateIso … 0` is the
+`Submodule.mapQ` of the compatible-pair invariants map followed by
+`(tateCohomologyZeroIso subrep_U).inv` (from `tateCohomologyIsoOfCompatiblePair_zero_conj`).
+Extracted from `restrictedNormCokerConjIso_tateZeroCokernelIso'`. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+theorem tateCohomologyZeroIso_inv_comp_restrictedInfTransTateIso_zero
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    (tateCohomologyZeroIso (subrepUD.{u, u} h D.SU₁ D.hU₁)).inv
+        ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ 0).hom
+      = ModuleCat.ofHom (Submodule.mapQ (normSubmodule (subrepUD.{u, u} h D.SU₁ D.hU₁))
+            (normSubmodule
+              (Rep.subrepresentation (Rep.quotientToInvariants A₁ U.toSubgroup) D.SU₁ D.hU₁))
+            (compatibleInvariantsMap
+              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+                  (toSubgroup_le h)).symm
+              (restrictedInfTransCoeffIso h D.SU₁ D.hU₁))
+            (compatibleInvariantsMap_norm_le
+              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+                  (toSubgroup_le h)).symm
+              (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)))
+          ≫ (tateCohomologyZeroIso (Rep.subrepresentation
+              (Rep.quotientToInvariants A₁ U.toSubgroup) D.SU₁ D.hU₁)).inv := by
+  rw [← tateCohomologyIsoOfCompatiblePair_zero_conj, Category.assoc, Category.assoc,
+    Iso.hom_inv_id, Category.comp_id]
+  rfl
+
 -- Port note: `port-source` carried `maxHeartbeats 400000` and `respectTransparency false` here;
 -- neither is needed once the final residual is proved elementwise (below) instead of by `congr 1`
 -- closing it at default transparency through the relabelling equivalences.
+set_option maxHeartbeats 400000 in
+-- Heartbeats: the elementwise `rw [restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk]` step
+-- makes the final proof-term check reconcile the cokernel/quotient carriers of `subrepUD`
+-- (measured: times out at the 200000 default at the declaration, passes at 400000 —
+-- `port-source` used 400000 here too).
 /-- **Change-of-group naturality of the degree-`0` cokernel presentation**
 (cokernel-side companion of `restrictedNormKerConjIso_kernelBridgeNegOne'`).  The
 change-of-group cokernel conjugation `restrictedNormCokerConjIso` followed by the
@@ -118,37 +150,12 @@ theorem restrictedNormCokerConjIso_tateZeroCokernelIso'
   -- The change-of-group data (relabel `e = G/U ≃* (G/V)/Q`, coefficient iso `φ`).
   set A := Rep.subrepresentation (Rep.quotientToInvariants A₁ U.toSubgroup) D.SU₁ D.hU₁ with hA
   set B := subrepUD.{u, u} h D.SU₁ D.hU₁ with hB
-  -- `restrictedInfTransTateIso 0` IS the compatible-pair Tate iso (definitional).
-  have hdef : restrictedInfTransTateIso h D.SU₁ D.hU₁ 0
-      = CFT.Foundations.tateCohomologyIsoOfCompatiblePair
-          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-              (toSubgroup_le h)).symm
-          (restrictedInfTransCoeffIso h D.SU₁ D.hU₁) 0 := rfl
-  -- Degree-`0` conjugation of the compatible-pair Tate iso through the two
-  -- `tateCohomologyZeroIso` presentations = the `mapQ` of the invariants map.
-  have hconj := tateCohomologyIsoOfCompatiblePair_zero_conj
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
-      (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)
-  have hconj' : (tateCohomologyZeroIso B).inv
-        ≫ (CFT.Foundations.tateCohomologyIsoOfCompatiblePair
-            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                (toSubgroup_le h)).symm
-            (restrictedInfTransCoeffIso h D.SU₁ D.hU₁) 0).hom
-      = ModuleCat.ofHom (Submodule.mapQ (normSubmodule B) (normSubmodule A)
-            (compatibleInvariantsMap
-              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                  (toSubgroup_le h)).symm
-              (restrictedInfTransCoeffIso h D.SU₁ D.hU₁))
-            (compatibleInvariantsMap_norm_le
-              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                  (toSubgroup_le h)).symm
-              (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)))
-          ≫ (tateCohomologyZeroIso A).inv := by
-    rw [← hconj, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  -- Degree-`0` transport through the two `tateCohomologyZeroIso` presentations.
+  have hconj' := tateCohomologyZeroIso_inv_comp_restrictedInfTransTateIso_zero D
   -- Cancel the cokernel epi `cokernel.π N_B` on the left.
   refine (cancel_epi (cokernel.π (normCoinvariantsToInvariants.{u, u} B))).1 ?_
   -- RHS normal form: `cokernel.π N_B ≫ tateZeroCokernelIso B = tateZeroπ B`, then use `hconj'`.
-  rw [hdef, ← Category.assoc (cokernel.π (normCoinvariantsToInvariants.{u, u} B))
+  rw [← Category.assoc (cokernel.π (normCoinvariantsToInvariants.{u, u} B))
       (tateZeroCokernelIso B).hom, cokernelπ_comp_tateZeroCokernelIso_hom B, tateZeroπ,
     Category.assoc, hconj']
   -- LHS normal form: unfold the cokernel conjugation and the cokernel presentation.
@@ -159,19 +166,16 @@ theorem restrictedNormCokerConjIso_tateZeroCokernelIso'
     ModuleCat.cokernel_π_cokernelIsoRangeQuotient_hom, Iso.inv_hom_id_assoc]
   -- Cancel the trailing homology presentation iso `(tateCohomologyZeroIso A).inv`;
   -- the pure invariants/cokernel residual (the change-of-group cokernel conjugation
-  -- on representatives is the compatible-pair invariants map, modulo `N_A A`) then
-  -- holds definitionally: both spellings send the class of `x` to the class of
-  -- `φ.hom.hom x` (`invariantsResEquiv`/`invariantsIsoEquiv` act on underlying
-  -- vectors exactly as `compatibleInvariantsMap`).
-  -- Elementwise: both sides send the class of `x` to the class of `φ.hom.hom x`.
+  -- on representatives is the compatible-pair invariants map, modulo `N_A A`) is proved
+  -- elementwise: both spellings send the class of `x` to the class of `φ.hom.hom x`
+  -- (`invariantsResEquiv`/`invariantsIsoEquiv` act on underlying vectors exactly as
+  -- `compatibleInvariantsMap`; `port-source` closed it by default-transparency `congr 1`).
   simp only [← Category.assoc]
   refine congrArg (fun f => f ≫ (tateCohomologyZeroIso A).inv) ?_
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply, Submodule.mkQ_apply,
-    Submodule.mapQ_apply, LinearEquiv.toModuleIso_hom, LinearEquiv.coe_coe,
-    restrictedH0CoeffNormNormCoker_changeOfGroupIso, normCokerResEquiv, normCokerIsoEquiv,
-    LinearEquiv.trans_apply, Submodule.Quotient.equiv_symm, Submodule.Quotient.equiv_apply,
-    Submodule.mapQ_apply, Submodule.quotEquivOfEq_mk]
+    Submodule.mapQ_apply, LinearEquiv.toModuleIso_hom, LinearEquiv.coe_coe]
+  rw [restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk, Submodule.quotEquivOfEq_mk]
   refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
   rw [compatibleInvariantsMap_coe, invariantsIsoEquiv_apply_coe, invariantsResEquiv_symm_apply_coe]
 
@@ -206,6 +210,15 @@ transporting both `normSESδ` factors to the finite-layer `tateδ (-1)` (the sea
 transport `restrictedInfTransTateIso_δ_naturality`. -/
 -- blueprint.tex cf:tate-les-lc(i) / profinite-cohom:deflation (i)
 --   (norm-δ natural w.r.t. the Q → G/U change-of-group bridge, per-position)
+-- Long proof (≈60 lines). Necessary? The assembly itself is ~20 lines (seam rewrite,
+-- cancel the two presentation isos, `hCBs`/`hKBs`/`hinf`, close with `hpres`); the rest is the
+-- two conjugated bridge transports `hCBs` (cokernel leg) and `hKBs` (kernel leg), each
+-- restating a long presentation-iso composite. Those two are the general lemmas to extract
+-- (`restrictedNormCokerBridge_a'` / `restrictedNormKerBridge_a'` conjugated into
+-- `tateCohomologyFunctor` form); not extracted here because each ends in a `rfl` reconciling
+-- the funcimg ↔ `subrepUD` spellings, which as standalone statements would need those spellings
+-- written out — the heartbeat budget above is spent exactly there. Strategy direct (seam →
+-- presentations → `hpres`/`hinf`), not circular.
 theorem restrictedNormSESδ_bridgeTransport'
     (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h)
     (hSEQ : D.QShortExact) :

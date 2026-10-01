@@ -149,9 +149,36 @@ noncomputable def restrictedDeflationTateNegOneLE :
       ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
       (subrepUD h SU hU)).hom
 
+omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
+/-- **The degree-`(-1)` third-isomorphism transport in the modified-homology presentation.**
+`(mhz subrepUD).hom ≫ (restrictedInfTransTateIso … (-1)).hom` is the `Submodule.mapQ` of the
+compatible-pair norm-kernel map followed by `(mhz subrep_U).hom`; obtained by right-cancelling
+the `(mhz subrep_U)` iso in `tateCohomologyIsoOfCompatiblePair_negOne_conj`.  Extracted from
+`restrictedDeflationTateNegOne_eq_layer`. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (iii)
+theorem modifiedHomologyZeroIsoTateNegOne_hom_comp_restrictedInfTransTateIso :
+    (@modifiedHomologyZeroIsoTateNegOne k
+        ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
+        (subrepUD h SU hU)).hom
+      ≫ (restrictedInfTransTateIso h SU hU (-1)).hom
+    = ModuleCat.ofHom (Submodule.mapQ _ _
+        (compatibleNormKerMap
+          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+              (toSubgroup_le h)).symm
+          (restrictedInfTransCoeffIso h SU hU))
+        (compatibleNormKerMap_augmentation_le
+          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+              (toSubgroup_le h)).symm
+          (restrictedInfTransCoeffIso h SU hU)))
+      ≫ (modifiedHomologyZeroIsoTateNegOne
+          (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom := by
+  have hc := tateCohomologyIsoOfCompatiblePair_negOne_conj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+    (restrictedInfTransCoeffIso h SU hU)
+  rw [← Category.assoc] at hc
+  exact (Iso.comp_inv_eq _).mp hc
+
 include hcompat in
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
 /-- **Deliverable B2: the subrepUD-layer decomposition of the degree-`(-1)`
 deflation.**  The honest single-`N` degree-`(-1)` flexibility deflation
 `Θ⁻¹(G/V, S_V) ⟶ Θ⁻¹(G/U, S_U)` factors through the same-`(G/V)/Q` coefficient
@@ -196,32 +223,8 @@ theorem restrictedDeflationTateNegOne_eq_layer :
     rw [← Submodule.mapQ_comp]
     congr 1
     exact restrictedCoeffNormKer_eq_compatibleNormKerMap_comp h SV SU hV hU hcompat
-  -- The conjugated Tate transport at degree `-1`:
-  -- `(mhz subrepUD).hom ≫ (restrictedInfTransTateIso … (-1)).hom
-  --    = ofHom (mapQ compatibleNormKerMap) ≫ (mhz subrep_U).hom`,
-  -- obtained by right-cancelling the `(mhz subrep_U)` iso in
-  -- `tateCohomologyIsoOfCompatiblePair_negOne_conj`.
-  have hconj :
-      (@modifiedHomologyZeroIsoTateNegOne k
-          ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
-          (subrepUD h SU hU)).hom
-        ≫ (restrictedInfTransTateIso h SU hU (-1)).hom
-      = ModuleCat.ofHom (Submodule.mapQ _ _
-          (compatibleNormKerMap
-            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                (toSubgroup_le h)).symm
-            (restrictedInfTransCoeffIso h SU hU))
-          (compatibleNormKerMap_augmentation_le
-            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                (toSubgroup_le h)).symm
-            (restrictedInfTransCoeffIso h SU hU)))
-        ≫ (modifiedHomologyZeroIsoTateNegOne
-            (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom := by
-    have hc := tateCohomologyIsoOfCompatiblePair_negOne_conj
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
-      (restrictedInfTransCoeffIso h SU hU)
-    rw [← Category.assoc] at hc
-    exact (Iso.comp_inv_eq _).mp hc
+  -- The conjugated Tate transport at degree `-1`.
+  have hconj := modifiedHomologyZeroIsoTateNegOne_hom_comp_restrictedInfTransTateIso h SU hU
   -- Assemble: unfold both deflations to their conjugation forms, fuse the
   -- coefficient `mapQ`s, and replace the transport by the conjugated Tate map.
   rw [restrictedDeflationTateNegOne, restrictedDeflationTateNegOneLE,
@@ -474,6 +477,63 @@ theorem tateZeroπ_comp_restrictedTateZeroDeflationLE :
     simp only [LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mapQ_apply]
   rw [← Category.assoc, key, Category.assoc]
 
+omit [TotallyDisconnectedSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
+/-- **The degree-`0` third-isomorphism transport on `tateZeroπ`.**  The canonical surjection
+`tateZeroπ : S_U_down^{(G/V)/Q} ↠ Ĥ⁰((G/V)/Q, subrepUD)` followed by
+`restrictedInfTransTateIso … 0` is the compatible-pair invariants map followed by
+`tateZeroπ (subrep_U)` (from `tateCohomologyIsoOfCompatiblePair_zero_conj`).  Extracted from
+`restrictedTateZeroDeflation_eq_layer`. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (ii)
+theorem tateZeroπ_comp_restrictedInfTransTateIso_zero :
+    @CFT.ProfiniteCohomology.tateZeroπ k
+        ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
+        (subrepUD h SU hU)
+        ≫ (restrictedInfTransTateIso h SU hU 0).hom
+      = ModuleCat.ofHom (compatibleInvariantsMap
+            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+                (toSubgroup_le h)).symm
+            (restrictedInfTransCoeffIso h SU hU))
+        ≫ CFT.ProfiniteCohomology.tateZeroπ
+            (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU) := by
+  have hconj := tateCohomologyIsoOfCompatiblePair_zero_conj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+    (restrictedInfTransCoeffIso h SU hU)
+  have hdef : (restrictedInfTransTateIso h SU hU 0).hom
+      = (CFT.Foundations.tateCohomologyIsoOfCompatiblePair
+          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+              (toSubgroup_le h)).symm
+          (restrictedInfTransCoeffIso h SU hU) 0).hom := rfl
+  have hconj' : (restrictedInfTransTateIso h SU hU 0).hom
+        ≫ (CFT.ProfiniteCohomology.tateCohomologyZeroIso
+            (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom
+      = (@CFT.ProfiniteCohomology.tateCohomologyZeroIso k
+          ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
+          (subrepUD h SU hU)).hom
+        ≫ ModuleCat.ofHom (Submodule.mapQ _ _
+            (compatibleInvariantsMap
+              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+                  (toSubgroup_le h)).symm
+              (restrictedInfTransCoeffIso h SU hU))
+            (compatibleInvariantsMap_norm_le
+              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+                  (toSubgroup_le h)).symm
+              (restrictedInfTransCoeffIso h SU hU))) := by
+    rw [hdef, ← hconj, Iso.hom_inv_id_assoc]
+  rw [← cancel_mono (CFT.ProfiniteCohomology.tateCohomologyZeroIso
+      (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom]
+  rw [Category.assoc, hconj', Category.assoc]
+  rw [CFT.ProfiniteCohomology.tateZeroπ_comp_tateCohomologyZeroIso_hom
+      (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)]
+  rw [← Category.assoc,
+    (@CFT.ProfiniteCohomology.tateZeroπ_comp_tateCohomologyZeroIso_hom k
+      ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
+      (subrepUD h SU hU))]
+  apply ModuleCat.hom_ext
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom]
+  apply LinearMap.ext
+  intro y
+  simp only [LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mapQ_apply]
+
 omit [TotallyDisconnectedSpace G] in
 include hcompat in
 /-- **Deliverable B1: the subrepUD-layer decomposition of the degree-`0`
@@ -497,54 +557,7 @@ theorem restrictedTateZeroDeflation_eq_layer :
       = restrictedTateZeroDeflationLE h SV SU hV hU hcompat
         ≫ (restrictedInfTransTateIso h SU hU 0).hom := by
   -- Transport at the `tateZeroπ` level: `tateZeroπ UD ≫ transport = ofHom compat ≫ tateZeroπ U`.
-  have hconj := tateCohomologyIsoOfCompatiblePair_zero_conj
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
-    (restrictedInfTransCoeffIso h SU hU)
-  have hTrans : @CFT.ProfiniteCohomology.tateZeroπ k
-        ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
-        (subrepUD h SU hU)
-        ≫ (restrictedInfTransTateIso h SU hU 0).hom
-      = ModuleCat.ofHom (compatibleInvariantsMap
-            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                (toSubgroup_le h)).symm
-            (restrictedInfTransCoeffIso h SU hU))
-        ≫ CFT.ProfiniteCohomology.tateZeroπ
-            (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU) := by
-    have hdef : (restrictedInfTransTateIso h SU hU 0).hom
-        = (CFT.Foundations.tateCohomologyIsoOfCompatiblePair
-            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                (toSubgroup_le h)).symm
-            (restrictedInfTransCoeffIso h SU hU) 0).hom := rfl
-    have hconj' : (restrictedInfTransTateIso h SU hU 0).hom
-          ≫ (CFT.ProfiniteCohomology.tateCohomologyZeroIso
-              (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom
-        = (@CFT.ProfiniteCohomology.tateCohomologyZeroIso k
-            ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
-            (subrepUD h SU hU)).hom
-          ≫ ModuleCat.ofHom (Submodule.mapQ _ _
-              (compatibleInvariantsMap
-                (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                    (toSubgroup_le h)).symm
-                (restrictedInfTransCoeffIso h SU hU))
-              (compatibleInvariantsMap_norm_le
-                (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-                    (toSubgroup_le h)).symm
-                (restrictedInfTransCoeffIso h SU hU))) := by
-      rw [hdef, ← hconj, Iso.hom_inv_id_assoc]
-    rw [← cancel_mono (CFT.ProfiniteCohomology.tateCohomologyZeroIso
-        (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom]
-    rw [Category.assoc, hconj', Category.assoc]
-    rw [CFT.ProfiniteCohomology.tateZeroπ_comp_tateCohomologyZeroIso_hom
-        (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)]
-    rw [← Category.assoc,
-      (@CFT.ProfiniteCohomology.tateZeroπ_comp_tateCohomologyZeroIso_hom k
-        ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) _ _ _
-        (subrepUD h SU hU))]
-    apply ModuleCat.hom_ext
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom]
-    apply LinearMap.ext
-    intro y
-    simp only [LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mapQ_apply]
+  have hTrans := tateZeroπ_comp_restrictedInfTransTateIso_zero h SU hU
   have hepi : Epi (CFT.ProfiniteCohomology.tateZeroπ
       (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)) :=
     (ModuleCat.epi_iff_surjective _).2 (CFT.ProfiniteCohomology.tateZeroπ_surjective _)

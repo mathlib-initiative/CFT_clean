@@ -95,3 +95,4 @@ notes: |
   - Next time `simp only [someDef]` unfolds one of our definitions in a proof, try `rw [someDef]` first: simp applies
     the rfl equation lemma by dsimp (no proof term, the kernel unfolds), `rw` leaves the equation-lemma constant in
     the term, and the definition drops out of the load-bearing set (3 definitions here, `scripts/seamprobe.py`).
+  harvested: port-slab-09-finalize

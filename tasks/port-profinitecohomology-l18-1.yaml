@@ -76,3 +76,4 @@ notes: |
   - Next time `rw [h]` fails after unfolding a def with `haveI` instances in its statement, `h.trans` (or
     `convert h using 3`) still closes it at implicit transparency — check with seamcheck rather than reaching
     for a marker.
+  harvested: port-slab-09-finalize

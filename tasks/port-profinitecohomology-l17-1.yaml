@@ -80,3 +80,4 @@ notes: |
     `ours` seams and a default-transparency whnf timeout in one go.
   - Next time, re-test every source `maxHeartbeats` / `linter.*` option by deleting it first: both here
     were dead on rc3.
+  harvested: port-slab-09-finalize

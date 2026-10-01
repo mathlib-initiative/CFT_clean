@@ -118,3 +118,4 @@ notes: |
   - Watch for: on this machine a full `lake build` after tagging deep Foundations definitions took ~10 min
     (4490 jobs), cheap enough to verify tags directly instead of reasoning about dependents.
 
+  harvested: port-slab-09-finalize

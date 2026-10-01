@@ -141,3 +141,4 @@ notes: |
     - Watch for `apply congrArg` vs `congr 1` on `π (cocyclesMk f h) = π (cocyclesMk f' h')`: `congr 1` closes the goal
       by `rfl` through our definitions; `apply congrArg` + `ModuleCat.mono_iff_injective (iCocycles _ _)` +
       `iCocycles_mk` keeps the comparison propositional.
+  harvested: port-slab-09-finalize

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l11-1
 title: "Port 3 Cup module(s), import level 11, slab 6: TateBase, TateNegCupCochainICycles, TateNegTwoDiagonalValue"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l01-1, port-cup-l05-1, port-cup-l07-1, port-cup-l08-1, port-cup-l09-1, port-cup-l09-2, port-cup-l10-1]
 summary: "Port 3 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,39 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 11).
+
+  Session 1 (2026-10-02): all three modules ported, green, GATE PASS (`bash scripts/port-gate.sh`).
+  - Retired names (TateBase only): `CFT.Foundations.tateCohomology{,Functor}` -> Mathlib's bare
+    `tateCohomology{,Functor}`; `CFT.Foundations.tateδ` -> `TateCohomology.δ`;
+    `CFT.Foundations.tate_exact₁/₃` -> `TateCohomology.exact₁/₃` (all existing map rows / §C4 table).
+    No map entry added.
+  - Rule 1: the three file-level `attribute [local instance] Fintype.ofFinite` became one named
+    `noncomputable local instance fintypeOfFinite<Module> : Fintype G` per file (section variable
+    only, as TateNegTwoFirstFactor). The section-level `attribute [local reducible] shiftUp` (+
+    `allowUnsafeReducibility`) blocks were all dropped: `shiftUp` is `@[implicit_reducible]` here,
+    and the 5 rewrites that needed it (an `𝟙`/associator object spelled `shiftUp X` against a
+    projection codomain `cokernel (shiftUpHom X)`) now use `rw (transparency := .implicit) [...]`.
+  - Markers: all 20 source `respectTransparency.types false in` dropped except the two diagonal
+    contractions `cochainCup_componentNeg_diagonalHomEquiv_eq{,_qgen}` (their statements are only
+    type-correct at default; annotated `cause: upstream`, Mathlib-only load-bearing sets).
+  - Tagged `@[implicit_reducible]`: `CFT.Cup.indPairingLeft/Right` (iso hom ≫ indMap φ composites;
+    verdict files written). `Rep.EquivariantValueFun` seams removed by its api-lemma verdict
+    (`EquivariantValueFun.apply_smul` instead of `x.2`).
+  - erw: 24 of 37 demoted by `sweep_erw.py run/apply`; survivors noted in one section comment.
+  - Long proofs: `shiftDown_assoc_mid_square` (149 lines) split into two private route lemmas +
+    a 4-line assembly; four identical `indMap (𝟙 _) = 𝟙 _` haves in three proofs replaced by the
+    file's own `indMap_id`; three-question comments on the five proofs still > 40 lines.
+  - Not gate-counted, left: 8 NOT-CAPTURED TateBase rows list `CFT.Foundations.indTensorFirstIso`
+    (a `by`-built `Rep.mkIso`, not a wrapper) in their unminimised superset; the element API is
+    `indTensorFirstIso_hom_apply` (this file), the residue is `erw` coercion matching.
+
+  Lessons:
+  - Next time a source proof uses `attribute [local reducible] X` for a def that is already
+    `@[implicit_reducible]` here, delete it and use `rw (transparency := .implicit) [lemma]` on the
+    few rewrites that fail — `rw` matches at `.instances`, which does NOT unfold implicit_reducible.
+  - Next time, filter seamcheck rows on `needs_ours`, not on a `CFT.` name prefix: our
+    `Rep.EquivariantValueFun` lives under Mathlib's namespace and is `ours` by declaring module.
+  - Watch for running seamcheck concurrently with a build that rebuilds the module: it reports
+    SCRIPT-ERR ("object file … missing") and the module counts as unmeasured; rebuild first.
+  - `sweep_erw.py run --files CFT/Cup/Tate` also re-tests sibling landed modules matching the
+    substring (~10 min total here); pass the exact file path to keep it to the target.

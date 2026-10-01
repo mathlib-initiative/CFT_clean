@@ -878,12 +878,8 @@ theorem inclusion_naturality_negOne (F : FlexibleFamily A) {V U : OpenNormalSubg
   -- LHS: `φ.hom (N_{U/V} on quotient group) x`; RHS: `layerNormTransition h x`.
   -- The coefficient iso `φ` preserves underlying `A`-values (`infTransCoeffLinearEquiv`),
   -- and `normEndo_quotOfQuot_coe` matches the group-quotient norm with `layerNormTransition`.
-  change ((normEndo (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)
-        (((F.inclusion V).hom (x : F.residualRep V)) : Rep.quotientToInvariants A V.toSubgroup) :
-      Rep.quotientToInvariants A V.toSubgroup) : A)
-    = ((layerNormTransition (A := A) h
-        (((F.inclusion V).hom
-          (x : F.residualRep V)) : Rep.quotientToInvariants A V.toSubgroup)) : A)
+  rw [compatibleNormKerMap_coe, coeffMapNormKer_coe, hφdef, infTransCoeffIso_hom_hom_apply_coe,
+    coeffNormNormKer_coe, coeffMapNormKer_coe]
   exact normEndo_quotOfQuot_coe h _
 
 omit [TotallyDisconnectedSpace G] in

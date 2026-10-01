@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l14-3
 title: "Port 6 ClassFormations module(s), import level 14, slab 8: TateLESLimitExactNormSideExactFibre, TateLESUNNormQuotIntersection, TateProfiniteNegOneIsoQuot, TransportTermContinuity, UNDegreeZeroFlexibility, UNEx"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-2, port-classformations-l09-1, port-classformations-l10-1, port-classformations-l11-1, port-classformations-l11-2, port-classformations-l12-2, port-classformations-l13-1, port-classformations-l13-2, port-classformations-l13-3, port-classformations-l13-4, port-classformations-l13-5, port-profinitecohomology-l02-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,37 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 14).
+
+  Done 2026-10-05 (session 1): all six modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS
+  (73 theorems checked in the six modules + DeflationTermCompact; hidden ours 0, declared ours 0).
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row; also the qualified
+    `ProfiniteCohomology.fixedRep` in TransportTermContinuity, map row `CFT.ProfiniteCohomology.fixedRep`);
+    `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient` (TransportTermContinuity). No map entries added.
+  - Tags: `negOneLimitSub` (TateProfiniteNegOneIsoQuot; Submodule repackaging of the tagged `negOneLimit`,
+    statement-forced by `x.2.2 U` projections), `quotOfQuotOpen` (DeflationTermCompact; `OpenSubgroup` relabel of
+    `quotOfQuot`, statements of `tateTransportCoeff_continuous_*` mix both spellings in term mode).
+  - API lemmas: new `mem_exactNegOneFibreSet`; repointed to `mem_tateNegOneLimitSub`, `mem_negOneLimitSub`,
+    `mem_layerNormLimit`, `unLayerNorm_coe`, `tateNegOneDiagLinear_val_apply`, `tateNegOneDiag_val_apply`,
+    `layerEquiv_apply_coe`, `interLevelCompact_topology`, `infTransCoeffIso_hom_hom_apply_coe` + `Rep.hom_inv_apply`.
+    Verdict files: dashboard/definitions/CFT.ClassFormations.{negOneLimitSub,quotOfQuotOpen,tateNegOneDiagLinear,
+    tateNegOneLimitSub,unLayerNorm,UNFlexibleFamily.normSubImage,exactNegOneFibreSet}.json.
+  - The three port-source `set_option backward.isDefEq.respectTransparency.types false in` were dropped (only two
+    `hset` proofs needed them; `Iff.rfl`/`rw [mem_exactNegOneFibreSet, …, hcV]` closes them). File-level
+    `attribute [local instance] Fintype.ofFinite` in TransportTermContinuity removed: nothing needed it.
+  - Long proofs: `tateTermTopo_continuous_map` (51 lines) split — its negative-degree case is the new general
+    `mapRange_linearMap_continuous_induced`; the duplicated `hPU`/`key` blocks of `transportCoeff_continuous_hom/_inv`
+    became `preimSub_quotOfQuotOpen` and `layerTopology_continuous_of_eq`. No proof > 40 lines remains.
+  - Remaining hidden seams are convention or upstream only (`Finsupp.addEquivFunOnFinite` has no apply lemma in
+    Mathlib; the seam sits in `mapRange_linearMap_continuous_induced`).
+
+  Lessons:
+  - Next time, replace `simp only [d, …]` / `simp only [d_apply, …]` on one of our defs by `rw [d]` / `rw [d_apply]`
+    before anything else: simp turns rfl lemmas into dsimp steps and the checker charges the definition
+    (4 of the 12 hidden `ours` seams here; TechDebt.md §20).
+  - Next time, re-test every port-source `respectTransparency.types false in` by deleting it: here all three were
+    removable, the residue was a set-membership `simp` that `Iff.rfl` closes.
+  - When a port-source proof `letI`s explicit topologies, the unused-looking `let`s are often what elaborates a
+    later `Continuous` (instance search on `(tateComplex M).X _`): delete them one at a time with a build, and when
+    extracting a lemma put the `let`s before the first `refine` that needs the instance.
+  - `scripts/port-gate.sh` on a 6-module chunk took ~20 s after the full build had completed once (shared cache);
+    the seamcheck of 7 modules ~85 s (`time python3 dashboard/tools/seamcheck.py … `).

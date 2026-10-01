@@ -5097,6 +5097,37 @@
   "task": "port-cup-l08-1",
   "date": "2026-09-30"
  },
+ "CFT.Cup.Cohomology::backward.isDefEq.respectTransparency.types=false::cohomologyQuotEquiv_π": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.cycles"
+  ],
+  "note": "Declared marker carried over from port-source. Removing it breaks elaboration (`simp made no progress` at the `simp only [ModuleCat.comp_apply] at h` step, measured by deleting the marker and rebuilding CFT.Cup.Cohomology). seamcheck's load-bearing set is Mathlib-only: `HomologicalComplex.cycles` must unfold to Mathlib's `ShortComplex.cycles` of `(inhomogeneousCochains A).sc n` (our `cochainSC` is an abbrev for it). No CFT definition involved.",
+  "task": "port-cup-l20-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.Cohomology::backward.isDefEq.respectTransparency.types=false::mem_Zcoc_iff": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor"
+  ],
+  "note": "Declared marker carried over from port-source; removing it breaks the `rw` reading `(cochainSC A n).g` as `(inhomogeneousCochains A).d n (n+1)` (measured: `Tactic rewrite failed: Did not find an occurrence of the pattern`). Load-bearing set is Mathlib-only: `HomologicalComplex.sc` is `(shortComplexFunctor ..).obj K`, whose `g` component is not exposed at `.implicit` (plus convention `Function.Injective`). Our `cochainSC`/`Zcoc` are abbrevs and not in the set.",
+  "task": "port-cup-l20-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.Cohomology::backward.isDefEq.respectTransparency.types=false::range_cochainSC_f_succ": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor",
+   "LinearMap.range",
+   "Submodule.copy"
+  ],
+  "note": "Declared marker carried over from port-source; removing it breaks the `calc` (measured: `invalid 'calc' step, failed to synthesize Trans instance`). Load-bearing set is Mathlib-only: the `f` component of `HomologicalComplex.sc` (`shortComplexFunctor'`) and `LinearMap.range` (= `Submodule.copy` of `Submodule.map`). No CFT definition involved.",
+  "task": "port-cup-l20-1",
+  "date": "2026-10-01"
+ },
  "CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex::backward.isDefEq.respectTransparency=false::homologyIsoSc'_hom_naturality": {
   "cause": "upstream",
   "needs": [

@@ -82,6 +82,14 @@ noncomputable def residualInvariantsLimit :
     (fun _i _j hh =>
       (F.residualInvariantsTransition (OrderDual.ofDual_le_ofDual.mpr hh)).toAddMonoidHom)
 
+/-- Membership in `residualInvariantsLimit` (the unfolding point of the definition):
+coherence of the components under `residualInvariantsTransition`. -/
+theorem mem_residualInvariantsLimit
+    {x : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, (F.residualRep (OrderDual.ofDual U)).ρ.invariants} :
+    x ∈ F.residualInvariantsLimit ↔ ∀ ⦃i j : (OpenNormalSubgroup G)ᵒᵈ⦄ (hh : i ≤ j),
+      F.residualInvariantsTransition (OrderDual.ofDual_le_ofDual.mpr hh) (x j) = x i :=
+  Iff.rfl
+
 /-- **The componentwise-`mk` comparison map** `residualInvariantsLimit →+
 flexTateZeroLimit`: send a coherent residual-invariants family `(x_U)` to the
 coherent family of quotient classes `(mk x_U)`.  Degree-`0` residual-sub analogue
@@ -140,12 +148,12 @@ theorem flexTateZeroDiag_ker :
   rw [AddMonoidHom.mem_ker, mem_residualDenomLimit]
   constructor
   · intro h U
-    have hval := congrFun (congrArg Subtype.val h) U
-    simp only [flexTateZeroDiag_val_apply, ZeroMemClass.coe_zero, Pi.zero_apply] at hval
+    have hval : (F.flexTateZeroDiag x).val U = (0 : F.flexTateZeroLimit).val U := by rw [h]
+    rw [flexTateZeroDiag_val_apply, ZeroMemClass.coe_zero, Pi.zero_apply] at hval
     exact (Submodule.Quotient.mk_eq_zero _).mp hval
   · intro h
     apply Subtype.ext; funext U
-    simp only [flexTateZeroDiag_val_apply, ZeroMemClass.coe_zero, Pi.zero_apply]
+    rw [flexTateZeroDiag_val_apply, ZeroMemClass.coe_zero, Pi.zero_apply]
     exact (Submodule.Quotient.mk_eq_zero _).mpr (h U)
 
 /-- **A residual invariant's ambient `A`-value is `G`-invariant.**  An element of
@@ -186,10 +194,9 @@ theorem residualInvariantsLimit_transition_index_smul (x : F.residualInvariantsL
     ((x.val (OrderDual.toDual U)).1.1 : A)
       = (Fintype.card (U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup))
           • ((x.val (OrderDual.toDual V)).1.1 : A) := by
-  have hcoh := (mem_AddInvLim.mp x.2)
+  have hcoh := (F.mem_residualInvariantsLimit.mp x.2)
     (i := OrderDual.toDual U) (j := OrderDual.toDual V)
     (OrderDual.toDual_le_toDual.mpr h)
-  rw [LinearMap.toAddMonoidHom_coe] at hcoh
   have hv := congrArg
     (fun z : (F.residualRep U).ρ.invariants =>
       ((z.1.1 : Rep.quotientToInvariants A U.toSubgroup) : A)) hcoh
@@ -250,10 +257,9 @@ theorem residualInvariantsLimitTop_mem_universalNorms
   intro V
   have hle : V ≤ (topOpenNormal : OpenNormalSubgroup G) := fun g _ => Subgroup.mem_top g
   set w : Rep.quotientToInvariants A V.toSubgroup := (x.val (OrderDual.toDual V)).1.1 with hw
-  have hcoh := (mem_AddInvLim.mp x.2)
+  have hcoh := (F.mem_residualInvariantsLimit.mp x.2)
     (i := OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
     (j := OrderDual.toDual V) (OrderDual.toDual_le_toDual.mpr hle)
-  rw [LinearMap.toAddMonoidHom_coe] at hcoh
   have key : ((x.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))).1.1 : A)
       = ((layerNorm A V w : Rep.quotientToInvariants A V.toSubgroup) : A) := by
     have hv := congrArg
@@ -283,10 +289,9 @@ noncomputable def residualDenomLimitToUniversal :
       have hle : V ≤ (topOpenNormal : OpenNormalSubgroup G) := fun g _ => Subgroup.mem_top g
       set w : Rep.quotientToInvariants A V.toSubgroup :=
         (x.1.val (OrderDual.toDual V)).1.1 with hw
-      have hcoh := (mem_AddInvLim.mp x.1.2)
+      have hcoh := (F.mem_residualInvariantsLimit.mp x.1.2)
         (i := OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
         (j := OrderDual.toDual V) (OrderDual.toDual_le_toDual.mpr hle)
-      rw [LinearMap.toAddMonoidHom_coe] at hcoh
       have key : ((x.1.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))).1.1 : A)
           = ((layerNorm A V w : Rep.quotientToInvariants A V.toSubgroup) : A) := by
         have hv := congrArg

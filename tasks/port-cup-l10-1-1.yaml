@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l10-1-1
 title: "Land CFT/Cup/DiagonalChain.lean (port-cup-l10-1 remainder): split the six >200-line proofs, then annotate and land"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "The green, warning-free port of CFT.Cup.DiagonalChain (7650 lines) is parked at tasks/sources/drafts/port-cup-l10-1/DiagonalChain.lean because six tactic proofs exceed PORT_STANDARD rule 7's 200-line cap (diagonalφ_chain_neg 590, diagonalφ_chain_negPos 447, diagonalφ_chain_plusMinus 395, diagonalφ_chain_posNeg_caseD 236, diagonalφ_chain_negPos_AW_match 230, negPos_AW_interior_term1_tRegion_cancel 202). Split them (branch extraction), finish the seam/erw/rule-7 cleanup listed below, copy the file to CFT/Cup/DiagonalChain.lean and pass the gate."
@@ -65,3 +65,63 @@ notes: |
   Filed 2026-10-01 by port-cup-l10-1 (session 1): the other four modules of that chunk (TateCocycleICycles,
   TateConnectingCochain, TateNegOneTargetFactor, TateNegTwoFirstFactor) landed gate-clean; DiagonalChain was
   parked as a draft only because of rule 7 (> 200 lines: do not land).
+  2026-10-01 (port-cup-l10-1-1, session 2): LANDED at CFT/Cup/DiagonalChain.lean; draft deleted.
+  - Rule 7: every proof now < 200 lines (max 196: `diagonalφ_chain_minusPlus_AW_match`, measured raw lines
+    from `:= by` to the last line). Branch extractions (parent = case split + `exact`): `diagonalφ_chain_neg` ->
+    private `diagonalφ_chain_neg_corner/_edge/_interior` (the parent's leading `rw [diagonalφ_neg …]` moved into
+    each branch theorem and into the short p≤-2,q=-1 branch); `diagonalφ_chain_plusMinus` -> private
+    `diagonalφ_chain_plusMinus_boundary/_interior`. caseD: local `htIr`/`hscal` lifted to private lemmas
+    `eqToHom_termIso_inv_single_coeff'` (primed: an unprimed lemma of that name with a `Fin.cast` RHS already
+    exists ~line 2733) and `neg_one_pow_smul_eq_negOnePow_zsmul`; edge: `hcol` lifted to
+    `negEdge_tensorIso_single_collapse`, stale "blocked/see notes" comments cut. Earlier session-1 commits did
+    negPos_AW_match/_tRegion_cancel/negPos.
+  - Three-questions comment on all 33 proofs > 40 lines; the two general fixes they name are filed as
+    port-cup-l10-1-1-1 (ext-preamble lemma, 14 sites; bound-ℕ arity frame idiom for the neg branches).
+  - erw: 11 -> 3 (8 sites accept `rw`); kept at `negEdge_tensorIso_single_collapse`,
+    `diagonalφ_posNeg_term1_…` (`diagonalφ_posNeg_term1_front_faceDrop_succ`) and the
+    `reindexDiag_phiMinusPlus_dcomp_conj_d_single` site, each with a site comment (rw: "did not find an occurrence").
+  - (superseded by the revision below) `hseam` rfl ladder was left in session 2.
+  - Annotations added (dashboard/annotations.json): `CFT.Cup.DiagonalChain::backward.isDefEq.respectTransparency.types=false::`
+    `diagonalφ_chain_pos_faceSum` and `::diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush` (upstream, needs_ours []),
+    `CFT.Cup.DiagonalChain::maxRecDepth=8000::rhsTerm1_seam_reindexDiag_negEdge_single'` (upstream; partial needs
+    `Rep.ofMulActionDualIso`, existing api-lemma verdict). seamcheck .lake/seams_final.json: 105 checked, captured hidden
+    ours 0; 11 not-captured rows name only `Rep.ofMulActionDualIso` (+ `CFT.Cup.phiMinusPlusFun` once, no verdict yet —
+    not budgeted by the gate because not captured).
+  2026-10-01 (port-cup-l10-1-1, revision after reviewer request_changes, turn 2):
+  - §C18 ladders removed: `diagonalφ_chain_neg_edge`'s `have hseam … := rfl` + `rw [hseam]` and
+    `diagonalφ_chain_neg_corner`'s `rw [show seamNorm k H = … from rfl]` -> `rw [seamNorm_eq_sum]`; the
+    `Fintype.sum_equiv` then reindexes with `Equiv.funUnique (Fin 1) H` (the `inferInstanceAs (Unique (Fin 1))`
+    is gone). `diagonalφ_posNeg_norm_seam_reindex`'s `have he : … = Fin.cons (d 0) t := rfl; simp only [he]` ->
+    `simp only [Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply, Equiv.funUnique_apply, Equiv.refl_apply,
+    Fin.default_eq_zero]` plus `Fin.consEquiv_apply` in the back-factor `simp only` (it only fires there).
+    The remaining `have … : termEntries (-1) = 1 := rfl` / `termEntries 0 = 1 := rfl` are on `termEntries`,
+    already `@[implicit_reducible]` (CFT/Cup/DiagonalBasis.lean:83), so they are not seams.
+  - Annotation `…::maxRecDepth=8000::rhsTerm1_seam_reindexDiag_negEdge_single'`: kept `cause: upstream` after the
+    precedent test: the module prefix with `attribute [local irreducible] Rep.ofMulActionDualIso in` in front of the
+    lemma elaborates it (probe .lake/probe-ofMulActionDualIso-irreducible.lean, `lake env lean
+    -DmaxSynthPendingDepth=3 …`; the only error is the truncation cut in the next lemma). `needs` now lists the
+    Mathlib constants of the composite (`Module.Basis.toDualEquiv`, `MonoidAlgebra.tensorEquiv`, `Rep.ihom`,
+    `Rep.mkIso`, `Rep.tensorHomEquiv`) instead of `Rep.ofMulActionDualIso`.
+  - Rule 7 on `diagonalφ_chain_minusPlus_AW_match`: 196 -> 63 lines. Lifted private lemmas
+    `faceDrop_zero_append_rev` (general arity `m`; also replaces the corner's `hface0`),
+    `faceDrop_succ_append_rev` (interior face, arity `n + 1`) and the per-`τ` split
+    `termIso_inv_faceDropSum_append_rev`; `hT2`/`hb` replaced by one `simp only` on the goal. The corner's
+    `hface1` is the *last* face at arity 0 (collapses onto `τ`), not the interior face, so it stays local; both
+    rule-7 comments say so. All rule-7 line counts re-measured (.lake/upd.py).
+  - Stale erw/BUMP/"this run"/child-task-id comments cut in `diagonalφ_chain_pos` (hidt block),
+    `neg_corner_rhs2_strip` docstring, `diagonalφ_chain_neg_corner`, and the "extracted this session" phrases.
+  Lessons:
+  - Next time, extract a `by_cases` branch as `private theorem <parent>_<branch>` with the parent's statement plus the
+    branch hypotheses, and move any `rw` the parent did *before* the split into each branch theorem (the parent's
+    goal is then the original statement, so the branch closes by `exact`); a python dedent script did all five
+    branches green on the first build.
+  - Watch for name clashes when lifting a local `have` to a private lemma: this file already had an
+    `eqToHom_termIso_inv_single_coeff` with a different (`Fin.cast`) RHS; grep the name first.
+  - A lifted general lemma can stop firing in `simp only` where the identical local `have` fired (the tensor
+    `split_leg` here, cause not found in budget); if `simp` reports it unused, keep the local `have`.
+  - Measured costs on this module: seamcheck 21 min (run it with `nohup … &` and poll; an interrupted foreground
+    call loses the run); iterate on one proof with a truncated copy, `head -N file > .lake/probe.lean; lake env lean
+    -DmaxSynthPendingDepth=3 .lake/probe.lean` (~15 s vs ~60 s `lake build`) — without the `-D` (lakefile
+    `leanOptions`) unrelated proofs fail and mislead you.
+  - "seamcheck does not flag it" is no reason to keep a `have … := rfl` ladder on our definition when the row is
+    NOT-CAPTURED; use the definition's API lemma (`seamNorm_eq_sum`) and reindex the sum by an `Equiv`.

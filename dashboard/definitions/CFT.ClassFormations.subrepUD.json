@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.subrepUD",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] subrepUD` written right after the definition in `CFT.ClassFormations.RestrictedDeflationNeg` (signature text untouched for sigdiff); rebuilt the module and re-ran seamcheck.",
+   "outcome": "seam removed: no theorem of the module names this definition in its load-bearing set any more; module green, warning-free.",
+   "evidence": "python3 dashboard/tools/seamcheck.py … CFT.ClassFormations.RestrictedDeflationNeg: hidden `ours` before → after = 15 → 0 (.lake/seams4.json → .lake/seams5.json, task port-classformations-l09-1)."
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.subrepresentation` of the doubly-fixed representation at the pulled-back submodule `SUdown h SU` (with its invariance proof) — a named subrepresentation of known pieces, no new structure.",
+ "task": "port-classformations-l09-1",
+ "date": "2026-10-01"
+}

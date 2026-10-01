@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-05-finalize
 title: 'Slab 5 finalize: verify the 72 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l08-1
@@ -58,3 +58,39 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.CofinalH1ZeroResFormation, ClassFormations.CofinalTrivializingSubsystem, ClassFormations.DeflationNormBridge, ClassFormations.FiniteNakayamaTatePontryaginNat, ClassFormations.FlexibilityAugLimit, ClassFormations.NegOneNormKernelLimit, ClassFormations.RelativeTNDimShift, ClassFormations.ResWLayerCofinalNorms, ClassFormations.RestrictedDeflation, ClassFormations.SurjectivityColumn, ClassFormations.TateLESConnectingPosGen, ClassFormations.TateProfiniteZeroIsoQuot, ClassFormations.TransitionNormColumn, Cup.CochainDescent, Cup.DiagonalCornerBridge, Cup.DiagonalMixedAW, Cup.DiagonalMixedBridge, Cup.DiagonalMixedCancel, Cup.DiagonalNegEdgeBridge, Cup.DiagonalNegPos, Duality.DeflationCoeffCochainNegOne, Duality.DeflationLayerPreservation, Duality.DualPreValue, Duality.FreePresentation, ProfiniteCohomology.CoeffColimitIso, ProfiniteCohomology.ContinuousInvariantsShortExact, Profin
+
+  2026-10-01, session 1 (worktree_000164, base HEAD a284dad7f) — COMPLETE, no fix task needed (the one seam found was fixed here).
+  Step 1: `lake build` 4301 jobs green; `bash scripts/port-gate.sh` GATE PASS (before and after the fix below);
+  `sorry_check.py --tracked-json` = []. PR diff vs bc3127497 (= git merge-base main HEAD, the PR #22 merge) = 105 Lean
+  files (86 new / 19 edited): rule 1, warnings (.trace logs + gate log), sigdiff all OK (`.lake/pr-checks.sh`; 14
+  reshaped modules print 38 statements, this slab's 7 print 24). 17 slab modules (Cup l08/l09 + TransitionNormColumn)
+  were already on main via PR #22, unmeasured until now.
+  Step 2: 72 of 75 listed modules exist (FiniteNakayamaTatePontryaginNat, FiniteHeartADeflationDelta,
+  TateSurjInflationDelta re-levelled to 48/49). seamcheck `--cache none --jobs 12`, 07:12-07:36 UTC,
+  `.lake/slab-05-seams.json`: 554 checked (553 judged + 1 hb_timeout in ResSylow), 274 fail, 17 uncaptured (12 with
+  ours in the raw trace). `port_gate_check.py seams` on both bases: `hidden ours 0; declared ours 6`, rules 2-4 OK.
+  seam_report.py needs `--mathlib /tmp/seams/check_mathlib_broad.json`; hidden buckets ours 0 / upstream 64 /
+  convention 155 / unknown 11.
+  Step 3: the 9 unannotated uncaptured ours rows probed with a module-wide `attribute [local irreducible]` compile
+  (.lake/scratch/irr/, ~5 s each): DiagonalNegEdgeBridge, DiagonalNegNeg, DiagonalNegPos (Rep.ofMulActionDualIso),
+  TruncHomRelabel (5 verdict-less local defs) clean; HomComplexConnecting FAILED at `(by exact hY)` unfolding
+  homCochainComplexMap (api-lemma) in linearYonedaCupHomology_delta_left / _homComplexδ_right -> fixed with
+  `(homCochainComplexMap_f_hom_apply SC.g (p + q) Y).trans hY` (commit c1b00dbec; then clean, gate PASS). Seven missing
+  annotations written (cyclesCup def-level marker; the two HCC `.types` rows; DiagonalNegPos maxRecDepth 4000; three
+  captured upstream rows in CochainDescent/HomologyIndIsoCoinf). negPosAWRevEquiv re-verdicted deferred -> api-lemma
+  (owner port-cup-l10-1-1 complete, fix landed). Only slab-5 `difficult`: tateLayerRelabelIso (record complete).
+  Step 4: tasks/sources/slab-05-report.md, dashboard/slabs/slab-05.json (tags_landed 82).
+  Step 5: TechDebt.md §P5, §F34; Part II §8, §13, §20, §21 sharpened in place; net +67 lines.
+  Reviewer items (report §7): 13 proof bodies of 41-61 code lines without a three-questions comment; one more
+  `linter.unusedVariables` suppression (DiagonalNegPos); `autoImplicit false` on HomologyIndIsoCoinf.coinflationRelabelMap;
+  the `change` through cochainCupMap inside cyclesCup's body (def bodies are unmeasured); unmeasured rows
+  (ContinuousInflationDelta heartbeat DEFAULT-FAIL, ResSylow hb_timeout = private exists_layer_res_zero_of_continuousInf_eq).
+  Lessons:
+  - Next time, treat an uncaptured row naming an `ours` constant as unproven, not as noise: run the module-wide
+    `attribute [local irreducible]` compile on it; slab 4's ten all cleared, slab 5 had a real seam (§F34).
+  - Next time, compare every declared row's `needs` with dashboard/convention.json: non-convention Mathlib constants
+    make it `upstream`, which needs an annotation the gate never asks for (three found here, §20).
+  - Next time, list `git merge-base main HEAD`'s copy of each slab module first: modules carried to main by an earlier
+    PR (17 here) still need their slab-level check, and a fix to them is an edit judged against the merge base.
+  - Watch for seamcheck's `hb_timeout` count: the JSON does not name the theorem and the `.rows` file is deleted at
+    the end; copy `.lake/seamcheck/<Module>.*.rows` during the run to name it (tool gap).

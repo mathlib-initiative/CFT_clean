@@ -1,0 +1,1591 @@
+{
+ "summary": {
+  "modules": 1,
+  "lines": 0,
+  "checked": 102,
+  "ok": 56,
+  "fail": 46,
+  "hb_timeout": 0,
+  "fail_declared": 0,
+  "fail_hidden": 46,
+  "fail_weak_only": 0,
+  "fail_default_fail": 0,
+  "hidden_needs_ours": 35,
+  "hidden_needs_upstream_only": 11,
+  "hidden_needs_none_recorded": 0,
+  "fail_rate": 0.451,
+  "not_captured": 0,
+  "hidden_per_100_lines": null,
+  "check_ms_total": 7054,
+  "timed_out": 0,
+  "partial": 0,
+  "unmeasured_modules": [],
+  "script_errors": 0,
+  "cached": 0,
+  "cache_dir": null,
+  "top_unfolded_consts": [
+   [
+    "Quotient.liftOn'",
+    17
+   ],
+   [
+    "Quotient.mk",
+    17
+   ],
+   [
+    "Representation.Coinvariants.instAddCommGroup._aux_8",
+    12
+   ],
+   [
+    "Representation.ofQuotient",
+    12
+   ],
+   [
+    "MonoidHom.mk'",
+    12
+   ],
+   [
+    "Representation.Coinvariants",
+    12
+   ],
+   [
+    "Representation.Coinvariants.instModule._aux_1",
+    12
+   ],
+   [
+    "QuotientGroup.mk'",
+    12
+   ],
+   [
+    "Con.liftOn",
+    12
+   ],
+   [
+    "Representation.Coinvariants.instAddCommGroup._aux_1",
+    12
+   ]
+  ]
+ },
+ "modules": [
+  {
+   "module": "CFT.ClassFormations.RestrictedDeflationTransition",
+   "lines": 0,
+   "timed_out": false,
+   "completed": true,
+   "script_errors": [],
+   "partial": false,
+   "timeout_s": 3800,
+   "checked": 102,
+   "ok": 56,
+   "fail": 46,
+   "hb_timeout": 0,
+   "fail_declared": 0,
+   "fail_hidden": 46,
+   "fail_weak_only": 0,
+   "fail_default_fail": 0,
+   "hidden_needs_ours": 35,
+   "hidden_needs_upstream_only": 11,
+   "hidden_needs_none_recorded": 0,
+   "check_ms_total": 7054,
+   "check_ms_max": 1658,
+   "top_consts": [
+    [
+     "Quotient.liftOn'",
+     17
+    ],
+    [
+     "Quotient.mk",
+     17
+    ],
+    [
+     "Representation.Coinvariants.instAddCommGroup._aux_8",
+     12
+    ],
+    [
+     "Representation.ofQuotient",
+     12
+    ],
+    [
+     "MonoidHom.mk'",
+     12
+    ],
+    [
+     "Representation.Coinvariants",
+     12
+    ],
+    [
+     "Representation.Coinvariants.instModule._aux_1",
+     12
+    ],
+    [
+     "QuotientGroup.mk'",
+     12
+    ],
+    [
+     "Con.liftOn",
+     12
+    ],
+    [
+     "Representation.Coinvariants.instAddCommGroup._aux_1",
+     12
+    ]
+   ],
+   "not_captured": 0,
+   "fails": [
+    {
+     "name": "CFT.ClassFormations.subrepUDIso_restrictedCoeffNormLE",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.toAddMonoidHom",
+      "LinearMap.ofClass",
+      "Quotient.liftOn'",
+      "AddCon.liftOn",
+      "Submodule.Quotient.mk",
+      "AddCon.lift",
+      "Representation.IntertwiningMap.comp",
+      "Representation.Coinvariants.map",
+      "Quotient.mk",
+      "Representation.Coinvariants.mk",
+      "Submodule.mkQ",
+      "Rep.quotientToCoinvariantsFunctor",
+      "Function.Injective",
+      "Submodule.liftQ",
+      "Representation.Coinvariants.lift",
+      "QuotientAddGroup.lift"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "LinearMap.toAddMonoidHom": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "LinearMap.ofClass": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "AddCon.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Submodule.Quotient.mk": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "AddCon.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "Representation.Coinvariants.map": "Mathlib.RepresentationTheory.Coinvariants",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants.mk": "Mathlib.RepresentationTheory.Coinvariants",
+      "Submodule.mkQ": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "Rep.quotientToCoinvariantsFunctor": "Mathlib.RepresentationTheory.Coinvariants",
+      "Function.Injective": "Init.Data.Function",
+      "Submodule.liftQ": "Mathlib.LinearAlgebra.Quotient.Basic",
+      "Representation.Coinvariants.lift": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientAddGroup.lift": "Mathlib.GroupTheory.QuotientGroup.Defs"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG CFT.ClassFormations.restrictedCoeffNormLE h SV' SU' hV' hU'   hcompat' : ((A'.quotientToInvariants \u2191V.toOpenSubgroup).subrepresentation SV' hV').quotientToC"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex_shortExact",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG CFT.ClassFormations.restrictedInfTransCoeffIso h D.SU\u2081   \u22ef : Rep.res (QuotientGroup.quotientQuotientEquivQuotient \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup \u22ef).sym"
+    },
+    {
+     "name": "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.restrictedDeflationHomology_naturality_neg",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.toAddMonoidHom",
+      "LinearMap.ofClass",
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "MonoidHom.mk'",
+      "Quotient.liftOn'",
+      "AddCon.liftOn",
+      "Submodule.Quotient.mk",
+      "AddCon.lift",
+      "Representation.IntertwiningMap.comp",
+      "Representation.Coinvariants.map",
+      "Quotient.mk",
+      "Representation.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1",
+      "QuotientGroup.mk'",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "Representation.Coinvariants.mk",
+      "Submodule.mkQ",
+      "Rep.quotientToCoinvariantsFunctor",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Submodule.liftQ",
+      "Con.lift",
+      "Representation.Coinvariants.lift",
+      "QuotientAddGroup.lift"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "LinearMap.toAddMonoidHom": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "LinearMap.ofClass": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "AddCon.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Submodule.Quotient.mk": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "AddCon.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "Representation.Coinvariants.map": "Mathlib.RepresentationTheory.Coinvariants",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.mk": "Mathlib.RepresentationTheory.Coinvariants",
+      "Submodule.mkQ": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "Rep.quotientToCoinvariantsFunctor": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Submodule.liftQ": "Mathlib.LinearAlgebra.Quotient.Basic",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Representation.Coinvariants.lift": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientAddGroup.lift": "Mathlib.GroupTheory.QuotientGroup.Defs"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG (Rep.resFunctor (QuotientGroup.mk' (CFT.Foundations.quotOfQuot \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup))).map   (CFT.ClassFormations.restrictedCoeffNormLE h SV'"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES.coeff_naturality_g",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "MonoidHom.mk'",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2082",
+      "Quotient.liftOn'",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2083",
+      "Quotient.mk",
+      "Representation.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1",
+      "QuotientGroup.mk'",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Con.lift"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2082",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2083"
+     ],
+     "needs_modules": {
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2082": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2083": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG (Rep.resFunctor (QuotientGroup.mk' (CFT.Foundations.quotOfQuot \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup))).map   (CFT.ClassFormations.restrictedCoeffNormLE h D.S"
+    },
+    {
+     "name": "CFT.ClassFormations.FlexibleFamily.inclusion_deflationLayer_naturality_neg",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "groupHomology.functor"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "groupHomology.functor": "Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG groupHomology.map (MonoidHom.id (G \u29f8 \u2191V.toOpenSubgroup)) (F.inclusion V)   n : groupHomology (F.residualRep V) n \u27f6   groupHomology (A.quotientToInvariants \u2191"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES.restrictedInfTransTateIso_\u03b4_naturality",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG CFT.ClassFormations.restrictedInfTransCoeffIso h D.SU\u2081   \u22ef : Rep.res (QuotientGroup.quotientQuotientEquivQuotient \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup \u22ef).sym"
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedInfTransCoeffLinearEquiv_subrepUDIso_hom",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResIso",
+      "Representation.IntertwiningMap.comp",
+      "Representation.IntertwiningMap.id"
+     ],
+     "needs_ours": [
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResIso"
+     ],
+     "needs_modules": {
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResIso": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "Representation.IntertwiningMap.id": "Mathlib.RepresentationTheory.Intertwining"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG congrArg (fun p => (Rep.Hom.hom p) w)   (CFT.ClassFormations.restrictedInfTransCoeffIso h SU'       hU').inv_hom_id : (Rep.Hom.hom       (CategoryTheory.Cat"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES'.restrictedTate\u03b4_deflationCore_negTwo",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Eq.mpr",
+      "CategoryTheory.eqToHom",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "Eq.mpr": "Init.Core",
+      "CategoryTheory.eqToHom": "Mathlib.CategoryTheory.EqToHom",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "LET CFT.ProfiniteCohomology.tateNegTwo_tate\u03b4_conj_eq_homology\u03b4   D.shortExactV : CategoryTheory.CategoryStruct.comp     (CFT.ProfiniteCohomology.tateNegIsoHomol"
+    },
+    {
+     "name": "CFT.ClassFormations.FlexibleFamily.inclusion_naturality_neg",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.FlexibleFamily.transition"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.FlexibleFamily.transition"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.FlexibleFamily.transition": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG Eq.mpr   (id     (congrArg       (fun _a =>         CategoryTheory.CategoryStruct.comp ((tateCohomologyFunctor i).map (F.inclusion V))             (Category"
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedTate\u03b4_comp_deflationTransition'",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.RestrictedTate\u03b4DeflationSquare'",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.RestrictedTate\u03b4DeflationSquare'",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.RestrictedTate\u03b4DeflationSquare'": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG Eq.mpr   (id     (congrArg       (fun _a =>         CategoryTheory.CategoryStruct.comp (TateCohomology.\u03b4 D.shortExactV (-2)) _a =           CategoryTheory.C"
+    },
+    {
+     "name": "CFT.ClassFormations.FlexibleFamily.flexibilityLimit\u03c0_comp_inclusion",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.FlexibleFamily.flexibilityComparison",
+      "CFT.ClassFormations.FlexibleFamily.flexibilityComparisonCone"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.FlexibleFamily.flexibilityComparison",
+      "CFT.ClassFormations.FlexibleFamily.flexibilityComparisonCone"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.FlexibleFamily.flexibilityComparison": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "CFT.ClassFormations.FlexibleFamily.flexibilityComparisonCone": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG CategoryTheory.Limits.limit.lift (CFT.ProfiniteCohomology.tateProfiniteDiagram A i \u22ef)   (F.flexibilityComparisonCone i     hi) : (F.flexibilityComparisonCon"
+    },
+    {
+     "name": "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.CompatibleRestrictedSES.restrictedDeflCoeffFamily_naturality",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.ofClass",
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "MonoidHom.mk'",
+      "Quotient.liftOn'",
+      "CFT.ClassFormations.restrictedNormTransition",
+      "Representation.IntertwiningMap.comp",
+      "Equiv.subtypeEquiv",
+      "CFT.ClassFormations.restrictedInfTransCoeffLinearEquiv",
+      "Rep.mkIso",
+      "LinearEquiv.ofEq",
+      "Quotient.mk",
+      "LinearMap.domRestrict",
+      "Representation.Coinvariants",
+      "Representation.Equiv.mk",
+      "Representation.Coinvariants.instModule._aux_1",
+      "QuotientGroup.mk'",
+      "Equiv.subtypeEquivProp",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "LinearEquiv.submoduleMap",
+      "Submodule.subtype",
+      "LinearMap.codRestrict",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Con.lift",
+      "Equiv.refl",
+      "LinearEquiv.trans",
+      "Set.equivOfEq"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.restrictedNormTransition",
+      "CFT.ClassFormations.restrictedInfTransCoeffLinearEquiv"
+     ],
+     "needs_modules": {
+      "LinearMap.ofClass": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "CFT.ClassFormations.restrictedNormTransition": "CFT.ClassFormations.RestrictedDeflation",
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "Equiv.subtypeEquiv": "Mathlib.Logic.Equiv.Basic",
+      "CFT.ClassFormations.restrictedInfTransCoeffLinearEquiv": "CFT.ClassFormations.RestrictedDeflationNeg",
+      "Rep.mkIso": "Mathlib.RepresentationTheory.Rep.Basic",
+      "LinearEquiv.ofEq": "Mathlib.Algebra.Module.Submodule.Equiv",
+      "Quotient.mk": "Init.Core",
+      "LinearMap.domRestrict": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Equiv.mk": "Mathlib.RepresentationTheory.Intertwining",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Equiv.subtypeEquivProp": "Mathlib.Logic.Equiv.Basic",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "LinearEquiv.submoduleMap": "Mathlib.Algebra.Module.Submodule.Map",
+      "Submodule.subtype": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "LinearMap.codRestrict": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Equiv.refl": "Mathlib.Logic.Equiv.Defs",
+      "LinearEquiv.trans": "Mathlib.Algebra.Module.Equiv.Defs",
+      "Set.equivOfEq": "Mathlib.Logic.Equiv.Set"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG (Rep.resFunctor (QuotientGroup.mk' (CFT.Foundations.quotOfQuot \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup))).map   (CFT.ClassFormations.restrictedCoeffNormLE h SVb"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES'.coeff_naturality_g",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "MonoidHom.mk'",
+      "Quotient.liftOn'",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2083",
+      "Quotient.mk",
+      "Representation.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1",
+      "QuotientGroup.mk'",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2082",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Con.lift"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2083",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2082"
+     ],
+     "needs_modules": {
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2083": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2082": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG (Rep.resFunctor (QuotientGroup.mk' (CFT.Foundations.quotOfQuot \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup))).map   (CFT.ClassFormations.restrictedCoeffNormLE h D.S"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES'.restrictedInfTransTateIso_\u03b4_naturality",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG CFT.ClassFormations.restrictedInfTransCoeffIso h D.SU\u2081   \u22ef : Rep.res (QuotientGroup.quotientQuotientEquivQuotient \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup \u22ef).sym"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES'.\u03b4_comp_restrictedDeflationHomologyLE",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "MonoidHom.mk'",
+      "Quotient.liftOn'",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2083",
+      "Quotient.mk",
+      "Representation.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2081",
+      "QuotientGroup.mk'",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Con.lift",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2083",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2081",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2083": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2081": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG groupHomology.\u03b4 \u22ef n (n - 1)   \u22ef : groupHomology D.subrepUDShortComplex.X\u2083 n \u27f6   groupHomology D.subrepUDShortComplex.X\u2081     (n - 1) \u2260 groupHomology (CFT.Cla"
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedDeflationTateNegLayer_naturality_neg",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "groupHomology.functor"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "groupHomology.functor": "Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG groupHomology.map (MonoidHom.id (G \u29f8 \u2191V.toOpenSubgroup)) \u03c6V.hom   n : groupHomology ((A.quotientToInvariants \u2191V.toOpenSubgroup).subrepresentation SV hV) n \u27f6"
+    },
+    {
+     "name": "CFT.ClassFormations.subrepUDHom_restrictedInfTransCoeffIso",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResHom"
+     ],
+     "needs_ours": [
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResHom"
+     ],
+     "needs_modules": {
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResHom": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG Eq.trans   (CategoryTheory.Category.assoc (CFT.ClassFormations.restrictedInfTransCoeffIso h SU hU).hom     (CategoryTheory.CategoryStruct.comp \u03c6U (CFT.Class"
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedDeflationTateNegLayer_naturality_neg'",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "groupHomology.functor"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "groupHomology.functor": "Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG groupHomology.map (MonoidHom.id (G \u29f8 \u2191V.toOpenSubgroup)) \u03c6V   n : groupHomology ((A.quotientToInvariants \u2191V.toOpenSubgroup).subrepresentation SV hV) n \u27f6   g"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES.restrictedTate\u03b4_deflationCore_neg",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG groupHomology.\u03b4 \u22ef n (n - 1)   \u22ef : groupHomology D.subrepUDShortComplex.X\u2083 n \u27f6   groupHomology D.subrepUDShortComplex.X\u2081     (n - 1) \u2260 groupHomology (CFT.Cla"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDg_resFunctor_map",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDg"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDg"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDg": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG of_eq_true   (eq_self     (Rep.Hom.hom         (CategoryTheory.CategoryStruct.comp (CFT.ClassFormations.restrictedInfTransCoeffIso h D.SU\u2082 D.hU\u2082).hom       "
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedDeflationTransition_naturality_hom_negOne",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.toAddMonoidHom",
+      "Quotient.liftOn'",
+      "AddCon.liftOn",
+      "Submodule.Quotient.mk",
+      "AddCon.lift",
+      "Quotient.mk",
+      "Submodule.mapQ",
+      "CFT.ClassFormations.restrictedDeflationTateNegOne",
+      "Submodule.mkQ",
+      "Submodule.liftQ",
+      "QuotientAddGroup.lift"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.restrictedDeflationTateNegOne"
+     ],
+     "needs_modules": {
+      "LinearMap.toAddMonoidHom": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "AddCon.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Submodule.Quotient.mk": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "AddCon.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Quotient.mk": "Init.Core",
+      "Submodule.mapQ": "Mathlib.LinearAlgebra.Quotient.Basic",
+      "CFT.ClassFormations.restrictedDeflationTateNegOne": "CFT.ClassFormations.RestrictedDeflation",
+      "Submodule.mkQ": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "Submodule.liftQ": "Mathlib.LinearAlgebra.Quotient.Basic",
+      "QuotientAddGroup.lift": "Mathlib.GroupTheory.QuotientGroup.Defs"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "LET rfl : CFT.ClassFormations.restrictedDeflationTateNegOne h SV SU hV hU hcompat =   CFT.ClassFormations.restrictedDeflationTateNegOne h SV SU hV hU     hcompa"
+    },
+    {
+     "name": "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.FlexibleFamily.inclusion_deflationHomology_naturality_neg",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.ofClass",
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "CFT.ClassFormations.FlexibleFamily.inclusion",
+      "MonoidHom.mk'",
+      "Quotient.liftOn'",
+      "Representation.IntertwiningMap.comp",
+      "Con.Quotient",
+      "Quotient.mk",
+      "QuotientGroup.con",
+      "Representation.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1",
+      "QuotientGroup.mk'",
+      "Rep.subtype",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "Submodule.subtype",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Con.lift"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.FlexibleFamily.inclusion"
+     ],
+     "needs_modules": {
+      "LinearMap.ofClass": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "CFT.ClassFormations.FlexibleFamily.inclusion": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "Con.Quotient": "Mathlib.GroupTheory.Congruence.Defs",
+      "Quotient.mk": "Init.Core",
+      "QuotientGroup.con": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Rep.subtype": "Mathlib.RepresentationTheory.Rep.Basic",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "Submodule.subtype": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG (Rep.resFunctor (QuotientGroup.mk' (CFT.Foundations.quotOfQuot \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup))).map   (CFT.ProfiniteCohomology.coeffNorm (A.quotientTo"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDf_comp_subrepUDg",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Function.Injective"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "Function.Injective": "Init.Data.Function"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "NOT-A-PI Function.Injective   (Rep.resFunctor       (QuotientGroup.quotientQuotientEquivQuotient (\u2191V.toOpenSubgroup) (\u2191U.toOpenSubgroup) h).symm.toMonoidHom).ma"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES.coeff_naturality_f",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "MonoidHom.mk'",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2082",
+      "Quotient.liftOn'",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2081",
+      "Quotient.mk",
+      "Representation.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1",
+      "QuotientGroup.mk'",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Con.lift"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2082",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2081"
+     ],
+     "needs_modules": {
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2082": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2081": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG (Rep.resFunctor (QuotientGroup.mk' (CFT.Foundations.quotOfQuot \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup))).map   (CFT.ClassFormations.restrictedCoeffNormLE h D.S"
+    },
+    {
+     "name": "CFT.ClassFormations.subrepUDIso_restrictedInfTransCoeffIso",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResIso"
+     ],
+     "needs_ours": [
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResIso"
+     ],
+     "needs_modules": {
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResIso": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG Eq.trans   (CategoryTheory.Category.assoc (CFT.ClassFormations.restrictedInfTransCoeffIso h SU hU).hom     (CategoryTheory.CategoryStruct.comp \u03c6U.hom (CFT.C"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES.restrictedTate\u03b4_deflationCore_negTwo",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Eq.mpr",
+      "CategoryTheory.eqToHom",
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "Eq.mpr": "Init.Core",
+      "CategoryTheory.eqToHom": "Mathlib.CategoryTheory.EqToHom",
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "LET CFT.ProfiniteCohomology.tateNegTwo_tate\u03b4_conj_eq_homology\u03b4   D.shortExactV : CategoryTheory.CategoryStruct.comp     (CFT.ProfiniteCohomology.tateNegIsoHomol"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDf_resFunctor_map",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDf"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDf"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDf": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG of_eq_true   (eq_self     (Rep.Hom.hom         (CategoryTheory.CategoryStruct.comp (CFT.ClassFormations.restrictedInfTransCoeffIso h D.SU\u2081 D.hU\u2081).hom       "
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Rep.mkIso",
+      "Representation.Equiv.mk",
+      "CFT.ClassFormations.restrictedDeflationTateNegOne"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.restrictedDeflationTateNegOne"
+     ],
+     "needs_modules": {
+      "Rep.mkIso": "Mathlib.RepresentationTheory.Rep.Basic",
+      "Representation.Equiv.mk": "Mathlib.RepresentationTheory.Intertwining",
+      "CFT.ClassFormations.restrictedDeflationTateNegOne": "CFT.ClassFormations.RestrictedDeflation"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "LET rfl : (Rep.Hom.hom (CFT.ClassFormations.restrictedInfTransCoeffIso h SU hU).hom)     \u2191((CFT.ClassFormations.restrictedCoeffNormLEKer h SV SU hV hU hcompat) "
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedDeflationHomologyLE_self_transport",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.ofClass",
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "Rep.homEquiv",
+      "MonoidHom.mk'",
+      "Quotient.liftOn'",
+      "Representation.IntertwiningMap.comp",
+      "Rep.mkIso",
+      "Quotient.mk",
+      "Representation.Coinvariants",
+      "Representation.Equiv.mk",
+      "Representation.Coinvariants.instModule._aux_1",
+      "QuotientGroup.mk'",
+      "Con.liftOn",
+      "groupHomology.functor",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Con.lift",
+      "MulEquiv.symm",
+      "Representation.IntertwiningMap.id",
+      "LinearMap.intertwiningMap_of_isIntertwiningMap"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "LinearMap.ofClass": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "Rep.homEquiv": "Mathlib.RepresentationTheory.Rep.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "Rep.mkIso": "Mathlib.RepresentationTheory.Rep.Basic",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Equiv.mk": "Mathlib.RepresentationTheory.Intertwining",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "groupHomology.functor": "Mathlib.RepresentationTheory.Homological.GroupHomology.Functoriality",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "MulEquiv.symm": "Mathlib.Algebra.Group.Equiv.Defs",
+      "Representation.IntertwiningMap.id": "Mathlib.RepresentationTheory.Intertwining",
+      "LinearMap.intertwiningMap_of_isIntertwiningMap": "Mathlib.RepresentationTheory.Intertwining"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG CFT.Foundations.resSymmResHom   (QuotientGroup.quotientQuotientEquivQuotient \u2191U.toOpenSubgroup \u2191U.toOpenSubgroup \u22ef).symm   (CFT.ClassFormations.subrepUD \u22ef S"
+    },
+    {
+     "name": "CFT.ClassFormations.resFunctor_map_subrepUDHom",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "MulEquiv.toMonoidHom",
+      "CFT.ClassFormations.subrepUDHom"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.subrepUDHom"
+     ],
+     "needs_modules": {
+      "MulEquiv.toMonoidHom": "Mathlib.Algebra.Group.Equiv.Defs",
+      "CFT.ClassFormations.subrepUDHom": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG MulEquiv.surjective   (QuotientGroup.quotientQuotientEquivQuotient (\u2191V.toOpenSubgroup) (\u2191U.toOpenSubgroup)       h).symm : Function.Surjective   \u21d1(QuotientG"
+    },
+    {
+     "name": "CFT.ClassFormations.FlexibleFamily.inclusion_naturality_negOne",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.toAddMonoidHom",
+      "CFT.ProfiniteCohomology.compatibleNormKerMap",
+      "CFT.ClassFormations.FlexibleFamily.inclusion",
+      "Quotient.liftOn'",
+      "CFT.ClassFormations.restrictedNormTransition",
+      "AddCon.liftOn",
+      "Submodule.Quotient.mk",
+      "AddCon.lift",
+      "Rep.mkIso",
+      "CFT.ProfiniteCohomology.coeffMapNormKer",
+      "Quotient.mk",
+      "Representation.Equiv.mk",
+      "Submodule.mapQ",
+      "CFT.ClassFormations.restrictedCoeffNormKer",
+      "CFT.ClassFormations.restrictedDeflationTateNegOne",
+      "Rep.subtype",
+      "Submodule.subtype",
+      "LinearMap.codRestrict",
+      "Submodule.mkQ",
+      "Submodule.liftQ",
+      "CFT.ClassFormations.FlexibleFamily.transition",
+      "CFT.ProfiniteCohomology.coeffNormNormKer",
+      "QuotientAddGroup.lift"
+     ],
+     "needs_ours": [
+      "CFT.ProfiniteCohomology.compatibleNormKerMap",
+      "CFT.ClassFormations.FlexibleFamily.inclusion",
+      "CFT.ClassFormations.restrictedNormTransition",
+      "CFT.ProfiniteCohomology.coeffMapNormKer",
+      "CFT.ClassFormations.restrictedCoeffNormKer",
+      "CFT.ClassFormations.restrictedDeflationTateNegOne",
+      "CFT.ClassFormations.FlexibleFamily.transition",
+      "CFT.ProfiniteCohomology.coeffNormNormKer"
+     ],
+     "needs_modules": {
+      "LinearMap.toAddMonoidHom": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "CFT.ProfiniteCohomology.compatibleNormKerMap": "CFT.ProfiniteCohomology.TateNegOneNaturality",
+      "CFT.ClassFormations.FlexibleFamily.inclusion": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "CFT.ClassFormations.restrictedNormTransition": "CFT.ClassFormations.RestrictedDeflation",
+      "AddCon.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Submodule.Quotient.mk": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "AddCon.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Rep.mkIso": "Mathlib.RepresentationTheory.Rep.Basic",
+      "CFT.ProfiniteCohomology.coeffMapNormKer": "CFT.ProfiniteCohomology.TateNegOneCoeffNaturality",
+      "Quotient.mk": "Init.Core",
+      "Representation.Equiv.mk": "Mathlib.RepresentationTheory.Intertwining",
+      "Submodule.mapQ": "Mathlib.LinearAlgebra.Quotient.Basic",
+      "CFT.ClassFormations.restrictedCoeffNormKer": "CFT.ClassFormations.RestrictedDeflation",
+      "CFT.ClassFormations.restrictedDeflationTateNegOne": "CFT.ClassFormations.RestrictedDeflation",
+      "Rep.subtype": "Mathlib.RepresentationTheory.Rep.Basic",
+      "Submodule.subtype": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "LinearMap.codRestrict": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "Submodule.mkQ": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "Submodule.liftQ": "Mathlib.LinearAlgebra.Quotient.Basic",
+      "CFT.ClassFormations.FlexibleFamily.transition": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "CFT.ProfiniteCohomology.coeffNormNormKer": "CFT.ProfiniteCohomology.Deflation",
+      "QuotientAddGroup.lift": "Mathlib.GroupTheory.QuotientGroup.Defs"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "LET CFT.ClassFormations.restrictedDeflationTransition_negOne h (F.sub V) (F.sub U)   (CFT.ClassFormations.FlexibleFamily.sub_le_comap F V) (CFT.ClassFormations."
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDf_resFunctor_map",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDf"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDf"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDf": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG of_eq_true   (eq_self     (Rep.Hom.hom         (CategoryTheory.CategoryStruct.comp (CFT.ClassFormations.restrictedInfTransCoeffIso h D.SU\u2081 D.hU\u2081).hom       "
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedInfTransCoeffLinearEquiv_subrepUDHom",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Representation.IntertwiningMap.comp",
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResHom",
+      "Representation.IntertwiningMap.id"
+     ],
+     "needs_ours": [
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResHom"
+     ],
+     "needs_modules": {
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.subrepUDResHom": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Representation.IntertwiningMap.id": "Mathlib.RepresentationTheory.Intertwining"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG congrArg (fun p => (Rep.Hom.hom p) w)   (CFT.ClassFormations.restrictedInfTransCoeffIso h SU'       hU').inv_hom_id : (Rep.Hom.hom       (CategoryTheory.Cat"
+    },
+    {
+     "name": "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.restrictedDeflationHomology_naturality_neg'",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.toAddMonoidHom",
+      "LinearMap.ofClass",
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "MonoidHom.mk'",
+      "Quotient.liftOn'",
+      "AddCon.liftOn",
+      "Submodule.Quotient.mk",
+      "AddCon.lift",
+      "Representation.IntertwiningMap.comp",
+      "Representation.Coinvariants.map",
+      "Quotient.mk",
+      "Representation.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1",
+      "QuotientGroup.mk'",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "Representation.Coinvariants.mk",
+      "Submodule.mkQ",
+      "Rep.quotientToCoinvariantsFunctor",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Submodule.liftQ",
+      "Con.lift",
+      "Representation.Coinvariants.lift",
+      "QuotientAddGroup.lift"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "LinearMap.toAddMonoidHom": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "LinearMap.ofClass": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "AddCon.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Submodule.Quotient.mk": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "AddCon.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "Representation.Coinvariants.map": "Mathlib.RepresentationTheory.Coinvariants",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.mk": "Mathlib.RepresentationTheory.Coinvariants",
+      "Submodule.mkQ": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "Rep.quotientToCoinvariantsFunctor": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Submodule.liftQ": "Mathlib.LinearAlgebra.Quotient.Basic",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Representation.Coinvariants.lift": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientAddGroup.lift": "Mathlib.GroupTheory.QuotientGroup.Defs"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG (Rep.resFunctor (QuotientGroup.mk' (CFT.Foundations.quotOfQuot \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup))).map   (CFT.ClassFormations.restrictedCoeffNormLE h SV'"
+    },
+    {
+     "name": "CFT.ClassFormations.FlexibleFamily.inclusion_transport_naturality_neg",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.ofClass",
+      "CFT.ClassFormations.FlexibleFamily.inclusion",
+      "Representation.IntertwiningMap.comp",
+      "Rep.mkIso",
+      "Representation.Equiv.mk",
+      "Rep.subtype",
+      "Submodule.subtype"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.FlexibleFamily.inclusion"
+     ],
+     "needs_modules": {
+      "LinearMap.ofClass": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "CFT.ClassFormations.FlexibleFamily.inclusion": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "Rep.mkIso": "Mathlib.RepresentationTheory.Rep.Basic",
+      "Representation.Equiv.mk": "Mathlib.RepresentationTheory.Intertwining",
+      "Rep.subtype": "Mathlib.RepresentationTheory.Rep.Basic",
+      "Submodule.subtype": "Mathlib.Algebra.Module.Submodule.LinearMap"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG Eq.symm   (congrArg Subtype.val     (CFT.ClassFormations.restrictedInfTransCoeffLinearEquiv_coe h (F.sub U)       v)) : \u2191((CFT.Foundations.infTransCoeffLine"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDg_resFunctor_map",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDg"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDg"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.CompatibleRestrictedSES'.subrepUDg": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG of_eq_true   (eq_self     (Rep.Hom.hom         (CategoryTheory.CategoryStruct.comp (CFT.ClassFormations.restrictedInfTransCoeffIso h D.SU\u2082 D.hU\u2082).hom       "
+    },
+    {
+     "name": "_private.CFT.ClassFormations.RestrictedDeflationTransition.0.CFT.ClassFormations.CompatibleRestrictedSES'.restrictedDeflCoeffFamily_naturality'",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.ofClass",
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "MonoidHom.mk'",
+      "Quotient.liftOn'",
+      "CFT.ClassFormations.restrictedNormTransition",
+      "Representation.IntertwiningMap.comp",
+      "Equiv.subtypeEquiv",
+      "CFT.ClassFormations.restrictedInfTransCoeffLinearEquiv",
+      "Rep.mkIso",
+      "LinearEquiv.ofEq",
+      "Quotient.mk",
+      "LinearMap.domRestrict",
+      "Representation.Coinvariants",
+      "Representation.Equiv.mk",
+      "Representation.Coinvariants.instModule._aux_1",
+      "QuotientGroup.mk'",
+      "Equiv.subtypeEquivProp",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "LinearEquiv.submoduleMap",
+      "Submodule.subtype",
+      "LinearMap.codRestrict",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Con.lift",
+      "Equiv.refl",
+      "LinearEquiv.trans",
+      "Set.equivOfEq"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.restrictedNormTransition",
+      "CFT.ClassFormations.restrictedInfTransCoeffLinearEquiv"
+     ],
+     "needs_modules": {
+      "LinearMap.ofClass": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "CFT.ClassFormations.restrictedNormTransition": "CFT.ClassFormations.RestrictedDeflation",
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "Equiv.subtypeEquiv": "Mathlib.Logic.Equiv.Basic",
+      "CFT.ClassFormations.restrictedInfTransCoeffLinearEquiv": "CFT.ClassFormations.RestrictedDeflationNeg",
+      "Rep.mkIso": "Mathlib.RepresentationTheory.Rep.Basic",
+      "LinearEquiv.ofEq": "Mathlib.Algebra.Module.Submodule.Equiv",
+      "Quotient.mk": "Init.Core",
+      "LinearMap.domRestrict": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Equiv.mk": "Mathlib.RepresentationTheory.Intertwining",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Equiv.subtypeEquivProp": "Mathlib.Logic.Equiv.Basic",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "LinearEquiv.submoduleMap": "Mathlib.Algebra.Module.Submodule.Map",
+      "Submodule.subtype": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "LinearMap.codRestrict": "Mathlib.Algebra.Module.Submodule.LinearMap",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Equiv.refl": "Mathlib.Logic.Equiv.Defs",
+      "LinearEquiv.trans": "Mathlib.Algebra.Module.Equiv.Defs",
+      "Set.equivOfEq": "Mathlib.Logic.Equiv.Set"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG (Rep.resFunctor (QuotientGroup.mk' (CFT.Foundations.quotOfQuot \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup))).map   (CFT.ClassFormations.restrictedCoeffNormLE h SVb"
+    },
+    {
+     "name": "CFT.ClassFormations.resFunctor_map_subrepUDIso_hom",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.subrepUDIso",
+      "MulEquiv.toMonoidHom"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.subrepUDIso"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.subrepUDIso": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "MulEquiv.toMonoidHom": "Mathlib.Algebra.Group.Equiv.Defs"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG MulEquiv.surjective   (QuotientGroup.quotientQuotientEquivQuotient (\u2191V.toOpenSubgroup) (\u2191U.toOpenSubgroup)       h).symm : Function.Surjective   \u21d1(QuotientG"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES'.coeff_naturality_f",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "MonoidHom.mk'",
+      "Quotient.liftOn'",
+      "Quotient.mk",
+      "Representation.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2081",
+      "QuotientGroup.mk'",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2082",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Con.lift"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2081",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2082"
+     ],
+     "needs_modules": {
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2081": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "CFT.ClassFormations.CompatibleRestrictedSES'.coeff\u2082": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG (Rep.resFunctor (QuotientGroup.mk' (CFT.Foundations.quotOfQuot \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup))).map   (CFT.ClassFormations.restrictedCoeffNormLE h D.S"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDf_comp_subrepUDg",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Function.Injective"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "Function.Injective": "Init.Data.Function"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "NOT-A-PI Function.Injective   (Rep.resFunctor       (QuotientGroup.quotientQuotientEquivQuotient (\u2191V.toOpenSubgroup) (\u2191U.toOpenSubgroup) h).symm.toMonoidHom).ma"
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedTate\u03b4_comp_deflationTransition",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.RestrictedTate\u03b4DeflationSquare",
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.RestrictedTate\u03b4DeflationSquare",
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.RestrictedTate\u03b4DeflationSquare": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG Eq.mpr   (id     (congrArg       (fun _a =>         CategoryTheory.CategoryStruct.comp (TateCohomology.\u03b4 D.shortExactV (-2)) _a =           CategoryTheory.C"
+    },
+    {
+     "name": "CFT.ClassFormations.subrepUDHom_restrictedCoeffNormLE",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.toAddMonoidHom",
+      "LinearMap.ofClass",
+      "Quotient.liftOn'",
+      "AddCon.liftOn",
+      "Submodule.Quotient.mk",
+      "AddCon.lift",
+      "Representation.IntertwiningMap.comp",
+      "Representation.Coinvariants.map",
+      "Quotient.mk",
+      "Representation.Coinvariants.mk",
+      "Submodule.mkQ",
+      "Rep.quotientToCoinvariantsFunctor",
+      "Function.Injective",
+      "Submodule.liftQ",
+      "Representation.Coinvariants.lift",
+      "QuotientAddGroup.lift"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "LinearMap.toAddMonoidHom": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "LinearMap.ofClass": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "AddCon.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Submodule.Quotient.mk": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "AddCon.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Representation.IntertwiningMap.comp": "Mathlib.RepresentationTheory.Intertwining",
+      "Representation.Coinvariants.map": "Mathlib.RepresentationTheory.Coinvariants",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants.mk": "Mathlib.RepresentationTheory.Coinvariants",
+      "Submodule.mkQ": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "Rep.quotientToCoinvariantsFunctor": "Mathlib.RepresentationTheory.Coinvariants",
+      "Function.Injective": "Init.Data.Function",
+      "Submodule.liftQ": "Mathlib.LinearAlgebra.Quotient.Basic",
+      "Representation.Coinvariants.lift": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientAddGroup.lift": "Mathlib.GroupTheory.QuotientGroup.Defs"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG CFT.ClassFormations.restrictedCoeffNormLE h SV' SU' hV' hU'   hcompat' : ((A'.quotientToInvariants \u2191V.toOpenSubgroup).subrepresentation SV' hV').quotientToC"
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedDeflationTransition_naturality_negOne",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "LinearMap.toAddMonoidHom",
+      "Quotient.liftOn'",
+      "AddCon.liftOn",
+      "Submodule.Quotient.mk",
+      "AddCon.lift",
+      "Quotient.mk",
+      "Submodule.mapQ",
+      "CFT.ClassFormations.restrictedDeflationTateNegOne",
+      "Submodule.mkQ",
+      "Submodule.liftQ",
+      "QuotientAddGroup.lift"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.restrictedDeflationTateNegOne"
+     ],
+     "needs_modules": {
+      "LinearMap.toAddMonoidHom": "Mathlib.Algebra.Module.LinearMap.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "AddCon.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Submodule.Quotient.mk": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "AddCon.lift": "Mathlib.GroupTheory.Congruence.Hom",
+      "Quotient.mk": "Init.Core",
+      "Submodule.mapQ": "Mathlib.LinearAlgebra.Quotient.Basic",
+      "CFT.ClassFormations.restrictedDeflationTateNegOne": "CFT.ClassFormations.RestrictedDeflation",
+      "Submodule.mkQ": "Mathlib.LinearAlgebra.Quotient.Defs",
+      "Submodule.liftQ": "Mathlib.LinearAlgebra.Quotient.Basic",
+      "QuotientAddGroup.lift": "Mathlib.GroupTheory.QuotientGroup.Defs"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "LET rfl : CFT.ClassFormations.restrictedDeflationTateNegOne h SV SU hV hU hcompat =   CFT.ClassFormations.restrictedDeflationTateNegOne h SV SU hV hU     hcompa"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex_shortExact",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG CFT.ClassFormations.restrictedInfTransCoeffIso h D.SU\u2081   \u22ef : Rep.res (QuotientGroup.quotientQuotientEquivQuotient \u2191V.toOpenSubgroup \u2191U.toOpenSubgroup \u22ef).sym"
+    },
+    {
+     "name": "CFT.ClassFormations.restrictedDeflationTateNegOne_self",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Function.Surjective"
+     ],
+     "needs_ours": [],
+     "needs_modules": {
+      "Function.Surjective": "Init.Data.Function"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "NOT-A-PI Function.Surjective Submodule.Quotient.mk"
+    },
+    {
+     "name": "CFT.ClassFormations.CompatibleRestrictedSES.\u03b4_comp_restrictedDeflationHomologyLE",
+     "declared": false,
+     "weak_markers": [],
+     "line": null,
+     "needs": [
+      "Representation.Coinvariants.instAddCommGroup._aux_8",
+      "Representation.ofQuotient",
+      "MonoidHom.mk'",
+      "Quotient.liftOn'",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2083",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2081",
+      "Quotient.mk",
+      "Representation.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1",
+      "QuotientGroup.mk'",
+      "Con.liftOn",
+      "Representation.Coinvariants.instAddCommGroup._aux_1",
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex",
+      "Representation.Coinvariants.instAddCommGroup._aux_3",
+      "Con.lift"
+     ],
+     "needs_ours": [
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2083",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2081",
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex"
+     ],
+     "needs_modules": {
+      "Representation.Coinvariants.instAddCommGroup._aux_8": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.ofQuotient": "Mathlib.RepresentationTheory.Basic",
+      "MonoidHom.mk'": "Mathlib.Algebra.Group.Hom.Defs",
+      "Quotient.liftOn'": "Mathlib.Data.Quot",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2083": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "CFT.ClassFormations.CompatibleRestrictedSES.coeff\u2081": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Quotient.mk": "Init.Core",
+      "Representation.Coinvariants": "Mathlib.RepresentationTheory.Coinvariants",
+      "Representation.Coinvariants.instModule._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "QuotientGroup.mk'": "Mathlib.GroupTheory.QuotientGroup.Defs",
+      "Con.liftOn": "Mathlib.GroupTheory.Congruence.Defs",
+      "Representation.Coinvariants.instAddCommGroup._aux_1": "Mathlib.RepresentationTheory.Coinvariants",
+      "CFT.ClassFormations.CompatibleRestrictedSES.subrepUDShortComplex": "CFT.ClassFormations.RestrictedDeflationTransition",
+      "Representation.Coinvariants.instAddCommGroup._aux_3": "Mathlib.RepresentationTheory.Coinvariants",
+      "Con.lift": "Mathlib.GroupTheory.Congruence.Hom"
+     },
+     "captured": true,
+     "default": "default-ok",
+     "err": "ARG groupHomology.\u03b4 \u22ef n (n - 1)   \u22ef : groupHomology D.subrepUDShortComplex.X\u2083 n \u27f6   groupHomology D.subrepUDShortComplex.X\u2081     (n - 1) \u2260 groupHomology (CFT.Cla"
+    }
+   ],
+   "cached": false
+  }
+ ]
+}

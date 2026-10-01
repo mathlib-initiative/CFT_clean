@@ -279,6 +279,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/LayerTransportCont.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep): the type of continuousLayerTransportMap is `(forgetTopModuleCat k).obj ((continuousCohomology k X n).obj (discreteModel M))` on both sides, now the object-level `continuousCohomology n (discreteModel M)` (the source type of the landed finiteGroupCohomologyIso it composes with); added by port-profinitecohomology-l09-2 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/LayerTransportSystems.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
@@ -372,6 +379,20 @@
   },
   "CFT/ProfiniteCohomology/ContinuousRestrictionConjugation.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): forget_continuousLayerRes_eq_conj composed finiteGroupCohomologyIso (fixedRep A W₀) with continuousLayerRes through port-source's definitional equality fixedRepTop A U = discreteModel (fixedRep A U); on the TopRep API the layer is (relInvariantsFunctor k U).obj (discreteModel A), related to discreteModel (Rep.quotientToInvariants A U) by the genuine relabelling iso relInvariantsDiscreteModelIso (ColimitBridge), so the statement conjugates by (ContinuousCohomology.functor k _ n).map of that iso on both ends (the §2 row fixedRepTop A U ⇒ (relInvariantsFunctor k U).obj (discreteModel A)); added by port-profinitecohomology-l07-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResContShiftLayerDelta.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypothesis h1 of contShiftUpLayerδIso / contShiftUpFiniteLayerMatchIso is `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))`, nothing else changed; added by port-profinitecohomology-l09-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResContShiftLayerSES.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypothesis h1 of contShiftUpLayerSESDiagram_shortExact is `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))`, nothing else changed; added by port-profinitecohomology-l09-1 (not on the original list)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

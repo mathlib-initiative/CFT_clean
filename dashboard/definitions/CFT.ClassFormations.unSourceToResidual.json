@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSourceToResidual",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `unSourceToResidual_injective` through `unSourceToResidual_coe` (rw ←, hxy)",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.UNSurjectivityColumn -> hidden_needs_ours 0"
+  }
+ ],
+ "reason": "`LinearMap.codRestrict`; `unSourceToResidual_coe` is the unfolding point",
+ "task": "port-classformations-l10-1",
+ "date": "2026-10-04"
+}

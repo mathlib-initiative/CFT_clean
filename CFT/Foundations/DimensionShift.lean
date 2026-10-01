@@ -715,6 +715,10 @@ theorem cokernelπ_shiftUpMap {A B : Rep.{u} k G} (f : A ⟶ B) :
 `shiftUpShortComplex A`
 to that of `shiftUpShortComplex B`. -/
 -- blueprint.tex foundations:dim-shift (Prop.); foundations:tate-les (Thm. 1.12)
+-- Transparent wrapper (PORT_STANDARD.md §5): a `ShortComplex.Hom` record of the already-defined
+-- maps `f`, `indMap f`, `shiftUpMap f` (with their two ladder proofs), no data of its own.
+-- Tagged so consumers see `τ₁`/`τ₂`/`τ₃` at `.implicit` transparency (task port-cup-l13-1).
+@[implicit_reducible]
 noncomputable def shiftUpShortComplexHom {A B : Rep.{u} k G} (f : A ⟶ B) :
     shiftUpShortComplex A ⟶ shiftUpShortComplex B where
   τ₁ := f

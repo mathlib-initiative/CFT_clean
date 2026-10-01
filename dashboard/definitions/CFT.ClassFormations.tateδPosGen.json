@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateδPosGen",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (TateLESConnectingPosGen.lean); `tateLES_exact_at_A''_pos` now `rw [tateδPosGen, …]` instead of a `have hδ := rfl` restatement",
+   "outcome": "works: `tateLES_exact_at_A''_pos` needs_ours [] (residual Mathlib-only: snakeInput, ShortExact.δ, SetLike.coe); dependents TateLESConnectingPosGen/TateLESExactA''Pos build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json <TateLESExactA''Pos, TateProfiniteZeroIsoQuotNaturality, LayerTateZeroIso, TateProfiniteZeroIsoQuot, TateLESDefs, TateLESConnectingPosGen>"
+  }
+ ],
+ "reason": "transparent wrapper: the composite `bridge.hom ≫ δ ≫ bridge.inv` of three known morphisms",
+ "task": "port-classformations-l09-2",
+ "date": "2026-10-01"
+}

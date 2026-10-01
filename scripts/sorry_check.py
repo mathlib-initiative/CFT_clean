@@ -230,7 +230,7 @@ def _skip_string(text: str, i: int, found: list | None = None) -> int:
     return n
 
 
-def strip_comments(text: str, found: list | None = None) -> str:
+def strip_comments(text: str, found: list | None = None, *, keep_literals: bool = False) -> str:
     """Blank out Lean comments AND string-literal contents, preserving line structure and column offsets.
 
     Lean block comments nest, so a depth counter is required -- a regex for `/-.*?-/` would end the outer
@@ -242,20 +242,25 @@ def strip_comments(text: str, found: list | None = None) -> str:
     message is not a hole. So are char literals (`'"'` must not open a string, `'-'` not a comment) and
     guillemet identifiers (`«a/-b»`, `«a--b»`, `«a"b»`: one name each, up to the closing `»`); interpolated
     strings are skipped with their embedded code (see _skip_string).
+
+    `keep_literals=True` (for scripts/port_gate_check.py `sig_items`, which reads statements and must see a
+    string or char literal that a statement contains) still skips literals and guillemet identifiers as units --
+    so their content can neither open nor close a comment -- but leaves their text in place; only comments are
+    blanked. Column offsets are the same in both modes, so the two views line up character for character.
     """
     out = list(text)
     i, n, depth = 0, len(text), 0
     while i < n:
         if depth == 0 and (text[i] == '"' or _RAW_OPEN.match(text, i) and (i == 0 or not _ident_char(text[i - 1]))):
             j = _skip_string(text, i, found)
-            for k in range(i, j):
+            for k in range(i, j if not keep_literals else i):
                 if text[k] != "\n":
                     out[k] = " "
             i = j
         elif depth == 0 and text[i] == "'" and (i == 0 or not _ident_char(text[i - 1])) and _skip_char(text, i) > 0:
             # A char literal (`'"'`, `'\"'`, `'-'`, `'/'`): its content must not open a string or a comment.
             j = _skip_char(text, i)
-            for k in range(i, j):
+            for k in range(i, j if not keep_literals else i):
                 out[k] = " "
             i = j
         elif depth == 0 and text[i] == "«":
@@ -264,7 +269,7 @@ def strip_comments(text: str, found: list | None = None) -> str:
             # Blank the whole span (read as code, `def «shim/-» := 0` hid the rest of the file, 2026-09-30).
             k = text.find("»", i + 1)
             j = n if k < 0 else k + 1
-            for k in range(i, j):
+            for k in range(i, j if not keep_literals else i):
                 if text[k] != "\n":
                     out[k] = " "
             i = j

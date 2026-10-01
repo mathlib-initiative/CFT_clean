@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unLayerRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `unLayerRep` (a `Rep.subrepresentation` of `Rep.quotientToInvariants A U` by `layerUniversalNorms A U`: a transparent wrapper of a Mathlib constructor with fixed arguments)",
+   "outcome": "worked: the `.types` option on `unSurjColumn` (carrier `↑(unLayerRep A U)` vs `↥(layerUniversalNorms A U)`) became unnecessary and was removed",
+   "evidence": "lake build CFT.ClassFormations.UNSurjectivityColumn green without the option; seamcheck CFT.ClassFormations.UNSurjectivityColumn -> hidden_needs_ours 0"
+  }
+ ],
+ "reason": "transparent wrapper of `Rep.subrepresentation`",
+ "task": "port-classformations-l10-1",
+ "date": "2026-10-04"
+}

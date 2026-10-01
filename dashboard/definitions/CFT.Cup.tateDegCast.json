@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.tateDegCast",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/Cup/TransportApi.lean (its defining module)",
+   "outcome": "seam cleared; module and full `lake build` green",
+   "evidence": "seamcheck CFT.Cup.TransportApi: before, `tateDegCast_trans` failed hidden with needs_ours [CFT.Cup.tateDegCast]; after tagging its residual is only Mathlib convention (Eq.mpr, eqToHom)"
+  }
+ ],
+ "reason": "Transparent wrapper: `eqToHom (congrArg (tateCohomology X) h)` under a name, no data of its own (TRANSPORT-API.md (A)).",
+ "wrapper": "iso relabel (eqToHom)",
+ "task": "port-cup-l13-1",
+ "date": "2026-10-01"
+}

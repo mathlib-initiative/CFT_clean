@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coinvTensorTrivialIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ProfiniteCohomology/HomologyBarResolutionBridge.lean). Transparent wrapper: `(coinvariantsFunctor k G).mapIso (ρ_ A)`, a Mathlib functor's `mapIso` of the right unitor.",
+   "outcome": "applied and kept: `lake build CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants` and the full build green; the `simp only [coinvTensorTrivialIso, …]` unfoldings still fire.",
+   "evidence": "Same measurement as CFT.ProfiniteCohomology.barOpcyclesIso₀: before, needs_ours of the declared row `aug₀_barResolution_eq_aug₀_bar` (.lake/hygiene-seams.json); after the tag, no CFT constant in any row of HomologyBarResolutionBridge / HomologyIndIsoBaseCoinvariants (.lake/hbrb-tag.json)."
+  }
+ ],
+ "reason": "transparent wrapper (`Functor.mapIso` of the right unitor under Mathlib's coinvariants functor), tagged `implicit_reducible` in its defining module.",
+ "task": "port-ledger-hygiene-1",
+ "date": "2026-10-01"
+}

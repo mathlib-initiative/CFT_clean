@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "what-if: `seamcheck.py --assume` with all 15 CFT definitions of HomologyIndIsoCoinf's load-bearing sets allowed to unfold at .implicit (coinflationRelabelMap, coinflationRelabelCoeff, corLayerCoinvCompatIso, resSymmResSelfIso, quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso, Rep.indComp, Rep.indFunctorCompIso, indChangeOfGroupMap, Df, DfUnderlying, indBaseChangeUnderlying, corLayerIndCoeff) — equivalent to tagging every one of them",
+   "outcome": "no theorem of the module becomes seam-free: the same 12 of 19 theorems FAIL with and without the allow-list, so none of these definitions is the binding constraint; the residue is Mathlib-side (Representation.Coinvariants instances, Finsupp.mapDomain, Rep.barResolution vs barComplex, groupHomologyIso/isoOfQuasiIsoAt, groupHomology.functor)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none --assume <the 15 names> --out .lake/s_hiic_whatif.json CFT.ProfiniteCohomology.HomologyIndIsoCoinf: checked 19, ok 7, fail 12 — identical to the plain run .lake/seams_hiic.json"
+  },
+  {
+   "fix": "use the definition's API lemma instead of unfolding",
+   "outcome": "the API exists: `quotientToCoinvariantsIndIso_hom_mk` / `_inv_mk` (generator formulas); the remaining consumer seams in HomologyIndIsoCoinf are declared (each already carried a core `set_option … in` at port-source) and annotated",
+   "evidence": "dashboard/annotations.json entries CFT.ProfiniteCohomology.HomologyIndIsoCoinf::…; seamcheck .lake/seams_hiic2.json"
+  }
+ ],
+ "reason": "`(Adjunction.leftAdjointUniq _ _).app A` — a Mathlib uniqueness-of-adjoints construction, not a wrapper of known maps; consumers go through the generator formulas.",
+ "task": "port-profinitecohomology-l08-2",
+ "date": "2026-10-02"
+}

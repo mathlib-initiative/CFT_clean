@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateNegOneTransition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateNegOneTransition` right after the definition in `CFT/ClassFormations/UniversalNormLimits.lean` (signature text untouched); full rebuild; re-ran seamcheck on the consumer.",
+   "outcome": "removed from the load-bearing set of `profiniteLayerTateNegOneIso_naturality`; build green.",
+   "evidence": "seamcheck CFT.ClassFormations.LayerTateNegOneIso before/after (.lake/seams_layer.json -> .lake/seams_layer2.json, task port-classformations-l09-1): `profiniteLayerTateNegOneIso_naturality` needs_ours {compatibleNormKerMap, tateNegOneTransition, normKerTransition, normEndo, deflation, normKer} -> {compatibleNormKerMap, normEndo, deflation}; full `lake build` green, no new warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `Submodule.mapQ _ _ (normKerTransition h) proof` — the induced map on quotients, a `mapQ` wrapper.",
+ "task": "port-classformations-l09-1",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.concreteLayerTransition",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `concreteLayerTransition_neg_succ : concreteLayerTransition A C hVU (-(n + 1 : ℤ)) hi = ⇑(Submodule.mapQ … (deflNegCyclesMap A C hVU n) …)` (CFT/Duality/ConcreteLayerTransition.lean); `finiteLayerHomologyEquiv_homologyMap_deflNegSc` now `rw`s with it before its `change`",
+   "outcome": "`CFT.Duality.concreteLayerTransition` no longer in the theorem's load-bearing set",
+   "evidence": "seamcheck CFT.Duality.ConcreteLayerTransition: before needs_ours ['CFT.Duality.concreteLayerTransition','CFT.Duality.finiteLayerHomologyEquiv','CFT.Duality.deflNegCyclesMap']; after needs_ours [] (.lake/seams2.json)"
+  }
+ ],
+ "reason": "A `match` on the degree with a cast branch — not a wrapper; the per-branch rfl lemma is the API.",
+ "task": "port-duality-l09-1",
+ "date": "2026-10-01"
+}

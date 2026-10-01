@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.transportCoeff",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/ProfiniteCohomology/LayerTransport.lean (transparent wrapper), plus repointing the group-hom half of res_layerTransportMap_eq_layerRes to the rfl-API lemma layerGroupEquiv_mk (verdict api-lemma, port-profinitecohomology-l07-2)",
+   "outcome": "res_layerTransportMap_eq_layerRes builds without its `set_option backward.isDefEq.respectTransparency false in` and its load-bearing set no longer contains transportCoeff or layerGroupEquiv (residual: QuotientGroup.map, MonoidHom.range, Subgroup.subtype, ... — Mathlib only)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.LayerTransportRes: needs_ours [transportCoeff, layerGroupEquiv] declared (.lake/seams5.json) -> needs_ours [] (.lake/seams6.json); lake build CFT.ProfiniteCohomology.LayerTransportRes green"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom ⟨Submodule.inclusion invariants_le_res, _⟩` (the shape of fixedInclRes / continuousCoeffLayerRes, both tagged), the intertwining a Prop field.",
+ "task": "port-profinitecohomology-l09-2",
+ "date": "2026-10-06"
+}

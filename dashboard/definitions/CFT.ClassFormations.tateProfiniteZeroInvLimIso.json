@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateProfiniteZeroInvLimIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (TateProfiniteZeroIsoQuot.lean), together with the tag on `tateZeroLimitCone` (its declared type `… ≅ ModuleCat.of k ↥(tateZeroLimitSub A)` only matches `limit.isoLimitCone`'s `cone.pt` once the cone unfolds); `tateProfiniteZeroInvLimIso_inv_comp_π` reproved by plain `rw [tateProfiniteZeroInvLimIso, Iso.trans_inv, eqToIso.inv, tateProfiniteπ, …, limit.isoLimitCone_inv_π, tateZeroLimitCone_π_app]` and its `set_option backward.isDefEq.respectTransparency false in` removed",
+   "outcome": "works: before the tags `rw [Iso.trans_inv]` failed with `Application type mismatch … limit.isoLimitCone { cone := tateZeroLimitCone B, … } has type … ≅ {…}.cone.pt` (not type-correct at implicit); after: tateProfiniteZeroInvLimIso_inv_comp_π undeclared and needs_ours [] (residual: OrderDual.toDual/ofDual, Equiv.refl)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json <TateLESExactA''Pos, TateProfiniteZeroIsoQuotNaturality, LayerTateZeroIso, TateProfiniteZeroIsoQuot, TateLESDefs, TateLESConnectingPosGen>"
+  }
+ ],
+ "reason": "transparent wrapper: the iso composite `eqToIso _ ≪≫ limit.isoLimitCone ⟨tateZeroLimitCone A, _⟩`",
+ "task": "port-classformations-l09-2",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerRangeMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportSystems.lean (ported in this task)",
+   "outcome": "removes the `layerRangeMap` seam of `layerRangeMap_refl`, `layerRangeMap_comp` (their `rfl` on `mk g` now unfolds only Mathlib's `QuotientGroup.map`/`codRestrict`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportSystems CFT.ProfiniteCohomology.MixedLayerRes: hidden `ours` 7 (before the tags) -> 0 (after); `lake build` of both modules green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `MonoidHom.codRestrict` of the known composite `QuotientGroup.map V U (MonoidHom.id G) _ ∘ (layerHom H V).range.subtype`, the membership a `Prop` side goal.",
+ "task": "port-profinitecohomology-l10-2",
+ "date": "2026-10-05"
+}

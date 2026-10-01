@@ -577,7 +577,7 @@ theorem linearYonedaCupHomology_delta_left (D : DiagonalApprox k G)
     exact (cancel_mono SC.f).1 (hchain.trans zero_comp.symm)
   have hδSC := homComplexδ_homologyπ hSC (p + q)
     ((cyclesCup D φ'' p q).hom (za ⊗ₜ[k] zb)) Y
-    (by exact hY) W hWf hW0
+    ((homCochainComplexMap_f_hom_apply SC.g (p + q) Y).trans hY) W hWf hW0
   set cwW : (homCochainComplex SC.X₁).cycles (p + q + 1) :=
     (homCochainComplex SC.X₁).cyclesMk W (p + q + 2) (by simp; ring) hW0 with hcwWdef
   have hicW : ((homCochainComplex SC.X₁).iCycles (p + q + 1)).hom cwW = W := by
@@ -738,7 +738,7 @@ theorem linearYonedaCupHomology_homComplexδ_right (D : DiagonalApprox k G)
     exact (cancel_mono SC.f).1 (hchain.trans zero_comp.symm)
   have hδSC := homComplexδ_homologyπ hSC (p + q)
     ((cyclesCup D φ'' p q).hom (za ⊗ₜ[k] zb)) Y
-    (by exact hY) W hWf hW0
+    ((homCochainComplexMap_f_hom_apply SC.g (p + q) Y).trans hY) W hWf hW0
   set cwW : (homCochainComplex SC.X₁).cycles (p + q + 1) :=
     (homCochainComplex SC.X₁).cyclesMk W (p + q + 2) (by simp; ring) hW0 with hcwWdef
   have hicW : ((homCochainComplex SC.X₁).iCycles (p + q + 1)).hom cwW = W := by

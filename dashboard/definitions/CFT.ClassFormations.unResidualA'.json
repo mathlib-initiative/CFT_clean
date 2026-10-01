@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unResidualA'",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `unResidualA'` (`LinearMap.ker (unNormImageMap A A'' j U)`, a relabel)",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.UNSurjectivityColumn: unSurjColumn_shortExact no longer needs it"
+  }
+ ],
+ "reason": "transparent wrapper of `LinearMap.ker`",
+ "task": "port-classformations-l10-1",
+ "date": "2026-10-04"
+}

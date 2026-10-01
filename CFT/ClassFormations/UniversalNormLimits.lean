@@ -661,6 +661,8 @@ noncomputable def normKerTransition {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     rw [layerNorm_comp_normTransition h a, ha]
     rfl)
 
+attribute [implicit_reducible] normKerTransition
+
 @[simp]
 theorem normKerTransition_coe {V U : OpenNormalSubgroup G} (h : V ≤ U)
     (x : normKer A V) :
@@ -680,6 +682,8 @@ noncomputable def tateNegOneTransition {V U : OpenNormalSubgroup G} (h : V ≤ U
     rw [Submodule.mem_comap, Submodule.mem_comap, Submodule.subtype_apply,
       normKerTransition_coe]
     exact layerNormTransition_augSub_le h _ hx)
+
+attribute [implicit_reducible] tateNegOneTransition
 
 end NormTransitivity
 

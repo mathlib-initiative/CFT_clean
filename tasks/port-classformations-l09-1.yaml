@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l09-1
 title: "Port 5 ClassFormations module(s), import level 9, slab 5: FlexibleFamilyResidual, LayerTateNegOneIso, RelativeTNDimShiftIso, RestrictedDeflationNeg, TateLESBoundaryZeroSnakeDeflationKerMap"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l07-1, port-classformations-l08-1, port-classformations-l08-2, port-profinitecohomology-l02-4, port-profinitecohomology-l05-2]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -57,5 +57,60 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-01 (worker, session 1): all five modules ported, green, warning-free.
+  - Retired names repointed (map rows): `fixedRep` -> `Rep.quotientToInvariants`; `infTransEquiv` /
+    `Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient` (the lemma
+    `infTransEquiv_comp_mk'_mk'` keeps its name here); `Foundations.tateδ` -> `TateCohomology.δ`;
+    `Foundations.tate_exact₁/₃` -> `TateCohomology.exact₁/₃`; `CFT.Foundations.tateCohomologyFunctor`
+    -> `tateCohomologyFunctor`; `groupHomology_map_hom_congr ?_ _ _ ?_ n` -> `groupHomology.map_congr ?_ ?_ n`
+    (TechDebt §C8 binder order). No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` (RelativeTNDimShiftIso, RestrictedDeflationNeg,
+    TateLESBoundaryZeroSnakeDeflationKerMap) -> named `private noncomputable local instance
+    instFintypeOfFinite<Module>` (deletion alone breaks all three).
+  - `set_option … in` removed where the build proved them dead: `synthInstance.maxHeartbeats 800000`
+    (restrictedInfTransCoeffIso), `maxHeartbeats 800000` + two `.types false` in TateLES…KerMap. `erw`
+    -> `rw` in TateLES…KerMap. (Round 1 kept an `erw` in `profiniteLayerTateNegOneIso_naturality`; removed
+    in round 2, see below.)
+  - Tagged `implicit_reducible` (transparent wrappers; verdict files under dashboard/definitions/):
+    RestrictedDeflationNeg: subrepUD, restrictedInfTransCoeffIso, restrictedCoeffNormLEVal,
+    restrictedCoeffNormLEKer, restrictedDeflationChainsTerm, restrictedDeflationHomologyLE,
+    restrictedInfTransTateTerm, restrictedInfTransTateIso, restrictedDeflationTateNegLayer,
+    restrictedDeflationTateNeg, tateNegTermHom, tateNegTermInv (+ new tateNegCyclesHom/Inv);
+    TateLES…KerMap: restrictedCoeffNormKerNorm; UniversalNorms: normKer; UniversalNormLimits:
+    normKerTransition, tateNegOneTransition. Hidden `ours`: 15 -> 0 and 2 -> 0.
+  - Extractions (rule 6): `restrictedInfTransTateIso_hom_comp_tateNegIsoHomology` (three copies in
+    `restrictedDeflationTateNeg_comp`), `tateNegCycles{Hom,Inv}` + `_iCycles` (shared by four
+    homology-model proofs). Remaining 40-70-line proofs carry the three-question comment.
+  - Declared seams left: eight `respectTransparency false` + one `.types false` with Mathlib-only
+    load-bearing sets (annotated `upstream`). `profiniteLayerTateNegOneIso_naturality` has no marker.
+  - Round 2 (reviewer request_changes, C2/C5): `profiniteLayerTateNegOneIso_naturality` rewritten after the
+    sibling `tateProfiniteTransition_self_negOne`: the `hunfold := rfl` ladder -> `rw [tateProfiniteTransition_eq,
+    deflation_apply_negOne]` (the `deflation` api-lemma verdict's fix); the `erw [Iso.hom_inv_id_assoc, …]` ->
+    `hD` from `deflationTateNegOne_conj` via `Iso.comp_inv_eq`, then `rw [reassoc_of% hD,
+    tateCohomologyIsoOfCompatiblePair_negOne_conj e φ]`; the element-level `exact congrArg Submodule.Quotient.mk
+    hcoef` (still load-bearing on compatibleNormKerMap/normEndo after the first two changes, located with
+    `with_implicit`) -> linear-map-level `hcoef` + `rw [← ModuleCat.ofHom_comp, ← Submodule.mapQ_comp,
+    tateNegOneTransition]; simp only [hcoef]`. seamcheck --cache none: 3/3 ok; `.types` marker, BUMP comment
+    and the `construction` annotation dropped; normEndo verdict updated. Annotation keys of
+    `moduleCatHomologyIso_hom_homologyMap_mkQ'` / `moduleCatHomologyIso_hom_mkQ_of_π` corrected to
+    `respectTransparency.types=false` (their markers).
+  - Follow-up: port-classformations-l09-1-1 (make Deflation's private
+    `modHomIso_tateNegOneToH0_H0Iso_mk` public, reduce the two ClassFormations copies to it).
+  Lessons:
+  - Next time, run seamcheck on a module with one big naturality theorem in the background first:
+    `LayerTateNegOneIso` (165 lines) took ≈25 min per run (`needs` came back unminimised, 79 constants),
+    so every tag experiment on it costs a run — batch all candidate tags before measuring.
+  - Next time, delete every `set_option … in` and turn every `erw` into `rw` in one pass, build once, and
+    restore only the declarations that error: 3 of 13 lines in this chunk were dead.
+  - Next time, watch for `lake build` replaying cached warnings: the unusedSectionVars linter surfaced its
+    warnings over several rebuilds (each `omit` exposed the next), so loop "build, insert `omit … in` above
+    the docstring/`set_option` block, rebuild" until clean.
+  - Next time, before declaring a seam on a consumer of a definition with an `api-lemma` verdict, apply the
+    verdict's prescribed rewrite first (here it removed the whole seam); then bisect what is left by wrapping
+    each remaining tactic in `with_implicit` (one build, ~5 s) rather than re-running seamcheck. Watch for
+    element-level `Submodule.Quotient.mk` closers across two presentations of one quotient: fuse with
+    `Submodule.mapQ_comp` and rewrite the composite linear map instead.
+  - Next time, never `git checkout <dir>` to undo a scripted edit with uncommitted work in it; commit
+    before every bulk rewrite (cost one redo here).
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteHeartADeflationDelta.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 49. Moved to `port-classformations-l49-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 9).

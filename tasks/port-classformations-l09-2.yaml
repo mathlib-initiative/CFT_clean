@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l09-2
 title: "Port 2 ClassFormations module(s), import level 9, slab 5: TateLESExactA''Pos, TateProfiniteZeroIsoQuotNaturality"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l07-2, port-classformations-l08-1, port-classformations-l08-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,17 @@ description: |
 notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/TateSurjInflationDelta.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 49. Moved to `port-classformations-l49-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 9).
+  2026-10-01 (port-classformations-l09-2): both modules ported, green, gate-clean.
+  - Retired name repointed: `fixedRep A' (U : Subgroup G)` -> `Rep.quotientToInvariants A' (U : Subgroup G)` (map row `fixedRep`), 2 sites in TateProfiniteZeroIsoQuotNaturality.
+  - Tagged `@[implicit_reducible]` (all transparent wrappers; verdicts in dashboard/definitions/): `tateδPosGen` (composite of 3 known maps),
+    `tateLESMapj` (= `tateProfiniteMap`), `profiniteLayerTateZeroIso` (iso composite), `tateProfiniteZeroInvLimIso` (iso composite),
+    `tateZeroLimitCone` (Cone literal), `layerTateZeroCoeffMap` (`Submodule.mapQ` of a known map).
+  - New rfl API lemmas: `tateZeroLimitCone_π_app` (TateProfiniteZeroIsoQuot), `layerTateZeroCoeffMap_mk`; extracted `tateProfiniteMap_zero_diag`
+    (was the 25-line `hstar` of F1, which brought F1 to ~25 lines).
+  - Both port-source `set_option backward.isDefEq.respectTransparency false in` markers removed (inv_comp_π, naturality_zero); no declared seams, no annotations.
+  - Remaining hidden failures are Mathlib-only (OrderDual.toDual/ofDual + Equiv.refl, Submodule.mapQ/liftQ/Quotient, snakeInput): convention/upstream.
+  - `omit [TotallyDisconnectedSpace G] in` (and `[IsTopologicalGroup G] [CompactSpace G]` on one lemma) added for unusedSectionVars; cascade took 4 rounds.
+  Lessons:
+  - Next time a `rw [Iso.trans_inv]` fails on an iso *definition* with "not type-correct under implicit … `{cone := C, …}.cone.pt`", tag the Cone literal `C`: the def's declared target only matches `limit.isoLimitCone`'s `cone.pt` once the cone unfolds; tagging the iso alone does not help.
+  - Next time `simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h` silently fails on `congrArg (fun m => m.hom x) …`, check the type of `x`: an element typed at `layerTateZero A (OrderDual.ofDual (OrderDual.toDual V))` blocks it; ascribe `(… : layerTateZero A V)` in the `congrArg` and it fires.
+  - Next time, run seamcheck in the background (`nohup … &`, then poll): one ClassFormations module costs ~4-5 min of mostly import loading (measured: 289 s for 2 modules, ~7 min for 6 with --jobs 6).

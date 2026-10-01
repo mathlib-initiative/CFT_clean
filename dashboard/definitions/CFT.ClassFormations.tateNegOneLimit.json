@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateNegOneLimit",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`rw [mem_tateNegOneLimitSub, tateNegOneLimit, mem_AddInvLim]` in `tateNegOneSectionFun_mem` (equation lemma + the AddInvLim membership lemma) instead of `intro` through the definitions",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.TateProfiniteNegOneInvLim -> 0 failures"
+  }
+ ],
+ "reason": "AddInvLim instance; equation lemma + `mem_AddInvLim` (see CFT.ClassFormations.AddInvLim verdict) are the API",
+ "task": "port-classformations-l10-1",
+ "date": "2026-10-04"
+}

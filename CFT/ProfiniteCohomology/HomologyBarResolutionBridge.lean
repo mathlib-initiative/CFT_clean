@@ -121,6 +121,7 @@ inhomogeneous chains, built from `d₁₀ArrowIso`), transported across the
 degree-`0` component of the chain isomorphism `inhomogeneousChainsIso A`.  It is
 characterised on generators by `pOpcycles_comp_barOpcyclesIso₀_hom`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree; H₀-as-coinvariants)
+@[implicit_reducible]
 noncomputable def barOpcyclesIso₀ :
     ((barComplex k G).coinvariantsTensorObj A).opcycles 0 ≅ (coinvariantsFunctor k G).obj A :=
   HomologicalComplex.opcyclesMapIso (inhomogeneousChainsIso A).symm 0 ≪≫ opcyclesIso₀ A
@@ -242,6 +243,7 @@ of `Rep k G`, `((coinvariantsTensor k G).obj A).obj (trivial k G k) =
 (coinvariantsFunctor k G).obj (A ⊗ 𝟙_)`, and the right unitor `ρ_ A : A ⊗ 𝟙_ ≅ A`
 induces the coinvariants iso to `A_G`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree; H₀-as-coinvariants)
+@[implicit_reducible]
 noncomputable def coinvTensorTrivialIso :
     ((coinvariantsTensor k G).obj A).obj (Rep.trivial k G k) ≅ (coinvariantsFunctor k G).obj A :=
   (coinvariantsFunctor k G).mapIso (ρ_ A)

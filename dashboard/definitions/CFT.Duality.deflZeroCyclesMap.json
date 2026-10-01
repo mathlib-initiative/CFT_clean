@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.deflZeroCyclesMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `deflZeroCyclesMap_apply : deflZeroCyclesMap A C hVU x = (deflZeroCyclesEquivIso A C U).inv.hom (deflZeroInvMap A C hVU ((deflZeroCyclesEquivIso A C V).hom.hom x))` (CFT/Duality/DeflationZeroCyclesMap.lean); repoint `deflZeroCyclesEquivIso_deflZeroCyclesMap` (was a `change` unfolding the def) to `rw [deflZeroCyclesMap_apply, ModuleCat.hom_inv_apply]` and the `hcm` step of `deflationTateZeroConcrete_eq_mapQ` (was `rw [deflZeroCyclesMap]; rfl`) to the lemma",
+   "outcome": "seam removed in both consumers",
+   "evidence": "seamcheck CFT.Duality.DeflationZeroCyclesMap: before needs_ours ['CFT.Duality.deflZeroCyclesMap'] on 2 theorems; after hidden_needs_ours = 0 (.lake/seams2.json)"
+  }
+ ],
+ "reason": "`.hom` of a `ModuleCat` composite under local `letI` instances; the pointwise rfl lemma is the API consumers need, tagging would still leave `ModuleCat` composition to unfold.",
+ "task": "port-duality-l09-1",
+ "date": "2026-10-01"
+}

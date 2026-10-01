@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.barOpcyclesIso₀",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ProfiniteCohomology/HomologyBarResolutionBridge.lean). Transparent wrapper: `HomologicalComplex.opcyclesMapIso (inhomogeneousChainsIso A).symm 0 ≪≫ opcyclesIso₀ A`, an iso composite of two Mathlib isos.",
+   "outcome": "applied and kept: `lake build CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants` (its only dependent) and the full build green; the `rw [barOpcyclesIso₀, …]` unfoldings in the module still fire (equation lemma).",
+   "evidence": "Found by this task's ledger scan (.lake/hygiene-seams.json): the declared row `aug₀_barResolution_eq_aug₀_bar` (marker HomologyBarResolutionBridge.lean:390, no annotation; NOT-CAPTURED) had needs_ours = [`CFT.ProfiniteCohomology.barOpcyclesIso₀`, `CFT.ProfiniteCohomology.coinvTensorTrivialIso`] -- a gate gap, the gate did not count it as an `ours` seam. After tagging both (.lake/hbrb-tag.json, `seamcheck.py --cache none` on HomologyBarResolutionBridge + HomologyIndIsoBaseCoinvariants): no row of either module names a CFT constant."
+  }
+ ],
+ "reason": "transparent wrapper (iso composite of Mathlib's `opcyclesMapIso` and `opcyclesIso₀`), tagged `implicit_reducible` in its defining module.",
+ "task": "port-ledger-hygiene-1",
+ "date": "2026-10-01"
+}

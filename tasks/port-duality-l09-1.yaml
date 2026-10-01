@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l09-1
 title: "Port 4 Duality module(s), import level 9, slab 5: ConcreteLayerDeflationNonpos, ConcreteLayerTransition, DeflationZeroCyclesMap, PrimeToPTorsion"
-status: open
+status: complete
 priority: default
 depends_on: [port-duality-l08-1, port-profinitecohomology-l01-6, port-profinitecohomology-l07-2]
 summary: "Port 4 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,32 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 9).
+  2026-10-01 (port-duality-l09-1 worker): all 4 modules ported, green, GATE PASS.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (ConcreteLayerDeflationNonpos, DeflationZeroCyclesMap);
+    Mathlib deprecations in PrimeToPTorsion: `AddMonoid.IsTorsion` -> `IsAddTorsion` (map row exists),
+    `AddCommGroup.finite_of_fg_torsion` -> `AddCommGroup.finite_of_fg_isAddTorsion`, `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq`
+    (proof-only, no statement uses them).
+  - Rule 1: two file-level `attribute [local instance] Fintype.ofFinite` -> named `private noncomputable local instance`
+    (DeflationLayerPreservation idiom); PrimeToPTorsion's file-level `attribute [local instance 100000] Rep.hV2` deleted
+    (unneeded since Mathlib #44219, TechDebt.md §C17 "Rep ℤ diamond").
+  - Seams: all `ours` removed. API lemmas added: `finiteLayerHomologyEquiv_apply`, `deflationTateZeroConcrete_apply`
+    (both rfl, in FiniteLayerCompact), `deflZeroCyclesMap_apply`, `concreteLayerTransition_neg_succ`; consumers of
+    `primeToPTorsion` repointed to the existing `mem_primeToPTorsion`; `deflZeroCyclesEquivIso` tagged
+    `@[implicit_reducible]` (Iso `≪≫` composite). Verdict files under dashboard/definitions/ for all six.
+  - ConcreteLayerTransition: source's `backward.defeqAttrib.useBackward` dropped everywhere and both options dropped from
+    the def `concreteLayerTransition`; two theorems keep `respectTransparency false` (upstream-only needs, annotated).
+  - `erw` x2 in `deflationTateZeroConcrete_eq_mapQ` -> `rw` (works).
+  - Long proofs (three-questions comments in place): `deflZeroCyclesEquivIso_mem_normSubmodule` (subtype bridge extracted
+    by reusing `deflZeroCyclesEquivIso_hom_val`, moved earlier), `tateCohomologyZeroIso_homologyπ_apply` (~75 lines;
+    the real fix is an `_apply`/`homologyπ` API lemma for `CFT.ProfiniteCohomology.tateCohomologyZeroIso` upstream),
+    `deflationTateZeroConcrete_eq_mapQ` (~50 lines).
+  Lessons:
+  - Next time, before declaring a ported seam, grep the source for `have h… : f x = … := fun _ => rfl` / `rw [f]; rfl`
+    ladders: each one names the missing rfl `_apply` lemma for an `ours` definition, and adding it there removed every
+    `ours` need in this chunk (4 definitions) without touching the statements.
+  - Next time, test the source's `set_option … in` pairs one by one: `backward.defeqAttrib.useBackward true` was dead
+    weight on all three declarations here, and the def needed neither option (`lake build <Module>`, ~4 s per try).
+  - Watch for: an `_apply` lemma stated under `letI` module instances does not `rw` into a goal elaborated under
+    tactic `let`s (`Did not find an occurrence of the pattern`); keep it as a `have … := lemma _` term instead.
+  - Watch for: removing `unusedSectionVars` warnings cascades (omitting a binder on one lemma exposes its callers);
+    rebuild until clean — three rounds here.

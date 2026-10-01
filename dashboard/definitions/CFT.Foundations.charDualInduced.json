@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.charDualInduced",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "API lemmas instead (abMap_hom, abMapLin_apply, charDualInduced_hom, layerDualAddEquiv_apply, layerCongrAdd_apply, all `rfl`) and repoint the consumers by `rw`",
+   "outcome": "failed: after unfolding, the goals are not type-correct at `.implicit` across Mathlib's plain-def `CharacterModule` (`rw [layerCongrAdd_apply]`: 'Did not find an occurrence ... Application type mismatch: cU has type CharacterModule … but is expected to have type … →+ AddCircle 1'), and `charDualInduced_hom` elaborates with a `LinearMap.restrictScalars ℤ` (CharacterModule.instModule vs toIntModule diamond), so `rw [← hBe]` cannot match; the API lemmas were reverted",
+   "evidence": "lake build CFT.ProfiniteCohomology.LayerPontryaginDualNatural errors at the rewrite lines (session log .lake/lpd.log)"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild dependents, re-run seamcheck",
+   "outcome": "the definition left every consumer's load-bearing set; the remaining seams of the two consumers are upstream-only (Mathlib `CharacterModule`/`Additive`/`restrictScalars`) and are no longer declared",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.LayerPontryaginDualNatural before/after the tags: `layerPontryaginDualEquiv_naturality` needs_ours [layerPontryaginDualEquiv, abMap, charDualInduced, abMapLin, layerDualAddEquiv] -> [] (remaining needs Mathlib-only: LinearMap.restrictScalars, Additive, MonoidHom.toAdditive, AddMonoidHom.toIntLinearMap, Subgroup.comap); `layerNaturality_charModuleId` needs_ours [layerCohAddEquiv, layerCongrAdd] -> [] (remaining: CharacterModule, CharacterModule.dual, LinearMap.toAddMonoidHom, AddEquiv.toAddMonoidHom). `lake build` of LayerPontryaginDualNatural, LayerCohIsoNaturality, CFT.Foundations, Duality.AlgDualPontryagin, ClassFormations.{TorsionCharacterPontryaginBridge,FiniteLayerPontryaginBridge} green."
+  }
+ ],
+ "reason": "Transparent wrapper: `ModuleCat.ofHom (CharacterModule.dual (hTwoZInduced φ).hom)`.",
+ "task": "port-profinitecohomology-l08-2",
+ "date": "2026-10-02"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l11-1
 title: "Port 1 Duality module(s), import level 11, slab 6: ConcreteLayerTransitionContinuous"
-status: open
+status: complete
 priority: default
 depends_on: [port-duality-l10-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,11 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 11).
+  2026-09-30 (port-duality-l11-1 worker): ported CFT/Duality/ConcreteLayerTransitionContinuous.lean verbatim
+  from port-source; only change is `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in` above the docstring of
+  `concreteLayerTransition_continuous` (unusedSectionVars, TechDebt.md §12 table), matching the same omit already on its
+  two inputs in ConcreteLayerTransition{Zero,Neg}Continuous. No retired names, no tags, no seams (seamcheck 1/1 OK),
+  no erw, no long proofs, no map entries. Full build green, GATE PASS.
+  Lessons:
+  - next time, for a pure assembly module whose inputs already carry `omit [...] in`, expect the same unusedSectionVars
+    warning and apply the identical omit up front (TechDebt.md §12, unusedSectionVars row) — the sigdiff accepts it.

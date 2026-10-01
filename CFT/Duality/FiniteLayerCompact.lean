@@ -549,6 +549,14 @@ noncomputable def finiteLayerHomologyEquiv :
     (tateCohomologyFunctor i).obj (coeffM A C U) ≃+ finiteLayerQuot A C U i :=
   (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U i)).toLinearEquiv.toAddEquiv
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Finite (G ⧸ (U : Subgroup G))] in
+/-- `finiteLayerHomologyEquiv` evaluates as `moduleCatHomologyIso.hom` (the API consumers
+rewrite with instead of unfolding the definition). -/
+theorem finiteLayerHomologyEquiv_apply (x : (tateCohomologyFunctor i).obj (coeffM A C U)) :
+    finiteLayerHomologyEquiv A C U i x
+      = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U i)).hom.hom x :=
+  rfl
+
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **The cocycles `Zⁱ` form a closed subset** of the degree-`i` term
 (`dual:topological-pairing`(a), blueprint.tex ~8218–8235). For `termTopology` on
@@ -961,6 +969,25 @@ noncomputable def deflationTateZeroConcrete
         ≫ (tateCohomologyZeroIso (coeffM A C U)).inv
         ≫ (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U 0)).hom).hom) x
 
+omit [TotallyDisconnectedSpace G] in
+/-- Pointwise value of `deflationTateZeroConcrete`: its defining conjugate of
+`Submodule.mapQ deflZeroInvMap` through `moduleCatHomologyIso` and `tateCohomologyZeroIso`
+(the API consumers rewrite with instead of unfolding the definition). -/
+theorem deflationTateZeroConcrete_apply
+    (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) (x : finiteLayerQuot A C V 0) :
+    letI := (coeffM A C V).hV2
+    letI := (coeffM A C U).hV2
+    letI : Module ℤ (Representation.invariants (coeffM A C V).ρ) := Submodule.module _
+    letI : Module ℤ (Representation.invariants (coeffM A C U).ρ) := Submodule.module _
+    deflationTateZeroConcrete A C hVU x
+      = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U 0)).hom.hom
+          ((tateCohomologyZeroIso (coeffM A C U)).inv.hom
+            ((Submodule.mapQ _ _ (deflZeroInvMap A C hVU)
+                (deflZeroInvMap_normSubmodule_le_comap A C hVU))
+              ((tateCohomologyZeroIso (coeffM A C V)).hom.hom
+                ((ShortComplex.moduleCatHomologyIso (finiteLayerSc A C V 0)).inv.hom x)))) :=
+  rfl
+
 end DeflZeroInvariants
 
 section DeflZeroInvariantsContinuity
@@ -1128,5 +1155,41 @@ theorem coeffTopology_continuous_deflZeroInvMap
   exact hinv
 
 end DeflZeroInvariantsContinuity
+
+section QuotDescent
+
+variable (A C : Rep ℤ G) (hlc : IsLevelCompact (homRep A C)) {V U : OpenNormalSubgroup G}
+
+omit [TotallyDisconnectedSpace G] in
+/-- **Quotient descent for `quotTopology`.** A `Submodule.mapQ` between the concrete
+layers `Zⁱ_V/Bⁱ_V → Zⁱ_U/Bⁱ_U` is continuous for `quotTopology` as soon as the underlying
+cocycle map is continuous for `cyclesTopology`: a map out of the quotient is continuous
+iff its composite with `mkQ` is (`IsQuotientMap.continuous_iff`), and
+`mapQ ∘ mkQ_V = mkQ_U ∘ f` (`Submodule.mapQ_apply`). Shared by the degree-`0` and
+negative-degree continuity proofs of `concreteLayerTransition`. -/
+-- blueprint.tex profinite-cohom:deflation (continuity of the induced quotient map)
+theorem quotTopology_continuous_mapQ (i : ℤ) :
+    letI : Module ℤ ↑(finiteLayerCycles A C V i) := (finiteLayerCycles A C V i).module
+    letI : Module ℤ ↑(finiteLayerCycles A C U i) := (finiteLayerCycles A C U i).module
+    ∀ (f : ↥(finiteLayerCycles A C V i) →ₗ[ℤ] ↥(finiteLayerCycles A C U i))
+      (hf : finiteLayerBoundaries A C V i ≤ (finiteLayerBoundaries A C U i).comap f),
+      @Continuous _ _ (cyclesTopology A C hlc V i) (cyclesTopology A C hlc U i) ⇑f →
+      @Continuous _ _ (quotTopology A C hlc V i) (quotTopology A C hlc U i)
+        ⇑(Submodule.mapQ (finiteLayerBoundaries A C V i) (finiteLayerBoundaries A C U i) f hf) := by
+  intro f hf hc
+  let := (finiteLayerCycles A C V i).module
+  let := (finiteLayerCycles A C U i).module
+  let tCycV : TopologicalSpace ↥(finiteLayerCycles A C V i) := cyclesTopology A C hlc V i
+  let tCycU : TopologicalSpace ↥(finiteLayerCycles A C U i) := cyclesTopology A C hlc U i
+  let tQV : TopologicalSpace (finiteLayerQuot A C V i) := quotTopology A C hlc V i
+  let tQU : TopologicalSpace (finiteLayerQuot A C U i) := quotTopology A C hlc U i
+  refine (Submodule.isQuotientMap_mkQ (finiteLayerBoundaries A C V i)).continuous_iff.mpr ?_
+  have hcomp : ∀ x, (finiteLayerBoundaries A C U i).mkQ (f x)
+      = Submodule.mapQ (finiteLayerBoundaries A C V i) (finiteLayerBoundaries A C U i) f hf
+          ((finiteLayerBoundaries A C V i).mkQ x) := fun x => by
+    simp only [Submodule.mkQ_apply, Submodule.mapQ_apply]
+  exact ((finiteLayerBoundaries A C U i).continuous_mkQ.comp hc).congr hcomp
+
+end QuotDescent
 
 end CFT.Duality

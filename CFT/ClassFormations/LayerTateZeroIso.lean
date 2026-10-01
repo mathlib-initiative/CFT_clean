@@ -126,6 +126,10 @@ quotient transport `layerTateZeroQuotEquiv` carrying `(A^U)^{G/U}/N` to
 `A^G / N = layerTateZero A U`.
 -- blueprint.tex cf:universal-norms-lc
 -- blueprint.tex profinite-cohom:tate-profinite -/
+-- Declared `implicit_reducible`: a transparent wrapper, the iso composite
+-- `tateCohomologyZeroIso _ ≪≫ (layerTateZeroQuotEquiv A U).toModuleIso`
+-- (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def profiniteLayerTateZeroIso (U : OpenNormalSubgroup G) :
     (tateCohomologyFunctor 0).obj (Rep.quotientToInvariants A (U : Subgroup G)) ≅
       ModuleCat.of k (layerTateZero A U) :=

@@ -74,6 +74,14 @@ noncomputable def concreteLayerTransition (i : ℤ) (hi : i ≤ 0) :
         (fun y hy => deflNegTermMap_mapsTo_boundaries A C hVU n y hy))
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
+/-- The degree-`0` branch of `concreteLayerTransition`: at `i = 0` it is
+`deflationTateZeroConcrete` (the API consumers rewrite with instead of unfolding the
+`match`). -/
+theorem concreteLayerTransition_zero (hi : (0 : ℤ) ≤ 0) :
+    concreteLayerTransition A C hVU 0 hi = deflationTateZeroConcrete A C hVU :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- The `Int.negSucc` branch of `concreteLayerTransition`: at `i = -(n+1)` it is
 `Submodule.mapQ deflNegCyclesMap` (the API consumers rewrite with instead of unfolding the
 `match`). -/

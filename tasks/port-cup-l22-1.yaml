@@ -3,7 +3,7 @@ id: port-cup-l22-1
 title: "Port 3 Cup module(s), import level 22, slab 10: Functorial, TateExplicit, TateGroupIso"
 status: open
 priority: default
-depends_on: [port-cup-l01-1, port-cup-l02-1, port-cup-l02-2, port-cup-l03-1, port-cup-l09-1, port-cup-l09-2, port-cup-l10-1, port-cup-l11-1, port-cup-l13-1, port-cup-l19-1, port-cup-l20-1, port-cup-l21-1]
+depends_on: [port-cup-l01-1, port-cup-l02-1, port-cup-l02-2, port-cup-l03-1, port-cup-l09-1, port-cup-l09-2, port-cup-l10-1, port-cup-l11-1, port-cup-l13-1, port-cup-l19-1, port-cup-l20-1, port-cup-l21-1, port-cup-l22-1-1]
 summary: "Port 3 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 10 · chunk `port-cup-l22-1` · import level 22 (all imports are already in this repository or in chunks this task depends on).
@@ -56,3 +56,24 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 22).
+
+  Session 1 (2026-10-01): CFT/Cup/Functorial.lean and CFT/Cup/TateGroupIso.lean landed green, warning-free and (re)seamchecked.
+  CFT/Cup/TateExplicit.lean (16932 lines, 165 proofs > 40 lines, 2 > 200) is NOT in the tree: split out to the child task
+  port-cup-l22-1-1 (its description has the first-build error census and the known repoints). This task depends on it and only
+  needs closing (status: complete) once the child lands.
+  - Retired names repointed: `CFT.Foundations.tateCohomology(Functor)` → Mathlib root `tateCohomology(Functor)` (map rows, §C4);
+    `CFT.Foundations.tateδ` → `TateCohomology.δ` (map row); `resFunctor_map_shortExact f h` / `shortExact_map_resFunctor h H` →
+    `(Rep.shortExact_res f).2 h` (Mathlib iff; same use as CFT/Triviality/*); `map_hom_congr hf φ ψ hφ n` →
+    `groupCohomology.map_congr (φ := φ) hf hφ n` (§C8 binder-order trap). Deprecated in proofs: `Rep.res_map_hom_toLinearMap` →
+    `Rep.resMap_hom_toLinearMap`, `TensorProduct.induction_on` → `TensorProduct.inductionOn` (which has no `zero` alternative).
+  - `[Fintype _]` for Mathlib's `tateCohomology` comes from a named `private noncomputable local instance instFintypeOfFiniteLocal`
+    in TateGroupIso (idiom of CFT/Foundations/TateGroupIso.lean).
+  - Tagged `@[implicit_reducible]`: TateGroupIso `relabelTatePairing`, `tateCupOfRelabel`; Functorial `shiftUpTensorRightRes`
+    (`ShortComplex.map` of the tagged `shiftUpTensorRight`), `CorProjAt` (Prop abbreviation of the projection formula at (p,q)),
+    `invMulLift` (`codRestrict` of `TensorProduct.map` of two subtypes), `invMul` (`Rep.ofHom` of `invMulLift`). Verdict files under
+    dashboard/definitions/.
+  - Long proofs: `tateCupOfRelabel_isTateCup` (204 lines) split into its four `IsTateCup` clauses
+    (`tateCupOfRelabel_{functorial,degree_zero,delta_left,delta_right}`); `cupH_naturality` shortened with
+    `groupCohomology_induction_on_cocyclesMk`; the `cor`/`res` degree-0 transports of `cupH_cor_proj_zero` extracted as
+    `cor_zero_H0Iso_inv_apply` / `res_zero_H0Iso_inv_apply`; three-questions comments on `cupH_cor_proj_step_left/right`.
+  - erw: sweep_erw demoted 6/8 in TateGroupIso and 3/4 in Functorial; the 3 survivors carry a site comment.

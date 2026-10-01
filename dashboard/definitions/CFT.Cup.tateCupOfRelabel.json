@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.tateCupOfRelabel",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: a composite `(iso ⊗ iso) ≫ tateCup … ≫ iso.inv` of known morphisms — the Tate cup on `H₁` conjugated by the three `tateCohomologyIsoOfCompatiblePair e (Iso.refl _)`)",
+   "outcome": "CFT.Cup.tateCupOfRelabel left the load-bearing sets of tateCupOfRelabel_isTateCup and tateCup_compatiblePair; module and full `lake build` green",
+   "evidence": "seamcheck CFT.Cup.TateGroupIso before the tag (.lake/seams-tgi.json): tateCupOfRelabel_isTateCup and tateCup_compatiblePair need CFT.Cup.tateCupOfRelabel; after (.lake/seams-tgi2.json): no failing theorem names it"
+  }
+ ],
+ "reason": "The family is a pure composite of known maps; the `IsTateCup` clause proofs and `tateCup_compatiblePair` unfold it with `simp only [tateCupOfRelabel]` and then match its components.",
+ "wrapper": "conjugation composite of tateCup by compatible-pair isomorphisms",
+ "task": "port-cup-l22-1",
+ "date": "2026-10-01"
+}

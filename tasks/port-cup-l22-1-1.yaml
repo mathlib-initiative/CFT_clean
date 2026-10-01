@@ -1,0 +1,53 @@
+schema_version: "1"
+id: port-cup-l22-1-1
+title: "Port CFT/Cup/TateExplicit.lean (16932 lines) — split out of port-cup-l22-1"
+status: open
+priority: default
+depends_on: []
+summary: "Port the single module CFT.Cup.TateExplicit (16932 lines, 308 declarations) from `port-source` into CFT_clean to the port standard. Split out of port-cup-l22-1, which landed CFT.Cup.Functorial and CFT.Cup.TateGroupIso; this module alone is several sessions of work (PORT_STANDARD §5: up to 3 sessions per module, a 4th for a mandated extraction)."
+description: |
+  Slab 10 · split from `port-cup-l22-1` (import level 22; every import of the module is already in this repository).
+
+  ## Module
+    - `CFT/Cup/TateExplicit.lean` (16932 lines at `port-source`): `git show port-source:CFT/Cup/TateExplicit.lean > CFT/Cup/TateExplicit.lean`.
+
+  ## What the first build shows (port-cup-l22-1, 2026-10-01; `lake build CFT.Cup.TateExplicit`, ~25 min wall, stops at 100 errors near line 14033)
+  Error census (first 100): 35× `Unknown identifier CFT.Foundations.tateδ`, 9× bare `tateδ`, 24× `Unknown identifier cochainsMap_id_f_apply`,
+  20× `unsolved goals` (cascades), 4× `too many explicit universe levels for CFT.Foundations.shiftDown`, 4× `Ambiguous term`,
+  1× `CFT.Foundations.tate_exact₃`, 1× `rewrite failed` (L764, after an `erw [kernel.lift_ι]`-area), 1× heartbeat timeout (L5675, cascade of the shiftDown one).
+  Known repoints (all already justified in `tasks/sources/RETIREMENT_MAP.md` or this repo):
+    - `tateδ` / `CFT.Foundations.tateδ` → `TateCohomology.δ` (map rows, §C4, commit 79319596f).
+    - `CFT.Foundations.tateCohomology` / `CFT.Foundations.tateCohomologyFunctor` → Mathlib root `tateCohomology` / `tateCohomologyFunctor`
+      (already sed-ed in port-cup-l22-1's attempt; Mathlib's take `[Fintype G]`).
+    - `cochainsMap_id_f_apply` now lives in `CFT/ForMathlib/RepresentationTheory/Homological/GroupCohomology/LongExactSequence.lean`
+      in `namespace groupCohomology`: add that import / qualify it.
+    - `CFT.Foundations.tate_exact₃ hS n` was a wrapper of Mathlib's `TateCohomology.exact₃ hS n` (port-source `CFT/Foundations/Tate.lean:139`).
+    - `shiftDown.{u, u, u}`: `CFT_clean`'s `CFT.Foundations.shiftDown` has fewer universe parameters — drop the explicit levels.
+    - `resFunctor_map_shortExact f h` → `(Rep.shortExact_res f).2 h`; `map_hom_congr hf φ ψ hφ n` → `groupCohomology.map_congr (φ := φ) hf hφ n` (§C8)
+      (both used in the sibling modules, see `git log port-cup-l22-1`).
+    - `Ambiguous term A ⊗ X`: `open TensorProduct` makes `⊗` ambiguous between `Rep` and `Type`; ascribe `(A ⊗ X : Rep k G)` if it persists
+      after the other errors are fixed (in `Functorial` it disappeared once the neighbouring errors were fixed).
+  The file carries a file-level `attribute [local instance] Fintype.ofFinite` (rule 1): replace it with the named
+  `private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α := Fintype.ofFinite α`
+  idiom of `CFT/Foundations/TateGroupIso.lean` / `CFT/Cup/TateGroupIso.lean`.
+
+  ## Size of the cleanup (measured on the port-source text)
+  308 declarations; 165 proofs > 40 lines, 41 > 100, 2 > 200 (`kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS` ≈301 lines at L10707,
+  `tateδ_shiftDown_tateH0Class_cup_snake` ≈204 lines at L8197) — rule 7: the > 200 ones must be extracted below 200 or the task reported
+  `needs_review`. ~45 scoped `set_option backward.isDefEq.respectTransparency.types false in`, one `maxHeartbeats 400000 in`, ~30 `erw`,
+  and > 228 linter warnings in the first 14000 lines (long lines, unused simp args, deprecated names, `show`→`change`).
+  `seamcheck.py` on a module this size needs the long `--timeout` (the gate uses 3600 s per module); measured ~3 min for the 500-line
+  TateGroupIso and > 15 min for the 940-line Functorial, so expect hours — run it in the background (`nohup … &`, log under `.lake/`).
+
+  ## Suggested decomposition
+  Session 1: make it green (the repoints above), remove the file-level attribute, fix linter warnings, `sweep_erw.py run --files Cup/TateExplicit`
+  then `apply`; commit only if the whole module is green. Session 2: seamcheck + per-definition verdicts (many `CFT.Cup.*` / `CFT.Foundations.*`
+  definitions already have verdicts under `dashboard/definitions/`: cite them). Session 3: long proofs (the two > 200 first).
+  If the module cannot be finished within the session budget, file further children and report `blocked`, as the standard says.
+
+  ## Procedure and standard
+  As in `tasks/port-cup-l22-1.yaml` (PORT_STANDARD.md §3 rules 1–8, TechDebt.md Part I).
+notes: |
+  Filed 2026-10-01 by port-cup-l22-1 (session 1), which landed CFT.Cup.Functorial and CFT.Cup.TateGroupIso and kept this module out
+  of the tree (a red module would break the full build). Its downstream consumers in port-source (FunctorialTate, HomogNormalization,
+  ClassFormations/Duality/ProfiniteCup modules) wait on this task through port-cup-l22-1.

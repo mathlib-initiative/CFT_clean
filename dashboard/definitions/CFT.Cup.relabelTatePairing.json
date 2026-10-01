@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.relabelTatePairing",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: `Rep.ofHom ⟨φ.hom.toLinearMap, _⟩`, the same underlying bilinear map as `φ` relabelled along `e : H₁ ≃* H₂` onto the restricted representations; the existing rfl-API lemma `relabelTatePairing_hom_toLinearMap` states exactly this)",
+   "outcome": "CFT.Cup.relabelTatePairing left every load-bearing set of CFT.Cup.TateGroupIso (relabelTatePairing_naturality, invariantsCup_relabelH0_naturality, tateCupOfRelabel_isTateCup and its four clause lemmas); module and full `lake build` green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-tgi.json CFT.Cup.TateGroupIso before the tag: hidden_needs_ours 3 (needs CFT.Cup.relabelTatePairing x4); after (.lake/seams-tgi2.json): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "The relabelled pairing is the identity on underlying vectors; consumers compare it with `φ` after `Rep.hom_ext`/`toLinearMap_injective`, which needs the `Rep.ofHom` wrapper to unfold.",
+ "wrapper": "Rep.ofHom of φ's underlying linear map, restricted along a group isomorphism",
+ "task": "port-cup-l22-1",
+ "date": "2026-10-01"
+}

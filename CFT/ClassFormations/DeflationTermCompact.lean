@@ -94,7 +94,7 @@ theorem layer_memFwd {W : OpenSubgroup (G ⧸ V.toSubgroup)}
     (b : invSub (Rep.quotientToInvariants A V.toSubgroup) W) :
     (b.1.1 : A) ∈ invariants (A.ρ.comp (preimSub V W).toSubgroup.subtype) := by
   intro g
-  have hg : (QuotientGroup.mk' V.toSubgroup) g.1 ∈ W := g.2
+  have hg : (QuotientGroup.mk' V.toSubgroup) g.1 ∈ W := (mem_preimSub V).mp g.2
   have hb := b.2 ⟨(QuotientGroup.mk' V.toSubgroup) g.1, hg⟩
   -- Both sides are the identity on underlying vectors of `A`; `ofQuotient_coe_apply`
   -- and `subrepresentation_apply` are `rfl`, so the `A`-level goal is `hb`'s value.
@@ -227,6 +227,14 @@ noncomputable def interLevelCompact (hlc : IsLevelCompact A) :
 
 variable (U : OpenNormalSubgroup G)
 
+
+omit [CompactSpace G] in
+/-- The layer topologies of `interLevelCompact` are the transported topologies
+`interTopology` (the unfolding point of `interLevelCompact`'s `topology` field). -/
+theorem interLevelCompact_topology (hlc : IsLevelCompact A)
+    (W : OpenSubgroup (G ⧸ V.toSubgroup)) :
+    (interLevelCompact A V hlc).topology W = interTopology A V hlc W :=
+  rfl
 /-- The distinguished open subgroup `quotOfQuot V U = U/V ⊆ G ⧸ V`, packaged as an
 `OpenSubgroup` (every subgroup of the finite discrete quotient is open). -/
 -- blueprint.tex cf:universal-norms-lc — the layer subgroup `U/V ⊆ G/V`
@@ -511,6 +519,7 @@ theorem continuous_invariantsInclToFixed {B : Rep k H} (hlcB : IsLevelCompact B)
   refine continuous_induced_rng.mpr ?_
   -- Peel the transferred `interLevelCompact` layer topology at `⊤` down to the
   -- `layerEquiv`-induced topology on `B^{π⁻¹ ⊤} = B^⊤`.
+  rw [interLevelCompact_topology]
   refine continuous_induced_rng.mpr ?_
   -- The action map of `1 : H`, continuous by the level-compact structure.
   have hg : @Continuous _ _ (hlcB.topology (⊤ : OpenSubgroup H))
@@ -534,6 +543,7 @@ theorem continuous_invariantsInclToFixed {B : Rep k H} (hlcB : IsLevelCompact B)
     _ _ hcomp (fun x => by
       apply Subtype.ext
       -- Both sides reduce to `x` on underlying vectors, up to `B.ρ 1 = id`.
+      rw [Function.comp_apply, sigmaMap_apply, Function.comp_apply, layerEquiv_apply_coe]
       change (B.ρ (1 : H)) (x : B) = (x : B)
       rw [map_one, Module.End.one_apply])
 
@@ -676,10 +686,157 @@ noncomputable def wholeLayerZeroLift (z : ↥(wholeLayerCycles A V 0)) :
     ⟨(groupCohomology.cochainsIso₀ (Rep.quotientToInvariants A V.toSubgroup)).hom.hom z.val,
       wholeLayerZero_cochainsIso₀_mem A V z⟩
 
+/-- `wholeLayerZeroLift A V z`, viewed in `A^V`, is the `cochainsIso₀`-image of `z` (the
+unfolding point of `wholeLayerZeroLift`). -/
+theorem wholeLayerZeroLift_coe (z : ↥(wholeLayerCycles A V 0)) :
+    ((wholeLayerZeroLift A V z : (Rep.quotientToInvariants A V.toSubgroup).ρ.invariants) :
+        Rep.quotientToInvariants A V.toSubgroup)
+      = (groupCohomology.cochainsIso₀ (Rep.quotientToInvariants A V.toSubgroup)).hom.hom z.val :=
+  rfl
+
+/-- **Continuity of the source-side cocycle lift** `ψ = wholeLayerZeroLift`, from
+`wholeCyclesTopology` to the invariants topology of the transferred level-compact
+structure: through the two induced topologies it is evaluation at `default` followed by
+the closed embedding `A^{π⁻¹⊤} ↪ A^V`. -/
+-- blueprint.tex cf:universal-norms-lc (7268–7302); profinite-cohom:deflation (ii) deg 0
+theorem continuous_wholeLayerZeroLift (hlc : IsLevelCompact A) :
+    @Continuous _ _ (wholeCyclesTopology hlc V 0)
+      (invariantsTopology (interLevelCompact A V hlc)) (wholeLayerZeroLift A V) := by
+  -- Continuity of ψ = wholeLayerZeroLift : wholeCyclesTopology → invariantsTopology.
+  -- Conjugation hypothesis for the layer inclusion `A^{π⁻¹⊤} → A^V` (σ = 1).
+  have hincl_cond : ∀ v : G, v ∈ V.toOpenSubgroup →
+      (1 : G)⁻¹ * v * (1 : G) ∈ preimSub V (⊤ : OpenSubgroup (G ⧸ V.toSubgroup)) :=
+    fun v _ => by rw [mem_preimSub]; exact Subgroup.mem_top _
+  let tT : TopologicalSpace (invSub A (preimSub V (⊤ : OpenSubgroup (G ⧸ V.toSubgroup)))) :=
+    hlc.topology (preimSub V ⊤)
+  let tV : TopologicalSpace (invSub A V.toOpenSubgroup) := hlc.topology V.toOpenSubgroup
+  let tZ : TopologicalSpace ↥(wholeLayerCycles A V 0) := wholeCyclesTopology hlc V 0
+  let tX0 : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).X 0) :=
+    wholeTermTopology hlc V 0
+  -- The layer inclusion `A^{π⁻¹⊤} ↪ A^V`, the action map of `σ = 1`.
+  set incl : invSub A (preimSub V (⊤ : OpenSubgroup (G ⧸ V.toSubgroup))) →ₗ[k]
+      invSub A V.toOpenSubgroup := sigmaMap A (1 : G) hincl_cond with hincl_def
+  have hincl_cont : @Continuous _ _ tT tV incl :=
+    hlc.continuous_sigmaMap _ _ (1 : G) hincl_cond
+  have hincl_inj : Function.Injective incl := by
+    intro a b hab
+    apply Subtype.ext
+    have := congrArg Subtype.val hab
+    simpa [hincl_def, sigmaMap_apply] using this
+  have := hlc.compactSpace (preimSub V (⊤ : OpenSubgroup (G ⧸ V.toSubgroup)))
+  have := hlc.t2Space V.toOpenSubgroup
+  have hincl_emb : @Topology.IsEmbedding _ _ tT tV incl :=
+    (hincl_cont.isClosedEmbedding hincl_inj).isEmbedding
+  -- Evaluation at `default`, continuous into the `A^V` layer topology.
+  have heval : @Continuous _ _ (wholeCyclesTopology hlc V 0) tV
+      (fun z : ↥(wholeLayerCycles A V 0) =>
+        (z.val default : ↥(Rep.quotientToInvariants A V.toSubgroup))) := by
+    have h1 : @Continuous _ _ (wholeCyclesTopology hlc V 0) (wholeTermTopology hlc V 0)
+        (Subtype.val :
+          ↥(wholeLayerCycles A V 0) → (tateComplex
+              (Rep.quotientToInvariants A V.toSubgroup)).X 0) :=
+      continuous_induced_dom
+    have h2 : @Continuous _ _ (wholeTermTopology hlc V 0) tV
+        (fun f : (tateComplex (Rep.quotientToInvariants A V.toSubgroup)).X 0 =>
+          (f default : ↥(Rep.quotientToInvariants A V.toSubgroup))) :=
+      @continuous_apply (Fin 0 → (G ⧸ V.toSubgroup))
+        (fun _ => ↥(Rep.quotientToInvariants A V.toSubgroup))
+        (fun _ => hlc.topology V.toOpenSubgroup) default
+    exact h2.comp h1
+  -- Peel the target `invariantsTopology` twice down to `hlc.topology (π⁻¹⊤)`.
+  refine continuous_induced_rng.mpr ?_
+  rw [interLevelCompact_topology]
+  refine continuous_induced_rng.mpr ?_
+  -- Reduce continuity into `A^{π⁻¹⊤}` to continuity into `A^V` via the embedding.
+  rw [hincl_emb.continuous_iff]
+  -- The composite agrees on the nose with `z ↦ z.val default` (up to `A.ρ 1 = id`).
+  refine heval.congr (fun z => ?_)
+  apply Subtype.ext
+  rw [Function.comp_apply, hincl_def, sigmaMap_apply, Function.comp_apply,
+    layerEquiv_apply_coe, Function.comp_apply, invariantsEquivTop, LinearEquiv.coe_ofEq_apply,
+    wholeLayerZeroLift_coe]
+  rw [map_one, Module.End.one_apply]
+  -- `cochainsIso₀ = funUnique`, so its value at `z.val` is `z.val default`.
+  simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom,
+    ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funUnique_apply, Function.eval]
+  exact congrArg (fun w => ((z.val w : ↥(Rep.quotientToInvariants A V.toSubgroup)) : A))
+    (Subsingleton.elim (α := Fin 0 → G ⧸ V.toSubgroup) _ _)
+
 set_option backward.isDefEq.respectTransparency false in
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
+/-- **Algebraic descent of the source-side cocycle lift**: on the homology quotient
+`Z⁰/B⁰ ≅ Ĥ⁰(G⧸V, A^V)`, the presentation iso `tateCohomologyZeroIso` agrees with the
+norm-quotient projection of `wholeLayerZeroLift`. -/
+-- blueprint.tex cf:universal-norms-lc (7268–7302); profinite-cohom:deflation (ii) deg 0
+theorem tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk
+    (z : ↥(wholeLayerCycles A V 0)) :
+    ⇑(tateCohomologyZeroIso (Rep.quotientToInvariants A V.toSubgroup)).hom
+        ((wholeLayerHomologyEquiv A V 0).symm (Submodule.Quotient.mk z))
+      = (normSubmodule (Rep.quotientToInvariants A V.toSubgroup)).mkQ
+          (wholeLayerZeroLift A V z) := by
+  -- Reduce the abstract homology equiv to the concrete `moduleCatHomologyIso.inv`.
+  have hx : (wholeLayerHomologyEquiv A V 0).symm (Submodule.Quotient.mk z)
+      = (ShortComplex.moduleCatHomologyIso (wholeLayerSc A V 0)).inv.hom
+          (Submodule.Quotient.mk z) := rfl
+  -- The combined chain map `δ = isoSc'.hom ≫ tateComplexScZeroIso.hom`.
+  set δ : (tateComplex (Rep.quotientToInvariants A V.toSubgroup)).sc 0 ⟶
+      normShortComplexZero (Rep.quotientToInvariants A V.toSubgroup) :=
+    ((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).isoSc' (-1) 0 1 (by simp)
+        (by simp)).hom ≫
+      (tateComplexScZeroIso (Rep.quotientToInvariants A V.toSubgroup)).hom with hδ
+  -- `δ.τ₂` is `cochainsIso₀` (the `isoSc'` middle component is the identity).
+  have hδτ₂ : δ.τ₂.hom z.val
+      = (groupCohomology.cochainsIso₀
+          (Rep.quotientToInvariants A V.toSubgroup)).hom.hom z.val := by
+    rw [hδ]
+    simp only [ShortComplex.comp_τ₂, tateComplexScZeroIso, ModuleCat.hom_comp,
+      LinearMap.comp_apply]
+    rfl
+  -- Cocycle membership.
+  have hz : δ.τ₂.hom z.val
+      ∈ LinearMap.ker (normShortComplexZero (Rep.quotientToInvariants A V.toSubgroup)).g.hom := by
+    rw [hδτ₂]
+    exact wholeLayerZero_cochainsIso₀_mem A V z
+  -- Concrete `Z⁰/B⁰` homology-map identity for the combined chain map `δ`.
+  have key := moduleCatHomologyIso_hom_homologyMap_mkQ'' δ z hz
+  -- Morphism-level unfolding of the presentation iso `tateCohomologyZeroIso`.
+  have hmor : (tateCohomologyZeroIso (Rep.quotientToInvariants A V.toSubgroup)).hom
+      = ShortComplex.homologyMap δ ≫
+        ((normShortComplexZero
+            (Rep.quotientToInvariants A V.toSubgroup)).moduleCatHomologyIso.hom ≫
+          (Submodule.Quotient.equiv _ _
+            (LinearEquiv.ofEq _ _
+              (invariants_eq_ker_d₀₁ (Rep.quotientToInvariants A V.toSubgroup)))
+            (normSubmodule_map_ofEq
+                (Rep.quotientToInvariants A V.toSubgroup))).symm.toModuleIso.hom) := by
+    rw [tateCohomologyZeroIso, hδ]
+    simp only [HomologicalComplex.homologyIsoSc', Iso.trans_hom,
+      ShortComplex.homologyMapIso_hom, ShortComplex.homologyMap_comp, Category.assoc]
+  -- The invariants-level equality `e.symm ⟨δ.τ₂ z⟩ = ψ z`.
+  have hlift : (LinearEquiv.ofEq _ _
+        (invariants_eq_ker_d₀₁ (Rep.quotientToInvariants A V.toSubgroup))).symm
+          ⟨δ.τ₂.hom z.val, hz⟩
+      = wholeLayerZeroLift A V z := by
+    apply Subtype.ext
+    rw [LinearEquiv.ofEq_symm, LinearEquiv.coe_ofEq_apply, wholeLayerZeroLift_coe]
+    exact hδτ₂
+  -- Assemble: unfold the presentation iso, apply `key`, then the quotient equiv.
+  have hbig : ⇑(tateCohomologyZeroIso (Rep.quotientToInvariants A V.toSubgroup)).hom
+        ((ShortComplex.moduleCatHomologyIso (wholeLayerSc A V 0)).inv.hom
+          (Submodule.Quotient.mk z))
+      = ⇑(Submodule.Quotient.equiv _ _
+            (LinearEquiv.ofEq _ _
+              (invariants_eq_ker_d₀₁ (Rep.quotientToInvariants A V.toSubgroup)))
+            (normSubmodule_map_ofEq
+                (Rep.quotientToInvariants A V.toSubgroup))).symm.toModuleIso.hom
+          (Submodule.Quotient.mk
+            (⟨δ.τ₂.hom z.val, hz⟩ :
+              LinearMap.ker (normShortComplexZero
+                  (Rep.quotientToInvariants A V.toSubgroup)).g.hom)) := by
+    rw [hmor, ModuleCat.comp_apply, ModuleCat.comp_apply]
+    exact congrArg _ key
+  rw [hx, hbig]
+  exact congrArg _ hlift
+
 /-- **Cocycle-level lift of the degree-`0` presentation iso** (`cf:universal-norms-lc`,
 deg `0`), source side. There is a map `ψ` from the whole-layer cocycles
 `Z⁰ = wholeLayerCycles A V 0` (a submodule of the degree-`0` Tate term) to the
@@ -700,130 +857,9 @@ theorem exists_continuous_wholeLayerZeroLift (hlc : IsLevelCompact A) :
       (∀ z : ↥(wholeLayerCycles A V 0),
         ⇑(tateCohomologyZeroIso (Rep.quotientToInvariants A V.toSubgroup)).hom
             ((wholeLayerHomologyEquiv A V 0).symm (Submodule.Quotient.mk z))
-          = (normSubmodule (Rep.quotientToInvariants A V.toSubgroup)).mkQ (ψ z)) := by
-  refine ⟨wholeLayerZeroLift A V, ?_, ?_⟩
-  · -- Continuity of ψ = wholeLayerZeroLift : wholeCyclesTopology → invariantsTopology.
-    -- Conjugation hypothesis for the layer inclusion `A^{π⁻¹⊤} → A^V` (σ = 1).
-    have hincl_cond : ∀ v : G, v ∈ V.toOpenSubgroup →
-        (1 : G)⁻¹ * v * (1 : G) ∈ preimSub V (⊤ : OpenSubgroup (G ⧸ V.toSubgroup)) :=
-      fun v _ => by rw [mem_preimSub]; exact Subgroup.mem_top _
-    let tT : TopologicalSpace (invSub A (preimSub V (⊤ : OpenSubgroup (G ⧸ V.toSubgroup)))) :=
-      hlc.topology (preimSub V ⊤)
-    let tV : TopologicalSpace (invSub A V.toOpenSubgroup) := hlc.topology V.toOpenSubgroup
-    let tZ : TopologicalSpace ↥(wholeLayerCycles A V 0) := wholeCyclesTopology hlc V 0
-    let tX0 : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).X 0) :=
-      wholeTermTopology hlc V 0
-    -- The layer inclusion `A^{π⁻¹⊤} ↪ A^V`, the action map of `σ = 1`.
-    set incl : invSub A (preimSub V (⊤ : OpenSubgroup (G ⧸ V.toSubgroup))) →ₗ[k]
-        invSub A V.toOpenSubgroup := sigmaMap A (1 : G) hincl_cond with hincl_def
-    have hincl_cont : @Continuous _ _ tT tV incl :=
-      hlc.continuous_sigmaMap _ _ (1 : G) hincl_cond
-    have hincl_inj : Function.Injective incl := by
-      intro a b hab
-      apply Subtype.ext
-      have := congrArg Subtype.val hab
-      simpa [hincl_def, sigmaMap_apply] using this
-    have := hlc.compactSpace (preimSub V (⊤ : OpenSubgroup (G ⧸ V.toSubgroup)))
-    have := hlc.t2Space V.toOpenSubgroup
-    have hincl_emb : @Topology.IsEmbedding _ _ tT tV incl :=
-      (hincl_cont.isClosedEmbedding hincl_inj).isEmbedding
-    -- Evaluation at `default`, continuous into the `A^V` layer topology.
-    have heval : @Continuous _ _ (wholeCyclesTopology hlc V 0) tV
-        (fun z : ↥(wholeLayerCycles A V 0) =>
-          (z.val default : ↥(Rep.quotientToInvariants A V.toSubgroup))) := by
-      have h1 : @Continuous _ _ (wholeCyclesTopology hlc V 0) (wholeTermTopology hlc V 0)
-          (Subtype.val :
-            ↥(wholeLayerCycles A V 0) → (tateComplex
-                (Rep.quotientToInvariants A V.toSubgroup)).X 0) :=
-        continuous_induced_dom
-      have h2 : @Continuous _ _ (wholeTermTopology hlc V 0) tV
-          (fun f : (tateComplex (Rep.quotientToInvariants A V.toSubgroup)).X 0 =>
-            (f default : ↥(Rep.quotientToInvariants A V.toSubgroup))) :=
-        @continuous_apply (Fin 0 → (G ⧸ V.toSubgroup))
-          (fun _ => ↥(Rep.quotientToInvariants A V.toSubgroup))
-          (fun _ => hlc.topology V.toOpenSubgroup) default
-      exact h2.comp h1
-    -- Peel the target `invariantsTopology` twice down to `hlc.topology (π⁻¹⊤)`.
-    refine continuous_induced_rng.mpr ?_
-    refine continuous_induced_rng.mpr ?_
-    -- Reduce continuity into `A^{π⁻¹⊤}` to continuity into `A^V` via the embedding.
-    rw [hincl_emb.continuous_iff]
-    -- The composite agrees on the nose with `z ↦ z.val default` (up to `A.ρ 1 = id`).
-    refine heval.congr (fun z => ?_)
-    apply Subtype.ext
-    change (z.val default : A)
-      = A.ρ (1 : G) (((groupCohomology.cochainsIso₀
-          (Rep.quotientToInvariants A V.toSubgroup)).hom.hom
-          z.val).1 : A)
-    rw [map_one, Module.End.one_apply]
-    -- `cochainsIso₀ = funUnique`, so its value at `z.val` is `z.val default`.
-    simp only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom,
-      ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funUnique_apply, Function.eval]
-    exact congrArg (fun w => ((z.val w : ↥(Rep.quotientToInvariants A V.toSubgroup)) : A))
-      (Subsingleton.elim (α := Fin 0 → G ⧸ V.toSubgroup) _ _)
-  · intro z
-    -- Reduce the abstract homology equiv to the concrete `moduleCatHomologyIso.inv`.
-    have hx : (wholeLayerHomologyEquiv A V 0).symm (Submodule.Quotient.mk z)
-        = (ShortComplex.moduleCatHomologyIso (wholeLayerSc A V 0)).inv.hom
-            (Submodule.Quotient.mk z) := rfl
-    -- The combined chain map `δ = isoSc'.hom ≫ tateComplexScZeroIso.hom`.
-    set δ : (tateComplex (Rep.quotientToInvariants A V.toSubgroup)).sc 0 ⟶
-        normShortComplexZero (Rep.quotientToInvariants A V.toSubgroup) :=
-      ((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).isoSc' (-1) 0 1 (by simp)
-          (by simp)).hom ≫
-        (tateComplexScZeroIso (Rep.quotientToInvariants A V.toSubgroup)).hom with hδ
-    -- `δ.τ₂` is `cochainsIso₀` (the `isoSc'` middle component is the identity).
-    have hδτ₂ : δ.τ₂.hom z.val
-        = (groupCohomology.cochainsIso₀
-            (Rep.quotientToInvariants A V.toSubgroup)).hom.hom z.val := by
-      rw [hδ]
-      simp only [ShortComplex.comp_τ₂, tateComplexScZeroIso, ModuleCat.hom_comp,
-        LinearMap.comp_apply]
-      rfl
-    -- Cocycle membership.
-    have hz : δ.τ₂.hom z.val
-        ∈ LinearMap.ker (normShortComplexZero (Rep.quotientToInvariants A V.toSubgroup)).g.hom := by
-      rw [hδτ₂]
-      exact wholeLayerZero_cochainsIso₀_mem A V z
-    -- Concrete `Z⁰/B⁰` homology-map identity for the combined chain map `δ`.
-    have key := moduleCatHomologyIso_hom_homologyMap_mkQ'' δ z hz
-    -- Morphism-level unfolding of the presentation iso `tateCohomologyZeroIso`.
-    have hmor : (tateCohomologyZeroIso (Rep.quotientToInvariants A V.toSubgroup)).hom
-        = ShortComplex.homologyMap δ ≫
-          ((normShortComplexZero
-              (Rep.quotientToInvariants A V.toSubgroup)).moduleCatHomologyIso.hom ≫
-            (Submodule.Quotient.equiv _ _
-              (LinearEquiv.ofEq _ _
-                (invariants_eq_ker_d₀₁ (Rep.quotientToInvariants A V.toSubgroup)))
-              (normSubmodule_map_ofEq
-                  (Rep.quotientToInvariants A V.toSubgroup))).symm.toModuleIso.hom) := by
-      rw [tateCohomologyZeroIso, hδ]
-      simp only [HomologicalComplex.homologyIsoSc', Iso.trans_hom,
-        ShortComplex.homologyMapIso_hom, ShortComplex.homologyMap_comp, Category.assoc]
-    -- The invariants-level equality `e.symm ⟨δ.τ₂ z⟩ = ψ z`.
-    have hlift : (LinearEquiv.ofEq _ _
-          (invariants_eq_ker_d₀₁ (Rep.quotientToInvariants A V.toSubgroup))).symm
-            ⟨δ.τ₂.hom z.val, hz⟩
-        = wholeLayerZeroLift A V z := by
-      rw [wholeLayerZeroLift]
-      exact congrArg _ (Subtype.ext hδτ₂)
-    -- Assemble: unfold the presentation iso, apply `key`, then the quotient equiv.
-    have hbig : ⇑(tateCohomologyZeroIso (Rep.quotientToInvariants A V.toSubgroup)).hom
-          ((ShortComplex.moduleCatHomologyIso (wholeLayerSc A V 0)).inv.hom
-            (Submodule.Quotient.mk z))
-        = ⇑(Submodule.Quotient.equiv _ _
-              (LinearEquiv.ofEq _ _
-                (invariants_eq_ker_d₀₁ (Rep.quotientToInvariants A V.toSubgroup)))
-              (normSubmodule_map_ofEq
-                  (Rep.quotientToInvariants A V.toSubgroup))).symm.toModuleIso.hom
-            (Submodule.Quotient.mk
-              (⟨δ.τ₂.hom z.val, hz⟩ :
-                LinearMap.ker (normShortComplexZero
-                    (Rep.quotientToInvariants A V.toSubgroup)).g.hom)) := by
-      rw [hmor, ModuleCat.comp_apply, ModuleCat.comp_apply]
-      exact congrArg _ key
-    rw [hx, hbig]
-    exact congrArg _ hlift
+          = (normSubmodule (Rep.quotientToInvariants A V.toSubgroup)).mkQ (ψ z)) :=
+  ⟨wholeLayerZeroLift A V, continuous_wholeLayerZeroLift A V hlc,
+    tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk A V⟩
 
 -- `U` is part of the `port-source` statement but the proof does not use it (rule 5).
 set_option linter.unusedVariables false in
@@ -959,7 +995,12 @@ theorem interLayerInvariantsQuot_t2Space (hlc : IsLevelCompact A)
   let e : invariants A'.ρ ≃ invariants (Rep.quotientToInvariants A' P.toSubgroup).ρ :=
     (invariantsOfInvariantsEquiv A' P.toSubgroup).symm.toEquiv
   have hfun : ⇑e = ⇑(invariantsInclToFixed A' P.toSubgroup) := by
-    funext x; rfl
+    funext x
+    simp only [e, LinearEquiv.coe_toEquiv]
+    rw [LinearEquiv.symm_apply_eq]
+    apply Subtype.ext
+    rw [invariantsOfInvariantsEquiv_apply_coe]
+    rfl
   have hcont_e : @Continuous _ _ tA' tB ⇑e :=
     hincl.congr (fun x => (congrFun hfun x).symm)
   let homeo : @Homeomorph _ _ tA' tB := hcont_e.homeoOfEquivCompactToT2

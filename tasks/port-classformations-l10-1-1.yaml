@@ -121,11 +121,30 @@ notes: |
       `inclusion_naturality_negOne` kept with a comment: the equation lemma yields `subrepresentation`-typed
       presentation isos that do not syntactically match the `residualRep`-typed `eRV`/`eRU` the telescoping cancels.
 
+  Round 3 (review request_changes, 2026-10-01):
+    - C4: the iso naturality section was a proof-for-proof copy of the hom section. The hom section
+      (`RestrictedDeflTransitionNaturalityHom`, now first, with the φ-free `restrictedInfTransCoeffIso_hom_hom_apply`
+      and `restrictedInfTransCoeffLinearEquiv_restrictedCoeffNormLE` moved into it) carries the proofs; the iso
+      section derives every statement through the new named `rfl` lemma
+      `subrepUDIso_hom_eq : (subrepUDIso h hU hU' φU).hom = subrepUDHom h hU hU' φU.hom`
+      (`rw [subrepUDIso_hom_eq]; exact <hom lemma> … φV.hom φU.hom hφ …`); the three
+      `restrictedDeflationTransition_naturality{_negOne,_neg,}` are term-mode applications of the hom versions.
+      All iso helpers derived (none needed a separate proof). Module 3517 → 3303 lines; the "same structure"
+      comment is gone, `_hom_negOne` carries the (only) three-question comment for that proof.
+    - C5: `hnegdef` (`inclusion_naturality_neg`) and `hnegdefA/A'` (`_hom_neg`) → `rw [restrictedDeflationTateNeg_eq_layer …]`;
+      `hRA/hRA'` (`_hom_negOne`) → `rw [restrictedDeflationTateNegOne, restrictedDeflationTateNegOne, ← heV, ← heU,
+      ← heV', ← heU']` (works: the `set` equations fold the unfolded presentation isos back). Remaining `:= rfl`
+      haves: `hR` (reason at the site), `hcomp` in `restrictedInfTransCoeffLinearEquiv_subrepUDHom` (pre-existing,
+      not flagged).
+    - Docstring of the `subrepUDHom` block now says `Rep.liftHomOfSurj` (not `Functor.preimage`).
+
   Lessons:
     - Next time a module has a primed "generalised" copy of a section, check first whether the general section uses
       anything in between (grep its body for the in-between names); if not, move it up and make the special case a
       `toPrime` structure literal tagged `implicit_reducible` — every special-case law becomes a seam-free one-liner
       `D.toPrime.law` (here −430 lines and ~15 seams in one build).
+      The same holds for iso/morphism twins: prove the morphism version and derive the iso one through a named
+      `rfl` lemma `(isoX φ).hom = homX φ.hom` (build both from the same `liftHomOfSurj` composite so it is `rfl`).
     - Next time a long calc only reassociates and pastes squares across `subrepUD ≡ Xⱼ`-style object spellings, state
       the pasting as a private lemma over an abstract category (`{C} [Category C]`, all morphisms implicit): `rw` /
       `reassoc_of%` work there, application elaborates by unification, and the whnf cost (here a `maxHeartbeats 800000`)

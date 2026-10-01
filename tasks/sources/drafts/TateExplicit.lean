@@ -9897,17 +9897,8 @@ theorem negDegSeamBoundaryDescent_rawFaceSum_collapse (B : Rep k G) (m : ℕ)
   simp only [Fin.revPerm_apply, Fin.rev_rev]
   -- Step 3: factor out `(-1)^(m+2)` from the reversed signs.
   have hsign : ∀ p : Fin (m + 3),
-      (-1 : k) ^ ((p.rev : Fin (m + 3)) : ℕ) = (-1 : k) ^ (m + 2) * (-1 : k) ^ (p : ℕ) := by
-    intro p
-    have hlt := p.isLt
-    have hval : ((p.rev : Fin (m + 3)) : ℕ) + (p : ℕ) = m + 2 := by
-      simp only [Fin.val_rev]; omega
-    have h1 : (-1 : k) ^ (m + 2) = (-1 : k) ^ ((p.rev : Fin (m + 3)) : ℕ) * (-1 : k) ^ (p : ℕ) := by
-      rw [← pow_add, hval]
-    rw [h1, mul_assoc,
-      show (-1 : k) ^ (p : ℕ) * (-1 : k) ^ (p : ℕ) = 1 by
-        rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow],
-      mul_one]
+      (-1 : k) ^ ((p.rev : Fin (m + 3)) : ℕ) = (-1 : k) ^ (m + 2) * (-1 : k) ^ (p : ℕ) :=
+    fun p => neg_one_pow_val_rev (m + 2) p
   rw [Finset.sum_congr rfl (fun p _ => by rw [hsign p, mul_smul]), ← Finset.smul_sum]
   -- Step 4: interior `snoc`-split → homogeneous differential minus boundary face.
   rw [homogD_snoc_interiorSplit B (m + 2)
@@ -10306,18 +10297,8 @@ theorem negDegSeamBoundaryDescent_rawFaceSum_collapse_qgen (B : Rep k G) (m q : 
             (Fin.snoc (Fin.removeNth p.rev sr) (1 : G)))]
   simp only [Fin.revPerm_apply, Fin.rev_rev]
   have hsign : ∀ p : Fin (m + 2),
-      (-1 : k) ^ ((p.rev : Fin (m + 2)) : ℕ) = (-1 : k) ^ (m + 1) * (-1 : k) ^ (p : ℕ) := by
-    intro p
-    have hlt := p.isLt
-    have hval : ((p.rev : Fin (m + 2)) : ℕ) + (p : ℕ) = m + 1 := by
-      simp only [Fin.val_rev]; omega
-    have h1 : (-1 : k) ^ (m + 1)
-        = (-1 : k) ^ ((p.rev : Fin (m + 2)) : ℕ) * (-1 : k) ^ (p : ℕ) := by
-      rw [← pow_add, hval]
-    rw [h1, mul_assoc,
-      show (-1 : k) ^ (p : ℕ) * (-1 : k) ^ (p : ℕ) = 1 by
-        rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow],
-      mul_one]
+      (-1 : k) ^ ((p.rev : Fin (m + 2)) : ℕ) = (-1 : k) ^ (m + 1) * (-1 : k) ^ (p : ℕ) :=
+    fun p => neg_one_pow_val_rev (m + 1) p
   rw [Finset.sum_congr rfl (fun p _ => by rw [hsign p, mul_smul]), ← Finset.smul_sum]
   rw [homogD_snoc_interiorSplit B (m + 1)
       (Psi B (m + 1) (fun u : Fin (m + 1) → G => y (Fin.append u g))) sr]
@@ -11020,16 +11001,8 @@ theorem negDegSeamBoundaryDescent_rawFaceSum_collapse_base (B : Rep k G)
             (Fin.snoc (Fin.removeNth p.rev sr) (1 : G)))]
   simp only [Fin.revPerm_apply, Fin.rev_rev]
   have hsign : ∀ p : Fin 2,
-      (-1 : k) ^ ((p.rev : Fin 2) : ℕ) = (-1 : k) ^ 1 * (-1 : k) ^ (p : ℕ) := by
-    intro p
-    have hval : ((p.rev : Fin 2) : ℕ) + (p : ℕ) = 1 := by
-      simp only [Fin.val_rev]; omega
-    have h1 : (-1 : k) ^ 1 = (-1 : k) ^ ((p.rev : Fin 2) : ℕ) * (-1 : k) ^ (p : ℕ) := by
-      rw [← pow_add, hval]
-    rw [h1, mul_assoc,
-      show (-1 : k) ^ (p : ℕ) * (-1 : k) ^ (p : ℕ) = 1 by
-        rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow],
-      mul_one]
+      (-1 : k) ^ ((p.rev : Fin 2) : ℕ) = (-1 : k) ^ 1 * (-1 : k) ^ (p : ℕ) :=
+    fun p => neg_one_pow_val_rev 1 p
   rw [Finset.sum_congr rfl (fun p _ => by rw [hsign p, mul_smul]), ← Finset.smul_sum]
   rw [homogD_snoc_interiorSplit B 1
       (Psi B 1 (fun u : Fin 1 → G => y (Fin.snoc u (g 0)))) sr]

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l22-1-1
 title: "Port CFT/Cup/TateExplicit.lean (16932 lines) — split out of port-cup-l22-1"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l22-1-1-1, port-cup-l22-1-1-2]
 summary: "Port the single module CFT.Cup.TateExplicit (16932 lines, 308 declarations) from `port-source` into CFT_clean to the port standard. Split out of port-cup-l22-1, which landed CFT.Cup.Functorial and CFT.Cup.TateGroupIso; this module alone is several sessions of work (PORT_STANDARD §5: up to 3 sessions per module, a 4th for a mandated extraction)."
@@ -106,3 +106,37 @@ notes: |
       under `.lake/`, ~25 s here) and restore only those whose declarations error: 60 of 66 were dead.
     - A module that is green but not gate-clean cannot land; park it under `tasks/sources/drafts/` (outside the `CFT.+` glob)
       and file the remaining work as children, rather than losing the session's Lean.
+
+  ## Session 2 (final, 2026-10-02): landed
+  `git mv tasks/sources/drafts/TateExplicit.lean CFT/Cup/TateExplicit.lean`; builds in ~25 s, 0 warnings.
+  Seamcheck (`--cache none --upstream superset`, ~4 min): 37 captured rows with an `ours` constant -> 0
+  (.lake/seams.json -> .lake/seams4.json; 179 -> 168 FAIL, all remaining rows convention/upstream or uncaptured).
+  - Tagged `@[implicit_reducible]` (wrappers): `negDegSeamNaiveTargetLift0`, `negDegSeamTargetLift0Gen`,
+    `negDegSeamTargetLiftQGen` (naive lift precomposed with the tagged `Phi`), `tateH0Class` (composite of two known
+    maps), `tateNegClass` (alias of the tagged Foundations one), `tateCocycleClassHomCochainCycle` (composite of known
+    maps), `TateCupExplicitPosStar` (Prop abbreviation of a `∀` statement).
+  - API: `_apply` lemmas of `tateNegOneCupCochain`, `negSeamNaiveLift(0)`, `negDegSeamNaiveLift`,
+    `negSeamTargetNaiveLiftM0`, `indRightTranslate` re-proved by `rw [def]` (non-rfl, so `simp only` rewrites);
+    new `negSeamAcyclicityPrimitive(0)_spec`; `rw [def]` instead of `simp only [def]` for
+    `negSeamAcyclicityReconcileM0`, `seamDescentH0Class`; consumers of `Rep.EquivariantValueFun` repointed from
+    `x.2 g s` to `Rep.EquivariantValueFun.apply_smul`; `pull` (cocycle equality via `iCocycles_mk` + `pull_apply`),
+    `invariantsBilin`/`cup00` (`rw [invariantsBilin_coe, ← cup00_apply_coe]`), `tateComplexIsoLinearYoneda`
+    (`tateComplexIsoLinearYoneda_hom_f_negSucc` instead of `rfl`) consumers repointed.
+  - 20 verdict files `dashboard/definitions/CFT.Cup.*.json`; `shiftDownPairingLeft`, `shiftUpPairingRight`,
+    `tateNegOneClass` are `difficult` = named only in NOT-CAPTURED rows and not load-bearing (module compiles with the
+    definition irreducible; bite-checked).
+  - The 6 kept `.types` markers re-tested (each removal errors) and annotated `cause: upstream`.
+  - `erw`: `cochainCup_Dstd_negTwo_one_iCycles_apply` demoted to `rw`; `erw [hSCseam]` and
+    `erw [tateCup_explicit_zero_one …]` kept with a comment (`rw` fails: pattern not found).
+  - Long proofs: unchanged from the -1-1-2 session (74 proofs > 40 each with the comment, 5 > 100 justified, 0 > 200).
+
+  Lessons:
+    - Next time a `set_option … in` scratch probe uses `attribute [local irreducible] D in`-style scoping, check
+      it bites: `set_option X in attribute [local …]` and an attribute inside a `section` both expire early (an
+      `example … := rfl` still compiled); use a global `attribute [irreducible] D` after the definition in the scratch copy.
+    - Next time a `def` is a `Classical.choose`, give it a `_spec` lemma proved by `rw [def]; exact (….choose_spec)`
+      at once: consumers citing `(exists_….choose_spec)` directly are hidden seams on the def, and term-mode
+      `:= (….choose_spec)` bodies are invisible to seamcheck (the top-level value is not compared with the type).
+    - Watch for `apply congrArg` vs `congr 1` on `π (cocyclesMk f h) = π (cocyclesMk f' h')`: `congr 1` closes the goal
+      by `rfl` through our definitions; `apply congrArg` + `ModuleCat.mono_iff_injective (iCocycles _ _)` +
+      `iCocycles_mk` keeps the comparison propositional.

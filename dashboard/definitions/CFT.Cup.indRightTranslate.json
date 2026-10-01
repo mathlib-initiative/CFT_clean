@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.indRightTranslate",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Re-proved `@[simp] indRightTranslate_hom_apply` by `rw [indRightTranslate]; rfl` (propositional rewrite for its `simp only` consumers) and replaced the `change` that evaluated `(indRightTranslate C s).hom (…) t` in `exists_negSeamShiftDownPrimitive_generator(0)` by `rw [Pi.sub_apply, indRightTranslate_hom_apply]` before it.",
+   "outcome": "WORKS: named in no captured row after the change. captured rows before: `normHom_indRightTranslate`, `exists_negSeamShiftDownPrimitive_generator0`, `exists_negSeamShiftDownPrimitive_generator`.",
+   "evidence": "before: .lake/seams.json (seamcheck --cache none --upstream superset of CFT.Cup.TateExplicit as landed from the draft: 179 FAIL, 37 captured rows with an `ours` constant); after: .lake/seams3.json (same command after this task's tags/API rewrites: 168 FAIL, 0 captured rows with an `ours` constant; the module builds with 0 warnings: `lake build CFT.Cup.TateExplicit`)"
+  }
+ ],
+ "reason": "Not a wrapper: `Rep.ofHom` of `LinearMap.funLeft k C (· * s)` bundled with an intertwining proof; `indRightTranslate_hom_apply` is the interface.",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

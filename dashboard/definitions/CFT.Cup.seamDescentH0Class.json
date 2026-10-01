@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.seamDescentH0Class",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`seamDescentSourceCup_explicit`: `simpa only [seamDescentH0Class] using …` replaced by `rw [seamDescentH0Class]; exact …` (equation lemma, propositional).",
+   "outcome": "WORKS: named in no captured row after the change. captured rows before: `seamDescentSourceCup_explicit`.",
+   "evidence": "before: .lake/seams.json (seamcheck --cache none --upstream superset of CFT.Cup.TateExplicit as landed from the draft: 179 FAIL, 37 captured rows with an `ours` constant); after: .lake/seams3.json (same command after this task's tags/API rewrites: 168 FAIL, 0 captured rows with an `ours` constant; the module builds with 0 warnings: `lake build CFT.Cup.TateExplicit`)"
+  }
+ ],
+ "reason": "Composite of known maps applied to `cocyclesMk … (seamDescentH0Cochain_isCocycle …)`, whose proof argument makes a tag pointless for its one consumer; the equation lemma is the interface.",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.tateH0Class",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `tateH0Class` (CFT/Cup/TateExplicit.lean)",
+   "outcome": "WORKS: named in no row after the tag. captured rows before: `exists_negSeamTarget_shiftDown_norm`; NOT-CAPTURED rows naming it: `tateCup_p0_shift_reduction`, `tateCup_p0_shift_reduction_base`, `tateCup_explicit_pNegOne_q1`, `negSeamTarget_tateH0Class_eq`.",
+   "evidence": "before: .lake/seams.json (seamcheck --cache none --upstream superset of CFT.Cup.TateExplicit as landed from the draft: 179 FAIL, 37 captured rows with an `ours` constant); after: .lake/seams3.json (same command after this task's tags/API rewrites: 168 FAIL, 0 captured rows with an `ours` constant; the module builds with 0 warnings: `lake build CFT.Cup.TateExplicit`)"
+  }
+ ],
+ "reason": "Transparent wrapper: `(tateH0ToTateZero A).hom ((groupCohomology.H0Iso A).inv.hom x)`, a composite of two known morphisms (no choice, no data or proof obligations of its own; PORT_STANDARD §5).",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

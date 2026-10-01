@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.tateNegOneClass",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "Is it load-bearing in CFT.Cup.TateExplicit? Compiled the module with `set_option allowUnsafeReducibility true` + global `attribute [irreducible] tateNegOneClass` right after the definition",
+   "outcome": "The whole module compiles: no proof needs to unfold it. It is named only in NOT-CAPTURED rows (`tateCup_shiftDown_delta_left_negOne_one`, `tateδ_tateNegClass_boundary`, `tateCup_shiftDown_delta_left_negOne`) whose `needs` is the unminimised superset (`err`: core `List.ctorIdx` noConfusion / a `TensorProduct.tmul` congrArg node).",
+   "evidence": ".lake/seams3.json; lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/irr_tnoc.lean (exit 0)"
+  },
+  {
+   "fix": "`@[implicit_reducible]` (considered, not applied)",
+   "outcome": "Rejected: the body carries an in-term membership proof (`⟨H0Iso.inv …, by rw [LinearMap.mem_ker] …⟩`) pushed through `kernelIsoKer`/`tateCohomologyNegOneIso`; with no load-bearing use there is nothing for a tag to cure",
+   "evidence": "CFT/Cup/TateExplicit.lean (def tateNegOneClass)"
+  }
+ ],
+ "reason": "Not a pure wrapper (an element built with an in-term kernel-membership proof). Not load-bearing anywhere in its module (irreducible test); the uncaptured rows that name it are supersets. Its interface is `tateδ_tateNegOneClass` and the `negSeamBottom_hom_apply` route of task port-cup-l22-1-1-1.",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

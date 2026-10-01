@@ -32,6 +32,61 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.Cup.TateExplicit::backward.isDefEq.respectTransparency.types=false::cochainCup_Dstd_negTwo_one_iCycles_apply": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Declared marker carried over from port-source (one of the 6 of 66 BUMP-era `.types` markers that are load-bearing; task port-cup-l22-1-1 session 1). Removal re-tested in this task: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern (L1256). Load-bearing set: nothing outside dashboard/convention.json: the stored term is Mathlib-grade, the marker is needed only to elaborate the `rw` (the rewritten lemmas are stated over `(homCochainComplex _).X` spellings that match only up to instance unfolding). No `CFT` definition remains in it. Evidence: seamcheck .lake/seams4.json (`seamcheck.py --cache none --upstream superset CFT.Cup.TateExplicit`); removal test: `lake env lean` on a copy with only this marker deleted.",
+  "task": "port-cup-l22-1-1",
+  "date": "2026-10-02"
+ },
+ "CFT.Cup.TateExplicit::backward.isDefEq.respectTransparency.types=false::homologyπ_tateNegOneTateCycle": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.leftHomologyData",
+   "CategoryTheory.ShortComplex.rightHomologyMapData",
+   "ModuleCat.kernelIsoKer",
+   "CategoryTheory.Limits.HasLimit.isoOfNatIso"
+  ],
+  "note": "Declared marker carried over from port-source (one of the 6 of 66 BUMP-era `.types` markers that are load-bearing; task port-cup-l22-1-1 session 1). Removal re-tested in this task: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern (L652). Load-bearing set: Mathlib's homology-data bookkeeping for the `(-1)` cycle (`leftHomologyData`/`rightHomologyMapData`/`kernelIsoKer`). No `CFT` definition remains in it. Evidence: seamcheck .lake/seams4.json (`seamcheck.py --cache none --upstream superset CFT.Cup.TateExplicit`); removal test: `lake env lean` on a copy with only this marker deleted.",
+  "task": "port-cup-l22-1-1",
+  "date": "2026-10-02"
+ },
+ "CFT.Cup.TateExplicit::backward.isDefEq.respectTransparency.types=false::iCycles_tateCocycleClassHomCochainCycle_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.standardComplex.xIso",
+   "Rep.barComplex.isoStandardComplex",
+   "TypeCat.endEquiv"
+  ],
+  "note": "Declared marker carried over from port-source (one of the 6 of 66 BUMP-era `.types` markers that are load-bearing; task port-cup-l22-1-1 session 1). Removal re-tested in this task: error: `simp` made no progress (L1174). Load-bearing set: Mathlib's bar/standard complex comparison `Rep.barComplex.isoStandardComplex`/`Rep.standardComplex.xIso`; `CFT.Cup.tateCocycleClassHomCochainCycle` (now `implicit_reducible`, verdict `tagged`) and `CFT.Cup.tateComplexIsoLinearYoneda` (verdict `api-lemma`) are no longer in the set. No `CFT` definition remains in it. Evidence: seamcheck .lake/seams4.json (`seamcheck.py --cache none --upstream superset CFT.Cup.TateExplicit`); removal test: `lake env lean` on a copy with only this marker deleted.",
+  "task": "port-cup-l22-1-1",
+  "date": "2026-10-02"
+ },
+ "CFT.Cup.TateExplicit::backward.isDefEq.respectTransparency.types=false::iCycles_tateNegOneHomCycle_hom_gen": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Declared marker carried over from port-source (one of the 6 of 66 BUMP-era `.types` markers that are load-bearing; task port-cup-l22-1-1 session 1). Removal re-tested in this task: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern (L1315). Load-bearing set: nothing outside dashboard/convention.json since this task repointed the degree-`(-1)` component to `tateComplexIsoLinearYoneda_hom_f_negSucc` (the API of the `api-lemma` verdict dashboard/definitions/CFT.Cup.tateComplexIsoLinearYoneda.json); the marker is needed only to elaborate a `rw`. No `CFT` definition remains in it. Evidence: seamcheck .lake/seams4.json (`seamcheck.py --cache none --upstream superset CFT.Cup.TateExplicit`); removal test: `lake env lean` on a copy with only this marker deleted.",
+  "task": "port-cup-l22-1-1",
+  "date": "2026-10-02"
+ },
+ "CFT.Cup.TateExplicit::backward.isDefEq.respectTransparency.types=false::tateCup_explicit_pNeg_q0": {
+  "cause": "upstream",
+  "needs": [
+   "TypeCat.endEquiv"
+  ],
+  "note": "Declared marker carried over from port-source (one of the 6 of 66 BUMP-era `.types` markers that are load-bearing; task port-cup-l22-1-1 session 1). Removal re-tested in this task: error: unsolved goals (L15097, L15118). Load-bearing set: Mathlib's `TypeCat.endEquiv` (the same Yoneda cast helpers as `tateCup_pNeg_source_qgen`); `CFT.Cup.tateNegClass` (now `implicit_reducible`, verdict `tagged`) is no longer in the set. No `CFT` definition remains in it. Evidence: seamcheck .lake/seams4.json (`seamcheck.py --cache none --upstream superset CFT.Cup.TateExplicit`); removal test: `lake env lean` on a copy with only this marker deleted.",
+  "task": "port-cup-l22-1-1",
+  "date": "2026-10-02"
+ },
+ "CFT.Cup.TateExplicit::backward.isDefEq.respectTransparency.types=false::tateCup_pNeg_source_qgen": {
+  "cause": "upstream",
+  "needs": [
+   "TypeCat.endEquiv"
+  ],
+  "note": "Declared marker carried over from port-source (one of the 6 of 66 BUMP-era `.types` markers that are load-bearing; task port-cup-l22-1-1 session 1). Removal re-tested in this task: error: unsolved goals (L13506, L13527). Load-bearing set: Mathlib's `TypeCat.endEquiv` (the Yoneda cast helpers `hbridge`/`hicyc`); `CFT.Cup.tateNegClass` (now `implicit_reducible`, verdict `tagged`) is no longer in the set. No `CFT` definition remains in it. Evidence: seamcheck .lake/seams4.json (`seamcheck.py --cache none --upstream superset CFT.Cup.TateExplicit`); removal test: `lake env lean` on a copy with only this marker deleted.",
+  "task": "port-cup-l22-1-1",
+  "date": "2026-10-02"
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

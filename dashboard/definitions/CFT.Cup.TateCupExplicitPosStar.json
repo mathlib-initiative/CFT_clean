@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.TateCupExplicitPosStar",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `TateCupExplicitPosStar` (CFT/Cup/TateExplicit.lean)",
+   "outcome": "WORKS: named in no row after the tag. captured rows before: `tateCup_explicit_pos`; NOT-CAPTURED rows naming it: `tateCup_explicit_pos_step_right`, `tateCup_explicit_pos_step_left`.",
+   "evidence": "before: .lake/seams.json (seamcheck --cache none --upstream superset of CFT.Cup.TateExplicit as landed from the draft: 179 FAIL, 37 captured rows with an `ours` constant); after: .lake/seams3.json (same command after this task's tags/API rewrites: 168 FAIL, 0 captured rows with an `ours` constant; the module builds with 0 warnings: `lake build CFT.Cup.TateExplicit`)"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Prop` abbreviation for a `∀ A B C φ α β, …` statement (the explicit formula at one bidegree); consumers `intro` it and apply it, which needs the `∀` exposed (no choice, no data or proof obligations of its own; PORT_STANDARD §5).",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

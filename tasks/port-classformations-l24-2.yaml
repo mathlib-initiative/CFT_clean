@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l24-2
 title: "Port 2 ClassFormations module(s), import level 24, slab 11: ResidualHomologyCompact, TransitionNormColumnDelta"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l11-1, port-classformations-l23-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,22 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 24).
+  2026-10-04 (port-classformations-l24-2): both modules ported, green, GATE PASS.
+  - ResidualHomologyCompact: repointed `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`,
+    `CFT.ProfiniteCohomology.homology` -> `groupHomology` (existing map rows); deleted the file-level
+    `attribute [local instance] Fintype.ofFinite` (not load-bearing); `letI`/`haveI` -> `let`/`have` in proofs
+    (haveILetI linter); deprecated `IsInducing.topologicalAddGroup` -> `isTopologicalAddGroup`;
+    `omit [TotallyDisconnectedSpace G] in` on `flexibilityResidualTransitionHomology_continuous` (the bridge
+    lemma here already omits it, cf. FlexibilityResidualTransition.lean). One hidden ours seam on
+    `residualHomologyCarrierEquiv` cleared with API lemmas `residualHomologyCarrierEquiv_apply`/`_symm_apply`
+    (verdict file dashboard/definitions/CFT.ClassFormations.residualHomologyCarrierEquiv.json, api-lemma).
+  - TransitionNormColumnDelta: `fixedRep A' U` -> `Rep.quotientToInvariants A' U` (map row); no seams.
+  Lessons:
+  - Next time, replace `(Equiv.toHomeomorphOfIsInducing e.toEquiv ⟨rfl⟩).continuous` on an induced topology by
+    `continuous_induced_dom` (and the inverse direction by `continuous_induced_rng.2` + `AddEquiv.symm_comp_self`):
+    the homeomorph route makes the seam checker unfold `Equiv.toHomeomorphOfIsInducing`/`AddEquiv.symm` and the
+    carrier-equiv definition, the induced-topology lemmas need nothing.
+  - Next time, when an `AddEquiv` is defined as `iso.toLinearEquiv.toAddEquiv`, add `_apply`/`_symm_apply` rfl
+    lemmas to `.hom.hom`/`.inv.hom` rather than tagging: the tag does not help because the Mathlib
+    `Iso.toLinearEquiv`/`LinearEquiv.ofLinearMap` must also unfold.
+

@@ -990,11 +990,7 @@ theorem tateδ_tateNegOneClass {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
       = (TateCohomology.δ hS (-1)).hom (tateNegOneClass S.X₃ x hx) :=
     hgoal.trans (ModuleCat.inv_hom_apply _ _)
   rw [← key]
-  -- `negSeamBottom hS ā = (cokernel.π _).hom (negSeamPullbackH0 hS ā)` by definition.
-  change (CFT.Foundations.tateCohomologyIsoNormQuotient S.X₁).inv.hom
-      ((cokernel.π (CFT.Foundations.tateH0Norm S.X₁)).hom
-        (CFT.Foundations.negSeamPullbackH0 hS ā)) = _
-  rw [CFT.Foundations.negSeamPullbackH0,
+  rw [CFT.Foundations.negSeamBottom_hom_apply, CFT.Foundations.negSeamPullbackH0,
     tateCohomologyIsoNormQuotient_inv_cokernelπ_H0Iso_inv]
 
 -- Long proof (68 lines), the three questions: (1) necessary? Yes: the `n = 0` boundary needs the

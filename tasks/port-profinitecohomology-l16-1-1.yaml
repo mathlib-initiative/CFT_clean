@@ -1,0 +1,76 @@
+schema_version: "1"
+id: port-profinitecohomology-l16-1-1
+title: "Restructure CFT.Foundations.shiftDownIter_δ_res with an explicit shiftDownIter_succ transport (removes the declared shiftDownIter seam in HomologyDoubleCosetDelta)"
+status: complete
+priority: default
+depends_on: []
+summary: "Restate the recursive successor clause of `CFT.Foundations.shiftDownIter_δ_res` (CFT/Foundations/HomologyDimensionShiftRes.lean:106) so that its codomain is reached by an explicit `eqToHom` along `shiftDownIter_succ`, instead of relying on `shiftDownIter A (p + 1)` unfolding to `shiftDown (shiftDownIter A p)`; then drop the declared seam on `CFT.ProfiniteCohomology.shiftDownIter_δ_res_naturality_of_step` (CFT/ProfiniteCohomology/HomologyDoubleCosetDelta.lean)."
+description: |
+  ## The definition
+  `CFT.Foundations.shiftDownIter_δ_res` (CFT/Foundations/HomologyDimensionShiftRes.lean, line ~106):
+
+      noncomputable def shiftDownIter_δ_res (A : Rep.{u} k G) (H : Subgroup G) :
+          (n p : ℕ) → (groupHomology ((Rep.resFunctor H.subtype).obj A) (n + p) ⟶
+            groupHomology ((Rep.resFunctor H.subtype).obj (shiftDownIter A p)) n)
+        | n, 0 => eqToHom (by rw [shiftDownIter_zero, Nat.add_zero])
+        | n, (p + 1) =>
+            eqToHom (…n + (p+1) = (n+1) + p…) ≫ shiftDownIter_δ_res A H (n + 1) p ≫
+              groupHomology.δ (shiftDownShortComplex_res_shortExact (shiftDownIter A p) H) (n + 1) n rfl
+
+  In the successor clause the `δ` has codomain
+  `groupHomology ((resFunctor H.subtype).obj (shiftDown (shiftDownIter A p))) n` (the `X₁` of the
+  shiftDown SES) while the declared codomain is at `shiftDownIter A (p + 1)`. The two agree only by
+  unfolding the structurally recursive `CFT.Foundations.shiftDownIter` (CFT/Foundations/DimensionShift.lean:261),
+  which does not reduce at `.implicit` transparency even when assumed reducible (verdict `restructured`,
+  dashboard/definitions/CFT.Foundations.shiftDownIter.json, first attempt). Every consumer that rewrites
+  with the equation lemma `shiftDownIter_δ_res.eq_2` inherits the seam.
+
+  ## Consumer whose seam this removes
+  `CFT.ProfiniteCohomology.shiftDownIter_δ_res_naturality_of_step` (CFT/ProfiniteCohomology/HomologyDoubleCosetDelta.lean,
+  marker on the succ-case closing `exact`; annotation
+  `CFT.ProfiniteCohomology.HomologyDoubleCosetDelta::backward.isDefEq.respectTransparency=false::shiftDownIter_δ_res_naturality_of_step`).
+  Its instances `corResHomology_shiftDownIter_δ_res_naturality` and `dcTermHomology_shiftDownIter_δ_res_naturality`
+  already check clean. Probe result today:
+  `python3 scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDoubleCosetDelta shiftDownIter_δ_res_naturality_of_step --assume CFT.Foundations.shiftDownIter,CFT.Foundations.shiftDownIter_δ_res`
+  -> `FAIL [Eq.mpr, CategoryTheory.eqToHom, CFT.Foundations.shiftDownIter]` (tagging does not help).
+  Other users of `shiftDownIter_δ_res`: only the iso/mono lemmas in HomologyDimensionShiftRes.lean itself
+  (`grep -rn shiftDownIter_δ_res CFT`).
+
+  ## Approach
+  1. Change the successor clause to end in `≫ eqToHom (by rw [shiftDownIter_succ])` (the transport from
+     `shiftDown (shiftDownIter A p)` to `shiftDownIter A (p + 1)`), so the definition typechecks without
+     unfolding `shiftDownIter`. The statement (type) of `shiftDownIter_δ_res` is unchanged — check with
+     `python3 scripts/port_gate_check.py sigdiff`.
+  2. Repair `shiftDownIter_δ_res_iso` / `_mono` (an extra `eqToHom` is an iso; `infer_instance` should still close).
+  3. In `shiftDownIter_δ_res_naturality_of_step`, the succ case then needs `step` transported along
+     `shiftDownIter_succ`: generalise it like the base-case `hcomm` (state the commutation of `F` with
+     `eqToHom` for `B = B'`, prove by `subst; simp`), and feed `(shiftDownIter_succ A p).symm` propositionally.
+  4. Remove the marker and the annotation; rerun
+     `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.HomologyDimensionShiftRes CFT.ProfiniteCohomology.HomologyDoubleCosetDelta`
+     and confirm no `ours` FAIL remains; update the verdict files of `shiftDownIter` / `shiftDownIter_δ_res`
+     (append a `tried` entry; do not create a second file).
+  5. Full `lake build`, `bash scripts/port-gate.sh`.
+notes: |
+  Filed by port-profinitecohomology-l16-1 (review round 1, PORT_STANDARD §3 rule 2: a construction
+  annotation names its restructure task).
+
+  Session 1 (done): `shiftDownIter_δ_res` succ clause now ends in
+  `≫ eqToHom (congrArg (fun B => groupHomology ((Rep.resFunctor H.subtype).obj B) n) (shiftDownIter_succ A p).symm)`
+  (type unchanged); `_iso`/`_mono` close by `infer_instance` after `rw [shiftDownIter_δ_res]`.
+  In `shiftDownIter_δ_res_naturality_of_step`, `hcomm` is generalised over both coefficients
+  (`B = B'`), and the succ case is one `rw` chain: hcomm (degree), `reassoc_of% ih`,
+  `reassoc_of% step`, hcomm fed `(shiftDownIter_succ A p).symm`. Marker + annotation removed;
+  the theorem now checks fully clean (hcomm closed by `rw [eqToHom_refl, eqToHom_refl, comp_id, id_comp]`
+  instead of `simp`, which left an Eq.mpr/eqToHom Mathlib-only unfolding). Also removed the
+  file-level `attribute [local instance] Fintype.ofFinite` from HomologyDimensionShiftRes (unused).
+  Verdict files of `shiftDownIter` and `shiftDownIter_δ_res` got a `tried` entry.
+  Lessons:
+  - next time a recursive def `f (p+1) := g (f p)` is needed at `.implicit`, end every recursive
+    clause of the *consumer* definition with an explicit `eqToHom` along the `_succ` equation lemma;
+    the consumers then commute it past with a coefficient-generalised `B = B' → F B ≫ eqToHom = eqToHom ≫ F B'`
+    lemma (proved by `subst`) and never unfold the recursion.
+  - next time, close such `subst`-ed eqToHom commutations with `rw [eqToHom_refl, eqToHom_refl,
+    Category.comp_id, Category.id_comp]`, not `simp`: the `simp` proof leaves a Mathlib-only
+    Eq.mpr/eqToHom seam (measured with `scripts/seamprobe.py … shiftDownIter_δ_res_naturality_of_step`).
+  - watch for: touching an existing module makes its pre-existing file-level `attribute [local instance]`
+    a rule-1 failure for your PR (`port_gate_check.py global-options <file>` shows it before the full gate).

@@ -6704,28 +6704,6 @@
   "task": "port-classformations-l11-1",
   "date": "2026-10-01"
  },
- "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexTransitionLift_cycles_le_two": {
-  "cause": "upstream",
-  "needs": [
-   "Representation.Coinvariants.instAddCommGroup._aux_8",
-   "Representation.ofQuotient",
-   "HomologicalComplex.shortComplexFunctor'",
-   "MonoidHom.mk'",
-   "Quotient.liftOn'",
-   "HomologicalComplex.shortComplexFunctor",
-   "Quotient.mk",
-   "Representation.Coinvariants",
-   "Representation.Coinvariants.instModule._aux_1",
-   "QuotientGroup.mk'",
-   "Con.liftOn",
-   "Representation.Coinvariants.instAddCommGroup._aux_1",
-   "Representation.Coinvariants.instAddCommGroup._aux_3",
-   "Con.lift"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are none (all convention).",
-  "task": "port-classformations-l11-1",
-  "date": "2026-10-01"
- },
  "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexTransitionLift_desc": {
   "cause": "upstream",
   "needs": [
@@ -7506,14 +7484,6 @@
    "Equiv.toHomeomorphOfIsInducing"
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1). The homology-model equivalences are typed at `(K.sc i).moduleCatLeftHomologyData.H` while the quotient topology lives on `ker ⧸ range` of `HomologicalComplex.shortComplexFunctor'`; the carriers agree only by unfolding those Mathlib definitions (same seam as `flexLayer_continuous_transition_of_lift`)."
- },
- "CFT.ClassFormations.WholeLayerHomologyCompact::backward.isDefEq.respectTransparency.types=false::wholeTransitionLift_cycles_le_two": {
-  "cause": "upstream",
-  "needs": [
-   "HomologicalComplex.shortComplexFunctor'",
-   "HomologicalComplex.shortComplexFunctor"
-  ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1; the six-factor `wholeTransitionLift*` wrappers are tagged `implicit_reducible`). `(K.sc i).g` is read as `K.d i (i+1)` through Mathlib's `HomologicalComplex.shortComplexFunctor'`; without the flag the factor-wise `rw`s fail to find their pattern."
  },
  "CFT.ClassFormations.WholeLayerHomologyCompact::backward.isDefEq.respectTransparency.types=false::wholeTransitionLift_desc": {
   "cause": "upstream",

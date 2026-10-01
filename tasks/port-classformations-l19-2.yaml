@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l19-2
 title: "Port 3 ClassFormations module(s), import level 19, slab 9: TateProfiniteTopologyLC, UNDegreeZeroFlexibilityQuot, UNSurjectivityColumnResidualEndpoint"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l08-2, port-classformations-l12-3, port-classformations-l15-1, port-classformations-l18-1]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,40 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 19).
+
+  Done 2026-10-02 (one session), GATE PASS.
+  - UNSurjectivityColumnResidualEndpoint: `fixedRep A' W.toSubgroup` -> `Rep.quotientToInvariants A' W.toSubgroup`
+    (map row `fixedRep`, §C4). One hidden seam, upstream-only (`Representation.IntertwiningMap.comp`), not budgeted.
+  - UNDegreeZeroFlexibilityQuot: verbatim, no theorems checked.
+  - TateProfiniteTopologyLC: tagged `@[implicit_reducible]` the three transport wrappers `tateProfiniteAddEquivLC`
+    (field projection), `tateProfiniteEquivProfiniteGrpLC` (`.symm.toEquiv`), `tateProfiniteHomeomorphProfiniteGrpLC`
+    (`Equiv.homeomorph`); hidden ours 3 -> 0; remaining three hidden seams need only Mathlib constants
+    (Additive/Multiplicative/Equiv.homeomorph/Profinite.limitCone). `omit [TotallyDisconnectedSpace G] in` on seven
+    theorems (unusedSectionVars; same idiom as TateProfiniteGrpLC, sigdiff accepts it); `letI` -> `let` in two proofs.
+    Extracted `private preservesLimit_forget_profiniteGrp` (Mathlib lacks the instance); three-question comments on
+    `tateProfiniteTransportLC` (~80 lines) and `continuous_into_tateProfiniteLC` (~45).
+  Revision 2026-10-02 (reviewer round 1, criterion 4): the ~80-line `tateProfiniteTransportLC` duplicated the
+    sections bijection of `tateProfiniteProfiniteGrpLC_addEquiv`. Now built once in TateProfiniteGrpLC:
+    public `preservesLimit_forget_profiniteGrp` (replaces the inline `hpres` there and the private copy here),
+    `tateProfiniteLimitEquivLC` (Equiv `↥(limit F) ≃ ↥(limit D)`, composite of `Types.isLimitEquivSections` with the
+    identity sections relabel; tagged `@[implicit_reducible]`, verdict file, hidden ours 1 -> 0) + `_π`,
+    `tateProfiniteLimitAddEquivLC` + `_π`. `tateProfiniteProfiniteGrpLC_addEquiv` is now 2 lines and
+    `tateProfiniteTransportLC` ~20 (no length comment needed). Fold-in: `hfun` stated on `⇑(tateProfiniteπ …)`,
+    dropping the `rw [show … from rfl]` eta step.
+  Merge 2026-10-02 (merge race with port-classformations-l18-1-1, which generalised `limitAddEquivOfForgetIsoModule`
+    in ProfiniteCohomology/Tate.lean and reproved `tateProfiniteProfiniteGrpLC_addEquiv` with it): took port/cft's
+    file and rebuilt `tateProfiniteLimitAddEquivLC` (+ `_π`, same statements) as an instance of
+    `limitAddEquivOfForgetIsoModule` (+ `limitAddEquivOfForgetIsoModule_π`); dropped our duplicate engine
+    `preservesLimit_forget_profiniteGrp` / `tateProfiniteLimitEquivLC` (+ `_π`, verdict file) — none was in
+    port-source, no other consumer.
+  Lessons:
+  - Next time a `Nonempty (A ≃+ B)` theorem's proof builds the equivalence and a consumer needs its projection
+    property, extract the equivalence as a `def` + `_π` lemma in the theorem's module and prove the theorem as
+    `⟨def⟩`, instead of re-deriving it downstream (reviewer criterion 4 rejects the copy).
+  - Next time, when extracting a `have` from a `def` body into a private theorem, add `omit [...] in` for the section
+    instances it does not use: otherwise they are auto-included in the lemma and propagate into the `def`, and every
+    downstream `omit [TotallyDisconnectedSpace G] in` breaks with "cannot omit referenced section variable".
+  - Next time before building a limit-transport engine, grep ProfiniteCohomology/Tate.lean for
+    `limitAddEquivOfForgetIso*`: the general (any ring, any universe) version exists there.
+  - Next time, re-check `unusedSectionVars` after fixing the `haveILetI` lint: the `letI` warning masked the
+    unused-variable warning on the same theorems (two extra rounds of build here).

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.negDegSeamDiff",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Use the definition's equation lemma instead of a closing `rfl`: in `negDegSeamPullback_isCocycle` (CFT/Foundations/TateConnectingReprNegGeneral.lean) the `hkey` step ended `rw [… dualStandardComplexValueEquiv_d_apply]; rfl`, the `rfl` unfolding `negDegSeamDiff` against the `insertNth` sum; it is now `rw [… dualStandardComplexValueEquiv_d_apply, negDegSeamDiff]`, and the final `rw [IsCompleteResolutionCocycle, …]` became `rw [isCompleteResolutionCocycle_iff, …]`",
+   "outcome": "WORKS: before, the captured hidden row `negDegSeamPullback_isCocycle` (TateConnectingReprNegGeneral.lean:263) needed {negDegSeamDiff, Function.Injective}; after it needs only `Function.Injective` (Mathlib convention). No other row of the touched modules names it; the 1 draft-TateExplicit row naming it (`kernelι_shiftDown_tateNegOneCupCochain_negDegSeamPullback_apply`) is NOT-CAPTURED (round 0, .lake/seams2.json).",
+   "evidence": "before: .lake/port-seams.json (gate run of round 0 on the 7 touched modules); after: .lake/seams3.json (`python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --upstream superset --cache none --out .lake/seams3.json CFT.Foundations.TateNegModel CFT.Foundations.TateConnectingReprNegGeneral`, after `lake build CFT.Foundations.TateConnectingReprNegGeneral` green); full `lake build` and `bash scripts/port-gate.sh` green with the change."
+  }
+ ],
+ "reason": "Not a wrapper (the alternating `insertNth` sum `∑ p, ∑ h, (-1)^p • negDegSeamLift … (Fin.insertNth p h c)`), so not tagged; its interface is its equation lemma (`rw [negDegSeamDiff]`) plus `negDegSeamDiff_g_eq_zero`, `negDegSeamDiff_equivariant`, `negDegSeamPullback_spec`.",
+ "task": "port-cup-l22-1-1-1",
+ "date": "2026-10-02"
+}

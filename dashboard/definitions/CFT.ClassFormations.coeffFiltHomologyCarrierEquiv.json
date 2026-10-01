@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.coeffFiltHomologyCarrierEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/CoeffFiltrationHomologyCompact.lean, with a comment saying why it is a wrapper",
+   "outcome": "works: left the load-bearing sets of the four `*_homology_continuous` theorems (their `⟨rfl⟩` inducing proofs and `fun _ => rfl` coercion facts)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams.json <the six l19-1 modules>; python3 scripts/port_gate_check.py seams .lake/seams.json <files>: hidden ours 11 -> 0, declared ours 3 -> 0 after the tags/API-lemma repoints; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: iso relabel `(tateNegIsoHomology M _ n rfl).toLinearEquiv.toAddEquiv` (precedent `homologyCarrierEquiv`)",
+ "task": "port-classformations-l19-1",
+ "date": "2026-10-02"
+}

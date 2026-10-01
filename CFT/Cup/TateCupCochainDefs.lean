@@ -78,12 +78,16 @@ theorem tateNegCupCochain_apply (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (σ : Fin (q + 1) → G) :
     tateNegCupCochain A B C φ j q x y σ =
       ∑ τ : Fin j → G,
-        φ.hom (x τ ⊗ₜ[k] y (Fin.append (fun i => τ i.rev) σ)) :=
-  rfl
+        φ.hom (x τ ⊗ₜ[k] y (Fin.append (fun i => τ i.rev) σ)) := by
+  -- Deliberately not `rfl`: a non-`rfl` proof makes `simp` rewrite with this lemma instead of
+  -- applying it as a definitional cast, so consumers do not unfold `tateNegCupCochain`.
+  rw [tateNegCupCochain]
+
 /-- The `Ĥᵍ(G, B)` class (`q ≥ 1`) represented by an inhomogeneous `q`-cocycle
 `y ∈ Zᵍ(G, B)`: `y ↦ ȳ` via `Zᵍ ↠ Hᵍ` (`groupCohomology.π ∘ cocyclesMk`)
 followed by `Hᵍ ≅ Ĥᵍ` (`CFT.Foundations.tateCohomologyIsoGroupCohomology`). -/
 -- blueprint.tex cup:tate-explicit (p = 0 branch)
+@[implicit_reducible]
 noncomputable def tateCocycleClass (B : Rep k G) (q : ℕ) [NeZero q]
     (y : (Fin q → G) → B) (hy : inhomogeneousCochains.d B q y = 0) :
     tateCohomology B (q : ℤ) :=

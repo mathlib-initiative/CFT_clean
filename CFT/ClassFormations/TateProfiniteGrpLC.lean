@@ -167,6 +167,34 @@ noncomputable def tateProfiniteProfiniteGrpLC (C : Rep k G) (hlc : IsLevelCompac
     (n : ℤ) (hn : n ≤ 0) : ProfiniteGrp.{u} :=
   limit (tateProfiniteDiagramLC C hlc n hn)
 
+/-- **The additive identification of the two limit carriers** (`cf:universal-norms-lc`).
+
+The `ProfiniteGrp` limit of `tateProfiniteDiagramLC C hlc n hn` and the `ModuleCat k` limit of
+`tateProfiniteDiagram C n hn` are limits of the *same* `Type`-valued diagram (the layers of the
+former are `Multiplicative` of those of the latter, the transitions `AddMonoidHom.toMultiplicative`
+of its transitions): `limitAddEquivOfForgetIsoModule` (`CFT/ProfiniteCohomology/Tate.lean`) applied
+to the natural isomorphism given layerwise by `Multiplicative.toAdd` (naturality and the group-law
+compatibility hold by `rfl`). Its projection compatibility is `tateProfiniteLimitAddEquivLC_π`. -/
+-- blueprint.tex cf:universal-norms-lc (the two limit groups agree)
+noncomputable def tateProfiniteLimitAddEquivLC (C : Rep k G) (hlc : IsLevelCompact C)
+    (n : ℤ) (hn : n ≤ 0) :
+    Additive ↥(limit (tateProfiniteDiagramLC C hlc n hn)) ≃+
+      ↥(limit (tateProfiniteDiagram C n hn)) :=
+  limitAddEquivOfForgetIsoModule _ _
+    (NatIso.ofComponents (fun U =>
+      (Multiplicative.toAdd : Multiplicative ↥((tateProfiniteDiagram C n hn).obj U) ≃ _).toIso)
+      (fun _ => rfl))
+    fun _ _ _ => rfl
+
+omit [TotallyDisconnectedSpace G] in
+/-- `tateProfiniteLimitAddEquivLC` commutes with the limit projections. -/
+theorem tateProfiniteLimitAddEquivLC_π (C : Rep k G) (hlc : IsLevelCompact C)
+    (n : ℤ) (hn : n ≤ 0) (x : Additive ↥(limit (tateProfiniteDiagramLC C hlc n hn)))
+    (j : OpenNormalSubgroup G) :
+    limit.π (tateProfiniteDiagram C n hn) j (tateProfiniteLimitAddEquivLC C hlc n hn x)
+      = limit.π (tateProfiniteDiagramLC C hlc n hn) j x.toMul :=
+  limitAddEquivOfForgetIsoModule_π _ _ _ _ j x.toMul
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Faithfulness of the level-compact profinite structure** (`cf:universal-norms-lc`,
 blueprint.tex 7268–7302): the underlying additive group of the profinite group
@@ -176,22 +204,13 @@ Both are the cofiltered limit of the *same* layer diagram `Ĥⁿ(G/U, Cᵁ)` —
 abelian groups agree; this is what makes `tateProfiniteProfiniteGrpLC` *the* profinite
 topology on `Ĥⁿ(G, C)`.
 
-Proof: `limitAddEquivOfForgetIsoModule` (`CFT/ProfiniteCohomology/Tate.lean`, the general
-form of the `Rep ℤ`/`Module.Finite` transport), applied to the natural isomorphism of underlying
-type-valued functors given layerwise by `Multiplicative.toAdd` (the transition maps being
-`AddMonoidHom.toMultiplicative` of the `ModuleCat` transitions, naturality and the group-law
-compatibility hold by `rfl`). -/
+The identification of the two limits is `tateProfiniteLimitAddEquivLC` (built once, with its
+projection compatibility, and reused by `tateProfiniteTransportLC`). -/
 -- blueprint.tex cf:universal-norms-lc (profinite group is `Ĥⁿ(G,C)`, level-compact `C`)
 theorem tateProfiniteProfiniteGrpLC_addEquiv (C : Rep k G) (hlc : IsLevelCompact C)
     (n : ℤ) (hn : n ≤ 0) :
     Nonempty (Additive ↥(tateProfiniteProfiniteGrpLC C hlc n hn) ≃+ ↥(tateProfinite C n)) := by
   rw [tateProfinite_of_nonpos C n hn]
-  -- the layers of `tateProfiniteDiagramLC` are `Multiplicative` of those of `tateProfiniteDiagram`
-  let h : tateProfiniteDiagramLC C hlc n hn ⋙ forget ProfiniteGrp ≅
-      tateProfiniteDiagram C n hn ⋙ forget (ModuleCat k) :=
-    NatIso.ofComponents (fun U =>
-      (Multiplicative.toAdd : Multiplicative ↥((tateProfiniteDiagram C n hn).obj U) ≃ _).toIso)
-      (fun _ => rfl)
-  exact ⟨limitAddEquivOfForgetIsoModule _ _ h fun _ _ _ => rfl⟩
+  exact ⟨tateProfiniteLimitAddEquivLC C hlc n hn⟩
 
 end CFT.ClassFormations

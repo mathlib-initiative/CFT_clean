@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corResHomology",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "add the rfl-API lemma `corResHomology_eq : corResHomology A U H n = corHomology A H n ≫ resHomology A U n` (same module) and `rw [corResHomology_eq, corResHomology_eq]` in place of the port-source `simp only [corResHomology]`",
+   "outcome": "worked: `corHomology_res_eq_sum_dcTermHomology` now passes the strict check; `corResHomology` left the load-bearing set of `corResHomology_shiftDownIter_δ_res_naturality`",
+   "evidence": "scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDoubleCosetDelta corHomology_res_eq_sum_dcTermHomology corResHomology_shiftDownIter_δ_res_naturality -> OK / FAIL [Eq.mpr, CategoryTheory.eqToHom, CFT.Foundations.shiftDownIter, CFT.Foundations.shiftDownIter_δ_res]"
+  }
+ ],
+ "reason": "the definition is deliberately a `def` (opaque packaging of `cor ≫ res`, see its docstring); its unfolding lemma is the intended unfolding point.",
+ "task": "port-profinitecohomology-l16-1",
+ "date": "2026-10-01"
+}

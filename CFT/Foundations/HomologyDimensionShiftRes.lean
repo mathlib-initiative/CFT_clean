@@ -47,10 +47,6 @@ Mackey reduction closes by `cancel_mono` of the restricted source `δ`.
 --   foundations:cor-res (Cor. 1.21)
 -/
 
--- Route P (gate p15-finite-refactor-1-6-1): tier defs keep [Fintype]; supply it
--- automatically from the [Finite] binders below at the tier boundary.
-attribute [local instance] Fintype.ofFinite
-
 open CategoryTheory Limits
 
 namespace CFT.Foundations
@@ -100,8 +96,9 @@ Hₙ(H, (A₋ₚ)|_H)`, `A₋ₚ = shiftDownIter A p`.  Homology dual of `shiftU
 built by recursion on `p`: `δ^0` is the identity (up to `n + 0 = n`), and
 `δ^{p+1}` composes the iterate `δ^p : H₍ₙ₊₁₎₊ₚ(H, A|_H) → Hₙ₊₁(H, (A₋ₚ)|_H)`
 (degree bookkeeping `n + (p+1) = (n+1) + p`) with the single-step restricted
-connecting map `Hₙ₊₁(H, (A₋ₚ)|_H) →[δ] Hₙ(H, ((shiftDown A₋ₚ))|_H) =
-Hₙ(H, (A₋₍ₚ₊₁₎)|_H)`.
+connecting map `Hₙ₊₁(H, (A₋ₚ)|_H) →[δ] Hₙ(H, ((shiftDown A₋ₚ))|_H)`, followed by the explicit
+transport `eqToHom` along `shiftDownIter_succ` to `Hₙ(H, (A₋₍ₚ₊₁₎)|_H)` (so that
+neither the definition nor its consumers have to unfold the recursive `shiftDownIter`).
 -- blueprint.tex foundations:dim-shift (Prop.) -/
 noncomputable def shiftDownIter_δ_res (A : Rep.{u} k G) (H : Subgroup G) :
     (n p : ℕ) → (groupHomology ((Rep.resFunctor H.subtype).obj A) (n + p) ⟶
@@ -112,7 +109,9 @@ noncomputable def shiftDownIter_δ_res (A : Rep.{u} k G) (H : Subgroup G) :
             groupHomology ((Rep.resFunctor H.subtype).obj A) ((n + 1) + p) by congr 1; omega) ≫
         shiftDownIter_δ_res A H (n + 1) p ≫
           groupHomology.δ
-            (shiftDownShortComplex_res_shortExact (shiftDownIter A p) H) (n + 1) n rfl
+            (shiftDownShortComplex_res_shortExact (shiftDownIter A p) H) (n + 1) n rfl ≫
+            eqToHom (congrArg (fun B => groupHomology ((Rep.resFunctor H.subtype).obj B) n)
+              (shiftDownIter_succ A p).symm)
 
 /-- **Iterated restricted homology dimension shift, iso.** For `n ≥ 1`,
 `δ^p : Hₙ₊ₚ(H, A|_H) → Hₙ(H, (A₋ₚ)|_H)` is an isomorphism: every single step lives
@@ -128,7 +127,7 @@ lemma shiftDownIter_δ_res_iso (A : Rep.{u} k G) (H : Subgroup G) (n p : ℕ) (h
     have h2 : IsIso (groupHomology.δ
         (shiftDownShortComplex_res_shortExact (shiftDownIter A p) H) (n + 1) n rfl) :=
       shiftDown_δ_res_iso _ H n hn
-    exact IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' h1 h2)
+    infer_instance
 
 /-- **Iterated restricted homology dimension shift, base-degree mono.** At the base
 degree `n = 0`, `δ^p : Hₚ(H, A|_H) → H₀(H, (A₋ₚ)|_H)` is a monomorphism (homology
@@ -148,7 +147,7 @@ lemma shiftDownIter_δ_res_mono (A : Rep.{u} k G) (H : Subgroup G) (p : ℕ) :
     have h2 : Mono (groupHomology.δ
         (shiftDownShortComplex_res_shortExact (shiftDownIter A p) H) (0 + 1) 0 rfl) :=
       shiftDown_δ_res_mono _ H 0
-    exact mono_comp' inferInstance (mono_comp' inferInstance h2)
+    infer_instance
 
 end HomologyDeltaShiftRes
 

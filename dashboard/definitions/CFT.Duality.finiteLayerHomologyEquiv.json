@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.finiteLayerHomologyEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `finiteLayerHomologyEquiv_apply : finiteLayerHomologyEquiv A C U i x = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U i)).hom.hom x` (CFT/Duality/FiniteLayerCompact.lean); replaces the `have hUcoe/hVcoe … := fun _ => rfl` ladder of `finiteLayerHomologyEquiv_homologyMap_deflNegSc`",
+   "outcome": "seam removed (CFT part)",
+   "evidence": "seamcheck .lake/seams2.json: needs_ours [] for finiteLayerHomologyEquiv_homologyMap_deflNegSc"
+  }
+ ],
+ "reason": "`Iso.toLinearEquiv.toAddEquiv` of a Mathlib iso; tagging would still leave Mathlib's `Iso.toLinearEquiv` to unfold, the pointwise lemma does not.",
+ "task": "port-duality-l09-1",
+ "date": "2026-10-01"
+}

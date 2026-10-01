@@ -549,6 +549,14 @@ noncomputable def finiteLayerHomologyEquiv :
     (tateCohomologyFunctor i).obj (coeffM A C U) ≃+ finiteLayerQuot A C U i :=
   (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U i)).toLinearEquiv.toAddEquiv
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] [Finite (G ⧸ (U : Subgroup G))] in
+/-- `finiteLayerHomologyEquiv` evaluates as `moduleCatHomologyIso.hom` (the API consumers
+rewrite with instead of unfolding the definition). -/
+theorem finiteLayerHomologyEquiv_apply (x : (tateCohomologyFunctor i).obj (coeffM A C U)) :
+    finiteLayerHomologyEquiv A C U i x
+      = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U i)).hom.hom x :=
+  rfl
+
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **The cocycles `Zⁱ` form a closed subset** of the degree-`i` term
 (`dual:topological-pairing`(a), blueprint.tex ~8218–8235). For `termTopology` on
@@ -960,6 +968,25 @@ noncomputable def deflationTateZeroConcrete
             (deflZeroInvMap_normSubmodule_le_comap A C hVU))
         ≫ (tateCohomologyZeroIso (coeffM A C U)).inv
         ≫ (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U 0)).hom).hom) x
+
+omit [TotallyDisconnectedSpace G] in
+/-- Pointwise value of `deflationTateZeroConcrete`: its defining conjugate of
+`Submodule.mapQ deflZeroInvMap` through `moduleCatHomologyIso` and `tateCohomologyZeroIso`
+(the API consumers rewrite with instead of unfolding the definition). -/
+theorem deflationTateZeroConcrete_apply
+    (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) (x : finiteLayerQuot A C V 0) :
+    letI := (coeffM A C V).hV2
+    letI := (coeffM A C U).hV2
+    letI : Module ℤ (Representation.invariants (coeffM A C V).ρ) := Submodule.module _
+    letI : Module ℤ (Representation.invariants (coeffM A C U).ρ) := Submodule.module _
+    deflationTateZeroConcrete A C hVU x
+      = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U 0)).hom.hom
+          ((tateCohomologyZeroIso (coeffM A C U)).inv.hom
+            ((Submodule.mapQ _ _ (deflZeroInvMap A C hVU)
+                (deflZeroInvMap_normSubmodule_le_comap A C hVU))
+              ((tateCohomologyZeroIso (coeffM A C V)).hom.hom
+                ((ShortComplex.moduleCatHomologyIso (finiteLayerSc A C V 0)).inv.hom x)))) :=
+  rfl
 
 end DeflZeroInvariants
 

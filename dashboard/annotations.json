@@ -5680,5 +5680,29 @@
   "note": "Carried over from port-source; load-bearing (port-cup-l07-1: removing it gives `maximum recursion depth` at the `change` to the tensor-factor normal form). A core `set_option … in`, so seamcheck counts the theorem as declared; the row is captured=false (its default re-check times out at 400000 heartbeats, also under maxRecDepth 20000). The only CFT constant in the raw trace, `Rep.ofMulActionDualIso` (verdict api-lemma), is not load-bearing: the whole module compiles with `attribute [local irreducible] Rep.ofMulActionDualIso` after its imports (port-slab-04-finalize, .lake/scratch/irr/MRHS.lean; negative control: the definition's own rfl lemma fails under the same attribute). Found unannotated by the slab-4 ledger check.",
   "task": "port-slab-04-finalize",
   "date": "2026-10-01"
+ },
+ "CFT.Duality.ConcreteLayerTransition::backward.isDefEq.respectTransparency=false::finiteLayerHomologyEquiv_homologyMap_deflNegSc": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "HomologicalComplex.shortComplexFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "Submodule.Quotient.mk",
+   "Submodule.mapQ"
+  ],
+  "note": "Inherited from port-source. The CFT definitions it used to unfold are now consumed through rfl API lemmas: `finiteLayerHomologyEquiv_apply` (CFT/Duality/FiniteLayerCompact.lean), `concreteLayerTransition_neg_succ` (this module) and `deflNegCyclesMap_apply_coe` (verdicts under dashboard/definitions/); seamcheck lists no `CFT.*` constant in its load-bearing set. What remains is Mathlib's identification of `moduleCatLeftHomologyData.π` with `Submodule.mkQ` on `ker S.g.hom` and of `(tateComplex _).sc i` carriers (`shortComplexFunctor`); without the option `rw [hz, ← ModuleCat.comp_apply, Iso.hom_inv_id, …]` fails with `Did not find an occurrence of the pattern`. `backward.defeqAttrib.useBackward` from the source was not needed and is dropped.",
+  "task": "port-duality-l09-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.ConcreteLayerTransition::backward.isDefEq.respectTransparency=false::moduleCatHomologyIso_hom_homologyMap_mkQ'": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.subtype",
+   "Function.Injective"
+  ],
+  "note": "Inherited from port-source (a local copy of the generic `ShortComplex (ModuleCat ℤ)` helper of `CFT/ClassFormations/RestrictedDeflationNeg.lean`). No CFT definition in the statement or proof: the `rw` chain identifies Mathlib's `moduleCatLeftHomologyData.K` (= `LinearMap.ker S.g.hom`) with the cycles carrier, which needs Mathlib's `moduleCatLeftHomologyData` unfolded; without the option the `rw [← ModuleCat.comp_apply, …, moduleCatCyclesIso_inv_π]` steps fail with `Did not find an occurrence of the pattern`. The source's second option `backward.defeqAttrib.useBackward` was not needed and is dropped.",
+  "task": "port-duality-l09-1",
+  "date": "2026-10-01"
  }
 }

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.primeToPTorsion",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint the four consumers (`primeToPTorsion_le_comap`, `primeToPTorsion_quotientByPrimeToPTorsion_eq_bot`, `primeToPTorsion_isAddTorsion`, `primeToPTorsion_exists_killedBy`, CFT/Duality/PrimeToPTorsion.lean) from anonymous-constructor destructuring of the `Submodule` carrier (`rintro x ⟨n, …⟩`, `x.2`, `show n • … = 0`) to the module's own `Iff.rfl` API lemma `mem_primeToPTorsion`",
+   "outcome": "seam removed: no consumer in the module has `CFT.Duality.primeToPTorsion` in its load-bearing set",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams.json CFT.Duality.PrimeToPTorsion: before 4 hidden `ours` (needs ['CFT.Duality.primeToPTorsion']); after (.lake/seams2.json) hidden_needs_ours = 0"
+  }
+ ],
+ "reason": "Not a wrapper: a `Submodule` structure with a carrier and closure proofs. Membership is exposed by `mem_primeToPTorsion` (Iff.rfl); consumers use it.",
+ "task": "port-duality-l09-1",
+ "date": "2026-10-01"
+}

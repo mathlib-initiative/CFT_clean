@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.deflZeroCyclesEquivIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `deflZeroCyclesEquivIso := (ShortComplex.moduleCatCyclesIso _).symm ≪≫ CFT.Foundations.tateCyclesIsoZero _` (CFT/Duality/DeflationZeroCyclesMap.lean)",
+   "outcome": "seam removed from `deflZeroCyclesEquivIso_mem_normSubmodule` and `deflZeroFinLayerToNorm_mk`; module builds unchanged",
+   "evidence": "lake build CFT.Duality.DeflationZeroCyclesMap green; seamcheck hidden_needs_ours 0 (.lake/seams2.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: an `Iso` composite (`≪≫`) of two known isos, no data of its own.",
+ "task": "port-duality-l09-1",
+ "date": "2026-10-01"
+}

@@ -577,6 +577,16 @@ noncomputable def continuousMulEquivAbelianizedLimit :
       map_mul' := map_mul iso.hom.hom }
   e₁.trans e₂
 
+/-- The underlying map of `continuousMulEquivAbelianizedLimit`: the cone map into the explicit
+limit followed by the comparison iso to the categorical limit — the API at the intended unfolding
+point of the definition. -/
+theorem continuousMulEquivAbelianizedLimit_apply (x : Gᵃᵇ) :
+    continuousMulEquivAbelianizedLimit G x =
+      (Limits.limit.isoLimitCone
+        ⟨_, ProfiniteGrp.limitConeIsLimit (abelianizedDiagram G)⟩).inv
+        (toAbelianizedLimit G x) :=
+  rfl
+
 end Limit
 
 end profiniteAbelianization

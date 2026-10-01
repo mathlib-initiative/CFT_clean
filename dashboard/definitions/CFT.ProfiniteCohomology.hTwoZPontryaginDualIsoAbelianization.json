@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.hTwoZPontryaginDualIsoAbelianization",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma hTwoZPontryaginDualIsoAbelianization_apply (the composite of its three isos applied to χ) next to the definition; abelianizedProj_hTwoZPontryaginDualIsoAbelianization rewrites with it instead of a have hstep := rfl ladder",
+   "outcome": "works: the definition leaves the load-bearing set",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_hm2.json CFT.ProfiniteCohomology.HMinusTwoAbelianization: hidden_needs_ours 0; the declared limitπ_* seams' load-bearing sets no longer contain any CFT.* definition (Mathlib ProfiniteGrp.limitCone internals only)"
+  }
+ ],
+ "reason": "a composite of ContinuousMulEquiv.trans; @[implicit_reducible] was not needed since the apply lemma is the intended unfolding point and is the only consumer pattern",
+ "task": "port-profinitecohomology-l09-1",
+ "date": "2026-10-02"
+}

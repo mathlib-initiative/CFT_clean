@@ -7,6 +7,34 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.ProfiniteCohomology.HMinusTwoAbelianization::backward.isDefEq.respectTransparency=false::limitπ_continuousMulEquivAbelianizedLimit": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.limitConePtAux",
+   "Profinite.limitCone",
+   "CompHaus.limitCone",
+   "TopCat.limitCone",
+   "CompHausLike.toCompHausLike",
+   "CompHausLike.compHausLikeToTop",
+   "CategoryTheory.InducedCategory.homMk",
+   "ProfiniteGrp.ofFiniteGrp",
+   "FiniteGrp.of"
+  ],
+  "note": "The CFT part of the seam (unfolding `continuousMulEquivAbelianizedLimit`) is removed by the rfl API lemma `continuousMulEquivAbelianizedLimit_apply` (verdict api-lemma, dashboard/definitions/). What remains is Mathlib's: `← ProfiniteGrp.comp_apply` must identify the carrier of `ProfiniteGrp.limit F` with the cone point of `ProfiniteGrp.limitCone F` (built through `ProfiniteGrp.limitConePtAux` / `Profinite.limitCone` / `TopCat.limitCone`), which only holds at default transparency; without the flag the rewrite fails with `Did not find an occurrence of the pattern (ProfiniteGrp.Hom.hom ?g) ((ProfiniteGrp.Hom.hom ?f) ?a)`. Upstream fix: a `ProfiniteGrp.limitCone_pt` reducible spelling or an `isoLimitCone_inv_π` apply-lemma for `ProfiniteGrp.limitConeIsLimit` in Mathlib.Topology.Algebra.Category.ProfiniteGrp.Limits."
+ },
+ "CFT.ProfiniteCohomology.HMinusTwoAbelianization::backward.isDefEq.respectTransparency=false::limitπ_continuousMulEquivLayerPontryaginDualLimit": {
+  "cause": "upstream",
+  "needs": [
+   "ProfiniteGrp.limitConePtAux",
+   "Profinite.limitCone",
+   "CompHaus.limitCone",
+   "TopCat.limitCone",
+   "CompHausLike.toCompHausLike",
+   "CompHausLike.compHausLikeToTop",
+   "CategoryTheory.InducedCategory.homMk"
+  ],
+  "note": "The CFT part of the seam (unfolding `continuousMulEquivLayerPontryaginDualLimit`) is removed by the rfl API lemma `continuousMulEquivLayerPontryaginDualLimit_apply` (verdict api-lemma, dashboard/definitions/). What remains is Mathlib's: the `← ProfiniteGrp.comp_apply` steps must identify the carrier of `ProfiniteGrp.limit F` with the cone point of `ProfiniteGrp.limitCone F` (`ProfiniteGrp.limitConePtAux` / `Profinite.limitCone` / `TopCat.limitCone`), which only holds at default transparency; without the flag the rewrite fails with `Did not find an occurrence of the pattern (ProfiniteGrp.Hom.hom (limit.π ?F U)) ((ProfiniteGrp.Hom.hom ?f) ?a)`. Upstream fix: as for limitπ_continuousMulEquivAbelianizedLimit."
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [

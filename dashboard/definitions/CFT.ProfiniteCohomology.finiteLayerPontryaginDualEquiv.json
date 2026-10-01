@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.finiteLayerPontryaginDualEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma finiteLayerPontryaginDualEquiv_apply_val ((e χ).val U = finiteLayerPontryaginDualLeg G U χ) next to the definition; HMinusTwoAbelianization.abelianizedProj_hTwoZPontryaginDualIsoAbelianization rewrites with it instead of closing by rfl",
+   "outcome": "works: the theorem is no longer a seam on it (nor on finiteLayerPontryaginDualComparison)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_hm2.json CFT.ProfiniteCohomology.HMinusTwoAbelianization: hidden_needs_ours 0; the declared limitπ_* seams' load-bearing sets no longer contain any CFT.* definition (Mathlib ProfiniteGrp.limitCone internals only)"
+  }
+ ],
+ "reason": "not a wrapper (a ContinuousMulEquiv structure literal over Continuous.homeoOfEquivCompactToT2); consumers use the component lemma",
+ "task": "port-profinitecohomology-l09-1",
+ "date": "2026-10-02"
+}

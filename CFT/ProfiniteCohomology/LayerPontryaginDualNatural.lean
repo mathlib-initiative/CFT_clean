@@ -279,4 +279,16 @@ noncomputable def continuousMulEquivLayerPontryaginDualLimit :
   { CompHausLike.homeoOfIso ((forget₂ ProfiniteGrp Profinite).mapIso iso) with
     map_mul' := map_mul iso.hom.hom }
 
+omit [TotallyDisconnectedSpace G] in
+/-- The underlying map of `continuousMulEquivLayerPontryaginDualLimit`: the comparison iso from the
+explicit to the categorical limit of the layer-dual diagram, followed by `HasLimit.isoOfNatIso` of
+the diagram iso — the API at the intended unfolding point of the definition. -/
+theorem continuousMulEquivLayerPontryaginDualLimit_apply
+    (w : ProfiniteGrp.limit (finiteLayerPontryaginDualDiagram G)) :
+    continuousMulEquivLayerPontryaginDualLimit G w =
+      (Limits.HasLimit.isoOfNatIso (finiteLayerPontryaginDualDiagramIso G)).hom
+        ((Limits.limit.isoLimitCone
+          ⟨_, ProfiniteGrp.limitConeIsLimit (finiteLayerPontryaginDualDiagram G)⟩).inv w) :=
+  rfl
+
 end CFT.ProfiniteCohomology

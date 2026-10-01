@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerFixedModNat",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "tagged `@[implicit_reducible]` on the definition (attribute line above the `def`; the signature is untouched for sigdiff), rebuilt the module and re-ran seamcheck",
+   "outcome": "works: the definition leaves every load-bearing set of the module; build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_ses.json CFT.ProfiniteCohomology.ContinuousInfResContShiftLayerSES: hidden_needs_ours 5 -> 0 after the tags (remaining 4 failures need only Mathlib's Submodule.inclusion / LinearMap.codRestrict / Rep.quotientToInvariantsFunctor)"
+  }
+ ],
+ "reason": "transparent wrapper: a NatTrans literal with app := layerFixedModNatApp (same treatment as layerInfResSESaF)",
+ "task": "port-profinitecohomology-l09-1",
+ "date": "2026-10-02"
+}

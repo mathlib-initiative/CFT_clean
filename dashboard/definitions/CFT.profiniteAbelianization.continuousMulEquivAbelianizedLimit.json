@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.profiniteAbelianization.continuousMulEquivAbelianizedLimit",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma continuousMulEquivAbelianizedLimit_apply (x = (limit.isoLimitCone ⟨_, ProfiniteGrp.limitConeIsLimit _⟩).inv (toAbelianizedLimit G x)) next to the definition; HMinusTwoAbelianization.limitπ_continuousMulEquivAbelianizedLimit rewrites with it instead of a show … from rfl",
+   "outcome": "works: the definition leaves the load-bearing set",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_hm2.json CFT.ProfiniteCohomology.HMinusTwoAbelianization: hidden_needs_ours 0; the declared limitπ_* seams' load-bearing sets no longer contain any CFT.* definition (Mathlib ProfiniteGrp.limitCone internals only)"
+  }
+ ],
+ "reason": "not a wrapper (a ContinuousMulEquiv assembled from homeoOfEquivCompactToT2 and a limit comparison iso, with let-bound pieces); consumers use the apply lemma",
+ "task": "port-profinitecohomology-l09-1",
+ "date": "2026-10-02"
+}

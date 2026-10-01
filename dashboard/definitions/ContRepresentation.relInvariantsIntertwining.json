@@ -1,0 +1,14 @@
+{
+ "definition": "ContRepresentation.relInvariantsIntertwining",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API instead of unfolding: coeffInf_naturality is now TopRep.inflι's own naturality ((inflι (R := k) (N := U)).naturality _), and the naturality square of relInvariantsDiscreteModelIso inside contInfForgottenCochainMap_naturality is closed by the new rfl lemma relInvariantsFunctor_map_hom_apply_val ((((relInvariantsFunctor k S).map f).hom x).val = f.hom x.val, in ContinuousInflationDelta) instead of ext; rfl",
+   "outcome": "works: both theorems leave the definition out of their load-bearing sets; module green",
+   "evidence": "bash scripts/port-gate.sh (seamcheck): CFT.ProfiniteCohomology.ContinuousInflationDelta::contInfForgottenCochainMap_naturality needed [ContRepresentation.relInvariantsIntertwining, ContRepresentation.relInvariantsIntertwining'] with the hiso square closed by ext; rfl (and coeffInf_naturality did too, .lake/seams_cid.json); after the fix neither theorem names them"
+  }
+ ],
+ "reason": "a ContIntertwiningMap structure literal underlying relInvariantsIntertwining'; same API lemma",
+ "task": "port-profinitecohomology-l09-1",
+ "date": "2026-10-02"
+}

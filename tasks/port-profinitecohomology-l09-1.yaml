@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l09-1
 title: "Port 6 ProfiniteCohomology module(s), import level 9, slab 5: ContinuousInfResContShiftLayerDelta, ContinuousInfResContShiftLayerSES, ContinuousInflationDelta, HMinusTwoAbelianization, HomologyDeflationTransition"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-1, port-profinitecohomology-l01-2, port-profinitecohomology-l01-6, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l03-1, port-profinitecohomology-l05-1, port-profinitecohomology-l06-1, port-profinitecohomology-l07-4, port-profinitecohomology-l08-1, port-profinitecohomology-l08-2, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -58,6 +58,52 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
-  2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
-  subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
-  Generated 2026-09-29 by the port task generator from the cft import graph (level 9).
+  2026-10-02 (worker, worktree_000155): all six modules ported, green, gate run (see the final report).
+  - ContinuousInfResContShiftLayerSES / ContinuousInfResContShiftLayerDelta: the layer-supply hypothesis
+    `IsZero ((continuousCohomology k ↥V 1).obj …)` is a spelling the `(continuousCohomology k H n).obj`
+    map row does not match, so both modules were added to tasks/sources/reshaped_modules.json and the
+    hypothesis ported as `IsZero (continuousCohomology 1 …)`. `fixedRep` → `Rep.quotientToInvariants`,
+    `CFT.Foundations.les_δ` → `groupCohomology.δ` (map rows). Tagged `@[implicit_reducible]` (wrappers):
+    layerQTIForget, layerFixedModObj, layerFixedModMap, layerFixedMod, layerFixedModNatApp,
+    layerFixedModNat, contShiftUpLayerSESDiagram (hidden ours 5 → 0).
+  - HMinusTwoAbelianization: rfl API lemmas continuousMulEquivAbelianizedLimit_apply (Abelianization),
+    continuousMulEquivLayerPontryaginDualLimit_apply (LayerPontryaginDualNatural),
+    finiteLayerPontryaginDualEquiv_apply_val (PontryaginColimitLimit), hTwoZPontryaginDualIsoAbelianization_apply
+    (here) replace the `show … from rfl` / `have := rfl` ladders; the two cone-leg lemmas keep a declared
+    seam annotated `upstream` (ProfiniteGrp.limitCone carrier vs ProfiniteGrp.limit).
+  - HomologyDeflationTransitionBridge{CorLayer,InfTrans}: `Foundations.infTransEquiv` →
+    `QuotientGroup.quotientQuotientEquivQuotient`, `fixedRep` → `Rep.quotientToInvariants`; the `.types`
+    flag on corLayerBridgeT_mk was dead; the two factor lemmas are declared (`construction`): the
+    `hψ` argument of the landed `deflationHomology_compatiblePair_naturality_transport_inv` is only
+    type-correct at default transparency (verdict difficult on tateLayerRelabelIso).
+  - ContinuousInflationDelta (reshaped): `fixedRepTop X U` → `(relInvariantsFunctor k U).obj (discreteModel X)`,
+    conjugated by `relInvariantsDiscreteModelIso` where the forgotten cochain complex of `X^U` appears;
+    `continuousGroupPullbackCochains … ≫ (homogeneousCochains k G).map (coeffInf X U)` →
+    `cochainsMap (QuotientTopGroup.mk U) (coeffInf (discreteModel X) U)`; `coeffInf_naturality` is
+    `inflι.naturality`. `continuousInf_comm_δ` writes its first coefficient `A` instead of
+    `(contShiftUpShortComplex A).X₁` (definitionally equal; the `.X₁` spelling costs ≈ 45 s of elaboration)
+    and keeps a `maxHeartbeats 800000` (400000 at port-source; fails at 400000 here).
+  - `omit [...] in` lines forced by the unused-section-variable linter (sigdiff cannot see them):
+    HMinusTwoAbelianization (limitπ_continuousMulEquivLayerPontryaginDualLimit,
+    finiteLayerPontryaginDualDiagramIso_hom_app_apply), CorLayer (corLayerEquiv_comap_layer,
+    deflationHomology_transition_bridge_corLayer_factor), InfTrans (infTransBridgeT_mk,
+    deflationHomology_transition_bridge_infTrans_factor), ContinuousInflationDelta (coeffInf_naturality,
+    contInfCochainMap_naturality, contInfForgottenCochainMap_naturality, contInfForgottenCochainMap_homologyMap,
+    crossInfSourceQ_isDiscrete_X₂, crossHomGen_τ₁/τ₃, homologyMap_crossHomGen_τ₁/τ₃, continuousInf_comm_δ_gen),
+    and the three new API lemmas.
+  Lessons:
+  - Next time a statement composes `(forgetTopModuleCat k).map (continuousInf (discreteModel S.X₁) …)` at a
+    concrete short complex, spell the coefficient by its value (`A`, not `(contShiftUpShortComplex A).X₁`):
+    `continuousInf`/`homogeneousCochains` are reducible abbrevs, so the unifier unfolds them before it compares
+    the `.X₁` argument (measured: one `rfl` between the two spellings exceeds 20000 heartbeats, the statement
+    ≈ 45 s at 3.2M; `lake env lean` on a scratch copy with `set_option maxHeartbeats 20000 in` probes).
+  - Next time `rw [Iso.eq_comp_inv]`/`← Functor.map_comp` fails on a goal whose objects are spelled through
+    `implicit_reducible` wrappers (`forgottenContCohomologyFunctor`, `homogeneousCochainsFunctor`), use the
+    term form (`(Iso.eq_comp_inv _).mpr key`, `(Functor.map_comp _ _ _).symm.trans …`): `rw` matches at
+    instances transparency, which does not unfold `implicit_reducible`.
+  - Next time a square is the naturality of a Mathlib/ForMathlib `NatTrans` (here `TopRep.inflι`), cite
+    `.naturality` instead of `ext; rfl`: the `rfl` unfolds the component definitions
+    (`relInvariantsIntertwining'`) and counts as an `ours` seam.
+  - Watch for port-source modules that state through the old functor-level `(continuousCohomology k ↥V n).obj`
+    with a coerced subgroup: the map rows (`k H n`, `k G n`) are literal text and do not match, so the module is
+    reshaped and must be added to reshaped_modules.json (2 of this chunk's 6).

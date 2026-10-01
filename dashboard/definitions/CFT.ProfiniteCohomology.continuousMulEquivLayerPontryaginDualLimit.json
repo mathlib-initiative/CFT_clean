@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousMulEquivLayerPontryaginDualLimit",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma continuousMulEquivLayerPontryaginDualLimit_apply (w ↦ (HasLimit.isoOfNatIso _).hom ((limit.isoLimitCone _).inv w)) next to the definition; HMinusTwoAbelianization.limitπ_continuousMulEquivLayerPontryaginDualLimit rewrites with it instead of a have … := rfl",
+   "outcome": "works: the definition leaves the load-bearing set",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_hm2.json CFT.ProfiniteCohomology.HMinusTwoAbelianization: hidden_needs_ours 0; the declared limitπ_* seams' load-bearing sets no longer contain any CFT.* definition (Mathlib ProfiniteGrp.limitCone internals only)"
+  }
+ ],
+ "reason": "not a wrapper (a ContinuousMulEquiv structure literal over CompHausLike.homeoOfIso); consumers use the apply lemma",
+ "task": "port-profinitecohomology-l09-1",
+ "date": "2026-10-02"
+}

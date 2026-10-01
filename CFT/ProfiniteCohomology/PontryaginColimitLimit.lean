@@ -469,4 +469,15 @@ noncomputable def finiteLayerPontryaginDualEquiv :
       (finiteLayerPontryaginDualComparison G).continuous_toFun with
     map_mul' := (finiteLayerPontryaginDualComparison G).map_mul' }
 
+omit [TotallyDisconnectedSpace G] in
+/-- The `U`-component of `finiteLayerPontryaginDualEquiv` is the `U`-leg — the API at the intended
+unfolding point of the definition (its underlying map is `finiteLayerPontryaginDualComparison`). -/
+theorem finiteLayerPontryaginDualEquiv_apply_val
+    (χ : letI : TopologicalSpace ↥(hTwoProfiniteZ G) := hTwoProfiniteZTopology G
+      PontryaginDual (Multiplicative ↥(hTwoProfiniteZ G)))
+    (U : OpenNormalSubgroup G) :
+    letI : TopologicalSpace ↥(hTwoProfiniteZ G) := hTwoProfiniteZTopology G
+    (finiteLayerPontryaginDualEquiv G χ).val U = finiteLayerPontryaginDualLeg G U χ :=
+  rfl
+
 end CFT.ProfiniteCohomology

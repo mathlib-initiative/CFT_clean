@@ -83,3 +83,4 @@ notes: |
     (NOT-A-PI at .implicit) and here also made the default re-check time out; use the quotient's `induction_on`.
   - Next time a tactic-level `with_implicit` probe passes on `rw [show … from rfl]` and on `obtain`, do not trust it —
     the elaborator raises transparency for those arguments (PORT_STANDARD §1); only the term-level check is the oracle.
+  harvested: port-slab-08-finalize

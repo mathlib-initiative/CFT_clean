@@ -87,3 +87,4 @@ notes: |
     same binders on their callers in the same file (rebuild and iterate, TechDebt.md §12 `unusedSectionVars`).
   - `OpenNormalSubgroup G` has no `OrderTop`, so `Finset.inf` fails; split on `isEmpty_or_nonempty` and use
     `Finset.inf'` for a finite-family common refinement.
+  harvested: port-slab-08-finalize

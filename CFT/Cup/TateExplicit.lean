@@ -1255,7 +1255,7 @@ theorem cochainCup_Dstd_negTwo_one_iCycles_apply [DecidableEq G] (A B C : Rep k 
   classical
   rw [cochainCup_Dstd_negTwo_one_apply_gen, tateNegTwoQ1CupElement_def]
   refine Finset.sum_congr rfl (fun t _ => ?_)
-  erw [iCycles_tateNegTwoHomCycle_hom_mixedNegIso_inv_single,
+  rw [iCycles_tateNegTwoHomCycle_hom_mixedNegIso_inv_single,
     iCycles_tateCocycleClassHomCochainCycle_apply]
 
 /-- **Underlying cochain of the cocycle-level cup `cyclesCup`** is the cochain-level
@@ -2348,6 +2348,9 @@ theorem tateCup_explicit_zero_one (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
           ((CFT.Foundations.tateH0ToTateZero A).hom a ⊗ₜ[k] β)
         from rfl]
   rw [← hDRe, ← hb'', hdze]
+  -- `erw`: `rw [hSCseam]` fails ("did not find an occurrence of the pattern
+  -- `TateCohomology.δ hSC 0 (tateH0ToTateZero (shiftUpShortComplex C).X₃ z)`": the target holds it
+  -- only up to instance unfolding); re-tested by task port-cup-l22-1-1 and by `sweep_erw.py`.
   erw [hSCseam]
   rw [hgrpC]
   -- Collapse the `eqToHom` degree casts.
@@ -2614,6 +2617,9 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   rw [hα''] at hDLe
   -- The inner shifted `(0,1)` cup is the mixed-degree base rung (cup-13-1-2-1).
   rw [← ha''] at hDLe
+  -- `erw`: `rw` fails ("did not find an occurrence of the pattern" `tateCup … ↑0 ↑1` in
+  -- `hDLe`, which holds it only up to instance unfolding); re-tested by task port-cup-l22-1-1 and
+  -- by `sweep_erw.py`.
   erw [tateCup_explicit_zero_one (CFT.Foundations.shiftUpShortComplex A).X₃ B
     (CFT.Foundations.shiftUpShortComplex C).X₃ (shiftUpPairingLeft A B C φ) a'' β] at hDLe
   rw [groupCohomology.functor_map] at hDLe
@@ -6482,6 +6488,22 @@ noncomputable def negSeamAcyclicityPrimitive (A B C : Rep k G) (φ : A ⊗ B ⟶
     (Fin (m + 1) → G) → ind C :=
   (exists_negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy).choose
 
+/-- **Defining property of `negSeamAcyclicityPrimitive`** — its interface: consumers use this
+lemma instead of unfolding the `Classical.choose` witness of `exists_negSeamAcyclicityPrimitive`. -/
+theorem negSeamAcyclicityPrimitive_spec (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (m : ℕ) (δ : A) (hδN : ∑ σ : G, A.ρ σ δ = 0)
+    (hδI : ((Rep.coinvariantsMk k G).app A).hom δ = 0)
+    (y : (Fin (m + 2) → G) → B)
+    (hy : inhomogeneousCochains.d B (m + 2) y = 0) :
+    (∀ σ : Fin (m + 1) → G,
+        (normHom C).hom (negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy σ) = 0) ∧
+      (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
+          (negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy)
+        = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
+            (negSeamNaiveLift A B C φ m δ y) := by
+  rw [negSeamAcyclicityPrimitive]
+  exact (exists_negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy).choose_spec
+
 /-- **Acyclicity-correction cocycle `h := L δ − p`.**  The explicit `Ind_G C`
 cochain fixing the LIFT/DESCENT tension: it is an `Ind_G C` cocycle
 (`d_negSeamAcyclicityCocycle`) that lifts `tateNegOneCupCochain … δ y` along
@@ -6509,8 +6531,7 @@ theorem d_negSeamAcyclicityCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
         (negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy)
       = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
           (negSeamNaiveLift A B C φ m δ y) :=
-    by rw [negSeamAcyclicityPrimitive]
-       exact (exists_negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy).choose_spec.2
+    (negSeamAcyclicityPrimitive_spec A B C φ m δ hδN hδI y hy).2
   rw [negSeamAcyclicityCocycle, map_sub, hpd, sub_self]
 
 /-- **(ii) `h` lifts `tateNegOneCupCochain … δ y`.**
@@ -6528,8 +6549,7 @@ theorem normHom_negSeamAcyclicityCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       = tateNegOneCupCochain A B C φ (m + 1) δ y := by
   have hp0 : ∀ σ : Fin (m + 1) → G, (normHom C).hom
       (negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy σ) = 0 :=
-    by rw [negSeamAcyclicityPrimitive]
-       exact (exists_negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy).choose_spec.1
+    (negSeamAcyclicityPrimitive_spec A B C φ m δ hδN hδI y hy).1
   have hp : (groupCohomology.cochainsMap (MonoidHom.id G) (normHom C)).f (m + 1)
       (negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy) = 0 := by
     funext σ
@@ -6743,6 +6763,22 @@ noncomputable def negSeamAcyclicityPrimitive0 (A B C : Rep k G) (φ : A ⊗ B �
     (Fin 0 → G) → ind C :=
   (exists_negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy).choose
 
+/-- **Defining property of `negSeamAcyclicityPrimitive0`** — its interface: consumers use this
+lemma instead of unfolding the `Classical.choose` witness of
+`exists_negSeamAcyclicityPrimitive0`. -/
+theorem negSeamAcyclicityPrimitive0_spec (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (δ : A) (hδN : ∑ σ : G, A.ρ σ δ = 0)
+    (hδI : ((Rep.coinvariantsMk k G).app A).hom δ = 0)
+    (y : (Fin 1 → G) → B)
+    (hy : inhomogeneousCochains.d B 1 y = 0) :
+    (∀ σ : Fin 0 → G, (normHom C).hom (negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy σ) = 0) ∧
+      (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
+          (negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy)
+        = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
+            (negSeamNaiveLift0 A B C φ δ y) := by
+  rw [negSeamAcyclicityPrimitive0]
+  exact (exists_negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy).choose_spec
+
 /-- **Acyclicity-correction cocycle `h₀ := L₀ δ − p`, base case** (degree-0
 analogue of `negSeamAcyclicityCocycle`). -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1 branch): acyclicity-correction cocycle (deg
@@ -6768,8 +6804,7 @@ theorem d_negSeamAcyclicityCocycle0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
         (negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy)
       = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
           (negSeamNaiveLift0 A B C φ δ y) :=
-    by rw [negSeamAcyclicityPrimitive0]
-       exact (exists_negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy).choose_spec.2
+    (negSeamAcyclicityPrimitive0_spec A B C φ δ hδN hδI y hy).2
   rw [negSeamAcyclicityCocycle0, map_sub, hpd, sub_self]
 
 /-- **(ii) `h₀` lifts `tateNegOneCupCochain … δ y`.** -/
@@ -6785,8 +6820,7 @@ theorem normHom_negSeamAcyclicityCocycle0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       = tateNegOneCupCochain A B C φ 0 δ y := by
   have hp0 : ∀ σ : Fin 0 → G, (normHom C).hom
       (negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy σ) = 0 :=
-    by rw [negSeamAcyclicityPrimitive0]
-       exact (exists_negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy).choose_spec.1
+    (negSeamAcyclicityPrimitive0_spec A B C φ δ hδN hδI y hy).1
   have hp : (groupCohomology.cochainsMap (MonoidHom.id G) (normHom C)).f 0
       (negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy) = 0 := by
     funext σ

@@ -161,6 +161,14 @@ private noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDefla
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
+/-- Inverse form of `coinvariantsResEquiv_mk`: the change-of-group coinvariants relabel sends
+the class of `x` back to the class of `x`. -/
+private lemma coinvariantsResEquiv_symm_mk {k : Type u} [CommRing k] {H₁ H₂ : Type u} [Group H₁]
+    [Group H₂] [Finite H₁] [Finite H₂] (e : H₂ ≃* H₁) (B : Rep k H₁) (x : B.V) :
+    (coinvariantsResEquiv e B).symm (Representation.Coinvariants.mk B.ρ x)
+      = Representation.Coinvariants.mk (Rep.res e.toMonoidHom B).ρ x :=
+  (LinearEquiv.symm_apply_eq _).2 (coinvariantsResEquiv_mk e B x).symm
+
 section RestrictedNormSnake
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
@@ -287,6 +295,11 @@ former.  Mirror, on the kernel side, of `restrictedNormSubmodule_le_comap`
 (the cokernel side). -/
 -- blueprint.tex cf:tate-les-lc (degree-(-1) modified deflation, norm-kernel side)
 -- blueprint.tex profinite-cohom:deflation (clause (iii): deg -1 kernel side)
+-- Length (≈ 45 lines): necessary — the content is two lines (`N_{(G/V)/Q} ∘ N_Q = N_{G/V}`,
+-- `norm_normToInvariants_coe`, and the source kernel hypothesis); the rest peels the coercion
+-- chain `invariants → subrepUD.V → (B^Q).V → B.V`, one `Subtype.ext` per layer. That chain is
+-- the construction (`subrepUD` is a subrepresentation of a quotient-invariants rep), not the
+-- strategy; no general lemma beyond `norm_subrepresentation_coe` (already used) applies.
 theorem restrictedH0CoeffNorm_mapsTo_normKer :
     ∀ z ∈ LinearMap.ker (normCoinvariantsToInvariants
         (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)).hom,
@@ -732,6 +745,11 @@ coinvariants class.  Kernel/Ĥ⁻¹ analogue of
 `restrictedTateZeroSubTransition_self` (with the extra conjugation demanded by the
 change of group). -/
 -- blueprint.tex profinite-cohom:deflation (i) / cf:tate-les-lc (degree-(-1) self law)
+-- Length (≈ 45 lines): necessary — the proof walks one coinvariants class through four named
+-- maps (kernel restriction, coefficient norm, `coinvariantsResEquiv`, `coinvariantsIsoEquiv`)
+-- and each step is one API lemma; the reusable relabel step is extracted
+-- (`coinvariantsResEquiv_symm_mk`). The strategy is direct (no circularity); what remains is
+-- the subtype-coercion bookkeeping of the three nested carriers.
 theorem restrictedH0CoeffNormNormKer_self :
     (restrictedH0CoeffNormNormKer_changeOfGroupIso (le_refl U) SU hU).toLinearMap
         ∘ₗ (restrictedH0CoeffNormNormKer (le_refl U) SU SU hU hU hcompat).hom
@@ -762,21 +780,7 @@ theorem restrictedH0CoeffNormNormKer_self :
         (((Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU).ρ).comp
           (quotOfQuot U.toSubgroup U.toSubgroup).subtype) x) with hy
     -- relabel back through the change-of-group coinvariants equiv (identity on reps)
-    rw [show (coinvariantsResEquiv
-            (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup U.toSubgroup (toSubgroup_le
-                (le_refl U))).symm
-            (subrepUD (le_refl U) SU hU)).symm
-          (Representation.Coinvariants.mk (subrepUD (le_refl U) SU hU).ρ y)
-        = Representation.Coinvariants.mk
-            (Rep.res (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup U.toSubgroup
-              (toSubgroup_le (le_refl U))).symm.toMonoidHom
-              (subrepUD (le_refl U) SU hU)).ρ y from
-      (LinearEquiv.symm_apply_eq _).2
-        (coinvariantsResEquiv_mk
-          (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup U.toSubgroup (toSubgroup_le
-              (le_refl U))).symm
-          (subrepUD (le_refl U) SU hU) y).symm]
-    rw [coinvariantsIsoEquiv_mk]
+    rw [coinvariantsResEquiv_symm_mk, coinvariantsIsoEquiv_mk]
     -- the coefficient iso sends `y = restrictedCoeffNormLE ⟦x⟧` back to `x`
     congr 1
     -- `(restrictedInfTransCoeffIso).hom.hom y = x` on underlying vectors

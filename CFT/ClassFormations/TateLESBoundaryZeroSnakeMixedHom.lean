@@ -137,6 +137,13 @@ Stated over `unResidualRep` (rather than `(unSurjColumn …).X₁`, to which it 
 `unSurjColumn_X₁`) so all `invariants`/coinvariants coercions resolve through a single
 instance path and the `rw`/`reassoc_of%` steps do not hit the `.X₁` transparency seam. -/
 -- blueprint.tex cf:tate-les-lc(i) (`<targetPres>` well-definedness / descent condition)
+-- Length (≈ 55 lines): necessary as written — `hval` re-proves the factorization
+-- `unResidualNorm_factor` in applied form because the composite form does not reduce across the
+-- `normCoinvariantsToInvariants` codomain coercion (see the comment on `hval`); the general
+-- lemma to extract would be an applied `unResidualNorm_factor_apply` in
+-- `TateLESBoundaryZeroSnakeMixed`, which this port does not add (that module is landed and the
+-- lemma has one consumer). The strategy (epi `Coinvariants.mk`, then `cokernel.condition`) is
+-- direct and not circular.
 theorem unResidualNorm_descZero :
     normCoinvariantsToInvariants.{u, u} (unResidualRep A A'' j V)
         ≫ ModuleCat.ofHom (unResidualInvariantsIncl A' A A'' i j hexact hmono V)

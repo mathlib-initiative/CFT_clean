@@ -103,6 +103,9 @@ noncomputable def hOneQZInduced :
 /-- The `ℤ`-linear map `Additive (Ab A) → Additive (Ab B)` induced by
 `Abelianization.map φ` (covariant). -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — abelianization
+-- `@[implicit_reducible]`: transparent wrapper,
+-- `(MonoidHom.toAdditive (Abelianization.map φ)).toIntLinearMap`.
+@[implicit_reducible]
 noncomputable def abMapLin :
     Additive (Abelianization A) →ₗ[ℤ] Additive (Abelianization B) :=
   (MonoidHom.toAdditive (Abelianization.map φ)).toIntLinearMap
@@ -110,6 +113,8 @@ noncomputable def abMapLin :
 /-- The abelianization map as a `ModuleCat ℤ` morphism (the bottom edge of the main
 square). -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — abelianization (ModuleCat)
+-- `@[implicit_reducible]`: transparent wrapper, `ModuleCat.ofHom (abMapLin φ)`.
+@[implicit_reducible]
 noncomputable def abMap :
     ModuleCat.of ℤ (Additive (Abelianization A)) ⟶
       ModuleCat.of ℤ (Additive (Abelianization B)) :=
@@ -118,6 +123,9 @@ noncomputable def abMap :
 /-- The induced map on the character modules of `H²(-,ℤ)`, `CharacterModule.dual`
 of `hTwoZInduced` (covariant: `A → B`); the top edge of the main square. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), naturality — dual of H²
+-- `@[implicit_reducible]`: transparent wrapper,
+-- `ModuleCat.ofHom (CharacterModule.dual (hTwoZInduced φ).hom)`.
+@[implicit_reducible]
 noncomputable def charDualInduced :
     ModuleCat.of ℤ (CharacterModule (groupCohomology (Rep.trivial ℤ A ℤ) 2)) ⟶
       ModuleCat.of ℤ (CharacterModule (groupCohomology (Rep.trivial ℤ B ℤ) 2)) :=

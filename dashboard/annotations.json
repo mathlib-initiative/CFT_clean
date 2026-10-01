@@ -5415,6 +5415,138 @@
   "task": "port-duality-l07-1",
   "date": "2026-10-01"
  },
+ "CFT.Duality.DeflationCoeffCochainNegOne::upstream::deflNegTermMap_zero_chainsIso₀_coeff": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Hidden, Mathlib-only load-bearing set: the `happ` `rfl` reads the degree-0 term of Mathlib's `tateComplex` through `CochainComplex.ConnectData.cochainComplex`/`.X` (the `-1`-degree identification of `chainsIso₀`'s target with the Tate term). `deflNegTermMap` itself is tagged (dashboard/definitions/CFT.Duality.deflNegTermMap.json); `coeffNormNormKer` is no longer unfolded in this module (repointed to `coeffNormNormKer_coe`).",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationLayerPreservation::backward.isDefEq.respectTransparency=false::deflNegCyclesMap": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.sc",
+   "HomologicalComplex.shortComplexFunctor",
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "Declared on a `def` (inherited from port-source): the body `LinearMap.restrict (deflNegTermMap A C hVU n).hom` must elaborate against `Submodule`s of `(finiteLayerSc A C _ i).X₂`, while `deflNegTermMap`'s domain is `(tateComplex _).X i`; identifying the two carriers (and their `Module ℤ` instances) needs Mathlib's `HomologicalComplex.sc`/`shortComplexFunctor` unfolded. Without the option: `failed to synthesize instance Module ℤ ↑((tateComplex …).X (-(↑n + 1)))` at the `LinearMap.restrict` line; pinning `(M := (finiteLayerSc …).X₂)` fails to synthesize `Module ℤ ↑(finiteLayerSc …).X₂` instead. No CFT definition must unfold (`finiteLayerSc`/`finiteLayerCycles` are `abbrev`s); consumers use the rfl API lemma `deflNegCyclesMap_apply_coe` (verdict dashboard/definitions/CFT.Duality.deflNegCyclesMap.json).",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationLayerPreservation::upstream::deflNegSc_τ₁": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CategoryTheory.eqToIso",
+   "HomologicalComplex.shortComplexFunctor",
+   "HomologicalComplex.XIsoOfEq",
+   "HomologicalComplex.natIsoSc'",
+   "CategoryTheory.ShortComplex.homMk",
+   "CategoryTheory.ShortComplex.isoMk",
+   "CategoryTheory.ShortComplex.Hom.comp"
+  ],
+  "note": "Hidden, Mathlib-only after tagging `deflNegSc` (as for `deflNegSc_τ₂`); `τ₁` additionally reads `HomologicalComplex.XIsoOfEq`/`eqToIso` of `natIsoSc'`.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationLayerPreservation::upstream::deflNegSc_τ₂": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor",
+   "CochainComplex.ConnectData.cochainComplex",
+   "HomologicalComplex.natIsoSc'",
+   "CategoryTheory.ShortComplex.homMk",
+   "CategoryTheory.ShortComplex.isoMk",
+   "CategoryTheory.ShortComplex.Hom.comp",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Hidden, Mathlib-only after tagging `deflNegSc` `@[implicit_reducible]` (dashboard/definitions/CFT.Duality.deflNegSc.json): the `rfl` projects `τ₂` out of `isoSc'.hom ≫ ShortComplex.homMk … ≫ isoSc'.inv`, i.e. through Mathlib's `natIsoSc'`, `isoMk`, `homMk`, `Hom.comp`.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationLayerPreservation::upstream::deflNegTermMap_mapsTo_boundaries": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "LinearMap.range",
+   "HomologicalComplex.shortComplexFunctor",
+   "LinearMap.codRestrict",
+   "Set.range",
+   "Submodule.copy"
+  ],
+  "note": "Hidden, Mathlib-only after the repoint to `deflNegCyclesMap_apply_coe` (verdict dashboard/definitions/CFT.Duality.deflNegCyclesMap.json): `finiteLayerBoundaries` is `range (sc i).moduleCatToCycles`, a Mathlib `codRestrict` over `sc.f`; reading its value as `d (prev i) i` unfolds Mathlib's `shortComplexFunctor`/`codRestrict`/`LinearMap.range`.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DeflationLayerPreservation::upstream::deflNegTermMap_mapsTo_cycles": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "LinearMap.ker",
+   "HomologicalComplex.shortComplexFunctor",
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateComplexConnectData",
+   "Set.singleton",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Hidden, Mathlib-only: `finiteLayerCycles` is `ker (sc i).g` and the proof reads `sc.g = d i (next i)` and the Tate differential at `-1 → 0` (`tateComplexConnectData`, `ConnectData.d`) definitionally; Mathlib's `HomologicalComplex.sc`/`shortComplexFunctor` and `tateComplexConnectData` are plain defs. No CFT definition in the set.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.DualPreValue::upstream::pre_app_homApply": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Hidden, Mathlib-only: `MonoidalClosed.id_tensor_pre_app_comp_ev` is stated for `ihom`, and the value formula reads `Rep.ihom` as `CategoryTheory.ihom` definitionally.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.FreePresentation::upstream::exists_profiniteFreePresentation": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.ofQuotient",
+   "MonoidHom.mk'",
+   "Quotient.liftOn'",
+   "Subgroup.subtype",
+   "Quotient.mk",
+   "QuotientGroup.mk'",
+   "Con.liftOn",
+   "CategoryTheory.ShortComplex.kernelSequence",
+   "Con.lift"
+  ],
+  "note": "Hidden, Mathlib-only: `hX₃ : SG.X₃ = A` (`rw [hSG, hS]; rfl`) reads `res (mk' U₀) (A.ofQuotient U₀) = A` through Mathlib's `Representation.ofQuotient`/`QuotientGroup.mk'`/`Con.lift` and `ShortComplex.kernelSequence`. No CFT definition in the set.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.FreePresentation::upstream::isDiscrete_of_isFixedBy": {
+  "cause": "upstream",
+  "needs": [
+   "Set.Subset",
+   "Equiv.mulLeft",
+   "Homeomorph.mulLeft",
+   "Set.image",
+   "toUnits",
+   "Units.mulLeft"
+  ],
+  "note": "Hidden, Mathlib-only (`Set.Subset`, `Homeomorph.mulLeft`, `Units.mulLeft`): left translation `s • U` as an image, Mathlib convention-adjacent.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Duality.FreePresentation::upstream::resFunctor_shortExact": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass"
+  ],
+  "note": "Hidden, Mathlib-only: `LinearMap.ofClass` in the carrier of `Rep.res` — the restricted map's underlying linear map is the original one definitionally.",
+  "task": "port-duality-l08-1",
+  "date": "2026-10-01"
+ },
  "CFT.Duality.ProfiniteDeflationLimPass::upstream::eq_zero_of_nsmul_primaryComponent": {
   "cause": "upstream",
   "needs": [

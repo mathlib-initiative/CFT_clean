@@ -117,6 +117,42 @@ theorem restrictedDeflationTransition_neg (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤
       = restrictedDeflationTateNeg h SV SU hV hU hcompat i hi2 := by
   rw [restrictedDeflationTransition, dite_eq_right (show ¬ i = -1 by omega)]
 
+/-- **The restricted coefficient norm on norm kernels through the third-isomorphism
+transport**: `restrictedCoeffNormKer` is the compatible-pair norm-kernel map of the
+restricted coefficient iso `restrictedInfTransCoeffIso` after the restricted
+`Norm_{U/V}` on norm kernels `restrictedCoeffNormLEKer`; both send `c` to
+`layerNormTransition h c` on underlying `A`-vectors. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (restricted H₀ bridge, deg -1/0)
+theorem restrictedCoeffNormKer_eq_compatibleNormKerMap_comp :
+    restrictedCoeffNormKer h SV SU hV hU hcompat
+      = (compatibleNormKerMap
+          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
+          (restrictedInfTransCoeffIso h SU hU)).comp
+        (restrictedCoeffNormLEKer h SV SU hV hU hcompat) := by
+  apply LinearMap.ext
+  intro c
+  apply Subtype.ext
+  rw [LinearMap.comp_apply, restrictedCoeffNormKer_coe, compatibleNormKerMap_coe]
+  -- `φ.hom.hom` is `restrictedInfTransCoeffLinearEquiv` on underlying vectors (defeq).
+  rw [show ((restrictedInfTransCoeffIso h SU hU).hom.hom
+          (restrictedCoeffNormLEKer h SV SU hV hU hcompat c :
+            (subrepUD h SU hU).V) : ↥SU)
+        = restrictedInfTransCoeffLinearEquiv h SU
+            (restrictedCoeffNormLEKer h SV SU hV hU hcompat c :
+              (subrepUD h SU hU).V) from rfl]
+  apply Subtype.ext
+  rw [restrictedNormTransition_coe, restrictedInfTransCoeffLinearEquiv_coe]
+  apply Subtype.ext
+  -- `infTransCoeffLinearEquiv` is the identity on underlying `A`-vectors.
+  have hitc : ∀ y : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuot V.toSubgroup U.toSubgroup)).V,
+      ((infTransCoeffLinearEquiv A V.toSubgroup U.toSubgroup (toSubgroup_le h) y
+          : (Rep.quotientToInvariants A U.toSubgroup).V) : A)
+        = ((y : (Rep.quotientToInvariants A V.toSubgroup).V) : A) := fun _ => rfl
+  rw [hitc, restrictedCoeffNormLEKer_coe, restrictedCoeffNormLEVal_coe]
+  -- both A-values are `layerNormTransition h c` (via `normEndo_quotOfQuot_coe`).
+  exact (normEndo_quotOfQuot_coe h _).symm
+
 /-- **Restricted degree `-1 / 0` H₀ bridge** for the `n = -2` boundary clause of
 `restrictedTateδ_comp_deflationTransition`.
 
@@ -173,37 +209,7 @@ theorem restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero :
   -- restricted third-iso
   -- coefficient iso `φ := restrictedInfTransCoeffIso h SU hU` are written inline
   -- (using `set` here fails to fold the occurrences inside the transport `T`).
-  -- The underlying norm-kernel identity
-  -- `rCNK = compatibleNormKerMap e φ ∘ restrictedCoeffNormLEKer`:
-  -- both send `c` to `layerNormTransition h c` on underlying `A`-vectors.
-  have hlin : restrictedCoeffNormKer h SV SU hV hU hcompat
-      = (compatibleNormKerMap
-        (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
-            (restrictedInfTransCoeffIso h SU hU)).comp
-          (restrictedCoeffNormLEKer h SV SU hV hU hcompat) := by
-    apply LinearMap.ext
-    intro c
-    apply Subtype.ext
-    rw [LinearMap.comp_apply, restrictedCoeffNormKer_coe, compatibleNormKerMap_coe]
-    -- `φ.hom.hom` is `restrictedInfTransCoeffLinearEquiv` on underlying vectors (defeq).
-    rw [show ((restrictedInfTransCoeffIso h SU hU).hom.hom
-            (restrictedCoeffNormLEKer h SV SU hV hU hcompat c :
-              (subrepUD h SU hU).V) : ↥SU)
-          = restrictedInfTransCoeffLinearEquiv h SU
-              (restrictedCoeffNormLEKer h SV SU hV hU hcompat c :
-                (subrepUD h SU hU).V) from rfl]
-    apply Subtype.ext
-    rw [restrictedNormTransition_coe, restrictedInfTransCoeffLinearEquiv_coe]
-    apply Subtype.ext
-    -- `infTransCoeffLinearEquiv` is the identity on underlying `A`-vectors.
-    have hitc : ∀ y : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup)).V,
-        ((infTransCoeffLinearEquiv A V.toSubgroup U.toSubgroup (toSubgroup_le h) y
-            : (Rep.quotientToInvariants A U.toSubgroup).V) : A)
-          = ((y : (Rep.quotientToInvariants A V.toSubgroup).V) : A) := fun _ => rfl
-    rw [hitc, restrictedCoeffNormLEKer_coe, restrictedCoeffNormLEVal_coe]
-    -- both A-values are `layerNormTransition h c` (via `normEndo_quotOfQuot_coe`).
-    exact (normEndo_quotOfQuot_coe h _).symm
+  have hlin := restrictedCoeffNormKer_eq_compatibleNormKerMap_comp h SV SU hV hU hcompat
   -- Unfold `restrictedDeflationTateNegOne` and cancel the `mhzU` hom/inv pair.
   have hdef : restrictedDeflationTateNegOne h SV SU hV hU hcompat
       = (modifiedHomologyZeroIsoTateNegOne

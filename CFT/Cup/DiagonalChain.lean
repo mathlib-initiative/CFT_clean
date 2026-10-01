@@ -6208,6 +6208,159 @@ lemma negPos_AW_interior_term1_tRegion_cancel (P Q : ℕ) [NeZero Q] (σ : Fin Q
     -- Assemble: `(-1)^Q • (term1_abstract + s • term2_abstract) = (-1)^Q • 0 = 0`.
     rw [hA, hscalar, hB, mul_smul, ← smul_add, hlem, smul_zero]
 
+/-- The *rest* half of `diagonalφ_chain_negPos_AW_match`: term 1 cancels the scaled rest of
+term 2 under the `pos ↦ Fin.rev pos` insertNth/faceDrop reversal bijection. -/
+private theorem diagonalφ_chain_negPos_AW_match_rest (n : ℕ)
+    (c : Fin (termEntries (0 : ℤ)) → H) :
+    (MonoidalCategory.tensorHom
+          (eqToHom (show (X).X (Int.negSucc (n + 1))
+              = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by
+            congr 1; try omega))
+          (eqToHom (show (X).X (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
+              = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; try omega))).hom
+        (∑ τ : Fin (n + 1) → H,
+        ((termIso k H (Int.negSucc (n + 1))).inv.hom
+            (∑ pos : Fin (n + 1 + 1), ∑ ν : H,
+              MonoidAlgebra.single
+                (Fin.insertNth pos ν
+                  (fun i => τ (finCongr (termEntries_neg_arity (n + 1) (by omega)) i)))
+                ((1 : k) * (-1 : k) ^ (pos : ℕ))))
+          ⊗ₜ[k] ((termIso k H (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))).inv.hom
+            (MonoidAlgebra.single
+              (fun i => Fin.append (fun j => τ (Fin.rev j)) c
+                (finCongr (termEntries_add_right_arity 0 (n + 1)) i)) (1 : k))))
+      + (Int.negOnePow (-((n : ℤ) + 2)) : k) •
+          (MonoidalCategory.tensorHom
+              (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
+                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+              (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
+                rfl))).hom
+            (∑ τ : Fin (n + 2) → H,
+              ((termIso k H (-((n + 2 : ℕ) : ℤ))).inv.hom
+                  (MonoidAlgebra.single
+                    (fun i => τ (finCongr (termEntries_neg_arity (n + 2) (by omega)) i))
+                    (1 : k)))
+                ⊗ₜ[k] ((termIso k H ((n + 1 : ℕ) : ℤ)).inv.hom
+                  (∑ p : Fin (n + 1 + 1), (Int.negOnePow (p : ℤ) : k) •
+                    MonoidAlgebra.single
+                      (Fin.append
+                        (faceDrop (H := H) p (fun j' : Fin (n + 1 + 1) => τ (Fin.rev j'))) c :
+                        Fin (n + 1 + 1) → H) (1 : k)))) = 0 := by
+  classical
+  rw [add_eq_zero_iff_eq_neg]
+  -- Term 1: strip the transport and distribute the front insertion double sum,
+  -- producing a product-indexed sum in the clean common frame.
+  have hT1 :
+      (MonoidalCategory.tensorHom
+            (eqToHom (show (X).X (Int.negSucc (n + 1))
+                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by
+              congr 1; try omega))
+            (eqToHom (show (X).X (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
+                = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; try omega))).hom
+          (∑ τ : Fin (n + 1) → H,
+          ((termIso k H (Int.negSucc (n + 1))).inv.hom
+              (∑ pos : Fin (n + 1 + 1), ∑ ν : H,
+                MonoidAlgebra.single
+                  (Fin.insertNth pos ν
+                    (fun i => τ (finCongr (termEntries_neg_arity (n + 1) (by omega)) i)))
+                  ((1 : k) * (-1 : k) ^ (pos : ℕ))))
+            ⊗ₜ[k] ((termIso k H (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))).inv.hom
+              (MonoidAlgebra.single
+                (fun i => Fin.append (fun j => τ (Fin.rev j)) c
+                  (finCongr (termEntries_add_right_arity 0 (n + 1)) i)) (1 : k))))
+        = ∑ z : (Fin (n + 1) → H) × Fin (n + 1 + 1) × H,
+              ((termIso k H (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ))).inv.hom
+                  (MonoidAlgebra.single
+                    (fun i => (Fin.insertNth z.2.1 z.2.2
+                      (fun j => z.1 (finCongr (termEntries_neg_arity (n + 1) (by omega)) j))
+                      : Fin (termEntries (Int.negSucc (n + 1))) → H)
+                      (Fin.cast (by congr 1) i))
+                    ((1 : k) * (-1 : k) ^ ((z.2.1 : Fin (n + 1 + 1)) : ℕ)))
+                ⊗ₜ[k] (termIso k H (((n + 1 : ℕ) : ℤ))).inv.hom
+                  (MonoidAlgebra.single
+                    (fun i => (fun i => Fin.append (fun j => z.1 (Fin.rev j)) c
+                      (finCongr (termEntries_add_right_arity 0 (n + 1)) i))
+                      (Fin.cast (by congr 1; omega) i)) (1 : k))) := by
+    simp only [Fintype.sum_prod_type]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun τ _ => ?_
+    simp only [map_sum, TensorProduct.sum_tmul]
+    refine Finset.sum_congr rfl fun pos _ => Finset.sum_congr rfl fun ν _ => ?_
+    rw [eqToHom_tensor_termIso_inv_single k H (Int.negSucc (n + 1))
+          (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
+          (((n + 1 : ℕ) : ℤ)) (by omega) (by omega) _
+          ((1 : k) * (-1 : k) ^ (pos : ℕ)) _ (1 : k)]
+  -- Term 2 remainder: strip its transport and distribute the back face-drop sum.
+  have hT2 :
+      (MonoidalCategory.tensorHom
+            (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
+                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
+            (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
+              rfl))).hom
+          (∑ τ : Fin (n + 2) → H,
+            ((termIso k H (-((n + 2 : ℕ) : ℤ))).inv.hom
+                (MonoidAlgebra.single
+                  (fun i => τ (finCongr (termEntries_neg_arity (n + 2) (by omega)) i))
+                  (1 : k)))
+              ⊗ₜ[k] ((termIso k H ((n + 1 : ℕ) : ℤ)).inv.hom
+                (∑ p : Fin (n + 1 + 1), (Int.negOnePow (p : ℤ) : k) •
+                  MonoidAlgebra.single
+                    (Fin.append
+                      (faceDrop (H := H) p (fun j' : Fin (n + 1 + 1) => τ (Fin.rev j'))) c :
+                      Fin (n + 1 + 1) → H) (1 : k))))
+        = ∑ w : (Fin (n + 1 + 1) → H) × Fin (n + 1 + 1),
+              ((termIso k H (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ))).inv.hom
+                  (MonoidAlgebra.single
+                    (fun i => (fun i => w.1
+                      (finCongr (termEntries_neg_arity (n + 2) (by omega)) i))
+                      (Fin.cast (by congr 1) i)) (1 : k))
+                ⊗ₜ[k] (termIso k H (((n + 1 : ℕ) : ℤ))).inv.hom
+                  (MonoidAlgebra.single
+                    (fun i => (Fin.append
+                      (faceDrop (H := H) w.2 (fun j' : Fin (n + 1 + 1) => w.1 (Fin.rev j'))) c :
+                        Fin (n + 1 + 1) → H)
+                      (Fin.cast (by congr 1) i))
+                    (Int.negOnePow ((w.2 : Fin (n + 1 + 1)) : ℤ) : k))) := by
+    simp only [Fintype.sum_prod_type]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun τ _ => ?_
+    simp only [ma_smul_single_one, map_sum, TensorProduct.tmul_sum]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    exact eqToHom_tensor_termIso_inv_single k H (-((n + 2 : ℕ) : ℤ))
+          (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) (((n + 1 : ℕ) : ℤ)) (((n + 1 : ℕ) : ℤ))
+          (by omega) (by omega) _ (1 : k) _ (Int.negOnePow ((p : Fin (n + 1 + 1)) : ℤ) : k)
+  -- Combine: reindex term 2's product sum by the reversal bijection and match
+  -- term-by-term (the per-pair cancellation is child `-4-1`).
+  rw [hT1, hT2, Finset.smul_sum, ← Finset.sum_neg_distrib]
+  refine Fintype.sum_bijective (negPosAWRevEquiv (H := H) n)
+    (negPosAWRevEquiv (H := H) n).bijective _ _ (fun z => ?_)
+  -- Per-pair cancellation `G z = -(s • K (e z))` (child `-4-1`): pull the front
+  -- coefficient of term 1 and the back coefficient of term 2 out as scalars,
+  -- match the two basis-tensor factors (front insertNth reindex, back
+  -- `faceDrop_rev_insertNth`), and identify the opposite signs via
+  -- `negPos_AW_sign`.
+  rw [negPosAWRevEquiv_apply]
+  rw [← ma_smul_single_one _ ((1 : k) * (-1 : k) ^ (z.2.1 : ℕ)),
+    map_smul, ← TensorProduct.smul_tmul', negPos_AW_sign,
+    ← ma_smul_single_one _
+      (Int.negOnePow ((Fin.rev z.2.1 : Fin (n + 1 + 1)) : ℤ) : k),
+    map_smul, TensorProduct.tmul_smul, smul_smul, ← neg_smul]
+  congr 1
+  refine congr_arg₂ (· ⊗ₜ[k] ·)
+    (congrArg _ (congrArg (MonoidAlgebra.single · (1 : k)) ?_))
+    (congrArg _ (congrArg (MonoidAlgebra.single · (1 : k)) ?_))
+  · -- FRONT factors: `insertNth pos ν (τ ∘ finCongr) ∘ Fin.cast`
+    -- equals `insertNth pos ν τ ∘ finCongr ∘ Fin.cast`.
+    funext i
+    refine congr_arg₂ (fun (f : Fin (n + 1) → H) (x : Fin (n + 1 + 1)) =>
+        Fin.insertNth z.2.1 z.2.2 f x) ?_ (Fin.ext rfl)
+    funext j
+    exact congrArg z.1 (Fin.ext rfl)
+  · -- BACK factors: the reversed `insertNth` face-drop returns `τ ∘ rev`.
+    funext i
+    rw [faceDrop_rev_insertNth]
+    exact congrArg (Fin.append (fun j => z.1 j.rev) c) (Fin.ext rfl)
+
 /-- **Pure combinatorial Alexander–Whitney match for the `negPos` seam boundary,
 general `q = n + 1`** (`p = -(n + 2)`, `0 ≤ q`, `p + q = -1`).
 
@@ -6321,156 +6474,8 @@ theorem diagonalφ_chain_negPos_AW_match (n : ℕ) (c : Fin (termEntries (0 : �
                       MonoidAlgebra.single (fun j : Fin (n + 1 + 1) => τ (Fin.rev j))
                           (1 : k)))) := by
     exact negPos_AW_lhs_term2_leading_match k H n
-  -- child cup-12-1-2-6-2-5-2-1-1-1-4 : `term1 + (-1)^n • term2_rest = 0`
-  have hB :
-      (MonoidalCategory.tensorHom
-            (eqToHom (show (X).X (Int.negSucc (n + 1))
-                = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by
-              congr 1; try omega))
-            (eqToHom (show (X).X (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
-                = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; try omega))).hom
-          (∑ τ : Fin (n + 1) → H,
-          ((termIso k H (Int.negSucc (n + 1))).inv.hom
-              (∑ pos : Fin (n + 1 + 1), ∑ ν : H,
-                MonoidAlgebra.single
-                  (Fin.insertNth pos ν
-                    (fun i => τ (finCongr (termEntries_neg_arity (n + 1) (by omega)) i)))
-                  ((1 : k) * (-1 : k) ^ (pos : ℕ))))
-            ⊗ₜ[k] ((termIso k H (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))).inv.hom
-              (MonoidAlgebra.single
-                (fun i => Fin.append (fun j => τ (Fin.rev j)) c
-                  (finCongr (termEntries_add_right_arity 0 (n + 1)) i)) (1 : k))))
-        + (Int.negOnePow (-((n : ℤ) + 2)) : k) •
-            (MonoidalCategory.tensorHom
-                (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                    = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
-                (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
-                  rfl))).hom
-              (∑ τ : Fin (n + 2) → H,
-                ((termIso k H (-((n + 2 : ℕ) : ℤ))).inv.hom
-                    (MonoidAlgebra.single
-                      (fun i => τ (finCongr (termEntries_neg_arity (n + 2) (by omega)) i))
-                      (1 : k)))
-                  ⊗ₜ[k] ((termIso k H ((n + 1 : ℕ) : ℤ)).inv.hom
-                    (∑ p : Fin (n + 1 + 1), (Int.negOnePow (p : ℤ) : k) •
-                      MonoidAlgebra.single
-                        (Fin.append
-                          (faceDrop (H := H) p (fun j' : Fin (n + 1 + 1) => τ (Fin.rev j'))) c :
-                          Fin (n + 1 + 1) → H) (1 : k)))) = 0 := by
-    classical
-    rw [add_eq_zero_iff_eq_neg]
-    -- Term 1: strip the transport and distribute the front insertion double sum,
-    -- producing a product-indexed sum in the clean common frame.
-    have hT1 :
-        (MonoidalCategory.tensorHom
-              (eqToHom (show (X).X (Int.negSucc (n + 1))
-                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by
-                congr 1; try omega))
-              (eqToHom (show (X).X (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
-                  = (X).X (((n + 1 : ℕ) : ℤ)) by congr 1; try omega))).hom
-            (∑ τ : Fin (n + 1) → H,
-            ((termIso k H (Int.negSucc (n + 1))).inv.hom
-                (∑ pos : Fin (n + 1 + 1), ∑ ν : H,
-                  MonoidAlgebra.single
-                    (Fin.insertNth pos ν
-                      (fun i => τ (finCongr (termEntries_neg_arity (n + 1) (by omega)) i)))
-                    ((1 : k) * (-1 : k) ^ (pos : ℕ))))
-              ⊗ₜ[k] ((termIso k H (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))).inv.hom
-                (MonoidAlgebra.single
-                  (fun i => Fin.append (fun j => τ (Fin.rev j)) c
-                    (finCongr (termEntries_add_right_arity 0 (n + 1)) i)) (1 : k))))
-          = ∑ z : (Fin (n + 1) → H) × Fin (n + 1 + 1) × H,
-                ((termIso k H (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ))).inv.hom
-                    (MonoidAlgebra.single
-                      (fun i => (Fin.insertNth z.2.1 z.2.2
-                        (fun j => z.1 (finCongr (termEntries_neg_arity (n + 1) (by omega)) j))
-                        : Fin (termEntries (Int.negSucc (n + 1))) → H)
-                        (Fin.cast (by congr 1) i))
-                      ((1 : k) * (-1 : k) ^ ((z.2.1 : Fin (n + 1 + 1)) : ℕ)))
-                  ⊗ₜ[k] (termIso k H (((n + 1 : ℕ) : ℤ))).inv.hom
-                    (MonoidAlgebra.single
-                      (fun i => (fun i => Fin.append (fun j => z.1 (Fin.rev j)) c
-                        (finCongr (termEntries_add_right_arity 0 (n + 1)) i))
-                        (Fin.cast (by congr 1; omega) i)) (1 : k))) := by
-      simp only [Fintype.sum_prod_type]
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun τ _ => ?_
-      simp only [map_sum, TensorProduct.sum_tmul]
-      refine Finset.sum_congr rfl fun pos _ => Finset.sum_congr rfl fun ν _ => ?_
-      rw [eqToHom_tensor_termIso_inv_single k H (Int.negSucc (n + 1))
-            (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) (((0 : ℕ) : ℤ) + ((n + 1 : ℕ) : ℤ))
-            (((n + 1 : ℕ) : ℤ)) (by omega) (by omega) _
-            ((1 : k) * (-1 : k) ^ (pos : ℕ)) _ (1 : k)]
-    -- Term 2 remainder: strip its transport and distribute the back face-drop sum.
-    have hT2 :
-        (MonoidalCategory.tensorHom
-              (eqToHom (show (X).X (-((n + 2 : ℕ) : ℤ))
-                  = (X).X (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) by congr 1; try omega))
-              (eqToHom (show (X).X (((n + 1 : ℕ) : ℤ)) = (X).X (((n + 1 : ℕ) : ℤ)) by
-                rfl))).hom
-            (∑ τ : Fin (n + 2) → H,
-              ((termIso k H (-((n + 2 : ℕ) : ℤ))).inv.hom
-                  (MonoidAlgebra.single
-                    (fun i => τ (finCongr (termEntries_neg_arity (n + 2) (by omega)) i))
-                    (1 : k)))
-                ⊗ₜ[k] ((termIso k H ((n + 1 : ℕ) : ℤ)).inv.hom
-                  (∑ p : Fin (n + 1 + 1), (Int.negOnePow (p : ℤ) : k) •
-                    MonoidAlgebra.single
-                      (Fin.append
-                        (faceDrop (H := H) p (fun j' : Fin (n + 1 + 1) => τ (Fin.rev j'))) c :
-                        Fin (n + 1 + 1) → H) (1 : k))))
-          = ∑ w : (Fin (n + 1 + 1) → H) × Fin (n + 1 + 1),
-                ((termIso k H (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ))).inv.hom
-                    (MonoidAlgebra.single
-                      (fun i => (fun i => w.1
-                        (finCongr (termEntries_neg_arity (n + 2) (by omega)) i))
-                        (Fin.cast (by congr 1) i)) (1 : k))
-                  ⊗ₜ[k] (termIso k H (((n + 1 : ℕ) : ℤ))).inv.hom
-                    (MonoidAlgebra.single
-                      (fun i => (Fin.append
-                        (faceDrop (H := H) w.2 (fun j' : Fin (n + 1 + 1) => w.1 (Fin.rev j'))) c :
-                          Fin (n + 1 + 1) → H)
-                        (Fin.cast (by congr 1) i))
-                      (Int.negOnePow ((w.2 : Fin (n + 1 + 1)) : ℤ) : k))) := by
-      simp only [Fintype.sum_prod_type]
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun τ _ => ?_
-      simp only [ma_smul_single_one, map_sum, TensorProduct.tmul_sum]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      exact eqToHom_tensor_termIso_inv_single k H (-((n + 2 : ℕ) : ℤ))
-            (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) (((n + 1 : ℕ) : ℤ)) (((n + 1 : ℕ) : ℤ))
-            (by omega) (by omega) _ (1 : k) _ (Int.negOnePow ((p : Fin (n + 1 + 1)) : ℤ) : k)
-    -- Combine: reindex term 2's product sum by the reversal bijection and match
-    -- term-by-term (the per-pair cancellation is child `-4-1`).
-    rw [hT1, hT2, Finset.smul_sum, ← Finset.sum_neg_distrib]
-    refine Fintype.sum_bijective (negPosAWRevEquiv (H := H) n)
-      (negPosAWRevEquiv (H := H) n).bijective _ _ (fun z => ?_)
-    -- Per-pair cancellation `G z = -(s • K (e z))` (child `-4-1`): pull the front
-    -- coefficient of term 1 and the back coefficient of term 2 out as scalars,
-    -- match the two basis-tensor factors (front insertNth reindex, back
-    -- `faceDrop_rev_insertNth`), and identify the opposite signs via
-    -- `negPos_AW_sign`.
-    rw [negPosAWRevEquiv_apply]
-    rw [← ma_smul_single_one _ ((1 : k) * (-1 : k) ^ (z.2.1 : ℕ)),
-      map_smul, ← TensorProduct.smul_tmul', negPos_AW_sign,
-      ← ma_smul_single_one _
-        (Int.negOnePow ((Fin.rev z.2.1 : Fin (n + 1 + 1)) : ℤ) : k),
-      map_smul, TensorProduct.tmul_smul, smul_smul, ← neg_smul]
-    congr 1
-    refine congr_arg₂ (· ⊗ₜ[k] ·)
-      (congrArg _ (congrArg (MonoidAlgebra.single · (1 : k)) ?_))
-      (congrArg _ (congrArg (MonoidAlgebra.single · (1 : k)) ?_))
-    · -- FRONT factors: `insertNth pos ν (τ ∘ finCongr) ∘ Fin.cast`
-      -- equals `insertNth pos ν τ ∘ finCongr ∘ Fin.cast`.
-      funext i
-      refine congr_arg₂ (fun (f : Fin (n + 1) → H) (x : Fin (n + 1 + 1)) =>
-          Fin.insertNth z.2.1 z.2.2 f x) ?_ (Fin.ext rfl)
-      funext j
-      exact congrArg z.1 (Fin.ext rfl)
-    · -- BACK factors: the reversed `insertNth` face-drop returns `τ ∘ rev`.
-      funext i
-      rw [faceDrop_rev_insertNth]
-      exact congrArg (Fin.append (fun j => z.1 j.rev) c) (Fin.ext rfl)
+  -- `term1 + (-1)^n • term2_rest = 0`
+  have hB := diagonalφ_chain_negPos_AW_match_rest k H n c
   -- Split term2's back face-drop sum into leading + rest (proven helper).
   have hRHS2 :
       (∑ τ : Fin (n + 2) → H,

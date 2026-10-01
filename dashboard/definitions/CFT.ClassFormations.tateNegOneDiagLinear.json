@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateNegOneDiagLinear",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`tateNegOneDiagLinear_ker`: `rw [tateNegOneDiagLinear_val_apply]` instead of `simp only [tateNegOneDiagLinear_val_apply, …]` (simp used the rfl lemma as a dsimp step and left the unfolding to the checker, TechDebt §20); `tateNegOneDiagLinear_surjective`: compare componentwise through `tateNegOneDiagLinear_val_apply` and `tateNegOneDiag_val_apply`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the six l14-3 modules> CFT.ClassFormations.DeflationTermCompact -> hidden_needs_ours 0 (was 12 before the fixes)"
+  }
+ ],
+ "reason": "Structure-built `LinearMap` (not a wrapper); its rfl lemma `tateNegOneDiagLinear_val_apply` is the API, used through `rw`.",
+ "task": "port-classformations-l14-3",
+ "date": "2026-10-05"
+}

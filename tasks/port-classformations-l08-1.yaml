@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l08-1
 title: "Port 5 ClassFormations module(s), import level 8, slab 5: CofinalH1ZeroResFormation, CofinalTrivializingSubsystem, DeflationNormBridge, FlexibilityAugLimit, NegOneNormKernelLimit"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-1, port-classformations-l03-1, port-classformations-l07-1, port-profinitecohomology-l05-1, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-ruling-contcohom-toprep]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -57,6 +57,27 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-02 (worker, port-classformations-l08-1): all 5 modules ported, full build green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row) in CofinalH1ZeroResFormation,
+    DeflationNormBridge, FlexibilityAugLimit, NegOneNormKernelLimit. `fixedRep_ρ_mk_coe` still exists here.
+  - CofinalH1ZeroResFormation (reshaped, CONTCOHOM_TOPREP.md §2): `(continuousCohomology ℤ ↥W 1).obj X` ->
+    `continuousCohomology 1 X`; the layer step now uses the landed idiom of PrimeToOrderVanishing
+    (`rw [← isZero_forget₂_iff]; exact h.of_iso (layerContAgreementIso _ V.unop 1)`), which needs a local
+    `CompactSpace ↥W` (open ⇒ closed ⇒ compact). Nothing dropped; the `rfl`-`hrw` step of port-source is gone.
+  - DeflationNormBridge: file-level `attribute [local instance] Fintype.ofFinite` deleted outright (dead:
+    `normEndo` takes `[Finite U]`).
+  - CofinalTrivializingSubsystem: two unreachable `<;> exact Subsingleton.elim _ _` after `convert … using 2` removed.
+  - Seams: `FlexibleFamily.augLimitSub` / `FlexibleFamily.negOneLimitOverSub` (AddSubgroups by `where carrier`)
+    got `mem_` API lemmas (`Iff.rfl`), verdict `api-lemma` in dashboard/definitions/. Remaining 3 hidden seams are
+    Mathlib-only (`Subgroup.subgroupOf`/`IsOpenMap`, `Coinvariants.ker`/`Set.range`, `LinearMap.range`/`Submodule.copy`).
+  Lessons:
+  - Next time a reshaped module's proof goes through a finite continuous layer, reuse
+    `rw [← isZero_forget₂_iff]; exact _.of_iso (layerContAgreementIso A U n)` (PrimeToOrderVanishing) instead of
+    re-deriving a `hrw : … := rfl` bridge; on a subgroup `↥W` supply `CompactSpace ↥W` by hand.
+  - Next time an `AddSubgroup`/`Submodule` is defined with `where carrier := {x | P ∧ Q}`, add `mem_<name> : … ↔ P ∧ Q
+    := Iff.rfl` immediately: anonymous `hx.1`/`⟨_, _⟩` on membership is an `ours` seam the checker flags.
+  - Watch for `convert … using 2 <;> exact Subsingleton.elim _ _` from the bump: on rc3 `convert` closes the
+    instance goals itself and the tail trips the unusedTactic/unreachableTactic linters.
   2026-09-30 01:45 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk contains module(s) of the
   continuous-cohomology subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md).
   Resumes when Edison rules.

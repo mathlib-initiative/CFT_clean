@@ -327,6 +327,7 @@ theorem contLayerInflationMap_comp {W V U : Subgroup H'} [W.Normal] [V.Normal] [
 `N ↦ contCochainComplex (Rep.quotientToInvariants B N)` with the continuous layer inflations as
 transitions.  Continuous analogue of `finiteLayerCochainSystem`. -/
 -- blueprint.tex profinite-cohom:colim, prop:colim-finite (the continuous finite-layer diagram)
+@[implicit_reducible]
 noncomputable def contFiniteLayerCochainSystem :
     (OpenNormalSubgroup H')ᵒᵖ ⥤ CochainComplex (ModuleCat k) ℕ where
   obj U := contCochainComplex (Rep.quotientToInvariants B (U.unop : Subgroup H'))
@@ -495,6 +496,7 @@ A^U)` on the opposite poset of open normal subgroups of `G`, transitions the
 continuous inflation `uSideContCochainMap`.  The `U`-object is *definitionally*
 the domain of `contCochainComplexPost (transportCoeff A H U)`. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite, profinite-cohom:colim (domain system)
+@[implicit_reducible]
 noncomputable def uSideContCochainSystem :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ CochainComplex (ModuleCat k) ℕ where
   obj U := contCochainComplex (uSideContRep A H U.unop)
@@ -519,6 +521,7 @@ The `U`-object is definitionally the codomain of
 typechecks against it.  Uses only `IsDiscrete A` / `H` closed-free data: neither
 hypothesis is needed to *state* the system. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite, profinite-cohom:colim
+@[implicit_reducible]
 noncomputable def hSideContCochainSystem :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ CochainComplex (ModuleCat k) ℕ :=
   restrictionIndexFunctor H ⋙ contFiniteLayerCochainSystem (Rep.res H.subtype A)
@@ -626,6 +629,7 @@ degreewise by the equivariant coefficient inclusion `A^U ↪ (res A)^{H∩U}`
 `uSideContCochainMap_transportCoeff_naturality`, the continuous-cochain analogue
 of the naturality of `coeffComparisonModuleNatTrans` (`CoeffColimitIso.lean`). -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite, profinite-cohom:colim
+@[implicit_reducible]
 noncomputable def coeffContCochainNatTrans :
     uSideContCochainSystem A H ⟶ hSideContCochainSystem A H where
   app U := contCochainComplexPost (transportCoeff A H U.unop)

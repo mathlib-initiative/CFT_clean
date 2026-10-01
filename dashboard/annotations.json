@@ -7428,5 +7428,39 @@
    "CFT.ProfiniteCohomology.coeffMapNormKer"
   ],
   "note": "seamcheck (task port-classformations-l17-1): the closing `exact h` (from `tateNegOne_coeffMap_conj`) matches `Submodule.mapQ … (coeffMapNormKer (F.inclusion U))` on the class `negOneQuotComp x U` against the class of the same underlying vector, which unfolds the `codRestrict` wrapper `coeffMapNormKer`. Its verdict is `api-lemma` (dashboard/definitions/CFT.ProfiniteCohomology.coeffMapNormKer.json, `coeffMapNormKer_coe`); cited, not re-spent. The other definitions this proof needed (`negOneQuotComp`, `profiniteLayerTateNegOneIso`) were tagged `@[implicit_reducible]` in this task."
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransport::upstream::corLayerCoeff_transport_tail_rhs_eq_normalForm": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomologyIso",
+   "Representation.ind",
+   "CategoryTheory.ProjectiveResolution.isoLeftDerivedToHomotopyCategoryObj"
+  ],
+  "note": "Hidden, Mathlib-only load-bearing set (seamcheck, no CFT definition; the minimised set still lists 48 non-convention Mathlib constants, mostly the internals of `groupHomologyIso`/`Representation.ind`/coinvariants quotients reached through `groupHomology.indIso`). port-source's `set_option backward.isDefEq.respectTransparency.types false in` turned out not to be load-bearing and was removed; the residual comes from the closing `simp only [Iso.symm_hom, Iso.symm_inv, Category.assoc]` across the Shapiro `indIso` junction objects. Fix upstream: `groupHomology.indIso` stated at `groupHomology (Rep.ind ...) n` spellings that agree at instance transparency.",
+  "task": "port-profinitecohomology-l14-1",
+  "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroChainIdentityDegOne::backward.isDefEq.respectTransparency.types=false::tateShapiro_indIso_twoClass_coincidence_deg_one": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homologyMapIso",
+   "ComplexShape.symm"
+  ],
+  "note": "Mathlib-only load-bearing set (seamcheck). The consumed sibling statement `tateShapiro_completeStandard_presentation_deg_one_hom` contains `CompleteResolution.homologyIsoOp ...`, whose object is only well-typed after unfolding `ComplexShape.symm` (`(down ℤ).symm` vs `up ℤ`): without the flag `simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id] at hkey` cannot reassociate (`Iso.inv_hom_id`/`comp_id` unused), and an elementwise rewrite through `tateCohomologyCoindIso_hom_factors` fails with `simp made no progress ... not type-correct under the implicit transparency level` at that `homologyIsoOp` term (tried in task port-profinitecohomology-l14-1).",
+  "task": "port-profinitecohomology-l14-1",
+  "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroChainIdentityDegOne::upstream::primary_schematic_chain_identity_deg_one": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "ComplexShape.up",
+   "ComplexShape.down"
+  ],
+  "note": "Hidden, Mathlib-only load-bearing set (seamcheck). The `rw [homologyCoindIso_hom]; rfl` step and the sub-lemma `have`s identify `_root_.tateCohomology X n` (Mathlib's `(tateCohomologyFunctor ...).obj`) with the homology of the Tate complex, which only typechecks after unfolding Mathlib's `tateCohomologyFunctor`. No marker is needed for the build.",
+  "task": "port-profinitecohomology-l14-1",
+  "date": "2026-10-02"
  }
 }

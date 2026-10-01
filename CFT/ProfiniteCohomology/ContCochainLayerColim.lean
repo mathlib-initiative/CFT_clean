@@ -122,6 +122,7 @@ obtained by precomposing the degree-`n` colimit cocone of the discrete system
 (`finiteLayerCochainCocone B`, apex `contCochainComplex B`) along the natural iso
 `contFiniteLayerCochainSystemIso`.  Its apex is `contCochainSubmodule B n`. -/
 -- blueprint.tex profinite-cohom:colim (degree-n cocone for the continuous layer system)
+@[implicit_reducible]
 noncomputable def contFiniteLayerCochainCocone_eval (n : ℕ) :
     Cocone (contFiniteLayerCochainSystem B ⋙
       HomologicalComplex.eval (ModuleCat.{u} k) (ComplexShape.up ℕ) n) :=
@@ -162,6 +163,7 @@ obtained by whiskering the generic continuous finite-layer cocone
 `U ↦ H ∩ U` (`restrictionIndexFunctor H`).  Its apex is
 `contCochainSubmodule (Rep.res H.subtype A) n`. -/
 -- blueprint.tex triviality:sylow (2), profinite-cohom:colim (codomain cocone)
+@[implicit_reducible]
 noncomputable def hSideContCochainCodomainCocone (hHc : IsClosed (H : Set G)) (n : ℕ) :
     haveI : CompactSpace ↥H := isCompact_iff_compactSpace.mp hHc.isCompact
     Cocone (hSideContCochainSystem A H ⋙

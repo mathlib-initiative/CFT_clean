@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l14-1
 title: "Port 4 ProfiniteCohomology module(s), import level 14, slab 8: CorLayerCoeffTransport, HomologyRestrictionBaseTransferSum, HomologyRestrictionShapiroChainIdentityDegOne, UContCochainLayerColim"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-4, port-profinitecohomology-l02-3, port-profinitecohomology-l07-4, port-profinitecohomology-l08-1, port-profinitecohomology-l08-2, port-profinitecohomology-l09-2, port-profinitecohomology-l12-1, port-profinitecohomology-l13-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,33 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 14).
+
+  2026-10-02 session (worktree_000221): all four modules ported, full build green, GATE PASS.
+  - CorLayerCoeffTransport: retired `fixedRep A U` -> `Rep.quotientToInvariants A U` (map row, TechDebt §C4);
+    file-level `attribute [local instance] Fintype.ofFinite` deleted (statements already carry `haveI`s);
+    port-source's `respectTransparency.types false` and `maxHeartbeats 800000` markers both not load-bearing,
+    removed; `omit [DecidableEq G] (+[Finite U])` on the three theorems (unusedDecidableInType/SectionVars);
+    the licensed `sorry -- OPERATOR-ACCEPTED` kept (tag unchanged, citation prose moved to the line above to fit
+    100 columns). Hidden upstream seams only (one annotated `::upstream::`, two have residual-empty = convention).
+  - HomologyRestrictionShapiroChainIdentityDegOne: file-level local instance replaced by a named private local
+    instance (precedent HomologyRestrictionShapiroCoeffAlignmentDegOne; plain deletion breaks the statements,
+    which need `Fintype G`). `respectTransparency.types false` on `tateShapiro_indIso_twoClass_coincidence_deg_one`
+    IS load-bearing (sibling statement's `homologyIsoOp` is ill-typed at .implicit through `ComplexShape.symm`);
+    annotated `cause: upstream`.
+  - UContCochainLayerColim: tagged `@[implicit_reducible]` the seven wrappers its proofs unfolded
+    (uSideContCochainDomainCocone; hSideContCochainCodomainCocone, contFiniteLayerCochainCocone_eval in
+    ContCochainLayerColim; contFiniteLayerCochainSystem, uSideContCochainSystem, hSideContCochainSystem,
+    coeffContCochainNatTrans in LayerTransportColimHomology), verdict files written; all three port-source
+    `respectTransparency false` markers removed, hidden ours 0. Extracted `exists_le_forall_mem_invariants`
+    (finite-family discreteness descent) from the 49-line coeffDescent proof (now ~36 lines).
+  - HomologyRestrictionBaseTransferSum: only `haveI` -> `have`.
+  Lessons:
+  - Next time, try deleting every port-source `respectTransparency`/`maxHeartbeats` marker first: 4 of 6 in this
+    chunk were not load-bearing on the current tree (one build each, ~5 s with a warm cache).
+  - Next time, when a `rw [F.map_comp, types_comp_apply, h]` chain on `forget (ModuleCat k)` fails at .implicit,
+    respell with `Functor.map_comp` + `ConcreteCategory.comp_apply` (the `types_comp_apply` instance path no
+    longer matches `ConcreteCategory.hom (forget.map _)`), and close with `Cocone.w` inside the same `rw`.
+  - Watch for `omit` cascades: dropping unused section instances from callee theorems makes the linter flag the
+    same binders on their callers in the same file (rebuild and iterate, TechDebt.md §12 `unusedSectionVars`).
+  - `OpenNormalSubgroup G` has no `OrderTop`, so `Finset.inf` fails; split on `isEmpty_or_nonempty` and use
+    `Finset.inf'` for a finite-family common refinement.

@@ -1399,6 +1399,17 @@ namespace.  Every intermediate object is taken over its own ambient rep
 δ-naturality) go through verbatim, while the two homology-core lemmas that require
 the cross-position `A`-vector coefficient-naturality bridge are deferred to proof
 children. -/
+/-- Category-generic pasting of three commuting squares, used for the `n ≤ -3` clause of
+`restrictedTateδ_comp_deflationTransition'` (abstract objects, so the rewrites cannot
+trip over the `subrepUD ≡ Xⱼ` object spellings). -/
+private lemma reassoc_three_squares {C : Type*} [Category C]
+    {X₀ X₁ X₂ X₃ X₄ Y₁ Y₂ Y₃ : C} {a : X₀ ⟶ X₁} {b : X₁ ⟶ X₂} {c : X₂ ⟶ X₃}
+    {d : X₃ ⟶ X₄} {e : X₀ ⟶ Y₁} {f : Y₁ ⟶ X₂} {g : Y₁ ⟶ Y₂} {p : Y₂ ⟶ X₃}
+    {q : Y₂ ⟶ Y₃} {r : Y₃ ⟶ X₄} (H₁ : a ≫ b = e ≫ f) (H₂ : f ≫ c = g ≫ p)
+    (H₃ : q ≫ r = p ≫ d) :
+    a ≫ b ≫ c ≫ d = e ≫ g ≫ q ≫ r := by
+  rw [reassoc_of% H₁, reassoc_of% H₂, ← H₃]
+
 /-- Category-generic reassociation behind the source leg of the degree-`-2` restricted
 δ-deflation square: from the H₀ bridge `hHB`, the source `δ ↔ δ` bridge `SBh` and the
 homology core `DH`, the source leg followed by the mono `Q` is
@@ -2026,30 +2037,7 @@ theorem restrictedTateδ_comp_deflationTransition' (D : CompatibleRestrictedSES'
         (tateNegIsoHomology (Rep.subrepresentation
           (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
             n (N + 1) hmn).hom ≫ t) ?_
-    calc groupHomology.δ D.shortExactV (N + 1) N (by omega)
-            ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ N
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
-            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom
-        = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-            ≫ groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega)
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
-            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom :=
-          (reassoc_of% H33) _
-      _ = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
-            ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact n
-            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom :=
-          congrArg (fun t =>
-            restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1) ≫ t)
-            ((reassoc_of% keyUD) _)
-      _ = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
-            ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ n).hom
-            ≫ TateCohomology.δ D.shortExactU n :=
-          congrArg (fun t =>
-            restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-              ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv ≫ t)
-            Htr.symm
+    exact reassoc_three_squares H33 keyUD Htr
 
 end RestrictedTateδSquareMulti
 

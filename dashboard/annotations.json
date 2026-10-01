@@ -5704,5 +5704,41 @@
   "note": "Inherited from port-source (a local copy of the generic `ShortComplex (ModuleCat ℤ)` helper of `CFT/ClassFormations/RestrictedDeflationNeg.lean`). No CFT definition in the statement or proof: the `rw` chain identifies Mathlib's `moduleCatLeftHomologyData.K` (= `LinearMap.ker S.g.hom`) with the cycles carrier, which needs Mathlib's `moduleCatLeftHomologyData` unfolded; without the option the `rw [← ModuleCat.comp_apply, …, moduleCatCyclesIso_inv_π]` steps fail with `Did not find an occurrence of the pattern`. The source's second option `backward.defeqAttrib.useBackward` was not needed and is dropped.",
   "task": "port-duality-l09-1",
   "date": "2026-10-01"
+ },
+ "CFT.Cup.DiagonalChain::backward.isDefEq.respectTransparency.types=false::diagonalφ_chain_pos_faceSum": {
+  "cause": "upstream",
+  "needs": [
+   "Fin.succAbove",
+   "Mod.mod",
+   "FreeAddMonoid.ofList",
+   "addConGen"
+  ],
+  "note": "Load-bearing (port-cup-l10-1 session 1: removing the marker breaks the build). seamcheck (.lake/seams_final.json) reports the row declared, not captured, needs_ours []: only Mathlib's `Fin.succAbove`/`TensorProduct` quotient internals unfold when the face tuples are matched under `TensorProduct.tmul`; no CFT definition in the load-bearing set.",
+  "task": "port-cup-l10-1-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.DiagonalChain::backward.isDefEq.respectTransparency.types=false::diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush": {
+  "cause": "upstream",
+  "needs": [
+   "finCongr",
+   "Equiv.arrowCongr",
+   "Equiv.refl"
+  ],
+  "note": "Load-bearing (port-cup-l10-1 session 1: removing it, also with maxHeartbeats 200000/400000, fails). seamcheck (.lake/seams_final.json): captured, needs_ours []; the residual is Mathlib's `finCongr`/`Equiv.arrowCongr` reindex of the `Int.negOnePow` sign index (`↑↑i` vs `↑↑(finCongr hAB i)`).",
+  "task": "port-cup-l10-1-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.DiagonalChain::maxRecDepth=8000::rhsTerm1_seam_reindexDiag_negEdge_single'": {
+  "cause": "upstream",
+  "needs": [
+   "Module.Basis.toDualEquiv",
+   "MonoidAlgebra.tensorEquiv",
+   "Rep.ihom",
+   "Rep.mkIso",
+   "Rep.tensorHomEquiv"
+  ],
+  "note": "Load-bearing elaboration depth (port-cup-l10-1 session 1: without it, 'maximum recursion depth has been reached'). seamcheck row not captured (its re-check hits the same recursion limit), and its unminimised whole-term trace lists `Rep.ofMulActionDualIso` (our definition, CFT.Foundations.DualStandardComplex). That definition is not load-bearing here: a probe copy of the module prefix with `attribute [local irreducible] Rep.ofMulActionDualIso in` in front of this lemma elaborates it without error (port-cup-l10-1-1 revision, `lake env lean -DmaxSynthPendingDepth=3 .lake/probe-ofMulActionDualIso-irreducible.lean`; the only error is in `cons_insertNth_pos`, cut off by the truncation), the same test as dashboard/definitions/Rep.ofMulActionDualIso.json (verdict api-lemma). The trace reaches it only by reducing the projection `Iso.inv (Rep.ofMulActionDualIso _)` inside the Mathlib self-duality / monoidal-closed composite, so `needs` lists the Mathlib constants of that composite. The same marker on `rhsTerm2_reindexDiag_negEdge_single'` passes seamcheck.",
+  "task": "port-cup-l10-1-1",
+  "date": "2026-10-01"
  }
 }

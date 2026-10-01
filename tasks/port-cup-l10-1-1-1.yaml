@@ -1,0 +1,50 @@
+schema_version: "1"
+id: port-cup-l10-1-1-1
+title: "CFT.Cup.DiagonalChain rule-7 follow-up: extract the termIso basis-single ext preamble and apply the bound-arity frame idiom to the diagonalφ_chain_neg branches"
+status: open
+priority: default
+depends_on: []
+summary: "PORT_STANDARD rule 7 follow-up of port-cup-l10-1-1. Every proof of CFT/Cup/DiagonalChain.lean is now below 200 lines, but 21 are above 100 and their three-questions comments name two general fixes: (1) a lemma for the 6-12 line ext preamble that reduces a morphism out of `(X).X n` to its value on a `termIso` basis single (14 sites in DiagonalChain, more in the other CFT/Cup/Diagonal* files); (2) the bound-ℕ arity frame idiom of CFT/Cup/DiagonalNegNeg.lean (`negneg_seam_interior_frame`) for the `termEntries`/`Fin.cast` bookkeeping in `diagonalφ_chain_neg_corner/_edge/_interior`."
+description: |
+  ## Where
+  `CFT/Cup/DiagonalChain.lean` (module `CFT.Cup.DiagonalChain`). Each proof > 40 lines has a
+  `-- Long proof (N lines), PORT_STANDARD rule 7.` comment above it; the ones citing this task are the targets.
+
+  ## (1) ext-preamble lemma
+  14 proofs start with (grep `apply MonoidAlgebra.lhom_ext'`):
+  ```
+  rw [← Iso.cancel_iso_hom_left (termIso k H n).symm]
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.ext
+  apply MonoidAlgebra.lhom_ext'
+  intro c
+  apply LinearMap.ext_ring
+  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom, Rep.hom_comp, Rep.add_hom,
+    Representation.IntertwiningMap.comp_apply, Representation.IntertwiningMap.coe_add, Pi.add_apply,
+    Representation.IntertwiningMap.toLinearMap_apply]
+  ```
+  State once, next to `termIso` (CFT/Cup/DiagonalBasis.lean) or privately at the top of DiagonalChain:
+  `termIso_inv_single_hom_ext {n : ℤ} {Y : Rep k H} {f g : (X).X n ⟶ Y}
+     (h : ∀ c, f.hom ((termIso k H n).inv.hom (MonoidAlgebra.single c 1))
+             = g.hom ((termIso k H n).inv.hom (MonoidAlgebra.single c 1))) : f = g`
+  (proof: the preamble above). Repoint the sites one at a time with
+  `refine termIso_inv_single_hom_ext k H fun c => ?_` followed by the same `simp only`; the goal after the
+  simp must be the same as before (check with `lake build CFT.Cup.DiagonalChain`, ~60 s module time,
+  ~4 min wall). Some sites first cancel a codomain iso (`Iso.cancel_iso_hom_right`) — leave that step in place.
+
+  ## (2) bound-arity frame for the negative branches
+  `diagonalφ_chain_neg_corner`, `_edge`, `_interior` carry `termEntries (p+q+1)`/`.toNat` arities and
+  `finCongr`/`Fin.cast` reconciliation. The idiom that removed the same bookkeeping from
+  `diagonalφ_neg_seam_matching` (task port-cup-l09-1-1, CFT/Cup/DiagonalNegNeg.lean
+  `negneg_seam_interior_frame` / `negneg_seam_face_frame`): state each branch residual as a lemma whose arities
+  are bound naturals tied only by the relabel equations, `subst` them to one frame inside, and close the branch
+  by `exact … (by omega) rfl`. In `diagonalφ_chain_neg_edge` the two bullets after `rw [Fin.sum_univ_succ]`
+  (leading vertex / tail) are the natural lemmas; in `diagonalφ_chain_negPos_corner_AW_match` the two local
+  factor-reconciliation `have`s are.
+
+  ## Done when
+  The proofs above shrink (update their rule-7 comments with the new lengths), `lake build` is green and
+  `bash scripts/port-gate.sh` prints GATE PASS. Statements are unchanged (private helpers only).
+notes: |
+  Filed 2026-10-01 by port-cup-l10-1-1 (DiagonalChain landing). Measured: `lake build CFT.Cup.DiagonalChain`
+  57 s module time; seamcheck on the module ~25 min (run with nohup and poll).

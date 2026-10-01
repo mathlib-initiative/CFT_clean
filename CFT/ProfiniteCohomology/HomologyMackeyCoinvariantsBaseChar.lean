@@ -220,7 +220,9 @@ theorem indTraceCoinv_mk_indVMk {H : Type u} [Group H] [DecidableEq H]
       = Representation.Coinvariants.mk D.ρ a := by
   rw [indTraceCoinv]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- Factor 1: the induced-side right-unitor inverse.
+  -- Factor 1: the induced-side right-unitor inverse.  Factors 1 and 3 keep `erw`: the goal
+  -- carries the `Rep.res S.subtype (Rep.trivial k H k)` spelling of the trivial factor, which
+  -- `rw` cannot match against the lemmas' `Rep.trivial` (`sweep_erw.py run`: 0 of 2 demotable).
   erw [coinvTensorTrivialIso_inv_mk (Rep.ind S.subtype D)
     (Representation.IndV.mk S.subtype D.ρ h a)]
   -- Factor 2: the coinvariants Shapiro map drops the representative `h`.
@@ -330,7 +332,10 @@ theorem restrictNormCoeffComposite_apply (x : A.V) :
   rw [restrictNormCoeffComposite]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   -- Normalise the `Hom.toModuleCatHom` coe forms of factors 1–3 to `Rep.Hom.hom`.
-  erw [hom_toModuleCatHom_apply, hom_toModuleCatHom_apply, hom_toModuleCatHom_apply]
+  -- factor 1 matches syntactically; factors 2–3 carry the `(quotientToCoinvariantsFunctor k U).obj`
+  -- / `Rep.ind` carrier spellings, where `rw` fails (`sweep_erw.py run`, 2026-10): `erw` kept.
+  rw [hom_toModuleCatHom_apply]
+  erw [hom_toModuleCatHom_apply, hom_toModuleCatHom_apply]
   -- Factor 1: coinflation `toCoinvariantsMkQ` = `Coinvariants.mk`.
   rw [show (Hom.hom (A.toCoinvariantsMkQ U)) x
         = Representation.Coinvariants.mk (A.ρ.comp U.subtype) x from rfl]

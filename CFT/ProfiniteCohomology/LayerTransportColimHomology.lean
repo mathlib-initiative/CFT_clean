@@ -281,7 +281,8 @@ coefficient inclusion `fixedIncl h : Bᵁ ↪ Bⱽ`.  Continuous analogue of
 -- blueprint.tex profinite-cohom:colim (layer inflation on continuous cochains)
 noncomputable def contLayerInflationMap {V U : Subgroup H'} [V.Normal] [U.Normal]
     [DiscreteTopology (H' ⧸ V)] (h : V ≤ U) :
-    contCochainComplex (Rep.quotientToInvariants B U) ⟶ contCochainComplex (Rep.quotientToInvariants B V) :=
+    contCochainComplex (Rep.quotientToInvariants B U) ⟶
+      contCochainComplex (Rep.quotientToInvariants B V) :=
   contCochainsMap (QuotientGroup.map (N := V) U (MonoidHom.id H') (by simpa using h))
     continuous_of_discreteTopology (fixedIncl h)
 
@@ -316,7 +317,8 @@ theorem contLayerInflationMap_comp {W V U : Subgroup H'} [W.Normal] [V.Normal] [
     continuous_of_discreteTopology
     (QuotientGroup.map W V (MonoidHom.id H') (by simpa using h₂))
     continuous_of_discreteTopology
-    (A' := Rep.quotientToInvariants B U) (B' := Rep.quotientToInvariants B V) (C' := Rep.quotientToInvariants B W)
+    (A' := Rep.quotientToInvariants B U) (B' := Rep.quotientToInvariants B V)
+    (C' := Rep.quotientToInvariants B W)
     (fixedIncl h₁) (fixedIncl h₂)
   rw [contLayerInflationMap, contLayerInflationMap, contLayerInflationMap]
   refine hcomp.symm.trans ?_
@@ -378,7 +380,7 @@ omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
 theorem uSideContTransHom_continuous {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
     Continuous (uSideContTransHom H h) := by
-  haveI : DiscreteTopology (↥H ⧸ (V : Subgroup G).subgroupOf H) :=
+  have : DiscreteTopology (↥H ⧸ (V : Subgroup G).subgroupOf H) :=
     QuotientGroup.discreteTopology_iff.mpr (restrictionONS H V).isOpen'
   exact continuous_of_discreteTopology
 
@@ -435,7 +437,7 @@ theorem uSideContCochainMap_refl {U : OpenNormalSubgroup G} :
   ext x
   rfl
 
-omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
+omit [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 theorem uSideContTransHom_comp {W V U : OpenNormalSubgroup G}
     (h₁ : (V : Subgroup G) ≤ (U : Subgroup G))
     (h₂ : (W : Subgroup G) ≤ (V : Subgroup G)) :
@@ -508,6 +510,7 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
   (A : Rep.{u, u, u} k G) (H : Subgroup G)
 
+omit [TopologicalSpace k] [DiscreteTopology k] in
 /-- Degreewise evaluation formula for the coefficient chain map
 `contCochainComplexPost`: on a continuous cochain `x`, its value at `g` is the
 coefficient morphism applied pointwise, `f.hom (x g)`. -/
@@ -516,6 +519,7 @@ theorem contCochainComplexPost_f_hom_apply {H' : Type u} [Group H'] [Topological
     {M N : Rep k H'} (f : M ⟶ N) (n : ℕ) (x : contCochainSubmodule M n) (g : Fin n → H') :
     (((contCochainComplexPost f).f n).hom x).val g = f.hom (x.val g) := rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **The domain-side conjugated tower map is the layer quotient projection.**
 For `V ≤ U` (open normal in `G`), the conjugated tower map `uSideContTransHom H h`
 (built from `layerRangeMap` and the layer-group isos) coincides with the plain
@@ -530,8 +534,8 @@ theorem uSideContTransHom_eq_quotientMap {V U : OpenNormalSubgroup G}
     uSideContTransHom H h
       = QuotientGroup.map ((V : Subgroup G).subgroupOf H) ((U : Subgroup G).subgroupOf H)
           (MonoidHom.id ↥H) (by simpa using Subgroup.subgroupOf_mono H h) := by
-  haveI : ((V : Subgroup G).subgroupOf H).Normal := V.isNormal'.subgroupOf H
-  haveI : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H
+  have : ((V : Subgroup G).subgroupOf H).Normal := V.isNormal'.subgroupOf H
+  have : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H
   refine MonoidHom.ext fun q => ?_
   refine QuotientGroup.induction_on q fun a => ?_
   -- Both homs send `[a] ↦ [a]`: the conjugated tower map by `layerGroupEquiv`
@@ -548,6 +552,8 @@ theorem uSideContTransHom_eq_quotientMap {V U : OpenNormalSubgroup G}
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
+omit [TopologicalSpace k] [DiscreteTopology k] [CompactSpace G] [T2Space G]
+  [TotallyDisconnectedSpace G] in
 /-- **The coefficient-cochain naturality square.**  For `V ≤ U`, the domain-side
 continuous inflation followed by the level-`V` coefficient cochain map equals the
 level-`U` coefficient cochain map followed by the `H`-side continuous layer
@@ -561,8 +567,8 @@ theorem uSideContCochainMap_transportCoeff_naturality {V U : OpenNormalSubgroup 
       = contCochainComplexPost (transportCoeff A H U)
           ≫ contLayerInflationMap (Rep.res H.subtype A)
               (Subgroup.subgroupOf_mono H h) := by
-  haveI : ((V : Subgroup G).subgroupOf H).Normal := V.isNormal'.subgroupOf H
-  haveI : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H
+  have : ((V : Subgroup G).subgroupOf H).Normal := V.isNormal'.subgroupOf H
+  have : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H
   apply HomologicalComplex.hom_ext
   intro n
   apply ModuleCat.hom_ext

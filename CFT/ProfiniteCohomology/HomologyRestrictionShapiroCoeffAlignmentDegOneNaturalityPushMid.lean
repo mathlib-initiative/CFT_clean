@@ -7,14 +7,15 @@ import CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNat
 import CFT.ProfiniteCohomology.HomologyRestrictionShapiroIndIsoBarPresentationDegOne
 
 /-!
-# Combined seam-killed MIDDLE∘OUTER carrier peel for the degree-1 residual (`p15-degree-one-anchor-1-3-2`)
+# Combined MIDDLE∘OUTER carrier peel for the degree-1 residual (`p15-degree-one-anchor-1-3-2`)
 
 The OUTER carrier peel `barGroupHomologyIso_inv_peel_carrier`
 (`HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush.lean`) eliminated the OUTER φ
 seam at the parent residual goal `indCoind_coeff_alignment_pos_deg_one_inner_module`, leaving the
 MIDDLE bar map `inhomogeneousChainsIso (ind C) ≫ coinvariantsTensorResProjectiveResolutionIso.inv`
 as the sole residual wall (see `p15-degree-one-anchor-1-3-2` `notes:` session 1).  A standalone
-MIDDLE carrier companion `indIso.hom = homologyMap (midMap A K) 1 ≫ (groupHomologyIso C 1 barRes').inv`
+MIDDLE carrier companion
+`indIso.hom = homologyMap (midMap A K) 1 ≫ (groupHomologyIso C 1 barRes').inv`
 CANNOT be proved by the OUTER technique — its trailing `barRes'` factor carries the res-of-trivial
 seam, and any route reduces to a giant-object `isDefEq` reconciling `homologyMap (midMap A K) 1`
 (carrier) against the `indIso` literal, which whnf-storms at 800000 (machine-checked, S1).
@@ -33,7 +34,8 @@ domain `groupHomology (ind C) 1` while the carrier composite has domain
 `indIso.hom = ⟨carriers⟩` equation is "not type-correct under instances" — machine-checked S2.
 Hence the LHS is stated in the mid-literal normal form, which the consumer reaches from `indIso.hom`
 by the cheap `rfl` lemma `indIso_hom_eq_chainMap_comp_groupHomologyIso_inv_classical`, then bridges
-the `barRes'` factor's classical `DecidableEq ↥K` to `instK` via `groupHomologyIso_inv_decEq_irrel`.)
+the `barRes'` factor's classical `DecidableEq ↥K` to `instK` via
+`groupHomologyIso_inv_decEq_irrel`.)
 
 The proof crosses from the mid-literal LHS to the two carriers WITHOUT ever forcing the
 giant-object reconcile:
@@ -61,11 +63,8 @@ namespace CFT.ProfiniteCohomology
 
 universe u
 
--- Route P (p15-finite-refactor-6-2): hypothesis binders [Fintype _] -> [Finite _];
--- enumerations are supplied locally via Fintype.ofFinite (Route-P idiom).
-attribute [local instance] Fintype.ofFinite
-variable {k G : Type u} [CommRing k] [Group G] [Finite G] [DecidableEq G]
-    (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K] [DecidableEq ↥K]
+variable {k G : Type u} [CommRing k] [Group G] [DecidableEq G]
+    (A : Rep.{u} k G) (K : Subgroup G)
 
 set_option maxHeartbeats 800000 in -- two giant-object junction whnf (peel + fold); technique 4/6
 /-- **Combined seam-killed, explicit-`DecidableEq` MIDDLE∘OUTER bar-side carrier peel**
@@ -122,18 +121,18 @@ reconcile two different `DecidableEq ↥K` provenances by a divergent giant-obje
 
 namespace CFT.ProfiniteCohomology
 
-open Classical
-
 -- NO `[DecidableEq G]` / `[DecidableEq ↥K]` section instances: every `DecidableEq` below resolves
--- through `open Classical` (`Classical.propDecidable`), the SAME provenance that
+-- through a per-declaration `open Classical in` (`Classical.propDecidable`), the SAME provenance
+-- that
 -- `homologyCoindIso_hom` / `indIso_hom_eq_chainMap_comp_groupHomologyIso_inv_classical` bake into
 -- the parent residual's `indIso.hom`.  A real `[DecidableEq G]` here would derive the `↥K` instance
 -- via `Subtype.instDecidableEq`, mismatching the parent and forcing a divergent giant-object
 -- `isDefEq` when matching `indIso.hom` (machine-checked to storm, session 13).
-variable {k G : Type u} [CommRing k] [Group G] [Finite G]
-    (A : Rep.{u} k G) (K : Subgroup G) [Finite ↥K]
+variable {k G : Type u} [CommRing k] [Group G]
+    (A : Rep.{u} k G) (K : Subgroup G)
 
-set_option maxHeartbeats 800000 in -- one giant-object junction whnf via the combined peel; technique 4/6
+set_option maxHeartbeats 800000 in -- one giant-object junction whnf (combined peel); technique 4/6
+open Classical in
 /-- **MID-literal-free `indIso.hom` carrier handle** (`p15-degree-one-anchor-1-3-3`, route A).
 
 Expresses Mathlib's degree-1 bar-resolution Shapiro iso `(groupHomology.indIso K (Res A) 1).hom`
@@ -182,11 +181,13 @@ theorem indIso_hom_eq_carriers_classical
   -- the combined seam-killed carrier peel's OWN tactic steps (keyed `rw` assigns the `DecidableEq`
   -- instance by cheap `kabstract` on the OPAQUE `groupHomologyIso`/carrier heads, rather than a
   -- whole-goal `exact`/`.trans` isDefEq that storms reconciling the giant object).
-  conv_lhs => rw [indIso_hom_eq_chainMap_comp_groupHomologyIso_inv_classical K (Rep.res K.subtype A)]
+  conv_lhs =>
+    rw [indIso_hom_eq_chainMap_comp_groupHomologyIso_inv_classical K (Rep.res K.subtype A)]
   rw [barGroupHomologyIso_inv_peel_carrier A K _ comm]
   conv_rhs => rw [midMap_fold]
 
 set_option maxHeartbeats 800000 in -- one giant induced-object junction whnf; technique 4/6
+open Classical in
 /-- **MIDDLE `homologyπ` push, classical-provenance + `groupHomology`-API spelling**
 (`p15-degree-one-anchor-1-3`).  The classical-provenance companion of `midPush`, additionally
 spelling the cycle projection with the `groupHomology.π` / `groupHomology.cycles` abbreviations
@@ -199,10 +200,12 @@ pushes, presents its bar-side LHS as
 (i) the cycle projection head is `groupHomology.π` (from `groupHomology.π_map_apply`), NOT the
 `(inhomogeneousChains _).homologyπ` head `midPush` keys on — so a `rw` with `midPush` never matches
 (different head symbol); and (ii) the carriers `midMap`/`outerMap` carry `Classical.propDecidable`
-`DecidableEq ↥K` provenance (produced under `open Classical` here), whereas the ambient-`[DecidableEq]`
+`DecidableEq ↥K` provenance (produced under `open Classical` here), whereas the
+ambient-`[DecidableEq]`
 `midPush`/`outerPush` bake the section instance — so `erw`/`Eq.trans` reconciliation would force a
 divergent giant-object `isDefEq` (machine-checked to storm at 800000, `p15-degree-one-anchor-1-3`
-session 13).  Stating the push here, in the SAME `open Classical`/`groupHomology.π` spelling the goal
+session 13).  Stating the push here, in the SAME `open Classical`/`groupHomology.π` spelling the
+goal
 carries, lets `rw [midPush']` match the goal SYNTACTICALLY (cheap `kabstract` on the opaque
 `groupHomology.π`/`midMap` heads, no giant `whnf`).
 
@@ -218,6 +221,7 @@ theorem midPush'
   homologyπ_push_generic (midMap A K) 1 w
 
 set_option maxHeartbeats 800000 in -- one giant induced-object junction whnf; technique 4/6
+open Classical in
 /-- **OUTER `homologyπ` push, classical-provenance companion of `outerPush`**
 (`p15-degree-one-anchor-1-3`).  Same statement as `outerPush`, but elaborated under `open Classical`
 (no ambient `[DecidableEq ↥K]`), so `outerMap A K` carries the `Classical.propDecidable` provenance

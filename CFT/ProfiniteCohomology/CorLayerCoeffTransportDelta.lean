@@ -149,16 +149,19 @@ theorem quotientToCoinvariantsIndCorLayerIso_naturality
   -- LHS: `coinv U` (definitional, `erw` bridges the `obj`/`Coinvariants` motive gap)
   -- then `ind K.subtype` (`indMap_mk`) push `f` through the generator; the base-change
   -- iso then computes on `⟦single h ⊗ f a⟧`.
+  -- `erw` kept: `rw` does not find the `.obj`-form pattern (measured).
   erw [quotientToCoinvariantsFunctor_hom_mk]
   rw [Rep.indFunctor_map]
-  erw [Rep.indMap_mk]
+  rw [Rep.indMap_mk]
   -- `indMap_mk` leaves the coefficient in `.obj` form, so match `_hom_mk` up to defeq.
+  -- `erw` kept: plain `rw` rewrites the RHS occurrence instead, and the next step fails (measured).
   erw [quotientToCoinvariantsIndCorLayerIso_hom_mk]
   -- RHS: base-change iso on the generator, then `ind (corLayerSubgroup).subtype`
   -- (`indMap_mk`) of the corLayer-relabelled inner `U'`-coinvariants morphism.
   rw [quotientToCoinvariantsIndCorLayerIso_hom_mk, Rep.indFunctor_map]
   -- `_hom_mk` leaves the inner coefficient as `corLayerCoinvCoeff X`, so match `indMap_mk`
   -- up to defeq (its domain is that coefficient by definition).
+  -- `erw` kept: `rw [Rep.indMap_mk]` fails here ("did not find an occurrence", measured).
   erw [Rep.indMap_mk]
   -- The residual `coinv U'`/`res` pushforward on the inner generator is definitional.
   rfl
@@ -169,7 +172,7 @@ set_option linter.unusedDecidableInType false in
 -- are part of the `port-source` statement (the proof uses `classical`); dropping them is a
 -- statement change the textual sigdiff rejects, so they stay and are listed for Edison.
 set_option maxHeartbeats 800000 in
--- maxHeartbeats bump: the `erw [Functor.map_comp]` and `congr 1` steps still force
+-- maxHeartbeats bump: the `rw [Functor.map_comp]` and `congr 1` steps still force
 -- `indUnitCoeff`/`ind`/`res` carrier defeqs over the induced-coinvariants objects that are
 -- genuinely heavy (same base-change wall the sibling
 -- `quotientToCoinvariantsIndCorLayerIso_naturality` needed 800000 for); the keyed-`rw`
@@ -208,13 +211,12 @@ theorem transportTailPrefix_coeff_naturality
   -- Keyed-`rw` route (no `whnf` blow-up: every step is a syntactic rewrite / structural
   -- `congr`, never a fresh `have`/`exact` defeq over the induced-coinvariants carrier).
   -- Fold the two `coinv U` factors with `← Functor.map_comp`, rewrite by
-  -- `indUnitCoeff_naturality` under `coinv U`, unfold again (`erw` bridges the
-  -- `Rep.ind`/`indFunctor.obj` junction the forward `Functor.map_comp` motive trips on at
-  -- `instances` transparency), then peel the shared `coinv U (indUnitCoeff X K)` factor with
+  -- `indUnitCoeff_naturality` under `coinv U`, unfold again (a plain `rw` suffices on this
+  -- toolchain; the port-source `erw` was measured unnecessary), then peel the shared
+  -- `coinv U (indUnitCoeff X K)` factor with
   -- `congr 1` so the residual goal is exactly hB (closes syntactically — no `rw` motive).
   rw [← Category.assoc, ← Functor.map_comp, indUnitCoeff_naturality (K := K) f]
-  erw [Functor.map_comp]
-  rw [Category.assoc]
+  rw [Functor.map_comp, Category.assoc]
   conv_rhs => rw [Category.assoc]
   -- Goal: `F.map uX ≫ (F.map (ind(res f)) ≫ iso Y) = F.map uX ≫ (iso X ≫ Φ f)`.
   -- Peel the shared `F.map uX` with `congr 1` (structural, no motive), leaving exactly hB

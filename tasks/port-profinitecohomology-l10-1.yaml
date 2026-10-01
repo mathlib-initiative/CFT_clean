@@ -81,7 +81,7 @@ notes: |
     five declared seams (one construction citing api-lemma verdicts, four upstream).
   - maxHeartbeats: each bump re-measured by deletion; kept 5 (Cor: 4 + maxRecDepth 1; HRD: 1), deleted 3 (HRD mapFactor and
     δ_naturality, Cor corLayerCoinvIndIso_δ_naturality); comments moved under the option (style linter).
-  - `erw`: the 5 `erw` of CorLayerCoeffTransportDelta are port-source's, kept unchanged (not re-tested; see Lessons).
+  - `erw`: of the 5 `erw` in CorLayerCoeffTransportDelta, 2 became `rw` (indMap_mk on the LHS, Functor.map_comp); 3 kept, each with a comment saying how `rw` fails (measured).
   - Statement item for Edison: three Cor theorems (`quotientToCoinvariantsIndCorLayerIso_naturality`,
     `transportTailPrefix_coeff_naturality`, `transportTailPrefix_δ_naturality`) carry `[DecidableEq G] [DecidableEq (G ⧸ U)]`
     unused in their types (proofs use `classical`). Dropping them is a textual sigdiff failure, so they are kept with a

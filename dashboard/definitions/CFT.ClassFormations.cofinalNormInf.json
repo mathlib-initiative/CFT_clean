@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.cofinalNormInf",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`mem_cofinalNormInf` (its own unfolding point) proved by `rw [cofinalNormInf, Submodule.mem_iInf]` (equation lemma) instead of `simp [cofinalNormInf, …]`",
+   "outcome": "the seam is gone; `mem_cofinalNormInf` is the API consumers use",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Submodule infimum with its membership lemma; the only failing proof was the API lemma itself unfolding by defeq through simp.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

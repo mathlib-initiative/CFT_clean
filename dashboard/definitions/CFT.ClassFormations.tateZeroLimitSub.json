@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroLimitSub",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `tateZeroDiagLinear_surjective` through `mem_tateZeroLimitSub` (Iff.rfl API) instead of reading `y.2` as membership in `tateZeroLimit` by defeq; `tateZeroSectionFun_mem` rewrites `mem_tateZeroLimitSub, tateZeroLimit, mem_AddInvLim`",
+   "outcome": "the seam is gone",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Submodule built from a carrier; its membership lemma is the intended unfolding point.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

@@ -89,16 +89,15 @@ noncomputable def residualA' (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSu
 theorem mem_residualA' {A A'' : Rep k G} {j : A ⟶ A''} {U : OpenNormalSubgroup G}
     {x : normImage A U} :
     x ∈ residualA' A A'' j U ↔ j.hom (x : A) = 0 := by
-  rw [residualA', LinearMap.mem_ker]
-  constructor
-  · intro h; have := congrArg (Subtype.val) h; simpa using this
-  · intro h; apply Subtype.ext; simpa using h
+  rw [residualA', LinearMap.mem_ker, ← Subtype.coe_inj, normImageMap_coe,
+    ZeroMemClass.coe_zero]
 
 /-! ## The tautological kernel–surjection short exact sequence -/
 
 /-- The tautological module short complex `0 → ker ψ → M → N → 0` for a linear map
 `ψ : M → N` (with `f = ` inclusion of `ker ψ`, `g = ψ`).  It is short exact exactly
 when `ψ` is surjective (see `kerSESModule_shortExact`). -/
+@[implicit_reducible]
 noncomputable def kerSESModule {M N : Type u} [AddCommGroup M] [Module k M]
     [AddCommGroup N] [Module k N] (ψ : M →ₗ[k] N) : ShortComplex (ModuleCat.{u} k) :=
   ShortComplex.mk (ModuleCat.ofHom (LinearMap.ker ψ).subtype) (ModuleCat.ofHom ψ)
@@ -175,6 +174,7 @@ column short exact; the level-compact surjectivity hypothesis
 (`LevelCompactSurjHyp`) supplies it at a cofinal system of `U`
 (`exists_cofinal_normImageSurj`). -/
 -- blueprint.tex cf:tate-les-lc-surj (surjectivity of `N_U(j)` at level `U`)
+@[implicit_reducible]
 def NormImageSurjAt (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) : Prop :=
   Function.Surjective (normImageMap A A'' j U)
 

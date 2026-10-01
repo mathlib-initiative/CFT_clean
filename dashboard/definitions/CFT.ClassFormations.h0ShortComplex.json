@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.h0ShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "`invariantsCokernel_ker_eq` and `h0ShortComplex_exact` no longer need it unfolded",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (F.map S.g) (invariantsToH1 N hS) _` — a short complex of known maps.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

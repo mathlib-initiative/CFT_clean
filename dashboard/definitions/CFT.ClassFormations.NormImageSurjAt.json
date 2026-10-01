@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.NormImageSurjAt",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent Prop wrapper)",
+   "outcome": "`surjColumn_shortExact` and `exists_cofinal_normImageSurj` no longer need it unfolded",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Transparent Prop wrapper: `Function.Surjective (normImageMap A A'' j U)`, consumed as a surjectivity hypothesis (precedent: `ProfiniteCohomology.IsDiscrete`, `IsFixedBy`).",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

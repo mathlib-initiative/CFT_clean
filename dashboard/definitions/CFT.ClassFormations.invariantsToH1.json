@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.invariantsToH1",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "`invMidMap_comp_invariantsToH1` and `h0ShortComplex_exact` no longer need it unfolded; the former now compiles without its `respectTransparency` marker",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `(quotientToInvariantsForgetIso N).app X₃).hom ≫ (H0Iso _).inv ≫ groupCohomology.δ _ 0 1 rfl` of Mathlib isos/maps.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

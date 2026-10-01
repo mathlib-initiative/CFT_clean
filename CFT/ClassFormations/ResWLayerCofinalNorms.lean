@@ -122,7 +122,7 @@ theorem mem_cofinalNormInf {A : Rep k G} {U' : OpenNormalSubgroup G} {ι : Type*
     {a : Rep.quotientToInvariants A U'.toSubgroup} :
     a ∈ cofinalNormInf A U' φ ↔
       ∀ i, a ∈ LinearMap.range (layerNormTransition (A := A) (φ i).2) := by
-  simp [cofinalNormInf, Submodule.mem_iInf]
+  rw [cofinalNormInf, Submodule.mem_iInf]
 
 end AbstractInf
 
@@ -193,6 +193,7 @@ theorem exists_wholeG_resOpenNormalSubgroup_le (hU₀W : U₀ ≤ (W : Subgroup 
 `{V' : OpenNormalSubgroup ↥W // V' ≤ U'}`, sending `V ≤ U₀` to `resOpenNormalSubgroup
 W V`. -/
 -- blueprint.tex cf:universal-norms (indexing map of the whole-`G` cofinal subfamily)
+@[implicit_reducible]
 def resCofinalFamily (hU₀W : U₀ ≤ (W : Subgroup G))
     (hU₀ : U₀.subgroupOf (W : Subgroup G) = U'.toSubgroup) :
     {V : OpenNormalSubgroup G // (V : Subgroup G) ≤ U₀} →

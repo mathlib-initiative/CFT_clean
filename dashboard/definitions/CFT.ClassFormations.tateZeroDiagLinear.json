@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroDiagLinear",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `tateZeroDiagLinear_val_apply` (sibling of `tateZeroDiag_val_apply`), used by `rw` in `tateZeroDiagLinear_ker` (instead of `simp only [tateZeroDiagLinear, LinearMap.coe_mk, …]`) and `tateZeroDiagLinear_surjective` (instead of `exact congrArg Subtype.val hc` by defeq)",
+   "outcome": "the seam is gone; residuals are Mathlib-only (`OrderDual.toDual/ofDual`, `Function.Surjective`)",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Structure-valued linear map; its component lemma is the intended unfolding point.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

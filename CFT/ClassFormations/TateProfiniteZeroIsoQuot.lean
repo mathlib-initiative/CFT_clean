@@ -149,7 +149,7 @@ omit [TotallyDisconnectedSpace G] in
 private theorem tateZeroSectionFun_mem
     (s : Cone (tateProfiniteDiagram A 0 (le_refl (0 : ℤ)))) (x : s.pt) :
     (fun U => tateZeroSectionFun A s x U) ∈ tateZeroLimitSub A := by
-  rw [mem_tateZeroLimitSub]
+  rw [mem_tateZeroLimitSub, tateZeroLimit, mem_AddInvLim]
   intro i j h
   have hle : (OrderDual.ofDual j : OpenNormalSubgroup G) ≤ OrderDual.ofDual i :=
     OrderDual.ofDual_le_ofDual.mpr h
@@ -254,6 +254,13 @@ noncomputable def tateZeroDiagLinear :
   map_smul' r a := by apply Subtype.ext; funext U; simp [Submodule.Quotient.mk_smul]
 
 omit [TotallyDisconnectedSpace G] in
+/-- The components of `tateZeroDiagLinear A c` are the classes of `c`: the unfolding point
+of `tateZeroDiagLinear`, as `tateZeroDiag_val_apply` is for `tateZeroDiag`. -/
+theorem tateZeroDiagLinear_val_apply (c : invariants A.ρ) (U : (OpenNormalSubgroup G)ᵒᵈ) :
+    (tateZeroDiagLinear A c).val U = Submodule.Quotient.mk c :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
 theorem tateZeroDiagLinear_ker :
     LinearMap.ker (tateZeroDiagLinear A)
       = (universalNorms A).comap (invariants A.ρ).subtype := by
@@ -263,15 +270,13 @@ theorem tateZeroDiagLinear_ker :
   constructor
   · intro h V
     have hval := congrFun (congrArg Subtype.val h) (OrderDual.toDual V)
-    simp only [tateZeroDiagLinear, LinearMap.coe_mk, AddHom.coe_mk, ZeroMemClass.coe_zero,
-      Pi.zero_apply] at hval
+    rw [tateZeroDiagLinear_val_apply, ZeroMemClass.coe_zero, Pi.zero_apply] at hval
     have hmem := (Submodule.Quotient.mk_eq_zero _).mp hval
     rw [Submodule.mem_comap, Submodule.subtype_apply] at hmem
     exact hmem
   · intro h
     apply Subtype.ext; funext U
-    simp only [tateZeroDiagLinear, LinearMap.coe_mk, AddHom.coe_mk, ZeroMemClass.coe_zero,
-      Pi.zero_apply]
+    rw [tateZeroDiagLinear_val_apply, ZeroMemClass.coe_zero, Pi.zero_apply]
     refine (Submodule.Quotient.mk_eq_zero _).mpr ?_
     rw [Submodule.mem_comap, Submodule.subtype_apply]
     exact h (OrderDual.ofDual U)
@@ -280,10 +285,12 @@ omit [TotallyDisconnectedSpace G] in
 theorem tateZeroDiagLinear_surjective (hlc : IsLevelCompact A) :
     Function.Surjective (tateZeroDiagLinear A) := by
   intro y
-  obtain ⟨c, hc⟩ := tateZeroDiag_surjective hlc (⟨y.1, y.2⟩ : tateZeroLimit A)
+  obtain ⟨c, hc⟩ := tateZeroDiag_surjective hlc
+    (⟨y.1, (mem_tateZeroLimitSub A).mp y.2⟩ : tateZeroLimit A)
   refine ⟨c, ?_⟩
   apply Subtype.ext
-  exact congrArg Subtype.val hc
+  funext U
+  rw [tateZeroDiagLinear_val_apply, ← tateZeroDiag_val_apply A c U, hc]
 
 /-- **`cf:universal-norms-lc` (i), `k`-linear form.**  For level-compact `A`, the
 concrete degree-`0` Tate inverse limit is `A^G / N_G A`, `k`-linearly. -/

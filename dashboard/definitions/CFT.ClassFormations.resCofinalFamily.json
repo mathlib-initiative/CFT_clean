@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.resCofinalFamily",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "`layerUniversalNorms_res_eq_cofinalNormInf` no longer needs it unfolded (proof unchanged)",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `fun V => ⟨resOpenNormalSubgroup W V.1 _, _⟩` — a relabelling of `resOpenNormalSubgroup` into the index subtype; consumers read `(φ i).1`/`(φ i).2` dependently (a rewrite lemma cannot reach `layerNormTransition (φ i).2`), so the anonymous constructor must reduce.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

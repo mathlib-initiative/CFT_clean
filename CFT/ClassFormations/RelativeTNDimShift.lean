@@ -87,6 +87,7 @@ is the image of `g' = fixedRepMap S.g N` and the epimorphism `X₂^N → K` is t
 canonical `Abelian.factorThruImage g'`.  The middle-zero condition holds because
 `f' ≫ g' = 0` and `image.ι g'` is a mono. -/
 -- blueprint.tex foundations:tate-les
+@[implicit_reducible]
 noncomputable def invariantsSESImage (S : ShortComplex (Rep k G))
     (N : Subgroup G) [N.Normal] : ShortComplex (Rep k (G ⧸ N)) :=
   ShortComplex.mk (fixedRepMap S.X₁ S.X₂ S.f N)
@@ -100,6 +101,7 @@ noncomputable def invariantsSESImage (S : ShortComplex (Rep k G))
 the epi `X₃^N → C` is the cokernel projection.  This is the kernel/cokernel
 sequence of `cokernel.π g'`, so it needs no left-exactness. -/
 -- blueprint.tex foundations:tate-les
+@[implicit_reducible]
 noncomputable def invariantsSESCokernel (S : ShortComplex (Rep k G))
     (N : Subgroup G) [N.Normal] : ShortComplex (Rep k (G ⧸ N)) :=
   ShortComplex.mk (Abelian.image.ι (invariantsMidMap S N))
@@ -368,6 +370,7 @@ variable {k : Type u} [CommRing k] {G : Type u} [Group G] {S : ShortComplex (Rep
 `N.subtype : ↥N →* G`, as a short complex of `Rep k ↥N`.  Its underlying
 `k`-linear maps agree with those of `S`. -/
 -- blueprint.tex foundations:tate-les
+@[implicit_reducible]
 noncomputable def resShortComplex (S : ShortComplex (Rep k G)) (N : Subgroup G) :
     ShortComplex (Rep k ↥N) :=
   S.map (Rep.resFunctor N.subtype)
@@ -386,6 +389,7 @@ and `groupCohomology.H0Iso`) and applying the connecting map `δ⁰₁` of the L
 `N` for the restricted SES.  This is the map that will descend to the cokernel
 error term. -/
 -- blueprint.tex foundations:tate-les (Thm. 1.12)
+@[implicit_reducible]
 noncomputable def invariantsToH1 (N : Subgroup G) [N.Normal] (hS : S.ShortExact) :=
   ((quotientToInvariantsForgetIso (k := k) N).app S.X₃).hom ≫
     (H0Iso (resShortComplex S N).X₃).inv ≫
@@ -393,7 +397,6 @@ noncomputable def invariantsToH1 (N : Subgroup G) [N.Normal] (hS : S.ShortExact)
 
 variable (N : Subgroup G) [N.Normal] (hS : S.ShortExact)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The invariants map `g' = invariantsMidMap` (as a map of `ModuleCat k`, through
 the forgetful functor) composed with `invariantsToH1` vanishes: the `H⁰`-map
 followed by the connecting map `δ` is zero in the LES. -/
@@ -422,11 +425,16 @@ theorem invMidMap_comp_invariantsToH1 :
 /-- The `H⁰`-segment `X₂^N ⟶ X₃^N ⟶ H¹(N, res X₁)` of the LES, phrased as a short
 complex of `ModuleCat k`. -/
 -- blueprint.tex foundations:tate-les
+@[implicit_reducible]
 noncomputable def h0ShortComplex : ShortComplex (ModuleCat k) :=
   ShortComplex.mk
     ((Rep.quotientToInvariantsFunctor (k := k) N ⋙ forget₂ (Rep k (G ⧸ N)) (ModuleCat k)).map S.g)
     (invariantsToH1 N hS) (invMidMap_comp_invariantsToH1 N hS)
 
+-- Declared seam, `upstream` (dashboard/annotations.json): the `isoMk` components identify
+-- `(resFunctor ⋙ invariantsFunctor).obj X` with Mathlib's `H0` through `groupCohomology.H0Iso`,
+-- whose source only matches `mapShortComplex₃`'s `X₁` after unfolding Mathlib's
+-- `groupCohomology` / `HomologySequence.snakeInput` (our definitions are all tagged).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Exactness of the `H⁰`-segment.** `h0ShortComplex` is isomorphic (via
 `quotientToInvariantsForgetIso` and `H0Iso`) to the LES short complex

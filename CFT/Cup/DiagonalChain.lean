@@ -5971,6 +5971,157 @@ theorem negPos_AW_hB_reversal_cancel {M₁ M₂ : Type u}
   -- BACK factors: the reversed `insertNth` face-drop returns `τ.rev`.
   rw [faceDrop_rev_insertNth]
 
+/-- The main case `P = N + 1` of `negPos_AW_interior_term1_tRegion_cancel`. -/
+private lemma negPos_AW_interior_term1_tRegion_cancel_succ (N Q : ℕ) [NeZero Q] (σ : Fin Q → H) :
+    (∑ t : Fin (N + 1) → H,
+        ((mixedNegIso k H (N + 1) (Q + 1)).inv.hom
+            (∑ pos : Fin (N + 1 + 1), ∑ τ : H,
+              MonoidAlgebra.single (fun x : Fin (N + 1 + Q + 1) =>
+                  Fin.append σ (Fin.insertNth pos τ t)
+                    (finCongr (show (N + 1) + Q + 1 = Q + (N + 1 + 1) by omega) x))
+                ((1 : k) * (-1 : k) ^ ((Fin.natAdd Q pos : Fin (Q + (N + 1 + 1))) : ℕ))))
+          ⊗ₜ[k] ((mixedPosIso k H (N + 1)).inv.hom
+            (MonoidAlgebra.single (Fin.snoc (fun j => t j.rev) (sigmaLast Q σ)) (1 : k))))
+      + (Int.negOnePow (-(↑(N + 1) : ℤ) - ((Q + 1 : ℕ) : ℤ)) : k) •
+        (MonoidalCategory.tensorHom
+            (eqToHom (show (X).X (-(↑(N + 1 + 1) : ℤ) - (↑Q : ℤ))
+                = (X).X (-(↑(N + 1) : ℤ) - ((Q + 1 : ℕ) : ℤ)) by congr 1; push_cast; ring))
+            (eqToHom (show (X).X (((↑(N + 1 + 1) : ℤ)) - 1) = (X).X (↑(N + 1) : ℤ) by
+                congr 1; push_cast; ring))).hom
+          (∑ t : Fin (N + 1 + 1) → H,
+            ((mixedNegIso k H (N + 1 + 1) Q).inv.hom (MonoidAlgebra.single
+                (fun i => Fin.append σ t (finCongr (Nat.add_comm (N + 1 + 1) Q) i)) (1 : k)))
+              ⊗ₜ[k] ((termIso k H ((↑(N + 1 + 1) : ℤ) - 1)).inv.hom
+                (∑ p_1 : Fin (N + 1 + 1), (Int.negOnePow (p_1 : ℤ) : k) •
+                  MonoidAlgebra.single
+                    (fun j : Fin (termEntries ((↑(N + 1 + 1) : ℤ) - 1)) =>
+                      (Fin.snoc (faceDrop (H := H) p_1
+                          (fun j' : Fin (N + 1 + 1) => t (Fin.rev j'))) (sigmaLast Q σ)
+                        : Fin (N + 1 + 1) → H)
+                        (finCongr (show termEntries ((↑(N + 1 + 1) : ℤ) - 1) = (N + 1) + 1 by
+                          rw [show ((↑(N + 1 + 1) : ℤ) - 1) = ((N + 1 : ℕ) : ℤ) by push_cast; ring,
+                            termEntries_ofNat]) j)) (1 : k))))
+      = 0 := by
+  -- MAIN `P = N + 1 ≥ 1`: reduce to `negPos_AW_hB_reversal_cancel` per the route
+  -- above (front/back map identification + `(-1)^Q` sign bookkeeping).
+  -- Shared front/back maps and back-block constructor for the abstract core.
+  -- BUMP (B.1/A.1): `set` here `whnf`-timed out abstracting the `k[·]`-carrier composite
+  -- over the goal; introduce `fN` without abstracting (same `hfN : fN = …`).
+  obtain ⟨fN, hfN⟩ : ∃ fN, fN = (Rep.Hom.hom (mixedNegIso k H (N + 1) (Q + 1)).inv).toLinearMap ∘ₗ
+      MonoidAlgebra.mapDomainLinearMap k k
+        (fun (θ : Fin (N + 1 + 1) → H) (x : Fin (N + 1 + Q + 1)) =>
+          Fin.append σ θ (finCongr (show N + 1 + Q + 1 = Q + (N + 1 + 1) by omega) x)) :=
+    ⟨_, rfl⟩
+  set fP := (Rep.Hom.hom (mixedPosIso k H (N + 1)).inv).toLinearMap with hfP
+  set bk : (Fin (N + 1) → H) → (Fin (N + 1 + 1) → H) :=
+    fun z => Fin.snoc z (sigmaLast Q σ) with hbk
+  -- The abstract reversal-cancellation core at these data (sorry-free, `-3-3`).
+  -- BUMP (A.1): giving `s` explicitly made the unifier re-check it against the copy in
+  -- `negPos_AW_sign` and time out; let it be read off `hsign` instead.
+  have hlem := negPos_AW_hB_reversal_cancel (k := k) (H := H) N fN fP bk
+    _ (negPos_AW_sign (k := k) N)
+  -- (a) `term1_tRegion` in the abstract front/back frame, `(-1)^Q` pulled out.
+  have hA :
+      (∑ t : Fin (N + 1) → H,
+          ((mixedNegIso k H (N + 1) (Q + 1)).inv.hom
+              (∑ pos : Fin (N + 1 + 1), ∑ τ : H,
+                MonoidAlgebra.single (fun x : Fin (N + 1 + Q + 1) =>
+                    Fin.append σ (Fin.insertNth pos τ t)
+                      (finCongr (show N + 1 + Q + 1 = Q + (N + 1 + 1) by omega) x))
+                  ((1 : k) * (-1 : k) ^ ((Fin.natAdd Q pos : Fin (Q + (N + 1 + 1))) : ℕ))))
+            ⊗ₜ[k] ((mixedPosIso k H (N + 1)).inv.hom
+              (MonoidAlgebra.single (Fin.snoc (fun j => t j.rev) (sigmaLast Q σ)) (1 : k))))
+        = (-1 : k) ^ Q •
+          (∑ τ : Fin (N + 1) → H,
+            (fN (∑ pos : Fin (N + 1 + 1), ∑ ν : H,
+                  MonoidAlgebra.single (Fin.insertNth pos ν τ)
+                    ((1 : k) * (-1 : k) ^ (pos : ℕ)))
+              ⊗ₜ[k] fP (MonoidAlgebra.single (bk (fun j => τ (Fin.rev j))) (1 : k)))) := by
+    -- blueprint.tex cup:tate (proof, negPos interior seam, term1 t-region
+    -- front/back frame identification): pure `term1` sign + `mapDomain` glue.
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl fun t _ => ?_
+    rw [TensorProduct.smul_tmul']
+    refine congr_arg₂ (· ⊗ₜ[k] ·) ?_ ?_
+    · -- FRONT factor: `mapDomain` the seam-append, `(-1)^Q` absorbs `Fin.natAdd Q pos`.
+      rw [hfN, LinearMap.coe_comp, Function.comp_apply, ← map_smul,
+        ← Representation.IntertwiningMap.toLinearMap_apply]
+      congr 1
+      simp only [map_sum, ma_mapDomainLinearMap_apply, MonoidAlgebra.mapDomain_single,
+        Finset.smul_sum, MonoidAlgebra.smul_single, smul_eq_mul]
+      refine Finset.sum_congr rfl fun pos _ => Finset.sum_congr rfl fun ν _ => ?_
+      congr 1
+      simp only [Fin.val_natAdd, one_mul, pow_add]
+    · -- BACK factor: defeq up to `j.rev = Fin.rev j` and the `bk`/`fP` unfolds.
+      rw [hfP, hbk, Representation.IntertwiningMap.toLinearMap_apply]
+  -- (b) the framed `term2_rest` in the abstract front/back frame.
+  have hB :
+      (MonoidalCategory.tensorHom
+          (eqToHom (show (X).X (-(↑(N + 1 + 1) : ℤ) - (↑Q : ℤ))
+              = (X).X (-(↑(N + 1) : ℤ) - ((Q + 1 : ℕ) : ℤ)) by congr 1; push_cast; ring))
+          (eqToHom (show (X).X (((↑(N + 1 + 1) : ℤ)) - 1) = (X).X (↑(N + 1) : ℤ) by
+              congr 1; push_cast; ring))).hom
+        (∑ t : Fin (N + 1 + 1) → H,
+          ((mixedNegIso k H (N + 1 + 1) Q).inv.hom (MonoidAlgebra.single
+              (fun i => Fin.append σ t (finCongr (Nat.add_comm (N + 1 + 1) Q) i)) (1 : k)))
+            ⊗ₜ[k] ((termIso k H ((↑(N + 1 + 1) : ℤ) - 1)).inv.hom
+              (∑ p_1 : Fin (N + 1 + 1), (Int.negOnePow (p_1 : ℤ) : k) •
+                MonoidAlgebra.single
+                  (fun j : Fin (termEntries ((↑(N + 1 + 1) : ℤ) - 1)) =>
+                    (Fin.snoc (faceDrop (H := H) p_1
+                        (fun j' : Fin (N + 1 + 1) => t (Fin.rev j'))) (sigmaLast Q σ)
+                      : Fin (N + 1 + 1) → H)
+                      (finCongr (show termEntries ((↑(N + 1 + 1) : ℤ) - 1) = N + 1 + 1 by
+                        rw [show ((↑(N + 1 + 1) : ℤ) - 1) = ((N + 1 : ℕ) : ℤ) by push_cast; ring,
+                          termEntries_ofNat]) j)) (1 : k))))
+        = (∑ τ' : Fin (N + 1 + 1) → H,
+            (fN (MonoidAlgebra.single τ' (1 : k))
+              ⊗ₜ[k] fP (∑ p : Fin (N + 1 + 1),
+                MonoidAlgebra.single (bk (faceDrop (H := H) p (fun j => τ' (Fin.rev j))))
+                  (Int.negOnePow (p : ℤ) : k)))) := by
+    -- Push the parent codomain `eqToHom ⊗ eqToHom` frame through `∑`/`⊗ₜ`.
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun t _ => ?_
+    rw [Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
+    refine congr_arg₂ (· ⊗ₜ[k] ·) ?_ ?_
+    · -- FRONT: `mixedNegIso_arity_reconcile` brings `term2_rest`'s front into `fN`.
+      have hrec := congrArg (fun y => (Rep.Hom.hom (eqToHom
+            (show (X).X (-(↑(N + 1 + 1) : ℤ) - (↑Q : ℤ))
+                = (X).X (-(↑(N + 1) : ℤ) - ((Q + 1 : ℕ) : ℤ)) by
+                  congr 1; push_cast; ring))) y)
+        (mixedNegIso_arity_reconcile (k := k) (H := H) (N + 1) Q
+          (fun x : Fin (N + 1 + Q + 1) => Fin.append σ t
+            (finCongr (show N + 1 + Q + 1 = Q + (N + 1 + 1) by omega) x)))
+      dsimp only at hrec
+      rw [← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp, eqToHom_trans,
+        eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply] at hrec
+      rw [hfN]
+      simp only [LinearMap.comp_apply, ma_mapDomainLinearMap_apply,
+          MonoidAlgebra.mapDomain_single,
+        Representation.IntertwiningMap.toLinearMap_apply]
+      rw [hrec]
+      refine congrArg _ (congrArg _
+        (congrArg (fun s => MonoidAlgebra.single s (1 : k)) (funext fun i => ?_)))
+      exact congrArg (Fin.append σ t) (Fin.ext (by simp))
+    · -- BACK: `eqToHom_termIso_inv_single'` bridges `term2_rest`'s back into `fP`.
+      rw [hfP]
+      simp only [hbk, map_sum, map_smul, Representation.IntertwiningMap.toLinearMap_apply]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      rw [eqToHom_termIso_inv_single' (k := k) (H := H) ((↑(N + 1 + 1) : ℤ) - 1)
+          (↑(N + 1) : ℤ) (by push_cast; ring), mixedPosIso_inv_single_termIso,
+        ← ma_smul_single_one _ (Int.negOnePow (p : ℤ) : k), map_smul]
+      congr 1
+  -- (c) sign bookkeeping: the interior seam scalar factors as `(-1)^Q · s`.
+  have hscalar : (Int.negOnePow (-(↑(N + 1) : ℤ) - ((Q + 1 : ℕ) : ℤ)) : k)
+      = (-1 : k) ^ Q * (Int.negOnePow (-(↑N + 2) : ℤ) : k) := by
+    rw [show (-(↑(N + 1) : ℤ) - ((Q + 1 : ℕ) : ℤ)) = -(((N + Q + 2 : ℕ)) : ℤ) by push_cast; ring,
+      show (-(↑N + 2 : ℤ)) = -(((N + 2 : ℕ)) : ℤ) by push_cast; ring,
+      Int.negOnePow_neg, Int.negOnePow_neg,
+      Int.cast_negOnePow_natCast, Int.cast_negOnePow_natCast, ← pow_add,
+      show N + Q + 2 = Q + (N + 2) by omega]
+  -- Assemble: `(-1)^Q • (term1_abstract + s • term2_abstract) = (-1)^Q • 0 = 0`.
+  rw [hA, hscalar, hB, mul_smul, ← smul_add, hlem, smul_zero]
+
 /-- **negPos INTERIOR step 3: the `term1`-tRegion / `term2`-rest reversal
 cancellation** (`cup-12-1-2-6-1-3-2-1-2-2-1-3-6-1`).
 
@@ -6088,125 +6239,7 @@ lemma negPos_AW_interior_term1_tRegion_cancel (P Q : ℕ) [NeZero Q] (σ : Fin Q
       exact congrArg t (Subsingleton.elim _ _)
     rw [ht]
     congr 1
-  · -- MAIN `P = N + 1 ≥ 1`: reduce to `negPos_AW_hB_reversal_cancel` per the route
-    -- above (front/back map identification + `(-1)^Q` sign bookkeeping).
-    -- Shared front/back maps and back-block constructor for the abstract core.
-    -- BUMP (B.1/A.1): `set` here `whnf`-timed out abstracting the `k[·]`-carrier composite
-    -- over the goal; introduce `fN` without abstracting (same `hfN : fN = …`).
-    obtain ⟨fN, hfN⟩ : ∃ fN, fN = (Rep.Hom.hom (mixedNegIso k H (N + 1) (Q + 1)).inv).toLinearMap ∘ₗ
-        MonoidAlgebra.mapDomainLinearMap k k
-          (fun (θ : Fin (N + 1 + 1) → H) (x : Fin (N + 1 + Q + 1)) =>
-            Fin.append σ θ (finCongr (show N + 1 + Q + 1 = Q + (N + 1 + 1) by omega) x)) :=
-      ⟨_, rfl⟩
-    set fP := (Rep.Hom.hom (mixedPosIso k H (N + 1)).inv).toLinearMap with hfP
-    set bk : (Fin (N + 1) → H) → (Fin (N + 1 + 1) → H) :=
-      fun z => Fin.snoc z (sigmaLast Q σ) with hbk
-    -- The abstract reversal-cancellation core at these data (sorry-free, `-3-3`).
-    -- BUMP (A.1): giving `s` explicitly made the unifier re-check it against the copy in
-    -- `negPos_AW_sign` and time out; let it be read off `hsign` instead.
-    have hlem := negPos_AW_hB_reversal_cancel (k := k) (H := H) N fN fP bk
-      _ (negPos_AW_sign (k := k) N)
-    -- (a) `term1_tRegion` in the abstract front/back frame, `(-1)^Q` pulled out.
-    have hA :
-        (∑ t : Fin (N + 1) → H,
-            ((mixedNegIso k H (N + 1) (Q + 1)).inv.hom
-                (∑ pos : Fin (N + 1 + 1), ∑ τ : H,
-                  MonoidAlgebra.single (fun x : Fin (N + 1 + Q + 1) =>
-                      Fin.append σ (Fin.insertNth pos τ t)
-                        (finCongr (show N + 1 + Q + 1 = Q + (N + 1 + 1) by omega) x))
-                    ((1 : k) * (-1 : k) ^ ((Fin.natAdd Q pos : Fin (Q + (N + 1 + 1))) : ℕ))))
-              ⊗ₜ[k] ((mixedPosIso k H (N + 1)).inv.hom
-                (MonoidAlgebra.single (Fin.snoc (fun j => t j.rev) (sigmaLast Q σ)) (1 : k))))
-          = (-1 : k) ^ Q •
-            (∑ τ : Fin (N + 1) → H,
-              (fN (∑ pos : Fin (N + 1 + 1), ∑ ν : H,
-                    MonoidAlgebra.single (Fin.insertNth pos ν τ)
-                      ((1 : k) * (-1 : k) ^ (pos : ℕ)))
-                ⊗ₜ[k] fP (MonoidAlgebra.single (bk (fun j => τ (Fin.rev j))) (1 : k)))) := by
-      -- blueprint.tex cup:tate (proof, negPos interior seam, term1 t-region
-      -- front/back frame identification): pure `term1` sign + `mapDomain` glue.
-      rw [Finset.smul_sum]
-      refine Finset.sum_congr rfl fun t _ => ?_
-      rw [TensorProduct.smul_tmul']
-      refine congr_arg₂ (· ⊗ₜ[k] ·) ?_ ?_
-      · -- FRONT factor: `mapDomain` the seam-append, `(-1)^Q` absorbs `Fin.natAdd Q pos`.
-        rw [hfN, LinearMap.coe_comp, Function.comp_apply, ← map_smul,
-          ← Representation.IntertwiningMap.toLinearMap_apply]
-        congr 1
-        simp only [map_sum, ma_mapDomainLinearMap_apply, MonoidAlgebra.mapDomain_single,
-          Finset.smul_sum, MonoidAlgebra.smul_single, smul_eq_mul]
-        refine Finset.sum_congr rfl fun pos _ => Finset.sum_congr rfl fun ν _ => ?_
-        congr 1
-        simp only [Fin.val_natAdd, one_mul, pow_add]
-      · -- BACK factor: defeq up to `j.rev = Fin.rev j` and the `bk`/`fP` unfolds.
-        rw [hfP, hbk, Representation.IntertwiningMap.toLinearMap_apply]
-    -- (b) the framed `term2_rest` in the abstract front/back frame.
-    have hB :
-        (MonoidalCategory.tensorHom
-            (eqToHom (show (X).X (-(↑(N + 1 + 1) : ℤ) - (↑Q : ℤ))
-                = (X).X (-(↑(N + 1) : ℤ) - ((Q + 1 : ℕ) : ℤ)) by congr 1; push_cast; ring))
-            (eqToHom (show (X).X (((↑(N + 1 + 1) : ℤ)) - 1) = (X).X (↑(N + 1) : ℤ) by
-                congr 1; push_cast; ring))).hom
-          (∑ t : Fin (N + 1 + 1) → H,
-            ((mixedNegIso k H (N + 1 + 1) Q).inv.hom (MonoidAlgebra.single
-                (fun i => Fin.append σ t (finCongr (Nat.add_comm (N + 1 + 1) Q) i)) (1 : k)))
-              ⊗ₜ[k] ((termIso k H ((↑(N + 1 + 1) : ℤ) - 1)).inv.hom
-                (∑ p_1 : Fin (N + 1 + 1), (Int.negOnePow (p_1 : ℤ) : k) •
-                  MonoidAlgebra.single
-                    (fun j : Fin (termEntries ((↑(N + 1 + 1) : ℤ) - 1)) =>
-                      (Fin.snoc (faceDrop (H := H) p_1
-                          (fun j' : Fin (N + 1 + 1) => t (Fin.rev j'))) (sigmaLast Q σ)
-                        : Fin (N + 1 + 1) → H)
-                        (finCongr (show termEntries ((↑(N + 1 + 1) : ℤ) - 1) = N + 1 + 1 by
-                          rw [show ((↑(N + 1 + 1) : ℤ) - 1) = ((N + 1 : ℕ) : ℤ) by push_cast; ring,
-                            termEntries_ofNat]) j)) (1 : k))))
-          = (∑ τ' : Fin (N + 1 + 1) → H,
-              (fN (MonoidAlgebra.single τ' (1 : k))
-                ⊗ₜ[k] fP (∑ p : Fin (N + 1 + 1),
-                  MonoidAlgebra.single (bk (faceDrop (H := H) p (fun j => τ' (Fin.rev j))))
-                    (Int.negOnePow (p : ℤ) : k)))) := by
-      -- Push the parent codomain `eqToHom ⊗ eqToHom` frame through `∑`/`⊗ₜ`.
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun t _ => ?_
-      rw [Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
-      refine congr_arg₂ (· ⊗ₜ[k] ·) ?_ ?_
-      · -- FRONT: `mixedNegIso_arity_reconcile` brings `term2_rest`'s front into `fN`.
-        have hrec := congrArg (fun y => (Rep.Hom.hom (eqToHom
-              (show (X).X (-(↑(N + 1 + 1) : ℤ) - (↑Q : ℤ))
-                  = (X).X (-(↑(N + 1) : ℤ) - ((Q + 1 : ℕ) : ℤ)) by
-                    congr 1; push_cast; ring))) y)
-          (mixedNegIso_arity_reconcile (k := k) (H := H) (N + 1) Q
-            (fun x : Fin (N + 1 + Q + 1) => Fin.append σ t
-              (finCongr (show N + 1 + Q + 1 = Q + (N + 1 + 1) by omega) x)))
-        dsimp only at hrec
-        rw [← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp, eqToHom_trans,
-          eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply] at hrec
-        rw [hfN]
-        simp only [LinearMap.comp_apply, ma_mapDomainLinearMap_apply,
-            MonoidAlgebra.mapDomain_single,
-          Representation.IntertwiningMap.toLinearMap_apply]
-        rw [hrec]
-        refine congrArg _ (congrArg _
-          (congrArg (fun s => MonoidAlgebra.single s (1 : k)) (funext fun i => ?_)))
-        exact congrArg (Fin.append σ t) (Fin.ext (by simp))
-      · -- BACK: `eqToHom_termIso_inv_single'` bridges `term2_rest`'s back into `fP`.
-        rw [hfP]
-        simp only [hbk, map_sum, map_smul, Representation.IntertwiningMap.toLinearMap_apply]
-        refine Finset.sum_congr rfl fun p _ => ?_
-        rw [eqToHom_termIso_inv_single' (k := k) (H := H) ((↑(N + 1 + 1) : ℤ) - 1)
-            (↑(N + 1) : ℤ) (by push_cast; ring), mixedPosIso_inv_single_termIso,
-          ← ma_smul_single_one _ (Int.negOnePow (p : ℤ) : k), map_smul]
-        congr 1
-    -- (c) sign bookkeeping: the interior seam scalar factors as `(-1)^Q · s`.
-    have hscalar : (Int.negOnePow (-(↑(N + 1) : ℤ) - ((Q + 1 : ℕ) : ℤ)) : k)
-        = (-1 : k) ^ Q * (Int.negOnePow (-(↑N + 2) : ℤ) : k) := by
-      rw [show (-(↑(N + 1) : ℤ) - ((Q + 1 : ℕ) : ℤ)) = -(((N + Q + 2 : ℕ)) : ℤ) by push_cast; ring,
-        show (-(↑N + 2 : ℤ)) = -(((N + 2 : ℕ)) : ℤ) by push_cast; ring,
-        Int.negOnePow_neg, Int.negOnePow_neg,
-        Int.cast_negOnePow_natCast, Int.cast_negOnePow_natCast, ← pow_add,
-        show N + Q + 2 = Q + (N + 2) by omega]
-    -- Assemble: `(-1)^Q • (term1_abstract + s • term2_abstract) = (-1)^Q • 0 = 0`.
-    rw [hA, hscalar, hB, mul_smul, ← smul_add, hlem, smul_zero]
+  · exact negPos_AW_interior_term1_tRegion_cancel_succ k H N Q σ
 
 /-- The *rest* half of `diagonalφ_chain_negPos_AW_match`: term 1 cancels the scaled rest of
 term 2 under the `pos ↦ Fin.rev pos` insertNth/faceDrop reversal bijection. -/

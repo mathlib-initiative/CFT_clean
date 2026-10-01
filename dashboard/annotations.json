@@ -7495,5 +7495,19 @@
    "tateCohomologyFunctor"
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1). The goal is restated in the raw `moduleCatHomologyIso` spelling of `wholeLayerHomologyEquiv` and the transition's four homology factors are typed at `tateCohomologyFunctor`/`homologyFunctor` objects; matching them needs Mathlib's `shortComplexFunctor'`/`moduleCatLeftHomologyData` unfolded (same seam as `flexTransitionLift_desc`)."
+ },
+ "CFT.ProfiniteCohomology.TateDeflationRestrictionFinite::backward.isDefEq.respectTransparency=false::coeffMapNormKer_relabel_res_coeffNormNormKer_coe": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "The value lemma reads `(tateLayerRelabelIso A K).hom.hom w = w` by `rfl` (the iso is `Rep.mkIso` of `LinearEquiv.refl`); the elementwise API `tateLayerRelabelIso_hom_hom_apply` lives in the later module HomologyMackeyInvariantsSideBaseAssembly, not importable here. Verdict difficult on tateLayerRelabelIso (dashboard/definitions/). Isolated into this 20-line lemma so the mod-augmentation crux `deflation_tateRes_negOne_sub_mem` and the degree-(-1) square are seam-free. Removable by moving that rfl API lemma into TateRestrictionLimit (the defining module)."
+ },
+ "CFT.ProfiniteCohomology.TateDeflationRestrictionFinite::backward.isDefEq.respectTransparency=false::deflation_comp_tateRes_layer_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "The two merged invariants maps `A^G → (A^{K∩U})^{K/(K∩U)}` are closed by `congr 1` (definitional: every leg is identity/inclusion on vectors), which unfolds `tateLayerRelabelIso`. `invariantsResSubgroupMap` left the load-bearing set by tagging it `@[implicit_reducible]` (verdict tagged). tateLayerRelabelIso: verdict difficult (dashboard/definitions/); an elementwise API lemma in TateRestrictionLimit would remove it."
  }
 }

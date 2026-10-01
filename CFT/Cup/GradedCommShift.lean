@@ -269,6 +269,7 @@ hypothesis at the shifted module `A₁` (resp. `B₁`). The sign `(-1)^{pq}`, th
 braiding transport `groupCohomology.map (MonoidHom.id G) (β_ B A).hom`, and the
 degree cast `q + p = p + q` are exactly as in the `cupH_graded_comm` statement. -/
 -- blueprint.tex cup:assoc-comm: α ∪ β = (-1)^{pq} β ∪ α, at fixed bidegree (p, q)
+@[implicit_reducible]
 def GradedCommAt (p q : ℕ) : Prop :=
   ∀ (A B : Rep k G) (α : groupCohomology A p) (β : groupCohomology B q),
     cupH A B p q α β
@@ -302,13 +303,9 @@ theorem cupH_braiding_delta_transport (A B : Rep k G) (i j : ℕ) (hij : i + 1 =
     (shiftUpTensorLeft_shortExact B A) (shiftUpTensorRight_shortExact A B)
     (β_ B A).hom (β_ B (ind A)).hom (β_ B (shiftUp A)).hom ?_ ?_ i j hij
   · -- naturality of `β_` on the sub piece: `(𝟙 B ⊗ SA.f) ≫ β = β ≫ (SA.f ⊗ 𝟙 B)`
-    change (shiftUpTensorLeft B A).f ≫ (β_ B (ind A)).hom
-      = (β_ B A).hom ≫ (shiftUpTensorRight A B).f
     rw [shiftUpTensorLeft_f, shiftUpTensorRight_f]
     exact BraidedCategory.braiding_naturality (𝟙 B) (shiftUpShortComplex A).f
   · -- naturality of `β_` on the quotient piece
-    change (shiftUpTensorLeft B A).g ≫ (β_ B (shiftUp A)).hom
-      = (β_ B (ind A)).hom ≫ (shiftUpTensorRight A B).g
     rw [shiftUpTensorLeft_g, shiftUpTensorRight_g]
     exact BraidedCategory.braiding_naturality (𝟙 B) (shiftUpShortComplex A).g
 

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.GradedCommAt",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (a named `Prop`: `∀ A B α β, cupH … = (-1)^(pq) • … ▸ map (β_ B A).hom (cupH …)`)",
+   "outcome": "`cupH_graded_comm_step_left/right`, `gradedCommAt_all`, `cupH_graded_comm` no longer need it unfolded (their `intro`/application on `GradedCommAt p q`); module green",
+   "evidence": "seamcheck CFT.Cup.GradedCommShift before: 4 failing theorems with needs ⊇ [CFT.Cup.GradedCommAt]; after: none"
+  }
+ ],
+ "reason": "A proposition abbreviation whose only use is to be introduced/applied; unfolding it is the intended reading.",
+ "wrapper": "Prop-valued ∀-abbreviation",
+ "task": "port-cup-l21-1",
+ "date": "2026-10-01"
+}

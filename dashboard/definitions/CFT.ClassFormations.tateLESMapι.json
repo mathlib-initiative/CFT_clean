@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateLESMapι",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateLESMapι` after the definition in TateLESDefs.lean (already-landed module; its sibling `tateLESMapj` was already tagged)",
+   "outcome": "works: kernelInvariants_norm_injective_of_tateLESMapι_injective no longer needs it (residual: `Function.Injective`, convention); full lake build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNSurjectivityColumnBoundaryConeZero,UNSurjectivityColumnCofinal,UNSurjectivityColumnCompositeZero,UNSurjectivityColumnFiniteLayerBridge,UNWholeGroupKernelTateZeroBridge} -> hidden ours 0 (was 8)"
+  }
+ ],
+ "reason": "transparent wrapper: `tateProfiniteMap A' A i n`",
+ "task": "port-classformations-l16-3",
+ "date": "2026-10-06"
+}

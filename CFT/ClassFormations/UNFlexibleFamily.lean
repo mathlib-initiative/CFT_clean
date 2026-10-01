@@ -193,6 +193,8 @@ noncomputable def flexibilityLimitπ (i : ℤ) (hi : i ≤ -1) (U : OpenNormalSu
       (tateCohomologyFunctor i).obj (F.residualRep U) :=
   limit.π (F.flexibilityDiagram i hi) U
 
+attribute [implicit_reducible] flexibilityDiagram flexibilityLimit flexibilityLimitπ
+
 /-- Compatibility of the flexibility-limit projections with the transitions
 (the limit cone condition). -/
 -- blueprint.tex cf:flexibility (limit cone compatibility)
@@ -311,6 +313,8 @@ noncomputable def flexibleFamilyResidual (A' A A'' : Rep k G) (i : A' ⟶ A)
   invt U := (unResidualFamily A' A A'' i j hij).invt U
   layerUniversalNorms_le U := (unResidualFamily A' A A'' i j hij).univNorm_le U
   transition_le h := (unResidualFamily A' A A'' i j hij).transition_le h
+
+attribute [implicit_reducible] flexibleFamilyResidual
 
 @[simp]
 theorem flexibleFamilyResidual_sub (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')

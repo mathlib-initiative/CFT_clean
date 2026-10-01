@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l11-1
 title: "Port 6 ProfiniteCohomology module(s), import level 11, slab 6: ContinuousInfResContShiftFinalNatIso, ContinuousInfResRightUSide, HSideColimitModule, HomologyMackeyCoinvariantsBase, HomologyMackeyCoinvariantsBridge"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l04-1, port-profinitecohomology-l05-1, port-profinitecohomology-l08-2, port-profinitecohomology-l09-1, port-profinitecohomology-l10-1, port-profinitecohomology-l10-2]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -91,7 +91,7 @@ notes: |
   verdict api-lemma (task l08-2, deliberate seal) — cited, theorem declared (`respectTransparency false in`) and
   annotated. Annotations added for all three Bridge seams (slide: upstream, Mathlib-only needs; slide_compat and
   `homologyMackeyCoinvariantsSide_eq_homologyRes_deflation`: construction, corLayerIndCoeff).
-  seamcheck on Bridge: checked 5, FAIL 3, hidden 0, declared 3. Full `lake build` green (4323 jobs).
+  seamcheck on Bridge: checked 5, FAIL 3, hidden 0, declared 3. Full `lake build` green (4323 jobs); `bash scripts/port-gate.sh` GATE PASS (61 theorems in 11 modules, hidden ours 0, declared ours 3).
   Lessons:
   - next time, run `seamcheck.py` on a heavy module (HomologyMackeyCoinvariantsBridge: ~20 min wall with
     `--cache none`) under `nohup … &` and poll; a foreground call hits the 600 s tool cap and the result is lost.

@@ -8,8 +8,6 @@ import CFT.ProfiniteCohomology.QuotientRelabel
 import CFT.ProfiniteCohomology.DeflationHomologyRelabel
 import CFT.ProfiniteCohomology.TateDeflationRestrictionFinite
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Deflation naturality under compatible-pair group relabeling (scaffold)
 
@@ -73,6 +71,9 @@ section TateNegIsoHomologyCompatiblePair
 variable {k : Type u} [CommRing k]
 variable {H₁ H₂ : Type u} [Group H₁] [Group H₂] [Finite H₁] [Finite H₂]
 
+noncomputable local instance instFintypeH1_dcp : Fintype H₁ := Fintype.ofFinite _
+noncomputable local instance instFintypeH2_dcp : Fintype H₂ := Fintype.ofFinite _
+
 /-- **Group-relabel naturality of the homology-duality iso `tateNegIsoHomology`.**
 For a group isomorphism `e : H₁ ≃* H₂`, coefficients `A : Rep k H₁`,
 `B : Rep k H₂`, a compatible coefficient isomorphism
@@ -119,9 +120,14 @@ variable {A : Rep k G₁} {B : Rep k G₂} (φ : Rep.res e.toMonoidHom B ≅ A)
 -- resolve.
 local instance instU1Normal : (U₂.comap e.toMonoidHom).Normal :=
   (‹U₂.Normal›).comap e.toMonoidHom
+noncomputable local instance instFintypeG1_dcp : Fintype G₁ := Fintype.ofFinite _
+noncomputable local instance instFintypeG2_dcp : Fintype G₂ := Fintype.ofFinite _
 noncomputable local instance instFintypeU2_dcp : Fintype U₂ := Fintype.ofFinite _
-noncomputable local instance instFintypeComapU2_dcp : Fintype ↥(U₂.comap e.toMonoidHom) := Fintype.ofFinite _
-noncomputable local instance instFintypeQuotComapU2_dcp : Fintype (G₁ ⧸ U₂.comap e.toMonoidHom) := Fintype.ofFinite _
+noncomputable local instance instFintypeComapU2_dcp : Fintype ↥(U₂.comap e.toMonoidHom) :=
+  Fintype.ofFinite _
+noncomputable local instance instFintypeQuotComapU2_dcp :
+    Fintype (G₁ ⧸ U₂.comap e.toMonoidHom) :=
+  Fintype.ofFinite _
 noncomputable local instance instFintypeQuotU2_dcp : Fintype (G₂ ⧸ U₂) := Fintype.ofFinite _
 
 /-- **Deflation vs. compatible-pair group-relabel square** (degree-generic in
@@ -136,6 +142,9 @@ via `ē = quotRelabelEquiv e U₂` (with `φU = fixedRepCompatIso φ`, `U₁ = e
 Both legs run `Ĥⁱ(G₂, B) ⟶ Ĥⁱ(G₁/U₁, A^{U₁})`; see the module docstring for the
 arrow-direction discussion (the task's naive orientation does not type-check). -/
 -- blueprint.tex profinite-cohom:deflation (deflation natural under compatible-pair relabel)
+-- `@[implicit_reducible]`: a transparent `Prop` wrapper (the bare square equation), so the
+-- clause proofs and `.symm` consumers see the equation at `.implicit` transparency.
+@[implicit_reducible]
 def DeflationCompatiblePairSquare (i : ℤ) (hi : i ≤ 0) : Prop :=
     (tateCohomologyIsoOfCompatiblePair e φ i).hom
         ≫ deflation A (U₂.comap e.toMonoidHom) i hi
@@ -153,7 +162,7 @@ theorem deflation_compatiblePair_naturality_zero (i : ℤ) (hi : i ≤ 0) (h0 : 
   -- Reduce each deflation at degree `0` to `deflationTateZero`.
   simp only [deflation_apply_zero]
   -- It suffices to check after precomposing with the epimorphism `tateZeroπ B`.
-  haveI : Epi (tateZeroπ B) :=
+  have : Epi (tateZeroπ B) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective _)
   rw [← cancel_epi (tateZeroπ B)]
   -- Push `tateZeroπ` through the relabel isos (degree-0 bridge) and the
@@ -208,7 +217,7 @@ theorem deflation_compatiblePair_naturality_negOne (i : ℤ) (hi : i ≤ 0) (h1 
         · exact Subgroup.mem_comap.mpr (by
             simpa only [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] using σ.2)
         · exact Subtype.ext (e.apply_symm_apply _)
-    show (normEndo A U₁) (φ.hom.hom (x : B.V)) = φ.hom.hom ((normEndo B U₂) (x : B.V))
+    change (normEndo A U₁) (φ.hom.hom (x : B.V)) = φ.hom.hom ((normEndo B U₂) (x : B.V))
     rw [normEndo_apply, normEndo_apply, map_sum]
     refine Fintype.sum_bijective ι hbij _ _ (fun τ => ?_)
     have hc := Rep.hom_comm_apply φ.hom (τ : G₁) (x : B.V)
@@ -247,7 +256,8 @@ theorem deflation_compatiblePair_naturality_negOne (i : ℤ) (hi : i ≤ 0) (h1 
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   -- Conjugate the whole square by `M(B).hom` (epi) and `M(A^{U₁}).inv` (mono).
   refine (cancel_epi (modifiedHomologyZeroIsoTateNegOne B).hom).mp ?_
-  refine (cancel_mono (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U₁)).inv).mp ?_
+  refine (cancel_mono
+    (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U₁)).inv).mp ?_
   simp only [Category.assoc]
   rw [eqL, eqR, cE, dA, cEb, dB]
   -- Reduced to the `mapQ` square, closed by the key coefficient identity.
@@ -255,7 +265,7 @@ theorem deflation_compatiblePair_naturality_negOne (i : ℤ) (hi : i ≤ 0) (h1 
   apply LinearMap.ext
   intro z
   obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Submodule.mapQ_apply]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   exact congrArg Submodule.Quotient.mk (hkey w)
 
 /-- **Degree `≤ -2` clause** of the deflation/compatible-pair-relabel square
@@ -269,7 +279,7 @@ theorem deflation_compatiblePair_naturality_neg (i : ℤ) (hi : i ≤ 0) (h2 : i
     ⟨(-i - 1).toNat, by
       have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
       push_cast [hcast]; omega⟩
-  haveI : NeZero n := ⟨by omega⟩
+  have : NeZero n := ⟨by omega⟩
   unfold DeflationCompatiblePairSquare
   set U₁ := U₂.comap e.toMonoidHom with hU1
   set ē := quotRelabelEquiv e U₂ with hē
@@ -349,6 +359,8 @@ variable (e : Γ' ≃* Γ) (A : Rep k Γ) (B : Rep k Γ')
 variable (φ : Rep.res e.toMonoidHom A ≅ B)
 variable (S : Subgroup Γ) [S.Normal] (S' : Subgroup Γ') [S'.Normal]
 
+noncomputable local instance instFintypeΓ_dcpg : Fintype Γ := Fintype.ofFinite _
+noncomputable local instance instFintypeΓ'_dcpg : Fintype Γ' := Fintype.ofFinite _
 noncomputable local instance instFintypeS_dcpg : Fintype ↥S := Fintype.ofFinite _
 noncomputable local instance instFintypeS'_dcpg : Fintype ↥S' := Fintype.ofFinite _
 noncomputable local instance instFintypeQuotS_dcpg : Fintype (Γ ⧸ S) := Fintype.ofFinite _
@@ -375,7 +387,8 @@ then invoking the canonical `deflation_compatiblePair_naturality`. -/
 theorem deflation_compatiblePair_naturality_general
     (hS : S' = S.comap e.toMonoidHom)
     (eQ : (Γ' ⧸ S') ≃* (Γ ⧸ S))
-    (φQ : Rep.res eQ.toMonoidHom (Rep.quotientToInvariants A S) ≅ Rep.quotientToInvariants B S')
+    (φQ : Rep.res eQ.toMonoidHom (Rep.quotientToInvariants A S)
+      ≅ Rep.quotientToInvariants B S')
     (hcompatG : eQ.toMonoidHom.comp (QuotientGroup.mk' S')
         = (QuotientGroup.mk' S).comp e.toMonoidHom)
     (hcompatφ : ∀ x : (Rep.quotientToInvariants A S).V,
@@ -384,8 +397,8 @@ theorem deflation_compatiblePair_naturality_general
     deflation A S j hj ≫ (tateCohomologyIsoOfCompatiblePair eQ φQ j).hom
       = (tateCohomologyIsoOfCompatiblePair e φ j).hom ≫ deflation B S' j hj := by
   subst hS
-  haveI : Fintype ↥(S.comap e.toMonoidHom) := Fintype.ofFinite _
-  haveI : Fintype (Γ' ⧸ S.comap e.toMonoidHom) := Fintype.ofFinite _
+  have : Fintype ↥(S.comap e.toMonoidHom) := Fintype.ofFinite _
+  have : Fintype (Γ' ⧸ S.comap e.toMonoidHom) := Fintype.ofFinite _
   -- The group-descent condition pins `eQ` to the canonical quotient relabel.
   have heQ : eQ = quotRelabelEquiv e S := by
     apply MulEquiv.ext

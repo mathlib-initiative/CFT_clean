@@ -54,6 +54,7 @@ variable {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
 -- `exact E` is cheap, so no `maxHeartbeats` override is needed (default 200000 suffices);
 -- only `maxRecDepth` is bumped for the deep coefficient-object structure.
 -- blueprint.tex profinite-cohom:functor-limit (c) (Ind-side square, `indIso.inv` normal form)
+omit [Finite Q] in
 set_option maxRecDepth 8000 in
 /-- The Ind-side square `indIso_coinflation_corLayer_compat` rearranged into the
 `indIso.inv` normal form consumed (via `reassoc`) by the coind-side square.  Uses opaque
@@ -95,13 +96,11 @@ noncomputable def corLayerCoinvShapiroCompatIso (hNK : N ≤ K) :
     ≪≫ corLayerCoinvCompatIso B N K
 
 -- blueprint.tex profinite-cohom:functor-limit (c) (coindCoinvIso hom normal form)
--- Measured budget: the final `rfl` reconciles the four-factor `Iso.trans` normal form
--- of `coindCoinvIso` (which threads through `quotientToCoinvariantsIndCorLayerIso`,
--- `Rep.indCoindIso` and two `Functor.mapIso` layers) against the explicit RHS. That
--- defeq check must unfold the coind/quotientToCoinvariants functorial-action seam by whnf,
--- and overflows the default 200000 heartbeats; removing the override yields
--- "unsolved goals" (rfl fails to close) at this decl. Not covered by TRANSPORT-API.md.
 set_option maxHeartbeats 400000 in
+-- the final `rfl` reconciles the four-factor `Iso.trans` normal form of `coindCoinvIso`
+-- (through `quotientToCoinvariantsIndCorLayerIso`, `Rep.indCoindIso` and two `Functor.mapIso`
+-- layers) against the explicit RHS; it overflows the default 200000 heartbeats (measured:
+-- removing the override gives a `whnf` heartbeat timeout at the `rfl`).
 open Classical in
 /-- Unfolded description of `(coindCoinvIso hNK).hom` into its four `groupHomology`-free
 `Rep`-level factors. -/
@@ -111,12 +110,12 @@ theorem coindCoinvIso_hom (hNK : N ≤ K) :
         ≫ (quotientToCoinvariantsIndCorLayerIso B N K).hom
         ≫ (Rep.indCoindIso (corLayerCoinvCoeff B N K)).hom
         ≫ (coindFunctor k (corLayerSubgroup K N).subtype).map (corLayerCoinvCoeffIso hNK).hom := by
-  simp only [coindCoinvIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
   rfl
 
 /-! ### Coefficient-level naturality helpers (extracted so each has its own budget). -/
 
 -- blueprint.tex profinite-cohom:functor-limit (c) (compatible-pair relabel, `φ_sh` vs `φ_ind`)
+omit [Finite Q] in
 /-- The Shapiro-side compatible-pair relabel iso `φ_sh` factors `φ_ind` through the
 coefficient iso `corLayerCoinvCoeffIso` (`J`); on homology the two relabels differ by
 `groupHomology.map (id) J.hom`. -/
@@ -148,10 +147,11 @@ theorem groupHomologyIsoOfCompatiblePair_corLayerCoinvShapiro_hom (hNK : N ≤ K
 -- ceiling fails and the next `2^k*200000` step (800000) is required.  This is a
 -- Shapiro/coinflation defeq, not a cup degree-cast/seam pattern, so the TRANSPORT-API
 -- operations do not apply.
-open Classical in
 set_option maxHeartbeats 800000 in
+-- measured 428914 heartbeats (see the comment above): statement-size cost, not a loop
 set_option maxRecDepth 8000 in
 set_option backward.isDefEq.respectTransparency false in
+open Classical in
 /-- **Coinvariants-side coinflation/Shapiro compatibility square (route B).**
 
 `coinflationHomology` intertwines `shapiroHomologyIsoNeg` on the two ambient

@@ -58,9 +58,11 @@ the (subsingleton) `Normal`/`Fintype` instance on `↥H ⧸ (H ∩ W)`, exactly 
 `groupHomology` analogue of `tateLayerResCast`
 (`TateDeflationRestrictionCompat.lean`). Consumed by the homology bridge square. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) — homology analogue of tateLayerResCast
+@[implicit_reducible]
 noncomputable def homologyLayerResCast (W : OpenNormalSubgroup G) (n : ℕ) :
     groupHomology (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H)) n
-      ⟶ groupHomology (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H)) n :=
+      ⟶ groupHomology
+          (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H)) n :=
   -- Unlike `tateCohomologyFunctor` (which carries an explicit `Fintype (↥H ⧸ …)`
   -- argument, *data*, forcing an explicit `congrArg … ; Subsingleton.elim`),
   -- `groupHomology` takes no `Fintype` argument: the two objects differ only in the
@@ -71,6 +73,7 @@ noncomputable def homologyLayerResCast (W : OpenNormalSubgroup G) (n : ℕ) :
   eqToHom (by
     congr 1)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] [CompactSpace ↥H] in
 /-- The `homologyLayerResCast` cast is the identity morphism: the two objects it
 connects (`groupHomology` of `fixedRep …` over the `subgroupOf` subgroup vs. over
 `restrictionONS H W`) are *definitionally equal* — `restrictionONS_toSubgroup` is
@@ -99,8 +102,7 @@ theorem groupHomology_map_reflSymm_resSymmResHom_id {Q : Type u} [Group Q]
   refine (groupHomology.map_congr (g := MonoidHom.id Q) (ψ := 𝟙 X) ?_ ?_ n).trans
     (groupHomology.map_id (A := X) (n := n))
   · rfl
-  · simp only [Iso.refl_hom, Functor.map_id, Category.comp_id,
-      resSymmResHom_hom_toLinearMap]
+  · simp only [Iso.refl_hom]
     rfl
 
 /-- **General-`n` chain-level primitive for a two-`groupHomology.map` +
@@ -157,6 +159,44 @@ theorem groupHomology_map_comp_cast_square {k : Type u} [CommRing k]
   rw [← groupHomology.map_comp, ← groupHomology.map_comp]
   exact groupHomology.map_congr hf hφ n
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] [CompactSpace ↥H] in
+/-- The two presentations of the `normEndo` index subgroup met in the coefficient leg of
+`deflationHomology_transition_bridge_layer` agree: the `corLayer` presentation (`quotOfQuot V U`
+restricted to `corLayerSubgroup H V`, pulled back along `corLayerEquiv`) and the
+`restrictionONS` presentation (`quotOfQuot` of the restricted subgroups, pulled back along the
+identity relabel).  Both are `(U.subgroupOf H).map (mk' (V.subgroupOf H))`. -/
+-- blueprint.tex profinite-cohom:functor-limit (b) — corLayer vs restrictionONS index subgroup
+theorem corLayer_quotOfQuot_comap_eq_restrictionONS
+    {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
+    Subgroup.comap (corLayerEquiv H (V : Subgroup G)).toMonoidHom
+        ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
+          (corLayerSubgroup H (V : Subgroup G)))
+      = Subgroup.comap (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
+          (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)) := by
+  have hrefl : (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
+      = MonoidHom.id _ := rfl
+  rw [← corLayerEquiv_comap_layer H hVU, hrefl, Subgroup.comap_id]
+  rfl
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
+  [CompactSpace ↥H] in
+/-- Pointwise summand identity for the coefficient leg of
+`deflationHomology_transition_bridge_layer`: on the shared quotient `H ⧸ (V ∩ H)`, the
+restricted `A^V`-representation and the `(Res_H A)^{V ∩ H}`-representation both act by
+`A.ρ (lift c)` on the underlying `A`-vector. -/
+-- blueprint.tex profinite-cohom:functor-limit (b) — A^V vs (Res_H A)^{V∩H} action on vectors
+theorem quotientToInvariants_res_restrictionQuotientMap_ρ_coe
+    (V : Subgroup G) [V.Normal] (c : ↥H ⧸ V.subgroupOf H)
+    (x : (Rep.quotientToInvariants A V).V) :
+    (((Rep.res (restrictionQuotientMap H V) (Rep.quotientToInvariants A V)).ρ c x :
+        (Rep.quotientToInvariants A V).V) : A.V)
+      = (((Rep.quotientToInvariants (Rep.res H.subtype A) (V.subgroupOf H)).ρ c
+          ⟨(x : A.V), invariants_le_res x.2⟩ :
+          (Rep.quotientToInvariants (Rep.res H.subtype A) (V.subgroupOf H)).V) : A.V) := by
+  induction c using QuotientGroup.induction_on with
+  | H h => rfl
+
+omit [TotallyDisconnectedSpace G] in
 /-- **Homology-level bridge / transition deflation naturality square**
 (`profinite-cohom-18-2-4-1-2-2-1-1-3-1`).
 
@@ -197,7 +237,8 @@ theorem deflationHomology_transition_bridge_layer
     haveI : Fintype ↥(quotOfQuot (restrictionONS H V : Subgroup H)
         (restrictionONS H U : Subgroup H)) := Fintype.ofFinite _
     deflationHomology
-            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A (V : Subgroup G)))
+            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
+              (Rep.quotientToInvariants A (V : Subgroup G)))
             ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
               (corLayerSubgroup H (V : Subgroup G))) n
         ≫ (groupHomologyIsoOfCompatiblePair
@@ -311,65 +352,39 @@ theorem deflationHomology_transition_bridge_layer
     refine LinearMap.ext fun x => ?_
     refine Subtype.ext ?_
     classical
-    haveI : Fintype (↥H ⧸ ((V : Subgroup G).subgroupOf H)) := Fintype.ofFinite _
-    -- Abbreviations for the two `normEndo` index subgroups of `G₀ := ↥H ⧸ (V:Subgroup G).subgroupOf H`.
-    -- `W_L` is the `corLayer` presentation, `W_R` the `restrictionONS` presentation; they are
-    -- provably equal (both = `(U.subgroupOf H).map (mk' (V.subgroupOf H))`).
-    have hWLWR :
-        (Subgroup.comap (corLayerEquiv H (V : Subgroup G)).toMonoidHom
-          ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
-            (corLayerSubgroup H (V : Subgroup G))))
-          = (Subgroup.comap (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
-              (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H))) := by
-      have hrefl : (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
-          = MonoidHom.id _ := rfl
-      rw [← corLayerEquiv_comap_layer H hVU, hrefl, Subgroup.comap_id]
-      rfl
-    -- Pointwise summand identity: on the shared quotient group both quotient-reps act by
-    -- `A.ρ (lift h)` on the underlying `A`-vector `x.1`.
-    have key : ∀ c : ↥H ⧸ ((V : Subgroup G).subgroupOf H),
-        (((Rep.res (restrictionQuotientMap H (V : Subgroup G)) (Rep.quotientToInvariants A (V : Subgroup G))).ρ c x :
-            (Rep.quotientToInvariants A (V : Subgroup G)).V) : A.V)
-          = (((Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).ρ c
-              ⟨(x : A.V), invariants_le_res x.2⟩ :
-              (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).V) : A.V) := by
-      intro c
-      induction c using QuotientGroup.induction_on with
-      | H h => rfl
+    have : Fintype (↥H ⧸ ((V : Subgroup G).subgroupOf H)) := Fintype.ofFinite _
+    -- The two `normEndo` index subgroups of `↥H ⧸ (V:Subgroup G).subgroupOf H`: the `corLayer`
+    -- presentation `W_L` and the `restrictionONS` presentation `W_R` are equal.
+    have hW := corLayer_quotOfQuot_comap_eq_restrictionONS H hVU
     -- Collapse each side (all wrappers are identity-on-vectors) to a `normEndo` sum, then reindex
-    -- along the subgroup equality `hWLWR`.
-    trans (((normEndo (Rep.res (restrictionQuotientMap H (V : Subgroup G)) (Rep.quotientToInvariants A (V : Subgroup G)))
+    -- along `hW`.
+    trans (((normEndo (Rep.res (restrictionQuotientMap H (V : Subgroup G))
+          (Rep.quotientToInvariants A (V : Subgroup G)))
         (Subgroup.comap (corLayerEquiv H (V : Subgroup G)).toMonoidHom
           ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
             (corLayerSubgroup H (V : Subgroup G)))) x :
         (Rep.quotientToInvariants A (V : Subgroup G)).V) : A.V))
-    · -- LHS collapse: the `corLayer` composite coefficient chain
-      -- `layerBridgeCoeffIncl ∘ corLayerBridgeCoeff ∘ resSymmResHom ∘ coeffNorm ∘ toCoinvariantsMkQ`
-      -- is identity-on-underlying-`A`-vectors post-composed with the `W_L`-norm, so applied to `x`
-      -- and coerced to `A.V` it equals `↑(normEndo A₀ W_L x)`.  All wrappers
-      -- (`corLayerBridgeCoeff`/`layerBridgeCoeffLin`/`resSymmResHom`) are the identity on carriers;
-      -- the residual is pure coercion-normalization (see child `-2-2`).
+    · -- LHS collapse: the `corLayer` coefficient chain (`layerBridgeCoeffIncl`,
+      -- `corLayerBridgeCoeff`, `resSymmResHom`, `coeffNorm`, `toCoinvariantsMkQ`) is the
+      -- `W_L`-norm on underlying `A`-vectors; every wrapper is the identity on carriers.
+      simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
+        LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, layerBridgeCoeffIncl,
+        layerBridgeCoeffLin, corLayerBridgeCoeff]
       rfl
-    trans (((normEndo (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H))
+    trans (((normEndo
+          (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H))
         (Subgroup.comap (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
           (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)))
         ⟨(x : A.V), invariants_le_res x.2⟩ :
         (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).V) : A.V))
     · rw [normEndo_apply, normEndo_apply, Submodule.coe_sum, Submodule.coe_sum]
-      have he : ∀ a : (↥H ⧸ ((V : Subgroup G).subgroupOf H)),
-          a ∈ (Subgroup.comap (corLayerEquiv H (V : Subgroup G)).toMonoidHom
-              ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
-                (corLayerSubgroup H (V : Subgroup G))))
-            ↔ a ∈ (Subgroup.comap (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
-                (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H))) :=
-        fun a => ⟨fun ha => hWLWR ▸ ha, fun ha => hWLWR.symm ▸ ha⟩
-      refine Finset.sum_equiv (Equiv.subtypeEquivRight he)
+      refine Finset.sum_equiv (Equiv.subtypeEquivRight fun a => by rw [hW])
         (fun i => iff_of_true (Finset.mem_univ i) (Finset.mem_univ _)) (fun τ _ => ?_)
-      exact key _
-    · -- RHS collapse: symmetric to the LHS collapse for the `restrictionONS`/`infTrans` composite
-      -- `fixedInclRes ∘ (resFunctor id).map (infTransBridgeCoeff ∘ resSymmResHom ∘ coeffNorm ∘ …)`;
-      -- coerced to `A.V` it equals `↑(normEndo B W_R ⟨x.1, _⟩)`.  Identity-on-carriers wrappers again
-      -- (`infTransBridgeCoeff`/`fixedInclRes`/`resSymmResHom`); pure coercion-normalization (child `-2-2`).
+      exact quotientToInvariants_res_restrictionQuotientMap_ρ_coe A H _ _ x
+    · -- RHS collapse: symmetric, for the `restrictionONS`/`infTrans` chain (`fixedInclRes`,
+      -- `infTransBridgeCoeff`, `resSymmResHom`, `coeffNorm`): the `W_R`-norm on vectors.
+      simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
+        LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, infTransBridgeCoeff]
       rfl
 
 end HomologyDeflationTransitionBridge

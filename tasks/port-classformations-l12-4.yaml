@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l12-4
 title: "Port 1 ClassFormations module(s), import level 12, slab 7: WholeLayerCompact"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l05-1, port-classformations-l07-1, port-classformations-l11-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,37 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 12).
+
+  2026-10-01 (session 1): CFT/ClassFormations/WholeLayerCompact.lean ported, green, GATE PASS.
+  - Retired names repointed: `fixedRep A U` → `Rep.quotientToInvariants A U` (map row; statement and proof sites).
+  - Rule 1: `attribute [local instance] Fintype.ofFinite` → module-specific
+    `noncomputable local instance instFintypeOfFiniteWholeLayerCompact` (TechDebt Part I §21 recipe, as in l11-1).
+  - Scoped flags: 13 of 18 dead (removed after a one-at-a-time removal build, then all together); the four defs
+    that carried them (`wholeLayerBoundaries`, `wholeQuotTopology`, `scBoundaries`, `scQuotTopology`) were
+    checked by hashing type and value before/after — identical. The five remaining `.types false` markers are
+    load-bearing at tactic level with no `CFT` constant in their load-bearing sets → annotated `upstream`
+    (keys `CFT.ClassFormations.WholeLayerCompact::backward.isDefEq.respectTransparency.types=false::<decl>`);
+    three hidden upstream rows annotated `::upstream::<decl>`; the rest are convention.
+  - Tagged `@[implicit_reducible]` (iso relabels of `ShortComplex.moduleCatHomologyIso`):
+    `wholeLayerHomologyEquiv`, `scHomologyEquiv` (verdict files under dashboard/definitions/). Result: hidden
+    `ours` 0, declared `ours` 0 (.lake/seams3.json).
+  - Long proofs: `flexLayer_continuous_inclusion` (115 → 69 lines) — extracted `flexLayerCycles_map_inclusion_mem`
+    and `flexLayer_continuous_inclusion_cycles` (new theorems, both seam-free; the first no longer needs the
+    `.types` marker: `change` to the composite, `rw [comm, ModuleCat.hom_comp, LinearMap.coe_comp]`, `change`
+    to the application). Five more proofs of 44–72 lines carry three-question comments. Construction-level
+    follow-up noticed, not filed: `flexLayerTopology`/`wholeLayerTopology` are not defined as `scLayerTopology`,
+    so the descent glue of `scLayer_continuous_homologyMap` is repeated in two theorems.
+  - Warnings cleared: 90 `letI`/`haveI` → `let`/`have` (linter suggestions applied at the reported columns),
+    7 `show` → `change`, deprecated `*.topologicalAddGroup*` → `*.isTopologicalAddGroup*`,
+    `continuous_finset_sum` → `continuous_finsetSum`, `simp only [if_pos h]` → `simp only [h, ↓reduceIte]`,
+    unused section instances via `omit … in`, long lines wrapped.
+  Lessons:
+  - Next time, when a `.types false` marker guards a `simp only [LinearMap.comp_apply]`/`Function.comp_apply`
+    that silently does nothing (the argument's type is `(sc i).X₂`, the function's domain `(tateComplex _).X i`),
+    replace it by `change` to the composite form, `rw [ModuleCat.hom_comp, LinearMap.coe_comp]`, then `change`
+    to the plain application — seam-free and marker-free.
+  - Next time, test scoped options one-at-a-time with a scripted removal build (≈5 s per build for a 1300-line
+    module here) and then all-removable-together; for defs, compare `hash ci.type`/`hash ci.value!` before/after.
+  - Watch for the `rename fixedRep → Rep.quotientToInvariants` pushing lines over 100 chars: wrap them in the
+    same pass, before the first build, to keep the warning list readable.
+

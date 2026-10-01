@@ -78,12 +78,19 @@ notes: |
     existing `CFT.Foundations.shiftUpMap` api-lemma verdict). The sealed equation sides
     `tateCup_assoc_shift_left_up_core_rhs_{lhs,rhs}` were opened with `unfold` (hidden `ours` seam in
     both consumers, seamcheck .lake/seams.json: hidden ours 2); now `rw [<def>]` (equation lemma);
-    verdict files written (api-lemma). Gate seamcheck after the fix: 18 theorems, hidden ours 0,
-    declared ours 0, GATE PASS. Remaining FAILs are Mathlib-only (`tateδ_shiftUp_tail_bridge`:
-    Eq.mpr/eqToHom; `tateCup_assoc_shift_left_up_core`: empty CFT residual; convention) and one
-    NOT-CAPTURED DEFAULT-FAIL
-    (`isTateCupAssoc_shift_mid_up_rhs`: the checker's default re-check times out at 400k heartbeats;
-    the build is fine). No declared seams, no annotations, no map entries.
+    verdict files written (api-lemma). Review round 2 (reviewer §C18): the terminal default `rfl`
+    of `tateCup_assoc_shift_left_up_core` (the earlier notes wrongly called its ~60-constant Mathlib
+    residual a "convention"; it was defeq abuse) is now
+    `rw (transparency := .implicit) [eqToHom_refl, Category.id_comp]`. Localised the former
+    NOT-CAPTURED DEFAULT-FAIL of `isTateCupAssoc_shift_mid_up_rhs` by per-tactic `with_implicit` /
+    implicit `rw` on a scratch copy: every rw step and the final `rfl` pass at implicit; the
+    default-transparency steps were the two plain `rw [...]` and the `subst e; simp` inside `hbr`
+    (made `rw (transparency := .implicit)` / an explicit `eqToHom_refl, id_tensorHom_id, id_comp`
+    rewrite). `tateδ_shiftUp_tail_bridge`'s `simp only [eqToHom_refl, id_comp, comp_id]` (seamcheck:
+    ARG Category.comp_id, needs Eq.mpr/eqToHom) is likewise an implicit `rw` chain now.
+    Seamcheck `.lake/seams3.json`: 18 theorems, FAIL 0, hidden 0, declared 0, 561 ms total (was
+    ~25 min, dominated by the mid_up_rhs default re-check). No declared seams, no annotations, no
+    map entries.
   Lessons:
   - Next time, never `pkill -f seamcheck` (or any pattern that also occurs in the worker prompt): the
     tend-agent processes carry the prompt text on their command line, so the pattern kills your own
@@ -93,6 +100,8 @@ notes: |
     `shiftUp`/`shiftUpShortComplex` `implicit_reducible` it usually collapses (114 → 11 lines here).
   - Watch for `unfold <sealed def>` (ELABORATION.md technique 4 seals): seamcheck reports it as a
     hidden `ours` seam on the sealed def; `rw [<def>]` (its equation lemma) removes it.
-  - Measured cost: `seamcheck.py --jobs 4 CFT.Cup.TateAssocShiftUpB` ≈ 25 min wall for 18 theorems
-    (one 400k-heartbeat default re-check dominates); start it with nohup and test edits on a scratch
-    copy with `lake env lean .lake/scratch/X.lean` (~9 s) meanwhile, never rebuilding the olean under it.
+  - Next time seamcheck reports a FAIL with only Mathlib `needs` (or a NOT-CAPTURED DEFAULT-FAIL),
+    do not file it as "convention": replace each terminal `rfl` / `simp only [eqToHom_refl, id_comp,
+    comp_id]` / plain `rw` by `rw (transparency := .implicit) [...]` on a scratch copy
+    (`lake env lean .lake/scratch/X.lean`, ~5 s); here that cleared all three residual FAILs and cut
+    `seamcheck.py CFT.Cup.TateAssocShiftUpB` from ~25 min to 7 s wall.

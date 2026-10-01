@@ -93,7 +93,8 @@ theorem isTateCupAssoc_shift_mid_up_rhs (A B C : Rep k G) (p q r : ℤ) :
       (𝟙 (tateCohomology A p) ⊗ₘ tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) (q + 1) r),
     tensorHom_comp_tensorHom, Category.id_comp,
     tateCup_shiftUp_delta_left B C (B ⊗ C) (𝟙 (B ⊗ C)) q r]
-  rw [id_tensorHom, whiskerLeft_comp, whiskerLeft_comp, ← id_tensorHom, ← id_tensorHom,
+  rw (transparency := .implicit) [id_tensorHom, whiskerLeft_comp, whiskerLeft_comp,
+    ← id_tensorHom, ← id_tensorHom,
     ← id_tensorHom]
   have hbr : ∀ (m n : ℤ) (e : m = n) {W : ModuleCat k}
       (w : tateCohomology (A ⊗ (B ⊗ C)) (p + n) ⟶ W),
@@ -102,8 +103,10 @@ theorem isTateCupAssoc_shift_mid_up_rhs (A B C : Rep k G) (p q r : ℤ) :
         tateCup A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C))) p n ≫ w =
       tateCup A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C))) p m ≫
         eqToHom (congrArg (tateCohomology (A ⊗ (B ⊗ C))) (by rw [e])) ≫ w := by
-    intro m n e W w; subst e; simp
-  rw [Category.assoc, Category.assoc,
+    intro m n e W w; subst e
+    rw (transparency := .implicit) [eqToHom_refl, eqToHom_refl,
+      MonoidalCategory.id_tensorHom_id, Category.id_comp]
+  rw (transparency := .implicit) [Category.assoc, Category.assoc,
     hbr ((q + r) + 1) (q + 1 + r) (by ring),
     ← Category.assoc (𝟙 (tateCohomology A p) ⊗ₘ
         TateCohomology.δ (shiftUpShortComplex_shortExact (B ⊗ C)) (q + r))
@@ -208,8 +211,9 @@ theorem tateδ_shiftUp_tail_bridge {X Y Z Z' : Rep k G} (α : Z ⟶ Z') (a : X �
   subst e e₁ e₃
   have hnat := tateδ_shiftUpShortComplex_naturality α n
   simp only [shiftUpShortComplexHom_τ₁, shiftUpShortComplexHom_τ₃] at hnat
-  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
-  rw [hnat, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc, hsq]
+  rw (transparency := .implicit) [eqToHom_refl, eqToHom_refl, eqToHom_refl,
+    Category.id_comp, Category.id_comp, Category.comp_id, Category.comp_id,
+    hnat, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc, hsq]
 
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 /-- **Associator-tail bridge for the first-slot upward combine core RHS**

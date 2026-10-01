@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-01** at `aa6b78312` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-02** at `04a95ea14` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,8 +8,8 @@ Generated **2026-10-01** at `aa6b78312` · interactive dashboard: `dashboard/ind
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 1187 | 273 |
-| respectTransparency | 616 | 170 |
+| change *(soft)* | 1186 | 273 |
+| respectTransparency | 615 | 170 |
 | erw | 458 | 74 |
 | linter | 67 | 31 |
 | maxHeartbeats | 47 | 26 |
@@ -17,9 +17,9 @@ Generated **2026-10-01** at `aa6b78312` · interactive dashboard: `dashboard/ind
 | other | 3 | 3 |
 | defeqAttrib | 2 | 1 |
 | sorry | 1 | 1 |
-| **total (strict)** | **1218** | **216** |
+| **total (strict)** | **1217** | **216** |
 
-Severity: 1 critical · 529 medium · 688 low · 1187 soft
+Severity: 1 critical · 529 medium · 687 low · 1186 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -63,12 +63,12 @@ A *seam* is a proof step that typechecks only because a `CFT.*` definition unfol
 
 | verdict | definitions |
 |---|---:|
-| tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 1120 |
+| tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 1121 |
 | api-lemma — a read-off lemma replaces the unfolding | 227 |
 | restructured — the definition itself was reshaped | 13 |
 | deferred — fix verified, lands in a named task | 0 |
 | **difficult — intrinsic: the construction roadmap** | **9** |
-| **total** | **1369** |
+| **total** | **1370** |
 
 Inherited hidden `ours` seams in pre-existing modules: **141** remaining of 372 when the baseline was created (2026-09-29), in 84 baselined modules (36 now clear). The baseline only shrinks; the gate does not charge these seams to a PR.
 

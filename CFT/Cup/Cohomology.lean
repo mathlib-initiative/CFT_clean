@@ -157,6 +157,7 @@ noncomputable abbrev Bcoc : Submodule k (Zcoc A n) :=
 
 /-- Concrete quotient description of group cohomology:
 `groupCohomology A n ≃ₗ[k] (Zⁿ ⧸ Bⁿ)`. -/
+@[implicit_reducible]
 noncomputable def cohomologyQuotEquiv :
     groupCohomology A n ≃ₗ[k] (Zcoc A n ⧸ Bcoc A n) :=
   (cochainSC A n).moduleCatHomologyIso.toLinearEquiv
@@ -397,6 +398,7 @@ theorem cupH_hBN (A B : Rep k G) (p q : ℕ) :
 `cupCochain` through the concrete quotient description `cohomologyQuotEquiv`. This
 is a genuine bilinear `def`; it contains no `sorry` and is axioms-clean (the Leibniz
 identities it descends through are proved). -/
+@[implicit_reducible]
 noncomputable def cupH (A B : Rep k G) (p q : ℕ) :
     groupCohomology A p →ₗ[k] groupCohomology B q →ₗ[k] groupCohomology (A ⊗ B) (p + q) :=
   ((bilinearQuotient (cupCochain A B p q) (Zcoc A p) (Bcoc A p) (Zcoc B q) (Bcoc B q)

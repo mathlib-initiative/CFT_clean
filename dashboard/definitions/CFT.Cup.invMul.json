@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.invMul",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (wrapper: `Rep.ofHom` of `invMulLift` with its intertwining proof)",
+   "outcome": "left the load-bearing set of cupH_inf (remaining: CFT.Cup.cupCoeff, which has its own api-lemma verdict); module green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Cup.TateGroupIso CFT.Cup.Functorial (before the tag) vs --out .lake/seams3.json (after): cupH_inf needed CFT.Cup.invMul before, not after"
+  }
+ ],
+ "reason": "Same consumer as invMulLift: the invariants-multiplication pairing is compared elementwise.",
+ "wrapper": "Rep.ofHom of invMulLift",
+ "task": "port-cup-l22-1",
+ "date": "2026-10-01"
+}

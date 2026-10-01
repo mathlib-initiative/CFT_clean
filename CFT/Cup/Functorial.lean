@@ -200,6 +200,7 @@ theorem cupHPairing_naturality (A A' B B' C C' : Rep k G)
 
 open CFT.Foundations
 
+set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:res-cor-inf (i): conjugation is a ring map for `∪`
 /-- **Conjugation compatibility** (blueprint `cup:res-cor-inf`(i)). For a closed
 subgroup `H ⊆ G` and `σ ∈ G`, conjugation `σ_*` (`foundations:conj`) commutes with
@@ -231,6 +232,7 @@ theorem cupH_conj (A B : Rep k G) (H : Subgroup G) (σ : G) (p q : ℕ)
   -- diagonal; on the right by `cupCoeff` of the two `conjCoeff` maps.
   rfl
 
+set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:res-cor-inf (iii): restriction is a ring map for `∪`
 /-- **Restriction compatibility** (blueprint `cup:res-cor-inf`(iii)). For a closed
 subgroup `H ⊆ G`, restriction `res` (`foundations:res`) commutes with the cup
@@ -907,6 +909,7 @@ noncomputable def invMul (A B : Rep k G) (H : Subgroup G) [H.Normal] :
 
 /-! ## Inflation compatibility (`cup:res-cor-inf`(ii)) -/
 
+set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:res-cor-inf (ii): inflation is a ring map for `∪`
 /-- **Inflation compatibility** (blueprint `cup:res-cor-inf`(ii)). For a normal
 subgroup `H ⊴ G`, `α ∈ Hᵖ(G/H, Aᴴ)`, `β ∈ Hᵍ(G/H, Bᴴ)` and all ordinary

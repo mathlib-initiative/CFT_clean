@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.mixedLayerTargetSystem",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/MixedLayerRes.lean (ported in this task)",
+   "outcome": "tagged for its downstream consumers (MixedTarget*, ResSylowClosed)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportSystems CFT.ProfiniteCohomology.MixedLayerRes: hidden `ours` 7 (before the tags) -> 0 (after); `lake build` of both modules green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `Functor.mk` of known objects and of the maps `mixedLayerInflationMap`, the functor laws `Prop` fields (the shape of `finiteLayerSystemCont`).",
+ "task": "port-profinitecohomology-l10-2",
+ "date": "2026-10-05"
+}

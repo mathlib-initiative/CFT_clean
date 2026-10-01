@@ -61,8 +61,12 @@ Restriction of the quotient projection `quotientProj h : G ⧸ V →* G ⧸ U`
 Gₚ U` (`layerImage_quotientProj`, `Sylow.lean`). Built via `.codRestrict` (the
 image lies inside `layerImage Gₚ U`). Continuous since both groups are finite /
 discrete (`contMixedLayerProj`). Layer-image analogue of the quotient map
-`QuotientTopGroup.map V U (.id G) h` of `Inflation.lean`. -/
+`QuotientTopGroup.map V U (.id G) h` of `Inflation.lean`.
+
+`@[implicit_reducible]`: a transparent wrapper — `MonoidHom.codRestrict` of the known composite
+`quotientProj h ∘ subtype`, the membership a `Prop` side goal. -/
 -- blueprint.tex foundations:res-sylow (Prop): the layer-image transition maps `GₚV/V ↠ GₚU/U`.
+@[implicit_reducible]
 noncomputable def mixedLayerProj (_A : Rep.{u} k G) (Gₚ : ClosedSubgroup G)
     {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
@@ -349,7 +353,7 @@ lemma quotQuotMap_comp_layerImage_subtype {V U : OpenNormalSubgroup G}
       = (contSubtype (layerImage Gₚ.toSubgroup U)).comp (contMixedLayerProj A Gₚ h) := by
   ext ⟨q, hq⟩
   induction q using QuotientGroup.induction_on with
-  | _ g => rfl
+  | _ g => exact (quotientProj_mk h g).symm
 
 omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- The mixed leg `mixedLayerRes A Gₚ V n` (`ResSylow.lean`) as **one** continuous-cohomology

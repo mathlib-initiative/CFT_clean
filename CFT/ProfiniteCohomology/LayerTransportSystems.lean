@@ -81,8 +81,12 @@ Its degree-`U` object is
 `finiteLayerSystemCont`, so no new functor-law bookkeeping is needed.
 
 **Codomain, not the domain**: this system carries `(res A)^{H∩U}`, which is in
-general strictly larger than the domain side's `A^U` (module docstring). -/
+general strictly larger than the domain side's `A^U` (module docstring).
+
+`@[implicit_reducible]`: a transparent wrapper — the functor composite
+`restrictionIndexFunctor H ⋙ finiteLayerSystemCont _ n ⋙ forgetTopModuleCat k`. -/
 -- blueprint.tex triviality:sylow (2) (the `H/(H∩U)`-side direct system over `U`)
+@[implicit_reducible]
 noncomputable def hSideLayerSystem (hHc : IsClosed (H : Set G)) (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k :=
   haveI : CompactSpace ↥H := isCompact_iff_compactSpace.mp hHc.isCompact
@@ -120,8 +124,12 @@ normal): the quotient projection `G ⧸ V ↠ G ⧸ U` (`QuotientGroup.map … (
 restricts to a group homomorphism between the two layer subgroups `HV/V = (layerHom H V).range`
 and `HU/U = (layerHom H U).range`.  It is well-defined because for `g ∈ H` we
 have `q (mk'_V g) = mk'_U g = layerHom H U g`, so the image of `HV/V` lands in
-`HU/U`. -/
+`HU/U`.
+
+`@[implicit_reducible]`: a transparent wrapper — `MonoidHom.codRestrict` of the known composite
+`QuotientGroup.map … ∘ subtype`, the membership a `Prop` side goal. -/
 -- blueprint.tex triviality:sylow (2) (the layer-group tower `HV/V ↠ HU/U`)
+@[implicit_reducible]
 noncomputable def layerRangeMap {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
     (layerHom H V).range →* (layerHom H U).range :=
@@ -173,8 +181,12 @@ oriented for the sub-quotient groups `HV/V →* HU/U`.
 
 Equivariance: on the class `mk'_V a` of `HV/V` the source acts through
 `layerRangeMap H h (mk'_V a) = mk'_U a ∈ HU/U`, i.e. by `A.ρ a`, and the target
-by the `A^V`-action `A.ρ a`; the fixed-submodule inclusion intertwines these. -/
+by the `A^V`-action `A.ρ a`; the fixed-submodule inclusion intertwines these.
+
+`@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of `Submodule.inclusion`, the
+intertwining a `Prop` side goal. -/
 -- blueprint.tex triviality:sylow (2) (coefficient inclusion `A^U ↪ A^V`, domain side)
+@[implicit_reducible]
 noncomputable def domCoeffIncl {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
     haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -196,8 +208,11 @@ noncomputable def domCoeffIncl {V U : OpenNormalSubgroup G}
 `groupCohomology.map` applied to the layer-group tower map `layerRangeMap H h`
 and the coefficient inclusion `domCoeffIncl A H h`.  Both layer groups are finite,
 so this is the ordinary-cohomology transition map that lifts to continuous
-cohomology through `finiteGroupCohomologyIso`. -/
+cohomology through `finiteGroupCohomologyIso`.
+
+`@[implicit_reducible]`: a transparent wrapper — one `groupCohomology.map` of known maps. -/
 -- blueprint.tex triviality:sylow (2) (ordinary domain-side inflation)
+@[implicit_reducible]
 noncomputable def layerRangeInflMap {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) (n : ℕ) :
     haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -252,8 +267,12 @@ groups are finite discrete), exactly as `continuousLayerTransportMap` transports
 
 Its degree-`U` domain object is the DOMAIN of `continuousLayerTransportMap A H U n`
 (`LayerTransportCont.lean`); it is NOT term-wise isomorphic to the codomain-side
-system `hSideLayerSystem`. -/
+system `hSideLayerSystem`.
+
+`@[implicit_reducible]`: a transparent wrapper — the composite of `layerRangeInflMap` with the
+two known isos `finiteGroupCohomologyIso`. -/
 -- blueprint.tex triviality:sylow (2) (continuous domain-side inflation)
+@[implicit_reducible]
 noncomputable def uSideInflationMap {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) (n : ℕ) :
     (forgetTopModuleCat k).obj
@@ -300,8 +319,12 @@ Its degree-`U` object is the DOMAIN of `continuousLayerTransportMap A H U n`
 
 **Domain, not the codomain**: this system carries the smaller coefficient `A^U`
 (over `HU/U ⊆ G ⧸ U`), which is NOT term-wise isomorphic to the codomain-side
-`hSideLayerSystem`'s `(res A)^{H∩U}`. -/
+`hSideLayerSystem`'s `(res A)^{H∩U}`.
+
+`@[implicit_reducible]`: a transparent wrapper — `Functor.mk` of known objects and of the maps
+`uSideInflationMap`, the functor laws `Prop` fields. -/
 -- blueprint.tex triviality:sylow (2) (the `HU/U`-side direct system over `U`)
+@[implicit_reducible]
 noncomputable def uSideLayerSystem (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k where
   obj U :=

@@ -58,6 +58,49 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-06 (worker, session 1): all six modules ported; full `lake build` green; gate run recorded below.
+  Repointed (retirement map): `fixedRep X U` -> `Rep.quotientToInvariants X U` (all six); `CFT.Foundations.cohomology` ->
+  `groupCohomology` (ResSylow); `map_hom_congr ?_ _ _ ?_ n` -> `groupCohomology.map_congr ?_ ?_ n` (LayerTransportRes);
+  `resFunctor_map_shortExact f h` -> `(Rep.shortExact_res f).2 h` (HomologyMackeyHonestSES, TechDebt §C4 table row);
+  `CFT.Foundations.isIso_groupCohomology_map_of_mulEquiv` (retired, 36717c2c8: "an 8-line corollary of
+  groupCohomology.mapIso") -> private `isIso_map_mulEquiv_id` in ResSylow, proved from `groupCohomology.mapIso`.
+  Reshaped (CONTCOHOM_TOPREP.md §2): ResSylow (listed) and LayerTransportCont (added to reshaped_modules.json: its one
+  def is typed with the functor-level `(continuousCohomology k X n).obj`). ResSylow: `fixedRepTop A V` ->
+  `(relInvariantsFunctor k V).obj (discreteModel A)`; `continuousInf A n U` -> `continuousInf (discreteModel A) n U`;
+  `continuousInflationMap A n h` -> `continuousInflationMap (discreteModel A) n h`; finiteLayerContApexIso /
+  subgroupLayerContApexIso / mixedLayerRes now precede finiteGroupCohomologyIso / continuousRes by the layer iso
+  `relInvariantsDiscreteModelIso` (the old definitional `fixedRepTop A V = discreteModel (fixedRep A V)` is gone);
+  continuousLayerRes_apex_square is now `finiteLayerResSquareHomology` (FiniteLayerResSquare, new import);
+  exists_layer_res_zero re-proved through `isColimit_forget_finiteLayerCocone` for H + `isColimitWhiskerEquiv` +
+  `Concrete.isColimit_exists_of_rep_eq` (the JointSurjectivity pattern) — the source's `erw [hz]` and three
+  `:= rfl` defeq ladders are gone. Nothing dropped. `omit [...] in` added on 11 ResSylow theorems (zero-warning rule;
+  unused section instances); `layer_conclusion` keeps its unused `hA`/`hn` (statement) via `have _ := hA` (TechDebt.md §21).
+  Tagged @[implicit_reducible] (wrappers): `transportCoeff` (LayerTransport, `Rep.ofHom` of `Submodule.inclusion`),
+  `coinvariantsSESCokernel` (`ShortComplex.cokernelSequence` of a known map), `coinvariantsSESImage` (`ShortComplex.mk`
+  of known maps) — verdict files under dashboard/definitions/. Declared seams: none; all four ResSylow
+  `set_option backward.isDefEq.respectTransparency false in` and LayerTransportRes's one were dead after the reshape /
+  after the transportCoeff tag + `layerGroupEquiv_mk` rewrite. File-level `attribute [local instance] Fintype.ofFinite`:
+  deleted outright in HonestSES and TransportTailNormalForm, named private local instance in HomologyMackeyMatching;
+  file-level `openClassical` linter option + `open scoped Classical` deleted from HomologyMackeyMatching (the proofs'
+  own `classical` suffices; one `rfl` became `Finset.sum_congr` + `convert rfl` across Fintype instances).
+  TransportTailNormalForm: one of three `maxHeartbeats 400000` was dead (corLayerCoeffHomologyTransport), two kept with
+  the linter-required comment after `in`. Long proofs: res_layerImage_eq_zero_of_continuousLayerRes was 50 lines ->
+  extracted `map_mem_primaryComponent` and `isIso_map_mulEquiv_id` (36 lines now); no proof > 40 left.
+  Lessons:
+  - Next time, for a reshaped module that used `fixedRepTop A V = discreteModel (fixedRep A V)` definitionally, look
+    for the landed `relInvariantsDiscreteModelIso` square first (`FiniteLayerResSquare.finiteLayerResSquareHomology`):
+    the apex isos become `forget.mapIso (functor.mapIso relIso) ≪≫ finiteGroupCohomologyIso` and the old square proofs
+    collapse to one `rw [...]; exact (finiteLayerResSquareHomology ..).symm`.
+  - Watch for `set HH := Gₚ.toSubgroup with hHH` in a proof the checker must re-typecheck: in exists_layer_res_zero it
+    made seamcheck's default re-check time out (DEFAULT-FAIL / NOT-CAPTURED, needs list = 40 Mathlib cohomology
+    internals); the same proof with `Gₚ.toSubgroup` spelled out, or split into two theorems, is clean (measured with a
+    scratch module `CFT/ProfiniteCohomology/ScratchRS.lean` + `seamcheck --cache none`, ~2.5 min per run).
+  - Next time, port a colimit-vanishing argument through `Concrete.isColimit_exists_of_rep_eq` on the forgotten
+    `ModuleCat` cocone (`isColimit_forget_finiteLayerCocone` + `Functor.Final.isColimitWhiskerEquiv`), as
+    JointSurjectivity does, instead of transporting the TopModuleCat colimit apex by `coconePointUniqueUpToIso`: that
+    route needed `erw` and three `:= rfl` ladders at port-source.
+  - seamcheck on ResSylow (13 theorems) takes ~20 min with `--jobs 1`; run it with `setsid nohup` (a plain `nohup … &`
+    is killed when the bash tool call returns).
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 9).

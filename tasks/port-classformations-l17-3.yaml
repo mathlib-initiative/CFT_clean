@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l17-3
 title: "Port 1 ClassFormations module(s), import level 17, slab 9: RestrictedNormSESDeltaNaturalityLE"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l13-3, port-classformations-l16-4, port-profinitecohomology-l02-4]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -60,3 +60,26 @@ notes: |
   frozen) but replace its ≈70-line proof by `CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk A c` and drop
   its `set_option backward.isDefEq.respectTransparency.types false in` marker (precedent:
   `modHomIso_tateNegOneToH0_H0Iso_mk_res` in `ClassFormations/TateLESBoundaryZeroSnakeDeflationKerMap.lean`).
+  2026-10-02 (port-classformations-l17-3, worktree_000226): DONE. `RestrictedNormSESDeltaNaturalityLE` ported, GATE PASS,
+  seamcheck 0 fails / 2 checked, no markers, no annotations, no definition verdicts needed.
+  - Retired names: `fixedRep A₃ V.toSubgroup` → `Rep.quotientToInvariants A₃ V.toSubgroup` (map row, §C4).
+  - File-level `attribute [local instance] Fintype.ofFinite` → private local instance (precedent
+    `TateLESBoundaryZeroSnakeDeflationKerMap`). All three per-declaration options (`maxHeartbeats 400000/800000`,
+    `respectTransparency.types false`) were dead and removed.
+  - `modHomIso_tateNegOneToH0_H0Iso_mk''` (statement frozen) now a one-line term proof via
+    `CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk`, as the earlier note asked.
+  - `kerLegLE_comp_kernel_ι`: hidden seam removed by proof repair (no tags): `obtain ⟨c, rfl⟩ := mk_surjective _ w` →
+    `refine Submodule.Quotient.induction_on _ w fun c => ?_`; `show … from rfl` on `restrictedDeflationModHomZeroLE` →
+    `rw [restrictedDeflationModHomZeroLE, ModuleCat.hom_ofHom, Submodule.mapQ_apply]`; the `change` to
+    `Coinvariants.mk` → `rw [Rep.coinvariantsMk_app_hom]`; terminal `rfl` → `rw [restrictedCoeffNormLEVal,
+    LinearMap.comp_apply, Representation.IntertwiningMap.toLinearMap_apply]`.
+  Lessons:
+  - Next time seamcheck reports a FAIL with `captured: False` and a heartbeat-timeout `err` (the `needs_ours` list is then
+    an unminimised superset, here naming `kernelBridgeNegOne`/`SUdown`/`tateCohomologyNegOneIsoKerNorm` falsely), do not
+    spend a definition budget on those names: render seamcheck's LEAN_TEMPLATE head (strict/withHB/run) into a probe
+    file, run `SeamCheck.run v .implicit none {}` on the one theorem with `lake env lean`, and read the ARG/NOT-A-PI
+    message — it names the exact failing subterm (3 s per run).
+  - Next time watch for `obtain ⟨c, rfl⟩ := X.mk_surjective _ w`: applying `Function.Surjective` needs it unfolded
+    (NOT-A-PI at .implicit) and here also made the default re-check time out; use the quotient's `induction_on`.
+  - Next time a tactic-level `with_implicit` probe passes on `rw [show … from rfl]` and on `obtain`, do not trust it —
+    the elaborator raises transparency for those arguments (PORT_STANDARD §1); only the term-level check is the oracle.

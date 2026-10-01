@@ -1,0 +1,12 @@
+{
+ "slab": 8,
+ "date": "2026-10-01",
+ "modules": 52,
+ "modules_measured": 52,
+ "theorems_checked": 375,
+ "hidden_ours_charged": 0,
+ "declared_ours": 1,
+ "tags_landed": 48,
+ "report": "tasks/sources/slab-08-report.md",
+ "source": "tasks/sources/slab-08-report.md §1, §3 and §4 (port-slab-08-finalize session 1, worktree_000228, base HEAD 331602662): `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 8 --timeout 5400 --out .lake/slab-08-seams.json <the 52 slab modules>` (2026-10-01 20:59-21:06 UTC, script_errors 0, timed_out 0, hb_timeout 0), then `PORT_GATE_BASE=port/cft` and `PORT_GATE_BASE=a42a65732` (= git merge-base main HEAD) `python3 scripts/port_gate_check.py seams .lake/slab-08-seams.json <52 files>` -> both `375 theorems in 52 module(s); hidden ours 0; declared ours 1; mode attempt` (theorems_checked = the gate's judged count; the declared ours row is interTermTopology_continuous_coeffNormNormKer, annotated construction, verdict api-lemma). 12 captured:false rows (5 with ours constants in the raw trace) resolved in report §4.1 by `attribute [local irreducible]` compiles; no Lean change. tags_landed 48 = verdict files under dashboard/definitions/ with verdict `tagged` whose task is a slab-8 chunk (67 slab-8 verdicts: 48 tagged, 19 api-lemma). The task title says 50 modules; its generated list holds 52."
+}

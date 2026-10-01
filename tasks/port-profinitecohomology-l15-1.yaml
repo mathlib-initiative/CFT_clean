@@ -86,3 +86,4 @@ notes: |
     another consumer's statement, not every use (cost here: 1 build).
   - Next time every theorem of a file trips `unusedSectionVars` on the same binders, drop them from
     the `variable` line instead of stacking one `omit … in` per theorem (TechDebt.md §12 cascades).
+  harvested: port-slab-08-finalize

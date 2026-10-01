@@ -68,7 +68,8 @@ convention 155, unknown 11.
 
 ## 3. Slab totals (seams), `.lake/slab-05-seams-final.json`
 
-* 72 modules, 24 100 lines, theorems checked **554** (553 judged + 1 `hb_timeout` in `ResSylow`), strict-check
+* 72 modules, 24 100 lines, theorems checked **554** (553 judged + 1 `hb_timeout`: `ResSylow`'s private
+  `exists_layer_res_zero_of_continuousInf_eq`), strict-check
   failures **274** (49.5%; Mathlib's own noise floor 30.6%): declared 41, hidden 233; `fail_default_fail` 10.
 * `ours` rows: captured hidden **0**, captured declared **6** (all annotated `construction`, verdicts present);
   **17 rows `captured: false`**, 12 of them with `ours` constants in the raw trace (§4.1).
@@ -298,7 +299,9 @@ is complete (tried / outcome / evidence / reason); the reviewer judges whether "
 9. **`omit … in` lines**: 161 in 41 of the 72 files (zero-warning rule after the `Fintype.ofFinite` replacement);
    `sigdiff` cannot see them (Part II §21: disclose).
 10. **Unmeasured rows**: `ContinuousInflationDelta.contInfForgottenCochainMap_homologyMap` (heartbeat DEFAULT-FAIL, no
-    `ours` in the prefix) and one `ResSylow` theorem whose strict check hit the heartbeat budget (`hb_timeout 1`).
+    `ours` in the prefix) and `ResSylow`'s private `exists_layer_res_zero_of_continuousInf_eq`, whose strict check hit the heartbeat
+    budget (`hb_timeout 1`, 19 s; named by re-running seamcheck on the module and copying its `.rows` file mid-run,
+    since the JSON does not record the name).
 
 ## 8. Retirement-map entries added by slab-5 chunks
 

@@ -84,7 +84,7 @@ notes: |
   Reviewer items (report §7): 13 proof bodies of 41-61 code lines without a three-questions comment; one more
   `linter.unusedVariables` suppression (DiagonalNegPos); `autoImplicit false` on HomologyIndIsoCoinf.coinflationRelabelMap;
   the `change` through cochainCupMap inside cyclesCup's body (def bodies are unmeasured); unmeasured rows
-  (ContinuousInflationDelta heartbeat DEFAULT-FAIL, ResSylow hb_timeout).
+  (ContinuousInflationDelta heartbeat DEFAULT-FAIL, ResSylow hb_timeout = private exists_layer_res_zero_of_continuousInf_eq).
   Lessons:
   - Next time, treat an uncaptured row naming an `ours` constant as unproven, not as noise: run the module-wide
     `attribute [local irreducible]` compile on it; slab 4's ten all cleared, slab 5 had a real seam (§F34).

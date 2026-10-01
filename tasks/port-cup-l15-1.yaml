@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l15-1
 title: "Port 1 Cup module(s), import level 15, slab 8: TateAssocShiftRight"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l14-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,39 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 15).
+  2026-10-02 (port-cup-l15-1, session 1): CFT/Cup/TateAssocShiftRight.lean ported, green, GATE PASS.
+  - Retired names repointed (map rows, §C4): `CFT.Foundations.tateCohomology` → `tateCohomology`,
+    `CFT.Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`, `CFT.Foundations.tateδ` →
+    `TateCohomology.δ`, `CFT.Foundations.tateδ_naturality` → `TateCohomology.δ_naturality`.
+    Mathlib's `tateCohomology` needs `[Fintype G]`: named `local instance
+    fintypeOfFiniteTateAssocShiftRight` (SlotA idiom).
+  - Rule 1: both `attribute [local instance] isIso_tateShiftDownδ` → one named
+    `local instance isIso_tateShiftDownδInst` before `section ShiftRightDownCoreHelper`.
+  - Every section seal (`attribute [local reducible]` shiftUp/shiftUpShortComplex,
+    `[local irreducible]` ind/kernel/tateCup/tateDegCast/shiftDown/Fintype.ofFinite) and every
+    `set_option maxHeartbeats`/`synthInstance.maxHeartbeats`/`backward.isDefEq.*` marker removed —
+    all dead on this toolchain once the seams' fallout was fixed: three statement-side `eqToHom (by rw …)`
+    proofs got `; rfl` (text after the first `by` is not in the signature), one associator-naturality
+    rewrite got an explicit junction-typed `have hnat`, one `rfl` after `rw` dropped.
+  - Tagged `@[implicit_reducible]` (this module): `dualSC` (ShortComplex record of known maps; needed
+    instead of the `.types false` marker on `tateCup_delta_both_eval`) and `evalPairing` (composite of
+    braiding and `ihom.ev`; cleared the hidden `ours` seam of `evalPairing_pre`). Verdict files written.
+  - `erw` → `rw` in `evalPairing_hom_tmul` (+ a closing `rfl`, Mathlib-only defeq `Rep.ihom`/`ihom`).
+  - Uncaptured DEFAULT-FAIL rows `isTateCupAssoc_shift_right_up_rhs`/`_core_rhs` listed `tateCup`,
+    `shiftUpMap` in their raw trace: module compiled green with both `[local irreducible]` (bite checked
+    with a failing `rfl` example), so neither is load-bearing; no verdict needed.
+  - Long proofs: extracted `eqToHom_map_slide`, `tateCup_right_fold_pair`; moved
+    `tateCup_shiftUp_delta_right` up and reused it; `tateCup_comp_map`/`neg_one_pow_natAbs_add` reuse;
+    `set Jinv` in `tateCup_shift_right_down_lhs`. Max proof now 95 lines (was 113); seven >40-line
+    proofs carry the three-questions comment.
+  Lessons:
+  - Next time, delete every section seal and heartbeat option of a Cup module first and build once
+    (12 s here): with `shiftUp`/`shiftDown` and their short complexes `implicit_reducible`, all 25 were
+    dead; the only fallout is `rw`-closing `rfl`s on `.X₁`/`.X₃` junction goals (add `; rfl`).
+  - Next time, a `calc` failing with `Trans Eq Eq ?m` after dropping `respectTransparency.types false`
+    means a local `ShortComplex`/morphism wrapper in the step types: tag it `implicit_reducible`.
+  - Next time, check an uncaptured row's `ours` trace constants with a one-off file-top
+    `attribute [local irreducible] D` compile plus a failing `rfl` example to prove the attribute bites
+    (TechDebt.md Part I §8 uncaptured-rows rule); 12 s on this module.
+  - Next time, the inlined `functorial … simp only … exact h` folds are `tateCup_comp_map` +
+    one generic two-cup fold (`tateCup_right_fold_pair` here); extract before measuring length.

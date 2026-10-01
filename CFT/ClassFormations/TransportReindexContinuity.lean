@@ -141,6 +141,55 @@ coefficient factor is the intermediate coefficient topology
 local notation3 "reindexEquiv" n =>
   Equiv.piCongrRight (fun _ : Fin n => (transportEquiv V U hVU).toEquiv)
 
+omit [IsTopologicalGroup G] [CompactSpace G] in
+/-- The degree-`n` component of `relabelCochains e B` is the reindexing `funCongrLeft` along
+`piCongrRight e`; shared by both reindex-continuity directions. -/
+private theorem relabelCochains_f_eq_funCongrLeft (n : ℕ) :
+    (relabelCochains (transportEquiv V U hVU) Bcoeff).f n
+      = (LinearEquiv.funCongrLeft k _ (reindexEquiv n)).toModuleIso.hom := by
+  apply ModuleCat.hom_ext
+  simp only [relabelCochains, groupCohomology.cochainsMap_f]
+  rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] in
+/-- The degree-`m` component of `relabelChains e B` is `mapDomain` along
+`piCongrRight e.symm`; shared by both reindex-continuity directions. -/
+private theorem relabelChains_f_eq_mapDomain (m : ℕ) :
+    (relabelChains (transportEquiv V U hVU) Bcoeff).f m
+      = (Finsupp.mapDomain.linearEquiv _ k
+          (Equiv.piCongrRight fun _ : Fin m =>
+            (transportEquiv V U hVU).symm.toEquiv)).toModuleIso.hom := by
+  apply ModuleCat.hom_ext
+  simp only [relabelChains, groupHomology.chainsMap_f,
+    resSymmResHom_hom_toLinearMap, Finsupp.mapRange.linearMap_id]
+  rfl
+
+/-- The inverse of the degree-`n` component of `relabelTate e B`, as a module iso inverse. -/
+private theorem inv_relabelTate_f_ofNat (n : ℕ) :
+    CategoryTheory.inv ((relabelTate (transportEquiv V U hVU) Bcoeff).f (n : ℤ))
+      = (LinearEquiv.funCongrLeft k _ (reindexEquiv n)).toModuleIso.inv := by
+  have hchange :
+      CategoryTheory.inv ((relabelTate (transportEquiv V U hVU) Bcoeff).f (n : ℤ))
+        = CategoryTheory.inv ((relabelCochains (transportEquiv V U hVU) Bcoeff).f n) := rfl
+  rw [hchange]
+  apply CategoryTheory.IsIso.inv_eq_of_hom_inv_id
+  rw [relabelCochains_f_eq_funCongrLeft]
+  exact CategoryTheory.Iso.hom_inv_id _
+
+/-- The inverse of the degree-`(-m-1)` component of `relabelTate e B`, as a module iso inverse. -/
+private theorem inv_relabelTate_f_negSucc (m : ℕ) :
+    CategoryTheory.inv ((relabelTate (transportEquiv V U hVU) Bcoeff).f (Int.negSucc m))
+      = (Finsupp.mapDomain.linearEquiv _ k
+          (Equiv.piCongrRight fun _ : Fin m =>
+            (transportEquiv V U hVU).symm.toEquiv)).toModuleIso.inv := by
+  have hchange :
+      CategoryTheory.inv ((relabelTate (transportEquiv V U hVU) Bcoeff).f (Int.negSucc m))
+        = CategoryTheory.inv ((relabelChains (transportEquiv V U hVU) Bcoeff).f m) := rfl
+  rw [hchange]
+  apply CategoryTheory.IsIso.inv_eq_of_hom_inv_id
+  rw [relabelChains_f_eq_mapDomain]
+  exact CategoryTheory.Iso.hom_inv_id _
+
 /-- **Reindex continuity, forward direction.** For every `i : ℤ`, the degree-`i`
 component of `relabelTate e B` is continuous from `interTermTopology A V U hlc i`
 to the middle term topology `interMidTermTopology A V U hVU hlc i`. -/
@@ -151,11 +200,7 @@ theorem interReindex_continuous_hom (hlc : IsLevelCompact A) (i : ℤ) :
       ((relabelTate (transportEquiv V U hVU) Bcoeff).f i).hom := by
   obtain (n | m) := i
   · -- nonnegative degree: `f ↦ f ∘ (piCongrRight e)` on `Pi`
-    have hEq : (relabelCochains (transportEquiv V U hVU) Bcoeff).f n
-        = (LinearEquiv.funCongrLeft k _ (reindexEquiv n)).toModuleIso.hom := by
-      apply ModuleCat.hom_ext
-      simp only [relabelCochains, groupCohomology.cochainsMap_f]
-      rfl
+    have hEq := relabelCochains_f_eq_funCongrLeft V U hVU (A := A) n
     have hfun :
         ⇑((relabelTate (transportEquiv V U hVU) Bcoeff).f (n : ℤ)).hom
           = fun (f : (Fin n → _) → _) (x : Fin n → (G ⧸ U.toSubgroup)) =>
@@ -168,14 +213,7 @@ theorem interReindex_continuous_hom (hlc : IsLevelCompact A) (i : ℤ) :
         (reindexEquiv n))
       (fun x => (congrFun hfun x).symm)
   · -- strictly negative degree: `mapDomain (piCongrRight e.symm)` on `Finsupp`
-    have hEq : (relabelChains (transportEquiv V U hVU) Bcoeff).f m
-        = (Finsupp.mapDomain.linearEquiv _ k
-            (Equiv.piCongrRight fun _ : Fin m =>
-              (transportEquiv V U hVU).symm.toEquiv)).toModuleIso.hom := by
-      apply ModuleCat.hom_ext
-      simp only [relabelChains, groupHomology.chainsMap_f,
-        resSymmResHom_hom_toLinearMap, Finsupp.mapRange.linearMap_id]
-      rfl
+    have hEq := relabelChains_f_eq_mapDomain V U hVU (A := A) m
     have hfun :
         ⇑((relabelTate (transportEquiv V U hVU) Bcoeff).f (Int.negSucc m)).hom
           = Finsupp.mapDomain
@@ -200,21 +238,7 @@ theorem interReindex_continuous_inv (hlc : IsLevelCompact A) (i : ℤ) :
       (interTermTopology A V U hlc i)
       (CategoryTheory.inv ((relabelTate (transportEquiv V U hVU) Bcoeff).f i)).hom := by
   obtain (n | m) := i
-  · have hEq : (relabelCochains (transportEquiv V U hVU) Bcoeff).f n
-        = (LinearEquiv.funCongrLeft k _ (reindexEquiv n)).toModuleIso.hom := by
-      apply ModuleCat.hom_ext
-      simp only [relabelCochains, groupCohomology.cochainsMap_f]
-      rfl
-    have hinv :
-        CategoryTheory.inv ((relabelTate (transportEquiv V U hVU) Bcoeff).f (n : ℤ))
-          = (LinearEquiv.funCongrLeft k _ (reindexEquiv n)).toModuleIso.inv := by
-      have hchange :
-          CategoryTheory.inv ((relabelTate (transportEquiv V U hVU) Bcoeff).f (n : ℤ))
-            = CategoryTheory.inv ((relabelCochains (transportEquiv V U hVU) Bcoeff).f n) := rfl
-      rw [hchange]
-      apply CategoryTheory.IsIso.inv_eq_of_hom_inv_id
-      rw [hEq]
-      exact CategoryTheory.Iso.hom_inv_id _
+  · have hinv := inv_relabelTate_f_ofNat V U hVU (A := A) n
     have hfun :
         ⇑(CategoryTheory.inv ((relabelTate (transportEquiv V U hVU) Bcoeff).f (n : ℤ))).hom
           = fun (g : (Fin n → (G ⧸ U.toSubgroup)) → _) (y : Fin n → _) =>
@@ -225,26 +249,7 @@ theorem interReindex_continuous_inv (hlc : IsLevelCompact A) (i : ℤ) :
       (continuous_precomp_pi (show TopologicalSpace Bres from interCoeffTopology A V U hlc)
         (reindexEquiv n).symm)
       (fun x => (congrFun hfun x).symm)
-  · have hEq : (relabelChains (transportEquiv V U hVU) Bcoeff).f m
-        = (Finsupp.mapDomain.linearEquiv _ k
-            (Equiv.piCongrRight fun _ : Fin m =>
-              (transportEquiv V U hVU).symm.toEquiv)).toModuleIso.hom := by
-      apply ModuleCat.hom_ext
-      simp only [relabelChains, groupHomology.chainsMap_f,
-        resSymmResHom_hom_toLinearMap, Finsupp.mapRange.linearMap_id]
-      rfl
-    have hinv :
-        CategoryTheory.inv ((relabelTate (transportEquiv V U hVU) Bcoeff).f (Int.negSucc m))
-          = (Finsupp.mapDomain.linearEquiv _ k
-              (Equiv.piCongrRight fun _ : Fin m =>
-                (transportEquiv V U hVU).symm.toEquiv)).toModuleIso.inv := by
-      have hchange :
-          CategoryTheory.inv ((relabelTate (transportEquiv V U hVU) Bcoeff).f (Int.negSucc m))
-            = CategoryTheory.inv ((relabelChains (transportEquiv V U hVU) Bcoeff).f m) := rfl
-      rw [hchange]
-      apply CategoryTheory.IsIso.inv_eq_of_hom_inv_id
-      rw [hEq]
-      exact CategoryTheory.Iso.hom_inv_id _
+  · have hinv := inv_relabelTate_f_negSucc V U hVU (A := A) m
     have hfun :
         ⇑(CategoryTheory.inv
               ((relabelTate (transportEquiv V U hVU) Bcoeff).f (Int.negSucc m))).hom

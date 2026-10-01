@@ -165,6 +165,16 @@ representative `c` presents the inverse-limit image as the constant family, whos
 `U`-component is again `[c]`.
 -- blueprint.tex profinite-cohom:topology (ii)
 -- blueprint.tex cf:tate-les-lc (i) -/
+-- Long proof (≈39 tactic lines incl. comments); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Yes: it evaluates both sides on an element, the RHS through the
+--   cokernel iso and two `mapQ … id` factors (`hRHS`), the LHS through the layer readoff
+--   `profiniteLayerTateZeroIso_hom_tateProfiniteπ`, and matches them via injectivity of
+--   `tateZeroLinearQuotEquiv` (`hxeq`).  One `have` per side, no repetition.
+-- * General lemma to extract, or a construction to fix?  The layer readoff is already extracted
+--   (the theorem above); the iso composite `tateProfiniteZeroIsoQuot` now has its evaluation
+--   lemma `tateProfiniteZeroIsoQuot_hom_apply`, which removed the unfolding of our definitions.
+-- * Strategy suboptimal or circular?  Neither; the remaining `rfl`s close `OrderDual` index
+--   bookkeeping and `ModuleCat` composite evaluation (Mathlib conventions).
 theorem tateProfiniteπ_zero_eq_projA_U (hA : IsLevelCompact A)
     (U : OpenNormalSubgroup G) :
     tateProfiniteπ A 0 (le_refl 0) U ≫ (profiniteLayerTateZeroIso A U).hom

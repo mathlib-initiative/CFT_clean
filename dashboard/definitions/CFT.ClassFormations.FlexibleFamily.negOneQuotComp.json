@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.negOneQuotComp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/NegOneFlexibilityCompare.lean (pre-existing module; full build green)",
+   "outcome": "flexibilityComparison_negOne_layer no longer needs it (seams3: only coeffMapNormKer left, which has its own api-lemma verdict)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ClassFormations.FlexibilityNegOneCompatSquare CFT.ClassFormations.TateLESQuotZeroLimitIso"
+  }
+ ],
+ "reason": "Transparent wrapper: `Submodule.Quotient.mk` of a named representative; the membership arguments are proofs.",
+ "task": "port-classformations-l17-1",
+ "date": "2026-10-02"
+}

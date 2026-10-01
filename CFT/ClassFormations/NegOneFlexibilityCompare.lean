@@ -146,6 +146,9 @@ theorem augLimitSubMod_le_negOneLimitOverSubMod :
 `augLimitSubMod_le_negOneLimitOverSubMod`.  This is the denominator against which
 the quotient of deliverable 2 is formed. -/
 -- blueprint.tex cf:flexibility (i = -1 A(U)-side varprojlim-commutes-with-quotient)
+-- `@[implicit_reducible]`: a transparent wrapper — `Submodule.comap` of the named `augLimitSubMod`
+-- along the named subtype.
+@[implicit_reducible]
 noncomputable def augLimitSubModOver :
     Submodule k ↥(F.negOneLimitOverSubMod) :=
   F.augLimitSubMod.comap (F.negOneLimitOverSubMod).subtype
@@ -167,6 +170,9 @@ theorem negOneQuot_mem (x : ↥(F.negOneLimitOverSubMod))
 /-- The per-layer quotient representative of a thread component: the class of
 `x_U ∈ {}_{N_{G/U}}A(U)` in `layerTateNegOneQuot U = {}_{N_{G/U}}A(U) / I_{G/U}A(U)`. -/
 -- blueprint.tex cf:flexibility (i = -1 A(U)-side varprojlim-commutes-with-quotient)
+-- `@[implicit_reducible]`: a transparent wrapper — the class `Submodule.Quotient.mk` of the named
+-- representative (the membership arguments are proofs).
+@[implicit_reducible]
 noncomputable def negOneQuotComp (x : ↥(F.negOneLimitOverSubMod))
     (U : (OpenNormalSubgroup G)ᵒᵈ) : F.layerTateNegOneQuot (OrderDual.ofDual U) :=
   Submodule.Quotient.mk ⟨⟨x.1 U, x.2.2 U⟩, F.negOneQuot_mem x U⟩
@@ -331,6 +337,9 @@ to the class of any coherent lift `(x_U)_U ∈ negOneLimitOverSub`; well-defined
 (independence of lifts modulo `augLimitSub`) and bijectivity constitute the
 "limit commutes with quotient" content, deferred to the follow-up proof task. -/
 -- blueprint.tex cf:flexibility (i = -1 A(U)-side varprojlim-commutes-with-quotient)
+-- `@[implicit_reducible]`: a transparent wrapper — a composite of named linear equivalences
+-- (`quotKerEquivOfSurjective`, `quotEquivOfEq`).
+@[implicit_reducible]
 noncomputable def negOneLimitCommQuotEquiv (hlc : IsLevelCompact A)
     (hcl : ∀ V : OpenNormalSubgroup G,
       @IsClosed _ (hlc.topology V.toOpenSubgroup) (SetLike.coe (F.sub V))) :

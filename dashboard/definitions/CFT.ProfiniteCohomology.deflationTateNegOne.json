@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.deflationTateNegOne",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumer `interLayerTopology_continuous_deflationNegOne` (CFT/ClassFormations/TateTransitionContinuity.lean) rewrites with the definition's own equation lemma, `rw [deflation_apply_negOne, deflationTateNegOne]`, before the `Continuous.congr … (fun x => rfl)` step, instead of letting `rfl` unfold the composite",
+   "outcome": "seam removed (needs_ours [] for the theorem); no change to CFT/ProfiniteCohomology/Deflation.lean (6829 lines, not rebuilt)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateTransitionContinuity …: the theorem is absent from the fails list"
+  }
+ ],
+ "reason": "A composite `(modifiedHomologyZeroIsoTateNegOne A).inv ≫ ofHom (mapQ …) ≫ (…).hom`; its equation lemma (and `deflationTateNegOne_conj`) is the API, so consumers rewrite instead of unfolding. A tag would also qualify but would rebuild the whole Deflation dependents cone for one consumer.",
+ "task": "port-classformations-l17-1",
+ "date": "2026-10-02"
+}

@@ -1132,5 +1132,12 @@
   "sites": 2,
   "replacement": "groupHomology",
   "techdebt": "TechDebt.md Part III §C4 alias table, row `homology`, `homologyZeroIso` → `groupHomology`, `groupHomology.H0Iso` (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\"): port-source's `CFT/ProfiniteCohomology/Homology.lean` had `noncomputable abbrev homology (A : Rep k G) (n : ℕ) : ModuleCat k := groupHomology A n`, deleted here; `CFT.ProfiniteCohomology.tateNegIsoHomology` in this repository already states its codomain as `groupHomology A n`. Same term, no statement change. Fully qualified key because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.ProfiniteCohomology.fixedRep` row). Added by task port-classformations-l11-1 for the 2 statement sites in CFT/ClassFormations/GeneralDegreePresentation.lean (`tateNegLayerPresentation`, `layerNormTransitionHomology`)."
+ },
+ {
+  "removed": "tateZeroTransition_mk",
+  "files": 1,
+  "sites": 1,
+  "replacement": "tateZeroTransition_mk",
+  "techdebt": "Not a deletion: a duplicate already landed under the same name. Commit a34f09646 (task port-classformations LayerTateZeroIso seam work, PORT_STANDARD.md §3 rule 3 'give the definition the API lemma consumers should use') added `CFT.ClassFormations.tateZeroTransition_mk` next to its definition in CFT/ClassFormations/UniversalNormLimits.lean: `tateZeroTransition (A := A) h (Submodule.Quotient.mk x) = (Submodule.Quotient.mk x : layerTateZero A U)` (`rfl`), the same equation as port-source's later homonym in CFT/ClassFormations/TateLESQuotZeroLimitIso.lean, which differs only in taking the representation `B` explicitly instead of implicitly (same hypotheses, same conclusion). The two cannot coexist in one namespace (`has already been declared`); the later port-source copy is dropped and the earlier one serves. port-source has no consumer of the dropped copy (git grep tateZeroTransition_mk port-source: only its declaration). Added by task port-classformations-l17-1."
  }
 ]

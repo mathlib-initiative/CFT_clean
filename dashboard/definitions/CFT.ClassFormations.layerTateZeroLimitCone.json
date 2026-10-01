@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerTateZeroLimitCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (CFT/ClassFormations/TateLESQuotZeroLimitIso.lean, ported in this task)",
+   "outcome": "layerTateZeroFullLimitIso_inv_π no longer fails (absent from .lake/seams2.json fails)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESQuotZeroLimitIso …"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Cone` literal with point `ModuleCat.of k ↥(tateZeroLimitSub A)` and legs `ModuleCat.ofHom (tateZeroLimitSubEval …)`; naturality is a proof.",
+ "task": "port-classformations-l17-1",
+ "date": "2026-10-02"
+}

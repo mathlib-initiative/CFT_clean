@@ -131,9 +131,10 @@ notes: |
   - Long proofs: unchanged from the -1-1-2 session (74 proofs > 40 each with the comment, 5 > 100 justified, 0 > 200).
 
   Lessons:
-    - Next time a `set_option … in` scratch probe uses `attribute [local irreducible] D in`-style scoping, check
-      it bites: `set_option X in attribute [local …]` and an attribute inside a `section` both expire early (an
-      `example … := rfl` still compiled); use a global `attribute [irreducible] D` after the definition in the scratch copy.
+    - Watch for scoping when proving a definition is not load-bearing with the irreducible probe (TechDebt.md §20):
+      `set_option allowUnsafeReducibility true in attribute [local irreducible] D` expires with the `in`, and a
+      `local` attribute placed inside a `section` expires at its `end` (an `example … := rfl` still compiled after it).
+      For a definition of the module itself, use a global `attribute [irreducible] D` after it in the scratch copy.
     - Next time a `def` is a `Classical.choose`, give it a `_spec` lemma proved by `rw [def]; exact (….choose_spec)`
       at once: consumers citing `(exists_….choose_spec)` directly are hidden seams on the def, and term-mode
       `:= (….choose_spec)` bodies are invisible to seamcheck (the top-level value is not compared with the type).

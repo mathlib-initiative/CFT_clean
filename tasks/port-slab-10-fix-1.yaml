@@ -106,3 +106,4 @@ notes: |
   * Next time a proof does `simp only [wrapperDef, …]` then `change` to reach a structure-literal field, replace it by `rw` with
     the equation lemmas (`negSeamBottom`, `ModuleCat.hom_ofHom`, `negSeamBottomMap`, `LinearMap.coe_mk`, `AddHom.coe_mk`):
     it removed the seam on four definitions without touching (and rebuilding) Foundations.
+  harvested: port-slab-09-finalize

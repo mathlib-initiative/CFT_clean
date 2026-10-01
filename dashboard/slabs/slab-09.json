@@ -1,0 +1,12 @@
+{
+ "slab": 9,
+ "date": "2026-10-01",
+ "modules": 59,
+ "modules_measured": 59,
+ "theorems_checked": 430,
+ "hidden_ours_charged": 0,
+ "declared_ours": 4,
+ "tags_landed": 91,
+ "report": "tasks/sources/slab-09-report.md",
+ "source": "tasks/sources/slab-09-report.md §1, §3 and §4 (port-slab-09-finalize session 1, worktree_000248, base HEAD 733dd4743): `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 8 --timeout 5400 --out .lake/slab-09-seams.json <the 59 slab modules>` (2026-10-01 23:01-23:09 UTC, script_errors 0, timed_out 0, hb_timeout 0), then `PORT_GATE_BASE=port/cft` and `PORT_GATE_BASE=a42a65732` (= git merge-base main HEAD) `python3 scripts/port_gate_check.py seams .lake/slab-09-seams.json <59 files>` -> both `430 theorems in 59 module(s); hidden ours 0; declared ours 4; mode attempt` (theorems_checked = the gate's judged count; the 4 declared ours rows are annotated construction: 2 cite api-lemma verdicts (coeffMapNormKer, negOneQuotProj), 2 cite tateLayerRelabelIso's difficult verdict, follow-up port-slab-09-followup-1). 5 captured:false rows (2 with ours constant tateCup in the raw trace) judged clean in report §4.1 by `attribute [local irreducible]` compiles; no Lean change. tags_landed 91 = verdict files under dashboard/definitions/ with verdict `tagged` whose task is a slab-9 chunk or its child (116 slab-9 verdicts: 91 tagged, 24 api-lemma, 1 restructured). The task title says 61 modules; its generated list holds 59."
+}

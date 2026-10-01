@@ -93,3 +93,4 @@ notes: |
     rebuilding the fibre functor inline (it removed ~90 lines here).
   - Watch for: `PreservesLimit K (forget ProfiniteGrp)` is not found by instance search at Mathlib
     `8de4fb72`; derive it from `forget₂ ProfiniteGrp Profinite ⋙ forget Profinite` (`HasForget₂.forget_comp`).
+  harvested: port-slab-09-finalize

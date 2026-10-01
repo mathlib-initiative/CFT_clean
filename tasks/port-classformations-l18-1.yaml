@@ -109,3 +109,4 @@ notes: |
     seams of this chunk in one rebuild (seamcheck of 6 modules: ~160 s).
   - Watch for a `cast` along a degree equation (`Int.negSucc ((-i - 1).toNat) = i`): it is not a wrapper, do not tag it; grep
     dashboard/definitions/ for the twin construction's verdict first (flexTransitionLift.json: `rw [def, cast_eq_iff_heq]`).
+  harvested: port-slab-09-finalize

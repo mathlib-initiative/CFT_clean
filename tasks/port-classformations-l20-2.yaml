@@ -68,3 +68,4 @@ notes: |
   Lessons:
   - Next time, before spending budget on a `needs_ours` definition, read its `dashboard/definitions/` verdict: an `api-lemma` verdict names the `_coe`/`_apply` lemma, and inserting that `rw` before the closing `rfl` cleared both seams here in one edit each.
   - Watch for `Rep.Hom.hom f` vs `(Rep.Hom.hom f).toLinearMap` coercion mismatches after rewriting with `_coe` lemmas stated on `.toLinearMap`: close with `Representation.IntertwiningMap.toLinearMap_apply` (a Mathlib rfl lemma), not a bare `rfl`.
+  harvested: port-slab-09-finalize

@@ -82,3 +82,4 @@ notes: |
     in HomologyMackeyInvariantsSideBaseAssembly), isolate the `fun _ => rfl` into one small declared lemma so the big
     consumers stay seam-free; moving the API lemma into TateRestrictionLimit would clear both declared seams here.
 
+  harvested: port-slab-09-finalize

@@ -60,3 +60,4 @@ notes: |
   - Before restructuring a "six-factor lift as one chain map", check whether the target transition is
     itself `homologyMap` of a chain map; if it is defined through homology isos, only the cocycle
     lemmas benefit, not the descent lemmas.
+  harvested: port-slab-09-finalize

@@ -101,3 +101,4 @@ notes: |
     `tateComplex.termTopology*`, and the copy carried a declared seam the generic lemma does not have.
   - Next time, run the `omit … in` insertion for `unusedSectionVars` to a fixed point (3 rounds here, TechDebt.md §12):
     each round's omits expose the callers' unused binders.
+  harvested: port-slab-09-finalize

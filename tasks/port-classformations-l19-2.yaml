@@ -93,3 +93,4 @@ notes: |
     `limitAddEquivOfForgetIso*`: the general (any ring, any universe) version exists there.
   - Next time, re-check `unusedSectionVars` after fixing the `haveILetI` lint: the `letI` warning masked the
     unused-variable warning on the same theorems (two extra rounds of build here).
+  harvested: port-slab-09-finalize

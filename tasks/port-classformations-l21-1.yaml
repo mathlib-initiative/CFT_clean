@@ -84,3 +84,4 @@ notes: |
     and the whole seam budget took 6 tool calls.
   - Next time you see the third copy of a Cantor-intersection fibre argument, extract it (`exists_forall_mk_eq_of_isClosed`
     in TateLESUNNormQuotZeroTermIso) rather than writing another three-questions comment.
+  harvested: port-slab-09-finalize

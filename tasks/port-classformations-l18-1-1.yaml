@@ -48,3 +48,4 @@ notes: |
     `NatIso.ofComponents (fun U => (Multiplicative.toAdd : Multiplicative _ ≃ _).toIso) (fun _ => rfl)`
     with `hmul := fun _ _ _ => rfl`; this works as soon as the layer/transition wrappers are
     `@[implicit_reducible]` (here layerTateProfiniteGrpLC, tateProfiniteGrpTransitionLC already were).
+  harvested: port-slab-09-finalize

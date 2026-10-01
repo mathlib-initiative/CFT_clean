@@ -74,3 +74,4 @@ notes: |
     Eq.mpr/eqToHom seam (measured with `scripts/seamprobe.py … shiftDownIter_δ_res_naturality_of_step`).
   - watch for: touching an existing module makes its pre-existing file-level `attribute [local instance]`
     a rule-1 failure for your PR (`port_gate_check.py global-options <file>` shows it before the full gate).
+  harvested: port-slab-09-finalize

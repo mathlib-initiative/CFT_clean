@@ -114,3 +114,4 @@ notes: |
   Lessons:
   - Next time a parent task only waits on a split-out child, a closing session needs no Lean work: check the child's `status:`, build the
     task's modules, run the gate (it is vacuous on 0 changed Lean files — the modules were gated in their own contributions), close.
+  harvested: port-slab-09-finalize

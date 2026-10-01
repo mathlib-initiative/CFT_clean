@@ -1,0 +1,44 @@
+schema_version: '1'
+id: port-slab-09-followup-1
+title: 'Move tateLayerRelabelIso_hom_hom_apply into TateRestrictionLimit and clear the two declared seams of ProfiniteCohomology.TateDeflationRestrictionFinite'
+status: open
+priority: default
+depends_on: []
+summary: Slab-9 finalize follow-up (non-blocking). Two declared `construction` seams in CFT/ProfiniteCohomology/TateDeflationRestrictionFinite.lean
+  cite the `difficult` verdict of CFT.ProfiniteCohomology.tateLayerRelabelIso, but their own annotations name the cure, an elementwise
+  rfl API lemma beside the definition. Move the existing lemma there, repoint the two theorems, delete the two markers and annotations.
+description: |
+  Found by port-slab-09-finalize (tasks/sources/slab-09-report.md §7 item 1).
+
+  The definition: `CFT.ProfiniteCohomology.tateLayerRelabelIso` (CFT/ProfiniteCohomology/TateRestrictionLimit.lean ~line 98),
+  `Rep.mkIso` of `Representation.Equiv.mk (LinearEquiv.refl k (Rep.quotientToInvariants A U).V) _`.
+  Its verdict `dashboard/definitions/CFT.ProfiniteCohomology.tateLayerRelabelIso.json` is `difficult`, but it judged another
+  consumer (`deflationHomology_compatiblePair_naturality_transport_inv`, DeflationHomologyRelabel), whose hypothesis is only
+  type-correct at default transparency. A `difficult` verdict is per consumer (TechDebt.md Part II §20).
+
+  The elementwise API lemma already exists, in a LATER module:
+  `theorem tateLayerRelabelIso_hom_hom_apply (v : (Rep.quotientToInvariants A U).V) : (tateLayerRelabelIso A K (U := U)).hom.hom v = v := rfl`
+  (CFT/ProfiniteCohomology/HomologyMackeyInvariantsSideBaseAssembly.lean:125, used once at :206).
+
+  The two consumers, both with `set_option backward.isDefEq.respectTransparency false in` and an annotation in
+  dashboard/annotations.json (`cause: construction`, needs `CFT.ProfiniteCohomology.tateLayerRelabelIso`):
+  - `CFT.ProfiniteCohomology.deflation_comp_tateRes_layer_zero` (closes two invariants maps by `congr 1`),
+  - `CFT.ProfiniteCohomology.coeffMapNormKer_relabel_res_coeffNormNormKer_coe` (a value lemma proved by `rfl`).
+  Keys: `CFT.ProfiniteCohomology.TateDeflationRestrictionFinite::backward.isDefEq.respectTransparency=false::<decl>`.
+
+  How:
+  1. Move `tateLayerRelabelIso_hom_hom_apply` (a CFT-only API lemma: `git grep` finds it nowhere in `port-source`, so moving it
+     touches no port-source statement) to directly after the definition in TateRestrictionLimit.lean; adjust the `omit` line to
+     the binders in scope there; delete it from HomologyMackeyInvariantsSideBaseAssembly (its one use at :206 keeps working).
+  2. In TateDeflationRestrictionFinite: replace the `rfl` of `coeffMapNormKer_relabel_res_coeffNormNormKer_coe` by a `rw`/`simp only`
+     through the lemma (remember TechDebt Part II §20: `simp only [rfl-lemma]` is a dsimp step and still charges the definition —
+     use `rw [tateLayerRelabelIso_hom_hom_apply]` or `(…).trans`), and replace the `congr 1` in `deflation_comp_tateRes_layer_zero`
+     by `ext`-wise reasoning ending in that `rw` (TechDebt Part II §8: terminal `congr 1` closes by default-transparency `rfl`).
+  3. Delete both markers and both annotations; rebuild the module and its dependents; run
+     `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateDeflationRestrictionFinite CFT.ProfiniteCohomology.TateRestrictionLimit`:
+     no row may name `tateLayerRelabelIso`. Add a `tried` entry to the verdict file recording that the API lemma cures these two
+     consumers (the verdict stays `difficult` for its original consumer unless that one is also cured).
+  4. `bash scripts/port-gate.sh` must print GATE PASS. If a seam survives, keep its marker and say why in the annotation note.
+notes: |
+  Filed 2026-10-01 by port-slab-09-finalize; not a dependency of the slab finalize (the rows cite a complete verdict, rule 3 holds).
+  Expected cost: small (one lemma move, two proofs, ~450 dependents of TateRestrictionLimit rebuild).

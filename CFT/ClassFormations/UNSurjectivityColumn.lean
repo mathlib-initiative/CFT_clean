@@ -68,6 +68,7 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 whole-group norm image `normImage A U`, this carries a genuinely nontrivial
 `G/U`-action. -/
 -- blueprint.tex cf:tate-les-lc(i) (`\UN_U(A)` as a `G/U`-module)
+@[implicit_reducible]
 noncomputable def unLayerRep (A : Rep k G) (U : OpenNormalSubgroup G) :
     Rep k (G ⧸ U.toSubgroup) :=
   Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) (layerUniversalNorms A U)
@@ -112,6 +113,7 @@ theorem unNormImageMap_coe (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubg
 
 /-- The finite-layer residual `A'(U) := ker(N_U(j)) ⊆ \UN_U(A)`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`A'(U) := ker(N_U(j))`)
+@[implicit_reducible]
 noncomputable def unResidualA' (A A'' : Rep k G) (j : A ⟶ A'')
     (U : OpenNormalSubgroup G) : Submodule k (layerUniversalNorms A U) :=
   LinearMap.ker (unNormImageMap A A'' j U)
@@ -146,6 +148,19 @@ noncomputable def unNormImageRepHom (A A'' : Rep k G) (j : A ⟶ A'')
             (v : Rep.quotientToInvariants A U.toSubgroup)) = _
       exact Rep.hom_comm_apply (fixedRepMap A A'' j U.toSubgroup) g _))
 
+/-- The underlying linear map of `N_U(j)` as a morphism of `G/U`-representations is
+`unNormImageMap A A'' j U`: the unfolding point of `unNormImageRepHom`. -/
+theorem unNormImageRepHom_hom_toLinearMap (A A'' : Rep k G) (j : A ⟶ A'')
+    (U : OpenNormalSubgroup G) :
+    (unNormImageRepHom A A'' j U).hom.toLinearMap = unNormImageMap A A'' j U :=
+  rfl
+
+@[simp]
+theorem unNormImageRepHom_hom_apply (A A'' : Rep k G) (j : A ⟶ A'')
+    (U : OpenNormalSubgroup G) (x : unLayerRep A U) :
+    (unNormImageRepHom A A'' j U).hom x = unNormImageMap A A'' j U x :=
+  rfl
+
 /-! ## `A'(U)` as a `G/U`-subrepresentation and the surjectivity SES -/
 
 /-- `A'(U) = ker(N_U(j))` is invariant under the residual `G/U`-action on
@@ -178,11 +193,6 @@ noncomputable def unResidualRep (A A'' : Rep k G) (j : A ⟶ A'')
   Rep.subrepresentation (unLayerRep A U) (unResidualA' A A'' j U)
     (unResidualA'_le_comap A A'' j U)
 
--- BUMP: `Rep.subrepresentation (unLayerRep A U) (unResidualA' …)` mixes the `def`-wrapped carrier
--- `↑(unLayerRep A U)` with a submodule typed at its unfolding `↥(layerUniversalNorms A U)`; the
--- `FunLike` instance behind `Rep.Hom.hom` can no longer be synthesized under the default
--- `respectTransparency.types` (A.1, translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The faithful finite-layer surjectivity column**
 `0 → A'(U) → \UN_U(A) → \UN_U(A'') → 0` as a short complex of
 `G/U`-representations: `f` is the subrepresentation inclusion of
@@ -190,6 +200,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 `surjColumn`, the middle and right terms carry the *nontrivial* residual
 `G/U`-action. -/
 -- blueprint.tex cf:tate-les-lc(i) (the SES `0 → A'(U) → \UN_U(A) → \UN_U(A'') → 0`)
+@[implicit_reducible]
 noncomputable def unSurjColumn (A A'' : Rep k G) (j : A ⟶ A'')
     (U : OpenNormalSubgroup G) : ShortComplex (Rep k (G ⧸ U.toSubgroup)) :=
   ShortComplex.mk
@@ -211,6 +222,16 @@ theorem unSurjColumn_X₂ (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgr
 @[simp]
 theorem unSurjColumn_X₃ (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) :
     (unSurjColumn A A'' j U).X₃ = unLayerRep A'' U := rfl
+
+@[simp]
+theorem unSurjColumn_f (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) :
+    (unSurjColumn A A'' j U).f =
+      Rep.subtype (unLayerRep A U) (unResidualA' A A'' j U) (unResidualA'_le_comap A A'' j U) :=
+  rfl
+
+@[simp]
+theorem unSurjColumn_g (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) :
+    (unSurjColumn A A'' j U).g = unNormImageRepHom A A'' j U := rfl
 
 @[simp]
 theorem unSurjColumn_X₁ (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) :
@@ -261,15 +282,22 @@ lemma unSurjColumn_shortExact (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalS
     rw [Rep.mono_iff_injective]
     exact Submodule.injective_subtype _
   have hepi : Epi (unSurjColumn A A'' j U).g := by
-    rw [Rep.epi_iff_surjective]
-    exact h
+    rw [Rep.epi_iff_surjective, unSurjColumn_g]
+    rw [UNNormImageSurjAt] at h
+    intro y
+    obtain ⟨x, hx⟩ := h y
+    exact ⟨x, (unNormImageRepHom_hom_apply A A'' j U x).trans hx⟩
   have hexact : (unSurjColumn A A'' j U).Exact := by
     apply Functor.reflects_exact_of_faithful
       (forget₂ (Rep k (G ⧸ U.toSubgroup)) (ModuleCat k))
     rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
     -- `unResidualA' = ker (unNormImageMap)` by definition, so the underlying SES
     -- is the standard kernel-inclusion / map exactness.
-    exact LinearMap.exact_subtype_ker_map (unNormImageMap A A'' j U)
+    have hker : Function.Exact (unResidualA' A A'' j U).subtype
+        (unNormImageRepHom A A'' j U).hom.toLinearMap := by
+      rw [unNormImageRepHom_hom_toLinearMap]
+      exact LinearMap.exact_subtype_ker_map (unNormImageMap A A'' j U)
+    exact hker
   exact { mono_f := hmono, epi_g := hepi, exact := hexact }
 
 /-! ## Level naturality of the faithful surjectivity column (module level)
@@ -321,8 +349,8 @@ theorem unNormImageMap_unLayerTransition (A A'' : Rep k G) (j : A ⟶ A'')
     unNormImageMap A A'' j U (unLayerTransition A h x)
       = unLayerTransition A'' h (unNormImageMap A A'' j V x) := by
   apply Subtype.ext
-  apply Subtype.ext
-  exact fixedRepMap_layerNormTransition A A'' j h x
+  rw [unNormImageMap_coe, unLayerTransition_coe, unLayerTransition_coe, unNormImageMap_coe]
+  exact Subtype.ext (fixedRepMap_layerNormTransition A A'' j h x)
 
 /-- **The level-transition morphism of the faithful surjectivity columns** at the
 module level.  For `V ≤ U` open normal, the norm transitions `N_{U/V}` on the
@@ -467,6 +495,7 @@ theorem unSourceToResidual_injective (A' A A'' : Rep k G) (i : A' ⟶ A)
     Function.Injective (unSourceToResidual A' A A'' i j hexact V) := by
   intro x y hxy
   refine unNormImageMap_source_injective A' A i hmono V ?_
-  exact congrArg Subtype.val hxy
+  rw [← unSourceToResidual_coe A' A A'' i j hexact V x,
+    ← unSourceToResidual_coe A' A A'' i j hexact V y, hxy]
 
 end CFT.ClassFormations

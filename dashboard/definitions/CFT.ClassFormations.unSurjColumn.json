@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumn",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `unSurjColumn` (`ShortComplex.mk` of `Rep.subtype` and `unNormImageRepHom`), plus `unSurjColumn_f`/`unSurjColumn_g` rfl lemmas",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.UNSurjectivityColumn -> unSurjColumn_shortExact needs only Rep.subtype, Function.Surjective (Mathlib)"
+  }
+ ],
+ "reason": "`ShortComplex.mk` of known maps",
+ "task": "port-classformations-l10-1",
+ "date": "2026-10-04"
+}

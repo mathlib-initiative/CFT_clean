@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unNormImageRepHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `unNormImageRepHom_hom_toLinearMap` / `unNormImageRepHom_hom_apply` (rfl) and repointed the epi/exact steps of `unSurjColumn_shortExact` through them",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.UNSurjectivityColumn -> hidden_needs_ours 0"
+  }
+ ],
+ "reason": "`Rep.ofHom` of an intertwining map built from `unNormImageMap`; the underlying-map lemmas are the intended unfolding point",
+ "task": "port-classformations-l10-1",
+ "date": "2026-10-04"
+}

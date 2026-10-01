@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNNormImageSurjAt",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`rw [UNNormImageSurjAt] at h` (equation lemma) instead of applying `h` through the `Prop` definition",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.UNSurjectivityColumn -> hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Prop-valued definition; its equation lemma is the API",
+ "task": "port-classformations-l10-1",
+ "date": "2026-10-04"
+}

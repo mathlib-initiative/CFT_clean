@@ -121,10 +121,11 @@ private noncomputable def tateNegOneSectionFun
   (profiniteLayerTateNegOneIso A (OrderDual.ofDual U)).hom
     ((s.π.app (OrderDual.ofDual U)) x)
 
+omit [TotallyDisconnectedSpace G] in
 private theorem tateNegOneSectionFun_mem
     (s : Cone (tateProfiniteDiagram A (-1) (by norm_num : (-1 : ℤ) ≤ 0))) (x : s.pt) :
     (fun U => tateNegOneSectionFun A s x U) ∈ tateNegOneLimitSub A := by
-  rw [mem_tateNegOneLimitSub]
+  rw [mem_tateNegOneLimitSub, tateNegOneLimit, mem_AddInvLim]
   intro i j h
   have hle : (OrderDual.ofDual j : OpenNormalSubgroup G) ≤ OrderDual.ofDual i :=
     OrderDual.ofDual_le_ofDual.mpr h

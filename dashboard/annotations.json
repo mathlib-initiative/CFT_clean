@@ -5432,5 +5432,16 @@
   ],
   "note": "seamcheck (.lake/seams_tpe.json) lists only Mathlib definitions: the continuous-cochain inclusion/inflation are `restrict`/`codRestrict`/`subtype` of Mathlib's `cochainsMap`, compared degreewise; the goal also carries the `OpenNormalSubgroup → OpenSubgroup → Subgroup` coercion chain `↑U.toOpenSubgroup`, against which `rw [contCochainInflation_comp_inclusion]` does not match without the marker.",
   "evidence": "marker removed and rebuilt: `error: …TatePositiveExact.lean:196:24: Tactic rewrite failed: Did not find an occurrence of the pattern contCochainInflation ?U ≫ contCochainInclusion ?m.235`; restored."
+ },
+ "CFT.ProfiniteCohomology.TateNormSnakeInputHom::backward.isDefEq.respectTransparency=false::tateNormSnakeInputHom": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "Marker on a `def` (the `SnakeInput.Hom` assembly), so seamcheck does not measure it. Load-bearing (port-slab-03-finalize, 2026-09-30: compiled a copy without it, `lake env lean .lake/scratch/TNSIH.lean`): the three `comm₂₃` components fail with `Type mismatch` at `exact tateNormSnake_comm₂₃_seam T.Xᵢ` because `simp only [Category.assoc, normSnakeL₃XᵢIso_v₂₃, Iso.inv_hom_id, Category.comp_id]` leaves `(… ≫ (normSnakeL₃XᵢIso hT).inv) ≫ (normSnakeL₃XᵢIso hT).hom` unsimplified. Same seam family as `tateNormSnake_comm₂₃_seam` (its measured load-bearing set is Mathlib-only), hence `upstream`; the `needs` are that lemma's, not measured here.",
+  "task": "port-slab-03-finalize",
+  "date": "2026-09-30"
  }
 }

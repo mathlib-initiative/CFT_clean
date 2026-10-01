@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splittingρ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `MonoidHom.mk` of the known map `splittingRhoMap C c` with its `map_one'`/`map_mul'` proofs (same shape as `ShortComplex.mk` of known maps)",
+   "outcome": "removed from splittingModule_iso_of_sub_mem_coboundaries (its `simp [splittingρ_apply]` dsimp-cast needed the unfolding) and splittingModule_splits_gamma",
+   "evidence": "seamcheck CFT.TateNakayama.SplittingModule (.lake/seams.json) before: hidden needs_ours contained splittingρ; after: none (seamcheck run on the committed tree)"
+  }
+ ],
+ "reason": "bundling of a named map with proof fields only; the data is `splittingRhoMap`",
+ "task": "port-tatenakayama-l22-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.SplittingModule",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `SplittingModule C c := Rep.of (splittingρ C c)` is a pure `Rep.of` wrapper; plus the API lemma `splittingModule_ρ` (`:= rfl`) used by `splittingModule_splits_gamma`",
+   "outcome": "removed from splittingφ_apply, splittingφ_hom_apply, splittingIncl_apply/_hom_apply, splittingModule_fourTerm_exact, splittingModule_iso_of_sub_mem_coboundaries, splittingModule_splits_gamma",
+   "evidence": "seamcheck CFT.TateNakayama.SplittingModule (.lake/seams.json) before: hidden needs_ours contained SplittingModule; after: none (seamcheck run on the committed tree)"
+  }
+ ],
+ "reason": "`Rep.of` of a named representation: a transparent wrapper (carrier is reducibly `SplittingCarrier C`)",
+ "task": "port-tatenakayama-l22-1",
+ "date": "2026-10-02"
+}

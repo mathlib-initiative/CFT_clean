@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splittingRhoMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: sum of composites of Mathlib linear maps (`inl ∘ ρ ∘ fst + linearCombination ∘ snd`)",
+   "outcome": "removed from splittingRhoMap_inl/_single (residual needs are Mathlib-only: LinearMap.inl/fst/snd/prod, AddMonoidHom.toIntLinearMap — convention/upstream)",
+   "evidence": "seamcheck CFT.TateNakayama.SplittingModule (.lake/seams.json) before: hidden needs_ours contained splittingRhoMap; after: none (seamcheck run on the committed tree)"
+  }
+ ],
+ "reason": "composite of known linear maps",
+ "task": "port-tatenakayama-l22-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.flexibilityDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] flexibilityDiagram` after the definitions in UNFlexibleFamily.lean (already-landed module; header untouched); same verdict as the mirror `FlexibleFamily.flexibilityDiagram` (task port-classformations-l13-2)",
+   "outcome": "works: unFlexibilityLimitRestrictedIso_hom_π passes",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNSurjectivityColumnBoundaryConeZero,UNSurjectivityColumnCofinal,UNSurjectivityColumnCompositeZero,UNSurjectivityColumnFiniteLayerBridge,UNWholeGroupKernelTateZeroBridge} -> hidden ours 0 (was 8)"
+  }
+ ],
+ "reason": "transparent wrapper: `Functor.mk` of the layers `(tateCohomologyFunctor i).obj (F.residualRep U)` and the transitions `F.transition` (laws are Props)",
+ "task": "port-classformations-l16-3",
+ "date": "2026-10-06"
+}

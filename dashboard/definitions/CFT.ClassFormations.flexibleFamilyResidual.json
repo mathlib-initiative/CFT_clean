@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexibleFamilyResidual",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] flexibleFamilyResidual` after the definition in UNFlexibleFamily.lean (already-landed module; header untouched)",
+   "outcome": "works: unSurjColumnδFlex'_comp_inclusion_eq_tateδ and its primed form pass at .implicit",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNSurjectivityColumnBoundaryConeZero,UNSurjectivityColumnCofinal,UNSurjectivityColumnCompositeZero,UNSurjectivityColumnFiniteLayerBridge,UNWholeGroupKernelTateZeroBridge} -> hidden ours 0 (was 8)"
+  }
+ ],
+ "reason": "transparent wrapper: a `FlexibleFamily.mk` whose four fields are the projections of `unResidualFamily A' A A'' i j hij` (repackaging, no new data)",
+ "task": "port-classformations-l16-3",
+ "date": "2026-10-06"
+}

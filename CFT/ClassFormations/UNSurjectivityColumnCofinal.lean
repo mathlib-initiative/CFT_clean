@@ -141,8 +141,9 @@ theorem unFlexibilityLimitRestrictedIso_hom_π {B : Rep k G} (A'' : Rep k G) (j 
   have := unNormImageSurjProperty_ι_initial A A'' j h
   have hpre : (unFlexibilityLimitRestrictedIso A'' j h F m hm).inv
         ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙ F.flexibilityDiagram m hm) U
-      = F.flexibilityLimitπ m hm U.obj :=
-    limit.pre_π (F.flexibilityDiagram m hm) (unNormImageSurjProperty A A'' j).ι U
+      = F.flexibilityLimitπ m hm U.obj := by
+    rw [unFlexibilityLimitRestrictedIso, Functor.Initial.limitIso_inv]
+    exact limit.pre_π (F.flexibilityDiagram m hm) (unNormImageSurjProperty A A'' j).ι U
   exact (Iso.eq_inv_comp _).mp hpre.symm
 
 end CFT.ClassFormations

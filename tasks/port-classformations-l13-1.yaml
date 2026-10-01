@@ -93,7 +93,8 @@ notes: |
     leaves the seam.
   - Next time `exact hmem` closes a goal across an evaluation wrapper (`augJTarget x V = x (toDual V)`), state the
     intermediate `have` at the wrapper (`… = augJTarget x W`) and rewrite with its rfl lemma at the end:
-    `rw [← augJTarget_apply]` on a `x (toDual W)` subterm fails ("motive is not type correct" at `.implicit`).
+    `rw [← augJTarget_apply]` on a `x (toDual W)` subterm fails ("pattern is a metavariable … target expression is
+    not type-correct under the `implicit` transparency level").
   - Next time you split a >100-line proof whose theorem carries a marker, re-test the marker on each half: here only
     the algebraic half needed it, and the `.types` companion was not load-bearing at all
     (one targeted `lake build` per removal).

@@ -84,16 +84,28 @@ notes: |
     A terminal `rfl` closes a goal differing only in the `homologyIsoSc'` `by simp` proof terms.
     Re-measured: the homologyπ marker is still needed (object typing of the `mapIso ≪≫ groupHomology`
     composite); both annotation notes rewritten with the measured reason. Hidden `ours`: 0.
+  2026-10-02 (session 3, review round 2, §C18): DeflationTateNegBridge — the forget₂-strip
+    `rw [show … from rfl]` in homNormTruncClass_groupHomology -> `rw [ModuleCat.forget₂_map,
+    AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass]`; dead `change … iCycles … (w.hom c)` deleted;
+    stale "Proof deferred to profinite-cup-…" docstring sentences removed (6). TateNegOnePresentation —
+    `have tateNorm_eq' := rfl` ladder -> `rw [Rep.tateNorm, ModuleCat.hom_comp ×2, LinearMap.comp_apply ×2,
+    ModuleCat.hom_inv_apply]; simp [hnorm]` (Mathlib simp lemma `Rep.norm_apply`); the
+    `change (hom ≫ inv).hom q = q; rw [Iso.hom_inv_id]; rfl` block -> `exact Iso.hom_inv_id_apply _ q`.
+    Re-ran seamcheck (`--upstream min --cache none`, .lake/rev2-seams.json): needs_ours empty on every row,
+    hidden ours 0. `LinearMap.toAddMonoidHom` is STILL in homNormTruncClass_groupHomology's needs (the
+    reviewer expected it to leave): `c` stays typed at `(forget₂ _ Ab).obj _`, so the kept final
+    `erw [ModuleCat.hom_comp, …]` is where it unfolds; `rw [ModuleCat.comp_apply]`/`rw [comp_apply]` find no
+    occurrence and `simp only` reports a goal not type-correct at `implicit`. Upstream-only, accepted erw.
   Lessons:
-  - Next time, check for a Mathlib `@[simps]`/API lemma (`homologyFunctor_map`, `homologyMapIso_inv`)
-    before keeping an inherited `have h : _ := rfl; rw [h]` or `show … from rfl` step (TechDebt §C18).
+  - Next time, check for a Mathlib `@[simps]`/API lemma (`homologyFunctor_map`, `homologyMapIso_inv`,
+    `Iso.hom_inv_id_apply`, `ModuleCat.forget₂_map` + `AddCommGrpCat.ofHom_apply` to strip forget₂ to Ab)
+    before keeping ANY inherited `have h : _ := rfl; rw [h]`, `show … from rfl` or goal-restating
+    `change` step (TechDebt §C18) — sweep the whole file in one pass, not only the steps a review names.
   - Watch for `erw [ModuleCat.hom_ofHom]` near `homologyIsoSc'`: it matches `homologyIsoSc'.inv`
     first (unfolding it to an `ofHom`), not the intended term; keep a commented `show … from rfl` instead.
   - Next time, loop `erw -> rw` and `set_option … in` removal per line with `lake env lean <file>`
     (~3 s/try for a leaf module) instead of `lake build`; retry the failures once after the
-    successes, since an earlier rewrite can change what later ones see.
-  - Next time, re-test every `set_option … in` after extracting a sub-lemma: the marker usually
-    moves with the extracted step and the parent stops needing it (2 of 2 here).
+    successes, and re-test every marker after extracting a sub-lemma (it moved with the step 2 of 2 here).
   - Watch for `Fin`-indexed value-function wrappers (`xOfZ`) closing with a terminal `rfl`:
     a one-line rfl `_apply` lemma clears both the wrapper and the underlying equivalence
     (`Rep.ofMulActionValueEquiv`) from the load-bearing set.

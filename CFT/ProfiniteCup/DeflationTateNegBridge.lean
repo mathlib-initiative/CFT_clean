@@ -136,9 +136,7 @@ coincides with the truncated-Hom-model term identification `truncHomTermLEquiv`
 applied to the same norm representative `homNorm z`.  Both sides are the image of
 `homNorm z` under the self-duality of the permutation module `negTerm`, expressed
 in the two presentations (the coinvariants-tensor duality chain of `reduce`
-versus the `diagonalHomEquiv` of `truncHomTermLEquiv`).
-
-Proof deferred to `profinite-cup-1-1-1-4-1-2-1`. -/
+versus the `diagonalHomEquiv` of `truncHomTermLEquiv`). -/
 -- blueprint.tex profinite-cohom:deflation-chain
 -- (value-function identity: reduce = truncHomTermLEquiv on homNorm z)
 theorem reduce_xOfZ (m : ℕ) [DecidableEq G] (z : (negTerm k G (m + 1 + 2)).V →ₗ[k] A.V) :
@@ -159,9 +157,7 @@ theorem reduce_xOfZ (m : ℕ) [DecidableEq G] (z : (negTerm k G (m + 1 + 2)).V �
 (`profinite-cup-1-1-1-4-1`), `n = m + 2`.  Given the truncated-Hom cycle
 condition on `z`, its norm-representative value function `xOfZ A (m+2) z` satisfies
 the genuine complete-resolution cocycle condition, hence represents a
-`tateNegClass`.
-
-Proof deferred to `profinite-cup-1-1-1-4-1-2`. -/
+`tateNegClass`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (truncHom cycle ⇒ complete-resolution cocycle)
 theorem isCompleteResolutionCocycle_xOfZ (m : ℕ) [DecidableEq G]
     (z : (negTerm k G (m + 1 + 2)).V →ₗ[k] A.V) (hz : IsTruncHomCycle A m z) :
@@ -236,9 +232,7 @@ inhomogeneous cycle `reduceCycle` produced from its value function `xOfZ A (m+2)
 This is the geometric core of the bridge: it identifies the two chain models
 (`truncHomComplex` via `truncHomComplexIso`/`shiftedHomologyIso` vs. Mathlib's
 `inhomogeneousChains` via `reduce`) at the level of homology classes, using the
-value-function identity `reduce_xOfZ`.
-
-Proof deferred to `profinite-cup-1-1-1-4-1-2-2`. -/
+value-function identity `reduce_xOfZ`. -/
 -- blueprint.tex profinite-cohom:deflation-chain (homNorm z class to reduceCycle class)
 theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
     (z : (negTerm k G (m + 1 + 2)).V →ₗ[k] A.V) (hz : IsTruncHomCycle A m z) :
@@ -295,7 +289,6 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
     have happ := congrArg (fun ψ : (truncHomComplex A).cycles (m + 1) ⟶
         (groupHomology.inhomogeneousChains A).X (m + 2) => ψ.hom c) hiC
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-    change (groupHomology.iCycles A (m + 2)).hom (w.hom c) = _
     rw [happ]
     -- `K.iCycles c = homNorm z`, `φ.f = truncHomTermIso.hom`.
     rw [hφ, truncHomComplexIso_hom_f, hc]
@@ -309,9 +302,7 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
     rw [← reduce_xOfZ]
   -- Assemble: strip the forget₂ to Ab on the LHS class, fold into the composite
   -- `homologyπ ≫ T`, rewrite by `hEq1`, then split off `homologyπ` and apply `hEq2`.
-  rw [show ((forget₂ (ModuleCat.{u} k) Ab).map ((truncHomComplex A).homologyπ (m + 1))
-        (homNormCycle A m z hz))
-      = ((truncHomComplex A).homologyπ (m + 1)).hom c from rfl]
+  rw [ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass]
   have e1 : (truncHomHomologyToHomology A m).hom.hom
         (((truncHomComplex A).homologyπ (m + 1)).hom c)
       = ((truncHomComplex A).homologyπ (m + 1)
@@ -325,9 +316,7 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
 /-- **The bridge lemma** (`profinite-cup-1-1-1-4-1`), `n = m + 2 ≥ 2`.  The
 `tateNegClass` of the norm-representative value function `x_z` equals the class
 `homNormTruncClass` obtained from the truncated-Hom homology model on the same
-representative.
-
-Proof deferred to `profinite-cup-1-1-1-4-1-2`. -/
+representative. -/
 -- blueprint.tex profinite-cohom:deflation-chain (tateNegClass = truncHom homNorm class, n ≥ 2)
 theorem tateNegClass_eq_homNormTruncClass (m : ℕ) [DecidableEq G]
     (z : (negTerm k G (m + 1 + 2)).V →ₗ[k] A.V) (hz : IsTruncHomCycle A m z) :
@@ -365,8 +354,7 @@ the left side reaches `(inhomogeneousChains A).X 1` through the Foundations
 `reduce` map (self-duality coinvariants of the *dual-standard* complex), the right
 side through the ProfiniteCohomology `truncHomTermLEquiv` (duality of the diagonal
 free module).  Their equality is the real content of the bridge and is isolated as
-the chain identity `homNormOneChain_eq_reduce` below (proof deferred to
-`profinite-cup-1-1-1-4-1-3-1`). -/
+the chain identity `homNormOneChain_eq_reduce` below. -/
 
 /-- **Boundary chain identity** (`profinite-cup-1-1-1-4-1-3`).  The two chain-level
 reductions of the `n = 1` norm representative agree in `(inhomogeneousChains A).X 1`:
@@ -376,9 +364,7 @@ value function `xOfZ A 1 z`.
 
 This is the genuine mathematical content of the boundary bridge: it compares the
 two independently-defined duality reductions (diagonal-free duality vs.
-dual-standard-complex self-duality coinvariants) on the same representative.
-
-Proof deferred to `profinite-cup-1-1-1-4-1-3-1`. -/
+dual-standard-complex self-duality coinvariants) on the same representative. -/
 -- blueprint.tex profinite-cohom:deflation-chain (n=1 boundary: truncHom duality reduction
 -- = Foundations reduce on the norm representative)
 theorem homNormOneChain_eq_reduce [DecidableEq G] (z : (negTerm k G 2).V →ₗ[k] A.V) :

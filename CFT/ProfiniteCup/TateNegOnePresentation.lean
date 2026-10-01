@@ -205,23 +205,17 @@ theorem modifiedHomologyZeroIsoTateNegOne_inv_tateNegOneClass (A : Rep k G) (a :
   -- cycle memberships in the two presentations of the degree-`(-1)` short complex.
   have hcyc : a ∈ LinearMap.ker (CFT.ProfiniteCohomology.normShortComplex A).g.hom :=
     mem_normKer_of_normCoinvariants_eq_zero A a ha
-  have tateNorm_eq' : Rep.tateNorm A =
-      (chainsIso₀ A).hom ≫ ModuleCat.ofHom (Representation.norm A.ρ) ≫
-        (cochainsIso₀ A).inv := rfl
   have hmemsc : (chainsIso₀ A).inv.hom a ∈
       LinearMap.ker ((tateComplex A).sc' (-2) (-1) 0).g.hom := by
     change (Rep.tateNorm A).hom ((chainsIso₀ A).inv.hom a) = 0
-    rw [tateNorm_eq', ModuleCat.hom_comp, ModuleCat.hom_comp,
-      ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearMap.comp_apply,
-      ModuleCat.hom_inv_apply, hnorm, map_zero]
+    rw [Rep.tateNorm, ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
+      LinearMap.comp_apply, ModuleCat.hom_inv_apply]
+    simp [hnorm]
   -- Reduce `iso.inv x = q` to the forward statement `x = iso.hom q`.
   suffices hforward : CFT.Cup.tateNegOneClass A a ha
       = (CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne A).hom.hom q by
     rw [hforward]
-    change ((CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne A).hom
-      ≫ (CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne A).inv).hom q = q
-    rw [Iso.hom_inv_id]
-    rfl
+    exact Iso.hom_inv_id_apply _ q
   -- Apply the monomorphism `tateNegOneToH0` (mono by `tateTyingExactLeft`).
   refine (ModuleCat.mono_iff_injective (CFT.Foundations.tateNegOneToH0 A)).1
     (CFT.Foundations.tateTyingExactLeft A).2 ?_

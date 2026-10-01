@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unResidualCoeffHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`unResidualCoeffHom_comm_normTransition` repointed through `unResidualCoeffHom_coe` + `restrictedNormTransition_coe`; `unSurjColumnResidualCoeff_comm_transition` through the equation lemma",
+   "outcome": "works: both theorems pass at .implicit",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNDegreeZeroFlexibilitySurjective,UNFlexibilityLimitCoeffMap,UNResidualLayerZeroVanish,UNSurjectivityColumnBoundaryConeZeroLayerTopology,UNSurjectivityColumnCofinalZero,UNResidualFibreSystem,UNDegreeZeroFlexibility} -> hidden ours 0 (was 5), declared ours 0"
+  }
+ ],
+ "reason": "Composite `layerRepIso.hom ≫ (unSurjColumn A A'' j U).f`; its value lemma `unResidualCoeffHom_coe` (and the equation lemma) are the unfolding points.",
+ "task": "port-classformations-l17-2",
+ "date": "2026-10-02"
+}

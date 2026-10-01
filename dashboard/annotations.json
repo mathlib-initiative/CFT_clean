@@ -6895,6 +6895,44 @@
   "task": "port-classformations-l11-1",
   "date": "2026-10-01"
  },
+ "CFT.ClassFormations.UNSurjectivityColumnBoundaryConeZeroLayerTopology::backward.isDefEq.respectTransparency.types=false::flexLayerZero_cochainsIso₀_mem": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l17-2). Flexibility-family twin of `DeflationTermCompact.wholeLayerZero_cochainsIso₀_mem`: the `rw [← HomologicalComplex.d_comp_XIsoOfEq_inv …]` / `comp_d₀₁_eq` steps match the Tate complex's degree-0 differential, built by Mathlib's `CochainComplex.ConnectData.cochainComplex`, only after unfolding its `X`/`d` fields; removing the `.types` flag makes the `rw`s fail ('Did not find an occurrence of the pattern'). Kept from port-source.",
+  "task": "port-classformations-l17-2",
+  "date": "2026-10-02"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnBoundaryConeZeroLayerTopology::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_homologyMap_mkQ''": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.subtype",
+   "Submodule.mkQ",
+   "Function.Injective"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l17-2). The `moduleCatCyclesIso`/`moduleCatHomologyIso` rewrites go through Mathlib's `ShortComplex.moduleCatLeftHomologyData`; without the `.types` flag four `rw`s fail to match. Private local copy (port-source layout) of the helper that `WholeLayerCompact`, `DeflationTermCompact`, `DeflationLayerNegOne`, `RestrictedDeflationNeg`, `DeflationChainsTerm` and two Duality modules also copy privately.",
+  "task": "port-classformations-l17-2",
+  "date": "2026-10-02"
+ },
+ "CFT.ClassFormations.UNSurjectivityColumnBoundaryConeZeroLayerTopology::backward.isDefEq.respectTransparency=false::tateCohomologyZeroIso_hom_flexLayerZeroLift": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "LinearEquiv.toModuleIso",
+   "Submodule.Quotient.mk",
+   "LinearMap.toAddMonoidHom"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l17-2); extracted with `continuous_flexLayerZeroLift` from `exists_continuous_flexLayerZeroLift` (whose marker moved here), mirroring `DeflationTermCompact.tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk`. The CFT definition it needed (`flexLayerZeroLift`) is now reached through the new rfl API lemma `flexLayerZeroLift_coe`, and `hmor` uses `tateCohomologyZeroIso_hom`. Re-tested without the marker: `hbig`'s `rw [hmor, ModuleCat.comp_apply, ModuleCat.comp_apply]` fails ('Did not find an occurrence of the pattern (ConcreteCategory.hom (?f ≫ ?g)) ?x'): the composite's objects (`homologyFunctor` / `moduleCatLeftHomologyData.H`) agree only after unfolding Mathlib definitions. No CFT definition involved.",
+  "task": "port-classformations-l17-2",
+  "date": "2026-10-02"
+ },
  "CFT.ClassFormations.WholeLayerCompact::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_homologyMap_mkQ": {
   "cause": "upstream",
   "needs": [

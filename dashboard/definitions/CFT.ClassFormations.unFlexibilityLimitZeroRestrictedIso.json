@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unFlexibilityLimitZeroRestrictedIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`unFlexibilityLimitZeroRestrictedIso_hom_π` repointed: `rw [unFlexibilityLimitZeroRestrictedIso, Functor.Initial.limitIso_inv]` before `limit.pre_π`",
+   "outcome": "works: the theorem passes at .implicit (module: 0 failures)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNDegreeZeroFlexibilitySurjective,UNFlexibilityLimitCoeffMap,UNResidualLayerZeroVanish,UNSurjectivityColumnBoundaryConeZeroLayerTopology,UNSurjectivityColumnCofinalZero,UNResidualFibreSystem,UNDegreeZeroFlexibility} -> hidden ours 0 (was 5), declared ours 0"
+  }
+ ],
+ "reason": "`Functor.Initial.limitIso _ F.flexibilityDiagramZero` under a local initiality instance; consumers rewrite with its equation lemma and Mathlib's simps lemma `Functor.Initial.limitIso_inv` (the idiom of the `unFlexibilityLimitRestrictedIso` verdict).",
+ "task": "port-classformations-l17-2",
+ "date": "2026-10-02"
+}

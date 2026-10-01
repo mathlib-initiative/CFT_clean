@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.flexLayerZeroLift",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `flexLayerZeroLift_coe`; `continuous_flexLayerZeroLift`'s `show` and `tateCohomologyZeroIso_hom_flexLayerZeroLift`'s `rw [flexLayerZeroLift]` repointed to it",
+   "outcome": "works: neither theorem names a CFT definition any more (the latter keeps an upstream-only marker)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNDegreeZeroFlexibilitySurjective,UNFlexibilityLimitCoeffMap,UNResidualLayerZeroVanish,UNSurjectivityColumnBoundaryConeZeroLayerTopology,UNSurjectivityColumnCofinalZero,UNResidualFibreSystem,UNDegreeZeroFlexibility} -> hidden ours 0 (was 5), declared ours 0"
+  }
+ ],
+ "reason": "`(LinearEquiv.ofEq _ _ _).symm ⟨cochainsIso₀ z, _⟩`; new rfl lemma `flexLayerZeroLift_coe` is the unfolding point (twin of `wholeLayerZeroLift_coe`, DeflationTermCompact).",
+ "task": "port-classformations-l17-2",
+ "date": "2026-10-02"
+}

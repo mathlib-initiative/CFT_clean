@@ -271,13 +271,65 @@ theorem isTateCupAssoc_iff (A B C : Rep k G) (p q r : ℤ) :
           eqToHom (by rw [show (p + (q + r) : ℤ) = (p + q) + r by ring])) :=
   Iff.rfl
 
+/-- **Cup vs. an `eqToHom` degree cast on the first input** (the `eqToHom` form of
+`tateCup_degCast_left`, shared by the two slot-A core reconciliations below). -/
+private theorem tateCup_eqToHom_left (d d' e : ℤ) (hd : d = d') {X Y Z : Rep k G}
+    (φ : X ⊗ Y ⟶ Z) :
+    (eqToHom (congrArg (tateCohomology X) hd) ⊗ₘ 𝟙 (tateCohomology Y e)) ≫ tateCup X Y Z φ d' e
+      = tateCup X Y Z φ d e ≫ eqToHom (congrArg (tateCohomology Z) (by rw [hd])) := by
+  subst hd; simp
+
+open CFT.Foundations in
+/-- **Outer functorial fold of the slot-A cores** (`tateCup_comp_map` at the identity
+pairing).  Shared by `tateCup_assoc_shiftDown_core` and its converse. -/
+private theorem slotA_outerL (A B C : Rep k G) (p q r : ℤ) :
+    tateCup (shiftDown (A ⊗ B : Rep k G)) C (shiftDown (A ⊗ B : Rep k G) ⊗ C : Rep k G)
+        (𝟙 (shiftDown (A ⊗ B : Rep k G) ⊗ C : Rep k G)) (((p - 1) + q) + 1) r ≫
+      (tateCohomologyFunctor ((((p - 1) + q) + 1) + r)).map
+        (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
+    = tateCup (shiftDown (A ⊗ B : Rep k G)) C (shiftDown ((A ⊗ B) ⊗ C : Rep k G))
+        (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
+        (((p - 1) + q) + 1) r := by
+  rw [tateCup_comp_map, Category.id_comp]
+
+open CFT.Foundations in
+/-- **Second functorial fold of the slot-A cores**: the first-slot pairing
+`shiftDownPairingLeft A B` and the outer `(A ⊗ B)`-pairing fold into one cup at
+`(shiftDown A ⊗ B) ⊗ C` through `shiftDown_assoc_left_square`.  Shared by
+`tateCup_assoc_shiftDown_core` and its converse. -/
+private theorem slotA_fold2 (A B C : Rep k G) (p q r : ℤ) :
+    ((tateCohomologyFunctor (((p - 1) + 1) + q)).map
+          (shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)))
+        ⊗ₘ 𝟙 (tateCohomology C r)) ≫
+      tateCup (shiftDown (A ⊗ B : Rep k G)) C (shiftDown ((A ⊗ B) ⊗ C : Rep k G))
+        (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
+        (((p - 1) + 1) + q) r
+    = tateCup (shiftDown A ⊗ B : Rep k G) C ((shiftDown A ⊗ B) ⊗ C : Rep k G)
+          (𝟙 ((shiftDown A ⊗ B) ⊗ C : Rep k G)) (((p - 1) + 1) + q) r ≫
+        (tateCohomologyFunctor ((((p - 1) + 1) + q) + r)).map
+          ((α_ (shiftDown A) B C).hom ≫
+            shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
+              shiftDownMap (α_ A B C).inv) := by
+  have hf := (tateCup_isTateCup (k := k) (G := G)).functorial
+    (shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) (𝟙 C)
+    ((α_ (shiftDown A) B C).hom ≫
+      shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
+        shiftDownMap (α_ A B C).inv)
+    (𝟙 ((shiftDown A ⊗ B) ⊗ C : Rep k G))
+    (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
+    (by
+      rw [MonoidalCategory.tensorHom_id, Category.id_comp]
+      exact (shiftDown_assoc_left_square A B C).symm)
+    (((p - 1) + 1) + q) r
+  simpa using hf
+
 -- The 4M-heartbeat legacy override drops to ≤800k here because the statement is
 -- carried over the `tateBracketComposite_lhs/_rhs` API wrappers (junction sealed);
 -- the residual cost is the nested-cup `whnf` in the `hOuterL`/`hFold2` functorial
 -- folds (ELABORATION.md 1; TRANSPORT-API.md).
 -- PORT (port-cup-l14-1): the source's `set_option maxHeartbeats 600000 in` is dead in this
 -- repository (MEASURED: `lake build CFT.Cup.TateAssocSlotA` green at the default budget), so it
--- was removed (TechDebt.md §20: a core `set_option … in` declares a seam; compile without it first).
+-- was removed (TechDebt.md §20: compile without a core `set_option … in` first).
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 -- blueprint.tex cup:tate (Prop. 2.13): associativity, slot-A shiftDown step (mpr),
 -- shiftDown-side core reconciliation.  Seam-form migration of the legacy 4M-heartbeat
@@ -295,62 +347,10 @@ theorem tateCup_assoc_shiftDown_core (A B C : Rep k G) (p q r : ℤ)
       = tateBracketComposite_rhs (k := k) (G := G) A B C p q r := by
   rw [tateBracketComposite_lhs_unfold, tateBracketComposite_rhs_unfold]
   simp only [tateDegCast_eq_eqToHom]
-  have hcup := tateCup_isTateCup (k := k) (G := G)
-  have hOuterL :
-      tateCup (shiftDown (A ⊗ B : Rep k G)) C (shiftDown (A ⊗ B : Rep k G) ⊗ C : Rep k G)
-          (𝟙 (shiftDown (A ⊗ B : Rep k G) ⊗ C : Rep k G)) (((p - 1) + q) + 1) r ≫
-        (tateCohomologyFunctor ((((p - 1) + q) + 1) + r)).map
-          (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-      = tateCup (shiftDown (A ⊗ B : Rep k G)) C (shiftDown ((A ⊗ B) ⊗ C : Rep k G))
-          (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-          (((p - 1) + q) + 1) r := by
-    have hf := hcup.functorial (𝟙 (shiftDown (A ⊗ B : Rep k G))) (𝟙 C)
-      (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-      (𝟙 (shiftDown (A ⊗ B : Rep k G) ⊗ C : Rep k G))
-      (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-      (by simp) (((p - 1) + q) + 1) r
-    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
-      MonoidalCategory.id_tensorHom_id, Category.id_comp] at hf
-    exact hf.symm
-  have hFold2 :
-      ((tateCohomologyFunctor (((p - 1) + 1) + q)).map
-            (shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)))
-          ⊗ₘ 𝟙 (tateCohomology C r)) ≫
-        tateCup (shiftDown (A ⊗ B : Rep k G)) C (shiftDown ((A ⊗ B) ⊗ C : Rep k G))
-          (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-          (((p - 1) + 1) + q) r
-      = tateCup (shiftDown A ⊗ B : Rep k G) C ((shiftDown A ⊗ B) ⊗ C : Rep k G)
-            (𝟙 ((shiftDown A ⊗ B) ⊗ C : Rep k G)) (((p - 1) + 1) + q) r ≫
-          (tateCohomologyFunctor ((((p - 1) + 1) + q) + r)).map
-            ((α_ (shiftDown A) B C).hom ≫
-              shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
-                shiftDownMap (α_ A B C).inv) := by
-    have hf := hcup.functorial
-      (shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) (𝟙 C)
-      ((α_ (shiftDown A) B C).hom ≫
-        shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
-          shiftDownMap (α_ A B C).inv)
-      (𝟙 ((shiftDown A ⊗ B) ⊗ C : Rep k G))
-      (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-      (by
-        rw [MonoidalCategory.tensorHom_id, Category.id_comp]
-        exact (shiftDown_assoc_left_square A B C).symm)
-      (((p - 1) + 1) + q) r
-    simpa using hf
-  have hcomm : ∀ (d₁ d₂ : ℤ) (hd : d₁ = d₂) {X Y : Rep k G} (f : X ⟶ Y),
-      (tateCohomologyFunctor d₁).map f
-          ≫ eqToHom (congrArg (tateCohomology Y) hd)
-        = eqToHom (congrArg (tateCohomology X) hd)
-          ≫ (tateCohomologyFunctor d₂).map f := by
-    intro d₁ d₂ hd X Y f; subst hd; simp
-  have hcupdeg : ∀ (d d' e : ℤ) (hd : d = d') {X Y Z : Rep k G} (φ : X ⊗ Y ⟶ Z),
-      (eqToHom (congrArg (tateCohomology X) hd)
-            ⊗ₘ 𝟙 (tateCohomology Y e)) ≫ tateCup X Y Z φ d' e
-        = tateCup X Y Z φ d e
-          ≫ eqToHom (congrArg (tateCohomology Z) (by rw [hd])) := by
-    intro d d' e hd X Y Z φ; subst hd; simp
+  have hOuterL := slotA_outerL A B C p q r
+  have hFold2 := slotA_fold2 A B C p q r
   rw [hOuterL,
-    hcupdeg (((p - 1) + 1) + q) (((p - 1) + q) + 1) r (by ring)
+    tateCup_eqToHom_left (((p - 1) + 1) + q) (((p - 1) + q) + 1) r (by ring)
       (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))]
   rw [reassoc_of% hFold2]
   have h' : IsTateCupAssoc (k := k) (G := G) (shiftDown A) B C ((p - 1) + 1) q r := by
@@ -362,14 +362,17 @@ theorem tateCup_assoc_shiftDown_core (A B C : Rep k G) (p q r : ℤ)
   congr 1
   rw [Functor.map_comp, Functor.map_comp]
   simp only [Category.assoc]
-  rw [← reassoc_of% (hcomm (p - 1 + 1 + (q + r)) (p - 1 + 1 + q + r) (by ring)
-        (α_ (shiftDown A) B C).hom),
+  rw [← reassoc_of% (tateCohomologyFunctor_map_eqToHom
+        (α_ (shiftDown A) B C).hom
+        (show p - 1 + 1 + (q + r) = p - 1 + 1 + q + r by ring)),
     ← Functor.map_comp_assoc, Iso.inv_hom_id,
     (tateCohomologyFunctor (p - 1 + 1 + (q + r))).map_id, Category.id_comp,
-    ← reassoc_of% (hcomm (p - 1 + 1 + (q + r)) (p - 1 + 1 + q + r) (by ring)
-        (shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))),
-    ← reassoc_of% (hcomm (p - 1 + 1 + (q + r)) (p - 1 + 1 + q + r) (by ring)
-        (shiftDownMap (α_ A B C).inv)),
+    ← reassoc_of% (tateCohomologyFunctor_map_eqToHom
+        (shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))
+        (show p - 1 + 1 + (q + r) = p - 1 + 1 + q + r by ring)),
+    ← reassoc_of% (tateCohomologyFunctor_map_eqToHom
+        (shiftDownMap (α_ A B C).inv)
+        (show p - 1 + 1 + (q + r) = p - 1 + 1 + q + r by ring)),
     eqToHom_trans]
 
 /-! ## Slot-A LHS (left-bracketing) first-slot `shiftDown` transports (seam form) -/
@@ -468,15 +471,13 @@ theorem tateCup_assoc_shiftDown_step_mp_lhs (A B C : Rep k G) (p q r : ℤ) :
 -- reconciliation via `tateCup_assoc_shiftDown_core`; RHS bridges via the
 -- `_seam` helpers above.
 open CFT.Foundations CategoryTheory.MonoidalCategory in
--- blueprint.tex cup:tate (Prop. 2.13): associativity, slot-A shiftDown step (mpr).
-/-- **Backward slot-A associativity step (seam form).** The `shiftDown A`
-associativity identity in bidegree `(p, q, r)` implies the one in bidegree
-`(p - 1, q, r)` for `A`.  Faithful migration of `tateCup_assoc_shiftDown_step_mpr`.
-No added hypotheses. -/
-theorem tateCup_assoc_shiftDown_step_mpr (A B C : Rep k G) (p q r : ℤ) :
-    IsTateCupAssoc (k := k) (G := G) (CFT.Foundations.shiftDown A) B C p q r →
-      IsTateCupAssoc (k := k) (G := G) A B C (p - 1) q r := by
-  intro _h
+/-- The first-slot transport `E = (tateShiftDownδ A (p - 1) ⊗ 𝟙) ⊗ 𝟙` of the slot-A steps is an
+isomorphism (`isIso_tateShiftDownδ`, tensored with identities).  Shared by
+`tateCup_assoc_shiftDown_step_mpr` and `tateCup_assoc_shiftDown_step_mp`. -/
+private theorem isIso_slotA_shiftDownδ_tensor (A B C : Rep k G) (p q r : ℤ) :
+    IsIso (MonoidalCategory.tensorHom
+      (MonoidalCategory.tensorHom (tateShiftDownδ A (p - 1)) (𝟙 (tateCohomology B q)))
+      (𝟙 (tateCohomology C r))) := by
   have hδA : IsIso (tateShiftDownδ A (p - 1)) := isIso_tateShiftDownδ A (p - 1)
   have hEin : IsIso (MonoidalCategory.tensorHom (tateShiftDownδ A (p - 1))
       (𝟙 (tateCohomology B q))) := by
@@ -486,16 +487,70 @@ theorem tateCup_assoc_shiftDown_step_mpr (A B C : Rep k G) (p q r : ℤ) :
             (Iso.refl (tateCohomology B q))).hom from by
       rw [MonoidalCategory.tensorIso_hom, asIso_hom, Iso.refl_hom]]
     infer_instance
-  have hE : IsIso (MonoidalCategory.tensorHom
-      (MonoidalCategory.tensorHom (tateShiftDownδ A (p - 1))
-        (𝟙 (tateCohomology B q)))
-      (𝟙 (tateCohomology C r))) := by
-    rw [MonoidalCategory.tensorHom_id]; infer_instance
+  rw [MonoidalCategory.tensorHom_id]; infer_instance
+
+/-- **LHS transport of the slot-A steps**: the left bracketing at `(p - 1, q, r)` followed by the
+target connecting map `M = tateShiftDownδ ≫ tateDegCast` is `E ≫ tateBracketComposite_lhs`
+(via `tateCup_assoc_shiftDown_step_mpr_lhs`).  Shared by both slot-A steps. -/
+private theorem slotA_lhs_transport (A B C : Rep k G) (p q r : ℤ) :
+    ((tateCup A B (A ⊗ B : Rep k G) (𝟙 (A ⊗ B : Rep k G)) (p - 1) q ⊗ₘ
+          𝟙 (tateCohomology C r)) ≫
+        tateCup (A ⊗ B : Rep k G) C ((A ⊗ B) ⊗ C : Rep k G)
+          (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) (p - 1 + q) r) ≫
+      (tateShiftDownδ ((A ⊗ B) ⊗ C : Rep k G) (p - 1 + q + r) ≫
+        tateDegCast (CFT.Foundations.shiftDown ((A ⊗ B) ⊗ C : Rep k G))
+          (show (p - 1 + q + r + 1 : ℤ) = (p - 1 + q + 1) + r by ring))
+      = ((tateShiftDownδ A (p - 1) ⊗ₘ 𝟙 (tateCohomology B q)) ⊗ₘ 𝟙 (tateCohomology C r)) ≫
+          tateBracketComposite_lhs A B C p q r := by
+  rw [tateBracketComposite_lhs_unfold]
+  exact (Category.assoc _ _ _).trans (tateCup_assoc_shiftDown_step_mpr_lhs A B C p q r)
+
+/-- **RHS transport of the slot-A steps** (with the associator `δ`-bridge): the right
+bracketing at `(p - 1, q, r)` followed by `M` is `E ≫ tateBracketComposite_rhs`.  Shared by
+both slot-A steps. -/
+private theorem slotA_rhs_transport (A B C : Rep k G) (p q r : ℤ) :
+    ((α_ (tateCohomology A (p - 1)) (tateCohomology B q)
+            (tateCohomology C r)).hom ≫
+        (𝟙 (tateCohomology A (p - 1)) ⊗ₘ
+            tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q r) ≫
+          tateCup A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
+            (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) (p - 1) (q + r) ≫
+            (tateCohomologyFunctor (p - 1 + (q + r))).map (α_ A B C).inv ≫
+              eqToHom (by rw [show (p - 1 + (q + r) : ℤ) = p - 1 + q + r by ring])) ≫
+      (tateShiftDownδ ((A ⊗ B) ⊗ C : Rep k G) (p - 1 + q + r) ≫
+        tateDegCast (CFT.Foundations.shiftDown ((A ⊗ B) ⊗ C : Rep k G))
+          (show (p - 1 + q + r + 1 : ℤ) = (p - 1 + q + 1) + r by ring))
+      = ((tateShiftDownδ A (p - 1) ⊗ₘ 𝟙 (tateCohomology B q)) ⊗ₘ 𝟙 (tateCohomology C r)) ≫
+          tateBracketComposite_rhs A B C p q r := by
+  have MPR := tateCup_assoc_shiftDown_step_mpr_rhs A B C p q r
+  have htail := tateCup_assoc_shiftDown_step_mpr_rhs_deltaBridge_tail A B C p q r
+  rw [tateBracketComposite_rhs_unfold]
+  simp only [Category.assoc]
+  -- Convert the A-side associator degree cast from `eqToHom` to `tateDegCast`, fold
+  -- the target-δ bridge tail (`htail`), then reassociate the RHS through `MPR`
+  -- (both sides land in the fully right-associated form).
+  rw [← tateDegCast_eq_eqToHom, htail, reassoc_of% MPR]
+  ring
+
+-- blueprint.tex cup:tate (Prop. 2.13): associativity, slot-A shiftDown step (mpr).
+/-- **Backward slot-A associativity step (seam form).** The `shiftDown A`
+associativity identity in bidegree `(p, q, r)` implies the one in bidegree
+`(p - 1, q, r)` for `A`.  Faithful migration of `tateCup_assoc_shiftDown_step_mpr`.
+No added hypotheses. -/
+theorem tateCup_assoc_shiftDown_step_mpr (A B C : Rep k G) (p q r : ℤ) :
+    IsTateCupAssoc (k := k) (G := G) (CFT.Foundations.shiftDown A) B C p q r →
+      IsTateCupAssoc (k := k) (G := G) A B C (p - 1) q r := by
+  intro _h
+  have hE := isIso_slotA_shiftDownδ_tensor A B C p q r
   rw [isTateCupAssoc_iff]
   refine (cancel_epi (inv (MonoidalCategory.tensorHom
       (MonoidalCategory.tensorHom (tateShiftDownδ A (p - 1))
         (𝟙 (tateCohomology B q)))
       (𝟙 (tateCohomology C r))))).1 ?_
+  -- the two bracket transports (`LHS ≫ M = E ≫ lhs`, `RHS ≫ M = E ≫ rhs`), stated before the
+  -- `set`s below so that they read over `E` and `M`
+  have hLM := slotA_lhs_transport A B C p q r
+  have hR := slotA_rhs_transport A B C p q r
   set E := (tateShiftDownδ A (p - 1) ⊗ₘ 𝟙 (tateCohomology B q))
       ⊗ₘ 𝟙 (tateCohomology C r) with hEdef
   have hδT : IsIso (tateShiftDownδ ((A ⊗ B) ⊗ C : Rep k G) (p - 1 + q + r)) :=
@@ -514,36 +569,7 @@ theorem tateCup_assoc_shiftDown_step_mpr (A B C : Rep k G) (p q r : ℤ) :
     -- never restating `tateDegCast` standalone (which would leak universe metavars).
     rw [hMdef, tateDegCast_eq_eqToHom]
     infer_instance
-  -- LHS transport: `LHS ≫ M = E ≫ tateBracketComposite_lhs` (via `_step_mpr_lhs_seam`).
-  have hLM :
-      ((tateCup A B (A ⊗ B : Rep k G) (𝟙 (A ⊗ B : Rep k G)) (p - 1) q ⊗ₘ
-            𝟙 (tateCohomology C r)) ≫
-          tateCup (A ⊗ B : Rep k G) C ((A ⊗ B) ⊗ C : Rep k G)
-            (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) (p - 1 + q) r) ≫ M
-        = E ≫ tateBracketComposite_lhs A B C p q r := by
-    rw [hMdef, tateBracketComposite_lhs_unfold]
-    exact (Category.assoc _ _ _).trans
-      (tateCup_assoc_shiftDown_step_mpr_lhs A B C p q r)
   -- RHS transport + associator δ-bridge: `RHS ≫ M = E ≫ tateBracketComposite_rhs`.
-  have hR :
-      ((α_ (tateCohomology A (p - 1)) (tateCohomology B q)
-              (tateCohomology C r)).hom ≫
-          (𝟙 (tateCohomology A (p - 1)) ⊗ₘ
-              tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q r) ≫
-            tateCup A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-              (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) (p - 1) (q + r) ≫
-              (tateCohomologyFunctor (p - 1 + (q + r))).map (α_ A B C).inv ≫
-                eqToHom (by rw [show (p - 1 + (q + r) : ℤ) = p - 1 + q + r by ring])) ≫ M
-        = E ≫ tateBracketComposite_rhs A B C p q r := by
-    have MPR := tateCup_assoc_shiftDown_step_mpr_rhs A B C p q r
-    have htail := tateCup_assoc_shiftDown_step_mpr_rhs_deltaBridge_tail A B C p q r
-    rw [hEdef, hMdef, tateBracketComposite_rhs_unfold]
-    simp only [Category.assoc]
-    -- Convert the A-side associator degree cast from `eqToHom` to `tateDegCast`, fold
-    -- the target-δ bridge tail (`htail`), then reassociate the RHS through `MPR`
-    -- (both sides land in the fully right-associated form).
-    rw [← tateDegCast_eq_eqToHom, htail, reassoc_of% MPR]
-    ring
   -- Combine: cancel the target connecting iso `M` (a mono) after reconciling the two
   -- transported bracket composites via the `shiftDown A` associativity core `_h`.
   have key :
@@ -564,7 +590,7 @@ theorem tateCup_assoc_shiftDown_step_mpr (A B C : Rep k G) (p q r : ℤ) :
 
 -- PORT (port-cup-l14-1): the source's `set_option maxHeartbeats 600000 in` is dead in this
 -- repository (MEASURED: `lake build CFT.Cup.TateAssocSlotA` green at the default budget), so it
--- was removed (TechDebt.md §20: a core `set_option … in` declares a seam; compile without it first).
+-- was removed (TechDebt.md §20: compile without a core `set_option … in` first).
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 -- blueprint.tex cup:tate (Prop. 2.13): associativity, slot-A shiftDown step (mp),
 -- RHS side-transport, seam form.  Migration of `tateCup_assoc_shiftDown_step_mp_rhs`
@@ -703,7 +729,7 @@ theorem tateδ_tateCup_shiftUp_right (A B : Rep k G) (p q : ℤ) :
 -- was dropped (technique 13(a)) to keep it under budget.
 -- PORT (port-cup-l14-1): the source's `set_option maxHeartbeats 600000 in` is dead in this
 -- repository (MEASURED: `lake build CFT.Cup.TateAssocSlotA` green at the default budget), so it
--- was removed (TechDebt.md §20: a core `set_option … in` declares a seam; compile without it first).
+-- was removed (TechDebt.md §20: compile without a core `set_option … in` first).
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 /-- **LHS `E`-transport helper for the third-slot (`C`) up step**
 (`cup-12-5-4-1-3`). Computes `E ≫ LHS`, where `LHS` is the left-hand side of
@@ -798,7 +824,7 @@ functorial-fold / `eqToHom`-naturality chase unchanged. -/
 -- (the nested-tensor `whnf` in the folds is intrinsic), fits under 800000.
 -- PORT (port-cup-l14-1): the source's `set_option maxHeartbeats 600000 in` is dead in this
 -- repository (MEASURED: `lake build CFT.Cup.TateAssocSlotA` green at the default budget), so it
--- was removed (TechDebt.md §20: a core `set_option … in` declares a seam; compile without it first).
+-- was removed (TechDebt.md §20: compile without a core `set_option … in` first).
 open CFT.Foundations CategoryTheory.MonoidalCategory in
 -- blueprint.tex cup:tate (Prop. 2.13): associativity, slot-A shiftDown step (mp),
 -- converse core LHS `Φ`-decomposition.
@@ -812,56 +838,10 @@ private theorem tateCup_assoc_shiftDown_core_converse_hL (A B C : Rep k G) (p q 
       = tateConnComposite_converse_lhs (k := k) (G := G) A B C p q r := by
   rw [tateBracketComposite_lhs_unfold, tateConnComposite_converse_lhs_unfold]
   simp only [tateDegCast_eq_eqToHom]
-  have hcup := tateCup_isTateCup (k := k) (G := G)
-  have hOuterL :
-      tateCup (shiftDown (A ⊗ B : Rep k G)) C (shiftDown (A ⊗ B : Rep k G) ⊗ C : Rep k G)
-          (𝟙 (shiftDown (A ⊗ B : Rep k G) ⊗ C : Rep k G)) (((p - 1) + q) + 1) r ≫
-        (tateCohomologyFunctor ((((p - 1) + q) + 1) + r)).map
-          (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-      = tateCup (shiftDown (A ⊗ B : Rep k G)) C (shiftDown ((A ⊗ B) ⊗ C : Rep k G))
-          (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-          (((p - 1) + q) + 1) r := by
-    have hf := hcup.functorial (𝟙 (shiftDown (A ⊗ B : Rep k G))) (𝟙 C)
-      (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-      (𝟙 (shiftDown (A ⊗ B : Rep k G) ⊗ C : Rep k G))
-      (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-      (by simp) (((p - 1) + q) + 1) r
-    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
-      MonoidalCategory.id_tensorHom_id, Category.id_comp] at hf
-    exact hf.symm
-  have hFold2 :
-      ((tateCohomologyFunctor (((p - 1) + 1) + q)).map
-            (shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)))
-          ⊗ₘ 𝟙 (tateCohomology C r)) ≫
-        tateCup (shiftDown (A ⊗ B : Rep k G)) C (shiftDown ((A ⊗ B) ⊗ C : Rep k G))
-          (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-          (((p - 1) + 1) + q) r
-      = tateCup (shiftDown A ⊗ B : Rep k G) C ((shiftDown A ⊗ B) ⊗ C : Rep k G)
-            (𝟙 ((shiftDown A ⊗ B) ⊗ C : Rep k G)) (((p - 1) + 1) + q) r ≫
-          (tateCohomologyFunctor ((((p - 1) + 1) + q) + r)).map
-            ((α_ (shiftDown A) B C).hom ≫
-              shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
-                shiftDownMap (α_ A B C).inv) := by
-    have hf := hcup.functorial
-      (shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) (𝟙 C)
-      ((α_ (shiftDown A) B C).hom ≫
-        shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
-          shiftDownMap (α_ A B C).inv)
-      (𝟙 ((shiftDown A ⊗ B) ⊗ C : Rep k G))
-      (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))
-      (by
-        rw [MonoidalCategory.tensorHom_id, Category.id_comp]
-        exact (shiftDown_assoc_left_square A B C).symm)
-      (((p - 1) + 1) + q) r
-    simpa using hf
-  have hcupdeg : ∀ (d d' e : ℤ) (hd : d = d') {X Y Z : Rep k G} (φ : X ⊗ Y ⟶ Z),
-      (eqToHom (congrArg (tateCohomology X) hd)
-            ⊗ₘ 𝟙 (tateCohomology Y e)) ≫ tateCup X Y Z φ d' e
-        = tateCup X Y Z φ d e
-          ≫ eqToHom (congrArg (tateCohomology Z) (by rw [hd])) := by
-    intro d d' e hd X Y Z φ; subst hd; simp
+  have hOuterL := slotA_outerL A B C p q r
+  have hFold2 := slotA_fold2 A B C p q r
   rw [hOuterL,
-    hcupdeg (((p - 1) + 1) + q) (((p - 1) + q) + 1) r (by ring)
+    tateCup_eqToHom_left (((p - 1) + 1) + q) (((p - 1) + q) + 1) r (by ring)
       (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)))]
   rw [reassoc_of% hFold2]
   simp only [Category.assoc]
@@ -887,12 +867,6 @@ private theorem tateCup_assoc_shiftDown_core_converse_hR (A B C : Rep k G) (p q 
       = tateConnComposite_converse_rhs (k := k) (G := G) A B C p q r := by
   rw [tateBracketComposite_rhs_unfold, tateConnComposite_converse_rhs_unfold]
   simp only [tateDegCast_eq_eqToHom]
-  have hcomm : ∀ (d₁ d₂ : ℤ) (hd : d₁ = d₂) {X Y : Rep k G} (f : X ⟶ Y),
-      (tateCohomologyFunctor d₁).map f
-          ≫ eqToHom (congrArg (tateCohomology Y) hd)
-        = eqToHom (congrArg (tateCohomology X) hd)
-          ≫ (tateCohomologyFunctor d₂).map f := by
-    intro d₁ d₂ hd X Y f; subst hd; simp
   symm
   simp only [Category.assoc]
   congr 1
@@ -900,14 +874,17 @@ private theorem tateCup_assoc_shiftDown_core_converse_hR (A B C : Rep k G) (p q 
   congr 1
   rw [Functor.map_comp, Functor.map_comp]
   simp only [Category.assoc]
-  rw [← reassoc_of% (hcomm (p - 1 + 1 + (q + r)) (p - 1 + 1 + q + r) (by ring)
-        (α_ (shiftDown A) B C).hom),
+  rw [← reassoc_of% (tateCohomologyFunctor_map_eqToHom
+        (α_ (shiftDown A) B C).hom
+        (show p - 1 + 1 + (q + r) = p - 1 + 1 + q + r by ring)),
     ← Functor.map_comp_assoc, Iso.inv_hom_id,
     (tateCohomologyFunctor (p - 1 + 1 + (q + r))).map_id, Category.id_comp,
-    ← reassoc_of% (hcomm (p - 1 + 1 + (q + r)) (p - 1 + 1 + q + r) (by ring)
-        (shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))),
-    ← reassoc_of% (hcomm (p - 1 + 1 + (q + r)) (p - 1 + 1 + q + r) (by ring)
-        (shiftDownMap (α_ A B C).inv)),
+    ← reassoc_of% (tateCohomologyFunctor_map_eqToHom
+        (shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))
+        (show p - 1 + 1 + (q + r) = p - 1 + 1 + q + r by ring)),
+    ← reassoc_of% (tateCohomologyFunctor_map_eqToHom
+        (shiftDownMap (α_ A B C).inv)
+        (show p - 1 + 1 + (q + r) = p - 1 + 1 + q + r by ring)),
     eqToHom_trans]
 
 -- The legacy 16M-heartbeat override (TateAssocZero:1232) drops to ≤800k here: the
@@ -989,20 +966,11 @@ theorem tateCup_assoc_shiftDown_step_mp (A B C : Rep k G) (p q r : ℤ) :
     IsTateCupAssoc (k := k) (G := G) A B C (p - 1) q r →
       IsTateCupAssoc (k := k) (G := G) (CFT.Foundations.shiftDown A) B C p q r := by
   intro h
-  have hδA : IsIso (tateShiftDownδ A (p - 1)) := isIso_tateShiftDownδ A (p - 1)
-  have hEin : IsIso (MonoidalCategory.tensorHom (tateShiftDownδ A (p - 1))
-      (𝟙 (tateCohomology B q))) := by
-    rw [show MonoidalCategory.tensorHom (tateShiftDownδ A (p - 1))
-          (𝟙 (tateCohomology B q))
-        = (MonoidalCategory.tensorIso (asIso (tateShiftDownδ A (p - 1)))
-            (Iso.refl (tateCohomology B q))).hom from by
-      rw [MonoidalCategory.tensorIso_hom, asIso_hom, Iso.refl_hom]]
-    infer_instance
-  have hE : IsIso (MonoidalCategory.tensorHom
-      (MonoidalCategory.tensorHom (tateShiftDownδ A (p - 1))
-        (𝟙 (tateCohomology B q)))
-      (𝟙 (tateCohomology C r))) := by
-    rw [MonoidalCategory.tensorHom_id]; infer_instance
+  have hE := isIso_slotA_shiftDownδ_tensor A B C p q r
+  -- the two bracket transports (`LHS ≫ M = E ≫ lhs`, `RHS ≫ M = E ≫ rhs`), stated before the
+  -- `set`s below so that they read over `E` and `M`
+  have hLM := slotA_lhs_transport A B C p q r
+  have hR := slotA_rhs_transport A B C p q r
   set E := (tateShiftDownδ A (p - 1) ⊗ₘ 𝟙 (tateCohomology B q))
       ⊗ₘ 𝟙 (tateCohomology C r) with hEdef
   set M : tateCohomology ((A ⊗ B) ⊗ C : Rep k G) (p - 1 + q + r) ⟶
@@ -1011,33 +979,7 @@ theorem tateCup_assoc_shiftDown_step_mp (A B C : Rep k G) (p q r : ℤ) :
     tateShiftDownδ ((A ⊗ B) ⊗ C : Rep k G) (p - 1 + q + r) ≫
       tateDegCast (CFT.Foundations.shiftDown ((A ⊗ B) ⊗ C : Rep k G))
         (show (p - 1 + q + r + 1 : ℤ) = (p - 1 + q + 1) + r by ring) with hMdef
-  -- LHS transport: `LHS ≫ M = E ≫ tateBracketComposite_lhs` (via `_step_mpr_lhs_seam`).
-  have hLM :
-      ((tateCup A B (A ⊗ B : Rep k G) (𝟙 (A ⊗ B : Rep k G)) (p - 1) q ⊗ₘ
-            𝟙 (tateCohomology C r)) ≫
-          tateCup (A ⊗ B : Rep k G) C ((A ⊗ B) ⊗ C : Rep k G)
-            (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) (p - 1 + q) r) ≫ M
-        = E ≫ tateBracketComposite_lhs A B C p q r := by
-    rw [hMdef, tateBracketComposite_lhs_unfold]
-    exact (Category.assoc _ _ _).trans
-      (tateCup_assoc_shiftDown_step_mpr_lhs A B C p q r)
   -- RHS transport + associator δ-bridge: `RHS ≫ M = E ≫ tateBracketComposite_rhs`.
-  have hR :
-      ((α_ (tateCohomology A (p - 1)) (tateCohomology B q)
-              (tateCohomology C r)).hom ≫
-          (𝟙 (tateCohomology A (p - 1)) ⊗ₘ
-              tateCup B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)) q r) ≫
-            tateCup A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-              (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) (p - 1) (q + r) ≫
-              (tateCohomologyFunctor (p - 1 + (q + r))).map (α_ A B C).inv ≫
-                eqToHom (by rw [show (p - 1 + (q + r) : ℤ) = p - 1 + q + r by ring])) ≫ M
-        = E ≫ tateBracketComposite_rhs A B C p q r := by
-    have MPR := tateCup_assoc_shiftDown_step_mpr_rhs A B C p q r
-    have htail := tateCup_assoc_shiftDown_step_mpr_rhs_deltaBridge_tail A B C p q r
-    rw [hEdef, hMdef, tateBracketComposite_rhs_unfold]
-    simp only [Category.assoc]
-    rw [← tateDegCast_eq_eqToHom, htail, reassoc_of% MPR]
-    ring
   -- Core-of-base: the hypothesis says the two `A`-cup bracketings agree; post-composing
   -- by `M` and rewriting via `hLM`/`hR` turns this into `E ≫ lhs = E ≫ rhs`; cancel the
   -- epi `E` to get the transported bracket-composite equality.

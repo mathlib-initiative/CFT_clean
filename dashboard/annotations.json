@@ -40,6 +40,54 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.ProfiniteCohomology.DeflationCompatiblePair::backward.isDefEq.respectTransparency=false::deflation_compatiblePair_naturality_negOne": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.coeffNormNormKer",
+   "CFT.ProfiniteCohomology.compatibleNormKerMap",
+   "CFT.ProfiniteCohomology.fixedRepCompatIso",
+   "CFT.ProfiniteCohomology.fixedRepCompatLinearEquiv",
+   "CFT.ProfiniteCohomology.normEndo"
+  ],
+  "note": "Hidden at port-source. The key coefficient identity `hkey` restates the double-`Subtype` goal by `change` into `normEndo A U₁ (φ.hom.hom x) = φ.hom.hom (normEndo B U₂ x)`; the carrier lemmas (`coeffNormNormKer_coe`, `compatibleNormKerMap_coe`, `fixedRepCompatIso_hom_apply_coe`, all api-lemma verdicts) do not fire on the goal produced by `Subtype.ext`/`Subtype.ext` (tried: `simp only [those]` -> every argument unused, then `rw [normEndo_apply]` -> did not find pattern), so the `change` stays. `DeflationCompatiblePairSquare` left the set by `@[implicit_reducible]` (task port-profinitecohomology-l20-1)."
+ },
+ "CFT.ProfiniteCohomology.DeflationCompatiblePair::backward.isDefEq.respectTransparency=false::deflation_compatiblePair_naturality_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.fixedRepCompatIso",
+   "CFT.ProfiniteCohomology.fixedRepCompatLinearEquiv"
+  ],
+  "note": "Hidden at port-source. The closing `congr 1` identifies the two composite invariants maps on carriers, which unfolds the quotient relabel iso `fixedRepCompatIso` (verdict api-lemma, port-profinitecohomology-l02-2). `DeflationCompatiblePairSquare` left the set by `@[implicit_reducible]` (task port-profinitecohomology-l20-1)."
+ },
+ "CFT.ProfiniteCohomology.HomologyCoindIsoCoinf::backward.isDefEq.respectTransparency=false::coindCoinvIso_coinflation_shapiro_compat": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.ind",
+   "Representation.coind",
+   "Representation.Coinvariants.ker",
+   "Representation.ofQuotient",
+   "Representation.tprod",
+   "Representation.IntertwiningMap.comp",
+   "groupHomology.inhomogeneousChains.d",
+   "Finsupp.mapDomain",
+   "TensorProduct.liftAux",
+   "Submodule.Quotient.mk"
+  ],
+  "note": "Declared at port-source; load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l20-1; 100 constants, the representative ones listed): the `groupHomology.indIso` / `Rep.indCoindIso` coefficient objects only match after unfolding Mathlib's induced/coinduced representation and coinvariants constructions (`Representation.ind`, `Representation.coind`, `Representation.Coinvariants.ker`); the theorem fails even at default transparency without the flag. The final `convert h using 6` reconciles two defeq `DecidableEq (Q ⧸ N)` representations."
+ },
+ "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridge::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_layer": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerBridgeCoeff",
+   "CFT.ProfiniteCohomology.fixedRepCompatIso",
+   "CFT.ProfiniteCohomology.fixedRepCompatLinearEquiv",
+   "CFT.ProfiniteCohomology.infTransBridgeCoeff",
+   "CFT.ProfiniteCohomology.layerBridgeCoeffIncl",
+   "CFT.ProfiniteCohomology.layerBridgeCoeffLin",
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "Hidden at port-source. Two sources: the leg-(b) `rfl` collapses of the coefficient composite (the bridge coefficients have no carrier API; equation-lemma unfolding before the `rfl` is in place but does not clear them) and the head factor-corollary rewrite, where the goal and `deflationHomology_transition_bridge_corLayer_factor` present the middle object as `(U : Subgroup G).subgroupOf H` vs `restrictionONS H U`. `homologyLayerResCast` left the set by `@[implicit_reducible]` (task port-profinitecohomology-l20-1). Verdicts: tateLayerRelabelIso difficult, fixedRepCompat* api-lemma, the four bridge coefficients deferred to port-profinitecohomology-l20-1-1 (carrier API; partial verification recorded there). The one `erw` (conv_lhs reassociation across the `homologyLayerResCast A H U` cast) stays: `rw` fails with `did not find an occurrence of the pattern`."
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [

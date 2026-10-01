@@ -220,6 +220,14 @@ Stated at general `n : ℕ` `[NeZero n]` so that the same helper serves the
 `-negOne` / `-zero` sibling clauses of the Tate `inner` reduction. Proof deferred
 to `profinite-cohom-18-2-4-1-2-2-1-1-3-1-3`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) — homology bridge/transition deflation square
+-- Length (~85 lines, about a third comments; 150 at port-source). Necessary? Mostly: the statement
+-- is a five-factor square on both sides, and each fusion step needs its own instance handling.
+-- Extracted: the index-subgroup identity `corLayer_quotOfQuot_comap_eq_restrictionONS` and the
+-- summand identity `quotientToInvariants_res_restrictionQuotientMap_ρ_coe` (leg (b)), on top of
+-- the earlier abstract primitive `groupHomology_map_comp_cast_square`. Construction: the two
+-- `rfl` collapses of leg (b) exist because the bridge coefficients (`corLayerBridgeCoeff`,
+-- `layerBridgeCoeffIncl`, `infTransBridgeCoeff`) have no carrier API; that is the declared seam
+-- below (see `dashboard/definitions/`). Strategy: not circular (factor corollaries + primitive).
 theorem deflationHomology_transition_bridge_layer
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (n : ℕ) [NeZero n] :
@@ -265,11 +273,9 @@ theorem deflationHomology_transition_bridge_layer
   by
   rw [← Category.assoc, deflationHomology_transition_bridge_corLayer_factor,
       deflationHomology_transition_bridge_infTrans_factor]
-  -- Substitute the two factor-transport corollaries (`-3-1-3-3` corLayer/layerBridge,
-  -- `-3-1-3-4` infTrans), then cancel the shared leading
-  -- `(groupHomologyIsoOfCompatiblePair (corLayerEquiv …) (tateLayerRelabelIso …) n).inv`
-  -- off both sides, leaving the pure coefficient-inclusion + `homologyLayerResCast`
-  -- residual square (deferred to `-3-1-3-5`).
+  -- Substitute the two factor-transport corollaries (corLayer/layerBridge, infTrans), then
+  -- cancel the shared leading `(groupHomologyIsoOfCompatiblePair (corLayerEquiv …) …).inv`,
+  -- leaving the coefficient-inclusion + `homologyLayerResCast` residual square.
   case hVU => exact hVU
   rw [Category.assoc, Category.assoc]
   refine (Iso.cancel_iso_inv_left _ _ _).mpr ?_
@@ -277,63 +283,31 @@ theorem deflationHomology_transition_bridge_layer
       groupHomologyIsoOfCompatiblePair_inv_eq_map,
       groupHomologyIsoOfCompatiblePair_inv_eq_map,
       deflationHomology_as_map, deflationHomology_as_map]
-  -- Expand the functor `.map`s to plain `groupHomology.map`, but KEEP the two
-  -- `homologyLayerResCast` casts as honest `eqToHom` bridges (do NOT collapse them
-  -- via `homologyLayerResCast_eq_id`).  This is the decisive structural choice:
-  -- collapsing the casts to `𝟙` forces the two defeq presentations
-  -- (`(W:Subgroup G).subgroupOf H` vs `restrictionONS H W`) onto a single object,
-  -- producing an identity morphism whose `Quotient.group`/`Normal` instance is
-  -- defeq-but-syntactically-distinct from its neighbours' — the instance diamond
-  -- that blocked `Category.comp_id`/fusion in every cast-clearing attempt.  Keeping
-  -- the casts as `eqToHom` instead leaves each side *internally homogeneous*: the
-  -- LHS `corLayer` chain is entirely in the `subgroupOf` presentation and the RHS
-  -- `infTrans` chain entirely in the `restrictionONS` presentation, so the
-  -- `groupHomology.map` boundaries key syntactically and fuse.
+  -- Expand the functor `.map`s, but KEEP the two `homologyLayerResCast` casts as `eqToHom`
+  -- bridges: collapsing them to `𝟙` (`homologyLayerResCast_eq_id`) puts the two defeq
+  -- presentations (`(W:Subgroup G).subgroupOf H` vs `restrictionONS H W`) on one object and
+  -- creates a syntactically distinct `Quotient.group`/`Normal` instance that blocks fusion.
+  -- Keeping the casts leaves each side internally homogeneous, so the `map` boundaries fuse.
   simp only [groupHomology.functor_map]
-  -- Fuse the RHS `restrictionONS` chain `N₂ ≫ N₃ ≫ N₄` into a single
-  -- `groupHomology.map`: these boundaries are uniform `restrictionONS`, and their
-  -- middle change-of-group is the *cheap* `MulEquiv.refl` comap quotient, so the
-  -- bare `← groupHomology.map_comp` synthesises instances without trouble.  (The
-  -- trailing `homologyLayerResCast A H V` cast interrupts the chain before `N₁`, so
-  -- only `N₂ ≫ N₃ ≫ N₄` fuse — leaving `N₁ ≫ cast_V ≫ N_fused`.)
+  -- Fuse the RHS `restrictionONS` chain (cheap `MulEquiv.refl` middle groups).
   simp only [← groupHomology.map_comp]
-  -- Fuse the LHS `corLayer` boundary `M₁ ≫ M₂`.  Its middle change-of-group is the
-  -- *heavy* `corLayerEquiv` comap quotient whose `[Group _]` instance bare
-  -- `map_comp` cannot re-synthesise, so we use the explicit-instance repackage
-  -- `groupHomology_map_comp_of` (task -3-5-1-1).  Left-associate the LHS first (via
-  -- `conv_lhs`, so the right-associated RHS fusion above is preserved) to expose the
-  -- `M₁ ≫ M₂` adjacency past the trailing `homologyLayerResCast A H U` cast.
+  -- Fuse the LHS `corLayer` boundary: its middle `corLayerEquiv` comap quotient needs the
+  -- explicit-instance `groupHomology_map_comp_of`.
   conv_lhs =>
     rw [← Category.assoc]
-    -- BUMP (A.1, translation 6): the second reassociation crosses the
-    -- `homologyLayerResCast A H U` seam (`(U : Subgroup G).subgroupOf H` vs
-    -- `restrictionONS H U` presentations of the middle object), which the `rw`
-    -- motive no longer unifies at `implicit` transparency; `erw` does.
+    -- `erw` kept: this reassociation crosses the `homologyLayerResCast A H U` cast (the
+    -- `(U : Subgroup G).subgroupOf H` vs `restrictionONS H U` presentations of the middle
+    -- object); `rw` fails with "did not find an occurrence of the pattern" (measured).
     erw [← Category.assoc]
     simp only [← groupHomology_map_comp_of]
-  -- Residual: the strictly-smaller carrier square
-  --   `M₁ ≫ M₂ ≫ cast_U  =  N₁ ≫ cast_V ≫ N_fused`
-  -- (two `groupHomology.map`s + one `eqToHom` cast per side).  Close it with the
-  -- general-`n` abstract primitive `groupHomology_map_comp_cast_square` (task
-  -- -3-5-1-2-1): stated over abstract reps, its `refine` unifies every heavy
-  -- comap-quotient / nested-`fixedRep` object by pattern assignment (NO
-  -- `isDefEq`/`whnf` blow-up — the wall that killed every in-place categorical
-  -- fusion in runs A–I), leaving exactly the two concrete legs:
-  --   (a) the composite change-of-group homomorphisms agree (`hf`), and
-  --   (b) the composite coefficient linear maps agree on carriers (`hφ`).
-  -- `rfl rfl` discharge the two `homologyLayerResCast` relabel casts (the
-  -- `subgroupOf` vs `restrictionONS` presentations are defeq).  Legs deferred to
-  -- the reduction task.
+  -- Residual `M₁ ≫ M₂ ≫ cast_U = N₁ ≫ cast_V ≫ N_fused`: the abstract primitive
+  -- `groupHomology_map_comp_cast_square` unifies every heavy object by pattern assignment and
+  -- leaves the two concrete legs (a) `hf` (change-of-group homs) and (b) `hφ` (coefficients).
   refine groupHomology_map_comp_cast_square _ _ _ _ _ _ n rfl rfl ?_ ?_
-  · -- leg (a): the two composite change-of-group homomorphisms agree.  Both are the
-    -- natural projection `mk h ↦ mk h`; discharge by extensionality on a coset
-    -- representative, using `corLayerBridgeT_mk`/`infTransBridgeT_mk`.
+  · -- leg (a): both composites are the natural projection `mk h ↦ mk h`.
     refine MonoidHom.ext fun x => ?_
     induction x using QuotientGroup.induction_on with
     | H h =>
-      -- Both composites collapse (definitionally, through `MonoidHom.comp`/`mk'`/the
-      -- identity relabel `MulEquiv.refl`) to `bridgeT.symm (mk (mk h))`, and each
-      -- `bridgeT.symm` sends `mk (mk h) ↦ mk h` by its `_mk` computation lemma.
       have hL : (corLayerBridgeT H hVU).symm
             (QuotientGroup.mk (QuotientGroup.mk h)) = QuotientGroup.mk h := by
         rw [MulEquiv.symm_apply_eq, corLayerBridgeT_mk]
@@ -370,7 +344,9 @@ theorem deflationHomology_transition_bridge_layer
       simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
         LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, layerBridgeCoeffIncl,
         layerBridgeCoeffLin, corLayerBridgeCoeff]
-      rfl
+      -- declared seam (annotation): the carrier collapse unfolds the bridge coefficients; a
+      -- theorem-level marker would make the `refine` above time out (measured: `whnf`).
+      set_option backward.isDefEq.respectTransparency false in rfl
     trans (((normEndo
           (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H))
         (Subgroup.comap (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
@@ -385,7 +361,7 @@ theorem deflationHomology_transition_bridge_layer
       -- `infTransBridgeCoeff`, `resSymmResHom`, `coeffNorm`): the `W_R`-norm on vectors.
       simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
         LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, infTransBridgeCoeff]
-      rfl
+      set_option backward.isDefEq.respectTransparency false in rfl
 
 end HomologyDeflationTransitionBridge
 

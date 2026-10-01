@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.infTransBridgeCoeff",
+ "verdict": "deferred",
+ "tried": [
+  {
+   "fix": "unfold by equation lemmas before the leg-(b) `rfl` collapses of `deflationHomology_transition_bridge_layer`: `simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, layerBridgeCoeffIncl, layerBridgeCoeffLin, corLayerBridgeCoeff]` (LHS) and `[…, infTransBridgeCoeff]` (RHS)",
+   "outcome": "builds, but the four definitions stay in the load-bearing set: they are also unfolded at the head factor-corollary rewrite, where the goal and `deflationHomology_transition_bridge_corLayer_factor` present the middle object as `(U : Subgroup G).subgroupOf H` vs `restrictionONS H U`",
+   "evidence": "seamcheck (.lake/seams_hdtb.json): first failing application `ARG (groupHomology.functor k (↥H ⧸ (↑U.toOpenSubgroup).subgroupOf H) n).map (CFT.ProfiniteCohomology.layerBridgeCoeffIncl A H hVU) : …`; needs_ours = [corLayerBridgeCoeff, fixedRepCompatLinearEquiv, fixedRepCompatIso, layerBridgeCoeffIncl, layerBridgeCoeffLin, tateLayerRelabelIso, infTransBridgeCoeff]"
+  },
+  {
+   "fix": "API route for leg (b): split the coefficient composite with Mathlib API and finish with carrier lemmas",
+   "outcome": "the split works (`Rep.hom_comp`, `IntertwiningMap.comp_toLinearMap`, `Rep.resMap_hom_toLinearMap`; `Rep.resMap_hom_apply` does not fire, its DFunLike instance is on `M.ρ.comp f`) down to `↑(layerBridgeCoeffIncl.hom (corLayerBridgeCoeff.hom.hom (resSymmResHom … ((toCoinvariantsMkQ ≫ resMap _ coeffNorm) x)))) = ↑(normEndo _ _ x)`; finishing needs carrier lemmas for layerBridgeCoeffIncl, corLayerBridgeCoeff, infTransBridgeCoeff and the coeffNorm composite (Deflation.lean) in four modules, plus the head-rewrite presentation fix — handed to task port-profinitecohomology-l20-1-1",
+   "evidence": "trace_state after the split in a build of CFT.ProfiniteCohomology.HomologyDeflationTransitionBridge (goal reproduced in tasks/port-profinitecohomology-l20-1-1.yaml)"
+  }
+ ],
+ "reason": "A construction, not a transparent wrapper: an `Iso` built from `infTransCoeffLinearEquiv` with an intertwining proof (HomologyDeflationTransitionBridgeInfTrans.lean); tagging is not admissible. The fix is carrier (`_hom_apply_coe`, rfl in the defining module) API for the bridge coefficients plus repointing the two leg-(b) `rfl` collapses and the head rewrite of `deflationHomology_transition_bridge_layer`; its first half (the Mathlib split of the composite) is verified here, the carrier lemmas span four modules (one is Deflation.lean) and land in port-profinitecohomology-l20-1-1. Until then the consumer is declared and annotated.",
+ "task": "port-profinitecohomology-l20-1-1",
+ "date": "2026-10-03"
+}

@@ -152,6 +152,7 @@ def DeflationCompatiblePairSquare (i : ℤ) (hi : i ≤ 0) : Prop :=
           ≫ (tateCohomologyIsoOfCompatiblePair (quotRelabelEquiv e U₂)
               (fixedRepCompatIso e U₂ φ) i).hom
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree `0` clause** of the deflation/compatible-pair-relabel square
 (`i = 0`; deflation is `deflationTateZero`, the identity on invariants). -/
 -- blueprint.tex profinite-cohom:deflation (deflation vs relabel, degree 0 clause)
@@ -182,6 +183,7 @@ theorem deflation_compatiblePair_naturality_zero (i : ℤ) (hi : i ≤ 0) (h0 : 
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
   congr 1
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree `-1` clause** of the deflation/compatible-pair-relabel square
 (`i = -1`; deflation is `deflationTateNegOne`, the coefficient norm `N_U`). -/
 -- blueprint.tex profinite-cohom:deflation (deflation vs relabel, degree -1 clause)

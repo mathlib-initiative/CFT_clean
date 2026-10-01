@@ -83,11 +83,27 @@ notes: |
     all stem from the statements' `Rep.res H (A ⊗ B)` vs `Rep.res H A ⊗ Rep.res H B` typing seam; remaining defs `cupCoeff`,
     `bilinearQuotient`, `cup00` have api-lemma verdicts, `corNorm`/`resInv` got `difficult` verdicts here), `cupH_cor_proj_res_hφ'/''`
     (upstream, inherited markers); TateGroupIso `tateCup_compatiblePair` (construction, cupCoeff).
+
+  Revision 2 (2026-10-02, reviewer request_changes on C4 + rule 4):
+  - TateGroupIso: extracted the blocks shared by the `delta_left`/`delta_right` clauses and `tateCup_compatiblePair` as
+    `relabelTatePairing_naturality_left/right` (identity slot simplified), `tateCohomologyIsoOfCompatiblePair_refl_δ` /
+    `_refl_conj_δ` (δ-naturality of the canonical pair, and its solved-for-restricted-δ form) and
+    `tateCohomologyIsoOfCompatiblePair_refl_hom_comp_map` / `_refl_hom_eq` (canonical iso vs `φ`-iso); `tateCupOfRelabel_functorial`
+    now uses `relabelTatePairing_naturality` for its pairing square; `delta_right`'s parity split is `neg_one_pow_eq_or`. Body lengths:
+    functorial ~30, delta_left ~25, delta_right ~34, compatiblePair ~32 (all < 40; short length comments added). seamcheck
+    (.lake/seams-tgi4.json): hidden_needs_ours = 0. Fixed the misplaced docstring of `relabelTatePairing_naturality`.
+  - Functorial: annotated `shiftUpTensorRightRes_hφ'/''` (upstream; removal re-tested: `rw [Category.comp_id, Category.id_comp]`
+    fails, target ill-typed at `.implicit`). Merged the duplicate: `cupHPairing_collapse` moved up and used everywhere;
+    `cupHPairing_id'` stays as a one-line alias because the signature gate (rule 5) rejects removing even a private declaration of
+    `port-source`. Moved the misplaced "Right-slot descent step" docstring from `cupHPairing_collapse` to `cupH_cor_proj_step_right`.
   Lessons:
+  - Next time you dedupe a `port-source` helper, keep the old name as an alias: `port_gate_check.py sigdiff` counts a removed
+    `private` lemma as a statement change (only helpers moved to another module are exempt).
+  - Next time a term-mode lemma leaves `_` for a ShortComplex argument that must be unified through `S.map F`, give it explicitly:
+    `δ_naturality e _ hS (Iso.refl _) …` hit a whnf heartbeat timeout, the explicit form elaborates instantly.
   - Next time a module is > 5000 lines, split it into its own task before the first build: TateExplicit's first `lake build` alone took
-    ~25 min and the gate's seamcheck scales worse (940-line Functorial: ~27 min of minimisation, `--timeout 1500` was too short).
-  - Next time, iterate on a seam with `scripts/seamprobe.py <Module> <decl>` (~1 min) instead of re-running seamcheck on the module;
-    its output is cut at 400 chars, so copy it with `print(line)` to read the full `needs` set.
+    ~25 min and the gate's seamcheck scales worse (940-line Functorial: ~27 min of minimisation, `--timeout 1500` was too short);
+    iterate on a single seam with `scripts/seamprobe.py <Module> <decl>` (~1 min; output cut at 400 chars, `print(line)` it).
   - Watch for statements that mix `Rep.res H (A ⊗ B)` with `Rep.res H A ⊗ Rep.res H B`: no rfl-API lemma can be rewritten across
     them (the motive is ill-typed at instances transparency), so the theorem must be declared; don't spend the budget on rw variants.
   - Next time, never `pkill -f`/`pgrep -f` with a pattern that also occurs in your own command line: it kills the tool's shell (exit -15).

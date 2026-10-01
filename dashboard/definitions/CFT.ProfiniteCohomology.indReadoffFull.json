@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.indReadoffFull",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible]: an eight-fold `∘ₗ` composite of known linear maps",
+   "outcome": "removed from the load-bearing sets of indReadoffFull_eq and indShapiroCyclesReadoff (remaining needs Mathlib-only)",
+   "evidence": "seamcheck .lake/seams.json (before) vs .lake/seams2.json (after) on IndIsoBaseDegreeCyclesReadoff: hidden needs_ours 3 -> 0; module builds with 0 warnings"
+  }
+ ],
+ "reason": "Transparent composite wrapper.",
+ "task": "port-profinitecohomology-l13-1",
+ "date": "2026-10-02"
+}

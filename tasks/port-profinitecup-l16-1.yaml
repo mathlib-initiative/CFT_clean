@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l16-1
 title: "Port 1 ProfiniteCup module(s), import level 16, slab 9: LayerDualColumn"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l06-1, port-cup-l15-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,22 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 16).
+  2026-10-02 (worker): CFT/ProfiniteCup/LayerDualColumn.lean ported; green, GATE PASS, seamcheck 9/9 OK.
+  - Retired names: `CFT.Foundations.tateδ` -> `TateCohomology.δ`, `CFT.Foundations.tateCohomology(Functor)` -> Mathlib's
+    `tateCohomology(Functor)` (map rows existed); `CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants`
+    (NEW map row `CFT.ProfiniteCohomology.fixedRep`, qualified sibling of the existing `fixedRep` row, TechDebt Part III §C4).
+  - Removed the file-level `attribute [local instance] Fintype.ofFinite` (nothing needed it) and the
+    `set_option backward.isDefEq.respectTransparency.types false in` on `..._pushC` (not load-bearing any more).
+  - `dualSC_layerUniversalNorms_shortExact`: `Subsingleton.helim rfl _ _` got stuck (`Subsingleton ?m`) on rc3;
+    `convert h using 2 <;> first | rfl | exact Subsingleton.elim _ _` closes carrier/`hV1`/`hV2` (=`toIntModule`) goals.
+  - `dualLeftExact_of_shortExact_source` needed `CFT.Foundations.ihomShortComplex` (verdict api-lemma): added the rfl
+    bridge `dualSC_eq_ihomShortComplex` here and `rw` with it. `..._pushC` had an upstream-only seam (`simp` closing an
+    eqToHom square, needs Eq.mpr/eqToHom); replaced the hand-made naturality lemma and `e1`/`e2` with
+    `eqToHom_naturality` + `rw [← hfun …]`: proof 51 -> 28 lines, seam gone.
+  Lessons:
+  - next time a qualified retired name (`CFT.X.foo`) appears in a statement, add its own map row: sigdiff's `(?<![\w.])`
+    lookbehind never fires after a dot, even when the bare row exists (check with `python3 scripts/port_gate_check.py sigdiff port-source <file>`).
+  - next time a proof hand-proves an `eqToHom` commuting square by `subst; simp`, use Mathlib's `eqToHom_naturality`
+    (with `fun d => F.map ι`): it is seam-free, and the `simp` version needs `Eq.mpr`/`eqToHom` at default transparency.
+  - next time `CFT.Foundations.ihomShortComplex` is a needed definition, a consumer-side `dualSC_eq_ihomShortComplex`-style
+    `rfl` bridge + `rw` is the verdict's intended fix (dashboard/definitions/CFT.Foundations.ihomShortComplex.json).

@@ -67,6 +67,10 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G]
   {A : Rep k G} (V U : OpenNormalSubgroup G)
 
+-- Seam on `interLevelCompact` (verdict api-lemma, `dashboard/definitions/`): peeling its layer
+-- topology needs the `topology` field unfolded; `rw [interLevelCompact_topology]` does not match
+-- the goal's topology term (see `dashboard/annotations.json`).
+set_option backward.isDefEq.respectTransparency false in
 /-- **Continuity of the degree-`(-1)` deflation term map** (`cf:universal-norms-lc`,
 blueprint.tex 7268–7302), the second of the three continuity lemmas of
 `class-formations-6-5-5-5-2-2-2`.

@@ -75,6 +75,9 @@ for `V ≤ U`: the restricted coefficient norm `restrictedCoeffNormKer` instanti
 at `S_· = F.sub ·`.  This is the numerator half of `negOneSubTransition` (whose
 `mapQ` it induces).  Residual analogue of `normKerTransition`. -/
 -- blueprint.tex cf:flexibility (i = -1 residual norm-kernel transition)
+-- `@[implicit_reducible]`: `restrictedCoeffNormKer` instantiated at `S_· = F.sub ·`, a
+-- transparent specialisation.
+@[implicit_reducible]
 noncomputable def negOneQuotKerTransition {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     ProfiniteCohomology.normKer (F.residualRep V) →ₗ[k]
       ProfiniteCohomology.normKer (F.residualRep U) :=
@@ -90,9 +93,6 @@ theorem negOneQuotKerTransition_coe {V U : OpenNormalSubgroup G} (h : V ≤ U)
       = F.residualNormTransitionMap h (y : F.residualRep V) :=
   rfl
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The transition on quotient classes**: `negOneSubTransition h` sends the class
 of `y` to the class of `negOneQuotKerTransition h y` (it is `Submodule.mapQ` of the
 restricted coefficient norm).  Residual analogue of `tateZeroSubTransition_mk`. -/
@@ -176,9 +176,7 @@ theorem negOneQuotTargetComp_coherent (z : ↥(F.flexTateNegOneLimitSub))
     (F.negOneSubTransition h).hom (F.negOneQuotTargetComp z V)
       = F.negOneQuotTargetComp z U := by
   have hh : OrderDual.toDual U ≤ OrderDual.toDual V := OrderDual.toDual_le_toDual.mpr h
-  have hcoh := (mem_AddInvLim.mp (F.mem_flexTateNegOneLimitSub.mp z.2)) hh
-  rw [LinearMap.toAddMonoidHom_coe] at hcoh
-  exact hcoh
+  exact (F.mem_flexTateNegOneLimit.mp (F.mem_flexTateNegOneLimitSub.mp z.2)) hh
 
 /-! ## The fibre set -/
 
@@ -192,6 +190,13 @@ def negOneQuotFibreSet (z : ↥(F.flexTateNegOneLimitSub)) (U : OpenNormalSubgro
     Set ↥(ProfiniteCohomology.normKer (F.residualRep U)) :=
   {y | Submodule.Quotient.mk y = F.negOneQuotTargetComp z U}
 
+/-- Membership in the fibre set (the unfolding point of `negOneQuotFibreSet`). -/
+theorem mem_negOneQuotFibreSet {z : ↥(F.flexTateNegOneLimitSub)} {U : OpenNormalSubgroup G}
+    {y : ↥(ProfiniteCohomology.normKer (F.residualRep U))} :
+    y ∈ F.negOneQuotFibreSet z U ↔
+      (Submodule.Quotient.mk y : F.layerTateNegOneQuot U) = F.negOneQuotTargetComp z U :=
+  Iff.rfl
+
 /-- The fibre is **nonempty**: the finite-layer degree-`(-1)` quotient map
 `mk : {}_{N_{G/U}}A(U) → layerTateNegOneQuot U` is surjective. -/
 -- blueprint.tex cf:flexibility (fibre nonempty, i = -1 residual)
@@ -199,7 +204,7 @@ theorem negOneQuotFibreSet_nonempty (z : ↥(F.flexTateNegOneLimitSub))
     (U : OpenNormalSubgroup G) :
     (F.negOneQuotFibreSet z U).Nonempty := by
   obtain ⟨y₀, hy₀⟩ := Submodule.Quotient.mk_surjective _ (F.negOneQuotTargetComp z U)
-  exact ⟨y₀, hy₀⟩
+  exact ⟨y₀, F.mem_negOneQuotFibreSet.mpr hy₀⟩
 
 /-- The fibre is **closed** in the residual norm kernel: fixing a representative
 `y₀`, the fibre is the coset `y₀ + I_{G/U}A(U)`, i.e. the preimage of the closed
@@ -227,7 +232,7 @@ theorem negOneQuotFibreSet_isClosed (z : ↥(F.flexTateNegOneLimitSub))
           (y : F.residualRep U) - (y₀ : F.residualRep U)) ⁻¹'
         (SetLike.coe (Coinvariants.ker (F.residualRep U).ρ)) := by
     ext y
-    simp only [negOneQuotFibreSet, Set.mem_ofPred_eq, Set.mem_preimage, SetLike.mem_coe]
+    rw [mem_negOneQuotFibreSet, Set.mem_preimage, SetLike.mem_coe]
     rw [← hy₀, Submodule.Quotient.eq, Submodule.mem_comap, Submodule.subtype_apply,
       AddSubgroupClass.coe_sub]
   rw [hset]
@@ -245,7 +250,7 @@ theorem negOneQuotFibreMap_mem {z : ↥(F.flexTateNegOneLimitSub)}
     {y : ProfiniteCohomology.normKer (F.residualRep V)}
     (hy : y ∈ F.negOneQuotFibreSet z V) :
     F.negOneQuotKerTransition h y ∈ F.negOneQuotFibreSet z U := by
-  simp only [negOneQuotFibreSet, Set.mem_ofPred_eq] at hy ⊢
+  rw [mem_negOneQuotFibreSet] at hy ⊢
   rw [← F.negOneSubTransition_mk h, hy, F.negOneQuotTargetComp_coherent z h]
 
 /-! ## The fibre functor -/

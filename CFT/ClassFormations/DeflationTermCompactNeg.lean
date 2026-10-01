@@ -143,7 +143,7 @@ theorem wholeCoeffTopology_continuous_deflCoeff (hlc : IsLevelCompact A) :
   apply Subtype.ext
   simp only [Function.comp_apply, hincl, sigmaMap_apply, map_one, Module.End.one_apply]
   rw [layerEquiv_apply_coe]
-  erw [deflCoeff_hom_apply]
+  rw [← Representation.IntertwiningMap.toLinearMap_apply, deflCoeff_hom_apply]
   rw [normEndo_apply]
   change ((∑ τ : ↥(quotOfQuotONS V U).toSubgroup,
         sigmaMap A ((τ.1 : G ⧸ V.toSubgroup).out) (hτ τ) c) : invSub A V.toOpenSubgroup).1

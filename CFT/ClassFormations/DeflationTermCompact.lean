@@ -274,6 +274,9 @@ packaged as an `OpenNormalSubgroup` (open since the quotient is finite discrete;
 normal as the image of the normal `U` under the surjection `mk' V`). This is the
 subgroup of `G ⧸ V` used to build the intermediate Tate complex. -/
 -- blueprint.tex cf:universal-norms-lc — the layer subgroup `U/V ◁ G/V`
+-- `@[implicit_reducible]`: a packaging of the known subgroup `quotOfQuot V U` (the other fields
+-- are Props), so `(quotOfQuotONS V U).toSubgroup` and `quotOfQuot V U` agree at `.implicit`.
+@[implicit_reducible]
 def quotOfQuotONS : OpenNormalSubgroup (G ⧸ V.toSubgroup) where
   toSubgroup := quotOfQuot V.toSubgroup U.toSubgroup
   isOpen' := isOpen_discrete _

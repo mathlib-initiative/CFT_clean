@@ -186,6 +186,9 @@ theorem mem_fibreLiftSet {c : invariants A.ρ} {U : OpenNormalSubgroup G}
 `Representation.quotient`.  Third term of the short exact sequence of
 `Γ = G/U`-modules `0 → A(U) → A^U → Q → 0`. -/
 -- blueprint.tex cf:universal-norms-lc (degree-0 column, `Q = A^U/A(U)`)
+-- `@[implicit_reducible]`: `Rep.of` Mathlib's `Representation.quotient` of the known
+-- `A^U` by the known `F.sub U`, a transparent wrapper.
+@[implicit_reducible]
 noncomputable def residualQuotRep (U : OpenNormalSubgroup G) :
     Rep k (G ⧸ U.toSubgroup) :=
   Rep.of (Representation.quotient (Rep.quotientToInvariants A U.toSubgroup).ρ (F.sub U)
@@ -247,9 +250,6 @@ theorem residualQuotInvariantsMap_coe (U : OpenNormalSubgroup G) (c : invariants
       = Submodule.Quotient.mk (invariantsToFixed A U c) :=
   rfl
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The finite-group norm commutes with the quotient projection `A^U ↠ Q`.**
 Because `A^U ↠ Q` is `Γ`-equivariant, `N_Γ ⟨w⟧ = ⟨N_Γ w⟧`. -/
 theorem residualQuotRep_norm_mk (U : OpenNormalSubgroup G)
@@ -312,9 +312,6 @@ theorem residualToFullTateZeroBeta_mk (U : OpenNormalSubgroup G) (c : invariants
       = Submodule.Quotient.mk (F.residualQuotInvariantsMap U c) :=
   Submodule.mapQ_apply _ _ _ c
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree-`0` Tate exactness of the flexibility SES at the middle term.**
 For the short exact sequence of `Γ = G/U`-modules `0 → A(U) → A^U → Q → 0`, the
 finite-group Tate segment `Ĥ⁰(Γ,A(U)) --φ_U--> Ĥ⁰(Γ,A^U) --β--> Ĥ⁰(Γ,Q)` is exact
@@ -413,8 +410,9 @@ theorem residualToFullTateZero_range_eq_ker_beta (U : OpenNormalSubgroup G) :
       rw [hvA]
       abel
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- `OrderDual` seam (upstream): `x.val (toDual W)` lives in the layer at `ofDual (toDual W)`,
+-- which is `W` only after unfolding `OrderDual.ofDual` (`Equiv.refl`); the `rwa` with
+-- `residualInvariantsToInvariants_coe` needs it.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Every ambient component of a residual-*denominator* family is a universal
 norm.**  For `x ∈ residualDenomLimit` and any `U`, the ambient `A`-value of the

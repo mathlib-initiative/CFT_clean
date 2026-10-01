@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.quotOfQuotONS",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (DeflationTermCompact.lean)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 l14-1 modules>: before, `interTermTopology_continuous_coeffNormNormKer` needed [quotOfQuotONS, interLevelCompact, ...]; after, quotOfQuotONS is gone from its load-bearing set. Full `lake build` green."
+  }
+ ],
+ "reason": "A structure literal packaging the known subgroup `quotOfQuot V U` (the `isOpen'`/`isNormal'` fields are Props), so `(quotOfQuotONS V U).toSubgroup` and `quotOfQuot V U` should agree at `.implicit`; `quotOfQuotONS_toSubgroup` stays the rfl API.",
+ "task": "port-classformations-l14-1",
+ "date": "2026-10-07"
+}

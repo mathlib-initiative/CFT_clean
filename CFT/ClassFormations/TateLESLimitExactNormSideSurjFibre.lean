@@ -74,6 +74,8 @@ def normLimitForward (A'' : Rep.{u} k G) (z : layerNormLimit A'')
     (U : OpenNormalSubgroup G) : Rep.quotientToInvariants A'' U.toSubgroup :=
   z.val (OrderDual.toDual U)
 
+attribute [implicit_reducible] normLimitForward
+
 /-- **Coherence of the forward family**: for `V ≤ U` the norm transition
 `N_{U/V}` sends the `V`-component to the `U`-component. -/
 -- blueprint.tex cf:universal-norms (coherence `N_{U/V}(z_V) = z_U`)
@@ -83,7 +85,9 @@ theorem normLimitForward_transition (A'' : Rep.{u} k G) (z : layerNormLimit A'')
       = normLimitForward A'' z U := by
   have hh : (OrderDual.toDual U : (OpenNormalSubgroup G)ᵒᵈ) ≤ OrderDual.toDual V :=
     OrderDual.toDual_le_toDual.mpr h
-  exact z.2 hh
+  obtain ⟨x, hx⟩ := z
+  rw [layerNormLimit, mem_AddInvLim] at hx
+  exact hx hh
 
 /-! ## The `j`-preimage fibre set -/
 
@@ -94,6 +98,8 @@ coherent family `z ∈ layerNormLimit A''`. -/
 def normSurjFibreSet (A A'' : Rep.{u} k G) (j : A ⟶ A'') (z : layerNormLimit A'')
     (U : OpenNormalSubgroup G) : Set (Rep.quotientToInvariants A U.toSubgroup) :=
   {y | (fixedRepMap A A'' j U.toSubgroup).hom y = normLimitForward A'' z U}
+
+attribute [implicit_reducible] normSurjFibreSet
 
 /-- Each `U`-component `z_U` of a coherent norm family `z ∈ layerNormLimit A''` is
 a per-layer universal norm: by coherence, `z_U = N_{U/W}(z_W)` for every `W ≤ U`. -/
@@ -116,11 +122,13 @@ universal norm (`layerNormLimit_val_mem_universalNorms`), so surjectivity of
 theorem normSurjFibre_nonempty (A A'' : Rep.{u} k G) (j : A ⟶ A'')
     (hUN : UNSurjHyp A A'' j) (z : layerNormLimit A'') (U : OpenNormalSubgroup G) :
     (normSurjFibreSet A A'' j z U).Nonempty := by
-  obtain ⟨S, hcof, hsurj⟩ := hUN
+  obtain ⟨S, hcof, hsurj⟩ := exists_cofinal_unNormImageSurj A A'' j hUN
   obtain ⟨V, hVS, hVU⟩ := hcof U
   have hmem : normLimitForward A'' z V ∈ layerUniversalNorms A'' V :=
     layerNormLimit_val_mem_universalNorms A'' z V
-  obtain ⟨w, hw⟩ := hsurj V hVS ⟨normLimitForward A'' z V, hmem⟩
+  have hsurjV := hsurj V hVS
+  rw [UNNormImageSurjAt] at hsurjV
+  obtain ⟨w, hw⟩ := hsurjV ⟨normLimitForward A'' z V, hmem⟩
   -- `N_V(j)(w) = z_V` on underlying values
   have hwval : (fixedRepMap A A'' j V.toSubgroup).hom (w : layerUniversalNorms A V)
       = normLimitForward A'' z V := by
@@ -132,7 +140,7 @@ theorem normSurjFibre_nonempty (A A'' : Rep.{u} k G) (j : A ⟶ A'')
     rw [← h1, hw]
   -- push `w` forward along `N_{U/V}`
   refine ⟨layerNormTransition (A := A) hVU (w : layerUniversalNorms A V), ?_⟩
-  simp only [normSurjFibreSet, Set.mem_setOf_eq]
+  simp only [normSurjFibreSet, Set.mem_ofPred_eq]
   apply Subtype.ext
   rw [fixedRepMap_layerNormTransition A A'' j hVU (w : layerUniversalNorms A V), hwval]
   exact congrArg Subtype.val (normLimitForward_transition A'' z hVU)
@@ -144,7 +152,7 @@ theorem normSurjFibreMap_mem (A A'' : Rep.{u} k G) (j : A ⟶ A'') {z : layerNor
     {V U : OpenNormalSubgroup G} (h : V ≤ U) {y : Rep.quotientToInvariants A V.toSubgroup}
     (hy : y ∈ normSurjFibreSet A A'' j z V) :
     layerNormTransition (A := A) h y ∈ normSurjFibreSet A A'' j z U := by
-  simp only [normSurjFibreSet, Set.mem_setOf_eq] at hy ⊢
+  simp only [normSurjFibreSet, Set.mem_ofPred_eq] at hy ⊢
   apply Subtype.ext
   rw [fixedRepMap_layerNormTransition A A'' j h y, hy]
   exact congrArg Subtype.val (normLimitForward_transition A'' z h)
@@ -160,11 +168,12 @@ theorem normSurjFibreSet_isClosed (A A'' : Rep.{u} k G) (j : A ⟶ A'')
     (hj : IsContinuousFixedMap hA hA'' j) (z : layerNormLimit A'')
     (U : OpenNormalSubgroup G) :
     @IsClosed _ (flexFactorTopology hA U) (normSurjFibreSet A A'' j z U) := by
-  letI tU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hA U
-  letI tU'' : TopologicalSpace (Rep.quotientToInvariants A'' U.toSubgroup) := flexFactorTopology hA'' U
-  haveI : T2Space (Rep.quotientToInvariants A'' U.toSubgroup) := hA''.t2Space U.toOpenSubgroup
+  let tU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hA U
+  let tU'' : TopologicalSpace (Rep.quotientToInvariants A'' U.toSubgroup) :=
+    flexFactorTopology hA'' U
+  have : T2Space (Rep.quotientToInvariants A'' U.toSubgroup) := hA''.t2Space U.toOpenSubgroup
   have hcont : @Continuous _ _ (flexFactorTopology hA U) (flexFactorTopology hA'' U)
-      (fun y => (fixedRepMap A A'' j U.toSubgroup).hom y) := hj U
+      (fun y => (fixedRepMap A A'' j U.toSubgroup).hom y) := isContinuousFixedMap_iff.mp hj U
   have hSeq : normSurjFibreSet A A'' j z U
       = (fun y => (fixedRepMap A A'' j U.toSubgroup).hom y) ⁻¹'
           {normLimitForward A'' z U} := rfl
@@ -182,6 +191,8 @@ noncomputable def normSurjFibreObj (A A'' : Rep.{u} k G) (j : A ⟶ A'')
     TopCat.{u} :=
   letI : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hA U
   TopCat.of ↥(normSurjFibreSet A A'' j z U)
+
+attribute [implicit_reducible] normSurjFibreObj
 
 /-- The **fibre functor** `F : OpenNormalSubgroup G ⥤ TopCat`, sending
 `U ↦ ↥(normSurjFibreSet z U)` (with the layer subspace topology) and a morphism
@@ -213,6 +224,8 @@ noncomputable def normSurjFibreFunctor (A A'' : Rep.{u} k G) (j : A ⟶ A'')
     intro y
     exact Subtype.ext (layerNormTransition_comp (leOfHom f) (leOfHom g) y.1).symm
 
+attribute [implicit_reducible] normSurjFibreFunctor
+
 /-! ## Per-object König inputs -/
 
 theorem normSurjFibreFunctor_obj_nonempty (A A'' : Rep.{u} k G) (j : A ⟶ A'')
@@ -226,8 +239,8 @@ theorem normSurjFibreFunctor_obj_compactSpace (A A'' : Rep.{u} k G) (j : A ⟶ A
     (hj : IsContinuousFixedMap hA hA'' j)
     (z : layerNormLimit A'') (U : OpenNormalSubgroup G) :
     CompactSpace ((normSurjFibreFunctor A A'' j hA z).obj U) := by
-  letI tU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hA U
-  haveI : CompactSpace (Rep.quotientToInvariants A U.toSubgroup) := hA.compactSpace U.toOpenSubgroup
+  let tU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hA U
+  have : CompactSpace (Rep.quotientToInvariants A U.toSubgroup) := hA.compactSpace U.toOpenSubgroup
   have hcompact : IsCompact (normSurjFibreSet A A'' j z U) :=
     (normSurjFibreSet_isClosed A A'' j hj z U).isCompact
   exact isCompact_iff_compactSpace.mp hcompact
@@ -235,8 +248,8 @@ theorem normSurjFibreFunctor_obj_compactSpace (A A'' : Rep.{u} k G) (j : A ⟶ A
 theorem normSurjFibreFunctor_obj_t2Space (A A'' : Rep.{u} k G) (j : A ⟶ A'')
     (hA : IsLevelCompact A) (z : layerNormLimit A'') (U : OpenNormalSubgroup G) :
     T2Space ((normSurjFibreFunctor A A'' j hA z).obj U) := by
-  letI tU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hA U
-  haveI : T2Space (Rep.quotientToInvariants A U.toSubgroup) := hA.t2Space U.toOpenSubgroup
+  let tU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := flexFactorTopology hA U
+  have : T2Space (Rep.quotientToInvariants A U.toSubgroup) := hA.t2Space U.toOpenSubgroup
   exact inferInstanceAs (T2Space ↥(normSurjFibreSet A A'' j z U))
 
 /-! ## The surjectivity existence statement -/
@@ -277,7 +290,7 @@ theorem exists_layerNormLimit_j_preimage (A A'' : Rep.{u} k G) (j : A ⟶ A'')
   refine ⟨⟨x, hmem⟩, ?_⟩
   intro i
   have hfib := (s (OrderDual.ofDual i)).2
-  simp only [normSurjFibreSet, Set.mem_setOf_eq] at hfib
+  simp only [normSurjFibreSet, Set.mem_ofPred_eq] at hfib
   simpa only [hx, normLimitForward, OrderDual.toDual_ofDual] using hfib
 
 end CFT.ClassFormations

@@ -66,12 +66,6 @@ variable (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
 
 /-! ## The snake-input morphism `N ⟶ M` -/
 
-set_option maxHeartbeats 400000 in -- SnakeInput.Hom assembly (kernel/cokernel objects
--- + preservation instances) elaborates above the default budget, as `unMixedSnakeInput`
--- BUMP (A.1, translation 5): the snake-input legs are typed through `(unMixedSnakeInput …).L₁/L₂`
--- and `unResidualNorm` (on `↥(unResidualA' …)`) is applied to `↑(unResidualRep …)`; the goals are
--- type-correct only at `default`, so `rw` needs the `.types` knob off.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The snake-input morphism `N ⟶ M`.**  From the source norm snake
 `N = normSnakeInput (unSurjColumn_shortExact A A'' j V hV)` (the tying-norm snake of
 the `\UN`-surjectivity column over `G ⧸ V`) into the mixed snake input
@@ -105,6 +99,8 @@ noncomputable def unMixedSnakeHomN (hV : UNNormImageSurjAt A A'' j V) :
     change unInvariantsInclVert A' A A'' i j hij hexact hmono V ≫ cokernel.π _
       = cokernel.π _ ≫ cokernel.map _ _ _ _ _
     rw [cokernel.π_desc]
+
+attribute [implicit_reducible] unMixedSnakeHomN
 
 /-! ## The raw `naturality_δ` square `N.δ ≫ f₃.τ₁ = f₀.τ₃ ≫ M.δ` -/
 
@@ -188,8 +184,8 @@ theorem unResidualNorm_descZero :
     have e2 := congrArg (fun w : Rep.quotientToInvariants A V.toSubgroup => (w : A))
       (norm_subrepresentation_coe (Rep.quotientToInvariants A V.toSubgroup) (layerUniversalNorms A V)
         (layerUniversalNorms_le_comap A V) x.1)
-    -- under the uniform `Fintype.ofFinite` migration both `norm`s resolve their
-    -- `Fintype (G ⧸ V)` through the same instance, so no bridge is needed
+    -- both `norm`s resolve their `Fintype (G ⧸ V)` through the same instance, so no
+    -- bridge is needed
     exact e2.symm.trans e1.symm
   -- `unResidualNorm ≫ cokernel.π unResidualNorm = 0`, read on the element `x`.
   have hc := LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp
@@ -198,11 +194,6 @@ theorem unResidualNorm_descZero :
     LinearMap.zero_apply] at hc ⊢
   rw [← hval]
   exact hc
-
--- Elaborating the `cokernel.desc` re-checks the (heavy, non-divergent) descent obligation
--- `unResidualNorm_descZero` against `f ≫ g = 0`, replaying the same residual-norm coercion
--- defeq; it needs the same slightly-raised budget as `unResidualNorm_descZero` itself
--- (not covered by the transport API).
 
 /-- **The target-comparison map `<targetPres>`.**  The comparison
 `cokernel N_{X₁} ⟶ unSnakeTarget A' A A'' i j hij hexact hmono V`, where
@@ -283,9 +274,10 @@ noncomputable def unMixedSnakeL₀X₃Iso (hV : UNNormImageSurjAt A A'' j V) :
     ≪≫ kernelCompMono (normVert (unSurjColumn A A'' j V)).τ₃
         (unInvariantsInclVert A' A A'' i j hij hexact hmono V).τ₃
 
+attribute [implicit_reducible] unMixedSnakeL₀X₃Iso
+
 /-! ## The kernel-leg coherence lemma -/
 
-set_option maxHeartbeats 400000 in -- kernel-comparison/preservation seam, as `unMixedSnakeL₀X₃Iso`
 set_option backward.isDefEq.respectTransparency false in
 /-- **The kernel-leg coherence lemma.**  Transposed analogue of the model's
 `restrictedNormSnakeKerLeg_subrepU'`: the source Hom leg
@@ -333,13 +325,6 @@ theorem unMixedSnakeKerLeg (hV : UNNormImageSurjAt A A'' j V) :
 
 /-! ## The target (cokernel) comparison `M.L₃.X₁ ⟶ unSnakeTarget` -/
 
--- The `cokernel.desc` re-checks the descent obligation
--- `unMixedVert.τ₁ ≫ cokernel.π unResidualNorm = 0`, which replays the (heavy,
--- non-divergent) residual-norm coercion defeq of `unResidualNorm_descZero`; it needs
--- the same slightly-raised budget.  `respectTransparency false` is required for the
--- `(unSurjColumn …).X₁ → unResidualRep` bridge (as in the kernel-leg lemma).
-set_option maxHeartbeats 400000 in -- replays descZero obligation defeq (heavy, not divergent)
-set_option backward.isDefEq.respectTransparency false in
 /-- **The target (cokernel) comparison** `M.L₃.X₁ ⟶ unSnakeTarget`.  Here
 `M.L₃.X₁ = (cokernel (unMixedVert …)).X₁`, transported by the cokernel-preserving
 projection `ShortComplex.π₁` to the objectwise cokernel `cokernel (unMixedVert.τ₁)`,
@@ -370,7 +355,6 @@ noncomputable def unMixedSnakeTargetComparison (hV : UNNormImageSurjAt A A'' j V
 
 /-! ## The cokernel-leg coherence lemma -/
 
-set_option maxHeartbeats 400000 in -- cokernel-comparison/preservation seam, as `unMixedSnakeTargetComparison`
 set_option backward.isDefEq.respectTransparency false in
 /-- **The cokernel-leg coherence lemma.**  Transposed analogue of the model's
 `restrictedNormSnakeCokerLeg_subrepU'`: the target Hom leg

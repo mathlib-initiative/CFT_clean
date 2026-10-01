@@ -195,6 +195,8 @@ noncomputable def restrictedH0CoeffNorm :
     ≫ (Rep.coinvariantsFunctor k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map
         (restrictedCoeffNormLE h SV SU hV hU hcompat)
 
+attribute [implicit_reducible] restrictedH0CoeffNorm
+
 /-- **Value of `restrictedH0CoeffNorm` on a coinvariants generator.**  Restricted
 analogue of `CFT.ProfiniteCohomology.h0CoeffNorm_apply_mk`: on the class of
 `x : (subrep_V).V` it is the class of the restricted coefficient norm
@@ -348,6 +350,8 @@ noncomputable def restrictedH0CoeffNormNormKer :
   ModuleCat.ofHom <| LinearMap.restrict
     (restrictedH0CoeffNorm h SV SU hV hU hcompat).hom
     (restrictedH0CoeffNorm_mapsTo_normKer h SV SU hV hU hcompat)
+
+attribute [implicit_reducible] restrictedH0CoeffNormNormKer
 
 /-!
 ### Kernel-level change-of-group conjugation iso `ker N_{subrepUD} ≅ ker N_{subrep_U}`
@@ -883,6 +887,8 @@ noncomputable def restrictedInvToCoinv :
         refine LinearMap.ext fun t => ?_
         rfl }
 
+attribute [implicit_reducible] restrictedInvToCoinv
+
 @[simp]
 lemma restrictedInvToCoinv_hom_apply
     (t : ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).quotientToInvariants
@@ -906,6 +912,8 @@ noncomputable def restrictedInvCoeffNormLE :
     (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).quotientToInvariants
         (quotOfQuot V.toSubgroup U.toSubgroup) ⟶ subrepUD h SU hU :=
   restrictedInvToCoinv SV hV ≫ restrictedCoeffNormLE h SV SU hV hU hcompat
+
+attribute [implicit_reducible] restrictedInvCoeffNormLE
 
 include hcompat in
 @[simp]
@@ -1310,6 +1318,8 @@ avoiding a Fintype-instance mismatch. -/
 noncomputable def restrictedNormSnakeQL₀X₃Iso (D : CompatibleRestrictedSES (A := A) h) :=
   normSnakeL₀X₃Iso (restrictedShortExactQ D)
 
+attribute [implicit_reducible] restrictedNormSnakeQL₀X₃Iso
+
 /-- **Restricted `Ĥ⁰`/cokernel-side presentation iso in the `Q`-invariants
 picture.**  The whole-layer `CFT.ProfiniteCohomology.normSnakeL₃X₁Iso`
 (`NormSnake.lean:130`, `PreservesCokernel.iso ShortComplex.π₁ (normVert ·)`)
@@ -1323,6 +1333,8 @@ Type left INFERRED, for the same Fintype-instance reason as
 -- blueprint.tex cf:flexibility / profinite-cohom:tate-les (cokernel presentation iso, Q-invariants picture)
 noncomputable def restrictedNormSnakeQL₃X₁Iso (D : CompatibleRestrictedSES (A := A) h) :=
   normSnakeL₃X₁Iso (restrictedShortExactQ D)
+
+attribute [implicit_reducible] restrictedNormSnakeQL₃X₁Iso
 
 end RestrictedNormSnakePresentationIso
 
@@ -1525,6 +1537,8 @@ noncomputable def restrictedH0CoeffNormCoinvariants_changeOfGroupIso :
       (subrepUD h SU hU)).symm.trans
     (coinvariantsIsoEquiv (restrictedInfTransCoeffIso h SU hU))
 
+attribute [implicit_reducible] restrictedH0CoeffNormCoinvariants_changeOfGroupIso
+
 /-- **The invariants-level change-of-group conjugation iso** (`LinearEquiv` form)
 `(subrepUD)^{(G/V)/Q} ≃ₗ (subrep_U)^{G/U}`, the invariants companion of the
 preceding coinvariants iso (this is the same `LinearEquiv` that
@@ -1539,6 +1553,8 @@ noncomputable def restrictedH0CoeffNormInvariants_changeOfGroupIso :
   (invariantsResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
       (subrepUD h SU hU)).symm.trans
     (invariantsIsoEquiv (restrictedInfTransCoeffIso h SU hU))
+
+attribute [implicit_reducible] restrictedH0CoeffNormInvariants_changeOfGroupIso
 
 /-- **`N`-naturality of the change-of-group conjugation** (`subrepUD → subrep_U`):
 the coinvariants and invariants change-of-group identifications intertwine the
@@ -2230,6 +2246,8 @@ noncomputable def restrictedNormKerLegTransport_a (D : CompatibleRestrictedSES (
       (normCoinvariantsToInvariants_comp_invariantsInclToFixed (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
         (quotOfQuot V.toSubgroup U.toSubgroup))
     ≫ restrictedNormKerBridge_a D
+
+attribute [implicit_reducible] restrictedNormKerLegTransport_a
 
 /-- The functor-image-form leg `restrictedNormKerLegTransport_a` is the SAME
 morphism as the unfolded-form `restrictedNormKerLegTransport` (they differ only

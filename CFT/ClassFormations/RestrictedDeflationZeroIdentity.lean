@@ -106,6 +106,8 @@ noncomputable def restrictedAmbientNormSub (U : OpenNormalSubgroup G)
     Submodule k ↥(Representation.invariants A.ρ) :=
   S.map (layerNormAmbient A U)
 
+attribute [implicit_reducible] restrictedAmbientNormSub
+
 end LayerNormAmbient
 
 section RestrictedAmbientNormLE

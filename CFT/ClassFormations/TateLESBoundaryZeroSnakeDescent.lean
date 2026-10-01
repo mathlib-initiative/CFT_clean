@@ -66,6 +66,8 @@ noncomputable def unSnakeSourceFromL₀ :
   (normSnakeInputUN A' A A'' i j hij hexact hmono U hsurj).L₀.g
     ≫ (unSnakeL₀X₃Iso A' A A'' i j hij hexact hmono U hsurj).hom
 
+attribute [implicit_reducible] unSnakeSourceFromL₀
+
 -- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default (measured).
 /-- **The snake-lemma identity, conjugated to the honest source.**  The presented
 snake leg `unSnakeSourceFromL₀` is killed by the terminal connecting map `unSnakeδ_U`:
@@ -134,6 +136,7 @@ private lemma unSnakeAug_aug_surj (hsurjU : UNNormImageSurjAt A A'' j U)
       ≤ Submodule.map (unNormImageMap A A'' j U) (LinearMap.ker (unLayerNorm A U)) := by
     rw [Representation.Coinvariants.ker, Submodule.span_le]
     rintro _ ⟨⟨g, y⟩, rfl⟩
+    rw [UNNormImageSurjAt] at hsurjU
     obtain ⟨a, ha⟩ := hsurjU y
     set b : (univNormFamily A).residualRep U := ⟨a.1, a.2⟩ with hb
     -- The preimage `w = (σ - 1)·b` of the generator `(σ - 1)·m` (`m = N_U(j) b = y`), living in
@@ -225,10 +228,11 @@ lemma unSnakeSourceFromL₀_conj_subtype :
   have hX₂ := unSnakeL₀X₂Iso_hom_ι A' A A'' i j hij hexact hmono U hsurj
   have hL₁g : (normSnakeInputUN A' A A'' i j hij hexact hmono U hsurj).L₁.g
       = ModuleCat.ofHom (unNormImageMap A A'' j U) := by
-    show ((unSurjColumn A A'' j U).map
+    change ((unSurjColumn A A'' j U).map
         (forget₂ (Rep k (G ⧸ U.toSubgroup)) (ModuleCat.{u} k))).g = _
-    rw [ShortComplex.map_g]
-    rfl
+    rw [ShortComplex.map_g, unSurjColumn_g]
+    ext x
+    exact unNormImageRepHom_hom_apply A A'' j U x
   -- LHS reduces, via the snake-lemma identity `v₀₁.comm₂₃`, to `v₀₁.τ₂ ≫ L₁.g`.
   have hLHS : unSnakeSourceFromL₀ A' A A'' i j hij hexact hmono U hsurj
         ≫ (unSnakeSourceIsoKer A'' U).hom

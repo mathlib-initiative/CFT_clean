@@ -4,12 +4,22 @@
  "wrapper": "`tateCohomologyNegOneIso A ≪≫ kernelIsIsoComp … ≪≫ kernelCompMono … ≪≫ ModuleCat.kernelIsoKer …` (CFT/Foundations/Tate.lean): an iso composite",
  "tried": [
   {
+   "fix": "consumers in CFT/TateNakayama/Duality.lean go through the existing API lemmas `tateCohomologyNegOneIso_trans_kernelTateToKerNorm` (the factorisation `(tateCohomologyNegOneIso A).hom ≫ (kernelTateToKerNorm A).hom = (tateCohomologyNegOneIsoKerNorm A).hom`) and `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` (its value on an explicit norm-kernel cycle), with the class itself folded/unfolded by `tateNegOneClass_eq` (the `tateNegOneClass` api-lemma verdict) instead of by defeq: `phi0KerCompare_hom_seam_negOneClass` (`refine`, `rw [tateNegOneClass_eq]`, `exact phi0KerCompare_hom_negOneClass`), `tateCohomologyNegOneIsoKerNorm_tateNegOneClass_QZMod` (`rw [..., ← tateNegOneClass_eq] at h`), `tateNakayama_A_seam_family` (`rw [hκ2, tateNegOneClass_eq]`)",
+   "outcome": "seam removed in CFT/TateNakayama/Duality.lean independently of the tag: no Duality theorem needs this definition (or tateNegOneClass) to unfold any more",
+   "evidence": "operator probe at 4M heartbeats on 4eabe76d6: phi0KerCompare_hom_seam_negOneClass upstream-only-allowed FAIL, ours [tateCohomologyNegOneIsoKerNorm, tateNegOneClass]. After the repoint (same 4M probe, `.implicit` with the recorded default-unfold set minus every CFT constant allowed): phi0KerCompare_hom_seam_negOneClass, phi0Pairing_seam_value, tateCohomologyNegOneIsoKerNorm_tateNegOneClass_QZMod, tateNakayama_A_seam_family all `upstream-only-allowed=OK`; seamcheck.py (400k) rows captured with needs_ours [] for the first three; Duality compiles with `attribute [local irreducible] tateCohomologyNegOneIsoKerNorm tateNegOneClass negSeamBottom negSeamBottomMap tateNegSeamBottom negSeamNorm` with 0 errors"
+  },
+  {
+   "fix": "@[implicit_reducible] (it is an iso composite `tateCohomologyNegOneIso A ≪≫ kernelIsIsoComp … ≪≫ kernelCompMono … ≪≫ ModuleCat.kernelIsoKer …`)",
+   "outcome": "not applied by port-slab-10-fix-1 (no Duality seam needed it after the repoint); superseded: port-cup-l22-1-1-1 applied the tag on port/cft (third entry), which the merged tree keeps",
+   "evidence": "grep -rl 'import CFT.Foundations.TateConnectingReprNeg$' CFT → CFT/Foundations.lean; tasks/port-cup-l22-1-1-1.yaml description ('blanket tagging is NOT the cure here')"
+  },
+  {
    "fix": "`@[implicit_reducible]` on the definition in its defining module",
    "outcome": "WORKS: before the tag the captured hidden row `tateCohomologyNegOneIsoKerNorm_inv_coinvariantsMk` named it (with `kernelTateToKerNorm`); after both tags its residual is `Submodule.subtype` only (Mathlib convention).",
    "evidence": "before: .lake/seams.json (seamcheck of the draft CFT.Cup.TateExplicit before this task's changes: hidden_needs_ours 87, captured hidden-ours rows 55); after: .lake/seams2.json (same draft after the tags/API lemmas of task port-cup-l22-1-1-1: hidden_needs_ours 65, captured hidden-ours rows 35, failing theorems 176 -> 171); command: cp tasks/sources/drafts/TateExplicit.lean CFT/Cup/TateExplicit.lean && lake build CFT.Cup.TateExplicit && python3 dashboard/tools/seamcheck.py --repo . --jobs 16 --timeout 3600 --cache auto --out .lake/seams2.json CFT.Cup.TateExplicit; full `lake build` green (4490 jobs, 0 warnings) with the tag in place; the draft TateExplicit compiles unchanged except where noted."
   }
  ],
- "reason": "Transparent wrapper (PORT_STANDARD §3 rule 2: a composite of known maps, no choice, no data of its own); tagging is the standard's fix at the definition.",
- "task": "port-cup-l22-1-1-1",
- "date": "2026-10-01"
+ "reason": "Transparent wrapper (PORT_STANDARD §3 rule 2: an iso composite of known maps, no choice, no data of its own); tagged in its defining module by port-cup-l22-1-1-1. Consumers in Duality additionally go through the factorisation lemma `tateCohomologyNegOneIso_trans_kernelTateToKerNorm` and the value lemma `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` (port-slab-10-fix-1), which remain the preferred interface.",
+ "task": "port-slab-10-fix-1, port-cup-l22-1-1-1",
+ "date": "2026-10-02"
 }

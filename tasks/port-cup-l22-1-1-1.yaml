@@ -57,6 +57,14 @@ notes: |
   Filed 2026-10-01 by port-cup-l22-1-1 (session 1), which made the module green and warning-free and measured
   its seams (`.lake/seams.json` is not committed; re-run seamcheck as above, ~6 min).
 
+  Cross-reference (port-slab-10-fix-1, 2026-10-02, merged with session 1 below): the verdict for
+  `CFT.Foundations.tateCohomologyNegOneIsoKerNorm` is `tagged` (this task's tag) and also records the Duality repoint
+  through `tateCohomologyNegOneIso_trans_kernelTateToKerNorm` / `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass`.
+  In CFT/TateNakayama/Duality.lean (`tateNakayama_A_seam_family`) the `negSeamBottom` / `negSeamBottomMap` /
+  `tateNegSeamBottom` / `negSeamNorm` seams were removed by rewriting with the equation lemmas
+  (`rw [tateNegSeamBottom, ModuleCat.hom_comp, LinearMap.comp_apply, negSeamBottom, ModuleCat.hom_ofHom, negSeamBottomMap,
+  LinearMap.coe_mk, AddHom.coe_mk]`, `rw [negSeamNorm]`).
+
   Session 1 (port-cup-l22-1-1-1, 2026-10-01) — done; all 18 verdicts written under dashboard/definitions/.
   - Measurement first: of the 18, only 8 were load-bearing in CAPTURED rows (tateCocycleClass 14,
     tateNegCupCochain 8, kernelTateToKerNorm 2, negSeamCanonSingle(Hom) 2, negSeamBottom(Map) 1,

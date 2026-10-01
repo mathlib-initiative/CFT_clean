@@ -652,7 +652,9 @@ theorem phi0KerCompare_hom_seam_negOneClass (A : Rep k G)
             (CFT.Foundations.tateNegOneClass A a ha))).1
         = Representation.Coinvariants.mk A.ρ a := by
   obtain ⟨a, ha, hseam⟩ := CFT.Foundations.shiftDown_tateδ_negOne_seam_inversion A ā
-  exact ⟨a, ha, hseam, phi0KerCompare_hom_negOneClass A a ha⟩
+  refine ⟨a, ha, hseam, ?_⟩
+  rw [CFT.Foundations.tateNegOneClass_eq]
+  exact phi0KerCompare_hom_negOneClass A a ha
 
 omit [Finite G] in
 /-- **`phi0Descend` is surjective** (`tate-nakayama-1-1-1-2-2`; blueprint.tex
@@ -1421,7 +1423,6 @@ lemma norm_ind_single {k : Type} [CommRing k] (A : Rep k G) [DecidableEq G] (c :
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **A-level down-shift seam identity for an invariant family**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2-3-1`; blueprint.tex `tn:duality-QZ`, Case i = 0,
 ~L3494–3533). The general-coefficient analog of `tateNakayama_QZMod_seam_const_family`:
@@ -1473,28 +1474,29 @@ theorem tateNakayama_A_seam_family {k : Type} [CommRing k] [DecidableEq G]
           (shiftDownShortComplex A).X₃).hom).hom
         (CFT.Foundations.tateNegOneClass A c hc) := by
       rw [hκ, ModuleCat.comp_apply]
-    rw [hκ2]
+    rw [hκ2, CFT.Foundations.tateNegOneClass_eq]
     exact congrArg Subtype.val h
   have hsq := CFT.Foundations.tateCohomologyNegOneIso_comp_tateNegSeamBottom hSE
   have happ := congrArg
     (fun m => m.hom (CFT.Foundations.tateNegOneClass A c hc)) hsq
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  refine happ.symm.trans ?_
-  simp only [CFT.Foundations.tateNegSeamBottom, ModuleCat.comp_apply]
-  rw [← hκ]
-  change (Limits.cokernel.π (CFT.Foundations.tateH0Norm
-        (shiftDownShortComplex A).X₁)).hom
-        (CFT.Foundations.negSeamPullbackH0 hSE κ)
+  -- The bottom map read through its equation lemmas (no unfolding by `change`).
+  have hbot : (CFT.Foundations.tateNegSeamBottom hSE).hom
+        ((CFT.Foundations.tateCohomologyNegOneIso (shiftDownShortComplex A).X₃).hom.hom
+          (CFT.Foundations.tateNegOneClass A c hc))
       = (Limits.cokernel.π (CFT.Foundations.tateH0Norm
           (shiftDownShortComplex A).X₁)).hom
-          ((groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv.hom
-            ⟨y₁, hy₁inv⟩)
+          (CFT.Foundations.negSeamPullbackH0 hSE κ) := by
+    rw [CFT.Foundations.tateNegSeamBottom, ModuleCat.hom_comp, LinearMap.comp_apply, ← hκ,
+      CFT.Foundations.negSeamBottom, ModuleCat.hom_ofHom, CFT.Foundations.negSeamBottomMap,
+      LinearMap.coe_mk, AddHom.coe_mk]
+  refine happ.symm.trans (hbot.trans ?_)
   set s : (shiftDownShortComplex A).X₂.V := Pi.single (1 : G) c with hs
   have hf : (shiftDownShortComplex A).f.hom
         (CFT.Foundations.negSeamPullback hSE κ - y₁)
       = Representation.norm (shiftDownShortComplex A).X₂.ρ
           (CFT.Foundations.negSeamLift hSE κ.1 - s) := by
-    rw [map_sub, CFT.Foundations.negSeamPullback_spec, map_sub]
+    rw [map_sub, CFT.Foundations.negSeamPullback_spec, map_sub, CFT.Foundations.negSeamNorm]
     refine congrArg₂ _ rfl ?_
     change (Limits.kernel.ι (normHom A)).hom y₁
         = Representation.norm (shiftDownShortComplex A).X₂.ρ s
@@ -1608,7 +1610,8 @@ lemma tateCohomologyNegOneIsoKerNorm_tateNegOneClass_QZMod (c : (QZMod (G := G))
       = Representation.Coinvariants.mk (QZMod (G := G)).ρ c := by
   have h := CFT.Foundations.tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass
     (QZMod (G := G)) c hc
-  rw [CFT.Foundations.tateCohomologyNegOneIso_trans_kernelTateToKerNorm] at h
+  rw [CFT.Foundations.tateCohomologyNegOneIso_trans_kernelTateToKerNorm,
+    ← CFT.Foundations.tateNegOneClass_eq] at h
   exact congrArg Subtype.val h
 
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would

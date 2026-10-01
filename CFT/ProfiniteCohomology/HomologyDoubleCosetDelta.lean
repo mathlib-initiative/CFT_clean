@@ -127,11 +127,12 @@ restricted source `δ` (hypothesis `step`, at `H` on the source and `U` on the t
 squares `corResHomology_shiftDownIter_δ_res_naturality` (LHS) and
 `dcTermHomology_shiftDownIter_δ_res_naturality` (RHS) are instances. -/
 -- blueprint.tex foundations:dim-shift (Prop.) — δ^p-naturality of a δ-natural family
--- Proof length (~45 lines). Necessary: induction on `p` with an explicit degree-`eqToHom`
--- commutation `hcomm`; the term-mode tail is forced by the `ShortComplex.X₃` vs
--- `shiftDownIter` presentation of the trailing `δ`. This is itself the extracted general
--- lemma (shared by the LHS and RHS iterates). Not circular: uses only `step` and the
--- equation lemmas of `shiftDownIter_δ_res`.
+-- Shape: induction on `p` with an explicit coefficient/degree-`eqToHom` commutation `hcomm`;
+-- `shiftDownIter_δ_res` ends each step in an explicit `eqToHom` along `shiftDownIter_succ`,
+-- so `hcomm` absorbs it and the successor case is a plain `rw` chain (no unfolding of the
+-- recursive `shiftDownIter`). This is itself the extracted general lemma (shared by the LHS
+-- and RHS iterates). Not circular: uses only `step` and the equation lemmas of
+-- `shiftDownIter_δ_res`.
 theorem shiftDownIter_δ_res_naturality_of_step (U H : Subgroup G)
     (F : ∀ (B : Rep.{u} k G) (m : ℕ),
       groupHomology (Rep.res H.subtype B) m ⟶ groupHomology (Rep.res U.subtype B) m)
@@ -143,41 +144,32 @@ theorem shiftDownIter_δ_res_naturality_of_step (U H : Subgroup G)
     F A (n + p) ≫ shiftDownIter_δ_res A U n p
       = shiftDownIter_δ_res A H n p ≫ F (shiftDownIter A p) n := by
   -- Commuting a coefficient-and-degree `eqToHom` past `F` (source `H`, target `U`);
-  -- stated in the `(Rep.resFunctor _).obj` form used by `shiftDownIter_δ_res`. The
-  -- coefficient `B` is generalised so the base case can be fed `shiftDownIter_zero`
-  -- propositionally instead of unfolding `shiftDownIter A 0` to `A`.
-  have hcomm : ∀ (B : Rep.{u} k G) (_ : A = B) (m m' : ℕ) (_ : m = m'),
-      F A m
-          ≫ (eqToHom (by subst ‹A = B› ‹m = m'›; rfl) :
-              groupHomology ((Rep.resFunctor U.subtype).obj A) m
-                ⟶ groupHomology ((Rep.resFunctor U.subtype).obj B) m')
-        = (eqToHom (by subst ‹A = B› ‹m = m'›; rfl) :
-              groupHomology ((Rep.resFunctor H.subtype).obj A) m
-                ⟶ groupHomology ((Rep.resFunctor H.subtype).obj B) m')
-            ≫ F B m' := by
-    intro B hB m m' hm; subst hB hm; simp
+  -- stated in the `(Rep.resFunctor _).obj` form used by `shiftDownIter_δ_res`. Both
+  -- coefficients are generalised so that `shiftDownIter_zero` (base case) and
+  -- `shiftDownIter_succ` (successor case) are fed propositionally instead of unfolding
+  -- the recursive `shiftDownIter`.
+  have hcomm : ∀ (B B' : Rep.{u} k G) (_ : B = B') (m m' : ℕ) (_ : m = m'),
+      F B m
+          ≫ (eqToHom (by subst ‹B = B'› ‹m = m'›; rfl) :
+              groupHomology ((Rep.resFunctor U.subtype).obj B) m
+                ⟶ groupHomology ((Rep.resFunctor U.subtype).obj B') m')
+        = (eqToHom (by subst ‹B = B'› ‹m = m'›; rfl) :
+              groupHomology ((Rep.resFunctor H.subtype).obj B) m
+                ⟶ groupHomology ((Rep.resFunctor H.subtype).obj B') m')
+            ≫ F B' m' := by
+    intro B B' hB m m' hm; subst hB hm
+    rw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
   induction p generalizing n with
   | zero =>
     rw [shiftDownIter_δ_res, shiftDownIter_δ_res]
-    exact hcomm (shiftDownIter A 0) (shiftDownIter_zero A).symm (n + 0) n (by omega)
+    exact hcomm A (shiftDownIter A 0) (shiftDownIter_zero A).symm (n + 0) n (by omega)
   | succ p ih =>
     rw [shiftDownIter_δ_res, shiftDownIter_δ_res]
     simp only [Category.assoc]
-    -- BUMP (A.1): the trailing `δ` lives on the `shiftDownShortComplex_res` `X₃` presentation
-    -- of `(resFunctor _).obj (shiftDownIter A p)`, so `rw [reassoc_of% (ih (n + 1))]` cannot
-    -- match the motive; assemble the remaining steps as a term (default transparency).
-    rw [reassoc_of% (hcomm A rfl (n + (p + 1)) ((n + 1) + p) (by omega))]
-    refine congrArg (fun t => _ ≫ t) ?_
-    -- Declared seam: the equation lemma of `shiftDownIter_δ_res` (and `step`) present the
-    -- trailing `δ`'s codomain at `shiftDown (shiftDownIter A p)`, the goal at
-    -- `shiftDownIter A (p + 1)`; identifying them unfolds `shiftDownIter` (see the annotation).
-    set_option backward.isDefEq.respectTransparency false in
-    exact ((reassoc_of% (ih (n + 1)))
-        (groupHomology.δ (shiftDownShortComplex_res_shortExact (shiftDownIter A p) U)
-          (n + 1) n rfl)).trans
-      ((congrArg (fun t => shiftDownIter_δ_res A H (n + 1) p ≫ t)
-          (step (shiftDownIter A p) n)).trans
-        (Category.assoc _ _ _).symm)
+    rw [reassoc_of% (hcomm A A rfl (n + (p + 1)) ((n + 1) + p) (by omega)),
+      reassoc_of% (ih (n + 1)), reassoc_of% (step (shiftDownIter A p) n),
+      hcomm (shiftDown (shiftDownIter A p)) (shiftDownIter A (p + 1))
+        (shiftDownIter_succ A p).symm n n rfl]
 
 /-- **Iterated δ-naturality of `corHomology ≫ resHomology`** (LHS of the homology
 double-coset formula).  `corResHomology(A)_{n+p} ≫ δ^p_U = δ^p_H ≫

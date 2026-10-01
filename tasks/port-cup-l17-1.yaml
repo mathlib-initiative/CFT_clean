@@ -78,8 +78,10 @@ notes: |
     existing `CFT.Foundations.shiftUpMap` api-lemma verdict). The sealed equation sides
     `tateCup_assoc_shift_left_up_core_rhs_{lhs,rhs}` were opened with `unfold` (hidden `ours` seam in
     both consumers, seamcheck .lake/seams.json: hidden ours 2); now `rw [<def>]` (equation lemma);
-    verdict files written (api-lemma). Remaining seamcheck FAILs are Mathlib-only
-    (`tateδ_shiftUp_tail_bridge`: Eq.mpr/eqToHom, convention) and one NOT-CAPTURED DEFAULT-FAIL
+    verdict files written (api-lemma). Gate seamcheck after the fix: 18 theorems, hidden ours 0,
+    declared ours 0, GATE PASS. Remaining FAILs are Mathlib-only (`tateδ_shiftUp_tail_bridge`:
+    Eq.mpr/eqToHom; `tateCup_assoc_shift_left_up_core`: empty CFT residual; convention) and one
+    NOT-CAPTURED DEFAULT-FAIL
     (`isTateCupAssoc_shift_mid_up_rhs`: the checker's default re-check times out at 400k heartbeats;
     the build is fine). No declared seams, no annotations, no map entries.
   Lessons:

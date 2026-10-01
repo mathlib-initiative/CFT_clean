@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerFiberEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `corLayerFiberEquiv_apply_coe : ((corLayerFiberEquiv K U c x : {q // …}) : rightCosets K) = corLayerFiberFun K U c x := rfl` in CFT/ProfiniteCohomology/DoubleCosetIndex.lean; block_sub_canonMid_mem_augIC rewrites with it instead of `change corLayerFiberFun K U c' u = _`",
+   "outcome": "works: corLayerFiberEquiv (and Equiv.ofBijective) left the load-bearing set of block_sub_canonMid_mem_augIC",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache /tmp/cft-port/root/.seamcache --out .lake/seams2.json CFT.ProfiniteCohomology.{CoeffColimitIso,DoubleCosetMatching,FiniteLayerCoeffTrace}: hidden ours 5 -> 0; lake build of the modules green"
+  }
+ ],
+ "reason": "an `Equiv.ofBijective` with a proof-carrying bijectivity argument, not a transparent wrapper; the `_apply_coe` lemma is the API",
+ "task": "port-profinitecohomology-l08-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coeffTrHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/ProfiniteCohomology/FiniteLayerCoeffTrace.lean",
+   "outcome": "works: the `have h : (fixedInclRes ≫ coeffTrHom A H V).hom.toLinearMap = (coeffTr A H V).comp … := rfl` step of coeffTrHom_comp_fixedInclRes no longer needs it (only Mathlib's IntertwiningMap.comp remains)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache /tmp/cft-port/root/.seamcache --out .lake/seams2.json CFT.ProfiniteCohomology.{CoeffColimitIso,DoubleCosetMatching,FiniteLayerCoeffTrace}: hidden ours 5 -> 0; lake build of the modules green"
+  }
+ ],
+ "reason": "transparent wrapper: `Rep.ofHom ⟨coeffTr A H V, _⟩` (same shape as the tagged `fixedInclRes`), equivariance a Prop side goal",
+ "task": "port-profinitecohomology-l08-1",
+ "date": "2026-10-02"
+}

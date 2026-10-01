@@ -247,6 +247,13 @@ noncomputable def corLayerFiberEquiv (c : rightCosets (K ⊔ U)) :
         have hkk : (k * u) * u⁻¹ = k := by group
         rw [hkk]; exact hk⟩
 
+/-- The underlying `K`-coset of `corLayerFiberEquiv c x` is `corLayerFiberFun c x` (API lemma:
+consumers rewrite with it instead of unfolding `corLayerFiberEquiv`). -/
+lemma corLayerFiberEquiv_apply_coe (c : rightCosets (K ⊔ U)) (x : rightCosets (K.subgroupOf U)) :
+    ((corLayerFiberEquiv K U c x : { q : rightCosets K // corLayerRefine K U q = c }) :
+      rightCosets K) = corLayerFiberFun K U c x :=
+  rfl
+
 /-- **Fiber cardinality.** The fiber of the refinement map over any `(K ⊔ U)`-coset has the
 same cardinality as `(K ⊓ U) \ U`, namely `|U| / |U ∩ K|`. -/
 -- blueprint.tex foundations:tate-cor-res — fiber count |U|/|U∩K|

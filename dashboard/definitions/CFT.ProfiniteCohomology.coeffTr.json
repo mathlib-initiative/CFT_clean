@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coeffTr",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `coeffTr_apply_coe : ((coeffTr A H V a) : A) = corNormRaw (Rep.res V.subtype A) (interInV H V) (a : A) := rfl`; coeffTr_comp_fixedInclRes rewrites with it (`rw [LinearMap.comp_apply, coeffTr_apply_coe, Submodule.coe_inclusion]`) instead of `change`",
+   "outcome": "works: coeffTr left the load-bearing set of coeffTr_comp_fixedInclRes (only Representation.invariants remains)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache /tmp/cft-port/root/.seamcache --out .lake/seams2.json CFT.ProfiniteCohomology.{CoeffColimitIso,DoubleCosetMatching,FiniteLayerCoeffTrace}: hidden ours 5 -> 0; lake build of the modules green"
+  }
+ ],
+ "reason": "a bespoke `LinearMap` structure (norm over a transversal, landing in the invariants), not a wrapper of a known map, so an `_apply` lemma rather than a tag",
+ "task": "port-profinitecohomology-l08-1",
+ "date": "2026-10-02"
+}

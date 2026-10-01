@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coeffColimMap",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "consumer proof restructured: coeffColimMap_isIso proved `coeffColimMap … = (coconePointUniqueUpToIso …).hom` by `rfl` (unfolding coeffColimMap and Mathlib's coconePointUniqueUpToIso / descCoconeMorphism); now `(isColimitFixedModuleCocone hA).hom_ext fun U => by rw [coeffColimMap, IsColimit.fac, IsColimit.comp_coconePointUniqueUpToIso_hom]`",
+   "outcome": "works: coeffColimMap_isIso passes the .implicit check",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache /tmp/cft-port/root/.seamcache --out .lake/seams2.json CFT.ProfiniteCohomology.{CoeffColimitIso,DoubleCosetMatching,FiniteLayerCoeffTrace}: hidden ours 5 -> 0; lake build of the modules green"
+  }
+ ],
+ "reason": "coeffColimMap is `IsColimit.desc` of a cocone; Mathlib's `IsColimit.fac` / `hom_ext` is the API, no tag needed",
+ "task": "port-profinitecohomology-l08-1",
+ "date": "2026-10-02"
+}

@@ -262,7 +262,7 @@ Tate/ordinary degree `(0,0)`, where the projection formula becomes the elementar
 the diagonal tensor action and `σ · b = b` for `b ∈ Bᴳ`, so the `b`-factor is
 constant across coset summands and factors out of the sum. -/
 
-set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:res-cor-inf (iv): (0,0) norm identity N_{G/H}(a ⊗ b) = (N a) ⊗ b
 /-- **Invariants-level norm identity** underlying the `(0,0)` base case of the
 corestriction projection formula (blueprint `cup:res-cor-inf`(iv)). For `a ∈ Aᴴ` and

@@ -172,6 +172,7 @@ variable (n : ℕ)
 `Hⁿ(U/V, A^V)^{(G/V)/(U/V)}`, the `(G/V)/(U/V)`-conjugation invariants of the
 ordinary ↥U-side layer cohomology `Hⁿ((layerHom ↑U V).range, A^V)`. -/
 -- blueprint.tex triviality:sylow (2) — RHS object value Hⁿ(U/V,A^V)^{(G/V)/(U/V)}
+@[implicit_reducible]
 noncomputable def uSideLayerInvariantsObj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   haveI := layerHom_range_normal U V.obj.unop
@@ -187,6 +188,7 @@ noncomputable def uSideLayerInvariantsObj (V : LayerInfResIndexCat U) : ModuleCa
 (invariance witnessed by `layerRangeInflMap_maps_invariants`), following the
 same template as `layerInfResRightMap`. -/
 -- blueprint.tex triviality:sylow (2) — RHS transition map
+@[implicit_reducible]
 noncomputable def uSideLayerInvariantsRightMap {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     uSideLayerInvariantsObj A U n V ⟶ uSideLayerInvariantsObj A U n V' :=

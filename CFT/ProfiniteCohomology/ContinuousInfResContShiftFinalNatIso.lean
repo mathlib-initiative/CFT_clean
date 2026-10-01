@@ -138,6 +138,28 @@ theorem contShiftUp_resTop_δ (B : Rep.{u, u, u} k G) (V : Subgroup G) [V.Normal
         ≫ (resTopCohomIso (Rep.quotientToInvariants B V) q).hom :=
   resTopCohom_δ_naturality (contShiftUpInvariants_shortExact B V hVc hB h1) p q hpq
 
+/-- **The coefficient-level matching iso against the finite dimension shift.**
+Composing `contShiftUpFiniteLayerMatchIso` with the finite whole-group dimension-shift
+`δ` of `A^V` gives the whole-group connecting map of the layer invariants SES
+`0 → A^V → (contInd A)^V → (contShiftUp A)^V → 0`: the trailing `(asIso δ)⁻¹` of the
+matching iso cancels, and the remaining `rti⁻¹ ≫ δ^⊤ ≫ rti` is the whole-group `δ` by the
+δ-naturality of `resTopCohomIso` (`contShiftUp_resTop_δ`). -/
+theorem contShiftUpFiniteLayerMatchIso_hom_comp_δ (V : Subgroup G) [V.Normal]
+    (hVc : IsClosed (V : Set G)) (hVopen : IsOpen (V : Set G)) (hA : IsDiscrete A)
+    (h1 : IsZero (continuousCohomology 1
+      (discreteModel (Rep.res.{u} V.subtype A)))) (j : ℕ) :
+    (contShiftUpFiniteLayerMatchIso A V hVc hVopen hA h1 j).hom
+        ≫ groupCohomology.δ (shiftUpShortComplex_shortExact (Rep.quotientToInvariants A V))
+            (j + 1) (j + 2) rfl
+      = groupCohomology.δ (contShiftUpInvariants_shortExact A V hVc hA h1)
+          (j + 1) (j + 2) rfl := by
+  rw [contShiftUpFiniteLayerMatchIso]
+  simp only [Iso.trans_hom, Iso.symm_hom, asIso_inv, Category.assoc, IsIso.inv_hom_id,
+    Category.comp_id]
+  rw [contShiftUpLayerδIso_hom]
+  refine (Iso.inv_comp_eq _).mpr ?_
+  exact (contShiftUp_resTop_δ A V hVc hA h1 (j + 1) (j + 2) rfl).symm
+
 /-! ## The deliverable layer natural isomorphism -/
 
 /-- **The final continuous-shift ↔ finite-shift layer natural isomorphism**
@@ -210,27 +232,12 @@ theorem contShiftUpFiniteShiftLayerNatIso_app (j : ℕ) (hA : IsDiscrete A)
       ⟶ groupCohomology (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) (j + 2) :=
     groupCohomology.δ
       (shiftUpShortComplex_shortExact (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)))
-      (j + 1) (j + 2) rfl with d_def
+      (j + 1) (j + 2) rfl
   have hdiso : IsIso d :=
     shiftUp_δ_G_iso (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) (j + 1) (Nat.succ_pos j)
   -- The whole-group layer connecting map (component of steps 2/3).
   set δcs := groupCohomology.δ (contShiftUpInvariants_shortExact A (V.obj.unop : Subgroup G)
-    V.obj.unop.toOpenSubgroup.isClosed hA (h1 V)) (j + 1) (j + 2) rfl with δcs_def
-  -- Prefix identity: the whole-group connecting map equals the `Rep.res ⊤`
-  -- connecting map conjugated by the top-subgroup comparison
-  -- (δ-naturality of `resTopCohomIso`, `contShiftUp_resTop_δ`).
-  have hpre : δcs
-      = (resTopCohomIso
-          (Rep.quotientToInvariants (contShiftUp A) (V.obj.unop : Subgroup G)) (j + 1)).inv
-        ≫ (contShiftUpLayerδIso A (V.obj.unop : Subgroup G)
-              V.obj.unop.toOpenSubgroup.isClosed V.obj.unop.toOpenSubgroup.isOpen'
-              hA (h1 V) ⊤ j).hom
-          ≫ (resTopCohomIso
-              (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) (j + 2)).hom := by
-    rw [δcs_def, contShiftUpLayerδIso_hom]
-    refine (Iso.eq_inv_comp _).mpr ?_
-    exact contShiftUp_resTop_δ A (V.obj.unop : Subgroup G)
-      V.obj.unop.toOpenSubgroup.isClosed hA (h1 V) (j + 1) (j + 2) rfl
+    V.obj.unop.toOpenSubgroup.isClosed hA (h1 V)) (j + 1) (j + 2) rfl
   -- Cancel the common iso `d` on the right: prove both components compose with
   -- `d` to the same whole-group connecting map `δcs`.
   have hL : (contShiftUpFiniteShiftLayerNatIso A (j + 1) U (Nat.succ_pos j) hA h1).hom.app V
@@ -244,28 +251,11 @@ theorem contShiftUpFiniteShiftLayerNatIso_app (j : ℕ) (hA : IsDiscrete A)
     simp only [NatTrans.comp_app, contShiftUpLayerδNatIso_hom, layerInfResShiftδNatIso_hom,
       layerInfResShiftδNatTrans_app, contShiftUpLayerδNatTrans_app] at happ
     exact happ
-  -- For the matching-iso side: `matchIso.hom` is *definitionally* (unfolding
-  -- `Iso.trans`/`Iso.symm`/`asIso`, all `rfl`) `rti_src.inv ≫ layerδIso.hom ≫
-  -- rti_tgt.hom ≫ (asIso d).inv`; composing with `d` cancels the last factor,
-  -- leaving the prefix `= δcs` by `hpre`.  Everything here is `groupCohomology`-
-  -- typed, so no reducibility seam arises; `exact step` bridges to `matchIso.hom`
-  -- by defeq.
-  have hend : (@asIso _ _ _ _ d hdiso).inv ≫ d = 𝟙 _ :=
-    (@asIso _ _ _ _ d hdiso).inv_hom_id
-  have step :
-      ((resTopCohomIso
-          (Rep.quotientToInvariants (contShiftUp A) (V.obj.unop : Subgroup G)) (j + 1)).inv
-        ≫ (contShiftUpLayerδIso A (V.obj.unop : Subgroup G)
-              V.obj.unop.toOpenSubgroup.isClosed V.obj.unop.toOpenSubgroup.isOpen'
-              hA (h1 V) ⊤ j).hom
-          ≫ (resTopCohomIso (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) (j + 2)).hom
-            ≫ (@asIso _ _ _ _ d hdiso).inv) ≫ d = δcs := by
-    simp only [Category.assoc]
-    rw [hend, Category.comp_id]
-    exact hpre.symm
+  -- The matching-iso side composes with `d` to the same `δcs`.
   have hR : (contShiftUpFiniteLayerMatchIso A (V.obj.unop : Subgroup G)
           V.obj.unop.toOpenSubgroup.isClosed V.obj.unop.toOpenSubgroup.isOpen'
-          hA (h1 V) j).hom ≫ d = δcs := step
+          hA (h1 V) j).hom ≫ d = δcs :=
+    contShiftUpFiniteLayerMatchIso_hom_comp_δ A _ _ _ hA (h1 V) j
   exact (cancel_mono d).mp (hL.trans hR.symm)
 
 end CFT.ProfiniteCohomology

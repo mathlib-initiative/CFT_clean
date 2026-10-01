@@ -1394,6 +1394,33 @@ namespace.  Every intermediate object is taken over its own ambient rep
 δ-naturality) go through verbatim, while the two homology-core lemmas that require
 the cross-position `A`-vector coefficient-naturality bridge are deferred to proof
 children. -/
+/-- Category-generic reassociation behind the source leg of the degree-`-2` restricted
+δ-deflation square: from the H₀ bridge `hHB`, the source `δ ↔ δ` bridge `SBh` and the
+homology core `DH`, the source leg followed by the mono `Q` is
+`t ≫ L₃ ≫ δ' ≫ Tr`. -/
+private lemma negTwo_lhs_reduce {C : Type*} [Category C] {X₀ X₁ X₂ X₃ Y₁ Y₂ Z₀ Z₁ W : C}
+    {δV : X₀ ⟶ X₁} {N : X₁ ⟶ X₂} {Q : X₂ ⟶ X₃} {m₁ : X₁ ⟶ Y₁} {m₂ : Y₁ ⟶ Y₂}
+    {L₁ : Y₂ ⟶ W} {Tr : W ⟶ X₃} {t : X₀ ⟶ Z₀} {δH : Z₀ ⟶ Y₂} {L₃ : Z₀ ⟶ Z₁}
+    {δ' : Z₁ ⟶ W} (hHB : N ≫ Q = m₁ ≫ m₂ ≫ L₁ ≫ Tr) (SBh : δV ≫ m₁ ≫ m₂ = t ≫ δH)
+    (DH : δH ≫ L₁ = L₃ ≫ δ') :
+    (δV ≫ N) ≫ Q = t ≫ L₃ ≫ δ' ≫ Tr := by
+  rw [Category.assoc, hHB, reassoc_of% SBh, reassoc_of% DH]
+
+/-- Category-generic reassociation behind the target leg of the degree-`-2` restricted
+δ-deflation square: from the unfolded layer `EL2`, the transport δ-naturality `HT`, the
+H₀ transport bridge `KT` and the target `δ ↔ δ` bridge `UB`, the target leg followed by
+the mono `Q` is `a ≫ b ≫ δ' ≫ Tr`. -/
+private lemma negTwo_rhs_reduce {C : Type*} [Category C]
+    {X₀ X₁ X₂ X₃ Y₀ Y₁ Y₂ Y₃ Y₄ Y₅ : C}
+    {X : X₀ ⟶ X₁} {a : X₀ ⟶ Y₀} {b : Y₀ ⟶ Y₁} {c : Y₁ ⟶ Y₂} {d : Y₂ ⟶ X₁}
+    {e : X₁ ⟶ X₂} {Q : X₂ ⟶ X₃} {f : Y₂ ⟶ Y₃} {p : Y₃ ⟶ X₂} {g : Y₃ ⟶ Y₄} {k : Y₄ ⟶ Y₅}
+    {Tr : Y₅ ⟶ X₃} {δ' : Y₁ ⟶ Y₅} (EL2 : X = (a ≫ b ≫ c) ≫ d) (HT : d ≫ e = f ≫ p)
+    (KT : p ≫ Q = g ≫ k ≫ Tr) (UB : c ≫ f ≫ g ≫ k = δ') :
+    (X ≫ e) ≫ Q = a ≫ b ≫ δ' ≫ Tr := by
+  subst EL2
+  simp only [Category.assoc]
+  rw [reassoc_of% HT, KT, reassoc_of% UB]
+
 namespace CompatibleRestrictedSES'
 
 variable {V U : OpenNormalSubgroup G} {h : V ≤ U}
@@ -1787,17 +1814,11 @@ theorem restrictedInfTransTateIso_δ_naturality
     D.restrictedInfTransCoeffIso_intertwines_gU
     i
 
--- The `-2` boundary clause chases the H₀ presentation and transport square across
--- the defeq `subrepUD ≡ Xⱼ` boundary.
-set_option maxHeartbeats 800000 in
--- Genuine (non-looping) elaboration cost, per-position mirror of the single-ambient
--- core above.  MEASURED (hygiene-heartbeats-12, full `lake build`): times out at
--- `whnf` at 500000, builds green at 600000; retained at the 800000 ceiling for
--- headroom.  Not a divergent loop; the transport API does not cover this restricted
--- `subrepUᴅ` seam.
 /-- **The restricted homology core, boundary degree `-2`** (per-position).
-Mirror of the single-ambient `restrictedTateδ_deflationCore_negTwo`; deferred to
-the proof child. -/
+The single-ambient `CompatibleRestrictedSES.restrictedTateδ_deflationCore_negTwo` is
+its specialisation along `toPrime`.  Proof: cancel the mono H₀ presentation `Q` of the
+shared target, then reduce both legs to the shared homology form with the
+category-generic `negTwo_lhs_reduce` / `negTwo_rhs_reduce`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 --   (restricted homology core, boundary degree -2; per-position)
 theorem restrictedTateδ_deflationCore_negTwo
@@ -1867,124 +1888,23 @@ theorem restrictedTateδ_deflationCore_negTwo
       = (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
         ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
     (Iso.eq_inv_comp _).mpr hF
-  -- Reduce each leg (after cancelling the mono `Q`) to the shared homology form.
-  -- Everything below is term-mode: the `tateCohomology`/`tateCohomologyFunctor.obj`
-  -- and `subrepUD ≡ (subrepUDShortComplex).Xⱼ` defeqs block `rw`/`simp`'s
-  -- motive/type-correctness check (exactly as documented in the whole-layer
-  -- `CFT.ProfiniteCohomology.tateδ_comp_deflation_negTwo`), but are transparent to
-  -- term elaboration.
-  have lhsRed : (TateCohomology.δ D.shortExactV (-2)
-        ≫ restrictedDeflationTateNegOne h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁) ≫ Q
-      = (tateNegIsoHomology
+  -- The degree-(-2) layer of the target leg, unfolded to its homology presentation.
+  have EL2 : restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
+      = ((tateNegIsoHomology
             (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
               (by norm_num)).hom
-        ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr :=
-    (Category.assoc _ _ _).trans
-      ((congrArg (TateCohomology.δ D.shortExactV (-2) ≫ ·) hHB).trans
-        (((reassoc_of% SBh)
-            (restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ 0 ≫ Tr)).trans
-          (congrArg
-            ((tateNegIsoHomology
-                (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
-                  (-2) 1
-                (by norm_num)).hom ≫ ·)
-            ((reassoc_of% DH) Tr))))
-  have rhsRed : (restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-        ≫ TateCohomology.δ D.shortExactU (-2)) ≫ Q
-      = (tateNegIsoHomology
-            (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-              (by norm_num)).hom
-        ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr := by
-    have EL2 : restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-        = ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-          ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom := by
-      rw [restrictedDeflationTateNeg_eq_layer h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2)
-        (by norm_num) 1 (by norm_num)]
-      rfl
-    -- With the layer pre-unfolded by `EL2` (a cheap defeq on a small term), the
-    -- target-leg reduction is term-mode reassociation plus the transport (`HT`),
-    -- H₀-transport (`KT`) and coefficient (`UB`) bridges; each object-spelling
-    -- junction is crossed a bounded number of times, so no motive/`whnf` blowup.
-    have HTK : (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom
-          ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q
-        = TateCohomology.δ D.subrepUDShortComplex_shortExact (-2)
-          ≫ (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-            ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-      (Category.assoc _ _ _).symm.trans
-        ((congrArg (· ≫ Q) HT).trans
-          ((Category.assoc _ _ _).trans
-            (congrArg (TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫ ·) KT)))
-    calc (restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-            ≫ TateCohomology.δ D.shortExactU (-2)) ≫ Q
-        = restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-            ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q := Category.assoc _ _ _
-      _ = (((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv) ≫
-              (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom)
-            ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q :=
-          congrArg (· ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q) EL2
-      _ = ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-            ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom ≫ TateCohomology.δ D.shortExactU
-              (-2) ≫ Q := Category.assoc _ _ _
-      _ = ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-            ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
-              (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-                ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-          congrArg (((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv) ≫ ·) HTK
-      _ = (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ (restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1 ≫
-              (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-              ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
-                (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-                  ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁)
-                    ≫ Tr := Category.assoc _ _ _
-      _ = (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv
-              ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
-                (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-                  ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-          congrArg ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom ≫ ·) (Category.assoc _ _ _)
-      _ = (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr :=
-          congrArg (fun t => (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-              ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1 ≫ t)
-                ((reassoc_of% UB) Tr)
-  -- Assemble: cancel the mono `Q` and glue the two reductions.
+          ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+          ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
+        ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom := by
+    rw [restrictedDeflationTateNeg_eq_layer h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2)
+      (by norm_num) 1 (by norm_num)]
+    rfl
+  -- Cancel the mono `Q`; each leg reduces to the shared homology form
+  -- `t.hom ≫ restrictedDeflationHomologyLE … 1 ≫ groupHomology.δ … ≫ Tr` by the
+  -- category-generic reassociation lemmas `negTwo_lhs_reduce` / `negTwo_rhs_reduce`
+  -- (abstract objects, so no `subrepUD ≡ Xⱼ` motive problems).
   rw [← cancel_mono Q]
-  exact lhsRed.trans rhsRed.symm
+  exact (negTwo_lhs_reduce hHB SBh DH).trans (negTwo_rhs_reduce EL2 HT KT UB).symm
 
 end CompatibleRestrictedSES'
 
@@ -2691,14 +2611,6 @@ theorem restrictedTateδ_deflationCore_neg (D : CompatibleRestrictedSES (A := A)
   rw [reassoc_of% H33]
   rw [reassoc_of% keyB', ← HT]
 
--- Genuine (non-looping) elaboration cost: the H₀ presentation and transport square
--- are chased across the defeq `subrepUᴅ ≡ Xⱼ` boundary and the folded
--- `res`/`subrepresentation`/coinvariants layers, driving heavy `whnf`/`isDefEq`
--- checks that no seam rewrite in scope owns.  MEASURED (hygiene-heartbeats-12, full
--- `lake build`): times out at `whnf` at 500000, builds green at 600000; retained at
--- the 800000 ceiling for headroom against library drift.  Not a divergent loop
--- (passes at 600000), so a documented budget within the ceiling is legitimate; the
--- transport API (TRANSPORT-API.md) does not package this restricted `subrepUᴅ` seam.
 /-- **The restricted homology core, boundary degree `-2`** (`\label{cf:flexibility}`
 / `profinite-cohom:deflation` (i)): for a `CompatibleRestrictedSES` `D` the Tate
 connecting map `TateCohomology.δ` at degree `-2` commutes with the restricted

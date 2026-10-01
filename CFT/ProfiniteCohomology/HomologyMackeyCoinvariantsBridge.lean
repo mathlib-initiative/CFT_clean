@@ -120,7 +120,10 @@ theorem coinflation_transportTailPrefix_slide (n : ℕ) :
     reassoc_of% (coinflationHomology_naturality_functor U n (indUnitCoeffSealed A K))]
 
 -- port-source carried `maxHeartbeats 800000` and `respectTransparency.types false` here;
--- both proved unnecessary on this toolchain (deleted, module green).
+-- both proved unnecessary on this toolchain (deleted, module green).  Declared seam: the
+-- closing `exact` matches the raw `indIso` factors against the seam lemma's sealed carriers
+-- through one delta of the deliberate seal `corLayerIndCoeff` (verdict api-lemma).
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite ↥U] [Finite ↥K] in
 /-- **Folded coinflation-slide + Shapiro/coinflation compat (sealed).**  Combines the
 coinflation slide across `transportTailPrefix` with the cross-quotient Shapiro/coinflation

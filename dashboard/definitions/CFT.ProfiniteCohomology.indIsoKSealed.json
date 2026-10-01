@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.indIsoKSealed",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (HomologyIndIsoCoinf.lean)",
+   "outcome": "module and its dependents green; seamcheck on CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBridge no longer lists it in the load-bearing set of coinflation_slide_compat_sealed (only the sealed core corLayerIndCoeff remains)",
+   "evidence": "lake build CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBridge (green); python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_b5.json CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBridge"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso relabel whose body is exactly Mathlib's groupHomology.indIso K (Rep.res K.subtype A) n, stated with domain `groupHomology (corLayerIndCoeff A K) n` (the companion lemma `indIsoKSealed_eq` is `rfl`). It exists only to restate the carrier through a sealed name; the iso itself carries no structure of ours.",
+ "task": "port-profinitecohomology-l11-1",
+ "date": "2026-10-05"
+}

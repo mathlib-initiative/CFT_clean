@@ -82,9 +82,15 @@ notes: |
     port-source signature under a scoped `set_option linter.unusedVariables false in` with a comment.
   - Long proofs (>40, none >100 after the split): three-questions comments on `augJFibreSet_nonempty`,
     `continuous_wholeLayerZeroLift`, `tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk`,
-    `interLayerInvariantsQuot_t2Space`. Possible follow-ups (not filed): a `tateCohomologyZeroIso` `_hom`
-    API lemma in LayerTateZeroIso would remove the last marker; `hpre` in `interLayerInvariantsQuot_t2Space`
-    could become `Submodule.map_equiv_eq_comap_symm`.
+    `interLayerInvariantsQuot_t2Space`.
+  - Review round 1: `hpre` in `interLayerInvariantsQuot_t2Space` is now the Mathlib route
+    (`rw [← normSubmodule_map_eq, ← LinearEquiv.coe_coe, ← Submodule.comap_coe,
+    Submodule.comap_map_eq_of_injective E.injective]`, 22 lines → 2). Added the API lemma
+    `tateCohomologyZeroIso_hom` in CFT/ProfiniteCohomology/TateCohomologyZero.lean (that is where the iso lives,
+    not LayerTateZeroIso); `hmor` is now `rw [hδ, tateCohomologyZeroIso_hom]`. The lemma itself carries a declared
+    upstream seam (Mathlib-only needs, annotated). The consumer's marker was re-tested and stays: `hbig`'s
+    `ModuleCat.comp_apply` rewrite fails without it (Mathlib-only, annotation note updated).
+    Not done (reviewer's non-blocking suggestion): an `invariantsInclToFixed_coe` lemma in Deflation.lean for `hfun`.
 
   Lessons:
   - Next time a `z : ↥S` with `S` an `AddInvLim` wrapper (`flexTateZeroLimit`, `residualInvariantsLimit`) needs

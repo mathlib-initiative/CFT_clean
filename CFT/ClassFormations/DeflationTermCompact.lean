@@ -779,12 +779,14 @@ theorem tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk
         ((wholeLayerHomologyEquiv A V 0).symm (Submodule.Quotient.mk z))
       = (normSubmodule (Rep.quotientToInvariants A V.toSubgroup)).mkQ
           (wholeLayerZeroLift A V z) := by
-  -- Length (~60 lines): extracted (with `continuous_wholeLayerZeroLift`) from the
+  -- Length (~65 lines): extracted (with `continuous_wholeLayerZeroLift`) from the
   -- 125-line proof of `exists_continuous_wholeLayerZeroLift`; the `Z/B` step is the
-  -- separate lemma `moduleCatHomologyIso_hom_homologyMap_mkQ''`. What remains is the
-  -- morphism-level unfolding of `tateCohomologyZeroIso` through `isoSc'`; a construction
-  -- fix would be an `_hom` API lemma for `tateCohomologyZeroIso` in `LayerTateZeroIso`,
-  -- which would also remove the transparency marker. Strategy direct, not circular.
+  -- separate lemma `moduleCatHomologyIso_hom_homologyMap_mkQ''` and the morphism-level
+  -- unfolding of `tateCohomologyZeroIso` is the API lemma `tateCohomologyZeroIso_hom`
+  -- (TateCohomologyZero). What remains is naming the chain map `δ`, its middle
+  -- component, and the element-level assembly. The marker stays (re-tested): `hbig`'s
+  -- `ModuleCat.comp_apply` only matches once Mathlib's `moduleCatLeftHomologyData` /
+  -- `homologyFunctor` objects unfold. Strategy direct, not circular.
   -- Reduce the abstract homology equiv to the concrete `moduleCatHomologyIso.inv`.
   have hx : (wholeLayerHomologyEquiv A V 0).symm (Submodule.Quotient.mk z)
       = (ShortComplex.moduleCatHomologyIso (wholeLayerSc A V 0)).inv.hom
@@ -810,7 +812,7 @@ theorem tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk
     exact wholeLayerZero_cochainsIso₀_mem A V z
   -- Concrete `Z⁰/B⁰` homology-map identity for the combined chain map `δ`.
   have key := moduleCatHomologyIso_hom_homologyMap_mkQ'' δ z hz
-  -- Morphism-level unfolding of the presentation iso `tateCohomologyZeroIso`.
+  -- Morphism-level unfolding of the presentation iso (`tateCohomologyZeroIso_hom`).
   have hmor : (tateCohomologyZeroIso (Rep.quotientToInvariants A V.toSubgroup)).hom
       = ShortComplex.homologyMap δ ≫
         ((normShortComplexZero
@@ -820,9 +822,7 @@ theorem tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk
               (invariants_eq_ker_d₀₁ (Rep.quotientToInvariants A V.toSubgroup)))
             (normSubmodule_map_ofEq
                 (Rep.quotientToInvariants A V.toSubgroup))).symm.toModuleIso.hom) := by
-    rw [tateCohomologyZeroIso, hδ]
-    simp only [HomologicalComplex.homologyIsoSc', Iso.trans_hom,
-      ShortComplex.homologyMapIso_hom, ShortComplex.homologyMap_comp, Category.assoc]
+    rw [hδ, tateCohomologyZeroIso_hom]
   -- The invariants-level equality `e.symm ⟨δ.τ₂ z⟩ = ψ z`.
   have hlift : (LinearEquiv.ofEq _ _
         (invariants_eq_ker_d₀₁ (Rep.quotientToInvariants A V.toSubgroup))).symm
@@ -983,12 +983,12 @@ theorem interLayerInvariantsQuot_t2Space (hlc : IsLevelCompact A)
           (quotOfQuotONS V U).toSubgroup)).mkQ
         (invariantsTopology (interLevelCompact (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuotONS V U) (interLevelCompact A V hlc)))) := by
-  -- Length (~75 lines): necessary — compact→T2 inversion of the coefficient identity,
+  -- Length (~65 lines): necessary — compact→T2 inversion of the coefficient identity,
   -- then closedness of `normSubmodule B` as a preimage, then the closed-quotient T2
   -- criterion, each on local non-instance topologies. The preimage identity `hpre` is
-  -- generic (`Submodule.map` along a linear equivalence is the preimage under its
-  -- inverse) and could be replaced by `Submodule.map_equiv_eq_comap_symm`; the rest is
-  -- this module's specific transport. Strategy direct, not circular.
+  -- the generic Mathlib route (`normSubmodule_map_eq` + `Submodule.comap_coe` +
+  -- `Submodule.comap_map_eq_of_injective`); the rest is this module's specific
+  -- transport. Strategy direct, not circular.
   -- Abbreviations: `A'` the `G⧸V`-layer coefficient, `P = U/V`, `hlcB` the
   -- transferred level-compact structure on `B = (A')^P`.
   set A' : Rep k (G ⧸ V.toSubgroup) := Rep.quotientToInvariants A V.toSubgroup with hA'
@@ -1036,25 +1036,8 @@ theorem interLayerInvariantsQuot_t2Space (hlc : IsLevelCompact A)
   have hpre : SetLike.coe (normSubmodule (Rep.quotientToInvariants A' P.toSubgroup))
       = ⇑(invariantsOfInvariantsEquiv A' P.toSubgroup) ⁻¹'
           (SetLike.coe ((normImage A' P).comap (invariants A'.ρ).subtype)) := by
-    ext x
-    simp only [Set.mem_preimage, SetLike.mem_coe]
-    constructor
-    · intro hx
-      have hmap : (invariantsOfInvariantsEquiv A' P.toSubgroup) x
-          ∈ (normSubmodule (Rep.quotientToInvariants A' P.toSubgroup)).map
-              (invariantsOfInvariantsEquiv A' P.toSubgroup).toLinearMap :=
-        Submodule.mem_map_of_mem hx
-      rw [normSubmodule_map_eq] at hmap
-      exact hmap
-    · intro hx
-      have hmem : (invariantsOfInvariantsEquiv A' P.toSubgroup) x
-          ∈ (normSubmodule (Rep.quotientToInvariants A' P.toSubgroup)).map
-              (invariantsOfInvariantsEquiv A' P.toSubgroup).toLinearMap := by
-        rw [normSubmodule_map_eq]; exact hx
-      obtain ⟨y, hy, hyx⟩ := hmem
-      have hxy : x = y :=
-        (invariantsOfInvariantsEquiv A' P.toSubgroup).injective hyx.symm
-      rwa [hxy]
+    rw [← normSubmodule_map_eq, ← LinearEquiv.coe_coe, ← Submodule.comap_coe,
+      Submodule.comap_map_eq_of_injective (invariantsOfInvariantsEquiv A' P.toSubgroup).injective]
   have hclosed : @IsClosed _ tB
       (SetLike.coe (normSubmodule (Rep.quotientToInvariants A' P.toSubgroup))) := by
     rw [hpre]; exact hRHSclosed.preimage hE

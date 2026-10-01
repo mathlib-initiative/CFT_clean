@@ -28,7 +28,7 @@
    "Submodule.Quotient.mk",
    "LinearMap.toAddMonoidHom"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l13-1); the CFT definitions it needed (`layerEquiv`, `interLevelCompact`, `wholeLayerZeroLift`) were removed with API lemmas when this lemma was extracted from `exists_continuous_wholeLayerZeroLift` (whose marker moved here; the `.types` companion flag proved not load-bearing). The `hmor` step unfolds `tateCohomologyZeroIso` through `HomologicalComplex.homologyIsoSc'` and `ShortComplex.homologyMapIso`; an `_hom` API lemma for `tateCohomologyZeroIso` would remove it."
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l13-1); the CFT definitions it needed (`layerEquiv`, `interLevelCompact`, `wholeLayerZeroLift`) were removed with API lemmas when this lemma was extracted from `exists_continuous_wholeLayerZeroLift` (whose marker moved here; the `.types` companion flag proved not load-bearing). Revision (review round 1): the `hmor` step now rewrites with the new API lemma `tateCohomologyZeroIso_hom` (TateCohomologyZero); re-tested without the marker, `hbig`'s `rw [hmor, ModuleCat.comp_apply, ModuleCat.comp_apply]` fails ('Did not find an occurrence of the pattern (ConcreteCategory.hom (?f ≫ ?g)) ?x'): the composite's objects (`homologyFunctor` / `moduleCatLeftHomologyData.H`) agree only after unfolding Mathlib definitions. No CFT definition involved."
  },
  "CFT.ClassFormations.GeneralDegreeInclusionSquare::backward.isDefEq.respectTransparency.types=false::iInf_tateProfiniteTransition_range_le_inclusion": {
   "cause": "upstream",
@@ -5192,6 +5192,20 @@
   "note": "Extracted lemma (task port-profinitecohomology-l01-6-1-1). After revision 1 the proof is the general ForMathlib square `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` plus a quotient-level `ext`. The marker is load-bearing for the statement itself: it composes `moduleCatHomologyIso.hom` (target `moduleCatLeftHomologyData.H`) with the `Submodule.Quotient.equiv` out of `LinearMap.ker _ ⧸ LinearMap.range _`, and the two objects agree only after unfolding Mathlib's `ShortComplex.moduleCatLeftHomologyData`. No CFT definition involved (normShortComplexZero is tagged). [Revision 2, after the checker began classifying `CFT/ForMathlib` definitions as ours: the final quotient-level step no longer unfolds the ForMathlib wrappers `ShortComplex.moduleCatHomologyMap` / `moduleCatCyclesMap`; it goes through their API lemmas `moduleCatHomologyMap_mk` and `moduleCatCyclesMap_apply_coe`. seamcheck (.lake/tcz-seams.json) now lists only Mathlib definitions in `needs` (moduleCatLeftHomologyData, Submodule.Quotient.equiv, mapQ, …).]",
   "evidence": "Without the marker (revision 1, `lake env lean` on the file): the first step `rw [← Category.assoc, ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom, Category.assoc]` fails with 'Tactic `rewrite` failed: Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h' on the statement's own composite.",
   "task": "port-profinitecohomology-l01-6-1-1"
+ },
+ "CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::tateCohomologyZeroIso_hom": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "HomologicalComplex.homologyIsoSc'",
+   "HomologicalComplex.homology"
+  ],
+  "mathlib": "HomologicalComplex.homologyIsoSc' / Rep.tateCohomologyFunctor / CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+  "note": "New API lemma (task port-classformations-l13-1, review round 1): morphism-level unfolding of `tateCohomologyZeroIso` (tagged `implicit_reducible`), so consumers rewrite instead of unfolding the iso. seamcheck (.lake/tcz-seams.json) lists only Mathlib definitions in `needs`. Without the marker `Iso.trans_hom` does not fire on the `≪≫` chain (simp reports it unused; goal left as `(… ≪≫ …).hom = …`): the iso composite's intermediate objects (`(tateCohomologyFunctor 0).obj A` vs `(tateComplex A).homology 0`, `moduleCatLeftHomologyData.H`) agree only after unfolding Mathlib's plain defs.",
+  "task": "port-classformations-l13-1"
  },
  "CFT.ProfiniteCohomology.RestrictionLimit::backward.isDefEq.respectTransparency=false::layerRes_comp_canonicalInf": {
   "cause": "upstream",

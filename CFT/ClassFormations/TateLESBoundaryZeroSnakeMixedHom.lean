@@ -5,8 +5,6 @@ Authors: CFT contributors
 -/
 import CFT.ClassFormations.TateLESBoundaryZeroSnakeMixed
 
-
-
 /-!
 # Part 9(c): the snake-input morphism `N ⟶ M` and the target-comparison `<targetPres>`
 
@@ -104,6 +102,9 @@ attribute [implicit_reducible] unMixedSnakeHomN
 
 /-! ## The raw `naturality_δ` square `N.δ ≫ f₃.τ₁ = f₀.τ₃ ≫ M.δ` -/
 
+-- Kept suppression (TechDebt.md Part I §12): `linter.defProp` asks for `theorem`, which changes
+-- the `port-source` signature the textual sigdiff compares; the proof-valued `def` is kept.
+set_option linter.defProp false in
 /-- **The raw δ-naturality square of `unMixedSnakeHomN`.**  `ShortComplex.SnakeInput.naturality_δ`
 applied to the snake-input morphism `N ⟶ M`: the source snake connecting map
 `N.δ = (normSnakeInput (unSurjColumn_shortExact …)).δ` followed by the cokernel-side
@@ -154,7 +155,8 @@ theorem unResidualNorm_descZero :
   -- whose composite `(incl ∘ₗ N.hom ∘ₗ mk) x` does not reduce to `incl (N.hom (mk x))`
   -- across the poisoned `normCoinvariantsToInvariants` codomain coercion), by the `hmono`
   -- descent used for `unResidualNorm_factor` itself: after `i.hom`, both sides collapse to
-  -- `Representation.norm (Rep.quotientToInvariants A V).ρ` of the underlying value via the two nested
+  -- `Representation.norm (Rep.quotientToInvariants A V).ρ` of the underlying value via the two
+  -- nested
   -- subrepresentations `unResidualRep ⊆ unLayerRep ⊆ fixedRep`.
   have hval :
       unResidualNorm A' A A'' i j hij hexact hmono V x
@@ -174,15 +176,16 @@ theorem unResidualNorm_descZero :
     have hNmk : (((normCoinvariantsToInvariants (unResidualRep A A'' j V)).hom
           (Representation.Coinvariants.mk (unResidualRep A A'' j V).ρ x)) : unResidualRep A A'' j V)
         = (unResidualRep A A'' j V).ρ.norm x := by
-      erw [ModuleCat.hom_ofHom, Representation.Coinvariants.lift_mk]
-      rfl
+      rw [normCoinvariantsToInvariants, ModuleCat.hom_ofHom, Representation.Coinvariants.lift_mk,
+        LinearMap.codRestrict_apply]
     rw [hNmk]
     have e1 := congrArg
       (fun w : (layerUniversalNorms A V) => ((w : Rep.quotientToInvariants A V.toSubgroup) : A))
       (norm_subrepresentation_coe (unLayerRep A V) (unResidualA' A A'' j V)
         (unResidualA'_le_comap A A'' j V) x)
     have e2 := congrArg (fun w : Rep.quotientToInvariants A V.toSubgroup => (w : A))
-      (norm_subrepresentation_coe (Rep.quotientToInvariants A V.toSubgroup) (layerUniversalNorms A V)
+      (norm_subrepresentation_coe (Rep.quotientToInvariants A V.toSubgroup) (layerUniversalNorms A
+          V)
         (layerUniversalNorms_le_comap A V) x.1)
     -- both `norm`s resolve their `Fintype (G ⧸ V)` through the same instance, so no
     -- bridge is needed
@@ -195,6 +198,8 @@ theorem unResidualNorm_descZero :
   rw [← hval]
   exact hc
 
+-- `hV` is unused in the body but part of the `port-source` statement (consumers pass it).
+set_option linter.unusedVariables false in
 /-- **The target-comparison map `<targetPres>`.**  The comparison
 `cokernel N_{X₁} ⟶ unSnakeTarget A' A A'' i j hij hexact hmono V`, where
 `N_{X₁} = normCoinvariantsToInvariants.{u, u} (unSurjColumn A A'' j V).X₁`
@@ -253,7 +258,6 @@ instance unLayerInvariantsIncl_mono (A'' : Rep k G) (V : OpenNormalSubgroup G) :
   have h2 := congrArg (fun z : invariants A''.ρ => (z : A'')) hab
   simp only [ModuleCat.hom_ofHom, unLayerInvariantsIncl_coe] at h2
   exact Subtype.ext (Subtype.ext (Subtype.ext h2))
-
 
 /-- **The source (kernel) presentation iso** `M.L₀.X₃ ≅ kernel N_{X₃}`.  The kernel
 row object `M.L₀.X₃ = (kernel (unMixedVert …)).X₃` is transported by the
@@ -376,7 +380,7 @@ theorem unMixedSnakeCokerLeg (hV : UNNormImageSurjAt A A'' j V) :
       = (normSnakeL₃X₁Iso (unSurjColumn_shortExact A A'' j V hV)).hom
           ≫ unSnakeTargetPres A' A A'' i j hij hexact hmono V hV := by
   -- `N.v₂₃.τ₁` is epi: `normSnakeL₃X₁Iso_τ_π` factors it as `cokernel.π ≫ iso.inv⁻¹`.
-  haveI : Epi ((normSnakeInput (unSurjColumn_shortExact A A'' j V hV)).v₂₃.τ₁) := by
+  have : Epi ((normSnakeInput (unSurjColumn_shortExact A A'' j V hV)).v₂₃.τ₁) := by
     have hfac : (normSnakeInput (unSurjColumn_shortExact A A'' j V hV)).v₂₃.τ₁
         = cokernel.π (normCoinvariantsToInvariants.{u, u} (unSurjColumn A A'' j V).X₁)
           ≫ (normSnakeL₃X₁Iso (unSurjColumn_shortExact A A'' j V hV)).inv := by
@@ -415,13 +419,6 @@ theorem unMixedSnakeCokerLeg (hV : UNNormImageSurjAt A A'' j V) :
     hLHS, hRHS]
 
 /-! ## The conjugated δ-naturality identity (glue for DELIVERABLE 3 form (b)) -/
-
-
--- Heartbeat bump + `respectTransparency false`: the `rw [← hcok, reassoc_of% hQ]`
--- unification and the `normSESδ`/`unSnakeTargetPres` cokernel-object seam
--- (`(unSurjColumn …).X₁` ≡ `unResidualRep …`) sit above the default budget and are
--- not covered by the transport API (ELABORATION.md meta-rule / technique 10), exactly
--- as the in-tree model `restrictedNormSnakeδ_naturality_QLegTransport'` manages them.
 
 /-- **The conjugated δ-naturality identity `N ⟶ M`** (glue for DELIVERABLE 3 form (b)).
 Assembled from the raw δ-naturality square `unMixedSnakeδ_naturality`

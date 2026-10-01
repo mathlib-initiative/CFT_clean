@@ -185,6 +185,8 @@ noncomputable def restrictedNormSnakeHomQ (D : CompatibleRestrictedSES (A := A) 
   -- instance agrees with the one `normSnakeHom` resolves internally.
   normSnakeHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup) hT'
 
+attribute [implicit_reducible] restrictedNormSnakeHomQ
+
 /-! ### The concrete `Q`-invariants short-exactness term feeding `restrictedNormSnakeHomQ` -/
 
 -- Kept suppression (TechDebt.md Part I §12): `linter.defProp` asks for `theorem`, which changes
@@ -221,6 +223,8 @@ short-exactness hypothesis. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 noncomputable def restrictedNormSnakeHomQ' (D : CompatibleRestrictedSES (A := A) h) :=
   restrictedNormSnakeHomQ D (restrictedShortExactQ D)
+
+attribute [implicit_reducible] restrictedNormSnakeHomQ'
 
 -- Kept suppression (TechDebt.md Part I §12): `linter.defProp` asks for `theorem`, which changes
 -- the `port-source` signature the textual sigdiff compares (precedent: `port-cup-l16-1`,

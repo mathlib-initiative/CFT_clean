@@ -9,8 +9,6 @@ import CFT.ClassFormations.RestrictedNormSnake
 import CFT.ProfiniteCohomology.NormSnakeDeflation
 import CFT.Foundations.NormKernelChangeOfGroup
 
-
-
 /-!
 # Restricted objectwise norm tying square (V → U), coinvariants coefficient-norm leg
 
@@ -56,7 +54,8 @@ where the horizontals are the tying norms
 coefficient norm `restrictedCoeffNormLE`), and the right vertical is the
 invariants-level corestriction of the coefficient norm into `subrepUD`.
 
-## Why the categorical `cokernel.map`/`kernel.map` total-right-leg route is impossible (the `|Q|` obstruction — DO NOT RE-ATTEMPT)
+## Why the categorical `cokernel.map`/`kernel.map` total-right-leg route is impossible (the `|Q|`
+obstruction — DO NOT RE-ATTEMPT)
 
 The whole-layer naturality `CFT.ProfiniteCohomology.normSESδ_deflation_naturality`
 is assembled from the objectwise tying square
@@ -170,7 +169,8 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
   [Finite (G ⧸ V.toSubgroup)]
   [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)]
-  (SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)) (SU : Submodule k (Rep.quotientToInvariants A U.toSubgroup))
+  (SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)) (SU : Submodule k
+      (Rep.quotientToInvariants A U.toSubgroup))
   (hV : ∀ g, SV ≤ SV.comap ((Rep.quotientToInvariants A V.toSubgroup).ρ g))
   (hU : ∀ g, SU ≤ SU.comap ((Rep.quotientToInvariants A U.toSubgroup).ρ g))
   (hcompat : SV.map (layerNormTransition (A := A) h) ≤ SU)
@@ -197,6 +197,8 @@ noncomputable def restrictedH0CoeffNorm :
 
 attribute [implicit_reducible] restrictedH0CoeffNorm
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- **Value of `restrictedH0CoeffNorm` on a coinvariants generator.**  Restricted
 analogue of `CFT.ProfiniteCohomology.h0CoeffNorm_apply_mk`: on the class of
 `x : (subrep_V).V` it is the class of the restricted coefficient norm
@@ -233,7 +235,7 @@ private lemma norm_normToInvariants_coe {H : Type u} [Group H] [Finite H]
         : (Rep.quotientToInvariants A' P).V) : A'.V)
       = Representation.norm A'.ρ x := by
   classical
-  rw [Representation.norm, LinearMap.sum_apply, AddSubmonoidClass.coe_finset_sum,
+  rw [Representation.norm, LinearMap.sum_apply, AddSubmonoidClass.coe_finsetSum,
     Representation.norm, LinearMap.sum_apply]
   rw [← Fintype.sum_fiberwise (QuotientGroup.mk : H → H ⧸ P) (fun g => A'.ρ g x)]
   refine Finset.sum_congr rfl fun q _ => ?_
@@ -253,9 +255,11 @@ private lemma norm_normToInvariants_coe {H : Type u} [Group H] [Finite H]
     · rintro ⟨hh, hhh⟩
       refine ⟨⟨g₀⁻¹ * hh, ?_⟩, ?_⟩
       · exact QuotientGroup.eq.1 hhh.symm
-      · exact Subtype.ext (by simp [mul_assoc])
+      · exact Subtype.ext (by simp)
   · simp only [← Module.End.mul_apply, ← map_mul]
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- Underlying-vector value of the `subrepUD`-norm (specialisation of
 `norm_subrepresentation_coe`). -/
 lemma subrepUD_norm_coe (y : (subrepUD h SU hU).V) :
@@ -268,9 +272,6 @@ lemma subrepUD_norm_coe (y : (subrepUD h SU hU).V) :
       (quotOfQuot V.toSubgroup U.toSubgroup)) (SUdown h SU) (SUdown_invariant h SU hU) y
 
 include hcompat in
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-
 /-- **Well-definedness of the restricted norm-kernel (Ĥ⁻¹) deflation** (the crux,
 faithful — no `|Q|`-invertibility hypothesis).  The interior/left leg
 `restrictedH0CoeffNorm` carries the norm kernel
@@ -290,7 +291,8 @@ theorem restrictedH0CoeffNorm_mapsTo_normKer :
     ∀ z ∈ LinearMap.ker (normCoinvariantsToInvariants
         (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)).hom,
       (restrictedH0CoeffNorm h SV SU hV hU hcompat).hom z
-        ∈ LinearMap.ker (normCoinvariantsToInvariants (subrepUD h SU hU : Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))).hom := by
+        ∈ LinearMap.ker (normCoinvariantsToInvariants (subrepUD h SU hU : Rep k ((G ⧸ V.toSubgroup)
+            ⧸ quotOfQuot V.toSubgroup U.toSubgroup))).hom := by
   intro z
   induction z using Representation.Coinvariants.induction_on with
   | h x =>
@@ -302,7 +304,8 @@ theorem restrictedH0CoeffNorm_mapsTo_normKer :
     -- `z = ⟦x⟧` lies in the source norm kernel (`hz`).
     have hsrc : Representation.norm (Rep.quotientToInvariants A V.toSubgroup).ρ
         (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V) = 0 := by
-      have h2 : Representation.norm (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).ρ x
+      have h2 : Representation.norm (Rep.subrepresentation (Rep.quotientToInvariants A
+          V.toSubgroup) SV hV).ρ x
           = 0 := congrArg Subtype.val hz
       have h3 := norm_subrepresentation_coe (Rep.quotientToInvariants A V.toSubgroup) SV hV x
       rw [h2] at h3
@@ -314,13 +317,15 @@ theorem restrictedH0CoeffNorm_mapsTo_normKer :
           : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
               (quotOfQuot V.toSubgroup U.toSubgroup)).V)
         = normToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-            (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V) := by
+            (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+                V.toSubgroup).V) := by
       apply Subtype.ext
       rw [normToInvariants_coe, restrictedCoeffNormLE_coe]
     -- Show the target norm value on `⟦x⟧` is zero by injectivity of the coercion
     -- chain `invariants → subrepUD.V → (B^Q).V → B.V`.
     apply Subtype.ext
-    show Representation.norm (Rep.subrepresentation (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+    change Representation.norm (Rep.subrepresentation (Rep.quotientToInvariants
+        (Rep.quotientToInvariants A V.toSubgroup)
         (quotOfQuot V.toSubgroup U.toSubgroup)) (SUdown h SU) (SUdown_invariant h SU hU)).ρ
         ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
           (Representation.Coinvariants.mk _ x)) = 0
@@ -331,8 +336,8 @@ theorem restrictedH0CoeffNorm_mapsTo_normKer :
     apply Subtype.ext
     rw [ZeroMemClass.coe_zero]
     exact (norm_normToInvariants_coe (Rep.quotientToInvariants A V.toSubgroup)
-      (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V)).trans hsrc
-
+      (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+          V.toSubgroup).V)).trans hsrc
 
 include hcompat in
 /-- **The restricted Ĥ⁻¹ / norm-kernel deflation map**
@@ -346,7 +351,8 @@ coefficient-norm leg `restrictedH0CoeffNorm`. -/
 noncomputable def restrictedH0CoeffNormNormKer :
     ModuleCat.of k (LinearMap.ker (normCoinvariantsToInvariants
         (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)).hom) ⟶
-      ModuleCat.of k (LinearMap.ker (normCoinvariantsToInvariants (subrepUD h SU hU : Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))).hom) :=
+      ModuleCat.of k (LinearMap.ker (normCoinvariantsToInvariants (subrepUD h SU hU : Rep k ((G ⧸
+          V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))).hom) :=
   ModuleCat.ofHom <| LinearMap.restrict
     (restrictedH0CoeffNorm h SV SU hV hU hcompat).hom
     (restrictedH0CoeffNorm_mapsTo_normKer h SV SU hV hU hcompat)
@@ -388,20 +394,26 @@ noncomputable instance instFintypeQuotU : Fintype (G ⧸ U.toSubgroup) :=
 /-- **The kernel-level change-of-group conjugation iso**
 `ker(N_{(G/V)/Q} on (subrepUD)_{(G/V)/Q}) ≅ ker(N_{G/U} on (subrep_U)_{G/U})`,
 obtained by composing the general change-of-group norm-kernel equiv
-`normKerResEquiv` (at `B := subrepUD`, `e := (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`) with the
+`normKerResEquiv` (at `B := subrepUD`, `e := (QuotientGroup.quotientQuotientEquivQuotient V U
+h).symm`) with the
 same-group norm-kernel iso induced by the coefficient rep iso
 `restrictedInfTransCoeffIso` (`Rep.res e.toMonoidHom subrepUD ≅ subrep_U`).  This
 is the identification the kernel-leg self/composition laws conjugate by. -/
--- blueprint.tex profinite-cohom:deflation (i) (kernel-leg change-of-group conjugation into subrep_U)
+-- blueprint.tex profinite-cohom:deflation (i) (kernel-leg change-of-group conjugation into
+-- subrep_U)
 noncomputable def restrictedH0CoeffNormNormKer_changeOfGroupIso :
     LinearMap.ker (normCoinvariantsToInvariants
-        (subrepUD h SU hU : Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))).hom ≃ₗ[k]
+        (subrepUD h SU hU : Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup
+            U.toSubgroup))).hom ≃ₗ[k]
       LinearMap.ker (normCoinvariantsToInvariants
         (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom :=
-  (normKerResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+  (normKerResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+      (toSubgroup_le h)).symm
       (subrepUD h SU hU)).symm.trans
     (normKerIsoEquiv (restrictedInfTransCoeffIso h SU hU))
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- **Coherence square (underlying coinvariants vectors) for the kernel-level
 change-of-group iso.**  The commuting square that the kernel-leg self/composition
 laws rewrite with: the underlying coinvariants class of
@@ -422,7 +434,8 @@ lemma restrictedH0CoeffNormNormKer_changeOfGroupIso_val
           (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom) : _)
       = coinvariantsIsoEquiv (restrictedInfTransCoeffIso h SU hU)
           ((coinvariantsResEquiv
-              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le
+                  h)).symm
               (subrepUD h SU hU)).symm (z : _)) :=
   rfl
 
@@ -445,7 +458,8 @@ lemma restrictedH0CoeffNormNormKer_changeOfGroupIso_leg_val
           (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom) : _)
       = coinvariantsIsoEquiv (restrictedInfTransCoeffIso h SU hU)
           ((coinvariantsResEquiv
-              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le
+                  h)).symm
               (subrepUD h SU hU)).symm
             ((restrictedH0CoeffNorm h SV SU hV hU hcompat).hom (e : _))) :=
   rfl
@@ -463,7 +477,8 @@ lemma restrictedH0CoeffNorm_legPush
     (y : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V) :
     coinvariantsIsoEquiv (restrictedInfTransCoeffIso h SU hU)
         ((coinvariantsResEquiv
-            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+            (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le
+                h)).symm
             (subrepUD h SU hU)).symm
           ((restrictedH0CoeffNorm h SV SU hV hU hcompat).hom
             (Representation.Coinvariants.mk
@@ -478,9 +493,8 @@ lemma restrictedH0CoeffNorm_legPush
     coinvariantsIsoEquiv_mk]
 
 include hcompat in
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- **Underlying `A`-vector of the change-of-group-conjugated coefficient-norm leg.**
 The underlying `A`-vector of
 `restrictedInfTransCoeffIso.hom (restrictedCoeffNormLE ⟦x⟧_Q)` is the single layer
@@ -494,7 +508,8 @@ lemma restrictedH0CoeffNorm_conjLeg_coe
           ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
             (Representation.Coinvariants.mk _ x)) : ↥SU)
         : (Rep.quotientToInvariants A U.toSubgroup).V) : A)
-      = ((layerNormTransition (A := A) h x.1 : (Rep.quotientToInvariants A U.toSubgroup).V) : A) := by
+      = ((layerNormTransition (A := A) h x.1 : (Rep.quotientToInvariants A U.toSubgroup).V) :
+          A) := by
   have hφ : (restrictedInfTransCoeffIso h SU hU).hom.hom
         ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
           (Representation.Coinvariants.mk _ x))
@@ -550,11 +565,14 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
   [Finite (G ⧸ V.toSubgroup)]
   [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)]
-  (SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)) (SU : Submodule k (Rep.quotientToInvariants A U.toSubgroup))
+  (SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)) (SU : Submodule k
+      (Rep.quotientToInvariants A U.toSubgroup))
   (hV : ∀ g, SV ≤ SV.comap ((Rep.quotientToInvariants A V.toSubgroup).ρ g))
   (hU : ∀ g, SU ≤ SU.comap ((Rep.quotientToInvariants A U.toSubgroup).ρ g))
   (hcompat : SV.map (layerNormTransition (A := A) h) ≤ SU)
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 include hcompat in
 /-- **Presentation-level Ĥ⁻¹ leg / interior-norm coherence (underlying vectors).**
 The restricted kernel/Ĥ⁻¹ leg `restrictedH0CoeffNorm` followed by the tying norm
@@ -570,10 +588,12 @@ for the objectwise tying square (impossible here — see the `|Q|` obstruction).
 -- blueprint.tex cf:tate-les-lc (degree-(-1) modified deflation, interior-norm coherence)
 theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_coe
     (x : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V) :
-    (((normCoinvariantsToInvariants (subrepUD h SU hU : Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))).hom
+    (((normCoinvariantsToInvariants (subrepUD h SU hU : Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot
+        V.toSubgroup U.toSubgroup))).hom
                 ((restrictedH0CoeffNorm h SV SU hV hU hcompat).hom
                   (Representation.Coinvariants.mk
-                    (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).ρ x))).val.val.val
+                    (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV
+                        hV).ρ x))).val.val.val
           : (Rep.quotientToInvariants A V.toSubgroup))
         = (layerNorm A V x.1 : (Rep.quotientToInvariants A V.toSubgroup)) := by
   classical
@@ -584,11 +604,12 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_coe
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)).V)
       = normToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V) := by
+          (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+              V.toSubgroup).V) := by
     apply Subtype.ext
     rw [normToInvariants_coe, restrictedCoeffNormLE_coe]
   -- `normCoinvariantsToInvariants (mk B.ρ y) = ⟨norm B.ρ y, _⟩` definitionally
-  show ((Representation.norm (subrepUD h SU hU).ρ
+  change ((Representation.norm (subrepUD h SU hU).ρ
       ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
         (Representation.Coinvariants.mk _ x))).val.val
       : (Rep.quotientToInvariants A V.toSubgroup)) = _
@@ -602,9 +623,8 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_coe
   rw [layerNorm]
 
 include hcompat in
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- **Presentation-level Ĥ⁻¹ leg compatibility, conjugated into the honest
 `subrep_U` picture.**  Transporting the tying-norm image of the kernel/Ĥ⁻¹ leg
 through the change-of-group coefficient identification
@@ -619,10 +639,12 @@ constraint, WITHOUT introducing the spurious `|Q|` factor that a same-degree
 theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_conj_coe
     (x : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V) :
     (((restrictedInfTransCoeffLinearEquiv h SU
-            ((normCoinvariantsToInvariants (subrepUD h SU hU : Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))).hom
+            ((normCoinvariantsToInvariants (subrepUD h SU hU : Rep k ((G ⧸ V.toSubgroup) ⧸
+                quotOfQuot V.toSubgroup U.toSubgroup))).hom
                 ((restrictedH0CoeffNorm h SV SU hV hU hcompat).hom
                   (Representation.Coinvariants.mk
-                    (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).ρ x))).val
+                    (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV
+                        hV).ρ x))).val
             : ↥SU)
           : (Rep.quotientToInvariants A U.toSubgroup)) : A)
         = ((layerNorm A V x.1 : (Rep.quotientToInvariants A V.toSubgroup)) : A) := by
@@ -638,7 +660,8 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_conj_coe
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)).V)
       = normToInvariants (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A V.toSubgroup).V) := by
+          (quotOfQuot V.toSubgroup U.toSubgroup) (x.1 : (Rep.quotientToInvariants A
+              V.toSubgroup).V) := by
     apply Subtype.ext
     rw [normToInvariants_coe, restrictedCoeffNormLE_coe]
   -- the interior-norm `fixedRep A V`-vector identity (as in the previous lemma)
@@ -691,9 +714,8 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   (hcompat : SU.map (layerNormTransition (A := A) (le_refl U)) ≤ SU)
 
 include hcompat in
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- **Identity (self) law for the norm-kernel / Ĥ⁻¹ deflation leg.**  Because
 `restrictedH0CoeffNormNormKer (le_refl U)` goes
 `ker N_{subrep_U} ⟶ ker N_{subrepUD (le_refl U)}` between *distinct* endpoints
@@ -741,7 +763,8 @@ theorem restrictedH0CoeffNormNormKer_self :
           (quotOfQuot U.toSubgroup U.toSubgroup).subtype) x) with hy
     -- relabel back through the change-of-group coinvariants equiv (identity on reps)
     rw [show (coinvariantsResEquiv
-            (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup U.toSubgroup (toSubgroup_le (le_refl U))).symm
+            (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup U.toSubgroup (toSubgroup_le
+                (le_refl U))).symm
             (subrepUD (le_refl U) SU hU)).symm
           (Representation.Coinvariants.mk (subrepUD (le_refl U) SU hU).ρ y)
         = Representation.Coinvariants.mk
@@ -750,18 +773,21 @@ theorem restrictedH0CoeffNormNormKer_self :
               (subrepUD (le_refl U) SU hU)).ρ y from
       (LinearEquiv.symm_apply_eq _).2
         (coinvariantsResEquiv_mk
-          (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup U.toSubgroup (toSubgroup_le (le_refl U))).symm
+          (QuotientGroup.quotientQuotientEquivQuotient U.toSubgroup U.toSubgroup (toSubgroup_le
+              (le_refl U))).symm
           (subrepUD (le_refl U) SU hU) y).symm]
     rw [coinvariantsIsoEquiv_mk]
     -- the coefficient iso sends `y = restrictedCoeffNormLE ⟦x⟧` back to `x`
     congr 1
     -- `(restrictedInfTransCoeffIso).hom.hom y = x` on underlying vectors
     apply Subtype.ext
-    show ((restrictedInfTransCoeffLinearEquiv (le_refl U) SU y : ↥SU)
-        : (Rep.quotientToInvariants A U.toSubgroup).V) = ((x : ↥SU) : (Rep.quotientToInvariants A U.toSubgroup).V)
+    change ((restrictedInfTransCoeffLinearEquiv (le_refl U) SU y : ↥SU)
+        : (Rep.quotientToInvariants A U.toSubgroup).V) = ((x : ↥SU) : (Rep.quotientToInvariants A
+            U.toSubgroup).V)
     have hstep : ((restrictedInfTransCoeffLinearEquiv (le_refl U) SU y : ↥SU)
           : (Rep.quotientToInvariants A U.toSubgroup).V)
-        = layerNormTransition (A := A) (le_refl U) (x : (Rep.quotientToInvariants A U.toSubgroup).V) := by
+        = layerNormTransition (A := A) (le_refl U) (x : (Rep.quotientToInvariants A
+            U.toSubgroup).V) := by
       apply Subtype.ext
       rw [hy, restrictedInfTransCoeffLinearEquiv_coe, ← normEndo_quotOfQuot_coe (le_refl U),
         ← restrictedCoeffNormLE_coe (le_refl U) SU SU hU hU hcompat x]
@@ -840,7 +866,8 @@ theorem restrictedH0CoeffNormNormKer_comp :
     -- `a1`-vector of the inner spliced leg is `N_{U/V} x`.
     have ha1 : (((restrictedInfTransCoeffIso hVU SU hU).hom.hom
           ((restrictedCoeffNormLE hVU SV SU hV hU hcompatVU).hom
-            (Representation.Coinvariants.mk _ x)) : ↥SU) : (Rep.quotientToInvariants A U.toSubgroup).V)
+            (Representation.Coinvariants.mk _
+                x)) : ↥SU) : (Rep.quotientToInvariants A U.toSubgroup).V)
         = layerNormTransition (A := A) hVU x.1 :=
       Subtype.ext (restrictedH0CoeffNorm_conjLeg_coe hVU SV SU hV hU hcompatVU x)
     -- LHS `A`-vector: `N_{W/U} (N_{U/V} x) = N_{W/V} x`.
@@ -889,9 +916,12 @@ noncomputable def restrictedInvToCoinv :
 
 attribute [implicit_reducible] restrictedInvToCoinv
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 @[simp]
 lemma restrictedInvToCoinv_hom_apply
-    (t : ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).quotientToInvariants
+    (t : ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV
+        hV).quotientToInvariants
         (quotOfQuot V.toSubgroup U.toSubgroup)).V) :
     (restrictedInvToCoinv SV hV).hom t
       = Representation.Coinvariants.mk
@@ -915,10 +945,13 @@ noncomputable def restrictedInvCoeffNormLE :
 
 attribute [implicit_reducible] restrictedInvCoeffNormLE
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 include hcompat in
 @[simp]
 lemma restrictedInvCoeffNormLE_coe
-    (t : ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).quotientToInvariants
+    (t : ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV
+        hV).quotientToInvariants
         (quotOfQuot V.toSubgroup U.toSubgroup)).V) :
     ((((restrictedInvCoeffNormLE h SV SU hV hU hcompat).hom t).val
         : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
@@ -951,7 +984,8 @@ noncomputable def restrictedInvCoeffNorm :
           (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)
         ⟶ (Rep.invariantsFunctor k
             ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).obj
-          ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).quotientToInvariants
+          ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV
+              hV).quotientToInvariants
             (quotOfQuot V.toSubgroup U.toSubgroup)))
     ≫ (Rep.invariantsFunctor k
           ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map
@@ -1079,6 +1113,8 @@ noncomputable def restrictedCoinvDeflHom :
     (restrictedH0CoeffNorm h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃)
     (restrictedH0CoeffNorm_naturality_f D) (restrictedH0CoeffNorm_naturality_g D)
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- **Coefficient naturality of `restrictedInvCoeffNormLE` on positions 1→2**
 (the invariants-domain mirror of `restrictedH0CoeffNorm_naturality_f`).  The
 square `restrictedInvCoeffNormLE₁ ≫ subrepUDf = qtiF.map D.fV ≫
@@ -1104,6 +1140,8 @@ lemma restrictedInvCoeffNormLE_naturality_f :
   ext t
   exact (key t.1).symm
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- **Coefficient naturality of `restrictedInvCoeffNormLE` on positions 2→3**
 (mirror of `restrictedInvCoeffNormLE_naturality_f`), reducing to
 `CompatibleRestrictedSES.coeff_naturality_g`. -/
@@ -1208,6 +1246,8 @@ lemma restrictedInvDeflHom_τ₃ :
       = restrictedInvCoeffNorm h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ :=
   rfl
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- The `f` map of the source row `(restrictedNormSnakeInputV D).L₂` is
 `(·^{G/V})`-applied to `D.fV`. -/
 lemma restrictedNormSnakeInputV_L₂_f :
@@ -1215,12 +1255,16 @@ lemma restrictedNormSnakeInputV_L₂_f :
       = (Rep.invariantsFunctor k (G ⧸ V.toSubgroup)).map D.fV :=
   rfl
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- The `g` map of the source row `(restrictedNormSnakeInputV D).L₂`. -/
 lemma restrictedNormSnakeInputV_L₂_g :
     (restrictedNormSnakeInputV D).L₂.g
       = (Rep.invariantsFunctor k (G ⧸ V.toSubgroup)).map D.gV :=
   rfl
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- The `f` map of the target row `(restrictedNormSnakeInputUD D).L₂`. -/
 lemma restrictedNormSnakeInputUD_L₂_f :
     (restrictedNormSnakeInputUD D).L₂.f
@@ -1228,6 +1272,8 @@ lemma restrictedNormSnakeInputUD_L₂_f :
           ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map D.subrepUDf :=
   rfl
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- The `g` map of the target row `(restrictedNormSnakeInputUD D).L₂`. -/
 lemma restrictedNormSnakeInputUD_L₂_g :
     (restrictedNormSnakeInputUD D).L₂.g
@@ -1314,7 +1360,8 @@ leg `f₀.τ₃` targets — with the honest tying-norm kernel
 Type left INFERRED (as with `restrictedNormSnakeHomQ`) so the `[Finite ↥Q]`
 instance agrees with the one `normSnakeInput`/`normSnakeHom` resolve internally,
 avoiding a Fintype-instance mismatch. -/
--- blueprint.tex cf:flexibility / profinite-cohom:tate-les (kernel presentation iso, Q-invariants picture)
+-- blueprint.tex cf:flexibility / profinite-cohom:tate-les (kernel presentation iso, Q-invariants
+-- picture)
 noncomputable def restrictedNormSnakeQL₀X₃Iso (D : CompatibleRestrictedSES (A := A) h) :=
   normSnakeL₀X₃Iso (restrictedShortExactQ D)
 
@@ -1330,7 +1377,8 @@ targets — with the honest tying-norm cokernel `cokernel N_{(subrep_V₁)^Q}`.
 
 Type left INFERRED, for the same Fintype-instance reason as
 `restrictedNormSnakeQL₀X₃Iso`. -/
--- blueprint.tex cf:flexibility / profinite-cohom:tate-les (cokernel presentation iso, Q-invariants picture)
+-- blueprint.tex cf:flexibility / profinite-cohom:tate-les (cokernel presentation iso, Q-invariants
+-- picture)
 noncomputable def restrictedNormSnakeQL₃X₁Iso (D : CompatibleRestrictedSES (A := A) h) :=
   normSnakeL₃X₁Iso (restrictedShortExactQ D)
 
@@ -1371,7 +1419,8 @@ kernel identifications `ModuleCat.kernelIsoKer`.  Post-composing the
 `Ĥ⁻¹`/kernel-side presentation iso `restrictedNormSnakeQL₀X₃Iso` with (a version
 of) this lets the kernel-side outer leg `f₀.τ₃` land in the `subrep_U` picture the
 grandparent consumes. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (kernel-level change-of-group conjugation)
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (kernel-level change-of-group
+-- conjugation)
 -- UNIVERSE HYGIENE (mirror of `restrictedNormCokerConjIso`): the module-carrier
 -- universe `u₂` of the `Rep` morphisms is pinned to the base universe `u` (via the
 -- `.{u, u}` annotations) so that this iso, the kernel BRIDGE `restrictedNormKerBridge_a`
@@ -1425,20 +1474,24 @@ noncomputable instance instFintypeQuotU' : Fintype (G ⧸ U.toSubgroup) :=
 `coker(N_{(G/V)/Q} on (subrepUD)) ≃ₗ coker(N_{G/U} on (subrep_U))`, the
 cokernel companion of `restrictedH0CoeffNormNormKer_changeOfGroupIso`: compose the
 general change-of-group norm-cokernel equiv `normCokerResEquiv` (at
-`B := subrepUD`, `e := (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`) with the same-group
+`B := subrepUD`, `e := (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`) with the
+same-group
 norm-cokernel iso `normCokerIsoEquiv` induced by the coefficient rep iso
 `restrictedInfTransCoeffIso` (`Rep.res e.toMonoidHom subrepUD ≅ subrep_U`). -/
--- blueprint.tex profinite-cohom:deflation (i) (cokernel-leg change-of-group conjugation into subrep_U)
+-- blueprint.tex profinite-cohom:deflation (i) (cokernel-leg change-of-group conjugation into
+-- subrep_U)
 noncomputable def restrictedH0CoeffNormNormCoker_changeOfGroupIso :
     (↑(ModuleCat.of k (subrepUD h SU hU :
           Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).ρ.invariants) ⧸
         LinearMap.range (normCoinvariantsToInvariants
           (subrepUD h SU hU :
             Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))).hom) ≃ₗ[k]
-      (↑(ModuleCat.of k (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU).ρ.invariants) ⧸
+      (↑(ModuleCat.of k (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU
+          hU).ρ.invariants) ⧸
         LinearMap.range (normCoinvariantsToInvariants
           (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom) :=
-  (normCokerResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+  (normCokerResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+      (toSubgroup_le h)).symm
       (subrepUD h SU hU)).symm.trans
     (normCokerIsoEquiv (restrictedInfTransCoeffIso h SU hU))
 
@@ -1450,7 +1503,8 @@ cokernel identifications `ModuleCat.cokernelIsoRangeQuotient`.  Post-composing t
 `Ĥ⁰`/cokernel-side presentation iso `restrictedNormSnakeQL₃X₁Iso` with (a version
 of) this lets the cokernel-side outer leg `f₃.τ₁` land in the `subrep_U` picture the
 grandparent consumes. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (cokernel-level change-of-group conjugation)
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i) (cokernel-level change-of-group
+-- conjugation)
 -- UNIVERSE HYGIENE (blueprint.tex profinite-cohom:deflation (i)): the module-carrier
 -- universe `u₂` of the `Rep` morphisms is pinned to the base universe `u` (via the
 -- `.{u, u}` annotations) so that this iso, the BRIDGE and the leg transport all live
@@ -1472,7 +1526,8 @@ noncomputable def restrictedNormCokerConjIso :
 
 end RestrictedNormCokerConj
 
-/-! ### Change-of-group conjugation at the coinvariants level (`subrepUD → subrep_U`) and its `N`-naturality
+/-! ### Change-of-group conjugation at the coinvariants level (`subrepUD → subrep_U`) and its
+`N`-naturality
 
 The coinvariants companion of the invariants-side
 `restrictedH0CoeffNormNormCoker_changeOfGroupIso` / kernel-side
@@ -1488,7 +1543,8 @@ invariants change-of-group identifications intertwine
 Both identifications are assembled exactly as the kernel/cokernel ones, one layer
 down from the norm kernels/ranges: the change-of-group relabel equivs
 `coinvariantsResEquiv`/`invariantsResEquiv` (at `B := subrepUD`,
-`e := (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`) composed with the same-group rep-iso equivs
+`e := (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`) composed with the same-group
+rep-iso equivs
 `coinvariantsIsoEquiv`/`invariantsIsoEquiv` induced by
 `restrictedInfTransCoeffIso` (`Rep.res e.toMonoidHom subrepUD ≅ subrep_U`).  The
 `N`-naturality square is then just the composite of the two Foundations coherence
@@ -1523,17 +1579,20 @@ noncomputable instance instFintypeQuotU''' : Fintype (G ⧸ U.toSubgroup) :=
 `(subrepUD)_{(G/V)/Q} ≃ₗ (subrep_U)_{G/U}`, the coinvariants companion of
 `restrictedH0CoeffNormNormCoker_changeOfGroupIso`: compose the change-of-group
 coinvariants relabel equiv `coinvariantsResEquiv` (at `B := subrepUD`,
-`e := (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`) with the same-group coinvariants iso
+`e := (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`) with the same-group coinvariants
+iso
 `coinvariantsIsoEquiv` induced by the coefficient rep iso
 `restrictedInfTransCoeffIso` (`Rep.res e.toMonoidHom subrepUD ≅ subrep_U`). -/
--- blueprint.tex profinite-cohom:deflation (i) (coinvariants-leg change-of-group conjugation into subrep_U)
+-- blueprint.tex profinite-cohom:deflation (i) (coinvariants-leg change-of-group conjugation into
+-- subrep_U)
 noncomputable def restrictedH0CoeffNormCoinvariants_changeOfGroupIso :
     ↑((Rep.coinvariantsFunctor k
           ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).obj
         (subrepUD h SU hU)) ≃ₗ[k]
       ↑((Rep.coinvariantsFunctor k (G ⧸ U.toSubgroup)).obj
         (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)) :=
-  (coinvariantsResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+  (coinvariantsResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+      (toSubgroup_le h)).symm
       (subrepUD h SU hU)).symm.trans
     (coinvariantsIsoEquiv (restrictedInfTransCoeffIso h SU hU))
 
@@ -1545,17 +1604,22 @@ preceding coinvariants iso (this is the same `LinearEquiv` that
 `restrictedH0CoeffNormNormKer_changeOfGroupIso` restricts to the norm kernels and
 `restrictedH0CoeffNormNormCoker_changeOfGroupIso` descends to the norm cokernels):
 `invariantsResEquiv` composed with `invariantsIsoEquiv (restrictedInfTransCoeffIso …)`. -/
--- blueprint.tex profinite-cohom:deflation (i) (invariants-leg change-of-group conjugation into subrep_U)
+-- blueprint.tex profinite-cohom:deflation (i) (invariants-leg change-of-group conjugation into
+-- subrep_U)
 noncomputable def restrictedH0CoeffNormInvariants_changeOfGroupIso :
     ↑(ModuleCat.of k (subrepUD h SU hU :
           Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).ρ.invariants) ≃ₗ[k]
-      ↑(ModuleCat.of k (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU).ρ.invariants) :=
-  (invariantsResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+      ↑(ModuleCat.of k (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU
+          hU).ρ.invariants) :=
+  (invariantsResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+      (toSubgroup_le h)).symm
       (subrepUD h SU hU)).symm.trans
     (invariantsIsoEquiv (restrictedInfTransCoeffIso h SU hU))
 
 attribute [implicit_reducible] restrictedH0CoeffNormInvariants_changeOfGroupIso
 
+-- Unused auto-included section instances kept: the statement stays `port-source`'s.
+set_option linter.unusedSectionVars false in
 /-- **`N`-naturality of the change-of-group conjugation** (`subrepUD → subrep_U`):
 the coinvariants and invariants change-of-group identifications intertwine the
 tying norm `normCoinvariantsToInvariants (subrepUD)` with
@@ -1576,7 +1640,8 @@ lemma restrictedH0CoeffNormCoinvariants_changeOfGroupIso_norm_comm
             (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom
           (restrictedH0CoeffNormCoinvariants_changeOfGroupIso h SU hU z) := by
   change invariantsIsoEquiv (restrictedInfTransCoeffIso h SU hU)
-        ((invariantsResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+        ((invariantsResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+            (toSubgroup_le h)).symm
             (subrepUD h SU hU)).symm
           ((normCoinvariantsToInvariants (subrepUD h SU hU :
               Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))).hom z))
@@ -1584,14 +1649,17 @@ lemma restrictedH0CoeffNormCoinvariants_changeOfGroupIso_norm_comm
             (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom
           (coinvariantsIsoEquiv (restrictedInfTransCoeffIso h SU hU)
             ((coinvariantsResEquiv
-                (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+                (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+                    (toSubgroup_le h)).symm
                 (subrepUD h SU hU)).symm z))
   rw [← normCoinvariantsToInvariants_iso_comm (restrictedInfTransCoeffIso h SU hU)]
   congr 1
   -- the change-of-group (relabel) coherence square, transported across `.symm`
   have hc := normCoinvariantsToInvariants_res_comm
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm (subrepUD h SU hU)
-      ((coinvariantsResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h)).symm
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le
+          h)).symm (subrepUD h SU hU)
+      ((coinvariantsResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+          (toSubgroup_le h)).symm
           (subrepUD h SU hU)).symm z)
   rw [LinearEquiv.apply_symm_apply] at hc
   exact (LinearEquiv.symm_apply_eq _).2 hc.symm
@@ -1632,13 +1700,17 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   {V U : OpenNormalSubgroup G} {h : V ≤ U}
   [Finite (G ⧸ V.toSubgroup)]
 
+-- Kept suppression (TechDebt.md Part I §12): `linter.defProp` asks for `theorem`, which changes
+-- the `port-source` signature the textual sigdiff compares; the proof-valued `def` is kept.
+set_option linter.defProp false in
 /-- **Restricted cokernel-side (`Ĥ⁰`, `f₃.τ₁`) outer-leg transport, `Q`-invariants
 picture.**  The `e_cok` analogue for `restrictedNormSnakeHomQ'`: PURE REUSE of the
 whole-layer `preserves_cokernel_iso_comp_cokernel_map` at `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`.  Type left INFERRED for the Fintype-instance reason noted
 above; the statement is the cokernel-side leg square in the honest `Q`-invariants
 presentation. -/
--- blueprint.tex cf:flexibility / profinite-cohom:tate-les (cokernel-leg transport, Q-invariants picture)
+-- blueprint.tex cf:flexibility / profinite-cohom:tate-les (cokernel-leg transport, Q-invariants
+-- picture)
 noncomputable def restrictedNormSnakeQ_e_cok (D : CompatibleRestrictedSES (A := A) h) :=
   (Limits.preserves_cokernel_iso_comp_cokernel_map (G := ShortComplex.π₁)
       (f := normVert (ShortComplex.mk D.fV D.gV D.zeroV))
@@ -1676,7 +1748,8 @@ mismatch.  Its statement is the `e_ker` square
   `kernel.map N_{subrep_V₃} N_{(subrep_V₃)^Q} (h0CoeffNorm subrep_V₃ Q)
      (invariantsInclToFixed subrep_V₃ Q) _ ≫ (restrictedNormSnakeQL₀X₃Iso D).inv
      = (normSnakeL₀X₃Iso D.shortExactV).inv ≫ (restrictedNormSnakeHomQ' D).f₀.τ₃`
-in the honest `Q`-invariants presentation (source kernel `N_{Rep.quotientToInvariants subrep_V₃ Q}`).
+in the honest `Q`-invariants presentation (source kernel `N_{Rep.quotientToInvariants subrep_V₃
+Q}`).
 The further change-of-group transport of this kernel into the `subrep_U` / `G/U`
 picture (via `restrictedNormKerConjIso` and the objectwise conj coherence
 `restrictedH0CoeffNorm_normCoinvariantsToInvariants_conj_coe`) is the remaining
@@ -1688,13 +1761,17 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   {V U : OpenNormalSubgroup G} {h : V ≤ U}
   [Finite (G ⧸ V.toSubgroup)]
 
+-- Kept suppression (TechDebt.md Part I §12): `linter.defProp` asks for `theorem`, which changes
+-- the `port-source` signature the textual sigdiff compares; the proof-valued `def` is kept.
+set_option linter.defProp false in
 /-- **Restricted kernel-side (`Ĥ⁻¹`, `f₀.τ₃`) outer-leg transport, `Q`-invariants
 picture.**  The `e_ker` analogue for `restrictedNormSnakeHomQ'`: PURE REUSE of the
 whole-layer `kernel_map_comp_preserves_kernel_iso_inv` at `G ⧸ V`, subgroup
 `Q := quotOfQuot V U`.  Type left INFERRED for the Fintype-instance reason noted
 above; the statement is the kernel-side leg square in the honest `Q`-invariants
 presentation. -/
--- blueprint.tex cf:flexibility / profinite-cohom:tate-les (kernel-leg transport, Q-invariants picture)
+-- blueprint.tex cf:flexibility / profinite-cohom:tate-les (kernel-leg transport, Q-invariants
+-- picture)
 noncomputable def restrictedNormSnakeQ_e_ker (D : CompatibleRestrictedSES (A := A) h) :=
   Limits.kernel_map_comp_preserves_kernel_iso_inv (G := ShortComplex.π₃)
       (f := normVert (ShortComplex.mk D.fV D.gV D.zeroV))
@@ -1754,13 +1831,15 @@ section docstring and the module header `|Q|` obstruction. -/
 --   (BRIDGE cokernel morphism, Q-invariants → G/U picture)
 noncomputable def restrictedNormCokerBridge (D : CompatibleRestrictedSES (A := A) h) :
     Limits.cokernel (normCoinvariantsToInvariants.{u, u}
-        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁).quotientToInvariants
+        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
+            D.hV₁).quotientToInvariants
           (quotOfQuot V.toSubgroup U.toSubgroup))) ⟶
       Limits.cokernel (normCoinvariantsToInvariants.{u, u}
         (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) D.SU₁ D.hU₁)) :=
   Limits.cokernel.map
       (normCoinvariantsToInvariants.{u, u}
-        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁).quotientToInvariants
+        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
+            D.hV₁).quotientToInvariants
           (quotOfQuot V.toSubgroup U.toSubgroup)))
       (normCoinvariantsToInvariants.{u, u}
         (subrepUD.{u, u} h D.SU₁ D.hU₁ :
@@ -1807,21 +1886,27 @@ noncomputable def restrictedNormCokerBridge_a (D : CompatibleRestrictedSES (A :=
         (subrepUD.{u, u} h D.SU₁ D.hU₁ :
           Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)))
       ((Rep.coinvariantsFunctor k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map
-        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
+        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor
+            (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))).X₁
-            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁).quotientToInvariants
+            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
+                D.hV₁).quotientToInvariants
                 (quotOfQuot V.toSubgroup U.toSubgroup))
           ≫ restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
       ((Rep.invariantsFunctor k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map
-        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
+        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor
+            (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))).X₁
-            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁).quotientToInvariants
+            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
+                D.hV₁).quotientToInvariants
                 (quotOfQuot V.toSubgroup U.toSubgroup))
           ≫ restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁))
       (normCoinvariantsToInvariants_naturality
-        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
+        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor
+            (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))).X₁
-            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁).quotientToInvariants
+            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
+                D.hV₁).quotientToInvariants
                 (quotOfQuot V.toSubgroup U.toSubgroup))
           ≫ restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁)).symm
     ≫ (restrictedNormCokerConjIso h D.SU₁ D.hU₁).hom
@@ -1854,13 +1939,15 @@ difference. -/
 --   (BRIDGE kernel morphism, Q-invariants → G/U picture)
 noncomputable def restrictedNormKerBridge (D : CompatibleRestrictedSES (A := A) h) :
     Limits.kernel (normCoinvariantsToInvariants.{u, u}
-        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃).quotientToInvariants
+        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃
+            D.hV₃).quotientToInvariants
           (quotOfQuot V.toSubgroup U.toSubgroup))) ⟶
       Limits.kernel (normCoinvariantsToInvariants.{u, u}
         (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) D.SU₃ D.hU₃)) :=
   Limits.kernel.map
       (normCoinvariantsToInvariants.{u, u}
-        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃).quotientToInvariants
+        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃
+            D.hV₃).quotientToInvariants
           (quotOfQuot V.toSubgroup U.toSubgroup)))
       (normCoinvariantsToInvariants.{u, u}
         (subrepUD.{u, u} h D.SU₃ D.hU₃ :
@@ -1909,21 +1996,27 @@ noncomputable def restrictedNormKerBridge_a (D : CompatibleRestrictedSES (A := A
         (subrepUD.{u, u} h D.SU₃ D.hU₃ :
           Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)))
       ((Rep.coinvariantsFunctor k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map
-        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
+        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor
+            (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))).X₃
-            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃).quotientToInvariants
+            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃
+                D.hV₃).quotientToInvariants
                 (quotOfQuot V.toSubgroup U.toSubgroup))
           ≫ restrictedInvCoeffNormLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃))
       ((Rep.invariantsFunctor k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map
-        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
+        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor
+            (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))).X₃
-            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃).quotientToInvariants
+            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃
+                D.hV₃).quotientToInvariants
                 (quotOfQuot V.toSubgroup U.toSubgroup))
           ≫ restrictedInvCoeffNormLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃))
       (normCoinvariantsToInvariants_naturality
-        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
+        (eqToHom (rfl : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor
+            (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))).X₃
-            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃).quotientToInvariants
+            = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃
+                D.hV₃).quotientToInvariants
                 (quotOfQuot V.toSubgroup U.toSubgroup))
           ≫ restrictedInvCoeffNormLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃)).symm
     ≫ (restrictedNormKerConjIso h D.SU₃ D.hU₃).hom
@@ -1985,7 +2078,8 @@ noncomputable def restrictedNormCokerLegTransport (D : CompatibleRestrictedSES (
       (normCoinvariantsToInvariants.{u, u}
         (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁))
       (normCoinvariantsToInvariants.{u, u}
-        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁).quotientToInvariants
+        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
+            D.hV₁).quotientToInvariants
           (quotOfQuot V.toSubgroup U.toSubgroup)))
       (h0CoeffNorm (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
         (quotOfQuot V.toSubgroup U.toSubgroup))
@@ -2017,14 +2111,18 @@ noncomputable def restrictedNormCokerLegTransport_a (D : CompatibleRestrictedSES
       Limits.cokernel (normCoinvariantsToInvariants.{u, u}
         (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) D.SU₁ D.hU₁)) :=
   Limits.cokernel.map
-      (normCoinvariantsToInvariants.{u, u} (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁))
+      (normCoinvariantsToInvariants.{u, u} (Rep.subrepresentation (Rep.quotientToInvariants A
+          V.toSubgroup) D.SV₁ D.hV₁))
       (normCoinvariantsToInvariants.{u, u}
         (((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))).X₁))
-      (h0CoeffNorm (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁) (quotOfQuot V.toSubgroup U.toSubgroup))
-      (ModuleCat.ofHom (invariantsInclToFixed (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
+      (h0CoeffNorm (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
+          (quotOfQuot V.toSubgroup U.toSubgroup))
+      (ModuleCat.ofHom (invariantsInclToFixed (Rep.subrepresentation (Rep.quotientToInvariants A
+          V.toSubgroup) D.SV₁ D.hV₁)
         (quotOfQuot V.toSubgroup U.toSubgroup)))
-      (normCoinvariantsToInvariants_comp_invariantsInclToFixed (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
+      (normCoinvariantsToInvariants_comp_invariantsInclToFixed (Rep.subrepresentation
+          (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
         (quotOfQuot V.toSubgroup U.toSubgroup))
     ≫ restrictedNormCokerBridge_a D
 
@@ -2084,11 +2182,13 @@ theorem restrictedNormSnakeQ_cokObjEq (D : CompatibleRestrictedSES (A := A) h) :
         (((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))).X₁))
       = Limits.cokernel (normCoinvariantsToInvariants
-        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁).quotientToInvariants
+        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
+            D.hV₁).quotientToInvariants
           (quotOfQuot V.toSubgroup U.toSubgroup))) := by
   have hR : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
         (quotOfQuot V.toSubgroup U.toSubgroup))).X₁
-      = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁).quotientToInvariants
+      = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
+          D.hV₁).quotientToInvariants
           (quotOfQuot V.toSubgroup U.toSubgroup) := rfl
   rw [hR]
 
@@ -2203,7 +2303,8 @@ noncomputable def restrictedNormKerLegTransport (D : CompatibleRestrictedSES (A 
       (normCoinvariantsToInvariants.{u, u}
         (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃))
       (normCoinvariantsToInvariants.{u, u}
-        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃).quotientToInvariants
+        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃
+            D.hV₃).quotientToInvariants
           (quotOfQuot V.toSubgroup U.toSubgroup)))
       (h0CoeffNorm (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
         (quotOfQuot V.toSubgroup U.toSubgroup))
@@ -2236,14 +2337,18 @@ noncomputable def restrictedNormKerLegTransport_a (D : CompatibleRestrictedSES (
       Limits.kernel (normCoinvariantsToInvariants.{u, u}
         (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) D.SU₃ D.hU₃)) :=
   Limits.kernel.map
-      (normCoinvariantsToInvariants.{u, u} (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃))
+      (normCoinvariantsToInvariants.{u, u} (Rep.subrepresentation (Rep.quotientToInvariants A
+          V.toSubgroup) D.SV₃ D.hV₃))
       (normCoinvariantsToInvariants.{u, u}
         (((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))).X₃))
-      (h0CoeffNorm (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (quotOfQuot V.toSubgroup U.toSubgroup))
-      (ModuleCat.ofHom (invariantsInclToFixed (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
+      (h0CoeffNorm (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
+          (quotOfQuot V.toSubgroup U.toSubgroup))
+      (ModuleCat.ofHom (invariantsInclToFixed (Rep.subrepresentation (Rep.quotientToInvariants A
+          V.toSubgroup) D.SV₃ D.hV₃)
         (quotOfQuot V.toSubgroup U.toSubgroup)))
-      (normCoinvariantsToInvariants_comp_invariantsInclToFixed (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
+      (normCoinvariantsToInvariants_comp_invariantsInclToFixed (Rep.subrepresentation
+          (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
         (quotOfQuot V.toSubgroup U.toSubgroup))
     ≫ restrictedNormKerBridge_a D
 
@@ -2283,11 +2388,13 @@ theorem restrictedNormSnakeQ_kerObjEq (D : CompatibleRestrictedSES (A := A) h) :
         (((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
           (quotOfQuot V.toSubgroup U.toSubgroup))).X₃))
       = Limits.kernel (normCoinvariantsToInvariants
-        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃).quotientToInvariants
+        ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃
+            D.hV₃).quotientToInvariants
           (quotOfQuot V.toSubgroup U.toSubgroup))) := by
   have hR : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
         (quotOfQuot V.toSubgroup U.toSubgroup))).X₃
-      = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃).quotientToInvariants
+      = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃
+          D.hV₃).quotientToInvariants
           (quotOfQuot V.toSubgroup U.toSubgroup) := rfl
   rw [hR]
 

@@ -92,7 +92,8 @@ noncomputable def layerNormAmbient (U : OpenNormalSubgroup G) :
 
 /-- Underlying `A`-value of `layerNormAmbient`: the ambient layer norm `N_{G/U}`. -/
 @[simp]
-theorem layerNormAmbient_coe (U : OpenNormalSubgroup G) (y : Rep.quotientToInvariants A U.toSubgroup) :
+theorem layerNormAmbient_coe (U : OpenNormalSubgroup G) (y : Rep.quotientToInvariants A
+    U.toSubgroup) :
     ((layerNormAmbient A U y : ↥(Representation.invariants A.ρ)) : A)
       = ((layerNorm A U y : Rep.quotientToInvariants A U.toSubgroup) : A) :=
   rfl
@@ -115,7 +116,8 @@ section RestrictedAmbientNormLE
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] {A : Rep.{u} k G}
   {V U : OpenNormalSubgroup G} (h : V ≤ U)
-  (SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)) (SU : Submodule k (Rep.quotientToInvariants A U.toSubgroup))
+  (SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)) (SU : Submodule k
+      (Rep.quotientToInvariants A U.toSubgroup))
   (hcompat : SV.map (layerNormTransition (A := A) h) ≤ SU)
 
 include hcompat in
@@ -151,7 +153,8 @@ section RestrictedIdTateZero
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] {A : Rep.{u} k G}
   {V U : OpenNormalSubgroup G} (h : V ≤ U)
-  (SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)) (SU : Submodule k (Rep.quotientToInvariants A U.toSubgroup))
+  (SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)) (SU : Submodule k
+      (Rep.quotientToInvariants A U.toSubgroup))
   (hcompat : SV.map (layerNormTransition (A := A) h) ≤ SU)
 
 /-- **The honest degree-`0` (Ĥ⁰/cokernel) restricted deflation**, induced by the

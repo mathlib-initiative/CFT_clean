@@ -68,7 +68,8 @@ noncomputable def unSnakeSourceFromL₀ :
 
 attribute [implicit_reducible] unSnakeSourceFromL₀
 
--- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default (measured).
+-- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default
+-- (measured).
 /-- **The snake-lemma identity, conjugated to the honest source.**  The presented
 snake leg `unSnakeSourceFromL₀` is killed by the terminal connecting map `unSnakeδ_U`:
 this is `ShortComplex.SnakeInput.L₀_g_δ` (`L₀.g ≫ δ = 0`) transported across the source
@@ -92,11 +93,6 @@ about the finite-layer norm map `N_U(j) = unNormImageMap` and the level-`U` norm
 `N_{G/U} = unLayerNorm`, phrased over the residual `G/U`-representations
 `\UN_U(·) = (univNormFamily ·).residualRep U`. -/
 
--- BUMP (A.1, translation 5): `unNormImageMap`/`unLayerNorm` (stated on `↥(layerUniversalNorms …)`)
--- are applied to elements of the `def`-wrapped carrier `↑((univNormFamily _).residualRep U)`, and
--- `unSnakeL₀X₂Iso` is typed through `(normSnakeInputUN …).L₀.X₂`; these goals are type-correct only
--- at `default`, so `rw` needs the `.types` knob off.
-
 /-- **`N_U(j)` is `G/U`-equivariant** on the residual representations: it intertwines
 the residual actions on `\UN_U(A)` and `\UN_U(A'')`.  Restriction of the equivariant
 layer coefficient map `fixedRepMap` (`Rep.hom_comm_apply`). -/
@@ -109,7 +105,6 @@ private lemma unNormImageMap_residual_ρ (g : G ⧸ U.toSubgroup)
   rw [unNormImageMap_coe, FlexibleFamily.residualRep_ρ_coe,
     FlexibleFamily.residualRep_ρ_coe, unNormImageMap_coe, Rep.hom_comm_apply]
 
-
 /-- **`N_{G/U}` kills the residual augmentation direction**: the finite-group norm is
 invariant under the residual `G/U`-action, `N_{G/U}(ρ g v) = N_{G/U}(v)`
 (`Representation.norm_self_apply`). -/
@@ -120,7 +115,6 @@ private lemma unLayerNorm_residual_ρ (g : G ⧸ U.toSubgroup)
   apply Subtype.ext
   rw [unLayerNorm_coe, unLayerNorm_coe, FlexibleFamily.residualRep_ρ_coe, layerNorm,
     Representation.norm_self_apply]
-
 
 /-- **Augmentation surjectivity.**  Every element of the coinvariant augmentation
 kernel `I_{G/U}·\UN_U(A'') = Coinvariants.ker` is the image under `N_U(j)` of a
@@ -174,7 +168,8 @@ private lemma unSnakeAug_aug_surj (hsurjU : UNNormImageSurjAt A A'' j U)
 
 /-! ## Categorical presentation of the snake leg as the concrete `N_U(j)` restriction -/
 
--- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default (measured).
+-- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default
+-- (measured).
 /-- The source presentation iso `L₀.X₃ ≅ unSnakeSource A'' U`, in inclusion form:
 composed with the kernel inclusion it is the `τ₃` of the snake vertical `v₀₁`
 (`kernelComparison_comp_ι`). -/
@@ -191,7 +186,8 @@ noncomputable def unSnakeL₀X₂Iso :
       ≅ kernel (ModuleCat.ofHom (unLayerNorm A U)) :=
   PreservesKernel.iso ShortComplex.π₂ (normVertUN A' A A'' i j hij hexact hmono U)
 
--- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default (measured).
+-- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default
+-- (measured).
 -- see `unSnakeL₀X₃Iso_hom_ι`.
 /-- Inclusion form of `unSnakeL₀X₂Iso`: composed with the kernel inclusion it is the
 `τ₂` of the snake vertical `v₀₁`. -/
@@ -202,7 +198,8 @@ lemma unSnakeL₀X₂Iso_hom_ι :
   rw [unSnakeL₀X₂Iso, PreservesKernel.iso_hom]
   exact kernelComparison_comp_ι (normVertUN A' A A'' i j hij hexact hmono U) ShortComplex.π₂
 
--- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default (measured).
+-- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default
+-- (measured).
 -- The identity chains the two objectwise kernel presentations across the heavy
 -- `normSnakeInputUN` structure.
 /-- **The presented snake leg is the concrete `N_U(j)` restriction.**  Conjugating
@@ -314,7 +311,6 @@ noncomputable def unSnakeSourceGMap :
     unSnakeSource A U ⟶ unSnakeSource A'' U :=
   (unSnakeL₀X₂Iso A' A A'' i j hij hexact hmono U hsurj).inv
     ≫ unSnakeSourceFromL₀ A' A A'' i j hij hexact hmono U hsurj
-
 
 /-- **Snake exactness at `X(A'',U)`, honest-kernel form.**  The honest-kernel `j`-map
 `unSnakeSourceGMap` is killed by the terminal connecting map `unSnakeδ_U`.  Immediate

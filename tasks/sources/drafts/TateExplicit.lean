@@ -4262,10 +4262,11 @@ private theorem exists_norm_eq_of_mem_invariants_ind (C : Rep k G) (v : ind C)
   · intro h; exact absurd (Finset.mem_univ τ) h
 
 -- Long proof (75 lines), the three questions: (1) necessary? Yes: both seam elements are invariant
--- (`ha_inv`, `hb_inv`), invariants of `ind C` are norms (`hsingle`), and the difference is matched
--- through `kernelι_negSeamPullback_tateNegTwoQ1CupElement_eq_norm`. (2) lemma to extract? `hsingle`
--- (invariants of the induced module are norms) is the only general fact; it is stated for `ind C`
--- with this seam's section, used once. (3) suboptimal or circular? No.
+-- (`ha_inv`, `hb_inv`), so are their `kernel.ι` images, invariants of `ind C` are norms, and the
+-- difference is matched through `kernelι_negSeamPullback_tateNegTwoQ1CupElement_eq_norm`. (2) lemma
+-- to extract? Done in this pass: the two general facts (`kernelι_normHom_mem_invariants`,
+-- `exists_norm_eq_of_mem_invariants_ind`) are shared with the twin
+-- `kernelι_negSeamPullback_sub_tateNegOneCupCochain_eq_norm`. (3) suboptimal or circular? No.
 /-- **Target-seam (`m = 0`) section-cancellation identity via induced-module
 acyclicity (`cup-13-5-2-3-2-2-3-1-1`).**  The `τ`-summed `φ`-contraction of the
 seam differential `negDegSeamDiff` against the `1`-cocycle `y` equals the norm of
@@ -6653,6 +6654,10 @@ theorem exists_negSeamShiftDownPrimitive0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       (hu.trans (funext fun g => (d_negSeamNaiveLift0 A B C φ _ y hy g).symm))
   · exact hw'.trans (funext fun g => d_negSeamNaiveLift0 A B C φ δ y hy g)
 
+-- Long proof (44 lines), the three questions: (1) necessary? Yes: base twin of
+-- `exists_negSeamAcyclicityPrimitive` (pointwise lift of the obstruction, the shiftDown primitive,
+-- its image under `kernel.ι`). (2) lemma to extract? See the twin; the shared core is
+-- `negSeam_elementaryLift_span_induction`. (3) suboptimal or circular? No.
 /-- **Acyclicity primitive (existence), base case** (degree-0 analogue of
 `exists_negSeamAcyclicityPrimitive`).  For `δ ∈ I_G·A ∩ ker N_A` and a
 `1`-cocycle `y`, the coboundary obstruction `∂(L₀ δ)` of the degree-0 naive lift
@@ -9993,6 +9998,11 @@ theorem homogD_snoc_interiorSplit (B : Rep k G) (N : ℕ)
   · rw [Fin.castSucc_succAbove_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc,
       Fin.removeNth_apply]
 
+-- Long proof (42 lines), the three questions: (1) necessary? Yes: the alternating `removeNth` face
+-- sum is split into its first two faces and the rest, each rewritten by `Fin.removeNth` index
+-- identities into the two-`Psi` capped differential. (2) lemma to extract? The `_base` and `_qgen`
+-- variants repeat the index work on other shapes; the identities are Mathlib `Fin` lemmas. (3)
+-- suboptimal or circular? No.
 omit [Finite G] in
 /-- **Standalone `y`-only collapse of the RHS inner alternating `removeNth`
 raw-`y` `p`-face sum to the capped-cochain differential** (deliverable of child
@@ -13555,6 +13565,16 @@ theorem seamDescentSourceCupQGen_explicit (A B C : Rep k G) [DecidableEq G] (φ 
     rw [groupCohomology.cochainsMap_id_f_apply] at h
     exact h.symm))
 
+-- Long proof (102 lines), the three questions: (1) necessary? Mostly: three inputs (F1
+-- `seamDescentSourceCupQGen_explicit`, F2 `tateCup_shiftDown_delta_left_pNeg1_qgen`, F3 the shifted
+-- `p = -1` cup after the second-slot recast `(1 + 1) + q = q + 2`) glued by `TateCohomology.δ`
+-- naturality past the degree `eqToHom` (`hnat`); the length is the statement of F3 and the cast
+-- bookkeeping. (2) lemma to extract? Attempted: `hnat` is the generic `tateδ_hom_eqToHom` on `C`
+-- instead of `(shiftDownShortComplex C).X₃`, which `rw` cannot match without unfolding
+-- `shiftDownShortComplex`; F3 is a single use of `tateCup_explicit_pNegOne_q_ge_two` with a recast
+-- whose statement must be spelled out. The substantive steps are lemmas; intrinsic length,
+-- justified here. (3) suboptimal or circular? Not circular: it deliberately avoids the
+-- section→canon bridge.
 open CFT.Foundations CategoryTheory.Limits in
 /-- **`[cup] = δ_C[α]` in `Ĥ^{q+1}(shiftDown C)`, general degree `q ≥ 1`** (crux child
 `profinite-cup-qgen-bridge-refute-1-1-1-1-1-1-1-1-1-1`; blueprint `cup:tate-explicit`,
@@ -13696,6 +13716,11 @@ theorem seamCupClassQGen_eq_deltaC (A B C : Rep k G) [DecidableEq G] (φ : A ⊗
     Category.comp_id]
 
 -- `hP`: part of the `port-source` statement (rule 5), not used by the proof.
+-- Long proof (69 lines), the three questions: (1) necessary? Yes: the class of `w'` vanishes
+-- because `cup - w'` descends from `∂L₀` (`hxd`), so its class is `δ` of the class of `normHom ∘
+-- L₀`, which vanishes (`hz0`, `hDiff`). (2) lemma to extract? The named `set`s (`r`, `yr`, `cup`,
+-- `L0`) are abbreviations of this statement's data; no closed step has a second consumer. (3)
+-- suboptimal or circular? No.
 set_option linter.unusedVariables false in
 open CategoryTheory.Limits in
 /-- **The seam primitive `w'` has zero class in `Ĥ^{q+1}(shiftDown C)`** (crux
@@ -13806,6 +13831,11 @@ theorem seamCocycleClass_eq_zero_negDegSeamTargetLiftQGen
   exact tateCocycleClass_eq_zero_of_diff (CFT.Foundations.shiftDown C) (q + 1) cup w'
     hcupc hxc hd'c hcls
 
+-- Long proof (74 lines), the three questions: (1) necessary? Yes: the class of `normHom ∘ P` is
+-- compared with the seam class through `tateδ_tateCocycleClass` and the bijectivity of
+-- `TateCohomology.δ` on the Ind-acyclic sequence (`hmid`, `hmono'`, `hepi'`). (2) lemma to extract?
+-- The bijectivity is `isIso_tateδ_of_acyclic_middle` unfolded into mono and epi; a lemma would only
+-- rename it. (3) suboptimal or circular? No.
 open CategoryTheory.Limits in
 /-- **The class of the norm cochain `normHom C ∘ P` vanishes in `Hᵍ(C)`** (crux
 child `profinite-cup-qgen-bridge-refute-1-1-1-1-1-1-1-1`; blueprint
@@ -14082,6 +14112,11 @@ theorem exists_ind_normCorrection_negDegSeamTargetLiftQGen
     rw [he'] at hval
     simpa [Function.comp] using hval.symm
 
+-- Long proof (47 lines), the three questions: (1) necessary? Yes: correct the `ind C` primitive `P`
+-- by a norm-image `c` (`P' = P - c`) so that it is norm-vanishing, pull it back pointwise along
+-- `kernel.ι`, and check the differential. (2) lemma to extract? Twin of
+-- `exists_negDegSeamTargetLift0_shiftDownPrimitive_descent` in degree `q`; the degree shapes differ
+-- (`0` vs `q`). (3) suboptimal or circular? No.
 /-- **Tate-`H^q` norm-class descent of the section-side seam primitive from an `ind C`
 primitive, `n = 1`** (child `profinite-cup-qgen-bridge-refute-1-1-1-1-1`; blueprint
 `cup:tate-explicit`, Prop. 2.14, case `p = -2`, base `n = 1`; `foundations:dim-shift`).
@@ -14172,6 +14207,10 @@ theorem exists_negDegSeamTargetLiftQGen_section_shiftDownPrimitive_descent
       = (ιC).hom (w' g) := congrFun key g
   exact hinj hcf
 
+-- Long proof (70 lines), the three questions: (1) necessary? Yes: the descent cochain `D` is an
+-- `ind C` cocycle (`hcupcocy`, `hDcocy`), hence a coboundary by acyclicity of `ind C` (`hZ`), and
+-- the primitive descends (`…_descent`). (2) lemma to extract? Degree-`q` twin of
+-- `exists_negDegSeamTargetLift0_shiftDownPrimitive`. (3) suboptimal or circular? No.
 /-- **shiftDown-C degree-`q` primitive of the section-side descent obstruction, `n = 1`**
 (child obligation `profinite-cup-qgen-bridge-refute-1-1-1-1`; blueprint
 `cup:tate-explicit`, Prop. 2.14, case `p = -2`, base `n = 1`; `foundations:dim-shift`).
@@ -14438,6 +14477,13 @@ theorem tateNegOneCupCochain_negDegSeamPullback_ind_targetLift_descent
     rw [Function.comp_apply, map_add, Pi.add_apply, ← hcd g]
     abel
 
+-- Long proof (74 lines), the three questions: (1) necessary? Yes: the two lifts `u` (section) and
+-- `ub` (canonical) have the same norm, so `u - ub` pulls back to a `shiftDown C` cochain `w`, and
+-- the coboundary identity is checked through the mono `cochainsMap (kernel.ι)` (`hmono`, `hw0`,
+-- `hRHS`, `hLHS`). (2) lemma to extract? The same mono argument occurs in its `q0` twin and in
+-- `exists_shiftDown_coboundary_snakeDescent_sub_cup`; a shared lemma "two lifts with equal norm
+-- differ by a pulled-back coboundary" is filed as follow-up work (task notes) because the three
+-- consumers phrase the degree as `0 + 1`, `1` and `q + 1`. (3) suboptimal or circular? No.
 /-- **Section→canonical class-reconciliation coboundary at degree `q + 1`**
 (deliverable of `profinite-cup-qgen-bridge-refute-1`, discharged by
 `profinite-cup-qgen-bridge-refute-1-1`; blueprint `cup:tate-explicit`,
@@ -14565,6 +14611,11 @@ theorem tateNegOneCupCochain_negDegSeamPullback_sub_canon_isCoboundary
   exact hmono (by rw [hLHS, hRHS, hw0])
 
 
+-- Long proof (70 lines), the three questions: (1) necessary? Yes: the target seam identity
+-- `tateNegCupCochain_tateδ_target`, the second-slot recast `(1 + 1) + q = q + 2`, and the
+-- coboundary `w` closing the class equality (`tateCocycleClass_eq_of_coboundary`). (2) lemma to
+-- extract? Each step is a lemma; the remainder is the recast statement. (3) suboptimal or circular?
+-- No.
 /-- **Residual shiftDown/target bridge for the `n = 1` (source degree `-2`) base
 case of `tateCup_explicit_pNeg`** (child obligation
 `profinite-cup-1-1-1-1-3-2-4-1-1`; blueprint `cup:tate-explicit`, Prop. 2.14,
@@ -14757,6 +14808,15 @@ theorem tateCup_explicit_pNeg_base (A B C : Rep k G) [DecidableEq G] (φ : A ⊗
   -- Residual pure shiftDown/target identity.
   exact tateCup_explicit_pNeg_base_bridge A B C φ x hx q y hy _
 
+-- Long proof (107 lines), the three questions: (1) necessary? Mostly: Nat induction on the source
+-- degree; the base is `tateCup_explicit_pNeg_base`, the step reduces by
+-- `tateCup_shiftDown_delta_left_negSucc`, recasts the second slot (`tateCup_secondSlot_lenRecast`),
+-- applies `ih` on the shiftDown first slot and descends along `tateNegCupCochain_tateδ_target`;
+-- most of the length is the statements of the two cocycle witnesses and the degree normalisation
+-- `Int.negSucc (m+1+1) + 1 = Int.negSucc (m+1)`. (2) lemma to extract? Done in this pass for the
+-- repeated cocycle check (`d_Phi_eq_zero_of_isCocycle`, 113 → 107 lines); `tδeq` cannot use
+-- `tateδ_hom_eqToHom` (object `C` vs `X₃`). Intrinsic length, justified here. (3) suboptimal or
+-- circular? No: `ih` is used once, at the shiftDown modules.
 /-- **Induction driver for the `p ≤ -2` explicit Tate cup formula.**
 
 The generalized (over `A B C φ x q y`) statement of `tateCup_explicit_pNeg` at
@@ -14974,6 +15034,12 @@ theorem tateCup_explicit_pNeg (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [DecidableE
   exact tateCup_explicit_pNeg_aux m A B C φ x hx q y hy
 
 
+-- Long proof (69 lines), the three questions: (1) necessary? Yes: the `q = 0` source cup in the
+-- Yoneda model, with the same three degree-cast helpers as `tateCup_pNeg_source_qgen` (`hbridge`,
+-- `hicyc`, `hXcast`). (2) lemma to extract? The cast helpers are shared in spirit with
+-- `tateCup_pNeg_source_qgen` but depend on the degree (`0` vs `q`) through their statements; a
+-- common version over `d : ℕ` is possible and is listed as follow-up work in the task notes. (3)
+-- suboptimal or circular? No.
 open CFT.Foundations CategoryTheory.Limits in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Explicit Tate cup formula, `p ≤ -2` branch, `q = 0` (target Tate degree 0)
@@ -15188,6 +15254,9 @@ theorem seamDescentCupClass_eq_deltaC (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [De
     (by push_cast [Int.negSucc_eq])] at hF2
   exact (hF2.trans hF3).symm
 
+-- Long proof (53 lines), the three questions: (1) necessary? Yes: `cup - w'` descends from the lift
+-- (`hxB`), and `tateδ_tateH0Class` identifies its class with `δ_C[α]`. (2) lemma to extract? No:
+-- one application of the snake lemma for `Ĥ⁰`. (3) suboptimal or circular? No.
 open CFT.Foundations CategoryTheory.Limits in
 /-- **`[cup - w'] = δ_C[α]` in `Ĥ¹(shiftDown C)`** (crux child
 `profinite-cup-base-bridge-refute-1-2-1-1-2-1-1-1-3-1-2`).  The seam
@@ -15451,6 +15520,11 @@ theorem tateH0Class_eq_zero_of_normImage (C : Rep k G) (b : C.ρ.invariants)
     rw [htate, hw_def, ModuleCat.hom_inv_apply, hb]
   rw [tateH0Class_eq_of_coboundary C b 0 w hw, tateH0Class, map_zero, map_zero]
 
+-- Long proof (48 lines), the three questions: (1) necessary? Yes: a vanishing `Ĥ⁰` class lies in
+-- the image of the norm map (cokernel exactness, `H0Iso`, `normCoinvariantsToInvariants`,
+-- coinvariant surjectivity). (2) lemma to extract? Each step is a Mathlib/Foundations lemma; it
+-- shares its middle with `exists_normImage_of_shiftDown_seamClass_zero`, which reaches the same
+-- cokernel element from a different class. (3) suboptimal or circular? No.
 open CFT.Foundations CategoryTheory.Limits in
 /-- **Reverse `Ĥ⁰` norm-image lemma (piece (b) of `cup-…-4-1`).**  The genuine
 converse of `tateH0Class_eq_zero_of_normImage`: if an invariant representative
@@ -15718,6 +15792,11 @@ theorem negSeamSection_cancellation_m0_augmentation (A B C : Rep k G) [Decidable
   rw [mk_normHom_map C c, hmk, ← mk_normHom_map C c₀]
   exact hc₀aug
 
+-- Long proof (50 lines), the three questions: (1) necessary? Yes: the difference of the two kernel
+-- elements is a norm `N c` with `c` in the kernel of the coinvariant map (`hg`, `hf`), which yields
+-- the witness. (2) lemma to extract? It shares `hg`/`hf` with
+-- `negSeam_tateH0Class_coboundary_witness`; both are short computations on their own `aElt`/`bElt`.
+-- (3) suboptimal or circular? No.
 /-- **HONEST target-seam (`m = 0`) section-cancellation identity: the witness `w0`
 lies in `ker (normHom C)` (`cup-13-5-2-3-2-2-3-1-2`).**
 
@@ -15856,6 +15935,9 @@ theorem kernelι_negSeamPullback_sub_tateNegOneCupCochain_eq_norm_kerN
   rw [CFT.Foundations.norm_ind_apply, ← hpt]
   rfl
 
+-- Long proof (44 lines), the three questions: (1) necessary? Yes: the same norm decomposition as
+-- `negSeamSection_cancellation_m0_kerN`, transported through `groupHomology.H0Iso` (`hcancel`,
+-- `harg`). (2) lemma to extract? See the twin. (3) suboptimal or circular? No.
 open CFT.Foundations CategoryTheory.Limits in
 /-- **The `(-2,1)` target-seam `Ĥ⁰` coboundary witness (`cup-13-5-2-3-2-2-3-2`, the
 parent deliverable).**  Assembling the honest `ker`-witness crux
@@ -16129,6 +16211,9 @@ theorem exists_ind_invariant_normHom_eq_negDegSeamTargetLift0 (A B C : Rep k G)
   exists_ind_invariant_normHom_of_normImage C P
     (exists_normImage_eq_negDegSeamTargetLift0 A B C φ x hx y hy w' hw' P hP)
 
+-- Long proof (63 lines), the three questions: (1) necessary? Yes: degree-`0` twin of the
+-- `q`-version (norm correction by an invariant `c₀`, pointwise pull-back, differential check). (2)
+-- lemma to extract? See the twin. (3) suboptimal or circular? No.
 /-- **Norm-descent of the base-case seam primitive from an `ind C` primitive**
 (child `profinite-cup-base-bridge-refute-1-2-1-1-2-1`).  Given a degree-0 `ind C`
 primitive `P` of the descent-obstruction 1-cocycle `D g := ι(w' g)` (`∂P = D`,
@@ -16230,6 +16315,9 @@ theorem exists_negDegSeamTargetLift0_shiftDownPrimitive_descent (A B C : Rep k G
       = (ιC).hom (w' g) := congrFun key g
   exact hinj hcf
 
+-- Long proof (62 lines), the three questions: (1) necessary? Yes: degree-`0` twin of the
+-- `q`-version (cocycle in `ind C`, coboundary by `cocycle_isCoboundary_of_isZero_H1`, descent). (2)
+-- lemma to extract? See the twin. (3) suboptimal or circular? No.
 /-- **shiftDown-level degree-0 primitive for the base-case descent obstruction**
 (child of `profinite-cup-base-bridge-refute-1-2-1-1`).  The norm-vanishing
 descent obstruction pulls back pointwise along the mono `kernel.ι (normHom C)`
@@ -16335,6 +16423,11 @@ theorem exists_negDegSeamTargetLift0_shiftDownPrimitive (A B C : Rep k G) (φ : 
   -- Step 3: descend `P` to `shiftDown C` (Tate-H⁰ norm-class content).
   exact exists_negDegSeamTargetLift0_shiftDownPrimitive_descent A B C φ x hx y hy w' hw' P hP
 
+-- Long proof (52 lines), the three questions: (1) necessary? Yes: the descent obstruction is
+-- norm-vanishing (`normHom_negDegSeamTargetLift0_descentObstruction`), lifts pointwise to
+-- `shiftDown C` and has a primitive whose image under `kernel.ι` is the correction. (2) lemma to
+-- extract? Same glue as `exists_negSeamAcyclicityPrimitive`, on a different obstruction. (3)
+-- suboptimal or circular? No.
 /-- **Norm-vanishing acyclicity correction for the corrected `n = 1` base-case target
 lift** (deliverable of `profinite-cup-base-bridge-refute-1-2-1-1`; blueprint
 `cup:tate-explicit`, Prop. 2.14, case `p ≤ -2`, boundary `i + N = 0`, `n = 1`).
@@ -16579,6 +16672,10 @@ theorem kernelι_negDegSeamCupCochain_eq_d_targetLift0 (A B C : Rep k G) (φ : A
   -- `exists_negDegSeamTargetLift0`; its descent clause is `choose_spec.2`.
   (exists_negDegSeamTargetLift0 A B C φ x hx y hy).choose_spec.2 g
 
+-- Long proof (74 lines), the three questions: (1) necessary? Yes: degree-`0` twin of
+-- `tateNegOneCupCochain_negDegSeamPullback_sub_canon_isCoboundary` (equal norms, pull-back `w`,
+-- mono check). (2) lemma to extract? See the twin (follow-up in the task notes). (3) suboptimal or
+-- circular? No.
 /-- **Section→canonical class-reconciliation coboundary at degree `0`, base
 `n = 1`** (deliverable of
 `profinite-cup-base-bridge-refute-1-2-1-1-2-1-1-1-3-1-1-1-2`; blueprint
@@ -16703,6 +16800,10 @@ theorem tateNegOneCupCochain_negDegSeamPullback_sub_canon_isCoboundary_q0
       rw [hubdef]; exact hb
   exact hmono (by rw [hLHS, hRHS, hw0])
 
+-- Long proof (67 lines), the three questions: (1) necessary? Yes: the snake data for the seam cup
+-- class: the shiftDown coboundary `w`, the identity `PP = cupSec - ∂w` (`hkey`) and the cocycle
+-- check `hxBc`. (2) lemma to extract? No closed step with a second consumer. (3) suboptimal or
+-- circular? No.
 open CFT.Foundations CategoryTheory.Limits in
 /-- **Base-case (`n = 1`, `q = 0`) snake descent for the seam cup class.**  The
 `n = 1` boundary analogue of `tateδ_shiftDown_tateNegClass_cup_q0_snake` (which

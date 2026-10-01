@@ -56,3 +56,11 @@ description: |
 notes: |
   Filed 2026-10-01 by port-cup-l22-1-1 (session 1), which made the module green and warning-free and measured
   its seams (`.lake/seams.json` is not committed; re-run seamcheck as above, ~6 min).
+
+  Cross-reference (port-slab-10-fix-1, 2026-10-02): `CFT.Foundations.tateCohomologyNegOneIsoKerNorm` now has a verdict
+  (dashboard/definitions/CFT.Foundations.tateCohomologyNegOneIsoKerNorm.json, `api-lemma`: consume it through
+  `tateCohomologyNegOneIso_trans_kernelTateToKerNorm` / `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass`) — cite it,
+  do not re-spend. For `negSeamBottom` / `negSeamBottomMap` (and `tateNegSeamBottom`, `negSeamNorm`) no verdict was written,
+  but in CFT/TateNakayama/Duality.lean (`tateNakayama_A_seam_family`) their seams were removed by rewriting with the
+  equation lemmas: `rw [tateNegSeamBottom, ModuleCat.hom_comp, LinearMap.comp_apply, negSeamBottom, ModuleCat.hom_ofHom,
+  negSeamBottomMap, LinearMap.coe_mk, AddHom.coe_mk]` and `rw [negSeamNorm]` — a likely API-lemma route here too.

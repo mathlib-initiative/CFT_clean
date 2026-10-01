@@ -3,7 +3,7 @@ id: port-slab-10-fix-1
 title: 'Slab 10 fix (blocks PR #27): `TateNakayama.Duality::phi0KerCompare_hom_seam_negOneClass` is a hidden `ours` seam
   that every gate missed because its strict check hits the heartbeat limit — remove it at the definition or declare it,
   and give `CFT.Foundations.tateCohomologyNegOneIsoKerNorm` its verdict'
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: 'CFT/TateNakayama/Duality.lean, theorem `phi0KerCompare_hom_seam_negOneClass` (line ~657; ported early by a slab-10
@@ -57,6 +57,51 @@ description: |
 
   Do not widen: only `Duality.lean`, the Foundations module of the definition (tag/API lemma only), the verdict file and
   the annotation. No `erw`, no statement change.
-notes: 'Filed 2026-10-01 23:35 by the operator: found by the PR-level safety probe before merging PR #27 (Edison: "don''t
-  merge until you''re sure"). The gate treats `HB-TIMEOUT` rows as unjudged, not as failures — a policy question raised
-  with Edison separately (TechDebt §F35 candidate).'
+notes: |
+  Filed 2026-10-01 23:35 by the operator: found by the PR-level safety probe before merging PR #27 (Edison: "don't
+  merge until you're sure"). The gate treats `HB-TIMEOUT` rows as unjudged, not as failures — a policy question raised
+  with Edison separately (TechDebt §F35 candidate).
+
+  Session 1 (worker, 2026-10-02) — DONE, seams removed, nothing declared:
+  * `phi0KerCompare_hom_seam_negOneClass`: the old `exact ⟨a, ha, hseam, phi0KerCompare_hom_negOneClass A a ha⟩` matched
+    the folded `tateNegOneClass A a ha` (goal) against the unfolded class (lemma statement) by defeq. Now
+    `refine ⟨a, ha, hseam, ?_⟩; rw [tateNegOneClass_eq]; exact phi0KerCompare_hom_negOneClass A a ha`. The strict check no
+    longer times out (21-25 ms instead of HB-TIMEOUT).
+  * `tateCohomologyNegOneIsoKerNorm_tateNegOneClass_QZMod` (the one failure of the irreducible compile):
+    `rw [tateCohomologyNegOneIso_trans_kernelTateToKerNorm, ← tateNegOneClass_eq] at h`.
+  * `tateNakayama_A_seam_family`: its STORED term needed ours constants (4M leave-one-out with all upstream allowed:
+    load-bearing negSeamBottom, tateNegOneClass, tateNegSeamBottom, negSeamBottomMap, negSeamNorm; kernelTateToKerNorm,
+    negSeamPullback, negSeamPullbackH0, negSeamLift droppable). Repointed: `rw [hκ2, tateNegOneClass_eq]` in `hval1`;
+    the `simp only [tateNegSeamBottom, ModuleCat.comp_apply]` + `change` pair replaced by a `have hbot` proved with the
+    equation lemmas `rw [tateNegSeamBottom, ModuleCat.hom_comp, LinearMap.comp_apply, ← hκ, negSeamBottom,
+    ModuleCat.hom_ofHom, negSeamBottomMap, LinearMap.coe_mk, AddHom.coe_mk]`; the `congrArg₂ _ rfl` in `hf` preceded by
+    `rw [negSeamNorm]`. Its `set_option backward.isDefEq.respectTransparency.types false in` was dead and is deleted.
+  * Verdict written: dashboard/definitions/CFT.Foundations.tateCohomologyNegOneIsoKerNorm.json (`api-lemma`; tag not
+    applied — no seam needs it once consumers use the factorisation/value lemmas, and Tate.lean is upstream of
+    CFT.Foundations). No Foundations file touched; no annotation needed (nothing declared).
+  * Verification (a) — `.lake/mkprobe2.py` (the seamcheck template's `run` at units := 4000000, then `.implicit` with
+    the recorded default set s0 minus every CFT constant allowed, then with all of s0):
+      phi0KerCompare_hom_seam_negOneClass               FAIL 21ms  upstream-only-allowed=OK  all-s0=OK  |s0|=155
+      phi0Pairing_seam_value                            FAIL 12ms  upstream-only-allowed=OK  all-s0=OK  |s0|=123
+      tateCohomologyNegOneIsoKerNorm_tateNegOneClass_QZMod FAIL 12ms upstream-only-allowed=OK all-s0=OK  |s0|=52
+      tateNakayama_A_seam_family                        FAIL 37ms  upstream-only-allowed=OK  all-s0=OK  |s0|=227
+    (remaining failure in all four: `(chainsIso₀ A).inv.hom a : (inhomogeneousChains A).X 0` vs
+    `((tateComplex A).sc' (-2) (-1) 0).X₂`, the Mathlib-only anonymous-constructor seam inside the class's statement.)
+    seamcheck.py at its 400k budget: the first three rows captured, needs_ours []; `tateNakayama_A_seam_family` is
+    NOT-CAPTURED (its superset check times out at 400k, s0_size 211), so seamcheck's own `hidden_needs_ours` counter shows
+    1 for the module from the unminimised s0 — the 4M row above shows no ours constant is load-bearing. Gate: hidden ours 0.
+  * Verification (b) — the module compiled as `.lake/DualityIrr.lean` with `attribute [local irreducible]
+    tateCohomologyNegOneIsoKerNorm tateNegOneClass` (and again adding negSeamBottom negSeamBottomMap tateNegSeamBottom
+    negSeamNorm): 0 errors at every theorem.
+
+  Lessons:
+  * Next time a theorem rewrites with an explicit-class lemma whose statement spells the class out (`phi0KerCompare_hom_negOneClass`,
+    `..._moduleCatHomologyClass`), rewrite the folded name with its unfolding lemma (`rw [tateNegOneClass_eq]`) before the
+    `exact`; an anonymous-constructor `exact ⟨…, lemma⟩` hides the fold/unfold as a defeq and can blow the checker's budget.
+  * Next time a seamcheck row is HB-TIMEOUT or NOT-CAPTURED, probe just that declaration: a 30-line driver reusing the template's
+    `SeamCheck.run` with `(units := 4000000)` and a name filter (`.implicit` with s0 minus ours allowed) answers "is an ours
+    constant load-bearing" in ~40 s per declaration, where re-rendering the whole template with minimisation did not finish
+    in 590 s.
+  * Next time a proof does `simp only [wrapperDef, …]` then `change` to reach a structure-literal field, replace it by `rw` with
+    the equation lemmas (`negSeamBottom`, `ModuleCat.hom_ofHom`, `negSeamBottomMap`, `LinearMap.coe_mk`, `AddHom.coe_mk`):
+    it removed the seam on four definitions without touching (and rebuilding) Foundations.

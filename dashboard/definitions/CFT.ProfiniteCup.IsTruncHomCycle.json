@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.IsTruncHomCycle",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`isTruncHomCycle_iff ... := Iff.rfl`; `isCompleteResolutionCocycle_xOfZ` uses `(isTruncHomCycle_iff A m z).1 hz` instead of `show … = 0 from hz`",
+   "outcome": "WORKS: `isCompleteResolutionCocycle_xOfZ` passes seamcheck (needs_ours was [IsTruncHomCycle]).",
+   "evidence": ".lake/seams.json (task port-profinitecup-l23-1)"
+  }
+ ],
+ "reason": "Prop-valued cycle condition; consumers use `isTruncHomCycle_iff`.",
+ "task": "port-profinitecup-l23-1",
+ "date": "2026-10-02"
+}

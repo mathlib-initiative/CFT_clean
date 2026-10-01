@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.homNormCycle",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `homNormCycle` — a transparent wrapper: `(truncHomComplex A).cyclesMk (homNorm _ A z) m _ proof`, one Mathlib constructor applied to known data",
+   "outcome": "WORKS: dropped from the load-bearing set of `homNormTruncClass_groupHomology`; module builds unchanged.",
+   "evidence": ".lake/seams.json before (needs_ours [truncHomComplex, homNormCycle]) / after (needs_ours [truncHomComplex])"
+  }
+ ],
+ "reason": "Transparent `cyclesMk` wrapper.",
+ "task": "port-profinitecup-l23-1",
+ "date": "2026-10-02"
+}
